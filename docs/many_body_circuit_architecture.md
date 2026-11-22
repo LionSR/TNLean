@@ -204,7 +204,7 @@ the pin and deletes what was replaced, with no copy and no alias left behind.
 `TNLean/Circuit` and `TNLean/Lattice` to these layers and rejects an import
 that points upward or sideways. Imports are read with comments removed, and an
 imported aggregator counts as everything it re-exports. It runs in the module-policy job of
-`pr-ci.yml`. Its `DEBT` set lists recorded violations and may only shrink; CI
+`pr-ci.yml`. Its `UPWARD_IMPORTS` set lists recorded violations and may only shrink; CI
 compares the set with its value at the base revision, so a new violation
 cannot be admitted by recording it. The 17 imports recorded when the check was
 introduced were repaired by step 0.3, and the set is empty:
@@ -236,7 +236,7 @@ shrink, compared with the base revision in the same way: a new entry fails,
 and an entry that no longer holds must be removed in the change that repairs
 it.
 
-- `MUTUAL_DIRECTORIES`, in the same script, lists the pairs of directories
+- `MUTUAL_LAYER_DIRECTORIES`, in the same script, lists the pairs of directories
   that import each other, with directories taken at depth two below
   `TNLean/MPS` and `TNLean/PEPS` and at depth one elsewhere. It recorded 59
   pairs when introduced, such as `MPS/MPDO` and `MPS/ParentHamiltonian`. A
@@ -763,7 +763,7 @@ model is ported.
 - A new declaration goes where "Where a declaration goes" puts it. A module
   that mentions no layer, gate or depth is not added to `TNLean/Circuit`; until
   step 1.2 it goes in QICLean beside `Entropy.IsSupportedOn`.
-- No entry is added to `DEBT`, `MUTUAL_DIRECTORIES` or `EXAMPLES_IMPORTS` in
+- No entry is added to `UPWARD_IMPORTS`, `MUTUAL_LAYER_DIRECTORIES` or `EXAMPLES_IMPORTS` in
   `scripts/check_import_layers.py`, nor to `PASS_THROUGH` in
   `scripts/check_pass_through_declarations.py`.
 - No new pass-through declaration, translating lemma between two formulations,

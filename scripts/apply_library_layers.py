@@ -28,7 +28,7 @@ for each merge (imports unioned, module docstrings combined, each part wrapped
 in its own ``section`` so that ``variable``, ``open`` and local attributes stay
 local), rewriting of ``import`` lines in ``TNLean/`` and ``scripts/``, of module
 names and paths in ``blueprint/src``, ``docs/``, ``CLAUDE.md`` and ``scripts/``
-(never inside ``\\lean{…}``), and of ``MUTUAL_DIRECTORIES`` in
+(never inside ``\\lean{…}``), and of ``MUTUAL_LAYER_DIRECTORIES`` in
 ``scripts/check_import_layers.py``; the aggregators are then regenerated.  The
 application is idempotent: an entry whose old module is gone and whose new
 module exists is already applied.
@@ -773,9 +773,9 @@ def apply(root: Path, map_path: Path) -> int:
     graph, _ = graph_after(after, ModuleMap(""), set())
     pairs = sorted(mutual_pairs(graph))
     checker = (root / CHECKER_PATH).read_text(encoding="utf-8")
-    block = "MUTUAL_DIRECTORIES: frozenset[str] = frozenset(\n    {\n" + "".join(
+    block = "MUTUAL_LAYER_DIRECTORIES: frozenset[str] = frozenset(\n    {\n" + "".join(
         f'        "{p}",\n' for p in pairs) + "    }\n)"
-    checker = re.sub(r"MUTUAL_DIRECTORIES: frozenset\[str\] = frozenset\(\n    \{\n.*?\n    \}\n\)",
+    checker = re.sub(r"MUTUAL_LAYER_DIRECTORIES: frozenset\[str\] = frozenset\(\n    \{\n.*?\n    \}\n\)",
                      lambda _: block, checker, flags=re.S)
     (root / CHECKER_PATH).write_text(checker, encoding="utf-8")
 

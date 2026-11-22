@@ -1146,7 +1146,7 @@ The application performs these steps:
    under `TNLean/`, and short paths in backticks. Text inside
    `\lean{…}`, `\uses{…}`, `\label{…}` and `\ref{…}` is never rewritten, and
    neither is a dotted name that is also a declaration name.
-5. **Recorded pairs.** `MUTUAL_DIRECTORIES` in
+5. **Recorded pairs.** `MUTUAL_LAYER_DIRECTORIES` in
    `scripts/check_import_layers.py` is replaced by the pairs that remain.
 6. **Aggregators.** They are regenerated with
    `scripts/generate_import_aggregators.py`.
@@ -1190,9 +1190,9 @@ rewritten by hand in the same change, from this document.
    above. Each one deletes recorded entries.
 2. **Extend `check_import_layers.py`.** Should it take the layers of this
    document (`LAYERS` and `ALLOWED` of `apply_library_layers.py`), with the
-   52 recorded imports as its `DEBT`?
+   52 recorded imports as its `UPWARD_IMPORTS`?
    *Recommendation:* yes, in the change that applies the map. That change also
-   replaces `MUTUAL_DIRECTORIES` wholesale, since the directory names change.
+   replaces `MUTUAL_LAYER_DIRECTORIES` wholesale, since the directory names change.
    The comparison with the base revision will report the renamed pairs as
    added, so this one change needs an exemption from that rule.
 3. **The non-tensor theorems.** The two-dimensional area law (534 modules) and

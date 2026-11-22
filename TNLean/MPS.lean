@@ -16,7 +16,6 @@ import TNLean.MPS.MPDO
 import TNLean.MPS.MPU
 import TNLean.MPS.Operator
 import TNLean.MPS.ParentHamiltonian
-import TNLean.MPS.Periodic
 import TNLean.MPS.Preparation
 import TNLean.MPS.RFP
 import TNLean.MPS.Symmetry
