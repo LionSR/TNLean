@@ -4513,7 +4513,6 @@ TNLean.Wielandt.SpanGrowth.VectorToMatrixSpan -> TNLean.MPS.Tensor.Words.WordSpa
 ! TNLean.PEPS.Graph.Region.EdgeMapSubgraph -> TNLean.PEPS.Tensor.Network.IsoTransport  # uses map_endpoints
 ! TNLean.PEPS.Graph.Region.EdgeScalarSolve -> TNLean.PEPS.Tensor.Network.Defs  # uses IncidentEdge, symm
 ! TNLean.PEPS.Graph.Region.SquareLatticeEdgeCount -> TNLean.PEPS.Injectivity.Normal.NormalBlocking  # no declaration of the target is named: drop the import or import the lower module it relies on
-! TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling -> TNLean.PEPS.Examples.ToricCode.KitaevCheckerboardBlocking  # no declaration of the target is named: drop the import or import the lower module it relies on
 ! TNLean.PEPS.Graph.Torus.TorusLabelledBondGeometry -> TNLean.PEPS.Injectivity.TorusSector.TorusBondClosureSeamMovement  # uses torusBondClosureLabelsAt, exists_torusBondGauge_eq_closureAt
 ! TNLean.PEPS.Graph.Torus.TorusLabelledBondGeometry -> TNLean.PEPS.Injectivity.TorusSector.TorusBondFlatConnection  # uses torusBondGauge, IsTorusBondFlat, torusBondClosureLabels, exists_torusBondGauge_eq_closure
 ! TNLean.PEPS.Graph.Torus.TorusLatticeGraph -> TNLean.PEPS.Tensor.Network.Defs  # uses symm

@@ -387,8 +387,11 @@ def check(root: Path, rev: str | None, map_path: Path, verbose: bool) -> int:
     problems: list[str] = list(mmap.errors)
     report: list[str] = []
 
-    present = {old for old in mmap.target if old in tree.sources}
-    missing = sorted(old for old in mmap.target if old not in tree.sources)
+    # after an application the aggregator generator may write a file at an old
+    # path; such an entry is applied, not present
+    present = {old for old in mmap.target
+               if old in tree.sources and not tree.is_aggregator(old)}
+    missing = sorted(old for old in mmap.target if old not in present)
     already = [old for old in missing if mmap.target[old] in tree.sources]
     report.append(f"map: {len(mmap.target)} entries, {len(present)} present, "
                   f"{len(missing)} missing ({len(already)} of them already applied); "
@@ -757,7 +760,8 @@ def apply(root: Path, map_path: Path) -> int:
     # 3. references in documents and scripts
     targets = [root / "CLAUDE.md"] + list(root.glob("docs/**/*.md")) \
         + list(root.glob("docs/**/*.tex")) + list(root.glob("blueprint/src/**/*.tex")) \
-        + [p for p in root.glob("scripts/*.py") if p.name != "apply_library_layers.py"]
+        + [p for p in root.glob("scripts/*.py")
+           if p.name != "apply_library_layers.py" and not p.name.startswith("test_")]
     for path in targets:
         text = path.read_text(encoding="utf-8")
         new_text = rewrite_text(text, renames, decls, latex=path.suffix == ".tex")
