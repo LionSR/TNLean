@@ -153,7 +153,7 @@ theorem toTensor_copyCoord_of_ne (P : SectorDecomposition d) (i : Fin d)
     (h : (⟨j, k⟩ : (j : Fin P.basisCount) × Fin (P.copies j)) ≠ ⟨j', k'⟩)
     (a : Fin (P.basisDim j)) (a' : Fin (P.basisDim j')) :
     P.toTensor i (P.copyCoord j k a) (P.copyCoord j' k' a') = 0 := by
-  simp only [toTensor, toTensorFromBlocks, copyCoord, reindex_apply, submatrix_apply,
+  simp only [toTensor, toTensorFromBlocks, copyCoord, Matrix.reindex_apply, Matrix.submatrix_apply,
     Equiv.symm_apply_apply]
   exact blockDiagonal'_apply_ne _ _ _ fun h' => h (P.flatIndexEquiv.injective h')
 

@@ -540,10 +540,10 @@ theorem overlappingBlockEquiv_symm_apply (x : Fin 2) :
 /-- **`overlappingBlockTensor` is the canonical form** `⊕ⱼ μ_{j,1} A_j` of arXiv:2307.01696,
 eq. (S2), of `overlappingBlockSector`, after ordering the bond coordinates. -/
 theorem reindex_toTensor_overlappingBlockSector (i : Fin 2) :
-    reindex overlappingBlockEquiv overlappingBlockEquiv (overlappingBlockSector.toTensor i) =
+    Matrix.reindex overlappingBlockEquiv overlappingBlockEquiv (overlappingBlockSector.toTensor i) =
       overlappingBlockTensor i := by
   ext x y
-  rw [reindex_apply, submatrix_apply, overlappingBlockEquiv_symm_apply,
+  rw [Matrix.reindex_apply, submatrix_apply, overlappingBlockEquiv_symm_apply,
     overlappingBlockEquiv_symm_apply]
   fin_cases x <;> fin_cases y <;>
     simp only [overlappingBlockCopyCoord, Fin.zero_eta, Fin.mk_one, cons_val_zero,
@@ -591,7 +591,7 @@ theorem isBNTCanonicalForm_and_not_approximationError_le_overlappingBlock :
       (∀ j, IsNormalTensor (overlappingBlockSector.basis j)) ∧
       (∀ j, (1 : Matrix (Fin 1) (Fin 1) ℂ).PosDef ∧ (1 : Matrix (Fin 1) (Fin 1) ℂ).IsDiag ∧
         Kraus.transferMap (overlappingBlockSector.basis j) 1 = 1) ∧
-      (∀ i, reindex overlappingBlockEquiv overlappingBlockEquiv
+      (∀ i, Matrix.reindex overlappingBlockEquiv overlappingBlockEquiv
         (overlappingBlockSector.toTensor i) = overlappingBlockTensor i) ∧
       (∀ j (lam₂ μ : ℂ),
         Module.End.HasEigenvalue (Kraus.transferMap (overlappingBlockSector.basis j)) μ →

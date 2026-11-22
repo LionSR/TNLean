@@ -149,8 +149,8 @@ theorem IsOpenMPS.of_product_mem_cut_ranges {D : ℕ}
     (hψ : IsOpenMPS L q D (fun x ↦ ψ x)) (k : ℕ)
     (u : EuclideanSpace ℂ (ManyBody.RegionConfig (fun _ ↦ Fin q) (leftBlock L k)))
     (v : EuclideanSpace ℂ ((i : {i : Fin L // i ∉ leftBlock L k}) → Fin q))
-    (hu : u ∈ LinearMap.range (toEuclideanLin (cutMatrix (leftBlock L k) ψ)))
-    (hv : v ∈ LinearMap.range (toEuclideanLin (cutMatrix (leftBlock L k) ψ)ᵀ))
+    (hu : u ∈ LinearMap.range (Matrix.toEuclideanLin (cutMatrix (leftBlock L k) ψ)))
+    (hv : v ∈ LinearMap.range (Matrix.toEuclideanLin (cutMatrix (leftBlock L k) ψ)ᵀ))
     (hχ : cutMatrix (leftBlock L k) χ = vecMulVec (WithLp.ofLp u) (WithLp.ofLp v)) :
     IsOpenMPS L q D (fun x ↦ χ x) :=
   isOpenMPS_of_internal_cutMatrix_rank_le χ fun j hj0 hjL ↦

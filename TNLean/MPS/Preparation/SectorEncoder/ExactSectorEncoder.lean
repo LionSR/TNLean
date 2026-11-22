@@ -319,7 +319,7 @@ theorem exists_isUnitaryCircuit_sectorEncoder_exact
   refine ⟨U, T, hU, hT, ?_⟩
   have heq := mul_registerEncoder_eq_blockIsometryEncoder hN
     (fun _ => by omega) dig₀ (blockSum A ι fun _ => 1) ω hj
-  rw [heq]
+  refine heq.trans ?_
   ext s j
   have hs := congrFun (blockIsometryState_one_eq_polarIso_mulVec
     (blockSum A ι fun _ => 1) hN (fun p => Q p j)) s

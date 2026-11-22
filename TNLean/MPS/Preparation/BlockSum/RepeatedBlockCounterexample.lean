@@ -440,10 +440,10 @@ theorem repeatedBlockEquiv_symm_apply (x : Fin 3) :
 /-- **`repeatedBlockTensor` is the canonical form** `⊕ⱼ diag(μ_{j,1}, …, μ_{j,m_j}) ⊗ A_j` of
 arXiv:2307.01696, eq. (S2), of `repeatedBlockSector`, after ordering the bond coordinates. -/
 theorem reindex_toTensor_repeatedBlockSector (i : Fin 2) :
-    reindex repeatedBlockEquiv repeatedBlockEquiv (repeatedBlockSector.toTensor i) =
+    Matrix.reindex repeatedBlockEquiv repeatedBlockEquiv (repeatedBlockSector.toTensor i) =
       repeatedBlockTensor i := by
   ext x y
-  rw [reindex_apply, submatrix_apply, repeatedBlockEquiv_symm_apply,
+  rw [Matrix.reindex_apply, submatrix_apply, repeatedBlockEquiv_symm_apply,
     repeatedBlockEquiv_symm_apply]
   fin_cases x <;> fin_cases y <;>
     simp only [repeatedBlockCopyCoord, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, cons_val,
@@ -492,7 +492,7 @@ theorem isBNTCanonicalForm_and_not_approximationError_le_repeatedBlock :
       (∀ j, IsNormalTensor (repeatedBlockSector.basis j)) ∧
       (∀ j, (1 : Matrix (Fin 1) (Fin 1) ℂ).PosDef ∧ (1 : Matrix (Fin 1) (Fin 1) ℂ).IsDiag ∧
         Kraus.transferMap (repeatedBlockSector.basis j) 1 = 1) ∧
-      (∀ i, reindex repeatedBlockEquiv repeatedBlockEquiv (repeatedBlockSector.toTensor i) =
+      (∀ i, Matrix.reindex repeatedBlockEquiv repeatedBlockEquiv (repeatedBlockSector.toTensor i) =
         repeatedBlockTensor i) ∧
       (∀ j (lam₂ μ : ℂ),
         Module.End.HasEigenvalue (Kraus.transferMap (repeatedBlockSector.basis j)) μ →
