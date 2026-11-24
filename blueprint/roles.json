@@ -62,11 +62,13 @@
     "ch:wielandt": {
       "theorems": [
         "thm:wielandt_general",
+        "thm:wielandt_shitov",
         "thm:exact_pow_four_block_injectivity_normal_left_canonical"
       ],
       "corollaries": [
         "cor:wielandt_case2_one_step_index",
         "cor:wielandt_case3_one_step_index",
+        "cor:wielandt_shitov_index",
         "cor:uniform_injective_blocking_normal_bnt"
       ],
       "notes": {

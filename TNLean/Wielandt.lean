@@ -12,4 +12,16 @@ import TNLean.Wielandt.Inequality
 import TNLean.Wielandt.Primitivity
 import TNLean.Wielandt.RankOne
 import TNLean.Wielandt.RectangularSpan
+import TNLean.Wielandt.Shitov
+import TNLean.Wielandt.Shitov.Assemble
+import TNLean.Wielandt.Shitov.BasicLanguage
+import TNLean.Wielandt.Shitov.BasicPeriod
+import TNLean.Wielandt.Shitov.ColumnSpaces
+import TNLean.Wielandt.Shitov.OrbitQuotient
+import TNLean.Wielandt.Shitov.Periodicity
+import TNLean.Wielandt.Shitov.PrefixSpans
+import TNLean.Wielandt.Shitov.Prefixes
+import TNLean.Wielandt.Shitov.Quadratic
+import TNLean.Wielandt.Shitov.WordBasis
+import TNLean.Wielandt.Shitov.WordLanguage
 import TNLean.Wielandt.SpanGrowth

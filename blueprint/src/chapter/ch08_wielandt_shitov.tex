@@ -1,0 +1,64 @@
+\section{The quadratic exact-length bound}\label{sec:wielandt_shitov}
+
+\begin{theorem}[Shitov's quadratic bound]\label{thm:wielandt_shitov}
+    \lean{Wielandt.matrixSpan_pow_eq_top_of_shitov_bound}
+    \leanok
+    Let $S\subseteq M_D(\mathbb{F})$ be a family of matrices over a
+    field $\mathbb{F}$. Write $S^m$ for the set of products of exactly
+    $m$ elements of $S$. If $\operatorname{span}_{\mathbb{F}} S^m =
+    M_D(\mathbb{F})$ for some $m\ge 1$, then
+    $\operatorname{span}_{\mathbb{F}} S^k=M_D(\mathbb{F})$ for every
+    $k\ge D^2+2D-3$. This is the bound in~\cite{Shitov2026Growth}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    The cases $D\le 1$ follow from the dimension of the algebra. For
+    $D\ge 2$, choose an ordered basis of the one-letter span. A word is
+    basic if its product is outside the span of the lexicographically
+    earlier products of the same length. At each length the basic words
+    give a basis, and every contiguous factor of a basic word is basic.
+
+    At sufficiently large lengths, a head occurs in a basic word exactly
+    when its column space increases the sum of the earlier column spaces.
+    There are therefore at most $D$ such heads of any given length. Let
+    $h$ be the first position at which the preceding head determines the
+    next letter, counting positions from zero. Then $h<D$. A second
+    count at length $D^2$ gives a deterministic position $p<D^2$.
+    These positions propagate to longer lengths, with $h\le p$, so
+    the first $h$ letters of a sufficiently long basic word determine all
+    but its final $e=D^2-p-1$ letters.
+
+    Iterating the next-letter rule on the heads shows that each head
+    extends to words $u\rho^j$ for arbitrarily large $j$, with
+    $|u|+|\rho|\le h+D$. In the quotient by the sum of the earlier head
+    column spaces, let $M$ be the projected product of $u$ and let $R$
+    be the product of $\rho$. The common kernel
+    $\bigcap_{j\ge 0}\ker(MR^j)$ is invariant under $R$. On the quotient
+    by this kernel, powers beyond $b$ can be moved to the left of the
+    quotient map, where $b$ is the least integer with $b|\rho|\ge h$.
+    Lexicographic reduction gives the full space of left multiples at
+    large powers. Comparing dimensions then gives the same space at
+    power $b$.
+
+    The resulting word lengths before padding are at most
+    $|u|+b|\rho|+e\le D^2+2D-3$. Pad each suffix to reach length $k$.
+    Lifting successively through the column quotients then gives the
+    full matrix span at length $k$.
+\end{proof}
+
+\begin{corollary}[Quadratic bound for the injectivity index]\label{cor:wielandt_shitov_index}
+    \lean{Kraus.wielandtIndex_le_shitov}
+    \leanok
+    \uses{def:wielandt_i_index, def:normal}
+    For a normal family of complex matrices of size $D$, the injectivity
+    index is at most $D^2+2D-3$.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:wielandt_shitov}
+    Normality gives a positive length at which the word span is full.
+    Applying Theorem~\ref{thm:wielandt_shitov} makes $D^2+2D-3$ an
+    admissible threshold for the injectivity index.
+\end{proof}

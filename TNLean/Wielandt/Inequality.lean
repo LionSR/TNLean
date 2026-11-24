@@ -11,3 +11,4 @@ Authors: TNLean contributors
 import TNLean.Wielandt.Inequality.Bounds
 import TNLean.Wielandt.Inequality.EigenvectorSpreading
 import TNLean.Wielandt.Inequality.NonzeroTraceWord
+import TNLean.Wielandt.Inequality.Shitov
