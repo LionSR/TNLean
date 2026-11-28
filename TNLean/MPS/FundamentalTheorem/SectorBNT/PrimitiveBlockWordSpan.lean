@@ -25,14 +25,14 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace MPSTensor
 
-variable {d r : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
+variable {α : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
 
 /-- Pairwise inequivalent normalized primitive blocks span their full product
 matrix algebra at all sufficiently large word lengths. This is the eventual
 form of the direct-sum separation argument in PGVWC07,
 arXiv:quant-ph/0608197, the direct-sum lemma, lines 1346--1408. -/
 theorem exists_eventually_wordTupleSpanTop_of_hasComplementaryFixedPointGap
-    (A : (j : Fin r) → MPSTensor d (dim j))
+    (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (A j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
     (hDistinct : ∀ i j, i ≠ j → ∀ h : dim j = dim i,

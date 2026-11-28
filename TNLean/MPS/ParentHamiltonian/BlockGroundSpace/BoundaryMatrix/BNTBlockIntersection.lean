@@ -487,6 +487,7 @@ theorem pgvwc07_iSup_restriction_intersection_of_ge_of_bnt_directSum_unital_c1_p
       A hr hIrr hLeft hOverlap hBlocks hBlk0 hL₀ hUnital hn)
     hUnital
 
+omit [DecidableEq α] in
 /-- The PGVWC07 one-step restriction-intersection identity holds under the
 source unital normalization and positive dual fixed points, without a
 left-canonical hypothesis on the source representatives.
@@ -501,7 +502,6 @@ establishes only the one-step restriction-intersection identity; it does not
 establish the global-cut or parent-Hamiltonian kernel conclusions. The remaining
 conclusion is documented in
 `docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. -/
-omit [DecidableEq α] in
 theorem
     pgvwc07_iSup_restriction_intersection_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]

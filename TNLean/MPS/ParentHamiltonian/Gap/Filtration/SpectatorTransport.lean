@@ -32,18 +32,22 @@ open scoped BigOperators ComplexOrder Matrix
 
 namespace MPSTensor
 
+variable {α : Type*} [Fintype α]
+
 /-- Split a configuration on \(n+r\) sites into its first \(n\) active sites and
 its final \(r\) right-spectator sites. -/
 def rightSpectatorConfigEquiv (n r : ℕ) :
     (Fin (n + r) → α) ≃ (Fin n → α) × (Fin r → α) :=
   (Fin.appendEquiv n r).symm
 
+omit [Fintype α] in
 /-- Joining active and spectator configurations is the inverse spectator split. -/
 @[simp] theorem rightSpectatorConfigEquiv_symm_apply
     (n r : ℕ) (p : (Fin n → α) × (Fin r → α)) :
     (rightSpectatorConfigEquiv n r).symm p = Fin.appendEquiv n r p :=
   rfl
 
+omit [Fintype α] in
 /-- The active component of the spectator split is the initial coordinate
 restriction. -/
 @[simp] theorem rightSpectatorConfigEquiv_apply_fst
@@ -51,6 +55,7 @@ restriction. -/
     (rightSpectatorConfigEquiv n r σ).1 i = σ (Fin.castAdd r i) :=
   rfl
 
+omit [Fintype α] in
 /-- The spectator component of the split is the final coordinate restriction. -/
 @[simp] theorem rightSpectatorConfigEquiv_apply_snd
     (n r : ℕ) (σ : (Fin (n + r) → α)) (j : Fin r) :
@@ -229,6 +234,7 @@ theorem hamiltonian_prefix_parentChainInteraction_self_eq_hamiltonian_parentChai
   rw [ManyBody.Interaction.hamiltonian_restrict,
     Finset.filter_true_of_mem fun i _ ↦ by omega, ManyBody.Interaction.partialHamiltonian_univ]
 
+omit [DecidableEq α] in
 /-- Under the one-site right-spectator splitting, a fiber is restriction to a
 fixed final physical index. -/
 theorem rightFiber_rightSpectatorConfigLinearIsometryEquiv_one {n : ℕ}
@@ -340,6 +346,7 @@ theorem hamiltonian_restrict_parentChainInteraction_full_window_eq_term (A : MPT
   rw [hamiltonian_restrict_parentChainInteraction_eq_term A (Nat.le_add_left L K) le_rfl]
   simp only [Nat.add_sub_cancel]
 
+omit [Fintype α] [DecidableEq α] in
 private theorem contiguousRestrictₗ_tail_window {K L : ℕ} (τ : (Fin (K + L) → α))
     (ψ : NSiteSpace α (K + L)) :
     contiguousRestrictₗ K L le_rfl τ ψ =
@@ -418,6 +425,7 @@ theorem ker_hamiltonian_prefix_parentChainInteraction_self_eq_map_groundSpace
   rw [hamiltonian_prefix_parentChainInteraction_self_eq_hamiltonian_parentChainInteraction,
     ker_hamiltonian_parentChainInteraction_eq_map_groundSpace_of_isNBlkInjective hInj hL₀ hL₀n]
 
+omit [DecidableEq α] in
 /-- If the right-spectator coordinate isometry conjugates an operator to the
 fiberwise extension of an active-volume operator, it conjugates the kernel
 projection of the first to the fiberwise extension of the kernel projection of
