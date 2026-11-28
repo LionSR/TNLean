@@ -115,7 +115,7 @@ Definition~\ref{def:mpug_group_representation}.
     \lean{Kraus.IsNormal.eq_smul_of_cross_mul_eq,
         Kraus.IsInjective.eq_smul_of_cross_mul_eq}
     \leanok
-    \uses{def:injective, def:normal}
+    \uses{def:injective,def:normal}
     Let $A_i$ and $B_i$ be two families of square matrices of the same size,
     indexed by the same finite alphabet, and suppose that, for every $i,j$,
     \begin{align}
@@ -131,7 +131,7 @@ Definition~\ref{def:mpug_group_representation}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:decomposition_map, thm:normal_tensor_gram_rigidity}
+    \uses{def:decomposition_map,thm:normal_tensor_gram_rigidity}
     Let $N\geq1$ be a blocking length at which the length-$N$ words of $A$
     span the full matrix algebra, and decompose the identity as
     $\mathbf 1=\sum_\sigma c_\sigma A^{\sigma_1}\cdots A^{\sigma_N}$. The
@@ -158,7 +158,7 @@ Definition~\ref{def:mpug_group_representation}.
     \label{def:mpug_adjoint_canonical_boundaries}
     \lean{MPOTensor.IsMPUCanonicalFormII.physicalAdjointTensor}
     \leanok
-    \uses{def:mpu_canonical_form_ii, def:mpdo_physical_adjoint}
+    \uses{def:mpu_canonical_form_ii,def:mpdo_physical_adjoint}
     Let $\mathcal U$ be an MPU with a canonical-form-II presentation and
     recorded positive diagonal fixed matrix $\rho$, with
     $\operatorname{tr}\rho=1$. Its physical adjoint has letters
@@ -174,10 +174,7 @@ Definition~\ref{def:mpug_group_representation}.
 \end{definition}
 
 \begin{proof}\leanok
-    \uses{thm:mpu_physical_adjoint_identities,
-        def:mpu_physical_adjoint_cfii_data,
-        thm:mpu_physical_adjoint_normalized_flattening,
-        thm:cpsv_map_star_transfer_fixed_point}
+    \uses{thm:mpu_physical_adjoint_identities,def:mpu_physical_adjoint_cfii_data,thm:mpu_physical_adjoint_normalized_flattening,thm:cpsv_map_star_transfer_fixed_point}
     Physical adjunction preserves periodic unitarity and conjugates the
     canonical blocks without changing their dimensions. Writing
     $\mathcal E_{\mathcal U}$ for the transfer map of $\mathcal U$, the
@@ -198,7 +195,7 @@ Definition~\ref{def:mpug_group_representation}.
         MPOTensor.IsMPUCanonicalFormII.doubleLayer_boundary_contractions}
     \leanok
     \discussion{7317}
-    \uses{def:mpu_canonical_form_ii, def:mpu_simple, def:mpu_double_layer}
+    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpu_double_layer}
     Let $\mathcal U$ be a simple MPU with a canonical-form-II presentation
     and recorded fixed matrix $\rho$. Let $W$ be its unnormalized double layer,
     put $(\Phi|_{(a,b)}=\delta_{a,b}$ and
@@ -216,9 +213,7 @@ Definition~\ref{def:mpug_group_representation}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpu_canonical_form_ii_transfer_stabilization,
-        thm:mpu_supplied_projector_simple2,
-        thm:mpu_all_later_simple_blockings}
+    \uses{thm:mpu_canonical_form_ii_transfer_stabilization,thm:mpu_supplied_projector_simple2,thm:mpu_all_later_simple_blockings}
     Aligning the simplicity fixed vectors with the canonical fixed pair using
     the stabilized normalized transfer power gives~(\ref{eq:mpug_simple_canonical_split}) and
     $(\Phi|W^{ij}|\rho)=\delta_{ij}$. Contracting~(\ref{eq:mpug_simple_canonical_split}) on
@@ -229,8 +224,7 @@ Definition~\ref{def:mpug_group_representation}.
     \label{thm:mpug_adjoint_canonical_boundary_contractions}
     \lean{MPOTensor.IsMPUCanonicalFormII.physicalAdjoint_doubleLayer_boundary_contractions}
     \leanok
-    \uses{def:mpu_canonical_form_ii, def:mpu_simple,
-        def:mpdo_physical_adjoint, def:mpu_double_layer}
+    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpdo_physical_adjoint,def:mpu_double_layer}
     Let $\mathcal U$ be an MPU with a canonical-form-II presentation and
     recorded fixed matrix $\rho$. Assume that $\mathcal U^\dagger$ is
     simple. Let $W_\dagger$ be the unnormalized double layer of
@@ -248,8 +242,7 @@ Definition~\ref{def:mpug_group_representation}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_adjoint_canonical_boundaries,
-        thm:mpug_simple_canonical_boundary_contractions}
+    \uses{def:mpug_adjoint_canonical_boundaries,thm:mpug_simple_canonical_boundary_contractions}
     Passing the canonical presentation to $\mathcal U^\dagger$ with
     the same $\rho$ and applying
     Lemma~\ref{thm:mpug_simple_canonical_boundary_contractions}
@@ -284,8 +277,7 @@ Definition~\ref{def:mpug_group_representation}.
     \lean{MPOTensor.IsMPUCanonicalFormII.adjointSimpleContraction_cross_mul}
     \leanok
     \discussion{7317}
-    \uses{def:mpu_canonical_form_ii, def:mpu_simple,
-        def:mpdo_physical_adjoint, def:mpug_adjoint_simple_contraction}
+    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpdo_physical_adjoint,def:mpug_adjoint_simple_contraction}
     Let $\mathcal U$ have a canonical-form-II presentation with recorded
     fixed matrix $\rho$, and assume that both $\mathcal U$ and
     $\mathcal U^\dagger$ are simple. Construct $s$ from this same $\rho$
@@ -299,8 +291,7 @@ Definition~\ref{def:mpug_group_representation}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_simple_canonical_boundary_contractions,
-        thm:mpug_adjoint_canonical_boundary_contractions}
+    \uses{thm:mpug_simple_canonical_boundary_contractions,thm:mpug_adjoint_canonical_boundary_contractions}
     For fixed open indices $i,j,k,l,a,b$, the six-tensor network expands as
     \begin{align}
         \mathcal N^{ij,kl}_{ab}
@@ -324,8 +315,7 @@ Definition~\ref{def:mpug_group_representation}.
     \lean{MPOTensor.IsMPUCanonicalFormII.adjointSimpleContraction_eq_smul}
     \leanok
     \discussion{7317}
-    \uses{def:mpu_canonical_form_ii, def:mpu_simple,
-        def:mpdo_physical_adjoint, def:mpug_adjoint_simple_contraction}
+    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpdo_physical_adjoint,def:mpug_adjoint_simple_contraction}
     Let $\mathcal U$ have a canonical-form-II presentation with recorded
     fixed matrix $\rho$, and suppose that both $\mathcal U$ and
     $\mathcal U^\dagger$ are simple. Then, as in the proportionality
@@ -341,8 +331,7 @@ Definition~\ref{def:mpug_group_representation}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_adjoint_simple_cross_product,
-        thm:mpu_canonical_form_ii_normal, thm:mpug_cross_product_rigidity}
+    \uses{thm:mpug_adjoint_simple_cross_product,thm:mpu_canonical_form_ii_normal,thm:mpug_cross_product_rigidity}
     With $\widetilde{\mathcal U}^{ij}=d^{-1/2}\mathcal U^{ij}$,
     canonical form II gives $d,D>0$ and normality of
     $\widetilde{\mathcal U}$. Scaling
@@ -358,9 +347,9 @@ Definition~\ref{def:mpug_group_representation}.
 
 \begin{definition}[Scalar cochains and normalization]
     \label{def:mpug_scalar_cochains}
-    \lean{TNLean.Algebra.ScalarThreeCochain,
-        TNLean.Algebra.ScalarCocycle.IsNormalized,
-        TNLean.Algebra.ScalarThreeCochain.IsNormalized}
+    \lean{ScalarThreeCochain,
+        ScalarCocycle.IsNormalized,
+        ScalarThreeCochain.IsNormalized}
     \leanok
     \uses{def:scalar_cocycle}
     By Definition~\ref{def:scalar_cocycle}, a scalar $2$-cochain
@@ -382,14 +371,14 @@ Definition~\ref{def:mpug_group_representation}.
     % Source anchor: arXiv:2502.20257, standing convention at lines 1936--1937
     %   and its display eq:triv_omegas, whose printed form repeats
     %   omega(g,h,e) three times.
-    % Local fix: docs/paper-gaps/fbc25_three_cocycle_normalization_typo.tex.
+    % Local fix: https://sirui-lu.com/QICLean/paper-gaps/fbc25_three_cocycle_normalization_typo.pdf.
     The scalar $2$-cochain $\beta$ is normalized when
     $\beta(e,g)=\beta(g,e)=1$ for every $g\in G$.
 \end{definition}
 
 \begin{definition}[Scalar three-cocycle]
     \label{def:mpug_three_cocycle}
-    \lean{TNLean.Algebra.ScalarThreeCochain.IsCocycle}
+    \lean{ScalarThreeCochain.IsCocycle}
     \leanok
     \uses{def:mpug_scalar_cochains}
     As in~\cite{FrancoRubio2025MPUGauging}, a scalar $3$-cochain is a
@@ -400,12 +389,13 @@ Definition~\ref{def:mpug_group_representation}.
         \label{eq:mpug_three_cocycle}
     \end{align}
     % Source anchor: arXiv:2502.20257, eq:3-cocycle.
+    This is~\cite[``Scalar three-cocycle'']{QICLean2026Blueprint}.
 \end{definition}
 
 \begin{definition}[Three-coboundary and fusion-tensor gauge action]
     \label{def:mpug_fusion_gauge}
-    \lean{TNLean.Algebra.ScalarThreeCochain.coboundary,
-        TNLean.Algebra.ScalarThreeCochain.fusionGauge}
+    \lean{ScalarThreeCochain.coboundary,
+        ScalarThreeCochain.fusionGauge}
     \leanok
     \uses{def:mpug_scalar_cochains}
     For a scalar $2$-cochain $\beta$, define
@@ -425,8 +415,8 @@ Definition~\ref{def:mpug_group_representation}.
 
 \begin{lemma}[Identity and composition of fusion gauges]
     \label{thm:mpug_gauge_action}
-    \lean{TNLean.Algebra.ScalarThreeCochain.fusionGauge_one,
-        TNLean.Algebra.ScalarThreeCochain.fusionGauge_comp}
+    \lean{ScalarThreeCochain.fusionGauge_one,
+        ScalarThreeCochain.fusionGauge_comp}
     \leanok
     \uses{def:mpug_fusion_gauge}
     Let $1$ denote the constant scalar $2$-cochain and let
@@ -443,6 +433,7 @@ Definition~\ref{def:mpug_group_representation}.
 
 \begin{proof}\leanok
     \uses{def:mpug_fusion_gauge}
+    This is~\cite[``Identity and composition of gauges'']{QICLean2026Blueprint}.
     The constant cochain has $d1=1$. Commutativity of $\C^\times$ gives
     $d(\beta\gamma)=(d\beta)(d\gamma)$, and substitution into
     (\ref{eq:mpug_gauge_action}) gives
@@ -452,15 +443,17 @@ Definition~\ref{def:mpug_group_representation}.
 
 \begin{lemma}[A three-coboundary is a three-cocycle]
     \label{thm:mpug_coboundary_cocycle}
-    \lean{TNLean.Algebra.ScalarThreeCochain.isCocycle_coboundary}
+    \lean{ScalarThreeCochain.isCocycle_coboundary}
     \leanok
-    \uses{def:mpug_three_cocycle, def:mpug_fusion_gauge}
+    \uses{def:mpug_three_cocycle,def:mpug_fusion_gauge}
     For every scalar $2$-cochain $\beta$, the cochain $d\beta$ satisfies
     (\ref{eq:mpug_three_cocycle}).
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_three_cocycle, def:mpug_fusion_gauge}
+    \uses{def:mpug_three_cocycle,def:mpug_fusion_gauge}
+    This is~\cite[``A three-coboundary is a
+        three-cocycle'']{QICLean2026Blueprint}.
     Expanding the two sides gives the same product after cancellation:
     \begin{align}
          & (d\beta)(gh,k,l)(d\beta)(g,h,kl) \\
@@ -474,10 +467,10 @@ Definition~\ref{def:mpug_group_representation}.
 
 \begin{lemma}[Products and fusion gauges preserve three-cocycles]
     \label{thm:mpug_gauge_preserves_cocycle}
-    \lean{TNLean.Algebra.ScalarThreeCochain.IsCocycle.mul,
-        TNLean.Algebra.ScalarThreeCochain.IsCocycle.fusionGauge}
+    \lean{ScalarThreeCochain.IsCocycle.mul,
+        ScalarThreeCochain.IsCocycle.fusionGauge}
     \leanok
-    \uses{def:mpug_three_cocycle, def:mpug_fusion_gauge}
+    \uses{def:mpug_three_cocycle,def:mpug_fusion_gauge}
     The pointwise product of two scalar $3$-cocycles is a scalar
     $3$-cocycle. Consequently, if $\omega$ satisfies
     (\ref{eq:mpug_three_cocycle}), then so does
@@ -485,7 +478,9 @@ Definition~\ref{def:mpug_group_representation}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_three_cocycle, thm:mpug_coboundary_cocycle}
+    \uses{def:mpug_three_cocycle,thm:mpug_coboundary_cocycle}
+    This is~\cite[``Products and gauges preserve
+        three-cocycles'']{QICLean2026Blueprint}.
     Multiplying the two instances of (\ref{eq:mpug_three_cocycle}) and
     reordering their factors in $\C^\times$ shows that the pointwise product of
     two $3$-cocycles is a $3$-cocycle. Applying this product identity to
@@ -495,12 +490,12 @@ Definition~\ref{def:mpug_group_representation}.
 
 \begin{lemma}[Normalization under a fusion gauge]
     \label{thm:mpug_gauge_preserves_normalization}
-    \lean{TNLean.Algebra.ScalarThreeCochain.isNormalized_coboundary_iff,
-        TNLean.Algebra.ScalarThreeCochain.isNormalized_coboundary,
-        TNLean.Algebra.ScalarThreeCochain.IsNormalized.mul,
-        TNLean.Algebra.ScalarThreeCochain.IsNormalized.fusionGauge}
+    \lean{ScalarThreeCochain.isNormalized_coboundary_iff,
+        ScalarThreeCochain.isNormalized_coboundary,
+        ScalarThreeCochain.IsNormalized.mul,
+        ScalarThreeCochain.IsNormalized.fusionGauge}
     \leanok
-    \uses{def:mpug_scalar_cochains, def:mpug_fusion_gauge}
+    \uses{def:mpug_scalar_cochains,def:mpug_fusion_gauge}
     The $3$-coboundary $d\beta$ is normalized if and only if there is a
     constant $c\in\C^\times$ such that, for every $g\in G$,
     \begin{align}
@@ -513,7 +508,8 @@ Definition~\ref{def:mpug_group_representation}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_scalar_cochains, def:mpug_fusion_gauge}
+    \uses{def:mpug_scalar_cochains,def:mpug_fusion_gauge}
+    This is~\cite[``Normalization under a gauge'']{QICLean2026Blueprint}.
     Setting one argument at a time equal to $e$ in
     (\ref{eq:mpug_coboundary}), if $d\beta$ is normalized, then
     (\ref{eq:mpug_three_normalized}) for $d\beta$ at $(e,e,g)$ and at
@@ -534,27 +530,30 @@ Definition~\ref{def:mpug_group_representation}.
 
 \begin{definition}[Cohomologous scalar three-cochains]
     \label{def:mpug_cohomologous_to}
-    \lean{TNLean.Algebra.ScalarThreeCochain.CohomologousTo}
+    \lean{ScalarThreeCochain.CohomologousTo}
     \leanok
     \uses{def:mpug_fusion_gauge}
     Two scalar $3$-cochains $\omega$ and $\eta$ are cohomologous when
     $\omega=\beta\mathbin{\triangleright}\eta$ for some scalar
     $2$-cochain $\beta$.
+    This is~\cite[``Cohomologous scalar three-cochains'']{QICLean2026Blueprint}.
 \end{definition}
 
 \begin{lemma}[Cohomologous-to is an equivalence relation]
     \label{thm:mpug_cohomologous_to_equivalence}
-    \lean{TNLean.Algebra.ScalarThreeCochain.CohomologousTo.refl,
-        TNLean.Algebra.ScalarThreeCochain.CohomologousTo.symm,
-        TNLean.Algebra.ScalarThreeCochain.CohomologousTo.trans,
-        TNLean.Algebra.ScalarThreeCochain.CohomologousTo.equivalence}
+    \lean{ScalarThreeCochain.CohomologousTo.refl,
+        ScalarThreeCochain.CohomologousTo.symm,
+        ScalarThreeCochain.CohomologousTo.trans,
+        ScalarThreeCochain.CohomologousTo.equivalence}
     \leanok
-    \uses{def:mpug_cohomologous_to, thm:mpug_gauge_action}
+    \uses{def:mpug_cohomologous_to,thm:mpug_gauge_action}
     Cohomologous-to is reflexive, symmetric, and transitive.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpug_gauge_action}
+    This is~\cite[``Cohomologous-to is an equivalence
+        relation'']{QICLean2026Blueprint}.
     Reflexivity uses the constant cochain $1$. If $\omega=
         \beta\mathbin{\triangleright}\eta$, then
     \begin{align}
@@ -568,19 +567,20 @@ Definition~\ref{def:mpug_group_representation}.
 
 \begin{definition}[Trivial scalar gauge class]
     \label{def:mpug_trivial_gauge_class}
-    \lean{TNLean.Algebra.ScalarThreeCochain.IsTrivialGaugeClass}
+    \lean{ScalarThreeCochain.IsTrivialGaugeClass}
     \leanok
     \uses{def:mpug_cohomologous_to}
     A scalar $3$-cochain has trivial gauge class when it is cohomologous to
     the constant cochain $1$.
+    This is~\cite[``Trivial scalar gauge class'']{QICLean2026Blueprint}.
 \end{definition}
 
 \begin{lemma}[Cocycles and classes for trivial coefficients]
     \label{thm:mpug_h2_trivial_coefficients}
-    \lean{TNLean.Algebra.isMulCocycle₂_iff,
-        TNLean.Algebra.H2π_eq_iff_isMulCoboundary₂_div}
+    \lean{ScalarCohomology.isMulCocycle₂_iff,
+        ScalarCohomology.H2π_eq_iff_isMulCoboundary₂_div}
     \leanok
-    \uses{def:is_coboundary, def:cohomologous_to, def:is_cocycle, def:h2_cx}
+    \uses{def:is_coboundary,def:cohomologous_to,def:is_cocycle,def:h2_cx}
     Let $G$ act trivially on $\C^\times$, and let
     $f(g,h)=\omega(g,h)$. The multiplicative cocycle equation
     \begin{align}
@@ -603,8 +603,7 @@ Definition~\ref{def:mpug_group_representation}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:is_coboundary, def:cohomologous_to, def:is_cocycle,
-        thm:coboundary_iff_cohomologous_one}
+    \uses{def:is_coboundary,def:cohomologous_to,def:is_cocycle,thm:coboundary_iff_cohomologous_one}
     Since $\C^\times$ is commutative,
     (\ref{eq:mpug_h2_cocycle_comparison}) is obtained from the cocycle
     equation by interchanging the two factors on each side.
@@ -617,9 +616,9 @@ Definition~\ref{def:mpug_group_representation}.
 
 \begin{lemma}[Every class has a scalar cocycle representative]
     \label{thm:mpug_h2_group_cohomology_comparison}
-    \lean{TNLean.Algebra.ScalarCocycle.exists_H2π_eq}
+    \lean{ScalarCocycle.exists_H2π_eq}
     \leanok
-    \uses{def:h2_cx, thm:mpug_h2_trivial_coefficients}
+    \uses{def:h2_cx,thm:mpug_h2_trivial_coefficients}
     Endowing $\C^\times$ with the trivial $G$-action, every element of
     $H^2\bigl(G,\C^\times_{\mathrm{triv}}\bigr)$ is the class $\pi(\omega)$ of
     a scalar $2$-cocycle $\omega$. Together with
@@ -644,17 +643,17 @@ Definition~\ref{def:mpug_group_representation}.
 
 \begin{definition}[Scalar three-cocycles in degree-three group cohomology]
     \label{def:mpug_h3_group_cohomology}
-    \lean{TNLean.Algebra.scalarRepresentationEquiv,
-        TNLean.Algebra.ScalarCocycle.toInhomogeneousCochain,
-        TNLean.Algebra.ScalarCocycle.ofInhomogeneousCochain,
-        TNLean.Algebra.ScalarThreeCochain.toInhomogeneousCochain,
-        TNLean.Algebra.ScalarThreeCochain.ofInhomogeneousCochain,
-        TNLean.Algebra.ScalarThreeCochain.toCocycles,
-        TNLean.Algebra.ScalarThreeCochain.ofCocycles,
-        TNLean.Algebra.ScalarThreeCochain.cocyclesEquiv,
-        TNLean.Algebra.ScalarThreeCochain.anomalyClass}
+    \lean{ScalarCohomology.scalarRepresentationEquiv,
+        ScalarCocycle.toInhomogeneousCochain,
+        ScalarCocycle.ofInhomogeneousCochain,
+        ScalarThreeCochain.toInhomogeneousCochain,
+        ScalarThreeCochain.ofInhomogeneousCochain,
+        ScalarThreeCochain.toCocycles,
+        ScalarThreeCochain.ofCocycles,
+        ScalarThreeCochain.cocyclesEquiv,
+        ScalarThreeCochain.anomalyClass}
     \leanok
-    \uses{def:mpug_three_cocycle, thm:mpug_h2_group_cohomology_comparison}
+    \uses{def:mpug_three_cocycle,thm:mpug_h2_group_cohomology_comparison}
     Giving $\C^\times$ the trivial $G$-action and writing it additively as in
     Lemma~\ref{thm:mpug_h2_group_cohomology_comparison}, a scalar
     $n$-cochain for $n=2,3$ is an inhomogeneous $n$-cochain
@@ -667,25 +666,26 @@ Definition~\ref{def:mpug_group_representation}.
         \label{eq:mpug_h3_class}
     \end{align}
     in the degree-three cohomology of the inhomogeneous cochain complex.
+    This is~\cite[``Scalar three-cocycles in degree-three group
+        cohomology'']{QICLean2026Blueprint}.
 \end{definition}
 
 \begin{theorem}[Fusion-gauge classes are degree-three cohomology classes]
     \label{thm:mpug_h3_group_cohomology}
-    \lean{TNLean.Algebra.groupCohomology_π_eq_zero_iff,
-        TNLean.Algebra.scalarRepresentationEquiv_ofMul_eq_zero_iff,
-        TNLean.Algebra.ScalarCohomology.ofMulDistribMulAction_ρ_apply,
-        TNLean.Algebra.ScalarThreeCochain.d_toInhomogeneousCochain,
-        TNLean.Algebra.ScalarThreeCochain.isCocycle_iff_d_eq_zero,
-        TNLean.Algebra.ScalarCocycle.d_toInhomogeneousCochain_apply,
-        TNLean.Algebra.ScalarCocycle.d_toInhomogeneousCochain,
-        TNLean.Algebra.ScalarThreeCochain.fusionGauge_eq_iff,
-        TNLean.Algebra.ScalarThreeCochain.cohomologousTo_iff_exists_d_eq,
-        TNLean.Algebra.ScalarThreeCochain.cohomologousTo_iff_anomalyClass_eq,
-        TNLean.Algebra.ScalarThreeCochain.isTrivialGaugeClass_iff_anomalyClass_eq_zero,
-        TNLean.Algebra.ScalarThreeCochain.anomalyClass_surjective}
+    \lean{groupCohomology.π_eq_zero_iff,
+        ScalarCohomology.scalarRepresentationEquiv_ofMul_eq_zero_iff,
+        ScalarCohomology.ofMulDistribMulAction_ρ_apply,
+        ScalarThreeCochain.d_toInhomogeneousCochain,
+        ScalarThreeCochain.isCocycle_iff_d_eq_zero,
+        ScalarCocycle.d_toInhomogeneousCochain_apply,
+        ScalarCocycle.d_toInhomogeneousCochain,
+        ScalarThreeCochain.fusionGauge_eq_iff,
+        ScalarThreeCochain.cohomologousTo_iff_exists_d_eq,
+        ScalarThreeCochain.cohomologousTo_iff_anomalyClass_eq,
+        ScalarThreeCochain.isTrivialGaugeClass_iff_anomalyClass_eq_zero,
+        ScalarThreeCochain.anomalyClass_surjective}
     \leanok
-    \uses{def:mpug_h3_group_cohomology, def:mpug_fusion_gauge,
-        def:mpug_cohomologous_to, def:mpug_trivial_gauge_class}
+    \uses{def:mpug_h3_group_cohomology,def:mpug_fusion_gauge,def:mpug_cohomologous_to,def:mpug_trivial_gauge_class}
     With the trivial action, the differentials of the inhomogeneous cochain
     complex in degrees two and three are, multiplicatively,
     \begin{align}
@@ -714,8 +714,7 @@ Definition~\ref{def:mpug_group_representation}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{def:mpug_h3_group_cohomology, def:mpug_fusion_gauge,
-        def:mpug_cohomologous_to, def:mpug_trivial_gauge_class}
+    \uses{def:mpug_h3_group_cohomology,def:mpug_fusion_gauge,def:mpug_cohomologous_to,def:mpug_trivial_gauge_class}
     In degree $n$ the inhomogeneous differential of a cochain $f$ with
     trivial action is the alternating sum of $f$ at the $n+2$ faces
     obtained by dropping the first argument, multiplying two adjacent
@@ -733,7 +732,7 @@ Definition~\ref{def:mpug_group_representation}.
 
 \begin{definition}[Cyclic invariant of a scalar three-cochain]
     \label{def:mpug_cyclic_invariant}
-    \lean{TNLean.Algebra.ScalarThreeCochain.cyclicInvariant}
+    \lean{ScalarThreeCochain.cyclicInvariant}
     \leanok
     \uses{def:mpug_scalar_cochains}
     For a scalar $3$-cochain $\omega$, an element $g\in G$, and a natural
@@ -743,18 +742,19 @@ Definition~\ref{def:mpug_group_representation}.
          & =\prod_{k=0}^{n-1}\omega(g,g^k,g).
         \label{eq:mpug_cyclic_invariant}
     \end{align}
+    This is~\cite[``Cyclic invariant of a scalar
+        three-cochain'']{QICLean2026Blueprint}.
 \end{definition}
 
 \begin{lemma}[Gauge invariance of the cyclic invariant]
     \label{thm:mpug_cyclic_invariant_gauge}
-    \lean{TNLean.Algebra.ScalarThreeCochain.cyclicInvariant_coboundary,
-        TNLean.Algebra.ScalarThreeCochain.cyclicInvariant_fusionGauge,
-        TNLean.Algebra.ScalarThreeCochain.CohomologousTo.cyclicInvariant_eq,
-        TNLean.Algebra.ScalarThreeCochain.cyclicInvariant_eq_one_of_isTrivialGaugeClass,
-        TNLean.Algebra.ScalarThreeCochain.not_isTrivialGaugeClass_of_cyclicInvariant_ne_one}
+    \lean{ScalarThreeCochain.cyclicInvariant_coboundary,
+        ScalarThreeCochain.cyclicInvariant_fusionGauge,
+        ScalarThreeCochain.CohomologousTo.cyclicInvariant_eq,
+        ScalarThreeCochain.cyclicInvariant_eq_one_of_isTrivialGaugeClass,
+        ScalarThreeCochain.not_isTrivialGaugeClass_of_cyclicInvariant_ne_one}
     \leanok
-    \uses{def:mpug_cyclic_invariant, def:mpug_fusion_gauge,
-        def:mpug_cohomologous_to, def:mpug_trivial_gauge_class}
+    \uses{def:mpug_cyclic_invariant,def:mpug_fusion_gauge,def:mpug_cohomologous_to,def:mpug_trivial_gauge_class}
     Let $g^n=e$. For every scalar $2$-cochain $\beta$,
     \begin{align}
         I_{g,n}(d\beta)                              & =1,               \\
@@ -768,8 +768,9 @@ Definition~\ref{def:mpug_group_representation}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_cyclic_invariant, def:mpug_fusion_gauge,
-        def:mpug_cohomologous_to, def:mpug_trivial_gauge_class}
+    \uses{def:mpug_cyclic_invariant,def:mpug_fusion_gauge,def:mpug_cohomologous_to,def:mpug_trivial_gauge_class}
+    This is~\cite[``Gauge invariance of the cyclic
+        invariant'']{QICLean2026Blueprint}.
     By (\ref{eq:mpug_coboundary}),
     \begin{align}
         (d\beta)(g,g^k,g)
@@ -786,25 +787,24 @@ Definition~\ref{def:mpug_group_representation}.
 
 \begin{definition}[Restriction of scalar three-cochains]
     \label{def:mpug_cochain_restriction}
-    \lean{TNLean.Algebra.ScalarThreeCochain.comap,
-        TNLean.Algebra.ScalarThreeCochain.comap_apply}
+    \lean{ScalarThreeCochain.comap,
+        ScalarThreeCochain.comap_apply}
     \leanok
     \uses{def:mpug_scalar_cochains}
     For a group homomorphism $f\colon H\to G$, the restriction of a scalar
     $3$-cochain $\omega$ on $G$ is
     $(f^*\omega)(a,b,c)=\omega(f(a),f(b),f(c))$.
+    This is~\cite[``Restriction of scalar
+        three-cochains'']{QICLean2026Blueprint}.
 \end{definition}
 
 \begin{lemma}[Restriction preserves cocycles and gauge classes]
     \label{thm:mpug_cochain_restriction}
-    \lean{TNLean.Algebra.ScalarThreeCochain.IsCocycle.comap,
-        TNLean.Algebra.ScalarThreeCochain.comap_fusionGauge,
-        TNLean.Algebra.ScalarThreeCochain.CohomologousTo.comap,
-        TNLean.Algebra.ScalarThreeCochain.IsTrivialGaugeClass.comap}
+    \lean{ScalarThreeCochain.IsCocycle.comap,
+        ScalarThreeCochain.comap_fusionGauge,
+        ScalarThreeCochain.CohomologousTo.comap}
     \leanok
-    \uses{def:mpug_cochain_restriction, def:mpug_three_cocycle,
-        def:mpug_fusion_gauge, def:mpug_cohomologous_to,
-        def:mpug_trivial_gauge_class}
+    \uses{def:mpug_cochain_restriction,def:mpug_three_cocycle,def:mpug_fusion_gauge,def:mpug_cohomologous_to,def:mpug_trivial_gauge_class}
     Restriction along $f$ sends $3$-cocycles to $3$-cocycles and satisfies
     $f^*(\beta\mathbin{\triangleright}\omega)
         =(f^*\beta)\mathbin{\triangleright}f^*\omega$, where
@@ -814,9 +814,9 @@ Definition~\ref{def:mpug_group_representation}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_cochain_restriction, def:mpug_three_cocycle,
-        def:mpug_fusion_gauge, def:mpug_cohomologous_to,
-        def:mpug_trivial_gauge_class}
+    \uses{def:mpug_cochain_restriction,def:mpug_three_cocycle,def:mpug_fusion_gauge,def:mpug_cohomologous_to,def:mpug_trivial_gauge_class}
+    This is~\cite[``Restriction preserves cocycles and gauge
+        classes'']{QICLean2026Blueprint}.
     Since $f(ab)=f(a)f(b)$, for all $a,b,c,d\in H$
     \begin{align}
         (f^*\omega)(ab,c,d)\,(f^*\omega)(a,b,cd)
@@ -852,14 +852,13 @@ space of $(MN)P$.
 
 \begin{lemma}[Composition of reductions]
     \label{thm:mpug_reduction_composition}
-    \lean{MPSTensor.IsReduction.trans,
-        MPSTensor.IsReduction.mulTensor_kronId,
-        MPSTensor.IsReduction.mulTensor_idKron,
-        MPSTensor.IsReduction.mulTensor_assoc_left,
-        MPSTensor.IsReduction.mulTensor_assoc_right}
+    \lean{MPTensor.IsReduction.trans,
+        MPTensor.IsReduction.mulTensor_kronId,
+        MPTensor.IsReduction.mulTensor_idKron,
+        MPTensor.IsReduction.mulTensor_assoc_left,
+        MPTensor.IsReduction.mulTensor_assoc_right}
     \leanok
-    \uses{def:mps_rectangular_reduction, def:mpdo_operator_product,
-        def:mpdo_operator_product_associator}
+    \uses{def:mps_rectangular_reduction,def:mpdo_operator_product,def:mpdo_operator_product_associator}
     Reductions compose: if $(V_1,W_1)$ reduces $C$ onto $B$ and
     $(V_2,W_2)$ reduces $B$ onto $A$, then $(V_2V_1,W_1W_2)$ reduces $C$
     onto $A$. If $(V,W)$ reduces the doubled-index tensor of $X$ onto that
@@ -890,10 +889,10 @@ space of $(MN)P$.
 
 \begin{lemma}[Scalar comparison of two reductions]
     \label{thm:mpug_dressed_proportionality}
-    \lean{MPSTensor.IsReduction.exists_isDressedProportional,
-        MPSTensor.IsDressedProportional.eq_of_forall_exists_ne_zero,
-        MPSTensor.IsDressedProportional.pullback,
-        MPSTensor.IsReduction.exists_mul_evalWord_ne_zero}
+    \lean{MPTensor.IsReduction.exists_isDressedProportional,
+        MPTensor.IsDressedProportional.eq_of_forall_exists_ne_zero,
+        MPTensor.IsDressedProportional.pullback,
+        MPTensor.IsReduction.exists_mul_evalWord_ne_zero}
     \leanok
     \uses{thm:mps_reduction_boundary_dressed_uniqueness}
     Let $A$ be normal with positive bond dimension, and let $(V,W)$ and
@@ -923,9 +922,7 @@ space of $(MN)P$.
         MPOTensor.GroupFamily.FusionData.IsAssociator,
         MPOTensor.GroupFamily.FusionData.omega}
     \leanok
-    \uses{def:mpug_group_representation, def:mpdo_operator_product,
-        def:mpo_to_mps, def:mps_rectangular_reduction,
-        def:mpdo_operator_product_associator, def:normal}
+    \uses{def:mpug_group_representation,def:mpdo_operator_product,def:mpo_to_mps,def:mps_rectangular_reduction,def:mpdo_operator_product_associator,def:normal}
     Let $\{O_g\}_{g\in G}$ be matrix product operator tensors of positive
     bond dimension whose doubled-index tensors are normal and whose periodic
     operators satisfy $O_g O_h=O_{gh}$ on every nonempty chain. A choice of
@@ -1015,7 +1012,7 @@ space of $(MN)P$.
     \lean{MPOTensor.GroupFamily.FusionData.isReduction_left,
         MPOTensor.GroupFamily.FusionData.isReduction_right}
     \leanok
-    \uses{def:mpug_anomaly_three_cochain, thm:mpug_reduction_composition}
+    \uses{def:mpug_anomaly_three_cochain,thm:mpug_reduction_composition}
     The pairs $(V^L,W^L)$ and $(V^R,W^R)$ of
     Definition~\ref{def:mpug_anomaly_three_cochain} are reductions of the
     triple product $(O_gO_h)O_k$ onto $O_{ghk}$.
@@ -1035,8 +1032,7 @@ space of $(MN)P$.
     \lean{MPOTensor.GroupFamily.FusionData.isAssociator_omega,
         MPOTensor.GroupFamily.FusionData.eq_omega_of_isAssociator}
     \leanok
-    \uses{def:mpug_anomaly_three_cochain, thm:mpug_fusion_trees_reductions,
-        thm:mpug_dressed_proportionality}
+    \uses{def:mpug_anomaly_three_cochain,thm:mpug_fusion_trees_reductions,thm:mpug_dressed_proportionality}
     The scalar $\omega(g,h,k)$ exists, is nonzero, and is the only scalar
     with the dressed identity of
     Definition~\ref{def:mpug_anomaly_three_cochain}.
@@ -1055,8 +1051,7 @@ space of $(MN)P$.
     \lean{MPOTensor.GroupFamily.FusionData.isCocycle_omega,
         MPOTensor.GroupFamily.FusionData.isCocycle_omega_of_isRepresentation}
     \leanok
-    \uses{thm:mpug_anomaly_three_cochain_spec, thm:mpug_reduction_composition,
-        thm:mpug_dressed_proportionality}
+    \uses{thm:mpug_anomaly_three_cochain_spec,thm:mpug_reduction_composition,thm:mpug_dressed_proportionality}
     For every $g,h,k,l\in G$,
     \begin{align}
         \omega(gh,k,l)\,\omega(g,h,kl)
@@ -1066,8 +1061,7 @@ space of $(MN)P$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_anomaly_three_cochain_spec, thm:mpug_reduction_composition,
-        thm:mpug_dressed_proportionality}
+    \uses{thm:mpug_anomaly_three_cochain_spec,thm:mpug_reduction_composition,thm:mpug_dressed_proportionality}
     The five fusion trees of the fourfold product $((O_gO_h)O_k)O_l$ are
     reductions onto $O_{ghkl}$. Two trees that differ by one change of
     bracketing are related against long words by one value of $\omega$:
@@ -1107,8 +1101,7 @@ space of $(MN)P$.
         MPOTensor.GroupFamily.FusionData.omega_eq_fusionGauge,
         MPOTensor.GroupFamily.FusionData.omega_cohomologousTo}
     \leanok
-    \uses{thm:mpug_anomaly_three_cochain_spec,
-        thm:mpug_dressed_proportionality}
+    \uses{thm:mpug_anomaly_three_cochain_spec,thm:mpug_dressed_proportionality}
     Let $\omega$ and $\omega'$ come from two choices of fusion tensors, and
     let $\beta_{g,h}\in\C^\times$ be the scalar with
     $F^<_{g,h}B^{\mathbf w}=\beta_{g,h}F'^<_{g,h}B^{\mathbf w}$ for all long
@@ -1123,8 +1116,7 @@ space of $(MN)P$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_anomaly_three_cochain_spec,
-        thm:mpug_dressed_proportionality}
+    \uses{thm:mpug_anomaly_three_cochain_spec,thm:mpug_dressed_proportionality}
     By the two parts of Lemma~\ref{thm:mpug_dressed_proportionality}, the
     left boundaries of the two choices of the tree fusing $g$ with $h$
     first differ by $\beta_{g,h}\beta_{gh,k}$, and those of the tree fusing
@@ -1137,7 +1129,7 @@ space of $(MN)P$.
     \label{def:mpug_anomaly_class}
     \lean{MPOTensor.GroupFamily.IsNormalRepresentation.anomalyClass}
     \leanok
-    \uses{thm:mpug_anomaly_three_cocycle, thm:mpug_h3_group_cohomology}
+    \uses{thm:mpug_anomaly_three_cocycle,thm:mpug_h3_group_cohomology}
     Let the doubled-index tensors be normal. The anomaly class in
     $H^3(G,\C^\times_{\mathrm{triv}})$ is the class of the anomaly
     three-cocycle $\omega$, for any choice of fusion tensors.
@@ -1149,16 +1141,14 @@ space of $(MN)P$.
         MPOTensor.GroupFamily.FusionData.anomalyClass_omega,
         MPOTensor.GroupFamily.FusionData.isTrivialGaugeClass_omega_iff}
     \leanok
-    \uses{def:mpug_anomaly_class, thm:mpug_anomaly_three_cocycle,
-        thm:mpug_anomaly_three_cocycle_gauge, thm:mpug_h3_group_cohomology}
+    \uses{def:mpug_anomaly_class,thm:mpug_anomaly_three_cocycle,thm:mpug_anomaly_three_cocycle_gauge,thm:mpug_h3_group_cohomology}
     The class $[\omega]\in H^3(G,\C^\times_{\mathrm{triv}})$ of the anomaly
     three-cocycle is the same for every choice of fusion tensors. It vanishes
     exactly when $\omega$ has trivial gauge class.
 \end{corollary}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_anomaly_three_cocycle, thm:mpug_anomaly_three_cocycle_gauge,
-        thm:mpug_h3_group_cohomology}
+    \uses{thm:mpug_anomaly_three_cocycle,thm:mpug_anomaly_three_cocycle_gauge,thm:mpug_h3_group_cohomology}
     Two choices of fusion tensors give cohomologous three-cocycles by
     Lemma~\ref{thm:mpug_anomaly_three_cocycle_gauge}, hence equal classes
     by (\ref{eq:mpug_h3_cohomologous}). The second statement is
@@ -1169,14 +1159,14 @@ space of $(MN)P$.
 
 \begin{lemma}[The dagger of a reduction]
     \label{thm:mpug_reduction_dagger}
-    \lean{MPSTensor.IsReduction.physicalAdjointTensor,
-        MPSTensor.IsReduction.mapStar,
-        MPOTensor.toMPSTensor_physicalAdjointTensor,
-        MPSTensor.IsReduction.of_target_intertwine,
-        MPSTensor.IsReduction.of_reindexBond_source,
+    \lean{MPTensor.IsReduction.physicalAdjointTensor,
+        MPTensor.IsReduction.mapStar,
+        MPOTensor.physicalAdjointTensor_eq_reindexPhysical_mapStar,
+        MPTensor.IsReduction.of_target_intertwine,
+        MPTensor.IsReduction.of_reindexBond_source,
         MPOTensor.mulTensor_mul_idKron_of_intertwine}
     \leanok
-    \uses{def:mps_rectangular_reduction, def:mpdo_physical_adjoint, def:mpo_to_mps}
+    \uses{def:mps_rectangular_reduction,def:mpdo_physical_adjoint,def:mpo_to_mps}
     Let $(V,W)$ reduce the doubled-index tensor of $K$ onto that of $M$. Then
     the entrywise complex conjugates $(\overline V,\overline W)$ reduce the
     physical adjoint $K^\dagger$ onto $M^\dagger$. Moreover, if $Q R=\Id$ and
@@ -1207,8 +1197,7 @@ space of $(MN)P$.
         MPOTensor.GroupFamily.FusionData.daggerFusionV,
         MPOTensor.GroupFamily.FusionData.daggerFusionW}
     \leanok
-    \uses{def:mpug_anomaly_three_cochain, thm:mpug_dagger_inverse_gauge,
-        def:mpug_product_bond_swap}
+    \uses{def:mpug_anomaly_three_cochain,thm:mpug_dagger_inverse_gauge,def:mpug_product_bond_swap}
     Let $g\mapsto\mathcal U_g$ be a representation by simple injective MPU
     tensors in canonical form, with dagger-inverse gauges $T_g$ and a choice
     of fusion tensors $(F^<_{g,h},F^>_{g,h})$. For $g,h\in G$ the daggered
@@ -1233,13 +1222,13 @@ space of $(MN)P$.
         MPSTensor.reindexBondMatrix_mul_symm,
         MPSTensor.reindexBondMatrix_gauge_mul_inv,
         MPSTensor.reindexBondMatrix_gauge_inv_mul,
-        MPOTensor.GroupFamily.reindex_toMPSTensor_congr,
+        MPOTensor.GroupFamily.reindex_tensor_congr,
         MPOTensor.GroupFamily.IsRepresentation.daggerLegGauge_mul_inv,
         MPOTensor.GroupFamily.IsRepresentation.tensor_mul_daggerLegGaugeInv,
-        MPOTensor.GroupFamily.IsRepresentation.toMPSTensor_mul_daggerTargetGauge,
+        MPOTensor.GroupFamily.IsRepresentation.tensor_mul_daggerTargetGauge,
         MPOTensor.GroupFamily.IsRepresentation.daggerTargetGauge_mul_inv}
     \leanok
-    \uses{def:mpug_dagger_fusion_tensors, thm:mpug_dagger_inverse_gauge}
+    \uses{def:mpug_dagger_fusion_tensors,thm:mpug_dagger_inverse_gauge}
     For every $x\in G$ and every physical pair $i,j$,
     $\mathcal U_x^{ij}\,T_{x^{-1}}=T_{x^{-1}}\,(\mathcal U^\dagger_{x^{-1}})^{ij}$,
     and similarly
@@ -1258,8 +1247,7 @@ space of $(MN)P$.
     \label{thm:mpug_dagger_fusion_reduction}
     \lean{MPOTensor.GroupFamily.FusionData.isReduction_daggerFusion}
     \leanok
-    \uses{def:mpug_dagger_fusion_tensors, thm:mpug_reduction_dagger,
-        thm:mpug_dagger_leg_gauges, thm:mpug_physical_adjoint_product_reversal}
+    \uses{def:mpug_dagger_fusion_tensors,thm:mpug_reduction_dagger,thm:mpug_dagger_leg_gauges,thm:mpug_physical_adjoint_product_reversal}
     For every $g,h\in G$ the daggered fusion tensors
     $(\widetilde F^<_{g,h},\widetilde F^>_{g,h})$ reduce
     $\mathcal U_g\mathcal U_h$ onto $\mathcal U_{gh}$.
@@ -1283,7 +1271,7 @@ space of $(MN)P$.
     \lean{MPOTensor.GroupFamily.FusionData.daggerZeta,
         MPOTensor.GroupFamily.FusionData.daggerZeta_defzeta}
     \leanok
-    \uses{thm:mpug_dagger_fusion_reduction, thm:mpug_dressed_proportionality}
+    \uses{thm:mpug_dagger_fusion_reduction,thm:mpug_dressed_proportionality}
     For every $g,h\in G$ there is a scalar $\zeta_{g,h}\in\C^\times$ such that,
     for all sufficiently long words $\mathbf w$ of $B=\mathcal U_g\mathcal U_h$,
     \begin{align}
@@ -1307,16 +1295,16 @@ space of $(MN)P$.
 
 \begin{lemma}[The dagger of a boundary-dressed comparison]
     \label{thm:mpug_dagger_dressed_transport}
-    \lean{MPSTensor.IsDressedProportional.mapStar,
-        MPSTensor.IsDressedProportional.reindexPhysical,
-        MPSTensor.IsDressedProportional.physicalAdjointTensor,
-        MPSTensor.IsDressedProportional.of_reindexBond_source,
+    \lean{MPTensor.IsDressedProportional.mapStar,
+        MPTensor.IsDressedProportional.reindexPhysical,
+        MPTensor.IsDressedProportional.physicalAdjointTensor,
+        MPTensor.IsDressedProportional.of_reindexBond_source,
         MPOTensor.GroupFamily.IsRepresentation.daggerBoundary,
         MPOTensor.GroupFamily.IsRepresentation.daggerLegGaugeInv_mul,
         MPOTensor.GroupFamily.IsRepresentation.isDressedProportional_daggerBoundary,
         MPOTensor.GroupFamily.FusionData.daggerFusionV_eq_daggerBoundary}
     \leanok
-    \uses{thm:mpug_dagger_fusion_reduction, thm:mpug_dressed_proportionality}
+    \uses{thm:mpug_dagger_fusion_reduction,thm:mpug_dressed_proportionality}
     For a left boundary $X$ of $B'=\mathcal U_{h^{-1}}\mathcal U_{g^{-1}}$ with
     values in the bond space of $\mathcal U_{h^{-1}g^{-1}}$, write
     \begin{align}
@@ -1365,7 +1353,7 @@ space of $(MN)P$.
         MPOTensor.GroupFamily.FusionData.daggerLegGauge_double,
         MPOTensor.GroupFamily.FusionData.daggerBoundary_daggerFusionV}
     \leanok
-    \uses{thm:mpug_dagger_dressed_transport, thm:mpug_dagger_inverse_scalar}
+    \uses{thm:mpug_dagger_dressed_transport,thm:mpug_dagger_inverse_scalar}
     Applying the operation of Lemma~\ref{thm:mpug_dagger_dressed_transport}
     to $\widetilde F^<_{h^{-1},g^{-1}}$ gives
     \begin{align}
@@ -1392,9 +1380,7 @@ space of $(MN)P$.
     \label{thm:mpug_dagger_zeta_relation}
     \lean{MPOTensor.GroupFamily.FusionData.daggerZeta_mul_star_daggerZeta_inv}
     \leanok
-    \uses{thm:mpug_dagger_zeta, thm:mpug_dagger_dressed_transport,
-        thm:mpug_double_dagger_fusion, thm:mpug_dagger_inverse_scalar,
-        thm:mpug_dressed_proportionality}
+    \uses{thm:mpug_dagger_zeta,thm:mpug_dagger_dressed_transport,thm:mpug_double_dagger_fusion,thm:mpug_dagger_inverse_scalar,thm:mpug_dressed_proportionality}
     For all $g,h\in G$,
     \begin{align}
         \zeta_{g,h}\,\overline{\zeta_{h^{-1},g^{-1}}}
@@ -1426,8 +1412,7 @@ space of $(MN)P$.
         MPOTensor.GroupFamily.FusionData.daggerZeta_eq_relativeScalar,
         MPOTensor.GroupFamily.FusionData.omega_eq_fusionGauge_daggerZeta}
     \leanok
-    \uses{thm:mpug_dagger_fusion_reduction, thm:mpug_dagger_zeta,
-        thm:mpug_anomaly_three_cocycle_gauge}
+    \uses{thm:mpug_dagger_fusion_reduction,thm:mpug_dagger_zeta,thm:mpug_anomaly_three_cocycle_gauge}
     The daggered fusion tensors are a choice of fusion tensors, and if
     $\widetilde\omega$ denotes their three-cocycle, then
     \begin{align}
@@ -1454,7 +1439,7 @@ space of $(MN)P$.
     \label{def:mpug_action_tensor}
     \lean{MPOTensor.actTensor}
     \leanok
-    \uses{def:mpo_tensor, def:mps_tensor}
+    \uses{def:mpo_tensor,def:mps_tensor}
     For a matrix product operator tensor $T$ of bond dimension $D_1$ and a
     matrix product state tensor $B$ of bond dimension $D_2$, the action
     tensor $T\cdot B$ has bond dimension $D_1D_2$ and letters
@@ -1473,7 +1458,7 @@ space of $(MN)P$.
     \lean{MPOTensor.evalWord_actTensor, MPOTensor.mpv_actTensor,
         MPOTensor.mpo_mulVec_mpv}
     \leanok
-    \uses{def:mpug_action_tensor, def:mpo_family, def:mpv_state}
+    \uses{def:mpug_action_tensor,def:mpo_family,def:mpv_state}
     For every word $\sigma$ of length $N$,
     \begin{align}
         (T\cdot B)^{\sigma}
@@ -1528,20 +1513,18 @@ space of $(MN)P$.
 
 \begin{lemma}[Reductions through action tensors]
     \label{thm:mpug_action_tensor_reductions}
-    \lean{MPSTensor.IsReduction.actTensor_idKron,
-        MPSTensor.IsReduction.actTensor_kronId,
+    \lean{MPTensor.IsReduction.actTensor_idKron,
+        MPTensor.IsReduction.actTensor_kronId,
         MPOTensor.actTensor_mulTensor,
         MPOTensor.actTensor_mulTensor_mul_assocMatrix,
         MPOTensor.assocInvMatrix_mul_actTensor_mulTensor,
-        MPSTensor.IsReduction.actTensor_assoc_left,
-        MPSTensor.IsReduction.actTensor_assoc_right,
+        MPTensor.IsReduction.actTensor_assoc_left,
+        MPTensor.IsReduction.actTensor_assoc_right,
         MPOTensor.actTensor_mul_kronId_of_intertwine,
-        MPSTensor.IsDressedProportional.actTensor_idKron,
-        MPSTensor.IsDressedProportional.actTensor_kronId}
+        MPTensor.IsDressedProportional.actTensor_idKron,
+        MPTensor.IsDressedProportional.actTensor_kronId}
     \leanok
-    \uses{def:mpug_action_tensor, def:mpdo_operator_product,
-        def:mpdo_operator_product_associator, def:mpo_to_mps,
-        def:mps_rectangular_reduction}
+    \uses{def:mpug_action_tensor,def:mpdo_operator_product,def:mpdo_operator_product_associator,def:mpo_to_mps,def:mps_rectangular_reduction}
     If $(V,W)$ reduces $B$ onto $A$, then
     $(\mathbf 1\otimes V,\mathbf 1\otimes W)$ reduces $T\cdot B$ onto
     $T\cdot A$. If $(V,W)$ reduces the doubled-index tensor of $X$ onto that
@@ -1564,7 +1547,7 @@ space of $(MN)P$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_action_tensor_periodic, thm:mpug_reduction_composition}
+    \uses{thm:mpug_action_tensor_periodic,thm:mpug_reduction_composition}
     By Lemma~\ref{thm:mpug_action_tensor_periodic}, every word of
     $T\cdot B$ is the sum~(\ref{eq:mpug_action_tensor_word}) of Kronecker
     products of a word of $T$ and a word of $B$ of the same length. A

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
-import TNLean.MPS.MPDO.SimpleScaling
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 
 /-!
 # Ising anyon chain: the sigma operator on the constant closed path
@@ -49,7 +49,7 @@ open MPSTensor Zsqrtd
 
 /-- Every complex letter of `Â_σ = √2 A_σ` is a scaled matrix unit. -/
 theorem isingSigma_eq_smul_single (h h' : Fin 10) :
-    isingSigma h h' = zsqrt2ToComplex (isingSigmaCoefZ h h') •
+    isingSigma (h, h') = zsqrt2ToComplex (isingSigmaCoefZ h h') •
       Matrix.single (isingSigmaRow h h') (isingSigmaCol h h') 1 := by
   ext a b
   simp only [isingSigma, isingSigmaZ_eq_smul_single h h', complexOfZsqrt2_apply,

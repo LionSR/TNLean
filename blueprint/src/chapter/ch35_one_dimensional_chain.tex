@@ -78,9 +78,14 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{definition}[Doubled chain Hamiltonian]
     \label{def:chain_doubled_hamiltonian}
-    \lean{ManyBody.ChainInteraction.doubled,
-        ManyBody.ChainInteraction.isHermitian_doubled_term,
-        ManyBody.ChainInteraction.norm_doubled_term_le}
+    \lean{ManyBody.Interaction.doubledFin,
+        ManyBody.Interaction.doubledFin_term,
+        ManyBody.Interaction.doubled,
+        ManyBody.Interaction.relabel,
+        ManyBody.Interaction.isHermitian_doubled_term,
+        ManyBody.Interaction.norm_doubled_term_le,
+        ManyBody.Interaction.isHermitian_relabel_term,
+        ManyBody.Interaction.norm_relabel_term}
     \leanok
     \uses{def:chain_model,def:qc_site_pair_coordinates}
     Let $L,q,R$ be natural numbers, let $J$ be real, and let
@@ -117,7 +122,9 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[Operator of the doubled Hamiltonian]
     \label{lem:chain_doubled_operator}
-    \lean{ManyBody.ChainInteraction.doubled_hamiltonian}
+    \lean{ManyBody.Interaction.hamiltonian_doubledFin,
+        ManyBody.Interaction.hamiltonian_doubled,
+        ManyBody.Interaction.hamiltonian_relabel}
     \leanok
     \uses{def:chain_doubled_hamiltonian}
     Under the hypotheses of Definition~\ref{def:chain_doubled_hamiltonian},
@@ -136,10 +143,10 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{definition}[Regionally swapped doubled Hamiltonian]
     \label{def:chain_swapped_doubled_hamiltonian}
-    \lean{ManyBody.ChainInteraction.swappedDoubled,
-        ManyBody.ChainInteraction.isHermitian_swappedDoubled_term,
-        ManyBody.ChainInteraction.norm_swappedDoubled_term_le,
-        ManyBody.ChainInteraction.swappedDoubled_hamiltonian}
+    \lean{ManyBody.Interaction.conj,
+        ManyBody.Interaction.isHermitian_conj_term,
+        ManyBody.Interaction.norm_conj_term,
+        ManyBody.Interaction.hamiltonian_relabel_conj_pairSwapOp_doubled}
     \leanok
     \uses{def:chain_doubled_hamiltonian,def:peps_frame_sheet_swap}
     Let $H=\sum_Xh_X$ be a range-$R$ Hamiltonian on the contiguous chain
@@ -164,8 +171,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{definition}
 \begin{proof}
     \leanok
-    \uses{def:chain_doubled_hamiltonian,thm:area_law_supported_identity,
-        thm:peps_sheet_swap_conjugate_support,thm:peps_frame_sheet_swap_norm}
+    \uses{def:chain_doubled_hamiltonian,thm:area_law_supported_identity,thm:peps_sheet_swap_conjugate_support,thm:peps_frame_sheet_swap_norm}
     The support identity for the conjugated doubled interaction gives
     support on $X$, and taking adjoints preserves Hermiticity.
     Since $\|F\|\le1$, the doubled interaction estimate gives
@@ -179,7 +185,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[The ground vectors of the doubled and swapped chains]
     \label{thm:chain_doubled_swapped_ground_gap}
-    \lean{ManyBody.ChainInteraction.doubled_swappedDoubled_isGapped}
+    \lean{ManyBody.ChainInteraction.isGapped_doubledFin_and_conj_pairSwapOp_of_isGapped}
     \leanok
     \uses{def:chain_model,def:chain_swapped_doubled_hamiltonian}
     In the setting of Definition~\ref{def:chain_swapped_doubled_hamiltonian},
@@ -200,8 +206,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:chain_doubled_operator,def:chain_swapped_doubled_hamiltonian,
-        thm:permutation_matrix_unitary,thm:mpu_reindex_unitary}
+    \uses{lem:chain_doubled_operator,def:chain_swapped_doubled_hamiltonian,thm:permutation_matrix_unitary,thm:mpu_reindex_unitary}
     The eigenvalues of $H\otimes\mathbb 1+\mathbb 1\otimes H$ are the sums
     $\lambda+\mu$ of two eigenvalues of $H$. Such a sum equals $2E_0$ only
     when $\lambda=\mu=E_0$, and is otherwise at least $2E_0+\Delta$; the
@@ -219,8 +224,8 @@ Theorem~B a second way, by a sequential preparation protocol.
 \begin{lemma}[Supports contained in a prescribed set]
     \label{thm:chain_supports_in_window}
     \lean{
-        TNLean.MPS.AreaLaw.card_filter_subset_le,
-        TNLean.MPS.AreaLaw.card_filter_subset_le_pow_of_card_le
+        ManyBody.ChainSupport.card_filter_subset_le,
+        ManyBody.ChainSupport.card_filter_subset_le_pow_of_card_le
     }
     \leanok
     \uses{def:chain_model}
@@ -236,15 +241,15 @@ Theorem~B a second way, by a sequential preparation protocol.
     \label{lem:chain_crossing_count}
     \lean{
         ManyBody.IsChainSupport.subset_window_of_splits,
-        TNLean.MPS.AreaLaw.chainCrossConst,
-        TNLean.MPS.AreaLaw.card_crossingTerms_interval_le,
+        ManyBody.chainCrossConst,
+        ManyBody.card_crossingTerms_interval_le,
         TNLean.MPS.AreaLaw.cutBudgetConst,
         TNLean.MPS.AreaLaw.one_le_cutBudgetConst,
-        TNLean.MPS.AreaLaw.chainBudgetConst,
-        TNLean.MPS.AreaLaw.one_le_chainBudgetConst,
-        TNLean.MPS.AreaLaw.supportDim_le_real,
-        TNLean.MPS.AreaLaw.log_sq_supportDim_le,
-        TNLean.MPS.AreaLaw.cutLogBudget_interval_le
+        ManyBody.chainBudgetConst,
+        ManyBody.one_le_chainBudgetConst,
+        TNLean.MPS.AreaLaw.cutBudgetConst_chainCrossConst,
+        ManyBody.ChainSupport.log_sq_supportDim_le,
+        ManyBody.cutLogBudget_interval_le
     }
     \leanok
     \uses{def:chain_model,thm:chain_supports_in_window,thm:chain_single_splitting}
@@ -373,8 +378,8 @@ Theorem~B a second way, by a sequential preparation protocol.
 \begin{lemma}[Single splitting of nested chain intervals]
     \label{thm:chain_single_splitting}
     \lean{
-        TNLean.MPS.AreaLaw.single_splitting_shells,
-        TNLean.MPS.AreaLaw.not_splits_two_shells
+        ManyBody.single_splitting_shells,
+        ManyBody.not_splits_two_shells
     }
     \leanok
     \uses{def:chain_model}
@@ -418,7 +423,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[Logarithmic dependence of the interval cut budget]
     \label{thm:chain_budget_log_sq}
-    \lean{TNLean.MPS.AreaLaw.chainBudgetConst_le_mul_log_sq}
+    \lean{ManyBody.chainBudgetConst_le_mul_log_sq}
     \leanok
     \uses{lem:chain_crossing_count}
     Let $R$ be a nonnegative integer and put $N_R=2\cdot2^{2R}$ and
@@ -510,8 +515,8 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[Supports split by an arbitrary region of a chain]
     \label{lem:chain_boundary_crossing_count}
-    \lean{TNLean.MPS.AreaLaw.IsChainSupport.exists_boundary_window_of_split,
-        TNLean.MPS.AreaLaw.card_crossingTerms_le_mul_card_boundaryEdges}
+    \lean{ManyBody.IsChainSupport.exists_boundary_window_of_split,
+        ManyBody.card_crossingTerms_le_mul_card_boundaryEdges}
     \leanok
     \uses{def:chain_model,lem:chain_entropy_inequalities}
     Let $L,R$ be natural numbers, let $I=\{0,\ldots,L-1\}$ be the
@@ -538,8 +543,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:chain_model,lem:chain_entropy_inequalities,
-        lem:chain_crossing_count}
+    \uses{def:chain_model,lem:chain_entropy_inequalities,lem:chain_crossing_count}
     Choose two sites of $X$ with different membership in $D$, and order
     their coordinates as $a<b$. Along the integer interval from $a$ to
     $b$, the indicator of $D$ must change at two consecutive sites
@@ -564,9 +568,7 @@ Theorem~B a second way, by a sequential preparation protocol.
         ManyBody.ChainInteraction.partialSwap_difference_eq_sum_crossing,
         ManyBody.ChainInteraction.partialSwap_boundary_spec}
     \leanok
-    \uses{def:chain_model,def:chain_doubled_hamiltonian,
-        def:qc_site_pair_coordinates,def:peps_frame_sheet_swap,
-        lem:chain_boundary_crossing_count}
+    \uses{def:chain_model,def:chain_doubled_hamiltonian,def:qc_site_pair_coordinates,def:peps_frame_sheet_swap,lem:chain_boundary_crossing_count}
     Let $L,q,R$ be natural numbers, let $J\in\mathbb R$, and let
     $H=\sum_Xh_X$ be a range-$R$ Hamiltonian on the contiguous chain
     $I=\{0,\ldots,L-1\}$, with local dimension $q$ and
@@ -604,11 +606,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:chain_doubled_hamiltonian,thm:qc_site_pair_tensor_support,
-        thm:area_law_supported_identity,thm:peps_sheet_swap_conjugate_support,
-        thm:peps_frame_sheet_swap_norm,
-        thm:peps_sheet_swap_doubled_cancellation,
-        lem:chain_boundary_crossing_count}
+    \uses{def:chain_doubled_hamiltonian,thm:qc_site_pair_tensor_support,thm:area_law_supported_identity,thm:peps_sheet_swap_conjugate_support,thm:peps_frame_sheet_swap_norm,thm:peps_sheet_swap_doubled_cancellation,lem:chain_boundary_crossing_count}
     The support reduction for a conjugated tensor product in paired
     coordinates shows that $FT_{X,b}F^\dagger$ is supported on $X$.
     The same is true of $T_{X,b}$, so subtraction preserves its support.
@@ -678,7 +676,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:chain_model, lem:chain_crossing_count}
+    \uses{def:chain_model,lem:chain_crossing_count}
     Fix a site $x$. The singleton $\{x\}$ is an admissible support, so
     $0\le\lVert h_{\{x\}}\rVert\le J$. Every support containing $x$ lies in
     the clipped interval $[x-R,x+R+1)$, which has at most $2R+1$ sites.
@@ -691,7 +689,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[Localization of an evolved sum of local perturbations]
     \label{lem:graph_evolved_perturbation_localization}
-    \lean{TNLean.MPS.AreaLaw.norm_heisenberg_sum_sub_regionExpectation_graphNeighborhood_le}
+    \lean{ManyBody.norm_heisenberg_sum_sub_regionExpectation_graphNeighborhood_le}
     \leanok
     \uses{thm:graph_lieb_robinson_two_spheres,def:qc_site_expectation}
     Let $\Gamma$ be a finite graph on a vertex set $V$ whose spheres have at
@@ -711,8 +709,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:graph_lieb_robinson_two_spheres,lem:qc_site_expectation_properties,
-        thm:qc_site_expectation_supported_approximant}
+    \uses{thm:graph_lieb_robinson_two_spheres,lem:qc_site_expectation_properties,thm:qc_site_expectation_supported_approximant}
     For one index $c$ put $A=e^{itH}P_ce^{-itH}$, and let $A_0$ be its
     expectation on the balls of radius $\lfloor\ell\rfloor$ about $U_c$. The
     localization estimate gives
@@ -727,8 +724,7 @@ Theorem~B a second way, by a sequential preparation protocol.
     \label{thm:chain_relative_generator_localization}
     \lean{ManyBody.ChainInteraction.norm_relativeGenerator_sub_regionExpectation_le}
     \leanok
-    \uses{def:chain_swapped_doubled_hamiltonian,thm:chain_partial_swap_boundary,
-        def:qc_site_expectation}
+    \uses{def:chain_swapped_doubled_hamiltonian,thm:chain_partial_swap_boundary,def:qc_site_expectation,thm:chain_lieb_robinson}
     Let $H$ be a range-$R$ Hamiltonian on the contiguous chain
     $I=\{0,\ldots,L-1\}$ with local dimension $q\ge1$ and interaction
     bound $J\in\mathbb R$. Let $D\subseteq I$, and let
@@ -736,7 +732,8 @@ Theorem~B a second way, by a sequential preparation protocol.
     swapped doubled operators. Write $\mathcal C_D$ for the original
     supports meeting both $D$ and its complement, and put
     $Z=\bigcup_{X\in\mathcal C_D}X$.
-    For every real $\ell\ge0$ and $t\in\mathbb R$, define
+    For every real $\ell$ and $t$, with $N_\ell$ the neighbourhood of
+    Lemma~\ref{thm:chain_lieb_robinson}, define
     \begin{align}
         B    & =N_\ell(Z),\notag         \\
         G(t) & =e^{itK'}(K'-K)e^{-itK'}.
@@ -762,8 +759,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:chain_swapped_doubled_hamiltonian,thm:chain_partial_swap_boundary,
-        lem:chain_site_norm_budget,lem:graph_evolved_perturbation_localization}
+    \uses{def:chain_swapped_doubled_hamiltonian,thm:chain_partial_swap_boundary,lem:chain_site_norm_budget,lem:graph_evolved_perturbation_localization}
     The swapped doubled interactions have range $R$ and bound $2J$.
     Their per-site norm sum is at most $b_0$. The chain localization
     estimate therefore has constants $a,v$ as displayed.
@@ -794,10 +790,9 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[A supported Gaussian integral on a graph]
     \label{lem:graph_supported_gaussian_integral}
-    \lean{TNLean.MPS.AreaLaw.exists_supported_gaussian_integral_graphNeighborhood}
+    \lean{ManyBody.exists_supported_gaussian_integral_graphNeighborhood}
     \leanok
-    \uses{thm:graph_lieb_robinson_two_spheres,thm:qc_supported_gaussian_projection_bounds,
-        def:qc_site_expectation}
+    \uses{thm:graph_lieb_robinson_two_spheres,thm:qc_supported_gaussian_projection_bounds,def:qc_site_expectation}
     Let $\Gamma$ be a finite graph on a vertex set $V$ whose spheres have at
     most two vertices, and let $K'=\sum_k h_k$ be a finite family of
     Hermitian terms as in Lemma~\ref{thm:graph_lieb_robinson_two_spheres},
@@ -826,18 +821,18 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[A supported Gaussian integral on a contiguous chain]
     \label{thm:chain_supported_gaussian_integral}
-    \lean{TNLean.MPS.AreaLaw.exists_supported_gaussian_integral}
+    \lean{ManyBody.exists_supported_gaussian_integral}
     \leanok
-    \uses{def:chain_swapped_doubled_hamiltonian,thm:chain_partial_swap_boundary,
-        def:qc_site_expectation}
+    \uses{def:chain_swapped_doubled_hamiltonian,thm:chain_partial_swap_boundary,def:qc_site_expectation,thm:chain_lieb_robinson}
     For every natural number $R$ and real $J$, there are positive constants
     $C,v$, depending only on $R,J$, with the following property.
     Let $q\ge1$ and $L$ be natural numbers, let $H$ be a range-$R$
     Hamiltonian with interaction bound $J$ on the contiguous chain
-    $I=\{0,\ldots,L-1\}$, let $D\subseteq I$, and let $\ell\ge0$ be real.
+    $I=\{0,\ldots,L-1\}$, let $D\subseteq I$, and let $\ell$ be real.
     Put $K=\widehat H$, $K'=\widehat H'$ and
     $Z=\bigcup_{X\in\mathcal C_D}X$, where $\mathcal C_D$ is the set of
-    original supports crossing $D$. Write $N(S)=N_\ell(S)$.
+    original supports crossing $D$. Write $N(S)=N_\ell(S)$, the neighbourhood of
+    Lemma~\ref{thm:chain_lieb_robinson}.
     There is a differentiable unitary path $U$, supported on $N(Z)$ at
     every real time, such that
     \begin{align}
@@ -873,9 +868,7 @@ Theorem~B a second way, by a sequential preparation protocol.
     \input{figures/chain_qc_gaussian_filter}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:chain_swapped_doubled_hamiltonian,
-        thm:chain_relative_generator_localization,lem:graph_supported_gaussian_integral,
-        lem:chain_site_norm_budget,thm:area_law_supported_identity}
+    \uses{def:chain_swapped_doubled_hamiltonian,thm:chain_relative_generator_localization,lem:graph_supported_gaussian_integral,lem:chain_site_norm_budget,thm:area_law_supported_identity}
     Let $a,v$ be the localization constants, put
     $d=4|J|a(R+1)^2N_R$ and $C=a+d>0$.
     Apply Lemma~\ref{thm:qc_supported_gaussian_projection_bounds} with
@@ -894,68 +887,11 @@ Theorem~B a second way, by a sequential preparation protocol.
     error. The same theorem gives the support and norm bounds.
 \end{proof}
 
-\begin{lemma}[Separation of the reset support from the cores]
-    \label{lem:chain_reset_support_separation}
-    \lean{TNLean.MPS.AreaLaw.chain_reset_support_separation}
-    \leanok
-    \uses{def:chain_model}
-    Let $I=\{0,\ldots,L-1\}$ be a contiguous chain, let $R$ be a
-    natural number, and let $D,C,R_0,C_0\subseteq I$, with $D\cap C=\varnothing$.
-    Suppose that a real number $w$ satisfies
-    \begin{align}
-        w & <|r-y| &  & (r\in R_0,\ y\in I\setminus D),\notag \\
-        w & <|c-x| &  & (c\in C_0,\ x\in I\setminus C).
-    \end{align}
-    Put $Q=I\setminus(D\cup C)$. Let $\mathcal C_D$ consist of all
-    nonempty supports $X\subseteq I$ of diameter at most $R$ that meet
-    both $D$ and its complement, and put $Z=\bigcup_{X\in\mathcal C_D}X$.
-    Then
-    \begin{align}
-        w-R & <|a-z| &  & (z\in Q\cup Z,\ a\in R_0\cup C_0).
-    \end{align}
-    Consequently, for every real $\ell$ with $\ell+R\le w$,
-    \begin{align}
-        \{y\in I:\ \exists z\in Q\cup Z,\ |z-y|\le\ell\}
-        \cap(R_0\cup C_0)=\varnothing.
-    \end{align}
-    Empty chains and empty sets are allowed. No sign assumption on
-    $w$ or $\ell$, or containment of the cores in the outer regions,
-    is needed beyond the displayed hypotheses.
-    This is the support-separation step in Part~II
-    of~\cite{TNLean2026OneDimensional}, on a contiguous
-    chain; see~\cite{gap:tnlean_one_dimensional_connected_domain_scope}.
-    Writing $R$ for the outer region $D$ and $Z_R$ for its crossing support
-    $Z$ as in~\cite{TNLean2026OneDimensional}, the separation between
-    $N_\ell(Q\cup Z_R)$ and the cores $R_0,C_0$ is illustrated by
-    \input{figures/chain_reset}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{def:chain_model}
-    If $z\in Q$, the two margin inequalities apply directly; weakening
-    the lower bound from $w$ to $w-R$ is permitted since $R\ge0$.
-    If $z\in Z$, choose a crossing support $X$ containing $z$,
-    together with $y\in X\setminus D$ and $x\in X\cap D$.
-    The diameter bound gives $|z-y|,|z-x|\le R$.
-    For $r\in R_0$, the first margin and the triangle inequality give
-    \begin{align}
-        w<|r-y|\le|r-z|+R.
-    \end{align}
-    Since $D$ and $C$ are disjoint, $x\notin C$; the second margin
-    gives the same conclusion for every $c\in C_0$.
-    This proves the first assertion with the exact loss $R$.
-    If a core site $a$ also belonged to the displayed neighborhood,
-    there would be $z\in Q\cup Z$ with $|z-a|\le\ell$.
-    Symmetry of distance would then give
-    $w-R<|a-z|\le\ell\le w-R$, a contradiction.
-\end{proof}
-
 \begin{lemma}[Information reset from a supported localization]
     \label{lem:information_reset_of_supported_localization}
-    \lean{TNLean.MPS.AreaLaw.information_reset_of_supported_localization}
+    \lean{ManyBody.information_reset_of_supported_localization}
     \leanok
-    \uses{thm:peps_reset_regional_filter,thm:peps_reset_polar_step,
-        thm:regional_reset_cores_entropy,thm:peps_reset_entropy_scalar}
+    \uses{thm:peps_reset_regional_filter,thm:peps_reset_polar_step,thm:regional_reset_cores_entropy,thm:peps_reset_entropy_scalar}
     Fix $q\ge1$, a natural $R$, a gap $\Delta>0$, an exponent $p>0$ and
     constants $C_{\mathrm{int}},v>0$. There are $C_p>0$ and a natural
     $L_0\ge1$, depending only on these data, with the following property.
@@ -977,8 +913,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:peps_reset_regional_filter,thm:peps_reset_polar_step,
-        thm:regional_reset_cores_entropy,thm:peps_reset_entropy_scalar}
+    \uses{thm:peps_reset_regional_filter,thm:peps_reset_polar_step,thm:regional_reset_cores_entropy,thm:peps_reset_entropy_scalar}
     This is the argument of Lemma~\ref{thm:chain_information_reset} below,
     with the supported Gaussian integral and the separation of the reset
     support from the cores taken as the two hypotheses.
@@ -1018,8 +953,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:information_reset_of_supported_localization,
-        thm:chain_supported_gaussian_integral,lem:chain_reset_support_separation}
+    \uses{lem:information_reset_of_supported_localization,thm:chain_supported_gaussian_integral,lem:qc_graph_ball_strict_margin,thm:qc_graph_support_separation}
     Set $r=2p+10$. Choose the Gaussian constants $A,T_0>0$ from
     Corollary~\ref{thm:peps_reset_regional_filter} once, and choose the locality
     constants $C,v>0$ from Lemma~\ref{thm:chain_supported_gaussian_integral}.
@@ -1068,8 +1002,13 @@ Theorem~B a second way, by a sequential preparation protocol.
 
     The ceiling bound and $B_*\ge1$ give
     $\ell+R<C_pB_*=w$.
-    Lemma~\ref{lem:chain_reset_support_separation} makes $S$ disjoint from
-    both cores, so $V$ acts trivially on their joint marginal in each
+    In the path graph of the chain the graph distance is $|x-y|$, so the
+    margins give $N_{\ell+R}(R_0)\subseteq D$ and $N_{\ell+R}(C_0)\subseteq C$
+    by Lemma~\ref{lem:qc_graph_ball_strict_margin}, and
+    Lemma~\ref{thm:qc_graph_support_separation} makes $S=N_\ell(Q\cup Z)$
+    disjoint from both cores:
+    \input{figures/chain_reset}
+    Hence $V$ acts trivially on their joint marginal in each
     replica. The entropy comparison of
     Lemma~\ref{thm:regional_reset_cores_entropy}, applied to the unitary
     $V$ supported on $S$, yields
@@ -1085,7 +1024,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[The size of a coordinate enlargement]
     \label{thm:chain_interval_enlargement_size}
-    \lean{TNLean.MPS.AreaLaw.card_interval_enlargement_sdiff_le}
+    \lean{ManyBody.card_interval_enlargement_sdiff_le}
     \leanok
     Let $I=\{0,\ldots,L-1\}$ and let $l,r,v$ be natural numbers.
     With truncated subtraction at the left endpoint,
@@ -1184,8 +1123,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:chain_single_splitting,lem:chain_crossing_count,
-        lem:chain_marginal_tail}
+    \uses{thm:chain_single_splitting,lem:chain_crossing_count,lem:chain_marginal_tail}
     Use the coordinate shells of radius $(j+1)R$ and weights
     $a_j=2/m_{\mathrm{pol}}$. Each support is split at most once,
     each interval splits at most $N_R$ supports, and every support
@@ -1228,8 +1166,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:chain_polynomial_buffer_discount,
-        thm:chain_interval_enlargement_size,lem:chain_entropy_inequalities}
+    \uses{thm:chain_polynomial_buffer_discount,thm:chain_interval_enlargement_size,lem:chain_entropy_inequalities}
     The Araki--Lieb inequality gives
     $S_\Omega(X\cup T)-S_\Omega(T)\ge S_\Omega(X)-2S_\Omega(T)$.
     The buffer has at most $2m_{\mathrm{pol}}R$ sites, so
@@ -1285,7 +1222,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:chain_crossing_count, def:chain_model, thm:chain_family_budget_discount}
+    \uses{lem:chain_crossing_count,def:chain_model,thm:chain_family_budget_discount}
     This is Lemma~\ref{thm:chain_family_budget_discount} for all supports, with
     $N=N_R$, $B=B_R$ and the stated $m$. It is the finite-dimensional buffered discount (optimized filters,
     stationarity, the energy estimate, the prefix comparison and Schmidt
@@ -1312,24 +1249,23 @@ Theorem~B a second way, by a sequential preparation protocol.
 \begin{lemma}[Araki--Lieb and the area law from interval bounds]
     \label{lem:chain_entropy_inequalities}
     \lean{
-        TNLean.Lattice.regionEntropy_union_le,
-        TNLean.Lattice.regionEntropy_le_union_add,
-        TNLean.Lattice.regionEntropy_empty,
-        TNLean.Lattice.regionEntropy_univ,
-        TNLean.Lattice.regionEntropy_le_card_mul_log,
-        TNLean.MPS.AreaLaw.boundaryEdges,
-        TNLean.MPS.AreaLaw.mem_boundaryEdges,
-        TNLean.MPS.AreaLaw.boundaryEdges_empty,
-        TNLean.MPS.AreaLaw.boundaryEdges_univ,
-        TNLean.MPS.AreaLaw.exists_interval_subset_boundaryEdges_sdiff_ssubset,
-        TNLean.MPS.AreaLaw.regionEntropy_le_mul_card_boundaryEdges_of_intervals,
-        TNLean.MPS.AreaLaw.card_boundaryEdges_prefix_le
+        ManyBody.regionEntropy_union_le,
+        ManyBody.regionEntropy_le_union_add,
+        ManyBody.boundaryEdges,
+        ManyBody.mem_boundaryEdges,
+        ManyBody.boundaryEdges_empty,
+        ManyBody.boundaryEdges_univ,
+        ManyBody.exists_interval_subset_boundaryEdges_sdiff_ssubset,
+        ManyBody.regionEntropy_le_mul_card_boundaryEdges_of_intervals,
+        ManyBody.card_boundaryEdges_prefix_le
     }
     \leanok
-    \uses{def:chain_model}
+    \uses{def:chain_model,thm:area_law_regional_state_identities}
     For a unit vector $\Omega$ on the chain and disjoint sets of sites $X,T$,
     $S(X\cup T)\le S(X)+S(T)$ and $S(X)\le S(X\cup T)+S(T)$; the empty set and
-    the whole chain have entropy zero, and $S(A)\le|A|\log q$. The
+    the whole chain have entropy zero, as on any finite set of sites
+    (Lemma~\ref{thm:area_law_regional_state_identities}), and
+    $S(A)\le|A|\log q$. The
     \emph{boundary edges} of a set $A$ are the edges $\{p,p+1\}$ of the chain
     with exactly one endpoint in $A$. A prefix $[0,k)$ has at most one boundary edge.
     If every interval has entropy at most
@@ -1355,7 +1291,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[Entropy at local dimension one]
     \label{thm:chain_entropy_dim_one}
-    \lean{TNLean.Lattice.regionEntropy_eq_zero_of_localDimension_one}
+    \lean{ManyBody.regionEntropy_eq_zero_of_localDimension_one}
     \leanok
     Let $V$ be a finite set of sites and let $\Omega$ be a unit vector on
     $\bigotimes_{x\in V}\mathbb C$, with one-dimensional local spaces.
@@ -1390,7 +1326,7 @@ Theorem~B a second way, by a sequential preparation protocol.
         TNLean.MPS.AreaLaw.chainAreaLaw
     }
     \leanok
-    \uses{def:chain_model, lem:chain_crossing_count}
+    \uses{def:chain_model,lem:chain_crossing_count}
     Let $\Omega$ be a gapped ground vector, with gap $\Delta>0$, of a
     finite-range Hamiltonian with term norms at most $J\ge0$ on the chain of
     $L$ sites with local dimension $q\ge1$. Every interval $X$ satisfies
@@ -1416,7 +1352,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:chain_buffer_discount, lem:chain_entropy_inequalities}
+    \uses{lem:chain_buffer_discount,lem:chain_entropy_inequalities}
     The discount of Lemma~\ref{lem:chain_buffer_discount} and the Araki--Lieb
     inequality of Lemma~\ref{lem:chain_entropy_inequalities} give
     $S(X)-2S(T)\le S(X\cup T)-S(T)\le\frac12S(X)+\frac12C_{\mathrm{disc}}$,
@@ -1484,7 +1420,7 @@ Theorem~B a second way, by a sequential preparation protocol.
     \label{thm:chain_window_area_law}
     \lean{
         TNLean.MPS.AreaLaw.chainAreaLaw_of_consecutive_terms,
-        TNLean.MPS.AreaLaw.windowBudgetConst,
+        ManyBody.windowBudgetConst,
         TNLean.MPS.AreaLaw.windowAreaLawConst
     }
     \leanok
@@ -1528,8 +1464,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{corollary}
 \begin{proof}
     \leanok
-    \uses{thm:chain_window_cut_budget,thm:chain_family_budget_discount,
-        thm:chain_interval_enlargement_size,lem:chain_entropy_inequalities}
+    \uses{thm:chain_window_cut_budget,thm:chain_family_budget_discount,thm:chain_interval_enlargement_size,lem:chain_entropy_inequalities}
     Restrict the interaction sum to its nonzero terms. The sum is still
     the original $H$, and each term retains its support, Hermiticity
     and norm bound $J$. At most $2R$ nonzero terms cross an interval, and
@@ -1579,8 +1514,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{corollary}
 \begin{proof}
     \leanok
-    \uses{thm:chain_window_area_law,thm:chain_range_zero_entropy,
-        thm:chain_entropy_dim_one}
+    \uses{thm:chain_window_area_law,thm:chain_range_zero_entropy,thm:chain_entropy_dim_one}
     If $R=0$, Lemma~\ref{thm:chain_range_zero_entropy} gives
     $S_\Omega(A)=0$.
     If $q=1$, Lemma~\ref{thm:chain_entropy_dim_one} gives the same
@@ -1611,8 +1545,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{definition}[Finite domains, supports and admissible Hamiltonians]
     \label{def:domain_model}
-    \lean{
-        ManyBody.sitePos,
+    \lean{ManyBody.sitePos,
         ManyBody.sitePos_mem,
         ManyBody.exists_sitePos_eq,
         ManyBody.sub_le_sitePos_sub,
@@ -1625,15 +1558,13 @@ Theorem~B a second way, by a sequential preparation protocol.
         ManyBody.IsDomainSupport.isChainSupport,
         ManyBody.IsDomainSupport.subset_or_disjoint_of_gap,
         ManyBody.DomainInteraction,
-        ManyBody.DomainInteraction.toChain,
-        ManyBody.DomainInteraction.isHermitian_toChain_term,
-        ManyBody.DomainInteraction.norm_toChain_term_le,
-        ManyBody.DomainInteraction.toChain_hamiltonian,
-        TNLean.MPS.AreaLaw.domainBoundaryEdges,
-        TNLean.MPS.AreaLaw.domainRegion,
-        TNLean.MPS.AreaLaw.IsDomainEdge,
-        TNLean.MPS.AreaLaw.card_domainBoundaryEdges
-    }
+        ManyBody.Interaction.extend,
+        ManyBody.Interaction.isHermitian_extend_term,
+        ManyBody.Interaction.norm_extend_term_le,
+        ManyBody.domainBoundaryEdges,
+        ManyBody.domainRegion,
+        ManyBody.IsDomainEdge,
+        ManyBody.card_domainBoundaryEdges}
     \leanok
     \uses{def:chain_model,def:area_law_hamiltonian}
     A finite set $\Lambda\subset\mathbb Z$ carries the induced path graph, whose
@@ -1657,10 +1588,9 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[Interaction norm budget on a finite integer domain]
     \label{lem:domain_site_norm_budget}
-    \lean{TNLean.MPS.AreaLaw.IsDomainSupport.singleton,
+    \lean{ManyBody.IsDomainSupport.singleton,
         ManyBody.DomainSupport.toChainSupport,
         ManyBody.DomainSupport.toChainSupport_injective,
-        ManyBody.DomainInteraction.toChain_term,
         ManyBody.DomainInteraction.norm_bound_nonneg,
         ManyBody.DomainInteraction.sum_norm_terms_containing_le}\leanok
     \uses{def:domain_model}
@@ -1686,8 +1616,8 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[Crossing count on a finite integer domain]
     \label{lem:domain_crossing_count}
-    \lean{TNLean.MPS.AreaLaw.card_domain_crossingTerms_le_mul_card_boundaryEdges,
-        TNLean.MPS.AreaLaw.card_domain_crossingTerms_mul_two_le}\leanok
+    \lean{ManyBody.card_domain_crossingTerms_le_mul_card_boundaryEdges,
+        ManyBody.card_domain_crossingTerms_mul_two_le}\leanok
     \uses{def:domain_model}
     In the setting of Definition~\ref{def:domain_model}, let $D$ be any set of
     labelled sites and let $\mathcal C$ be the original admissible supports
@@ -1708,51 +1638,28 @@ Theorem~B a second way, by a sequential preparation protocol.
     $|\partial_{\mathrm{ch}}D|\le |\Lambda|$ and multiply by two.
 \end{proof}
 
-\begin{definition}[Doubled domain interactions and regional swaps]
-    \label{def:domain_doubled_swapped_hamiltonian}
-    \lean{ManyBody.DomainInteraction.doubled,
-        ManyBody.DomainInteraction.isHermitian_doubled_term,
-        ManyBody.DomainInteraction.norm_doubled_term_le,
-        ManyBody.DomainInteraction.doubled_hamiltonian,
-        ManyBody.DomainInteraction.swappedDoubled,
-        ManyBody.DomainInteraction.isHermitian_swappedDoubled_term,
-        ManyBody.DomainInteraction.norm_swappedDoubled_term_le,
-        ManyBody.DomainInteraction.swappedDoubled_hamiltonian}\leanok
-    \uses{def:domain_model,def:qc_site_pair_coordinates,def:peps_frame_sheet_swap}
-    Let $H=\sum_Xh_X$ be an admissible domain Hamiltonian and let
-    $D\subseteq V=\{0,\ldots,|\Lambda|-1\}$. Let $p$ pair the two replica
-    coordinates at each site and put $F=p_*F_D$. Define
-    \begin{align}
-        \widehat h_X  & =p_*(h_X\otimes\mathbb 1+\mathbb 1\otimes h_X),\notag                \\
-        \widehat h'_X & =F\widehat h_XF^\dagger,\notag                                       \\
-        \widehat H    & =\sum_X\widehat h_X=p_*(H\otimes\mathbb 1+\mathbb 1\otimes H),\notag \\
-        \widehat H'   & =\sum_X\widehat h'_X=F\widehat H F^\dagger.
-        \label{eq:domain_doubled_swapped}
-    \end{align}
-    Both families are indexed by the original admissible domain supports.
-    Their terms are Hermitian, supported on $X$, and have norm at most $2J$.
-    Thus they have local dimension $q^2$, range $R$ and interaction bound $2J$.
-    Empty domains and $q=0$ are allowed. These are the two-replica operators
-    in \cite[Part~IIa]{TNLean2026OneDimensional}.
-\end{definition}
-\begin{proof}\leanok
-    \uses{def:domain_model,def:chain_doubled_hamiltonian,
-        def:chain_swapped_doubled_hamiltonian,lem:domain_site_norm_budget,
-        thm:peps_sheet_swap_conjugate_support}
-    At each original nonempty support $X$, choose a site of $X$ to obtain
-    $J\ge0$. Extending the original interactions by zero to the chain of
-    increasing labels preserves the term at $X$ and its support. The
-    doubled and swapped chain estimates therefore apply at that same $X$.
-    Conjugation preserves Hermiticity and the regional swap preserves support.
-    Distributing the finite sums proves (\ref{eq:domain_doubled_swapped}).
-\end{proof}
+For an admissible domain Hamiltonian $H=\sum_Xh_X$ of
+Definition~\ref{def:domain_model} and $D\subseteq V=\{0,\ldots,|\Lambda|-1\}$,
+let $p$ pair the two replica coordinates at each site and put $F=p_*F_D$.
+The doubled terms
+$\widehat h_X=p_*(h_X\otimes\mathbb 1+\mathbb 1\otimes h_X)$, the swapped
+terms $\widehat h'_X=F\widehat h_XF^\dagger$, and their sums
+$\widehat H=p_*(H\otimes\mathbb 1+\mathbb 1\otimes H)$ and
+$\widehat H'=F\widehat HF^\dagger$ are formed as in
+Definitions~\ref{def:chain_doubled_hamiltonian}
+and~\ref{def:chain_swapped_doubled_hamiltonian}, with both families indexed
+by the original admissible domain supports. These constructions and their
+bounds use only the supports of the terms, so the terms are Hermitian,
+supported on $X$, and have norm at most $2J$; empty domains and $q=0$ are
+allowed. These are the two-replica operators in
+\cite[Part~IIa]{TNLean2026OneDimensional}.
 
 \begin{lemma}[Crossing decomposition for a domain regional swap]
     \label{thm:domain_partial_swap_crossing}
     \lean{ManyBody.DomainInteraction.partialSwap_term_difference_spec,
         ManyBody.DomainInteraction.partialSwap_difference_eq_sum_crossing}\leanok
-    \uses{def:domain_doubled_swapped_hamiltonian,lem:domain_crossing_count}
-    With the notation of Definition~\ref{def:domain_doubled_swapped_hamiltonian},
+    \uses{def:chain_swapped_doubled_hamiltonian,lem:domain_crossing_count}
+    With the notation above,
     put $T_{X,0}=p_*(h_X\otimes\mathbb 1)$,
     $T_{X,1}=p_*(\mathbb 1\otimes h_X)$, and
     $K_{X,b}=FT_{X,b}F^\dagger-T_{X,b}$.
@@ -1767,8 +1674,7 @@ Theorem~B a second way, by a sequential preparation protocol.
     The count here is a bound by the total number of domain sites.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:domain_doubled_swapped_hamiltonian,thm:chain_partial_swap_boundary,
-        thm:peps_sheet_swap_doubled_cancellation,lem:domain_crossing_count}
+    \uses{def:chain_swapped_doubled_hamiltonian,thm:chain_partial_swap_boundary,thm:peps_sheet_swap_doubled_cancellation,lem:domain_crossing_count}
     The per-replica support, Hermiticity and norm estimates follow from
     the corresponding chain estimates at the same original support.
     If $X\subseteq D$ or $X\cap D=\varnothing$, then
@@ -1785,8 +1691,7 @@ Theorem~B a second way, by a sequential preparation protocol.
     \label{thm:domain_relative_generator_localization}
     \lean{ManyBody.DomainInteraction.norm_relativeGenerator_sub_regionExpectation_le}
     \leanok
-    \uses{def:domain_doubled_swapped_hamiltonian,thm:domain_partial_swap_crossing,
-        def:qc_site_expectation,thm:domain_interval_neighborhood}
+    \uses{def:chain_swapped_doubled_hamiltonian,thm:domain_partial_swap_crossing,def:qc_site_expectation,thm:domain_interval_neighborhood}
     Let $H$ be an admissible domain Hamiltonian with local dimension $q\ge1$,
     range $R$ and real interaction bound $J$. For $D\subseteq V$, put
     $K=\widehat H$, $K'=\widehat H'$ and
@@ -1810,10 +1715,11 @@ Theorem~B a second way, by a sequential preparation protocol.
     \cite[Part~IIa]{TNLean2026OneDimensional}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:domain_partial_swap_crossing,lem:domain_site_norm_budget,
-        thm:domain_lieb_robinson_localization,lem:graph_evolved_perturbation_localization}
+    \uses{thm:domain_partial_swap_crossing,lem:domain_site_norm_budget,thm:domain_graph_spheres,thm:graph_lieb_robinson_two_spheres,lem:graph_evolved_perturbation_localization}
     The swapped domain family has interaction bound $2J$, so its per-site
-    norm budget is $b_0$. Domain localization gives an error
+    norm budget is $b_0$. Every distance sphere of the induced graph has at most
+    two sites, so the localization estimate of
+    Lemma~\ref{thm:graph_lieb_robinson_two_spheres} gives an error
     $a|X|^2\|A_{X,b}\|e^{v|t|-m/2}$ for each evolved replica perturbation
     at its own neighborhood $N_m(X)$.
     Since $X\subseteq Z$, that approximant is supported on $B$.
@@ -1827,8 +1733,8 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[Supported Gaussian averaging on a finite integer domain]
     \label{thm:domain_supported_gaussian_integral}
-    \lean{TNLean.MPS.AreaLaw.exists_supported_gaussian_integral_domain}\leanok
-    \uses{def:domain_doubled_swapped_hamiltonian,def:qc_site_expectation}
+    \lean{ManyBody.exists_supported_gaussian_integral_domain}\leanok
+    \uses{def:domain_model,def:chain_swapped_doubled_hamiltonian,def:qc_site_expectation}
     For every range $R$ and real interaction bound $J$ there are constants
     $C,v>0$ with the following property. Let $q\ge1$, let $H$ be an admissible
     Hamiltonian on a finite integer domain $\Lambda$, let $D\subseteq V$, and
@@ -1858,8 +1764,7 @@ Theorem~B a second way, by a sequential preparation protocol.
     \cite[Part~IIa]{TNLean2026OneDimensional}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:domain_doubled_swapped_hamiltonian,lem:graph_supported_gaussian_integral,
-        thm:domain_relative_generator_localization,lem:domain_site_norm_budget}
+    \uses{def:chain_swapped_doubled_hamiltonian,lem:graph_supported_gaussian_integral,thm:domain_relative_generator_localization,lem:domain_site_norm_budget}
     Use the constants $a,v$ from the domain generator estimate and put
     $d=4|J|a(R+1)^2N_R$, $C=a+d$. The actual doubled and swapped operators
     are Hermitian because their terms are Hermitian.
@@ -1887,7 +1792,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[Entropy comparison after a regional replica swap]
     \label{thm:regional_reset_cores_entropy}
-    \lean{TNLean.Lattice.mutualInformation_cores_le_of_reset_unitary}\leanok
+    \lean{ManyBody.regionMutualInformation_cores_le_of_reset_unitary}\leanok
     Let $V$ be a finite site set, let $q\ge1$, and let $\Omega$ be a unit
     vector in $(\mathbb C^q)^{\otimes V}$. Suppose $R_0\subseteq D\subseteq V$
     and $C_0\cap D=\varnothing$. On two replicas put
@@ -1903,8 +1808,7 @@ Theorem~B a second way, by a sequential preparation protocol.
     \cite[Part~IIa]{TNLean2026OneDimensional}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:lattice_supported_unitary_entropy,thm:peps_reset_exchanged_cores,
-        thm:peps_reset_paired_support}
+    \uses{lem:lattice_supported_unitary_entropy,thm:peps_reset_exchanged_cores,thm:peps_reset_paired_support}
     Both replicas are normalized, and $F_D$ is unitary. The first-replica
     marginal of $\Phi$ on $R_0\cup C_0$ is a product, by
     Lemma~\ref{thm:peps_reset_exchanged_cores}.
@@ -1948,9 +1852,7 @@ Theorem~B a second way, by a sequential preparation protocol.
     \cite{gap:tnlean_one_dimensional_connected_domain_scope}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:information_reset_of_supported_localization,
-        thm:domain_supported_gaussian_integral,lem:qc_graph_ball_strict_margin,
-        thm:qc_graph_support_separation}
+    \uses{lem:information_reset_of_supported_localization,thm:domain_supported_gaussian_integral,lem:qc_graph_ball_strict_margin,thm:qc_graph_support_separation}
     Set $r=2p+10$. Choose the filter constants $A,T_0>0$ and the domain
     locality constants $C,v>0$, and put
     \begin{align}
@@ -1995,8 +1897,8 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[Intrinsic neighborhoods of order intervals]
     \label{thm:domain_interval_neighborhood}
-    \lean{TNLean.MPS.AreaLaw.domainNeighborhood_eq_interval_of_ordConnected,
-        TNLean.MPS.AreaLaw.domainNeighborhood_interval_eq}\leanok
+    \lean{ManyBody.domainNeighborhood_eq_interval_of_ordConnected,
+        ManyBody.domainNeighborhood_interval_eq}\leanok
     \uses{def:domain_model,def:chain_model}
     In the setting of Definition~\ref{def:domain_model}, identify the domain
     with its increasing labels $V=\{0,\ldots,|\Lambda|-1\}$.
@@ -2028,7 +1930,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[Entropy of intrinsic neighborhoods of interval unions]
     \label{thm:domain_interval_neighborhood_entropy}
-    \lean{TNLean.MPS.AreaLaw.regionEntropy_domainNeighborhood_biUnion_intervals_le,
+    \lean{ManyBody.regionEntropy_domainNeighborhood_biUnion_intervals_le,
         ManyBody.DomainInteraction.regionEntropy_neighborhood_biUnion_intervals_le}
     \leanok
     \uses{def:domain_model}
@@ -2048,8 +1950,7 @@ Theorem~B a second way, by a sequential preparation protocol.
     \cite[Part~IIa]{TNLean2026OneDimensional}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:domain_interval_neighborhood,thm:chain_area_law,
-        lem:chain_entropy_inequalities,lem:zero_entropy_flip,def:domain_model}
+    \uses{thm:domain_interval_neighborhood,thm:chain_area_law,lem:chain_entropy_inequalities,lem:zero_entropy_flip,def:domain_model}
     Submodularity and nonnegativity of reduced-state entropy give
     $S_\Omega(X\cup Y)\le S_\Omega(X)+S_\Omega(Y)$.
     Since $S_\Omega(\varnothing)=0$, finite subadditivity gives
@@ -2091,8 +1992,7 @@ Theorem~B a second way, by a sequential preparation protocol.
     \cite{gap:tnlean_one_dimensional_connected_domain_scope}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:domain_information_reset,thm:domain_interval_neighborhood_entropy,
-        lem:domain_site_norm_budget}
+    \uses{thm:domain_information_reset,thm:domain_interval_neighborhood_entropy,lem:domain_site_norm_budget}
     Put $c=\max\{0,C_{\mathrm{int}}\}$ and $b=4k_0c$, where
     $C_{\mathrm{int}}$ is the interval entropy bound.
     Choose $C_p,L_{\mathrm{reset}}$ from
@@ -2181,8 +2081,8 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[Distance spheres in a finite integer domain]
     \label{thm:domain_graph_spheres}
-    \lean{TNLean.MPS.AreaLaw.domainGraph_card_sphere_le_two,
-        TNLean.MPS.AreaLaw.domainGraphIsoHasse}
+    \lean{ManyBody.lineDomainGraph_card_sphere_le_two,
+        ManyBody.lineDomainGraphIsoHasse}
     \leanok
     \uses{def:domain_model}
     Let $\Lambda\subset\mathbb Z$ be finite. Its increasing enumeration
@@ -2199,8 +2099,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:chain_integer_domain_components,thm:qc_graph_edist_transport,
-        lem:chain_path_metric_spheres}
+    \uses{thm:chain_integer_domain_components,thm:qc_graph_edist_transport,lem:chain_path_metric_spheres}
     The enumeration preserves adjacency because it records the original
     integer coordinates. A vertex at finite distance from $x$ belongs to
     its connected component. This component is a finite path by
@@ -2211,88 +2110,9 @@ Theorem~B a second way, by a sequential preparation protocol.
     other components have infinite distance and are not counted.
 \end{proof}
 
-\begin{lemma}[Propagation on a finite integer domain]
-    \label{thm:domain_lieb_robinson_commutator}
-    \lean{TNLean.MPS.AreaLaw.norm_heisenberg_commutator_le_domainDistance}
-    \leanok
-    \uses{def:domain_model}
-    Let $\Lambda\subset\mathbb Z$ be finite, with its induced path graph,
-    and let $q,R\in\mathbb N$. Let $(h_k)_k$ be a finite labelled family of
-    Hermitian operators, each supported on a nonempty set $X_k$ of graph
-    diameter at most $R$. Suppose $b_0\in\mathbb R$ satisfies
-    $\sum_{k:x\in X_k}\|h_k\|\le b_0$ for every site $x$.
-    Put $H=\sum_k h_k$ and
-    \begin{align}
-        C & =2+4|b_0|e^{2R},\notag      \\
-        v & =2(R+1)|b_0|e^{2R}+1.\notag
-    \end{align}
-    Let $A$ be supported on $S\subseteq\Lambda$ and $B$ at $y\in\Lambda$.
-    Set $\delta=\inf_{x\in S}d_\Lambda(x,y)$, with
-    $\inf\varnothing=\infty$ and $e^{-\infty/2}=0$. For every real $t$,
-    \begin{align}
-        \|[\tau_t(A),B]\|
-        \le C|S|\|A\|\|B\|e^{v|t|}e^{-\delta/2}.\notag
-    \end{align}
-    This extends the commutator estimate of the Lieb--Robinson lemma in
-    \cite[Part~II]{TNLean2026OneDimensional} to arbitrary finite integer
-    domains. No connectivity, positive local dimension, ground-state or
-    spectral-gap hypothesis is required.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:domain_model,thm:graph_lieb_robinson_two_spheres}
-    Every range-$R$ support has at most $R+1$ sites and induced-graph
-    diameter at most $R$, so this is the commutator estimate of
-    Lemma~\ref{thm:graph_lieb_robinson_two_spheres} for the induced graph.
-    All distances are those of the induced graph; sites separated by a hole
-    are not identified with consecutive sites of a longer chain.
-\end{proof}
-
-\begin{lemma}[Localization on a finite integer domain]
-    \label{thm:domain_lieb_robinson_localization}
-    \lean{TNLean.MPS.AreaLaw.norm_heisenberg_sub_regionExpectation_domainNeighborhood_le}
-    \leanok
-    \uses{def:domain_model,def:qc_site_expectation}
-    Let $\Lambda\subset\mathbb Z$ be finite, let $q,R\in\mathbb N$,
-    and let $H=\sum_kh_k$ be a finite labelled sum of Hermitian operators.
-    Each $h_k$ is supported on a nonempty set $X_k$ of induced-graph diameter
-    at most $R$. Suppose $\sum_{k:x\in X_k}\|h_k\|\le b_0$ for every site $x$.
-    Put
-    \begin{align}
-        C  & =2+4|b_0|e^{2R},\notag         \\
-        v  & =2(R+1)|b_0|e^{2R}+1,\notag    \\
-        C' & =\frac{2Ce}{1-e^{-1/2}}.\notag
-    \end{align}
-    For $m\in\mathbb N$ write
-    $B_m(x)=\{y\in\Lambda:d_\Lambda(x,y)\le m\}$.
-    For a real $\ell\ge0$ and $S\subseteq\Lambda$, define
-    $N_\ell(S)=\bigcup_{x\in S}B_{\lfloor\ell\rfloor}(x)$.
-    Let $E_{N_\ell(S)}$ be the normalized partial-trace expectation onto
-    operators supported on this set. Every operator $A$ supported on $S$
-    satisfies, for every real $t$,
-    \begin{align}
-        \|\tau_t(A)-E_{N_\ell(S)}(\tau_t(A))\|
-        \le C'|S|^2\|A\|e^{v|t|-\ell/2}.\notag
-    \end{align}
-    Empty $S$ is allowed. No connectedness, ground-state or spectral-gap
-    hypothesis is imposed. The neighborhood uses the induced graph and
-    never joins sites across a missing integer. This is the finite-domain
-    extension of the localization conclusion in the Lieb--Robinson lemma
-    of \cite[Part~II]{TNLean2026OneDimensional}.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:domain_graph_spheres,thm:graph_lieb_robinson_two_spheres}
-    Each interaction support has at most $R+1$ sites, and every distance
-    sphere of the induced graph has at most two sites. The localization
-    estimate of Lemma~\ref{thm:graph_lieb_robinson_two_spheres} for the
-    induced graph is the displayed bound.
-\end{proof}
-
 \begin{lemma}[A cut that splits no term]
     \label{lem:zero_entropy_cut}
-    \lean{
-        TNLean.Lattice.regionEntropy_eq_zero_of_forall_subset_or_disjoint
-    }
+    \lean{ManyBody.Interaction.entropy_eq_zero_of_forall_subset_or_disjoint}
     \leanok
     Let $\Omega$ be a gapped ground vector, with gap $\Delta>0$, of a sum of
     Hermitian terms on a finite tensor product, each supported inside a set $B$
@@ -2331,13 +2151,13 @@ Theorem~B a second way, by a sequential preparation protocol.
 \begin{lemma}[Flipping a region of zero entropy]
     \label{lem:zero_entropy_flip}
     \lean{
-        TNLean.Lattice.regionEntropy_union_add_inter_le,
-        TNLean.Lattice.regionEntropy_sdiff_eq_of_eq_zero,
-        TNLean.Lattice.regionEntropy_union_eq_of_eq_zero,
-        TNLean.Lattice.regionEntropy_symmDiff_eq_of_eq_zero,
-        TNLean.MPS.AreaLaw.exists_mem_val_eq_iff,
-        TNLean.MPS.AreaLaw.boundaryEdges_symmDiff_interval,
-        TNLean.MPS.AreaLaw.exists_regionEntropy_eq_boundaryEdges_eq_symmDiff
+        ManyBody.regionEntropy_submodular,
+        ManyBody.regionEntropy_sdiff_eq_of_eq_zero,
+        ManyBody.regionEntropy_union_eq_of_eq_zero,
+        ManyBody.regionEntropy_symmDiff_eq_of_eq_zero,
+        ManyBody.exists_mem_val_eq_iff,
+        ManyBody.boundaryEdges_symmDiff_interval,
+        ManyBody.exists_regionEntropy_eq_boundaryEdges_eq_symmDiff
     }
     \leanok
     \uses{lem:chain_entropy_inequalities}
@@ -2434,8 +2254,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{def:domain_model,thm:chain_area_law,
-        thm:domain_entropy_boundary_reduction}
+    \uses{def:domain_model,thm:chain_area_law,thm:domain_entropy_boundary_reduction}
     Regard the Hamiltonian as one on the chain of $|\Lambda|$ labels,
     with the same sum and term norm bound, as in
     Definition~\ref{def:domain_model}. The ground vector and its gap
@@ -2490,8 +2309,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{corollary}
 \begin{proof}
     \leanok
-    \uses{def:domain_model,thm:chain_full_support_window,
-        thm:domain_entropy_boundary_reduction,thm:chain_window_polynomial_range}
+    \uses{def:domain_model,thm:chain_full_support_window,thm:domain_entropy_boundary_reduction,thm:chain_window_polynomial_range}
     Order the sites of $\Lambda$ as the chain of $L$ labels. Every
     nonzero interaction has $R+1$ sites and label diameter at most $R$.
     By Lemma~\ref{thm:chain_full_support_window}, its labels form a
@@ -2515,18 +2333,20 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[Neighborhoods of intervals and their entropy]
     \label{thm:chain_interval_neighborhood_entropy}
-    \lean{TNLean.MPS.AreaLaw.chainNeighborhood_interval_eq,
-        TNLean.MPS.AreaLaw.regionEntropy_biUnion_neighborhood_intervals_le,
-        TNLean.MPS.AreaLaw.regionEntropy_chainNeighborhood_biUnion_intervals_le}
+    \lean{ManyBody.graphNeighborhood_pathGraph_interval_eq,
+        ManyBody.regionEntropy_biUnion_neighborhood_intervals_le,
+        ManyBody.regionEntropy_graphNeighborhood_pathGraph_biUnion_intervals_le}
     \leanok
     \uses{def:chain_model}
     Let $I=\{0,\ldots,L-1\}$ be a contiguous chain. Write
     $[a,z)_I=\{x\in I:a\le x<z\}$ for natural endpoints $a,z$, and
-    for a real $\rho\ge0$ put
+    for a real $\rho$ put
     \begin{align}
-        N_\rho(A)=\{y\in I:\ \exists x\in A,\ |x-y|\le\rho\},
-        \qquad d=\lfloor\rho\rfloor.
+        d=\max\{0,\lfloor\rho\rfloor\},
+        \qquad N_\rho(A)=\{y\in I:\ \exists x\in A,\ |x-y|\le d\}.
     \end{align}
+    For $\rho\ge0$ this is $\{y\in I:\ \exists x\in A,\ |x-y|\le\rho\}$, since
+    coordinate distances are integers.
     Then the exact interval neighborhood is
     \begin{align}
         N_\rho([a,z)_I)=
@@ -2557,8 +2377,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \begin{proof}
     \leanok
     \uses{def:chain_model,lem:chain_entropy_inequalities}
-    Coordinate distances are integers, so $|x-y|\le\rho$ is equivalent
-    to $|x-y|\le d$. If the interval is nonempty, its first and last
+    If the interval is nonempty, its first and last
     sites are $a$ and $\min\{z,L\}-1$. A site lies within distance $d$
     of it precisely when it belongs to the displayed clipped interval;
     one may choose the nearer endpoint when the site lies outside, or
@@ -2615,8 +2434,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:chain_information_reset,thm:chain_area_law,
-        thm:chain_interval_neighborhood_entropy}
+    \uses{thm:chain_information_reset,thm:chain_area_law,thm:chain_interval_neighborhood_entropy}
     Put $\overline C=\max\{0,C_{\mathrm{int}}(q,R,J,\Delta)\}$ and
     $b=4k_0\overline C$. Choose $C_p$ and the length threshold from
     Lemma~\ref{thm:chain_information_reset}, and set
@@ -2674,7 +2492,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[Spectral truncation at a prefix cut]
     \label{thm:chain_prefix_spectral_bounds}
-    \lean{ManyBody.ChainInteraction.spectralProjectionGE_leftBlock_bounds}
+    \lean{ManyBody.ChainInteraction.spectralProjectionGE_interval_bounds}
     \leanok
     \uses{def:chain_model}
     Let $\Omega$ be a gapped ground vector, with gap $\Delta>0$, of a
@@ -2696,8 +2514,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:chain_area_law, lem:chain_marginal_tail,
-        lem:chain_crossing_count, lem:chain_sequential_truncation}
+    \uses{thm:chain_area_law,lem:chain_marginal_tail,lem:chain_crossing_count,lem:chain_sequential_truncation}
     The eigenvalues retained by $P$ are at least
     $e^{-(C_{\mathrm{int}}+w)}$, and their sum is at most
     $\operatorname{Tr}\rho_X=1$, giving the rank bound.
@@ -2716,7 +2533,7 @@ Theorem~B a second way, by a sequential preparation protocol.
     \label{thm:chain_mps_approximation_error}
     \lean{TNLean.MPS.AreaLaw.exists_isOpenMPS_norm_sub_le_of_error}
     \leanok
-    \uses{def:chain_model, def:chain_open_mps}
+    \uses{def:chain_model,def:chain_open_mps}
     Let $\Omega$ be a gapped ground vector, with gap $\Delta>0$, of a
     finite-range Hamiltonian with term norms at most $J\ge0$ on the chain of
     $L\ge1$ sites with local dimension $q\ge1$. Put
@@ -2734,9 +2551,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{corollary}
 \begin{proof}
     \leanok
-    \uses{thm:chain_area_law, lem:chain_marginal_tail,
-        lem:chain_sequential_truncation, thm:chain_mps_of_cut_rank,
-        lem:chain_crossing_count}
+    \uses{thm:chain_area_law,lem:chain_marginal_tail,lem:chain_sequential_truncation,thm:chain_mps_of_cut_rank,lem:chain_crossing_count}
     The entropy of each left block is at most $C_{\mathrm{int}}$, and its
     surprisal tail beyond $w$ is at most $c_0^2e^{-w/(32s)}$.
     Set $w=64s\log(2Lc_0/\varepsilon)$. Since $s>0$ and
@@ -2792,9 +2607,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{corollary}
 \begin{proof}
     \leanok
-    \uses{thm:chain_window_area_law,thm:chain_window_cut_budget,
-        lem:chain_entropy_inequalities,lem:chain_marginal_tail,
-        lem:chain_sequential_truncation,thm:chain_mps_of_cut_rank}
+    \uses{thm:chain_window_area_law,thm:chain_window_cut_budget,lem:chain_entropy_inequalities,lem:chain_marginal_tail,lem:chain_sequential_truncation,thm:chain_mps_of_cut_rank}
     A prefix $[0,k)$ has at most one boundary edge, so
     Corollary~\ref{thm:chain_window_area_law} gives $S_\Omega([0,k))\le C$.
     Restrict the interaction sum to its nonzero terms, preserving its
@@ -2834,7 +2647,7 @@ Theorem~B a second way, by a sequential preparation protocol.
         TNLean.MPS.AreaLaw.chainBondDimension_le_mul_rpow
     }
     \leanok
-    \uses{def:chain_model, def:chain_open_mps}
+    \uses{def:chain_model,def:chain_open_mps}
     Let $\Omega$ be a gapped ground vector, with gap $\Delta>0$, of a
     finite-range Hamiltonian with term norms at most $J\ge0$ on the chain of
     $L\ge1$ sites with local dimension $q\ge1$. Put
@@ -2882,8 +2695,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{corollary}
 \begin{proof}
     \leanok
-    \uses{thm:chain_polynomial_interval_entropy,lem:chain_marginal_tail,
-        lem:chain_sequential_truncation,thm:chain_mps_of_cut_rank}
+    \uses{thm:chain_polynomial_interval_entropy,lem:chain_marginal_tail,lem:chain_sequential_truncation,thm:chain_mps_of_cut_rank}
     Every prefix entropy is at most $C_{\mathrm{int}}^{\mathrm{pol}}$.
     For $w=64s\log(2Lc_0/\varepsilon)$, the marginal tail beyond $w$
     has square root at most $\varepsilon/(2L)$. Sequential truncation
@@ -2982,29 +2794,27 @@ Theorem~B a second way, by a sequential preparation protocol.
 % The older Part IIb, Section 7 citation does not locate that argument.
 \begin{definition}[Snake ordering of an open square]
     \label{def:snake_grid_order}
-    \lean{TNLean.MPS.AreaLaw.snakeNativeEquiv,
-        TNLean.MPS.AreaLaw.snakeIndex,
-        TNLean.MPS.AreaLaw.snakeIndex_val,
-        TNLean.MPS.AreaLaw.snakeGridEquiv,
-        TNLean.MPS.AreaLaw.snakeGridPrefix,
-        TNLean.MPS.AreaLaw.mem_snakeGridPrefix,
-        TNLean.MPS.AreaLaw.snakeGridPrefix_eq_map,
-        TNLean.MPS.AreaLaw.snakeGridStateEquiv}
+    \lean{TNLean.MPS.AreaLaw.snakeGridStateEquiv}
     \leanok
+    \uses{def:strip_snake}
     On $\{0,\ldots,L-1\}^2$, visit the rows in increasing order, the
     columns in increasing order in even rows and decreasing order in odd
-    rows. Let $A_k$ be the first $k$ sites. Relabelling the tensor factors
+    rows. Let $A_k$ be the first $k$ sites. This is the ordering of
+    Definition~\ref{def:strip_snake} for the square, $w=L$, with its
+    prefixes. Relabelling the tensor factors
     in this order is a linear isometry of the physical Hilbert space.
 \end{definition}
 
 \begin{lemma}[Snake cut boundary and finite-range budget]
     \label{lem:snake_grid_cut_budget}
-    \lean{TNLean.MPS.AreaLaw.card_edgeBoundary_snakeGridPrefix_le,
+    \lean{ManyBody.card_edgeBoundary_snakePrefix_le,
         TNLean.MPS.AreaLaw.cutLogBudget_snakeGridPrefix_le,
         TNLean.MPS.AreaLaw.snakeGrid_window_le_linear}
     \leanok
-    \uses{def:snake_grid_order, thm:area_law_tail_parameter}
-    Every prefix has $|\partial A_k|\le L+1$. For local dimension
+    \uses{def:snake_grid_order,def:strip_snake,thm:area_law_tail_parameter}
+    Every prefix has $|\partial A_k|\le L+1$; more generally, every prefix
+    of the ordering of Definition~\ref{def:strip_snake} of an $L\times w$
+    rectangle has at most $w+1$ boundary edges. For local dimension
     $q\ge1$, the logarithmic budget of the actual range-$R$ interaction
     supports satisfies $\mathcal B_{A_k}\le C_{\mathrm{tail}}(q,R)(L+2)$,
     where $C_{\mathrm{tail}}(q,R)\ge1$ is the constant $C$ of the
@@ -3033,9 +2843,7 @@ Theorem~B a second way, by a sequential preparation protocol.
         TNLean.MPS.AreaLaw.exists_snakeGridMPS,
         TNLean.MPS.AreaLaw.isOpenMPS_snakeGridStateEquiv_one}
     \leanok
-    \uses{thm:openai_uniform_area_law,lem:snake_grid_cut_budget,
-        lem:chain_sequential_truncation,thm:chain_mps_of_cut_rank,
-        thm:area_law_marginal_tails}
+    \uses{thm:openai_uniform_area_law,lem:snake_grid_cut_budget,lem:chain_sequential_truncation,thm:chain_mps_of_cut_rank,thm:area_law_marginal_tails}
     Fix $q\ge1$, $R\ge0$ and $J,\Delta>0$. There is a constant
     $C=C(q,R,J,\Delta)\ge0$ such that every normalized gapped ground
     vector $\Omega$, with gap $\Delta$, of a finite-range Hamiltonian
@@ -3076,16 +2884,16 @@ In particular the ground eigenspace is one-dimensional.
 
 \begin{definition}[Column intervals and strip supports]
     \label{def:strip_column_model}
-    \lean{TNLean.MPS.AreaLaw.stripDomain,
-        TNLean.MPS.AreaLaw.stripSite_bounds,
-        TNLean.MPS.AreaLaw.stripSiteEquiv,
-        TNLean.MPS.AreaLaw.stripColumn,
-        TNLean.MPS.AreaLaw.stripRow,
-        TNLean.MPS.AreaLaw.stripInterval,
-        TNLean.MPS.AreaLaw.mem_stripInterval,
-        TNLean.MPS.AreaLaw.stripInterval_mono}
+    \lean{ManyBody.mem_rectangularDomain,
+        ManyBody.stripColumn,
+        ManyBody.stripRow,
+        ManyBody.stripInterval,
+        ManyBody.mem_stripInterval,
+        ManyBody.stripInterval_mono}
     \leanok
-    The domain is $\Lambda=\{0,\ldots,L-1\}\times\{0,\ldots,w-1\}$,
+    \uses{thm:area_law_domain_identifications}
+    The domain is the integer rectangle
+    $\Lambda=\{0,\ldots,L-1\}\times\{0,\ldots,w-1\}$,
     with column regions $X_{a,b}=\lbrack a,b)\times\lbrack 0,w)\cap\Lambda$.
     Put $v_R=1+2R(R+1)$, $\mu_R=2^{2R(R+1)}$, and
     $\ell_R=\log(e q^{v_R})$.
@@ -3093,19 +2901,17 @@ In particular the ground eigenspace is one-dimensional.
 
 \begin{lemma}[Crossing supports and buffers in a strip]
     \label{lem:strip_column_geometry}
-    \lean{TNLean.MPS.AreaLaw.card_stripInterval_le,
-        TNLean.MPS.AreaLaw.card_stripInterval_enlargement_sdiff_le,
-        TNLean.MPS.AreaLaw.stripColumn_le_add_range,
-        TNLean.MPS.AreaLaw.crossingSupport_meets_stripBand,
-        TNLean.MPS.AreaLaw.stripCrossConst,
-        TNLean.MPS.AreaLaw.card_crossingTerms_stripInterval_le,
-        TNLean.MPS.AreaLaw.cutLogBudget_stripInterval_le,
-        TNLean.MPS.AreaLaw.strip_single_splitting,
-        TNLean.MPS.AreaLaw.card_crossingTerms_stripPrefix_le}
+    \lean{ManyBody.card_stripInterval_le,
+        ManyBody.card_stripInterval_enlargement_sdiff_le,
+        ManyBody.stripColumn_le_add_range,
+        ManyBody.crossingSupport_meets_stripBand,
+        ManyBody.stripCrossConst,
+        ManyBody.card_crossingTerms_stripInterval_le,
+        ManyBody.cutLogBudget_stripInterval_le,
+        ManyBody.strip_single_splitting,
+        ManyBody.card_crossingTerms_stripPrefix_le}
     \leanok
-    \uses{def:strip_column_model, thm:area_diamond_count,
-        thm:area_law_crossing_supports, thm:area_law_buffer_contours,
-        thm:area_law_initial_buffer}
+    \uses{def:strip_column_model,thm:area_diamond_count,thm:area_law_crossing_supports,thm:area_law_buffer_contours,thm:area_law_initial_buffer}
     Every admissible support has at most $v_R$ sites, hence dimension at
     most $q^{v_R}$, and at most $\mu_R$ admissible supports contain any
     specified site. The one-dimensional bound $q^{R+1}$ does not hold for
@@ -3119,9 +2925,7 @@ In particular the ground eigenspace is one-dimensional.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:strip_column_model, thm:area_diamond_count,
-        thm:area_law_crossing_supports, thm:area_law_buffer_contours,
-        thm:area_law_initial_buffer}
+    \uses{def:strip_column_model,thm:area_diamond_count,thm:area_law_crossing_supports,thm:area_law_buffer_contours,thm:area_law_initial_buffer}
     The bounds on the size of a support and on the number of supports
     containing a site are the lattice support counts, since $v_R-1=2R(R+1)$.
     A crossing support has an inside site in the two bands
@@ -3137,9 +2941,9 @@ In particular the ground eigenspace is one-dimensional.
 
 \begin{lemma}[Logarithmic buffered discount on a strip]
     \label{lem:strip_buffer_discount}
-    \lean{TNLean.MPS.AreaLaw.stripBudgetConst,
-        TNLean.MPS.AreaLaw.one_le_stripBudgetConst,
-        TNLean.MPS.AreaLaw.cutLogBudget_stripInterval_le_mul,
+    \lean{ManyBody.stripBudgetConst,
+        ManyBody.one_le_stripBudgetConst,
+        ManyBody.cutLogBudget_stripInterval_le_mul,
         TNLean.MPS.AreaLaw.stripShellCount,
         TNLean.MPS.AreaLaw.stripShell,
         TNLean.MPS.AreaLaw.union_stripShell,
@@ -3186,7 +2990,7 @@ In particular the ground eigenspace is one-dimensional.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:strip_buffer_discount, lem:strip_column_geometry}
+    \uses{lem:strip_buffer_discount,lem:strip_column_geometry}
     Araki--Lieb gives $S(X)\le S(X\cup T)+S(T)$, while
     $S(T)\le2mRw\log q$. Combining with the discount gives
     $S(X)\le8mRw\log q+4096e(J/\Delta)bw/m+m\log2$.
@@ -3195,33 +2999,38 @@ In particular the ground eigenspace is one-dimensional.
 
 \begin{definition}[Physical column-snake ordering]
     \label{def:strip_snake}
-    \lean{TNLean.MPS.AreaLaw.stripSnakeRows,
-        TNLean.MPS.AreaLaw.stripSnakeEquiv,
-        TNLean.MPS.AreaLaw.stripColumn_stripSnakeEquiv,
-        TNLean.MPS.AreaLaw.stripSnakePrefix,
+    \lean{ManyBody.snakeFlip,
+        ManyBody.snakeEquiv,
+        ManyBody.snakeIndex,
+        ManyBody.snakeIndex_val,
+        ManyBody.stripColumn_snakeEquiv,
+        ManyBody.snakePrefix,
+        ManyBody.mem_snakePrefix,
         TNLean.MPS.AreaLaw.stripSnakeState,
         TNLean.MPS.AreaLaw.norm_stripSnakeState,
         TNLean.MPS.AreaLaw.regionEntropy_stripSnakeState}
     \leanok
     Number the $Lw$ physical sites column by column, reversing the row
-    order in each odd column. The position $i$ lies in column $\lfloor i/w\rfloor$.
+    order in each odd column. The position $i$ lies in column $\lfloor i/w\rfloor$,
+    and the site in column $c$ and row $r$ has position $wc+r$ for even $c$
+    and $wc+(w-1-r)$ for odd $c$. The prefix of length $k$ is the set of
+    the first $k$ sites.
     This bijection preserves vector norms and the entropies of corresponding
     regions. Each physical site retains local dimension $q$.
 \end{definition}
 
 \begin{lemma}[Entropy and tails at every snake prefix]
     \label{lem:strip_prefix_tails}
-    \lean{TNLean.MPS.AreaLaw.stripInterval_subset_snakePrefix,
-        TNLean.MPS.AreaLaw.snakePrefix_subset_stripInterval,
-        TNLean.MPS.AreaLaw.card_snakePrefix_sdiff_le,
+    \lean{ManyBody.stripInterval_subset_snakePrefix,
+        ManyBody.snakePrefix_subset_stripInterval,
+        ManyBody.card_snakePrefix_sdiff_le,
         TNLean.MPS.AreaLaw.regionEntropy_stripSnakePrefix_le,
         TNLean.MPS.AreaLaw.stripPrefixBudgetConst,
         TNLean.MPS.AreaLaw.cutLogBudget_stripSnakePrefix_le,
         TNLean.MPS.AreaLaw.surprisalTail_stripSnakePrefix_le,
         TNLean.MPS.AreaLaw.surprisalTail_stripSnakeState_le}
     \leanok
-    \uses{def:strip_snake, thm:strip_area_law, lem:strip_column_geometry,
-        thm:area_law_initial_buffer, lem:chain_marginal_tail}
+    \uses{def:strip_snake,thm:strip_area_law,lem:strip_column_geometry,thm:area_law_initial_buffer,lem:chain_marginal_tail}
     Put $b'=1+(R+1)\mu_R\ell_R^2$ and $s=\sqrt{tb'w}$.
     Every snake prefix $P$ has entropy at most $C_0tw^2+w\log q$ and
     cut budget at most $b'w$. Its actual marginal satisfies
@@ -3229,8 +3038,7 @@ In particular the ground eigenspace is one-dimensional.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:strip_area_law, lem:strip_column_geometry, def:strip_snake,
-        thm:area_law_initial_buffer, lem:chain_marginal_tail}
+    \uses{thm:strip_area_law,lem:strip_column_geometry,def:strip_snake,thm:area_law_initial_buffer,lem:chain_marginal_tail}
     A prefix lies between two consecutive whole-column prefixes; its
     additional region has at most $w$ sites. Subadditivity gives the entropy
     estimate, and the partial-column crossing count gives the cut budget.
@@ -3254,8 +3062,7 @@ In particular the ground eigenspace is one-dimensional.
         TNLean.MPS.AreaLaw.exists_stripMPS_norm_sub_le,
         TNLean.MPS.AreaLaw.stripMPSApproximation}
     \leanok
-    \uses{lem:strip_prefix_tails, def:strip_snake,
-        lem:chain_sequential_truncation}
+    \uses{lem:strip_prefix_tails,def:strip_snake,lem:chain_sequential_truncation}
     There are nonnegative constants $C(q,R),c(q,R)$, chosen before
     $L,w,J,\Delta,H,\Omega$, and a normalized matrix product vector $\Phi$
     along the physical column-snake ordering such that
@@ -3270,8 +3077,7 @@ In particular the ground eigenspace is one-dimensional.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:strip_prefix_tails, def:strip_snake,
-        lem:chain_sequential_truncation}
+    \uses{lem:strip_prefix_tails,def:strip_snake,lem:chain_sequential_truncation}
     Sequentially truncate all $Lw-1$ internal cuts with slack
     $64s\log(2L^2wA)$. The sum of square roots of the actual discarded
     masses is at most $1/(2L)$. The truncated vector has nonzero norm;

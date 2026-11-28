@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Algebra.ScalarThreeCocycleCyclicInvariant
+import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
 import TNLean.MPS.Examples.CZX.CZXDecoratedFusion
-import TNLean.MPS.Symmetry.MPOSymmetry.AssociatorCohomology
-import TNLean.MPS.Symmetry.MPOSymmetry.AssociatorToolkit
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
 
 /-!
 # The anomaly class of the decorated CZX representation
@@ -40,12 +41,25 @@ of fusion tensors.
   nontrivial for every choice of fusion tensors.
 * `CZXCompression.czxFamily_anomalyClass_ne_zero`: the anomaly class is nonzero
   in the degree-three group cohomology `H³(ℤ₂, ℂˣ)`.
+
+## No normal matrix product state is invariant under the decorated CZX operator
+
+The decorated CZX representation of `ℤ₂` has nontrivial anomaly class
+(`CZXCompression.not_isTrivialGaugeClass_omega_czx`), so by the anomaly obstruction
+(`MPOTensor.GroupFamily.IsNormalRepresentation.not_exists_invariant_of_not_isTrivialGaugeClass`)
+no normal matrix product state of positive bond dimension is invariant under it.
+
+Source: arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` line 570 (an anomalous
+symmetry has no invariant injective matrix product state) and lines 1128--1136;
+arXiv:2502.20257, `main.tex` line 1545.
 -/
+
+section
 
 noncomputable section
 
 open scoped Matrix Kronecker
-open TNLean.Algebra MPOTensor MPSTensor
+open MPOTensor MPSTensor
 
 namespace CZXCompression
 
@@ -80,9 +94,10 @@ theorem czxGen_pow_two : czxGen ^ 2 = 1 := by decide
 
 /-- The weight `δ_{s t}` of a letter of the pair alphabet is the weight of the letter
 of the bond-one identity tensor. -/
-private theorem pairDelta_eq (a : Fin (2 * 2)) :
-    pairDelta a = if a.divNat = a.modNat then (1 : ℂ) else 0 := by
-  fin_cases a <;> simp [pairDelta, pairDeltaInt, Fin.divNat, Fin.modNat]
+private theorem pairDelta_eq (a : Fin 2 × Fin 2) :
+    pairDelta a = if a.1 = a.2 then (1 : ℂ) else 0 := by
+  unfold pairDelta pairDeltaInt
+  split_ifs <;> simp
 
 /-- The product of two identity tensors is the identity tensor. -/
 private theorem mulTensor_idTensor_idTensor :
@@ -150,22 +165,22 @@ def czxFusionData : czxFamily.FusionData where
   isReduction := by
     refine Multiplicative.forall_zmod_two (Multiplicative.forall_zmod_two ?_ ?_)
       (Multiplicative.forall_zmod_two ?_ ?_)
-    · change MPSTensor.IsReduction
-        (mulTensor (MPOTensor.idTensor 2) (MPOTensor.idTensor 2)).toMPSTensor
-        ((MPOTensor.idTensor 2 : MPOTensor 2 (1 * 1))).toMPSTensor 1 1
+    · change MPTensor.IsReduction
+        (mulTensor (MPOTensor.idTensor 2) (MPOTensor.idTensor 2))
+        (MPOTensor.idTensor 2 : MPOTensor 2 (1 * 1)) 1 1
       exact MPSTensor.isReduction_one_one_of_eq (by rw [mulTensor_idTensor_idTensor])
-    · change MPSTensor.IsReduction
-        (mulTensor (MPOTensor.idTensor 2) czxDecoratedTensor).toMPSTensor
-        ((czxDecoratedTensor : MPOTensor 2 (1 * 2))).toMPSTensor 1 1
+    · change MPTensor.IsReduction
+        (mulTensor (MPOTensor.idTensor 2) czxDecoratedTensor)
+        (czxDecoratedTensor : MPOTensor 2 (1 * 2)) 1 1
       exact MPSTensor.isReduction_one_one_of_eq (by rw [mulTensor_idTensor_left]; rfl)
-    · change MPSTensor.IsReduction
-        (mulTensor czxDecoratedTensor (MPOTensor.idTensor 2)).toMPSTensor
-        ((czxDecoratedTensor : MPOTensor 2 (2 * 1))).toMPSTensor 1 1
+    · change MPTensor.IsReduction
+        (mulTensor czxDecoratedTensor (MPOTensor.idTensor 2))
+        (czxDecoratedTensor : MPOTensor 2 (2 * 1)) 1 1
       exact MPSTensor.isReduction_one_one_of_eq (by rw [mulTensor_idTensor_right]; rfl)
-    · change MPSTensor.IsReduction czxDecoratedSquare (MPOTensor.idTensor 2).toMPSTensor
+    · change MPTensor.IsReduction czxDecoratedSquare (MPOTensor.idTensor 2)
         czxFusionVHat czxFusionV
       refine ⟨czxFusionVHat_mul_czxFusionV, fun w ↦ ?_⟩
-      rw [czxFusion_contract, evalWord_idTensor_toMPSTensor]
+      rw [czxFusion_contract, kraus_evalWord_idTensor]
       congr 3
       funext a
       exact pairDelta_eq a
@@ -235,13 +250,13 @@ theorem czxFusionData_rightV_gen_gen_gen :
 
 private theorem czx_left_pair_int : ∀ i j k l : Fin 2,
     czxAssocLeftInt * czxDecoratedCubeInt i j * czxDecoratedCubeInt k l =
-      czxDecoratedIntTensor i j * czxAssocLeftInt * czxDecoratedCubeInt k l := by
-  decide
+      czxDecoratedIntTensor (i, j) * czxAssocLeftInt * czxDecoratedCubeInt k l := by
+  decide +kernel
 
 private theorem czx_right_pair_int : ∀ i j k l : Fin 2,
     czxRightTreeInt * czxDecoratedCubeInt i j * czxDecoratedCubeInt k l =
-      czxDecoratedIntTensor i j * czxRightTreeInt * czxDecoratedCubeInt k l := by
-  decide
+      czxDecoratedIntTensor (i, j) * czxRightTreeInt * czxDecoratedCubeInt k l := by
+  decide +kernel
 
 private theorem czx_letter_int : ∀ i j : Fin 2,
     czxAssocLeftInt * czxDecoratedCubeInt i j = -(czxRightTreeInt * czxDecoratedCubeInt i j) := by
@@ -249,19 +264,20 @@ private theorem czx_letter_int : ∀ i j : Fin 2,
 
 private theorem czx_pair (L : Matrix (Fin 2) (Fin 8) ℤ)
     (hL : ∀ i j k l : Fin 2, L * czxDecoratedCubeInt i j * czxDecoratedCubeInt k l =
-      czxDecoratedIntTensor i j * L * czxDecoratedCubeInt k l) (a b : Fin 4) :
-    complexOfInt L * czxDecoratedCube.toMPSTensor a * czxDecoratedCube.toMPSTensor b =
-      czxDecoratedTensor.toMPSTensor a * complexOfInt L * czxDecoratedCube.toMPSTensor b := by
-  change complexOfInt L * czxDecoratedCube _ _ * czxDecoratedCube _ _ =
-    czxDecoratedTensor _ _ * complexOfInt L * czxDecoratedCube _ _
-  rw [czxDecoratedCube_eq, czxDecoratedCube_eq, czxDecoratedTensor, ← complexOfInt_mul,
-    ← complexOfInt_mul, ← complexOfInt_mul, ← complexOfInt_mul, hL]
+      czxDecoratedIntTensor (i, j) * L * czxDecoratedCubeInt k l) (a b : Fin 2 × Fin 2) :
+    complexOfInt L * czxDecoratedCube a * czxDecoratedCube b =
+      czxDecoratedTensor a * complexOfInt L * czxDecoratedCube b := by
+  obtain ⟨i, j⟩ := a
+  obtain ⟨k, l⟩ := b
+  change complexOfInt L * czxDecoratedCube (i, j) * czxDecoratedCube (k, l) =
+    complexOfInt (czxDecoratedIntTensor (i, j)) * complexOfInt L * czxDecoratedCube (k, l)
+  rw [czxDecoratedCube_eq, czxDecoratedCube_eq, ← complexOfInt_mul, ← complexOfInt_mul,
+    ← complexOfInt_mul, ← complexOfInt_mul, hL]
 
-private theorem czx_letter (a : Fin 4) :
-    complexOfInt czxAssocLeftInt * czxDecoratedCube.toMPSTensor a =
-      (-1 : ℂ) • (complexOfInt czxRightTreeInt * czxDecoratedCube.toMPSTensor a) := by
-  change complexOfInt czxAssocLeftInt * czxDecoratedCube _ _ =
-    (-1 : ℂ) • (complexOfInt czxRightTreeInt * czxDecoratedCube _ _)
+private theorem czx_letter (a : Fin 2 × Fin 2) :
+    complexOfInt czxAssocLeftInt * czxDecoratedCube a =
+      (-1 : ℂ) • (complexOfInt czxRightTreeInt * czxDecoratedCube a) := by
+  obtain ⟨i, j⟩ := a
   rw [czxDecoratedCube_eq, ← complexOfInt_mul, ← complexOfInt_mul, czx_letter_int,
     complexOfInt_neg, neg_one_smul]
 
@@ -275,7 +291,7 @@ theorem czxFusionData_isAssociator_gen_gen_gen :
     czxFusionData.IsAssociator czxGen czxGen czxGen (-1) := by
   unfold GroupFamily.FusionData.IsAssociator
   rw [czxFusionData_leftV_gen_gen_gen, czxFusionData_rightV_gen_gen_gen]
-  exact MPSTensor.IsDressedProportional.of_forall_mul_mul (czx_pair _ czx_left_pair_int)
+  exact MPTensor.IsDressedProportional.of_forall_mul_mul (czx_pair _ czx_left_pair_int)
     (czx_pair _ czx_right_pair_int) czx_letter
 
 /-- `ω(g,g,g) = -1` for the fusion tensors of `czxFusionData`.
@@ -302,7 +318,7 @@ theorem czxFusionData_omega_gen_one_gen : czxFusionData.omega czxGen 1 czxGen = 
   have h : czxFusionData.IsAssociator czxGen 1 czxGen 1 := by
     unfold GroupFamily.FusionData.IsAssociator
     rw [hR, ← hL]
-    exact MPSTensor.IsDressedProportional.refl _ _
+    exact MPTensor.IsDressedProportional.refl _ _
   apply Units.ext
   rw [← GroupFamily.FusionData.eq_omega_of_isAssociator czxFamily_isNormalRepresentation h]
   simp
@@ -351,3 +367,36 @@ theorem czxFamily_anomalyClass_ne_zero :
     ((GroupFamily.FusionData.isTrivialGaugeClass_omega_iff _ _).2 h)
 
 end CZXCompression
+end
+
+end
+
+section
+
+noncomputable section
+
+open scoped Matrix
+open MPOTensor
+
+namespace CZXCompression
+
+/-- **The decorated CZX operator fixes no normal matrix product state**: there is no
+normal matrix product state of positive bond dimension whose periodic vector is fixed
+by the decorated CZX operator at every positive length.
+
+Source: arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` line 570 and lines
+1128--1136; arXiv:2502.20257, `main.tex` line 1545. -/
+theorem not_exists_normal_fixesMPV_czxDecoratedTensor :
+    ¬ ∃ (D : ℕ) (A : MPSTensor 2 D), 0 < D ∧ Kraus.IsNormal A ∧
+      GroupFamily.FixesMPV czxDecoratedTensor A := by
+  rintro ⟨D, A, hD, hA, hU⟩
+  refine czxFamily_isNormalRepresentation.not_exists_invariant_of_not_isTrivialGaugeClass
+    czxFusionData (not_isTrivialGaugeClass_omega_czx czxFusionData) ⟨D, A, hD, hA, ?_⟩
+  refine Multiplicative.forall_zmod_two (fun N _ ↦ ?_) hU
+  change mpo (MPOTensor.idTensor 2) N *ᵥ _ = _
+  rw [mpo_idTensor, Matrix.one_mulVec]
+
+end CZXCompression
+end
+
+end

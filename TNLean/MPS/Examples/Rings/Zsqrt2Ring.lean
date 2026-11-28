@@ -4,8 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import Mathlib.NumberTheory.Zsqrtd.ToReal
-import TNLean.Algebra.MatrixSingleSpan
-import TNLean.MPS.FundamentalTheorem.Reduction.ExplicitGauge
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+import QICLean.Algebra.Matrix.ComplexOfRing
 
 /-!
 # Exact arithmetic for the Ising twist: matrices over `ℤ[√2]` and their complex images
@@ -22,7 +23,8 @@ matrices is. This file records the embedding `ℤ√2 → ℂ` sending `√2` to
 root of two, the entrywise image of a matrix along it, the compatibility of that image with
 products and matrix units, its bond-space product and action, and the normality criterion of
 `P6Compression.isNormal_of_single_eq_smul` transported to this ring. The compatibilities are the
-instances at this embedding of the general statements of `TNLean.Algebra.ComplexOfRing` and of
+instances at this embedding of the general statements of
+`QICLean.Algebra.Matrix.ComplexOfRing` and of
 `Examples/RingEmbedding.lean`. The two-object Ising example
 (`Examples/IsingWeightedTwist.lean`) is built on it.
 
@@ -49,31 +51,11 @@ instances at this embedding of the general statements of `TNLean.Algebra.Complex
 
 open scoped Matrix Kronecker
 
-/-- Two is not the square of an integer. -/
-theorem two_ne_int_mul_self (n : ℤ) : (2 : ℤ) ≠ n * n := by
-  intro hn
-  refine Nat.not_exists_sq (m := 1) (n := 2) (by norm_num) (by norm_num) ⟨n.natAbs, ?_⟩
-  exact_mod_cast (Int.natAbs_mul_self (a := n)).trans hn.symm
-
-/-- The embedding of `ℤ√2` into the complex numbers sending `√2` to the positive real square
-root of two. -/
-noncomputable def zsqrt2ToComplex : ℤ√2 →+* ℂ :=
-  Complex.ofRealHom.comp (Zsqrtd.toReal (by norm_num))
-
-theorem zsqrt2ToComplex_injective : Function.Injective zsqrt2ToComplex :=
-  fun _ _ h => Zsqrtd.toReal_injective _ two_ne_int_mul_self (Complex.ofReal_injective h)
-
-theorem zsqrt2ToComplex_ne_zero {x : ℤ√2} (hx : x ≠ 0) : zsqrt2ToComplex x ≠ 0 :=
-  fun h => hx (zsqrt2ToComplex_injective (h.trans (map_zero _).symm))
-
-@[simp] theorem zsqrt2ToComplex_sqrtd : zsqrt2ToComplex Zsqrtd.sqrtd = (Real.sqrt 2 : ℂ) := by
-  simp [zsqrt2ToComplex, Zsqrtd.sqrtd]
-
 namespace MPSTensor
 
 /-- The entrywise image of a matrix over `ℤ√2` in the complex matrices. -/
 noncomputable abbrev complexOfZsqrt2 {m n : Type*} (X : Matrix m n (ℤ√2)) : Matrix m n ℂ :=
-  complexOfRing zsqrt2ToComplex X
+  Matrix.complexOfRing zsqrt2ToComplex X
 
 @[simp] theorem complexOfZsqrt2_apply {m n : Type*} (X : Matrix m n (ℤ√2)) (i : m) (j : n) :
     complexOfZsqrt2 X i j = zsqrt2ToComplex (X i j) := rfl
@@ -81,32 +63,32 @@ noncomputable abbrev complexOfZsqrt2 {m n : Type*} (X : Matrix m n (ℤ√2)) : 
 theorem complexOfZsqrt2_mul {m n o : Type*} [Fintype n] (X : Matrix m n (ℤ√2))
     (Y : Matrix n o (ℤ√2)) :
     complexOfZsqrt2 (X * Y) = complexOfZsqrt2 X * complexOfZsqrt2 Y :=
-  complexOfRing_mul zsqrt2ToComplex X Y
+  Matrix.complexOfRing_mul zsqrt2ToComplex X Y
 
 theorem complexOfZsqrt2_one {n : Type*} [DecidableEq n] :
     complexOfZsqrt2 (1 : Matrix n n (ℤ√2)) = 1 :=
-  complexOfRing_one zsqrt2ToComplex
+  Matrix.complexOfRing_one zsqrt2ToComplex
 
 theorem complexOfZsqrt2_smul {m n : Type*} (c : ℤ√2) (X : Matrix m n (ℤ√2)) :
     complexOfZsqrt2 (c • X) = zsqrt2ToComplex c • complexOfZsqrt2 X :=
-  complexOfRing_smul zsqrt2ToComplex c X
+  Matrix.complexOfRing_smul zsqrt2ToComplex c X
 
 theorem complexOfZsqrt2_submatrix {m n m' n' : Type*} (X : Matrix m n (ℤ√2)) (f : m' → m)
     (g : n' → n) : complexOfZsqrt2 (X.submatrix f g) = (complexOfZsqrt2 X).submatrix f g :=
-  complexOfRing_submatrix zsqrt2ToComplex X f g
+  Matrix.complexOfRing_submatrix zsqrt2ToComplex X f g
 
 variable {d D D₁ D₂ : ℕ}
 
 /-- The bond-space product of two tensors over `ℤ√2`,
-`(M · N)^{ik} = ∑_j M^{ij} ⊗ N^{jk}`, in the bond order of `finProdFinEquiv`. -/
-abbrev mulZsqrt2Tensor (M : Fin d → Fin d → Matrix (Fin D₁) (Fin D₁) (ℤ√2))
-    (N : Fin d → Fin d → Matrix (Fin D₂) (Fin D₂) (ℤ√2)) (i k : Fin d) :
+`(M · N)^{(i,k)} = ∑_j M^{(i,j)} ⊗ N^{(j,k)}`, in the bond order of `finProdFinEquiv`. -/
+abbrev mulZsqrt2Tensor (M : Fin d × Fin d → Matrix (Fin D₁) (Fin D₁) (ℤ√2))
+    (N : Fin d × Fin d → Matrix (Fin D₂) (Fin D₂) (ℤ√2)) (ik : Fin d × Fin d) :
     Matrix (Fin (D₁ * D₂)) (Fin (D₁ * D₂)) (ℤ√2) :=
-  mulTensorR M N i k
+  mulTensorR M N ik
 
 /-- The bond-space action of a matrix product operator tensor over `ℤ√2` on a state tensor over
-`ℤ√2`, `(M · A)^i = ∑_j M^{ij} ⊗ A^j`, in the bond order of `finProdFinEquiv`. -/
-abbrev actZsqrt2Tensor (M : Fin d → Fin d → Matrix (Fin D₁) (Fin D₁) (ℤ√2))
+`ℤ√2`, `(M · A)^i = ∑_j M^{(i,j)} ⊗ A^j`, in the bond order of `finProdFinEquiv`. -/
+abbrev actZsqrt2Tensor (M : Fin d × Fin d → Matrix (Fin D₁) (Fin D₁) (ℤ√2))
     (A : Fin d → Matrix (Fin D₂) (Fin D₂) (ℤ√2)) (i : Fin d) :
     Matrix (Fin (D₁ * D₂)) (Fin (D₁ * D₂)) (ℤ√2) :=
   actTensorR M A i
@@ -114,9 +96,9 @@ abbrev actZsqrt2Tensor (M : Fin d → Fin d → Matrix (Fin D₁) (Fin D₁) (�
 /-- **Normality from a table of scaled matrix units over `ℤ√2`.** A tensor whose letters are the
 images of matrices over `ℤ√2` and which realises every matrix unit as a nonzero multiple of one
 of its letters spans the full matrix algebra, hence is normal at blocking length one. -/
-theorem isNormal_of_single_eq_smul_zsqrt2 {A : MPSTensor d D}
-    (AZ : Fin d → Matrix (Fin D) (Fin D) (ℤ√2)) (hA : ∀ a, A a = complexOfZsqrt2 (AZ a))
-    (ℓ : Fin D → Fin D → Fin d) (w : Fin D → Fin D → ℤ√2) (hw : ∀ x y, w x y ≠ 0)
+theorem isNormal_of_single_eq_smul_zsqrt2 {α : Type*} {A : α → Matrix (Fin D) (Fin D) ℂ}
+    (AZ : α → Matrix (Fin D) (Fin D) (ℤ√2)) (hA : ∀ a, A a = complexOfZsqrt2 (AZ a))
+    (ℓ : Fin D → Fin D → α) (w : Fin D → Fin D → ℤ√2) (hw : ∀ x y, w x y ≠ 0)
     (h : ∀ x y, AZ (ℓ x y) = w x y • Matrix.single x y 1) :
     Kraus.IsNormal A :=
   isNormal_of_complexOfRing_letter_eq_smul_single zsqrt2ToComplex AZ one_ne_zero

@@ -63,7 +63,7 @@ need not be treated as the theorem's label. The third cell contains the work
 issue numbers, rather than pull requests mentioned in coverage descriptions.
 Equations, conjectures and imported-reference rows whose first cell does not
 name a result are not counted. Existing tables retain their earlier parsing
-rules. Run `python3 scripts/test_campaign_results.py` to check both formats.
+rules.
 
 From the TNLean checkout root, with `gh` authenticated and a QICLean clone at
 `../QICLean`:
@@ -145,7 +145,7 @@ the build loads both packages. Each
 `diagrams/NAME.tex` holds one picture body. Compile them with
 
 ```bash
-python3 scripts/fetch_tenkz.py
+python3 scripts/tenkz/fetch_tenkz.py
 python3 scripts/campaign_board/build_diagrams.py docs/campaign/openai-area-law-peps-proof
 ```
 

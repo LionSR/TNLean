@@ -41,9 +41,9 @@ Independently formalized from the manuscript; no upstream Lean proof text is reu
 
 open scoped Matrix.Norms.L2Operator
 
-open TNLean.Lattice
-
 open ManyBody (IsGapped groundSpace PlaneInteraction)
+
+open ManyBody (planeDomainGraph innerBoundary endpointBoundary)
 
 namespace TNLean.PEPS.AreaLaw
 
@@ -65,12 +65,14 @@ theorem uniformAreaLaw_vertex_boundary_bounds :
       ∃ C : ℝ, 0 ≤ C ∧
         ∀ Λ : Finset (ℤ × ℤ), ∀ H : PlaneInteraction Λ q R, (∀ X, (H.term X).IsHermitian) →
             (∀ X, ‖H.term X‖ ≤ J) →
-          ∀ E₀ : ℝ, ∀ Ω : StateSpace Λ q,
+          ∀ E₀ : ℝ, ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q),
             ‖Ω‖ = 1 → IsGapped H.hamiltonian E₀ Δ →
             groundSpace H.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-              ∀ A : Finset (Site Λ),
-                regionalEntropy Λ q Ω A ≤ 4 * C * (innerBoundary Λ A).card ∧
-                regionalEntropy Λ q Ω A ≤ 2 * C * (endpointBoundary Λ A).card :=
+              ∀ A : Finset ↥Λ,
+                ManyBody.regionEntropy Ω A ≤
+                    4 * C * (innerBoundary (planeDomainGraph Λ) A).card ∧
+                ManyBody.regionEntropy Ω A ≤
+                    2 * C * (endpointBoundary (planeDomainGraph Λ) A).card :=
   uniformAreaLaw.vertex_boundary_bounds
 
 /-- Corollary 1.2 of the area-law manuscript for rectangles,

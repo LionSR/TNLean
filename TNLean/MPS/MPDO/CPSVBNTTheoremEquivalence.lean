@@ -3,8 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.BNTAlgebraTensorClauseReflectedTarget
-import TNLean.MPS.MPDO.BNTFusionTensorClauseFromRFP
+import TNLean.MPS.MPDO.AmbientSectorMaps.BNTAlgebraTensorClauseReflectedTarget
+import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClauseFromRFP
 
 /-!
 # The BNT form of the general MPDO renormalization fixed-point theorem
@@ -29,6 +29,8 @@ noncomputable section
 
 namespace MPOTensor
 
+variable {d D : ℕ}
+
 /-- **Theorem 4.14(i) if and only if (ii).** For an MPDO in literal CPSV
 canonical form, the renormalization fixed-point condition is equivalent to
 the tensor-attached BNT algebra clause.
@@ -45,7 +47,7 @@ Source: arXiv:1606.00608, Theorem 4.14(i)--(ii), lines 972--985, and
 Appendix C.4, lines 1929--2085. -/
 theorem isRFPViaTS_iff_hasBNTAlgebraTensorClause
     (M : MPOTensor d D)
-    (hCanonical : MPSTensor.IsCPSVCanonicalForm M.toMPSTensor)
+    (hCanonical : MPTensor.IsCPSVCanonicalForm M)
     (hM : IsMPDO M) :
     IsRFPViaTS M ↔ HasBNTAlgebraTensorClause M := by
   constructor
@@ -77,7 +79,7 @@ Source: arXiv:1606.00608, Theorem 4.14(i),(iii), lines 972--993, and
 Appendix C.4, lines 1929--2085. -/
 theorem isRFPViaTS_iff_hasBNTFusionTensorClause
     (M : MPOTensor d D)
-    (hCanonical : MPSTensor.IsCPSVCanonicalForm M.toMPSTensor)
+    (hCanonical : MPTensor.IsCPSVCanonicalForm M)
     (hM : IsMPDO M) :
     IsRFPViaTS M ↔ HasBNTFusionTensorClause M := by
   constructor

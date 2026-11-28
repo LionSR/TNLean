@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LocalSolution.RoundedPeriodicCoarsening
 import TNLean.MPS.AreaLaw.LocalSolution.PeriodicChainApproximation
-import TNLean.Algebra.MatrixHermitianSum
+import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.ManyBody.Hamiltonian.GaussianFilter
 import QICLean.ManyBody.Hamiltonian.GroundSpace
 
@@ -34,6 +34,8 @@ Source: Hastings, arXiv:cond-mat/0508554v3, Section II, lines 609–730.
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator InnerProductSpace
+open ManyBody (roundedPeriodicBlock roundedPeriodicBlockCount roundedPeriodicBlockCount_le
+  roundedPeriodicBlockCount_pos roundedPeriodicBlockCount_upper roundedPeriodicDistance)
 
 namespace TNLean.MPS.AreaLaw.LocalSolution
 

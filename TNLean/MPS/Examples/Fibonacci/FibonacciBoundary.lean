@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import TNLean.MPS.Examples.Fibonacci.FibonacciDimension
-import TNLean.MPS.Symmetry.MPOSymmetry.SymmetricBoundary
+import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.SymmetricBoundary
 
 /-!
 # Fibonacci: the positive symmetric boundary state
@@ -40,6 +40,8 @@ print; documented in `docs/paper-gaps/bmwshv17_fibonacci_block_entries_provenanc
   A. Molnár, *Classifying phases protected by matrix product operator symmetries using matrix
   product states*
 -/
+
+open MPTensor
 
 open scoped goldenRatio Matrix
 

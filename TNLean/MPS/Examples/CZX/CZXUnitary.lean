@@ -3,11 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Chain.BinaryPhase
-import TNLean.Algebra.MonomialMatrix
-import TNLean.MPS.MPDO.OperatorCyclicSum
-import TNLean.MPS.Examples.CZX.CZXAnomaly
-import TNLean.MPS.MPU.GroupRepresentation
+import TNLean.MPS.Tensor.Chain.BinaryPhase
+import QICLean.Algebra.Matrix.MonomialMatrix
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import TNLean.MPS.Examples.CZX.CZXSquare
+import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
 
 /-!
 # CZX: unitarity and the square of the undecorated operator
@@ -87,7 +87,7 @@ open MPSTensor
 /-- The bond-two coordinates: output `i` is the flip of input `j`, the outgoing bond
 carries `j`, and the incoming bond `l` contributes `(-1)^{l j}`. -/
 theorem czxTensor_apply (i j l r : Fin 2) :
-    czxTensor i j l r = if i = j.rev ∧ r = j then (-1 : ℂ) ^ (l.val * j.val) else 0 := by
+    czxTensor (i, j) l r = if i = j.rev ∧ r = j then (-1 : ℂ) ^ (l.val * j.val) else 0 := by
   fin_cases i <;> fin_cases j <;> fin_cases l <;> fin_cases r <;>
     simp [czxTensor, czxIntTensor, complexOfInt, Fin.rev]
 

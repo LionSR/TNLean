@@ -3,10 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.FundamentalTheorem.Reduction.ExplicitGauge
+import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 import TNLean.MPS.Examples.KramersWannier.KramersWannier
-import TNLean.MPS.FundamentalTheorem.Reduction.MultiBlockTrace
-import TNLean.MPS.MPDO.ActionTensor
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.Operator.Product.ActionTensor
 import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
 
 /-!
@@ -59,6 +59,8 @@ sitewise pair. The word-level compression still holds.
   duality defect of the Ising chain).
 * Seiberg–Shao, arXiv:2307.02534 (Majorana chains and non-invertible symmetries).
 -/
+
+open MPTensor
 
 noncomputable section
 

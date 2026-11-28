@@ -69,8 +69,7 @@ from fusion data remains a separate hypothesis
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:glm_wha_parent_average,thm:mpo_mixed_action_boundary,
-        thm:mpo_mixed_interior,thm:mpo_mixed_support_continuity}
+    \uses{thm:glm_wha_parent_average,thm:mpo_mixed_action_boundary,thm:mpo_mixed_interior,thm:mpo_mixed_support_continuity}
     Interior injectivity and compatibility give $E(P_\gamma)=P_\gamma$.
     Since $E(I)=Q$, subtraction gives the stated average identity.
     Finite sums of fixed matrix multiplications are continuous, so
@@ -83,20 +82,19 @@ from fusion data remains a separate hypothesis
     \leanok
     \lean{MPOTensor.WeakHopfRepresentation.rep_one_commute_mpoWithBoundary,
         MPSTensor.MPOSymmetry.averageMatrix_mixedEndpointInteraction_commute,
-        MPSTensor.MPOSymmetry.interactionHamiltonian_averageMatrix_mixedEndpointInteraction_commute,
+        MPSTensor.MPOSymmetry.hamiltonian_averageMatrix_mixedEndpointInteraction_commute,
         MPOTensor.WeakHopfRepresentation.exists_adjointBoundary_changePhysicalBasis,
         MPSTensor.MPOSymmetry.mixedWeakHopfCompletedInteraction_commute,
-        MPSTensor.MPOSymmetry.interactionHamiltonian_mixedWeakHopfCompletedInteraction_commute,
-        MPSTensor.MPOSymmetry.interactionHamiltonian_arbitraryPhysicalMixedWeakHopfParent_commute,
+        MPSTensor.MPOSymmetry.hamiltonian_mixedWeakHopfCompletedInteraction_commute,
+        MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedWeakHopfParent_commute,
         MPSTensor.MPOSymmetry.exists_uniform_arbitraryPhysicalMixedWeakHopfParent_gap}
-    \uses{lem:mpo_mixed_wha_completion,thm:mpo_arbitrary_parent_commutation_adjoint_closed,
-        thm:mpo_arbitrary_uniform_path_gap}
+    \uses{lem:mpo_mixed_wha_completion,thm:mpo_arbitrary_parent_commutation_adjoint_closed,thm:mpo_arbitrary_uniform_path_gap}
     Under the preceding hypotheses, both active and enlarged completed
     periodic Hamiltonians commute with their common periodic operators
     for all $N\ge2$. For the enlarged Hamiltonians there is
     $0<\delta\le1$, independent of $\gamma\in[0,1]$ and $N\ge2$,
-    such that $\delta\|v\|\le\|H_\gamma^N v\|$ for every vector
-    orthogonal to the kernel. No separate adjoint-closure hypothesis is
+    such that zero is an eigenvalue of $H_\gamma^N$ and every other
+    eigenvalue is at least $\delta$. No separate adjoint-closure hypothesis is
     imposed, and no gap claim is made for the uncompleted average.
     If the weak-Hopf algebra is finite dimensional, the literal active
     average also commutes with every two-site boundary operator, and its
@@ -104,8 +102,7 @@ from fusion data remains a separate hypothesis
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_mixed_wha_completion,thm:mpo_arbitrary_parent_commutation_adjoint_closed,
-        thm:mpo_arbitrary_uniform_path_gap}
+    \uses{lem:mpo_mixed_wha_completion,thm:mpo_arbitrary_parent_commutation_adjoint_closed,thm:mpo_arbitrary_uniform_path_gap}
     The realization supplies adjoint boundaries on the active space.
     For $J_N=J^{\otimes N}$, physical inclusion gives
     \begin{align}

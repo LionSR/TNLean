@@ -38,7 +38,7 @@ diameter at most $R$, and the Hamiltonian, gapped ground vector, regional
 entropies and boundary edges as in the note.\footnote{Declarations:
     \leanid{ManyBody.IsChainSupport},
     \leanid{ManyBody.ChainInteraction},
-    \leanid{TNLean.MPS.AreaLaw.boundaryEdges}.} Theorem~A is proved on this
+    \leanid{ManyBody.boundaryEdges}.} Theorem~A is proved on this
 chain for every subset $A$, with the explicit constant
 $C_0(q,R)(1+J/\Delta)$.\footnote{Declarations:
     \leanid{TNLean.MPS.AreaLaw.regionEntropy_interval_le},
@@ -52,7 +52,7 @@ Theorem~A is now formalized for every finite $\Lambda\subset\mathbb Z$, with
 no hypothesis beyond the source's and with the constant
 $C_0(q,R)(1+J/\Delta)$ of the chain case.\footnote{Declarations:
     \leanid{ManyBody.DomainInteraction},
-    \leanid{TNLean.MPS.AreaLaw.domainBoundaryEdges},
+    \leanid{ManyBody.domainBoundaryEdges},
     \leanid{TNLean.MPS.AreaLaw.regionEntropy_le_mul_card_domainBoundaryEdges},
     \leanid{TNLean.MPS.AreaLaw.domainAreaLaw}.} The sites of $\Lambda$ are
 labelled $0,\ldots,|\Lambda|-1$ in increasing order, the supports are the
@@ -111,9 +111,10 @@ localization bound holds for $q\ge1$ and every real radius $\ell\ge0$, with
 neighborhood
 $N_\ell(S)=\bigcup_{x\in S}\{y:d_\Lambda(x,y)\le\lfloor\ell\rfloor\}$.
 Neither estimate assumes connectedness, a ground state or a spectral gap;
-empty $S$ is allowed.\footnote{Declarations:
-    \leanid{TNLean.MPS.AreaLaw.norm_heisenberg_commutator_le_domainDistance},
-    \leanid{TNLean.MPS.AreaLaw.norm_heisenberg_sub_regionExpectation_domainNeighborhood_le}.}
+empty $S$ is allowed.\footnote{Declarations, applied to the induced graph
+    \leanid{ManyBody.lineDomainGraph}:
+    \leanid{ManyBody.norm_heisenberg_commutator_le_graphDistance_inf},
+    \leanid{ManyBody.norm_heisenberg_sub_regionExpectation_graphNeighborhood_le_of_sphere_le_two}.}
 
 The increasing enumeration identifies the domain graph with the induced
 integer Hasse graph. Each component is a finite path, and its inclusion
@@ -121,8 +122,8 @@ preserves extended graph distance. A sphere of finite radius therefore has
 at most two vertices, while a support of diameter at most $R$ has at most
 $R+1$ sites.\footnote{Declarations:
     \leanid{SimpleGraph.ConnectedComponent.nonempty_pathGraph_iso_hasse_int_induce_finset},
-    \leanid{TNLean.MPS.AreaLaw.domainGraphIsoHasse},
-    \leanid{TNLean.MPS.AreaLaw.domainGraph_card_sphere_le_two}.}
+    \leanid{ManyBody.lineDomainGraphIsoHasse},
+    \leanid{ManyBody.lineDomainGraph_card_sphere_le_two}.}
 The general graph estimates apply with sphere coefficient $2$ and exponent
 zero. Passing from the natural radius $\lfloor\ell\rfloor$ to $\ell$
 contributes the factor $e^{1/2}$ in the coefficient $C'$ of
@@ -208,7 +209,7 @@ The finite-distance bound~\eqref{eq:domain_reset_crossing} contradicts
 of $\Lambda\setminus(D\cup C)$ from both cores. Thus the supported unitary
 acts away from the cores. The regional swap itself yields the required
 product marginal, and entropy continuity completes the proof.\footnote{
-    Declaration: \leanid{TNLean.Lattice.mutualInformation_cores_le_of_reset_unitary}.}
+    Declaration: \leanid{TNLean.PEPS.Approximation.mutualInformation_cores_le_of_reset_unitary}.}
 
 \section{Information at logarithmic separation}
 

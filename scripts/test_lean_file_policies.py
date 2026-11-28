@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for the Lean module naming, file-size, import and pass-through policy checkers."""
+"""Unit tests for the Lean module file-size, import, pass-through and small-module checkers."""
 
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ from collections.abc import Callable
 from pathlib import Path
 
 import check_import_layers as layers
-import check_numbered_lean_files as numbered
 import check_oversized_lean_files as oversized
 import check_pass_through_declarations as forwarding
+import check_small_lean_modules as small
 
 
 class CapturedCheck(unittest.TestCase):
@@ -23,180 +23,6 @@ class CapturedCheck(unittest.TestCase):
         with contextlib.redirect_stdout(output):
             status = function(*args)
         return status, output.getvalue()
-
-
-class NumberedLeanFilePolicyTests(CapturedCheck):
-    def setUp(self) -> None:
-        self.temporary = tempfile.TemporaryDirectory()
-        self.root = Path(self.temporary.name)
-        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
-
-    def tearDown(self) -> None:
-        self.temporary.cleanup()
-
-    def track(self, relative: str, source: str = "def x := 1\n") -> None:
-        path = self.root / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(source, encoding="utf-8")
-        subprocess.run(["git", "-C", str(self.root), "add", relative], check=True)
-
-    def check(
-        self,
-        debt: frozenset[str] = frozenset(),
-        exceptions: dict[str, str] | None = None,
-        base_debt: frozenset[str] | None = None,
-    ) -> tuple[int, str]:
-        return self.capture(
-            numbered.check_numbered_files,
-            self.root,
-            debt,
-            {} if exceptions is None else exceptions,
-            base_debt,
-        )
-
-    def test_new_numbered_production_file_fails_with_guidance(self) -> None:
-        self.track("TNLean/Proof2.lean")
-        status, output = self.check()
-        self.assertEqual(status, 1)
-        self.assertIn("new numbered-sequel filename", output)
-        self.assertIn("Basic.lean", output)
-
-    def test_existing_debt_is_allowed(self) -> None:
-        path = "TNLean/Proof2.lean"
-        self.track(path)
-        status, output = self.check(frozenset({path}))
-        self.assertEqual(status, 0)
-        self.assertIn("1 numbered debt", output)
-
-    def test_new_debt_allowlist_entry_fails_against_base(self) -> None:
-        path = "TNLean/Proof2.lean"
-        self.track(path)
-        status, output = self.check(frozenset({path}), base_debt=frozenset())
-        self.assertEqual(status, 1)
-        self.assertIn("debt allowlist; this set may only shrink", output)
-
-    def test_base_debt_ratchet_rejects_pr_and_multicommit_push_additions(self) -> None:
-        old_path = "TNLean/Old2.lean"
-        new_path = "TNLean/New3.lean"
-        self.track(old_path)
-        checker = self.root / "scripts" / "check_numbered_lean_files.py"
-        checker.parent.mkdir(parents=True)
-        checker.write_text(
-            "NUMBERED_DEBT_ALLOWLIST: frozenset[str] = "
-            f"frozenset({{{old_path!r}}})\n",
-            encoding="utf-8",
-        )
-        subprocess.run(
-            ["git", "-C", str(self.root), "add", checker.relative_to(self.root)],
-            check=True,
-        )
-        subprocess.run(
-            [
-                "git", "-C", str(self.root),
-                "-c", "user.name=Test",
-                "-c", "user.email=test@example.com",
-                "commit", "-qm", "baseline",
-            ],
-            check=True,
-        )
-        base_ref = subprocess.run(
-            ["git", "-C", str(self.root), "rev-parse", "HEAD"],
-            check=True,
-            stdout=subprocess.PIPE,
-            text=True,
-        ).stdout.strip()
-
-        self.track(new_path)
-        checker.write_text(
-            "NUMBERED_DEBT_ALLOWLIST: frozenset[str] = "
-            f"frozenset({{{old_path!r}, {new_path!r}}})\n",
-            encoding="utf-8",
-        )
-        subprocess.run(
-            ["git", "-C", str(self.root), "add", checker.relative_to(self.root)],
-            check=True,
-        )
-        subprocess.run(
-            [
-                "git", "-C", str(self.root),
-                "-c", "user.name=Test",
-                "-c", "user.email=test@example.com",
-                "commit", "-qm", "proposed addition",
-            ],
-            check=True,
-        )
-
-        baseline = numbered._debt_allowlist_at_merge_base(self.root, base_ref)
-        status, output = self.check(
-            frozenset({old_path, new_path}),
-            base_debt=baseline,
-        )
-        self.assertEqual(status, 1)
-        self.assertIn(f"{new_path}: added to the numbered debt allowlist", output)
-
-        self.track("TNLean/Unrelated.lean")
-        subprocess.run(
-            [
-                "git", "-C", str(self.root),
-                "-c", "user.name=Test",
-                "-c", "user.email=test@example.com",
-                "commit", "-qm", "later commit in the same push",
-            ],
-            check=True,
-        )
-
-        parent_baseline = numbered._debt_allowlist_at_merge_base(self.root, "HEAD^")
-        parent_status, _ = self.check(
-            frozenset({old_path, new_path}),
-            base_debt=parent_baseline,
-        )
-        self.assertEqual(parent_status, 0)
-
-        push_baseline = numbered._debt_allowlist_at_merge_base(self.root, base_ref)
-        push_status, push_output = self.check(
-            frozenset({old_path, new_path}),
-            base_debt=push_baseline,
-        )
-        self.assertEqual(push_status, 1)
-        self.assertIn(f"{new_path}: added to the numbered debt allowlist", push_output)
-
-    def test_removing_debt_allowlist_entry_is_allowed(self) -> None:
-        path = "TNLean/Proof2.lean"
-        self.track(path)
-        status, output = self.check(
-            frozenset({path}),
-            base_debt=frozenset({path, "TNLean/Removed3.lean"}),
-        )
-        self.assertEqual(status, 0)
-
-    def test_stale_debt_entry_fails_so_allowlist_shrinks(self) -> None:
-        status, output = self.check(frozenset({"TNLean/Gone2.lean"}))
-        self.assertEqual(status, 1)
-        self.assertIn("stale debt allowlist entry", output)
-
-    def test_documented_semantic_exception_is_allowed(self) -> None:
-        path = "TNLean/ZMod2.lean"
-        self.track(path)
-        status, output = self.check(
-            exceptions={path: "The numeral is part of the mathematical type name."}
-        )
-        self.assertEqual(status, 0)
-        self.assertIn("1 semantic exceptions", output)
-
-    def test_empty_semantic_explanation_fails(self) -> None:
-        path = "TNLean/ZMod2.lean"
-        self.track(path)
-        status, output = self.check(exceptions={path: "  "})
-        self.assertEqual(status, 1)
-        self.assertIn("has no explanation", output)
-
-    def test_archive_and_untracked_files_are_out_of_scope(self) -> None:
-        self.track("TNLean/Archive/Legacy2.lean")
-        untracked = self.root / "TNLean" / "Scratch2.lean"
-        untracked.write_text("def scratch := 2\n", encoding="utf-8")
-        status, output = self.check()
-        self.assertEqual(status, 0)
-        self.assertIn("0 numbered debt", output)
 
 
 class OversizedLeanFilePolicyTests(CapturedCheck):
@@ -274,37 +100,38 @@ class OversizedLeanFilePolicyTests(CapturedCheck):
 class ImportLayerPolicyTests(unittest.TestCase):
     def test_layers_are_assigned_from_the_bottom_up(self) -> None:
         self.assertEqual(layers.layer_of("TNLean.Algebra.FinKronecker"), "algebra")
-        self.assertEqual(layers.layer_of("TNLean.Circuit.SiteEmbedding"), "sites")
-        self.assertEqual(layers.layer_of("TNLean.Circuit.SiteEmbeddingNorm"), "sites")
         self.assertEqual(layers.layer_of("TNLean.Circuit.LocalCircuit"), "circuit")
-        self.assertEqual(layers.layer_of("TNLean.Lattice.PartyCircuit.PartyWord"), "party")
-        self.assertEqual(layers.layer_of("TNLean.Lattice.StateSpace"), "hamiltonian")
+        self.assertEqual(layers.layer_of("TNLean.QCA.LocalAlgebra.Basic"), "cellular")
+        self.assertEqual(layers.layer_of("TNLean.Network.Party.PartyNetwork"), "Network")
+        self.assertIn("Network", layers.ALLOWED["PEPS/Graph"])
+        self.assertIn("Network", layers.ALLOWED["MPS/Tensor"])
+        self.assertNotIn("Network", layers.ALLOWED["circuit"])
         self.assertIsNone(layers.layer_of("TNLean.MPS.Defs"))
 
     def test_upward_and_sideways_imports_are_violations(self) -> None:
         sources = {
-            "TNLean.Algebra.A": "import TNLean.Circuit.SiteEmbedding\ntheorem a : True := trivial\n",
-            "TNLean.Circuit.SiteEmbedding": "import TNLean.Algebra.A\ndef e := 0\n",
+            "TNLean.Algebra.A": "import TNLean.Circuit.RegionSplit\ntheorem a : True := trivial\n",
+            "TNLean.Circuit.RegionSplit": "import TNLean.Algebra.A\ndef e := 0\n",
             "TNLean.Circuit.LocalCircuit": (
-                "import TNLean.Circuit.SiteEmbedding\nimport TNLean.Lattice.StateSpace\n"
+                "import TNLean.Circuit.RegionSplit\nimport TNLean.QCA.StateSpace\n"
                 "def c := 0\n"
             ),
-            "TNLean.Lattice.StateSpace": "import TNLean.MPS.Defs\ndef h := 0\n",
-            "TNLean.MPS.Defs": "import TNLean.Lattice.StateSpace\ndef t := 0\n",
+            "TNLean.QCA.StateSpace": "import TNLean.MPS.Defs\ndef h := 0\n",
+            "TNLean.MPS.Defs": "import TNLean.QCA.StateSpace\ndef t := 0\n",
         }
         self.assertEqual(
             layers.violations(sources),
             {
-                "TNLean.Algebra.A -> TNLean.Circuit.SiteEmbedding",
-                "TNLean.Circuit.LocalCircuit -> TNLean.Lattice.StateSpace",
-                "TNLean.Lattice.StateSpace -> TNLean.MPS.Defs",
+                "TNLean.Algebra.A -> TNLean.Circuit.RegionSplit",
+                "TNLean.Circuit.LocalCircuit -> TNLean.QCA.StateSpace",
+                "TNLean.QCA.StateSpace -> TNLean.MPS.Defs",
             },
         )
 
     def test_import_only_aggregators_are_exempt(self) -> None:
         sources = {
-            "TNLean.Lattice": "/- generated -/\nimport TNLean.Lattice.PartyCircuit\n",
-            "TNLean.Lattice.PartyCircuit": "import TNLean.Lattice.PartyCircuit.PartyWord\n",
+            "TNLean.QCA": "/- generated -/\nimport TNLean.QCA.LocalAlgebra\n",
+            "TNLean.QCA.LocalAlgebra": "import TNLean.QCA.LocalAlgebra.Basic\n",
         }
         self.assertEqual(layers.violations(sources), set())
 
@@ -350,24 +177,62 @@ class ImportLayerPolicyTests(unittest.TestCase):
             layers.violations(sources), {"TNLean.Circuit.LocalCircuit -> TNLean.MPS.Defs"}
         )
 
-    def test_party_layer_may_import_circuits_but_not_hamiltonians(self) -> None:
+    def test_cellular_layer_may_import_circuits_but_not_networks(self) -> None:
         sources = {
-            "TNLean.Lattice.PartyCircuit.Example": (
-                "import TNLean.Circuit.LocalCircuit\nimport TNLean.Lattice.StateSpace\n"
+            "TNLean.QCA.Example": (
+                "import TNLean.Circuit.LocalCircuit\nimport TNLean.Network.Party.PartyNetwork\n"
                 "def p := 0\n"
             ),
         }
         self.assertEqual(
             layers.violations(sources),
-            {"TNLean.Lattice.PartyCircuit.Example -> TNLean.Lattice.StateSpace"},
+            {"TNLean.QCA.Example -> TNLean.Network.Party.PartyNetwork"},
         )
+
+    def test_subdirectory_orders_are_enforced(self) -> None:
+        sources = {
+            "TNLean.QCA.QuasiLocal.A": "import TNLean.QCA.Automorphism.B\ndef a := 0\n",
+            "TNLean.QCA.Automorphism.B": "import TNLean.QCA.LocalAlgebra.C\ndef b := 0\n",
+            "TNLean.QCA.LocalAlgebra.C": "def c := 0\n",
+            "TNLean.PEPS.AreaLaw.Collar.Defs": "import TNLean.PEPS.AreaLaw.Collar.Scales.S\ndef d := 0\n",
+            "TNLean.PEPS.AreaLaw.Collar.Scales.S": "def s := 0\n",
+            "TNLean.PEPS.AreaLaw.Collar.Scales.T": "import TNLean.PEPS.AreaLaw.Collar.Defs\ndef t := 0\n",
+            "TNLean.PEPS.AreaLaw.Polygons.Templates.P": (
+                "import TNLean.PEPS.AreaLaw.Collar.Scales.S\nimport TNLean.PEPS.AreaLaw.Theorem\n"
+                "def p := 0\n"
+            ),
+            "TNLean.PEPS.AreaLaw.Theorem": (
+                "import TNLean.PEPS.AreaLaw.Polygons.Templates.P\ndef u := 0\n"
+            ),
+        }
+        self.assertEqual(
+            layers.violations(sources),
+            {
+                "TNLean.QCA.QuasiLocal.A -> TNLean.QCA.Automorphism.B",
+                "TNLean.PEPS.AreaLaw.Collar.Defs -> TNLean.PEPS.AreaLaw.Collar.Scales.S",
+                "TNLean.PEPS.AreaLaw.Polygons.Templates.P -> TNLean.PEPS.AreaLaw.Theorem",
+            },
+        )
+        self.assertEqual(layers.unordered_subdirectories(sources), set())
+        sources["TNLean.QCA.Extra.E"] = "def e := 0\n"
+        self.assertEqual(layers.unordered_subdirectories(sources), {"TNLean.QCA.Extra"})
+
+    def test_base_entries_follow_moved_modules(self) -> None:
+        renamed = layers.rename_entries(
+            frozenset({"TNLean.QCA.Blocking -> TNLean.MPS.Defs", "A <-> B"}),
+            {"TNLean.QCA.Blocking": "TNLean.QCA.LocalAlgebra.Blocking"},
+        )
+        self.assertEqual(
+            renamed, frozenset({"TNLean.QCA.LocalAlgebra.Blocking -> TNLean.MPS.Defs", "A <-> B"})
+        )
+        self.assertIsNone(layers.rename_entries(None, {}))
 
     def test_debt_may_only_shrink_against_the_base(self) -> None:
         entry = "TNLean.Algebra.A -> TNLean.MPS.Defs"
         sources = {"TNLean.Algebra.A": "import TNLean.MPS.Defs\ndef a := 0\n"}
         # Recording a new violation in the same change does not admit it.
         errors = layers.check_layers(sources, frozenset({entry}), frozenset())
-        self.assertEqual(errors, [f"Entry added to DEBT; this set may only shrink: {entry}"])
+        self.assertEqual(errors, [f"Entry added to UPWARD_IMPORTS; this set may only shrink: {entry}"])
         # The same entry is accepted when it is already recorded at the base.
         self.assertEqual(layers.check_layers(sources, frozenset({entry}), frozenset({entry})), [])
         # Without a base (the checker is being introduced) the recorded set is the baseline.
@@ -377,16 +242,16 @@ class ImportLayerPolicyTests(unittest.TestCase):
         self.assertEqual(len(layers.check_layers({}, frozenset({entry}), frozenset({entry}))), 1)
 
     def test_debt_is_read_from_a_checker_revision(self) -> None:
-        source = 'DEBT: frozenset[str] = frozenset(\n    {\n        "A -> B",\n    }\n)\n'
+        source = 'UPWARD_IMPORTS: frozenset[str] = frozenset(\n    {\n        "A -> B",\n    }\n)\n'
         self.assertEqual(layers.debt_from_source(source), frozenset({"A -> B"}))
-        self.assertEqual(layers.debt_from_source("DEBT = frozenset({})\n"), frozenset())
+        self.assertEqual(layers.debt_from_source("UPWARD_IMPORTS = frozenset({})\n"), frozenset())
         with self.assertRaises(ValueError):
-            layers.debt_from_source("DEBT = compute()\n")
+            layers.debt_from_source("UPWARD_IMPORTS = compute()\n")
 
     def test_record_is_read_by_name_and_may_be_absent(self) -> None:
-        source = 'DEBT = frozenset({})\nMUTUAL_DIRECTORIES = frozenset({"A <-> B"})\n'
+        source = 'UPWARD_IMPORTS = frozenset({})\nMUTUAL_LAYER_DIRECTORIES = frozenset({"A <-> B"})\n'
         self.assertEqual(
-            layers.record_from_source(source, "MUTUAL_DIRECTORIES"), frozenset({"A <-> B"})
+            layers.record_from_source(source, "MUTUAL_LAYER_DIRECTORIES"), frozenset({"A <-> B"})
         )
         self.assertIsNone(layers.record_from_source(source, "EXAMPLES_IMPORTS"))
         with self.assertRaises(ValueError):
@@ -411,7 +276,7 @@ class MutualDirectoryPolicyTests(unittest.TestCase):
         self.assertEqual(layers.directory_of("TNLean.PEPS.AreaLaw.Geometry.CellFans"), "PEPS/AreaLaw")
         self.assertEqual(layers.directory_of("TNLean.MPS.Defs"), "MPS")
         self.assertEqual(layers.directory_of("TNLean.Circuit.Gates.Givens"), "Circuit")
-        self.assertEqual(layers.directory_of("TNLean.Lattice.Sheet.SwapCorrection"), "Lattice")
+        self.assertEqual(layers.directory_of("TNLean.QCA.LocalAlgebra.Basic"), "QCA")
         self.assertIsNone(layers.directory_of("TNLean.MPS"))
 
     def test_only_pairs_with_imports_in_both_directions_are_found(self) -> None:
@@ -469,7 +334,7 @@ class MutualDirectoryPolicyTests(unittest.TestCase):
         # Recording a new pair in the same change does not admit it.
         self.assertEqual(
             check(self.SOURCES, frozenset({pair}), frozenset()),
-            [f"Pair added to MUTUAL_DIRECTORIES; this set may only shrink: {pair}"],
+            [f"Pair added to MUTUAL_LAYER_DIRECTORIES; this set may only shrink: {pair}"],
         )
         # Without a base (the record is being introduced) the recorded set is the baseline.
         self.assertEqual(check(self.SOURCES, frozenset({pair}), None), [])
@@ -481,7 +346,7 @@ class MutualDirectoryPolicyTests(unittest.TestCase):
     def test_recorded_pairs_match_the_tree(self) -> None:
         root = Path(__file__).resolve().parent.parent
         sources = layers.tracked_sources(root)
-        self.assertEqual(set(layers.mutual_directories(sources)), layers.MUTUAL_DIRECTORIES)
+        self.assertEqual(set(layers.mutual_directories(sources)), layers.MUTUAL_LAYER_DIRECTORIES)
 
 
 class ExamplesImportPolicyTests(unittest.TestCase):
@@ -688,6 +553,158 @@ class PassThroughPolicyTests(unittest.TestCase):
         root = Path(__file__).resolve().parent.parent
         sources = layers.tracked_sources(root)
         self.assertEqual(set(forwarding.pass_throughs(sources)), forwarding.PASS_THROUGH)
+
+
+class SmallModuleCeilingTests(unittest.TestCase):
+    def test_public_top_level_declarations_are_counted(self) -> None:
+        count = small.public_declarations
+        source = (
+            "import TNLean.MPS.Tensor.Defs\n"
+            "/-! A module docstring naming theorem fake. -/\n"
+            "@[simp] theorem a : True := trivial\n"
+            "private lemma b : True := trivial\n"
+            "noncomputable def c := 0\n"
+            "  theorem indented : True := trivial\n"
+            'def d := "theorem inString"\n'
+            "-- theorem commented : True := trivial\n"
+        )
+        self.assertEqual(count(source), 3)
+        self.assertEqual(count("syntax \"foo\" : tactic\n"), 0)
+
+    def test_aggregators_and_import_only_modules_are_not_counted(self) -> None:
+        generated = f"-- {small.AGGREGATOR_MARKER}\nimport TNLean.A\n"
+        self.assertIsNone(small.public_declarations(generated))
+        self.assertIsNone(small.public_declarations("/- forward -/\nimport TNLean.A\n"))
+
+    def test_modules_are_grouped_by_the_directories_of_the_layer_check(self) -> None:
+        sources = {
+            "TNLean.MPS.AreaLaw.Sub.A": "theorem a : True := trivial\n",
+            "TNLean.Algebra.Deep.B": "def b := 0\n",
+            "TNLean.Root": "def r := 0\n",
+            "TNLean.MPS.AreaLaw.Big": "def x := 0\ndef y := 0\ndef z := 0\n",
+        }
+        self.assertEqual(
+            small.small_modules(sources),
+            {
+                "MPS/AreaLaw": {"TNLean.MPS.AreaLaw.Sub.A": 1},
+                "Algebra": {"TNLean.Algebra.Deep.B": 1},
+                ".": {"TNLean.Root": 1},
+            },
+        )
+
+    def test_a_count_above_its_ceiling_names_the_directory_and_modules(self) -> None:
+        found = {"MPS/AreaLaw": {"TNLean.MPS.AreaLaw.A": 1, "TNLean.MPS.AreaLaw.B": 2}}
+        errors, _ = small.check(found, {"MPS/AreaLaw": 1})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("MPS/AreaLaw has 2 modules", errors[0])
+        self.assertIn("TNLean.MPS.AreaLaw.A (1), TNLean.MPS.AreaLaw.B (2)", errors[0])
+        # A changed module is named in preference to the others.
+        errors, _ = small.check(found, {"MPS/AreaLaw": 1}, {"MPS/AreaLaw": 1}, {},
+                                {"TNLean.MPS.AreaLaw.B"})
+        self.assertIn("added or changed modules: TNLean.MPS.AreaLaw.B (2)", errors[0])
+        # A directory without a ceiling has ceiling 0.
+        errors, _ = small.check({"QCA": {"TNLean.QCA.New": 0}}, {})
+        self.assertIn("above its ceiling of 0", errors[0])
+        # A count below its ceiling only warns.
+        errors, warnings = small.check({}, {"QCA": 2})
+        self.assertEqual(errors, [])
+        self.assertIn("below its ceiling of 2", warnings[0])
+
+    def test_write_lowers_ceilings_and_never_raises_one(self) -> None:
+        self.assertEqual(
+            small.lowered({"A": 3, "B": 2, "C": 1}, {"A": 1, "B": 5, "D": 4}), {"A": 1, "B": 2}
+        )
+        text = small.format_ceilings({"MPS/AreaLaw": 2, "QCA": 1, "Gone": 0})
+        self.assertEqual(small.parse_ceilings(text), {"MPS/AreaLaw": 2, "QCA": 1})
+        for bad in ("A\n", "A x\n", "A 1\nA 2\n"):
+            with self.assertRaises(ValueError):
+                small.parse_ceilings(bad)
+
+    def test_ceilings_may_only_fall_against_the_base(self) -> None:
+        found = {"A": {"TNLean.A.X": 1, "TNLean.A.Y": 1}}
+        errors, _ = small.check(found, {"A": 2}, {"A": 1}, {})
+        self.assertEqual(
+            errors,
+            [
+                "Ceiling of A rose from 1 to 2; a ceiling may only fall",
+                "Sum of the ceilings rose from 1 to 2; when a small module moves, lower the "
+                "ceiling of the directory it left",
+            ],
+        )
+        # A moved module carries its ceiling, provided the directory it left falls.
+        moved = {"B": {"TNLean.B.X": 1}, "A": {"TNLean.A.Y": 1}}
+        self.assertEqual(small.check(moved, {"A": 1, "B": 1}, {"A": 2}, {"B": 1})[0], [])
+        errors, _ = small.check(moved, {"A": 2, "B": 1}, {"A": 2}, {"B": 1})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("Sum of the ceilings rose from 2 to 3", errors[0])
+        # Without a base the recorded ceilings are the baseline.
+        self.assertEqual(small.check(found, {"A": 2}, None)[0], [])
+
+    def test_moves_and_changes_are_read_from_git(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def git(*args: str) -> None:
+                subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True)
+
+            def write(relative: str, text: str) -> None:
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+
+            git("init", "-q")
+            git("config", "user.email", "test@example.com")
+            git("config", "user.name", "test")
+            write("TNLean/QCA/Moved.lean", "theorem moved_statement : True := trivial\n")
+            write(small.CEILINGS_PATH, "QCA 1\n")
+            git("add", ".")
+            git("commit", "-q", "-m", "base")
+            git("branch", "base")
+            write("TNLean/Algebra/New.lean", "def fresh := 0\n")
+            git("mv", "TNLean/QCA/Moved.lean", "TNLean/Algebra/Moved.lean")
+            git("add", ".")
+            git("commit", "-q", "-m", "head")
+            found = small.small_modules(layers.tracked_sources(root))
+            base, moved_in, changed = small.base_state(root, "base", found)
+        self.assertEqual(base, {"QCA": 1})
+        self.assertEqual(moved_in, {"Algebra": 1})
+        self.assertEqual(changed, {"TNLean.Algebra.Moved", "TNLean.Algebra.New"})
+
+    def test_a_module_deleted_in_the_working_tree_is_absent(self) -> None:
+        # Git still lists a module that is removed but not yet committed; the checks read
+        # the tree on disk instead of failing on the missing file.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def git(*args: str) -> None:
+                subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True)
+
+            git("init", "-q")
+            git("config", "user.email", "test@example.com")
+            git("config", "user.name", "test")
+            for name in ("Kept", "Deleted"):
+                path = root / "TNLean" / "QCA" / f"{name}.lean"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(f"def {name.lower()} := 0\n", encoding="utf-8")
+            (root / small.CEILINGS_PATH).parent.mkdir(parents=True, exist_ok=True)
+            (root / small.CEILINGS_PATH).write_text("QCA 2\n", encoding="utf-8")
+            git("add", ".")
+            git("commit", "-q", "-m", "base")
+            git("branch", "base")
+            (root / "TNLean" / "QCA" / "Deleted.lean").unlink()
+            sources = layers.tracked_sources(root)
+            found = small.small_modules(sources)
+            base, _, changed = small.base_state(root, "base", found)
+        self.assertEqual(set(sources), {"TNLean.QCA.Kept"})
+        self.assertEqual(found, {"QCA": {"TNLean.QCA.Kept": 1}})
+        self.assertEqual(base, {"QCA": 2})
+        self.assertEqual(changed, set())
+
+    def test_recorded_ceilings_hold_for_the_tree(self) -> None:
+        root = Path(__file__).resolve().parent.parent
+        found = small.small_modules(layers.tracked_sources(root))
+        ceilings = small.parse_ceilings((root / small.CEILINGS_PATH).read_text(encoding="utf-8"))
+        self.assertEqual(small.check(found, ceilings)[0], [])
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ The process has two artifacts:
 
 Promoted tactics live in the source tree:
 
-- `TNLean/MPS/Tactic/Basic.lean` — MPS/channel/overlap-specific simp sets and
+- `TNLean/MPS/Tensor/Tactic.lean` — MPS/channel/overlap-specific simp sets and
   tactic macros (`mpv_ext`, `transfer_simp`).
 - `TNLean/Tactic/` — cross-cutting tactics not tied to MPS (create the
   directory when the first such tactic is promoted).
@@ -31,8 +31,8 @@ a proof) follows this loop:
    many proofs) run the scanner:
 
    ```bash
-   python3 scripts/tactic_pattern_scan.py                 # default report
-   python3 scripts/tactic_pattern_scan.py --min-count 5   # stricter
+   python3 scripts/audit/tactic_pattern_scan.py                 # default report
+   python3 scripts/audit/tactic_pattern_scan.py --min-count 5   # stricter
    ```
 
 3. **Record** — add newly noticed repetition to the ledger as a *candidate*
@@ -90,8 +90,8 @@ The core `grind` tactic (congruence closure, E-matching over annotated
 lemmas, case splitting, linear-arithmetic and commutative-ring solvers) is
 available on this toolchain. The worked usage examples moved to the
 companion QICLean library in the quantum-channel extraction
-(`QICLean/Channel/Schwarz/OperatorJensenAux.lean`,
-`QICLean/Analysis/LiebConcavity.lean`); there it serves chiefly as a
+(`QICLean/Channel/Convexity/OperatorJensenAux.lean`,
+`QICLean/Channel/Convexity/LiebConcavity.lean`); there it serves chiefly as a
 side-condition discharger, e.g. `fun_prop (disch := grind)` and
 spectrum-membership arithmetic, and the same patterns apply here. It
 produces ordinary kernel-checked proofs, so none of the proof-integrity
@@ -128,7 +128,7 @@ Where it fits in this project:
 
 ## Design rules for promoted tactics
 
-These extend the design notes in `TNLean/MPS/Tactic/Basic.lean`:
+These extend the design notes in `TNLean/MPS/Tensor/Tactic.lean`:
 
 - **No search.** Promoted tactics normalize or discharge a *known* pattern.
   When the pattern does not apply they must fail fast or leave clear unsolved
@@ -150,7 +150,7 @@ These extend the design notes in `TNLean/MPS/Tactic/Basic.lean`:
 
 ## Scanner notes
 
-`scripts/tactic_pattern_scan.py` is a heuristic line-based n-gram scanner,
+`scripts/audit/tactic_pattern_scan.py` is a heuristic line-based n-gram scanner,
 not a Lean parser:
 
 - It only sees lines starting with a known tactic keyword; extend its

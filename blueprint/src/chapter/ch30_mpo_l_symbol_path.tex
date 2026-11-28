@@ -35,6 +35,7 @@ coefficients of the span.
 \end{lemma}
 \begin{proof}
     \leanok
+    This is~\cite[``A first-order quotient rule'']{QICLean2026Blueprint}.
     The determinant of $P$ is a polynomial in its entries. It is therefore
     differentiable at $\gamma_0$, and it is nonzero near $\gamma_0$ because
     $\det P(\gamma_0)=1$. By Cramer's rule the entries of $P^{-1}$ are
@@ -191,6 +192,8 @@ coefficients of the span.
 \begin{proof}
     \leanok
     \uses{lem:glm_l_path_quotient_rule}
+    This is~\cite[``A frame whose derivative stays in its
+        span'']{QICLean2026Blueprint}.
     Fix $t\in U$ and put
     $Q(\gamma)_{ik}=c(t)\operatorname{tr}(V^i(\gamma)\widehat V^k(t))$. Then
     $Q(t)=1$ and $Q'=XQ$ wherever the derivative hypothesis holds. The
@@ -259,8 +262,7 @@ coefficients of the span.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:glm_l_path_frame,thm:glm_boundary_action_l_exists,
-        lem:glm_mixed_gauge_coefficients}
+    \uses{lem:glm_l_path_frame,thm:glm_boundary_action_l_exists,lem:glm_mixed_gauge_coefficients}
     Biorthogonality at each $\gamma$ gives
     $D_y^{-1}\operatorname{tr}(V_{ax}^{y,i}(\gamma)\widehat V_{ax}^{y,k}(\gamma))
         =\delta_{ik}$. By Lemma~\ref{lem:glm_l_path_frame}, applied to each
@@ -319,6 +321,8 @@ coefficients of the span.
 \end{lemma}
 \begin{proof}
     \leanok
+    This is~\cite[``Transport by a continuous matrix differential
+        equation'']{QICLean2026Blueprint}.
     Continuity bounds $\|X(t)\|$ on the compact interval. Uniqueness for a
     uniformly Lipschitz differential equation applies both forwards and
     backwards from $t_0$. Comparing $F$ with $gF(t_0)$ gives transport.

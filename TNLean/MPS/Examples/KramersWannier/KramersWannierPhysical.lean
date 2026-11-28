@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import TNLean.MPS.Examples.KramersWannier.KramersWannierTensor
-import TNLean.MPS.Core.CyclicTrace
-import TNLean.Algebra.BinaryCharacterSum
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 
 /-!
 # The periodic Kramers–Wannier kernel and spin flip
@@ -36,7 +36,7 @@ open MPSTensor
 /-- The local entries of the existing duality tensor. The row is fixed by the
 input physical bit, and the remaining factor is a binary phase. -/
 theorem kwTensor_apply (a b u v : Fin 2) :
-    kwTensor a b u v =
+    kwTensor (a, b) u v =
       if u = b then (-1 : ℂ) ^ (a.val * (b.val + v.val)) else 0 := by
   fin_cases a <;> fin_cases b <;> fin_cases u <;> fin_cases v <;>
     norm_num [kwTensor, kwIntTensor, complexOfInt]
@@ -48,10 +48,9 @@ theorem kwTensor_mpo_eq_prod {L : ℕ} [NeZero L] (a b : Fin L → Fin 2) :
       ∏ j : Fin L, (-1 : ℂ) ^ ((a j).val * ((b j).val + (b (j + 1)).val)) := by
   classical
   change Matrix.trace (MPOTensor.evalWord kwTensor (List.ofFn a) (List.ofFn b)) = _
-  rw [← MPOTensor.evalWord_toMPSTensor_pairConfig,
-    MPSTensor.trace_evalWord_eq_sum_cyclic]
+  rw [← MPOTensor.kraus_evalWord_ofFn_pair, MPSTensor.trace_evalWord_eq_sum_cyclic]
   have hlocal (j : Fin L) (g : Fin L → Fin 2) :
-      kwTensor.toMPSTensor (finProdFinEquiv (a j, b j)) (g j) (g (j + 1)) =
+      kwTensor (a j, b j) (g j) (g (j + 1)) =
         if g j = b j then
           (-1 : ℂ) ^ ((a j).val * ((b j).val + (g (j + 1)).val)) else 0 := by
     generalize a j = x, b j = y

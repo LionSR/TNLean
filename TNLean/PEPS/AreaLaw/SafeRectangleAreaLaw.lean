@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.AreaLaw.AreaLawTheorem
-import TNLean.PEPS.AreaLaw.InitialBufferReal
-import TNLean.PEPS.AreaLaw.Geometry.TemplateCutBoundary
+import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBufferReal
+import QICLean.ManyBody.Sites.Template.CutBoundary
 import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
@@ -30,11 +30,15 @@ Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized; no upstream Lean proof text reused.
 -/
 
+open ManyBody (ambientBoundary card_ambientBoundary_le_outer_layer regionEntropy_nonneg)
+
 open scoped Matrix.Norms.L2Operator
 
-open TNLean.Lattice
-
 open ManyBody (IsGapped groundSpace PlaneInteraction)
+
+open ManyBody (planeDomainGraph edgeBoundary ambientDilation)
+
+open ManyBody (IntRect card_dilate_sdiff_le rectRegion supDist)
 
 namespace TNLean.PEPS.AreaLaw
 
@@ -43,13 +47,13 @@ bound. Empty physical intersections and disconnected domains are allowed.
 Source: the safe rectangles of `02-initial.tex`, lines 223–228, together with
 the physical-to-ambient boundary comparison in Lemma 9.4. -/
 theorem card_edgeBoundary_rectRegion_le_of_disjoint
-    (Λ : Finset (ℤ × ℤ)) (A : Finset (Site Λ)) (Q : IntRect)
-    (hdisj : Disjoint Q.toFinset (Geometry.boundaryEndpoints Λ A)) :
-    (edgeBoundary Λ (rectRegion A Q)).card ≤ 48 * Q.size := by
+    (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (Q : IntRect)
+    (hdisj : Disjoint Q.toFinset (ManyBody.boundaryEndpoints Λ A)) :
+    (edgeBoundary (planeDomainGraph Λ) (rectRegion A Q)).card ≤ 48 * Q.size := by
   classical
-  have hboundary : (edgeBoundary Λ (rectRegion A Q)).card ≤
+  have hboundary : (edgeBoundary (planeDomainGraph Λ) (rectRegion A Q)).card ≤
       (ambientBoundary Q.toFinset).card :=
-    Geometry.card_edgeBoundary_filter_le_ambientBoundary Λ A Q.toFinset hdisj
+    ManyBody.card_edgeBoundary_filter_le_ambientBoundary Λ A Q.toFinset hdisj
   have houter := card_ambientBoundary_le_outer_layer Q.toFinset
   have hlayer : (ambientDilation Q.toFinset 1 \ Q.toFinset).card ≤ 4 * (Q.size + 2) := by
     simpa only [Nat.sub_self, IntRect.dilate_zero, IntRect.toFinset_dilate,
@@ -60,32 +64,32 @@ theorem card_edgeBoundary_rectRegion_le_of_disjoint
 /-- The area law gives a linear entropy bound with one constant chosen before
 the nonnegative real clearance and every physical instance.
 Source: Theorem 1.1 and the safe rectangles of `02-initial.tex`, lines 223–228. -/
-theorem exists_regionalEntropy_safe_rect_le_linear
+theorem exists_regionEntropy_safe_rect_le_linear
     (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
     ∃ K : ℝ, 0 ≤ K ∧
       ∀ d : ℝ, 0 ≤ d →
       ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
           (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (E₀ : ℝ) (Ω : StateSpace Λ q),
+        (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
         ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
         groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ (A : Finset (Site Λ)) (Q : IntRect),
-          (∀ t ∈ Q.toFinset, ∀ z ∈ Geometry.boundaryEndpoints Λ A,
+        ∀ (A : Finset ↥Λ) (Q : IntRect),
+          (∀ t ∈ Q.toFinset, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
             d * (Q.size : ℝ) < (supDist t z : ℝ)) →
-          regionalEntropy Λ q Ω (rectRegion A Q) ≤ K * (Q.size : ℝ) := by
+          ManyBody.regionEntropy Ω (rectRegion A Q) ≤ K * (Q.size : ℝ) := by
   classical
   obtain ⟨C, hC, harea⟩ := uniformAreaLaw q hq R (J + 1) Δ (by linarith) hΔ
   refine ⟨48 * C, mul_nonneg (by norm_num) hC, ?_⟩
   intro d hd Λ h hh hhJ E₀ Ω hΩ hgap hspan A Q hclear
-  have hdisj : Disjoint Q.toFinset (Geometry.boundaryEndpoints Λ A) := by
+  have hdisj : Disjoint Q.toFinset (ManyBody.boundaryEndpoints Λ A) := by
     apply Finset.disjoint_left.mpr
     intro z hz hzcut
     have hbad : d * (Q.size : ℝ) < 0 := by
       simpa [supDist] using hclear z hz z hzcut
     exact (not_lt_of_ge (mul_nonneg hd (Nat.cast_nonneg Q.size))) hbad
   calc
-    regionalEntropy Λ q Ω (rectRegion A Q) ≤
-        C * (edgeBoundary Λ (rectRegion A Q)).card := harea Λ h hh
+    ManyBody.regionEntropy Ω (rectRegion A Q) ≤
+        C * (edgeBoundary (planeDomainGraph Λ) (rectRegion A Q)).card := harea Λ h hh
             (fun X ↦ (hhJ X).trans (by linarith)) E₀ Ω hΩ hgap hspan _
     _ ≤ C * (48 * (Q.size : ℝ)) :=
       mul_le_mul_of_nonneg_left
@@ -106,28 +110,28 @@ theorem exists_initialBuffer_and_real_boxEntropy_recurrence
       (∀ d : ℝ, 2 * (R : ℝ) + 10 < d →
         ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
             (_ : ∀ X, ‖h.term X‖ ≤ J)
-          (E₀ : ℝ) (Ω : StateSpace Λ q),
+          (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
           ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
           groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          ∀ (A : Finset (Site Λ)) (Q : IntRect),
-            (∀ t ∈ Q.toFinset, ∀ z ∈ Geometry.boundaryEndpoints Λ A,
+          ∀ (A : Finset ↥Λ) (Q : IntRect),
+            (∀ t ∈ Q.toFinset, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
               d * (Q.size : ℝ) < (supDist t z : ℝ)) →
             ∀ r : ℕ, 1 ≤ r → ∀ Q₀ : IntRect, Q₀.size ≤ r →
               (Q₀.dilate (c * r)).toFinset ⊆ Q.toFinset →
-              regionalEntropy Λ q Ω (rectRegion A Q₀ ∪
+              ManyBody.regionEntropy Ω (rectRegion A Q₀ ∪
                   (rectRegion A (Q₀.dilate (c * r)) \ rectRegion A Q₀)) -
-                regionalEntropy Λ q Ω (rectRegion A (Q₀.dilate (c * r)) \ rectRegion A Q₀) ≤
-              regionalEntropy Λ q Ω (rectRegion A Q₀) / 2 + b * r) ∧
+                ManyBody.regionEntropy Ω (rectRegion A (Q₀.dilate (c * r)) \ rectRegion A Q₀) ≤
+              ManyBody.regionEntropy Ω (rectRegion A Q₀) / 2 + b * r) ∧
       (∀ d : ℝ, 2 * (R : ℝ) + 10 < d →
         let F : ℕ → ℝ := fun r ↦ sSup
           {s : ℝ | ∃ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
               (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-            (E₀ : ℝ) (Ω : StateSpace Λ q) (A : Finset (Site Λ)) (Q : IntRect),
+            (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (A : Finset ↥Λ) (Q : IntRect),
             ‖Ω‖ = 1 ∧ IsGapped h.hamiltonian E₀ Δ ∧
               groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} ∧
-              (∀ t ∈ Q.toFinset, ∀ z ∈ Geometry.boundaryEndpoints Λ A,
+              (∀ t ∈ Q.toFinset, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
                 d * (Q.size : ℝ) < (supDist t z : ℝ)) ∧
-              Q.size ≤ r ∧ s = regionalEntropy Λ q Ω (rectRegion A Q)}
+              Q.size ≤ r ∧ s = ManyBody.regionEntropy Ω (rectRegion A Q)}
         let p₀ : ℝ := 1 / (2 * (c : ℝ) + 5) ^ 2
         ∀ M r : ℕ, 1 ≤ M → 1 ≤ r →
           F (M * r) ≤
@@ -137,7 +141,7 @@ theorem exists_initialBuffer_and_real_boxEntropy_recurrence
   classical
   obtain ⟨c, hc, b₀, hb₀, hbuffer⟩ :=
     exists_condEntropy_le_initialBuffer_real q R hq hJ hΔ
-  obtain ⟨K, hK, hlinear⟩ := exists_regionalEntropy_safe_rect_le_linear q R hq hJ hΔ
+  obtain ⟨K, hK, hlinear⟩ := exists_regionEntropy_safe_rect_le_linear q R hq hJ hΔ
   have hb : 0 ≤ max b₀ K := hb₀.trans (le_max_left _ _)
   refine ⟨c, hc, max b₀ K, hb, ?_, ?_⟩
   · intro d hd Λ h hh hhJ E₀ Ω hΩ hgap hspan A Q hclear r hr Q₀ hQ₀ hpad
@@ -149,7 +153,7 @@ theorem exists_initialBuffer_and_real_boxEntropy_recurrence
     have hF0 (t : ℕ) : 0 ≤ F t := by
       apply Real.sSup_nonneg
       rintro s ⟨Λ, h, hh, hhJ, E₀, Ω, A, Q, hΩ, hgap, hspan, _, _, rfl⟩
-      exact regionalEntropy_nonneg Λ q Ω hΩ _
+      exact regionEntropy_nonneg hΩ _
     have hFle (t : ℕ) : F t ≤ K * (t : ℝ) := by
       refine Real.sSup_le (fun s hs ↦ ?_) (mul_nonneg hK (Nat.cast_nonneg t))
       obtain ⟨Λ, h, hh, hhJ, E₀, Ω, A, Q, hΩ, hgap, hspan, hclear, hQ, rfl⟩ := hs

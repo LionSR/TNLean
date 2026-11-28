@@ -4,8 +4,19 @@ Status: adopted 2026-11-16. This document fixes the architecture of everything
 between single-system channel theory (QICLean) and tensor networks (TNLean):
 finite tensor products indexed by sites, local Hamiltonians, and circuits. It
 supersedes the "Migration policy" section of `circuit_channel_architecture.md`.
-The directories `TNLean/Circuit` and `TNLean/Lattice` are split along the
-layers below, redesigned, and moved to QICLean.
+The directories `TNLean/Circuit` and `TNLean/Lattice` were split along the
+layers below, redesigned, and moved to QICLean; both are gone. `TNLean/Circuit`
+and the top level of `TNLean/Lattice` left at the pin move to LionSR/QICLean#1185.
+The party calculus (`Lattice/PartyCircuit`, `Lattice/Sheet`, `Lattice/Compression`)
+was restated in `QICLean/Circuit/Party` (LionSR/QICLean#1196 to #1216) and deleted
+from TNLean at the pin move to QICLean `3149c3445e`. The 44 modules of
+`Lattice/Compression` that contract a network of tensors whose links carry their own
+virtual alphabets (edge-dependent bond networks, party networks, the distributed
+operator contraction and everything that imports it) are tensor networks; they had
+moved earlier to `TNLean/Network`, the lowest tensor-network layer, which both `MPS`
+and `PEPS` import. Three modules of `Lattice/Compression` that exist only to build or
+count the distributed network (`DistributedLinks`, `SourceNetworkIncidence`,
+`PhysicalFirstNetworkResources`) were merged into their consumers in `TNLean/Network`.
 
 ## Architecture
 
@@ -37,7 +48,7 @@ translating between the two spread through the code.
   by unfolding it to the general definition.
 - **Pass-throughs are deleted.** A declaration whose whole body applies another
   declaration to its own arguments is the same statement under a second name;
-  its callers use the target. `MPS/Core/Blocking`, where 16 of 31 declarations
+  its callers use the target. `MPS/Tensor/Physical/Blocking`, where 16 of 31 declarations
   are `MPSTensor.x := Kraus.x`, is the model case.
 - **Bridges are not repaired.** A lemma or module translating between two
   formulations of one object disappears when the formulations become one. A
@@ -90,7 +101,7 @@ flowchart BT
 | Hamiltonians | spectral properties of an interaction on a finite set of sites | `groundSpace` and the one gap predicate `IsGapped`, stated for any matrix; spectral and Gaussian filters, truncation, low-energy bases; the models as choices of sites and supports | `TNLean/Lattice` (root, `ClusterExpansion`); five separate structures | `QICLean/ManyBody/Hamiltonian` | Sites, Dynamics |
 | Gates | unitaries on a finite basis, with no sites | two-level and Givens words, controlled elements, permutation matrices, dilations, amplification | parts of `TNLean/Circuit/Gates`, eight root modules of `TNLean/Circuit` | `QICLean/Circuit/Gate` | matrices |
 | Circuits | a geometry of cells on a set of sites, and operations layered on it | `Layer`, `Circuit`, its Kraus family, depth and gate count | `TNLean/Circuit` (the rest) | `QICLean/Circuit` | Sites, Gates |
-| Party calculus | registers with owners | one syntax of local maps, sources and gates | `TNLean/Lattice/PartyCircuit`, `Compression`, `Sheet` | reusable part: `QICLean/Circuit/Party`; proof-specific part stays in TNLean | Sites, Circuits |
+| Party calculus | registers with owners | one syntax of local maps, sources and gates | `TNLean/Lattice/PartyCircuit`, `Compression`, `Sheet` (deleted) | `QICLean/Circuit/Party`; the uses specific to tensor networks are in `TNLean/Network`, `MPS/AreaLaw`, `PEPS/Approximation` | Sites, Circuits |
 
 Circuits and Hamiltonians are siblings. A circuit statement never needs an
 interaction, and a Hamiltonian statement never needs a layer; the permutation
@@ -147,8 +158,8 @@ Taking basis *types* at the sites is the change with the widest effect. A site
 with a qudit and an ancilla has basis `Fin d × Fin a`, a block of `k` sites has
 basis `Fin k → Fin d`, a site holding several wires has the configurations of
 its wires, and none of them is re-encoded as `Fin` of a product. The registers,
-ports, encodings and blockings of `Circuit/Channel` exist largely to carry
-that re-encoding. `SiteConfig n` in QICLean and `ι → Fin d` in TNLean are the
+ports, encodings and blockings of the former `Circuit/Channel` existed largely
+to carry that re-encoding; QICLean's restatement does without them. `SiteConfig n` in QICLean and `ι → Fin d` in TNLean are the
 cases `X v = Fin (n v)` and `X v = Fin d`, by definition.
 
 The specific theorems stay specific. An area law on the chain is a statement
@@ -176,7 +187,10 @@ Read the statement, not the proof, and take the first line that applies:
 A module written for one proof is split along these lines; its general lemmas
 go down, and only the statements that carry the proof's own objects stay with
 the proof. A proof-specific module that fits rule 2–4 but has no second use
-stays in TNLean next to its consumer until it has one.
+stays in TNLean next to its consumer until it has one. One exception to these
+rules: the area laws of `MPS/AreaLaw` and `PEPS/AreaLaw` stay in TNLean with
+the modules of their own arguments although their statements mention no tensor
+network (question 3 of "Questions for the maintainer" in `library_layers.md`).
 
 ### Repository boundary
 
@@ -201,10 +215,11 @@ the pin and deletes what was replaced, with no copy and no alias left behind.
 ### Enforcement
 
 `scripts/check_import_layers.py` assigns the modules of `TNLean/Algebra`,
-`TNLean/Circuit` and `TNLean/Lattice` to these layers and rejects an import
+`TNLean/Circuit` and `TNLean/QCA` to these layers (the party and Hamiltonian
+layers have no TNLean modules since `TNLean/Lattice` was deleted) and rejects an import
 that points upward or sideways. Imports are read with comments removed, and an
 imported aggregator counts as everything it re-exports. It runs in the module-policy job of
-`pr-ci.yml`. Its `DEBT` set lists recorded violations and may only shrink; CI
+`pr-ci.yml`. Its `UPWARD_IMPORTS` set lists recorded violations and may only shrink; CI
 compares the set with its value at the base revision, so a new violation
 cannot be admitted by recording it. The 17 imports recorded when the check was
 introduced were repaired by step 0.3, and the set is empty:
@@ -213,8 +228,9 @@ introduced were repaired by step 0.3, and the set is empty:
   `supportedOperators`, which was defined in `Circuit/SupportedOperators` and
   was replaced by QICLean's `ManyBody.supportedOperators` in follow-up F12;
 - four modules of the Sites and Hamiltonian layers imported gate modules for
-  `siteOp`, `ctrlProj` and local permutations, now in `Circuit/SiteOperators`
-  and `Circuit/SitePermutation`;
+  `siteOp`, `ctrlProj` and local permutations, now QICLean's `ManyBody.placeAt`
+  (`Sites/PlaceAlong`) and `QuantumCircuit.ctrlProj` (`Circuit/Core/SiteControlled`),
+  and TNLean's `Circuit/SitePermutation`;
 - `SupportedGroundSpace` imported `Channel/Layer` for one trace identity of
   product operators, now in `Circuit/SupportedOperators`;
 - `SiteExpectationOrder` imported `LiebRobinson/CommutatorRecursion` for one
@@ -229,13 +245,22 @@ introduced were repaired by step 0.3, and the set is empty:
   site notions that were kept among the Hamiltonian modules and are now
   modules of `TNLean/Circuit`.
 
+Inside a directory listed in `SUBDIRECTORY_ORDERS`, in the same script, the
+subdirectories are ordered as well: a module imports only modules of its own or of an
+earlier subdirectory, and an import of a later one counts as a violation in
+`UPWARD_IMPORTS`. The orders of `QCA`, of `PEPS/AreaLaw` and of its seven parent
+directories are described in `docs/library_layers.md`; a subdirectory missing from
+its order fails. An entry recorded at the base revision whose modules Git reports as
+moved is compared under their new names, so moving a module does not count as
+adding an entry.
+
 Three further ratchets of the same kind cover every module of TNLean, not only
 the layers above. Each records what the tree has now in a set that may only
 shrink, compared with the base revision in the same way: a new entry fails,
 and an entry that no longer holds must be removed in the change that repairs
 it.
 
-- `MUTUAL_DIRECTORIES`, in the same script, lists the pairs of directories
+- `MUTUAL_LAYER_DIRECTORIES`, in the same script, lists the pairs of directories
   that import each other, with directories taken at depth two below
   `TNLean/MPS` and `TNLean/PEPS` and at depth one elsewhere. It recorded 59
   pairs when introduced, such as `MPS/MPDO` and `MPS/ParentHamiltonian`. A
@@ -268,20 +293,21 @@ not built on that pattern.
 
 ## What is wrong now
 
-Counts are from the fifth pin move (the Hamiltonian part of `Lattice` deleted
-in favour of QICLean), re-measured with the script of the first audit (TNLean `3d3507f`, QICLean
+Counts are from the seventh pin move (the blocking and port-output modules of
+`TNLean/Circuit` moved to QICLean deleted), re-measured with the
+script of the first audit (TNLean `3d3507f`, QICLean
 `c62f178`); where a figure of that audit is kept for comparison, it says so.
 
 ### The directory holds two libraries
 
-`TNLean/Circuit` has 106 modules and 20,815 lines (125 and 25,197 at the
+`TNLean/Circuit` has 99 modules and 18,974 lines (125 and 25,197 at the
 first audit). More than twenty root-level modules of `TNLean/Circuit` (`SiteEmbedding*`,
 `SiteExpectation*`, `Supported*`, `EntropySupport`, `ProductVector`,
 `ExpectationBounds`, ...) and all of `Circuit/LiebRobinson` mention no layer,
 gate or depth. Until step 0.3 they imported `Circuit/LocalCircuit`, only
 because the definition of `supportedOperators` sat in that file above
 `BondLayer`. Outside
-`TNLean/Circuit`, 279 modules mention `QuantumCircuit` and 249 open the
+`TNLean/Circuit`, 280 modules mention `QuantumCircuit` and 249 open the
 namespace (356 and 279 at the first audit); these counts now include uses of
 QICLean's circuit core, which shares the namespace. Nearly all of them (`Lattice`, `MPS/AreaLaw`, `PEPS`) use only
 these lemmas on supported operators. The circuit models proper are consumed by
@@ -320,17 +346,13 @@ QICLean–TNLean boundary.
 
 | Model | Semantics | Depth convention | Sites |
 |---|---|---|---|
-| `BondLayer`, `circuitOp`, `IsBondCircuitOfDepth` | unitary matrix | exactly `T` layers | any bond family |
-| `IsBondCircuitOn` | unitary matrix | exactly `T`, inside a region | any bond family |
-| `IsPairProduct`, `IsWindowProduct` | unitary matrix | at most `K` gates | open chain `Fin n` |
+| `UnitaryCircuit`, `IsUnitaryCircuit`, `IsGateProduct`, `IsUnitaryCircuitOn` (QICLean; TNLean's `BondLayer`, `IsBondCircuitOn`, `IsPairProduct`, `IsWindowProduct` are deleted) | unitary matrix | at most `T` layers or `K` gates | any geometry |
 | `BondChannelLayer`, `channelCircuitMap` | map on matrices | exactly `T` | any bond family |
 | `OnsiteChannel`, `IsLocalChannelProtocol` | map, dimension-changing | exactly `T` | ring only |
 | `IsDimensionBoundedLocalChannelProtocol` | the same, bounded dimensions | exactly `T` | ring only |
 | `FixedRegisterOperation` words | map, fixed alphabet | sum over the word | ring only |
 | `IsPhysicalPortUnitary`, `IsPhysicalPortProtocol` | unitary; map | at most `T` (`mono` constructor) | ring ports, wires `Fin W` |
-| `MeasurementProtocol` | set of output vectors | at most `T` | ring only |
-| `MeasurementRound` lists | Kraus family by outcome | sum of round depths | ring only |
-| `IsAdaptiveChannelProtocol` | map with outcome branches | at most `T`; layers prepended | ring only |
+| `Circuit` with `IsMeasurementConversion`, `IsOneRoundConversion`, `Circuit.IsImplementationOn`, `IsAdaptiveProtocol` (QICLean; TNLean's `MeasurementProtocol`, `MeasurementRound` lists and `IsAdaptiveChannelProtocol` are deleted) | Kraus family by branch; average map | at most `T` | any geometry |
 | `PartyCircuit.Word`, `OriginalCircuit`, `EffectCircuit`, `SourceCircuit` | contraction between tensor products of Hilbert spaces | participation counts | parties, no geometry |
 
 Identity, composition, monotonicity in the depth, complete positivity and the
@@ -347,7 +369,14 @@ constructor.
 The whole channel stack (`Circuit/Channel`, about 40 modules, and
 `Measurement/AdaptiveConversion`) has no Lean consumer outside `TNLean/Circuit`;
 only blueprint chapter 33 refers to it. It can be restated without touching
-other directories.
+other directories. It has since been restated in QICLean
+(`QICLean/Circuit/Model`, `QICLean/Circuit/Compile`) and `Circuit/Channel` is
+deleted; the five channel rows of the table describe the deleted modules. The
+measurement modules (`Measurement/*` except `Measurement/Asymptotic`),
+`Teleportation/*`, `GHZState`, the zero-register modules and
+`ProductBasisPenalty` are deleted as well, for `QICLean/Circuit/Model/Measurement`,
+`QICLean/Circuit/Protocol` and `QICLean/ManyBody/Hamiltonian/ProductBasisPenalty`;
+`WeightedGHZ` keeps only the normalization `norm_ghzState_two`.
 
 ## The Sites layer
 
@@ -438,11 +467,11 @@ pointing down the list:
 
 | Directory | Content | Present modules |
 |---|---|---|
-| `Gate` | unitary words on a finite basis: two-level and Givens words, controlled elements, permutations, dilations, amplification | `Gates/TwoLevel`, `Givens`, ring part of `Controlled`; `PartialIsometryDilation`, `ExactSubspaceAmplification`, `UniformPostselection`, `UniformSuccessAttenuation`, `ExactAmplificationBudget` |
-| `Geometry` | cells on a set of sites: ring, open chain, graph edges, wires of a site; neighbourhoods and light cones | `Geometry`, `RingSeparation`, `Channel/PhysicalPort` (the layout) |
+| `Gate` | unitary words on a finite basis: two-level and Givens words, controlled elements, permutations, dilations, amplification | `Gates/TwoLevel`, `Givens`; `PartialIsometryDilation`, `ExactSubspaceAmplification`, `UniformPostselection`, `UniformSuccessAttenuation`, `ExactAmplificationBudget` |
+| `Geometry` | cells on a set of sites: ring, open chain, graph edges, wires of a site; neighbourhoods and light cones | `Channel/PhysicalPort` (the layout); `Geometry` and `RingSeparation` deleted for QICLean's |
 | `Core` | `Layer`, `Circuit`, Kraus family and map, depth and gate count, identity, composition, trace preservation, light cone | replaces `LocalCircuit`, `Composition`, `Channel/Layer`, `Channel/Conversion` |
-| `Model` | the restrictions: unitary, channel, bounded dimension, fixed register, measurement and adaptive, ports, gate count with clean workspace | `PairProduct`, `WindowProduct`, `CleanUnitaryImplementation`, `Measurement/Rounds`, `Channel/DimensionBoundedConversion`, ... |
-| `Compile` | theorems between two models: universality, routing, register encoding, compilation to ports, dilation, removal of measurements | `Gates/TwoSiteUniversality`, `Quantitative*`, `Channel/Port*`, `Channel/PhysicalPort*`, `Channel/Regrouped*` |
+| `Model` | the restrictions: unitary, channel, bounded dimension, fixed register, measurement and adaptive, ports, gate count with clean workspace | `Measurement/Rounds`, `Channel/DimensionBoundedConversion`, ... |
+| `Compile` | theorems between two models: universality, routing, register encoding, compilation to ports, dilation, removal of measurements | `Channel/Port*`, `Channel/PhysicalPort*`, `Channel/Regrouped*` |
 | `Protocol` | named constructions: teleportation, long-range and register gates, GHZ preparation, zero-register reflections | `Teleportation`, `Measurement/GHZ`, `WeightedGHZ`, `ZeroRegister*`, `SelectedZeroRegister*` |
 | `Party` | the reusable party calculus | part of `Lattice/PartyCircuit` |
 
@@ -462,27 +491,52 @@ this is checked against the party calculus before the core is fixed (step
 3C.0). A second calculus with a comparison theorem is not an acceptable
 outcome.
 
-## `TNLean/Lattice`
+## `TNLean/Lattice` (deleted)
 
-`TNLean/Lattice` (371 modules, 58,208 lines; 469 and 77,689 on `main` before pin move 5)
+This section records the directory as it was before it left TNLean; it no longer
+exists. `TNLean/Lattice` (363 modules, 55,609 lines; 371 and 58,208 before pin move 6, 469 and
+77,689 before pin move 5)
 has the same shape as `TNLean/Circuit`: its transitive imports inside TNLean
 are itself, 15 modules of `Algebra` and 9 modules of `Circuit`, and nothing
 from `MPS` or `PEPS`. It can leave TNLean once the
 Sites layer has. It holds three unrelated things:
 
 - Local Hamiltonians and their analysis on finite sets of sites (the root
-  directory, 25 modules, 4,959 lines; with `ClusterExpansion`, 124 modules and
-  24,532 lines before step 3H.1). Gaussian filtering and truncation, low-energy
+  directory, 17 modules, 2,360 lines; 25 modules and 4,959 lines before pin
+  move 6; with `ClusterExpansion`, 124 modules and 24,532 lines before step
+  3H.1). Gaussian filtering and truncation, low-energy
   bases, translations, the variational bound, product forms and Trotter index
   counts, and the whole cluster expansion moved to QICLean in step 3H.1. What
   stays is regional entropy, the regional swap and reset, and the finite
   domains and buffers of the area laws.
+
+  Kept until step 4.0, by decision at pin move 6: `RegionEntropyInequalities`,
+  `StateSpace`, `RegionalEntropy`, `RegionalEntropyBridge`, `EntropyDimension`,
+  the relabelling half of `SiteRelabelEntropy` and the cut-budget part of
+  `MarginalTails`. Their statements were QICLean's mathematics written with a
+  second spelling of the regional state and entropy. Step 4.0 (LionSR/QICLean#1156,
+  #1159) unified the spellings on `ManyBody.regionState` and `ManyBody.regionEntropy`:
+  `RegionalEntropy`, `RegionalEntropyBridge` and `EntropyDimension` are deleted, the
+  cut-marginal lemma of `MarginalTails` is QICLean's
+  `ManyBody.regionState_eq_partialTraceRight_cutVector`, and `RegionEntropyInequalities`
+  keeps only the two statements QICLean does not have (`one_le_supportDim_const`,
+  `regionEntropy_eq_zero_of_localDimension_one`). Pin move 6 deleted the modules whose
+  statements moved (`ZeroEntropy`, `EntropyComparison`,
+  `SupportedUnitaryEntropy`, `SupportedPolarUnitary`, the sum-of-sites half of
+  `SiteRelabelEntropy`, the typical-mass part of `MarginalTails`, and the
+  imaginary-time, hard-truncation, disjoint-ground and product-ground modules).
 - A calculus of distributed circuits and operator networks on a set of parties
   (`PartyCircuit`, `Compression`, `Sheet`, 343 modules, 52,901 lines).
   This is not lattice theory, and it is the second circuit library described
-  above. `Compression` has 254 modules, 123 of them with at most two
-  declarations.
+  above. `Compression` had 254 modules, 123 of them with at most two
+  declarations; its 44 network modules have since moved to `TNLean/Network`,
+  and 210 remain.
 - `TreeBasisCounterexample`.
+
+The pin move to LionSR/QICLean#1185 deletes the root directory (14 modules) and
+`TreeBasisCounterexample` (3 modules); their statements are QICLean's
+`QICLean/ManyBody` (the hard-core sector certificate in the namespace
+`ManyBody.HardCore`). Only the party calculus remains in `TNLean/Lattice`.
 
 The structure `Lattice.LocalHamiltonian`, described as shared by the one- and
 two-dimensional area laws, is defined on `Λ : Finset (ℤ × ℤ)`. The chain uses
@@ -576,17 +630,22 @@ Wave 3, two tracks that share no file:
   part of `Lattice` restated on it and moved (LionSR/QICLean#1138, #1141, #1144,
   #1145, #1146 and #1148). Pin move 5 deletes 98 modules of `Lattice`, among
   them all of `Lattice/ClusterExpansion`, and `Circuit/SitePermutationSupport`;
-  what stays is described under `TNLean/Lattice` above.
+  pin move 6 (LionSR/QICLean#1150, #1151) deletes eight more and three of
+  `Algebra`; what stays is described under `TNLean/Lattice` above.
 - **3H.2** (TNLean, pin move 2; done in #10905 by F8 phase 2 and its follow-up
-  #10910, apart from the deletion of `Lattice/RegionalEntropyBridge`). `ChainHamiltonian`, `DomainHamiltonian`,
-  `Lattice.LocalHamiltonian`, `SquareHamiltonian` and `RectangularHamiltonian`
+  #10910; `Lattice/RegionalEntropyBridge` was deleted at step 4.0). `ChainHamiltonian`,
+  `DomainHamiltonian`, `Lattice.LocalHamiltonian`, `SquareHamiltonian` and
+  `RectangularHamiltonian`
   become instances (`ManyBody.ChainInteraction`, `ManyBody.DomainInteraction`,
   `ManyBody.PlaneInteraction`, `ManyBody.SquareInteraction` and
   `ManyBody.RectangleInteraction`); `Lattice/RegionalEntropyBridge` is deleted.
 - **3A** (both). The generic modules of `TNLean/Algebra` move to QICLean,
   merged into topical modules: 40 used by two or more directories, up to 131
   used by one; 44 used nowhere outside the directory are reviewed for deletion;
-  19 mention a tensor network and stay.
+  19 mention a tensor network and stay. Done at the move onto QICLean's fourth
+  batch: 237 modules of `TNLean/Algebra` were deleted for their QICLean
+  counterparts. Eighteen stay: four that mention a tensor network and are
+  imported, and fourteen that no module imports but the blueprint tags.
 - **3C.0** (QICLean). Check the circuit core against the party calculus before
   its signatures are fixed.
 - **3C.1** (QICLean, done). The core: `System`, `Layer`, `Circuit`, Kraus family and
@@ -606,7 +665,7 @@ Wave 3, two tracks that share no file:
 
   State after pin move 5: no module of `TNLean/Circuit` is deleted yet. Pin
   move 5 replaces `initializedBasisMatrix`, `registerEncoding` and
-  `quditFourier` by QICLean's `Matrix.initializedBasisMatrix` and
+  `quditFourier` by QICLean's `Matrix.basisInclusion` and
   `QuantumCircuit.Qudit.fourier`, and deletes `SitePermutationSupport` (46
   lines) from the Sites group. The modules wait, by group (counted on `main`
   before pin move 5), for:
@@ -620,7 +679,49 @@ Wave 3, two tracks that share no file:
   | Sites | 22 | 3,227 | the Sites renames, `embedOp` to `place` (4.2) |
   | Aggregators | 4 | 97 | their members |
 
-  The directory is not smaller after this pin for two reasons. The ring
+  Pin move 6 (LionSR/QICLean#1149) deletes `Channel/AsymptoticConversion` (154
+  lines) and reduces `Channel/ApproximateConversion` from 173 lines to the 55
+  lines of the chain trace norm; the approximate and asymptotic conversion
+  predicates are QICLean's `QICLean/Circuit/Model/Approximate`. The
+  ring-geometry group is now 6 modules and 1,746 lines.
+
+  Pin move 7 (LionSR/QICLean#1155, #1157) deletes the blocking group
+  (`Channel/{SiteBlocking, RegroupedProtocol}`) and four port modules
+  (`PortSimulation`, `PhysicalPortPureOutput`, `BoundedPortPureOutput`,
+  `BoundedPortApproximateOutput`), 1,565 lines. The four physical-port dilation
+  modules (`PhysicalPort{UnitaryCompilation, LocalDilation, Dilation,
+  EnvironmentComposition}`) wait for the dilation with local environments
+  (LionSR/QICLean#1162); through `PhysicalPortIO`, `PhysicalPortEmbedding` and
+  `RegisterEnvironment` they keep 23 more port and register modules (3,661
+  lines), which go with them.
+
+  The second QICLean circuit batch deletes the rest of `Circuit/Channel`: 31
+  modules and the aggregator, 5,839 lines. Their statements are QICLean's
+  `QICLean/Circuit/Model/{Channel, Protocol, Conversion, Approximate}` and
+  `QICLean/Circuit/Compile/{Encoding, FixedRegister, Port, PortProtocol, PortCode,
+  Dilation, DilationOutput}`, except the identity of the compiled channel on an
+  arbitrary state of the port and scratch wires carried along as a reference,
+  which QICLean's construction does not give and which is dropped.
+
+  The move onto QICLean's fourth batch deletes 14 more modules of
+  `TNLean/Circuit` (`ProductVector`, `SupportedMatrixElements`,
+  `ExpectationBounds`, `SiteEmbedding`, `EmbeddedProduct`,
+  `ConfigurationLayers`, `Gates/Permutation`, `SupportedComplementProduct`,
+  `SiteOscillation`, `SpectatorSiteExpectation`, `SpectatorOscillationSupport`,
+  `SupportProjection`, `Measurement/Asymptotic` and
+  `CleanImplementationPlacement`), together with `MPS/Preparation/FiniteRing*`
+  and seven spectator modules of `MPS/ParentHamiltonian/Martingale`. `TNLean/Circuit`
+  keeps eight modules: `SupportedOperators`, `SitePermutation`, `RegionSplit`,
+  `RegionalSwap`, `SitewiseTensorSupport`, `SupportedGroundSpace`,
+  `SupportedNormalizedGroundSpace` and `WeightedGHZ`.
+
+  The pin move to LionSR/QICLean#1185 deletes these eight modules, so
+  `TNLean/Circuit` no longer exists. The swap of two copies on a region is
+  QICLean's `ManyBody.pairSwap` and `ManyBody.pairSwapOp` on the paired system
+  `fun v ↦ X v × X v`; TNLean's two-sheet coordinates
+  `(ι → Fin q) × (ι → Fin q)` are reached by `Equiv.arrowProdEquivProdArrow`.
+
+  The directory was not smaller after pin move 5 for two reasons. The ring
   geometry (`ringBall`, ring separation, the ring as a circuit geometry) was
   not yet on QICLean `main`, so the ring-geometry group could not be
   restated. The channel modules that carry the system type are still used by
@@ -634,8 +735,10 @@ Wave 4, sweeps:
   rest of `Lattice`, `QCA`, `MPS/Symmetry`; one pull request per directory.
   `Lattice.localLift`, `siteLift`, `Pinned.liftLocal`, `regionLocalTerm`,
   `dependentRegionOperatorLift` and `embedLocalOperator` are replaced by the
-  one placement. Done for all of them except `embedLocalOperator` (F12c, in
-  the third pin move, #10905).
+  one placement. Done for all of them; `embedLocalOperator` became
+  `ManyBody.placeAlong` along `ManyBody.ringWindow` (F12c, in the third pin
+  move, #10905), and the periodic Hamiltonian of one window term became
+  `ManyBody.Interaction.translationInvariant` (#10948).
 - **4.2** (TNLean). `MPS/Preparation`, `MPS/MPU`, `MPS/Examples`.
 - **4.3** (TNLean). The abbreviations are deleted and their names retired.
 
@@ -646,7 +749,8 @@ Wave 5, parties:
 - **5.2** (both, pin move 4). Registers become basis types; party circuits
   become a restriction of `Circuit`; the reusable part moves.
 - **5.3** (TNLean). The single-lemma modules of `Lattice/Compression` are
-  merged; what stays leaves the `Lattice` directory.
+  merged; what stays leaves the `Lattice` directory. Done: the calculus is
+  `QICLean/Circuit/Party`, and `TNLean/Lattice` is deleted.
 
 Tensor types:
 
@@ -681,23 +785,23 @@ model is ported.
 
 | Module | Verdict | Action |
 |---|---|---|
-| `Lattice/RegionalEntropyBridge` | two definitions of regional state and entropy | deleted in 3H.2 |
-| `MPS/MPDO/MutualInfoBridge` | `mutualInfoChain` beside QICLean's mutual information | deleted in F2 |
+| `Lattice/RegionalEntropyBridge` | two definitions of regional state and entropy | deleted at step 4.0 |
+| `MPS/MPDO/Entropy/MutualInfoBridge` | `mutualInfoChain` beside QICLean's mutual information | dissolved: `mutualInfoChain` is defined as QICLean's bipartite mutual information; the bound is `MPS/MPDO/Entropy/MutualInfoBondDimBound` |
 | QICLean `Channel/Wigner/ProjectiveCarrierBridge` | two representations of vectors | deleted with the single representation |
 | QICLean `Channel/CompletelyPositiveBridge` | a local notion beside Mathlib's `CompletelyPositiveMap`; imported by no module | build on Mathlib's type or delete |
 | `Wielandt/Primitivity/PrimitiveBridge` | several predicates for primitivity | F4 |
-| `MPS/BNT/Bridge`, `MPS/FundamentalTheorem/SectorBNT/CanonicalFormBridge` | several predicates for a basis of normal tensors and for a canonical form | F4 |
-| `MPS/MPDO/CommutingFormBridge` | three data structures for one commuting form | F2 |
-| QICLean `Channel/Semigroup/LindbladForm/TraceBridge`, `MPS/CanonicalForm/CyclicSectors/CornerBridge`, `MPS/MPDO/PureRFPBridge`, `MPS/Examples/Z3Anomalous/Z3AnomalousCocycleBridge`, `PEPS/Approximation/AngularSeparationBridges` | theorems | renamed for what they prove |
-| `PEPS/RegionBlock/GaugeBridge`, `GaugeBridgeExpansion` | one computation in two modules | merged and renamed in F1 |
-| `MPS/Examples/ShortMomentum/ShortOverlapBridges`, `PEPS/RegionBlock/UnionInjectivityOverlapBridge` | "bridge" is the mathematical object or a proof step | none; the second is renamed with its family in F1 |
+| `MPS/CanonicalForm/BNTPresentation/Bridge`, `MPS/CanonicalForm/BNTPresentation/CanonicalFormBridge` | several predicates for a basis of normal tensors and for a canonical form | F4 |
+| `MPS/Operator/PhysicalSector/CommutingFormBridge` | three data structures for one commuting form | deleted: one structure `MPOTensor.CommutingForm` extending `MPOTensor.CommutingBond`, in `MPS/Operator/Simple/CommutingForm` |
+| QICLean `Channel/Semigroup/LindbladForm/TraceBridge`, `MPS/CanonicalForm/Periodic/CyclicSectors/CornerBridge`, `MPS/MPDO/Purification/PureStateRFPEquivalence`, `MPS/Examples/Z3/Z3AnomalousCocycleBridge`, `PEPS/Approximation/Guides/AngularSeparationBridges` | theorems | renamed for what they prove |
+| `PEPS/FundamentalTheorem/Normal/RegionInsertion/InsertedCoefficientExpansion`, `GaugeBridgeExpansion` | one computation in two modules | merged and renamed in F1 |
+| `MPS/Examples/Weyl/ShortOverlapBridges`, `PEPS/Injectivity/Region/OverlapUnion` | "bridge" is the mathematical object or a proof step | none; the second is renamed with its family in F1 |
 
 ## Rules during the migration
 
 - A new declaration goes where "Where a declaration goes" puts it. A module
   that mentions no layer, gate or depth is not added to `TNLean/Circuit`; until
   step 1.2 it goes in QICLean beside `Entropy.IsSupportedOn`.
-- No entry is added to `DEBT`, `MUTUAL_DIRECTORIES` or `EXAMPLES_IMPORTS` in
+- No entry is added to `UPWARD_IMPORTS`, `MUTUAL_LAYER_DIRECTORIES` or `EXAMPLES_IMPORTS` in
   `scripts/check_import_layers.py`, nor to `PASS_THROUGH` in
   `scripts/check_pass_through_declarations.py`.
 - No new pass-through declaration, translating lemma between two formulations,

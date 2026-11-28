@@ -3,8 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.BiCFDerivation.BNTDirectSum
-import TNLean.MPS.RFP.BNTOrthogonality
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSumSelectors
+import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
 
 /-!
 # Physical observables from simultaneous block injectivity
@@ -15,6 +15,8 @@ argument of arXiv:1606.00608, lines 1250--1258. A simultaneous word span allows
 one physical observable to select one BNT basis sector and one virtual matrix
 unit on both sides of the inserted transfer map.
 -/
+
+open MPTensor
 
 open scoped Matrix BigOperators
 
@@ -200,9 +202,9 @@ theorem WordTupleSpanTop.exists_physicalObservableTransfer_directSum_rankOne
   hSpan.exists_physicalObservableTransfer_directSum_sectorSupported j
     (fun z ↦ R z.1 z.2.2.1 * l z.2.2.2 z.2.1)
 
-namespace IsBNTCanonicalForm
+namespace IsLeftCanonicalBNTPresentation
 
-variable {P : SectorDecomposition d}
+variable {P : SectorDecomposition (Fin d)}
 
 /-- The multiplicity-one, unit-weight direct sum of a BNT basis admits
 sector-supported rank-one physical observables on a common region of size at
@@ -214,7 +216,7 @@ consequence of Proposition `propblockinj` used at arXiv:1606.00608, lines
 rank-one insertion there, while all other sector pairs vanish. The raw-weight
 repeated-copy tensor `P.toTensor` is not the tensor in this conclusion. -/
 theorem exists_basis_physicalObservableTransfer_rankOne_le_three_totalDim_pow_five
-    (hCF : IsBNTCanonicalForm P) :
+    (hCF : IsLeftCanonicalBNTPresentation P) :
     ∃ L : ℕ, 0 < L ∧ L ≤ 3 * P.totalDim ^ 5 ∧
       ∀ (j : Fin P.basisCount)
         (R l : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ),
@@ -235,6 +237,6 @@ theorem exists_basis_physicalObservableTransfer_rankOne_le_three_totalDim_pow_fi
   intro j R l
   exact hSpan.exists_physicalObservableTransfer_directSum_rankOne j R l
 
-end IsBNTCanonicalForm
+end IsLeftCanonicalBNTPresentation
 
 end MPSTensor

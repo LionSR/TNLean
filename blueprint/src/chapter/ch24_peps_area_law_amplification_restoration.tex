@@ -26,8 +26,7 @@ reference state. Neither uses the clocks or the spectral estimates.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:area_law_uniform_collar_threshold,
-        thm:area_law_graph_neighborhood_cut_clearance}
+    \uses{thm:area_law_uniform_collar_threshold,thm:area_law_graph_neighborhood_cut_clearance}
     For $N$ chosen so that $L+2r<n^\beta$ for every admissible radius, one has
     $L+2r<L+n^\beta<\operatorname{dist}_\infty(T,Z)$, so a walk of length at
     most $2r$ from $S_0$ cannot cross the cut, and
@@ -86,8 +85,8 @@ reference state. Neither uses the clocks or the spectral estimates.
 
 \begin{lemma}[From an accurate adjoint to a local unitary]
     \label{thm:area_law_amplification_unitary_error}
-    \lean{TNLean.PEPS.AreaLaw.norm_sub_sq_le_of_adjoint_error,
-        TNLean.PEPS.AreaLaw.exists_unitary_kronecker_sub_le}
+    \lean{Matrix.norm_sub_sq_le_of_adjoint_error,
+        Matrix.exists_unitary_kronecker_sub_le}
     \leanok
     Let $R'$ be a square matrix on a finite-dimensional Hilbert space
     $\mathcal H$, and let $\phi,\eta$ be unit vectors in
@@ -133,8 +132,7 @@ reference state. Neither uses the clocks or the spectral estimates.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:area_law_amplification_before_polar,
-        thm:area_law_amplification_unitary_error}
+    \uses{thm:area_law_amplification_before_polar,thm:area_law_amplification_unitary_error}
     The first truncation estimate gives $\|(L'R_0\otimes I)\phi\|\le1+3\varepsilon$,
     so the preceding theorem with $b=3\varepsilon$ yields $U$.
 \end{proof}

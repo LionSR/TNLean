@@ -48,7 +48,8 @@ projections. Hastings, arXiv:cond-mat/0508554v3, lines 671–685. -/
 theorem hierarchyProjection_children (blk : ι → ℕ)
     (M : ℕ → ℕ → Matrix (ι → Fin d) (ι → Fin d) ℂ)
     (c : ℕ → ℕ → ℝ) (x : ℕ → ℝ)
-    (hsupp : ∀ m k, M m k ∈ ManyBody.supportedOperators (fun _ ↦ Fin d) (levelBlock blk (m + 1) k))
+    (hsupp : ∀ m k, M m k ∈ ManyBody.supportedOperators (fun _ ↦ Fin d) (Finset.dyadicBlock blk (m +
+      1) k))
     (hM : ∀ m k, (M m k).IsHermitian)
     (m k : ℕ) {φ : EuclideanSpace ℂ (ι → Fin d)}
     (hφ : toEuclideanLin (hierarchyProjection M c x (m + 1) k) φ = φ) :
@@ -57,17 +58,17 @@ theorem hierarchyProjection_children (blk : ι → ℕ)
   let P := hierarchyProjection M c x
   have hproj := isStarProjection_supersiteHierarchy blk P M c x
     (hierarchyProjection_zero M c x) (hierarchyProjection_succ M c x) hsupp hM
-  have hcomm := commute_supersiteHierarchy blk P M c x
+  have hcomm := ManyBody.commute_hierarchy_halves blk P M c x
     (hierarchyProjection_zero M c x) (hierarchyProjection_succ M c x) hsupp
   have hQ := (hproj m (2 * k)).mul (hproj m (2 * k + 1)) (hcomm m k)
   have hQφ : toEuclideanLin (P m (2 * k) * P m (2 * k + 1)) φ = φ :=
-    toEuclideanLin_eq_of_mul_eq (by
-      rw [hierarchyProjection_succ, compressedWindowProjection, ← mul_assoc,
+    Matrix.toEuclideanLin_eq_of_mul_eq (by
+      rw [hierarchyProjection_succ, Matrix.compressedWindowProjection, ← mul_assoc,
         hQ.isIdempotentElem.eq]) hφ
   constructor
-  · exact toEuclideanLin_eq_of_mul_eq
+  · exact Matrix.toEuclideanLin_eq_of_mul_eq
       (by rw [← mul_assoc, (hproj m (2 * k)).isIdempotentElem.eq]) hQφ
-  · exact toEuclideanLin_eq_of_mul_eq
+  · exact Matrix.toEuclideanLin_eq_of_mul_eq
       (by rw [← mul_assoc, ← (hcomm m k).eq, mul_assoc,
         (hproj m (2 * k + 1)).isIdempotentElem.eq]) hQφ
 
@@ -77,7 +78,8 @@ lines 668–704 and Figure 1(b). -/
 theorem isRetainedHierarchy_of_hierarchyProjection (blk : ι → ℕ)
     (M : ℕ → ℕ → Matrix (ι → Fin d) (ι → Fin d) ℂ)
     (c : ℕ → ℕ → ℝ) (x : ℕ → ℝ)
-    (hsupp : ∀ m k, M m k ∈ ManyBody.supportedOperators (fun _ ↦ Fin d) (levelBlock blk (m + 1) k))
+    (hsupp : ∀ m k, M m k ∈ ManyBody.supportedOperators (fun _ ↦ Fin d) (Finset.dyadicBlock blk (m +
+      1) k))
     (hM : ∀ m k, (M m k).IsHermitian) (m k : ℕ)
     {φ : EuclideanSpace ℂ (ι → Fin d)}
     (hφ : toEuclideanLin (hierarchyProjection M c x m k) φ = φ) :
@@ -95,7 +97,8 @@ Hastings, arXiv:cond-mat/0508554v3, lines 722–743, with the correction recorde
 theorem isRetainedHierarchy_of_hierarchyClosingProjection (blk : ι → ℕ)
     (M : ℕ → ℕ → Matrix (ι → Fin d) (ι → Fin d) ℂ)
     (c : ℕ → ℕ → ℝ) (x : ℕ → ℝ)
-    (hsupp : ∀ m k, M m k ∈ ManyBody.supportedOperators (fun _ ↦ Fin d) (levelBlock blk (m + 1) k))
+    (hsupp : ∀ m k, M m k ∈ ManyBody.supportedOperators (fun _ ↦ Fin d) (Finset.dyadicBlock blk (m +
+      1) k))
     (hM : ∀ m k, (M m k).IsHermitian) (h : ℕ)
     (W : Matrix (ι → Fin d) (ι → Fin d) ℂ) (cW : ℝ)
     {φ : EuclideanSpace ℂ (ι → Fin d)}
@@ -104,8 +107,8 @@ theorem isRetainedHierarchy_of_hierarchyClosingProjection (blk : ι → ℕ)
   have hP := isStarProjection_supersiteHierarchy blk (hierarchyProjection M c x) M c x
     (hierarchyProjection_zero M c x) (hierarchyProjection_succ M c x) hsupp hM h 0
   apply isRetainedHierarchy_of_hierarchyProjection blk M c x hsupp hM h 0
-  exact toEuclideanLin_eq_of_mul_eq (by
-    rw [hierarchyClosingProjection, compressedWindowProjection, ← mul_assoc,
+  exact Matrix.toEuclideanLin_eq_of_mul_eq (by
+    rw [hierarchyClosingProjection, Matrix.compressedWindowProjection, ← mul_assoc,
       hP.isIdempotentElem.eq]) hφ
 
 end Supersites

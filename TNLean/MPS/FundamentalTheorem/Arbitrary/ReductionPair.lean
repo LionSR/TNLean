@@ -4,21 +4,20 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import Mathlib.Order.JordanHolder
-import QICLean.Algebra.MatrixFamilyAction
-import TNLean.Algebra.Subquotient
-import TNLean.Algebra.WordAlgebraNilpotent
-import TNLean.MPS.Core.ReductionResidual
-import TNLean.MPS.Core.ReductionResidual.Basic
-import TNLean.MPS.Core.TracePairing
-import TNLean.MPS.FundamentalTheorem.Reduction.AdmissibleBlock
+import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+import QICLean.Algebra.Module.Subquotient
+import QICLean.Spectral.Eigenvalue.WordAlgebra
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.MPS.Tensor.Words.TracePairing
+import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
 import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
 import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
 import TNLean.MPS.FundamentalTheorem.Arbitrary.FlagExistence
-import TNLean.MPS.FundamentalTheorem.Reduction.MultiBlockTrace
-import TNLean.MPS.FundamentalTheorem.Reduction.MultiBlock
-import TNLean.MPS.FundamentalTheorem.Reduction.ReachableSubspace
-import TNLean.MPS.FundamentalTheorem.Reduction.UniquenessAllReductions
-import TNLean.MPS.FundamentalTheorem.Reduction.UniquenessFlag
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+import TNLean.MPS.FundamentalTheorem.WordModule.ReachableSubspace
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
+import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
 
 /-!
 # Reduction pairs onto arbitrary targets and onto one block
@@ -51,10 +50,12 @@ letter of `C`; when `C` is irreducible these are the nonzero scalars by Schur's 
   `MPSTensor.IsSubquotExtension.isSubquotExtension_iff_forall_sub_mulVec_eq_zero`,
   `MPSTensor.exists_isUnit_and_forall_commute_and_forall_asModuleEquiv_eq_mulVec`,
   `MPSTensor.exists_linearEquiv_forall_asModuleEquiv_eq_mulVec`.
-* `MPSTensor.IsReduction.exists_compositionSeries_map_eq_reachableKer_and_map_eq_reachable`,
-  `MPSTensor.IsReduction.exists_multiBlockCompression_map_flag_eq_and_left_eq_and_right_eq`,
+* `MPTensor.IsReduction.exists_compositionSeries_map_eq_reachableKer_and_map_eq_reachable`,
+  `MPTensor.IsReduction.exists_multiBlockCompression_map_flag_eq_and_left_eq_and_right_eq`,
   `IsReduction.exists_multiBlockCompression_map_flag_eq_and_leftRow_inr_eq_and_rightCol_inr_eq`.
 -/
+
+open MPTensor
 
 open scoped Matrix
 
@@ -678,7 +679,13 @@ end FlagAux
 
 /-! ### Every reduction pair sits in a flag -/
 
-namespace IsReduction
+end MPSTensor
+
+namespace MPTensor.IsReduction
+
+open MPSTensor WordAlgebra
+
+variable {d D c : ℕ} {B : MPSTensor d D} {C : MPSTensor d c}
 
 variable {P : Matrix (Fin c) (Fin D) ℂ} {E : Matrix (Fin D) (Fin c) ℂ}
 
@@ -945,6 +952,4 @@ theorem exists_multiBlockCompression_map_flag_eq_and_leftRow_inr_eq_and_rightCol
       ((MultiBlockCompression.conjTriangular_flag (P := Q₀) (ht := ht) (hμ := hμ)
         (hdiag := hdiag) _).trans hflagU)).trans hU
 
-end IsReduction
-
-end MPSTensor
+end MPTensor.IsReduction

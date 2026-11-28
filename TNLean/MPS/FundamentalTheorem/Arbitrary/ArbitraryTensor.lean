@@ -5,21 +5,19 @@ Authors: TNLean contributors
 -/
 import Mathlib.Order.JordanHolder
 import Mathlib.Topology.Instances.Matrix
-import QICLean.Algebra.MatrixFamilyAction
+import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 import QICLean.Kraus.IrreducibleAction
-import TNLean.Algebra.Subquotient
-import TNLean.MPS.Chain.VaryingBondOBC
-import TNLean.MPS.FundamentalTheorem.Reduction.FlagData
-import TNLean.MPS.FundamentalTheorem.Reduction.MultiBlock
-import TNLean.MPS.FundamentalTheorem.Reduction.UniquenessBlocks
-import TNLean.MPS.FundamentalTheorem.Reduction.UniquenessAllReductions
-import TNLean.MPS.FundamentalTheorem.Reduction.MultiBlockTrace
+import QICLean.Algebra.Module.Subquotient
+import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+import TNLean.MPS.FundamentalTheorem.WordModule.FlagData
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
 import TNLean.MPS.FundamentalTheorem.Arbitrary.FlagExistence
-import TNLean.MPS.FundamentalTheorem.Arbitrary.WordModuleGauge
-import TNLean.MPS.CanonicalForm.Existence
-import TNLean.MPS.Core.TracePairing
-import TNLean.MPS.Preparation.MinimalCutRepresentationPadding
+import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
+import TNLean.MPS.Tensor.Words.TracePairing
 
 /-!
 # The fundamental theorem for arbitrary tensors
@@ -51,12 +49,14 @@ A tensor with a reduction onto `(C_s)` has the states of `⨁_s C_s`
   `MPSTensor.isIrreducibleAction_stepTensor`, `MPSTensor.exists_stepTensor_apply_ne_zero`,
   `MPSTensor.isGaugeRelated_stepTensor`.
 * `MPSTensor.tfae_sameMPV₂Pos_compositionSeries`.
-* `MPSTensor.SameMPV₂Pos.exists_equiv_isGaugeRelated_stepTensor`: matched steps of any two
+* `MPTensor.SameMPV₂Pos.exists_equiv_isGaugeRelated_stepTensor`: matched steps of any two
   invariant flags have gauge equivalent tensors.
 * `MPSTensor.exists_multiBlockCompression_mem_iff_and_flag_eq_and_ord_eq`.
 * `MPSTensor.MultiBlockCompression.exists_isUnit_and_tendsto_mul_zeroPad_mul_inv`,
   `MPSTensor.sameMPV₂Pos_of_tendsto_mul_zeroPad_mul_inv`.
 -/
+
+open MPTensor
 
 open scoped Matrix Topology
 open Filter
@@ -162,7 +162,7 @@ theorem sameMPV₂Pos_iff_exists_multiBlockCompression {B : MPSTensor d DB}
         ∑ k ∈ Finset.univ, Matrix.trace (Kraus.evalWord (blocks k) w) := by
       intro w hw
       rw [hsame.trace_evalWord w hw]
-      have := mpv_toTensorFromBlocks_eq_sum (d := d) (fun _ : Fin r => (1 : ℂ)) blocks w.get
+      have := mpv_toTensorFromBlocks_eq_sum (α := Fin d) (fun _ : Fin r => (1 : ℂ)) blocks w.get
       simpa [mpv, coeff, List.ofFn_get] using this
     have htr : ∀ w : List (Fin d), w ≠ [] → Matrix.trace (Kraus.evalWord B w) =
         ∑ k ∈ Finset.univ, Matrix.trace (Kraus.evalWord (blocks k) w) := fun w hw =>
@@ -357,7 +357,9 @@ private theorem traceWord_eq_sum_nonzeroStep [FiniteDimensional ℂ M]
   · intro k _ hk
     by_contra hnot
     simp only [not_exists, not_not] at hnot
-    exact hk (traceWord_eq_zero_of_forall_smul_eq_zero hnot hw)
+    exact hk (traceWord_eq_zero_of_forall_ofWord_smul_eq_zero (n := 1) (fun w hw x => by
+      obtain ⟨i, rfl⟩ := List.length_eq_one_iff.mp hw
+      exact hnot i x) hw)
 
 variable {M' : Type*} [AddCommGroup M'] [Module ℂ M'] [Module (WordAlgebra d) M']
   [IsScalarTower ℂ (WordAlgebra d) M']
@@ -496,7 +498,7 @@ theorem tfae_sameMPV₂Pos_compositionSeries {B : MPSTensor d DB} {B' : MPSTenso
 every invariant flag `s` of `B` and every invariant flag `s'` of `B'` there is a bijection `e`
 between their nonzero steps such that, in any coordinates `ψ` of a nonzero step `k` of `s` and `ψ'`
 of the step `e k` of `s'`, the tensors of the two steps are gauge equivalent. -/
-theorem SameMPV₂Pos.exists_equiv_isGaugeRelated_stepTensor {B : MPSTensor d DB}
+theorem _root_.MPTensor.SameMPV₂Pos.exists_equiv_isGaugeRelated_stepTensor {B : MPSTensor d DB}
     {B' : MPSTensor d DB'} (h : SameMPV₂Pos B B')
     (s : CompositionSeries (Submodule (WordAlgebra d) B.WordModule))
     (s' : CompositionSeries (Submodule (WordAlgebra d) B'.WordModule))

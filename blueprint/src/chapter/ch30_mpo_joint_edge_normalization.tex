@@ -133,8 +133,7 @@ all block labels jointly.
         MPSTensor.MPOSymmetry.jointMixedFirstEdge_normalize_compressed,
         MPSTensor.MPOSymmetry.jointMixedLastEdge_normalize_compressed}
     \leanok
-    \uses{def:mpo_joint_polar_edge_compression,def:mpo_joint_edge_cores,
-        thm:mpo_joint_boundary_polar}
+    \uses{def:mpo_joint_polar_edge_compression,def:mpo_joint_edge_cores,thm:mpo_joint_boundary_polar}
     Suppose both endpoint families span their block algebras simultaneously
     at one site. Then
     \begin{align}
@@ -196,8 +195,7 @@ No sum of edge operators is asserted here.
         MPSTensor.MPOSymmetry.jointEndpointFirstEdgeCoreSupportES,
         MPSTensor.MPOSymmetry.jointEndpointLastEdgeCoreSupportES}
     \leanok
-    \uses{def:mpo_joint_edge_cores,def:mpo_joint_polar_edge_compression,
-        thm:mpo_joint_boundary_polar}
+    \uses{def:mpo_joint_edge_cores,def:mpo_joint_polar_edge_compression,thm:mpo_joint_boundary_polar}
     Equip all coefficient spaces with their Euclidean inner products.
     Set $S_L=\operatorname{ran}\widehat B_L$,
     $S_R=\operatorname{ran}\widehat B_R$,
@@ -284,8 +282,6 @@ No sum of edge operators is asserted here.
 
 \begin{lemma}[A norm gap restricts without loss]
     \label{thm:mpo_rectangular_compression_gap}
-    \lean{LinearIsometry.norm_gap_compression_of_commute}
-    \leanok
     \uses{def:mpo_rectangular_compression}
     Suppose that $UU^*H=HUU^*$ and that $\delta\in\R$ satisfies
     $\delta\lVert w\rVert\le\lVert Hw\rVert$ for every
@@ -295,7 +291,6 @@ No sum of edge operators is asserted here.
     domain or codomain.
 \end{lemma}
 \begin{proof}
-    \leanok
     \uses{thm:mpo_rectangular_compression_intertwines}
     For $v\perp\ker K$, applying the given estimate to $Uv$ and using
     $HUv=UKv$ gives, since $U$ preserves norms,

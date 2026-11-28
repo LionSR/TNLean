@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.NestedCylinderOrthogonalization
+import QICLean.ManyBody.Sites.Cylinder.NestedCylinder
 import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
@@ -19,6 +19,11 @@ manuscript, `05-frames.tex`, lines 13–97 at revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`. Party layouts, products over frames,
 and the approximation estimate are separate statements.
 -/
+
+open ManyBody (dependentRegionCylinder nestedCylinderInnovation
+  nestedCylinderInnovation_projector_sum sum_finrank_nestedCylinderInnovation_le)
+open Matrix (coordinateRangeProjector coordinateRangeProjector_isStarProjection
+  coordinateRangeProjector_mulVec_eq_self_iff coordinateSubspaceES)
 
 open scoped BigOperators Matrix Matrix.Norms.L2Operator
 
@@ -115,16 +120,6 @@ theorem identityHoleEncoder_norm (x : ι → ℂ) :
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Out : V → Type*} [∀ v, DecidableEq (Out v)] [∀ v, Fintype (Out v)] {n : ℕ}
 
-omit [∀ v, Fintype (Out v)] in
-private theorem dependentRegionOperatorLift_sum {κ : Type*} [Fintype κ] (R : Finset V)
-    (B : κ → Matrix ((w : {w : V // w ∈ R}) → Out w.1)
-      ((w : {w : V // w ∈ R}) → Out w.1) ℂ) :
-    ManyBody.place R (∑ k, B k) =
-      ∑ k, ManyBody.place R (B k) := by
-  classical
-  ext α β
-  simp [ManyBody.place, Matrix.reindex_apply, Matrix.sum_apply, Finset.sum_mul]
-
 /-- The tag records the branch and one actual inside innovation basis index. -/
 abbrev HoleEncoderTag (R : Fin n → Finset V) (hR : Monotone R)
     (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ)) :=
@@ -187,7 +182,7 @@ theorem holeEncoder_gram (R : Fin n → Finset V) (hR : Monotone R)
   dsimp only [B]
   simp_rw [← ManyBody.place_conjTranspose,
     ← ManyBody.place_mul, coordinateResetMatrix_gram]
-  rw [← dependentRegionOperatorLift_sum,
+  rw [← ManyBody.place_sum,
     ← coordinateRangeProjector_eq_sum_basis _ (holeEncoderBasis R hR S j)]
 
 open Classical in

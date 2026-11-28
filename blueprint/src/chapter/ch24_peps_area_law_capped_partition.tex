@@ -3,7 +3,7 @@
 % Auxiliary finite geometry from scanner:templates, not the complete entropy lemma.
 \begin{definition}[Lattice dyadic squares]
     \label{def:area_law_lattice_dyadic_square}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.latticeDyadicCell}
+    \lean{ManyBody.latticeDyadicCell}
     \leanok
     For $k\in\N$ and $z\in\Z^2$, let $C_{k,z}$ be the integer sites of
     $\lbrack 2^kz_1,2^k(z_1+1))\times\lbrack 2^kz_2,2^k(z_2+1))$.
@@ -11,13 +11,13 @@
 
 \begin{lemma}[Integer dyadic nesting]
     \label{thm:area_law_lattice_dyadic_nesting}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.dyadicAncestor_eq_cellIndex,
-        TNLean.PEPS.AreaLaw.Geometry.mem_latticeDyadicCell,
-        TNLean.PEPS.AreaLaw.Geometry.mem_latticeDyadicCell_iff_mem_cell,
-        TNLean.PEPS.AreaLaw.Geometry.card_latticeDyadicCell,
-        TNLean.PEPS.AreaLaw.Geometry.latticeDyadicCell_zero,
-        TNLean.PEPS.AreaLaw.Geometry.latticeDyadicCell_subset_of_common_mem,
-        TNLean.PEPS.AreaLaw.Geometry.latticeDyadicCell_subset_parent}
+    \lean{ManyBody.dyadicAncestor_eq_cellIndex,
+        ManyBody.mem_latticeDyadicCell,
+        ManyBody.mem_latticeDyadicCell_iff_mem_cell,
+        ManyBody.card_latticeDyadicCell,
+        ManyBody.latticeDyadicCell_zero,
+        ManyBody.latticeDyadicCell_subset_of_common_mem,
+        ManyBody.latticeDyadicCell_subset_parent}
     \leanok
     \uses{def:area_law_lattice_dyadic_square,def:area_law_dyadic_cells}
     Membership is given by coordinatewise integer division:
@@ -30,8 +30,7 @@
     $C_{k,z}\subseteq C_{k+1,\lfloor z/2\rfloor}$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:area_law_lattice_dyadic_square,thm:area_law_dyadic_refinement,
-        thm:area_law_dyadic_indices}
+    \uses{def:area_law_lattice_dyadic_square,thm:area_law_dyadic_refinement,thm:area_law_dyadic_indices}
     The floor description of membership in the real cell at origin zero
     identifies $C_{k,z}$ with its integer points. Refining a single index
     to unit scale gives $|C_{k,z}|=4^k$. Because integer ancestry agrees
@@ -41,7 +40,7 @@
 
 \begin{definition}[Capped maximal contained squares]
     \label{def:area_law_capped_dyadic_partition}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.cappedDyadicPartition}
+    \lean{ManyBody.cappedDyadicPartition}
     \leanok
     \uses{def:area_law_lattice_dyadic_square}
     In the covering selection of \cite[Lemma~9.4]{OpenAI2026AreaLaw}, for a
@@ -52,15 +51,14 @@
 
 \begin{lemma}[Exact capped partition]
     \label{thm:area_law_capped_dyadic_partition}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.mem_cappedDyadicPartition,
-        TNLean.PEPS.AreaLaw.Geometry.exists_mem_cappedDyadicPartition,
-        TNLean.PEPS.AreaLaw.Geometry.biUnion_cappedDyadicPartition,
-        TNLean.PEPS.AreaLaw.Geometry.pairwiseDisjoint_cappedDyadicPartition,
-        TNLean.PEPS.AreaLaw.Geometry.sum_card_cappedDyadicPartition,
-        TNLean.PEPS.AreaLaw.Geometry.sum_pow_cappedDyadicPartition,
-        TNLean.PEPS.AreaLaw.Geometry.card_cappedDyadicPartition_at_cap_le,
-        TNLean.PEPS.AreaLaw.Geometry.cappedDyadicPartition_empty,
-        TNLean.PEPS.AreaLaw.Geometry.cappedDyadicPartition_zero}
+    \lean{ManyBody.mem_cappedDyadicPartition,
+        ManyBody.exists_mem_cappedDyadicPartition,
+        ManyBody.biUnion_cappedDyadicPartition,
+        ManyBody.pairwiseDisjoint_cappedDyadicPartition,
+        ManyBody.sum_card_cappedDyadicPartition,
+        ManyBody.card_cappedDyadicPartition_at_cap_le,
+        ManyBody.cappedDyadicPartition_empty,
+        ManyBody.cappedDyadicPartition_zero}
     \leanok
     \uses{def:area_law_capped_dyadic_partition}
     The squares selected by $\mathcal P_K(S)$ partition $S$. In particular,
@@ -94,7 +92,7 @@
 
 \begin{definition}[Mixed dyadic squares]
     \label{def:area_law_mixed_dyadic_square}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.mixedDyadicIndices}
+    \lean{ManyBody.mixedDyadicIndices}
     \leanok
     \uses{def:area_law_lattice_dyadic_square}
     Let $M_k(S)$ be the indices $z$ for which $C_{k,z}$ meets both $S$
@@ -103,7 +101,7 @@
 
 \begin{lemma}[Counting integer quotient intervals]
     \label{thm:area_law_quotient_interval_count}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.quotient_interval_card}
+    \lean{ManyBody.quotient_interval_card}
     \leanok
     Let $a,b,u\in\mathbb Z$ with $a\le b$ and $u>0$. Then
     \begin{align}
@@ -119,7 +117,7 @@
 
 \begin{lemma}[Mixed dyadic squares of an integer rectangle]
     \label{thm:area_law_rectangle_mixed_count}
-    \lean{TNLean.PEPS.AreaLaw.IntRect.card_mixedDyadicIndices_toFinset_le}
+    \lean{ManyBody.IntRect.card_mixedDyadicIndices_toFinset_le}
     \leanok
     \uses{def:area_law_safe_rectangle,def:area_law_mixed_dyadic_square}
     In the boundary-line count of
@@ -133,8 +131,7 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:area_law_safe_rectangle,thm:area_law_lattice_dyadic_nesting,
-        thm:area_law_capped_mixed_parents,thm:area_law_quotient_interval_count}
+    \uses{def:area_law_safe_rectangle,thm:area_law_lattice_dyadic_nesting,thm:area_law_capped_mixed_parents,thm:area_law_quotient_interval_count}
     Setting $X=[\lfloor x_0/u\rfloor,\lfloor x_1/u\rfloor]\cap\mathbb Z$ and
     $Y=[\lfloor y_0/u\rfloor,\lfloor y_1/u\rfloor]\cap\mathbb Z$,
     an inside point places a mixed square's index in $X\times Y$, while
@@ -150,10 +147,10 @@
 
 \begin{lemma}[Mixed parents below the cap]
     \label{thm:area_law_capped_mixed_parents}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.mem_mixedDyadicIndices,
-        TNLean.PEPS.AreaLaw.Geometry.parent_mem_mixedDyadicIndices,
-        TNLean.PEPS.AreaLaw.Geometry.cappedDyadicPartition_subset_mixed_refinement,
-        TNLean.PEPS.AreaLaw.Geometry.card_cappedDyadicPartition_below_cap_le}
+    \lean{ManyBody.mem_mixedDyadicIndices,
+        ManyBody.parent_mem_mixedDyadicIndices,
+        ManyBody.cappedDyadicPartition_subset_mixed_refinement,
+        ManyBody.card_cappedDyadicPartition_below_cap_le}
     \leanok
     \uses{def:area_law_mixed_dyadic_square,def:area_law_capped_dyadic_partition}
     If $(k,z)\in\mathcal P_K(S)$ and $k<K$, then
@@ -163,8 +160,7 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:area_law_lattice_dyadic_nesting,def:area_law_capped_dyadic_partition,
-        thm:area_law_dyadic_refinement}
+    \uses{thm:area_law_lattice_dyadic_nesting,def:area_law_capped_dyadic_partition,thm:area_law_dyadic_refinement}
     A selected square is nonempty and contained in $S$, so its parent contains
     a site of $S$. For $k<K$, the selection condition implies that the parent
     also contains a site outside $S$. Every selected index at scale $k$

@@ -3,14 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Circuit.WeightedGHZ
-import TNLean.Circuit.SiteEmbedding
-import TNLean.Circuit.SupportedMatrixElements
-import QICLean.Entropy.RegionUnion
+import QICLean.ManyBody.Sites.PlacedConfiguration
+import QICLean.ManyBody.Sites.Product.ProductVector
+import QICLean.ManyBody.Entropy.Filter.Optimizer
 import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.Analysis.CfcConjugation
-import QICLean.Analysis.EnergyTruncation
-import QICLean.Analysis.GroundEnergyBounds
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Spectral.Filter.EnergyTruncation
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
@@ -190,8 +189,9 @@ theorem bondTerm_positive_contraction (K : ℕ) (i : Fin (K + 1)) :
 private theorem oneSite_mem {K : ℕ} (i : Fin (K + 2)) (S : Finset (Fin (K + 2)))
     (hi : i ∈ S) : oneSite K i ∈ ManyBody.supportedOperators (fun _ ↦ Fin 2) S := by
   apply ManyBody.supportedOperators_mono (Finset.singleton_subset_iff.mpr hi)
-  simpa only [oneSite, bit, Complex.ofReal_natCast] using
-    QuantumCircuit.diagonal_comp_eval_mem_supportedOperators i (fun x ↦ (x.val : ℂ))
+  rw [oneSite]
+  exact ManyBody.diagonal_mem_supportedOperators fun σ τ h ↦ by
+    simp only [bit, h i (Finset.mem_singleton_self i)]
 
 private theorem boundary_formula (K : ℕ) :
     boundary K = (1 - (1 / 4 : ℂ) • oneSite K 0) * (1 - oneSite K 1) := by
@@ -217,7 +217,7 @@ private theorem internal_formula (K : ℕ) (j : Fin K) :
 
 /-- Actual nearest-neighbor supports are derived for all terms, including both endpoints. -/
 theorem bondTerm_supported (K : ℕ) (i : Fin (K + 1)) :
-    Entropy.IsSupportedOn (n := fun _ : Fin (K + 2) ↦ 2) (bondTerm K i)
+    ManyBody.IsSupportedOn (X := fun _ ↦ Fin 2) (bondTerm K i)
       (interval (K + 2) i.val (i.val + 2)) := by
   change _ ∈ ManyBody.supportedOperators _ _
   refine Fin.cases ?_ (fun j ↦ ?_) i

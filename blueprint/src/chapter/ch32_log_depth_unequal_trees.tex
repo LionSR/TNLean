@@ -38,7 +38,7 @@ configurations of the $n$ sites.
         MPSPreparation.polarPosTensor_blockTensor_two_pow,
         MPSPreparation.mergeIso_two_pow}
     \leanok
-    \uses{thm:ldpolar_tensor_decomposition, thm:ldp_tree_factorization}
+    \uses{thm:ldpolar_tensor_decomposition,thm:ldp_tree_factorization}
     Let $A$ be a tensor, $n_1,n_2\ge0$, and let
     $W:\C^{D^2}\to\C^{D^2}\otimes\C^{D^2}$ be the partial isometry of the polar
     decomposition of the tensor $(a,b)\mapsto P_{n_1}^aP_{n_2}^b$ of two
@@ -60,7 +60,7 @@ configurations of the $n$ sites.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldpolar_tensor_rotate, thm:ldpolar_tensor_injective}
+    \uses{thm:ldpolar_tensor_rotate,thm:ldpolar_tensor_injective}
     With $\mathcal B_{n_i}^{\tau}=\sum_y\bra\tau V_{n_i}\ket yP_{n_i}^y$, one has
     $\mathcal B_{n_1+n_2}^{\tau_1\tau_2}
         =\mathcal B_{n_1}^{\tau_1}\mathcal B_{n_2}^{\tau_2}$, so
@@ -83,19 +83,19 @@ configurations of the $n$ sites.
     \lean{MPSPreparation.registerLayersOp,
         MPSPreparation.exists_rounds_registerLayersOp}
     \leanok
-    \uses{thm:qc_register_layer, lem:qc_round_implementation_compose}
+    \uses{thm:qc_register_layer,lem:qc_round_implementation_compose}
     Let $G_0,\dots,G_{m-1}$ be lists of register gates, the gates of each list
     with pairwise disjoint stretches, such that no register of a gate of $G_{j'}$
     lies in the interior of a gate of $G_j$ for $j'<j$, and every matrix of a
     gate a product of at most $K$ unitaries on neighbouring sites. Then
-    measurement rounds of total depth $m(4s+K+2)$ implement the product of the
+    a measurement circuit of depth at most $m(4s+K)$ implements the product of the
     gates of $G_{m-1},\dots,G_0$, the list $G_0$ applied first, on the vectors
     with $\ket0$ at the interiors of all the gates.
 \end{lemma}
 \begin{proof}
     \leanok
-    By Lemma~\ref{thm:qc_register_layer} each list is applied in depth
-    $4s+K+2$ on the vectors with $\ket0$ at the interiors of its gates. The
+    By Lemma~\ref{thm:qc_register_layer} each list is applied in depth at most
+    $4s+K$ on the vectors with $\ket0$ at the interiors of its gates. The
     gates of $G_{j'}$ act on their registers only, which lie outside the
     interiors of the later lists, so they keep $\ket0$ there. Induction on the
     number of lists and Lemma~\ref{lem:qc_round_implementation_compose} then
@@ -157,16 +157,14 @@ configurations of the $n$ sites.
         MPSPreparation.registerLayersOp_treeLevelGates,
         MPSPreparation.treeCentralSites,
         MPSPreparation.exists_rounds_blockLayerOp_treeLevelsOp,
-        MPSPreparation.isCircuitOn_blockLayerOp_treeLeafOp}
+        MPSPreparation.isUnitaryCircuitOn_blockLayerOp_treeLeafOp}
     \leanok
-    \uses{def:ldp_tree_layout, thm:ldp_register_layers,
-        thm:ldp_register_tree_rounds, def:qc_local_circuit,
-        lem:qc_parallel_circuits}
+    \uses{def:ldp_tree_layout,thm:ldp_register_layers,thm:ldp_register_tree_rounds,def:qc_local_circuit,lem:qc_parallel_circuits}
     Cut a ring into blocks, each with a tree layout with $h+1$ coarse depths, and
     let a unitary $X_{j,p}$ on $2s$ sites act on the two registers of the node
     $p$ of depth $j\le h$ of every block. If every $X_{j,p}$ is a product of at
-    most $K$ unitaries on neighbouring sites, measurement rounds of total depth
-    $(h+1)(4s+K+2)$ implement the depths $0,\dots,h$ of the trees of all the
+    most $K$ unitaries on neighbouring sites, a measurement circuit of depth at most
+    $(h+1)(4s+K)$ implements the depths $0,\dots,h$ of the trees of all the
     blocks, the depth $0$ applied first, on the vectors with $\ket0$ at the
     sites $s,\dots,o_{2^{h+1}}-s-1$ of every block, $o_{2^{h+1}}$ the number of
     sites of its leaves. If every leaf carries a product of at most $K'$
@@ -201,7 +199,7 @@ configurations of the $n$ sites.
         MPSPreparation.treeLevelsOp_apply_nodeCfg,
         MPSPreparation.treeBlockOp_apply}
     \leanok
-    \uses{def:ldp_tree_layout, thm:ldp_unitary_implementing_isometry}
+    \uses{def:ldp_tree_layout,thm:ldp_unitary_implementing_isometry}
     Let $V_m\colon\C^\chi\to(\C^d)^{\otimes m}$ and
     $W_{l,r}\colon\C^\chi\to\C^\chi\otimes\C^\chi$ be isometries for
     $m,l,r\ge s$, satisfying $V_{l+r}=(V_l\otimes V_r)W_{l,r}$.
@@ -224,7 +222,7 @@ configurations of the $n$ sites.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_unitary_implementing_isometry, lem:ldp_tree_amplitudes}
+    \uses{thm:ldp_unitary_implementing_isometry,lem:ldp_tree_amplitudes}
     By induction from the leaves: after the leaves and the depths $h,\dots,j$,
     the amplitude of $\tau$ on the inputs $x_p$ of the nodes of depth $j$ is
     $\prod_p\bra{\tau_{j,p}}V_{\ell_{j,p}}\ket{x_p}$, with $\tau_{j,p}$ the part
@@ -239,17 +237,13 @@ configurations of the $n$ sites.
 
 \begin{lemma}[Coherent measurement implementation of bounded-leaf trees]
     \label{thm:ldp_supported_tree_rounds}
-    \lean{QuantumCircuit.MeasurementRound.OutcomeHistory,
-        QuantumCircuit.MeasurementRound.historyKraus,
-        QuantumCircuit.MeasurementRound.historyKraus_mulVec_mem_outputs,
-        QuantumCircuit.MeasurementRound.IsRoundsImplementationOn.exists_history_scalar,
+    \lean{QuantumCircuit.Circuit.IsImplementationOn.exists_smul_of_isometry,
         QuantumCircuit.zeroOnSubmodule, QuantumCircuit.mem_zeroOnSubmodule,
         MPSPreparation.exists_rounds_blockLayerOp_treeBlockOp,
         MPSPreparation.treeBlockOp_apply_supportedCfgPolarIso,
         MPSPreparation.exists_rounds_blockLayerOp_supportedPolarTree}
     \leanok
-    \uses{thm:ldp_unequal_tree_isometry, thm:ldp_supported_polar_tree,
-        def:qc_measurement_rounds, def:qc_round_implementation}
+    \uses{thm:ldp_unequal_tree_isometry,thm:ldp_supported_polar_tree,def:qc_measurement_rounds,def:qc_round_implementation}
     Fix $d,s\ge1$ and a physical leaf bound $c$.
     There is $C$, depending only on $d,s,c$, such that any ring partitioned
     into blocks with tree layouts of $h+1$ coarse depths and leaves of at most
@@ -273,10 +267,10 @@ configurations of the $n$ sites.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_unequal_tree_rounds, thm:qc_bounded_unitary_two_site_gates}
+    \uses{thm:ldp_unequal_tree_rounds,thm:qc_bounded_unitary_two_site_gates}
     Each node unitary acts on $2s$ sites, so a fixed number $K$ of
     nearest-neighbour gates suffices. Register teleportation applies every
-    coarse depth in depth $4s+K+2$, independently of register separation.
+    coarse depth in depth at most $4s+K$, independently of register separation.
     The finitely many leaf widths between $2$ and $c$ have a common exact
     synthesis bound, and the leaf windows are disjoint.
     Concatenating the coarse rounds and the leaf circuit gives $C(h+1)$.
@@ -320,13 +314,9 @@ configurations of the $n$ sites.
         MPSPreparation.blockInputCfg_eq_placeCfg,
         MPSPreparation.mul_self_le_pow_of_isInjective_blockTensor,
         MPSPreparation.le_pow_sub_one_of_mul_self_le,
-        MPSPreparation.exists_isPreparedWithMeasurementRoundsInDepth_blockIsometryState}
+        MPSPreparation.exists_isMeasurementConversion_blockIsometryState}
     \leanok
-    \uses{thm:ldp_unequal_tree_isometry, thm:ldp_unequal_tree_rounds,
-        lem:ldp_balanced_widths, def:ldp_block_isometry_state,
-        thm:ldp_approximating_state_depth,
-        thm:qc_bounded_unitary_two_site_gates, def:qc_measurement_rounds,
-        lem:qc_round_implementation_compose}
+    \uses{thm:ldp_unequal_tree_isometry,thm:ldp_unequal_tree_rounds,lem:ldp_balanced_widths,def:ldp_block_isometry_state,thm:ldp_approximating_state_depth,thm:qc_bounded_unitary_two_site_gates,def:qc_measurement_rounds,lem:qc_round_implementation_compose}
     For every $s\ge2$ and $c$ there is $C$, depending only on $d$, $s$ and $c$,
     with the following property. Let $A$ be a tensor whose blocked tensors over
     $m\ge s$ sites are injective, and $\omega$ a unit vector on the pair space.
@@ -357,8 +347,8 @@ configurations of the $n$ sites.
 
 \begin{lemma}[Preparation with measurements in depth $O(\log\log(N/\varepsilon))$, every chain length]
     \label{thm:ldp_loglog_depth_every_length}
-    \lean{MPSPreparation.exists_isPreparedWithMeasurementRoundsInDepth_le_log_log_of_mpvState_ne_zero,
-        MPSPreparation.exists_isPreparedWithMeasurementRoundsInDepth_le_log_log}
+    \lean{MPSPreparation.exists_isMeasurementConversion_le_log_log_of_mpvState_ne_zero,
+        MPSPreparation.exists_isMeasurementConversion_le_log_log}
     \leanok
     \uses{def:qc_measurement_rounds}
     Let $A$ be normal. There is a constant $c$ depending only on $A$ such that,
@@ -375,12 +365,7 @@ configurations of the $n$ sites.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_unequal_blocks_measurements,
-        thm:ldp_block_approximation_error, thm:ldp_short_chain_preparation,
-        thm:normalized_primitive_gauge, lem:ldp_normalized_state_rescaling,
-        lem:ldp_periodic_state_nonzero,
-        lem:ldp_approximating_state_unit_norm,
-        lem:qc_measurement_rounds_outputs, lem:qc_measurement_unitary_case}
+    \uses{thm:ldp_unequal_blocks_measurements,thm:ldp_block_approximation_error,thm:ldp_short_chain_preparation,thm:normalized_primitive_gauge,lem:ldp_normalized_state_rescaling,lem:ldp_periodic_state_nonzero,lem:ldp_approximating_state_unit_norm,lem:qc_measurement_rounds_outputs,lem:qc_measurement_unitary_case}
     Bringing $A$ into the gauge~(\ref{eq:ldp_normal_gauge}) multiplies
     $\ket{\phi_N}$ by a nonzero scalar, with a bound $t<1$ on the moduli of the
     subleading eigenvalues, $r=-\log t$, and an injectivity length $L$;

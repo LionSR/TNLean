@@ -7,9 +7,9 @@ import TNLean.MPS.AreaLaw.LocalSolution.PeriodicCoarsening
 import QICLean.ManyBody.Hamiltonian.GroundSpace
 import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
 import QICLean.ManyBody.Hamiltonian.Translation
-import QICLean.Algebra.ZModDisplacement
-import QICLean.ManyBody.Dynamics.GraphBall
-import TNLean.Algebra.MatrixHermitianSum
+import QICLean.Algebra.Combinatorics.ZModDisplacement
+import QICLean.ManyBody.Sites.GraphBall
+import QICLean.Algebra.Hermitian.HermitianPartSum
 
 /-!
 # Periodic neighbouring-block operators from local Gaussian filters

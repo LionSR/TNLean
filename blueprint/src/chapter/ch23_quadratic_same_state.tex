@@ -32,7 +32,7 @@
     \lean{MPSTensor.QuadraticReconstructionSolution.exists_unitary_phase_of_same_state,
         MPSTensor.QuadraticReconstructionSolution.unitGaugePhaseEquiv_of_same_state}
     \leanok
-    \uses{def:pgvwc07_quadratic_system, thm:pgvwc07_fixed_length_intertwiner}
+    \uses{def:pgvwc07_quadratic_system,thm:pgvwc07_fixed_length_intertwiner}
     Let $A$ be a translation-invariant canonical tensor satisfying
     condition C1 at length $L_0$, and let $B$ be the tensor of a solution
     over a supplied OBC window. Assume
@@ -64,7 +64,7 @@
     \label{lem:quadratic_same_state_exact_rephased_solution}
     \lean{MPSTensor.QuadraticReconstructionSolution.exists_rephased_solution_exact_gauge_of_same_state}
     \leanok
-    \uses{lem:quadratic_solution_rephasing, lem:quadratic_same_state_unitary_phase}
+    \uses{lem:quadratic_solution_rephasing,lem:quadratic_same_state_unitary_phase}
     Under the preceding hypotheses, the explicitly rephased solution
     over the same window has tensor $\widehat B_i=\xi B_i$, preserves
     the actual length-$N$ state, and satisfies
@@ -95,13 +95,13 @@
     \label{lem:quadratic_injective_physical_cut}
     \lean{MPSTensor.cutMatrix_mpv_eq_cutVector_mul,
         MPSTensor.exists_rightInverse_rightCutVector,
+        MPSTensor.linearIndependent_leftCutVector_interval,
         MPSTensor.span_cutMatrix_mpv_cols_eq,
         MPSTensor.periodicCutBasis, MPSTensor.periodicCutBasis_apply,
         MPSTensor.cutRank_mpv_eq_of_isNBlkInjective,
         MPSTensor.isNBlkInjective_of_le_of_canonical,
         MPSTensor.cutRank_mpv_eq_of_canonical,
-        MPSTensor.cutCoefficientRank_mpv_eq_of_canonical,
-        MPSTensor.quadraticWindow_cutCoefficientRank_eq}
+        MPSTensor.quadraticWindow_cutRank_eq}
     \leanok
     \uses{thm:pgvwc07_fixed_length_intertwiner}
     Let $A$ be a canonical tensor of positive bond dimension satisfying
@@ -124,22 +124,16 @@
 
 \begin{lemma}[Physical slicing in the virtual cut bases]
     \label{lem:quadratic_virtual_cut_slicing}
-    \lean{MPSTensor.physicalCutCoordinates,
-        MPSTensor.physicalCutCoordinates_apply,
-        MPSTensor.physicalPeriodicCutBasis,
-        MPSTensor.physicalPeriodicCutBasis_apply,
-        MPSTensor.toMatrix_cutSlice_physicalPeriodicCutBasis}
+    \lean{MPSTensor.toMatrix_cutSlice_periodicCutBasis}
     \leanok
     \uses{lem:quadratic_injective_physical_cut}
-    Transfer the derived cut bases to the original physical-site
-    coordinates. Fixing the next physical letter $i$ has matrix
-    $A_i\otimes I_D$ between the two adjacent virtual cut bases.
+    In the derived cut bases, fixing the next physical letter $i$ has
+    matrix $A_i\otimes I_D$ between the two adjacent virtual cut bases.
 \end{lemma}
 \begin{proof}
     \leanok
-    The configuration bijections identify the numbered and original
-    physical column spaces. Appending the letter $i$ multiplies the
-    virtual product by $A_i$ and leaves the second virtual index fixed.
+    Number the sites before each cut. Appending the letter $i$ multiplies
+    the virtual product by $A_i$ and leaves the second virtual index fixed.
 \end{proof}
 
 \begin{lemma}[A quadratic solution from the actual OBC window]
@@ -152,7 +146,7 @@
         MPSTensor.exists_quadraticSolution_cutSiteWindow,
         MPSTensor.quadraticPhysicalCutWindow_cutSiteMatrix}
     \leanok
-    \uses{def:pgvwc07_quadratic_system, lem:quadratic_virtual_cut_slicing}
+    \uses{def:pgvwc07_quadratic_system,lem:quadratic_virtual_cut_slicing}
     Let $A$ be a canonical condition-C1 tensor as above. Choose any
     bases of its actual physical prefix column spaces. On an interior
     window, the physical slicing matrices in these bases are

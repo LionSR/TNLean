@@ -26,8 +26,7 @@ rectangular and vertex-boundary implication in
 \end{corollary}
 \begin{proof}
     \leanok
-    \uses{thm:openai_uniform_area_law,thm:rectangular_entropy_from_uniform,
-        thm:area_law_conditional_vertex_bounds}
+    \uses{thm:openai_uniform_area_law,thm:rectangular_entropy_from_uniform,thm:area_law_conditional_vertex_bounds}
     Theorem~\ref{thm:openai_uniform_area_law} supplies the uniform constant.
     Lemma~\ref{thm:rectangular_entropy_from_uniform} applies it at range
     one to the rectangle, and
@@ -37,11 +36,11 @@ rectangular and vertex-boundary implication in
 
 \begin{definition}[Native rectangular interaction family]
     \label{def:rectangular_hamiltonian}
-    \lean{TNLean.PEPS.AreaLaw.RectangleConfiguration,
-        TNLean.PEPS.AreaLaw.RectangleStateSpace,
+    \lean{ManyBody.RectangleConfiguration,
+        ManyBody.RectangleStateSpace,
         ManyBody.RectangleInteraction}
     \leanok
-    \uses{def:square_interaction_labels, def:square_interaction_support}
+    \uses{def:square_interaction_labels,def:square_interaction_support}
     For each site $v$ and undirected nearest-neighbor edge $e$, choose matrices
     $h_v,h_e$, supported on $\{v\}$ and $e$, respectively, with
     $\|h_v\|,\|h_e\|\le J$. Only their sum
@@ -73,16 +72,16 @@ rectangular and vertex-boundary implication in
 
 \begin{lemma}[Identification with range-one domain interactions]
     \label{thm:rectangular_domain_hamiltonian}
-    \lean{TNLean.PEPS.AreaLaw.rectangleAreaLawSupport,
-        TNLean.PEPS.AreaLaw.rectangleAreaLawSupport_injective,
-        TNLean.PEPS.AreaLaw.rectangleAreaLawState,
-        TNLean.PEPS.AreaLaw.norm_rectangleAreaLawState,
-        TNLean.PEPS.AreaLaw.embedOp_rectangular_eq_reindex,
-        ManyBody.RectangleInteraction.toAreaLawHamiltonian,
-        ManyBody.RectangleInteraction.isHermitian_toAreaLawHamiltonian_term,
-        ManyBody.RectangleInteraction.norm_toAreaLawHamiltonian_term_le,
-        ManyBody.RectangleInteraction.toAreaLawHamiltonian_hamiltonian,
-        ManyBody.RectangleInteraction.isGapped_toAreaLawHamiltonian}
+    \lean{ManyBody.rectangleSupport,
+        ManyBody.rectangleSupport_injective,
+        ManyBody.rectangleAreaLawState,
+        ManyBody.norm_rectangleAreaLawState,
+        ManyBody.RectangleInteraction.toPlaneInteraction,
+        ManyBody.RectangleInteraction.hamiltonian_toPlaneInteraction,
+        ManyBody.RectangleInteraction.isHermitian_toPlaneInteraction_hermitianPart_term,
+        ManyBody.RectangleInteraction.norm_toPlaneInteraction_hermitianPart_term_le,
+        ManyBody.RectangleInteraction.hamiltonian_toPlaneInteraction_hermitianPart,
+        ManyBody.RectangleInteraction.isGapped_toPlaneInteraction_hermitianPart}
     \leanok
     \uses{thm:square_interaction_support_injective}
     Let $U$ identify the native configuration basis with the basis of the
@@ -102,26 +101,24 @@ rectangular and vertex-boundary implication in
     semidefiniteness. Summing the placed matrices therefore gives $UHU^*$.
 \end{proof}
 
-\begin{definition}[Native vertex boundaries]
-    \label{def:rectangular_vertex_boundaries}
-    \lean{TNLean.PEPS.AreaLaw.rectangleInnerBoundary,
-        TNLean.PEPS.AreaLaw.rectangleEndpointBoundary}
-    \leanok
-    For $A\subseteq V$, the inner boundary is the set of $x\in A$ with
-    a neighbor outside $A$. The set $Z_A$ consists of both endpoints of
-    every edge crossing $A$.
-\end{definition}
+For $A\subseteq V$, the inner boundary $\partial_{\rm in}A$ and the endpoint
+set $Z_A$ are defined by (\ref{eq:area_vertex_inner}) and
+(\ref{eq:area_vertex_endpoints}) of
+Definition~\ref{def:area_law_vertex_boundaries}, with the native edges of $V$
+in place of the induced edges of $\Lambda$: the inner boundary is the set of
+$x\in A$ with a neighbor outside $A$, and $Z_A$ consists of both endpoints of
+every edge crossing $A$.
 
 \begin{lemma}[Exact edge and vertex boundary counts]
     \label{thm:rectangular_boundary_transport}
-    \lean{TNLean.PEPS.AreaLaw.card_edgeBoundary_rectangular,
-        TNLean.PEPS.AreaLaw.mem_endpointBoundary_iff_adj,
-        TNLean.PEPS.AreaLaw.map_rectangleInnerBoundary,
-        TNLean.PEPS.AreaLaw.map_rectangleEndpointBoundary,
-        TNLean.PEPS.AreaLaw.card_innerBoundary_rectangular,
-        TNLean.PEPS.AreaLaw.card_endpointBoundary_rectangular,
-        TNLean.PEPS.AreaLaw.rectangleEdgeBoundary_card_le_four_mul_innerBoundary_card,
-        TNLean.PEPS.AreaLaw.rectangleEdgeBoundary_card_le_two_mul_endpointBoundary_card}
+    \lean{ManyBody.card_edgeBoundary_rectangular,
+        ManyBody.mem_endpointBoundary,
+        ManyBody.innerBoundary_map,
+        ManyBody.endpointBoundary_map,
+        ManyBody.card_innerBoundary_rectangular,
+        ManyBody.card_endpointBoundary_rectangular,
+        ManyBody.rectangleEdgeBoundary_card_le_four_mul_innerBoundary_card,
+        ManyBody.rectangleEdgeBoundary_card_le_two_mul_endpointBoundary_card}
     \leanok
     The native crossing edges, inner boundary and endpoint set map
     bijectively to the corresponding integer-domain sets. Consequently,
@@ -130,7 +127,7 @@ rectangular and vertex-boundary implication in
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:rectangular_vertex_boundaries}
+    \uses{def:area_law_vertex_boundaries}
     The coordinate bijection preserves adjacency and cut membership.
     Sorting the two native endpoints counts each undirected edge exactly
     once. The degree bounds on the induced domain then apply with unchanged
@@ -156,7 +153,7 @@ rectangular and vertex-boundary implication in
 
 \begin{lemma}[Rectangular bounds from the uniform finite-domain area law]
     \label{thm:rectangular_entropy_from_uniform}
-    \lean{TNLean.PEPS.AreaLaw.regionalEntropy_rectangleAreaLawState,
+    \lean{TNLean.PEPS.AreaLaw.regionEntropy_rectangleAreaLawState,
         TNLean.PEPS.AreaLaw.UniformAreaLaw.rectangularEntropyAreaLaw}
     \leanok
     Assume the uniform finite-domain area law of

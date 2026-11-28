@@ -19,11 +19,7 @@ this bound with the area law to prove Theorem~B.
         TNLean.MPS.AreaLaw.OpenMPSRepresentation.isOpenMPS,
         TNLean.MPS.AreaLaw.OpenMPSRepresentation.smul,
         TNLean.MPS.AreaLaw.IsOpenMPS.smul,
-        TNLean.MPS.AreaLaw.leftBlock,
-        TNLean.MPS.AreaLaw.mem_leftBlock,
-        TNLean.MPS.AreaLaw.leftBlock_eq_interval,
-        TNLean.MPS.AreaLaw.cutMatrix,
-        TNLean.MPS.AreaLaw.cutMatrix_apply
+        ManyBody.cutMatrix_apply
     }
     \leanok
     \uses{def:chain_model}
@@ -50,7 +46,7 @@ this bound with the area law to prove Theorem~B.
     \label{thm:chain_site_product_mps}
     \lean{TNLean.MPS.AreaLaw.isOpenMPS_prod,
         TNLean.MPS.AreaLaw.isOpenMPS_operator_entries_prod,
-        TNLean.MPS.AreaLaw.isOpenMPS_operator_entries_rectKronecker,
+        TNLean.MPS.AreaLaw.isOpenMPS_operator_entries_piKronecker,
         TNLean.MPS.AreaLaw.isOpenMPS_operator_entries_embed_one_site,
         TNLean.MPS.AreaLaw.isOpenMPS_operator_entries_of_supported_singleton}
     \leanok
@@ -74,8 +70,7 @@ this bound with the area law to prove Theorem~B.
     \cite[Proposition~5.7]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:chain_open_mps,lem:qc_placed_operators,
-        thm:qc_supported_operator_placement}
+    \uses{def:chain_open_mps,lem:qc_placed_operators,thm:qc_supported_operator_placement}
     For a site product take the scalar multiplying the contraction
     to be one, all virtual dimensions to be one, and
     $A_i(s)_{0,0}=f_i(s)$. The unique virtual path gives $\phi(w)$.
@@ -209,8 +204,8 @@ this bound with the area law to prove Theorem~B.
 
 \begin{lemma}[Reduced states at a chain cut]
     \label{thm:chain_reduced_state_rank_error}
-    \lean{TNLean.MPS.AreaLaw.IsOpenMPS.rank_regionState_leftBlock_le,
-        TNLean.MPS.AreaLaw.rectangularTraceNorm_regionState_leftBlock_sub_le}
+    \lean{TNLean.MPS.AreaLaw.IsOpenMPS.rank_regionState_interval_le,
+        TNLean.MPS.AreaLaw.rectangularTraceNorm_regionState_interval_sub_le}
     \leanok
     For vectors $\psi,\phi$ on a finite chain, write
     $\rho_k=\operatorname{Tr}_{k+1,\ldots,L}|\psi\rangle\langle\psi|$ and
@@ -235,7 +230,7 @@ this bound with the area law to prove Theorem~B.
 
 \begin{lemma}[Spectral-tail lower bound for MPS approximation]
     \label{thm:chain_spectral_tail_lower_bound}
-    \lean{TNLean.MPS.AreaLaw.IsOpenMPS.sum_descEigenvalue_leftBlock_tail_le_traceNorm}
+    \lean{TNLean.MPS.AreaLaw.IsOpenMPS.sum_descEigenvalue_interval_tail_le_traceNorm}
     \leanok
     Let $\psi$ be a unit vector on a chain of $L$ sites, and let $\phi$
     be an open-boundary matrix product state of bond dimension at most $D$.
@@ -350,8 +345,7 @@ this bound with the area law to prove Theorem~B.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:chain_open_mps, thm:chain_mps_of_cut_rank,
-        lem:chain_sequential_truncation}
+    \uses{def:chain_open_mps,thm:chain_mps_of_cut_rank,lem:chain_sequential_truncation}
     Each $P_k$ is an orthogonal projection, hence a contraction. Telescoping
     gives
     $\Phi-\psi=\sum_k P_1\cdots P_{k-1}(P_k-1)\psi$,
@@ -389,8 +383,7 @@ this bound with the area law to prove Theorem~B.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:chain_open_mps, thm:chain_mps_of_cut_rank,
-        lem:chain_sequential_truncation}
+    \uses{def:chain_open_mps,thm:chain_mps_of_cut_rank,lem:chain_sequential_truncation}
     Each $\Pi_k$ is an orthogonal projection of rank
     $\min\{D,N_k\}\le D$, and the trace of $(1-\Pi_k)\rho_k$ is
     $\operatorname{tr}\rho_k$ minus the sum of the $\min\{D,N_k\}$ largest
@@ -449,7 +442,6 @@ this bound with the area law to prove Theorem~B.
         Entropy.exists_localLift_eq_localLift_of_subset,
         Entropy.norm_sq_toEuclideanLin_localLift_eq_trace,
         Entropy.norm_toEuclideanLin_localLift_le,
-        Entropy.trace_regionState_eq_one,
         Matrix.PosSemidef.trace_complement_spectralProjectionGE_le_surprisalTail,
         Matrix.PosSemidef.rank_spectralProjectionGE_exp_le,
         TNLean.MPS.AreaLaw.cutMatrix_localLift,
@@ -459,14 +451,13 @@ this bound with the area law to prove Theorem~B.
         TNLean.MPS.AreaLaw.LeftBlockMatrix,
         TNLean.MPS.AreaLaw.cutTruncation,
         TNLean.MPS.AreaLaw.sequentialTruncation,
-        TNLean.MPS.AreaLaw.leftBlock_mono,
         TNLean.MPS.AreaLaw.norm_sub_sequentialTruncation_le,
         TNLean.MPS.AreaLaw.exists_sequentialTruncation_eq_localLift,
         TNLean.MPS.AreaLaw.rank_cutMatrix_sequentialTruncation_le,
         TNLean.MPS.AreaLaw.exists_sequentialTruncation
     }
     \leanok
-    \uses{def:chain_open_mps, thm:peps_regional_extension_algebra}
+    \uses{def:chain_open_mps,thm:peps_regional_extension_algebra}
     Let $\psi$ be a unit vector on $L$ sites and let $w$ be a real number. For
     each cut $k$,
     $1\le k\le L-1$, let $S_k$ be the entropy of the first $k$ sites, let
@@ -492,7 +483,7 @@ this bound with the area law to prove Theorem~B.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:chain_open_mps}
+    \uses{def:chain_open_mps,thm:area_law_regional_state_identities}
     Write $M_k(\psi)$ for the cut matrix of $\psi$ at $k$, with the
     configurations of the first $k$ sites as rows. For an operator $\Pi$ on
     the first $k$ sites, the extension $\Pi\otimes1$ acts on it by left

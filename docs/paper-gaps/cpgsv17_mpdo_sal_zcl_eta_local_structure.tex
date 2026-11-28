@@ -92,13 +92,12 @@ separately for each $N$.\footnote{The formal statements are
 the partial-trace preservation result is
 \leanid{Entropy.exists_quantumMarkovDecomposition_rightMarginalAlong}.}
 
-The desired commuting product form is recorded as an eta-local structure for
+The desired commuting product form is recorded as the commuting form of
 $\mathcal K$.\footnote{The formal structure is
-\leanid{MPOTensor.EtaLocalStructureData}.} This structure contains a positive,
-translation-invariant two-site bond and its realization of the finite-chain
-MPO. The development derives the commuting-form property from this structure
-and, after assuming zero correlation length (ZCL) separately, proves the
-GSNNCH--ZCL consequence.
+\leanid{MPOTensor.CommutingForm}.} This structure contains one positive
+two-site bond with commuting translates and its realization of the finite-chain
+MPO at every length. After assuming zero correlation length (ZCL) separately,
+the development proves the GSNNCH--ZCL consequence.
 
 Earlier versions introduced a structure that combined unrelated local,
 commuting-form, and doubled-index hypotheses. They then used the doubled-index
@@ -451,10 +450,10 @@ compressing the positive full-chain operator and dividing by the positive
 integer $n_s$. ZCL follows by restricting the full transfer equation to the
 $s$-th canonical block and using nonnilpotence to exclude the zero transfer.
 \footnote{The relevant declarations are
-\leanid{MPOTensor.commonWeightAbsorbedBasisMPOTensor_isMPDO_of_projectorSelection},
-\leanid{MPOTensor.commonWeightAbsorbedBasisMPOTensor_isMPDO_of_sameMPV₂Pos_isSAL},
+\leanid{MPOTensor.commonWeightAbsorbedBasis_isMPDO_of_projectorSelection},
+\leanid{MPOTensor.commonWeightAbsorbedBasis_isMPDO_of_sameMPV₂Pos_isSAL},
 and
-\leanid{MPOTensor.commonWeightAbsorbedBasisMPOTensor_isSourceZCL}.}
+\leanid{MPOTensor.commonWeightAbsorbedBasis_isSourceZCL}.}
 
 The strict normalization required in the sector entropy identity is also
 formalized. An MPDO tensor with source ZCL has positive trace at every
@@ -468,7 +467,7 @@ nonzero idempotent. For the absorbed BNT sectors this proves
 rather than merely $p_j\geq 0$.\footnote{The general declarations are
 \leanid{MPOTensor.trace_mpo_ne_zero_of_isSourceZCL} and
 \leanid{MPOTensor.trace_mpo_pos_of_isMPDO_isSourceZCL}; their specialization is
-\leanid{MPOTensor.trace_mpo_commonWeightAbsorbedBasisMPOTensor_pos}.}
+\leanid{MPOTensor.trace_mpo_commonWeightAbsorbedBasis_pos}.}
 
 The weighted orthogonal-direct-sum entropy formula used at lines 1760--1770 of
 Appendix C.2 of Ref.~\cite{Cirac2016MPDO_arXiv} is formalized as
@@ -482,7 +481,7 @@ under the biCF hypothesis imposed at the beginning of Case II in the source.
 \footnote{The principal declarations are
 \leanid{MPOTensor.blockEntropy_eq_sum_bntSectorProbability},
 \leanid{MPOTensor.blockEntropy_add_blockEntropy_eq_bntSector}, and
-\leanid{MPOTensor.commonWeightAbsorbedBasisMPOTensor_isSAL_of_sameMPV₂Pos}.}
+\leanid{MPOTensor.commonWeightAbsorbedBasis_isSAL_of_sameMPV₂Pos}.}
 This completes the entropy argument at lines 1748--1781 of Appendix C.2 of
 Ref.~\cite{Cirac2016MPDO_arXiv} under its stated biCF hypothesis.
 
@@ -796,7 +795,7 @@ nonzero edge lies on a nonzero directed cycle.\footnote{The formal declarations
 are \leanid{MPOTensor.IsSectorEdge},
 \leanid{MPOTensor.SectorReaches}, and
 \leanid{MPOTensor.IsRecurrentSupport}, in
-\texttt{TNLean/MPS/MPDO/SectorRecurrence.lean}.}
+\texttt{TNLean/MPS/Operator/Simple/SectorRecurrence.lean}.}
 The graph is defined from $\eta$, not from its trace matrix $T$. This choice
 captures the phase obstruction in
 Eqs.~\ref{eq:cpgsv17_mpdo_sal_zcl_eta_local_structure_phase_obstruction_real_edges}
@@ -808,7 +807,7 @@ Reachability by reflexive transitive closure is equivalent to the existence of
 a finite directed walk. Recurrence is therefore exactly the return-walk
 hypothesis used by the closed-walk coboundary theorem.\footnote{The formal
 declarations are
-\leanid{TNLean.Algebra.DirectedWalk.reaches_iff_reflTransGen},
+\leanid{DirectedWalk.reaches_iff_reflTransGen},
 \leanid{MPOTensor.sectorReaches_iff_directedWalkReaches}, and
 \leanid{MPOTensor.isRecurrentSupport_iff_directedWalkReturns}.}
 
@@ -817,9 +816,9 @@ family of its source vertices. Consecutive vertices are connected by the
 corresponding edges, including the final return to the initial vertex, and the
 cyclic product of edge weights equals the walk weight.\footnote{The formal
 declarations are
-\leanid{TNLean.Algebra.DirectedWalk.closedConsVertices},
-\leanid{TNLean.Algebra.DirectedWalk.closedConsVertices_edge}, and
-\leanid{TNLean.Algebra.DirectedWalk.weight_closedCons_eq_fin_prod}.}
+\leanid{DirectedWalk.closedConsVertices},
+\leanid{DirectedWalk.closedConsVertices_edge}, and
+\leanid{DirectedWalk.weight_closedCons_eq_fin_prod}.}
 
 The required finite-factor rescaling is a general matrix lemma. If a finite
 Kronecker product
@@ -843,7 +842,7 @@ The proof removes one factor at a time using the two-factor rescaling lemma.
 A companion uniqueness lemma states that if $M\neq 0$ and both $c_1M$ and
 $c_2M$ are positive semidefinite, then $c_1/c_2$ is a positive real number.
 \footnote{The formal declarations are
-\leanid{Matrix.exists_pi_smul_posSemidef_of_finKronecker_posSemidef} and
+\leanid{Matrix.exists_pi_smul_posSemidef_of_piKronecker_posSemidef} and
 \leanid{Matrix.exists_pos_real_smul_eq_of_smul_posSemidef}, in
 \texttt{TNLean/Algebra/KroneckerFactorPositivity.lean}.}
 
@@ -857,7 +856,7 @@ For a cyclic sector word $(k_n)_n$, define
 Reindexing along the shared horizontal-bond indices identifies $\Omega_k$
 entrywise with the finite Kronecker product of the consecutive neighboring
 operators around the cycle.\footnote{The formal declaration is
-\leanid{MPOTensor.cyclicEtaTensorProduct_submatrix_eq_finKronecker}.}
+\leanid{MPOTensor.cyclicEtaTensorProduct_submatrix_eq_piKronecker}.}
 Combining the finite-factor lemma with positivity of $\Omega_k$ at every
 length, formalized by
 \leanid{MPOTensor.cyclicEtaTensorProduct_posSemidef}, gives a coherent choice
@@ -976,7 +975,7 @@ definition is path-independent.
 The graph-theoretic statement is formalized for a recurrent directed relation:
 any group-valued edge assignment whose product is one around every closed
 directed walk is a vertex coboundary.\footnote{The formal declaration is
-\leanid{TNLean.Algebra.DirectedWalk.exists_vertex_of_closedWalk_weight_eq_one}.}
+\leanid{DirectedWalk.exists_vertex_of_closedWalk_weight_eq_one}.}
 The proof chooses one representative in each reachability component and
 defines vertex weights by path multiplication; a common return path proves
 independence of the selected path.
@@ -1002,7 +1001,7 @@ cyclic neighboring product unchanged by
 \leanid{MPOTensor.PhysicalSectorFactorization.rephase_cyclicNeighboringProduct}.
 Combining the positive rephased factorization with the conditional bond
 construction gives
-\leanid{MPOTensor.nonempty_etaLocalStructureData_of_recurrentSupport}.
+\leanid{MPOTensor.nonempty_commutingForm_of_recurrentSupport}.
 
 This general theorem is explicitly scope-restricted because recurrence is not
 a hypothesis of Lemma C.4 of Ref.~\cite{Cirac2016MPDO_arXiv}. The restriction
@@ -1078,9 +1077,9 @@ Here the canonical bond is determined by the physical-sector factorization.
 \footnote{The formal declaration is
 \leanid{MPOTensor.PhysicalSectorFactorization.mpo_eq_product_physicalBond}.}
 Together with positivity of the neighboring operators, this gives the data
-required to construct \leanid{MPOTensor.EtaLocalStructureData}. The
+required to construct \leanid{MPOTensor.CommutingForm}. The
 conditional construction is
-\leanid{MPOTensor.PhysicalSectorFactorization.etaLocalStructureData}, and its
+\leanid{MPOTensor.PhysicalSectorFactorization.commutingForm}, and its
 normalization scalar is one. The raw inverse-map physical-sector factorization
 and its coherently positive normalization are constructed for every injective
 tensor satisfying SAL; ZCL is not needed.
@@ -1098,7 +1097,7 @@ The positive commuting bond, its exact all-length product realization, and the
 eta-local structure asserted by Proposition \texttt{3to4} follow from the
 coherently positive physical-sector factorization. Their composition with the
 SAL theorem is
-\leanid{MPOTensor.nonempty_etaLocalStructureData_of_isSAL}. Thus the eta-local
+\leanid{MPOTensor.nonempty_commutingForm_of_isSAL}. Thus the eta-local
 conclusion of Proposition C.8 of Ref.~\cite{Cirac2016MPDO_arXiv} is formalized
 from its source hypotheses.
 
@@ -1133,7 +1132,7 @@ equivalence and hence the complete Hilbert space.
 
 This note records a resolved coherent-positive-choice and primitivity gap in
 the SAL-to-positive-bond construction of
-\leanid{MPOTensor.EtaLocalStructureData}. Zero-weight sectors are
+\leanid{MPOTensor.CommutingForm}. Zero-weight sectors are
 reparameterized without changing the physical decomposition. Injectivity then
 implies recurrence, and a coherent vertex rephasing makes every neighboring
 operator positive semidefinite. The general recurrence theorem remains useful
