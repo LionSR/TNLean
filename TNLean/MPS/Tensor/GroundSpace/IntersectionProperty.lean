@@ -112,7 +112,7 @@ theorem evalWord_ofFn_cons (A : MPTensor α (Fin D)) {L : ℕ}
 
 /-- Restrict an \((L+1)\)-site state to the first \(L\) sites by fixing the last
 physical index to \(j\) (using `Fin.snoc`). -/
-def restrictLastₗ {d L : ℕ} (j : α) : NSiteSpace α (L + 1) →ₗ[ℂ] NSiteSpace α L where
+def restrictLastₗ {L : ℕ} (j : α) : NSiteSpace α (L + 1) →ₗ[ℂ] NSiteSpace α L where
   toFun ψ := fun σ => ψ (Fin.snoc σ j)
   map_add' ψ₁ ψ₂ := by
     ext σ
@@ -123,13 +123,13 @@ def restrictLastₗ {d L : ℕ} (j : α) : NSiteSpace α (L + 1) →ₗ[ℂ] NSi
 
 /-- Restrict an \((L+1)\)-site state to the first \(L\) sites by fixing the last
 physical index to \(j\) (using `Fin.snoc`). -/
-noncomputable def restrictLast {d L : ℕ} (ψ : NSiteSpace α (L + 1)) (j : α) :
+noncomputable def restrictLast {L : ℕ} (ψ : NSiteSpace α (L + 1)) (j : α) :
     NSiteSpace α L :=
   restrictLastₗ j ψ
 
 /-- Restrict an \((L+1)\)-site state to the last \(L\) sites by fixing the first
 physical index to \(i\) (using `Fin.cons`). -/
-def restrictFirstₗ {d L : ℕ} (i : α) : NSiteSpace α (L + 1) →ₗ[ℂ] NSiteSpace α L where
+def restrictFirstₗ {L : ℕ} (i : α) : NSiteSpace α (L + 1) →ₗ[ℂ] NSiteSpace α L where
   toFun ψ := fun σ => ψ (Fin.cons i σ)
   map_add' ψ₁ ψ₂ := by
     ext σ
@@ -140,21 +140,21 @@ def restrictFirstₗ {d L : ℕ} (i : α) : NSiteSpace α (L + 1) →ₗ[ℂ] NS
 
 /-- Restrict an \((L+1)\)-site state to the last \(L\) sites by fixing the first
 physical index to \(i\) (using `Fin.cons`). -/
-noncomputable def restrictFirst {d L : ℕ} (ψ : NSiteSpace α (L + 1)) (i : α) :
+noncomputable def restrictFirst {L : ℕ} (ψ : NSiteSpace α (L + 1)) (i : α) :
     NSiteSpace α L :=
   restrictFirstₗ i ψ
 
-@[simp] theorem restrictLast_apply {d L : ℕ} (ψ : NSiteSpace α (L + 1))
+@[simp] theorem restrictLast_apply {L : ℕ} (ψ : NSiteSpace α (L + 1))
     (j : α) (σ : Fin L → α) :
     restrictLast ψ j σ = ψ (Fin.snoc σ j) := rfl
 
-@[simp] theorem restrictFirst_apply {d L : ℕ} (ψ : NSiteSpace α (L + 1))
+@[simp] theorem restrictFirst_apply {L : ℕ} (ψ : NSiteSpace α (L + 1))
     (i : α) (σ : Fin L → α) :
     restrictFirst ψ i σ = ψ (Fin.cons i σ) := rfl
 
 /-- A vector on \(L + 1\) sites is determined by all restrictions obtained by
 fixing its first physical index. -/
-theorem eq_of_forall_restrictFirst_eq {d L : ℕ} {ψ φ : NSiteSpace α (L + 1)}
+theorem eq_of_forall_restrictFirst_eq {L : ℕ} {ψ φ : NSiteSpace α (L + 1)}
     (h : ∀ i : α, restrictFirst ψ i = restrictFirst φ i) :
     ψ = φ := by
   ext σ

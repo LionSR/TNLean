@@ -50,7 +50,7 @@ private theorem twoBlockVirtualScale_uncleBlockMatrix {a b : ℕ} (z : ℂ)
       Matrix.submatrix_apply]
 
 /-- A general perturbation of a two-block diagonal tensor. -/
-noncomputable def twoBlockPerturbation {d a b : ℕ}
+noncomputable def twoBlockPerturbation {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
     (A P : MPTensor α (Fin a)) (B Q : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) (ε : ℂ) :
@@ -59,7 +59,7 @@ noncomputable def twoBlockPerturbation {d a b : ℕ}
 
 /-- The regular two-site tensor obtained after rescaling the off-diagonal
 blocks. Its diagonal perturbations disappear at zero. -/
-noncomputable def uncleTensorInterpolant {d a b : ℕ}
+noncomputable def uncleTensorInterpolant {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
     (A P : MPTensor α (Fin a)) (B Q : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) (ε : ℂ) :
@@ -74,7 +74,7 @@ noncomputable def uncleTensorInterpolant {d a b : ℕ}
 
 /-- The explicit two-block uncle tensor. Only the off-diagonal perturbation
 blocks survive in this first-order physical limit. -/
-noncomputable def uncleTensor {d a b : ℕ}
+noncomputable def uncleTensor {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) :
@@ -85,7 +85,7 @@ noncomputable def uncleTensor {d a b : ℕ}
     (L i * A j + B i * L j) (B i * B j)
 
 /-- The regular interpolant has the printed uncle tensor as its value at zero. -/
-@[simp] theorem uncleTensorInterpolant_zero {d a b : ℕ}
+@[simp] theorem uncleTensorInterpolant_zero {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
     (A P : MPTensor α (Fin a)) (B Q : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) :
@@ -96,7 +96,7 @@ noncomputable def uncleTensor {d a b : ℕ}
 /-- Away from zero, virtual rescaling of the actual blocked perturbed tensor
 is exactly the regular interpolant. This is the printed singular-rescaling
 step, with its nonzero-parameter hypothesis explicit. -/
-theorem twoBlockVirtualScale_blockTensor {d a b : ℕ}
+theorem twoBlockVirtualScale_blockTensor {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
     (A P : MPTensor α (Fin a)) (B Q : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) {ε : ℂ} (hε : ε ≠ 0) :
@@ -123,7 +123,7 @@ theorem twoBlockVirtualScale_blockTensor {d a b : ℕ}
 
 /-- The rescaled two-site interpolant is polynomial, hence continuous,
 including at the singular parameter of the original rescaling. -/
-theorem continuous_uncleTensorInterpolant {d a b : ℕ}
+theorem continuous_uncleTensorInterpolant {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
     (A P : MPTensor α (Fin a)) (B Q : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) :

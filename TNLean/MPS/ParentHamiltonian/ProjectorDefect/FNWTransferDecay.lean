@@ -75,7 +75,7 @@ the local rho-weighted matrix norm of equation (5.6). This definition keeps
 the norm choice explicit without comparing it to TNLean's ambient matrix norm. -/
 noncomputable def fnwWeightedRemainderSpectralRadius {D : ℕ}
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    {d : ℕ} (A : MPTensor α (Fin D)) (htr : Matrix.trace ρ ≠ 0) : ℝ≥0∞ := by
+    (A : MPTensor α (Fin D)) (htr : Matrix.trace ρ ≠ 0) : ℝ≥0∞ := by
   weighted_matrix_norm_instances ρ hρ
   let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ)
     (Matrix (Fin D) (Fin D) ℂ)
@@ -121,7 +121,7 @@ trace-one normalization explicit:
 The norm is the local rho-weighted continuous-operator norm. -/
 noncomputable def fnwMixingQuantity {D : ℕ}
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    {d : ℕ} (A : MPTensor α (Fin D)) (htr : Matrix.trace ρ = 1) (n : ℕ) : ℝ :=
+    (A : MPTensor α (Fin D)) (htr : Matrix.trace ρ = 1) (n : ℕ) : ℝ :=
   fnwTraceInverseFactor ρ * fnwWeightedOperatorNorm ρ hρ
     (fnwTransferMap A ^ n - fnwLimitMap ρ (by simp [htr]))
 

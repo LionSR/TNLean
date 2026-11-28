@@ -451,7 +451,7 @@ open scoped MatrixOrder
 is the local MPS space, that Hamiltonian and the local parent interaction bound one another, in
 the Loewner order, by positive constants. -/
 theorem exists_pos_toMatrix'_parentInteraction_hamiltonian_parentChainInteraction_comparison
-    {d D R W : ℕ} (A : MPTensor α (Fin D))
+    {D R W : ℕ} (A : MPTensor α (Fin D))
     (hker : LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A R W).hamiltonian) =
       ((groundSpace A W).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
     ∃ κ C : ℝ, 0 < κ ∧ 0 < C ∧
@@ -485,7 +485,7 @@ when both operators vanish.
 
 Source: CPGSV21, arXiv:2011.12127, lines 1996--1999 and line 2170. -/
 theorem IsParentInteraction.exists_pos_comparison_toEuclideanLin_toMatrix'_parentInteraction
-    {d D R : ℕ} {A : MPTensor α (Fin D)}
+    {D R : ℕ} {A : MPTensor α (Fin D)}
     {h : EuclideanSpace ℂ (Fin R → α) →ₗ[ℂ] EuclideanSpace ℂ (Fin R → α)}
     (hh : IsParentInteraction A R h) :
     ∃ κ C : ℝ, 0 < κ ∧ 0 < C ∧

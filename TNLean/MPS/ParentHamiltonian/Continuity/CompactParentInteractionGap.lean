@@ -32,7 +32,7 @@ namespace MPSTensor
 the canonical parent projections below by one positive constant. Source:
 arXiv:1010.3732, Appendix A; arXiv:2011.12127, lines 2170--2172. -/
 theorem exists_uniform_pos_toMatrix'_parentInteraction_le_of_compact
-    {X : Type*} [TopologicalSpace X] {d D R : ℕ}
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D R : ℕ}
     (A : X → MPTensor α (Fin D))
     (hProj : Continuous fun x => ((groundSpace (A x) R).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).starProjection)
@@ -62,7 +62,7 @@ a continuous family of positive parent interactions with the same local kernels:
 other than zero of their Hamiltonians on the rings is at least one common constant.
 Source: arXiv:1010.3732, Appendix A, lines 2477--2480 and 2575--2578. -/
 theorem exists_uniform_hamiltonian_translationInvariant_gap_of_compact_canonical_gap
-    {X : Type*} [TopologicalSpace X] {d D R N₀ : ℕ}
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D R N₀ : ℕ}
     (A : X → MPTensor α (Fin D))
     (hProj : Continuous fun x => ((groundSpace (A x) R).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).starProjection)
@@ -96,7 +96,7 @@ interactions at every fixed range \(R\ge D^4+1\), on all rings of \(N\ge R\) sit
 Source: arXiv:1010.3732, Appendix A, single-block case;
 arXiv:0909.5347, lines 828--831. -/
 theorem exists_uniform_parentInteraction_gap_of_compact_isNormal_at_range
-    {X : Type*} [TopologicalSpace X] {d D R : ℕ} [NeZero D]
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D R : ℕ} [NeZero D]
     (A : X → MPTensor α (Fin D)) (hA : Continuous A)
     (hNormal : ∀ x, Kraus.IsNormal (A x)) (hR : D ^ 4 + 1 ≤ R)
     (H : X → Matrix (Fin R → α) (Fin R → α) ℂ)
@@ -124,7 +124,7 @@ theorem exists_uniform_parentInteraction_gap_of_compact_isNormal_at_range
 parent interactions at the explicit range \(D^4+1\). Source:
 arXiv:1010.3732, Appendix A, single-block case; arXiv:0909.5347, Theorem 1. -/
 theorem exists_uniform_parentInteraction_gap_of_compact_isNormal
-    {X : Type*} [TopologicalSpace X] {d D : ℕ} [NeZero D]
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} [NeZero D]
     (A : X → MPTensor α (Fin D)) (hA : Continuous A)
     (hNormal : ∀ x, Kraus.IsNormal (A x))
     (H : X → Matrix (Fin (D ^ 4 + 1) → α) (Fin (D ^ 4 + 1) → α) ℂ)
@@ -143,7 +143,7 @@ theorem exists_uniform_parentInteraction_gap_of_compact_isNormal
 at every range exceeding a common simultaneous injectivity length. Nonzero
 weights need not be continuous. Source: arXiv:1010.3732, Appendix A. -/
 theorem exists_uniform_block_parentInteraction_gap_of_compact
-    {X : Type*} [TopologicalSpace X] {d r : ℕ} {dim : Fin r → ℕ}
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ}
     [Nonempty α] [∀ j, NeZero (dim j)]
     (μ : X → Fin r → ℂ) (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x => A x j)

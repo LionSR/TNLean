@@ -39,7 +39,7 @@ open scoped Matrix BigOperators MatrixOrder ComplexOrder Kronecker
 
 namespace MPSTensor
 
-variable {G : Type*} [Monoid G] {d D : ℕ}
+variable {G : Type*} [Monoid G] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- Exact on-site symmetry of an injective unital-normalized tensor admits
 unitary virtual conjugations. Source: arXiv:1010.3732, lines 652--660.

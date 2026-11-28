@@ -26,7 +26,7 @@ namespace MPSTensor
 /-- A rectangular physical map transports the local boundary map by its
 tensor power. Source context: arXiv:1010.3732, Section II.F.2,
 equation eq:1d-sym:jointsym, physical endpoint embeddings. -/
-theorem groundSpaceMap_rotatePhysical_rectangular {d m D : ℕ}
+theorem groundSpaceMap_rotatePhysical_rectangular {α : Type*} [Fintype α] [DecidableEq α] {m D : ℕ}
     (E : Matrix (Fin m) α ℂ) (A : MPTensor α (Fin D)) (L : ℕ)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     groundSpaceMap (rotatePhysical E A) L X =
@@ -38,7 +38,7 @@ theorem groundSpaceMap_rotatePhysical_rectangular {d m D : ℕ}
 /-- The boundary space of a rectangularly rotated tensor is the image of
 its original boundary space under the tensor power. Source context:
 arXiv:1010.3732, Section II.F.2, equation eq:1d-sym:jointsym. -/
-theorem groundSpace_rotatePhysical_rectangular {d m D : ℕ}
+theorem groundSpace_rotatePhysical_rectangular {α : Type*} [Fintype α] [DecidableEq α] {m D : ℕ}
     (E : Matrix (Fin m) α ℂ) (A : MPTensor α (Fin D)) (L : ℕ) :
     groundSpace (rotatePhysical E A) L =
       (groundSpace A L).map (Matrix.toLin' (Matrix.piKronecker fun _ : Fin L => E)) := by
@@ -50,7 +50,7 @@ theorem groundSpace_rotatePhysical_rectangular {d m D : ℕ}
 /-- Hilbert-space form of the boundary-space image identity for a
 rectangular physical map. Source context: arXiv:1010.3732,
 Section II.F.2, equation eq:1d-sym:jointsym. -/
-theorem map_groundSpace_rotatePhysical_rectangular {d m D : ℕ}
+theorem map_groundSpace_rotatePhysical_rectangular {α : Type*} [Fintype α] [DecidableEq α] {m D : ℕ}
     (E : Matrix (Fin m) α ℂ) (A : MPTensor α (Fin D)) (L : ℕ) :
     ((groundSpace (rotatePhysical E A) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
       ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map (Matrix.toEuclideanLin
@@ -62,7 +62,7 @@ theorem map_groundSpace_rotatePhysical_rectangular {d m D : ℕ}
 /-- The canonical parent of a physically embedded tensor is the complement
 of the isometric image of its boundary-space projection.
 Source context: arXiv:1010.3732, Section II.F.2, equation eq:1d-sym:jointsym. -/
-theorem toEuclideanLin_toMatrix'_parentInteraction_rotatePhysical_isometry {d m D : ℕ}
+theorem toEuclideanLin_toMatrix'_parentInteraction_rotatePhysical_isometry {α : Type*} [Fintype α] [DecidableEq α] {m D : ℕ}
     (E : Matrix (Fin m) α ℂ) (hE : Eᴴ * E = 1)
     (A : MPTensor α (Fin D)) (L : ℕ) :
     let T := Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L => E)
@@ -102,7 +102,7 @@ theorem toEuclideanLin_toMatrix'_parentInteraction_rotatePhysical_isometry {d m 
 /-- **The embedded canonical parent** consists of the transported parent and the projection
 onto unused physical states. Source context: arXiv:1010.3732, Section II.F.2,
 equation eq:1d-sym:jointsym. -/
-theorem parentInteraction_matrix_rotatePhysical_isometry {d m D : ℕ}
+theorem parentInteraction_matrix_rotatePhysical_isometry {α : Type*} [Fintype α] [DecidableEq α] {m D : ℕ}
     (E : Matrix (Fin m) α ℂ) (hE : Eᴴ * E = 1)
     (A : MPTensor α (Fin D)) (L : ℕ) :
     let T := Matrix.piKronecker fun _ : Fin L => E
@@ -124,7 +124,7 @@ theorem parentInteraction_matrix_rotatePhysical_isometry {d m D : ℕ}
 the embedded physical space. Source context: arXiv:1010.3732,
 Section II.F.2, equation eq:1d-sym:jointsym. -/
 theorem toEuclideanLin_toMatrix'_parentInteraction_rotatePhysical_isometry_apply_of_adjoint_eq_zero
-    {d m D : ℕ} (E : Matrix (Fin m) α ℂ) (hE : Eᴴ * E = 1)
+    {α : Type*} [Fintype α] [DecidableEq α] {m D : ℕ} (E : Matrix (Fin m) α ℂ) (hE : Eᴴ * E = 1)
     (A : MPTensor α (Fin D)) (L : ℕ) (v : EuclideanSpace ℂ (Cfg m L))
     (hv : (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L => E)).adjoint v = 0) :
     Matrix.toEuclideanLin (LinearMap.toMatrix' (parentInteraction (rotatePhysical E A) L)) v =

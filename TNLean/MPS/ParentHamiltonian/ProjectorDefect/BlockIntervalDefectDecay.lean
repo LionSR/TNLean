@@ -54,7 +54,7 @@ section
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator
 
 namespace MPSTensor
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ℕ} {D : ι → ℕ}
+variable {ι : Type*} [Fintype ι] [DecidableEq ι] {D : ι → ℕ}
 
 /-- The physical interval comparison underlying Nachtergaele,
 arXiv:cond-mat/9410110, Lemma `commutation` (ii), lines 2533--2589.
@@ -149,7 +149,7 @@ private theorem norm_projector_defect_adjoint
 
 namespace MPSTensor
 
-variable {ι : Type*} [Finite ι] {d : ℕ} {D : ι → ℕ}
+variable {ι : Type*} [Finite ι] {D : ι → ℕ}
 
 /-- Uniform decay of the pairwise overlaps and the individual-block errors
 implies uniform decay of the joint projector error. This is the last
@@ -213,7 +213,7 @@ open scoped Topology ComplexOrder
 
 namespace MPSTensor
 
-variable {ι : Type*} [Finite ι] {d : ℕ} {D : ι → ℕ} [∀ i, NeZero (D i)]
+variable {ι : Type*} [Finite ι] {D : ι → ℕ} [∀ i, NeZero (D i)]
 
 /-- Uniform decay of the joint interval projector error for inequivalent
 primitive blocks. The block dimensions may differ. The right outer interval

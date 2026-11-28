@@ -142,7 +142,7 @@ spaces and are nonzero because the boundary maps are injective.
 
 Source: arXiv:2011.12127, Section IV.C, lines 2114--2129. -/
 theorem not_gaugePhaseEquiv_of_wordTupleSpanTop
-    {d r S : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
+    {r S : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (hSpan : WordTupleSpanTop A S)
     (i j : Fin r) (hij : i ≠ j) (h : dim j = dim i) :
     ¬ GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) (A j)) (A i) := by

@@ -61,7 +61,7 @@ the eventual ground-state degeneracy used in Beigi, J. Phys. A 45 (2012)
 025306, Section IV. Documented in
 `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
 theorem HasBNTSectorData.eventually_parentHamiltonian_groundSpace_finrank_eq
-    {d : ℕ} {P : SectorDecomposition α}
+    {P : SectorDecomposition α}
     (hBNT : HasBNTSectorData P)
     (hNNCPH : HasNNCPHGroundSpaces P.toTensor P.basis) :
     ∃ N₀ : ℕ, ∀ N : ℕ, ∀ hN : N₀ < N, haveI : NeZero N := ⟨Nat.ne_zero_of_lt hN⟩;

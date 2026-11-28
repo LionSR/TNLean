@@ -88,13 +88,13 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- Fix a suffix \(τ : Fin L → α\) and restrict a \(K+L\)-site state to its
 first \(K\) sites.  This is the left-sided analogue of \(tailRestrictₗ\). -/
-def prefixRestrictₗ {d K L : ℕ} (τ : Fin L → α) :
+def prefixRestrictₗ {K L : ℕ} (τ : Fin L → α) :
     NSiteSpace α (K + L) →ₗ[ℂ] NSiteSpace α K where
   toFun ψ := fun σ => ψ (Fin.append σ τ)
   map_add' ψ₁ ψ₂ := by ext σ; simp
   map_smul' c ψ := by ext σ; simp
 
-@[simp] theorem prefixRestrictₗ_apply {d K L : ℕ} (τ : Fin L → α)
+@[simp] theorem prefixRestrictₗ_apply {K L : ℕ} (τ : Fin L → α)
     (ψ : NSiteSpace α (K + L)) (σ : Fin K → α) :
     prefixRestrictₗ τ ψ σ = ψ (Fin.append σ τ) := rfl
 
@@ -353,7 +353,7 @@ Hilbert-space ground submodules used in the open-chain martingale condition
 with last-site restriction at \(\tau(0)\).  This is used to connect the left boundary map range
 (at \(L=1\)) to the open-chain left ground space defined by fixing the
 last site. -/
-lemma prefixRestrictₗ_one_eq_restrictLast {d K : ℕ} (τ : Fin 1 → α)
+lemma prefixRestrictₗ_one_eq_restrictLast {K : ℕ} (τ : Fin 1 → α)
     (ψ : NSiteSpace α (K + 1)) :
     prefixRestrictₗ τ ψ = restrictLast ψ (τ 0) := by
   ext σ

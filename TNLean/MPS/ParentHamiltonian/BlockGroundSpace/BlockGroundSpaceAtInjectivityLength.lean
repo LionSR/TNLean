@@ -54,7 +54,7 @@ namespace MPSTensor
 /-- Propagating adjacent boundary intertwiners around one full cycle gives
 commutation with every matrix word of that length. -/
 theorem boundary_commutes_evalWord_of_cyclic_intertwining
-    {d D N : ℕ} [NeZero N] (A : MPTensor α (Fin D))
+    {D N : ℕ} [NeZero N] (A : MPTensor α (Fin D))
     (Y : Fin N → Matrix (Fin D) (Fin D) ℂ) (s : Fin N)
     (hStep : ∀ i a, Y i * A a = A a * Y (s + i))
     (ω : Fin N → α) (i : Fin N) :

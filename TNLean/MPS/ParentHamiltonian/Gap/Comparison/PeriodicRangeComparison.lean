@@ -120,7 +120,7 @@ transfers to a prescribed range whose open-chain Hamiltonian on that longer inte
 full local MPS space as kernel. Each gap is stated above the kernel: every eigenvalue is `0` or
 at least the gap. -/
 theorem exists_hamiltonian_parentRingInteraction_gap_of_larger_range
-    {d D R W : ℕ} (A : MPTensor α (Fin D)) (hR : 0 < R) (hRW : 2 * R ≤ W)
+    {D R W : ℕ} (A : MPTensor α (Fin D)) (hR : 0 < R) (hRW : 2 * R ≤ W)
     (hker : LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A R W).hamiltonian) =
       ((groundSpace A W).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
     {γ : ℝ} (hγ : 0 < γ)

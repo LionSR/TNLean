@@ -80,7 +80,7 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Lemma disjoint,
 lines 1744--1820, combined with Lemma overlapestimate, lines 2109--2175.
 The primitive faithful generating data and their inequivalence are supplied. -/
 theorem eventually_map_groundSpace_iSupIndep_of_primitive
-    {d : ℕ} {ι : Type*} [Finite ι] {dim : ι → ℕ} [∀ j, NeZero (dim j)]
+    {ι : Type*} [Finite ι] {dim : ι → ℕ} [∀ j, NeZero (dim j)]
     (B : ∀ j, MPTensor α (Fin (dim j)))
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)

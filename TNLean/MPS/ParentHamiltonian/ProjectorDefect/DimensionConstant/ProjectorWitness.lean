@@ -38,7 +38,7 @@ namespace MPSTensor
 /-- A multiplier on the prefix spectator sites is absorbed into the boundary
 matrix of the tail interval. -/
 theorem marked_groundSpaceMap_mem_tailBoundaryRange
-    {d D : ℕ} (A : MPTensor α (Fin D)) (K L : ℕ)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (A : MPTensor α (Fin D)) (K L : ℕ)
     (X : Matrix (Fin D) (Fin D) ℂ) (u : (Fin K → α) → ℂ) :
     WithLp.toLp 2 (fun σ : (Fin (K + L) → α) ↦
       u (σ ∘ Fin.castAdd L) * groundSpaceMap A (K + L) X σ) ∈
@@ -59,7 +59,7 @@ theorem marked_groundSpaceMap_mem_tailBoundaryRange
 /-- A multiplier on the suffix spectator sites is absorbed into the boundary
 matrix of the left interval. -/
 theorem marked_groundSpaceMap_mem_leftBoundaryRange
-    {d D : ℕ} (A : MPTensor α (Fin D)) (K L : ℕ)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (A : MPTensor α (Fin D)) (K L : ℕ)
     (X : Matrix (Fin D) (Fin D) ℂ) (u : (Fin L → α) → ℂ) :
     WithLp.toLp 2 (fun σ : (Fin (K + L) → α) ↦
       u (σ ∘ Fin.natAdd K) * groundSpaceMap A (K + L) X σ) ∈

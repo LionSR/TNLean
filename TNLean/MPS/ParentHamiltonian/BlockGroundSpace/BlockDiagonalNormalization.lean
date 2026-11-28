@@ -44,7 +44,7 @@ open scoped ComplexOrder
 
 namespace MPSTensor
 
-variable {ι : Type*} {d : ℕ} {D : ι → ℕ} [∀ i, NeZero (D i)]
+variable {ι : Type*} {D : ι → ℕ} [∀ i, NeZero (D i)]
 
 /-- A family of pairwise inequivalent normal tensors admits normalized primitive
 representatives with the same local ground spaces and the same inequivalence.
@@ -147,7 +147,7 @@ pairwise inequivalence, and every periodic parent Hamiltonian of the block sum.
 This retains the C1 length used in PGVWC07, arXiv:quant-ph/0608197,
 Theorem 12, lines 1424--1458. -/
 theorem exists_hasComplementaryFixedPointGap_family_hamiltonian_eq_of_common_isNBlkInjective
-    {d r L₀ : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
+    {r L₀ : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) (hL₀ : 0 < L₀)
     (hBlk : ∀ j, Kraus.IsNBlkInjective (A j) L₀)

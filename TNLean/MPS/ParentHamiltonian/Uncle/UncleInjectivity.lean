@@ -62,7 +62,7 @@ The full one-site perturbation span supplies identity coefficients; their
 contraction with the first uncle leg recovers the full one-site family.
 The algebraic implication needs no separate block-injectivity or positive
 dimension assumption. -/
-theorem isInjective_uncleTensor_of_isInjective_perturbation {d a b : ℕ}
+theorem isInjective_uncleTensor_of_isInjective_perturbation {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
@@ -104,7 +104,7 @@ input of the existing two-site uncle interaction limit. Source:
 arXiv:1210.6613, Lemma "lemma:inj-perturbation" and Theorem
 "thm:unclehamiltonian", lines 910–1016. -/
 theorem tendsto_toMatrix'_parentInteraction_twoBlockPerturbation_of_isInjective_perturbation
-    {d a b : ℕ} (A P : MPTensor α (Fin a)) (B Q : MPTensor α (Fin b))
+    {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ} (A P : MPTensor α (Fin a)) (B Q : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
     (hPert : Kraus.IsInjective (fun i ↦ uncleBlockMatrix (A i) (R i) (L i) (B i))) :
@@ -119,7 +119,7 @@ limit at each fixed periodic length. Source: arXiv:1210.6613,
 Lemma "lemma:inj-perturbation" and Theorem "thm:unclehamiltonian",
 lines 910–1016. -/
 theorem tendsto_hamiltonian_parentRingInteraction_twoBlockPerturbation_of_isInjective_perturbation
-    {d a b : ℕ} (A P : MPTensor α (Fin a)) (B Q : MPTensor α (Fin b))
+    {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ} (A P : MPTensor α (Fin a)) (B Q : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
     (hPert : Kraus.IsInjective (fun i ↦ uncleBlockMatrix (A i) (R i) (L i) (B i)))

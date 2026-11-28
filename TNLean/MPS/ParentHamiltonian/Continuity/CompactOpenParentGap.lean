@@ -214,7 +214,7 @@ is `0` or at least the gap. Nonzero weights need not be continuous.
 Source: arXiv:1010.3732, Appendix A; Nachtergaele,
 arXiv:cond-mat/9410110, Theorem 1.2 and Section 6. -/
 theorem exists_uniform_block_openParentInteraction_gap_of_compact
-    {X : Type*} [TopologicalSpace X] {d r : ℕ} {dim : Fin r → ℕ}
+    {X : Type*} [TopologicalSpace X] {r : ℕ} {dim : Fin r → ℕ}
     [Nonempty α] [∀ j, NeZero (dim j)]
     (μ : X → Fin r → ℂ) (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x => A x j)
@@ -246,7 +246,7 @@ length is derived from the dimensions. Source: arXiv:1606.00608, lines
 317--345; arXiv:1010.3732, Appendix A; Nachtergaele,
 arXiv:cond-mat/9410110, Theorem 1.2 and Section 6. -/
 theorem exists_uniform_block_openParentInteraction_gap_of_compact_isNormalTensor
-    {X : Type*} [TopologicalSpace X] {d r : ℕ} {dim : Fin r → ℕ}
+    {X : Type*} [TopologicalSpace X] {r : ℕ} {dim : Fin r → ℕ}
     [Nonempty α]
     (μ : X → Fin r → ℂ) (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x => A x j)

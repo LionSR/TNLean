@@ -265,7 +265,7 @@ open scoped Topology Matrix ComplexOrder
 
 namespace MPSTensor
 
-variable {ι : Type*} [Finite ι] {d : ℕ} {D : ι → ℕ} [∀ i, NeZero (D i)]
+variable {ι : Type*} [Finite ι] {D : ι → ℕ} [∀ i, NeZero (D i)]
 
 /-- A sector-centered interior observable has vanishing compression into the
 full joint ground space of finitely many inequivalent primitive sectors.

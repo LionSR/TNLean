@@ -45,7 +45,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- Suffix restriction: fixing a prefix \(u\) and keeping the last
 \(L\) sites of a state on \(K + L\) sites. -/
-def tailRestrictₗ {d K L : ℕ} (u : Fin K → α) :
+def tailRestrictₗ {K L : ℕ} (u : Fin K → α) :
     NSiteSpace α (K + L) →ₗ[ℂ] NSiteSpace α L where
   toFun ψ := fun σ => ψ (Fin.append u σ)
   map_add' ψ₁ ψ₂ := by
@@ -55,14 +55,14 @@ def tailRestrictₗ {d K L : ℕ} (u : Fin K → α) :
     ext σ
     simp
 
-@[simp] theorem tailRestrictₗ_apply {d K L : ℕ} (u : Fin K → α)
+@[simp] theorem tailRestrictₗ_apply {K L : ℕ} (u : Fin K → α)
     (ψ : NSiteSpace α (K + L)) (σ : Fin L → α) :
     tailRestrictₗ u ψ σ = ψ (Fin.append u σ) :=
   rfl
 
 /-- Restricting the last site after fixing a prefix is the same as first
 restricting the last site and then fixing the prefix. -/
-@[simp] theorem tailRestrictₗ_restrictLast {d K L : ℕ} (u : Fin K → α)
+@[simp] theorem tailRestrictₗ_restrictLast {K L : ℕ} (u : Fin K → α)
     (ψ : NSiteSpace α (K + L + 1)) (j : α) :
     restrictLast (tailRestrictₗ u ψ) j = tailRestrictₗ u (restrictLast ψ j) := by
   ext σ

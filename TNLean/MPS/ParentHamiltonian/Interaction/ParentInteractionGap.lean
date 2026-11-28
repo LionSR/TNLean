@@ -81,7 +81,7 @@ over every ring: its Hamiltonian is bounded below and above by multiples of the 
 the canonical parent interaction. Source: CPGSV21, Section IV.C,
 arXiv:2011.12127, lines 2170--2172. -/
 theorem IsParentInteraction.exists_pos_periodic_comparison
-    {d D R : ℕ} {A : MPTensor α (Fin D)} {h : Matrix (Fin R → α) (Fin R → α) ℂ}
+    {D R : ℕ} {A : MPTensor α (Fin D)} {h : Matrix (Fin R → α) (Fin R → α) ℂ}
     (hh : IsParentInteraction A R (Matrix.toEuclideanLin h)) :
     ∃ κ C : ℝ, 0 < κ ∧ 0 < C ∧ ∀ (N : ℕ) [NeZero N],
       (κ : ℂ) • (parentRingInteraction A R N).hamiltonian ≤
@@ -102,7 +102,7 @@ interaction: every eigenvalue other than zero of its Hamiltonian on a ring is at
 constant that may depend on the interaction but not on the volume.
 Source: CPGSV21, Section IV.C, lines 2170--2172 and 2183--2187. -/
 theorem IsParentInteraction.exists_uniform_gap_of_canonical_gap
-    {d D R : ℕ} {A : MPTensor α (Fin D)} {h : Matrix (Fin R → α) (Fin R → α) ℂ}
+    {D R : ℕ} {A : MPTensor α (Fin D)} {h : Matrix (Fin R → α) (Fin R → α) ℂ}
     (hh : IsParentInteraction A R (Matrix.toEuclideanLin h)) {γ : ℝ} (hγ : 0 < γ)
     (hGap : ∀ (N : ℕ) [NeZero N], ∀ μ : ℂ, Module.End.HasEigenvalue
       (Matrix.toEuclideanLin (parentRingInteraction A R N).hamiltonian) μ →
@@ -123,7 +123,7 @@ gap on the rings at the supplied simultaneous injectivity range plus one.
 Source: CPGSV21, Section IV.C, lines 2114--2129 and 2170--2187. -/
 theorem
     _root_.MPTensor.CPSVCanonicalFormData.exists_parentInteraction_uniform_gap_of_wordTupleSpanTop
-    {d D : ℕ} [Nonempty α] {A : MPTensor α (Fin D)}
+    {D : ℕ} [Nonempty α] {A : MPTensor α (Fin D)}
     (data : CPSVCanonicalFormData A) {S R : ℕ} (hS : 0 < S)
     (hSpan : WordTupleSpanTop
       (fun j ↦ data.blocks (data.representativeIndex j)) S)
@@ -142,7 +142,7 @@ positive parent interaction at every admissible simultaneous injectivity range.
 Source: CPGSV21, Section IV.C, lines 2114--2129 and 2170--2187. -/
 theorem
     _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_parentInteraction_uniform_gap_of_wordTupleSpanTop
-    {d D : ℕ} [Nonempty α] {A : MPTensor α (Fin D)} (hA : IsCPSVCanonicalForm A) :
+    {D : ℕ} [Nonempty α] {A : MPTensor α (Fin D)} (hA : IsCPSVCanonicalForm A) :
     ∃ (g : ℕ) (dim : Fin g → ℕ) (B : (j : Fin g) → MPTensor α (Fin (dim j))),
       IsCPSVBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩) ∧
       ∀ {S R : ℕ}, 0 < S → WordTupleSpanTop B S → S + 1 ≤ R →

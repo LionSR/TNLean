@@ -51,7 +51,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- The linear equivalence between `NSiteSpace α M` and `NSiteSpace α N`
 induced by a proof \(h : M = N\), reindexing configurations via `Fin.cast`. -/
-def reindexSites {d : ℕ} {M N : ℕ} (h : M = N) :
+def reindexSites {M N : ℕ} (h : M = N) :
     NSiteSpace α M ≃ₗ[ℂ] NSiteSpace α N :=
   LinearEquiv.funCongrLeft ℂ ℂ
     (Equiv.arrowCongr (finCongr h.symm) (Equiv.refl α))

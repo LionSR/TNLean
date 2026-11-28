@@ -28,7 +28,7 @@ open scoped Topology
 /-- The periodic MPS vector, viewed in the Euclidean configuration Hilbert
 space, varies continuously with a continuous tensor family. -/
 theorem continuous_mpvES_family
-    {X : Type*} [TopologicalSpace X] {d D : ℕ}
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
     (A : X → MPTensor α (Fin D)) (hA : Continuous A) (N : ℕ) :
     Continuous fun x =>
       (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv (A x)) := by
@@ -42,14 +42,14 @@ theorem continuous_mpvES_family
   rfl
 
 /-- The MPS vector is the range of the scalar-to-state map. -/
-noncomputable def periodicMpvLineMap {d D : ℕ} (A : MPTensor α (Fin D)) (N : ℕ) :
+noncomputable def periodicMpvLineMap {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (A : MPTensor α (Fin D)) (N : ℕ) :
     ℂ →L[ℂ] EuclideanSpace ℂ (Fin N → α) :=
   (1 : ℂ →L[ℂ] ℂ).smulRight
     ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv A))
 
 /-- The scalar-to-state map varies continuously with the tensor. -/
 theorem continuous_periodicMpvLineMap_family
-    {X : Type*} [TopologicalSpace X] {d D : ℕ}
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
     (A : X → MPTensor α (Fin D)) (hA : Continuous A) (N : ℕ) :
     Continuous fun x => periodicMpvLineMap (A x) N := by
   exact (ContinuousLinearMap.smulRightL ℂ ℂ (EuclideanSpace ℂ (Fin N → α))
@@ -57,7 +57,7 @@ theorem continuous_periodicMpvLineMap_family
 
 /-- The line spanned by the periodic vector is nonzero when the scalar-to-state map is
 injective. -/
-theorem range_periodicMpvLineMap_ne_bot {d D N : ℕ} {A : MPTensor α (Fin D)}
+theorem range_periodicMpvLineMap_ne_bot {α : Type*} [Fintype α] [DecidableEq α] {D N : ℕ} {A : MPTensor α (Fin D)}
     (h : Function.Injective (periodicMpvLineMap A N)) :
     (periodicMpvLineMap A N).range ≠ ⊥ := by
   intro hbot
@@ -68,7 +68,7 @@ theorem range_periodicMpvLineMap_ne_bot {d D N : ℕ} {A : MPTensor α (Fin D)}
 /-- One-site injectivity makes the scalar-to-state map injective at every
 periodic length at least two. -/
 theorem periodicMpvLineMap_injective_of_isInjective
-    {d D N : ℕ} [NeZero D] (A : MPTensor α (Fin D))
+    {α : Type*} [Fintype α] [DecidableEq α] {D N : ℕ} [NeZero D] (A : MPTensor α (Fin D))
     (hA : Kraus.IsInjective A) (hN : 2 ≤ N) :
     Function.Injective (periodicMpvLineMap A N) := by
   have hψ : (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv A) ≠ 0 := by
@@ -91,7 +91,7 @@ theorem periodicMpvLineMap_injective_of_isInjective
 the range of the scalar-to-state map when the tensor is one-site injective and the chain has at
 least two sites. -/
 theorem ker_hamiltonian_parentRingInteraction_two_eq_range_periodicMpvLineMap
-    {d D N : ℕ} [NeZero D] (A : MPTensor α (Fin D))
+    {α : Type*} [Fintype α] [DecidableEq α] {D N : ℕ} [NeZero D] (A : MPTensor α (Fin D))
     (hA : Kraus.IsInjective A) (hN : 2 ≤ N) :
     haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker (Matrix.toEuclideanLin (parentRingInteraction A 2 N).hamiltonian) =
@@ -114,7 +114,7 @@ theorem ker_hamiltonian_parentRingInteraction_two_eq_range_periodicMpvLineMap
 parent interaction on every ring of at least two sites: the periodic vector is a nonzero
 zero-energy vector. -/
 theorem groundSpace_hamiltonian_parentRingInteraction_two_ne_bot
-    {d D N : ℕ} [NeZero D] (A : MPTensor α (Fin D))
+    {α : Type*} [Fintype α] [DecidableEq α] {D N : ℕ} [NeZero D] (A : MPTensor α (Fin D))
     (hA : Kraus.IsInjective A) (hN : 2 ≤ N) :
     haveI : NeZero N := ⟨by omega⟩;
     ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0 ≠ ⊥ := by
@@ -127,7 +127,7 @@ theorem groundSpace_hamiltonian_parentRingInteraction_two_ne_bot
 Hamiltonian of the two-site parent interaction on the ring is continuous along a continuous
 family of one-site injective tensors. -/
 theorem continuous_hamiltonian_parentRingInteraction_two_kernelProjection_family
-    {X : Type*} [TopologicalSpace X] {d D : ℕ} [NeZero D]
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} [NeZero D]
     (A : X → MPTensor α (Fin D)) (hA : Continuous A)
     (hInj : ∀ x, Kraus.IsInjective (A x)) {N : ℕ} (hN : 2 ≤ N) :
     haveI : NeZero N := ⟨by omega⟩;
@@ -159,7 +159,7 @@ injective tensors has one positive gap for the Hamiltonian of the two-site paren
 the ring: every member is gapped above its zero ground energy. The bound may depend on the
 length. Source: arXiv:1010.3732, Appendix A. -/
 theorem exists_uniform_hamiltonian_parentRingInteraction_two_gap_fixed_volume
-    {X : Type*} [TopologicalSpace X] {d D : ℕ} [NeZero D]
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} [NeZero D]
     (A : X → MPTensor α (Fin D)) (hA : Continuous A)
     (hInj : ∀ x, Kraus.IsInjective (A x)) {S : Set X} (hS : IsCompact S)
     {N : ℕ} (hN : 2 ≤ N) :
