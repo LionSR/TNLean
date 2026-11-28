@@ -90,7 +90,7 @@ private theorem mem_natAdd_word_range_iff (σ : Cfg (a + b) M) :
 extensions of its actual coefficient restrictions, without scalar or dimension
 factors. The positive chain length makes the two word images disjoint.
 Source: physical-sector assembly for SPWC10, Theorem 5, lines 850--880. -/
-theorem physical_sum_state_decomposition (hM : 0 < M) (ψ : MPVSpace (a + b) M)
+theorem physical_sum_state_decomposition (hM : 0 < M) (ψ : MPVSpace (Fin (a + b)) M)
     (hψ : ∀ (σ : Cfg (a + b) M) (i j : Fin M),
       (σ i).val < a → a ≤ (σ j).val → ψ σ = 0) :
     ψ = Function.Embedding.euclideanExtendByZero
@@ -152,7 +152,7 @@ rather than supplied.
 Source: physical-sector assembly for SPWC10, Theorem 5, lines 850--880. -/
 theorem physical_sum_state_decomposition_of_translationInvariant_projector_eq_zero
     {R : ℕ} (S : Submodule ℂ (MPVSpace (Fin a) R)) (T : Submodule ℂ (MPVSpace (Fin b) R))
-    (hR : 2 ≤ R) (hRM : R ≤ M) (ψ : MPVSpace (a + b) M)
+    (hR : 2 ≤ R) (hRM : R ≤ M) (ψ : MPVSpace (Fin (a + b)) M)
     (hzero : haveI : NeZero M := ⟨by omega⟩;
       Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M
       (Matrix.toEuclideanLin.symm
