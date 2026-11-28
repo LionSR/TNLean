@@ -88,7 +88,7 @@ It also contains the following results.
 * `MPSTensor.IsPeriodic.exists_powered_cyclic_primitive_sector_resolution`,
   `MPSTensor.exists_commonBlock_primitive_sector_resolution_of_isPeriodic`: primitive
   sector resolutions of periodic tensors at a common blocking length, from
-  `Kraus.HasComplementaryFixedPointGap.blockTensor` and `.reindexPhysical`.
+  `Kraus.HasComplementaryFixedPointGap.block` and `.reindexPhysical`.
 -/
 
 open MPTensor
@@ -139,6 +139,14 @@ local notation "𝔅[" A ", " L "]" =>
 namespace MPSTensor
 variable {d D m : ℕ}
 
+/-- A word in the numbered blocked alphabet evaluates to the flattened word. -/
+private theorem evalWord_numberedBlock {E : ℕ} (A : MPSTensor d E) (m : ℕ)
+    (w : List (Fin (blockPhysDim d m))) :
+    Kraus.evalWord (𝔅[A, m]) w = Kraus.evalWord A (Kraus.flattenBlockedWord d m w) := by
+  rw [Kraus.evalWord_reindexPhysical, Kraus.evalWord_block, Kraus.flattenBlockedWord,
+    List.flatMap_def, List.map_map]
+  rfl
+
 private theorem powered_cyclic_intertwine
     {E : ℕ} (A : MPSTensor d D) (B : MPSTensor (blockPhysDim d m) E)
     (V : Matrix (Fin D) (Fin E) ℂ)
@@ -146,13 +154,11 @@ private theorem powered_cyclic_intertwine
     (i : Fin (blockPhysDim d (m * q))) :
     𝔅[A, (m * q)] i * V =
       V * Kraus.reindexPhysical (directIteratedBlockEquiv d m q) (𝔅[B, q]) i := by
-  let e := directIteratedBlockEquiv d m q
   have h := Kraus.evalWord_intertwine (𝔅[A, m]) B V hInt
-    (Kraus.wordOfBlock (blockPhysDim d m) q (e i))
-  change 𝔅[(blockTensor A m), q] (e i) * V = V * 𝔅[B, q] (e i) at h
-  rw [blockTensor_blockTensor_apply] at h
-  have he : iteratedBlockIndex d m q (e i) = i := e.symm_apply_apply i
-  simpa only [he, Kraus.reindexPhysical, e] using h
+    (Kraus.wordOfBlock (blockPhysDim d m) q (directIteratedBlockEquiv d m q i))
+  rw [evalWord_numberedBlock, flattenBlockedWord_wordOfBlock_directIteratedBlockEquiv] at h
+  simpa only [Kraus.reindexPhysical, Kraus.block_apply, Kraus.wordOfBlock,
+    Kraus.decodeBlockEquiv_apply] using h
 
 private theorem powered_cyclic_cointertwine
     {E : ℕ} (A : MPSTensor d D) (B : MPSTensor (blockPhysDim d m) E)
@@ -161,13 +167,11 @@ private theorem powered_cyclic_cointertwine
     (i : Fin (blockPhysDim d (m * q))) :
     Vᴴ * 𝔅[A, (m * q)] i =
       Kraus.reindexPhysical (directIteratedBlockEquiv d m q) (𝔅[B, q]) i * Vᴴ := by
-  let e := directIteratedBlockEquiv d m q
   have h := Kraus.evalWord_intertwine B (𝔅[A, m]) Vᴴ (fun i => (hInt i).symm)
-    (Kraus.wordOfBlock (blockPhysDim d m) q (e i))
-  change 𝔅[B, q] (e i) * Vᴴ = Vᴴ * 𝔅[(blockTensor A m), q] (e i) at h
-  rw [blockTensor_blockTensor_apply] at h
-  have he : iteratedBlockIndex d m q (e i) = i := e.symm_apply_apply i
-  simpa only [he, Kraus.reindexPhysical, e] using h.symm
+    (Kraus.wordOfBlock (blockPhysDim d m) q (directIteratedBlockEquiv d m q i))
+  rw [evalWord_numberedBlock, flattenBlockedWord_wordOfBlock_directIteratedBlockEquiv] at h
+  simpa only [Kraus.reindexPhysical, Kraus.block_apply, Kraus.wordOfBlock,
+    Kraus.decodeBlockEquiv_apply] using h.symm
 
 /-- A common positive multiple of the period retains the literal cyclic
 isometries and gives pairwise inequivalent primitive sectors with the same
@@ -204,7 +208,7 @@ theorem IsPeriodic.exists_powered_cyclic_primitive_sector_resolution
   let C : (j : Fin m) → MPSTensor (blockPhysDim d (m * q)) (dim j) := fun j =>
     Kraus.reindexPhysical (directIteratedBlockEquiv d m q) (𝔅[(B j), q])
   have hC (j : Fin m) : Kraus.HasComplementaryFixedPointGap (C j) (ρ j) :=
-    ((hP j).blockTensor (hρ j) hq).reindexPhysical (directIteratedBlockEquiv d m q)
+    (((hP j).block (hρ j) hq).reindexPhysical _).reindexPhysical (directIteratedBlockEquiv d m q)
   have hOne (j : Fin m) : IsPeriodic 1 (B j) :=
     (IsPeriodic.one_iff_primitive (B j)).2
       ⟨(hP j).isIrreducibleFamily_of_posDef (hρ j), (hP j).norm, (hP j).isPrimitive⟩
@@ -224,7 +228,7 @@ theorem IsPeriodic.exists_powered_cyclic_primitive_sector_resolution
       exact hDistinct j k hjk e' (by simpa only [eqRec_eq_cast] using h)
     have hNo := (hOne k).not_gaugePhaseEquiv_of_primitive_corners (hOne j)
       hSepOriginal hq (𝔅[(B k), q]) (𝔅[(B j), q]) 1 1
-      ((hP k).blockTensor (hρ k) hq) (hρ k) (by simp) (by simp)
+      (((hP k).block (hρ k) hq).reindexPhysical _) (hρ k) (by simp) (by simp)
       (fun i => by simp) (fun i => by simp) e
     exact hNo (by simpa only [eqRec_eq_cast] using hBlocked)
   exact ⟨dim, hdim, C, P, V, ρ, hC, hρ, hSep, hProj, hSum, hShift, hIso, hV,

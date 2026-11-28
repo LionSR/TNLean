@@ -34,7 +34,7 @@ open scoped Matrix
 
 namespace MPSTensor
 
-variable {s d n : ℕ}
+variable {α : Type*} [Fintype α] {s d n : ℕ}
 
 /-- A positive-length local MPS space is invariant under an exact rectangular
 coisometric reconstruction.
@@ -46,13 +46,13 @@ This is a derived transport lemma, not a theorem stated in
 arXiv:1606.00608. Its hypotheses abstract the exact reconstruction used by
 the canonical-form data. -/
 theorem groundSpace_eq_of_coisometry_reconstruction
-    {A : MPSTensor s d} {C : MPSTensor s n}
-    (U : Matrix (Fin n) α ℂ)
+    {A : MPTensor α (Fin d)} {C : MPTensor α (Fin n)}
+    (U : Matrix (Fin n) (Fin d) ℂ)
     (hU : U * Uᴴ = 1)
     (hReconstruct : ∀ i, A i = Uᴴ * C i * U)
     {L : ℕ} (hL : 0 < L) :
     groundSpace A L = groundSpace C L := by
-  have hMap (X : Matrix α α ℂ) :
+  have hMap (X : Matrix (Fin d) (Fin d) ℂ) :
       groundSpaceMap A L X = groundSpaceMap C L (U * X * Uᴴ) := by
     ext σ
     rw [groundSpaceMap_apply, groundSpaceMap_apply]
@@ -74,7 +74,7 @@ theorem groundSpace_eq_of_coisometry_reconstruction
     simp only [← Matrix.mul_assoc, hU, Matrix.one_mul]
     rw [Matrix.mul_assoc, hU, Matrix.mul_one]
 
-private theorem groundSpace_blockTensor_cast_dim
+private theorem groundSpace_block_cast_dim
     {D₁ D₂ : ℕ} (h : D₁ = D₂) (A : MPSTensor s D₁) (p L : ℕ) :
     groundSpace
         (Kraus.block (cast (congr_arg (MPSTensor s) h) A) p) L =
@@ -90,7 +90,7 @@ change this sum.
 This is derived from the literal direct-sum canonical form at
 arXiv:1606.00608, equation `II_CF1`, lines 237--244, and the phase-gauge BNT
 regrouping in equations `eq:II_ABasicTensors` and `decBSV`, lines 265--301. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_blockTensor_eq_iSup_representatives
+theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_block_eq_iSup_representatives
     {A : MPSTensor s d} (data : CPSVCanonicalFormData A)
     (ref : data.BNTRefinement) {p L : ℕ} (hp : 0 < p) (hL : 0 < L) :
     groundSpace (Kraus.block A p) L =
@@ -119,7 +119,7 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_blockTensor_eq_iSup_re
     calc
       groundSpace (Kraus.block (data.blocks k) p) L =
           groundSpace (Kraus.block (ref.regroupedBlocks k) p) L :=
-        (hGauge.blockTensor p).groundSpace_eq L |>.symm
+        (hGauge.block p).groundSpace_eq L |>.symm
       _ = groundSpace
           ((ref.copyPhase k ^ p) •
             Kraus.block
@@ -134,7 +134,7 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_blockTensor_eq_iSup_re
       _ = groundSpace
           (Kraus.block
             (data.blocks (data.representativeIndex (data.classCopy k).1)) p) L :=
-        groundSpace_blockTensor_cast_dim (ref.copyDimEq k) _ p L
+        groundSpace_block_cast_dim (ref.copyDimEq k) _ p L
   have hCopies :
       (⨆ k : Fin data.r, groundSpace (Kraus.block (data.blocks k) p) L) =
         ⨆ j : Fin data.phaseClasses.g,
@@ -156,11 +156,11 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_blockTensor_eq_iSup_re
       rw [← hkRep, hCopy k, hkClass]
       exact le_iSup (fun k : Fin data.r ↦
         groundSpace (Kraus.block (data.blocks k) p) L) k
-  let blocked := data.blockTensor p hp
+  let blocked := data.block p hp
   calc
     groundSpace (Kraus.block A p) L =
         groundSpace
-          (toTensorFromBlocks (α := Fin (blockPhysDim s p)) blocked.weights blocked.blocks) L :=
+          (toTensorFromBlocks (α := Fin p → Fin s) blocked.weights blocked.blocks) L :=
       groundSpace_eq_of_coisometry_reconstruction blocked.ambient_coisometry
         blocked.coisometric blocked.reconstruct hL
     _ = ⨆ k : Fin data.r, groundSpace (Kraus.block (data.blocks k) p) L := by

@@ -47,23 +47,6 @@ namespace MPSTensor
 variable {α : Type*} [Fintype α] {D_A D_B : ℕ}
 
 omit [Fintype α] in
-/-- Source-faithful assembly after choosing a positive blocking at which the
-target is injective.  The arbitrary unblocked tail in the open contraction is
-what returns the final relation to the original physical scale.
-
-Source: arXiv:1706.07329v2, proof of Proposition 20,
-`cornerproblem.tex` lines 3815--3938. -/
-private theorem sameMPV₂Pos_block (A : MPTensor α (Fin D_A)) (B : MPTensor α (Fin D_B))
-    (hSame : SameMPV₂Pos B A) (p : ℕ) (hp : 0 < p) :
-    SameMPV₂Pos (Kraus.block B p) (Kraus.block A p) := by
-  intro N hN σ
-  simp only [mpv_eq, coeff_eq, Kraus.evalWord_block]
-  refine hSame.trace_evalWord _ (List.ne_nil_of_length_pos ?_)
-  simp only [List.length_flatMap, List.map_ofFn, List.length_ofFn, Function.comp_def,
-    List.sum_ofFn, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
-  exact Nat.mul_pos hN hp
-
-omit [Fintype α] in
 private theorem exists_isReduction_of_block_isInjective_of_sameMPV₂Pos [Finite α]
     [NeZero D_A] (A : MPTensor α (Fin D_A)) (B : MPTensor α (Fin D_B))
     (hSame : SameMPV₂Pos B A) (p : ℕ) (hp : 0 < p)
@@ -83,7 +66,7 @@ private theorem exists_isReduction_of_block_isInjective_of_sameMPV₂Pos [Finite
   have hNS : Commute N S :=
     Algebra.commute_of_mem_adjoin_singleton_of_commute hSmem hfN.symm
   have hSameBlock : SameMPV₂Pos Bₚ Aₚ := by
-    exact sameMPV₂Pos_block A B hSame p hp
+    exact sameMPV₂Pos_block B A hSame p hp
   have hTraceS (k : ℕ) (hk : 0 < k) :
       LinearMap.trace ℂ _ (S ^ k) = (D_A : ℂ) ^ k := by
     calc

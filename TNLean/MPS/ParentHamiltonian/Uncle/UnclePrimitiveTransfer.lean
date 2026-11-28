@@ -10,6 +10,7 @@ import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Kraus.Injectivity
 import QICLean.Kraus.Transfer
+import QICLean.Kraus.BlockingTransfer
 import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
@@ -66,6 +67,16 @@ theorem uncleTransfer_isPrimitive_of_injective_unital [NeZero D]
     (A : MPTensor α (Fin D)) (hA : Kraus.IsInjective A) (hU : Kraus.mapLM A 1 = 1) :
     _root_.IsPrimitive (Kraus.mapLM A) := by
   classical
+  -- The Wielandt primitivity criterion is stated on a numbered alphabet.
+  have hmap : Kraus.mapLM (Kraus.reindexPhysical (Fintype.equivFin α).symm A) = Kraus.mapLM A :=
+    Kraus.transferMap_reindexPhysical_equiv _ A
+  rw [← hmap]
+  rw [← hmap] at hU
+  replace hA : Kraus.IsInjective (Kraus.reindexPhysical (Fintype.equivFin α).symm A) := by
+    have hRange : Set.range (Kraus.reindexPhysical (Fintype.equivFin α).symm A) = Set.range A :=
+      (Fintype.equivFin α).symm.surjective.range_comp A
+    simpa only [Kraus.IsInjective, hRange] using hA
+  generalize Kraus.reindexPhysical (Fintype.equivFin α).symm A = A at hA hU ⊢
   have hspan : Kraus.wordSpan (fun i ↦ (A i)ᴴ) 1 = ⊤ :=
     (Kraus.isNBlkInjective_conjTranspose_iff A 1).mpr
       ((Kraus.isInjective_iff_isNBlkInjective_one A).mp hA)

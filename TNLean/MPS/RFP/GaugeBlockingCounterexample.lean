@@ -45,9 +45,7 @@ direction of the printed diagram, and its symmetry gives the other.
 alphabet to one letter. See
 `docs/paper-gaps/cpsv16_rfp_gauge_pure_equivalence_false.tex`. -/
 def IsOneLetterRFPViaTSUpToVirtualGauge {D : ℕ} (M : MPOTensor 1 D) : Prop :=
-  MPTensor.GaugeEquiv
-    (Kraus.reindexPhysical (Equiv.ofUnique (Fin 1 × Fin 1) (Fin 2 → Fin 1 × Fin 1)) (Kraus.block M 2))
-    M
+  MPTensor.GaugeEquiv (Kraus.reindexPhysical (fun ij _ ↦ ij) (Kraus.block M 2)) M
 
 end MPOTensor
 
@@ -269,13 +267,12 @@ theorem cubePhaseDoubledTensor_exists_weightNormalized :
     exact ⟨0, norm_cubePhaseDoubledWeight 0⟩
 
 private lemma block_cubePhaseTensor_two (i : Fin 1) :
-    Kraus.reindexPhysical (Equiv.ofUnique (Fin 1) (Fin 2 → Fin 1)) (Kraus.block cubePhaseTensor 2) i =
+    Kraus.reindexPhysical (fun a _ ↦ a) (Kraus.block cubePhaseTensor 2) i =
       Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv
         (Matrix.blockDiagonal' fun k =>
           (cubePhaseWeight k • (1 : Matrix (Fin 1) (Fin 1) ℂ)) *
             (cubePhaseWeight k • (1 : Matrix (Fin 1) (Fin 1) ℂ))) := by
-  have hw : Equiv.ofUnique (Fin 1) (Fin 2 → Fin 1) i = fun _ => 0 := Subsingleton.elim _ _
-  simp only [Kraus.reindexPhysical, hw]
+  obtain rfl : i = 0 := Subsingleton.elim _ _
   change cubePhaseTensor 0 * (cubePhaseTensor 0 * 1) = _
   rw [Matrix.mul_one]
   change Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv
@@ -304,7 +301,8 @@ arXiv:1606.00608, lines 2100--2107:
 $A=\omega S A^{[2]}S^{-1}$. -/
 theorem cube_phase_blocked_gauge_identity (i : Fin 1) :
     cubePhaseTensor i = primitiveCubeRoot •
-      ((cubeSwapGauge : Matrix _ _ ℂ) * Kraus.reindexPhysical (Equiv.ofUnique (Fin 1) (Fin 2 → Fin 1)) (Kraus.block cubePhaseTensor 2) i *
+      ((cubeSwapGauge : Matrix _ _ ℂ) *
+          Kraus.reindexPhysical (fun a _ ↦ a) (Kraus.block cubePhaseTensor 2) i *
         ((cubeSwapGauge⁻¹ : GL (Fin (∑ k : Fin 2, cubePhaseBondDim k)) ℂ) :
           Matrix _ _ ℂ)) := by
   have hi : i = 0 := Subsingleton.elim _ _
@@ -340,7 +338,7 @@ this witness implies the exact doubled-MPDO predicate.
 sufficient but is not itself the source predicate. See
 `docs/paper-gaps/cpsv16_rfp_gauge_pure_equivalence_false.tex`. -/
 def IsBlockedGaugePhaseFixedPoint {D : ℕ} (A : MPSTensor 1 D) : Prop :=
-  UnitGaugePhaseEquiv (Kraus.reindexPhysical (Equiv.ofUnique (Fin 1) (Fin 2 → Fin 1)) (Kraus.block A 2)) A
+  UnitGaugePhaseEquiv (Kraus.reindexPhysical (fun a _ ↦ a) (Kraus.block A 2)) A
 
 /-- A one-letter MPS blocking identity with a unit amplitude phase gives the literal
 doubled-MPDO virtual-gauge condition from Appendix D, equation `RFP-gauge`, of
@@ -352,12 +350,9 @@ theorem isPureOneLetterRFPViaTSUpToVirtualGauge_of_isBlockedGaugePhaseFixedPoint
   obtain ⟨X, ζ, hζ, hA⟩ := h
   refine ⟨doubledVirtualGauge X, ?_⟩
   intro ij
-  obtain rfl : ij = (0, 0) := Subsingleton.elim _ _
-  have hw : ∀ k : Fin 2,
-      Equiv.ofUnique (Fin 1 × Fin 1) (Fin 2 → Fin 1 × Fin 1) (0, 0) k = (0, 0) :=
-    fun _ ↦ Subsingleton.elim _ _
+  obtain rfl : ij = ((0, 0) : Fin 1 × Fin 1) := Subsingleton.elim _ _
   simp only [Kraus.reindexPhysical, Kraus.block_apply, List.ofFn_succ, List.ofFn_zero,
-    Kraus.evalWord_cons, Kraus.evalWord_nil, mul_one, hw]
+    Kraus.evalWord_cons, Kraus.evalWord_nil, mul_one]
   simp only [doubledTensor, Fin.isValue, Matrix.coe_units_inv, Matrix.submatrix_mul_equiv]
   apply (Matrix.reindexAlgEquiv ℂ ℂ finProdFinEquiv).symm.injective
   suffices hbase :
@@ -396,9 +391,7 @@ theorem isPureOneLetterRFPViaTSUpToVirtualGauge_of_isBlockedGaugePhaseFixedPoint
         rw [map_inv]
       _ = ((↑(X⁻¹) : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ)) := rfl
   rw [hmapinv]
-  have hblock : Kraus.reindexPhysical (Equiv.ofUnique (Fin 1) (Fin 2 → Fin 1)) (Kraus.block A 2) 0 = A 0 * A 0 := by
-    have hw : Equiv.ofUnique (Fin 1) (Fin 2 → Fin 1) 0 = fun _ => 0 := Subsingleton.elim _ _
-    simp only [Kraus.reindexPhysical, hw]
+  have hblock : Kraus.reindexPhysical (fun a _ ↦ a) (Kraus.block A 2) 0 = A 0 * A 0 := by
     change A 0 * (A 0 * 1) = A 0 * A 0
     rw [Matrix.mul_one]
   have hA0 : A 0 = ζ • ((X : Matrix _ _ ℂ) * (A 0 * A 0) *

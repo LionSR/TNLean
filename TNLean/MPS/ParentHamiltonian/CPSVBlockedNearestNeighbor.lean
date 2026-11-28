@@ -80,7 +80,7 @@ theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_blocked_hasNearestNeighbo
         ⨆ j : Fin data.phaseClasses.g,
           groundSpace (Kraus.block (B j) p) 2 := by
     simpa [B] using
-      data.groundSpace_blockTensor_eq_iSup_representatives ref hp (by omega : 0 < 2)
+      data.groundSpace_block_eq_iSup_representatives ref hp (by omega : 0 < 2)
   refine ⟨data.phaseClasses.g, dim, B, hBNT, p, hp, hpBound,
     hBNT.blockTensor hp, ?_⟩
   by_cases hd : d = 0

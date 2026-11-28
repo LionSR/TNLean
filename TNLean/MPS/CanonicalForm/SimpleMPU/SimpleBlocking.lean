@@ -783,28 +783,7 @@ theorem reindexPhysical_blockTensor_blockTensor
   funext ⟨i, j⟩
   simp only [reindexPhysical, blockTensor_apply, Kraus.wordOfBlock]
   rw [evalWord_blockTensor_ofFn]
-  change evalWord U
-      (Kraus.flattenBlockedWord d m
-        (Kraus.wordOfBlock (Kraus.blockPhysDim d m) n
-          (MPSTensor.directToIteratedBlockIndex d m n i)))
-      (Kraus.flattenBlockedWord d m
-        (Kraus.wordOfBlock (Kraus.blockPhysDim d m) n
-          (MPSTensor.directToIteratedBlockIndex d m n j))) =
-    evalWord U (Kraus.wordOfBlock d (m * n) i)
-      (Kraus.wordOfBlock d (m * n) j)
-  have hi :=
-    MPSTensor.flattenBlockedWord_wordOfBlock_directToIteratedBlockIndex d m n i
-  have hj :=
-    MPSTensor.flattenBlockedWord_wordOfBlock_directToIteratedBlockIndex d m n j
-  change Kraus.flattenBlockedWord d m
-      (Kraus.wordOfBlock (Kraus.blockPhysDim d m) n
-        (MPSTensor.directToIteratedBlockIndex d m n i)) =
-    Kraus.wordOfBlock d (m * n) i at hi
-  change Kraus.flattenBlockedWord d m
-      (Kraus.wordOfBlock (Kraus.blockPhysDim d m) n
-        (MPSTensor.directToIteratedBlockIndex d m n j)) =
-    Kraus.wordOfBlock d (m * n) j at hj
-  rw [hi, hj]
+  simp only [← Kraus.wordOfBlock, MPSTensor.flattenBlockedWord_wordOfBlock_directIteratedBlockEquiv]
 
 /-- Every MPU of positive physical and bond dimensions is MPU-simple after
 blocking exactly \(D^4\) sites.
