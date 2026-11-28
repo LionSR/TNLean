@@ -43,6 +43,7 @@ def cyclicBoundarySpace
     intro c X hX u
     simp only [Matrix.mul_smul, Matrix.smul_mul, hX u]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Multiplication by one physical matrix lowers the opposite cyclic degree.
 Source: arXiv:1708.00029, Lemma bdcf. -/
 theorem cyclicBoundarySpace_mul_left
@@ -56,6 +57,7 @@ theorem cyclicBoundarySpace_mul_left
   simpa only [Nat.cast_add, Nat.cast_one, add_assoc, Matrix.mul_assoc] using
     congrArg (fun Y => A i * Y) (hX u)
 
+omit [DecidableEq α] [Fintype α] in
 /-- Right multiplication by one physical matrix lowers the opposite cyclic degree.
 Source: arXiv:1708.00029, Lemma bdcf. -/
 theorem cyclicBoundarySpace_mul_right
@@ -71,6 +73,7 @@ theorem cyclicBoundarySpace_mul_right
   rw [← hindex, ← Matrix.mul_assoc, h, Matrix.mul_assoc, hCycle,
     sub_add_cancel, ← Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- Restricted cyclic-boundary injectivity gives the one-step intersection
 property. Source: Nachtergaele, arXiv:cond-mat/9410110, equations
 (3.10)--(3.11) and Lemma existenceinteraction. The hypotheses concern
@@ -98,6 +101,7 @@ theorem mem_groundSpace_of_cyclicBoundary_restrictions
   exact mem_groundSpace_succ_of_intertwine (fun j => (A j)ᴴ) hLeftCanonical
     (fun i => (hY i).symm) hCompat
 
+omit [DecidableEq α] in
 /-- The cyclic-boundary criterion identifies the intersection of both
 one-site restrictions with the enlarged ground space.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.10)--(3.11). -/
@@ -112,6 +116,7 @@ theorem groundSpace_eq_restriction_intersection_of_cyclicBoundary
     ((⨅ b : α, (groundSpace A (n + 1)).comap (restrictLastₗ b)) ⊓
       ⨅ a : α, (groundSpace A (n + 1)).comap (restrictFirstₗ a)) =
       groundSpace A (n + 2) := by
+  classical
   ext ψ
   simp only [Submodule.mem_inf, Submodule.mem_iInf, Submodule.mem_comap]
   exact ⟨fun h => mem_groundSpace_of_cyclicBoundary_restrictions A P hCycle
@@ -136,6 +141,7 @@ theorem sum_cyclicBoundary_mem [NeZero m]
     simp [Finset.sum_mul, Matrix.mul_assoc, hOrth]
   exact hL.trans hR.symm
 
+omit [DecidableEq α] [Fintype α] in
 /-- Compression to opposite cyclic corners preserves every open-boundary MPS vector.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.10)--(3.11). -/
 theorem groundSpaceMap_sum_cyclicBoundary [NeZero m]
@@ -162,9 +168,10 @@ theorem groundSpaceMap_sum_cyclicBoundary [NeZero m]
   simp only [groundSpaceMap_apply, Finset.mul_sum, Matrix.trace_sum, hTerm]
   rw [← Matrix.trace_sum, ← Finset.sum_mul, ← Finset.sum_mul, hSum, Matrix.one_mul]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Every open-boundary MPS vector has a representative in its opposite cyclic degree.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.10)--(3.11). -/
-theorem exists_cyclicBoundary_of_mem_groundSpace [NeZero m]
+theorem exists_cyclicBoundary_of_mem_groundSpace [Finite α] [NeZero m]
     (A : MPTensor α (Fin D)) (P : ZMod m → Matrix (Fin D) (Fin D) ℂ)
     (hOrth : ∀ u v, P u * P v = if u = v then P u else 0)
     (hSum : ∑ u : ZMod m, P u = 1) (n : ℕ)
@@ -173,10 +180,13 @@ theorem exists_cyclicBoundary_of_mem_groundSpace [NeZero m]
         Kraus.evalWord A (List.ofFn σ) * P (u + n))
     {ψ : NSiteSpace α n} (hψ : ψ ∈ groundSpace A n) :
     ∃ X ∈ cyclicBoundarySpace P n, groundSpaceMap A n X = ψ := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨X, rfl⟩ := LinearMap.mem_range.mp hψ
   exact ⟨_, sum_cyclicBoundary_mem P hOrth n X,
     groundSpaceMap_sum_cyclicBoundary A P hOrth hSum n hWord X⟩
 
+omit [DecidableEq α] [Fintype α] in
 /-- The boundary map is injective on a subspace whose adjoints are spanned by words.
 The trace pairing tests each difference against its own adjoint.
 Source: FNW92, Section 3; Nachtergaele, arXiv:cond-mat/9410110, equation (3.7). -/
@@ -209,6 +219,7 @@ theorem conjTranspose_mem_cyclicMatrixSubspace_of_cyclicBoundary
   simpa only [Matrix.conjTranspose_mul, (hP u).eq, (hP (u + n)).eq] using
     (congrArg Matrix.conjTranspose (hX u)).symm
 
+omit [DecidableEq α] in
 /-- Full spanning of the relevant cyclic degree gives the original one-step
 intersection. Source: Nachtergaele, arXiv:cond-mat/9410110,
 equations (3.10)--(3.11) and Lemma existenceinteraction. -/
@@ -223,6 +234,7 @@ theorem groundSpace_eq_restriction_intersection_of_cyclic_wordSpan [NeZero m]
     ((⨅ b : α, (groundSpace A (n + 1)).comap (restrictLastₗ b)) ⊓
       ⨅ a : α, (groundSpace A (n + 1)).comap (restrictFirstₗ a)) =
       groundSpace A (n + 2) := by
+  classical
   apply groundSpace_eq_restriction_intersection_of_cyclicBoundary A P hCycle hLeftCanonical
   case hInjective =>
     exact groundSpaceMap_injOn_of_adjoint_mem_wordSpan A n _ fun X hX =>

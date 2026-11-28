@@ -185,8 +185,9 @@ theorem block_flatBasis (P : SectorDecomposition α) (p : ℕ) (s : Fin P.totalC
 tensor of the blocked representatives with powered copy weights.
 
 Source: arXiv:1606.00608, canonical-form blocking at lines 317--345. -/
-theorem block_toTensor [Fintype α] (P : SectorDecomposition α) (p : ℕ) :
+theorem block_toTensor [Finite α] (P : SectorDecomposition α) (p : ℕ) :
     Kraus.block P.toTensor p = (P.block p).toTensor := by
+  have : Fintype α := Fintype.ofFinite α
   funext i
   exact block_toTensorFromBlocks_apply P.flatWeight P.flatBasis p i
 
@@ -212,8 +213,9 @@ weights.
 The two-layer expansion is arXiv:1606.00608, `eq:II_ABasicTensors` and
 `decBSV`, lines 283--301.  This blocked form is an auxiliary identity for the
 planned formal proof of Appendix C.3, Lemma L, lines 1835--1858. -/
-theorem sameMPV₂_block_toTensor [Fintype α] (P : SectorDecomposition α) (p : ℕ) :
+theorem sameMPV₂_block_toTensor [Finite α] (P : SectorDecomposition α) (p : ℕ) :
     SameMPV₂ (Kraus.block P.toTensor p) (P.block p).toTensor := by
+  have : Fintype α := Fintype.ofFinite α
   rw [block_toTensor]
   exact fun _ _ ↦ rfl
 

@@ -26,11 +26,12 @@ namespace MPSTensor
 /-- A rectangular physical map transports the local boundary map by its
 tensor power. Source context: arXiv:1010.3732, Section II.F.2,
 equation eq:1d-sym:jointsym, physical endpoint embeddings. -/
-theorem groundSpaceMap_rotatePhysical_rectangular {α : Type*} [Fintype α] [DecidableEq α] {m D : ℕ}
+theorem groundSpaceMap_rotatePhysical_rectangular {α : Type*} [Fintype α] {m D : ℕ}
     (E : Matrix (Fin m) α ℂ) (A : MPTensor α (Fin D)) (L : ℕ)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     groundSpaceMap (rotatePhysical E A) L X =
       (Matrix.piKronecker fun _ : Fin L => E).mulVec (groundSpaceMap A L X) := by
+  classical
   ext σ
   simp [groundSpaceMap_apply, evalWord_rotatePhysical_ofFn, Matrix.mulVec,
     dotProduct, Matrix.sum_mul, Matrix.trace_sum, Matrix.trace_smul, Matrix.piKronecker_apply]

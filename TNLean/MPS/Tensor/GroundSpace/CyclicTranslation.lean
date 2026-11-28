@@ -47,6 +47,7 @@ private theorem cyclic_offset_translate {N : ℕ} (k i s : Fin N) :
     abel
   exact congrArg Fin.val hFin
 
+omit [DecidableEq α] [Fintype α] in
 /-- Translating a filled cyclic window translates its starting site and its
 outside configuration, while leaving the ordered local word unchanged. -/
 private theorem cyclicTranslateCfg_cyclicCfg {N L : ℕ} (hN : 0 < N)
@@ -57,6 +58,7 @@ private theorem cyclicTranslateCfg_cyclicCfg {N L : ℕ} (hN : 0 < N)
   simp only [cyclicTranslateCfg, cyclicCfg]
   rw [cyclic_offset_translate k i s]
 
+omit [DecidableEq α] [Fintype α] in
 /-- A cyclic window covering the whole ring reads its word cyclically translated
 by the negated starting site; the exterior configuration plays no role. -/
 theorem cyclicCfg_full_eq_cyclicTranslateCfg_neg {R : ℕ} (hR : 0 < R)
@@ -74,17 +76,21 @@ theorem cyclicCfg_full_eq_cyclicTranslateCfg_neg {R : ℕ} (hR : 0 < R)
   congr 1
   omega
 
+omit [DecidableEq α] [Fintype α] in
 /-- A cyclic restriction of a translated state is the restriction of the
 original state at the translated starting site. -/
-theorem cyclicRestrictₗ_cyclicTranslateState {N L : ℕ} (hN : 0 < N)
+theorem cyclicRestrictₗ_cyclicTranslateState [Finite α] {N L : ℕ} (hN : 0 < N)
     (s i : Fin N) (τ : Fin N → α) (ψ : NSiteSpace α N) :
     cyclicRestrictₗ hN L i τ (cyclicTranslateState s ψ) =
       cyclicRestrictₗ hN L (i - s) (cyclicTranslateCfg s τ) ψ := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   ext ω
   simp only [cyclicRestrictₗ_apply, cyclicTranslateState]
   change ψ (cyclicTranslateCfg s (cyclicCfg hN L i ω τ)) = _
   rw [cyclicTranslateCfg_cyclicCfg]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Successive cyclic translations add their offsets. -/
 theorem cyclicTranslateState_add {N : ℕ} (s t : Fin N) (ψ : NSiteSpace α N) :
     cyclicTranslateState s (cyclicTranslateState t ψ) =
@@ -97,12 +103,15 @@ theorem cyclicTranslateState_add {N : ℕ} (s t : Fin N) (ψ : NSiteSpace α N) 
   simp only [cyclicTranslateCfg]
   rw [add_assoc, add_comm t s]
 
+omit [DecidableEq α] [Fintype α] in
 /-- The periodic chain ground space is invariant under cyclic translation of
 the physical sites. -/
-theorem cyclicTranslateState_mem_chainGroundSpace (A : MPTensor α (Fin D))
+theorem cyclicTranslateState_mem_chainGroundSpace [Finite α] (A : MPTensor α (Fin D))
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N) (s : Fin N)
     {ψ : NSiteSpace α N} (hψ : ψ ∈ chainGroundSpace A L N) :
     cyclicTranslateState s ψ ∈ chainGroundSpace A L N := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   rw [chainGroundSpace, dite_eq_left ⟨hN, hLN⟩] at hψ ⊢
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ ⊢
   intro i τ
@@ -111,6 +120,7 @@ theorem cyclicTranslateState_mem_chainGroundSpace (A : MPTensor α (Fin D))
 
 /-! ### Translation across a specified cut -/
 
+omit [DecidableEq α] [Fintype α] in
 /-- Translation by the length of the first word exchanges the two words in a
 concatenated periodic configuration. -/
 theorem cyclicTranslateCfg_fin_append {K S : ℕ} (hS : 0 < S)

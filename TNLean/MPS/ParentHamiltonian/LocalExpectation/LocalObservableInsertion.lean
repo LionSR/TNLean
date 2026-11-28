@@ -41,6 +41,7 @@ noncomputable def observableInsertionExpectation (A : MPTensor α (Fin D))
     (X : Matrix (Fin k → α) (Fin k → α) ℂ) : ℂ :=
   Matrix.trace (physicalObservableTransfer A k X ρ) / Matrix.trace ρ
 
+omit [DecidableEq α] in
 /-- The two rank-one limiting transfer projections reduce an insertion to its
 scalar expectation. Source: Nachtergaele, arXiv:cond-mat/9410110,
 lines 2649--2675, the pure-sector local expectation limit. -/
@@ -56,6 +57,7 @@ theorem fixedPointProj_physicalObservableTransfer_fixedPointProj
     LinearMap.smul_apply, observableInsertionExpectation]
   ring
 
+omit [DecidableEq α] in
 /-- An observable insertion between two expanding primitive transfer intervals
 converges to its scalar local expectation times the limiting transfer projection.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 2649--2675. -/
@@ -64,34 +66,36 @@ theorem _root_.TNLean.MPS.ParentHamiltonian.physicalObservableTransfer_sandwich_
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ)
     {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ}
     (hℓ : Tendsto ℓ f atTop) (hr : Tendsto r f atTop) :
+    let Φ := by
+  classical
+  exact Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D) (Fin D) ℂ)
+      Tendsto (fun n => Φ ((Kraus.transferMap A) ^ ℓ n *
+        physicalObservableTransfer A k X * (Kraus.transferMap A) ^ r n)) f
+        (nhds (observableInsertionExpectation A ρ X •
+          Φ (fixedPointProj ρ hP.trace_ne_zero))) := by
     let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D) (Fin D) ℂ)
-    Tendsto (fun n => Φ ((Kraus.transferMap A) ^ ℓ n *
-      physicalObservableTransfer A k X * (Kraus.transferMap A) ^ r n)) f
-      (nhds (observableInsertionExpectation A ρ X •
-        Φ (fixedPointProj ρ hP.trace_ne_zero))) := by
-  let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D) (Fin D) ℂ)
-  have hpow : Tendsto (fun n : ℕ => Φ ((Kraus.transferMap A) ^ n)) atTop
-      (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero))) :=
-    hP.transferMap_pow_tendsto_fixedPointProj
-  have hleft : Tendsto (fun n => Φ ((Kraus.transferMap A) ^ ℓ n)) f
-      (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero))) := hpow.comp hℓ
-  have hright : Tendsto (fun n => Φ ((Kraus.transferMap A) ^ r n)) f
-      (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero))) := hpow.comp hr
-  have hconst : Tendsto (fun _ : ι => Φ (physicalObservableTransfer A k X)) f
-      (nhds (Φ (physicalObservableTransfer A k X))) := tendsto_const_nhds
-  have hlim : Tendsto (fun n => Φ ((Kraus.transferMap A) ^ ℓ n) *
-      Φ (physicalObservableTransfer A k X) * Φ ((Kraus.transferMap A) ^ r n)) f
-      (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero) *
-        Φ (physicalObservableTransfer A k X) * Φ (fixedPointProj ρ hP.trace_ne_zero))) :=
-    (hleft.mul hconst).mul hright
-  have hlimit : Φ (fixedPointProj ρ hP.trace_ne_zero) *
-      Φ (physicalObservableTransfer A k X) * Φ (fixedPointProj ρ hP.trace_ne_zero) =
-      observableInsertionExpectation A ρ X • Φ (fixedPointProj ρ hP.trace_ne_zero) := by
-    rw [← map_mul, ← map_mul]
-    change Φ ((fixedPointProj ρ hP.trace_ne_zero).comp
-      ((physicalObservableTransfer A k X).comp (fixedPointProj ρ hP.trace_ne_zero))) = _
-    rw [fixedPointProj_physicalObservableTransfer_fixedPointProj, map_smul]
-  simpa only [map_mul, hlimit] using hlim
+    have hpow : Tendsto (fun n : ℕ => Φ ((Kraus.transferMap A) ^ n)) atTop
+        (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero))) :=
+      hP.transferMap_pow_tendsto_fixedPointProj
+    have hleft : Tendsto (fun n => Φ ((Kraus.transferMap A) ^ ℓ n)) f
+        (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero))) := hpow.comp hℓ
+    have hright : Tendsto (fun n => Φ ((Kraus.transferMap A) ^ r n)) f
+        (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero))) := hpow.comp hr
+    have hconst : Tendsto (fun _ : ι => Φ (physicalObservableTransfer A k X)) f
+        (nhds (Φ (physicalObservableTransfer A k X))) := tendsto_const_nhds
+    have hlim : Tendsto (fun n => Φ ((Kraus.transferMap A) ^ ℓ n) *
+        Φ (physicalObservableTransfer A k X) * Φ ((Kraus.transferMap A) ^ r n)) f
+        (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero) *
+          Φ (physicalObservableTransfer A k X) * Φ (fixedPointProj ρ hP.trace_ne_zero))) :=
+      (hleft.mul hconst).mul hright
+    have hlimit : Φ (fixedPointProj ρ hP.trace_ne_zero) *
+        Φ (physicalObservableTransfer A k X) * Φ (fixedPointProj ρ hP.trace_ne_zero) =
+        observableInsertionExpectation A ρ X • Φ (fixedPointProj ρ hP.trace_ne_zero) := by
+      rw [← map_mul, ← map_mul]
+      change Φ ((fixedPointProj ρ hP.trace_ne_zero).comp
+        ((physicalObservableTransfer A k X).comp (fixedPointProj ρ hP.trace_ne_zero))) = _
+      rw [fixedPointProj_physicalObservableTransfer_fixedPointProj, map_smul]
+    simpa only [map_mul, hlimit] using hlim
 
 /-- The boundary-map compression of a physical observable is exactly the Choi
 reshuffling of its insertion transfer map. Source: Nachtergaele,
@@ -137,6 +141,7 @@ noncomputable def bulkObservable {k : ℕ}
   appendObservable (appendObservable (1 : Matrix ((Fin ℓ → α)) ((Fin ℓ → α)) ℂ) X)
     (1 : Matrix (Fin r → α) (Fin r → α) ℂ)
 
+omit [DecidableEq α] in
 /-- The transfer insertion of an interior observable has ordinary transfer
 powers on both sides. Source: Nachtergaele, arXiv:cond-mat/9410110,
 lines 2649--2675. -/
@@ -145,6 +150,7 @@ theorem physicalObservableTransfer_bulkObservable
     physicalObservableTransfer A ((ℓ + k) + r) (bulkObservable X ℓ r) =
       (Kraus.transferMap A) ^ ℓ * physicalObservableTransfer A k X *
         (Kraus.transferMap A) ^ r := by
+  classical
   rw [bulkObservable, physicalObservableTransfer_appendObservable,
     physicalObservableTransfer_appendObservable, physicalObservableTransfer_one,
     physicalObservableTransfer_one]

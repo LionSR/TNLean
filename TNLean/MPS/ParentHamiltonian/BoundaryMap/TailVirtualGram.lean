@@ -34,6 +34,7 @@ open scoped Matrix.Norms.Frobenius
 
 /-! ### Exact adjoint-self formula with matrix input -/
 
+omit [DecidableEq α] in
 /-- The adjoint-self composition of the tail virtual map acts by right multiplication by the
 iterated transfer map applied to the identity. -/
 theorem tailVirtualMapES_adjoint_comp_self_apply (A : MPTensor α (Fin D)) (K : ℕ)
@@ -41,6 +42,7 @@ theorem tailVirtualMapES_adjoint_comp_self_apply (A : MPTensor α (Fin D)) (K : 
     (tailVirtualMapES A K).adjoint (tailVirtualMapES A K
       (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) X)) =
     Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) (X * ((Kraus.transferMap A) ^ K) 1) := by
+  classical
   rw [tailVirtualMapES_adjoint_apply]
   simp_rw [boundaryFamilyEquiv_tailVirtualMapES_apply,
     (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm_apply_apply]
@@ -74,6 +76,7 @@ private lemma frobenius_vec_mul_norm_sq_le (X M : Matrix (Fin D) (Fin D) ℂ) :
 
 /-! ### Fourth-power operator-norm bound by entrywise mass -/
 
+omit [DecidableEq α] in
 /-- The fourth power of the tail virtual map norm is bounded by the squared entrywise mass
 of the iterated transfer map applied to the identity. -/
 theorem tailVirtualMapES_norm_four_pow_le_transferMap_pow_one_entry_norm_sq
@@ -81,6 +84,7 @@ theorem tailVirtualMapES_norm_four_pow_le_transferMap_pow_one_entry_norm_sq
     ‖tailVirtualMapES A K‖ ^ 4 ≤
       ∑ p : (Fin D × Fin D),
         ‖(((Kraus.transferMap (ι := α) (n := Fin D) A) ^ K) 1) p.1 p.2‖ ^ 2 := by
+  classical
   let M := ((Kraus.transferMap (ι := α) (n := Fin D) A) ^ K) 1
   let U := Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
   have hnorm_adj_sq : ‖(tailVirtualMapES A K).adjoint ∘L (tailVirtualMapES A K)‖ =
@@ -123,6 +127,7 @@ open scoped Matrix.Norms.L2Operator
 
 /-! ### Uniform bound for primitive tensors -/
 
+omit [DecidableEq α] in
 /-- The fourth powers of the tail virtual-map norms are uniformly bounded for a primitive
 MPS tensor. Positive transfer-map powers split into the fixed-point projection and a
 geometrically bounded complementary power. The entrywise mass from the Gram estimate is
@@ -132,6 +137,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.tailVirtualMapES_norm_four_po
     [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) :
     ∃ C : ℝ, 0 < C ∧ ∀ K : ℕ, ‖tailVirtualMapES A K‖ ^ 4 ≤ C := by
+  classical
   let : NormedRing (Matrix (Fin D) (Fin D) ℂ) := Matrix.instL2OpNormedRing
   let E := Kraus.transferMap (ι := α) (n := Fin D) A
   have htr : Matrix.trace ρ ≠ 0 := by
@@ -211,6 +217,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.tailVirtualMapES_norm_four_po
       (hM_sq.trans (le_add_of_nonneg_left (sq_nonneg ‖(1 : Matrix
         (Fin D) (Fin D) ℂ)‖))) hD).trans (le_add_of_nonneg_right zero_le_one)
 
+omit [DecidableEq α] in
 /-- For a primitive MPS tensor, the tail virtual maps have a uniform operator-norm bound,
 independent of the tail length. The proof preserves the fourth-power Gram normalization:
 it first bounds the fourth powers uniformly and then chooses a strictly positive bound for
@@ -219,6 +226,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.tailVirtualMapES_norm_uniform
     [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) :
     ∃ C : ℝ, 0 < C ∧ ∀ K : ℕ, ‖tailVirtualMapES A K‖ ≤ C := by
+  classical
   obtain ⟨Q, hQ, hbound⟩ := hP.tailVirtualMapES_norm_four_pow_uniform
   refine ⟨Q + 1, by positivity, ?_⟩
   intro K

@@ -21,6 +21,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] {D : ℕ}
 
+omit [Fintype α] in
 /-- A unit-modulus gauge-phase relation gives a repeated-block relation.
 
 If \(B^i=\zeta X A^i X^{-1}\) and \(|\zeta|=1\), then

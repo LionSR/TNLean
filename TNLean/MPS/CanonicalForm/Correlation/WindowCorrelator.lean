@@ -40,7 +40,9 @@ open scoped Matrix BigOperators InnerProductSpace Kronecker
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+section BlockObservables
+
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-! ### Tensor products of block observables -/
 
@@ -49,17 +51,17 @@ the next `L₂` sites, as an operator on `L₁ + L₂` sites. This is the produc
 block observables in the correlators of arXiv:2307.01696, Supplemental Material,
 proof of Lemma 2. -/
 noncomputable def appendObservable {L₁ L₂ : ℕ}
-    (O₁ : Matrix (Fin L₁ → Fin d) (Fin L₁ → Fin d) ℂ)
-    (O₂ : Matrix (Fin L₂ → Fin d) (Fin L₂ → Fin d) ℂ) :
-    Matrix (Fin (L₁ + L₂) → Fin d) (Fin (L₁ + L₂) → Fin d) ℂ :=
+    (O₁ : Matrix (Fin L₁ → α) (Fin L₁ → α) ℂ)
+    (O₂ : Matrix (Fin L₂ → α) (Fin L₂ → α) ℂ) :
+    Matrix (Fin (L₁ + L₂) → α) (Fin (L₁ + L₂) → α) ℂ :=
   Matrix.reindex (Fin.appendEquiv L₁ L₂) (Fin.appendEquiv L₁ L₂) (O₁ ⊗ₖ O₂)
 
 /-- Matrix entries of a tensor product of block observables (arXiv:2307.01696,
 Supplemental Material, proof of Lemma 2). -/
 theorem appendObservable_apply {L₁ L₂ : ℕ}
-    (O₁ : Matrix (Fin L₁ → Fin d) (Fin L₁ → Fin d) ℂ)
-    (O₂ : Matrix (Fin L₂ → Fin d) (Fin L₂ → Fin d) ℂ)
-    (τ σ : Fin (L₁ + L₂) → Fin d) :
+    (O₁ : Matrix (Fin L₁ → α) (Fin L₁ → α) ℂ)
+    (O₂ : Matrix (Fin L₂ → α) (Fin L₂ → α) ℂ)
+    (τ σ : Fin (L₁ + L₂) → α) :
     appendObservable O₁ O₂ τ σ =
       O₁ (fun i ↦ τ (Fin.castAdd L₂ i)) (fun i ↦ σ (Fin.castAdd L₂ i)) *
         O₂ (fun i ↦ τ (Fin.natAdd L₁ i)) (fun i ↦ σ (Fin.natAdd L₁ i)) := by
@@ -68,9 +70,9 @@ theorem appendObservable_apply {L₁ L₂ : ℕ}
 /-- Matrix entries of a tensor product of block observables at concatenated
 configurations (arXiv:2307.01696, Supplemental Material, proof of Lemma 2). -/
 theorem appendObservable_append {L₁ L₂ : ℕ}
-    (O₁ : Matrix (Fin L₁ → Fin d) (Fin L₁ → Fin d) ℂ)
-    (O₂ : Matrix (Fin L₂ → Fin d) (Fin L₂ → Fin d) ℂ)
-    (τ₁ σ₁ : Fin L₁ → Fin d) (τ₂ σ₂ : Fin L₂ → Fin d) :
+    (O₁ : Matrix (Fin L₁ → α) (Fin L₁ → α) ℂ)
+    (O₂ : Matrix (Fin L₂ → α) (Fin L₂ → α) ℂ)
+    (τ₁ σ₁ : Fin L₁ → α) (τ₂ σ₂ : Fin L₂ → α) :
     appendObservable O₁ O₂ (Fin.append τ₁ τ₂) (Fin.append σ₁ σ₂) =
       O₁ τ₁ σ₁ * O₂ τ₂ σ₂ := by
   simp [appendObservable_apply]
@@ -78,8 +80,8 @@ theorem appendObservable_append {L₁ L₂ : ℕ}
 /-- Tensor products of block observables multiply factorwise. This is used for the
 correlators of arXiv:2307.01696, Supplemental Material, proof of Lemma 2. -/
 theorem appendObservable_mul {L₁ L₂ : ℕ}
-    (O₁ P₁ : Matrix (Fin L₁ → Fin d) (Fin L₁ → Fin d) ℂ)
-    (O₂ P₂ : Matrix (Fin L₂ → Fin d) (Fin L₂ → Fin d) ℂ) :
+    (O₁ P₁ : Matrix (Fin L₁ → α) (Fin L₁ → α) ℂ)
+    (O₂ P₂ : Matrix (Fin L₂ → α) (Fin L₂ → α) ℂ) :
     appendObservable O₁ O₂ * appendObservable P₁ P₂ =
       appendObservable (O₁ * P₁) (O₂ * P₂) := by
   simp only [appendObservable, Matrix.reindex_apply, Matrix.submatrix_mul_equiv,
@@ -88,8 +90,8 @@ theorem appendObservable_mul {L₁ L₂ : ℕ}
 /-- The tensor product of identities is the identity (arXiv:2307.01696,
 Supplemental Material, proof of Lemma 2, `E_𝟙 = E_A^L`). -/
 @[simp] theorem appendObservable_one_one {L₁ L₂ : ℕ} :
-    appendObservable (1 : Matrix (Fin L₁ → Fin d) (Fin L₁ → Fin d) ℂ)
-      (1 : Matrix (Fin L₂ → Fin d) (Fin L₂ → Fin d) ℂ) = 1 := by
+    appendObservable (1 : Matrix (Fin L₁ → α) (Fin L₁ → α) ℂ)
+      (1 : Matrix (Fin L₂ → α) (Fin L₂ → α) ℂ) = 1 := by
   simp [appendObservable]
 
 /-- The inserted transfer map of a tensor product of block observables is the
@@ -98,14 +100,14 @@ words of length `L₁ + L₂` are the concatenations of words of lengths `L₁` 
 `L₂`. This is the factorization of the transfer-matrix expression of
 correlators in arXiv:2307.01696, Supplemental Material, proof of Lemma 2, and in
 arXiv:1606.00608, lines 490--496. -/
-theorem physicalObservableTransfer_appendObservable (A : MPSTensor d D) {L₁ L₂ : ℕ}
-    (O₁ : Matrix (Fin L₁ → Fin d) (Fin L₁ → Fin d) ℂ)
-    (O₂ : Matrix (Fin L₂ → Fin d) (Fin L₂ → Fin d) ℂ) :
+theorem physicalObservableTransfer_appendObservable (A : MPTensor α (Fin D)) {L₁ L₂ : ℕ}
+    (O₁ : Matrix (Fin L₁ → α) (Fin L₁ → α) ℂ)
+    (O₂ : Matrix (Fin L₂ → α) (Fin L₂ → α) ℂ) :
     physicalObservableTransfer A (L₁ + L₂) (appendObservable O₁ O₂) =
       physicalObservableTransfer A L₁ O₁ * physicalObservableTransfer A L₂ O₂ := by
   classical
-  have hsum : ∀ f : (Fin (L₁ + L₂) → Fin d) → Matrix (Fin D) (Fin D) ℂ,
-      ∑ σ, f σ = ∑ σ₁ : Fin L₁ → Fin d, ∑ σ₂ : Fin L₂ → Fin d, f (Fin.append σ₁ σ₂) := by
+  have hsum : ∀ f : (Fin (L₁ + L₂) → α) → Matrix (Fin D) (Fin D) ℂ,
+      ∑ σ, f σ = ∑ σ₁ : Fin L₁ → α, ∑ σ₂ : Fin L₂ → α, f (Fin.append σ₁ σ₂) := by
     intro f
     rw [← (Fin.appendEquiv L₁ L₂).sum_comp, Fintype.sum_prod_type]
     rfl
@@ -119,8 +121,8 @@ theorem physicalObservableTransfer_appendObservable (A : MPSTensor d D) {L₁ L�
 
 /-- The identity observable on `L` sites inserts the `L`-th power of the transfer
 map, `E_{𝟙} = E_A^L`. -/
-theorem physicalObservableTransfer_one (A : MPSTensor d D) (L : ℕ) :
-    physicalObservableTransfer A L (1 : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ) =
+theorem physicalObservableTransfer_one (A : MPTensor α (Fin D)) (L : ℕ) :
+    physicalObservableTransfer A L (1 : Matrix (Fin L → α) (Fin L → α) ℂ) =
       Kraus.transferMap A ^ L := by
   classical
   apply LinearMap.ext
@@ -129,6 +131,10 @@ theorem physicalObservableTransfer_one (A : MPSTensor d D) (L : ℕ) :
   refine Finset.sum_congr rfl fun σ _ ↦ ?_
   rw [Finset.sum_eq_single σ (fun τ _ hτ ↦ by rw [Matrix.one_apply_ne hτ, zero_smul])
     (by simp), Matrix.one_apply_eq, one_smul]
+
+end BlockObservables
+
+variable {d D : ℕ}
 
 /-! ### Expectations as traces of inserted transfer maps -/
 

@@ -88,13 +88,15 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] {D : ℕ}
 
+omit [Fintype α] in
 /-- If the lower-left blocks vanish with respect to a projection `P`, then dropping the
 off-diagonal blocks does not change the MPV family. -/
-theorem sameMPV_diagPart_of_lowerZero
+theorem sameMPV_diagPart_of_lowerZero [Finite α]
     (A : MPTensor α (Fin D)) (P : Matrix (Fin D) (Fin D) ℂ)
     (hP : IsOrthogonalProjection P)
     (hLower : ∀ i : α, (1 - P) * A i * P = 0) :
     SameMPV A (Kraus.diagPart A P) := by
+  have : Fintype α := Fintype.ofFinite α
   intro N σ
   simp only [mpv, coeff]
   exact Kraus.trace_evalWord_diagPart_eq A P hP hLower (List.ofFn σ)
@@ -170,6 +172,7 @@ lemma trace_fromBlocks_diag (X : Matrix ι₁ ι₁ ℂ) (Z : Matrix ι₂ ι₂
   classical
   simp [Matrix.trace, Fintype.sum_sum_type]
 
+omit [Fintype α] in
 /-- Word evaluation of a block-diagonal `fromBlocks` tensor stays block diagonal. -/
 lemma evalWord_fromBlocks_diag [DecidableEq ι₁] [DecidableEq ι₂]
     (A11 : α → Matrix ι₁ ι₁ ℂ) (A22 : α → Matrix ι₂ ι₂ ℂ) :
@@ -193,6 +196,7 @@ section ReindexEval
 
 variable {m : Type*} [Fintype m] [DecidableEq m]
 
+omit [Fintype α] in
 /-- Reindexing an `MPSTensor` along an equivalence `Fin D ≃ m` commutes with word evaluation.
 
 This is a variant of `MPSTensor.evalWord_reindex` (which goes in the opposite direction).
@@ -293,6 +297,7 @@ variable {α : Type*} [Fintype α] {D : ℕ}
 
 /-! ## Two-block MPV evaluation -/
 
+omit [Fintype α] in
 /-- The MPV of a two-block tensor is the sum of the MPVs of its two blocks. -/
 lemma mpv_twoBlockTensor_eq {n m N : ℕ}
     (A₁ : MPTensor α (Fin n)) (A₂ : MPTensor α (Fin m)) (σ : Fin N → α) :
@@ -342,10 +347,11 @@ lemma mpv_twoBlockTensor_eq {n m N : ℕ}
 ### Spectral splitting and block extraction
 -/
 
+omit [Fintype α] in
 /-- Common spectral and block construction underlying the general and strict
 invariant-subspace decompositions. The trace identity records the first block's
 rank and lets the strict theorem derive both positivity bounds as corollaries. -/
-private theorem exists_twoBlock_decomp_of_lowerZero_aux
+private theorem exists_twoBlock_decomp_of_lowerZero_aux [Finite α]
     (A : MPTensor α (Fin D))
     (P : Matrix (Fin D) (Fin D) ℂ)
     (hP : IsOrthogonalProjection P)
@@ -354,6 +360,7 @@ private theorem exists_twoBlock_decomp_of_lowerZero_aux
       (A₁ : MPTensor α (Fin n)) (A₂ : MPTensor α (Fin m)),
       SameMPV₂ A (twoBlockTensor (α := α) (n := n) (m := m) A₁ A₂) ∧
         (n : ℂ) = Matrix.trace P := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   obtain ⟨Umat, S, T, n, hn, eST, eS, hUU, hU'U, hPdiag_std, -, -, htrace, -⟩ :=
     ProjectionSpectralSplit.ofOrthogonalProjection P hP
@@ -545,6 +552,7 @@ private theorem exists_twoBlock_decomp_of_lowerZero_aux
 
 /-! ### General decomposition theorem -/
 
+omit [Fintype α] in
 /-- Canonical-form reduction step (Wolf/Cirac/Verstraete):
 
 If `A` admits an invariant orthogonal projection `P` (i.e. `(1-P) * A i * P = 0` for all `i`),
@@ -555,7 +563,7 @@ dimension split `n + m = D`.
 
 The MPV equivalence is stated using `SameMPV₂` to avoid type-cast overhead.
 -/
-theorem exists_twoBlock_decomp_of_lowerZero
+theorem exists_twoBlock_decomp_of_lowerZero [Finite α]
     (A : MPTensor α (Fin D))
     (P : Matrix (Fin D) (Fin D) ℂ)
     (hP : IsOrthogonalProjection P)
@@ -563,6 +571,7 @@ theorem exists_twoBlock_decomp_of_lowerZero
     ∃ (n m : ℕ) (_ : n + m = D)
       (A₁ : MPTensor α (Fin n)) (A₂ : MPTensor α (Fin m)),
       SameMPV₂ A (twoBlockTensor (α := α) (n := n) (m := m) A₁ A₂) := by
+  have : Fintype α := Fintype.ofFinite α
   rcases exists_twoBlock_decomp_of_lowerZero_aux A P hP hLower with
     ⟨n, m, hnm, A₁, A₂, hSame, -⟩
   exact ⟨n, m, hnm, A₁, A₂, hSame⟩
@@ -581,6 +590,7 @@ References:
   invariant-subspace step in the "canonical forms" reduction.
 -/
 
+omit [Fintype α] in
 /-- **Strict dimension decrease** for the invariant-projection splitting step.
 
 If `A` admits an invariant orthogonal projection `P` with `P ≠ 0` and `P ≠ 1`, then
@@ -591,7 +601,7 @@ This is the strict version of `exists_twoBlock_decomp_of_lowerZero`. The additio
 bounds `n < D` and `m < D` come from the `1`- and `0`-eigenspaces of `P` both being
 nonempty (which follows from `P ≠ 0` and `P ≠ 1`).
 -/
-theorem exists_twoBlock_decomp_of_lowerZero_strict
+theorem exists_twoBlock_decomp_of_lowerZero_strict [Finite α]
     (A : MPTensor α (Fin D))
     (P : Matrix (Fin D) (Fin D) ℂ)
     (hP : IsOrthogonalProjection P)
@@ -600,6 +610,7 @@ theorem exists_twoBlock_decomp_of_lowerZero_strict
     ∃ n m : ℕ, ∃ _ : n + m = D, n < D ∧ m < D ∧
       ∃ (A₁ : MPTensor α (Fin n)) (A₂ : MPTensor α (Fin m)),
         SameMPV₂ A (twoBlockTensor (α := α) (n := n) (m := m) A₁ A₂) := by
+  have : Fintype α := Fintype.ofFinite α
   rcases exists_twoBlock_decomp_of_lowerZero_aux A P hP hLower with
     ⟨n, m, hnm, A₁, A₂, hSame, htrace⟩
   have hn_pos : 0 < n := by

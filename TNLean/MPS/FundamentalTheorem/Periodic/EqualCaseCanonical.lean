@@ -50,6 +50,7 @@ def ScalarGaugeEquiv {D₁ D₂ : ℕ} (ζ : ℂ) (A : MPTensor α (Fin D₁)) (
       ζ • ((Y : Matrix (Fin D₂) (Fin D₂) ℂ) * B i *
         ((Y⁻¹ : GL (Fin D₂) ℂ) : Matrix (Fin D₂) (Fin D₂) ℂ))
 
+omit [Fintype α] in
 /-- Forgetting the name of the scalar recovers the repeated-block relation. -/
 theorem ScalarGaugeEquiv.toHetRepeatedBlocks {D₁ D₂ : ℕ} {ζ : ℂ}
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} (hζ : ‖ζ‖ = 1)
@@ -57,6 +58,7 @@ theorem ScalarGaugeEquiv.toHetRepeatedBlocks {D₁ D₂ : ℕ} {ζ : ℂ}
   obtain ⟨hd, Y, hY⟩ := h
   exact ⟨hd, ζ, Y, hζ, hY⟩
 
+omit [Fintype α] in
 /-- Replacing the first tensor by a purely similar one keeps the scalar. -/
 theorem ScalarGaugeEquiv.of_gaugeEquiv_left {D₁ D₂ : ℕ} {ζ : ℂ}
     {A A' : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
@@ -78,6 +80,7 @@ theorem ScalarGaugeEquiv.of_gaugeEquiv_left {D₁ D₂ : ℕ} {ζ : ℂ}
   rw [hA, hA']
   simp [Matrix.mul_assoc, mul_inv_rev]
 
+omit [Fintype α] in
 /-- Replacing the second tensor by a purely similar one keeps the scalar. -/
 theorem ScalarGaugeEquiv.of_gaugeEquiv_right {D₁ D₂ : ℕ} {ζ : ℂ}
     {A : MPTensor α (Fin D₁)} {B B' : MPTensor α (Fin D₂)}

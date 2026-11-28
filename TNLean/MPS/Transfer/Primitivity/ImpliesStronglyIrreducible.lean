@@ -129,9 +129,10 @@ theorem isIrreducibleMap_transferMap_of_isNormal
 /-- A normal tensor has no nontrivial invariant orthogonal projection. The alphabet is
 numbered by `Fintype.equivFin`, where the vector-spreading argument applies; neither notion
 depends on the numbering. -/
-theorem isIrreducibleFamily_of_isNormal {α : Type*} [Fintype α]
+theorem isIrreducibleFamily_of_isNormal {α : Type*} [Finite α]
     (A : MPTensor α (Fin D)) (hA : Kraus.IsNormal A) :
     Kraus.IsIrreducibleFamily A := by
+  have : Fintype α := Fintype.ofFinite α
   let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
   have hr : ∀ N : ℕ, Set.range (fun σ : Fin N → Fin (Fintype.card α) ↦
       Kraus.evalWord (Kraus.reindexPhysical e A) (List.ofFn σ)) =

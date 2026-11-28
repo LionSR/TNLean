@@ -153,6 +153,7 @@ lemma mpvOverlap_eq_star_mpvInner {D₁ D₂ : ℕ} (A : MPTensor α (Fin D₁))
   -- Expand `mpvInner` as a sum, then take `star` termwise.
   simp [mpvOverlap, mpvInner_eq_sum, star_sum, mul_comm]
 
+omit [Fintype α] in
 /-- Translate a fixed-length pointwise MPV decomposition into an equality of
 state vectors.
 

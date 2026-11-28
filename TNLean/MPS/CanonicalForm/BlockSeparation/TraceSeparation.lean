@@ -210,6 +210,7 @@ def HasFiniteWordTraceSeparation
         (∑ k : Fin r, Matrix.trace (Δ k * Kraus.evalWord (A k) (List.ofFn w))) = 0) →
     ∀ k, Δ k = 0
 
+omit [Fintype α] in
 /-- A finite-length spanning hypothesis implies `HasFiniteWordTraceSeparation`. -/
 theorem hasFiniteWordTraceSeparation_of_wordTupleSpanTop
     (A : (k : Fin r) → MPTensor α (Fin (dim k)))
@@ -281,6 +282,7 @@ def PairTraceSeparatingAt {D₁ D₂ : ℕ}
           Matrix.trace (ΔB * Kraus.evalWord B (List.ofFn w)) = 0) →
       ΔA = 0 ∧ ΔB = 0
 
+omit [Fintype α] in
 /-- Homogeneous pair trace separation is symmetric in the two blocks. -/
 theorem pairTraceSeparatingAt_symm {D₁ D₂ : ℕ}
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} {S : ℕ}
@@ -291,6 +293,7 @@ theorem pairTraceSeparatingAt_symm {D₁ D₂ : ℕ}
     simpa [add_comm] using hRel w
   exact ⟨hB, hA⟩
 
+omit [Fintype α] in
 /-- Remove a propositional bond-dimension cast from the left block in
 homogeneous pair trace separation. -/
 theorem pairTraceSeparatingAt_uncast_left {D₁ D₁' D₂ : ℕ}
@@ -355,6 +358,7 @@ def PairAllWordsSpanTop {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) : Prop :=
   pairAllWordsSpan A B = ⊤
 
+omit [Fintype α] in
 /-- Membership of a pair word tuple in the cumulative pair span. -/
 theorem pairEvalWordTuple_mem_pairCumulativeSpan {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
@@ -362,6 +366,7 @@ theorem pairEvalWordTuple_mem_pairCumulativeSpan {D₁ D₂ : ℕ}
     pairEvalWordTuple A B w ∈ pairCumulativeSpan A B S :=
   Submodule.subset_span ⟨w, hw, rfl⟩
 
+omit [Fintype α] in
 /-- Cumulative pair spans are monotone in the cutoff. -/
 theorem pairCumulativeSpan_mono {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
@@ -371,6 +376,7 @@ theorem pairCumulativeSpan_mono {D₁ D₂ : ℕ}
   rintro M ⟨w, hw, rfl⟩
   exact ⟨w, le_trans hw hST, rfl⟩
 
+omit [Fintype α] in
 /-- Cumulative trace separation is monotone in the cutoff. -/
 theorem PairTraceSeparatingUpTo.mono {D₁ D₂ : ℕ}
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
@@ -379,6 +385,7 @@ theorem PairTraceSeparatingUpTo.mono {D₁ D₂ : ℕ}
   intro ΔA ΔB hΔ
   exact hSep ΔA ΔB (fun w hw => hΔ w (le_trans hw hST))
 
+omit [Fintype α] in
 /-- Homogeneous trace separation implies cumulative trace separation at the same cutoff. -/
 theorem pairTraceSeparatingUpTo_of_pairTraceSeparatingAt {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) {S : ℕ}
@@ -388,6 +395,7 @@ theorem pairTraceSeparatingUpTo_of_pairTraceSeparatingAt {D₁ D₂ : ℕ}
   exact hSep ΔA ΔB (fun w => by
     simpa using hΔ (List.ofFn w) (by simp))
 
+omit [Fintype α] in
 /-- Finite-word trace separation has a finite homogeneous word-tuple span
 witness. -/
 theorem exists_wordTupleSpanTop_of_hasFiniteWordTraceSeparation
@@ -407,14 +415,17 @@ theorem exists_wordTupleSpanTop_of_hasFiniteWordTraceSeparation
     Submodule.subset_span ⟨w, rfl⟩
   simpa [wordTuple] using hZero (wordTuple A L w) hwmem
 
+omit [Fintype α] in
 /-- Finite-word trace separation is equivalent to a homogeneous word-tuple span
 at some finite length. -/
-theorem hasFiniteWordTraceSeparation_iff_exists_wordTupleSpanTop
+theorem hasFiniteWordTraceSeparation_iff_exists_wordTupleSpanTop [Finite α]
     (A : (k : Fin r) → MPTensor α (Fin (dim k))) :
-    HasFiniteWordTraceSeparation A ↔ ∃ L : ℕ, WordTupleSpanTop A L :=
-  ⟨exists_wordTupleSpanTop_of_hasFiniteWordTraceSeparation A, fun ⟨_, hSpan⟩ ↦
-    hasFiniteWordTraceSeparation_of_wordTupleSpanTop A hSpan⟩
+    HasFiniteWordTraceSeparation A ↔ ∃ L : ℕ, WordTupleSpanTop A L := by
+  have : Fintype α := Fintype.ofFinite α
+  exact ⟨exists_wordTupleSpanTop_of_hasFiniteWordTraceSeparation A, fun ⟨_, hSpan⟩ ↦
+      hasFiniteWordTraceSeparation_of_wordTupleSpanTop A hSpan⟩
 
+omit [Fintype α] in
 /-- The pair trace-separation criterion is the dual form of pair product-span. -/
 theorem pairWordTupleSpanTop_of_pairTraceSeparatingAt {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) {S : ℕ}
@@ -432,6 +443,7 @@ theorem pairWordTupleSpanTop_of_pairTraceSeparatingAt {D₁ D₂ : ℕ}
     Submodule.subset_span ⟨w, rfl⟩
   simpa [pairWordTuple] using hZero (pairWordTuple A B S w) hwmem
 
+omit [Fintype α] in
 /-- Homogeneous pair product-span gives homogeneous trace separation. -/
 theorem pairTraceSeparatingAt_of_pairWordTupleSpanTop {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) {S : ℕ}
@@ -448,18 +460,22 @@ theorem pairTraceSeparatingAt_of_pairWordTupleSpanTop {D₁ D₂ : ℕ}
   exact Prod.mk.inj (Matrix.eq_zero_of_forall_trace_mul_add_eq_zero (ΔA, ΔB)
     (fun M ↦ hle (by rw [hSpan]; exact Submodule.mem_top)))
 
+omit [Fintype α] in
 /-- Homogeneous pair product-span is equivalent to homogeneous trace separation. -/
-theorem pairWordTupleSpanTop_iff_pairTraceSeparatingAt {D₁ D₂ : ℕ}
+theorem pairWordTupleSpanTop_iff_pairTraceSeparatingAt [Finite α] {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) {S : ℕ} :
-    PairWordTupleSpanTop A B S ↔ PairTraceSeparatingAt A B S :=
-  ⟨pairTraceSeparatingAt_of_pairWordTupleSpanTop A B,
-    pairWordTupleSpanTop_of_pairTraceSeparatingAt A B⟩
+    PairWordTupleSpanTop A B S ↔ PairTraceSeparatingAt A B S := by
+  have : Fintype α := Fintype.ofFinite α
+  exact ⟨pairTraceSeparatingAt_of_pairWordTupleSpanTop A B,
+      pairWordTupleSpanTop_of_pairTraceSeparatingAt A B⟩
 
+omit [Fintype α] in
 /-- Cumulative trace separation is the dual form of cumulative pair product-span. -/
-theorem pairCumulativeWordTupleSpanTop_of_pairTraceSeparatingUpTo {D₁ D₂ : ℕ}
+theorem pairCumulativeWordTupleSpanTop_of_pairTraceSeparatingUpTo [Finite α] {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) {S : ℕ}
     (hSep : PairTraceSeparatingUpTo A B S) :
     PairCumulativeWordTupleSpanTop A B S := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   unfold PairCumulativeWordTupleSpanTop
   apply Matrix.eq_top_of_prod_trace_separating
@@ -471,6 +487,7 @@ theorem pairCumulativeWordTupleSpanTop_of_pairTraceSeparatingUpTo {D₁ D₂ : �
     pairEvalWordTuple_mem_pairCumulativeSpan A B hw
   simpa [pairEvalWordTuple] using hZero (pairEvalWordTuple A B w) hwmem
 
+omit [Fintype α] in
 /-- Cumulative pair product-span gives cumulative trace separation. -/
 theorem pairTraceSeparatingUpTo_of_pairCumulativeWordTupleSpanTop {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) {S : ℕ}
@@ -487,18 +504,22 @@ theorem pairTraceSeparatingUpTo_of_pairCumulativeWordTupleSpanTop {D₁ D₂ : �
   exact Prod.mk.inj (Matrix.eq_zero_of_forall_trace_mul_add_eq_zero (ΔA, ΔB)
     (fun M ↦ hle (by rw [hSpan]; exact Submodule.mem_top)))
 
+omit [Fintype α] in
 /-- Cumulative trace separation is equivalent to cumulative pair product-span. -/
-theorem pairCumulativeWordTupleSpanTop_iff_pairTraceSeparatingUpTo {D₁ D₂ : ℕ}
+theorem pairCumulativeWordTupleSpanTop_iff_pairTraceSeparatingUpTo [Finite α] {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) {S : ℕ} :
-    PairCumulativeWordTupleSpanTop A B S ↔ PairTraceSeparatingUpTo A B S :=
-  ⟨pairTraceSeparatingUpTo_of_pairCumulativeWordTupleSpanTop A B,
-    pairCumulativeWordTupleSpanTop_of_pairTraceSeparatingUpTo A B⟩
+    PairCumulativeWordTupleSpanTop A B S ↔ PairTraceSeparatingUpTo A B S := by
+  have : Fintype α := Fintype.ofFinite α
+  exact ⟨pairTraceSeparatingUpTo_of_pairCumulativeWordTupleSpanTop A B,
+      pairCumulativeWordTupleSpanTop_of_pairTraceSeparatingUpTo A B⟩
 
+omit [Fintype α] in
 /-- Homogeneous pair product-span implies cumulative pair product-span at the same cutoff. -/
-theorem pairCumulativeWordTupleSpanTop_of_pairWordTupleSpanTop {D₁ D₂ : ℕ}
+theorem pairCumulativeWordTupleSpanTop_of_pairWordTupleSpanTop [Finite α] {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) {S : ℕ}
     (hSpan : PairWordTupleSpanTop A B S) :
     PairCumulativeWordTupleSpanTop A B S := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   unfold PairCumulativeWordTupleSpanTop
   apply eq_top_iff.mpr
@@ -514,14 +535,17 @@ theorem pairCumulativeWordTupleSpanTop_of_pairWordTupleSpanTop {D₁ D₂ : ℕ}
       (pairEvalWordTuple_mem_pairCumulativeSpan A B (w := List.ofFn w) (S := S) (by simp))
   exact hle hM
 
+omit [Fintype α] in
 /-- Homogeneous trace separation implies cumulative pair product-span at the same cutoff. -/
-theorem pairCumulativeWordTupleSpanTop_of_pairTraceSeparatingAt {D₁ D₂ : ℕ}
+theorem pairCumulativeWordTupleSpanTop_of_pairTraceSeparatingAt [Finite α] {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) {S : ℕ}
     (hSep : PairTraceSeparatingAt A B S) :
-    PairCumulativeWordTupleSpanTop A B S :=
-  pairCumulativeWordTupleSpanTop_of_pairTraceSeparatingUpTo A B
-    (pairTraceSeparatingUpTo_of_pairTraceSeparatingAt A B hSep)
+    PairCumulativeWordTupleSpanTop A B S := by
+  have : Fintype α := Fintype.ofFinite α
+  exact pairCumulativeWordTupleSpanTop_of_pairTraceSeparatingUpTo A B
+      (pairTraceSeparatingUpTo_of_pairTraceSeparatingAt A B hSep)
 
+omit [Fintype α] in
 /-- Trace separation by all finite pair words is dual to the span of all pair word tuples. -/
 theorem pairAllWordsSpanTop_of_pairTraceSeparatingAll {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
@@ -538,6 +562,7 @@ theorem pairAllWordsSpanTop_of_pairTraceSeparatingAll {D₁ D₂ : ℕ}
     Submodule.subset_span ⟨w, rfl⟩
   simpa [pairEvalWordTuple] using hZero (pairEvalWordTuple A B w) hwmem
 
+omit [Fintype α] in
 /-- The span of all finite pair words gives trace separation by all finite pair words. -/
 theorem pairTraceSeparatingAll_of_pairAllWordsSpanTop {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
@@ -554,18 +579,22 @@ theorem pairTraceSeparatingAll_of_pairAllWordsSpanTop {D₁ D₂ : ℕ}
   exact Prod.mk.inj (Matrix.eq_zero_of_forall_trace_mul_add_eq_zero (ΔA, ΔB)
     (fun M ↦ hle (by rw [hSpan]; exact Submodule.mem_top)))
 
+omit [Fintype α] in
 /-- All-length trace separation is equivalent to all-word pair product-span. -/
-theorem pairAllWordsSpanTop_iff_pairTraceSeparatingAll {D₁ D₂ : ℕ}
+theorem pairAllWordsSpanTop_iff_pairTraceSeparatingAll [Finite α] {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) :
-    PairAllWordsSpanTop A B ↔ PairTraceSeparatingAll A B :=
-  ⟨pairTraceSeparatingAll_of_pairAllWordsSpanTop A B,
-    pairAllWordsSpanTop_of_pairTraceSeparatingAll A B⟩
+    PairAllWordsSpanTop A B ↔ PairTraceSeparatingAll A B := by
+  have : Fintype α := Fintype.ofFinite α
+  exact ⟨pairTraceSeparatingAll_of_pairAllWordsSpanTop A B,
+      pairAllWordsSpanTop_of_pairTraceSeparatingAll A B⟩
 
+omit [Fintype α] in
 /-- If all pair words span the product algebra, then words up to some finite cutoff already span. -/
-theorem exists_pairCumulativeWordTupleSpanTop_of_pairAllWordsSpanTop {D₁ D₂ : ℕ}
+theorem exists_pairCumulativeWordTupleSpanTop_of_pairAllWordsSpanTop [Finite α] {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
     (hSpan : PairAllWordsSpanTop A B) :
     ∃ S : ℕ, PairCumulativeWordTupleSpanTop A B S := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   let V := Matrix (Fin D₁) (Fin D₁) ℂ × Matrix (Fin D₂) (Fin D₂) ℂ
   have hx : ∀ x : V, ∃ S : ℕ, x ∈ pairCumulativeSpan A B S := by
@@ -600,32 +629,38 @@ theorem exists_pairCumulativeWordTupleSpanTop_of_pairAllWordsSpanTop {D₁ D₂ 
       (hstab S hS₀S).symm
     simpa [heq] using hS
 
+omit [Fintype α] in
 /-- If no nonzero trace functional vanishes on all pair words, then a finite cumulative
 cutoff already trace-separates the pair. -/
-theorem exists_pairTraceSeparatingUpTo_of_pairTraceSeparatingAll {D₁ D₂ : ℕ}
+theorem exists_pairTraceSeparatingUpTo_of_pairTraceSeparatingAll [Finite α] {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
     (hSep : PairTraceSeparatingAll A B) :
     ∃ S : ℕ, PairTraceSeparatingUpTo A B S := by
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨S, hS⟩ := exists_pairCumulativeWordTupleSpanTop_of_pairAllWordsSpanTop A B
     (pairAllWordsSpanTop_of_pairTraceSeparatingAll A B hSep)
   exact ⟨S, pairTraceSeparatingUpTo_of_pairCumulativeWordTupleSpanTop A B hS⟩
 
+omit [Fintype α] in
 /-- A finite cumulative cutoff exists exactly when no nonzero trace functional
 vanishes on all finite pair words. -/
-theorem exists_pairTraceSeparatingUpTo_iff_pairTraceSeparatingAll {D₁ D₂ : ℕ}
+theorem exists_pairTraceSeparatingUpTo_iff_pairTraceSeparatingAll [Finite α] {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) :
     (∃ S : ℕ, PairTraceSeparatingUpTo A B S) ↔ PairTraceSeparatingAll A B := by
+  have : Fintype α := Fintype.ofFinite α
   constructor
   · rintro ⟨S, hS⟩ ΔA ΔB hΔ
     exact hS ΔA ΔB (fun w _hw => hΔ w)
   · exact exists_pairTraceSeparatingUpTo_of_pairTraceSeparatingAll A B
 
+omit [Fintype α] in
 /-- A finite family of all-length pair trace-separation hypotheses admits one common
 cumulative cutoff. -/
-theorem exists_forall_pairTraceSeparatingUpTo_of_forall_pairTraceSeparatingAll
+theorem exists_forall_pairTraceSeparatingUpTo_of_forall_pairTraceSeparatingAll [Finite α]
     (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hSep : ∀ k j : Fin r, j ≠ k → PairTraceSeparatingAll (A k) (A j)) :
     ∃ S : ℕ, ∀ k j : Fin r, j ≠ k → PairTraceSeparatingUpTo (A k) (A j) S := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   let Sij : Fin r × Fin r → ℕ := fun p =>
     if h : p.2 ≠ p.1 then
@@ -655,6 +690,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α]
 
+omit [Fintype α] in
 /-- Pair trace separation at original length `N * p` gives pair trace
 separation at blocked length `N`.
 

@@ -174,7 +174,8 @@ theorem wordOfBlock_twoSiteDirectBlockEquiv_symm (d k : ℕ)
     (Fin.cast (congrArg (Kraus.blockPhysDim d) (Nat.mul_comm 2 k).symm)
       ((MPSTensor.directIteratedBlockEquiv d k 2).symm
         (twoSiteBlockEquiv (Kraus.blockPhysDim d k) i))) = _
-  rw [hcast, ← MPSTensor.flattenBlockedWord_wordOfBlock_directIteratedBlockEquiv,
+  rw [hcast (Nat.mul_comm 2 k).symm,
+    ← MPSTensor.flattenBlockedWord_wordOfBlock_directIteratedBlockEquiv,
     Equiv.apply_symm_apply]
   simp [twoSiteBlockEquiv, Kraus.wordOfBlock, Kraus.flattenBlockedWord, List.ofFn_succ]
 

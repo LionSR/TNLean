@@ -108,6 +108,7 @@ noncomputable def leftBoundaryMapES (A : MPTensor α (Fin D)) (K L : ℕ) :
     (WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + L))).symm.toLinearMap.comp
       ((leftBoundaryMap A K L).comp (boundaryFamilyEquiv (D := D) (Fin L → α)).toLinearMap)
 
+omit [DecidableEq α] in
 /-- Evaluation of the Euclidean tail boundary map in the underlying site-space coordinates. -/
 @[simp]
 theorem tailBoundaryMapES_apply (A : MPTensor α (Fin D)) (K L : ℕ)
@@ -116,6 +117,7 @@ theorem tailBoundaryMapES_apply (A : MPTensor α (Fin D)) (K L : ℕ)
       (WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + L))).symm
         (tailBoundaryMap A K L (boundaryFamilyEquiv (D := D) (Fin K → α) x)) := rfl
 
+omit [DecidableEq α] in
 /-- Evaluation of the Euclidean left boundary map in the underlying site-space coordinates. -/
 @[simp]
 theorem leftBoundaryMapES_apply (A : MPTensor α (Fin D)) (K L : ℕ)
@@ -124,9 +126,11 @@ theorem leftBoundaryMapES_apply (A : MPTensor α (Fin D)) (K L : ℕ)
       (WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + L))).symm
         (leftBoundaryMap A K L (boundaryFamilyEquiv (D := D) (Fin L → α) x)) := rfl
 
+omit [DecidableEq α] in
 /-- The Hilbert-space tail boundary map has exactly the open-chain tail ground space as range. -/
 theorem range_tailBoundaryMapES (A : MPTensor α (Fin D)) (K L : ℕ) :
     (tailBoundaryMapES A K L).range = openChainTailGroundSpaceES A K L := by
+  classical
   rw [← tailBoundaryMap_range_map_symm_eq_openChainTailGroundSpaceES A K L]
   ext v
   constructor
@@ -136,10 +140,12 @@ theorem range_tailBoundaryMapES (A : MPTensor α (Fin D)) (K L : ℕ) :
   · rintro ⟨v, ⟨Y, rfl⟩, rfl⟩
     exact ⟨(boundaryFamilyEquiv (D := D) (Fin K → α)).symm Y, by simp⟩
 
+omit [DecidableEq α] in
 /-- At suffix length one, the Hilbert-space left boundary map has exactly the
 open-chain left ground space as range. -/
 theorem range_leftBoundaryMapES_one (A : MPTensor α (Fin D)) (K : ℕ) :
     (leftBoundaryMapES A K 1).range = openChainLeftGroundSpaceES A K := by
+  classical
   rw [← leftBoundaryMap_range_map_symm_eq_openChainLeftGroundSpaceES A K]
   ext v
   constructor
@@ -193,6 +199,7 @@ noncomputable def leftVirtualMapES (A : MPTensor α (Fin D)) (L : ℕ) :
     (boundaryFamilyEquiv (D := D) (Fin L → α)).symm.toLinearMap.comp
       (leftVirtualFamilyMap A L)
 
+omit [DecidableEq α] in
 /-- A tail virtual vector has fiber \(X A^u\) at the prefix \(u\). -/
 @[simp]
 theorem boundaryFamilyEquiv_tailVirtualMapES_apply
@@ -206,6 +213,7 @@ theorem boundaryFamilyEquiv_tailVirtualMapES_apply
   rw [(boundaryFamilyEquiv (D := D) (Fin K → α)).apply_symm_apply]
   rfl
 
+omit [DecidableEq α] in
 /-- A left virtual vector has fiber \(A^\tau X\) at the suffix \(\tau\). -/
 @[simp]
 theorem boundaryFamilyEquiv_leftVirtualMapES_apply
@@ -219,6 +227,7 @@ theorem boundaryFamilyEquiv_leftVirtualMapES_apply
   rw [(boundaryFamilyEquiv (D := D) (Fin L → α)).apply_symm_apply]
   rfl
 
+omit [DecidableEq α] in
 /-- The adjoint of the tail virtual word map sums right-adjointed word
 multiplication over the spectator fibers. -/
 theorem tailVirtualMapES_adjoint_apply
@@ -249,6 +258,7 @@ theorem tailVirtualMapES_adjoint_apply
     (Kraus.evalWord A (List.ofFn u))ᴴ
     (Zᴴ * boundaryFamilyEquiv (D := D) (Fin K → α) x u)
 
+omit [DecidableEq α] in
 /-- The adjoint of the left virtual word map sums left-adjointed word
 multiplication over the spectator fibers. -/
 theorem leftVirtualMapES_adjoint_apply
@@ -274,6 +284,7 @@ theorem leftVirtualMapES_adjoint_apply
   simp only [Matrix.inner_frobeniusEquivEuclidean,
     Matrix.conjTranspose_mul, Matrix.mul_sum, Matrix.trace_sum, Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- For a left-canonical tensor, every fixed-length left virtual word map is an
 isometry.  This is the uniform relation needed when the C3 filtration advances
 by a whole block rather than by one input site. -/
@@ -314,20 +325,24 @@ theorem leftVirtualMapES_norm_map_of_leftCanonical
     exact_mod_cast hinner
   exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsquares
 
+omit [DecidableEq α] in
 /-- The norm of every fixed-length left virtual word map is uniformly at most one
 for a left-canonical tensor. -/
 theorem leftVirtualMapES_norm_le_one_of_leftCanonical
     (A : MPTensor α (Fin D)) (L : ℕ)
     (hLeft : ∑ i : α, (A i)ᴴ * A i = 1) :
     ‖leftVirtualMapES A L‖ ≤ 1 := by
+  classical
   refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => ?_
   rw [one_mul, leftVirtualMapES_norm_map_of_leftCanonical A L hLeft x]
 
+omit [DecidableEq α] in
 /-- The ordinary Euclidean boundary map factors through the tail spectator map. -/
 theorem tailBoundaryMapES_comp_tailVirtualMapES
     (A : MPTensor α (Fin D)) (K L : ℕ) :
     (tailBoundaryMapES A K L).comp (tailVirtualMapES A K) =
       groundSpaceMapES A (K + L) := by
+  classical
   apply ContinuousLinearMap.ext
   intro x
   obtain ⟨X, rfl⟩ :=
@@ -350,11 +365,13 @@ theorem tailBoundaryMapES_comp_tailVirtualMapES
       (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm_apply_apply]
   rw [hfamily, tailBoundaryMap_factorization]
 
+omit [DecidableEq α] in
 /-- The ordinary Euclidean boundary map factors through the left spectator map. -/
 theorem leftBoundaryMapES_comp_leftVirtualMapES
     (A : MPTensor α (Fin D)) (K L : ℕ) :
     (leftBoundaryMapES A K L).comp (leftVirtualMapES A L) =
       groundSpaceMapES A (K + L) := by
+  classical
   apply ContinuousLinearMap.ext
   intro x
   obtain ⟨X, rfl⟩ :=
@@ -379,12 +396,14 @@ theorem leftBoundaryMapES_comp_leftVirtualMapES
 
 /-! ### Injectivity -/
 
+omit [DecidableEq α] in
 /-- Injectivity of the local length-\(L\) boundary map implies injectivity of the
 tail spectator boundary map, including when the spectator configuration type is empty. -/
 theorem tailBoundaryMapES_injective_of_groundSpaceMapES_injective
     (A : MPTensor α (Fin D)) (K L : ℕ)
     (h : Function.Injective (groundSpaceMapES A L)) :
     Function.Injective (tailBoundaryMapES A K L) := by
+  classical
   intro x y hxy
   apply (boundaryFamilyEquiv (D := D) (Fin K → α)).injective
   funext u
@@ -399,12 +418,14 @@ theorem tailBoundaryMapES_injective_of_groundSpaceMapES_injective
     exact (WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + L))).symm.injective hxy
   simpa using congrArg (tailRestrictₗ u) hraw
 
+omit [DecidableEq α] in
 /-- Injectivity of the local length-\(K\) boundary map implies injectivity of the
 left spectator boundary map, including when the spectator configuration type is empty. -/
 theorem leftBoundaryMapES_injective_of_groundSpaceMapES_injective
     (A : MPTensor α (Fin D)) (K L : ℕ)
     (h : Function.Injective (groundSpaceMapES A K)) :
     Function.Injective (leftBoundaryMapES A K L) := by
+  classical
   intro x y hxy
   apply (boundaryFamilyEquiv (D := D) (Fin L → α)).injective
   funext τ
@@ -430,6 +451,7 @@ noncomputable def physicalReassocES (K L Q : ℕ) :
     (Equiv.arrowCongr (finCongr (Nat.add_assoc K L Q).symm)
       (Equiv.refl α))).toContinuousLinearEquiv
 
+omit [DecidableEq α] in
 /-- Reassociation is the identity when the suffix increment has length one. -/
 theorem physicalReassocES_one (K L : ℕ) :
     physicalReassocES (α := α) K L 1 = 1 := by
@@ -452,6 +474,7 @@ theorem physicalReassocES_one (K L : ℕ) :
   rw [harrow]
   rfl
 
+omit [DecidableEq α] in
 /-- Reassociation sends the length-\(K+(L+Q)\) ground-space map to the
 length-\((K+L)+Q\) ground-space map in the common physical coordinates. -/
 theorem physicalReassocES_comp_groundSpaceMapES
@@ -481,22 +504,27 @@ noncomputable def reassocTailBoundaryMapES (A : MPTensor α (Fin D)) (K L Q : �
   (physicalReassocES K L Q).toContinuousLinearMap.comp
     (tailBoundaryMapES A K (L + Q))
 
+omit [DecidableEq α] in
 /-- A one-site suffix increment needs no physical-coordinate reassociation. -/
 theorem reassocTailBoundaryMapES_one (A : MPTensor α (Fin D)) (K L : ℕ) :
     reassocTailBoundaryMapES A K L 1 = tailBoundaryMapES A K (L + 1) := by
+  classical
   rw [reassocTailBoundaryMapES, physicalReassocES_one]
   rfl
 
+omit [DecidableEq α] in
 /-- The reassociated tail map has the same whole-window factorization as the
 left window with \(Q\) spectator sites. -/
 theorem reassocTailBoundaryMapES_comp_tailVirtualMapES
     (A : MPTensor α (Fin D)) (K L Q : ℕ) :
     (reassocTailBoundaryMapES A K L Q).comp (tailVirtualMapES A K) =
       groundSpaceMapES A (K + L + Q) := by
+  classical
   rw [reassocTailBoundaryMapES, ContinuousLinearMap.comp_assoc,
     tailBoundaryMapES_comp_tailVirtualMapES,
     physicalReassocES_comp_groundSpaceMapES]
 
+omit [DecidableEq α] in
 /-- Exact common-ambient residual identity when the overlapping-window filtration
 advances by an arbitrary suffix increment \(Q\). The tail window has length
 \(L+Q\), the left window has length \(K+L\) with \(Q\) spectators, and the full
@@ -528,16 +556,18 @@ theorem whole_increment_injectiveRangeProjector_residual_eq
                         (leftBoundaryMapES A (K + L) Q)))))).comp
               ((ContinuousLinearMap.inverseGram
                 (leftBoundaryMapES A (K + L) Q) hLeft).comp
-                (leftBoundaryMapES A (K + L) Q).adjoint))) :=
-  ContinuousLinearMap.injectiveRangeProjector_comp_sub_of_factorizations
-    (T := reassocTailBoundaryMapES A K L Q)
-    (L := leftBoundaryMapES A (K + L) Q)
-    (C := groundSpaceMapES A (K + L + Q))
-    (J₁ := tailVirtualMapES A K) (J₂ := leftVirtualMapES A Q)
-    hTail hLeft hFull
-    (reassocTailBoundaryMapES_comp_tailVirtualMapES A K L Q)
-    (leftBoundaryMapES_comp_leftVirtualMapES A (K + L) Q)
+                (leftBoundaryMapES A (K + L) Q).adjoint))) := by
+  classical
+  exact ContinuousLinearMap.injectiveRangeProjector_comp_sub_of_factorizations
+      (T := reassocTailBoundaryMapES A K L Q)
+      (L := leftBoundaryMapES A (K + L) Q)
+      (C := groundSpaceMapES A (K + L + Q))
+      (J₁ := tailVirtualMapES A K) (J₂ := leftVirtualMapES A Q)
+      hTail hLeft hFull
+      (reassocTailBoundaryMapES_comp_tailVirtualMapES A K L Q)
+      (leftBoundaryMapES_comp_leftVirtualMapES A (K + L) Q)
 
+omit [DecidableEq α] in
 /-- Exact C3-window specialization of the common-factorization projector residual.
 The three ranges are, respectively, the open-chain tail space for \((K,L₀+1)\),
 the open-chain left space for \(K+L₀\), and the full \((K+L₀+1)\)-site MPS
@@ -569,15 +599,16 @@ theorem c3_injectiveRangeProjector_residual_eq
                         (leftBoundaryMapES A (K + L₀) 1)))))).comp
               ((ContinuousLinearMap.inverseGram
                 (leftBoundaryMapES A (K + L₀) 1) hLeft).comp
-                (leftBoundaryMapES A (K + L₀) 1).adjoint))) :=
-  ContinuousLinearMap.injectiveRangeProjector_comp_sub_of_factorizations
-    (T := tailBoundaryMapES A K (L₀ + 1))
-    (L := leftBoundaryMapES A (K + L₀) 1)
-    (C := groundSpaceMapES A (K + L₀ + 1))
-    (J₁ := tailVirtualMapES A K) (J₂ := leftVirtualMapES A 1)
-    hTail hLeft hFull
-    (tailBoundaryMapES_comp_tailVirtualMapES A K (L₀ + 1))
-    (leftBoundaryMapES_comp_leftVirtualMapES A (K + L₀) 1)
+                (leftBoundaryMapES A (K + L₀) 1).adjoint))) := by
+  classical
+  exact ContinuousLinearMap.injectiveRangeProjector_comp_sub_of_factorizations
+      (T := tailBoundaryMapES A K (L₀ + 1))
+      (L := leftBoundaryMapES A (K + L₀) 1)
+      (C := groundSpaceMapES A (K + L₀ + 1))
+      (J₁ := tailVirtualMapES A K) (J₂ := leftVirtualMapES A 1)
+      hTail hLeft hFull
+      (tailBoundaryMapES_comp_tailVirtualMapES A K (L₀ + 1))
+      (leftBoundaryMapES_comp_leftVirtualMapES A (K + L₀) 1)
 
 /-! ### Fiberwise Gram identities -/
 
@@ -747,6 +778,7 @@ theorem norm_boundaryFiberwiseMap_le (S : Type*) [Fintype S]
       rw [mul_pow, EuclideanSpace.norm_sq_eq]
       simp only [boundaryFamilyFiber, Finset.mul_sum]
 
+omit [DecidableEq α] in
 /-- The tail Gram is the direct sum, over prefix spectators, of copies of the
 length-`L` MPS Gram. This bilinear identity remains valid for empty spectator types. -/
 theorem inner_tailBoundaryMapES_adjoint_comp_self
@@ -779,6 +811,7 @@ theorem inner_tailBoundaryMapES_adjoint_comp_self
     simp [boundaryFamilyFiber, tailBoundaryMapES, groundSpaceMapES,
       groundSpaceMap_apply, hp, hs]
 
+omit [DecidableEq α] in
 /-- The left Gram is the direct sum, over suffix spectators, of copies of the
 length-`K` MPS Gram. This bilinear identity remains valid for empty spectator types. -/
 theorem inner_leftBoundaryMapES_adjoint_comp_self
@@ -812,11 +845,13 @@ theorem inner_leftBoundaryMapES_adjoint_comp_self
     simp [boundaryFamilyFiber, leftBoundaryMapES, groundSpaceMapES,
       groundSpaceMap_apply, hp, hs]
 
+omit [DecidableEq α] in
 /-- Operator form of the exact tail direct-sum Gram identity. -/
 theorem tailBoundaryMapES_adjoint_comp_self_eq_fiberwise_groundSpaceGram
     (A : MPTensor α (Fin D)) (K L : ℕ) :
     (tailBoundaryMapES A K L).adjoint.comp (tailBoundaryMapES A K L) =
       boundaryFiberwiseMap (D := D) (Fin K → α) (groundSpaceGram A L) := by
+  classical
   apply ContinuousLinearMap.ext
   intro x
   apply ext_inner_left ℂ
@@ -846,11 +881,13 @@ theorem inverseGram_tailBoundaryMapES_eq_fiberwise_inverseGram
       ContinuousLinearMap.inverseGram_comp_adjoint_comp_self,
       boundaryFiberwiseMap_id]
 
+omit [DecidableEq α] in
 /-- Operator form of the exact left direct-sum Gram identity. -/
 theorem leftBoundaryMapES_adjoint_comp_self_eq_fiberwise_groundSpaceGram
     (A : MPTensor α (Fin D)) (K L : ℕ) :
     (leftBoundaryMapES A K L).adjoint.comp (leftBoundaryMapES A K L) =
       boundaryFiberwiseMap (D := D) (Fin L → α) (groundSpaceGram A K) := by
+  classical
   apply ContinuousLinearMap.ext
   intro x
   apply ext_inner_left ℂ
@@ -889,6 +926,7 @@ section
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] in
 /-- Fixing the prefix of the reassociated tail boundary map leaves the
 ordinary boundary vector on the middle and right intervals. -/
 theorem reassocTailBoundaryMapES_apply_threeBlock
@@ -900,6 +938,7 @@ theorem reassocTailBoundaryMapES_apply_threeBlock
       groundSpaceMap A (m + ℓ)
         (boundaryFamilyEquiv (D := D) (Fin r → α) y μr)
         (Fin.append μm μℓ) := by
+  classical
   change tailBoundaryMapES A r (m + ℓ) y
       (((finCongr (Nat.add_assoc r m ℓ)).arrowCongr
         (Equiv.refl α)) (Fin.append (Fin.append μr μm) μℓ)) = _

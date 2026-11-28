@@ -92,15 +92,18 @@ theorem fnwLimitMap_mul_self (ρ : Mat) (htr : Matrix.trace ρ ≠ 0) :
   intro B
   simpa [Module.End.mul_apply] using fnwLimitMap_idempotent ρ B htr
 
+omit [DecidableEq α] in
 /-- Under left-canonical normalization, the FNW transfer map absorbs its
 limiting rank-one map on the left: \(E E_\infty=E_\infty\). This is the
 unital identity from FNW equations (5.2)--(5.3). -/
 theorem fnwTransferMap_mul_fnwLimitMap (A : MPTensor α (Fin D)) (ρ : Mat)
     (htr : Matrix.trace ρ ≠ 0) (hA : IsLeftCanonical A) :
     fnwTransferMap A * fnwLimitMap ρ htr = fnwLimitMap ρ htr := by
+  classical
   ext B
   simp [Module.End.mul_apply, fnwLimitMap, fnwTransferMap_one A hA]
 
+omit [DecidableEq α] in
 /-- If \(\rho\) is stationary for TNLean's transfer map, then the FNW limiting map
 absorbs the FNW transfer map on the left:
 \(E_\infty E=E_\infty\). Under the convention bridge of equations
@@ -109,10 +112,12 @@ theorem fnwLimitMap_mul_fnwTransferMap (A : MPTensor α (Fin D)) (ρ : Mat)
     (htr : Matrix.trace ρ ≠ 0)
     (hρ : Kraus.transferMap A ρ = ρ) :
     fnwLimitMap ρ htr * fnwTransferMap A = fnwLimitMap ρ htr := by
+  classical
   ext B
   simp only [Module.End.mul_apply, fnwLimitMap_apply]
   rw [trace_mul_fnwTransferMap, hρ]
 
+omit [DecidableEq α] in
 /-- For every positive power, the FNW remainder satisfies
 \((E-E_\infty)^n=E^n-E_\infty\). The proof uses only unitality, stationarity,
 and the rank-one projection identities, before the weighted norm of FNW
@@ -122,6 +127,7 @@ theorem fnwTransferMap_sub_fnwLimitMap_pow (A : MPTensor α (Fin D)) (ρ : Mat)
     (hρ : Kraus.transferMap A ρ = ρ) {n : ℕ} (hn : 1 ≤ n) :
     (fnwTransferMap A - fnwLimitMap ρ htr) ^ n =
       fnwTransferMap A ^ n - fnwLimitMap ρ htr := by
+  classical
   let E := fnwTransferMap A
   let P := fnwLimitMap ρ htr
   have hEP : E * P = P := fnwTransferMap_mul_fnwLimitMap A ρ htr hA
@@ -143,15 +149,17 @@ theorem fnwTransferMap_sub_fnwLimitMap_pow (A : MPTensor α (Fin D)) (ρ : Mat)
           simp only [sub_mul, mul_sub, ← pow_succ, hpowP, hPE, hPP]
           abel
 
+omit [DecidableEq α] in
 /-- A primitive MPS tensor supplies the trace nonvanishing, left-canonical
 normalization, and stationarity hypotheses for the FNW remainder identity. -/
 theorem _root_.Kraus.HasComplementaryFixedPointGap.fnwTransferMap_sub_fnwLimitMap_pow [NeZero D]
     {A : MPTensor α (Fin D)} {ρ : Mat} (hP : Kraus.HasComplementaryFixedPointGap A ρ)
     {n : ℕ} (hn : 1 ≤ n) :
     (fnwTransferMap A - fnwLimitMap ρ hP.trace_ne_zero) ^ n =
-      fnwTransferMap A ^ n - fnwLimitMap ρ hP.trace_ne_zero :=
-  MPSTensor.fnwTransferMap_sub_fnwLimitMap_pow
-    (A := A) (ρ := ρ) hP.trace_ne_zero hP.norm hP.fixedPoint_is_fixed hn
+      fnwTransferMap A ^ n - fnwLimitMap ρ hP.trace_ne_zero := by
+  classical
+  exact MPSTensor.fnwTransferMap_sub_fnwLimitMap_pow
+      (A := A) (ρ := ρ) hP.trace_ne_zero hP.norm hP.fixedPoint_is_fixed hn
 
 end
 

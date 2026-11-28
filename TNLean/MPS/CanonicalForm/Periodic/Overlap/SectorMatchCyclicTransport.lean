@@ -19,12 +19,13 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] {D : ℕ}
 
+omit [Fintype α] in
 /-- Concatenating cyclic word segments multiplies their corner products in
 cyclic order.
 
 This is the word-level concatenation in arXiv:1708.00029, Appendix A,
 lines 1041--1056. -/
-lemma cornerProd_cyclicList_flatten_succ
+lemma cornerProd_cyclicList_flatten_succ [Finite α]
     {m : ℕ} [NeZero m]
     (P : Fin m → MatrixAlg D) (A : MPTensor α (Fin D))
     (hP : ∀ u, IsOrthogonalProjection (P u))
@@ -33,6 +34,7 @@ lemma cornerProd_cyclicList_flatten_succ
     (u : Fin m) (n : ℕ) :
     cornerProd P A u (cyclicList segments u (n + 1)).flatten =
       (cyclicList (fun k => cornerProd P A k (segments k)) u (n + 1)).prod := by
+  have : Fintype α := Fintype.ofFinite α
   induction n generalizing u with
   | zero => simp [cyclicList]
   | succ n ih =>
@@ -77,6 +79,7 @@ private lemma cyclic_partial_isometry_prod_succ
         hU_star_U (u + 1),
         ← Matrix.mul_assoc (R u) (Q (u + 1 + q)), hR_right u]
 
+omit [Fintype α] in
 /-- Translating the projection labels translates the starting label of a
 corner product.
 
@@ -95,12 +98,13 @@ private lemma cornerProd_add_shift
       congr 2
       abel
 
+omit [Fintype α] in
 /-- A cyclic chain of corner products transported by adjacent partial
 isometries is the transport of the concatenated corner product.
 
 This is the cancellation of adjacent implementers in arXiv:1708.00029,
 Appendix A, lines 1041--1056. -/
-lemma cyclic_transport_cornerProd_segments
+lemma cyclic_transport_cornerProd_segments [Finite α]
     {m : ℕ} [NeZero m]
     (Q : Fin m → MatrixAlg D) (B : MPTensor α (Fin D)) (q : Fin m)
     (U : Fin m → MatrixAlg D)
@@ -116,6 +120,7 @@ lemma cyclic_transport_cornerProd_segments
       U u *
         cornerProd Q B (u + q) (cyclicList segments u (n + 1)).flatten *
           (U (u + (n + 1) • (1 : Fin m)))ᴴ := by
+  have : Fintype α := Fintype.ofFinite α
   let S : Fin m → MatrixAlg D := fun k => Q (k + q)
   have hS : ∀ k, IsOrthogonalProjection (S k) := fun k => hQ (k + q)
   have hS_shift : ∀ k (i : α), S k * B i = B i * S (k + 1) := by
@@ -159,12 +164,13 @@ lemma cyclic_transport_cornerProd_segments
             (U (u + (n + 1) • (1 : Fin m)))ᴴ := by
               rw [cornerProd_add_shift]
 
+omit [Fintype α] in
 /-- Splitting a transported corner segment at its first letter inserts the
 adjacent partial isometry and cancels it at the internal corner.
 
 This is one local cancellation in arXiv:1708.00029, Appendix A,
 lines 1041--1056. -/
-lemma transported_cornerProd_cons
+lemma transported_cornerProd_cons [Finite α]
     {m : ℕ} [NeZero m]
     (Q : Fin m → MatrixAlg D) (B : MPTensor α (Fin D)) (q : Fin m)
     (U : Fin m → MatrixAlg D)
@@ -174,6 +180,7 @@ lemma transported_cornerProd_cons
     U u * cornerProd Q B (u + q) (i :: w) * (U (u + 1))ᴴ =
       (U u * cornerLetter Q B (u + q) i * (U (u + 1))ᴴ) *
         (U (u + 1) * cornerProd Q B (u + 1 + q) w * (U (u + 1))ᴴ) := by
+  have : Fintype α := Fintype.ofFinite α
   have hindex : u + q + 1 = u + 1 + q := by abel
   have hcorner :
       Q (u + 1 + q) * cornerProd Q B (u + 1 + q) w =

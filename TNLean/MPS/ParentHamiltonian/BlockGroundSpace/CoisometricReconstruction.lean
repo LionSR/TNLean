@@ -36,6 +36,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] {s d n : ℕ}
 
+omit [Fintype α] in
 /-- A positive-length local MPS space is invariant under an exact rectangular
 coisometric reconstruction.
 
@@ -45,13 +46,14 @@ parametrizations through \(X \mapsto UXU^*\) and \(Y \mapsto U^*YU\).
 This is a derived transport lemma, not a theorem stated in
 arXiv:1606.00608. Its hypotheses abstract the exact reconstruction used by
 the canonical-form data. -/
-theorem groundSpace_eq_of_coisometry_reconstruction
+theorem groundSpace_eq_of_coisometry_reconstruction [Finite α]
     {A : MPTensor α (Fin d)} {C : MPTensor α (Fin n)}
     (U : Matrix (Fin n) (Fin d) ℂ)
     (hU : U * Uᴴ = 1)
     (hReconstruct : ∀ i, A i = Uᴴ * C i * U)
     {L : ℕ} (hL : 0 < L) :
     groundSpace A L = groundSpace C L := by
+  have : Fintype α := Fintype.ofFinite α
   have hMap (X : Matrix (Fin d) (Fin d) ℂ) :
       groundSpaceMap A L X = groundSpaceMap C L (U * X * Uᴴ) := by
     ext σ

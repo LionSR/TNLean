@@ -102,6 +102,7 @@ theorem pgvwc07_boundary_matrix_identities_of_indexed_compatibility
   exact pgvwc07_boundary_matrix_identities_of_two_index_compatibility
     A A C Dmat hUnital hCompat
 
+omit [DecidableEq α] in
 /-- Boundary-matrix identities in the block-diagonal intersection proof. -/
 theorem pgvwc07_boundary_matrix_identities_of_compatibility
     (A : MPTensor α (Fin D))
@@ -114,6 +115,7 @@ theorem pgvwc07_boundary_matrix_identities_of_compatibility
   exact pgvwc07_boundary_matrix_identities_of_indexed_compatibility
     A C Dmat hUnital hCompat
 
+omit [DecidableEq α] in
 /-- Word-indexed boundary-matrix identities in the \(C,D,E\) boundary
 comparison.
 
@@ -144,6 +146,7 @@ theorem pgvwc07_boundary_word_matrix_identities_of_compatibility
   exact pgvwc07_boundary_matrix_identities_of_indexed_compatibility
     (fun β : Fin K → α => Kraus.evalWord A (List.ofFn β)) C Dmat hUnital hCompat
 
+omit [DecidableEq α] in
 /-- Two-length word-indexed boundary-matrix identities.
 
 This is the word-alphabet form of the \(C,D,E\) calculation in Theorem 12 of
@@ -180,6 +183,7 @@ theorem pgvwc07_boundary_word_matrix_identities_of_two_length_compatibility
     (fun ρ : Fin M → α => Kraus.evalWord A (List.ofFn ρ))
     C Dmat hUnital hCompat
 
+omit [DecidableEq α] in
 /-- Complementary-word boundary identities, with the \(E_\rho\) formula, from a
 two-length \(C,D,E\) comparison.
 
@@ -239,6 +243,7 @@ theorem pgvwc07_complementary_word_boundary_identities_formula_of_compatibility
     _ = Kraus.evalWord A (List.ofFn β) * (E₀ * Kraus.evalWord A (List.ofFn ρ)) := by
           rw [Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- Complementary-word boundary identities from a two-length \(C,D,E\)
 comparison.
 
@@ -271,6 +276,7 @@ theorem pgvwc07_complementary_word_boundary_identities_of_compatibility
         ∀ β : Fin K → α,
           (X * Kraus.evalWord A (List.ofFn β)) * Kraus.evalWord A (List.ofFn ρ) =
             Kraus.evalWord A (List.ofFn β) * E := by
+  classical
   intro ρ
   obtain ⟨E, _hE, hIdentity⟩ :=
     pgvwc07_complementary_word_boundary_identities_formula_of_compatibility

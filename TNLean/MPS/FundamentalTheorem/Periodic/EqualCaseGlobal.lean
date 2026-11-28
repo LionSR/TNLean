@@ -122,6 +122,7 @@ theorem blockScalarMatrix_mul_toTensorFromBlocks {α : Type*}
   rw [blockScalarMatrix, ← hmul, ← Matrix.blockDiagonal'_mul, hfun]
   rfl
 
+omit [Fintype α] in
 /-- Multiplying a block-diagonal tensor on the right by a block-scalar matrix
 rescales the block weights in the same way. -/
 theorem toTensorFromBlocks_mul_blockScalarMatrix
@@ -222,6 +223,7 @@ end PermMatrix
 
 /-! ## Conjugation between matched block-diagonal tensors -/
 
+omit [Fintype α] in
 /-- **Global similarity between matched block-diagonal tensors, for every
 rescaling of the weights.**
 
@@ -326,12 +328,13 @@ theorem toTensorFromBlocks_conj_of_matched_blocks_smul
     simp only [Matrix.mul_assoc]
     rfl
 
+omit [Fintype α] in
 /-- **Global similarity between matched block-diagonal tensors.**
 
 This is `toTensorFromBlocks_conj_of_matched_blocks_smul` with the weights left
 unchanged: the matrix `Y = ⊕_j T_j ⊗ Y_j` of arXiv:1708.00029, line 690,
 relates the two assembled tensors. -/
-theorem toTensorFromBlocks_conj_of_matched_blocks
+theorem toTensorFromBlocks_conj_of_matched_blocks [Finite α]
     {r r' : ℕ} {dim : Fin r → ℕ} {dim' : Fin r' → ℕ}
     (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (μ' : Fin r' → ℂ) (B : (t : Fin r') → MPTensor α (Fin (dim' t)))
@@ -351,6 +354,7 @@ theorem toTensorFromBlocks_conj_of_matched_blocks
       ∀ i : α,
         toTensorFromBlocks (μ := μ) A i =
           Y * toTensorFromBlocks (μ := μ') B i * Y' := by
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨Y, Y', hYY', hY'Y, hunit, hconj⟩ :=
     toTensorFromBlocks_conj_of_matched_blocks_smul μ A μ' B e hd X hrel
   refine ⟨Y, Y', hYY', hY'Y, hunit, fun i => ?_⟩
@@ -360,6 +364,7 @@ theorem toTensorFromBlocks_conj_of_matched_blocks
 
 section Transport
 
+omit [Fintype α] in
 /-- Reindexing the matrices of a tensor along an equality of bond dimensions is
 the transport of the tensor itself. -/
 theorem reindex_finCongr_apply_eq_cast {n m : ℕ} (h : n = m) (A : MPTensor α (Fin n)) (i : α) :
@@ -369,6 +374,7 @@ theorem reindex_finCongr_apply_eq_cast {n m : ℕ} (h : n = m) (A : MPTensor α 
   ext x y
   simp
 
+omit [Fintype α] in
 /-- A weighted conjugated block is transported along an equality of bond
 dimensions by reindexing. -/
 theorem reindex_smul_conj_eq {n m : ℕ} (h : n = m)
@@ -395,6 +401,7 @@ theorem reindex_trans_finCongr {n m k : ℕ} (h₁ : n = m) (h₂ : m = k)
   subst h₂
   rfl
 
+omit [Fintype α] in
 @[simp] theorem matched_block_gauge_apply {Q : SectorDecomposition α}
     (Xblock : (k : Fin Q.basisCount) → GL (Fin (Q.basisDim k)) ℂ)
     (t : Fin Q.totalCopies) :
@@ -463,6 +470,7 @@ theorem blockScalarMatrix_globalGaugeOfBlocks_comm {r : ℕ} {dim : Fin r → �
   rw [hX, blockScalarMatrix, ← hmul₁, ← hmul₂, ← Matrix.blockDiagonal'_mul,
     ← Matrix.blockDiagonal'_mul, hfun]
 
+omit [Fintype α] in
 /-- The multiplicity gauge does not change the generated matrix-product
 vectors: on a copy whose period divides the length it contributes the factor
 one, and on a copy whose period does not divide the length the block generates

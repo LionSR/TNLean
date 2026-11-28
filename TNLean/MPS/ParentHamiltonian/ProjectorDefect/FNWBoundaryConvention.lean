@@ -38,6 +38,7 @@ def physicalSiteReverse (N : ℕ) : NSiteSpace α N ≃ₗ[ℂ] NSiteSpace α N 
   LinearEquiv.piCongrLeft' ℂ (fun _ : (Fin N → α) => ℂ)
     (physicalSiteReverseConfigEquiv N)
 
+omit [DecidableEq α] [Fintype α] in
 /-- Physical-site reversal evaluates a coefficient function on the reversed
 configuration. -/
 @[simp] theorem physicalSiteReverse_apply {N : ℕ} (ψ : NSiteSpace α N) (σ : (Fin N → α)) :
@@ -52,6 +53,7 @@ noncomputable def fnwBoundaryMap (v : MPTensor α (Fin D)) (N : ℕ) :
     (Matrix.traceLinearMap (Fin D) ℂ ℂ).comp
       (LinearMap.mulRight ℂ (Kraus.evalWord v (List.ofFn σ))ᴴ)
 
+omit [DecidableEq α] [Fintype α] in
 /-- Pointwise form of FNW 1992 equation (5.5). -/
 @[simp] theorem fnwBoundaryMap_apply (v : MPTensor α (Fin D)) (N : ℕ)
     (B : Matrix (Fin D) (Fin D) ℂ) (σ : (Fin N → α)) :
@@ -59,22 +61,28 @@ noncomputable def fnwBoundaryMap (v : MPTensor α (Fin D)) (N : ℕ) :
       Matrix.trace (B * (Kraus.evalWord v (List.ofFn σ))ᴴ) := by
   simp [fnwBoundaryMap, Matrix.traceLinearMap_apply]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Expanding the adjoint in equation (5.5) gives the reversed word of the
 pointwise adjoint family. -/
-theorem fnwBoundaryMap_apply_eq_trace_reverse (v : MPTensor α (Fin D)) (N : ℕ)
+theorem fnwBoundaryMap_apply_eq_trace_reverse [Finite α] (v : MPTensor α (Fin D)) (N : ℕ)
     (B : Matrix (Fin D) (Fin D) ℂ) (σ : (Fin N → α)) :
     fnwBoundaryMap v N B σ =
       Matrix.trace
         (B * Kraus.evalWord (fun μ => (v μ)ᴴ) (List.ofFn σ).reverse) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   rw [fnwBoundaryMap_apply, Kraus.evalWord_conjTranspose]
 
+omit [DecidableEq α] [Fintype α] in
 /-- With \(A_\mu=v(\mu)^*\), the FNW boundary map is TNLean's ground-space
 map followed by physical-site reversal. -/
-theorem fnwBoundaryMap_eq_physicalSiteReverse_comp_groundSpaceMap
+theorem fnwBoundaryMap_eq_physicalSiteReverse_comp_groundSpaceMap [Finite α]
     (v : MPTensor α (Fin D)) (N : ℕ) :
     fnwBoundaryMap v N =
       (physicalSiteReverse N).toLinearMap.comp
         (groundSpaceMap (fun μ => (v μ)ᴴ) N) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   apply LinearMap.ext
   intro B
   funext σ

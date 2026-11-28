@@ -38,11 +38,12 @@ namespace MPSTensor
 /-- A multiplier on the prefix spectator sites is absorbed into the boundary
 matrix of the tail interval. -/
 theorem marked_groundSpaceMap_mem_tailBoundaryRange
-    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (A : MPTensor α (Fin D)) (K L : ℕ)
+    {α : Type*} [Fintype α] {D : ℕ} (A : MPTensor α (Fin D)) (K L : ℕ)
     (X : Matrix (Fin D) (Fin D) ℂ) (u : (Fin K → α) → ℂ) :
     WithLp.toLp 2 (fun σ : (Fin (K + L) → α) ↦
       u (σ ∘ Fin.castAdd L) * groundSpaceMap A (K + L) X σ) ∈
         (tailBoundaryMapES A K L).range := by
+  classical
   refine ⟨(boundaryFamilyEquiv (D := D) (Fin K → α)).symm
     (fun τ ↦ u τ • (X * Kraus.evalWord A (List.ofFn τ))), ?_⟩
   apply PiLp.ext
@@ -59,11 +60,12 @@ theorem marked_groundSpaceMap_mem_tailBoundaryRange
 /-- A multiplier on the suffix spectator sites is absorbed into the boundary
 matrix of the left interval. -/
 theorem marked_groundSpaceMap_mem_leftBoundaryRange
-    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (A : MPTensor α (Fin D)) (K L : ℕ)
+    {α : Type*} [Fintype α] {D : ℕ} (A : MPTensor α (Fin D)) (K L : ℕ)
     (X : Matrix (Fin D) (Fin D) ℂ) (u : (Fin L → α) → ℂ) :
     WithLp.toLp 2 (fun σ : (Fin (K + L) → α) ↦
       u (σ ∘ Fin.natAdd K) * groundSpaceMap A (K + L) X σ) ∈
         (leftBoundaryMapES A K L).range := by
+  classical
   refine ⟨(boundaryFamilyEquiv (D := D) (Fin L → α)).symm
     (fun τ ↦ u τ • (Kraus.evalWord A (List.ofFn τ) * X)), ?_⟩
   apply PiLp.ext

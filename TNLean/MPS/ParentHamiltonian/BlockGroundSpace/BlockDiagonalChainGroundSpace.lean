@@ -40,6 +40,7 @@ comparison.
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- Periodic local constraints land in a propagated sequence of subspaces.
 
 If \(G_L(A)\subseteq S_L\) and the subspaces \(S_m\) satisfy
@@ -49,7 +50,7 @@ If \(G_L(A)\subseteq S_L\) and the subspaces \(S_m\) satisfy
 for all \(m\ge L\), then \(\mathcal G_{N,L}(A)\subseteq S_N\).  This is the
 cyclic-local part of the proof of PGVWC07, Theorem 12, before the
 periodic-boundary comparison. -/
-theorem chainGroundSpace_le_of_local_le_restriction_intersection_submodules
+theorem chainGroundSpace_le_of_local_le_restriction_intersection_submodules [Finite α]
     (A : MPTensor α (Fin D)) (S : (M : ℕ) → Submodule ℂ (NSiteSpace α M))
     {L N : ℕ} (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N) [Nonempty α]
     (hlocal : groundSpace A L ≤ S L)
@@ -57,6 +58,8 @@ theorem chainGroundSpace_le_of_local_le_restriction_intersection_submodules
       ((⨅ b : α, (S M).comap (restrictLastₗ b)) ⊓
         (⨅ a : α, (S M).comap (restrictFirstₗ a))) = S (M + 1)) :
     chainGroundSpace A L N ≤ S N := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   intro ψ hψ
   rw [chainGroundSpace, dite_eq_left ⟨hN, hLN⟩] at hψ
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
@@ -72,6 +75,7 @@ section BlockDiagonalChainGroundSpace
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
+omit [DecidableEq α] [Fintype α] in
 /-- The periodic chain ground space of a single block is contained in the
 periodic chain ground space of the block-diagonal tensor.
 
@@ -80,13 +84,14 @@ For every cyclic window, the local identity
   G_L\!\left(\bigoplus_k\mu_kA_k\right)=\bigvee_kG_L(A_k)
 \]
 sends \(G_L(A_j)\) into the local ground space of the block-diagonal tensor. -/
-theorem chainGroundSpace_block_le_toTensorFromBlocks
+theorem chainGroundSpace_block_le_toTensorFromBlocks [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {j : Fin r} (hμj : μ j ≠ 0)
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N) :
     chainGroundSpace (A j) L N ≤
       chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   intro ψ hψ
   rw [chainGroundSpace, dite_eq_left ⟨hN, hLN⟩] at hψ ⊢
@@ -97,15 +102,18 @@ theorem chainGroundSpace_block_le_toTensorFromBlocks
     exact groundSpace_block_le_toTensorFromBlocks μ A hμj L
   exact hlocal (hψ i τ)
 
+omit [DecidableEq α] [Fintype α] in
 /-- The sum of the blockwise periodic chain ground spaces is contained in the
 periodic chain ground space of the block-diagonal tensor. -/
-theorem iSup_chainGroundSpace_block_le_toTensorFromBlocks
+theorem iSup_chainGroundSpace_block_le_toTensorFromBlocks [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j : Fin r, μ j ≠ 0)
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N) :
     (⨆ j : Fin r, chainGroundSpace (A j) L N) ≤
       chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   exact iSup_le fun j =>
     chainGroundSpace_block_le_toTensorFromBlocks μ A (hμ j) hN hLN
 
@@ -142,6 +150,7 @@ theorem bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks
       ((chainGroundSpace_block_le_toTensorFromBlocks μ A (hμ j) hN hLN)
         (mpv_mem_chainGroundSpace (A j) L N hN hLN))) i
 
+omit [DecidableEq α] [Fintype α] in
 /-- Boundary-condition equality for the block-diagonal periodic chain.
 
 Let \(B=\bigoplus_j\mu_jA_j\). If closing the periodic boundary with
@@ -156,7 +165,7 @@ then the already proved blockwise inclusion gives
 This states the boundary-condition comparison for the block-diagonal periodic
 chain as a single hypothesis; it does not prove that hypothesis. See
 `docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. -/
-theorem chainGroundSpace_toTensorFromBlocks_eq_iSup_chainGroundSpace_of_boundary_closing
+theorem chainGroundSpace_toTensorFromBlocks_eq_iSup_chainGroundSpace_of_boundary_closing [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j : Fin r, μ j ≠ 0)
@@ -165,9 +174,12 @@ theorem chainGroundSpace_toTensorFromBlocks_eq_iSup_chainGroundSpace_of_boundary
       chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N ≤
         ⨆ j : Fin r, chainGroundSpace (A j) L N) :
     chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
-      ⨆ j : Fin r, chainGroundSpace (A j) L N :=
-  le_antisymm hClose (iSup_chainGroundSpace_block_le_toTensorFromBlocks μ A hμ hN hLN)
+      ⨆ j : Fin r, chainGroundSpace (A j) L N := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
+  exact le_antisymm hClose (iSup_chainGroundSpace_block_le_toTensorFromBlocks μ A hμ hN hLN)
 
+omit [DecidableEq α] [Fintype α] in
 /-- Periodic local constraints for a block-diagonal tensor propagate to the
 linear sum of the block ground spaces.
 
@@ -188,7 +200,7 @@ Theorem 12: the one-step identities propagate cyclic local constraints to
 \(S_N\). The later source step is the boundary-condition comparison for
 block-diagonal boundary conditions, replacing \(S_N\) by the periodic
 block-chain sum. -/
-theorem chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace
+theorem chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j : Fin r, μ j ≠ 0)
@@ -201,6 +213,7 @@ theorem chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace
         ⨆ j : Fin r, groundSpace (A j) (M + 1)) :
     chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N ≤
       ⨆ j : Fin r, groundSpace (A j) N := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   let S : (M : ℕ) → Submodule ℂ (NSiteSpace α M) :=
     fun M => ⨆ j : Fin r, groundSpace (A j) M

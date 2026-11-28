@@ -41,6 +41,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-! ### Open-chain and cyclic coordinate identifications -/
 
+omit [DecidableEq α] [Fintype α] in
 /-- Fixing the sole prefix site of a three-site state by `tailRestrictₗ` is
 exactly `restrictFirst` at that coordinate.
 

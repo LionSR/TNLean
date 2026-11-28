@@ -45,6 +45,7 @@ noncomputable def residualWindowLeftConfigEquiv (L K M r : ℕ) :
   (Equiv.prodCongr (Fin.appendEquiv K M).symm (Equiv.refl (Fin r → α))).trans
     (Equiv.prodAssoc _ _ _)
 
+omit [DecidableEq α] in
 /-- The aligned left window is a physical reindexing of the ordinary full-prefix boundary map
 applied independently to each tail configuration. -/
 theorem residualWindowLeftMapES_eq_fiberwise
@@ -64,6 +65,7 @@ theorem residualWindowLeftMapES_eq_fiberwise
     groundSpaceMap B (K + M) (boundaryFamilyEquiv (D := E) (Fin r → α) x τ) (Fin.append u v)
   rw [groundSpaceMap_apply, List.ofFn_fin_append, Kraus.evalWord_append]
 
+omit [DecidableEq α] in
 /-- The aligned left-window sector projection-sum error is at most the ordinary sector
 projection-sum error on the combined blocked prefix. The estimate is independent of the
 original-tail length. -/
@@ -76,6 +78,7 @@ theorem norm_residualWindowLeft_sector_projection_sum_sub_iSup_le
           _).symm.toLinearMap).starProjection) -
         (⨆ j, ((groundSpace (B j) (K + M)).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)).starProjection‖ := by
+  classical
   simp only [residualWindowLeftMapES_eq_fiberwise]
   have hFiber := ContinuousLinearMap.norm_sum_rightFiberwiseMap_range_starProjection_sub_iSup_le
     (S := (Fin r → α)) (fun j : ι => groundSpaceMapES (B j) (K + M))
@@ -94,6 +97,7 @@ theorem norm_residualWindowLeft_sector_projection_sum_sub_iSup_le
   simp only [hR]
   simpa only [range_groundSpaceMapES] using hFiber
 
+omit [DecidableEq α] in
 /-- For primitive inequivalent sectors with faithful invariant matrices, the aligned left-window
 projection-sum error is uniformly small for all outer-prefix and original-tail lengths once
 the middle interval is sufficiently long. Source: Nachtergaele, arXiv:cond-mat/9410110,
@@ -108,6 +112,7 @@ theorem eventually_norm_residualWindowLeft_sector_projection_sum_sub_iSup_le
     ∀ᶠ M in Filter.atTop, ∀ K r : ℕ,
       ‖(∑ j, (residualWindowLeftMapES (B j) K M r).range.starProjection) -
         (⨆ j, (residualWindowLeftMapES (B j) K M r).range).starProjection‖ ≤ ε := by
+  classical
   have hPrefix : Filter.Tendsto (fun N =>
       ‖(∑ j, ((groundSpace (B j) N).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap).starProjection) -
@@ -126,6 +131,7 @@ theorem eventually_norm_residualWindowLeft_sector_projection_sum_sub_iSup_le
   exact (norm_residualWindowLeft_sector_projection_sum_sub_iSup_le B K M r).trans
     (hN₀ (K + M) (hM.trans (Nat.le_add_left M K))).le
 
+omit [DecidableEq α] in
 /-- The aligned left-window projection-sum error tends to zero along every diverging middle
 interval, with arbitrary outer-prefix and original-tail lengths. Source: Nachtergaele,
 arXiv:cond-mat/9410110, Lemma commutation (i), lines 2442--2531. -/
@@ -142,6 +148,7 @@ theorem tendsto_norm_residualWindowLeft_sector_projection_sum_sub_iSup_zero
       ‖(∑ j, (residualWindowLeftMapES (B j) (K n) (M n) (r n)).range.starProjection) -
         (⨆ j, (residualWindowLeftMapES (B j) (K n) (M n) (r n)).range).starProjection‖)
       f (nhds 0) := by
+  classical
   apply tendsto_order.2
   constructor
   · exact fun a ha => Filter.Eventually.of_forall fun _ => ha.trans_le (norm_nonneg _)

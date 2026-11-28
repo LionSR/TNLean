@@ -50,17 +50,21 @@ def physicalMatrix (A : MPTensor α (Fin D)) : Matrix α (Fin D × Fin D) ℂ :=
 def ofPhysicalMatrix (R : Matrix α (Fin D × Fin D) ℂ) : MPTensor α (Fin D) :=
   fun i α β => R i (α, β)
 
+omit [Fintype α] in
 /-- Reading the physical matrix of a tensor back as a tensor returns the tensor. -/
 @[simp] lemma ofPhysicalMatrix_physicalMatrix (A : MPTensor α (Fin D)) :
     ofPhysicalMatrix (physicalMatrix A) = A := rfl
 
+omit [Fintype α] in
 /-- The physical matrix of the tensor built from a matrix `R` is `R`. -/
 @[simp] lemma physicalMatrix_ofPhysicalMatrix (R : Matrix α (Fin D × Fin D) ℂ) :
     physicalMatrix (ofPhysicalMatrix R) = R := rfl
 
+omit [Fintype α] in
 /-- A tensor is determined by its physical matrix. -/
-lemma physicalMatrix_injective : Function.Injective (physicalMatrix (α := α) (D := D)) :=
-  fun A B h => by rw [← ofPhysicalMatrix_physicalMatrix A, h, ofPhysicalMatrix_physicalMatrix]
+lemma physicalMatrix_injective [Finite α] : Function.Injective (physicalMatrix (α := α) (D := D)) := by
+  have : Fintype α := Fintype.ofFinite α
+  exact fun A B h => by rw [← ofPhysicalMatrix_physicalMatrix A, h, ofPhysicalMatrix_physicalMatrix]
 
 /-- The physical matrix of `W · A` is `W` times the physical matrix of `A`. -/
 lemma physicalMatrix_rotatePhysical (W : Matrix β α ℂ) (A : MPTensor α (Fin D)) :
@@ -92,6 +96,7 @@ theorem conjTranspose_physicalMatrix_mul_apply (B : MPTensor α (Fin D)) (a b : 
       Kraus.transferMap B (Matrix.single b.2 a.2 1) b.1 a.1 := by
   rw [conjTranspose_physicalMatrix_mul_physicalMatrix_apply, Kraus.mixedMapLM_self]
 
+omit [Fintype α] in
 /-- Conjugation of the bond matrices acts on the virtual pair index by
 `Xᵀ ⊗ Y`. Source: arXiv:1010.3732, Section II.C, virtual gauge action. -/
 theorem physicalMatrix_mul_left_right (A : MPTensor α (Fin D))
@@ -103,6 +108,7 @@ theorem physicalMatrix_mul_left_right (A : MPTensor α (Fin D))
   rw [Finset.sum_comm]
   simp only [mul_comm, mul_left_comm]
 
+omit [Fintype α] in
 /-- The physical contraction of two tensor reshapes is the trace pairing of
 individual bond matrices. -/
 theorem physicalMatrix_mul_conjTranspose_apply

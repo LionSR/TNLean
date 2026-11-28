@@ -120,6 +120,7 @@ noncomputable def wholeIncrementRightOverlapFactorES
           rfl, map_smul]
         rfl }
 
+omit [DecidableEq α] in
 @[simp]
 theorem boundaryFamilyEquiv_wholeIncrementLeftOverlapFactorES_apply
     (A : MPTensor α (Fin D)) (K Q : ℕ)
@@ -129,6 +130,7 @@ theorem boundaryFamilyEquiv_wholeIncrementLeftOverlapFactorES_apply
         (wholeIncrementLeftOverlapFactorES A K Q x) (u, j) =
       Kraus.evalWord A (List.ofFn j) *
         boundaryFamilyEquiv (D := D) (Fin K → α) x u := by
+  classical
   apply (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).injective
   rw [← boundaryFamilyFiber_eq_frobeniusEquivEuclidean]
   calc
@@ -147,6 +149,7 @@ theorem boundaryFamilyEquiv_wholeIncrementLeftOverlapFactorES_apply
         boundaryFamilyFiber_eq_frobeniusEquivEuclidean,
         (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm_apply_apply]
 
+omit [DecidableEq α] in
 @[simp]
 theorem boundaryFamilyEquiv_wholeIncrementRightOverlapFactorES_apply
     (A : MPTensor α (Fin D)) (K Q : ℕ)
@@ -156,6 +159,7 @@ theorem boundaryFamilyEquiv_wholeIncrementRightOverlapFactorES_apply
         (wholeIncrementRightOverlapFactorES A K Q y) (u, j) =
       boundaryFamilyEquiv (D := D) (Fin Q → α) y j *
         Kraus.evalWord A (List.ofFn u) := by
+  classical
   apply (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).injective
   rw [← boundaryFamilyFiber_eq_frobeniusEquivEuclidean]
   calc
@@ -174,6 +178,7 @@ theorem boundaryFamilyEquiv_wholeIncrementRightOverlapFactorES_apply
         boundaryFamilyFiber_eq_frobeniusEquivEuclidean,
         (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm_apply_apply]
 
+omit [DecidableEq α] in
 /-- The arbitrary-increment left factor has no spectator-cardinality loss. -/
 theorem wholeIncrementLeftOverlapFactorES_norm_le
     (A : MPTensor α (Fin D)) (K Q : ℕ) :
@@ -204,6 +209,7 @@ theorem wholeIncrementLeftOverlapFactorES_norm_le
       rw [mul_pow, EuclideanSpace.norm_sq_eq]
       simp only [boundaryFamilyFiber, Finset.mul_sum]
 
+omit [DecidableEq α] in
 /-- The arbitrary-increment right factor has no spectator-cardinality loss. -/
 theorem wholeIncrementRightOverlapFactorES_norm_le
     (A : MPTensor α (Fin D)) (K Q : ℕ) :
@@ -249,6 +255,7 @@ noncomputable def c3RightOverlapFactorES (A : MPTensor α (Fin D)) (K : ℕ) :
       BoundaryFamilySpace (D := D) ((Fin K → α) × (Fin 1 → α)) :=
   wholeIncrementRightOverlapFactorES A K 1
 
+omit [DecidableEq α] in
 /-- Fiber formula for the left overlap factor. -/
 @[simp]
 theorem boundaryFamilyEquiv_c3LeftOverlapFactorES_apply
@@ -259,9 +266,11 @@ theorem boundaryFamilyEquiv_c3LeftOverlapFactorES_apply
         (c3LeftOverlapFactorES A K x) (u, j) =
       Kraus.evalWord A (List.ofFn j) *
         boundaryFamilyEquiv (D := D) (Fin K → α) x u := by
+  classical
   simpa only [c3LeftOverlapFactorES] using
     boundaryFamilyEquiv_wholeIncrementLeftOverlapFactorES_apply A K 1 x u j
 
+omit [DecidableEq α] in
 /-- Fiber formula for the right overlap factor. -/
 @[simp]
 theorem boundaryFamilyEquiv_c3RightOverlapFactorES_apply
@@ -272,18 +281,23 @@ theorem boundaryFamilyEquiv_c3RightOverlapFactorES_apply
         (c3RightOverlapFactorES A K y) (u, j) =
       boundaryFamilyEquiv (D := D) (Fin 1 → α) y j *
         Kraus.evalWord A (List.ofFn u) := by
+  classical
   simpa only [c3RightOverlapFactorES] using
     boundaryFamilyEquiv_wholeIncrementRightOverlapFactorES_apply A K 1 y u j
 
+omit [DecidableEq α] in
 /-- The left direct-sum factor has no spectator-cardinality loss. -/
 theorem c3LeftOverlapFactorES_norm_le (A : MPTensor α (Fin D)) (K : ℕ) :
     ‖c3LeftOverlapFactorES A K‖ ≤ ‖leftVirtualMapES A 1‖ := by
+  classical
   simpa only [c3LeftOverlapFactorES] using
     wholeIncrementLeftOverlapFactorES_norm_le A K 1
 
+omit [DecidableEq α] in
 /-- The right direct-sum factor has no spectator-cardinality loss. -/
 theorem c3RightOverlapFactorES_norm_le (A : MPTensor α (Fin D)) (K : ℕ) :
     ‖c3RightOverlapFactorES A K‖ ≤ ‖tailVirtualMapES A K‖ := by
+  classical
   simpa only [c3RightOverlapFactorES] using
     wholeIncrementRightOverlapFactorES_norm_le A K 1
 
@@ -300,121 +314,133 @@ noncomputable def wholeIncrementCenteredResidualES
       ((boundaryFiberwiseMap (D := D) ((Fin K → α) × (Fin Q → α)) Kinf).comp
         (wholeIncrementRightOverlapFactorES A K Q))
 
+omit [DecidableEq α] in
 /-- The whole-increment centered residual factors through the finite Gram difference
 \(\mathcal K_L-\mathcal K_\infty\) in the exact common ambient. -/
 theorem wholeIncrementCenteredResidualES_eq_overlapFactors
     (A : MPTensor α (Fin D)) (K L Q : ℕ)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (htr : Matrix.trace ρ ≠ 0) :
-    let Kinf := Matrix.gramReshuffle (fixedPointProj ρ htr)
-    wholeIncrementCenteredResidualES A K L Q ρ htr =
+    let Kinf := by
+  classical
+  exact Matrix.gramReshuffle (fixedPointProj ρ htr)
+      wholeIncrementCenteredResidualES A K L Q ρ htr =
+        (wholeIncrementLeftOverlapFactorES A K Q).adjoint.comp
+          ((boundaryFiberwiseMap (D := D) ((Fin K → α) × (Fin Q → α))
+            (groundSpaceGram A L - Kinf)).comp
+              (wholeIncrementRightOverlapFactorES A K Q)) := by
+    dsimp only
+    apply ContinuousLinearMap.ext
+    intro y
+    apply ext_inner_left ℂ
+    intro x
+    change inner ℂ x (((reassocTailBoundaryMapES A K L Q).adjoint.comp
+        (leftBoundaryMapES A (K + L) Q) -
       (wholeIncrementLeftOverlapFactorES A K Q).adjoint.comp
         ((boundaryFiberwiseMap (D := D) ((Fin K → α) × (Fin Q → α))
-          (groundSpaceGram A L - Kinf)).comp
-            (wholeIncrementRightOverlapFactorES A K Q)) := by
-  dsimp only
-  apply ContinuousLinearMap.ext
-  intro y
-  apply ext_inner_left ℂ
-  intro x
-  change inner ℂ x (((reassocTailBoundaryMapES A K L Q).adjoint.comp
-      (leftBoundaryMapES A (K + L) Q) -
-    (wholeIncrementLeftOverlapFactorES A K Q).adjoint.comp
-      ((boundaryFiberwiseMap (D := D) ((Fin K → α) × (Fin Q → α))
-        (Matrix.gramReshuffle (fixedPointProj ρ htr))).comp
-          (wholeIncrementRightOverlapFactorES A K Q))) y) = _
-  simp only [sub_apply, inner_sub_right, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.adjoint_inner_right]
-  rw [inner_boundaryFiberwiseMap]
-  rw [inner_boundaryFiberwiseMap]
-  rw [← ContinuousLinearMap.adjoint_inner_right]
-  simp only [boundaryFamilyFiber_eq_frobeniusEquivEuclidean,
-    boundaryFamilyEquiv_wholeIncrementLeftOverlapFactorES_apply,
-    boundaryFamilyEquiv_wholeIncrementRightOverlapFactorES_apply,
-    Matrix.gramReshuffle_fixedPointProj_frobeniusEquivEuclidean_apply,
-    Fintype.sum_prod_type]
-  rw [inner_reassocTailBoundaryMapES_adjoint_leftBoundaryMapES_centered
-    A K L Q ρ htr x y]
+          (Matrix.gramReshuffle (fixedPointProj ρ htr))).comp
+            (wholeIncrementRightOverlapFactorES A K Q))) y) = _
+    simp only [sub_apply, inner_sub_right, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.adjoint_inner_right]
+    rw [inner_boundaryFiberwiseMap]
+    rw [inner_boundaryFiberwiseMap]
+    rw [← ContinuousLinearMap.adjoint_inner_right]
+    simp only [boundaryFamilyFiber_eq_frobeniusEquivEuclidean,
+      boundaryFamilyEquiv_wholeIncrementLeftOverlapFactorES_apply,
+      boundaryFamilyEquiv_wholeIncrementRightOverlapFactorES_apply,
+      Matrix.gramReshuffle_fixedPointProj_frobeniusEquivEuclidean_apply,
+      Fintype.sum_prod_type]
+    rw [inner_reassocTailBoundaryMapES_adjoint_leftBoundaryMapES_centered
+      A K L Q ρ htr x y]
 
+omit [DecidableEq α] in
 /-- Norm bound for the whole-increment centered overlap factorization. -/
 theorem wholeIncrementCenteredResidualES_norm_le
     (A : MPTensor α (Fin D)) (K L Q : ℕ)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (htr : Matrix.trace ρ ≠ 0) :
-    let Kinf := Matrix.gramReshuffle (fixedPointProj ρ htr)
-    ‖wholeIncrementCenteredResidualES A K L Q ρ htr‖ ≤
-      ‖leftVirtualMapES A Q‖ * ‖groundSpaceGram A L - Kinf‖ *
-        ‖tailVirtualMapES A K‖ := by
-  dsimp only
-  rw [wholeIncrementCenteredResidualES_eq_overlapFactors A K L Q ρ htr]
-  calc
-    _ ≤ ‖(wholeIncrementLeftOverlapFactorES A K Q).adjoint‖ *
-        ‖boundaryFiberwiseMap (D := D) ((Fin K → α) × (Fin Q → α))
-          (groundSpaceGram A L -
-            Matrix.gramReshuffle (fixedPointProj ρ htr))‖ *
-          ‖wholeIncrementRightOverlapFactorES A K Q‖ := by
-      calc
-        _ ≤ ‖(wholeIncrementLeftOverlapFactorES A K Q).adjoint‖ *
-            ‖(boundaryFiberwiseMap (D := D) ((Fin K → α) × (Fin Q → α))
-              (groundSpaceGram A L - Matrix.gramReshuffle
-                (fixedPointProj ρ htr))).comp
-                (wholeIncrementRightOverlapFactorES A K Q)‖ :=
-          ContinuousLinearMap.opNorm_comp_le _ _
-        _ ≤ ‖(wholeIncrementLeftOverlapFactorES A K Q).adjoint‖ *
-            (‖boundaryFiberwiseMap (D := D) ((Fin K → α) × (Fin Q → α))
-              (groundSpaceGram A L - Matrix.gramReshuffle
-                (fixedPointProj ρ htr))‖ *
-              ‖wholeIncrementRightOverlapFactorES A K Q‖) := by
-          gcongr
-          exact ContinuousLinearMap.opNorm_comp_le _ _
-        _ = _ := by ring
-    _ = ‖wholeIncrementLeftOverlapFactorES A K Q‖ *
-        ‖boundaryFiberwiseMap (D := D) ((Fin K → α) × (Fin Q → α))
-          (groundSpaceGram A L -
-            Matrix.gramReshuffle (fixedPointProj ρ htr))‖ *
-          ‖wholeIncrementRightOverlapFactorES A K Q‖ := by
-      rw [LinearIsometryEquiv.norm_map
-        (ContinuousLinearMap.adjoint (𝕜 := ℂ))]
-    _ ≤ ‖leftVirtualMapES A Q‖ *
-        ‖groundSpaceGram A L -
-          Matrix.gramReshuffle (fixedPointProj ρ htr)‖ *
+    let Kinf := by
+  classical
+  exact Matrix.gramReshuffle (fixedPointProj ρ htr)
+      ‖wholeIncrementCenteredResidualES A K L Q ρ htr‖ ≤
+        ‖leftVirtualMapES A Q‖ * ‖groundSpaceGram A L - Kinf‖ *
           ‖tailVirtualMapES A K‖ := by
-      gcongr
-      · exact wholeIncrementLeftOverlapFactorES_norm_le A K Q
-      · exact norm_boundaryFiberwiseMap_le _ _
-      · exact wholeIncrementRightOverlapFactorES_norm_le A K Q
+    dsimp only
+    rw [wholeIncrementCenteredResidualES_eq_overlapFactors A K L Q ρ htr]
+    calc
+      _ ≤ ‖(wholeIncrementLeftOverlapFactorES A K Q).adjoint‖ *
+          ‖boundaryFiberwiseMap (D := D) ((Fin K → α) × (Fin Q → α))
+            (groundSpaceGram A L -
+              Matrix.gramReshuffle (fixedPointProj ρ htr))‖ *
+            ‖wholeIncrementRightOverlapFactorES A K Q‖ := by
+        calc
+          _ ≤ ‖(wholeIncrementLeftOverlapFactorES A K Q).adjoint‖ *
+              ‖(boundaryFiberwiseMap (D := D) ((Fin K → α) × (Fin Q → α))
+                (groundSpaceGram A L - Matrix.gramReshuffle
+                  (fixedPointProj ρ htr))).comp
+                  (wholeIncrementRightOverlapFactorES A K Q)‖ :=
+            ContinuousLinearMap.opNorm_comp_le _ _
+          _ ≤ ‖(wholeIncrementLeftOverlapFactorES A K Q).adjoint‖ *
+              (‖boundaryFiberwiseMap (D := D) ((Fin K → α) × (Fin Q → α))
+                (groundSpaceGram A L - Matrix.gramReshuffle
+                  (fixedPointProj ρ htr))‖ *
+                ‖wholeIncrementRightOverlapFactorES A K Q‖) := by
+            gcongr
+            exact ContinuousLinearMap.opNorm_comp_le _ _
+          _ = _ := by ring
+      _ = ‖wholeIncrementLeftOverlapFactorES A K Q‖ *
+          ‖boundaryFiberwiseMap (D := D) ((Fin K → α) × (Fin Q → α))
+            (groundSpaceGram A L -
+              Matrix.gramReshuffle (fixedPointProj ρ htr))‖ *
+            ‖wholeIncrementRightOverlapFactorES A K Q‖ := by
+        rw [LinearIsometryEquiv.norm_map
+          (ContinuousLinearMap.adjoint (𝕜 := ℂ))]
+      _ ≤ ‖leftVirtualMapES A Q‖ *
+          ‖groundSpaceGram A L -
+            Matrix.gramReshuffle (fixedPointProj ρ htr)‖ *
+            ‖tailVirtualMapES A K‖ := by
+        gcongr
+        · exact wholeIncrementLeftOverlapFactorES_norm_le A K Q
+        · exact norm_boundaryFiberwiseMap_le _ _
+        · exact wholeIncrementRightOverlapFactorES_norm_le A K Q
 
+omit [DecidableEq α] in
 /-- Under left canonicality, the whole-increment left virtual factor contributes
 at most one to the centered residual bound. -/
 theorem wholeIncrementCenteredResidualES_norm_le_of_leftCanonical
     (A : MPTensor α (Fin D)) (K L Q : ℕ)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (htr : Matrix.trace ρ ≠ 0)
     (hLeft : ∑ i : α, (A i)ᴴ * A i = 1) :
-    let Kinf := Matrix.gramReshuffle (fixedPointProj ρ htr)
-    ‖wholeIncrementCenteredResidualES A K L Q ρ htr‖ ≤
-      ‖groundSpaceGram A L - Kinf‖ * ‖tailVirtualMapES A K‖ := by
-  dsimp only
-  calc
-    _ ≤ ‖leftVirtualMapES A Q‖ *
-        ‖groundSpaceGram A L - Matrix.gramReshuffle (fixedPointProj ρ htr)‖ *
-          ‖tailVirtualMapES A K‖ :=
-      wholeIncrementCenteredResidualES_norm_le A K L Q ρ htr
-    _ ≤ 1 * ‖groundSpaceGram A L -
-        Matrix.gramReshuffle (fixedPointProj ρ htr)‖ *
-          ‖tailVirtualMapES A K‖ := by
-      gcongr
-      exact leftVirtualMapES_norm_le_one_of_leftCanonical A Q hLeft
-    _ = _ := by ring
+    let Kinf := by
+  classical
+  exact Matrix.gramReshuffle (fixedPointProj ρ htr)
+      ‖wholeIncrementCenteredResidualES A K L Q ρ htr‖ ≤
+        ‖groundSpaceGram A L - Kinf‖ * ‖tailVirtualMapES A K‖ := by
+    dsimp only
+    calc
+      _ ≤ ‖leftVirtualMapES A Q‖ *
+          ‖groundSpaceGram A L - Matrix.gramReshuffle (fixedPointProj ρ htr)‖ *
+            ‖tailVirtualMapES A K‖ :=
+        wholeIncrementCenteredResidualES_norm_le A K L Q ρ htr
+      _ ≤ 1 * ‖groundSpaceGram A L -
+          Matrix.gramReshuffle (fixedPointProj ρ htr)‖ *
+            ‖tailVirtualMapES A K‖ := by
+        gcongr
+        exact leftVirtualMapES_norm_le_one_of_leftCanonical A Q hLeft
+      _ = _ := by ring
 
+omit [DecidableEq α] in
 /-- Primitive MPS tensors inherit the whole-increment bound with unit
 left-virtual prefactor from their left-canonical normalization. -/
 theorem _root_.Kraus.HasComplementaryFixedPointGap.wholeIncrementCenteredResidualES_norm_le
     [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) (K L Q : ℕ) :
-    let Kinf := Matrix.gramReshuffle
-      (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
-    ‖wholeIncrementCenteredResidualES A K L Q ρ (ne_of_gt hρ.trace_pos)‖ ≤
-      ‖groundSpaceGram A L - Kinf‖ * ‖tailVirtualMapES A K‖ :=
-  wholeIncrementCenteredResidualES_norm_le_of_leftCanonical
-    A K L Q ρ (ne_of_gt hρ.trace_pos) hP.norm
+    let Kinf := by
+  classical
+  exact Matrix.gramReshuffle
+        (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
+      ‖wholeIncrementCenteredResidualES A K L Q ρ (ne_of_gt hρ.trace_pos)‖ ≤
+        ‖groundSpaceGram A L - Kinf‖ * ‖tailVirtualMapES A K‖ :=
+    wholeIncrementCenteredResidualES_norm_le_of_leftCanonical
+      A K L Q ρ (ne_of_gt hρ.trace_pos) hP.norm
 
 /-- The centered virtual residual in the tail-after-left overlap orientation. -/
 noncomputable def c3CenteredVirtualResidualES [NeZero D]
@@ -432,11 +458,13 @@ noncomputable def c3CenteredVirtualResidualES [NeZero D]
     Kinftail.comp ((tailVirtualMapES A K).comp
       (Iinf.comp ((leftVirtualMapES A 1).adjoint.comp Kinfleft)))
 
+omit [DecidableEq α] in
 private theorem c3CenteredVirtualResidualES_eq_wholeIncrementCenteredResidualES
     [NeZero D] (A : MPTensor α (Fin D)) (K l : ℕ)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
     c3CenteredVirtualResidualES A K l ρ hρ =
       wholeIncrementCenteredResidualES A K l 1 ρ (ne_of_gt hρ.trace_pos) := by
+  classical
   rw [c3CenteredVirtualResidualES, wholeIncrementCenteredResidualES,
     reassocTailBoundaryMapES_one]
   congr 1
@@ -453,36 +481,43 @@ private theorem c3CenteredVirtualResidualES_eq_wholeIncrementCenteredResidualES
     Matrix.gramReshuffle_fixedPointProj_frobeniusEquivEuclidean_apply,
     Fintype.sum_prod_type]
 
+omit [DecidableEq α] in
 /-- The centered overlap residual factors exactly through the length-\(l\) Gram
 error on the common direct sum. -/
 theorem c3_centeredVirtualResidualES_eq_overlapFactors [NeZero D]
     (A : MPTensor α (Fin D)) (K l : ℕ)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
-    let Kinf := Matrix.gramReshuffle
-      (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
-    c3CenteredVirtualResidualES A K l ρ hρ =
-      (c3LeftOverlapFactorES A K).adjoint.comp
-        ((boundaryFiberwiseMap (D := D) ((Fin K → α) × (Fin 1 → α))
-          (groundSpaceGram A l - Kinf)).comp
-            (c3RightOverlapFactorES A K)) := by
-  rw [c3CenteredVirtualResidualES_eq_wholeIncrementCenteredResidualES]
-  simpa only [c3LeftOverlapFactorES, c3RightOverlapFactorES] using
-    wholeIncrementCenteredResidualES_eq_overlapFactors
-      A K l 1 ρ (ne_of_gt hρ.trace_pos)
+    let Kinf := by
+  classical
+  exact Matrix.gramReshuffle
+        (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
+      c3CenteredVirtualResidualES A K l ρ hρ =
+        (c3LeftOverlapFactorES A K).adjoint.comp
+          ((boundaryFiberwiseMap (D := D) ((Fin K → α) × (Fin 1 → α))
+            (groundSpaceGram A l - Kinf)).comp
+              (c3RightOverlapFactorES A K)) := by
+    rw [c3CenteredVirtualResidualES_eq_wholeIncrementCenteredResidualES]
+    simpa only [c3LeftOverlapFactorES, c3RightOverlapFactorES] using
+      wholeIncrementCenteredResidualES_eq_overlapFactors
+        A K l 1 ρ (ne_of_gt hρ.trace_pos)
 
+omit [DecidableEq α] in
 /-- Operator-norm bound for the exact centered overlap factorization. -/
 theorem c3_centeredVirtualResidualES_norm_le [NeZero D]
     (A : MPTensor α (Fin D)) (K l : ℕ)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
-    let Kinf := Matrix.gramReshuffle
-      (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
-    ‖c3CenteredVirtualResidualES A K l ρ hρ‖ ≤
-      ‖leftVirtualMapES A 1‖ * ‖groundSpaceGram A l - Kinf‖ *
-        ‖tailVirtualMapES A K‖ := by
-  rw [c3CenteredVirtualResidualES_eq_wholeIncrementCenteredResidualES]
-  simpa using wholeIncrementCenteredResidualES_norm_le
-    A K l 1 ρ (ne_of_gt hρ.trace_pos)
+    let Kinf := by
+  classical
+  exact Matrix.gramReshuffle
+        (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
+      ‖c3CenteredVirtualResidualES A K l ρ hρ‖ ≤
+        ‖leftVirtualMapES A 1‖ * ‖groundSpaceGram A l - Kinf‖ *
+          ‖tailVirtualMapES A K‖ := by
+    rw [c3CenteredVirtualResidualES_eq_wholeIncrementCenteredResidualES]
+    simpa using wholeIncrementCenteredResidualES_norm_le
+      A K l 1 ρ (ne_of_gt hρ.trace_pos)
 
+omit [DecidableEq α] in
 /-- For a primitive MPS tensor with a positive-definite fixed point, the
 squared norm of the centered overlap residual decays geometrically in the
 overlap length, uniformly in the prefix length.  The prefactor retains the
@@ -493,6 +528,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.c3_centeredVirtualResidualES_
     ∃ C r : ℝ, 0 < C ∧ 0 < r ∧ r < 1 ∧ ∀ K l : ℕ, 1 ≤ l →
       ‖c3CenteredVirtualResidualES A K l ρ hρ‖ ^ 2 ≤
         (D : ℝ) ^ 3 * (C * r ^ l) ^ 2 := by
+  classical
   obtain ⟨C_G, r, hC_G, hr_pos, hr_lt_one, hGram⟩ :=
     hP.groundSpaceGram_sub_fixedPointProj_norm_sq_le_geometric
   obtain ⟨C_T, hC_T, hTail⟩ := hP.tailVirtualMapES_norm_uniform

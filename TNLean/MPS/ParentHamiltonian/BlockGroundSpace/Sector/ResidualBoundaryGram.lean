@@ -71,6 +71,7 @@ noncomputable def correlatedTailMapES (A : MPTensor α (Fin D))
         EuclideanSpace ℂ (Fin E × Fin D) →ₗ[ℂ]
           ((Fin r → α) → Matrix (Fin E) (Fin E) ℂ)))
 
+omit [DecidableEq α] in
 /-- Each fiber of the correlated tail map is the literal matrix
 \(V^\dagger A^\tau Y\), including an empty tail. -/
 @[simp] theorem boundaryFamilyEquiv_correlatedTailMapES_apply
@@ -87,6 +88,7 @@ noncomputable def correlatedTailMapES (A : MPTensor α (Fin D))
   rw [(boundaryFamilyEquiv (D := E) (Fin r → α)).apply_symm_apply,
     (Matrix.frobeniusEquivEuclidean (Fin D) (Fin E)).symm_apply_apply]
 
+omit [DecidableEq α] in
 /-- The correlated tail Gram form is \(\operatorname{tr}(Y^\dagger Q_r Z)\),
 where \(Q_r=\sum_\tau A^{\tau\dagger}VV^\dagger A^\tau\). -/
 theorem inner_correlatedTailMapES
@@ -97,6 +99,7 @@ theorem inner_correlatedTailMapES
       Matrix.trace (Yᴴ * (∑ τ : (Fin r → α),
         (Kraus.evalWord A (List.ofFn τ))ᴴ * (V * Vᴴ) *
           Kraus.evalWord A (List.ofFn τ)) * Z) := by
+  classical
   rw [PiLp.inner_apply, Fintype.sum_prod_type]
   change (∑ τ : (Fin r → α),
     inner ℂ (boundaryFamilyFiber (D := E)
@@ -108,6 +111,7 @@ theorem inner_correlatedTailMapES
     Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
   simp only [Matrix.sum_mul, Matrix.mul_sum, Matrix.trace_sum, Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- Trace-preserving normalization and the cyclic letter shift derive the
 exact row corner \(\sum_\tau A^{\tau\dagger}P_aA^\tau=P_{a+r}\).
 Source: DCCSP17, arXiv:1708.00029, the off-diagonal cyclic equation iterated
@@ -127,6 +131,7 @@ theorem sum_word_conjTranspose_cyclic_projection_mul_word
   rw [← Matrix.sum_mul,
     Kraus.sum_evalWord_conjTranspose_mul_evalWord A hTP r, Matrix.one_mul]
 
+omit [DecidableEq α] in
 /-- If the exact tail Gram matrix is an orthogonal projection, the
 correlated tail map is a contraction on the ambient rectangular space. -/
 theorem norm_correlatedTailMapES_le_one_of_wordGram_eq_projection
@@ -136,6 +141,7 @@ theorem norm_correlatedTailMapES_le_one_of_wordGram_eq_projection
       (Kraus.evalWord A (List.ofFn τ))ᴴ * (V * Vᴴ) *
         Kraus.evalWord A (List.ofFn τ) = Q) :
     ‖correlatedTailMapES A V r‖ ≤ 1 := by
+  classical
   refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => ?_
   obtain ⟨Y, rfl⟩ := (Matrix.frobeniusEquivEuclidean (Fin D) (Fin E)).surjective x
   have hi := congrArg (RCLike.re : ℂ →+ ℝ) (inner_correlatedTailMapES A V r Y Y)
@@ -149,6 +155,7 @@ theorem norm_correlatedTailMapES_le_one_of_wordGram_eq_projection
     ← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), hi]
   exact sub_nonneg.mp hn'
 
+omit [DecidableEq α] in
 /-- The residual Gram operator is the correlated pullback of the ordinary
 prefix Gram operator. This exact factorization requires no normalization
 or letter intertwining. -/
@@ -160,6 +167,7 @@ theorem blockedResidualBoundaryMapES_adjoint_comp_self
       (correlatedTailMapES A V r).adjoint.comp
         ((boundaryFiberwiseMap (Fin r → α) (groundSpaceGram B N)).comp
           (correlatedTailMapES A V r)) := by
+  classical
   apply ContinuousLinearMap.ext
   intro x
   apply ext_inner_left ℂ
@@ -183,6 +191,7 @@ noncomputable def residualBoundaryGramLimit (A : MPTensor α (Fin D))
     ((boundaryFiberwiseMap (Fin r → α) (Matrix.gramReshuffle (fixedPointProj ρ htr))).comp
       (correlatedTailMapES A V r))
 
+omit [DecidableEq α] in
 /-- A contractive correlated tail does not increase the prefix Gram error.
 The coefficient is one, independently of the tail length. -/
 theorem norm_blockedResidualBoundaryMapES_gram_sub_limit_le
@@ -193,6 +202,7 @@ theorem norm_blockedResidualBoundaryMapES_gram_sub_limit_le
     ‖(blockedResidualBoundaryMapES A L B V N r).adjoint.comp
         (blockedResidualBoundaryMapES A L B V N r) - residualBoundaryGramLimit A V ρ htr r‖ ≤
       ‖groundSpaceGram B N - Matrix.gramReshuffle (fixedPointProj ρ htr)‖ := by
+  classical
   rw [blockedResidualBoundaryMapES_adjoint_comp_self, residualBoundaryGramLimit,
     ← ContinuousLinearMap.comp_sub, ← ContinuousLinearMap.sub_comp,
     ← boundaryFiberwiseMap_sub]
@@ -207,6 +217,7 @@ theorem norm_blockedResidualBoundaryMapES_gram_sub_limit_le
       · simpa only [LinearIsometryEquiv.norm_map] using hC
     _ = _ := by simp only [one_mul, mul_one]
 
+omit [DecidableEq α] in
 /-- The adjoint recombines the correlated tail fibers as
 \(\sum_\tau A^{\tau\dagger}Vx_\tau\). -/
 theorem correlatedTailMapES_adjoint_apply
@@ -216,6 +227,7 @@ theorem correlatedTailMapES_adjoint_apply
       Matrix.frobeniusEquivEuclidean (Fin D) (Fin E)
         (∑ τ : (Fin r → α), (Kraus.evalWord A (List.ofFn τ))ᴴ * V *
           boundaryFamilyEquiv (D := E) (Fin r → α) x τ) := by
+  classical
   refine ext_inner_left ℂ fun y => ?_
   obtain ⟨Y, rfl⟩ := (Matrix.frobeniusEquivEuclidean (Fin D) (Fin E)).surjective y
   rw [ContinuousLinearMap.adjoint_inner_right, PiLp.inner_apply, Fintype.sum_prod_type]
@@ -228,6 +240,7 @@ theorem correlatedTailMapES_adjoint_apply
     Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
   simp only [Matrix.mul_sum, Matrix.trace_sum]
 
+omit [DecidableEq α] in
 /-- The pulled-back limiting metric acts by right multiplication by
 \(\rho/\operatorname{tr}\rho\), after the exact tail Gram matrix on the left. -/
 theorem residualBoundaryGramLimit_frobeniusEquivEuclidean_apply
@@ -240,6 +253,7 @@ theorem residualBoundaryGramLimit_frobeniusEquivEuclidean_apply
         ((Matrix.trace ρ)⁻¹ • ((∑ τ : (Fin r → α),
           (Kraus.evalWord A (List.ofFn τ))ᴴ * (V * Vᴴ) *
             Kraus.evalWord A (List.ofFn τ)) * Y * ρ)) := by
+  classical
   rw [residualBoundaryGramLimit, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.comp_apply, correlatedTailMapES_adjoint_apply]
   simp_rw [boundaryFamilyEquiv_boundaryFiberwiseMap_apply,
@@ -248,6 +262,7 @@ theorem residualBoundaryGramLimit_frobeniusEquivEuclidean_apply
     LinearIsometryEquiv.symm_apply_apply]
   simp only [Matrix.mul_smul, Matrix.sum_mul, ← Finset.smul_sum, Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- The cyclic row corner derived from the original tensor makes every
 correlated tail map contractive, uniformly in the tail length.
 Source: DCCSP17, arXiv:1708.00029, Lemma lem:blocking-arbitrary. -/
@@ -259,11 +274,13 @@ theorem norm_correlatedTailMapES_le_one_of_cyclic_support
     (hShift : ∀ a i, P a * A i = A i * P (a + 1))
     (a : Fin m) (V : Matrix (Fin D) (Fin E) ℂ) (hV : V * Vᴴ = P a) (r : ℕ) :
     ‖correlatedTailMapES A V r‖ ≤ 1 := by
+  classical
   refine norm_correlatedTailMapES_le_one_of_wordGram_eq_projection
     A V r (P (a + r • (1 : Fin m))) (hP _) ?_
   simpa only [hV] using
     sum_word_conjTranspose_cyclic_projection_mul_word A P hTP hShift a r
 
+omit [DecidableEq α] in
 /-- The derived cyclic limiting metric is
 \(Y\mapsto(\operatorname{tr}\rho)^{-1}P_{a+r}Y\rho\).
 On the row corner \(P_{a+r}Y=Y\), this is simply right multiplication.
@@ -281,6 +298,7 @@ theorem residualBoundaryGramLimit_apply_of_cyclic_support
       (Matrix.frobeniusEquivEuclidean (Fin D) (Fin E) Y) =
       Matrix.frobeniusEquivEuclidean (Fin D) (Fin E)
         ((Matrix.trace ρ)⁻¹ • (P (a + r • (1 : Fin m)) * Y * ρ)) := by
+  classical
   simpa only [hV, sum_word_conjTranspose_cyclic_projection_mul_word A P hTP hShift] using
     residualBoundaryGramLimit_frobeniusEquivEuclidean_apply A V ρ htr r Y
 
@@ -292,6 +310,7 @@ open MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D E L : ℕ}
 
+omit [DecidableEq α] in
 /-- Primitive prefix convergence bounds the residual Gram error
 geometrically, uniformly over every original tail length. The cyclic corner
 and contraction are derived from the original trace-preserving tensor.
@@ -307,6 +326,7 @@ theorem residualBoundaryGram_sub_limit_norm_sq_le_geometric
     (hShift : ∀ a i, P a * A i = A i * P (a + 1))
     (a : Fin m) (V : Matrix (Fin D) (Fin E) ℂ) (hV : V * Vᴴ = P a) :
     let htr : Matrix.trace ρ ≠ 0 := by
+      classical
       intro h
       exact hB.fixedPoint_ne_zero
         ((Matrix.PosSemidef.trace_eq_zero_iff hB.fixedPoint_psd).1 h)
@@ -343,6 +363,7 @@ theorem stepOrbitProjection_self {m : ℕ} [NeZero m]
   simp only [stepOrbitProjection, hOrbit, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, Nat.gcd_self, Nat.div_self (Nat.pos_of_ne_zero (NeZero.ne m)), one_smul]
 
+omit [DecidableEq α] in
 /-- Periodicity derives primitive compressed sectors, faithful invariant
 matrices, the cyclic support isometries and exact blocked ground spaces.
 Their correlated residual Gram operators have the derived row metric
@@ -355,55 +376,57 @@ lines 434--451; Nachtergaele, arXiv:cond-mat/9410110,
 Lemma commutation (i), lines 2442--2531. -/
 theorem IsPeriodic.exists_cyclic_residualBoundaryGram_bound
     {m : ℕ} {A : MPTensor α (Fin D)} (hA : IsPeriodic m A) :
-    let _ : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
-    ∃ (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
-      (dim : Fin (m.gcd m) → ℕ) (hdim : ∀ a, 0 < dim a),
-      let _ : ∀ a, NeZero (dim a) := fun a => ⟨Nat.ne_of_gt (hdim a)⟩
-      ∃ (B : (a : Fin (m.gcd m)) → MPTensor (Fin m → α) (Fin (dim a)))
-        (V : (a : Fin (m.gcd m)) → Matrix (Fin D) (Fin (dim a)) ℂ)
-        (ρ : (a : Fin (m.gcd m)) → Matrix (Fin (dim a)) (Fin (dim a)) ℂ)
-        (hPrimitive : ∀ a, Kraus.HasComplementaryFixedPointGap (B a) (ρ a)),
-        (∀ a, (ρ a).PosDef) ∧ (∀ u, IsOrthogonalProjection (P u)) ∧ (∑ u, P u) = 1 ∧
-        (∀ u i, P u * A i = A i * P (u + 1)) ∧ (∑ a, dim a) = D ∧
-        (∀ a, (V a)ᴴ * V a = 1) ∧
-        (∀ a, V a * (V a)ᴴ = P (Fin.cast (Nat.gcd_self m) a)) ∧
-        (∀ a i, B a i = (V a)ᴴ * Kraus.block A m i * V a) ∧
-        (∀ a i, Kraus.block A m i * V a = V a * B a i) ∧
-        (∀ N, ((groundSpace (Kraus.block A m) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-          ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
-              _).symm.toLinearMap)) ∧
-        ∀ a,
-          let htr : Matrix.trace (ρ a) ≠ 0 := by
-            intro h
-            exact (hPrimitive a).fixedPoint_ne_zero
-              ((Matrix.PosSemidef.trace_eq_zero_iff (hPrimitive a).fixedPoint_psd).1 h)
-          (∀ r Y, residualBoundaryGramLimit A (V a) (ρ a) htr r
-              (Matrix.frobeniusEquivEuclidean (Fin D) (Fin (dim a)) Y) =
-            Matrix.frobeniusEquivEuclidean (Fin D) (Fin (dim a))
-              ((Matrix.trace (ρ a))⁻¹ •
-                (P (Fin.cast (Nat.gcd_self m) a + r • (1 : Fin m)) * Y * ρ a))) ∧
-          ∃ C q : ℝ, 0 < C ∧ 0 < q ∧ q < 1 ∧ ∀ N, 1 ≤ N → ∀ r,
-            ‖(blockedResidualBoundaryMapES A m (B a) (V a) N r).adjoint.comp
-                (blockedResidualBoundaryMapES A m (B a) (V a) N r) -
-                  residualBoundaryGramLimit A (V a) (ρ a) htr r‖ ^ 2 ≤
-              (dim a : ℝ) ^ 3 * (C * q ^ N) ^ 2 := by
-  let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
-  obtain ⟨P, dim, B, V, hProj, hSum, _hNe, hShift, hdim, hTotal, _hCan,
-    hIso, hV, hCompression, hIntertwine, hGround, hPeriod⟩ :=
-    hA.exists_stepOrbit_groundSpaceDecomposition m hA.period_pos
-  let : ∀ a, NeZero (dim a) := fun a => ⟨Nat.ne_of_gt (hdim a)⟩
-  have hOne (a : Fin (m.gcd m)) : IsPeriodic 1 (B a) := by
-    simpa only [Nat.gcd_self, Nat.div_self hA.period_pos] using hPeriod a
-  choose ρ hPrimitive hFaithful using
-    fun a => exists_hasComplementaryFixedPointGap_of_isPeriodic_one (hOne a)
-  have hV' (a : Fin (m.gcd m)) : V a * (V a)ᴴ = P (Fin.cast (Nat.gcd_self m) a) := by
-    simpa only [stepOrbitProjection_self] using hV a
-  refine ⟨P, dim, hdim, B, V, ρ, hPrimitive, hFaithful, hProj, hSum, hShift,
-    hTotal, hIso, hV', hCompression, hIntertwine, hGround, fun a => ⟨?_, ?_⟩⟩
-  · exact fun r Y => residualBoundaryGramLimit_apply_of_cyclic_support
-      A P hA.leftCanonical hShift _ (V a) (hV' a) (ρ a) _ r Y
-  · exact (hPrimitive a).residualBoundaryGram_sub_limit_norm_sq_le_geometric
-      A P hProj hA.leftCanonical hShift _ (V a) (hV' a)
+    let _ : NeZero m := by
+  classical
+  exact ⟨Nat.ne_of_gt hA.period_pos⟩
+      ∃ (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
+        (dim : Fin (m.gcd m) → ℕ) (hdim : ∀ a, 0 < dim a),
+        let _ : ∀ a, NeZero (dim a) := fun a => ⟨Nat.ne_of_gt (hdim a)⟩
+        ∃ (B : (a : Fin (m.gcd m)) → MPTensor (Fin m → α) (Fin (dim a)))
+          (V : (a : Fin (m.gcd m)) → Matrix (Fin D) (Fin (dim a)) ℂ)
+          (ρ : (a : Fin (m.gcd m)) → Matrix (Fin (dim a)) (Fin (dim a)) ℂ)
+          (hPrimitive : ∀ a, Kraus.HasComplementaryFixedPointGap (B a) (ρ a)),
+          (∀ a, (ρ a).PosDef) ∧ (∀ u, IsOrthogonalProjection (P u)) ∧ (∑ u, P u) = 1 ∧
+          (∀ u i, P u * A i = A i * P (u + 1)) ∧ (∑ a, dim a) = D ∧
+          (∀ a, (V a)ᴴ * V a = 1) ∧
+          (∀ a, V a * (V a)ᴴ = P (Fin.cast (Nat.gcd_self m) a)) ∧
+          (∀ a i, B a i = (V a)ᴴ * Kraus.block A m i * V a) ∧
+          (∀ a i, Kraus.block A m i * V a = V a * B a i) ∧
+          (∀ N, ((groundSpace (Kraus.block A m) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
+            ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
+                _).symm.toLinearMap)) ∧
+          ∀ a,
+            let htr : Matrix.trace (ρ a) ≠ 0 := by
+              intro h
+              exact (hPrimitive a).fixedPoint_ne_zero
+                ((Matrix.PosSemidef.trace_eq_zero_iff (hPrimitive a).fixedPoint_psd).1 h)
+            (∀ r Y, residualBoundaryGramLimit A (V a) (ρ a) htr r
+                (Matrix.frobeniusEquivEuclidean (Fin D) (Fin (dim a)) Y) =
+              Matrix.frobeniusEquivEuclidean (Fin D) (Fin (dim a))
+                ((Matrix.trace (ρ a))⁻¹ •
+                  (P (Fin.cast (Nat.gcd_self m) a + r • (1 : Fin m)) * Y * ρ a))) ∧
+            ∃ C q : ℝ, 0 < C ∧ 0 < q ∧ q < 1 ∧ ∀ N, 1 ≤ N → ∀ r,
+              ‖(blockedResidualBoundaryMapES A m (B a) (V a) N r).adjoint.comp
+                  (blockedResidualBoundaryMapES A m (B a) (V a) N r) -
+                    residualBoundaryGramLimit A (V a) (ρ a) htr r‖ ^ 2 ≤
+                (dim a : ℝ) ^ 3 * (C * q ^ N) ^ 2 := by
+    let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
+    obtain ⟨P, dim, B, V, hProj, hSum, _hNe, hShift, hdim, hTotal, _hCan,
+      hIso, hV, hCompression, hIntertwine, hGround, hPeriod⟩ :=
+      hA.exists_stepOrbit_groundSpaceDecomposition m hA.period_pos
+    let : ∀ a, NeZero (dim a) := fun a => ⟨Nat.ne_of_gt (hdim a)⟩
+    have hOne (a : Fin (m.gcd m)) : IsPeriodic 1 (B a) := by
+      simpa only [Nat.gcd_self, Nat.div_self hA.period_pos] using hPeriod a
+    choose ρ hPrimitive hFaithful using
+      fun a => exists_hasComplementaryFixedPointGap_of_isPeriodic_one (hOne a)
+    have hV' (a : Fin (m.gcd m)) : V a * (V a)ᴴ = P (Fin.cast (Nat.gcd_self m) a) := by
+      simpa only [stepOrbitProjection_self] using hV a
+    refine ⟨P, dim, hdim, B, V, ρ, hPrimitive, hFaithful, hProj, hSum, hShift,
+      hTotal, hIso, hV', hCompression, hIntertwine, hGround, fun a => ⟨?_, ?_⟩⟩
+    · exact fun r Y => residualBoundaryGramLimit_apply_of_cyclic_support
+        A P hA.leftCanonical hShift _ (V a) (hV' a) (ρ a) _ r Y
+    · exact (hPrimitive a).residualBoundaryGram_sub_limit_norm_sq_le_geometric
+        A P hProj hA.leftCanonical hShift _ (V a) (hV' a)
 end MPSTensor
 
 end
@@ -414,6 +437,7 @@ open scoped Matrix BigOperators
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D m : ℕ}
 
+omit [DecidableEq α] in
 /-- The cyclic word Gram in the inverse projection convention. Source:
 arXiv:1708.00029, equation Aoffdiag; Nachtergaele,
 arXiv:cond-mat/9410110, Section 6, lines 2649--2675. -/
@@ -423,6 +447,7 @@ theorem sum_word_conjTranspose_inverseCyclic_projection_mul_word
     (j : Fin m) (r : ℕ) :
     (∑ τ : (Fin r → α), (Kraus.evalWord A (List.ofFn τ))ᴴ * P j *
       Kraus.evalWord A (List.ofFn τ)) = P (j - r • (1 : Fin m)) := by
+  classical
   let P' : Fin m → Matrix (Fin D) (Fin D) ℂ := fun a => P (-a)
   have hShift' : ∀ a i, P' a * A i = A i * P' (a + 1) := by
     intro a i

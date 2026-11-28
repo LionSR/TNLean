@@ -39,6 +39,7 @@ open scoped Matrix BigOperators ComplexOrder
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D E : ℕ}
 
+omit [DecidableEq α] in
 /-- Left-canonical normalization passes through an isometric intertwiner.
 This is the trace-preserving compression identity used in DCCSP17,
 arXiv:1708.00029, Section 2.1, equation eq:unital. -/
@@ -56,6 +57,7 @@ theorem _root_.MPTensor.IsLeftCanonical.of_isometry_intertwine
   simp_rw [hGram]
   rw [← Matrix.sum_mul, ← Matrix.mul_sum, hA, Matrix.mul_one, hV]
 
+omit [DecidableEq α] in
 /-- Normalized generators with a faithful stationary matrix have a literal
 periodic-sector presentation of every finite MPS support space. The isometries
 and both intertwining directions are retained. No sector separation or
@@ -79,6 +81,7 @@ theorem exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixe
         ∀ N, ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
           ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
               _).symm.toLinearMap) := by
+  classical
   obtain ⟨r, dim, B, V, hdim, hiso, hsum, horth, hint, hco, hcorner, hirr, _hmpv⟩ :=
     exists_irreducible_blockDecomp_with_isometry_of_hasInvariantProjectorClosure A
       (hasInvariantProjectorClosure_of_leftCanonical_of_posDef_fixedPoint A hA hρ hFix)

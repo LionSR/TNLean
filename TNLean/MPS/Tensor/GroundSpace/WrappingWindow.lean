@@ -841,7 +841,7 @@ theorem boundary_matrix_commutes {A : MPTensor α (Fin D)} [NeZero D]
           have hτ₀ : (fun k : Fin (M + 1 - L) => τ₀ ⟨k.val + L - 1, by omega⟩) = f := by
             ext ⟨k, hk⟩; simp only [τ₀]
             rw [dite_eq_left ⟨by omega, by omega⟩]
-            congr 2; ext1; dsimp only; omega
+            exact congrArg f (Fin.ext (by simp only; omega))
           rw [← hτ₀]; exact hCommComp M₁ τ₀
       have := congrArg (· 1) hφ
       simp only [LinearMap.mulLeft_apply, mul_one, LinearMap.zero_apply] at this

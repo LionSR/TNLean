@@ -39,7 +39,8 @@ open scoped Matrix Topology ComplexOrder InnerProductSpace
 namespace MPSTensor
 
 section FiniteFamily
-variable {ι : Type*} [Finite ι] {D : ι → ℕ} [∀ i, NeZero (D i)]
+variable {ι : Type*} [Finite ι]
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ι → ℕ} [∀ i, NeZero (D i)]
 
 /-- The squared norm of the full ground projection of a sector-centered
 excitation tends to zero for all bounded boundary vectors in that sector.

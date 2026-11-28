@@ -90,6 +90,7 @@ theorem rectangularRowProjection_isStarProjection
     Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,
     Matrix.conjTranspose_one, hQ.1.eq, and_self]
 
+omit [DecidableEq α] in
 /-- The Gram operator of the correlated tail acts by its exact row-support matrix. -/
 theorem correlatedTailMapES_adjoint_comp_apply
     (A : MPTensor α (Fin D)) (V : Matrix (Fin D) (Fin E) ℂ) (r : ℕ)
@@ -99,6 +100,7 @@ theorem correlatedTailMapES_adjoint_comp_apply
       Matrix.frobeniusEquivEuclidean (Fin D) (Fin E)
         ((∑ τ : (Fin r → α), (Kraus.evalWord A (List.ofFn τ))ᴴ * (V * Vᴴ) *
           Kraus.evalWord A (List.ofFn τ)) * Y) := by
+  classical
   rw [ContinuousLinearMap.comp_apply, correlatedTailMapES_adjoint_apply]
   simp only [boundaryFamilyEquiv_correlatedTailMapES_apply, Matrix.sum_mul, Matrix.mul_assoc]
 
@@ -122,6 +124,7 @@ theorem rectangularRightGramMetric_inverse_apply [NeZero E]
     Ring.inverse_mul_cancel _ (rectangularRightGramMetric_isUnit (D := D) hρ)]
   rfl
 
+omit [DecidableEq α] in
 /-- An exact projected tail Gram matrix identifies the tail Gram operator with the row
 projection. -/
 theorem correlatedTailMapES_adjoint_comp_eq_rowProjection
@@ -131,6 +134,7 @@ theorem correlatedTailMapES_adjoint_comp_eq_rowProjection
       Kraus.evalWord A (List.ofFn τ) = Q) :
     (correlatedTailMapES A V r).adjoint.comp (correlatedTailMapES A V r) =
       rectangularRowProjection E Q := by
+  classical
   ext x
   obtain ⟨Y, rfl⟩ := (Matrix.frobeniusEquivEuclidean (Fin D) (Fin E)).surjective x
   rw [correlatedTailMapES_adjoint_comp_apply, hGram, rectangularRowProjection_apply]
@@ -170,6 +174,7 @@ theorem rectangularRightGramMetric_isSelfAdjoint [NeZero E]
     (inv_pos.mpr hρ.trace_pos)).1.isSelfAdjoint).map
       (Matrix.toEuclideanCLM (n := Fin E × Fin D) (𝕜 := ℂ))
 
+omit [DecidableEq α] in
 /-- The correlated tail vanishes outside its exact projected row corner. -/
 theorem correlatedTailMapES_comp_rowProjection
     (A : MPTensor α (Fin D)) (V : Matrix (Fin D) (Fin E) ℂ) (r : ℕ)
@@ -178,10 +183,12 @@ theorem correlatedTailMapES_comp_rowProjection
       Kraus.evalWord A (List.ofFn τ) = Q) :
     (correlatedTailMapES A V r).comp (rectangularRowProjection E Q) =
       correlatedTailMapES A V r := by
+  classical
   apply comp_support_of_gram_comp_eq
   rw [correlatedTailMapES_adjoint_comp_eq_rowProjection A V r Q hGram]
   exact (rectangularRowProjection_isStarProjection (E := E) hQ).isIdempotentElem.eq
 
+omit [DecidableEq α] in
 /-- The residual boundary map vanishes outside the row corner determined by the correlated tail. -/
 theorem blockedResidualBoundaryMapES_comp_rowProjection
     (A : MPTensor α (Fin D)) (B : MPTensor (Fin L → α) (Fin E))
@@ -191,10 +198,12 @@ theorem blockedResidualBoundaryMapES_comp_rowProjection
       Kraus.evalWord A (List.ofFn τ) = Q) :
     (blockedResidualBoundaryMapES A L B V N r).comp (rectangularRowProjection E Q) =
       blockedResidualBoundaryMapES A L B V N r := by
+  classical
   apply comp_support_of_gram_comp_eq
   rw [blockedResidualBoundaryMapES_adjoint_comp_self, ContinuousLinearMap.comp_assoc,
     ContinuousLinearMap.comp_assoc, correlatedTailMapES_comp_rowProjection A V r Q hQ hGram]
 
+omit [DecidableEq α] in
 /-- The residual limiting Gram metric is the fixed right metric restricted to the exact row
 corner. -/
 theorem residualBoundaryGramLimit_eq_rightMetric_comp_rowProjection
@@ -205,6 +214,7 @@ theorem residualBoundaryGramLimit_eq_rightMetric_comp_rowProjection
       Kraus.evalWord A (List.ofFn τ) = Q) :
     residualBoundaryGramLimit A V ρ htr r =
       (rectangularRightGramMetric D ρ).comp (rectangularRowProjection E Q) := by
+  classical
   ext x
   obtain ⟨Y, rfl⟩ := (Matrix.frobeniusEquivEuclidean (Fin D) (Fin E)).surjective x
   rw [residualBoundaryGramLimit_frobeniusEquivEuclidean_apply, hGram,
@@ -266,6 +276,7 @@ noncomputable def residualBoundaryGramInverse
   rectangularRowProjection E Q * Ring.inverse
     (residualBoundaryGramExtension A B V ρ Q N r)
 
+omit [DecidableEq α] in
 /-- The extended Gram error equals the original supported residual Gram error exactly. -/
 theorem residualBoundaryGramExtension_sub_rightMetric
     (A : MPTensor α (Fin D)) (B : MPTensor (Fin L → α) (Fin E))
@@ -277,11 +288,13 @@ theorem residualBoundaryGramExtension_sub_rightMetric
       (blockedResidualBoundaryMapES A L B V N r).adjoint.comp
         (blockedResidualBoundaryMapES A L B V N r) -
       residualBoundaryGramLimit A V ρ htr r := by
+  classical
   rw [residualBoundaryGramExtension,
     residualBoundaryGramLimit_eq_rightMetric_comp_rowProjection A V ρ htr r Q hGram]
   simp only [← ContinuousLinearMap.mul_def]
   noncomm_ring
 
+omit [DecidableEq α] in
 private theorem norm_residualBoundaryGramExtension_sub_rightMetric_le
     (A : MPTensor α (Fin D)) (B : MPTensor (Fin L → α) (Fin E))
     (V : Matrix (Fin D) (Fin E) ℂ) (ρ : Matrix (Fin E) (Fin E) ℂ)
@@ -291,6 +304,7 @@ private theorem norm_residualBoundaryGramExtension_sub_rightMetric_le
       Kraus.evalWord A (List.ofFn τ) = Q) :
     ‖residualBoundaryGramExtension A B V ρ Q N r - rectangularRightGramMetric D ρ‖ ≤
       ‖groundSpaceGram B N - Matrix.gramReshuffle (fixedPointProj ρ htr)‖ := by
+  classical
   rw [residualBoundaryGramExtension_sub_rightMetric A B V ρ htr Q N r hGram]
   exact norm_blockedResidualBoundaryMapES_gram_sub_limit_le A B V ρ htr N r
     (norm_correlatedTailMapES_le_one_of_wordGram_eq_projection A V r Q hQ hGram)
@@ -302,6 +316,7 @@ local instance : HasSummableGeomSeries
     FiniteDimensional.complete ℂ _
   inferInstance
 
+omit [DecidableEq α] in
 /-- A sufficiently small primitive-prefix Gram error makes the extension invertible and gives a
 self-adjoint supported inverse, its exact inverse equation, and a quantitative norm bound.
 This is an intermediate estimate for Nachtergaele, arXiv:cond-mat/9410110, Lemma
@@ -326,6 +341,7 @@ theorem residualBoundaryGramInverse_properties_of_small_error [NeZero D] [NeZero
         (residualBoundaryGramInverse A B V ρ Q N r) = rectangularRowProjection E Q ∧
       ‖residualBoundaryGramInverse A B V ρ Q N r‖ ≤
         (1 - a)⁻¹ * ‖Ring.inverse (rectangularRightGramMetric D ρ)‖ := by
+  classical
   have hError := norm_residualBoundaryGramExtension_sub_rightMetric_le A B V ρ
     (ne_of_gt hρ.trace_pos) Q hQ N r hGram
   have hUnit := NormedRing.isUnit_and_norm_inverse_le_of_norm_mul_norm_sub_le
@@ -354,6 +370,7 @@ theorem residualBoundaryGramInverse_properties_of_small_error [NeZero D] [NeZero
         (norm_nonneg _)
     _ ≤ _ := by simpa only [one_mul] using hUnit.2
 
+omit [DecidableEq α] in
 /-- The squared residual boundary-map norm is bounded by the fixed metric norm and the
 primitive-prefix Gram error. -/
 theorem norm_blockedResidualBoundaryMapES_sq_le_rightMetric_add_gram_error
@@ -366,6 +383,7 @@ theorem norm_blockedResidualBoundaryMapES_sq_le_rightMetric_add_gram_error
     ‖blockedResidualBoundaryMapES A L B V N r‖ ^ 2 ≤
       ‖rectangularRightGramMetric D ρ‖ +
         ‖groundSpaceGram B N - Matrix.gramReshuffle (fixedPointProj ρ htr)‖ := by
+  classical
   have hC := norm_correlatedTailMapES_le_one_of_wordGram_eq_projection A V r Q hQ hGram
   have hError := norm_blockedResidualBoundaryMapES_gram_sub_limit_le A B V ρ htr N r hC
   have hLimit : ‖residualBoundaryGramLimit A V ρ htr r‖ ≤
@@ -391,6 +409,7 @@ theorem norm_blockedResidualBoundaryMapES_sq_le_rightMetric_add_gram_error
           residualBoundaryGramLimit A V ρ htr r) (residualBoundaryGramLimit A V ρ htr r)
     _ ≤ _ := by linarith
 
+omit [DecidableEq α] in
 /-- A primitive prefix with a faithful invariant matrix supplies supported inverse equations and
 uniform bounds for all tail lengths once the prefix is sufficiently long. This is an
 intermediate estimate for Nachtergaele, arXiv:cond-mat/9410110, Lemma commutation (ii). -/
@@ -414,6 +433,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_residualBoundaryGr
         2 * ‖Ring.inverse (rectangularRightGramMetric D ρ)‖ ∧
       ‖blockedResidualBoundaryMapES A L B V N r‖ ≤
         ‖rectangularRightGramMetric D ρ‖ + 2 := by
+  classical
   let K := Matrix.gramReshuffle (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
   have hconv : Filter.Tendsto (fun N => groundSpaceGram B N) Filter.atTop (nhds K) := by
     simpa only [K] using hP.groundSpaceGram_tendsto_gramReshuffle_fixedPointProj
@@ -451,6 +471,7 @@ private theorem norm_inverse_sub_le
       mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _)
     _ = _ := by rw [norm_sub_rev]
 
+omit [DecidableEq α] in
 /-- The supported inverse error is at most twice the squared fixed-inverse norm times the
 primitive-prefix Gram error. -/
 theorem norm_residualBoundaryGramInverse_sub_limit_le [NeZero D] [NeZero E]
@@ -468,6 +489,7 @@ theorem norm_residualBoundaryGramInverse_sub_limit_le [NeZero D] [NeZero E]
       2 * ‖Ring.inverse (rectangularRightGramMetric D ρ)‖ ^ 2 *
         ‖groundSpaceGram B N - Matrix.gramReshuffle
           (fixedPointProj ρ (ne_of_gt hρ.trace_pos))‖ := by
+  classical
   have hError := norm_residualBoundaryGramExtension_sub_rightMetric_le A B V ρ
     (ne_of_gt hρ.trace_pos) Q hQ N r hGram
   have hUnit := NormedRing.isUnit_and_norm_inverse_le_of_norm_mul_norm_sub_le
@@ -514,6 +536,7 @@ local instance : HasSummableGeomSeries
     FiniteDimensional.complete ℂ _
   inferInstance
 
+omit [DecidableEq α] in
 /-- The supported inverse converges to the fixed inverse restricted to the row corner along
 every diverging prefix length, with arbitrary tail lengths. This is an intermediate estimate
 for Nachtergaele, arXiv:cond-mat/9410110, Lemma commutation (ii). -/
@@ -530,6 +553,7 @@ theorem residualBoundaryGramInverse_sub_limit_tendsto_zero
       ‖residualBoundaryGramInverse A B V ρ (Q (r i)) (N i) (r i) -
         rectangularRowProjection E (Q (r i)) *
           Ring.inverse (rectangularRightGramMetric D ρ)‖) f (nhds 0) := by
+  classical
   let K := Matrix.gramReshuffle (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
   have hconv : Filter.Tendsto (fun N => groundSpaceGram B N) Filter.atTop (nhds K) := by
     simpa only [K] using hP.groundSpaceGram_tendsto_gramReshuffle_fixedPointProj

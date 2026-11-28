@@ -66,6 +66,7 @@ def IsInjectiveOn (B : MPTensor α (Fin D)) (S : Set (Fin D × Fin D)) : Prop :=
   (∀ i p, p ∉ S → B i p.1 p.2 = 0) ∧
     ∀ p ∈ S, Matrix.single p.1 p.2 (1 : ℂ) ∈ Submodule.span ℂ (Set.range B)
 
+omit [Fintype α] in
 /-- Injectivity on all pairs is injectivity. -/
 theorem isInjectiveOn_univ_iff {B : MPTensor α (Fin D)} :
     IsInjectiveOn B Set.univ ↔ Kraus.IsInjective B := by
@@ -73,6 +74,7 @@ theorem isInjectiveOn_univ_iff {B : MPTensor α (Fin D)} :
     fun _ _ => h.span_eq_top ▸ Submodule.mem_top⟩⟩
   exact Submodule.eq_top_of_forall_single_mem _ fun i j => h.2 (i, j) (Set.mem_univ _)
 
+omit [Fintype α] in
 /-- A tensor injective on `S` is injective, as a map `ℂ^{D²} → ℂ^n`, on the vectors supported
 on `S`. -/
 theorem IsInjectiveOn.eq_zero_of_mulVec_eq_zero {B : MPTensor α (Fin D)} {S : Set (Fin D × Fin D)}

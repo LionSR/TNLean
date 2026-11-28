@@ -34,6 +34,7 @@ noncomputable def mpvSubmodule (A : MPTensor α (Fin D)) (N : ℕ) :
     Submodule ℂ (NSiteSpace α N) :=
   Submodule.span ℂ {mpv A}
 
+omit [DecidableEq α] [Fintype α] in
 /-- The BNT span of component MPS vectors is the supremum of the corresponding
 one-vector submodules. -/
 theorem iSup_mpvSubmodule_eq_bntMPSVectorSpan
@@ -44,12 +45,14 @@ theorem iSup_mpvSubmodule_eq_bntMPSVectorSpan
     (Submodule.span_range_eq_iSup (R := ℂ)
       (v := fun j : Fin r => (mpv (A j) : NSiteSpace α N))).symm
 
+omit [DecidableEq α] [Fintype α] in
 /-- The MPS vector is the ground-space map applied to the identity matrix. -/
 theorem mpv_eq_groundSpaceMap_one (A : MPTensor α (Fin D)) (N : ℕ) :
     (mpv A : NSiteSpace α N) = groundSpaceMap A N 1 := by
   ext σ
   simp [mpv, coeff, groundSpaceMap_apply]
 
+omit [DecidableEq α] [Fintype α] in
 /-- The MPS vector lies in the ground space \(G_N(A)\) for any \(N\). -/
 theorem mpv_mem_groundSpace (A : MPTensor α (Fin D)) (N : ℕ) :
     (mpv A : NSiteSpace α N) ∈ groundSpace A N := by
@@ -91,6 +94,7 @@ theorem chainGroundSpace_eq_of_groundSpace_eq {α : Type*}
   · simp [h, hG]
   · simp [h]
 
+omit [DecidableEq α] [Fintype α] in
 /-- If \(GA^i=c\,A^iG\) for every letter, the twisted periodic vector
 \(\sigma\mapsto\operatorname{tr}(A^{\sigma_0}\cdots A^{\sigma_{N-1}}G)\) lies in the
 periodic chain ground space of every window length \(L\le N\). -/
@@ -104,11 +108,14 @@ theorem twistedMPV_mem_chainGroundSpace (A : MPTensor α (Fin D))
   intro i τ
   exact twistedMPV_window_mem_groundSpace A G c hG L N hLN i τ
 
+omit [DecidableEq α] [Fintype α] in
 /-- The MPS vector is in the chain ground space: the case \(G=1\), \(c=1\) of
 `twistedMPV_mem_chainGroundSpace`. -/
-theorem mpv_mem_chainGroundSpace (A : MPTensor α (Fin D)) (L N : ℕ)
+theorem mpv_mem_chainGroundSpace [Finite α] (A : MPTensor α (Fin D)) (L N : ℕ)
     (hN : 0 < N) (hLN : L ≤ N) :
     (mpv A : NSiteSpace α N) ∈ chainGroundSpace A L N := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have h := twistedMPV_mem_chainGroundSpace A 1 1 (fun _ => by simp) L N hN hLN
   simp only [Matrix.mul_one] at h
   exact h
@@ -148,6 +155,7 @@ theorem toLp_mem_zeroSpace_parentRingInteraction_of_mem_chainGroundSpace (A : MP
   rw [hkill]
   rfl
 
+omit [DecidableEq α] [Fintype α] in
 /-- Every constrained cyclic window of a chain-ground-space vector has a boundary
 matrix representation in the local MPS ground space. -/
 theorem chainGroundSpace_window_witnesses (A : MPTensor α (Fin D))
@@ -169,11 +177,14 @@ theorem chainGroundSpace_window_witnesses (A : MPTensor α (Fin D))
   choose YAt hYAt using hLocal
   exact ⟨YAt, hYAt⟩
 
+omit [DecidableEq α] [Fintype α] in
 /-- Peeling the last site of every cyclic window shows that a larger interaction
 range imposes at least the constraints of the preceding range. -/
-theorem chainGroundSpace_le_chainGroundSpace_succ (A : MPTensor α (Fin D))
+theorem chainGroundSpace_le_chainGroundSpace_succ [Finite α] (A : MPTensor α (Fin D))
     {L N : ℕ} (hN : 0 < N) (hLN : L + 1 ≤ N) :
     chainGroundSpace A (L + 1) N ≤ chainGroundSpace A L N := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   intro ψ hψ
   rw [chainGroundSpace, dite_eq_left ⟨hN, hLN⟩] at hψ
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
@@ -202,11 +213,14 @@ theorem chainGroundSpace_le_chainGroundSpace_succ (A : MPTensor α (Fin D))
   rw [cyclicRestrictₗ_restrictLast hN i τ ψ (τ peeled)] at hleft
   exact hτ' ▸ hleft
 
+omit [DecidableEq α] [Fintype α] in
 /-- The periodic chain ground space is antitone in the interaction range: longer
 cyclic windows imply all shorter cyclic-window constraints. -/
-theorem chainGroundSpace_le_chainGroundSpace_of_le (A : MPTensor α (Fin D))
+theorem chainGroundSpace_le_chainGroundSpace_of_le [Finite α] (A : MPTensor α (Fin D))
     {L' L N : ℕ} (hN : 0 < N) (hL'L : L' ≤ L) (hLN : L ≤ N) :
     chainGroundSpace A L N ≤ chainGroundSpace A L' N := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have claim : ∀ m : ℕ, L' + m ≤ N →
       chainGroundSpace A (L' + m) N ≤ chainGroundSpace A L' N := by
     intro m

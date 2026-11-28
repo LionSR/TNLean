@@ -97,6 +97,7 @@ theorem isInjective_of_isInjective_rotatePhysical {β : Type*} (W : Matrix β α
   exact Submodule.sum_mem _ fun j _ =>
     Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
 
+omit [Fintype α] in
 /-- The two-site blocked tensor of an injective tensor is injective. -/
 theorem isInjective_block_two {B : MPTensor α (Fin D)} (h : Kraus.IsInjective B) :
     Kraus.IsInjective (Kraus.block B 2) :=

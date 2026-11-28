@@ -7,6 +7,7 @@ import TNLean.MPS.Tensor.Words.CyclicTrace
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
 import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 /-!
 # Appendix B structural data
@@ -166,8 +167,25 @@ theorem AppendixBStructuralData.exists_ofRFP (A : MPTensor α (Fin D)) [NeZero D
     (hLeft : ∑ i : α, (A i)ᴴ * A i = 1) :
     Nonempty (AppendixBStructuralData A) := by
   classical
-  obtain ⟨X, Λ, U, hX_det, hΛ_pos, hU_pair, hA_eq⟩ :=
-    rfp_nt_structural_full_unit_pair A hNT hRFP hLeft
+  -- The structural theorem is stated on a numbered alphabet.
+  let e := (Fintype.equivFin α).symm
+  have hNT' := (isNormal_reindexPhysical_equiv e A).2 hNT
+  have hRFP' : IsTransferIdempotent (Kraus.reindexPhysical e A) := by
+    simpa only [IsTransferIdempotent, Kraus.transferMap_reindexPhysical_equiv] using hRFP
+  have hLeft' : ∑ i, (Kraus.reindexPhysical e A i)ᴴ * Kraus.reindexPhysical e A i = 1 := by
+    simpa only [Kraus.reindexPhysical] using
+      (e.sum_comp fun i => (A i)ᴴ * A i).trans hLeft
+  obtain ⟨X, Λ, U', hX_det, hΛ_pos, hU_pair', hA_eq'⟩ :=
+    rfp_nt_structural_full_unit_pair _ hNT' hRFP' hLeft'
+  let U : MPTensor α (Fin D) := Kraus.reindexPhysical e.symm U'
+  have hU_pair : ∀ p q : Fin D × Fin D,
+      ∑ i : α, star (U i p.1 p.2) * U i q.1 q.2 = if p = q then 1 else 0 := by
+    intro p q
+    rw [← hU_pair' p q, ← e.sum_comp]
+    simp [U, Kraus.reindexPhysical]
+  have hA_eq : ∀ i, A i = X * Matrix.diagonal (fun k => (Λ k : ℂ)) * U i * X⁻¹ := by
+    intro i
+    simpa [U, Kraus.reindexPhysical] using hA_eq' (e.symm i)
   exact ⟨
     { X := X
       Λ := Λ

@@ -60,6 +60,7 @@ noncomputable def blockedConfigLinearIsometryEquiv (N p : ℕ) :
       EuclideanSpace ℂ (Fin (N * p) → α) :=
   LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (Kraus.blockConfigEquiv α N p)
 
+omit [DecidableEq α] in
 @[simp]
 theorem blockedConfigLinearIsometryEquiv_apply_apply (N p : ℕ)
     (v : EuclideanSpace ℂ ((Fin N → Fin p → α))) (σ : (Fin (N * p) → α)) :
@@ -67,6 +68,7 @@ theorem blockedConfigLinearIsometryEquiv_apply_apply (N p : ℕ)
       v ((Kraus.blockConfigEquiv α N p).symm σ) :=
   rfl
 
+omit [DecidableEq α] in
 @[simp]
 theorem blockedConfigLinearIsometryEquiv_symm_apply_apply (N p : ℕ)
     (v : EuclideanSpace ℂ (Fin (N * p) → α)) (σ : (Fin N → Fin p → α)) :
@@ -75,6 +77,7 @@ theorem blockedConfigLinearIsometryEquiv_symm_apply_apply (N p : ℕ)
   rw [blockedConfigLinearIsometryEquiv, LinearIsometryEquiv.piLpCongrLeft_symm]
   rfl
 
+omit [DecidableEq α] [Fintype α] in
 /-- The blocked and original algebraic boundary maps have the same coefficient after the
 canonical configuration reindexing. -/
 @[simp]
@@ -87,6 +90,7 @@ theorem groundSpaceMap_blockTensor_blockedConfigEquiv
   rw [← Kraus.ofFn_blockConfigEquiv N p ((Kraus.blockConfigEquiv α N p).symm σ)]
   simp
 
+omit [DecidableEq α] in
 /-- The Euclidean boundary map of the blocked tensor intertwines with the canonical
 configuration isometry.  The source has \(N\) blocked sites and the target has \(N p\)
 original sites. -/
@@ -95,6 +99,7 @@ theorem blockedConfigLinearIsometryEquiv_groundSpaceMapES
     (x : EuclideanSpace ℂ (Fin D × Fin D)) :
     blockedConfigLinearIsometryEquiv N p (groundSpaceMapES (Kraus.block A p) N x) =
       groundSpaceMapES A (N * p) x := by
+  classical
   obtain ⟨X, rfl⟩ :=
     (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).toLinearEquiv.surjective x
   change blockedConfigLinearIsometryEquiv N p
@@ -106,12 +111,14 @@ theorem blockedConfigLinearIsometryEquiv_groundSpaceMapES
   ext σ
   exact groundSpaceMap_blockTensor_blockedConfigEquiv A p N X σ
 
+omit [DecidableEq α] in
 /-- Physical blocking transports the local ground space on \(N\) blocked sites exactly to the
 local ground space on \(N p\) original sites. -/
 theorem map_groundSpace_blockTensor_map (A : MPTensor α (Fin D)) (p N : ℕ) :
     ((groundSpace (Kraus.block A p) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
         (blockedConfigLinearIsometryEquiv N p).toLinearEquiv.toLinearMap =
       ((groundSpace A (N * p)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  classical
   rw [← range_groundSpaceMapES, ← range_groundSpaceMapES]
   ext v
   constructor
@@ -121,6 +128,7 @@ theorem map_groundSpace_blockTensor_map (A : MPTensor α (Fin D)) (p N : ℕ) :
     exact ⟨groundSpaceMapES (Kraus.block A p) N x, ⟨x, rfl⟩,
       blockedConfigLinearIsometryEquiv_groundSpaceMapES A p N x⟩
 
+omit [DecidableEq α] in
 /-- Pointwise conjugacy of orthogonal ground-space projectors under physical blocking. -/
 theorem starProjection_map_groundSpace_blockTensor_map_apply
     (A : MPTensor α (Fin D)) (p N : ℕ)
@@ -130,11 +138,13 @@ theorem starProjection_map_groundSpace_blockTensor_map_apply
         (((groundSpace (Kraus.block A p) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap).starProjection
           ((blockedConfigLinearIsometryEquiv N p).symm v)) := by
+  classical
   rw [← map_groundSpace_blockTensor_map A p N]
   exact Submodule.starProjection_map_apply
     (blockedConfigLinearIsometryEquiv (α := α) N p) ((groundSpace (Kraus.block A p) N).map
         (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin p → α) N)).symm.toLinearMap) v
 
+omit [DecidableEq α] in
 /-- Operator conjugacy of orthogonal ground-space projectors under physical blocking. -/
 theorem starProjection_map_groundSpace_blockTensor_conj
     (A : MPTensor α (Fin D)) (p N : ℕ) :
@@ -144,12 +154,14 @@ theorem starProjection_map_groundSpace_blockTensor_conj
             _).symm.toLinearMap).starProjection.comp
           (ContinuousLinearEquiv.toContinuousLinearMap
             (blockedConfigLinearIsometryEquiv N p).symm.toContinuousLinearEquiv)) := by
+  classical
   apply ContinuousLinearMap.ext
   intro v
   exact starProjection_map_groundSpace_blockTensor_map_apply A p N v
 
 set_option synthInstance.maxHeartbeats 100000 in
 -- The expanded finite-dimensional projector-conjugacy equality requires extra synthesis budget.
+omit [DecidableEq α] in
 /-- Three blocked sites correspond to \(3p\) original sites, with exact transport of the
 orthogonal ground-space projector.  This is the direct three-block specialization used in
 blocked overlap estimates; it does not replace a one-site spectator by one original site. -/
@@ -160,7 +172,8 @@ theorem starProjection_map_groundSpace_three_blockTensor_conj
         (((groundSpace (Kraus.block A p) 3).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap).starProjection.comp
           (ContinuousLinearEquiv.toContinuousLinearMap
-            (blockedConfigLinearIsometryEquiv 3 p).symm.toContinuousLinearEquiv)) :=
-  starProjection_map_groundSpace_blockTensor_conj A p 3
+            (blockedConfigLinearIsometryEquiv 3 p).symm.toContinuousLinearEquiv)) := by
+  classical
+  exact starProjection_map_groundSpace_blockTensor_conj A p 3
 
 end MPSTensor

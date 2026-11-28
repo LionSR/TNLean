@@ -107,6 +107,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ}
 
+omit [Fintype α] in
 /-- Refining each summand by a unit-weight block presentation commutes with taking
 a weighted block sum. Each refined block inherits its original summand's weight.
 Source: arXiv:1708.00029, `eq:irreducible-form` and `lem:blocking-arbitrary`,

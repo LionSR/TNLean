@@ -73,6 +73,7 @@ theorem globalGauge_eq_sum [NeZero m]
         Finset.sum_congr rfl (fun u _ => hterm u)
     _ = ∑ v : Fin m, U v := Equiv.sum_comp (Equiv.addRight q) U
 
+omit [Fintype α] in
 /-- **Global-gauge construction** (arXiv:1708.00029, Appendix A, eq:result).
 
 Suppose:
@@ -219,9 +220,10 @@ theorem exists_unitary_globalGauge [NeZero m]
     exact Equiv.sum_comp (Equiv.addRight q)
       (fun v => U v * (Q v * B i * Q (v + 1)) * (U (v + 1))ᴴ)
 
+omit [Fintype α] in
 /-- A unitary global gauge in particular gives the invertible gauge recorded by
 `RepeatedBlocks`. -/
-theorem repeatedBlocks_of_globalGauge [NeZero m]
+theorem repeatedBlocks_of_globalGauge [Finite α] [NeZero m]
     {A B : MPTensor α (Fin D)}
     {P Q U : Fin m → Matrix (Fin D) (Fin D) ℂ}
     {q : Fin m} {ζ : ℂ}
@@ -239,6 +241,7 @@ theorem repeatedBlocks_of_globalGauge [NeZero m]
         = ζ • (U (u + q) * (Q (u + q) * B i * Q (u + q + 1)) * (U (u + q + 1))ᴴ))
     (hζ : ‖ζ‖ = 1) :
     RepeatedBlocks A B := by
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨Uglob, hζ, hUUstar, hUstarU, hconj⟩ :=
     exists_unitary_globalGauge hP_proj hP_sum hQ_proj hQ_sum
       hU_corner hU_isoQ hU_isoP hA_cyclic hB_cyclic hprop hζ

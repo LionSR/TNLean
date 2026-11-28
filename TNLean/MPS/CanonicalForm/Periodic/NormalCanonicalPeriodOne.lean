@@ -37,6 +37,7 @@ noncomputable def phaseNormalizedBlocks
     (k : Fin r) → MPTensor α (Fin (dim k)) :=
   fun k i => (μ k / (‖μ k‖ : ℂ)) • blocks k i
 
+omit [Fintype α] in
 /-- Phase normalization does not change the MPV family represented by the
 weighted block tensor.  The identity is
 \[

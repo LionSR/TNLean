@@ -52,6 +52,7 @@ private theorem uncleDensityFunctional_one (ρ : Matrix (Fin D) (Fin D) ℂ)
     (htr : Matrix.trace ρ = 1) : uncleDensityFunctional ρ 1 = 1 := by
   simp [uncleDensityFunctional, htr]
 
+omit [DecidableEq α] in
 private theorem uncleDensityFunctional_map (A : MPTensor α (Fin D))
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hfix : Kraus.adjointMap A ρ = ρ)
     (X : Matrix (Fin D) (Fin D) ℂ) :
@@ -59,6 +60,7 @@ private theorem uncleDensityFunctional_map (A : MPTensor α (Fin D))
   change Matrix.trace (ρ * Kraus.mapLM A X) = Matrix.trace (ρ * X)
   rw [Kraus.mapLM_apply, Kraus.trace_mul_map_eq_trace_adjointMap_mul, hfix]
 
+omit [DecidableEq α] in
 /-- Source block injectivity and unital normalization imply
 peripheral primitivity; arXiv:1210.6613, Lemma exptransferoperator.
 The trace-preserving bridge is applied to the adjoint family and then
@@ -92,6 +94,7 @@ theorem uncleTransfer_isPrimitive_of_injective_unital [NeZero D]
   rw [hspec, hPrim]
   simp
 
+omit [DecidableEq α] in
 /-- Subtracting the canonical rank-one contraction from a source
 injective unital transfer leaves spectral radius strictly below one.
 Source: arXiv:1210.6613, Lemma exptransferoperator, lines 1165–1175. -/
@@ -101,6 +104,7 @@ theorem uncleTransfer_complement_spectralRadius_lt_one [NeZero D]
     (hfix : Kraus.adjointMap A ρ = ρ) :
     spectralRadius ℂ ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
       (Kraus.mapLM A - uncleDensityProjection ρ)) < 1 := by
+  classical
   let E := Kraus.mapLM A
   let f := uncleDensityFunctional ρ
   let P := uncleDensityProjection ρ
@@ -140,12 +144,14 @@ theorem uncleTransfer_complement_spectralRadius_lt_one [NeZero D]
     have hν0 : ν = 0 := (mul_eq_zero.mp heq.symm).resolve_right hfX
     simp [hν0]
 
+omit [DecidableEq α] in
 private theorem uncleTransfer_pow_decomposition
     (A : MPTensor α (Fin D)) (hU : Kraus.mapLM A 1 = 1)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (htr : Matrix.trace ρ = 1)
     (hfix : Kraus.adjointMap A ρ = ρ) (n : ℕ) :
     Kraus.mapLM A ^ (n + 1) = uncleDensityProjection ρ +
       (Kraus.mapLM A - uncleDensityProjection ρ) ^ (n + 1) := by
+  classical
   let E := Kraus.mapLM A
   let P := uncleDensityProjection ρ
   let N := E - P
@@ -178,6 +184,7 @@ private theorem uncleTransfer_pow_decomposition
       conv_lhs => rhs; rw [show E = P + N by dsimp [N]; abel]
       simp only [add_mul, mul_add, hPP, hPN, hpowP, add_zero, zero_add, ← pow_succ]
 
+omit [DecidableEq α] in
 /-- Source transfer powers converge geometrically to their
 canonical weighted trace contraction. The strict complementary gap and
 peripheral primitivity are derived from block injectivity and unitality,
@@ -189,6 +196,7 @@ theorem uncleTransfer_pow_sub_projection_bound [NeZero D]
     ∃ C r : ℝ, 0 < C ∧ 0 < r ∧ r < 1 ∧
       ∀ n : ℕ, 0 < n → ∀ X : Matrix (Fin D) (Fin D) ℂ,
         ‖((Kraus.mapLM A) ^ n) X - Matrix.trace (ρ * X) • 1‖ ≤ C * r ^ n * ‖X‖ := by
+  classical
   let V := Matrix (Fin D) (Fin D) ℂ
   let P := uncleDensityProjection ρ
   let N := Kraus.mapLM A - P

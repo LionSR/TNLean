@@ -36,6 +36,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {ι : Type*} [Fintype ι] {dim : ι → ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- An isometric resolution of the virtual identity identifies the ambient
 open MPS space with the sum of the sector spaces at every length, including zero.
 The hypotheses express the letterwise sector decomposition in DCCSP17,
@@ -79,10 +80,11 @@ theorem groundSpace_eq_iSup_of_isometric_sector_resolution
     rintro _ ⟨Y, rfl⟩
     exact ⟨V j * Y * (V j)ᴴ, hEmbed j Y⟩
 
+omit [DecidableEq α] [Fintype α] in
 /-- The isometric sector resolution gives the same exact decomposition in the
 physical Euclidean Hilbert space. Source context: Nachtergaele,
 arXiv:cond-mat/9410110, Section 3, lines 1504--1538. -/
-theorem map_groundSpace_eq_iSup_of_isometric_sector_resolution
+theorem map_groundSpace_eq_iSup_of_isometric_sector_resolution [Finite α]
     (C : MPTensor α (Fin D)) (B : (j : ι) → MPTensor α (Fin (dim j)))
     (V : (j : ι) → Matrix (Fin D) (Fin (dim j)) ℂ)
     (hV : ∀ j, (V j)ᴴ * V j = 1)
@@ -90,9 +92,12 @@ theorem map_groundSpace_eq_iSup_of_isometric_sector_resolution
     (hInt : ∀ j i, C i * V j = V j * B j i) (N : ℕ) :
     ((groundSpace C N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) = ⨆ j, ((groundSpace (B j)
         N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   simp only [groundSpace_eq_iSup_of_isometric_sector_resolution C B V hV hSum hInt N,
     Submodule.map_iSup]
 
+omit [DecidableEq α] in
 /-- Prescribed positive blocking of a periodic tensor retains its support
 isometries and identifies all open MPS spaces with those of the compressed
 step-orbit block family. The compressed letters intertwine with the original
@@ -103,37 +108,39 @@ the open-space conclusion is the supported word contraction underlying the
 local support spaces of Nachtergaele, arXiv:cond-mat/9410110, Section 3. -/
 theorem IsPeriodic.exists_stepOrbit_groundSpaceDecomposition {m : ℕ}
     {A : MPTensor α (Fin D)} (hA : IsPeriodic m A) (p : ℕ) (hp : 0 < p) :
-    let _ : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
-    ∃ (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
-      (dim : Fin (m.gcd p) → ℕ)
-      (blocks : (a : Fin (m.gcd p)) → MPTensor (Fin p → α) (Fin (dim a)))
-      (V : (a : Fin (m.gcd p)) → Matrix (Fin D) (Fin (dim a)) ℂ),
-      (∀ u, IsOrthogonalProjection (P u)) ∧ (∑ u, P u) = 1 ∧
-      (∀ u, P u ≠ 0) ∧ (∀ u i, P u * A i = A i * P (u + 1)) ∧
-      (∀ a, 0 < dim a) ∧ (∑ a, dim a) = D ∧
-      (∀ a, IsLeftCanonical (blocks a)) ∧
-      (∀ a, (V a)ᴴ * V a = 1) ∧
-      (∀ a, V a * (V a)ᴴ = stepOrbitProjection P p a) ∧
-      (∀ a i, blocks a i = (V a)ᴴ * Kraus.block A p i * V a) ∧
-      (∀ a i, Kraus.block A p i * V a = V a * blocks a i) ∧
-      (∀ N, ((groundSpace (Kraus.block A p) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-        ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) blocks) N).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap)) ∧
-      (∀ a, IsPeriodic (m / m.gcd p) (blocks a)) := by
-  let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
-  obtain ⟨P, dim, blocks, V, hproj, hsum, hne, hshift, hdim, htotal, hcan,
-    _hMPV, hiso, hV, hC, hperiod⟩ := hA.exists_stepOrbit_blockDecomposition p
-  have hInt (a : Fin (m.gcd p)) (i : Fin p → α) :
-      Kraus.block A p i * V a = V a * blocks a i := by
-    simp only [hC, ← Matrix.mul_assoc, hV]
-    rw [stepOrbitProjection_mul_block P A hshift,
-      ← hV, Matrix.mul_assoc, Matrix.mul_assoc, hiso, Matrix.mul_one]
-  refine ⟨P, dim, blocks, V, hproj, hsum, hne, hshift, hdim, htotal, hcan,
-    hiso, hV, hC, hInt, ?_, hperiod hp⟩
-  intro N
-  rw [map_groundSpace_toTensorFromBlocks_eq_iSup _ blocks (fun _ => one_ne_zero)]
-  refine map_groundSpace_eq_iSup_of_isometric_sector_resolution
-    (Kraus.block A p) blocks V hiso ?_ hInt N
-  simp only [hV, sum_stepOrbitProjection, hsum]
+    let _ : NeZero m := by
+  classical
+  exact ⟨Nat.ne_of_gt hA.period_pos⟩
+      ∃ (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
+        (dim : Fin (m.gcd p) → ℕ)
+        (blocks : (a : Fin (m.gcd p)) → MPTensor (Fin p → α) (Fin (dim a)))
+        (V : (a : Fin (m.gcd p)) → Matrix (Fin D) (Fin (dim a)) ℂ),
+        (∀ u, IsOrthogonalProjection (P u)) ∧ (∑ u, P u) = 1 ∧
+        (∀ u, P u ≠ 0) ∧ (∀ u i, P u * A i = A i * P (u + 1)) ∧
+        (∀ a, 0 < dim a) ∧ (∑ a, dim a) = D ∧
+        (∀ a, IsLeftCanonical (blocks a)) ∧
+        (∀ a, (V a)ᴴ * V a = 1) ∧
+        (∀ a, V a * (V a)ᴴ = stepOrbitProjection P p a) ∧
+        (∀ a i, blocks a i = (V a)ᴴ * Kraus.block A p i * V a) ∧
+        (∀ a i, Kraus.block A p i * V a = V a * blocks a i) ∧
+        (∀ N, ((groundSpace (Kraus.block A p) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
+          ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) blocks) N).map (WithLp.linearEquiv 2 ℂ
+              _).symm.toLinearMap)) ∧
+        (∀ a, IsPeriodic (m / m.gcd p) (blocks a)) := by
+    let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
+    obtain ⟨P, dim, blocks, V, hproj, hsum, hne, hshift, hdim, htotal, hcan,
+      _hMPV, hiso, hV, hC, hperiod⟩ := hA.exists_stepOrbit_blockDecomposition p
+    have hInt (a : Fin (m.gcd p)) (i : Fin p → α) :
+        Kraus.block A p i * V a = V a * blocks a i := by
+      simp only [hC, ← Matrix.mul_assoc, hV]
+      rw [stepOrbitProjection_mul_block P A hshift,
+        ← hV, Matrix.mul_assoc, Matrix.mul_assoc, hiso, Matrix.mul_one]
+    refine ⟨P, dim, blocks, V, hproj, hsum, hne, hshift, hdim, htotal, hcan,
+      hiso, hV, hC, hInt, ?_, hperiod hp⟩
+    intro N
+    rw [map_groundSpace_toTensorFromBlocks_eq_iSup _ blocks (fun _ => one_ne_zero)]
+    refine map_groundSpace_eq_iSup_of_isometric_sector_resolution
+      (Kraus.block A p) blocks V hiso ?_ hInt N
+    simp only [hV, sum_stepOrbitProjection, hsum]
 
 end MPSTensor

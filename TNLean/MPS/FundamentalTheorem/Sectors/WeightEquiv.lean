@@ -50,6 +50,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α]
 
+omit [Fintype α] in
 /-- **Matched-sector weight multiset equality and per-copy multiplicity match.**
 
 If `P.coeff N j₀ = ζ^N · Q.coeff N k₀'` for every `N` past some threshold
@@ -247,6 +248,7 @@ private lemma exists_perm_of_multiset_map_univ_eq {α : Type*} :
         Option.map_some, finSuccEquiv'_symm_some]
       exact hRec
 
+omit [Fintype α] in
 /-- **Matched-sector weight-permutation extractor.**
 
 Refines `matched_sector_weight_multiset_eq` into an explicit permutation
@@ -255,7 +257,7 @@ Refines `matched_sector_weight_multiset_eq` into an explicit permutation
 Paper anchor: CPSV16 appendix power-sum lemma, lines 1155--1163, and the
 equal-MPV corollary proof in the Appendix MPV proof, lines 1184--1188
 (arXiv:1606.00608). -/
-theorem matched_sector_weight_equiv
+theorem matched_sector_weight_equiv [Finite α]
     {P Q : SectorDecomposition α}
     (j₀ : Fin P.basisCount) (k₀' : Fin Q.basisCount)
     (ζ : ℂ) (hζ : ζ ≠ 0)
@@ -265,6 +267,7 @@ theorem matched_sector_weight_equiv
       (τ : Fin (P.copies j₀) ≃ Fin (Q.copies k₀')),
       ∀ q : Fin (P.copies j₀),
         Q.weight k₀' (τ q) = ζ⁻¹ * P.weight j₀ q := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   obtain ⟨hCopies, hMultiset⟩ :=
     matched_sector_weight_multiset_eq j₀ k₀' ζ hζ hCoeff
@@ -287,6 +290,7 @@ theorem matched_sector_weight_equiv
     simp [castEquiv]
   rw [hQ, hPoint, ← mul_assoc, inv_mul_cancel₀ hζ, one_mul]
 
+omit [Fintype α] in
 /-- **Matched-sector weight-permutation extractor along an arithmetic
 progression.**
 
@@ -300,7 +304,7 @@ entries up to a permutation and up to the period-th power.
 Source: arXiv:1708.00029, theorem `thm:bdequal`, lines 681--684, where the
 conclusion is `μ_{j,l}^{m_j} = ν_{j,π(l)}^{m_j}`; the underlying power-sum
 recovery is lemma `lem:momentsN0`, lines 537--569. -/
-theorem matched_sector_weight_pow_equiv_of_period_multiple
+theorem matched_sector_weight_pow_equiv_of_period_multiple [Finite α]
     {P Q : SectorDecomposition α}
     (j₀ : Fin P.basisCount) (k₀' : Fin Q.basisCount)
     (m : ℕ) (ζ : ℂ) (hζ : ζ ≠ 0)
@@ -310,6 +314,7 @@ theorem matched_sector_weight_pow_equiv_of_period_multiple
       (τ : Fin (P.copies j₀) ≃ Fin (Q.copies k₀')),
       ∀ q : Fin (P.copies j₀),
         Q.weight k₀' (τ q) ^ m = (ζ⁻¹ * P.weight j₀ q) ^ m := by
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨hCopies, τ, hτ⟩ :=
     matched_sector_weight_equiv (P := P.powWeights m) (Q := Q.powWeights m)
       j₀ k₀' (ζ ^ m) (pow_ne_zero m hζ) (N₀ := n₀)

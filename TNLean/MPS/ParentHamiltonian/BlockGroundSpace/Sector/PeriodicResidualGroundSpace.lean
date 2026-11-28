@@ -54,18 +54,21 @@ noncomputable def blockedResidualBoundaryMap (A : MPTensor α (Fin D))
   map_add' Y Z := by ext σ; simp [Matrix.mul_add, Matrix.trace_add]
   map_smul' c Y := by ext σ; simp [Matrix.trace_smul]
 
+omit [DecidableEq α] [Fintype α] in
 /-- A left letter intertwiner identifies the residual vector with the
 original boundary map at \(YV^*\), including zero prefix and tail lengths.
 Source: DCCSP17, arXiv:1708.00029, Lemma lem:blocking-arbitrary,
 lines 434--451; Nachtergaele, arXiv:cond-mat/9410110, Section 3,
 lines 1504--1538. -/
-theorem blockedResidualBoundaryMap_eq_groundSpaceMap_mul_conjTranspose
+theorem blockedResidualBoundaryMap_eq_groundSpaceMap_mul_conjTranspose [Finite α]
     (A : MPTensor α (Fin D)) (B : MPTensor (Fin L → α) (Fin E))
     (V : Matrix (Fin D) (Fin E) ℂ)
     (hInt : ∀ i, Vᴴ * Kraus.block A L i = B i * Vᴴ)
     (N r : ℕ) (Y : Matrix (Fin D) (Fin E) ℂ) :
     blockedResidualBoundaryMap A L B V N r Y =
       groundSpaceMap A (N * L + r) (Y * Vᴴ) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have hWord (u : (Fin (N * L) → α)) :
       Kraus.evalWord B (List.ofFn ((Kraus.blockConfigEquiv α N L).symm u)) * Vᴴ =
         Vᴴ * Kraus.evalWord A (List.ofFn u) := by
@@ -85,18 +88,20 @@ theorem blockedResidualBoundaryMap_eq_groundSpaceMap_mul_conjTranspose
 
 variable {ι : Type*} [Fintype ι] {dim : ι → ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- Resolving the virtual identity splits every original open MPS space
 into rectangular residual-sector ranges. No orthogonality or injectivity of
 these ranges is required.
 Source: DCCSP17, arXiv:1708.00029, Lemma lem:blocking-arbitrary,
 lines 434--451; Nachtergaele, arXiv:cond-mat/9410110, Section 3,
 lines 1504--1538. -/
-theorem groundSpace_eq_iSup_range_blockedResidualBoundaryMap
+theorem groundSpace_eq_iSup_range_blockedResidualBoundaryMap [Finite α]
     (A : MPTensor α (Fin D)) (B : (j : ι) → MPTensor (Fin L → α) (Fin (dim j)))
     (V : (j : ι) → Matrix (Fin D) (Fin (dim j)) ℂ)
     (hSum : ∑ j, V j * (V j)ᴴ = 1)
     (hInt : ∀ j i, (V j)ᴴ * Kraus.block A L i = B j i * (V j)ᴴ) (N r : ℕ) :
     groundSpace A (N * L + r) = ⨆ j, (blockedResidualBoundaryMap A L (B j) (V j) N r).range := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   have hSplit (X : Matrix (Fin D) (Fin D) ℂ) :
       groundSpaceMap A (N * L + r) X =
@@ -141,6 +146,7 @@ noncomputable def blockedResidualBoundaryMapES (A : MPTensor α (Fin D))
         (Matrix.frobeniusEquivEuclidean (Fin D) (Fin E)).symm.toLinearEquiv.toLinearMap)
 
 
+omit [DecidableEq α] in
 /-- Euclidean realization preserves the literal residual boundary vector.
 Source: DCCSP17, arXiv:1708.00029, Lemma lem:blocking-arbitrary,
 lines 434--451; Nachtergaele, arXiv:cond-mat/9410110, Section 3,
@@ -158,6 +164,7 @@ lines 1504--1538. -/
         (Matrix.frobeniusEquivEuclidean (Fin D) (Fin E) Y))) = _
   rw [(Matrix.frobeniusEquivEuclidean (Fin D) (Fin E)).symm_apply_apply]
 
+omit [DecidableEq α] in
 /-- The exact residual-sector range decomposition in the physical
 Euclidean space, at every prefix and tail length.
 Source: DCCSP17, arXiv:1708.00029, Lemma lem:blocking-arbitrary,
@@ -170,11 +177,13 @@ theorem map_groundSpace_eq_iSup_range_blockedResidualBoundaryMapES
     (hInt : ∀ j i, (V j)ᴴ * Kraus.block A L i = B j i * (V j)ᴴ) (N r : ℕ) :
     ((groundSpace A (N * L + r)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
       ⨆ j, (blockedResidualBoundaryMapES A L (B j) (V j) N r).range := by
+  classical
   simp only [groundSpace_eq_iSup_range_blockedResidualBoundaryMap A B V hSum hInt N r,
     Submodule.map_iSup, blockedResidualBoundaryMapES, LinearMap.coe_toContinuousLinearMap,
     LinearMap.range_comp, LinearEquiv.range, Submodule.map_top]
 
 
+omit [DecidableEq α] in
 /-- Periodic compression derives normalized sectors and an isometric
 virtual resolution whose rectangular residual ranges give the original
 support space at every length \(NL+r\). Both letter intertwinings are
@@ -184,30 +193,32 @@ lines 434--451; Nachtergaele, arXiv:cond-mat/9410110, Section 3,
 lines 1504--1538. -/
 theorem IsPeriodic.exists_stepOrbit_residualGroundSpaceDecomposition {m : ℕ}
     {A : MPTensor α (Fin D)} (hA : IsPeriodic m A) (L : ℕ) (hL : 0 < L) :
-    let _ : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
-    ∃ (dim : Fin (m.gcd L) → ℕ)
-      (B : (a : Fin (m.gcd L)) → MPTensor (Fin L → α) (Fin (dim a)))
-      (V : (a : Fin (m.gcd L)) → Matrix (Fin D) (Fin (dim a)) ℂ),
-      (∀ a, 0 < dim a) ∧ (∑ a, dim a) = D ∧
-      (∀ a, IsLeftCanonical (B a)) ∧ (∀ a, (V a)ᴴ * V a = 1) ∧
-      (∑ a, V a * (V a)ᴴ) = 1 ∧
-      (∀ a i, Kraus.block A L i * V a = V a * B a i) ∧
-      (∀ a i, (V a)ᴴ * Kraus.block A L i = B a i * (V a)ᴴ) ∧
-      (∀ a, IsPeriodic (m / m.gcd L) (B a)) ∧
-      (∀ N r, ((groundSpace A (N * L + r)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-        ⨆ a, (blockedResidualBoundaryMapES A L (B a) (V a) N r).range) := by
-  let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
-  obtain ⟨P, dim, B, V, _hproj, hsum, _hne, hshift, hdim, htotal, hcan,
-    hiso, hV, hC, hInt, _hGS, hPeriod⟩ := hA.exists_stepOrbit_groundSpaceDecomposition L hL
-  have hCoInt (a : Fin (m.gcd L)) (i : Fin L → α) :
-      (V a)ᴴ * Kraus.block A L i = B a i * (V a)ᴴ := by
-    rw [hC, Matrix.mul_assoc, Matrix.mul_assoc, hV,
-      ← stepOrbitProjection_mul_block P A hshift, ← hV,
-      ← Matrix.mul_assoc, ← Matrix.mul_assoc, hiso, Matrix.one_mul]
-  have hResolution : (∑ a, V a * (V a)ᴴ) = 1 := by
-    simp only [hV, sum_stepOrbitProjection, hsum]
-  refine ⟨dim, B, V, hdim, htotal, hcan, hiso, hResolution, hInt, hCoInt, hPeriod, ?_⟩
-  intro N r
-  exact map_groundSpace_eq_iSup_range_blockedResidualBoundaryMapES A B V hResolution hCoInt N r
+    let _ : NeZero m := by
+  classical
+  exact ⟨Nat.ne_of_gt hA.period_pos⟩
+      ∃ (dim : Fin (m.gcd L) → ℕ)
+        (B : (a : Fin (m.gcd L)) → MPTensor (Fin L → α) (Fin (dim a)))
+        (V : (a : Fin (m.gcd L)) → Matrix (Fin D) (Fin (dim a)) ℂ),
+        (∀ a, 0 < dim a) ∧ (∑ a, dim a) = D ∧
+        (∀ a, IsLeftCanonical (B a)) ∧ (∀ a, (V a)ᴴ * V a = 1) ∧
+        (∑ a, V a * (V a)ᴴ) = 1 ∧
+        (∀ a i, Kraus.block A L i * V a = V a * B a i) ∧
+        (∀ a i, (V a)ᴴ * Kraus.block A L i = B a i * (V a)ᴴ) ∧
+        (∀ a, IsPeriodic (m / m.gcd L) (B a)) ∧
+        (∀ N r, ((groundSpace A (N * L + r)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
+          ⨆ a, (blockedResidualBoundaryMapES A L (B a) (V a) N r).range) := by
+    let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
+    obtain ⟨P, dim, B, V, _hproj, hsum, _hne, hshift, hdim, htotal, hcan,
+      hiso, hV, hC, hInt, _hGS, hPeriod⟩ := hA.exists_stepOrbit_groundSpaceDecomposition L hL
+    have hCoInt (a : Fin (m.gcd L)) (i : Fin L → α) :
+        (V a)ᴴ * Kraus.block A L i = B a i * (V a)ᴴ := by
+      rw [hC, Matrix.mul_assoc, Matrix.mul_assoc, hV,
+        ← stepOrbitProjection_mul_block P A hshift, ← hV,
+        ← Matrix.mul_assoc, ← Matrix.mul_assoc, hiso, Matrix.one_mul]
+    have hResolution : (∑ a, V a * (V a)ᴴ) = 1 := by
+      simp only [hV, sum_stepOrbitProjection, hsum]
+    refine ⟨dim, B, V, hdim, htotal, hcan, hiso, hResolution, hInt, hCoInt, hPeriod, ?_⟩
+    intro N r
+    exact map_groundSpace_eq_iSup_range_blockedResidualBoundaryMapES A B V hResolution hCoInt N r
 
 end MPSTensor

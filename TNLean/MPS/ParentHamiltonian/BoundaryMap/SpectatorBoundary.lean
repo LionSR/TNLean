@@ -94,10 +94,12 @@ def prefixRestrictₗ {K L : ℕ} (τ : Fin L → α) :
   map_add' ψ₁ ψ₂ := by ext σ; simp
   map_smul' c ψ := by ext σ; simp
 
+omit [DecidableEq α] [Fintype α] in
 @[simp] theorem prefixRestrictₗ_apply {K L : ℕ} (τ : Fin L → α)
     (ψ : NSiteSpace α (K + L)) (σ : Fin K → α) :
     prefixRestrictₗ τ ψ σ = ψ (Fin.append σ τ) := rfl
 
+omit [DecidableEq α] [Fintype α] in
 /-- The prefix restriction of a ground-space vector: fixing the suffix τ and
 keeping the prefix variable moves the suffix word to the left factor of the
 virtual matrix. -/
@@ -133,6 +135,7 @@ noncomputable def tailBoundaryMap (A : MPTensor α (Fin D)) (K L : ℕ) :
   map_add' Y₁ Y₂ := by ext σ; simp [Matrix.mul_add, Matrix.trace_add]
   map_smul' c Y := by ext σ; simp [Matrix.trace_smul, smul_eq_mul]
 
+omit [DecidableEq α] [Fintype α] in
 @[simp] theorem tailBoundaryMap_apply (A : MPTensor α (Fin D)) (K L : ℕ)
     (Y : (Fin K → α) → Matrix (Fin D) (Fin D) ℂ) (σ : (Fin (K + L) → α)) :
     tailBoundaryMap A K L Y σ =
@@ -140,6 +143,7 @@ noncomputable def tailBoundaryMap (A : MPTensor α (Fin D)) (K L : ℕ) :
         Y (σ ∘ Fin.castAdd L)) :=
   rfl
 
+omit [DecidableEq α] [Fintype α] in
 /-- The tail boundary map on a prefix–suffix pair reduces to the local
 ground-space map on the suffix. -/
 theorem tailBoundaryMap_append (A : MPTensor α (Fin D)) (K L : ℕ)
@@ -160,24 +164,30 @@ theorem tailBoundaryMap_append (A : MPTensor α (Fin D)) (K L : ℕ)
       simp [h_suffix, h_prefix]
     _ = groundSpaceMap A L (Y u) τ := by simp [groundSpaceMap_apply]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Restricting the tail boundary map to the suffix for a fixed prefix \(u\)
 recovers \(Γ_L(Y_u)\). -/
-@[simp] theorem tailRestrictₗ_tailBoundaryMap (A : MPTensor α (Fin D)) (K L : ℕ)
+@[simp] theorem tailRestrictₗ_tailBoundaryMap [Finite α] (A : MPTensor α (Fin D)) (K L : ℕ)
     (Y : (Fin K → α) → Matrix (Fin D) (Fin D) ℂ) (u : Fin K → α) :
     tailRestrictₗ u (tailBoundaryMap A K L Y) = groundSpaceMap A L (Y u) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   ext τ
   simp [tailBoundaryMap_append A K L Y u τ]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Word-factorization identity: the standard length-\((K+L)\) boundary map
 factors through the tail boundary map by \(X ↦ (λ u, X·A^u)\).
 \[
   \Gamma_{K+L}(X) = \Gamma^{\mathrm{tail}}_{K,L}(\lambda u,\; X\,A^u).
 \] -/
-theorem tailBoundaryMap_factorization (A : MPTensor α (Fin D)) (K L : ℕ)
+theorem tailBoundaryMap_factorization [Finite α] (A : MPTensor α (Fin D)) (K L : ℕ)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     tailBoundaryMap A K L
       (fun u : Fin K → α => X * Kraus.evalWord A (List.ofFn u)) =
         groundSpaceMap A (K + L) X := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   ext σ
   rw [tailBoundaryMap_apply, groundSpaceMap_apply]
   set u := σ ∘ Fin.castAdd L
@@ -197,13 +207,16 @@ theorem tailBoundaryMap_factorization (A : MPTensor α (Fin D)) (K L : ℕ)
       simp [List.ofFn_fin_append]
     _ = groundSpaceMap A (K + L) X σ := by simp [hσ, groundSpaceMap_apply]
 
+omit [DecidableEq α] [Fintype α] in
 /-- The range of the tail boundary map equals the tail ground space:
 vectors whose suffix restriction lies in the local ground space for
 every prefix configuration. -/
-theorem tailBoundaryMap_range_eq (A : MPTensor α (Fin D)) (K L : ℕ) :
+theorem tailBoundaryMap_range_eq [Finite α] (A : MPTensor α (Fin D)) (K L : ℕ) :
     (tailBoundaryMap A K L).range =
       {ψ : NSiteSpace α (K + L) | ∀ u : Fin K → α,
         tailRestrictₗ u ψ ∈ groundSpace A L} := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   ext ψ
   constructor
   · rintro ⟨Y, rfl⟩ u
@@ -250,6 +263,7 @@ noncomputable def leftBoundaryMap (A : MPTensor α (Fin D)) (K L : ℕ) :
   map_add' Z₁ Z₂ := by ext σ; simp [Matrix.mul_add, Matrix.trace_add]
   map_smul' c Z := by ext σ; simp [Matrix.trace_smul, smul_eq_mul]
 
+omit [DecidableEq α] [Fintype α] in
 @[simp] theorem leftBoundaryMap_apply (A : MPTensor α (Fin D)) (K L : ℕ)
     (Z : (Fin L → α) → Matrix (Fin D) (Fin D) ℂ) (σ : (Fin (K + L) → α)) :
     leftBoundaryMap A K L Z σ =
@@ -257,6 +271,7 @@ noncomputable def leftBoundaryMap (A : MPTensor α (Fin D)) (K L : ℕ) :
         Z (σ ∘ Fin.natAdd K)) :=
   rfl
 
+omit [DecidableEq α] [Fintype α] in
 /-- The left boundary map on a prefix–suffix pair reduces to the local
 ground-space map on the prefix. -/
 theorem leftBoundaryMap_append (A : MPTensor α (Fin D)) (K L : ℕ)
@@ -277,24 +292,30 @@ theorem leftBoundaryMap_append (A : MPTensor α (Fin D)) (K L : ℕ)
       simp [h_prefix, h_suffix]
     _ = groundSpaceMap A K (Z τ) u := by simp [groundSpaceMap_apply]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Restricting the left boundary map to the prefix for a fixed suffix \(τ\)
 recovers \(Γ_K(Z_τ)\). -/
-@[simp] theorem prefixRestrictₗ_leftBoundaryMap (A : MPTensor α (Fin D)) (K L : ℕ)
+@[simp] theorem prefixRestrictₗ_leftBoundaryMap [Finite α] (A : MPTensor α (Fin D)) (K L : ℕ)
     (Z : (Fin L → α) → Matrix (Fin D) (Fin D) ℂ) (τ : Fin L → α) :
     prefixRestrictₗ τ (leftBoundaryMap A K L Z) = groundSpaceMap A K (Z τ) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   ext σ
   simp [leftBoundaryMap_append A K L Z σ τ]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Word-factorization identity (left side): the standard length-\((K+L)\)
 boundary map factors through the left boundary map by \(X ↦ (λ τ, A^τ·X)\).
 \[
   \Gamma_{K+L}(X) = \Gamma^{\mathrm{left}}_{K,L}(\lambda \tau,\; A^\tau\,X).
 \] -/
-theorem leftBoundaryMap_factorization (A : MPTensor α (Fin D)) (K L : ℕ)
+theorem leftBoundaryMap_factorization [Finite α] (A : MPTensor α (Fin D)) (K L : ℕ)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     leftBoundaryMap A K L
       (fun τ : Fin L → α => Kraus.evalWord A (List.ofFn τ) * X) =
         groundSpaceMap A (K + L) X := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   ext σ
   rw [leftBoundaryMap_apply, groundSpaceMap_apply]
   set u := σ ∘ Fin.castAdd L
@@ -311,13 +332,16 @@ theorem leftBoundaryMap_factorization (A : MPTensor α (Fin D)) (K L : ℕ)
       simp [List.ofFn_fin_append]
     _ = groundSpaceMap A (K + L) X σ := by simp [hσ, groundSpaceMap_apply]
 
+omit [DecidableEq α] [Fintype α] in
 /-- The range of the left boundary map equals the left ground space:
 vectors whose prefix restriction lies in the local ground space for
 every suffix configuration. -/
-theorem leftBoundaryMap_range_eq (A : MPTensor α (Fin D)) (K L : ℕ) :
+theorem leftBoundaryMap_range_eq [Finite α] (A : MPTensor α (Fin D)) (K L : ℕ) :
     (leftBoundaryMap A K L).range =
       {ψ : NSiteSpace α (K + L) | ∀ τ : Fin L → α,
         prefixRestrictₗ τ ψ ∈ groundSpace A K} := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   ext ψ
   constructor
   · rintro ⟨Z, rfl⟩ τ
@@ -349,6 +373,7 @@ maps, after transport by the canonical `WithLp` isomorphism, with the
 Hilbert-space ground submodules used in the open-chain martingale condition
 (Chapter~13, Nachtergaele C3). -/
 
+omit [DecidableEq α] [Fintype α] in
 /-- For a one-site suffix \(\tau\), prefix restriction by \(\tau\) coincides
 with last-site restriction at \(\tau(0)\).  This is used to connect the left boundary map range
 (at \(L=1\)) to the open-chain left ground space defined by fixing the
@@ -360,72 +385,78 @@ lemma prefixRestrictₗ_one_eq_restrictLast {K : ℕ} (τ : Fin 1 → α)
   simp [prefixRestrictₗ_apply, restrictLast_apply, Fin.append_right_eq_snoc]
 
 
+omit [DecidableEq α] [Fintype α] in
 /-- The Euclidean-space transport of the tail boundary map range identifies
 with `openChainTailGroundSpaceES`.  This is the exact common-ambient
 identification required for the open-chain martingale condition C3
 (Nachtergaele, arXiv:cond-mat/9410110, eq. (2.4)). -/
-theorem tailBoundaryMap_range_map_symm_eq_openChainTailGroundSpaceES
+theorem tailBoundaryMap_range_map_symm_eq_openChainTailGroundSpaceES [Finite α]
     (A : MPTensor α (Fin D)) (K L : ℕ) :
     Submodule.map ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + L))).symm).toLinearMap
       (tailBoundaryMap A K L).range =
-    openChainTailGroundSpaceES A K L :=
-  calc
-    Submodule.map ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + L))).symm).toLinearMap
-        (tailBoundaryMap A K L).range
-      = Submodule.map ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + L))).symm).toLinearMap
-          (⨅ u : Fin K → α, (groundSpace A L).comap (tailRestrictₗ u)) := by
-        congr 1
-        apply Submodule.ext
-        intro ψ
-        have h_set := tailBoundaryMap_range_eq A K L
-        have h_mem := congrArg (fun (s : Set (NSiteSpace α (K + L))) => ψ ∈ s) h_set
-        simpa [Submodule.mem_iInf, groundSpace, tailRestrictₗ] using h_mem
-    _ = openChainTailGroundSpaceES A K L := by
-      simp [openChainTailGroundSpaceES]
+    openChainTailGroundSpaceES A K L := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
+  exact calc
+      Submodule.map ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + L))).symm).toLinearMap
+          (tailBoundaryMap A K L).range
+        = Submodule.map ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + L))).symm).toLinearMap
+            (⨅ u : Fin K → α, (groundSpace A L).comap (tailRestrictₗ u)) := by
+          congr 1
+          apply Submodule.ext
+          intro ψ
+          have h_set := tailBoundaryMap_range_eq A K L
+          have h_mem := congrArg (fun (s : Set (NSiteSpace α (K + L))) => ψ ∈ s) h_set
+          simpa [Submodule.mem_iInf, groundSpace, tailRestrictₗ] using h_mem
+      _ = openChainTailGroundSpaceES A K L := by
+        simp [openChainTailGroundSpaceES]
 
+omit [DecidableEq α] [Fintype α] in
 /-- At suffix length \(L=1\) (the C3 specialization), the Euclidean-space
 transport of the left boundary map range identifies with
 `openChainLeftGroundSpaceES`.  This complements the tail transport
 theorem to place both overlapping ground spaces in the same ambient
 Hilbert space. -/
-theorem leftBoundaryMap_range_map_symm_eq_openChainLeftGroundSpaceES
+theorem leftBoundaryMap_range_map_symm_eq_openChainLeftGroundSpaceES [Finite α]
     (A : MPTensor α (Fin D)) (K : ℕ) :
     Submodule.map ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + 1))).symm).toLinearMap
       (leftBoundaryMap A K 1).range =
-    openChainLeftGroundSpaceES A K :=
-  calc
-    Submodule.map ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + 1))).symm).toLinearMap
-        (leftBoundaryMap A K 1).range
-      = Submodule.map ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + 1))).symm).toLinearMap
-          (⨅ j : α, (groundSpace A K).comap (restrictLastₗ j)) := by
-        congr 1
-        apply Submodule.ext
-        intro ψ
-        have h_set := leftBoundaryMap_range_eq A K 1
-        have h1 : ψ ∈ (leftBoundaryMap A K 1).range ↔
-            ∀ τ : Fin 1 → α, prefixRestrictₗ τ ψ ∈ groundSpace A K := by
-          have := congrArg (fun (s : Set (NSiteSpace α (K + 1))) => ψ ∈ s) h_set
-          simpa using this
-        have h2 : (∀ τ : Fin 1 → α, prefixRestrictₗ τ ψ ∈ groundSpace A K) ↔
-            (∀ j : α, (restrictLastₗ j) ψ ∈ groundSpace A K) := by
-          constructor
-          · intro h j
-            have h_pre := h (fun _ => j)
-            have eq_pre : prefixRestrictₗ (fun _ : Fin 1 => j) ψ = (restrictLastₗ j) ψ := by
-              simpa [restrictLast] using prefixRestrictₗ_one_eq_restrictLast
-                (fun _ : Fin 1 => j) ψ
-            rwa [eq_pre] at h_pre
-          · intro h τ
-            have h_last := h (τ 0)
-            have eq_last : prefixRestrictₗ τ ψ = (restrictLastₗ (τ 0)) ψ := by
-              simpa [restrictLast] using prefixRestrictₗ_one_eq_restrictLast τ ψ
-            rw [eq_last]
-            exact h_last
-        have h3 : (∀ j : α, (restrictLastₗ j) ψ ∈ groundSpace A K) ↔
-            ψ ∈ ⨅ j : α, (groundSpace A K).comap (restrictLastₗ j) := by
-          simp [Submodule.mem_iInf]
-        exact (h1.trans h2).trans h3
-    _ = openChainLeftGroundSpaceES A K := by
-      simp [openChainLeftGroundSpaceES]
+    openChainLeftGroundSpaceES A K := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
+  exact calc
+      Submodule.map ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + 1))).symm).toLinearMap
+          (leftBoundaryMap A K 1).range
+        = Submodule.map ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (K + 1))).symm).toLinearMap
+            (⨅ j : α, (groundSpace A K).comap (restrictLastₗ j)) := by
+          congr 1
+          apply Submodule.ext
+          intro ψ
+          have h_set := leftBoundaryMap_range_eq A K 1
+          have h1 : ψ ∈ (leftBoundaryMap A K 1).range ↔
+              ∀ τ : Fin 1 → α, prefixRestrictₗ τ ψ ∈ groundSpace A K := by
+            have := congrArg (fun (s : Set (NSiteSpace α (K + 1))) => ψ ∈ s) h_set
+            simpa using this
+          have h2 : (∀ τ : Fin 1 → α, prefixRestrictₗ τ ψ ∈ groundSpace A K) ↔
+              (∀ j : α, (restrictLastₗ j) ψ ∈ groundSpace A K) := by
+            constructor
+            · intro h j
+              have h_pre := h (fun _ => j)
+              have eq_pre : prefixRestrictₗ (fun _ : Fin 1 => j) ψ = (restrictLastₗ j) ψ := by
+                simpa [restrictLast] using prefixRestrictₗ_one_eq_restrictLast
+                  (fun _ : Fin 1 => j) ψ
+              rwa [eq_pre] at h_pre
+            · intro h τ
+              have h_last := h (τ 0)
+              have eq_last : prefixRestrictₗ τ ψ = (restrictLastₗ (τ 0)) ψ := by
+                simpa [restrictLast] using prefixRestrictₗ_one_eq_restrictLast τ ψ
+              rw [eq_last]
+              exact h_last
+          have h3 : (∀ j : α, (restrictLastₗ j) ψ ∈ groundSpace A K) ↔
+              ψ ∈ ⨅ j : α, (groundSpace A K).comap (restrictLastₗ j) := by
+            simp [Submodule.mem_iInf]
+          exact (h1.trans h2).trans h3
+      _ = openChainLeftGroundSpaceES A K := by
+        simp [openChainLeftGroundSpaceES]
 
 end MPSTensor

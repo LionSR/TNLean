@@ -46,11 +46,13 @@ private def cfgAppendThreeEquiv (K l R : ℕ) :
   (Equiv.prodCongr (Equiv.refl (Fin K → α)) (Fin.appendEquiv l R)).trans
     (Fin.appendEquiv K (l + R))
 
+omit [DecidableEq α] [Fintype α] in
 @[simp]
 private theorem cfgAppendThreeEquiv_apply (K l R : ℕ)
     (u : (Fin K → α)) (τ : (Fin l → α)) (j : (Fin R → α)) :
     cfgAppendThreeEquiv K l R (u, (τ, j)) = Fin.append u (Fin.append τ j) := rfl
 
+omit [DecidableEq α] in
 /-- Exact arbitrary-increment mixed-Gram identity for the overlapping windows in
 Nachtergaele's C3' geometry (arXiv:cond-mat/9410110, equation (2.5)).
 
@@ -80,6 +82,7 @@ theorem inner_tailBoundaryMapES_adjoint_leftBoundaryMapES_q
             (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
               (boundaryFamilyEquiv (D := D) (Fin q → α) y j *
                 Kraus.evalWord A (List.ofFn u)))) := by
+  classical
   rw [ContinuousLinearMap.adjoint_inner_right, PiLp.inner_apply]
   trans ∑ p : (Fin K → α) × ((Fin l → α) × (Fin q → α)),
       inner ℂ
@@ -169,6 +172,7 @@ theorem inner_tailBoundaryMapES_adjoint_leftBoundaryMapES_q
     rw [hLeftTrace]
     rw [hTailTrace]
 
+omit [DecidableEq α] in
 /-- Exact mixed-Gram identity for the overlapping windows in Nachtergaele's C3
 geometry (arXiv:cond-mat/9410110, equation (2.4)).
 
@@ -195,12 +199,14 @@ theorem inner_tailBoundaryMapES_adjoint_leftBoundaryMapES
             (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
               (boundaryFamilyEquiv (D := D) (Fin 1 → α) y j *
                 Kraus.evalWord A (List.ofFn u)))) := by
+  classical
   convert inner_tailBoundaryMapES_adjoint_leftBoundaryMapES_q A K l 1 x y using 1
   apply congrArg (fun z => inner ℂ x ((tailBoundaryMapES A K (l + 1)).adjoint z))
   apply PiLp.ext
   intro σ
   rfl
 
+omit [DecidableEq α] in
 /-- The canonical arbitrary-increment mixed Gram expressed through the named
 reassociated tail boundary map.  This is the same operator as
 `inner_tailBoundaryMapES_adjoint_leftBoundaryMapES_q`; the only difference is that
@@ -220,6 +226,7 @@ theorem inner_reassocTailBoundaryMapES_adjoint_leftBoundaryMapES
             (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
               (boundaryFamilyEquiv (D := D) (Fin Q → α) y j *
                 Kraus.evalWord A (List.ofFn u)))) := by
+  classical
   rw [reassocTailBoundaryMapES, ContinuousLinearMap.adjoint_comp,
     ContinuousLinearMap.comp_apply]
   rw [show (physicalReassocES (α := α) K L Q).toContinuousLinearMap.adjoint =
@@ -227,6 +234,7 @@ theorem inner_reassocTailBoundaryMapES_adjoint_leftBoundaryMapES
     LinearIsometryEquiv.adjoint_eq_symm _]
   exact inner_tailBoundaryMapES_adjoint_leftBoundaryMapES_q A K L Q x y
 
+omit [DecidableEq α] in
 /-- Centered form of the arbitrary-increment mixed Gram, written with the named
 reassociated tail boundary map. -/
 theorem inner_reassocTailBoundaryMapES_adjoint_leftBoundaryMapES_centered
@@ -255,11 +263,13 @@ theorem inner_reassocTailBoundaryMapES_adjoint_leftBoundaryMapES_centered
             (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
               (boundaryFamilyEquiv (D := D) (Fin Q → α) y j *
                 Kraus.evalWord A (List.ofFn u)))) := by
+  classical
   rw [inner_reassocTailBoundaryMapES_adjoint_leftBoundaryMapES]
   simp_rw [sub_apply, inner_sub_right,
     Matrix.gramReshuffle_fixedPointProj_frobeniusEquivEuclidean_apply,
     Finset.sum_sub_distrib]
 
+omit [DecidableEq α] in
 /-- Exact centering of the overlapping mixed Gram at the nonidentity limiting
 Gram metric.
 
@@ -298,6 +308,7 @@ theorem inner_tailBoundaryMapES_adjoint_leftBoundaryMapES_centered
             (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
               (boundaryFamilyEquiv (D := D) (Fin 1 → α) y j *
                 Kraus.evalWord A (List.ofFn u)))) := by
+  classical
   rw [inner_tailBoundaryMapES_adjoint_leftBoundaryMapES]
   simp_rw [sub_apply, inner_sub_right,
     Matrix.gramReshuffle_fixedPointProj_frobeniusEquivEuclidean_apply,

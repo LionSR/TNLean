@@ -244,6 +244,7 @@ Normality is preserved by blocking (`Kraus.IsNormal.block`); one-site injectivit
 blocked tensor persists after further blocking.
 -/
 
+omit [Fintype α] in
 /-- One-site injectivity of a blocked tensor persists after a positive further
 blocking, read back as direct blocking of the original tensor. -/
 theorem block_isInjective_mul_of_block_isInjective
@@ -300,11 +301,12 @@ length, since fixed-length injectivity persists at positive multiples.
 This is the common blocking of the normal blocks of a canonical form used in
 arXiv:1606.00608, lines 318--344. -/
 theorem exists_common_block_isInjective_of_isNormal
-    {α : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ} {blocks : (k : Fin r) → MPTensor α (Fin (dim k))}
+    {α : Type*} [Finite α] {r : ℕ} {dim : Fin r → ℕ} {blocks : (k : Fin r) → MPTensor α (Fin (dim k))}
     (hNormal : ∀ k, Kraus.IsNormal (blocks k)) :
     ∃ L : ℕ, 0 < L ∧
       ∀ k : Fin r,
         Kraus.IsInjective (Kraus.block (blocks k) L) := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   choose L hL_pos hL using hNormal
   refine ⟨∏ k : Fin r, L k, Finset.prod_pos fun k _ => hL_pos k, fun k => ?_⟩
@@ -316,13 +318,14 @@ theorem exists_common_block_isInjective_of_isNormal
     (isNBlkInjective_mul_of_isNBlkInjective (blocks k)
       (Finset.prod_pos fun j _ => hL_pos j) (hL k))
 
+omit [Fintype α] in
 /-- **Two-sided uniform injective blocking for normal block families.**
 
 Given two finite families of normal tensors with the same physical dimension, there is a
 single positive blocking length at which every block on both sides is one-site injective.
 This is the common blocking used for the two canonical forms compared in
 arXiv:1606.00608, Theorem 2.10, lines 318--344 and 1170--1192. -/
-theorem exists_common_block_isInjective_two_of_isNormal
+theorem exists_common_block_isInjective_two_of_isNormal [Finite α]
     {rA rB : ℕ}
     {dimA : Fin rA → ℕ} {dimB : Fin rB → ℕ}
     {blocksA : (j : Fin rA) → MPTensor α (Fin (dimA j))}
@@ -334,6 +337,7 @@ theorem exists_common_block_isInjective_two_of_isNormal
         Kraus.IsInjective (Kraus.block (blocksA j) L)) ∧
       (∀ k : Fin rB,
         Kraus.IsInjective (Kraus.block (blocksB k) L)) := by
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨LA, hLA_pos, hLA⟩ := exists_common_block_isInjective_of_isNormal hA
   obtain ⟨LB, hLB_pos, hLB⟩ := exists_common_block_isInjective_of_isNormal hB
   refine ⟨LB * LA, Nat.mul_pos hLB_pos hLA_pos, fun j => ?_, fun k => ?_⟩

@@ -76,6 +76,7 @@ section BasicProjectionWordLemmas
 noncomputable def leftSectorTensor (P : MatrixAlg D) (A : MPTensor α (Fin D)) : MPTensor α (Fin D) :=
   fun i => P * A i
 
+omit [Fintype α] in
 lemma left_mul_evalWord_leftSectorTensor_of_commutes
     (P : MatrixAlg D) (A : MPTensor α (Fin D))
     (hPidem : P * P = P)

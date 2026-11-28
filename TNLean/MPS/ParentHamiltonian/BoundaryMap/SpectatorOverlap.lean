@@ -46,6 +46,7 @@ private theorem norm_inner_le_of_reindexed_fibers
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D₁ D₂ : ℕ}
 
+omit [DecidableEq α] in
 /-- An overlap bound on the common middle interval controls vectors whose
 restrictions to that interval lie in the two ground spaces, uniformly in
 both spectator lengths. This is the finite-sum form of the overlap bound
@@ -72,6 +73,7 @@ theorem norm_inner_le_of_middle_map_groundSpace
   exact fun v ↦ norm_inner_le_of_reindexed_fibers (Fin.appendEquiv K L) _ _ hε
     (fun u ↦ hAB _ (hx u v) _ (hy u v))
 
+omit [DecidableEq α] in
 private theorem leftBoundaryMapES_middle_mem
     (A : MPTensor α (Fin D₁)) (K L Q : ℕ)
     (x : BoundaryFamilySpace (D := D₁) (Fin Q → α))
@@ -79,6 +81,7 @@ private theorem leftBoundaryMapES_middle_mem
     (WithLp.toLp 2 (fun w ↦ leftBoundaryMapES A (K + L) Q x
       (Fin.append (Fin.append u w) v)) : EuclideanSpace ℂ (Fin L → α)) ∈
       ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  classical
   rw [mem_map_groundSpace_iff]
   change (fun w ↦ leftBoundaryMap A (K + L) Q
     (boundaryFamilyEquiv (D := D₁) (Fin Q → α) x) (Fin.append (Fin.append u w) v)) ∈ _
@@ -89,6 +92,7 @@ private theorem leftBoundaryMapES_middle_mem
           (boundaryFamilyEquiv (D := D₁) (Fin Q → α) x v) ∈ groundSpace A (K + L) from
             ⟨_, rfl⟩) u)
 
+omit [DecidableEq α] in
 private theorem reassocTailBoundaryMapES_middle_mem
     (A : MPTensor α (Fin D₁)) (K L Q : ℕ)
     (x : BoundaryFamilySpace (D := D₁) (Fin K → α))
@@ -96,6 +100,7 @@ private theorem reassocTailBoundaryMapES_middle_mem
     (WithLp.toLp 2 (fun w ↦ reassocTailBoundaryMapES A K L Q x
       (Fin.append (Fin.append u w) v)) : EuclideanSpace ℂ (Fin L → α)) ∈
       ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  classical
   rw [mem_map_groundSpace_iff]
   change (fun w ↦ reassocTailBoundaryMapES A K L Q x
     (Fin.append (Fin.append u w) v)) ∈ groundSpace A L
@@ -105,6 +110,7 @@ private theorem reassocTailBoundaryMapES_middle_mem
         (boundaryFamilyEquiv (D := D₁) (Fin K → α) x u)) ∈ groundSpace A L from
           (prefixRestrictₗ_groundSpaceMap A v _).symm ▸ ⟨_, rfl⟩)
 
+omit [DecidableEq α] in
 /-- The middle-interval overlap bound also bounds two left boundary vectors,
 independently of both spectator lengths. This supplies the within-family
 bound in Nachtergaele, arXiv:cond-mat/9410110, Lemma `commutation` (ii). -/
@@ -118,9 +124,11 @@ theorem norm_inner_leftBoundaryMapES_le
     (y : BoundaryFamilySpace (D := D₂) (Fin Q → α)) :
     ‖⟪leftBoundaryMapES A (K + L) Q x, leftBoundaryMapES B (K + L) Q y⟫_ℂ‖ ≤
       ε * ‖leftBoundaryMapES A (K + L) Q x‖ * ‖leftBoundaryMapES B (K + L) Q y‖ := by
+  classical
   exact norm_inner_le_of_middle_map_groundSpace A B K L Q hε hAB _ _
     (leftBoundaryMapES_middle_mem A K L Q x) (leftBoundaryMapES_middle_mem B K L Q y)
 
+omit [DecidableEq α] in
 /-- The middle-interval overlap bound also bounds two right boundary vectors,
 independently of both spectator lengths. This is the other within-family
 bound in Nachtergaele, arXiv:cond-mat/9410110, Lemma `commutation` (ii). -/
@@ -134,10 +142,12 @@ theorem norm_inner_reassocTailBoundaryMapES_le
     (y : BoundaryFamilySpace (D := D₂) (Fin K → α)) :
     ‖⟪reassocTailBoundaryMapES A K L Q x, reassocTailBoundaryMapES B K L Q y⟫_ℂ‖ ≤
       ε * ‖reassocTailBoundaryMapES A K L Q x‖ * ‖reassocTailBoundaryMapES B K L Q y‖ := by
+  classical
   exact norm_inner_le_of_middle_map_groundSpace A B K L Q hε hAB _ _
     (reassocTailBoundaryMapES_middle_mem A K L Q x)
     (reassocTailBoundaryMapES_middle_mem B K L Q y)
 
+omit [DecidableEq α] in
 /-- The middle-interval overlap bound controls a left boundary vector and a
 right boundary vector of another tensor. This is the cross-family bound
 in Nachtergaele, arXiv:cond-mat/9410110, Lemma `commutation` (ii). -/
@@ -151,6 +161,7 @@ theorem norm_inner_left_reassocTailBoundaryMapES_le
     (y : BoundaryFamilySpace (D := D₂) (Fin K → α)) :
     ‖⟪leftBoundaryMapES A (K + L) Q x, reassocTailBoundaryMapES B K L Q y⟫_ℂ‖ ≤
       ε * ‖leftBoundaryMapES A (K + L) Q x‖ * ‖reassocTailBoundaryMapES B K L Q y‖ := by
+  classical
   exact norm_inner_le_of_middle_map_groundSpace A B K L Q hε hAB _ _
     (leftBoundaryMapES_middle_mem A K L Q x)
     (reassocTailBoundaryMapES_middle_mem B K L Q y)

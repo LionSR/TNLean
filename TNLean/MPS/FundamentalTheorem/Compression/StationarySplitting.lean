@@ -104,7 +104,7 @@ theorem isSemisimpleModule_wordModule_of_leftCanonical_of_posDef_fixedPoint
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
     (hFix : Kraus.map B ρ = ρ) : IsSemisimpleModule (WordAlgebra d) B.WordModule :=
   B.isSemisimpleModule_wordModule_of_hasInvariantProjectorClosure
-    (B.hasInvariantProjectorClosure_of_leftCanonical_of_posDef_fixedPoint hB hρ hFix)
+    (hasInvariantProjectorClosure_of_leftCanonical_of_posDef_fixedPoint B hB hρ hFix)
 
 section Compression
 

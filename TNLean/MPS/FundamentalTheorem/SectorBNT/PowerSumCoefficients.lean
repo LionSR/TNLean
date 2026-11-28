@@ -92,6 +92,7 @@ theorem exists_leftCanonical_normalTensor_scale_of_isNormal
   exact ⟨B, ζ, hζ, hGauge, hMpv, hLC,
     isNormalTensor_of_isNormal_leftCanonical B hNormalB hLC⟩
 
+omit [Fintype α] in
 /-- Nonzero rescalings on either side do not affect gauge-phase equivalence. -/
 theorem gaugePhaseEquiv_of_smul_smul_cast
     {D₁ D₂ : ℕ} (hdim : D₁ = D₂) {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
@@ -139,6 +140,7 @@ theorem exists_eventually_linearIndependent_of_normalTensor_distinct
   rw [← hfun]
   exact (hLI N hN).comp e e.injective
 
+omit [Fintype α] in
 /-- A vanishing pointwise combination of matrix product vectors is a vanishing
 combination of the corresponding states. -/
 theorem sum_smul_mpvState_eq_zero

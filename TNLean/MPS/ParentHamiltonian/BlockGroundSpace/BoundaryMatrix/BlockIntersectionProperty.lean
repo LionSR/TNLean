@@ -48,6 +48,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- Boundary-matrix compatibility from equality of the two coefficient
 decompositions in the source block-diagonal intersection proof.
 
@@ -66,7 +67,7 @@ for every middle word.  Under the common word-span condition, this implies
 \]
 for every block \(j\).
 -/
-theorem pgvwc07_blockwise_compatibility_of_trace_decomposition
+theorem pgvwc07_blockwise_compatibility_of_trace_decomposition [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {m : ℕ} (hSpan : WordTupleSpanTop A m)
@@ -75,10 +76,13 @@ theorem pgvwc07_blockwise_compatibility_of_trace_decomposition
       (∑ j : Fin r, Matrix.trace ((A j b * C j a) * Kraus.evalWord (A j) (List.ofFn w))) =
       (∑ j : Fin r, Matrix.trace ((Dmat j b * A j a) * Kraus.evalWord (A j) (List.ofFn w)))) :
     ∀ j : Fin r, ∀ a b : α, A j b * C j a = Dmat j b * A j a := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   intro j a b
   exact block_matrices_eq_of_wordTupleSpanTop_trace A hSpan
     (fun k => A k b * C k a) (fun k => Dmat k b * A k a) (hCoeff a b) j
 
+omit [DecidableEq α] [Fintype α] in
 /-- Word-valued boundary-matrix compatibility from equality of the two
 coefficient decompositions in the proof of Theorem 12 of arXiv:quant-ph/0608197.
 
@@ -92,7 +96,7 @@ then the blockwise matrices satisfy
 \]
 This is the word form needed for the boundary-crossing comparison in
 arXiv:quant-ph/0608197, Theorem 12, proof lines 1446--1451. -/
-theorem pgvwc07_blockwise_word_compatibility_of_trace_decomposition
+theorem pgvwc07_blockwise_word_compatibility_of_trace_decomposition [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {m K M : ℕ} (hSpan : WordTupleSpanTop A m)
@@ -113,12 +117,15 @@ theorem pgvwc07_blockwise_word_compatibility_of_trace_decomposition
     ∀ j : Fin r, ∀ ρ : Fin M → α, ∀ β : Fin K → α,
       Kraus.evalWord (A j) (List.ofFn β) * C j ρ =
         Dmat j β * Kraus.evalWord (A j) (List.ofFn ρ) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   intro j ρ β
   exact block_matrices_eq_of_wordTupleSpanTop_trace A hSpan
     (fun k => Kraus.evalWord (A k) (List.ofFn β) * C k ρ)
     (fun k => Dmat k β * Kraus.evalWord (A k) (List.ofFn ρ))
     (hCoeff ρ β) j
 
+omit [DecidableEq α] [Fintype α] in
 /-- Fixed complementary-word compatibility from equality of the two coefficient
 decompositions in the proof of Theorem 12 of arXiv:quant-ph/0608197.
 
@@ -133,7 +140,7 @@ then the blockwise matrices satisfy
 \]
 This is the fixed-\(\rho\) form of the comparison in
 arXiv:quant-ph/0608197, Theorem 12, proof lines 1446--1451. -/
-theorem pgvwc07_fixed_complementary_word_compatibility_of_trace_decomposition
+theorem pgvwc07_fixed_complementary_word_compatibility_of_trace_decomposition [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {m K M : ℕ} (hSpan : WordTupleSpanTop A m)
@@ -154,6 +161,8 @@ theorem pgvwc07_fixed_complementary_word_compatibility_of_trace_decomposition
       Kraus.evalWord (A j) (List.ofFn β) * C j =
         (X j * Kraus.evalWord (A j) (List.ofFn β)) *
           Kraus.evalWord (A j) (List.ofFn ρ) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   intro j β
   exact block_matrices_eq_of_wordTupleSpanTop_trace A hSpan
     (fun k => Kraus.evalWord (A k) (List.ofFn β) * C k)
@@ -161,6 +170,7 @@ theorem pgvwc07_fixed_complementary_word_compatibility_of_trace_decomposition
       (X k * Kraus.evalWord (A k) (List.ofFn β)) * Kraus.evalWord (A k) (List.ofFn ρ))
     (hCoeff β) j
 
+omit [DecidableEq α] [Fintype α] in
 /-- Word-valued compatibility for a block-diagonal boundary matrix.
 
 Assume the right trace decomposition has
@@ -174,7 +184,7 @@ Then the word-valued trace comparison gives
 This is the exact compatibility hypothesis used by the complementary-word
 boundary theorem, following the boundary-crossing comparison in
 arXiv:quant-ph/0608197, Theorem 12, proof lines 1446--1451. -/
-theorem pgvwc07_complementary_word_compatibility_of_trace_decomposition
+theorem pgvwc07_complementary_word_compatibility_of_trace_decomposition [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {m K M : ℕ} (hSpan : WordTupleSpanTop A m)
@@ -196,11 +206,14 @@ theorem pgvwc07_complementary_word_compatibility_of_trace_decomposition
       Kraus.evalWord (A j) (List.ofFn β) * C j ρ =
         (X j * Kraus.evalWord (A j) (List.ofFn β)) *
           Kraus.evalWord (A j) (List.ofFn ρ) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   exact
     pgvwc07_blockwise_word_compatibility_of_trace_decomposition
       (A := A) (m := m) (K := K) (M := M) hSpan C
       (fun j β => X j * Kraus.evalWord (A j) (List.ofFn β)) hCoeff
 
+omit [DecidableEq α] in
 /-- Complementary-word boundary identities from the source trace decompositions.
 
 Assume the right trace decomposition has
@@ -248,6 +261,7 @@ theorem pgvwc07_complementary_word_boundary_identities_of_trace_decomposition
           (X j * Kraus.evalWord (A j) (List.ofFn β)) *
               Kraus.evalWord (A j) (List.ofFn ρ) =
             Kraus.evalWord (A j) (List.ofFn β) * E := by
+  classical
   intro j ρ
   exact pgvwc07_complementary_word_boundary_identities_of_compatibility
     (A := A j) (K := K) (M := M) (X := X j) (C := C j)
@@ -256,6 +270,7 @@ theorem pgvwc07_complementary_word_boundary_identities_of_trace_decomposition
       (A := A) (m := m) (K := K) (M := M) hSpan X C hCoeff) j)
     ρ
 
+omit [DecidableEq α] in
 /-- The composed open-segment step from the trace decompositions to
 membership in the supremum of block ground spaces.
 
@@ -294,6 +309,7 @@ theorem pgvwc07_mem_iSup_groundSpace_of_trace_decomposition
     (ψ : NSiteSpace α (n + 2))
     (hψ : ψ = ∑ j : Fin r, pgvwc07LeftBoundaryComponent (A j) (C j) n) :
     ψ ∈ ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   rw [hψ]
   let E : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ :=
     fun j => ∑ a : α, C j a * (A j a)ᴴ
@@ -307,6 +323,7 @@ theorem pgvwc07_mem_iSup_groundSpace_of_trace_decomposition
       (A j) (C j) (Dmat j) (hUnital j) (hCompat j)).2
   exact pgvwc07_sum_leftBoundaryComponents_mem_iSup_groundSpace A C E n hACE
 
+omit [DecidableEq α] [Fintype α] in
 /-- The two block-ground-space restrictions produce boundary matrices \(C^j_a\)
 and \(D^j_b\) with the left-boundary expansion
 \[
@@ -324,7 +341,7 @@ and whose trace decompositions agree:
 \]
 This is the corresponding step in arXiv:quant-ph/0608197, Theorem 12,
 proof lines 1442--1452. -/
-theorem pgvwc07_trace_decompositions_of_iSup_restrictions
+theorem pgvwc07_trace_decompositions_of_iSup_restrictions [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {n : ℕ} (ψ : NSiteSpace α (n + 2))
@@ -340,6 +357,7 @@ theorem pgvwc07_trace_decompositions_of_iSup_restrictions
           Matrix.trace ((A j b * C j a) * Kraus.evalWord (A j) (List.ofFn w))) =
         (∑ j : Fin r,
           Matrix.trace ((Dmat j b * A j a) * Kraus.evalWord (A j) (List.ofFn w))) := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   have hRightDecomp : ∀ a : α,
       ∃ φ : (j : Fin r) → NSiteSpace α (n + 1),
@@ -450,6 +468,7 @@ theorem pgvwc07_trace_decompositions_of_iSup_restrictions
         Matrix.trace ((Dmat j b * A j a) * Kraus.evalWord (A j) (List.ofFn w)) := hLeftEval
   exact ⟨C, Dmat, hψ, hCoeff⟩
 
+omit [DecidableEq α] in
 /-- One-step block intersection from block-ground-space restrictions:
 if both one-boundary restrictions of \(\psi\) lie in
 \(\bigvee_j G_{n+1}(A^j)\), then, under the common word-span and unital
@@ -467,11 +486,13 @@ theorem pgvwc07_mem_iSup_groundSpace_of_iSup_restrictions
     (hRight : ∀ a : α,
       restrictFirst ψ a ∈ ⨆ j : Fin r, groundSpace (A j) (n + 1)) :
     ψ ∈ ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   rcases pgvwc07_trace_decompositions_of_iSup_restrictions A ψ hLeft hRight with
     ⟨C, Dmat, hψ, hCoeff⟩
   exact pgvwc07_mem_iSup_groundSpace_of_trace_decomposition
     A hSpan C Dmat hUnital hCoeff ψ hψ
 
+omit [DecidableEq α] in
 /-- One-step block intersection as a restriction characterization.
 
 Under the common word-span hypothesis and the normalization
@@ -540,6 +561,7 @@ theorem pgvwc07_mem_iSup_groundSpace_iff_iSup_restrictions
     exact pgvwc07_mem_iSup_groundSpace_of_iSup_restrictions
       A hSpan hUnital ψ hRestrict.1 hRestrict.2
 
+omit [DecidableEq α] in
 /-- Subspace form of the one-step block intersection identity.
 
 Let \(S_n=\bigvee_jG_{n+1}(A^j)\). Under the common word-span
@@ -567,6 +589,7 @@ theorem pgvwc07_iSup_groundSpace_eq_restriction_intersection
   simpa [restrictLast, restrictFirst] using
     (pgvwc07_mem_iSup_groundSpace_iff_iSup_restrictions A hSpan hUnital ψ).symm
 
+omit [DecidableEq α] in
 /-- Product spans give the one-step block-intersection identity as an internal
 direct sum.
 
@@ -605,10 +628,12 @@ theorem pgvwc07_directSum_restriction_intersection_of_wordTupleSpanTop
           (⨅ a : α,
             (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a))) =
           ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   exact ⟨groundSpace_iSupIndep_of_wordTupleSpanTop A hSpan_succ,
     groundSpace_iSupIndep_of_wordTupleSpanTop A hSpan_succ_succ,
     pgvwc07_iSup_groundSpace_eq_restriction_intersection A hSpan hUnital⟩
 
+omit [DecidableEq α] in
 /-- Period-window form of the one-step block intersection.
 
 If a positive period and a complete residue window give full homogeneous
@@ -627,6 +652,7 @@ theorem pgvwc07_iSup_restriction_intersection_eventually_of_period_window
         (⨅ a : α,
           (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a))) =
         ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   rcases wordTupleSpanTop_eventually_of_wordTupleSpanTop_period_window
       A hperiod_pos hperiod hwindow with
     ⟨L, hL⟩
@@ -646,6 +672,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
+omit [DecidableEq α] in
 /-- Explicit PGVWC \(C^j,D^j,E^j\) identities from the trace decompositions.
 
 Assume the right trace decomposition has

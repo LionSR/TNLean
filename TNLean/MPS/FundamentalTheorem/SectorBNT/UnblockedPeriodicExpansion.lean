@@ -40,6 +40,7 @@ variable {β : Type*} [Fintype β]
 
 /-! ### Small bridges between `GaugePhaseEquiv` and `RepeatedBlocks` -/
 
+omit [Fintype β] in
 /-- Transitivity of gauge-phase equivalence. -/
 theorem gaugePhaseEquiv_trans {D : ℕ} {A B C : MPTensor β (Fin D)}
     (hAB : GaugePhaseEquiv A B) (hBC : GaugePhaseEquiv B C) : GaugePhaseEquiv A C := by
@@ -49,6 +50,7 @@ theorem gaugePhaseEquiv_trans {D : ℕ} {A B C : MPTensor β (Fin D)}
   rw [hY i, hX i]
   simp [mul_smul, Matrix.mul_assoc, mul_inv_rev]
 
+omit [Fintype β] in
 /-- A one-sided nonzero rescaling can be absorbed into the gauge-phase scalar. -/
 theorem gaugePhaseEquiv_of_gaugePhaseEquiv_smul_right {D : ℕ} {A B : MPTensor β (Fin D)} {c : ℂ}
     (hc : c ≠ 0) (h : GaugePhaseEquiv A (fun i => c • B i)) : GaugePhaseEquiv A B := by
@@ -59,24 +61,29 @@ theorem gaugePhaseEquiv_of_gaugePhaseEquiv_smul_right {D : ℕ} {A B : MPTensor 
   have hBi : B i = c⁻¹ • (c • B i) := (inv_smul_smul₀ hc (B i)).symm
   rw [hBi, hXi, smul_smul, div_eq_inv_mul]
 
+omit [Fintype β] in
 /-- A `RepeatedBlocks` relation gives a (reversed) gauge-phase equivalence. -/
 theorem gaugePhaseEquiv_of_repeatedBlocks {D : ℕ} {A B : MPTensor β (Fin D)}
     (h : RepeatedBlocks A B) : GaugePhaseEquiv B A := by
   obtain ⟨ξ, Y, hξ, hrel⟩ := h
   exact ⟨Y, ξ, Complex.ne_zero_of_norm_eq_one hξ, hrel⟩
 
+omit [Fintype β] in
 /-- Non-gauge-phase-equivalence (in either order) rules out `RepeatedBlocks`. -/
-theorem not_repeatedBlocks_of_not_gaugePhaseEquiv {D : ℕ} {A B : MPTensor β (Fin D)}
+theorem not_repeatedBlocks_of_not_gaugePhaseEquiv [Finite β] {D : ℕ} {A B : MPTensor β (Fin D)}
     (h : ¬ GaugePhaseEquiv A B) : ¬ RepeatedBlocks A B := by
+  have : Fintype β := Fintype.ofFinite β
   intro hRep
   exact h (gaugePhaseEquiv_symm_same_dim (gaugePhaseEquiv_of_repeatedBlocks hRep))
 
+omit [Fintype β] in
 /-- A `RepeatedBlocks` relation across a dimension cast gives a gauge-phase
 equivalence with the cast transported to the other side. -/
-theorem gaugePhaseEquiv_cast_symm_of_repeatedBlocks {D₁ D₂ : ℕ}
+theorem gaugePhaseEquiv_cast_symm_of_repeatedBlocks [Finite β] {D₁ D₂ : ℕ}
     {X : MPTensor β (Fin D₁)} {Y : MPTensor β (Fin D₂)} (h : D₁ = D₂)
     (hRep : RepeatedBlocks (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h) X) Y) :
     GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h.symm) Y) X := by
+  have : Fintype β := Fintype.ofFinite β
   subst h
   simp only [cast_eq] at hRep ⊢
   exact gaugePhaseEquiv_of_repeatedBlocks hRep

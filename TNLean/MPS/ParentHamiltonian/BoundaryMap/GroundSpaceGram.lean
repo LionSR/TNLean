@@ -52,6 +52,7 @@ theorem _root_.Matrix.frobeniusEquivEuclidean_single (a b : Fin D) :
   rintro ⟨j, i⟩
   simp [Matrix.frobeniusEquivEuclidean_apply, EuclideanSpace.single]
 
+omit [DecidableEq α] in
 /-- **The unfolding of `groundSpaceMapES`**: on the Frobenius image of a matrix it is the
 boundary map `groundSpaceMap`. -/
 @[simp]
@@ -65,11 +66,13 @@ theorem groundSpaceMapES_frobeniusEquivEuclidean_apply
           (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) X))) = _
   rw [(Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm_apply_apply]
 
+omit [DecidableEq α] in
 /-- The Hilbert-space realization has exactly the physical local ground space
 as its range. -/
 theorem range_groundSpaceMapES (A : MPTensor α (Fin D)) (L : ℕ) :
     (groundSpaceMapES A L).range = ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap) := by
+  classical
   ext v
   constructor
   · rintro ⟨x, rfl⟩
@@ -129,6 +132,7 @@ noncomputable def groundSpaceGram (A : MPTensor α (Fin D)) (L : ℕ) :
     EuclideanSpace ℂ (Fin D × Fin D) →L[ℂ] EuclideanSpace ℂ (Fin D × Fin D) :=
   (groundSpaceMapES A L).adjoint.comp (groundSpaceMapES A L)
 
+omit [DecidableEq α] in
 /-- Matrix-unit entry of the MPS Gram operator.  The right-hand side is the
 precise Choi reshuffling: it is not the Hilbert--Schmidt pairing with the
 iterated transfer map. -/
@@ -160,10 +164,12 @@ theorem inner_single_groundSpaceGram_single_eq_rectangularChoi
   simp_rw [hmul]
   simp [groundSpaceMap_apply, Matrix.trace_mul_single, dotProduct]
 
+omit [DecidableEq α] in
 /-- The Gram operator of \(\Gamma_L\) equals the reshuffling of the Choi matrix
 of the \(L\)-fold transfer map. -/
 theorem groundSpaceGram_eq_gramReshuffle (A : MPTensor α (Fin D)) (L : ℕ) :
     groundSpaceGram A L = Matrix.gramReshuffle ((Kraus.transferMap A) ^ L) := by
+  classical
   apply ContinuousLinearMap.coe_injective
   refine (EuclideanSpace.basisFun (Fin D × Fin D) ℂ).toBasis.ext fun ⟨e, c⟩ => ?_
   apply PiLp.ext

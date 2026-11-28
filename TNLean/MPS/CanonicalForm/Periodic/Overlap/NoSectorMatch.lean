@@ -219,6 +219,7 @@ lemma sectorBlocked_isNormal_of_isPeriodic
       A hP blocks hBlocks_lc hBlocks_mpv hCyclic u hNonzero
   exact isNormal_of_tp_primitive_irreducible (blocks u) (hBlocks_lc u) hPrim hIrr
 
+omit [Fintype α] in
 /-- Gauge-phase equivalence is preserved by physical blocking.
 
 If `B i = ζ · X A i X⁻¹`, then every blocked letter is a word of length `L`,

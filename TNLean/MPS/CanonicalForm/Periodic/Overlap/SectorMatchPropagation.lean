@@ -63,6 +63,7 @@ move the last letter to the front. -/
 def rotateCfg {L' : ℕ} : (Fin (L' + 1) → α) ≃ (Fin (L' + 1) → α) :=
   Equiv.arrowCongr (finRotate (L' + 1)) (Equiv.refl α)
 
+omit [Fintype α] in
 /-- Word evaluation of the rotated configuration pulls the last letter to the front. -/
 private lemma evalWord_ofFn_rotateCfg {L' : ℕ} (A : MPTensor α (Fin D))
     (σ : Fin (L' + 1) → α) :
@@ -81,6 +82,7 @@ private lemma evalWord_ofFn_rotateCfg {L' : ℕ} (A : MPTensor α (Fin D))
         simp))
   simp only [hrotate, List.ofFn_cons, Kraus.evalWord_cons]
 
+omit [Fintype α] in
 /-- Word evaluation of the original configuration pulls the last letter to the right. -/
 private lemma evalWord_ofFn_eq_init_mul_last {L' : ℕ} (A : MPTensor α (Fin D))
     (σ : Fin (L' + 1) → α) :
@@ -91,17 +93,19 @@ private lemma evalWord_ofFn_eq_init_mul_last {L' : ℕ} (A : MPTensor α (Fin D)
   rw [List.concat_eq_append, Kraus.evalWord_append]
   simp
 
+omit [Fintype α] in
 /-- **Per-configuration trace covariance** under one-site rotation (eq:Aoffdiag,
 arXiv:1708.00029 lines 985--1002).  Given the single-site off-diagonal shift
 `P (k+1) * A i = A i * P k`, the projector-weighted trace at index `k+1` of the
 rotated word equals the projector-weighted trace at index `k` of the original
 word. -/
-private lemma trace_proj_evalWord_rotateCfg {L' m : ℕ} [NeZero m] (A : MPTensor α (Fin D))
+private lemma trace_proj_evalWord_rotateCfg [Finite α] {L' m : ℕ} [NeZero m] (A : MPTensor α (Fin D))
     (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
     (hShift : ∀ (k : Fin m) (i : α), P (k + 1) * A i = A i * P k)
     (k : Fin m) (σ : Fin (L' + 1) → α) :
     (P (k + 1) * Kraus.evalWord A (List.ofFn (rotateCfg σ))).trace =
       (P k * Kraus.evalWord A (List.ofFn σ)).trace := by
+  have : Fintype α := Fintype.ofFinite α
   rw [evalWord_ofFn_rotateCfg, evalWord_ofFn_eq_init_mul_last]
   -- `tr(P(k+1) * A(last) * W)`: apply the shift, then cycle the trace.
   rw [← Matrix.mul_assoc, hShift k (σ (Fin.last L'))]
@@ -510,6 +514,7 @@ private lemma sectorMatch_succ_of_cyclicSectorDecomp
     sectorDim_ne_zero_succ_of_cyclicSectorDecomp A blocksA hA_cyclic hNondeg,
     hMatch'⟩
 
+omit [Fintype α] in
 /-- Transport a sector `GaugePhaseEquiv` across equalities of both sector indices. -/
 private lemma gaugePhaseEquiv_cast_indices {gA gB : ℕ}
     {dimA : Fin gA → ℕ} {dimB : Fin gB → ℕ}

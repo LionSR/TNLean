@@ -50,6 +50,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] {D : ℕ}
 
+omit [Fintype α] in
 /-- Gauge equivalence is preserved by blocking the physical alphabet.
 
 Source: arXiv:1606.00608, line 227 defines blocking by matrix products and
@@ -97,6 +98,7 @@ theorem _root_.MPTensor.IsNormalTensor.block {A : MPTensor α (Fin D)} (hA : IsN
 
 end IsNormalTensor
 
+omit [Fintype α] in
 /-- Exact word-level transport through a coisometric reconstruction, for
 nonempty words.
 
@@ -124,6 +126,7 @@ theorem evalWord_eq_coisometry_reconstruction_of_ne_nil
           simp only [Matrix.mul_assoc]
           rw [← Matrix.mul_assoc U Uᴴ, hU, Matrix.one_mul]
 
+omit [Fintype α] in
 /-- Blocking a weighted direct sum is exactly the weighted direct sum of the
 blocked summands, with every weight raised to the blocking length.
 

@@ -74,6 +74,8 @@ open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator ComplexOrder
 
 namespace MPSTensor
 
+variable {α : Type*} [Fintype α] [DecidableEq α]
+
 /-- Distinct primitive tensors with faithful invariant matrices have
 independent boundary spaces at every sufficiently large length.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Lemma disjoint,
@@ -497,7 +499,7 @@ theorem IsPeriodic.not_gaugePhaseEquiv_of_primitive_corners
     have hGauge' : GaugePhaseEquiv C B := by simpa using hGauge
     rw [hGauge'.map_groundSpace_eq N]
     exact hx
-  let U := blockedConfigLinearIsometryEquiv N L
+  let U := blockedConfigLinearIsometryEquiv (α := α) N L
   have hxA : U x ∈ ((groundSpace A (N * L)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
     rw [← map_groundSpace_blockTensor_map A L N]
     exact ⟨x, map_groundSpace_le_of_isometric_cointertwiner

@@ -62,6 +62,7 @@ variable {α β : Type*} [Fintype α] [Fintype β] {D : ℕ}
 
 /-! ### A tensor as a map from the virtual pair space to the physical space -/
 
+omit [Fintype α] in
 /-- An injective tensor (its matrices span the full matrix algebra) has an injective physical
 matrix.
 
@@ -242,6 +243,7 @@ theorem polarSupportMatrix_rotatePhysical {W : Matrix β α ℂ} {X : MPTensor �
   rw [polarSupportMatrix, physicalMatrix_rotatePhysical,
     Matrix.polarSupport_mul_of_gram_eq (gram_physicalMatrix_rotatePhysical h), polarSupportMatrix]
 
+omit [Fintype β] in
 /-- Relabelling the physical index by a bijection is the rotation by a permutation matrix. -/
 private lemma rotatePhysical_one_submatrix [DecidableEq α] (X : MPTensor α (Fin D)) (e : β ≃ α) :
     rotatePhysical ((1 : Matrix α α ℂ).submatrix e id) X = fun i => X (e i) := by

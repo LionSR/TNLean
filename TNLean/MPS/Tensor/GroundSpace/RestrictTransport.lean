@@ -56,12 +56,14 @@ def reindexSites {M N : ℕ} (h : M = N) :
   LinearEquiv.funCongrLeft ℂ ℂ
     (Equiv.arrowCongr (finCongr h.symm) (Equiv.refl α))
 
+omit [DecidableEq α] [Fintype α] in
 @[simp] theorem reindexSites_apply {M N : ℕ} (h : M = N)
     (ψ : NSiteSpace α M) (σ : Fin N → α) :
     reindexSites h ψ σ = ψ (σ ∘ Fin.cast h) := rfl
 
 /-! ### Interaction with `groundSpaceMap` -/
 
+omit [DecidableEq α] [Fintype α] in
 /-- Reindexing a ground-space image produces the ground-space image at the new
 length with the same boundary matrix. -/
 @[simp] theorem reindexSites_groundSpaceMap (A : MPTensor α (Fin D)) {M N : ℕ}
@@ -69,16 +71,20 @@ length with the same boundary matrix. -/
     reindexSites h (groundSpaceMap A M X) = groundSpaceMap A N X := by
   subst h; rfl
 
+omit [DecidableEq α] [Fintype α] in
 /-- Ground-space membership transports along an equality of total lengths. -/
-theorem reindexSites_mem_groundSpace {A : MPTensor α (Fin D)} {M N : ℕ} (h : M = N)
+theorem reindexSites_mem_groundSpace [Finite α] {A : MPTensor α (Fin D)} {M N : ℕ} (h : M = N)
     {ψ : NSiteSpace α M} (hψ : ψ ∈ groundSpace A M) :
     reindexSites h ψ ∈ groundSpace A N := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   rw [groundSpace, LinearMap.mem_range] at hψ ⊢
   obtain ⟨X, rfl⟩ := hψ
   exact ⟨X, (reindexSites_groundSpaceMap A h X).symm⟩
 
 /-! ### Transport for `contiguousRestrictₗ` -/
 
+omit [DecidableEq α] [Fintype α] in
 /-- Transport `contiguousRestrictₗ` across an equality of window lengths
 \(M = M'\). -/
 theorem contiguousRestrictₗ_reindex_window
@@ -88,6 +94,7 @@ theorem contiguousRestrictₗ_reindex_window
       contiguousRestrictₗ s M' hsM' τ ψ := by
   subst hM; rfl
 
+omit [DecidableEq α] [Fintype α] in
 /-- Fixing the first \(K\) sites of a contiguous \((K + L)\)-window leaves the
 contiguous \(L\)-window that starts at \(s + K\), with the fixed prefix inserted into
 the outside configuration. -/

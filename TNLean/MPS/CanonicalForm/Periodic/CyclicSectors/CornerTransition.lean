@@ -70,15 +70,18 @@ def cornerProd (P : Fin m → MatrixAlg D) (A : MPTensor α (Fin D)) :
   | u, [] => P u
   | u, i :: w => P u * A i * cornerProd P A (u + 1) w
 
+omit [Fintype α] in
 @[simp]
 lemma cornerProd_nil (P : Fin m → MatrixAlg D) (A : MPTensor α (Fin D)) (u : Fin m) :
     cornerProd P A u [] = P u := rfl
 
+omit [Fintype α] in
 @[simp]
 lemma cornerProd_cons (P : Fin m → MatrixAlg D) (A : MPTensor α (Fin D))
     (u : Fin m) (i : α) (w : List α) :
     cornerProd P A u (i :: w) = P u * A i * cornerProd P A (u + 1) w := rfl
 
+omit [Fintype α] in
 /-- The corner product is fixed on the left by its starting projector:
 `P u * F_u = F_u` (projector idempotency, applied to either the head letter or
 the empty-word projector). -/
@@ -89,6 +92,7 @@ lemma corner_mul_cornerProd (P : Fin m → MatrixAlg D) (A : MPTensor α (Fin D)
   | nil => simpa [cornerProd] using hP.2
   | cons i w => simp only [cornerProd_cons, ← Matrix.mul_assoc, hP.2]
 
+omit [Fintype α] in
 /-- **Cyclic concatenation law** for corner-transition products
 (arXiv:1708.00029, Appendix A, eq:Fu).
 
@@ -98,11 +102,12 @@ junction sector `u + w₁.length • 1`:
 The junction projector is removed by idempotency.  This is the algebraic step by
 which the appendix repeats a single sector block around the cycle to reach an
 injective length. -/
-lemma cornerProd_append (P : Fin m → MatrixAlg D) (A : MPTensor α (Fin D))
+lemma cornerProd_append [Finite α] (P : Fin m → MatrixAlg D) (A : MPTensor α (Fin D))
     (hP : ∀ k, IsOrthogonalProjection (P k))
     (u : Fin m) (w₁ w₂ : List α) :
     cornerProd P A u (w₁ ++ w₂) =
       cornerProd P A u w₁ * cornerProd P A (u + w₁.length • (1 : Fin m)) w₂ := by
+  have : Fintype α := Fintype.ofFinite α
   induction w₁ generalizing u with
   | nil =>
     simp only [List.nil_append, cornerProd_nil, List.length_nil, zero_smul, add_zero]

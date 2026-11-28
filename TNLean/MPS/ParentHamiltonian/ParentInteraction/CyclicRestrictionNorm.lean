@@ -89,9 +89,9 @@ the supplied cyclic site already forces the full chain to be nonempty. -/
 theorem sum_norm_sq_withLpMap_cyclicRestrictₗ {N L : ℕ} (hLN : L ≤ N) (i : Fin N)
     (v : EuclideanSpace ℂ (Fin N → α)) :
     (∑ τ : (Fin N → α), ‖LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ) v‖ ^ 2) =
-      (d : ℝ) ^ L * ‖v‖ ^ 2 := by
+      (Fintype.card α : ℝ) ^ L * ‖v‖ ^ 2 := by
   classical
-  let e := cyclicWindowCfgEquiv hLN i
+  let e := cyclicWindowCfgEquiv (α := α) hLN i
   have hv : (∑ τ : (Fin (N - L) → α), ∑ σ : (Fin L → α), ‖v (e (σ, τ))‖ ^ 2) =
       ‖v‖ ^ 2 := by
     rw [Finset.sum_comm]
@@ -119,7 +119,7 @@ theorem sum_norm_sq_withLpMap_cyclicRestrictₗ {N L : ℕ} (hLN : L ≤ N) (i :
 actual full-chain norm. This is the normalization in the periodic parent
 and uncle Hamiltonians, rather than an additional state estimate. -/
 theorem inv_pow_mul_sum_norm_sq_withLpMap_cyclicRestrictₗ {N L : ℕ}
-    (hd : d ≠ 0) (hLN : L ≤ N) (i : Fin N)
+    (hd : Fintype.card α ≠ 0) (hLN : L ≤ N) (i : Fin N)
     (v : EuclideanSpace ℂ (Fin N → α)) :
     (((Fintype.card α ^ L : ℕ) : ℝ)⁻¹) *
         (∑ τ : (Fin N → α), ‖LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ) v‖ ^

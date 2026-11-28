@@ -266,11 +266,10 @@ theorem re_inner_hamiltonian_uncleInteraction_trial_le_mul
     ρA hρA ρB hρB hfixA hfixB hAB hBA
   refine ⟨8 * C, by positivity, fun N hN ↦ ?_⟩
   dsimp only
-  by_cases hd : d = 0
-  · subst d
-    have hzero : uncleTwoWallTrialSource A B R L N = 0 := by
+  by_cases hd : Fintype.card α = 0
+  · have hzero : uncleTwoWallTrialSource A B R L N = 0 := by
       funext σ
-      exact Fin.elim0 (σ ⟨0, by omega⟩)
+      exact (Fintype.card_eq_zero_iff.mp hd).elim (σ ⟨0, by omega⟩)
     simp only [hzero, map_zero, inner_zero_left, Complex.zero_re]
     positivity
   calc

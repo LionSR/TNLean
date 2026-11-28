@@ -62,6 +62,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] in
 /-- Twisting a gauge-transformed family:
 if `Bʲ = c Y Cʲ Y⁻¹`, then `∑ⱼ Pᵢⱼ Bʲ = c Y (∑ⱼ Pᵢⱼ Cʲ) Y⁻¹`. -/
 private lemma sum_smul_gauge {B C : MPTensor α (Fin D)} (P : Matrix α α ℂ)
@@ -73,12 +74,14 @@ private lemma sum_smul_gauge {B C : MPTensor α (Fin D)} (P : Matrix α α ℂ)
   simp only [h, Finset.mul_sum, Finset.sum_mul, Finset.smul_sum, Matrix.mul_smul,
     Matrix.smul_mul, smul_comm c]
 
+omit [DecidableEq α] in
 /-- The twist by a product is the composite of the twists. -/
 private lemma sum_mul_smul (A : MPTensor α (Fin D)) (P Q : Matrix α α ℂ) (i : α) :
     ∑ k : α, (P * Q) i k • A k = ∑ j : α, P i j • ∑ k : α, Q j k • A k := by
   simp only [Matrix.mul_apply, Finset.sum_smul, Finset.smul_sum, smul_smul]
   exact Finset.sum_comm
 
+omit [DecidableEq α] in
 /-- The composite of two gauged twists is gauged by the product of the gauges. -/
 private lemma sum_mul_smul_gauge {A : MPTensor α (Fin D)} {P Q : Matrix α α ℂ}
     {X Y : GL (Fin D) ℂ} {ζ η : ℂ}
@@ -90,10 +93,12 @@ private lemma sum_mul_smul_gauge {A : MPTensor α (Fin D)} {P Q : Matrix α α �
     ∑ k : α, (P * Q) i k • A k = (η * ζ) •
       (((Y * X : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * A i *
         (((Y * X)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) := by
+  classical
   rw [sum_mul_smul, sum_smul_gauge P Y η hY i, hX i]
   simp only [mul_inv_rev, Units.val_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul,
     Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- **Anticommuting physical symmetries have no common gauge description.**
 Source: arXiv:2011.12127, §III.A (`Papers/2011.12127/TN-Review-main.tex`
 lines 1085–1086 and 1117): a physical symmetry acting projectively on the site is
@@ -108,6 +113,7 @@ theorem not_anticommuting_gauges_of_isNormal [NeZero D] {A : MPTensor α (Fin D)
     (hY : ∀ i, ∑ j : α, Q i j • A j =
       η • ((Y : Matrix (Fin D) (Fin D) ℂ) * A i * ((Y⁻¹ : GL (Fin D) ℂ) : Matrix _ _ ℂ))) :
     False := by
+  classical
   have hPQA := sum_mul_smul_gauge hX hY
   have hQPA := sum_mul_smul_gauge hY hX
   -- `(Y X) Aⁱ (Y X)⁻¹ = -(X Y) Aⁱ (X Y)⁻¹`.

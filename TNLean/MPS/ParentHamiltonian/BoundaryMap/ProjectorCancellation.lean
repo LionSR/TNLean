@@ -35,6 +35,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] in
 /-- The virtual residual inside the exact C3 projector factorization, expanded
 around the limiting Gram metric.  The three correction terms isolate,
 respectively, the errors at lengths \(l+1\), \(K+l+1\) after inversion, and
@@ -79,6 +80,7 @@ theorem c3_virtualResidual_eq_centered_sub_gramErrors [NeZero D]
   simp only [ContinuousLinearMap.comp_sub, ContinuousLinearMap.sub_comp]
   abel
 
+omit [DecidableEq α] in
 /-- Exact limiting mixed-Gram intertwining in the tail-after-left C3
 orientation.  The limiting Gram acts by normalized right multiplication by
 \(ρ\); its inverse cancels that right multiplication after the adjoint of the
@@ -92,66 +94,69 @@ theorem inner_limitingMixedGramIntertwining [NeZero D]
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
     (x : BoundaryFamilySpace (D := D) (Fin K → α))
     (y : BoundaryFamilySpace (D := D) (Fin 1 → α)) :
-    let Kinf := Matrix.gramReshuffle
-      (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
-    let Kinftail := boundaryFiberwiseMap (D := D) (Fin K → α) Kinf
-    let Kinfleft := boundaryFiberwiseMap (D := D) (Fin 1 → α) Kinf
-    let Iinf := Ring.inverse Kinf
-    inner ℂ x
-        (Kinftail.comp ((tailVirtualMapES A K).comp
-          (Iinf.comp ((leftVirtualMapES A 1).adjoint.comp Kinfleft))) y) =
-      ∑ u : (Fin K → α), ∑ j : (Fin 1 → α),
-        inner ℂ
-          (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
-            (Kraus.evalWord A (List.ofFn j) *
-              boundaryFamilyEquiv (D := D) (Fin K → α) x u))
-          (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
-            ((Matrix.trace ρ)⁻¹ •
-              ((boundaryFamilyEquiv (D := D) (Fin 1 → α) y j *
-                Kraus.evalWord A (List.ofFn u)) * ρ))) := by
-  dsimp only
-  simp only [ContinuousLinearMap.comp_apply]
-  have hKfiber (j : (Fin 1 → α)) :
-      boundaryFamilyEquiv (D := D) (Fin 1 → α)
-          (boundaryFiberwiseMap (D := D) (Fin 1 → α)
-            (Matrix.gramReshuffle
-              (fixedPointProj ρ (ne_of_gt hρ.trace_pos))) y) j =
-        (Matrix.trace ρ)⁻¹ •
-          (boundaryFamilyEquiv (D := D) (Fin 1 → α) y j * ρ) := by
-    rw [boundaryFamilyEquiv_boundaryFiberwiseMap_apply,
-      Matrix.gramReshuffle_fixedPointProj_frobeniusEquivEuclidean_apply,
-      (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm_apply_apply]
-  rw [leftVirtualMapES_adjoint_apply]
-  have hsum :
-      (∑ j : (Fin 1 → α), (Kraus.evalWord A (List.ofFn j))ᴴ *
+    let Kinf := by
+  classical
+  exact Matrix.gramReshuffle
+        (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
+      let Kinftail := boundaryFiberwiseMap (D := D) (Fin K → α) Kinf
+      let Kinfleft := boundaryFiberwiseMap (D := D) (Fin 1 → α) Kinf
+      let Iinf := Ring.inverse Kinf
+      inner ℂ x
+          (Kinftail.comp ((tailVirtualMapES A K).comp
+            (Iinf.comp ((leftVirtualMapES A 1).adjoint.comp Kinfleft))) y) =
+        ∑ u : (Fin K → α), ∑ j : (Fin 1 → α),
+          inner ℂ
+            (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
+              (Kraus.evalWord A (List.ofFn j) *
+                boundaryFamilyEquiv (D := D) (Fin K → α) x u))
+            (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
+              ((Matrix.trace ρ)⁻¹ •
+                ((boundaryFamilyEquiv (D := D) (Fin 1 → α) y j *
+                  Kraus.evalWord A (List.ofFn u)) * ρ))) := by
+    dsimp only
+    simp only [ContinuousLinearMap.comp_apply]
+    have hKfiber (j : (Fin 1 → α)) :
         boundaryFamilyEquiv (D := D) (Fin 1 → α)
-          (boundaryFiberwiseMap (D := D) (Fin 1 → α)
-            (Matrix.gramReshuffle
-              (fixedPointProj ρ (ne_of_gt hρ.trace_pos))) y) j) =
-        ∑ j : (Fin 1 → α), (Kraus.evalWord A (List.ofFn j))ᴴ *
-          ((Matrix.trace ρ)⁻¹ •
-            (boundaryFamilyEquiv (D := D) (Fin 1 → α) y j * ρ)) := by
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [hKfiber j]
-  rw [hsum]
-  rw [Matrix.inverse_gramReshuffle_fixedPointProj_frobeniusEquivEuclidean_apply
-    (hρ := hρ)]
-  simp only [Finset.sum_mul, Finset.smul_sum, Matrix.smul_mul,
-    Matrix.mul_smul, smul_smul, mul_inv_cancel₀ (ne_of_gt hρ.trace_pos),
-    Matrix.mul_assoc,
-    Matrix.mul_nonsing_inv ρ (ρ.isUnit_iff_isUnit_det.mp hρ.isUnit),
-    Matrix.mul_one, one_smul]
-  rw [inner_boundaryFiberwiseMap]
-  simp_rw [boundaryFamilyFiber_eq_frobeniusEquivEuclidean]
-  simp_rw [Matrix.gramReshuffle_fixedPointProj_frobeniusEquivEuclidean_apply]
-  simp_rw [boundaryFamilyEquiv_tailVirtualMapES_apply]
-  simp only [(Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm_apply_apply,
-    Matrix.sum_mul, Matrix.mul_sum, Matrix.mul_smul, Finset.smul_sum,
-    Matrix.trace_sum,
-    Matrix.inner_frobeniusEquivEuclidean, Matrix.conjTranspose_mul,
-    Matrix.mul_assoc]
+            (boundaryFiberwiseMap (D := D) (Fin 1 → α)
+              (Matrix.gramReshuffle
+                (fixedPointProj ρ (ne_of_gt hρ.trace_pos))) y) j =
+          (Matrix.trace ρ)⁻¹ •
+            (boundaryFamilyEquiv (D := D) (Fin 1 → α) y j * ρ) := by
+      rw [boundaryFamilyEquiv_boundaryFiberwiseMap_apply,
+        Matrix.gramReshuffle_fixedPointProj_frobeniusEquivEuclidean_apply,
+        (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm_apply_apply]
+    rw [leftVirtualMapES_adjoint_apply]
+    have hsum :
+        (∑ j : (Fin 1 → α), (Kraus.evalWord A (List.ofFn j))ᴴ *
+          boundaryFamilyEquiv (D := D) (Fin 1 → α)
+            (boundaryFiberwiseMap (D := D) (Fin 1 → α)
+              (Matrix.gramReshuffle
+                (fixedPointProj ρ (ne_of_gt hρ.trace_pos))) y) j) =
+          ∑ j : (Fin 1 → α), (Kraus.evalWord A (List.ofFn j))ᴴ *
+            ((Matrix.trace ρ)⁻¹ •
+              (boundaryFamilyEquiv (D := D) (Fin 1 → α) y j * ρ)) := by
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [hKfiber j]
+    rw [hsum]
+    rw [Matrix.inverse_gramReshuffle_fixedPointProj_frobeniusEquivEuclidean_apply
+      (hρ := hρ)]
+    simp only [Finset.sum_mul, Finset.smul_sum, Matrix.smul_mul,
+      Matrix.mul_smul, smul_smul, mul_inv_cancel₀ (ne_of_gt hρ.trace_pos),
+      Matrix.mul_assoc,
+      Matrix.mul_nonsing_inv ρ (ρ.isUnit_iff_isUnit_det.mp hρ.isUnit),
+      Matrix.mul_one, one_smul]
+    rw [inner_boundaryFiberwiseMap]
+    simp_rw [boundaryFamilyFiber_eq_frobeniusEquivEuclidean]
+    simp_rw [Matrix.gramReshuffle_fixedPointProj_frobeniusEquivEuclidean_apply]
+    simp_rw [boundaryFamilyEquiv_tailVirtualMapES_apply]
+    simp only [(Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm_apply_apply,
+      Matrix.sum_mul, Matrix.mul_sum, Matrix.mul_smul, Finset.smul_sum,
+      Matrix.trace_sum,
+      Matrix.inner_frobeniusEquivEuclidean, Matrix.conjTranspose_mul,
+      Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- Reduction of the leading centered operator to the length-\(l\) Gram
 error.  The limiting product is identified by
 `inner_limitingMixedGramIntertwining`; subtracting it from the exact mixed Gram
@@ -161,30 +166,32 @@ theorem inner_c3_centeredVirtualResidual_eq_gramError [NeZero D]
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
     (x : BoundaryFamilySpace (D := D) (Fin K → α))
     (y : BoundaryFamilySpace (D := D) (Fin 1 → α)) :
-    let Kinf := Matrix.gramReshuffle
-      (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
-    let Kinftail := boundaryFiberwiseMap (D := D) (Fin K → α) Kinf
-    let Kinfleft := boundaryFiberwiseMap (D := D) (Fin 1 → α) Kinf
-    let Iinf := Ring.inverse Kinf
-    inner ℂ x
-        (((tailBoundaryMapES A K (l + 1)).adjoint.comp
-            (leftBoundaryMapES A (K + l) 1) -
-          Kinftail.comp ((tailVirtualMapES A K).comp
-            (Iinf.comp ((leftVirtualMapES A 1).adjoint.comp Kinfleft)))) y) =
-      ∑ u : (Fin K → α), ∑ j : (Fin 1 → α),
-        inner ℂ
-          (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
-            (Kraus.evalWord A (List.ofFn j) *
-              boundaryFamilyEquiv (D := D) (Fin K → α) x u))
-          ((groundSpaceGram A l - Kinf)
+    let Kinf := by
+  classical
+  exact Matrix.gramReshuffle
+        (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
+      let Kinftail := boundaryFiberwiseMap (D := D) (Fin K → α) Kinf
+      let Kinfleft := boundaryFiberwiseMap (D := D) (Fin 1 → α) Kinf
+      let Iinf := Ring.inverse Kinf
+      inner ℂ x
+          (((tailBoundaryMapES A K (l + 1)).adjoint.comp
+              (leftBoundaryMapES A (K + l) 1) -
+            Kinftail.comp ((tailVirtualMapES A K).comp
+              (Iinf.comp ((leftVirtualMapES A 1).adjoint.comp Kinfleft)))) y) =
+        ∑ u : (Fin K → α), ∑ j : (Fin 1 → α),
+          inner ℂ
             (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
-              (boundaryFamilyEquiv (D := D) (Fin 1 → α) y j *
-                Kraus.evalWord A (List.ofFn u)))) := by
-  dsimp only
-  rw [sub_apply, inner_sub_right,
-    inner_limitingMixedGramIntertwining A K ρ hρ x y]
-  exact inner_tailBoundaryMapES_adjoint_leftBoundaryMapES_centered
-    A K l ρ (ne_of_gt hρ.trace_pos) x y
+              (Kraus.evalWord A (List.ofFn j) *
+                boundaryFamilyEquiv (D := D) (Fin K → α) x u))
+            ((groundSpaceGram A l - Kinf)
+              (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
+                (boundaryFamilyEquiv (D := D) (Fin 1 → α) y j *
+                  Kraus.evalWord A (List.ofFn u)))) := by
+    dsimp only
+    rw [sub_apply, inner_sub_right,
+      inner_limitingMixedGramIntertwining A K ρ hρ x y]
+    exact inner_tailBoundaryMapES_adjoint_leftBoundaryMapES_centered
+      A K l ρ (ne_of_gt hρ.trace_pos) x y
 
 /-- The exact C3 projector defect with the virtual residual replaced by the
 centered telescoping decomposition above.  The tail inverse Gram is the

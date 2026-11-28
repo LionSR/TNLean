@@ -93,15 +93,18 @@ private theorem norm_fnwOverlapRange_projector_defect_le [NeZero D]
     exact norm_inner_fnwOverlapMaps_le_linear_add_quadratic
       ρ hρ htr A hA hρfix ℓ m r Φ Ψ hxW hyW hminus
 
+omit [DecidableEq α] [Fintype α] in
 private theorem cfg_comp_rev_comp_rev (N : ℕ) (μ : (Fin N → α)) :
     (μ ∘ Fin.rev) ∘ Fin.rev = μ := by
   ext i
   simp
 
+omit [DecidableEq α] [Fintype α] in
 private theorem physicalSiteReverseConfigEquiv_apply_cfg
     (N : ℕ) (μ : (Fin N → α)) :
     physicalSiteReverseConfigEquiv N μ = μ ∘ Fin.rev := rfl
 
+omit [DecidableEq α] [Fintype α] in
 private theorem physicalSiteReverseConfigEquiv_apply_apply_cfg
     (N : ℕ) (μ : (Fin N → α)) :
     physicalSiteReverseConfigEquiv N
@@ -155,6 +158,7 @@ private theorem fnwGlobalPhysicalReverseES_apply_append
     fnwReverseThreeBlocksEquiv, physicalSiteReverseConfigEquiv_apply_cfg,
     Equiv.piCongrLeft']
 
+omit [DecidableEq α] [Fintype α] in
 /-- Extensionality in the three separate configuration blocks. -/
 private theorem euclideanSpace_threeBlock_ext
     (r m ℓ : ℕ) {x y : EuclideanSpace ℂ (Fin (r + m + ℓ) → α)}
@@ -228,6 +232,7 @@ private theorem fnwGlobalPhysicalReverseES_map_leftOverlapRange
       (boundaryFamilyEquiv (D := D) (Fin r → α) y μr)
       (Kraus.evalWord A (List.ofFn μm) * Kraus.evalWord A (List.ofFn μℓ))
 
+omit [DecidableEq α] in
 private theorem leftBoundaryMapES_apply_threeBlock
     (A : MPTensor α (Fin D)) (r m ℓ : ℕ)
     (y : BoundaryFamilySpace (D := D) ((Fin ℓ → α)))
@@ -237,6 +242,7 @@ private theorem leftBoundaryMapES_apply_threeBlock
       groundSpaceMap A (r + m)
         (boundaryFamilyEquiv (D := D) ((Fin ℓ → α)) y μℓ)
         (Fin.append μr μm) := by
+  classical
   change leftBoundaryMap A (r + m) ℓ
       (boundaryFamilyEquiv (D := D) ((Fin ℓ → α)) y)
       (Fin.append (Fin.append μr μm) μℓ) = _
@@ -440,6 +446,7 @@ private theorem norm_fnwOverlapRange_projector_defect_eq_wholeIncrement
         ContinuousLinearMap.le_of_opNorm_le X le_rfl (E.symm v)
       _ = ‖X‖ * ‖v‖ := by rw [E.symm.norm_map]
 
+omit [DecidableEq α] in
 /-- Fixed-length FNW Lemma 6.2 in whole-increment coordinates. The prefix length
 is unrestricted: the Hilbert-space estimate holds at the zero endpoint, so
 imposing the source's positivity there would only weaken the statement. The
@@ -459,6 +466,7 @@ theorem wholeIncrement_groundProjection_defect_le_fnw [NeZero D]
           fnwLowerBoundaryConstant ρ hρ A m +
         fnwMixingQuantity ρ hρ A htr m ^ 2 /
           fnwLowerBoundaryConstant ρ hρ A m := by
+  classical
   weighted_matrix_instances ρ hρ
   have hminus := fnwLowerBoundaryConstant_pos_of_isNBlkInjective_of_le
     ρ hρ A hρfix hInj hLm
@@ -466,6 +474,7 @@ theorem wholeIncrement_groundProjection_defect_le_fnw [NeZero D]
   exact norm_fnwOverlapRange_projector_defect_le
     ρ hρ htr A hA hρfix ℓ m r hminus
 
+omit [DecidableEq α] in
 /-- The factored coefficient in FNW 1992, Lemma 6.2. -/
 theorem wholeIncrement_groundProjection_defect_le_fnw_factored [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
@@ -480,6 +489,7 @@ theorem wholeIncrement_groundProjection_defect_le_fnw_factored [NeZero D]
       fnwMixingQuantity ρ hρ A htr m *
           (1 + fnwMixingQuantity ρ hρ A htr m) /
         fnwLowerBoundaryConstant ρ hρ A m := by
+  classical
   rw [show fnwMixingQuantity ρ hρ A htr m *
       (1 + fnwMixingQuantity ρ hρ A htr m) /
         fnwLowerBoundaryConstant ρ hρ A m =
@@ -501,6 +511,7 @@ open MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
+omit [DecidableEq α] in
 /-- A primitive MPS admits a positive interaction length after which the
 fixed-length FNW Lemma 6.2 estimate holds for every prefix length and every
 positive spectator length. -/
@@ -517,6 +528,7 @@ theorem exists_wholeIncrement_groundProjection_defect_le_fnw
             fnwLowerBoundaryConstant ρ hρ A m +
           fnwMixingQuantity ρ hρ A htr m ^ 2 /
             fnwLowerBoundaryConstant ρ hρ A m := by
+  classical
   obtain ⟨L, hL, hInj⟩ := isNormal_of_hasComplementaryFixedPointGap_with_posDef hP hρ
   refine ⟨L, hL, hInj, fun m hLm r ℓ hℓ ↦ ?_⟩
   exact wholeIncrement_groundProjection_defect_le_fnw

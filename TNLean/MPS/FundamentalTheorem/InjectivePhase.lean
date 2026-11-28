@@ -50,13 +50,15 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] {D DA : ℕ}
 
+omit [Fintype α] in
 /-- Project result: an injective tensor of positive bond dimension has a nonzero periodic
 vector at every positive length. At length one the traces of the letters cannot all vanish,
 because the letters span the full matrix algebra; from length two on this is
 `MPSTensor.mpv_ne_zero_of_isNBlkInjective`. -/
-theorem exists_mpv_ne_zero_of_isInjective [NeZero D] {B : MPTensor α (Fin D)}
+theorem exists_mpv_ne_zero_of_isInjective [Finite α] [NeZero D] {B : MPTensor α (Fin D)}
     (hB : Kraus.IsInjective B) {N : ℕ} (hN : 0 < N) :
     ∃ σ : Fin N → α, mpv B σ ≠ 0 := by
+  have : Fintype α := Fintype.ofFinite α
   rcases Nat.lt_or_ge N 2 with hN2 | hN2
   · obtain rfl : N = 1 := by omega
     by_contra hall
@@ -71,17 +73,19 @@ theorem exists_mpv_ne_zero_of_isInjective [NeZero D] {B : MPTensor α (Fin D)}
     push Not at hall
     exact hne (funext hall)
 
+omit [Fintype α] in
 /-- Source: arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` lines 571–574 (footnote to
 `eq:UpsiA-eq-psiB`). **Unimodular proportionality constants are powers**: if
 `|ψ_N(A)⟩ = c_N |ψ_N(B)⟩` with `|c_N| = 1` at every positive length `N` and `B` injective,
 then `c_N = λ^N` for a phase `λ`.  The tensor `A` is arbitrary.  The proof expands `A` in
 the single normal tensor `B` (`MPSTensor.exists_unblocked_powerSum_coeff`), so that
 `c_N = ∑ₖ μₖ^N`, and then `Complex.exists_norm_eq_one_sum_pow_eq_pow` leaves one phase. -/
-theorem exists_eq_pow_of_mpv_eq_smul [NeZero D] (A : MPTensor α (Fin DA)) {B : MPTensor α (Fin D)}
+theorem exists_eq_pow_of_mpv_eq_smul [Finite α] [NeZero D] (A : MPTensor α (Fin DA)) {B : MPTensor α (Fin D)}
     (hB : Kraus.IsInjective B) (c : ℕ → ℂ)
     (hC : ∀ N, 0 < N → ∀ σ : Fin N → α, mpv A σ = c N * mpv B σ)
     (hnorm : ∀ N, 0 < N → ‖c N‖ = 1) :
     ∃ lam : ℂ, ‖lam‖ = 1 ∧ ∀ N, 0 < N → c N = lam ^ N := by
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨n, μ, hμne, hexp, -, -⟩ :=
     exists_unblocked_powerSum_coeff A (Γ := Unit) (fun _ ↦ B)
       (fun _ ↦ hB.isNormal) (fun _ ↦ Nat.pos_of_ne_zero (NeZero.ne D))
@@ -97,6 +101,7 @@ theorem exists_eq_pow_of_mpv_eq_smul [NeZero D] (A : MPTensor α (Fin DA)) {B : 
     (fun L hL ↦ by rw [← hcoef L hL]; exact hnorm L hL)
   exact ⟨lam, hlam, fun N hN ↦ (hcoef N hN).trans (hpow N)⟩
 
+omit [Fintype α] in
 /-- **Fundamental theorem for injective tensors up to a phase.**
 Source: arXiv:1606.00608, Theorem `thm1`, `Papers/1606.00608/MPDO-22-12-17-2.tex`
 lines 1167–1170, in the single-block case: if `A` is injective and, for every positive
@@ -104,10 +109,11 @@ length `N`, `|ψ_N(B)⟩ = c_N |ψ_N(A)⟩` for a phase `c_N`, then `Bⁱ = e^{i
 invertible `X` and a phase `e^{iφ}`.  The source states the theorem for proportionality
 constants without the modulus condition, for tensors in canonical form; here the tensors
 have the same bond dimension and the constants have unit modulus. -/
-theorem unitGaugePhaseEquiv_of_mpv_eq_smul_of_isInjective [NeZero D] {A B : MPTensor α (Fin D)}
+theorem unitGaugePhaseEquiv_of_mpv_eq_smul_of_isInjective [Finite α] [NeZero D] {A B : MPTensor α (Fin D)}
     (hA : Kraus.IsInjective A)
     (hAB : ∀ N, 0 < N → ∃ c : ℂ, ‖c‖ = 1 ∧ ∀ σ : Fin N → α, mpv B σ = c * mpv A σ) :
     UnitGaugePhaseEquiv A B := by
+  have : Fintype α := Fintype.ofFinite α
   choose! c hc hBA using hAB
   obtain ⟨lam, hlam, hpow⟩ := exists_eq_pow_of_mpv_eq_smul B hA c hBA hc
   have hlam0 : lam ≠ 0 := by rintro rfl; simp at hlam

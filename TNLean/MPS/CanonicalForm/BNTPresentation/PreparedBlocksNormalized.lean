@@ -70,12 +70,14 @@ private lemma exists_trace_pow_mul_ne_zero {D : ℕ}
   have hnilM : IsNilpotent M := IsNilpotent.of_pow hnilPow
   exact hM (Matrix.isNilpotent_trace_of_isNilpotent hnilM).eq_zero
 
+omit [Fintype α] in
 /-- A nonzero positive-length matrix product coefficient remains nonzero at some positive
 length after every physical blocking. -/
-private lemma exists_mpv_block_ne_zero {D : ℕ} (A : MPTensor α (Fin D))
+private lemma exists_mpv_block_ne_zero [Finite α] {D : ℕ} (A : MPTensor α (Fin D))
     (hNZ : ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → α, mpv A σ ≠ 0)
     (p : ℕ) (hp : 0 < p) :
     ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → Fin p → α, mpv (Kraus.block A p) σ ≠ 0 := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   obtain ⟨N₀, hN₀, σ₀, hσ₀⟩ := hNZ
   let w := List.ofFn σ₀

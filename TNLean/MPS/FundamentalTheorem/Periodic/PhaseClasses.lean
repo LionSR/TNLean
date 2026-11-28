@@ -90,10 +90,11 @@ theorem exists_unitary_conj_of_isPeriodic_of_hetRepeatedBlocks {α : Type*} [Fin
 
 /-- Representatives of different matrix-product-vector phase classes are not
 repeated blocks, as required by arXiv:1708.00029, `eq:bdnr`, lines 286–305. -/
-theorem MPVPhaseClassData.not_hetRepeatedBlocks {α : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ}
+theorem MPVPhaseClassData.not_hetRepeatedBlocks {α : Type*} [Finite α] {r : ℕ} {dim : Fin r → ℕ}
     {blocks : (k : Fin r) → MPTensor α (Fin (dim k))} (classes : MPVPhaseClassData blocks)
     (i j : Fin classes.g) (hij : i ≠ j) :
     ¬ HetRepeatedBlocks (blocks (classes.repr i)) (blocks (classes.repr j)) := by
+  have : Fintype α := Fintype.ofFinite α
   rintro ⟨hd, hrep⟩
   obtain ⟨ξ, Y, hξ, hrel⟩ := hrep
   exact classes.blocks_not_equiv i j hij hd

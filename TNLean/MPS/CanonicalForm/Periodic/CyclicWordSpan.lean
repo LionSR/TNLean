@@ -49,6 +49,7 @@ def cyclicMatrixSubspace (P : ZMod m → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
     intro c X hX u
     simp only [Matrix.mul_smul, Matrix.smul_mul, hX u]
 
+omit [Fintype α] in
 /-- A word has its length as cyclic degree.
 Source: arXiv:1708.00029, Lemma bdcf. -/
 theorem evalWord_mem_cyclicMatrixSubspace
@@ -64,12 +65,14 @@ theorem evalWord_mem_cyclicMatrixSubspace
     simp only [List.length_cons, Nat.cast_add, Nat.cast_one, add_assoc,
       add_comm (1 : ZMod m) (w.length : ZMod m)]
 
+omit [Fintype α] in
 /-- Every word of fixed length belongs to the corresponding cyclic degree.
 Source: arXiv:1708.00029, Lemma bdcf. -/
-theorem wordSpan_le_cyclicMatrixSubspace
+theorem wordSpan_le_cyclicMatrixSubspace [Finite α]
     (A : MPTensor α (Fin D)) (P : ZMod m → Matrix (Fin D) (Fin D) ℂ)
     (hshift : ∀ u i, P u * A i = A i * P (u + 1)) (N : ℕ) :
     Kraus.wordSpan A N ≤ cyclicMatrixSubspace P N := by
+  have : Fintype α := Fintype.ofFinite α
   rw [Kraus.wordSpan, Submodule.span_le]
   rintro _ ⟨σ, rfl⟩
   simpa only [List.length_ofFn, SetLike.mem_coe] using

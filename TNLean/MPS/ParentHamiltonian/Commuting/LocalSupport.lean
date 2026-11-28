@@ -49,32 +49,38 @@ def replaceXBCfg (σ : (Fin 3 → α)) (β : (Fin 2 → α)) : (Fin 3 → α) :=
     have hk : k.val < 3 := k.isLt
     omega⟩ else σ k
 
+omit [DecidableEq α] [Fintype α] in
 @[simp] theorem axPairCfg_replaceAXCfg (σ : (Fin 3 → α)) (ω : (Fin 2 → α)) :
     axPairCfg (replaceAXCfg σ ω) = ω := by
   funext j
   fin_cases j <;> rfl
 
+omit [DecidableEq α] [Fintype α] in
 @[simp] theorem xbPairCfg_replaceXBCfg (σ : (Fin 3 → α)) (β : (Fin 2 → α)) :
     xbPairCfg (replaceXBCfg σ β) = β := by
   funext j
   fin_cases j <;> rfl
 
+omit [DecidableEq α] [Fintype α] in
 @[simp] theorem replaceAXCfg_axPairCfg (σ : (Fin 3 → α)) :
     replaceAXCfg σ (axPairCfg σ) = σ := by
   funext k
   fin_cases k <;> rfl
 
+omit [DecidableEq α] [Fintype α] in
 @[simp] theorem replaceXBCfg_xbPairCfg (σ : (Fin 3 → α)) :
     replaceXBCfg σ (xbPairCfg σ) = σ := by
   funext k
   fin_cases k <;> rfl
 
+omit [DecidableEq α] [Fintype α] in
 @[simp] theorem replaceAXCfg_replaceAXCfg
     (σ : (Fin 3 → α)) (ω ω' : (Fin 2 → α)) :
     replaceAXCfg (replaceAXCfg σ ω) ω' = replaceAXCfg σ ω' := by
   funext k
   fin_cases k <;> rfl
 
+omit [DecidableEq α] [Fintype α] in
 @[simp] theorem replaceXBCfg_replaceXBCfg
     (σ : (Fin 3 → α)) (β β' : (Fin 2 → α)) :
     replaceXBCfg (replaceXBCfg σ β) β' = replaceXBCfg σ β' := by
@@ -125,58 +131,84 @@ def rightPairLift (Q : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
       (Q.map_smul c (fun β => ψ (replaceXBCfg σ β)))
       (xbPairCfg σ)
 
+omit [DecidableEq α] [Fintype α] in
 @[simp] theorem leftPairLift_apply
     (Q : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) (ψ : NSiteSpace α 3) (σ : (Fin 3 → α)) :
     leftPairLift Q ψ σ = Q (fun ω => ψ (replaceAXCfg σ ω)) (axPairCfg σ) :=
   rfl
 
+omit [DecidableEq α] [Fintype α] in
 @[simp] theorem rightPairLift_apply
     (Q : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) (ψ : NSiteSpace α 3) (σ : (Fin 3 → α)) :
     rightPairLift Q ψ σ = Q (fun β => ψ (replaceXBCfg σ β)) (xbPairCfg σ) :=
   rfl
 
-@[simp] theorem leftPairLift_one :
+omit [DecidableEq α] [Fintype α] in
+@[simp] theorem leftPairLift_one [Finite α] :
     leftPairLift (1 : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) = 1 := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   ext ψ σ
   simp
 
-@[simp] theorem rightPairLift_one :
+omit [DecidableEq α] [Fintype α] in
+@[simp] theorem rightPairLift_one [Finite α] :
     rightPairLift (1 : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) = 1 := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   ext ψ σ
   simp
 
-@[simp] theorem leftPairLift_mul
+omit [DecidableEq α] [Fintype α] in
+@[simp] theorem leftPairLift_mul [Finite α]
     (Q R : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
     leftPairLift (Q * R) = leftPairLift Q * leftPairLift R := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   ext ψ σ
   simp [Module.End.mul_apply]
 
-@[simp] theorem rightPairLift_mul
+omit [DecidableEq α] [Fintype α] in
+@[simp] theorem rightPairLift_mul [Finite α]
     (Q R : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
     rightPairLift (Q * R) = rightPairLift Q * rightPairLift R := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   ext ψ σ
   simp [Module.End.mul_apply]
 
-@[simp] theorem leftPairLift_sub
+omit [DecidableEq α] [Fintype α] in
+@[simp] theorem leftPairLift_sub [Finite α]
     (Q R : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
     leftPairLift (Q - R) = leftPairLift Q - leftPairLift R := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   ext ψ σ
   simp
 
-@[simp] theorem rightPairLift_sub
+omit [DecidableEq α] [Fintype α] in
+@[simp] theorem rightPairLift_sub [Finite α]
     (Q R : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
     rightPairLift (Q - R) = rightPairLift Q - rightPairLift R := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   ext ψ σ
   simp
 
-@[simp] theorem leftPairLift_one_sub
+omit [DecidableEq α] [Fintype α] in
+@[simp] theorem leftPairLift_one_sub [Finite α]
     (Q : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
     leftPairLift (1 - Q) = 1 - leftPairLift Q := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   rw [leftPairLift_sub, leftPairLift_one]
 
-@[simp] theorem rightPairLift_one_sub
+omit [DecidableEq α] [Fintype α] in
+@[simp] theorem rightPairLift_one_sub [Finite α]
     (Q : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
     rightPairLift (1 - Q) = 1 - rightPairLift Q := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   rw [rightPairLift_sub, rightPairLift_one]
 
 variable {D : ℕ}
@@ -267,6 +299,7 @@ structure HasAppendixD2ParentCommutingHamiltonian
   kernel_intersection :
     KAXB = LinearMap.ker (leftPairLift QAX) ⊓ LinearMap.ker (rightPairLift QXB)
 
+omit [DecidableEq α] [Fintype α] in
 /-- The left complementary projector in arXiv:1606.00608, Appendix D.2, is
 idempotent. -/
 theorem HasOverlappingTwoSiteCommutation.left_complement_idempotent
@@ -275,6 +308,7 @@ theorem HasOverlappingTwoSiteCommutation.left_complement_idempotent
     (1 - QAX) * (1 - QAX) = 1 - QAX := by
   noncomm_ring [h.left_idempotent]
 
+omit [DecidableEq α] [Fintype α] in
 /-- The right complementary projector in arXiv:1606.00608, Appendix D.2, is
 idempotent. -/
 theorem HasOverlappingTwoSiteCommutation.right_complement_idempotent
@@ -283,16 +317,19 @@ theorem HasOverlappingTwoSiteCommutation.right_complement_idempotent
     (1 - QXB) * (1 - QXB) = 1 - QXB := by
   noncomm_ring [h.right_idempotent]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Commutation of the Appendix D.2 projectors of arXiv:1606.00608 passes to
 the complementary ground-space projectors.
 
 In the source notation, after \(Q_{AX}\) and \(Q_{XB}\) commute, the
 complements \(P_{AX}=1-Q_{AX}\) and \(P_{XB}=1-Q_{XB}\) commute as well. -/
-theorem HasOverlappingTwoSiteCommutation.commute_complement_lifts
+theorem HasOverlappingTwoSiteCommutation.commute_complement_lifts [Finite α]
     {QAX QXB : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2}
     (h : HasOverlappingTwoSiteCommutation QAX QXB) :
     leftPairLift (1 - QAX) * rightPairLift (1 - QXB) =
       rightPairLift (1 - QXB) * leftPairLift (1 - QAX) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   rw [leftPairLift_one_sub, rightPairLift_one_sub]
   noncomm_ring [h.commute_lifts]
 

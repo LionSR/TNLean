@@ -471,7 +471,7 @@ theorem one_sub_weakHopfAverage_starProjection_ne_zero {A : MPSTensor d Dₐ}
         _).symm.toLinearMap).starProjection.toLinearMap ≠ 0 := by
   rw [W.one_sub_weakHopfAverage_starProjection_eq_toEuclideanLin_toMatrix'_parentInteraction
     h hInj hn]
-  exact fun h0 ↦ MPSTensor.toMatrix'_parentInteraction_ne_zero A n hDim
+  exact fun h0 ↦ MPSTensor.toMatrix'_parentInteraction_ne_zero A n (by simpa using hDim)
     (Matrix.toEuclideanLin.injective (h0.trans (map_zero _).symm))
 
 /-- The symmetrized parent term commutes with every boundary operator of the

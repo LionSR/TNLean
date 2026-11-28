@@ -49,13 +49,15 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α]
 
+omit [Fintype α] in
 /-- Repeated blocks have proportional matrix-product states at every length.
 
 Source: arXiv:1708.00029, definition `eq:rep`, lines 276--284. -/
-private lemma mpvState_eq_smul_of_hetRepeatedBlocks
+private lemma mpvState_eq_smul_of_hetRepeatedBlocks [Finite α]
     {D₁ D₂ : ℕ} {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
     (hRep : HetRepeatedBlocks A B) :
     ∃ s : ℕ → ℂ, ∀ N : ℕ, mpvState A N = s N • mpvState B N := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   obtain ⟨ξ, _hξ, hmpv⟩ := hRep.exists_unit_phase_power_mpv
   refine ⟨fun N : ℕ => ξ ^ N, ?_⟩

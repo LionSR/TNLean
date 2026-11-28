@@ -136,6 +136,7 @@ noncomputable def residualWindowMapES
           Vᴴ * Kraus.evalWord A (List.ofFn p.2.2))).comp
           (Matrix.frobeniusEquivEuclidean (Fin D) (Fin E)).symm.toLinearEquiv.toLinearMap))
 
+omit [DecidableEq α] in
 /-- The full residual map factors through the right window by moving the
 blocked prefix word to the right of the rectangular boundary.
 This is exact trace cyclicity, with no injectivity assumption.
@@ -158,6 +159,7 @@ theorem residualWindowRightMapES_comp_rightVirtualMapES
       (Matrix.frobeniusEquivEuclidean (Fin D) (Fin E)).symm x)
     (Kraus.evalWord B (List.ofFn u))
 
+omit [DecidableEq α] in
 /-- The full residual map factors through the left window with the correlated
 boundary family \(V^*A^\tau Y\). The physical tail is retained in that family.
 Source: DCCSP17, arXiv:1708.00029, Lemma lem:blocking-arbitrary,
@@ -178,6 +180,7 @@ theorem residualWindowLeftMapES_correlatedTailFamily
       Vᴴ * Kraus.evalWord A (List.ofFn τ)) * Y)
   simp only [Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- Exact mixed Gram on the common blocked interval. The two middle
 boundaries are \(V^*A^\tau X_u\) and \(Y_\tau B^u\), in this order.
 No limiting metric or quantitative contraction is asserted.
@@ -228,6 +231,7 @@ noncomputable def residualWindowConfigEquiv (L K M r : ℕ) :
     ((Equiv.prodCongr ((Fin.appendEquiv K M).trans (Kraus.blockConfigEquiv α (K + M) L))
       (Equiv.refl (Fin r → α))).trans (Fin.appendEquiv ((K + M) * L) r))
 
+omit [DecidableEq α] in
 /-- The three-window full map is precisely the residual boundary map
 transported by the configuration bijection. Thus the product coordinates
 preserve the physical inner product.

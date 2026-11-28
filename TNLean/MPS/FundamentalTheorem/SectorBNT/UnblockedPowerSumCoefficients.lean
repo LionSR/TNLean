@@ -311,6 +311,7 @@ theorem exists_fin_weights_of_sum_pow_card {ι : Type*} [Fintype ι] (w : ι →
   ⟨fun k => w ((Fintype.equivFin ι).symm k), fun _ => hw _, fun m =>
     Equiv.sum_comp (Fintype.equivFin ι).symm (fun i => (w i) ^ m)⟩
 
+omit [Fintype β] in
 /-- **Unblocked power-sum coefficients** (`t1_unblocked.tex`, Theorem
 `moa-t1:theorem`).
 
@@ -326,7 +327,7 @@ composition factor of `B` matched to `M γ` has bond dimension `DM γ`.
 
 Source: `Notes/OpenProblemsTN/followup/asymmetric_mpoa/sections/t1_unblocked.tex`,
 Theorem `moa-t1:theorem`. -/
-theorem exists_unblocked_powerSum_coeff
+theorem exists_unblocked_powerSum_coeff [Finite β]
     {DB : ℕ} (B : MPTensor β (Fin DB)) {Γ : Type*} [Fintype Γ] {DM : Γ → ℕ}
     (M : ∀ γ, MPTensor β (Fin (DM γ)))
     (hM : ∀ γ, Kraus.IsNormal (M γ)) (hD : ∀ γ, 0 < DM γ)
@@ -342,6 +343,7 @@ theorem exists_unblocked_powerSum_coeff
         (∀ σ : Fin L → β, mpv B σ = ∑ γ, c γ * mpv (M γ) σ) →
         ∀ γ, c γ = ∑ k, (μ γ k) ^ L) ∧
       ∑ γ, n γ * DM γ ≤ DB := by
+  have : Fintype β := Fintype.ofFinite β
   classical
   have hDne : ∀ γ, NeZero (DM γ) := fun γ => ⟨(hD γ).ne'⟩
   obtain ⟨g, dimRep, A, per, copies, α, hDimPos, hPerA, hCopiesPos, hαne, hRepDistinct, hBeq,
@@ -470,6 +472,7 @@ theorem sum_map_pow_ofFn {n : ℕ} (μ : Fin n → ℂ) (L : ℕ) :
   rw [Multiset.map_coe, Multiset.sum_coe, List.map_ofFn, List.sum_ofFn]
   rfl
 
+omit [Fintype β] in
 /-- **Unblocked power-sum coefficients with unique weight multisets**
 (`t1_unblocked.tex`, Theorem `moa-t1:theorem`, uniqueness clause).
 
@@ -477,7 +480,7 @@ In addition to the conclusions of `exists_unblocked_powerSum_coeff`, any other
 finite families of nonzero weights whose power sums give an expansion of the
 periodic vectors of `B` at all sufficiently large lengths have, target by
 target, the same multiset of weights, counting repetitions. -/
-theorem exists_unblocked_powerSum_coeff_unique
+theorem exists_unblocked_powerSum_coeff_unique [Finite β]
     {DB : ℕ} (B : MPTensor β (Fin DB)) {Γ : Type*} [Fintype Γ] {DM : Γ → ℕ}
     (M : ∀ γ, MPTensor β (Fin (DM γ)))
     (hM : ∀ γ, Kraus.IsNormal (M γ)) (hD : ∀ γ, 0 < DM γ)
@@ -497,6 +500,7 @@ theorem exists_unblocked_powerSum_coeff_unique
         (∃ L₁ : ℕ, ∀ L, L₁ ≤ L → ∀ σ : Fin L → β,
           mpv B σ = ∑ γ, (∑ k, (μ' γ k) ^ L) * mpv (M γ) σ) →
         ∀ γ, (↑(List.ofFn (μ' γ)) : Multiset ℂ) = ↑(List.ofFn (μ γ)) := by
+  have : Fintype β := Fintype.ofFinite β
   obtain ⟨n, μ, hμne, hexp, ⟨L₀, hL₀, hrig⟩, hbound⟩ :=
     exists_unblocked_powerSum_coeff B M hM hD hdistinct hspan
   refine ⟨n, μ, hμne, hexp, ⟨L₀, hL₀, hrig⟩, hbound, ?_⟩

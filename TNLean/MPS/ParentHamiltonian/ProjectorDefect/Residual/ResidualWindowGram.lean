@@ -179,7 +179,7 @@ theorem residualWindowMapES_adjoint_comp_self
   rw [residualWindowMapES_eq_reindex_blockedResidualBoundaryMapES,
     ContinuousLinearMap.adjoint_comp]
   let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-    (residualWindowConfigEquiv L K M r).symm
+    (residualWindowConfigEquiv (α := α) L K M r).symm
   have hU : U.toContinuousLinearMap.adjoint.comp U.toContinuousLinearMap = 1 :=
     U.toContinuousLinearMap.norm_map_iff_adjoint_comp_self.mp U.norm_map
   simp only [ContinuousLinearMap.comp_assoc]

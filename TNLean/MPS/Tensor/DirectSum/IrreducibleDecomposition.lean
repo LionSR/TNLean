@@ -200,6 +200,7 @@ theorem isIrreducibleFamily_smul_conj {α : Type*} (B : MPTensor α (Fin D))
 
 /-! ## Main theorem: iterated irreducible block decomposition -/
 
+omit [Fintype α] in
 /-- **Iterated invariant-projection splitting**
 (Cirac–Pérez-García–Schuch–Verstraete, arXiv:1606.00608, lines 201–219).
 
@@ -223,12 +224,13 @@ dual-map diagonalization of lines 827–832. The remaining source boundary is
 recorded in
 `docs/paper-gaps/pgvwc07_ti_canonical_form_scope.tex`.
 -/
-theorem exists_irreducible_blockDecomp (A : MPTensor α (Fin D)) :
+theorem exists_irreducible_blockDecomp [Finite α] (A : MPTensor α (Fin D)) :
     ∃ r : ℕ, ∃ dim : Fin r → ℕ,
     ∃ blocks : (k : Fin r) → MPTensor α (Fin (dim k)),
       (∀ k, Kraus.IsIrreducibleFamily (blocks k)) ∧
       SameMPV₂ A (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocks) ∧
       ∑ k : Fin r, dim k = D := by
+  have : Fintype α := Fintype.ofFinite α
   -- Formulate the statement for all tensors of a given bond dimension (for strong induction).
   suffices h : ∀ (D : ℕ) (A : MPTensor α (Fin D)),
       ∃ r : ℕ, ∃ dim : Fin r → ℕ,

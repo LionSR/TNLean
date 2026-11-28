@@ -39,6 +39,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] {D D₁ D₂ : ℕ}
 
+omit [Fintype α] in
 theorem gaugePhaseEquiv_of_krausGaugePhaseEquiv
     {A B : MPTensor α (Fin D)} (h : Kraus.GaugePhaseEquiv A B) :
     GaugePhaseEquiv A B := by

@@ -93,11 +93,13 @@ theorem CyclicWindowsDisjoint.of_not_cyclicWindowsOverlap {N L : ℕ}
 
 attribute [local instance] Classical.propDecidable
 
+omit [DecidableEq α] [Fintype α] in
 private theorem cyclicCfg_eq_replaceWindow {N : ℕ} (hN : 0 < N) (L : ℕ)
     (hLN : L ≤ N) (i : Fin N) (σ : (Fin L → α)) (τ : (Fin N → α)) :
     cyclicCfg hN L i σ τ = replaceWindow L hLN i τ σ := by
   rfl
 
+omit [DecidableEq α] [Fintype α] in
 @[simp] private theorem withLpMap_cyclicRestrictₗ_apply {N : ℕ} (hN : 0 < N) (L : ℕ)
     (i : Fin N) (τ : (Fin N → α)) (v : EuclideanSpace ℂ (Fin N → α)) (ω : (Fin L → α)) :
     LinearMap.withLpMap 2 (cyclicRestrictₗ hN L i τ) v ω = v (cyclicCfg hN L i ω τ) := rfl
@@ -105,6 +107,7 @@ private theorem cyclicCfg_eq_replaceWindow {N : ℕ} (hN : 0 < N) (L : ℕ)
 private def SameOutsideWindow {N : ℕ} (L : ℕ) (i : Fin N) (σ τ : (Fin N → α)) : Prop :=
   ∀ k : Fin N, ¬ ((k.val + N - i.val) % N < L) → τ k = σ k
 
+omit [DecidableEq α] [Fintype α] in
 private theorem withLpMap_cyclicRestrictₗ_eq_of_sameOutsideWindow {N : ℕ} (hN : 0 < N)
     {L : ℕ} (i : Fin N) {σ τ : (Fin N → α)}
     (hστ : SameOutsideWindow (L := L) i σ τ) :
@@ -118,6 +121,7 @@ private theorem withLpMap_cyclicRestrictₗ_eq_of_sameOutsideWindow {N : ℕ} (h
     · simp [cyclicCfg, hk]
     · simp [cyclicCfg, hk, hστ k hk]
 
+omit [DecidableEq α] [Fintype α] in
 private theorem sameOutsideWindow_of_cyclicCfg_eq {N : ℕ} (hN : 0 < N) {L : ℕ}
     (i : Fin N) {σ τ : (Fin N → α)} {ω : (Fin L → α)}
     (hEq : cyclicCfg hN L i ω τ = σ) :
@@ -132,6 +136,7 @@ private theorem cyclic_offset_window_site_lt {N L : ℕ} (hLN : L ≤ N) (i : Fi
   rw [offset_mod_eq i.isLt (Nat.lt_of_lt_of_le r.isLt hLN)]
   exact r.isLt
 
+omit [DecidableEq α] [Fintype α] in
 private theorem extractWindow_replaceWindow_of_cyclic_windows_disjoint {N L : ℕ}
     (hLN : L ≤ N) {i j : Fin N} (hij : CyclicWindowsDisjoint L i j)
     (σ : (Fin N → α)) (τ : (Fin L → α)) :
@@ -145,6 +150,7 @@ private theorem extractWindow_replaceWindow_of_cyclic_windows_disjoint {N L : �
     exact hij ⟨(i.val + r.val) % N, Nat.mod_lt _ (Fin.pos i)⟩ hi hj
   rw [dite_eq_right hnotj]
 
+omit [DecidableEq α] [Fintype α] in
 private theorem replaceWindow_commute_of_cyclic_windows_disjoint {N L : ℕ}
     (hLN : L ≤ N) {i j : Fin N} (hij : CyclicWindowsDisjoint L i j)
     (σ : (Fin N → α)) (ω β : (Fin L → α)) :
@@ -210,11 +216,13 @@ private theorem separateLinearMap_apply_commute
     _ = Q (WithLp.toLp 2 (fun b' => P (WithLp.toLp 2 (fun a' => F a' b')) a)) b := by
       rw [linearMap_apply_eq_sum]
 
-private theorem withLpMap_cyclicRestrictₗ_single_of_sameOutsideWindow {N : ℕ} (hN : 0 < N) {L : ℕ}
+omit [Fintype α] in
+private theorem withLpMap_cyclicRestrictₗ_single_of_sameOutsideWindow [Finite α] {N : ℕ} (hN : 0 < N) {L : ℕ}
     (hLN : L ≤ N) (i : Fin N) (σ τ : (Fin N → α))
     (hστ : SameOutsideWindow (L := L) i σ τ) :
     LinearMap.withLpMap 2 (cyclicRestrictₗ hN L i τ) (EuclideanSpace.single σ (1 : ℂ)) =
       EuclideanSpace.single (extractWindow L i σ) (1 : ℂ) := by
+  have : Fintype α := Fintype.ofFinite α
   ext ω
   by_cases hω : ω = extractWindow L i σ
   · subst hω
@@ -236,18 +244,21 @@ private theorem withLpMap_cyclicRestrictₗ_single_of_sameOutsideWindow {N : ℕ
       simpa [cyclicCfg_eq_replaceWindow, hLN] using hextract
     simp [LinearMap.withLpMap, hneq, hω]
 
-private theorem withLpMap_cyclicRestrictₗ_single_of_not_sameOutsideWindow {N : ℕ} (hN : 0 < N) {L :
+omit [Fintype α] in
+private theorem withLpMap_cyclicRestrictₗ_single_of_not_sameOutsideWindow [Finite α] {N : ℕ} (hN : 0 < N) {L :
     ℕ}
     (i : Fin N) (σ τ : (Fin N → α))
     (hστ : ¬ SameOutsideWindow (L := L) i σ τ) :
     LinearMap.withLpMap 2 (cyclicRestrictₗ hN L i τ) (EuclideanSpace.single σ (1 :
         ℂ)) = 0 := by
+  have : Fintype α := Fintype.ofFinite α
   ext ω
   have hneq : cyclicCfg hN L i ω τ ≠ σ := by
     intro hEq
     exact hστ (sameOutsideWindow_of_cyclicCfg_eq hN i hEq)
   simp [LinearMap.withLpMap, hneq]
 
+omit [DecidableEq α] in
 private theorem withLpMap_cyclicRestrictₗ_adjoint_apply {N : ℕ} (hN : 0 < N) {L : ℕ}
     (hLN : L ≤ N) (i : Fin N) (σ τ : (Fin N → α))
     (v : EuclideanSpace ℂ (Fin L → α)) :
@@ -265,6 +276,7 @@ private theorem withLpMap_cyclicRestrictₗ_adjoint_apply {N : ℕ} (hN : 0 < N)
     simpa using EuclideanSpace.inner_single_left (extractWindow L i σ) (1 : ℂ) v
   · rw [h, withLpMap_cyclicRestrictₗ_single_of_not_sameOutsideWindow hN i σ τ hστ, inner_zero_left]
 
+omit [DecidableEq α] [Fintype α] in
 /-- At site \(0\) of an \((L+1)\)-site chain, fixing the final site is the
 cyclic length-\(L\) restriction in the canonical Hilbert-space coordinates.
 
@@ -286,6 +298,7 @@ theorem restrictLast_eq_withLpMap_cyclicRestrictₗ_zero {L : ℕ}
     simp [cyclicCfg, hmod]
   · simp [cyclicCfg]
 
+omit [DecidableEq α] [Fintype α] in
 /-- If \(L>0\), then at site \(1\) of an \((L+1)\)-site chain, fixing the
 first site is the cyclic length-\(L\) restriction in the canonical Hilbert-space
 coordinates.
@@ -312,6 +325,7 @@ theorem restrictFirst_eq_withLpMap_cyclicRestrictₗ_one {L : ℕ} (hL : 0 < L)
       exact Nat.mod_eq_of_lt (Nat.lt_succ_of_lt r.isLt)
     simp [cyclicCfg, hOneNat, hmod]
 
+omit [DecidableEq α] in
 private theorem sameOutsideWindow_card {N : ℕ} {L : ℕ} (hLN : L ≤ N)
     (i : Fin N) (σ : (Fin N → α)) :
     Fintype.card {τ : (Fin N → α) // SameOutsideWindow (L := L) i σ τ} = Fintype.card α ^ L := by
@@ -340,6 +354,7 @@ private theorem sameOutsideWindow_card {N : ℕ} {L : ℕ} (hLN : L ≤ N)
         = Fintype.card (Fin L → α) := (Fintype.card_of_bijective (f := f) hf).symm
     _ = Fintype.card α ^ L := by simp [Cfg]
 
+omit [DecidableEq α] in
 /-- The cyclic average of the conjugates \(R_{i,\tau}^\dagger T R_{i,\tau}\) of an operator
 \(T\) on \(L\) sites by the restrictions to the window starting at \(i\) applies \(T\) to the
 section of the vector on that window. -/
@@ -706,11 +721,14 @@ theorem toMatrix'_parentInteraction_ne_zero (A : MPTensor α (Fin D)) (L : ℕ)
       (by simp only [hzero, map_zero, LinearMap.zero_apply])
   simpa using (mem_map_groundSpace_iff A L _).mp hmem
 
+omit [DecidableEq α] in
 /-- If \(d^L > D^2\), the canonical parent interaction is nonzero in the
 original function-space coordinates. -/
 theorem parentInteraction_ne_zero (A : MPTensor α (Fin D)) (L : ℕ)
-    (hDim : Fintype.card α ^ L > D ^ 2) : parentInteraction A L ≠ 0 := fun hzero ↦
-  toMatrix'_parentInteraction_ne_zero A L hDim (by rw [hzero, map_zero])
+    (hDim : Fintype.card α ^ L > D ^ 2) : parentInteraction A L ≠ 0 := by
+  classical
+  exact fun hzero ↦
+    toMatrix'_parentInteraction_ne_zero A L hDim (by rw [hzero, map_zero])
 
 end MPSTensor
 

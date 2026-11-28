@@ -44,7 +44,7 @@ open scoped ComplexOrder
 
 namespace MPSTensor
 
-variable {ι : Type*} {D : ι → ℕ} [∀ i, NeZero (D i)]
+variable {ι : Type*} {α : Type*} [Fintype α] [DecidableEq α] {D : ι → ℕ} [∀ i, NeZero (D i)]
 
 /-- A family of pairwise inequivalent normal tensors admits normalized primitive
 representatives with the same local ground spaces and the same inequivalence.

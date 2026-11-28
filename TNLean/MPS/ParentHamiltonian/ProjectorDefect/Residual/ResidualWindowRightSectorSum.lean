@@ -122,7 +122,7 @@ theorem tendsto_norm_residualWindowRight_sector_projection_sum_sub_iSup_zero
         (⨆ j, (residualWindowRightMapES A (B j) (V j) (K n) (M n) (r n)).range).starProjection‖)
       f (nhds 0) := by
   let U := fun n => LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-    (residualBoundaryConfigEquiv L (M n) (r n)).symm
+    (residualBoundaryConfigEquiv (α := α) L (M n) (r n)).symm
   have hBase := tendsto_norm_isometric_residual_sector_projection_sum_sub_iSup_zero
     A B V ρ hP hρ hDistinct U hM
   apply squeeze_zero (fun n => norm_nonneg _) (fun n => ?_) hBase

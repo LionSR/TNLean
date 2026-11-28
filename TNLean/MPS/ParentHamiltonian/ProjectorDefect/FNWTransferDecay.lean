@@ -38,6 +38,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
+omit [DecidableEq α] in
 /-- The FNW transfer remainder has the same eigenvalues as TNLean's
 Schrödinger remainder. Hence primitivity bounds every eigenvalue in modulus by
 one strictly. This norm-independent bridge is the spectral step in FNW 1992,
@@ -47,6 +48,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.fnwRemainder_eigenvalue_norm_
     (hν : Module.End.HasEigenvalue
       (fnwTransferMap A - fnwLimitMap ρ hP.trace_ne_zero) ν) :
     ‖ν‖ < 1 := by
+  classical
   have hremainder :
       fnwTransferMap A - fnwLimitMap ρ hP.trace_ne_zero =
         Matrix.traceAdjointMap
@@ -101,6 +103,7 @@ private theorem rhoWeighted_spectralRadius_lt_one_of_eigenvalues_lt_one
   weighted_matrix_norm_instances ρ hρ
   exact spectralRadius_lt_one_of_eigenvalues_lt_one F hF
 
+omit [DecidableEq α] in
 /-- In the rho-weighted matrix norm, the continuous FNW remainder has spectral
 radius strictly below one. The proof uses only finite dimensionality and the
 norm-independent eigenvalue bridge, rather than comparing spectral radii
@@ -109,6 +112,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.fnwWeightedRemainder_spectral
     [NeZero D] {A : MPTensor α (Fin D)} {ρ : Mat} (hP : Kraus.HasComplementaryFixedPointGap A ρ)
     (hρ : ρ.PosDef) :
     fnwWeightedRemainderSpectralRadius ρ hρ A hP.trace_ne_zero < 1 := by
+  classical
   simpa only [fnwWeightedRemainderSpectralRadius] using
     rhoWeighted_spectralRadius_lt_one_of_eigenvalues_lt_one ρ hρ
       (fnwTransferMap A - fnwLimitMap ρ hP.trace_ne_zero)
@@ -133,6 +137,7 @@ theorem fnwWeightedOperatorNorm_nonneg {D : ℕ}
   weighted_matrix_norm_instances ρ hρ
   exact norm_nonneg _
 
+omit [DecidableEq α] in
 /-- The source mixing quantity \(a(n)\) of FNW 1992, equations (5.9)--(5.10), is
 nonnegative. -/
 theorem fnwMixingQuantity_nonneg [NeZero D]
@@ -142,6 +147,7 @@ theorem fnwMixingQuantity_nonneg [NeZero D]
   mul_nonneg (fnwTraceInverseFactor_pos hρ).le
     (fnwWeightedOperatorNorm_nonneg ρ hρ _)
 
+omit [DecidableEq α] in
 /-- Prescribed-rate form of FNW 1992, Lemma 5.2 and equations (5.9)--(5.10).
 For every nonnegative rate strictly above the rho-weighted spectral radius of
 the FNW remainder, there is a positive, rate-dependent prefactor bounding
@@ -155,6 +161,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.exists_fnwMixingQuantity_le_g
       (rate : ℝ≥0∞)) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n →
       fnwMixingQuantity ρ hρ A htr n ≤ C * (rate : ℝ) ^ n := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   let hComplete : CompleteSpace Mat := FiniteDimensional.complete ℂ Mat
   let : CompleteSpace Mat := hComplete

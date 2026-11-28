@@ -402,11 +402,12 @@ private theorem exists_eventually_linearIndependent_of_normalTensor_blocks_not_g
 /-- **Eventual linear independence of separated normal blocks**, over any finite physical
 alphabet: the statement above, transported along `Fintype.equivFin`. -/
 theorem exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv
-    {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
+    {α : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
     (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hNormal : ∀ k, IsNormalTensor (A k))
     (hDistinct : BlocksNotGaugePhaseEquiv A) :
     ∃ N₀ : ℕ, ∀ N > N₀, LinearIndependent ℂ (fun k : Fin r => mpvState (A k) N) := by
+  classical
   let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
   obtain ⟨N₀, hLI⟩ :=
     exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv_fin

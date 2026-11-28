@@ -83,6 +83,7 @@ noncomputable def pairRegroupEquiv (α : Type) (k : ℕ) :
   (Equiv.arrowCongr (finCongr (pow_succ 2 (k + 1))) (Equiv.refl α)).trans
     (Kraus.blockConfigEquiv α (2 ^ (k + 1)) 2).symm
 
+omit [Fintype α] in
 /-- Blocking `2^{k+2}` sites is blocking `2^{k+1}` pairs of the two-site blocked tensor. -/
 theorem block_pairRegroupEquiv (A : MPTensor α (Fin D)) (k : ℕ) (i : Fin (2 ^ (k + 2)) → α) :
     Kraus.block (Kraus.block A 2) (2 ^ (k + 1)) (pairRegroupEquiv α k i) =

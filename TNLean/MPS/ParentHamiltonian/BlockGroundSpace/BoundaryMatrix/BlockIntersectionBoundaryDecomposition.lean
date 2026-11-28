@@ -40,13 +40,16 @@ noncomputable def pgvwc07LeftBoundaryComponent
     (A (σ (Fin.last (n + 1))) * C (σ 0) *
       Kraus.evalWord A (List.ofFn (Fin.tail (Fin.init σ))))
 
+omit [DecidableEq α] [Fintype α] in
 /-- Fixing the first physical index in the source left-boundary summand gives the
 usual ground-space parametrization with boundary matrix \(C_a\). -/
-theorem restrictFirst_pgvwc07LeftBoundaryComponent
+theorem restrictFirst_pgvwc07LeftBoundaryComponent [Finite α]
     (A : MPTensor α (Fin D)) (C : α → Matrix (Fin D) (Fin D) ℂ)
     (n : ℕ) (a : α) :
     restrictFirst (pgvwc07LeftBoundaryComponent A C n) a =
       groundSpaceMap A (n + 1) (C a) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   ext σ
   have hσ :
       σ = Fin.snoc (Fin.init σ) (σ (Fin.last n)) := by
@@ -85,12 +88,15 @@ theorem restrictFirst_pgvwc07LeftBoundaryComponent
     _ = Matrix.trace (Kraus.evalWord A (List.ofFn (Fin.init σ)) *
         A (σ (Fin.last n)) * C a) := by rw [Matrix.mul_assoc]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Boundary form of a ground-space vector after fixing the final physical index. -/
-theorem groundSpaceMap_snoc_trace_boundary
+theorem groundSpaceMap_snoc_trace_boundary [Finite α]
     (A : MPTensor α (Fin D)) {n : ℕ} (X : Matrix (Fin D) (Fin D) ℂ)
     (w : Fin n → α) (b : α) :
     groundSpaceMap A (n + 1) X (Fin.snoc w b) =
       Matrix.trace ((A b * X) * Kraus.evalWord A (List.ofFn w)) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   simp only [groundSpaceMap_apply, evalWord_ofFn_snoc]
   calc
     Matrix.trace (Kraus.evalWord A (List.ofFn w) * A b * X)
@@ -99,12 +105,15 @@ theorem groundSpaceMap_snoc_trace_boundary
     _ = Matrix.trace ((A b * X) * Kraus.evalWord A (List.ofFn w)) := by
             rw [Matrix.trace_mul_comm]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Boundary form of a ground-space vector after fixing the initial physical index. -/
-theorem groundSpaceMap_cons_trace_boundary
+theorem groundSpaceMap_cons_trace_boundary [Finite α]
     (A : MPTensor α (Fin D)) {n : ℕ} (X : Matrix (Fin D) (Fin D) ℂ)
     (a : α) (w : Fin n → α) :
     groundSpaceMap A (n + 1) X (Fin.cons a w) =
       Matrix.trace ((X * A a) * Kraus.evalWord A (List.ofFn w)) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   simp only [groundSpaceMap_apply, evalWord_ofFn_cons]
   calc
     Matrix.trace (A a * Kraus.evalWord A (List.ofFn w) * X)
@@ -115,13 +124,16 @@ theorem groundSpaceMap_cons_trace_boundary
     _ = Matrix.trace ((X * A a) * Kraus.evalWord A (List.ofFn w)) := by
             rw [Matrix.mul_assoc]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Boundary form of a ground-space vector after fixing the initial and final
 physical indices. -/
-theorem groundSpaceMap_cons_snoc_trace_boundary
+theorem groundSpaceMap_cons_snoc_trace_boundary [Finite α]
     (A : MPTensor α (Fin D)) {n : ℕ} (X : Matrix (Fin D) (Fin D) ℂ)
     (a b : α) (w : Fin n → α) :
     groundSpaceMap A (n + 2) X (Fin.cons a (Fin.snoc w b)) =
       Matrix.trace ((A b * X * A a) * Kraus.evalWord A (List.ofFn w)) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   simp only [groundSpaceMap_apply, evalWord_ofFn_cons, evalWord_ofFn_snoc]
   calc
     Matrix.trace ((A a * (Kraus.evalWord A (List.ofFn w) * A b)) * X)
@@ -134,13 +146,16 @@ theorem groundSpaceMap_cons_snoc_trace_boundary
     _ = Matrix.trace ((A b * X * A a) * Kraus.evalWord A (List.ofFn w)) := by
             simp [Matrix.mul_assoc]
 
+omit [DecidableEq α] [Fintype α] in
 /-- The left-boundary summand is a ground-space vector once the boundary
 identity \(A_bC_a=A_bEA_a\) holds. -/
-theorem pgvwc07LeftBoundaryComponent_eq_groundSpaceMap
+theorem pgvwc07LeftBoundaryComponent_eq_groundSpaceMap [Finite α]
     (A : MPTensor α (Fin D)) (C : α → Matrix (Fin D) (Fin D) ℂ)
     (E : Matrix (Fin D) (Fin D) ℂ) (n : ℕ)
     (hACE : ∀ a b : α, A b * C a = A b * E * A a) :
     pgvwc07LeftBoundaryComponent A C n = groundSpaceMap A (n + 2) E := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   ext σ
   let M := Kraus.evalWord A (List.ofFn (Fin.tail (Fin.init σ)))
   let a := σ 0
@@ -176,20 +191,24 @@ theorem pgvwc07LeftBoundaryComponent_eq_groundSpaceMap
     _ = Matrix.trace (((A a * M) * A b) * E) := by
             rw [← Matrix.mul_assoc]
 
+omit [DecidableEq α] [Fintype α] in
 /-- The left-boundary summand belongs to \(G_{n+2}(A)\) once the
 boundary identity \(A_bC_a=A_bEA_a\) holds. -/
-theorem pgvwc07LeftBoundaryComponent_mem_groundSpace
+theorem pgvwc07LeftBoundaryComponent_mem_groundSpace [Finite α]
     (A : MPTensor α (Fin D)) (C : α → Matrix (Fin D) (Fin D) ℂ)
     (E : Matrix (Fin D) (Fin D) ℂ) (n : ℕ)
     (hACE : ∀ a b : α, A b * C a = A b * E * A a) :
     pgvwc07LeftBoundaryComponent A C n ∈ groundSpace A (n + 2) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   rw [pgvwc07LeftBoundaryComponent_eq_groundSpaceMap A C E n hACE]
   rw [groundSpace, LinearMap.mem_range]
   exact ⟨E, rfl⟩
 
+omit [DecidableEq α] [Fintype α] in
 /-- A finite sum of source left-boundary summands lies in the supremum of the
 corresponding block ground spaces. -/
-theorem pgvwc07_sum_leftBoundaryComponents_mem_iSup_groundSpace
+theorem pgvwc07_sum_leftBoundaryComponents_mem_iSup_groundSpace [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (C : (j : Fin r) → α → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
@@ -199,12 +218,14 @@ theorem pgvwc07_sum_leftBoundaryComponents_mem_iSup_groundSpace
       A j b * C j a = A j b * E j * A j a) :
     (∑ j : Fin r, pgvwc07LeftBoundaryComponent (A j) (C j) n) ∈
       ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   apply Submodule.sum_mem
   intro j hj
   exact Submodule.mem_iSup_of_mem j
     (pgvwc07LeftBoundaryComponent_mem_groundSpace (A j) (C j) (E j) n (hACE j))
 
+omit [DecidableEq α] [Fintype α] in
 /-- A common product span makes the local block spaces an internal direct sum.
 
 Suppose
@@ -274,6 +295,7 @@ theorem groundSpace_iSupIndep_of_wordTupleSpanTop
     φ j = groundSpaceMap (A j) n (X j) := (hX j hj).symm
     _ = 0 := by simp [hXzero]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Equality of block matrices from equality of their trace pairings against a
 common word family.
 
@@ -302,6 +324,7 @@ theorem block_matrices_eq_of_wordTupleSpanTop_trace
         using sub_eq_zero.mpr (hTrace w)) j
   exact sub_eq_zero.mp hzero
 
+omit [DecidableEq α] [Fintype α] in
 /-- Blockwise boundary identities from membership of a source left-boundary
 trace decomposition in the block ground-space sum.
 
@@ -317,7 +340,7 @@ matrix \(E_j\) such that
 \[
   A^j_bC^j_a=A^j_bE_jA^j_a.
 \] -/
-theorem pgvwc07_boundary_identities_of_leftBoundaryComponent_mem_iSup
+theorem pgvwc07_boundary_identities_of_leftBoundaryComponent_mem_iSup [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {n : ℕ} (hSpan : WordTupleSpanTop A n)
@@ -327,6 +350,7 @@ theorem pgvwc07_boundary_identities_of_leftBoundaryComponent_mem_iSup
     (hmem : ψ ∈ ⨆ j : Fin r, groundSpace (A j) (n + 2)) :
     ∃ E : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
       ∀ j : Fin r, ∀ a b : α, A j b * C j a = A j b * E j * A j a := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   obtain ⟨φ, hφmem, hφsum⟩ :=
     (Submodule.mem_iSup_iff_exists_finsupp

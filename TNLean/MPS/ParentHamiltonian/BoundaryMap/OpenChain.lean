@@ -99,6 +99,7 @@ noncomputable def openChainMartingaleDifferenceES [NeZero D]
   openChainLeftGroundProjectionES A (K + l) -
     ((groundSpace A (K + l + 1)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).starProjection
 
+omit [DecidableEq α] [Fintype α] in
 /-- Membership in the left-window Hilbert subspace is exactly
 `InLeftGround` after transport by the canonical `WithLp` equivalence. -/
 @[simp] theorem mem_openChainLeftGroundSpaceES_iff (A : MPTensor α (Fin D)) (L : ℕ)
@@ -108,6 +109,7 @@ noncomputable def openChainMartingaleDifferenceES [NeZero D]
   rw [openChainLeftGroundSpaceES, Submodule.mem_map_equiv]
   simp [InLeftGround, restrictLast]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Membership in the tail-window Hilbert subspace is exactly `InTailGround`
 after transport by the canonical `WithLp` equivalence. -/
 @[simp] theorem mem_openChainTailGroundSpaceES_iff (A : MPTensor α (Fin D)) (K L : ℕ)
@@ -117,6 +119,7 @@ after transport by the canonical `WithLp` equivalence. -/
   rw [openChainTailGroundSpaceES, Submodule.mem_map_equiv]
   simp [InTailGround]
 
+omit [DecidableEq α] [Fintype α] in
 /-- The left-window and tail-window ground spaces intersect in the longer
 open-chain ground space.
 
@@ -125,12 +128,14 @@ With \(n = K + L₀\) and \(l = L₀\), this identifies the common range of
 \(G_{\Lambda_{n+1}}\), as used in
 Nachtergaele, arXiv:cond-mat/9410110, eq. (2.4). The proof is the existing
 open-chain grow-back theorem at the block-injectivity length. -/
-theorem openChainLeft_inf_tailGroundSpaceES [NeZero D]
+theorem openChainLeft_inf_tailGroundSpaceES [Finite α] [NeZero D]
     {A : MPTensor α (Fin D)} {K L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀)
     (hL₀ : 0 < L₀) :
     openChainLeftGroundSpaceES A (K + L₀) ⊓
       openChainTailGroundSpaceES A K (L₀ + 1) =
         ((groundSpace A (K + L₀ + 1)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   ext v
   rw [Submodule.mem_inf, mem_openChainLeftGroundSpaceES_iff,
     mem_openChainTailGroundSpaceES_iff, mem_map_groundSpace_iff]
@@ -141,17 +146,21 @@ theorem openChainLeft_inf_tailGroundSpaceES [NeZero D]
     exact ⟨groundSpace_inLeftGround A (K + L₀) hv,
       groundSpace_inTailGround A K (L₀ + 1) hv⟩
 
+omit [DecidableEq α] [Fintype α] in
 /-- The whole ground space on \(\Lambda_{n+1}\) lies in the tail ground space
 \(G_{\Lambda_{n+1}\setminus\Lambda_{n-l}}\), where \(n=K+l\). -/
-theorem map_groundSpace_le_openChainTailGroundSpaceES
+theorem map_groundSpace_le_openChainTailGroundSpaceES [Finite α]
     {A : MPTensor α (Fin D)} {K l : ℕ} :
     ((groundSpace A (K + l + 1)).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap) ≤ openChainTailGroundSpaceES A K (l + 1) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   intro v hv
   rw [mem_map_groundSpace_iff] at hv
   rw [mem_openChainTailGroundSpaceES_iff]
   exact groundSpace_inTailGround A K (l + 1) hv
 
+omit [DecidableEq α] in
 /-- Projecting first onto the whole ground space and then onto the tail ground
 space leaves the whole-ground projection unchanged. This is the reverse
 projector composition required in the identity following Nachtergaele's
@@ -163,6 +172,7 @@ theorem openChainTailGroundProjection_comp_groundSpaceProjection
             _).symm.toLinearMap).starProjection =
       ((groundSpace A (K + l + 1)).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap).starProjection := by
+  classical
   apply ContinuousLinearMap.ext
   intro v
   change (openChainTailGroundSpaceES A K (l + 1)).starProjection
@@ -173,6 +183,7 @@ theorem openChainTailGroundProjection_comp_groundSpaceProjection
   exact map_groundSpace_le_openChainTailGroundSpaceES
     (Submodule.starProjection_apply_mem _ _)
 
+omit [DecidableEq α] in
 /-- The exact projector identity following Nachtergaele's condition C3:
 \[
 G_{\Lambda_{n+1}\setminus\Lambda_{n-l}}E_n
@@ -193,6 +204,7 @@ theorem openChainTailGroundProjection_comp_martingaleDifference [NeZero D]
           openChainLeftGroundProjectionES A (K + l) -
         ((groundSpace A (K + l + 1)).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap).starProjection := by
+  classical
   rw [openChainMartingaleDifferenceES, ContinuousLinearMap.comp_sub,
     openChainTailGroundProjection_comp_groundSpaceProjection]
 
@@ -200,6 +212,7 @@ set_option maxHeartbeats 800000 in
 -- The expanded finite-dimensional projector statement requires extra elaboration budget.
 set_option synthInstance.maxHeartbeats 100000 in
 -- Finite-dimensional orthogonal-projection instances require additional synthesis budget.
+omit [DecidableEq α] in
 /-- Nachtergaele's open-chain ground-projector defect implies the
 anticommutator lower bound for the complementary excitation projections.
 
@@ -229,6 +242,7 @@ theorem re_inner_openChain_anticommutator_ge_neg_of_groundProjection_defect
         RCLike.re
           (⟪(openChainLeftGroundSpaceES A (K + L₀))ᗮ.starProjection v,
             (openChainTailGroundSpaceES A K (L₀ + 1))ᗮ.starProjection v⟫_ℂ) := by
+  classical
   let U := openChainTailGroundSpaceES A K (L₀ + 1)
   let V := openChainLeftGroundSpaceES A (K + L₀)
   have hInter : U ⊓ V = ((groundSpace A (K + L₀ + 1)).map (WithLp.linearEquiv 2 ℂ

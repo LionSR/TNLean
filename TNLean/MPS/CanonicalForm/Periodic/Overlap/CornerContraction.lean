@@ -79,6 +79,7 @@ lemma nsmul_card_one_fin : (m • (1 : Fin m)) = 0 := by
   have h : (Fintype.card (Fin m)) • (1 : Fin m) = 0 := card_nsmul_eq_zero
   simpa using h
 
+omit [Fintype α] in
 /-- **Repeated-block matrix identity** (arXiv:1708.00029, Appendix A,
 step toward eq:resultprop, lines 1041--1056).
 
@@ -88,7 +89,7 @@ then it propagates to every word `W` whose length is a positive multiple of `m`:
 `k ≥ 1`.  The scalar is `(c u) ^ k` because the full-cycle shift `m • 1 = 0`
 anchors every length-`m` block at the same base sector `u`, so each block
 contributes the same factor `c u`. -/
-lemma cornerProd_blockMatch_pow
+lemma cornerProd_blockMatch_pow [Finite α]
     (P : Fin m → MatrixAlg D) (Q : Fin m → MatrixAlg D)
     (A B : MPTensor α (Fin D)) (q : Fin m) (c : Fin m → ℂ)
     (hP : ∀ k, IsOrthogonalProjection (P k))
@@ -98,6 +99,7 @@ lemma cornerProd_blockMatch_pow
     (u : Fin m) (k : ℕ) :
     ∀ W : List α, W.length = (k + 1) * m →
       cornerProd P A u W = (c u) ^ (k + 1) • cornerProd Q B (u + q) W := by
+  have : Fintype α := Fintype.ofFinite α
   induction k with
   | zero =>
     intro W hW

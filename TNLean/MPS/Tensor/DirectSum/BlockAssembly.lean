@@ -505,7 +505,7 @@ private theorem mul_blockInclusion_apply (U : Matrix (Fin D) (Fin (∑ a, dim a)
 /-- Assemble an identity resolution into a unitary block decomposition, preserving
 its prescribed inclusions. The total column count prevents a proper coisometry.
 Source: arXiv:1708.00029, `lem:blocking-arbitrary`, lines 432–456. -/
-theorem exists_unitary_toTensorFromBlocks_of_resolution {α : Type*} [Fintype α]
+theorem exists_unitary_toTensorFromBlocks_of_resolution {α : Type*} [Finite α]
     (A : MPTensor α (Fin D)) (B : (a : Fin r) → MPTensor α (Fin (dim a)))
     (V : (a : Fin r) → Matrix (Fin D) (Fin (dim a)) ℂ)
     (hsum : ∑ a, V a * (V a)ᴴ = 1) (hdim : ∑ a, dim a = D)
@@ -514,6 +514,7 @@ theorem exists_unitary_toTensorFromBlocks_of_resolution {α : Type*} [Fintype α
       U * Uᴴ = 1 ∧ Uᴴ * U = 1 ∧
       (∀ a, U * blockInclusion dim a = V a) ∧
       ∀ i, A i = U * toTensorFromBlocks (fun _ ↦ 1) B i * Uᴴ := by
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨U, hco, hiso, hU⟩ := exists_unitary_with_columns V hsum hdim
   have hinc (a) : U * blockInclusion dim a = V a := by
     ext x y

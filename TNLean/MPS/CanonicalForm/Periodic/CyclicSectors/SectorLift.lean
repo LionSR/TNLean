@@ -65,6 +65,7 @@ section Telescope
 
 variable {m : ℕ} [NeZero m]
 
+omit [Fintype α] in
 /-- The paper-oriented cyclic shift transports an entire word from its starting
 projector to its ending projector.
 Source: arXiv:1708.00029, `eq:Aoffdiag` iterated over a word. -/
@@ -90,6 +91,7 @@ theorem projector_mul_evalWord_eq_evalWord_mul_projector
         rw [add_nsmul, one_nsmul]
       rw [Matrix.mul_assoc, hindex']
 
+omit [Fintype α] in
 /-- **Telescoping of a one-site corner-transition product into a conjugated word.**
 
 Under the *paper* off-diagonal convention `P k * A i = A i * P (k + 1)`
@@ -103,12 +105,13 @@ projector is absorbed by the shift and projector idempotency, and a single
 projector `P (u + w.length • 1)` records the accumulated sector offset on the
 right.  This is the algebraic mechanism by which Appendix A repeats a single
 sector block around the cycle (eq:Fu). -/
-theorem cornerProd_eq_conj_evalWord
+theorem cornerProd_eq_conj_evalWord [Finite α]
     (P : Fin m → MatrixAlg D) (A : MPTensor α (Fin D))
     (hproj : ∀ k, IsOrthogonalProjection (P k))
     (hshift : ∀ k (i : α), P k * A i = A i * P (k + 1))
     (u : Fin m) (w : List α) :
     cornerProd P A u w = P u * Kraus.evalWord A w * P (u + w.length • (1 : Fin m)) := by
+  have : Fintype α := Fintype.ofFinite α
   induction w generalizing u with
   | nil =>
     simp only [cornerProd_nil, Kraus.evalWord_nil, List.length_nil, zero_smul, add_zero,
@@ -131,19 +134,22 @@ theorem cornerProd_eq_conj_evalWord
       _ = P u * (A i * Kraus.evalWord A w) * P (u + (i :: w).length • (1 : Fin m)) := by
             rw [hlen, Matrix.mul_assoc (P u) (A i) (Kraus.evalWord A w)]
 
+omit [Fintype α] in
 /-- **Diagonal-corner collapse for a period-aligned word.**
 
 If the word length is a multiple of the period (`w.length • 1 = 0` in `Fin m`),
 then the accumulated sector offset vanishes and the corner-transition product is
 the diagonal corner `P u * Kraus.evalWord A w * P u`. -/
-theorem cornerProd_eq_diagCorner_of_length_smul_eq_zero
+theorem cornerProd_eq_diagCorner_of_length_smul_eq_zero [Finite α]
     (P : Fin m → MatrixAlg D) (A : MPTensor α (Fin D))
     (hproj : ∀ k, IsOrthogonalProjection (P k))
     (hshift : ∀ k (i : α), P k * A i = A i * P (k + 1))
     (u : Fin m) (w : List α) (hlen : w.length • (1 : Fin m) = 0) :
     cornerProd P A u w = P u * Kraus.evalWord A w * P u := by
+  have : Fintype α := Fintype.ofFinite α
   rw [cornerProd_eq_conj_evalWord P A hproj hshift u w, hlen, add_zero]
 
+omit [Fintype α] in
 /-- **Single blocked letter as a diagonal corner** (arXiv:1708.00029, eq:Cu).
 
 For one blocked letter `I : Fin m → α` (a word of length exactly the period
@@ -152,12 +158,13 @@ For one blocked letter `I : Fin m → α` (a word of length exactly the period
 corner-isomorphism letter identity of `IsCyclicSectorDecompWith`
 (`(φ k (blocks k I)).1 = P k * Kraus.block A m I * P k`), this exhibits the
 compressed sector letter as the corner-transition product. -/
-theorem cornerProd_eq_blockDiagCorner
+theorem cornerProd_eq_blockDiagCorner [Finite α]
     (P : Fin m → MatrixAlg D) (A : MPTensor α (Fin D))
     (hproj : ∀ k, IsOrthogonalProjection (P k))
     (hshift : ∀ k (i : α), P k * A i = A i * P (k + 1))
     (u : Fin m) (I : Fin m → α) :
     cornerProd P A u (List.ofFn I) = P u * Kraus.block A m I * P u := by
+  have : Fintype α := Fintype.ofFinite α
   have hlen : (List.ofFn I).length • (1 : Fin m) = 0 := by
     rw [List.length_ofFn]
     have h := card_nsmul_eq_zero (x := (1 : Fin m))

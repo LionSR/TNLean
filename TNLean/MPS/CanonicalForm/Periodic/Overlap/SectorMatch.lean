@@ -201,11 +201,12 @@ lemma exists_ambient_corner_gauge_of_gaugePhase
   · intro i
     rw [← htransport i, smul_smul, inv_mul_cancel₀ hc₀_ne, one_smul]
 
+omit [Fintype α] in
 /-- A cyclic corner product is supported on the right by its final corner.
 
 This is the support identity used in the concatenation in arXiv:1708.00029,
 Appendix A, lines 1041--1056. -/
-lemma cornerProd_mul_finalCorner
+lemma cornerProd_mul_finalCorner [Finite α]
     {m : ℕ} [NeZero m]
     (Q : Fin m → MatrixAlg D) (B : MPTensor α (Fin D))
     (hQ : ∀ v, IsOrthogonalProjection (Q v))
@@ -213,15 +214,17 @@ lemma cornerProd_mul_finalCorner
     (v : Fin m) (w : List α) :
     cornerProd Q B v w * Q (v + w.length • (1 : Fin m)) =
       cornerProd Q B v w := by
+  have : Fintype α := Fintype.ofFinite α
   rw [cornerProd_eq_conj_evalWord Q B hQ hQ_shift]
   simp only [Matrix.mul_assoc, (hQ (v + w.length • (1 : Fin m))).2]
 
+omit [Fintype α] in
 /-- Repeated ambient blocked-sector equations concatenate through the corner
 partial isometries.
 
 This is the cancellation of adjacent \(U_v^\dagger U_v=Q_v\) factors in
 arXiv:1708.00029, Appendix A, lines 1041--1056. -/
-lemma cornerProd_blockMatch_partial_isometry_pow
+lemma cornerProd_blockMatch_partial_isometry_pow [Finite α]
     {m : ℕ} [NeZero m]
     (P Q : Fin m → MatrixAlg D) (A B : MPTensor α (Fin D))
     (q : Fin m) (U : Fin m → MatrixAlg D) (c : Fin m → ℂ)
@@ -237,6 +240,7 @@ lemma cornerProd_blockMatch_partial_isometry_pow
       cornerProd P A u W =
         (c u) ^ (k + 1) •
           (U u * cornerProd Q B (u + q) W * (U u)ᴴ) := by
+  have : Fintype α := Fintype.ofFinite α
   induction k with
   | zero =>
       intro W hW

@@ -42,6 +42,7 @@ noncomputable def physicalSiteReverseES (N : ℕ) :
     EuclideanSpace ℂ (Fin N → α) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin N → α) :=
   LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (physicalSiteReverseConfigEquiv N)
 
+omit [DecidableEq α] in
 /-- Physical-site reversal evaluates a Euclidean vector on the reversed configuration. -/
 @[simp]
 theorem physicalSiteReverseES_apply {N : ℕ}
@@ -60,6 +61,7 @@ noncomputable def fnwBoundaryMapCLM
     (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm.toLinearMap.comp
       (fnwBoundaryMap (fun μ => (A μ)ᴴ) N)
 
+omit [DecidableEq α] in
 /-- Application of the continuous FNW boundary map is the raw boundary
 coefficient function, viewed in the physical Euclidean space. -/
 @[simp]
@@ -71,27 +73,31 @@ theorem fnwBoundaryMapCLM_apply
       fnwBoundaryMap (fun μ => (A μ)ᴴ) N B σ := by
   rfl
 
+omit [DecidableEq α] in
 /-- The continuous FNW boundary map is the ordinary TNLean boundary map
 followed by the isometric reversal of physical sites. -/
 theorem fnwBoundaryMapCLM_eq_physicalSiteReverseES_comp
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) :
-    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
-    fnwBoundaryMapCLM ρ hρ A N =
-      (physicalSiteReverseES N).toLinearIsometry.toContinuousLinearMap.comp
-        (LinearMap.toContinuousLinearMap <|
-          (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm.toLinearMap.comp
-            (groundSpaceMap A N)) := by
-  apply ContinuousLinearMap.ext
-  intro B
-  ext σ
-  simp only [fnwBoundaryMapCLM_apply, ContinuousLinearMap.comp_apply,
-    LinearIsometry.coe_toContinuousLinearMap]
-  have hraw := congrArg (fun f : NSiteSpace α N => f σ)
-    (LinearMap.congr_fun
-      (fnwBoundaryMap_eq_physicalSiteReverse_comp_groundSpaceMap
-        (fun μ => (A μ)ᴴ) N) B)
-  simpa using hraw
+    letI : NormedAddCommGroup Mat := by
+  classical
+  exact Matrix.toMatrixNormedAddCommGroup ρ hρ
+      fnwBoundaryMapCLM ρ hρ A N =
+        (physicalSiteReverseES N).toLinearIsometry.toContinuousLinearMap.comp
+          (LinearMap.toContinuousLinearMap <|
+            (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm.toLinearMap.comp
+              (groundSpaceMap A N)) := by
+    apply ContinuousLinearMap.ext
+    intro B
+    ext σ
+    simp only [fnwBoundaryMapCLM_apply, ContinuousLinearMap.comp_apply,
+      LinearIsometry.coe_toContinuousLinearMap]
+    have hraw := congrArg (fun f : NSiteSpace α N => f σ)
+      (LinearMap.congr_fun
+        (fnwBoundaryMap_eq_physicalSiteReverse_comp_groundSpaceMap
+          (fun μ => (A μ)ᴴ) N) B)
+    simpa using hraw
 
+omit [DecidableEq α] in
 private theorem sum_tracePairing_evalWord
     (K : α → Mat) (N : ℕ) (B C : Mat) :
     ∑ σ : (Fin N → α),
@@ -156,6 +162,7 @@ private theorem sum_tracePairing_evalWord
   rw [← Matrix.trace_conjTranspose (Cᴴ * Kraus.evalWord K (List.ofFn σ))]
   simp [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
 
+omit [DecidableEq α] in
 private theorem sum_tracePairing_evalWord_source
     (K : α → Mat) (N : ℕ) (B C : Mat) :
     ∑ σ : (Fin N → α),
@@ -214,12 +221,15 @@ private theorem sum_tracePairing_evalWord_source
   simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
   exact Matrix.trace_mul_comm (Kraus.evalWord K (List.ofFn σ))ᴴ C
 
-private theorem boundary_term_eq
+omit [DecidableEq α] [Fintype α] in
+private theorem boundary_term_eq [Finite α]
     (A : MPTensor α (Fin D)) (N : ℕ) (B C : Mat) (σ : (Fin N → α)) :
     star (fnwBoundaryMap (fun μ => (A μ)ᴴ) N B σ) *
         fnwBoundaryMap (fun μ => (A μ)ᴴ) N C σ =
       Matrix.trace (Bᴴ * Kraus.evalWord (fun μ => (A μ)ᴴ) (List.ofFn σ)) *
         star (Matrix.trace (Cᴴ * Kraus.evalWord (fun μ => (A μ)ᴴ) (List.ofFn σ))) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   rw [fnwBoundaryMap_apply, fnwBoundaryMap_apply]
   let V := Kraus.evalWord (fun μ => (A μ)ᴴ) (List.ofFn σ)
   have hB : star (Matrix.trace (B * Vᴴ)) = Matrix.trace (Bᴴ * V) := by
@@ -232,6 +242,7 @@ private theorem boundary_term_eq
     exact Matrix.trace_mul_comm C Vᴴ
   exact congrArg₂ (· * ·) hB hC
 
+omit [DecidableEq α] in
 private theorem boundary_scalarProduct_formula
     (A : MPTensor α (Fin D)) (N : ℕ) (B C : Mat) :
     ∑ σ : (Fin N → α),
@@ -239,12 +250,14 @@ private theorem boundary_scalarProduct_formula
           fnwBoundaryMap (fun μ => (A μ)ᴴ) N C σ =
       ∑ i : Fin D, ∑ k : Fin D,
         (Bᴴ * (fnwTransferMap A ^ N) (Matrix.single i k 1) * C) i k := by
+  classical
   rw [show fnwTransferMap A = Kraus.mapLM (fun μ => (A μ)ᴴ) by rfl]
   rw [← sum_tracePairing_evalWord (fun μ => (A μ)ᴴ) N B C]
   congr 1
   ext σ
   exact boundary_term_eq A N B C σ
 
+omit [DecidableEq α] in
 private theorem boundary_scalarProduct_formula_source
     (A : MPTensor α (Fin D)) (N : ℕ) (B C : Mat) :
     ∑ σ : (Fin N → α),
@@ -253,12 +266,14 @@ private theorem boundary_scalarProduct_formula_source
       ∑ i : Fin D, ∑ k : Fin D,
         ((fnwTransferMap A ^ N)
           (Bᴴ * Matrix.single i k (1 : ℂ) * C)) i k := by
+  classical
   rw [show fnwTransferMap A = Kraus.mapLM (fun μ => (A μ)ᴴ) by rfl]
   rw [← sum_tracePairing_evalWord_source (fun μ => (A μ)ᴴ) N B C]
   congr 1
   ext σ
   exact boundary_term_eq A N B C σ
 
+omit [DecidableEq α] in
 /-- Exact scalar-product formula from FNW 1992, equation (5.8), in TNLean
 coordinates \(A^\mu=v(\mu)^\dagger\), in Choi-reshuffled form. -/
 theorem inner_fnwBoundaryMapCLM
@@ -268,10 +283,12 @@ theorem inner_fnwBoundaryMapCLM
         (fnwBoundaryMapCLM ρ hρ A N C) =
       ∑ i : Fin D, ∑ k : Fin D,
         (Bᴴ * (fnwTransferMap A ^ N) (Matrix.single i k 1) * C) i k := by
+  classical
   rw [PiLp.inner_apply]
   simpa only [RCLike.inner_apply, starRingEnd_apply, fnwBoundaryMapCLM_apply,
     mul_comm] using boundary_scalarProduct_formula A N B C
 
+omit [DecidableEq α] in
 /-- The source form of FNW 1992, equation (5.8).  The transfer power acts on
 the rank-one boundary operator \(B^*|i\rangle\langle k|C\), after which the
 \((i,k)\)-entry is summed. -/
@@ -283,6 +300,7 @@ theorem inner_fnwBoundaryMapCLM_eq_sum_fnwTransferMap
       ∑ i : Fin D, ∑ k : Fin D,
         ((fnwTransferMap A ^ N)
           (Bᴴ * Matrix.single i k (1 : ℂ) * C)) i k := by
+  classical
   rw [PiLp.inner_apply]
   simpa only [RCLike.inner_apply, starRingEnd_apply, fnwBoundaryMapCLM_apply,
     mul_comm] using boundary_scalarProduct_formula_source A N B C
@@ -302,6 +320,7 @@ private theorem sum_fnwLimitMap_rankOne
   rw [← Finset.sum_mul, ← Matrix.mul_sum, Matrix.sum_single_one,
     Matrix.mul_one]
 
+omit [DecidableEq α] in
 /-- Exact defect form of the FNW boundary scalar product. The deviation from
 its rho-weighted limit is the Choi reshuffling of the transfer remainder. -/
 theorem inner_fnwBoundaryMapCLM_sub_rhoWeighted
@@ -313,11 +332,13 @@ theorem inner_fnwBoundaryMapCLM_sub_rhoWeighted
       ∑ i : Fin D, ∑ k : Fin D,
         ((fnwTransferMap A ^ N - fnwLimitMap ρ (by simp [htr]))
           (Bᴴ * Matrix.single i k (1 : ℂ) * C)) i k := by
+  classical
   rw [inner_fnwBoundaryMapCLM_eq_sum_fnwTransferMap,
     Matrix.rhoWeighted_inner ρ hρ B C,
     ← sum_fnwLimitMap_rankOne ρ htr B C]
   simp only [LinearMap.sub_apply, Matrix.sub_apply, Finset.sum_sub_distrib]
 
+omit [DecidableEq α] in
 /-- The rho-weighted near-isometry estimate from FNW 1992, equation (5.9).
 The exact loss is the real trace of the inverse density times the weighted
 operator norm of the transfer remainder; no dimension factor occurs. -/
@@ -331,6 +352,7 @@ theorem norm_inner_fnwBoundaryMapCLM_sub_rhoWeighted_le
         fnwWeightedOperatorNorm ρ hρ
           (fnwTransferMap A ^ N - fnwLimitMap ρ (by simp [htr])) *
         ‖B‖ * ‖C‖ := by
+  classical
   rw [inner_fnwBoundaryMapCLM_sub_rhoWeighted ρ hρ htr A N B C]
   have hbound := Matrix.norm_trace_comp_two_sided_mul_le_weighted ρ hρ
     (fnwTransferMap A ^ N - fnwLimitMap ρ (by simp [htr])) B C
@@ -338,34 +360,40 @@ theorem norm_inner_fnwBoundaryMapCLM_sub_rhoWeighted_le
   simpa only [LinearMap.comp_apply, LinearMap.mulLeft_apply,
     LinearMap.mulRight_apply, Matrix.mul_assoc, fnwWeightedOperatorNorm] using hbound
 
-private theorem fnwBoundaryMap_snoc
+omit [DecidableEq α] [Fintype α] in
+private theorem fnwBoundaryMap_snoc [Finite α]
     (A : MPTensor α (Fin D)) (N : ℕ) (B : Mat) (μ : α) (σ : (Fin N → α)) :
     fnwBoundaryMap (fun ν => (A ν)ᴴ) (N + 1) B (Fin.snoc σ μ) =
       fnwBoundaryMap (fun ν => (A ν)ᴴ) N (B * A μ) σ := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   rw [fnwBoundaryMap_apply, fnwBoundaryMap_apply, List.ofFn_snoc,
     Kraus.evalWord_append]
   simp only [Kraus.evalWord, Matrix.conjTranspose_mul,
     Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_one, Matrix.one_mul,
     Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- Exact right-boundary recursion obtained from FNW 1992, equation (5.5),
 and used in the proof of Lemma 5.3. In TNLean coordinates, adjoining the final
 physical index multiplies the boundary matrix on the right by the corresponding
 \(A^\mu\). -/
 theorem fnwBoundaryMapCLM_norm_sq_succ
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) (B : Mat) :
-    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
-    ‖fnwBoundaryMapCLM ρ hρ A (N + 1) B‖ ^ 2 =
-      ∑ μ : α, ‖fnwBoundaryMapCLM ρ hρ A N (B * A μ)‖ ^ 2 := by
-  rw [PiLp.norm_sq_eq_of_L2]
-  simp_rw [PiLp.norm_sq_eq_of_L2]
-  rw [← Equiv.sum_comp (Fin.snocEquiv (fun _ : Fin (N + 1) => α))]
-  rw [Fintype.sum_prod_type]
-  refine Finset.sum_congr₂ fun μ _ σ _ ↦ ?_
-  change ‖fnwBoundaryMap (fun ν => (A ν)ᴴ) (N + 1) B
-      (Fin.snoc σ μ)‖ ^ 2 =
-    ‖fnwBoundaryMap (fun ν => (A ν)ᴴ) N (B * A μ) σ‖ ^ 2
-  rw [fnwBoundaryMap_snoc]
+    letI : NormedAddCommGroup Mat := by
+  classical
+  exact Matrix.toMatrixNormedAddCommGroup ρ hρ
+      ‖fnwBoundaryMapCLM ρ hρ A (N + 1) B‖ ^ 2 =
+        ∑ μ : α, ‖fnwBoundaryMapCLM ρ hρ A N (B * A μ)‖ ^ 2 := by
+    rw [PiLp.norm_sq_eq_of_L2]
+    simp_rw [PiLp.norm_sq_eq_of_L2]
+    rw [← Equiv.sum_comp (Fin.snocEquiv (fun _ : Fin (N + 1) => α))]
+    rw [Fintype.sum_prod_type]
+    refine Finset.sum_congr₂ fun μ _ σ _ ↦ ?_
+    change ‖fnwBoundaryMap (fun ν => (A ν)ᴴ) (N + 1) B
+        (Fin.snoc σ μ)‖ ^ 2 =
+      ‖fnwBoundaryMap (fun ν => (A ν)ᴴ) N (B * A μ) σ‖ ^ 2
+    rw [fnwBoundaryMap_snoc]
 
 end
 

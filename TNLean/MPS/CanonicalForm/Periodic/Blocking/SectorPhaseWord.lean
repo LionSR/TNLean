@@ -53,6 +53,7 @@ noncomputable def sectorPhaseTensor (A : MPTensor α (Fin D))
     (P : Fin m → Matrix (Fin D) (Fin D) ℂ) (c : Fin m → ℂ) : MPTensor α (Fin D) :=
   fun i => ∑ u, c u • (P u * A i)
 
+omit [Fintype α] in
 /-- A projection extracts one letter's phase from the sector sum in
 arXiv:1708.00029, `eq:Aprime-is-cPA`. -/
 theorem mul_sectorPhaseTensor (A : MPTensor α (Fin D))
@@ -62,15 +63,17 @@ theorem mul_sectorPhaseTensor (A : MPTensor α (Fin D))
     P u * sectorPhaseTensor A P c i = c u • (P u * A i) := by
   simp [sectorPhaseTensor, Matrix.mul_sum, ← Matrix.mul_assoc, hP]
 
+omit [Fintype α] in
 /-- The phase accumulated along a word is the product of its successive sector
 phases (arXiv:1708.00029, first equality of `eq:Aprime-is-cPA`). -/
-theorem mul_evalWord_sectorPhaseTensor [NeZero m] (A : MPTensor α (Fin D))
+theorem mul_evalWord_sectorPhaseTensor [Finite α] [NeZero m] (A : MPTensor α (Fin D))
     (P : Fin m → Matrix (Fin D) (Fin D) ℂ) (c : Fin m → ℂ)
     (hP : ∀ u v, P u * P v = if u = v then P u else 0)
     (hShift : ∀ u i, P u * A i = A i * P (u + 1))
     (w : List α) (u : Fin m) :
     P u * Kraus.evalWord (sectorPhaseTensor A P c) w =
       (∏ k ∈ Finset.range w.length, c (u + k • (1 : Fin m))) • (P u * Kraus.evalWord A w) := by
+  have : Fintype α := Fintype.ofFinite α
   induction w generalizing u with
   | nil => simp
   | cons i w ih =>
@@ -81,9 +84,10 @@ theorem mul_evalWord_sectorPhaseTensor [NeZero m] (A : MPTensor α (Fin D))
       add_nsmul, one_nsmul, zero_nsmul, add_zero, add_assoc,
       add_comm, mul_comm]
 
+omit [Fintype α] in
 /-- Summing the sector identities gives the first equality of
 arXiv:1708.00029, `eq:Aprime-is-cPA`, for an arbitrary word. -/
-theorem evalWord_sectorPhaseTensor [NeZero m] (A : MPTensor α (Fin D))
+theorem evalWord_sectorPhaseTensor [Finite α] [NeZero m] (A : MPTensor α (Fin D))
     (P : Fin m → Matrix (Fin D) (Fin D) ℂ) (c : Fin m → ℂ)
     (hP : ∀ u v, P u * P v = if u = v then P u else 0)
     (hSum : ∑ u, P u = 1)
@@ -92,6 +96,7 @@ theorem evalWord_sectorPhaseTensor [NeZero m] (A : MPTensor α (Fin D))
     Kraus.evalWord (sectorPhaseTensor A P c) w =
       ∑ u, (∏ k ∈ Finset.range w.length, c (u + k • (1 : Fin m))) •
         (P u * Kraus.evalWord A w) := by
+  have : Fintype α := Fintype.ofFinite α
   simp only [← mul_evalWord_sectorPhaseTensor A P c hP hShift,
     ← Finset.sum_mul, hSum, Matrix.one_mul]
 

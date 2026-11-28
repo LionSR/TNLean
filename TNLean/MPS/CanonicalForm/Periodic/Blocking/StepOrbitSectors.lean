@@ -110,13 +110,15 @@ theorem stepOrbitProjection_ne_zero
   simp only [hzero, Matrix.zero_mul, ite_true] at h
   exact hne _ h.symm
 
+omit [Fintype α] in
 /-- Step-p orbit projections commute with words of length p.
 Source: arXiv:1708.00029, Lemma `lem:blocking-arbitrary`, paragraph after `lem:unique-dec`. -/
-theorem stepOrbitProjection_mul_evalWord (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
+theorem stepOrbitProjection_mul_evalWord [Finite α] (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
     (A : MPTensor α (Fin D)) (hshift : ∀ u i, P u * A i = A i * P (u + 1))
     (p : ℕ) (a : Fin (m.gcd p)) (w : List α) (hw : w.length = p) :
     stepOrbitProjection P p a * Kraus.evalWord A w =
       Kraus.evalWord A w * stepOrbitProjection P p a := by
+  have : Fintype α := Fintype.ofFinite α
   let : NeZero (m / m.gcd p) :=
     ⟨Nat.ne_of_gt (Nat.div_gcd_pos_of_pos_left p (Nat.pos_of_ne_zero (NeZero.ne m)))⟩
   simp only [stepOrbitProjection, Finset.sum_mul,
@@ -127,14 +129,16 @@ theorem stepOrbitProjection_mul_evalWord (P : Fin m → Matrix (Fin D) (Fin D) �
   exact Equiv.sum_comp (Equiv.addRight (1 : Fin (m / m.gcd p)))
     (fun k => P (Fin.stepOrbitEquiv m p (Nat.pos_of_ne_zero (NeZero.ne m)) (a, k)))
 
+omit [Fintype α] in
 /-- The grouped cyclic projections commute with every p-blocked letter.
 Source: arXiv:1708.00029, Lemma `lem:blocking-arbitrary`. -/
-theorem stepOrbitProjection_mul_block (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
+theorem stepOrbitProjection_mul_block [Finite α] (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
     (A : MPTensor α (Fin D)) (hshift : ∀ u i, P u * A i = A i * P (u + 1))
     (p : ℕ) (a : Fin (m.gcd p)) (i : Fin p → α) :
     stepOrbitProjection P p a * Kraus.block A p i =
-      Kraus.block A p i * stepOrbitProjection P p a :=
-  stepOrbitProjection_mul_evalWord P A hshift p a (List.ofFn i) (List.length_ofFn)
+      Kraus.block A p i * stepOrbitProjection P p a := by
+  have : Fintype α := Fintype.ofFinite α
+  exact stepOrbitProjection_mul_evalWord P A hshift p a (List.ofFn i) (List.length_ofFn)
 
 /-- The blocked adjoint transfer map advances the original projectors by p steps.
 Source: arXiv:1708.00029, final display in the proof of `lem:blocking-arbitrary`. -/

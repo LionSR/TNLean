@@ -73,10 +73,12 @@ theorem finEquiv_cyclicSuccessorEquiv_symm {N : ℕ} [NeZero N] (i : Fin N) :
 
 /-- Exchanging two entries of an extracted window exchanges the corresponding
 sites when the window is inserted back into the chain. -/
-theorem cyclicCfg_extractWindow_comp_swap_of_le {α : Type*} [Fintype α] [DecidableEq α] {N L : ℕ}
+theorem cyclicCfg_extractWindow_comp_swap_of_le {α : Type*} [Finite α] {N L : ℕ}
     (hN : 0 < N) (hLN : L ≤ N) (i : Fin N) (σ : (Fin N → α)) (a b : Fin L) :
     cyclicCfg hN L i (extractWindow L i σ ∘ Equiv.swap a b) σ =
       σ ∘ Equiv.swap (cyclicForwardSite i a.val) (cyclicForwardSite i b.val) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   rw [Equiv.comp_swap_eq_update, Equiv.comp_swap_eq_update, ← update_cyclicCfg hN hLN,
     ← update_cyclicCfg hN hLN, cyclicCfg_extractWindow hN hLN]
   rfl

@@ -63,6 +63,7 @@ def trivialSectorDecomp {r : ℕ} {dim : Fin r → ℕ}
     weight_ne_zero := fun j _ => hμne j
   }
 
+omit [Fintype α] in
 /-- **MPV identity for `trivialSectorDecomp`.**
 
 The tensor of `trivialSectorDecomp μ blocks hμne` has the same MPV family

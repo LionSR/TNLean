@@ -82,15 +82,18 @@ The witness includes equality of the two bond dimensions, avoiding explicit
 def HetRepeatedBlocks {D₁ D₂ : ℕ} (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) : Prop :=
   ∃ (h : D₁ = D₂), RepeatedBlocks (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) h) A) B
 
+omit [Fintype α] in
 theorem HetRepeatedBlocks.dim_eq {D₁ D₂ : ℕ} {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
     (h : HetRepeatedBlocks A B) : D₁ = D₂ :=
   h.1
 
+omit [Fintype α] in
 theorem HetRepeatedBlocks.symm {D₁ D₂ : ℕ} {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
     (h : HetRepeatedBlocks A B) : HetRepeatedBlocks B A := by
   obtain ⟨heq, hrep⟩ := h
   subst heq; exact ⟨rfl, hrep.symm⟩
 
+omit [Fintype α] in
 theorem HetRepeatedBlocks.trans {D₁ D₂ D₃ : ℕ}
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} {C : MPTensor α (Fin D₃)}
     (h₁ : HetRepeatedBlocks A B) (h₂ : HetRepeatedBlocks B C) :
@@ -100,23 +103,27 @@ theorem HetRepeatedBlocks.trans {D₁ D₂ D₃ : ℕ}
   subst heq₁; subst heq₂
   exact ⟨rfl, hrep₁.trans hrep₂⟩
 
+omit [Fintype α] in
 theorem HetRepeatedBlocks.of_repeatedBlocks {D : ℕ} {A B : MPTensor α (Fin D)}
     (h : RepeatedBlocks A B) : HetRepeatedBlocks A B :=
   ⟨rfl, h⟩
 
+omit [Fintype α] in
 /-- A pure bond-space similarity is a repeated-block relation with unit phase,
 also in the heterogeneous-dimension formulation.
 
 Source: arXiv:1708.00029, definition `def:repeated` and equation `eq:rep`,
 lines 276--284; the pure normalization similarities used here occur at
 lines 313--332. -/
-theorem _root_.MPTensor.GaugeEquiv.toHetRepeatedBlocks {D : ℕ} {A B : MPTensor α (Fin D)}
-    (h : GaugeEquiv A B) : HetRepeatedBlocks A B :=
-  HetRepeatedBlocks.of_repeatedBlocks
-    ((equivalentBlocks_iff_gaugeEquiv.mpr h).to_repeatedBlocks)
+theorem _root_.MPTensor.GaugeEquiv.toHetRepeatedBlocks [Finite α] {D : ℕ} {A B : MPTensor α (Fin D)}
+    (h : GaugeEquiv A B) : HetRepeatedBlocks A B := by
+  have : Fintype α := Fintype.ofFinite α
+  exact HetRepeatedBlocks.of_repeatedBlocks
+      ((equivalentBlocks_iff_gaugeEquiv.mpr h).to_repeatedBlocks)
 
 /-! ## Phase powers carried by a repeated-block relation -/
 
+omit [Fintype α] in
 /-- Two repeated blocks have proportional matrix-product vectors at every chain
 length, and the proportionality scalar at length `N` is the `N`-th power of a
 single unit-modulus phase.
@@ -138,6 +145,7 @@ theorem HetRepeatedBlocks.exists_unit_phase_power_mpv {D₁ D₂ : ℕ}
   rw [← mpv_cast_dim hDim A N σ]
   exact mpv_eq_pow_mul_of_gaugePhase B (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hDim) A) Y ξ hGauge N σ
 
+omit [Fintype α] in
 /-- The phase of a repeated-block relation can be absorbed into one of the two
 blocks: rescaling the first block by the reciprocal phase makes the two
 matrix-product-vector families equal at every positive chain length.
@@ -151,9 +159,10 @@ used at lines 302--305 and again in the proof of theorem `thm:bdequal`, lines
 matched pair of basis tensors. Distinct matched pairs may carry distinct phases,
 so no single phase is asserted for the assembled tensors of lines 286--305; see
 `docs/paper-gaps/dccsp17_periodic_overlap_route_alignment.tex`. -/
-theorem HetRepeatedBlocks.exists_phase_rescaling_sameMPV₂Pos {D₁ D₂ : ℕ}
+theorem HetRepeatedBlocks.exists_phase_rescaling_sameMPV₂Pos [Finite α] {D₁ D₂ : ℕ}
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} (h : HetRepeatedBlocks A B) :
     ∃ ξ : ℂ, ‖ξ‖ = 1 ∧ SameMPV₂Pos (fun i => ξ • A i) B := by
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨ζ, hζ, hmpv⟩ := h.exists_unit_phase_power_mpv
   have hζ0 : ζ ≠ 0 := Complex.ne_zero_of_norm_eq_one hζ
   refine ⟨ζ⁻¹, by rw [norm_inv, hζ, inv_one], ?_⟩

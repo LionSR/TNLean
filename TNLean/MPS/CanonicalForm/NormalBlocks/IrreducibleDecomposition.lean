@@ -214,6 +214,7 @@ hence nothing to matrix product vectors at positive lengths.  They justify
 discarding zero blocks under the physical positive-length relation.
 -/
 
+omit [Fintype α] in
 /-- An all-zero tensor evaluates to zero on every nonempty word. -/
 theorem evalWord_eq_zero_of_all_zero (A : MPTensor α (Fin D))
     (hzero : ∀ i : α, A i = 0)
@@ -225,11 +226,13 @@ theorem evalWord_eq_zero_of_all_zero (A : MPTensor α (Fin D))
   | cons i w =>
       simp only [Kraus.evalWord, hzero i, zero_mul]
 
+omit [Fintype α] in
 /-- An all-zero tensor contributes zero to the MPV for every positive system size. -/
-theorem mpv_eq_zero_of_all_zero (A : MPTensor α (Fin D))
+theorem mpv_eq_zero_of_all_zero [Finite α] (A : MPTensor α (Fin D))
     (hzero : ∀ i : α, A i = 0)
     {N : ℕ} (σ : Fin N → α) (hN : 0 < N) :
     mpv A σ = 0 := by
+  have : Fintype α := Fintype.ofFinite α
   have hw : List.ofFn σ ≠ [] :=
     List.length_pos_iff_ne_nil.mp (by simpa only [List.length_ofFn] using hN)
   unfold mpv coeff
@@ -265,6 +268,7 @@ from the dimension identity of the invariant-subspace decomposition; no empty-wo
 needed.
 -/
 
+omit [Fintype α] in
 /-- **Nonzero irreducible block decomposition at positive lengths.**
 
 Every MPS tensor is represented at every positive length by a direct sum of nonzero irreducible
@@ -274,7 +278,7 @@ at most the original bond dimension.
 This is the positive-length form of the recursive decomposition in Pérez-García, Verstraete,
 Wolf, and Cirac, Theorem `Th:TIcanonical`, proof lines 771--826.  The source notes that zero blocks
 may occur; they vanish identically on nonempty rings and are discarded here. -/
-theorem exists_irreducible_blockDecomp_nonzeroBlocks (A : MPTensor α (Fin D)) :
+theorem exists_irreducible_blockDecomp_nonzeroBlocks [Finite α] (A : MPTensor α (Fin D)) :
     ∃ (r : ℕ) (dim : Fin r → ℕ)
       (blocks : (k : Fin r) → MPTensor α (Fin (dim k))),
       (∀ k, Kraus.IsIrreducibleFamily (blocks k)) ∧
@@ -283,6 +287,7 @@ theorem exists_irreducible_blockDecomp_nonzeroBlocks (A : MPTensor α (Fin D)) :
       SameMPV₂Pos A
         (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocks) ∧
       ∑ k : Fin r, dim k ≤ D := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   obtain ⟨r₀, dim₀, blocks₀, hIrr₀, hSame₀, hDim₀⟩ :=
     exists_irreducible_blockDecomp (α := α) (D := D) A

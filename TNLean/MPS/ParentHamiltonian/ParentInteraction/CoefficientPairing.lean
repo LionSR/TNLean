@@ -34,12 +34,14 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {L : ℕ}
 
+omit [DecidableEq α] in
 /-- Precomposing configurations with a transposition of two sites permutes the
 configurations, so it leaves sums over all configurations unchanged. -/
 theorem sum_cfg_comp_swap {M : Type*} [AddCommMonoid M] (f : (Fin L → α) → M) (a b : Fin L) :
     ∑ σ : (Fin L → α), f (σ ∘ Equiv.swap a b) = ∑ σ, f σ :=
   Fintype.sum_equiv ((Equiv.swap a b).arrowCongr (Equiv.refl _)) _ _ fun _ => rfl
 
+omit [DecidableEq α] in
 /-- The inner product of two coefficient vectors transported to the \(\ell^2\) space
 is the sum over configurations of \(\overline{f(\sigma)}\,g(\sigma)\). -/
 theorem inner_withLpLinearEquiv_symm (f g : NSiteSpace α L) :
@@ -49,15 +51,18 @@ theorem inner_withLpLinearEquiv_symm (f g : NSiteSpace α L) :
   simp only [PiLp.inner_apply, RCLike.inner_apply]
   exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
 
+omit [DecidableEq α] in
 /-- Moving one transposition of sites from the right to the left argument of the
 \(\ell^2\) pairing of coefficient vectors. -/
 theorem sum_conj_mul_comp_swap (f g : NSiteSpace α L) (a b : Fin L) :
     ∑ σ, conj (f σ) * g (σ ∘ Equiv.swap a b) =
       ∑ σ, conj (f (σ ∘ Equiv.swap a b)) * g σ := by
+  classical
   rw [← sum_cfg_comp_swap (fun σ => conj (f σ) * g (σ ∘ Equiv.swap a b)) a b]
   refine Finset.sum_congr rfl fun σ _ => ?_
   simp [Function.comp_def, Equiv.swap_apply_self]
 
+omit [DecidableEq α] in
 /-- An operator on coefficient vectors whose transport to the \(\ell^2\) space is
 positive has only nonnegative eigenvalues. -/
 theorem nonneg_of_hasEigenvalue_of_isPositive_conj {T : NSiteSpace α L →ₗ[ℂ] NSiteSpace α L}

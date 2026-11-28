@@ -20,6 +20,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D₁ D₂ : ℕ}
 
+omit [DecidableEq α] in
 /-- The matrix-unit entries of the mixed boundary Gram operator are entries
 of the iterated rectangular mixed transfer map. This is the boundary-coordinate
 calculation in Nachtergaele, arXiv:cond-mat/9410110, Lemma `disjoint`. -/
@@ -30,6 +31,7 @@ theorem inner_single_mixed_groundSpaceGram_single
       ((groundSpaceMapES A n).adjoint.comp (groundSpaceMapES B n))
         (EuclideanSpace.single (e, c) 1)⟫_ℂ =
       ((Kraus.mixedMapLM B A) ^ n) (Matrix.single c a 1) e b := by
+  classical
   rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_right,
     ← Matrix.frobeniusEquivEuclidean_single,
       ← Matrix.frobeniusEquivEuclidean_single, groundSpaceMapES_frobeniusEquivEuclidean_apply,
@@ -40,6 +42,7 @@ theorem inner_single_mixed_groundSpaceGram_single
   simp [groundSpaceMap_apply, Matrix.trace_mul_single, dotProduct,
     Matrix.sum_apply, Matrix.mul_apply, Matrix.single_apply, ite_and]
 
+omit [DecidableEq α] in
 /-- Rectangular reshuffling formula for the mixed boundary Gram operator;
 Nachtergaele, arXiv:cond-mat/9410110, proof of Lemma `disjoint`, equations
 `ip` and `P12` (local source lines 1744--1777). -/
@@ -48,6 +51,7 @@ theorem adjoint_groundSpaceMapES_comp_eq_mixedTransfer
     (groundSpaceMapES A n).adjoint.comp (groundSpaceMapES B n) =
       (Matrix.toEuclideanLin (fun (b, a) (e, c) ↦
         ((Kraus.mixedMapLM B A) ^ n) (Matrix.single c a 1) e b)).toContinuousLinearMap := by
+  classical
   apply ContinuousLinearMap.coe_injective
   refine (EuclideanSpace.basisFun (Fin D₂ × Fin D₂) ℂ).toBasis.ext fun ⟨e, c⟩ ↦ ?_
   apply PiLp.ext
@@ -61,6 +65,7 @@ theorem adjoint_groundSpaceMapES_comp_eq_mixedTransfer
       (EuclideanSpace.single (e, c) (1 : ℂ)) j
   simpa [EuclideanSpace.single, PiLp.single_apply] using h
 
+omit [DecidableEq α] in
 /-- Decay of the mixed transfer iterates implies operator-norm decay of the
 mixed boundary Gram operators. This is the finite-dimensional passage in
 Nachtergaele, arXiv:cond-mat/9410110, proof of Lemma `disjoint`, equations
@@ -72,6 +77,7 @@ theorem adjoint_groundSpaceMapES_comp_tendsto_zero
         Filter.atTop (nhds 0)) :
     Filter.Tendsto (fun n ↦ (groundSpaceMapES A n).adjoint.comp (groundSpaceMapES B n))
       Filter.atTop (nhds 0) := by
+  classical
   let Φ : Matrix (Fin D₁ × Fin D₁) (Fin D₂ × Fin D₂) ℂ ≃ₗ[ℂ]
       (EuclideanSpace ℂ (Fin D₂ × Fin D₂) →L[ℂ]
         EuclideanSpace ℂ (Fin D₁ × Fin D₁)) :=
@@ -100,6 +106,7 @@ private theorem norm_le_sqrt_inverseGram_mul_norm
   simpa only [ContinuousLinearMap.inverseGram_comp_adjoint_comp_self,
     ContinuousLinearMap.id_apply] using h
 
+omit [DecidableEq α] in
 /-- The mixed Gram norm bounds the overlap of two physical ground spaces,
 with the inverse Gram norms accounting for boundary normalization. This is
 the estimate combining `ip` with `C1C2` in Nachtergaele,
@@ -116,6 +123,7 @@ theorem norm_inner_map_groundSpace_le_mixedGram
         ‖(groundSpaceMapES A n).adjoint.comp (groundSpaceMapES B n)‖ *
         Real.sqrt ‖ContinuousLinearMap.inverseGram (groundSpaceMapES B n) hB‖) *
       ‖x‖ * ‖y‖ := by
+  classical
   obtain ⟨u, rfl⟩ := (range_groundSpaceMapES A n ▸ hx)
   obtain ⟨v, rfl⟩ := (range_groundSpaceMapES B n ▸ hy)
   change ‖⟪groundSpaceMapES A n u, groundSpaceMapES B n v⟫_ℂ‖ ≤ _

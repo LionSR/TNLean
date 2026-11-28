@@ -42,11 +42,12 @@ in the forward direction it rewrites a refinement witness as `SameMPV` for the
 tensor \(C\), and in the reverse direction it expands the blocked witness
 produced by Wolf Theorem 2.1(4). -/
 theorem evalWord_sum_smul_ofFn
-    {ι : Type*} [Fintype ι] (B : MPTensor α (Fin D)) (W : Matrix ι α ℂ) :
+    {ι : Type*} [Finite ι] (B : MPTensor α (Fin D)) (W : Matrix ι α ℂ) :
     ∀ (N : ℕ) (τ : Fin N → ι),
       Kraus.evalWord (fun τ' : ι => ∑ σ' : α, W τ' σ' • B σ') (List.ofFn τ) =
         ∑ σ : Fin N → α,
           (∏ k : Fin N, W (τ k) (σ k)) • Kraus.evalWord B (List.ofFn σ) := by
+  have : Fintype ι := Fintype.ofFinite ι
   classical
   intro N τ
   rw [evalWord_ofFn_eq_prod, List.prod_ofFn_sum]
@@ -55,21 +56,23 @@ theorem evalWord_sum_smul_ofFn
   rw [List.prod_ofFn_smul, evalWord_ofFn_eq_prod]
 
 private theorem mpv_sum_smul_ofFn
-    {ι : Type*} [Fintype ι] (B : MPTensor α (Fin D)) (W : Matrix ι α ℂ)
+    {ι : Type*} [Finite ι] (B : MPTensor α (Fin D)) (W : Matrix ι α ℂ)
     (N : ℕ) (τ : Fin N → ι) :
     mpv (fun τ' : ι => ∑ σ' : α, W τ' σ' • B σ') τ =
       ∑ σ : Fin N → α,
         (∏ k : Fin N, W (τ k) (σ k)) * coeff B (List.ofFn σ) := by
+  have : Fintype ι := Fintype.ofFinite ι
   simp [mpv_eq, coeff_eq, evalWord_sum_smul_ofFn, Matrix.trace_sum, Matrix.trace_smul]
 
 /-- Physical-index mixing by a fixed matrix preserves `SameMPV₂`. -/
 theorem sameMPV₂_sum_smul_ofFn
-    {ι : Type*} [Fintype ι] {D₁ D₂ : ℕ} (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
+    {ι : Type*} [Finite ι] {D₁ D₂ : ℕ} (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
     (W : Matrix ι α ℂ)
     (hAB : SameMPV₂ A B) :
     SameMPV₂
       (fun τ : ι => ∑ σ : α, W τ σ • A σ)
       (fun τ : ι => ∑ σ : α, W τ σ • B σ) := by
+  have : Fintype ι := Fintype.ofFinite ι
   intro N τ
   calc
     mpv (fun τ' : ι => ∑ σ' : α, W τ' σ' • A σ') τ =
@@ -107,7 +110,7 @@ theorem isPeriodic_kraus_isometry [DecidableEq α]
   simpa [C, hEq] using hB.peripheral_eq
 
 private theorem sameMPV₂_toTensorFromBlocks_sum_smul_ofFn
-    {ι : Type*} [Fintype ι] {r : ℕ} {dim : Fin r → ℕ}
+    {ι : Type*} [Finite ι] {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ)
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
     (W : Matrix ι α ℂ) :
@@ -116,6 +119,7 @@ private theorem sameMPV₂_toTensorFromBlocks_sum_smul_ofFn
         toTensorFromBlocks (μ := μ) blocks σ)
       (toTensorFromBlocks (α := ι) (μ := μ)
         (fun k : Fin r => fun τ : ι => ∑ σ : α, W τ σ • blocks k σ)) := by
+  have : Fintype ι := Fintype.ofFinite ι
   intro N τ
   calc
     mpv (fun τ' : ι => ∑ σ' : α, W τ' σ' •

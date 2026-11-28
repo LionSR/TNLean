@@ -73,6 +73,7 @@ noncomputable def blockFlattenEquiv (m L : ℕ) :
   (Kraus.blockConfigEquiv α L m).trans
     (Equiv.arrowCongr (finCongr (Nat.mul_comm L m)) (Equiv.refl α))
 
+omit [Fintype α] in
 /-- `blockFlattenEquiv` realizes the concatenation of blocks: the single-site word of a
 blocked word `σ` is `(List.ofFn σ).flatMap List.ofFn`. -/
 theorem ofFn_blockFlattenEquiv (m L : ℕ) (σ : Fin L → (Fin m → α)) :
@@ -88,6 +89,7 @@ section Telescoping
 
 variable {m : ℕ} [NeZero m]
 
+omit [Fintype α] in
 /-- **Corner product of flattened words** (arXiv:1708.00029, Appendix A, eq:Fu
 read through the corner isomorphism).
 
@@ -101,7 +103,7 @@ and the corner letter identity `hletter`, to the corner letter
 `(φ k (blocks k I)).1`; the multiplicativity `hMul` of `φ` reassembles the letters
 into the sector word product.  The empty word is excluded so the induction stays
 inside the corner without needing the corner unit `(φ k 1).1 = P k`. -/
-theorem cornerProd_flatten_eq_phi_evalWord
+theorem cornerProd_flatten_eq_phi_evalWord [Finite α]
     (P : Fin m → MatrixAlg D) (A : MPTensor α (Fin D))
     {dim : Fin m → ℕ}
     (blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
@@ -116,6 +118,7 @@ theorem cornerProd_flatten_eq_phi_evalWord
     (k : Fin m) :
     ∀ W : List ((Fin m → α)), W ≠ [] →
       cornerProd P A k (W.flatMap List.ofFn) = (φ k (Kraus.evalWord (blocks k) W)).1 := by
+  have : Fintype α := Fintype.ofFinite α
   intro W
   -- Single-block collapse, reused below.
   have hsingle : ∀ I : (Fin m → α),
