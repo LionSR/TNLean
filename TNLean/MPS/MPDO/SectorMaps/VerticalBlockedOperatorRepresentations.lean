@@ -79,10 +79,10 @@ theorem mpo_eq_sum_of_coisometry_reconstruction
     (hReconstruct : ∀ v,
       T v = Uᴴ * verticalAssembledTensor dim mult weight A v * U)
     {L : ℕ} (hL : 0 < L) :
-    mpo (T) L =
+    mpo T L =
       ∑ α, (∑ q, weight α q ^ L) • mpo (A α) L := by
   calc
-    mpo (T) L =
+    mpo T L =
         mpo (verticalAssembledTensor dim mult weight A) L := by
       ext σ τ
       rw [← mpv_pair, ← mpv_pair]

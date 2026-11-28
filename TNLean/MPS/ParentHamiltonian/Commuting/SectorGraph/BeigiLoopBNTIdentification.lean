@@ -306,7 +306,7 @@ times the inverse bond norm at every site. -/
 private theorem BeigiSectorGraphData.mpvState_normalizedMinimalLoopTensor
     {A : MPSTensor d D} (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight)
     {N : ℕ} [NeZero N] :
-    mpvState (d := d) (F.normalizedMinimalLoopTensor l) N =
+    mpvState (α := Fin d) (F.normalizedMinimalLoopTensor l) N =
       (((F.loopBondNorm l : ℂ)⁻¹) ^ N) • WithLp.toLp 2 (F.loopProductState l) := by
   apply PiLp.ext
   intro s
@@ -351,7 +351,7 @@ private theorem BeigiSectorGraphData.mpvState_mem_span_normalizedMinimalLoopTens
   let : NeZero N := ⟨by omega⟩
   have hLoopSpan :=
     F.span_toLp_loopProductState_eq_groundSpace hparent hN
-  have hInLoopSpan : mpvState (d := d) C N ∈
+  have hInLoopSpan : mpvState (α := Fin d) C N ∈
       Submodule.span ℂ
         (Set.range fun l : Loop F.edgeWeight => WithLp.toLp 2 (F.loopProductState l)) := by
     rw [hLoopSpan]
@@ -367,9 +367,9 @@ private theorem BeigiSectorGraphData.mpvState_mem_span_normalizedMinimalLoopTens
     Submodule.subset_span ⟨l, rfl⟩
   have hScaled := Submodule.smul_mem
     (Submodule.span ℂ (Set.range fun k : Loop F.edgeWeight =>
-      mpvState (d := d) (F.normalizedMinimalLoopTensor k) N)) c⁻¹ hNormalized
+      mpvState (α := Fin d) (F.normalizedMinimalLoopTensor k) N)) c⁻¹ hNormalized
   have hEq : WithLp.toLp 2 (F.loopProductState l) =
-      c⁻¹ • mpvState (d := d) (F.normalizedMinimalLoopTensor l) N := by
+      c⁻¹ • mpvState (α := Fin d) (F.normalizedMinimalLoopTensor l) N := by
     rw [F.mpvState_normalizedMinimalLoopTensor l, smul_smul, inv_mul_cancel₀ hc, one_smul]
   change WithLp.toLp 2 (F.loopProductState l) ∈
     Submodule.span ℂ (Set.range fun k : Loop F.edgeWeight =>

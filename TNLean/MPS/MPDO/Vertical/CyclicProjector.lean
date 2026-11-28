@@ -97,7 +97,7 @@ theorem spectralUnitalGauge_schwarz_setup [NeZero D]
       (Kraus.spectralUnitalGauge B rad ρ) := by
     simpa [KadisonSchwarz.IsUnitalKraus, Kraus.IsUnital] using
       Kraus.spectralUnitalGauge_isUnital_of_map_eigenvector B ρ rad hρ hrad hfix
-  have hcne : ((↑((Real.sqrt rad)⁻¹) : ℂ)) ≠ 0 := by
+  have hcne : (↑((Real.sqrt rad)⁻¹) : ℂ) ≠ 0 := by
     have hs : Real.sqrt rad ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hrad)
     exact_mod_cast inv_ne_zero hs
   have hSunit : IsUnit (CFC.sqrt ρ) :=

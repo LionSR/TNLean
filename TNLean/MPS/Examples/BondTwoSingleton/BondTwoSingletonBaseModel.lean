@@ -43,14 +43,12 @@ def baseMPO : MPOTensor 2 4 :=
 
 /-- The vertical tensor of the ambient model is exactly the retained singleton. -/
 theorem verticalTensor_baseMPO : verticalTensor baseMPO = singletonTensor := by
-  funext v i j
-  obtain ⟨⟨x, y⟩, rfl⟩ :=
-    (finProdFinEquiv : Fin 4 × Fin 4 ≃ Fin (4 * 4)).surjective v
+  funext ⟨x, y⟩ i j
   obtain ⟨⟨a, b⟩, rfl⟩ :=
     (finProdFinEquiv : I × I ≃ Fin 4).surjective x
   obtain ⟨⟨c, d⟩, rfl⟩ :=
     (finProdFinEquiv : I × I ≃ Fin 4).surjective y
-  rw [verticalTensor_finProdFinEquiv]
+  rw [verticalTensor_apply]
   simp only [baseMPO, singletonTensor, Equiv.symm_apply_apply]
   split_ifs <;> simp_all [Matrix.single]
   all_goals aesop
@@ -236,8 +234,8 @@ def retainedCyclicIndicator (N : ℕ) (sigma : Fin N → Fin 4) : ℂ :=
 
 /-- At length zero the retained closed word is the bond-two identity, whose
 trace gives the scalar two. -/
-theorem mpo_verticalBNTMPO_singletonTensor_zero :
-    mpo (verticalBNTMPO singletonTensor) 0 = (2 : ℂ) • 1 := by
+theorem mpo_singletonTensor_zero :
+    mpo singletonTensor 0 = (2 : ℂ) • 1 := by
   ext sigma tau
   have h : sigma = tau := Subsingleton.elim _ _
   subst tau
@@ -252,10 +250,10 @@ theorem retainedCyclicIndicator_zero_diagonal :
   simp [retainedCyclicIndicator]
 
 /-- Thus the retained cyclic-indicator formula genuinely fails at length zero. -/
-theorem mpo_verticalBNTMPO_singletonTensor_zero_ne_diagonal :
-    mpo (verticalBNTMPO singletonTensor) 0 ≠
+theorem mpo_singletonTensor_zero_ne_diagonal :
+    mpo singletonTensor 0 ≠
       Matrix.diagonal (retainedCyclicIndicator 0) := by
-  rw [mpo_verticalBNTMPO_singletonTensor_zero,
+  rw [mpo_singletonTensor_zero,
     retainedCyclicIndicator_zero_diagonal]
   intro h
   have hentry := congrArg (fun A ↦ A default default) h
@@ -263,18 +261,17 @@ theorem mpo_verticalBNTMPO_singletonTensor_zero_ne_diagonal :
 
 /-- The retained singleton's positive-length closed operators are diagonal
 cyclic-edge indicators. -/
-theorem mpo_verticalBNTMPO_singletonTensor_eq_diagonal
+theorem mpo_singletonTensor_eq_diagonal
     (N : ℕ) (hN : 0 < N) :
-    mpo (verticalBNTMPO singletonTensor) N =
+    mpo singletonTensor N =
       Matrix.diagonal (retainedCyclicIndicator N) := by
   let : NeZero N := ⟨Nat.ne_of_gt hN⟩
   ext sigma tau
   rw [mpo_apply, mpoMatrixEntry, evalWord_ofFn]
   have hcyc := MPSTensor.trace_evalWord_eq_sum_cyclic singletonTensor
-    (fun n ↦ finProdFinEquiv (sigma n, tau n))
+    (fun n ↦ (sigma n, tau n))
   rw [MPSTensor.evalWord_ofFn_eq_prod] at hcyc
-  change (List.ofFn fun n ↦ singletonTensor
-      (finProdFinEquiv (sigma n, tau n))).prod.trace = _
+  change (List.ofFn fun n ↦ singletonTensor (sigma n, tau n)).prod.trace = _
   rw [hcyc]
   let g0 : Fin N → I := fun n ↦ edgeSource (sigma n)
   rw [Fintype.sum_eq_single g0]
@@ -323,13 +320,13 @@ private lemma retainedCyclicIndicator_eq_zero_or_one
 /-- At every positive length the raw retained closed operator is Hermitian and
 idempotent, hence an orthogonal projection in the matrix algebra indexed by
 edge words. -/
-theorem mpo_verticalBNTMPO_singletonTensor_isHermitian_and_idempotent
+theorem mpo_singletonTensor_isHermitian_and_idempotent
     (N : ℕ) (hN : 0 < N) :
-    (mpo (verticalBNTMPO singletonTensor) N).IsHermitian ∧
-      mpo (verticalBNTMPO singletonTensor) N *
-        mpo (verticalBNTMPO singletonTensor) N =
-          mpo (verticalBNTMPO singletonTensor) N := by
-  rw [mpo_verticalBNTMPO_singletonTensor_eq_diagonal N hN]
+    (mpo singletonTensor N).IsHermitian ∧
+      mpo singletonTensor N *
+        mpo singletonTensor N =
+          mpo singletonTensor N := by
+  rw [mpo_singletonTensor_eq_diagonal N hN]
   constructor
   · change (Matrix.diagonal (retainedCyclicIndicator N))ᴴ =
       Matrix.diagonal (retainedCyclicIndicator N)
@@ -349,22 +346,22 @@ theorem mpo_verticalBNTMPO_singletonTensor_isHermitian_and_idempotent
 
 /-- The raw retained closed operator is a star projection at every positive
 length. -/
-theorem mpo_verticalBNTMPO_singletonTensor_isStarProjection
+theorem mpo_singletonTensor_isStarProjection
     (N : ℕ) (hN : 0 < N) :
-    IsStarProjection (mpo (verticalBNTMPO singletonTensor) N) := by
+    IsStarProjection (mpo singletonTensor N) := by
   rw [isStarProjection_iff']
-  have h := mpo_verticalBNTMPO_singletonTensor_isHermitian_and_idempotent N hN
+  have h := mpo_singletonTensor_isHermitian_and_idempotent N hN
   exact ⟨h.2, by simpa [Matrix.star_eq_conjTranspose] using h.1.eq⟩
 
 /-- The coefficient-one multiplication law for the raw singleton retained
 operator. -/
 theorem raw_singleton_coefficient_one_algebra
     (L : ℕ) (hL : 0 < L) :
-    mpo (verticalBNTMPO singletonTensor) L *
-        mpo (verticalBNTMPO singletonTensor) L =
+    mpo singletonTensor L *
+        mpo singletonTensor L =
       ∑ _gamma : Fin 1, (1 : ℂ) •
-        mpo (verticalBNTMPO singletonTensor) L := by
-  rw [(mpo_verticalBNTMPO_singletonTensor_isHermitian_and_idempotent L hL).2]
+        mpo singletonTensor L := by
+  rw [(mpo_singletonTensor_isHermitian_and_idempotent L hL).2]
   simp
 
 /-! ### Normalized singleton -/
@@ -373,7 +370,7 @@ theorem raw_singleton_coefficient_one_algebra
 def singletonScale : ℝ := Real.sqrt (1 / 2)
 
 /-- The normalized singleton retained tensor. -/
-def normalizedSingletonTensor : MPSTensor (4 * 4) 2 :=
+def normalizedSingletonTensor : MPOTensor 4 2 :=
   fun v ↦ (singletonScale : ℂ) • singletonTensor v
 
 /-- The normalization scalar `singletonScale = sqrt (1/2)` is positive. -/
@@ -399,24 +396,18 @@ theorem normalizedSingletonTensor_isLeftCanonical :
     MPTensor.IsLeftCanonical normalizedSingletonTensor := by
   unfold MPTensor.IsLeftCanonical
   calc
-    (∑ v : Fin (4 * 4),
+    (∑ v : Fin 4 × Fin 4,
         (normalizedSingletonTensor v)ᴴ * normalizedSingletonTensor v) =
         ∑ x : Fin 4,
-          (normalizedSingletonTensor (finProdFinEquiv (x, x)))ᴴ *
-            normalizedSingletonTensor (finProdFinEquiv (x, x)) := by
-      rw [← Equiv.sum_comp
-        (finProdFinEquiv : Fin 4 × Fin 4 ≃ Fin (4 * 4))]
+          (normalizedSingletonTensor (x, x))ᴴ * normalizedSingletonTensor (x, x) := by
       rw [Fintype.sum_prod_type]
       simp [normalizedSingletonTensor, singletonTensor]
     _ = ∑ ab : I × I,
-          (normalizedSingletonTensor
-            (finProdFinEquiv (finProdFinEquiv ab, finProdFinEquiv ab)))ᴴ *
-          normalizedSingletonTensor
-            (finProdFinEquiv (finProdFinEquiv ab, finProdFinEquiv ab)) :=
+          (normalizedSingletonTensor (finProdFinEquiv ab, finProdFinEquiv ab))ᴴ *
+          normalizedSingletonTensor (finProdFinEquiv ab, finProdFinEquiv ab) :=
       (Equiv.sum_comp (finProdFinEquiv : I × I ≃ Fin 4)
         (fun x : Fin 4 ↦
-          (normalizedSingletonTensor (finProdFinEquiv (x, x)))ᴴ *
-            normalizedSingletonTensor (finProdFinEquiv (x, x)))).symm
+          (normalizedSingletonTensor (x, x))ᴴ * normalizedSingletonTensor (x, x))).symm
     _ = 1 := by
       rw [Fintype.sum_prod_type]
       simp_rw [normalizedSingletonTensor, singletonTensor_diagonal]
@@ -437,27 +428,26 @@ theorem normalizedSingletonTensor_isNormalTensor :
 
 /-- Closed normalized singleton operators differ from the raw cyclic-edge
 projections by the geometric factor `singletonScale ^ L`. -/
-theorem mpo_verticalBNTMPO_normalizedSingletonTensor
+theorem mpo_normalizedSingletonTensor
     (L : ℕ) :
-    mpo (verticalBNTMPO normalizedSingletonTensor) L =
+    mpo normalizedSingletonTensor L =
       ((singletonScale : ℂ) ^ L) •
-        mpo (verticalBNTMPO singletonTensor) L := by
+        mpo singletonTensor L := by
   ext sigma tau
-  rw [Matrix.smul_apply, smul_eq_mul, ← MPOTensor.mpv_pair, ← MPOTensor.mpv_pair,
-    mpv_verticalBNTMPO, mpv_verticalBNTMPO]
+  rw [Matrix.smul_apply, smul_eq_mul, ← MPOTensor.mpv_pair, ← MPOTensor.mpv_pair]
   exact MPSTensor.mpv_smul (singletonScale : ℂ) singletonTensor _
 
 /-- The normalized one-label operator algebra has coefficient
 `singletonScale ^ L`. -/
 theorem normalized_singleton_geometric_algebra
     (L : ℕ) (hL : 0 < L) :
-    mpo (verticalBNTMPO normalizedSingletonTensor) L *
-        mpo (verticalBNTMPO normalizedSingletonTensor) L =
+    mpo normalizedSingletonTensor L *
+        mpo normalizedSingletonTensor L =
       ((singletonScale : ℂ) ^ L) •
-        mpo (verticalBNTMPO normalizedSingletonTensor) L := by
-  rw [mpo_verticalBNTMPO_normalizedSingletonTensor,
+        mpo normalizedSingletonTensor L := by
+  rw [mpo_normalizedSingletonTensor,
     Matrix.smul_mul, Matrix.mul_smul,
-    (mpo_verticalBNTMPO_singletonTensor_isHermitian_and_idempotent L hL).2]
+    (mpo_singletonTensor_isHermitian_and_idempotent L hL).2]
 
 /-- The one-dimensional positive chi family with diagonal entry
 `singletonScale`. -/
@@ -479,7 +469,7 @@ theorem normalizedSingletonCoeffs_coeff
 
 /-- The normalized singleton family, indexed by its unique BNT label. -/
 private def normalizedSingletonFamily :
-    (alpha : Fin 1) → MPSTensor (4 * 4) 2 :=
+    (alpha : Fin 1) → MPOTensor 4 2 :=
   fun _ ↦ normalizedSingletonTensor
 
 /-- The multiplicity weight reconstructing the raw singleton from its
@@ -487,9 +477,8 @@ normalized representative. -/
 private def normalizedSingletonWeight : (alpha : Fin 1) → Fin 1 → ℂ :=
   fun _ _ ↦ (singletonScale : ℂ)⁻¹
 
-private def retainedZeroLoopLetter : Fin (4 * 4) :=
-  finProdFinEquiv
-    (finProdFinEquiv ((0 : I), (0 : I)), finProdFinEquiv ((0 : I), (0 : I)))
+private def retainedZeroLoopLetter : Fin 4 × Fin 4 :=
+  (finProdFinEquiv ((0 : I), (0 : I)), finProdFinEquiv ((0 : I), (0 : I)))
 
 private lemma normalizedSingletonTensor_mpv_zeroLoop
     (N : ℕ) (hN : 0 < N) :
@@ -540,7 +529,7 @@ theorem normalizedSingleton_isCPSVBasis :
     apply LinearIndependent.of_subsingleton (i := (0 : Fin 1))
     intro hzero
     have hcomponent := congrArg
-      (fun v : MPSTensor.MPVSpace (Fin (4 * 4)) N ↦
+      (fun v : MPSTensor.MPVSpace (Fin 4 × Fin 4) N ↦
         v (fun _ : Fin N ↦ retainedZeroLoopLetter)) hzero
     have hs : (singletonScale : ℂ) ≠ 0 := by
       exact_mod_cast ne_of_gt singletonScale_pos
@@ -759,7 +748,7 @@ private theorem baseMPO_isCPSVBasis :
   rw [verticalTensor_baseMPO]
   exact normalizedSingleton_isCPSVBasis
 
-private theorem baseMPO_vertical_forward (v : Fin (4 * 4)) :
+private theorem baseMPO_vertical_forward (v : Fin 4 × Fin 4) :
     singletonVerticalCoisometry * verticalTensor baseMPO v *
         singletonVerticalCoisometryᴴ =
       verticalAssembledTensor singletonBondDim singletonMultiplicity
@@ -767,7 +756,7 @@ private theorem baseMPO_vertical_forward (v : Fin (4 * 4)) :
   rw [verticalTensor_baseMPO, normalizedSingleton_verticalAssembledTensor]
   exact singletonVerticalCoisometry_conj_eq_self (singletonTensor v)
 
-private theorem baseMPO_vertical_reconstruction (v : Fin (4 * 4)) :
+private theorem baseMPO_vertical_reconstruction (v : Fin 4 × Fin 4) :
     verticalTensor baseMPO v = singletonVerticalCoisometryᴴ *
         verticalAssembledTensor singletonBondDim singletonMultiplicity
           normalizedSingletonWeight normalizedSingletonFamily v *

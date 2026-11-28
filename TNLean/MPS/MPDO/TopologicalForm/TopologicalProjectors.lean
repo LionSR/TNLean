@@ -50,11 +50,6 @@ decomposition are separate steps.
 ## References
 
 * arXiv:1606.00608, lines 999--1016.
-
-**Bridge (T.2c):** The basis-of-normal-tensors hypothesis of this module still reads an operator
-tensor through `MPOTensor.toMPSTensor`, because the vertical canonical form and the basis of normal
-tensors are stated on the vertical alphabet `Fin (D * D)`. The bridge is removed when the vertical
-alphabet moves to `Fin D × Fin D` (step T.2c of `docs/tensor_type_unification.md`).
 -/
 
 open scoped Matrix Kronecker
@@ -295,10 +290,9 @@ Source: arXiv:1606.00608, BNT separation at lines 317--345, the fusion map at
 lines 986--993, and the recursive projector at lines 999--1010 of
 `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
 theorem conjugatedProjectorQBlock_isOrthogonalProjection
-    {D : ℕ} {A : MPSTensor (p * p) D}
+    {D : ℕ} {A : MPOTensor p D}
     (hBNT : MPSTensor.IsCPSVBasisOfNormalTensors A
-      (fun γ : Fin g =>
-        ⟨Fam.bondDim γ, (Fam.tensor γ).toMPSTensor⟩))
+      (fun γ : Fin g => ⟨Fam.bondDim γ, Fam.tensor γ⟩))
     (c : BNTLabelCoefficientFamily (Fin g))
     (hχ : c.HasPositiveLengthChiTracePowerForm Fam.chi)
     (hLI : c.LengthIndependent)

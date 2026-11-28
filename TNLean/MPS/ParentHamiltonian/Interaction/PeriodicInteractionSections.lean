@@ -43,7 +43,7 @@ open ManyBody.Interaction (translationInvariant)
 /-- Restricting a term of the translates of `h` to its own window gives `h` applied to that same
 section. Source: SPWC10, Theorem 5 proof, lines 869--880. -/
 theorem withLpMap_cyclicRestrictₗ_toEuclideanLin_translationInvariant_term (hRN : R ≤ N)
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (i : Fin N) (τ : Cfg d N) (ψ : MPVSpace d N) :
+    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (i : Fin N) (τ : Cfg d N) (ψ : MPVSpace (Fin d) N) :
     haveI : NeZero N := NeZero.of_pos i.pos;
     LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i τ)
         (Matrix.toEuclideanLin ((translationInvariant N h).term i) ψ) =

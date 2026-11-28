@@ -50,16 +50,14 @@ letters vanish.
 
 This model tests the marked comparison sought in arXiv:1606.00608,
 Appendix C.4, lines 2048--2057; it is not a tensor stated in the source. -/
-def singletonTensor : MPSTensor (4 * 4) 2 :=
-  fun v ↦
-    let p := finProdFinEquiv.symm v
+def singletonTensor : MPOTensor 4 2 :=
+  fun p ↦
     let ab := finProdFinEquiv.symm p.1
     if p.1 = p.2 then Matrix.single ab.1 ab.2 1 else 0
 
 @[simp]
 lemma singletonTensor_diagonal (a b : I) :
-    singletonTensor
-        (finProdFinEquiv (finProdFinEquiv (a, b), finProdFinEquiv (a, b))) =
+    singletonTensor (finProdFinEquiv (a, b), finProdFinEquiv (a, b)) =
       Matrix.single a b 1 := by
   simp [singletonTensor]
 
@@ -82,16 +80,15 @@ def terminalJ : Matrix I I ℂ :=
 exactly the all-ones matrix.  This is the one-site necessary condition derived
 from the setting of arXiv:1606.00608, Proposition 4.13, lines 1898--1921. -/
 lemma physTraceTransfer_singletonTensor :
-    physTraceTransfer (verticalBNTMPO singletonTensor) = terminalJ := by
+    physTraceTransfer singletonTensor = terminalJ := by
   unfold physTraceTransfer
   change (∑ i : Fin 4,
-    singletonTensor (finProdFinEquiv (i, i))) = terminalJ
+    singletonTensor (i, i)) = terminalJ
   calc
-    (∑ i : Fin 4, singletonTensor (finProdFinEquiv (i, i))) =
-        ∑ ab : I × I, singletonTensor
-          (finProdFinEquiv (finProdFinEquiv ab, finProdFinEquiv ab)) :=
+    (∑ i : Fin 4, singletonTensor (i, i)) =
+        ∑ ab : I × I, singletonTensor (finProdFinEquiv ab, finProdFinEquiv ab) :=
       (Equiv.sum_comp (finProdFinEquiv : I × I ≃ Fin 4)
-        (fun i : Fin 4 ↦ singletonTensor (finProdFinEquiv (i, i)))).symm
+        (fun i : Fin 4 ↦ singletonTensor (i, i))).symm
     _ = terminalJ := by
       rw [Fintype.sum_prod_type]
       simp only [singletonTensor_diagonal]
@@ -215,7 +212,7 @@ lemma gauge_gram_ne_one :
     Fin.sum_univ_two, map_ofNat] at h01
 
 /-- The retained tensor obtained by the concrete nonunitary similarity. -/
-def gaugedSingletonTensor : MPSTensor (4 * 4) 2 :=
+def gaugedSingletonTensor : MPOTensor 4 2 :=
   fun v ↦ (gauge : Matrix I I ℂ) * singletonTensor v *
     ((gauge⁻¹ : GL I ℂ) : Matrix I I ℂ)
 
@@ -257,17 +254,17 @@ lemma gauge_commutes_terminalJ :
 /-- The nonunitarily similar retained tensor has the same terminal all-ones
 matrix. -/
 lemma physTraceTransfer_gaugedSingletonTensor :
-    physTraceTransfer (verticalBNTMPO gaugedSingletonTensor) = terminalJ := by
+    physTraceTransfer gaugedSingletonTensor = terminalJ := by
   unfold physTraceTransfer
   change (∑ i : Fin 4,
     (gauge : Matrix I I ℂ) *
-      singletonTensor (finProdFinEquiv (i, i)) *
+      singletonTensor (i, i) *
         ((gauge⁻¹ : GL I ℂ) : Matrix I I ℂ)) = terminalJ
   simp_rw [Matrix.mul_assoc]
   rw [← Matrix.mul_sum, ← Matrix.sum_mul]
   have hterm := physTraceTransfer_singletonTensor
   unfold physTraceTransfer at hterm
-  change (∑ i : Fin 4, singletonTensor (finProdFinEquiv (i, i))) = terminalJ at hterm
+  change (∑ i : Fin 4, singletonTensor (i, i)) = terminalJ at hterm
   rw [hterm, ← Matrix.mul_assoc, gauge_commutes_terminalJ, Matrix.mul_assoc]
   change terminalJ * ((gauge * gauge⁻¹ : GL I ℂ) : Matrix I I ℂ) = terminalJ
   simp

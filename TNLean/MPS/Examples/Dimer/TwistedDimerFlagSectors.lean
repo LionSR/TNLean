@@ -56,11 +56,6 @@ operators is proved in `TNLean.MPS.MPDO.TwistedDimerProductLaw`.
   Theorem 4.14(ii), lines 972--985 (the closed operators $O_L(M_\alpha)$ and
   their same-length algebra) and lines 995--1010 (the length-dependence
   question motivating this project example)
-
-**Bridge (T.2c):** The vertical family `flagFamily` still reads an operator tensor through
-`MPOTensor.toMPSTensor`, because the vertical canonical form and the basis of normal tensors are
-stated on the vertical alphabet `Fin (D * D)`. The bridge is removed when the vertical alphabet
-moves to `Fin D × Fin D` (step T.2c of `docs/tensor_type_unification.md`).
 -/
 
 open scoped BigOperators Matrix
@@ -282,17 +277,6 @@ theorem mpo_flagMPO_apply (f : Fin 2) {L : ℕ} (hL : 0 < L) (σ τ : Fin L → 
   by_cases h1 : IsCyclicBondMatched L σ ∧ IsCyclicBondMatched L τ <;>
     by_cases h2 : ∀ n, bitF (σ n) = bitF (τ n) <;> simp [h1, h2]
 
-/-- The flag sector $\widehat M_f$ read as a tensor with a doubled physical
-index, the form in which vertical basis-of-normal-tensors data are recorded. -/
-def flagFamily (f : Fin 2) : MPSTensor (8 * 8) 4 := (flagMPO f).toMPSTensor
-
-/-- Recombining the doubled physical index of `flagFamily` recovers the flag-sector MPO. -/
-lemma verticalBNTMPO_flagFamily (f : Fin 2) : verticalBNTMPO (flagFamily f) = flagMPO f := by
-  funext ⟨a, b⟩
-  change flagMPO f ((finProdFinEquiv.symm (finProdFinEquiv (a, b))).1,
-    (finProdFinEquiv.symm (finProdFinEquiv (a, b))).2) = flagMPO f (a, b)
-  rw [Equiv.symm_apply_apply]
-
 /-- **The sector operator family.**  The family $L \mapsto O_L(\widehat M_f)$
 of closed operators of the two flag sectors, in the form used by the
 same-length product predicate of arXiv:1606.00608, Theorem 4.14(ii),
@@ -300,10 +284,10 @@ lines 972--985.  It is not asserted here that the two sectors form the canonical
 basis of normal tensors of the twisted dimer. -/
 def flagOperatorFamily :
     BNTLabelOperatorFamily (Fin 2) (fun L => Matrix (Fin L → Fin 8) (Fin L → Fin 8) ℂ) :=
-  verticalBNTOperatorFamily (D := 8) (dim := fun _ => 4) flagFamily
+  verticalBNTOperatorFamily (D := 8) (dim := fun _ => 4) flagMPO
 
 @[simp] lemma flagOperatorFamily_operator (L : ℕ) (f : Fin 2) :
-    flagOperatorFamily.operator L f = mpo (flagMPO f) L := by
-  simp [flagOperatorFamily, verticalBNTMPO_flagFamily]
+    flagOperatorFamily.operator L f = mpo (flagMPO f) L :=
+  rfl
 
 end MPOTensor.TwistedDimer

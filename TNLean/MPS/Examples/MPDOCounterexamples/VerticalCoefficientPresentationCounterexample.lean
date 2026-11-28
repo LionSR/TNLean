@@ -261,7 +261,7 @@ private theorem oneVerticalCoisometry_coisometry :
     oneVerticalCoisometry_apply]
 
 private theorem oneLabel_verticalAssembledTensor_apply
-    (w : ℂ) (A : MPSTensor (2 * 2) 1) (v : Fin (2 * 2))
+    (w : ℂ) (A : MPOTensor 2 1) (v : Fin 2 × Fin 2)
     (x y : RetainedCoordinate) :
     verticalAssembledTensor oneBondDim oneMultiplicity
         (fun _ _ ↦ w) (fun _ ↦ A) v x y =
@@ -281,10 +281,10 @@ private theorem oneLabel_verticalAssembledTensor_apply
       (fun _ : Fin 1 ↦ A) (0 : Fin 1) (0 : Fin 1) v
       (0 : Fin 1) (0 : Fin 1))
 
-private def leftVerticalRepresentative : MPSTensor (2 * 2) 1 :=
+private def leftVerticalRepresentative : MPOTensor 2 1 :=
   verticalTensor leftMPO
 
-private def rightVerticalRepresentative : MPSTensor (2 * 2) 1 :=
+private def rightVerticalRepresentative : MPOTensor 2 1 :=
   (4 / 5 : ℂ) • verticalTensor rightMPO
 
 private theorem verticalTensor_leftMPO_eq :
@@ -304,9 +304,9 @@ private theorem leftVerticalRepresentative_transferMap :
   fin_cases i
   fin_cases j
   simp only [Kraus.transferMap_apply]
-  rw [← Equiv.sum_comp finProdFinEquiv, Fintype.sum_prod_type]
+  rw [Fintype.sum_prod_type]
   norm_num [leftVerticalRepresentative,
-    MPOTensor.verticalTensor_finProdFinEquiv, leftMPO, leftMatrix,
+    MPOTensor.verticalTensor_apply, leftMPO, leftMatrix,
     Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_two,
     Fin.sum_univ_one]
 
@@ -318,9 +318,9 @@ private theorem rightVerticalRepresentative_transferMap :
   fin_cases i
   fin_cases j
   simp only [Kraus.transferMap_apply]
-  rw [← Equiv.sum_comp finProdFinEquiv, Fintype.sum_prod_type]
+  rw [Fintype.sum_prod_type]
   norm_num [rightVerticalRepresentative,
-    MPOTensor.verticalTensor_finProdFinEquiv, rightMPO, rightMatrix,
+    MPOTensor.verticalTensor_apply, rightMPO, rightMatrix,
     Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.smul_apply,
     Fin.sum_univ_two, Fin.sum_univ_one];
     ring_nf
@@ -338,17 +338,14 @@ private theorem rightVerticalRepresentative_isNormalTensor :
 private theorem leftVerticalRepresentative_mpv_zero
     (L : ℕ) :
     MPTensor.mpv leftVerticalRepresentative
-      (fun _ : Fin L ↦ (0 : Fin (2 * 2))) = 1 := by
+      (fun _ : Fin L ↦ ((0 : Fin 2), (0 : Fin 2))) = 1 := by
   rw [MPSTensor.mpv_const_eq_trace_pow]
-  have hzero :
-      (0 : Fin (2 * 2)) =
-        finProdFinEquiv ((0 : Fin 2), (0 : Fin 2)) := rfl
-  have hletter : leftVerticalRepresentative (0 : Fin (2 * 2)) = 1 := by
-    rw [leftVerticalRepresentative, hzero]
+  have hletter : leftVerticalRepresentative ((0 : Fin 2), (0 : Fin 2)) = 1 := by
+    rw [leftVerticalRepresentative]
     ext i j
     fin_cases i
     fin_cases j
-    rw [MPOTensor.verticalTensor_finProdFinEquiv]
+    rw [MPOTensor.verticalTensor_apply]
     norm_num [leftMPO, leftMatrix, Matrix.one_apply]
   rw [hletter]
   simp [Matrix.trace]
@@ -356,19 +353,16 @@ private theorem leftVerticalRepresentative_mpv_zero
 private theorem rightVerticalRepresentative_mpv_zero
     (L : ℕ) :
     MPTensor.mpv rightVerticalRepresentative
-      (fun _ : Fin L ↦ (0 : Fin (2 * 2))) = (4 / 5 : ℂ) ^ L := by
+      (fun _ : Fin L ↦ ((0 : Fin 2), (0 : Fin 2))) = (4 / 5 : ℂ) ^ L := by
   rw [MPSTensor.mpv_const_eq_trace_pow]
-  have hzero :
-      (0 : Fin (2 * 2)) =
-        finProdFinEquiv ((0 : Fin 2), (0 : Fin 2)) := rfl
-  have hletter : rightVerticalRepresentative (0 : Fin (2 * 2)) =
+  have hletter : rightVerticalRepresentative ((0 : Fin 2), (0 : Fin 2)) =
       (4 / 5 : ℂ) • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
-    rw [rightVerticalRepresentative, hzero]
+    rw [rightVerticalRepresentative]
     ext i j
     fin_cases i
     fin_cases j
     simp only [Pi.smul_apply, Matrix.smul_apply]
-    rw [MPOTensor.verticalTensor_finProdFinEquiv]
+    rw [MPOTensor.verticalTensor_apply]
     norm_num [rightMPO, rightMatrix, Matrix.one_apply,
       Matrix.smul_apply]
   rw [hletter, smul_pow]
@@ -391,8 +385,8 @@ private theorem left_isCPSVBasis :
     apply LinearIndependent.of_subsingleton (i := (0 : Fin 1))
     intro hzero
     have hcomponent := congrArg
-      (fun v : MPSTensor.MPVSpace (Fin (2 * 2)) L ↦
-        v (fun _ : Fin L ↦ (0 : Fin (2 * 2)))) hzero
+      (fun v : MPSTensor.MPVSpace (Fin 2 × Fin 2) L ↦
+        v (fun _ : Fin L ↦ ((0 : Fin 2), (0 : Fin 2)))) hzero
     have hone : (1 : ℂ) = 0 := by
       simpa only [MPSTensor.mpvState_apply,
         leftVerticalRepresentative_mpv_zero L, PiLp.zero_apply] using hcomponent
@@ -419,16 +413,16 @@ private theorem right_isCPSVBasis :
     apply LinearIndependent.of_subsingleton (i := (0 : Fin 1))
     intro hzero
     have hcomponent := congrArg
-      (fun v : MPSTensor.MPVSpace (Fin (2 * 2)) L ↦
-        v (fun _ : Fin L ↦ (0 : Fin (2 * 2)))) hzero
+      (fun v : MPSTensor.MPVSpace (Fin 2 × Fin 2) L ↦
+        v (fun _ : Fin L ↦ ((0 : Fin 2), (0 : Fin 2)))) hzero
     have hpow : (4 / 5 : ℂ) ^ L ≠ 0 := by norm_num
     apply hpow
     simpa only [MPSTensor.mpvState_apply,
       rightVerticalRepresentative_mpv_zero L, PiLp.zero_apply] using hcomponent
 
 private theorem oneVertical_forward
-    (M : MPOTensor 1 2) (w : ℂ) (A : MPSTensor (2 * 2) 1)
-    (hM : verticalTensor M = w • A) (v : Fin (2 * 2)) :
+    (M : MPOTensor 1 2) (w : ℂ) (A : MPOTensor 2 1)
+    (hM : verticalTensor M = w • A) (v : Fin 2 × Fin 2) :
     oneVerticalCoisometry * verticalTensor M v * oneVerticalCoisometryᴴ =
       verticalAssembledTensor oneBondDim oneMultiplicity
         (fun _ _ ↦ w) (fun _ ↦ A) v := by
@@ -439,8 +433,8 @@ private theorem oneVertical_forward
     oneVerticalCoisometry_apply, Matrix.smul_apply]
 
 private theorem oneVertical_reconstruction
-    (M : MPOTensor 1 2) (w : ℂ) (A : MPSTensor (2 * 2) 1)
-    (hM : verticalTensor M = w • A) (v : Fin (2 * 2)) :
+    (M : MPOTensor 1 2) (w : ℂ) (A : MPOTensor 2 1)
+    (hM : verticalTensor M = w • A) (v : Fin 2 × Fin 2) :
     verticalTensor M v = oneVerticalCoisometryᴴ *
       verticalAssembledTensor oneBondDim oneMultiplicity
         (fun _ _ ↦ w) (fun _ ↦ A) v * oneVerticalCoisometry := by
@@ -466,52 +460,43 @@ private theorem oneLabelCoeffs_coeff
   change (∑ _k : Fin 1, s ^ L) = s ^ L
   rw [Fin.sum_univ_one]
 
-private theorem mpo_verticalBNTMPO_smul
-    (s : ℂ) (A : MPSTensor (2 * 2) 1) (L : ℕ) :
-    mpo (verticalBNTMPO (s • A)) L =
-      s ^ L • mpo (verticalBNTMPO A) L := by
-  ext σ τ
-  rw [Matrix.smul_apply, smul_eq_mul, ← MPOTensor.mpv_pair, ← MPOTensor.mpv_pair,
-    mpv_verticalBNTMPO, mpv_verticalBNTMPO]
-  exact MPSTensor.mpv_smul s A (fun n ↦ finProdFinEquiv (σ n, τ n))
-
 private theorem leftVerticalRepresentative_localProduct :
-    mulTensor (verticalBNTMPO leftVerticalRepresentative)
-        (verticalBNTMPO leftVerticalRepresentative) =
-      verticalBNTMPO leftVerticalRepresentative := by
+    mulTensor (leftVerticalRepresentative)
+        (leftVerticalRepresentative) =
+      leftVerticalRepresentative := by
   funext ⟨i, k⟩
   ext x y
   fin_cases i <;> fin_cases k <;> fin_cases x <;> fin_cases y <;>
-    norm_num [mulTensor, verticalBNTMPO, leftVerticalRepresentative,
+    norm_num [mulTensor, leftVerticalRepresentative,
       verticalTensor, leftMPO, leftMatrix, Matrix.kroneckerMap_apply,
       Matrix.submatrix_apply, Fin.sum_univ_two]
 
 private theorem rightVerticalRepresentative_localProduct :
-    mulTensor (verticalBNTMPO rightVerticalRepresentative)
-        (verticalBNTMPO rightVerticalRepresentative) =
-      (4 / 5 : ℂ) • verticalBNTMPO rightVerticalRepresentative := by
+    mulTensor (rightVerticalRepresentative)
+        (rightVerticalRepresentative) =
+      (4 / 5 : ℂ) • rightVerticalRepresentative := by
   funext ⟨i, k⟩
   ext x y
   fin_cases i <;> fin_cases k <;> fin_cases x <;> fin_cases y <;>
-    norm_num [mulTensor, verticalBNTMPO, rightVerticalRepresentative,
+    norm_num [mulTensor, rightVerticalRepresentative,
       verticalTensor, rightMPO, rightMatrix, Matrix.kroneckerMap_apply,
       Matrix.submatrix_apply, Matrix.smul_apply, Fin.sum_univ_two]
 
 private theorem leftVerticalRepresentative_operatorProduct (L : ℕ) :
-    mpo (verticalBNTMPO leftVerticalRepresentative) L *
-        mpo (verticalBNTMPO leftVerticalRepresentative) L =
-      mpo (verticalBNTMPO leftVerticalRepresentative) L := by
+    mpo leftVerticalRepresentative L *
+        mpo leftVerticalRepresentative L =
+      mpo leftVerticalRepresentative L := by
   rw [← mpo_mulTensor, leftVerticalRepresentative_localProduct]
 
 private theorem rightVerticalRepresentative_operatorProduct (L : ℕ) :
-    mpo (verticalBNTMPO rightVerticalRepresentative) L *
-        mpo (verticalBNTMPO rightVerticalRepresentative) L =
+    mpo rightVerticalRepresentative L *
+        mpo rightVerticalRepresentative L =
       (4 / 5 : ℂ) ^ L •
-        mpo (verticalBNTMPO rightVerticalRepresentative) L := by
+        mpo rightVerticalRepresentative L := by
   rw [← mpo_mulTensor, rightVerticalRepresentative_localProduct]
-  change mpo (verticalBNTMPO ((4 / 5 : ℂ) •
-    rightVerticalRepresentative)) L = _
-  exact mpo_verticalBNTMPO_smul (4 / 5 : ℂ)
+  change mpo ((4 / 5 : ℂ) •
+    rightVerticalRepresentative) L = _
+  exact MPOTensor.mpo_smul (4 / 5 : ℂ)
     rightVerticalRepresentative L
 
 private noncomputable def leftAlgebraClause :

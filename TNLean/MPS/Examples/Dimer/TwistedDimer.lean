@@ -94,11 +94,6 @@ The construction and its exact data were first recorded in
 `Notes/OpenProblemsTN/strategies/p6_round44_graded_dimer_twist.tex`, and
 `Notes/OpenProblemsTN/checks/p6_examples_compression_data.md`, §1, with the exact-arithmetic
 check `checks/round44_p6_z2_twisted_dimer.py`; they are verification records, not the source.
-
-**Bridge (T.2c):** The normality of `dimerM`, read off `flagFamily`, still reads an operator tensor
-through `MPOTensor.toMPSTensor`, because the vertical canonical form and the basis of normal tensors
-are stated on the vertical alphabet `Fin (D * D)`. The bridge is removed when the vertical alphabet
-moves to `Fin D × Fin D` (step T.2c of `docs/tensor_type_unification.md`).
 -/
 
 open MPTensor
@@ -108,8 +103,8 @@ open scoped Matrix Kronecker
 namespace P6Compression
 
 open MPSTensor
-open MPOTensor.TwistedDimer (bitL bitR bitF exists_eq_physIdx flagMPO flagFamily flagWeight
-  flagWeight_physIdx flagFamily_isNormal)
+open MPOTensor.TwistedDimer (bitL bitR bitF exists_eq_physIdx flagMPO flagWeight
+  flagWeight_physIdx flagMPO_isNormal)
 
 /-! ### The sector tensors -/
 
@@ -434,7 +429,7 @@ twisted dimer, whose letters span the four-by-four matrix algebra
 theorem dimerM_isNormal (f : Fin 2) : Kraus.IsNormal (dimerM f) := by
   rw [dimerM_eq_smul_flagMPO]
   exact (isNormal_smul_iff (by norm_num) (flagMPO f)).2
-    ((MPOTensor.isNormal_toMPSTensor_iff _).1 (flagFamily_isNormal f))
+    (flagMPO_isNormal f)
 
 private theorem trace_complexOfInt {n : Type*} [Fintype n] (X : Matrix n n ℤ) :
     (complexOfInt X).trace = (X.trace : ℂ) := by

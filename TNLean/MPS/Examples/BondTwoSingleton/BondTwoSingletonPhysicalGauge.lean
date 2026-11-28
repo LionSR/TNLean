@@ -156,12 +156,12 @@ theorem gaugeDeformedBaseMPO_gauge_not_isMPDO :
 /-! ### Tensor-algebra and horizontal canonical-form boundary -/
 
 /-- The normalized retained singleton after the concrete nonunitary virtual similarity. -/
-def gaugedNormalizedSingletonTensor : MPSTensor (4 * 4) 2 :=
+def gaugedNormalizedSingletonTensor : MPOTensor 4 2 :=
   fun v ↦ (gauge : Matrix I I ℂ) * normalizedSingletonTensor v *
     ((gauge⁻¹ : GL I ℂ) : Matrix I I ℂ)
 
 private def gaugedNormalizedSingletonFamily :
-    (alpha : Fin 1) → MPSTensor (4 * 4) 2 :=
+    (alpha : Fin 1) → MPOTensor 4 2 :=
   fun _ ↦ gaugedNormalizedSingletonTensor
 
 private lemma normalizedSingletonTensor_gaugeEquiv_gauged :
@@ -178,15 +178,15 @@ theorem gaugedNormalizedSingletonTensor_isNormalTensor :
   MPTensor.IsNormalTensor.of_gaugeEquiv normalizedSingletonTensor_isNormalTensor
     normalizedSingletonTensor_gaugeEquiv_gauged.symm
 
-private lemma mpo_verticalBNTMPO_gaugedNormalizedSingletonTensor
+private lemma mpo_gaugedNormalizedSingletonTensor
     (L : ℕ) :
-    mpo (verticalBNTMPO gaugedNormalizedSingletonTensor) L =
-      mpo (verticalBNTMPO normalizedSingletonTensor) L := by
+    mpo gaugedNormalizedSingletonTensor L =
+      mpo normalizedSingletonTensor L := by
   ext sigma tau
-  rw [← MPOTensor.mpv_pair, ← MPOTensor.mpv_pair, mpv_verticalBNTMPO, mpv_verticalBNTMPO]
+  rw [← MPOTensor.mpv_pair, ← MPOTensor.mpv_pair]
   exact (MPTensor.GaugeEquiv.sameMPV
     normalizedSingletonTensor_gaugeEquiv_gauged L
-      (fun n ↦ finProdFinEquiv (sigma n, tau n))).symm
+      (fun n ↦ (sigma n, tau n))).symm
 
 private lemma gaugedNormalizedSingleton_verticalAssembledTensor :
     verticalAssembledTensor (fun _ : Fin 1 ↦ 2) (fun _ : Fin 1 ↦ 1)
@@ -196,7 +196,7 @@ private lemma gaugedNormalizedSingleton_verticalAssembledTensor :
   let e : (Σ _k : Fin 1, Fin 2) ≃ Fin 2 := finSigmaFinEquiv
   have hs : (singletonScale : ℂ) ≠ 0 := by
     exact_mod_cast ne_of_gt singletonScale_pos
-  have hscaled (v : Fin (4 * 4)) :
+  have hscaled (v : Fin 4 × Fin 4) :
       (singletonScale : ℂ)⁻¹ • gaugedNormalizedSingletonTensor v =
         gaugedSingletonTensor v := by
     unfold gaugedNormalizedSingletonTensor gaugedSingletonTensor
@@ -257,7 +257,7 @@ private theorem gaugeDeformedBaseMPO_isCPSVBasis :
     rw [hstates]
     exact hLI N hN
 
-private theorem gaugeDeformedBaseMPO_vertical_forward (v : Fin (4 * 4)) :
+private theorem gaugeDeformedBaseMPO_vertical_forward (v : Fin 4 × Fin 4) :
     singletonVerticalCoisometry * verticalTensor (gaugeDeformedBaseMPO gauge) v *
         singletonVerticalCoisometryᴴ =
       verticalAssembledTensor (fun _ : Fin 1 ↦ 2) (fun _ : Fin 1 ↦ 1)
@@ -267,7 +267,7 @@ private theorem gaugeDeformedBaseMPO_vertical_forward (v : Fin (4 * 4)) :
     gaugedNormalizedSingleton_verticalAssembledTensor]
   exact singletonVerticalCoisometry_conj (gaugedSingletonTensor v)
 
-private theorem gaugeDeformedBaseMPO_vertical_reconstruction (v : Fin (4 * 4)) :
+private theorem gaugeDeformedBaseMPO_vertical_reconstruction (v : Fin 4 × Fin 4) :
     verticalTensor (gaugeDeformedBaseMPO gauge) v =
       singletonVerticalCoisometryᴴ *
         verticalAssembledTensor (fun _ : Fin 1 ↦ 2) (fun _ : Fin 1 ↦ 1)
@@ -299,7 +299,7 @@ private noncomputable def gaugedNormalizedSingletonAlgebraClause :
     simp only [verticalBNTOperatorFamily_operator,
       gaugedNormalizedSingletonFamily, normalizedSingletonCoeffs_coeff,
       Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
-    rw [mpo_verticalBNTMPO_gaugedNormalizedSingletonTensor]
+    rw [mpo_gaugedNormalizedSingletonTensor]
     simpa using normalized_singleton_geometric_algebra L hL
   · intro gamma
     fin_cases gamma
