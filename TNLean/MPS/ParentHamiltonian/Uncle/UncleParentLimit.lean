@@ -29,11 +29,12 @@ open scoped Matrix.Norms.Frobenius in
 continuity of the actual local MPS ground-space projector. No injectivity
 away from that point is assumed. -/
 theorem continuousAt_map_groundSpace_starProjection_of_isNBlkInjective
-    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] {D : ℕ}
     (A : X → MPTensor α (Fin D)) {x₀ : X} (hA : ContinuousAt A x₀) (L : ℕ)
     (hInj : Kraus.IsNBlkInjective (A x₀) L) :
     ContinuousAt (fun x => ((groundSpace (A x) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).starProjection) x₀ := by
+  classical
   have hT : ContinuousAt (fun x => groundSpaceMapES (A x) L) x₀ :=
     (continuous_groundSpaceMapES_family
       (fun B : MPTensor α (Fin D) => B) continuous_id L).continuousAt.comp hA

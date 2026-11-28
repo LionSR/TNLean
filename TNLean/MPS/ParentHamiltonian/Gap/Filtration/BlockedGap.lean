@@ -58,6 +58,7 @@ private noncomputable def blockSpectatorLinearIsometryEquiv (D p : ℕ) :
       (Equiv.arrowCongr (finCongr (by omega : 1 * p = p))
         (Equiv.refl α))).prodCongr (Equiv.refl (Fin D × Fin D)))
 
+omit [DecidableEq α] in
 /-- The blocked tail spectator map intertwines with the original whole-block
 tail spectator map in the common three-block coordinates. -/
 private theorem blockedThreeConfigLinearIsometryEquiv_tailBoundaryMapES
@@ -98,6 +99,7 @@ private theorem blockedThreeConfigLinearIsometryEquiv_tailBoundaryMapES
   have hk := Nat.mod_add_div k.val p
   omega
 
+omit [DecidableEq α] in
 /-- The blocked left spectator map intertwines with the original whole-block
 left spectator map in the common three-block coordinates. -/
 private theorem blockedThreeConfigLinearIsometryEquiv_leftBoundaryMapES
@@ -150,6 +152,7 @@ private theorem blockedThreeConfigLinearIsometryEquiv_leftBoundaryMapES
   simp
   omega
 
+omit [DecidableEq α] in
 /-- The three-block Euclidean boundary map intertwines with the common
 reassociated physical-coordinate isometry. -/
 private theorem blockedThreeConfigLinearIsometryEquiv_groundSpaceMapES
@@ -190,6 +193,7 @@ private theorem map_range_eq_range_of_intertwine {M N P Q : Type*}
   rw [← LinearMap.range_comp, show U ∘ₗ f = g ∘ₗ V.toLinearMap from LinearMap.ext h,
     LinearMap.range_comp_of_range_eq_top _ V.range]
 
+omit [DecidableEq α] in
 /-- The full three-block ground space maps exactly to the original-site ground
 space in the common coordinates. -/
 private theorem map_groundSpace_three_blockTensor_map
@@ -197,10 +201,12 @@ private theorem map_groundSpace_three_blockTensor_map
     ((groundSpace (Kraus.block A p) 3).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
         (blockedThreeConfigLinearIsometryEquiv p).toLinearEquiv.toLinearMap =
       ((groundSpace A (p + p + p)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  classical
   rw [← range_groundSpaceMapES, ← range_groundSpaceMapES]
   exact map_range_eq_range_of_intertwine _ _ _ (LinearEquiv.refl ℂ _)
     (blockedThreeConfigLinearIsometryEquiv_groundSpaceMapES A p)
 
+omit [DecidableEq α] in
 /-- The blocked one-site-prefix tail space maps exactly to the original whole-block
 tail spectator range. -/
 private theorem openChainTailGroundSpaceES_blockTensor_map
@@ -208,11 +214,13 @@ private theorem openChainTailGroundSpaceES_blockTensor_map
     (openChainTailGroundSpaceES (Kraus.block A p) 1 2).map
         (blockedThreeConfigLinearIsometryEquiv p).toLinearEquiv.toLinearMap =
       (reassocTailBoundaryMapES A p p p).range := by
+  classical
   rw [← range_tailBoundaryMapES]
   exact map_range_eq_range_of_intertwine _ _ _
     (blockSpectatorLinearIsometryEquiv D p).toLinearEquiv
     (blockedThreeConfigLinearIsometryEquiv_tailBoundaryMapES A p)
 
+omit [DecidableEq α] in
 /-- The blocked one-site-suffix left space maps exactly to the original
 whole-block left spectator range. -/
 private theorem openChainLeftGroundSpaceES_blockTensor_map
@@ -220,11 +228,13 @@ private theorem openChainLeftGroundSpaceES_blockTensor_map
     (openChainLeftGroundSpaceES (Kraus.block A p) 2).map
         (blockedThreeConfigLinearIsometryEquiv p).toLinearEquiv.toLinearMap =
       (leftBoundaryMapES A (p + p) p).range := by
+  classical
   rw [← range_leftBoundaryMapES_one]
   exact map_range_eq_range_of_intertwine _ _ _
     (blockSpectatorLinearIsometryEquiv D p).toLinearEquiv
     (blockedThreeConfigLinearIsometryEquiv_leftBoundaryMapES A p)
 
+omit [DecidableEq α] in
 /-- The whole-block C3-prime projector defect on three consecutive blocks is the
 three-site open-chain projector defect of the blocked tensor.
 
@@ -242,6 +252,7 @@ theorem blockTensor_threeSite_openChain_defect_norm_eq
             (leftBoundaryMapES A (p + p) p).range.starProjection -
           ((groundSpace A (p + p + p)).map (WithLp.linearEquiv 2 ℂ
               _).symm.toLinearMap).starProjection‖ := by
+  classical
   let U := blockedThreeConfigLinearIsometryEquiv (α := α) p
   let T := openChainTailGroundSpaceES (Kraus.block A p) 1 2
   let L := openChainLeftGroundSpaceES (Kraus.block A p) 2

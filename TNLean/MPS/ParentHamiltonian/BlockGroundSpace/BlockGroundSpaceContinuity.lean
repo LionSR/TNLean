@@ -53,6 +53,7 @@ noncomputable def blockGroundSpaceMapES
             (c • Matrix.of (fun a b => v ⟨j, b, a⟩))) = _
           simp only [map_smul, Finset.smul_sum, RingHom.id_apply] })
 
+omit [DecidableEq α] in
 @[simp]
 theorem blockGroundSpaceMapES_apply
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (L : ℕ)
@@ -62,6 +63,7 @@ theorem blockGroundSpaceMapES_apply
       ∑ j, (groundSpaceMap (A j) L (Matrix.of fun a b => v ⟨j, b, a⟩)) σ := by
   simp [blockGroundSpaceMapES, Finset.sum_apply]
 
+omit [DecidableEq α] in
 /-- The diagonal-block boundary map depends continuously on the block tensors.
 Source: arXiv:1010.3732, Appendix A, lines 2575--2578. -/
 theorem continuous_blockGroundSpaceMapES_family
@@ -69,6 +71,7 @@ theorem continuous_blockGroundSpaceMapES_family
     (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hA : ∀ j, Continuous fun x => A x j) (L : ℕ) :
     Continuous fun x => blockGroundSpaceMapES (A x) L := by
+  classical
   apply continuous_clm_apply.2
   refine fun v => (EuclideanSpace.equiv (Fin L → α) ℂ).symm.continuous.comp ?_
   change Continuous fun x => ∑ j,
@@ -77,12 +80,14 @@ theorem continuous_blockGroundSpaceMapES_family
   exact continuous_pi fun σ => ((continuous_evalWord_family (fun x => A x j) (hA j)
     (List.ofFn σ)).matrix_mul continuous_const).matrix_trace
 
+omit [DecidableEq α] in
 /-- Simultaneous spanning by length-\(L\) words makes the diagonal-block
 boundary map injective. Source: PGVWC07, Theorem 12, proof lines 1430--1434. -/
 theorem blockGroundSpaceMapES_injective_of_wordTupleSpanTop
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) {L : ℕ}
     (hSpan : WordTupleSpanTop A L) :
     Function.Injective (blockGroundSpaceMapES A L) := by
+  classical
   refine (injective_iff_map_eq_zero (blockGroundSpaceMapES A L)).2 fun v hv => ?_
   have htrace (σ : (Fin L → α)) :
       (∑ j, Matrix.trace (Matrix.of (fun a b => v ⟨j, b, a⟩) *
@@ -96,12 +101,14 @@ theorem blockGroundSpaceMapES_injective_of_wordTupleSpanTop
     (fun j => Matrix.of fun a b => v ⟨j, b, a⟩) htrace
   exact PiLp.ext fun ⟨j, b, a⟩ => congrArg (fun X => X a b) (hzero j)
 
+omit [DecidableEq α] in
 /-- The range of the joint boundary map is the sum of the block local spaces.
 Source: PGVWC07, Theorem 12, proof lines 1430--1434. -/
 theorem range_blockGroundSpaceMapES
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (L : ℕ) :
     (blockGroundSpaceMapES A L).range = ⨆ j, ((groundSpace (A j) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap) := by
+  classical
   apply le_antisymm
   · rintro ψ ⟨v, rfl⟩
     change (WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm
@@ -126,6 +133,7 @@ theorem range_blockGroundSpaceMapES
       simp [Y, Pi.single_eq_of_ne hkj]
     · simp
 
+omit [DecidableEq α] in
 /-- The orthogonal projection onto the sum of the block local spaces is
 continuous when the simultaneous word span is full at that length.
 Source: arXiv:1010.3732, Appendix A, lines 2575--2578. -/
@@ -136,6 +144,7 @@ theorem continuous_iSup_map_groundSpace_starProjection_family
     (hSpan : ∀ x, WordTupleSpanTop (A x) L) :
     Continuous fun x => (⨆ j, ((groundSpace (A x j) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap)).starProjection := by
+  classical
   have hInj (x : X) := blockGroundSpaceMapES_injective_of_wordTupleSpanTop (A x) (hSpan x)
   have hProj := ContinuousLinearMap.continuous_injectiveRangeProjector
     (fun x => blockGroundSpaceMapES (A x) L)
@@ -143,6 +152,7 @@ theorem continuous_iSup_map_groundSpace_starProjection_family
   simpa only [ContinuousLinearMap.injectiveRangeProjector_eq_starProjection,
     range_blockGroundSpaceMapES] using hProj
 
+omit [DecidableEq α] in
 /-- Nonzero weights do not affect continuity of the local projection of a
 block sum. Only the block tensors need to vary continuously.
 Source: arXiv:1010.3732, Appendix A, lines 2575--2578. -/
@@ -154,10 +164,12 @@ theorem continuous_map_groundSpace_toTensorFromBlocks_starProjection_family
     Continuous fun x =>
       (((groundSpace (toTensorFromBlocks (μ := μ x) (A x)) L).map (WithLp.linearEquiv 2
           ℂ _).symm.toLinearMap)).starProjection := by
+  classical
   have hEq (x : X) := map_groundSpace_toTensorFromBlocks_eq_iSup (μ x) (A x) (hμ x) L
   simpa only [hEq] using
     continuous_iSup_map_groundSpace_starProjection_family A hA L hSpan
 
+omit [DecidableEq α] in
 /-- At a fixed injective window, the overlap \(\|P_{G_L^i}P_{G_L^j}\|\)
 between two block local spaces depends continuously on the tensor family.
 Source: arXiv:1010.3732, Appendix A, lines 2510--2533. -/
@@ -168,10 +180,12 @@ theorem continuous_norm_map_groundSpace_overlap_family
     (hInj : ∀ x j, Kraus.IsNBlkInjective (A x j) L) (i j : Fin r) :
     Continuous fun x => ‖((groundSpace (A x i) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).starProjection.comp
-      ((groundSpace (A x j) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).starProjection‖ :=
-  ((continuous_map_groundSpace_starProjection_family (fun x => A x i) (hA i) L
-    (fun x => hInj x i)).clm_comp
-      (continuous_map_groundSpace_starProjection_family (fun x => A x j) (hA j) L
-        (fun x => hInj x j))).norm
+      ((groundSpace (A x j) L).map
+        (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).starProjection‖ := by
+  classical
+  exact ((continuous_map_groundSpace_starProjection_family (fun x => A x i) (hA i) L
+      (fun x => hInj x i)).clm_comp
+        (continuous_map_groundSpace_starProjection_family (fun x => A x j) (hA j) L
+          (fun x => hInj x j))).norm
 
 end MPSTensor

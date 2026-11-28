@@ -53,6 +53,7 @@ noncomputable def blockGroundSpaceMap
   LinearMap.lsum ℂ (fun j => Matrix (Fin (dim j)) (Fin (dim j)) ℂ) ℂ
     (fun j => groundSpaceMap (A j) L)
 
+omit [DecidableEq α] [Fintype α] in
 /-- The joint boundary map is the sum of the individual block boundary maps.
 Source: arXiv:1010.3732, Appendix A, lines 2499–2503 and 2575–2578. -/
 @[simp]
@@ -62,11 +63,14 @@ theorem blockGroundSpaceMap_apply
     blockGroundSpaceMap A L X = ∑ j, groundSpaceMap (A j) L (X j) := by
   simp [blockGroundSpaceMap, LinearMap.lsum_apply]
 
+omit [DecidableEq α] [Fintype α] in
 /-- The joint boundary map has the sum of the block ground spaces as its range.
 Source: arXiv:1010.3732, Appendix A, lines 2499–2503 and 2575–2578. -/
-theorem range_blockGroundSpaceMap
+theorem range_blockGroundSpaceMap [Finite α]
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (L : ℕ) :
     (blockGroundSpaceMap A L).range = ⨆ j, groundSpace (A j) L := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   apply le_antisymm
   · rintro ψ ⟨X, rfl⟩
     rw [blockGroundSpaceMap_apply]
@@ -78,11 +82,14 @@ theorem range_blockGroundSpaceMap
       (fun j => Matrix (Fin (dim j)) (Fin (dim j)) ℂ) ℂ
       (fun j => groundSpaceMap (A j) L) j X
 
+omit [DecidableEq α] [Fintype α] in
 /-- A full simultaneous word span separates all diagonal virtual boundaries by trace pairing.
 Source: arXiv:1010.3732, Appendix A, lines 2499–2503 and 2575–2578. -/
-theorem blockGroundSpaceMap_injective_of_wordTupleSpanTop
+theorem blockGroundSpaceMap_injective_of_wordTupleSpanTop [Finite α]
     {A : (j : Fin r) → MPTensor α (Fin (dim j))} {L : ℕ}
     (hSpan : WordTupleSpanTop A L) : Function.Injective (blockGroundSpaceMap A L) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   refine (injective_iff_map_eq_zero _).mpr ?_
   intro Δ hΔ
   apply funext
@@ -94,6 +101,7 @@ theorem blockGroundSpaceMap_injective_of_wordTupleSpanTop
   simp_rw [Matrix.trace_mul_comm (Δ _) (Kraus.evalWord _ _)]
   exact hw
 
+omit [DecidableEq α] in
 /-- At a common simultaneous injectivity length, the projector onto the sum of the block ground
 spaces is continuous.
 Source: arXiv:1010.3732, Appendix A, lines 2499–2503 and 2575–2578. -/
@@ -104,12 +112,14 @@ theorem continuous_iSup_map_groundSpace_starProjection_of_injective_family
     (hInj : ∀ x, Function.Injective (blockGroundSpaceMapES (A x) L)) :
     Continuous fun x => (⨆ j, ((groundSpace (A x j) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap)).starProjection := by
+  classical
   have hT := continuous_blockGroundSpaceMapES_family A hA L
   have hP := ContinuousLinearMap.continuous_injectiveRangeProjector
     (fun x => blockGroundSpaceMapES (A x) L) hT hInj
   simpa only [ContinuousLinearMap.injectiveRangeProjector_eq_starProjection,
     range_blockGroundSpaceMapES] using hP
 
+omit [DecidableEq α] in
 /-- The ground-space projector of a weighted block sum is continuous when the block family is
 continuous and simultaneously injective. Nonzero weights need not vary continuously.
 Source: arXiv:1010.3732, Appendix A, lines 2499–2503 and 2575–2578. -/
@@ -122,6 +132,7 @@ theorem continuous_map_groundSpace_toTensorFromBlocks_starProjection_of_injectiv
     Continuous fun x =>
       (((groundSpace (toTensorFromBlocks (μ := μ x) (A x)) L).map (WithLp.linearEquiv 2
           ℂ _).symm.toLinearMap)).starProjection := by
+  classical
   simpa only [map_groundSpace_toTensorFromBlocks_eq_iSup _ _ (hμ _) L] using
     continuous_iSup_map_groundSpace_starProjection_of_injective_family A hA L hInj
 
@@ -170,6 +181,7 @@ theorem continuous_hamiltonian_parentRingInteraction_toTensorFromBlocks_family
     (continuous_map_groundSpace_toTensorFromBlocks_starProjection_of_injective_family
       A hA μ hμ L hInj)
 
+omit [DecidableEq α] in
 /-- Injectivity of the joint boundary map at a fixed length is an open condition on a continuous
 block family.
 Source: arXiv:1010.3732, Appendix A, lines 2499–2503 and 2575–2578. -/
@@ -177,16 +189,19 @@ theorem isOpen_setOf_blockGroundSpaceMapES_injective_family
     {X : Type*} [TopologicalSpace X]
     (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hA : ∀ j, Continuous fun x => A x j) (L : ℕ) :
-    IsOpen {x | Function.Injective (blockGroundSpaceMapES (A x) L)} :=
-  ContinuousLinearMap.isOpen_injective.preimage
-    (continuous_blockGroundSpaceMapES_family A hA L)
+    IsOpen {x | Function.Injective (blockGroundSpaceMapES (A x) L)} := by
+  classical
+  exact ContinuousLinearMap.isOpen_injective.preimage
+      (continuous_blockGroundSpaceMapES_family A hA L)
 
+omit [DecidableEq α] in
 /-- Hilbert coordinates preserve injectivity of the joint boundary map.
 Source: arXiv:1010.3732, Appendix A, lines 2499–2503 and 2575–2578. -/
 theorem blockGroundSpaceMapES_injective_iff
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (L : ℕ) :
     Function.Injective (blockGroundSpaceMapES A L) ↔
       Function.Injective (blockGroundSpaceMap A L) := by
+  classical
   have hEq (v) : blockGroundSpaceMapES A L v =
       (WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm
         (blockGroundSpaceMap A L (blockBoundaryEquiv v)) := by

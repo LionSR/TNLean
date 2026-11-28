@@ -32,10 +32,12 @@ namespace MPSTensor
 /-- Evaluation of a fixed virtual word varies continuously with the tensor
 letters. -/
 theorem continuous_evalWord_family
-    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Finite α] {D : ℕ}
     (A : X → MPTensor α (Fin D)) (hA : Continuous A)
     (w : List α) :
     Continuous fun x => Kraus.evalWord (A x) w := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   induction w with
   | nil => simpa only [Kraus.evalWord_nil] using
       (continuous_const : Continuous fun _ : X => (1 : Matrix (Fin D) (Fin D) ℂ))
@@ -46,9 +48,10 @@ theorem continuous_evalWord_family
 /-- The Hilbert-space boundary map on a fixed window is continuous as an
 operator-norm-valued function of a continuous tensor family. -/
 theorem continuous_groundSpaceMapES_family
-    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] {D : ℕ}
     (A : X → MPTensor α (Fin D)) (hA : Continuous A) (L : ℕ) :
     Continuous fun x => groundSpaceMapES (A x) L := by
+  classical
   apply ContinuousLinearMap.continuous_of_euclideanSingle
   rintro ⟨b, a⟩
   let e := EuclideanSpace.equiv (Fin L → α) ℂ
@@ -72,11 +75,12 @@ open scoped Matrix.Norms.Frobenius in
 at one fixed length, the orthogonal projector onto that local ground space
 varies continuously. This is a finite-window statement. -/
 theorem continuous_map_groundSpace_starProjection_family
-    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] {D : ℕ}
     (A : X → MPTensor α (Fin D)) (hA : Continuous A) (L : ℕ)
     (hInj : ∀ x, Kraus.IsNBlkInjective (A x) L) :
     Continuous fun x => ((groundSpace (A x) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).starProjection := by
+  classical
   have hT := continuous_groundSpaceMapES_family A hA L
   have hTinj (x : X) : Function.Injective (groundSpaceMapES (A x) L) :=
     (WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm.injective.comp
@@ -98,8 +102,9 @@ theorem continuous_map_groundSpace_starProjection_family
 
 /-- A matrix placed along an injection of sites depends continuously on the matrix. -/
 private theorem continuous_placeAlong {V W : Type*} [Fintype V] [DecidableEq V] [Fintype W]
-    {α : Type*} [Fintype α] [DecidableEq α] (w : W ↪ V) : Continuous
+    {α : Type*} [Finite α] [DecidableEq α] (w : W ↪ V) : Continuous
         (ManyBody.placeAlong (X := fun _ : V ↦ α) w) := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   exact (ManyBody.placeAlongHom (X := fun _ : V ↦ α) w).toAlgHom.toLinearMap
     |>.continuous_of_finiteDimensional

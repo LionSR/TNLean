@@ -69,12 +69,14 @@ abbrev NonwrappingStart (L N : ℕ) :=
 
 /-! ### Dimension of the open-boundary ground space -/
 
+omit [DecidableEq α] [Fintype α] in
 /-- The canonical \(\ell^2\) realization of the local ground space has dimension
 \(D^2\) under block injectivity at length \(L\). -/
-theorem map_groundSpace_finrank_eq_of_isNBlkInjective {A : MPTensor α (Fin D)} {L : ℕ}
+theorem map_groundSpace_finrank_eq_of_isNBlkInjective [Finite α] {A : MPTensor α (Fin D)} {L : ℕ}
     (hInj : Kraus.IsNBlkInjective A L) :
     Module.finrank ℂ ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap) = D ^ 2 := by
+  have : Fintype α := Fintype.ofFinite α
   rw [LinearEquiv.finrank_map_eq]
   exact groundSpace_finrank_eq_of_isNBlkInjective hInj
 
@@ -88,6 +90,7 @@ section ChainInteraction
 
 open scoped Matrix MatrixOrder
 
+omit [DecidableEq α] [Fintype α] in
 private theorem contiguousCfg_chainWindow {L N a : ℕ} (h : a + L ≤ N) (ω : (Fin L → α))
     (σ : (Fin N → α)) (u : Fin L) : contiguousCfg a L ω σ (ManyBody.chainWindow a h u) = ω u := by
   unfold contiguousCfg
@@ -95,6 +98,7 @@ private theorem contiguousCfg_chainWindow {L N a : ℕ} (h : a + L ≤ N) (ω : 
     (ManyBody.chainWindow a h u).val < a + L by simp)]
   exact congrArg ω (Fin.ext (by simp))
 
+omit [DecidableEq α] [Fintype α] in
 private theorem contiguousCfg_of_forall_chainWindow_ne {L N a : ℕ} (h : a + L ≤ N)
     (ω : (Fin L → α)) (σ : (Fin N → α)) {v : Fin N} (hv : ∀ u, ManyBody.chainWindow a h u ≠ v) :
     contiguousCfg a L ω σ v = σ v := by
@@ -103,6 +107,7 @@ private theorem contiguousCfg_of_forall_chainWindow_ne {L N a : ℕ} (h : a + L 
   rintro ⟨h₁, h₂⟩
   exact hv ⟨v.val - a, by omega⟩ (Fin.ext (by simp only [ManyBody.val_chainWindow]; omega))
 
+omit [DecidableEq α] [Fintype α] in
 private theorem contiguousCfg_contiguousCfg {L N a : ℕ} (ω ω' : (Fin L → α)) (τ : (Fin N → α)) :
     contiguousCfg a L ω' (contiguousCfg a L ω τ) = contiguousCfg a L ω' τ := by
   funext k
