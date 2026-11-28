@@ -147,9 +147,9 @@ private theorem extractWindow_replaceWindow_of_cyclic_windows_disjoint {N L : �
 
 private theorem replaceWindow_commute_of_cyclic_windows_disjoint {N L : ℕ}
     (hLN : L ≤ N) {i j : Fin N} (hij : CyclicWindowsDisjoint L i j)
-    (σ : (Fin N → α)) (α β : (Fin L → α)) :
-    replaceWindow L hLN j (replaceWindow L hLN i σ α) β =
-      replaceWindow L hLN i (replaceWindow L hLN j σ β) α := by
+    (σ : (Fin N → α)) (ω β : (Fin L → α)) :
+    replaceWindow L hLN j (replaceWindow L hLN i σ ω) β =
+      replaceWindow L hLN i (replaceWindow L hLN j σ β) ω := by
   funext k
   by_cases hi : ((k.val + N - i.val) % N < L)
   · have hnotj : ¬ ((k.val + N - j.val) % N < L) := fun hj => hij k hi hj
