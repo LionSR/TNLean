@@ -122,15 +122,18 @@ def uncleFiveConfigEquiv (p r q s t : ℕ) :
     (Fin p → α) × ((Fin r → α) × ((Fin q → α) × ((Fin s → α) × (Fin t → α)))) ≃
       (Fin (p + r + q + s + t) → α) := by
   let e₁ :=
-      (Equiv.prodAssoc (Fin p → α) (Fin r → α) ((Fin q → α) × ((Fin s → α) × (Fin t → α)))).symm
-  let e₂ := (Fin.appendEquiv p r).prodCongr
+      (Equiv.prodAssoc (Fin p → α) (Fin r → α)
+        ((Fin q → α) × ((Fin s → α) × (Fin t → α)))).symm
+  let e₂ := (Fin.appendEquiv (α := α) p r).prodCongr
     (Equiv.refl ((Fin q → α) × ((Fin s → α) × (Fin t → α))))
-  let e₃ := (Equiv.prodAssoc (Fin (p + r) → α) (Fin q → α) ((Fin s → α) × (Fin t → α))).symm
-  let e₄ := (Fin.appendEquiv (p + r) q).prodCongr (Equiv.refl ((Fin s → α) × (Fin t → α)))
+  let e₃ :=
+    (Equiv.prodAssoc (Fin (p + r) → α) (Fin q → α) ((Fin s → α) × (Fin t → α))).symm
+  let e₄ := (Fin.appendEquiv (α := α) (p + r) q).prodCongr
+    (Equiv.refl ((Fin s → α) × (Fin t → α)))
   let e₅ := (Equiv.prodAssoc (Fin (p + r + q) → α) (Fin s → α) (Fin t → α)).symm
-  let e₆ := (Fin.appendEquiv (p + r + q) s).prodCongr (Equiv.refl (Fin t → α))
+  let e₆ := (Fin.appendEquiv (α := α) (p + r + q) s).prodCongr (Equiv.refl (Fin t → α))
   exact e₁.trans (e₂.trans (e₃.trans (e₄.trans (e₅.trans (e₆.trans
-    (Fin.appendEquiv (p + r + q + s) t))))))
+    (Fin.appendEquiv (α := α) (p + r + q + s) t))))))
 
 /-- The five-segment configuration equivalence is left-associated concatenation.
 Source: arXiv:1210.6613, the physical word ordering in phiN-def. -/

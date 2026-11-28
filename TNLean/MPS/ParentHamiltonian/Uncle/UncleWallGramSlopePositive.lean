@@ -115,7 +115,7 @@ theorem exists_uncleWall_adjoint_annihilator (B : MPTensor α (Fin b))
   have hnot : ¬ Function.Injective f := by
     intro hf
     have hdim := LinearMap.finrank_le_finrank_of_injective hf
-    have hle : d ≤ b * b := by
+    have hle : Fintype.card α ≤ b * b := by
       simpa [Module.finrank_fintype_fun_eq_card, Module.finrank_matrix] using hdim
     exact (Nat.not_le_of_gt hd) hle
   obtain ⟨x, y, hxy, hne⟩ := Function.not_injective_iff.mp hnot
