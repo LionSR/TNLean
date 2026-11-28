@@ -83,9 +83,9 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
 \end{proof}
 
 \begin{lemma}[Blocking transfer]\label{lem:blocking_transfer}
-    \lean{Kraus.wordSpan_block}
     \leanok
-    \uses{def:word_span,def:blocked_tensor,lem:isNBlkInjective_iff_blockTensor_isInjective}
+    \uses{def:word_span,def:blocked_tensor,lem:isNBlkInjective_iff_blockTensor_isInjective,
+        lem:word_span_le_blockTensor}
     If the blocked tensor $A^{[L]}$ satisfies
     $S_n(A^{[L]})=\MN{D}$, then $S_{nL}(A)=\MN{D}$.
     In particular, $A$ is $L$-block injective if and only if $A^{[L]}$ is
