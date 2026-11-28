@@ -31,28 +31,33 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
+omit [DecidableEq α] in
 /-- The full FNW boundary range lies in the left-overlap range. -/
 private theorem fnwBoundaryRange_le_leftOverlapRange
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ) :
     weighted_matrix_instances ρ hρ in
     fnwBoundaryRange ρ hρ A ((ℓ + m) + r) ≤
       LinearMap.range (fnwLeftOverlapMap ρ hρ A ℓ m r) := by
+  classical
   weighted_matrix_instances ρ hρ
   rintro x ⟨B, rfl⟩
   exact ⟨fnwLeftFullGroundFamily A r B,
     fnwLeftOverlapMap_fullGroundFamily ρ hρ A ℓ m r B⟩
 
+omit [DecidableEq α] in
 /-- The full FNW boundary range lies in the right-overlap range. -/
 private theorem fnwBoundaryRange_le_rightOverlapRange
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ) :
     weighted_matrix_instances ρ hρ in
     fnwBoundaryRange ρ hρ A ((ℓ + m) + r) ≤
       LinearMap.range (fnwRightOverlapMap ρ hρ A ℓ m r) := by
+  classical
   weighted_matrix_instances ρ hρ
   rintro x ⟨B, rfl⟩
   exact ⟨fnwRightFullGroundFamily A ℓ B,
     fnwRightOverlapMap_fullGroundFamily ρ hρ A ℓ m r B⟩
 
+omit [DecidableEq α] in
 /-- The source-coordinate form of the FNW relative projector defect. The
 coefficient is kept as the separate linear and quadratic contributions from
 Lemma 6.2. -/
@@ -69,6 +74,7 @@ private theorem norm_fnwOverlapRange_projector_defect_le [NeZero D]
           fnwLowerBoundaryConstant ρ hρ A m +
         fnwMixingQuantity ρ hρ A htr m ^ 2 /
           fnwLowerBoundaryConstant ρ hρ A m := by
+  classical
   weighted_matrix_instances ρ hρ
   let U := LinearMap.range (fnwLeftOverlapMap ρ hρ A ℓ m r)
   let V := LinearMap.range (fnwRightOverlapMap ρ hρ A ℓ m r)
@@ -147,6 +153,7 @@ private noncomputable def fnwGlobalPhysicalReverseES (ℓ m r : ℕ) :
   LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
     (fnwGlobalPhysicalReverseConfigEquiv ℓ m r)
 
+omit [DecidableEq α] in
 private theorem fnwGlobalPhysicalReverseES_apply_append
     (ℓ m r : ℕ) (ψ : EuclideanSpace ℂ (Fin ((ℓ + m) + r) → α))
     (μr : (Fin r → α)) (μm : (Fin m → α)) (μℓ : (Fin ℓ → α)) :
@@ -172,6 +179,7 @@ private theorem euclideanSpace_threeBlock_ext
   obtain ⟨⟨μr, μm⟩, μℓ⟩ := (fnwThreeBlockConfigEquiv r m ℓ).symm σ
   exact h μr μm μℓ
 
+omit [DecidableEq α] in
 /-- Global physical reversal carries the left FNW overlap range to the
 reassociated tail boundary range. -/
 private theorem fnwGlobalPhysicalReverseES_map_leftOverlapRange
@@ -180,6 +188,7 @@ private theorem fnwGlobalPhysicalReverseES_map_leftOverlapRange
     (LinearMap.range (fnwLeftOverlapMap ρ hρ A ℓ m r)).map
         (fnwGlobalPhysicalReverseES ℓ m r).toLinearEquiv.toLinearMap =
       (reassocTailBoundaryMapES A r m ℓ).range := by
+  classical
   weighted_matrix_instances ρ hρ
   ext x
   constructor
@@ -249,6 +258,7 @@ private theorem leftBoundaryMapES_apply_threeBlock
   exact leftBoundaryMap_append A (r + m) ℓ
     (boundaryFamilyEquiv (D := D) ((Fin ℓ → α)) y) (Fin.append μr μm) μℓ
 
+omit [DecidableEq α] in
 /-- Global physical reversal carries the right FNW overlap range to the left
 boundary range in whole-increment coordinates. -/
 private theorem fnwGlobalPhysicalReverseES_map_rightOverlapRange
@@ -257,6 +267,7 @@ private theorem fnwGlobalPhysicalReverseES_map_rightOverlapRange
     (LinearMap.range (fnwRightOverlapMap ρ hρ A ℓ m r)).map
         (fnwGlobalPhysicalReverseES ℓ m r).toLinearEquiv.toLinearMap =
       (leftBoundaryMapES A (r + m) ℓ).range := by
+  classical
   weighted_matrix_instances ρ hρ
   ext x
   constructor
@@ -309,6 +320,7 @@ private theorem fnwGlobalPhysicalReverseES_map_rightOverlapRange
       (boundaryFamilyEquiv (D := D) ((Fin ℓ → α)) z μℓ)
       (Kraus.evalWord A (List.ofFn μr) * Kraus.evalWord A (List.ofFn μm))
 
+omit [DecidableEq α] in
 /-- Global physical reversal sends a full FNW boundary vector to the
 corresponding full-ground-space vector. -/
 private theorem fnwGlobalPhysicalReverseES_fnwBoundaryMapCLM
@@ -318,6 +330,7 @@ private theorem fnwGlobalPhysicalReverseES_fnwBoundaryMapCLM
         (fnwBoundaryMapCLM ρ hρ A ((ℓ + m) + r) B) =
       groundSpaceMapES A (r + m + ℓ)
         (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) B) := by
+  classical
   let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
   apply euclideanSpace_threeBlock_ext r m ℓ
   intro μr μm μℓ
@@ -334,6 +347,7 @@ private theorem fnwGlobalPhysicalReverseES_fnwBoundaryMapCLM
     ((Kraus.evalWord A (List.ofFn μr) * Kraus.evalWord A (List.ofFn μm)) *
       Kraus.evalWord A (List.ofFn μℓ))
 
+omit [DecidableEq α] in
 /-- Global physical reversal carries the full FNW boundary range to the
 full ground space. -/
 private theorem fnwGlobalPhysicalReverseES_map_boundaryRange
@@ -342,6 +356,7 @@ private theorem fnwGlobalPhysicalReverseES_map_boundaryRange
     (fnwBoundaryRange ρ hρ A ((ℓ + m) + r)).map
         (fnwGlobalPhysicalReverseES ℓ m r).toLinearEquiv.toLinearMap =
       ((groundSpace A (r + m + ℓ)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  classical
   let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
   ext x
   constructor
@@ -367,6 +382,7 @@ private theorem fnwGlobalPhysicalReverseES_map_boundaryRange
     rw [LinearEquiv.apply_symm_apply]
     exact hB
 
+omit [DecidableEq α] in
 /-- The source-coordinate projector defect and the whole-increment
 defect have equal operator norm under global physical reversal. -/
 private theorem norm_fnwOverlapRange_projector_defect_eq_wholeIncrement
@@ -379,6 +395,7 @@ private theorem norm_fnwOverlapRange_projector_defect_eq_wholeIncrement
           (leftBoundaryMapES A (r + m) ℓ).range.starProjection -
         ((groundSpace A (r + m + ℓ)).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap).starProjection‖ := by
+  classical
   weighted_matrix_instances ρ hρ
   let E := fnwGlobalPhysicalReverseES (α := α) ℓ m r
   let U := LinearMap.range (fnwLeftOverlapMap ρ hρ A ℓ m r)

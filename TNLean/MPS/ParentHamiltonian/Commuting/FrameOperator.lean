@@ -61,13 +61,16 @@ section Sums
 
 variable {M : Type*} [AddCommMonoid M]
 
+omit [DecidableEq α] in
 /-- A sum over two-site configurations is a double sum over the two letters. -/
 theorem sum_cfg_two (f : (Fin 2 → α) → M) : ∑ σ, f σ = ∑ a, ∑ b, f ![a, b] := by
   rw [← (finTwoArrowEquiv α).symm.sum_comp, Fintype.sum_prod_type]
   rfl
 
+omit [DecidableEq α] in
 /-- A sum over three-site configurations is a triple sum over the three letters. -/
 theorem sum_cfg_three (f : (Fin 3 → α) → M) : ∑ σ, f σ = ∑ a, ∑ b, ∑ c, f ![a, b, c] := by
+  classical
   rw [← (Fin.consEquiv fun _ : Fin 3 => α).sum_comp, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [sum_cfg_two]
@@ -82,6 +85,7 @@ noncomputable def groundSpaceMapAdjoint (A : MPTensor α (Fin D)) (n : ℕ) :
     NSiteSpace α n →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
   ∑ τ : (Fin n → α), (LinearMap.proj τ).smulRight (Kraus.evalWord A (List.ofFn τ))ᴴ
 
+omit [DecidableEq α] in
 theorem groundSpaceMapAdjoint_apply (A : MPTensor α (Fin D)) (n : ℕ) (ψ : NSiteSpace α n) :
     groundSpaceMapAdjoint A n ψ = ∑ τ, ψ τ • (Kraus.evalWord A (List.ofFn τ))ᴴ := by
   simp [groundSpaceMapAdjoint]
@@ -95,10 +99,12 @@ noncomputable def groundSpaceFrame (A : MPTensor α (Fin D)) (n : ℕ) :
     Module.End ℂ (NSiteSpace α n) :=
   groundSpaceMap A n ∘ₗ groundSpaceMapAdjoint A n
 
+omit [DecidableEq α] in
 theorem groundSpaceFrame_apply (A : MPTensor α (Fin D)) (n : ℕ) (ψ : NSiteSpace α n)
     (σ : (Fin n → α)) :
     groundSpaceFrame A n ψ σ = ∑ τ, ψ τ *
       Matrix.trace (Kraus.evalWord A (List.ofFn σ) * (Kraus.evalWord A (List.ofFn τ))ᴴ) := by
+  classical
   simp [groundSpaceFrame, groundSpaceMapAdjoint_apply, Matrix.mul_sum, Matrix.trace_sum]
 
 /-- The matrix of \(\Gamma_n \Gamma_n^\dagger\) is Hermitian. -/
@@ -110,6 +116,7 @@ theorem groundSpaceFrame_isHermitian (A : MPTensor α (Fin D)) (n : ℕ) :
     Pi.single_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
 
+omit [DecidableEq α] in
 /-- If \(\Gamma_n \Gamma_n^\dagger \Gamma_n = c \Gamma_n\) with \(c \neq 0\), then
 \(c^{-1} \Gamma_n \Gamma_n^\dagger\) is idempotent. -/
 theorem isIdempotentElem_smul_groundSpaceFrame {A : MPTensor α (Fin D)} {n : ℕ} {c : ℂ}
@@ -124,6 +131,7 @@ theorem isIdempotentElem_smul_groundSpaceFrame {A : MPTensor α (Fin D)} {n : �
   rw [IsIdempotentElem, smul_mul_smul_comm, h', smul_smul, mul_assoc, inv_mul_cancel₀ hc,
     mul_one]
 
+omit [DecidableEq α] in
 /-- If \(\Gamma_n \Gamma_n^\dagger \Gamma_n = c \Gamma_n\) with \(c \neq 0\), then the range of
 \(\Gamma_n \Gamma_n^\dagger\) is the local ground space \(G_n(A)\). -/
 theorem range_groundSpaceFrame {A : MPTensor α (Fin D)} {n : ℕ} {c : ℂ} (hc : c ≠ 0)
@@ -138,6 +146,7 @@ theorem range_groundSpaceFrame {A : MPTensor α (Fin D)} {n : ℕ} {c : ℂ} (hc
   rw [map_smul, groundSpaceFrame, LinearMap.comp_apply, hX, smul_smul, inv_mul_cancel₀ hc,
     one_smul]
 
+omit [DecidableEq α] in
 /-- If \(\Gamma_n \Gamma_n^\dagger \Gamma_n = c \Gamma_n\) with \(c > 0\), then
 \(c^{-1} \Gamma_n \Gamma_n^\dagger\) is the orthogonal projector onto the local ground space, so
 the parent interaction \(1 - \Pi_{G_n(A)}\) is \(1 - c^{-1} \Gamma_n \Gamma_n^\dagger\). -/
@@ -188,52 +197,65 @@ theorem parentInteraction_eq_one_sub_smul_groundSpaceFrame {A : MPTensor α (Fin
 
 /-! ### Three sites -/
 
+omit [DecidableEq α] [Fintype α] in
 /-- The lift to the first pair of sites is linear. -/
-theorem leftPairLift_smul (k : ℂ) (Q : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
+theorem leftPairLift_smul [Finite α] (k : ℂ) (Q : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
     leftPairLift (k • Q) = k • leftPairLift Q := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   ext ψ σ
   simp
 
+omit [DecidableEq α] [Fintype α] in
 /-- The lift to the second pair of sites is linear. -/
-theorem rightPairLift_smul (k : ℂ) (Q : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
+theorem rightPairLift_smul [Finite α] (k : ℂ) (Q : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
     rightPairLift (k • Q) = k • rightPairLift Q := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   ext ψ σ
   simp
 
+omit [DecidableEq α] [Fintype α] in
 /-- Replacing the first pair of sites of \((s_0, s_1, s_2)\). -/
 @[simp] theorem replaceAXCfg_vecCons (s₀ s₁ s₂ a b : α) :
     replaceAXCfg ![s₀, s₁, s₂] ![a, b] = ![a, b, s₂] := by
   funext k
   fin_cases k <;> rfl
 
+omit [DecidableEq α] [Fintype α] in
 /-- Replacing the second pair of sites of \((s_0, s_1, s_2)\). -/
 @[simp] theorem replaceXBCfg_vecCons (s₀ s₁ s₂ a b : α) :
     replaceXBCfg ![s₀, s₁, s₂] ![a, b] = ![s₀, a, b] := by
   funext k
   fin_cases k <;> rfl
 
+omit [DecidableEq α] [Fintype α] in
 /-- The first pair of sites of \((s_0, s_1, s_2)\). -/
 @[simp] theorem axPairCfg_vecCons (s₀ s₁ s₂ : α) :
     axPairCfg ![s₀, s₁, s₂] = ![s₀, s₁] := by
   funext k
   fin_cases k <;> rfl
 
+omit [DecidableEq α] [Fintype α] in
 /-- The second pair of sites of \((s_0, s_1, s_2)\). -/
 @[simp] theorem xbPairCfg_vecCons (s₀ s₁ s₂ : α) :
     xbPairCfg ![s₀, s₁, s₂] = ![s₁, s₂] := by
   funext k
   fin_cases k <;> rfl
 
+omit [DecidableEq α] [Fintype α] in
 /-- The word of a two-letter configuration. -/
 theorem evalWord_ofFn_two (A : MPTensor α (Fin D)) (a b : α) :
     Kraus.evalWord A (List.ofFn ![a, b]) = A a * A b := by
   simp [List.ofFn_succ]
 
+omit [DecidableEq α] [Fintype α] in
 /-- The word of a three-letter configuration. -/
 theorem evalWord_ofFn_three (A : MPTensor α (Fin D)) (a b c : α) :
     Kraus.evalWord A (List.ofFn ![a, b, c]) = A a * A b * A c := by
   simp [List.ofFn_succ, Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- The product of the lift of \(\Gamma_2 \Gamma_2^\dagger\) to the first pair of sites with its
 lift to the second pair has the matrix \(\sum_b t_b t'_b\), with
 \(t_b = \operatorname{tr}[A^{s_0} A^{s_1} (A^{w_0} A^b)^\dagger]\) and
@@ -247,6 +269,7 @@ theorem leftPairLift_mul_rightPairLift_groundSpaceFrame (A : MPTensor α (Fin D)
         c * Matrix.trace (A s₀ * A s₁ * A s₂ * (A w₀ * A w₁ * A w₂)ᴴ)) :
     leftPairLift (groundSpaceFrame A 2) * rightPairLift (groundSpaceFrame A 2) =
       c • groundSpaceFrame A 3 := by
+  classical
   refine LinearMap.ext fun ψ => funext fun σ => ?_
   rw [Matrix.eq_vecCons_fin_three σ]
   simp only [Module.End.mul_apply, leftPairLift_apply, rightPairLift_apply, groundSpaceFrame_apply,
@@ -262,6 +285,7 @@ theorem leftPairLift_mul_rightPairLift_groundSpaceFrame (A : MPTensor α (Fin D)
   rw [mul_left_comm, ← h, Finset.mul_sum]
   exact Finset.sum_congr rfl fun b _ => by ring
 
+omit [DecidableEq α] in
 /-- The product of the lift of \(\Gamma_2 \Gamma_2^\dagger\) to the second pair of sites with its
 lift to the first pair has the matrix \(\sum_b t_b t'_b\), with
 \(t_b = \operatorname{tr}[A^{s_0} A^b (A^{w_0} A^{w_1})^\dagger]\) and
@@ -275,6 +299,7 @@ theorem rightPairLift_mul_leftPairLift_groundSpaceFrame (A : MPTensor α (Fin D)
         c * Matrix.trace (A s₀ * A s₁ * A s₂ * (A w₀ * A w₁ * A w₂)ᴴ)) :
     rightPairLift (groundSpaceFrame A 2) * leftPairLift (groundSpaceFrame A 2) =
       c • groundSpaceFrame A 3 := by
+  classical
   refine LinearMap.ext fun ψ => funext fun σ => ?_
   rw [Matrix.eq_vecCons_fin_three σ]
   simp only [Module.End.mul_apply, leftPairLift_apply, rightPairLift_apply, groundSpaceFrame_apply,

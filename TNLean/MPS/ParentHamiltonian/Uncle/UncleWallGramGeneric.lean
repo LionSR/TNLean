@@ -125,7 +125,7 @@ theorem uncleWallSlopeQuadratic_zero_measure [NeZero a] [NeZero b]
   let : SecondCountableTopology (α → Matrix (Fin a) (Fin b) ℂ) :=
     wallFamily_secondCountableTopology a b
   let hBorel : BorelSpace (α → Matrix (Fin a) (Fin b) ℂ) :=
-    wallFamily_borelSpace d a b
+    wallFamily_borelSpace (α := α) a b
   have hset : {R | uncleWallSlopeQuadratic A B ρ hSpect R = 0} =
       ((uncleWallSlopeQuadratic A B ρ hSpect).radical :
         Set (α → Matrix (Fin a) (Fin b) ℂ)) := by
@@ -188,20 +188,20 @@ theorem uncleWallNormSlope_pair_ae_pos [NeZero a] [NeZero b]
       0 < uncleWallNormSlope B A P.2 ρB := by
   let : SecondCountableTopology (α → Matrix (Fin a) (Fin b) ℂ) :=
     wallFamily_secondCountableTopology a b
-  let : BorelSpace (α → Matrix (Fin a) (Fin b) ℂ) := wallFamily_borelSpace d a b
+  let : BorelSpace (α → Matrix (Fin a) (Fin b) ℂ) := wallFamily_borelSpace (α := α) a b
   let : SecondCountableTopology (α → Matrix (Fin b) (Fin a) ℂ) :=
     wallFamily_secondCountableTopology b a
   let : BorelSpace (α → Matrix (Fin b) (Fin a) ℂ) := wallFamily_borelSpace d b a
   let hBorel : BorelSpace ((α → Matrix (Fin a) (Fin b) ℂ) ×
       (α → Matrix (Fin b) (Fin a) ℂ)) := Prod.borelSpace
-  have hdim : (a + b) * (a + b) ≤ d := by
+  have hdim : (a + b) * (a + b) ≤ Fintype.card α := by
     have h := finrank_le_of_span_eq_top hPert.span_eq_top
     simpa [Module.finrank_matrix] using h
   have ha : 0 < a := Nat.pos_of_ne_zero (NeZero.ne a)
   have hb : 0 < b := Nat.pos_of_ne_zero (NeZero.ne b)
-  have hdA : a * a < d :=
+  have hdA : a * a < Fintype.card α :=
     lt_of_lt_of_le (Nat.mul_self_lt_mul_self (show a < a + b by omega)) hdim
-  have hdB : b * b < d :=
+  have hdB : b * b < Fintype.card α :=
     lt_of_lt_of_le (Nat.mul_self_lt_mul_self (show b < a + b by omega)) hdim
   let Q₁ := uncleWallSlopeQuadratic A B ρA hAB
   let Q₂ := uncleWallSlopeQuadratic B A ρB hBA

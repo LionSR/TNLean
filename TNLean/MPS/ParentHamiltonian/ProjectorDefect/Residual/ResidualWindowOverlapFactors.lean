@@ -52,6 +52,7 @@ noncomputable def residualWindowRightOverlapFactorES
       (residualWindowRightVirtualMapES (D := E) B K)).comp
       (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
         (Equiv.prodComm (Fin r → α) (Fin E × Fin E))).toContinuousLinearMap)
+omit [DecidableEq α] in
 /-- The left overlap factor has matrix fibers given by the correlated tail. -/
 theorem boundaryFamilyEquiv_residualWindowLeftOverlapFactorES_apply
     (A : MPTensor α (Fin D)) (V : Matrix (Fin D) (Fin E) ℂ) (K r : ℕ)
@@ -62,6 +63,7 @@ theorem boundaryFamilyEquiv_residualWindowLeftOverlapFactorES_apply
         Vᴴ * Kraus.evalWord A (List.ofFn τ) * rectangularBoundaryFamilyFiberₗ u x := by
   ext i j
   rfl
+omit [DecidableEq α] in
 /-- The right overlap factor has matrix fibers given by prefix-word multiplication. -/
 theorem boundaryFamilyEquiv_residualWindowRightOverlapFactorES_apply
     (B : MPTensor (Fin L → α) (Fin E)) (K r : ℕ)
@@ -72,6 +74,7 @@ theorem boundaryFamilyEquiv_residualWindowRightOverlapFactorES_apply
         boundaryFamilyEquiv (Fin r → α) y τ * Kraus.evalWord B (List.ofFn u) := by
   ext i j
   rfl
+omit [DecidableEq α] in
 /-- Isometric coordinate rearrangement and a finite direct sum preserve the
 correlated-tail norm bound, uniformly in the exterior prefix. -/
 theorem norm_residualWindowLeftOverlapFactorES_le
@@ -88,6 +91,7 @@ theorem norm_residualWindowLeftOverlapFactorES_le
   exact (ContinuousLinearMap.le_opNorm _ x).trans
     (mul_le_mul_of_nonneg_right (ContinuousLinearMap.norm_rightFiberwiseMap_le _)
       (norm_nonneg x))
+omit [DecidableEq α] in
 /-- Isometric coordinate rearrangement and a finite direct sum preserve the
 prefix-word norm bound, uniformly in the original tail. -/
 theorem norm_residualWindowRightOverlapFactorES_le
@@ -106,6 +110,7 @@ theorem norm_residualWindowRightOverlapFactorES_le
   exact (ContinuousLinearMap.le_opNorm _ (R x)).trans
     (mul_le_mul_of_nonneg_right (ContinuousLinearMap.norm_rightFiberwiseMap_le _)
       (norm_nonneg (R x)))
+omit [DecidableEq α] in
 /-- The centered mixed Gram factors through the common-prefix Gram defect.
 This is the direct-sum form of Nachtergaele, arXiv:cond-mat/9410110,
 Lemma commutation (ii), lines 2442--2531. -/
@@ -128,6 +133,7 @@ theorem residualWindow_centeredMixedGram_eq_overlapFactors [NeZero E]
         ((boundaryFiberwiseMap ((Fin K → Fin L → α) × (Fin r → α))
           (groundSpaceGram B M - Kinf)).comp
             (residualWindowRightOverlapFactorES B K r)) := by
+  classical
   dsimp only
   refine ContinuousLinearMap.ext fun y => ?_
   apply ext_inner_left ℂ
@@ -138,6 +144,7 @@ theorem residualWindow_centeredMixedGram_eq_overlapFactors [NeZero E]
   simp only [Fintype.sum_prod_type, boundaryFamilyFiber_eq_frobeniusEquivEuclidean,
     boundaryFamilyEquiv_residualWindowLeftOverlapFactorES_apply,
     boundaryFamilyEquiv_residualWindowRightOverlapFactorES_apply]
+omit [DecidableEq α] in
 /-- The common-prefix Gram defect controls the centered mixed Gram, with
 constants given only by the tail and prefix virtual maps.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Lemma commutation (ii),
@@ -159,6 +166,7 @@ theorem norm_residualWindow_centeredMixedGram_le [NeZero E]
         (Iinf.comp ((correlatedTailMapES A V r).adjoint.comp Kleft)))))‖ ≤
       ‖correlatedTailMapES A V r‖ * ‖residualWindowRightVirtualMapES (D := E) B K‖ *
         ‖groundSpaceGram B M - Kinf‖ := by
+  classical
   dsimp only
   rw [residualWindow_centeredMixedGram_eq_overlapFactors A B V ρ hρ Q hQ K M r hGram]
   refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_

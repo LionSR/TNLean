@@ -54,18 +54,17 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- A positive block-injectivity length over nonzero virtual dimension forces the
 physical alphabet to be nonempty. -/
-private theorem neZero_d_of_isNBlkInjective [NeZero D]
+private theorem nonempty_of_isNBlkInjective [NeZero D]
     {A : MPTensor α (Fin D)} {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) :
-    NeZero d := by
+    Nonempty α := by
   by_contra h
-  simp only [not_neZero] at h
-  subst h
+  rw [not_nonempty_iff] at h
   have hempty :
-      Set.range (fun σ : Fin L₀ → Fin 0 => Kraus.evalWord A (List.ofFn σ)) = ∅ := by
+      Set.range (fun σ : Fin L₀ → α => Kraus.evalWord A (List.ofFn σ)) = ∅ := by
     ext M
     constructor
     · rintro ⟨σ, _⟩
-      exact (σ ⟨0, hL₀⟩).elim0
+      exact isEmptyElim (σ ⟨0, hL₀⟩)
     · intro hM
       cases hM
   rw [Kraus.IsNBlkInjective, Kraus.wordSpan, hempty, Submodule.span_empty] at hInj
@@ -84,9 +83,8 @@ theorem contiguous_mem_groundSpace_of_isNBlkInjective
     (hwindow : ∀ (s : ℕ) (hs : s + (L₀ + 1) ≤ N) (τ : Fin N → α),
       contiguousRestrictₗ s (L₀ + 1) hs τ ψ ∈ groundSpace A (L₀ + 1)) :
     ψ ∈ groundSpace A N := by
-  have : NeZero d := neZero_d_of_isNBlkInjective hInj hL₀
-  have hd : 0 < d := Nat.pos_of_ne_zero (NeZero.ne d)
-  let τ₀ : Fin N → α := fun _ => ⟨0, hd⟩
+  have : Nonempty α := nonempty_of_isNBlkInjective hInj hL₀
+  let τ₀ : Fin N → α := fun _ => Classical.arbitrary α
   have claim : ∀ K : ℕ, ∀ (s : ℕ) (hs : s + (K + L₀ + 1) ≤ N)
       (τ : Fin N → α),
       contiguousRestrictₗ s (K + L₀ + 1) hs τ ψ ∈ groundSpace A (K + L₀ + 1) := by
@@ -448,8 +446,8 @@ theorem chainGroundSpace_le_mpvSubmodule_of_isNBlkInjective_of_wrapped_witness_c
     chainGroundSpace_le_groundSpace_of_isNBlkInjective hInj hL₀ (by omega : 0 < N) hL hLN hψ
   rw [groundSpace, LinearMap.mem_range] at hψGS
   obtain ⟨X, hX⟩ := hψGS
-  have : NeZero d := neZero_d_of_isNBlkInjective hInj hL₀
-  let η : α := ⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩
+  have : Nonempty α := nonempty_of_isNBlkInjective hInj hL₀
+  let η : α := Classical.arbitrary α
   obtain ⟨Ywrap, Ymirror, hWrap, hMirror⟩ :=
     chainGroundSpace_wrapped_boundary_compatibilities_of_isNBlkInjective
       (A := A) hInj hL₀ hN hL hLN hψ hX.symm

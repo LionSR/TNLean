@@ -34,7 +34,7 @@ theorem hamiltonian_restrict_parentChainInteraction_conj_cyclicActiveBlock
     (A : MPTensor α (Fin D)) {R W N n : ℕ} (hR : 0 < R) (hRW : R ≤ W)
     (hWn : W ≤ n) (hnN : n ≤ N) :
     let s : Fin N := ⟨n - W, by omega⟩
-    let U := cyclicActiveBlockConfigLinearIsometryEquiv d W (by omega : W ≤ N) s
+    let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W (by omega : W ≤ N) s
     U.toLinearEquiv.toLinearMap.comp
       ((Matrix.toEuclideanLin
           ((parentChainInteraction A R N).restrict fun i ↦ n - W ≤ i.val ∧ i.val + R ≤
@@ -46,7 +46,7 @@ theorem hamiltonian_restrict_parentChainInteraction_conj_cyclicActiveBlock
   classical
   dsimp only
   let s : Fin N := ⟨n - W, by omega⟩
-  let U := cyclicActiveBlockConfigLinearIsometryEquiv d W (by omega : W ≤ N) s
+  let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W (by omega : W ≤ N) s
   apply LinearMap.ext
   intro x
   rw [ManyBody.Interaction.hamiltonian_restrict,

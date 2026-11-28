@@ -40,6 +40,7 @@ noncomputable def fnwBoundaryRange
   let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
   exact LinearMap.range (fnwBoundaryMapCLM ρ hρ A N).toLinearMap
 
+omit [DecidableEq α] in
 /-- Testing a left overlap vector orthogonal to the full boundary range against
 one special full-ground family gives the unconverted dual estimate for its
 aggregate. -/
@@ -54,6 +55,7 @@ theorem norm_inner_fnwLeftOverlapAggregate_le_familyNorm [NeZero D]
     weighted_matrix_norm_instances ρ hρ in
     ‖inner ℂ (fnwLeftOverlapAggregate ρ A r Φ) B‖ ≤
       fnwMixingQuantity ρ hρ A htr m * ‖Φ‖ * ‖B‖ := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   have hfull :
       inner ℂ (fnwBoundaryMapCLM ρ hρ A ((ℓ + m) + r) B)
@@ -72,6 +74,7 @@ theorem norm_inner_fnwLeftOverlapAggregate_le_familyNorm [NeZero D]
     norm_fnwRightFullGroundFamily ρ hρ A hA, hfull', zero_sub, norm_neg] at hbound
   exact hbound
 
+omit [DecidableEq α] in
 /-- Testing a right overlap vector orthogonal to the full boundary range against
 one special full-ground family gives the unconverted dual estimate for its
 aggregate. -/
@@ -86,6 +89,7 @@ theorem norm_inner_fnwRightOverlapAggregate_le_familyNorm [NeZero D]
     weighted_matrix_norm_instances ρ hρ in
     ‖inner ℂ B (fnwRightOverlapAggregate A ℓ Ψ)‖ ≤
       fnwMixingQuantity ρ hρ A htr m * ‖B‖ * ‖Ψ‖ := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   have hfull :
       inner ℂ (fnwBoundaryMapCLM ρ hρ A ((ℓ + m) + r) B)
@@ -100,6 +104,7 @@ theorem norm_inner_fnwRightOverlapAggregate_le_familyNorm [NeZero D]
     norm_fnwLeftFullGroundFamily ρ hρ A hρfix, hfull, zero_sub, norm_neg] at hbound
   exact hbound
 
+omit [DecidableEq α] in
 /-- Before lower-boundary conversion, the left aggregate norm is controlled by
 \(a(m)\) times its spectator-family norm. -/
 theorem norm_fnwLeftOverlapAggregate_le_familyNorm [NeZero D]
@@ -112,6 +117,7 @@ theorem norm_fnwLeftOverlapAggregate_le_familyNorm [NeZero D]
     weighted_matrix_norm_instances ρ hρ in
     ‖fnwLeftOverlapAggregate ρ A r Φ‖ ≤
       fnwMixingQuantity ρ hρ A htr m * ‖Φ‖ := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   have hdual := norm_inner_fnwLeftOverlapAggregate_le_familyNorm
     ρ hρ htr A hA hρfix ℓ m r Φ horth (fnwLeftOverlapAggregate ρ A r Φ)
@@ -139,6 +145,7 @@ theorem norm_fnwLeftOverlapAggregate_le_familyNorm [NeZero D]
       (norm_nonneg Φ)
   · exact le_of_mul_le_mul_right hdual' hpos
 
+omit [DecidableEq α] in
 /-- Before lower-boundary conversion, the right aggregate norm is controlled by
 \(a(m)\) times its spectator-family norm. -/
 theorem norm_fnwRightOverlapAggregate_le_familyNorm [NeZero D]
@@ -151,6 +158,7 @@ theorem norm_fnwRightOverlapAggregate_le_familyNorm [NeZero D]
     weighted_matrix_norm_instances ρ hρ in
     ‖fnwRightOverlapAggregate A ℓ Ψ‖ ≤
       fnwMixingQuantity ρ hρ A htr m * ‖Ψ‖ := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   have hdual := norm_inner_fnwRightOverlapAggregate_le_familyNorm
     ρ hρ htr A hA hρfix ℓ m r Ψ horth (fnwRightOverlapAggregate A ℓ Ψ)
@@ -184,6 +192,7 @@ theorem norm_fnwRightOverlapAggregate_le_familyNorm [NeZero D]
       (norm_nonneg Ψ)
   · exact le_of_mul_le_mul_right hdual' hpos
 
+omit [DecidableEq α] in
 /-- The sharp left aggregate estimate uses only the one-sided square-root lower
 bound for the corresponding left overlap map. -/
 theorem norm_fnwLeftOverlapAggregate_le_div_sqrt_lowerBoundary [NeZero D]
@@ -199,6 +208,7 @@ theorem norm_fnwLeftOverlapAggregate_le_div_sqrt_lowerBoundary [NeZero D]
       (fnwMixingQuantity ρ hρ A htr m /
         Real.sqrt (fnwLowerBoundaryConstant ρ hρ A m)) *
         ‖fnwLeftOverlapMap ρ hρ A ℓ m r Φ‖ := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   let a := fnwMixingQuantity ρ hρ A htr m
   let c := fnwLowerBoundaryConstant ρ hρ A m
@@ -217,6 +227,7 @@ theorem norm_fnwLeftOverlapAggregate_le_div_sqrt_lowerBoundary [NeZero D]
     _ ≤ (a / s) * ‖fnwLeftOverlapMap ρ hρ A ℓ m r Φ‖ :=
       mul_le_mul_of_nonneg_left hfamily (div_nonneg ha hs.le)
 
+omit [DecidableEq α] in
 /-- The sharp right aggregate estimate uses only the one-sided square-root lower
 bound for the corresponding right overlap map. -/
 theorem norm_fnwRightOverlapAggregate_le_div_sqrt_lowerBoundary [NeZero D]
@@ -232,6 +243,7 @@ theorem norm_fnwRightOverlapAggregate_le_div_sqrt_lowerBoundary [NeZero D]
       (fnwMixingQuantity ρ hρ A htr m /
         Real.sqrt (fnwLowerBoundaryConstant ρ hρ A m)) *
         ‖fnwRightOverlapMap ρ hρ A ℓ m r Ψ‖ := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   let a := fnwMixingQuantity ρ hρ A htr m
   let c := fnwLowerBoundaryConstant ρ hρ A m
@@ -250,6 +262,7 @@ theorem norm_fnwRightOverlapAggregate_le_div_sqrt_lowerBoundary [NeZero D]
     _ ≤ (a / s) * ‖fnwRightOverlapMap ρ hρ A ℓ m r Ψ‖ :=
       mul_le_mul_of_nonneg_left hfamily (div_nonneg ha hs.le)
 
+omit [DecidableEq α] in
 /-- Orthogonality of both overlap vectors to the full boundary range gives the
 quadratic aggregate pairing coefficient \(a(m)^2/a_-(m)\). -/
 theorem norm_inner_fnwOverlapAggregates_le_sq_div_lowerBoundary [NeZero D]
@@ -270,6 +283,7 @@ theorem norm_inner_fnwOverlapAggregates_le_sq_div_lowerBoundary [NeZero D]
         fnwLowerBoundaryConstant ρ hρ A m) *
         ‖fnwLeftOverlapMap ρ hρ A ℓ m r Φ‖ *
         ‖fnwRightOverlapMap ρ hρ A ℓ m r Ψ‖ := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   let a := fnwMixingQuantity ρ hρ A htr m
   let c := fnwLowerBoundaryConstant ρ hρ A m
@@ -296,6 +310,7 @@ theorem norm_inner_fnwOverlapAggregates_le_sq_div_lowerBoundary [NeZero D]
       rw [← hsquare, ← div_pow]
       ring
 
+omit [DecidableEq α] in
 /-- The linear equation (6.5) contribution and the quadratic aggregate
 contribution combine with the unfactored coefficient
 \(a(m)/a_-(m)+a(m)^2/a_-(m)\). -/
@@ -319,6 +334,7 @@ theorem norm_inner_fnwOverlapMaps_le_linear_add_quadratic [NeZero D]
           fnwLowerBoundaryConstant ρ hρ A m) *
         ‖fnwLeftOverlapMap ρ hρ A ℓ m r Φ‖ *
         ‖fnwRightOverlapMap ρ hρ A ℓ m r Ψ‖ := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   let x := fnwLeftOverlapMap ρ hρ A ℓ m r Φ
   let y := fnwRightOverlapMap ρ hρ A ℓ m r Ψ

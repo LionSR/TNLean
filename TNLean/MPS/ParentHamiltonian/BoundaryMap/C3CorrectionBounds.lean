@@ -215,6 +215,7 @@ theorem leftFiniteGramCancellation_eq_groundSpaceMapES_adjoint
     ← ContinuousLinearMap.adjoint_comp,
     leftBoundaryMapES_comp_leftVirtualMapES]
 
+omit [DecidableEq α] in
 /-- Exact factorization of the tail finite-Gram correction.  Both exterior
 pseudoinverse factors remain adjacent to their boundary maps. -/
 theorem c3TailFiniteGramCorrectionES_eq_factored [NeZero D]
@@ -245,6 +246,7 @@ theorem c3TailFiniteGramCorrectionES_eq_factored [NeZero D]
     A (K + l) 1 hLocalLeft]
   simp only [ContinuousLinearMap.comp_assoc]
 
+omit [DecidableEq α] in
 /-- Exact factorization of the full inverse-Gram correction using the
 right-oriented resolvent identity. -/
 theorem c3FullInverseGramCorrectionES_eq_factored [NeZero D]
@@ -277,6 +279,7 @@ theorem c3FullInverseGramCorrectionES_eq_factored [NeZero D]
     A (K + l) 1 hLocalLeft]
   simp only [ContinuousLinearMap.comp_assoc]
 
+omit [DecidableEq α] in
 /-- Exact factorization of the left finite-Gram correction.  The inverse Gram
 of the left spectator boundary map stays adjacent to its adjoint. -/
 theorem c3LeftFiniteGramCorrectionES_eq_factored [NeZero D]
@@ -312,6 +315,7 @@ theorem c3LeftFiniteGramCorrectionES_eq_factored [NeZero D]
   rw [boundaryFiberwiseMap_sub]
   simp only [ContinuousLinearMap.comp_assoc]
 
+omit [DecidableEq α] in
 /-- The tail spectator pseudoinverse factor is controlled by the inverse
 finite Gram, with no spectator-cardinality factor. -/
 theorem norm_tailBoundaryMapES_comp_inverseGram_le_sqrt
@@ -327,6 +331,7 @@ theorem norm_tailBoundaryMapES_comp_inverseGram_le_sqrt
   rw [inverseGram_tailBoundaryMapES_eq_fiberwise_inverseGram A K L h]
   exact norm_boundaryFiberwiseMap_le _ _
 
+omit [DecidableEq α] in
 /-- The adjoint-side left spectator pseudoinverse factor is controlled by the
 inverse finite Gram, with no spectator-cardinality factor. -/
 theorem norm_inverseGram_comp_leftBoundaryMapES_adjoint_le_sqrt

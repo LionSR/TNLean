@@ -34,6 +34,7 @@ open scoped Matrix InnerProductSpace Matrix.Norms.Frobenius
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D E L : ℕ}
 
+omit [DecidableEq α] in
 /-- The right window Gram is the finite direct sum, over the blocked prefix,
 of the correlated residual Gram. This exact identity includes empty
 configuration sets and zero lengths. Source: the boundary contraction in
@@ -72,6 +73,7 @@ theorem residualWindowRightMapES_adjoint_comp_self
       (Vᴴ * Kraus.evalWord A (List.ofFn τ) * rectangularBoundaryFamilyFiberₗ u x))⟫_ℂ
   simp only [Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- The left window Gram is the finite direct sum, over the original tail,
 of the ordinary blocked-prefix Gram at length \(K+M\).
 Source: Nachtergaele, arXiv:cond-mat/9410110, Lemma commutation (ii). -/
@@ -100,27 +102,32 @@ theorem residualWindowLeftMapES_adjoint_comp_self
       boundaryFamilyEquiv (Fin r → α) x τ)⟫_ℂ
   simp only [List.ofFn_fin_append, Kraus.evalWord_append]
 
+omit [DecidableEq α] in
 /-- Prefix spectators do not increase the norm of the residual boundary map.
 The bound is uniform in the prefix length and includes zero lengths. -/
 theorem norm_residualWindowRightMapES_le
     (A : MPTensor α (Fin D)) (B : MPTensor (Fin L → α) (Fin E))
     (V : Matrix (Fin D) (Fin E) ℂ) (K M r : ℕ) :
     ‖residualWindowRightMapES A B V K M r‖ ≤ ‖blockedResidualBoundaryMapES A L B V M r‖ := by
+  classical
   refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
   rw [sq, ← ContinuousLinearMap.norm_adjoint_comp_self, sq,
     ← ContinuousLinearMap.norm_adjoint_comp_self, residualWindowRightMapES_adjoint_comp_self]
   exact ContinuousLinearMap.norm_rightFiberwiseMap_le _
 
+omit [DecidableEq α] in
 /-- Original-tail spectators do not increase the norm of the aligned boundary
 map. The bound is uniform in the tail length and includes zero lengths. -/
 theorem norm_residualWindowLeftMapES_le
     (B : MPTensor (Fin L → α) (Fin E)) (K M r : ℕ) :
     ‖residualWindowLeftMapES B K M r‖ ≤ ‖groundSpaceMapES B (K + M)‖ := by
+  classical
   refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
   rw [sq, ← ContinuousLinearMap.norm_adjoint_comp_self, sq,
     ← ContinuousLinearMap.norm_adjoint_comp_self, residualWindowLeftMapES_adjoint_comp_self]
   exact norm_boundaryFiberwiseMap_le _ _
 
+omit [DecidableEq α] in
 /-- The full residual window contraction factors through the left window
 by the correlated tail map, as an equality of operators. No injectivity
 or normalization is required. Source: DCCSP17, arXiv:1708.00029,
@@ -134,6 +141,7 @@ theorem residualWindowLeftMapES_comp_correlatedTailMapES
   obtain ⟨Y, rfl⟩ := (Matrix.frobeniusEquivEuclidean (Fin D) (Fin E)).surjective x
   exact residualWindowLeftMapES_correlatedTailFamily A B V K M r Y
 
+omit [DecidableEq α] in
 /-- A contractive correlated tail and arbitrary prefix spectators preserve
 the coefficient-one primitive Gram error bound. No factor depends on
 the prefix or original-tail length. Source: the Gram comparison underlying
@@ -148,10 +156,12 @@ theorem norm_residualWindowRightMapES_gram_sub_limit_le
       ContinuousLinearMap.rightFiberwiseMap (S := (Fin K → Fin L → α))
         (residualBoundaryGramLimit A V ρ htr r)‖ ≤
       ‖groundSpaceGram B M - Matrix.gramReshuffle (fixedPointProj ρ htr)‖ := by
+  classical
   rw [residualWindowRightMapES_adjoint_comp_self, ← ContinuousLinearMap.rightFiberwiseMap_sub]
   exact (ContinuousLinearMap.norm_rightFiberwiseMap_le _).trans
     (norm_blockedResidualBoundaryMapES_gram_sub_limit_le A B V ρ htr M r hC)
 
+omit [DecidableEq α] in
 /-- Original-tail spectators preserve the coefficient-one ordinary prefix
 Gram error bound. No primitivity or fixed-point equation is needed for
 this direct-sum inequality. Source: the Gram comparison underlying
@@ -163,9 +173,11 @@ theorem norm_residualWindowLeftMapES_gram_sub_limit_le
         (residualWindowLeftMapES B K M r) -
       boundaryFiberwiseMap (Fin r → α) (Matrix.gramReshuffle (fixedPointProj ρ htr))‖ ≤
       ‖groundSpaceGram B (K + M) - Matrix.gramReshuffle (fixedPointProj ρ htr)‖ := by
+  classical
   rw [residualWindowLeftMapES_adjoint_comp_self, ← boundaryFiberwiseMap_sub]
   exact norm_boundaryFiberwiseMap_le _ _
 
+omit [DecidableEq α] in
 /-- Physical reindexing preserves the full residual window Gram.
 Source: DCCSP17, arXiv:1708.00029, Lemma lem:blocking-arbitrary,
 lines 434--451; this identity supplies the full supported inverse in

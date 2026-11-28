@@ -74,9 +74,9 @@ Source: PGVWC07, Theorem 11, `2blocks.1`, proof lines 1418–1422. -/
 theorem mpv_cyclicActiveBlockConfigEquiv_symm
     (A : MPTensor α (Fin D)) (hLN : L ≤ N) (i : Fin N)
     (σ : (Fin L → α)) (τ : (Fin (N - L) → α)) :
-    mpv A ((cyclicActiveBlockConfigEquiv d L hLN i).symm (σ, τ)) =
+    mpv A ((cyclicActiveBlockConfigEquiv (α := α) L hLN i).symm (σ, τ)) =
       groundSpaceMap A L (Kraus.evalWord A (List.ofFn τ)) σ := by
-  let ω := (cyclicActiveBlockConfigEquiv d L hLN i).symm (σ, τ)
+  let ω := (cyclicActiveBlockConfigEquiv (α := α) L hLN i).symm (σ, τ)
   have hrot : (List.ofFn ω).rotate i.val = List.ofFn σ ++ List.ofFn τ := by
     apply List.ext_getElem
     · simp only [List.length_rotate, List.length_append, List.length_ofFn]
@@ -109,7 +109,7 @@ Source: PGVWC07, Theorem 11, `2blocks.1`, proof lines 1418–1422. -/
 theorem cyclicActiveBlock_mpvState_apply
     (A : MPTensor α (Fin D)) (hLN : L ≤ N) (i : Fin N)
     (σ : (Fin L → α)) (τ : (Fin (N - L) → α)) :
-    cyclicActiveBlockConfigLinearIsometryEquiv d L hLN i (mpvState A N) (σ, τ) =
+    cyclicActiveBlockConfigLinearIsometryEquiv (α := α) L hLN i (mpvState A N) (σ, τ) =
       groundSpaceMap A L (Kraus.evalWord A (List.ofFn τ)) σ := by
   rw [cyclicActiveBlockConfigLinearIsometryEquiv_apply_apply, mpvState_apply,
     mpv_cyclicActiveBlockConfigEquiv_symm]
@@ -163,7 +163,7 @@ theorem weighted_boundary_eq_zero_of_toEuclideanLin_translationInvariant_term_eq
         (groundSpaceMap (A j) L X)) = 0 := by
   have : NeZero N := NeZero.of_pos i.pos
   classical
-  let U := cyclicActiveBlockConfigLinearIsometryEquiv d L hLN i
+  let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) L hLN i
   let e := (WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm
   let T : ((j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ) →ₗ[ℂ]
       MPVSpace α L :=
@@ -223,7 +223,7 @@ theorem toEuclideanLin_translationInvariant_term_smul_mpvState_eq_zero_of_wordTu
       (c j • mpvState (A j) N) = 0 := by
   have : NeZero N := NeZero.of_pos i.pos
   classical
-  let U := cyclicActiveBlockConfigLinearIsometryEquiv d L hLN i
+  let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) L hLN i
   let e := (WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm
   have hEach := weighted_boundary_eq_zero_of_toEuclideanLin_translationInvariant_term_eq_zero
     A c h hLN hSpan i hzero

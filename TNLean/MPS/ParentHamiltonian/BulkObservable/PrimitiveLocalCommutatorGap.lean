@@ -279,7 +279,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.localCommutator_gap_of_open_g
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef)
     (X : Matrix (Fin k → α) (Fin k → α) ℂ) (hR : 0 < R)
     (hcenter : observableInsertionExpectation A ρ X = 0)
-    (ψ : (n : ℕ) → EuclideanSpace ℂ (Cfg d ((n + (R - 1) + k) + (R - 1 + n))))
+    (ψ : (n : ℕ) → EuclideanSpace ℂ ((Fin ((n + (R - 1) + k) + (R - 1 + n)) → α)))
     {γ : ℝ} (hγ : 0 ≤ γ)
     (hKernel : ∀ᶠ n in atTop,
       LinearMap.ker

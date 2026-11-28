@@ -144,7 +144,7 @@ quadratic form whenever the physical dimension exceeds the right-block
 matrix dimension. Source: arXiv:1210.6613, proof of Lemma lowenergystates. -/
 theorem uncleWallSlopeQuadratic_ne_zero_of_bond_sq_lt [NeZero a] [NeZero b]
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
-    (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef) (hd : b * b < d)
+    (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef) (hd : b * b < Fintype.card α)
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
     uncleWallSlopeQuadratic A B ρ hSpect ≠ 0 := by
   obtain ⟨R, _, _, hR⟩ := exists_uncleWallNormSlope_pos A B ρ hρ hd

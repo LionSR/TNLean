@@ -242,14 +242,13 @@ theorem exists_uniform_bond_on_cyclic_ground_sector
     have hDK : D ≤ K := by dsimp [K]; omega
     have hC : mpvState C M = mpvState B M := mpvState_padBond B hDK hM
     exact ⟨C, by rw [hC]; exact (hB M hlong).1, by rw [hC]; exact (hB M hlong).2⟩
-  · have hd : 0 < d := by
+  · have hd : 0 < Fintype.card α := by
       by_contra hd
-      have hd0 : d = 0 := by omega
-      subst d
+      have : IsEmpty α := Fintype.card_eq_zero_iff.mp (by omega)
       apply hψ
       apply PiLp.ext
       intro σ
-      exact Fin.elim0 (σ ⟨0, hM⟩)
+      exact isEmptyElim (σ ⟨0, hM⟩)
     obtain ⟨C, hC⟩ := exists_mpvState_eq_of_cyclic_invariant hM ψ hψ hTI
     have hCK : M * Fintype.card α ^ (M / 2) ≤ K := by
       have hpow : Fintype.card α ^ (M / 2) ≤ Fintype.card α ^ M₀ := Nat.pow_le_pow_right hd

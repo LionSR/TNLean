@@ -140,7 +140,6 @@ noncomputable def bulkObservable {k : ℕ}
   appendObservable (appendObservable (1 : Matrix ((Fin ℓ → α)) ((Fin ℓ → α)) ℂ) X)
     (1 : Matrix (Fin r → α) (Fin r → α) ℂ)
 
-omit [DecidableEq α] in
 /-- The transfer insertion of an interior observable has ordinary transfer
 powers on both sides. Source: Nachtergaele, arXiv:cond-mat/9410110,
 lines 2649--2675. -/

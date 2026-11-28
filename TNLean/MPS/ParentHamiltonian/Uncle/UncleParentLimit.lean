@@ -75,7 +75,7 @@ noncomputable def uncleInteraction {α : Type*} [Fintype α] [DecidableEq α] {a
 
 private theorem toEuclideanLin_submatrix_blockedConfigEquiv_apply {α : Type*} [Fintype α]
     [DecidableEq α] {D : ℕ}
-    (T : MPSTensor (Kraus.blockPhysDim d 2) D) (v : EuclideanSpace ℂ (Fin 2 → α)) :
+    (T : MPTensor (Fin 2 → α) (Fin D)) (v : EuclideanSpace ℂ (Fin 2 → α)) :
     Matrix.toEuclideanLin ((LinearMap.toMatrix' (parentInteraction T 1)).submatrix
         (Kraus.blockConfigEquiv α 1 2).symm (Kraus.blockConfigEquiv α 1 2).symm) v =
       blockedConfigLinearIsometryEquiv 1 2

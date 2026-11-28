@@ -23,14 +23,16 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-! ### Uniqueness theorems -/
 
+omit [DecidableEq α] [Fintype α] in
 /-- On a periodic chain, the injective parent-Hamiltonian ground space
 coincides with \(ℂ V^{(N)}(A)\) when the window size satisfies \(L ≥ 2\).
 
 For injective tensors, the open-chain intersection argument requires only
 a window of at least `2` sites. -/
-theorem chainGroundSpace_eq_mpvSubmodule {A : MPTensor α (Fin D)} [NeZero D]
+theorem chainGroundSpace_eq_mpvSubmodule [Finite α] {A : MPTensor α (Fin D)} [NeZero D]
     (hA : Kraus.IsInjective A) {L N : ℕ} (hN : 2 ≤ N) (hL : 1 < L) (hLN : L ≤ N) :
     chainGroundSpace A L N = mpvSubmodule A N := by
+  have : Fintype α := Fintype.ofFinite α
   have hN0 : 0 < N := by omega
   have : Nonempty α := by
     by_contra h
@@ -89,6 +91,7 @@ theorem chainGroundSpace_eq_mpvSubmodule {A : MPTensor α (Fin D)} [NeZero D]
     obtain ⟨c, rfl⟩ := hψ
     exact Submodule.smul_mem _ c (mpv_mem_chainGroundSpace A L N hN0 hLN)
 
+omit [DecidableEq α] [Fintype α] in
 /-- Reduced cyclic constraints give the two cyclic-window compatibility families
 at the boundary for an open-chain boundary matrix.
 
@@ -98,7 +101,7 @@ periodic-boundary closure-property step expose the boundary matrix \(X\) on the
 two sides of the same length \(N-(L₀+1)\) complement word. This theorem gives
 the local algebraic output needed for the remaining periodic-boundary coordinate comparison
 (arXiv:2011.12127, Section IV.C, lines 2078--2079). -/
-theorem chainGroundSpace_wrapped_boundary_compatibilities_of_isNBlkInjective
+theorem chainGroundSpace_wrapped_boundary_compatibilities_of_isNBlkInjective [Finite α]
     {A : MPTensor α (Fin D)} [NeZero D] {L₀ L N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     (hN : 2 ≤ N) (hL : L₀ < L) (hLN : L ≤ N)
@@ -111,6 +114,7 @@ theorem chainGroundSpace_wrapped_boundary_compatibilities_of_isNBlkInjective
       (∀ (j : α) (τ : Fin N → α),
         X * A j * Kraus.evalWord A (List.ofFn (fun k : Fin (N - (L₀ + 1)) =>
           τ ⟨k.val + 1, by omega⟩)) = A j * Ymirror τ) := by
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
   have hN0 : 0 < M + 1 := by omega
   have hL₀N : L₀ + 1 ≤ M + 1 := by omega

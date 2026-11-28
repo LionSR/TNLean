@@ -120,7 +120,7 @@ theorem hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteract
       γ * (⟪ProjectionGeometry.cyclicWindowSum P m s x, x⟫_ℂ).re ≤
       (⟪ProjectionGeometry.cyclicWindowSum P m s x,
         ProjectionGeometry.cyclicWindowSum P m s x⟫_ℂ).re := by
-    let U := cyclicActiveBlockConfigLinearIsometryEquiv d (m + R - 1) hWN
+    let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) (m + R - 1) hWN
       ((ZMod.finEquiv N).symm s)
     -- Caching this instance is load-bearing: without it, synthesizing
     -- `ContinuousSMul ℂ` on this Euclidean space times out in the statements below.

@@ -191,6 +191,7 @@ theorem inner_c3_centeredVirtualResidual_eq_gramError [NeZero D]
   exact inner_tailBoundaryMapES_adjoint_leftBoundaryMapES_centered
     A K l ρ (ne_of_gt hρ.trace_pos) x y
 
+omit [DecidableEq α] in
 /-- The exact C3 projector defect with the virtual residual replaced by the
 centered telescoping decomposition above.  The tail inverse Gram is the
 fiberwise inverse at length \(l+1\), the left inverse Gram is the fiberwise

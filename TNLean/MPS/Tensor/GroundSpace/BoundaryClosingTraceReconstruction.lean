@@ -37,6 +37,7 @@ lemma that removes an unknown boundary matrix.
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- If every length-\(k\) word product annihilates \(Z\) on the left, and words of
 some longer length \(n\) span the full matrix algebra, then \(Z=0\). -/
 theorem eq_zero_of_evalWord_mul_eq_zero_of_wordSpan_eq_top
@@ -79,16 +80,19 @@ theorem eq_zero_of_evalWord_mul_eq_zero_of_wordSpan_eq_top
     hzero_span 1 (htop ▸ Submodule.mem_top)
   simpa using h1
 
+omit [DecidableEq α] [Fintype α] in
 /-- Block-injective left-annihilation padding variant.
 
 If \(A\) is \(L_0\)-block-injective, then a relation \(A^wZ=0\) for every word
 \(w\) of length \(k\) already forces \(Z=0\) whenever \(k\) is bounded by a
 positive multiple of \(L_0\). -/
-theorem eq_zero_of_evalWord_mul_eq_zero_of_isNBlkInjective_of_le_mul
+theorem eq_zero_of_evalWord_mul_eq_zero_of_isNBlkInjective_of_le_mul [Finite α]
     {A : MPTensor α (Fin D)} {L₀ k q : ℕ} (hInj : Kraus.IsNBlkInjective A L₀)
     (hq : 1 ≤ q) (hkq : k ≤ q * L₀) {Z : Matrix (Fin D) (Fin D) ℂ}
     (hzero : ∀ σ : Fin k → α, Kraus.evalWord A (List.ofFn σ) * Z = 0) :
     Z = 0 := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   exact eq_zero_of_evalWord_mul_eq_zero_of_wordSpan_eq_top
     (A := A) (k := k) (n := q * L₀)
     (Kraus.wordSpan_top_of_mul A hInj q hq)
@@ -100,6 +104,7 @@ section BoundaryClosingTraceReconstruction
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- Left-word cancellation for the second boundary-crossing coordinate comparison.
 
 Let \(Y_{M+1-L_0}(\tau^-_\eta(\mu))\) be the matrix representing the second
@@ -119,7 +124,7 @@ periodic-boundary closure-property sentence in arXiv:2011.12127, Section IV.C,
 lines 2078--2079.
 The remaining reconstruction is documented in
 `docs/paper-gaps/cpgsv21_normal_range_reduction.tex`. -/
-theorem closure_property_mirror_padded_products_of_left_word_products
+theorem closure_property_mirror_padded_products_of_left_word_products [Finite α]
     {A : MPTensor α (Fin D)} {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
     (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
@@ -140,6 +145,8 @@ theorem closure_property_mirror_padded_products_of_left_word_products
           Kraus.evalWord A (List.ofFn σ) =
         Kraus.evalWord A (List.ofFn μ) * A j * X *
           Kraus.evalWord A (List.ofFn σ) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   intro η j σ
   let Z : Matrix (Fin D) (Fin D) ℂ :=
     YAt ⟨M + 1 - L₀, by omega⟩
@@ -157,6 +164,7 @@ theorem closure_property_mirror_padded_products_of_left_word_products
       hInj (by omega) (by omega) hzero
   exact sub_eq_zero.mp hZ
 
+omit [DecidableEq α] [Fintype α] in
 /-- Trace form of the boundary block-window equation.
 
 For \(\psi=\Gamma_{M+1}(X)\), the cyclic-window constraint at the window starting
@@ -170,7 +178,7 @@ for every physical letter \(j\), every length-\(L_0\) word \(\alpha\), and every
 complementary word \(\nu\). This is the trace-rotation part of the
 periodic-boundary inverting-and-growing-back argument in arXiv:2011.12127,
 Section IV.C, lines 2078--2079. -/
-theorem closure_property_boundary_block_window_trace_eq_of_groundSpaceMap
+theorem closure_property_boundary_block_window_trace_eq_of_groundSpaceMap [Finite α]
     {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hL₀ : 0 < L₀) (hM : L₀ < M)
     {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
@@ -183,6 +191,7 @@ theorem closure_property_boundary_block_window_trace_eq_of_groundSpaceMap
         Matrix.trace
             (A j * (X * Kraus.evalWord A (List.ofFn ω) * Kraus.evalWord A (List.ofFn ν))) =
           Matrix.trace (A j * (Kraus.evalWord A (List.ofFn ω) * Y ν)) := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   have hKpos : 0 < M + 1 - (L₀ + 1) := by omega
   let τOfComplement :
@@ -251,6 +260,7 @@ theorem closure_property_boundary_block_window_trace_eq_of_groundSpaceMap
     _ = Matrix.trace (A j * (Kraus.evalWord A (List.ofFn ω) * Y ν)) := by
           simp [Matrix.mul_assoc]
 
+omit [DecidableEq α] [Fintype α] in
 /-- One-site-injective form of the boundary block-window matrix equation.
 
 If the single-site matrices \(A^j\) already span the full matrix algebra, then
@@ -266,7 +276,7 @@ arXiv:2011.12127, Section IV.C, lines 2078--2079, assumes only
 one-site injectivity makes the single-site trace probes separating. The general
 length-\(L_0\) trace-probe reconstruction is still documented in
 `docs/paper-gaps/cpgsv21_normal_range_reduction.tex`. -/
-theorem closure_property_boundary_block_window_equation_of_groundSpaceMap_of_isInjective
+theorem closure_property_boundary_block_window_equation_of_groundSpaceMap_of_isInjective [Finite α]
     {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hA : Kraus.IsInjective A) (hL₀ : 0 < L₀) (hM : L₀ < M)
     {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
@@ -278,6 +288,8 @@ theorem closure_property_boundary_block_window_equation_of_groundSpaceMap_of_isI
       ∀ (ω : Fin L₀ → α) (ν : Fin (M + 1 - (L₀ + 1)) → α),
         X * Kraus.evalWord A (List.ofFn ω) * Kraus.evalWord A (List.ofFn ν) =
           Kraus.evalWord A (List.ofFn ω) * Y ν := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨Y, hTraceOne⟩ :=
     closure_property_boundary_block_window_trace_eq_of_groundSpaceMap
       (A := A) hL₀ hM hψX hLocal
@@ -296,6 +308,7 @@ theorem closure_property_boundary_block_window_equation_of_groundSpaceMap_of_isI
     exact (Matrix.trace_mul_comm Z (A j)).trans hleft
   exact sub_eq_zero.mp hZzero
 
+omit [DecidableEq α] [Fintype α] in
 /-- Length-\(L_0\) trace form of the boundary block-window equation.
 
 Let \(A\) be \(L_0\)-block-injective and let
@@ -325,7 +338,7 @@ The outside-label uniqueness lemma identifies \(Y_M(\rho)\) with \(Y_\nu\), henc
 \[
   X A^\alpha A^\nu=A^\alpha Y_\nu .
 \] -/
-theorem closure_property_boundary_block_window_trace_evalWord_mul_eq_of_groundSpaceMap
+theorem closure_property_boundary_block_window_trace_evalWord_mul_eq_of_groundSpaceMap [Finite α]
     {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ < M)
     {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
@@ -340,6 +353,7 @@ theorem closure_property_boundary_block_window_trace_evalWord_mul_eq_of_groundSp
             (X * Kraus.evalWord A (List.ofFn ω) * Kraus.evalWord A (List.ofFn ν))) =
           Matrix.trace (Kraus.evalWord A (List.ofFn β) *
             (Kraus.evalWord A (List.ofFn ω) * Y ν)) := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   have hKpos : 0 < M + 1 - (L₀ + 1) := by omega
   have hLocalWitness :
@@ -486,6 +500,7 @@ theorem closure_property_boundary_block_window_trace_evalWord_mul_eq_of_groundSp
       _ = Kraus.evalWord A (List.ofFn ω) * Y ν := by rw [hα_eval]
   rw [hMat]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Length-\(L_0\) trace identities imply the boundary block-window matrix equation.
 
 Let \(A\) be \(L_0\)-block-injective. If, for every length-\(L_0\) word
@@ -502,7 +517,7 @@ then block injectivity gives
 This is the trace-separation step needed after the periodic-boundary
 inverting-and-growing-back argument has produced the length-\(L_0\) trace
 identities. -/
-theorem block_window_matrix_equation_of_trace_evalWord_mul_eq_of_isNBlkInjective
+theorem block_window_matrix_equation_of_trace_evalWord_mul_eq_of_isNBlkInjective [Finite α]
     {A : MPTensor α (Fin D)} {L₀ K : ℕ} (hInj : Kraus.IsNBlkInjective A L₀)
     {X : Matrix (Fin D) (Fin D) ℂ}
     (Y : (Fin K → α) → Matrix (Fin D) (Fin D) ℂ)
@@ -515,11 +530,13 @@ theorem block_window_matrix_equation_of_trace_evalWord_mul_eq_of_isNBlkInjective
     ∀ (ω : Fin L₀ → α) (ν : Fin K → α),
       X * Kraus.evalWord A (List.ofFn ω) * Kraus.evalWord A (List.ofFn ν) =
         Kraus.evalWord A (List.ofFn ω) * Y ν := by
+  have : Fintype α := Fintype.ofFinite α
   intro ω ν
   apply groundSpaceMap_injective_of_isNBlkInjective hInj
   ext β
   simpa [groundSpaceMap_apply] using hTrace ω ν β
 
+omit [DecidableEq α] [Fintype α] in
 /-- Boundary matrix identity obtained from the periodic-boundary local
 constraints.
 
@@ -538,7 +555,7 @@ boundary-matrix commutation lemma.
 The proof first obtains the length-\(L_0\) trace identities from the cyclic
 boundary windows. Block injectivity then separates the resulting trace
 pairings, giving the displayed matrix identity. -/
-theorem closure_property_boundary_block_window_equation_of_groundSpaceMap
+theorem closure_property_boundary_block_window_equation_of_groundSpaceMap [Finite α]
     {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ < M)
     {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
@@ -550,6 +567,8 @@ theorem closure_property_boundary_block_window_equation_of_groundSpaceMap
       ∀ (ω : Fin L₀ → α) (ν : Fin (M + 1 - (L₀ + 1)) → α),
         X * Kraus.evalWord A (List.ofFn ω) * Kraus.evalWord A (List.ofFn ν) =
           Kraus.evalWord A (List.ofFn ω) * Y ν := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨Y, hTraceWord⟩ :=
     closure_property_boundary_block_window_trace_evalWord_mul_eq_of_groundSpaceMap
       (A := A) hInj hL₀ hM hψX hLocal

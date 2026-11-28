@@ -73,7 +73,7 @@ private theorem blockedThreeConfigLinearIsometryEquiv_tailBoundaryMapES
   change Matrix.trace (Kraus.evalWord (Kraus.block A p) (List.ofFn _) * _) =
     Matrix.trace (Kraus.evalWord A (List.ofFn _) * _)
   congr 2
-  rw [Kraus.evalWord_block, ← Kraus.ofFn_blockConfigEquiv d 2 p]
+  rw [Kraus.evalWord_block, ← Kraus.ofFn_blockConfigEquiv 2 p]
   congr 1
   congr 1
   · omega
@@ -113,7 +113,7 @@ private theorem blockedThreeConfigLinearIsometryEquiv_leftBoundaryMapES
   change Matrix.trace (Kraus.evalWord (Kraus.block A p) (List.ofFn _) * _) =
     Matrix.trace (Kraus.evalWord A (List.ofFn _) * _)
   congr 2
-  · rw [Kraus.evalWord_block, ← Kraus.ofFn_blockConfigEquiv d 2 p]
+  · rw [Kraus.evalWord_block, ← Kraus.ofFn_blockConfigEquiv 2 p]
     congr 1
     congr 1
     · omega

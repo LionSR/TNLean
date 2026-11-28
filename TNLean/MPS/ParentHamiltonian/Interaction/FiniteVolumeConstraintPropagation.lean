@@ -94,7 +94,7 @@ theorem toEuclideanLin_translationInvariant_term_mpvState_eq_zero_of_map_groundS
     Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant M h).term i)
       (mpvState A M) = 0 := by
   have : NeZero M := NeZero.of_pos i.pos
-  let U := cyclicActiveBlockConfigLinearIsometryEquiv d L hLM i
+  let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) L hLM i
   apply U.injective
   rw [map_zero, cyclicActiveBlock_toEuclideanLin_translationInvariant_term_apply]
   apply PiLp.ext

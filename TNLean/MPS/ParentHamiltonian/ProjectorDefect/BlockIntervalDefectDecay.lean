@@ -56,6 +56,7 @@ open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator
 namespace MPSTensor
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {α : Type*} [Fintype α] [DecidableEq α] {D : ι → ℕ}
 
+omit [DecidableEq α] in
 /-- The physical interval comparison underlying Nachtergaele,
 arXiv:cond-mat/9410110, Lemma `commutation` (ii), lines 2533--2589.
 The matrix bounds the distinct-block ground-space overlaps on the common
@@ -151,6 +152,7 @@ namespace MPSTensor
 
 variable {ι : Type*} [Finite ι] {α : Type*} [Fintype α] [DecidableEq α] {D : ι → ℕ}
 
+omit [DecidableEq α] in
 /-- Uniform decay of the pairwise overlaps and the individual-block errors
 implies uniform decay of the joint projector error. This is the last
 estimate in Nachtergaele, arXiv:cond-mat/9410110, Lemma `commutation` (ii),
@@ -216,6 +218,7 @@ namespace MPSTensor
 variable {ι : Type*} [Finite ι]
     {α : Type*} [Fintype α] [DecidableEq α] {D : ι → ℕ} [∀ i, NeZero (D i)]
 
+omit [DecidableEq α] in
 /-- Uniform decay of the joint interval projector error for inequivalent
 primitive blocks. The block dimensions may differ. The right outer interval
 has positive length, as required in Nachtergaele, arXiv:cond-mat/9410110,
@@ -234,6 +237,7 @@ theorem eventually_iSup_map_groundSpace_projector_defect_le_of_inequivalent
       ‖(⨆ i, ((groundSpace (A i) (K + L + Q)).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap)).starProjection -
         (⨆ i, U i).starProjection.comp (⨆ i, V i).starProjection‖ ≤ η := by
+  classical
   refine eventually_iSup_map_groundSpace_projector_defect_le A ?_ ?_ hη
   · exact fun ε hε ↦ eventually_all.2 fun i ↦ eventually_all.2 fun j ↦
       eventually_all.2 fun hij ↦
@@ -255,6 +259,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
 
+omit [DecidableEq α] in
 /-- The projector error of a weighted direct sum tends uniformly to zero
 in the overlap length. This is the consequence of Nachtergaele,
 arXiv:cond-mat/9410110, Lemma `commutation` (ii), used in condition C3′
@@ -273,6 +278,7 @@ theorem eventually_toTensorFromBlocks_projector_defect_le
           _).symm.toLinearMap).starProjection -
         (leftBoundaryMapES B (K + L) Q).range.starProjection.comp
           (reassocTailBoundaryMapES B K L Q).range.starProjection‖ ≤ η := by
+  classical
   filter_upwards [eventually_iSup_map_groundSpace_projector_defect_le_of_inequivalent
     A ρ hP hρ hDistinct hη] with L hL K Q hQ
   simpa only [map_groundSpace_toTensorFromBlocks_eq_iSup μ A hμ,

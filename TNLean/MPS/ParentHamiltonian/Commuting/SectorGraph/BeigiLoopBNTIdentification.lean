@@ -244,7 +244,7 @@ Wolf, Theorem 6.3.
 -/
 theorem isTransferIdempotent_cast_iff
     {D₁ D₂ : ℕ} (hdim : D₁ = D₂) (A : MPTensor α (Fin D₁)) :
-    IsTransferIdempotent (cast (congr_arg (MPSTensor d) hdim) A) ↔
+    IsTransferIdempotent (cast (congr_arg (fun n => MPTensor α (Fin n)) hdim) A) ↔
       IsTransferIdempotent A := by
   subst D₂
   rfl
@@ -446,10 +446,10 @@ private theorem isTransferIdempotent_of_mpvBlockPhaseEquiv
     IsTransferIdempotent B := by
   obtain ⟨hdim, hGauge⟩ := h.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor hB hC
   have hCastNormal :
-      IsNormalTensor (cast (congr_arg (MPSTensor d) hdim) B) :=
+      IsNormalTensor (cast (congr_arg (fun n => MPTensor α (Fin n)) hdim) B) :=
     (isNormalTensor_cast_iff hdim B).2 hB
   have hCastRFP :
-      IsTransferIdempotent (cast (congr_arg (MPSTensor d) hdim) B) :=
+      IsTransferIdempotent (cast (congr_arg (fun n => MPTensor α (Fin n)) hdim) B) :=
     (gaugePhaseEquiv_symm_same_dim hGauge).isTransferIdempotent hC hCastNormal hCRFP
   exact (isTransferIdempotent_cast_iff hdim B).1 hCastRFP
 
@@ -611,8 +611,8 @@ theorem isTransferIdempotent_basisDirectSum_of_hasNNCPHGroundSpaces
       F.normalizedMinimalLoopTensor_mixedMapLM_eq_zero_of_ne (hLoopOf_ne hjk)
     have hCastZero :
         Kraus.mixedMapLM
-            (cast (congr_arg (MPSTensor d) hdimJ) (P.basis j))
-            (cast (congr_arg (MPSTensor d) hdimK) (P.basis k)) = 0 :=
+            (cast (congr_arg (fun n => MPTensor α (Fin n)) hdimJ) (P.basis j))
+            (cast (congr_arg (fun n => MPTensor α (Fin n)) hdimK) (P.basis k)) = 0 :=
       mixedMapLM_eq_zero_of_gaugePhaseEquiv hGaugeJ hGaugeK hLoopZero
     have hZero : Kraus.mixedMapLM (P.basis j) (P.basis k) = 0 :=
       (mixedMapLM_cast_eq_zero_iff

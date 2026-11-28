@@ -91,7 +91,7 @@ theorem hamiltonian_restrict_parentChainInteraction_gap_of_local_gap
         μ = 0 ∨ (κ : ℂ) ≤ μ := by
   have hConj := hamiltonian_restrict_parentChainInteraction_conj_cyclicActiveBlock A hR hRW hWn hnN
   exact ContinuousLinearMap.forall_hasEigenvalue_of_conj_rightFiberwiseMap
-    (cyclicActiveBlockConfigLinearIsometryEquiv d W (hWn.trans hnN) ⟨n - W, by omega⟩) _
+    (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W (hWn.trans hnN) ⟨n - W, by omega⟩) _
     (Matrix.toEuclideanLin (parentChainInteraction A R W).hamiltonian) hκ
     (Matrix.isPositive_toEuclideanLin_iff.mpr (posSemidef_hamiltonian_parentChainInteraction A R W))
     (by simpa only [LinearEquiv.conj_apply, LinearMap.comp_assoc] using! hConj)
@@ -342,7 +342,7 @@ theorem ker_hamiltonian_restrict_parentChainInteraction_eq_of_local_kernel (A : 
               ((parentChainInteraction A W N).restrict fun i ↦ n - W ≤ i.val ∧ i.val + W ≤
                   n).hamiltonian) := by
   ext v
-  let U := cyclicActiveBlockConfigLinearIsometryEquiv d W (hWn.trans hnN) ⟨n - W, by omega⟩
+  let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W (hWn.trans hnN) ⟨n - W, by omega⟩
   have hconj (T : ℕ) (hT : 0 < T) (hTW : T ≤ W) :
       U (Matrix.toEuclideanLin
           ((parentChainInteraction A T N).restrict fun i ↦ n - W ≤ i.val ∧ i.val + T ≤

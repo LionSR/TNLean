@@ -430,7 +430,6 @@ equation, is proved separately in `TNLean.MPS.RFP.AppendixBChainCommutation`.
 Source: arXiv:1606.00608, lines 543--578 and Definition D.2, lines
 2205--2218. -/
 theorem
-omit in
     AppendixBStructuralData.hasOverlappingTwoSiteCommutation_of_appendixD2_identified_projectors
     {A : MPTensor α (Fin D)} (hStruct : AppendixBStructuralData A)
     {KAXB : Submodule ℂ (NSiteSpace α 3)}

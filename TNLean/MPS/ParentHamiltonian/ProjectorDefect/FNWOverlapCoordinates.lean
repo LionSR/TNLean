@@ -121,6 +121,7 @@ noncomputable def fnwRightOverlapMap
         intro σ
         simp }
 
+omit [DecidableEq α] in
 /-- The left overlap map on an appended configuration evaluates the boundary map
 on the left and middle blocks. -/
 @[simp]
@@ -134,6 +135,7 @@ theorem fnwLeftOverlapMap_apply_append
   weighted_matrix_instances ρ hρ
   simp [fnwLeftOverlapMap]
 
+omit [DecidableEq α] in
 /-- The right overlap map on an appended configuration evaluates the boundary map
 on the middle and right blocks. -/
 @[simp]
@@ -216,6 +218,7 @@ theorem fnwBoundaryMapCLM_append_eq_rightWord
     List.ofFn_fin_append, Kraus.evalWord_append, Matrix.conjTranspose_mul,
     Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- The left overlap map of the special right-spectator family is the full FNW
 boundary vector at the associated total length. -/
 theorem fnwLeftOverlapMap_fullGroundFamily
@@ -223,6 +226,7 @@ theorem fnwLeftOverlapMap_fullGroundFamily
     weighted_matrix_instances ρ hρ in
     fnwLeftOverlapMap ρ hρ A ℓ m r (fnwLeftFullGroundFamily A r B) =
       fnwBoundaryMapCLM ρ hρ A ((ℓ + m) + r) B := by
+  classical
   weighted_matrix_instances ρ hρ
   apply PiLp.ext
   intro σ
@@ -233,6 +237,7 @@ theorem fnwLeftOverlapMap_fullGroundFamily
     fnwBoundaryMap_apply, List.ofFn_fin_append, Kraus.evalWord_append,
     Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- The right overlap map of the special left-spectator family is the same full
 FNW boundary vector, with the total length associated to the three blocks. -/
 theorem fnwRightOverlapMap_fullGroundFamily
@@ -240,6 +245,7 @@ theorem fnwRightOverlapMap_fullGroundFamily
     weighted_matrix_instances ρ hρ in
     fnwRightOverlapMap ρ hρ A ℓ m r (fnwRightFullGroundFamily A ℓ B) =
       fnwBoundaryMapCLM ρ hρ A ((ℓ + m) + r) B := by
+  classical
   weighted_matrix_instances ρ hρ
   apply PiLp.ext
   intro σ
@@ -271,6 +277,7 @@ def fnwRightMiddleBoundary
   Ψ.ofLp p.1 *
     (Kraus.evalWord (fun μ => (A μ)ᴴ) (List.ofFn p.2))ᴴ
 
+omit [DecidableEq α] in
 /-- The physical inner product of the two overlap families decomposes into
 length-\(m\) FNW boundary inner products, one for each pair of spectator
 configurations. -/
@@ -288,6 +295,7 @@ theorem inner_fnwLeftOverlapMap_fnwRightOverlapMap
           (fnwBoundaryMapCLM ρ hρ A m
             (Ψ.ofLp μℓ *
               (Kraus.evalWord (fun μ => (A μ)ᴴ) (List.ofFn μr))ᴴ)) := by
+  classical
   weighted_matrix_instances ρ hρ
   rw [PiLp.inner_apply]
   trans ∑ p : ((Fin ℓ → α) × (Fin m → α)) × (Fin r → α),
@@ -378,6 +386,7 @@ theorem sum_inner_overlapFibers_eq_inner_aggregates
     (Kraus.evalWord (fun μ => (A μ)ᴴ) (List.ofFn μr))
     (Φ.ofLp μr) (Ψ.ofLp μℓ)
 
+omit [DecidableEq α] in
 /-- Subtracting the aggregate pairing leaves the sum of the middle-block
 boundary defects to which equation (5.9) applies termwise. -/
 theorem inner_overlap_sub_inner_aggregates
@@ -395,6 +404,7 @@ theorem inner_overlap_sub_inner_aggregates
             (fnwBoundaryMapCLM ρ hρ A m (fnwRightMiddleBoundary A Ψ p)) -
           inner ℂ (fnwLeftMiddleBoundary A Φ p)
             (fnwRightMiddleBoundary A Ψ p)) := by
+  classical
   weighted_matrix_instances ρ hρ
   rw [inner_fnwLeftOverlapMap_fnwRightOverlapMap,
     ← sum_inner_overlapFibers_eq_inner_aggregates]

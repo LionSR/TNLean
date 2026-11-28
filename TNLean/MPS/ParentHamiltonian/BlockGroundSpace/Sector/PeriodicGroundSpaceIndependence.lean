@@ -76,6 +76,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
+omit [DecidableEq α] in
 /-- Distinct primitive tensors with faithful invariant matrices have
 independent boundary spaces at every sufficiently large length.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Lemma disjoint,
@@ -135,6 +136,7 @@ adjoint sector isometry. Source: arXiv:1708.00029, equation Aoffdiag. -/
       (Matrix.frobeniusEquivEuclidean (Fin D) (Fin E) Y) * Vᴴ) = _
   rw [(Matrix.frobeniusEquivEuclidean (Fin D) (Fin E)).symm_apply_apply]
 
+omit [DecidableEq α] in
 /-- The correlated residual map is an original-chain boundary map at the
 boundary \(YV^\dagger\); neither the original site order nor the boundary trace is
 reversed. Source: arXiv:1708.00029, Lemma bdcf and equation Aoffdiag. -/
@@ -191,6 +193,7 @@ private theorem exists_boundary_lift_of_sector_lower_bound
 
 open scoped Matrix.Norms.L2Operator
 
+omit [DecidableEq α] in
 private theorem exists_eventually_boundary_lift_of_residual_resolution
     [NeZero D] {ι : Type*} [Fintype ι] {dim : ι → ℕ} [∀ j, NeZero (dim j)]
     (A : MPTensor α (Fin D)) (B : ∀ j, MPTensor (Fin L → α) (Fin (dim j)))
@@ -267,6 +270,7 @@ private theorem exists_eventually_boundary_lift_of_residual_resolution
     hProj hBound hLower hx'
   exact ⟨u, hu, hnorm.trans (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg x))⟩
 
+omit [DecidableEq α] in
 /-- Every sufficiently long original-chain boundary vector of a normalized
 periodic tensor has a uniformly bounded virtual preimage. This holds at all
 residue lengths, without injectivity of the full boundary map.
@@ -304,6 +308,7 @@ theorem IsPeriodic.exists_eventually_groundSpaceMapES_preimage_norm_le
   rw [← heq]
   exact hN₀ (n / m) hq (n % m)
 
+omit [DecidableEq α] in
 /-- Gauge-phase inequivalent normalized periodic tensors have uniformly
 vanishing overlaps between their original local boundary spaces. Their
 periods may differ. No inequivalence of blocked corners is assumed.
@@ -320,6 +325,7 @@ theorem IsPeriodic.eventually_norm_inner_map_groundSpace_le_of_inequivalent
         _).symm.toLinearMap), ∀ y ∈ ((groundSpace B n).map
             (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap),
       ‖⟪x, y⟫_ℂ‖ ≤ ε * ‖x‖ * ‖y‖ := by
+  classical
   let _ : NeZero D := ⟨hA.bondDim_ne_zero⟩
   let _ : NeZero D₂ := ⟨hB.bondDim_ne_zero⟩
   have hgap : Kraus.mixedMapSpectralRadius B A < 1 := by
@@ -367,6 +373,7 @@ theorem IsPeriodic.eventually_norm_inner_map_groundSpace_le_of_inequivalent
     h.trans (hbound.trans (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right hn.le (norm_nonneg x)) (norm_nonneg y)))
 
+omit [DecidableEq α] in
 /-- A finite family of pairwise gauge-phase inequivalent normalized periodic
 tensors has independent original-chain boundary spaces at every sufficiently
 large length. No common period or additional dimension hypothesis is needed.
@@ -381,6 +388,7 @@ theorem eventually_map_groundSpace_iSupIndep_of_isPeriodic
       ¬ GaugePhaseEquiv (e ▸ A j) (A i)) :
     ∀ᶠ n in atTop, iSupIndep (fun j => ((groundSpace (A j) n).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap)) := by
+  classical
   apply Submodule.eventually_iSupIndep_of_pairwise_overlap
   intro ε hε
   filter_upwards [Filter.eventually_all.2 fun i =>
@@ -422,14 +430,16 @@ open Filter
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D E D₂ F L : ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- An isometric virtual embedding with the adjoint letter intertwiner
 places every sector boundary vector in the original boundary space.
 Source: arXiv:1708.00029, Lemma bdcf and equation Aoffdiag. -/
-theorem map_groundSpace_le_of_isometric_cointertwiner
+theorem map_groundSpace_le_of_isometric_cointertwiner [Finite α]
     (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E)) (V : Matrix (Fin D) (Fin E) ℂ)
     (hV : Vᴴ * V = 1) (hInt : ∀ i, Vᴴ * A i = B i * Vᴴ) (N : ℕ) :
     ((groundSpace B N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤ ((groundSpace A N).map
         (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  have : Fintype α := Fintype.ofFinite α
   have hEmbed (Y : Matrix (Fin E) (Fin E) ℂ) :
       groundSpaceMap A N (V * Y * Vᴴ) = groundSpaceMap B N Y := by
     ext σ
@@ -452,6 +462,7 @@ theorem map_groundSpace_le_of_isometric_cointertwiner
   rw [groundSpaceMapES_frobeniusEquivEuclidean_apply,
     groundSpaceMapES_frobeniusEquivEuclidean_apply, hEmbed]
 
+omit [DecidableEq α] in
 /-- Primitive corners of gauge-phase inequivalent normalized periodic
 original tensors cannot be gauge-phase equivalent at a common positive
 blocking length. Only one corner requires a primitive faithful witness.
@@ -472,6 +483,7 @@ theorem IsPeriodic.not_gaugePhaseEquiv_of_primitive_corners
     (hInt : ∀ i, Vᴴ * Kraus.block A L i = B i * Vᴴ)
     (hInt' : ∀ i, Wᴴ * Kraus.block A' L i = C i * Wᴴ) :
     ∀ e : F = E, ¬ GaugePhaseEquiv (e ▸ C) B := by
+  classical
   intro e hGauge
   subst F
   have hCLength : Tendsto (fun n : ℕ => n * L) atTop atTop :=

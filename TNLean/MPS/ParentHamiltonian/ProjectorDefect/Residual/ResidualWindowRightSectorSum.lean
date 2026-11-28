@@ -76,7 +76,7 @@ theorem tendsto_norm_isometric_residual_sector_projection_sum_sub_iSup_zero
     (hDistinct : ∀ i j, i ≠ j → ∀ e : dim j = dim i,
       ¬ GaugePhaseEquiv (e ▸ B j) (B i))
     {κ : Type*} {f : Filter κ} {M r : κ → ℕ}
-    {J : κ → Type} [∀ n, Fintype (J n)]
+    {J : κ → Type*} [∀ n, Fintype (J n)]
     (U : ∀ n, EuclideanSpace ℂ (Fin (M n * L + r n) → α) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (J n))
     (hM : Filter.Tendsto M f Filter.atTop) :
     let T := fun n j => (U n).toContinuousLinearMap.comp

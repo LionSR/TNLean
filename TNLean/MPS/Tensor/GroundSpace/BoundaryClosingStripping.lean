@@ -29,6 +29,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- Auxiliary boundary-condition product from the left-word form of the
 second boundary-crossing coordinate comparison.
 
@@ -52,7 +53,7 @@ condition from it. The comparison is the coordinate reconstruction used here for
 the periodic-boundary closure-property sentence in arXiv:2011.12127, Section IV.C,
 lines 2078--2079, and is documented in
 `docs/paper-gaps/cpgsv21_normal_range_reduction.tex`. -/
-lemma closure_property_auxiliary_boundary_product_eq_of_mirror_left_word_products
+lemma closure_property_auxiliary_boundary_product_eq_of_mirror_left_word_products [Finite α]
     {A : MPTensor α (Fin D)} {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
     {ψ : NSiteSpace α (M + 1)}
@@ -86,12 +87,15 @@ lemma closure_property_auxiliary_boundary_product_eq_of_mirror_left_word_product
         YAt ⟨M, by omega⟩ (ρPlus j σ) * A j * Kraus.evalWord A (List.ofFn σ) =
           YAt ⟨M + 1 - L₀, by omega⟩ (ρMinus j σ) * A j *
             Kraus.evalWord A (List.ofFn σ) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have hMirrorPadded :=
     closure_property_mirror_padded_products_of_left_word_products
       (A := A) hInj hL₀ hM YAt X μ hLeft
   exact closure_property_auxiliary_boundary_product_eq_of_mirror_padded_products
     (A := A) hInj hL₀ hM YAt hYAt X μ hLast hMirrorPadded
 
+omit [DecidableEq α] [Fintype α] in
 /-- Auxiliary boundary-condition product from the left-multiplied coordinate
 form and the one-sided boundary equations of an open-chain representation.
 
@@ -115,7 +119,7 @@ derive that comparison from the closure-property sentence at the periodic
 boundary in arXiv:2011.12127, Section IV.C, lines 2078--2079. The source does
 not display this formula; see
 `docs/paper-gaps/cpgsv21_normal_range_reduction.tex`. -/
-theorem closure_property_auxiliary_boundary_product_eq_of_groundSpaceMap_left_words
+theorem closure_property_auxiliary_boundary_product_eq_of_groundSpaceMap_left_words [Finite α]
     {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
     {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
@@ -146,12 +150,15 @@ theorem closure_property_auxiliary_boundary_product_eq_of_groundSpaceMap_left_wo
         YAt ⟨M, by omega⟩ (ρPlus j σ) * A j * Kraus.evalWord A (List.ofFn σ) =
           YAt ⟨M + 1 - L₀, by omega⟩ (ρMinus j σ) * A j *
             Kraus.evalWord A (List.ofFn σ) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have hOneSided :=
     closure_property_boundary_one_sided_products_of_groundSpaceMap
       (A := A) hInj hL₀ hM hψX YAt hYAt μ
   exact closure_property_auxiliary_boundary_product_eq_of_mirror_left_word_products
     (A := A) hInj hL₀ hM YAt hYAt X μ hOneSided.1 hLeft
 
+omit [DecidableEq α] [Fintype α] in
 /-- Boundary restrictions from the left-multiplied boundary-crossing comparison.
 
 Let \(\psi=\Gamma_{M+1}(X)\), and let \(Y_i(\tau)\) represent the
@@ -175,7 +182,7 @@ assumes the displayed left-multiplied comparison rather than deriving it from
 the periodic-boundary closure-property step in arXiv:2011.12127, Section IV.C,
 lines 2078--2079. Documented in
 `docs/paper-gaps/cpgsv21_normal_range_reduction.tex`. -/
-theorem closure_property_boundary_restrictions_eq_of_groundSpaceMap_left_words
+theorem closure_property_boundary_restrictions_eq_of_groundSpaceMap_left_words [Finite α]
     {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
     {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
@@ -201,6 +208,8 @@ theorem closure_property_boundary_restrictions_eq_of_groundSpaceMap_left_words
       cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
           (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1))
           (mirrorMiddleBackground L₀ (M + 1) η μ) ψ := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have hMirrorPadded :=
     closure_property_mirror_padded_products_of_left_word_products
       (A := A) hInj hL₀ hM YAt X μ hLeft
@@ -215,6 +224,7 @@ theorem closure_property_boundary_restrictions_eq_of_groundSpaceMap_left_words
   intro η j
   exact (hOneSided.1 η j).trans (hMirrorRight η j).symm
 
+omit [DecidableEq α] [Fintype α] in
 /-- Equality of the two cyclic restrictions used at the periodic boundary.
 
 Let \(\psi=\Gamma_{M+1}(X)\), and suppose each length-\((L_0+1)\) cyclic
@@ -246,7 +256,7 @@ one-sided boundary products and this commutation relation give
 \]
 and the first-letter restriction equality implies equality of the two cyclic
 restrictions. -/
-theorem closure_property_boundary_restrictions_eq_of_groundSpaceMap
+theorem closure_property_boundary_restrictions_eq_of_groundSpaceMap [Finite α]
     {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ < M)
     {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
@@ -262,6 +272,8 @@ theorem closure_property_boundary_restrictions_eq_of_groundSpaceMap
       cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
           (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1))
           (mirrorMiddleBackground L₀ (M + 1) η μ) ψ := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have hLocalWitness : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
       ∃ Y : Matrix (Fin D) (Fin D) ℂ,
         cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
@@ -292,6 +304,7 @@ theorem closure_property_boundary_restrictions_eq_of_groundSpaceMap
     (fun η => YAt ⟨M + 1 - L₀, by omega⟩ (mirrorMiddleBackground L₀ (M + 1) η μ))
     μ hComm hWrap hMirror
 
+omit [DecidableEq α] [Fintype α] in
 /-- Left-multiplied comparison of the two cyclic restriction coordinates from
 equality of the two restrictions at the periodic boundary.
 
@@ -308,7 +321,7 @@ Multiplying this equality on the left by \(A^\alpha\) and on the right by
 assumes the equality of the two restrictions at the periodic boundary rather than
 deriving it from arXiv:2011.12127, Section IV.C, lines 2078--2079. Documented
 in `docs/paper-gaps/cpgsv21_normal_range_reduction.tex`. -/
-lemma closure_property_wrapped_mirror_left_word_products_of_boundary_restrictions
+lemma closure_property_wrapped_mirror_left_word_products_of_boundary_restrictions [Finite α]
     {A : MPTensor α (Fin D)} {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
     {ψ : NSiteSpace α (M + 1)}
@@ -334,6 +347,7 @@ lemma closure_property_wrapped_mirror_left_word_products_of_boundary_restriction
           (YAt ⟨M, by omega⟩
               (wrappedMiddleBackground L₀ (M + 1) η μ) * A j *
             Kraus.evalWord A (List.ofFn σ)) := by
+  have : Fintype α := Fintype.ofFinite α
   intro η j σ ω
   have hFirst := closure_property_boundary_first_products_of_restrictions
     (A := A) hInj hL₀ hM η μ
@@ -344,6 +358,7 @@ lemma closure_property_wrapped_mirror_left_word_products_of_boundary_restriction
       (mirrorMiddleBackground L₀ (M + 1) η μ)) (hRestrict η) j
   rw [← hFirst]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Left-multiplied comparison of the two cyclic restriction coordinates.
 
 For \(\psi=\Gamma_{M+1}(X)\), after fixing a boundary letter \(\eta\), a
@@ -364,7 +379,7 @@ The comparison is derived from the periodic-boundary restriction equality
 The displayed restriction equality is the local form of the
 periodic-boundary closure-property sentence in arXiv:2011.12127, Section IV.C,
 lines 2078--2079. -/
-theorem closure_property_wrapped_mirror_left_word_products_of_groundSpaceMap
+theorem closure_property_wrapped_mirror_left_word_products_of_groundSpaceMap [Finite α]
     {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ < M)
     {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
@@ -384,6 +399,8 @@ theorem closure_property_wrapped_mirror_left_word_products_of_groundSpaceMap
           (YAt ⟨M, by omega⟩
               (wrappedMiddleBackground L₀ (M + 1) η μ) * A j *
             Kraus.evalWord A (List.ofFn σ)) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have hLocal : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
       cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ ∈
         groundSpace A (L₀ + 1) := by
@@ -397,6 +414,7 @@ theorem closure_property_wrapped_mirror_left_word_products_of_groundSpaceMap
   exact closure_property_wrapped_mirror_left_word_products_of_boundary_restrictions
     (A := A) hInj hL₀ (le_of_lt hM) YAt hYAt μ hRestrict
 
+omit [DecidableEq α] [Fintype α] in
 /-- Left-multiplied periodic-boundary comparison for an open-chain
 representation.
 
@@ -419,7 +437,7 @@ and the one-sided product equation
   Y_M(\tau^+_\eta(\mu))A^j=A^\mu A^jX
 \]
 combine to give the displayed coordinate comparison. -/
-theorem closure_property_mirror_left_word_products_of_groundSpaceMap
+theorem closure_property_mirror_left_word_products_of_groundSpaceMap [Finite α]
     {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ < M)
     {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
@@ -438,6 +456,8 @@ theorem closure_property_mirror_left_word_products_of_groundSpaceMap
         Kraus.evalWord A (List.ofFn ω) *
           (Kraus.evalWord A (List.ofFn μ) * A j * X *
             Kraus.evalWord A (List.ofFn σ)) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   intro η j σ ω
   have hCompare :=
     closure_property_wrapped_mirror_left_word_products_of_groundSpaceMap
@@ -471,6 +491,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- Auxiliary boundary-condition product equation needed for the
 periodic-boundary comparison.
 
@@ -490,7 +511,7 @@ The proof applies the left-multiplied boundary comparison
   A^\alpha\bigl(A^\mu A^jXA^\sigma\bigr)
 \]
 and then chooses the corresponding auxiliary boundary conditions. -/
-theorem closure_property_auxiliary_boundary_product_eq_of_groundSpaceMap
+theorem closure_property_auxiliary_boundary_product_eq_of_groundSpaceMap [Finite α]
     {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ < M)
     {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
@@ -513,6 +534,8 @@ theorem closure_property_auxiliary_boundary_product_eq_of_groundSpaceMap
         YAt ⟨M, by omega⟩ (ρPlus j σ) * A j * Kraus.evalWord A (List.ofFn σ) =
           YAt ⟨M + 1 - L₀, by omega⟩ (ρMinus j σ) * A j *
             Kraus.evalWord A (List.ofFn σ) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have hLeft :=
     closure_property_mirror_left_word_products_of_groundSpaceMap
       (A := A) hInj hL₀ hM hψX YAt hYAt μ

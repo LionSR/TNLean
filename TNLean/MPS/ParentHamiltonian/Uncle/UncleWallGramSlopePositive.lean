@@ -107,7 +107,8 @@ right-block letters when the physical dimension exceeds their matrix
 space dimension. This constructs the source positive case rather than
 assuming a nonzero asymptotic norm coefficient; arXiv:1210.6613,
 proof of Lemma lowenergystates. -/
-theorem exists_uncleWall_adjoint_annihilator (B : MPTensor α (Fin b)) (hd : b * b < d) :
+theorem exists_uncleWall_adjoint_annihilator (B : MPTensor α (Fin b))
+    (hd : b * b < Fintype.card α) :
     ∃ c : α → ℂ, c ≠ 0 ∧ ∑ i, c i • (B i)ᴴ = 0 := by
   classical
   let f := Fintype.linearCombination ℂ (fun i : α ↦ (B i)ᴴ)
@@ -129,7 +130,7 @@ This proves existence of a positive value, not an almost-everywhere
 assertion; arXiv:1210.6613, proof of Lemma lowenergystates. -/
 theorem exists_uncleWallNormSlope_pos [NeZero a] [NeZero b]
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
-    (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef) (hd : b * b < d) :
+    (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef) (hd : b * b < Fintype.card α) :
     ∃ R : α → Matrix (Fin a) (Fin b) ℂ,
       uncleWallSeed B R = 0 ∧ R ≠ 0 ∧ 0 < uncleWallNormSlope A B R ρ := by
   classical
@@ -163,11 +164,11 @@ theorem exists_uncleWallNormSlope_pos_of_injective_perturbation [NeZero a] [NeZe
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef) :
     ∃ R : α → Matrix (Fin a) (Fin b) ℂ,
       uncleWallSeed B R = 0 ∧ R ≠ 0 ∧ 0 < uncleWallNormSlope A B R ρ := by
-  have hdim : (a + b) * (a + b) ≤ d := by
+  have hdim : (a + b) * (a + b) ≤ Fintype.card α := by
     have h := finrank_le_of_span_eq_top hPert.span_eq_top
     simpa [Module.finrank_matrix] using h
   have ha : 0 < a := Nat.pos_of_ne_zero (NeZero.ne a)
-  have hd : b * b < d :=
+  have hd : b * b < Fintype.card α :=
     lt_of_lt_of_le (Nat.mul_self_lt_mul_self (show b < a + b by omega)) hdim
   exact exists_uncleWallNormSlope_pos A B ρ hρ hd
 

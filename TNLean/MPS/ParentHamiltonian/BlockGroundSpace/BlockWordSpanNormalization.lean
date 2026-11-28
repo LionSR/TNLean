@@ -145,7 +145,7 @@ theorem not_gaugePhaseEquiv_of_wordTupleSpanTop
     {r S : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (hSpan : WordTupleSpanTop A S)
     (i j : Fin r) (hij : i ≠ j) (h : dim j = dim i) :
-    ¬ GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) (A j)) (A i) := by
+    ¬ GaugePhaseEquiv (cast (congrArg (fun n => MPTensor α (Fin n)) h) (A j)) (A i) := by
   rintro ⟨X, ζ, hζ, hX⟩
   have hvec : (mpv (A i) : NSiteSpace α S) = ζ ^ S • mpv (A j) := by
     ext σ

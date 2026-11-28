@@ -277,10 +277,11 @@ private theorem exists_right_factor_of_letter_compatibility [Finite α] [NeZero 
           simp [Finset.mul_sum]
     _ = A j * X := by rfl
 
+omit [DecidableEq α] [Fintype α] in
 /-- The positive-length case of the grow-back theorem.  Compatibility for words
 of length \(K + 1\) reduces to the single-letter case by stripping the first
 letter and applying the induction hypothesis to the matrices \(Z_j A_i\). -/
-private theorem exists_right_factor_of_evalWord_compatibility_succ [NeZero D]
+private theorem exists_right_factor_of_evalWord_compatibility_succ [Finite α] [NeZero D]
     {A : MPTensor α (Fin D)} {L₀ : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) :
     ∀ K : ℕ, ∀ {Z : α → Matrix (Fin D) (Fin D) ℂ},
