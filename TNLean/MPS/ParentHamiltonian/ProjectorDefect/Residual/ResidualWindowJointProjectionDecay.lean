@@ -58,6 +58,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D L : ℕ}
 
+omit [DecidableEq α] in
 /-- Primitive, faithful, inequivalent sectors with exact correlated-tail
 Gram projections have a vanishing joint window projection defect, with
 arbitrary exterior lengths. Source: Nachtergaele, arXiv:cond-mat/9410110,
@@ -80,6 +81,7 @@ theorem tendsto_norm_residualWindow_joint_projection_comp_sub_zero
         (⨆ j, (residualWindowLeftMapES (B j) (K n) (M n) (r n)).range).starProjection -
         (⨆ j, (residualWindowMapES A (B j) (V j) (K n) (M n) (r n)).range).starProjection‖)
       f (nhds 0) := by
+  classical
   let _ : Fintype ι := Fintype.ofFinite ι
   refine Submodule.tendsto_norm_starProjection_comp_sub_zero_of_sector_errors
     (fun n => ⨆ j, (residualWindowRightMapES A (B j) (V j) (K n) (M n) (r n)).range)
@@ -100,6 +102,7 @@ theorem tendsto_norm_residualWindow_joint_projection_comp_sub_zero
       (hρ j) A (V j) (Q j) (hQ j) (hGram j) hM
   · exact fun i j hij => (hP i).residualWindow_cross_projection_tendsto_zero_of_inequivalent
       A (V i) (hP j) (hρ i) (hρ j) (hDistinct i j hij) hM
+omit [DecidableEq α] in
 /-- A periodic tensor supplies a cyclic isometric resolution whose joint
 right-left window projection defect vanishes along every diverging common
 blocked interval. Both exterior lengths may vary arbitrarily. No primitive
@@ -153,6 +156,7 @@ open scoped Matrix BigOperators ComplexOrder
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D m : ℕ}
 
+omit [DecidableEq α] in
 /-- Periodicity derives the vanishing physical cover projection defect,
 uniformly along every prefix and tail selection as the overlap tends to
 infinity. Source: Nachtergaele, arXiv:cond-mat/9410110,
@@ -165,6 +169,7 @@ theorem IsPeriodic.residual_cover_projection_defect_tendsto_zero
         (leftBoundaryMapES A (K M * m + M * m) (r M)).range.starProjection.comp
           (reassocTailBoundaryMapES A (K M * m) (M * m) (r M)).range.starProjection‖)
       Filter.atTop (nhds 0) := by
+  classical
   obtain ⟨dim, hdim, B, V, hV, hSum, hInt, hCoInt, hJoint⟩ :=
     hA.exists_residualWindow_joint_projection_comp_sub_tendsto_zero
   let : ∀ j, NeZero (dim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩

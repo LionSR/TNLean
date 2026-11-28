@@ -56,6 +56,7 @@ open scoped Matrix Matrix.Norms.Frobenius InnerProductSpace BigOperators
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D E L : ℕ}
 
+omit [DecidableEq α] in
 /-- Taking the trace of left-canonical word normalization gives the total
 squared Frobenius norm at every word length. This includes zero bond
 dimension and zero length. -/
@@ -68,12 +69,14 @@ theorem sum_evalWord_frobenius_norm_sq_of_leftCanonical
     Matrix.trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq,
     Matrix.trace_one, Fintype.card_fin, Complex.natCast_re] using h
 
+omit [DecidableEq α] in
 /-- The right virtual prefix map has a bound independent of the prefix length.
 Source: the boundary-word factorization in Nachtergaele,
 arXiv:cond-mat/9410110, Lemma commutation (ii), lines 2442--2531. -/
 theorem norm_residualWindowRightVirtualMapES_le_sqrt
     (B : MPTensor (Fin L → α) (Fin E)) (hLeft : ∑ i, (B i)ᴴ * B i = 1) (K : ℕ) :
     ‖residualWindowRightVirtualMapES (L := L) (D := D) B K‖ ≤ Real.sqrt E := by
+  classical
   refine (residualWindowRightVirtualMapES (L := L) (D := D) B K).opNorm_le_bound
     (Real.sqrt_nonneg _) ?_
   intro x
@@ -135,6 +138,7 @@ noncomputable def residualWindowMixedGramResidualES
     ((residualWindowRightVirtualMapES (L := L) (D := D) B K).comp
       ((residualBoundaryGramInverse A B V ρ Q (K + M) r).comp
         ((correlatedTailMapES A V r).adjoint.comp (F.adjoint.comp F))))
+omit [DecidableEq α] in
 /-- A growing common primitive prefix makes the mixed Gram residual vanish,
 with arbitrary exterior lengths. The exact tail Gram projection determines
 the supported corner; no invertibility outside that corner is assumed.
@@ -154,6 +158,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.residualWindowMixedGramResidu
         BoundaryFamilySpace (D := E) (Fin (r i) → α) →L[ℂ]
           EuclideanSpace ℂ ((Fin E × Fin D) × (Fin (K i) → Fin L → α)))‖)
       l (nhds 0) := by
+  classical
   have hKM : Filter.Tendsto (fun i => K i + M i) l Filter.atTop :=
     Filter.tendsto_atTop_mono (fun i => Nat.le_add_left (M i) (K i)) hM
   let Kinf := Matrix.gramReshuffle (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
@@ -340,6 +345,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D E L : ℕ}
 
+omit [DecidableEq α] in
 /-- The supported inverse identities give an exact factorization of the two
 window projection product minus the full-window projection through the finite
 mixed residual. Source: Nachtergaele, arXiv:cond-mat/9410110,
@@ -369,6 +375,7 @@ theorem residualWindow_supported_projector_factorization
     T.range.starProjection.comp F.range.starProjection - C.range.starProjection =
       T.comp (HT.comp ((residualWindowMixedGramResidualES A B V ρ Q K M r).comp
         (HL.comp F.adjoint))) := by
+  classical
   dsimp only
   refine ContinuousLinearMap.starProjection_comp_sub_of_supportedGramFactorizations
     (residualWindowRightMapES A B V K M r) (residualWindowLeftMapES B K M r)
@@ -406,6 +413,7 @@ theorem residualWindow_supported_projector_factorization
   · exact residualWindowRightMapES_comp_rightVirtualMapES A B V K M r
   · exact residualWindowLeftMapES_comp_correlatedTailMapES A B V K M r
 
+omit [DecidableEq α] in
 /-- The supported window projection defect tends to zero as the common
 primitive prefix grows, uniformly over arbitrary exterior lengths.
 The row support and all inverse estimates are derived from the exact tail
@@ -425,6 +433,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.residualWindow_projection_com
       ‖(residualWindowRightMapES A B V (K i) (M i) (r i)).range.starProjection.comp
         (residualWindowLeftMapES B (K i) (M i) (r i)).range.starProjection -
         (residualWindowMapES A B V (K i) (M i) (r i)).range.starProjection‖) l (nhds 0) := by
+  classical
   have hKM : Filter.Tendsto (fun i => K i + M i) l Filter.atTop :=
     Filter.tendsto_atTop_mono (fun i => Nat.le_add_left (M i) (K i)) hM
   have hProp := hP.eventually_residualBoundaryGramInverse_properties hρ A V Q hQ hGram

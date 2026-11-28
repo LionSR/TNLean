@@ -40,6 +40,7 @@ noncomputable def residualCoverConfigEquiv (L K M r : ℕ) :
   (residualWindowConfigEquiv L K M r).trans
     (Equiv.arrowCongr (finCongr (by rw [Nat.add_mul])) (Equiv.refl α))
 
+omit [DecidableEq α] [Fintype α] in
 /-- The cover configuration consists of the decoded prefix, decoded middle,
 and original tail, in that order. This includes zero lengths.
 Source: DCCSP17, arXiv:1708.00029, Lemma lem:blocking-arbitrary,
@@ -59,6 +60,7 @@ theorem residualCoverConfigEquiv_apply (K M r : ℕ)
     _ = _ := by
       simp only [List.ofFn_fin_append, Kraus.ofFn_blockConfigEquiv, List.flatMap_append]
 
+omit [DecidableEq α] in
 /-- Physical reindexing writes the terminal boundary map as independent
 ordinary boundary maps on its prefix fibers. -/
 private theorem reindex_reassocTailBoundaryMapES_eq_fiberwise
@@ -77,6 +79,7 @@ private theorem reindex_reassocTailBoundaryMapES_eq_fiberwise
         ((Equiv.prodComm (Fin D × Fin D) ((Fin K → Fin L → α))).trans
           (Equiv.prodCongr (Kraus.blockConfigEquiv α K L)
             (Equiv.refl (Fin D × Fin D)))).symm).toContinuousLinearMap := by
+  classical
   ext x ⟨u, v, τ⟩
   change reassocTailBoundaryMapES A (K * L) (M * L) r x
       (residualCoverConfigEquiv L K M r (u, v, τ)) =
@@ -86,6 +89,7 @@ private theorem reindex_reassocTailBoundaryMapES_eq_fiberwise
   rw [residualCoverConfigEquiv_apply, reassocTailBoundaryMapES_apply_threeBlock]
   rfl
 
+omit [DecidableEq α] in
 /-- The sum of the right residual sector ranges is exactly the original
 terminal boundary space in the common physical cover coordinates. Only the
 virtual resolution and blocked cointertwining are required.
@@ -102,6 +106,7 @@ theorem iSup_range_residualWindowRightMapES_eq_reindex_reassocTailBoundaryMapES
       (reassocTailBoundaryMapES A (K * L) (M * L) r).range.map
         (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
           (residualCoverConfigEquiv L K M r).symm).toLinearEquiv.toLinearMap := by
+  classical
   simp_rw [residualWindowRightMapES_eq_fiberwise]
   simp only [ContinuousLinearMap.toLinearMap_comp, LinearMap.range_comp, ← Submodule.map_iSup]
   rw [ContinuousLinearMap.iSup_range_rightFiberwiseMap_eq]

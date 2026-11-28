@@ -77,6 +77,7 @@ theorem norm_observableInsertionExpectationPositive (A : MPTensor α (Fin D))
   rw [PositiveContinuousLinearMap.ofReal_opNorm_eq_map_one, Complex.ofReal_one]
   exact observableInsertionExpectation_one A ρ hfix htr k
 
+omit [DecidableEq α] in
 /-- The absolute value of a normalized local expectation is bounded by the
 observable operator norm. Source: Nachtergaele, arXiv:cond-mat/9410110,
 equations (3.1)--(3.2b), local state property. -/
@@ -85,12 +86,14 @@ theorem norm_observableInsertionExpectation_le (A : MPTensor α (Fin D))
     (hfix : Kraus.transferMap A ρ = ρ) (htr : Matrix.trace ρ ≠ 0) {k : ℕ}
     (X : Matrix (Fin k → α) (Fin k → α) ℂ) :
     ‖observableInsertionExpectation A ρ X‖ ≤ ‖CStarMatrix.ofMatrix X‖ := by
+  classical
   change ‖(observableInsertionExpectationPositive A hρ k).toContinuousLinearMap
     (CStarMatrix.ofMatrix X)‖ ≤ _
   simpa only [norm_observableInsertionExpectationPositive A hρ hfix htr k, one_mul]
     using (observableInsertionExpectationPositive A hρ k).toContinuousLinearMap.le_opNorm
       (CStarMatrix.ofMatrix X)
 
+omit [DecidableEq α] in
 /-- Taking the adjoint of a local observable conjugates its expectation.
 Source: Nachtergaele, arXiv:cond-mat/9410110,
 equations (3.1)--(3.2b), positivity of the local GVBS expectations. -/
@@ -98,6 +101,7 @@ theorem observableInsertionExpectation_conjTranspose (A : MPTensor α (Fin D))
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef) {k : ℕ}
     (X : Matrix (Fin k → α) (Fin k → α) ℂ) :
     observableInsertionExpectation A ρ Xᴴ = star (observableInsertionExpectation A ρ X) := by
+  classical
   let f : Matrix (Fin k → α) (Fin k → α) ℂ →ₚ[ℂ] ℂ :=
     { toLinearMap := observableInsertionExpectationₗ A ρ k
       monotone' := by

@@ -67,8 +67,10 @@ private theorem block_swap_dagger_action (d k N : ℕ)
     (X : Matrix (Fin N → Fin (Kraus.blockPhysDim (d * d) k))
       (Fin N → Fin (Kraus.blockPhysDim (d * d) k)) ℂ) :
     ((shiftSwapDaggerSymmetry d).block k).action X =
-      (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) * Xᴴ *
-        (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) := by
+      (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) *
+          Xᴴ *
+        (Matrix.piKronecker fun _ : Fin N ↦
+            (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) := by
   simp only [FiniteChainOperatorSymmetry.block, shiftSwapDaggerSymmetry,
     reindex_mul, reindex_piKronecker_blockKron, Matrix.conjTranspose_reindex]
   congr 2
@@ -79,8 +81,10 @@ private theorem block_swap_transpose_action (d k N : ℕ)
     (X : Matrix (Fin N → Fin (Kraus.blockPhysDim (d * d) k))
       (Fin N → Fin (Kraus.blockPhysDim (d * d) k)) ℂ) :
     ((shiftSwapTransposeSymmetry d).block k).action X =
-      (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) * Xᵀ *
-        (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) := by
+      (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) *
+          Xᵀ *
+        (Matrix.piKronecker fun _ : Fin N ↦
+            (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) := by
   simp only [FiniteChainOperatorSymmetry.block, shiftSwapTransposeSymmetry,
     reindex_mul, reindex_piKronecker_blockKron]
   congr 2
@@ -89,20 +93,23 @@ private theorem block_swap_transpose_action (d k N : ℕ)
 
 private theorem blocked_chainSwap_mul_self (d k N : ℕ) :
     (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) *
-      (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) = 1 := by
+      (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) =
+          1 := by
   rw [Matrix.piKronecker_mul, ← MPOTensor.numberedBlockKron_mul, shiftPhysicalSwap_mul_self,
     MPOTensor.numberedBlockKron_one, Matrix.piKronecker_one]
 
 private theorem blocked_chainSwap_conjTranspose (d k N : ℕ) :
     (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d)))ᴴ =
-      (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) := by
+      (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) :=
+          by
   simp only [Matrix.conjTranspose_piKronecker, MPOTensor.numberedBlockKron_conjTranspose,
     shiftPhysicalSwap, Matrix.conjTranspose_permMatrix, Equiv.Perm.inv_def,
     bondPairSwapEquiv_symm]
 
 private theorem blocked_chainSwap_transpose (d k N : ℕ) :
     (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d)))ᵀ =
-      (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) := by
+      (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) :=
+          by
   have hQ : (shiftPhysicalSwap d)ᵀ = shiftPhysicalSwap d := by
     simp only [shiftPhysicalSwap, Matrix.transpose_permMatrix,
       Equiv.Perm.inv_def, bondPairSwapEquiv_symm]
@@ -117,7 +124,8 @@ private theorem blocked_chainSwap_transpose (d k N : ℕ) :
 private theorem blocked_chainSwap_map_star (d k N : ℕ) :
     (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))).map
         (starRingEnd ℂ) =
-      (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) := by
+      (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) :=
+          by
   ext σ τ
   simp [Matrix.piKronecker_apply, MPOTensor.numberedBlockKron, shiftPhysicalSwap,
     Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
@@ -157,11 +165,13 @@ private theorem block_conjugation_invariance_iff (d k : ℕ) {E : ℕ}
     Matrix.map_mul, blocked_chainSwap_map_star]
   constructor
   · exact congrArg (fun X ↦
-      (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) * X)
+      (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) *
+          X)
   · intro h
     simpa only [← Matrix.mul_assoc, blocked_chainSwap_mul_self, Matrix.one_mul] using
       congrArg (fun X ↦
-        (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) * X) h
+        (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) *
+            X) h
 
 /-- After some common positive blocking length, swap multiplication identifies
 strict equivalence under swap-combined adjunction with that under adjunction.

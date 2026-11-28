@@ -26,6 +26,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
+omit [Fintype α] in
 /-- Placing an observable between free intervals is placing it on the window of
 the chain starting after the left free interval. Source: Nachtergaele,
 arXiv:cond-mat/9410110, the local observable convention in lines 933--947 and
@@ -84,6 +85,7 @@ theorem bulkObservable_mul {k : ℕ}
     bulkObservable (X * Y) ℓ r = bulkObservable X ℓ r * bulkObservable Y ℓ r := by
   simp only [bulkObservable, appendObservable_mul, Matrix.one_mul]
 
+omit [Fintype α] in
 /-- The interior inclusion preserves adjoints. -/
 theorem bulkObservable_conjTranspose {k : ℕ}
     (X : Matrix (Fin k → α) (Fin k → α) ℂ) (ℓ r : ℕ) :

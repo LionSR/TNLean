@@ -34,6 +34,7 @@ open scoped Matrix Matrix.Norms.Frobenius ComplexOrder
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D L : ℕ}
 
+omit [DecidableEq α] in
 /-- The full-window sector projection-sum error tends to zero as the common
 blocked interval grows, while the prefix and tail may vary arbitrarily.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Lemma commutation (i),
@@ -52,6 +53,7 @@ theorem tendsto_norm_residualWindow_sector_projection_sum_sub_iSup_zero
       ‖(∑ j, (residualWindowMapES A (B j) (V j) (K n) (M n) (r n)).range.starProjection) -
         (⨆ j, (residualWindowMapES A (B j) (V j) (K n) (M n) (r n)).range).starProjection‖)
       f (nhds 0) := by
+  classical
   have hKM : Filter.Tendsto (fun n => K n + M n) f Filter.atTop :=
     Filter.tendsto_atTop_mono (fun n => Nat.le_add_left (M n) (K n)) hM
   let U := fun n => LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
@@ -60,6 +62,7 @@ theorem tendsto_norm_residualWindow_sector_projection_sum_sub_iSup_zero
     A B V ρ hP hρ hDistinct U hKM
   simpa only [residualWindowMapES_eq_reindex_blockedResidualBoundaryMapES, U] using hBase
 
+omit [DecidableEq α] in
 /-- A virtual resolution and blocked cointertwining identify the joint
 full-window range with the original ground space after physical reindexing.
 This includes all zero lengths and requires no primitivity or injectivity.
@@ -82,6 +85,7 @@ theorem iSup_range_residualWindowMapES_eq_reindex_map_groundSpace
   rw [← Submodule.map_iSup,
     ← map_groundSpace_eq_iSup_range_blockedResidualBoundaryMapES A B V hSum hInt (K + M) r]
 
+omit [DecidableEq α] in
 /-- The full residual-sector joint range is the original ground space in
 physical cover coordinates of length \(KL+ML+r\).
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 6,
@@ -98,6 +102,7 @@ theorem iSup_range_residualWindowMapES_eq_reindex_map_groundSpace_cover
       ((groundSpace A (K * L + M * L + r)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
         (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
           (residualCoverConfigEquiv L K M r).symm).toLinearEquiv.toLinearMap := by
+  classical
   have hCast {n n' : ℕ} (h : n = n')
       (e : (Fin K → Fin L → α) × ((Fin M → Fin L → α) × (Fin r → α)) ≃ (Fin n → α)) :
       ((groundSpace A n).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map

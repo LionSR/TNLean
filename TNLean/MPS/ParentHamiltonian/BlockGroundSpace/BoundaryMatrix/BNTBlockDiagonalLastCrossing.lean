@@ -34,6 +34,7 @@ def lastCrossingComplementWord {m M : ℕ} (hLen : m + 2 ≤ M + 1)
   List.ofFn fun k : Fin (M + 1 - (m + 2)) =>
     τ ⟨k.val + (m + 1), by omega⟩
 
+omit [DecidableEq α] [Fintype α] in
 /-- At the cyclic window beginning at the last site, one block summand has the
 left-boundary trace form used in the blockwise coefficient comparison.
 
@@ -44,7 +45,7 @@ summand is the left-boundary summand with
 \]
 This is the block-summand form of the boundary-crossing specialization of
 arXiv:quant-ph/0608197, Theorem 12, proof lines 1436--1452. -/
-theorem blockDiagonal_boundary_last_cyclicRestrict_component_eq_leftBoundaryComponent
+theorem blockDiagonal_boundary_last_cyclicRestrict_component_eq_leftBoundaryComponent [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {m M : ℕ} (hLen : m + 2 ≤ M + 1)
@@ -57,6 +58,7 @@ theorem blockDiagonal_boundary_last_cyclicRestrict_component_eq_leftBoundaryComp
           Kraus.evalWord (A j) (lastCrossingComplementWord hLen τ) * A j a *
             ((μ j) ^ (M + 1) • X j))
         m := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   ext σ
   let middleWord : List α := lastCrossingComplementWord hLen τ
@@ -109,6 +111,7 @@ theorem blockDiagonal_boundary_last_cyclicRestrict_component_eq_leftBoundaryComp
         (Kraus.evalWord (A j) middleWord * A j a * Xj) * W) := by
           simp [Matrix.mul_assoc]
 
+omit [DecidableEq α] [Fintype α] in
 /-- At the cyclic window beginning at the last site, the block-diagonal local
 sum has the left-boundary trace form used in the blockwise coefficient
 comparison.
@@ -133,7 +136,7 @@ left-boundary summands with
 This is the boundary-crossing specialization of the two trace
 decompositions in arXiv:quant-ph/0608197, Theorem 12, proof lines
 1436--1452. -/
-theorem blockDiagonal_boundary_last_cyclicRestrict_sum_eq_leftBoundaryComponents
+theorem blockDiagonal_boundary_last_cyclicRestrict_sum_eq_leftBoundaryComponents [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {m M : ℕ} (hLen : m + 2 ≤ M + 1)
@@ -148,6 +151,7 @@ theorem blockDiagonal_boundary_last_cyclicRestrict_sum_eq_leftBoundaryComponents
             Kraus.evalWord (A j) (lastCrossingComplementWord hLen τ) * A j a *
               ((μ j) ^ (M + 1) • X j))
           m := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   ext σ
   simp only [Finset.sum_apply]
@@ -157,6 +161,7 @@ theorem blockDiagonal_boundary_last_cyclicRestrict_sum_eq_leftBoundaryComponents
     (blockDiagonal_boundary_last_cyclicRestrict_component_eq_leftBoundaryComponent
       μ A hLen X τ j) σ
 
+omit [DecidableEq α] [Fintype α] in
 /-- The last boundary-crossing window gives the blockwise coefficient identity
 from the local block-sum condition.
 
@@ -174,7 +179,7 @@ for every block \(j\) and all boundary letters \(a,b\).
 This is the direct cyclic-window instance of the coefficient comparison
 \(A_bC_a=A_bEA_a\) in arXiv:quant-ph/0608197, Theorem 12, proof lines
 1436--1452. -/
-theorem blockDiagonal_boundary_last_coefficients_of_sum_mem_iSup
+theorem blockDiagonal_boundary_last_coefficients_of_sum_mem_iSup [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {m M : ℕ} (hLen : m + 2 ≤ M + 1)
@@ -192,6 +197,7 @@ theorem blockDiagonal_boundary_last_coefficients_of_sum_mem_iSup
             (Kraus.evalWord (A j) (lastCrossingComplementWord hLen τ) * A j a *
               ((μ j) ^ (M + 1) • X j)) =
           A j b * E j * A j a := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   let C : (j : Fin r) → α → Matrix (Fin (dim j)) (Fin (dim j)) ℂ :=
     fun j a =>
@@ -209,6 +215,7 @@ theorem blockDiagonal_boundary_last_coefficients_of_sum_mem_iSup
   exact pgvwc07_boundary_identities_of_leftBoundaryComponent_mem_iSup
     A hSpan C ψ hψ hmem
 
+omit [DecidableEq α] [Fintype α] in
 /-- The coefficient comparison puts each block component in the last
 boundary-crossing local ground space.
 
@@ -221,7 +228,7 @@ identity \(A_b^jC_a^j=A_b^jE^jA_a^j\) in arXiv:quant-ph/0608197,
 Theorem 12, proof lines 1436--1452. -/
 theorem
     blockDiagonal_boundary_last_cyclicRestrict_component_mem_groundSpace_of_sum_mem_iSup
-    {r : ℕ} {dim : Fin r → ℕ}
+    [Finite α] {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {m M : ℕ} (hLen : m + 2 ≤ M + 1)
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
@@ -236,6 +243,7 @@ theorem
     cyclicRestrictₗ (show 0 < M + 1 by omega) (m + 2) ⟨M, by omega⟩ τ
         (groundSpaceMap (A j) (M + 1) ((μ j) ^ (M + 1) • X j)) ∈
       groundSpace (A j) (m + 2) := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   obtain ⟨E, hE⟩ :=
     blockDiagonal_boundary_last_coefficients_of_sum_mem_iSup
@@ -248,6 +256,7 @@ theorem
         ((μ j) ^ (M + 1) • X j))
     (E j) m (hE j)
 
+omit [DecidableEq α] [Fintype α] in
 /-- A block-diagonal chain vector supplies the local block-sum condition for the
 last boundary-crossing coefficient identity.
 
@@ -265,7 +274,7 @@ with the length-\(m\) simultaneous product span, gives matrices \(E_j\) with
 \]
 Here \(\rho=\tau_{m+1}\cdots\tau_{M-1}\) is the complementary word determined
 by the outside configuration. -/
-theorem blockDiagonal_boundary_last_coefficients_of_blockDiagonal_chainGroundSpace
+theorem blockDiagonal_boundary_last_coefficients_of_blockDiagonal_chainGroundSpace [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j : Fin r, μ j ≠ 0)
@@ -285,12 +294,15 @@ theorem blockDiagonal_boundary_last_coefficients_of_blockDiagonal_chainGroundSpa
             (Kraus.evalWord (A j) (lastCrossingComplementWord hLen τ) * A j a *
               ((μ j) ^ (M + 1) • X j)) =
           A j b * E j * A j a := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have hmem :=
     blockDiagonal_boundary_cyclicRestrict_sum_mem_iSup_groundSpace
       μ A hμ (show 0 < M + 1 by omega) hLen hψ X hψX ⟨M, by omega⟩ τ
   exact blockDiagonal_boundary_last_coefficients_of_sum_mem_iSup
     μ A hLen X τ hSpan hmem
 
+omit [DecidableEq α] [Fintype α] in
 /-- A block-diagonal chain vector gives local membership for the last
 boundary-crossing component.
 
@@ -305,7 +317,7 @@ of \(\Gamma_{M+1}^{A_j}(\mu_j^{M+1}X_j)\) at the cyclic window beginning at
 the last site belongs to \(G_{m+2}(A^j)\). -/
 theorem
     blockDiagonal_boundary_last_component_mem_groundSpace_of_blockDiagonal_chainGroundSpace
-    {r : ℕ} {dim : Fin r → ℕ}
+    [Finite α] {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j : Fin r, μ j ≠ 0)
     {m M : ℕ} (hLen : m + 2 ≤ M + 1)
@@ -322,6 +334,8 @@ theorem
     cyclicRestrictₗ (show 0 < M + 1 by omega) (m + 2) ⟨M, by omega⟩ τ
         (groundSpaceMap (A j) (M + 1) ((μ j) ^ (M + 1) • X j)) ∈
       groundSpace (A j) (m + 2) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have hmem :=
     blockDiagonal_boundary_cyclicRestrict_sum_mem_iSup_groundSpace
       μ A hμ (show 0 < M + 1 by omega) hLen hψ X hψX ⟨M, by omega⟩ τ

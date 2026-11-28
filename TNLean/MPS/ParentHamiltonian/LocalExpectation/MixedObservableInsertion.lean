@@ -52,6 +52,7 @@ noncomputable def mixedPhysicalObservableTransfer
     ((mulLeftLinearMap (n := Fin D₁) ℂ (Kraus.evalWord B (List.ofFn σ))).comp
       (mulRightLinearMap (l := Fin D₂) ℂ (Kraus.evalWord A (List.ofFn τ))ᴴ))
 
+omit [DecidableEq α] in
 /-- Explicit physical contraction defining the rectangular insertion. -/
 theorem mixedPhysicalObservableTransfer_apply
     (B : MPTensor α (Fin D₂)) (A : MPTensor α (Fin D₁)) (k : ℕ)
@@ -61,13 +62,15 @@ theorem mixedPhysicalObservableTransfer_apply
         X τ σ • (Kraus.evalWord B (List.ofFn σ) * Y * (Kraus.evalWord A (List.ofFn τ))ᴴ) := by
   simp [mixedPhysicalObservableTransfer, Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- The diagonal mixed insertion is the usual single-tensor insertion.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b). -/
 theorem mixedPhysicalObservableTransfer_self {D : ℕ}
     (A : MPTensor α (Fin D)) (k : ℕ) (X : Matrix (Fin k → α) (Fin k → α) ℂ) :
-    mixedPhysicalObservableTransfer A A k X = physicalObservableTransfer A k X :=
-  LinearMap.ext fun Y ↦ by
-    simp only [mixedPhysicalObservableTransfer_apply, physicalObservableTransfer_apply]
+    mixedPhysicalObservableTransfer A A k X = physicalObservableTransfer A k X := by
+  classical
+  exact LinearMap.ext fun Y ↦ by
+      simp only [mixedPhysicalObservableTransfer_apply, physicalObservableTransfer_apply]
 
 /-- Matrix-unit entries of a mixed physical observable pullback. Source:
 Nachtergaele, arXiv:cond-mat/9410110, Lemma disjoint, equations ip--P12. -/
@@ -126,6 +129,7 @@ theorem mixedPhysicalObservableTransfer_one
   simp [mixedPhysicalObservableTransfer_apply, Kraus.mixedMapLM_pow_apply,
     Matrix.one_apply, ite_smul]
 
+omit [DecidableEq α] in
 /-- Concatenation of physical observables composes their rectangular insertion
 maps. Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b),
 the ordered transfer contraction underlying Lemma disjoint. -/
@@ -161,6 +165,7 @@ theorem mixedPhysicalObservableTransfer_bulkObservable
     mixedPhysicalObservableTransfer_appendObservable, mixedPhysicalObservableTransfer_one,
     mixedPhysicalObservableTransfer_one]
 
+omit [DecidableEq α] in
 /-- Strict mixed spectral radius implies operator-norm convergence of the
 rectangular transfer powers. This is the finite-dimensional decay step in
 Nachtergaele, arXiv:cond-mat/9410110, proof of Lemma disjoint. -/
@@ -172,6 +177,7 @@ theorem mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one
   exact ContinuousLinearMap.tendsto_of_tendsto_apply_of_finiteDimensional
     (fun Y ↦ Kraus.mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one B A h Y)
 
+omit [DecidableEq α] in
 /-- Mixed observable sandwiches vanish when both free intervals grow and the
 mixed spectral radius is strict. Source: Nachtergaele, arXiv:cond-mat/9410110,
 Lemma disjoint and the distinct-sector estimates used in lines 2649--2675. -/
@@ -185,6 +191,7 @@ theorem mixedPhysicalObservableTransfer_sandwich_tendsto_zero
     Tendsto (fun n ↦ Φ ((Kraus.mixedMapLM B A) ^ ℓ n *
       mixedPhysicalObservableTransfer B A k X * (Kraus.mixedMapLM B A) ^ r n)) f
       (nhds 0) := by
+  classical
   let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D₂) (Fin D₁) ℂ)
   simpa only [map_mul, zero_mul, mul_zero, Function.comp_def, Φ] using
     (((mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one B A h).comp hℓ).mul

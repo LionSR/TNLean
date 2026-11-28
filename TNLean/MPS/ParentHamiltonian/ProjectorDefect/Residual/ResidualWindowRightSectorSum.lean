@@ -37,6 +37,7 @@ noncomputable def residualBoundaryConfigEquiv (L M r : ℕ) :
   (Equiv.prodCongr (Kraus.blockConfigEquiv α M L) (Equiv.refl (Fin r → α))).trans
     (Fin.appendEquiv (M * L) r)
 
+omit [DecidableEq α] in
 /-- The right window is a finite direct sum of the residual boundary map,
 after decoding each common-interval configuration and moving the blocked prefix to the
 front. This includes zero lengths.
@@ -63,6 +64,7 @@ theorem residualWindowRightMapES_eq_fiberwise
   simp [blockedResidualBoundaryMap, Function.comp_def]
   rfl
 
+omit [DecidableEq α] in
 /-- Residual-sector projection-sum decay is preserved by a varying physical
 configuration isometry. The residual tail can vary arbitrarily along the filter.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Lemma commutation (i),
@@ -101,6 +103,7 @@ theorem tendsto_norm_isometric_residual_sector_projection_sum_sub_iSup_zero
   rw [(U n).inner_map_map, (U n).norm_map, (U n).norm_map]
   convert hn i j hij (r n) _ ⟨a, rfl⟩ _ ⟨b, rfl⟩ using 1
 
+omit [DecidableEq α] in
 /-- The projection-sum error for the right window tends to zero as the common
 blocked interval grows. Neither the preceding prefix nor the original tail is
 bounded or required to grow. No normalization or intertwiner is supplied for
@@ -121,6 +124,7 @@ theorem tendsto_norm_residualWindowRight_sector_projection_sum_sub_iSup_zero
       ‖(∑ j, (residualWindowRightMapES A (B j) (V j) (K n) (M n) (r n)).range.starProjection) -
         (⨆ j, (residualWindowRightMapES A (B j) (V j) (K n) (M n) (r n)).range).starProjection‖)
       f (nhds 0) := by
+  classical
   let U := fun n => LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
     (residualBoundaryConfigEquiv (α := α) L (M n) (r n)).symm
   have hBase := tendsto_norm_isometric_residual_sector_projection_sum_sub_iSup_zero

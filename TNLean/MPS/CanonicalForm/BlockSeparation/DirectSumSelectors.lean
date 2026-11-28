@@ -264,7 +264,8 @@ theorem forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv
   let e := (Fintype.equivFin α).symm
   intro k j hjk
   refine (pairTraceSeparatingAt_reindexPhysical_equiv e (A k) (A j) _).1 ?_
-  exact forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_fin (fun k ↦ Kraus.reindexPhysical e (A k))
+  exact forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_fin
+      (fun k ↦ Kraus.reindexPhysical e (A k))
     (fun k ↦ (Kraus.isIrreducibleFamily_reindexPhysical_equiv e (A k)).2 (hIrr k))
     (fun k ↦ by rw [← hLeft k]; exact e.sum_comp fun i ↦ (A k i)ᴴ * A k i)
     (fun k ↦ by simpa only [mpvOverlap_reindexPhysical_equiv] using hOverlap k)
@@ -301,7 +302,8 @@ theorem forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_c1
   let e := (Fintype.equivFin α).symm
   intro k j hjk
   refine (pairTraceSeparatingAt_reindexPhysical_equiv e (A k) (A j) _).1 ?_
-  exact forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_c1_fin (fun k ↦ Kraus.reindexPhysical e (A k))
+  exact forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_c1_fin
+      (fun k ↦ Kraus.reindexPhysical e (A k))
     (fun k ↦ (Kraus.isIrreducibleFamily_reindexPhysical_equiv e (A k)).2 (hIrr k))
     (fun k ↦ by rw [← hLeft k]; exact e.sum_comp fun i ↦ (A k i)ᴴ * A k i)
     (fun k ↦ by simpa only [mpvOverlap_reindexPhysical_equiv] using hOverlap k)
@@ -311,6 +313,7 @@ theorem forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_c1
     (fun k ↦ (isNBlkInjective_reindexPhysical_equiv e (A k) _).2 (hBlk3 k))
     hL₀ k j hjk
 
+omit [DecidableEq α] in
 /-- For at least two BNT representatives, the direct-sum word tuples span the
 full product algebra at the source length \(3(r-1)(L_0+1)\).
 
@@ -338,6 +341,7 @@ theorem wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1
     (forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_c1
       A hIrr hLeft hOverlap hBlocks hBlk0 hBlk1 hBlk3 hL₀)
 
+omit [DecidableEq α] in
 /-- Existential common-length form of
 `forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv`.
 
@@ -361,6 +365,7 @@ theorem exists_forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEqu
     forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv
       A hIrr hLeft hOverlap hBlocks hBlk hBlk3 hInj hL⟩
 
+omit [DecidableEq α] in
 /-- BNT-separated blocks give common pairwise block-separating equations at the
 three-block length, once the direct-sum injectivity hypotheses are supplied.
 
@@ -384,6 +389,7 @@ theorem hasPairBlockSeparatingWords_threeBlock_of_blocksNotGaugePhaseEquiv
     (forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv
       A hIrr hLeft hOverlap hBlocks hBlk hBlk3 hInj hL)
 
+omit [DecidableEq α] in
 /-- BNT-separated blocks give common pairwise block-separating equations at
 length \(3(L_0+1)\) from Condition C1 at \(L_0\). -/
 theorem hasPairBlockSeparatingWords_threeBlock_of_blocksNotGaugePhaseEquiv_c1
@@ -405,6 +411,7 @@ theorem hasPairBlockSeparatingWords_threeBlock_of_blocksNotGaugePhaseEquiv_c1
     (forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_c1
       A hIrr hLeft hOverlap hBlocks hBlk0 hBlk1 hBlk3 hL₀)
 
+omit [DecidableEq α] in
 /-- Finite-C1 version of the BNT direct-sum product span.
 
 The simultaneous block-word tuples span the full product algebra at
@@ -429,10 +436,11 @@ theorem wordTupleSpanTop_of_blocksNotGaugePhaseEquiv_directSum_selectors_c1
       Kraus.IsNBlkInjective (A k) ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))))
     (hL₀ : 0 < L₀) :
     WordTupleSpanTop A
-      ((L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1)))) :=
-  wordTupleSpanTop_of_common_blockInjective_of_pairBlockSeparatingWords A hBlk1
-    (hasPairBlockSeparatingWords_threeBlock_of_blocksNotGaugePhaseEquiv_c1
-      A hIrr hLeft hOverlap hBlocks hBlk0 hBlk1 hBlk3 hL₀)
+      ((L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1)))) := by
+  classical
+  exact wordTupleSpanTop_of_common_blockInjective_of_pairBlockSeparatingWords A hBlk1
+      (hasPairBlockSeparatingWords_threeBlock_of_blocksNotGaugePhaseEquiv_c1
+        A hIrr hLeft hOverlap hBlocks hBlk0 hBlk1 hBlk3 hL₀)
 
 end DirectSumSelectors
 

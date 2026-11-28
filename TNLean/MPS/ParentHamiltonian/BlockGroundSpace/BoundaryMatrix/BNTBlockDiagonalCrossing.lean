@@ -337,7 +337,7 @@ theorem blockDiagonal_boundary_component_chainGroundSpace_of_complementary_word_
     μ A hN hLN X fun j i τ hi =>
       exists_common_boundary_matrix_of_word_identities_of_wordSpan_eq_top
         (A := A j)
-        (α := Fin (i.val + L - N) → α)
+        (ι := Fin (i.val + L - N) → α)
         (K := N - L)
         (F := fun β => Kraus.evalWord (A j) (List.ofFn β))
         (Z := fun β => ((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn β))

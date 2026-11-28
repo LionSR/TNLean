@@ -218,7 +218,8 @@ Source: arXiv:1703.09188, Lemma `lemma:sym-trafo-swap`, lines 2065--2085,
 and Definition `def:equivalent-symmetry`, lines 1356--1366. -/
 theorem blockTensor_ketLeftMul (W : MPOTensor d D)
     (Q : Matrix (Fin d) (Fin d) ℂ) (k : ℕ) :
-    blockTensor (W.ketLeftMul Q) k = (blockTensor W k).ketLeftMul (MPOTensor.numberedBlockKron k Q) := by
+    blockTensor (W.ketLeftMul Q) k = (blockTensor W k).ketLeftMul
+        (MPOTensor.numberedBlockKron k Q) := by
   funext ⟨i, j⟩
   simp only [ketLeftMul, blockTensor_apply]
   change evalWord (W.ketLeftMul Q)

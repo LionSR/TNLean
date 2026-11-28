@@ -28,6 +28,7 @@ all long-word propagation remains in the source unital gauge.
 Source: arXiv:quant-ph/0608197, canonical normalization lines 742--763 and
 Theorem 12 proof lines 1346--1456 in
 `Papers/quant-ph_0608197/MPSarchive.tex`. -/
+omit [DecidableEq α] in
 theorem
     chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace_pgvwc07_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
@@ -70,6 +71,7 @@ containment is accompanied by independence of the open-boundary block spaces.
 Source: arXiv:quant-ph/0608197, Theorem 12 direct-sum proof lines 1346--1421
 and canonical normalization lines 742--763 in
 `Papers/quant-ph_0608197/MPSarchive.tex`. -/
+omit [DecidableEq α] in
 theorem
     chainGroundSpace_toTensorFromBlocks_le_iSup_and_iSupIndep_pgvwc07_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
@@ -91,6 +93,7 @@ theorem
     chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N ≤
         ⨆ j : Fin r, groundSpace (A j) N ∧
       iSupIndep (fun j : Fin r => groundSpace (A j) N) := by
+  classical
   refine ⟨?_, ?_⟩
   · exact
       chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace_pgvwc07_of_dualFixedPoint
@@ -106,6 +109,7 @@ decomposition into the open-boundary spaces of the blocks.
 Source: arXiv:quant-ph/0608197, Theorem 12 direct-sum proof lines 1346--1421
 and canonical normalization lines 742--763 in
 `Papers/quant-ph_0608197/MPSarchive.tex`. -/
+omit [DecidableEq α] in
 theorem
     exists_unique_sum_groundSpace_of_chainGroundSpace_toTensorFromBlocks_pgvwc07_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
@@ -153,6 +157,7 @@ to the corresponding open-boundary block spaces.
 Source: arXiv:quant-ph/0608197, canonical normalization lines 742--763 and
 Theorem 12 proof lines 1424--1456 in
 `Papers/quant-ph_0608197/MPSarchive.tex`. -/
+omit [DecidableEq α] in
 theorem
     exists_blockDiagonal_boundary_of_chainGroundSpace_toTensorFromBlocks_pgvwc07_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
@@ -178,6 +183,7 @@ theorem
         ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) ∧
       ∀ j : Fin r,
         groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ groundSpace (A j) N := by
+  classical
   have hOpen : ψ ∈ ⨆ j : Fin r, groundSpace (A j) N :=
     chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace_pgvwc07_of_dualFixedPoint
       μ A hr hμ hIrr hBlocks Λ hΛ hDualFixed hBlk hL₀ hUnital

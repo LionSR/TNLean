@@ -419,6 +419,7 @@ theorem AppendixBStructuralData.hasOverlappingTwoSiteCommutation_of_commute_lift
   exact ⟨hStruct.appendixBQAXOnCoeffSpace_idempotent,
     hStruct.appendixBQAXOnCoeffSpace_idempotent, hcomm⟩
 
+omit [DecidableEq α] in
 /-- A Definition D.2 projector pair gives the Appendix B overlapping condition
 once the source projectors are transported to coefficient space and identified
 with the coefficient-space representatives.

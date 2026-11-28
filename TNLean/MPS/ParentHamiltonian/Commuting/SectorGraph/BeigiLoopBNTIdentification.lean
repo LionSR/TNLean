@@ -298,7 +298,8 @@ private theorem
       (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) N)).symm.toLinearMap hImage
   rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_ker,
     (hNNCPH N hTwo).groundSpaceSpanning, bntMPSVectorSpan]
-  refine (LinearEquiv.finrank_map_eq (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) N)).symm _).trans ?_
+  refine (LinearEquiv.finrank_map_eq
+    (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) N)).symm _).trans ?_
   simpa using finrank_span_eq_card hCoefficients
 
 /-- The normalized minimal loop MPV state is the corresponding Euclidean loop-product state
@@ -343,7 +344,8 @@ private theorem BeigiSectorGraphData.mpvState_mem_span_normalizedMinimalLoopTens
       Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction B 2 N).hamiltonian 0) = c)
     {C : MPSTensor d D'} {N : ℕ} (hN : 2 < N)
     (hGround : haveI : NeZero N := ⟨by omega⟩;
-      mpvState (α := Fin d) C N ∈ ManyBody.groundSpace (parentRingInteraction B 2 N).hamiltonian 0) :
+      mpvState (α := Fin d) C N ∈
+        ManyBody.groundSpace (parentRingInteraction B 2 N).hamiltonian 0) :
     mpvState (α := Fin d) C N ∈
       Submodule.span ℂ (Set.range fun l : Loop F.edgeWeight =>
         mpvState (α := Fin d) (F.normalizedMinimalLoopTensor l) N) := by

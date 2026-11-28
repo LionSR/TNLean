@@ -52,7 +52,7 @@ private theorem blockKron_map_star (Q : Matrix (Fin d) (Fin d) ℂ) (k : ℕ) :
     (MPOTensor.numberedBlockKron k Q).map (starRingEnd ℂ) =
       MPOTensor.numberedBlockKron k (Q.map (starRingEnd ℂ)) := by
   ext i j
-  simp only [Matrix.map_apply, MPOTensor.numberedBlockKron, map_prod]
+  simp only [Matrix.map_apply, MPOTensor.numberedBlockKron_apply, map_prod]
 
 private theorem sitewise_transpose (Q : Matrix (Fin d) (Fin d) ℂ) (N : ℕ) :
     (Matrix.piKronecker fun _ : Fin N ↦ Q)ᵀ = (Matrix.piKronecker fun _ : Fin N ↦ Qᵀ) := rfl

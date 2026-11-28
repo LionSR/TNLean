@@ -28,6 +28,7 @@ equations (3.10)--(3.15), and Lemma commutation (ii), lines 2458--2465.
 open scoped Matrix InnerProductSpace Matrix.Norms.Frobenius ComplexOrder
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D L : ℕ}
+omit [DecidableEq α] in
 /-- The blocked original left window equals the reindexed original prefix boundary map.
 This includes zero blocking and zero interval lengths. Source: DCCSP17,
 arXiv:1708.00029, Lemma lem:blocking-arbitrary, lines 434--451. -/
@@ -45,6 +46,7 @@ theorem residualWindowLeftMapES_blockTensor_eq_reindex_leftBoundaryMapES
   rw [leftBoundaryMap_append, groundSpaceMap_apply, ← Kraus.evalWord_append,
     ← List.ofFn_fin_append, Kraus.evalWord_block, ← Kraus.ofFn_blockConfigEquiv]
 
+omit [DecidableEq α] in
 /-- An exact blocked-sector ground-space presentation identifies the joint aligned left window
 with the original prefix boundary range in the common physical coordinates.
 No primitivity or normalization is required. Source context: Nachtergaele,
@@ -60,6 +62,7 @@ theorem iSup_range_residualWindowLeftMapES_eq_of_map_groundSpace_eq_iSup
       ((leftBoundaryMapES A ((K + M) * L) r).range).map
         (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
           (residualWindowConfigEquiv L K M r).symm).toLinearEquiv.toLinearMap := by
+  classical
   rw [← LinearMap.range_comp (leftBoundaryMapES A ((K + M) * L) r).toLinearMap
     (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
       (residualWindowConfigEquiv L K M r).symm).toLinearEquiv.toLinearMap]
@@ -83,6 +86,7 @@ theorem iSup_range_residualWindowLeftMapES_eq_of_map_groundSpace_eq_iSup
   simp only [ContinuousLinearMap.mem_range_rightFiberwiseMap_iff, Submodule.range_starProjection,
     range_groundSpaceMapES, hGS]
 
+omit [DecidableEq α] in
 /-- An isometric virtual resolution and blocked letter intertwining derive the original
 left-window range as the joint range of the aligned sector windows. All lengths may be zero.
 Source: DCCSP17, arXiv:1708.00029, Lemma lem:blocking-arbitrary, lines 434--451;
@@ -97,10 +101,12 @@ theorem iSup_range_residualWindowLeftMapES_eq_reindex_leftBoundaryMapES
       ((leftBoundaryMapES A ((K + M) * L) r).range).map
         (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
           (residualWindowConfigEquiv L K M r).symm).toLinearEquiv.toLinearMap := by
+  classical
   exact iSup_range_residualWindowLeftMapES_eq_of_map_groundSpace_eq_iSup A B K M r
     (map_groundSpace_eq_iSup_of_isometric_sector_resolution
       (Kraus.block A L) B V hV hSum hInt (K + M))
 
+omit [DecidableEq α] in
 /-- The joint left-window range in the physical cover of length \(KL+ML+r\).
 The configuration isometry agrees exactly with that used by the right and full windows.
 All virtual hypotheses are the isometric sector resolution, and all lengths may be zero.
@@ -116,6 +122,7 @@ theorem iSup_range_residualWindowLeftMapES_eq_reindex_cover_leftBoundaryMapES
       ((leftBoundaryMapES A (K * L + M * L) r).range).map
         (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
           (residualCoverConfigEquiv L K M r).symm).toLinearEquiv.toLinearMap := by
+  classical
   have hCast {n n' : ℕ} (h : n = n')
       (e : (Fin K → Fin L → α) × ((Fin M → Fin L → α) × (Fin r → α)) ≃
         (Fin (n + r) → α)) :

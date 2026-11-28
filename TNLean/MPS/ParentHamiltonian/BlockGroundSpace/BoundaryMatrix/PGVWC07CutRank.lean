@@ -113,7 +113,7 @@ theorem wordTupleSpanTop_of_ge_of_isNBlkInjective {r : ℕ} {dim : Fin r → ℕ
 
 namespace PGVWC07CanonicalFormData
 
-variable {A : MPTensor α (Fin D)} (h : PGVWC07CanonicalFormData A)
+variable {d : ℕ} {A : MPSTensor d D} (h : PGVWC07CanonicalFormData A)
 
 /-- Source: arXiv:quant-ph/0608197, direct-sum lemma (lines 1346–1349) together with
 condition C1 in each block (lines 1314–1323), for the blocks of a canonical form; the

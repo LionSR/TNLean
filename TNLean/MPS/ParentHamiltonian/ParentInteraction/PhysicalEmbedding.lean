@@ -40,9 +40,10 @@ theorem groundSpaceMap_rotatePhysical_rectangular {α β : Type*} [Fintype α] {
 its original boundary space under the tensor power. Source context:
 arXiv:1010.3732, Section II.F.2, equation eq:1d-sym:jointsym. -/
 theorem groundSpace_rotatePhysical_rectangular {α β : Type*} [Fintype α] [DecidableEq α]
-    [Fintype β] {D : ℕ} (E : Matrix β α ℂ) (A : MPTensor α (Fin D)) (L : ℕ) :
+    [Finite β] {D : ℕ} (E : Matrix β α ℂ) (A : MPTensor α (Fin D)) (L : ℕ) :
     groundSpace (rotatePhysical E A) L =
       (groundSpace A L).map (Matrix.toLin' (Matrix.piKronecker fun _ : Fin L => E)) := by
+  have : Fintype β := Fintype.ofFinite β
   have h : groundSpaceMap (rotatePhysical E A) L =
       (Matrix.toLin' (Matrix.piKronecker fun _ : Fin L => E)).comp (groundSpaceMap A L) :=
     LinearMap.ext (groundSpaceMap_rotatePhysical_rectangular E A L)
@@ -52,10 +53,11 @@ theorem groundSpace_rotatePhysical_rectangular {α β : Type*} [Fintype α] [Dec
 rectangular physical map. Source context: arXiv:1010.3732,
 Section II.F.2, equation eq:1d-sym:jointsym. -/
 theorem map_groundSpace_rotatePhysical_rectangular {α β : Type*} [Fintype α] [DecidableEq α]
-    [Fintype β] {D : ℕ} (E : Matrix β α ℂ) (A : MPTensor α (Fin D)) (L : ℕ) :
+    [Finite β] {D : ℕ} (E : Matrix β α ℂ) (A : MPTensor α (Fin D)) (L : ℕ) :
     ((groundSpace (rotatePhysical E A) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
       ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map (Matrix.toEuclideanLin
         (Matrix.piKronecker fun _ : Fin L => E)) := by
+  have : Fintype β := Fintype.ofFinite β
   rw [groundSpace_rotatePhysical_rectangular,
     ← Submodule.map_comp, ← Submodule.map_comp]
   rfl

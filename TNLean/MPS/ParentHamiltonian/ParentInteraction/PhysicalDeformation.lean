@@ -65,6 +65,7 @@ The tensor power \(\Lambda^{\otimes L}\) of an on-site map \(\Lambda\), as a mat
 written \(\Lambda^{\otimes k}\) and \(R^{\otimes N}\) in arXiv:2011.12127, lines 2035--2037 and
 2190--2192. -/
 
+omit [DecidableEq α] [Fintype α] in
 /-- The tensor power is the constant-family finite Kronecker product
 \(\bigotimes_{n<L}\Lambda\); the algebra of the latter is in
 `QICLean/Algebra/Kronecker/FiniteKroneckerProduct.lean`. -/
@@ -257,6 +258,7 @@ private lemma prod_eq_window_mul_compl {N L : ℕ} (hLN : L ≤ N) (i : Fin N) (
   simp only [cyclicForwardSite] at hval
   rwa [offset_mod_eq i.isLt hxN, offset_mod_eq i.isLt hyN] at hval
 
+omit [DecidableEq α] [Fintype α] in
 /-- Outside the cyclic window the replaced configuration agrees with the original one. -/
 private lemma replaceWindow_apply_of_notMem {N L : ℕ} (hLN : L ≤ N) (i : Fin N)
     (σ : Fin N → α) (τ : Fin L → α) {k : Fin N} (hk : k ∉ cyclicWindowSupport N L i) :
@@ -264,6 +266,7 @@ private lemma replaceWindow_apply_of_notMem {N L : ℕ} (hLN : L ≤ N) (i : Fin
   rw [mem_cyclicWindowSupport_iff hLN] at hk
   simp [replaceWindow, hk]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Inside the cyclic window the replaced configuration reads the inserted word. -/
 private lemma replaceWindow_cyclicForwardSite {N L : ℕ} (hLN : L ≤ N) (i : Fin N)
     (σ : Fin N → α) (τ : Fin L → α) (r : Fin L) :

@@ -29,6 +29,7 @@ namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 set_option backward.isDefEq.respectTransparency false in
+omit [DecidableEq α] in
 private theorem physicalObservableTransfer_wordMatrix (A : MPTensor α (Fin D)) {k : ℕ}
     (X : Matrix (Fin k → α) (Fin k → α) ℂ) (ρ : Matrix (Fin D) (Fin D) ℂ) :
     let B : Matrix (Fin D) ((Fin k → α) × Fin D) ℂ :=
@@ -45,12 +46,14 @@ private theorem physicalObservableTransfer_wordMatrix (A : MPTensor α (Fin D)) 
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
     Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
+omit [DecidableEq α] in
 /-- A positive local observable inserts a positive map on virtual matrices.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b). -/
 theorem physicalObservableTransfer_posSemidef (A : MPTensor α (Fin D)) {k : ℕ}
     {X : Matrix (Fin k → α) (Fin k → α) ℂ} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hX : X.PosSemidef) (hρ : ρ.PosSemidef) :
     (physicalObservableTransfer A k X ρ).PosSemidef := by
+  classical
   rw [physicalObservableTransfer_wordMatrix]
   exact (hX.transpose.kronecker hρ).mul_mul_conjTranspose_same _
 
@@ -66,6 +69,7 @@ theorem observableInsertionExpectation_one (A : MPTensor α (Fin D))
   simp only [observableInsertionExpectation, physicalObservableTransfer_one, hpow,
     div_self htr]
 
+omit [DecidableEq α] in
 /-- A positive observable has a nonnegative local expectation at a positive
 virtual matrix. Source: Nachtergaele, arXiv:cond-mat/9410110, equations
 (3.1)--(3.2b). -/
@@ -73,9 +77,11 @@ theorem observableInsertionExpectation_nonneg (A : MPTensor α (Fin D)) {k : ℕ
     {ρ : Matrix (Fin D) (Fin D) ℂ} {X : Matrix (Fin k → α) (Fin k → α) ℂ}
     (hρ : ρ.PosSemidef) (hX : X.PosSemidef) :
     0 ≤ observableInsertionExpectation A ρ X := by
+  classical
   exact div_nonneg (physicalObservableTransfer_posSemidef A hX hρ).trace_nonneg
     hρ.trace_nonneg
 
+omit [DecidableEq α] in
 /-- Local expectations are additive in the observable. Source: Nachtergaele,
 arXiv:cond-mat/9410110, equations (3.1)--(3.2b). -/
 theorem observableInsertionExpectation_add (A : MPTensor α (Fin D))
@@ -88,6 +94,7 @@ theorem observableInsertionExpectation_add (A : MPTensor α (Fin D))
   simpa only [observableInsertionExpectation, physicalObservableTransferₗ_apply,
     LinearMap.add_apply, Matrix.trace_add, add_div] using h
 
+omit [DecidableEq α] in
 /-- Local expectations are complex linear in the observable. Source:
 Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b). -/
 theorem observableInsertionExpectation_smul (A : MPTensor α (Fin D))
@@ -142,12 +149,14 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.observableInsertionExpectatio
     observableInsertionExpectation A ρ (1 : Matrix (Fin k → α) (Fin k → α) ℂ) = 1 :=
   MPSTensor.observableInsertionExpectation_one A ρ hP.fixedPoint_is_fixed hP.trace_ne_zero k
 
+omit [DecidableEq α] in
 /-- A normalized primitive tensor has positive local expectations. Source:
 Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b). -/
 theorem _root_.Kraus.HasComplementaryFixedPointGap.observableInsertionExpectation_nonneg [NeZero D]
     {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) {k : ℕ} {X : Matrix (Fin k → α) (Fin k → α) ℂ}
-    (hX : X.PosSemidef) : 0 ≤ observableInsertionExpectation A ρ X :=
-  MPSTensor.observableInsertionExpectation_nonneg A hP.fixedPoint_psd hX
+    (hX : X.PosSemidef) : 0 ≤ observableInsertionExpectation A ρ X := by
+  classical
+  exact MPSTensor.observableInsertionExpectation_nonneg A hP.fixedPoint_psd hX
 
 end MPSTensor

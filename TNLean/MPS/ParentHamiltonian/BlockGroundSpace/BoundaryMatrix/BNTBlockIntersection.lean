@@ -45,6 +45,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {L : ℕ}
 
+omit [DecidableEq α] in
 /-- Length-\(L_0\) injectivity form of the PGVWC one-step block-intersection
 identity.
 
@@ -78,12 +79,14 @@ theorem pgvwc07_iSup_restriction_intersection_of_bnt_directSum_selectors_c1
       (⨅ a : α,
         (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a))) =
       ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   subst n
   exact pgvwc07_iSup_groundSpace_eq_restriction_intersection A
     (wordTupleSpanTop_of_blocksNotGaugePhaseEquiv_directSum_selectors_c1
       A hIrr hLeft hOverlap hBlocks hBlk0 hBlk1 hBlk3 hL₀)
     hUnital
 
+omit [DecidableEq α] in
 /-- Homogeneous span propagation gives the BNT product span at every
 sufficiently large length.
 
@@ -120,6 +123,7 @@ theorem wordTupleSpanTop_of_ge_of_common_blockInjective_of_unital_of_pairBlockSe
     omega
   rwa [hlen] at hSpan
 
+omit [DecidableEq α] in
 private theorem isNBlkInjective_succ_and_three_mul_succ_of_unital
     {r : ℕ} {dim : Fin r → ℕ}
     (A : (k : Fin r) → MPTensor α (Fin (dim k)))
@@ -132,6 +136,7 @@ private theorem isNBlkInjective_succ_and_three_mul_succ_of_unital
   constructor <;> intro k <;>
     exact Kraus.wordSpan_eq_top_of_ge_of_unital (A k) (hUnital k) (hBlk0 k) (by omega)
 
+omit [DecidableEq α] in
 /-- Length-\(L_0\) injectivity form of the BNT product span at all sufficiently
 large lengths.
 
@@ -163,6 +168,7 @@ theorem wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1
     (hn :
       (L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) ≤ n) :
     WordTupleSpanTop A n := by
+  classical
   let S : ℕ := (L₀ + 1) + ((L₀ + 1) + (L₀ + 1))
   obtain ⟨hBlk1, hBlk3⟩ :=
     isNBlkInjective_succ_and_three_mul_succ_of_unital A hBlk0 hUnital
@@ -173,6 +179,7 @@ theorem wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1
   exact wordTupleSpanTop_of_ge_of_common_blockInjective_of_unital_of_pairBlockSeparatingWords
     A hBlk1 hUnital hPair (by simpa [S] using hn)
 
+omit [DecidableEq α] in
 /-- A positive dual fixed point prepares the left-canonical family needed only
 for the sharp BNT separation argument.
 
@@ -212,6 +219,7 @@ theorem wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1_of_d
     (hL₀ : 0 < L₀) :
     WordTupleSpanTop A
       ((r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1)))) := by
+  classical
   let prepared : (j : Fin r) → MPTensor α (Fin (dim j)) :=
     fun j => Kraus.tpGauge (A j) (Λ j)
   have hGauge : ∀ j, GaugeEquiv (A j) (prepared j) := by
@@ -254,6 +262,7 @@ theorem wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1_of_d
       hPreparedBlk0 hPreparedBlk1 hPreparedBlk3 hL₀ hr
   exact wordTupleSpanTop_of_family_gaugeEquiv_symm hPreparedSpan hGauge
 
+omit [DecidableEq α] in
 /-- The normalized BNT hypotheses give the simultaneous product span in the
 source range of PGVWC07, Theorem 12.
 
@@ -278,6 +287,7 @@ theorem wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07
     {n : ℕ}
     (hn : (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) ≤ n) :
     WordTupleSpanTop A n := by
+  classical
   obtain ⟨hBlk1, hBlk3⟩ :=
     isNBlkInjective_succ_and_three_mul_succ_of_unital A hBlk0 hUnital
   have hBase : WordTupleSpanTop A
@@ -286,6 +296,7 @@ theorem wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07
       A hIrr hLeft hOverlap hBlocks hBlk0 hBlk1 hBlk3 hL₀ hr
   exact wordTupleSpanTop_of_ge_of_unital A hBase hUnital hn
 
+omit [DecidableEq α] in
 /-- The PGVWC07 source normalization gives the simultaneous product span at
 all lengths above the sharp BNT bound.
 
@@ -321,6 +332,7 @@ theorem wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPo
     {n : ℕ}
     (hn : (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) ≤ n) :
     WordTupleSpanTop A n := by
+  classical
   obtain ⟨hBlk1, hBlk3⟩ :=
     isNBlkInjective_succ_and_three_mul_succ_of_unital A hBlk0 hUnital
   have hBase :=
@@ -328,6 +340,7 @@ theorem wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPo
       A hr hIrr hBlocks Λ hΛ hDualFixed hBlk0 hBlk1 hBlk3 hL₀
   exact wordTupleSpanTop_of_ge_of_unital A hBase hUnital hn
 
+omit [DecidableEq α] in
 /-- Length-\(L_0\) injectivity form of the internal-direct-sum conclusion for
 the block local spaces. -/
 theorem groundSpace_iSupIndep_of_ge_of_bnt_directSum_unital_c1
@@ -345,11 +358,13 @@ theorem groundSpace_iSupIndep_of_ge_of_bnt_directSum_unital_c1
     {n : ℕ}
     (hn :
       (L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) ≤ n) :
-    iSupIndep fun j : Fin r => groundSpace (A j) n :=
-  groundSpace_iSupIndep_of_wordTupleSpanTop A
-    (wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1
-      A hIrr hLeft hOverlap hBlocks hBlk0 hL₀ hUnital hn)
+    iSupIndep fun j : Fin r => groundSpace (A j) n := by
+  classical
+  exact groundSpace_iSupIndep_of_wordTupleSpanTop A
+      (wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1
+        A hIrr hLeft hOverlap hBlocks hBlk0 hL₀ hUnital hn)
 
+omit [DecidableEq α] in
 /-- In the PGVWC07 source range, the normalized BNT local spaces form an
 internal direct sum.
 
@@ -369,11 +384,13 @@ theorem groundSpace_iSupIndep_of_ge_of_bnt_directSum_unital_c1_pgvwc07
     (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
     {n : ℕ}
     (hn : (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) ≤ n) :
-    iSupIndep fun j : Fin r => groundSpace (A j) n :=
-  groundSpace_iSupIndep_of_wordTupleSpanTop A
-    (wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07
-      A hr hIrr hLeft hOverlap hBlocks hBlk0 hL₀ hUnital hn)
+    iSupIndep fun j : Fin r => groundSpace (A j) n := by
+  classical
+  exact groundSpace_iSupIndep_of_wordTupleSpanTop A
+      (wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07
+        A hr hIrr hLeft hOverlap hBlocks hBlk0 hL₀ hUnital hn)
 
+omit [DecidableEq α] in
 /-- Under the PGVWC07 source normalization, the block local spaces form an
 internal direct sum throughout the sharp source range.
 
@@ -403,11 +420,13 @@ theorem groundSpace_iSupIndep_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFi
     (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
     {n : ℕ}
     (hn : (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) ≤ n) :
-    iSupIndep fun j : Fin r => groundSpace (A j) n :=
-  groundSpace_iSupIndep_of_wordTupleSpanTop A
-    (wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
-      A hr hIrr hBlocks Λ hΛ hDualFixed hBlk0 hL₀ hUnital hn)
+    iSupIndep fun j : Fin r => groundSpace (A j) n := by
+  classical
+  exact groundSpace_iSupIndep_of_wordTupleSpanTop A
+      (wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
+        A hr hIrr hBlocks Λ hΛ hDualFixed hBlk0 hL₀ hUnital hn)
 
+omit [DecidableEq α] in
 /-- Length-\(L_0\) injectivity form of the one-step block-intersection identity
 at every length above the BNT block-separation bound. -/
 theorem pgvwc07_iSup_restriction_intersection_of_ge_of_bnt_directSum_unital_c1
@@ -430,11 +449,13 @@ theorem pgvwc07_iSup_restriction_intersection_of_ge_of_bnt_directSum_unital_c1
       (⨅ a : α,
         (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a))) =
       ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   exact pgvwc07_iSup_groundSpace_eq_restriction_intersection A
     (wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1
       A hIrr hLeft hOverlap hBlocks hBlk0 hL₀ hUnital hn)
     hUnital
 
+omit [DecidableEq α] in
 /-- The one-step block-intersection identity holds throughout the sharp length
 range in PGVWC07, Theorem 12.
 
@@ -460,6 +481,7 @@ theorem pgvwc07_iSup_restriction_intersection_of_ge_of_bnt_directSum_unital_c1_p
       (⨅ a : α,
         (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a))) =
       ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   exact pgvwc07_iSup_groundSpace_eq_restriction_intersection A
     (wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07
       A hr hIrr hLeft hOverlap hBlocks hBlk0 hL₀ hUnital hn)
@@ -479,6 +501,7 @@ establishes only the one-step restriction-intersection identity; it does not
 establish the global-cut or parent-Hamiltonian kernel conclusions. The remaining
 conclusion is documented in
 `docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. -/
+omit [DecidableEq α] in
 theorem
     pgvwc07_iSup_restriction_intersection_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
@@ -501,11 +524,13 @@ theorem
       (⨅ a : α,
         (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a))) =
       ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   exact pgvwc07_iSup_groundSpace_eq_restriction_intersection A
     (wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
       A hr hIrr hBlocks Λ hΛ hDualFixed hBlk0 hL₀ hUnital hn)
     hUnital
 
+omit [DecidableEq α] in
 /-- Length-\(L_0\) injectivity form of the large-length block intersection as
 an internal direct sum. -/
 theorem pgvwc07_directSum_restriction_intersection_of_ge_of_bnt_directSum_unital_c1
@@ -530,6 +555,7 @@ theorem pgvwc07_directSum_restriction_intersection_of_ge_of_bnt_directSum_unital
           (⨅ a : α,
             (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a))) =
           ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   exact ⟨
     groundSpace_iSupIndep_of_ge_of_bnt_directSum_unital_c1
       A hIrr hLeft hOverlap hBlocks hBlk0 hL₀ hUnital (by omega),
@@ -538,6 +564,7 @@ theorem pgvwc07_directSum_restriction_intersection_of_ge_of_bnt_directSum_unital
     pgvwc07_iSup_restriction_intersection_of_ge_of_bnt_directSum_unital_c1
       A hIrr hLeft hOverlap hBlocks hBlk0 hL₀ hUnital hn⟩
 
+omit [DecidableEq α] in
 /-- BNT block-separating equations and a homogeneous block-injectivity period
 window give the PGVWC block-intersection identity for all sufficiently large
 lengths.
@@ -575,6 +602,7 @@ theorem pgvwc07_iSup_restriction_intersection_eventually_of_bnt_directSum_period
         (⨅ a : α,
           (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a))) =
         ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   let S : ℕ := L + (L + L)
   let q : ℕ := (r - 1) * S
   have hPair : HasPairBlockSeparatingWords A S := by
@@ -597,6 +625,7 @@ theorem pgvwc07_iSup_restriction_intersection_eventually_of_bnt_directSum_period
   exact pgvwc07_iSup_restriction_intersection_eventually_of_period_window
     A hPeriodPos hPeriodSpan hWindowSpan hUnital
 
+omit [DecidableEq α] in
 /-- Length-\(L_0\) injectivity form of the eventual block-intersection identity
 without a separate one-site injectivity assumption. -/
 theorem pgvwc07_iSup_restriction_intersection_eventually_of_bnt_directSum_unital_c1
@@ -617,6 +646,7 @@ theorem pgvwc07_iSup_restriction_intersection_eventually_of_bnt_directSum_unital
         (⨅ a : α,
           (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a))) =
         ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   refine ⟨(L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))), ?_⟩
   intro n hn
   exact pgvwc07_iSup_restriction_intersection_of_ge_of_bnt_directSum_unital_c1
