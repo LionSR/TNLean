@@ -76,6 +76,8 @@ open scoped ComplexOrder MatrixOrder
 
 namespace MPSTensor
 
+variable {α : Type*} [Fintype α] [DecidableEq α]
+
 /-- A fixed positive parent interaction admits comparison constants uniform
 over every ring: its Hamiltonian is bounded below and above by multiples of the Hamiltonian of
 the canonical parent interaction. Source: CPGSV21, Section IV.C,

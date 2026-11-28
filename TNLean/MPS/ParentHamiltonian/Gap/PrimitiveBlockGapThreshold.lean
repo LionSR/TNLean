@@ -177,6 +177,8 @@ open scoped Topology ComplexOrder
 
 namespace MPSTensor
 
+variable {α : Type*} [Fintype α] [DecidableEq α]
+
 /-- Simultaneous injectivity at length \(S\) gives a uniform periodic gap at
 every range at least \(S + 1\), with no normalization hypotheses on the blocks.
 Source: CPGSV21, arXiv:2011.12127, Section IV.C, lines 2114--2129 and 2183--2187. -/

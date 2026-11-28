@@ -558,8 +558,8 @@ theorem exists_hasComplementaryFixedPointGap_gauge_of_isNormal {α : Type*} [Fin
 rescaling and a virtual gauge reduce to the normalized quantum Wielandt
 bound, and injectivity is invariant under both operations. Source:
 arXiv:0909.5347, Theorem 1; arXiv:1606.00608, line 332. -/
-theorem isNBlkInjective_pow_four_of_isNormal [NeZero D]
-    (A : MPSTensor d D) (hA : Kraus.IsNormal A) :
+theorem isNBlkInjective_pow_four_of_isNormal {α : Type*} [Fintype α] [NeZero D]
+    (A : MPTensor α (Fin D)) (hA : Kraus.IsNormal A) :
     Kraus.IsNBlkInjective A (D ^ 4) := by
   obtain ⟨B, ζ, ρ, hζ, hGauge, _hMPV, hP, _hρ, _hGS, _hPI, _hChain⟩ :=
     exists_hasComplementaryFixedPointGap_gauge_of_isNormal hA

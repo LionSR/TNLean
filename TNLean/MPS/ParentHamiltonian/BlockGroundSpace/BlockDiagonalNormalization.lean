@@ -142,6 +142,8 @@ open scoped ComplexOrder
 
 namespace MPSTensor
 
+variable {α : Type*} [Fintype α] [DecidableEq α]
+
 /-- Primitive normalization preserves a prescribed common injectivity length,
 pairwise inequivalence, and every periodic parent Hamiltonian of the block sum.
 This retains the C1 length used in PGVWC07, arXiv:quant-ph/0608197,

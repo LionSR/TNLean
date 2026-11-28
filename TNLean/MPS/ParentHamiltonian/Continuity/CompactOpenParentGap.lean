@@ -181,6 +181,8 @@ end CompactOpenParentGap
 
 section CompactOpenParentInteractionGap
 
+variable {α : Type*} [Fintype α] [DecidableEq α]
+
 /-!
 ## Compact open-chain gaps for positive parent interactions
 

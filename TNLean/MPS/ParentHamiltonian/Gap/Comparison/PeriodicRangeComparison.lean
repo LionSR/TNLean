@@ -115,6 +115,8 @@ open scoped Topology ComplexOrder
 
 namespace MPSTensor
 
+variable {α : Type*} [Fintype α] [DecidableEq α]
+
 /-- A uniform gap of the Hamiltonians of the parent interaction of a longer range on the rings
 transfers to a prescribed range whose open-chain Hamiltonian on that longer interval has the
 full local MPS space as kernel. Each gap is stated above the kernel: every eigenvalue is `0` or
