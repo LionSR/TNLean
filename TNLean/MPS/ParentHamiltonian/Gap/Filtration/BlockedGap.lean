@@ -121,7 +121,7 @@ private theorem blockedThreeConfigLinearIsometryEquiv_leftBoundaryMapES
         rw [Nat.mod_add_div]
         omega⟩) ≍ fun k : Fin (p + p) => σ (Fin.castAdd p k) by
       simpa [Kraus.blockedConfigEquiv, Kraus.blockConfigEquiv, Equiv.arrowCongr, Equiv.curry,
-        decodeBlockEquiv_apply, Function.comp_def, finProdFinEquiv]
+        Function.comp_def, finProdFinEquiv]
     apply (Fin.heq_fun_iff (by omega)).2
     intro k
     congr 1
@@ -131,13 +131,11 @@ private theorem blockedThreeConfigLinearIsometryEquiv_leftBoundaryMapES
     omega
   ext a b
   suffices x.ofLp
-        (fun k => (decodeBlockEquiv d p).symm
-          (Function.curry (fun ij : Fin 3 × Fin p =>
+        (fun k => Function.curry (fun ij : Fin 3 × Fin p =>
             σ ((finCongr (by omega : 3 * p = p + p + p)) (finProdFinEquiv ij)))
-            (Fin.natAdd 2 k)), b, a) =
+            (Fin.natAdd 2 k), b, a) =
       x.ofLp
-        (fun k => (decodeBlockEquiv d p).symm
-          (Function.curry (fun ij => σ (Fin.natAdd (p + p) ij.2)) k), b, a) by
+        (fun k => Function.curry (fun ij => σ (Fin.natAdd (p + p) ij.2)) k, b, a) by
     simpa [blockSpectatorLinearIsometryEquiv, boundaryFamilyEquiv_apply_apply,
       Kraus.blockedConfigEquiv, Kraus.blockConfigEquiv, Equiv.arrowCongr, Equiv.curry,
       Function.comp_def,
@@ -145,7 +143,6 @@ private theorem blockedThreeConfigLinearIsometryEquiv_leftBoundaryMapES
   apply congrArg x.1
   congr 1
   funext k
-  congr 1
   unfold Function.curry
   funext j
   apply congrArg σ
@@ -245,7 +242,7 @@ theorem blockTensor_threeSite_openChain_defect_norm_eq
             (leftBoundaryMapES A (p + p) p).range.starProjection -
           ((groundSpace A (p + p + p)).map (WithLp.linearEquiv 2 ℂ
               _).symm.toLinearMap).starProjection‖ := by
-  let U := blockedThreeConfigLinearIsometryEquiv p
+  let U := blockedThreeConfigLinearIsometryEquiv (α := α) p
   let T := openChainTailGroundSpaceES (Kraus.block A p) 1 2
   let L := openChainLeftGroundSpaceES (Kraus.block A p) 2
   let G := ((groundSpace (Kraus.block A p) 3).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)

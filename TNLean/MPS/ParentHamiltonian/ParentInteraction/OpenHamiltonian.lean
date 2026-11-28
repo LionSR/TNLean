@@ -441,6 +441,8 @@ open scoped InnerProductSpace ComplexOrder
 
 namespace MPSTensor
 
+variable {α : Type*} [Fintype α] [DecidableEq α]
+
 /-! ### The Hamiltonian of the parent interaction on the open chain -/
 
 section ChainInteraction
@@ -478,6 +480,8 @@ section
 open scoped ComplexOrder
 
 namespace MPSTensor
+
+variable {α : Type*} [Fintype α] [DecidableEq α]
 
 /-- Every positive parent interaction is comparable in both directions to the operator of the
 matrix of the canonical parent interaction. The constants are strictly positive, including
