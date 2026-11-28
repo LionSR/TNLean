@@ -146,7 +146,7 @@ theorem eq_zero_of_pvbsPureWindowHamiltonian_eq_zero
       (ManyBody.Interaction.translationInvariant_term_nonneg (Matrix.nonneg_iff_posSemidef.mpr
         (posSemidef_pvbsPureWindowInteraction q (N + 2))) i))) ψ).mp hzero
   let s : Fin M := ⟨0, by omega⟩
-  let U := cyclicActiveBlockConfigLinearIsometryEquiv 2 (N + 3) hM s
+  let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := Fin 2) (N + 3) hM s
   have hfiber (τ : Cfg 2 (M - (N + 3))) :
       ContinuousLinearMap.rightFiber (U ψ) τ = 0 := by
     apply eq_zero_of_pvbsPureWindow_adjacent_terms_eq_zero q hq N

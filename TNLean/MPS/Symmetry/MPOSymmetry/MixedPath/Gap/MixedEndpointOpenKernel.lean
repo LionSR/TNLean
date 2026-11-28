@@ -38,16 +38,16 @@ configuration. -/
 theorem cyclicCfg_eq_join_cyclicActiveBlock
     (hRN : R ≤ N) (i : Fin N) (ω : Cfg d R) (τ : Cfg d N) :
     cyclicCfg (Fin.pos i) R i ω τ =
-      (cyclicActiveBlockConfigEquiv d R hRN i).symm
-        (ω, (cyclicActiveBlockConfigEquiv d R hRN i τ).2) := by
+      (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i).symm
+        (ω, (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i τ).2) := by
   funext k
   let x := (cyclicWindowIndexEquiv R N hRN i).symm k
   have hk : cyclicWindowIndexEquiv R N hRN i x = k := by simp [x]
   rcases x with r | r
   · rw [← hk, cyclicWindowIndexEquiv_inl]
     change cyclicCfg (Fin.pos i) R i ω τ (cyclicForwardSite i r.val) =
-      (cyclicActiveBlockConfigEquiv d R hRN i).symm
-        (ω, (cyclicActiveBlockConfigEquiv d R hRN i τ).2)
+      (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i).symm
+        (ω, (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i τ).2)
         (cyclicForwardSite i r.val)
     rw [cyclicCfg_cyclicForwardSite_apply (Fin.pos i) hRN,
       cyclicActiveBlockConfigEquiv_symm_apply_window]
@@ -63,8 +63,8 @@ theorem cyclicCfg_eq_join_cyclicActiveBlock
       simpa [cyclicForwardSite] using offset_mod_eq i.isLt (by omega : R + r.val < N)
     rw [cyclicCfg, dite_eq_right (by rw [hoff]; omega)]
     have h := cyclicActiveBlockConfigEquiv_symm_apply_spectator hRN i
-      (cyclicActiveBlockConfigEquiv d R hRN i τ).1
-      (cyclicActiveBlockConfigEquiv d R hRN i τ).2 r
+      (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i τ).1
+      (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i τ).2 r
     simpa only [Prod.mk.eta, Equiv.symm_apply_apply] using h
 
 /-- Cyclic restriction is the corresponding spectator fiber after the
@@ -74,13 +74,13 @@ theorem withLpMap_cyclicRestrictₗ_eq_rightFiber
     (v : EuclideanSpace ℂ (Cfg d N)) :
     LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i τ) v =
       ContinuousLinearMap.rightFiber
-        (cyclicActiveBlockConfigLinearIsometryEquiv d R hRN i v)
-        (cyclicActiveBlockConfigEquiv d R hRN i τ).2 := by
+        (cyclicActiveBlockConfigLinearIsometryEquiv (α := Fin d) R hRN i v)
+        (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i τ).2 := by
   apply PiLp.ext
   intro ω
   change v (cyclicCfg (Fin.pos i) R i ω τ) =
-    cyclicActiveBlockConfigLinearIsometryEquiv d R hRN i v
-      (ω, (cyclicActiveBlockConfigEquiv d R hRN i τ).2)
+    cyclicActiveBlockConfigLinearIsometryEquiv (α := Fin d) R hRN i v
+      (ω, (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i τ).2)
   rw [cyclicActiveBlockConfigLinearIsometryEquiv_apply_apply,
     cyclicCfg_eq_join_cyclicActiveBlock]
 

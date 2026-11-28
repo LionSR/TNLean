@@ -112,17 +112,17 @@ theorem toEuclideanLin_translationInvariant_term_rightFiber_eq_zero_of_eq_zero
     haveI : NeZero W := ⟨by omega⟩;
     Matrix.toEuclideanLin ((translationInvariant W h).term q)
       (ContinuousLinearMap.rightFiber
-        (cyclicActiveBlockConfigLinearIsometryEquiv d W hWN s ψ) τ) = 0 := by
+        (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s ψ) τ) = 0 := by
   have : NeZero W := ⟨by omega⟩
   have : NeZero N := ⟨by omega⟩
   rw [toEuclideanLin_translationInvariant_term_eq_zero_iff_sections (by omega : R ≤ N)] at hzero
   rw [toEuclideanLin_translationInvariant_term_eq_zero_iff_sections (by omega : R ≤ W)]
   intro σ
-  convert hzero ((cyclicActiveBlockConfigEquiv d W hWN s).symm (σ, τ)) using 2
+  convert hzero ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)) using 2
   ext ω
-  change cyclicActiveBlockConfigLinearIsometryEquiv d W hWN s ψ (cyclicCfg (Fin.pos q) R q ω σ, τ) =
+  change cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s ψ (cyclicCfg (Fin.pos q) R q ω σ, τ) =
     ψ (cyclicCfg (Fin.pos (cyclicForwardSite s q.val)) R (cyclicForwardSite s q.val) ω
-      ((cyclicActiveBlockConfigEquiv d W hWN s).symm (σ, τ)))
+      ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)))
   rw [cyclicActiveBlockConfigLinearIsometryEquiv_apply_apply,
     cyclicCfg_join_cyclicActiveBlock hWN s q hqR]
 

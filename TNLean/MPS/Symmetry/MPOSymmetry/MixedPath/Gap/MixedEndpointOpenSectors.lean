@@ -37,21 +37,21 @@ theorem toEuclideanLin_translationInvariant_term_apply_fiber {d R N : ℕ}
     haveI : NeZero N := NeZero.of_pos i.pos;
     Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant N h).term i) v σ =
       Matrix.toEuclideanLin h
-        (WithLp.toLp 2 fun ω => v ((cyclicActiveBlockConfigEquiv d R hRN i).symm
-          (ω, (cyclicActiveBlockConfigEquiv d R hRN i σ).2)))
-        (cyclicActiveBlockConfigEquiv d R hRN i σ).1 := by
+        (WithLp.toLp 2 fun ω => v ((cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i).symm
+          (ω, (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i σ).2)))
+        (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i σ).1 := by
   have : NeZero N := NeZero.of_pos i.pos
-  have hU := congrArg (fun w => w (cyclicActiveBlockConfigEquiv d R hRN i σ))
+  have hU := congrArg (fun w => w (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i σ))
     (cyclicActiveBlock_toEuclideanLin_translationInvariant_term_apply hRN h i v)
   simp only [cyclicActiveBlockConfigLinearIsometryEquiv_apply_apply,
     Equiv.symm_apply_apply] at hU
   have hfiber :
       ContinuousLinearMap.rightFiber
-          (cyclicActiveBlockConfigLinearIsometryEquiv d R hRN i v)
-          (cyclicActiveBlockConfigEquiv d R hRN i σ).2 =
+          (cyclicActiveBlockConfigLinearIsometryEquiv (α := Fin d) R hRN i v)
+          (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i σ).2 =
         (WithLp.toLp 2 (fun ω =>
-          v ((cyclicActiveBlockConfigEquiv d R hRN i).symm
-            (ω, (cyclicActiveBlockConfigEquiv d R hRN i σ).2))) :
+          v ((cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i).symm
+            (ω, (cyclicActiveBlockConfigEquiv (α := Fin d) R hRN i σ).2))) :
           EuclideanSpace ℂ (Cfg d R)) := by
     apply PiLp.ext
     intro ω

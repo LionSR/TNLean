@@ -249,7 +249,7 @@ theorem blockDiagonal_boundary_crossing_trace_decomposition_of_boundary
     if htail : i.val + L - N ≤ t.val ∧ t.val < i.val then
       ρ ⟨t.val - (i.val + L - N), by omega⟩
     else
-      (0 : α)
+      Classical.arbitrary α
   have hρ : (List.ofFn fun k : Fin (N - L) =>
       τ ⟨i.val + L - N + k.val, by omega⟩) = List.ofFn ρ :=
     List.ofFn_inj.mpr (funext fun k => by

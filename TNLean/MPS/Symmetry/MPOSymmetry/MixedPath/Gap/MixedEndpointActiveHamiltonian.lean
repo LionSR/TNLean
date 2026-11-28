@@ -142,7 +142,7 @@ private theorem localExtension_isSymmetricProjection {d R L : ℕ}
       (Matrix.isPositive_toEuclideanLin_iff.mp hh.isPositive)) i))).isSymmetric⟩
   let T := Matrix.toEuclideanLin ((translationInvariant L h).term i)
   ext v σ
-  let e := cyclicActiveBlockConfigEquiv d R hRL i
+  let e := cyclicActiveBlockConfigEquiv (α := Fin d) R hRL i
   let w : EuclideanSpace ℂ (Cfg d R) :=
     WithLp.toLp 2 fun ω => v (e.symm (ω, (e σ).2))
   have hfiber : (WithLp.toLp 2 fun ω =>

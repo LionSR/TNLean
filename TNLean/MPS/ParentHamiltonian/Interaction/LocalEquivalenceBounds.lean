@@ -91,7 +91,7 @@ noncomputable def localPhysicalLinearEquivES
     (e : EuclideanSpace ℂ (Fin R → α) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin R → α))
     (hRN : R ≤ N) (i : Fin N) :
     EuclideanSpace ℂ (Fin N → α) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin N → α) :=
-  let U := cyclicActiveBlockConfigLinearIsometryEquiv d R hRN i
+  let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) R hRN i
   U.toLinearEquiv.trans ((rightFiberwiseLinearEquiv (S := (Fin (N - R) → α)) e).trans
     U.symm.toLinearEquiv)
 
@@ -101,7 +101,7 @@ theorem norm_localPhysicalLinearEquivES_apply_le
     (hRN : R ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Fin N → α)) :
     ‖localPhysicalLinearEquivES e hRN i v‖ ≤
       ‖e.toLinearMap.toContinuousLinearMap‖ * ‖v‖ := by
-  let U := cyclicActiveBlockConfigLinearIsometryEquiv d R hRN i
+  let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) R hRN i
   change ‖U.symm (rightFiberwiseLinearEquiv e (U v))‖ ≤ _
   rw [U.symm.norm_map]
   simpa only [U.norm_map] using norm_rightFiberwiseLinearEquiv_apply_le e (U v)
@@ -112,7 +112,7 @@ theorem norm_localPhysicalLinearEquivES_symm_apply_le
     (hRN : R ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Fin N → α)) :
     ‖(localPhysicalLinearEquivES e hRN i).symm v‖ ≤
       ‖e.symm.toLinearMap.toContinuousLinearMap‖ * ‖v‖ := by
-  let U := cyclicActiveBlockConfigLinearIsometryEquiv d R hRN i
+  let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) R hRN i
   change ‖U.symm ((rightFiberwiseLinearEquiv e).symm (U v))‖ ≤ _
   rw [U.symm.norm_map]
   simpa only [U.norm_map] using norm_rightFiberwiseLinearEquiv_symm_apply_le e (U v)

@@ -206,7 +206,7 @@ theorem norm_suffixGroundProjection_comp_prefixDifference_le_active
                 ((parentChainInteraction A R n).restrict fun i ↦ n - l ≤ i.val ∧ i.val + R ≤
                     n).hamiltonian)).starProjection.toLinearMap).comp
           (openPrefixGroundProjectionES A R n p - openPrefixGroundProjectionES A R n n))‖ := by
-  let U := rightSpectatorConfigLinearIsometryEquiv n r
+  let U := rightSpectatorConfigLinearIsometryEquiv (α := α) n r
   have hP (q : ℕ) (hq : q ≤ n) :
       U.toLinearEquiv.conj
           (LinearMap.ker

@@ -83,13 +83,13 @@ noncomputable def cyclicActiveBlockConfigLinearIsometryEquiv {N : ℕ}
     EuclideanSpace ℂ (Fin N → α) ≃ₗᵢ[ℂ]
       EuclideanSpace ℂ ((Fin W → α) × (Fin (N - W) → α)) :=
   LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-    (cyclicActiveBlockConfigEquiv d W hWN s)
+    (cyclicActiveBlockConfigEquiv (α := α) W hWN s)
 
 /-- Joining active and spectator configurations is the inverse cyclic-block split. -/
 @[simp] theorem cyclicActiveBlockConfigEquiv_symm_apply_window {N W : ℕ}
     (hWN : W ≤ N) (s : Fin N) (σ : (Fin W → α)) (τ : (Fin (N - W) → α))
     (r : Fin W) :
-    (cyclicActiveBlockConfigEquiv d W hWN s).symm (σ, τ)
+    (cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)
         (cyclicForwardSite s r.val) = σ r := by
   change Equiv.piCongrLeft (fun _ : Fin N ↦ α)
       (cyclicWindowIndexEquiv W N hWN s)
@@ -104,8 +104,8 @@ spectator configurations in cyclic order. -/
 @[simp] theorem cyclicActiveBlockConfigLinearIsometryEquiv_apply_apply {N W : ℕ}
     (hWN : W ≤ N) (s : Fin N) (v : EuclideanSpace ℂ (Fin N → α))
     (p : (Fin W → α) × (Fin (N - W) → α)) :
-    cyclicActiveBlockConfigLinearIsometryEquiv d W hWN s v p =
-      v ((cyclicActiveBlockConfigEquiv d W hWN s).symm p) := by
+    cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s v p =
+      v ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm p) := by
   rw [cyclicActiveBlockConfigLinearIsometryEquiv,
     LinearIsometryEquiv.piLpCongrLeft_apply]
   rfl
@@ -114,8 +114,8 @@ spectator configurations in cyclic order. -/
 @[simp] theorem cyclicActiveBlockConfigLinearIsometryEquiv_symm_apply_apply
     {N W : ℕ} (hWN : W ≤ N) (s : Fin N)
     (v : EuclideanSpace ℂ ((Fin W → α) × (Fin (N - W) → α))) (σ : (Fin N → α)) :
-    (cyclicActiveBlockConfigLinearIsometryEquiv d W hWN s).symm v σ =
-      v (cyclicActiveBlockConfigEquiv d W hWN s σ) := by
+    (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s).symm v σ =
+      v (cyclicActiveBlockConfigEquiv (α := α) W hWN s σ) := by
   rw [cyclicActiveBlockConfigLinearIsometryEquiv,
     LinearIsometryEquiv.piLpCongrLeft_symm,
     LinearIsometryEquiv.piLpCongrLeft_apply]
@@ -126,7 +126,7 @@ coordinates in cyclic order. -/
 @[simp] theorem cyclicActiveBlockConfigEquiv_symm_apply_spectator {N W : ℕ}
     (hWN : W ≤ N) (s : Fin N) (σ : (Fin W → α)) (τ : (Fin (N - W) → α))
     (r : Fin (N - W)) :
-    (cyclicActiveBlockConfigEquiv d W hWN s).symm (σ, τ)
+    (cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)
         (cyclicForwardSite s (W + r.val)) = τ r := by
   change Equiv.piCongrLeft (fun _ : Fin N ↦ α)
       (cyclicWindowIndexEquiv W N hWN s)
@@ -144,8 +144,8 @@ theorem cyclicCfg_join_cyclicActiveBlock {N W R : ℕ}
     (hqR : q.val + R ≤ W) (ω : (Fin R → α)) (σ : (Fin W → α))
     (τ : (Fin (N - W) → α)) :
     cyclicCfg (Fin.pos s) R (cyclicForwardSite s q.val) ω
-        ((cyclicActiveBlockConfigEquiv d W hWN s).symm (σ, τ)) =
-      (cyclicActiveBlockConfigEquiv d W hWN s).symm
+        ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)) =
+      (cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm
         (cyclicCfg (Fin.pos q) R q ω σ, τ) := by
   funext k
   let x := (cyclicWindowIndexEquiv W N hWN s).symm k
@@ -153,9 +153,9 @@ theorem cyclicCfg_join_cyclicActiveBlock {N W R : ℕ}
   rcases x with r | r
   · rw [← hkx, cyclicWindowIndexEquiv_inl]
     change cyclicCfg (Fin.pos s) R (cyclicForwardSite s q.val) ω
-        ((cyclicActiveBlockConfigEquiv d W hWN s).symm (σ, τ))
+        ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ))
           (cyclicForwardSite s r.val) =
-      (cyclicActiveBlockConfigEquiv d W hWN s).symm
+      (cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm
         (cyclicCfg (Fin.pos q) R q ω σ, τ) (cyclicForwardSite s r.val)
     rw [cyclicActiveBlockConfigEquiv_symm_apply_window]
     simp only [cyclicCfg]
@@ -227,9 +227,9 @@ theorem cyclicCfg_join_cyclicActiveBlock {N W R : ℕ}
       omega
     rw [hsite]
     change cyclicCfg (Fin.pos s) R (cyclicForwardSite s q.val) ω
-        ((cyclicActiveBlockConfigEquiv d W hWN s).symm (σ, τ))
+        ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ))
           (cyclicForwardSite s (W + r.val)) =
-      (cyclicActiveBlockConfigEquiv d W hWN s).symm
+      (cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm
         (cyclicCfg (Fin.pos q) R q ω σ, τ)
           (cyclicForwardSite s (W + r.val))
     rw [cyclicActiveBlockConfigEquiv_symm_apply_spectator]
@@ -261,7 +261,7 @@ theorem extractWindow_join_cyclicActiveBlock {N W R : ℕ}
     (hWN : W ≤ N) (s : Fin N) (q : Fin W) (hqR : q.val + R ≤ W)
     (σ : (Fin W → α)) (τ : (Fin (N - W) → α)) :
     extractWindow R (cyclicForwardSite s q.val)
-        ((cyclicActiveBlockConfigEquiv d W hWN s).symm (σ, τ)) =
+        ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)) =
       extractWindow R q σ := by
   funext r
   have hqrW : q.val + r.val < W := by omega
@@ -270,7 +270,7 @@ theorem extractWindow_join_cyclicActiveBlock {N W R : ℕ}
       cyclicForwardSite (cyclicForwardSite s q.val) r.val =
         cyclicForwardSite s (q.val + r.val) :=
     cyclicForwardSite_forwardSite s q.val r.val
-  change (cyclicActiveBlockConfigEquiv d W hWN s).symm (σ, τ)
+  change (cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)
       (cyclicForwardSite (cyclicForwardSite s q.val) r.val) =
     σ ⟨(q.val + r.val) % W, Nat.mod_lt _ (Fin.pos q)⟩
   rw [hsite, cyclicActiveBlockConfigEquiv_symm_apply_window hWN s σ τ
@@ -335,10 +335,10 @@ theorem toEuclideanLin_translationInvariant_term_conj_cyclicActiveBlock
     (q : Fin W) (hqR : q.val + R ≤ W) :
     haveI : NeZero N := NeZero.of_pos s.pos;
     haveI : NeZero W := NeZero.of_pos q.pos;
-    (cyclicActiveBlockConfigLinearIsometryEquiv d W hWN s).toLinearEquiv.toLinearMap.comp
+    (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s).toLinearEquiv.toLinearMap.comp
         ((Matrix.toEuclideanLin
           ((ManyBody.Interaction.translationInvariant N h).term (cyclicForwardSite s q.val))).comp
-          (cyclicActiveBlockConfigLinearIsometryEquiv d W hWN s).symm.toLinearEquiv.toLinearMap) =
+          (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s).symm.toLinearEquiv.toLinearMap) =
       (ContinuousLinearMap.rightFiberwiseMap (S := (Fin (N - W) → α))
         (LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin
           ((ManyBody.Interaction.translationInvariant W h).term q)))).toLinearMap := by
@@ -351,24 +351,24 @@ theorem toEuclideanLin_translationInvariant_term_conj_cyclicActiveBlock
   simp only [LinearMap.comp_apply]
   change Matrix.toEuclideanLin
       ((ManyBody.Interaction.translationInvariant N h).term (cyclicForwardSite s q.val))
-      ((cyclicActiveBlockConfigLinearIsometryEquiv d W hWN s).symm x)
-        ((cyclicActiveBlockConfigEquiv d W hWN s).symm (σ, τ)) =
+      ((cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s).symm x)
+        ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)) =
     Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant W h).term q)
       (ContinuousLinearMap.rightFiber x τ) σ
   rw [toEuclideanLin_translationInvariant_term_apply (by omega : R ≤ N),
     toEuclideanLin_translationInvariant_term_apply (by omega : R ≤ W)]
   have hrestrict :
       LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos (cyclicForwardSite s q.val)) R
-          (cyclicForwardSite s q.val) ((cyclicActiveBlockConfigEquiv d W hWN s).symm (σ, τ)))
-          ((cyclicActiveBlockConfigLinearIsometryEquiv d W hWN s).symm x) =
+          (cyclicForwardSite s q.val) ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)))
+          ((cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s).symm x) =
         LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos q) R q σ)
           (ContinuousLinearMap.rightFiber x τ) := by
     apply PiLp.ext
     intro ω
-    change (cyclicActiveBlockConfigLinearIsometryEquiv d W hWN s).symm x
+    change (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s).symm x
         (cyclicCfg (Fin.pos (cyclicForwardSite s q.val)) R
           (cyclicForwardSite s q.val) ω
-          ((cyclicActiveBlockConfigEquiv d W hWN s).symm (σ, τ))) =
+          ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ))) =
       x (cyclicCfg (Fin.pos q) R q ω σ, τ)
     rw [cyclicActiveBlockConfigLinearIsometryEquiv_symm_apply_apply,
       cyclicCfg_join_cyclicActiveBlock hWN s q hqR]
@@ -383,14 +383,14 @@ theorem cyclicActiveBlock_toEuclideanLin_translationInvariant_term_apply
     (hRN : R ≤ N) (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N)
     (ψ : EuclideanSpace ℂ (Fin N → α)) :
     haveI : NeZero N := NeZero.of_pos i.pos;
-    cyclicActiveBlockConfigLinearIsometryEquiv d R hRN i
+    cyclicActiveBlockConfigLinearIsometryEquiv (α := α) R hRN i
         (Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant N h).term i) ψ) =
       ContinuousLinearMap.rightFiberwiseMap (S := (Fin (N - R) → α))
         (LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin h))
-        (cyclicActiveBlockConfigLinearIsometryEquiv d R hRN i ψ) := by
+        (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) R hRN i ψ) := by
   have : NeZero N := NeZero.of_pos i.pos
-  let U := cyclicActiveBlockConfigLinearIsometryEquiv d R hRN i
-  let e := cyclicActiveBlockConfigEquiv d R hRN i
+  let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) R hRN i
+  let e := cyclicActiveBlockConfigEquiv (α := α) R hRN i
   apply U.symm.injective
   rw [LinearIsometryEquiv.symm_apply_apply]
   ext σ

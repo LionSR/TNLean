@@ -282,11 +282,11 @@ theorem physical_sector_parent_projection_embed
 
 private theorem physical_embedding_cyclic_active_block
     (e : Fin a ↪ α) (hRM : R ≤ M) (i : Fin M) (v : MPVSpace (Fin a) M) :
-    cyclicActiveBlockConfigLinearIsometryEquiv d R hRM i
+    cyclicActiveBlockConfigLinearIsometryEquiv (α := Fin d) R hRM i
         ((Function.Embedding.piCongrRight (fun _ : Fin M ↦ e)).euclideanExtendByZero v) =
       ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ e)).prodMap
         (Function.Embedding.piCongrRight (fun _ : Fin (M - R) ↦ e))).euclideanExtendByZero
-          (cyclicActiveBlockConfigLinearIsometryEquiv a R hRM i v) := by
+          (cyclicActiveBlockConfigLinearIsometryEquiv (α := Fin a) R hRM i v) := by
   apply Function.Embedding.euclideanExtendByZero_reindex
   intro σ
   apply Prod.ext <;> funext j <;> rfl
@@ -311,8 +311,8 @@ private theorem toEuclideanLin_translationInvariant_term_extend_physical
       (Function.Embedding.piCongrRight (fun _ : Fin M ↦ e)).euclideanExtendByZero
         (Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant M G).term i) v) := by
   have : NeZero M := NeZero.of_pos i.pos
-  let U := cyclicActiveBlockConfigLinearIsometryEquiv d R hRM i
-  let V := cyclicActiveBlockConfigLinearIsometryEquiv a R hRM i
+  let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := Fin d) R hRM i
+  let V := cyclicActiveBlockConfigLinearIsometryEquiv (α := Fin a) R hRM i
   let E := (Function.Embedding.piCongrRight (fun _ : Fin M ↦ e)).euclideanExtendByZero
   let F := ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ e)).prodMap
     (Function.Embedding.piCongrRight (fun _ : Fin (M - R) ↦ e))).euclideanExtendByZero
