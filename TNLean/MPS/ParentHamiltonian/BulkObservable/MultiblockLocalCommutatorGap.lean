@@ -50,12 +50,12 @@ theorem bulkObservable_iSup_groundSpace_projection_norm_sq_tendsto_zero
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
     (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
       ¬ GaugePhaseEquiv (h ▸ A j) (A i))
-    (α : ι) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ)
-    (hcenter : observableInsertionExpectation (A α) (ρ α) X = 0)
+    (ω : ι) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ)
+    (hcenter : observableInsertionExpectation (A ω) (ρ ω) X = 0)
     {κ : Type*} {f : Filter κ} {ℓ r : κ → ℕ}
     (hℓ : Tendsto ℓ f atTop) (hr : Tendsto r f atTop)
     (ψ : (n : κ) → EuclideanSpace ℂ (Fin ((ℓ n + k) + r n) → α))
-    (hψ : ∀ᶠ n in f, ψ n ∈ ((groundSpace (A α) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
+    (hψ : ∀ᶠ n in f, ψ n ∈ ((groundSpace (A ω) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap))
     (hbound : ∀ᶠ n in f, ‖ψ n‖ ≤ 1) :
     Tendsto (fun n =>
@@ -70,7 +70,7 @@ theorem bulkObservable_iSup_groundSpace_projection_norm_sq_tendsto_zero
           (bulkObservable X (ℓ n) (r n))) (ψ n))‖) f (𝓝 0) := by
     apply squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_
       (bulkObservable_iSup_groundSpace_compression_tendsto_zero A ρ hP hρ hDistinct
-        α X hcenter hℓ hr)
+        ω X hcenter hℓ hr)
     filter_upwards [hψ, hbound] with n hn hb
     have hfix := Submodule.starProjection_eq_self_iff.mpr hn
     let Y := Matrix.toEuclideanCLM (n := (Fin ((ℓ n + k) + r n) → α)) (𝕜 := ℂ)
@@ -78,7 +78,7 @@ theorem bulkObservable_iSup_groundSpace_projection_norm_sq_tendsto_zero
     calc
       _ = ‖((⨆ i, ((groundSpace (A i) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap)).starProjection.comp
-          (Y.comp ((groundSpace (A α) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
+          (Y.comp ((groundSpace (A ω) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
               _).symm.toLinearMap).starProjection)) (ψ n)‖ := by
         simp only [ContinuousLinearMap.comp_apply, hfix, Y]
       _ ≤ _ := ContinuousLinearMap.le_opNorm _ (ψ n)
@@ -95,8 +95,8 @@ theorem multiblock_commutator_gap_of_bulkObservable_energy_limit
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
     (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
       ¬ GaugePhaseEquiv (h ▸ A j) (A i))
-    (α : ι) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ)
-    (hcenter : observableInsertionExpectation (A α) (ρ α) X = 0)
+    (ω : ι) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ)
+    (hcenter : observableInsertionExpectation (A ω) (ρ ω) X = 0)
     {ℓ r : ℕ → ℕ} (hℓ : Tendsto ℓ atTop atTop) (hr : Tendsto r atTop atTop)
     (H : (n : ℕ) → EuclideanSpace ℂ (Fin ((ℓ n + k) + r n) → α) →ₗ[ℂ]
       EuclideanSpace ℂ (Fin ((ℓ n + k) + r n) → α))
@@ -108,7 +108,7 @@ theorem multiblock_commutator_gap_of_bulkObservable_energy_limit
     (hKernel : ∀ᶠ n in atTop,
       LinearMap.ker (H n) = ⨆ i, ((groundSpace (A i) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap))
-    (hGround : ∀ᶠ n in atTop, ψ n ∈ ((groundSpace (A α) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2
+    (hGround : ∀ᶠ n in atTop, ψ n ∈ ((groundSpace (A ω) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2
         ℂ _).symm.toLinearMap))
     (hUnit : ∀ᶠ n in atTop, ‖ψ n‖ = 1)
     (hEnergy :
@@ -118,7 +118,7 @@ theorem multiblock_commutator_gap_of_bulkObservable_energy_limit
       Tendsto (fun n =>
         (⟪((B n).adjoint.comp ((H n).comp (B n) - (B n).comp (H n))) (ψ n),
           ψ n⟫_ℂ).re) atTop (𝓝 e)) :
-    γ * (observableInsertionExpectation (A α) (ρ α) (Xᴴ * X)).re ≤ e := by
+    γ * (observableInsertionExpectation (A ω) (ρ ω) (Xᴴ * X)).re ≤ e := by
   let B (n : ℕ) := ((Matrix.toEuclideanCLM
     (n := (Fin ((ℓ n + k) + r n) → α)) (𝕜 := ℂ))
       (bulkObservable X (ℓ n) (r n))).toLinearMap
@@ -126,14 +126,14 @@ theorem multiblock_commutator_gap_of_bulkObservable_energy_limit
     filter_upwards [hKernel, hGround] with n hkern hg
     rw [hkern]
     exact (le_iSup (fun i => ((groundSpace (A i) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap)) α) hg
+        _).symm.toLinearMap)) ω) hg
   have hNorm : Tendsto (fun n => ‖B n (ψ n)‖ ^ 2) atTop
-      (𝓝 (observableInsertionExpectation (A α) (ρ α) (Xᴴ * X)).re) :=
-    (hP α).bulkObservable_groundState_norm_sq_tendsto (hρ α) X hℓ hr ψ hGround hUnit
+      (𝓝 (observableInsertionExpectation (A ω) (ρ ω) (Xᴴ * X)).re) :=
+    (hP ω).bulkObservable_groundState_norm_sq_tendsto (hρ ω) X hℓ hr ψ hGround hUnit
   have hProjection : Tendsto (fun n =>
       ‖(LinearMap.ker (H n)).starProjection (B n (ψ n))‖ ^ 2) atTop (𝓝 0) := by
     apply (bulkObservable_iSup_groundSpace_projection_norm_sq_tendsto_zero
-      A ρ hP hρ hDistinct α X hcenter hℓ hr ψ hGround
+      A ρ hP hρ hDistinct ω X hcenter hℓ hr ψ hGround
         (hUnit.mono fun _ hn => hn.le)).congr'
     filter_upwards [hKernel] with n hn
     simp only [hn, B, ContinuousLinearMap.coe_coe]
@@ -150,10 +150,10 @@ theorem multiblock_localCommutator_gap_of_openInteraction_gap
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
     (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
       ¬ GaugePhaseEquiv (h ▸ A j) (A i))
-    (α : ι) {R k : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ)
+    (ω : ι) {R k : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ)
     (hh : h.PosSemidef)
     (X : Matrix (Fin k → α) (Fin k → α) ℂ) (hR : 0 < R)
-    (hcenter : observableInsertionExpectation (A α) (ρ α) X = 0)
+    (hcenter : observableInsertionExpectation (A ω) (ρ ω) X = 0)
     (ψ : (n : ℕ) → EuclideanSpace ℂ (Cfg d ((n + (R - 1) + k) + (R - 1 + n))))
     {γ : ℝ} (hγ : 0 ≤ γ)
     (hKernel : ∀ᶠ n in atTop,
@@ -166,18 +166,18 @@ theorem multiblock_localCommutator_gap_of_openInteraction_gap
         ((n + (R - 1) + k) + (R - 1 + n)) h).hamiltonian) z →
         z = 0 ∨ (γ : ℂ) ≤ z)
     (hGround : ∀ᶠ n in atTop,
-      ψ n ∈ ((groundSpace (A α) ((n + (R - 1) + k) + (R - 1 + n))).map (WithLp.linearEquiv 2 ℂ
+      ψ n ∈ ((groundSpace (A ω) ((n + (R - 1) + k) + (R - 1 + n))).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap))
     (hUnit : ∀ᶠ n in atTop, ‖ψ n‖ = 1) :
-    γ * (observableInsertionExpectation (A α) (ρ α) (Xᴴ * X)).re ≤
-      (observableInsertionExpectation (A α) (ρ α) (localCommutatorObservable h X)).re := by
+    γ * (observableInsertionExpectation (A ω) (ρ ω) (Xᴴ * X)).re ≤
+      (observableInsertionExpectation (A ω) (ρ ω) (localCommutatorObservable h X)).re := by
   let N (n : ℕ) := (n + (R - 1) + k) + (R - 1 + n)
   let H (n : ℕ) :=
     Matrix.toEuclideanLin (ManyBody.Interaction.chainTranslates R (N n) h).hamiltonian
   have hEnergy :=
-    (hP α).openInteraction_commutator_energy_tendsto (hρ α) h X hR ψ hGround hUnit
+    (hP ω).openInteraction_commutator_energy_tendsto (hρ ω) h X hR ψ hGround hUnit
   exact multiblock_commutator_gap_of_bulkObservable_energy_limit A ρ hP hρ hDistinct
-    α X hcenter (ℓ := fun n : ℕ => n + (R - 1)) (r := fun n => (R - 1) + n)
+    ω X hcenter (ℓ := fun n : ℕ => n + (R - 1)) (r := fun n => (R - 1) + n)
     (tendsto_add_atTop_nat (R - 1))
     (tendsto_atTop_mono (fun n => Nat.le_add_left n (R - 1)) tendsto_id)
     H ψ hγ (Eventually.of_forall fun n => Matrix.isPositive_toEuclideanLin_iff.mpr
@@ -203,11 +203,11 @@ theorem exists_pos_multiblock_localCommutator_gap_of_isParentInteraction
     (h : Matrix (Fin R → α) (Fin R → α) ℂ)
     (hh : IsParentInteraction (toTensorFromBlocks (μ := μ) A) R
       (Matrix.toEuclideanLin h)) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ α : Fin b, ∀ {k : ℕ}
+    ∃ γ : ℝ, 0 < γ ∧ ∀ ω : Fin b, ∀ {k : ℕ}
       (X : Matrix (Fin k → α) (Fin k → α) ℂ),
-      0 < k → observableInsertionExpectation (A α) (ρ α) X = 0 →
-        γ * (observableInsertionExpectation (A α) (ρ α) (Xᴴ * X)).re ≤
-          (observableInsertionExpectation (A α) (ρ α) (localCommutatorObservable h X)).re := by
+      0 < k → observableInsertionExpectation (A ω) (ρ ω) X = 0 →
+        γ * (observableInsertionExpectation (A ω) (ρ ω) (Xᴴ * X)).re ≤
+          (observableInsertionExpectation (A ω) (ρ ω) (localCommutatorObservable h X)).re := by
   let T := toTensorFromBlocks (μ := μ) A
   have hRpos : 0 < R := by omega
   have hKernel : ∀ N, R ≤ N →
@@ -225,13 +225,13 @@ theorem exists_pos_multiblock_localCommutator_gap_of_isParentInteraction
       ¬ GaugePhaseEquiv (h ▸ A j) (A i) := fun i j hij h => by
     simpa only [eqRec_eq_cast] using not_gaugePhaseEquiv_of_wordTupleSpanTop A hSpan i j hij h
   refine ⟨γ, hγ, ?_⟩
-  intro α k X _ hcenter
+  intro ω k X _ hcenter
   let N (n : ℕ) := (n + (R - 1) + k) + (R - 1 + n)
   have hN : Tendsto N atTop atTop :=
     tendsto_atTop_mono (fun n => by dsimp [N]; omega) tendsto_id
-  obtain ⟨ψ, hg, hu⟩ := (hP α).exists_eventually_unit_map_groundSpace (hρ α) N hN
+  obtain ⟨ψ, hg, hu⟩ := (hP ω).exists_eventually_unit_map_groundSpace (hρ ω) N hN
   apply multiblock_localCommutator_gap_of_openInteraction_gap
-    A ρ hP hρ hDistinct α h (Matrix.isPositive_toEuclideanLin_iff.mp hh.isPositive) X hRpos
+    A ρ hP hρ hDistinct ω h (Matrix.isPositive_toEuclideanLin_iff.mp hh.isPositive) X hRpos
     hcenter ψ hγ.le
   · exact Eventually.of_forall fun n => by
       rw [hh.ker_hamiltonian_chainTranslates_eq_ker_parentChainInteraction,
@@ -249,11 +249,11 @@ theorem exists_pos_multiblock_localCommutator_gap_of_wordTupleSpanTop
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
     {S R : ℕ} (hS : 0 < S) (hSpan : WordTupleSpanTop A S) (hR : S + 1 ≤ R) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ α : Fin b, ∀ {k : ℕ}
+    ∃ γ : ℝ, 0 < γ ∧ ∀ ω : Fin b, ∀ {k : ℕ}
       (X : Matrix (Fin k → α) (Fin k → α) ℂ),
-      0 < k → observableInsertionExpectation (A α) (ρ α) X = 0 →
-        γ * (observableInsertionExpectation (A α) (ρ α) (Xᴴ * X)).re ≤
-          (observableInsertionExpectation (A α) (ρ α) (localCommutatorObservable
+      0 < k → observableInsertionExpectation (A ω) (ρ ω) X = 0 →
+        γ * (observableInsertionExpectation (A ω) (ρ ω) (Xᴴ * X)).re ≤
+          (observableInsertionExpectation (A ω) (ρ ω) (localCommutatorObservable
             ((Matrix.toEuclideanCLM (n := (Fin R → α)) (𝕜 := ℂ)).symm
               (((groundSpace (toTensorFromBlocks (μ := μ) A) R).map (WithLp.linearEquiv
                   2 ℂ _).symm.toLinearMap))ᗮ.starProjection)

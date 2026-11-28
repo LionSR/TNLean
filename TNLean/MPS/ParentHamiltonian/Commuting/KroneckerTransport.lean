@@ -487,32 +487,32 @@ theorem leftPairLift_toMatrix_reindex
         (finTwoArrowEquiv α) (LinearMap.toMatrix' Q)) := by
   classical
   ext σ τ
-  change Q (fun α ↦
+  change Q (fun ω ↦
       (Pi.single ((finThreeArrowEquiv α).symm τ) (1 : ℂ) :
         NSiteSpace α 3)
-        (replaceAXCfg ((finThreeArrowEquiv α).symm σ) α))
+        (replaceAXCfg ((finThreeArrowEquiv α).symm σ) ω))
       (axPairCfg ((finThreeArrowEquiv α).symm σ)) =
     Q (Pi.single ((finTwoArrowEquiv α).symm (τ.1, τ.2.1)) (1 : ℂ))
       ((finTwoArrowEquiv α).symm (σ.1, σ.2.1)) *
         (if σ.2.2 = τ.2.2 then 1 else 0)
   by_cases h : σ.2.2 = τ.2.2
-  · have hslice : (fun α ↦
+  · have hslice : (fun ω ↦
         (Pi.single ((finThreeArrowEquiv α).symm τ) (1 : ℂ) :
           NSiteSpace α 3)
-          (replaceAXCfg ((finThreeArrowEquiv α).symm σ) α)) =
+          (replaceAXCfg ((finThreeArrowEquiv α).symm σ) ω)) =
         (Pi.single ((finTwoArrowEquiv α).symm (τ.1, τ.2.1)) (1 : ℂ) :
           NSiteSpace α 2) := by
-      funext α
+      funext ω
       simp only [Pi.single_apply]
       simp only [replaceAXCfg_eq_iff]
       simp [finTwoArrowEquiv, h]
     rw [hslice]
     simp [finTwoArrowEquiv, h]
-  · have hslice : (fun α ↦
+  · have hslice : (fun ω ↦
         (Pi.single ((finThreeArrowEquiv α).symm τ) (1 : ℂ) :
           NSiteSpace α 3)
-          (replaceAXCfg ((finThreeArrowEquiv α).symm σ) α)) = 0 := by
-      funext α
+          (replaceAXCfg ((finThreeArrowEquiv α).symm σ) ω)) = 0 := by
+      funext ω
       simp only [Pi.single_apply, Pi.zero_apply]
       simp only [replaceAXCfg_eq_iff]
       simp [h]

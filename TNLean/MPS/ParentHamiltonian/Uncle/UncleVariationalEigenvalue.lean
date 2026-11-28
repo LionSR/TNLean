@@ -57,42 +57,42 @@ private theorem norm_span_pair_projection_sq_le
   classical
   let K := Submodule.span ℂ ({u, v} : Set E)
   let w := K.starProjection φ
-  obtain ⟨α, β, hw⟩ := Submodule.mem_span_pair.mp (K.starProjection_apply_mem φ)
-  have hw' : w = α • u + β • v := hw.symm
-  have hcross : |(inner ℂ (α • u) (β • v)).re| ≤ ‖α‖ * ‖β‖ / 4 := by
+  obtain ⟨ω, β, hw⟩ := Submodule.mem_span_pair.mp (K.starProjection_apply_mem φ)
+  have hw' : w = ω • u + β • v := hw.symm
+  have hcross : |(inner ℂ (ω • u) (β • v)).re| ≤ ‖ω‖ * ‖β‖ / 4 := by
     calc
-      _ ≤ ‖inner ℂ (α • u) (β • v)‖ := Complex.abs_re_le_norm _
-      _ = ‖α‖ * ‖β‖ * ‖inner ℂ u v‖ := by
+      _ ≤ ‖inner ℂ (ω • u) (β • v)‖ := Complex.abs_re_le_norm _
+      _ = ‖ω‖ * ‖β‖ * ‖inner ℂ u v‖ := by
         simp only [inner_smul_left, inner_smul_right, norm_mul, starRingEnd_apply, norm_star]
         ring
-      _ ≤ ‖α‖ * ‖β‖ * (1 / 4) :=
-        mul_le_mul_of_nonneg_left huv (mul_nonneg (norm_nonneg α) (norm_nonneg β))
+      _ ≤ ‖ω‖ * ‖β‖ * (1 / 4) :=
+        mul_le_mul_of_nonneg_left huv (mul_nonneg (norm_nonneg ω) (norm_nonneg β))
       _ = _ := by ring
-  have hexpand : ‖w‖ ^ 2 = ‖α‖ ^ 2 * ‖u‖ ^ 2 +
-      2 * (inner ℂ (α • u) (β • v)).re + ‖β‖ ^ 2 * ‖v‖ ^ 2 := by
+  have hexpand : ‖w‖ ^ 2 = ‖ω‖ ^ 2 * ‖u‖ ^ 2 +
+      2 * (inner ℂ (ω • u) (β • v)).re + ‖β‖ ^ 2 * ‖v‖ ^ 2 := by
     rw [hw', norm_add_sq (𝕜 := ℂ), RCLike.re_eq_complex_re,
       norm_smul, norm_smul, mul_pow, mul_pow]
-  have hcoefs : ‖α‖ ^ 2 + ‖β‖ ^ 2 ≤ 4 * ‖w‖ ^ 2 := by
-    have hα := mul_le_mul_of_nonneg_left hu (sq_nonneg ‖α‖)
+  have hcoefs : ‖ω‖ ^ 2 + ‖β‖ ^ 2 ≤ 4 * ‖w‖ ^ 2 := by
+    have hα := mul_le_mul_of_nonneg_left hu (sq_nonneg ‖ω‖)
     have hβ := mul_le_mul_of_nonneg_left hv (sq_nonneg ‖β‖)
     have hlow := (abs_le.mp hcross).1
-    nlinarith [sq_nonneg (‖α‖ - ‖β‖)]
+    nlinarith [sq_nonneg (‖ω‖ - ‖β‖)]
   have hinner : ‖w‖ ^ 2 ≤
-      ‖α‖ * ‖inner ℂ u φ‖ + ‖β‖ * ‖inner ℂ v φ‖ := by
+      ‖ω‖ * ‖inner ℂ u φ‖ + ‖β‖ * ‖inner ℂ v φ‖ := by
     calc
       _ = (inner ℂ w φ).re := (K.re_inner_starProjection_eq_normSq φ).symm
       _ ≤ ‖inner ℂ w φ‖ := Complex.re_le_norm _
       _ ≤ _ := by
         rw [hw', inner_add_left, inner_smul_left, inner_smul_left]
         simpa only [norm_mul, starRingEnd_apply, norm_star] using
-          norm_add_le (star α * inner ℂ u φ) (star β * inner ℂ v φ)
-  have hCS : (‖α‖ * ‖inner ℂ u φ‖ + ‖β‖ * ‖inner ℂ v φ‖) ^ 2 ≤
-      (‖α‖ ^ 2 + ‖β‖ ^ 2) * (‖inner ℂ u φ‖ ^ 2 + ‖inner ℂ v φ‖ ^ 2) := by
-    nlinarith [sq_nonneg (‖α‖ * ‖inner ℂ v φ‖ - ‖β‖ * ‖inner ℂ u φ‖)]
+          norm_add_le (star ω * inner ℂ u φ) (star β * inner ℂ v φ)
+  have hCS : (‖ω‖ * ‖inner ℂ u φ‖ + ‖β‖ * ‖inner ℂ v φ‖) ^ 2 ≤
+      (‖ω‖ ^ 2 + ‖β‖ ^ 2) * (‖inner ℂ u φ‖ ^ 2 + ‖inner ℂ v φ‖ ^ 2) := by
+    nlinarith [sq_nonneg (‖ω‖ * ‖inner ℂ v φ‖ - ‖β‖ * ‖inner ℂ u φ‖)]
   have hsquare : (‖w‖ ^ 2) ^ 2 ≤
       4 * ‖w‖ ^ 2 * (‖inner ℂ u φ‖ ^ 2 + ‖inner ℂ v φ‖ ^ 2) := by
     calc
-      _ ≤ (‖α‖ * ‖inner ℂ u φ‖ + ‖β‖ * ‖inner ℂ v φ‖) ^ 2 :=
+      _ ≤ (‖ω‖ * ‖inner ℂ u φ‖ + ‖β‖ * ‖inner ℂ v φ‖) ^ 2 :=
         (sq_le_sq₀ (sq_nonneg ‖w‖) (by positivity)).mpr hinner
       _ ≤ _ := hCS.trans (mul_le_mul_of_nonneg_right hcoefs (by positivity))
   change ‖w‖ ^ 2 ≤ _

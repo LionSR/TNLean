@@ -46,23 +46,23 @@ theorem boundary_eq_and_commutes_of_isNBlkInjective_of_intertwines
     {D S : ℕ} {A : MPTensor α (Fin D)}
     (hBlk : Kraus.IsNBlkInjective A S) (hS : 0 < S)
     (X Y : Matrix (Fin D) (Fin D) ℂ)
-    (hIntertwine : ∀ α : Fin S → α,
-      X * Kraus.evalWord A (List.ofFn α) = Kraus.evalWord A (List.ofFn α) * Y) :
+    (hIntertwine : ∀ ω : Fin S → α,
+      X * Kraus.evalWord A (List.ofFn ω) = Kraus.evalWord A (List.ofFn ω) * Y) :
     X = Y ∧ ∀ a : α, X * A a = A a * X := by
   have hMaps : LinearMap.mulLeft ℂ X = LinearMap.mulRight ℂ Y := by
     apply LinearMap.ext_on_range
-      (v := fun α : Fin S → α ↦ Kraus.evalWord A (List.ofFn α))
+      (v := fun ω : Fin S → α ↦ Kraus.evalWord A (List.ofFn ω))
     · simpa [Kraus.wordSpan] using (show Kraus.wordSpan A S = ⊤ from hBlk)
-    · intro α
+    · intro ω
       simpa only [LinearMap.mulLeft_apply, LinearMap.mulRight_apply] using
-        hIntertwine α
+        hIntertwine ω
   have hXY := congrArg (fun f ↦ f 1) hMaps
   simp only [LinearMap.mulLeft_apply, LinearMap.mulRight_apply, mul_one, one_mul] at hXY
   refine ⟨hXY, ?_⟩
   apply boundary_matrix_commutes_of_isNBlkInjective_of_long_word_commutes
     hBlk hS (le_refl S)
-  intro α
-  rw [hIntertwine α, hXY]
+  intro ω
+  rw [hIntertwine ω, hXY]
 
 /-- Comparing open-boundary decompositions before and after moving the cut
 gives a blockwise boundary intertwiner.
@@ -98,38 +98,38 @@ theorem block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq
       cyclicTranslateState (⟨K, by omega⟩ : Fin (K + S))
           (∑ j : Fin r, groundSpaceMap (A j) (K + S) (X j)) =
         ∑ j : Fin r, groundSpaceMap (A j) (K + S) (Y j)) :
-    ∀ (α : Fin S → α) (j : Fin r),
-      X j * Kraus.evalWord (A j) (List.ofFn α) =
-        Kraus.evalWord (A j) (List.ofFn α) * Y j := by
+    ∀ (ω : Fin S → α) (j : Fin r),
+      X j * Kraus.evalWord (A j) (List.ofFn ω) =
+        Kraus.evalWord (A j) (List.ofFn ω) * Y j := by
   classical
-  intro α
+  intro ω
   apply block_matrices_eq_of_wordTupleSpanTop_trace A hSpan
-    (fun j ↦ X j * Kraus.evalWord (A j) (List.ofFn α))
-    (fun j ↦ Kraus.evalWord (A j) (List.ofFn α) * Y j)
+    (fun j ↦ X j * Kraus.evalWord (A j) (List.ofFn ω))
+    (fun j ↦ Kraus.evalWord (A j) (List.ofFn ω) * Y j)
   intro β
-  have hcoeff := congrFun hEq (Fin.append β α)
+  have hcoeff := congrFun hEq (Fin.append β ω)
   change
     (∑ j : Fin r, groundSpaceMap (A j) (K + S) (X j))
-        (cyclicTranslateCfg (⟨K, by omega⟩ : Fin (K + S)) (Fin.append β α)) =
-      (∑ j : Fin r, groundSpaceMap (A j) (K + S) (Y j)) (Fin.append β α)
+        (cyclicTranslateCfg (⟨K, by omega⟩ : Fin (K + S)) (Fin.append β ω)) =
+      (∑ j : Fin r, groundSpaceMap (A j) (K + S) (Y j)) (Fin.append β ω)
     at hcoeff
   simp only [Finset.sum_apply, groundSpaceMap_apply] at hcoeff
-  rw [cyclicTranslateCfg_fin_append hS β α] at hcoeff
+  rw [cyclicTranslateCfg_fin_append hS β ω] at hcoeff
   have hswap :
-      List.ofFn ((Fin.append α β) ∘ Fin.cast (Nat.add_comm K S)) =
-        List.ofFn α ++ List.ofFn β := by
+      List.ofFn ((Fin.append ω β) ∘ Fin.cast (Nat.add_comm K S)) =
+        List.ofFn ω ++ List.ofFn β := by
     rw [← List.ofFn_fin_append]
-    exact (List.ofFn_congr (Nat.add_comm S K) (Fin.append α β)).symm
+    exact (List.ofFn_congr (Nat.add_comm S K) (Fin.append ω β)).symm
   rw [hswap, List.ofFn_fin_append] at hcoeff
   simp_rw [Kraus.evalWord_append] at hcoeff
   calc
     (∑ j : Fin r,
         Matrix.trace
-          ((X j * Kraus.evalWord (A j) (List.ofFn α)) *
+          ((X j * Kraus.evalWord (A j) (List.ofFn ω)) *
             Kraus.evalWord (A j) (List.ofFn β))) =
         ∑ j : Fin r,
           Matrix.trace
-            ((Kraus.evalWord (A j) (List.ofFn α) *
+            ((Kraus.evalWord (A j) (List.ofFn ω) *
                 Kraus.evalWord (A j) (List.ofFn β)) * X j) := by
       apply Finset.sum_congr rfl
       intro j _
@@ -139,11 +139,11 @@ theorem block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq
         ∑ j : Fin r,
           Matrix.trace
             ((Kraus.evalWord (A j) (List.ofFn β) *
-                Kraus.evalWord (A j) (List.ofFn α)) * Y j) := hcoeff
+                Kraus.evalWord (A j) (List.ofFn ω)) * Y j) := hcoeff
     _ =
         ∑ j : Fin r,
           Matrix.trace
-            ((Kraus.evalWord (A j) (List.ofFn α) * Y j) *
+            ((Kraus.evalWord (A j) (List.ofFn ω) * Y j) *
               Kraus.evalWord (A j) (List.ofFn β)) := by
       apply Finset.sum_congr rfl
       intro j _
@@ -163,9 +163,9 @@ theorem block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq_of_a
       cyclicTranslateState (⟨K, by omega⟩ : Fin N)
           (∑ j : Fin r, groundSpaceMap (A j) N (X j)) =
         ∑ j : Fin r, groundSpaceMap (A j) N (Y j)) :
-    ∀ (α : Fin S → α) (j : Fin r),
-      X j * Kraus.evalWord (A j) (List.ofFn α) =
-        Kraus.evalWord (A j) (List.ofFn α) * Y j := by
+    ∀ (ω : Fin S → α) (j : Fin r),
+      X j * Kraus.evalWord (A j) (List.ofFn ω) =
+        Kraus.evalWord (A j) (List.ofFn ω) * Y j := by
   subst N
   exact block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq
     A hS hSpan X Y hEq
@@ -232,9 +232,9 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_global_cut_of_openBoun
     rw [← hXsum]
     exact hYsum
   have hIntertwine :
-      ∀ (α : Fin L₀ → α) (j : Fin r),
-        ((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn α) =
-          Kraus.evalWord (A j) (List.ofFn α) * ((μ j) ^ N • Y j) := by
+      ∀ (ω : Fin L₀ → α) (j : Fin r),
+        ((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn ω) =
+          Kraus.evalWord (A j) (List.ofFn ω) * ((μ j) ^ N • Y j) := by
     apply block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq_of_add_eq
       A hSplit hL₀ hSpan
         (fun j ↦ (μ j) ^ N • X j) (fun j ↦ (μ j) ^ N • Y j)
@@ -244,7 +244,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_global_cut_of_openBoun
     intro j
     exact (boundary_eq_and_commutes_of_isNBlkInjective_of_intertwines
       (hBlk j) hL₀ ((μ j) ^ N • X j) ((μ j) ^ N • Y j)
-      (fun α ↦ hIntertwine α j)).2
+      (fun ω ↦ hIntertwine ω j)).2
   have hCommWord : ∀ j : Fin r, ∀ w : List α,
       ((μ j) ^ N • X j) * Kraus.evalWord (A j) w =
         Kraus.evalWord (A j) w * ((μ j) ^ N • X j) := by

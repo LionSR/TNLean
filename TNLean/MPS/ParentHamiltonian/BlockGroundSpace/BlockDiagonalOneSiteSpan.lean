@@ -284,9 +284,9 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_wordTupleSpanTop_one
   have hLongSpan : WordTupleSpanTop A (N - 1) :=
     hOne.of_one_of_pos (by omega)
   have hIntertwine :
-      ∀ (α : Fin 1 → α) (j : Fin r),
-        ((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn α) =
-          Kraus.evalWord (A j) (List.ofFn α) * ((μ j) ^ N • Y j) := by
+      ∀ (ω : Fin 1 → α) (j : Fin r),
+        ((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn ω) =
+          Kraus.evalWord (A j) (List.ofFn ω) * ((μ j) ^ N • Y j) := by
     apply block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq_of_add_eq
       A hSplit (by omega) hLongSpan
         (fun j ↦ (μ j) ^ N • X j) (fun j ↦ (μ j) ^ N • Y j)
@@ -298,7 +298,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_wordTupleSpanTop_one
     intro j
     exact (boundary_eq_and_commutes_of_isNBlkInjective_of_intertwines
       (hBlk j) (by omega) ((μ j) ^ N • X j) ((μ j) ^ N • Y j)
-      (fun α ↦ hIntertwine α j)).2
+      (fun ω ↦ hIntertwine ω j)).2
   have hCommWord : ∀ j : Fin r, ∀ w : List α,
       ((μ j) ^ N • X j) * Kraus.evalWord (A j) w =
         Kraus.evalWord (A j) w * ((μ j) ^ N • X j) := by

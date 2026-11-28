@@ -27,7 +27,7 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- Auxiliary boundary-condition product from the left-word form of the
 second boundary-crossing coordinate comparison.
@@ -53,36 +53,36 @@ the periodic-boundary closure-property sentence in arXiv:2011.12127, Section IV.
 lines 2078--2079, and is documented in
 `docs/paper-gaps/cpgsv21_normal_range_reduction.tex`. -/
 lemma closure_property_auxiliary_boundary_product_eq_of_mirror_left_word_products
-    {A : MPSTensor d D} {L₀ M : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
-    {ψ : NSiteSpace (Fin d) (M + 1)}
-    (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → Fin d) →
+    {ψ : NSiteSpace α (M + 1)}
+    (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
-    (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → Fin d),
+    (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
       cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
     (X : Matrix (Fin D) (Fin D) ℂ)
-    (μ : Fin (M + 1 - (L₀ + 1)) → Fin d)
-    (hLast : ∀ (η j : Fin d),
+    (μ : Fin (M + 1 - (L₀ + 1)) → α)
+    (hLast : ∀ (η j : α),
       YAt ⟨M, by omega⟩ (wrappedMiddleBackground L₀ (M + 1) η μ) * A j =
         Kraus.evalWord A (List.ofFn μ) * A j * X)
-    (hLeft : ∀ (η j : Fin d) (σ α : Fin L₀ → Fin d),
-      Kraus.evalWord A (List.ofFn α) *
+    (hLeft : ∀ (η j : α) (σ ω : Fin L₀ → α),
+      Kraus.evalWord A (List.ofFn ω) *
           (YAt ⟨M + 1 - L₀, by omega⟩
               (mirrorMiddleBackground L₀ (M + 1) η μ) * A j *
             Kraus.evalWord A (List.ofFn σ)) =
-        Kraus.evalWord A (List.ofFn α) *
+        Kraus.evalWord A (List.ofFn ω) *
           (Kraus.evalWord A (List.ofFn μ) * A j * X *
             Kraus.evalWord A (List.ofFn σ))) :
-    ∃ ρPlus : (j : Fin d) → (Fin L₀ → Fin d) → Fin (M + 1) → Fin d,
-    ∃ ρMinus : (j : Fin d) → (Fin L₀ → Fin d) → Fin (M + 1) → Fin d,
-      (∀ (j : Fin d) (σ : Fin L₀ → Fin d)
+    ∃ ρPlus : (j : α) → (Fin L₀ → α) → Fin (M + 1) → α,
+    ∃ ρMinus : (j : α) → (Fin L₀ → α) → Fin (M + 1) → α,
+      (∀ (j : α) (σ : Fin L₀ → α)
           (k : Fin (M + 1 - (L₀ + 1))),
         ρPlus j σ ⟨k.val + L₀, by omega⟩ = μ k) ∧
-      (∀ (j : Fin d) (σ : Fin L₀ → Fin d)
+      (∀ (j : α) (σ : Fin L₀ → α)
           (k : Fin (M + 1 - (L₀ + 1))),
         ρMinus j σ ⟨k.val + 1, by omega⟩ = μ k) ∧
-      ∀ (j : Fin d) (σ : Fin L₀ → Fin d),
+      ∀ (j : α) (σ : Fin L₀ → α),
         YAt ⟨M, by omega⟩ (ρPlus j σ) * A j * Kraus.evalWord A (List.ofFn σ) =
           YAt ⟨M + 1 - L₀, by omega⟩ (ρMinus j σ) * A j *
             Kraus.evalWord A (List.ofFn σ) := by
@@ -116,33 +116,33 @@ boundary in arXiv:2011.12127, Section IV.C, lines 2078--2079. The source does
 not display this formula; see
 `docs/paper-gaps/cpgsv21_normal_range_reduction.tex`. -/
 theorem closure_property_auxiliary_boundary_product_eq_of_groundSpaceMap_left_words
-    {A : MPSTensor d D} [NeZero D] {L₀ M : ℕ}
+    {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
-    {ψ : NSiteSpace (Fin d) (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
+    {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
     (hψX : ψ = groundSpaceMap A (M + 1) X)
-    (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → Fin d) →
+    (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
-    (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → Fin d),
+    (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
       cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
-    (μ : Fin (M + 1 - (L₀ + 1)) → Fin d)
-    (hLeft : ∀ (η j : Fin d) (σ α : Fin L₀ → Fin d),
-      Kraus.evalWord A (List.ofFn α) *
+    (μ : Fin (M + 1 - (L₀ + 1)) → α)
+    (hLeft : ∀ (η j : α) (σ ω : Fin L₀ → α),
+      Kraus.evalWord A (List.ofFn ω) *
           (YAt ⟨M + 1 - L₀, by omega⟩
               (mirrorMiddleBackground L₀ (M + 1) η μ) * A j *
             Kraus.evalWord A (List.ofFn σ)) =
-        Kraus.evalWord A (List.ofFn α) *
+        Kraus.evalWord A (List.ofFn ω) *
           (Kraus.evalWord A (List.ofFn μ) * A j * X *
             Kraus.evalWord A (List.ofFn σ))) :
-    ∃ ρPlus : (j : Fin d) → (Fin L₀ → Fin d) → Fin (M + 1) → Fin d,
-    ∃ ρMinus : (j : Fin d) → (Fin L₀ → Fin d) → Fin (M + 1) → Fin d,
-      (∀ (j : Fin d) (σ : Fin L₀ → Fin d)
+    ∃ ρPlus : (j : α) → (Fin L₀ → α) → Fin (M + 1) → α,
+    ∃ ρMinus : (j : α) → (Fin L₀ → α) → Fin (M + 1) → α,
+      (∀ (j : α) (σ : Fin L₀ → α)
           (k : Fin (M + 1 - (L₀ + 1))),
         ρPlus j σ ⟨k.val + L₀, by omega⟩ = μ k) ∧
-      (∀ (j : Fin d) (σ : Fin L₀ → Fin d)
+      (∀ (j : α) (σ : Fin L₀ → α)
           (k : Fin (M + 1 - (L₀ + 1))),
         ρMinus j σ ⟨k.val + 1, by omega⟩ = μ k) ∧
-      ∀ (j : Fin d) (σ : Fin L₀ → Fin d),
+      ∀ (j : α) (σ : Fin L₀ → α),
         YAt ⟨M, by omega⟩ (ρPlus j σ) * A j * Kraus.evalWord A (List.ofFn σ) =
           YAt ⟨M + 1 - L₀, by omega⟩ (ρMinus j σ) * A j *
             Kraus.evalWord A (List.ofFn σ) := by
@@ -176,25 +176,25 @@ the periodic-boundary closure-property step in arXiv:2011.12127, Section IV.C,
 lines 2078--2079. Documented in
 `docs/paper-gaps/cpgsv21_normal_range_reduction.tex`. -/
 theorem closure_property_boundary_restrictions_eq_of_groundSpaceMap_left_words
-    {A : MPSTensor d D} [NeZero D] {L₀ M : ℕ}
+    {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
-    {ψ : NSiteSpace (Fin d) (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
+    {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
     (hψX : ψ = groundSpaceMap A (M + 1) X)
-    (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → Fin d) →
+    (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
-    (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → Fin d),
+    (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
       cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
-    (μ : Fin (M + 1 - (L₀ + 1)) → Fin d)
-    (hLeft : ∀ (η j : Fin d) (σ α : Fin L₀ → Fin d),
-      Kraus.evalWord A (List.ofFn α) *
+    (μ : Fin (M + 1 - (L₀ + 1)) → α)
+    (hLeft : ∀ (η j : α) (σ ω : Fin L₀ → α),
+      Kraus.evalWord A (List.ofFn ω) *
           (YAt ⟨M + 1 - L₀, by omega⟩
               (mirrorMiddleBackground L₀ (M + 1) η μ) * A j *
             Kraus.evalWord A (List.ofFn σ)) =
-        Kraus.evalWord A (List.ofFn α) *
+        Kraus.evalWord A (List.ofFn ω) *
           (Kraus.evalWord A (List.ofFn μ) * A j * X *
             Kraus.evalWord A (List.ofFn σ))) :
-    ∀ η : Fin d,
+    ∀ η : α,
       cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
           (⟨M, by omega⟩ : Fin (M + 1))
           (wrappedMiddleBackground L₀ (M + 1) η μ) ψ =
@@ -247,22 +247,22 @@ one-sided boundary products and this commutation relation give
 and the first-letter restriction equality implies equality of the two cyclic
 restrictions. -/
 theorem closure_property_boundary_restrictions_eq_of_groundSpaceMap
-    {A : MPSTensor d D} [NeZero D] {L₀ M : ℕ}
+    {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ < M)
-    {ψ : NSiteSpace (Fin d) (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
+    {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
     (hψX : ψ = groundSpaceMap A (M + 1) X)
-    (hLocal : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → Fin d),
+    (hLocal : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
       cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ ∈
         groundSpace A (L₀ + 1))
-    (μ : Fin (M + 1 - (L₀ + 1)) → Fin d) :
-    ∀ η : Fin d,
+    (μ : Fin (M + 1 - (L₀ + 1)) → α) :
+    ∀ η : α,
       cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
           (⟨M, by omega⟩ : Fin (M + 1))
           (wrappedMiddleBackground L₀ (M + 1) η μ) ψ =
       cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
           (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1))
           (mirrorMiddleBackground L₀ (M + 1) η μ) ψ := by
-  have hLocalWitness : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → Fin d),
+  have hLocalWitness : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
       ∃ Y : Matrix (Fin D) (Fin D) ℂ,
         cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
           groundSpaceMap A (L₀ + 1) Y := by
@@ -272,7 +272,7 @@ theorem closure_property_boundary_restrictions_eq_of_groundSpaceMap
     obtain ⟨Y, hY⟩ := hmem
     exact ⟨Y, hY.symm⟩
   choose YAt hYAt using hLocalWitness
-  suffices hProd : ∀ η j : Fin d,
+  suffices hProd : ∀ η j : α,
       YAt ⟨M, by omega⟩ (wrappedMiddleBackground L₀ (M + 1) η μ) * A j =
         YAt ⟨M + 1 - L₀, by omega⟩
           (mirrorMiddleBackground L₀ (M + 1) η μ) * A j by
@@ -284,7 +284,7 @@ theorem closure_property_boundary_restrictions_eq_of_groundSpaceMap
   obtain ⟨YBlock, hBlock⟩ :=
     closure_property_boundary_block_window_equation_of_groundSpaceMap
       (A := A) hInj hL₀ hM hψX hLocal
-  have hComm : ∀ k : Fin d, X * A k = A k * X :=
+  have hComm : ∀ k : α, X * A k = A k * X :=
     boundary_matrix_commutes_of_isNBlkInjective_of_block_matEq
       (A := A) hInj hL₀ YBlock hBlock
   exact boundary_restrictions_eq_of_commutes_and_one_sided hInj hL₀
@@ -309,32 +309,32 @@ assumes the equality of the two restrictions at the periodic boundary rather tha
 deriving it from arXiv:2011.12127, Section IV.C, lines 2078--2079. Documented
 in `docs/paper-gaps/cpgsv21_normal_range_reduction.tex`. -/
 lemma closure_property_wrapped_mirror_left_word_products_of_boundary_restrictions
-    {A : MPSTensor d D} {L₀ M : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
-    {ψ : NSiteSpace (Fin d) (M + 1)}
-    (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → Fin d) →
+    {ψ : NSiteSpace α (M + 1)}
+    (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
-    (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → Fin d),
+    (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
       cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
-    (μ : Fin (M + 1 - (L₀ + 1)) → Fin d)
-    (hRestrict : ∀ η : Fin d,
+    (μ : Fin (M + 1 - (L₀ + 1)) → α)
+    (hRestrict : ∀ η : α,
       cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
           (⟨M, by omega⟩ : Fin (M + 1))
           (wrappedMiddleBackground L₀ (M + 1) η μ) ψ =
         cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
           (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1))
           (mirrorMiddleBackground L₀ (M + 1) η μ) ψ) :
-    ∀ (η j : Fin d) (σ α : Fin L₀ → Fin d),
-      Kraus.evalWord A (List.ofFn α) *
+    ∀ (η j : α) (σ ω : Fin L₀ → α),
+      Kraus.evalWord A (List.ofFn ω) *
           (YAt ⟨M + 1 - L₀, by omega⟩
               (mirrorMiddleBackground L₀ (M + 1) η μ) * A j *
             Kraus.evalWord A (List.ofFn σ)) =
-        Kraus.evalWord A (List.ofFn α) *
+        Kraus.evalWord A (List.ofFn ω) *
           (YAt ⟨M, by omega⟩
               (wrappedMiddleBackground L₀ (M + 1) η μ) * A j *
             Kraus.evalWord A (List.ofFn σ)) := by
-  intro η j σ α
+  intro η j σ ω
   have hFirst := closure_property_boundary_first_products_of_restrictions
     (A := A) hInj hL₀ hM η μ
     (YAt ⟨M, by omega⟩ (wrappedMiddleBackground L₀ (M + 1) η μ))
@@ -365,26 +365,26 @@ The displayed restriction equality is the local form of the
 periodic-boundary closure-property sentence in arXiv:2011.12127, Section IV.C,
 lines 2078--2079. -/
 theorem closure_property_wrapped_mirror_left_word_products_of_groundSpaceMap
-    {A : MPSTensor d D} [NeZero D] {L₀ M : ℕ}
+    {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ < M)
-    {ψ : NSiteSpace (Fin d) (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
+    {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
     (hψX : ψ = groundSpaceMap A (M + 1) X)
-    (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → Fin d) →
+    (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
-    (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → Fin d),
+    (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
       cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
-    (μ : Fin (M + 1 - (L₀ + 1)) → Fin d) :
-    ∀ (η j : Fin d) (σ α : Fin L₀ → Fin d),
-      Kraus.evalWord A (List.ofFn α) *
+    (μ : Fin (M + 1 - (L₀ + 1)) → α) :
+    ∀ (η j : α) (σ ω : Fin L₀ → α),
+      Kraus.evalWord A (List.ofFn ω) *
           (YAt ⟨M + 1 - L₀, by omega⟩
               (mirrorMiddleBackground L₀ (M + 1) η μ) * A j *
             Kraus.evalWord A (List.ofFn σ)) =
-        Kraus.evalWord A (List.ofFn α) *
+        Kraus.evalWord A (List.ofFn ω) *
           (YAt ⟨M, by omega⟩
               (wrappedMiddleBackground L₀ (M + 1) η μ) * A j *
             Kraus.evalWord A (List.ofFn σ)) := by
-  have hLocal : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → Fin d),
+  have hLocal : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
       cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ ∈
         groundSpace A (L₀ + 1) := by
     intro i τ
@@ -420,25 +420,25 @@ and the one-sided product equation
 \]
 combine to give the displayed coordinate comparison. -/
 theorem closure_property_mirror_left_word_products_of_groundSpaceMap
-    {A : MPSTensor d D} [NeZero D] {L₀ M : ℕ}
+    {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ < M)
-    {ψ : NSiteSpace (Fin d) (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
+    {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
     (hψX : ψ = groundSpaceMap A (M + 1) X)
-    (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → Fin d) →
+    (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
-    (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → Fin d),
+    (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
       cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
-    (μ : Fin (M + 1 - (L₀ + 1)) → Fin d) :
-    ∀ (η j : Fin d) (σ α : Fin L₀ → Fin d),
-      Kraus.evalWord A (List.ofFn α) *
+    (μ : Fin (M + 1 - (L₀ + 1)) → α) :
+    ∀ (η j : α) (σ ω : Fin L₀ → α),
+      Kraus.evalWord A (List.ofFn ω) *
           (YAt ⟨M + 1 - L₀, by omega⟩
               (mirrorMiddleBackground L₀ (M + 1) η μ) * A j *
             Kraus.evalWord A (List.ofFn σ)) =
-        Kraus.evalWord A (List.ofFn α) *
+        Kraus.evalWord A (List.ofFn ω) *
           (Kraus.evalWord A (List.ofFn μ) * A j * X *
             Kraus.evalWord A (List.ofFn σ)) := by
-  intro η j σ α
+  intro η j σ ω
   have hCompare :=
     closure_property_wrapped_mirror_left_word_products_of_groundSpaceMap
       (A := A) hInj hL₀ hM hψX YAt hYAt μ
@@ -446,15 +446,15 @@ theorem closure_property_mirror_left_word_products_of_groundSpaceMap
     closure_property_boundary_one_sided_products_of_groundSpaceMap
       (A := A) hInj hL₀ (le_of_lt hM) hψX YAt hYAt μ
   calc
-    Kraus.evalWord A (List.ofFn α) *
+    Kraus.evalWord A (List.ofFn ω) *
           (YAt ⟨M + 1 - L₀, by omega⟩
               (mirrorMiddleBackground L₀ (M + 1) η μ) * A j *
             Kraus.evalWord A (List.ofFn σ))
-        = Kraus.evalWord A (List.ofFn α) *
+        = Kraus.evalWord A (List.ofFn ω) *
           (YAt ⟨M, by omega⟩
               (wrappedMiddleBackground L₀ (M + 1) η μ) * A j *
-            Kraus.evalWord A (List.ofFn σ)) := hCompare η j σ α
-    _ = Kraus.evalWord A (List.ofFn α) *
+            Kraus.evalWord A (List.ofFn σ)) := hCompare η j σ ω
+    _ = Kraus.evalWord A (List.ofFn ω) *
           (Kraus.evalWord A (List.ofFn μ) * A j * X *
             Kraus.evalWord A (List.ofFn σ)) := by
           rw [hOneSided.1 η j]
@@ -469,7 +469,7 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- Auxiliary boundary-condition product equation needed for the
 periodic-boundary comparison.
@@ -491,25 +491,25 @@ The proof applies the left-multiplied boundary comparison
 \]
 and then chooses the corresponding auxiliary boundary conditions. -/
 theorem closure_property_auxiliary_boundary_product_eq_of_groundSpaceMap
-    {A : MPSTensor d D} [NeZero D] {L₀ M : ℕ}
+    {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ < M)
-    {ψ : NSiteSpace (Fin d) (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
+    {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
     (hψX : ψ = groundSpaceMap A (M + 1) X)
-    (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → Fin d) →
+    (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
-    (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → Fin d),
+    (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
       cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
-    (μ : Fin (M + 1 - (L₀ + 1)) → Fin d) :
-    ∃ ρPlus : (j : Fin d) → (Fin L₀ → Fin d) → Fin (M + 1) → Fin d,
-    ∃ ρMinus : (j : Fin d) → (Fin L₀ → Fin d) → Fin (M + 1) → Fin d,
-      (∀ (j : Fin d) (σ : Fin L₀ → Fin d)
+    (μ : Fin (M + 1 - (L₀ + 1)) → α) :
+    ∃ ρPlus : (j : α) → (Fin L₀ → α) → Fin (M + 1) → α,
+    ∃ ρMinus : (j : α) → (Fin L₀ → α) → Fin (M + 1) → α,
+      (∀ (j : α) (σ : Fin L₀ → α)
           (k : Fin (M + 1 - (L₀ + 1))),
         ρPlus j σ ⟨k.val + L₀, by omega⟩ = μ k) ∧
-      (∀ (j : Fin d) (σ : Fin L₀ → Fin d)
+      (∀ (j : α) (σ : Fin L₀ → α)
           (k : Fin (M + 1 - (L₀ + 1))),
         ρMinus j σ ⟨k.val + 1, by omega⟩ = μ k) ∧
-      ∀ (j : Fin d) (σ : Fin L₀ → Fin d),
+      ∀ (j : α) (σ : Fin L₀ → α),
         YAt ⟨M, by omega⟩ (ρPlus j σ) * A j * Kraus.evalWord A (List.ofFn σ) =
           YAt ⟨M + 1 - L₀, by omega⟩ (ρMinus j σ) * A j *
             Kraus.evalWord A (List.ofFn σ) := by

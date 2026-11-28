@@ -277,8 +277,8 @@ theorem bulkObservable_iSup_groundSpace_compression_tendsto_zero
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
     (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
       ¬ GaugePhaseEquiv (h ▸ A j) (A i))
-    (α : ι) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ)
-    (hcenter : observableInsertionExpectation (A α) (ρ α) X = 0)
+    (ω : ι) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ)
+    (hcenter : observableInsertionExpectation (A ω) (ρ ω) X = 0)
     {κ : Type*} {f : Filter κ} {ℓ r : κ → ℕ}
     (hℓ : Tendsto ℓ f atTop) (hr : Tendsto r f atTop) :
     Tendsto (fun n =>
@@ -286,7 +286,7 @@ theorem bulkObservable_iSup_groundSpace_compression_tendsto_zero
           _).symm.toLinearMap)).starProjection.comp
         ((Matrix.toEuclideanCLM (n := (Fin ((ℓ n + k) + r n) → α)) (𝕜 := ℂ)
           (bulkObservable X (ℓ n) (r n))).comp
-            ((groundSpace (A α) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
+            ((groundSpace (A ω) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
                 _).symm.toLinearMap).starProjection)‖) f (𝓝 0) := by
   let N := fun n => (ℓ n + k) + r n
   have hN : Tendsto N f atTop := by
@@ -299,7 +299,7 @@ theorem bulkObservable_iSup_groundSpace_compression_tendsto_zero
     (E := fun n => EuclideanSpace ℂ (Fin (N n) → α))
     (C := ‖Matrix.toEuclideanCLM (n := (Fin k → α)) (𝕜 := ℂ) X‖)
     (fun n i => ((groundSpace (A i) (N n)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) (fun n
-        => ((groundSpace (A α) (N n)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
+        => ((groundSpace (A ω) (N n)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
     (fun n => Matrix.toEuclideanCLM (n := (Fin (N n) → α)) (𝕜 := ℂ)
       (bulkObservable X (ℓ n) (r n))) ?_ ?_ ?_
   · intro ε hε
@@ -309,12 +309,12 @@ theorem bulkObservable_iSup_groundSpace_compression_tendsto_zero
           (hP j) (hρ i) (hρ j) (hDistinct i j hij) hε)
   · exact Eventually.of_forall fun n => norm_toEuclideanCLM_bulkObservable_le X (ℓ n) (r n)
   · intro i
-    by_cases hi : i = α
+    by_cases hi : i = ω
     · subst i
-      exact (hP α).bulkObservable_groundSpace_compression_tendsto_zero
-        (hρ α) X hcenter hℓ hr
+      exact (hP ω).bulkObservable_groundSpace_compression_tendsto_zero
+        (hρ ω) X hcenter hℓ hr
     · exact (hP i).bulkObservable_cross_groundSpace_compression_tendsto_zero_of_inequivalent
-        (hP α) (hρ i) (hρ α) (hDistinct i α hi) X hℓ
+        (hP ω) (hρ i) (hρ ω) (hDistinct i ω hi) X hℓ
 
 end MPSTensor
 

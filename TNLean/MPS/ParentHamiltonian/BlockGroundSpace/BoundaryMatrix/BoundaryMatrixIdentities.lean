@@ -130,17 +130,17 @@ theorem pgvwc07_boundary_word_matrix_identities_of_compatibility
     (hUnital :
       ∑ β : Fin K → α,
         Kraus.evalWord A (List.ofFn β) * (Kraus.evalWord A (List.ofFn β))ᴴ = 1)
-    (hCompat : ∀ α β : Fin K → α,
-      Kraus.evalWord A (List.ofFn β) * C α = Dmat β * Kraus.evalWord A (List.ofFn α)) :
+    (hCompat : ∀ ω β : Fin K → α,
+      Kraus.evalWord A (List.ofFn β) * C ω = Dmat β * Kraus.evalWord A (List.ofFn ω)) :
     (∀ β : Fin K → α,
       Dmat β =
         Kraus.evalWord A (List.ofFn β) *
-          (∑ α : Fin K → α, C α * (Kraus.evalWord A (List.ofFn α))ᴴ)) ∧
-      (∀ α β : Fin K → α,
-        Kraus.evalWord A (List.ofFn β) * C α =
+          (∑ ω : Fin K → α, C ω * (Kraus.evalWord A (List.ofFn ω))ᴴ)) ∧
+      (∀ ω β : Fin K → α,
+        Kraus.evalWord A (List.ofFn β) * C ω =
           Kraus.evalWord A (List.ofFn β) *
             (∑ γ : Fin K → α, C γ * (Kraus.evalWord A (List.ofFn γ))ᴴ) *
-              Kraus.evalWord A (List.ofFn α)) := by
+              Kraus.evalWord A (List.ofFn ω)) := by
   exact pgvwc07_boundary_matrix_identities_of_indexed_compatibility
     (fun β : Fin K → α => Kraus.evalWord A (List.ofFn β)) C Dmat hUnital hCompat
 

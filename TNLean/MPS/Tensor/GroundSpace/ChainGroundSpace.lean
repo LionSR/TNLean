@@ -21,7 +21,7 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-! ### The MPS submodule -/
 
@@ -30,29 +30,29 @@ On the periodic chain, the MPS vector is
 \(\sigma \mapsto \operatorname{tr}(A^{\sigma_0} \cdots A^{\sigma_{N-1}})\),
 which corresponds to the ground-space map applied to the identity:
 \(V^{(N)}(A)=Γ_N(1)\). -/
-noncomputable def mpvSubmodule (A : MPSTensor d D) (N : ℕ) :
-    Submodule ℂ (NSiteSpace (Fin d) N) :=
+noncomputable def mpvSubmodule (A : MPTensor α (Fin D)) (N : ℕ) :
+    Submodule ℂ (NSiteSpace α N) :=
   Submodule.span ℂ {mpv A}
 
 /-- The BNT span of component MPS vectors is the supremum of the corresponding
 one-vector submodules. -/
 theorem iSup_mpvSubmodule_eq_bntMPSVectorSpan
     {r : ℕ} {dim : Fin r → ℕ}
-    (A : (j : Fin r) → MPSTensor d (dim j)) (N : ℕ) :
+    (A : (j : Fin r) → MPTensor α (Fin (dim j))) (N : ℕ) :
     (⨆ j : Fin r, mpvSubmodule (A j) N) = bntMPSVectorSpan A N := by
   simpa [bntMPSVectorSpan, mpvSubmodule] using
     (Submodule.span_range_eq_iSup (R := ℂ)
-      (v := fun j : Fin r => (mpv (A j) : NSiteSpace (Fin d) N))).symm
+      (v := fun j : Fin r => (mpv (A j) : NSiteSpace α N))).symm
 
 /-- The MPS vector is the ground-space map applied to the identity matrix. -/
-theorem mpv_eq_groundSpaceMap_one (A : MPSTensor d D) (N : ℕ) :
-    (mpv A : NSiteSpace (Fin d) N) = groundSpaceMap A N 1 := by
+theorem mpv_eq_groundSpaceMap_one (A : MPTensor α (Fin D)) (N : ℕ) :
+    (mpv A : NSiteSpace α N) = groundSpaceMap A N 1 := by
   ext σ
   simp [mpv, coeff, groundSpaceMap_apply]
 
 /-- The MPS vector lies in the ground space \(G_N(A)\) for any \(N\). -/
-theorem mpv_mem_groundSpace (A : MPSTensor d D) (N : ℕ) :
-    (mpv A : NSiteSpace (Fin d) N) ∈ groundSpace A N := by
+theorem mpv_mem_groundSpace (A : MPTensor α (Fin D)) (N : ℕ) :
+    (mpv A : NSiteSpace α N) ∈ groundSpace A N := by
   rw [groundSpace, LinearMap.mem_range]
   exact ⟨1, by ext σ; simp [groundSpaceMap_apply, mpv, coeff]⟩
 
@@ -94,10 +94,10 @@ theorem chainGroundSpace_eq_of_groundSpace_eq {α : Type*}
 /-- If \(GA^i=c\,A^iG\) for every letter, the twisted periodic vector
 \(\sigma\mapsto\operatorname{tr}(A^{\sigma_0}\cdots A^{\sigma_{N-1}}G)\) lies in the
 periodic chain ground space of every window length \(L\le N\). -/
-theorem twistedMPV_mem_chainGroundSpace (A : MPSTensor d D)
+theorem twistedMPV_mem_chainGroundSpace (A : MPTensor α (Fin D))
     (G : Matrix (Fin D) (Fin D) ℂ) (c : ℂ) (hG : ∀ i, G * A i = c • (A i * G))
     (L N : ℕ) (hN : 0 < N) (hLN : L ≤ N) :
-    (fun σ : Cfg d N => Matrix.trace (Kraus.evalWord A (List.ofFn σ) * G))
+    (fun σ : (Fin N → α) => Matrix.trace (Kraus.evalWord A (List.ofFn σ) * G))
       ∈ chainGroundSpace A L N := by
   rw [chainGroundSpace, dite_eq_left ⟨hN, hLN⟩]
   simp only [Submodule.mem_iInf, Submodule.mem_comap]
@@ -106,9 +106,9 @@ theorem twistedMPV_mem_chainGroundSpace (A : MPSTensor d D)
 
 /-- The MPS vector is in the chain ground space: the case \(G=1\), \(c=1\) of
 `twistedMPV_mem_chainGroundSpace`. -/
-theorem mpv_mem_chainGroundSpace (A : MPSTensor d D) (L N : ℕ)
+theorem mpv_mem_chainGroundSpace (A : MPTensor α (Fin D)) (L N : ℕ)
     (hN : 0 < N) (hLN : L ≤ N) :
-    (mpv A : NSiteSpace (Fin d) N) ∈ chainGroundSpace A L N := by
+    (mpv A : NSiteSpace α N) ∈ chainGroundSpace A L N := by
   have h := twistedMPV_mem_chainGroundSpace A 1 1 (fun _ => by simp) L N hN hLN
   simp only [Matrix.mul_one] at h
   exact h
@@ -119,9 +119,9 @@ interaction on the ring: every translated parent interaction annihilates it.
 This is the local constraint direction in the parent-Hamiltonian construction:
 membership in every cyclic \(L\)-site ground-space window implies the
 frustration-free equations for the translated parent interactions. -/
-theorem toLp_mem_zeroSpace_parentRingInteraction_of_mem_chainGroundSpace (A : MPSTensor d D)
+theorem toLp_mem_zeroSpace_parentRingInteraction_of_mem_chainGroundSpace (A : MPTensor α (Fin D))
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
-    {ψ : NSiteSpace (Fin d) N} (hψ : ψ ∈ chainGroundSpace A L N) :
+    {ψ : NSiteSpace α N} (hψ : ψ ∈ chainGroundSpace A L N) :
     haveI : NeZero N := ⟨by omega⟩;
     WithLp.toLp 2 ψ ∈ (parentRingInteraction A L N).zeroSpace := by
   have : NeZero N := ⟨by omega⟩
@@ -150,15 +150,15 @@ theorem toLp_mem_zeroSpace_parentRingInteraction_of_mem_chainGroundSpace (A : MP
 
 /-- Every constrained cyclic window of a chain-ground-space vector has a boundary
 matrix representation in the local MPS ground space. -/
-theorem chainGroundSpace_window_witnesses (A : MPSTensor d D)
+theorem chainGroundSpace_window_witnesses (A : MPTensor α (Fin D))
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
-    {ψ : NSiteSpace (Fin d) N} (hψ : ψ ∈ chainGroundSpace A L N) :
-    ∃ YAt : (i : Fin N) → (Fin N → Fin d) → Matrix (Fin D) (Fin D) ℂ,
-      ∀ (i : Fin N) (τ : Fin N → Fin d),
+    {ψ : NSiteSpace α N} (hψ : ψ ∈ chainGroundSpace A L N) :
+    ∃ YAt : (i : Fin N) → (Fin N → α) → Matrix (Fin D) (Fin D) ℂ,
+      ∀ (i : Fin N) (τ : Fin N → α),
         cyclicRestrictₗ hN L i τ ψ = groundSpaceMap A L (YAt i τ) := by
   rw [chainGroundSpace, dite_eq_left ⟨hN, hLN⟩] at hψ
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
-  have hLocal : ∀ (i : Fin N) (τ : Fin N → Fin d),
+  have hLocal : ∀ (i : Fin N) (τ : Fin N → α),
       ∃ Y : Matrix (Fin D) (Fin D) ℂ,
         cyclicRestrictₗ hN L i τ ψ = groundSpaceMap A L Y := by
     intro i τ
@@ -171,7 +171,7 @@ theorem chainGroundSpace_window_witnesses (A : MPSTensor d D)
 
 /-- Peeling the last site of every cyclic window shows that a larger interaction
 range imposes at least the constraints of the preceding range. -/
-theorem chainGroundSpace_le_chainGroundSpace_succ (A : MPSTensor d D)
+theorem chainGroundSpace_le_chainGroundSpace_succ (A : MPTensor α (Fin D))
     {L N : ℕ} (hN : 0 < N) (hLN : L + 1 ≤ N) :
     chainGroundSpace A (L + 1) N ≤ chainGroundSpace A L N := by
   intro ψ hψ
@@ -181,7 +181,7 @@ theorem chainGroundSpace_le_chainGroundSpace_succ (A : MPSTensor d D)
   simp only [Submodule.mem_iInf, Submodule.mem_comap]
   intro i τ
   let peeled : Fin N := ⟨(i.val + L) % N, Nat.mod_lt _ hN⟩
-  let τ' : Fin N → Fin d :=
+  let τ' : Fin N → α :=
     fun k => if (k.val + N - i.val) % N = L then τ peeled else τ k
   have hτ' : cyclicRestrictₗ hN L i τ' ψ = cyclicRestrictₗ hN L i τ ψ := by
     ext σ
@@ -204,7 +204,7 @@ theorem chainGroundSpace_le_chainGroundSpace_succ (A : MPSTensor d D)
 
 /-- The periodic chain ground space is antitone in the interaction range: longer
 cyclic windows imply all shorter cyclic-window constraints. -/
-theorem chainGroundSpace_le_chainGroundSpace_of_le (A : MPSTensor d D)
+theorem chainGroundSpace_le_chainGroundSpace_of_le (A : MPTensor α (Fin D))
     {L' L N : ℕ} (hN : 0 < N) (hL'L : L' ≤ L) (hLN : L ≤ N) :
     chainGroundSpace A L N ≤ chainGroundSpace A L' N := by
   have claim : ∀ m : ℕ, L' + m ≤ N →

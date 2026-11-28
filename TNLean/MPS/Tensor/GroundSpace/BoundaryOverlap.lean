@@ -20,17 +20,17 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- If a non-repeating cyclic \((L+1)\)-window is represented by the matrix \(Y\),
 then fixing its first site to \(j\) represents the shifted length-\(L\) window by the
 matrix \(YA^j\). -/
-theorem cyclicRestrictₗ_restrictFirst_groundSpaceMap {A : MPSTensor d D}
+theorem cyclicRestrictₗ_restrictFirst_groundSpaceMap {A : MPTensor α (Fin D)}
     {N L : ℕ} (hN : 0 < N) (hLN : L + 1 ≤ N)
-    (i : Fin N) (τ : Fin N → Fin d) (ψ : NSiteSpace (Fin d) N)
+    (i : Fin N) (τ : Fin N → α) (ψ : NSiteSpace α N)
     {Y : Matrix (Fin D) (Fin D) ℂ}
     (hY : cyclicRestrictₗ hN (L + 1) i τ ψ = groundSpaceMap A (L + 1) Y)
-    (j : Fin d) :
+    (j : α) :
     cyclicRestrictₗ hN L (cyclicForwardSite i 1)
         (fun k => if (k.val + N - i.val) % N = 0 then j else τ k) ψ =
       groundSpaceMap A L (Y * A j) := by
@@ -40,12 +40,12 @@ theorem cyclicRestrictₗ_restrictFirst_groundSpaceMap {A : MPSTensor d D}
 /-- If a cyclic \((L+1)\)-window is represented by the matrix \(Y\), then fixing
 its last site to \(j\) represents the initial length-\(L\) window by the matrix
 \(A^jY\). -/
-theorem cyclicRestrictₗ_restrictLast_groundSpaceMap {A : MPSTensor d D}
+theorem cyclicRestrictₗ_restrictLast_groundSpaceMap {A : MPTensor α (Fin D)}
     {N L : ℕ} (hN : 0 < N)
-    (i : Fin N) (τ : Fin N → Fin d) (ψ : NSiteSpace (Fin d) N)
+    (i : Fin N) (τ : Fin N → α) (ψ : NSiteSpace α N)
     {Y : Matrix (Fin D) (Fin D) ℂ}
     (hY : cyclicRestrictₗ hN (L + 1) i τ ψ = groundSpaceMap A (L + 1) Y)
-    (j : Fin d) :
+    (j : α) :
     cyclicRestrictₗ hN L i
         (fun k => if (k.val + N - i.val) % N = L then j else τ k) ψ =
       groundSpaceMap A L (A j * Y) := by
@@ -58,14 +58,14 @@ The hypothesis `hτ` says that, after the first window is restricted at its firs
 site and the second window is restricted at its last site, the two outside
 configurations give the same restricted vector on the common overlap. -/
 theorem adjacent_cyclicRestrictₗ_witness_overlap
-    {A : MPSTensor d D} {N L : ℕ}
+    {A : MPTensor α (Fin D)} {N L : ℕ}
     (hInj : Kraus.IsNBlkInjective A L) (hN : 0 < N) (hLN : L + 1 ≤ N)
-    (i : Fin N) (τ₁ τ₂ : Fin N → Fin d) (ψ : NSiteSpace (Fin d) N)
+    (i : Fin N) (τ₁ τ₂ : Fin N → α) (ψ : NSiteSpace α N)
     {Y₁ Y₂ : Matrix (Fin D) (Fin D) ℂ}
     (hY₁ : cyclicRestrictₗ hN (L + 1) i τ₁ ψ = groundSpaceMap A (L + 1) Y₁)
     (hY₂ : cyclicRestrictₗ hN (L + 1) (cyclicForwardSite i 1) τ₂ ψ =
       groundSpaceMap A (L + 1) Y₂)
-    (a b : Fin d)
+    (a b : α)
     (hτ :
       (fun k => if (k.val + N - i.val) % N = 0 then a else τ₁ k) =
         (fun k => if (k.val + N - (cyclicForwardSite i 1).val) % N = L then b
@@ -83,9 +83,9 @@ theorem adjacent_cyclicRestrictₗ_witness_overlap
 /-- Adjacent cyclic windows with the same outside configuration have compatible
 boundary matrices. -/
 theorem adjacent_cyclicRestrictₗ_witness_overlap_common_background
-    {A : MPSTensor d D} {N L : ℕ}
+    {A : MPTensor α (Fin D)} {N L : ℕ}
     (hInj : Kraus.IsNBlkInjective A L) (hN : 0 < N) (hLN : L + 1 ≤ N)
-    (i : Fin N) (ρ : Fin N → Fin d) (ψ : NSiteSpace (Fin d) N)
+    (i : Fin N) (ρ : Fin N → α) (ψ : NSiteSpace α N)
     {Y₁ Y₂ : Matrix (Fin D) (Fin D) ℂ}
     (hY₁ : cyclicRestrictₗ hN (L + 1) i ρ ψ = groundSpaceMap A (L + 1) Y₁)
     (hY₂ : cyclicRestrictₗ hN (L + 1) (cyclicForwardSite i 1) ρ ψ =
@@ -125,9 +125,9 @@ theorem adjacent_cyclicRestrictₗ_witness_overlap_common_background
 /-- A finite chain of adjacent matrix identities gives a single word-product
 identity. -/
 theorem boundary_witness_product_of_adjacent_overlaps
-    {A : MPSTensor d D} {n : ℕ}
+    {A : MPTensor α (Fin D)} {n : ℕ}
     (Y : Fin (n + 1) → Matrix (Fin D) (Fin D) ℂ)
-    (a b : Fin n → Fin d)
+    (a b : Fin n → α)
     (hStep : ∀ r : Fin n,
       Y (Fin.castSucc r) * A (a r) = A (b r) * Y (Fin.succ r)) :
     Y 0 * Kraus.evalWord A (List.ofFn a) =
@@ -139,8 +139,8 @@ theorem boundary_witness_product_of_adjacent_overlaps
       have h0 : Y 0 * A (a 0) = A (b 0) * Y 1 := by
         simpa using hStep 0
       let Ytail : Fin (n + 1) → Matrix (Fin D) (Fin D) ℂ := fun r => Y (Fin.succ r)
-      let atail : Fin n → Fin d := a ∘ Fin.succ
-      let btail : Fin n → Fin d := b ∘ Fin.succ
+      let atail : Fin n → α := a ∘ Fin.succ
+      let btail : Fin n → α := b ∘ Fin.succ
       have hStepTail : ∀ r : Fin n,
           Ytail (Fin.castSucc r) * A (atail r) = A (btail r) * Ytail (Fin.succ r) := by
         intro r
@@ -171,11 +171,11 @@ theorem boundary_witness_product_of_adjacent_overlaps
 /-- Iterating adjacent cyclic-window overlaps gives the corresponding
 word-product identity between the endpoint matrices. -/
 theorem adjacent_cyclicRestrictₗ_witness_product
-    {A : MPSTensor d D} {N L n : ℕ}
+    {A : MPTensor α (Fin D)} {N L n : ℕ}
     (hInj : Kraus.IsNBlkInjective A L) (hN : 0 < N) (hLN : L + 1 ≤ N)
-    (i₀ : Fin N) (τ : Fin (n + 1) → Fin N → Fin d) (ψ : NSiteSpace (Fin d) N)
+    (i₀ : Fin N) (τ : Fin (n + 1) → Fin N → α) (ψ : NSiteSpace α N)
     (Y : Fin (n + 1) → Matrix (Fin D) (Fin D) ℂ)
-    (a b : Fin n → Fin d)
+    (a b : Fin n → α)
     (hY : ∀ r : Fin (n + 1),
       cyclicRestrictₗ hN (L + 1) (cyclicForwardSite i₀ r.val) (τ r) ψ =
         groundSpaceMap A (L + 1) (Y r))
@@ -209,9 +209,9 @@ theorem adjacent_cyclicRestrictₗ_witness_product
 /-- Iterating adjacent cyclic-window overlaps with a common outside
 configuration gives the corresponding word-product identity. -/
 theorem adjacent_cyclicRestrictₗ_witness_product_common_background
-    {A : MPSTensor d D} {N L n : ℕ}
+    {A : MPTensor α (Fin D)} {N L n : ℕ}
     (hInj : Kraus.IsNBlkInjective A L) (hN : 0 < N) (hLN : L + 1 ≤ N)
-    (i₀ : Fin N) (ρ : Fin N → Fin d) (ψ : NSiteSpace (Fin d) N)
+    (i₀ : Fin N) (ρ : Fin N → α) (ψ : NSiteSpace α N)
     (Y : Fin (n + 1) → Matrix (Fin D) (Fin D) ℂ)
     (hY : ∀ r : Fin (n + 1),
       cyclicRestrictₗ hN (L + 1) (cyclicForwardSite i₀ r.val) ρ ψ =
@@ -240,11 +240,11 @@ then the adjacent-window equations give
   Y_0 A^a = A^b Y_n .
 \] -/
 theorem adjacent_cyclicRestrictₗ_witness_product_common_background_named
-    {A : MPSTensor d D} {N L n : ℕ}
+    {A : MPTensor α (Fin D)} {N L n : ℕ}
     (hInj : Kraus.IsNBlkInjective A L) (hN : 0 < N) (hLN : L + 1 ≤ N)
-    (i₀ : Fin N) (ρ : Fin N → Fin d) (ψ : NSiteSpace (Fin d) N)
+    (i₀ : Fin N) (ρ : Fin N → α) (ψ : NSiteSpace α N)
     (Y : Fin (n + 1) → Matrix (Fin D) (Fin D) ℂ)
-    (a b : Fin n → Fin d)
+    (a b : Fin n → α)
     (hY : ∀ r : Fin (n + 1),
       cyclicRestrictₗ hN (L + 1) (cyclicForwardSite i₀ r.val) ρ ψ =
         groundSpaceMap A (L + 1) (Y r))

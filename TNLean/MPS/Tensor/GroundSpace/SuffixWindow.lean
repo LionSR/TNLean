@@ -41,12 +41,12 @@ section SuffixWindow
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- Suffix restriction: fixing a prefix \(u\) and keeping the last
 \(L\) sites of a state on \(K + L\) sites. -/
-def tailRestrictₗ {d K L : ℕ} (u : Fin K → Fin d) :
-    NSiteSpace (Fin d) (K + L) →ₗ[ℂ] NSiteSpace (Fin d) L where
+def tailRestrictₗ {d K L : ℕ} (u : Fin K → α) :
+    NSiteSpace α (K + L) →ₗ[ℂ] NSiteSpace α L where
   toFun ψ := fun σ => ψ (Fin.append u σ)
   map_add' ψ₁ ψ₂ := by
     ext σ
@@ -55,15 +55,15 @@ def tailRestrictₗ {d K L : ℕ} (u : Fin K → Fin d) :
     ext σ
     simp
 
-@[simp] theorem tailRestrictₗ_apply {d K L : ℕ} (u : Fin K → Fin d)
-    (ψ : NSiteSpace (Fin d) (K + L)) (σ : Fin L → Fin d) :
+@[simp] theorem tailRestrictₗ_apply {d K L : ℕ} (u : Fin K → α)
+    (ψ : NSiteSpace α (K + L)) (σ : Fin L → α) :
     tailRestrictₗ u ψ σ = ψ (Fin.append u σ) :=
   rfl
 
 /-- Restricting the last site after fixing a prefix is the same as first
 restricting the last site and then fixing the prefix. -/
-@[simp] theorem tailRestrictₗ_restrictLast {d K L : ℕ} (u : Fin K → Fin d)
-    (ψ : NSiteSpace (Fin d) (K + L + 1)) (j : Fin d) :
+@[simp] theorem tailRestrictₗ_restrictLast {d K L : ℕ} (u : Fin K → α)
+    (ψ : NSiteSpace α (K + L + 1)) (j : α) :
     restrictLast (tailRestrictₗ u ψ) j = tailRestrictₗ u (restrictLast ψ j) := by
   ext σ
   simp only [restrictLast_apply, tailRestrictₗ_apply]
@@ -71,8 +71,8 @@ restricting the last site and then fixing the prefix. -/
 
 /-- Restricting a ground-space vector of length \(L + 1\) by fixing the last site
 produces the expected boundary matrix \(A_j X\). -/
-@[simp] theorem restrictLast_groundSpaceMap (A : MPSTensor d D) {L : ℕ}
-    (j : Fin d) (X : Matrix (Fin D) (Fin D) ℂ) :
+@[simp] theorem restrictLast_groundSpaceMap (A : MPTensor α (Fin D)) {L : ℕ}
+    (j : α) (X : Matrix (Fin D) (Fin D) ℂ) :
     restrictLast (groundSpaceMap A (L + 1) X) j = groundSpaceMap A L (A j * X) := by
   ext σ
   simp only [restrictLast_apply, groundSpaceMap_apply]
@@ -81,8 +81,8 @@ produces the expected boundary matrix \(A_j X\). -/
 
 /-- Restricting a ground-space vector of length \(L + 1\) by fixing the first site
 produces the expected boundary matrix \(X A_i\). -/
-@[simp] theorem restrictFirst_groundSpaceMap (A : MPSTensor d D) {L : ℕ}
-    (i : Fin d) (X : Matrix (Fin D) (Fin D) ℂ) :
+@[simp] theorem restrictFirst_groundSpaceMap (A : MPTensor α (Fin D)) {L : ℕ}
+    (i : α) (X : Matrix (Fin D) (Fin D) ℂ) :
     restrictFirst (groundSpaceMap A (L + 1) X) i = groundSpaceMap A L (X * A i) := by
   ext σ
   simp only [restrictFirst_apply, groundSpaceMap_apply, evalWord_ofFn_cons]
@@ -97,8 +97,8 @@ produces the expected boundary matrix \(X A_i\). -/
 
 /-- Restricting a ground-space vector to a suffix slice preserves the ground-space
 form, with the prefix word moved to the right boundary matrix by trace cyclicity. -/
-@[simp] theorem tailRestrictₗ_groundSpaceMap (A : MPSTensor d D) {K L : ℕ}
-    (u : Fin K → Fin d) (X : Matrix (Fin D) (Fin D) ℂ) :
+@[simp] theorem tailRestrictₗ_groundSpaceMap (A : MPTensor α (Fin D)) {K L : ℕ}
+    (u : Fin K → α) (X : Matrix (Fin D) (Fin D) ℂ) :
     tailRestrictₗ u (groundSpaceMap A (K + L) X) =
       groundSpaceMap A L (X * Kraus.evalWord A (List.ofFn u)) := by
   ext σ
@@ -119,13 +119,13 @@ form, with the prefix word moved to the right boundary matrix by trace cyclicity
 
 /-- A state on \(K + L\) sites lies in the tail ground condition if every fixed
 prefix gives an \(L\)-site ground-space vector. -/
-def InTailGround (A : MPSTensor d D) (K L : ℕ) (ψ : NSiteSpace (Fin d) (K + L)) : Prop :=
-  ∀ u : Fin K → Fin d, tailRestrictₗ u ψ ∈ groundSpace A L
+def InTailGround (A : MPTensor α (Fin D)) (K L : ℕ) (ψ : NSiteSpace α (K + L)) : Prop :=
+  ∀ u : Fin K → α, tailRestrictₗ u ψ ∈ groundSpace A L
 
 /-- A ground-space vector restricts to a ground-space vector on every suffix
 slice. -/
-theorem groundSpace_inTailGround (A : MPSTensor d D) (K L : ℕ)
-    {ψ : NSiteSpace (Fin d) (K + L)} (hψ : ψ ∈ groundSpace A (K + L)) :
+theorem groundSpace_inTailGround (A : MPTensor α (Fin D)) (K L : ℕ)
+    {ψ : NSiteSpace α (K + L)} (hψ : ψ ∈ groundSpace A (K + L)) :
     InTailGround A K L ψ := by
   intro u
   rw [groundSpace, LinearMap.mem_range] at hψ ⊢
@@ -136,18 +136,18 @@ theorem groundSpace_inTailGround (A : MPSTensor d D) (K L : ℕ)
 /-- From the long left-window condition and the suffix-window condition, extract
 boundary matrices satisfying the common overlap identity
 \(Z_j A^u = A_j Y_u\). -/
-theorem exists_left_tail_compatibility {A : MPSTensor d D} {K L₀ : ℕ}
-    (hInj : Kraus.IsNBlkInjective A L₀) {ψ : NSiteSpace (Fin d) (K + L₀ + 1)}
+theorem exists_left_tail_compatibility {A : MPTensor α (Fin D)} {K L₀ : ℕ}
+    (hInj : Kraus.IsNBlkInjective A L₀) {ψ : NSiteSpace α (K + L₀ + 1)}
     (hLeft : InLeftGround A (K + L₀) ψ)
     (hTail : InTailGround A K (L₀ + 1) ψ) :
-    ∃ Z : Fin d → Matrix (Fin D) (Fin D) ℂ,
-      ∃ Y : (Fin K → Fin d) → Matrix (Fin D) (Fin D) ℂ,
-        (∀ j : Fin d, restrictLast ψ j = groundSpaceMap A (K + L₀) (Z j)) ∧
-        (∀ u : Fin K → Fin d, tailRestrictₗ u ψ = groundSpaceMap A (L₀ + 1) (Y u)) ∧
-        (∀ (j : Fin d) (u : Fin K → Fin d),
+    ∃ Z : α → Matrix (Fin D) (Fin D) ℂ,
+      ∃ Y : (Fin K → α) → Matrix (Fin D) (Fin D) ℂ,
+        (∀ j : α, restrictLast ψ j = groundSpaceMap A (K + L₀) (Z j)) ∧
+        (∀ u : Fin K → α, tailRestrictₗ u ψ = groundSpaceMap A (L₀ + 1) (Y u)) ∧
+        (∀ (j : α) (u : Fin K → α),
           Z j * Kraus.evalWord A (List.ofFn u) = A j * Y u) := by
   have hLeft' :
-      ∀ j : Fin d, ∃ Z : Matrix (Fin D) (Fin D) ℂ,
+      ∀ j : α, ∃ Z : Matrix (Fin D) (Fin D) ℂ,
         restrictLast ψ j = groundSpaceMap A (K + L₀) Z := by
     intro j
     have hj := hLeft j
@@ -156,7 +156,7 @@ theorem exists_left_tail_compatibility {A : MPSTensor d D} {K L₀ : ℕ}
     exact ⟨Z, hZ.symm⟩
   choose Z hZ using hLeft'
   have hTail' :
-      ∀ u : Fin K → Fin d, ∃ Y : Matrix (Fin D) (Fin D) ℂ,
+      ∀ u : Fin K → α, ∃ Y : Matrix (Fin D) (Fin D) ℂ,
         tailRestrictₗ u ψ = groundSpaceMap A (L₀ + 1) Y := by
     intro u
     have hu := hTail u
@@ -164,7 +164,7 @@ theorem exists_left_tail_compatibility {A : MPSTensor d D} {K L₀ : ℕ}
     rcases hu with ⟨Y, hY⟩
     exact ⟨Y, hY.symm⟩
   choose Y hY using hTail'
-  have hCompat : ∀ (j : Fin d) (u : Fin K → Fin d),
+  have hCompat : ∀ (j : α) (u : Fin K → α),
       Z j * Kraus.evalWord A (List.ofFn u) = A j * Y u := by
     intro j u
     apply groundSpaceMap_injective_of_isNBlkInjective hInj
@@ -219,23 +219,23 @@ open-chain extension theorem `groundSpace_extend_right_of_isNBlkInjective`.
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- If the compatibility identity is available for every single physical letter,
 then block injectivity yields a common right factor. -/
 private theorem exists_right_factor_of_letter_compatibility [NeZero D]
-    {A : MPSTensor d D} {L₀ : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
-    {Z : Fin d → Matrix (Fin D) (Fin D) ℂ}
-    (hCompat : ∀ i : Fin d, ∃ Y : Matrix (Fin D) (Fin D) ℂ,
-      ∀ j : Fin d, Z j * A i = A j * Y) :
-    ∃ X : Matrix (Fin D) (Fin D) ℂ, ∀ j : Fin d, Z j = A j * X := by
+    {Z : α → Matrix (Fin D) (Fin D) ℂ}
+    (hCompat : ∀ i : α, ∃ Y : Matrix (Fin D) (Fin D) ℂ,
+      ∀ j : α, Z j * A i = A j * Y) :
+    ∃ X : Matrix (Fin D) (Fin D) ℂ, ∀ j : α, Z j = A j * X := by
   have hBlkInj : Kraus.IsInjective (Kraus.block A L₀) :=
     (Kraus.isNBlkInjective_iff_isInjective_block A L₀).mp hInj
   obtain ⟨c, hc⟩ := hBlkInj.exists_decomposition (1 : Matrix (Fin D) (Fin D) ℂ)
-  have hBlockCompat : ∀ i : Fin L₀ → Fin d,
+  have hBlockCompat : ∀ i : Fin L₀ → α,
       ∃ Y : Matrix (Fin D) (Fin D) ℂ,
-        ∀ j : Fin d, Z j * Kraus.block A L₀ i = A j * Y := by
+        ∀ j : α, Z j * Kraus.block A L₀ i = A j * Y := by
     intro i
     have hword : List.ofFn i ≠ [] := mt List.ofFn_eq_nil_iff.1 hL₀.ne'
     obtain ⟨Y, hY⟩ :=
@@ -264,30 +264,30 @@ private theorem exists_right_factor_of_letter_compatibility [NeZero D]
 of length \(K + 1\) reduces to the single-letter case by stripping the first
 letter and applying the induction hypothesis to the matrices \(Z_j A_i\). -/
 private theorem exists_right_factor_of_evalWord_compatibility_succ [NeZero D]
-    {A : MPSTensor d D} {L₀ : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) :
-    ∀ K : ℕ, ∀ {Z : Fin d → Matrix (Fin D) (Fin D) ℂ},
-      (∀ σ : Fin (K + 1) → Fin d, ∃ Yσ : Matrix (Fin D) (Fin D) ℂ,
-        ∀ j : Fin d, Z j * Kraus.evalWord A (List.ofFn σ) = A j * Yσ) →
-      ∃ X : Matrix (Fin D) (Fin D) ℂ, ∀ j : Fin d, Z j = A j * X
+    ∀ K : ℕ, ∀ {Z : α → Matrix (Fin D) (Fin D) ℂ},
+      (∀ σ : Fin (K + 1) → α, ∃ Yσ : Matrix (Fin D) (Fin D) ℂ,
+        ∀ j : α, Z j * Kraus.evalWord A (List.ofFn σ) = A j * Yσ) →
+      ∃ X : Matrix (Fin D) (Fin D) ℂ, ∀ j : α, Z j = A j * X
   | 0, Z, hCompat =>
-      have hCompat1 : ∀ i : Fin d, ∃ Y : Matrix (Fin D) (Fin D) ℂ,
-          ∀ j : Fin d, Z j * A i = A j * Y := by
+      have hCompat1 : ∀ i : α, ∃ Y : Matrix (Fin D) (Fin D) ℂ,
+          ∀ j : α, Z j * A i = A j * Y := by
         intro i
-        let σ : Fin 1 → Fin d := fun _ => i
+        let σ : Fin 1 → α := fun _ => i
         obtain ⟨Y, hY⟩ := hCompat σ
         refine ⟨Y, ?_⟩
         intro j
         simpa [σ, Kraus.evalWord] using hY j
       exists_right_factor_of_letter_compatibility hInj hL₀ hCompat1
   | K + 1, Z, hCompat =>
-      have hCompat1 : ∀ i : Fin d, ∃ X : Matrix (Fin D) (Fin D) ℂ,
-          ∀ j : Fin d, Z j * A i = A j * X := by
+      have hCompat1 : ∀ i : α, ∃ X : Matrix (Fin D) (Fin D) ℂ,
+          ∀ j : α, Z j * A i = A j * X := by
         intro i
-        let Zi : Fin d → Matrix (Fin D) (Fin D) ℂ := fun j => Z j * A i
-        have hCompatZi : ∀ σ : Fin (K + 1) → Fin d,
+        let Zi : α → Matrix (Fin D) (Fin D) ℂ := fun j => Z j * A i
+        have hCompatZi : ∀ σ : Fin (K + 1) → α,
             ∃ Yσ : Matrix (Fin D) (Fin D) ℂ,
-              ∀ j : Fin d, Zi j * Kraus.evalWord A (List.ofFn σ) = A j * Yσ := by
+              ∀ j : α, Zi j * Kraus.evalWord A (List.ofFn σ) = A j * Yσ := by
           intro σ
           obtain ⟨Yσ, hYσ⟩ := hCompat (Fin.cons i σ)
           refine ⟨Yσ, ?_⟩
@@ -302,15 +302,15 @@ private theorem exists_right_factor_of_evalWord_compatibility_succ [NeZero D]
 identity \(Z_j A^σ = A_j Y_σ\) for every length-\(K\) word \(σ\), then all \(Z_j\)
 share a common right factor. -/
 theorem exists_right_factor_of_evalWord_compatibility [NeZero D]
-    {A : MPSTensor d D} {K L₀ : ℕ}
+    {A : MPTensor α (Fin D)} {K L₀ : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
-    {Z : Fin d → Matrix (Fin D) (Fin D) ℂ}
-    (hCompat : ∀ σ : Fin K → Fin d, ∃ Yσ : Matrix (Fin D) (Fin D) ℂ,
-      ∀ j : Fin d, Z j * Kraus.evalWord A (List.ofFn σ) = A j * Yσ) :
-    ∃ X : Matrix (Fin D) (Fin D) ℂ, ∀ j : Fin d, Z j = A j * X := by
+    {Z : α → Matrix (Fin D) (Fin D) ℂ}
+    (hCompat : ∀ σ : Fin K → α, ∃ Yσ : Matrix (Fin D) (Fin D) ℂ,
+      ∀ j : α, Z j * Kraus.evalWord A (List.ofFn σ) = A j * Yσ) :
+    ∃ X : Matrix (Fin D) (Fin D) ℂ, ∀ j : α, Z j = A j * X := by
   cases K with
   | zero =>
-      let σ : Fin 0 → Fin d := Fin.elim0
+      let σ : Fin 0 → α := Fin.elim0
       obtain ⟨Y, hY⟩ := hCompat σ
       refine ⟨Y, ?_⟩
       intro j
@@ -322,8 +322,8 @@ theorem exists_right_factor_of_evalWord_compatibility [NeZero D]
 injectivity length \(L₀ + 1\), then the full \((K + L₀ + 1)\)-site state is itself
 in the open-chain ground space. -/
 theorem groundSpace_extend_right_of_isNBlkInjective
-    [NeZero D] {A : MPSTensor d D} {K L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀)
-    (hL₀ : 0 < L₀) {ψ : NSiteSpace (Fin d) (K + L₀ + 1)}
+    [NeZero D] {A : MPTensor α (Fin D)} {K L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀)
+    (hL₀ : 0 < L₀) {ψ : NSiteSpace α (K + L₀ + 1)}
     (hLeft : InLeftGround A (K + L₀) ψ)
     (hTail : InTailGround A K (L₀ + 1) ψ) :
     ψ ∈ groundSpace A (K + L₀ + 1) := by
@@ -332,7 +332,7 @@ theorem groundSpace_extend_right_of_isNBlkInjective
   obtain ⟨X, hX⟩ :=
     exists_right_factor_of_evalWord_compatibility (A := A) hInj hL₀
       (Z := Z) (fun σ => ⟨Y σ, fun j => hCompat j σ⟩)
-  have hSlices : ∀ j : Fin d,
+  have hSlices : ∀ j : α,
       restrictLast ψ j = restrictLast (groundSpaceMap A (K + L₀ + 1) X) j := by
     intro j
     rw [hZ j, hX j]

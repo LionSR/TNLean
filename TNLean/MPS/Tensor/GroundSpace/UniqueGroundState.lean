@@ -50,12 +50,12 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- A positive block-injectivity length over nonzero virtual dimension forces the
 physical alphabet to be nonempty. -/
 private theorem neZero_d_of_isNBlkInjective [NeZero D]
-    {A : MPSTensor d D} {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) :
+    {A : MPTensor α (Fin D)} {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) :
     NeZero d := by
   by_contra h
   simp only [not_neZero] at h
@@ -78,17 +78,17 @@ space, then the full open chain lies in `groundSpace A N`.  This is the
 chain-level iteration of the inverting and growing-back argument in
 arXiv:2011.12127, Section IV.C. -/
 theorem contiguous_mem_groundSpace_of_isNBlkInjective
-    {A : MPSTensor d D} [NeZero D] {L₀ N : ℕ}
+    {A : MPTensor α (Fin D)} [NeZero D] {L₀ N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hLN : L₀ + 1 ≤ N)
-    {ψ : NSiteSpace (Fin d) N}
-    (hwindow : ∀ (s : ℕ) (hs : s + (L₀ + 1) ≤ N) (τ : Fin N → Fin d),
+    {ψ : NSiteSpace α N}
+    (hwindow : ∀ (s : ℕ) (hs : s + (L₀ + 1) ≤ N) (τ : Fin N → α),
       contiguousRestrictₗ s (L₀ + 1) hs τ ψ ∈ groundSpace A (L₀ + 1)) :
     ψ ∈ groundSpace A N := by
   have : NeZero d := neZero_d_of_isNBlkInjective hInj hL₀
   have hd : 0 < d := Nat.pos_of_ne_zero (NeZero.ne d)
-  let τ₀ : Fin N → Fin d := fun _ => ⟨0, hd⟩
+  let τ₀ : Fin N → α := fun _ => ⟨0, hd⟩
   have claim : ∀ K : ℕ, ∀ (s : ℕ) (hs : s + (K + L₀ + 1) ≤ N)
-      (τ : Fin N → Fin d),
+      (τ : Fin N → α),
       contiguousRestrictₗ s (K + L₀ + 1) hs τ ψ ∈ groundSpace A (K + L₀ + 1) := by
     intro K
     induction K with
@@ -96,7 +96,7 @@ theorem contiguous_mem_groundSpace_of_isNBlkInjective
         intro s hs τ
         have hEq0 : L₀ + 1 = 0 + L₀ + 1 := by omega
         have hs₀ : s + (L₀ + 1) ≤ N := by omega
-        rw [← contiguousRestrictₗ_reindex_window (d := d) hEq0 hs₀ hs τ ψ]
+        rw [← contiguousRestrictₗ_reindex_window hEq0 hs₀ hs τ ψ]
         exact reindexSites_mem_groundSpace hEq0 (hwindow s hs₀ τ)
     | succ K ih =>
         intro s hs τ
@@ -107,14 +107,14 @@ theorem contiguous_mem_groundSpace_of_isNBlkInjective
           let τj := Function.update τ ⟨s + ((K + 1) + L₀), by omega⟩ j
           have hs₁ : s + (K + L₀ + 1) ≤ N := by omega
           have hs₂ : s + ((K + 1) + L₀) ≤ N := by omega
-          rw [← contiguousRestrictₗ_reindex_window (d := d) hEq hs₁ hs₂ τj ψ]
+          rw [← contiguousRestrictₗ_reindex_window hEq hs₁ hs₂ τj ψ]
           exact reindexSites_mem_groundSpace hEq (ih s hs₁ τj)
         · intro u
           have hsTail : s + ((K + 1) + (L₀ + 1)) ≤ N := by omega
           change tailRestrictₗ u
               (contiguousRestrictₗ s ((K + 1) + (L₀ + 1)) hsTail τ ψ) ∈
             groundSpace A (L₀ + 1)
-          rw [tailRestrictₗ_contiguousRestrictₗ (d := d) (s := s) (K := K + 1)
+          rw [tailRestrictₗ_contiguousRestrictₗ (s := s) (K := K + 1)
             (L := L₀ + 1) hsTail u τ ψ]
           exact hwindow (s + (K + 1)) (by omega) _
   have hK : N - (L₀ + 1) + L₀ + 1 = N := by omega
@@ -140,7 +140,7 @@ This combines cyclic window monotonicity (peeling longer cyclic windows down to
 closure-property argument for block-injective tensors. It stops at open-chain
 membership; the scalarity step at the periodic boundary remains separate. -/
 theorem chainGroundSpace_le_groundSpace_of_isNBlkInjective
-    {A : MPSTensor d D} [NeZero D] {L₀ L N : ℕ}
+    {A : MPTensor α (Fin D)} [NeZero D] {L₀ L N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     (hN : 0 < N) (hL : L₀ < L) (hLN : L ≤ N) :
     chainGroundSpace A L N ≤ groundSpace A N := by
@@ -165,26 +165,26 @@ is assumed.
 This is the change-of-cut comparison in arXiv:2011.12127, Section IV.C,
 lines 2078--2079. -/
 theorem groundSpaceMap_mul_eq_of_cyclicTranslate_groundSpaceMap_eq
-    {A : MPSTensor d D} {L₀ : ℕ} (X Y : Matrix (Fin D) (Fin D) ℂ)
+    {A : MPTensor α (Fin D)} {L₀ : ℕ} (X Y : Matrix (Fin D) (Fin D) ℂ)
     (hEq : cyclicTranslateState (⟨L₀, by omega⟩ : Fin (L₀ + 1))
-        (groundSpaceMap A (L₀ + 1) X) = groundSpaceMap A (L₀ + 1) Y) (a : Fin d) :
+        (groundSpaceMap A (L₀ + 1) X) = groundSpaceMap A (L₀ + 1) Y) (a : α) :
     groundSpaceMap A L₀ (X * A a) = groundSpaceMap A L₀ (A a * Y) := by
   ext β
   simp only [groundSpaceMap_apply]
-  let α : Fin 1 → Fin d := fun _ ↦ a
-  have hcoeff := congrFun hEq (Fin.append β α)
+  let ω : Fin 1 → α := fun _ ↦ a
+  have hcoeff := congrFun hEq (Fin.append β ω)
   change
     groundSpaceMap A (L₀ + 1) X
-        (cyclicTranslateCfg (⟨L₀, by omega⟩ : Fin (L₀ + 1)) (Fin.append β α)) =
-      groundSpaceMap A (L₀ + 1) Y (Fin.append β α) at hcoeff
-  rw [cyclicTranslateCfg_fin_append (K := L₀) (S := 1) (by omega) β α]
+        (cyclicTranslateCfg (⟨L₀, by omega⟩ : Fin (L₀ + 1)) (Fin.append β ω)) =
+      groundSpaceMap A (L₀ + 1) Y (Fin.append β ω) at hcoeff
+  rw [cyclicTranslateCfg_fin_append (K := L₀) (S := 1) (by omega) β ω]
     at hcoeff
   simp only [groundSpaceMap_apply] at hcoeff
   have hswap :
-      List.ofFn ((Fin.append α β) ∘ Fin.cast (Nat.add_comm L₀ 1)) =
-        List.ofFn α ++ List.ofFn β := by
+      List.ofFn ((Fin.append ω β) ∘ Fin.cast (Nat.add_comm L₀ 1)) =
+        List.ofFn ω ++ List.ofFn β := by
     rw [← List.ofFn_fin_append]
-    exact (List.ofFn_congr (Nat.add_comm 1 L₀) (Fin.append α β)).symm
+    exact (List.ofFn_congr (Nat.add_comm 1 L₀) (Fin.append ω β)).symm
   rw [hswap, List.ofFn_fin_append] at hcoeff
   simp_rw [Kraus.evalWord_append] at hcoeff
   calc
@@ -193,7 +193,7 @@ theorem groundSpaceMap_mul_eq_of_cyclicTranslate_groundSpaceMap_eq
       rw [← Matrix.mul_assoc]
       exact Matrix.trace_mul_comm _ _
     _ = Matrix.trace (Kraus.evalWord A (List.ofFn β) * (A a * Y)) := by
-      simpa [α, Matrix.mul_assoc] using hcoeff
+      simpa [ω, Matrix.mul_assoc] using hcoeff
 
 /-- A change of cut by \(L₀\) sites on a ring of length \(L₀+1\)
 intertwines the two open-boundary matrices with every one-site tensor matrix.
@@ -201,11 +201,11 @@ intertwines the two open-boundary matrices with every one-site tensor matrix.
 This is the full-ring closure-property comparison in arXiv:2011.12127,
 Section IV.C, lines 2078--2079. -/
 theorem full_ring_boundary_intertwines_of_cyclicTranslate_groundSpaceMap_eq
-    {A : MPSTensor d D} {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀)
+    {A : MPTensor α (Fin D)} {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀)
     (_hL₀ : 0 < L₀) (X Y : Matrix (Fin D) (Fin D) ℂ)
     (hEq : cyclicTranslateState (⟨L₀, by omega⟩ : Fin (L₀ + 1))
         (groundSpaceMap A (L₀ + 1) X) = groundSpaceMap A (L₀ + 1) Y) :
-    ∀ a : Fin d, X * A a = A a * Y := fun a ↦
+    ∀ a : α, X * A a = A a * Y := fun a ↦
   groundSpaceMap_injective_of_isNBlkInjective hInj
     (groundSpaceMap_mul_eq_of_cyclicTranslate_groundSpaceMap_eq X Y hEq a)
 
@@ -219,12 +219,12 @@ word. Block injectivity then forces commutation with every generator \(A^a\).
 This implements the full-ring closure-property alternative in arXiv:2011.12127,
 Section IV.C, lines 2078--2079. -/
 theorem full_ring_boundary_intertwines_of_chainGroundSpace
-    {A : MPSTensor d D} [NeZero D] {L₀ : ℕ}
+    {A : MPTensor α (Fin D)} [NeZero D] {L₀ : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
-    {ψ : NSiteSpace (Fin d) (L₀ + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
+    {ψ : NSiteSpace α (L₀ + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
     (hψ : ψ ∈ chainGroundSpace A (L₀ + 1) (L₀ + 1))
     (hψX : ψ = groundSpaceMap A (L₀ + 1) X) :
-    ∀ a : Fin d, X * A a = A a * X := by
+    ∀ a : α, X * A a = A a * X := by
   let s : Fin (L₀ + 1) := ⟨L₀, by omega⟩
   have hTranslated : ∀ i : Fin (L₀ + 1),
       cyclicTranslateState i ψ ∈ chainGroundSpace A (L₀ + 1) (L₀ + 1) :=
@@ -240,13 +240,13 @@ theorem full_ring_boundary_intertwines_of_chainGroundSpace
     obtain ⟨Y, hY⟩ := hTranslatedGS i
     exact ⟨Y, hY.symm⟩
   choose Y hY using hBoundary
-  have hStep : ∀ (i : Fin (L₀ + 1)) (a : Fin d),
+  have hStep : ∀ (i : Fin (L₀ + 1)) (a : α),
       Y i * A a = A a * Y (s + i) := by
     intro i a
     apply full_ring_boundary_intertwines_of_cyclicTranslate_groundSpaceMap_eq
       hInj hL₀
     rw [← hY i, ← hY (s + i), cyclicTranslateState_add]
-  have hPath : ∀ (w : List (Fin d)) (i : Fin (L₀ + 1)),
+  have hPath : ∀ (w : List α) (i : Fin (L₀ + 1)),
       Y i * Kraus.evalWord A w =
         Kraus.evalWord A w * Y (w.length • s + i) := by
     intro w
@@ -276,7 +276,7 @@ theorem full_ring_boundary_intertwines_of_chainGroundSpace
     congr 1
     funext k
     simp [cyclicTranslateCfg]
-  have hCommFull : ∀ ω : Fin (L₀ + 1) → Fin d,
+  have hCommFull : ∀ ω : Fin (L₀ + 1) → α,
       X * Kraus.evalWord A (List.ofFn ω) = Kraus.evalWord A (List.ofFn ω) * X := by
     intro ω
     rw [← hYzero]
@@ -312,10 +312,10 @@ the existing block-word cancellation theorem makes \(X\) commute with the full
 matrix algebra. Hence \(X\) is scalar and
 \(\Gamma_N(X)\in \mathbb C\,V^{(N)}(A)\). -/
 theorem groundSpaceMap_mem_mpvSubmodule_of_isNBlkInjective_of_long_word_commutes
-    {A : MPSTensor d D} {L₀ m N : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ m N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hm : L₀ ≤ m)
     {X : Matrix (Fin D) (Fin D) ℂ}
-    (hComm : ∀ ω : Fin m → Fin d,
+    (hComm : ∀ ω : Fin m → α,
       X * Kraus.evalWord A (List.ofFn ω) = Kraus.evalWord A (List.ofFn ω) * X) :
     groundSpaceMap A N X ∈ mpvSubmodule A N := by
   have hAll : ∀ M : Matrix (Fin D) (Fin D) ℂ, X * M = M * X :=
@@ -342,13 +342,13 @@ If \(X\) commutes with all words of any positive length \(m\), then grouping the
 word into blocks of length \(m\) gives commutation at the multiple \(L₀m\), which
 is at least \(L₀\). The long-word centrality theorem then makes \(X\) scalar. -/
 theorem groundSpaceMap_mem_mpvSubmodule_of_isNBlkInjective_of_positive_word_commutes
-    {A : MPSTensor d D} {L₀ m N : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ m N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hm : 0 < m)
     {X : Matrix (Fin D) (Fin D) ℂ}
-    (hComm : ∀ ω : Fin m → Fin d,
+    (hComm : ∀ ω : Fin m → α,
       X * Kraus.evalWord A (List.ofFn ω) = Kraus.evalWord A (List.ofFn ω) * X) :
     groundSpaceMap A N X ∈ mpvSubmodule A N := by
-  have hCommMul : ∀ ω : Fin (L₀ * m) → Fin d,
+  have hCommMul : ∀ ω : Fin (L₀ * m) → α,
       X * Kraus.evalWord A (List.ofFn ω) = Kraus.evalWord A (List.ofFn ω) * X :=
     commutes_words_mul_of_commutes_words (A := A) (m := m) (q := L₀) hComm
   exact groundSpaceMap_mem_mpvSubmodule_of_isNBlkInjective_of_long_word_commutes
@@ -367,16 +367,16 @@ If
 for the same matrix \(Y_\mu\), then positive-length commutation gives
 \(\Gamma_N(X)\in \mathbb C\,V^{(N)}(A)\). -/
 theorem groundSpaceMap_mem_mpvSubmodule_of_isNBlkInjective_of_two_sided_middle_compatibility
-    {A : MPSTensor d D} {L₀ m N : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ m N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     {X : Matrix (Fin D) (Fin D) ℂ}
-    (Y : (Fin m → Fin d) → Matrix (Fin D) (Fin D) ℂ)
-    (hLeft : ∀ (j : Fin d) (μ : Fin m → Fin d),
+    (Y : (Fin m → α) → Matrix (Fin D) (Fin D) ℂ)
+    (hLeft : ∀ (j : α) (μ : Fin m → α),
       Kraus.evalWord A (List.ofFn μ) * A j * X = Y μ * A j)
-    (hRight : ∀ (j : Fin d) (μ : Fin m → Fin d),
+    (hRight : ∀ (j : α) (μ : Fin m → α),
       X * A j * Kraus.evalWord A (List.ofFn μ) = A j * Y μ) :
     groundSpaceMap A N X ∈ mpvSubmodule A N := by
-  have hComm : ∀ ω : Fin (m + 2) → Fin d,
+  have hComm : ∀ ω : Fin (m + 2) → α,
       X * Kraus.evalWord A (List.ofFn ω) = Kraus.evalWord A (List.ofFn ω) * X :=
     commutes_words_of_two_sided_middle_compatibility (A := A) (X := X) Y hLeft hRight
   exact groundSpaceMap_mem_mpvSubmodule_of_isNBlkInjective_of_positive_word_commutes
@@ -390,17 +390,17 @@ The inputs are \(A^\mu A^j X=Y^+_{\tau^+_\eta(\mu)}A^j\),
 \(Y^+_{\tau^+_\eta(\mu)}=Y^-_{\tau^-_\eta(\mu)}\) for the same word \(\mu\).
 These equations put \(\Gamma_N(X)\) in \(\mathbb C\,V^{(N)}(A)\). -/
 theorem groundSpaceMap_mem_mpvSubmodule_of_isNBlkInjective_of_wrapped_witness_comparison
-    {A : MPSTensor d D} {L₀ N : ℕ}
-    (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (η : Fin d)
+    {A : MPTensor α (Fin D)} {L₀ N : ℕ}
+    (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (η : α)
     {X : Matrix (Fin D) (Fin D) ℂ}
-    (Ywrap Ymirror : (Fin N → Fin d) → Matrix (Fin D) (Fin D) ℂ)
-    (hWrap : ∀ (j : Fin d) (τ : Fin N → Fin d),
+    (Ywrap Ymirror : (Fin N → α) → Matrix (Fin D) (Fin D) ℂ)
+    (hWrap : ∀ (j : α) (τ : Fin N → α),
       Kraus.evalWord A (List.ofFn (fun k : Fin (N - (L₀ + 1)) =>
         τ ⟨k.val + L₀, by omega⟩)) * A j * X = Ywrap τ * A j)
-    (hMirror : ∀ (j : Fin d) (τ : Fin N → Fin d),
+    (hMirror : ∀ (j : α) (τ : Fin N → α),
       X * A j * Kraus.evalWord A (List.ofFn (fun k : Fin (N - (L₀ + 1)) =>
         τ ⟨k.val + 1, by omega⟩)) = A j * Ymirror τ)
-    (hCompare : ∀ μ : Fin (N - (L₀ + 1)) → Fin d,
+    (hCompare : ∀ μ : Fin (N - (L₀ + 1)) → α,
       Ywrap (wrappedMiddleBackground L₀ N η μ) =
         Ymirror (mirrorMiddleBackground L₀ N η μ)) :
     groundSpaceMap A N X ∈ mpvSubmodule A N := by
@@ -425,21 +425,21 @@ If the closure-property equality
 word \(\mu\), then the chain state lies in
 \(\mathbb C\,V^{(N)}(A)\). -/
 theorem chainGroundSpace_le_mpvSubmodule_of_isNBlkInjective_of_wrapped_witness_comparison
-    {A : MPSTensor d D} [NeZero D] {L₀ L N : ℕ}
+    {A : MPTensor α (Fin D)} [NeZero D] {L₀ L N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     (hN : 2 ≤ N) (hL : L₀ < L) (hLN : L ≤ N)
     (hCompare :
-      ∀ {ψ : NSiteSpace (Fin d) N} {X : Matrix (Fin D) (Fin D) ℂ} (η : Fin d),
+      ∀ {ψ : NSiteSpace α N} {X : Matrix (Fin D) (Fin D) ℂ} (η : α),
         (hψ : ψ ∈ chainGroundSpace A L N) →
         (hψX : ψ = groundSpaceMap A N X) →
-        (Ywrap Ymirror : (Fin N → Fin d) → Matrix (Fin D) (Fin D) ℂ) →
-        (∀ (j : Fin d) (τ : Fin N → Fin d),
+        (Ywrap Ymirror : (Fin N → α) → Matrix (Fin D) (Fin D) ℂ) →
+        (∀ (j : α) (τ : Fin N → α),
           Kraus.evalWord A (List.ofFn (fun k : Fin (N - (L₀ + 1)) =>
             τ ⟨k.val + L₀, by omega⟩)) * A j * X = Ywrap τ * A j) →
-        (∀ (j : Fin d) (τ : Fin N → Fin d),
+        (∀ (j : α) (τ : Fin N → α),
           X * A j * Kraus.evalWord A (List.ofFn (fun k : Fin (N - (L₀ + 1)) =>
             τ ⟨k.val + 1, by omega⟩)) = A j * Ymirror τ) →
-        ∀ μ : Fin (N - (L₀ + 1)) → Fin d,
+        ∀ μ : Fin (N - (L₀ + 1)) → α,
           Ywrap (wrappedMiddleBackground L₀ N η μ) =
             Ymirror (mirrorMiddleBackground L₀ N η μ)) :
     chainGroundSpace A L N ≤ mpvSubmodule A N := by
@@ -449,11 +449,11 @@ theorem chainGroundSpace_le_mpvSubmodule_of_isNBlkInjective_of_wrapped_witness_c
   rw [groundSpace, LinearMap.mem_range] at hψGS
   obtain ⟨X, hX⟩ := hψGS
   have : NeZero d := neZero_d_of_isNBlkInjective hInj hL₀
-  let η : Fin d := ⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩
+  let η : α := ⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩
   obtain ⟨Ywrap, Ymirror, hWrap, hMirror⟩ :=
     chainGroundSpace_wrapped_boundary_compatibilities_of_isNBlkInjective
       (A := A) hInj hL₀ hN hL hLN hψ hX.symm
-  have hCompare' : ∀ μ : Fin (N - (L₀ + 1)) → Fin d,
+  have hCompare' : ∀ μ : Fin (N - (L₀ + 1)) → α,
       Ywrap (wrappedMiddleBackground L₀ N η μ) =
         Ymirror (mirrorMiddleBackground L₀ N η μ) :=
     hCompare (ψ := ψ) (X := X) η hψ hX.symm Ywrap Ymirror hWrap hMirror
@@ -467,11 +467,11 @@ conditions.  If
 block-injectivity gives
 \(Y^+_{\tau^+_\eta(\mu)}=Y^-_{\tau^-_\eta(\mu)}\). -/
 theorem wrapped_mirror_witness_agree_of_right_products
-    {A : MPSTensor d D} {L₀ N : ℕ}
+    {A : MPTensor α (Fin D)} {L₀ N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
-    (Ywrap Ymirror : (Fin N → Fin d) → Matrix (Fin D) (Fin D) ℂ)
-    (η : Fin d) (μ : Fin (N - (L₀ + 1)) → Fin d)
-    (hProd : ∀ j : Fin d,
+    (Ywrap Ymirror : (Fin N → α) → Matrix (Fin D) (Fin D) ℂ)
+    (η : α) (μ : Fin (N - (L₀ + 1)) → α)
+    (hProd : ∀ j : α,
       Ywrap (wrappedMiddleBackground L₀ N η μ) * A j =
         Ymirror (mirrorMiddleBackground L₀ N η μ) * A j) :
     Ywrap (wrappedMiddleBackground L₀ N η μ) =
@@ -485,9 +485,9 @@ equality after fixing each first physical index:
 the comparison described in arXiv:2011.12127, Section IV.C, lines 2078--2079. -/
 theorem closure_property_boundary_restriction_eq_of_fixed_boundary_letters
     {L₀ M : ℕ} (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
-    {ψ : NSiteSpace (Fin d) (M + 1)}
-    (η : Fin d) (μ : Fin (M + 1 - (L₀ + 1)) → Fin d)
-    (hfixed : ∀ j : Fin d,
+    {ψ : NSiteSpace α (M + 1)}
+    (η : α) (μ : Fin (M + 1 - (L₀ + 1)) → α)
+    (hfixed : ∀ j : α,
       cyclicRestrictₗ (show 0 < M + 1 by omega) L₀
           (cyclicForwardSite (⟨M, by omega⟩ : Fin (M + 1)) 1)
           (fun k => if (k.val + (M + 1) - (⟨M, by omega⟩ : Fin (M + 1)).val) %
@@ -521,18 +521,18 @@ Y_{M+1-L_0}(\tau^-_\eta(\mu))A^jA^\sigma\).
 This is the product form of the periodic-boundary comparison in
 arXiv:2011.12127, Section IV.C, lines 2078--2079. -/
 theorem closure_property_boundary_closing_product_eq_of_chainGroundSpace
-    {A : MPSTensor d D} [NeZero D] {L₀ M : ℕ}
+    {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ < M)
-    {ψ : NSiteSpace (Fin d) (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
+    {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
     (_hψ : ψ ∈ chainGroundSpace A (L₀ + 1) (M + 1))
     (hψX : ψ = groundSpaceMap A (M + 1) X)
-    (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → Fin d) →
+    (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
-    (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → Fin d),
+    (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
       cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
-    (η : Fin d) (μ : Fin (M + 1 - (L₀ + 1)) → Fin d) :
-    ∀ (j : Fin d) (σ : Fin L₀ → Fin d),
+    (η : α) (μ : Fin (M + 1 - (L₀ + 1)) → α) :
+    ∀ (j : α) (σ : Fin L₀ → α),
       YAt ⟨M, by omega⟩ (wrappedMiddleBackground L₀ (M + 1) η μ) * A j *
           Kraus.evalWord A (List.ofFn σ) =
         YAt ⟨M + 1 - L₀, by omega⟩
@@ -550,23 +550,23 @@ theorem closure_property_boundary_closing_product_eq_of_chainGroundSpace
 This is the first-letter product form of the periodic-boundary comparison in
 arXiv:2011.12127, Section IV.C, lines 2078--2079. -/
 theorem closure_property_boundary_right_products_eq_of_chainGroundSpace
-    {A : MPSTensor d D} [NeZero D] {L₀ M : ℕ}
+    {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ < M)
-    {ψ : NSiteSpace (Fin d) (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
+    {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
     (hψ : ψ ∈ chainGroundSpace A (L₀ + 1) (M + 1))
     (hψX : ψ = groundSpaceMap A (M + 1) X)
-    (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → Fin d) →
+    (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
-    (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → Fin d),
+    (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
       cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
-    (η : Fin d) (μ : Fin (M + 1 - (L₀ + 1)) → Fin d) :
-    ∀ j : Fin d,
+    (η : α) (μ : Fin (M + 1 - (L₀ + 1)) → α) :
+    ∀ j : α,
       YAt ⟨M, by omega⟩ (wrappedMiddleBackground L₀ (M + 1) η μ) * A j =
         YAt ⟨M + 1 - L₀, by omega⟩
           (mirrorMiddleBackground L₀ (M + 1) η μ) * A j := by
   intro j
-  have hzero : ∀ σ : Fin L₀ → Fin d,
+  have hzero : ∀ σ : Fin L₀ → α,
       (YAt ⟨M, by omega⟩ (wrappedMiddleBackground L₀ (M + 1) η μ) * A j -
           YAt ⟨M + 1 - L₀, by omega⟩
             (mirrorMiddleBackground L₀ (M + 1) η μ) * A j) *
@@ -588,12 +588,12 @@ obtained by restricting the displayed matrix equation at the first physical inde
 This is the first-letter restriction form of the periodic-boundary comparison in
 arXiv:2011.12127, Section IV.C, lines 2078--2079. -/
 theorem closure_property_fixed_boundary_letter_eq_of_chainGroundSpace
-    {A : MPSTensor d D} [NeZero D] {L₀ M : ℕ}
+    {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ < M)
-    {ψ : NSiteSpace (Fin d) (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
+    {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
     (hψ : ψ ∈ chainGroundSpace A (L₀ + 1) (M + 1))
     (hψX : ψ = groundSpaceMap A (M + 1) X)
-    (η : Fin d) (μ : Fin (M + 1 - (L₀ + 1)) → Fin d) (j : Fin d) :
+    (η : α) (μ : Fin (M + 1 - (L₀ + 1)) → α) (j : α) :
     cyclicRestrictₗ (show 0 < M + 1 by omega) L₀
         (cyclicForwardSite ⟨M, by omega⟩ 1)
         (fun k => if (k.val + (M + 1) - (⟨M, by omega⟩ : Fin (M + 1)).val) %
@@ -625,12 +625,12 @@ boundary-crossing restrictions, obtained from the first-letter family.
 This is the restriction form of the periodic-boundary comparison in
 arXiv:2011.12127, Section IV.C, lines 2078--2079. -/
 theorem closure_property_boundary_restriction_eq_of_chainGroundSpace
-    {A : MPSTensor d D} [NeZero D] {L₀ M : ℕ}
+    {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ < M)
-    {ψ : NSiteSpace (Fin d) (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
+    {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
     (hψ : ψ ∈ chainGroundSpace A (L₀ + 1) (M + 1))
     (hψX : ψ = groundSpaceMap A (M + 1) X)
-    (η : Fin d) (μ : Fin (M + 1 - (L₀ + 1)) → Fin d) :
+    (η : α) (μ : Fin (M + 1 - (L₀ + 1)) → α) :
     cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
         ⟨M, by omega⟩
         (wrappedMiddleBackground L₀ (M + 1) η μ) ψ =
@@ -675,19 +675,19 @@ reconstruction, recorded in the provenance section of
 **Scope restriction:** \(L₀+1<N\) excludes the minimal ring \(N=L₀+1\);
 see `docs/paper-gaps/cpgsv21_normal_range_reduction.tex`. -/
 theorem wrapped_mirror_witness_agree_of_chainGroundSpace
-    {A : MPSTensor d D} [NeZero D] {L₀ L N : ℕ}
+    {A : MPTensor α (Fin D)} [NeZero D] {L₀ L N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     (hN : 2 ≤ N) (hL : L₀ < L) (hLN : L ≤ N) (hNlarge : L₀ + 1 < N)
-    {ψ : NSiteSpace (Fin d) N} {X : Matrix (Fin D) (Fin D) ℂ}
+    {ψ : NSiteSpace α N} {X : Matrix (Fin D) (Fin D) ℂ}
     (hψ : ψ ∈ chainGroundSpace A L N) (hψX : ψ = groundSpaceMap A N X)
-    (Ywrap Ymirror : (Fin N → Fin d) → Matrix (Fin D) (Fin D) ℂ)
-    (hWrap : ∀ (j : Fin d) (τ : Fin N → Fin d),
+    (Ywrap Ymirror : (Fin N → α) → Matrix (Fin D) (Fin D) ℂ)
+    (hWrap : ∀ (j : α) (τ : Fin N → α),
       Kraus.evalWord A (List.ofFn (fun k : Fin (N - (L₀ + 1)) =>
         τ ⟨k.val + L₀, by omega⟩)) * A j * X = Ywrap τ * A j)
-    (hMirror : ∀ (j : Fin d) (τ : Fin N → Fin d),
+    (hMirror : ∀ (j : α) (τ : Fin N → α),
       X * A j * Kraus.evalWord A (List.ofFn (fun k : Fin (N - (L₀ + 1)) =>
         τ ⟨k.val + 1, by omega⟩)) = A j * Ymirror τ)
-    (η : Fin d) (μ : Fin (N - (L₀ + 1)) → Fin d) :
+    (η : α) (μ : Fin (N - (L₀ + 1)) → α) :
     Ywrap (wrappedMiddleBackground L₀ N η μ) =
       Ymirror (mirrorMiddleBackground L₀ N η μ) := by
   obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
@@ -736,7 +736,7 @@ comparing the boundary matrices at all \(L₀+1\) cyclic cuts. The route is
 recorded in the minimal-ring section of
 `docs/paper-gaps/cpgsv21_normal_range_reduction.tex`. -/
 theorem chainGroundSpace_le_mpvSubmodule_of_isNBlkInjective_full_ring
-    {A : MPSTensor d D} [NeZero D] {L₀ : ℕ}
+    {A : MPTensor α (Fin D)} [NeZero D] {L₀ : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) :
     chainGroundSpace A (L₀ + 1) (L₀ + 1) ≤ mpvSubmodule A (L₀ + 1) := by
   intro ψ hψ
@@ -744,9 +744,9 @@ theorem chainGroundSpace_le_mpvSubmodule_of_isNBlkInjective_full_ring
     chainGroundSpace_le_groundSpace_of_isNBlkInjective
       hInj hL₀ (by omega) (by omega) (le_refl _) hψ
   obtain ⟨X, hX⟩ := hψGS
-  have hLetters : ∀ a : Fin d, X * A a = A a * X :=
+  have hLetters : ∀ a : α, X * A a = A a * X :=
     full_ring_boundary_intertwines_of_chainGroundSpace hInj hL₀ hψ hX.symm
-  have hWords : ∀ ω : Fin L₀ → Fin d,
+  have hWords : ∀ ω : Fin L₀ → α,
       X * Kraus.evalWord A (List.ofFn ω) = Kraus.evalWord A (List.ofFn ω) * X := fun ω ↦
     Kraus.commutes_evalWord_of_commutes_letters X A hLetters (List.ofFn ω)
   rw [← hX]
@@ -758,7 +758,7 @@ theorem chainGroundSpace_le_mpvSubmodule_of_isNBlkInjective_full_ring
 \(L₀+1\le N\), following arXiv:2011.12127, Section IV.C, lines 2078--2090.
 The equality case uses the full-ring cyclic change-of-cut argument above. -/
 theorem chainGroundSpace_le_mpvSubmodule_of_normal_range_reduction
-    {A : MPSTensor d D} [NeZero D]
+    {A : MPTensor α (Fin D)} [NeZero D]
     (_hA : Kraus.IsNormal A) {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     {L N : ℕ} (hN : 2 ≤ N) (hL : L₀ < L) (hLN : L ≤ N)
     (hNlarge : L₀ + 1 ≤ N) :
@@ -778,7 +778,7 @@ theorem chainGroundSpace_le_mpvSubmodule_of_normal_range_reduction
 /-- On a periodic chain, \(\mathcal G_{N,L}(A)=\mathbb C\,V^{(N)}(A)\) for
 \(L>L₀\) and \(L₀+1\le N\), by arXiv:2011.12127, Section IV.C,
 lines 2078--2090. -/
-theorem chainGroundSpace_eq_mpvSubmodule_normal {A : MPSTensor d D} [NeZero D]
+theorem chainGroundSpace_eq_mpvSubmodule_normal {A : MPTensor α (Fin D)} [NeZero D]
     (hA : Kraus.IsNormal A) {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     {L N : ℕ} (hN : 2 ≤ N) (hL : L₀ < L) (hLN : L ≤ N)
     (hNlarge : L₀ + 1 ≤ N) :

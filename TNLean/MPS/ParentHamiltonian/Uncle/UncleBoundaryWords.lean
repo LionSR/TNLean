@@ -41,6 +41,7 @@ open MPTensor
 section UncleBoundaryWords
 
 open scoped Matrix BigOperators
+open Kraus (decodeBlockEquiv)
 
 namespace MPSTensor
 
@@ -563,10 +564,10 @@ Source: arXiv:1210.6613, Appendix closure proof, lines 1943–1984. -/
 theorem uncleBoundaryMap_scalar_blocks
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
-    (L : α → Matrix (Fin b) (Fin a) ℂ) (N : ℕ) (α β : ℂ) :
+    (L : α → Matrix (Fin b) (Fin a) ℂ) (N : ℕ) (ω β : ℂ) :
     uncleBoundaryMap A B R L N
-        (uncleBlockMatrix (Matrix.scalar (Fin a) α) 0 0 (Matrix.scalar (Fin b) β)) =
-      α • (mpv A : NSiteSpace α N) + β • (mpv B : NSiteSpace α N) := by
+        (uncleBlockMatrix (Matrix.scalar (Fin a) ω) 0 0 (Matrix.scalar (Fin b) β)) =
+      ω • (mpv A : NSiteSpace α N) + β • (mpv B : NSiteSpace α N) := by
   funext σ
   rw [uncleBoundaryMap_apply, uncleBoundaryWord_block, trace_uncleBlockMatrix_mul]
   simp [Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal,
@@ -613,7 +614,7 @@ theorem uncleBoundarySpace_inf_cyclicTranslate
       exact hc
     have hpair := uncleBoundary_cyclic_pairing_of_word_pairing A B R L hPert n X Y hword
     have hXY := eq_of_uncleBoundary_cyclic_pairing X Y hpair
-    obtain ⟨α, β, hX⟩ := exists_scalar_blocks_of_uncleBoundary_trace_cyclic X
+    obtain ⟨ω, β, hX⟩ := exists_scalar_blocks_of_uncleBoundary_trace_cyclic X
       (by simpa only [← hXY] using hpair)
     rw [hX, uncleBoundaryMap_scalar_blocks]
     exact Submodule.add_mem _

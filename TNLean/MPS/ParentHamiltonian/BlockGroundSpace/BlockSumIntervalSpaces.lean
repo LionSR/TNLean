@@ -17,10 +17,10 @@ arXiv:cond-mat/9410110, Lemma `commutation` (ii), lines 2444--2463.
 
 open MPTensor
 
-private theorem pi_univ_iSup_const {ι α M : Type*} [Finite α]
+private theorem pi_univ_iSup_const {ι ω M : Type*} [Finite ω]
     [AddCommMonoid M] [Module ℂ M] (S : ι → Submodule ℂ M) :
-    Submodule.pi (Set.univ : Set α) (fun _ ↦ ⨆ i, S i) =
-      ⨆ i, Submodule.pi (Set.univ : Set α) (fun _ ↦ S i) := by
+    Submodule.pi (Set.univ : Set ω) (fun _ ↦ ⨆ i, S i) =
+      ⨆ i, Submodule.pi (Set.univ : Set ω) (fun _ ↦ S i) := by
   classical
   simp only [← Submodule.iSup_map_single, Submodule.map_iSup]
   exact iSup_comm
@@ -46,12 +46,12 @@ block sum with nonzero coefficients. Source: Nachtergaele,
 arXiv:cond-mat/9410110, Lemma `commutation` (ii), lines 2444--2463. -/
 theorem map_groundSpace_block_le_toTensorFromBlocks
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
-    (hμ : ∀ j, μ j ≠ 0) (α : Fin r) (L : ℕ) :
-    ((groundSpace (A α) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤ ((groundSpace
+    (hμ : ∀ j, μ j ≠ 0) (ω : Fin r) (L : ℕ) :
+    ((groundSpace (A ω) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤ ((groundSpace
         (toTensorFromBlocks (μ := μ)
         A) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
   simpa only [map_groundSpace_toTensorFromBlocks_eq_iSup μ A hμ] using
-    (le_iSup (fun β ↦ ((groundSpace (A β) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) α)
+    (le_iSup (fun β ↦ ((groundSpace (A β) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) ω)
 
 private theorem leftBoundaryMap_range_toTensorFromBlocks
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))

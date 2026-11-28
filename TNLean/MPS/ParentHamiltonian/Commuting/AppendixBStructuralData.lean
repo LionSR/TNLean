@@ -269,9 +269,9 @@ noncomputable def AppendixBStructuralData.cyclicVirtualPairState
     {A : MPTensor α (Fin D)} (hStruct : AppendixBStructuralData A)
     {L : ℕ} (hL : 0 < L) : NSiteSpace α L :=
   fun σ =>
-    ∑ α : Fin L → Fin D, ∏ t : Fin L,
-      (hStruct.Λ (α t) : ℂ) *
-        hStruct.U (σ t) (α t) (α (cyclicVirtualSucc hL t))
+    ∑ ω : Fin L → Fin D, ∏ t : Fin L,
+      (hStruct.Λ (ω t) : ℂ) *
+        hStruct.U (σ t) (ω t) (ω (cyclicVirtualSucc hL t))
 
 /-- The coefficient of the Appendix B core tensor is the coefficient form of
 the source basic-vector expression.

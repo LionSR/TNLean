@@ -88,21 +88,21 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-! ### Auxiliary lemmas for `List.ofFn` with `Fin.snoc` and `Fin.cons` -/
 
 /-- Evaluating a word obtained by snoc: peel off the last letter. -/
-theorem evalWord_ofFn_snoc (A : MPSTensor d D) {L : ℕ}
-    (σ : Fin L → Fin d) (j : Fin d) :
+theorem evalWord_ofFn_snoc (A : MPTensor α (Fin D)) {L : ℕ}
+    (σ : Fin L → α) (j : α) :
     Kraus.evalWord A (List.ofFn (Fin.snoc σ j)) =
       Kraus.evalWord A (List.ofFn σ) * A j := by
   rw [List.ofFn_snoc, Kraus.evalWord_append]
   simp [Kraus.evalWord]
 
 /-- Evaluating a word obtained by cons: peel off the first letter. -/
-theorem evalWord_ofFn_cons (A : MPSTensor d D) {L : ℕ}
-    (i : Fin d) (σ : Fin L → Fin d) :
+theorem evalWord_ofFn_cons (A : MPTensor α (Fin D)) {L : ℕ}
+    (i : α) (σ : Fin L → α) :
     Kraus.evalWord A (List.ofFn (Fin.cons i σ)) =
       A i * Kraus.evalWord A (List.ofFn σ) := by
   rw [List.ofFn_cons]
@@ -112,7 +112,7 @@ theorem evalWord_ofFn_cons (A : MPSTensor d D) {L : ℕ}
 
 /-- Restrict an \((L+1)\)-site state to the first \(L\) sites by fixing the last
 physical index to \(j\) (using `Fin.snoc`). -/
-def restrictLastₗ {d L : ℕ} (j : Fin d) : NSiteSpace (Fin d) (L + 1) →ₗ[ℂ] NSiteSpace (Fin d) L where
+def restrictLastₗ {d L : ℕ} (j : α) : NSiteSpace α (L + 1) →ₗ[ℂ] NSiteSpace α L where
   toFun ψ := fun σ => ψ (Fin.snoc σ j)
   map_add' ψ₁ ψ₂ := by
     ext σ
@@ -123,13 +123,13 @@ def restrictLastₗ {d L : ℕ} (j : Fin d) : NSiteSpace (Fin d) (L + 1) →ₗ[
 
 /-- Restrict an \((L+1)\)-site state to the first \(L\) sites by fixing the last
 physical index to \(j\) (using `Fin.snoc`). -/
-noncomputable def restrictLast {d L : ℕ} (ψ : NSiteSpace (Fin d) (L + 1)) (j : Fin d) :
-    NSiteSpace (Fin d) L :=
+noncomputable def restrictLast {d L : ℕ} (ψ : NSiteSpace α (L + 1)) (j : α) :
+    NSiteSpace α L :=
   restrictLastₗ j ψ
 
 /-- Restrict an \((L+1)\)-site state to the last \(L\) sites by fixing the first
 physical index to \(i\) (using `Fin.cons`). -/
-def restrictFirstₗ {d L : ℕ} (i : Fin d) : NSiteSpace (Fin d) (L + 1) →ₗ[ℂ] NSiteSpace (Fin d) L where
+def restrictFirstₗ {d L : ℕ} (i : α) : NSiteSpace α (L + 1) →ₗ[ℂ] NSiteSpace α L where
   toFun ψ := fun σ => ψ (Fin.cons i σ)
   map_add' ψ₁ ψ₂ := by
     ext σ
@@ -140,22 +140,22 @@ def restrictFirstₗ {d L : ℕ} (i : Fin d) : NSiteSpace (Fin d) (L + 1) →ₗ
 
 /-- Restrict an \((L+1)\)-site state to the last \(L\) sites by fixing the first
 physical index to \(i\) (using `Fin.cons`). -/
-noncomputable def restrictFirst {d L : ℕ} (ψ : NSiteSpace (Fin d) (L + 1)) (i : Fin d) :
-    NSiteSpace (Fin d) L :=
+noncomputable def restrictFirst {d L : ℕ} (ψ : NSiteSpace α (L + 1)) (i : α) :
+    NSiteSpace α L :=
   restrictFirstₗ i ψ
 
-@[simp] theorem restrictLast_apply {d L : ℕ} (ψ : NSiteSpace (Fin d) (L + 1))
-    (j : Fin d) (σ : Fin L → Fin d) :
+@[simp] theorem restrictLast_apply {d L : ℕ} (ψ : NSiteSpace α (L + 1))
+    (j : α) (σ : Fin L → α) :
     restrictLast ψ j σ = ψ (Fin.snoc σ j) := rfl
 
-@[simp] theorem restrictFirst_apply {d L : ℕ} (ψ : NSiteSpace (Fin d) (L + 1))
-    (i : Fin d) (σ : Fin L → Fin d) :
+@[simp] theorem restrictFirst_apply {d L : ℕ} (ψ : NSiteSpace α (L + 1))
+    (i : α) (σ : Fin L → α) :
     restrictFirst ψ i σ = ψ (Fin.cons i σ) := rfl
 
 /-- A vector on \(L + 1\) sites is determined by all restrictions obtained by
 fixing its first physical index. -/
-theorem eq_of_forall_restrictFirst_eq {d L : ℕ} {ψ φ : NSiteSpace (Fin d) (L + 1)}
-    (h : ∀ i : Fin d, restrictFirst ψ i = restrictFirst φ i) :
+theorem eq_of_forall_restrictFirst_eq {d L : ℕ} {ψ φ : NSiteSpace α (L + 1)}
+    (h : ∀ i : α, restrictFirst ψ i = restrictFirst φ i) :
     ψ = φ := by
   ext σ
   have hσ := congr_fun (h (σ 0)) (Fin.tail σ)
@@ -165,13 +165,13 @@ theorem eq_of_forall_restrictFirst_eq {d L : ℕ} {ψ φ : NSiteSpace (Fin d) (L
 
 /-- A state on \(L+1\) sites has its left restriction in \(G_L(A)\): for each value of the
 last physical index, the resulting \(L\)-site state lies in the ground space. -/
-def InLeftGround (A : MPSTensor d D) (L : ℕ) (ψ : NSiteSpace (Fin d) (L + 1)) : Prop :=
-  ∀ j : Fin d, restrictLast ψ j ∈ groundSpace A L
+def InLeftGround (A : MPTensor α (Fin D)) (L : ℕ) (ψ : NSiteSpace α (L + 1)) : Prop :=
+  ∀ j : α, restrictLast ψ j ∈ groundSpace A L
 
 /-- A state on \(L+1\) sites has its right restriction in \(G_L(A)\): for each value of the
 first physical index, the resulting \(L\)-site state lies in the ground space. -/
-def InRightGround (A : MPSTensor d D) (L : ℕ) (ψ : NSiteSpace (Fin d) (L + 1)) : Prop :=
-  ∀ i : Fin d, restrictFirst ψ i ∈ groundSpace A L
+def InRightGround (A : MPTensor α (Fin D)) (L : ℕ) (ψ : NSiteSpace α (L + 1)) : Prop :=
+  ∀ i : α, restrictFirst ψ i ∈ groundSpace A L
 
 /-! ### Forward direction: ground-space elements restrict to ground-space elements
 
@@ -183,8 +183,8 @@ matrix \(A^jX\). Similarly, fixing the first index \(i\) gives
 
 /-- An element of \(G_{L+1}(A)\) restricts to \(G_L(A)\) on the first \(L\) sites
 (left window, fixing the last index). -/
-theorem groundSpace_inLeftGround (A : MPSTensor d D) (L : ℕ)
-    {ψ : NSiteSpace (Fin d) (L + 1)} (hψ : ψ ∈ groundSpace A (L + 1)) :
+theorem groundSpace_inLeftGround (A : MPTensor α (Fin D)) (L : ℕ)
+    {ψ : NSiteSpace α (L + 1)} (hψ : ψ ∈ groundSpace A (L + 1)) :
     InLeftGround A L ψ := by
   intro j
   rw [groundSpace, LinearMap.mem_range] at hψ ⊢
@@ -195,8 +195,8 @@ theorem groundSpace_inLeftGround (A : MPSTensor d D) (L : ℕ)
 
 /-- An element of \(G_{L+1}(A)\) restricts to \(G_L(A)\) on the last \(L\) sites
 (right window, fixing the first index). -/
-theorem groundSpace_inRightGround (A : MPSTensor d D) (L : ℕ)
-    {ψ : NSiteSpace (Fin d) (L + 1)} (hψ : ψ ∈ groundSpace A (L + 1)) :
+theorem groundSpace_inRightGround (A : MPTensor α (Fin D)) (L : ℕ)
+    {ψ : NSiteSpace α (L + 1)} (hψ : ψ ∈ groundSpace A (L + 1)) :
     InRightGround A L ψ := by
   intro i
   rw [groundSpace, LinearMap.mem_range] at hψ ⊢
@@ -211,7 +211,7 @@ theorem groundSpace_inRightGround (A : MPSTensor d D) (L : ℕ)
 
 /-- If words of length \(L\) span the full matrix algebra, then `groundSpaceMap A L`
 has trivial kernel. -/
-theorem groundSpaceMap_injective_of_wordSpan_eq_top {A : MPSTensor d D}
+theorem groundSpaceMap_injective_of_wordSpan_eq_top {A : MPTensor α (Fin D)}
     {L : ℕ} (hWord : Kraus.wordSpan A L = ⊤) :
     Function.Injective (groundSpaceMap A L) := by
   have hker : (groundSpaceMap A L).ker = ⊥ := by
@@ -220,7 +220,7 @@ theorem groundSpaceMap_injective_of_wordSpan_eq_top {A : MPSTensor d D}
     have hφ :
         (Matrix.traceLinearMap (Fin D) ℂ ℂ).comp (LinearMap.mulRight ℂ X) = 0 := by
       apply LinearMap.ext_on_range
-        (v := fun σ : Fin L → Fin d => Kraus.evalWord A (List.ofFn σ))
+        (v := fun σ : Fin L → α => Kraus.evalWord A (List.ofFn σ))
       · simpa [Kraus.wordSpan, Kraus.wordSpan] using hWord
       · intro σ
         simpa [groundSpaceMap_apply, Matrix.traceLinearMap_apply] using
@@ -237,12 +237,12 @@ theorem groundSpaceMap_injective_of_wordSpan_eq_top {A : MPSTensor d D}
 If \(\operatorname{tr}(A^σ X) = 0\) for all words \(σ\) of length \(L\), and the set
 \(\{A^σ\}\) spans \(M_D(ℂ)\) (which holds for \(L ≥ 1\) by the injectivity hypothesis),
 then nondegeneracy of the trace pairing gives \(X = 0\). -/
-theorem groundSpaceMap_injective {A : MPSTensor d D} (hA : Kraus.IsInjective A)
+theorem groundSpaceMap_injective {A : MPTensor α (Fin D)} (hA : Kraus.IsInjective A)
     {L : ℕ} (hL : 0 < L) :
     Function.Injective (groundSpaceMap A L) := by
   have hword1 : Kraus.wordSpan A 1 = ⊤ := by
     have hRange :
-        Set.range (fun σ : Fin 1 → Fin d => Kraus.evalWord A (List.ofFn σ)) =
+        Set.range (fun σ : Fin 1 → α => Kraus.evalWord A (List.ofFn σ)) =
           Set.range A := by
       ext M
       constructor
@@ -251,7 +251,7 @@ theorem groundSpaceMap_injective {A : MPSTensor d D} (hA : Kraus.IsInjective A)
       · rintro ⟨i, rfl⟩
         exact ⟨fun _ => i, by simp [Kraus.evalWord]⟩
     change Submodule.span ℂ
-      (Set.range fun σ : Fin 1 → Fin d => Kraus.evalWord A (List.ofFn σ)) = ⊤
+      (Set.range fun σ : Fin 1 → α => Kraus.evalWord A (List.ofFn σ)) = ⊤
     rw [hRange]
     exact hA
   have hone : (1 : Matrix (Fin D) (Fin D) ℂ) ∈ Kraus.wordSpan A 1 := by
@@ -264,7 +264,7 @@ theorem groundSpaceMap_injective {A : MPSTensor d D} (hA : Kraus.IsInjective A)
   exact groundSpaceMap_injective_of_wordSpan_eq_top hwordL
 
 /-- Block injectivity at length \(L₀\) makes the map \(Γ_{L₀}\) injective. -/
-theorem groundSpaceMap_injective_of_isNBlkInjective {A : MPSTensor d D}
+theorem groundSpaceMap_injective_of_isNBlkInjective {A : MPTensor α (Fin D)}
     {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) :
     Function.Injective (groundSpaceMap A L₀) := by
   apply groundSpaceMap_injective_of_wordSpan_eq_top
@@ -272,7 +272,7 @@ theorem groundSpaceMap_injective_of_isNBlkInjective {A : MPSTensor d D}
 
 /-- Under block injectivity at length \(L\), the ground space \(G_L(A)\) has
 dimension \(D^2\): the map \(Γ_L\) is injective on \(M_D(ℂ)\). -/
-theorem groundSpace_finrank_eq_of_isNBlkInjective {A : MPSTensor d D} {L : ℕ}
+theorem groundSpace_finrank_eq_of_isNBlkInjective {A : MPTensor α (Fin D)} {L : ℕ}
     (hInj : Kraus.IsNBlkInjective A L) :
     Module.finrank ℂ (groundSpace A L) = D ^ 2 := by
   rw [groundSpace, LinearMap.finrank_range_of_inj
@@ -285,7 +285,7 @@ theorem groundSpace_finrank_eq_of_isNBlkInjective {A : MPSTensor d D} {L : ℕ}
 This follows from injectivity of `groundSpaceMap` (which has domain \(M_D(ℂ)\) of
 dimension \(D^2\)) together with the dimension upper bound
 \(\dim G_L(A) \leq D^2\). -/
-theorem groundSpace_finrank_eq {A : MPSTensor d D} (hA : Kraus.IsInjective A)
+theorem groundSpace_finrank_eq {A : MPTensor α (Fin D)} (hA : Kraus.IsInjective A)
     {L : ℕ} (hL : 0 < L) :
     Module.finrank ℂ ↥(groundSpace A L) = D ^ 2 := by
   let e : Matrix (Fin D) (Fin D) ℂ ≃ₗ[ℂ] groundSpace A L :=
@@ -309,10 +309,10 @@ letter to \(i\) gives \(\Gamma_{K+1}(Y_i)\) and fixing the last letter to
 
 This is the overlap comparison in the "inverting and growing back" step of
 arXiv:2011.12127, Section IV.C, lines 2013--2078. -/
-theorem groundSpaceMap_mul_eq_of_restrict {A : MPSTensor d D} {K : ℕ}
-    {ψ : NSiteSpace (Fin d) (K + 2)} {Y Z : Fin d → Matrix (Fin D) (Fin D) ℂ}
+theorem groundSpaceMap_mul_eq_of_restrict {A : MPTensor α (Fin D)} {K : ℕ}
+    {ψ : NSiteSpace α (K + 2)} {Y Z : α → Matrix (Fin D) (Fin D) ℂ}
     (hY : ∀ i, restrictFirst ψ i = groundSpaceMap A (K + 1) (Y i))
-    (hZ : ∀ j, restrictLast ψ j = groundSpaceMap A (K + 1) (Z j)) (i j : Fin d) :
+    (hZ : ∀ j, restrictLast ψ j = groundSpaceMap A (K + 1) (Z j)) (i j : α) :
     groundSpaceMap A K (A j * Y i) = groundSpaceMap A K (Z j * A i) := by
   ext σ
   have hYi :
@@ -351,9 +351,9 @@ For an injective tensor the \(R_j\) are the scalar decomposition coefficients of
 the identity; for a left-canonical tensor they are the adjoints
 \((A^j)^\dagger\). This is the final step of the "inverting and growing back"
 argument of arXiv:2011.12127, Section IV.C, lines 2013--2078. -/
-theorem mem_groundSpace_succ_of_intertwine {A : MPSTensor d D} {K : ℕ}
-    {ψ : NSiteSpace (Fin d) (K + 1)} {Y Z : Fin d → Matrix (Fin D) (Fin D) ℂ}
-    (R : Fin d → Matrix (Fin D) (Fin D) ℂ) (hR : ∑ j, R j * A j = 1)
+theorem mem_groundSpace_succ_of_intertwine {A : MPTensor α (Fin D)} {K : ℕ}
+    {ψ : NSiteSpace α (K + 1)} {Y Z : α → Matrix (Fin D) (Fin D) ℂ}
+    (R : α → Matrix (Fin D) (Fin D) ℂ) (hR : ∑ j, R j * A j = 1)
     (hY : ∀ i, restrictFirst ψ i = groundSpaceMap A K (Y i))
     (hCompat : ∀ i j, A j * Y i = Z j * A i) :
     ψ ∈ groundSpace A (K + 1) := by
@@ -407,8 +407,8 @@ This is the "inverting and growing back" step. The proof proceeds as follows:
 
 The formal overlap argument uses the \((L - 1)\)-site intersection, so we state
 the theorem with the exact hypothesis \(1 < L\). -/
-theorem groundSpace_intersection {A : MPSTensor d D} (hA : Kraus.IsInjective A)
-    {L : ℕ} (hL : 1 < L) {ψ : NSiteSpace (Fin d) (L + 1)}
+theorem groundSpace_intersection {A : MPTensor α (Fin D)} (hA : Kraus.IsInjective A)
+    {L : ℕ} (hL : 1 < L) {ψ : NSiteSpace α (L + 1)}
     (hLeft : InLeftGround A L ψ) (hRight : InRightGround A L ψ) :
     ψ ∈ groundSpace A (L + 1) := by
   classical
@@ -425,8 +425,8 @@ theorem groundSpace_intersection {A : MPSTensor d D} (hA : Kraus.IsInjective A)
 
 /-- The ground space on \(L+1\) sites is characterized by the intersection property:
 \(ψ ∈ G_{L+1}(A)\) iff both the left and right \(L\)-site restrictions lie in \(G_L(A)\). -/
-theorem groundSpace_iff_left_right {A : MPSTensor d D} (hA : Kraus.IsInjective A)
-    {L : ℕ} (hL : 1 < L) {ψ : NSiteSpace (Fin d) (L + 1)} :
+theorem groundSpace_iff_left_right {A : MPTensor α (Fin D)} (hA : Kraus.IsInjective A)
+    {L : ℕ} (hL : 1 < L) {ψ : NSiteSpace α (L + 1)} :
     ψ ∈ groundSpace A (L + 1) ↔ InLeftGround A L ψ ∧ InRightGround A L ψ :=
   ⟨fun h => ⟨groundSpace_inLeftGround A L h, groundSpace_inRightGround A L h⟩,
    fun ⟨hL', hR'⟩ => groundSpace_intersection hA hL hL' hR'⟩

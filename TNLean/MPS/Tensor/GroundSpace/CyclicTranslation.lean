@@ -16,15 +16,15 @@ periodic boundary comparison of arXiv:quant-ph/0608197, Theorem 12, proof lines
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- Translate a periodic-chain configuration clockwise by `s` sites. -/
-def cyclicTranslateCfg {N : ℕ} (s : Fin N) (σ : Fin N → Fin d) : Fin N → Fin d :=
+def cyclicTranslateCfg {N : ℕ} (s : Fin N) (σ : Fin N → α) : Fin N → α :=
   fun k ↦ σ (k + s)
 
 /-- Cyclic translation of a periodic-chain state. -/
 def cyclicTranslateState {N : ℕ} (s : Fin N) :
-    NSiteSpace (Fin d) N →ₗ[ℂ] NSiteSpace (Fin d) N where
+    NSiteSpace α N →ₗ[ℂ] NSiteSpace α N where
   toFun ψ σ := ψ (cyclicTranslateCfg s σ)
   map_add' _ _ := by
     ext
@@ -50,7 +50,7 @@ private theorem cyclic_offset_translate {N : ℕ} (k i s : Fin N) :
 /-- Translating a filled cyclic window translates its starting site and its
 outside configuration, while leaving the ordered local word unchanged. -/
 private theorem cyclicTranslateCfg_cyclicCfg {N L : ℕ} (hN : 0 < N)
-    (s i : Fin N) (ω : Fin L → Fin d) (τ : Fin N → Fin d) :
+    (s i : Fin N) (ω : Fin L → α) (τ : Fin N → α) :
     cyclicTranslateCfg s (cyclicCfg hN L i ω τ) =
       cyclicCfg hN L (i - s) ω (cyclicTranslateCfg s τ) := by
   funext k
@@ -60,7 +60,7 @@ private theorem cyclicTranslateCfg_cyclicCfg {N L : ℕ} (hN : 0 < N)
 /-- A cyclic window covering the whole ring reads its word cyclically translated
 by the negated starting site; the exterior configuration plays no role. -/
 theorem cyclicCfg_full_eq_cyclicTranslateCfg_neg {R : ℕ} (hR : 0 < R)
-    (i : Fin R) (ω τ : Fin R → Fin d) :
+    (i : Fin R) (ω τ : Fin R → α) :
     cyclicCfg hR R i ω τ = cyclicTranslateCfg (-i) ω := by
   let _ : NeZero R := ⟨hR.ne'⟩
   funext k
@@ -77,7 +77,7 @@ theorem cyclicCfg_full_eq_cyclicTranslateCfg_neg {R : ℕ} (hR : 0 < R)
 /-- A cyclic restriction of a translated state is the restriction of the
 original state at the translated starting site. -/
 theorem cyclicRestrictₗ_cyclicTranslateState {N L : ℕ} (hN : 0 < N)
-    (s i : Fin N) (τ : Fin N → Fin d) (ψ : NSiteSpace (Fin d) N) :
+    (s i : Fin N) (τ : Fin N → α) (ψ : NSiteSpace α N) :
     cyclicRestrictₗ hN L i τ (cyclicTranslateState s ψ) =
       cyclicRestrictₗ hN L (i - s) (cyclicTranslateCfg s τ) ψ := by
   ext ω
@@ -86,7 +86,7 @@ theorem cyclicRestrictₗ_cyclicTranslateState {N L : ℕ} (hN : 0 < N)
   rw [cyclicTranslateCfg_cyclicCfg]
 
 /-- Successive cyclic translations add their offsets. -/
-theorem cyclicTranslateState_add {N : ℕ} (s t : Fin N) (ψ : NSiteSpace (Fin d) N) :
+theorem cyclicTranslateState_add {N : ℕ} (s t : Fin N) (ψ : NSiteSpace α N) :
     cyclicTranslateState s (cyclicTranslateState t ψ) =
       cyclicTranslateState (s + t) ψ := by
   ext σ
@@ -99,9 +99,9 @@ theorem cyclicTranslateState_add {N : ℕ} (s t : Fin N) (ψ : NSiteSpace (Fin d
 
 /-- The periodic chain ground space is invariant under cyclic translation of
 the physical sites. -/
-theorem cyclicTranslateState_mem_chainGroundSpace (A : MPSTensor d D)
+theorem cyclicTranslateState_mem_chainGroundSpace (A : MPTensor α (Fin D))
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N) (s : Fin N)
-    {ψ : NSiteSpace (Fin d) N} (hψ : ψ ∈ chainGroundSpace A L N) :
+    {ψ : NSiteSpace α N} (hψ : ψ ∈ chainGroundSpace A L N) :
     cyclicTranslateState s ψ ∈ chainGroundSpace A L N := by
   rw [chainGroundSpace, dite_eq_left ⟨hN, hLN⟩] at hψ ⊢
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ ⊢
@@ -114,9 +114,9 @@ theorem cyclicTranslateState_mem_chainGroundSpace (A : MPSTensor d D)
 /-- Translation by the length of the first word exchanges the two words in a
 concatenated periodic configuration. -/
 theorem cyclicTranslateCfg_fin_append {K S : ℕ} (hS : 0 < S)
-    (β : Fin K → Fin d) (α : Fin S → Fin d) :
-    cyclicTranslateCfg (⟨K, by omega⟩ : Fin (K + S)) (Fin.append β α) =
-      (Fin.append α β) ∘ Fin.cast (Nat.add_comm K S) := by
+    (β : Fin K → α) (ω : Fin S → α) :
+    cyclicTranslateCfg (⟨K, by omega⟩ : Fin (K + S)) (Fin.append β ω) =
+      (Fin.append ω β) ∘ Fin.cast (Nat.add_comm K S) := by
   funext k
   by_cases hk : k.val < S
   · have hsite :

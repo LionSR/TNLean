@@ -40,8 +40,8 @@ def xbPairCfg (σ : (Fin 3 → α)) : (Fin 2 → α) :=
     omega⟩
 
 /-- Replace the \(AX\) face of a three-site configuration and leave \(B\) fixed. -/
-def replaceAXCfg (σ : (Fin 3 → α)) (α : (Fin 2 → α)) : (Fin 3 → α) :=
-  fun k => if h : k.val < 2 then α ⟨k.val, h⟩ else σ k
+def replaceAXCfg (σ : (Fin 3 → α)) (ω : (Fin 2 → α)) : (Fin 3 → α) :=
+  fun k => if h : k.val < 2 then ω ⟨k.val, h⟩ else σ k
 
 /-- Replace the \(XB\) face of a three-site configuration and leave \(A\) fixed. -/
 def replaceXBCfg (σ : (Fin 3 → α)) (β : (Fin 2 → α)) : (Fin 3 → α) :=
@@ -49,8 +49,8 @@ def replaceXBCfg (σ : (Fin 3 → α)) (β : (Fin 2 → α)) : (Fin 3 → α) :=
     have hk : k.val < 3 := k.isLt
     omega⟩ else σ k
 
-@[simp] theorem axPairCfg_replaceAXCfg (σ : (Fin 3 → α)) (α : (Fin 2 → α)) :
-    axPairCfg (replaceAXCfg σ α) = α := by
+@[simp] theorem axPairCfg_replaceAXCfg (σ : (Fin 3 → α)) (ω : (Fin 2 → α)) :
+    axPairCfg (replaceAXCfg σ ω) = ω := by
   funext j
   fin_cases j <;> rfl
 
@@ -70,8 +70,8 @@ def replaceXBCfg (σ : (Fin 3 → α)) (β : (Fin 2 → α)) : (Fin 3 → α) :=
   fin_cases k <;> rfl
 
 @[simp] theorem replaceAXCfg_replaceAXCfg
-    (σ : (Fin 3 → α)) (α α' : (Fin 2 → α)) :
-    replaceAXCfg (replaceAXCfg σ α) α' = replaceAXCfg σ α' := by
+    (σ : (Fin 3 → α)) (ω ω' : (Fin 2 → α)) :
+    replaceAXCfg (replaceAXCfg σ ω) ω' = replaceAXCfg σ ω' := by
   funext k
   fin_cases k <;> rfl
 
@@ -86,22 +86,22 @@ def replaceXBCfg (σ : (Fin 3 → α)) (β : (Fin 2 → α)) : (Fin 3 → α) :=
 /-- Embed a two-site operator as acting on the \(AX\) face of \(A,X,B\). -/
 def leftPairLift (Q : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
     NSiteSpace α 3 →ₗ[ℂ] NSiteSpace α 3 where
-  toFun ψ σ := Q (fun α => ψ (replaceAXCfg σ α)) (axPairCfg σ)
+  toFun ψ σ := Q (fun ω => ψ (replaceAXCfg σ ω)) (axPairCfg σ)
   map_add' ψ φ := by
     funext σ
-    change Q ((fun α => ψ (replaceAXCfg σ α)) +
-        (fun α => φ (replaceAXCfg σ α))) (axPairCfg σ) =
-      (Q (fun α => ψ (replaceAXCfg σ α)) +
-        Q (fun α => φ (replaceAXCfg σ α))) (axPairCfg σ)
+    change Q ((fun ω => ψ (replaceAXCfg σ ω)) +
+        (fun ω => φ (replaceAXCfg σ ω))) (axPairCfg σ) =
+      (Q (fun ω => ψ (replaceAXCfg σ ω)) +
+        Q (fun ω => φ (replaceAXCfg σ ω))) (axPairCfg σ)
     exact congr_fun
-      (Q.map_add (fun α => ψ (replaceAXCfg σ α)) (fun α => φ (replaceAXCfg σ α)))
+      (Q.map_add (fun ω => ψ (replaceAXCfg σ ω)) (fun ω => φ (replaceAXCfg σ ω)))
       (axPairCfg σ)
   map_smul' c ψ := by
     funext σ
-    change Q (c • (fun α => ψ (replaceAXCfg σ α))) (axPairCfg σ) =
-      (c • Q (fun α => ψ (replaceAXCfg σ α))) (axPairCfg σ)
+    change Q (c • (fun ω => ψ (replaceAXCfg σ ω))) (axPairCfg σ) =
+      (c • Q (fun ω => ψ (replaceAXCfg σ ω))) (axPairCfg σ)
     exact congr_fun
-      (Q.map_smul c (fun α => ψ (replaceAXCfg σ α)))
+      (Q.map_smul c (fun ω => ψ (replaceAXCfg σ ω)))
       (axPairCfg σ)
 
 /-- Embed a two-site operator as acting on the \(XB\) face of \(A,X,B\). -/
@@ -127,7 +127,7 @@ def rightPairLift (Q : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
 
 @[simp] theorem leftPairLift_apply
     (Q : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) (ψ : NSiteSpace α 3) (σ : (Fin 3 → α)) :
-    leftPairLift Q ψ σ = Q (fun α => ψ (replaceAXCfg σ α)) (axPairCfg σ) :=
+    leftPairLift Q ψ σ = Q (fun ω => ψ (replaceAXCfg σ ω)) (axPairCfg σ) :=
   rfl
 
 @[simp] theorem rightPairLift_apply
@@ -195,8 +195,8 @@ theorem term_two_three_zero_eq_leftPairLift_parentInteraction
       (fun τ : (Fin 2 → α) =>
           (Pi.single ω (1 : ℂ) : NSiteSpace α 3)
             (replaceWindow 2 (by decide : 2 ≤ 3) (0 : Fin 3) σ τ)) =
-        (fun α : (Fin 2 → α) =>
-          ((Pi.single ω (1 : ℂ) : NSiteSpace α 3) (replaceAXCfg σ α))) := by
+        (fun ω : (Fin 2 → α) =>
+          ((Pi.single ω (1 : ℂ) : NSiteSpace α 3) (replaceAXCfg σ ω))) := by
     funext τ
     have hWindow :
         replaceWindow 2 (by decide : 2 ≤ 3) (0 : Fin 3) σ τ =

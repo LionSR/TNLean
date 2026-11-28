@@ -27,19 +27,19 @@ private theorem norm_inner_le_of_fibers (x y : PiLp 2 E) {ε : ℝ} (hε : 0 ≤
   exact Finset.norm_sum_le_mul_sqrt_mul_sqrt _ _ (fun i ↦ ‖x i‖) (fun i ↦ ‖y i‖) hε
     fun i _ ↦ h i
 
-variable {α β γ : Type*} [Finite α] [Fintype β] [Fintype γ]
+variable {ω β γ : Type*} [Finite ω] [Fintype β] [Fintype γ]
 
 private theorem norm_inner_le_of_reindexed_fibers
-    (e : α × β ≃ γ) (x y : EuclideanSpace ℂ γ) {ε : ℝ} (hε : 0 ≤ ε)
+    (e : ω × β ≃ γ) (x y : EuclideanSpace ℂ γ) {ε : ℝ} (hε : 0 ≤ ε)
     (h : ∀ i, ‖⟪(WithLp.toLp 2 (fun j ↦ x (e (i, j))) : EuclideanSpace ℂ β),
       (WithLp.toLp 2 (fun j ↦ y (e (i, j))) : EuclideanSpace ℂ β)⟫_ℂ‖ ≤
       ε * ‖(WithLp.toLp 2 (fun j ↦ x (e (i, j))) : EuclideanSpace ℂ β)‖ *
         ‖(WithLp.toLp 2 (fun j ↦ y (e (i, j))) : EuclideanSpace ℂ β)‖) :
     ‖⟪x, y⟫_ℂ‖ ≤ ε * ‖x‖ * ‖y‖ := by
-  let := Fintype.ofFinite α
+  let := Fintype.ofFinite ω
   let F := (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-    (e.symm.trans (Equiv.sigmaEquivProd α β).symm)).trans
-      (LinearIsometryEquiv.piLpCurry ℂ 2 (fun (_ : α) (_ : β) ↦ ℂ))
+    (e.symm.trans (Equiv.sigmaEquivProd ω β).symm)).trans
+      (LinearIsometryEquiv.piLpCurry ℂ 2 (fun (_ : ω) (_ : β) ↦ ℂ))
   have hF : ∀ i, ‖⟪F x i, F y i⟫_ℂ‖ ≤ ε * ‖F x i‖ * ‖F y i‖ := h
   simpa only [F.inner_map_map, F.norm_map] using norm_inner_le_of_fibers (F x) (F y) hε hF
 
