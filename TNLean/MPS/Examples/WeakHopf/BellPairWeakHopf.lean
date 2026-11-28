@@ -851,6 +851,7 @@ ambient complement \(I-E_n(P_n)\). -/
 theorem toMatrix'_parentInteraction_stateTensor_ne_zero (hr : 2 ≤ r) {n : ℕ} (hn : 2 ≤ n) :
     LinearMap.toMatrix' (MPSTensor.parentInteraction (stateTensor r) n) ≠ 0 := by
   refine MPSTensor.toMatrix'_parentInteraction_ne_zero _ n ?_
+  simp only [Fintype.card_fin]
   have h1 : r < r * r := by nlinarith
   exact lt_of_lt_of_le (Nat.pow_lt_pow_left h1 two_ne_zero)
     (Nat.pow_le_pow_right (Nat.mul_pos (by omega) (by omega)) hn)

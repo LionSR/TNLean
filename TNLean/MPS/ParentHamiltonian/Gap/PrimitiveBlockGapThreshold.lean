@@ -78,7 +78,8 @@ open scoped Topology ComplexOrder
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α] [∀ j, NeZero (dim j)]
+variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
+    [∀ j, NeZero (dim j)]
 
 /-- A primitive-block parent Hamiltonian has an eventual uniform periodic gap
 at every positive range whose open-chain parent Hamiltonians have the
@@ -222,7 +223,8 @@ open scoped Topology ComplexOrder
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α] [∀ j, NeZero (dim j)]
+variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
+    [∀ j, NeZero (dim j)]
 
 /-- The primitive-block parent Hamiltonian has a uniform periodic gap at every
 range above the three-block bound determined by a common injectivity length,
@@ -257,7 +259,8 @@ open scoped Topology ComplexOrder
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α] [∀ j, NeZero (dim j)]
+variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
+    [∀ j, NeZero (dim j)]
 
 /-- Primitive inequivalent blocks with a common injectivity length have a
 positive parent-Hamiltonian gap uniform over every finite chain length, at

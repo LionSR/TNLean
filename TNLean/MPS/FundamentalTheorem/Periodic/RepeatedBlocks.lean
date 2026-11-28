@@ -143,7 +143,8 @@ theorem HetRepeatedBlocks.exists_unit_phase_power_mpv {D₁ D₂ : ℕ}
   obtain ⟨hDim, ξ, Y, hξ, hGauge⟩ := h
   refine ⟨ξ, hξ, fun N σ => ?_⟩
   rw [← mpv_cast_dim hDim A N σ]
-  exact mpv_eq_pow_mul_of_gaugePhase B (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hDim) A) Y ξ hGauge N σ
+  exact mpv_eq_pow_mul_of_gaugePhase B
+      (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hDim) A) Y ξ hGauge N σ
 
 omit [Fintype α] in
 /-- The phase of a repeated-block relation can be absorbed into one of the two

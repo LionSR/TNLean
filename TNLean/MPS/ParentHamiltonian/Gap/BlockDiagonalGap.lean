@@ -31,7 +31,8 @@ open scoped Topology ComplexOrder
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α] [∀ j, NeZero (dim j)]
+variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
+    [∀ j, NeZero (dim j)]
 
 /-- A direct sum of inequivalent normal blocks has a canonical parent
 interaction of positive range whose periodic Hamiltonians have a uniform

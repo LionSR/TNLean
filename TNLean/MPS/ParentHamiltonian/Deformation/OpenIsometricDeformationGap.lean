@@ -32,7 +32,8 @@ open scoped Matrix BigOperators ComplexOrder Topology
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α] [∀ j, NeZero (dim j)]
+variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
+    [∀ j, NeZero (dim j)]
 
 /-- The supplied affine positive physical deformation has one canonical
 two-site open-chain gap uniform in its parameter and every length at least

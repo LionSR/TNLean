@@ -27,6 +27,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- **Block-injective boundary-matrix commutation.**
 
 Let `A` be block injective with injectivity length \(L_0 > 0\). Suppose a boundary
@@ -43,7 +44,7 @@ The length-\(L_0\) head span exhausts the full matrix algebra, promoting the equ
 to all matrices \(M_1\), and the block annihilation lemma cancels the length-`K`
 complement.
 Thus the displayed identity implies the commutation relation \(XA^j=A^jX\). -/
-theorem boundary_matrix_commutes_of_isNBlkInjective_of_block_matEq
+theorem boundary_matrix_commutes_of_isNBlkInjective_of_block_matEq [Finite α]
     {A : MPTensor α (Fin D)} {L₀ K : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     {X : Matrix (Fin D) (Fin D) ℂ}
     (Y : (Fin K → α) → Matrix (Fin D) (Fin D) ℂ)
@@ -51,6 +52,8 @@ theorem boundary_matrix_commutes_of_isNBlkInjective_of_block_matEq
       X * Kraus.evalWord A (List.ofFn σ_tail) * Kraus.evalWord A (List.ofFn σ_comp)
         = Kraus.evalWord A (List.ofFn σ_tail) * Y σ_comp) :
     ∀ j : α, X * A j = A j * X := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   -- Step 1: span the length-\(L_0\) head to promote the equation to all matrices \(M_1\).
   have hStep1 : ∀ (M₁ : Matrix (Fin D) (Fin D) ℂ) (σ_comp : Fin K → α),
       X * M₁ * Kraus.evalWord A (List.ofFn σ_comp) = M₁ * Y σ_comp := by
@@ -94,6 +97,7 @@ theorem boundary_matrix_commutes_of_isNBlkInjective_of_block_matEq
       (le_trans (Nat.le_succ K) (Nat.le_mul_of_pos_right (K + 1) hL₀)) hB
   exact sub_eq_zero.mp hzero
 
+omit [DecidableEq α] [Fintype α] in
 /-- **Boundary-restriction equality from commutation and the one-sided products.**
 
 Suppose \(X\) commutes with every one-site matrix \(A^j\), as obtained from the
@@ -132,7 +136,7 @@ one-sided equation then yields
 This is the comparison of the two boundary-crossing restrictions after the
 one-site commutation relation has been obtained; see
 `docs/paper-gaps/cpgsv21_normal_range_reduction.tex`. -/
-theorem boundary_restrictions_eq_of_commutes_and_one_sided
+theorem boundary_restrictions_eq_of_commutes_and_one_sided [Finite α]
     {A : MPTensor α (Fin D)} {L₀ m : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     {X : Matrix (Fin D) (Fin D) ℂ}
     (W V : α → Matrix (Fin D) (Fin D) ℂ) (μ : Fin m → α)
@@ -142,6 +146,8 @@ theorem boundary_restrictions_eq_of_commutes_and_one_sided
     (hMirror : ∀ η j : α,
       X * A j * Kraus.evalWord A (List.ofFn μ) = A j * V η) :
     ∀ η j : α, W η * A j = V η * A j := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   -- Single-site commutation extends to commutation with every word.
   have hCommWord : ∀ w : List α,
       X * Kraus.evalWord A w = Kraus.evalWord A w * X := by

@@ -32,7 +32,12 @@ theorem chainGroundSpace_eq_mpvSubmodule {A : MPTensor α (Fin D)} [NeZero D]
     (hA : Kraus.IsInjective A) {L N : ℕ} (hN : 2 ≤ N) (hL : 1 < L) (hLN : L ≤ N) :
     chainGroundSpace A L N = mpvSubmodule A N := by
   have hN0 : 0 < N := by omega
-  have : NeZero d := Kraus.neZero_d_of_isInjective hA
+  have : Nonempty α := by
+    by_contra h
+    rw [not_nonempty_iff] at h
+    have hA' := hA
+    rw [Kraus.IsInjective, Set.range_eq_empty A, Submodule.span_empty] at hA'
+    exact bot_ne_top hA'
   apply le_antisymm
   · -- ⊆ direction: chainGroundSpace ≤ mpvSubmodule
     intro ψ hψ

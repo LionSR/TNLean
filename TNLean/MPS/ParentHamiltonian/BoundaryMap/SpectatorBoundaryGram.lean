@@ -861,6 +861,7 @@ theorem tailBoundaryMapES_adjoint_comp_self_eq_fiberwise_groundSpaceGram
   rw [inner_tailBoundaryMapES_adjoint_comp_self,
     inner_boundaryFiberwiseMap]
 
+omit [DecidableEq α] in
 /-- The inverse Gram of the tail spectator map acts independently by the inverse
 length-`L` Gram on every prefix fiber. -/
 theorem inverseGram_tailBoundaryMapES_eq_fiberwise_inverseGram
@@ -897,6 +898,7 @@ theorem leftBoundaryMapES_adjoint_comp_self_eq_fiberwise_groundSpaceGram
   rw [inner_leftBoundaryMapES_adjoint_comp_self,
     inner_boundaryFiberwiseMap]
 
+omit [DecidableEq α] in
 /-- The inverse Gram of the left spectator map acts independently by the inverse
 length-`K` Gram on every suffix fiber. -/
 theorem inverseGram_leftBoundaryMapES_eq_fiberwise_inverseGram

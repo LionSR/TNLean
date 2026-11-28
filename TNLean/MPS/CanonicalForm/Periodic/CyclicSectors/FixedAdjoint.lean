@@ -73,7 +73,8 @@ variable {α : Type*} [Fintype α] {D : ℕ}
 section BasicProjectionWordLemmas
 
 /-- Left-multiply every letter by `P`. -/
-noncomputable def leftSectorTensor (P : MatrixAlg D) (A : MPTensor α (Fin D)) : MPTensor α (Fin D) :=
+noncomputable def leftSectorTensor (P : MatrixAlg D) (A : MPTensor α (Fin D)) : MPTensor α
+    (Fin D) :=
   fun i => P * A i
 
 omit [Fintype α] in

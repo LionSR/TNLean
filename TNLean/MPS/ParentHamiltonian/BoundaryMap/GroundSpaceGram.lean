@@ -84,6 +84,7 @@ theorem range_groundSpaceMapES (A : MPTensor α (Fin D)) (L : ℕ) :
     exact ⟨Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) X,
       groundSpaceMapES_frobeniusEquivEuclidean_apply A L X⟩
 
+omit [DecidableEq α] in
 /-- If \(A\) is block-injective at length \(L\), the inverse-Gram range
 projector of \(\Gamma_L^{\mathrm{ES}}\) is the orthogonal projector onto the
 physical local ground space. This is the physical range projector, not the
@@ -101,6 +102,7 @@ theorem injectiveRangeProjector_groundSpaceMapES_eq_starProjection
   exact congrArg (fun K : Submodule ℂ (EuclideanSpace ℂ (Fin L → α)) => K.starProjection)
     (range_groundSpaceMapES A L)
 
+omit [DecidableEq α] in
 /-- If \(L₀ > 0\), \(A\) is \(L₀\)-block injective, and \(L \ge L₀\), then
 \[
   P_{G_L^{\mathrm{ES}}(A)} = \Gamma_L^{\mathrm{ES}}
@@ -122,6 +124,7 @@ theorem map_groundSpace_starProjection_eq_groundSpaceMapES_comp_inverseGram_comp
                 (Kraus.isNBlkInjective_of_le hL₀ hInj hL)).comp
                   (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm.injective))).comp
             (groundSpaceMapES A L).adjoint) := by
+  classical
   exact (injectiveRangeProjector_groundSpaceMapES_eq_starProjection A L
     (Kraus.isNBlkInjective_of_le hL₀ hInj hL)).symm
 

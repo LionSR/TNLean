@@ -201,7 +201,8 @@ theorem tendsto_mpvOverlap_uncast_left
     {α : Type*} [Fintype α] {D₁ D₂ : ℕ} (hdim : D₁ = D₂)
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
     (hcast :
-      Tendsto (fun N => mpvOverlap (α := α) (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B N)
+      Tendsto (fun N => mpvOverlap (α := α)
+          (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B N)
         atTop (nhds 0)) :
     Tendsto (fun N => mpvOverlap (α := α) A B N) atTop (nhds 0) :=
   hcast.congr fun N => mpvOverlap_cast_dim_left hdim A B N
@@ -217,7 +218,8 @@ theorem mpvOverlap_tendsto_zero_of_not_gaugePhaseEquiv_cast_left_of_irreducible_
     (hNot :
       ¬ GaugePhaseEquiv (α := α) (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B) :
     Tendsto (fun N => mpvOverlap (α := α) A B N) atTop (nhds 0) := by
-  have hAcst_irr : Kraus.IsIrreducibleFamily (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) :=
+  have hAcst_irr : Kraus.IsIrreducibleFamily
+      (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) :=
     (isIrreducibleFamily_cast_dim hdim A).mpr hA_irr
   have hAcst_norm :
       ∑ i : α,
@@ -225,7 +227,8 @@ theorem mpvOverlap_tendsto_zero_of_not_gaugePhaseEquiv_cast_left_of_irreducible_
           (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A i) = 1 :=
     (leftCanonical_cast_dim hdim A).mpr hA_norm
   exact tendsto_mpvOverlap_uncast_left hdim A B <| mpvOverlap_tendsto_zero_of_irreducible_TP
-    (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B hAcst_irr hB_irr hAcst_norm hB_norm hNot
+    (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B hAcst_irr hB_irr hAcst_norm hB_norm
+        hNot
 
 end MPSTensor
 

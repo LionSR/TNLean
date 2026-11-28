@@ -41,7 +41,8 @@ open scoped Topology ComplexOrder MatrixOrder
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {α : Type*} [Fintype α] [DecidableEq α] {b : ℕ} {D : Fin b → ℕ} [Nonempty α] [∀ j, NeZero (D j)]
+variable {α : Type*} [Fintype α] [DecidableEq α] {b : ℕ} {D : Fin b → ℕ} [Nonempty α]
+    [∀ j, NeZero (D j)]
 /-- The eventual open-chain kernel identity suffices for a uniform gap at
 all finite lengths: every eigenvalue of the Hamiltonian of the open-chain translates is `0` or at
 least the gap. No condition is imposed on the local kernel or on the range. Source:

@@ -26,12 +26,14 @@ namespace MPOTensor.CZX
 /-- The actual GHZ tensor blocked once, in the CZX physical order $2a+b$.
 Source: arXiv:2502.20257, lines 4660–4670. -/
 def blockedGHZTensor : MPSTensor 4 2 :=
-  Kraus.reindexPhysical (twoSiteBlockEquiv 2) (Kraus.reindexPhysical (Kraus.decodeBlockEquiv 2 2) (Kraus.block MPSTensor.ghzTensor 2))
+  Kraus.reindexPhysical (twoSiteBlockEquiv 2)
+      (Kraus.reindexPhysical (Kraus.decodeBlockEquiv 2 2) (Kraus.block MPSTensor.ghzTensor 2))
 
 /-- The two once-blocked GHZ sectors are precisely $|00\rangle$ and
 $|11\rangle$, as displayed in arXiv:2502.20257, lines 4660–4670. -/
 theorem reindexPhysical_block_ghzSectorTensor_apply (x : Fin 2) (i : Fin 4) :
-    Kraus.reindexPhysical (Kraus.decodeBlockEquiv 2 2) (Kraus.block (MPSTensor.ghzSectorTensor x) 2) (twoSiteBlockEquiv 2 i) =
+    Kraus.reindexPhysical (Kraus.decodeBlockEquiv 2 2) (Kraus.block (MPSTensor.ghzSectorTensor x) 2)
+        (twoSiteBlockEquiv 2 i) =
       if i = finProdFinEquiv (x, x) then 1 else 0 := by
   fin_cases x <;> fin_cases i <;>
     norm_num [Kraus.reindexPhysical, Kraus.block_apply, twoSiteBlockEquiv,
@@ -89,13 +91,16 @@ the maintained two-site blocking equivalence, not a numerical cast.
 Source: arXiv:2502.20257, lines 4660–4670. -/
 theorem mpo_tensor_mulVec_blockedGHZ {N : ℕ} [NeZero N] :
     mpo tensor N *ᵥ (fun s : Fin N → Fin 4 ↦
-      MPTensor.mpv (Kraus.reindexPhysical (Kraus.decodeBlockEquiv 2 2) (Kraus.block MPSTensor.ghzTensor 2))
+      MPTensor.mpv
+          (Kraus.reindexPhysical (Kraus.decodeBlockEquiv 2 2) (Kraus.block MPSTensor.ghzTensor 2))
         (fun n ↦ twoSiteBlockEquiv 2 (s n))) =
       (fun s : Fin N → Fin 4 ↦
-        MPTensor.mpv (Kraus.reindexPhysical (Kraus.decodeBlockEquiv 2 2) (Kraus.block MPSTensor.ghzTensor 2))
+        MPTensor.mpv
+            (Kraus.reindexPhysical (Kraus.decodeBlockEquiv 2 2) (Kraus.block MPSTensor.ghzTensor 2))
           (fun n ↦ twoSiteBlockEquiv 2 (s n))) := by
   have hv : (fun s : Fin N → Fin 4 ↦
-      MPTensor.mpv (Kraus.reindexPhysical (Kraus.decodeBlockEquiv 2 2) (Kraus.block MPSTensor.ghzTensor 2))
+      MPTensor.mpv
+          (Kraus.reindexPhysical (Kraus.decodeBlockEquiv 2 2) (Kraus.block MPSTensor.ghzTensor 2))
         (fun n ↦ twoSiteBlockEquiv 2 (s n))) = MPTensor.mpv blockedGHZTensor := by
     funext s
     exact (MPTensor.mpv_reindexPhysical _ _ s).symm

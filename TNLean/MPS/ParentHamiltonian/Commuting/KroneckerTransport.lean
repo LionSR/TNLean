@@ -436,16 +436,19 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 
 /-! ### Matrices of adjacent pair lifts -/
 
+omit [DecidableEq α] [Fintype α] in
 @[simp] private theorem axPairCfg_vecCons (a b c : α) :
     axPairCfg ![a, b, c] = ![a, b] := by
   funext k
   fin_cases k <;> rfl
 
+omit [DecidableEq α] [Fintype α] in
 @[simp] private theorem xbPairCfg_vecCons (a b c : α) :
     xbPairCfg ![a, b, c] = ![b, c] := by
   funext k
   fin_cases k <;> rfl
 
+omit [DecidableEq α] [Fintype α] in
 /-- Replacing the first pair gives a prescribed triple precisely when the new
 pair and untouched final coordinate agree. -/
 private theorem replaceAXCfg_eq_iff (sigma tau : (Fin 3 → α)) (alpha : (Fin 2 → α)) :
@@ -459,6 +462,7 @@ private theorem replaceAXCfg_eq_iff (sigma tau : (Fin 3 → α)) (alpha : (Fin 2
     funext k
     fin_cases k <;> simp [replaceAXCfg, axPairCfg, h]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Replacing the final pair gives a prescribed triple precisely when the new
 pair and untouched initial coordinate agree. -/
 private theorem replaceXBCfg_eq_iff (sigma tau : (Fin 3 → α)) (beta : (Fin 2 → α)) :

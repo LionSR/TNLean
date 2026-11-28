@@ -305,9 +305,9 @@ private theorem re_inner_eq_sum_cyclicRestrict_three {N : ℕ} (hN : 3 ≤ N)
     (⟪u, v⟫_ℂ).re =
       ∑ τ : (Fin (N - 3) → α),
         (⟪LinearMap.withLpMap 2 (cyclicRestrictₗ (by omega) 3 i
-              (cyclicWindowCfgEquiv hN i ((fun _ ↦ 0), τ))) u,
+              (cyclicWindowCfgEquiv hN i ((fun _ ↦ Classical.arbitrary α), τ))) u,
             LinearMap.withLpMap 2 (cyclicRestrictₗ (by omega) 3 i
-              (cyclicWindowCfgEquiv hN i ((fun _ ↦ 0), τ))) v⟫_ℂ).re := by
+              (cyclicWindowCfgEquiv hN i ((fun _ ↦ Classical.arbitrary α), τ))) v⟫_ℂ).re := by
   rw [PiLp.inner_apply]
   trans (∑ p : (Fin 3 → α) × (Fin (N - 3) → α),
     inner ℂ (u.ofLp (cyclicWindowCfgEquiv hN i p))
@@ -333,11 +333,11 @@ private theorem re_inner_eq_sum_cyclicRestrict_three {N : ℕ} (hN : 3 ≤ N)
     apply congrArg₂ (inner ℂ)
     · change u.ofLp (cyclicWindowCfgEquiv hN i (σ, τ)) =
         u.ofLp (cyclicCfg (by omega) 3 i σ
-          (cyclicWindowCfgEquiv hN i ((fun _ ↦ 0), τ)))
+          (cyclicWindowCfgEquiv hN i ((fun _ ↦ Classical.arbitrary α), τ)))
       rw [cyclicCfg_cyclicWindowCfgEquiv]
     · change v.ofLp (cyclicWindowCfgEquiv hN i (σ, τ)) =
         v.ofLp (cyclicCfg (by omega) 3 i σ
-          (cyclicWindowCfgEquiv hN i ((fun _ ↦ 0), τ)))
+          (cyclicWindowCfgEquiv hN i ((fun _ ↦ Classical.arbitrary α), τ)))
       rw [cyclicCfg_cyclicWindowCfgEquiv]
 
 private theorem cyclicForwardSite_backwardSite_one {N : ℕ} (hN : 2 ≤ N) (i : Fin N) :
@@ -460,7 +460,7 @@ theorem re_inner_parentRingInteraction_term_adjacent_twoSite_forward_ge_of_three
   rw [Finset.mul_sum]
   apply Finset.sum_le_sum
   intro τ _
-  let outside := cyclicWindowCfgEquiv hN i ((fun _ ↦ 0), τ)
+  let outside := cyclicWindowCfgEquiv hN i ((fun _ ↦ Classical.arbitrary α), τ)
   rw [withLpMap_cyclicRestrictₗ_three_parentRingInteraction_term_left hN i outside v,
     withLpMap_cyclicRestrictₗ_three_parentRingInteraction_term_right hN i outside v]
   exact h₃ _

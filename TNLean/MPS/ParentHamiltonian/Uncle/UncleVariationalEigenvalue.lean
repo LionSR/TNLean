@@ -109,7 +109,8 @@ are finite scalar inequalities, to be supplied by the canonical transfer
 limits and the mixed-overlap decay. Source application:
 arXiv:1210.6613, proof of thm:gapless, lines 1302–1314. -/
 theorem norm_mpv_span_projection_sq_le
-    {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ} (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b)) (N : ℕ)
+    {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ} (A : MPTensor α (Fin a))
+        (B : MPTensor α (Fin b)) (N : ℕ)
     (φ : EuclideanSpace ℂ (Fin N → α))
     (hA : (1 / 2 : ℝ) ≤ ‖mpvState A N‖ ^ 2)
     (hB : (1 / 2 : ℝ) ≤ ‖mpvState B N‖ ^ 2)
@@ -136,7 +137,8 @@ periodic ground sectors. The actual overlap limits are derived from unital
 normalization and mixed damping, rather than supplied as an orthogonality
 premise. Source: arXiv:1210.6613, proof of Theorem thm:gapless. -/
 theorem uncleTwoWallTrialSource_span_projection_tendsto_zero
-    {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ} (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
+    {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ} (A : MPTensor α (Fin a))
+        (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
     (hUA : Kraus.mapLM A 1 = 1) (hUB : Kraus.mapLM B 1 = 1)
@@ -195,7 +197,8 @@ complement vector is derived by subtracting its actual orthogonal projection.
 This is the analytic step of arXiv:1210.6613, proof of thm:gapless,
 lines 1302–1314; no source tensor estimate is asserted by this lemma alone. -/
 theorem eventually_exists_pos_eigenvalue_hamiltonian_uncleInteraction_lt_of_trial_bounds
-    {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ} (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
+    {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ} (A : MPTensor α (Fin a))
+        (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
     (v : (N : ℕ) → EuclideanSpace ℂ (Fin (6 * N + 1) → α))

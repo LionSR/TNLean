@@ -181,7 +181,7 @@ theorem exists_blockUnitary_isometricExtension (hd : 0 < d) {dig : Fin D → Cfg
       (blockInputCfg hd (n + 1) dig (virtualPairEquiv D x).1 (virtualPairEquiv D x).2))
       (blockInputCfg hd (n + 1) dig (virtualPairEquiv D x').1 (virtualPairEquiv D x').2)
     rw [mul_apply] at h
-    simp only [W, conjTranspose_apply, of_apply, Equiv.apply_symm_apply]
+    simp only [W, conjTranspose_apply, of_apply]
     simp only [star_apply] at h
     rw [h, one_apply, one_apply]
     refine if_congr ⟨fun hxx => ?_, fun hxx => by rw [hxx]⟩ rfl rfl
@@ -207,7 +207,7 @@ theorem exists_blockUnitary_isometricExtension (hd : 0 < d) {dig : Fin D → Cfg
       · simp
     rw [hWZ, Matrix.mul_assoc, hTE, ← Matrix.mul_assoc, hZΛ, Matrix.mul_assoc,
       Unitary.mul_star_self_of_mem hT, Matrix.mul_one]
-  · simp only [W, of_apply, Equiv.apply_symm_apply, virtualPairEquiv, Equiv.symm_apply_apply]
+  · simp only [W, of_apply, virtualPairEquiv, Equiv.symm_apply_apply]
 
 end MPSPreparation
 

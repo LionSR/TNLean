@@ -32,6 +32,7 @@ def cyclicWindowCfgEquiv {N L : ℕ} (hN : L ≤ N) (i : Fin N) :
   (Equiv.sumArrowEquivProdArrow (Fin L) (Fin (N - L)) α).symm.trans
     (Equiv.piCongrLeft (fun _ : Fin N ↦ α) (cyclicWindowIndexEquiv L N hN i))
 
+omit [DecidableEq α] [Fintype α] in
 /-- The window coordinates occupy their prescribed cyclic sites. -/
 @[simp] theorem cyclicWindowCfgEquiv_apply_window {N L : ℕ} (hN : L ≤ N)
     (i : Fin N) (σ : (Fin L → α)) (τ : (Fin (N - L) → α)) (r : Fin L) :
@@ -42,11 +43,14 @@ def cyclicWindowCfgEquiv {N L : ℕ} (hN : L ≤ N) (i : Fin N) :
   rw [Equiv.piCongrLeft_apply_apply]
   rfl
 
+omit [DecidableEq α] [Fintype α] in
 /-- Replacing the window keeps its ordered complement and discards the old window. -/
-theorem cyclicCfg_cyclicWindowCfgEquiv {N L : ℕ} {η : (Fin L → α)} (hN : L ≤ N)
+theorem cyclicCfg_cyclicWindowCfgEquiv [Finite α] {N L : ℕ} {η : (Fin L → α)} (hN : L ≤ N)
     (i : Fin N) (σ : (Fin L → α)) (τ : (Fin (N - L) → α)) :
     cyclicCfg (Fin.pos i) L i σ (cyclicWindowCfgEquiv hN i (η, τ)) =
       cyclicWindowCfgEquiv hN i (σ, τ) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   funext k
   simp only [cyclicCfg]
   by_cases hk : (k.val + N - i.val) % N < L
@@ -83,6 +87,7 @@ theorem cyclicCfg_cyclicWindowCfgEquiv {N L : ℕ} {η : (Fin L → α)} (hN : L
       rfl
 
 
+omit [DecidableEq α] in
 /-- The actual cyclic restrictions count every full-chain coefficient \(d^L\)
 times. This identity includes zero physical dimension and empty windows;
 the supplied cyclic site already forces the full chain to be nonempty. -/
@@ -115,6 +120,7 @@ theorem sum_norm_sq_withLpMap_cyclicRestrictₗ {N L : ℕ} (hLN : L ≤ N) (i :
       simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     _ = _ := by simp only [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow]
 
+omit [DecidableEq α] in
 /-- Averaging over the redundant exterior-window labels preserves the
 actual full-chain norm. This is the normalization in the periodic parent
 and uncle Hamiltonians, rather than an additional state estimate. -/
@@ -124,6 +130,7 @@ theorem inv_pow_mul_sum_norm_sq_withLpMap_cyclicRestrictₗ {N L : ℕ}
     (((Fintype.card α ^ L : ℕ) : ℝ)⁻¹) *
         (∑ τ : (Fin N → α), ‖LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ) v‖ ^
             2) = ‖v‖ ^ 2 := by
+  classical
   rw [sum_norm_sq_withLpMap_cyclicRestrictₗ hLN i v, Nat.cast_pow, ← mul_assoc,
     inv_mul_cancel₀ (pow_ne_zero L (Nat.cast_ne_zero.mpr hd)), one_mul]
 

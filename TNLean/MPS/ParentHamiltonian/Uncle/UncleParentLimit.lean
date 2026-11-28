@@ -73,7 +73,8 @@ noncomputable def uncleInteraction {α : Type*} [Fintype α] [DecidableEq α] {a
   (LinearMap.toMatrix' (parentInteraction (uncleTensor A B R L) 1)).submatrix
     (Kraus.blockConfigEquiv α 1 2).symm (Kraus.blockConfigEquiv α 1 2).symm
 
-private theorem toEuclideanLin_submatrix_blockedConfigEquiv_apply {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+private theorem toEuclideanLin_submatrix_blockedConfigEquiv_apply {α : Type*} [Fintype α]
+    [DecidableEq α] {D : ℕ}
     (T : MPSTensor (Kraus.blockPhysDim d 2) D) (v : EuclideanSpace ℂ (Fin 2 → α)) :
     Matrix.toEuclideanLin ((LinearMap.toMatrix' (parentInteraction T 1)).submatrix
         (Kraus.blockConfigEquiv α 1 2).symm (Kraus.blockConfigEquiv α 1 2).symm) v =
@@ -106,7 +107,8 @@ theorem toEuclideanLin_uncleInteraction_apply {α : Type*} [Fintype α] [Decidab
           ((blockedConfigLinearIsometryEquiv 1 2).symm v)) :=
   toEuclideanLin_submatrix_blockedConfigEquiv_apply (uncleTensor A B R L) v
 
-private theorem toMatrix'_parentInteraction_eq_uncleInterpolant_submatrix {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
+private theorem toMatrix'_parentInteraction_eq_uncleInterpolant_submatrix {α : Type*} [Fintype α]
+    [DecidableEq α] {a b : ℕ}
     (A P : MPTensor α (Fin a)) (B Q : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) {ε : ℂ} (hε : ε ≠ 0) :
@@ -131,7 +133,8 @@ private theorem toMatrix'_parentInteraction_eq_uncleInterpolant_submatrix {α : 
 /-- The two-block uncle interaction is the punctured operator-norm limit of
 the actual canonical two-site parent interactions. Injectivity is assumed
 only for the explicit limiting uncle tensor, exactly as in the source. -/
-theorem tendsto_toMatrix'_parentInteraction_twoBlockPerturbation {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
+theorem tendsto_toMatrix'_parentInteraction_twoBlockPerturbation {α : Type*} [Fintype α]
+    [DecidableEq α] {a b : ℕ}
     (A P : MPTensor α (Fin a)) (B Q : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
@@ -160,7 +163,8 @@ theorem tendsto_toMatrix'_parentInteraction_twoBlockPerturbation {α : Type*} [F
 /-- At every fixed periodic chain length, the actual canonical parent
 Hamiltonian converges in operator norm to the Hamiltonian of the translates of the explicit
 uncle interaction. This is the finite-chain uncle-Hamiltonian form theorem. -/
-theorem tendsto_hamiltonian_parentRingInteraction_twoBlockPerturbation {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
+theorem tendsto_hamiltonian_parentRingInteraction_twoBlockPerturbation {α : Type*} [Fintype α]
+    [DecidableEq α] {a b : ℕ}
     (A P : MPTensor α (Fin a)) (B Q : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
@@ -192,7 +196,8 @@ theorem tendsto_hamiltonian_parentRingInteraction_twoBlockPerturbation {α : Typ
 
 /-- The same finite-chain uncle limit holds along real perturbation parameters,
 with complex tensor entries and arbitrary diagonal perturbation blocks. -/
-theorem tendsto_hamiltonian_parentRingInteraction_twoBlockPerturbation_real {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
+theorem tendsto_hamiltonian_parentRingInteraction_twoBlockPerturbation_real {α : Type*} [Fintype α]
+    [DecidableEq α] {a b : ℕ}
     (A P : MPTensor α (Fin a)) (B Q : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)

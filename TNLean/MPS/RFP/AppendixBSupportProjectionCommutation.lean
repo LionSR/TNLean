@@ -443,9 +443,9 @@ equations (3.16)--(3.18), lines 543--578, and Definition D.2, lines
 2205--2218. -/
 theorem AppendixBStructuralData.hasOverlappingTwoSiteCommutation
     {A : MPSTensor d D} (hStruct : AppendixBStructuralData A) :
-    HasOverlappingTwoSiteCommutation (d := d) hStruct.appendixBQAXOnCoeffSpace
+    HasOverlappingTwoSiteCommutation (α := Fin d) hStruct.appendixBQAXOnCoeffSpace
       hStruct.appendixBQAXOnCoeffSpace := by
-  let hSupport : HasOverlappingTwoSiteCommutation (d := d)
+  let hSupport : HasOverlappingTwoSiteCommutation (α := Fin d)
       hStruct.twoSiteBasicSupportProjection hStruct.twoSiteBasicSupportProjection :=
     { left_idempotent := hStruct.twoSiteBasicSupportProjection_idempotent
       right_idempotent := hStruct.twoSiteBasicSupportProjection_idempotent

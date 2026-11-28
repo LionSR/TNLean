@@ -18,6 +18,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- The first-product equation for the boundary-crossing window beginning at
 \(M\) remains true after right
 multiplication by any length-\(L_0\) word:
@@ -25,7 +26,7 @@ multiplication by any length-\(L_0\) word:
   Y_\rho A^j A^\sigma =
   Y_{\tau^+_\eta(\mu)} A^j A^\sigma .
 \] -/
-theorem wrappedMiddleBackground_first_products_eq_of_complement_eq_right_word
+theorem wrappedMiddleBackground_first_products_eq_of_complement_eq_right_word [Finite α]
     {A : MPTensor α (Fin D)} {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
     {ψ : NSiteSpace α (M + 1)} (η : α)
@@ -43,18 +44,21 @@ theorem wrappedMiddleBackground_first_products_eq_of_complement_eq_right_word
     ∀ (j : α) (σ : Fin L₀ → α),
       Yρ * A j * Kraus.evalWord A (List.ofFn σ) =
         Yτ * A j * Kraus.evalWord A (List.ofFn σ) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   intro j σ
   exact congrArg (fun Y => Y * Kraus.evalWord A (List.ofFn σ))
     (wrappedMiddleBackground_first_products_eq_of_complement_eq
       (A := A) hInj hL₀ hM η μ ρ hρ hYρ hYτ j)
 
+omit [DecidableEq α] [Fintype α] in
 /-- The first-product equation for the second boundary-crossing window remains
 true after right multiplication by any length-\(L_0\) word:
 \[
   Y_\rho A^j A^\sigma =
   Y_{\tau^-_\eta(\mu)} A^j A^\sigma .
 \] -/
-theorem mirrorMiddleBackground_first_products_eq_of_complement_eq_right_word
+theorem mirrorMiddleBackground_first_products_eq_of_complement_eq_right_word [Finite α]
     {A : MPTensor α (Fin D)} {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
     {ψ : NSiteSpace α (M + 1)} (η : α)
@@ -72,11 +76,14 @@ theorem mirrorMiddleBackground_first_products_eq_of_complement_eq_right_word
     ∀ (j : α) (σ : Fin L₀ → α),
       Yρ * A j * Kraus.evalWord A (List.ofFn σ) =
         Yτ * A j * Kraus.evalWord A (List.ofFn σ) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   intro j σ
   exact congrArg (fun Y => Y * Kraus.evalWord A (List.ofFn σ))
     (mirrorMiddleBackground_first_products_eq_of_complement_eq
       (A := A) hInj hL₀ hM η μ ρ hρ hYρ hYτ j)
 
+omit [DecidableEq α] [Fintype α] in
 /-- The fixed-boundary-condition product equation remains true after right
 multiplication by an arbitrary matrix:
 \[
@@ -84,7 +91,7 @@ multiplication by an arbitrary matrix:
   =
   A^{\rho_1}\cdots A^{\rho_{L_0-1}}Y_M(\rho)R .
 \] -/
-theorem closure_property_boundary_condition_product_of_window_witnesses_mul_right
+theorem closure_property_boundary_condition_product_of_window_witnesses_mul_right [Finite α]
     {A : MPTensor α (Fin D)} {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
     {ψ : NSiteSpace α (M + 1)}
@@ -99,10 +106,13 @@ theorem closure_property_boundary_condition_product_of_window_witnesses_mul_righ
           ρ ⟨M + 1 - L₀ + r.val, by omega⟩)) * R =
       Kraus.evalWord A (List.ofFn (fun r : Fin (L₀ - 1) => ρ ⟨r.val + 1, by omega⟩)) *
         YAt ⟨M, by omega⟩ ρ * R := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   exact congrArg (fun Y => Y * R)
     (closure_property_boundary_condition_product_of_window_witnesses
       (A := A) hInj hL₀ hM YAt hYAt ρ)
 
+omit [DecidableEq α] [Fintype α] in
 /-- Adjacent-window transport followed by the one-sided equation at the window
 beginning at \(M\).
 
@@ -119,7 +129,7 @@ at \(M\), for
 transport identity supplied by the adjacent-window argument; for
 \(\rho=\tau^-_\eta(\mu)\) it is distinct from the remaining padded identity
 in the periodic-boundary comparison. -/
-theorem closure_property_boundary_condition_transport_wrapped_product_of_groundSpaceMap
+theorem closure_property_boundary_condition_transport_wrapped_product_of_groundSpaceMap [Finite α]
     {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
     {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
@@ -136,6 +146,8 @@ theorem closure_property_boundary_condition_transport_wrapped_product_of_groundS
       Kraus.evalWord A (List.ofFn (fun r : Fin (L₀ - 1) => ρ ⟨r.val + 1, by omega⟩)) *
         (Kraus.evalWord A (List.ofFn (fun k : Fin (M + 1 - (L₀ + 1)) =>
           ρ ⟨k.val + L₀, by omega⟩)) * A j * X) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have htransport :=
     closure_property_boundary_condition_product_of_window_witnesses_mul_right
       (A := A) hInj hL₀ hM YAt hYAt ρ (A j)

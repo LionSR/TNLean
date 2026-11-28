@@ -333,16 +333,18 @@ theorem HasOverlappingTwoSiteCommutation.commute_complement_lifts [Finite α]
   rw [leftPairLift_one_sub, rightPairLift_one_sub]
   noncomm_ring [h.commute_lifts]
 
+omit [DecidableEq α] [Fintype α] in
 /-- The complementary projectors \(P_{AX}=1-Q_{AX}\) and \(P_{XB}=1-Q_{XB}\)
 of arXiv:1606.00608, Appendix D.2, satisfy the same
 idempotent-and-commutation condition. -/
-theorem HasOverlappingTwoSiteCommutation.complement
+theorem HasOverlappingTwoSiteCommutation.complement [Finite α]
     {QAX QXB : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2}
     (h : HasOverlappingTwoSiteCommutation QAX QXB) :
-    HasOverlappingTwoSiteCommutation (1 - QAX) (1 - QXB) where
-  left_idempotent := h.left_complement_idempotent
-  right_idempotent := h.right_complement_idempotent
-  commute_lifts := h.commute_complement_lifts
+    HasOverlappingTwoSiteCommutation (1 - QAX) (1 - QXB) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
+  exact ⟨h.left_complement_idempotent, h.right_complement_idempotent,
+    h.commute_complement_lifts⟩
 
 /-- If the canonical two-site parent interaction satisfies the overlapping
 two-site commutation predicate on the \(AX\) and \(XB\) faces, then the first two

@@ -163,7 +163,8 @@ theorem ker_hamiltonian_parentRingInteraction_blockMixedTensor
     LinearMap.ker (Matrix.toEuclideanLin
       (parentRingInteraction (blockMixedTensor A₀ A₁ γ) 2 N).hamiltonian) =
       (bntMPSVectorSpan (blockMixedInterpolation A₀ A₁ γ) N).map
-        (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin (blockMixedPhysicalDim D₀ D₁)) N)).symm.toLinearMap := by
+        (WithLp.linearEquiv 2 ℂ
+            (NSiteSpace (Fin (blockMixedPhysicalDim D₀ D₁)) N)).symm.toLinearMap := by
   have := neZero_blockMixedPhysicalDim (D₀ := D₀) (D₁ := D₁)
   have := neZero_blockMixedBond (D₀ := D₀) (D₁ := D₁)
   rw [← range_blockPeriodicMpvMapES]

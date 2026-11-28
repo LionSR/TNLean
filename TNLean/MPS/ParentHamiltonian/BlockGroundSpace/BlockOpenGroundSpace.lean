@@ -169,7 +169,8 @@ open scoped ComplexOrder
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α] [∀ j, NeZero (dim j)]
+variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
+    [∀ j, NeZero (dim j)]
 
 /-- Every sufficiently long interaction gives the full boundary-condition space as the kernel of
 the Hamiltonian of the parent interaction on the open chain for a direct sum of inequivalent
@@ -203,7 +204,8 @@ open scoped ComplexOrder
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α] [∀ j, NeZero (dim j)]
+variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
+    [∀ j, NeZero (dim j)]
 
 /-- The kernel of the Hamiltonian of the parent interaction on the open chain of a primitive
 block sum equals its boundary space at the printed PGVWC07 interaction threshold. The common

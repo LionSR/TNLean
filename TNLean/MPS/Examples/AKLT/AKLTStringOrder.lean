@@ -162,7 +162,8 @@ private theorem akltBlocked_adjoint_fixes_maximallyMixed :
     Kraus.transferMap (fun i => (akltBlocked i)ᴴ) ((1 / 2 : ℂ) • 1) = (1 / 2 : ℂ) • 1 := by
   classical
   have hleft : ∑ i, (akltBlocked i)ᴴ * akltBlocked i = 1 := by
-    simpa only [akltBlocked, Kraus.IsTP] using (Kraus.isTP_reindexPhysical_iff (Kraus.decodeBlockEquiv _ _) _).2
+    simpa only [akltBlocked, Kraus.IsTP] using
+        (Kraus.isTP_reindexPhysical_iff (Kraus.decodeBlockEquiv _ _) _).2
       (Kraus.IsTP.block (A := akltTensor) aklt_sum_conjTranspose_mul 2)
   rw [Kraus.transferMap_apply]
   simp only [Matrix.conjTranspose_conjTranspose, Matrix.mul_smul, Matrix.smul_mul,
@@ -262,7 +263,8 @@ theorem akltBlocked_even_finrank_eigenspace {Λ : Matrix (Fin 2) (Fin 2) ℂ}
         (1 : ℂ) • ((akltProjRep.X g : Matrix (Fin 2) (Fin 2) ℂ) * akltBlocked I *
           (((akltProjRep.X g)⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ)) := by
     rw [one_smul]
-    exact congrFun (twistedTensor_akltBlocked g) I |>.trans <| twistedTensor_block_eq_gauge (fun i =>
+    exact congrFun (twistedTensor_akltBlocked g) I |>.trans <| twistedTensor_block_eq_gauge
+        (fun i =>
       by simpa using eq_one_smul_conj_of_intertwine _ (akltTensor_twist_intertwine g i)) 2 _
   exact even_finrank_eigenspace_of_anticommuting_gauges akltBlocked_isInjective
     akltBlocked_transferMap_one hΛpos hΛfix (akltBlockedZ2Z2Action_unitary _)

@@ -34,7 +34,8 @@ open scoped ComplexOrder
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α] [∀ j, NeZero (dim j)]
+variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
+    [∀ j, NeZero (dim j)]
 
 /-- A supplied simultaneous injectivity length gives a positive open-chain
 gap at every range \(R\geq S+1\), uniformly over lengths \(pM\) for some

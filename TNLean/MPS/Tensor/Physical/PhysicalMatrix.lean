@@ -62,7 +62,8 @@ omit [Fintype α] in
 
 omit [Fintype α] in
 /-- A tensor is determined by its physical matrix. -/
-lemma physicalMatrix_injective [Finite α] : Function.Injective (physicalMatrix (α := α) (D := D)) := by
+lemma physicalMatrix_injective [Finite α] : Function.Injective (physicalMatrix (α := α) (D := D)) :=
+    by
   have : Fintype α := Fintype.ofFinite α
   exact fun A B h => by rw [← ofPhysicalMatrix_physicalMatrix A, h, ofPhysicalMatrix_physicalMatrix]
 

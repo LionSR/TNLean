@@ -243,7 +243,8 @@ For \(N \ge 3\) the sites \(i, i+1, i+2\) are distinct and this is the Pauli
 string \(\sigma^z_i\sigma^x_{i+1}\sigma^z_{i+2}\); every result below assumes
 \(N \ge 3\). On one site the coordinate formula is \(\sigma^x\), not
 \(\sigma^z\sigma^x\sigma^z = -\sigma^x\). -/
-def clusterChainStabilizer {N : ℕ} (i : Fin N) : NSiteSpace (Fin 2) N →ₗ[ℂ] NSiteSpace (Fin 2) N where
+def clusterChainStabilizer {N : ℕ} (i : Fin N) : NSiteSpace (Fin 2) N →ₗ[ℂ] NSiteSpace
+    (Fin 2) N where
   toFun ψ σ :=
     (-1 : ℂ) ^ ((σ i).val + (σ (cyclicForwardSite i 2)).val) *
       ψ (Function.update σ (cyclicForwardSite i 1) (σ (cyclicForwardSite i 1) + 1))

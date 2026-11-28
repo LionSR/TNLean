@@ -162,7 +162,8 @@ namespace MPSTensor
 dimension, without primitivity or a transfer gap. This controls the weighted
 subleading blocks in PGVWC07, arXiv:quant-ph/0608197, Theorem 6, lines 970–993. -/
 theorem norm_mpvState_le_bondDimension_of_unital
-    {α : Type*} [Fintype α] {D : ℕ} [NeZero D] (A : MPTensor α (Fin D)) (hUnital : Kraus.IsUnital A) (N : ℕ) :
+    {α : Type*} [Fintype α] {D : ℕ} [NeZero D] (A : MPTensor α (Fin D)) (hUnital : Kraus.IsUnital A)
+        (N : ℕ) :
     ‖mpvState A N‖ ≤ D := by
   have hOne : Kraus.transferMap A 1 = 1 := Kraus.map_one_of_isUnital A hUnital
   have hSpec : ∀ z ∈ spectrum ℂ (Kraus.transferMap A), ‖z‖ ≤ 1 := by

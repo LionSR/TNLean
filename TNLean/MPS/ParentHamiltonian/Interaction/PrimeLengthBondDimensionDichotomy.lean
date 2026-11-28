@@ -252,7 +252,8 @@ theorem exists_uniform_bond_on_cyclic_ground_sector
       exact Fin.elim0 (σ ⟨0, hM⟩)
     obtain ⟨C, hC⟩ := exists_mpvState_eq_of_cyclic_invariant hM ψ hψ hTI
     have hCK : M * Fintype.card α ^ (M / 2) ≤ K := by
-      have hpow : Fintype.card α ^ (M / 2) ≤ Fintype.card α ^ M₀ := Nat.pow_le_pow_right hd (by omega)
+      have hpow : Fintype.card α ^ (M / 2) ≤ Fintype.card α ^ M₀ := Nat.pow_le_pow_right hd
+          (by omega)
       have hmul := Nat.mul_le_mul (show M ≤ M₀ by omega) hpow
       dsimp [K]
       omega

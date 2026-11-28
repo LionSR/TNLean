@@ -64,7 +64,8 @@ namespace MPSTensor
 
 /-- The shifted and rescaled three-site term \(\tfrac43(h+\tfrac38)\). -/
 local notation "𝐐" => ((4 / 3 : ℂ) •
-  (majumdarGhoshTerm + (3 / 8 : ℂ) • (LinearMap.id : NSiteSpace (Fin 2) 3 →ₗ[ℂ] NSiteSpace (Fin 2) 3)))
+  (majumdarGhoshTerm + (3 / 8 : ℂ) •
+      (LinearMap.id : NSiteSpace (Fin 2) 3 →ₗ[ℂ] NSiteSpace (Fin 2) 3)))
 
 /-- The shifted and rescaled three-site term \(\tfrac43(h+\tfrac38)\) acts as one
 third of the sum of the three transpositions of the sites. -/

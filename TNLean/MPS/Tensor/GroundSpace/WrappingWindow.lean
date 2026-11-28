@@ -79,6 +79,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 private theorem fin_cons_mk_succ {L : ℕ} (i : α) (σ : Fin L → α)
     (k : Fin L) (h : k.val + 1 < L + 1) :
     (Fin.cons (n := L) (α := fun _ => α) i σ) ⟨k.val + 1, h⟩ = σ k := by
@@ -94,6 +95,7 @@ with the last window site, then runs through the complement, then finishes with
 the remaining \(L - 1\) window sites.  This yields the factorization needed for
 the second block-injective extraction. -/
 
+omit [DecidableEq α] [Fintype α] in
 /-- At the second boundary-crossing position \(N - L + 1\), site \(0\) carries
 the final window entry \(\sigma_w(L-1)\). -/
 private theorem cyclicCfg_mirror_zero_eq {N L : ℕ} (hN : 2 ≤ N) (hLN : L ≤ N) (hL : 1 < L)
@@ -112,6 +114,7 @@ private theorem cyclicCfg_mirror_zero_eq {N L : ℕ} (hN : 2 ≤ N) (hLN : L ≤
   ext
   exact hoffset
 
+omit [DecidableEq α] [Fintype α] in
 /-- At the second boundary-crossing position \(N - L + 1\), the complement sites
 \(1,\ldots,N-L\) keep their \(\tau\) values. -/
 private theorem cyclicCfg_mirror_complement_site {N L : ℕ}
@@ -126,6 +129,7 @@ private theorem cyclicCfg_mirror_complement_site {N L : ℕ}
     rw [this, Nat.mod_eq_of_lt (by omega)]
   rw [dite_eq_right (show ¬((k + N - (N - L + 1)) % N < L) by rw [hoffset]; omega)]
 
+omit [DecidableEq α] [Fintype α] in
 /-- At the second boundary-crossing position \(N - L + 1\), the final \(L - 1\)
 physical sites carry the first \(L - 1\) entries of the window. -/
 private theorem cyclicCfg_mirror_window_site {N L : ℕ}
@@ -143,10 +147,11 @@ private theorem cyclicCfg_mirror_window_site {N L : ℕ}
   rw [dite_eq_left (show (N - L + 1 + k + N - (N - L + 1)) % N < L by rw [hoffset]; omega)]
   congr 1; ext; simp [hoffset]
 
+omit [DecidableEq α] [Fintype α] in
 /-- At the second boundary-crossing position \(N - L + 1\), the cyclic word factors as
 the final window letter, then the complement word, then the remaining
 \((L - 1)\)-site window head. -/
-private theorem evalWord_cyclicCfg_cons {A : MPTensor α (Fin D)}
+private theorem evalWord_cyclicCfg_cons [Finite α] {A : MPTensor α (Fin D)}
     {M L : ℕ} (hM : 1 ≤ M) (hLN : L ≤ M + 1) (hL : 1 < L)
     (σ_w : Fin L → α) (τ : Fin (M + 1) → α) :
     Kraus.evalWord A (List.ofFn (cyclicCfg (by omega : 0 < M + 1) L
@@ -155,6 +160,8 @@ private theorem evalWord_cyclicCfg_cons {A : MPTensor α (Fin D)}
       Kraus.evalWord A (List.ofFn (fun k : Fin (M + 1 - L) => τ ⟨k.val + 1, by omega⟩)) *
       Kraus.evalWord A (List.ofFn (fun k : Fin (L - 1) =>
         σ_w ⟨k.val, Nat.lt_trans k.isLt (by omega)⟩)) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   let cfg : Fin (M + 1) → α :=
     cyclicCfg (by omega : 0 < M + 1) L ⟨M + 1 - L + 1, by omega⟩ σ_w τ
   let comp : Fin (M + 1 - L) → α := fun k => τ ⟨k.val + 1, by omega⟩
@@ -198,7 +205,8 @@ Use \(\operatorname{tr}(P \cdot Q) = \operatorname{tr}(Q \cdot P)\) to rotate
 across the periodic boundary,
 then extract a matrix equation via `groundSpaceMap_injective`. -/
 
-private theorem wrapping_window_matEq {A : MPTensor α (Fin D)} [NeZero D]
+omit [DecidableEq α] [Fintype α] in
+private theorem wrapping_window_matEq [Finite α] {A : MPTensor α (Fin D)} [NeZero D]
     (hA : Kraus.IsInjective A) {L : ℕ} (hL : 1 < L) {M : ℕ} (hM : 1 ≤ M) (hLN : L ≤ M + 1)
     {X : Matrix (Fin D) (Fin D) ℂ}
     (Y : (Fin (M + 1) → α) → Matrix (Fin D) (Fin D) ℂ)
@@ -210,6 +218,7 @@ private theorem wrapping_window_matEq {A : MPTensor α (Fin D)} [NeZero D]
         Kraus.evalWord A (List.ofFn (fun k : Fin (M + 1 - L) =>
           τ ⟨k.val + L - 1, by omega⟩)) =
       Kraus.evalWord A (List.ofFn σ_tail) * Y τ := by
+  have : Fintype α := Fintype.ofFinite α
   -- Trace rotation FIRST (before mkσ to avoid whnf blowup)
   have hTraceRot : ∀ (σ_w : Fin L → α) (τ : Fin (M + 1) → α),
       Matrix.trace (A (σ_w ⟨0, by omega⟩) * X *
@@ -271,11 +280,12 @@ private theorem wrapping_window_matEq {A : MPTensor α (Fin D)} [NeZero D]
       Matrix.mul_assoc (A (σ₁ 0))] at key
   exact key
 
+omit [DecidableEq α] [Fintype α] in
 /-- Block injectivity strips the cyclic-window tail block at the boundary and
 yields the one-sided compatibility \(C_τ A_j X = Y_τ A_j\). The
 complementary second cyclic-window comparison is the remaining local step
 needed for the two-sided relation. -/
-theorem wrapping_window_compatibility_of_isNBlkInjective
+theorem wrapping_window_compatibility_of_isNBlkInjective [Finite α]
     {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
     {X : Matrix (Fin D) (Fin D) ℂ}
@@ -287,6 +297,8 @@ theorem wrapping_window_compatibility_of_isNBlkInjective
       Kraus.evalWord A (List.ofFn (fun k : Fin (M + 1 - (L₀ + 1)) =>
         τ ⟨k.val + L₀, by omega⟩)) * A j * X =
       Y τ * A j := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have hM1 : 1 ≤ M := by omega
   have hL : 1 < L₀ + 1 := by omega
   intro j τ
@@ -320,10 +332,11 @@ theorem wrapping_window_compatibility_of_isNBlkInjective
         (Kraus.evalWord A (List.ofFn σ_tail) * (Y τ * A j)) := by
           simp [Matrix.mul_assoc]
 
+omit [DecidableEq α] [Fintype α] in
 /-- The second cyclic position used in the closure property exposes the
 compatibility \(X A_j C_τ = A_j Y_τ\) after block-injective cancellation of the
 trailing \(L₀\)-site block. -/
-theorem wrapping_window_mirror_compatibility_of_isNBlkInjective
+theorem wrapping_window_mirror_compatibility_of_isNBlkInjective [Finite α]
     {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
     {X : Matrix (Fin D) (Fin D) ℂ}
@@ -335,6 +348,8 @@ theorem wrapping_window_mirror_compatibility_of_isNBlkInjective
       X * A j * Kraus.evalWord A (List.ofFn (fun k : Fin (M + 1 - (L₀ + 1)) =>
         τ ⟨k.val + 1, by omega⟩)) =
       A j * Y τ := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   intro j τ
   apply groundSpaceMap_injective_of_isNBlkInjective hInj
   ext σ_head
@@ -435,6 +450,7 @@ def mirrorMiddleBackground (L₀ N : ℕ) (η : α)
     else
       η
 
+omit [DecidableEq α] [Fintype α] in
 /-- Extracting the wrapped complement from `wrappedMiddleBackground` returns the
 prescribed word on the complementary sites. -/
 theorem wrappedMiddleBackground_complement (L₀ N : ℕ) (η : α)
@@ -449,6 +465,7 @@ theorem wrappedMiddleBackground_complement (L₀ N : ℕ) (η : α)
     simp
   · constructor <;> omega
 
+omit [DecidableEq α] [Fintype α] in
 /-- Extracting the mirror complement from `mirrorMiddleBackground` returns the
 prescribed word on the complementary sites. -/
 theorem mirrorMiddleBackground_complement (L₀ N : ℕ) (η : α)
@@ -461,6 +478,7 @@ theorem mirrorMiddleBackground_complement (L₀ N : ℕ) (η : α)
   · congr 1
   · constructor <;> omega
 
+omit [DecidableEq α] [Fintype α] in
 /-- Reindexed cyclic-window identities give the two equations with one matrix
 \(Y_\mu\).
 
@@ -475,7 +493,7 @@ The boundary-crossing comparison
   Y^+_{\tau^+_\eta(\mu)} = Y^-_{\tau^-_\eta(\mu)}
 \]
 therefore gives the two identities with the same matrix \(Y_\mu\). -/
-theorem two_sided_middle_compatibility_of_wrapped_witness_comparison
+theorem two_sided_middle_compatibility_of_wrapped_witness_comparison [Finite α]
     {A : MPTensor α (Fin D)} {L₀ N : ℕ} (η : α)
     {X : Matrix (Fin D) (Fin D) ℂ}
     (Ywrap Ymirror : (Fin N → α) → Matrix (Fin D) (Fin D) ℂ)
@@ -493,6 +511,8 @@ theorem two_sided_middle_compatibility_of_wrapped_witness_comparison
         Kraus.evalWord A (List.ofFn μ) * A j * X = Y μ * A j) ∧
       (∀ (j : α) (μ : Fin (N - (L₀ + 1)) → α),
         X * A j * Kraus.evalWord A (List.ofFn μ) = A j * Y μ) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   refine ⟨fun μ => Ywrap (wrappedMiddleBackground L₀ N η μ), ?_, ?_⟩
   · intro j μ
     have h := hWrap j (wrappedMiddleBackground L₀ N η μ)
@@ -502,6 +522,7 @@ theorem two_sided_middle_compatibility_of_wrapped_witness_comparison
     have hCmp := hCompare μ
     simpa [mirrorMiddleBackground_complement, hCmp.symm] using h
 
+omit [DecidableEq α] [Fintype α] in
 /-- Two one-sided identities with the same matrix \(Y_\mu\) force \(X\) to commute
 with every word obtained by adjoining one physical letter on each side.
 
@@ -541,6 +562,7 @@ theorem commutes_words_of_two_sided_middle_compatibility
     _ = (A a * (Kraus.evalWord A (List.ofFn μ) * A b)) * X := by
             simp [Matrix.mul_assoc]
 
+omit [DecidableEq α] [Fintype α] in
 /-- If \(X\) commutes with all words of a fixed length \(m\), then it commutes
 with all words whose length is any multiple of \(m\).
 
@@ -603,18 +625,21 @@ theorem commutes_words_mul_of_commutes_words {A : MPTensor α (Fin D)}
 
 Extend from the boundary-crossing equation to full commutation via spanning. -/
 
+omit [DecidableEq α] [Fintype α] in
 /-- If a boundary matrix commutes with all words of some length \(m ≥ L₀\), then
 block injectivity forces it to commute with every generator. -/
-theorem boundary_matrix_commutes_of_isNBlkInjective_of_long_word_commutes
+theorem boundary_matrix_commutes_of_isNBlkInjective_of_long_word_commutes [Finite α]
     {A : MPTensor α (Fin D)} {L₀ m : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     (hm : L₀ ≤ m) {X : Matrix (Fin D) (Fin D) ℂ}
     (hComm : ∀ ω : Fin m → α,
       X * Kraus.evalWord A (List.ofFn ω) = Kraus.evalWord A (List.ofFn ω) * X) :
     ∀ j : α, X * A j = A j * X := by
+  have : Fintype α := Fintype.ofFinite α
   intro j
   exact commutes_all_of_commutes_long_words_of_isNBlkInjective
     (A := A) hInj hL₀ hm hComm (A j)
 
+omit [DecidableEq α] [Fintype α] in
 /-- If left multiplication by \(Z\) annihilates every word product of length \(k\),
 and words of some longer length \(n\) span the full matrix algebra, then \(Z = 0\).
 
@@ -658,22 +683,26 @@ theorem eq_zero_of_mul_evalWord_eq_zero_of_wordSpan_eq_top
     hzero_span 1 (htop ▸ Submodule.mem_top)
   simpa using h1
 
+omit [DecidableEq α] [Fintype α] in
 /-- Block-injective padding variant of
 `eq_zero_of_mul_evalWord_eq_zero_of_wordSpan_eq_top`.
 
 If \(A\) is \(L₀\)-block-injective, then every positive multiple of \(L₀\) has full
 word span. Hence a zero-product relation at length \(k\) already forces \(Z = 0\)
 as soon as \(k\) is bounded by such a multiple. -/
-theorem eq_zero_of_mul_evalWord_eq_zero_of_isNBlkInjective_of_le_mul
+theorem eq_zero_of_mul_evalWord_eq_zero_of_isNBlkInjective_of_le_mul [Finite α]
     {A : MPTensor α (Fin D)} {L₀ k q : ℕ} (hInj : Kraus.IsNBlkInjective A L₀)
     (hq : 1 ≤ q) (hkq : k ≤ q * L₀) {Z : Matrix (Fin D) (Fin D) ℂ}
     (hzero : ∀ σ : Fin k → α, Z * Kraus.evalWord A (List.ofFn σ) = 0) :
-    Z = 0 :=
-  eq_zero_of_mul_evalWord_eq_zero_of_wordSpan_eq_top
-    (A := A) (k := k) (n := q * L₀)
-    (Kraus.wordSpan_top_of_mul A hInj q hq)
-    hkq hzero
+    Z = 0 := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
+  exact eq_zero_of_mul_evalWord_eq_zero_of_wordSpan_eq_top
+      (A := A) (k := k) (n := q * L₀)
+      (Kraus.wordSpan_top_of_mul A hInj q hq)
+      hkq hzero
 
+omit [DecidableEq α] [Fintype α] in
 /-- A right boundary witness is unique once its products with all one-site
 tensors are fixed.
 
@@ -681,11 +710,13 @@ This is the one-sided uniqueness consequence of block injectivity used in the
 periodic-boundary comparison: a positive block-injective word span turns
 equality after multiplying by each one-site tensor into equality of the
 boundary matrices. -/
-theorem right_witness_unique_of_isNBlkInjective
+theorem right_witness_unique_of_isNBlkInjective [Finite α]
     {A : MPTensor α (Fin D)} {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     {Y₁ Y₂ : Matrix (Fin D) (Fin D) ℂ}
     (hY : ∀ j : α, Y₁ * A j = Y₂ * A j) :
     Y₁ = Y₂ := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have hzero : ∀ σ : Fin 1 → α, (Y₁ - Y₂) * Kraus.evalWord A (List.ofFn σ) = 0 := by
     intro σ
     have heval : Kraus.evalWord A (List.ofFn σ) = A (σ 0) := by
@@ -696,6 +727,7 @@ theorem right_witness_unique_of_isNBlkInjective
       (A := A) (L₀ := L₀) (k := 1) (q := 1) hInj (by omega) (by omega) hzero
   exact sub_eq_zero.mp hsub
 
+omit [DecidableEq α] [Fintype α] in
 /-- A left boundary witness is unique once all one-site tensors have the same
 products with it. -/
 theorem left_witness_unique_of_isNBlkInjective
@@ -745,19 +777,22 @@ theorem left_witness_unique_of_isNBlkInjective
         f (1 : Matrix (Fin D) (Fin D) ℂ)) hmul
   simpa using h1
 
+omit [DecidableEq α] [Fintype α] in
 /-- If `groundSpaceMap A N X` lies in every cyclic window's ground space,
 then \(X\) commutes with all generators \(A_j\).
 
 The boundary-crossing local condition forces the boundary matrix into the center
 of the algebra generated by \(\{A_j\}\), giving the periodic-chain uniqueness
 step. -/
-theorem boundary_matrix_commutes {A : MPTensor α (Fin D)} [NeZero D]
+theorem boundary_matrix_commutes [Finite α] {A : MPTensor α (Fin D)} [NeZero D]
     (hA : Kraus.IsInjective A) {L N : ℕ} (hN : 2 ≤ N) (hL : 1 < L) (hLN : L ≤ N)
     {X : Matrix (Fin D) (Fin D) ℂ}
     (hψ : ∀ (i : Fin N) (τ : Fin N → α),
       cyclicRestrictₗ (by omega : 0 < N) L i τ (groundSpaceMap A N X) ∈
         groundSpace A L) :
     ∀ j : α, X * A j = A j * X := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
   have hM : 1 ≤ M := by omega
   have hN0 : 0 < M + 1 := by omega

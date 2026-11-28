@@ -63,7 +63,8 @@ theorem map_groundSpace_rotatePhysical_rectangular {α : Type*} [Fintype α] [De
 /-- The canonical parent of a physically embedded tensor is the complement
 of the isometric image of its boundary-space projection.
 Source context: arXiv:1010.3732, Section II.F.2, equation eq:1d-sym:jointsym. -/
-theorem toEuclideanLin_toMatrix'_parentInteraction_rotatePhysical_isometry {α : Type*} [Fintype α] [DecidableEq α] {m D : ℕ}
+theorem toEuclideanLin_toMatrix'_parentInteraction_rotatePhysical_isometry {α : Type*} [Fintype α]
+    [DecidableEq α] {m D : ℕ}
     (E : Matrix (Fin m) α ℂ) (hE : Eᴴ * E = 1)
     (A : MPTensor α (Fin D)) (L : ℕ) :
     let T := Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L => E)
@@ -103,7 +104,8 @@ theorem toEuclideanLin_toMatrix'_parentInteraction_rotatePhysical_isometry {α :
 /-- **The embedded canonical parent** consists of the transported parent and the projection
 onto unused physical states. Source context: arXiv:1010.3732, Section II.F.2,
 equation eq:1d-sym:jointsym. -/
-theorem parentInteraction_matrix_rotatePhysical_isometry {α : Type*} [Fintype α] [DecidableEq α] {m D : ℕ}
+theorem parentInteraction_matrix_rotatePhysical_isometry {α : Type*} [Fintype α] [DecidableEq α]
+    {m D : ℕ}
     (E : Matrix (Fin m) α ℂ) (hE : Eᴴ * E = 1)
     (A : MPTensor α (Fin D)) (L : ℕ) :
     let T := Matrix.piKronecker fun _ : Fin L => E

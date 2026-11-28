@@ -193,32 +193,31 @@ lines 434--451; Nachtergaele, arXiv:cond-mat/9410110, Section 3,
 lines 1504--1538. -/
 theorem IsPeriodic.exists_stepOrbit_residualGroundSpaceDecomposition {m : ℕ}
     {A : MPTensor α (Fin D)} (hA : IsPeriodic m A) (L : ℕ) (hL : 0 < L) :
-    let _ : NeZero m := by
+    let _ : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
+    ∃ (dim : Fin (m.gcd L) → ℕ)
+      (B : (a : Fin (m.gcd L)) → MPTensor (Fin L → α) (Fin (dim a)))
+      (V : (a : Fin (m.gcd L)) → Matrix (Fin D) (Fin (dim a)) ℂ),
+      (∀ a, 0 < dim a) ∧ (∑ a, dim a) = D ∧
+      (∀ a, IsLeftCanonical (B a)) ∧ (∀ a, (V a)ᴴ * V a = 1) ∧
+      (∑ a, V a * (V a)ᴴ) = 1 ∧
+      (∀ a i, Kraus.block A L i * V a = V a * B a i) ∧
+      (∀ a i, (V a)ᴴ * Kraus.block A L i = B a i * (V a)ᴴ) ∧
+      (∀ a, IsPeriodic (m / m.gcd L) (B a)) ∧
+      (∀ N r, ((groundSpace A (N * L + r)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
+        ⨆ a, (blockedResidualBoundaryMapES A L (B a) (V a) N r).range) := by
   classical
-  exact ⟨Nat.ne_of_gt hA.period_pos⟩
-      ∃ (dim : Fin (m.gcd L) → ℕ)
-        (B : (a : Fin (m.gcd L)) → MPTensor (Fin L → α) (Fin (dim a)))
-        (V : (a : Fin (m.gcd L)) → Matrix (Fin D) (Fin (dim a)) ℂ),
-        (∀ a, 0 < dim a) ∧ (∑ a, dim a) = D ∧
-        (∀ a, IsLeftCanonical (B a)) ∧ (∀ a, (V a)ᴴ * V a = 1) ∧
-        (∑ a, V a * (V a)ᴴ) = 1 ∧
-        (∀ a i, Kraus.block A L i * V a = V a * B a i) ∧
-        (∀ a i, (V a)ᴴ * Kraus.block A L i = B a i * (V a)ᴴ) ∧
-        (∀ a, IsPeriodic (m / m.gcd L) (B a)) ∧
-        (∀ N r, ((groundSpace A (N * L + r)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-          ⨆ a, (blockedResidualBoundaryMapES A L (B a) (V a) N r).range) := by
-    let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
-    obtain ⟨P, dim, B, V, _hproj, hsum, _hne, hshift, hdim, htotal, hcan,
-      hiso, hV, hC, hInt, _hGS, hPeriod⟩ := hA.exists_stepOrbit_groundSpaceDecomposition L hL
-    have hCoInt (a : Fin (m.gcd L)) (i : Fin L → α) :
-        (V a)ᴴ * Kraus.block A L i = B a i * (V a)ᴴ := by
-      rw [hC, Matrix.mul_assoc, Matrix.mul_assoc, hV,
-        ← stepOrbitProjection_mul_block P A hshift, ← hV,
-        ← Matrix.mul_assoc, ← Matrix.mul_assoc, hiso, Matrix.one_mul]
-    have hResolution : (∑ a, V a * (V a)ᴴ) = 1 := by
-      simp only [hV, sum_stepOrbitProjection, hsum]
-    refine ⟨dim, B, V, hdim, htotal, hcan, hiso, hResolution, hInt, hCoInt, hPeriod, ?_⟩
-    intro N r
-    exact map_groundSpace_eq_iSup_range_blockedResidualBoundaryMapES A B V hResolution hCoInt N r
+  let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
+  obtain ⟨P, dim, B, V, _hproj, hsum, _hne, hshift, hdim, htotal, hcan,
+    hiso, hV, hC, hInt, _hGS, hPeriod⟩ := hA.exists_stepOrbit_groundSpaceDecomposition L hL
+  have hCoInt (a : Fin (m.gcd L)) (i : Fin L → α) :
+      (V a)ᴴ * Kraus.block A L i = B a i * (V a)ᴴ := by
+    rw [hC, Matrix.mul_assoc, Matrix.mul_assoc, hV,
+      ← stepOrbitProjection_mul_block P A hshift, ← hV,
+      ← Matrix.mul_assoc, ← Matrix.mul_assoc, hiso, Matrix.one_mul]
+  have hResolution : (∑ a, V a * (V a)ᴴ) = 1 := by
+    simp only [hV, sum_stepOrbitProjection, hsum]
+  refine ⟨dim, B, V, hdim, htotal, hcan, hiso, hResolution, hInt, hCoInt, hPeriod, ?_⟩
+  intro N r
+  exact map_groundSpace_eq_iSup_range_blockedResidualBoundaryMapES A B V hResolution hCoInt N r
 
 end MPSTensor

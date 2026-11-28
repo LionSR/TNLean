@@ -54,7 +54,8 @@ theorem hetRepeatedBlocks_of_nonzeroProportionalMPV₂ {α : Type*} [Fintype α]
 
 /-- Periodic blocks in one matrix-product-vector phase class are repeated.
 Source: arXiv:1708.00029, `thm:bd`, lines 613–623. -/
-theorem MPVBlockPhaseEquiv.hetRepeatedBlocks_of_isSpectrallyPeriodic {α : Type*} [Fintype α] {D E m n : ℕ}
+theorem MPVBlockPhaseEquiv.hetRepeatedBlocks_of_isSpectrallyPeriodic {α : Type*} [Fintype α]
+    {D E m n : ℕ}
     {A : MPTensor α (Fin D)} {B : MPTensor α (Fin E)}
     (hA : IsSpectrallyPeriodic m A) (hB : IsSpectrallyPeriodic n B)
     (h : MPVBlockPhaseEquiv A B) : HetRepeatedBlocks A B := by
@@ -64,7 +65,8 @@ theorem MPVBlockPhaseEquiv.hetRepeatedBlocks_of_isSpectrallyPeriodic {α : Type*
 
 /-- Left-canonical periodic blocks have spectral radius one, as used in
 arXiv:1708.00029, lines 248–261 and 313–332. -/
-theorem IsPeriodic.isSpectrallyPeriodic {α : Type*} [Fintype α] {D m : ℕ} {A : MPTensor α (Fin D)} (hA : IsPeriodic m A) :
+theorem IsPeriodic.isSpectrallyPeriodic {α : Type*} [Fintype α] {D m : ℕ} {A : MPTensor α (Fin D)}
+    (hA : IsPeriodic m A) :
     IsSpectrallyPeriodic m A := by
   let : NeZero D := ⟨hA.bondDim_ne_zero⟩
   have hC := Kraus.isChannel_mapLM A hA.leftCanonical

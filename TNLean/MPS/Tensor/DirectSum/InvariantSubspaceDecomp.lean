@@ -558,7 +558,8 @@ omit [Fintype α] in
 If `A` admits an invariant orthogonal projection `P` (i.e. `(1-P) * A i * P = 0` for all `i`),
 then `A` is MPV-equivalent to an explicit `2`-block block-diagonal tensor.
 
-We return the two smaller tensors `A₁ : MPTensor α (Fin n)` and `A₂ : MPTensor α (Fin m)` together with the
+We return the two smaller tensors `A₁ : MPTensor α (Fin n)` and `A₂ : MPTensor α (Fin m)` together
+with the
 dimension split `n + m = D`.
 
 The MPV equivalence is stated using `SameMPV₂` to avoid type-cast overhead.

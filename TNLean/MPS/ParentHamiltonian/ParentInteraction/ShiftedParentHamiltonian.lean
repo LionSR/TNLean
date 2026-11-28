@@ -27,7 +27,8 @@ open scoped ComplexOrder
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {A : MPTensor α (Fin D)} {L N : ℕ} [NeZero N]
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {A : MPTensor α (Fin D)} {L N : ℕ}
+    [NeZero N]
   {H : NSiteSpace α N →ₗ[ℂ] NSiteSpace α N} {c s : ℂ}
 
 /-- If \(H+c=s\,H_{\mathrm{parent}}\) with \(s\ge0\), then \(H+c\), transported to the

@@ -97,7 +97,8 @@ theorem exists_matching_of_span
       ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h) (A j)) (C γ) := by
     intro j hlabj γ h hGPE
     have hwit : ∃ γ' : Γ, ∃ hd : dimRep j = DM γ',
-        GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) hd) (A j)) (C γ') := ⟨γ, h, hGPE⟩
+        GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) hd) (A j)) (C γ') :=
+            ⟨γ, h, hGPE⟩
     have hsome : lab j = some (Classical.choose hwit) := by
       simp only [hlab_def, dite_eq_left hwit]
     rw [hlabj] at hsome

@@ -67,7 +67,8 @@ theorem toEuclideanLin_translationInvariant_term_eq_zero_iff_sections (hRN : R �
     (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N) (ψ : MPVSpace α N) :
     haveI : NeZero N := NeZero.of_pos i.pos;
     Matrix.toEuclideanLin ((translationInvariant N h).term i) ψ = 0 ↔
-      ∀ τ : (Fin N → α), Matrix.toEuclideanLin h (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i
+      ∀ τ : (Fin N → α), Matrix.toEuclideanLin h
+          (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i
           τ) ψ) = 0 := by
   have : NeZero N := NeZero.of_pos i.pos
   constructor

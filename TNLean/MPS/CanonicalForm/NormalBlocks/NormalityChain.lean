@@ -301,7 +301,8 @@ length, since fixed-length injectivity persists at positive multiples.
 This is the common blocking of the normal blocks of a canonical form used in
 arXiv:1606.00608, lines 318--344. -/
 theorem exists_common_block_isInjective_of_isNormal
-    {α : Type*} [Finite α] {r : ℕ} {dim : Fin r → ℕ} {blocks : (k : Fin r) → MPTensor α (Fin (dim k))}
+    {α : Type*} [Finite α] {r : ℕ} {dim : Fin r → ℕ}
+        {blocks : (k : Fin r) → MPTensor α (Fin (dim k))}
     (hNormal : ∀ k, Kraus.IsNormal (blocks k)) :
     ∃ L : ℕ, 0 < L ∧
       ∀ k : Fin r,

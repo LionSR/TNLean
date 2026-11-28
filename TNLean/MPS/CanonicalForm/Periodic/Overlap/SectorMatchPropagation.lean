@@ -99,7 +99,8 @@ arXiv:1708.00029 lines 985--1002).  Given the single-site off-diagonal shift
 `P (k+1) * A i = A i * P k`, the projector-weighted trace at index `k+1` of the
 rotated word equals the projector-weighted trace at index `k` of the original
 word. -/
-private lemma trace_proj_evalWord_rotateCfg [Finite α] {L' m : ℕ} [NeZero m] (A : MPTensor α (Fin D))
+private lemma trace_proj_evalWord_rotateCfg [Finite α] {L' m : ℕ} [NeZero m]
+    (A : MPTensor α (Fin D))
     (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
     (hShift : ∀ (k : Fin m) (i : α), P (k + 1) * A i = A i * P k)
     (k : Fin m) (σ : Fin (L' + 1) → α) :
@@ -443,7 +444,8 @@ private lemma sectorGaugePhaseEquiv_succ_of_cyclicTransport
     exact one_ne_zero (tendsto_nhds_unique hNorm_succ hZeroNorm)
   refine ⟨hdim', ?_⟩
   -- With matched dimensions, the unit-modulus overlap yields a gauge-phase equivalence.
-  have hAcast_irr : Kraus.IsIrreducibleFamily (cast (congr_arg (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim')
+  have hAcast_irr : Kraus.IsIrreducibleFamily
+      (cast (congr_arg (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim')
       (blocksA (u + 1))) :=
     (isIrreducibleFamily_cast_dim hdim' (blocksA (u + 1))).mpr hIrrA_su
   have hAcast_norm : ∑ i : (Fin m → α),
@@ -457,7 +459,8 @@ private lemma sectorGaugePhaseEquiv_succ_of_cyclicTransport
     refine hNorm_succ.congr fun N => ?_
     rw [mpvOverlap_cast_dim_left hdim' (blocksA (u + 1)) (blocksB (v + 1)) N]
   exact gaugePhaseEquiv_of_overlap_norm_tendsto_one_of_irreducible_TP
-    (cast (congr_arg (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim') (blocksA (u + 1))) (blocksB (v + 1))
+    (cast (congr_arg (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim') (blocksA (u + 1)))
+        (blocksB (v + 1))
     hAcast_irr hIrrB_sv hAcast_norm (hB_blocks_lc (v + 1)) hNorm_succ_cast
 
 /-- One-step cyclic transport statement for sector matches.

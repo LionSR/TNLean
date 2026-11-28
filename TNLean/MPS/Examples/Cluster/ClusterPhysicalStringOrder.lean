@@ -218,7 +218,8 @@ lemma clusterStringRight_apply_decode (h : blockPhysDim 2 2 = 4) (i j : Fin 4) :
 Supporting calculation for arXiv:0802.0447, Example 2, lines 401–411. -/
 lemma clusterStringTwist_eq_blockKron (h : blockPhysDim 2 2 = 4) :
     clusterStringTwist = (blockKron 2 (-pauliX)).submatrix
-      (fun i ↦ decodeBlock 2 2 (Fin.cast h.symm i)) (fun i ↦ decodeBlock 2 2 (Fin.cast h.symm i)) := by
+      (fun i ↦ decodeBlock 2 2 (Fin.cast h.symm i)) (fun i ↦ decodeBlock 2 2 (Fin.cast h.symm i)) :=
+          by
   ext i j
   simp [blockKron, Matrix.submatrix_apply, Fin.prod_univ_two,
     clusterString_decodeBlock h i, clusterString_decodeBlock h j, clusterStringTwist]

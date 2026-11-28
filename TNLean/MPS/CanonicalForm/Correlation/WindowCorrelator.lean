@@ -56,6 +56,7 @@ noncomputable def appendObservable {L₁ L₂ : ℕ}
     Matrix (Fin (L₁ + L₂) → α) (Fin (L₁ + L₂) → α) ℂ :=
   Matrix.reindex (Fin.appendEquiv L₁ L₂) (Fin.appendEquiv L₁ L₂) (O₁ ⊗ₖ O₂)
 
+omit [DecidableEq α] [Fintype α] in
 /-- Matrix entries of a tensor product of block observables (arXiv:2307.01696,
 Supplemental Material, proof of Lemma 2). -/
 theorem appendObservable_apply {L₁ L₂ : ℕ}
@@ -67,16 +68,20 @@ theorem appendObservable_apply {L₁ L₂ : ℕ}
         O₂ (fun i ↦ τ (Fin.natAdd L₁ i)) (fun i ↦ σ (Fin.natAdd L₁ i)) := by
   simp [appendObservable, Matrix.kroneckerMap_apply]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Matrix entries of a tensor product of block observables at concatenated
 configurations (arXiv:2307.01696, Supplemental Material, proof of Lemma 2). -/
-theorem appendObservable_append {L₁ L₂ : ℕ}
+theorem appendObservable_append [Finite α] {L₁ L₂ : ℕ}
     (O₁ : Matrix (Fin L₁ → α) (Fin L₁ → α) ℂ)
     (O₂ : Matrix (Fin L₂ → α) (Fin L₂ → α) ℂ)
     (τ₁ σ₁ : Fin L₁ → α) (τ₂ σ₂ : Fin L₂ → α) :
     appendObservable O₁ O₂ (Fin.append τ₁ τ₂) (Fin.append σ₁ σ₂) =
       O₁ τ₁ σ₁ * O₂ τ₂ σ₂ := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   simp [appendObservable_apply]
 
+omit [DecidableEq α] in
 /-- Tensor products of block observables multiply factorwise. This is used for the
 correlators of arXiv:2307.01696, Supplemental Material, proof of Lemma 2. -/
 theorem appendObservable_mul {L₁ L₂ : ℕ}
@@ -87,6 +92,7 @@ theorem appendObservable_mul {L₁ L₂ : ℕ}
   simp only [appendObservable, Matrix.reindex_apply, Matrix.submatrix_mul_equiv,
     ← Matrix.mul_kronecker_mul]
 
+omit [Fintype α] in
 /-- The tensor product of identities is the identity (arXiv:2307.01696,
 Supplemental Material, proof of Lemma 2, `E_𝟙 = E_A^L`). -/
 @[simp] theorem appendObservable_one_one {L₁ L₂ : ℕ} :
@@ -94,6 +100,7 @@ Supplemental Material, proof of Lemma 2, `E_𝟙 = E_A^L`). -/
       (1 : Matrix (Fin L₂ → α) (Fin L₂ → α) ℂ) = 1 := by
   simp [appendObservable]
 
+omit [DecidableEq α] in
 /-- The inserted transfer map of a tensor product of block observables is the
 composition of the inserted transfer maps, `E_{O₁ ⊗ O₂} = E_{O₁} E_{O₂}`: the
 words of length `L₁ + L₂` are the concatenations of words of lengths `L₁` and

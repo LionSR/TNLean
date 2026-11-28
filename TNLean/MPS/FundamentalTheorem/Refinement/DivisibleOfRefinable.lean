@@ -698,7 +698,8 @@ private theorem refinementScalarCounterexample_refinable :
   apply isPRefinable_of_transferMap_eq_block refinementScalarCounterexample rootTensor
     (by norm_num)
   have hTensor : refinementScalarCounterexample =
-      Kraus.reindexPhysical (Equiv.ofUnique (Fin 1) (Fin 2 → Fin 1)) (Kraus.block rootTensor 2) := by
+      Kraus.reindexPhysical (Equiv.ofUnique (Fin 1) (Fin 2 → Fin 1)) (Kraus.block rootTensor 2) :=
+          by
     funext i
     have hw : Equiv.ofUnique (Fin 1) (Fin 2 → Fin 1) i = fun _ => (0 : Fin 1) :=
       Subsingleton.elim _ _

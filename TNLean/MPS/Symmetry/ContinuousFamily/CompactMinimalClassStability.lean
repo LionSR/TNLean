@@ -530,7 +530,8 @@ at an injective base tensor. The transfer bound and exact unitary covariance
 are supplied; no continuous choice of minimal tensors or densities is made. -/
 theorem eventually_cohomologousTo_of_continuousAt_bounded_unital_periodic_rays
     {T G : Type} [TopologicalSpace T] [FirstCountableTopology T] [Group G]
-    {α : Type*} [Fintype α] [DecidableEq α] {r M : ℕ} (D : T → ℕ) (hDPos : ∀ t, 0 < D t) (hDBound : ∀ t, D t ≤ M)
+    {α : Type*} [Fintype α] [DecidableEq α] {r M : ℕ} (D : T → ℕ) (hDPos : ∀ t, 0 < D t)
+        (hDBound : ∀ t, D t ≤ M)
     (A : ∀ t, MPTensor α (Fin (D t))) (hA : ∀ t, Kraus.IsIrreducibleFamily (A t))
     (hAU : ∀ t, Kraus.IsUnital (A t)) (t₀ : T) (hA₀ : Kraus.IsInjective (A t₀))
     (Q : T → MPTensor α (Fin r)) (hQ : ContinuousAt Q t₀)

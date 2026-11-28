@@ -92,7 +92,8 @@ private theorem pow_fixed_of_peripheral_roots {M : Type*} [AddCommGroup M] [Modu
 /-- Any vector fixed by a positive power of the adjoint transfer map is fixed
 by its m-th power. This is a spectral reduction in the prescribed-blocking argument
 of arXiv:1708.00029, Lemma 6. -/
-theorem IsPeriodic.adjoint_pow_fixed_of_pow_fixed {α : Type*} [Fintype α] {D m : ℕ} {A : MPTensor α (Fin D)}
+theorem IsPeriodic.adjoint_pow_fixed_of_pow_fixed {α : Type*} [Fintype α] {D m : ℕ}
+    {A : MPTensor α (Fin D)}
     (hA : IsPeriodic m A) {p : ℕ} (hp : 0 < p)
     {X : Matrix (Fin D) (Fin D) ℂ}
     (hX : (Kraus.transferMap (fun i => (A i)ᴴ) ^ p) X = X) :
@@ -109,7 +110,8 @@ theorem IsPeriodic.adjoint_pow_fixed_of_pow_fixed {α : Type*} [Fintype α] {D m
 /-- Positive powers have the same adjoint fixed space as the gcd of the power
 and the original period. Source: the periodic spectral structure used in
 arXiv:1708.00029, Lemma 6. -/
-theorem IsPeriodic.adjoint_pow_fixed_iff_gcd {α : Type*} [Fintype α] {D m : ℕ} {A : MPTensor α (Fin D)}
+theorem IsPeriodic.adjoint_pow_fixed_iff_gcd {α : Type*} [Fintype α] {D m : ℕ}
+    {A : MPTensor α (Fin D)}
     (hA : IsPeriodic m A) {p : ℕ} (hp : 0 < p)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     (Kraus.transferMap (fun i => (A i)ᴴ) ^ p) X = X ↔

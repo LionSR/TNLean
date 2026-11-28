@@ -82,7 +82,8 @@ theorem isSameExactMPSGappedPhase_of_oneSite_path
     rw [Matrix.conjTranspose_submatrix]
     exact (Matrix.submatrix_mul Eᴴ F r id c Function.bijective_id).symm
   refine ⟨1, zero_lt_one, m, U, 1, 1, by simp, by simp,
-    E₀.submatrix id (Equiv.funUnique (Fin 1) (Fin d₀)), E₁.submatrix id (Equiv.funUnique (Fin 1) (Fin d₁)),
+    E₀.submatrix id (Equiv.funUnique (Fin 1) (Fin d₀)), E₁.submatrix id
+        (Equiv.funUnique (Fin 1) (Fin d₁)),
     ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hGram, hE₀, Matrix.submatrix_one_equiv]
   · rw [hGram, hE₁, Matrix.submatrix_one_equiv]

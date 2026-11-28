@@ -66,36 +66,35 @@ theorem _root_.TNLean.MPS.ParentHamiltonian.physicalObservableTransfer_sandwich_
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ)
     {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ}
     (hℓ : Tendsto ℓ f atTop) (hr : Tendsto r f atTop) :
-    let Φ := by
-  classical
-  exact Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D) (Fin D) ℂ)
-      Tendsto (fun n => Φ ((Kraus.transferMap A) ^ ℓ n *
-        physicalObservableTransfer A k X * (Kraus.transferMap A) ^ r n)) f
-        (nhds (observableInsertionExpectation A ρ X •
-          Φ (fixedPointProj ρ hP.trace_ne_zero))) := by
     let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D) (Fin D) ℂ)
-    have hpow : Tendsto (fun n : ℕ => Φ ((Kraus.transferMap A) ^ n)) atTop
-        (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero))) :=
-      hP.transferMap_pow_tendsto_fixedPointProj
-    have hleft : Tendsto (fun n => Φ ((Kraus.transferMap A) ^ ℓ n)) f
-        (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero))) := hpow.comp hℓ
-    have hright : Tendsto (fun n => Φ ((Kraus.transferMap A) ^ r n)) f
-        (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero))) := hpow.comp hr
-    have hconst : Tendsto (fun _ : ι => Φ (physicalObservableTransfer A k X)) f
-        (nhds (Φ (physicalObservableTransfer A k X))) := tendsto_const_nhds
-    have hlim : Tendsto (fun n => Φ ((Kraus.transferMap A) ^ ℓ n) *
-        Φ (physicalObservableTransfer A k X) * Φ ((Kraus.transferMap A) ^ r n)) f
-        (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero) *
-          Φ (physicalObservableTransfer A k X) * Φ (fixedPointProj ρ hP.trace_ne_zero))) :=
-      (hleft.mul hconst).mul hright
-    have hlimit : Φ (fixedPointProj ρ hP.trace_ne_zero) *
-        Φ (physicalObservableTransfer A k X) * Φ (fixedPointProj ρ hP.trace_ne_zero) =
-        observableInsertionExpectation A ρ X • Φ (fixedPointProj ρ hP.trace_ne_zero) := by
-      rw [← map_mul, ← map_mul]
-      change Φ ((fixedPointProj ρ hP.trace_ne_zero).comp
-        ((physicalObservableTransfer A k X).comp (fixedPointProj ρ hP.trace_ne_zero))) = _
-      rw [fixedPointProj_physicalObservableTransfer_fixedPointProj, map_smul]
-    simpa only [map_mul, hlimit] using hlim
+    Tendsto (fun n => Φ ((Kraus.transferMap A) ^ ℓ n *
+      physicalObservableTransfer A k X * (Kraus.transferMap A) ^ r n)) f
+      (nhds (observableInsertionExpectation A ρ X •
+        Φ (fixedPointProj ρ hP.trace_ne_zero))) := by
+  classical
+  let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D) (Fin D) ℂ)
+  have hpow : Tendsto (fun n : ℕ => Φ ((Kraus.transferMap A) ^ n)) atTop
+      (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero))) :=
+    hP.transferMap_pow_tendsto_fixedPointProj
+  have hleft : Tendsto (fun n => Φ ((Kraus.transferMap A) ^ ℓ n)) f
+      (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero))) := hpow.comp hℓ
+  have hright : Tendsto (fun n => Φ ((Kraus.transferMap A) ^ r n)) f
+      (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero))) := hpow.comp hr
+  have hconst : Tendsto (fun _ : ι => Φ (physicalObservableTransfer A k X)) f
+      (nhds (Φ (physicalObservableTransfer A k X))) := tendsto_const_nhds
+  have hlim : Tendsto (fun n => Φ ((Kraus.transferMap A) ^ ℓ n) *
+      Φ (physicalObservableTransfer A k X) * Φ ((Kraus.transferMap A) ^ r n)) f
+      (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero) *
+        Φ (physicalObservableTransfer A k X) * Φ (fixedPointProj ρ hP.trace_ne_zero))) :=
+    (hleft.mul hconst).mul hright
+  have hlimit : Φ (fixedPointProj ρ hP.trace_ne_zero) *
+      Φ (physicalObservableTransfer A k X) * Φ (fixedPointProj ρ hP.trace_ne_zero) =
+      observableInsertionExpectation A ρ X • Φ (fixedPointProj ρ hP.trace_ne_zero) := by
+    rw [← map_mul, ← map_mul]
+    change Φ ((fixedPointProj ρ hP.trace_ne_zero).comp
+      ((physicalObservableTransfer A k X).comp (fixedPointProj ρ hP.trace_ne_zero))) = _
+    rw [fixedPointProj_physicalObservableTransfer_fixedPointProj, map_smul]
+  simpa only [map_mul, hlimit] using hlim
 
 /-- The boundary-map compression of a physical observable is exactly the Choi
 reshuffling of its insertion transfer map. Source: Nachtergaele,

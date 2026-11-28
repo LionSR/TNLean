@@ -119,7 +119,8 @@ def totalSpin (S : Fin 3 → Matrix (Fin d) (Fin d) ℂ) (α : Fin 3) :
 /-- The squared total spin \(\mathbf S^2=\sum_\alpha(S^\alpha)^2\) of a chain of
 \(N\) sites, with \(S^\alpha=\sum_jS^\alpha_j\). For the spin-\(s\) operators its
 eigenvalue on the states of total spin \(t\) is \(t(t+1)\). -/
-def totalSpinSq (S : Fin 3 → Matrix (Fin d) (Fin d) ℂ) : NSiteSpace (Fin d) N →ₗ[ℂ] NSiteSpace (Fin d) N :=
+def totalSpinSq (S : Fin 3 → Matrix (Fin d) (Fin d) ℂ) : NSiteSpace (Fin d) N →ₗ[ℂ] NSiteSpace
+    (Fin d) N :=
   ∑ α, totalSpin S α ∘ₗ totalSpin S α
 
 /-- The squared total spin is the Casimir value \(c\) per site plus the exchange of

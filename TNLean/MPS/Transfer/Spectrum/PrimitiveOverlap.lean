@@ -138,7 +138,8 @@ namespace MPSTensor
 This is a direct application of `mpvOverlap_tendsto_one_of_transfer_spectralRadius_compl_lt_one`
 from `PrimitiveOverlap.lean`, using the hypotheses recorded in the
 `Kraus.HasComplementaryFixedPointGap` structure. -/
-theorem _root_.Kraus.HasComplementaryFixedPointGap.overlap_tendsto_one {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
+theorem _root_.Kraus.HasComplementaryFixedPointGap.overlap_tendsto_one {α : Type*} [Fintype α]
+    {D : ℕ} [NeZero D]
     {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) :
     Tendsto (fun N ↦ mpvOverlap (α := α) A A N) atTop (nhds (1 : ℂ)) :=

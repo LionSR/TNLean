@@ -44,7 +44,8 @@ represented by unit-weight sector blocks, each of which is trace-preserving, has
 primitive transfer map, is tensor-irreducible, and has positive bond dimension.
 The later common-refinement or Wielandt/injectivity blocking length is deliberately
 not part of this predicate. -/
-def HasPrimitiveIrreducibleCyclicSectors {α : Type*} [Fintype α] {D : ℕ} (A : MPTensor α (Fin D)) : Prop :=
+def HasPrimitiveIrreducibleCyclicSectors {α : Type*} [Fintype α] {D : ℕ}
+    (A : MPTensor α (Fin D)) : Prop :=
   ∃ (m : ℕ), 0 < m ∧
   ∃ (dim : Fin m → ℕ) (blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k))),
     (∀ k, ∑ i : (Fin m → α), (blocks k i)ᴴ * blocks k i = 1) ∧

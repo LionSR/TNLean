@@ -188,7 +188,8 @@ theorem multiblock_localCommutator_gap_of_openInteraction_gap
 
 end FiniteFamily
 section BlockFamily
-variable {α : Type*} [Fintype α] [DecidableEq α] {b : ℕ} {D : Fin b → ℕ} [Nonempty α] [∀ i, NeZero (D i)]
+variable {α : Type*} [Fintype α] [DecidableEq α] {b : ℕ} {D : Fin b → ℕ} [Nonempty α]
+    [∀ i, NeZero (D i)]
 
 /-- Every positive parent interaction of a weighted multiblock tensor has one
 positive local commutator constant for all primitive sectors and all centered

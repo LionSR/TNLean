@@ -217,7 +217,8 @@ private theorem separateLinearMap_apply_commute
       rw [linearMap_apply_eq_sum]
 
 omit [Fintype α] in
-private theorem withLpMap_cyclicRestrictₗ_single_of_sameOutsideWindow [Finite α] {N : ℕ} (hN : 0 < N) {L : ℕ}
+private theorem withLpMap_cyclicRestrictₗ_single_of_sameOutsideWindow [Finite α] {N : ℕ}
+    (hN : 0 < N) {L : ℕ}
     (hLN : L ≤ N) (i : Fin N) (σ τ : (Fin N → α))
     (hστ : SameOutsideWindow (L := L) i σ τ) :
     LinearMap.withLpMap 2 (cyclicRestrictₗ hN L i τ) (EuclideanSpace.single σ (1 : ℂ)) =
@@ -245,7 +246,8 @@ private theorem withLpMap_cyclicRestrictₗ_single_of_sameOutsideWindow [Finite 
     simp [LinearMap.withLpMap, hneq, hω]
 
 omit [Fintype α] in
-private theorem withLpMap_cyclicRestrictₗ_single_of_not_sameOutsideWindow [Finite α] {N : ℕ} (hN : 0 < N) {L :
+private theorem withLpMap_cyclicRestrictₗ_single_of_not_sameOutsideWindow [Finite α] {N : ℕ}
+    (hN : 0 < N) {L :
     ℕ}
     (i : Fin N) (σ τ : (Fin N → α))
     (hστ : ¬ SameOutsideWindow (L := L) i σ τ) :
@@ -352,7 +354,7 @@ private theorem sameOutsideWindow_card {N : ℕ} {L : ℕ} (hLN : L ≤ N)
   calc
     Fintype.card {τ : (Fin N → α) // SameOutsideWindow (L := L) i σ τ}
         = Fintype.card (Fin L → α) := (Fintype.card_of_bijective (f := f) hf).symm
-    _ = Fintype.card α ^ L := by simp [Cfg]
+    _ = Fintype.card α ^ L := by simp
 
 omit [DecidableEq α] in
 /-- The cyclic average of the conjugates \(R_{i,\tau}^\dagger T R_{i,\tau}\) of an operator
@@ -379,7 +381,7 @@ theorem inv_smul_sum_adjoint_comp_withLpMap_cyclicRestrictₗ_apply {N L : ℕ} 
         withLpMap_cyclicRestrictₗ_eq_of_sameOutsideWindow (Fin.pos i) i hστ]
     · rw [ite_eq_right hστ, ite_eq_right hστ]
   have hne : (((Fintype.card α ^ L : ℕ) : ℂ)) ≠ 0 := by
-    have hcard : Fintype.card (Fin L → α) = Fintype.card α ^ L := by simp [Cfg]
+    have hcard : Fintype.card (Fin L → α) = Fintype.card α ^ L := by simp
     have : Fintype.card (Fin L → α) ≠ 0 := by
       let _ : Nonempty (Fin L → α) := ⟨extractWindow L i σ⟩
       exact Fintype.card_ne_zero
@@ -470,7 +472,8 @@ theorem toEuclideanLin_parentRingInteraction_term_apply (A : MPTensor α (Fin D)
   rfl
 
 private theorem withLpMap_cyclicRestrictₗ_toEuclideanLin_parentRingInteraction_term
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N) (i : Fin N) (τ : (Fin N → α)) (v : EuclideanSpace ℂ (Fin N → α)) :
+    (A : MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N) (i : Fin N) (τ : (Fin N → α))
+        (v : EuclideanSpace ℂ (Fin N → α)) :
     haveI : NeZero N := NeZero.of_pos i.pos;
     LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ)
         (Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v) =
@@ -498,7 +501,8 @@ theorem toEuclideanLin_parentRingInteraction_term_eq_zero_iff (A : MPTensor α (
     (hLN : L ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Fin N → α)) :
     haveI : NeZero N := NeZero.of_pos i.pos;
     Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v = 0 ↔
-      ∀ τ : (Fin N → α), LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ) v ∈ ((groundSpace A
+      ∀ τ : (Fin N → α), LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ) v ∈
+          ((groundSpace A
           L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
   have : NeZero N := NeZero.of_pos i.pos
   constructor

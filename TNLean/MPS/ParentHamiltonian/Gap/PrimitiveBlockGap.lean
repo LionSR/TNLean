@@ -32,7 +32,8 @@ open scoped Topology ComplexOrder
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α] [∀ j, NeZero (dim j)]
+variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
+    [∀ j, NeZero (dim j)]
 
 /-- Inequivalent normalized primitive blocks have a positive open-chain gap
 at range \(2p\), uniform over all chain lengths \(pM\) with \(M\geq2\).

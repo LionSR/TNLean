@@ -238,7 +238,8 @@ theorem aklt_finrank_openParent_ground_spinZero {N : ℕ} (hN : 2 ≤ N) :
       ((LinearMap.ker
           (Matrix.toEuclideanLin (parentChainInteraction akltTensor 2 N).hamiltonian)).map
         (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin 3) N)).toLinearMap ⊓
-          LinearMap.ker (totalSpinSq spinOneOperator) : Submodule ℂ (NSiteSpace (Fin 3) N)) = 1 := by
+          LinearMap.ker (totalSpinSq spinOneOperator) : Submodule ℂ (NSiteSpace (Fin 3) N)) = 1 :=
+              by
   rw [aklt_ker_hamiltonian_parentChainInteraction_two_eq_map_groundSpace hN,
     map_groundSpace_map_withLp N]
   exact aklt_finrank_groundSpace_inf_ker_totalSpinSq hN

@@ -326,7 +326,6 @@ theorem residualBoundaryGram_sub_limit_norm_sq_le_geometric
     (hShift : ∀ a i, P a * A i = A i * P (a + 1))
     (a : Fin m) (V : Matrix (Fin D) (Fin E) ℂ) (hV : V * Vᴴ = P a) :
     let htr : Matrix.trace ρ ≠ 0 := by
-      classical
       intro h
       exact hB.fixedPoint_ne_zero
         ((Matrix.PosSemidef.trace_eq_zero_iff hB.fixedPoint_psd).1 h)
@@ -334,6 +333,7 @@ theorem residualBoundaryGram_sub_limit_norm_sq_le_geometric
       ‖(blockedResidualBoundaryMapES A L B V N r).adjoint.comp
           (blockedResidualBoundaryMapES A L B V N r) - residualBoundaryGramLimit A V ρ htr r‖ ^ 2 ≤
         (E : ℝ) ^ 3 * (C * q ^ N) ^ 2 := by
+  classical
   obtain ⟨C, q, hC, hq, hq1, hBound⟩ :=
     hB.groundSpaceGram_sub_fixedPointProj_norm_sq_le_geometric
   refine ⟨C, q, hC, hq, hq1, fun N hN r => ?_⟩
@@ -376,57 +376,56 @@ lines 434--451; Nachtergaele, arXiv:cond-mat/9410110,
 Lemma commutation (i), lines 2442--2531. -/
 theorem IsPeriodic.exists_cyclic_residualBoundaryGram_bound
     {m : ℕ} {A : MPTensor α (Fin D)} (hA : IsPeriodic m A) :
-    let _ : NeZero m := by
+    let _ : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
+    ∃ (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
+      (dim : Fin (m.gcd m) → ℕ) (hdim : ∀ a, 0 < dim a),
+      let _ : ∀ a, NeZero (dim a) := fun a => ⟨Nat.ne_of_gt (hdim a)⟩
+      ∃ (B : (a : Fin (m.gcd m)) → MPTensor (Fin m → α) (Fin (dim a)))
+        (V : (a : Fin (m.gcd m)) → Matrix (Fin D) (Fin (dim a)) ℂ)
+        (ρ : (a : Fin (m.gcd m)) → Matrix (Fin (dim a)) (Fin (dim a)) ℂ)
+        (hPrimitive : ∀ a, Kraus.HasComplementaryFixedPointGap (B a) (ρ a)),
+        (∀ a, (ρ a).PosDef) ∧ (∀ u, IsOrthogonalProjection (P u)) ∧ (∑ u, P u) = 1 ∧
+        (∀ u i, P u * A i = A i * P (u + 1)) ∧ (∑ a, dim a) = D ∧
+        (∀ a, (V a)ᴴ * V a = 1) ∧
+        (∀ a, V a * (V a)ᴴ = P (Fin.cast (Nat.gcd_self m) a)) ∧
+        (∀ a i, B a i = (V a)ᴴ * Kraus.block A m i * V a) ∧
+        (∀ a i, Kraus.block A m i * V a = V a * B a i) ∧
+        (∀ N, ((groundSpace (Kraus.block A m) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
+          ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
+              _).symm.toLinearMap)) ∧
+        ∀ a,
+          let htr : Matrix.trace (ρ a) ≠ 0 := by
+            intro h
+            exact (hPrimitive a).fixedPoint_ne_zero
+              ((Matrix.PosSemidef.trace_eq_zero_iff (hPrimitive a).fixedPoint_psd).1 h)
+          (∀ r Y, residualBoundaryGramLimit A (V a) (ρ a) htr r
+              (Matrix.frobeniusEquivEuclidean (Fin D) (Fin (dim a)) Y) =
+            Matrix.frobeniusEquivEuclidean (Fin D) (Fin (dim a))
+              ((Matrix.trace (ρ a))⁻¹ •
+                (P (Fin.cast (Nat.gcd_self m) a + r • (1 : Fin m)) * Y * ρ a))) ∧
+          ∃ C q : ℝ, 0 < C ∧ 0 < q ∧ q < 1 ∧ ∀ N, 1 ≤ N → ∀ r,
+            ‖(blockedResidualBoundaryMapES A m (B a) (V a) N r).adjoint.comp
+                (blockedResidualBoundaryMapES A m (B a) (V a) N r) -
+                  residualBoundaryGramLimit A (V a) (ρ a) htr r‖ ^ 2 ≤
+              (dim a : ℝ) ^ 3 * (C * q ^ N) ^ 2 := by
   classical
-  exact ⟨Nat.ne_of_gt hA.period_pos⟩
-      ∃ (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
-        (dim : Fin (m.gcd m) → ℕ) (hdim : ∀ a, 0 < dim a),
-        let _ : ∀ a, NeZero (dim a) := fun a => ⟨Nat.ne_of_gt (hdim a)⟩
-        ∃ (B : (a : Fin (m.gcd m)) → MPTensor (Fin m → α) (Fin (dim a)))
-          (V : (a : Fin (m.gcd m)) → Matrix (Fin D) (Fin (dim a)) ℂ)
-          (ρ : (a : Fin (m.gcd m)) → Matrix (Fin (dim a)) (Fin (dim a)) ℂ)
-          (hPrimitive : ∀ a, Kraus.HasComplementaryFixedPointGap (B a) (ρ a)),
-          (∀ a, (ρ a).PosDef) ∧ (∀ u, IsOrthogonalProjection (P u)) ∧ (∑ u, P u) = 1 ∧
-          (∀ u i, P u * A i = A i * P (u + 1)) ∧ (∑ a, dim a) = D ∧
-          (∀ a, (V a)ᴴ * V a = 1) ∧
-          (∀ a, V a * (V a)ᴴ = P (Fin.cast (Nat.gcd_self m) a)) ∧
-          (∀ a i, B a i = (V a)ᴴ * Kraus.block A m i * V a) ∧
-          (∀ a i, Kraus.block A m i * V a = V a * B a i) ∧
-          (∀ N, ((groundSpace (Kraus.block A m) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-            ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
-                _).symm.toLinearMap)) ∧
-          ∀ a,
-            let htr : Matrix.trace (ρ a) ≠ 0 := by
-              intro h
-              exact (hPrimitive a).fixedPoint_ne_zero
-                ((Matrix.PosSemidef.trace_eq_zero_iff (hPrimitive a).fixedPoint_psd).1 h)
-            (∀ r Y, residualBoundaryGramLimit A (V a) (ρ a) htr r
-                (Matrix.frobeniusEquivEuclidean (Fin D) (Fin (dim a)) Y) =
-              Matrix.frobeniusEquivEuclidean (Fin D) (Fin (dim a))
-                ((Matrix.trace (ρ a))⁻¹ •
-                  (P (Fin.cast (Nat.gcd_self m) a + r • (1 : Fin m)) * Y * ρ a))) ∧
-            ∃ C q : ℝ, 0 < C ∧ 0 < q ∧ q < 1 ∧ ∀ N, 1 ≤ N → ∀ r,
-              ‖(blockedResidualBoundaryMapES A m (B a) (V a) N r).adjoint.comp
-                  (blockedResidualBoundaryMapES A m (B a) (V a) N r) -
-                    residualBoundaryGramLimit A (V a) (ρ a) htr r‖ ^ 2 ≤
-                (dim a : ℝ) ^ 3 * (C * q ^ N) ^ 2 := by
-    let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
-    obtain ⟨P, dim, B, V, hProj, hSum, _hNe, hShift, hdim, hTotal, _hCan,
-      hIso, hV, hCompression, hIntertwine, hGround, hPeriod⟩ :=
-      hA.exists_stepOrbit_groundSpaceDecomposition m hA.period_pos
-    let : ∀ a, NeZero (dim a) := fun a => ⟨Nat.ne_of_gt (hdim a)⟩
-    have hOne (a : Fin (m.gcd m)) : IsPeriodic 1 (B a) := by
-      simpa only [Nat.gcd_self, Nat.div_self hA.period_pos] using hPeriod a
-    choose ρ hPrimitive hFaithful using
-      fun a => exists_hasComplementaryFixedPointGap_of_isPeriodic_one (hOne a)
-    have hV' (a : Fin (m.gcd m)) : V a * (V a)ᴴ = P (Fin.cast (Nat.gcd_self m) a) := by
-      simpa only [stepOrbitProjection_self] using hV a
-    refine ⟨P, dim, hdim, B, V, ρ, hPrimitive, hFaithful, hProj, hSum, hShift,
-      hTotal, hIso, hV', hCompression, hIntertwine, hGround, fun a => ⟨?_, ?_⟩⟩
-    · exact fun r Y => residualBoundaryGramLimit_apply_of_cyclic_support
-        A P hA.leftCanonical hShift _ (V a) (hV' a) (ρ a) _ r Y
-    · exact (hPrimitive a).residualBoundaryGram_sub_limit_norm_sq_le_geometric
-        A P hProj hA.leftCanonical hShift _ (V a) (hV' a)
+  let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
+  obtain ⟨P, dim, B, V, hProj, hSum, _hNe, hShift, hdim, hTotal, _hCan,
+    hIso, hV, hCompression, hIntertwine, hGround, hPeriod⟩ :=
+    hA.exists_stepOrbit_groundSpaceDecomposition m hA.period_pos
+  let : ∀ a, NeZero (dim a) := fun a => ⟨Nat.ne_of_gt (hdim a)⟩
+  have hOne (a : Fin (m.gcd m)) : IsPeriodic 1 (B a) := by
+    simpa only [Nat.gcd_self, Nat.div_self hA.period_pos] using hPeriod a
+  choose ρ hPrimitive hFaithful using
+    fun a => exists_hasComplementaryFixedPointGap_of_isPeriodic_one (hOne a)
+  have hV' (a : Fin (m.gcd m)) : V a * (V a)ᴴ = P (Fin.cast (Nat.gcd_self m) a) := by
+    simpa only [stepOrbitProjection_self] using hV a
+  refine ⟨P, dim, hdim, B, V, ρ, hPrimitive, hFaithful, hProj, hSum, hShift,
+    hTotal, hIso, hV', hCompression, hIntertwine, hGround, fun a => ⟨?_, ?_⟩⟩
+  · exact fun r Y => residualBoundaryGramLimit_apply_of_cyclic_support
+      A P hA.leftCanonical hShift _ (V a) (hV' a) (ρ a) _ r Y
+  · exact (hPrimitive a).residualBoundaryGram_sub_limit_norm_sq_le_geometric
+      A P hProj hA.leftCanonical hShift _ (V a) (hV' a)
 end MPSTensor
 
 end

@@ -98,14 +98,16 @@ theorem continuous_map_groundSpace_starProjection_family
 
 /-- A matrix placed along an injection of sites depends continuously on the matrix. -/
 private theorem continuous_placeAlong {V W : Type*} [Fintype V] [DecidableEq V] [Fintype W]
-    {α : Type*} [Fintype α] [DecidableEq α] (w : W ↪ V) : Continuous (ManyBody.placeAlong (X := fun _ : V ↦ α) w) := by
+    {α : Type*} [Fintype α] [DecidableEq α] (w : W ↪ V) : Continuous
+        (ManyBody.placeAlong (X := fun _ : V ↦ α) w) := by
   classical
   exact (ManyBody.placeAlongHom (X := fun _ : V ↦ α) w).toAlgHom.toLinearMap
     |>.continuous_of_finiteDimensional
 
 /-- The continuous operator of the local parent matrix is the identity minus the orthogonal
 projection onto the local ground space. -/
-theorem toEuclideanCLM_toMatrix'_parentInteraction {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (A : MPTensor α (Fin D))
+theorem toEuclideanCLM_toMatrix'_parentInteraction {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    (A : MPTensor α (Fin D))
     (L : ℕ) :
     (Matrix.toEuclideanCLM : Matrix (Fin L → α) (Fin L → α) ℂ ≃⋆ₐ[ℂ] _)
         (LinearMap.toMatrix' (parentInteraction A L)) =

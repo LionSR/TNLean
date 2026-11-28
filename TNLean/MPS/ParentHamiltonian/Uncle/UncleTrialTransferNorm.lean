@@ -121,7 +121,8 @@ Source: arXiv:1210.6613, the five intervals in phiN-def. -/
 def uncleFiveConfigEquiv (p r q s t : ℕ) :
     (Fin p → α) × ((Fin r → α) × ((Fin q → α) × ((Fin s → α) × (Fin t → α)))) ≃
       (Fin (p + r + q + s + t) → α) := by
-  let e₁ := (Equiv.prodAssoc (Fin p → α) (Fin r → α) ((Fin q → α) × ((Fin s → α) × (Fin t → α)))).symm
+  let e₁ :=
+      (Equiv.prodAssoc (Fin p → α) (Fin r → α) ((Fin q → α) × ((Fin s → α) × (Fin t → α)))).symm
   let e₂ := (Fin.appendEquiv p r).prodCongr
     (Equiv.refl ((Fin q → α) × ((Fin s → α) × (Fin t → α))))
   let e₃ := (Equiv.prodAssoc (Fin (p + r) → α) (Fin q → α) ((Fin s → α) × (Fin t → α))).symm

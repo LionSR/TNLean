@@ -151,7 +151,8 @@ private theorem cyclicWindowSum_hamiltonian_restrict_parentChainInteraction_eq_i
 /-- Each nonzero window of the zero-padded family is an open Hamiltonian on
 an interval containing at most \(m\) interactions. -/
 theorem cyclicWindowSum_hamiltonian_restrict_parentChainInteraction_eq_zero_or_interval
-    {N R m : ℕ} [NeZero (N + 2 * m)] (A : MPTensor α (Fin D)) (hR : 0 < R) (hm : 0 < m) (hRN : R ≤ N)
+    {N R m : ℕ} [NeZero (N + 2 * m)] (A : MPTensor α (Fin D)) (hR : 0 < R) (hm : 0 < m)
+        (hRN : R ≤ N)
     (s : ZMod (N + 2 * m)) :
     ProjectionGeometry.cyclicWindowSum (fun t : ZMod (N + 2 * m) ↦ Matrix.toEuclideanLin
         ((parentChainInteraction A R N).restrict fun i ↦ i.val = t.val).hamiltonian) m s = 0 ∨

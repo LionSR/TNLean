@@ -80,7 +80,8 @@ omit [Fintype α] in
 then `c_N = λ^N` for a phase `λ`.  The tensor `A` is arbitrary.  The proof expands `A` in
 the single normal tensor `B` (`MPSTensor.exists_unblocked_powerSum_coeff`), so that
 `c_N = ∑ₖ μₖ^N`, and then `Complex.exists_norm_eq_one_sum_pow_eq_pow` leaves one phase. -/
-theorem exists_eq_pow_of_mpv_eq_smul [Finite α] [NeZero D] (A : MPTensor α (Fin DA)) {B : MPTensor α (Fin D)}
+theorem exists_eq_pow_of_mpv_eq_smul [Finite α] [NeZero D] (A : MPTensor α (Fin DA))
+    {B : MPTensor α (Fin D)}
     (hB : Kraus.IsInjective B) (c : ℕ → ℂ)
     (hC : ∀ N, 0 < N → ∀ σ : Fin N → α, mpv A σ = c N * mpv B σ)
     (hnorm : ∀ N, 0 < N → ‖c N‖ = 1) :
@@ -109,7 +110,8 @@ length `N`, `|ψ_N(B)⟩ = c_N |ψ_N(A)⟩` for a phase `c_N`, then `Bⁱ = e^{i
 invertible `X` and a phase `e^{iφ}`.  The source states the theorem for proportionality
 constants without the modulus condition, for tensors in canonical form; here the tensors
 have the same bond dimension and the constants have unit modulus. -/
-theorem unitGaugePhaseEquiv_of_mpv_eq_smul_of_isInjective [Finite α] [NeZero D] {A B : MPTensor α (Fin D)}
+theorem unitGaugePhaseEquiv_of_mpv_eq_smul_of_isInjective [Finite α] [NeZero D]
+    {A B : MPTensor α (Fin D)}
     (hA : Kraus.IsInjective A)
     (hAB : ∀ N, 0 < N → ∃ c : ℂ, ‖c‖ = 1 ∧ ∀ σ : Fin N → α, mpv B σ = c * mpv A σ) :
     UnitGaugePhaseEquiv A B := by

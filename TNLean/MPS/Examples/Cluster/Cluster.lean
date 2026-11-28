@@ -216,7 +216,8 @@ private lemma cluster_blockPhysDim : blockPhysDim 2 2 = 4 := by
 
 /-- The length-`2` blocked cluster tensor, presented on `Fin 4`. -/
 def clusterBlocked : MPSTensor 4 2 :=
-  fun i => Kraus.block clusterTensor 2 (Kraus.decodeBlock 2 2 <| Fin.cast cluster_blockPhysDim.symm i)
+  fun i => Kraus.block clusterTensor 2
+      (Kraus.decodeBlock 2 2 <| Fin.cast cluster_blockPhysDim.symm i)
 
 private lemma clusterBlocked_apply (i : Fin 4) :
     clusterBlocked i =

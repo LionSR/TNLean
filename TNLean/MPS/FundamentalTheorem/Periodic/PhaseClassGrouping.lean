@@ -94,7 +94,8 @@ theorem MPVPhaseClassData.exists_unitary_sectorDecomposition
     rw [hs, reindex_finCongr_apply_eq_cast]
     let jq : (j : Fin classes.g) × Fin (classes.copies j) := P.flatIndexEquiv.symm t
     change μ (classes.enum jq.1 jq.2) •
-      (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) (hd jq.1 jq.2)) (blocks (classes.enum jq.1 jq.2))) i =
+      (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) (hd jq.1 jq.2))
+          (blocks (classes.enum jq.1 jq.2))) i =
       (μ (classes.enum jq.1 jq.2) * ξ jq.1 jq.2) •
         ((U jq.1 jq.2 : Matrix _ _ ℂ) * blocks (classes.repr jq.1) i *
           (U jq.1 jq.2 : Matrix _ _ ℂ)ᴴ)

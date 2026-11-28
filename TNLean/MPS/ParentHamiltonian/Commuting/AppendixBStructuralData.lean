@@ -119,6 +119,7 @@ noncomputable def AppendixBStructuralData.physicalIsometryLeftInverse
         ring
       _ = _ := by rw [Finset.mul_sum]
 
+omit [DecidableEq α] in
 /-- The source pair-index isometry equation says that \(U^*U=1\).
 
 Source: arXiv:1606.00608, isometry equation (3.16), lines 549--554. -/
@@ -152,15 +153,18 @@ Source: arXiv:1606.00608, isometry equation (3.16), lines 549--554. -/
       simp_rw [hStruct.hU_pair p]
       simp
 
+omit [DecidableEq α] in
 /-- The physical map in the Appendix B basic-vector expression is injective.
 
 Source: arXiv:1606.00608, Theorem 3.11 and isometry equation (3.16), lines
 543--578. -/
 theorem AppendixBStructuralData.physicalIsometry_injective
     {A : MPTensor α (Fin D)} (hStruct : AppendixBStructuralData A) :
-    Function.Injective hStruct.physicalIsometry :=
-  LinearMap.injective_of_comp_eq_id _ _ hStruct.physicalIsometryLeftInverse_comp
+    Function.Injective hStruct.physicalIsometry := by
+  classical
+  exact LinearMap.injective_of_comp_eq_id _ _ hStruct.physicalIsometryLeftInverse_comp
 
+omit [DecidableEq α] in
 /-- The proved structural form gives a nonempty bundled Appendix B form. -/
 theorem AppendixBStructuralData.exists_ofRFP (A : MPTensor α (Fin D)) [NeZero D]
     (hNT : Kraus.IsNormal A) (hRFP : IsTransferIdempotent A)
@@ -229,12 +233,14 @@ noncomputable def AppendixBStructuralData.coreTensor {A : MPTensor α (Fin D)}
     (hStruct : AppendixBStructuralData A) : MPTensor α (Fin D) :=
   fun i => Matrix.diagonal (fun k => (hStruct.Λ k : ℂ)) * hStruct.U i
 
+omit [DecidableEq α] in
 /-- The Appendix B core tensor is the residual tensor weighted by the diagonal factor. -/
 @[simp] theorem AppendixBStructuralData.coreTensor_apply {A : MPTensor α (Fin D)}
     (hStruct : AppendixBStructuralData A) (i : α) :
     hStruct.coreTensor i = Matrix.diagonal (fun k => (hStruct.Λ k : ℂ)) * hStruct.U i :=
   rfl
 
+omit [DecidableEq α] in
 /-- The Appendix B pair-index orthogonality for the core tensor \(\Lambda U^i\).
 
 Source: arXiv:1606.00608, lines 543--555, especially the source unit
@@ -291,6 +297,7 @@ noncomputable def AppendixBStructuralData.cyclicVirtualPairState
       (hStruct.Λ (ω t) : ℂ) *
         hStruct.U (σ t) (ω t) (ω (cyclicVirtualSucc hL t))
 
+omit [DecidableEq α] in
 /-- The coefficient of the Appendix B core tensor is the coefficient form of
 the source basic-vector expression.
 
@@ -312,6 +319,7 @@ theorem AppendixBStructuralData.mpv_coreTensor_eq_cyclicVirtualPairState
   simp [AppendixBStructuralData.cyclicVirtualPairState,
     AppendixBStructuralData.coreTensor, cyclicVirtualSucc, Matrix.diagonal_mul]
 
+omit [DecidableEq α] in
 /-- The original tensor is gauge equivalent to its Appendix B core tensor. -/
 theorem AppendixBStructuralData.gaugeEquiv_coreTensor {A : MPTensor α (Fin D)}
     (hStruct : AppendixBStructuralData A) :
@@ -321,18 +329,22 @@ theorem AppendixBStructuralData.gaugeEquiv_coreTensor {A : MPTensor α (Fin D)}
   intro i
   simp [Xg, AppendixBStructuralData.coreTensor, hStruct.hA_eq i, Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- The Appendix B basis change leaves every local ground space unchanged. -/
 theorem AppendixBStructuralData.groundSpace_eq_coreTensor {A : MPTensor α (Fin D)}
     (hStruct : AppendixBStructuralData A) (L : ℕ) :
-    groundSpace A L = groundSpace hStruct.coreTensor L :=
-  (hStruct.gaugeEquiv_coreTensor.groundSpace_eq L).symm
+    groundSpace A L = groundSpace hStruct.coreTensor L := by
+  classical
+  exact (hStruct.gaugeEquiv_coreTensor.groundSpace_eq L).symm
 
+omit [DecidableEq α] in
 /-- The Appendix B basis change leaves the canonical parent interaction unchanged.
 
 Source: arXiv:1606.00608, lines 543--555. -/
 theorem AppendixBStructuralData.parentInteraction_eq_coreTensor {A : MPTensor α (Fin D)}
     (hStruct : AppendixBStructuralData A) (L : ℕ) :
     parentInteraction A L = parentInteraction hStruct.coreTensor L := by
+  classical
   simp [parentInteraction, hStruct.groundSpace_eq_coreTensor L]
 
 /-- The two-site Appendix B basic-vector support for the core tensor.
@@ -357,17 +369,21 @@ noncomputable def AppendixBStructuralData.appendixBQAXOnCoeffSpace {A : MPTensor
     (hStruct : AppendixBStructuralData A) : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2 :=
   parentInteraction hStruct.coreTensor 2
 
+omit [DecidableEq α] in
 /-- The Appendix B \(AX\) coefficient representative is the canonical two-site
 parent interaction of the original tensor.
 
 Source: arXiv:1606.00608, lines 543--578 and Definition D.2, lines
 2205--2218. -/
-theorem AppendixBStructuralData.appendixBQAXOnCoeffSpace_eq_parentInteraction {A : MPTensor α (Fin D)}
+theorem AppendixBStructuralData.appendixBQAXOnCoeffSpace_eq_parentInteraction
+    {A : MPTensor α (Fin D)}
     (hStruct : AppendixBStructuralData A) :
     hStruct.appendixBQAXOnCoeffSpace = parentInteraction A 2 := by
+  classical
   rw [AppendixBStructuralData.appendixBQAXOnCoeffSpace]
   exact (hStruct.parentInteraction_eq_coreTensor 2).symm
 
+omit [DecidableEq α] in
 /-- The Appendix B \(AX\) two-site coefficient representative is idempotent.
 
 Source: arXiv:1606.00608, lines 543--578 and Definition D.2, lines
@@ -376,9 +392,11 @@ theorem AppendixBStructuralData.appendixBQAXOnCoeffSpace_idempotent {A : MPTenso
     (hStruct : AppendixBStructuralData A) :
     hStruct.appendixBQAXOnCoeffSpace * hStruct.appendixBQAXOnCoeffSpace =
       hStruct.appendixBQAXOnCoeffSpace := by
+  classical
   rw [hStruct.appendixBQAXOnCoeffSpace_eq_parentInteraction]
   exact parentInteraction_idempotent A 2
 
+omit [DecidableEq α] in
 /-- The Appendix B two-site coefficient representatives satisfy the algebraic
 part of Definition D.2 once their \(AX\) and \(XB\) lifts commute.
 
@@ -396,10 +414,10 @@ theorem AppendixBStructuralData.hasOverlappingTwoSiteCommutation_of_commute_lift
         rightPairLift hStruct.appendixBQAXOnCoeffSpace *
           leftPairLift hStruct.appendixBQAXOnCoeffSpace) :
     HasOverlappingTwoSiteCommutation hStruct.appendixBQAXOnCoeffSpace
-      hStruct.appendixBQAXOnCoeffSpace where
-  left_idempotent := hStruct.appendixBQAXOnCoeffSpace_idempotent
-  right_idempotent := hStruct.appendixBQAXOnCoeffSpace_idempotent
-  commute_lifts := hcomm
+      hStruct.appendixBQAXOnCoeffSpace := by
+  classical
+  exact ⟨hStruct.appendixBQAXOnCoeffSpace_idempotent,
+    hStruct.appendixBQAXOnCoeffSpace_idempotent, hcomm⟩
 
 /-- A Definition D.2 projector pair gives the Appendix B overlapping condition
 once the source projectors are transported to coefficient space and identified
@@ -412,6 +430,7 @@ equation, is proved separately in `TNLean.MPS.RFP.AppendixBChainCommutation`.
 Source: arXiv:1606.00608, lines 543--578 and Definition D.2, lines
 2205--2218. -/
 theorem
+omit in
     AppendixBStructuralData.hasOverlappingTwoSiteCommutation_of_appendixD2_identified_projectors
     {A : MPTensor α (Fin D)} (hStruct : AppendixBStructuralData A)
     {KAXB : Submodule ℂ (NSiteSpace α 3)}
@@ -421,6 +440,7 @@ theorem
     (hXB : QXB = hStruct.appendixBQAXOnCoeffSpace) :
     HasOverlappingTwoSiteCommutation hStruct.appendixBQAXOnCoeffSpace
       hStruct.appendixBQAXOnCoeffSpace := by
+  classical
   simpa [hAX, hXB] using hD2.toHasOverlappingTwoSiteCommutation
 
 /-- On a three-site window, the first translated length-two parent term is the
@@ -543,12 +563,15 @@ theorem
     (hStruct.hasOverlappingTwoSiteCommutation_of_appendixD2_identified_projectors
       hD2 hAX hXB)
 
+omit [DecidableEq α] in
 /-- The Appendix B basis change does not change any MPV coefficient. -/
 theorem AppendixBStructuralData.mpv_eq_coreTensor {A : MPTensor α (Fin D)}
     (hStruct : AppendixBStructuralData A) {N : ℕ} (σ : (Fin N → α)) :
-    mpv A σ = mpv hStruct.coreTensor σ :=
-  (GaugeEquiv.sameMPV hStruct.gaugeEquiv_coreTensor N σ).symm
+    mpv A σ = mpv hStruct.coreTensor σ := by
+  classical
+  exact (GaugeEquiv.sameMPV hStruct.gaugeEquiv_coreTensor N σ).symm
 
+omit [DecidableEq α] in
 /-- The original tensor has the Appendix B cyclic basic-vector coefficient.
 
 Source: arXiv:1606.00608, lines 543--555.
@@ -559,8 +582,10 @@ cyclic virtual-pair expression, not a factorization over disjoint physical pairs
 theorem AppendixBStructuralData.mpv_eq_cyclicVirtualPairState {A : MPTensor α (Fin D)}
     (hStruct : AppendixBStructuralData A) {L : ℕ} (hL : 0 < L) (σ : (Fin L → α)) :
     mpv A σ = hStruct.cyclicVirtualPairState hL σ := by
+  classical
   rw [hStruct.mpv_eq_coreTensor σ, hStruct.mpv_coreTensor_eq_cyclicVirtualPairState hL σ]
 
+omit [DecidableEq α] in
 /-- The structural two-site amplitude is exactly the two-site MPV coefficient. -/
 theorem AppendixBStructuralData.twoSiteAmplitude_eq_mpv {A : MPTensor α (Fin D)}
     (hStruct : AppendixBStructuralData A) (σ : (Fin 2 → α)) :
@@ -568,19 +593,23 @@ theorem AppendixBStructuralData.twoSiteAmplitude_eq_mpv {A : MPTensor α (Fin D)
   simp [mpv, coeff, AppendixBStructuralData.twoSiteAmplitude, hStruct.hA_eq,
     Kraus.evalWord, List.ofFn_succ, List.ofFn_zero]
 
+omit [DecidableEq α] in
 /-- Equivalently, the structural two-site amplitude is the two-site coefficient of
 \(\Lambda U^i\). -/
 theorem AppendixBStructuralData.twoSiteAmplitude_eq_coreTensor_mpv {A : MPTensor α (Fin D)}
     (hStruct : AppendixBStructuralData A) (σ : (Fin 2 → α)) :
     hStruct.twoSiteAmplitude σ = mpv hStruct.coreTensor σ := by
+  classical
   rw [hStruct.twoSiteAmplitude_eq_mpv σ, hStruct.mpv_eq_coreTensor σ]
 
+omit [DecidableEq α] in
 /-- On two sites, the Appendix B cyclic basic-vector coefficient is the
 structural two-site amplitude. -/
 theorem AppendixBStructuralData.cyclicVirtualPairState_two_eq_twoSiteAmplitude
     {A : MPTensor α (Fin D)} (hStruct : AppendixBStructuralData A) (σ : (Fin 2 → α)) :
     hStruct.cyclicVirtualPairState (by decide : 0 < 2) σ =
       hStruct.twoSiteAmplitude σ := by
+  classical
   rw [← hStruct.mpv_coreTensor_eq_cyclicVirtualPairState (by decide : 0 < 2) σ,
     hStruct.twoSiteAmplitude_eq_coreTensor_mpv]
 

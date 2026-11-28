@@ -242,43 +242,42 @@ among all domain-indexed singular values. -/
 theorem fnwLowerBoundaryConstant_eq_least_sq_singularValue [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) :
     weighted_matrix_instances ρ hρ in
-    let T := by
-  classical
-  exact (fnwBoundaryMapCLM ρ hρ A N).toLinearMap
-      (∃ i : Fin (Module.finrank ℂ Mat),
-        T.singularValues i ^ 2 = fnwLowerBoundaryConstant ρ hρ A N) ∧
-      ∀ i : Fin (Module.finrank ℂ Mat),
-        fnwLowerBoundaryConstant ρ hρ A N ≤ T.singularValues i ^ 2 := by
-    weighted_matrix_instances ρ hρ
     let T := (fnwBoundaryMapCLM ρ hρ A N).toLinearMap
-    have hsym : (LinearMap.adjoint T ∘ₗ T).IsSymmetric :=
-      T.isSymmetric_adjoint_comp_self
-    have hminSpec : (fnwLowerBoundaryConstant ρ hρ A N : ℂ) ∈
-        spectrum ℂ (LinearMap.adjoint T ∘ₗ T) := by
-      simpa only [T, fnwBoundaryGram] using
-        fnwLowerBoundaryConstant_mem_spectrum_fnwBoundaryGram ρ hρ A N
-    have hminEig : Module.End.HasEigenvalue (LinearMap.adjoint T ∘ₗ T)
-        (fnwLowerBoundaryConstant ρ hρ A N : ℂ) :=
-      Module.End.hasEigenvalue_iff_mem_spectrum.mpr hminSpec
-    obtain ⟨i, hi⟩ := hsym.exists_eigenvalues_eq rfl hminEig
-    have hiReal : hsym.eigenvalues rfl i = fnwLowerBoundaryConstant ρ hρ A N :=
-      Complex.ofReal_injective hi
-    constructor
-    · refine ⟨i, ?_⟩
-      rw [T.sq_singularValues_fin rfl]
-      exact hiReal
-    · intro j
-      rw [T.sq_singularValues_fin rfl]
-      let eigenvalue := hsym.eigenvalues rfl j
-      have heig : Module.End.HasEigenvalue (LinearMap.adjoint T ∘ₗ T)
-          (eigenvalue : ℂ) := hsym.hasEigenvalue_eigenvalues rfl j
-      have hspec : (eigenvalue : ℂ) ∈
-          spectrum ℂ (fnwBoundaryGram ρ hρ A N) := by
-        rw [← Module.End.hasEigenvalue_iff_mem_spectrum]
-        simpa only [T, fnwBoundaryGram] using heig
-      have hle := fnwLowerBoundaryConstant_le_re_of_mem_spectrum_fnwBoundaryGram
-        ρ hρ A N eigenvalue hspec
-      simpa only [eigenvalue, Complex.ofReal_re] using hle
+    (∃ i : Fin (Module.finrank ℂ Mat),
+      T.singularValues i ^ 2 = fnwLowerBoundaryConstant ρ hρ A N) ∧
+    ∀ i : Fin (Module.finrank ℂ Mat),
+      fnwLowerBoundaryConstant ρ hρ A N ≤ T.singularValues i ^ 2 := by
+  classical
+  weighted_matrix_instances ρ hρ
+  let T := (fnwBoundaryMapCLM ρ hρ A N).toLinearMap
+  have hsym : (LinearMap.adjoint T ∘ₗ T).IsSymmetric :=
+    T.isSymmetric_adjoint_comp_self
+  have hminSpec : (fnwLowerBoundaryConstant ρ hρ A N : ℂ) ∈
+      spectrum ℂ (LinearMap.adjoint T ∘ₗ T) := by
+    simpa only [T, fnwBoundaryGram] using
+      fnwLowerBoundaryConstant_mem_spectrum_fnwBoundaryGram ρ hρ A N
+  have hminEig : Module.End.HasEigenvalue (LinearMap.adjoint T ∘ₗ T)
+      (fnwLowerBoundaryConstant ρ hρ A N : ℂ) :=
+    Module.End.hasEigenvalue_iff_mem_spectrum.mpr hminSpec
+  obtain ⟨i, hi⟩ := hsym.exists_eigenvalues_eq rfl hminEig
+  have hiReal : hsym.eigenvalues rfl i = fnwLowerBoundaryConstant ρ hρ A N :=
+    Complex.ofReal_injective hi
+  constructor
+  · refine ⟨i, ?_⟩
+    rw [T.sq_singularValues_fin rfl]
+    exact hiReal
+  · intro j
+    rw [T.sq_singularValues_fin rfl]
+    let eigenvalue := hsym.eigenvalues rfl j
+    have heig : Module.End.HasEigenvalue (LinearMap.adjoint T ∘ₗ T)
+        (eigenvalue : ℂ) := hsym.hasEigenvalue_eigenvalues rfl j
+    have hspec : (eigenvalue : ℂ) ∈
+        spectrum ℂ (fnwBoundaryGram ρ hρ A N) := by
+      rw [← Module.End.hasEigenvalue_iff_mem_spectrum]
+      simpa only [T, fnwBoundaryGram] using heig
+    have hle := fnwLowerBoundaryConstant_le_re_of_mem_spectrum_fnwBoundaryGram
+      ρ hρ A N eigenvalue hspec
+    simpa only [eigenvalue, Complex.ofReal_re] using hle
 
 omit [DecidableEq α] in
 /-- Block injectivity makes the FNW lower boundary constant strictly positive.
@@ -309,37 +308,35 @@ omit [DecidableEq α] in
 the zero matrix. -/
 theorem fnwLowerBoundaryConstant_mul_norm_sq_le [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) (B : Mat) :
-    letI : NormedAddCommGroup Mat := by
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    fnwLowerBoundaryConstant ρ hρ A N * ‖B‖ ^ 2 ≤
+      ‖fnwBoundaryMapCLM ρ hρ A N B‖ ^ 2 := by
   classical
-  exact Matrix.toMatrixNormedAddCommGroup ρ hρ
-      fnwLowerBoundaryConstant ρ hρ A N * ‖B‖ ^ 2 ≤
-        ‖fnwBoundaryMapCLM ρ hρ A N B‖ ^ 2 := by
-    let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
-    rcases eq_or_ne B 0 with rfl | hB
-    · simp
-    · exact (le_div_iff₀ (sq_pos_of_pos (norm_pos_iff.mpr hB))).mp
-        (fnwLowerBoundaryConstant_le_ratio ρ hρ A N B hB)
+  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+  rcases eq_or_ne B 0 with rfl | hB
+  · simp
+  · exact (le_div_iff₀ (sq_pos_of_pos (norm_pos_iff.mpr hB))).mp
+      (fnwLowerBoundaryConstant_le_ratio ρ hρ A N B hB)
 
 omit [DecidableEq α] in
 /-- A real number is at most the lower boundary constant exactly when it is a
 universal quadratic lower bound for the boundary map. -/
 theorem le_fnwLowerBoundaryConstant_iff [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) (c : ℝ) :
-    letI : NormedAddCommGroup Mat := by
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    c ≤ fnwLowerBoundaryConstant ρ hρ A N ↔
+      ∀ B : Mat, c * ‖B‖ ^ 2 ≤ ‖fnwBoundaryMapCLM ρ hρ A N B‖ ^ 2 := by
   classical
-  exact Matrix.toMatrixNormedAddCommGroup ρ hρ
-      c ≤ fnwLowerBoundaryConstant ρ hρ A N ↔
-        ∀ B : Mat, c * ‖B‖ ^ 2 ≤ ‖fnwBoundaryMapCLM ρ hρ A N B‖ ^ 2 := by
-    let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
-    constructor
-    · intro hc B
-      exact (mul_le_mul_of_nonneg_right hc (sq_nonneg _)).trans
-        (fnwLowerBoundaryConstant_mul_norm_sq_le ρ hρ A N B)
-    · intro hc
-      let _ : Nonempty {B : Mat // B ≠ 0} := ⟨⟨1, one_ne_zero⟩⟩
-      apply le_ciInf
-      rintro ⟨B, hB⟩
-      exact (le_div_iff₀ (sq_pos_of_pos (norm_pos_iff.mpr hB))).mpr (hc B)
+  let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+  constructor
+  · intro hc B
+    exact (mul_le_mul_of_nonneg_right hc (sq_nonneg _)).trans
+      (fnwLowerBoundaryConstant_mul_norm_sq_le ρ hρ A N B)
+  · intro hc
+    let _ : Nonempty {B : Mat // B ≠ 0} := ⟨⟨1, one_ne_zero⟩⟩
+    apply le_ciInf
+    rintro ⟨B, hB⟩
+    exact (le_div_iff₀ (sq_pos_of_pos (norm_pos_iff.mpr hB))).mpr (hc B)
 
 omit [DecidableEq α] in
 /-- FNW 1992, Lemma 5.3: equation (5.9) implies

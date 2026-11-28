@@ -101,7 +101,8 @@ of `majumdarGhoshTensor` is the eigenspace of the squared total spin for
 theorem majumdarGhosh_groundSpace_three_eq_totalSpinSq_eigenspace :
     groundSpace majumdarGhoshTensor 3 =
       Module.End.eigenspace
-        (totalSpinSq spinHalfOperator : NSiteSpace (Fin 2) 3 →ₗ[ℂ] NSiteSpace (Fin 2) 3) (3 / 4) := by
+        (totalSpinSq spinHalfOperator : NSiteSpace (Fin 2) 3 →ₗ[ℂ] NSiteSpace (Fin 2) 3) (3 / 4) :=
+            by
   rw [majumdarGhosh_groundSpace_three_eq_eigenspace]
   ext v
   simp only [Module.End.mem_eigenspace_iff, totalSpinSq_three_eq_majumdarGhoshTerm,

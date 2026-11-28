@@ -417,7 +417,7 @@ theorem closure_property_boundary_block_window_trace_evalWord_mul_eq_of_groundSp
       have hstep :
           Kraus.evalWord A (List.ofFn ω') =
             A (ω' 0) * Kraus.evalWord A (List.ofFn (ω' ∘ Fin.succ)) :=
-        Kraus.evalWord_ofFn_succ A ω'
+        by rw [List.ofFn_succ, Kraus.evalWord_cons]; rfl
       rw [hαlist, hstep, htail]
       simp [ω', ω₀]
     have hWord :

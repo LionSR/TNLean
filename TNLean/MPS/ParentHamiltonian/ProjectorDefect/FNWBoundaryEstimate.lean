@@ -78,24 +78,23 @@ omit [DecidableEq α] in
 followed by the isometric reversal of physical sites. -/
 theorem fnwBoundaryMapCLM_eq_physicalSiteReverseES_comp
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) :
-    letI : NormedAddCommGroup Mat := by
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    fnwBoundaryMapCLM ρ hρ A N =
+      (physicalSiteReverseES N).toLinearIsometry.toContinuousLinearMap.comp
+        (LinearMap.toContinuousLinearMap <|
+          (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm.toLinearMap.comp
+            (groundSpaceMap A N)) := by
   classical
-  exact Matrix.toMatrixNormedAddCommGroup ρ hρ
-      fnwBoundaryMapCLM ρ hρ A N =
-        (physicalSiteReverseES N).toLinearIsometry.toContinuousLinearMap.comp
-          (LinearMap.toContinuousLinearMap <|
-            (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm.toLinearMap.comp
-              (groundSpaceMap A N)) := by
-    apply ContinuousLinearMap.ext
-    intro B
-    ext σ
-    simp only [fnwBoundaryMapCLM_apply, ContinuousLinearMap.comp_apply,
-      LinearIsometry.coe_toContinuousLinearMap]
-    have hraw := congrArg (fun f : NSiteSpace α N => f σ)
-      (LinearMap.congr_fun
-        (fnwBoundaryMap_eq_physicalSiteReverse_comp_groundSpaceMap
-          (fun μ => (A μ)ᴴ) N) B)
-    simpa using hraw
+  apply ContinuousLinearMap.ext
+  intro B
+  ext σ
+  simp only [ContinuousLinearMap.comp_apply,
+    LinearIsometry.coe_toContinuousLinearMap]
+  have hraw := congrArg (fun f : NSiteSpace α N => f σ)
+    (LinearMap.congr_fun
+      (fnwBoundaryMap_eq_physicalSiteReverse_comp_groundSpaceMap
+        (fun μ => (A μ)ᴴ) N) B)
+  simpa using hraw
 
 omit [DecidableEq α] in
 private theorem sum_tracePairing_evalWord
@@ -380,20 +379,19 @@ physical index multiplies the boundary matrix on the right by the corresponding
 \(A^\mu\). -/
 theorem fnwBoundaryMapCLM_norm_sq_succ
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) (B : Mat) :
-    letI : NormedAddCommGroup Mat := by
+    letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
+    ‖fnwBoundaryMapCLM ρ hρ A (N + 1) B‖ ^ 2 =
+      ∑ μ : α, ‖fnwBoundaryMapCLM ρ hρ A N (B * A μ)‖ ^ 2 := by
   classical
-  exact Matrix.toMatrixNormedAddCommGroup ρ hρ
-      ‖fnwBoundaryMapCLM ρ hρ A (N + 1) B‖ ^ 2 =
-        ∑ μ : α, ‖fnwBoundaryMapCLM ρ hρ A N (B * A μ)‖ ^ 2 := by
-    rw [PiLp.norm_sq_eq_of_L2]
-    simp_rw [PiLp.norm_sq_eq_of_L2]
-    rw [← Equiv.sum_comp (Fin.snocEquiv (fun _ : Fin (N + 1) => α))]
-    rw [Fintype.sum_prod_type]
-    refine Finset.sum_congr₂ fun μ _ σ _ ↦ ?_
-    change ‖fnwBoundaryMap (fun ν => (A ν)ᴴ) (N + 1) B
-        (Fin.snoc σ μ)‖ ^ 2 =
-      ‖fnwBoundaryMap (fun ν => (A ν)ᴴ) N (B * A μ) σ‖ ^ 2
-    rw [fnwBoundaryMap_snoc]
+  rw [PiLp.norm_sq_eq_of_L2]
+  simp_rw [PiLp.norm_sq_eq_of_L2]
+  rw [← Equiv.sum_comp (Fin.snocEquiv (fun _ : Fin (N + 1) => α))]
+  rw [Fintype.sum_prod_type]
+  refine Finset.sum_congr₂ fun μ _ σ _ ↦ ?_
+  change ‖fnwBoundaryMap (fun ν => (A ν)ᴴ) (N + 1) B
+      (Fin.snoc σ μ)‖ ^ 2 =
+    ‖fnwBoundaryMap (fun ν => (A ν)ᴴ) N (B * A μ) σ‖ ^ 2
+  rw [fnwBoundaryMap_snoc]
 
 end
 

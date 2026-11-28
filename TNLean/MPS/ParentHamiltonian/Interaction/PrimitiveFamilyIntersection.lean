@@ -210,7 +210,8 @@ lines 2195--2230, the orthogonal-complement construction of the interaction.
 -/
 
 namespace MPSTensor
-variable {α : Type*} [Fintype α] [DecidableEq α] {DA DB R : ℕ} {A : MPTensor α (Fin DA)} {B : MPTensor α (Fin DB)}
+variable {α : Type*} [Fintype α] [DecidableEq α] {DA DB R : ℕ} {A : MPTensor α (Fin DA)}
+    {B : MPTensor α (Fin DB)}
 
 /-- Equal local support spaces give equal canonical interaction matrices,
 also for tensors of different bond dimensions. Source: Nachtergaele,

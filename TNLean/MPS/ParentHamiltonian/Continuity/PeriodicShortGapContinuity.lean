@@ -42,7 +42,8 @@ theorem continuous_mpvES_family
   rfl
 
 /-- The MPS vector is the range of the scalar-to-state map. -/
-noncomputable def periodicMpvLineMap {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (A : MPTensor α (Fin D)) (N : ℕ) :
+noncomputable def periodicMpvLineMap {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    (A : MPTensor α (Fin D)) (N : ℕ) :
     ℂ →L[ℂ] EuclideanSpace ℂ (Fin N → α) :=
   (1 : ℂ →L[ℂ] ℂ).smulRight
     ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv A))
@@ -57,7 +58,8 @@ theorem continuous_periodicMpvLineMap_family
 
 /-- The line spanned by the periodic vector is nonzero when the scalar-to-state map is
 injective. -/
-theorem range_periodicMpvLineMap_ne_bot {α : Type*} [Fintype α] [DecidableEq α] {D N : ℕ} {A : MPTensor α (Fin D)}
+theorem range_periodicMpvLineMap_ne_bot {α : Type*} [Fintype α] [DecidableEq α] {D N : ℕ}
+    {A : MPTensor α (Fin D)}
     (h : Function.Injective (periodicMpvLineMap A N)) :
     (periodicMpvLineMap A N).range ≠ ⊥ := by
   intro hbot

@@ -46,7 +46,8 @@ theorem tailVirtualMapES_adjoint_comp_self_apply (A : MPTensor α (Fin D)) (K : 
   rw [tailVirtualMapES_adjoint_apply]
   simp_rw [boundaryFamilyEquiv_tailVirtualMapES_apply,
     (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm_apply_apply]
-  have hsum : (∑ u : (Fin K → α), Kraus.evalWord A (List.ofFn u) * (Kraus.evalWord A (List.ofFn u))ᴴ) =
+  have hsum :
+      (∑ u : (Fin K → α), Kraus.evalWord A (List.ofFn u) * (Kraus.evalWord A (List.ofFn u))ᴴ) =
       ((Kraus.transferMap (ι := α) (n := Fin D) A) ^ K) 1 := by
     symm
     simpa only [Matrix.mul_one] using Kraus.mapLM_pow_apply A K 1

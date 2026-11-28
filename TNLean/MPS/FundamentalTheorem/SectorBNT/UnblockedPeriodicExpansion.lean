@@ -274,7 +274,7 @@ theorem exists_eventually_linearIndependent_of_periodic_blocks_not_repeated
       (fun j k hjk h => hNonrep (e.symm j) (e.symm k)
         (fun hEq => hjk (by simpa using congrArg e hEq)) h)
   refine ⟨N₀, fun N hN => ?_⟩
-  show LinearIndependent ℂ (fun k : ι => mpvState (α := β) (A k) (p * N))
+  change LinearIndependent ℂ (fun k : ι => mpvState (α := β) (A k) (p * N))
   have hfun :
       ((fun k : Fin (Fintype.card ι) => mpvState (α := β) (A (e.symm k)) (p * N)) ∘ e) =
         fun k : ι => mpvState (α := β) (A k) (p * N) := by

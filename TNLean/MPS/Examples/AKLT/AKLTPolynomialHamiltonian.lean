@@ -87,7 +87,8 @@ namespace MPSTensor
 /-! ### The two-site term -/
 
 /-- The exchange of the two sites of a two-site spin-1 chain. -/
-local notation "𝐗" => (spinExchange spinOneOperator 0 1 : NSiteSpace (Fin 3) 2 →ₗ[ℂ] NSiteSpace (Fin 3) 2)
+local notation "𝐗" =>
+    (spinExchange spinOneOperator 0 1 : NSiteSpace (Fin 3) 2 →ₗ[ℂ] NSiteSpace (Fin 3) 2)
 
 /-- The two-site AKLT term \(\mathbf S_0\cdot\mathbf S_1+\tfrac13(\mathbf S_0\cdot\mathbf S_1)^2\)
 on two spin-1 sites. -/
@@ -203,7 +204,8 @@ private lemma spinExchange_akltBondTerm_shift (v : NSiteSpace (Fin 3) 2) : 𝐗 
 total spin \(\mathbf S_{\mathrm{tot}}^2\) for \(6=2(2+1)\), in the \(\ell^2\) space of
 coefficient vectors. -/
 def akltSpinTwoES : Submodule ℂ (EuclideanSpace ℂ (Cfg 3 2)) :=
-  (Module.End.eigenspace (totalSpinSq spinOneOperator : NSiteSpace (Fin 3) 2 →ₗ[ℂ] NSiteSpace (Fin 3) 2)
+  (Module.End.eigenspace
+      (totalSpinSq spinOneOperator : NSiteSpace (Fin 3) 2 →ₗ[ℂ] NSiteSpace (Fin 3) 2)
     6).map (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin 3) 2)).symm.toLinearMap
 
 /-- A two-site vector has squared total spin \(6\) exactly when it is fixed by the

@@ -101,7 +101,8 @@ private theorem groundSpaceProjection_comp_prefixGroundProjection
           (NSiteSpace α L)).symm.toLinearMap).starProjection).IsHermitian := by
     generalize (groundSpace A L).map (WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm.toLinearMap = K
     exact IsSelfAdjoint.map (R := EuclideanSpace ℂ (Fin L → α) →L[ℂ] EuclideanSpace ℂ (Fin L → α))
-      (S := Matrix (Fin L → α) (Fin L → α) ℂ) (Matrix.toEuclideanCLM (n := (Fin L → α)) (𝕜 := ℂ)).symm
+      (S := Matrix (Fin L → α) (Fin L → α) ℂ)
+          (Matrix.toEuclideanCLM (n := (Fin L → α)) (𝕜 := ℂ)).symm
       (isSelfAdjoint_starProjection K)
   have hQ : (prefixGroundProjection A hLN).adjoint = prefixGroundProjection A hLN := by
     rw [prefixGroundProjection, ← ContinuousLinearMap.star_eq_adjoint, ← map_star,

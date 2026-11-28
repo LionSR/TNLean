@@ -62,39 +62,38 @@ theorem inverseGram_sub_limitingInverse_eq_resolvent [NeZero D]
     (A : MPTensor α (Fin D)) (n : ℕ)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
     (h : Function.Injective (groundSpaceMapES A n)) :
-    let Kinf := by
-  classical
-  exact Matrix.gramReshuffle
-        (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
-      let Ifin := ContinuousLinearMap.inverseGram (groundSpaceMapES A n) h
-      let Iinf := Ring.inverse Kinf
-      Ifin - Iinf = Iinf.comp
-        ((Kinf - groundSpaceGram A n).comp Ifin) := by
-    dsimp only
-    rw [ContinuousLinearMap.inverseGram_eq_ringInverse]
-    simp only [groundSpaceGram]
-    let Kfin := groundSpaceGram A n
     let Kinf := Matrix.gramReshuffle
       (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
-    change Ring.inverse Kfin - Ring.inverse Kinf =
-      (Ring.inverse Kinf).comp ((Kinf - Kfin).comp (Ring.inverse Kfin))
-    have hfin : IsUnit Kfin := by
-      simpa only [Kfin] using groundSpaceGram_isUnit_of_groundSpaceMapES_injective h
-    have hinf : IsUnit Kinf := by
-      simpa only [Kinf] using Matrix.gramReshuffle_fixedPointProj_isUnit hρ
-    have hres : Ring.inverse Kinf - Ring.inverse Kfin =
-        (Ring.inverse Kinf).comp ((Kfin - Kinf).comp (Ring.inverse Kfin)) := by
-      simpa only [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_assoc] using
-        Ring.inverse_sub_inverse (a := Kinf) (b := Kfin) (by simp [hfin, hinf])
-    calc
-      Ring.inverse Kfin - Ring.inverse Kinf =
-          -(Ring.inverse Kinf - Ring.inverse Kfin) := by abel
-      _ = -((Ring.inverse Kinf).comp
-          ((Kfin - Kinf).comp (Ring.inverse Kfin))) := by rw [hres]
-      _ = (Ring.inverse Kinf).comp
-          ((Kinf - Kfin).comp (Ring.inverse Kfin)) := by
-        ext x
-        simp
+    let Ifin := ContinuousLinearMap.inverseGram (groundSpaceMapES A n) h
+    let Iinf := Ring.inverse Kinf
+    Ifin - Iinf = Iinf.comp
+      ((Kinf - groundSpaceGram A n).comp Ifin) := by
+  classical
+  dsimp only
+  rw [ContinuousLinearMap.inverseGram_eq_ringInverse]
+  simp only [groundSpaceGram]
+  let Kfin := groundSpaceGram A n
+  let Kinf := Matrix.gramReshuffle
+    (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
+  change Ring.inverse Kfin - Ring.inverse Kinf =
+    (Ring.inverse Kinf).comp ((Kinf - Kfin).comp (Ring.inverse Kfin))
+  have hfin : IsUnit Kfin := by
+    simpa only [Kfin] using groundSpaceGram_isUnit_of_groundSpaceMapES_injective h
+  have hinf : IsUnit Kinf := by
+    simpa only [Kinf] using Matrix.gramReshuffle_fixedPointProj_isUnit hρ
+  have hres : Ring.inverse Kinf - Ring.inverse Kfin =
+      (Ring.inverse Kinf).comp ((Kfin - Kinf).comp (Ring.inverse Kfin)) := by
+    simpa only [ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_assoc] using
+      Ring.inverse_sub_inverse (a := Kinf) (b := Kfin) (by simp [hfin, hinf])
+  calc
+    Ring.inverse Kfin - Ring.inverse Kinf =
+        -(Ring.inverse Kinf - Ring.inverse Kfin) := by abel
+    _ = -((Ring.inverse Kinf).comp
+        ((Kfin - Kinf).comp (Ring.inverse Kfin))) := by rw [hres]
+    _ = (Ring.inverse Kinf).comp
+        ((Kinf - Kfin).comp (Ring.inverse Kfin)) := by
+      ext x
+      simp
 
 /-- The tail finite-Gram correction sandwich, before taking norms. -/
 noncomputable def c3TailFiniteGramCorrectionES [NeZero D]
@@ -359,39 +358,38 @@ theorem c3TailFiniteGramCorrectionES_norm_le [NeZero D]
     (hLocalTail : Function.Injective (groundSpaceMapES A (l + 1)))
     (hLocalLeft : Function.Injective (groundSpaceMapES A (K + l)))
     (hFull : Function.Injective (groundSpaceMapES A (K + l + 1))) :
-    let Kinf := by
+    let Kinf := Matrix.gramReshuffle
+      (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
+    let Itail := ContinuousLinearMap.inverseGram
+      (groundSpaceMapES A (l + 1)) hLocalTail
+    let Ifull := ContinuousLinearMap.inverseGram
+      (groundSpaceMapES A (K + l + 1)) hFull
+    ‖c3TailFiniteGramCorrectionES A K l ρ hρ
+      hLocalTail hLocalLeft hFull‖ ≤
+      Real.sqrt ‖Itail‖ * ‖groundSpaceGram A (l + 1) - Kinf‖ *
+        ‖tailVirtualMapES A K‖ * Real.sqrt ‖Ifull‖ := by
   classical
-  exact Matrix.gramReshuffle
-        (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
-      let Itail := ContinuousLinearMap.inverseGram
-        (groundSpaceMapES A (l + 1)) hLocalTail
-      let Ifull := ContinuousLinearMap.inverseGram
-        (groundSpaceMapES A (K + l + 1)) hFull
-      ‖c3TailFiniteGramCorrectionES A K l ρ hρ
-        hLocalTail hLocalLeft hFull‖ ≤
-        Real.sqrt ‖Itail‖ * ‖groundSpaceGram A (l + 1) - Kinf‖ *
-          ‖tailVirtualMapES A K‖ * Real.sqrt ‖Ifull‖ := by
-    dsimp only
-    rw [c3TailFiniteGramCorrectionES_eq_factored A K l ρ hρ
-      hLocalTail hLocalLeft hFull]
-    let Ptail := (tailBoundaryMapES A K (l + 1)).comp
-      (ContinuousLinearMap.inverseGram (tailBoundaryMapES A K (l + 1))
-        (tailBoundaryMapES_injective_of_groundSpaceMapES_injective
-          A K (l + 1) hLocalTail))
-    let E := boundaryFiberwiseMap (D := D) (Fin K → α)
-      (groundSpaceGram A (l + 1) - Matrix.gramReshuffle
-        (fixedPointProj ρ (ne_of_gt hρ.trace_pos)))
-    let J := tailVirtualMapES A K
-    let Pfull := (ContinuousLinearMap.inverseGram
-      (groundSpaceMapES A (K + l + 1)) hFull).comp
-        (groundSpaceMapES A (K + l + 1)).adjoint
-    change ‖Ptail.comp (E.comp (J.comp Pfull))‖ ≤ _
-    refine (norm_comp_le_of_le
-      (norm_tailBoundaryMapES_comp_inverseGram_le_sqrt A K (l + 1) hLocalTail)
-      (norm_comp_le_of_le (norm_boundaryFiberwiseMap_le _ _)
-        (norm_comp_le_of_le le_rfl
-          (ContinuousLinearMap.norm_inverseGram_comp_adjoint_eq_sqrt _ _).le))).trans_eq ?_
-    ring
+  dsimp only
+  rw [c3TailFiniteGramCorrectionES_eq_factored A K l ρ hρ
+    hLocalTail hLocalLeft hFull]
+  let Ptail := (tailBoundaryMapES A K (l + 1)).comp
+    (ContinuousLinearMap.inverseGram (tailBoundaryMapES A K (l + 1))
+      (tailBoundaryMapES_injective_of_groundSpaceMapES_injective
+        A K (l + 1) hLocalTail))
+  let E := boundaryFiberwiseMap (D := D) (Fin K → α)
+    (groundSpaceGram A (l + 1) - Matrix.gramReshuffle
+      (fixedPointProj ρ (ne_of_gt hρ.trace_pos)))
+  let J := tailVirtualMapES A K
+  let Pfull := (ContinuousLinearMap.inverseGram
+    (groundSpaceMapES A (K + l + 1)) hFull).comp
+      (groundSpaceMapES A (K + l + 1)).adjoint
+  change ‖Ptail.comp (E.comp (J.comp Pfull))‖ ≤ _
+  refine (norm_comp_le_of_le
+    (norm_tailBoundaryMapES_comp_inverseGram_le_sqrt A K (l + 1) hLocalTail)
+    (norm_comp_le_of_le (norm_boundaryFiberwiseMap_le _ _)
+      (norm_comp_le_of_le le_rfl
+        (ContinuousLinearMap.norm_inverseGram_comp_adjoint_eq_sqrt _ _).le))).trans_eq ?_
+  ring
 
 omit [DecidableEq α] in
 /-- Raw operator-norm bound for the full inverse-Gram correction. -/
@@ -401,45 +399,44 @@ theorem c3FullInverseGramCorrectionES_norm_le [NeZero D]
     (hLocalTail : Function.Injective (groundSpaceMapES A (l + 1)))
     (hLocalLeft : Function.Injective (groundSpaceMapES A (K + l)))
     (hFull : Function.Injective (groundSpaceMapES A (K + l + 1))) :
-    let Kinf := by
-  classical
-  exact Matrix.gramReshuffle
-        (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
-      let Iinf := Ring.inverse Kinf
-      let Itail := ContinuousLinearMap.inverseGram
-        (groundSpaceMapES A (l + 1)) hLocalTail
-      let Ifull := ContinuousLinearMap.inverseGram
-        (groundSpaceMapES A (K + l + 1)) hFull
-      ‖c3FullInverseGramCorrectionES A K l ρ hρ
-        hLocalTail hLocalLeft hFull‖ ≤
-        Real.sqrt ‖Itail‖ * ‖Kinf‖ * ‖tailVirtualMapES A K‖ * ‖Iinf‖ *
-          ‖groundSpaceGram A (K + l + 1) - Kinf‖ * Real.sqrt ‖Ifull‖ := by
-    dsimp only
-    rw [c3FullInverseGramCorrectionES_eq_factored A K l ρ hρ
-      hLocalTail hLocalLeft hFull]
-    let Ptail := (tailBoundaryMapES A K (l + 1)).comp
-      (ContinuousLinearMap.inverseGram (tailBoundaryMapES A K (l + 1))
-        (tailBoundaryMapES_injective_of_groundSpaceMapES_injective
-          A K (l + 1) hLocalTail))
     let Kinf := Matrix.gramReshuffle
       (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
-    let Ktail := boundaryFiberwiseMap (D := D) (Fin K → α) Kinf
-    let J := tailVirtualMapES A K
     let Iinf := Ring.inverse Kinf
-    let Efull := Kinf - groundSpaceGram A (K + l + 1)
-    let Pfull := (ContinuousLinearMap.inverseGram
-      (groundSpaceMapES A (K + l + 1)) hFull).comp
-        (groundSpaceMapES A (K + l + 1)).adjoint
-    change ‖Ptail.comp (Ktail.comp (J.comp (Iinf.comp
-      (Efull.comp Pfull))))‖ ≤ _
-    -- Reverse the Gram difference only inside its norm to match the stated error.
-    refine (norm_comp_le_of_le
-      (norm_tailBoundaryMapES_comp_inverseGram_le_sqrt A K (l + 1) hLocalTail)
-      (norm_comp_le_of_le (norm_boundaryFiberwiseMap_le _ _)
-        (norm_comp_le_of_le le_rfl (norm_comp_le_of_le le_rfl
-          (norm_comp_le_of_le (norm_sub_rev _ _).le
-            (ContinuousLinearMap.norm_inverseGram_comp_adjoint_eq_sqrt _ _).le))))).trans_eq ?_
-    ring
+    let Itail := ContinuousLinearMap.inverseGram
+      (groundSpaceMapES A (l + 1)) hLocalTail
+    let Ifull := ContinuousLinearMap.inverseGram
+      (groundSpaceMapES A (K + l + 1)) hFull
+    ‖c3FullInverseGramCorrectionES A K l ρ hρ
+      hLocalTail hLocalLeft hFull‖ ≤
+      Real.sqrt ‖Itail‖ * ‖Kinf‖ * ‖tailVirtualMapES A K‖ * ‖Iinf‖ *
+        ‖groundSpaceGram A (K + l + 1) - Kinf‖ * Real.sqrt ‖Ifull‖ := by
+  classical
+  dsimp only
+  rw [c3FullInverseGramCorrectionES_eq_factored A K l ρ hρ
+    hLocalTail hLocalLeft hFull]
+  let Ptail := (tailBoundaryMapES A K (l + 1)).comp
+    (ContinuousLinearMap.inverseGram (tailBoundaryMapES A K (l + 1))
+      (tailBoundaryMapES_injective_of_groundSpaceMapES_injective
+        A K (l + 1) hLocalTail))
+  let Kinf := Matrix.gramReshuffle
+    (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
+  let Ktail := boundaryFiberwiseMap (D := D) (Fin K → α) Kinf
+  let J := tailVirtualMapES A K
+  let Iinf := Ring.inverse Kinf
+  let Efull := Kinf - groundSpaceGram A (K + l + 1)
+  let Pfull := (ContinuousLinearMap.inverseGram
+    (groundSpaceMapES A (K + l + 1)) hFull).comp
+      (groundSpaceMapES A (K + l + 1)).adjoint
+  change ‖Ptail.comp (Ktail.comp (J.comp (Iinf.comp
+    (Efull.comp Pfull))))‖ ≤ _
+  -- Reverse the Gram difference only inside its norm to match the stated error.
+  refine (norm_comp_le_of_le
+    (norm_tailBoundaryMapES_comp_inverseGram_le_sqrt A K (l + 1) hLocalTail)
+    (norm_comp_le_of_le (norm_boundaryFiberwiseMap_le _ _)
+      (norm_comp_le_of_le le_rfl (norm_comp_le_of_le le_rfl
+        (norm_comp_le_of_le (norm_sub_rev _ _).le
+          (ContinuousLinearMap.norm_inverseGram_comp_adjoint_eq_sqrt _ _).le))))).trans_eq ?_
+  ring
 
 omit [DecidableEq α] in
 /-- Raw operator-norm bound for the left finite-Gram correction. -/
@@ -448,51 +445,50 @@ theorem c3LeftFiniteGramCorrectionES_norm_le [NeZero D]
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
     (hLocalTail : Function.Injective (groundSpaceMapES A (l + 1)))
     (hLocalLeft : Function.Injective (groundSpaceMapES A (K + l))) :
-    let Kinf := by
-  classical
-  exact Matrix.gramReshuffle
-        (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
-      let Iinf := Ring.inverse Kinf
-      let Itail := ContinuousLinearMap.inverseGram
-        (groundSpaceMapES A (l + 1)) hLocalTail
-      let Ileft := ContinuousLinearMap.inverseGram
-        (groundSpaceMapES A (K + l)) hLocalLeft
-      ‖c3LeftFiniteGramCorrectionES A K l ρ hρ
-        hLocalTail hLocalLeft‖ ≤
-        Real.sqrt ‖Itail‖ * ‖Kinf‖ * ‖tailVirtualMapES A K‖ * ‖Iinf‖ *
-          ‖leftVirtualMapES A 1‖ * ‖groundSpaceGram A (K + l) - Kinf‖ *
-            Real.sqrt ‖Ileft‖ := by
-    dsimp only
-    rw [c3LeftFiniteGramCorrectionES_eq_factored A K l ρ hρ
-      hLocalTail hLocalLeft]
-    let Ptail := (tailBoundaryMapES A K (l + 1)).comp
-      (ContinuousLinearMap.inverseGram (tailBoundaryMapES A K (l + 1))
-        (tailBoundaryMapES_injective_of_groundSpaceMapES_injective
-          A K (l + 1) hLocalTail))
     let Kinf := Matrix.gramReshuffle
       (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
-    let Ktail := boundaryFiberwiseMap (D := D) (Fin K → α) Kinf
-    let Jtail := tailVirtualMapES A K
     let Iinf := Ring.inverse Kinf
-    let JleftAdj := (leftVirtualMapES A 1).adjoint
-    let Eleft := boundaryFiberwiseMap (D := D) (Fin 1 → α)
-      (groundSpaceGram A (K + l) - Kinf)
-    let Pleft := (ContinuousLinearMap.inverseGram
-      (leftBoundaryMapES A (K + l) 1)
-        (leftBoundaryMapES_injective_of_groundSpaceMapES_injective
-          A (K + l) 1 hLocalLeft)).comp
-            (leftBoundaryMapES A (K + l) 1).adjoint
-    change ‖Ptail.comp (Ktail.comp (Jtail.comp (Iinf.comp
-      (JleftAdj.comp (Eleft.comp Pleft)))))‖ ≤ _
-    refine (norm_comp_le_of_le
-      (norm_tailBoundaryMapES_comp_inverseGram_le_sqrt A K (l + 1) hLocalTail)
-      (norm_comp_le_of_le (norm_boundaryFiberwiseMap_le _ _)
-        (norm_comp_le_of_le le_rfl (norm_comp_le_of_le le_rfl
-          (norm_comp_le_of_le (LinearIsometryEquiv.norm_map
-            (ContinuousLinearMap.adjoint (𝕜 := ℂ)) (leftVirtualMapES A 1)).le
-            (norm_comp_le_of_le (norm_boundaryFiberwiseMap_le _ _)
-              (norm_inverseGram_comp_leftBoundaryMapES_adjoint_le_sqrt
-                A (K + l) 1 hLocalLeft))))))).trans_eq ?_
-    ring
+    let Itail := ContinuousLinearMap.inverseGram
+      (groundSpaceMapES A (l + 1)) hLocalTail
+    let Ileft := ContinuousLinearMap.inverseGram
+      (groundSpaceMapES A (K + l)) hLocalLeft
+    ‖c3LeftFiniteGramCorrectionES A K l ρ hρ
+      hLocalTail hLocalLeft‖ ≤
+      Real.sqrt ‖Itail‖ * ‖Kinf‖ * ‖tailVirtualMapES A K‖ * ‖Iinf‖ *
+        ‖leftVirtualMapES A 1‖ * ‖groundSpaceGram A (K + l) - Kinf‖ *
+          Real.sqrt ‖Ileft‖ := by
+  classical
+  dsimp only
+  rw [c3LeftFiniteGramCorrectionES_eq_factored A K l ρ hρ
+    hLocalTail hLocalLeft]
+  let Ptail := (tailBoundaryMapES A K (l + 1)).comp
+    (ContinuousLinearMap.inverseGram (tailBoundaryMapES A K (l + 1))
+      (tailBoundaryMapES_injective_of_groundSpaceMapES_injective
+        A K (l + 1) hLocalTail))
+  let Kinf := Matrix.gramReshuffle
+    (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
+  let Ktail := boundaryFiberwiseMap (D := D) (Fin K → α) Kinf
+  let Jtail := tailVirtualMapES A K
+  let Iinf := Ring.inverse Kinf
+  let JleftAdj := (leftVirtualMapES A 1).adjoint
+  let Eleft := boundaryFiberwiseMap (D := D) (Fin 1 → α)
+    (groundSpaceGram A (K + l) - Kinf)
+  let Pleft := (ContinuousLinearMap.inverseGram
+    (leftBoundaryMapES A (K + l) 1)
+      (leftBoundaryMapES_injective_of_groundSpaceMapES_injective
+        A (K + l) 1 hLocalLeft)).comp
+          (leftBoundaryMapES A (K + l) 1).adjoint
+  change ‖Ptail.comp (Ktail.comp (Jtail.comp (Iinf.comp
+    (JleftAdj.comp (Eleft.comp Pleft)))))‖ ≤ _
+  refine (norm_comp_le_of_le
+    (norm_tailBoundaryMapES_comp_inverseGram_le_sqrt A K (l + 1) hLocalTail)
+    (norm_comp_le_of_le (norm_boundaryFiberwiseMap_le _ _)
+      (norm_comp_le_of_le le_rfl (norm_comp_le_of_le le_rfl
+        (norm_comp_le_of_le (LinearIsometryEquiv.norm_map
+          (ContinuousLinearMap.adjoint (𝕜 := ℂ)) (leftVirtualMapES A 1)).le
+          (norm_comp_le_of_le (norm_boundaryFiberwiseMap_le _ _)
+            (norm_inverseGram_comp_leftBoundaryMapES_adjoint_le_sqrt
+              A (K + l) 1 hLocalLeft))))))).trans_eq ?_
+  ring
 
 end MPSTensor

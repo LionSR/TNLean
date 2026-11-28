@@ -116,7 +116,7 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_block_eq_iSup_represen
               (cast (congr_arg (MPSTensor s) (ref.copyDimEq k))
                 (data.blocks (data.representativeIndex (data.classCopy k).1))) p := by
       funext i
-      simp [Kraus.block, Kraus.reindexPhysical, ref.regroupedBlocksEq,
+      simp [Kraus.block, ref.regroupedBlocksEq,
         Kraus.evalWord_smul]
     calc
       groundSpace (Kraus.block (data.blocks k) p) L =
