@@ -432,7 +432,7 @@ noncomputable def physicalReassocES (K L Q : ℕ) :
 
 /-- Reassociation is the identity when the suffix increment has length one. -/
 theorem physicalReassocES_one (K L : ℕ) :
-    physicalReassocES K L 1 = 1 := by
+    physicalReassocES (α := α) K L 1 = 1 := by
   have hfin : finCongr (Nat.add_assoc K L 1).symm = Equiv.refl (Fin (K + L + 1)) := by
     apply Equiv.ext
     intro i

@@ -190,8 +190,8 @@ theorem contiguous_mem_groundSpace {A : MPTensor α (Fin D)} (hA : Kraus.IsInjec
       (s : ℕ) (hs : s + M ≤ N) (τ : Fin N → α),
         contiguousRestrictₗ s M hs τ ψ ∈ groundSpace A M by
     -- Apply at M = N, s = 0 to get ψ ∈ G_N
-    have h0 := claim N hLN le_rfl 0 (by omega) (fun _ => ⟨0, Fin.pos'⟩)
-    rwa [show (contiguousRestrictₗ 0 N (by omega) (fun _ => ⟨0, Fin.pos'⟩) ψ) = ψ from by
+    have h0 := claim N hLN le_rfl 0 (by omega) (fun _ => Classical.arbitrary α)
+    rwa [show (contiguousRestrictₗ 0 N (by omega) (fun _ => Classical.arbitrary α) ψ) = ψ from by
       ext σ; simp [contiguousRestrictₗ_apply, contiguousCfg_zero_full]] at h0
   -- By strong induction on M
   intro M
@@ -239,8 +239,8 @@ theorem contiguous_mem_of_restriction_intersection_submodules
   suffices claim : ∀ (M : ℕ) (hLM : L ≤ M) (hMN : M ≤ N)
       (s : ℕ) (hs : s + M ≤ N) (τ : Fin N → α),
         contiguousRestrictₗ s M hs τ ψ ∈ S M by
-    have h0 := claim N hLN le_rfl 0 (by omega) (fun _ => ⟨0, Fin.pos'⟩)
-    rwa [show (contiguousRestrictₗ 0 N (by omega) (fun _ => ⟨0, Fin.pos'⟩) ψ) = ψ from by
+    have h0 := claim N hLN le_rfl 0 (by omega) (fun _ => Classical.arbitrary α)
+    rwa [show (contiguousRestrictₗ 0 N (by omega) (fun _ => Classical.arbitrary α) ψ) = ψ from by
       ext σ
       simp [contiguousRestrictₗ_apply, contiguousCfg_zero_full]] at h0
   intro M

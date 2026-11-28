@@ -84,7 +84,7 @@ theorem groundSpaceMap_blockTensor_blockedConfigEquiv
     groundSpaceMap (Kraus.block A p) N X ((Kraus.blockConfigEquiv α N p).symm σ) =
       groundSpaceMap A (N * p) X σ := by
   simp only [groundSpaceMap_apply, Kraus.evalWord_block]
-  rw [← Kraus.ofFn_blockConfigEquiv d N p ((Kraus.blockConfigEquiv α N p).symm σ)]
+  rw [← Kraus.ofFn_blockConfigEquiv N p ((Kraus.blockConfigEquiv α N p).symm σ)]
   simp
 
 /-- The Euclidean boundary map of the blocked tensor intertwines with the canonical
@@ -132,8 +132,8 @@ theorem starProjection_map_groundSpace_blockTensor_map_apply
           ((blockedConfigLinearIsometryEquiv N p).symm v)) := by
   rw [← map_groundSpace_blockTensor_map A p N]
   exact Submodule.starProjection_map_apply
-    (blockedConfigLinearIsometryEquiv N p) ((groundSpace (Kraus.block A p) N).map
-        (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) v
+    (blockedConfigLinearIsometryEquiv (α := α) N p) ((groundSpace (Kraus.block A p) N).map
+        (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin p → α) N)).symm.toLinearMap) v
 
 /-- Operator conjugacy of orthogonal ground-space projectors under physical blocking. -/
 theorem starProjection_map_groundSpace_blockTensor_conj
