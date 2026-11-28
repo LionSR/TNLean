@@ -87,7 +87,7 @@ All registers are retained until the final partial trace, on arbitrary finite-di
     \label{thm:peps_replacement_participants}
     \lean{QuantumCircuit.Party.OriginalCircuit.card_participants_ne_one}
     \leanok
-    \uses{def:peps_original_circuit,def:peps_physical_first_original_locality,thm:peps_physical_first_original_locality}
+    \uses{def:peps_original_circuit}
     The nonprivate gates of the original circuit correspond bijectively to the expanded gates of the replacement circuit, preserving each gate's participating party set.
 \end{lemma}
 
@@ -106,7 +106,7 @@ All registers are retained until the final partial trace, on arbitrary finite-di
     \lean{QuantumCircuit.Party.OriginalCircuit.rectangularTraceNorm_sourceOnly_wholeParty_density_sub_le_half}
     \lean{QuantumCircuit.Party.sourceGateBudget_eq_of_pos}
     \leanok
-    \uses{thm:peps_circuit_effect_error,thm:peps_physical_first_exact_sources}
+    \uses{thm:peps_circuit_effect_error}
     Decompose the original output memory into physical and discarded registers. For $\|x\|\le1$, let $\rho=\operatorname{Tr}_{\rm disc}(|Tx\rangle\langle Tx|)$ and let $\widetilde\rho=\operatorname{Tr}_{{\rm disc},\,{\rm aux}}(|\widetilde Tx\rangle\langle\widetilde Tx|)$. Then
     \begin{align}
         \|\widetilde\rho-\rho\|_1\le4\delta N.

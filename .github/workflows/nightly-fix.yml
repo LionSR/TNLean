@@ -55,7 +55,10 @@ jobs:
       ANTHROPIC_BASE_URL: ${{ vars.ANTHROPIC_BASE_URL }}
       CLAUDE_OPUS_MODEL: ${{ vars.CLAUDE_OPUS_MODEL }}
       CLAUDE_SONNET_MODEL: ${{ vars.CLAUDE_SONNET_MODEL }}
-      GH_TOKEN: ${{ secrets.BOT_PAT || github.token }}
+      # Deliberately uses the default GITHUB_TOKEN: BOT_PAT fails git fetch and
+      # GraphQL lookups with bad credentials (see issue-automation.yml). Nightly
+      # CI is dispatched explicitly below via DISPATCH_TOKEN.
+      GH_TOKEN: ${{ github.token }}
       RUN_ID: ${{ github.event.workflow_run.id }}
       RUN_URL: ${{ github.event.workflow_run.html_url }}
       RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
@@ -72,9 +75,9 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-          # A personal token lets the pushed repair start PR CI; the default
-          # token pushes too, but GitHub starts no workflow for its pushes.
-          token: ${{ secrets.BOT_PAT || secrets.GITHUB_TOKEN }}
+          # Deliberately uses the default GITHUB_TOKEN: BOT_PAT fails git fetch
+          # with bad credentials; verification is dispatched explicitly below.
+          token: ${{ github.token }}
 
       # Continue an open repair on its branch, brought up to date with main;
       # otherwise, or when main no longer merges into it, start from main.

@@ -74,7 +74,8 @@ local coefficient functions, not a contraction on the edges of a graph. The ther
   `IsLargeDiam T l` with `0 ≤ l`.
 - `..._pow_of_even` and `posSemidef_truncatedExp_pow`: in addition Hermitian terms and `m` even.
   Conclusion: product form and positive **semidefiniteness** of `ρ^m`. The source states positive
-  definiteness. **Local fix (positivity)**, QICLean `docs/paper-gaps/hastings05_mplt_positivity.tex`.
+  definiteness. **Local fix (positivity)**,
+  `https://sirui-lu.com/QICLean/paper-gaps/hastings05_mplt_positivity.pdf`.
 - `norm_trace_mul_exp_sub_truncatedExp_pow_le`: abstract term graph `G` and predicate `large`;
   `H = ∑_k h_k` Hermitian with Hermitian terms, `‖h_k‖ ≤ J`, `β ≥ 0`, any `n > 0`, and the
   boundary inequality `n_C + n_{∂C} ≤ S n_C` for every large connected set. The `_percolation`
@@ -82,15 +83,17 @@ local coefficient functions, not a contraction on the edges of a graph. The ther
   connected set, the count `#{C : #C = k} ≤ N x^k`, `N, x ≥ 0` and `0 < x y ≤ 1/2` with
   `y = (e^{Jβ/n} − 1) e^{SJβ/n}`. The `_add_two` form fixes `n = evenTemperatureFactors β β₀`, the
   least even integer with `β/n ≤ β₀`, for `β, β₀ > 0`; the exponent carries `β/β₀ + 2`.
-  **Local fix (factor count)**, QICLean `docs/paper-gaps/hastings05_temperature_factor_count.tex`.
+  **Local fix (factor count)**,
+  `https://sirui-lu.com/QICLean/paper-gaps/hastings05_temperature_factor_count.pdf`.
 - `..._isLargeDiam(_dist)`: one factor only. Supports of diameter at most `2R`, `R > 0`, overlap
   degree at most `Δ`, `x = max 1 Δ²`, `S = Δ + 1`, `0 < xy ≤ 1/2`; the size threshold is
   `⌊l_proj/(2R)⌋` and the distance form keeps a factor `(xy)^{-1}`. **Local fix (cluster size)**,
-  QICLean `docs/paper-gaps/hastings05_percolation_cluster_size.tex`.
+  `https://sirui-lu.com/QICLean/paper-gaps/hastings05_percolation_cluster_size.pdf`.
 - Index counts: a pseudometric, nonempty basis types, centres `c k` with `dist (c k) j ≤ R` on
   `T k`, `0 ≤ l`, truncation `IsLargeDiam T l`. The polynomial forms add the **volume hypothesis**
   `#{k : dist i (c k) ≤ l + R} ≤ C (⌈l + R⌉ + 1)^D`; it is not derived from the metric.
-  **Local fix (volume growth)**, QICLean `docs/paper-gaps/hastings05_planar_domain_scope.tex`.
+  **Local fix (volume growth)**,
+  `https://sirui-lu.com/QICLean/paper-gaps/hastings05_planar_domain_scope.pdf`.
 
 **Normalization and error norm.** The thermal operator is the unnormalized `e^{-βH}`. The error is
 a trace pairing relative to `Z = Tr e^{-βH}`, with `‖O‖` the operator norm:

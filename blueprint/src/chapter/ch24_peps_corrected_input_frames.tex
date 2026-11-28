@@ -39,7 +39,6 @@ Relabelling parties changes neither the order nor the Hilbert spaces.
 
 \begin{lemma}[Preparation and normalization of source vectors]
     \label{thm:peps_free_source_norm}
-    \uses{thm:peps_crossing_schmidt,thm:peps_source_input_columns}
     \lean{QuantumCircuit.Party.norm_toLp_productVector_eq_one}
     \leanok
     For every spectator vector $x\in\mathcal H_M$,
@@ -152,7 +151,7 @@ Relabelling parties changes neither the order nor the Hilbert spaces.
 
 \begin{lemma}[Columns are the prepared endpoint vectors]
     \label{thm:peps_source_input_columns}
-    \uses{thm:peps_actual_schmidt_input_frames,thm:peps_corrected_source_columns,thm:peps_ket_column_vector}
+    \uses{thm:peps_ket_column_vector}
     \lean{QuantumCircuit.Party.SourceInventory.op_prepareFreeSlots}
     \leanok
     The column of the isometry of Definition~\ref{def:peps_source_input_isometries} at an endpoint coordinate assignment is the ordered tensor product of the corresponding endpoint columns (independent of coordinates outside $J$) and, when tensored with a spectator vector, equals the preparation of those elementary pair vectors.
