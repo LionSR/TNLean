@@ -76,8 +76,8 @@ theorem isSameExactMPSGappedPhase_of_oneSite_path
     (hQ₀ : SamePositiveMpvRay (Q.tensor 0) (rotatePhysical E₀ A₀))
     (hQ₁ : SamePositiveMpvRay (Q.tensor 1) (rotatePhysical E₁ A₁)) :
     IsSameExactMPSGappedPhase A₀ A₁ U₀ U₁ := by
-  have hGram {a b p q : ℕ} (E : Matrix (Fin m) (Fin a) ℂ)
-      (F : Matrix (Fin m) (Fin b) ℂ) (r : Fin p → Fin a) (c : Fin q → Fin b) :
+  have hGram {a b : ℕ} {P Q : Type} (E : Matrix (Fin m) (Fin a) ℂ)
+      (F : Matrix (Fin m) (Fin b) ℂ) (r : P → Fin a) (c : Q → Fin b) :
       (E.submatrix id r)ᴴ * F.submatrix id c = (Eᴴ * F).submatrix r c := by
     rw [Matrix.conjTranspose_submatrix]
     exact (Matrix.submatrix_mul Eᴴ F r id c Function.bijective_id).symm
