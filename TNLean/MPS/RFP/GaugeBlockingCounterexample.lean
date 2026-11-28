@@ -352,16 +352,13 @@ theorem isPureOneLetterRFPViaTSUpToVirtualGauge_of_isBlockedGaugePhaseFixedPoint
   obtain ⟨X, ζ, hζ, hA⟩ := h
   refine ⟨doubledVirtualGauge X, ?_⟩
   intro ij
-  fin_cases ij
-  simp only [Kraus.reindexPhysical, Kraus.block, Equiv.ofUnique_apply]
-  simp only [doubledTensor, Nat.div_one, Fin.zero_eta, Fin.isValue, Nat.mod_succ,
-    Nat.reduceMul, mul_one, Matrix.coe_units_inv,
-    Matrix.submatrix_mul_equiv]
-  have h₁ : (finProdFinEquiv.symm (0 : Fin (1 * 1))).1 = (0 : Fin 1) :=
-    Subsingleton.elim _ _
-  have h₂ : (finProdFinEquiv.symm (0 : Fin (1 * 1))).2 = (0 : Fin 1) :=
-    Subsingleton.elim _ _
-  rw [h₁, h₂]
+  obtain rfl : ij = (0, 0) := Subsingleton.elim _ _
+  have hw : ∀ k : Fin 2,
+      Equiv.ofUnique (Fin 1 × Fin 1) (Fin 2 → Fin 1 × Fin 1) (0, 0) k = (0, 0) :=
+    fun _ ↦ Subsingleton.elim _ _
+  simp only [Kraus.reindexPhysical, Kraus.block_apply, List.ofFn_succ, List.ofFn_zero,
+    Kraus.evalWord_cons, Kraus.evalWord_nil, mul_one, hw]
+  simp only [doubledTensor, Fin.isValue, Matrix.coe_units_inv, Matrix.submatrix_mul_equiv]
   apply (Matrix.reindexAlgEquiv ℂ ℂ finProdFinEquiv).symm.injective
   suffices hbase :
       (A 0 ⊗ₖ (A 0).map (starRingEnd ℂ)) =
