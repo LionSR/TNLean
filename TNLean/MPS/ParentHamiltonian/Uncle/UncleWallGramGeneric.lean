@@ -191,7 +191,7 @@ theorem uncleWallNormSlope_pair_ae_pos [NeZero a] [NeZero b]
   let : BorelSpace (α → Matrix (Fin a) (Fin b) ℂ) := wallFamily_borelSpace (α := α) a b
   let : SecondCountableTopology (α → Matrix (Fin b) (Fin a) ℂ) :=
     wallFamily_secondCountableTopology b a
-  let : BorelSpace (α → Matrix (Fin b) (Fin a) ℂ) := wallFamily_borelSpace d b a
+  let : BorelSpace (α → Matrix (Fin b) (Fin a) ℂ) := wallFamily_borelSpace (α := α) b a
   let hBorel : BorelSpace ((α → Matrix (Fin a) (Fin b) ℂ) ×
       (α → Matrix (Fin b) (Fin a) ℂ)) := Prod.borelSpace
   have hdim : (a + b) * (a + b) ≤ Fintype.card α := by

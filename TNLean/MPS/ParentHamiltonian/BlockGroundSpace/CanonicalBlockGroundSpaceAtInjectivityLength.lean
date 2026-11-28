@@ -389,7 +389,8 @@ projector nonzero.  The conditions \(D>0\) and \(1<d\) record the positive
 bond-dimension and nontrivial physical-spin boundaries; Perron-gauge and
 short-ring data are derived internally. -/
 theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_hasParentHamiltonianGroundSpaceSpanning
-    {A : MPTensor α (Fin D)} [NeZero D] (hd : 1 < d) (hA : IsCPSVCanonicalForm A) :
+    {A : MPTensor α (Fin D)} [NeZero D] (hd : 1 < Fintype.card α)
+    (hA : IsCPSVCanonicalForm A) :
     ∃ g : ℕ, ∃ dim : Fin g → ℕ,
       ∃ B : (j : Fin g) → MPTensor α (Fin (dim j)), ∃ L : ℕ,
         IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) ∧
@@ -413,7 +414,7 @@ theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_hasParentHamiltonianGroun
   have hLmaxDim : D ^ 2 < Fintype.card α ^ Lmax := by
     simpa [Lmax] using
       sq_lt_pow_three_mul_pow_five hd (NeZero.pos D)
-  let : NeZero d := ⟨by omega⟩
+  have : Nonempty α := Fintype.card_pos_iff.mp (by omega)
   let : ∀ j : Fin data.phaseClasses.g, NeZero (dim j) := fun j =>
     ⟨(hBNT.blocks_dim_pos j).ne'⟩
   choose C Λ hGauge hΛ hUnital hDualFixed using fun j =>
