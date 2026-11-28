@@ -33,7 +33,12 @@ open MPTensor
 
 open SpinChain Filter
 open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
-open Kraus (blockPhysDim blockTensor)
+open Kraus (blockPhysDim)
+
+/-- The tensor `A` blocked at length `L`, with its words numbered by `decodeBlockEquiv`, the
+numbering of the blocked quasi-local algebra. -/
+local notation "𝔅[" A ", " L "]" =>
+  Kraus.reindexPhysical (Kraus.decodeBlockEquiv _ L) (Kraus.block A L)
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
@@ -83,7 +88,7 @@ theorem exists_parentGroundStateFace_classification_of_leftCanonical_of_posDef_f
           (σ : ∀ j, Matrix (Fin (bdim j)) (Fin (bdim j)) ℂ)
           (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (σ j)),
           (∀ j, (σ j).PosDef) ∧ BlocksNotGaugePhaseEquiv B ∧
-          (∀ N, ((groundSpace (blockTensor A L) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
+          (∀ N, ((groundSpace (𝔅[A, L]) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
               =
             ((groundSpace (toTensorFromBlocks (fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
                 _).symm.toLinearMap)) ∧
@@ -117,9 +122,9 @@ theorem exists_parentGroundStateFace_classification_of_leftCanonical_of_posDef_f
     simp at hSum
   refine ⟨hOwn, L, hL, g, hg, bdim, hdim, B, σ, hP, hσ, hDistinct, ?_, hFace, hPure⟩
   intro N
-  have hBlocked : ((groundSpace (blockTensor A L) N).map (WithLp.linearEquiv 2 ℂ
+  have hBlocked : ((groundSpace (𝔅[A, L]) N).map (WithLp.linearEquiv 2 ℂ
       _).symm.toLinearMap) =
-      ((groundSpace (blockTensor (toTensorFromBlocks (fun _ => 1) C) L) N).map (WithLp.linearEquiv 2
+      ((groundSpace (𝔅[(toTensorFromBlocks (fun _ => 1) C), L]) N).map (WithLp.linearEquiv 2
           ℂ _).symm.toLinearMap) := by
     apply Submodule.map_injective_of_injective
       (blockedConfigLinearIsometryEquiv (α := Fin d) N L).injective

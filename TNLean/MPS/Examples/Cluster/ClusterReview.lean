@@ -85,7 +85,7 @@ open MPTensor
 
 open scoped Matrix BigOperators
 open Matrix Finset
-open Kraus (blockPhysDim blockPhysDim_eq_pow blockTensor)
+open Kraus (blockPhysDim blockPhysDim_eq_pow)
 
 noncomputable section
 
@@ -303,7 +303,7 @@ private lemma blockPhysDim_two_two : blockPhysDim 2 2 = 4 := by
 /-- The length-`2` blocking of the review tensor, presented on `Fin 4` in the
 same little-endian order as `clusterBlocked`. -/
 def clusterBlockedRMP : MPSTensor 4 2 :=
-  fun i => blockTensor clusterTensorRMP 2 (Fin.cast blockPhysDim_two_two.symm i)
+  fun i => Kraus.block clusterTensorRMP 2 (Kraus.decodeBlock 2 2 <| Fin.cast blockPhysDim_two_two.symm i)
 
 private lemma clusterBlockedRMP_eq_gauge (i : Fin 4) :
     clusterBlockedRMP i =

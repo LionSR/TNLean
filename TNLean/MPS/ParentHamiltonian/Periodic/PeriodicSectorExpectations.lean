@@ -102,7 +102,12 @@ section
 
 open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
 open SpinChain
-open Kraus (blockPhysDim blockTensor)
+open Kraus (blockPhysDim)
+
+/-- The tensor `A` blocked at length `L`, with its words numbered by `decodeBlockEquiv`, the
+numbering of the blocked quasi-local algebra. -/
+local notation "𝔅[" A ", " L "]" =>
+  Kraus.reindexPhysical (Kraus.decodeBlockEquiv _ L) (Kraus.block A L)
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
@@ -134,7 +139,7 @@ theorem exists_parentGroundStateFace_classification_of_periodic_family
           (ρ : ∀ j, Matrix (Fin (bdim j)) (Fin (bdim j)) ℂ)
           (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)),
           (∀ j, (ρ j).PosDef) ∧ BlocksNotGaugePhaseEquiv B ∧
-          (∀ N, ((groundSpace (blockTensor (toTensorFromBlocks μ A) L) N).map (WithLp.linearEquiv 2
+          (∀ N, ((groundSpace (𝔅[(toTensorFromBlocks μ A), L]) N).map (WithLp.linearEquiv 2
               ℂ _).symm.toLinearMap) =
             ((groundSpace (toTensorFromBlocks (fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
                 _).symm.toLinearMap)) ∧
@@ -196,7 +201,12 @@ section
 
 open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
 open SpinChain
-open Kraus (blockPhysDim blockTensor)
+open Kraus (blockPhysDim)
+
+/-- The tensor `A` blocked at length `L`, with its words numbered by `decodeBlockEquiv`, the
+numbering of the blocked quasi-local algebra. -/
+local notation "𝔅[" A ", " L "]" =>
+  Kraus.reindexPhysical (Kraus.decodeBlockEquiv _ L) (Kraus.block A L)
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
@@ -225,7 +235,7 @@ theorem IsPeriodic.exists_parentGroundStateFace_classification_of_eventually_ope
           (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
           (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)),
           (∀ j, (ρ j).PosDef) ∧ BlocksNotGaugePhaseEquiv B ∧
-          (∀ N, ((groundSpace (blockTensor A m) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
+          (∀ N, ((groundSpace (𝔅[A, m]) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
               =
             ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
                 _).symm.toLinearMap)) ∧

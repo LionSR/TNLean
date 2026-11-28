@@ -39,7 +39,12 @@ open MPTensor
 
 open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
 open SpinChain
-open Kraus (blockPhysDim blockTensor)
+open Kraus (blockPhysDim)
+
+/-- The tensor `A` blocked at length `L`, with its words numbered by `decodeBlockEquiv`, the
+numbering of the blocked quasi-local algebra. -/
+local notation "𝔅[" A ", " L "]" =>
+  Kraus.reindexPhysical (Kraus.decodeBlockEquiv _ L) (Kraus.block A L)
 namespace MPSTensor
 variable {d D L : ℕ} [NeZero d] [NeZero L]
 
@@ -54,7 +59,7 @@ theorem groundSpace_support_blockTensor_iff
       (groundSpaceProjectionMatrix A N)) = 1) ↔
     (∀ (a : ℤ) (N : ℕ), 0 < N → (quasiLocalBlockingFunctional d L).symm φ
       (quasiLocalIntervalObservable (blockPhysDim d L) a N
-        (groundSpaceProjectionMatrix (blockTensor A L) N)) = 1) :=
+        (groundSpaceProjectionMatrix (𝔅[A, L]) N)) = 1) :=
   (quasiLocalState_groundSpaceProjection_eq_one_iff_aligned A φ hφ
     (NeZero.pos L)).trans
     (groundSpace_support_blockTensor_iff_aligned_of_positive_lengths A L φ).symm
@@ -65,7 +70,7 @@ translation invariance is assumed. Source: Nachtergaele,
 arXiv:cond-mat/9410110, lines 825--836 and Section 3. -/
 theorem groundSpace_support_blocked_representation_iff {D' : ℕ}
     (A : MPSTensor d D) (C : MPSTensor (blockPhysDim d L) D')
-    (hJoint : ∀ N, ((groundSpace (blockTensor A L) N).map (WithLp.linearEquiv 2 ℂ
+    (hJoint : ∀ N, ((groundSpace (𝔅[A, L]) N).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap) = ((groundSpace C N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
     (φ : QuasiLocalAlgebra d →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace d) :
     (∀ (a : ℤ) (N : ℕ), 0 < N → φ (quasiLocalIntervalObservable d a N
@@ -90,7 +95,7 @@ theorem groundSpace_supported_iff_convex_combination_of_blocked_primitive_family
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
     (hDistinct : ∀ i j, i ≠ j → ∀ e : E j = E i,
       ¬ GaugePhaseEquiv (e ▸ B j) (B i))
-    (hJoint : ∀ N, ((groundSpace (blockTensor A L) N).map (WithLp.linearEquiv 2 ℂ
+    (hJoint : ∀ N, ((groundSpace (𝔅[A, L]) N).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap) =
       ((groundSpace (toTensorFromBlocks (μ := μ) B) N).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap))
@@ -125,7 +130,7 @@ theorem isPure_groundSpace_supported_iff_sector_of_blocked_primitive_family
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
     (hDistinct : ∀ i j, i ≠ j → ∀ e : E j = E i,
       ¬ GaugePhaseEquiv (e ▸ B j) (B i))
-    (hJoint : ∀ N, ((groundSpace (blockTensor A L) N).map (WithLp.linearEquiv 2 ℂ
+    (hJoint : ∀ N, ((groundSpace (𝔅[A, L]) N).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap) =
       ((groundSpace (toTensorFromBlocks (μ := μ) B) N).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap))

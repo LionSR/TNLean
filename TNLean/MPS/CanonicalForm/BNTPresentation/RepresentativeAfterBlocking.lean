@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
 import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
 import QICLean.Channel.Irreducible.Ergodicity
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 
@@ -148,13 +149,23 @@ theorem exists_block_normal_sectors (A : MPTensor α (Fin D)) :
   classical
   obtain ⟨p, hp, D', B, data, hleft, hAB⟩ :=
     exists_leftCanonical_cpsvCanonicalFormData_after_blocking A
-  let ref := data.bntRefinement
-  refine ⟨p, hp, ref.representativeSectorDecomposition,
-    hAB.trans (ref.source_sameMPV₂Pos_groupedTensor.trans
-      ref.groupedTensor_sameMPV₂Pos_representativeSectorDecomposition),
-    ref.representativeNormal, ?_, ref.representativesNotEquiv⟩
-  intro j
-  exact hleft (data.representativeIndex j)
+  -- The basis-of-normal-tensors refinement is stated on a numbered alphabet: number the
+  -- blocked words, refine, and relabel back.
+  let e := (Fintype.equivFin (Fin p → α)).symm
+  let ref := (data.reindexPhysical e).bntRefinement
+  let P := ref.representativeSectorDecomposition
+  have hSame : SameMPV₂Pos (Kraus.reindexPhysical e B) P.toTensor :=
+    ref.source_sameMPV₂Pos_groupedTensor.trans
+      ref.groupedTensor_sameMPV₂Pos_representativeSectorDecomposition
+  refine ⟨p, hp, P.reindexPhysical e.symm, ?_, fun j ↦ (ref.representativeNormal j).reindexPhysical
+      e.symm, fun j ↦ ?_, ref.representativesNotEquiv.reindexPhysical e.symm⟩
+  · refine hAB.trans fun N hN σ ↦ ?_
+    have h := hSame N hN (fun k ↦ e.symm (σ k))
+    rw [MPTensor.mpv_reindexPhysical] at h
+    simp only [Equiv.apply_symm_apply] at h
+    exact h.trans (MPTensor.mpv_reindexPhysical e.symm P.toTensor σ).symm
+  · exact (Kraus.isTP_reindexPhysical_iff e.symm _).2
+      ((Kraus.isTP_reindexPhysical_iff e _).2 (hleft _))
 
 /-- The sectors of an arbitrary blocked tensor have faithful trace-one stationary matrices
 and a strict mixed-transfer gap. All the analytic hypotheses used by overlapping-block

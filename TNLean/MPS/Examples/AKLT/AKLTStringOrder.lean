@@ -23,7 +23,7 @@ is in `AKLTPhysicalStringOrder`.
 
 ## Main definitions
 
-* `akltBlocked` : the length-`2` blocked AKLT tensor (physical dimension `9`)
+* `akltBlocked` : the length-`2` blocked AKLT tensor, on the words of length `2`
 * `akltBlockedZ2Z2Action` : the `Z₂ × Z₂` on-site representation on the blocked
   physical space, the Kronecker squares of the two spin-`1` `π`-rotations
 
@@ -50,7 +50,6 @@ section AKLTStringOrder
 
 open scoped Matrix BigOperators
 open Matrix Finset MPSTensor
-open Kraus (blockPhysDim blockTensor isNBlkInjective_iff_blockTensor_isInjective)
 
 noncomputable section
 
@@ -68,8 +67,8 @@ section AKLT
 open scoped ComplexOrder MatrixOrder
 
 /-- The length-`2` blocked AKLT tensor (physical dimension `9 = 3²`). -/
-noncomputable def akltBlocked : MPSTensor (blockPhysDim 3 2) 2 :=
-  blockTensor akltTensor 2
+noncomputable def akltBlocked : MPTensor (Fin 2 → Fin 3) (Fin 2) :=
+  Kraus.block akltTensor 2
 
 /-- The length-`2` blocked AKLT tensor is injective: its matrices span `M₂(ℂ)`.
 This is the blocked-tensor form of `aklt_isNBlkInjective_two`. -/
@@ -80,7 +79,7 @@ theorem akltBlocked_isInjective : Kraus.IsInjective akltBlocked :=
 Kronecker square of the two single-site spin-`1` `π`-rotations. -/
 noncomputable def akltBlockedZ2Z2Action :
     Multiplicative (ZMod 2 × ZMod 2) →*
-      Matrix (Fin (blockPhysDim 3 2)) (Fin (blockPhysDim 3 2)) ℂ :=
+      Matrix (Fin 2 → Fin 3) (Fin 2 → Fin 3) ℂ :=
   blockKronAction 2 akltZ2Z2Action
 
 /-- The blocked AKLT tensor is on-site symmetric under `Z₂ × Z₂`, with each group
@@ -134,13 +133,7 @@ the single-site letters propagates to length-`2` words. -/
 theorem akltBlocked_transferMap_one : Kraus.transferMap akltBlocked 1 = 1 := by
   classical
   rw [Kraus.transferMap_apply]
-  simp only [Matrix.mul_one, akltBlocked, Kraus.blockTensor, Kraus.reindexPhysical,
-    Kraus.block_apply, Kraus.decodeBlockEquiv_apply]
-  rw [Fintype.sum_equiv (Kraus.decodeBlockEquiv 3 2)
-    (fun I => Kraus.evalWord akltTensor (List.ofFn (Kraus.decodeBlock 3 2 I)) *
-      (Kraus.evalWord akltTensor (List.ofFn (Kraus.decodeBlock 3 2 I)))ᴴ)
-    (fun ρ => Kraus.evalWord akltTensor (List.ofFn ρ) * (Kraus.evalWord akltTensor (List.ofFn ρ))ᴴ)
-    (fun I => by rw [Kraus.decodeBlockEquiv_apply])]
+  simp only [Matrix.mul_one, akltBlocked, Kraus.block_apply]
   exact sum_evalWord_mul_conjTranspose_evalWord akltTensor aklt_sum_mul_conjTranspose 2
 
 /-- The maximally mixed boundary state `Λ = (1/2)·1` is a fixed point of the
@@ -149,11 +142,8 @@ single-site letters propagates to length-`2` words. -/
 private theorem akltBlocked_adjoint_fixes_maximallyMixed :
     Kraus.transferMap (fun i => (akltBlocked i)ᴴ) ((1 / 2 : ℂ) • 1) = (1 / 2 : ℂ) • 1 := by
   classical
-  have hleft : ∑ i : Fin (blockPhysDim 3 2),
-      (akltBlocked i)ᴴ * akltBlocked i = 1 := by
-    simpa only [akltBlocked, Kraus.blockTensor, Kraus.IsTP] using
-      (Kraus.isTP_reindexPhysical_iff (Kraus.decodeBlockEquiv _ _) _).2
-      (Kraus.IsTP.block (A := akltTensor) aklt_sum_conjTranspose_mul 2)
+  have hleft : ∑ i : Fin 2 → Fin 3, (akltBlocked i)ᴴ * akltBlocked i = 1 :=
+    Kraus.IsTP.block (A := akltTensor) aklt_sum_conjTranspose_mul 2
   rw [Kraus.transferMap_apply]
   simp only [Matrix.conjTranspose_conjTranspose, Matrix.mul_smul, Matrix.smul_mul,
     Matrix.mul_one]
@@ -226,7 +216,6 @@ the cluster state) enter through
 -/
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
-open Kraus (blockPhysDim)
 
 namespace MPSTensor
 
@@ -246,7 +235,7 @@ adjoint transfer map of the blocked AKLT tensor has even dimension. -/
 theorem akltBlocked_even_finrank_eigenspace {Λ : Matrix (Fin 2) (Fin 2) ℂ}
     (hΛpos : Λ.PosDef) (hΛfix : Kraus.transferMap (fun i => (akltBlocked i)ᴴ) Λ = Λ)
     (μ : ℂ) : Even (Module.finrank ℂ (Module.End.eigenspace (Matrix.toLin' Λ) μ)) := by
-  have hgauge (g : Multiplicative (ZMod 2 × ZMod 2)) (I : Fin (blockPhysDim 3 2)) :
+  have hgauge (g : Multiplicative (ZMod 2 × ZMod 2)) (I : Fin 2 → Fin 3) :
       ∑ j, akltBlockedZ2Z2Action g I j • akltBlocked j =
         (1 : ℂ) • ((akltProjRep.X g : Matrix (Fin 2) (Fin 2) ℂ) * akltBlocked I *
           (((akltProjRep.X g)⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ)) := by
