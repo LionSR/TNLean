@@ -120,7 +120,6 @@ theorem inner_tailBoundaryMapES_adjoint_leftBoundaryMapES_q
       rw [Equiv.arrowCongr_apply]
       simp only [Function.comp_apply, Equiv.refl_symm, Equiv.refl_apply,
         finCongr_symm, finCongr_apply]
-      apply congrArg Fin.val
       exact congrFun (Fin.append_assoc u τ j).symm i
     have hLeftPrefix :
         (Equiv.arrowCongr (finCongr (Nat.add_assoc K l q))
@@ -223,8 +222,8 @@ theorem inner_reassocTailBoundaryMapES_adjoint_leftBoundaryMapES
                 Kraus.evalWord A (List.ofFn u)))) := by
   rw [reassocTailBoundaryMapES, ContinuousLinearMap.adjoint_comp,
     ContinuousLinearMap.comp_apply]
-  rw [show (physicalReassocES K L Q).toContinuousLinearMap.adjoint =
-      (physicalReassocES K L Q).symm.toContinuousLinearMap from
+  rw [show (physicalReassocES (α := α) K L Q).toContinuousLinearMap.adjoint =
+      (physicalReassocES (α := α) K L Q).symm.toContinuousLinearMap from
     LinearIsometryEquiv.adjoint_eq_symm _]
   exact inner_tailBoundaryMapES_adjoint_leftBoundaryMapES_q A K L Q x y
 

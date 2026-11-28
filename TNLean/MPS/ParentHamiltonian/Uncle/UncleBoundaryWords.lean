@@ -41,7 +41,6 @@ open MPTensor
 section UncleBoundaryWords
 
 open scoped Matrix BigOperators
-open Kraus (decodeBlockEquiv)
 
 namespace MPSTensor
 
@@ -146,7 +145,7 @@ theorem uncleBoundaryWord_two (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b)
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) (i j : α) :
     uncleBoundaryWord A B R L [i, j] =
-      uncleTensor A B R L ((decodeBlockEquiv d 2).symm ![i, j]) := by
+      uncleTensor A B R L ![i, j] := by
   simp [uncleBoundaryWord, uncleBoundaryLetter, uncleBoundaryMul_block, uncleTensor,
     uncleBoundaryMul_one]
 
@@ -156,7 +155,7 @@ theorem uncleBoundaryWord_ofFn_two (A : MPTensor α (Fin a)) (B : MPTensor α (F
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) (σ : Fin 2 → α) :
     uncleBoundaryWord A B R L (List.ofFn σ) =
-      uncleTensor A B R L ((decodeBlockEquiv d 2).symm σ) := by
+      uncleTensor A B R L σ := by
   have hσ : σ = ![σ 0, σ 1] := by
     ext i
     fin_cases i <;> rfl
@@ -252,7 +251,7 @@ theorem uncleBoundaryMap_two (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (X : Matrix (Fin (a + b)) (Fin (a + b)) ℂ) (σ : Fin 2 → α) :
     uncleBoundaryMap A B R L 2 X σ =
       groundSpaceMap (uncleTensor A B R L) 1 X
-        (fun _ ↦ (decodeBlockEquiv d 2).symm σ) := by
+        (fun _ ↦ σ) := by
   rw [uncleBoundaryMap_apply, uncleBoundaryWord_ofFn_two]
   simp only [groundSpaceMap_apply, List.ofFn_succ, List.ofFn_zero, Kraus.evalWord_cons,
     Kraus.evalWord_nil, Matrix.mul_one]

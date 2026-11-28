@@ -814,13 +814,17 @@ theorem boundary_matrix_commutes {A : MPTensor α (Fin D)} [NeZero D]
     rw [hYeq τ, ← Matrix.mul_assoc] at h1
     rw [sub_mul, sub_eq_zero]; exact h1
   -- Conclude: X * M₁ = M₁ * X
-  have : NeZero d := Kraus.neZero_d_of_isInjective hA
-  have hd : 0 < d := Nat.pos_of_ne_zero (NeZero.ne d)
+  have : Nonempty α := by
+    by_contra h
+    rw [not_nonempty_iff] at h
+    have hA' := hA
+    rw [Kraus.IsInjective, Set.range_eq_empty A, Submodule.span_empty] at hA'
+    exact bot_ne_top hA'
   have hComm : ∀ M₁ : Matrix (Fin D) (Fin D) ℂ, X * M₁ = M₁ * X := by
     intro M₁
     by_cases hML : M + 1 = L
     · have h0 : M + 1 - L = 0 := by omega
-      have := hCommComp M₁ (fun _ => ⟨0, hd⟩)
+      have := hCommComp M₁ (fun _ => Classical.arbitrary α)
       simp only [h0, List.ofFn_zero, Kraus.evalWord_nil, mul_one] at this
       exact sub_eq_zero.mp this
     · have hML' : 0 < M + 1 - L := by omega
@@ -833,7 +837,7 @@ theorem boundary_matrix_commutes {A : MPTensor α (Fin D)} [NeZero D]
           let τ₀ : Fin (M + 1) → α := fun k =>
             if h : L - 1 ≤ k.val ∧ k.val < M
             then f ⟨k.val - (L - 1), by omega⟩
-            else ⟨0, hd⟩
+            else Classical.arbitrary α
           have hτ₀ : (fun k : Fin (M + 1 - L) => τ₀ ⟨k.val + L - 1, by omega⟩) = f := by
             ext ⟨k, hk⟩; simp only [τ₀]
             rw [dite_eq_left ⟨by omega, by omega⟩]

@@ -195,8 +195,8 @@ theorem term_two_three_zero_eq_leftPairLift_parentInteraction
       (fun τ : (Fin 2 → α) =>
           (Pi.single ω (1 : ℂ) : NSiteSpace α 3)
             (replaceWindow 2 (by decide : 2 ≤ 3) (0 : Fin 3) σ τ)) =
-        (fun ω : (Fin 2 → α) =>
-          ((Pi.single ω (1 : ℂ) : NSiteSpace α 3) (replaceAXCfg σ ω))) := by
+        (fun γ : (Fin 2 → α) =>
+          ((Pi.single ω (1 : ℂ) : NSiteSpace α 3) (replaceAXCfg σ γ))) := by
     funext τ
     have hWindow :
         replaceWindow 2 (by decide : 2 ≤ 3) (0 : Fin 3) σ τ =

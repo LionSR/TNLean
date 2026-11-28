@@ -454,9 +454,8 @@ theorem toEuclideanLin_parentRingInteraction_term_apply (A : MPTensor α (Fin D)
   rw [Matrix.toLin'_toMatrix']
   rfl
 
-private theorem withLpMap_cyclicRestrictₗ_toEuclideanLin_parentRingInteraction_term (A : MPSTensor d
-    D)
-    {L N : ℕ} (hLN : L ≤ N) (i : Fin N) (τ : (Fin N → α)) (v : EuclideanSpace ℂ (Fin N → α)) :
+private theorem withLpMap_cyclicRestrictₗ_toEuclideanLin_parentRingInteraction_term
+    (A : MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N) (i : Fin N) (τ : (Fin N → α)) (v : EuclideanSpace ℂ (Fin N → α)) :
     haveI : NeZero N := NeZero.of_pos i.pos;
     LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) L i τ)
         (Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v) =

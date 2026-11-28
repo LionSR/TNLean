@@ -374,7 +374,7 @@ private theorem norm_fnwOverlapRange_projector_defect_eq_wholeIncrement
         ((groundSpace A (r + m + ℓ)).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap).starProjection‖ := by
   weighted_matrix_instances ρ hρ
-  let E := fnwGlobalPhysicalReverseES ℓ m r
+  let E := fnwGlobalPhysicalReverseES (α := α) ℓ m r
   let U := LinearMap.range (fnwLeftOverlapMap ρ hρ A ℓ m r)
   let V := LinearMap.range (fnwRightOverlapMap ρ hρ A ℓ m r)
   let W := fnwBoundaryRange ρ hρ A ((ℓ + m) + r)
