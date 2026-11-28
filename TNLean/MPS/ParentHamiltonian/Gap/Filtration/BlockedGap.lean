@@ -328,7 +328,7 @@ private theorem _root_.Kraus.HasComplementaryFixedPointGap.exists_blockTensor_an
     hP.exists_threeBlock_wholeIncrement_defect_le_seven_sixteenths hρ
   let B := Kraus.block A p
   have hBInj : Kraus.IsInjective B :=
-    (isNBlkInjective_iff_blockTensor_isInjective A p).mp hInj
+    (Kraus.isNBlkInjective_iff_isInjective_block A p).mp hInj
   have hBlockedDefect :
       ‖openChainTailGroundProjectionES B 1 2 ∘L
             openChainLeftGroundProjectionES B 2 -

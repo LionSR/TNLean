@@ -217,9 +217,6 @@ open-chain extension theorem `groundSpace_extend_right_of_isNBlkInjective`.
   Section IV.C, lines 2049--2078
 -/
 
-open Kraus (blockPhysDim wordOfBlock length_wordOfBlock blockTensor
-  isNBlkInjective_iff_blockTensor_isInjective)
-
 namespace MPSTensor
 
 variable {d D : ℕ}
@@ -233,20 +230,16 @@ private theorem exists_right_factor_of_letter_compatibility [NeZero D]
     (hCompat : ∀ i : Fin d, ∃ Y : Matrix (Fin D) (Fin D) ℂ,
       ∀ j : Fin d, Z j * A i = A j * Y) :
     ∃ X : Matrix (Fin D) (Fin D) ℂ, ∀ j : Fin d, Z j = A j * X := by
-  have hBlkInj : Kraus.IsInjective (blockTensor A L₀) :=
-    (isNBlkInjective_iff_blockTensor_isInjective A L₀).mp hInj
+  have hBlkInj : Kraus.IsInjective (Kraus.block A L₀) :=
+    (Kraus.isNBlkInjective_iff_isInjective_block A L₀).mp hInj
   obtain ⟨c, hc⟩ := hBlkInj.exists_decomposition (1 : Matrix (Fin D) (Fin D) ℂ)
-  have hBlockCompat : ∀ i : Fin (blockPhysDim d L₀),
+  have hBlockCompat : ∀ i : Fin L₀ → Fin d,
       ∃ Y : Matrix (Fin D) (Fin D) ℂ,
-        ∀ j : Fin d, Z j * blockTensor A L₀ i = A j * Y := by
+        ∀ j : Fin d, Z j * Kraus.block A L₀ i = A j * Y := by
     intro i
-    have hword : wordOfBlock d L₀ i ≠ [] := by
-      intro hnil
-      have hlen : 0 = L₀ := by
-        simpa [hnil] using (length_wordOfBlock d L₀ i)
-      omega
+    have hword : List.ofFn i ≠ [] := mt List.ofFn_eq_nil_iff.1 hL₀.ne'
     obtain ⟨Y, hY⟩ :=
-      exists_evalWord_factor_of_letter_compatibility (A := A) hCompat (wordOfBlock d L₀ i) hword
+      exists_evalWord_factor_of_letter_compatibility (A := A) hCompat (List.ofFn i) hword
     refine ⟨Y, ?_⟩
     intro j
     exact hY j
@@ -256,8 +249,8 @@ private theorem exists_right_factor_of_letter_compatibility [NeZero D]
   intro j
   calc
     Z j = Z j * (1 : Matrix (Fin D) (Fin D) ℂ) := by simp
-    _ = Z j * ∑ i, c i • blockTensor A L₀ i := by rw [hc]
-    _ = ∑ i, c i • (Z j * blockTensor A L₀ i) := by
+    _ = Z j * ∑ i, c i • Kraus.block A L₀ i := by rw [hc]
+    _ = ∑ i, c i • (Z j * Kraus.block A L₀ i) := by
           simp [Finset.mul_sum]
     _ = ∑ i, c i • (A j * Y i) := by
           refine Finset.sum_congr rfl ?_

@@ -123,22 +123,6 @@ namespace MPSTensor
 
 variable {d D : ℕ}
 
-/-- **Full rank-one extraction for Wielandt Lemma 2(b).**
-
-Under a positive normality witness, this produces nonzero right and transpose
-eigenvectors and a rank-one element in a bounded word span of the blocked tensor. -/
-theorem exists_rankOne_mem_wordSpan_block [NeZero D]
-    (A : MPSTensor d D) {N₀ : ℕ} (hN₀ : Kraus.IsNBlkInjective A N₀) (hN₀pos : 0 < N₀) :
-    ∃ (σ₀ τ₀ : Fin N₀ → Fin d)
-      (φ ψ : Fin D → ℂ) (μ ν : ℂ) (m_blocked : ℕ),
-      φ ≠ 0 ∧ ψ ≠ 0 ∧ μ ≠ 0 ∧ ν ≠ 0 ∧
-      Kraus.evalWord A (List.ofFn σ₀) *ᵥ φ = μ • φ ∧
-      (Kraus.evalWord A (List.ofFn τ₀))ᵀ *ᵥ ψ = ν • ψ ∧
-      Matrix.vecMulVec φ ψ ∈ Kraus.wordSpan (Kraus.block A N₀) m_blocked := by
-  change Kraus.wordSpan A N₀ = ⊤ at hN₀
-  simpa only [Kraus.wordSpan_eq_of_range_eq (Kraus.range_blockTensor A N₀)] using
-    Kraus.exists_rankOne_mem_wordSpan_blockTensor A hN₀ hN₀pos
-
 /-- **Wielandt Lemma 2(b), unconditional version.**
 
 For any normal MPS tensor `A` with positive bond dimension, some fixed-length
@@ -150,7 +134,7 @@ theorem wielandt_lemma2b [NeZero D]
   obtain ⟨N₀, hN₀pos, hN₀⟩ := hN
   obtain ⟨σ₀, τ₀, φ, ψ, μ, ν, m_blocked,
       hφ, hψ, hμ, hν, heigφ, heigψ, hRankOne⟩ :=
-    exists_rankOne_mem_wordSpan_block A hN₀ hN₀pos
+    Kraus.exists_rankOne_mem_wordSpan_block A hN₀ hN₀pos
   exact ⟨(D - 1 + (m_blocked + (D - 1))) * N₀,
     wielandt_blocked_assembly A ⟨N₀, hN₀pos, hN₀⟩ N₀ hN₀pos
       σ₀ φ hφ μ hμ heigφ

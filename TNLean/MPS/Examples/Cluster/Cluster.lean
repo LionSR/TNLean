@@ -279,7 +279,7 @@ theorem clusterBlocked_isInjective : Kraus.IsInjective clusterBlocked := by
       exact ⟨Fin.cast cluster_blockPhysDim i, by
         simp [clusterBlocked, Fin.cast_cast]⟩
   rw [Kraus.IsInjective, hRange]
-  exact (isNBlkInjective_iff_blockTensor_isInjective clusterTensor 2).1
+  exact (Kraus.isNBlkInjective_iff_isInjective_block clusterTensor 2).1
     cluster_isNBlkInjective_two
 
 /-! ### The Z₂ × Z₂ on-site symmetry of the blocked tensor

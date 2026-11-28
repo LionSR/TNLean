@@ -74,7 +74,7 @@ noncomputable def akltBlocked : MPSTensor (blockPhysDim 3 2) 2 :=
 /-- The length-`2` blocked AKLT tensor is injective: its matrices span `M₂(ℂ)`.
 This is the blocked-tensor form of `aklt_isNBlkInjective_two`. -/
 theorem akltBlocked_isInjective : Kraus.IsInjective akltBlocked :=
-  (isNBlkInjective_iff_blockTensor_isInjective akltTensor 2).1 aklt_isNBlkInjective_two
+  (Kraus.isNBlkInjective_iff_isInjective_block akltTensor 2).1 aklt_isNBlkInjective_two
 
 /-- The `Z₂ × Z₂` on-site representation on the blocked AKLT physical space, the
 Kronecker square of the two single-site spin-`1` `π`-rotations. -/
