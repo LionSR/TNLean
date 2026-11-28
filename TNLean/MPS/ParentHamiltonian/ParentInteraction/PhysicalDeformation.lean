@@ -28,7 +28,7 @@ the periodic chain.
 
 ## Main definitions
 
-* `MPSTensor.onSiteTensorPow` — the tensor power \(\Lambda^{\otimes L}\) of an on-site map,
+* `MPSTensor.blockKron` — the tensor power \(\Lambda^{\otimes L}\) of an on-site map,
   as a matrix on \(L\)-site configurations.
 * `MPSTensor.IsParentInteraction` — a parent interaction in the sense of the source
   definition, lines 1996--1999: a hermitian positive semidefinite operator whose kernel is
@@ -57,69 +57,35 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
-/-! ### The tensor power of an on-site map -/
+/-! ### The tensor power of an on-site map
 
-/-- The tensor power \(\Lambda^{\otimes L}\) of an on-site map \(\Lambda\) on \(\mathbb C^d\),
-as a matrix on \(L\)-site configurations:
-\((\Lambda^{\otimes L})_{\sigma,\tau} = \prod_{n} \Lambda_{\sigma_n \tau_n}\).
-This is the map written \(\Lambda^{\otimes k}\) and \(R^{\otimes N}\) in arXiv:2011.12127,
-lines 2035--2037 and 2190--2192. -/
-noncomputable def onSiteTensorPow (L : ℕ) (Λ : Matrix α α ℂ) :
-    Matrix (Fin L → α) (Fin L → α) ℂ :=
-  Matrix.of fun σ τ => ∏ n : Fin L, Λ (σ n) (τ n)
-
-@[simp] lemma onSiteTensorPow_apply (L : ℕ) (Λ : Matrix α α ℂ)
-    (σ τ : Fin L → α) :
-    onSiteTensorPow L Λ σ τ = ∏ n : Fin L, Λ (σ n) (τ n) := rfl
+The tensor power \(\Lambda^{\otimes L}\) of an on-site map \(\Lambda\), as a matrix on
+\(L\)-site configurations, is the blocked Kronecker lift `blockKron L Λ`:
+\((\Lambda^{\otimes L})_{\sigma,\tau} = \prod_{n} \Lambda_{\sigma_n \tau_n}\). This is the map
+written \(\Lambda^{\otimes k}\) and \(R^{\otimes N}\) in arXiv:2011.12127, lines 2035--2037 and
+2190--2192. -/
 
 /-- The tensor power is the constant-family finite Kronecker product
 \(\bigotimes_{n<L}\Lambda\); the algebra of the latter is in
 `QICLean/Algebra/Kronecker/FiniteKroneckerProduct.lean`. -/
-lemma onSiteTensorPow_eq_piKronecker (L : ℕ) (Λ : Matrix α α ℂ) :
-    onSiteTensorPow L Λ = Matrix.piKronecker fun _ : Fin L => Λ := by
+lemma blockKron_eq_piKronecker (L : ℕ) (Λ : Matrix α α ℂ) :
+    blockKron L Λ = Matrix.piKronecker fun _ : Fin L => Λ := by
   ext σ τ
-  simp [onSiteTensorPow, Matrix.piKronecker_apply]
-
-/-- The tensor power is the blocked Kronecker lift read through the decoding of blocked
-physical indices. -/
-lemma onSiteTensorPow_eq_submatrix_blockKron (L : ℕ) (Λ : Matrix α α ℂ) :
-    onSiteTensorPow L Λ =
-      (blockKron L Λ).submatrix (decodeBlockEquiv d L).symm (decodeBlockEquiv d L).symm := by
-  ext σ τ
-  simp [onSiteTensorPow, blockKron]
-
-/-- The tensor power is multiplicative: \((\Lambda\Lambda')^{\otimes L} =
-\Lambda^{\otimes L}\Lambda'^{\otimes L}\). -/
-lemma onSiteTensorPow_mul (L : ℕ) (Λ Λ' : Matrix α α ℂ) :
-    onSiteTensorPow L (Λ * Λ') = onSiteTensorPow L Λ * onSiteTensorPow L Λ' := by
-  rw [onSiteTensorPow_eq_submatrix_blockKron, onSiteTensorPow_eq_submatrix_blockKron,
-    onSiteTensorPow_eq_submatrix_blockKron, Matrix.submatrix_mul_equiv, blockKron_mul]
-
-/-- The tensor power of the identity is the identity. -/
-lemma onSiteTensorPow_one (L : ℕ) :
-    onSiteTensorPow L (1 : Matrix α α ℂ) = 1 := by
-  rw [onSiteTensorPow_eq_submatrix_blockKron, blockKron_one, Matrix.submatrix_one_equiv]
-
-/-- The tensor power commutes with the conjugate transpose:
-\((\Lambda^{\otimes L})^\dagger = (\Lambda^\dagger)^{\otimes L}\). -/
-lemma onSiteTensorPow_conjTranspose (L : ℕ) (Λ : Matrix α α ℂ) :
-    (onSiteTensorPow L Λ)ᴴ = onSiteTensorPow L Λᴴ := by
-  rw [onSiteTensorPow_eq_submatrix_blockKron, onSiteTensorPow_eq_submatrix_blockKron,
-    Matrix.conjTranspose_submatrix, blockKron_conjTranspose]
+  simp [blockKron, Matrix.piKronecker_apply]
 
 /-- For an invertible on-site map, the tensor power of the inverse is a left inverse of the
 tensor power. -/
-lemma onSiteTensorPow_inv_mul (L : ℕ) {Λ : Matrix α α ℂ} (hΛ : IsUnit Λ) :
-    onSiteTensorPow L Λ⁻¹ * onSiteTensorPow L Λ = 1 := by
-  rw [← onSiteTensorPow_mul, Matrix.nonsing_inv_mul Λ ((Matrix.isUnit_iff_isUnit_det Λ).1 hΛ),
-    onSiteTensorPow_one]
+lemma blockKron_inv_mul (L : ℕ) {Λ : Matrix α α ℂ} (hΛ : IsUnit Λ) :
+    blockKron L Λ⁻¹ * blockKron L Λ = 1 := by
+  rw [← blockKron_mul, Matrix.nonsing_inv_mul Λ ((Matrix.isUnit_iff_isUnit_det Λ).1 hΛ),
+    blockKron_one]
 
 /-- For an invertible on-site map, the tensor power of the inverse is a right inverse of the
 tensor power. -/
-lemma onSiteTensorPow_mul_inv (L : ℕ) {Λ : Matrix α α ℂ} (hΛ : IsUnit Λ) :
-    onSiteTensorPow L Λ * onSiteTensorPow L Λ⁻¹ = 1 := by
-  rw [← onSiteTensorPow_mul, Matrix.mul_nonsing_inv Λ ((Matrix.isUnit_iff_isUnit_det Λ).1 hΛ),
-    onSiteTensorPow_one]
+lemma blockKron_mul_inv (L : ℕ) {Λ : Matrix α α ℂ} (hΛ : IsUnit Λ) :
+    blockKron L Λ * blockKron L Λ⁻¹ = 1 := by
+  rw [← blockKron_mul, Matrix.mul_nonsing_inv Λ ((Matrix.isUnit_iff_isUnit_det Λ).1 hΛ),
+    blockKron_one]
 
 /-- The matrix product vector of the deformed tensor is the tensor power applied to the
 original matrix product vector: \(\ket{\psi'} = \Lambda^{\otimes N}\ket{\psi}\), arXiv:2011.12127,
@@ -127,7 +93,7 @@ line 2036. -/
 theorem mpv_rotatePhysical_eq_toLin' (Λ : Matrix α α ℂ) (A : MPTensor α (Fin D))
     (N : ℕ) :
     (mpv (rotatePhysical Λ A) : NSiteSpace α N) =
-      Matrix.toLin' (onSiteTensorPow N Λ) (mpv A : NSiteSpace α N) := by
+      Matrix.toLin' (blockKron N Λ) (mpv A : NSiteSpace α N) := by
   ext s
   rw [mpv_rotatePhysical]
   simp [Matrix.toLin'_apply, Matrix.mulVec, dotProduct]
@@ -139,8 +105,8 @@ map of the original tensor. -/
 theorem groundSpaceMap_rotatePhysical (Λ : Matrix α α ℂ) (A : MPTensor α (Fin D))
     (L : ℕ) (X : Matrix (Fin D) (Fin D) ℂ) :
     groundSpaceMap (rotatePhysical Λ A) L X =
-      Matrix.toLin' (onSiteTensorPow L Λ) (groundSpaceMap A L X) := by
-  simpa only [onSiteTensorPow_eq_piKronecker,
+      Matrix.toLin' (blockKron L Λ) (groundSpaceMap A L X) := by
+  simpa only [blockKron_eq_piKronecker,
       Matrix.toLin'_apply] using groundSpaceMap_rotatePhysical_rectangular Λ A L X
 
 /-- The local ground space of the deformed tensor is the image of the local ground space of
@@ -151,8 +117,8 @@ arXiv:2011.12127, lines 2035--2037, at the level of local ground spaces; no inve
 theorem groundSpace_rotatePhysical (Λ : Matrix α α ℂ) (A : MPTensor α (Fin D))
     (L : ℕ) :
     groundSpace (rotatePhysical Λ A) L =
-      (groundSpace A L).map (Matrix.toLin' (onSiteTensorPow L Λ)) := by
-  simpa only [onSiteTensorPow_eq_piKronecker] using
+      (groundSpace A L).map (Matrix.toLin' (blockKron L Λ)) := by
+  simpa only [blockKron_eq_piKronecker] using
     groundSpace_rotatePhysical_rectangular Λ A L
 
 /-- The Hilbert-space realization of the local ground space of the deformed tensor is the
@@ -161,8 +127,8 @@ theorem map_groundSpace_rotatePhysical (Λ : Matrix α α ℂ) (A : MPTensor α 
     (L : ℕ) :
     ((groundSpace (rotatePhysical Λ A) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
       ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map (Matrix.toEuclideanLin
-          (onSiteTensorPow L Λ)) := by
-  simpa only [onSiteTensorPow_eq_piKronecker] using
+          (blockKron L Λ)) := by
+  simpa only [blockKron_eq_piKronecker] using
     map_groundSpace_rotatePhysical_rectangular Λ A L
 
 /-! ### The deformed parent interaction -/
@@ -182,15 +148,15 @@ structure IsParentInteraction (A : MPTensor α (Fin D)) (L : ℕ)
 arXiv:2011.12127, lines 2190--2192, and equation deformed-parent-1 at lines 2033--2035. -/
 noncomputable def deformedInteraction (L : ℕ) (Λ : Matrix α α ℂ)
     (h : Matrix (Fin L → α) (Fin L → α) ℂ) : Matrix (Fin L → α) (Fin L → α) ℂ :=
-  onSiteTensorPow L (Λ⁻¹)ᴴ * h * onSiteTensorPow L Λ⁻¹
+  blockKron L (Λ⁻¹)ᴴ * h * blockKron L Λ⁻¹
 
 /-- The operator of the deformed interaction is the operator of the interaction between the
 operators of the two tensor powers. -/
 theorem toEuclideanLin_deformedInteraction (L : ℕ) (Λ : Matrix α α ℂ)
     (h : Matrix (Fin L → α) (Fin L → α) ℂ) :
     Matrix.toEuclideanLin (deformedInteraction L Λ h) =
-      Matrix.toEuclideanLin (onSiteTensorPow L (Λ⁻¹)ᴴ) ∘ₗ Matrix.toEuclideanLin h ∘ₗ
-        Matrix.toEuclideanLin (onSiteTensorPow L Λ⁻¹) := by
+      Matrix.toEuclideanLin (blockKron L (Λ⁻¹)ᴴ) ∘ₗ Matrix.toEuclideanLin h ∘ₗ
+        Matrix.toEuclideanLin (blockKron L Λ⁻¹) := by
   rw [deformedInteraction, Matrix.mul_assoc]
   simp only [Matrix.toEuclideanLin, Matrix.toLpLin_mul_same]
 
@@ -199,17 +165,17 @@ the conjugate \(S^\dagger h S\) with \(S = (\Lambda^{-1})^{\otimes L}\). -/
 theorem posSemidef_deformedInteraction (L : ℕ) (Λ : Matrix α α ℂ)
     {h : Matrix (Fin L → α) (Fin L → α) ℂ} (hh : h.PosSemidef) :
     (deformedInteraction L Λ h).PosSemidef := by
-  rw [deformedInteraction, ← onSiteTensorPow_conjTranspose]
+  rw [deformedInteraction, ← blockKron_conjTranspose]
   exact hh.conjTranspose_mul_mul_same _
 
 /-- Composition of the Hilbert-space maps of two tensor powers is the map of the tensor
 power of the product. -/
-lemma toEuclideanLin_onSiteTensorPow_mul_apply (L : ℕ) (Λ Λ' : Matrix α α ℂ)
+lemma toEuclideanLin_blockKron_mul_apply (L : ℕ) (Λ Λ' : Matrix α α ℂ)
     (v : EuclideanSpace ℂ (Fin L → α)) :
-    Matrix.toEuclideanLin (onSiteTensorPow L Λ)
-        (Matrix.toEuclideanLin (onSiteTensorPow L Λ') v) =
-      Matrix.toEuclideanLin (onSiteTensorPow L (Λ * Λ')) v := by
-  rw [onSiteTensorPow_mul, Matrix.toEuclideanLin, Matrix.toLpLin_mul_same]
+    Matrix.toEuclideanLin (blockKron L Λ)
+        (Matrix.toEuclideanLin (blockKron L Λ') v) =
+      Matrix.toEuclideanLin (blockKron L (Λ * Λ')) v := by
+  rw [blockKron_mul, Matrix.toEuclideanLin, Matrix.toLpLin_mul_same]
   rfl
 
 /-- The kernel of the deformed interaction is the local ground space of the deformed
@@ -222,23 +188,23 @@ theorem ker_toEuclideanLin_deformedInteraction (L : ℕ) {Λ : Matrix α α ℂ}
       ((groundSpace (rotatePhysical Λ A) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
   have hdet : IsUnit Λ.det := (Matrix.isUnit_iff_isUnit_det Λ).1 hΛ
   have hleft : ∀ v : EuclideanSpace ℂ (Fin L → α),
-      Matrix.toEuclideanLin (onSiteTensorPow L Λ)
-        (Matrix.toEuclideanLin (onSiteTensorPow L Λ⁻¹) v) = v := by
+      Matrix.toEuclideanLin (blockKron L Λ)
+        (Matrix.toEuclideanLin (blockKron L Λ⁻¹) v) = v := by
     intro v
-    rw [toEuclideanLin_onSiteTensorPow_mul_apply, Matrix.mul_nonsing_inv Λ hdet,
-      onSiteTensorPow_one, Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply]
+    rw [toEuclideanLin_blockKron_mul_apply, Matrix.mul_nonsing_inv Λ hdet,
+      blockKron_one, Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply]
   have hright : ∀ v : EuclideanSpace ℂ (Fin L → α),
-      Matrix.toEuclideanLin (onSiteTensorPow L Λ⁻¹)
-        (Matrix.toEuclideanLin (onSiteTensorPow L Λ) v) = v := by
+      Matrix.toEuclideanLin (blockKron L Λ⁻¹)
+        (Matrix.toEuclideanLin (blockKron L Λ) v) = v := by
     intro v
-    rw [toEuclideanLin_onSiteTensorPow_mul_apply, Matrix.nonsing_inv_mul Λ hdet,
-      onSiteTensorPow_one, Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply]
+    rw [toEuclideanLin_blockKron_mul_apply, Matrix.nonsing_inv_mul Λ hdet,
+      blockKron_one, Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply]
   have hadj : ∀ v : EuclideanSpace ℂ (Fin L → α),
-      Matrix.toEuclideanLin (onSiteTensorPow L Λᴴ)
-        (Matrix.toEuclideanLin (onSiteTensorPow L (Λ⁻¹)ᴴ) v) = v := by
+      Matrix.toEuclideanLin (blockKron L Λᴴ)
+        (Matrix.toEuclideanLin (blockKron L (Λ⁻¹)ᴴ) v) = v := by
     intro v
-    rw [toEuclideanLin_onSiteTensorPow_mul_apply, ← Matrix.conjTranspose_mul,
-      Matrix.nonsing_inv_mul Λ hdet, Matrix.conjTranspose_one, onSiteTensorPow_one,
+    rw [toEuclideanLin_blockKron_mul_apply, ← Matrix.conjTranspose_mul,
+      Matrix.nonsing_inv_mul Λ hdet, Matrix.conjTranspose_one, blockKron_one,
       Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply]
   rw [map_groundSpace_rotatePhysical, ← hker]
   ext v
@@ -246,8 +212,8 @@ theorem ker_toEuclideanLin_deformedInteraction (L : ℕ) {Λ : Matrix α α ℂ}
     Submodule.mem_map]
   constructor
   · intro hv
-    refine ⟨Matrix.toEuclideanLin (onSiteTensorPow L Λ⁻¹) v, ?_, hleft v⟩
-    have hzero := congrArg (Matrix.toEuclideanLin (onSiteTensorPow L Λᴴ)) hv
+    refine ⟨Matrix.toEuclideanLin (blockKron L Λ⁻¹) v, ?_, hleft v⟩
+    have hzero := congrArg (Matrix.toEuclideanLin (blockKron L Λᴴ)) hv
     rw [hadj, map_zero] at hzero
     simpa [LinearMap.mem_ker] using hzero
   · rintro ⟨u, hu, rfl⟩
@@ -324,10 +290,10 @@ configuration \(\tau\) is \(\Lambda^{\otimes L}\) applied to a linear combinatio
 restrictions of \(\phi\); the coefficients are the products of the entries of \(\Lambda\)
 over the sites outside the window.  This is the factorization behind the operator \(X\) of
 arXiv:2011.12127, lines 2035--2037. -/
-theorem cyclicRestrictₗ_toLin'_onSiteTensorPow {N L : ℕ} (hN : 0 < N) (hLN : L ≤ N)
+theorem cyclicRestrictₗ_toLin'_blockKron {N L : ℕ} (hN : 0 < N) (hLN : L ≤ N)
     (i : Fin N) (τ : Fin N → α) (Λ : Matrix α α ℂ) (φ : NSiteSpace α N) :
-    cyclicRestrictₗ hN L i τ (Matrix.toLin' (onSiteTensorPow N Λ) φ) =
-      Matrix.toLin' (onSiteTensorPow L Λ)
+    cyclicRestrictₗ hN L i τ (Matrix.toLin' (blockKron N Λ) φ) =
+      Matrix.toLin' (blockKron L Λ)
         (∑ ω : (Fin N → α),
           (if extractWindow L i ω = extractWindow L i τ then
             ∏ k ∈ (cyclicWindowSupport N L i)ᶜ, Λ (τ k) (ω k) else 0) •
@@ -352,7 +318,7 @@ theorem cyclicRestrictₗ_toLin'_onSiteTensorPow {N L : ℕ} (hN : 0 < N) (hLN :
           Fintype.sum_prod_type'
             fun σ' ω => F (extractWindow L i ω) (replaceWindow L hLN i ω σ')
   simp only [cyclicRestrictₗ_apply, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
-    onSiteTensorPow_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hcfg]
+    blockKron_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, hcfg]
   simp only [Finset.mul_sum]
   rw [key]
   simp only [extractWindow_replaceWindow, replaceWindow_replaceWindow_same,
@@ -379,7 +345,7 @@ theorem cyclicRestrictₗ_toLin'_onSiteTensorPow {N L : ℕ} (hN : 0 < N) (hLN :
 the deformed tensor \(\Lambda A\).  No invertibility of \(\Lambda\) is needed. -/
 theorem map_chainGroundSpace_le_chainGroundSpace_rotatePhysical
     (Λ : Matrix α α ℂ) (A : MPTensor α (Fin D)) (L N : ℕ) :
-    (chainGroundSpace A L N).map (Matrix.toLin' (onSiteTensorPow N Λ)) ≤
+    (chainGroundSpace A L N).map (Matrix.toLin' (blockKron N Λ)) ≤
       chainGroundSpace (rotatePhysical Λ A) L N := by
   intro ψ hψ
   obtain ⟨φ, hφ, rfl⟩ := Submodule.mem_map.1 hψ
@@ -388,7 +354,7 @@ theorem map_chainGroundSpace_le_chainGroundSpace_rotatePhysical
   · rw [dite_eq_left hNL] at hφ ⊢
     simp only [Submodule.mem_iInf, Submodule.mem_comap] at hφ ⊢
     intro i τ
-    rw [cyclicRestrictₗ_toLin'_onSiteTensorPow hNL.1 hNL.2 i τ Λ φ, groundSpace_rotatePhysical]
+    rw [cyclicRestrictₗ_toLin'_blockKron hNL.1 hNL.2 i τ Λ φ, groundSpace_rotatePhysical]
     exact Submodule.mem_map_of_mem
       (Submodule.sum_mem _ fun ω _ => Submodule.smul_mem _ _ (hφ i ω))
   · rw [dite_eq_right hNL]
@@ -402,15 +368,15 @@ ground space of the original tensor under \(R^{\otimes N}\). -/
 theorem chainGroundSpace_rotatePhysical {Λ : Matrix α α ℂ} (hΛ : IsUnit Λ)
     (A : MPTensor α (Fin D)) (L N : ℕ) :
     chainGroundSpace (rotatePhysical Λ A) L N =
-      (chainGroundSpace A L N).map (Matrix.toLin' (onSiteTensorPow N Λ)) := by
+      (chainGroundSpace A L N).map (Matrix.toLin' (blockKron N Λ)) := by
   refine le_antisymm ?_ (map_chainGroundSpace_le_chainGroundSpace_rotatePhysical Λ A L N)
   have hdet : IsUnit Λ.det := (Matrix.isUnit_iff_isUnit_det Λ).1 hΛ
   have hinv := map_chainGroundSpace_le_chainGroundSpace_rotatePhysical Λ⁻¹
     (rotatePhysical Λ A) L N
   rw [rotatePhysical_rotatePhysical, Matrix.nonsing_inv_mul Λ hdet, rotatePhysical_one] at hinv
   intro ψ hψ
-  refine ⟨Matrix.toLin' (onSiteTensorPow N Λ⁻¹) ψ, hinv (Submodule.mem_map_of_mem hψ), ?_⟩
-  rw [← LinearMap.comp_apply, ← Matrix.toLin'_mul, onSiteTensorPow_mul_inv N hΛ,
+  refine ⟨Matrix.toLin' (blockKron N Λ⁻¹) ψ, hinv (Submodule.mem_map_of_mem hψ), ?_⟩
+  rw [← LinearMap.comp_apply, ← Matrix.toLin'_mul, blockKron_mul_inv N hΛ,
     Matrix.toLin'_one, LinearMap.id_apply]
 
 /-- The ground spaces of the parent Hamiltonians of \(\ket\psi\) and
@@ -423,19 +389,19 @@ theorem ker_hamiltonian_parentRingInteraction_rotatePhysical {Λ : Matrix α α 
     haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker (Matrix.toLin' (parentRingInteraction (rotatePhysical Λ A) L N).hamiltonian) =
       (LinearMap.ker (Matrix.toLin' (parentRingInteraction A L N).hamiltonian)).map
-        (Matrix.toLin' (onSiteTensorPow N Λ)) := by
+        (Matrix.toLin' (blockKron N Λ)) := by
   rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hN hLN,
     ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ hN hLN,
     chainGroundSpace_rotatePhysical hΛ]
 
 /-- The tensor power of an invertible on-site map as a linear automorphism of the
 \(N\)-site space. -/
-noncomputable def onSiteTensorPowEquiv (N : ℕ) {Λ : Matrix α α ℂ}
+noncomputable def blockKronEquiv (N : ℕ) {Λ : Matrix α α ℂ}
     (hΛ : IsUnit Λ) : NSiteSpace α N ≃ₗ[ℂ] NSiteSpace α N :=
-  LinearEquiv.ofLinearMap (Matrix.toLin' (onSiteTensorPow N Λ))
-    (Matrix.toLin' (onSiteTensorPow N Λ⁻¹))
-    (by rw [← Matrix.toLin'_mul, onSiteTensorPow_mul_inv N hΛ, Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, onSiteTensorPow_inv_mul N hΛ, Matrix.toLin'_one])
+  LinearEquiv.ofLinearMap (Matrix.toLin' (blockKron N Λ))
+    (Matrix.toLin' (blockKron N Λ⁻¹))
+    (by rw [← Matrix.toLin'_mul, blockKron_mul_inv N hΛ, Matrix.toLin'_one])
+    (by rw [← Matrix.toLin'_mul, blockKron_inv_mul N hΛ, Matrix.toLin'_one])
 
 /-- arXiv:2011.12127, lines 2037--2038: if the parent Hamiltonian of \(A\) has a unique
 ground state, then so does the parent Hamiltonian of the deformed tensor \(\Lambda A\), since
@@ -445,9 +411,9 @@ space of \(\Lambda A\) is the line through the nonzero vector \(\Lambda^{\otimes
 theorem chainGroundSpace_rotatePhysical_eq_span
     {Λ : Matrix α α ℂ} (hΛ : IsUnit Λ) {A : MPTensor α (Fin D)} {L N : ℕ}
     {ψ : NSiteSpace α N} (hA : chainGroundSpace A L N = ℂ ∙ ψ ∧ ψ ≠ 0) :
-    chainGroundSpace (rotatePhysical Λ A) L N = ℂ ∙ Matrix.toLin' (onSiteTensorPow N Λ) ψ ∧
-      Matrix.toLin' (onSiteTensorPow N Λ) ψ ≠ 0 := by
-  refine ⟨?_, (onSiteTensorPowEquiv N hΛ).map_ne_zero_iff.mpr hA.2⟩
+    chainGroundSpace (rotatePhysical Λ A) L N = ℂ ∙ Matrix.toLin' (blockKron N Λ) ψ ∧
+      Matrix.toLin' (blockKron N Λ) ψ ≠ 0 := by
+  refine ⟨?_, (blockKronEquiv N hΛ).map_ne_zero_iff.mpr hA.2⟩
   rw [chainGroundSpace_rotatePhysical hΛ, hA.1, Submodule.map_span, Set.image_singleton]
 
 /-! ### The matrix of the canonical parent interaction -/

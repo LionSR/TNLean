@@ -1348,13 +1348,13 @@ and the regrouping of physical registers into bonds.
 
 \begin{lemma}[Symmetry of canonical parent Hamiltonians]
     \label{thm:spt_parent_hamiltonian_symmetry}
-    \lean{MPSTensor.onSiteTensorPow_conjTranspose_mul_self,
+    \lean{MPSTensor.blockKron_conjTranspose_mul_self,
         MPSTensor.map_groundSpace_invariant_of_gauge_covariance,
-        MPSTensor.onSiteTensorPow_reindex_windowComplement,
-        MPSTensor.placeAlong_ringWindow_commute_onSiteTensorPow,
-        MPSTensor.parentInteraction_matrix_commute_onSiteTensorPow,
-        MPSTensor.commute_parentRingInteraction_term_onSiteTensorPow,
-        MPSTensor.commute_hamiltonian_parentRingInteraction_onSiteTensorPow}
+        MPSTensor.blockKron_reindex_windowComplement,
+        MPSTensor.placeAlong_ringWindow_commute_blockKron,
+        MPSTensor.parentInteraction_matrix_commute_blockKron,
+        MPSTensor.commute_parentRingInteraction_term_blockKron,
+        MPSTensor.commute_hamiltonian_parentRingInteraction_blockKron}
     \leanok
     \uses{def:gauge_equiv,def:physical_rotation,def:parent_interaction,def:parent_hamiltonian_es}
     Let $U$ be a unitary on the physical space, and suppose the physical
@@ -2425,7 +2425,7 @@ forces to be a scalar \cite[Section~III.A]{Cirac2021Matrix}.
 
 \begin{lemma}[No normal spin-$\tfrac12$ tensor is $\mathrm{SU}(2)$ symmetric]
     \label{thm:spin_half_su2_obstruction}
-    \lean{MPSTensor.not_forall_mpv_twistedTensor_eq_smul_specialUnitaryGroup_of_isNormal, MPSTensor.not_isOnSiteSymmetric_specialUnitaryGroup_of_isNormal, MPSTensor.mpv_twistedTensor, MPSTensor.mpv_twistedTensor_eq_of_mul_eq, MPSTensor.blockKron_smul}
+    \lean{MPSTensor.not_forall_mpv_twistedTensor_eq_smul_specialUnitaryGroup_of_isNormal, MPSTensor.not_isOnSiteSymmetric_specialUnitaryGroup_of_isNormal, MPSTensor.mpv_twistedTensor, MPSTensor.mpv_twistedTensor_eq_of_mul_eq}
     \leanok
     \uses{def:on_site_symmetric}
     No normal tensor $A$ on a spin-$\tfrac12$ site with $D\ge1$ is invariant up to

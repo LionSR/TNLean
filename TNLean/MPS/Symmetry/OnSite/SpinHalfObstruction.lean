@@ -42,7 +42,6 @@ only the anticommuting pair `iσ_x`, `iσ_z` inside `SU(2)`.
 ## Main results
 
 * `MPSTensor.not_anticommuting_gauges_of_isNormal`
-* `MPSTensor.blockKron_smul`
 * `MPSTensor.mpv_twistedTensor`
 * `MPSTensor.mpv_twistedTensor_eq_of_mul_eq`
 * `MPSTensor.not_forall_mpv_twistedTensor_eq_smul_specialUnitaryGroup_of_isNormal`
@@ -125,12 +124,6 @@ theorem not_anticommuting_gauges_of_isNormal [NeZero D] {A : MPTensor α (Fin D)
   obtain ⟨hc, -⟩ := gauge_phase_unique_of_isNormal hA (X := (Y * X)⁻¹) (Y := (X * Y)⁻¹)
     (c := -1) (fun i => by rw [inv_inv, inv_inv]; exact hrel i)
   norm_num at hc
-
-/-- The Kronecker power of a scalar multiple: `blockKron L (c • P) = c ^ L • blockKron L P`. -/
-theorem blockKron_smul {β : Type*} (L : ℕ) (c : ℂ) (P : Matrix α β ℂ) :
-    blockKron L (c • P) = c ^ L • blockKron L P := by
-  ext I J
-  simp [blockKron, Finset.prod_mul_distrib, Finset.prod_const]
 
 /-- **The twisted matrix product vector is the Kronecker-power image of the original.**
 `ψ_{A_g}(σ) = ∑_τ (∏ₗ U(g)_{σₗ τₗ}) ψ_A(τ)`. -/

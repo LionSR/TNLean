@@ -41,19 +41,19 @@ namespace MPSTensor
 /-- A two-site interaction extended through a physical intertwiner
 commutes with the enlarged on-site action. Source context: arXiv:1010.3732,
 Section II.F.2, equation eq:1d-sym:jointsym. -/
-theorem isometricInteractionExtension_commute_onSiteTensorPow {d m : ℕ}
+theorem isometricInteractionExtension_commute_blockKron {d m : ℕ}
     (U : Matrix.unitaryGroup (Fin m) ℂ) (V : Matrix.unitaryGroup (Fin d) ℂ)
     (E : Matrix (Fin m) (Fin d) ℂ)
     (hE : (U : Matrix (Fin m) (Fin m) ℂ) * E =
       E * (V : Matrix (Fin d) (Fin d) ℂ))
     (A : MPOTensor.ChainOperator d 2)
-    (hA : Commute A (onSiteTensorPow 2 (V : Matrix (Fin d) (Fin d) ℂ))) :
+    (hA : Commute A (blockKron 2 (V : Matrix (Fin d) (Fin d) ℂ))) :
     Commute (isometricInteractionExtension E A)
-      (onSiteTensorPow 2 (U : Matrix (Fin m) (Fin m) ℂ)) := by
-  have hInt : onSiteTensorPow 2 (U : Matrix (Fin m) (Fin m) ℂ) *
+      (blockKron 2 (U : Matrix (Fin m) (Fin m) ℂ)) := by
+  have hInt : blockKron 2 (U : Matrix (Fin m) (Fin m) ℂ) *
       (Matrix.piKronecker fun _ : Fin 2 ↦ E) =
       (Matrix.piKronecker fun _ : Fin 2 ↦ E) *
-        onSiteTensorPow 2 (V : Matrix (Fin d) (Fin d) ℂ) := by
+        blockKron 2 (V : Matrix (Fin d) (Fin d) ℂ) := by
     change Matrix.piKronecker (fun _ : Fin 2 => (U : Matrix (Fin m) (Fin m) ℂ)) *
       Matrix.piKronecker (fun _ : Fin 2 => E) =
       Matrix.piKronecker (fun _ : Fin 2 => E) *
@@ -61,10 +61,10 @@ theorem isometricInteractionExtension_commute_onSiteTensorPow {d m : ℕ}
     rw [Matrix.piKronecker_mul, Matrix.piKronecker_mul]
     simp only [hE]
   have hUnitary {r : ℕ} (R : Matrix.unitaryGroup (Fin r) ℂ) :
-      onSiteTensorPow 2 (R : Matrix (Fin r) (Fin r) ℂ) ∈
+      blockKron 2 (R : Matrix (Fin r) (Fin r) ℂ) ∈
         Matrix.unitaryGroup (Cfg r 2) ℂ :=
     Matrix.mem_unitaryGroup_iff'.mpr
-      (onSiteTensorPow_conjTranspose_mul_self (SetLike.coe_mem R) 2)
+      (blockKron_conjTranspose_mul_self (SetLike.coe_mem R) 2)
   exact ((Commute.one_right _).sub_right
     (Matrix.commute_singleKrausMap_of_unitary_intertwiner _ _ _ (hUnitary U) (hUnitary V)
       hInt (1 - A) ((Commute.one_right _).sub_right hA.symm))).symm
@@ -358,16 +358,16 @@ theorem commonPhysicalParentInteraction_commute_onSite
   have hCovA : GaugeEquiv A (rotatePhysical Ug A) :=
     gaugeEquiv_rotatePhysical_of_intertwiner E B Vg Ug
       (commonFixedPointInclusion_intertwiner V U₀ U₁ g) hCov
-  have hLocal := parentInteraction_matrix_commute_onSiteTensorPow A Ug
+  have hLocal := parentInteraction_matrix_commute_blockKron A Ug
     (SetLike.coe_mem (U g)) hCovA 2
   change Commute (Interaction.translationInvariant N
-    (LinearMap.toMatrix' (parentInteraction A 2))).hamiltonian (onSiteTensorPow N Ug)
-  exact hamiltonian_translationInvariant_commute_onSiteTensorPow Ug _ hLocal
+    (LinearMap.toMatrix' (parentInteraction A 2))).hamiltonian (blockKron N Ug)
+  exact hamiltonian_translationInvariant_commute_blockKron Ug _ hLocal
 
 /-- The enlarged normalized bond interaction commutes with the fixed
 two-site physical representation. Source: arXiv:1010.3732,
 Section II.F.2, eq:1d-sym:jointsym. -/
-theorem commonPhysicalNormalizedBondInteraction_commute_onSiteTensorPow
+theorem commonPhysicalNormalizedBondInteraction_commute_blockKron
     {G : Type} [Group G] {D₀ D₁ d₀ d₁ : ℕ}
     {ω : ScalarCocycle G}
     (ρ₀ : ProjectiveRepresentation (D := D₀) ω)
@@ -377,16 +377,16 @@ theorem commonPhysicalNormalizedBondInteraction_commute_onSiteTensorPow
     (U₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ)
     (U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ) (g : G) (γ : ℝ) :
     Commute (commonPhysicalNormalizedBondInteraction D₀ D₁ d₀ d₁ γ)
-      (onSiteTensorPow 2
+      (blockKron 2
         (commonSptPhysicalAction ρ₀ ρ₁ h₀ h₁ U₀ U₁ g : Matrix _ _ ℂ)) := by
   let V := sptFixedPointUnitaryAction (ρ₀.directSum ρ₁)
     (fun g => ρ₀.directSum_mem_unitaryGroup ρ₁ g (h₀ g) (h₁ g))
   let U := commonSptPhysicalAction ρ₀ ρ₁ h₀ h₁ U₀ U₁
   have hLocal : Commute (normalizedBondInteraction D₀ D₁ γ)
-      (onSiteTensorPow 2 (V g : Matrix (Fin ((D₀ + D₁) * (D₀ + D₁)))
+      (blockKron 2 (V g : Matrix (Fin ((D₀ + D₁) * (D₀ + D₁)))
         (Fin ((D₀ + D₁) * (D₀ + D₁))) ℂ)) :=
     normalizedBondInteraction_commute_onSite ρ₀ ρ₁ h₀ h₁ g γ
-  exact isometricInteractionExtension_commute_onSiteTensorPow (U g) (V g) _
+  exact isometricInteractionExtension_commute_blockKron (U g) (V g) _
     (commonFixedPointInclusion_intertwiner V U₀ U₁ g) _ hLocal
 
 /-- Every enlarged periodic bond Hamiltonian commutes with the common
@@ -409,12 +409,12 @@ theorem commonPhysicalNormalizedBondInteraction_commute_onSite
   let Ug : Matrix (Fin (((D₀ + D₁) * (D₀ + D₁) + d₀) + d₁))
       (Fin (((D₀ + D₁) * (D₀ + D₁) + d₀) + d₁)) ℂ :=
     commonSptPhysicalAction ρ₀ ρ₁ h₀ h₁ U₀ U₁ g
-  have hLocal := commonPhysicalNormalizedBondInteraction_commute_onSiteTensorPow
+  have hLocal := commonPhysicalNormalizedBondInteraction_commute_blockKron
     ρ₀ ρ₁ h₀ h₁ U₀ U₁ g γ
   change Commute (Interaction.translationInvariant N
     (commonPhysicalNormalizedBondInteraction D₀ D₁ d₀ d₁ γ)).hamiltonian
-    (onSiteTensorPow N Ug)
-  exact hamiltonian_translationInvariant_commute_onSiteTensorPow Ug _ hLocal
+    (blockKron N Ug)
+  exact hamiltonian_translationInvariant_commute_blockKron Ug _ hLocal
 
 /-- The normalized direct-sum bond interpolation is a symmetric uniformly
 gapped path in the common physical space, retaining both original physical

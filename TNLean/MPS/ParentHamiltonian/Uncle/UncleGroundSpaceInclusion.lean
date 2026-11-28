@@ -68,8 +68,7 @@ theorem groundSpaceMap_uncleTensor_left
   simp only [groundSpaceMap_apply, List.ofFn_succ, List.ofFn_zero,
     Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one]
   rw [uncleTensor, trace_mul_uncleBlockMatrix]
-  simp [Kraus.block, Kraus.reindexPhysical, List.ofFn_succ,
-    Kraus.evalWord, decodeBlock]
+  simp [Kraus.block, List.ofFn_succ, Kraus.evalWord]
 
 /-- A boundary matrix supported on the second diagonal block recovers the
 second tensor's two-site boundary map. Source: arXiv:1210.6613,
@@ -85,8 +84,7 @@ theorem groundSpaceMap_uncleTensor_right
   simp only [groundSpaceMap_apply, List.ofFn_succ, List.ofFn_zero,
     Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one]
   rw [uncleTensor, trace_mul_uncleBlockMatrix]
-  simp [Kraus.block, Kraus.reindexPhysical, List.ofFn_succ,
-    Kraus.evalWord, decodeBlock]
+  simp [Kraus.block, List.ofFn_succ, Kraus.evalWord]
 
 /-- The first blocked local parent space lies in the uncle boundary space.
 Source: arXiv:1210.6613, proof of thm:gs-subspace-uncle, lines 1050–1065. -/

@@ -55,31 +55,31 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 /-- Commuting physical matrices give commuting operators on every finite chain.
 Source: arXiv:1010.3732, lines 672--676; invariance of the local space is
 supplied explicitly where required. -/
-theorem onSiteTensorPow_commute {U Q : Matrix α α ℂ}
+theorem blockKron_commute {U Q : Matrix α α ℂ}
     (h : Commute U Q) (L : ℕ) :
-    Commute (Matrix.toEuclideanLin (onSiteTensorPow L U))
-      (Matrix.toEuclideanLin (onSiteTensorPow L Q)) := by
+    Commute (Matrix.toEuclideanLin (blockKron L U))
+      (Matrix.toEuclideanLin (blockKron L Q)) := by
   apply (commute_iff_eq _ _).2
-  simpa only [onSiteTensorPow_mul, Matrix.toEuclideanLin, Matrix.toLpLin_mul_same,
+  simpa only [blockKron_mul, Matrix.toEuclideanLin, Matrix.toLpLin_mul_same,
     Module.End.mul_eq_comp] using
-      congrArg (fun M => Matrix.toEuclideanLin (onSiteTensorPow L M)) h.eq
+      congrArg (fun M => Matrix.toEuclideanLin (blockKron L M)) h.eq
 
 /-- A unitary on-site action preserving the supplied local ground space commutes with the matrix
 of its canonical parent projection.
 Source: arXiv:1010.3732, lines 672--676; invariance of the local space is
 supplied explicitly where required. -/
-theorem toMatrix'_parentInteraction_commute_onSiteTensorPow_of_invariant
+theorem toMatrix'_parentInteraction_commute_blockKron_of_invariant
     (A : MPTensor α (Fin D)) (U : Matrix α α ℂ)
     (hU : U ∈ Matrix.unitaryGroup α ℂ) (L : ℕ)
     (hInv : ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
-        (Matrix.toEuclideanLin (onSiteTensorPow L U)) =
+        (Matrix.toEuclideanLin (blockKron L U)) =
       ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
-    Commute (LinearMap.toMatrix' (parentInteraction A L)) (onSiteTensorPow L U) := by
+    Commute (LinearMap.toMatrix' (parentInteraction A L)) (blockKron L U) := by
   refine Commute.of_map (Matrix.toLpLinAlgEquiv 2).injective ?_
   change Commute (Matrix.toEuclideanLin (LinearMap.toMatrix' (parentInteraction A L)))
-    (Matrix.toEuclideanLin (onSiteTensorPow L U))
+    (Matrix.toEuclideanLin (blockKron L U))
   rw [toEuclideanLin_toMatrix'_parentInteraction]
-  let T := Matrix.toEuclideanLin (onSiteTensorPow L U)
+  let T := Matrix.toEuclideanLin (blockKron L U)
   let G := ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
   have hadj : T.adjoint ∘ₗ T = 1 := by
     apply LinearMap.ext
@@ -87,8 +87,8 @@ theorem toMatrix'_parentInteraction_commute_onSiteTensorPow_of_invariant
     change T.adjoint (T v) = v
     dsimp only [T]
     have hU' : Uᴴ * U = 1 := (Matrix.mem_unitaryGroup_iff').mp hU
-    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, onSiteTensorPow_conjTranspose,
-      toEuclideanLin_onSiteTensorPow_mul_apply, hU', onSiteTensorPow_one]
+    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, blockKron_conjTranspose,
+      toEuclideanLin_blockKron_mul_apply, hU', blockKron_one]
     simp [Matrix.toEuclideanLin, Matrix.toLpLin_one]
   have hinner (x y : EuclideanSpace ℂ (Fin L → α)) : inner ℂ (T x) (T y) = inner ℂ x y := by
     rw [← LinearMap.adjoint_inner_right, ← LinearMap.comp_apply, hadj, Module.End.one_apply]
@@ -116,13 +116,13 @@ supplied explicitly where required. -/
 theorem map_groundSpace_invariant_rotatePhysical_of_commute
     (A : MPTensor α (Fin D)) (U Q : Matrix α α ℂ) (hComm : Commute U Q)
     (L : ℕ) (hInv : ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
-        (Matrix.toEuclideanLin (onSiteTensorPow L U)) =
+        (Matrix.toEuclideanLin (blockKron L U)) =
       ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
     ((groundSpace (rotatePhysical Q A) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (onSiteTensorPow L U)) =
+      (Matrix.toEuclideanLin (blockKron L U)) =
         ((groundSpace (rotatePhysical Q A) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
   rw [map_groundSpace_rotatePhysical, ← Submodule.map_comp]
-  rw [← Module.End.mul_eq_comp, (onSiteTensorPow_commute hComm L).eq,
+  rw [← Module.End.mul_eq_comp, (blockKron_commute hComm L).eq,
     Module.End.mul_eq_comp, Submodule.map_comp, hInv]
 
 private theorem commute_matrix_inv_of_isUnit {U Q : Matrix α α ℂ}
@@ -139,10 +139,10 @@ theorem map_groundSpace_invariant_rotatePhysical_iff_of_commute
     (A : MPTensor α (Fin D)) (U Q : Matrix α α ℂ) (hQ : IsUnit Q)
     (hComm : Commute U Q) (L : ℕ) :
     (((groundSpace (rotatePhysical Q A) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (onSiteTensorPow L U)) =
+      (Matrix.toEuclideanLin (blockKron L U)) =
         ((groundSpace (rotatePhysical Q A) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) ↔
       (((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
-          (Matrix.toEuclideanLin (onSiteTensorPow L U)) =
+          (Matrix.toEuclideanLin (blockKron L U)) =
         ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) := by
   constructor
   · intro hInv
@@ -153,11 +153,11 @@ theorem map_groundSpace_invariant_rotatePhysical_iff_of_commute
           (commute_matrix_inv_of_isUnit hQ hComm) L hInv
   · exact map_groundSpace_invariant_rotatePhysical_of_commute A U Q hComm L
 
-private theorem placeAlong_chainWindow_commute_onSiteTensorPow {R N : ℕ}
+private theorem placeAlong_chainWindow_commute_blockKron {R N : ℕ}
     (U : Matrix α α ℂ) (a : ℕ) (ha : a + R ≤ N)
-    (K : Matrix (Fin R → α) (Fin R → α) ℂ) (hK : Commute K (onSiteTensorPow R U)) :
+    (K : Matrix (Fin R → α) (Fin R → α) ℂ) (hK : Commute K (blockKron R U)) :
     Commute (ManyBody.placeAlong (X := fun _ ↦ α) (ManyBody.chainWindow a ha) K)
-      (onSiteTensorPow N U) := by
+      (blockKron N U) := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · refine (commute_iff_eq _ _).2 (Matrix.ext fun σ τ ↦ ?_)
     obtain rfl : σ = default := Subsingleton.elim _ _
@@ -170,35 +170,35 @@ private theorem placeAlong_chainWindow_commute_onSiteTensorPow {R N : ℕ}
         simp only [ManyBody.val_chainWindow, ManyBody.ringWindow_apply, Fin.val_add,
           Fin.val_castLE, Nat.mod_eq_of_lt hj])
     rw [hw]
-    exact placeAlong_ringWindow_commute_onSiteTensorPow U R _ _ K hK
+    exact placeAlong_ringWindow_commute_blockKron U R _ _ K hK
   · obtain rfl : R = 0 := by omega
     have hw : ManyBody.chainWindow a ha = ManyBody.ringWindow (by omega) ⟨0, hN⟩ :=
       Function.Embedding.ext fun j ↦ j.elim0
     rw [hw]
-    exact placeAlong_ringWindow_commute_onSiteTensorPow U 0 _ _ K hK
+    exact placeAlong_ringWindow_commute_blockKron U 0 _ _ K hK
 
 /-- The Hamiltonian of the translates on the open chain of a local matrix commuting with the
 on-site action commutes with the global on-site action.
 Source: arXiv:1010.3732, lines 672--676; invariance of the local space is
 supplied explicitly where required. -/
-theorem hamiltonian_chainTranslates_commute_onSiteTensorPow {R : ℕ}
+theorem hamiltonian_chainTranslates_commute_blockKron {R : ℕ}
     (h : Matrix (Fin R → α) (Fin R → α) ℂ) (U : Matrix α α ℂ) (N : ℕ)
-    (hComm : Commute h (onSiteTensorPow R U)) :
-    Commute (ManyBody.Interaction.chainTranslates R N h).hamiltonian (onSiteTensorPow N U) :=
+    (hComm : Commute h (blockKron R U)) :
+    Commute (ManyBody.Interaction.chainTranslates R N h).hamiltonian (blockKron N U) :=
   Commute.sum_left _ _ _ fun i _ ↦
-    placeAlong_chainWindow_commute_onSiteTensorPow U i.val (by omega) h hComm
+    placeAlong_chainWindow_commute_blockKron U i.val (by omega) h hComm
 
 /-- Inverse conjugation by a commuting invertible Hermitian physical matrix preserves the
 symmetry of a local interaction.
 Source: arXiv:1010.3732, lines 672--676; invariance of the local space is
 supplied explicitly where required. -/
-theorem deformedInteraction_commute_onSiteTensorPow
+theorem deformedInteraction_commute_blockKron
     (Q U : Matrix α α ℂ) (hQ : Q.IsHermitian) (hUnit : IsUnit Q)
     (hQU : Commute U Q) (L : ℕ) (h : Matrix (Fin L → α) (Fin L → α) ℂ)
-    (hComm : Commute h (onSiteTensorPow L U)) :
-    Commute (deformedInteraction L Q h) (onSiteTensorPow L U) := by
-  have hc : Commute (onSiteTensorPow L U) (onSiteTensorPow L Q⁻¹) := by
-    rw [commute_iff_eq, ← onSiteTensorPow_mul, ← onSiteTensorPow_mul,
+    (hComm : Commute h (blockKron L U)) :
+    Commute (deformedInteraction L Q h) (blockKron L U) := by
+  have hc : Commute (blockKron L U) (blockKron L Q⁻¹) := by
+    rw [commute_iff_eq, ← blockKron_mul, ← blockKron_mul,
       (commute_matrix_inv_of_isUnit hUnit hQU).eq]
   rw [deformedInteraction, hQ.inv]
   exact (hc.symm.mul_left hComm).mul_left hc.symm
@@ -214,12 +214,12 @@ theorem map_groundSpace_invariant_leftPolarBlocks
     (hComm : Commute U (leftPolarPhysicalFactor A)) (L : ℕ)
     (hInv : ((groundSpace (toTensorFromBlocks (fun _ => 1) A) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (onSiteTensorPow L U)) =
+      (Matrix.toEuclideanLin (blockKron L U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) L).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) :
     (((groundSpace (toTensorFromBlocks (fun _ => 1) (leftPolarBlocks A)) L).map (WithLp.linearEquiv
         2 ℂ _).symm.toLinearMap)).map
-      (Matrix.toEuclideanLin (onSiteTensorPow L U)) =
+      (Matrix.toEuclideanLin (blockKron L U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) (leftPolarBlocks A)) L).map
             (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
   apply (map_groundSpace_invariant_rotatePhysical_iff_of_commute
@@ -237,12 +237,12 @@ theorem map_groundSpace_invariant_isometricDeformationBlocks
     (hComm : Commute U (leftPolarPhysicalFactor A)) (L : ℕ)
     (hInv : ((groundSpace (toTensorFromBlocks (fun _ => 1) A) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (onSiteTensorPow L U)) =
+      (Matrix.toEuclideanLin (blockKron L U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) L).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) (γ : unitInterval) :
     (((groundSpace (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) L).map
         (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)).map
-      (Matrix.toEuclideanLin (onSiteTensorPow L U)) =
+      (Matrix.toEuclideanLin (blockKron L U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) L).map
             (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
   unfold isometricDeformationBlocks
@@ -263,15 +263,15 @@ theorem isometricDeformationInteraction_commute
     (hComm : Commute U (leftPolarPhysicalFactor A))
     (hInv : ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (onSiteTensorPow 2 U)) =
+      (Matrix.toEuclideanLin (blockKron 2 U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) (γ : unitInterval) :
-    Commute (isometricDeformationInteraction A γ) (onSiteTensorPow 2 U) := by
-  exact deformedInteraction_commute_onSiteTensorPow _ U
+    Commute (isometricDeformationInteraction A γ) (blockKron 2 U) := by
+  exact deformedInteraction_commute_blockKron _ U
     (positivePhysicalDeformation_posDef _ (leftPolarPhysicalFactor_posDef A) γ).isHermitian
     (positivePhysicalDeformation_isUnit _ (leftPolarPhysicalFactor_posDef A) γ)
     (commute_positivePhysicalDeformation U _ hComm γ) 2 _
-    (toMatrix'_parentInteraction_commute_onSiteTensorPow_of_invariant _ U hU 2
+    (toMatrix'_parentInteraction_commute_blockKron_of_invariant _ U hU 2
       (map_groundSpace_invariant_leftPolarBlocks A U hComm 2 hInv))
 
 /-- The periodic sums of the source positive interactions along the constructed deformation
@@ -284,16 +284,16 @@ theorem isometricDeformation_hamiltonian_translationInvariant_commute
     (hComm : Commute U (leftPolarPhysicalFactor A))
     (hInv : ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (onSiteTensorPow 2 U)) =
+      (Matrix.toEuclideanLin (blockKron 2 U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap))
     (γ : unitInterval) {N : ℕ} (hN : 2 ≤ N) :
     haveI : NeZero N := ⟨by omega⟩;
     Commute (ManyBody.Interaction.translationInvariant N
         (isometricDeformationInteraction A γ)).hamiltonian
-      (onSiteTensorPow N U) :=
+      (blockKron N U) :=
   haveI : NeZero N := ⟨by omega⟩
-  hamiltonian_translationInvariant_commute_onSiteTensorPow U _
+  hamiltonian_translationInvariant_commute_blockKron U _
     (isometricDeformationInteraction_commute A U hU hComm hInv γ)
 
 /-- The open sums of the source positive interactions along the constructed deformation retain a
@@ -306,14 +306,14 @@ theorem isometricDeformation_hamiltonian_chainTranslates_commute
     (hComm : Commute U (leftPolarPhysicalFactor A))
     (hInv : ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (onSiteTensorPow 2 U)) =
+      (Matrix.toEuclideanLin (blockKron 2 U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap))
     (γ : unitInterval) (N : ℕ) :
     Commute (ManyBody.Interaction.chainTranslates 2 N
         (isometricDeformationInteraction A γ)).hamiltonian
-      (onSiteTensorPow N U) :=
-  hamiltonian_chainTranslates_commute_onSiteTensorPow _ U N
+      (blockKron N U) :=
+  hamiltonian_chainTranslates_commute_blockKron _ U N
     (isometricDeformationInteraction_commute A U hU hComm hInv γ)
 
 variable {G : Type*} [Monoid G]
@@ -328,7 +328,7 @@ theorem map_groundSpace_singletonBlocks_invariant_of_isOnSiteSymmetric
     (g : G) (L : ℕ) :
     (((groundSpace (toTensorFromBlocks (fun _ : Fin 1 => 1) (fun _ : Fin 1 => A)) L).map
         (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)).map
-      (Matrix.toEuclideanLin (onSiteTensorPow L (U g))) =
+      (Matrix.toEuclideanLin (blockKron L (U g))) =
         ((groundSpace (toTensorFromBlocks (fun _ : Fin 1 => 1) (fun _ : Fin 1 => A)) L).map
             (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
   have hCov : GaugeEquiv A (rotatePhysical (U g) A) :=
@@ -348,7 +348,7 @@ theorem isometricDeformationInteraction_commute_of_isOnSiteSymmetric
     (U : G →* Matrix α α ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup α ℂ)
     (hSymm : IsOnSiteSymmetric A U) (g : G) (γ : unitInterval) :
-    Commute (isometricDeformationInteraction (fun _ : Fin 1 => A) γ) (onSiteTensorPow 2 (U g)) := by
+    Commute (isometricDeformationInteraction (fun _ : Fin 1 => A) γ) (blockKron 2 (U g)) := by
   exact isometricDeformationInteraction_commute _ (U g) (hU g)
     (commute_leftPolarPhysicalFactor_of_isOnSiteSymmetric A hA hNorm U hU hSymm g)
     (map_groundSpace_singletonBlocks_invariant_of_isOnSiteSymmetric A hA U hSymm g 2) γ
@@ -366,9 +366,9 @@ theorem isometricDeformation_hamiltonian_translationInvariant_commute_of_isOnSit
     haveI : NeZero N := ⟨by omega⟩;
     Commute (ManyBody.Interaction.translationInvariant N
         (isometricDeformationInteraction (fun _ : Fin 1 => A) γ)).hamiltonian
-      (onSiteTensorPow N (U g)) :=
+      (blockKron N (U g)) :=
   haveI : NeZero N := ⟨by omega⟩
-  hamiltonian_translationInvariant_commute_onSiteTensorPow (U g) _
+  hamiltonian_translationInvariant_commute_blockKron (U g) _
     (isometricDeformationInteraction_commute_of_isOnSiteSymmetric A hA hNorm U hU hSymm g γ)
 
 /-- Exact state symmetry of a normalized injective tensor persists in the open sum of
@@ -383,8 +383,8 @@ theorem isometricDeformation_hamiltonian_chainTranslates_commute_of_isOnSiteSymm
     (N : ℕ) :
     Commute (ManyBody.Interaction.chainTranslates 2 N
         (isometricDeformationInteraction (fun _ : Fin 1 => A) γ)).hamiltonian
-      (onSiteTensorPow N (U g)) :=
-  hamiltonian_chainTranslates_commute_onSiteTensorPow _ (U g) N
+      (blockKron N (U g)) :=
+  hamiltonian_chainTranslates_commute_blockKron _ (U g) N
     (isometricDeformationInteraction_commute_of_isOnSiteSymmetric A hA hNorm U hU hSymm g γ)
 
 /-- Exact state symmetry of an injective trace-preserving tensor persists in the inverse-conjugated
@@ -396,7 +396,7 @@ theorem isometricDeformationInteraction_commute_of_isOnSiteSymmetric_of_isTP
     (U : G →* Matrix α α ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup α ℂ)
     (hSymm : IsOnSiteSymmetric A U) (g : G) (γ : unitInterval) :
-    Commute (isometricDeformationInteraction (fun _ : Fin 1 => A) γ) (onSiteTensorPow 2 (U g)) := by
+    Commute (isometricDeformationInteraction (fun _ : Fin 1 => A) γ) (blockKron 2 (U g)) := by
   exact isometricDeformationInteraction_commute _ (U g) (hU g)
     (commute_leftPolarPhysicalFactor_of_isOnSiteSymmetric_of_isTP A hA hTP U hU hSymm g)
     (map_groundSpace_singletonBlocks_invariant_of_isOnSiteSymmetric A hA U hSymm g 2) γ
@@ -414,9 +414,9 @@ theorem isometricDeformation_hamiltonian_translationInvariant_commute_of_isOnSit
     haveI : NeZero N := ⟨by omega⟩;
     Commute (ManyBody.Interaction.translationInvariant N
         (isometricDeformationInteraction (fun _ : Fin 1 => A) γ)).hamiltonian
-      (onSiteTensorPow N (U g)) :=
+      (blockKron N (U g)) :=
   haveI : NeZero N := ⟨by omega⟩
-  hamiltonian_translationInvariant_commute_onSiteTensorPow (U g) _
+  hamiltonian_translationInvariant_commute_blockKron (U g) _
     (isometricDeformationInteraction_commute_of_isOnSiteSymmetric_of_isTP
         A hA hTP U hU hSymm g γ)
 
@@ -432,8 +432,8 @@ theorem isometricDeformation_hamiltonian_chainTranslates_commute_of_isOnSiteSymm
     (N : ℕ) :
     Commute (ManyBody.Interaction.chainTranslates 2 N
         (isometricDeformationInteraction (fun _ : Fin 1 => A) γ)).hamiltonian
-      (onSiteTensorPow N (U g)) :=
-  hamiltonian_chainTranslates_commute_onSiteTensorPow _ (U g) N
+      (blockKron N (U g)) :=
+  hamiltonian_chainTranslates_commute_blockKron _ (U g) N
     (isometricDeformationInteraction_commute_of_isOnSiteSymmetric_of_isTP
         A hA hTP U hU hSymm g γ)
 
@@ -464,13 +464,13 @@ theorem toMatrix'_parentInteraction_isometricDeformation_commute
     (hComm : Commute U (leftPolarPhysicalFactor A))
     (hInv : ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (onSiteTensorPow 2 U)) =
+      (Matrix.toEuclideanLin (blockKron 2 U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) (γ : unitInterval) :
     Commute (LinearMap.toMatrix' (parentInteraction
       (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) 2))
-      (onSiteTensorPow 2 U) :=
-  toMatrix'_parentInteraction_commute_onSiteTensorPow_of_invariant _ U hU 2
+      (blockKron 2 U) :=
+  toMatrix'_parentInteraction_commute_blockKron_of_invariant _ U hU 2
     (map_groundSpace_invariant_isometricDeformationBlocks A U hComm 2 hInv γ)
 
 /-- The canonical periodic parents along the constructed deformation retain a supplied symmetry
@@ -483,17 +483,17 @@ theorem hamiltonian_parentRingInteraction_isometricDeformation_commute
     (hComm : Commute U (leftPolarPhysicalFactor A))
     (hInv : ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (onSiteTensorPow 2 U)) =
+      (Matrix.toEuclideanLin (blockKron 2 U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap))
     (γ : unitInterval) {N : ℕ} (hN : 2 ≤ N) :
     haveI : NeZero N := ⟨by omega⟩;
     Commute (parentRingInteraction
         (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) 2 N).hamiltonian
-      (onSiteTensorPow N U) := by
+      (blockKron N U) := by
   have : NeZero N := ⟨by omega⟩
   rw [ManyBody.Interaction.hamiltonian_translationInvariant_of_le _ hN]
-  exact Commute.sum_left _ _ _ fun i _ ↦ placeAlong_ringWindow_commute_onSiteTensorPow U 2 hN i _
+  exact Commute.sum_left _ _ _ fun i _ ↦ placeAlong_ringWindow_commute_blockKron U 2 hN i _
     (toMatrix'_parentInteraction_isometricDeformation_commute A U hU hComm hInv γ)
 
 /-- The canonical open parents along the constructed deformation retain a supplied symmetry of
@@ -506,14 +506,14 @@ theorem hamiltonian_parentChainInteraction_isometricDeformation_commute
     (hComm : Commute U (leftPolarPhysicalFactor A))
     (hInv : ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).map
-      (Matrix.toEuclideanLin (onSiteTensorPow 2 U)) =
+      (Matrix.toEuclideanLin (blockKron 2 U)) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) 2).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap))
     (γ : unitInterval) (N : ℕ) :
     Commute (parentChainInteraction
       (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) 2 N).hamiltonian
-      (onSiteTensorPow N U) :=
-  hamiltonian_chainTranslates_commute_onSiteTensorPow _ U N
+      (blockKron N U) :=
+  hamiltonian_chainTranslates_commute_blockKron _ U N
     (toMatrix'_parentInteraction_isometricDeformation_commute A U hU hComm hInv γ)
 
 variable {G : Type*} [Monoid G] [NeZero D]
@@ -530,7 +530,7 @@ theorem toMatrix'_parentInteraction_isometricDeformation_commute_of_isOnSiteSymm
     Commute (LinearMap.toMatrix' (parentInteraction
       (toTensorFromBlocks (fun _ : Fin 1 => 1)
         (isometricDeformationBlocks (fun _ : Fin 1 => A) γ)) 2))
-      (onSiteTensorPow 2 (U g)) :=
+      (blockKron 2 (U g)) :=
   toMatrix'_parentInteraction_isometricDeformation_commute _ (U g) (hU g)
     (commute_leftPolarPhysicalFactor_of_isOnSiteSymmetric A hA hNorm U hU hSymm g)
     (map_groundSpace_singletonBlocks_invariant_of_isOnSiteSymmetric A hA U hSymm g 2) γ
@@ -549,11 +549,11 @@ theorem hamiltonian_parentRingInteraction_isometricDeformation_commute_of_isOnSi
     Commute (parentRingInteraction
       (toTensorFromBlocks (fun _ : Fin 1 => 1)
         (isometricDeformationBlocks (fun _ : Fin 1 => A) γ)) 2 N).hamiltonian
-      (onSiteTensorPow N (U g)) := by
+      (blockKron N (U g)) := by
   have : NeZero N := ⟨by omega⟩
   rw [ManyBody.Interaction.hamiltonian_translationInvariant_of_le _ hN]
   exact Commute.sum_left _ _ _ fun i _ ↦
-    placeAlong_ringWindow_commute_onSiteTensorPow (U g) 2 hN i _
+    placeAlong_ringWindow_commute_blockKron (U g) 2 hN i _
       (toMatrix'_parentInteraction_isometricDeformation_commute_of_isOnSiteSymmetric
         A hA hNorm U hU hSymm g γ)
 
@@ -569,8 +569,8 @@ theorem hamiltonian_parentChainInteraction_isometricDeformation_commute_of_isOnS
     Commute (parentChainInteraction
       (toTensorFromBlocks (fun _ : Fin 1 => 1)
         (isometricDeformationBlocks (fun _ : Fin 1 => A) γ)) 2 N).hamiltonian
-      (onSiteTensorPow N (U g)) :=
-  hamiltonian_chainTranslates_commute_onSiteTensorPow _ (U g) N
+      (blockKron N (U g)) :=
+  hamiltonian_chainTranslates_commute_blockKron _ (U g) N
     (toMatrix'_parentInteraction_isometricDeformation_commute_of_isOnSiteSymmetric
       A hA hNorm U hU hSymm g γ)
 
@@ -586,7 +586,7 @@ theorem toMatrix'_parentInteraction_isometricDeformation_commute_of_isOnSiteSymm
     Commute (LinearMap.toMatrix' (parentInteraction
       (toTensorFromBlocks (fun _ : Fin 1 => 1)
         (isometricDeformationBlocks (fun _ : Fin 1 => A) γ)) 2))
-      (onSiteTensorPow 2 (U g)) :=
+      (blockKron 2 (U g)) :=
   toMatrix'_parentInteraction_isometricDeformation_commute _ (U g) (hU g)
     (commute_leftPolarPhysicalFactor_of_isOnSiteSymmetric_of_isTP A hA hTP U hU hSymm g)
     (map_groundSpace_singletonBlocks_invariant_of_isOnSiteSymmetric A hA U hSymm g 2) γ
@@ -605,11 +605,11 @@ theorem hamiltonian_parentRingInteraction_isometricDeformation_commute_of_isOnSi
     Commute (parentRingInteraction
       (toTensorFromBlocks (fun _ : Fin 1 => 1)
         (isometricDeformationBlocks (fun _ : Fin 1 => A) γ)) 2 N).hamiltonian
-      (onSiteTensorPow N (U g)) := by
+      (blockKron N (U g)) := by
   have : NeZero N := ⟨by omega⟩
   rw [ManyBody.Interaction.hamiltonian_translationInvariant_of_le _ hN]
   exact Commute.sum_left _ _ _ fun i _ ↦
-    placeAlong_ringWindow_commute_onSiteTensorPow (U g) 2 hN i _
+    placeAlong_ringWindow_commute_blockKron (U g) 2 hN i _
       (toMatrix'_parentInteraction_isometricDeformation_commute_of_isOnSiteSymmetric_of_isTP
         A hA hTP U hU hSymm g γ)
 
@@ -625,8 +625,8 @@ theorem hamiltonian_parentChainInteraction_isometricDeformation_commute_of_isOnS
     Commute (parentChainInteraction
       (toTensorFromBlocks (fun _ : Fin 1 => 1)
         (isometricDeformationBlocks (fun _ : Fin 1 => A) γ)) 2 N).hamiltonian
-      (onSiteTensorPow N (U g)) :=
-  hamiltonian_chainTranslates_commute_onSiteTensorPow _ (U g) N
+      (blockKron N (U g)) :=
+  hamiltonian_chainTranslates_commute_blockKron _ (U g) N
     (toMatrix'_parentInteraction_isometricDeformation_commute_of_isOnSiteSymmetric_of_isTP
       A hA hTP U hU hSymm g γ)
 

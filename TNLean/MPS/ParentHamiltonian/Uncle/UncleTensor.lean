@@ -107,7 +107,7 @@ theorem twoBlockVirtualScale_blockTensor {α : Type*} [Fintype α] [DecidableEq 
   have hb : Kraus.block (twoBlockPerturbation A P B Q R L ε) 2 σ =
       twoBlockPerturbation A P B Q R L ε (σ 0) *
         twoBlockPerturbation A P B Q R L ε (σ 1) := by
-    simp [Kraus.block, Kraus.reindexPhysical, List.ofFn_succ, decodeBlock]
+    simp [Kraus.block, List.ofFn_succ]
   rw [hb]
   simp only [twoBlockPerturbation, uncleBlockMatrix_mul,
     twoBlockVirtualScale_uncleBlockMatrix, uncleTensorInterpolant]

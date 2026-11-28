@@ -148,6 +148,12 @@ lemma blockKron_one [DecidableEq α] (L : ℕ) :
     obtain ⟨k, hk⟩ : ∃ k : Fin L, I k ≠ J k := Function.ne_iff.mp hIJ
     exact Finset.prod_eq_zero (Finset.mem_univ k) (Matrix.one_apply_ne hk)
 
+/-- The Kronecker lift of a scalar multiple: `blockKron L (c • P) = c ^ L • blockKron L P`. -/
+lemma blockKron_smul (L : ℕ) (c : ℂ) (P : Matrix α β ℂ) :
+    blockKron L (c • P) = c ^ L • blockKron L P := by
+  ext I J
+  simp [blockKron, Finset.prod_mul_distrib, Finset.prod_const]
+
 /-- The Kronecker lift commutes with the conjugate transpose:
 `(blockKron L P)ᴴ = blockKron L (Pᴴ)`. -/
 lemma blockKron_conjTranspose (L : ℕ) (P : Matrix α β ℂ) :

@@ -115,12 +115,12 @@ theorem continuous_positivePhysicalDeformation_inv
 
 /-- Tensor powers of continuous physical maps vary continuously.
 Source: arXiv:1010.3732, the definition of \(\Lambda_\gamma\) at lines 615--617. -/
-theorem continuous_onSiteTensorPow_family
+theorem continuous_blockKron_family
     {X : Type*} [TopologicalSpace X] (M : X → Matrix α α ℂ)
     (hM : Continuous M) (L : ℕ) :
-    Continuous fun x => onSiteTensorPow L (M x) :=
+    Continuous fun x => blockKron L (M x) :=
   continuous_matrix fun σ τ => by
-    simpa only [onSiteTensorPow_apply] using
+    simpa only [blockKron_apply] using
       continuous_finsetProd Finset.univ (fun n _ => hM.matrix_elem (σ n) (τ n))
 
 /-- The positive interaction obtained by inverse physical conjugation is a
@@ -131,9 +131,9 @@ theorem continuous_deformedInteraction_positivePhysicalDeformation
     Continuous fun γ : unitInterval =>
       deformedInteraction L (positivePhysicalDeformation Q γ) h := by
   have hInv := continuous_positivePhysicalDeformation_inv Q hQ
-  exact ((continuous_onSiteTensorPow_family
+  exact ((continuous_blockKron_family
     (fun γ => ((positivePhysicalDeformation Q γ)⁻¹)ᴴ) hInv.matrix_conjTranspose L).matrix_mul
-      continuous_const).matrix_mul (continuous_onSiteTensorPow_family _ hInv L)
+      continuous_const).matrix_mul (continuous_blockKron_family _ hInv L)
 
 /-- The source's two-site positive interaction along the affine deformation,
 \(h_\gamma=\Lambda_\gamma h_0\Lambda_\gamma\), where
@@ -200,9 +200,9 @@ theorem positiveDeformedParentInteraction_eq {D : ℕ}
     (Q : Matrix α α ℂ) (hQ : Q.PosDef) (A : MPTensor α (Fin D))
     (γ : unitInterval) :
     positiveDeformedParentInteraction Q A γ =
-      onSiteTensorPow 2 (positivePhysicalDeformation Q γ)⁻¹ *
+      blockKron 2 (positivePhysicalDeformation Q γ)⁻¹ *
         LinearMap.toMatrix' (parentInteraction A 2) *
-          onSiteTensorPow 2 (positivePhysicalDeformation Q γ)⁻¹ := by
+          blockKron 2 (positivePhysicalDeformation Q γ)⁻¹ := by
   rw [positiveDeformedParentInteraction, deformedInteraction,
     (positivePhysicalDeformation_posDef Q hQ γ).isHermitian.inv]
 

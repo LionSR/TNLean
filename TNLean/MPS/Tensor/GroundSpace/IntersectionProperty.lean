@@ -260,7 +260,8 @@ theorem groundSpaceMap_injective {A : MPTensor α (Fin D)} (hA : Kraus.IsInjecti
   have hwordL : Kraus.wordSpan A L = ⊤ := by
     have hmono : Kraus.wordSpan A 1 ≤ Kraus.wordSpan A L :=
       Kraus.wordSpan_mono'_of_one_mem_wordSpan_one A hone (by omega)
-    exact eq_top_iff.mpr (by simpa [hword1] using hmono)
+    rw [hword1] at hmono
+    exact top_le_iff.mp hmono
   exact groundSpaceMap_injective_of_wordSpan_eq_top hwordL
 
 /-- Block injectivity at length \(L₀\) makes the map \(Γ_{L₀}\) injective. -/

@@ -302,7 +302,7 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 \begin{lemma}[A gapped fixed-point path retaining the original physical spaces]
     \label{thm:spt_common_physical_fixed_point_path}
     \lean{Matrix.commute_singleKrausMap_of_unitary_intertwiner,
-        MPSTensor.isometricInteractionExtension_commute_onSiteTensorPow,
+        MPSTensor.isometricInteractionExtension_commute_blockKron,
         MPSTensor.normalizedBondInteraction_translate_commute,
         MPSTensor.commonPhysicalNormalizedBondInteraction,
         MPSTensor.commonPhysicalNormalizedBondInteraction_isStarProjection,
@@ -317,7 +317,7 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
         MPSTensor.commonPhysicalNormalizedBondInteraction_groundSpace_eq_span_mpv,
         MPSTensor.commonPhysicalNormalizedBondInteraction_ker_le_parent,
         MPSTensor.commonPhysicalParentInteraction_commute_onSite,
-        MPSTensor.commonPhysicalNormalizedBondInteraction_commute_onSiteTensorPow,
+        MPSTensor.commonPhysicalNormalizedBondInteraction_commute_blockKron,
         MPSTensor.commonPhysicalNormalizedBondInteraction_commute_onSite,
         MPSTensor.commonPhysicalNormalizedBondGappedPath,
         MPSTensor.commonPhysicalBondCanonicalParentComparisonPath,
@@ -389,7 +389,7 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{lemma}[Local on-site commutation gives periodic symmetry]
     \label{thm:spt_interaction_hamiltonian_symmetry}
-    \lean{MPSTensor.hamiltonian_translationInvariant_commute_onSiteTensorPow}
+    \lean{MPSTensor.hamiltonian_translationInvariant_commute_blockKron}
     \leanok
     If an interaction $h$ on $R$ sites commutes with $U^{\otimes R}$
     for an on-site matrix $U$, then on every ring of $N\geq1$ sites the

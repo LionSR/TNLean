@@ -135,15 +135,15 @@ This is the spanning form used for boundary-condition comparisons. The family
 index set is arbitrary; only the length-\(K\) word is a physical word of the
 tensor. -/
 theorem exists_common_boundary_matrix_of_word_identities_of_wordSpan_eq_top
-    {A : MPTensor α (Fin D)} {α : Type*} {K : ℕ}
-    {F Z : α → Matrix (Fin D) (Fin D) ℂ}
+    {A : MPTensor α (Fin D)} {ι : Type*} {K : ℕ}
+    {F Z : ι → Matrix (Fin D) (Fin D) ℂ}
     (hWord : Kraus.wordSpan A K = ⊤)
     (hCompat : ∀ τ : Fin K → α,
       ∃ Yτ : Matrix (Fin D) (Fin D) ℂ,
-        ∀ a : α, Z a * Kraus.evalWord A (List.ofFn τ) = F a * Yτ) :
-    ∃ Y : Matrix (Fin D) (Fin D) ℂ, ∀ a : α, Z a = F a * Y := by
+        ∀ a : ι, Z a * Kraus.evalWord A (List.ofFn τ) = F a * Yτ) :
+    ∃ Y : Matrix (Fin D) (Fin D) ℂ, ∀ a : ι, Z a = F a * Y := by
   have hspan : ∀ M ∈ Kraus.wordSpan A K,
-      ∃ Y : Matrix (Fin D) (Fin D) ℂ, ∀ a : α, Z a * M = F a * Y := by
+      ∃ Y : Matrix (Fin D) (Fin D) ℂ, ∀ a : ι, Z a * M = F a * Y := by
     apply Submodule.span_induction
     · intro M hM
       rcases hM with ⟨τ, rfl⟩

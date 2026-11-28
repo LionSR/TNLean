@@ -57,8 +57,7 @@ theorem residualCoverConfigEquiv_apply (K M r : ℕ)
     _ = List.ofFn (Fin.append (Kraus.blockConfigEquiv α (K + M) L (Fin.append u v)) τ) :=
       hCast.symm
     _ = _ := by
-      simp only [List.ofFn_fin_append, Kraus.ofFn_blockConfigEquiv, flattenBlockedWord,
-        Kraus.flattenBlockedWord, List.map_append, List.flatten_append]
+      simp only [List.ofFn_fin_append, Kraus.ofFn_blockConfigEquiv, List.flatMap_append]
 
 /-- Physical reindexing writes the terminal boundary map as independent
 ordinary boundary maps on its prefix fibers. -/

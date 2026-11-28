@@ -35,10 +35,9 @@ ring. The distinction is documented in
 
 open MPTensor
 
-
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+variable {d D : ℕ}
 
 /-- **CPSV16 blocked nearest-neighbor parent Hamiltonian.**
 
@@ -52,9 +51,9 @@ This is the blocked-lattice statement in arXiv:1606.00608, line 527, using
 Proposition `propblockinj` (lines 342--345) and Definition 3.9
 (lines 511--525). -/
 theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_blocked_hasNearestNeighborParentHamiltonian
-    {A : MPTensor α (Fin D)} [NeZero D] (hA : IsCPSVCanonicalForm A) :
+    {A : MPSTensor d D} [NeZero D] (hA : IsCPSVCanonicalForm A) :
     ∃ g : ℕ, ∃ dim : Fin g → ℕ,
-      ∃ B : (j : Fin g) → MPTensor α (Fin (dim j)),
+      ∃ B : (j : Fin g) → MPSTensor d (dim j),
       IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) ∧
       ∃ p, 0 < p ∧ p ≤ 3 * D ^ 5 ∧
         IsCPSVBasisOfNormalTensors (Kraus.block A p)
@@ -66,7 +65,7 @@ theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_blocked_hasNearestNeighbo
   let ref := data.bntRefinement
   let dim : Fin data.phaseClasses.g → ℕ := fun j =>
     data.dim (data.representativeIndex j)
-  let B : (j : Fin data.phaseClasses.g) → MPTensor α (Fin (dim j)) := fun j =>
+  let B : (j : Fin data.phaseClasses.g) → MPSTensor d (dim j) := fun j =>
     data.blocks (data.representativeIndex j)
   have hBNT : IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) := by
     simpa [dim, B] using ref.representativesBNT
@@ -82,39 +81,37 @@ theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_blocked_hasNearestNeighbo
     simpa [B] using
       data.groundSpace_block_eq_iSup_representatives ref hp (by omega : 0 < 2)
   refine ⟨data.phaseClasses.g, dim, B, hBNT, p, hp, hpBound,
-    hBNT.blockTensor hp, ?_⟩
+    hBNT.block hp, ?_⟩
   by_cases hd : d = 0
   · subst d
     intro N hN
     ext ψ
-    have hPhys : blockPhysDim 0 p = 0 := by
-      rw [blockPhysDim_eq_pow, zero_pow hp.ne']
     have hψ : ψ = 0 := by
       funext σ
-      exact Fin.elim0 (Fin.cast hPhys (σ ⟨0, by omega⟩))
+      exact Fin.elim0 (σ ⟨0, by omega⟩ ⟨0, hp⟩)
     subst ψ
     simp
   · let : NeZero d := ⟨hd⟩
     let blocks : (j : Fin data.phaseClasses.g) →
-        MPTensor (Fin p → α) (Fin (dim j)) :=
+        MPTensor (Fin p → Fin d) (Fin (dim j)) :=
       fun j ↦ Kraus.block (B j) p
     let : ∀ j : Fin data.phaseClasses.g, NeZero (dim j) := fun j ↦
       ⟨(hBNT.blocks_normal j).bondDim_ne_zero⟩
     have hDirect :
         HasParentHamiltonianGroundSpaceSpanning
-          (toTensorFromBlocks (α := (Fin p → α)) (fun _ ↦ 1) blocks) 2 blocks := by
+          (toTensorFromBlocks (α := Fin p → Fin d) (fun _ ↦ 1) blocks) 2 blocks := by
       exact
         hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_of_wordTupleSpanTop_one
           (fun _ ↦ 1) blocks (by simp) hOne
     have hDirectLocal :
         groundSpace
-            (toTensorFromBlocks (α := (Fin p → α)) (fun _ ↦ 1) blocks) 2 =
+            (toTensorFromBlocks (α := Fin p → Fin d) (fun _ ↦ 1) blocks) 2 =
           ⨆ j : Fin data.phaseClasses.g, groundSpace (blocks j) 2 :=
       groundSpace_toTensorFromBlocks_eq_iSup (fun _ ↦ 1) blocks (by simp) 2
     have hActualDirect :
         groundSpace (Kraus.block A p) 2 =
           groundSpace
-            (toTensorFromBlocks (α := (Fin p → α)) (fun _ ↦ 1) blocks) 2 := by
+            (toTensorFromBlocks (α := Fin p → Fin d) (fun _ ↦ 1) blocks) 2 := by
       exact hLocal.trans hDirectLocal.symm
     exact hDirect.of_groundSpace_eq hActualDirect
 

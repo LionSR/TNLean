@@ -81,10 +81,9 @@ theorem isInjective_uncleTensor_of_isInjective_perturbation {α : Type*} [Fintyp
     exact (Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv).injective hc
   obtain ⟨hA, hR, hL, hB⟩ := hBlocks
   have hContract (j : α) :
-      (∑ i, c i • uncleTensor A B R L ((decodeBlockEquiv d 2).symm ![i, j])) =
+      (∑ i, c i • uncleTensor A B R L ![i, j]) =
         uncleBlockMatrix (A j) (R j) (L j) (B j) := by
-    simp only [uncleTensor, decodeBlock_decodeBlockEquiv_symm, Matrix.cons_val_zero,
-      Matrix.cons_val_one]
+    simp only [uncleTensor, Matrix.cons_val_zero, Matrix.cons_val_one]
     rw [sum_smul_uncleBlockMatrix]
     congr 1 <;>
       simp only [smul_add, ← Matrix.smul_mul, Finset.sum_add_distrib, ← Matrix.sum_mul,
@@ -97,7 +96,7 @@ theorem isInjective_uncleTensor_of_isInjective_perturbation {α : Type*} [Fintyp
     Submodule.span ℂ (Set.range (uncleTensor A B R L))
   rw [← hContract j]
   exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ (c i)
-    (Submodule.subset_span ⟨(decodeBlockEquiv d 2).symm ![i, j], rfl⟩)
+    (Submodule.subset_span ⟨![i, j], rfl⟩)
 
 /-- The source injective-perturbation condition discharges the injectivity
 input of the existing two-site uncle interaction limit. Source:

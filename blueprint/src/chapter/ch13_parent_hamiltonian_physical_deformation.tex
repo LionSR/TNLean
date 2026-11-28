@@ -68,8 +68,8 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
 \end{proof}
 
 \begin{definition}[Tensor power of an on-site map]\label{def:on_site_tensor_pow}
-    \lean{MPSTensor.onSiteTensorPow}
-    \lean{MPSTensor.onSiteTensorPow_apply}
+    \lean{MPSTensor.blockKron}
+    \lean{MPSTensor.blockKron_apply}
     \leanok
     For $\Lambda\in\MN{d}$ and $L\ge0$, the tensor power $\Lambda^{\otimes L}$ is the
     matrix on $L$-site configurations with entries
@@ -82,15 +82,12 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
 \end{definition}
 
 \begin{lemma}[Multiplicativity of the tensor power]\label{lem:on_site_tensor_pow_mul}
-    \lean{MPSTensor.onSiteTensorPow_eq_submatrix_blockKron}
-    \lean{MPSTensor.onSiteTensorPow_mul}
-    \lean{MPSTensor.onSiteTensorPow_one}
-    \lean{MPSTensor.onSiteTensorPow_conjTranspose}
-    \lean{MPSTensor.onSiteTensorPow_inv_mul}
-    \lean{MPSTensor.onSiteTensorPow_mul_inv}
-    \lean{MPSTensor.toEuclideanLin_onSiteTensorPow_mul_apply}
     \lean{MPSTensor.blockKron_mul}
     \lean{MPSTensor.blockKron_one}
+    \lean{MPSTensor.blockKron_conjTranspose}
+    \lean{MPSTensor.blockKron_inv_mul}
+    \lean{MPSTensor.blockKron_mul_inv}
+    \lean{MPSTensor.toEuclideanLin_blockKron_mul_apply}
     \lean{MPSTensor.blockKron_mul_conjTranspose}
     \leanok
     \uses{def:on_site_tensor_pow}
@@ -279,7 +276,7 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
 \end{proof}
 
 \begin{lemma}[Window factorization of the tensor power]\label{lem:cyclic_restrict_tensor_pow}
-    \lean{MPSTensor.cyclicRestrictₗ_toLin'_onSiteTensorPow}
+    \lean{MPSTensor.cyclicRestrictₗ_toLin'_blockKron}
     \leanok
     \uses{def:on_site_tensor_pow,rem:cyclic_window_operators,def:cyclic_window_support}
     Let $0<N$, $L\le N$, let $i\in\Fin{N}$, and let $\tau\in\Fin{d}^{N}$ be an
@@ -384,7 +381,7 @@ prescriptions~\cite{gap:cpgsv21_physical_deformation_general_graph}.
 \end{proof}
 
 \begin{lemma}[Uniqueness of the ground state is preserved]\label{thm:unique_ground_state_physical_rotation}
-    \lean{MPSTensor.onSiteTensorPowEquiv}
+    \lean{MPSTensor.blockKronEquiv}
     \lean{MPSTensor.chainGroundSpace_rotatePhysical_eq_span}
     \leanok
     \uses{def:physical_rotation,def:chain_ground_space,def:has_unique_ground_state}

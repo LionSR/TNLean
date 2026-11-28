@@ -85,12 +85,12 @@ variable {d D : ℕ}
 /-- Letter compatibility extends to every nonempty word. The left and right
 matrix families may be indexed by an arbitrary type. -/
 theorem exists_evalWord_factor_of_letter_compatibility
-    {A : MPSTensor d D} {α : Type*} {F Z : α → Matrix (Fin D) (Fin D) ℂ}
-    (hCompat : ∀ i : Fin d, ∃ Y : Matrix (Fin D) (Fin D) ℂ,
-      ∀ a : α, Z a * A i = F a * Y)
-    (w : List (Fin d)) (hw : w ≠ []) :
+    {α : Type*} {A : MPTensor α (Fin D)} {ι : Type*} {F Z : ι → Matrix (Fin D) (Fin D) ℂ}
+    (hCompat : ∀ i : α, ∃ Y : Matrix (Fin D) (Fin D) ℂ,
+      ∀ a : ι, Z a * A i = F a * Y)
+    (w : List α) (hw : w ≠ []) :
     ∃ Y : Matrix (Fin D) (Fin D) ℂ,
-      ∀ a : α, Z a * Kraus.evalWord A w = F a * Y := by
+      ∀ a : ι, Z a * Kraus.evalWord A w = F a * Y := by
   cases w with
   | nil => cases hw rfl
   | cons i w =>
