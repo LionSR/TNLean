@@ -46,7 +46,7 @@ theorem IsHorizontalCF.blockTwo {M : MPOTensor d D}
   classical
   obtain ⟨S, hCF, hTotal, Xcopy, hX⟩ := hHorizontal
   subst D
-  -- Temporary: `SectorDecomposition.blockTensor` is still stated on `Fin d`, so the pair
+  -- Temporary: `SectorDecomposition.block` is still stated on `Fin d`, so the pair
   -- alphabet is relabelled along `finProdFinEquiv` before blocking.
   let e₀ : Fin (d * d) ≃ Fin d × Fin d := finProdFinEquiv.symm
   let e : Fin (d * d) × Fin (d * d) ≃ Fin (Kraus.blockPhysDim (d * d) 2) :=
@@ -55,16 +55,16 @@ theorem IsHorizontalCF.blockTwo {M : MPOTensor d D}
   let S' := (S₀.blockTensor 2).reindexPhysical e
   have hCF' : MPSTensor.IsLeftCanonicalBNTPresentation S' :=
     MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical
-      (MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.blockTensor
+      (MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.block
         (MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical hCF e₀)
         (by omega)) e
   refine ⟨S', hCF', ?_⟩
   refine ⟨by rfl, ?_⟩
   simp only [S', S₀, MPSTensor.SectorDecomposition.reindexPhysical_totalCopies,
-    MPSTensor.SectorDecomposition.blockTensor_totalCopies,
+    MPSTensor.SectorDecomposition.block_totalCopies,
     MPSTensor.SectorDecomposition.reindexPhysical_toTensor,
     Kraus.reindexPhysical]
-  rw [← MPSTensor.SectorDecomposition.blockTensor_toTensor]
+  rw [← MPSTensor.SectorDecomposition.block_toTensor]
   refine ⟨Xcopy, ?_⟩
   let X := MPSTensor.globalGaugeOfBlocks Xcopy
   have hGauge : ∀ k : Fin (d * d),

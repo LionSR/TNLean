@@ -90,7 +90,7 @@ the single-site tensor, so the blocked tensor realizes the same non-trivial SPT
 phase. -/
 theorem aklt_blocked_isOnSiteSymmetric_Z2Z2 :
     IsOnSiteSymmetric akltBlocked akltBlockedZ2Z2Action :=
-  isOnSiteSymmetric_blockTensor akltTensor akltZ2Z2Action 2 aklt_isOnSiteSymmetric_Z2Z2
+  isOnSiteSymmetric_block akltTensor akltZ2Z2Action 2 aklt_isOnSiteSymmetric_Z2Z2
 
 /-! #### Normalization of the blocked AKLT transfer map -/
 
@@ -251,7 +251,7 @@ theorem akltBlocked_even_finrank_eigenspace {Λ : Matrix (Fin 2) (Fin 2) ℂ}
         (1 : ℂ) • ((akltProjRep.X g : Matrix (Fin 2) (Fin 2) ℂ) * akltBlocked I *
           (((akltProjRep.X g)⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ)) := by
     rw [one_smul]
-    exact twistedTensor_blockTensor_eq_gauge (fun i =>
+    exact twistedTensor_block_eq_gauge (fun i =>
       by simpa using eq_one_smul_conj_of_intertwine _ (akltTensor_twist_intertwine g i)) 2 I
   exact even_finrank_eigenspace_of_anticommuting_gauges akltBlocked_isInjective
     akltBlocked_transferMap_one hΛpos hΛfix (akltBlockedZ2Z2Action_unitary _)

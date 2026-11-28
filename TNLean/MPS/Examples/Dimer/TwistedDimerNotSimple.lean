@@ -79,7 +79,7 @@ private noncomputable def blockedPairFinEquiv (d L : ℕ) :
 
 /-- Blocking a tensor on the pair alphabet is the relabelled blocking of the tensor
 relabelled to the one-site alphabet `Fin (d * d)`.  The canonical-form blocking
-`CPSVCanonicalFormData.blockTensor` is stated on a `Fin` alphabet. -/
+`CPSVCanonicalFormData.block` is stated on a `Fin` alphabet. -/
 private lemma blockTensor_eq_reindexPhysical_finBlock (M : MPOTensor d D) (L : ℕ) :
     blockTensor M L =
       Kraus.reindexPhysical (blockedPairFinEquiv d L)
