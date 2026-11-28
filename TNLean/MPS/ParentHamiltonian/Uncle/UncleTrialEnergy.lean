@@ -36,7 +36,7 @@ theorem norm_uncleInteraction_apply_le
     (L : α → Matrix (Fin b) (Fin a) ℂ)
     (v : EuclideanSpace ℂ (Fin 2 → α)) :
     ‖Matrix.toEuclideanLin (uncleInteraction A B R L) v‖ ≤ ‖v‖ := by
-  let e := blockedConfigLinearIsometryEquiv 1 2
+  let e := blockedConfigLinearIsometryEquiv (α := α) 1 2
   let K := ((groundSpace (uncleTensor A B R L) 1).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)ᗮ
   rw [toEuclideanLin_uncleInteraction_apply]
   change ‖e (K.starProjection (e.symm v))‖ ≤ ‖v‖
@@ -63,7 +63,7 @@ theorem re_inner_uncleInteraction_eq_norm_sq
     (v : EuclideanSpace ℂ (Fin 2 → α)) :
     (⟪Matrix.toEuclideanLin (uncleInteraction A B R L) v, v⟫_ℂ).re =
       ‖Matrix.toEuclideanLin (uncleInteraction A B R L) v‖ ^ 2 := by
-  let e := blockedConfigLinearIsometryEquiv 1 2
+  let e := blockedConfigLinearIsometryEquiv (α := α) 1 2
   let K := ((groundSpace (uncleTensor A B R L) 1).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)ᗮ
   have hact (w : EuclideanSpace ℂ (Fin 2 → α)) :
       Matrix.toEuclideanLin (uncleInteraction A B R L) w = e (K.starProjection (e.symm w)) :=
