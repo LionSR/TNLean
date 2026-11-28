@@ -55,7 +55,7 @@ theorem tendsto_norm_residualWindow_sector_projection_sum_sub_iSup_zero
   have hKM : Filter.Tendsto (fun n => K n + M n) f Filter.atTop :=
     Filter.tendsto_atTop_mono (fun n => Nat.le_add_left (M n) (K n)) hM
   let U := fun n => LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-    (residualWindowConfigEquiv L (K n) (M n) (r n)).symm
+    (residualWindowConfigEquiv (α := α) L (K n) (M n) (r n)).symm
   have hBase := tendsto_norm_isometric_residual_sector_projection_sum_sub_iSup_zero
     A B V ρ hP hρ hDistinct U hKM
   simpa only [residualWindowMapES_eq_reindex_blockedResidualBoundaryMapES, U] using hBase

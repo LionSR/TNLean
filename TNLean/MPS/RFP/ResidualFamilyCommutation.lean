@@ -539,10 +539,10 @@ Source: arXiv:1606.00608, Definition 3.9, lines 517--524, equations
 1305--1307. -/
 theorem hasOverlappingTwoSiteCommutation
     (h : ResidualFamilyAppendixBData B) :
-    HasOverlappingTwoSiteCommutation (d := d)
+    HasOverlappingTwoSiteCommutation (α := Fin d)
       (parentInteraction (directSumTensor B) 2)
       (parentInteraction (directSumTensor B) 2) := by
-  let hSupport : HasOverlappingTwoSiteCommutation (d := d)
+  let hSupport : HasOverlappingTwoSiteCommutation (α := Fin d)
       (twoSiteBondSupportProjection B) (twoSiteBondSupportProjection B) :=
     { left_idempotent := twoSiteBondSupportProjection_idempotent B
       right_idempotent := twoSiteBondSupportProjection_idempotent B

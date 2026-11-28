@@ -64,7 +64,7 @@ lines 2205--2218. -/
 theorem AppendixBStructuralData.hasAppendixD2ParentCommutingHamiltonian
     {A : MPSTensor d D} (hStruct : AppendixBStructuralData A)
     (hA : Kraus.IsInjective A) :
-    HasAppendixD2ParentCommutingHamiltonian (d := d) (groundSpace A 3)
+    HasAppendixD2ParentCommutingHamiltonian (α := Fin d) (groundSpace A 3)
       hStruct.appendixBQAXOnCoeffSpace hStruct.appendixBQAXOnCoeffSpace := by
   refine
     { left_idempotent := hStruct.appendixBQAXOnCoeffSpace_idempotent

@@ -26,8 +26,8 @@ namespace MPSTensor
 /-- A rectangular physical map transports the local boundary map by its
 tensor power. Source context: arXiv:1010.3732, Section II.F.2,
 equation eq:1d-sym:jointsym, physical endpoint embeddings. -/
-theorem groundSpaceMap_rotatePhysical_rectangular {α : Type*} [Fintype α] {m D : ℕ}
-    (E : Matrix (Fin m) α ℂ) (A : MPTensor α (Fin D)) (L : ℕ)
+theorem groundSpaceMap_rotatePhysical_rectangular {α β : Type*} [Fintype α] {D : ℕ}
+    (E : Matrix β α ℂ) (A : MPTensor α (Fin D)) (L : ℕ)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     groundSpaceMap (rotatePhysical E A) L X =
       (Matrix.piKronecker fun _ : Fin L => E).mulVec (groundSpaceMap A L X) := by
@@ -39,8 +39,8 @@ theorem groundSpaceMap_rotatePhysical_rectangular {α : Type*} [Fintype α] {m D
 /-- The boundary space of a rectangularly rotated tensor is the image of
 its original boundary space under the tensor power. Source context:
 arXiv:1010.3732, Section II.F.2, equation eq:1d-sym:jointsym. -/
-theorem groundSpace_rotatePhysical_rectangular {α : Type*} [Fintype α] [DecidableEq α] {m D : ℕ}
-    (E : Matrix (Fin m) α ℂ) (A : MPTensor α (Fin D)) (L : ℕ) :
+theorem groundSpace_rotatePhysical_rectangular {α β : Type*} [Fintype α] [DecidableEq α]
+    [Fintype β] {D : ℕ} (E : Matrix β α ℂ) (A : MPTensor α (Fin D)) (L : ℕ) :
     groundSpace (rotatePhysical E A) L =
       (groundSpace A L).map (Matrix.toLin' (Matrix.piKronecker fun _ : Fin L => E)) := by
   have h : groundSpaceMap (rotatePhysical E A) L =
@@ -51,8 +51,8 @@ theorem groundSpace_rotatePhysical_rectangular {α : Type*} [Fintype α] [Decida
 /-- Hilbert-space form of the boundary-space image identity for a
 rectangular physical map. Source context: arXiv:1010.3732,
 Section II.F.2, equation eq:1d-sym:jointsym. -/
-theorem map_groundSpace_rotatePhysical_rectangular {α : Type*} [Fintype α] [DecidableEq α] {m D : ℕ}
-    (E : Matrix (Fin m) α ℂ) (A : MPTensor α (Fin D)) (L : ℕ) :
+theorem map_groundSpace_rotatePhysical_rectangular {α β : Type*} [Fintype α] [DecidableEq α]
+    [Fintype β] {D : ℕ} (E : Matrix β α ℂ) (A : MPTensor α (Fin D)) (L : ℕ) :
     ((groundSpace (rotatePhysical E A) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
       ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map (Matrix.toEuclideanLin
         (Matrix.piKronecker fun _ : Fin L => E)) := by

@@ -50,6 +50,8 @@ section
 
 namespace MPSTensor
 
+variable {α : Type*} [Fintype α] [DecidableEq α]
+
 /-- If the basis-sector matrix product vectors are eventually linearly independent and
 span every sufficiently long nearest-neighbor parent ground space, then the dimension of
 that ground space is eventually the number of distinct basis sectors.

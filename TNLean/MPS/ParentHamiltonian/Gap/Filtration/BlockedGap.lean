@@ -88,7 +88,7 @@ private theorem blockedThreeConfigLinearIsometryEquiv_tailBoundaryMapES
       rw [hindex]
       omega⟩) ≍ fun k : Fin (p + p) => σ (k.addNat p) by
     simpa [Kraus.blockedConfigEquiv, Kraus.blockConfigEquiv, Equiv.arrowCongr, Equiv.curry,
-      decodeBlockEquiv_apply, Function.comp_def, finProdFinEquiv]
+      Function.comp_def, finProdFinEquiv]
   apply (Fin.heq_fun_iff (by omega)).2
   intro k
   congr 1
