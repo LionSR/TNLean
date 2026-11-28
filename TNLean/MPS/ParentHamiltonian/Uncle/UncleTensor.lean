@@ -64,8 +64,8 @@ noncomputable def uncleTensorInterpolant {d a b : ℕ}
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) (ε : ℂ) :
     MPTensor (Fin 2 → α) (Fin (a + b)) := fun σ =>
-  let i := decodeBlock d 2 σ 0
-  let j := decodeBlock d 2 σ 1
+  let i := σ 0
+  let j := σ 1
   uncleBlockMatrix
     ((A i + ε • P i) * (A j + ε • P j) + ε ^ 2 • (R i * L j))
     (A i * R j + R i * B j + ε • (P i * R j + R i * Q j))
@@ -79,8 +79,8 @@ noncomputable def uncleTensor {d a b : ℕ}
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) :
     MPTensor (Fin 2 → α) (Fin (a + b)) := fun σ =>
-  let i := decodeBlock d 2 σ 0
-  let j := decodeBlock d 2 σ 1
+  let i := σ 0
+  let j := σ 1
   uncleBlockMatrix (A i * A j) (A i * R j + R i * B j)
     (L i * A j + B i * L j) (B i * B j)
 
@@ -105,8 +105,8 @@ theorem twoBlockVirtualScale_blockTensor {d a b : ℕ}
       uncleTensorInterpolant A P B Q R L ε := by
   funext σ
   have hb : Kraus.block (twoBlockPerturbation A P B Q R L ε) 2 σ =
-      twoBlockPerturbation A P B Q R L ε (decodeBlock d 2 σ 0) *
-        twoBlockPerturbation A P B Q R L ε (decodeBlock d 2 σ 1) := by
+      twoBlockPerturbation A P B Q R L ε (σ 0) *
+        twoBlockPerturbation A P B Q R L ε (σ 1) := by
     simp [Kraus.block, Kraus.reindexPhysical, List.ofFn_succ, decodeBlock]
   rw [hb]
   simp only [twoBlockPerturbation, uncleBlockMatrix_mul,

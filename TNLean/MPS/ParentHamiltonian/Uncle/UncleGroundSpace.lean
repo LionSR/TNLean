@@ -36,12 +36,10 @@ open ManyBody.Interaction (translationInvariant)
 variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
 
 private theorem blockedConfigEquiv_one_two (σ : (Fin 1 → Fin 2 → α)) :
-    Kraus.blockConfigEquiv α 1 2 σ = decodeBlock d 2 (σ 0) := by
+    Kraus.blockConfigEquiv α 1 2 σ = σ 0 := by
   apply List.ofFn_injective
   rw [Kraus.ofFn_blockConfigEquiv]
-  simp only [flattenBlockedWord_cons,
-    flattenBlockedWord_nil, List.append_nil, wordOfBlock, Kraus.wordOfBlock, List.ofFn_succ,
-    List.ofFn_zero]
+  simp [List.ofFn_succ]
 
 /-- The actual two-site uncle boundary space is exactly the local projector
 kernel in the original physical coordinates. Source: arXiv:1210.6613,
@@ -62,12 +60,10 @@ theorem mem_uncleBoundarySpace_two_iff
     ext σ
     change uncleBoundaryMap A B R L 2 X (Kraus.blockConfigEquiv α 1 2 σ) = _
     rw [uncleBoundaryMap_two, blockedConfigEquiv_one_two]
-    have hcfg : (fun _ : Fin 1 ↦ (decodeBlockEquiv d 2).symm
-        (decodeBlock d 2 (σ 0))) = σ := by
+    have hcfg : (fun _ : Fin 1 ↦ σ 0) = σ := by
       funext i
-      have hi : i = 0 := Subsingleton.elim _ _
-      subst i
-      exact (decodeBlockEquiv d 2).symm_apply_apply (σ 0)
+      obtain rfl : i = 0 := Subsingleton.elim _ _
+      rfl
     rw [hcfg]
   rw [uncleInteraction_apply_eq_zero_iff, mem_map_groundSpace_iff]
   have hcoords :
