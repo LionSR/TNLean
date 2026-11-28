@@ -246,6 +246,7 @@ theorem exists_positive_block_with_injective_fusion
     funext γ w
     simp [e, toMPSTensor_eq_reindexPhysical, Kraus.block, Kraus.reindexPhysical,
       Kraus.evalWord_reindexPhysical, List.map_ofFn, Function.comp_def]
+    rfl
   have hSpanPair : MPSTensor.WordTupleSpanTop (fun γ ↦ Kraus.block (Fam.tensor γ) L) 1 :=
     (MPSTensor.wordTupleSpanTop_reindexPhysical_equiv e _ 1).1 (hFamily ▸ hSpan)
   have hSpanBlocked : MPSTensor.WordTupleSpanTop (fun γ ↦ blockTensor (Fam.tensor γ) L) 1 :=

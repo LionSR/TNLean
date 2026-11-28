@@ -111,7 +111,7 @@ theorem equivalentUnderPhysicalMatrixSymmetry_dagger_iff
   simp only [PhysicalSymmetryKind.withMatrix]
   rw [FiniteChainOperatorSymmetry.daggerWithPhysicalMatrix_block _ hk,
     FiniteChainOperatorSymmetry.daggerWithPhysicalMatrix_block _ hk,
-    physicalIdMatrix_one, MPSTensor.blockKron_one,
+    physicalIdMatrix_one, MPOTensor.numberedBlockKron_one,
     FiniteChainOperatorSymmetry.daggerWithPhysicalMatrix_one]
   simpa only [FiniteChainOperatorSymmetry.blockedDaggerWithPhysicalMatrix_eq,
     ketLeftMul_tensorPhysicalId] using
@@ -135,7 +135,7 @@ theorem equivalentUnderPhysicalMatrixSymmetry_transpose_iff
   simp only [PhysicalSymmetryKind.withMatrix]
   rw [FiniteChainOperatorSymmetry.transposeWithPhysicalMatrix_block _ hk,
     FiniteChainOperatorSymmetry.transposeWithPhysicalMatrix_block _ hk,
-    physicalIdMatrix_one, MPSTensor.blockKron_one,
+    physicalIdMatrix_one, MPOTensor.numberedBlockKron_one,
     FiniteChainOperatorSymmetry.transposeWithPhysicalMatrix_one]
   simpa only [FiniteChainOperatorSymmetry.blockedTransposeWithPhysicalMatrix_eq,
     ketLeftMul_tensorPhysicalId] using

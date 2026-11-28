@@ -142,7 +142,6 @@ theorem mixedPhysicalObservableTransfer_appendObservable
       rfl
   refine LinearMap.ext fun Y ↦ ?_
   rw [Module.End.mul_apply, mixedPhysicalObservableTransfer_apply, hsum]
-  dsimp only [Cfg] at X Z hsum ⊢
   simp_rw [hsum, mixedPhysicalObservableTransfer_apply, appendObservable_append,
     List.ofFn_fin_append, Kraus.evalWord_append, Matrix.conjTranspose_mul,
     Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul,

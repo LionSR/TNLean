@@ -34,25 +34,25 @@ variable {d Da Db : ℕ}
 
 private theorem blockKron_unitary (Q : Matrix (Fin d) (Fin d) ℂ)
     (hQ : Q ∈ Matrix.unitaryGroup (Fin d) ℂ) (k : ℕ) :
-    MPSTensor.blockKron k Q ∈
+    MPOTensor.numberedBlockKron k Q ∈
       Matrix.unitaryGroup (Fin (Kraus.blockPhysDim d k)) ℂ := by
   rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose]
-  exact MPSTensor.blockKron_mul_conjTranspose k Q
+  exact MPOTensor.numberedBlockKron_mul_conjTranspose k Q
     (by simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp hQ)
 
 private theorem blockKron_involution (Q : Matrix (Fin d) (Fin d) ℂ)
     (hQQ : Q * Q = 1) (k : ℕ) :
-    MPSTensor.blockKron k Q * MPSTensor.blockKron k Q = 1 := by
-  rw [← MPSTensor.blockKron_mul, hQQ, MPSTensor.blockKron_one]
+    MPOTensor.numberedBlockKron k Q * MPOTensor.numberedBlockKron k Q = 1 := by
+  rw [← MPOTensor.numberedBlockKron_mul, hQQ, MPOTensor.numberedBlockKron_one]
 
 private theorem blockKron_transpose (Q : Matrix (Fin d) (Fin d) ℂ) (k : ℕ) :
-    (MPSTensor.blockKron k Q)ᵀ = MPSTensor.blockKron k Qᵀ := rfl
+    (MPOTensor.numberedBlockKron k Q)ᵀ = MPOTensor.numberedBlockKron k Qᵀ := rfl
 
 private theorem blockKron_map_star (Q : Matrix (Fin d) (Fin d) ℂ) (k : ℕ) :
-    (MPSTensor.blockKron k Q).map (starRingEnd ℂ) =
-      MPSTensor.blockKron k (Q.map (starRingEnd ℂ)) := by
+    (MPOTensor.numberedBlockKron k Q).map (starRingEnd ℂ) =
+      MPOTensor.numberedBlockKron k (Q.map (starRingEnd ℂ)) := by
   ext i j
-  simp only [Matrix.map_apply, MPSTensor.blockKron, map_prod]
+  simp only [Matrix.map_apply, MPOTensor.numberedBlockKron, map_prod]
 
 private theorem sitewise_transpose (Q : Matrix (Fin d) (Fin d) ℂ) (N : ℕ) :
     (Matrix.piKronecker fun _ : Fin N ↦ Q)ᵀ = (Matrix.piKronecker fun _ : Fin N ↦ Qᵀ) := rfl
@@ -122,10 +122,10 @@ theorem strictlyEquivalentUnderSymmetry_blockedDaggerWithPhysicalMatrix_iff
         (blockTensor (U.ketLeftMul Q) k) (blockTensor (V.ketLeftMul Q) k) rfl := by
   rw [FiniteChainOperatorSymmetry.blockedDaggerWithPhysicalMatrix_eq]
   simpa only [← blockTensor_ketLeftMul] using
-    strictlyEquivalentUnderSymmetry_iff_ketLeftMul _ _ (MPSTensor.blockKron k Q)
+    strictlyEquivalentUnderSymmetry_iff_ketLeftMul _ _ (MPOTensor.numberedBlockKron k Q)
       (blockKron_unitary Q hQ k) (blockKron_involution Q hQQ k)
       (dagger_invariance_iff _ (blockKron_involution Q hQQ k)
-        (by rw [MPSTensor.blockKron_conjTranspose, hH])) (blockTensor U k) (blockTensor V k)
+        (by rw [MPOTensor.numberedBlockKron_conjTranspose, hH])) (blockTensor U k) (blockTensor V k)
 
 /-- A symmetric unitary involution identifies blocked sandwich transposition
 with ordinary transposition of the transformed tensors, including length zero.
@@ -140,7 +140,7 @@ theorem strictlyEquivalentUnderSymmetry_blockedTransposeWithPhysicalMatrix_iff
         (blockTensor (U.ketLeftMul Q) k) (blockTensor (V.ketLeftMul Q) k) rfl := by
   rw [FiniteChainOperatorSymmetry.blockedTransposeWithPhysicalMatrix_eq]
   simpa only [← blockTensor_ketLeftMul] using
-    strictlyEquivalentUnderSymmetry_iff_ketLeftMul _ _ (MPSTensor.blockKron k Q)
+    strictlyEquivalentUnderSymmetry_iff_ketLeftMul _ _ (MPOTensor.numberedBlockKron k Q)
       (blockKron_unitary Q hQ k) (blockKron_involution Q hQQ k)
       (transpose_invariance_iff _ (blockKron_involution Q hQQ k)
         (by rw [blockKron_transpose, hT])) (blockTensor U k) (blockTensor V k)
@@ -157,7 +157,7 @@ theorem strictlyEquivalentUnderSymmetry_blockedConjugationWithPhysicalMatrix_iff
       StrictlyEquivalentUnderSymmetry (conjugationSymmetry _)
         (blockTensor (U.ketLeftMul Q) k) (blockTensor (V.ketLeftMul Q) k) rfl := by
   simpa only [← blockTensor_ketLeftMul] using
-    strictlyEquivalentUnderSymmetry_iff_ketLeftMul _ _ (MPSTensor.blockKron k Q)
+    strictlyEquivalentUnderSymmetry_iff_ketLeftMul _ _ (MPOTensor.numberedBlockKron k Q)
       (blockKron_unitary Q hQ k) (blockKron_involution Q hQQ k)
       (conjugation_invariance_iff _ (blockKron_involution Q hQQ k)
         (by rw [blockKron_map_star, hR])) (blockTensor U k) (blockTensor V k)
