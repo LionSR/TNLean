@@ -165,14 +165,14 @@ private lemma tensor_three : tensor (1, 1) = !![0, 0; 1, 0] := by
   fin_cases i <;> fin_cases j <;> simp [tensor]
 
 @[simp]
-private lemma gaugedTensor_zero : gaugedTensor 0 = 1 := by
+private lemma gaugedTensor_zero : gaugedTensor (0, 0) = 1 := by
   rw [gaugedTensor, tensor_zero, Matrix.mul_one]
   change ((gauge * gauge⁻¹ : GL (Fin 2) ℂ) :
     Matrix (Fin 2) (Fin 2) ℂ) = 1
   simp
 
 @[simp]
-private lemma gaugedTensor_three : gaugedTensor 3 = !![0, 0; 1 / 2, 0] := by
+private lemma gaugedTensor_three : gaugedTensor (1, 1) = !![0, 0; 1 / 2, 0] := by
   rw [gaugedTensor, tensor_three, gauge_val, gauge_inv_val]
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -203,7 +203,7 @@ lemma no_positive_isometric_realization :
         ∀ i, Vᴴ * gaugedTensor i * V = (c : ℂ) • tensor i := by
   rintro ⟨c, V, _hc, hV, hcorner⟩
   have hc_complex : (c : ℂ) = 1 := by
-    have h0 := hcorner 0
+    have h0 := hcorner (0, 0)
     rw [gaugedTensor_zero, tensor_zero] at h0
     simp only [Matrix.mul_one, hV] at h0
     have h00 := congrArg (fun M ↦ M 0 0) h0

@@ -96,7 +96,7 @@ private theorem pairWordTupleSpanTop_obstruction_terminal
     have hEntry := congrFun (congrFun hFix (4 : Fin 5)) (4 : Fin 5)
     symm
     simpa [obstructionPhysicalSupport, physicalInclusion, Matrix.mul_apply,
-      Fin.sum_univ_four, physicalSlice, terminalLetter] using hEntry
+      Fin.sum_univ_four, physicalSlice, terminalLetter, Kraus.reindexPhysical] using hEntry
   have hTerminalTuple :
       MPSTensor.pairWordTuple B terminalBlockFin 1 terminalWord =
         (0, 1) := by

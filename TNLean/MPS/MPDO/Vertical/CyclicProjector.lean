@@ -406,8 +406,8 @@ theorem exists_displaced_invariant_projector_of_periodic_vector
     have hKw : Kraus.evalWord K w * P 0 = P 0 * Kraus.evalWord K w := by
       have := MPSTensor.evalWord_mul_cyclicProj K' P hPproj hPsum hcyclicLM' (w.map e.symm) 0
       rw [show K' = Kraus.reindexPhysical e K from funext fun i ↦ by
-          simpa [Kraus.reindexPhysical] using hK'K (e i), Kraus.evalWord_reindexPhysical, List.map_map,
-        Equiv.self_comp_symm, List.map_id, List.length_map] at this
+          simpa [Kraus.reindexPhysical] using hK'K (e i), Kraus.evalWord_reindexPhysical,
+        List.map_map, Equiv.self_comp_symm, List.map_id, List.length_map] at this
       rwa [hw, Fin.natCast_self, sub_zero] at this
     have hAY : Kraus.evalWord (verticalTensor M) w * Y =
         Y * ((c⁻¹ ^ w.length) • Kraus.evalWord K w) := by

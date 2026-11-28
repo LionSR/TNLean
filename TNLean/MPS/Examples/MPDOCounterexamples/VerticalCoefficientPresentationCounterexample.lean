@@ -9,6 +9,7 @@ import TNLean.MPS.Operator.Product.OperatorProduct
 import TNLean.MPS.MPDO.SectorMaps.VerticalSectorCoordinates
 import TNLean.MPS.Transfer.Scaling
 import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 
 /-!
 # Horizontal equivalence does not determine vertical BNT coefficients

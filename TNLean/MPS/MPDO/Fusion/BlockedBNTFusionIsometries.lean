@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.MPDO.Fusion.BNTFusionIsometries
 import TNLean.MPS.Operator.Product.PhysicalBlocking
 import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+import TNLean.MPS.CanonicalForm.BNT.Transport
 import TNLean.MPS.Operator.PairAlphabetBridge
 
 /-!
@@ -239,7 +240,8 @@ theorem exists_positive_block_with_injective_fusion
           (Fam.fusionIsometry α β)ᴴ *
             Fam.blockedUnweightedDirectSumLetter L α β I J *
             Fam.fusionIsometry α β) := by
-  obtain ⟨L, hL, hSpan⟩ := (hBNT.reindexPhysical finProdFinEquiv.symm).exists_blocked_wordTupleSpanTop_one
+  obtain ⟨L, hL, hSpan⟩ :=
+    (hBNT.reindexPhysical finProdFinEquiv.symm).exists_blocked_wordTupleSpanTop_one
       (B := fun γ ↦ (Fam.tensor γ).toMPSTensor)
   have hReindexed :=
     (MPSTensor.wordTupleSpanTop_reindexPhysical_equiv
