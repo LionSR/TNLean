@@ -511,7 +511,7 @@ def mixedEndpointActiveWindowFiber
     (v : mixedEndpointActiveSpace D₀ D₁ N) :
     EuclideanSpace ℂ (Cfg ((D₀ + D₁) * (D₀ + D₁)) 2) :=
   WithLp.toLp 2 fun ω => mixedEndpointActiveLinearIsometry D₀ D₁ N v
-    ((cyclicActiveBlockConfigEquiv _ 2 (by omega) i.1).symm (ω, s))
+    ((cyclicActiveBlockConfigEquiv 2 (by omega) i.1).symm (ω, s))
 
 /-- The compressed local kernel consists precisely of vectors whose
 original physical two-site spectator fibers lie in the actual extended
