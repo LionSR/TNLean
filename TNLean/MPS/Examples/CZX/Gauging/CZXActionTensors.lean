@@ -32,7 +32,7 @@ namespace MPOTensor.CZX
 Source: arXiv:2502.20257, lines 4660–4670. -/
 def blockedSector (x : Fin 2) : MPSTensor 4 1 :=
   Kraus.reindexPhysical (twoSiteBlockEquiv 2)
-    (Kraus.blockTensor (MPSTensor.ghzSectorTensor x) 2)
+    (Kraus.reindexPhysical (Kraus.decodeBlockEquiv 2 2) (Kraus.block (MPSTensor.ghzSectorTensor x) 2))
 
 /-- Direct physical contraction of the shared CZX tensor with a bond-one
 blocked GHZ sector; no MPO multiplication is used.
@@ -100,7 +100,7 @@ def printedActionKet (x : Fin 2) : Matrix (Fin 2) (Fin 1) ℂ :=
 
 private theorem blockedSector_apply (x : Fin 2) (i : Fin 4) :
     blockedSector x i = if i = finProdFinEquiv (x, x) then 1 else 0 :=
-  blockTensor_ghzSectorTensor_apply x i
+  reindexPhysical_block_ghzSectorTensor_apply x i
 
 /-- Sparse support of the actual physical contraction.
 Source: arXiv:2502.20257, `Papers/2502.20257/main.tex`, `eq:MPU_CZX`
