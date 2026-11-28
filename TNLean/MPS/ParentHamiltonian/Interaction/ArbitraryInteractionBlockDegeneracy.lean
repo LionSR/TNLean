@@ -289,7 +289,7 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {A : MPTensor α (Fin D)}
+variable {d D : ℕ} {A : MPSTensor d D}
 
 /-- At the source volume bound, the Hamiltonian of the translates on the ring of any positive
 semidefinite local matrix annihilating the original canonical vector annihilates every block
@@ -303,7 +303,7 @@ theorem PGVWC07CanonicalFormData.toEuclideanLin_hamiltonian_translationInvariant
     {L₀ L N : ℕ} (hL₀ : 0 < L₀)
     (hC1 : ∀ j, Kraus.IsNBlkInjective (data.blocks j) L₀)
     (hN : 3 * (data.r - 1) * (L₀ + 1) + L ≤ N)
-    (h : Matrix (Fin L → α) (Fin L → α) ℂ) (hh : h.PosSemidef)
+    (h : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ) (hh : h.PosSemidef)
     (hzero : haveI : NeZero N := ⟨by
       have := Nat.mul_pos (Nat.mul_pos three_pos (Nat.sub_pos_of_lt hr)) (Nat.add_one_pos L₀)
       omega⟩;
@@ -350,7 +350,7 @@ theorem PGVWC07CanonicalFormData.blockCount_le_finrank_ker_hamiltonian_translati
     {L₀ L N : ℕ} (hL₀ : 0 < L₀)
     (hC1 : ∀ j, Kraus.IsNBlkInjective (data.blocks j) L₀)
     (hN : 3 * (data.r - 1) * (L₀ + 1) + L ≤ N)
-    (h : Matrix (Fin L → α) (Fin L → α) ℂ) (hh : h.PosSemidef)
+    (h : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ) (hh : h.PosSemidef)
     (hzero : haveI : NeZero N := ⟨by
       have := Nat.mul_pos (Nat.mul_pos three_pos (Nat.sub_pos_of_lt hr)) (Nat.add_one_pos L₀)
       omega⟩;

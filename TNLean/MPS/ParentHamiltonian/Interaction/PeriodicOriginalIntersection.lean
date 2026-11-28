@@ -114,6 +114,12 @@ theorem IsPeriodic.exists_ker_hamiltonian_parentChainInteraction_eq_map_groundSp
     ∃ R₀, 0 < R₀ ∧ ∀ R N, R₀ ≤ R → R ≤ N →
       LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) =
         ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  have : Nonempty α := by
+    by_contra hα
+    have : IsEmpty α := not_nonempty_iff.mp hα
+    have : NeZero D := ⟨hA.bondDim_ne_zero⟩
+    have hTP := hA.leftCanonical
+    simp [MPTensor.IsLeftCanonical, Kraus.IsTP] at hTP
   obtain ⟨n₀, hstep⟩ := hA.exists_eventually_groundSpace_restriction_intersection
   refine ⟨n₀ + 1, by omega, fun R N hR hRN => ?_⟩
   apply le_antisymm ?_ (map_groundSpace_le_ker_hamiltonian_parentChainInteraction A R N)
