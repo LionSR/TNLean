@@ -161,32 +161,6 @@ namespace MPOTensor
 
 variable {d D : ℕ}
 
-/-- Canonical identification between the doubled physical index of an
-`L`-site MPO block and the words of length `L` over the doubled MPS index.
-
-The map decodes the blocked ket and bra words and pairs their letters site by
-site, each pair encoded in `Fin (d * d)`.  This is the index identification
-implicit in the blocking argument of arXiv:1606.00608, lines 317--345. -/
-noncomputable def blockedDoubledIndexEquiv (d L : ℕ) :
-    Fin (Kraus.blockPhysDim d L * Kraus.blockPhysDim d L) ≃ (Fin L → Fin (d * d)) :=
-  finProdFinEquiv.symm |>.trans
-    (Equiv.prodCongr (Kraus.decodeBlockEquiv d L)
-      (Kraus.decodeBlockEquiv d L)) |>.trans
-    (Equiv.arrowProdEquivProdArrow (Fin L) (fun _ ↦ Fin d) (fun _ ↦ Fin d)).symm |>.trans
-    (Equiv.arrowCongr (Equiv.refl (Fin L)) finProdFinEquiv)
-
-/-- The doubled blocked index pairs the ket and bra letters pointwise. -/
-@[simp]
-lemma blockedDoubledIndexEquiv_apply (d L : ℕ)
-    (ij : Fin (Kraus.blockPhysDim d L * Kraus.blockPhysDim d L))
-    (k : Fin L) :
-    blockedDoubledIndexEquiv d L ij k =
-      finProdFinEquiv
-        (Kraus.decodeBlock d L ij.divNat k,
-          Kraus.decodeBlock d L ij.modNat k) := by
-  simp [blockedDoubledIndexEquiv, Equiv.arrowCongr,
-    Kraus.decodeBlockEquiv_apply]
-
 /-- The pairing of a blocked ket index and a blocked bra index with the word of pairs of
 letters they encode. -/
 noncomputable def blockedPairIndexEquiv (d L : ℕ) :
@@ -207,28 +181,6 @@ theorem isInjective_blockTensor_iff (M : MPOTensor d D) {L : ℕ} :
   have h : Set.range (blockTensor M L) = Set.range (Kraus.block M L) :=
     (blockedPairIndexEquiv d L).surjective.range_comp _
   simp only [Kraus.IsInjective, h]
-
-/-- Physical blocking commutes with passing from an MPO tensor to its
-doubled-index MPS tensor, up to the canonical pairing of the blocked ket and
-bra words. -/
-theorem toMPSTensor_blockTensor (M : MPOTensor d D) {L : ℕ} :
-    (blockTensor M L).toMPSTensor =
-      Kraus.reindexPhysical (blockedDoubledIndexEquiv d L)
-        (Kraus.block M.toMPSTensor L) := by
-  funext ij
-  simp [toMPSTensor, blockTensor_apply, Kraus.reindexPhysical,
-    Kraus.wordOfBlock, MPOTensor.evalWord_ofFn,
-    MPSTensor.evalWord_ofFn_eq_prod,
-    MPSTensor.finProdFinEquiv_divNat, MPSTensor.finProdFinEquiv_modNat]
-
-/-- Injectivity of an MPO block is the injectivity of the corresponding block
-of its doubled-index MPS tensor. -/
-theorem isInjective_toMPSTensor_blockTensor_iff
-    (M : MPOTensor d D) {L : ℕ} :
-    Kraus.IsInjective (blockTensor M L).toMPSTensor ↔
-      Kraus.IsInjective (Kraus.block M.toMPSTensor L) := by
-  rw [toMPSTensor_blockTensor M,
-    MPSTensor.isInjective_reindexPhysical_equiv]
 
 /-- Physical blocking commutes with the product of MPO tensors.  The
 intermediate physical word is merely reindexed from a function `Fin L → Fin d`
@@ -322,28 +274,6 @@ noncomputable def blockTwo (M : MPOTensor d D) : MPOTensor (d * d) D :=
         M ((finProdFinEquiv.symm i).2, (finProdFinEquiv.symm j).2) := by
   simp [blockTwo, reindexPhysical, blockTensor_apply, Kraus.wordOfBlock, twoSiteBlockEquiv,
     List.ofFn_succ]
-
-/-- Identify the doubled physical index of `blockTwo` with the words of length two over the
-doubled MPS alphabet. -/
-noncomputable def twoSiteDoubledIndexEquiv (d : ℕ) :
-    Fin ((d * d) * (d * d)) ≃ (Fin 2 → Fin (d * d)) :=
-  finProdFinEquiv.symm |>.trans
-    (Equiv.prodCongr (twoSiteBlockEquiv d) (twoSiteBlockEquiv d)) |>.trans
-    finProdFinEquiv |>.trans
-    (blockedDoubledIndexEquiv d 2)
-
-/-- Passing `blockTwo` to its doubled-index MPS tensor is general two-site
-blocking followed by the canonical ket--bra reindexing.
-
-Source: arXiv:1606.00608, Appendix C.4, lines 1951--1956. -/
-theorem toMPSTensor_blockTwo (M : MPOTensor d D) :
-    (blockTwo M).toMPSTensor =
-      Kraus.reindexPhysical (twoSiteDoubledIndexEquiv d)
-        (Kraus.block M.toMPSTensor 2) := by
-  funext ij
-  simp [toMPSTensor, blockTwo_apply, Kraus.reindexPhysical,
-    twoSiteDoubledIndexEquiv, twoSiteBlockEquiv,
-    blockedDoubledIndexEquiv, Equiv.arrowCongr]
 
 /-- The concrete two-site blocking is the general length-two blocking after
 the canonical relabeling of each physical index.

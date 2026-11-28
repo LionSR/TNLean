@@ -154,9 +154,8 @@ theorem IsMPU.isMPUCanonicalForm_blockTensor [NeZero d] [NeZero D]
     rw [Kraus.blockPhysDim_eq_pow]
     exact pow_ne_zero k (NeZero.ne d)⟩
   apply isMPUCanonicalForm_of_isNormalTensor_normalizedFlattening
-  rw [normalizedFlattening_blockTensor, blockTensor_eq_reindexPhysical]
-  exact ((((hU.isNormalTensor_normalizedFlattening_of_mpuCanonicalForm hcf).reindexPhysical
-    finProdFinEquiv.symm).blockTensor k hk).reindexPhysical _).reindexPhysical _
+  rw [normalizedFlattening_blockTensor, blockTensor_eq_reindexPhysical_block]
+  exact ((hU.isNormalTensor_normalizedFlattening_of_mpuCanonicalForm hcf).block k hk).reindexPhysical _
 
 /-- **Canonical form survives attaching an identity ancilla and blocking.** If an
 MPU tensor \(\mathcal U\) is in canonical form, then so is
