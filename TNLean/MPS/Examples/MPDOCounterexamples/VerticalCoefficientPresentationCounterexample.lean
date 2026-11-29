@@ -369,8 +369,8 @@ private theorem rightVerticalRepresentative_mpv_zero
   rw [hletter, smul_pow]
   simp [Matrix.trace]
 
-private theorem left_isCPSVBasis :
-    MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor leftMPO)
+private theorem left_isBasisOfNormalTensors :
+    MPSTensor.IsBasisOfNormalTensors (verticalTensor leftMPO)
       (fun _ : Fin 1 ↦ ⟨1, leftVerticalRepresentative⟩) := by
   refine {
     blocks_normal := fun _ ↦ leftVerticalRepresentative_isNormalTensor
@@ -393,8 +393,8 @@ private theorem left_isCPSVBasis :
         leftVerticalRepresentative_mpv_zero L, PiLp.zero_apply] using hcomponent
     exact one_ne_zero hone
 
-private theorem right_isCPSVBasis :
-    MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor rightMPO)
+private theorem right_isBasisOfNormalTensors :
+    MPSTensor.IsBasisOfNormalTensors (verticalTensor rightMPO)
       (fun _ : Fin 1 ↦ ⟨1, rightVerticalRepresentative⟩) := by
   refine {
     blocks_normal := fun _ ↦ rightVerticalRepresentative_isNormalTensor
@@ -566,7 +566,7 @@ noncomputable def leftClause : BNTAlgebraTensorClause leftMPO where
     intro α q
     exact Complex.zero_lt_real.mpr (by norm_num : (0 : ℝ) < 1)
   coisometry := oneVerticalCoisometry_coisometry
-  isCPSVBNT := left_isCPSVBasis
+  isBasisOfNormalTensors := left_isBasisOfNormalTensors
   forward := oneVertical_forward leftMPO 1 leftVerticalRepresentative
     verticalTensor_leftMPO_eq
   reconstruction := oneVertical_reconstruction leftMPO 1
@@ -597,7 +597,7 @@ noncomputable def rightClause : BNTAlgebraTensorClause rightMPO where
     convert h using 1
     all_goals norm_num
   coisometry := oneVerticalCoisometry_coisometry
-  isCPSVBNT := right_isCPSVBasis
+  isBasisOfNormalTensors := right_isBasisOfNormalTensors
   forward := oneVertical_forward rightMPO (5 / 4) rightVerticalRepresentative
     verticalTensor_rightMPO_eq
   reconstruction := oneVertical_reconstruction rightMPO (5 / 4)

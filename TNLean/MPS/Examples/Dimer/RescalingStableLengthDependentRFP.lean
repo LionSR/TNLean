@@ -84,7 +84,7 @@ letters entangle bra- and ket-side labels, so no purification tensor exists.
   `isRFPViaTS_R : IsRFPViaTS R`.
 * The literal CPSV canonical form of `R` (eq. `II_CF1`) is proved in
   `TNLean.MPS.MPDO.RescalingStableLengthDependentRFPCanonicalForm`
-  (`R_isCPSVCanonicalForm`): a single retained normal block occupying the
+  (`R_isCanonicalForm`): a single retained normal block occupying the
   full ambient bond dimension `4`, with weight `weight = √(337/512)`, the unique
   positive scalar making the retained block's transfer map exactly idempotent (hence
   spectral-radius one). The letters of `R` form the full matrix-unit basis of M₄
@@ -557,11 +557,11 @@ units `E₀₁`, `E₁₀` are annihilated (eigenvalue `0`). Together `{1, lambd
 characterizes the per-site map `φ`, not `transferMap R` itself.
 The primitivity, spectral-radius-one, and irreducibility lemmas needed for
 `IsNormalTensor` and the literal CPSV canonical form
-(`MPTensor.IsCPSVCanonicalForm`) are proved directly from
+(`MPTensor.IsCanonicalForm`) are proved directly from
 `transferMap R`'s own rank-one closed form (not from a
 Kronecker-product factorization in terms of `φ`) in
 `TNLean.MPS.MPDO.RescalingStableLengthDependentRFPCanonicalForm`
-(`R_isCPSVCanonicalForm`). -/
+(`R_isCanonicalForm`). -/
 theorem transferMap_A_eigen :
     Kraus.transferMap A 1 = (1 : ℂ) • 1 ∧
       Kraus.transferMap A !![(1 : ℂ), 0; 0, -1] =

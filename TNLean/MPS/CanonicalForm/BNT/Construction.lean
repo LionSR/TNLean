@@ -412,7 +412,7 @@ separated finite block families.
 4. **`cross_overlap_tendsto_zero_of_separated_normal_bnt_data`**: the same decay for
    separated irreducible left-canonical blocks. That normal tensors form a basis of normal
    tensors of their weighted direct sum exactly when they are gauge-phase separated is
-   `isCPSVBasisOfNormalTensors_toTensorFromBlocks_iff` in
+   `isBasisOfNormalTensors_toTensorFromBlocks_iff` in
    `TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge`.
 
 ## Design note on coefficients

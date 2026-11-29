@@ -24,18 +24,18 @@ namespace MPSTensor
 variable {d D : ℕ}
 variable {A B : MPSTensor d D}
 
-section CPSVCanonicalFormData
+section CanonicalFormData
 
-open MPTensor.CPSVCanonicalFormData
+open MPTensor.CanonicalFormData
 
-private lemma _root_.MPTensor.CPSVCanonicalFormData.coisometry_cast_rows {n m : ℕ} (h : n = m)
+private lemma _root_.MPTensor.CanonicalFormData.coisometry_cast_rows {n m : ℕ} (h : n = m)
     (U : Matrix (Fin n) (Fin D) ℂ) (hU : U * Uᴴ = 1) :
     let V := cast (congr_arg (fun r => Matrix (Fin r) (Fin D) ℂ) h) U
     V * Vᴴ = 1 := by
   subst h
   exact hU
 
-private lemma _root_.MPTensor.CPSVCanonicalFormData.reconstruction_cast_rows {n m : ℕ} (h : n = m)
+private lemma _root_.MPTensor.CanonicalFormData.reconstruction_cast_rows {n m : ℕ} (h : n = m)
     (T : MPSTensor d n) (U : Matrix (Fin n) (Fin D) ℂ)
     (hRec : ∀ i, A i = Uᴴ * T i * U) :
     let T' := cast (congr_arg (MPSTensor d) h) T
@@ -44,7 +44,7 @@ private lemma _root_.MPTensor.CPSVCanonicalFormData.reconstruction_cast_rows {n 
   subst h
   exact hRec
 
-private lemma _root_.MPTensor.CPSVCanonicalFormData.gaugeEquiv_cast_dim {n m : ℕ} (h : n = m)
+private lemma _root_.MPTensor.CanonicalFormData.gaugeEquiv_cast_dim {n m : ℕ} (h : n = m)
     {S T : MPSTensor d n} (hGauge : GaugeEquiv S T) :
     GaugeEquiv (cast (congr_arg (MPSTensor d) h) S)
       (cast (congr_arg (MPSTensor d) h) T) := by
@@ -69,9 +69,9 @@ the heterogeneous ambient statement of the cited source corollary. See
 
 Source: arXiv:2011.12127v2, lines 1831--1906; arXiv:1606.00608,
 lines 237--301 and 1135--1199. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.fundamentalTheorem_equal_ambient_canonicalForm
-    (dataA : CPSVCanonicalFormData A)
-    (dataB : CPSVCanonicalFormData B)
+theorem _root_.MPTensor.CanonicalFormData.fundamentalTheorem_equal_ambient_canonicalForm
+    (dataA : CanonicalFormData A)
+    (dataB : CanonicalFormData B)
     (hA : A ≠ 0) (hB : B ≠ 0)
     (hEqual : SameMPV₂Pos A B) :
     GaugeEquiv A B := by
@@ -131,6 +131,6 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.fundamentalTheorem_equal_ambient_c
   exact GaugeEquiv.of_coisometry_reconstruction
     UA' UB hUA' hUB hRecA' hRecB hCE
 
-end CPSVCanonicalFormData
+end CanonicalFormData
 
 end MPSTensor

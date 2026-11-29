@@ -45,9 +45,9 @@
 
 \begin{lemma}[Idempotent transfer maps and stationary support algebras]%
     \label{thm:mpdo_blocked_fixed_point_algebra_tower_from_zcl}
-    \lean{MPOTensor.hasBlockedAdjointFixedPointAlgebraTower_of_isZCL_of_isTP_of_posDef_fixed}
+    \lean{MPOTensor.hasBlockedAdjointFixedPointAlgebraTower_of_isTransferIdempotent_of_isTP_of_posDef_fixed}
     \leanok
-    \uses{def:mpo_is_zcl,def:mpdo_blocked_fixed_point_algebra_tower}
+    \uses{def:mps_transfer_idempotence,def:mpdo_blocked_fixed_point_algebra_tower}
     Assume the transfer map of the doubled tensor is trace-preserving and
     admits a positive-definite fixed point. If $E_1^2 = E_1$, then there is a
     stationary family of support algebras
@@ -349,9 +349,9 @@ coefficients.
 
 \begin{lemma}[Compatible support algebras do not imply an idempotent transfer map]%
     \label{thm:mpdo_algebra_tower_not_imply_zcl}
-    \lean{MPOTensor.exists_hasBlockedAdjointFixedPointAlgebraTower_not_isZCL}
+    \lean{MPOTensor.exists_hasBlockedAdjointFixedPointAlgebraTower_not_isTransferIdempotent}
     \leanok
-    \uses{def:mpdo_blocked_fixed_point_algebra_tower,def:mpo_is_zcl,thm:mpdo_algebra_from_stabilized_adjoint_fixedpoints}
+    \uses{def:mpdo_blocked_fixed_point_algebra_tower,def:mps_transfer_idempotence,thm:mpdo_algebra_from_stabilized_adjoint_fixedpoints}
     There exists an MPO tensor of physical and bond dimension two whose
     doubled-tensor transfer map is trace-preserving and has a
     positive-definite fixed point, and which has a compatible family of
@@ -384,7 +384,7 @@ coefficients.
 
 \begin{remark}[Stabilized fixed points and the vertical algebra condition]%
     \label{rem:mpdo_algebra_tower_to_zcl_gap}
-    \uses{def:mpdo_blocked_fixed_point_algebra_tower,def:mpo_is_zcl,thm:mpdo_algebra_tower_not_imply_zcl}
+    \uses{def:mpdo_blocked_fixed_point_algebra_tower,def:mps_transfer_idempotence,thm:mpdo_algebra_tower_not_imply_zcl}
     Write $E=E_1$ for the one-site transfer map. Compatibility gives
     $\Fix((E^n)^\dagger)=\Fix(E^\dagger)$ for every $n>0$.
     Hence a nonzero matrix $X$ with $E^\dagger X=\lambda X$ and

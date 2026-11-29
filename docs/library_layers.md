@@ -1446,7 +1446,7 @@ this part points upward.
 | `RegularTorusGramExpansion` (`Injectivity/Closure`) | Graph, Injectivity | `torusPermutationSiteLabels` | to `Graph/Holonomy` |
 | `TorusGClosure` (`Injectivity/Closure`) | Graph, Injectivity | `torusHorizontalClosure`, `torusVerticalClosure` (label maps) | to `Graph/Holonomy` |
 | `RegularTorusCut` (`Injectivity/TorusSector`) | Graph, Injectivity | `torusClosureEdgeAssignment` (with `_right` and `_up`), `torusRightEdge_head_of_wrap`, `torusUpEdge_head_of_wrap` | to `Graph/Holonomy` and `Graph/Torus` |
-| `TorusBondFlatConnection`, `TorusBondClosureSeamMovement` (`Injectivity/TorusSector`) | Graph, Injectivity | `IsTorusBondFlat`, `torusBondGauge`, `torusBondClosureLabels(At)`, `exists_torusBondGauge_eq_closure(At)` | flat connections of bond labels to `Graph/Holonomy` |
+| `TorusBondFlatConnection`, `TorusBondClosureSeamMovement` (`Injectivity/TorusSector`) | Graph, Injectivity | `isTorusFlat_iff_bond`, `torusBondGauge`, `torusBondClosureLabels(At)`, `exists_torusBondGauge_eq_closure(At)` | flat connections of bond labels to `Graph/Holonomy` |
 | `TorusPlaquetteFluxMeasurement` (`Injectivity/Flux`) | Graph, Injectivity | `torusPlaquetteRegion`, `torusPlaquetteWalk` | to `Graph/Plaquette` |
 | `TorusTranslatedFluxMove` (`Injectivity/Flux`) | Graph, Injectivity | `horizontal_ne_vertical`, `up_lt_iff` | to `Graph/Plaquette` |
 | `RegularTwoCycleGlobalFluxMove` (`Injectivity/Flux`) | Graph, Injectivity | `regularRegionBondExtension` | to `Graph/Holonomy` |

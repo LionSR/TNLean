@@ -254,11 +254,11 @@ block, is also a CPSV decomposition whenever the shifted traces are one.
 
 Source: arXiv:1703.09188, Proposition `prop:normal-tensor`, lines 344--354. -/
 private noncomputable def
-    _root_.MPTensor.MPUCanonicalFormData.toCPSVCanonicalFormData_of_shifted_trace
+    _root_.MPTensor.MPUCanonicalFormData.toCanonicalFormData_of_shifted_trace
     (data : MPUCanonicalFormData A)
     (htrace : ∀ N : ℕ, 1 < N →
       Matrix.trace (transferMatrix (Kraus.transferMap A) ^ N) = 1) :
-    CPSVCanonicalFormData A where
+    CanonicalFormData A where
   r := data.r
   dim := data.dim
   dim_pos := data.dim_pos
@@ -285,7 +285,7 @@ theorem _root_.MPTensor.MPUCanonicalFormData.isNormalTensor_of_shifted_transfer_
     (htrace : ∀ N : ℕ, 1 < N →
       Matrix.trace (transferMatrix (Kraus.transferMap A) ^ N) = 1) :
     IsNormalTensor A := by
-  let cpsv := data.toCPSVCanonicalFormData_of_shifted_trace htrace
+  let cpsv := data.toCanonicalFormData_of_shifted_trace htrace
   have hr : cpsv.r = 1 := cpsv.r_eq_one_of_shifted_transfer_trace htrace
   have hfull : cpsv.HasFullSupport := data.total_dim_eq
   have hD : 0 < D := by
@@ -366,7 +366,7 @@ noncomputable def normalizedFlatteningCanonicalFormData {U : MPOTensor d D}
     (hU : IsMPUCanonicalFormII U) :
     MPTensor.MPUCanonicalFormData U.normalizedFlattening where
   toRetainedBlockReconstructionData :=
-    hU.cfii.toCPSVCanonicalFormData.toRetainedBlockReconstructionData
+    hU.cfii.toCanonicalFormData.toRetainedBlockReconstructionData
   blocks_canonical k :=
     ⟨(hU.cfii.blocks_normal k).no_invariant_proj,
       (hU.cfii.blocks_normal k).spectral_radius_one⟩
@@ -480,7 +480,7 @@ private noncomputable def canonicalFormII_of_normal_leftCanonical
   let : NeZero D := ⟨hNormal.bondDim_ne_zero⟩
   refine {
     isMPU := hU
-    cfii := MPSTensor.CPSVCanonicalFormIIData.ofNormalLeftCanonical
+    cfii := MPSTensor.CanonicalFormIIData.ofNormalLeftCanonical
       hNormal hLeft ρ hρpd hρdiag hρfix
     fullSupport_eq := ?_
     ρ := ρ

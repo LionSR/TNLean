@@ -9,6 +9,4 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.PEPS.Tensor.SquareLattice
 
 import TNLean.PEPS.Tensor.SquareLattice.Basic
-import TNLean.PEPS.Tensor.SquareLattice.SquareGridContraction
-import TNLean.PEPS.Tensor.SquareLattice.SquareGridSource
 import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryMPO

@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.Operator.Periodic.FirstSite
 import TNLean.MPS.Operator.PairAlphabet
 import QICLean.Kraus.BlockingTransfer
-import TNLean.MPS.CanonicalForm.SimpleMPO.HorizontalCFMPVRepresentation
+import TNLean.MPS.CanonicalForm.BlockSeparation.PostBlockedRepresentativeSpan
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
@@ -335,8 +335,7 @@ over every letter of `M`. Injectivity's spanning property and
 nondegeneracy of the trace pairing (`MPSTensor.traceMulRightPi_ker_eq_bot`)
 then force the two matrices to agree.
 
-Unlike the representative-grouped Lemma L in
-`HorizontalCFMPVRepresentation.lean` (which uses an MPV-level BNT
+Unlike the representative-grouped Lemma L below (which uses an MPV-level BNT
 representation and the commutation family at *every* length, but does not
 transport its conclusion back to `M`'s own letters), this theorem needs only
 the commutation hypothesis at chain length `2`, applies to `M`'s own tensor
@@ -403,4 +402,66 @@ theorem mpo_commute_of_commute_pow (M : MPOTensor d D) (hM : IsMPDO M) (N : ℕ)
     (hQ : Commute Q (mpo M N ^ p)) : Commute Q (mpo M N) :=
   Matrix.PosSemidef.commute_of_commute_pow (hM N hN) hp hQ
 
+/-- The three first-site contractions in Proposition 4.13 agree on every
+basis-of-normal-tensors representative.
+
+Let \(Y_L,Y_C,Y_R\) denote the pair-alphabet matrices representing
+\(PH^{(N)}\), \(PH^{(N)}P\), and \(H^{(N)}P\), respectively. If the first
+contraction agrees with each of the other two at every length, then
+\(Y_RA_j=Y_CA_j\) for every minimal representative \(A_j\) in the BNT MPV
+representation.
+
+Source: arXiv:1606.00608, Proposition 4.13, lines 1873--1887, using the
+representative-grouped Lemma L at Appendix C.3, lines 1835--1858. -/
+theorem basis_opposite_insert_eq_of_rotated_mpo_entries
+    (M : MPOTensor d D) (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
+    (hCF : MPSTensor.IsLeftCanonicalBNTPresentation S)
+    (hM : MPTensor.SameMPV₂Pos M S.toTensor)
+    (P : Matrix (Fin d) (Fin d) ℂ)
+    (hInv : ∀ (N : ℕ) (ρ : Fin (N + 1) → Fin d × Fin d),
+      (∑ i : Fin d, P (ρ 0).1 i *
+        mpo M (N + 1) (Fin.cons i (fun n ↦ (ρ (Fin.succ n)).1))
+          (Fin.cons (ρ 0).2 (fun n ↦ (ρ (Fin.succ n)).2)) =
+      ∑ i : Fin d, ∑ j : Fin d, P (ρ 0).1 i *
+        mpo M (N + 1) (Fin.cons i (fun n ↦ (ρ (Fin.succ n)).1))
+          (Fin.cons j (fun n ↦ (ρ (Fin.succ n)).2)) * P j (ρ 0).2))
+    (hComm : ∀ (N : ℕ) (ρ : Fin (N + 1) → Fin d × Fin d),
+      (∑ i : Fin d, P (ρ 0).1 i *
+        mpo M (N + 1) (Fin.cons i (fun n ↦ (ρ (Fin.succ n)).1))
+          (Fin.cons (ρ 0).2 (fun n ↦ (ρ (Fin.succ n)).2)) =
+      ∑ j : Fin d,
+        mpo M (N + 1)
+          (Fin.cons (ρ 0).1 (fun n ↦ (ρ (Fin.succ n)).1))
+          (Fin.cons j (fun n ↦ (ρ (Fin.succ n)).2)) * P j (ρ 0).2)) :
+    ∀ k, MPSTensor.insertedTensor (MPSTensor.braRightAction P) (S.basis k) =
+      MPSTensor.insertedTensor (MPSTensor.ketLeftBraRightAction P) (S.basis k) := by
+  exact fun j ↦
+    (hCF.insertedTensor_basis_eq_of_firstSiteActionAgree
+      (MPSTensor.FirstSiteActionAgree.of_sameMPVPos hM
+        (MPSTensor.firstSiteActionAgree_ketLeft_braRight M P hComm)) j).symm.trans
+      (hCF.insertedTensor_basis_eq_of_firstSiteActionAgree
+        (MPSTensor.FirstSiteActionAgree.of_sameMPVPos hM
+          (MPSTensor.firstSiteActionAgree_ketLeft_ketLeftBraRight M P hInv)) j)
+
 end MPOTensor
+
+namespace MPSTensor.IsLeftCanonicalBNTPresentation
+
+/-- If two first-site identities have the same left action, then the other two
+insertions agree on every basis-of-normal-tensors representative.
+
+The copies over a representative contribute the grouped coefficient
+\(\sum_q\mu_{j,q}^N\). The representative-grouped Lemma L applies separately
+to both identities and gives the conclusion without separating repeated
+copies. Source: arXiv:1606.00608, Appendix C.3, Lemma L, lines 1835--1858. -/
+theorem insertedTensor_basis_eq_of_two_firstSiteActionAgree
+    {α : Type*} [Fintype α] {P : SectorDecomposition α}
+    (hCF : IsLeftCanonicalBNTPresentation P)
+    {Yleft Ycorner Yright : Matrix α α ℂ}
+    (hInv : FirstSiteActionAgree P.toTensor Yleft Ycorner)
+    (hPos : FirstSiteActionAgree P.toTensor Yleft Yright) :
+    ∀ j, insertedTensor Yright (P.basis j) = insertedTensor Ycorner (P.basis j) := by
+  exact fun j ↦ (hCF.insertedTensor_basis_eq_of_firstSiteActionAgree hPos j).symm.trans
+    (hCF.insertedTensor_basis_eq_of_firstSiteActionAgree hInv j)
+
+end MPSTensor.IsLeftCanonicalBNTPresentation

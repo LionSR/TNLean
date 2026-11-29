@@ -92,7 +92,8 @@ theorem canonicalProjector_bondProduct
 no restriction on the dimensions of individual virtual edges. -/
 theorem exists_canonicalProjector_bondProduct_eq_closure
     (U : (e : Bond) → G →* Matrix (D e) (D e) ℂ)
-    (p : Bond → G) (hp : IsTorusBondFlat (torusLabelledBondPair p)) :
+    (p : Bond → G)
+    (hp : IsTorusFlat (torusLabelledBondPair p).1 (fun v ↦ ((torusLabelledBondPair p).2 v)⁻¹)) :
     ∃ g h : G, Commute g h ∧
       canonicalProjector D U (DependentBondNetwork.representationBondProduct tail head D U p) =
         closure D U (canonicalSites D U) g h := by
@@ -107,7 +108,8 @@ theorem exists_canonicalProjector_bondProduct_eq_closure
 /-- Projected flat bond products lie in the source's actual commuting closure span. -/
 theorem canonicalProjector_bondProduct_mem_closureSpan
     (U : (e : Bond) → G →* Matrix (D e) (D e) ℂ)
-    (p : Bond → G) (hp : IsTorusBondFlat (torusLabelledBondPair p)) :
+    (p : Bond → G)
+    (hp : IsTorusFlat (torusLabelledBondPair p).1 (fun v ↦ ((torusLabelledBondPair p).2 v)⁻¹)) :
     canonicalProjector D U (DependentBondNetwork.representationBondProduct tail head D U p) ∈
       commutingClosureSpan D U (canonicalSites D U) := by
   obtain ⟨g, h, hgh, heq⟩ := exists_canonicalProjector_bondProduct_eq_closure D U p hp

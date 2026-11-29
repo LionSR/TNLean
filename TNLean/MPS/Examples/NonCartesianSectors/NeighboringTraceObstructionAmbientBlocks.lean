@@ -327,8 +327,8 @@ private theorem scalarUnitTensor_pureState_trace_ne_zero (N : ℕ) :
 
 private theorem terminalSource_isSAL : terminalSource.IsSAL := by
   have hPureRFP : MPSTensor.IsTransferIdempotent (MPSTensor.scalarUnitTensor (α := Fin 1)) := by
-    rw [MPSTensor.IsTransferIdempotent, scalarUnitTensor_transferMap_eq_id,
-      LinearMap.comp_id]
+    rw [MPSTensor.IsTransferIdempotent, scalarUnitTensor_transferMap_eq_id]
+    exact IsIdempotentElem.one
   have hPureSAL := MPSTensor.isSAL_of_isTransferIdempotent
     (MPSTensor.scalarUnitTensor (α := Fin 1)) hPureRFP
   refine ⟨terminalSource_isMPDO, ?_, ?_⟩

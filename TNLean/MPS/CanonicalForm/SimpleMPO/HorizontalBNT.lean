@@ -136,7 +136,7 @@ individual nonzero weights. There is no additional all-zero summand.
 than the literal CPSV canonical form; see
 `docs/paper-gaps/cpgsv17_vertical_cf_grouping.tex`.  This single marker covers
 every result in `TNLean/MPS/MPDO` whose hypothesis is `IsHorizontalCF`; the
-`_of_cpsvCanonicalForm` declarations restate such results on the literal
+`_of_canonicalForm` declarations restate such results on the literal
 canonical form where it suffices.
 
 Source: arXiv:1606.00608, canonical form at lines 237--244 and the BNT
@@ -166,9 +166,10 @@ matrix-product trace invariant.
 
 Source: arXiv:1606.00608, `eq:II_ABasicTensors` and `decBSV`, lines
 281--301. -/
-theorem IsHorizontalCF.hasHorizontalCFMPVRepresentation
+theorem IsHorizontalCF.exists_isLeftCanonicalBNTPresentation
     {M : MPOTensor d D} (hHorizontal : IsHorizontalCF M) :
-    HasHorizontalCFMPVRepresentation M := by
+    ∃ P : MPSTensor.SectorDecomposition (Fin d × Fin d),
+      MPSTensor.IsLeftCanonicalBNTPresentation P ∧ MPTensor.SameMPV₂Pos M P.toTensor := by
   obtain ⟨S, hCF, hTotal, Xcopy, hX⟩ := hHorizontal
   subst D
   refine ⟨S, hCF, ?_⟩

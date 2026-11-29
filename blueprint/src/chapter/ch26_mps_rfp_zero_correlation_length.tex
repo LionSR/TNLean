@@ -1,38 +1,5 @@
 \section{Zero-correlation-length conditions}
 
-\begin{definition}[Virtual one-block idempotence convention]%
-    \label{def:is_locally_orthogonal}
-    \lean{MPSTensor.IsLocallyOrthogonal}
-    \leanok
-    \uses{def:mps_transfer_idempotence}
-    An MPS tensor $A$ satisfies one-block transfer idempotence if $\E_A^2=\E_A$.
-    Diagrammatically, two doubled columns equal one:
-    \begin{tenkzequation}
-        % E_A^2 = E_A (CPSV16, line 1209: blocking acts as
-        % E -> E^2, so a fixed point satisfies E = E^2).  Each column is
-        % the transfer map sum_i A^i (.) (A^i)^dagger: the upper node is A,
-        % the lower node its conjugate, and the vertical rung sums the
-        % physical index.  On the left the two columns are joined by their
-        % virtual bonds, which composes the maps.  Both sides carry the
-        % boundary signature (virtual-west=2 | virtual-east=2 |
-        % physical-up=0 | physical-down=0).
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,bra}, cols=2, west=open, east=open]
-            \tn[label pos=n]{A} & \tn[label pos=n]{A} \\
-            \tn[label pos=s, conjugate]{\overline{A}} &
-            \tn[label pos=s, conjugate]{\overline{A}}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[rows={ket,bra}, cols=1, west=open, east=open]
-            \tn[label pos=n]{A} \\
-            \tn[label pos=s, conjugate]{\overline{A}}
-        \end{tenkz}
-    \end{tenkzequation}
-    In \cite[Definition~3.5]{Cirac2016MPDO_arXiv}, local orthogonality denotes
-    instead the vanishing of mixed transfer maps between distinct BNT components
-    (Definition~\ref{def:is_bnt_locally_orthogonal}).
-\end{definition}
-
 \begin{definition}[BNT local orthogonality]%
     \label{def:is_bnt_locally_orthogonal}
     \lean{MPSTensor.IsBNTLocallyOrthogonal}
@@ -129,7 +96,7 @@
 % Adjacent-gap source-gap record:
 % docs/paper-gaps/cpsv16_pure_zcl_adjacent_gap_cid_scope.tex.
 % The raw-weight counterexample is implemented through the auxiliary BNT sector
-% data; no duplicate `CPSVCanonicalFormData` package has been added.
+% data; no duplicate `CanonicalFormData` package has been added.
 \begin{lemma}[Two source gaps in the zero-correlation-length characterization]
     \label{thm:cpsv_theorem_zcl_pure_status}
     \uses{def:cpsv_canonical_form,def:bnt_cpsv,def:source_bnt_zcl,def:mps_transfer_idempotence,def:has_nncph_ground_spaces,thm:halved_weight_zcl_not_rfp,thm:bell_pair_chain_not_cid,thm:is_positive_gap_physical_cid_of_is_rfp}
@@ -224,7 +191,7 @@
     $V^{(N)}(A)=1+2^{-N}$.
 \end{lemma}
 % The theorem above is implemented through the auxiliary
-% `IsLeftCanonicalBNTPresentation` interface; a duplicate `CPSVCanonicalFormData` package
+% `IsLeftCanonicalBNTPresentation` interface; a duplicate `CanonicalFormData` package
 % for these matrices has not been added.
 \begin{proof}\leanok
     The unique basis block has bond dimension one. It is irreducible and
@@ -394,7 +361,7 @@
 
 \begin{lemma}[Basis direct sum is in CPSV canonical form]%
     \label{thm:bnt_cf_basis_direct_sum_is_cpsv_cf}
-    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.isCPSVCanonicalForm_basisDirectSum}
+    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.isCanonicalForm_basisDirectSum}
     \leanok
     \uses{def:cpsv_canonical_form,def:sector_bnt_cf}
     Let $P$ be an auxiliary BNT sector decomposition with distinct basis
@@ -414,7 +381,7 @@
 
 \begin{lemma}[Auxiliary BNT basis gives a basis for its direct sum]%
     \label{thm:bnt_cf_basis_is_bnt_for_direct_sum}
-    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.isCPSVBasisOfNormalTensors_basisDirectSum}
+    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.isBasisOfNormalTensors_basisDirectSum}
     \leanok
     \uses{def:bnt_cpsv,def:sector_bnt_cf}
     Let $P$ be an auxiliary BNT sector decomposition with distinct basis

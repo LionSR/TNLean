@@ -198,7 +198,7 @@ so a renamed or deleted declaration must be updated here in the same change.
 ### Basis-level normality
 
 - **Declaration:**
-  `MPSTensor.IsCPSVBasisOfNormalTensors A blocks` in
+  `MPSTensor.IsBasisOfNormalTensors A blocks` in
   `TNLean/MPS/CanonicalForm/Definitions.lean`; it is the only predicate for a
   basis of normal tensors.
 - **Meaning:** a finite family of normal tensors (`IsNormalTensor`) spans every
@@ -210,10 +210,10 @@ so a renamed or deleted declaration must be updated here in the same change.
   normal tensors have a primitive channel as transfer operator, so the same
   normalized notion).
 - **Sanctioned characterizations and consequences:**
-  `MPSTensor.IsCPSVBasisOfNormalTensors.blocks_dim_pos` (positive bond
-  dimensions); `MPSTensor.IsCPSVBasisOfNormalTensors.blocks_not_gaugePhaseEquiv`
+  `MPSTensor.IsBasisOfNormalTensors.blocks_dim_pos` (positive bond
+  dimensions); `MPSTensor.IsBasisOfNormalTensors.blocks_not_gaugePhaseEquiv`
   (distinct members are not gauge-phase equivalent);
-  `MPSTensor.isCPSVBasisOfNormalTensors_toTensorFromBlocks_iff` (normal tensors
+  `MPSTensor.isBasisOfNormalTensors_toTensorFromBlocks_iff` (normal tensors
   are a basis of normal tensors of any weighted direct sum of themselves exactly
   when they are gauge-phase separated). A block given only as `Kraus.IsNormal`
   enters through `MPSTensor.isNormalTensor_iff_isNormal_and_spectralRadius_eq_one`.
@@ -237,11 +237,11 @@ so a renamed or deleted declaration must be updated here in the same change.
 - **Sources:** arXiv:1606.00608, lines 217--246 (canonical-form convention),
   eq. `II_CF1`, lines 265--301, and lines 1135--1148.
 - **Sanctioned bridges:**
-  `MPSTensor.IsBNTSectorPresentation.isCPSVBasisOfNormalTensors` forgets the
+  `MPSTensor.IsBNTSectorPresentation.isBasisOfNormalTensors` forgets the
   grouping to the literal Definition 2.4 interface; every canonical-form datum
   with at least one block yields a presentation through each of its BNT
   refinements,
-  `MPTensor.CPSVCanonicalFormData.BNTRefinement.isBNTSectorPresentation`, and
+  `MPTensor.CanonicalFormData.BNTRefinement.isBNTSectorPresentation`, and
   presentations of the same tensor agree up to permutation, dimension
   identification, gauge, and phase through `MPSTensor.IsBNTSectorPresentation.equiv_of_sameMPV₂Pos`.
   `MPSTensor.IsLeftCanonicalBNTPresentation` extends this predicate (a
@@ -250,7 +250,7 @@ so a renamed or deleted declaration must be updated here in the same change.
   presentation into that gauge.
 - **Caveat:** this is the grouped presentation used by the sector fundamental
   theorem and the MPDO simplicity predicate, not a second BNT definition; the
-  literal interface remains `MPSTensor.IsCPSVBasisOfNormalTensors`.
+  literal interface remains `MPSTensor.IsBasisOfNormalTensors`.
 
 ## Periodic irreducible blocks
 
@@ -740,8 +740,14 @@ out.
   predicate.
 - **Sanctioned bridges:** `TNLean.PEPS.exists_isTorusParallelSection_iff`
   (sections exist exactly for flat transports with trivial holonomy around the
-  row and the column through the origin) and
-  `TNLean.PEPS.card_isTorusParallelSection` (there are `|G|` sections or none).
+  row and the column through the origin),
+  `TNLean.PEPS.card_isTorusParallelSection` (there are `|G|` sections or none),
+  `TNLean.PEPS.isTorusFlat_iff_bond` (flatness of `(p.1, fun v ↦ (p.2 v)⁻¹)` in
+  terms of the torus bond-product commutation law in
+  `TNLean/PEPS/Injectivity/TorusSector/TorusBondFlatConnection.lean`), and the
+  bond-gauge closure equivalences `TNLean.PEPS.isTorusFlat_torusBondGauge_iff`,
+  `TNLean.PEPS.isTorusFlat_closure_iff`, and
+  `TNLean.PEPS.isTorusFlat_iff_exists_eq_gauge_closure`.
 
 #### `TNLean.PEPS.IsQuantumDoubleGaussLaw` and `TNLean.PEPS.IsQuantumDoubleTrivialHolonomy`
 
@@ -1041,7 +1047,7 @@ model different levels of data and different sources.
 ### Retained-block reconstruction and literal CPSV canonical form
 
 - **Declarations:** `MPTensor.RetainedBlockReconstructionData A` and
-  `MPTensor.CPSVCanonicalFormData A`.
+  `MPTensor.CanonicalFormData A`.
 - **Defined in:** `TNLean/MPS/CanonicalForm/Definitions.lean`; block inclusions
   in `TNLean/MPS/CanonicalForm/RetainedBlockReconstruction.lean`.
 - **Meaning:** the common reconstruction is
@@ -1151,10 +1157,10 @@ model different levels of data and different sources.
   density operator condition `MPOTensor.IsMPDO` alongside its own canonical
   form: `MPOTensor.IsHorizontalCF.hasVerticalBNTGroupingInputs` from
   BNT-refined horizontal form, and
-  `MPTensor.IsCPSVCanonicalForm.hasVerticalBNTGroupingInputs` from literal
+  `MPTensor.IsCanonicalForm.hasVerticalBNTGroupingInputs` from literal
   CPSV canonical form. Each proves both inputs from its own grouping and
   Figure 8 theorems. No implication between `MPOTensor.IsHorizontalCF` and
-  `MPTensor.IsCPSVCanonicalForm` is proved or used in either direction, and
+  `MPTensor.IsCanonicalForm` is proved or used in either direction, and
   none may be assumed: supplying the common grouping properties from one
   canonical form says nothing about the other.
 - `MPOTensor.HasVerticalBNTProductInputs` in
@@ -1168,7 +1174,7 @@ model different levels of data and different sources.
   the properties used in CPSV16, Proposition 4.13, lines 1873--1921, and
   Appendix C.4, lines 2020--2029. The constructors
   `MPOTensor.IsHorizontalCF.hasVerticalBNTProductInputs` and
-  `MPTensor.IsCPSVCanonicalForm.hasVerticalBNTProductInputs` prove them
+  `MPTensor.IsCanonicalForm.hasVerticalBNTProductInputs` prove them
   independently under MPDO positivity. They imply the common retained-product
   spectral and positive fusion constructions; together with positivity and
   `IsRFPViaTS`, they give `HasBNTFusionTensorClause`. These are intermediate
@@ -1289,9 +1295,10 @@ The following notions use different transfer objects and are not interchangeable
   gives the predicate from Definition 4.1. With $\mathcal T_M\ne0$,
   `MPOTensor.IsPhysicalTraceIdempotent.isSourceZCL` gives the separate
   scale-invariant relation.
-- **Caveat:** this is neither `MPOTensor.IsSourceZCL` nor `MPOTensor.IsZCL`,
-  which use the up-to-scalar relation and doubled-index completely positive
-  map, respectively.
+- **Caveat:** this is neither `MPOTensor.IsSourceZCL` nor doubled-index
+  transfer-map idempotence `MPSTensor.IsTransferIdempotent`, which use the
+  up-to-scalar relation and doubled-index completely positive map,
+  respectively.
 
 ### `MPOTensor.periodicTwoPointCorrelation`
 
@@ -1328,20 +1335,8 @@ The following notions use different transfer objects and are not interchangeable
 - **Source boundary:** this is a scale-invariant version of CPSV16 Definition
   4.2, whose fixed-tensor diagram has $\lambda=1$. The difference is recorded
   in `docs/paper-gaps/cpsv16_zcl_canonical_form_normalization.tex`.
-- **Caveat:** it is neither literal physical-trace idempotence nor the
-  doubled-index predicate `MPOTensor.IsZCL`.
-
-### `MPOTensor.IsZCL`
-
-- **Declaration:** `MPOTensor.IsZCL (M : MPOTensor d D) : Prop`.
-- **Defined in:** `TNLean/MPS/Operator/DensityOperator/ZCL.lean`.
-- **Meaning:** the transfer map of the tensor on the pair alphabet is idempotent,
-  $E_M\circ E_M=E_M$.
-- **Sanctioned bridge:**
-  `MPOTensor.isZCL_iff_isTransferIdempotent` identifies this with
-  transfer idempotence of `M` read as a tensor on the pair alphabet.
-- **Caveat:** this is not the physical-trace ZCL diagram of CPSV16 Definition
-  4.2 and not the physical-map RFP predicate `MPOTensor.IsRFPViaTS`.
+- **Caveat:** it is neither literal physical-trace idempotence nor doubled-index
+  transfer-map idempotence `MPSTensor.IsTransferIdempotent`.
 
 ### `MPOTensor.TransferRetractData`
 
@@ -1349,9 +1344,9 @@ The following notions use different transfer objects and are not interchangeable
 - **Defined in:** `TNLean/MPS/MPDO/RFP/FusionIsometries.lean`.
 - **Meaning:** the blocked doubled-index transfer map factors through a
   subspace $\mathcal A_n$ as $S_nT_n=E_n$ and $T_nS_n=\id_{\mathcal A_n}$.
-- **Sanctioned bridges:** `MPOTensor.transferRetractData_one_iff_isZCL` is the
-  one-site criterion, and `MPOTensor.transferRetractData_of_isZCL` supplies
-  such data at every positive blocked size from doubled-index idempotence.
+- **Sanctioned bridges:** `MPOTensor.transferRetractData_one_iff_isTransferIdempotent`
+  is the one-site criterion, and `MPOTensor.transferRetractData_of_isTransferIdempotent`
+  supplies such data at every positive blocked size from doubled-index idempotence.
 - **Caveat:** these are bond-space linear retracts, not the physical
   trace-preserving completely positive maps in CPSV16 Definition 4.1 and not
   the tensor-attached BNT data in Theorem 4.14(ii)--(iii).
@@ -1368,8 +1363,8 @@ The following notions use different transfer objects and are not interchangeable
   the BNT-label product law, the positive diagonal matrices
   $\chi_{\alpha,\beta,\gamma}$, or the length-one idempotent trace identity.
   The theorem
-  `MPOTensor.exists_hasBlockedAdjointFixedPointAlgebraTower_not_isZCL` shows
-  that this tower does not imply doubled-index transfer idempotence.
+  `MPOTensor.exists_hasBlockedAdjointFixedPointAlgebraTower_not_isTransferIdempotent`
+  shows that this tower does not imply doubled-index transfer idempotence.
 
 ## Commuting form of a matrix product density operator
 
@@ -1594,8 +1589,9 @@ The following notions use different transfer objects and are not interchangeable
   every open-boundary coefficient is the empty product `1`, and only the
   component theorems `exists_hasOBCRep_of_isProbabilisticallyGenerated` and
   `isProbabilisticallyGenerated_of_hasOBCRep`, stated up to a nonzero scalar,
-  apply. Scheme 3 of Theorem `Thm:seqwith` is
-  `MPSPreparation.IsTransitionGenerated`, and the schemes without an ancilla are
+  apply. Scheme 3 of Theorem `Thm:seqwith` (deterministic transition schemes) is
+  characterized by `MPSPreparation.isDeterministicallyGenerated_iff_exists_transition`,
+  and the schemes without an ancilla are
   `MPSPreparation.IsProbabilisticallyGeneratedWithoutAncilla` and
   `MPSPreparation.IsDeterministicallyGeneratedWithoutAncilla`.
 
@@ -1616,6 +1612,9 @@ The following notions use different transfer objects and are not interchangeable
   `Papers/quant-ph_0608197/MPSarchive.tex:1527-1554`.
 - **Sanctioned bridges:** `MPSPreparation.isDeterministicallyGenerated_iff`
   (for `0 < N`, equivalent to normalization together with `HasOBCRep D ψ`),
+  `MPSPreparation.isDeterministicallyGenerated_iff_exists_transition`
+  (equivalence with scheme 3 deterministic transition generation using a fixed
+  interaction satisfying `IsTransitionInteraction`),
   `MPSPreparation.isDeterministicallyGenerated_iff_cutRank_le` and
   `MPSPreparation.isLeast_isDeterministicallyGenerated` (the least ancilla
   dimension is the largest cut rank),
@@ -1626,12 +1625,10 @@ The following notions use different transfer objects and are not interchangeable
 - **Caveat:** `NeZero d` is part of the definition, because each site starts in
   $\ket{0}$.
 
-### `MPSPreparation.IsTransitionInteraction` and `MPSPreparation.IsTransitionGenerated`
+### `MPSPreparation.IsTransitionInteraction`
 
-- **Declarations:**
-  `MPSPreparation.IsTransitionInteraction [NeZero d] (T : Matrix ((Fin D × Fin d) × Fin d) ((Fin D × Fin d) × Fin d) ℂ) : Prop`
-  and
-  `MPSPreparation.IsTransitionGenerated [NeZero d] (D : ℕ) (ψ : (Fin N → Fin d) → ℂ) : Prop`.
+- **Declaration:**
+  `MPSPreparation.IsTransitionInteraction [NeZero d] (T : Matrix ((Fin D × Fin d) × Fin d) ((Fin D × Fin d) × Fin d) ℂ) : Prop`.
 - **Defined in:** `TNLean/MPS/Preparation/Sequential/SequentialTransition.lean`.
 - **Meaning:** `IsTransitionInteraction T` says that `T` acts on ancilla
   `ℂ^D`, tag qudit, and site qudit by
@@ -1640,12 +1637,8 @@ The following notions use different transfer objects and are not interchangeable
   $\ket{\varphi}\ket{1}\ket{0}\mapsto\ket{\varphi}\ket{0}\ket{1}$ and
   $\ket{\varphi}\ket{0}\ket{0}\mapsto\ket{\varphi}\ket{0}\ket{0}$
   (`MPSPreparation.isTransitionInteraction_two_iff`).
-  `IsTransitionGenerated D ψ` says that there are unitaries `W k` on
-  $\mathbb C^D\otimes\mathbb C^d$ and unit vectors $\varphi_I,\varphi_F$ such
-  that the steps "ancilla unitary, then the fixed interaction", applied to
-  $\ket{\varphi_I}\otimes\ket{0}^{\otimes N}$, leave the joint state
-  $\ket{\varphi_F}\otimes\ket{\psi}$ (`MPSPreparation.transitionJointState`).
-  A step on a site in $\ket{0}$ is `MPSPreparation.transitionStep`.
+  A step on a site in $\ket{0}$ is `MPSPreparation.transitionStep`, and the
+  resulting joint state is `MPSPreparation.transitionJointState`.
 - **Source:** arXiv:quant-ph/0608197, scheme 3 (deterministic transition
   schemes) of section "Generation of MPS",
   `Papers/quant-ph_0608197/MPSarchive.tex:1555-1567`; the interaction is the
@@ -1655,11 +1648,12 @@ The following notions use different transfer objects and are not interchangeable
 - **Sanctioned bridges:**
   `MPSPreparation.transitionStep_eq_of_isTransitionInteraction` (a step equals
   the fixed interaction after the ancilla unitary, for any `T` satisfying
-  `IsTransitionInteraction`), `MPSPreparation.isTransitionGenerated_iff`
-  (for `0 < N`, equivalent to normalization together with `HasOBCRep D ψ`), and
-  `MPSPreparation.isTransitionGenerated_iff_isDeterministicallyGenerated`.
+  `IsTransitionInteraction`) and
+  `MPSPreparation.isDeterministicallyGenerated_iff_exists_transition` (existence
+  of a deterministic transition scheme generating `ψ` is equivalent to
+  `IsDeterministicallyGenerated D ψ`).
 - **Caveat:** arXiv:quant-ph/0608197 states the scheme for qubit chains,
-  `d = 2`; the predicates are stated for every `d`, as arXiv:quant-ph/0501096
+  `d = 2`; the predicate is stated for every `d`, as arXiv:quant-ph/0501096
   allows. The sources do not specify the interaction on site inputs other than
   $\ket{0}$, so `IsTransitionInteraction` constrains only site inputs
   $\ket{0}$, which are the only ones that occur.

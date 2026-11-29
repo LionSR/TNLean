@@ -173,4 +173,30 @@ theorem one_sub_div_pow_le_norm_stackRef {Ω : EuclideanSpace ℂ (ι → Fin q)
   have := mul_le_mul_of_nonneg_right hholes (inv_nonneg.2 (pow_nonneg hL'.le 60))
   linarith
 
+/-- **A bounded change of the sheets.** There is an original circuit from the registers of the
+frames `Fs`, followed by the idle system `W`, to those of `Fs'`, followed by `W`, that is a
+bounded change, in the sense of `QuantumCircuit.Party.OriginalCircuit.IsBoundedChange`, from the
+reference vector of `Fs` with idle vector `ξ` to that of `Fs'`. This is
+`QuantumCircuit.Party.HasBoundedChange` at the reference vectors `Ω_F` of the frames.
+
+Polynomial-PEPS manuscript, Proposition 7.1 `prop:protocol`, items 2 and 4,
+`06-geometry.tex`, lines 25–41, and lines 572–583. -/
+abbrev HasBoundedChange {W : Party → Type} [∀ p, Fintype (W p)] [∀ p, DecidableEq (W p)]
+    (Ω : EuclideanSpace ℂ (ι → Fin q)) (Fs Fs' : List (Frame pos q Party))
+    (ξ : EuclideanSpace ℂ (Config W)) (S : Set Party) (r K : ℕ) (ε : ℝ) : Prop :=
+  QuantumCircuit.Party.HasBoundedChange (fun F : Frame pos q Party ↦ F.regRef Ω) Fs Fs' ξ S r K ε
+
+/-- **A bounded change of the sheets with bounded pair sources.** There is an original circuit
+from the registers of the frames `Fs`, followed by the idle system `W`, to those of `Fs'`,
+followed by `W`, that is a bounded change from the reference vector of `Fs` with idle vector `ξ`
+to that of `Fs'`, and that has at most `rs` pair sources in each monomial.
+
+Polynomial-PEPS manuscript, Proposition 7.1 `prop:protocol`, items 2 and 4, `06-geometry.tex`,
+lines 25–41 and 572–583; Theorem 5.2, item 3, `04-compression.tex`, lines 143–147. -/
+abbrev HasSourceBoundedChange {W : Party → Type} [∀ p, Fintype (W p)] [∀ p, DecidableEq (W p)]
+    (Ω : EuclideanSpace ℂ (ι → Fin q)) (Fs Fs' : List (Frame pos q Party))
+    (ξ : EuclideanSpace ℂ (Config W)) (S : Set Party) (r K rs : ℕ) (ε : ℝ) : Prop :=
+  QuantumCircuit.Party.HasSourceBoundedChange (fun F : Frame pos q Party ↦ F.regRef Ω) Fs Fs' ξ S
+    r K rs ε
+
 end TNLean.PEPS.EncodedFrame

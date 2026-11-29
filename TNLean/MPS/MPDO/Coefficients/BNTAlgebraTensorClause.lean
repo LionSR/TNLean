@@ -114,7 +114,7 @@ structure CPSVVerticalDecomposition (M : MPOTensor d D) where
   tensor.
 
   Source: arXiv:1606.00608, Proposition 4.13, lines 948--951. -/
-  isCPSVBNT : MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor M)
+  isBasisOfNormalTensors : MPSTensor.IsBasisOfNormalTensors (verticalTensor M)
     (fun α ↦ ⟨bondDim α, tensor α⟩)
   /-- The vertical change of basis is a coisometry onto the retained sectors.
 

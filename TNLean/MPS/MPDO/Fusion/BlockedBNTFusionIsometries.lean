@@ -203,7 +203,7 @@ Source: arXiv:1606.00608, BNT blocking at lines 317--345, equation
 theorem exists_positive_block_with_injective_fusion
     {g D : ℕ} (Fam : MPOTensor.BNTFusionIsometryFamily (Fin g) p)
     {A : MPOTensor p D}
-    (hBNT : MPSTensor.IsCPSVBasisOfNormalTensors A
+    (hBNT : MPSTensor.IsBasisOfNormalTensors A
       (fun γ : Fin g ↦ ⟨Fam.bondDim γ, Fam.tensor γ⟩))
     (c : BNTLabelCoefficientFamily (Fin g))
     (hχ : c.HasPositiveLengthChiTracePowerForm Fam.chi)

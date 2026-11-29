@@ -42,10 +42,10 @@ A completely positive coarse-graining map cannot send the former to the latter.
   $\operatorname{diag}(1,0)$ and is idempotent.
 * `tensor_not_isRFPViaTS`: no fixed-scale channels satisfy the two
   intertwining identities of Definition 4.1.
-* `tensor_isCPSVCanonicalForm`: the tensor, on the pair alphabet,
+* `tensor_isCanonicalForm`: the tensor, on the pair alphabet,
   is in literal CPSV canonical form (arXiv:1606.00608, eq. `II_CF1`).
 * `tensor_isSAL`: the tensor saturates the area law (Definition 4.6).
-* `exists_isCPSVCanonicalForm_isMPDO_idempotent_isSAL_not_isRFPViaTS`:
+* `exists_isCanonicalForm_isMPDO_idempotent_isSAL_not_isRFPViaTS`:
   the tensor simultaneously exhibits CPSV canonical form, MPDO positivity,
   idempotent physical-trace transfer, saturation of the area law, and absence of
   fixed-scale renormalization.
@@ -530,12 +530,12 @@ a weighted direct sum of two normal bond-one tensors.
 
 Source: the tensor is arXiv:2410.22696 lines 712–721; the canonical form
 verification follows the construction in arXiv:1606.00608 Section 2.3. -/
-theorem tensor_isCPSVCanonicalForm :
-    MPTensor.IsCPSVCanonicalForm tensor := by
+theorem tensor_isCanonicalForm :
+    MPTensor.IsCanonicalForm tensor := by
   rw [← reindexPhysical_toTensorFromBlocks_eq_tensor]
-  exact MPTensor.IsCPSVCanonicalForm.reindexPhysical
-    (MPTensor.CPSVCanonicalFormData.ofBlocks (fun _ => by norm_num) katoCFWeights
-      katoCFWeights_ne_zero katoCFBlocks katoCFBlocks_normal).isCPSVCanonicalForm
+  exact MPTensor.IsCanonicalForm.reindexPhysical
+    (MPTensor.CanonicalFormData.ofBlocks (fun _ => by norm_num) katoCFWeights
+      katoCFWeights_ne_zero katoCFBlocks katoCFBlocks_normal).isCanonicalForm
     (finProdFinEquiv : Fin 2 × Fin 2 ≃ Fin (2 * 2))
 
 /-! ### Saturation of the Area Law (SAL)
@@ -727,16 +727,16 @@ theorem tensor_isSAL : IsSAL tensor := by
 has idempotent physical-trace transfer, saturates the area law, but
 admits no fixed-scale renormalization a la arXiv:1606.00608
 Definition 4.1. -/
-theorem exists_isCPSVCanonicalForm_isMPDO_idempotent_isSAL_not_isRFPViaTS :
+theorem exists_isCanonicalForm_isMPDO_idempotent_isSAL_not_isRFPViaTS :
     ∃ K : MPOTensor 2 2,
-      MPTensor.IsCPSVCanonicalForm K ∧
+      MPTensor.IsCanonicalForm K ∧
       IsMPDO K ∧
       (physTraceTransfer K * physTraceTransfer K = physTraceTransfer K) ∧
       IsSAL K ∧
       ¬ IsRFPViaTS K := by
   refine ⟨tensor, ?_, tensor_isMPDO, physTraceTransfer_tensor_idempotent, tensor_isSAL,
     tensor_not_isRFPViaTS⟩
-  exact tensor_isCPSVCanonicalForm
+  exact tensor_isCanonicalForm
 
 
 end MPOTensor.KatoDeformedRFPObstruction

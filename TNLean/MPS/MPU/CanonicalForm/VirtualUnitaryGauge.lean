@@ -225,7 +225,7 @@ theorem IsMPUCanonicalFormII.isLeftCanonical_normalizedFlattening
     MPTensor.IsLeftCanonical U.normalizedFlattening := by
   let : NeZero d := hU.neZero_phys
   let : NeZero D := hU.neZero_bond
-  let data := hU.cfii.toCPSVCanonicalFormData
+  let data := hU.cfii.toCanonicalFormData
   have htrace : ∀ N : ℕ, 1 < N →
       Matrix.trace (transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ N) = 1 :=
     fun _ hN => hU.isMPU.trace_transferMatrix_normalizedFlattening_pow_eq_one hN

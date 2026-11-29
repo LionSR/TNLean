@@ -220,10 +220,10 @@ private theorem norm_cubePhaseDoubledWeight (q : Fin 4) :
 
 /-- Canonical-form data for the four scalar normal blocks of the doubled cube-phase tensor. -/
 private noncomputable def cubePhaseDoubledCanonicalData :
-    CPSVCanonicalFormData
+    CanonicalFormData
       (toTensorFromBlocks cubePhaseDoubledWeight
         (fun _ : Fin 4 => scalarUnitTensor (α := Fin 1 × Fin 1))) :=
-  CPSVCanonicalFormData.ofBlocks (fun _ => by simp) cubePhaseDoubledWeight
+  CanonicalFormData.ofBlocks (fun _ => by simp) cubePhaseDoubledWeight
     (fun q => norm_ne_zero_iff.mp (by rw [norm_cubePhaseDoubledWeight]; exact one_ne_zero))
     (fun _ : Fin 4 => scalarUnitTensor (α := Fin 1 × Fin 1))
     (fun _ => @scalarUnitTensor_isNormalTensor (Fin 1 × Fin 1) _ (Unique.mk' _))
@@ -242,15 +242,15 @@ theorem cubePhaseDoubledTensor_isMPDO :
 
 Source: arXiv:1606.00608, Definition `RFPMixedTS`, lines 657--660, and Appendix D,
 lines 2091--2110. -/
-theorem cubePhaseDoubledTensor_isCPSVCanonicalForm :
-    IsCPSVCanonicalForm (doubledTensor cubePhaseTensor) := by
+theorem cubePhaseDoubledTensor_isCanonicalForm :
+    IsCanonicalForm (doubledTensor cubePhaseTensor) := by
   rw [cubePhaseDoubledTensor_eq_toTensorFromBlocks]
-  exact cubePhaseDoubledCanonicalData.isCPSVCanonicalForm
+  exact cubePhaseDoubledCanonicalData.isCanonicalForm
 
 /-- The doubled cube-phase MPO admits canonical data satisfying the normalization at
 arXiv:1606.00608, line 246. -/
 theorem cubePhaseDoubledTensor_exists_weightNormalized :
-    ∃ data : CPSVCanonicalFormData (doubledTensor cubePhaseTensor),
+    ∃ data : CanonicalFormData (doubledTensor cubePhaseTensor),
       data.IsWeightNormalized := by
   rw [cubePhaseDoubledTensor_eq_toTensorFromBlocks]
   refine ⟨cubePhaseDoubledCanonicalData, ?_⟩
@@ -462,17 +462,11 @@ Source: arXiv:1606.00608, Appendix D, equation `RFP-gauge` and lines 2100--2107.
 theorem cubePhaseTensor_not_isTransferIdempotent :
     ¬ IsTransferIdempotent cubePhaseTensor := by
   intro hRFP
-  have hIdem : IsIdempotentElem (Kraus.transferMap cubePhaseTensor) := by
-    rw [IsIdempotentElem]
-    apply LinearMap.ext
-    intro ρ
-    simpa [Module.End.mul_apply, LinearMap.comp_apply, IsTransferIdempotent] using
-      LinearMap.congr_fun hRFP ρ
   exact cubePhaseTensor_not_tendsto_dyadic_transferMap.2.2 ⟨
     Kraus.transferMap cubePhaseTensor, fun ρ =>
       tendsto_const_nhds.congr' (Filter.Eventually.of_forall fun n => by
         dsimp
-        rw [hIdem.pow_eq (pow_ne_zero n (by norm_num : (2 : ℕ) ≠ 0))]
+        rw [hRFP.pow_eq (pow_ne_zero n (by norm_num : (2 : ℕ) ≠ 0))]
         exact (Kraus.transferMap_apply cubePhaseTensor ρ).symm)⟩
 
 /-- The normalized canonical-form pure-state equivalence asserted after equation
@@ -482,15 +476,15 @@ $M=A\otimes\overline A$, as in Definition `RFPMixedTS`, lines 657--660. -/
 theorem cpsv16_pure_rfp_gauge_equivalence_false :
     ¬ ∀ (D : ℕ) (A : MPSTensor 1 D),
       MPOTensor.IsMPDO (doubledTensor A) →
-      IsCPSVCanonicalForm (doubledTensor A) →
-      (∃ data : CPSVCanonicalFormData (doubledTensor A),
+      IsCanonicalForm (doubledTensor A) →
+      (∃ data : CanonicalFormData (doubledTensor A),
         data.IsWeightNormalized) →
       (IsPureOneLetterRFPViaTSUpToVirtualGauge A ↔ IsTransferIdempotent A) := by
   intro hEquiv
   exact cubePhaseTensor_not_isTransferIdempotent
     ((hEquiv _ cubePhaseTensor
       cubePhaseDoubledTensor_isMPDO
-      cubePhaseDoubledTensor_isCPSVCanonicalForm
+      cubePhaseDoubledTensor_isCanonicalForm
       cubePhaseDoubledTensor_exists_weightNormalized).mp
       cubePhaseTensor_isPureOneLetterRFPViaTSUpToVirtualGauge)
 

@@ -184,15 +184,14 @@ private theorem phaseFlipMPO_hasBlockedAdjointFixedPointAlgebraTower :
     phaseFlipMPO_isTP (Matrix.PosDef.one (n := Fin 2) (R := ℂ))
       phaseFlipMPO_one_fixed phaseFlipMPO_adjointFixedPoints_eq
 
-private theorem phaseFlipMPO_not_isZCL :
-    ¬IsZCL phaseFlipTensor.toMPOTensor := by
-  intro hZCL
-  change MPOTensor.transferMap phaseFlipTensor.toMPOTensor ∘ₗ
-      MPOTensor.transferMap phaseFlipTensor.toMPOTensor =
-        MPOTensor.transferMap phaseFlipTensor.toMPOTensor at hZCL
+private theorem phaseFlipMPO_not_isTransferIdempotent :
+    ¬MPSTensor.IsTransferIdempotent phaseFlipTensor.toMPOTensor := by
+  intro hIdem
+  rw [MPSTensor.IsTransferIdempotent, IsIdempotentElem,
+    ← MPOTensor.transferMap_eq_kraus_transferMap] at hIdem
   let X : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 0, 0]
-  have hEntry := congrArg (fun E => E X 0 1) hZCL
-  simp only [LinearMap.comp_apply, MPSTensor.toMPOTensor_transferMap] at hEntry
+  have hEntry := congrArg (fun E => E X 0 1) hIdem
+  simp only [Module.End.mul_apply, MPSTensor.toMPOTensor_transferMap] at hEntry
   rw [phaseFlipTensor_transferMap_apply,
     phaseFlipTensor_transferMap_apply] at hEntry
   norm_num [X] at hEntry
@@ -210,12 +209,12 @@ This does not contradict arXiv:1606.00608, Theorem 4.14(ii). The converse in
 Appendix C.4, lines 2046--2085, assumes the positive BNT-label coefficient
 formula and the length-one idempotent trace identity, neither of which is part
 of `HasBlockedAdjointFixedPointAlgebraTower`. -/
-theorem exists_hasBlockedAdjointFixedPointAlgebraTower_not_isZCL :
+theorem exists_hasBlockedAdjointFixedPointAlgebraTower_not_isTransferIdempotent :
     ∃ (M : MPOTensor 2 2) (ρ : Matrix (Fin 2) (Fin 2) ℂ),
       Kraus.IsTP M ∧ ρ.PosDef ∧ MPOTensor.transferMap M ρ = ρ ∧
-        HasBlockedAdjointFixedPointAlgebraTower M ∧ ¬ IsZCL M :=
+        HasBlockedAdjointFixedPointAlgebraTower M ∧ ¬ MPSTensor.IsTransferIdempotent M :=
   ⟨phaseFlipTensor.toMPOTensor, 1, phaseFlipMPO_isTP,
     Matrix.PosDef.one (n := Fin 2) (R := ℂ), phaseFlipMPO_one_fixed,
-    phaseFlipMPO_hasBlockedAdjointFixedPointAlgebraTower, phaseFlipMPO_not_isZCL⟩
+    phaseFlipMPO_hasBlockedAdjointFixedPointAlgebraTower, phaseFlipMPO_not_isTransferIdempotent⟩
 
 end MPOTensor

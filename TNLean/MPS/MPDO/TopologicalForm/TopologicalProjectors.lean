@@ -291,7 +291,7 @@ lines 986--993, and the recursive projector at lines 999--1010 of
 `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
 theorem conjugatedProjectorQBlock_isOrthogonalProjection
     {D : ℕ} {A : MPOTensor p D}
-    (hBNT : MPSTensor.IsCPSVBasisOfNormalTensors A
+    (hBNT : MPSTensor.IsBasisOfNormalTensors A
       (fun γ : Fin g => ⟨Fam.bondDim γ, Fam.tensor γ⟩))
     (c : BNTLabelCoefficientFamily (Fin g))
     (hχ : c.HasPositiveLengthChiTracePowerForm Fam.chi)

@@ -75,12 +75,12 @@ This answers the existential open question in arXiv:1606.00608, lines
 claim presentation independence. -/
 theorem exists_isRFPViaTS_not_lengthIndependent_bntCoefficients :
     ∃ (M : MPOTensor 2 4) (H : BNTAlgebraTensorClause M),
-      MPTensor.IsCPSVCanonicalForm M ∧
+      MPTensor.IsCanonicalForm M ∧
         IsMPDO M ∧ IsRFPViaTS M ∧ ¬ H.coeffs.LengthIndependent := by
   refine ⟨baseMPO, baseMPOBNTAlgebraTensorClause,
-    baseMPO_isCPSVCanonicalForm, baseMPO_isMPDO, ?_, ?_⟩
+    baseMPO_isCanonicalForm, baseMPO_isMPDO, ?_, ?_⟩
   · exact baseMPOBNTAlgebraTensorClause.isRFPViaTS
-      baseMPO_isCPSVCanonicalForm baseMPO_isMPDO
+      baseMPO_isCanonicalForm baseMPO_isMPDO
   · exact normalizedSingletonCoeffs_not_lengthIndependent
 
 end MPOTensor.BondTwoSingletonBaseModel

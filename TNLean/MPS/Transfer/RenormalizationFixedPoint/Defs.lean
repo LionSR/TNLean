@@ -10,14 +10,11 @@ import TNLean.MPS.Tensor.Defs
 /-!
 # Pure-state renormalization fixed point (RFP) — definitions
 
-This file gives two equivalent descriptions of a **renormalization fixed point**
-for a pure MPS tensor, following arXiv:1606.00608, Section 3.1
-(Cirac–Pérez-García–Schuch–Verstraete).
-
-The source definition is `HasPhysicalBlockingIsometry A`: multiplication of two
-tensor letters is obtained from one tensor letter by an isometry on the physical
-index. The equivalent predicate `IsTransferIdempotent A` says that the associated completely
-positive transfer map is idempotent.
+This file defines transfer-map idempotence (`IsTransferIdempotent`) for a tensor
+and proves its equivalence with the physical blocking-isometry relation
+\(A^{i_1} A^{i_2} = \sum_j V_{(i_1,i_2),j} A^j\) (\(V^\dagger V = 1\)) of
+arXiv:1606.00608, Section 3.1 (Cirac–Pérez-García–Schuch–Verstraete,
+equation `AA=A` and Definition `defRFP`, lines 398–424).
 -/
 
 open MPTensor
@@ -29,29 +26,15 @@ namespace MPSTensor
 
 variable {d D : ℕ}
 
-/-- An MPS tensor has a **physical blocking isometry** when multiplication of
-two tensor letters can be reversed by an isometry on the physical index:
-\[
-  A^{i_1}A^{i_2}=\sum_j U_{(i_1,i_2),j}A^j,
-  \qquad U^\dagger U=1.
-\]
-
-This is the renormalization fixed-point relation `AA=A` in arXiv:1606.00608,
-equation `AA=A` and Definition `defRFP`, lines 398--424. -/
-def HasPhysicalBlockingIsometry (A : MPSTensor d D) : Prop :=
-  ∃ U : Matrix (Fin d × Fin d) (Fin d) ℂ,
-    U.conjTranspose * U = 1 ∧
-    ∀ i₁ i₂ : Fin d, A i₁ * A i₂ = ∑ j : Fin d, U (i₁, i₂) j • A j
-
 /-- The transfer-map criterion for a pure-state renormalization fixed point:
-the completely positive map associated to `A` is idempotent,
-`E_A ∘ E_A = E_A`.
+the completely positive transfer map associated to `A` is idempotent,
+`E_A ∘ E_A = E_A` (`IsIdempotentElem (Kraus.transferMap A)`).
 
-The source defines the fixed-point property by a physical blocking isometry.
-Theorem `isTransferIdempotent_iff_hasPhysicalBlockingIsometry` proves that the two conditions
-are equivalent. -/
+Theorem `isTransferIdempotent_iff_kraus_isometry` identifies this with the
+physical blocking-isometry relation `AA=A` of arXiv:1606.00608,
+Definition `defRFP`, lines 398--424. -/
 def IsTransferIdempotent {α : Type*} [Fintype α] (A : MPTensor α (Fin D)) : Prop :=
-  Kraus.transferMap A ∘ₗ Kraus.transferMap A = Kraus.transferMap A
+  IsIdempotentElem (Kraus.transferMap A)
 
 /-- If the product letters of an MPS tensor are obtained from its letters by a
 rectangular isometry `V`, with `V†V = 1`, then the transfer map is idempotent.
@@ -142,7 +125,7 @@ theorem isTransferIdempotent_iff_kraus_isometry (A : MPSTensor d D) :
         ∑ j : Fin d, A j * X * (A j)ᴴ := by
       intro X
       have h := congr_fun (congr_arg DFunLike.coe hRFP) X
-      simp only [LinearMap.comp_apply, Kraus.transferMap_apply] at h
+      simp only [Module.End.mul_apply, Kraus.transferMap_apply] at h
       rw [← h]
       rw [show ∑ p : Fin d × Fin d, (A p.1 * A p.2) * X * (A p.1 * A p.2)ᴴ =
           ∑ i₁ : Fin d, ∑ i₂ : Fin d,
@@ -160,23 +143,15 @@ theorem isTransferIdempotent_iff_kraus_isometry (A : MPSTensor d D) :
     rintro ⟨V, hV, hprod⟩
     exact isTransferIdempotent_of_kraus_isometry A V hV hprod
 
-/-- Transfer-map idempotence is equivalent to the physical blocking-isometry
-definition of a pure-state renormalization fixed point.
-
-This identifies the transfer-map criterion with equation `AA=A` and Definition
-`defRFP` in arXiv:1606.00608, lines 398--424. -/
-theorem isTransferIdempotent_iff_hasPhysicalBlockingIsometry (A : MPSTensor d D) :
-    IsTransferIdempotent A ↔ HasPhysicalBlockingIsometry A := by
-  simpa only [HasPhysicalBlockingIsometry] using isTransferIdempotent_iff_kraus_isometry A
-
-/-- A virtual gauge change preserves the physical blocking-isometry relation.
-
-This is the gauge covariance of equation \(AA=A\) and the RFP definition in
-arXiv:1606.00608, lines 398--424. -/
-theorem _root_.MPTensor.GaugeEquiv.hasPhysicalBlockingIsometry {A B : MPSTensor d D}
-    (h : GaugeEquiv A B) :
-    HasPhysicalBlockingIsometry A → HasPhysicalBlockingIsometry B := by
-  rintro ⟨U, hU, hprod⟩
+private theorem exists_kraus_isometry_of_gaugeEquiv {A B : MPSTensor d D}
+    (h : GaugeEquiv A B)
+    (hA : ∃ V : Matrix (Fin d × Fin d) (Fin d) ℂ,
+      V.conjTranspose * V = 1 ∧
+      ∀ i₁ i₂ : Fin d, A i₁ * A i₂ = ∑ j : Fin d, V (i₁, i₂) j • A j) :
+    ∃ V : Matrix (Fin d × Fin d) (Fin d) ℂ,
+      V.conjTranspose * V = 1 ∧
+      ∀ i₁ i₂ : Fin d, B i₁ * B i₂ = ∑ j : Fin d, V (i₁, i₂) j • B j := by
+  rcases hA with ⟨U, hU, hprod⟩
   rcases h with ⟨X, hX⟩
   refine ⟨U, hU, fun i₁ i₂ ↦ ?_⟩
   rw [hX i₁, hX i₂]
@@ -188,19 +163,15 @@ theorem _root_.MPTensor.GaugeEquiv.hasPhysicalBlockingIsometry {A B : MPSTensor 
       simp [Finset.mul_sum, Finset.sum_mul]
     _ = ∑ j : Fin d, U (i₁, i₂) j • B j := by simp_rw [hX]
 
-/-- Gauge-equivalent tensors satisfy the physical RFP relation simultaneously. -/
-theorem _root_.MPTensor.GaugeEquiv.hasPhysicalBlockingIsometry_iff {A B : MPSTensor d D}
-    (h : GaugeEquiv A B) :
-    HasPhysicalBlockingIsometry A ↔ HasPhysicalBlockingIsometry B :=
-  ⟨h.hasPhysicalBlockingIsometry, h.symm.hasPhysicalBlockingIsometry⟩
+/-- Transfer-map idempotence is invariant under a virtual gauge change.
 
-/-- Transfer-map idempotence is invariant under a virtual gauge change. -/
+This is the gauge covariance of equation `AA=A` and Definition `defRFP` in
+arXiv:1606.00608, lines 398--424. -/
 theorem _root_.MPTensor.GaugeEquiv.isTransferIdempotent_iff {A B : MPSTensor d D}
     (h : GaugeEquiv A B) :
     IsTransferIdempotent A ↔ IsTransferIdempotent B := by
-  rw [isTransferIdempotent_iff_hasPhysicalBlockingIsometry,
-    isTransferIdempotent_iff_hasPhysicalBlockingIsometry]
-  exact h.hasPhysicalBlockingIsometry_iff
+  rw [isTransferIdempotent_iff_kraus_isometry, isTransferIdempotent_iff_kraus_isometry]
+  exact ⟨exists_kraus_isometry_of_gaugeEquiv h, exists_kraus_isometry_of_gaugeEquiv h.symm⟩
 
 /-- Every nonzero eigenvalue of an idempotent transfer map equals `1`. This is the form in
 which arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` line 1197, states the

@@ -27,8 +27,8 @@ before the chain length varies. For chains shorter than its range, the
 periodic Hamiltonian is zero, as for the canonical interaction.
 
 **Scope restriction (simultaneous injectivity range):**
-`CPSVCanonicalFormData.exists_parentInteraction_uniform_gap_of_wordTupleSpanTop`
-and `IsCPSVCanonicalForm.exists_bnt_parentInteraction_uniform_gap_of_wordTupleSpanTop`
+`CanonicalFormData.exists_parentInteraction_uniform_gap_of_wordTupleSpanTop`
+and `IsCanonicalForm.exists_bnt_parentInteraction_uniform_gap_of_wordTupleSpanTop`
 prove the gap only at ranges \(R\geq S+1\), for a supplied \(S>0\) at which the
 length-\(S\) word tuples of the normal representatives span the full product
 matrix algebra (lines 2114--2129). The gap theorem at lines 2183--2187 is stated
@@ -124,9 +124,9 @@ theorem IsParentInteraction.exists_uniform_gap_of_canonical_gap
 gap on the rings at the supplied simultaneous injectivity range plus one.
 Source: CPGSV21, Section IV.C, lines 2114--2129 and 2170--2187. -/
 theorem
-    _root_.MPTensor.CPSVCanonicalFormData.exists_parentInteraction_uniform_gap_of_wordTupleSpanTop
+    _root_.MPTensor.CanonicalFormData.exists_parentInteraction_uniform_gap_of_wordTupleSpanTop
     {D : ℕ} [Nonempty α] {A : MPTensor α (Fin D)}
-    (data : CPSVCanonicalFormData A) {S R : ℕ} (hS : 0 < S)
+    (data : CanonicalFormData A) {S R : ℕ} (hS : 0 < S)
     (hSpan : WordTupleSpanTop
       (fun j ↦ data.blocks (data.representativeIndex j)) S)
     (hR : S + 1 ≤ R)
@@ -143,10 +143,10 @@ theorem
 positive parent interaction at every admissible simultaneous injectivity range.
 Source: CPGSV21, Section IV.C, lines 2114--2129 and 2170--2187. -/
 theorem
-    _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_parentInteraction_uniform_gap_of_wordTupleSpanTop
-    {D : ℕ} [Nonempty α] {A : MPTensor α (Fin D)} (hA : IsCPSVCanonicalForm A) :
+    _root_.MPTensor.IsCanonicalForm.exists_bnt_parentInteraction_uniform_gap_of_wordTupleSpanTop
+    {D : ℕ} [Nonempty α] {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) :
     ∃ (g : ℕ) (dim : Fin g → ℕ) (B : (j : Fin g) → MPTensor α (Fin (dim j))),
-      IsCPSVBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩) ∧
+      IsBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩) ∧
       ∀ {S R : ℕ}, 0 < S → WordTupleSpanTop B S → S + 1 ≤ R →
         ∀ h : Matrix (Fin R → α) (Fin R → α) ℂ,
           IsParentInteraction A R (Matrix.toEuclideanLin h) →
@@ -177,8 +177,8 @@ set_option linter.style.longLine false in
 Source: arXiv:1606.00608, lines 317--345, and arXiv:2011.12127,
 Section IV.C, lines 2114--2129 and 2183--2187. -/
 theorem
-    _root_.MPTensor.IsCPSVCanonicalForm.exists_parentRingInteraction_uniform_gap_of_three_bondDim_pow_five_le
-    {A : MPTensor α (Fin D)} (hA : IsCPSVCanonicalForm A) {R : ℕ}
+    _root_.MPTensor.IsCanonicalForm.exists_parentRingInteraction_uniform_gap_of_three_bondDim_pow_five_le
+    {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) {R : ℕ}
     (hR : 3 * D ^ 5 ≤ R) :
     ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], ∀ μ : ℂ, Module.End.HasEigenvalue
       (Matrix.toEuclideanLin (parentRingInteraction A R N).hamiltonian) μ →
@@ -195,8 +195,8 @@ set_option linter.style.longLine false in
 The constant may depend on the interaction. Source: arXiv:1606.00608,
 lines 317--345, and arXiv:2011.12127, Section IV.C, lines 2170--2187. -/
 theorem
-    _root_.MPTensor.IsCPSVCanonicalForm.exists_parentInteraction_uniform_gap_of_three_bondDim_pow_five_le
-    {A : MPTensor α (Fin D)} (hA : IsCPSVCanonicalForm A) {R : ℕ}
+    _root_.MPTensor.IsCanonicalForm.exists_parentInteraction_uniform_gap_of_three_bondDim_pow_five_le
+    {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) {R : ℕ}
     (hR : 3 * D ^ 5 ≤ R)
     {h : Matrix (Fin R → α) (Fin R → α) ℂ}
     (hh : IsParentInteraction A R (Matrix.toEuclideanLin h)) :

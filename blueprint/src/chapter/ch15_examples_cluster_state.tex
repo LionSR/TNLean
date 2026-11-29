@@ -162,7 +162,7 @@ representative.
         MPSTensor.clusterRepXRMP, MPSTensor.clusterProjRepRMP,
         MPSTensor.clusterBlockedRMP_twist_intertwine,
         MPSTensor.clusterBlockedRMP_hasStringOrder,
-        MPSTensor.clusterBlockedRMP_isZCL}
+        MPSTensor.clusterBlockedRMP_isTransferIdempotent}
     \leanok
     \uses{lem:cluster_review_gauge,thm:cluster_not_injective,thm:cluster_normal,thm:cluster_z2z2_symmetric,def:cluster_omega,thm:cluster_nontrivial_spt,thm:cluster_string_order,thm:cluster_zcl}
     The tensor of Definition~\ref{def:cluster_tensor_review} is not injective,
@@ -420,23 +420,22 @@ representative.
     idempotent.
 \end{proof}
 
-\begin{lemma}[Cluster zero correlation length]\label{thm:cluster_zcl}
-    \lean{MPSTensor.clusterBlocked_isZCL}
+\begin{lemma}[Cluster virtual-insertion distance independence]\label{thm:cluster_zcl}
+    \lean{MPSTensor.clusterBlocked_isVirtualCID}
     \leanok
-    \uses{def:is_zcl,thm:cluster_blocked_idempotent,thm:zcl_iff_idempotent_transfer}
-    The length-$2$ blocked cluster tensor has zero correlation length: its
-    idempotent transfer map (Lemma~\ref{thm:cluster_blocked_idempotent}) gives
-    correlations independent of the separation. Like the GHZ state, and unlike
-    the AKLT state, the cluster state is a renormalization fixed point with zero
-    correlation length.
+    \uses{def:is_cid,thm:cluster_blocked_idempotent,thm:isTransferIdempotent_isVirtualCID}
+    The length-$2$ blocked cluster tensor satisfies virtual-insertion
+    correlator independence of distance, because its transfer map is idempotent
+    (Lemma~\ref{thm:cluster_blocked_idempotent}). Like the GHZ state, and
+    unlike the AKLT state, the cluster state is a renormalization fixed point.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:zcl_iff_idempotent_transfer,thm:cluster_blocked_idempotent}
-    By Theorem~\ref{thm:zcl_iff_idempotent_transfer}, transfer-map idempotence
-    is equivalent to zero correlation length, so the idempotence of the blocked
-    cluster transfer map yields the claim.
+    \uses{thm:isTransferIdempotent_isVirtualCID,thm:cluster_blocked_idempotent}
+    By Lemma~\ref{thm:isTransferIdempotent_isVirtualCID}, transfer-map
+    idempotence implies virtual-insertion correlator independence of distance,
+    so the idempotence of the blocked cluster transfer map yields the claim.
 \end{proof}
 
 %% ===================================================================

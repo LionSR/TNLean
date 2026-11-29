@@ -42,11 +42,13 @@ with no equality assumptions on the dimensions of the eight bonds. -/
 theorem coefficient_eq_zero_of_mem_fourCutSpace_not_flat
     (U : (e : Bond) → G →* Matrix (D e) (D e) ℂ)
     (hU : ∀ e, Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp (U e)))
-    (p : Bond → G) (hp : ¬IsTorusBondFlat (torusLabelledBondPair p))
+    (p : Bond → G)
+    (hp : ¬IsTorusFlat (torusLabelledBondPair p).1 (fun v ↦ ((torusLabelledBondPair p).2 v)⁻¹))
     {ψ : ((v : Vertex) → LocalConfig D v) → ℂ}
     (hψ : ψ ∈ fourCutSpace D (canonicalSites D U)) :
     DependentBondNetwork.bondCoefficientExtraction tail head D U p ψ = 0 := by
   classical
+  rw [isTorusFlat_iff_bond] at hp
   obtain ⟨v, hv⟩ := not_forall.mp hp
   by_contra hn
   obtain ⟨q, hq⟩ :=
@@ -73,7 +75,7 @@ theorem fourCutSpace_canonical_le_commutingClosureSpan
   apply Submodule.sum_mem
   intro p _
   rw [map_smul]
-  by_cases hp : IsTorusBondFlat (torusLabelledBondPair p)
+  by_cases hp : IsTorusFlat (torusLabelledBondPair p).1 (fun v ↦ ((torusLabelledBondPair p).2 v)⁻¹)
   · exact Submodule.smul_mem _ _ (canonicalProjector_bondProduct_mem_closureSpan D U p hp)
   · rw [coefficient_eq_zero_of_mem_fourCutSpace_not_flat D U hU p hp hψ, zero_smul]
     exact Submodule.zero_mem _

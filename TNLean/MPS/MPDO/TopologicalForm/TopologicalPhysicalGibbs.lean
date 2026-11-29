@@ -41,7 +41,7 @@ exactly the source-defined chains of length at least two.  See
 
 ### Main result
 
-* `MPOTensor.physicalTopologicalGibbsDecomposition_of_isRFPViaTS_of_cpsvCanonicalForm`
+* `MPOTensor.physicalTopologicalGibbsDecomposition_of_isRFPViaTS_of_canonicalForm`
 
 ### References
 
@@ -719,7 +719,7 @@ coisometry onto the active output sectors and satisfies exact adjoint
 reconstruction; no full-space isometry is asserted. See
 `docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex`. -/
 noncomputable def cpsvRFPBNTFusionTensorClause (M : MPOTensor d D)
-    (hCanonical : MPTensor.IsCPSVCanonicalForm M)
+    (hCanonical : MPTensor.IsCanonicalForm M)
     (hM : IsMPDO M) (hRFP : IsRFPViaTS M) :
     BNTFusionTensorClause M :=
   Classical.choice
@@ -751,9 +751,9 @@ reconstruction; no full-space isometry is asserted. See
 on the orthogonal physical complement, and the retained projectors are
 transported through the adjoint sitewise coisometry. See
 `docs/paper-gaps/cpsv16_topological_gibbs_physical_complement.tex`. -/
-theorem physicalTopologicalGibbsDecomposition_of_isRFPViaTS_of_cpsvCanonicalForm
+theorem physicalTopologicalGibbsDecomposition_of_isRFPViaTS_of_canonicalForm
     (M : MPOTensor d D)
-    (hCanonical : MPTensor.IsCPSVCanonicalForm M)
+    (hCanonical : MPTensor.IsCanonicalForm M)
     (hM : IsMPDO M) (hRFP : IsRFPViaTS M)
     (hLI : (BNTLabelCoefficientFamily.ofChi
       (cpsvRFPBNTFusionTensorClause M hCanonical hM hRFP).chi).LengthIndependent) :

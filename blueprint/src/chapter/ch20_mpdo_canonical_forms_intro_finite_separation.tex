@@ -48,32 +48,22 @@
     % for the BNT representative decomposition.
 \end{definition}
 
-\begin{definition}[MPV representation associated with horizontal canonical form]
-    \label{def:horizontal_cf_mpv_representation}
-    \lean{MPOTensor.HasHorizontalCFMPVRepresentation}
+\begin{lemma}[BNT-refined horizontal form gives a left-canonical BNT presentation]
+    \label{thm:horizontal_cf_gives_mpv_representation}
+    \lean{MPOTensor.IsHorizontalCF.exists_isLeftCanonicalBNTPresentation}
     \leanok
-    \uses{def:mpo_tensor,def:sector_bnt_cf,def:same_mpv2_pos}
-    An MPO tensor has a \emph{horizontal-canonical-form MPV representation} if
-    its doubled-index MPS tensor generates the same positive-length MPV family as a
-    BNT canonical form
-    $\bigoplus_{j=0}^{g-1}\bigoplus_{q=0}^{r_j-1}\mu_{j,q}A_j$.
-    As in the MPV-level decomposition of
-    \cite[Section~2.3, lines~298--301]{Cirac2016MPDO_arXiv}, its length-$N$
-    matrix product vector is
+    \uses{def:horizontal_cf_mpdo,def:sector_bnt_cf,def:same_mpv2_pos}
+    Every MPO tensor in BNT-refined horizontal form generates the same
+    positive-length matrix product vector family as a left-canonical BNT
+    presentation
+    $\bigoplus_{j=0}^{g-1}\bigoplus_{q=0}^{r_j-1}\mu_{j,q}A_j$, so its
+    length-$N$ matrix product vector is
     \begin{align}
         \sum_{j=0}^{g-1}
-        \left(\sum_{q=0}^{r_j-1}\mu_{j,q}^{N}\right)V^{(N)}(A_j).
+        \left(\sum_{q=0}^{r_j-1}\mu_{j,q}^{N}\right)V^{(N)}(A_j),
         \label{eq:mpdo_horizontal_mpv}
     \end{align}
-\end{definition}
-
-\begin{lemma}[BNT-refined horizontal form gives the BNT MPV representation]
-    \label{thm:horizontal_cf_gives_mpv_representation}
-    \lean{MPOTensor.IsHorizontalCF.hasHorizontalCFMPVRepresentation}
-    \leanok
-    \uses{def:horizontal_cf_mpdo,def:horizontal_cf_mpv_representation}
-    Every MPO tensor in BNT-refined horizontal form has the
-    associated positive-length BNT matrix-product-vector representation.
+    as in \cite[Section~2.3, lines~298--301]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
 \begin{proof}

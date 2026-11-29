@@ -333,7 +333,7 @@ theorem HasVerticalBNTProductInputs.exists_positiveFusionDecomposition_of_unitar
     (M : MPOTensor d D)
     (A₁ : (α : Fin g₁) → MPOTensor D (dim₁ α))
     (A₂ : (β : Fin g₂) → MPOTensor D (dim₂ β))
-    (hBNT₂ : MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor (blockTwo M))
+    (hBNT₂ : MPSTensor.IsBasisOfNormalTensors (verticalTensor (blockTwo M))
       (fun β ↦ ⟨dim₂ β, A₂ β⟩))
     (U₁ : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g₁, mult₁ α), verticalCopyDim dim₁ mult₁ q))

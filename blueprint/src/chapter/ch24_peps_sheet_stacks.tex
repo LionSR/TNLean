@@ -194,19 +194,7 @@ no holes, this is the normalization of $\Omega$.
 
 \begin{lemma}[Operations that preserve bounded changes]
     \label{thm:peps_bounded_change_closure}
-    \lean{TNLean.PEPS.EncodedFrame.pairRef_eq_twoFrameEquiv_symm,
-        TNLean.PEPS.EncodedFrame.HasBoundedChange.mono,
-        TNLean.PEPS.EncodedFrame.hasBoundedChange_of_perm,
-        TNLean.PEPS.EncodedFrame.hasBoundedChange_refl,
-        TNLean.PEPS.EncodedFrame.HasBoundedChange.perm_left,
-        TNLean.PEPS.EncodedFrame.HasBoundedChange.perm_right,
-        TNLean.PEPS.EncodedFrame.isBoundedChange_liftOne,
-        TNLean.PEPS.EncodedFrame.isBoundedChange_liftTwo,
-        TNLean.PEPS.EncodedFrame.hasBoundedChange_liftOne,
-        TNLean.PEPS.EncodedFrame.hasBoundedChange_liftTwo,
-        TNLean.PEPS.EncodedFrame.hasBoundedChange_activate,
-        TNLean.PEPS.EncodedFrame.hasBoundedChange_perm_liftOne,
-        TNLean.PEPS.EncodedFrame.exists_isBoundedChange_of_frame_eq}
+    \lean{TNLean.PEPS.EncodedFrame.pairRef_eq_twoFrameEquiv_symm}
     \leanok
     \uses{def:peps_bounded_change,thm:peps_sheet_reordering,thm:peps_identity_change,thm:lattice_bounded_change_closure}
     Let $\lVert\Omega\rVert\le1$ and $\lVert\xi\rVert\le1$.
@@ -356,22 +344,12 @@ no holes, this is the normalization of $\Omega$.
 \begin{lemma}[Joining the changes of the events]
     \label{thm:peps_protocol_event_segments}
     \lean{TNLean.PEPS.EncodedFrame.HasSourceBoundedChange,
-        TNLean.PEPS.EncodedFrame.HasSourceBoundedChange.hasBoundedChange,
-        TNLean.PEPS.EncodedFrame.HasSourceBoundedChange.mono,
-        TNLean.PEPS.EncodedFrame.hasSourceBoundedChange_of_perm,
-        TNLean.PEPS.EncodedFrame.hasSourceBoundedChange_refl,
-        TNLean.PEPS.EncodedFrame.HasSourceBoundedChange.perm_left,
-        TNLean.PEPS.EncodedFrame.HasSourceBoundedChange.perm_right,
         QuantumCircuit.Party.isSourceBounded_liftOne,
         QuantumCircuit.Party.isSourceBounded_liftTwo,
-        TNLean.PEPS.EncodedFrame.hasSourceBoundedChange_liftOne,
-        TNLean.PEPS.EncodedFrame.hasSourceBoundedChange_liftTwo,
-        TNLean.PEPS.EncodedFrame.hasSourceBoundedChange_activate,
-        TNLean.PEPS.EncodedFrame.hasSourceBoundedChange_perm_liftOne,
         TNLean.PEPS.Approximation.exists_frames_of_segments,
         TNLean.PEPS.Approximation.exists_isDistributionProtocol_of_hasSourceBoundedChange}
     \leanok
-    \uses{def:peps_bounded_change,def:peps_circuit_source_bound,thm:peps_protocol_from_bounded_trajectory}
+    \uses{def:peps_bounded_change,def:peps_circuit_source_bound,thm:lattice_bounded_change_closure,thm:peps_protocol_from_bounded_trajectory}
     A source-bounded change (a bounded change with $\le r_s$ pair sources per monomial, Definition~\ref{def:peps_circuit_source_bound}) is preserved by enlarging $(S,r,K,r_s,\varepsilon)$, by composing with sheet permutations or identity changes, and (when $\lVert\Omega\rVert,\lVert\xi\rVert\le1$) by lifting from one or two adjacent sheets to a larger stack. Consequently, if each event in the schedule carries a segment of source-bounded changes connecting its starting stack to the next event's starting stack with participants used by that event, these segments concatenate into a full schedule trajectory, and under the remaining hypotheses of Lemma~\ref{thm:peps_protocol_from_bounded_trajectory} its conclusion holds (\texttt{06-geometry.tex}, lines 82--100, 127--131 and 572--681; \texttt{04-compression.tex}, lines 143--147).
 \end{lemma}
 

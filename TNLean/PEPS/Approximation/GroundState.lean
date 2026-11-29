@@ -8,10 +8,5 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.PEPS.Approximation.GroundState
 
-import TNLean.PEPS.Approximation.GroundState.PinnedNestedFilterCoordinates
-import TNLean.PEPS.Approximation.GroundState.PinnedNestedFilters
-import TNLean.PEPS.Approximation.GroundState.PinnedRegionalState
-import TNLean.PEPS.Approximation.GroundState.PinnedZeroFloorOptimizer
-import TNLean.PEPS.Approximation.GroundState.RegionalStates
-import TNLean.PEPS.Approximation.GroundState.SourceApproximation
 import TNLean.PEPS.Approximation.GroundState.SquareInteractionTerms
+import TNLean.PEPS.Approximation.GroundState.ZeroFloorOptimizer

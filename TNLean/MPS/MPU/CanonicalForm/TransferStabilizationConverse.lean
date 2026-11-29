@@ -213,7 +213,7 @@ private noncomputable def IsMPU.canonicalFormIIOfTransferPowerWithRho
       (fun N hN => hU.trace_transferMatrix_normalizedFlattening_pow_eq_one hN)
   have hnormal : MPTensor.IsNormalTensor A := ⟨hIrr, hrad, hprim⟩
   let cfii :=
-    MPSTensor.CPSVCanonicalFormIIData.ofNormalLeftCanonical hnormal hTP ρ hρpd hρdiag hρfix
+    MPSTensor.CanonicalFormIIData.ofNormalLeftCanonical hnormal hTP ρ hρpd hρdiag hρfix
   refine ⟨{
     isMPU := hU
     cfii := cfii

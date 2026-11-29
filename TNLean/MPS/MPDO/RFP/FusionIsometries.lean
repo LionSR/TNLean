@@ -36,9 +36,9 @@ recorded by `BNTFusionIsometryFamily`.
   MPS tensor.
 * `TransferRetractData`: retract structure whose characteristic identity is the
   blocked transfer map.
-* `transferRetractData_one_iff_isZCL`: the one-site retract criterion for
+* `transferRetractData_one_iff_isTransferIdempotent`: the one-site retract criterion for
   doubled-index transfer-map idempotence.
-* `transferRetractData_of_isZCL`: transfer-retract data at every positive
+* `transferRetractData_of_isTransferIdempotent`: transfer-retract data at every positive
   blocked size under doubled-index transfer-map idempotence.
 
 ## References
@@ -140,8 +140,11 @@ noncomputable def ofBlockedTransferMapIdempotent
       (fun x => ⟨x, rfl⟩)
 
 /-- A level-`1` transfer retract implies doubled-index transfer-map idempotence. -/
-theorem isZCL (F : TransferRetractData M 1) : IsZCL M := by
-  simpa only [IsZCL, blockedTransferMap_one] using F.blockedTransferMap_idempotent
+theorem isTransferIdempotent (F : TransferRetractData M 1) :
+    MPSTensor.IsTransferIdempotent M := by
+  rw [MPSTensor.IsTransferIdempotent, IsIdempotentElem, Module.End.mul_eq_comp,
+    ← transferMap_eq_kraus_transferMap]
+  simpa only [blockedTransferMap_one] using F.blockedTransferMap_idempotent
 
 end TransferRetractData
 
@@ -154,37 +157,41 @@ idempotent transfer map through its range.  This is a definitional unfolding:
 arXiv:1606.00608, Definition RFPMixedTS, lines 638--660, and Appendix C.4,
 lines 1974--2085 construct physical trace-preserving CP maps, not this
 bond-space retract. -/
-theorem transferRetractData_one_iff_isZCL (M : MPOTensor d D) :
-    Nonempty (TransferRetractData M 1) ↔ IsZCL M := by
+theorem transferRetractData_one_iff_isTransferIdempotent (M : MPOTensor d D) :
+    Nonempty (TransferRetractData M 1) ↔ MPSTensor.IsTransferIdempotent M := by
   constructor
   · rintro ⟨F⟩
-    exact F.isZCL
+    exact F.isTransferIdempotent
   · intro hM
+    rw [MPSTensor.IsTransferIdempotent, IsIdempotentElem, Module.End.mul_eq_comp,
+      ← transferMap_eq_kraus_transferMap] at hM
     exact ⟨TransferRetractData.ofBlockedTransferMapIdempotent
-      (M := M) (n := 1) (by simpa only [IsZCL, blockedTransferMap_one] using hM)⟩
+      (M := M) (n := 1) (by simpa only [blockedTransferMap_one] using hM)⟩
 
 /-- Under doubled-index transfer-map idempotence, every positive blocked
 transfer map coincides with the original transfer map. -/
-theorem blockedTransferMap_eq_transferMap_of_isZCL {M : MPOTensor d D}
-    (hM : IsZCL M) {n : ℕ} (hn : 0 < n) :
+theorem blockedTransferMap_eq_transferMap_of_isTransferIdempotent {M : MPOTensor d D}
+    (hM : MPSTensor.IsTransferIdempotent M) {n : ℕ} (hn : 0 < n) :
     blockedTransferMap M n = transferMap M := by
-  have hIdem : IsIdempotentElem (transferMap M) := hM
+  have hIdem : IsIdempotentElem (transferMap M) := by
+    rwa [transferMap_eq_kraus_transferMap]
   simpa only [blockedTransferMap_eq_pow] using hIdem.pow_eq (Nat.ne_of_gt hn)
 
 /-- Under doubled-index transfer-map idempotence, every positive blocked
 transfer map is idempotent. -/
-theorem blockedTransferMap_idempotent_of_isZCL {M : MPOTensor d D}
-    (hM : IsZCL M) {n : ℕ} (hn : 0 < n) :
+theorem blockedTransferMap_idempotent_of_isTransferIdempotent {M : MPOTensor d D}
+    (hM : MPSTensor.IsTransferIdempotent M) {n : ℕ} (hn : 0 < n) :
     blockedTransferMap M n ∘ₗ blockedTransferMap M n = blockedTransferMap M n := by
-  rw [blockedTransferMap_eq_transferMap_of_isZCL hM hn]
-  exact hM
+  rw [blockedTransferMap_eq_transferMap_of_isTransferIdempotent hM hn]
+  rwa [MPSTensor.IsTransferIdempotent, IsIdempotentElem,
+    ← transferMap_eq_kraus_transferMap] at hM
 
 /-- Doubled-index transfer-map idempotence gives transfer-retract data at every
 positive blocking size. -/
-theorem transferRetractData_of_isZCL {M : MPOTensor d D}
-    (hM : IsZCL M) {n : ℕ} (hn : 0 < n) :
+theorem transferRetractData_of_isTransferIdempotent {M : MPOTensor d D}
+    (hM : MPSTensor.IsTransferIdempotent M) {n : ℕ} (hn : 0 < n) :
     Nonempty (TransferRetractData M n) :=
   ⟨TransferRetractData.ofBlockedTransferMapIdempotent
-    (M := M) (n := n) (blockedTransferMap_idempotent_of_isZCL hM hn)⟩
+    (M := M) (n := n) (blockedTransferMap_idempotent_of_isTransferIdempotent hM hn)⟩
 
 end MPOTensor

@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 import TNLean.PEPS.Tensor.SquareLattice.Basic
-import TNLean.PEPS.Tensor.SquareLattice.SquareGridContraction
 import QICLean.ManyBody.Sites.Lattice.NearestNeighborCrossing
 import TNLean.PEPS.Tensor.Network.IsoTransport
 

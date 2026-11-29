@@ -155,11 +155,11 @@ coefficients.
 
 \begin{definition}[CPSV canonical form]
     \label{def:cpsv_canonical_form}
-    \lean{MPTensor.CPSVCanonicalFormData}
-    \lean{MPTensor.CPSVCanonicalFormData.ofBlocks}
-    \lean{MPTensor.CPSVCanonicalFormData.sameMPV₂Pos_toTensorFromBlocks}
-    \lean{MPTensor.IsCPSVCanonicalForm}
-    \lean{MPTensor.CPSVCanonicalFormData.IsWeightNormalized}
+    \lean{MPTensor.CanonicalFormData}
+    \lean{MPTensor.CanonicalFormData.ofBlocks}
+    \lean{MPTensor.CanonicalFormData.sameMPV₂Pos_toTensorFromBlocks}
+    \lean{MPTensor.IsCanonicalForm}
+    \lean{MPTensor.CanonicalFormData.IsWeightNormalized}
     \leanok
     \uses{def:nt_cpsv,def:block_diagonal_tensor}
     Let $A$ have bond dimension $D$. It is in the canonical
@@ -214,8 +214,8 @@ coefficients.
     \lean{MPTensor.IsNormalTensor.reindexPhysical}
     \lean{Kraus.isTP_reindexPhysical_iff}
     \lean{Kraus.transferMap_reindexPhysical_equiv}
-    \lean{MPTensor.CPSVCanonicalFormData.reindexPhysical}
-    \lean{MPTensor.IsCPSVCanonicalForm.reindexPhysical}
+    \lean{MPTensor.CanonicalFormData.reindexPhysical}
+    \lean{MPTensor.IsCanonicalForm.reindexPhysical}
     \lean{MPSTensor.isNormal_reindexPhysical_equiv}
     \leanok
     \uses{def:nt_cpsv,def:cpsv_canonical_form,def:normal}
@@ -414,8 +414,8 @@ coefficients.
     \label{thm:cpsv_literal_canonical_form_positive_blocking}
     \lean{MPSTensor.evalWord_eq_coisometry_reconstruction_of_ne_nil}
     \lean{MPSTensor.block_toTensorFromBlocks_apply}
-    \lean{MPTensor.CPSVCanonicalFormData.block}
-    \lean{MPTensor.IsCPSVCanonicalForm.block}
+    \lean{MPTensor.CanonicalFormData.block}
+    \lean{MPTensor.IsCanonicalForm.block}
     \leanok
     \uses{def:cpsv_canonical_form,def:blocked_tensor,thm:cpsv_normal_tensor_positive_blocking}
     Let $A$ have canonical-form data
@@ -460,8 +460,8 @@ coefficients.
 
 \begin{lemma}[CPSV canonical-form representative after blocking]
     \label{thm:cpsv_canonical_form_representative_after_blocking}
-    \lean{MPSTensor.exists_cpsvCanonicalForm_representative_after_blocking,
-        MPSTensor.exists_leftCanonical_cpsvCanonicalFormData_after_blocking}
+    \lean{MPSTensor.exists_canonicalForm_representative_after_blocking,
+        MPSTensor.exists_leftCanonical_canonicalFormData_after_blocking}
     \leanok
     \uses{def:cpsv_canonical_form,def:blocked_tensor,def:same_mpv2_pos,thm:unconditional_common_primitive_irreducible_blocks,thm:normal_tp_primitive_irred,thm:is_normal_tensor_of_is_normal_left_canonical}
     % Maintainer source anchor: CPSV16 lines 214--251, especially
@@ -508,7 +508,7 @@ coefficients.
 
 \begin{lemma}[Closed-chain expansion of CPSV canonical form]
     \label{thm:cpsv_canonical_form_mpv_expansion}
-    \lean{MPTensor.CPSVCanonicalFormData.mpv_eq_sum_weight_pow}
+    \lean{MPTensor.CanonicalFormData.mpv_eq_sum_weight_pow}
     \leanok
     \uses{def:cpsv_canonical_form,def:mpv}
     % Maintainer source anchor: CPSV16 eq:II_Psi_k, lines 259--263.
@@ -554,7 +554,7 @@ coefficients.
 
 \begin{lemma}[BNT characterization for CPSV canonical form]
     \label{thm:cpsv_canonical_form_bnt_characterization}
-    \lean{MPTensor.CPSVCanonicalFormData.isCPSVBasisOfNormalTensors_iff_covered_and_minimal}
+    \lean{MPTensor.CanonicalFormData.isBasisOfNormalTensors_iff_covered_and_minimal}
     \leanok
     \uses{def:cpsv_canonical_form,def:bnt_cpsv}
     % Maintainer source anchors: CPSV16 prop:char-BNT, lines 278--301 and 1137--1148.

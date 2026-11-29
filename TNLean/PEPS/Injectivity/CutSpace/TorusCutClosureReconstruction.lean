@@ -34,7 +34,7 @@ local notation "X" => TorusVertex width height
 /-- Projecting a flat bond product gives one actual commuting closure. -/
 theorem exists_averagingProjector_bondProduct_eq_matchedClosure
     (Uh Uv : X → G →* Matrix V V ℂ)
-    (p : TorusBondLabels width height G) (hp : IsTorusBondFlat p) :
+    (p : TorusBondLabels width height G) (hp : IsTorusFlat p.1 (fun v ↦ (p.2 v)⁻¹)) :
     ∃ g h : G, Commute g h ∧
       torusSitewiseAveragingProjector (torusMatchedLegRep Uh Uv)
           (torusRepresentationBondProduct Uh Uv p) =
@@ -62,7 +62,7 @@ theorem exists_averagingProjector_bondProduct_eq_matchedClosure
 /-- A projected flat bond vector belongs to the actual commuting closure span. -/
 theorem averagingProjector_bondProduct_mem_matchedClosureSpan
     (Uh Uv : X → G →* Matrix V V ℂ)
-    (p : TorusBondLabels width height G) (hp : IsTorusBondFlat p) :
+    (p : TorusBondLabels width height G) (hp : IsTorusFlat p.1 (fun v ↦ (p.2 v)⁻¹)) :
     torusSitewiseAveragingProjector (torusMatchedLegRep Uh Uv)
         (torusRepresentationBondProduct Uh Uv p) ∈
       matchedCommutingClosureSpan Uh Uv (torusMatchedAveragingSites Uh Uv) := by
@@ -90,7 +90,7 @@ theorem fourTorusCutSpace_matchedAveraging_le_commutingClosureSpan
   apply Submodule.sum_mem
   intro p _
   rw [map_smul]
-  by_cases hp : IsTorusBondFlat p
+  by_cases hp : IsTorusFlat p.1 (fun v ↦ (p.2 v)⁻¹)
   · exact Submodule.smul_mem _ _
       (averagingProjector_bondProduct_mem_matchedClosureSpan Uh Uv p hp)
   · rw [torusBondCoefficientExtraction_eq_zero_of_mem_fourTorusCutSpace_not_flat Uh Uv hU p hp hψ,

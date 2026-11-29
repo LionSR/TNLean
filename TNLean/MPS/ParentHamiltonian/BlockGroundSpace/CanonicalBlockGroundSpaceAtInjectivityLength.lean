@@ -26,8 +26,8 @@ injectivity length plus one, as in the preceding intersection argument.
 
 It also contains the following results.
 
-* `MPTensor.CPSVCanonicalFormData.groundSpace_eq_iSup_representatives`,
-  `MPTensor.IsCPSVCanonicalForm.exists_bnt_hasParentHamiltonianGroundSpaceSpanning`:
+* `MPTensor.CanonicalFormData.groundSpace_eq_iSup_representatives`,
+  `MPTensor.IsCanonicalForm.exists_bnt_hasParentHamiltonianGroundSpaceSpanning`:
   original-lattice parent-Hamiltonian range for CPSV canonical form.
 -/
 
@@ -77,7 +77,7 @@ boundary explicitly and proves the inequality for its witness.  See
 
 ### Main result
 
-* `MPTensor.IsCPSVCanonicalForm.exists_bnt_hasParentHamiltonianGroundSpaceSpanning`
+* `MPTensor.IsCanonicalForm.exists_bnt_hasParentHamiltonianGroundSpaceSpanning`
 
 ### References
 
@@ -155,12 +155,12 @@ private theorem _root_.MPTensor.IsNormalTensor.exists_pgvwc07_unital_dualFixedPo
 
 omit [DecidableEq α] in
 /-- Blockwise pure gauges preserve a CPSV basis of normal tensors. -/
-private theorem IsCPSVBasisOfNormalTensors.of_family_gaugeEquiv
+private theorem IsBasisOfNormalTensors.of_family_gaugeEquiv
     {g : ℕ} {dim : Fin g → ℕ}
     {A : MPTensor α (Fin D)} {B C : (j : Fin g) → MPTensor α (Fin (dim j))}
-    (hBNT : IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩))
+    (hBNT : IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩))
     (hGauge : ∀ j, GaugeEquiv (B j) (C j)) :
-    IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, C j⟩) := by
+    IsBasisOfNormalTensors A (fun j => ⟨dim j, C j⟩) := by
   refine ⟨fun j => (hBNT.blocks_normal j).of_gaugeEquiv (hGauge j).symm, ?_, ?_⟩
   · intro N hN
     obtain ⟨c, hc⟩ := hBNT.spans_mpv N hN
@@ -224,8 +224,8 @@ the sum of the local spaces of its distinct normal representatives.
 This is the unblocked form of equation `II_CF1` and the BNT regrouping in
 equations `eq:II_ABasicTensors` and `decBSV`, arXiv:1606.00608, lines
 237--301. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_eq_iSup_representatives
-    {d : ℕ} {A : MPTensor α (Fin d)} (data : CPSVCanonicalFormData A)
+theorem _root_.MPTensor.CanonicalFormData.groundSpace_eq_iSup_representatives
+    {d : ℕ} {A : MPTensor α (Fin d)} (data : CanonicalFormData A)
     (ref : data.BNTRefinement) {L : ℕ} (hL : 0 < L) :
     groundSpace A L =
       ⨆ j : Fin data.phaseClasses.g,
@@ -287,8 +287,8 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_eq_iSup_representative
 omit [DecidableEq α] in
 /-- The local space of literal CPSV canonical-form data agrees with that of
 the direct sum of any pure gauges of its distinct representatives. -/
-private theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_eq_representativeGaugeSum
-    {d : ℕ} {A : MPTensor α (Fin d)} (data : CPSVCanonicalFormData A)
+private theorem _root_.MPTensor.CanonicalFormData.groundSpace_eq_representativeGaugeSum
+    {d : ℕ} {A : MPTensor α (Fin d)} (data : CanonicalFormData A)
     (ref : data.BNTRefinement)
     {C : (j : Fin data.phaseClasses.g) →
       MPTensor α (Fin (data.dim (data.representativeIndex j)))}
@@ -394,12 +394,12 @@ from source line 515 and therefore makes the local orthogonal-complement
 projector nonzero.  The conditions \(D>0\) and \(1<d\) record the positive
 bond-dimension and nontrivial physical-spin boundaries; Perron-gauge and
 short-ring data are derived internally. -/
-theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_hasParentHamiltonianGroundSpaceSpanning
+theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_hasParentHamiltonianGroundSpaceSpanning
     {A : MPTensor α (Fin D)} [NeZero D] (hd : 1 < Fintype.card α)
-    (hA : IsCPSVCanonicalForm A) :
+    (hA : IsCanonicalForm A) :
     ∃ g : ℕ, ∃ dim : Fin g → ℕ,
       ∃ B : (j : Fin g) → MPTensor α (Fin (dim j)), ∃ L : ℕ,
-        IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) ∧
+        IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) ∧
         0 < L ∧ D ^ 2 < Fintype.card α ^ L ∧ L ≤ 3 * D ^ 5 ∧
         HasParentHamiltonianGroundSpaceSpanning A L B := by
   classical
@@ -409,7 +409,7 @@ theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_hasParentHamiltonianGroun
     data.dim (data.representativeIndex j)
   let B : (j : Fin data.phaseClasses.g) → MPTensor α (Fin (dim j)) := fun j =>
     data.blocks (data.representativeIndex j)
-  have hBNT : IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) := by
+  have hBNT : IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) := by
     simpa [dim, B] using ref.representativesBNT
   have hDimSum : ∑ j, dim j ≤ D := by
     simpa [dim] using data.sum_representative_dim_le
@@ -425,7 +425,7 @@ theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_hasParentHamiltonianGroun
     ⟨(hBNT.blocks_dim_pos j).ne'⟩
   choose C Λ hGauge hΛ hUnital hDualFixed using fun j =>
     (hBNT.blocks_normal j).exists_pgvwc07_unital_dualFixedPoint_gauge
-  have hCBNT : IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, C j⟩) :=
+  have hCBNT : IsBasisOfNormalTensors A (fun j => ⟨dim j, C j⟩) :=
     hBNT.of_family_gaugeEquiv hGauge
   have hDimLe : ∀ j, dim j ≤ D := by
     intro j
@@ -597,8 +597,8 @@ omit [DecidableEq α] in
 including its repeated block copies and ambient reconstruction, is that of the
 unweighted block sum of its distinct normal representatives. Source: CPSV16,
 arXiv:1606.00608, equations `II_CF1` and `decBSV`. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_eq_toTensorFromBlocks_representatives
-    {A : MPTensor α (Fin D)} (data : CPSVCanonicalFormData A) {L : ℕ} (hL : 0 < L) :
+theorem _root_.MPTensor.CanonicalFormData.groundSpace_eq_toTensorFromBlocks_representatives
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {L : ℕ} (hL : 0 < L) :
     groundSpace A L = groundSpace
       (toTensorFromBlocks (fun _ ↦ 1)
         (fun j ↦ data.blocks (data.representativeIndex j))) L := by
@@ -613,8 +613,8 @@ variable [Nonempty α]
 the periodic ground space of its distinct normal representatives. The
 supplied simultaneous injectivity length is retained. Source: CPGSV21,
 arXiv:2011.12127, Section IV.C, lines 2114--2129. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.ker_parentHamiltonian_eq_of_wordTupleSpanTop
-    {A : MPTensor α (Fin D)} (data : CPSVCanonicalFormData A) {S L N : ℕ}
+theorem _root_.MPTensor.CanonicalFormData.ker_parentHamiltonian_eq_of_wordTupleSpanTop
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {S L N : ℕ}
     (hS : 0 < S)
     (hSpan : WordTupleSpanTop
       (fun j ↦ data.blocks (data.representativeIndex j)) S)
@@ -637,8 +637,8 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.ker_parentHamiltonian_eq_of_wordTu
 kernel for the original canonical tensor, including repeated copies.
 Source: CPGSV21, arXiv:2011.12127, parent interactions at lines 1995--2007
 and the block-injective closure theorem at lines 2126--2129. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.ker_sum_eq_of_wordTupleSpanTop
-    {A : MPTensor α (Fin D)} (data : CPSVCanonicalFormData A) {S L N : ℕ}
+theorem _root_.MPTensor.CanonicalFormData.ker_sum_eq_of_wordTupleSpanTop
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {S L N : ℕ}
     (hS : 0 < S)
     (hSpan : WordTupleSpanTop
       (fun j ↦ data.blocks (data.representativeIndex j)) S)
@@ -666,10 +666,10 @@ supplied simultaneous injectivity length gives the sharp periodic kernel
 identity, for all positive parent interactions with the prescribed kernels.
 Repeated copies in the original canonical form are retained in the original
 Hamiltonian. Source: CPGSV21, arXiv:2011.12127, Section IV.C, lines 2114--2129. -/
-theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_ker_sum_eq_of_wordTupleSpanTop
-    {A : MPTensor α (Fin D)} (hA : IsCPSVCanonicalForm A) :
+theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_ker_sum_eq_of_wordTupleSpanTop
+    {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) :
     ∃ (g : ℕ) (dim : Fin g → ℕ) (B : (j : Fin g) → MPTensor α (Fin (dim j))),
-      IsCPSVBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩) ∧
+      IsBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩) ∧
       ∀ {S L N : ℕ}, 0 < S → WordTupleSpanTop B S → ∀ (hSL : S + 1 ≤ L) (hLN : L ≤ N),
         haveI : NeZero N := ⟨by omega⟩;
         ∀ H : Fin N → EuclideanSpace ℂ (Fin N → α) →ₗ[ℂ] EuclideanSpace ℂ (Fin N → α),

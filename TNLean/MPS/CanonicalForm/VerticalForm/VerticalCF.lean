@@ -587,7 +587,7 @@ def IsVerticalCF (M : MPOTensor d D) : Prop :=
     (∀ α, 0 < mult α) ∧
       (∀ α k, (0 : ℂ) < ω α k) ∧
       U * Uᴴ = 1 ∧
-      MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor M) (fun α ↦ ⟨dim α, A α⟩) ∧
+      MPSTensor.IsBasisOfNormalTensors (verticalTensor M) (fun α ↦ ⟨dim α, A α⟩) ∧
       (∀ v : Fin D × Fin D,
         U * verticalTensor M v * Uᴴ = verticalAssembledTensor dim mult ω A v) ∧
       ∀ v : Fin D × Fin D,
@@ -636,6 +636,6 @@ theorem sameMPV₂Pos_toTensorFromBlocks_verticalAssembledTensor_of_equiv
 
 -- The BNT-refined implication `verticalCF_of_horizontalCF` is proved in
 -- `VerticalCanonicalForm.lean`; the literal CPSV implication is proved by
--- `verticalCF_of_cpsvCanonicalForm` in `CPSVVerticalCanonicalForm.lean`.
+-- `verticalCF_of_canonicalForm` in `CPSVVerticalCanonicalForm.lean`.
 
 end MPOTensor

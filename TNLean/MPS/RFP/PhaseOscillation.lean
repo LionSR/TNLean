@@ -159,8 +159,8 @@ private theorem primitiveCubeRoot_two_pow_not_tendsto (z : ℂ) :
 `primitiveCubeRoot`.
 
 Source: arXiv:1606.00608, equations `eq:II_ABasicTensors` and `II_CF1`, lines 219--246. -/
-noncomputable def cubePhaseCanonicalData : CPSVCanonicalFormData cubePhaseTensor :=
-  CPSVCanonicalFormData.ofBlocks
+noncomputable def cubePhaseCanonicalData : CanonicalFormData cubePhaseTensor :=
+  CanonicalFormData.ofBlocks
     (fun _ => by simp) cubePhaseWeight cubePhaseWeight_ne_zero (fun _ => scalarUnitTensor)
     (fun _ => scalarUnitTensor_isNormalTensor)
 
@@ -190,7 +190,7 @@ arXiv:1606.00608, Appendix B, lines 1211--1244.
 
 See `docs/paper-gaps/cpsv16_canonical_form_renormalization_flow_phase_gap.tex`. -/
 theorem cubePhaseTensor_not_tendsto_dyadic_transferMap :
-    IsCPSVCanonicalForm cubePhaseTensor ∧
+    IsCanonicalForm cubePhaseTensor ∧
       cubePhaseCanonicalData.IsWeightNormalized ∧
       ¬ (∃ E :
         Matrix (Fin (∑ k : Fin 2, cubePhaseBondDim k))
@@ -199,7 +199,7 @@ theorem cubePhaseTensor_not_tendsto_dyadic_transferMap :
             (Fin (∑ k : Fin 2, cubePhaseBondDim k)) ℂ,
         ∀ ρ, Tendsto (fun n : ℕ => (Kraus.transferMap cubePhaseTensor ^ (2 ^ n)) ρ)
           atTop (𝓝 (E ρ))) := by
-  refine ⟨cubePhaseCanonicalData.isCPSVCanonicalForm,
+  refine ⟨cubePhaseCanonicalData.isCanonicalForm,
     cubePhaseCanonicalData_isWeightNormalized, ?_⟩
   rintro ⟨E, hE⟩
   let row : Fin (∑ k : Fin 2, cubePhaseBondDim k) := finSigmaFinEquiv ⟨1, 0⟩

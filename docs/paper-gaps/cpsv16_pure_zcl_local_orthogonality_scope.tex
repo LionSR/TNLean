@@ -64,29 +64,10 @@ equations.\footnote{Local source:
 
 \section{Formal boundary}
 
-The formal development adopts a single-tensor local orthogonality
-convention:\footnote{Formal predicate: \leanid{MPSTensor.IsLocallyOrthogonal}.}
-\begin{align}
-    \mathrm{LO}_{\mathrm{single}}(A)
-        &\Longleftrightarrow \mathbb E_A^2=\mathbb E_A.
-    \label{eq:cpsv16_pure_zcl_local_orthogonality_scope_formal_local_orthogonality}
-\end{align}
-The corresponding single-tensor ZCL condition is then\footnote{Formal
-predicate: \leanid{MPSTensor.IsZCL}.}
-\begin{align}
-    \mathrm{ZCL}_{\mathrm{single}}(A)
-        &\Longleftrightarrow
-        (\mathbb E_A^2=\mathbb E_A)\wedge\mathrm{CID}(A).
-    \label{eq:cpsv16_pure_zcl_local_orthogonality_scope_formal_zcl}
-\end{align}
-The formal single-block equivalence therefore proves\footnote{Formal theorem:
-\leanid{MPSTensor.zcl_iff_idempotent_transfer}.}
-\begin{align}
-    (\mathbb E_A^2=\mathbb E_A)\wedge\mathrm{CID}(A)
-        &\Longleftrightarrow \mathbb E_A^2=\mathbb E_A.
-    \label{eq:cpsv16_pure_zcl_local_orthogonality_scope_single_block_equivalence}
-\end{align}
-The forward direction follows from
+On a single tensor, transfer-map idempotence\footnote{Formal predicate:
+\leanid{MPSTensor.IsTransferIdempotent}.} implies virtual-insertion correlator
+independence of distance\footnote{Formal theorem:
+\leanid{MPSTensor.IsTransferIdempotent.isVirtualCID}.} via
 \begin{align}
     \mathbb E_A^2=\mathbb E_A
         &\Longrightarrow \mathbb E_A^n=\mathbb E_A
@@ -94,21 +75,20 @@ The forward direction follows from
     \label{eq:cpsv16_pure_zcl_local_orthogonality_scope_positive_power_idempotence}\\
     \mathbb E_A^n=\mathbb E_A
         \quad\text{for every }n\geq 1
-        &\Longrightarrow \mathrm{CID}(A).
+        &\Longrightarrow \mathrm{CID}_{\mathrm{virtual}}(A).
     \label{eq:cpsv16_pure_zcl_local_orthogonality_scope_idempotence_implies_cid}
 \end{align}
-The reverse direction of
-Eq.~\ref{eq:cpsv16_pure_zcl_local_orthogonality_scope_single_block_equivalence}
-holds immediately because its left-hand side already contains transfer
-idempotence.
+Conversely, virtual-insertion CID together with a positive-definite fixed point
+gives transfer-map idempotence.\footnote{Formal theorem:
+\leanid{MPSTensor.isVirtualCID_implies_isTransferIdempotent}.}
 
-This result does not establish Theorem~\cpsvref{TheoremZCLPure} of
+This single-tensor implication does not establish Theorem~\cpsvref{TheoremZCLPure} of
 Ref.~\cite{Cirac2016MPDO_arXiv}, whose proof appears at source
 lines~1248--1268. That theorem combines unrestricted physical CID with the
 BNT-family equations in
 Eq.~\ref{eq:cpsv16_pure_zcl_local_orthogonality_scope_source_lo}.
 
-The source definitions now have distinct formal counterparts. Physical
+The source definitions have distinct formal counterparts. Physical
 CID\footnote{Formal predicate: \leanid{MPSTensor.IsPhysicalCID}.} quantifies
 over two nonempty physical blocks and arbitrary complementary gap lengths,
 including zero; it requires the two-region expectation value to remain invariant
@@ -118,9 +98,11 @@ conjunction of the BNT relation, unrestricted physical CID, and BNT local
 orthogonality. While these definitions encode the source CID property and
 Definition~3.6 of Ref.~\cite{Cirac2016MPDO_arXiv}, they do not
 yield the equivalence stated in Theorem~\cpsvref{TheoremZCLPure}. In particular,
-the idempotence equivalence\footnote{Formal theorem:
-\leanid{MPSTensor.zcl_iff_idempotent_transfer}.} applies only to the
-single-block and virtual-insertion predicates.
+the idempotence implication\footnote{Formal theorem:
+\leanid{MPSTensor.IsTransferIdempotent.isVirtualCID}.} applies only to the
+virtual-insertion predicate, and the BNT-level forward theorem is restricted to
+positive gaps.\footnote{Formal predicate:
+\leanid{MPSTensor.IsPositiveGapBNTZCL}.}
 
 \section{BNT predicates and the raw-weight obstruction}
 
@@ -240,7 +222,7 @@ forward implication of Theorem~\cpsvref{TheoremZCLPure} in
 Ref.~\cite{Cirac2016MPDO_arXiv}.
 
 The virtual-insertion CID predicate\footnote{Formal predicate:
-\leanid{MPSTensor.IsCID}.} quantifies directly over arbitrary virtual
+\leanid{MPSTensor.IsVirtualCID}.} quantifies directly over arbitrary virtual
 matrices $X,Y$. Its converse implication to idempotence is valid, but it
 imposes a condition stronger than physical CID. For the multiplicity-one,
 unit-weight direct sum, simultaneous block injectivity supplies the physical

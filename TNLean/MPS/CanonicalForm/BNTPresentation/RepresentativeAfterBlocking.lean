@@ -19,9 +19,9 @@ arXiv:1606.00608, lines 249--251.
 
 ## Main statements
 
-* `exists_leftCanonical_cpsvCanonicalFormData_after_blocking` retains the
+* `exists_leftCanonical_canonicalFormData_after_blocking` retains the
   displayed blocks and their left-canonical identities.
-* `exists_cpsvCanonicalForm_representative_after_blocking` gives, after a
+* `exists_canonicalForm_representative_after_blocking` gives, after a
   positive blocking length, a tensor in literal CPSV canonical form with the same
   positive-length MPV family as the blocked input tensor.
 * `MPSTensor.exists_block_normal_sectors`,
@@ -57,11 +57,11 @@ input tensor's original bond coordinates.
 
 Source: arXiv:1606.00608, lines 214--251, especially eqs. `II_Aiplusk1` and
 `II_CF1` and the proposition at lines 249--251. -/
-theorem exists_leftCanonical_cpsvCanonicalFormData_after_blocking
+theorem exists_leftCanonical_canonicalFormData_after_blocking
     (A : MPTensor α (Fin D)) :
     ∃ p : ℕ, 0 < p ∧
       ∃ D' : ℕ, ∃ B : MPTensor (Fin p → α) (Fin D'),
-        ∃ data : CPSVCanonicalFormData B,
+        ∃ data : CanonicalFormData B,
           (∀ j, IsLeftCanonical (data.blocks j)) ∧
           SameMPV₂Pos (Kraus.block A p) B := by
   have hRefl : SameMPV₂Pos A A := by
@@ -82,7 +82,7 @@ theorem exists_leftCanonical_cpsvCanonicalFormData_after_blocking
         (hLeftA k) (hPrimitiveA k) (hIrreducibleA k))
       (hLeftA k)
   exact ⟨p, hp, ∑ k : Fin rA, dimA k, B,
-    CPSVCanonicalFormData.ofBlocks hDimA μA hμA blocksA hNormalA, hLeftA, hABlocks⟩
+    CanonicalFormData.ofBlocks hDimA μA hμA blocksA hNormalA, hLeftA, hABlocks⟩
 
 /-- After a positive blocking length, every tensor has a possibly different
 representative in literal CPSV canonical form which generates the same
@@ -94,15 +94,15 @@ input tensor's original bond coordinates.
 
 Source: arXiv:1606.00608, lines 214--251, especially eqs. `II_Aiplusk1` and
 `II_CF1` and the proposition at lines 249--251. -/
-theorem exists_cpsvCanonicalForm_representative_after_blocking
+theorem exists_canonicalForm_representative_after_blocking
     (A : MPTensor α (Fin D)) :
     ∃ p : ℕ, 0 < p ∧
       ∃ D' : ℕ, ∃ B : MPTensor (Fin p → α) (Fin D'),
-        IsCPSVCanonicalForm B ∧
+        IsCanonicalForm B ∧
         SameMPV₂Pos (Kraus.block A p) B := by
   obtain ⟨p, hp, D', B, data, _, heq⟩ :=
-    exists_leftCanonical_cpsvCanonicalFormData_after_blocking A
-  exact ⟨p, hp, D', B, data.isCPSVCanonicalForm, heq⟩
+    exists_leftCanonical_canonicalFormData_after_blocking A
+  exact ⟨p, hp, D', B, data.isCanonicalForm, heq⟩
 
 end MPSTensor
 
@@ -148,7 +148,7 @@ theorem exists_block_normal_sectors (A : MPTensor α (Fin D)) :
       BlocksNotGaugePhaseEquiv P.basis := by
   classical
   obtain ⟨p, hp, D', B, data, hleft, hAB⟩ :=
-    exists_leftCanonical_cpsvCanonicalFormData_after_blocking A
+    exists_leftCanonical_canonicalFormData_after_blocking A
   -- The basis-of-normal-tensors refinement is stated on a numbered alphabet: number the
   -- blocked words, refine, and relabel back.
   let e := (Fintype.equivFin (Fin p → α)).symm

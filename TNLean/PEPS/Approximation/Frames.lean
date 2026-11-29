@@ -13,11 +13,9 @@ import TNLean.PEPS.Approximation.Frames.FrameRegisters
 import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
 import TNLean.PEPS.Approximation.Frames.RankOneBlocks
 import TNLean.PEPS.Approximation.Frames.SheetStack
-import TNLean.PEPS.Approximation.Frames.SheetStackChange
 import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 import TNLean.PEPS.Approximation.Frames.SheetStackRawInitial
 import TNLean.PEPS.Approximation.Frames.SheetStackReadoutCircuit
-import TNLean.PEPS.Approximation.Frames.SheetStackSourceBoundedChange
 import TNLean.PEPS.Approximation.Frames.TagRegisters
 import TNLean.PEPS.Approximation.Frames.TwoSheetExchange
 import TNLean.PEPS.Approximation.Frames.TwoSheetRegisters

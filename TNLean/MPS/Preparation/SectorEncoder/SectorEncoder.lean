@@ -369,9 +369,9 @@ namespace MPSTensor
 representatives has exactly the parent kernel. Its raw columns are the actual periodic
 representatives in the supplied data, and the encoder is their fixed polar factor. No separate
 gauge substitution or sector matching is used. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.range_sectorEncoder_eq_ker_parentHamiltonian
+theorem _root_.MPTensor.CanonicalFormData.range_sectorEncoder_eq_ker_parentHamiltonian
     {d D : ℕ} [NeZero d] [NeZero D] {A : MPSTensor d D}
-    (data : CPSVCanonicalFormData A) {L N : ℕ} (hL : 3 * D ^ 5 ≤ L) (hLN : L ≤ N) :
+    (data : CanonicalFormData A) {L N : ℕ} (hL : 3 * D ^ 5 ≤ L) (hLN : L ≤ N) :
     haveI : NeZero N := ⟨by
       obtain ⟨S, hS, hBound, -⟩ :=
         data.exists_positive_wordTupleSpanTop_succ_le_three_bondDim_pow_five

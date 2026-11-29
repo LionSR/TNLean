@@ -23,7 +23,7 @@ ring. The distinction is documented in
 
 ## Main result
 
-* `MPTensor.IsCPSVCanonicalForm.exists_bnt_blocked_hasNearestNeighborParentHamiltonian`
+* `MPTensor.IsCanonicalForm.exists_bnt_blocked_hasNearestNeighborParentHamiltonian`
 
 ## References
 
@@ -50,13 +50,13 @@ of the blocked ambient tensor, as required by Definition 3.9.
 This is the blocked-lattice statement in arXiv:1606.00608, line 527, using
 Proposition `propblockinj` (lines 342--345) and Definition 3.9
 (lines 511--525). -/
-theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_blocked_hasNearestNeighborParentHamiltonian
-    {A : MPSTensor d D} [NeZero D] (hA : IsCPSVCanonicalForm A) :
+theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_blocked_hasNearestNeighborParentHamiltonian
+    {A : MPSTensor d D} [NeZero D] (hA : IsCanonicalForm A) :
     ∃ g : ℕ, ∃ dim : Fin g → ℕ,
       ∃ B : (j : Fin g) → MPSTensor d (dim j),
-      IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) ∧
+      IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) ∧
       ∃ p, 0 < p ∧ p ≤ 3 * D ^ 5 ∧
-        IsCPSVBasisOfNormalTensors (Kraus.block A p)
+        IsBasisOfNormalTensors (Kraus.block A p)
           (fun j => ⟨dim j, Kraus.block (B j) p⟩) ∧
         HasParentHamiltonianGroundSpaceSpanning
           (Kraus.block A p) 2
@@ -67,7 +67,7 @@ theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_blocked_hasNearestNeighbo
     data.dim (data.representativeIndex j)
   let B : (j : Fin data.phaseClasses.g) → MPSTensor d (dim j) := fun j =>
     data.blocks (data.representativeIndex j)
-  have hBNT : IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) := by
+  have hBNT : IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) := by
     simpa [dim, B] using ref.representativesBNT
   obtain ⟨p, hp, hpBound, hSpan⟩ :=
     hBNT.exists_positive_wordTupleSpanTop_le_three_cap_pow_five

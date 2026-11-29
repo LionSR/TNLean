@@ -11,7 +11,7 @@ import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
 
 This file studies the diagonal embedding of a pure MPS tensor into the MPO
 formalism and compares doubled-index transfer-map idempotence with the usual
-pure-state `IsTransferIdempotent` and `IsZCL` conditions.
+pure-state `IsTransferIdempotent` condition.
 -/
 
 open MPTensor
@@ -83,18 +83,11 @@ original MPS transfer map. -/
   rw [MPOTensor.transferMap_apply, Kraus.transferMap_apply]
   simp [toMPOTensor]
 
-/-- For a pure MPS viewed as a diagonal MPO, doubled-index transfer-map
-idempotence is exactly the original pure-state transfer-map condition. -/
-theorem toMPOTensor_isZCL_iff_isTransferIdempotent (A : MPSTensor d D) :
-    MPOTensor.IsZCL A.toMPOTensor ↔ IsTransferIdempotent A := by
-  rw [MPOTensor.IsZCL, IsTransferIdempotent, toMPOTensor_transferMap]
-
-/-- For a pure MPS embedded as a diagonal MPO, doubled-index transfer-map
-idempotence reduces to the pure-state zero-correlation-length condition via
-`MPSTensor.zcl_iff_idempotent_transfer`. -/
-theorem toMPOTensor_isZCL_iff_mps_isZCL (A : MPSTensor d D) :
-    MPOTensor.IsZCL A.toMPOTensor ↔ MPSTensor.IsZCL A :=
-  (toMPOTensor_isZCL_iff_isTransferIdempotent A).trans
-    (zcl_iff_idempotent_transfer A).symm
+/-- For a pure MPS viewed as a diagonal MPO, transfer-map idempotence is
+exactly the original pure-state transfer-map idempotence. -/
+theorem isTransferIdempotent_toMPOTensor_iff (A : MPSTensor d D) :
+    IsTransferIdempotent A.toMPOTensor ↔ IsTransferIdempotent A := by
+  rw [IsTransferIdempotent, IsTransferIdempotent, ← MPOTensor.transferMap_eq_kraus_transferMap,
+    toMPOTensor_transferMap]
 
 end MPSTensor

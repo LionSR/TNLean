@@ -17,7 +17,7 @@ full-active-support condition when it holds for the original data.
 
 ## Main definitions
 
-* `MPSTensor.CPSVCanonicalFormIIData.physicalAdjointNormalizedFlattening`: transformed CFII data.
+* `MPSTensor.CanonicalFormIIData.physicalAdjointNormalizedFlattening`: transformed CFII data.
 
 ## References
 
@@ -47,7 +47,7 @@ theorem normalizedFlattening_physicalAdjointTensor (U : MPOTensor d D) :
 
 end MPOTensor
 
-namespace MPSTensor.CPSVCanonicalFormIIData
+namespace MPSTensor.CanonicalFormIIData
 
 variable {d D : ℕ} {U : MPOTensor d D}
 
@@ -62,8 +62,8 @@ lines 1054--1077. The normalization equations used here are the MPU context in
 arXiv:1703.09188, equation `Erightleft`, lines 271--281, and equation `eq:transfer-op`,
 lines 336--340. -/
 noncomputable def physicalAdjointNormalizedFlattening
-    (data : CPSVCanonicalFormIIData U.normalizedFlattening) :
-    CPSVCanonicalFormIIData (MPOTensor.physicalAdjointTensor U).normalizedFlattening where
+    (data : CanonicalFormIIData U.normalizedFlattening) :
+    CanonicalFormIIData (MPOTensor.physicalAdjointTensor U).normalizedFlattening where
   r := data.r
   dim := data.dim
   dim_pos := data.dim_pos
@@ -124,43 +124,43 @@ noncomputable def physicalAdjointNormalizedFlattening
 
 /-- The transported data have the same block count. -/
 @[simp] theorem physicalAdjointNormalizedFlattening_r
-    (data : CPSVCanonicalFormIIData U.normalizedFlattening) :
+    (data : CanonicalFormIIData U.normalizedFlattening) :
     data.physicalAdjointNormalizedFlattening.r = data.r := rfl
 
 /-- The transported data have the same block dimensions. -/
 @[simp] theorem physicalAdjointNormalizedFlattening_dim
-    (data : CPSVCanonicalFormIIData U.normalizedFlattening) :
+    (data : CanonicalFormIIData U.normalizedFlattening) :
     data.physicalAdjointNormalizedFlattening.dim = data.dim := rfl
 
 /-- The transported weights are the conjugates of the original weights. -/
 @[simp] theorem physicalAdjointNormalizedFlattening_weights
-    (data : CPSVCanonicalFormIIData U.normalizedFlattening) (k : Fin data.r) :
+    (data : CanonicalFormIIData U.normalizedFlattening) (k : Fin data.r) :
     data.physicalAdjointNormalizedFlattening.weights k = star (data.weights k) := rfl
 
 /-- The transported blocks are conjugated and then physically swapped. -/
 @[simp] theorem physicalAdjointNormalizedFlattening_blocks
-    (data : CPSVCanonicalFormIIData U.normalizedFlattening) (k : Fin data.r) :
+    (data : CanonicalFormIIData U.normalizedFlattening) (k : Fin data.r) :
     data.physicalAdjointNormalizedFlattening.blocks k =
       Kraus.reindexPhysical (Equiv.prodComm (Fin d) (Fin d))
         (MPSTensor.mapStar (data.blocks k)) := rfl
 
 /-- The transported ambient coisometry is the entrywise conjugate of the original one. -/
 @[simp] theorem physicalAdjointNormalizedFlattening_ambient_coisometry
-    (data : CPSVCanonicalFormIIData U.normalizedFlattening) :
+    (data : CanonicalFormIIData U.normalizedFlattening) :
     data.physicalAdjointNormalizedFlattening.ambient_coisometry =
       data.ambient_coisometry.map (starRingEnd ℂ) := rfl
 
 /-- Physical adjunction preserves full support of reduced CFII data. -/
 theorem hasFullSupport_physicalAdjointNormalizedFlattening
-    (data : CPSVCanonicalFormIIData U.normalizedFlattening)
-    (hfull : data.toCPSVCanonicalFormData.HasFullSupport) :
-    data.physicalAdjointNormalizedFlattening.toCPSVCanonicalFormData.HasFullSupport := by
+    (data : CanonicalFormIIData U.normalizedFlattening)
+    (hfull : data.toCanonicalFormData.HasFullSupport) :
+    data.physicalAdjointNormalizedFlattening.toCanonicalFormData.HasFullSupport := by
   change ∑ k, data.dim k = D
   exact hfull
 
-end MPSTensor.CPSVCanonicalFormIIData
+end MPSTensor.CanonicalFormIIData
 
-namespace MPSTensor.IsCPSVCanonicalFormII
+namespace MPSTensor.IsCanonicalFormII
 
 variable {d D : ℕ} {U : MPOTensor d D}
 
@@ -170,10 +170,10 @@ The literal canonical-form-II structure is from arXiv:1606.00608, Appendix A,
 lines 1054--1077. The normalization context is arXiv:1703.09188, equation `Erightleft`,
 lines 271--281, and equation `eq:transfer-op`, lines 336--340. -/
 theorem physicalAdjointNormalizedFlattening
-    (h : MPSTensor.IsCPSVCanonicalFormII U.normalizedFlattening) :
-    MPSTensor.IsCPSVCanonicalFormII
+    (h : MPSTensor.IsCanonicalFormII U.normalizedFlattening) :
+    MPSTensor.IsCanonicalFormII
       (MPOTensor.physicalAdjointTensor U).normalizedFlattening := by
   obtain ⟨data⟩ := h
   exact ⟨data.physicalAdjointNormalizedFlattening⟩
 
-end MPSTensor.IsCPSVCanonicalFormII
+end MPSTensor.IsCanonicalFormII

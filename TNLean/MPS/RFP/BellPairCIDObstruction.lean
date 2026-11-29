@@ -207,8 +207,8 @@ private lemma smulRight_comp_smulRight {M : Type*} [AddCommGroup M] [Module ℂ 
 (arXiv:1606.00608, Definition `defRFP`, lines 398--424). -/
 theorem bellPairChainTensor_isTransferIdempotent :
     IsTransferIdempotent bellPairChainTensor := by
-  unfold IsTransferIdempotent
-  rw [bellPairChainTensor_transferMap, smulRight_comp_smulRight, bell_trace_half_one,
+  rw [IsTransferIdempotent, IsIdempotentElem, Module.End.mul_eq_comp,
+    bellPairChainTensor_transferMap, smulRight_comp_smulRight, bell_trace_half_one,
     one_smul]
 
 /-! ### The two single-spin `Z` observables -/

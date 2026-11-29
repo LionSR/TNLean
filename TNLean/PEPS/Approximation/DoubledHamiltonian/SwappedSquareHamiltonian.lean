@@ -16,7 +16,6 @@ import QICLean.Spectral.Gap.DoubledSystemGap
 import TNLean.PEPS.Graph.Region.SquareLatticeEdgeCount
 import QICLean.Analysis.Norm.L2OpNormReindex
 import QICLean.ManyBody.Hamiltonian.RectangleInteraction
-import TNLean.PEPS.Tensor.SquareLattice.SquareGridContraction
 import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 import QICLean.ManyBody.Sites.ConfigurationMap
 
@@ -367,7 +366,7 @@ theorem _root_.ManyBody.SquareInteraction.exists_swapped_doubled_planeInteractio
     F * Matrix.reindex p p (Matrix.doubledHamiltonian (h.hermitianPart.term i)) * Fᴴ
   have hBsupport (i : SquareLatticeSiteOrEdge L L) : B i ∈
       ManyBody.supportedOperators (fun _ ↦ Fin (q * q))
-          (squareLatticeSiteOrEdgeSupport i : Finset (Vertex L)) := by
+          (squareLatticeSiteOrEdgeSupport i : Finset (SquareLatticeVertex L L)) := by
     -- in the paired coordinates `F` is the exchange on `R`, which keeps supports
     have hs := ManyBody.reindex_siteConfigurationEquiv_mem_supportedOperators (Equiv.refl _)
       (X' := fun _ ↦ Fin (q * q)) (fun _ ↦ finProdFinEquiv) (fun _ ↦ Iff.rfl)

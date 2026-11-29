@@ -18,7 +18,6 @@ import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteReducedClosure
 import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
 import TNLean.MPS.CanonicalForm.SimpleMPO.FourSiteSectorProjectors
 import TNLean.MPS.CanonicalForm.SimpleMPO.HorizontalBNT
-import TNLean.MPS.CanonicalForm.SimpleMPO.HorizontalCFMPVRepresentation
 import TNLean.MPS.CanonicalForm.SimpleMPO.InvariantProjection
 import TNLean.MPS.CanonicalForm.SimpleMPO.PeriodicExclusion
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction

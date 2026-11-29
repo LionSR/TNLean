@@ -40,12 +40,12 @@ eventual linear independence to the blocked alphabet.
 This is a derived transport lemma. Its source context is the blocking
 construction at arXiv:1606.00608, lines 227--231, and the basis-of-normal-
 tensors definition at lines 271--274. -/
-theorem IsCPSVBasisOfNormalTensors.block {α : Type*} [Fintype α]
+theorem IsBasisOfNormalTensors.block {α : Type*} [Fintype α]
     {g : ℕ} {dim : Fin g → ℕ}
     {A : MPTensor α (Fin D)} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
-    (hBNT : IsCPSVBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩))
+    (hBNT : IsBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩))
     {p : ℕ} (hp : 0 < p) :
-    IsCPSVBasisOfNormalTensors (Kraus.block A p)
+    IsBasisOfNormalTensors (Kraus.block A p)
       (fun j ↦ ⟨dim j, Kraus.block (B j) p⟩) := by
   classical
   refine
@@ -231,10 +231,10 @@ gauge-phase-equivalent duplicate representatives, the hypotheses of
 
 Source: arXiv:1606.00608, BNT definition at lines 271--274 and block
 injectivity at lines 317--345. -/
-theorem IsCPSVBasisOfNormalTensors.exists_positive_wordTupleSpanTop
+theorem IsBasisOfNormalTensors.exists_positive_wordTupleSpanTop
     {α : Type*} [Fintype α] {g : ℕ} {dim : Fin g → ℕ}
     {A : MPTensor α (Fin D)} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
-    (hBNT : IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩)) :
+    (hBNT : IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩)) :
     ∃ L : ℕ, 0 < L ∧ WordTupleSpanTop B L :=
   exists_positive_wordTupleSpanTop_of_isNormal hBNT.blocks_normal hBNT.blocks_dim_pos
     hBNT.blocks_not_gaugePhaseEquiv
@@ -272,10 +272,10 @@ an injective prefix with those selectors gives the simultaneous span at each lar
 
 Source: arXiv:1606.00608, lines 317--345, used in Appendix C.3, Lemma L,
 lines 1835--1858. -/
-theorem IsCPSVBasisOfNormalTensors.eventually_wordTupleSpanTop
+theorem IsBasisOfNormalTensors.eventually_wordTupleSpanTop
     {g : ℕ} {dim : Fin g → ℕ}
     {A : MPSTensor d D} {B : (j : Fin g) → MPSTensor d (dim j)}
-    (hBNT : IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩)) :
+    (hBNT : IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩)) :
     ∃ L₀ : ℕ, ∀ L ≥ L₀, WordTupleSpanTop B L := by
   obtain ⟨p, hp, hSpan⟩ := hBNT.exists_positive_wordTupleSpanTop
   have hSelectors : HasBlockSelectorWords B p :=
@@ -293,10 +293,10 @@ blocking the same number of sites.
 
 Source: arXiv:1606.00608, BNT definition at lines 271--274 and block
 injectivity at lines 317--345. -/
-theorem IsCPSVBasisOfNormalTensors.exists_blocked_wordTupleSpanTop_one
+theorem IsBasisOfNormalTensors.exists_blocked_wordTupleSpanTop_one
     {α : Type*} [Fintype α] {g : ℕ} {dim : Fin g → ℕ}
     {A : MPTensor α (Fin D)} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
-    (hBNT : IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩)) :
+    (hBNT : IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩)) :
     ∃ L : ℕ, 0 < L ∧
       WordTupleSpanTop (fun j => Kraus.block (B j) L) 1 := by
   obtain ⟨L, hL, hSpan⟩ := hBNT.exists_positive_wordTupleSpanTop

@@ -48,45 +48,28 @@ Only the total Hamiltonian must be Hermitian.\footnote{Source: \texttt{openai/ma
 \texttt{lean/OAI/MathematicalPhysics/PEPSFilters/Basic.lean}, lines 151--179;
 \texttt{EnergyOptimizer.lean}, \texttt{exists\_maximizer\_energy}, lines 62--109.}
 
-\section{The adapted original-grid comparison}
+\section{The canonical integer-domain coordinates}
 
-TNLean retains its existing square-grid state and regional-configuration
-coordinates and adapts the source's positive-filter definitions in its
-\texttt{Pinned} namespace. The adaptation preserves positive semidefiniteness,
-the real eigenvalue-power normalization, repeated region occurrences,
-ascending local action, and inverse-zero normalization. The local lift is
-identified with the existing tensor-factor lift entry by entry.
+TNLean formalizes this selection directly on the canonical integer square
+domain $\Lambda\subset\mathbb Z^2$, using QICLean's zero-floor feasible
+regional filters (\leanid{Entropy.IsFeasibleFilter}). The canonical site
+bijection $\sigma:V_L\to\Lambda$ induces a unitary configuration isometry $U$
+transporting the original square-grid Hamiltonian $H$ (via the Hermitian parts
+of its terms) to $\widetilde H = UHU^*$ and the ground vector $\Omega$ to
+$\widetilde\Omega = U\Omega$, while preserving the interaction bound $J$, the
+ground energy $E_0$, the full-system projector gap $\Delta$, and the
+once-counted edge-crossing count $|\partial_\Lambda D_j|$.
 
-At each positive weight, conjugating by the regional configuration permutation
-identifies admissible bundled filters with all floor-zero feasible canonical
-matrix families. Both matrix conversions are inverse. The canonical output
-is exactly $U\psi(F,\Omega)$ for the existing physical configuration isometry
-$U$, and the normalized output is exactly $U\phi(F,\Omega)$ even at zero
-output. A global maximum on either side therefore compares with every
-competitor on the other side, including singular matrices; it does not
-compare only a selected spectral subclass.\footnote{Declarations in
-\texttt{PinnedNestedFilterCoordinates.lean}:
-\leanid{TNLean.PEPS.Approximation.Pinned.NestedFilter.admissible_iff_feasible},
-\leanid{TNLean.PEPS.Approximation.Pinned.NestedFilter.canonicalMatrices_fromCanonical},
-\leanid{TNLean.PEPS.Approximation.Pinned.NestedFilter.fromCanonical_canonicalMatrices},
-\leanid{TNLean.PEPS.Approximation.Pinned.NestedFilter.rectangleAreaLawState_output},
-\leanid{TNLean.PEPS.Approximation.Pinned.NestedFilter.rectangleAreaLawState_normalizedOutput},
-\leanid{TNLean.PEPS.Approximation.Pinned.NestedFilter.isMaximizer_iff}.}
-These comparisons reuse QICLean's PSD trace-power characterization
-of~\cite{QICLean2026FilterFeasibility} and ordered-output transport
-of~\cite{QICLean2026FilterOutput}. They require no nesting, positive dimension,
-invertibility or nonzero-output assumption. Positive weights are needed only
-for the admissibility and maximum comparisons.
-
-Applying the canonical physical theorem once and pulling back its selected
-family gives a single adapted maximizing family with nonzero output, unit
-normalization and bounds~(\ref{eq:polypeps_square_zero_floor_energy_bound})
-and~(\ref{eq:polypeps_square_zero_floor_fidelity_bound}) for the original
-$H$, $\Omega$ and $\Delta$. The conversion does not choose another optimizer.
-The boundary count is exactly the original once-counted forward-edge count.
-No regional gap, factor loss or extra termwise Hermiticity premise is added.
-\footnote{Declaration:
-\leanid{ManyBody.SquareInteraction.exists_pinned_maximizer_energy_fidelity}.}
+Applying QICLean's zero-floor optimizer theorem of~\cite{QICLean2026ZeroFloorEnergy}
+together with the exact nearest-neighbor crossing sum gives a single feasible
+family $K$ maximizing $\|\psi(K')\|$ over all zero-floor feasible families,
+with nonzero output, unit normalization, and
+bounds~(\ref{eq:polypeps_square_zero_floor_energy_bound})
+and~(\ref{eq:polypeps_square_zero_floor_fidelity_bound}) for $\widetilde H$,
+$\widetilde\Omega$, and $\Delta$. No regional gap, factor loss, or extra
+termwise Hermiticity premise is added.\footnote{Declaration:
+\leanid{ManyBody.SquareInteraction.exists_zero_floor_maximizer_energy_fidelity}
+in \path{TNLean/PEPS/Approximation/GroundState/ZeroFloorOptimizer.lean}.}
 
 \section{The vacuous negative-bound case}
 
@@ -109,12 +92,11 @@ bound; no uniqueness assertion for nonpositive $\Delta$ is made.
 
 The restriction is one of setting, not of hypotheses. The source states its
 selection on the companion code's own filter, state and coordinate types.
-The Lean result states it on TNLean's square-grid coordinates and the adapted
-filter definitions of the second section, which are compared with the
-canonical families entry by entry. It does not assert the source's lemma on
-the companion code's types themselves. Within that setting the hypotheses are
-the source's: no hypothesis is added, and the cases $J<0$ and $q=0$ are
-covered as the previous section describes.
+The Lean result states it in TNLean's canonical integer-domain coordinates with
+QICLean's zero-floor feasible filters (\leanid{Entropy.IsFeasibleFilter}). It does not
+assert the source's lemma on the companion code's types themselves. Within that
+setting the hypotheses are the source's: no hypothesis is added, and the cases
+$J<0$ and $q=0$ are covered as the previous section describes.
 
 The result is a standalone adaptation of a lemma of the companion Lean code
 of~\cite{OpenAI2026PolynomialPEPS}. The proofs of the area law and of the

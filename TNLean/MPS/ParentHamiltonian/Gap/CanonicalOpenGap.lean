@@ -39,8 +39,8 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 on the open chain: it is the parent interaction of the block sum of the distinct normal
 representatives. Source: CPSV16, arXiv:1606.00608, equations `II_CF1`,
 `eq:II_ABasicTensors`, and `decBSV`. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.parentChainInteraction_eq_representatives
-    {A : MPTensor α (Fin D)} (data : CPSVCanonicalFormData A)
+theorem _root_.MPTensor.CanonicalFormData.parentChainInteraction_eq_representatives
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A)
     {R : ℕ} (hR : 0 < R) (N : ℕ) :
     parentChainInteraction A R N = parentChainInteraction
       (toTensorFromBlocks (fun _ ↦ 1)
@@ -56,8 +56,8 @@ gap at every range \(R\geq S+1\), for every chain length \(N\geq R\).
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2 and Section 6;
 CPGSV21, arXiv:2011.12127, Section IV.C, lines 2114--2129. -/
 theorem
-    _root_.MPTensor.CPSVCanonicalFormData.exists_hamiltonian_parentChainInteraction_gap_of_wordTupleSpanTop
-    {A : MPTensor α (Fin D)} (data : CPSVCanonicalFormData A) {S R : ℕ}
+    _root_.MPTensor.CanonicalFormData.exists_hamiltonian_parentChainInteraction_gap_of_wordTupleSpanTop
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {S R : ℕ}
     (hS : 0 < S)
     (hSpan : WordTupleSpanTop
       (fun j ↦ data.blocks (data.representativeIndex j)) S)
@@ -82,9 +82,9 @@ The simultaneous injectivity length is derived from the canonical data.
 Source: arXiv:1606.00608, lines 317--345; Nachtergaele,
 arXiv:cond-mat/9410110, Theorem 1.2 and Section 6. -/
 theorem
-    _root_.MPTensor.IsCPSVCanonicalForm.exists_parentChainInteraction_gap_of_three_bondDim_pow_five_le
+    _root_.MPTensor.IsCanonicalForm.exists_parentChainInteraction_gap_of_three_bondDim_pow_five_le
     [NeZero D]
-    {A : MPTensor α (Fin D)} (hA : IsCPSVCanonicalForm A) {R : ℕ}
+    {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) {R : ℕ}
     (hR : 3 * D ^ 5 ≤ R) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue
       (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) z →
@@ -99,10 +99,10 @@ theorem
 at every admissible supplied simultaneous injectivity range.
 Source: CPSV16, arXiv:1606.00608, equations `II_CF1` and `decBSV`;
 Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2 and Section 6. -/
-theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_open_gap_of_wordTupleSpanTop
-    {A : MPTensor α (Fin D)} (hA : IsCPSVCanonicalForm A) :
+theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_open_gap_of_wordTupleSpanTop
+    {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) :
     ∃ (g : ℕ) (dim : Fin g → ℕ) (B : (j : Fin g) → MPTensor α (Fin (dim j))),
-      IsCPSVBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩) ∧
+      IsBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩) ∧
       ∀ {S R : ℕ}, 0 < S → WordTupleSpanTop B S → S + 1 ≤ R →
         ∃ δ : ℝ, 0 < δ ∧ ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue
           (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) z →
@@ -120,8 +120,8 @@ interaction on the open chain of a canonical tensor is its full boundary-conditi
 including multiplicities and ambient reconstruction. Source: CPGSV21, arXiv:2011.12127,
 Section IV.C, lines 2114--2129; CPSV16, arXiv:1606.00608, equations `II_CF1` and `decBSV`. -/
 theorem
-    _root_.MPTensor.CPSVCanonicalFormData.ker_hamiltonian_parentChainInteraction_eq_of_wordTupleSpanTop
-    {A : MPTensor α (Fin D)} (data : CPSVCanonicalFormData A) {S R N : ℕ}
+    _root_.MPTensor.CanonicalFormData.ker_hamiltonian_parentChainInteraction_eq_of_wordTupleSpanTop
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {S R N : ℕ}
     (hS : 0 < S)
     (hSpan : WordTupleSpanTop
       (fun j ↦ data.blocks (data.representativeIndex j)) S)

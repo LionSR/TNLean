@@ -45,16 +45,16 @@ its retained coordinates are exactly the ambient direct-sum coordinates.
 one unit-weight copy of each distinct basis tensor. It does not reconstruct the
 raw weighted repeated-copy tensor of arXiv:1606.00608, eq. `II_CF1`; see
 `docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`. -/
-theorem isCPSVCanonicalForm_basisDirectSum
+theorem isCanonicalForm_basisDirectSum
     (hCF : IsLeftCanonicalBNTPresentation P) :
-    IsCPSVCanonicalForm (directSumTensor P.basis) := by
+    IsCanonicalForm (directSumTensor P.basis) := by
   let : ∀ j : Fin P.basisCount, NeZero (P.basisDim j) :=
     fun j ↦ ⟨(hCF.basis_dim_pos j).ne'⟩
   rw [← toTensorFromBlocks_one_eq_directSumTensor P.basis]
   exact
-    (CPSVCanonicalFormData.ofBlocks hCF.basis_dim_pos (fun _ ↦ 1) (fun _ ↦ one_ne_zero) P.basis
+    (CanonicalFormData.ofBlocks hCF.basis_dim_pos (fun _ ↦ 1) (fun _ ↦ one_ne_zero) P.basis
       (fun j ↦ isNormalTensor_of_isNormal_leftCanonical (P.basis j)
-        (hCF.basis_isNormal j) (hCF.basis_left_canonical j))).isCPSVCanonicalForm
+        (hCF.basis_isNormal j) (hCF.basis_left_canonical j))).isCanonicalForm
 
 /-- The distinct basis tensors of a BNT canonical form are a basis of normal
 tensors for their direct-sum tensor.
@@ -72,9 +72,9 @@ representative $A=\bigoplus_j A_j$ used in the proof of Theorem
 the direct sum of the distinct basis tensors with one unit-weight copy each.
 Repeated copies and raw sector weights remain outside this statement; see
 docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex. -/
-theorem isCPSVBasisOfNormalTensors_basisDirectSum
+theorem isBasisOfNormalTensors_basisDirectSum
     (hCF : IsLeftCanonicalBNTPresentation P) :
-    IsCPSVBasisOfNormalTensors (directSumTensor P.basis)
+    IsBasisOfNormalTensors (directSumTensor P.basis)
       (fun j => ⟨P.basisDim j, P.basis j⟩) := by
   let : ∀ j : Fin P.basisCount, NeZero (P.basisDim j) :=
     fun j ↦ ⟨(hCF.basis_dim_pos j).ne'⟩

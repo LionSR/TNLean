@@ -16,7 +16,7 @@ the length-three ring. These values contradict the marginal stability forced
 by the source-facing physical-trace predicate `MPOTensor.IsSourceZCL`.
 
 The predicate used here is explicitly distinct from the legacy doubled-index
-predicate `MPOTensor.IsZCL`. No conclusion about the legacy predicate is made.
+predicate `MPSTensor.IsTransferIdempotent`. No conclusion about the legacy predicate is made.
 The ambient conclusion is obtained by isometrically embedding the supported
 binary entry, not from a statement about entropy or the area law.
 
@@ -98,7 +98,7 @@ source-facing physical-trace zero-correlation-length relation
 `MPOTensor.IsSourceZCL`.
 
 This conclusion concerns `IsSourceZCL`, not the separate legacy doubled-index
-predicate `MPOTensor.IsZCL`. It follows because source ZCL would identify the
+predicate `MPSTensor.IsTransferIdempotent`. It follows because source ZCL would identify the
 two exact finite marginal entries above, but $14/41 \ne 5/14$. -/
 theorem M_not_isSourceZCL : ¬ M.IsSourceZCL := by
   intro hZCL
@@ -180,7 +180,7 @@ the source-facing physical-trace zero-correlation-length relation
 `MPOTensor.IsSourceZCL`.
 
 This conclusion concerns `IsSourceZCL`, not the separate legacy doubled-index
-predicate `MPOTensor.IsZCL`. It is witnessed by the two embedded supported
+predicate `MPSTensor.IsTransferIdempotent`. It is witnessed by the two embedded supported
 finite-marginal entries, without using entropy or area-law failure. -/
 theorem ambientM_not_isSourceZCL : ¬ ambientM.IsSourceZCL := by
   intro hZCL
