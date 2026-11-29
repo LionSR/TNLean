@@ -125,6 +125,7 @@ theorem blockedInteractionMatrix_posSemidef (h : Matrix (Fin R → α) (Fin R �
 
 variable [Nonempty α] [NeZero L]
 
+omit [Nonempty α] [NeZero L] in
 /-- The decoded coarse open sum is the sum over aligned coarse starts and
 all internal original starts; every pair of starts in the summation ranges
 gives a window of the original chain. Source: a regrouping identity for
