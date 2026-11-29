@@ -158,16 +158,11 @@ private theorem eventually_class_of_unital_sequence_supported_limit
       Nat.cofinite_eq_atTop] using (OnePoint.tendsto_coe_infty (X := ℕ))
   exact hTendsto.eventually hClass
 
-/-- A convergent sequence of unital tensors eventually has the base virtual class
-when its limiting periodic lines agree eventually with those of a unital
-injective reference. The limiting transfer spectral bound is supplied. The
-normality and the limiting virtual action are derived inside the argument;
-no continuity of virtual representatives is assumed. Source context:
-arXiv:1010.3732, Appendix C, lines 2653–2717. -/
-theorem eventually_cohomologousTo_of_tendsto_unital_periodic_lines
-    {G : Type} [Group G] {α : Type*} [Fintype α] [DecidableEq α] {D k E : ℕ} [NeZero D]
-    (A : MPTensor α (Fin D)) (hA : Kraus.IsInjective A) (hAU : Kraus.IsUnital A)
-    (B : ℕ → MPTensor α (Fin k)) (b : MPTensor α (Fin k))
+/-- The numbered-alphabet case of the theorem below. -/
+private theorem eventually_cohomologousTo_of_tendsto_unital_periodic_lines_fin
+    {G : Type} [Group G] {d D k E : ℕ} [NeZero D]
+    (A : MPSTensor d D) (hA : Kraus.IsInjective A) (hAU : Kraus.IsUnital A)
+    (B : ℕ → MPSTensor d k) (b : MPSTensor d k)
     (hB : Tendsto B atTop (𝓝 b)) (hBU : ∀ n, Kraus.IsUnital (B n))
     (hbU : Kraus.IsUnital b)
     (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap b) 1) = 1)
@@ -178,14 +173,14 @@ theorem eventually_cohomologousTo_of_tendsto_unital_periodic_lines
     (hτTrace : τ.trace = 1) (hτFix : Kraus.adjointMap b τ = τ)
     (K : Matrix (Fin k) (Fin E) ℂ) (hK : K.IsIsometry)
     (hSupport : K * Kᴴ = hτ.supportProj)
-    (C : MPTensor α (Fin E)) (hC : ∀ i, C i = Kᴴ * b i * K)
+    (C : MPSTensor d E) (hC : ∀ i, C i = Kᴴ * b i * K)
     (q : ℝ) (hq : 0 ≤ q) (hqOne : q < 1)
     (hSpecA : ∀ z ∈ spectrum ℂ (Kraus.transferMap A), z ≠ 1 → ‖z‖ ≤ q)
     (hSpecb : ∀ z ∈ spectrum ℂ (Kraus.transferMap b), z ≠ 1 → ‖z‖ ≤ q)
     (hSpan : ∀ᶠ N in atTop,
-      Submodule.span ℂ {(mpv A : (Fin N → α) → ℂ)} =
-        Submodule.span ℂ {(mpv b : (Fin N → α) → ℂ)})
-    (U : G →* Matrix.unitaryGroup α ℂ)
+      Submodule.span ℂ {(mpv A : (Fin N → Fin d) → ℂ)} =
+        Submodule.span ℂ {(mpv b : (Fin N → Fin d) → ℂ)})
+    (U : G →* Matrix.unitaryGroup Fin d ℂ)
     (ω : ℕ → ScalarCocycle G) (ω₀ : ScalarCocycle G)
     (ρ : ∀ n, ProjectiveRepresentation (D := k) (ω n))
     (ρ₀ : ProjectiveRepresentation (D := D) ω₀)
@@ -249,6 +244,90 @@ theorem eventually_cohomologousTo_of_tendsto_unital_periodic_lines
     B b hB hBU hbU σ hσ hσTrace hσFix τ hτ hτTrace hτFix K hK hSupport C hC hCInj
     ((finrank_adjointFixedSpace_eq_transferFixedSpace b).trans hDim)
     U ω ω₀ ρ ρLimit hρ hρLimit hCov hCovLimit
+
+/-- A convergent sequence of unital tensors eventually has the base virtual class
+when its limiting periodic lines agree eventually with those of a unital
+injective reference. The limiting transfer spectral bound is supplied. The
+normality and the limiting virtual action are derived inside the argument;
+no continuity of virtual representatives is assumed. Source context:
+arXiv:1010.3732, Appendix C, lines 2653–2717. -/
+theorem eventually_cohomologousTo_of_tendsto_unital_periodic_lines
+    {G : Type} [Group G] {α : Type*} [Fintype α] [DecidableEq α] {D k E : ℕ} [NeZero D]
+    (A : MPTensor α (Fin D)) (hA : Kraus.IsInjective A) (hAU : Kraus.IsUnital A)
+    (B : ℕ → MPTensor α (Fin k)) (b : MPTensor α (Fin k))
+    (hB : Tendsto B atTop (𝓝 b)) (hBU : ∀ n, Kraus.IsUnital (B n))
+    (hbU : Kraus.IsUnital b)
+    (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap b) 1) = 1)
+    (σ : ℕ → Matrix (Fin k) (Fin k) ℂ) (hσ : ∀ n, (σ n).PosDef)
+    (hσTrace : ∀ n, (σ n).trace = 1)
+    (hσFix : ∀ n, Kraus.adjointMap (B n) (σ n) = σ n)
+    (τ : Matrix (Fin k) (Fin k) ℂ) (hτ : τ.PosSemidef)
+    (hτTrace : τ.trace = 1) (hτFix : Kraus.adjointMap b τ = τ)
+    (K : Matrix (Fin k) (Fin E) ℂ) (hK : K.IsIsometry)
+    (hSupport : K * Kᴴ = hτ.supportProj)
+    (C : MPTensor α (Fin E)) (hC : ∀ i, C i = Kᴴ * b i * K)
+    (q : ℝ) (hq : 0 ≤ q) (hqOne : q < 1)
+    (hSpecA : ∀ z ∈ spectrum ℂ (Kraus.transferMap A), z ≠ 1 → ‖z‖ ≤ q)
+    (hSpecb : ∀ z ∈ spectrum ℂ (Kraus.transferMap b), z ≠ 1 → ‖z‖ ≤ q)
+    (hSpan : ∀ᶠ N in atTop,
+      Submodule.span ℂ {(mpv A : (Fin N → α) → ℂ)} =
+        Submodule.span ℂ {(mpv b : (Fin N → α) → ℂ)})
+    (U : G →* Matrix.unitaryGroup α ℂ)
+    (ω : ℕ → ScalarCocycle G) (ω₀ : ScalarCocycle G)
+    (ρ : ∀ n, ProjectiveRepresentation (D := k) (ω n))
+    (ρ₀ : ProjectiveRepresentation (D := D) ω₀)
+    (hρ : ∀ n g, ((ρ n).X g : Matrix (Fin k) (Fin k) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
+    (hρ₀ : ∀ g, (ρ₀.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
+    (hCov : ∀ n g, rotatePhysical (U g) (B n) = fun i =>
+      ((ρ n).X (g⁻¹) : Matrix (Fin k) (Fin k) ℂ) * B n i *
+        ((ρ n).X (g⁻¹) : Matrix (Fin k) (Fin k) ℂ)ᴴ)
+    (hCov₀ : ∀ g, rotatePhysical (U g) A = fun i =>
+      (ρ₀.X (g⁻¹) : Matrix (Fin D) (Fin D) ℂ) * A i *
+        (ρ₀.X (g⁻¹) : Matrix (Fin D) (Fin D) ℂ)ᴴ) :
+    ∀ᶠ n in atTop, groupCohomology.H2π (Rep.ofMulDistribMulAction G ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₂
+          (ScalarCocycle.isMulCocycle₂_of_projRep (ρ n) (by
+            apply Nat.pos_of_ne_zero
+            intro hk
+            subst k
+            simp only [Matrix.trace_fin_zero, zero_ne_one] at hτTrace))) =
+      groupCohomology.H2π (Rep.ofMulDistribMulAction G ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₂
+          (ScalarCocycle.isMulCocycle₂_of_projRep (ρ₀) (NeZero.pos D))) := by
+  classical
+  let e := Fintype.equivFin α
+  have hT : ∀ {m : ℕ} (X : MPTensor α (Fin m)),
+      Kraus.transferMap (Kraus.reindexPhysical e.symm X) = Kraus.transferMap X :=
+    fun X => Kraus.transferMap_reindexPhysical_equiv e.symm X
+  have hAdj : ∀ {m : ℕ} (X : MPTensor α (Fin m)) (Z : Matrix (Fin m) (Fin m) ℂ),
+      Kraus.adjointMap (Kraus.reindexPhysical e.symm X) Z = Kraus.adjointMap X Z :=
+    fun X Z => e.symm.sum_comp fun j => (X j)ᴴ * Z * X j
+  have hUnit : ∀ {m : ℕ} (X : MPTensor α (Fin m)), Kraus.IsUnital X →
+      Kraus.IsUnital (Kraus.reindexPhysical e.symm X) :=
+    fun X hX => (e.symm.sum_comp fun j => X j * (X j)ᴴ).trans hX
+  have hMpv : ∀ {m N : ℕ} (X : MPTensor α (Fin m)),
+      (mpv (Kraus.reindexPhysical e.symm X) : (Fin N → Fin (Fintype.card α)) → ℂ) =
+        LinearMap.funLeft ℂ ℂ (fun σ : Fin N → Fin (Fintype.card α) => e.symm ∘ σ) (mpv X) :=
+    fun X => funext fun σ => mpv_reindexPhysical _ X σ
+  refine eventually_cohomologousTo_of_tendsto_unital_periodic_lines_fin
+    (Kraus.reindexPhysical e.symm A) ?_ (hUnit A hAU)
+    (fun n => Kraus.reindexPhysical e.symm (B n)) (Kraus.reindexPhysical e.symm b)
+    (((continuous_pi fun i => continuous_apply (e.symm i)).tendsto b).comp hB)
+    (fun n => hUnit _ (hBU n)) (hUnit b hbU) (by rw [hT]; exact hDim)
+    σ hσ hσTrace (fun n => (hAdj _ _).trans (hσFix n)) τ hτ hτTrace
+    ((hAdj _ _).trans hτFix) K hK hSupport (Kraus.reindexPhysical e.symm C)
+    (fun i => hC (e.symm i)) q hq hqOne (by rw [hT]; exact hSpecA) (by rw [hT]; exact hSpecb)
+    ?_ (unitaryRepReindex e U) ω ω₀ ρ ρ₀ hρ hρ₀
+    (fun n g => rotatePhysical_reindexPhysical_unitaryRepReindex e U _ _ g (hCov n g))
+    (fun g => rotatePhysical_reindexPhysical_unitaryRepReindex e U _ _ g (hCov₀ g))
+  · unfold Kraus.IsInjective
+    rw [show Set.range (Kraus.reindexPhysical e.symm A) = Set.range A from
+      e.symm.surjective.range_comp _]
+    exact hA
+  · filter_upwards [hSpan] with N hN
+    have h := congrArg (fun S : Submodule ℂ ((Fin N → α) → ℂ) => S.map
+      (LinearMap.funLeft ℂ ℂ (fun σ : Fin N → Fin (Fintype.card α) => e.symm ∘ σ))) hN
+    simpa only [Submodule.map_span, Set.image_singleton, ← hMpv] using h
 
 end MPSTensor
 

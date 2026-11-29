@@ -575,7 +575,7 @@ the common injective length \(K^4\): products of length \(K^4\) span the full
 matrix algebra. Source: arXiv:1606.00608, lines 318–344, bounded common
 physical blocking; arXiv:0909.5347, Theorem 1. -/
 theorem _root_.MPTensor.IsNormalTensor.isNBlkInjective_of_bondDim_le
-    {K : ℕ} {A : MPSTensor d D} (hA : IsNormalTensor A) (hDK : D ≤ K) :
+    {α : Type*} [Fintype α] {K : ℕ} {A : MPTensor α (Fin D)} (hA : IsNormalTensor A) (hDK : D ≤ K) :
     Kraus.IsNBlkInjective A (K ^ 4) := by
   have : NeZero D := ⟨hA.bondDim_ne_zero⟩
   exact Kraus.isNBlkInjective_of_le (pow_pos (NeZero.pos D) 4)

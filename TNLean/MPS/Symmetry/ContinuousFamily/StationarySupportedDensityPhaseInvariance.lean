@@ -432,6 +432,34 @@ theorem eventually_cohomologousTo_of_continuous_unital_supported_family
     K hK hsupport A hA hUnitary U hCov t₀ ht₀ hInj
 
 
+/-- A unitary physical representation transported along an equivalence of
+alphabets, by simultaneous reindexing of rows and columns. -/
+def unitaryRepReindex {G α β : Type*} [Group G] [Fintype α] [DecidableEq α]
+    [Fintype β] [DecidableEq β] (e : α ≃ β) (U : G →* Matrix.unitaryGroup α ℂ) :
+    G →* Matrix.unitaryGroup β ℂ where
+  toFun g := ⟨Matrix.reindex e e (U g : Matrix α α ℂ),
+    Matrix.reindex_mem_unitaryGroup e _ (U g).2⟩
+  map_one' := by ext i j; simp [Matrix.one_apply, e.symm.injective.eq_iff]
+  map_mul' g h := by
+    ext1
+    simp [Matrix.reindex_apply, Matrix.submatrix_mul_equiv]
+
+/-- Exact virtual covariance under a unitary physical action survives
+reindexing the alphabet together with the action. -/
+theorem rotatePhysical_reindexPhysical_unitaryRepReindex {G α β : Type*} [Group G]
+    [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β] {m : ℕ} (e : α ≃ β)
+    (U : G →* Matrix.unitaryGroup α ℂ) (X : MPTensor α (Fin m))
+    (V : Matrix (Fin m) (Fin m) ℂ) (g : G)
+    (h : rotatePhysical (U g) X = fun i => V * X i * Vᴴ) :
+    rotatePhysical (unitaryRepReindex e U g) (Kraus.reindexPhysical e.symm X) =
+      fun i => V * Kraus.reindexPhysical e.symm X i * Vᴴ := by
+  funext i
+  have h' := congrFun h (e.symm i)
+  simp only [rotatePhysical_apply] at h' ⊢
+  change ∑ j, (U g : Matrix α α ℂ) (e.symm i) (e.symm j) • X (e.symm j) = V * X (e.symm i) * Vᴴ
+  rw [← h']
+  exact e.symm.sum_comp fun j => (U g : Matrix α α ℂ) (e.symm i) j • X j
+
 /-- The numbered-alphabet case of the theorem below. -/
 private theorem eventually_cohomologousTo_of_continuousAt_unital_supported_family_fin
     {T : Type*} [τ : TopologicalSpace T] {G : Type} [Group G] {d k : ℕ}
@@ -521,19 +549,13 @@ theorem eventually_cohomologousTo_of_continuousAt_unital_supported_family
   let e := Fintype.equivFin α
   have hAdj : ∀ t Z, Kraus.adjointMap (fun i => B t (e.symm i)) Z = Kraus.adjointMap (B t) Z :=
     fun t Z => e.symm.sum_comp fun j => (B t j)ᴴ * Z * B t j
-  let U' : G →* Matrix.unitaryGroup (Fin (Fintype.card α)) ℂ :=
-    { toFun := fun g => ⟨Matrix.reindex e e (U g : Matrix α α ℂ),
-        Matrix.reindex_mem_unitaryGroup e _ (U g).2⟩
-      map_one' := by ext i j; simp [Matrix.one_apply, e.symm.injective.eq_iff]
-      map_mul' := fun g h => by
-        ext1
-        simp [Matrix.reindex_apply, Matrix.submatrix_mul_equiv] }
   refine eventually_cohomologousTo_of_continuousAt_unital_supported_family_fin D ω ρ
     (fun t i => B t (e.symm i)) t₀
     (continuousAt_pi.mpr fun i => (continuous_apply (e.symm i)).continuousAt.comp hB)
     (fun t => (e.symm.sum_comp fun j => B t j * (B t j)ᴴ).trans (hUnital t)) σ hσ htrace
     (fun t => (hAdj t (σ t)).trans (hfix t)) K hK hsupport (fun t i => A t (e.symm i))
-    (fun t i => hA t (e.symm i)) hUnitary U' (fun t g => ?_)
+    (fun t i => hA t (e.symm i)) hUnitary (unitaryRepReindex e U)
+    (fun t g => rotatePhysical_reindexPhysical_unitaryRepReindex e U _ _ g (hCov t g))
     (by rw [show Kraus.adjointMapLM (fun i => B t₀ (e.symm i)) = Kraus.adjointMapLM (B t₀) from
       LinearMap.ext (hAdj t₀)]; exact hdim)
     (by
@@ -541,12 +563,6 @@ theorem eventually_cohomologousTo_of_continuousAt_unital_supported_family
       rw [show Set.range (fun i => A t₀ (e.symm i)) = Set.range (A t₀) from
         e.symm.surjective.range_comp _]
       exact hInj)
-  funext i
-  have h := congrFun (hCov t g) (e.symm i)
-  simp only [rotatePhysical_apply] at h ⊢
-  rw [← h]
-  change ∑ j, (U g : Matrix α α ℂ) (e.symm i) (e.symm j) • A t (e.symm j) = _
-  exact e.symm.sum_comp fun j => (U g : Matrix α α ℂ) (e.symm i) j • A t j
 
 end MPSTensor
 

@@ -66,16 +66,16 @@ private theorem span_singleton_eq_of_tendsto
 /-- Nonzero limiting periodic vectors retain equality of their lines. The
 nonvanishing requirement excludes collapse of a line to the zero vector. -/
 theorem MPSTensor.mpv_span_eq_of_tendsto
-    {X : Type*} {l : Filter X} [NeBot l] {d D E N : ℕ}
-    (A : X → MPSTensor d D) (B : X → MPSTensor d E)
-    (a : MPSTensor d D) (b : MPSTensor d E)
+    {X : Type*} {l : Filter X} [NeBot l] {α : Type*} [Finite α] {D E N : ℕ}
+    (A : X → MPTensor α (Fin D)) (B : X → MPTensor α (Fin E))
+    (a : MPTensor α (Fin D)) (b : MPTensor α (Fin E))
     (hA : Tendsto A l (𝓝 a)) (hB : Tendsto B l (𝓝 b))
-    (hRay : ∀ᶠ x in l, Submodule.span ℂ {(mpv (A x) : (Fin N → Fin d) → ℂ)} =
-      Submodule.span ℂ {(mpv (B x) : (Fin N → Fin d) → ℂ)})
-    (ha : (mpv a : (Fin N → Fin d) → ℂ) ≠ 0)
-    (hb : (mpv b : (Fin N → Fin d) → ℂ) ≠ 0) :
-    Submodule.span ℂ {(mpv a : (Fin N → Fin d) → ℂ)} =
-      Submodule.span ℂ {(mpv b : (Fin N → Fin d) → ℂ)} := by
+    (hRay : ∀ᶠ x in l, Submodule.span ℂ {(mpv (A x) : (Fin N → α) → ℂ)} =
+      Submodule.span ℂ {(mpv (B x) : (Fin N → α) → ℂ)})
+    (ha : (mpv a : (Fin N → α) → ℂ) ≠ 0)
+    (hb : (mpv b : (Fin N → α) → ℂ) ≠ 0) :
+    Submodule.span ℂ {(mpv a : (Fin N → α) → ℂ)} =
+      Submodule.span ℂ {(mpv b : (Fin N → α) → ℂ)} := by
   apply span_singleton_eq_of_tendsto _ _ _ _ ?_ ?_ hRay ha hb
   · apply tendsto_pi_nhds.mpr
     intro σ

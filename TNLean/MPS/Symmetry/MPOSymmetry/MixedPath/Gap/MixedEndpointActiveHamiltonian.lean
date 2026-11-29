@@ -529,7 +529,7 @@ theorem mem_ker_mixedEndpointActiveLocalInteraction_iff_fibers
       (mixedEndpointActiveLinearIsometry D₀ D₁ N v) = 0 ↔ _
   simp_rw [← mem_ker_insertedParentInteraction_iff,
     ← toEuclideanLin_mixedEndpointParentInteraction A₀ A₁ 0]
-  let e := cyclicActiveBlockConfigEquiv ((D₀ + D₁) * (D₀ + D₁)) 2 (by omega) i.1
+  let e := cyclicActiveBlockConfigEquiv (α := Fin ((D₀ + D₁) * (D₀ + D₁))) 2 (by omega) i.1
   constructor
   · intro hv s
     apply PiLp.ext
