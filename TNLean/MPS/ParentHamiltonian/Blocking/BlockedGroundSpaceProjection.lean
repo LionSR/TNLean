@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
 import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
 import TNLean.QCA.State.BlockingStateTransport
@@ -62,17 +63,37 @@ theorem groundSpaceProjectionMatrix_blockTensor_reindex
         ((groundSpace B n).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).starProjection)
     simpa only [groundSpaceProjectionMatrix, Matrix.toEuclideanCLM_toLp,
       Matrix.mulVec_single_one, Matrix.col_apply] using h
+  let e := Kraus.decodeBlockEquiv d L
   change groundSpaceProjectionMatrix (𝔅[A, L]) N
     ((Kraus.blockedConfigEquiv d N L).symm σ) ((Kraus.blockedConfigEquiv d N L).symm τ) =
       groundSpaceProjectionMatrix A (N * L) σ τ
-  rw [hcol, hcol, starProjection_map_groundSpace_blockTensor_map_apply]
+  have hdec : ∀ ρ : Fin (N * L) → Fin d,
+      (fun i => e ((Kraus.blockedConfigEquiv d N L).symm ρ i)) =
+        (Kraus.blockConfigEquiv (Fin d) N L).symm ρ := by
+    intro ρ
+    funext i
+    simp [Kraus.blockedConfigEquiv, e]
+  have hU : (physicalReindexLinearIsometryEquiv e N).symm
+      (toLp 2 (Pi.single ((Kraus.blockedConfigEquiv d N L).symm τ) 1)) =
+      toLp 2 (Pi.single ((Kraus.blockConfigEquiv (Fin d) N L).symm τ) 1) := by
+    apply (physicalReindexLinearIsometryEquiv e N).injective
+    rw [LinearIsometryEquiv.apply_symm_apply]
+    ext ν
+    rw [physicalReindexLinearIsometryEquiv_apply_apply]
+    simp only [PiLp.toLp_apply, Pi.single_apply, ← hdec τ]
+    refine if_congr ⟨fun h => by rw [h], fun h => ?_⟩ rfl rfl
+    funext i
+    exact e.injective (congrFun h i)
   have hsingle : (blockedConfigLinearIsometryEquiv (α := Fin d) N L).symm
       (toLp 2 (Pi.single τ 1)) =
-      toLp 2 (Pi.single ((Kraus.blockedConfigEquiv d N L).symm τ) 1) := by
+      toLp 2 (Pi.single ((Kraus.blockConfigEquiv (Fin d) N L).symm τ) 1) := by
     ext ν
     simp only [blockedConfigLinearIsometryEquiv_symm_apply_apply,
       Pi.single_apply, ← Equiv.eq_symm_apply]
-  rw [hsingle, blockedConfigLinearIsometryEquiv_apply_apply]
+  rw [hcol, hcol, map_groundSpace_reindexPhysical_equiv, Submodule.starProjection_map_apply,
+    physicalReindexLinearIsometryEquiv_apply_apply, hU, hdec,
+    starProjection_map_groundSpace_blockTensor_map_apply, hsingle,
+    blockedConfigLinearIsometryEquiv_apply_apply]
 
 variable [NeZero d]
 
