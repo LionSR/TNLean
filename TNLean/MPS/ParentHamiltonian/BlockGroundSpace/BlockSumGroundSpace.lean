@@ -27,10 +27,11 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*}
+variable {α : Type*} [Fintype α] [DecidableEq α]
 
 namespace BlockSumGroundSpace
 
+omit [DecidableEq α] [Fintype α] in
 /-- The boundary parametrization of a block-diagonal tensor is the sum of the block
 boundary parametrizations applied to the diagonal boundary blocks. -/
 theorem groundSpaceMap_toTensorFromBlocks_eq_sum_diagonalBlock
@@ -47,6 +48,7 @@ theorem groundSpaceMap_toTensorFromBlocks_eq_sum_diagonalBlock
   intro j _
   rw [List.length_ofFn, Matrix.smul_mul, Matrix.mul_smul]
 
+omit [DecidableEq α] [Fintype α] in
 /-- The boundary parametrization of a block-diagonal tensor on a block-diagonal
 boundary condition is the sum of the corresponding block boundary
 parametrizations:
@@ -74,6 +76,7 @@ theorem groundSpaceMap_toTensorFromBlocks_eq_sum_blockDiagonal [Finite α]
   ext a b
   simp [Matrix.finSigmaDiagonalBlock]
 
+omit [DecidableEq α] [Fintype α] in
 /-- A vector in the sum of the open-boundary block spaces has one
 block-diagonal boundary matrix for the weighted direct-sum tensor. The
 component represented by each diagonal block remains in its corresponding

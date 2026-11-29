@@ -59,12 +59,13 @@ open Matrix
 
 namespace MPSTensor
 
-variable {α : Type*} {D : ℕ}
+variable {α : Type*} [Fintype α] {D : ℕ}
 
 section Telescope
 
 variable {m : ℕ} [NeZero m]
 
+omit [Fintype α] in
 /-- The paper-oriented cyclic shift transports an entire word from its starting
 projector to its ending projector.
 Source: arXiv:1708.00029, `eq:Aoffdiag` iterated over a word. -/
@@ -90,6 +91,7 @@ theorem projector_mul_evalWord_eq_evalWord_mul_projector
         rw [add_nsmul, one_nsmul]
       rw [Matrix.mul_assoc, hindex']
 
+omit [Fintype α] in
 /-- **Telescoping of a one-site corner-transition product into a conjugated word.**
 
 Under the *paper* off-diagonal convention `P k * A i = A i * P (k + 1)`
@@ -132,6 +134,7 @@ theorem cornerProd_eq_conj_evalWord [Finite α]
       _ = P u * (A i * Kraus.evalWord A w) * P (u + (i :: w).length • (1 : Fin m)) := by
             rw [hlen, Matrix.mul_assoc (P u) (A i) (Kraus.evalWord A w)]
 
+omit [Fintype α] in
 /-- **Diagonal-corner collapse for a period-aligned word.**
 
 If the word length is a multiple of the period (`w.length • 1 = 0` in `Fin m`),
@@ -146,6 +149,7 @@ theorem cornerProd_eq_diagCorner_of_length_smul_eq_zero [Finite α]
   have : Fintype α := Fintype.ofFinite α
   rw [cornerProd_eq_conj_evalWord P A hproj hshift u w, hlen, add_zero]
 
+omit [Fintype α] in
 /-- **Single blocked letter as a diagonal corner** (arXiv:1708.00029, eq:Cu).
 
 For one blocked letter `I : Fin m → α` (a word of length exactly the period
