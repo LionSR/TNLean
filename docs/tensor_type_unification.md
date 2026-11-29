@@ -36,6 +36,16 @@ basis of normal tensors stay at `Fin d`. T.1c also leaves the consuming definiti
 heads, and the lemmas about the restated heads that are still stated at `Fin d`. T.2a can start
 for the consumers of the restated heads; T.2c, T.3 and T.4 remain.
 
+Progress, 2026-11-29. T.2a, T.2b and T.2c are done. The vertical tensor of an operator tensor
+`M : MPOTensor d D` is `verticalTensor M : MPOTensor D d`, with letters indexed by bond pairs
+`Fin D × Fin D`, and the vertical blocks are operator tensors; `verticalBNTMPO` is deleted.
+`MPVSpace`, `mpvState`, the basis of normal tensors, the phase classes and the projector-closure
+lemmas of `NormalBlocks` are stated over an alphabet type. `toMPSTensor` is deleted together with
+its bridge layer (`PairAlphabetBridge` and the doubled-index lemmas of `Operator/Defs`,
+`OperatorProduct` and `OperatorFromWordTrace`); the word-trace lemmas live in
+`Operator/PairAlphabet` on words over the pair alphabet. The numbered MPO blocking
+(`MPOTensor.blockTensor` on `Fin (blockPhysDim d L)`) remains for T.3.
+
 All counts were measured by the scripts listed in §6 on TNLean `e8f8dd3202` (5,417 modules
 outside `Archive/`) and QICLean `80e0a1782` (1,874 modules). Comments and docstrings are
 stripped before counting, so a name mentioned only in prose is not a use.

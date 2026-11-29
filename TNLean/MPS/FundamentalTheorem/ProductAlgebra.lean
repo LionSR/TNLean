@@ -345,16 +345,18 @@ section Equivalence
 
 variable {r : ℕ} {dim : Fin r → ℕ}
 
+omit [Fintype α] in
 /-- **Per-block SameMPV ↔ per-block GaugeEquiv**, under per-block injectivity.
 
 This is the clean reformulation obtained by applying the single-block Fundamental Theorem to
 each block:
 the hypothesis that each block `A_k` generates the same MPV family as `B_k` is equivalent to
 the conclusion that they are related by per-block gauge transforms. -/
-lemma perBlock_sameMPV_iff_gaugeEquiv
+lemma perBlock_sameMPV_iff_gaugeEquiv [Finite α]
     (A B : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hA : ∀ k, Kraus.IsInjective (A k)) :
     (∀ k, SameMPV (A k) (B k)) ↔ (∀ k, GaugeEquiv (A k) (B k)) :=
+  have := Fintype.ofFinite α
   ⟨fun hSame k => fundamentalTheorem_singleBlock (hA k) (hSame k),
    fun hGauge k => (hGauge k).sameMPV⟩
 
