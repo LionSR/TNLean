@@ -1160,8 +1160,8 @@ candidates are listed.
   boundary onto one factor with `← Matrix.mul_kronecker_mul` and
   `Matrix.one_mul`/`Matrix.mul_one`.
 - **Seen:** fifteen occurrences across four files: `MPTensor.IsReduction.mulTensor_kronId`,
-  `mulTensor_idKron`, `kronId_mul_evalWord_toMPSTensor_mulTensor_ofFn`,
-  `idKron_mul_evalWord_toMPSTensor_mulTensor_ofFn` and
+  `mulTensor_idKron`, `kronId_mul_kraus_evalWord_mulTensor_ofFn`,
+  `idKron_mul_kraus_evalWord_mulTensor_ofFn` and
   `MPOTensor.mulTensor_mul_kronId_of_intertwine`
   (`TNLean/MPS/Operator/ReductionComposition.lean`); `MPTensor.IsReduction.actTensor_idKron`,
   `actTensor_kronId`, `MPOTensor.actTensor_mul_kronId_of_intertwine`,
@@ -2349,12 +2349,12 @@ three-plaquette output measurement, and the routed reunion measurement.
   ```lean
   rw [← MPOTensor.mpo_mulTensor]
   ext σ τ
-  have hw : (List.ofFn fun k => finProdFinEquiv (σ k, τ k)) ≠ [] := by
+  have hw : (List.ofFn fun k => (σ k, τ k)) ≠ [] := by
     simp only [ne_eq, List.ofFn_eq_nil_iff]
     omega
-  have h := ‹trace identity› (List.ofFn fun k => finProdFinEquiv (σ k, τ k)) hw
+  have h := ‹trace identity› (List.ofFn fun k => (σ k, τ k)) hw
   unfold ‹stack› ‹targets› at h
-  rw [MPOTensor.evalWord_toMPSTensor_pairConfig, ...] at h
+  rw [MPOTensor.kraus_evalWord_ofFn_pair, ...] at h
   simpa [MPOTensor.mpoMatrixEntry] using h
   ```
 - **Seen:** six occurrences across four files (2026-09-17): `fibonacci_fusion_rule` in
@@ -2645,10 +2645,9 @@ three-plaquette output measurement, and the routed reunion measurement.
 - **Pattern:**
   ```lean
   rw [MPOTensor.mpo_apply, MPOTensor.mpoMatrixEntry, MPOTensor.evalWord_ofFn]
-  have h := MPSTensor.trace_evalWord_eq_sum_cyclic M.toMPSTensor
-    (fun n ↦ finProdFinEquiv (s n, t n))
+  have h := MPSTensor.trace_evalWord_eq_sum_cyclic M (fun n ↦ (s n, t n))
   rw [MPSTensor.evalWord_ofFn_eq_prod] at h
-  have h' : ... := by simpa only [MPOTensor.toMPSTensor, ...] using h
+  have h' : ... := by simpa only [...] using h
   rw [h', Fintype.sum_eq_single g0]
   ...
   · intro g hg
@@ -5388,11 +5387,11 @@ spectral split → block extraction → MPV calculation → strict bounds
   `TNLean/MPS/Tensor/Reduction/Reduction.lean`, taking `V * W = 1`, per-letter
   compression, and the two-letter reinsertion identity.
 
-### periodic vector of a doubled-index view at an arbitrary pair letter — candidate
-- **Pattern:** rewrite a periodic vector of `MPOTensor.toMPSTensor` at an arbitrary
-  configuration of the pair alphabet into a matrix entry of the periodic operator, by first
-  proving `(fun n => finProdFinEquiv ((ρ n).divNat, (ρ n).modNat)) = ρ` and then rewriting with
-  `MPSTensor.mpv_toMPSTensor_pairConfig`.
+### periodic vector of an operator tensor at an arbitrary pair letter — promoted
+- **Pattern:** rewrite a periodic vector of an operator tensor at an arbitrary configuration of
+  the pair alphabet into a matrix entry of its periodic operator (formerly through the
+  doubled-index view, by proving `(fun n => finProdFinEquiv ((ρ n).divNat, (ρ n).modNat)) = ρ`
+  first).
 - **Seen:** `MPOTensor.GroupFamily.IsRepresentation.sameMPV₂Pos_mulTensor` in
   `TNLean/MPS/CanonicalForm/SimpleMPU/GroupRepresentation.lean`, `TNLean/MPS/MPU/Representation/DaggerInverseGauge.lean`,
   `TNLean/MPS/MPU/CanonicalForm/ReducedCanonicalRepresentative.lean`,
@@ -5400,9 +5399,7 @@ spectral split → block extraction → MPV calculation → strict bounds
   `TNLean/MPS/CanonicalForm/SimpleMPO/BNTLayerOrthogonality.lean`,
   `TNLean/MPS/MPDO/CommutingForm/FixedBondProductTensor.lean` (recorded 2026-09-17).
 - **Abstraction:** `MPOTensor.mpv_eq_mpo` in `TNLean/MPS/Operator/PairAlphabet.lean`, which
-  states the identity on the pair alphabet itself; at a doubled-index site, rewrite first with
-  `MPOTensor.mpv_toMPSTensor_eq`. The earlier `MPOTensor.mpv_toMPSTensor` was removed with the
-  pair-alphabet restatement.
+  states the identity on the pair alphabet itself; the doubled-index view is deleted.
 
 ### canonical form of normalized one-dimensional blocks — candidate
 - **Pattern:** certify `IsLeftCanonicalBNTPresentation` for a `SectorDecomposition` whose blocks are

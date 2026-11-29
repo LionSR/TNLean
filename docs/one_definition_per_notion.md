@@ -321,7 +321,7 @@ MPUCanonicalForm.lean:235). No theorem relates `PGVWC07CanonicalFormData` and
 | `BlocksNotGaugePhaseEquiv` | survivor |
 | `MPUCanonicalFormData` / `IsMPUCanonicalForm` / `IsMPUCanonicalBlock` | different notion (irreducible, possibly periodic blocks, full support); the name names a source, not the difference (D6) |
 | `PGVWC07CanonicalFormData` / `IsPGVWC07CanonicalForm` | different notion: gauge-fixed form of the previous one with real weights (D6) |
-| MPDO predicates | different notions (statements about an MPO and its doubled tensor, with MPDO conditions); outside this family, but they consume it: `IsVerticalCF` contains `IsBNT` (S2 changes it to the survivor; its suppliers already hold the survivor), `IsHorizontalCF`, `IsSimpleCanonicalForm` and `HasHorizontalCFMPVRepresentation` contain `IsLeftCanonicalBNTPresentation` and lose the line-246 weight fields with S4. `HasHorizontalCFMPVRepresentation M` is then equivalent with no hypothesis to `∃ P, IsBNTSectorPresentation M.toMPSTensor P` (by the left-canonical gauge lemma in New.lean) and should be deleted by the MPDO change |
+| MPDO predicates | different notions (statements about an MPO and its doubled tensor, with MPDO conditions); outside this family, but they consume it: `IsVerticalCF` contains `IsBNT` (S2 changes it to the survivor; its suppliers already hold the survivor), `IsHorizontalCF`, `IsSimpleCanonicalForm` and `HasHorizontalCFMPVRepresentation` contain `IsLeftCanonicalBNTPresentation` and lose the line-246 weight fields with S4. `HasHorizontalCFMPVRepresentation M` is then equivalent with no hypothesis to `∃ P, IsBNTSectorPresentation M P` (by the left-canonical gauge lemma in New.lean) and should be deleted by the MPDO change |
 | `IsIsometryCanonicalForm`, `IsMPUCanonicalFormII` | different notions, outside this family |
 
 #### Faithfulness findings
@@ -1112,8 +1112,9 @@ Verdict.
 - `MPSTensor.IsZCL`: equivalent with no hypothesis; deleted, with `IsTransferIdempotent.isCID` as
   the theorem carrying the content of `zcl_iff_idempotent_transfer`. The source's Definition 3.6
   remains `IsBNTZCL`/`IsPositiveGapBNTZCL`.
-- `MPOTensor.IsZCL`: the same statement at `M.toMPSTensor`, and its name claims a notion (ZCL) the
-  glossary says it is not; deleted, callers write `MPSTensor.IsTransferIdempotent M.toMPSTensor`.
+- `MPOTensor.IsZCL`: the same statement at the operator tensor read on the pair alphabet, and its
+  name claims a notion (ZCL) the glossary says it is not; deleted, callers write
+  `IsTransferIdempotent M`.
 - `IsCID` is a different notion (virtual-insertion surrogate, vacuous without a positive-definite
   fixed point) and keeps a name, but the name should say how it differs from `IsPhysicalCID`:
   proposed `IsVirtualCID` (1 module, 9 occ.).
@@ -1213,7 +1214,7 @@ S1 48 modules; S5 17 (modules naming `Pinned.`, `HasPEPSApproximation` or `Phase
 
 S1's renames of theorem names (`…isZCL…` → `…isTransferIdempotent…` in the twelve names above)
 and of `HasPhysicalBlockingIsometry`-free call sites are token renames; the replacement of
-`MPOTensor.IsZCL M` by `MPSTensor.IsTransferIdempotent M.toMPSTensor` and of `IsZCL A` by
+`MPOTensor.IsZCL M` by `IsTransferIdempotent M` and of `IsZCL A` by
 `IsTransferIdempotent A` needs the argument and the namespace (MPS and MPO uses of the bare name
 `IsZCL` coexist), and is done by hand in 15 modules. `fam7_sweep/rewrite.py` performs the token
 renames and reports the remaining occurrences per rule.

@@ -1,50 +1,32 @@
 # One tensor type: design and migration
 
-Status: proposal, 2026-11-21. This document carries out steps T.1 and T.2 of
-`many_body_circuit_architecture.md` ("One tensor type over a physical and a bond basis type";
-"the `toMPSTensor` conversion and the definitions of `blockTensor` are swept; blocking becomes
-a change of basis type"). It applies the rules of that document: one definition per object
-(No dual systems), statements as general as their layer (Generality), and the
-build, switch, sweep, delete method.
+Status, 2026-11-29: T.1 and T.2 are done; T.3 and T.4 remain (§4). This document carries out
+steps T.1 and T.2 of `many_body_circuit_architecture.md` ("One tensor type over a physical and a
+bond basis type"; "the `toMPSTensor` conversion and the definitions of `blockTensor` are swept;
+blocking becomes a change of basis type"). It applies the rules of that document: one
+definition per object (No dual systems), statements as general as their layer (Generality),
+and the build, switch, sweep, delete method.
 
-Progress, 2026-11-26. T.1a and T.1b are done. T.2a′ is done: `MPOTensor d D` is
-`MPTensor (Fin d × Fin d) (Fin D)`, and a letter is written `M (i, j)`. The operator part of T.2b
-is done: `MPOTensor.blockTensor` is `Kraus.block` renumbered by the blocked ket and bra
-indices, and `blockTwo` is the case of two sites. Neither name is deleted yet: `toMPSTensor`
-(about 2,500 uses) waits for T.1c, since its codomain is `MPSTensor (d * d) D`, and `blockTwo`
-(about 700 uses) waits for the statements over `Fin (d * d)` to be restated.
+What T.1 and T.2 established:
 
-T.1c is done in part. The definitions of `MPS/Tensor/Defs` (`coeff`, `mpv`, `GaugeEquiv`,
-`SameMPV`, `SameMPV₂`, `SameMPV₂Pos`, the two proportionality predicates, `GaugePhaseEquiv`,
-`UnitGaugePhaseEquiv`, `IsLeftCanonical`) and their lemmas are stated on `MPTensor α β` and live
-in the namespace `MPTensor`; so are `IsReduction` (on `MPTensor α β`), `IsDressedProportional`
-(on `MPTensor α β` with boundaries `Matrix μ β ℂ`), `mpvOverlap` (on `MPTensor α (Fin D)`), and
-the residual of a reduction with its nilpotency bounds and window sums, with the lemmas of
-`MPS/Tensor/Reduction/ReductionResidual` and `ReductionUniqueness` (on `MPTensor α (Fin D)`).
-Their dot lemmas elsewhere moved with them, still at `Fin d`, `Fin D`; files that named them
-without a prefix open `MPTensor`. Two Kraus heads of the scan, `IsInjective` and `IsNormal`, and
-`evalWord`, `transferMap` were already general after T.1a. The bond of `mpvOverlap` stays `Fin D`:
-with a general bond, the instances of a bond `Fin (f x)` of a dependent family of blocks stop
-matching after `f x` is unfolded. After QICLean stated `Kraus.IsIrreducibleFamily`,
-`Kraus.HasInvariantProj` and `IsOrthogonalProjection` for an arbitrary index type and bond type,
-`IsNormalTensor` and `IsMPUCanonicalBlock` are stated on `MPTensor α β`, and
-`RetainedBlockReconstructionData`, `CPSVCanonicalFormData`, `IsCPSVCanonicalForm`,
-`MPUCanonicalFormData`, `IsMPUCanonicalForm` and the block assembly `toTensorFromBlocks` on
-`MPTensor α (Fin D)`, all in the namespace `MPTensor`; the physical relabellings of normal tensors
-and of canonical-form data take an equivalence of arbitrary alphabets. Canonical form II and the
-basis of normal tensors stay at `Fin d`. T.1c also leaves the consuming definitions outside these
-heads, and the lemmas about the restated heads that are still stated at `Fin d`. T.2a can start
-for the consumers of the restated heads; T.2c, T.3 and T.4 remain.
+- `MPTensor α β := α → Matrix β β ℂ`; `MPSTensor d D` is `MPTensor (Fin d) (Fin D)` and
+  `MPOTensor d D` is `MPTensor (Fin d × Fin d) (Fin D)`, with letters `M (i, j)`. The Kraus layer
+  of QICLean is stated over index types.
+- The definitions of `MPS/Tensor/Defs`, `IsReduction`, `IsDressedProportional`, `mpvOverlap`,
+  `IsNormalTensor`, the canonical-form data, `MPVSpace`, `mpvState`, the basis of normal tensors
+  and its phase classes are stated over an alphabet type, in the namespace `MPTensor`.
+- `MPOTensor.toMPSTensor` and its bridge lemmas are deleted: an operator tensor is a tensor on
+  the pair alphabet, and the word-trace lemmas live in `MPS/Operator/PairAlphabet`.
+- Every MPS blocking is `Kraus.block` on words (`Kraus.blockTensor` is deleted).
+- The vertical tensor of `M : MPOTensor d D` is `verticalTensor M : MPOTensor D d`, on the bond
+  pairs `Fin D × Fin D`; `verticalBNTMPO` is deleted.
 
-Progress, 2026-11-29. T.2a, T.2b and T.2c are done. The vertical tensor of an operator tensor
-`M : MPOTensor d D` is `verticalTensor M : MPOTensor D d`, with letters indexed by bond pairs
-`Fin D × Fin D`, and the vertical blocks are operator tensors; `verticalBNTMPO` is deleted.
-`MPVSpace`, `mpvState`, the basis of normal tensors, the phase classes and the projector-closure
-lemmas of `NormalBlocks` are stated over an alphabet type. `toMPSTensor` is deleted together with
-its bridge layer (`PairAlphabetBridge` and the doubled-index lemmas of `Operator/Defs`,
-`OperatorProduct` and `OperatorFromWordTrace`); the word-trace lemmas live in
-`Operator/PairAlphabet` on words over the pair alphabet. The numbered MPO blocking
-(`MPOTensor.blockTensor` on `Fin (blockPhysDim d L)`) remains for T.3.
+What remains numbered: the MPO and QCA blockings (`MPOTensor.blockTensor` and `blockTwo` on
+`Fin (blockPhysDim d L)`, with `Kraus.blockPhysDim`, `decodeBlockEquiv` and the `Fin`
+`blockedConfigEquiv`, and `MPOTensor.numberedBlockKron`, `MPSTensor.directIteratedBlockEquiv`),
+the chains (`MPSChainTensor`, `chainCombinedTensor : MPSTensor (n * d) D`), and statements whose
+proofs use the dimension as a number, which take `Fin d` and are transported along
+`Fintype.equivFin` at their call sites (§2.10).
 
 All counts were measured by the scripts listed in §6 on TNLean `e8f8dd3202` (5,417 modules
 outside `Archive/`) and QICLean `80e0a1782` (1,874 modules). Comments and docstrings are
@@ -261,7 +243,7 @@ end MPTensor
 
 An operator tensor is a tensor whose physical basis is a product `α × α'` (ket × bra). Then:
 
-- `toMPSTensor` disappears: the operator tensor *is* a tensor, every MPS statement applies to
+- `toMPSTensor` disappears (deleted in T.2c): the operator tensor *is* a tensor, every MPS statement applies to
   it, and the 100 bridge declarations of §1.3 are deleted or become `rfl`.
 - `MPOTensor.evalWord` (two words, `0` on unequal lengths) is replaced by `Kraus.evalWord M`
   on the paired word `List.ofFn fun k => (σ k, τ k)`; `MPOTensor.transferMap` by
@@ -274,10 +256,7 @@ The curried form cannot be switched to it by an abbreviation: every application 
 becomes `M (i, j)` (prototype error F2). The script estimates at most 4,565 such
 applications in 434 modules (`MPS/MPU` 2,097, `MPS/MPDO` 1,714, `MPS/Symmetry` 642), an upper
 bound since it counts every variable bound at the operator type followed by two arguments.
-Until that sweep, `MPOTensor` keeps its curried definition and the product-basis tensor is
-`↿M` (Mathlib's `Function.uncurry`), which *is* an `MPTensor (Fin d × Fin d) (Fin D)` with
-`(↿M) (i, j) = M i j` by `rfl` (prototype F2'). During that period `↿M` replaces
-`M.toMPSTensor` and is a notation, not a conversion: no lemma is stated about `↿` itself.
+That sweep (T.2a′) is done: `MPOTensor` is uncurried, and `toMPSTensor` is deleted.
 
 ### 2.4 Blocking
 
@@ -460,53 +439,20 @@ rebuild all of TNLean should share one full build with other pending work.
 
 | Step | Repository | Content | Files | Scriptable | Rebuild |
 |---|---|---|--:|---|---|
-| T.1a | QICLean | Generalize `Kraus/Word`, `WordSpan`, `Injectivity`, `Transfer` (39 declarations) to `{ι n : Type*}`; add `Kraus.block` with `evalWord_block`, `transferMap_block`, `isNBlkInjective_iff_isInjective_block`; define `blockTensor` from `block`; generalize `rectangularEval` to bond types; delete root `evalWord` of `MultiBlockWord`; remove `MPSTensor` | 4 defining + 7 (50 named arguments) + 10 (`MPSTensor`) + consumers of root `evalWord` | named arguments: yes; definitions: by hand | QICLean downstream of `Kraus/Word` |
-| T.1b | TNLean, pin move | `TNLean/MPS/Tensor.lean`: `MPTensor`, `MPSTensor`, `MPOTensor` (curried); named-argument sweep | 1 new + 88 (1,345 named arguments, 1,337 of them on `Kraus.transferMap`) | yes (`tensor_sweep.py named-args`) | all of TNLean (5,417), with the pin move |
-| T.1c | TNLean | Restate on `MPTensor α β` the definitions of `MPS/Tensor/Defs` (68 declarations; 20 named arguments in 7 modules) and the definitions that pair-alphabet tensors are fed to: the uses of `toMPSTensor` sit inside 138 distinct application heads, 95 of them TNLean definitions (1,278 uses), the most used `GaugeEquiv` 58, `IsInjective` 50, `SameMPV₂Pos` 49, `evalWord` 43, `IsMPUCanonicalForm` 41, `IsReduction` 40, `IsCPSVCanonicalForm` 33, `mpvOverlap` 24, `transferMap` 21, `mpv` 18, `IsNormal` 17, `IsNormalTensor` 15 (counts from a textual scan, approximate); move them to the namespace `MPTensor` | at most 127 defining modules, by directory | no: a restatement, done only where the proof does not use `Fin` | `MPS/Tensor/Defs` downstream (3,168) |
-| T.2a | TNLean | `toMPSTensor` and `normalizedFlattening` retyped to the product basis, `M.toMPSTensor ↦ ↿M`; bridge lemmas deleted | 264 (1,892 uses): 31 scriptable (100 uses), 143 with pair-alphabet arithmetic (1,072), 31 with compound conversions (155), 59 declaring bridges (565) | 31 fully, 174 partly, 59 by hand | `MPDO/Defs` downstream (1,470) |
-| T.2a′ | TNLean | `MPOTensor` uncurried; `M i j ↦ M (i, j)`, driven by the elaborator's errors; `MPOTensor.evalWord`, `MPOTensor.transferMap` deleted | 434 (≤ 4,565 applications) | no; error-driven, one directory per pull request | `MPDO/Defs` downstream (1,470) |
-| T.2b | TNLean | One blocking: `Kraus.block` and `MPTensor.blockOp`; `blockPhysDim`, `wordOfBlock`, `decodeBlock(Equiv)`, `blockTwo`, `blockedDoubledIndexEquiv` deleted; structure transports renamed `.block` | 370 (3,417 uses): 87 scriptable (527), 149 with `Fin (blockPhysDim …)` arithmetic (1,452), 121 operator blockings after T.2a′ (1,168), 13 defining (270) | 87 fully, 149 partly | `Core/Blocking` downstream (2,283) |
-| T.2c | TNLean | Remove the tensor-induced index arithmetic directory by directory (table of §1.5), together with the follow-on F2 restructuring of the same directory | `MPS/MPDO` 2,497, `MPS/MPU` 2,364, `MPS/Symmetry` 2,056, `MPS/Examples` 694, `MPS/Preparation` 534, the rest below 250 | no | per directory |
 | T.3 | both | Chains: `MPSChainTensor`, `OBCChainTensor`, `VaryingBondChain` onto `Chain.eval` | 63 + 44 + 20 modules | partly | `Chain/Defs` downstream (1,637) |
-| T.4 | TNLean | Delete the temporary names: `toMPSTensor`, `Kraus.blockTensor`, `MPOTensor.blockTensor`, `blockTwo`, the decoding equivalences; `MPSTensor`, `MPOTensor` stay as named special cases | small | yes | small |
+| T.4 | TNLean | Operator blocking on words (`MPTensor.blockOp`) and QCA over an alphabet type; delete the numbered names `MPOTensor.blockTensor`, `blockTwo`, `MPOTensor.numberedBlockKron`, `MPSTensor.directIteratedBlockEquiv`, `Kraus.blockPhysDim`, `decodeBlockEquiv`, the `Fin` `blockedConfigEquiv`; `MPSTensor`, `MPOTensor` stay as named special cases | MPU, QCA | partly | `Operator/Product/PhysicalBlocking` downstream |
 
-Order and sharing. T.1a and T.1b ride one QICLean pin move and its full rebuild. T.1c changes
-`MPS/Tensor/Defs` and can share that rebuild when its first part (the definitions of `MPS/Tensor/Defs`) goes
-into the same pull request as T.1b; its later parts are per directory. T.2a depends on
-T.1c for every consumer it feeds `↿M` to. T.2a′ precedes the operator part of T.2b. T.2c is a
-restatement, not a sweep (the method forbids a sweep to replace index arithmetic by basis
-types), and is scheduled with the F2 restructuring of `MPS/MPDO`, `MPS/MPU`, `MPS/AreaLaw` so
-that each module is rewritten once.
-
-Expected breaks at T.1b, beyond named arguments: `Kraus.evalWord` applied to a `fun` whose
-binder type is omitted and cannot be inferred from an expected type (previously `d` was
-fixed by the `Fin d` annotation); `rfl` proofs that relied on the two word evaluations being
-the same constant (none found in the prototype); `@Kraus.…` explicit applications (none in
-TNLean).
+Steps T.1a–T.2c are done (status above). T.3 and T.4 are restatements, scheduled with the F2
+restructuring of `MPS/MPU` and `QCA`, so that each module is rewritten once.
 
 ## 5. Open decisions
 
-1. **The name of the general type.** `MPTensor α β` (recommended: it says matrix product,
-   covers states and operators, and leaves `MPSTensor d D` free as the named case).
-   Alternatives: `TNLean.Tensor α β` (collides in reading with `TNLean.PEPS.Tensor`), or a
-   final rename of `MPTensor` to `MPSTensor` after the ℕ form is retired (a second sweep;
-   not recommended).
-2. **Uncurried operator type.** Recommended: uncurry (T.2a′), because blocking and stacking
-   of operators are then the general operations at a product basis, and a curried general
-   operator type would be a second general type. The alternative, keeping the curried
-   `MPOTensor d D` with `↿M` as the tensor, saves the ≤ 4,565 application rewrites but
-   leaves the blocked operator tensor outside the type `MPOTensor`.
-3. **Ownership of `block`.** Recommended: QICLean `Kraus.block`, since blocking a Kraus family
-   into words is channel theory (`transferMap_block` is composition of the channel). The
-   alternative keeps it in TNLean as `MPTensor.block`, as in the prototype.
-4. **Chain bases indexed by `ℕ` or by `Fin (n + 1)`.** Recommended: `ℕ`, as prototyped and as
+Decided by T.1 and T.2: the general type is `MPTensor α β`; `MPOTensor` is uncurried; blocking
+is QICLean's `Kraus.block`; `KrausFamily` stays in `Type`; T.1c restated only what consumers
+needed. Still open, for T.3:
+
+1. **Chain bases indexed by `ℕ` or by `Fin (n + 1)`.** Recommended: `ℕ`, as prototyped and as
    in `rectangularEval`; `Fin (n + 1)` needs a transport at every recursion step.
-5. **`KrausFamily` universes.** Recommended: leave `KrausFamily` in `Type`; no tensor statement
-   needs the bundle. Revisit only if a circuit statement must hold a tensor as a cell.
-6. **Scope of T.1c.** Recommended: restate only what the 95 definitions consuming `toMPSTensor` and
-   the blockings need, directory by directory, leaving `Fin`-dependent theory (Wielandt
-   bounds) as it is; a wholesale restatement of the 10,445 declarations of `MPSTensor` is not
-   justified by any consumer.
 
 ## 6. Scripts and prototype
 
