@@ -92,7 +92,7 @@ the empty sublist $R_W|_{\{*\}}=\varnothing$ has exterior memory $\C$.
     \label{def:peps_empty_party_gate_scalar}
     \leanok
     \lean{QuantumCircuit.Party.SourceCircuit.emptyGateScalar}
-    \uses{def:peps_source_circuit_positions,def:peps_prepared_source_gate,thm:peps_actual_empty_party_gate_scalar}
+    \uses{def:peps_source_circuit_positions,def:peps_prepared_source_gate}
     For each gate occurrence $g$ with participant set $C_g$, monomial labels
     $\Xi_g$, and branch coefficients $c_{g,\alpha}$, define
     \begin{align}
@@ -336,7 +336,7 @@ the empty sublist $R_W|_{\{*\}}=\varnothing$ has exterior memory $\C$.
     \label{def:peps_original_sampled_endpoint_factors}
     \lean{QuantumCircuit.Party.SourceCircuit.sampledEndpointRight}
     \leanok
-    \uses{def:peps_sampled_source_matrix,def:peps_source_gaussian_law,def:peps_actual_sampled_endpoint_word,thm:peps_actual_sampled_endpoint_average}
+    \uses{def:peps_sampled_source_matrix,def:peps_source_gaussian_law}
     At source occurrence $e$, for branch labels $\alpha,\beta$, a Gaussian
     array, and sample index $s\in\{0,\ldots,k-1\}$, let $L_{e,\alpha\beta,s}$
     and $H_{e,\alpha\beta,s}$ be the left and right endpoint matrices (with

@@ -16,7 +16,7 @@ owner identification for the affected and exterior systems in
     \label{def:peps_owner_layout}
     \lean{ManyBody.blockSystem}
     \leanok
-    \uses{def:peps_party_registers,def:qc_blocked_local_channel_conversion}
+    \uses{def:peps_party_registers}
     For a register list $\ell=((p_1,H_1),\ldots,(p_n,H_n))$ (with no
     injectivity or finiteness assumption on $f,P,Q$), put
     $\ell^f=((f(p_1),H_1),\ldots,(f(p_n),H_n))$, preserving empty lists and
@@ -127,7 +127,7 @@ owner identification for the affected and exterior systems in
     \lean{QuantumCircuit.Party.Word.isAllowed_coarsen}
     \lean{QuantumCircuit.Party.Word.sources_coarsen}
     \leanok
-    \uses{def:peps_owner_composition,def:peps_owner_sources,thm:peps_owner_evaluation_identification}
+    \uses{def:peps_owner_composition,def:peps_owner_sources}
     Without assuming norm bounds, $F$ and $F^f$ satisfy
     \begin{align}
         R_{f,\ell'}F & =F^fR_{f,\ell}.
