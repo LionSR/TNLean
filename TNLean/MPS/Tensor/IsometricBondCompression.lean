@@ -28,11 +28,12 @@ namespace MPSTensor
 Source context: arXiv:1010.3732, Section II.F.2,
 `eq:sym:omega-gamma`, restriction to an endpoint summand. -/
 theorem groundSpaceMap_eq_of_isometric_bond_intertwiner
-    {α : Type*} [Fintype α] {D E : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E))
+    {α : Type*} [Finite α] {D E : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E))
     (V : Matrix (Fin D) (Fin E) ℂ) (hV : Vᴴ * V = 1)
     (hInt : ∀ i, A i * V = V * B i) (L : ℕ)
     (X : Matrix (Fin E) (Fin E) ℂ) :
     groundSpaceMap A L (V * X * Vᴴ) = groundSpaceMap B L X := by
+  have : Fintype α := Fintype.ofFinite α
   ext σ
   simp only [groundSpaceMap_apply]
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, Kraus.evalWord_intertwine A B V hInt,
@@ -42,10 +43,11 @@ theorem groundSpaceMap_eq_of_isometric_bond_intertwiner
 isometric bond intertwiner. Source context: arXiv:1010.3732,
 Section II.F.2, `eq:sym:omega-gamma`, endpoint parent comparison. -/
 theorem groundSpace_le_of_isometric_bond_intertwiner
-    {α : Type*} [Fintype α] {D E : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E))
+    {α : Type*} [Finite α] {D E : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E))
     (V : Matrix (Fin D) (Fin E) ℂ) (hV : Vᴴ * V = 1)
     (hInt : ∀ i, A i * V = V * B i) (L : ℕ) :
     groundSpace B L ≤ groundSpace A L := by
+  have : Fintype α := Fintype.ofFinite α
   rintro x ⟨X, rfl⟩
   exact ⟨V * X * Vᴴ, groundSpaceMap_eq_of_isometric_bond_intertwiner A B V hV hInt L X⟩
 
@@ -53,12 +55,13 @@ theorem groundSpace_le_of_isometric_bond_intertwiner
 of every nonempty word. Source context: arXiv:1010.3732,
 Section II.F.2, `eq:sym:omega-gamma`, endpoint periodic states. -/
 theorem trace_evalWord_eq_of_supported_isometric_bond_intertwiner
-    {α : Type*} [Fintype α] {D E : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E))
+    {α : Type*} [Finite α] {D E : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E))
     (V : Matrix (Fin D) (Fin E) ℂ) (hV : Vᴴ * V = 1)
     (hInt : ∀ i, A i * V = V * B i)
     (hSupport : ∀ i, V * Vᴴ * A i = A i)
     (w : List (α)) (hw : w ≠ []) :
     (Kraus.evalWord A w).trace = (Kraus.evalWord B w).trace := by
+  have : Fintype α := Fintype.ofFinite α
   cases w with
   | nil => exact (hw rfl).elim
   | cons i w =>
@@ -73,11 +76,12 @@ isometric bond compression. The empty word is excluded, since its trace
 records the bond dimension. Source context: arXiv:1010.3732,
 Section II.F.2, `eq:sym:omega-gamma`. -/
 theorem mpv_eq_of_supported_isometric_bond_intertwiner
-    {α : Type*} [Fintype α] {D E N : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E))
+    {α : Type*} [Finite α] {D E N : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E))
     (V : Matrix (Fin D) (Fin E) ℂ) (hV : Vᴴ * V = 1)
     (hInt : ∀ i, A i * V = V * B i)
     (hSupport : ∀ i, V * Vᴴ * A i = A i)
     (hN : 0 < N) (σ : (Fin N → α)) : mpv A σ = mpv B σ := by
+  have : Fintype α := Fintype.ofFinite α
   apply trace_evalWord_eq_of_supported_isometric_bond_intertwiner A B V hV hInt hSupport
   exact mt List.ofFn_eq_nil_iff.mp (Nat.ne_of_gt hN)
 

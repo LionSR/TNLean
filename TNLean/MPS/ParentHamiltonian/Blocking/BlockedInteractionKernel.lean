@@ -96,11 +96,13 @@ private theorem placeAlong_chainWindow_hamiltonian_chainTranslates {W n b : ℕ}
   simp only [dite_eq_left hj', dite_eq_left (show b + j + R ≤ n by omega)]
   rw [ManyBody.placeAlong_placeAlong, ManyBody.chainWindow_trans_chainWindow]
 
+omit [Fintype α] in
 /-- Each term of an open interaction sum of a positive interaction is positive. -/
-private theorem posSemidef_dite_placeAlong_chainWindow (h : Matrix (Fin R → α) (Fin R → α) ℂ)
+private theorem posSemidef_dite_placeAlong_chainWindow [Finite α] (h : Matrix (Fin R → α) (Fin R → α) ℂ)
     (hh : h.PosSemidef) (n b : ℕ) :
     (if hb : b + R ≤ n then
       placeAlong (X := fun _ ↦ α) (chainWindow b hb) h else 0).PosSemidef := by
+  have : Fintype α := Fintype.ofFinite α
   split_ifs with hb
   · exact ManyBody.posSemidef_placeAlong _ hh
   · exact Matrix.PosSemidef.zero

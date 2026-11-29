@@ -244,6 +244,7 @@ open MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D₁ D₂ : ℕ}
 
+omit [DecidableEq α] in
 /-- The products of the ground projections of inequivalent normalized primitive
 tensors tend to zero in operator norm. Source: Nachtergaele,
 arXiv:cond-mat/9410110, proof of Lemma disjoint, equations C1C2 and limP12. -/

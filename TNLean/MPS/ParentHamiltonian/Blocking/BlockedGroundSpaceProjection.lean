@@ -80,7 +80,7 @@ theorem groundSpaceProjectionMatrix_blockTensor_reindex
     rw [LinearIsometryEquiv.apply_symm_apply]
     ext ν
     rw [physicalReindexLinearIsometryEquiv_apply_apply]
-    simp only [PiLp.toLp_apply, Pi.single_apply, ← hdec τ]
+    simp only [Pi.single_apply, ← hdec τ]
     refine if_congr ⟨fun h => by rw [h], fun h => ?_⟩ rfl rfl
     funext i
     exact e.injective (congrFun h i)

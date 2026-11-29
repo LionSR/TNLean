@@ -163,11 +163,13 @@ private noncomputable def reindexChainVector {N M : ℕ} (h : N = M)
     (v : EuclideanSpace ℂ (Fin N → α)) : EuclideanSpace ℂ (Fin M → α) :=
   h ▸ v
 
+omit [DecidableEq α] in
 private theorem reindexChainVector_norm {N M : ℕ} (h : N = M)
     (v : EuclideanSpace ℂ (Fin N → α)) : ‖reindexChainVector h v‖ = ‖v‖ := by
   subst M
   rfl
 
+omit [DecidableEq α] [Fintype α] in
 private theorem reindexChainVector_mem {N M : ℕ} (h : N = M)
     (A : MPTensor α (Fin D)) (v : EuclideanSpace ℂ (Fin N → α)) :
     reindexChainVector h v ∈ ((groundSpace A M).map (WithLp.linearEquiv 2 ℂ
@@ -240,6 +242,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.localCommutatorObservable_exp
           (placeAlong (X := fun _ ↦ α) (chainWindow n hwin) (localCommutatorObservable h X))
             (ψ n))
 
+omit [DecidableEq α] in
 /-- Expanding primitive MPS spaces have normalized boundary vectors without
 assuming finite-volume uniqueness. At short lengths the chosen vectors may
 vanish, but their norms are eventually one. Source: Nachtergaele,
