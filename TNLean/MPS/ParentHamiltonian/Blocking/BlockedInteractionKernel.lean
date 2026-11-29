@@ -124,9 +124,9 @@ theorem blockedInteractionMatrix_posSemidef (h : Matrix (Fin R → α) (Fin R �
     (hh : h.PosSemidef) (L K : ℕ) : (blockedInteractionMatrix h L K).PosSemidef :=
   (hamiltonian_chainTranslates_posSemidef h hh (K * L)).submatrix (Kraus.blockConfigEquiv α K L)
 
-variable [Nonempty α] [NeZero L]
+variable [NeZero L]
 
-omit [Nonempty α] [NeZero L] in
+omit [NeZero L] in
 /-- The decoded coarse open sum is the sum over aligned coarse starts and
 all internal original starts; every pair of starts in the summation ranges
 gives a window of the original chain. Source: a regrouping identity for
@@ -148,7 +148,6 @@ theorem hamiltonian_chainTranslates_blockedInteractionMatrix_reindex
   simp only [dite_eq_left hiL]
   exact placeAlong_chainWindow_hamiltonian_chainTranslates h hiL
 
-omit [Nonempty α] in
 private theorem sum_aligned_windows_le (h : Matrix (Fin R → α) (Fin R → α) ℂ)
     (hh : h.PosSemidef) :
     (∑ i ∈ Finset.range (N + 1 - K), ∑ j ∈ Finset.range (K * L + 1 - R),
@@ -177,7 +176,6 @@ private theorem sum_aligned_windows_le (h : Matrix (Fin R → α) (Fin R → α)
         exact (posSemidef_dite_placeAlong_chainWindow h hh (N * L) a).nonneg
     _ = _ := by simp [Nat.cast_smul_eq_nsmul ℂ]
 
-omit [Nonempty α] in
 private theorem hamiltonian_chainTranslates_le_sum_aligned_windows
     (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hh : h.PosSemidef)
     (hKN : K ≤ N) (hcover : R + L ≤ K * L + 1) :
@@ -211,7 +209,6 @@ private theorem hamiltonian_chainTranslates_le_sum_aligned_windows
   · intro q _ _
     exact (posSemidef_dite_placeAlong_chainWindow h hh (N * L) (q.1 * L + q.2)).nonneg
 
-omit [Nonempty α] in
 /-- Covering every original term gives two-sided positive comparison,
 with upper multiplicity \(KL-R+1\), independent of volume.
 Source: a positive-term counting form of Nachtergaele,

@@ -45,6 +45,7 @@ open ManyBody.Interaction (chainTranslates)
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {R L K N : ℕ} [Nonempty α] [NeZero L]
 
+omit [Nonempty α] in
 /-- A coarse open-chain gap transfers to the original volume of length
 \(NL\), with divisor \(KL+1-R\). The kernels coincide by the
 positive window comparison. Source: Nachtergaele,
