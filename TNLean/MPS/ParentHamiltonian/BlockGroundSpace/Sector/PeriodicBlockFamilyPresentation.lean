@@ -169,7 +169,7 @@ omit [DecidableEq α] in
 /-- A presentation of a blocked tensor by a block family passes to any relabelling `e` of the
 blocked alphabet, applied to the blocked tensor and to every block, such as the numbering of
 blocked words. Source: arXiv:1606.00608, lines 318–344. -/
-theorem blockFamilyPresentation_reindexPhysical {β : Type*} [Fintype β] [DecidableEq β]
+theorem blockFamilyPresentation_reindexPhysical {β : Type*} [Fintype β]
     {D L g : ℕ} {bdim : Fin g → ℕ} [∀ j, NeZero (bdim j)] (e : β ≃ (Fin L → α))
     (A : MPTensor α (Fin D)) (B : ∀ j, MPTensor (Fin L → α) (Fin (bdim j)))
     (ρ : ∀ j, Matrix (Fin (bdim j)) (Fin (bdim j)) ℂ)
@@ -186,6 +186,7 @@ theorem blockFamilyPresentation_reindexPhysical {β : Type*} [Fintype β] [Decid
         ((groundSpace (toTensorFromBlocks (fun _ => 1)
           fun j => Kraus.reindexPhysical e (B j)) N).map
             (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  classical
   refine ⟨fun j => (hP j).reindexPhysical _, hDistinct.reindexPhysical _, fun N => ?_⟩
   rw [map_groundSpace_reindexPhysical_equiv, hJoint N,
     ← map_groundSpace_reindexPhysical_equiv]

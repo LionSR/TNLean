@@ -98,7 +98,8 @@ private theorem placeAlong_chainWindow_hamiltonian_chainTranslates {W n b : ℕ}
 
 omit [Fintype α] in
 /-- Each term of an open interaction sum of a positive interaction is positive. -/
-private theorem posSemidef_dite_placeAlong_chainWindow [Finite α] (h : Matrix (Fin R → α) (Fin R → α) ℂ)
+private theorem posSemidef_dite_placeAlong_chainWindow [Finite α]
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ)
     (hh : h.PosSemidef) (n b : ℕ) :
     (if hb : b + R ≤ n then
       placeAlong (X := fun _ ↦ α) (chainWindow b hb) h else 0).PosSemidef := by
@@ -210,6 +211,7 @@ private theorem hamiltonian_chainTranslates_le_sum_aligned_windows
   · intro q _ _
     exact (posSemidef_dite_placeAlong_chainWindow h hh (N * L) (q.1 * L + q.2)).nonneg
 
+omit [Nonempty α] in
 /-- Covering every original term gives two-sided positive comparison,
 with upper multiplicity \(KL-R+1\), independent of volume.
 Source: a positive-term counting form of Nachtergaele,
