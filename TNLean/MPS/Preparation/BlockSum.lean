@@ -32,6 +32,7 @@ import TNLean.MPS.Preparation.BlockSum.RepeatedBlockCounterexample
 import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
 import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockOverlap
 import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights
+import TNLean.MPS.Preparation.BlockSum.RepeatedSecondOrderBlockError
 import TNLean.MPS.Preparation.BlockSum.SecondOrderBlockError
 import TNLean.MPS.Preparation.BlockSum.SecondOrderBlockOverlap
 import TNLean.MPS.Preparation.BlockSum.SectorCopyCoordinates
