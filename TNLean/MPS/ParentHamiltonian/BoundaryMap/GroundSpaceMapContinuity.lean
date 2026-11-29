@@ -32,10 +32,12 @@ namespace MPSTensor
 /-- Evaluation of a fixed virtual word varies continuously with the tensor
 letters. -/
 theorem continuous_evalWord_family
-    {X : Type*} [TopologicalSpace X] {d D : ℕ}
-    (A : X → MPSTensor d D) (hA : Continuous A)
-    (w : List (Fin d)) :
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Finite α] {D : ℕ}
+    (A : X → MPTensor α (Fin D)) (hA : Continuous A)
+    (w : List α) :
     Continuous fun x => Kraus.evalWord (A x) w := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   induction w with
   | nil => simpa only [Kraus.evalWord_nil] using
       (continuous_const : Continuous fun _ : X => (1 : Matrix (Fin D) (Fin D) ℂ))
@@ -46,12 +48,13 @@ theorem continuous_evalWord_family
 /-- The Hilbert-space boundary map on a fixed window is continuous as an
 operator-norm-valued function of a continuous tensor family. -/
 theorem continuous_groundSpaceMapES_family
-    {X : Type*} [TopologicalSpace X] {d D : ℕ}
-    (A : X → MPSTensor d D) (hA : Continuous A) (L : ℕ) :
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] {D : ℕ}
+    (A : X → MPTensor α (Fin D)) (hA : Continuous A) (L : ℕ) :
     Continuous fun x => groundSpaceMapES (A x) L := by
+  classical
   apply ContinuousLinearMap.continuous_of_euclideanSingle
   rintro ⟨b, a⟩
-  let e := EuclideanSpace.equiv (Cfg d L) ℂ
+  let e := EuclideanSpace.equiv (Fin L → α) ℂ
   apply e.symm.continuous.comp
   apply continuous_pi
   intro σ
@@ -72,14 +75,15 @@ open scoped Matrix.Norms.Frobenius in
 at one fixed length, the orthogonal projector onto that local ground space
 varies continuously. This is a finite-window statement. -/
 theorem continuous_map_groundSpace_starProjection_family
-    {X : Type*} [TopologicalSpace X] {d D : ℕ}
-    (A : X → MPSTensor d D) (hA : Continuous A) (L : ℕ)
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] {D : ℕ}
+    (A : X → MPTensor α (Fin D)) (hA : Continuous A) (L : ℕ)
     (hInj : ∀ x, Kraus.IsNBlkInjective (A x) L) :
     Continuous fun x => ((groundSpace (A x) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).starProjection := by
+  classical
   have hT := continuous_groundSpaceMapES_family A hA L
   have hTinj (x : X) : Function.Injective (groundSpaceMapES (A x) L) :=
-    (WithLp.linearEquiv 2 ℂ (NSiteSpace d L)).symm.injective.comp
+    (WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm.injective.comp
       ((groundSpaceMap_injective_of_isNBlkInjective (hInj x)).comp
         (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm.injective)
   have hproj := ContinuousLinearMap.continuous_injectiveRangeProjector
@@ -98,16 +102,19 @@ theorem continuous_map_groundSpace_starProjection_family
 
 /-- A matrix placed along an injection of sites depends continuously on the matrix. -/
 private theorem continuous_placeAlong {V W : Type*} [Fintype V] [DecidableEq V] [Fintype W]
-    {d : ℕ} (w : W ↪ V) : Continuous (ManyBody.placeAlong (X := fun _ : V ↦ Fin d) w) := by
+    {α : Type*} [Finite α] [DecidableEq α] (w : W ↪ V) : Continuous
+        (ManyBody.placeAlong (X := fun _ : V ↦ α) w) := by
+  have : Fintype α := Fintype.ofFinite α
   classical
-  exact (ManyBody.placeAlongHom (X := fun _ : V ↦ Fin d) w).toAlgHom.toLinearMap
+  exact (ManyBody.placeAlongHom (X := fun _ : V ↦ α) w).toAlgHom.toLinearMap
     |>.continuous_of_finiteDimensional
 
 /-- The continuous operator of the local parent matrix is the identity minus the orthogonal
 projection onto the local ground space. -/
-theorem toEuclideanCLM_toMatrix'_parentInteraction {d D : ℕ} (A : MPSTensor d D)
+theorem toEuclideanCLM_toMatrix'_parentInteraction {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    (A : MPTensor α (Fin D))
     (L : ℕ) :
-    (Matrix.toEuclideanCLM : Matrix (Cfg d L) (Cfg d L) ℂ ≃⋆ₐ[ℂ] _)
+    (Matrix.toEuclideanCLM : Matrix (Fin L → α) (Fin L → α) ℂ ≃⋆ₐ[ℂ] _)
         (LinearMap.toMatrix' (parentInteraction A L)) =
       1 - ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).starProjection := by
   apply ContinuousLinearMap.coe_injective
@@ -118,12 +125,12 @@ theorem toEuclideanCLM_toMatrix'_parentInteraction {d D : ℕ} (A : MPSTensor d 
 /-- Continuity of the local ground-space projection implies continuity of the matrix of the
 canonical parent interaction. No injectivity of the full tensor is required. -/
 theorem continuous_toMatrix'_parentInteraction_family_of_groundProjection
-    {X : Type*} [TopologicalSpace X] {d D : ℕ}
-    (A : X → MPSTensor d D) (L : ℕ)
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    (A : X → MPTensor α (Fin D)) (L : ℕ)
     (hProj : Continuous fun x => ((groundSpace (A x) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).starProjection) :
     Continuous fun x => LinearMap.toMatrix' (parentInteraction (A x) L) := by
-  let e := (Matrix.toEuclideanCLM : Matrix (Cfg d L) (Cfg d L) ℂ ≃⋆ₐ[ℂ] _).symm
+  let e := (Matrix.toEuclideanCLM : Matrix (Fin L → α) (Fin L → α) ℂ ≃⋆ₐ[ℂ] _).symm
   have he : Continuous e := e.toAlgEquiv.toLinearMap.continuous_of_finiteDimensional
   have heq : (fun x => LinearMap.toMatrix' (parentInteraction (A x) L)) =
       fun x => e (1 - ((groundSpace (A x) L).map (WithLp.linearEquiv 2 ℂ
@@ -136,8 +143,8 @@ theorem continuous_toMatrix'_parentInteraction_family_of_groundProjection
 /-- At a fixed chain length, a term of the parent interaction on the ring is continuous whenever
 its fixed-range ground-space projection is continuous. -/
 theorem continuous_parentRingInteraction_term_family_of_groundProjection
-    {X : Type*} [TopologicalSpace X] {d D : ℕ}
-    (A : X → MPSTensor d D) {L N : ℕ} (hLN : L ≤ N)
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    (A : X → MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N)
     (hProj : Continuous fun x => ((groundSpace (A x) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).starProjection)
     (i : Fin N) :
@@ -151,8 +158,8 @@ theorem continuous_parentRingInteraction_term_family_of_groundProjection
 /-- Continuity of the local ground-space projection implies continuity of the Hamiltonian of
 the parent interaction on the open chain at fixed volume. -/
 theorem continuous_hamiltonian_parentChainInteraction_family_of_groundProjection
-    {X : Type*} [TopologicalSpace X] {d D : ℕ}
-    (A : X → MPSTensor d D) {L N : ℕ}
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    (A : X → MPTensor α (Fin D)) {L N : ℕ}
     (hProj : Continuous fun x => ((groundSpace (A x) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).starProjection) :
     Continuous fun x => (parentChainInteraction (A x) L N).hamiltonian := by
@@ -163,8 +170,8 @@ theorem continuous_hamiltonian_parentChainInteraction_family_of_groundProjection
 /-- Continuity of the local ground-space projection implies continuity of the Hamiltonian of
 the parent interaction on the ring at fixed volume. -/
 theorem continuous_hamiltonian_parentRingInteraction_family_of_groundProjection
-    {X : Type*} [TopologicalSpace X] {d D : ℕ}
-    (A : X → MPSTensor d D) {L N : ℕ} [NeZero N] (hLN : L ≤ N)
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    (A : X → MPTensor α (Fin D)) {L N : ℕ} [NeZero N] (hLN : L ≤ N)
     (hProj : Continuous fun x => ((groundSpace (A x) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap).starProjection) :
     Continuous fun x => (parentRingInteraction (A x) L N).hamiltonian := by
@@ -175,8 +182,8 @@ theorem continuous_hamiltonian_parentRingInteraction_family_of_groundProjection
 /-- For a fixed interaction range, the matrix of the canonical parent interaction varies
 continuously along a tensor family injective at that range. -/
 theorem continuous_toMatrix'_parentInteraction_family
-    {X : Type*} [TopologicalSpace X] {d D : ℕ}
-    (A : X → MPSTensor d D) (hA : Continuous A) (L : ℕ)
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    (A : X → MPTensor α (Fin D)) (hA : Continuous A) (L : ℕ)
     (hInj : ∀ x, Kraus.IsNBlkInjective (A x) L) :
     Continuous fun x => LinearMap.toMatrix' (parentInteraction (A x) L) :=
   continuous_toMatrix'_parentInteraction_family_of_groundProjection A L
@@ -185,8 +192,8 @@ theorem continuous_toMatrix'_parentInteraction_family
 /-- The Hamiltonian of the parent interaction on the open chain at fixed volume varies
 continuously along a tensor family injective at the interaction range. -/
 theorem continuous_hamiltonian_parentChainInteraction_family
-    {X : Type*} [TopologicalSpace X] {d D : ℕ}
-    (A : X → MPSTensor d D) (hA : Continuous A) {L N : ℕ}
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    (A : X → MPTensor α (Fin D)) (hA : Continuous A) {L N : ℕ}
     (hInj : ∀ x, Kraus.IsNBlkInjective (A x) L) :
     Continuous fun x => (parentChainInteraction (A x) L N).hamiltonian :=
   continuous_hamiltonian_parentChainInteraction_family_of_groundProjection A
@@ -195,8 +202,8 @@ theorem continuous_hamiltonian_parentChainInteraction_family
 /-- The Hamiltonian of the parent interaction on the ring at fixed volume varies continuously
 along a tensor family injective at the interaction range. -/
 theorem continuous_hamiltonian_parentRingInteraction_family
-    {X : Type*} [TopologicalSpace X] {d D : ℕ}
-    (A : X → MPSTensor d D) (hA : Continuous A) {L N : ℕ} [NeZero N]
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    (A : X → MPTensor α (Fin D)) (hA : Continuous A) {L N : ℕ} [NeZero N]
     (hLN : L ≤ N) (hInj : ∀ x, Kraus.IsNBlkInjective (A x) L) :
     Continuous fun x => (parentRingInteraction (A x) L N).hamiltonian :=
   continuous_hamiltonian_parentRingInteraction_family_of_groundProjection A hLN

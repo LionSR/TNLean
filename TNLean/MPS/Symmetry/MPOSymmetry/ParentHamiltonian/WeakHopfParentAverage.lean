@@ -352,12 +352,12 @@ theorem toEuclideanLin_rep_one_comp_starProjection {A : MPSTensor d Dₐ}
           _).symm.toLinearMap).starProjection.toLinearMap := by
   apply LinearMap.ext
   intro ψ
-  apply (WithLp.linearEquiv 2 ℂ (MPSTensor.NSiteSpace d n)).injective
+  apply (WithLp.linearEquiv 2 ℂ (MPSTensor.NSiteSpace (Fin d) n)).injective
   change W.rep n 1 *ᵥ
-      ((WithLp.linearEquiv 2 ℂ (MPSTensor.NSiteSpace d n))
+      ((WithLp.linearEquiv 2 ℂ (MPSTensor.NSiteSpace (Fin d) n))
         (((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap).starProjection ψ)) =
-      (WithLp.linearEquiv 2 ℂ (MPSTensor.NSiteSpace d n))
+      (WithLp.linearEquiv 2 ℂ (MPSTensor.NSiteSpace (Fin d) n))
         (((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap).starProjection ψ)
   obtain ⟨X, hX⟩ := (MPSTensor.mem_map_groundSpace_iff A n _).mp
@@ -471,7 +471,7 @@ theorem one_sub_weakHopfAverage_starProjection_ne_zero {A : MPSTensor d Dₐ}
         _).symm.toLinearMap).starProjection.toLinearMap ≠ 0 := by
   rw [W.one_sub_weakHopfAverage_starProjection_eq_toEuclideanLin_toMatrix'_parentInteraction
     h hInj hn]
-  exact fun h0 ↦ MPSTensor.toMatrix'_parentInteraction_ne_zero A n hDim
+  exact fun h0 ↦ MPSTensor.toMatrix'_parentInteraction_ne_zero A n (by simpa using hDim)
     (Matrix.toEuclideanLin.injective (h0.trans (map_zero _).symm))
 
 /-- The symmetrized parent term commutes with every boundary operator of the

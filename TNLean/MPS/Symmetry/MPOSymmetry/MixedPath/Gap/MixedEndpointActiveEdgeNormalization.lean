@@ -179,7 +179,7 @@ theorem mixedEndpointActiveInteriorEdgePlacement_commute_boundaryMaps
         (mixedEndpointActiveEdgePlacement (.interior i) T) ∧
       Commute (mixedEndpointActiveLastBoundaryMapES (D₁ := D₁) F (N + 1))
         (mixedEndpointActiveEdgePlacement (.interior i) T) := by
-  let f := cyclicActiveBlockConfigEquiv (D₀ * D₀) 2 (by have := i.2; omega) i.1
+  let f := cyclicActiveBlockConfigEquiv (α := Fin (D₀ * D₀)) 2 (by have := i.2; omega) i.1
   constructor
   · apply (commute_iff_eq _ _).mpr
     ext v ⟨a, ⟨b, σ, c⟩, e⟩

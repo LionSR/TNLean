@@ -50,17 +50,19 @@ namespace Kraus.HasComplementaryFixedPointGap
 
 open MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] in
 /-- Every nonzero FNW remainder eigenvalue is a transfer eigenvalue.
 This is the algebraic step in the rate prescription following `boundAm`
 in Nachtergaele, Section 6, lines 2407--2412. -/
 theorem fnwTransfer_hasEigenvalue_of_remainder [NeZero D]
-    {A : MPSTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+    {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) {ν : ℂ} (hν0 : ν ≠ 0)
     (hν : Module.End.HasEigenvalue
       (fnwTransferMap A - fnwLimitMap ρ hP.trace_ne_zero) ν) :
     Module.End.HasEigenvalue (fnwTransferMap A) ν := by
+  classical
   obtain ⟨X, hX⟩ := hν.exists_hasEigenvector
   have hzero : fnwLimitMap ρ hP.trace_ne_zero *
       (fnwTransferMap A - fnwLimitMap ρ hP.trace_ne_zero) = 0 := by
@@ -75,16 +77,18 @@ theorem fnwTransfer_hasEigenvalue_of_remainder [NeZero D]
     ⟨Module.End.mem_eigenspace_iff.mpr (by
       simpa only [LinearMap.sub_apply, hPX, sub_zero] using hX.apply_eq_smul), hX.2⟩
 
+omit [DecidableEq α] in
 /-- The transfer-eigenvalue prescription following Nachtergaele's `boundAm`
 (Section 6, lines 2407--2412) implies the weighted remainder spectral-radius
 bound. Eigenvalues are compared by modulus, and the rate is positive. -/
 theorem fnwWeightedRemainderSpectralRadius_lt_of_transfer_eigenvalues
-    [NeZero D] {A : MPSTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) (rate : ℝ≥0)
     (hrate : 0 < rate)
     (hEigen : ∀ ν : ℂ, Module.End.HasEigenvalue (fnwTransferMap A) ν →
       ν ≠ 1 → ‖ν‖ < (rate : ℝ)) :
     fnwWeightedRemainderSpectralRadius ρ hρ A hP.trace_ne_zero < (rate : ℝ≥0∞) := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   apply spectrum.spectralRadius_lt_of_forall_lt
   intro ν hν
@@ -98,20 +102,22 @@ theorem fnwWeightedRemainderSpectralRadius_lt_of_transfer_eigenvalues
       (ne_of_lt (hP.fnwRemainder_eigenvalue_norm_lt_one ν hEig)) (by simp [h])
     exact_mod_cast hEigen ν (hP.fnwTransfer_hasEigenvalue_of_remainder hν0 hEig) hν1
 
+omit [DecidableEq α] in
 /-- The transfer-eigenvalue condition following Nachtergaele's `boundAm`
 (Section 6, lines 2407--2412) gives the FNW mixing estimate at that prescribed
 rate, with a positive rate-dependent prefactor. The dimension-only constant
 in the source projector estimate is not asserted. -/
 theorem exists_fnwMixingQuantity_le_geometric_of_transfer_eigenvalues
-    [NeZero D] {A : MPSTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (rate : ℝ≥0) (hrate : 0 < rate)
     (hEigen : ∀ ν : ℂ, Module.End.HasEigenvalue (fnwTransferMap A) ν →
       ν ≠ 1 → ‖ν‖ < (rate : ℝ)) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n →
-      fnwMixingQuantity ρ hρ A htr n ≤ C * (rate : ℝ) ^ n :=
-  hP.exists_fnwMixingQuantity_le_geometric hρ htr rate
-    (hP.fnwWeightedRemainderSpectralRadius_lt_of_transfer_eigenvalues hρ rate hrate hEigen)
+      fnwMixingQuantity ρ hρ A htr n ≤ C * (rate : ℝ) ^ n := by
+  classical
+  exact hP.exists_fnwMixingQuantity_le_geometric hρ htr rate
+      (hP.fnwWeightedRemainderSpectralRadius_lt_of_transfer_eigenvalues hρ rate hrate hEigen)
 
 end Kraus.HasComplementaryFixedPointGap
 
@@ -124,19 +130,21 @@ open scoped Topology ComplexOrder ENNReal NNReal
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] in
 /-- Any positive prefactor bounds the FNW mixing quantity eventually at a
 prescribed rate above every nonunit transfer eigenvalue modulus. This is the
 version of Nachtergaele's `boundAm` with the rate-dependent onset specified
 in the module's scope-restriction statement. -/
 theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_fnwMixingQuantity_le_of_pos_prefactor
-    [NeZero D] {A : MPSTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (rate : ℝ≥0) (hrate : 0 < rate)
     (hEigen : ∀ ν : ℂ, Module.End.HasEigenvalue (fnwTransferMap A) ν →
       ν ≠ 1 → ‖ν‖ < (rate : ℝ)) {c : ℝ} (hc : 0 < c) :
     ∀ᶠ n : ℕ in atTop, fnwMixingQuantity ρ hρ A htr n ≤ c * (rate : ℝ) ^ n := by
+  classical
   obtain ⟨μ, hμ, hμrate⟩ := ENNReal.lt_iff_exists_nnreal_btwn.mp
     (hP.fnwWeightedRemainderSpectralRadius_lt_of_transfer_eigenvalues hρ rate hrate hEigen)
   obtain ⟨C, hC, hbound⟩ :=
@@ -152,12 +160,13 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_fnwMixingQuantity_
     _ ≤ C * (c / C * (rate : ℝ) ^ n) := mul_le_mul_of_nonneg_left hn' hC.le
     _ = c * (rate : ℝ) ^ n := by field_simp
 
+omit [DecidableEq α] in
 /-- The physical projector estimate with any prescribed positive prefactor
 holds beyond a state- and rate-dependent overlap threshold. This is the
 corrected eventual form of Nachtergaele, Section 6, equation `boundAm`.
 The bound is uniform in the prefix and every positive suffix length. -/
 theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_projector_defect_le_of_pos_prefactor
-    [NeZero D] {A : MPSTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (rate : ℝ≥0) (hrate : 0 < rate) (hrate1 : rate < 1)
     (hEigen : ∀ ν : ℂ, Module.End.HasEigenvalue (fnwTransferMap A) ν →
@@ -169,6 +178,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_projector_defect_l
               _).symm.toLinearMap).starProjection‖ ≤
         c * (rate : ℝ) ^ m * (1 + c * (rate : ℝ) ^ m) /
           (1 - c * (rate : ℝ) ^ m) := by
+  classical
   obtain ⟨L, hL, hInj⟩ := isNormal_of_hasComplementaryFixedPointGap_with_posDef hP hρ
   have hdecay : Tendsto (fun m : ℕ ↦ c * (rate : ℝ) ^ m) atTop (𝓝 0) := by
     simpa using tendsto_const_nhds.mul

@@ -26,18 +26,20 @@ open Filter
 
 namespace MPSTensor
 
-variable {d a b : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
 
+omit [DecidableEq α] in
 /-- The one-wall Gram weight is uniformly bounded in norm by a
 constant times its length. The bound is derived from its mixed-series
 limit; arXiv:1210.6613, proof of Lemma lowenergystates. -/
 theorem uncleWallGramWeight_norm_le_mul
-    (A : MPSTensor d a) (B : MPSTensor d b)
-    (R : Fin d → Matrix (Fin a) (Fin b) ℂ)
+    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
+    (R : α → Matrix (Fin a) (Fin b) ℂ)
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.IsHermitian)
     (hA : Kraus.adjointMap A ρ = ρ) (hB : Kraus.mapLM B 1 = 1)
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, ‖uncleWallGramWeight A B R ρ n‖ ≤ C * n := by
+  classical
   have hlim := (uncleWallGramWeight_normalized_tendsto A B R ρ hρ hA hB hSpect).norm
   let B₀ := ‖uncleWallNormSlope A B R ρ‖ + 1
   have hB₀ : 0 < B₀ := by dsimp [B₀]; positivity
@@ -75,15 +77,17 @@ theorem uncleWallGramWeight_norm_le_mul
     exact hsmall.trans (hBC.trans (by
       simpa only [mul_one] using mul_le_mul_of_nonneg_left hone hC.le))
 
+omit [DecidableEq α] in
 /-- A faithful density uniformly controls the unweighted wall Gram
 trace by its weighted trace. Source: arXiv:1210.6613, the faithful fixed
 densities in the normalized standard form used by Lemma lowenergystates. -/
 theorem uncleWallGram_trace_re_le_weight
-    (A : MPSTensor d a) (B : MPSTensor d b)
-    (R : Fin d → Matrix (Fin a) (Fin b) ℂ)
+    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
+    (R : α → Matrix (Fin a) (Fin b) ℂ)
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef) :
     ∃ K : ℝ, 0 < K ∧ ∀ n : ℕ,
       (Matrix.trace (uncleWallGram A B R n)).re ≤ K * (uncleWallGramWeight A B R ρ n).re := by
+  classical
   obtain ⟨c, hc, hlow⟩ := hρ.exists_pos_smul_one_le
   refine ⟨c⁻¹, inv_pos.mpr hc, fun n ↦ ?_⟩
   have hdiff : (ρ - c • (1 : Matrix (Fin a) (Fin a) ℂ)).PosSemidef :=
@@ -105,17 +109,19 @@ theorem uncleWallGram_trace_re_le_weight
     _ ≤ c⁻¹ * (uncleWallGramWeight A B R ρ n).re :=
       mul_le_mul_of_nonneg_left hle (inv_nonneg.mpr hc.le)
 
+omit [DecidableEq α] in
 /-- The unweighted one-wall Gram trace is uniformly linear in the
 word length under source faithful stationary/unital normalizations and
 mixed spectral damping; arXiv:1210.6613, proof of Lemma lowenergystates. -/
 theorem uncleWallGram_trace_re_le_mul
-    (A : MPSTensor d a) (B : MPSTensor d b)
-    (R : Fin d → Matrix (Fin a) (Fin b) ℂ)
+    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
+    (R : α → Matrix (Fin a) (Fin b) ℂ)
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef)
     (hA : Kraus.adjointMap A ρ = ρ) (hB : Kraus.mapLM B 1 = 1)
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,
       (Matrix.trace (uncleWallGram A B R n)).re ≤ C * n := by
+  classical
   obtain ⟨K, hK, hdom⟩ := uncleWallGram_trace_re_le_weight A B R ρ hρ
   obtain ⟨C, hC, hbound⟩ :=
     uncleWallGramWeight_norm_le_mul A B R ρ hρ.isHermitian hA hB hSpect
@@ -132,19 +138,20 @@ section OperatorNorm
 
 open scoped Matrix.Norms.L2Operator
 
+omit [DecidableEq α] in
 /-- The rectangular wall Kraus map is bounded by the unweighted
 Gram trace times its input norm. This uses each wall word and the
 rectangular Hilbert--Schmidt trace bound; arXiv:1210.6613, transfer estimates
 in the proof of Lemma lowenergystates. -/
 theorem uncleWallGramMap_apply_l2_opNorm_le_trace
-    (A : MPSTensor d a) (B : MPSTensor d b)
-    (R : Fin d → Matrix (Fin a) (Fin b) ℂ) (n : ℕ)
+    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
+    (R : α → Matrix (Fin a) (Fin b) ℂ) (n : ℕ)
     (X : Matrix (Fin b) (Fin b) ℂ) :
     ‖Matrix.rectangularKrausMap
-        (fun σ : Fin n → Fin d ↦ uncleDomainWallWord A B R (List.ofFn σ)) X‖ ≤
+        (fun σ : Fin n → α ↦ uncleDomainWallWord A B R (List.ofFn σ)) X‖ ≤
       (Matrix.trace (uncleWallGram A B R n)).re * ‖X‖ := by
-  let W := fun σ : Fin n → Fin d ↦ uncleDomainWallWord A B R (List.ofFn σ)
-  have hterm (σ : Fin n → Fin d) :
+  let W := fun σ : Fin n → α ↦ uncleDomainWallWord A B R (List.ofFn σ)
+  have hterm (σ : Fin n → α) :
       ‖W σ * X * (W σ)ᴴ‖ ≤ (Matrix.trace (W σ * (W σ)ᴴ)).re * ‖X‖ := by
     calc
       ‖W σ * X * (W σ)ᴴ‖ ≤ (‖W σ‖ * ‖X‖) * ‖(W σ)ᴴ‖ :=
@@ -166,33 +173,37 @@ theorem uncleWallGramMap_apply_l2_opNorm_le_trace
       congr 1
       simp only [uncleWallGram, Matrix.trace_sum, Complex.re_sum, W]
 
+omit [DecidableEq α] in
 /-- The rectangular moving-wall map has a uniform linear bound in
 the Euclidean matrix operator norm, derived from its Gram trace.
 Source: arXiv:1210.6613, transfer estimates in Lemma lowenergystates. -/
 theorem uncleWallGramMap_apply_l2_opNorm_le_mul
-    (A : MPSTensor d a) (B : MPSTensor d b)
-    (R : Fin d → Matrix (Fin a) (Fin b) ℂ)
+    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
+    (R : α → Matrix (Fin a) (Fin b) ℂ)
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef)
     (hA : Kraus.adjointMap A ρ = ρ) (hB : Kraus.mapLM B 1 = 1)
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, ∀ X : Matrix (Fin b) (Fin b) ℂ,
       ‖Matrix.rectangularKrausMap
-          (fun σ : Fin n → Fin d ↦ uncleDomainWallWord A B R (List.ofFn σ)) X‖ ≤
+          (fun σ : Fin n → α ↦ uncleDomainWallWord A B R (List.ofFn σ)) X‖ ≤
         C * n * ‖X‖ := by
+  classical
   obtain ⟨C, hC, hbound⟩ := uncleWallGram_trace_re_le_mul A B R ρ hρ hA hB hSpect
   exact ⟨C, hC, fun n X ↦ (uncleWallGramMap_apply_l2_opNorm_le_trace A B R n X).trans
     (mul_le_mul_of_nonneg_right (hbound n) (norm_nonneg X))⟩
 
+omit [DecidableEq α] in
 /-- The one-wall Gram matrix has a uniform linear bound in the
 Euclidean operator norm. This follows from its positive trace bound;
 arXiv:1210.6613, endpoint norm estimates in Lemma lowenergystates. -/
 theorem uncleWallGram_l2_opNorm_le_mul
-    (A : MPSTensor d a) (B : MPSTensor d b)
-    (R : Fin d → Matrix (Fin a) (Fin b) ℂ)
+    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
+    (R : α → Matrix (Fin a) (Fin b) ℂ)
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef)
     (hA : Kraus.adjointMap A ρ = ρ) (hB : Kraus.mapLM B 1 = 1)
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, ‖uncleWallGram A B R n‖ ≤ C * n := by
+  classical
   obtain ⟨C, hC, hbound⟩ := uncleWallGram_trace_re_le_mul A B R ρ hρ hA hB hSpect
   exact ⟨C, hC, fun n ↦
     (uncleWallGram_posSemidef A B R n).l2_opNorm_le_trace_re.trans (hbound n)⟩

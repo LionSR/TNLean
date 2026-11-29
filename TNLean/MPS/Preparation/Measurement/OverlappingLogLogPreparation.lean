@@ -44,7 +44,7 @@ The blocking length and depth constants are chosen before the chain length and a
 There is no supplied canonical form, period, transfer gap or injectivity assumption.
 
 **Scope restriction (grouped sites):** circuits act on sites of dimension `d ^ p`.
-The target is `blockTensor A p` on `M` grouped sites, representing physical lengths `p * M`.
+The target is `Kraus.block A p` on `M` grouped sites, representing physical lengths `p * M`.
 Transport to circuits on the original sites and lengths not divisible by `p` remains open;
 these results do not close the unrestricted source theorem. See
 `docs/paper-gaps/mswc24_measurement_preparation_scope.tex`.
@@ -61,7 +61,6 @@ section
 
 open Matrix MPSTensor QuantumCircuit
 open scoped BigOperators ComplexOrder InnerProductSpace
-open Kraus (blockTensor)
 
 namespace MPSPreparation
 
@@ -79,7 +78,7 @@ theorem exists_isMeasurementConversion_le_log_log_of_mpv_eq_sum
       ‖μ‖ < 1) (β : ℕ → Fin b → ℂ)
     (hφ : ∀ (N : ℕ) [NeZero N] (x : Fin N → Fin d), mpv A x = ∑ j, β N j * mpv (Aj j) x) :
     ∃ c : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (N : ℕ) [NeZero N], 2 ≤ N → mpvState A N ≠ 0 →
-      ∃ (ψ : MPVSpace d N) (T : ℕ), ‖ψ‖ = 1 ∧
+      ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧
         (T : ℝ) ≤ c * Real.log (Real.log (N / ε) + 1) ∧
         (∃ v : Fin N → Fin d → ℂ,
           IsMeasurementConversion (Geometry.ring N) T (fun σ ↦ ∏ i, v i (σ i)) (fun x => ψ x)) ∧
@@ -123,7 +122,7 @@ theorem exists_isMeasurementConversion_le_log_log_of_mpv_eq_sum
     exists_forall_eigenvalue_norm_le_of_mixed hN hA hDj hmix
   have hnorm : ‖(t : ℂ)‖ = t := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht0]
   -- The constants.
-  obtain ⟨L₀, hL₀⟩ := exists_isInjectiveOn_blockTensor_blockSum hι' hdisj' hN hA hσ htr hfix
+  obtain ⟨L₀, hL₀⟩ := exists_isInjectiveOn_block_blockSum hι' hdisj' hN hA hσ htr hfix
     (lam₂ := (t : ℂ)) (by rw [hnorm]; exact ht1) hlam hmixle
   obtain ⟨K, hK, herr⟩ := exists_one_sub_norm_inner_sum_blockIsometryState_le hι' hdisj' hN hA hσ
     htr hfix hlam hmixle (γ := 1 / 4) (by norm_num) (by norm_num)
@@ -147,7 +146,7 @@ theorem exists_isMeasurementConversion_le_log_log_of_mpv_eq_sum
       rw [mpvState_apply, hφ N x, PiLp.zero_apply]
       simp [hβ0]
     refine ⟨ghzAmplitude (β N), ghzAmplitude_norm_sq hβ, fun M _ ℓ hsum q hLq hℓq => ?_⟩
-    have hinjℓ : ∀ k, IsInjectiveOn (blockTensor AJ (ℓ k)) (blockPairs ι' : Set _) :=
+    have hinjℓ : ∀ k, IsInjectiveOn (Kraus.block AJ (ℓ k)) (blockPairs ι' : Set _) :=
       fun k => hL₀ _ (hLq.trans (hℓq k))
     refine ⟨norm_sum_smul_blockIsometryState hι' hdisj' (fun j => (hσ j).posSemidef)
       htr (ghzAmplitude_norm_sq hβ) hsum hinjℓ, ?_⟩
@@ -176,7 +175,7 @@ theorem exists_isMeasurementConversion_repeatedBlockSum_le_log_log
       ‖μ'‖ < 1) :
     ∃ c : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (N : ℕ) [NeZero N], 2 ≤ N →
       mpvState (repeatedBlockSum Aj ι μ) N ≠ 0 →
-      ∃ (ψ : MPVSpace d N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ c * Real.log (Real.log (N / ε) + 1) ∧
+      ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ c * Real.log (Real.log (N / ε) + 1) ∧
         (∃ v : Fin N → Fin d → ℂ,
           IsMeasurementConversion (Geometry.ring N) T (fun σ ↦ ∏ i, v i (σ i)) (fun s => ψ s)) ∧
         1 - ‖⟪ψ, normalizedMPVState (repeatedBlockSum Aj ι μ) N⟫_ℂ‖ ≤ ε := by
@@ -201,7 +200,7 @@ theorem exists_isMeasurementConversion_repeatedBlockSum_le_log_log_of_inequivale
       ¬ GaugePhaseEquiv (h ▸ Aj j) (Aj j')) :
     ∃ c : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (N : ℕ) [NeZero N], 2 ≤ N →
       mpvState (repeatedBlockSum Aj ι μ) N ≠ 0 →
-      ∃ (ψ : MPVSpace d N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ c * Real.log (Real.log (N / ε) + 1) ∧
+      ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ c * Real.log (Real.log (N / ε) + 1) ∧
         (∃ v : Fin N → Fin d → ℂ,
           IsMeasurementConversion (Geometry.ring N) T (fun σ ↦ ∏ i, v i (σ i)) (fun s => ψ s)) ∧
         1 - ‖⟪ψ, normalizedMPVState (repeatedBlockSum Aj ι μ) N⟫_ℂ‖ ≤ ε := by
@@ -219,56 +218,82 @@ section
 
 open MPSTensor QuantumCircuit
 open scoped BigOperators InnerProductSpace
-open Kraus (blockPhysDim blockTensor)
 
 namespace MPSPreparation
+
+open scoped Matrix ComplexOrder in
+/-- The blocked normal sectors of `exists_block_normal_sectors_fixedPoints`, read on the
+numbered blocked alphabet `Fin (blockPhysDim d p)` on which the grouped-site circuits act. -/
+private theorem exists_numbered_block_normal_sectors_fixedPoints {d D : ℕ} (A : MPSTensor d D) :
+    ∃ p : ℕ, 0 < p ∧ ∃ b : ℕ, ∃ Dj : Fin b → ℕ,
+      ∃ Aj : (j : Fin b) → MPSTensor (Kraus.blockPhysDim d p) (Dj j),
+      ∃ σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ, ∃ β : ℕ → Fin b → ℂ,
+        (∀ j, Kraus.IsNormal (Aj j)) ∧ (∀ j, IsLeftCanonical (Aj j)) ∧ (∀ j, (σ j).PosDef) ∧
+        (∀ j, (σ j).trace = 1) ∧ (∀ j, Kraus.transferMap (Aj j) (σ j) = σ j) ∧
+        (∀ j j', j ≠ j' → ∀ μ,
+          Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ → ‖μ‖ < 1) ∧
+        ∀ (N : ℕ) [NeZero N] (x : Fin N → Fin (Kraus.blockPhysDim d p)),
+          mpv (Kraus.reindexPhysical (Kraus.decodeBlockEquiv d p) (Kraus.block A p)) x =
+            ∑ j, β N j * mpv (Aj j) x := by
+  obtain ⟨p, hp, P, σ, heq, hnormal, hleft, hpos, htr, hfix, hmix⟩ :=
+    exists_block_normal_sectors_fixedPoints A
+  let e := Kraus.decodeBlockEquiv d p
+  refine ⟨p, hp, P.basisCount, P.basisDim, fun j ↦ Kraus.reindexPhysical e (P.basis j), σ,
+    P.coeff, fun j ↦ (isNormal_reindexPhysical_equiv e _).2 (hnormal j),
+    fun j ↦ (Kraus.isTP_reindexPhysical_iff e _).2 (hleft j), hpos, htr,
+    fun j ↦ by rw [Kraus.transferMap_reindexPhysical_equiv]; exact hfix j,
+    fun j j' hjj' μ hμ ↦ hmix j j' hjj' μ ?_, fun N _ x ↦ ?_⟩
+  · have hmap : Kraus.mixedMapLM (Kraus.reindexPhysical e (P.basis j))
+        (Kraus.reindexPhysical e (P.basis j')) = Kraus.mixedMapLM (P.basis j) (P.basis j') :=
+      LinearMap.ext fun X ↦ by
+        simp only [Kraus.mixedMapLM_apply, Kraus.reindexPhysical]
+        exact e.sum_comp fun i ↦ P.basis j i * X * (P.basis j' i)ᴴ
+    rwa [hmap] at hμ
+  · simp only [mpv_reindexPhysical]
+    exact (heq N (Nat.pos_of_ne_zero (NeZero.ne N)) _).trans (P.mpv_toTensor_eq_sum_coeff _)
 
 /-- Every tensor admits a fixed positive blocking with logarithmic measurement preparation
 at every nonzero blocked length at least two. Only the tensor is supplied; the normal
 sectors, multiplicities, faithful fixed points and mixed spectral gaps are derived.
 Circuits and depths are measured on the grouped sites.
 Source: arXiv:2307.01696, "Long-range MPS using measurements" (fixed-blocking restriction). -/
-theorem exists_isOneRoundConversion_blockTensor_le_log
+theorem exists_isOneRoundConversion_block_le_log
     {d D : ℕ} (A : MPSTensor d D) :
     ∃ p : ℕ, 0 < p ∧ ∃ c : ℝ,
       ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (M : ℕ) [NeZero M], 2 ≤ M →
-        mpvState (blockTensor A p) M ≠ 0 →
-        ∃ (ψ : MPVSpace (blockPhysDim d p) M) (T : ℕ), ‖ψ‖ = 1 ∧
+        mpvState (Kraus.reindexPhysical (Kraus.decodeBlockEquiv d p) (Kraus.block A p)) M ≠ 0 →
+        ∃ (ψ : MPVSpace (Fin (Kraus.blockPhysDim d p)) M) (T : ℕ), ‖ψ‖ = 1 ∧
           (T : ℝ) ≤ c * Real.log (M / ε) ∧
-          (∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ v : Fin M → Fin (blockPhysDim d p) → ℂ,
+          (∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ v : Fin M → Fin (Kraus.blockPhysDim d p) → ℂ,
             IsOneRoundConversion (Geometry.ring M) T₁ T₂ (fun σ ↦ ∏ i, v i (σ i))
               (fun s => ψ s)) ∧
-          1 - ‖⟪ψ, normalizedMPVState (blockTensor A p) M⟫_ℂ‖ ≤ ε := by
-  obtain ⟨p, hp, P, σ, heq, hnormal, hleft, hpos, htr, hfix, hmix⟩ :=
-    exists_blockTensor_normal_sectors_fixedPoints A
-  refine ⟨p, hp, ?_⟩
-  apply exists_isOneRoundConversion_le_log_of_mpv_eq_sum
-    (blockTensor A p) hnormal hleft hpos htr hfix hmix P.coeff
-  intro M _ s
-  exact (heq M (Nat.pos_of_ne_zero (NeZero.ne M)) s).trans (P.mpv_toTensor_eq_sum_coeff s)
+          1 - ‖⟪ψ, normalizedMPVState
+            (Kraus.reindexPhysical (Kraus.decodeBlockEquiv d p) (Kraus.block A p)) M⟫_ℂ‖ ≤ ε := by
+  obtain ⟨p, hp, b, Dj, Aj, σ, β, hN, hA, hσ, htr, hfix, hmix, hφ⟩ :=
+    exists_numbered_block_normal_sectors_fixedPoints A
+  exact ⟨p, hp, exists_isOneRoundConversion_le_log_of_mpv_eq_sum _ hN hA hσ htr hfix hmix β hφ⟩
 
 /-- Every tensor admits a fixed positive blocking with double-logarithmic preparation
 using measurement rounds at every nonzero blocked length at least two. The constants
 are uniform in length, accuracy and the resulting sector amplitudes; vanishing individual
 power sums are allowed. Circuits act on grouped sites, not the original physical sites.
 Source: arXiv:2307.01696, "Long-range MPS using measurements" (fixed-blocking restriction). -/
-theorem exists_isMeasurementConversion_blockTensor_le_log_log
+theorem exists_isMeasurementConversion_block_le_log_log
     {d D : ℕ} (A : MPSTensor d D) :
     ∃ p : ℕ, 0 < p ∧ ∃ c : ℝ,
       ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (M : ℕ) [NeZero M], 2 ≤ M →
-        mpvState (blockTensor A p) M ≠ 0 →
-        ∃ (ψ : MPVSpace (blockPhysDim d p) M) (T : ℕ), ‖ψ‖ = 1 ∧
+        mpvState (Kraus.reindexPhysical (Kraus.decodeBlockEquiv d p) (Kraus.block A p)) M ≠ 0 →
+        ∃ (ψ : MPVSpace (Fin (Kraus.blockPhysDim d p)) M) (T : ℕ), ‖ψ‖ = 1 ∧
           (T : ℝ) ≤ c * Real.log (Real.log (M / ε) + 1) ∧
-          (∃ v : Fin M → Fin (blockPhysDim d p) → ℂ, IsMeasurementConversion (Geometry.ring M) T
+          (∃ v : Fin M → Fin (Kraus.blockPhysDim d p) → ℂ,
+            IsMeasurementConversion (Geometry.ring M) T
             (fun σ ↦ ∏ i, v i (σ i)) (fun s => ψ s)) ∧
-          1 - ‖⟪ψ, normalizedMPVState (blockTensor A p) M⟫_ℂ‖ ≤ ε := by
-  obtain ⟨p, hp, P, σ, heq, hnormal, hleft, hpos, htr, hfix, hmix⟩ :=
-    exists_blockTensor_normal_sectors_fixedPoints A
-  refine ⟨p, hp, ?_⟩
-  apply exists_isMeasurementConversion_le_log_log_of_mpv_eq_sum
-    (blockTensor A p) hnormal hleft hpos htr hfix hmix P.coeff
-  intro M _ s
-  exact (heq M (Nat.pos_of_ne_zero (NeZero.ne M)) s).trans (P.mpv_toTensor_eq_sum_coeff s)
+          1 - ‖⟪ψ, normalizedMPVState
+            (Kraus.reindexPhysical (Kraus.decodeBlockEquiv d p) (Kraus.block A p)) M⟫_ℂ‖ ≤ ε := by
+  obtain ⟨p, hp, b, Dj, Aj, σ, β, hN, hA, hσ, htr, hfix, hmix, hφ⟩ :=
+    exists_numbered_block_normal_sectors_fixedPoints A
+  exact ⟨p, hp,
+    exists_isMeasurementConversion_le_log_log_of_mpv_eq_sum _ hN hA hσ htr hfix hmix β hφ⟩
 
 end MPSPreparation
 

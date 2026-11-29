@@ -44,6 +44,16 @@ theorem BlocksNotGaugePhaseEquiv.comp {α : Type*} {r s : ℕ} {dim : Fin r → 
     BlocksNotGaugePhaseEquiv (fun j => A (f j)) :=
   fun j k hjk h => hA (f j) (f k) (hf.ne hjk) h
 
+/-- A bijective relabelling of the physical alphabet preserves pairwise scalar-gauge
+separation of a block family. -/
+theorem BlocksNotGaugePhaseEquiv.reindexPhysical {α α' : Type*} {r : ℕ} {dim : Fin r → ℕ}
+    {A : (k : Fin r) → MPTensor α (Fin (dim k))} (hA : BlocksNotGaugePhaseEquiv A)
+    (e : α' ≃ α) : BlocksNotGaugePhaseEquiv fun k ↦ Kraus.reindexPhysical e (A k) := by
+  intro j k hjk h hG
+  apply hA j k hjk h
+  rw [← gaugePhaseEquiv_reindexPhysical_equiv e, reindexPhysical_cast_dim e h]
+  exact hG
+
 /-- Block-permutation gauge-phase matching between two block families.
 
 Source: arXiv:1606.00608, Theorem `thm1`, statement lines 1167--1170 and proof
@@ -84,8 +94,8 @@ arXiv:cond-mat/9410110, Section 3 and Lemma disjoint.
 /-- Read sector separation with the second tensor transported to the first
 bond space. Source: CPSV16, arXiv:1606.00608, Proposition prop:char-BNT.
 This is a reformulation of the existing condition, with no added assumption. -/
-theorem BlocksNotGaugePhaseEquiv.forall_ne_transport {d r : ℕ} {dim : Fin r → ℕ}
-    {A : ∀ j, MPSTensor d (dim j)} (hA : BlocksNotGaugePhaseEquiv A) :
+theorem BlocksNotGaugePhaseEquiv.forall_ne_transport {α : Type*} {r : ℕ}
+    {dim : Fin r → ℕ} {A : ∀ j, MPTensor α (Fin (dim j))} (hA : BlocksNotGaugePhaseEquiv A) :
     ∀ i j, i ≠ j → ∀ e : dim j = dim i, ¬ GaugePhaseEquiv (e ▸ A j) (A i) := by
   intro i j hij e
   simpa only [eqRec_eq_cast] using hA j i hij.symm e

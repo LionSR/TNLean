@@ -29,7 +29,7 @@ starting from a trace-preserving (TP) irreducible tensor `A`, we:
    physical blocking.
 
 The main theorem is
-`MPSTensor.exists_blockTensor_isPrimitive_of_TP_of_isIrreducibleTensor_CFII`.
+`MPSTensor.exists_block_isPrimitive_of_TP_of_isIrreducibleTensor_CFII`.
 
 ## Status
 
@@ -45,7 +45,6 @@ archival implementation details rather than supported library API.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
-open Kraus (blockPhysDim blockTensor)
 
 namespace MPSTensor
 
@@ -167,7 +166,7 @@ lemma unitalize_isUnitalKraus_of_fixedPoint
     (B : MPSTensor d D) (Λ : Matrix (Fin D) (Fin D) ℂ)
     (hΛ : Λ.PosDef) (hDiag : Λ.IsDiag)
     (hfix : Kraus.transferMap B Λ = Λ) :
-    KadisonSchwarz.IsUnitalKraus (d := d) (D := D) (unitalize (d := d) (D := D) B Λ) := by
+    KadisonSchwarz.IsUnitalKraus (ι := Fin d) (D := D) (unitalize (d := d) (D := D) B Λ) := by
   classical
   let S : Matrix (Fin D) (Fin D) ℂ := diagSqrt (D := D) Λ
   let Sinv : Matrix (Fin D) (Fin D) ℂ := diagInvSqrt (D := D) Λ
@@ -661,15 +660,14 @@ section PeriodicityRemoval
 
 If `A` is trace-preserving and irreducible (tensor sense), then some physical blocking makes the
 blocked transfer map primitive (peripheral eigenvalues = `{1}`). -/
-theorem exists_blockTensor_isPrimitive_of_TP_of_isIrreducibleTensor_CFII
+theorem exists_block_isPrimitive_of_TP_of_isIrreducibleTensor_CFII
     {d D : ℕ} [NeZero D]
     (A : MPSTensor d D)
     (hTP : ∑ i : Fin d, (A i)ᴴ * A i = 1)
     (hIrrT : Kraus.IsIrreducibleFamily A) :
     ∃ p : ℕ, 0 < p ∧
       _root_.IsPrimitive
-        (Kraus.transferMap (ι := Fin (blockPhysDim d p)) (n := Fin D)
-          (blockTensor (d := d) (n := Fin D) A p)) := by
+        (Kraus.transferMap (Kraus.block A p)) := by
   classical
   have hDpos : 0 < D := Nat.pos_of_ne_zero (NeZero.ne D)
   -- CFII data: a unitary conjugate with a diagonal positive-definite fixed point.
@@ -680,7 +678,7 @@ theorem exists_blockTensor_isPrimitive_of_TP_of_isIrreducibleTensor_CFII
   let B : MPSTensor d D := fun i => Vᴴ * A i * V
   -- Unitalize using the diagonal fixed point.
   let C : MPSTensor d D := unitalize (d := d) (D := D) B Λ
-  have h_unital : KadisonSchwarz.IsUnitalKraus (d := d) (D := D) C :=
+  have h_unital : KadisonSchwarz.IsUnitalKraus (ι := Fin d) (D := D) C :=
     unitalize_isUnitalKraus_of_fixedPoint (d := d) (D := D)
       (B := B) (Λ := Λ) hΛ_pd hΛ_diag hfixB
   have h_adjfix : Kraus.adjointMap C Λ = Λ :=
@@ -790,7 +788,7 @@ theorem exists_blockTensor_isPrimitive_of_TP_of_isIrreducibleTensor_CFII
   refine ⟨p, hp_pos, ?_⟩
   rw [isPrimitive_iff]
   -- Convert from a power to blocking.
-  rw [Kraus.transferMap_blockTensor (A := A) (L := p)]
+  rw [Kraus.transferMap_block (A := A) (L := p)]
   simpa using hprim_pow
 
 end PeriodicityRemoval

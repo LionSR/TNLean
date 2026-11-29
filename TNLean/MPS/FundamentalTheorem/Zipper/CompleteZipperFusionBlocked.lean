@@ -61,12 +61,6 @@ resulting simultaneous span transfers back at the same length.
 This is the common-blocking step in Garre-Rubio, Lootens and Molnár,
 arXiv:2203.12563v3, Appendix A, using the block-injectivity theorem of
 arXiv:1606.00608, lines 317--345.
-
-**Bridge (T.2b):** The proof of `exists_positive_wordTupleSpanTop_of_isInjective` and
-`toMPSTensor_blockTensor_apply` still reads an operator tensor through `MPOTensor.toMPSTensor`,
-because the Fin-encoded blocking `Kraus.blockTensor` (with `MPOTensor.toMPSTensor_blockTensor`,
-`MPOTensor.toMPSTensor_blockTwo`) is stated on the alphabet `Fin (d * d)`. The bridge is removed
-when the blocking moves to `Kraus.block` (step T.2b of `docs/tensor_type_unification.md`).
 -/
 
 open MPTensor
@@ -77,7 +71,6 @@ section
 
 open scoped Matrix BigOperators Kronecker
 open Matrix
-open Kraus (blockTensor)
 
 namespace MPSTensor.MultiBlockCompression
 
@@ -154,8 +147,8 @@ namespace MPSTensor
 /-- Rescaling each block by a nonzero scalar does not change whether the word tuples of one
 length span the direct sum: the words of length `L` of `μ_j B_j` are `μ_j^L` times those of
 `B_j`. -/
-theorem wordTupleSpanTop_of_smul {d r : ℕ} {dim : Fin r → ℕ}
-    {B : (j : Fin r) → MPSTensor d (dim j)} {μ : Fin r → ℂ} (hμ : ∀ j, μ j ≠ 0) {L : ℕ}
+theorem wordTupleSpanTop_of_smul {α : Type*} {r : ℕ} {dim : Fin r → ℕ}
+    {B : (j : Fin r) → MPTensor α (Fin (dim j))} {μ : Fin r → ℂ} (hμ : ∀ j, μ j ≠ 0) {L : ℕ}
     (h : WordTupleSpanTop (fun j => fun i => μ j • B j i) L) : WordTupleSpanTop B L := by
   let Φ : ((j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ) →ₗ[ℂ]
       ((j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ) :=
@@ -180,55 +173,11 @@ theorem wordTupleSpanTop_of_smul {d r : ℕ} {dim : Fin r → ℕ}
   obtain ⟨Y, hY, hYX⟩ := (Submodule.mem_map).1 (h ▸ Submodule.mem_top : Φ X ∈ _)
   exact hΦ hYX ▸ hY
 
-/-- A bijective relabelling of the physical alphabet preserves pairwise scalar-gauge
-separation of a block family. -/
-theorem BlocksNotGaugePhaseEquiv.reindexPhysical {α α' : Type*} {r : ℕ} {dim : Fin r → ℕ}
-    {A : (k : Fin r) → MPTensor α (Fin (dim k))} (hA : BlocksNotGaugePhaseEquiv A)
-    (e : α' ≃ α) : BlocksNotGaugePhaseEquiv fun k ↦ Kraus.reindexPhysical e (A k) := by
-  intro j k hjk h hG
-  apply hA j k hjk h
-  rw [← gaugePhaseEquiv_reindexPhysical_equiv e, reindexPhysical_cast_dim e h]
-  exact hG
-
 end MPSTensor
 
 namespace MPOTensor
 
 variable {p : ℕ}
-
-/-- The paired word of a blocked doubled physical index: the ket and bra words of the block,
-paired letter by letter. -/
-noncomputable def blockedPairWord (p L : ℕ) (I : Fin (Kraus.blockPhysDim p L *
-    Kraus.blockPhysDim p L)) : List (Fin (p * p)) :=
-  Kraus.wordOfBlock (p * p) L (blockedDoubledIndexEquiv p L I)
-
-theorem blockedPairWord_ne_nil {L : ℕ} (hL : 0 < L)
-    (I : Fin (Kraus.blockPhysDim p L * Kraus.blockPhysDim p L)) :
-    blockedPairWord p L I ≠ [] := by
-  intro h
-  have := congrArg List.length h
-  rw [blockedPairWord, Kraus.length_wordOfBlock, List.length_nil] at this
-  omega
-
-/-- A letter of a blocked MPO tensor, read as a tensor on the doubled alphabet, is the
-evaluation of the paired word. -/
-theorem toMPSTensor_blockTensor_apply {D : ℕ} (M : MPOTensor p D) (L : ℕ)
-    (I : Fin (Kraus.blockPhysDim p L * Kraus.blockPhysDim p L)) :
-    (blockTensor M L).toMPSTensor I = Kraus.evalWord M.toMPSTensor (blockedPairWord p L I) :=
-  congrFun (toMPSTensor_blockTensor M) I
-
-/-- A letter of a blocked MPO tensor is the evaluation of its paired word on the pair alphabet.
-
-**Bridge (T.2b):** the paired word is read through the doubled-index blocking
-`blockedPairWord`; removed when the blocking moves to `Kraus.block`. -/
-theorem blockTensor_apply_eq_kraus_evalWord {D : ℕ} (M : MPOTensor p D) (L : ℕ)
-    (I : Fin (Kraus.blockPhysDim p L) × Fin (Kraus.blockPhysDim p L)) :
-    blockTensor M L I =
-      Kraus.evalWord M ((blockedPairWord p L (finProdFinEquiv I)).map finProdFinEquiv.symm) := by
-  have hI := toMPSTensor_blockTensor_apply M L (finProdFinEquiv I)
-  rw [evalWord_toMPSTensor] at hI
-  have hI' : blockTensor M L (finProdFinEquiv.symm (finProdFinEquiv I)) = _ := hI
-  rwa [Equiv.symm_apply_apply] at hI'
 
 /-- **Simultaneous left inverse after blocking.** Let `T_1, …, T_g` be MPO tensors that are
 normal on the pair alphabet, of positive bond dimension, and pairwise not gauge
@@ -251,33 +200,20 @@ theorem exists_blockTensor_isMPOBlockLeftInverse {g : ℕ} {D : Fin g → ℕ}
       ∃ K : Matrix (MPSTensor.BlockEntryIndex D) (Fin (Kraus.blockPhysDim p L) ×
           Fin (Kraus.blockPhysDim p L)) ℂ,
         MPSTensor.IsMPOBlockLeftInverse (fun c => blockTensor (T c) L) K := by
-  have hScaled : ∀ c, ∃ ζ : ℂ, ζ ≠ 0 ∧
-      MPTensor.IsNormalTensor (ζ • (T c).toMPSTensor) := by
+  have hScaled : ∀ c, ∃ ζ : ℂ, ζ ≠ 0 ∧ MPTensor.IsNormalTensor (ζ • T c) := by
     intro c
     have : NeZero (D c) := ⟨(hD c).ne'⟩
     obtain ⟨B, ζ, hζ, hGauge, -, -, hB⟩ :=
-      MPSTensor.exists_leftCanonical_normalTensor_scale_of_isNormal
-        ((isNormal_toMPSTensor_iff _).2 (hT c))
+      MPSTensor.exists_leftCanonical_normalTensor_scale_of_isNormal (hT c)
     exact ⟨ζ, hζ, MPTensor.IsNormalTensor.of_gaugeEquiv hB hGauge⟩
   choose scale hscale hNormal using hScaled
-  have hne' : MPSTensor.BlocksNotGaugePhaseEquiv fun c => (T c).toMPSTensor :=
-    hne.reindexPhysical finProdFinEquiv.symm
   obtain ⟨L, hL, hSpan⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hNormal hD
-    (fun j k hjk hdim hGPE => hne' j k hjk hdim
+    (fun j k hjk hdim hGPE => hne j k hjk hdim
       (MPSTensor.gaugePhaseEquiv_of_smul_smul_cast hdim (hscale j) (hscale k) hGPE))
   replace hSpan := MPSTensor.wordTupleSpanTop_of_smul hscale hSpan
-  have hSpan1 := MPSTensor.wordTupleSpanTop_blockTensor_one _ hSpan
-  have hSpanBlocked : MPSTensor.WordTupleSpanTop
-      (fun c ↦ (blockTensor (T c) L).toMPSTensor) 1 := by
-    have hFamily : (fun c ↦ (blockTensor (T c) L).toMPSTensor) =
-        fun c ↦ Kraus.reindexPhysical (blockedDoubledIndexEquiv p L)
-          (Kraus.blockTensor (T c).toMPSTensor L) :=
-      funext fun c ↦ toMPSTensor_blockTensor (T c)
-    rw [hFamily]
-    exact (MPSTensor.wordTupleSpanTop_reindexPhysical_equiv
-      (blockedDoubledIndexEquiv p L) _ 1).2 hSpan1
   have hSpanPair : MPSTensor.WordTupleSpanTop (fun c ↦ blockTensor (T c) L) 1 :=
-    (MPSTensor.wordTupleSpanTop_reindexPhysical_equiv finProdFinEquiv.symm _ 1).1 hSpanBlocked
+    (MPSTensor.wordTupleSpanTop_reindexPhysical_equiv (blockedPairIndexEquiv p L) _ 1).2
+      (MPSTensor.wordTupleSpanTop_block_one _ hSpan)
   exact ⟨L, hL, fun c ↦ hSpanPair.isInjective_one c, hSpanPair.exists_mpo_block_left_inverse⟩
 
 namespace CompleteZipperFusionFamily
@@ -294,12 +230,12 @@ fusion tensors, which are independent of the blocking) and lines 427--431 (commo
 noncomputable def PairCompression.blockTensor {a b : Fin g} (P : PairCompression T N a b)
     {L : ℕ} (hL : 0 < L) :
     PairCompression (fun c => MPOTensor.blockTensor (T c) L) N a b :=
-  P.ofWords (fun I => (blockedPairWord p L (finProdFinEquiv I)).map finProdFinEquiv.symm)
-    (fun I => by simpa using blockedPairWord_ne_nil hL (finProdFinEquiv I))
+  P.ofWords (fun I => List.ofFn (blockedPairIndexEquiv p L I))
+    (fun _ => mt List.ofFn_eq_nil_iff.1 hL.ne')
     (fun I => by
       rw [← blockTensor_mulTensor]
-      exact blockTensor_apply_eq_kraus_evalWord _ L I)
-    (fun s I => blockTensor_apply_eq_kraus_evalWord (T s.1) L I)
+      rfl)
+    (fun _ _ => rfl)
 
 theorem PairCompression.remainder_blockTensor_eq_zero {a b : Fin g}
     (P : PairCompression T N a b) (hP : P.remainder = 0) {L : ℕ} (hL : 0 < L) :

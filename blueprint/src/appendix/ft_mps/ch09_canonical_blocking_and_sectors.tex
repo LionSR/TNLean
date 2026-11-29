@@ -55,7 +55,7 @@ through its own period agrees with the directly $p$-blocked block.
 
 \begin{lemma}[Quasi-idempotence under physical blocking]%
     \label{thm:transfer_map_block_tensor_quasi_idempotent}
-    \lean{MPSTensor.transferMap_blockTensor_quasi_idempotent}
+    \lean{MPSTensor.transferMap_block_quasi_idempotent}
     \leanok
     \uses{def:blocked_tensor,def:transfer_map}
     Let $A$ be an MPS tensor and let $c\in\C$. If
@@ -99,7 +99,7 @@ through its own period agrees with the directly $p$-blocked block.
 
 \begin{lemma}[Primitivity under blocking by a multiple]%
     \label{thm:primitive_blocking_divisible}
-    \lean{MPSTensor.isPrimitive_transferMap_blockTensor_of_dvd}\leanok
+    \lean{MPSTensor.isPrimitive_transferMap_block_of_dvd}\leanok
     \uses{def:blocked_tensor}
     Let $A$ have positive bond dimension and let $p_0,p\ge1$ with $p_0\mid p$.
     If $\E_{A^{[p_0]}}$ is primitive, then $\E_{A^{[p]}}$ is primitive.
@@ -140,8 +140,7 @@ through its own period agrees with the directly $p$-blocked block.
 
 \begin{lemma}[Transfer map of a blocked tensor]
     \label{thm:blocked_transfer_map}
-    \lean{Kraus.transferMap_blockTensor,
-        Kraus.transferMap_blockTensor_apply}
+    \lean{Kraus.transferMap_block}
     \leanok
     \uses{def:blocked_tensor,def:transfer_map}
     For every tensor $A$ and every $L$, $\E_{A^{[L]}}=\E_A^{\,L}$.
@@ -158,7 +157,6 @@ through its own period agrees with the directly $p$-blocked block.
     \label{lem:blocked_irreducibility_direct_support}
     \lean{Kraus.hasPrimitiveFixedPoint_of_peripheralPrimitive_of_irreducible}
     \lean{Kraus.HasComplementaryFixedPointGap.posDef_of_isIrreducibleFamily}
-    \lean{Kraus.transferMap_blockTensor_fixedPoint}
     \lean{Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM}
     \leanok
     \uses{def:blocked_tensor,def:irreducible_tensor,def:primitive_mps,thm:left_canonical_blocking,thm:channel_posdef_fixed_point_unique_irreducible,thm:transfer_channel}
@@ -285,7 +283,7 @@ through its own period agrees with the directly $p$-blocked block.
 
 \begin{lemma}[Blocking the weighted block sum]%
     \label{thm:block_tensor_to_tensor_from_blocks}
-    \lean{MPSTensor.sameMPV₂_blockTensor_toTensorFromBlocks}\leanok
+    \lean{MPSTensor.sameMPV₂_block_toTensorFromBlocks}\leanok
     \uses{def:blocked_tensor,def:block_diagonal_tensor,def:same_mpv2}
     For nonzero weights $(\mu_k)_{k=1}^r$, blocks $(B_k)_{k=1}^r$, and any
     $p\ge1$, the blocking identity
@@ -295,7 +293,7 @@ through its own period agrees with the directly $p$-blocked block.
 
 \begin{lemma}[Blocking a weighted block-sum presentation]%
     \label{thm:block_tensor_of_same_mpv_to_tensor_from_blocks}
-    \lean{MPSTensor.sameMPV₂_blockTensor_of_sameMPV₂_toTensorFromBlocks}\leanok
+    \lean{MPSTensor.sameMPV₂_block_of_sameMPV₂_toTensorFromBlocks}\leanok
     \uses{def:blocked_tensor,def:block_diagonal_tensor,def:same_mpv2}
     If $A$ generates the same MPV family as $\bigoplus_k\mu_kB_k$ at every
     length, then for every $p\ge0$ the blocked tensor $A^{[p]}$ generates the
@@ -316,7 +314,7 @@ through its own period agrees with the directly $p$-blocked block.
 
 \begin{lemma}[Positive-length equality survives blocking]%
     \label{thm:same_mpv2_pos_block_tensor}
-    \lean{MPSTensor.sameMPV₂Pos_blockTensor}\leanok
+    \lean{MPSTensor.sameMPV₂Pos_block}\leanok
     \uses{def:blocked_tensor,def:same_mpv2_pos}
     If two tensors have the same MPV coefficients at every positive length, then
     so do their blocked tensors after any positive blocking length.
@@ -324,7 +322,7 @@ through its own period agrees with the directly $p$-blocked block.
 
 \begin{lemma}[Eventual nonzero proportionality survives blocking]%
     \label{thm:eventual_nonzero_proportional_mpv_blocking}
-    \lean{MPTensor.EventuallyNonzeroProportionalMPV₂.blockTensor}\leanok
+    \lean{MPTensor.EventuallyNonzeroProportionalMPV₂.block}\leanok
     \uses{def:blocked_tensor,def:eventually_nonzero_proportional_mpv}
     If two tensors have eventually nonzero proportional MPV coefficients, then
     so do their blocked tensors after any positive blocking length.
@@ -339,7 +337,7 @@ through its own period agrees with the directly $p$-blocked block.
 
 \begin{lemma}[Positive-length blocking of a weighted block sum]%
     \label{thm:same_mpv2_pos_block_tensor_to_tensor_from_blocks}
-    \lean{MPSTensor.sameMPV₂Pos_blockTensor_toTensorFromBlocks}\leanok
+    \lean{MPSTensor.sameMPV₂Pos_block_toTensorFromBlocks}\leanok
     \uses{def:blocked_tensor,def:block_diagonal_tensor,def:same_mpv2_pos,thm:same_mpv2_pos_block_tensor,thm:block_tensor_to_tensor_from_blocks}
     If $A$ and $\bigoplus_k\mu_kB_k$ have the same MPV coefficients at every
     positive length, then after any positive blocking length $p$, $A^{[p]}$ and
@@ -367,7 +365,7 @@ through its own period agrees with the directly $p$-blocked block.
 
 \begin{lemma}[Iterated blocking at the transfer-map level]%
     \label{thm:iterated_blocking_transfer}
-    \lean{MPSTensor.transferMap_blockTensor_mul}\leanok
+    \lean{MPSTensor.transferMap_block_mul}\leanok
     \uses{def:blocked_tensor,def:transfer_map}
     For any MPS tensor $A$ and $m,n\ge0$,
     \begin{align}
@@ -579,7 +577,7 @@ multiple cyclic-sector families into a single common blocked alphabet.
 
 \begin{lemma}[Common-alphabet flattening]%
     \label{thm:common_blocked_cyclic_sector_reindexed_samempv}
-    \lean{MPSTensor.CommonBlockedCyclicSectorFamily.reindexed_sameMPV₂}\leanok
+    \lean{MPSTensor.reindexPhysical_nestedBlockEquiv_block_block}\leanok
     \uses{thm:exists_common_blocked_cyclic_sector_family}
     With $p=m_ke_k$ for each $k$, the iterated blocked tensor
     $(B_k^{[m_k]})^{[e_k]}$ agrees with $B_k^{[p]}$ in MPV family, after the
@@ -589,7 +587,7 @@ multiple cyclic-sector families into a single common blocked alphabet.
 
 \begin{lemma}[Direct blocking in the common alphabet]%
     \label{thm:common_blocked_cyclic_sector_block_tensor_common_reindexed}
-    \lean{MPSTensor.CommonBlockedCyclicSectorFamily.blockTensor_sameMPV₂_commonReindexedBlock}\leanok
+    \lean{MPSTensor.CommonBlockedCyclicSectorFamily.block_sameMPV₂_commonSectorTensor}\leanok
     For every original block $B_k$, direct blocking at the common length
     $p=m_ke_k$ agrees, as an MPV family, with the same block carried to the
     common blocked alphabet. Write $\widetilde{B}_k$ for this common-alphabet

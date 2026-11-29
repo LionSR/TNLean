@@ -23,28 +23,30 @@ namespace MPSTensor
 
 noncomputable section
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
+omit [DecidableEq α] in
 /-- Equation (5.9), applied to every pair of spectator configurations and
 combined by finite Cauchy--Schwarz. This is the analytic numerator in FNW
 1992, equation (6.5), before the lower-boundary estimate is used. -/
 theorem norm_inner_overlap_sub_inner_aggregates_le [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
-    (A : MPSTensor d D) (ℓ m r : ℕ)
-    (Φ : FNWBoundaryFamilySpace (D := D) (Cfg d r))
-    (Ψ : FNWBoundaryFamilySpace (D := D) (Cfg d ℓ)) :
+    (A : MPTensor α (Fin D)) (ℓ m r : ℕ)
+    (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
+    (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α))) :
     weighted_matrix_norm_instances ρ hρ in
     ‖inner ℂ (fnwLeftOverlapMap ρ hρ A ℓ m r Φ)
           (fnwRightOverlapMap ρ hρ A ℓ m r Ψ) -
         inner ℂ (fnwLeftOverlapAggregate ρ A r Φ)
           (fnwRightOverlapAggregate A ℓ Ψ)‖ ≤
       fnwMixingQuantity ρ hρ A htr m *
-        (Real.sqrt (∑ p : Cfg d ℓ × Cfg d r,
+        (Real.sqrt (∑ p : (Fin ℓ → α) × (Fin r → α),
           ‖fnwLeftMiddleBoundary A Φ p‖ ^ 2) *
-        Real.sqrt (∑ p : Cfg d ℓ × Cfg d r,
+        Real.sqrt (∑ p : (Fin ℓ → α) × (Fin r → α),
           ‖fnwRightMiddleBoundary A Ψ p‖ ^ 2)) := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   rw [inner_overlap_sub_inner_aggregates]
   exact Finset.norm_sum_le_mul_sqrt_mul_sqrt _ _
@@ -53,20 +55,22 @@ theorem norm_inner_overlap_sub_inner_aggregates_le [NeZero D]
       norm_inner_fnwBoundaryMapCLM_sub_rhoWeighted_le_fnwMixingQuantity
         ρ hρ htr A m (fnwLeftMiddleBoundary A Φ p) (fnwRightMiddleBoundary A Ψ p)
 
+omit [DecidableEq α] in
 /-- The squared norm of the left overlap vector is the sum of the squared
 boundary-map norms of its right-spectator family. -/
 theorem norm_fnwLeftOverlapMap_sq
-    (ρ : Mat) (hρ : ρ.PosDef) (A : MPSTensor d D) (ℓ m r : ℕ)
-    (Φ : FNWBoundaryFamilySpace (D := D) (Cfg d r)) :
+    (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ)
+    (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α)) :
     weighted_matrix_instances ρ hρ in
     ‖fnwLeftOverlapMap ρ hρ A ℓ m r Φ‖ ^ 2 =
-      ∑ μr : Cfg d r, ‖fnwBoundaryMapCLM ρ hρ A (ℓ + m) (Φ.ofLp μr)‖ ^ 2 := by
+      ∑ μr : (Fin r → α), ‖fnwBoundaryMapCLM ρ hρ A (ℓ + m) (Φ.ofLp μr)‖ ^ 2 := by
+  classical
   weighted_matrix_instances ρ hρ
   rw [PiLp.norm_sq_eq_of_L2]
-  trans ∑ p : (Cfg d ℓ × Cfg d m) × Cfg d r,
-      ‖fnwLeftOverlapMap ρ hρ A ℓ m r Φ (fnwThreeBlockConfigEquiv d ℓ m r p)‖ ^ 2
+  trans ∑ p : ((Fin ℓ → α) × (Fin m → α)) × (Fin r → α),
+      ‖fnwLeftOverlapMap ρ hρ A ℓ m r Φ (fnwThreeBlockConfigEquiv ℓ m r p)‖ ^ 2
   · symm
-    apply Fintype.sum_equiv (fnwThreeBlockConfigEquiv d ℓ m r)
+    apply Fintype.sum_equiv (fnwThreeBlockConfigEquiv ℓ m r)
     intro p
     rfl
   · rw [Fintype.sum_prod_type, Finset.sum_comm]
@@ -82,28 +86,30 @@ theorem norm_fnwLeftOverlapMap_sq
           (Fin.append q.1 q.2)‖ ^ 2
     rfl
 
+omit [DecidableEq α] in
 /-- The squared norm of the right overlap vector is the sum of the squared
 boundary-map norms of its left-spectator family. -/
 theorem norm_fnwRightOverlapMap_sq
-    (ρ : Mat) (hρ : ρ.PosDef) (A : MPSTensor d D) (ℓ m r : ℕ)
-    (Ψ : FNWBoundaryFamilySpace (D := D) (Cfg d ℓ)) :
+    (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ)
+    (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α))) :
     weighted_matrix_instances ρ hρ in
     ‖fnwRightOverlapMap ρ hρ A ℓ m r Ψ‖ ^ 2 =
-      ∑ μℓ : Cfg d ℓ, ‖fnwBoundaryMapCLM ρ hρ A (m + r) (Ψ.ofLp μℓ)‖ ^ 2 := by
+      ∑ μℓ : (Fin ℓ → α), ‖fnwBoundaryMapCLM ρ hρ A (m + r) (Ψ.ofLp μℓ)‖ ^ 2 := by
+  classical
   weighted_matrix_instances ρ hρ
   rw [PiLp.norm_sq_eq_of_L2]
-  trans ∑ p : (Cfg d ℓ × Cfg d m) × Cfg d r,
-      ‖fnwRightOverlapMap ρ hρ A ℓ m r Ψ (fnwThreeBlockConfigEquiv d ℓ m r p)‖ ^ 2
+  trans ∑ p : ((Fin ℓ → α) × (Fin m → α)) × (Fin r → α),
+      ‖fnwRightOverlapMap ρ hρ A ℓ m r Ψ (fnwThreeBlockConfigEquiv ℓ m r p)‖ ^ 2
   · symm
-    apply Fintype.sum_equiv (fnwThreeBlockConfigEquiv d ℓ m r)
+    apply Fintype.sum_equiv (fnwThreeBlockConfigEquiv ℓ m r)
     intro p
     rfl
   · simp only [Fintype.sum_prod_type]
     apply Finset.sum_congr rfl
     intro μℓ _
-    trans ∑ q : Cfg d m × Cfg d r,
+    trans ∑ q : (Fin m → α) × (Fin r → α),
         ‖fnwRightOverlapMap ρ hρ A ℓ m r Ψ
-          (fnwThreeBlockConfigEquiv d ℓ m r ((μℓ, q.1), q.2))‖ ^ 2
+          (fnwThreeBlockConfigEquiv ℓ m r ((μℓ, q.1), q.2))‖ ^ 2
     · rw [Fintype.sum_prod_type]
     · rw [PiLp.norm_sq_eq_of_L2]
       apply Fintype.sum_equiv (Fin.appendEquiv m r)
@@ -115,42 +121,48 @@ theorem norm_fnwRightOverlapMap_sq
             (Fin.append q.1 q.2)‖ ^ 2
       rfl
 
+omit [DecidableEq α] in
 /-- The source lower-boundary constant controls the left spectator-family
 norm through the left overlap vector. -/
 theorem fnwLowerBoundaryConstant_mul_familyNorm_sq_le_leftOverlap [NeZero D]
-    (ρ : Mat) (hρ : ρ.PosDef) (A : MPSTensor d D) (ℓ m r : ℕ)
-    (Φ : FNWBoundaryFamilySpace (D := D) (Cfg d r)) :
+    (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ)
+    (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α)) :
     weighted_matrix_instances ρ hρ in
     fnwLowerBoundaryConstant ρ hρ A (ℓ + m) * ‖Φ‖ ^ 2 ≤
       ‖fnwLeftOverlapMap ρ hρ A ℓ m r Φ‖ ^ 2 := by
+  classical
   weighted_matrix_instances ρ hρ
   rw [PiLp.norm_sq_eq_of_L2, Finset.mul_sum, norm_fnwLeftOverlapMap_sq]
   exact Finset.sum_le_sum fun μr _ =>
     fnwLowerBoundaryConstant_mul_norm_sq_le ρ hρ A (ℓ + m) (Φ.ofLp μr)
 
+omit [DecidableEq α] in
 /-- The source lower-boundary constant controls the right spectator-family
 norm through the right overlap vector. -/
 theorem fnwLowerBoundaryConstant_mul_familyNorm_sq_le_rightOverlap [NeZero D]
-    (ρ : Mat) (hρ : ρ.PosDef) (A : MPSTensor d D) (ℓ m r : ℕ)
-    (Ψ : FNWBoundaryFamilySpace (D := D) (Cfg d ℓ)) :
+    (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (ℓ m r : ℕ)
+    (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α))) :
     weighted_matrix_instances ρ hρ in
     fnwLowerBoundaryConstant ρ hρ A (m + r) * ‖Ψ‖ ^ 2 ≤
       ‖fnwRightOverlapMap ρ hρ A ℓ m r Ψ‖ ^ 2 := by
+  classical
   weighted_matrix_instances ρ hρ
   rw [PiLp.norm_sq_eq_of_L2, Finset.mul_sum, norm_fnwRightOverlapMap_sq]
   exact Finset.sum_le_sum fun μℓ _ =>
     fnwLowerBoundaryConstant_mul_norm_sq_le ρ hρ A (m + r) (Ψ.ofLp μℓ)
 
+omit [DecidableEq α] in
 /-- The square root of the middle lower-boundary constant controls the left
 spectator-family norm by the left physical overlap norm. -/
 theorem sqrt_fnwLowerBoundaryConstant_mul_familyNorm_le_leftOverlap [NeZero D]
-    (ρ : Mat) (hρ : ρ.PosDef) (A : MPSTensor d D)
+    (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
     (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
-    (Φ : FNWBoundaryFamilySpace (D := D) (Cfg d r))
+    (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
     (hminus : 0 < fnwLowerBoundaryConstant ρ hρ A m) :
     weighted_matrix_instances ρ hρ in
     Real.sqrt (fnwLowerBoundaryConstant ρ hρ A m) * ‖Φ‖ ≤
       ‖fnwLeftOverlapMap ρ hρ A ℓ m r Φ‖ := by
+  classical
   weighted_matrix_instances ρ hρ
   let c := fnwLowerBoundaryConstant ρ hρ A m
   have hc : c * ‖Φ‖ ^ 2 ≤ ‖fnwLeftOverlapMap ρ hρ A ℓ m r Φ‖ ^ 2 :=
@@ -164,16 +176,18 @@ theorem sqrt_fnwLowerBoundaryConstant_mul_familyNorm_le_leftOverlap [NeZero D]
   rw [mul_pow, Real.sq_sqrt hminus.le]
   exact hc
 
+omit [DecidableEq α] in
 /-- The square root of the middle lower-boundary constant controls the right
 spectator-family norm by the right physical overlap norm. -/
 theorem sqrt_fnwLowerBoundaryConstant_mul_familyNorm_le_rightOverlap [NeZero D]
-    (ρ : Mat) (hρ : ρ.PosDef) (A : MPSTensor d D)
+    (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
     (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
-    (Ψ : FNWBoundaryFamilySpace (D := D) (Cfg d ℓ))
+    (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α)))
     (hminus : 0 < fnwLowerBoundaryConstant ρ hρ A m) :
     weighted_matrix_instances ρ hρ in
     Real.sqrt (fnwLowerBoundaryConstant ρ hρ A m) * ‖Ψ‖ ≤
       ‖fnwRightOverlapMap ρ hρ A ℓ m r Ψ‖ := by
+  classical
   weighted_matrix_instances ρ hρ
   let c := fnwLowerBoundaryConstant ρ hρ A m
   have hc : c * ‖Ψ‖ ^ 2 ≤ ‖fnwRightOverlapMap ρ hρ A ℓ m r Ψ‖ ^ 2 :=
@@ -187,18 +201,20 @@ theorem sqrt_fnwLowerBoundaryConstant_mul_familyNorm_le_rightOverlap [NeZero D]
   rw [mul_pow, Real.sq_sqrt hminus.le]
   exact hc
 
+omit [DecidableEq α] in
 /-- Monotonicity of the lower-boundary constant converts both spectator
 family norms into the two physical overlap norms at the common middle length. -/
 theorem fnwLowerBoundaryConstant_mul_familyNorms_le_overlapNorms [NeZero D]
-    (ρ : Mat) (hρ : ρ.PosDef) (A : MPSTensor d D)
+    (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
     (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
-    (Φ : FNWBoundaryFamilySpace (D := D) (Cfg d r))
-    (Ψ : FNWBoundaryFamilySpace (D := D) (Cfg d ℓ))
+    (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
+    (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α)))
     (hminus : 0 < fnwLowerBoundaryConstant ρ hρ A m) :
     weighted_matrix_instances ρ hρ in
     fnwLowerBoundaryConstant ρ hρ A m * ‖Φ‖ * ‖Ψ‖ ≤
       ‖fnwLeftOverlapMap ρ hρ A ℓ m r Φ‖ *
         ‖fnwRightOverlapMap ρ hρ A ℓ m r Ψ‖ := by
+  classical
   weighted_matrix_instances ρ hρ
   let c := fnwLowerBoundaryConstant ρ hρ A m
   have hsqrt : Real.sqrt c ^ 2 = c := Real.sq_sqrt hminus.le
@@ -216,21 +232,23 @@ theorem fnwLowerBoundaryConstant_mul_familyNorms_le_overlapNorms [NeZero D]
       mul_le_mul hleft hright
         (mul_nonneg (Real.sqrt_nonneg c) (norm_nonneg Ψ)) (norm_nonneg _)
 
+omit [DecidableEq α] in
 /-- The linear numerator estimate after the two spectator-family norm
 identities are inserted. The two factors remain the genuine rho-weighted
 \(\ell^2\) family norms. -/
 theorem norm_inner_overlap_sub_inner_aggregates_le_familyNorms [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
-    (A : MPSTensor d D) (hA : IsLeftCanonical A)
+    (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
-    (Φ : FNWBoundaryFamilySpace (D := D) (Cfg d r))
-    (Ψ : FNWBoundaryFamilySpace (D := D) (Cfg d ℓ)) :
+    (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
+    (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α))) :
     weighted_matrix_norm_instances ρ hρ in
     ‖inner ℂ (fnwLeftOverlapMap ρ hρ A ℓ m r Φ)
           (fnwRightOverlapMap ρ hρ A ℓ m r Ψ) -
         inner ℂ (fnwLeftOverlapAggregate ρ A r Φ)
           (fnwRightOverlapAggregate A ℓ Ψ)‖ ≤
       fnwMixingQuantity ρ hρ A htr m * ‖Φ‖ * ‖Ψ‖ := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   have h := norm_inner_overlap_sub_inner_aggregates_le ρ hρ htr A ℓ m r Φ Ψ
   rw [sum_norm_sq_fnwLeftMiddleBoundary ρ hρ A hA ℓ r Φ,
@@ -238,16 +256,17 @@ theorem norm_inner_overlap_sub_inner_aggregates_le_familyNorms [NeZero D]
     Real.sqrt_sq (norm_nonneg Φ), Real.sqrt_sq (norm_nonneg Ψ)] at h
   simpa only [mul_assoc] using h
 
+omit [DecidableEq α] in
 /-- FNW 1992, equation (6.5). The middle-block overlap defect carries exactly
 the linear coefficient \(a(m)/a_-(m)\). Positivity of the actual source
 lower-boundary constant is assumed directly, without replacing it by
 \(1-a(m)\) or assuming \(a(m)<1\). -/
 theorem norm_inner_overlap_sub_inner_aggregates_le_div_lowerBoundary [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
-    (A : MPSTensor d D) (hA : IsLeftCanonical A)
+    (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
-    (Φ : FNWBoundaryFamilySpace (D := D) (Cfg d r))
-    (Ψ : FNWBoundaryFamilySpace (D := D) (Cfg d ℓ))
+    (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
+    (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α)))
     (hminus : 0 < fnwLowerBoundaryConstant ρ hρ A m) :
     weighted_matrix_norm_instances ρ hρ in
     ‖inner ℂ (fnwLeftOverlapMap ρ hρ A ℓ m r Φ)
@@ -258,6 +277,7 @@ theorem norm_inner_overlap_sub_inner_aggregates_le_div_lowerBoundary [NeZero D]
           fnwLowerBoundaryConstant ρ hρ A m) *
         ‖fnwLeftOverlapMap ρ hρ A ℓ m r Φ‖ *
         ‖fnwRightOverlapMap ρ hρ A ℓ m r Ψ‖ := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   let a := fnwMixingQuantity ρ hρ A htr m
   let c := fnwLowerBoundaryConstant ρ hρ A m

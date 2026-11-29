@@ -25,7 +25,7 @@ approximating state of eq. (S7) under the hypothesis that the `q`-site states of
 are orthogonal, `B_jᴴ B_{j'} = 0` for the blocked tensors `B_j` of the blocks.
 
 * The blocked tensor of `A` is `B = ∑ⱼ μⱼ^q B_j K_jᴴ`, where `K_j = E_j ⊗ E_j` embeds the bond
-  pairs of block `j` (`physicalMatrix_blockTensor_blockSum`); by
+  pairs of block `j` (`physicalMatrix_block_blockSum`); by
   `Matrix.polarIso_sum_of_orthogonal` its partial isometry is `V = ∑ⱼ V_j K_jᴴ`.
 * The state `V^{⊗M} ∑ⱼ αⱼ |Ω_j⟩` of eq. (S7), with the pairs of the blocks embedded along
   `ι_j`, is `∑ⱼ αⱼ |φ_M(V_j P_{j,∞})⟩`: each block contributes the approximating state of the
@@ -52,8 +52,8 @@ source does not assume and without which eq. (S5) fails. Documented in
   `K_j = E_j ⊗ E_j`.
 * `MPSTensor.blockSum` — the direct sum `⊕ⱼ μⱼ A_j`.
 * `MPSTensor.evalWord_blockSum`, `MPSTensor.mpv_blockSum` — words and states of the sum.
-* `MPSTensor.physicalMatrix_blockTensor_blockSum` — its blocked tensor.
-* `MPSTensor.polarIso_blockTensor_blockSum` — the partial isometry of its blocked tensor.
+* `MPSTensor.physicalMatrix_block_blockSum` — its blocked tensor.
+* `MPSTensor.polarIso_block_blockSum` — the partial isometry of its blocked tensor.
 * `MPSTensor.nonNormalApproxVector_blockSum` — the unnormalized state of eq. (S7).
 * `MPSTensor.mpvOverlap_eq_zero` — tensors whose physical matrices have orthogonal columns
   generate orthogonal states.
@@ -69,7 +69,6 @@ open MPTensor
 
 open scoped BigOperators Matrix ComplexOrder Kronecker
 open Matrix
-open Kraus (blockPhysDim blockTensor)
 
 namespace MPSTensor
 
@@ -132,8 +131,9 @@ theorem pairProductState_embedPair_eq_mulVec {D' M : ℕ} {ι : Fin D' → Fin D
 
 /-- `V^{⊗M}` applied to the product of the pairs of `σ` is the periodic state of the tensor
 `V P_∞` of the normal case (arXiv:2307.01696, eqs. (9) and (10)). -/
-theorem piKronecker_polarIso_mulVec_pairProductState {n D' : ℕ} (B : MPSTensor n D')
-    (σ : Matrix (Fin D') (Fin D') ℂ) (M : ℕ) [NeZero M] (τ : Fin M → Fin n) :
+theorem piKronecker_polarIso_mulVec_pairProductState {α : Type*} [Fintype α] {D' : ℕ}
+    (B : MPTensor α (Fin D'))
+    (σ : Matrix (Fin D') (Fin D') ℂ) (M : ℕ) [NeZero M] (τ : Fin M → α) :
     ((Matrix.piKronecker fun _ : Fin M ↦ (polarIso (physicalMatrix B))) *ᵥ pairProductState
         (fixedPointPair σ)) τ =
       mpv (approximatingTensor B σ) τ := by
@@ -145,14 +145,14 @@ theorem piKronecker_polarIso_mulVec_pairProductState {n D' : ℕ} (B : MPSTensor
 /-- The partial isometry of the `q`-site blocked tensor of a direct sum with positive weights
 and orthogonal `q`-site block states is `V = ∑ⱼ V_j K_jᴴ` (arXiv:2307.01696, Supplemental
 Material, eq. (S5), for multiplicity one under the orthogonality that the source omits). -/
-theorem polarIso_blockTensor_blockSum (hι : ∀ j, Function.Injective (ι j))
+theorem polarIso_block_blockSum (hι : ∀ j, Function.Injective (ι j))
     (hdisj : ∀ j j', j ≠ j' → ∀ a a', ι j a ≠ ι j' a') {μ : Fin b → ℝ} (hμ : ∀ j, 0 < μ j)
     {q : ℕ} (hq : q ≠ 0)
-    (horth : ∀ j j', j ≠ j' → (physicalMatrix (blockTensor (Aj j) q))ᴴ *
-      physicalMatrix (blockTensor (Aj j') q) = 0) :
-    polarIso (physicalMatrix (blockTensor (blockSum Aj ι fun j => (μ j : ℂ)) q)) =
-      ∑ j, polarIso (physicalMatrix (blockTensor (Aj j) q)) * (pairEmbedding (ι j))ᴴ := by
-  rw [physicalMatrix_blockTensor_blockSum hι hdisj _ hq]
+    (horth : ∀ j j', j ≠ j' → (physicalMatrix (Kraus.block (Aj j) q))ᴴ *
+      physicalMatrix (Kraus.block (Aj j') q) = 0) :
+    polarIso (physicalMatrix (Kraus.block (blockSum Aj ι fun j => (μ j : ℂ)) q)) =
+      ∑ j, polarIso (physicalMatrix (Kraus.block (Aj j) q)) * (pairEmbedding (ι j))ᴴ := by
+  rw [physicalMatrix_block_blockSum hι hdisj _ hq]
   have h := (polarIso_sum_of_orthogonal horth (c := fun j => μ j ^ q)
     (fun j => pow_pos (hμ j) q) (K := fun j => pairEmbedding (ι j))
     (fun j => conjTranspose_pairEmbedding_mul_self (hι j))
@@ -167,16 +167,16 @@ approximating states of the normal case for the blocks. -/
 theorem nonNormalApproxVector_blockSum (hι : ∀ j, Function.Injective (ι j))
     (hdisj : ∀ j j', j ≠ j' → ∀ a a', ι j a ≠ ι j' a') {μ : Fin b → ℝ} (hμ : ∀ j, 0 < μ j)
     {q : ℕ} (hq : q ≠ 0)
-    (horth : ∀ j j', j ≠ j' → (physicalMatrix (blockTensor (Aj j) q))ᴴ *
-      physicalMatrix (blockTensor (Aj j') q) = 0)
+    (horth : ∀ j j', j ≠ j' → (physicalMatrix (Kraus.block (Aj j) q))ᴴ *
+      physicalMatrix (Kraus.block (Aj j') q) = 0)
     (σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) (M : ℕ) [NeZero M] (α : Fin b → ℂ)
-    (τ : Fin M → Fin (blockPhysDim d q)) :
+    (τ : Fin M → (Fin q → Fin d)) :
     nonNormalApproxVector (blockSum Aj ι fun j => (μ j : ℂ)) q M α
         (fun j => embedPair (ι j) (fixedPointPair (σ j))) τ =
-      ∑ j, α j * mpv (approximatingTensor (blockTensor (Aj j) q) (σ j)) τ := by
-  have hV := polarIso_blockTensor_blockSum hι hdisj hμ hq horth
-  have hVK : ∀ j, polarIso (physicalMatrix (blockTensor (blockSum Aj ι fun j => (μ j : ℂ)) q)) *
-      pairEmbedding (ι j) = polarIso (physicalMatrix (blockTensor (Aj j) q)) := fun j => by
+      ∑ j, α j * mpv (approximatingTensor (Kraus.block (Aj j) q) (σ j)) τ := by
+  have hV := polarIso_block_blockSum hι hdisj hμ hq horth
+  have hVK : ∀ j, polarIso (physicalMatrix (Kraus.block (blockSum Aj ι fun j => (μ j : ℂ)) q)) *
+      pairEmbedding (ι j) = polarIso (physicalMatrix (Kraus.block (Aj j) q)) := fun j => by
     rw [hV, Matrix.sum_mul, Finset.sum_eq_single j]
     · rw [Matrix.mul_assoc, conjTranspose_pairEmbedding_mul_self (hι j), Matrix.mul_one]
     · intro j' _ hj'
@@ -201,8 +201,9 @@ theorem nonNormalApproxVector_blockSum (hι : ∀ j, Function.Injective (ι j))
 /-- **Orthogonal columns give a vanishing mixed transfer map.** If the physical matrices of two
 tensors have orthogonal columns, `(Y)ᴴ X = 0`, i.e. `∑ᵢ conj(Yⁱ_{a'c'}) Xⁱ_{ac} = 0`, then the
 mixed transfer map `E_{XY}(ρ) = ∑ᵢ Xⁱ ρ (Yⁱ)†` vanishes. -/
-theorem mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero {n D₁ D₂ : ℕ}
-    {X : MPSTensor n D₁} {Y : MPSTensor n D₂} (h : (physicalMatrix Y)ᴴ * physicalMatrix X = 0) :
+theorem mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero {α : Type*} [Fintype α]
+    {D₁ D₂ : ℕ} {X : MPTensor α (Fin D₁)} {Y : MPTensor α (Fin D₂)}
+    (h : (physicalMatrix Y)ᴴ * physicalMatrix X = 0) :
     Kraus.mixedMapLM X Y = 0 := by
   ext ρ a a'
   have hij : ∀ a c a' c', ∑ i, X i a c * star (Y i a' c') = 0 := fun a c a' c' => by
@@ -222,16 +223,17 @@ theorem mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero {n D₁ D
 `(Y)ᴴ X = 0`, then the periodic states on `M ≥ 1` sites are orthogonal:
 `∑_s φ_M(X)(s) conj(φ_M(Y)(s)) = 0`, since the mixed transfer map vanishes
 (`mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero`). -/
-theorem mpvOverlap_eq_zero {n D₁ D₂ : ℕ} [NeZero D₁] [NeZero D₂] {X : MPSTensor n D₁}
-    {Y : MPSTensor n D₂} (h : (physicalMatrix Y)ᴴ * physicalMatrix X = 0) {M : ℕ}
+theorem mpvOverlap_eq_zero {α : Type*} [Fintype α] {D₁ D₂ : ℕ} [NeZero D₁] [NeZero D₂]
+    {X : MPTensor α (Fin D₁)} {Y : MPTensor α (Fin D₂)}
+    (h : (physicalMatrix Y)ᴴ * physicalMatrix X = 0) {M : ℕ}
     (hM : M ≠ 0) : mpvOverlap X Y M = 0 := by
   rw [← trace_mixedMapLM_rect_pow_eq_mpvOverlap,
     mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero h, zero_pow hM, map_zero]
 
 /-- The physical matrices of the approximating tensors `V_j P_{j,∞}` of blocks with orthogonal
 blocked tensors have orthogonal columns: `(V_j F_j)ᴴ (V_{j'} F_{j'}) = 0`. -/
-theorem conjTranspose_physicalMatrix_approximatingTensor_mul {n D₁ D₂ : ℕ}
-    {B₁ : MPSTensor n D₁} {B₂ : MPSTensor n D₂}
+theorem conjTranspose_physicalMatrix_approximatingTensor_mul {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
+    {B₁ : MPTensor α (Fin D₁)} {B₂ : MPTensor α (Fin D₂)}
     (h : (physicalMatrix B₁)ᴴ * physicalMatrix B₂ = 0) (σ₁ : Matrix (Fin D₁) (Fin D₁) ℂ)
     (σ₂ : Matrix (Fin D₂) (Fin D₂) ℂ) :
     (physicalMatrix (approximatingTensor B₁ σ₁))ᴴ * physicalMatrix (approximatingTensor B₂ σ₂) =

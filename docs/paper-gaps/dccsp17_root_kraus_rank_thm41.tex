@@ -143,7 +143,7 @@ Kraus representations of the same completely positive map, and isometric
 freedom of Kraus representations gives the isometry
 (\ref{eq:dccsp17_root_kraus_rank_thm41_refinement_isometry}) needed for
 refinement. This step is
-\leanid{MPSTensor.isPRefinable_of_transferMap_eq_blockTensor}. Neither
+\leanid{MPSTensor.isPRefinable_of_transferMap_eq_block}. Neither
 irreducible form nor a global reconstruction predicate is needed for it.
 
 The conditional reverse theorem
@@ -305,8 +305,8 @@ blocking theorem then gives $\gcd(m,p)=1$, since its $p$th power remains
 irreducible. These two necessary conditions are formalized in
 \path{TNLean/MPS/FundamentalTheorem/Refinement/RootIrreducibility.lean} and
 \path{TNLean/MPS/FundamentalTheorem/Refinement/RootPeriod.lean}. The declarations
-\leanid{MPSTensor.isIrreducibleFamily_of_transferMap_eq_blockTensor} and
-\leanid{MPSTensor.IsPeriodic.coprime_of_isIrreducibleFamily_blockTensor}
+\leanid{MPSTensor.isIrreducibleFamily_of_transferMap_eq_block} and
+\leanid{MPSTensor.IsPeriodic.coprime_of_isIrreducibleFamily_block}
 allow different Kraus alphabet sizes for the target and root; neither
 assumes the required rank bound. Thus an irreducible counterexample to bounded-root selection
 would require singular Kraus spans for every possible root, despite this

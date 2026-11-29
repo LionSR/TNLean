@@ -38,7 +38,7 @@ open scoped ComplexOrder Matrix
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- Operators on the finite-dimensional boundary space have summable geometric series, since
 that operator space is complete. Stating the completeness directly keeps instance search
@@ -50,9 +50,10 @@ local instance : HasSummableGeomSeries
     FiniteDimensional.complete ℂ _
   inferInstance
 
+omit [DecidableEq α] in
 /-- A unit finite-volume Gram operator implies injectivity of the corresponding
 Hilbert-space boundary map. -/
-theorem groundSpaceMapES_injective_of_isUnit_groundSpaceGram {A : MPSTensor d D} {n : ℕ}
+theorem groundSpaceMapES_injective_of_isUnit_groundSpaceGram {A : MPTensor α (Fin D)} {n : ℕ}
     (hGramUnit : IsUnit (groundSpaceGram A n)) :
     Function.Injective (groundSpaceMapES A n) := by
   have hGramInj : Function.Injective (groundSpaceGram A n) :=
@@ -64,6 +65,7 @@ theorem groundSpaceMapES_injective_of_isUnit_groundSpaceGram {A : MPSTensor d D}
     (groundSpaceMapES A n).adjoint (groundSpaceMapES A n y)
   exact hxy
 
+omit [DecidableEq α] in
 /-- Pointwise geometric control of the finite Gram operators and their ring inverses.
 
 Writing \(K_\infty\) for the reshuffled fixed-point projection and
@@ -77,7 +79,7 @@ operator is a unit and both its inverse norm and its displacement from
 The direct choice \(g=\sqrt{D^3} C_G\) is obtained by taking square roots
 of the available squared Gram estimate, without an additional dimension loss. -/
 theorem _root_.Kraus.HasComplementaryFixedPointGap.groundSpaceGram_geometric_inverse_bounds
-    [NeZero D] {A : MPSTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) :
     let Kinf := Matrix.gramReshuffle (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
     let Iinf := Ring.inverse Kinf
@@ -90,6 +92,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.groundSpaceGram_geometric_inv
             (1 - c * r ^ n)⁻¹ * ‖Iinf‖ ∧
           ‖Ring.inverse (groundSpaceGram A n) - Iinf‖ ≤
             (1 - c * r ^ n)⁻¹ * (c * r ^ n) * ‖Iinf‖) := by
+  classical
   let Kinf := Matrix.gramReshuffle (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
   let Iinf := Ring.inverse Kinf
   obtain ⟨C_G, r, hC_G, hr_pos, hr_lt_one, hGramSq⟩ :=
@@ -135,6 +138,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.groundSpaceGram_geometric_inv
         Kinf (groundSpaceGram A n) hKinf
           (by simpa only [Iinf] using hrelative) hsmall
 
+omit [DecidableEq α] in
 /-- Pointwise inverse-Gram bounds for the finite-volume boundary maps.
 
 With \(K_\infty\), \(I_\infty\), \(g\), \(c\), and \(r\) as in
@@ -143,7 +147,7 @@ With \(K_\infty\), \(I_\infty\), \(g\), \(c\), and \(r\) as in
 ring inverse of the finite Gram operator and satisfies the same inverse-norm
 and inverse-displacement estimates. -/
 theorem _root_.Kraus.HasComplementaryFixedPointGap.groundSpaceMapES_geometric_inverseGram_bounds
-    [NeZero D] {A : MPSTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) :
     let Kinf := Matrix.gramReshuffle (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
     let Iinf := Ring.inverse Kinf
@@ -158,6 +162,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.groundSpaceMapES_geometric_in
                 (1 - c * r ^ n)⁻¹ * ‖Iinf‖ ∧
             ‖ContinuousLinearMap.inverseGram (groundSpaceMapES A n) hInj - Iinf‖ ≤
                 (1 - c * r ^ n)⁻¹ * (c * r ^ n) * ‖Iinf‖) := by
+  classical
   let Kinf := Matrix.gramReshuffle (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
   let Iinf := Ring.inverse Kinf
   obtain ⟨g, c, r, hg, hc, hr_pos, hr_lt_one, hc_def, hbounds⟩ :=
@@ -195,7 +200,7 @@ namespace Kraus.HasComplementaryFixedPointGap
 
 open MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 local instance : HasSummableGeomSeries
     (EuclideanSpace ℂ (Fin D × Fin D) →L[ℂ] EuclideanSpace ℂ (Fin D × Fin D)) :=
   have : CompleteSpace
@@ -203,6 +208,7 @@ local instance : HasSummableGeomSeries
     FiniteDimensional.complete ℂ _
   inferInstance
 
+omit [DecidableEq α] in
 /-- For every relative tolerance \(a\) strictly between zero and one, the
 finite-volume Gram operator of a primitive MPS tensor is eventually a unit.
 Its ring inverse differs from the inverse of the reshuffled fixed-point
@@ -214,7 +220,7 @@ Positive definiteness of \(\rho\) is explicit: primitivity alone only supplies a
 positive-semidefinite fixed point and does not justify invertibility of the
 limiting Gram operator. -/
 theorem eventually_groundSpaceGram_isUnit_and_inverse_bound
-    [NeZero D] {A : MPSTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) {a : ℝ} (ha_pos : 0 < a)
     (ha_lt_one : a < 1) :
     ∀ᶠ n in Filter.atTop,
@@ -225,6 +231,7 @@ theorem eventually_groundSpaceGram_isUnit_and_inverse_bound
           (1 - a)⁻¹ * a *
             ‖Ring.inverse (Matrix.gramReshuffle
               (fixedPointProj ρ (ne_of_gt hρ.trace_pos)))‖ := by
+  classical
   let Kinf := Matrix.gramReshuffle (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
   have hKinf : IsUnit Kinf := Matrix.gramReshuffle_fixedPointProj_isUnit hρ
   have hconv : Filter.Tendsto (fun n => groundSpaceGram A n) Filter.atTop (nhds Kinf) := by
@@ -242,22 +249,25 @@ theorem eventually_groundSpaceGram_isUnit_and_inverse_bound
     NormedRing.norm_inverse_sub_inverse_le_of_norm_mul_norm_sub_le
       Kinf (groundSpaceGram A n) hKinf hn.le ha_lt_one
 
+omit [DecidableEq α] in
 /-- The ring inverses of the finite-volume Gram operators of a primitive MPS
 tensor converge to the inverse of the nonidentity limiting Gram operator.
 Positive definiteness of the fixed point is required to place the limit in the
 open set of units. -/
 theorem groundSpaceGram_ringInverse_tendsto
-    [NeZero D] {A : MPSTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) :
     Filter.Tendsto (fun n => Ring.inverse (groundSpaceGram A n)) Filter.atTop
       (nhds (Ring.inverse (Matrix.gramReshuffle
         (fixedPointProj ρ (ne_of_gt hρ.trace_pos))))) := by
+  classical
   let Kinf := Matrix.gramReshuffle (fixedPointProj ρ (ne_of_gt hρ.trace_pos))
   have hKinf : IsUnit Kinf := Matrix.gramReshuffle_fixedPointProj_isUnit hρ
   have hconv : Filter.Tendsto (fun n => groundSpaceGram A n) Filter.atTop (nhds Kinf) := by
     simpa only [Kinf] using hP.groundSpaceGram_tendsto_gramReshuffle_fixedPointProj
   exact NormedRing.inverse_tendsto_of_tendsto_of_isUnit hKinf hconv
 
+omit [DecidableEq α] in
 /-- Eventually the Hilbert-space boundary map is injective. For any relative
 tolerance \(a\in(0,1)\), one may choose an injectivity proof so that its
 inverse-Gram operator is exactly the ring inverse of the finite-volume Gram
@@ -267,7 +277,7 @@ reshuffled fixed-point projection.
 The equality is independent of the chosen injectivity proof by proof
 irrelevance. -/
 theorem eventually_groundSpaceMapES_injective_and_inverseGram_bound
-    [NeZero D] {A : MPSTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) {a : ℝ} (ha_pos : 0 < a)
     (ha_lt_one : a < 1) :
     ∀ᶠ n in Filter.atTop,
@@ -280,6 +290,7 @@ theorem eventually_groundSpaceMapES_injective_and_inverseGram_bound
             (1 - a)⁻¹ * a *
               ‖Ring.inverse (Matrix.gramReshuffle
                 (fixedPointProj ρ (ne_of_gt hρ.trace_pos)))‖ := by
+  classical
   filter_upwards [hP.eventually_groundSpaceGram_isUnit_and_inverse_bound
     hρ ha_pos ha_lt_one] with n hn
   have hInj : Function.Injective (groundSpaceMapES A n) :=

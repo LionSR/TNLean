@@ -269,13 +269,13 @@ closed-chain coefficients as the tensor on the retained space.
 The positive-length restriction is necessary because the tensors may have
 different bond dimensions, hence different length-zero traces. -/
 theorem sameMPV₂Pos_of_coisometry_reconstruction
-    {s d n : ℕ} (T : MPSTensor s d) (B : MPSTensor s n)
+    {κ : Type*} {d n : ℕ} (T : MPTensor κ (Fin d)) (B : MPTensor κ (Fin n))
     (U : Matrix (Fin n) (Fin d) ℂ)
     (hU : U * Uᴴ = 1)
     (hReconstruct : ∀ v, T v = Uᴴ * B v * U) :
     SameMPV₂Pos T B := by
   mpv_ext
-  have hEval : ∀ (v : Fin s) (w : List (Fin s)),
+  have hEval : ∀ (v : κ) (w : List κ),
       Kraus.evalWord T (v :: w) = Uᴴ * Kraus.evalWord B (v :: w) * U := by
     intro v w
     induction w generalizing v with
@@ -341,38 +341,38 @@ theorem mpv_eq_sum_of_sameMPV₂_toTensorFromBlocks_one {α : Type*}
 /-- The overlap of two tensors with unit-weight block diagonal MPV
 decompositions is the finite double sum of the overlaps of their blocks. -/
 theorem mpvOverlap_eq_sum_of_sameMPV₂_toTensorFromBlocks_one
-    {D₁ D₂ r : ℕ} {dimA dimB : Fin r → ℕ}
-    (T₁ : MPSTensor d D₁) (T₂ : MPSTensor d D₂)
-    (blocksA : (k : Fin r) → MPSTensor d (dimA k))
-    (blocksB : (k : Fin r) → MPSTensor d (dimB k))
+    {α : Type*} [Fintype α] {D₁ D₂ r : ℕ} {dimA dimB : Fin r → ℕ}
+    (T₁ : MPTensor α (Fin D₁)) (T₂ : MPTensor α (Fin D₂))
+    (blocksA : (k : Fin r) → MPTensor α (Fin (dimA k)))
+    (blocksB : (k : Fin r) → MPTensor α (Fin (dimB k)))
     (hSameA :
       SameMPV₂ T₁
-        (toTensorFromBlocks (α := Fin d) (μ := fun _ : Fin r => (1 : ℂ)) blocksA))
+        (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocksA))
     (hSameB :
       SameMPV₂ T₂
-        (toTensorFromBlocks (α := Fin d) (μ := fun _ : Fin r => (1 : ℂ)) blocksB))
+        (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocksB))
     (N : ℕ) :
-    mpvOverlap (α := Fin d) T₁ T₂ N =
-      ∑ u : Fin r, ∑ v : Fin r, mpvOverlap (α := Fin d) (blocksA u) (blocksB v) N := by
+    mpvOverlap (α := α) T₁ T₂ N =
+      ∑ u : Fin r, ∑ v : Fin r, mpvOverlap (α := α) (blocksA u) (blocksB v) N := by
   classical
-  have hDecompA : ∀ σ : Fin N → Fin d, mpv T₁ σ =
+  have hDecompA : ∀ σ : Fin N → α, mpv T₁ σ =
       ∑ u : Fin r, mpv (blocksA u) σ := by
     intro σ
     exact mpv_eq_sum_of_sameMPV₂_toTensorFromBlocks_one T₁ blocksA hSameA σ
-  have hDecompB : ∀ σ : Fin N → Fin d, mpv T₂ σ =
+  have hDecompB : ∀ σ : Fin N → α, mpv T₂ σ =
       ∑ v : Fin r, mpv (blocksB v) σ := by
     intro σ
     exact mpv_eq_sum_of_sameMPV₂_toTensorFromBlocks_one T₂ blocksB hSameB σ
   calc
-    mpvOverlap (α := Fin d) T₁ T₂ N =
-        ∑ σ : Cfg d N, mpv T₁ σ * star (mpv T₂ σ) := rfl
-    _ = ∑ σ : Cfg d N,
+    mpvOverlap (α := α) T₁ T₂ N =
+        ∑ σ : Fin N → α, mpv T₁ σ * star (mpv T₂ σ) := rfl
+    _ = ∑ σ : Fin N → α,
           (∑ u : Fin r, mpv (blocksA u) σ) *
             star (∑ v : Fin r, mpv (blocksB v) σ) := by
             refine Finset.sum_congr rfl ?_
             intro σ _
             rw [hDecompA σ, hDecompB σ]
-    _ = ∑ σ : Cfg d N,
+    _ = ∑ σ : Fin N → α,
           ∑ u : Fin r, ∑ v : Fin r,
             mpv (blocksA u) σ * star (mpv (blocksB v) σ) := by
             refine Finset.sum_congr rfl ?_
@@ -381,16 +381,16 @@ theorem mpvOverlap_eq_sum_of_sameMPV₂_toTensorFromBlocks_one
             refine Finset.sum_congr rfl ?_
             intro u _
             rw [Finset.mul_sum]
-    _ = ∑ u : Fin r, ∑ σ : Cfg d N,
+    _ = ∑ u : Fin r, ∑ σ : Fin N → α,
           ∑ v : Fin r, mpv (blocksA u) σ * star (mpv (blocksB v) σ) := by
             rw [Finset.sum_comm]
-    _ = ∑ u : Fin r, ∑ v : Fin r, ∑ σ : Cfg d N,
+    _ = ∑ u : Fin r, ∑ v : Fin r, ∑ σ : Fin N → α,
           mpv (blocksA u) σ * star (mpv (blocksB v) σ) := by
             refine Finset.sum_congr rfl ?_
             intro u _
             rw [Finset.sum_comm]
     _ = ∑ u : Fin r, ∑ v : Fin r,
-          mpvOverlap (α := Fin d) (blocksA u) (blocksB v) N := by
+          mpvOverlap (α := α) (blocksA u) (blocksB v) N := by
             simp [mpvOverlap]
 
 end BlockAssembly
@@ -434,10 +434,10 @@ theorem sum_blockInclusion_mul_conjTranspose (dim : Fin r → ℕ) :
 
 /-- The adjoint coordinate inclusion intertwines a weighted direct sum with
 its selected block. Source: arXiv:1606.00608, equation `II_CF1`, lines 214--225. -/
-theorem blockInclusion_conjTranspose_mul_toTensorFromBlocks
-    {dim : Fin r → ℕ} (μ : Fin r → ℂ) (A : ∀ j, MPSTensor d (dim j))
-    (k : Fin r) (i : Fin d) :
-    (blockInclusion dim k)ᴴ * toTensorFromBlocks μ A i =
+theorem blockInclusion_conjTranspose_mul_toTensorFromBlocks {α : Type*}
+    {dim : Fin r → ℕ} (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
+    (k : Fin r) (i : α) :
+    (blockInclusion dim k)ᴴ * toTensorFromBlocks (α := α) μ A i =
       (μ k • A k i) * (blockInclusion dim k)ᴴ := by
   let dim' := fun j : Fin r => Fin (dim j)
   let e : ((j : Fin r) × dim' j) ≃ Fin (∑ j, dim j) := finSigmaFinEquiv
@@ -505,8 +505,8 @@ private theorem mul_blockInclusion_apply (U : Matrix (Fin D) (Fin (∑ a, dim a)
 /-- Assemble an identity resolution into a unitary block decomposition, preserving
 its prescribed inclusions. The total column count prevents a proper coisometry.
 Source: arXiv:1708.00029, `lem:blocking-arbitrary`, lines 432–456. -/
-theorem exists_unitary_toTensorFromBlocks_of_resolution {d : ℕ} (A : MPSTensor d D)
-    (B : (a : Fin r) → MPSTensor d (dim a))
+theorem exists_unitary_toTensorFromBlocks_of_resolution {α : Type*} [Finite α]
+    (A : MPTensor α (Fin D)) (B : (a : Fin r) → MPTensor α (Fin (dim a)))
     (V : (a : Fin r) → Matrix (Fin D) (Fin (dim a)) ℂ)
     (hsum : ∑ a, V a * (V a)ᴴ = 1) (hdim : ∑ a, dim a = D)
     (hinter : ∀ a i, A i * V a = V a * B a i) :
@@ -514,6 +514,7 @@ theorem exists_unitary_toTensorFromBlocks_of_resolution {d : ℕ} (A : MPSTensor
       U * Uᴴ = 1 ∧ Uᴴ * U = 1 ∧
       (∀ a, U * blockInclusion dim a = V a) ∧
       ∀ i, A i = U * toTensorFromBlocks (fun _ ↦ 1) B i * Uᴴ := by
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨U, hco, hiso, hU⟩ := exists_unitary_with_columns V hsum hdim
   have hinc (a) : U * blockInclusion dim a = V a := by
     ext x y

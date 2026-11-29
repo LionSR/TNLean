@@ -30,7 +30,6 @@ Supplemental Material, proof of Theorem 1, with its possibly larger last block.
 
 open Matrix MPSTensor
 open scoped BigOperators ComplexOrder InnerProductSpace
-open Kraus (blockTensor)
 
 namespace MPSPreparation
 
@@ -74,14 +73,14 @@ private theorem tree_height_bound {a b X : ℝ} {h : ℕ} (ha : 0 < a) (hb : 0 �
 
 private theorem exists_polarForest {d D s h c M N : ℕ} (A : MPSTensor d D)
     (hD : 0 < D) (hs : 0 < s) (hM : 0 < M)
-    (hinj : ∀ m, s ≤ m → Kraus.IsInjective (blockTensor A m))
+    (hinj : ∀ m, s ≤ m → Kraus.IsInjective (Kraus.block A m))
     (ℓ : Fin M → ℕ) (hN : ∑ k, ℓ k = N)
     (hlower : ∀ k, 2 ^ h * s ≤ ℓ k) (hupper : ∀ k, ℓ k ≤ 2 ^ h * c)
     (ω : Fin D × Fin D → ℂ) (hω : ∑ p, star (ω p) * ω p = 1) :
     ∃ 𝓜 : UnequalMERA d D c h N, 𝓜.state = blockIsometryState A ω hN := by
   classical
   choose T hT using fun k =>
-    exists_isometryTree_matrix_eq_cfgPolarIso A hs hinj h (ℓ k) c (hlower k) (hupper k)
+    exists_isometryTree_matrix_eq_polarIsoMatrix_block A hs hinj h (ℓ k) c (hlower k) (hupper k)
   exact UnequalMERA.exists_of_trees_eq_blockIsometryState hD A hM hN T hT ω hω
 
 /-- **Every-length bounded-dimension MERA approximation.** For a normal tensor, there are
@@ -120,7 +119,7 @@ theorem exists_unequalMERA_every_length {d D : ℕ} (A : MPSTensor d D)
     exists_normalGaugeData hA
   set s := L + 1 with hsdef
   have hs0 : 0 < s := by omega
-  have hinjs : ∀ m, s ≤ m → Kraus.IsInjective (blockTensor B m) := fun m hm => hinj m (by omega)
+  have hinjs : ∀ m, s ≤ m → Kraus.IsInjective (Kraus.block B m) := fun m hm => hinj m (by omega)
   obtain ⟨K, r, hK, hr0, _, herr⟩ :=
     exists_blockApproximationError_le_exp B hNB hLC hσ htr hfix hlam ht0 ht1
   set a := 1 / r with ha
@@ -158,14 +157,14 @@ theorem exists_unequalMERA_every_length {d D : ℕ} (A : MPSTensor d D)
     simpa only [max_eq_right hlog0, add_comm (1 : ℝ) (Real.log (N / ε))] using
       (tree_height_bound ha0 hb0 hlog0 hh)
   have hphase := norm_inner_normalizedMPVState_of_mpv_eq hζ (hmpv N)
-  have hself : ∀ v : MPVSpace d N, ‖v‖ = 1 → 1 - ‖⟪v, v⟫_ℂ‖ ≤ ε := fun v hv => by
+  have hself : ∀ v : MPVSpace (Fin d) N, ‖v‖ = 1 → 1 - ‖⟪v, v⟫_ℂ‖ ≤ ε := fun v hv => by
     rw [inner_self_eq_norm_sq_to_K, hv]
     norm_num [hε.le]
   have hB0 : mpvState B N ≠ 0 := by
     intro h
     apply h0
     ext x
-    have := congrArg (fun v : MPVSpace d N => v x) h
+    have := congrArg (fun v : MPVSpace (Fin d) N => v x) h
     simp only [mpvState_apply, hmpv, PiLp.zero_apply] at this
     simpa [pow_ne_zero N hζ] using this
   set Q := a * Real.log (N / ε) + b with hQ
@@ -181,7 +180,7 @@ theorem exists_unequalMERA_every_length {d D : ℕ} (A : MPSTensor d D)
   by_cases hqN : q ≤ N
   · have hq0 : 0 < q := hs0.trans_le hsq
     obtain ⟨m, ℓ, hm, hsum, hℓq, hℓ2⟩ := exists_remainderBlocks hq0 hqN
-    have hinjℓ : ∀ k, Kraus.IsInjective (blockTensor B (ℓ k)) := fun k =>
+    have hinjℓ : ∀ k, Kraus.IsInjective (Kraus.block B (ℓ k)) := fun k =>
       hinjs _ (hsq.trans (hℓq k))
     have hω : ∑ p, star (fixedPointPair σ p) * fixedPointPair σ p = 1 := by
       rw [fixedPointPair_norm_sq hσ.posSemidef, htr]

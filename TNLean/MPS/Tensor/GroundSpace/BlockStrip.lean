@@ -42,22 +42,23 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- If a family indexed by length-\(L₀\) words is compatible with multiplication by
 single physical letters, then block injectivity strips the letter and produces a
 common right factor already at block length \(L₀\). -/
-private theorem exists_right_factor_of_block_letter_compatibility
-    {A : MPSTensor d D} {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
-    {Z : (Fin L₀ → Fin d) → Matrix (Fin D) (Fin D) ℂ}
-    (hCompat : ∀ i : Fin d, ∃ Y : Matrix (Fin D) (Fin D) ℂ,
-      ∀ σ : Fin L₀ → Fin d,
+private theorem exists_right_factor_of_block_letter_compatibility [Finite α]
+    {A : MPTensor α (Fin D)} {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
+    {Z : (Fin L₀ → α) → Matrix (Fin D) (Fin D) ℂ}
+    (hCompat : ∀ i : α, ∃ Y : Matrix (Fin D) (Fin D) ℂ,
+      ∀ σ : Fin L₀ → α,
         Z σ * A i = Kraus.evalWord A (List.ofFn σ) * Y) :
     ∃ X : Matrix (Fin D) (Fin D) ℂ,
-      ∀ σ : Fin L₀ → Fin d, Z σ = Kraus.evalWord A (List.ofFn σ) * X := by
-  have hCompatBlock : ∀ τ : Fin L₀ → Fin d,
+      ∀ σ : Fin L₀ → α, Z σ = Kraus.evalWord A (List.ofFn σ) * X := by
+  have : Fintype α := Fintype.ofFinite α
+  have hCompatBlock : ∀ τ : Fin L₀ → α,
       ∃ Yτ : Matrix (Fin D) (Fin D) ℂ,
-        ∀ σ : Fin L₀ → Fin d,
+        ∀ σ : Fin L₀ → α,
           Z σ * Kraus.evalWord A (List.ofFn τ) = Kraus.evalWord A (List.ofFn σ) * Yτ := by
     intro τ
     have hw : List.ofFn τ ≠ [] := by
@@ -66,10 +67,10 @@ private theorem exists_right_factor_of_block_letter_compatibility
         simpa [List.length_ofFn] using congrArg List.length hnil
       omega
     exact exists_evalWord_factor_of_letter_compatibility
-      (A := A) (F := fun σ : Fin L₀ → Fin d => Kraus.evalWord A (List.ofFn σ))
+      (A := A) (F := fun σ : Fin L₀ → α => Kraus.evalWord A (List.ofFn σ))
       (Z := Z) hCompat (List.ofFn τ) hw
   choose Y hY using hCompatBlock
-  let gen : (Fin L₀ → Fin d) → Matrix (Fin D) (Fin D) ℂ :=
+  let gen : (Fin L₀ → α) → Matrix (Fin D) (Fin D) ℂ :=
     fun σ => Kraus.evalWord A (List.ofFn σ)
   have hSurj : Function.Surjective (Fintype.linearCombination ℂ gen) := by
     apply (span_range_eq_top_iff_surjective_fintypeLinearCombination ℂ gen).mp
@@ -94,30 +95,32 @@ private theorem exists_right_factor_of_block_letter_compatibility
 
 /-- Block-word cancellation theorem: compatibility with every suffix word of a fixed
 length \(K\) implies a common right factor already at block length \(L₀\). -/
-theorem exists_right_factor_of_block_word_compatibility
-    {A : MPSTensor d D} {K L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
-    {Z : (Fin L₀ → Fin d) → Matrix (Fin D) (Fin D) ℂ}
-    (hCompat : ∀ τ : Fin K → Fin d, ∃ Yτ : Matrix (Fin D) (Fin D) ℂ,
-      ∀ σ : Fin L₀ → Fin d,
+theorem exists_right_factor_of_block_word_compatibility [Finite α]
+    {A : MPTensor α (Fin D)} {K L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
+    {Z : (Fin L₀ → α) → Matrix (Fin D) (Fin D) ℂ}
+    (hCompat : ∀ τ : Fin K → α, ∃ Yτ : Matrix (Fin D) (Fin D) ℂ,
+      ∀ σ : Fin L₀ → α,
         Z σ * Kraus.evalWord A (List.ofFn τ) = Kraus.evalWord A (List.ofFn σ) * Yτ) :
     ∃ X : Matrix (Fin D) (Fin D) ℂ,
-      ∀ σ : Fin L₀ → Fin d, Z σ = Kraus.evalWord A (List.ofFn σ) * X := by
+      ∀ σ : Fin L₀ → α, Z σ = Kraus.evalWord A (List.ofFn σ) * X := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   induction K generalizing Z with
   | zero =>
-      let τ0 : Fin 0 → Fin d := Fin.elim0
+      let τ0 : Fin 0 → α := Fin.elim0
       obtain ⟨Y, hY⟩ := hCompat τ0
       refine ⟨Y, ?_⟩
       intro σ
       simpa [τ0, Kraus.evalWord] using hY σ
   | succ K ih =>
-      have hCompat1 : ∀ i : Fin d, ∃ Xi : Matrix (Fin D) (Fin D) ℂ,
-          ∀ σ : Fin L₀ → Fin d,
+      have hCompat1 : ∀ i : α, ∃ Xi : Matrix (Fin D) (Fin D) ℂ,
+          ∀ σ : Fin L₀ → α,
             Z σ * A i = Kraus.evalWord A (List.ofFn σ) * Xi := by
         intro i
-        let Zi : (Fin L₀ → Fin d) → Matrix (Fin D) (Fin D) ℂ :=
+        let Zi : (Fin L₀ → α) → Matrix (Fin D) (Fin D) ℂ :=
           fun σ => Z σ * A i
-        have hCompatZi : ∀ τ : Fin K → Fin d, ∃ Yτ : Matrix (Fin D) (Fin D) ℂ,
-            ∀ σ : Fin L₀ → Fin d,
+        have hCompatZi : ∀ τ : Fin K → α, ∃ Yτ : Matrix (Fin D) (Fin D) ℂ,
+            ∀ σ : Fin L₀ → α,
               Zi σ * Kraus.evalWord A (List.ofFn τ) = Kraus.evalWord A (List.ofFn σ) * Yτ := by
           intro τ
           obtain ⟨Yτ, hYτ⟩ := hCompat (Fin.cons i τ)
@@ -135,15 +138,15 @@ This is the spanning form used for boundary-condition comparisons. The family
 index set is arbitrary; only the length-\(K\) word is a physical word of the
 tensor. -/
 theorem exists_common_boundary_matrix_of_word_identities_of_wordSpan_eq_top
-    {A : MPSTensor d D} {α : Type*} {K : ℕ}
-    {F Z : α → Matrix (Fin D) (Fin D) ℂ}
+    {A : MPTensor α (Fin D)} {ι : Type*} {K : ℕ}
+    {F Z : ι → Matrix (Fin D) (Fin D) ℂ}
     (hWord : Kraus.wordSpan A K = ⊤)
-    (hCompat : ∀ τ : Fin K → Fin d,
+    (hCompat : ∀ τ : Fin K → α,
       ∃ Yτ : Matrix (Fin D) (Fin D) ℂ,
-        ∀ a : α, Z a * Kraus.evalWord A (List.ofFn τ) = F a * Yτ) :
-    ∃ Y : Matrix (Fin D) (Fin D) ℂ, ∀ a : α, Z a = F a * Y := by
+        ∀ a : ι, Z a * Kraus.evalWord A (List.ofFn τ) = F a * Yτ) :
+    ∃ Y : Matrix (Fin D) (Fin D) ℂ, ∀ a : ι, Z a = F a * Y := by
   have hspan : ∀ M ∈ Kraus.wordSpan A K,
-      ∃ Y : Matrix (Fin D) (Fin D) ℂ, ∀ a : α, Z a * M = F a * Y := by
+      ∃ Y : Matrix (Fin D) (Fin D) ℂ, ∀ a : ι, Z a * M = F a * Y := by
     apply Submodule.span_induction
     · intro M hM
       rcases hM with ⟨τ, rfl⟩
@@ -169,26 +172,28 @@ theorem exists_common_boundary_matrix_of_word_identities_of_wordSpan_eq_top
 
 /-- If a matrix commutes with all words of some length \(m ≥ L₀\), then it already
 commutes with every block word of length \(L₀\). -/
-theorem commutes_block_words_of_commutes_long_words_of_isNBlkInjective
-    {A : MPSTensor d D} {L₀ m : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
+theorem commutes_block_words_of_commutes_long_words_of_isNBlkInjective [Finite α]
+    {A : MPTensor α (Fin D)} {L₀ m : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     (hm : L₀ ≤ m) {X : Matrix (Fin D) (Fin D) ℂ}
-    (hComm : ∀ ω : Fin m → Fin d,
+    (hComm : ∀ ω : Fin m → α,
       X * Kraus.evalWord A (List.ofFn ω) = Kraus.evalWord A (List.ofFn ω) * X) :
-    ∀ σ : Fin L₀ → Fin d,
+    ∀ σ : Fin L₀ → α,
       X * Kraus.evalWord A (List.ofFn σ) = Kraus.evalWord A (List.ofFn σ) * X := by
-  let Z : (Fin L₀ → Fin d) → Matrix (Fin D) (Fin D) ℂ :=
+  classical
+  have : Fintype α := Fintype.ofFinite α
+  let Z : (Fin L₀ → α) → Matrix (Fin D) (Fin D) ℂ :=
     fun σ => X * Kraus.evalWord A (List.ofFn σ)
   have hmEq : L₀ + (m - L₀) = m := by omega
-  have hComm' : ∀ ω : Fin (L₀ + (m - L₀)) → Fin d,
+  have hComm' : ∀ ω : Fin (L₀ + (m - L₀)) → α,
       X * Kraus.evalWord A (List.ofFn ω) = Kraus.evalWord A (List.ofFn ω) * X := by
     intro ω
-    let ω' : Fin m → Fin d := fun i => ω (Fin.cast hmEq.symm i)
+    let ω' : Fin m → α := fun i => ω (Fin.cast hmEq.symm i)
     have hω' := hComm ω'
     have hlist : List.ofFn ω' = List.ofFn ω := (List.ofFn_congr hmEq ω).symm
     simpa [ω', hlist] using hω'
-  have hCompat : ∀ τ : Fin (m - L₀) → Fin d,
+  have hCompat : ∀ τ : Fin (m - L₀) → α,
       ∃ Yτ : Matrix (Fin D) (Fin D) ℂ,
-        ∀ σ : Fin L₀ → Fin d,
+        ∀ σ : Fin L₀ → α,
           Z σ * Kraus.evalWord A (List.ofFn τ) = Kraus.evalWord A (List.ofFn σ) * Yτ := by
     intro τ
     refine ⟨Kraus.evalWord A (List.ofFn τ) * X, ?_⟩
@@ -199,7 +204,7 @@ theorem commutes_block_words_of_commutes_long_words_of_isNBlkInjective
     simpa [Z, Matrix.mul_assoc] using hστ
   obtain ⟨R, hR⟩ :=
     exists_right_factor_of_block_word_compatibility (A := A) hInj hL₀ (Z := Z) hCompat
-  let gen : (Fin L₀ → Fin d) → Matrix (Fin D) (Fin D) ℂ :=
+  let gen : (Fin L₀ → α) → Matrix (Fin D) (Fin D) ℂ :=
     fun σ => Kraus.evalWord A (List.ofFn σ)
   have hSurj : Function.Surjective (Fintype.linearCombination ℂ gen) := by
     apply (span_range_eq_top_iff_surjective_fintypeLinearCombination ℂ gen).mp
@@ -224,18 +229,20 @@ theorem commutes_block_words_of_commutes_long_words_of_isNBlkInjective
 
 /-- If a matrix commutes with all words of some length \(m ≥ L₀\), then block
 injectivity forces it to commute with every matrix in the ambient algebra. -/
-theorem commutes_all_of_commutes_long_words_of_isNBlkInjective
-    {A : MPSTensor d D} {L₀ m : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
+theorem commutes_all_of_commutes_long_words_of_isNBlkInjective [Finite α]
+    {A : MPTensor α (Fin D)} {L₀ m : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     (hm : L₀ ≤ m) {X : Matrix (Fin D) (Fin D) ℂ}
-    (hComm : ∀ ω : Fin m → Fin d,
+    (hComm : ∀ ω : Fin m → α,
       X * Kraus.evalWord A (List.ofFn ω) = Kraus.evalWord A (List.ofFn ω) * X) :
     ∀ M : Matrix (Fin D) (Fin D) ℂ, X * M = M * X := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have hBlock :=
     commutes_block_words_of_commutes_long_words_of_isNBlkInjective
       (A := A) hInj hL₀ hm hComm
   have hφ : LinearMap.mulLeft ℂ X = LinearMap.mulRight ℂ X := by
     apply LinearMap.ext_on_range
-      (v := fun σ : Fin L₀ → Fin d => Kraus.evalWord A (List.ofFn σ))
+      (v := fun σ : Fin L₀ → α => Kraus.evalWord A (List.ofFn σ))
     · simpa [Kraus.wordSpan] using
         (show Kraus.wordSpan A L₀ = ⊤ from hInj)
     · intro σ

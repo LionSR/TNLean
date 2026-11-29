@@ -197,7 +197,7 @@ theorem IsBoundaryCompatible.one_sub_sum_mpoWithBoundary_map_groundSpace_starPro
         Matrix.toEuclideanLin (mpoWithBoundary T (Y i) n)) ≠ 0 := by
   rw [h.one_sub_sum_mpoWithBoundary_map_groundSpace_starProjection
     hInj hL hU hn hstar X Y hXY]
-  exact fun h0 ↦ MPSTensor.toMatrix'_parentInteraction_ne_zero A n hDim
+  exact fun h0 ↦ MPSTensor.toMatrix'_parentInteraction_ne_zero A n (by simpa using hDim)
     (Matrix.toEuclideanLin.injective (h0.trans (map_zero _).symm))
 
 end MPOTensor

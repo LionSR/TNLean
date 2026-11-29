@@ -68,8 +68,8 @@ theorem physTraceTransfer_blockTensor (M : MPOTensor d D) (L : ℕ) :
 
 /-- The identification of the blocked pair alphabet with the blocks of the relabelled one-site
 alphabet `Fin (d * d)`: a pair of blocked words is read as one word of pairs, each pair
-numbered by `finProdFinEquiv`.  This is a bridge for the Fin-only canonical-form blocking, to be
-removed when the blocking heads move to `Kraus.block` (T.2b). -/
+numbered by `finProdFinEquiv`.  The basis-of-normal-tensors refinement used below is stated on a
+numbered alphabet. -/
 private noncomputable def blockedPairFinEquiv (d L : ℕ) :
     Fin (Kraus.blockPhysDim d L) × Fin (Kraus.blockPhysDim d L) ≃
       Fin (Kraus.blockPhysDim (d * d) L) :=
@@ -78,14 +78,14 @@ private noncomputable def blockedPairFinEquiv (d L : ℕ) :
       (Kraus.decodeBlockEquiv (d * d) L).symm)
 
 /-- Blocking a tensor on the pair alphabet is the relabelled blocking of the tensor
-relabelled to the one-site alphabet `Fin (d * d)`.  The canonical-form blocking
-`CPSVCanonicalFormData.blockTensor` is stated on a `Fin` alphabet. -/
+relabelled to the one-site alphabet `Fin (d * d)`, with the blocked words numbered. -/
 private lemma blockTensor_eq_reindexPhysical_finBlock (M : MPOTensor d D) (L : ℕ) :
     blockTensor M L =
       Kraus.reindexPhysical (blockedPairFinEquiv d L)
-        (Kraus.blockTensor (Kraus.reindexPhysical finProdFinEquiv.symm M) L) := by
+        (Kraus.reindexPhysical (Kraus.decodeBlockEquiv (d * d) L)
+          (Kraus.block (Kraus.reindexPhysical finProdFinEquiv.symm M) L)) := by
   funext p
-  simp [blockTensor_eq_reindexPhysical_block, blockedPairFinEquiv, Kraus.blockTensor,
+  simp [blockTensor_eq_reindexPhysical_block, blockedPairFinEquiv,
     Kraus.reindexPhysical, Kraus.block_apply, Kraus.evalWord_reindexPhysical, List.map_ofFn,
     Function.comp_def, Equiv.arrowCongr_apply]
 
@@ -108,8 +108,10 @@ Source: arXiv:1606.00608, Section 2.3, lines 214--245, blocked as in lines
 317--345 (project example). -/
 def blockedCanonicalFormData (L : ℕ) (hL : 0 < L) :
     MPTensor.CPSVCanonicalFormData
-      (Kraus.blockTensor (Kraus.reindexPhysical finProdFinEquiv.symm T) L) :=
-  (canonicalFormData.reindexPhysical finProdFinEquiv.symm).blockTensor L hL
+      (Kraus.reindexPhysical (Kraus.decodeBlockEquiv (8 * 8) L)
+        (Kraus.block (Kraus.reindexPhysical finProdFinEquiv.symm T) L)) :=
+  ((canonicalFormData.reindexPhysical finProdFinEquiv.symm).block L hL).reindexPhysical
+    (Kraus.decodeBlockEquiv (8 * 8) L)
 
 /-- The retained blocks of the blocked canonical form, relabelled to the blocked pair alphabet,
 are the blocked rescaled horizontal blocks. -/

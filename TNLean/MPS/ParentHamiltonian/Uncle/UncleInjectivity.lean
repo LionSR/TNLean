@@ -31,7 +31,6 @@ also holds for zero-dimensional blocks; no extra hypothesis is imposed.
 -/
 
 open scoped Matrix BigOperators Topology
-open Kraus (decodeBlockEquiv decodeBlock_decodeBlockEquiv_symm)
 
 namespace MPSTensor
 
@@ -63,10 +62,11 @@ The full one-site perturbation span supplies identity coefficients; their
 contraction with the first uncle leg recovers the full one-site family.
 The algebraic implication needs no separate block-injectivity or positive
 dimension assumption. -/
-theorem isInjective_uncleTensor_of_isInjective_perturbation {d a b : ℕ}
-    (A : MPSTensor d a) (B : MPSTensor d b)
-    (R : Fin d → Matrix (Fin a) (Fin b) ℂ)
-    (L : Fin d → Matrix (Fin b) (Fin a) ℂ)
+theorem isInjective_uncleTensor_of_isInjective_perturbation {α : Type*} [Fintype α] [DecidableEq α]
+    {a b : ℕ}
+    (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
+    (R : α → Matrix (Fin a) (Fin b) ℂ)
+    (L : α → Matrix (Fin b) (Fin a) ℂ)
     (hPert : Kraus.IsInjective (fun i ↦ uncleBlockMatrix (A i) (R i) (L i) (B i))) :
     Kraus.IsInjective (uncleTensor A B R L) := by
   classical
@@ -81,11 +81,10 @@ theorem isInjective_uncleTensor_of_isInjective_perturbation {d a b : ℕ}
     apply Matrix.fromBlocks_inj.mp
     exact (Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv).injective hc
   obtain ⟨hA, hR, hL, hB⟩ := hBlocks
-  have hContract (j : Fin d) :
-      (∑ i, c i • uncleTensor A B R L ((decodeBlockEquiv d 2).symm ![i, j])) =
+  have hContract (j : α) :
+      (∑ i, c i • uncleTensor A B R L ![i, j]) =
         uncleBlockMatrix (A j) (R j) (L j) (B j) := by
-    simp only [uncleTensor, decodeBlock_decodeBlockEquiv_symm, Matrix.cons_val_zero,
-      Matrix.cons_val_one]
+    simp only [uncleTensor, Matrix.cons_val_zero, Matrix.cons_val_one]
     rw [sum_smul_uncleBlockMatrix]
     congr 1 <;>
       simp only [smul_add, ← Matrix.smul_mul, Finset.sum_add_distrib, ← Matrix.sum_mul,
@@ -98,16 +97,17 @@ theorem isInjective_uncleTensor_of_isInjective_perturbation {d a b : ℕ}
     Submodule.span ℂ (Set.range (uncleTensor A B R L))
   rw [← hContract j]
   exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ (c i)
-    (Submodule.subset_span ⟨(decodeBlockEquiv d 2).symm ![i, j], rfl⟩)
+    (Submodule.subset_span ⟨![i, j], rfl⟩)
 
 /-- The source injective-perturbation condition discharges the injectivity
 input of the existing two-site uncle interaction limit. Source:
 arXiv:1210.6613, Lemma "lemma:inj-perturbation" and Theorem
 "thm:unclehamiltonian", lines 910–1016. -/
 theorem tendsto_toMatrix'_parentInteraction_twoBlockPerturbation_of_isInjective_perturbation
-    {d a b : ℕ} (A P : MPSTensor d a) (B Q : MPSTensor d b)
-    (R : Fin d → Matrix (Fin a) (Fin b) ℂ)
-    (L : Fin d → Matrix (Fin b) (Fin a) ℂ)
+    {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ} (A P : MPTensor α (Fin a))
+        (B Q : MPTensor α (Fin b))
+    (R : α → Matrix (Fin a) (Fin b) ℂ)
+    (L : α → Matrix (Fin b) (Fin a) ℂ)
     (hPert : Kraus.IsInjective (fun i ↦ uncleBlockMatrix (A i) (R i) (L i) (B i))) :
     Filter.Tendsto (fun ε : ℂ => Matrix.toEuclideanCLM (𝕜 := ℂ)
       (LinearMap.toMatrix' (parentInteraction (twoBlockPerturbation A P B Q R L ε) 2)))
@@ -120,9 +120,10 @@ limit at each fixed periodic length. Source: arXiv:1210.6613,
 Lemma "lemma:inj-perturbation" and Theorem "thm:unclehamiltonian",
 lines 910–1016. -/
 theorem tendsto_hamiltonian_parentRingInteraction_twoBlockPerturbation_of_isInjective_perturbation
-    {d a b : ℕ} (A P : MPSTensor d a) (B Q : MPSTensor d b)
-    (R : Fin d → Matrix (Fin a) (Fin b) ℂ)
-    (L : Fin d → Matrix (Fin b) (Fin a) ℂ)
+    {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ} (A P : MPTensor α (Fin a))
+        (B Q : MPTensor α (Fin b))
+    (R : α → Matrix (Fin a) (Fin b) ℂ)
+    (L : α → Matrix (Fin b) (Fin a) ℂ)
     (hPert : Kraus.IsInjective (fun i ↦ uncleBlockMatrix (A i) (R i) (L i) (B i)))
     {N : ℕ} (hN : 2 ≤ N) :
     haveI : NeZero N := ⟨by omega⟩;

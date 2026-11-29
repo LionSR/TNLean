@@ -50,8 +50,9 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α]
 
+omit [DecidableEq α] in
 /-- Finite-length block injectivity gives the inclusion into the sum of local
 block ground spaces: \(\mathcal G_{N,L}(B)\subseteq\bigvee_j G_N(A_j)\). Assumes
 each block is injective at \(L_0>0\), the blocks are separated normalized BNT
@@ -61,21 +62,21 @@ inclusion used in Theorem 12 of arXiv:quant-ph/0608197 (proof lines
 theorem in `BNTBlockDiagonalBoundaryClosing`. -/
 theorem chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace_of_ge_of_bnt_directSum_unital_c1
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ}
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
     (hRange :
       (L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L) :
-    chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N ≤
+    chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N ≤
       ⨆ j : Fin r, groundSpace (A j) N := by
   classical
   apply chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace
@@ -88,12 +89,13 @@ theorem chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace_of_ge_of_bnt_dir
     omega
   have hstep :=
     pgvwc07_iSup_restriction_intersection_of_ge_of_bnt_directSum_unital_c1
-      (d := d) (L₀ := L₀) A hIrr hLeft hOverlap hBlocks hBlk hL₀
+      (L₀ := L₀) A hIrr hLeft hOverlap hBlocks hBlk hL₀
       hUnital (n := M - 1) hbound
   have hM1 : M - 1 + 1 = M := Nat.sub_add_cancel (Nat.succ_le_iff.mpr hMpos)
   rw [← hM1]
   simpa [Nat.add_assoc] using hstep
 
+omit [DecidableEq α] in
 /-- In the PGVWC07 source range, every block-diagonal periodic vector belongs
 to the sum of the open-boundary block spaces.
 For \(r\ge2\), injectivity at the common length \(L_0>0\), and
@@ -103,21 +105,21 @@ proof lines 1424--1452. -/
 theorem
     chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace_of_ge_of_bnt_directSum_unital_c1_pgvwc07
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hr : 2 ≤ r) (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ}
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
     (hRange :
       (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L) :
-    chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N ≤
+    chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N ≤
       ⨆ j : Fin r, groundSpace (A j) N := by
   classical
   apply chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace
@@ -129,12 +131,13 @@ theorem
     omega
   have hstep :=
     pgvwc07_iSup_restriction_intersection_of_ge_of_bnt_directSum_unital_c1_pgvwc07
-      (d := d) (L₀ := L₀) A hr hIrr hLeft hOverlap hBlocks hBlk hL₀
+      (L₀ := L₀) A hr hIrr hLeft hOverlap hBlocks hBlk hL₀
       hUnital (n := M - 1) hbound
   have hM1 : M - 1 + 1 = M := Nat.sub_add_cancel (Nat.succ_le_iff.mpr hMpos)
   rw [← hM1]
   simpa [Nat.add_assoc] using hstep
 
+omit [DecidableEq α] in
 /-- Finite-length block injectivity gives the open-boundary inclusion into
 \(S_N\), and \(S_N\) is an internal direct sum of local block ground spaces.
 
@@ -148,23 +151,24 @@ arXiv:2011.12127, Section IV.C, lines 2126--2128. It is proved by the global
 change-of-cut theorem in `BNTBlockDiagonalBoundaryClosing`. -/
 theorem chainGroundSpace_toTensorFromBlocks_le_iSup_and_iSupIndep_of_bnt_unital_c1
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ}
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
     (hRange :
       (L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L) :
-    chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N ≤
+    chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N ≤
         ⨆ j : Fin r, groundSpace (A j) N ∧
       iSupIndep (fun j : Fin r => groundSpace (A j) N) := by
+  classical
   refine ⟨?_, ?_⟩
   · exact
       chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace_of_ge_of_bnt_directSum_unital_c1
@@ -172,6 +176,7 @@ theorem chainGroundSpace_toTensorFromBlocks_le_iSup_and_iSupIndep_of_bnt_unital_
   · exact groundSpace_iSupIndep_of_ge_of_bnt_directSum_unital_c1
       A hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital (by omega)
 
+omit [DecidableEq α] in
 /-- Open-boundary block decomposition for vectors satisfying the block-diagonal
 periodic constraints. Under the normalized BNT block-separation hypotheses, every
 \(\psi\in\mathcal G_{N,L}(B)\) has a unique decomposition
@@ -180,26 +185,26 @@ to \(\mathcal G_{N,L}(A_j)\) is proved by the global change-of-cut theorem in
 `BNTBlockDiagonalBoundaryClosing`. -/
 theorem exists_unique_sum_groundSpace_of_chainGroundSpace_toTensorFromBlocks_of_bnt_unital_c1
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ}
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
     (hRange :
       (L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
-    {ψ : NSiteSpace d N}
-    (hψ : ψ ∈ chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N) :
-    ∃ φ : (j : Fin r) → NSiteSpace d N,
+    {ψ : NSiteSpace α N}
+    (hψ : ψ ∈ chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N) :
+    ∃ φ : (j : Fin r) → NSiteSpace α N,
       (∀ j, φ j ∈ groundSpace (A j) N) ∧
         ψ = ∑ j, φ j ∧
-          ∀ φ' : (j : Fin r) → NSiteSpace d N,
+          ∀ φ' : (j : Fin r) → NSiteSpace α N,
             (∀ j, φ' j ∈ groundSpace (A j) N) →
               ψ = ∑ j, φ' j → φ' = φ := by
   classical
@@ -215,6 +220,7 @@ theorem exists_unique_sum_groundSpace_of_chainGroundSpace_toTensorFromBlocks_of_
   exact (iSupIndep_iff_finsetSum_eq_imp_eq _).mp hIndep Finset.univ φ' φ
     (fun i _ => ⟨hφ' i, hφ i⟩) (hψφ'.symm.trans hψφ) j (Finset.mem_univ j)
 
+omit [DecidableEq α] in
 /-- Block-diagonal boundary conditions for a vector satisfying the block-diagonal
 periodic constraints. Under the normalized BNT block-separation hypotheses, every
 \(\psi\in\mathcal G_{N,L}(B)\) can be represented by block-diagonal boundary
@@ -225,33 +231,35 @@ conditions \(\psi=\Gamma_N^B(\bigoplus_jX_j)\) with each component
 theorem
     exists_blockDiagonal_boundary_of_chainGroundSpace_toTensorFromBlocks_of_bnt_unital_c1
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ}
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
     (hRange :
       (L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
-    {ψ : NSiteSpace d N}
-    (hψ : ψ ∈ chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N) :
+    {ψ : NSiteSpace α N}
+    (hψ : ψ ∈ chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N) :
     ∃ X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-      ψ = groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) N
+      ψ = groundSpaceMap (toTensorFromBlocks (μ := μ) A) N
         ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) ∧
       ∀ j : Fin r,
         groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ groundSpace (A j) N := by
+  classical
   have hOpen : ψ ∈ ⨆ j : Fin r, groundSpace (A j) N :=
     chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace_of_ge_of_bnt_directSum_unital_c1
       μ A hμ hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital hN hL hLN hRange hψ
   exact BlockSumGroundSpace.exists_blockDiagonal_boundary_of_mem_iSup_groundSpace
     μ A hμ hOpen
 
+omit [DecidableEq α] in
 /-- In the PGVWC07 source range, a block-diagonal periodic vector has
 block-diagonal open-boundary matrices.
 For \(r\ge2\) and \(L\ge3(r-1)(L_0+1)+1\), every vector in the periodic chain
@@ -262,33 +270,35 @@ proof lines 1424--1452. -/
 theorem
     exists_blockDiagonal_boundary_of_chainGroundSpace_toTensorFromBlocks_of_bnt_unital_c1_pgvwc07
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hr : 2 ≤ r) (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ}
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
     (hRange :
       (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
-    {ψ : NSiteSpace d N}
-    (hψ : ψ ∈ chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N) :
+    {ψ : NSiteSpace α N}
+    (hψ : ψ ∈ chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N) :
     ∃ X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-      ψ = groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) N
+      ψ = groundSpaceMap (toTensorFromBlocks (μ := μ) A) N
         ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) ∧
       ∀ j : Fin r,
         groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ groundSpace (A j) N := by
+  classical
   have hOpen : ψ ∈ ⨆ j : Fin r, groundSpace (A j) N :=
     chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace_of_ge_of_bnt_directSum_unital_c1_pgvwc07
       μ A hr hμ hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital hN hL hLN hRange hψ
   exact BlockSumGroundSpace.exists_blockDiagonal_boundary_of_mem_iSup_groundSpace
     μ A hμ hOpen
 
+omit [DecidableEq α] in
 /-- Finite-length block injectivity gives the two established inclusions:
 \(\bigvee_j\mathcal G_{N,L}(A_j)\subseteq\mathcal G_{N,L}(B)\subseteq\bigvee_j G_N(A_j)\),
 with the right-hand sum internal. The periodic-boundary upgrade replacing
@@ -296,30 +306,32 @@ with the right-hand sum internal. The periodic-boundary upgrade replacing
 global change-of-cut theorem in `BNTBlockDiagonalBoundaryClosing`. -/
 theorem chainGroundSpace_toTensorFromBlocks_two_inclusions_and_iSupIndep_of_bnt_unital_c1
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ}
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
     (hRange :
       (L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L) :
     (⨆ j : Fin r, chainGroundSpace (A j) L N) ≤
-        chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N ∧
-      chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N ≤
+        chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N ∧
+      chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N ≤
         ⨆ j : Fin r, groundSpace (A j) N ∧
       iSupIndep (fun j : Fin r => groundSpace (A j) N) := by
+  classical
   refine ⟨?_, ?_⟩
   · exact iSup_chainGroundSpace_block_le_toTensorFromBlocks μ A hμ hN hLN
   · exact chainGroundSpace_toTensorFromBlocks_le_iSup_and_iSupIndep_of_bnt_unital_c1
       μ A hμ hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital hN hL hLN hRange
 
+omit [DecidableEq α] [Fintype α] in
 /-- Boundary decomposition implies the reverse block-diagonal chain inclusion.
 
 Let
@@ -338,20 +350,21 @@ then
 \] -/
 theorem chainGroundSpace_toTensorFromBlocks_le_iSup_of_boundary_decomposition
     {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L N : ℕ}
-    (hBoundary : ∀ ψ : NSiteSpace d N,
-      ψ ∈ chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N →
-        ∃ φ : (j : Fin r) → NSiteSpace d N,
+    (hBoundary : ∀ ψ : NSiteSpace α N,
+      ψ ∈ chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N →
+        ∃ φ : (j : Fin r) → NSiteSpace α N,
           (∀ j, φ j ∈ chainGroundSpace (A j) L N) ∧
             ψ = ∑ j, φ j) :
-    chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N ≤
+    chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N ≤
       ⨆ j : Fin r, chainGroundSpace (A j) L N := by
   classical
   intro ψ hψ
   rcases hBoundary ψ hψ with ⟨φ, hφ, rfl⟩
   exact Submodule.sum_mem _ fun j _ => Submodule.mem_iSup_of_mem j (hφ j)
 
+omit [DecidableEq α] [Fintype α] in
 /-- Cyclic restriction preserves the block-diagonal boundary-condition
 decomposition.
 
@@ -365,22 +378,24 @@ Let \(B=\bigoplus_j\mu_jA_j\). For block-diagonal boundary conditions
 This is the cyclic-window form of the block-diagonal boundary-condition
 identity used in Theorem 12 of arXiv:quant-ph/0608197, proof lines
 1430--1434. -/
-theorem cyclicRestrictₗ_groundSpaceMap_toTensorFromBlocks_blockDiagonal_eq_sum
+theorem cyclicRestrictₗ_groundSpaceMap_toTensorFromBlocks_blockDiagonal_eq_sum [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
-    {L N : ℕ} (hN : 0 < N) (i : Fin N) (τ : Fin N → Fin d)
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
+    {L N : ℕ} (hN : 0 < N) (i : Fin N) (τ : Fin N → α)
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ) :
     cyclicRestrictₗ hN L i τ
-        (groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) N
+        (groundSpaceMap (toTensorFromBlocks (μ := μ) A) N
           ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X))) =
       ∑ j : Fin r,
         cyclicRestrictₗ hN L i τ
           (groundSpaceMap (A j) N ((μ j) ^ N • X j)) := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   rw [BlockSumGroundSpace.groundSpaceMap_toTensorFromBlocks_eq_sum_blockDiagonal]
   exact map_sum (cyclicRestrictₗ hN L i τ)
     (fun j : Fin r => groundSpaceMap (A j) N ((μ j) ^ N • X j)) Finset.univ
 
+omit [DecidableEq α] [Fintype α] in
 /-- A block-diagonal boundary condition satisfying the periodic local constraints
 has its local block sum in the direct sum of the block local spaces.
 
@@ -402,49 +417,51 @@ extraction step
 in Theorem 12 of Perez-Garcia, Verstraete, Wolf, and Cirac (2007).
 It does not yet identify the individual
 summands with vectors in the corresponding \(G_L(A_j)\). -/
-theorem blockDiagonal_boundary_cyclicRestrict_sum_mem_iSup_groundSpace
+theorem blockDiagonal_boundary_cyclicRestrict_sum_mem_iSup_groundSpace [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j : Fin r, μ j ≠ 0)
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
-    {ψ : NSiteSpace d N}
-    (hψ : ψ ∈ chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N)
+    {ψ : NSiteSpace α N}
+    (hψ : ψ ∈ chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N)
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hψX :
-      ψ = groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) N
+      ψ = groundSpaceMap (toTensorFromBlocks (μ := μ) A) N
         ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)))
-    (i : Fin N) (τ : Fin N → Fin d) :
+    (i : Fin N) (τ : Fin N → α) :
     (∑ j : Fin r,
         cyclicRestrictₗ hN L i τ
           (groundSpaceMap (A j) N ((μ j) ^ N • X j))) ∈
       ⨆ j : Fin r, groundSpace (A j) L := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   have hLocal :
       cyclicRestrictₗ hN L i τ ψ ∈
-        groundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L := by
+        groundSpace (toTensorFromBlocks (μ := μ) A) L := by
     rw [chainGroundSpace, dite_eq_left ⟨hN, hLN⟩] at hψ
-    let S : Submodule ℂ (NSiteSpace d L) :=
-      groundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L
+    let S : Submodule ℂ (NSiteSpace α L) :=
+      groundSpace (toTensorFromBlocks (μ := μ) A) L
     change cyclicRestrictₗ hN L i τ ψ ∈ S
     change ψ ∈
-      ⨅ (i : Fin N) (τ : Fin N → Fin d), S.comap (cyclicRestrictₗ hN L i τ) at hψ
+      ⨅ (i : Fin N) (τ : Fin N → α), S.comap (cyclicRestrictₗ hN L i τ) at hψ
     have hAtI :
-        ψ ∈ ⨅ τ : Fin N → Fin d, S.comap (cyclicRestrictₗ hN L i τ) :=
+        ψ ∈ ⨅ τ : Fin N → α, S.comap (cyclicRestrictₗ hN L i τ) :=
       (Submodule.mem_iInf (p := fun i : Fin N =>
-        ⨅ τ : Fin N → Fin d, S.comap (cyclicRestrictₗ hN L i τ))).mp hψ i
+        ⨅ τ : Fin N → α, S.comap (cyclicRestrictₗ hN L i τ))).mp hψ i
     exact (Submodule.mem_iInf
-      (p := fun τ : Fin N → Fin d => S.comap (cyclicRestrictₗ hN L i τ))).mp hAtI τ
+      (p := fun τ : Fin N → α => S.comap (cyclicRestrictₗ hN L i τ))).mp hAtI τ
   have hSum :
       (∑ j : Fin r,
           cyclicRestrictₗ hN L i τ
             (groundSpaceMap (A j) N ((μ j) ^ N • X j))) ∈
-        groundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L := by
+        groundSpace (toTensorFromBlocks (μ := μ) A) L := by
     rw [← cyclicRestrictₗ_groundSpaceMap_toTensorFromBlocks_blockDiagonal_eq_sum
       μ A hN i τ X]
     rw [← hψX]
     exact hLocal
   simpa [groundSpace_toTensorFromBlocks_eq_iSup μ A hμ L] using hSum
 
+omit [DecidableEq α] [Fintype α] in
 /-- Cyclic windows not crossing the chosen cut already satisfy the block local
 constraint.
 
@@ -464,20 +481,22 @@ periodic-boundary input is the matrix identity
   A^j_{i_{m+1}}C^j_{i_1}=D^j_{i_{m+1}}A^j_{i_1}
 \]
 from Theorem 12 of Perez-Garcia, Verstraete, Wolf, and Cirac (2007). -/
-theorem blockDiagonal_boundary_cyclicRestrict_component_mem_groundSpace_of_nonwrapping
+theorem blockDiagonal_boundary_cyclicRestrict_component_mem_groundSpace_of_nonwrapping [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
-    (j : Fin r) (i : Fin N) (τ : Fin N → Fin d)
+    (j : Fin r) (i : Fin N) (τ : Fin N → α)
     (hi : i.val + L ≤ N) :
     cyclicRestrictₗ hN L i τ
         (groundSpaceMap (A j) N ((μ j) ^ N • X j)) ∈
       groundSpace (A j) L := by
+  have : Fintype α := Fintype.ofFinite α
   rw [cyclicRestrictₗ_eq_contiguousRestrictₗ hN hLN hi]
   exact contiguousRestrictₗ_groundSpaceMap_mem_groundSpace (A := A j) (s := i.val)
     (L := L) (N := N) (by omega) τ ((μ j) ^ N • X j)
 
+omit [DecidableEq α] [Fintype α] in
 /-- Componentwise periodicity is reduced to the cyclic windows crossing the
 chosen cut.
 
@@ -502,18 +521,20 @@ boundary-crossing windows controlled by the comparison
 \]
 This theorem records the reduction; it assumes the crossing-window membership
 rather than proving the displayed comparison. -/
-theorem blockDiagonal_boundary_component_chainGroundSpace_of_crossing_windows
+theorem blockDiagonal_boundary_component_chainGroundSpace_of_crossing_windows [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
-    (hCrossing : ∀ (j : Fin r) (i : Fin N) (τ : Fin N → Fin d),
+    (hCrossing : ∀ (j : Fin r) (i : Fin N) (τ : Fin N → α),
       N < i.val + L →
         cyclicRestrictₗ hN L i τ
             (groundSpaceMap (A j) N ((μ j) ^ N • X j)) ∈
           groundSpace (A j) L) :
     ∀ j : Fin r,
       groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ chainGroundSpace (A j) L N := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   intro j
   rw [chainGroundSpace, dite_eq_left ⟨hN, hLN⟩]
   simp only [Submodule.mem_iInf, Submodule.mem_comap]
@@ -523,6 +544,7 @@ theorem blockDiagonal_boundary_component_chainGroundSpace_of_crossing_windows
       μ A hN hLN X j i τ hi
   · exact hCrossing j i τ (Nat.lt_of_not_ge hi)
 
+omit [DecidableEq α] [Fintype α] in
 /-- A block-diagonal boundary representation whose component vectors satisfy the
 periodic block constraints lies in the blockwise periodic chain sum.
 
@@ -539,20 +561,22 @@ This is the block-diagonal boundary-condition reduction preceding the step of
 inverting and re-growing tensors described in arXiv:2011.12127, lines
 2126--2128; this theorem assumes the periodic constraint for each block rather
 than deriving it. -/
-theorem groundSpaceMap_toTensorFromBlocks_blockDiagonal_mem_iSup_chainGroundSpace
+theorem groundSpaceMap_toTensorFromBlocks_blockDiagonal_mem_iSup_chainGroundSpace [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L N : ℕ}
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hX : ∀ j : Fin r,
       groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ chainGroundSpace (A j) L N) :
-    groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) N
+    groundSpaceMap (toTensorFromBlocks (μ := μ) A) N
         ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) ∈
       ⨆ j : Fin r, chainGroundSpace (A j) L N := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   rw [BlockSumGroundSpace.groundSpaceMap_toTensorFromBlocks_eq_sum_blockDiagonal]
   exact Submodule.sum_mem _ fun j _ => Submodule.mem_iSup_of_mem j (hX j)
 
+omit [DecidableEq α] [Fintype α] in
 /-- Block-diagonal boundary conditions plus periodic constraints for each block
 give the reverse inclusion for the block-diagonal periodic chain.
 
@@ -579,23 +603,27 @@ The review arXiv:2011.12127 describes the same step as closing the boundaries
 after inverting and re-growing tensors with block-diagonal boundary conditions
 (arXiv:2011.12127, lines 2126--2128). -/
 theorem chainGroundSpace_toTensorFromBlocks_le_iSup_of_blockDiagonal_boundary_groundSpaceMap
+    [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L N : ℕ}
-    (hBoundary : ∀ ψ : NSiteSpace d N,
-      ψ ∈ chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N →
+    (hBoundary : ∀ ψ : NSiteSpace α N,
+      ψ ∈ chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N →
         ∃ X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-          ψ = groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) N
+          ψ = groundSpaceMap (toTensorFromBlocks (μ := μ) A) N
             ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) ∧
           ∀ j : Fin r,
             groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ chainGroundSpace (A j) L N) :
-    chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N ≤
+    chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N ≤
       ⨆ j : Fin r, chainGroundSpace (A j) L N := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   intro ψ hψ
   rcases hBoundary ψ hψ with ⟨X, hψX, hX⟩
   rw [hψX]
   exact groundSpaceMap_toTensorFromBlocks_blockDiagonal_mem_iSup_chainGroundSpace μ A X hX
 
+omit [DecidableEq α] in
 /-- Block-diagonal boundary representation gives the periodic block-chain equality in
 the finite injectivity range.
 
@@ -636,32 +664,33 @@ by the global change-of-cut theorem in `BNTBlockDiagonalBoundaryClosing`; this
 theorem retains it as an explicit hypothesis for reuse. -/
 theorem chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_bnt_c1_blockBoundary
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ}
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
     (hRange :
       (L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
-    (hBoundary : ∀ ψ : NSiteSpace d N,
-      ψ ∈ chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N →
+    (hBoundary : ∀ ψ : NSiteSpace α N,
+      ψ ∈ chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N →
         ∃ X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-          ψ = groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) N
+          ψ = groundSpaceMap (toTensorFromBlocks (μ := μ) A) N
             ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) ∧
           ∀ j : Fin r,
             groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ chainGroundSpace (A j) L N) :
-    chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N =
+    chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
         ⨆ j : Fin r, chainGroundSpace (A j) L N ∧
       iSupIndep (fun j : Fin r => groundSpace (A j) N) := by
+  classical
   have hClose :
-      chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N ≤
+      chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N ≤
         ⨆ j : Fin r, chainGroundSpace (A j) L N :=
     chainGroundSpace_toTensorFromBlocks_le_iSup_of_blockDiagonal_boundary_groundSpaceMap
       μ A hBoundary
@@ -683,8 +712,9 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α]
 
+omit [DecidableEq α] in
 /-- Conditional block-diagonal chain equality in the finite injectivity range.
 
 Let
@@ -705,30 +735,31 @@ Then
 and the sum \(\bigvee_jG_N(A_j)\) is internal. -/
 theorem chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_bnt_c1_boundary_decomposition
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ}
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
     (hRange :
       (L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
-    (hBoundary : ∀ ψ : NSiteSpace d N,
-      ψ ∈ chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N →
-        ∃ φ : (j : Fin r) → NSiteSpace d N,
+    (hBoundary : ∀ ψ : NSiteSpace α N,
+      ψ ∈ chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N →
+        ∃ φ : (j : Fin r) → NSiteSpace α N,
           (∀ j, φ j ∈ chainGroundSpace (A j) L N) ∧
             ψ = ∑ j, φ j) :
-    chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N =
+    chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
         ⨆ j : Fin r, chainGroundSpace (A j) L N ∧
       iSupIndep (fun j : Fin r => groundSpace (A j) N) := by
+  classical
   have hClose :
-      chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N ≤
+      chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N ≤
         ⨆ j : Fin r, chainGroundSpace (A j) L N :=
     chainGroundSpace_toTensorFromBlocks_le_iSup_of_boundary_decomposition μ A hBoundary
   refine ⟨?_, ?_⟩

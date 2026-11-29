@@ -28,7 +28,7 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d D : ℕ} {A : MPSTensor d D}
+variable {α : Type*} [Fintype α] {D : ℕ} {A : MPTensor α (Fin D)}
 
 /-- A presentation by a basis of normal tensors with sector data.
 
@@ -66,7 +66,7 @@ structure IsBNTSectorPresentation {α : Type*} [Fintype α] {D' : ℕ} (A : MPTe
 
 namespace IsBNTSectorPresentation
 
-variable {D' : ℕ} {P : SectorDecomposition (Fin d)}
+variable {D' : ℕ} {P : SectorDecomposition (α)}
 
 /-- Forgetting the sector data gives the literal CPSV basis-of-normal-tensors predicate.
 
@@ -97,7 +97,7 @@ theorem blocks_not_gaugePhaseEquiv {α : Type*} [Fintype α] {D₀ : ℕ} {A₀ 
 /-- Transport a presentation along equality of all positive-length matrix-product vectors.
 
 Source: arXiv:1606.00608, lines 217--246 and 271--274. -/
-theorem of_sameMPV₂Pos {D₂ : ℕ} {B : MPSTensor d D₂}
+theorem of_sameMPV₂Pos {D₂ : ℕ} {B : MPTensor α (Fin D₂)}
     (h : IsBNTSectorPresentation A P) (hBA : SameMPV₂Pos B A) :
     IsBNTSectorPresentation B P :=
   ⟨h.basisCount_pos, hBA.trans h.sameMPV₂Pos, h.basis_normal, h.eventually_li⟩
@@ -143,15 +143,15 @@ coefficient nonzero.
 
 Source: arXiv:1606.00608, Proposition 2.7 and Appendix A, lines 1135--1148 and 1182. -/
 theorem equiv_of_sameMPV₂Pos
-    {D₁ D₂ : ℕ} {A : MPSTensor d D₁} {B : MPSTensor d D₂}
-    {P Q : SectorDecomposition (Fin d)}
+    {D₁ D₂ : ℕ} {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
+    {P Q : SectorDecomposition (α)}
     (hP : IsBNTSectorPresentation A P)
     (hQ : IsBNTSectorPresentation B Q)
     (hAB : SameMPV₂Pos A B) :
     ∃ e : Fin P.basisCount ≃ Fin Q.basisCount, ∀ j : Fin P.basisCount,
       ∃ hdim : P.basisDim j = Q.basisDim (e j),
         UnitGaugePhaseEquiv
-          (cast (congr_arg (MPSTensor d) hdim) (P.basis j)) (Q.basis (e j)) := by
+          (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) (P.basis j)) (Q.basis (e j)) := by
   classical
   have hPNeZero : ∀ j, NeZero (P.basisDim j) := fun j =>
     ⟨(hP.basis_normal j).bondDim_ne_zero⟩
@@ -324,7 +324,7 @@ structure _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement (data : CPSVCanoni
 
   Source: the BNT minimality argument in arXiv:1606.00608, lines 1135--1146. -/
   representativesNotEquiv :
-    BlocksNotGaugePhaseEquiv (α := Fin d)
+    BlocksNotGaugePhaseEquiv (α := α)
       (fun j => data.blocks (data.representativeIndex j))
   /-- The representative family is a basis of normal tensors for the original tensor.
 
@@ -336,7 +336,7 @@ structure _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement (data : CPSVCanoni
   /-- One same-dimensional representative copy at every displayed index.
 
   Source: arXiv:1606.00608, lines 265--301 and 1080--1117. -/
-  regroupedBlocks : (k : Fin data.r) → MPSTensor d (data.dim k)
+  regroupedBlocks : (k : Fin data.r) → MPTensor α (Fin (data.dim k))
   /-- The block gauge at every displayed index.
 
   Source: arXiv:1606.00608, lines 1080--1117. -/
@@ -346,7 +346,7 @@ structure _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement (data : CPSVCanoni
   Source: arXiv:1606.00608, lines 265--301 and the gauge theorem at lines 1080--1117. -/
   regroupedBlocksEq : ∀ k : Fin data.r,
     regroupedBlocks k = fun i => copyPhase k •
-      (cast (congr_arg (MPSTensor d) (copyDimEq k))
+      (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) (copyDimEq k))
         (data.blocks (data.representativeIndex (data.classCopy k).1))) i
   /-- Every original displayed block is the conjugate of its regrouped block.
 
@@ -361,9 +361,9 @@ structure _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement (data : CPSVCanoni
   eq. `II_CF1`; this exact coordinate identity is formal preparation used downstream in
   Proposition 4.13, lines 1863--1921. -/
   regroupLetterwise : ∀ i,
-    toTensorFromBlocks (α := Fin d) data.weights data.blocks i =
+    toTensorFromBlocks (α := α) data.weights data.blocks i =
       (globalGaugeOfBlocks listedGauge : Matrix _ _ ℂ) *
-        toTensorFromBlocks (α := Fin d) data.weights regroupedBlocks i *
+        toTensorFromBlocks (α := α) data.weights regroupedBlocks i *
         (↑((globalGaugeOfBlocks listedGauge)⁻¹) : Matrix _ _ ℂ)
   /-- The original ambient coisometry from literal CPSV canonical form.
 
@@ -381,7 +381,7 @@ structure _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement (data : CPSVCanoni
   reconstructRegrouped : ∀ i,
     A i = ambientCoisometryᴴ *
       ((globalGaugeOfBlocks listedGauge : Matrix _ _ ℂ) *
-        toTensorFromBlocks (α := Fin d) data.weights regroupedBlocks i *
+        toTensorFromBlocks (α := α) data.weights regroupedBlocks i *
         (↑((globalGaugeOfBlocks listedGauge)⁻¹) : Matrix _ _ ℂ)) *
       ambientCoisometry
 
@@ -421,7 +421,7 @@ noncomputable def _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.groupedWei
 /-- Representative copy at a grouped block position. -/
 noncomputable def _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.groupedBlocks
     {data : CPSVCanonicalFormData A} (ref : data.BNTRefinement) :
-    (l : Fin data.groupedCount) → MPSTensor d (data.groupedDim l) :=
+    (l : Fin data.groupedCount) → MPTensor α (Fin (data.groupedDim l)) :=
   fun l => ref.regroupedBlocks (data.groupedListedEquiv l)
 
 /-- The flattened coordinate permutation from grouped block coordinates to the original
@@ -448,7 +448,7 @@ Source: arXiv:1606.00608, lines 265--301 and 1135--1146; this coordinate form is
 in Proposition 4.13, lines 1863--1921. -/
 noncomputable def _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.groupedTensor
     {data : CPSVCanonicalFormData A} (ref : data.BNTRefinement) :
-    MPSTensor d (∑ k : Fin data.r, data.dim k) := fun i =>
+    MPTensor α (Fin (∑ k : Fin data.r, data.dim k)) := fun i =>
   Matrix.reindex data.groupedCoordinateEquiv data.groupedCoordinateEquiv
     (Matrix.blockDiagonal' fun l : Fin data.groupedCount =>
       ref.groupedWeight l • ref.groupedBlocks l i)
@@ -456,9 +456,9 @@ noncomputable def _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.groupedTen
 /-- Exact permutation identity between the in-place regrouped direct sum and the explicit
 class/copy grouped tensor. -/
 theorem _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.regroupedTensor_eq_groupedTensor
-    {data : CPSVCanonicalFormData A} (ref : data.BNTRefinement) (i : Fin d) :
-    toTensorFromBlocks (α := Fin d) data.weights ref.regroupedBlocks i = ref.groupedTensor i := by
-  change toTensorFromBlocks (α := Fin d) data.weights ref.regroupedBlocks i =
+    {data : CPSVCanonicalFormData A} (ref : data.BNTRefinement) (i : α) :
+    toTensorFromBlocks (α := α) data.weights ref.regroupedBlocks i = ref.groupedTensor i := by
+  change toTensorFromBlocks (α := α) data.weights ref.regroupedBlocks i =
     Matrix.reindex (blockIndexCoordinateEquiv data.dim data.groupedListedEquiv)
       (blockIndexCoordinateEquiv data.dim data.groupedListedEquiv)
       (Matrix.blockDiagonal' fun l : Fin data.groupedCount =>
@@ -473,8 +473,8 @@ coordinate permutation and the block-diagonal copy gauges.
 Source: arXiv:1606.00608, lines 265--301, 1080--1117, and 1135--1146. This is
 the structured input used downstream in Proposition 4.13, lines 1863--1921. -/
 theorem _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.groupedRegroupLetterwise
-    {data : CPSVCanonicalFormData A} (ref : data.BNTRefinement) (i : Fin d) :
-    toTensorFromBlocks (α := Fin d) data.weights data.blocks i =
+    {data : CPSVCanonicalFormData A} (ref : data.BNTRefinement) (i : α) :
+    toTensorFromBlocks (α := α) data.weights data.blocks i =
       (globalGaugeOfBlocks ref.listedGauge : Matrix _ _ ℂ) *
         Matrix.reindex data.groupedCoordinateEquiv data.groupedCoordinateEquiv
           (Matrix.blockDiagonal' fun l : Fin data.groupedCount =>
@@ -489,7 +489,7 @@ the original CPSV coisometry, with orientation `U * Uᴴ = 1`.
 Source: arXiv:1606.00608, eq. `II_CF1`, lines 237--244; the grouped coordinates follow
 lines 265--301, 1080--1117, and 1135--1146 and are used in Proposition 4.13. -/
 theorem _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.reconstructGrouped
-    {data : CPSVCanonicalFormData A} (ref : data.BNTRefinement) (i : Fin d) :
+    {data : CPSVCanonicalFormData A} (ref : data.BNTRefinement) (i : α) :
     A i = ref.ambientCoisometryᴴ *
       ((globalGaugeOfBlocks ref.listedGauge : Matrix _ _ ℂ) * ref.groupedTensor i *
         (↑((globalGaugeOfBlocks ref.listedGauge)⁻¹) : Matrix _ _ ℂ)) *
@@ -528,7 +528,7 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.exists_bntRefinement
       ∃ ζ : ℂ, ‖ζ‖ = 1 ∧
         ∀ i, data.blocks k i = ζ •
           ((X : Matrix _ _ ℂ) *
-            (cast (congr_arg (MPSTensor d) hdim)
+            (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim)
               (data.blocks (repIndex (classCopy k).1))) i *
             (↑(X⁻¹) : Matrix _ _ ℂ)) := by
     intro k
@@ -544,7 +544,7 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.exists_bntRefinement
     intro j
     exact data.blocks_normal (repIndex j)
   have hRepresentativesNotEquiv :
-      BlocksNotGaugePhaseEquiv (α := Fin d) (fun j => data.blocks (repIndex j)) :=
+      BlocksNotGaugePhaseEquiv (α := α) (fun j => data.blocks (repIndex j)) :=
     classes.blocks_not_equiv
   have hRepresentativesBNT :
       IsCPSVBasisOfNormalTensors A
@@ -559,9 +559,9 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.exists_bntRefinement
       obtain ⟨X, ζ, hζnorm, hrel⟩ := hUnit
       exact hRepresentativesNotEquiv j k hjk hdim
         ⟨X, ζ, Complex.ne_zero_of_norm_eq_one hζnorm, hrel⟩
-  let regroupedBlocks : (k : Fin data.r) → MPSTensor d (data.dim k) := fun k i =>
+  let regroupedBlocks : (k : Fin data.r) → MPTensor α (Fin (data.dim k)) := fun k i =>
     copyPhase k •
-      (cast (congr_arg (MPSTensor d) (copyDimEq k))
+      (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) (copyDimEq k))
         (data.blocks (repIndex (classCopy k).1))) i
   have hBlocksGauge : ∀ k i,
       data.blocks k i =
@@ -624,7 +624,7 @@ that copy to its representative.
 Source: arXiv:1606.00608, lines 265--301 and Appendix C.3, lines 1843--1858. -/
 noncomputable def
     _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.representativeSectorDecomposition
-    : SectorDecomposition (Fin d) where
+    : SectorDecomposition (α) where
   basisCount := data.phaseClasses.g
   basisDim := fun j => data.dim (data.representativeIndex j)
   basis := fun j => data.blocks (data.representativeIndex j)
@@ -707,7 +707,7 @@ theorem
   intro N hN σ
   let P := ref.representativeSectorDecomposition
   have hGrouped : ref.groupedTensor =
-      toTensorFromBlocks (α := Fin d) data.weights ref.regroupedBlocks := by
+      toTensorFromBlocks (α := α) data.weights ref.regroupedBlocks := by
     funext i
     exact (ref.regroupedTensor_eq_groupedTensor i).symm
   rw [hGrouped, mpv_toTensorFromBlocks_eq_sum]
@@ -766,7 +766,7 @@ theorem
     _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.source_sameMPV₂Pos_groupedTensor
     : SameMPV₂Pos A ref.groupedTensor := by
   let X := globalGaugeOfBlocks ref.listedGauge
-  let B : MPSTensor d (∑ k : Fin data.r, data.dim k) := fun i ↦
+  let B : MPTensor α (Fin (∑ k : Fin data.r, data.dim k)) := fun i ↦
     (X : Matrix _ _ ℂ) * ref.groupedTensor i *
       (↑(X⁻¹) : Matrix _ _ ℂ)
   have hCoisometry : SameMPV₂Pos A B :=

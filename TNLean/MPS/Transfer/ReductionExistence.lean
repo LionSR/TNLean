@@ -44,26 +44,8 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] {D_A D_B : ℕ}
+variable {α : Type*} {D_A D_B : ℕ}
 
-omit [Fintype α] in
-/-- Source-faithful assembly after choosing a positive blocking at which the
-target is injective.  The arbitrary unblocked tail in the open contraction is
-what returns the final relation to the original physical scale.
-
-Source: arXiv:1706.07329v2, proof of Proposition 20,
-`cornerproblem.tex` lines 3815--3938. -/
-private theorem sameMPV₂Pos_block (A : MPTensor α (Fin D_A)) (B : MPTensor α (Fin D_B))
-    (hSame : SameMPV₂Pos B A) (p : ℕ) (hp : 0 < p) :
-    SameMPV₂Pos (Kraus.block B p) (Kraus.block A p) := by
-  intro N hN σ
-  simp only [mpv_eq, coeff_eq, Kraus.evalWord_block]
-  refine hSame.trace_evalWord _ (List.ne_nil_of_length_pos ?_)
-  simp only [List.length_flatMap, List.map_ofFn, List.length_ofFn, Function.comp_def,
-    List.sum_ofFn, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
-  exact Nat.mul_pos hN hp
-
-omit [Fintype α] in
 private theorem exists_isReduction_of_block_isInjective_of_sameMPV₂Pos [Finite α]
     [NeZero D_A] (A : MPTensor α (Fin D_A)) (B : MPTensor α (Fin D_B))
     (hSame : SameMPV₂Pos B A) (p : ℕ) (hp : 0 < p)
@@ -83,7 +65,7 @@ private theorem exists_isReduction_of_block_isInjective_of_sameMPV₂Pos [Finite
   have hNS : Commute N S :=
     Algebra.commute_of_mem_adjoin_singleton_of_commute hSmem hfN.symm
   have hSameBlock : SameMPV₂Pos Bₚ Aₚ := by
-    exact sameMPV₂Pos_block A B hSame p hp
+    exact sameMPV₂Pos_block B A hSame p hp
   have hTraceS (k : ℕ) (hk : 0 < k) :
       LinearMap.trace ℂ _ (S ^ k) = (D_A : ℂ) ^ k := by
     calc
@@ -203,7 +185,6 @@ private theorem exists_isReduction_of_block_isInjective_of_sameMPV₂Pos [Finite
   rw [hleft] at hopen
   exact mul_left_cancel₀ (pow_ne_zero _ hDA) hopen
 
-omit [Fintype α] in
 /-- An injective target with the same positive-length matrix product vectors as
 a possibly larger-bond source admits a rectangular reduction from the source.
 
@@ -219,7 +200,6 @@ theorem exists_isReduction_of_isInjective_of_sameMPV₂Pos [Finite α] [NeZero D
   exact (Kraus.isNBlkInjective_iff_isInjective_block A 1).mp
     (Kraus.isNBlkInjective_one_of_isInjective hA)
 
-omit [Fintype α] in
 /-- A normal target with the same positive-length matrix product vectors as a
 possibly larger-bond source admits a rectangular reduction from the source.
 Normality is used only to choose a positive injective blocking; the padded open
@@ -237,7 +217,6 @@ theorem exists_isReduction_of_isNormal_of_sameMPV₂Pos [Finite α] [NeZero D_A]
   apply exists_isReduction_of_block_isInjective_of_sameMPV₂Pos A B hSame p hp
   exact (Kraus.isNBlkInjective_iff_isInjective_block A p).mp hAp
 
-omit [Fintype α] in
 /-- Rescaling a proportionally equal source by the inverse scalar gives exact
 positive-length MPV equality. -/
 private theorem sameMPV₂Pos_inv_smul_of_mpv_eq_pow_mul
@@ -253,7 +232,6 @@ private theorem sameMPV₂Pos_inv_smul_of_mpv_eq_pow_mul
     _ = c⁻¹ ^ N * (c ^ N * mpv A σ) := by rw [hmpv N hN σ]
     _ = mpv A σ := by rw [← mul_assoc, ← mul_pow]; simp [hc]
 
-omit [Fintype α] in
 /-- An injective target and a source whose positive-length MPVs are `c ^ N`
 times the target MPVs admit a reduction to the target scaled by nonzero `c`.
 Only the arbitrary source is first rescaled by `c⁻¹`; the equality-case theorem
@@ -280,7 +258,6 @@ theorem exists_isReduction_smul_of_isInjective_of_mpv_eq_pow_mul [Finite α] [Ne
   refine ⟨V, W, ?_⟩
   simpa [smul_smul, hc] using hReduction.smul c
 
-omit [Fintype α] in
 /-- A normal target and a source whose positive-length MPVs are `c ^ N` times
 the target MPVs admit a reduction to the target scaled by nonzero `c`.
 Consequently, `IsReduction.evalWord_smul_target` gives exactly

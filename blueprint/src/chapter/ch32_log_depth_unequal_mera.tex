@@ -9,7 +9,6 @@ independent of the chain length and the requested accuracy.
 \begin{definition}[Isometry trees with bounded leaves]
     \label{def:ldp_bounded_isometry_tree}
     \lean{MPSPreparation.IsometryTree, MPSPreparation.IsometryTree.matrix,
-        MPSPreparation.IsometryTree.pairIndexEquiv,
         MPSPreparation.IsometryTree.joinMatrix, MPSPreparation.IsometryTree.joinMatrix_apply,
         MPSPreparation.IsometryTree.matrix_fork_apply,
         MPSPreparation.IsometryTree.cast, MPSPreparation.IsometryTree.matrix_cast}
@@ -48,7 +47,7 @@ independent of the chain length and the requested accuracy.
 
 \begin{lemma}[Polar trees for unequal block lengths]
     \label{thm:ldp_unequal_polar_tree}
-    \lean{MPSPreparation.exists_isometryTree_matrix_eq_cfgPolarIso}
+    \lean{MPSPreparation.exists_isometryTree_matrix_eq_polarIsoMatrix_block}
     \leanok
     \uses{def:ldp_bounded_isometry_tree,def:ldpolar_matrix,def:injective}
     Let $s\ge1$, and assume that $A$ blocked over every $m\ge s$ sites
@@ -148,8 +147,6 @@ independent of the chain length and the requested accuracy.
 \begin{definition}[Finite-range networks on unequal blocks]
     \label{def:ldp_unequal_mera}
     \lean{MPSPreparation.UnequalMERA, MPSPreparation.UnequalMERA.topPair,
-        MPSPreparation.UnequalMERA.treeMatrix,
-        MPSPreparation.UnequalMERA.treeMatrix_apply,
         MPSPreparation.UnequalMERA.state, MPSPreparation.UnequalMERA.state_apply,
         MPSPreparation.UnequalMERA.ofTrees}
     \leanok
@@ -173,8 +170,7 @@ independent of the chain length and the requested accuracy.
 
 \begin{lemma}[Normalization and arbitrary top pairs]
     \label{thm:ldp_unequal_mera_norm}
-    \lean{MPSPreparation.UnequalMERA.isIsometry_treeMatrix,
-        MPSPreparation.UnequalMERA.sum_star_topPair_mul,
+    \lean{MPSPreparation.UnequalMERA.sum_star_topPair_mul,
         MPSPreparation.UnequalMERA.norm_state,
         MPSPreparation.UnequalMERA.exists_disentangler_pair,
         MPSPreparation.UnequalMERA.exists_of_trees}

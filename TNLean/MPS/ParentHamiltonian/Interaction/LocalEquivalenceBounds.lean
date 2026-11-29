@@ -83,52 +83,56 @@ theorem norm_rightFiberwiseLinearEquiv_symm_apply_le
       ‖e.symm.toLinearMap.toContinuousLinearMap‖ * ‖v‖ :=
   norm_rightFiberwiseLinearEquiv_apply_le e.symm v
 
-variable {d R N : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {R N : ℕ}
 
 /-- Extend an invertible local-window map to its cyclic placement in the
 chain, retaining identity on every exterior physical coordinate. -/
 noncomputable def localPhysicalLinearEquivES
-    (e : EuclideanSpace ℂ (Cfg d R) ≃ₗ[ℂ] EuclideanSpace ℂ (Cfg d R))
+    (e : EuclideanSpace ℂ (Fin R → α) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin R → α))
     (hRN : R ≤ N) (i : Fin N) :
-    EuclideanSpace ℂ (Cfg d N) ≃ₗ[ℂ] EuclideanSpace ℂ (Cfg d N) :=
-  let U := cyclicActiveBlockConfigLinearIsometryEquiv d R hRN i
-  U.toLinearEquiv.trans ((rightFiberwiseLinearEquiv (S := Cfg d (N - R)) e).trans
+    EuclideanSpace ℂ (Fin N → α) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin N → α) :=
+  let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) R hRN i
+  U.toLinearEquiv.trans ((rightFiberwiseLinearEquiv (S := (Fin (N - R) → α)) e).trans
     U.symm.toLinearEquiv)
 
+omit [DecidableEq α] in
 /-- A local physical change has a forward norm bound independent of volume. -/
 theorem norm_localPhysicalLinearEquivES_apply_le
-    (e : EuclideanSpace ℂ (Cfg d R) ≃ₗ[ℂ] EuclideanSpace ℂ (Cfg d R))
-    (hRN : R ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Cfg d N)) :
+    (e : EuclideanSpace ℂ (Fin R → α) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin R → α))
+    (hRN : R ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Fin N → α)) :
     ‖localPhysicalLinearEquivES e hRN i v‖ ≤
       ‖e.toLinearMap.toContinuousLinearMap‖ * ‖v‖ := by
-  let U := cyclicActiveBlockConfigLinearIsometryEquiv d R hRN i
+  let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) R hRN i
   change ‖U.symm (rightFiberwiseLinearEquiv e (U v))‖ ≤ _
   rw [U.symm.norm_map]
   simpa only [U.norm_map] using norm_rightFiberwiseLinearEquiv_apply_le e (U v)
 
+omit [DecidableEq α] in
 /-- A local physical change has an inverse norm bound independent of volume. -/
 theorem norm_localPhysicalLinearEquivES_symm_apply_le
-    (e : EuclideanSpace ℂ (Cfg d R) ≃ₗ[ℂ] EuclideanSpace ℂ (Cfg d R))
-    (hRN : R ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Cfg d N)) :
+    (e : EuclideanSpace ℂ (Fin R → α) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin R → α))
+    (hRN : R ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Fin N → α)) :
     ‖(localPhysicalLinearEquivES e hRN i).symm v‖ ≤
       ‖e.symm.toLinearMap.toContinuousLinearMap‖ * ‖v‖ := by
-  let U := cyclicActiveBlockConfigLinearIsometryEquiv d R hRN i
+  let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) R hRN i
   change ‖U.symm ((rightFiberwiseLinearEquiv e).symm (U v))‖ ≤ _
   rw [U.symm.norm_map]
   simpa only [U.norm_map] using norm_rightFiberwiseLinearEquiv_symm_apply_le e (U v)
 
+omit [DecidableEq α] in
 /-- Two fixed local physical changes have a product forward bound independent
 of their placement and of the chain length. -/
 theorem norm_two_localPhysicalLinearEquivES_apply_le
     {R₀ R₁ : ℕ}
-    (e₀ : EuclideanSpace ℂ (Cfg d R₀) ≃ₗ[ℂ] EuclideanSpace ℂ (Cfg d R₀))
-    (e₁ : EuclideanSpace ℂ (Cfg d R₁) ≃ₗ[ℂ] EuclideanSpace ℂ (Cfg d R₁))
+    (e₀ : EuclideanSpace ℂ (Fin R₀ → α) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin R₀ → α))
+    (e₁ : EuclideanSpace ℂ (Fin R₁ → α) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin R₁ → α))
     (hR₀ : R₀ ≤ N) (hR₁ : R₁ ≤ N) (i j : Fin N)
-    (v : EuclideanSpace ℂ (Cfg d N)) :
+    (v : EuclideanSpace ℂ (Fin N → α)) :
     ‖((localPhysicalLinearEquivES e₀ hR₀ i).trans
       (localPhysicalLinearEquivES e₁ hR₁ j)) v‖ ≤
       (‖e₀.toLinearMap.toContinuousLinearMap‖ *
         ‖e₁.toLinearMap.toContinuousLinearMap‖) * ‖v‖ := by
+  classical
   have h₀ := norm_localPhysicalLinearEquivES_apply_le e₀ hR₀ i v
   have h₁ := norm_localPhysicalLinearEquivES_apply_le e₁ hR₁ j
     (localPhysicalLinearEquivES e₀ hR₀ i v)
@@ -136,18 +140,20 @@ theorem norm_two_localPhysicalLinearEquivES_apply_le
     simpa only [mul_assoc, mul_comm, mul_left_comm] using
       mul_le_mul_of_nonneg_left h₀ (norm_nonneg e₁.toLinearMap.toContinuousLinearMap))
 
+omit [DecidableEq α] in
 /-- Two fixed local physical changes have a product inverse bound independent
 of their placement and of the chain length. -/
 theorem norm_two_localPhysicalLinearEquivES_symm_apply_le
     {R₀ R₁ : ℕ}
-    (e₀ : EuclideanSpace ℂ (Cfg d R₀) ≃ₗ[ℂ] EuclideanSpace ℂ (Cfg d R₀))
-    (e₁ : EuclideanSpace ℂ (Cfg d R₁) ≃ₗ[ℂ] EuclideanSpace ℂ (Cfg d R₁))
+    (e₀ : EuclideanSpace ℂ (Fin R₀ → α) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin R₀ → α))
+    (e₁ : EuclideanSpace ℂ (Fin R₁ → α) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin R₁ → α))
     (hR₀ : R₀ ≤ N) (hR₁ : R₁ ≤ N) (i j : Fin N)
-    (v : EuclideanSpace ℂ (Cfg d N)) :
+    (v : EuclideanSpace ℂ (Fin N → α)) :
     ‖((localPhysicalLinearEquivES e₀ hR₀ i).trans
       (localPhysicalLinearEquivES e₁ hR₁ j)).symm v‖ ≤
       (‖e₀.symm.toLinearMap.toContinuousLinearMap‖ *
         ‖e₁.symm.toLinearMap.toContinuousLinearMap‖) * ‖v‖ := by
+  classical
   have h₁ := norm_localPhysicalLinearEquivES_symm_apply_le e₁ hR₁ j v
   have h₀ := norm_localPhysicalLinearEquivES_symm_apply_le e₀ hR₀ i
     ((localPhysicalLinearEquivES e₁ hR₁ j).symm v)

@@ -58,7 +58,6 @@ holds for every `N ≥ N₀`. Documented in
 open Matrix MPSTensor
 open scoped BigOperators ComplexOrder InnerProductSpace
 open QuantumCircuit
-open Kraus (blockTensor)
 
 namespace MPSPreparation
 
@@ -85,7 +84,7 @@ the Local fix of the module docstring. -/
 theorem exists_isMeasurementConversion_le_log_log_of_mpvState_ne_zero {D : ℕ}
     (A : MPSTensor d D) (hA : Kraus.IsNormal A) :
     ∃ c : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (N : ℕ) [NeZero N], 2 ≤ N → mpvState A N ≠ 0 →
-      ∃ (ψ : MPVSpace d N) (T : ℕ), ‖ψ‖ = 1 ∧
+      ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧
         (T : ℝ) ≤ c * Real.log (Real.log (N / ε) + 1) ∧
         (∃ v : Fin N → Fin d → ℂ, IsMeasurementConversion (Geometry.ring N) T
           (fun σ ↦ ∏ i, v i (σ i)) (fun x => ψ x)) ∧
@@ -104,7 +103,7 @@ theorem exists_isMeasurementConversion_le_log_log_of_mpvState_ne_zero {D : ℕ}
     exists_normalGaugeData hA
   set s := L + 2 with hsdef
   have hs0 : 0 < s := by omega
-  have hinjs : ∀ m, s ≤ m → Kraus.IsInjective (blockTensor B m) := fun m hm => hinj m (by omega)
+  have hinjs : ∀ m, s ≤ m → Kraus.IsInjective (Kraus.block B m) := fun m hm => hinj m (by omega)
   obtain ⟨C, hC⟩ := exists_isMeasurementConversion_blockIsometryState d s (8 * s)
     (by omega)
   obtain ⟨Ks, hKs⟩ := exists_isPreparedInDepth_of_norm_eq_one hd (4 * s)
@@ -149,14 +148,14 @@ theorem exists_isMeasurementConversion_le_log_log_of_mpvState_ne_zero {D : ℕ}
       linarith
   -- The error is unchanged by the gauge and the rescaling.
   have hphase := norm_inner_normalizedMPVState_of_mpv_eq hζ (hmpv N)
-  have hself : ∀ v : MPVSpace d N, ‖v‖ = 1 → 1 - ‖⟪v, v⟫_ℂ‖ ≤ ε := fun v hv => by
+  have hself : ∀ v : MPVSpace (Fin d) N, ‖v‖ = 1 → 1 - ‖⟪v, v⟫_ℂ‖ ≤ ε := fun v hv => by
     rw [inner_self_eq_norm_sq_to_K, hv]
     norm_num [hε.le]
   have hB0 : mpvState B N ≠ 0 := by
     intro h
     apply h0
     ext x
-    have := congrArg (fun v : MPVSpace d N => v x) h
+    have := congrArg (fun v : MPVSpace (Fin d) N => v x) h
     simp only [mpvState_apply, hmpv, PiLp.zero_apply] at this
     simpa [pow_ne_zero N hζ] using this
   set Q := a * Real.log (N / ε) + b with hQ
@@ -173,7 +172,7 @@ theorem exists_isMeasurementConversion_le_log_log_of_mpvState_ne_zero {D : ℕ}
   · -- Long chains: `M - 1` blocks of length `q` and one of length `q' = q + N % q < 2q`.
     have hq0 : 0 < q := by omega
     obtain ⟨m, ℓ, hm, hsum, hℓq, hℓ2⟩ := exists_remainderBlocks hq0 hqN
-    have hinjℓ : ∀ k, Kraus.IsInjective (blockTensor B (ℓ k)) := fun k =>
+    have hinjℓ : ∀ k, Kraus.IsInjective (Kraus.block B (ℓ k)) := fun k =>
       hinjs _ ((by omega : s ≤ q).trans (hℓq k))
     have hω : ∑ p, star (fixedPointPair σ p) * fixedPointPair σ p = 1 := by
       rw [fixedPointPair_norm_sq hσ.posSemidef, htr]
@@ -253,7 +252,7 @@ with `exists_mpvState_ne_zero_of_le`. -/
 theorem exists_isMeasurementConversion_le_log_log {D : ℕ} [NeZero D]
     (A : MPSTensor d D) (hA : Kraus.IsNormal A) :
     ∃ (c : ℝ) (N₀ : ℕ), ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
-      ∃ (ψ : MPVSpace d N) (T : ℕ), ‖ψ‖ = 1 ∧
+      ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧
         (T : ℝ) ≤ c * Real.log (Real.log (N / ε) + 1) ∧
         (∃ v : Fin N → Fin d → ℂ, IsMeasurementConversion (Geometry.ring N) T
           (fun σ ↦ ∏ i, v i (σ i)) (fun x => ψ x)) ∧

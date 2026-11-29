@@ -98,7 +98,6 @@ open Matrix MPSTensor
 open MPSChainTensor (eval)
 open scoped BigOperators ComplexOrder
 open QuantumCircuit
-open Kraus (blockPhysDim decodeBlockEquiv)
 
 /-! ### A basis adapted to a projector -/
 
@@ -106,14 +105,14 @@ open Kraus (blockPhysDim decodeBlockEquiv)
 
 namespace MPSTensor
 
-variable {n D : ℕ}
+variable {α : Type*} [Fintype α] {D : ℕ}
 
 /-- **The isometric factor is supported on the projector:** `V Π = V`, as `V†V = Π` and
 `Π² = Π`.
 
 arXiv:2307.01696, Supplemental Material, "Proof of Lemma 1 and extension to non-normal
 tensors": `V†V = Π`. -/
-theorem polarIsoMatrix_mul_polarSupportMatrix (B : MPSTensor n D) :
+theorem polarIsoMatrix_mul_polarSupportMatrix (B : MPTensor α (Fin D)) :
     polarIsoMatrix B * polarSupportMatrix B = polarIsoMatrix B := by
   set V := polarIsoMatrix B
   set E := polarSupportMatrix B
@@ -147,20 +146,19 @@ theorem exists_blockUnitary_isometricExtension (hd : 0 < d) {dig : Fin D → Cfg
     (hdig : Function.Injective dig) (hD : 0 < D) :
     ∃ C : ℕ, ∀ q, 3 * D ≤ q → ∀ A : MPSChainTensor d D q,
       ∃ (U : Matrix (Cfg d q) (Cfg d q) ℂ)
-        (W : Matrix (Fin (blockPhysDim d q)) (Fin (D * D)) ℂ),
+        (W : Matrix (Fin q → Fin d) (Fin (D * D)) ℂ),
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph q)) (C * q) U ∧ W.IsIsometry ∧
-        W * polarSupportMatrix (MPSChainTensor.blockTensor A) =
-          polarIsoMatrix (MPSChainTensor.blockTensor A) ∧
+        W * polarSupportMatrix (MPSChainTensor.eval A) =
+          polarIsoMatrix (MPSChainTensor.eval A) ∧
         ∀ (l r : Fin D) τ, U τ (blockInputCfg hd q dig l r) =
-          W ((decodeBlockEquiv d q).symm τ) (finProdFinEquiv (l, r)) := by
+          W τ (finProdFinEquiv (l, r)) := by
   classical
   obtain ⟨C, hC⟩ := exists_blockUnitary_of_equiv_mul hd (r₁ := D) hD hdig hD (virtualPairEquiv D)
   refine ⟨C, fun q hq A => ?_⟩
   obtain ⟨n, rfl⟩ : ∃ n, q = n + 1 := ⟨q - 1, by omega⟩
-  set B := MPSChainTensor.blockTensor A with hBdef
+  set B := MPSChainTensor.eval A with hBdef
   set V := polarIsoMatrix B with hV
   set E := polarSupportMatrix B with hEdef
-  set dec := decodeBlockEquiv d (n + 1)
   obtain ⟨r, T, hr, hT, hET⟩ := Matrix.exists_unitary_mul_diagonal_of_isHermitian
     (isHermitian_polarSupportMatrix B) (polarSupportMatrix_mul_self B)
   set Λ : Matrix (Fin (D * D)) (Fin (D * D)) ℂ := diagonal fun y => if y.val < r then 1 else 0
@@ -168,22 +166,22 @@ theorem exists_blockUnitary_isometricExtension (hd : 0 < d) {dig : Fin D → Cfg
   obtain ⟨b, Q, hb0, hbl, -, hrow, -, hiso, hVQ, -⟩ :=
     exists_isometric_chain_polarIsoMatrix_mul_unitary A (Nat.succ_pos n) hr hT hET
   obtain ⟨U, Z, hU, hZ, hUZ⟩ := hC (n + 1) hq b Q hb0 hrow hiso (star T) (Unitary.star_mem hT)
-  let W : Matrix (Fin (blockPhysDim d (n + 1))) (Fin (D * D)) ℂ := of fun i x =>
-    U (dec i) (blockInputCfg hd (n + 1) dig (virtualPairEquiv D x).1 (virtualPairEquiv D x).2)
-  have hWZ : W = (of fun i y => Z (dec i) y) * star T := by
+  let W : Matrix (Fin (n + 1) → Fin d) (Fin (D * D)) ℂ := of fun i x =>
+    U i (blockInputCfg hd (n + 1) dig (virtualPairEquiv D x).1 (virtualPairEquiv D x).2)
+  have hWZ : W = (of fun i y => Z i y) * star T := by
     ext i x
     simp only [W, of_apply, mul_apply]
-    exact hUZ x (dec i)
+    exact hUZ x i
   refine ⟨U, W, hU, ?_, ?_, fun l r' τ => ?_⟩
   · -- the columns of `W` are columns of the unitary `U` at distinct configurations
     have hUu := Unitary.star_mul_self_of_mem hU.mem_unitaryGroup
     ext x x'
-    rw [mul_apply, ← dec.symm.sum_comp]
+    rw [mul_apply]
     have h := congrFun (congrFun hUu
       (blockInputCfg hd (n + 1) dig (virtualPairEquiv D x).1 (virtualPairEquiv D x).2))
       (blockInputCfg hd (n + 1) dig (virtualPairEquiv D x').1 (virtualPairEquiv D x').2)
     rw [mul_apply] at h
-    simp only [W, conjTranspose_apply, of_apply, Equiv.apply_symm_apply]
+    simp only [W, conjTranspose_apply, of_apply]
     simp only [star_apply] at h
     rw [h, one_apply, one_apply]
     refine if_congr ⟨fun hxx => ?_, fun hxx => by rw [hxx]⟩ rfl rfl
@@ -197,7 +195,7 @@ theorem exists_blockUnitary_isometricExtension (hd : 0 < d) {dig : Fin D → Cfg
         show (star fun y : Fin (D * D) => if y.val < r then (1 : ℂ) else 0) =
           fun y => if y.val < r then 1 else 0 from funext fun y => by
             simp only [Pi.star_apply]; split_ifs <;> simp] at h
-    have hZΛ : (of fun i y => Z (dec i) y) * Λ = V * T := by
+    have hZΛ : (of fun i y => Z i y) * Λ = V * T := by
       have hVTΛ : V * T * Λ = V * T := by
         rw [Matrix.mul_assoc, ← hET, ← Matrix.mul_assoc, hV,
           polarIsoMatrix_mul_polarSupportMatrix]
@@ -205,11 +203,11 @@ theorem exists_blockUnitary_isometricExtension (hd : 0 < d) {dig : Fin D → Cfg
       ext i y
       rw [hΛ, mul_diagonal, mul_diagonal, of_apply]
       split_ifs with hy
-      · rw [hZ y (by rw [hbl]; exact hy), ← hVQ (dec i) y hy, Equiv.symm_apply_apply]
+      · rw [hZ y (by rw [hbl]; exact hy), ← hVQ i y hy]
       · simp
     rw [hWZ, Matrix.mul_assoc, hTE, ← Matrix.mul_assoc, hZΛ, Matrix.mul_assoc,
       Unitary.mul_star_self_of_mem hT, Matrix.mul_one]
-  · simp only [W, of_apply, Equiv.apply_symm_apply, virtualPairEquiv, Equiv.symm_apply_apply]
+  · simp only [W, of_apply, virtualPairEquiv, Equiv.symm_apply_apply]
 
 end MPSPreparation
 
@@ -219,7 +217,6 @@ open Matrix MPSTensor
 open MPSChainTensor (eval)
 open scoped BigOperators InnerProductSpace
 open QuantumCircuit
-open Kraus (blockPhysDim)
 
 namespace MPSPreparation
 
@@ -230,8 +227,8 @@ variable {d D : ℕ}
 variable {M N : ℕ} {ℓ : Fin M → ℕ}
 
 /-- Matrices on the blocks commute with scalars. -/
-theorem blockMatVector_smul {W : ∀ k, Matrix (Fin (blockPhysDim d (ℓ k))) (Fin (D * D)) ℂ}
-    (hN : ∑ k, ℓ k = N) (c : ℂ) (x : MPVSpace (D * D) M) :
+theorem blockMatVector_smul {W : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ}
+    (hN : ∑ k, ℓ k = N) (c : ℂ) (x : MPVSpace (Fin (D * D)) M) :
     blockMatVector W hN (c • x) = c • blockMatVector W hN x := by
   ext s
   simp only [blockMatVector_apply, PiLp.smul_apply, smul_eq_mul, Finset.mul_sum]
@@ -244,7 +241,7 @@ theorem blockMatVector_smul {W : ∀ k, Matrix (Fin (blockPhysDim d (ℓ k))) (F
 arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS" and Supplemental
 Material, "Proof of Lemma 1 and extension to non-normal tensors": `Π P = P`. -/
 theorem chainState_eq_blockMatVector {A : MPSChainTensor d D N} (hN : ∑ k, ℓ k = N)
-    {W : ∀ k, Matrix (Fin (blockPhysDim d (ℓ k))) (Fin (D * D)) ℂ}
+    {W : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ}
     (hW : ∀ k, W k * polarSupportMatrix (chainBlockTensor A hN k) =
       polarIsoMatrix (chainBlockTensor A hN k)) :
     chainState A = blockMatVector W hN (chainPosState A hN) := by
@@ -254,7 +251,7 @@ theorem chainState_eq_blockMatVector {A : MPSChainTensor d D N} (hN : ∑ k, ℓ
     rw [rotatePhysical_rotatePhysical, hW, rotatePhysical_polarIsoMatrix_polarPosTensor]
   ext s
   have h := mpvFamily_rotatePhysical W (fun k => polarPosTensor (chainBlockTensor A hN k))
-    (blockIndexEquiv d hN s)
+    (blockCfgEquiv d hN s)
   simp only [hrot] at h
   rw [chainState_apply, coeff_eq_mpvFamily_chainBlockTensor A hN, h, blockMatVector_apply]
   simp only [chainPosState_apply]
@@ -269,7 +266,7 @@ arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS": the sche
 `ε(Ω, φ_pos)`"; Supplemental Material, "Proof of Lemma 1 and extension to non-normal tensors",
 `V†V = Π`. -/
 theorem inner_blockMatVector_chainState_normalize {A : MPSChainTensor d D N}
-    (hN : ∑ k, ℓ k = N) {W : ∀ k, Matrix (Fin (blockPhysDim d (ℓ k))) (Fin (D * D)) ℂ}
+    (hN : ∑ k, ℓ k = N) {W : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ}
     (hWi : ∀ k, (W k).IsIsometry)
     (hW : ∀ k, W k * polarSupportMatrix (chainBlockTensor A hN k) =
       polarIsoMatrix (chainBlockTensor A hN k)) (ω : Fin M → Fin D × Fin D → ℂ) :
@@ -316,7 +313,7 @@ theorem exists_isPreparedInDepth_blockMatVector (d D : ℕ) (hdD : D * D ≤ d ^
     ∃ C : ℕ, ∀ {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N] (hN : ∑ k, ℓ k = N)
       (A : MPSChainTensor d D N) (ω : Fin M → Fin D × Fin D → ℂ),
       (∀ k, ∑ p, star (ω k p) * ω k p = 1) → ∀ L : ℕ, (∀ k, 3 * D ≤ ℓ k) → (∀ k, ℓ k ≤ L) →
-        ∃ W : ∀ k, Matrix (Fin (blockPhysDim d (ℓ k))) (Fin (D * D)) ℂ,
+        ∃ W : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ,
           (∀ k, (W k).IsIsometry) ∧
           (∀ k, W k * polarSupportMatrix (chainBlockTensor A hN k) =
             polarIsoMatrix (chainBlockTensor A hN k)) ∧
@@ -381,7 +378,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_isometricExtension (d D : ℕ)
     ∃ C : ℕ, ∀ {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N] (hN : ∑ k, ℓ k = N)
       (A : VaryingBondChain d D N) (ω : ∀ k, Fin (rightBond A ℓ k) × Fin (rightBond A ℓ k) → ℂ),
       (∀ k, ∑ p, star (ω k p) * ω k p = 1) → ∀ L : ℕ, (∀ k, 3 * D ≤ ℓ k) → (∀ k, ℓ k ≤ L) →
-        ∃ W : ∀ k, Matrix (Fin (blockPhysDim d (ℓ k))) (Fin (D * D)) ℂ,
+        ∃ W : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ,
           (∀ k, (W k).IsIsometry) ∧
           (∀ k, W k * polarSupportMatrix (chainBlockTensor (zeroPad A) hN k) =
             polarIsoMatrix (chainBlockTensor (zeroPad A) hN k)) ∧
@@ -416,7 +413,7 @@ theorem exists_isPreparedInDepth_of_isPairApproximable (d D : ℕ) :
     ∃ C : ℕ, ∀ {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N] (hN : ∑ k, ℓ k = N)
       (A : VaryingBondChain d D N) (L : ℕ) (δ : ℝ),
         (∀ k, 3 * D ≤ ℓ k) → (∀ k, ℓ k ≤ L) → IsPairApproximable A hN δ →
-          ∃ ψ : MPVSpace d N, ‖ψ‖ = 1 ∧
+          ∃ ψ : MPVSpace (Fin d) N, ‖ψ‖ = 1 ∧
             IsPreparedInDepth (Geometry.ring N) (C * L) (fun s => ψ s) ∧
             1 - ‖⟪ψ, (‖state A‖ : ℂ)⁻¹ • state A⟫_ℂ‖ ≤ δ := by
   rcases Nat.lt_or_ge d 2 with hd1 | hd2

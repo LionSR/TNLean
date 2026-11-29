@@ -28,7 +28,7 @@ open MPTensor
 
 open scoped Matrix BigOperators
 open Kraus (blockPhysDim decodeBlock wordOfBlock decodeBlockEquiv
-  decodeBlock_decodeBlockEquiv_symm blockTensor flattenBlockedWord_cons evalWord_blockTensor)
+  decodeBlock_decodeBlockEquiv_symm flattenBlockedWord_cons)
 
 namespace MPSTensor
 
@@ -68,19 +68,19 @@ private theorem sum_norm_sq_wIndicator (N : ℕ) :
 /-- The unnormalized W vector has squared norm equal to its number of sites.
 Source: the single-excitation sum in arXiv:2011.12127, Appendix A, line 2350. -/
 theorem norm_sq_wIndicator (N : ℕ) :
-    ‖(WithLp.toLp 2 (wIndicator N) : MPVSpace 2 N)‖ ^ 2 = (N : ℝ) := by
+    ‖(WithLp.toLp 2 (wIndicator N) : MPVSpace (Fin 2) N)‖ ^ 2 = (N : ℝ) := by
   simpa only [EuclideanSpace.norm_sq_eq] using sum_norm_sq_wIndicator N
 
 /-- The square-root normalization of the W vector. -/
 theorem norm_wIndicator (N : ℕ) :
-    ‖(WithLp.toLp 2 (wIndicator N) : MPVSpace 2 N)‖ = Real.sqrt N := by
-  rw [← Real.sqrt_sq (norm_nonneg (WithLp.toLp 2 (wIndicator N) : MPVSpace 2 N)),
+    ‖(WithLp.toLp 2 (wIndicator N) : MPVSpace (Fin 2) N)‖ = Real.sqrt N := by
+  rw [← Real.sqrt_sq (norm_nonneg (WithLp.toLp 2 (wIndicator N) : MPVSpace (Fin 2) N)),
     norm_sq_wIndicator]
 
 /-- Dividing the W vector by the square root of a positive length gives a unit vector. -/
 theorem norm_normalized_wIndicator {N : ℕ} (hN : 0 < N) :
     ‖((Real.sqrt N : ℂ)⁻¹) •
-      (WithLp.toLp 2 (wIndicator N) : MPVSpace 2 N)‖ = 1 := by
+      (WithLp.toLp 2 (wIndicator N) : MPVSpace (Fin 2) N)‖ = 1 := by
   rw [norm_smul, norm_wIndicator, norm_inv, Complex.norm_real,
     Real.norm_of_nonneg (Real.sqrt_nonneg _)]
   exact inv_mul_cancel₀ (Real.sqrt_ne_zero'.mpr (by exact_mod_cast hN))
@@ -309,7 +309,8 @@ theorem mpv_wBlockCompression_of_eq_wIndicator {D k m : ℕ} (hk : 0 < k)
     (A : MPSTensor 2 D) {c : ℂ}
     (hW : ∀ σ : Cfg 2 (m * k), mpv A σ = c * wIndicator (m * k) σ) :
     ∀ τ : Cfg 2 m,
-      mpv (rotatePhysical (wBlockEncoding k)ᴴ (blockTensor A k)) τ =
+      mpv (rotatePhysical (wBlockEncoding k)ᴴ
+      (Kraus.reindexPhysical (decodeBlockEquiv 2 k) (Kraus.block A k))) τ =
         (c * (Real.sqrt k : ℂ)) * wIndicator m τ := by
   have hroot : (Real.sqrt k : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (by exact_mod_cast hk))
@@ -327,9 +328,9 @@ theorem mpv_wBlockCompression_of_eq_wIndicator {D k m : ℕ} (hk : 0 < k)
     rw [← Matrix.conjTranspose_piKronecker,
       piKronecker_wBlockEncoding_isometry hk m, Matrix.one_mulVec]
   have hblock : ∀ σ : Fin m → Fin (blockPhysDim 2 k),
-      mpv (blockTensor A k) σ = c * W σ := by
+      mpv (Kraus.reindexPhysical (decodeBlockEquiv 2 k) (Kraus.block A k)) σ = c * W σ := by
     intro σ
-    rw [mpv, coeff, evalWord_blockTensor, ← Kraus.ofFn_blockedConfigEquiv]
+    rw [MPTensor.mpv_reindexPhysical, mpv_block_eq_mpv_blockConfig]
     exact hW (Kraus.blockedConfigEquiv 2 m k σ)
   intro τ
   rw [mpv_rotatePhysical]
@@ -353,7 +354,8 @@ theorem prime_divisor_lt_of_mpv_eq_smul_wIndicator {D N : ℕ}
   have hroot : (Real.sqrt k : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (by exact_mod_cast hk))
   exact lt_of_mpv_eq_smul_wIndicator_of_prime
-    (rotatePhysical (wBlockEncoding k)ᴴ (blockTensor A k)) hp (mul_ne_zero hc hroot)
+    (rotatePhysical (wBlockEncoding k)ᴴ
+      (Kraus.reindexPhysical (decodeBlockEquiv 2 k) (Kraus.block A k))) hp (mul_ne_zero hc hroot)
     (mpv_wBlockCompression_of_eq_wIndicator hk A hW)
 
 end MPSTensor

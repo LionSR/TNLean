@@ -54,36 +54,70 @@ open ManyBody.Interaction (chainTranslates hamiltonian_chainTranslates_eq_sum_ra
 
 namespace MPSTensor
 
-variable {d L : ℕ} [NeZero d] [NeZero L]
+section WordBlocking
 
+variable {α : Type*} [Fintype α] [DecidableEq α] {L : ℕ}
+
+omit [Fintype α] in
 /-- Physical blocking commutes with placement on a window that does not wrap
 around the chain: a window starting at blocked site \(b\) starts at original
 site \(bL\). This is an operator identity, requiring no tensor or state data.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3 and lines 825--836;
 CPGSV17, arXiv:1703.09188, Appendix, lines 2308 and 2313--2320. -/
 theorem placeAlong_chainWindow_blocking_reindex {K N b : ℕ}
-    (h : Matrix (Cfg (blockPhysDim d L) K) (Cfg (blockPhysDim d L) K) ℂ)
-    (hb : b + K ≤ N) :
-    Matrix.reindex (Kraus.blockedConfigEquiv d N L) (Kraus.blockedConfigEquiv d N L)
-        (placeAlong (X := fun _ ↦ Fin (blockPhysDim d L)) (chainWindow b hb) h) =
-      placeAlong (X := fun _ ↦ Fin d)
+    (h : Matrix (Fin K → Fin L → α) (Fin K → Fin L → α) ℂ) (hb : b + K ≤ N) :
+    Matrix.reindex (Kraus.blockConfigEquiv α N L) (Kraus.blockConfigEquiv α N L)
+        (placeAlong (X := fun _ ↦ Fin L → α) (chainWindow b hb) h) =
+      placeAlong (X := fun _ ↦ α)
         (chainWindow (b * L) (by simpa only [Nat.add_mul] using Nat.mul_le_mul_right L hb))
-        (Matrix.reindex (Kraus.blockedConfigEquiv d K L) (Kraus.blockedConfigEquiv d K L) h) := by
+        (Matrix.reindex (Kraus.blockConfigEquiv α K L) (Kraus.blockConfigEquiv α K L) h) := by
   have hbL : b * L + K * L ≤ N * L := by
     simpa only [Nat.add_mul] using Nat.mul_le_mul_right L hb
-  apply (intervalCoordinates d ((0 : ℤ) * L) (N * L)).symm.injective
-  apply quasiLocalObservable_injective d (finiteChainRegion ((0 : ℤ) * L) (N * L))
-  change quasiLocalIntervalObservable d ((0 : ℤ) * L) (N * L)
-    (Matrix.reindex (Kraus.blockedConfigEquiv d N L) (Kraus.blockedConfigEquiv d N L)
-      (placeAlong (X := fun _ ↦ Fin (blockPhysDim d L)) (chainWindow b hb) h)) =
-    quasiLocalIntervalObservable d ((0 : ℤ) * L) (N * L)
-      (placeAlong (X := fun _ ↦ Fin d) (chainWindow (b * L) hbL)
-        (Matrix.reindex (Kraus.blockedConfigEquiv d K L) (Kraus.blockedConfigEquiv d K L) h))
-  rw [← quasiLocalBlocking_quasiLocalIntervalObservable]
-  rw [quasiLocalIntervalObservable_placeAlong_chainWindow 0 N b h hb,
-    quasiLocalBlocking_quasiLocalIntervalObservable]
-  rw [quasiLocalIntervalObservable_placeAlong_chainWindow _ _ _ _ hbL]
-  simp only [zero_add, zero_mul, Nat.cast_mul]
+  have key : ∀ (M : ℕ) (s : Fin (M * L) → α) (i : Fin M) (r : Fin L),
+      (Kraus.blockConfigEquiv α M L).symm s i r = s (finProdFinEquiv (i, r)) :=
+    fun _ _ _ _ => rfl
+  have hres : ∀ σ : Fin (N * L) → α,
+      (fun u : Fin K => (Kraus.blockConfigEquiv α N L).symm σ (chainWindow b hb u)) =
+        (Kraus.blockConfigEquiv α K L).symm (fun t => σ (chainWindow (b * L) hbL t)) := by
+    intro σ
+    funext u r
+    rw [key, key]
+    congr 1
+    ext
+    simp only [finProdFinEquiv_apply_val, ManyBody.val_chainWindow]
+    ring
+  ext σ τ
+  simp only [Matrix.reindex_apply, Matrix.submatrix_apply]
+  rw [ManyBody.placeAlong_apply, ManyBody.placeAlong_apply, hres, hres]
+  congr 1
+  apply propext
+  refine ⟨fun hout v hv => ?_, fun hout i hi => ?_⟩
+  · obtain ⟨⟨i, r⟩, rfl⟩ := finProdFinEquiv.surjective v
+    have hi : ∀ u : Fin K, chainWindow b hb u ≠ i := by
+      intro u hu
+      refine hv ⟨u.val * L + r.val, ?_⟩ (Fin.ext ?_)
+      · have := u.isLt; have := r.isLt; nlinarith
+      · simp only [ManyBody.val_chainWindow, finProdFinEquiv_apply_val, ← hu]
+        ring
+    have := congrFun (hout i hi) r
+    rwa [key, key] at this
+  · funext r
+    rw [key, key]
+    apply hout
+    intro t ht
+    have hv := congrArg Fin.val ht
+    simp only [ManyBody.val_chainWindow, finProdFinEquiv_apply_val] at hv
+    have hr := r.isLt
+    have htl := t.isLt
+    have hib : b ≤ i.val := by
+      by_contra hlt
+      push Not at hlt
+      nlinarith
+    have hiK : i.val < b + K := by
+      by_contra hge
+      push Not at hge
+      nlinarith
+    exact hi ⟨i.val - b, by omega⟩ (Fin.ext (by simp only [ManyBody.val_chainWindow]; omega))
 
 /-- The reindexed open interaction sum on a blocked chain is the sum of
 original-chain windows whose starts are multiples of the block length; every
@@ -92,16 +126,16 @@ volumes shorter than the interaction range, when both sums vanish. Source:
 Nachtergaele, arXiv:cond-mat/9410110, equation (3.12), under the site
 regrouping at lines 825--836. -/
 theorem hamiltonian_chainTranslates_blocking_reindex {K : ℕ}
-    (h : Matrix (Cfg (blockPhysDim d L) K) (Cfg (blockPhysDim d L) K) ℂ) (N : ℕ) :
-    Matrix.reindex (Kraus.blockedConfigEquiv d N L) (Kraus.blockedConfigEquiv d N L)
+    (h : Matrix (Fin K → Fin L → α) (Fin K → Fin L → α) ℂ) (N : ℕ) :
+    Matrix.reindex (Kraus.blockConfigEquiv α N L) (Kraus.blockConfigEquiv α N L)
         ((chainTranslates _ N h).hamiltonian) =
       ∑ i ∈ Finset.range (N + 1 - K),
         if hi : i * L + K * L ≤ N * L then
-          placeAlong (X := fun _ ↦ Fin d) (chainWindow (i * L) hi)
-            (Matrix.reindex (Kraus.blockedConfigEquiv d K L) (Kraus.blockedConfigEquiv d K L) h)
+          placeAlong (X := fun _ ↦ α) (chainWindow (i * L) hi)
+            (Matrix.reindex (Kraus.blockConfigEquiv α K L) (Kraus.blockConfigEquiv α K L) h)
         else 0 := by
-  change (Matrix.reindexLinearEquiv ℂ ℂ (Kraus.blockedConfigEquiv d N L)
-    (Kraus.blockedConfigEquiv d N L)) ((chainTranslates _ N h).hamiltonian) = _
+  change (Matrix.reindexLinearEquiv ℂ ℂ (Kraus.blockConfigEquiv α N L)
+    (Kraus.blockConfigEquiv α N L)) ((chainTranslates _ N h).hamiltonian) = _
   rw [hamiltonian_chainTranslates_eq_sum_range, map_sum]
   refine Finset.sum_congr rfl fun i hi => ?_
   have hi' : i + K ≤ N := by
@@ -111,6 +145,11 @@ theorem hamiltonian_chainTranslates_blocking_reindex {K : ℕ}
     simpa only [Nat.add_mul] using Nat.mul_le_mul_right L hi'
   simp only [dite_eq_left hi', dite_eq_left hiL]
   exact placeAlong_chainWindow_blocking_reindex h hi'
+
+end WordBlocking
+
+variable {d L : ℕ} [NeZero d] [NeZero L]
+
 
 omit [NeZero d] in
 /-- For a positive interaction, summing only windows aligned with the block

@@ -57,18 +57,19 @@ namespace MPSTensor
 
 noncomputable section
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 
+omit [DecidableEq α] in
 /-- Display (6.1) of Nachtergaele, arXiv:cond-mat/9410110, lines 2401--2412, at a fixed
 interaction length. Given the geometric bound \(a(m)\le c\lambda^m<1\) on the source
 mixing quantity, the FNW Lemma 6.2 coefficient \(a(m)(1+a(m))/a_-(m)\) is at most
 \(c\lambda^m(1+c\lambda^m)/(1-c\lambda^m)\). -/
 theorem wholeIncrement_groundProjection_defect_le_fnw_geometric [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
-    (A : MPSTensor d D) (hA : IsLeftCanonical A)
+    (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (hρfix : Kraus.transferMap A ρ = ρ) {L m : ℕ}
     (hInj : Kraus.IsNBlkInjective A L) (hL : 0 < L) (hLm : L ≤ m)
     {c lam : ℝ}
@@ -80,6 +81,7 @@ theorem wholeIncrement_groundProjection_defect_le_fnw_geometric [NeZero D]
         ((groundSpace A (r + m + ℓ)).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap).starProjection‖ ≤
       c * lam ^ m * (1 + c * lam ^ m) / (1 - c * lam ^ m) := by
+  classical
   have ha0 : 0 ≤ fnwMixingQuantity ρ hρ A htr m :=
     fnwMixingQuantity_nonneg ρ hρ A htr m
   have ha1 : fnwMixingQuantity ρ hρ A htr m < 1 := lt_of_le_of_lt hmix hsmall
@@ -110,10 +112,11 @@ namespace Kraus.HasComplementaryFixedPointGap
 
 open MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 
+omit [DecidableEq α] in
 /-- A primitive matrix-product state satisfies display (6.1) of Nachtergaele,
 arXiv:cond-mat/9410110, lines 2401--2412, with a rate strictly below one and a positive
 prefactor: there is a positive interaction length beyond which the whole-increment ground
@@ -124,7 +127,7 @@ exports only that the chosen rate is positive and below one. A caller that needs
 particular admissible rate uses the rate-parameterized mixing estimate together with the
 fixed-length geometric bound instead. -/
 theorem exists_wholeIncrement_groundProjection_defect_le_fnw_geometric
-    [NeZero D] {A : MPSTensor d D} {ρ : Mat} (hP : Kraus.HasComplementaryFixedPointGap A ρ)
+    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Mat} (hP : Kraus.HasComplementaryFixedPointGap A ρ)
     (hρ : ρ.PosDef) :
     ∃ c lam : ℝ, ∃ L : ℕ,
       0 < c ∧ 0 < lam ∧ lam < 1 ∧ 0 < L ∧ Kraus.IsNBlkInjective A L ∧
@@ -134,6 +137,7 @@ theorem exists_wholeIncrement_groundProjection_defect_le_fnw_geometric
               ((groundSpace A (r + m + ℓ)).map (WithLp.linearEquiv 2 ℂ
                   _).symm.toLinearMap).starProjection‖ ≤
             c * lam ^ m * (1 + c * lam ^ m) / (1 - c * lam ^ m) := by
+  classical
   set σ : Mat := (Matrix.trace ρ)⁻¹ • ρ with hσ_def
   have hσ : σ.PosDef := hρ.inv_trace_smul
   have hPσ : Kraus.HasComplementaryFixedPointGap A σ := hP.smul_inv_trace hρ
@@ -161,13 +165,14 @@ namespace MPSTensor
 
 noncomputable section
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 
+omit [DecidableEq α] in
 /-- The open-chain projector defect at overlap length \(l\) is the whole-increment defect
 with a one-site suffix. -/
 theorem openChain_groundProjection_defect_eq_wholeIncrement
-    (A : MPSTensor d D) (K l : ℕ) :
+    (A : MPTensor α (Fin D)) (K l : ℕ) :
     openChainTailGroundProjectionES A K (l + 1) ∘L
           openChainLeftGroundProjectionES A (K + l) -
         ((groundSpace A (K + l + 1)).map (WithLp.linearEquiv 2 ℂ
@@ -176,6 +181,7 @@ theorem openChain_groundProjection_defect_eq_wholeIncrement
           (leftBoundaryMapES A (K + l) 1).range.starProjection -
         ((groundSpace A (K + l + 1)).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap).starProjection := by
+  classical
   simp only [openChainTailGroundProjectionES, openChainLeftGroundProjectionES,
     reassocTailBoundaryMapES_one, range_tailBoundaryMapES, range_leftBoundaryMapES_one]
 
@@ -187,10 +193,11 @@ namespace Kraus.HasComplementaryFixedPointGap
 
 open MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 
+omit [DecidableEq α] in
 /-- The open-chain form of display (6.1) of Nachtergaele, arXiv:cond-mat/9410110,
 lines 1180--1194: any prefix length and an overlap length beyond the interaction
 length give the projector defect
@@ -198,7 +205,7 @@ length give the projector defect
 at most \(c\lambda^l(1+c\lambda^l)/(1-c\lambda^l)\). The one-site suffix supplies
 the source's positive spectator length, so no restriction on the prefix remains. -/
 theorem exists_openChain_groundProjection_defect_le_fnw_geometric
-    [NeZero D] {A : MPSTensor d D} {ρ : Mat} (hP : Kraus.HasComplementaryFixedPointGap A ρ)
+    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Mat} (hP : Kraus.HasComplementaryFixedPointGap A ρ)
     (hρ : ρ.PosDef) :
     ∃ c lam : ℝ, ∃ L : ℕ,
       0 < c ∧ 0 < lam ∧ lam < 1 ∧ 0 < L ∧ Kraus.IsNBlkInjective A L ∧
@@ -208,6 +215,7 @@ theorem exists_openChain_groundProjection_defect_le_fnw_geometric
               ((groundSpace A (K + l + 1)).map (WithLp.linearEquiv 2 ℂ
                   _).symm.toLinearMap).starProjection‖ ≤
             c * lam ^ l * (1 + c * lam ^ l) / (1 - c * lam ^ l) := by
+  classical
   obtain ⟨c, lam, L, hc, hlam, hlam_one, hL, hInj, hDefect⟩ :=
     hP.exists_wholeIncrement_groundProjection_defect_le_fnw_geometric hρ
   refine ⟨c, lam, L, hc, hlam, hlam_one, hL, hInj, fun l hLl hsmall K ↦ ?_⟩

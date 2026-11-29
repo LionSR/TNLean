@@ -22,18 +22,20 @@ open scoped Matrix InnerProductSpace ComplexOrder
 
 namespace MPSTensor
 
-variable {d D₁ D₂ : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D₁ D₂ : ℕ}
 
+omit [DecidableEq α] in
 /-- A strict mixed-transfer spectral-radius bound gives operator-norm decay
 of the mixed boundary Gram operator, as in Nachtergaele,
 arXiv:cond-mat/9410110, proof of Lemma `disjoint`, equation `limP12`. -/
 theorem adjoint_groundSpaceMapES_comp_tendsto_zero_of_spectralRadius_lt_one
-    (A : MPSTensor d D₁) (B : MPSTensor d D₂)
+    (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
     (hgap : Kraus.mixedMapSpectralRadius B A < 1) :
     Filter.Tendsto (fun n ↦ (groundSpaceMapES A n).adjoint.comp (groundSpaceMapES B n))
-      Filter.atTop (nhds 0) :=
-  adjoint_groundSpaceMapES_comp_tendsto_zero A B
-    (Kraus.mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one B A hgap)
+      Filter.atTop (nhds 0) := by
+  classical
+  exact adjoint_groundSpaceMapES_comp_tendsto_zero A B
+      (Kraus.mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one B A hgap)
 
 end MPSTensor
 
@@ -41,9 +43,10 @@ namespace Kraus.HasComplementaryFixedPointGap
 
 open MPSTensor
 
-variable {d D₁ D₂ : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D₁ D₂ : ℕ}
 variable [NeZero D₁] [NeZero D₂]
 
+omit [DecidableEq α] in
 /-- The ground spaces of two primitive tensors become uniformly orthogonal
 when the mixed transfer map has spectral radius less than one. This combines
 the boundary normalization and mixed-transfer estimates in Nachtergaele,
@@ -51,7 +54,7 @@ arXiv:cond-mat/9410110, proof of Lemma `disjoint`, equations `C1C2` and `limP12`
 The spectral-radius hypothesis is supplied separately by inequivalence of the
 normalized blocks. -/
 theorem eventually_norm_inner_map_groundSpace_le_of_mixed_gap
-    {A : MPSTensor d D₁} {B : MPSTensor d D₂}
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
     {ρ : Matrix (Fin D₁) (Fin D₁) ℂ} {σ : Matrix (Fin D₂) (Fin D₂) ℂ}
     (hA : Kraus.HasComplementaryFixedPointGap A ρ) (hB : Kraus.HasComplementaryFixedPointGap B σ)
     (hρ : ρ.PosDef) (hσ : σ.PosDef)
@@ -60,6 +63,7 @@ theorem eventually_norm_inner_map_groundSpace_le_of_mixed_gap
         _).symm.toLinearMap), ∀ y ∈ ((groundSpace B n).map
             (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap),
       ‖⟪x, y⟫_ℂ‖ ≤ ε * ‖x‖ * ‖y‖ := by
+  classical
   let c := fun n ↦ Real.sqrt ‖Ring.inverse (groundSpaceGram A n)‖ *
     ‖(groundSpaceMapES A n).adjoint.comp (groundSpaceMapES B n)‖ *
     Real.sqrt ‖Ring.inverse (groundSpaceGram B n)‖
@@ -85,12 +89,13 @@ theorem eventually_norm_inner_map_groundSpace_le_of_mixed_gap
   exact h.trans (mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_right hn.le (norm_nonneg x)) (norm_nonneg y))
 
+omit [DecidableEq α] in
 /-- Distinct normalized primitive blocks have asymptotically orthogonal local
 ground spaces. This is Nachtergaele, arXiv:cond-mat/9410110, equation
 `limitepsilonm` (lines 1661--1675), in the trace-preserving tensor convention.
 Inequivalence is imposed only when the bond dimensions agree. -/
 theorem eventually_norm_inner_map_groundSpace_le_of_inequivalent
-    {A : MPSTensor d D₁} {B : MPSTensor d D₂}
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
     {ρ : Matrix (Fin D₁) (Fin D₁) ℂ} {σ : Matrix (Fin D₂) (Fin D₂) ℂ}
     (hA : Kraus.HasComplementaryFixedPointGap A ρ) (hB : Kraus.HasComplementaryFixedPointGap B σ)
     (hρ : ρ.PosDef) (hσ : σ.PosDef)
@@ -100,6 +105,7 @@ theorem eventually_norm_inner_map_groundSpace_le_of_inequivalent
         _).symm.toLinearMap), ∀ y ∈ ((groundSpace B n).map
             (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap),
       ‖⟪x, y⟫_ℂ‖ ≤ ε * ‖x‖ * ‖y‖ := by
+  classical
   apply hA.eventually_norm_inner_map_groundSpace_le_of_mixed_gap hB hρ hσ _ hε
   by_cases hD : D₂ = D₁
   · subst D₂

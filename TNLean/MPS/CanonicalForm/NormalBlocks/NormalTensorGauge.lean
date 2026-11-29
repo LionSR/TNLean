@@ -333,25 +333,25 @@ members of a basis of normal tensors.
 This is condition (ii) in the characterization of arXiv:1606.00608,
 Proposition 2.7 (`prop:char-BNT`, lines 278--280 and 1137--1142). -/
 theorem IsCPSVBasisOfNormalTensors.blocks_not_gaugePhaseEquiv
-    {g : ℕ} {dim : Fin g → ℕ}
-    {A : MPSTensor d D} {B : (j : Fin g) → MPSTensor d (dim j)}
+    {α : Type*} [Fintype α] {g : ℕ} {dim : Fin g → ℕ}
+    {A : MPTensor α (Fin D)} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
     (hBNT : IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩)) :
-    BlocksNotGaugePhaseEquiv (α := Fin d) B := by
+    BlocksNotGaugePhaseEquiv B := by
   intro j k hjk hdim hGPE
   obtain ⟨N₀, hLI⟩ := hBNT.eventually_li
   have hN := hLI (N₀ + 1) (by omega)
   obtain ⟨X, ζ, _hζ, hConj⟩ := hGPE
-  have hState : ζ ^ (N₀ + 1) • mpvState (d := d) (B j) (N₀ + 1) =
-      mpvState (d := d) (B k) (N₀ + 1) := by
+  have hState : ζ ^ (N₀ + 1) • mpvState (B j) (N₀ + 1) =
+      mpvState (B k) (N₀ + 1) := by
     apply PiLp.ext
     intro σ
     simp only [PiLp.smul_apply, mpvState_apply, smul_eq_mul]
     rw [mpv_eq_pow_mul_of_gaugePhase
-      (A := cast (congr_arg (MPSTensor d) hdim) (B j))
+      (A := cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) (B j))
       (B := B k) X ζ hConj (N₀ + 1) σ,
       mpv_cast_dim hdim (B j) (N₀ + 1) σ]
   have hPair : LinearIndepOn ℂ
-      (fun l : Fin g => mpvState (d := d) (B l) (N₀ + 1)) {j, k} :=
+      (fun l : Fin g => mpvState (B l) (N₀ + 1)) {j, k} :=
     hN.linearIndepOn {j, k}
   have hNot := (linearIndepOn_pair_iff _ hjk (hN.ne_zero j)).mp hPair
   exact hNot (ζ ^ (N₀ + 1)) hState
@@ -363,13 +363,13 @@ This is the corollary to Lemma `equalMPS` at arXiv:1606.00608, lines
 1121--1132.  The proof puts each tensor into its trace-preserving Perron gauge,
 applies the overlap orthogonality criterion there, and uses gauge invariance of
 the matrix product vectors. -/
-theorem exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv
+private theorem exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv_fin
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
     (A : (k : Fin r) → MPSTensor d (dim k))
     (hNormal : ∀ k, IsNormalTensor (A k))
     (hDistinct : BlocksNotGaugePhaseEquiv (α := Fin d) A) :
     ∃ N₀ : ℕ, ∀ N > N₀,
-      LinearIndependent ℂ (fun k : Fin r => mpvState (d := d) (A k) N) := by
+      LinearIndependent ℂ (fun k : Fin r => mpvState (α := Fin d) (A k) N) := by
   classical
   choose σ hσ hσfix hTP hGauge hPrim hIrr using
     fun k => (hNormal k).exists_tpGauge
@@ -391,13 +391,32 @@ theorem exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhas
           hPreparedDistinct j k hjk)
   refine ⟨N₀, fun N hN => ?_⟩
   have hFamily :
-      (fun k : Fin r => mpvState (d := d) (prepared k) N) =
-        fun k : Fin r => mpvState (d := d) (A k) N := by
+      (fun k : Fin r => mpvState (α := Fin d) (prepared k) N) =
+        fun k : Fin r => mpvState (α := Fin d) (A k) N := by
     funext k
     ext w
     exact (GaugeEquiv.sameMPV (hGauge k) N w).symm
   rw [← hFamily]
   exact hLI N hN
+
+/-- **Eventual linear independence of separated normal blocks**, over any finite physical
+alphabet: the statement above, transported along `Fintype.equivFin`. -/
+theorem exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv
+    {α : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
+    (hNormal : ∀ k, IsNormalTensor (A k))
+    (hDistinct : BlocksNotGaugePhaseEquiv A) :
+    ∃ N₀ : ℕ, ∀ N > N₀, LinearIndependent ℂ (fun k : Fin r => mpvState (A k) N) := by
+  classical
+  let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
+  obtain ⟨N₀, hLI⟩ :=
+    exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv_fin
+      (fun k ↦ Kraus.reindexPhysical e (A k)) (fun k ↦ (hNormal k).reindexPhysical e)
+      (hDistinct.reindexPhysical e)
+  refine ⟨N₀, fun N hN ↦ ?_⟩
+  exact linearIndependent_mpvState_of_configEquiv (Equiv.arrowCongr (Equiv.refl _) e.symm) A
+    (fun k ↦ Kraus.reindexPhysical e (A k))
+    (fun k σ ↦ by rw [mpv_reindexPhysical]; rfl) (hLI N hN)
 
 /-- **Bases of normal tensors of a weighted direct sum.** A finite family of normal tensors is a
 basis of normal tensors of the weighted direct sum `⊕_k μ_k A_k` exactly when distinct members
@@ -496,18 +515,18 @@ gauge; the trace-preserving representative is therefore normal as well, and the
 full equivalence of Proposition 3, which does assume the trace-preserving
 normalization, returns the complementary transfer-map gap with a positive
 definite fixed point. -/
-theorem exists_hasComplementaryFixedPointGap_gauge_of_isNormal [NeZero D] {A : MPSTensor d D}
-    (hA : Kraus.IsNormal A) :
-    ∃ (B : MPSTensor d D) (ζ : ℂ) (ρ : Matrix (Fin D) (Fin D) ℂ),
+theorem exists_hasComplementaryFixedPointGap_gauge_of_isNormal {α : Type*} [Fintype α]
+    [NeZero D] {A : MPTensor α (Fin D)} (hA : Kraus.IsNormal A) :
+    ∃ (B : MPTensor α (Fin D)) (ζ : ℂ) (ρ : Matrix (Fin D) (Fin D) ℂ),
       ζ ≠ 0 ∧
       GaugeEquiv (ζ • A) B ∧
-      (∀ (N : ℕ) (σ : Fin N → Fin d), mpv B σ = ζ ^ N * mpv A σ) ∧
+      (∀ (N : ℕ) (σ : Fin N → α), mpv B σ = ζ ^ N * mpv A σ) ∧
       Kraus.HasComplementaryFixedPointGap B ρ ∧ ρ.PosDef ∧
       (∀ L : ℕ, groundSpace A L = groundSpace B L) ∧
       (∀ L : ℕ, parentInteraction A L = parentInteraction B L) ∧
       (∀ L N : ℕ, chainGroundSpace A L N = chainGroundSpace B L N) := by
   classical
-  have hIrr : Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin D) A :=
+  have hIrr : Kraus.IsIrreducibleFamily A :=
     isIrreducibleFamily_of_isNormal A hA
   obtain ⟨B, r, σ, _hσ, hr, _hBdef, hBnorm, hBgauge⟩ :=
     exists_tp_data_of_irreducible A hIrr (exists_apply_ne_zero_of_isNormal hA)
@@ -539,9 +558,10 @@ theorem exists_hasComplementaryFixedPointGap_gauge_of_isNormal [NeZero D] {A : M
 rescaling and a virtual gauge reduce to the normalized quantum Wielandt
 bound, and injectivity is invariant under both operations. Source:
 arXiv:0909.5347, Theorem 1; arXiv:1606.00608, line 332. -/
-theorem isNBlkInjective_pow_four_of_isNormal [NeZero D]
-    (A : MPSTensor d D) (hA : Kraus.IsNormal A) :
+theorem isNBlkInjective_pow_four_of_isNormal {α : Type*} [Finite α] [NeZero D]
+    (A : MPTensor α (Fin D)) (hA : Kraus.IsNormal A) :
     Kraus.IsNBlkInjective A (D ^ 4) := by
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨B, ζ, ρ, hζ, hGauge, _hMPV, hP, _hρ, _hGS, _hPI, _hChain⟩ :=
     exists_hasComplementaryFixedPointGap_gauge_of_isNormal hA
   have hNormalB : Kraus.IsNormal B :=
@@ -556,7 +576,7 @@ the common injective length \(K^4\): products of length \(K^4\) span the full
 matrix algebra. Source: arXiv:1606.00608, lines 318–344, bounded common
 physical blocking; arXiv:0909.5347, Theorem 1. -/
 theorem _root_.MPTensor.IsNormalTensor.isNBlkInjective_of_bondDim_le
-    {K : ℕ} {A : MPSTensor d D} (hA : IsNormalTensor A) (hDK : D ≤ K) :
+    {α : Type*} [Fintype α] {K : ℕ} {A : MPTensor α (Fin D)} (hA : IsNormalTensor A) (hDK : D ≤ K) :
     Kraus.IsNBlkInjective A (K ^ 4) := by
   have : NeZero D := ⟨hA.bondDim_ne_zero⟩
   exact Kraus.isNBlkInjective_of_le (pow_pos (NeZero.pos D) 4)
@@ -576,7 +596,7 @@ theorem normality_tfae [NeZero D] (A : MPSTensor d D) :
       [Kraus.IsNormal A,
        ∀ᶠ N in Filter.atTop, Kraus.wordSpan A N = ⊤,
        Kraus.IsNBlkInjective A (D ^ 4),
-       ∃ L, 0 < L ∧ Kraus.IsInjective (Kraus.blockTensor A L)] := by
+       ∃ L, 0 < L ∧ Kraus.IsInjective (Kraus.block A L)] := by
   have hD4 : 0 < D ^ 4 := pow_pos (NeZero.pos D) 4
   tfae_have 1 → 3 := fun h => isNBlkInjective_pow_four_of_isNormal A h
   tfae_have 3 → 2 := fun h =>
@@ -585,9 +605,9 @@ theorem normality_tfae [NeZero D] (A : MPSTensor d D) :
     obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp h
     exact ⟨max N 1, by omega, hN _ (le_max_left _ _)⟩
   tfae_have 1 → 4 := fun ⟨N, hN, h⟩ =>
-    ⟨N, hN, (Kraus.isNBlkInjective_iff_blockTensor_isInjective A N).1 h⟩
+    ⟨N, hN, (Kraus.isNBlkInjective_iff_isInjective_block A N).1 h⟩
   tfae_have 4 → 1 := fun ⟨N, hN, h⟩ =>
-    ⟨N, hN, (Kraus.isNBlkInjective_iff_blockTensor_isInjective A N).2 h⟩
+    ⟨N, hN, (Kraus.isNBlkInjective_iff_isInjective_block A N).2 h⟩
   tfae_finish
 
 end MPSTensor

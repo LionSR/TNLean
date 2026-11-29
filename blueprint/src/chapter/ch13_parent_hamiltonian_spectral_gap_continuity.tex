@@ -627,7 +627,7 @@ is recorded in
 
 \begin{lemma}[Bounded simultaneous injective blocking of normal blocks]
     \label{thm:normal_block_injective_blocking}
-    \lean{MPSTensor.exists_positive_blockTensor_wordTupleSpanTop_one_of_isNormalTensor}
+    \lean{MPSTensor.exists_positive_block_wordTupleSpanTop_one_of_isNormalTensor}
     \leanok
     Combining the initial blocking in
     \cite[lines~575--597, Appendix~A]{Schuch2011Phases} with the simultaneous
@@ -761,11 +761,11 @@ is recorded in
 
 \begin{lemma}[Invariant local spaces and commuting physical deformations]
     \label{thm:parent_invariant_space_physical_deformation}
-    \lean{MPSTensor.onSiteTensorPow_commute,
-        MPSTensor.toMatrix'_parentInteraction_commute_onSiteTensorPow_of_invariant,
+    \lean{MPSTensor.blockKron_commute,
+        MPSTensor.toMatrix'_parentInteraction_commute_blockKron_of_invariant,
         MPSTensor.map_groundSpace_invariant_rotatePhysical_of_commute,
         MPSTensor.map_groundSpace_invariant_rotatePhysical_iff_of_commute,
-        MPSTensor.deformedInteraction_commute_onSiteTensorPow}
+        MPSTensor.deformedInteraction_commute_blockKron}
     \leanok
     \uses{def:deformed_interaction}
     Let $A$ be a tensor, let $U,Q$ be physical matrices with $UQ=QU$,
@@ -793,7 +793,7 @@ is recorded in
 
 \begin{lemma}[On-site symmetry of open and periodic interaction sums]
     \label{thm:parent_interaction_sum_on_site_symmetry}
-    \lean{MPSTensor.hamiltonian_chainTranslates_commute_onSiteTensorPow}
+    \lean{MPSTensor.hamiltonian_chainTranslates_commute_blockKron}
     \leanok
     Let $h$ be an interaction on $R$ sites, let $U$ be a physical
     matrix, and suppose $[h,U^{\otimes R}]=0$. The sum of the translates

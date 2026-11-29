@@ -70,7 +70,6 @@ varying along the ring. Documented in `docs/paper-gaps/mswc24_inhomogeneous_scop
 open Matrix MPSTensor
 open scoped BigOperators InnerProductSpace
 open QuantumCircuit
-open Kraus (blockPhysDim)
 
 namespace MPSPreparation
 
@@ -80,7 +79,7 @@ variable {d D M N : ℕ} {ℓ : Fin M → ℕ}
 
 /-- The unnormalized state `|φ_N⟩` of a chain of site-dependent tensors on a ring of `N` sites:
 the coefficient of `s` is `Tr(A_0^{s_0} ⋯ A_{N-1}^{s_{N-1}})`. -/
-noncomputable def chainState (A : MPSChainTensor d D N) : MPVSpace d N :=
+noncomputable def chainState (A : MPSChainTensor d D N) : MPVSpace (Fin d) N :=
   (EuclideanSpace.equiv (ι := Cfg d N) (𝕜 := ℂ)).symm fun s => MPSChainTensor.coeff A s
 
 @[simp] theorem chainState_apply (A : MPSChainTensor d D N) (s : Cfg d N) :
@@ -95,14 +94,15 @@ tensor of physical dimension `D²`, and the coefficient of `τ` is
 arXiv:2307.01696, eq. `eq:phi_pos`: the state that "arises after blocking `q` sites and keeping
 the positive part of the decomposition of `|φ_N⟩`". -/
 noncomputable def chainPosState (A : MPSChainTensor d D N) (hN : ∑ k, ℓ k = N) :
-    MPVSpace (D * D) M :=
+    MPVSpace (Fin (D * D)) M :=
   (EuclideanSpace.equiv (ι := Cfg (D * D) M) (𝕜 := ℂ)).symm fun τ =>
-    mpvFamily (n := fun _ => D * D) (fun k => polarPosTensor (chainBlockTensor A hN k)) τ
+    mpvFamily (n := fun _ => Fin (D * D)) (fun k => polarPosTensor (chainBlockTensor A hN k)) τ
 
 @[simp] theorem chainPosState_apply (A : MPSChainTensor d D N) (hN : ∑ k, ℓ k = N)
     (τ : Cfg (D * D) M) :
     chainPosState A hN τ =
-      mpvFamily (n := fun _ => D * D) (fun k => polarPosTensor (chainBlockTensor A hN k)) τ := by
+      mpvFamily (n := fun _ => Fin (D * D))
+        (fun k => polarPosTensor (chainBlockTensor A hN k)) τ := by
   simp [chainPosState, EuclideanSpace.equiv, PiLp.toLp_apply]
 
 /-- **The state is the isometries applied to the positive parts:** `|φ_N⟩ = (⊗ₖ V_k) |φ_pos⟩`,
@@ -115,14 +115,14 @@ theorem chainState_eq_blockIsoVector (A : MPSChainTensor d D N) (hN : ∑ k, ℓ
     chainState A = blockIsoVector (chainBlockTensor A hN) hN (chainPosState A hN) := by
   ext s
   have h := mpvFamily_rotatePhysical (fun k => polarIsoMatrix (chainBlockTensor A hN k))
-    (fun k => polarPosTensor (chainBlockTensor A hN k)) (blockIndexEquiv d hN s)
+    (fun k => polarPosTensor (chainBlockTensor A hN k)) (blockCfgEquiv d hN s)
   simp only [rotatePhysical_polarIsoMatrix_polarPosTensor] at h
   rw [chainState_apply, coeff_eq_mpvFamily_chainBlockTensor A hN, h, blockIsoVector_apply]
   simp only [chainPosState_apply]
 
 /-- The isometries on the blocks commute with scalars. -/
-theorem blockIsoVector_smul {B : ∀ k, MPSTensor (blockPhysDim d (ℓ k)) D} (hN : ∑ k, ℓ k = N)
-    (c : ℂ) (x : MPVSpace (D * D) M) :
+theorem blockIsoVector_smul {B : ∀ k, MPTensor (Fin (ℓ k) → Fin d) (Fin D)} (hN : ∑ k, ℓ k = N)
+    (c : ℂ) (x : MPVSpace (Fin (D * D)) M) :
     blockIsoVector B hN (c • x) = c • blockIsoVector B hN x := by
   ext s
   simp only [blockIsoVector_apply, PiLp.smul_apply, smul_eq_mul, Finset.mul_sum]
@@ -159,7 +159,7 @@ theorem norm_chainState_eq (A : MPSChainTensor d D N) (hN : ∑ k, ℓ k = N) :
   have key : ⟪chainState A, chainState A⟫_ℂ = ⟪chainPosState A hN, chainPosState A hN⟫_ℂ := by
     rw [chainState_eq_blockIsoVector A hN]
     simp only [PiLp.inner_apply, RCLike.inner_apply, blockIsoVector_apply]
-    rw [Fintype.sum_equiv (blockIndexEquiv d hN) _ (fun s => star (∑ τ,
+    rw [Fintype.sum_equiv (blockCfgEquiv d hN) _ (fun s => star (∑ τ,
       (∏ j, polarIsoMatrix (chainBlockTensor A hN j) (s j) (τ j)) * chainPosState A hN τ) *
       ∑ τ, (∏ j, polarIsoMatrix (chainBlockTensor A hN j) (s j) (τ j)) * chainPosState A hN τ)
       fun s => by rw [mul_comm]; rfl,

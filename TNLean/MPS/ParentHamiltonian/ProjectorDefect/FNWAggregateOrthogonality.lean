@@ -28,32 +28,34 @@ namespace MPSTensor
 
 noncomputable section
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 /-- The range of the full FNW boundary map at a fixed chain length. -/
 noncomputable def fnwBoundaryRange
-    (ρ : Mat) (hρ : ρ.PosDef) (A : MPSTensor d D) (N : ℕ) :
+    (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D)) (N : ℕ) :
     letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
-    Submodule ℂ (EuclideanSpace ℂ (Cfg d N)) := by
+    Submodule ℂ (EuclideanSpace ℂ (Fin N → α)) := by
   let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup ρ hρ
   exact LinearMap.range (fnwBoundaryMapCLM ρ hρ A N).toLinearMap
 
+omit [DecidableEq α] in
 /-- Testing a left overlap vector orthogonal to the full boundary range against
 one special full-ground family gives the unconverted dual estimate for its
 aggregate. -/
 theorem norm_inner_fnwLeftOverlapAggregate_le_familyNorm [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
-    (A : MPSTensor d D) (hA : IsLeftCanonical A)
+    (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
-    (Φ : FNWBoundaryFamilySpace (D := D) (Cfg d r))
+    (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
     (horth : fnwLeftOverlapMap ρ hρ A ℓ m r Φ ∈
       (fnwBoundaryRange ρ hρ A ((ℓ + m) + r))ᗮ)
     (B : Mat) :
     weighted_matrix_norm_instances ρ hρ in
     ‖inner ℂ (fnwLeftOverlapAggregate ρ A r Φ) B‖ ≤
       fnwMixingQuantity ρ hρ A htr m * ‖Φ‖ * ‖B‖ := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   have hfull :
       inner ℂ (fnwBoundaryMapCLM ρ hρ A ((ℓ + m) + r) B)
@@ -72,20 +74,22 @@ theorem norm_inner_fnwLeftOverlapAggregate_le_familyNorm [NeZero D]
     norm_fnwRightFullGroundFamily ρ hρ A hA, hfull', zero_sub, norm_neg] at hbound
   exact hbound
 
+omit [DecidableEq α] in
 /-- Testing a right overlap vector orthogonal to the full boundary range against
 one special full-ground family gives the unconverted dual estimate for its
 aggregate. -/
 theorem norm_inner_fnwRightOverlapAggregate_le_familyNorm [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
-    (A : MPSTensor d D) (hA : IsLeftCanonical A)
+    (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
-    (Ψ : FNWBoundaryFamilySpace (D := D) (Cfg d ℓ))
+    (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α)))
     (horth : fnwRightOverlapMap ρ hρ A ℓ m r Ψ ∈
       (fnwBoundaryRange ρ hρ A ((ℓ + m) + r))ᗮ)
     (B : Mat) :
     weighted_matrix_norm_instances ρ hρ in
     ‖inner ℂ B (fnwRightOverlapAggregate A ℓ Ψ)‖ ≤
       fnwMixingQuantity ρ hρ A htr m * ‖B‖ * ‖Ψ‖ := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   have hfull :
       inner ℂ (fnwBoundaryMapCLM ρ hρ A ((ℓ + m) + r) B)
@@ -100,18 +104,20 @@ theorem norm_inner_fnwRightOverlapAggregate_le_familyNorm [NeZero D]
     norm_fnwLeftFullGroundFamily ρ hρ A hρfix, hfull, zero_sub, norm_neg] at hbound
   exact hbound
 
+omit [DecidableEq α] in
 /-- Before lower-boundary conversion, the left aggregate norm is controlled by
 \(a(m)\) times its spectator-family norm. -/
 theorem norm_fnwLeftOverlapAggregate_le_familyNorm [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
-    (A : MPSTensor d D) (hA : IsLeftCanonical A)
+    (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
-    (Φ : FNWBoundaryFamilySpace (D := D) (Cfg d r))
+    (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
     (horth : fnwLeftOverlapMap ρ hρ A ℓ m r Φ ∈
       (fnwBoundaryRange ρ hρ A ((ℓ + m) + r))ᗮ) :
     weighted_matrix_norm_instances ρ hρ in
     ‖fnwLeftOverlapAggregate ρ A r Φ‖ ≤
       fnwMixingQuantity ρ hρ A htr m * ‖Φ‖ := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   have hdual := norm_inner_fnwLeftOverlapAggregate_le_familyNorm
     ρ hρ htr A hA hρfix ℓ m r Φ horth (fnwLeftOverlapAggregate ρ A r Φ)
@@ -139,18 +145,20 @@ theorem norm_fnwLeftOverlapAggregate_le_familyNorm [NeZero D]
       (norm_nonneg Φ)
   · exact le_of_mul_le_mul_right hdual' hpos
 
+omit [DecidableEq α] in
 /-- Before lower-boundary conversion, the right aggregate norm is controlled by
 \(a(m)\) times its spectator-family norm. -/
 theorem norm_fnwRightOverlapAggregate_le_familyNorm [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
-    (A : MPSTensor d D) (hA : IsLeftCanonical A)
+    (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
-    (Ψ : FNWBoundaryFamilySpace (D := D) (Cfg d ℓ))
+    (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α)))
     (horth : fnwRightOverlapMap ρ hρ A ℓ m r Ψ ∈
       (fnwBoundaryRange ρ hρ A ((ℓ + m) + r))ᗮ) :
     weighted_matrix_norm_instances ρ hρ in
     ‖fnwRightOverlapAggregate A ℓ Ψ‖ ≤
       fnwMixingQuantity ρ hρ A htr m * ‖Ψ‖ := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   have hdual := norm_inner_fnwRightOverlapAggregate_le_familyNorm
     ρ hρ htr A hA hρfix ℓ m r Ψ horth (fnwRightOverlapAggregate A ℓ Ψ)
@@ -184,13 +192,14 @@ theorem norm_fnwRightOverlapAggregate_le_familyNorm [NeZero D]
       (norm_nonneg Ψ)
   · exact le_of_mul_le_mul_right hdual' hpos
 
+omit [DecidableEq α] in
 /-- The sharp left aggregate estimate uses only the one-sided square-root lower
 bound for the corresponding left overlap map. -/
 theorem norm_fnwLeftOverlapAggregate_le_div_sqrt_lowerBoundary [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
-    (A : MPSTensor d D) (hA : IsLeftCanonical A)
+    (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
-    (Φ : FNWBoundaryFamilySpace (D := D) (Cfg d r))
+    (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
     (horth : fnwLeftOverlapMap ρ hρ A ℓ m r Φ ∈
       (fnwBoundaryRange ρ hρ A ((ℓ + m) + r))ᗮ)
     (hminus : 0 < fnwLowerBoundaryConstant ρ hρ A m) :
@@ -199,6 +208,7 @@ theorem norm_fnwLeftOverlapAggregate_le_div_sqrt_lowerBoundary [NeZero D]
       (fnwMixingQuantity ρ hρ A htr m /
         Real.sqrt (fnwLowerBoundaryConstant ρ hρ A m)) *
         ‖fnwLeftOverlapMap ρ hρ A ℓ m r Φ‖ := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   let a := fnwMixingQuantity ρ hρ A htr m
   let c := fnwLowerBoundaryConstant ρ hρ A m
@@ -217,13 +227,14 @@ theorem norm_fnwLeftOverlapAggregate_le_div_sqrt_lowerBoundary [NeZero D]
     _ ≤ (a / s) * ‖fnwLeftOverlapMap ρ hρ A ℓ m r Φ‖ :=
       mul_le_mul_of_nonneg_left hfamily (div_nonneg ha hs.le)
 
+omit [DecidableEq α] in
 /-- The sharp right aggregate estimate uses only the one-sided square-root lower
 bound for the corresponding right overlap map. -/
 theorem norm_fnwRightOverlapAggregate_le_div_sqrt_lowerBoundary [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
-    (A : MPSTensor d D) (hA : IsLeftCanonical A)
+    (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
-    (Ψ : FNWBoundaryFamilySpace (D := D) (Cfg d ℓ))
+    (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α)))
     (horth : fnwRightOverlapMap ρ hρ A ℓ m r Ψ ∈
       (fnwBoundaryRange ρ hρ A ((ℓ + m) + r))ᗮ)
     (hminus : 0 < fnwLowerBoundaryConstant ρ hρ A m) :
@@ -232,6 +243,7 @@ theorem norm_fnwRightOverlapAggregate_le_div_sqrt_lowerBoundary [NeZero D]
       (fnwMixingQuantity ρ hρ A htr m /
         Real.sqrt (fnwLowerBoundaryConstant ρ hρ A m)) *
         ‖fnwRightOverlapMap ρ hρ A ℓ m r Ψ‖ := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   let a := fnwMixingQuantity ρ hρ A htr m
   let c := fnwLowerBoundaryConstant ρ hρ A m
@@ -250,14 +262,15 @@ theorem norm_fnwRightOverlapAggregate_le_div_sqrt_lowerBoundary [NeZero D]
     _ ≤ (a / s) * ‖fnwRightOverlapMap ρ hρ A ℓ m r Ψ‖ :=
       mul_le_mul_of_nonneg_left hfamily (div_nonneg ha hs.le)
 
+omit [DecidableEq α] in
 /-- Orthogonality of both overlap vectors to the full boundary range gives the
 quadratic aggregate pairing coefficient \(a(m)^2/a_-(m)\). -/
 theorem norm_inner_fnwOverlapAggregates_le_sq_div_lowerBoundary [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
-    (A : MPSTensor d D) (hA : IsLeftCanonical A)
+    (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
-    (Φ : FNWBoundaryFamilySpace (D := D) (Cfg d r))
-    (Ψ : FNWBoundaryFamilySpace (D := D) (Cfg d ℓ))
+    (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
+    (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α)))
     (horthΦ : fnwLeftOverlapMap ρ hρ A ℓ m r Φ ∈
       (fnwBoundaryRange ρ hρ A ((ℓ + m) + r))ᗮ)
     (horthΨ : fnwRightOverlapMap ρ hρ A ℓ m r Ψ ∈
@@ -270,6 +283,7 @@ theorem norm_inner_fnwOverlapAggregates_le_sq_div_lowerBoundary [NeZero D]
         fnwLowerBoundaryConstant ρ hρ A m) *
         ‖fnwLeftOverlapMap ρ hρ A ℓ m r Φ‖ *
         ‖fnwRightOverlapMap ρ hρ A ℓ m r Ψ‖ := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   let a := fnwMixingQuantity ρ hρ A htr m
   let c := fnwLowerBoundaryConstant ρ hρ A m
@@ -296,15 +310,16 @@ theorem norm_inner_fnwOverlapAggregates_le_sq_div_lowerBoundary [NeZero D]
       rw [← hsquare, ← div_pow]
       ring
 
+omit [DecidableEq α] in
 /-- The linear equation (6.5) contribution and the quadratic aggregate
 contribution combine with the unfactored coefficient
 \(a(m)/a_-(m)+a(m)^2/a_-(m)\). -/
 theorem norm_inner_fnwOverlapMaps_le_linear_add_quadratic [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
-    (A : MPSTensor d D) (hA : IsLeftCanonical A)
+    (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
-    (Φ : FNWBoundaryFamilySpace (D := D) (Cfg d r))
-    (Ψ : FNWBoundaryFamilySpace (D := D) (Cfg d ℓ))
+    (Φ : FNWBoundaryFamilySpace (D := D) (Fin r → α))
+    (Ψ : FNWBoundaryFamilySpace (D := D) ((Fin ℓ → α)))
     (horthΦ : fnwLeftOverlapMap ρ hρ A ℓ m r Φ ∈
       (fnwBoundaryRange ρ hρ A ((ℓ + m) + r))ᗮ)
     (horthΨ : fnwRightOverlapMap ρ hρ A ℓ m r Ψ ∈
@@ -319,6 +334,7 @@ theorem norm_inner_fnwOverlapMaps_le_linear_add_quadratic [NeZero D]
           fnwLowerBoundaryConstant ρ hρ A m) *
         ‖fnwLeftOverlapMap ρ hρ A ℓ m r Φ‖ *
         ‖fnwRightOverlapMap ρ hρ A ℓ m r Ψ‖ := by
+  classical
   weighted_matrix_norm_instances ρ hρ
   let x := fnwLeftOverlapMap ρ hρ A ℓ m r Φ
   let y := fnwRightOverlapMap ρ hρ A ℓ m r Ψ

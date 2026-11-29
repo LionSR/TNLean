@@ -31,13 +31,14 @@ open Matrix
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] in
 /-- If the complementary transfer map has spectral radius less than one, then the
 squared distance from the ground-space Gram operator to the reshuffled fixed-point
 projection decays geometrically, up to the dimension-cubed norm-conversion factor. -/
 theorem groundSpaceGram_sub_fixedPointProj_norm_sq_le_geometric
-    (A : MPSTensor d D) (ρ : Matrix (Fin D) (Fin D) ℂ)
+    (A : MPTensor α (Fin D)) (ρ : Matrix (Fin D) (Fin D) ℂ)
     (htr : trace ρ ≠ 0)
     (hTP : IsTracePreservingMap (Kraus.transferMap A))
     (hρ : Kraus.transferMap A ρ = ρ)
@@ -48,6 +49,7 @@ theorem groundSpaceGram_sub_fixedPointProj_norm_sq_le_geometric
     ∃ C r : ℝ, 0 < C ∧ 0 < r ∧ r < 1 ∧ ∀ n, 1 ≤ n →
       ‖groundSpaceGram A n - Matrix.gramReshuffle (fixedPointProj ρ htr)‖ ^ 2 ≤
         (D : ℝ) ^ 3 * (C * r ^ n) ^ 2 := by
+  classical
   let N := Kraus.transferMap A - fixedPointProj ρ htr
   let T := (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) N
   rcases _root_.geometric_bound_of_spectralRadius_lt_one T (by simpa [T, N] using hgap) with
@@ -74,10 +76,11 @@ theorem groundSpaceGram_sub_fixedPointProj_norm_sq_le_geometric
       gcongr
       exact hbound n
 
+omit [DecidableEq α] in
 /-- Under the same complementary spectral-radius hypothesis, the ground-space Gram
 operators converge to the reshuffled fixed-point projection. -/
 theorem groundSpaceGram_tendsto_gramReshuffle_fixedPointProj
-    (A : MPSTensor d D) (ρ : Matrix (Fin D) (Fin D) ℂ)
+    (A : MPTensor α (Fin D)) (ρ : Matrix (Fin D) (Fin D) ℂ)
     (htr : trace ρ ≠ 0)
     (hTP : IsTracePreservingMap (Kraus.transferMap A))
     (hρ : Kraus.transferMap A ρ = ρ)
@@ -87,6 +90,7 @@ theorem groundSpaceGram_tendsto_gramReshuffle_fixedPointProj
           (Kraus.transferMap A - fixedPointProj ρ htr)) < 1) :
     Filter.Tendsto (fun n => groundSpaceGram A n) Filter.atTop
       (nhds (Matrix.gramReshuffle (fixedPointProj ρ htr))) := by
+  classical
   rcases groundSpaceGram_sub_fixedPointProj_norm_sq_le_geometric
     A ρ htr hTP hρ hgap with ⟨C, r, _hC, hr_pos, hr_lt_one, hbound⟩
   have hrpow : Filter.Tendsto (fun n : ℕ => r ^ n) Filter.atTop (nhds 0) :=
@@ -123,12 +127,13 @@ namespace Kraus.HasComplementaryFixedPointGap
 
 open MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] in
 /-- A primitive MPS tensor satisfies the quantitative geometric bound for convergence of
 its ground-space Gram operators to the reshuffled fixed-point projection. -/
 theorem groundSpaceGram_sub_fixedPointProj_norm_sq_le_geometric
-    [NeZero D] {A : MPSTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) :
     ∃ C r : ℝ, 0 < C ∧ 0 < r ∧ r < 1 ∧ ∀ n, 1 ≤ n →
       ‖groundSpaceGram A n - Matrix.gramReshuffle
@@ -137,14 +142,16 @@ theorem groundSpaceGram_sub_fixedPointProj_norm_sq_le_geometric
           exact hP.fixedPoint_ne_zero
             ((Matrix.PosSemidef.trace_eq_zero_iff hP.fixedPoint_psd).1 h)))‖ ^ 2 ≤
         (D : ℝ) ^ 3 * (C * r ^ n) ^ 2 := by
+  classical
   exact MPSTensor.groundSpaceGram_sub_fixedPointProj_norm_sq_le_geometric
     A ρ _ (Kraus.isTracePreservingMap_mapLM_of_isTP A hP.norm) hP.fixedPoint_is_fixed
     hP.complementary_transfer_map_gap
 
+omit [DecidableEq α] in
 /-- The ground-space Gram operators of a primitive MPS tensor converge to the reshuffled
 fixed-point projection. -/
 theorem groundSpaceGram_tendsto_gramReshuffle_fixedPointProj
-    [NeZero D] {A : MPSTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) :
     Filter.Tendsto (fun n => groundSpaceGram A n) Filter.atTop
       (nhds (Matrix.gramReshuffle
@@ -152,6 +159,7 @@ theorem groundSpaceGram_tendsto_gramReshuffle_fixedPointProj
           intro h
           exact hP.fixedPoint_ne_zero
             ((Matrix.PosSemidef.trace_eq_zero_iff hP.fixedPoint_psd).1 h))))) := by
+  classical
   exact MPSTensor.groundSpaceGram_tendsto_gramReshuffle_fixedPointProj
     A ρ _ (Kraus.isTracePreservingMap_mapLM_of_isTP A hP.norm) hP.fixedPoint_is_fixed
     hP.complementary_transfer_map_gap

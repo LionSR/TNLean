@@ -21,7 +21,7 @@ therefore commutes with the canonical parent projection.
 Source: arXiv:1010.3732, Section II.F.2 and Appendix A.
 
 The commutation is stated for the matrix of the canonical parent projection
-(`parentInteraction_matrix_commute_onSiteTensorPow`) and, in the last section, for the terms and
+(`parentInteraction_matrix_commute_blockKron`) and, in the last section, for the terms and
 the Hamiltonian of the parent interaction on the ring (`parentRingInteraction`).
 -/
 
@@ -35,11 +35,11 @@ namespace MPSTensor
 
 /-- The tensor power of a unitary on-site matrix is unitary on the finite
 configuration space. Source: arXiv:1010.3732, Section II.F.2. -/
-theorem onSiteTensorPow_conjTranspose_mul_self {d : ℕ}
+theorem blockKron_conjTranspose_mul_self {d : ℕ}
     {U : Matrix (Fin d) (Fin d) ℂ}
     (hU : U ∈ Matrix.unitaryGroup (Fin d) ℂ) (L : ℕ) :
-    (onSiteTensorPow L U)ᴴ * onSiteTensorPow L U = 1 := by
-  rw [onSiteTensorPow_eq_piKronecker]
+    (blockKron L U)ᴴ * blockKron L U = 1 := by
+  rw [blockKron_eq_piKronecker]
   exact Matrix.IsIsometry.piKronecker
     (fun _ ↦ (Matrix.mem_unitaryGroup_iff').mp hU)
 
@@ -50,7 +50,7 @@ theorem map_groundSpace_invariant_of_gauge_covariance {d D : ℕ}
     (A : MPSTensor d D) (U : Matrix (Fin d) (Fin d) ℂ)
     (hCov : GaugeEquiv A (rotatePhysical U A)) (L : ℕ) :
     ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map (Matrix.toEuclideanLin
-        (onSiteTensorPow L U)) =
+        (blockKron L U)) =
       ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
   rw [← map_groundSpace_rotatePhysical]
   rw [← hCov.groundSpace_eq L]
@@ -58,16 +58,16 @@ theorem map_groundSpace_invariant_of_gauge_covariance {d D : ℕ}
 /-- In cyclic-window coordinates, the on-site tensor power factors into
 its action on the window and its action on the complementary sites.
 Source: arXiv:1010.3732, Section II.F.2. -/
-theorem onSiteTensorPow_reindex_windowComplement {d N : ℕ}
+theorem blockKron_reindex_windowComplement {d N : ℕ}
     (U : Matrix (Fin d) (Fin d) ℂ) (L : ℕ) (hLN : L ≤ N) (i : Fin N) :
     Matrix.reindex (MPOTensor.windowComplementEquiv (d := d) L N hLN i)
         (MPOTensor.windowComplementEquiv (d := d) L N hLN i)
-        (onSiteTensorPow N U) =
-      (onSiteTensorPow L U) ⊗ₖ (onSiteTensorPow (N - L) U) := by
+        (blockKron N U) =
+      (blockKron L U) ⊗ₖ (blockKron (N - L) U) := by
   let e := MPOTensor.windowComplementEquiv (d := d) L N hLN i
   ext ⟨σ, τ⟩ ⟨σ', τ'⟩
   simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
-    onSiteTensorPow_apply]
+    blockKron_apply]
   rw [prod_cyclicWindow_complement L N hLN i]
   have hσ := e.apply_symm_apply (σ, τ)
   have hσ' := e.apply_symm_apply (σ', τ')
@@ -94,55 +94,55 @@ theorem onSiteTensorPow_reindex_windowComplement {d N : ℕ}
 `i` (`ManyBody.placeAlong` along `ManyBody.ringWindow`) commutes with the
 global on-site tensor power whenever it commutes with the corresponding local
 tensor power. Source: arXiv:1010.3732, Section II.F.2. -/
-theorem placeAlong_ringWindow_commute_onSiteTensorPow {d N : ℕ}
+theorem placeAlong_ringWindow_commute_blockKron {d N : ℕ}
     (U : Matrix (Fin d) (Fin d) ℂ) (L : ℕ) (hLN : L ≤ N)
     (i : Fin N) (K : Matrix (Cfg d L) (Cfg d L) ℂ)
-    (hcomm : Commute K (onSiteTensorPow L U)) :
+    (hcomm : Commute K (blockKron L U)) :
     Commute (placeAlong (X := fun _ ↦ Fin d) (ringWindow hLN i) K)
-      (onSiteTensorPow N U) := by
+      (blockKron N U) := by
   let e := MPOTensor.windowComplementEquiv (d := d) L N hLN i
   apply (commute_iff_eq _ _).2
   apply (Matrix.reindex e e).injective
   change (Matrix.reindexLinearEquiv ℂ ℂ e e)
-      (placeAlong (X := fun _ ↦ Fin d) (ringWindow hLN i) K * onSiteTensorPow N U) =
+      (placeAlong (X := fun _ ↦ Fin d) (ringWindow hLN i) K * blockKron N U) =
     (Matrix.reindexLinearEquiv ℂ ℂ e e)
-      (onSiteTensorPow N U * placeAlong (X := fun _ ↦ Fin d) (ringWindow hLN i) K)
+      (blockKron N U * placeAlong (X := fun _ ↦ Fin d) (ringWindow hLN i) K)
   rw [← Matrix.reindexLinearEquiv_mul ℂ ℂ e e e,
     ← Matrix.reindexLinearEquiv_mul ℂ ℂ e e e]
   simp only [Matrix.coe_reindexLinearEquiv, e]
   rw [MPOTensor.reindex_placeAlong_ringWindow_windowComplement,
-    onSiteTensorPow_reindex_windowComplement]
+    blockKron_reindex_windowComplement]
   rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
   simpa only [Matrix.one_mul, Matrix.mul_one] using congrArg
     (fun H : Matrix (Cfg d L) (Cfg d L) ℂ ↦
-      H ⊗ₖ onSiteTensorPow (N - L) U) hcomm.eq
+      H ⊗ₖ blockKron (N - L) U) hcomm.eq
 
 /-- Summing the translates around a ring of an on-site symmetric local interaction preserves its
 on-site symmetry; on a ring shorter than the range the sum is zero. Unitarity is not needed for
 this algebraic identity. Source context: arXiv:1010.3732, Sections II.C.2 and II.F.2;
 lines 672--676. -/
-theorem hamiltonian_translationInvariant_commute_onSiteTensorPow {d R N : ℕ} [NeZero N]
+theorem hamiltonian_translationInvariant_commute_blockKron {d R N : ℕ} [NeZero N]
     (U : Matrix (Fin d) (Fin d) ℂ) (A : MPOTensor.ChainOperator d R)
-    (hA : Commute A (onSiteTensorPow R U)) :
+    (hA : Commute A (blockKron R U)) :
     Commute (ManyBody.Interaction.translationInvariant N A).hamiltonian
-      (onSiteTensorPow N U) :=
+      (blockKron N U) :=
   Commute.sum_left _ _ _ fun i _ ↦
     ManyBody.Interaction.forall_translationInvariant_term
-      (P := fun M ↦ Commute M (onSiteTensorPow N U)) (Commute.zero_left _)
-      (fun hk i ↦ placeAlong_ringWindow_commute_onSiteTensorPow U R hk i A hA) i
+      (P := fun M ↦ Commute M (blockKron N U)) (Commute.zero_left _)
+      (fun hk i ↦ placeAlong_ringWindow_commute_blockKron U R hk i A hA) i
 
 /-- The canonical parent matrix commutes with the finite-window physical
 symmetry. Source: arXiv:1010.3732, Section II.F.2. -/
-theorem parentInteraction_matrix_commute_onSiteTensorPow {d D : ℕ}
+theorem parentInteraction_matrix_commute_blockKron {d D : ℕ}
     (A : MPSTensor d D) (U : Matrix (Fin d) (Fin d) ℂ)
     (hU : U ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hCov : GaugeEquiv A (rotatePhysical U A)) (L : ℕ) :
     Commute (LinearMap.toMatrix' (parentInteraction A L))
-      (onSiteTensorPow L U) := by
+      (blockKron L U) := by
   refine (commute_iff_eq _ _).2 (Matrix.toEuclideanLin.injective ?_)
   rw [Matrix.toEuclideanLin_mul, Matrix.toEuclideanLin_mul,
     toEuclideanLin_toMatrix'_parentInteraction]
-  let T := Matrix.toEuclideanLin (onSiteTensorPow L U)
+  let T := Matrix.toEuclideanLin (blockKron L U)
   let G := ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
   have hadj : T.adjoint ∘ₗ T = 1 := by
     apply LinearMap.ext
@@ -150,10 +150,10 @@ theorem parentInteraction_matrix_commute_onSiteTensorPow {d D : ℕ}
     change T.adjoint (T v) = v
     dsimp only [T]
     rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
-    rw [onSiteTensorPow_conjTranspose,
-      toEuclideanLin_onSiteTensorPow_mul_apply]
+    rw [blockKron_conjTranspose,
+      toEuclideanLin_blockKron_mul_apply]
     have hU' : Uᴴ * U = 1 := (Matrix.mem_unitaryGroup_iff').mp hU
-    rw [hU', onSiteTensorPow_one]
+    rw [hU', blockKron_one]
     simp [Matrix.toEuclideanLin, Matrix.toLpLin_one]
   have hinner (x y : EuclideanSpace ℂ (Cfg d L)) :
       inner ℂ (T x) (T y) = inner ℂ x y := by
@@ -189,30 +189,30 @@ section RingInteraction
 
 /-- Every cyclic translate of the canonical parent interaction commutes with
 the on-site physical symmetry. Source: arXiv:1010.3732, Section II.F.2. -/
-theorem commute_parentRingInteraction_term_onSiteTensorPow {d D N : ℕ}
+theorem commute_parentRingInteraction_term_blockKron {d D N : ℕ}
     (A : MPSTensor d D) (U : Matrix (Fin d) (Fin d) ℂ)
     (hU : U ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hCov : GaugeEquiv A (rotatePhysical U A))
     {L : ℕ} (hLN : L ≤ N) (i : Fin N) :
     haveI : NeZero N := NeZero.of_pos i.pos;
-    Commute ((parentRingInteraction A L N).term i) (onSiteTensorPow N U) := by
+    Commute ((parentRingInteraction A L N).term i) (blockKron N U) := by
   have : NeZero N := NeZero.of_pos i.pos
   rw [ManyBody.Interaction.translationInvariant_term_of_le _ hLN i]
-  exact placeAlong_ringWindow_commute_onSiteTensorPow U L hLN i
+  exact placeAlong_ringWindow_commute_blockKron U L hLN i
     (LinearMap.toMatrix' (parentInteraction A L))
-    (parentInteraction_matrix_commute_onSiteTensorPow A U hU hCov L)
+    (parentInteraction_matrix_commute_blockKron A U hU hCov L)
 
 /-- On every periodic chain at least as long as the interaction range, the
 canonical parent Hamiltonian commutes with the on-site tensor power.
 Source: arXiv:1010.3732, Section II.F.2 and Appendix A. -/
-theorem commute_hamiltonian_parentRingInteraction_onSiteTensorPow {d D N : ℕ} [NeZero N]
+theorem commute_hamiltonian_parentRingInteraction_blockKron {d D N : ℕ} [NeZero N]
     (A : MPSTensor d D) (U : Matrix (Fin d) (Fin d) ℂ)
     (hU : U ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hCov : GaugeEquiv A (rotatePhysical U A))
     {L : ℕ} (hLN : L ≤ N) :
-    Commute (parentRingInteraction A L N).hamiltonian (onSiteTensorPow N U) :=
+    Commute (parentRingInteraction A L N).hamiltonian (blockKron N U) :=
   Commute.sum_left _ _ _ fun i _ ↦
-    commute_parentRingInteraction_term_onSiteTensorPow A U hU hCov hLN i
+    commute_parentRingInteraction_term_blockKron A U hU hCov hLN i
 
 end RingInteraction
 

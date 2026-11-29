@@ -171,7 +171,7 @@ theorem IsBoundaryCompatible.nonzero_parentInteraction_and_hamiltonian_parentRin
       ∀ X ∈ commutingBoundaryAlgebra T,
         Commute (MPSTensor.parentRingInteraction A L N).hamiltonian (mpoWithBoundary T X N) :=
   haveI : NeZero N := ⟨by omega⟩
-  ⟨MPSTensor.toMatrix'_parentInteraction_ne_zero A L hDim,
+  ⟨MPSTensor.toMatrix'_parentInteraction_ne_zero A L (by simpa using hDim),
     fun _ hX ↦ h.commute_hamiltonian_parentRingInteraction_mpoWithBoundary hL hLN hstar hX⟩
 
 end MPOTensor

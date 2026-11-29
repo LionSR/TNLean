@@ -416,7 +416,7 @@ def block (x : Multiplicative (ZMod 2)) : MPSTensor 4 1 :=
 theorem block_apply (x : Multiplicative (ZMod 2)) (i : Fin 4) :
     block x i = if i = finProdFinEquiv (Multiplicative.toAdd x, Multiplicative.toAdd x) then 1
       else 0 :=
-  blockTensor_ghzSectorTensor_apply _ i
+  reindexPhysical_block_ghzSectorTensor_apply _ i
 
 /-- Both blocked GHZ sectors are normal: one letter is the identity. -/
 theorem block_isNormal (x : Multiplicative (ZMod 2)) : Kraus.IsNormal (block x) := by
@@ -436,7 +436,7 @@ private theorem evalWord_blockedSector (x : Fin 2) (w : List (Fin 4)) :
   | nil => simp
   | cons i w ih =>
     rw [Kraus.evalWord_cons, ih, show blockedSector x i = _ from
-      blockTensor_ghzSectorTensor_apply x i]
+      reindexPhysical_block_ghzSectorTensor_apply x i]
     by_cases hi : i = finProdFinEquiv (x, x) <;> simp [hi]
 
 private theorem mpv_blockedSector (x : Fin 2) {N : ℕ} :
@@ -563,7 +563,7 @@ theorem actTensor_mulTensor_blockedSector (x : Fin 2) :
       fun i ↦ complexOfInt (pairActionInt x i) := by
   have hA : blockedSector x = fun i ↦ complexOfInt (blockInt x i) := by
     funext i
-    rw [show blockedSector x i = _ from blockTensor_ghzSectorTensor_apply x i]
+    rw [show blockedSector x i = _ from reindexPhysical_block_ghzSectorTensor_apply x i]
     ext r c
     fin_cases r
     fin_cases c

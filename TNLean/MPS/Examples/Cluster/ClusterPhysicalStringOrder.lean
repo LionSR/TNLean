@@ -166,8 +166,7 @@ Supporting calculation for arXiv:0802.0447, Example 2, lines 401–411. -/
 lemma clusterBlockedRMP_eq_mul (i : Fin 4) :
     clusterBlockedRMP i = clusterTensorRMP (Fin.modNat (m := 2) (n := 2) i) *
       clusterTensorRMP (Fin.divNat (m := 2) (n := 2) i) := by
-  simp only [clusterBlockedRMP, Kraus.blockTensor, Kraus.reindexPhysical, Kraus.block_apply,
-    Kraus.decodeBlockEquiv_apply]
+  simp only [clusterBlockedRMP, Kraus.block_apply]
   rw [clusterString_decodeBlock (by simp [blockPhysDim_eq_pow]) i]
   simp [List.ofFn_succ, Kraus.evalWord]
 
@@ -219,7 +218,8 @@ lemma clusterStringRight_apply_decode (h : blockPhysDim 2 2 = 4) (i j : Fin 4) :
 Supporting calculation for arXiv:0802.0447, Example 2, lines 401–411. -/
 lemma clusterStringTwist_eq_blockKron (h : blockPhysDim 2 2 = 4) :
     clusterStringTwist = (blockKron 2 (-pauliX)).submatrix
-      (Fin.cast h.symm) (Fin.cast h.symm) := by
+      (fun i ↦ decodeBlock 2 2 (Fin.cast h.symm i)) (fun i ↦ decodeBlock 2 2 (Fin.cast h.symm i)) :=
+          by
   ext i j
   simp [blockKron, Matrix.submatrix_apply, Fin.prod_univ_two,
     clusterString_decodeBlock h i, clusterString_decodeBlock h j, clusterStringTwist]

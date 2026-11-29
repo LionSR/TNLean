@@ -165,15 +165,8 @@ theorem pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_same_dim_of
       A hIrr hLeft hOverlap hBlocks hjk hdim hAj_c1 hAk_c1 hAj_blk hAk_blk hL₀)
     hAj_blk3 hAk_blk3
 
-/-- BNT-separated blocks give a common three-block homogeneous pair trace
-separation length for every ordered pair, once the direct-sum injectivity
-hypotheses are supplied.
-
-The same-dimension branch uses the BNT non-gauge-equivalence witness.  The
-unequal-dimension branch uses the strict-size part of the direct-sum argument.
-No block injectivity is inferred here; the direct-sum hypotheses remain
-explicit. -/
-theorem forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv
+/-- Numbered-alphabet form, transported to any alphabet below. -/
+private theorem forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_fin
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
     (A : (k : Fin r) → MPSTensor d (dim k))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
@@ -200,13 +193,8 @@ theorem forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv
   · exact pairTraceSeparatingAt_threeBlock_of_isNBlkInjective_of_dim_ne
       (hBlk k) (hBlk j) (hBlk3 k) (hBlk3 j) hdim
 
-/-- BNT-separated blocks give the PGVWC pair trace separation length from
-Condition C1 at \(L_0\), without the one-site special case of Condition C1.
-
-The length is \(3(L_0+1)\), written as
-\((L_0+1)+((L_0+1)+(L_0+1))\) to match the formal concatenation of the three
-blocks in arXiv:quant-ph/0608197, lines 1346--1408. -/
-theorem forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_c1
+/-- Numbered-alphabet form, transported to any alphabet below. -/
+private theorem forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_c1_fin
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
     (A : (k : Fin r) → MPSTensor d (dim k))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
@@ -239,6 +227,93 @@ theorem forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_c1
   · exact pairTraceSeparatingAt_threeBlock_of_isNBlkInjective_of_dim_ne
       (hBlk1 k) (hBlk1 j) (hBlk3 k) (hBlk3 j) hdim
 
+variable {α : Type*} [Fintype α] [DecidableEq α]
+
+/-- Physical relabelling along an equivalence preserves homogeneous pair trace
+separation. -/
+theorem pairTraceSeparatingAt_reindexPhysical_equiv {α₁ α₂ : Type*} {D₁ D₂ : ℕ}
+    (e : α₁ ≃ α₂) (A : MPTensor α₂ (Fin D₁)) (B : MPTensor α₂ (Fin D₂)) (S : ℕ) :
+    PairTraceSeparatingAt (Kraus.reindexPhysical e A) (Kraus.reindexPhysical e B) S ↔
+      PairTraceSeparatingAt A B S := by
+  simp only [PairTraceSeparatingAt, Kraus.evalWord_reindexPhysical, List.map_ofFn]
+  refine ⟨fun h ΔA ΔB hw ↦ h ΔA ΔB fun w ↦ hw (e ∘ w), fun h ΔA ΔB hw ↦ h ΔA ΔB fun w ↦ ?_⟩
+  simpa [Function.comp_def] using hw (e.symm ∘ w)
+
+omit [DecidableEq α] in
+/-- BNT-separated blocks give a common three-block homogeneous pair trace
+separation length for every ordered pair, once the direct-sum injectivity
+hypotheses are supplied.
+
+The same-dimension branch uses the BNT non-gauge-equivalence witness.  The
+unequal-dimension branch uses the strict-size part of the direct-sum argument.
+No block injectivity is inferred here; the direct-sum hypotheses remain
+explicit. -/
+theorem forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv
+    {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
+    (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
+      Filter.atTop (nhds (1 : ℂ)))
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
+    (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L)
+    (hBlk3 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) (L + (L + L)))
+    (hInj : ∀ k : Fin r, Kraus.IsInjective (A k))
+    (hL : 1 < L) :
+    ∀ k j : Fin r, j ≠ k → PairTraceSeparatingAt (A k) (A j) (L + (L + L)) := by
+  let e := (Fintype.equivFin α).symm
+  intro k j hjk
+  refine (pairTraceSeparatingAt_reindexPhysical_equiv e (A k) (A j) _).1 ?_
+  exact forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_fin
+      (fun k ↦ Kraus.reindexPhysical e (A k))
+    (fun k ↦ (Kraus.isIrreducibleFamily_reindexPhysical_equiv e (A k)).2 (hIrr k))
+    (fun k ↦ by rw [← hLeft k]; exact e.sum_comp fun i ↦ (A k i)ᴴ * A k i)
+    (fun k ↦ by simpa only [mpvOverlap_reindexPhysical_equiv] using hOverlap k)
+    (hBlocks.reindexPhysical e)
+    (fun k ↦ (isNBlkInjective_reindexPhysical_equiv e (A k) L).2 (hBlk k))
+    (fun k ↦ (isNBlkInjective_reindexPhysical_equiv e (A k) _).2 (hBlk3 k))
+    (fun k ↦ (isInjective_reindexPhysical_equiv e (A k)).2 (hInj k))
+    hL k j hjk
+
+omit [DecidableEq α] in
+/-- BNT-separated blocks give the PGVWC pair trace separation length from
+Condition C1 at \(L_0\), without the one-site special case of Condition C1.
+
+The length is \(3(L_0+1)\), written as
+\((L_0+1)+((L_0+1)+(L_0+1))\) to match the formal concatenation of the three
+blocks in arXiv:quant-ph/0608197, lines 1346--1408. -/
+theorem forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_c1
+    {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
+    (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
+      Filter.atTop (nhds (1 : ℂ)))
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
+    {L₀ : ℕ}
+    (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
+    (hBlk1 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) (L₀ + 1))
+    (hBlk3 : ∀ k : Fin r,
+      Kraus.IsNBlkInjective (A k) ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))))
+    (hL₀ : 0 < L₀) :
+    ∀ k j : Fin r, j ≠ k →
+      PairTraceSeparatingAt (A k) (A j)
+        ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) := by
+  let e := (Fintype.equivFin α).symm
+  intro k j hjk
+  refine (pairTraceSeparatingAt_reindexPhysical_equiv e (A k) (A j) _).1 ?_
+  exact forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_c1_fin
+      (fun k ↦ Kraus.reindexPhysical e (A k))
+    (fun k ↦ (Kraus.isIrreducibleFamily_reindexPhysical_equiv e (A k)).2 (hIrr k))
+    (fun k ↦ by rw [← hLeft k]; exact e.sum_comp fun i ↦ (A k i)ᴴ * A k i)
+    (fun k ↦ by simpa only [mpvOverlap_reindexPhysical_equiv] using hOverlap k)
+    (hBlocks.reindexPhysical e)
+    (fun k ↦ (isNBlkInjective_reindexPhysical_equiv e (A k) L₀).2 (hBlk0 k))
+    (fun k ↦ (isNBlkInjective_reindexPhysical_equiv e (A k) _).2 (hBlk1 k))
+    (fun k ↦ (isNBlkInjective_reindexPhysical_equiv e (A k) _).2 (hBlk3 k))
+    hL₀ k j hjk
+
+omit [DecidableEq α] in
 /-- For at least two BNT representatives, the direct-sum word tuples span the
 full product algebra at the source length \(3(r-1)(L_0+1)\).
 
@@ -248,12 +323,12 @@ blocks without a separate injective prefix. This is the induction length in
 arXiv:quant-ph/0608197, lines 1346--1408. -/
 theorem wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     {L₀ : ℕ}
     (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hBlk1 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) (L₀ + 1))
@@ -266,6 +341,7 @@ theorem wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1
     (forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_c1
       A hIrr hLeft hOverlap hBlocks hBlk0 hBlk1 hBlk3 hL₀)
 
+omit [DecidableEq α] in
 /-- Existential common-length form of
 `forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv`.
 
@@ -274,12 +350,12 @@ single finite length at which every ordered pair of distinct blocks is
 trace-separated. -/
 theorem exists_forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L)
     (hBlk3 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) (L + (L + L)))
     (hInj : ∀ k : Fin r, Kraus.IsInjective (A k))
@@ -289,6 +365,7 @@ theorem exists_forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEqu
     forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv
       A hIrr hLeft hOverlap hBlocks hBlk hBlk3 hInj hL⟩
 
+omit [DecidableEq α] in
 /-- BNT-separated blocks give common pairwise block-separating equations at the
 three-block length, once the direct-sum injectivity hypotheses are supplied.
 
@@ -297,12 +374,12 @@ arXiv:quant-ph/0608197, lines 1346--1408: homogeneous trace separation at
 \(L+(L+L)\) is converted into equations selecting one block against another. -/
 theorem hasPairBlockSeparatingWords_threeBlock_of_blocksNotGaugePhaseEquiv
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L)
     (hBlk3 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) (L + (L + L)))
     (hInj : ∀ k : Fin r, Kraus.IsInjective (A k))
@@ -312,16 +389,17 @@ theorem hasPairBlockSeparatingWords_threeBlock_of_blocksNotGaugePhaseEquiv
     (forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv
       A hIrr hLeft hOverlap hBlocks hBlk hBlk3 hInj hL)
 
+omit [DecidableEq α] in
 /-- BNT-separated blocks give common pairwise block-separating equations at
 length \(3(L_0+1)\) from Condition C1 at \(L_0\). -/
 theorem hasPairBlockSeparatingWords_threeBlock_of_blocksNotGaugePhaseEquiv_c1
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     {L₀ : ℕ}
     (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hBlk1 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) (L₀ + 1))
@@ -333,6 +411,7 @@ theorem hasPairBlockSeparatingWords_threeBlock_of_blocksNotGaugePhaseEquiv_c1
     (forall_pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_c1
       A hIrr hLeft hOverlap hBlocks hBlk0 hBlk1 hBlk3 hL₀)
 
+omit [DecidableEq α] in
 /-- Finite-C1 version of the BNT direct-sum product span.
 
 The simultaneous block-word tuples span the full product algebra at
@@ -344,12 +423,12 @@ comparison length \(L_0+1\), and the three-block separation length
 \(3(L_0+1)\). -/
 theorem wordTupleSpanTop_of_blocksNotGaugePhaseEquiv_directSum_selectors_c1
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     {L₀ : ℕ}
     (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hBlk1 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) (L₀ + 1))
@@ -357,10 +436,11 @@ theorem wordTupleSpanTop_of_blocksNotGaugePhaseEquiv_directSum_selectors_c1
       Kraus.IsNBlkInjective (A k) ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))))
     (hL₀ : 0 < L₀) :
     WordTupleSpanTop A
-      ((L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1)))) :=
-  wordTupleSpanTop_of_common_blockInjective_of_pairBlockSeparatingWords A hBlk1
-    (hasPairBlockSeparatingWords_threeBlock_of_blocksNotGaugePhaseEquiv_c1
-      A hIrr hLeft hOverlap hBlocks hBlk0 hBlk1 hBlk3 hL₀)
+      ((L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1)))) := by
+  classical
+  exact wordTupleSpanTop_of_common_blockInjective_of_pairBlockSeparatingWords A hBlk1
+      (hasPairBlockSeparatingWords_threeBlock_of_blocksNotGaugePhaseEquiv_c1
+        A hIrr hLeft hOverlap hBlocks hBlk0 hBlk1 hBlk3 hL₀)
 
 end DirectSumSelectors
 

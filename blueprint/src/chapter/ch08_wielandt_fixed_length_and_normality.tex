@@ -68,7 +68,7 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
 
 \begin{lemma}[Block injectivity and blocked-tensor injectivity]
     \label{lem:isNBlkInjective_iff_blockTensor_isInjective}
-    \lean{Kraus.isNBlkInjective_iff_blockTensor_isInjective}
+    \lean{Kraus.isNBlkInjective_iff_isInjective_block}
     \leanok
     \uses{def:blocked_tensor,def:injective}
     A tensor $A$ is $L$-block injective if and only if its $L$-blocked
@@ -83,9 +83,9 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
 \end{proof}
 
 \begin{lemma}[Blocking transfer]\label{lem:blocking_transfer}
-    \lean{MPSTensor.wordSpan_eq_top_of_blockTensor_wordSpan_eq_top}
     \leanok
-    \uses{def:word_span,def:blocked_tensor,lem:isNBlkInjective_iff_blockTensor_isInjective}
+    \uses{def:word_span,def:blocked_tensor,lem:isNBlkInjective_iff_blockTensor_isInjective,
+        lem:word_span_le_blockTensor}
     If the blocked tensor $A^{[L]}$ satisfies
     $S_n(A^{[L]})=\MN{D}$, then $S_{nL}(A)=\MN{D}$.
     In particular, $A$ is $L$-block injective if and only if $A^{[L]}$ is
@@ -222,8 +222,8 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
 
 \begin{corollary}[Uniform injective blocking for finite normal families]%
     \label{cor:uniform_injective_blocking_normal_bnt}
-    \lean{MPSTensor.exists_common_blockTensor_isInjective_of_isNormal,
-        MPSTensor.exists_common_blockTensor_isInjective_two_of_isNormal}
+    \lean{MPSTensor.exists_common_block_isInjective_of_isNormal,
+        MPSTensor.exists_common_block_isInjective_two_of_isNormal}
     \leanok
     \uses{def:normal}
     Let $(A_x)_{x\in X}$ be a finite family of normal tensors

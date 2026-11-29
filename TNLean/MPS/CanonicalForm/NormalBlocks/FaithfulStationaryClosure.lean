@@ -29,37 +29,37 @@ open Matrix
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] {D : ℕ}
 
 /-- A right-invariant projection reduces a left-canonical tensor with a faithful
 stationary density. This is the stationary-weight specialization of Wolf
 Proposition 6.11 and the projection case of Wolf Theorem 6.13. -/
 theorem commutes_of_leftCanonical_of_posDef_fixedPoint_of_lowerZero
-    (A : MPSTensor d D) (hA : IsLeftCanonical A)
+    (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
     (hFix : Kraus.map A ρ = ρ)
     {P : Matrix (Fin D) (Fin D) ℂ} (hP : IsOrthogonalProjection P)
-    (hLower : ∀ i : Fin d, (1 - P) * A i * P = 0) :
-    ∀ i : Fin d, P * A i = A i * P := by
-  have hAP (i : Fin d) : A i * P = P * A i * P := by
+    (hLower : ∀ i : α, (1 - P) * A i * P = 0) :
+    ∀ i : α, P * A i = A i * P := by
+  have hAP (i : α) : A i * P = P * A i * P := by
     apply eq_of_sub_eq_zero
     calc
       A i * P - P * A i * P = (1 - P) * A i * P := by noncomm_ring
       _ = 0 := hLower i
   have hPstar : Pᴴ = P := hP.1.eq
-  have hPAstar (i : Fin d) : P * (A i)ᴴ = P * (A i)ᴴ * P := by
+  have hPAstar (i : α) : P * (A i)ᴴ = P * (A i)ᴴ * P := by
     have h := congrArg Matrix.conjTranspose (hAP i)
     simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
       hPstar, Matrix.mul_assoc] using h
   have hPadj : P * Kraus.adjointMap A P = P := by
     calc
-      P * Kraus.adjointMap A P = ∑ i : Fin d, P * (A i)ᴴ * P * A i := by
+      P * Kraus.adjointMap A P = ∑ i : α, P * (A i)ᴴ * P * A i := by
         simp only [Kraus.adjointMap, Matrix.mul_sum, Matrix.mul_assoc]
-      _ = ∑ i : Fin d, P * (A i)ᴴ * A i := by
+      _ = ∑ i : α, P * (A i)ᴴ * A i := by
         apply Finset.sum_congr rfl
         intro i _
         rw [← hPAstar i]
-      _ = P * (∑ i : Fin d, (A i)ᴴ * A i) := by
+      _ = P * (∑ i : α, (A i)ᴴ * A i) := by
         simp only [Matrix.mul_sum, Matrix.mul_assoc]
       _ = P := by rw [hA, Matrix.mul_one]
   have hadjPstar : (Kraus.adjointMap A P)ᴴ = Kraus.adjointMap A P := by
@@ -105,11 +105,11 @@ invariant-projector closure condition used in CPSV16, lines 253--254.
 This is a sufficient criterion with the stationary-density hypothesis stated
 explicitly, rather than a restatement of the source's unrestricted criterion. -/
 theorem hasInvariantProjectorClosure_of_leftCanonical_of_posDef_fixedPoint
-    (A : MPSTensor d D) (hA : IsLeftCanonical A)
+    (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
     (hFix : Kraus.map A ρ = ρ) : HasInvariantProjectorClosure A := by
   intro P hP hLeft i
-  have hLower : ∀ j : Fin d, (1 - (1 - P)) * A j * (1 - P) = 0 := by
+  have hLower : ∀ j : α, (1 - (1 - P)) * A j * (1 - P) = 0 := by
     intro j
     have h := hLeft j
     have hPAP : P * A j * P = P * A j := h.symm

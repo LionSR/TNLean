@@ -120,7 +120,7 @@ def mixedEndpointInteriorEdgeConfigEquiv (D₀ D₁ : ℕ)
     (i : NonwrappingStart 2 (N + 1)) :
     endpointActiveCfg (Fin D₀ ⊕ Fin D₁) D₀ (N + 1) ≃
       Cfg (D₀ * D₀) 2 × endpointActiveCfg (Fin D₀ ⊕ Fin D₁) D₀ (N + 1 - 2) := by
-  let e := cyclicActiveBlockConfigEquiv (D₀ * D₀) 2 (by have := i.2; omega) i.1
+  let e := cyclicActiveBlockConfigEquiv (α := Fin (D₀ * D₀)) 2 (by have := i.2; omega) i.1
   exact
     { toFun := fun ξ => ((e ξ.2.1.2.1).1,
         (ξ.1, (ξ.2.1.1, (e ξ.2.1.2.1).2, ξ.2.1.2.2), ξ.2.2))
@@ -352,11 +352,11 @@ theorem mixedEndpointActivePhysicalCfg_edgeReplacement
     change contiguousCfg (i.1.val + 1) 2 (mixedEndpointEdgePhysicalCfg .interior η)
       (mixedEndpointActivePhysicalCfg (a, (b, σ, c), e)) =
         mixedEndpointActivePhysicalCfg (a,
-          (b, (cyclicActiveBlockConfigEquiv (D₀ * D₀) 2 hbulk i.1).symm
-            (η, (cyclicActiveBlockConfigEquiv (D₀ * D₀) 2 hbulk i.1 σ).2), c), e)
+          (b, (cyclicActiveBlockConfigEquiv (α := Fin (D₀ * D₀)) 2 hbulk i.1).symm
+            (η, (cyclicActiveBlockConfigEquiv (α := Fin (D₀ * D₀)) 2 hbulk i.1 σ).2), c), e)
     have hjoin :
-        (cyclicActiveBlockConfigEquiv (D₀ * D₀) 2 hbulk i.1).symm
-            (η, (cyclicActiveBlockConfigEquiv (D₀ * D₀) 2 hbulk i.1 σ).2) =
+        (cyclicActiveBlockConfigEquiv (α := Fin (D₀ * D₀)) 2 hbulk i.1).symm
+            (η, (cyclicActiveBlockConfigEquiv (α := Fin (D₀ * D₀)) 2 hbulk i.1 σ).2) =
           contiguousCfg i.1.val 2 η σ :=
       (cyclicCfg_eq_join_cyclicActiveBlock hbulk i.1 η σ).symm.trans
         (cyclicCfg_eq_contiguousCfg (Fin.pos i.1) hbulk i.2 η σ)
