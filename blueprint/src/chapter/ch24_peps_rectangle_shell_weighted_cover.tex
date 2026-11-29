@@ -2,7 +2,7 @@
 
 \begin{lemma}[Summation of selected dyadic squares by scale]
     \label{thm:area_law_capped_sum_by_scale}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.sum_cappedDyadicPartition_by_scale}
+    \lean{ManyBody.sum_cappedDyadicPartition_by_scale}
     \leanok
     \uses{def:area_law_capped_dyadic_partition}
     Let $S\subseteq\mathbb Z^2$ be finite, let $K\in\mathbb N$, and let
@@ -33,7 +33,7 @@
 % Finite capped-partition moment estimate.
 \begin{lemma}[A dyadic moment bound from scale counts]
     \label{thm:area_law_capped_dyadic_moment}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.sum_rpow_cappedDyadicPartition_le}
+    \lean{ManyBody.sum_rpow_cappedDyadicPartition_le}
     \leanok
     \uses{def:area_law_capped_dyadic_partition}
     Let $S\subseteq\mathbb Z^2$ be finite and let $K,L\in\mathbb N$
@@ -65,7 +65,7 @@
 
 \begin{lemma}[Weighted dyadic covering of a rectangle shell]
     \label{thm:area_law_rectangle_shell_weighted_cover}
-    \lean{TNLean.PEPS.AreaLaw.IntRect.sum_rpow_cappedDyadicPartition_shell_le}
+    \lean{ManyBody.IntRect.sum_rpow_cappedDyadicPartition_shell_le}
     \leanok
     \uses{def:area_law_safe_rectangle,def:area_law_capped_dyadic_partition}
     Let $Q$ be a nonempty integer rectangle and put $s=\operatorname{size}(Q)$. Let $j,L,K\in\N$
@@ -81,9 +81,7 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:area_law_rectangle_shell_cap_count,
-        thm:area_law_rectangle_shell_selected_count,
-        thm:area_law_capped_dyadic_moment}
+    \uses{thm:area_law_rectangle_shell_cap_count,thm:area_law_rectangle_shell_selected_count,thm:area_law_capped_dyadic_moment}
     Let $N_k$ denote the number of selected squares of scale $k$.
     Since $j\le L\le s$ and $2^{k+1}\le2^K\le L\le s$ for $0\le k<K$,
     the rectangle-shell counting estimates give, for every $0\le k<K$,

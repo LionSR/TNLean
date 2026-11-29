@@ -4,10 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import TNLean.MPS.Examples.KramersWannier.KramersWannierPhysical
-import TNLean.Algebra.BinaryCharacterSum
-import TNLean.Algebra.ComplexSqrt
-import TNLean.Algebra.GeneralizeDecide
-import TNLean.Algebra.FinCyclicInduction
+import QICLean.Algebra.Combinatorics.BinaryCharacterSum
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Algebra.Combinatorics.GeneralizeDecide
+import QICLean.Algebra.Combinatorics.IndexInduction
 
 /-!
 # Kramers–Wannier duality: the relations of the source
@@ -257,7 +257,7 @@ theorem spinFlip_mul_apply (M : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ)
 /-- The local entries of the translation tensor: the letter `(s', s)` is the matrix unit
 `E_{s, s'}`. -/
 theorem shiftTensor_apply (a b u v : Fin 2) :
-    shiftTensor a b u v = if u = b ∧ v = a then 1 else 0 := by
+    shiftTensor (a, b) u v = if u = b ∧ v = a then 1 else 0 := by
   fin_cases a <;> fin_cases b <;> fin_cases u <;> fin_cases v <;>
     norm_num [shiftTensor, shiftIntTensor, complexOfInt]
 
@@ -267,10 +267,9 @@ theorem shiftTensor_mpo_eq_translate [NeZero N] : shiftTensor.mpo N = translate 
   classical
   ext a b
   change Matrix.trace (MPOTensor.evalWord shiftTensor (List.ofFn a) (List.ofFn b)) = _
-  rw [← MPOTensor.evalWord_toMPSTensor_pairConfig,
-    MPSTensor.trace_evalWord_eq_sum_cyclic]
+  rw [← MPOTensor.kraus_evalWord_ofFn_pair, MPSTensor.trace_evalWord_eq_sum_cyclic]
   have hlocal (j : Fin N) (g : Fin N → Fin 2) :
-      shiftTensor.toMPSTensor (finProdFinEquiv (a j, b j)) (g j) (g (j + 1)) =
+      shiftTensor (a j, b j) (g j) (g (j + 1)) =
         if g j = b j ∧ g (j + 1) = a j then 1 else 0 := by
     generalize a j = x, b j = y
     fin_cases x <;> fin_cases y <;> exact shiftTensor_apply _ _ _ _

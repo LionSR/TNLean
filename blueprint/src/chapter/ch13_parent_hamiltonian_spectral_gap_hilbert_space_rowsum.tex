@@ -1,30 +1,24 @@
-\begin{definition}[Parent ground space under the canonical $\ell^2$ identification]
-    \label{def:parent_ground_space_es}
-    \lean{MPSTensor.parentHamiltonianGroundSpaceES}
-    \leanok
-    \uses{def:parent_hamiltonian, def:nsite_space_parent}
-    Denote by $\mathcal G_{N,L}^{\mathrm{ES}}(A)$ the parent ground space after
-    identifying the coefficient space with the Hilbert space
-    $\ell^2(\{0,\ldots,d-1\}^N)$.
-\end{definition}
-
 \begin{definition}[Parent Hamiltonian under the canonical $\ell^2$ identification]
     \label{def:parent_hamiltonian_es}
-    \lean{MPSTensor.parentHamiltonianES}
     \leanok
-    \uses{def:parent_hamiltonian, def:nsite_space_parent}
-    Denote by $H_{N,L}^{\mathrm{ES}}(A)$ the conjugate of $H_N(A,L)$ by the
-    coordinate identification between the coefficient space and
-    $\ell^2(\{0,\ldots,d-1\}^N)$.
+    \uses{def:parent_hamiltonian,def:nsite_space_parent}
+    For $N\ge1$, the parent interaction on the ring of $N$ sites assigns to
+    each site $i$ the matrix of the local parent interaction placed on the
+    cyclic window of $L$ sites starting at $i$, and zero when $L>N$. Denote
+    by $H_{N,L}^{\mathrm{ES}}(A)$ the operator on
+    $\ell^2(\{0,\ldots,d-1\}^N)$ of the sum of these matrices, that is,
+    $H_N(A,L)$ read through the coordinate identification between the
+    coefficient space and $\ell^2(\{0,\ldots,d-1\}^N)$.
 \end{definition}
 
 \begin{lemma}[Kernel under the canonical $\ell^2$ identification]
-    \label{thm:parent_ground_space_es_kernel}
-    \lean{MPSTensor.parentHamiltonianGroundSpaceES_eq_ker_parentHamiltonianES}
+    \label{thm:parent_ring_ground_space_kernel}
+    \lean{MPSTensor.groundSpace_hamiltonian_parentRingInteraction_eq_map_ker}
     \leanok
-    Under the canonical $\ell^2$ identification of the $N$-site state space, the
-    parent ground space is exactly the kernel of the corresponding
-    parent Hamiltonian.
+    For $N\ge1$, the ground space at energy $0$ of the Hamiltonian of the
+    parent interaction on the ring is the image of the kernel of
+    $H_N(A,L)$ under the canonical $\ell^2$ identification of the
+    $N$-site state space.
 \end{lemma}
 
 \begin{proof}
@@ -35,74 +29,45 @@
     identification.
 \end{proof}
 
-\begin{lemma}[Membership criterion under the canonical $\ell^2$ identification]
-    \label{lem:mem_parent_ground_space_es}
-    \lean{MPSTensor.mem_parentHamiltonianGroundSpaceES_iff}
-    \leanok
-    \uses{thm:parent_ground_space_es_kernel}
-    A vector belongs to $\mathcal G_{N,L}^{\mathrm{ES}}(A)$ exactly when the
-    parent Hamiltonian annihilates it.
-\end{lemma}
-
 \begin{remark}[Local projectors under the canonical $\ell^2$ identification]
     \label{rem:euclidean_local_projector_ingredients}
-    \lean{MPSTensor.parentInteractionES}
-    \lean{MPSTensor.cyclicRestrictES}
-    \lean{MPSTensor.localTermES}
-    \lean{MPSTensor.localTermES_apply}
-    \lean{MPSTensor.localTermESSummand}
+    \lean{MPSTensor.toEuclideanLin_parentRingInteraction_term_apply}
     \leanok
-    \uses{def:ground_space_es, rem:cyclic_window_operators}
+    \uses{def:ground_space_es,rem:cyclic_window_operators}
     Let $P_L^{\mathrm{ES}}(A)$ denote the orthogonal projector onto
     $(G_L^{\mathrm{ES}}(A))^\perp$ on the canonical $\ell^2$ $L$-site Hilbert
     space. For a cyclic window starting at $i$ and an outside configuration
     $\tau$, the map $R_{i,\tau}$ restricts an $N$-site vector to that
     length-$L$ cyclic window with the outside configuration fixed by $\tau$.
     The local term $h_{i,\mathrm{ES}}$ is the corresponding $N$-site local
-    projector, and
-    $R_{i,\tau}^{\dagger}P_L^{\mathrm{ES}}(A)R_{i,\tau}$ is the basic positive
-    summand in its cyclic-averaging formula.
+    projector.
 \end{remark}
-
-\begin{lemma}[Positivity of the Hilbert-space local summands]
-    \label{lem:euclidean_local_projector_positive}
-    \lean{MPSTensor.parentInteractionES_isPositive}
-    \lean{MPSTensor.localTermESSummand_isPositive}
-    \lean{MPSTensor.localTermESSummand_sum_isPositive}
-    \leanok
-    \uses{rem:euclidean_local_projector_ingredients}
-    The Hilbert-space local projector $P_L^{\mathrm{ES}}(A)$ is positive.
-    Consequently, every summand
-    $R_{i,\tau}^{\dagger}P_L^{\mathrm{ES}}(A)R_{i,\tau}$ is positive, and so is
-    the finite sum over $\tau$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Orthogonal projectors are positive. Conjugation by $R_{i,\tau}$ preserves
-    positivity, and finite sums of positive operators remain positive.
-\end{proof}
 
 \begin{lemma}[Cyclic averaging for the Hilbert-space local terms]
     \label{lem:local_term_es_average}
-    \lean{MPSTensor.parentHamiltonianES_eq_sum_localTermES}
-    \lean{MPSTensor.localTermES_eq_average_localTermESSummand}
+    \lean{MPSTensor.inv_smul_sum_adjoint_comp_withLpMap_cyclicRestrictₗ_apply}
+    \lean{MPSTensor.toEuclideanLin_translationInvariant_term_eq_inv_smul_sum}
     \leanok
-    \uses{rem:euclidean_local_projector_ingredients, lem:euclidean_local_projector_positive}
-    The Hilbert-space parent Hamiltonian is the sum of the Hilbert-space local
-    terms, $H_{N,\mathrm{ES}}=\sum_i h_{i,\mathrm{ES}}$, and each local term
-    admits the exact cyclic-averaging formula
+    \uses{rem:euclidean_local_projector_ingredients,def:canonical_parent_interaction_matrix}
+    Let $L\le N$ and let
+    $T$ be an operator on the $L$-site Hilbert space. For every $N$-site vector
+    $v$ and every configuration $\sigma$, the cyclic average
+    $d^{-L}\sum_{\tau}R_{i,\tau}^{\dagger}TR_{i,\tau}v$ has the coefficient of
+    $TR_{i,\sigma}v$ at the restriction of $\sigma$ to the window as its
+    coefficient at $\sigma$. Consequently, for every matrix $h$ on $L$ sites,
+    its translate $h_i$ to the cyclic window starting at $i$ on the ring of
+    $N$ sites admits the exact cyclic-averaging formula
     \begin{align}
-        h_{i,\mathrm{ES}}
+        h_i
          & =d^{-L}\sum_{\tau}
-        R_{i,\tau}^{\dagger}P_L^{\mathrm{ES}}(A)R_{i,\tau}.
+        R_{i,\tau}^{\dagger}hR_{i,\tau}.
         \label{eq:ph_cyclic_averaging}
     \end{align}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Unfolding the Hilbert-space local term and comparing it
+    Comparing the translate
     configuration-by-configuration with the cyclic restrictions gives the
     formula, where the $d^{-L}$ factor compensates for the $d^L$ choices of
     the window coordinates in the ambient configuration parameter $\tau$.
@@ -110,8 +75,8 @@
 
 \begin{lemma}[Positivity of the Hilbert-space Hamiltonian]
     \label{lem:transported_es_positive}
-    \lean{MPSTensor.localTermES_isPositive}
-    \lean{MPSTensor.parentHamiltonianES_isPositive}
+    \lean{MPSTensor.posSemidef_parentRingInteraction_term}
+    \lean{MPSTensor.posSemidef_hamiltonian_parentRingInteraction}
     \leanok
     \uses{lem:local_term_es_average}
     Each Hilbert-space local term $h_{i,\mathrm{ES}}$ is positive, hence the full
@@ -120,7 +85,8 @@
 
 \begin{proof}
     \leanok
-    By the averaging formula (\ref{eq:ph_cyclic_averaging}),
+    By the cyclic average of Lemma~\ref{lem:local_term_es_average} with
+    $T=P_L^{\mathrm{ES}}(A)$,
     $h_{i,\mathrm{ES}}$ is a non-negative scalar multiple of a finite sum of
     positive conjugates of $P_L^{\mathrm{ES}}(A)$, hence is itself positive;
     summing over $i$ yields positivity of $H_{N,\mathrm{ES}}$.
@@ -128,10 +94,10 @@
 
 \begin{lemma}[Hilbert-space local terms are symmetric projections]
     \label{lem:transported_es_local_projections}
-    \lean{MPSTensor.parentInteractionES_isSymmetricProjection}
-    \lean{MPSTensor.localTermES_isSymmetricProjection}
+    \lean{MPSTensor.isSymmetricProjection_toEuclideanLin_toMatrix'_parentInteraction}
+    \lean{MPSTensor.isSymmetricProjection_toEuclideanLin_parentRingInteraction_term}
     \leanok
-    \uses{rem:euclidean_local_projector_ingredients, lem:transported_es_positive}
+    \uses{rem:euclidean_local_projector_ingredients,lem:transported_es_positive}
     The Hilbert-space local projector $P_L^{\mathrm{ES}}(A)$ is a symmetric
     projection, and every Hilbert-space local term $h_{i,\mathrm{ES}}$ on the
     $N$-site chain is a symmetric projection.
@@ -152,9 +118,9 @@
 
 \begin{lemma}[Kernel of the Hilbert-space parent interaction]
     \label{lem:parent_interaction_es_kernel}
-    \lean{MPSTensor.parentInteractionES_apply_eq_zero_iff}
+    \lean{MPSTensor.toEuclideanLin_toMatrix'_parentInteraction_apply_eq_zero_iff}
     \leanok
-    \uses{def:ground_space_es, rem:euclidean_local_projector_ingredients}
+    \uses{def:ground_space_es,rem:euclidean_local_projector_ingredients}
     The Hilbert-space local interaction $P_L^{\mathrm{ES}}(A)$ annihilates
     exactly the Hilbert-space local ground space:
     $P_L^{\mathrm{ES}}(A)v=0$ if and only if
@@ -170,10 +136,10 @@
 
 \begin{lemma}[Local-term kernel via cyclic restrictions]
     \label{lem:local_term_es_kernel_restrictions}
-    \lean{MPSTensor.localTermES_eq_zero_iff_forall_cyclicRestrictES_mem_groundSpaceES}
-    \lean{MPSTensor.cyclicRestrictES_mem_groundSpaceES_of_localTermES_eq_zero}
+    \lean{MPSTensor.toEuclideanLin_parentRingInteraction_term_eq_zero_iff}
+    \lean{MPSTensor.withLpMap_cyclicRestrictₗ_mem_map_groundSpace_of_parentRingInteraction_term_eq_zero}
     \leanok
-    \uses{lem:parent_interaction_es_kernel, rem:euclidean_local_projector_ingredients}
+    \uses{lem:parent_interaction_es_kernel,rem:euclidean_local_projector_ingredients}
     For $L\le N$, a Hilbert-space local term $h_{i,\mathrm{ES}}$ annihilates a
     vector $v$ if and only if every restriction of $v$ to the cyclic length-$L$
     window starting at $i$, with the outside configuration fixed, lies in
@@ -190,11 +156,11 @@
 
 \begin{lemma}[End-site and cyclic coordinate identifications]
     \label{thm:adjacent_local_term_coordinate_identifications}
-    \lean{MPSTensor.restrictLast_eq_cyclicRestrictES_zero,
+    \lean{MPSTensor.restrictLast_eq_withLpMap_cyclicRestrictₗ_zero,
         MPSTensor.tailRestrictₗ_one_eq_restrictFirst,
-        MPSTensor.restrictFirst_eq_cyclicRestrictES_one}
+        MPSTensor.restrictFirst_eq_withLpMap_cyclicRestrictₗ_one}
     \leanok
-    \uses{def:restrict_last, def:restrict_first, def:tail_restrict_parent, rem:euclidean_local_projector_ingredients}
+    \uses{def:restrict_last,def:restrict_first,def:tail_restrict_parent,rem:euclidean_local_projector_ingredients}
     Let $\iota_L$ denote the coordinate identification of the $L$-site state
     space with its Hilbert-space realization, and let
     $R^{\mathrm{cyc}}_{i,\tau}$ denote cyclic restriction to the length-$L$
@@ -220,7 +186,7 @@
 
 \begin{proof}
     \leanok
-    \uses{def:restrict_last, def:restrict_first, def:tail_restrict_parent, rem:euclidean_local_projector_ingredients}
+    \uses{def:restrict_last,def:restrict_first,def:tail_restrict_parent,rem:euclidean_local_projector_ingredients}
     Expanding the restriction maps on a configuration shows that at site $0$,
     cyclic order is ordinary order and fixing the complement fixes the final
     coordinate. A one-site prefix is its unique coordinate, which gives the
@@ -231,12 +197,12 @@
 
 \begin{lemma}[Adjacent three-site kernels and excitation projections]
     \label{thm:adjacent_two_site_local_terms_open_chain}
-    \lean{MPSTensor.ker_localTermES_two_three_zero,
-        MPSTensor.ker_localTermES_two_three_one,
-        MPSTensor.openChainLeftGroundSpaceES_orthogonal_starProjection_eq_localTermES,
-        MPSTensor.openChainTailGroundSpaceES_orthogonal_starProjection_eq_localTermES}
+    \lean{MPSTensor.ker_toEuclideanLin_term_two_three_zero,
+        MPSTensor.ker_toEuclideanLin_term_two_three_one,
+        MPSTensor.openChainLeftGroundSpaceES_orthogonal_starProjection_eq_parentRingInteraction_term,
+        MPSTensor.openChainTailGroundSpaceES_orthogonal_starProjection_eq_parentRingInteraction_term}
     \leanok
-    \uses{def:open_chain_ground_subspaces_es, rem:euclidean_local_projector_ingredients}
+    \uses{def:open_chain_ground_subspaces_es,rem:euclidean_local_projector_ingredients}
     For a tensor $B$, let $h_0$ and $h_1$ be the two translated length-two parent
     interactions on the three-site Hilbert space. Then
     \begin{align}
@@ -254,7 +220,7 @@
 
 \begin{proof}
     \leanok
-    \uses{thm:mem_open_chain_left_ground_space_es, thm:mem_open_chain_tail_ground_space_es, lem:local_term_es_kernel_restrictions, lem:mem_ground_space_es, lem:transported_es_local_projections, thm:adjacent_local_term_coordinate_identifications}
+    \uses{thm:mem_open_chain_left_ground_space_es,thm:mem_open_chain_tail_ground_space_es,lem:local_term_es_kernel_restrictions,lem:mem_ground_space_es,lem:transported_es_local_projections,thm:adjacent_local_term_coordinate_identifications}
     At site $0$, fixing the final physical coordinate is the cyclic restriction
     defining $h_0$. At site $1$, fixing the one-site prefix is the first-site
     restriction and hence the cyclic restriction defining $h_1$. The kernel
@@ -266,9 +232,9 @@
 
 \begin{lemma}[Zero energy gives the cyclic local constraints]
     \label{thm:parent_hamiltonian_kernel_le_chain_ground_space}
-    \lean{MPSTensor.ker_parentHamiltonian_le_chainGroundSpace}
+    \lean{MPSTensor.ker_hamiltonian_parentRingInteraction_le_chainGroundSpace}
     \leanok
-    \uses{def:parent_hamiltonian, def:parent_hamiltonian_es, def:chain_ground_space, lem:transported_es_local_projections, lem:local_term_es_kernel_restrictions, rem:projection_geometry_rowsum_identities}
+    \uses{def:parent_hamiltonian,def:parent_hamiltonian_es,def:chain_ground_space,lem:transported_es_local_projections,lem:local_term_es_kernel_restrictions,rem:projection_geometry_rowsum_identities}
     Assume $N>0$ and $L\le N$. If a vector $\psi$ has zero energy for the
     finite periodic parent Hamiltonian, $H_N(A,L)\psi=0$, then every cyclic
     length-$L$ restriction of $\psi$ lies in the local MPS ground space.
@@ -303,9 +269,9 @@
 
 \begin{lemma}[Cyclic constraints give zero energy]
     \label{lem:chain_ground_space_le_parent_hamiltonian_kernel}
-    \lean{MPSTensor.chainGroundSpace_le_ker_parentHamiltonian}
+    \lean{MPSTensor.chainGroundSpace_le_ker_hamiltonian_parentRingInteraction}
     \leanok
-    \uses{def:parent_hamiltonian, def:chain_ground_space, thm:chain_ground_space_implies_frustration_free}
+    \uses{def:parent_hamiltonian,def:chain_ground_space,thm:chain_ground_space_implies_frustration_free}
     Assume $N>0$ and $L\le N$. Then
     $G_L^{(N)}(A)\subseteq\ker H_N(A,L)$.
 \end{lemma}
@@ -317,28 +283,18 @@
     $H_N(A,L)\psi=\sum_i h_i(A,L)\psi=0$.
 \end{proof}
 
-\begin{definition}[Hilbert-space cyclic constraint space]
-    \label{def:chain_ground_space_es}
-    \lean{MPSTensor.chainGroundSpaceES}
-    \leanok
-    \uses{def:chain_ground_space}
-    The Hilbert-space cyclic constraint space is the image of
-    $G_L^{(N)}(A)$ by the canonical $\ell^2$ identification:
-    $G_{L,\mathrm{ES}}^{(N)}(A)=e_N^{-1}G_L^{(N)}(A)$.
-\end{definition}
-
 \begin{lemma}[The finite-volume kernel is the cyclic constraint space]
     \label{thm:parent_hamiltonian_kernel_eq_chain_ground_space}
-    \lean{MPSTensor.ker_parentHamiltonian_eq_chainGroundSpace}
-    \lean{MPSTensor.parentHamiltonianGroundSpaceES_eq_chainGroundSpaceES}
+    \lean{MPSTensor.ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace}
+    \lean{MPSTensor.groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace}
+    \lean{MPSTensor.zeroSpace_parentRingInteraction_eq_map_chainGroundSpace}
     \leanok
-    \uses{def:parent_hamiltonian, def:parent_hamiltonian_es, def:chain_ground_space, thm:parent_hamiltonian_kernel_le_chain_ground_space, lem:chain_ground_space_le_parent_hamiltonian_kernel, def:chain_ground_space_es}
+    \uses{def:parent_hamiltonian,def:parent_hamiltonian_es,def:chain_ground_space,thm:parent_hamiltonian_kernel_le_chain_ground_space,lem:chain_ground_space_le_parent_hamiltonian_kernel}
     Assume $N>0$ and $L\le N$. Then
     $\ker H_N(A,L)=G_L^{(N)}(A)$. Equivalently, after the canonical
-    Hilbert-space identification,
-    $\mathcal K_N^{\mathrm{ES}}(A,L)=e_N^{-1}G_L^{(N)}(A)$, where
-    $\mathcal K_N^{\mathrm{ES}}(A,L)$ is the zero-energy space of
-    $H_{N,L}^{\mathrm{ES}}(A)$.
+    Hilbert-space identification $e_N$, the ground space at energy $0$ of the
+    parent Hamiltonian on the ring is $e_N^{-1}G_L^{(N)}(A)$, and so is the
+    space of vectors annihilated by every translated parent interaction.
 \end{lemma}
 
 \begin{proof}
@@ -353,11 +309,11 @@
 
 \begin{lemma}[Intersection property for two adjacent local kernels]
     \label{thm:adjacent_local_kernels_ground_space_es}
-    \lean{MPSTensor.mem_groundSpaceES_succ_of_adjacent_localTermES_eq_zero}
-    \lean{MPSTensor.adjacent_localTermES_eq_zero_of_mem_groundSpaceES_succ}
-    \lean{MPSTensor.adjacent_localTermES_eq_zero_iff_mem_groundSpaceES_succ}
+    \lean{MPSTensor.mem_map_groundSpace_succ_of_parentRingInteraction_term_zero_one_eq_zero}
+    \lean{MPSTensor.parentRingInteraction_term_zero_one_eq_zero_of_mem_map_groundSpace_succ}
+    \lean{MPSTensor.parentRingInteraction_term_zero_one_eq_zero_iff_mem_map_groundSpace_succ}
     \leanok
-    \uses{thm:ground_space_intersection, lem:local_term_es_kernel_restrictions, lem:mem_ground_space_es}
+    \uses{thm:ground_space_intersection,lem:local_term_es_kernel_restrictions,lem:mem_ground_space_es}
     If $A$ is injective and $L\ge2$, then on an $(L+1)$-site chain the kernels
     of the two adjacent Hilbert-space $L$-site local terms have common kernel
     equal to the Hilbert-space $(L+1)$-site MPS ground space:
@@ -370,7 +326,7 @@
 
 \begin{proof}
     \leanok
-    \uses{thm:ground_space_intersection, lem:local_term_es_kernel_restrictions, lem:mem_ground_space_es}
+    \uses{thm:ground_space_intersection,lem:local_term_es_kernel_restrictions,lem:mem_ground_space_es}
     Lemma~\ref{lem:local_term_es_kernel_restrictions} translates the two local
     kernel assumptions into the left and right $L$-site ground conditions. The
     open-chain intersection property,
@@ -384,11 +340,10 @@
     \label{lem:transported_es_nonoverlap_positive}
     \lean{MPSTensor.CyclicWindowsDisjoint}
     \lean{MPSTensor.CyclicWindowsDisjoint.symm}
-    \lean{MPSTensor.localTerm_commute_of_cyclic_windows_disjoint}
-    \lean{MPSTensor.localTermES_commute_of_cyclic_windows_disjoint}
-    \lean{MPSTensor.localTermES_re_inner_nonneg_of_cyclic_windows_disjoint}
+    \lean{MPSTensor.commute_parentRingInteraction_term_of_cyclic_windows_disjoint}
+    \lean{MPSTensor.re_inner_parentRingInteraction_term_nonneg_of_cyclic_windows_disjoint}
     \leanok
-    \uses{lem:transported_es_local_projections, rem:projection_geometry_rowsum_identities}
+    \uses{lem:transported_es_local_projections,rem:projection_geometry_rowsum_identities}
     Let $L\le N$ and let $h_{i,\mathrm{ES}},h_{j,\mathrm{ES}}$ be
     Hilbert-space local terms whose cyclic $L$-windows are site-disjoint: no
     site of the periodic chain has cyclic offset $<L$ from both $i$ and $j$.
@@ -402,7 +357,7 @@
 
 \begin{proof}
     \leanok
-    \uses{lem:transported_es_local_projections, rem:projection_geometry_rowsum_identities}
+    \uses{lem:transported_es_local_projections,rem:projection_geometry_rowsum_identities}
     In coordinates, $h_{i,\mathrm{ES}}$ applies $P_L^{\mathrm{ES}}(A)$ only to
     the $i$-window variables and leaves the complementary variables fixed. Site
     disjointness gives two replacement identities: replacing the $i$-window
@@ -449,12 +404,12 @@
 
 \begin{lemma}[Parent-Hamiltonian quadratic-form reduction]
     \label{lem:parent_hamiltonian_es_quadratic_reduction}
-    \lean{MPSTensor.parentHamiltonianES_norm_bound_of_quadratic_form}
-    \lean{MPSTensor.parentHamiltonianES_gap_bound_of_quadratic_form}
+    \lean{MPSTensor.hamiltonian_parentRingInteraction_gap_of_quadratic_form}
+    \lean{MPSTensor.hamiltonian_parentRingInteraction_gap_bound_of_quadratic_form}
     \leanok
-    \uses{lem:transported_es_positive, thm:parent_ground_space_es_kernel, lem:quadratic_form_to_norm_bound}
+    \uses{lem:transported_es_positive,thm:parent_ring_ground_space_kernel,lem:quadratic_form_to_norm_bound}
     Let $H_{N,L}^{\mathrm{ES}}(A)$ be the Hilbert-space representative of the
-    parent Hamiltonian. If a constant $\gamma>0$ satisfies the uniform
+    parent Hamiltonian. If a constant $\gamma>0$ satisfies the
     quadratic-form estimate
     \begin{align}
         \gamma\re\langle H_{N,L}^{\mathrm{ES}}(A)v,v\rangle
@@ -463,19 +418,20 @@
         H_{N,L}^{\mathrm{ES}}(A)v\rangle
         \label{eq:ph_uniform_quadratic_form}
     \end{align}
-    for every $N\ge2L$ and every vector $v$, then
-    $\gamma\|v\|\le\|H_{N,L}^{\mathrm{ES}}(A)v\|$ for every
-    $v\in(\mathcal G_{N,L}^{\mathrm{ES}}(A))^\perp$. In particular, with
-    $L>1$ and $\gamma=1/(4L)$, the explicit gap-bound conclusion follows once
-    this same quadratic-form estimate (\ref{eq:ph_uniform_quadratic_form}) is
-    given.
+    for every vector $v$ at one chain length $N\geq1$, then every nonzero
+    eigenvalue of $H_{N,L}^{\mathrm{ES}}(A)$ is at least $\gamma$. In
+    particular, if $L>1$ and the estimate
+    (\ref{eq:ph_uniform_quadratic_form}) holds with $\gamma=1/(4L)$ for
+    every $N\ge2L$ and every vector $v$, then $1/(4L)>0$ and every nonzero
+    eigenvalue of $H_{N,L}^{\mathrm{ES}}(A)$ is at least $1/(4L)$ for every
+    $N\ge2L$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     The Hilbert-space Hamiltonian is positive by
     Lemma~\ref{lem:transported_es_positive}, and its Hilbert-space ground
-    space is its kernel by Lemma~\ref{thm:parent_ground_space_es_kernel}.
+    space is its kernel by Lemma~\ref{thm:parent_ring_ground_space_kernel}.
     Therefore the abstract spectral-theorem conversion of
     Lemma~\ref{lem:quadratic_form_to_norm_bound} applies directly. The
     explicit constant is positive because $L>1$ implies $4L>0$.
@@ -546,7 +502,7 @@
     \label{lem:two_projection_friedrichs_product}
     \lean{Submodule.norm_starProjection_starProjection_le_of_friedrichs_bound}
     \leanok
-    \uses{def:friedrichs_overlap_bound, lem:two_projection_friedrichs_compression}
+    \uses{def:friedrichs_overlap_bound,lem:two_projection_friedrichs_compression}
     Let $P_U$ and $P_V$ be the orthogonal projections onto $U$ and $V$. If the
     Friedrichs overlap of $U$ and $V$ is at most $\eta$, where $\eta\ge0$, then
     every $v\in(U\cap V)^\perp$ satisfies
@@ -567,7 +523,7 @@
     \label{lem:two_projection_friedrichs_directional}
     \lean{Submodule.norm_starProjection_starProjection_le_of_friedrichs_bound_of_mem}
     \leanok
-    \uses{def:friedrichs_overlap_bound, lem:two_projection_friedrichs_product}
+    \uses{def:friedrichs_overlap_bound,lem:two_projection_friedrichs_product}
     Under the hypotheses of
     Lemma~\ref{lem:two_projection_friedrichs_product}, every
     $v\in U\cap(U\cap V)^\perp$ satisfies
@@ -588,7 +544,7 @@
     \label{lem:two_projection_kernel_complement_compression}
     \lean{Submodule.norm_starProjection_orthogonal_comp_le_of_friedrichs_bound}
     \leanok
-    \uses{def:friedrichs_overlap_bound, lem:two_projection_friedrichs_directional}
+    \uses{def:friedrichs_overlap_bound,lem:two_projection_friedrichs_directional}
     Let $P$ and $Q$ be the orthogonal projections onto $K^\perp$ and
     $L^\perp$. If the Friedrichs overlap of these two ranges is at most
     $\eta\ge0$, then every
@@ -756,7 +712,7 @@
     \lean{ProjectionGeometry.quadraticForm_sum_projections_of_finite_overlap_norm_bound_of_le}
     \lean{ProjectionGeometry.quadraticForm_sum_projections_of_finite_overlap_norm_bound_of_lt}
     \leanok
-    \uses{lem:finite_overlap_projection_rowsum_reduction, rem:projection_geometry_rowsum_identities}
+    \uses{lem:finite_overlap_projection_rowsum_reduction,rem:projection_geometry_rowsum_identities}
     Let $P_i$ be a finite family of symmetric projections and let
     $\gamma\le1$. Suppose an interaction predicate has at most $m>0$
     off-diagonal neighbours in each row, noninteracting ordered cross terms are
@@ -774,7 +730,7 @@
 
 \begin{proof}
     \leanok
-    \uses{lem:finite_overlap_projection_rowsum_reduction, rem:projection_geometry_rowsum_identities}
+    \uses{lem:finite_overlap_projection_rowsum_reduction,rem:projection_geometry_rowsum_identities}
     The Cauchy--Schwarz inequality and symmetric idempotence turn the
     norm-compression estimate into
     $\re\langle P_i v,P_jv\rangle

@@ -43,11 +43,11 @@ $\mu^A_j,\mu^B_k\in\C$. Their assembled MPVs at length $N$ are
 These expressions are written
 $V^{(N)}(\mathtt{toTensorFromBlocks} \mu\,A)$ in the
 formalization.\footnote{%
-    \leanid{MPSTensor.toTensorFromBlocks};
+    \leanid{MPTensor.toTensorFromBlocks};
     \leanid{MPSTensor.mpv_toTensorFromBlocks_eq_sum}.}
 The cross-overlap
 $\braket{V^{(N)}(A_j)}{V^{(N)}(B_k)}$ is
-\leanid{MPSTensor.mpvOverlap}.
+\leanid{MPTensor.mpvOverlap}.
 
 \emph{Eventual proportionality} of the assembled families means that there is
 a scalar sequence $c_N$, nonzero cofinally, such that
@@ -58,7 +58,7 @@ a scalar sequence $c_N$, nonzero cofinally, such that
     \label{eq:nondominant_eventual_proportionality}
 \end{align}
 This condition is formalized as
-\leanid{MPSTensor.EventuallyNonzeroProportionalMPV₂}.
+\leanid{MPTensor.EventuallyNonzeroProportionalMPV₂}.
 
 The retired one-copy normal-canonical BNT route carried a single weight
 $\mu_k$ per sector with the strict ordering
@@ -69,8 +69,8 @@ $\mu_k$ per sector with the strict ordering
 \end{align}
 Together with the dominant normalization $|\mu_1|=1$, this ordering made every
 sub-dominant block have modulus strictly less than $1$. These fields are not
-part of the current \leanid{MPSTensor.IsNormalCanonicalFormBNT} predicate, which allows
-equal-modulus blocks. The discussion below concerns the deleted strict-modulus
+part of the former \texttt{MPSTensor.IsNormalCanonicalFormBNT} predicate (now
+deleted), which allowed equal-modulus blocks. The discussion below concerns the deleted strict-modulus
 variant. Definition~4.2 and lines~1864--1884 of
 Ref.~\cite{Cirac2021Matrix} state the source structure using repeated copies
 and raw weights $\mu_{j,q}$ with sector multiplicities $r_j\geq 1$. The current
@@ -103,7 +103,7 @@ not establish linear independence of the full combined family.
 The historical target was the following statement for arbitrary
 $k_0:\mathrm{Fin}\,r_B$: given the one-copy normal-canonical BNT hypotheses on
 both $\mu^A,A$ and $\mu^B,B$,
-\leanid{MPSTensor.EventuallyNonzeroProportionalMPV₂} between the
+\leanid{MPTensor.EventuallyNonzeroProportionalMPV₂} between the
 assembled tensors, and the hypothesis
 \begin{align}
     \braket{V^{(N)}(A_j)}{V^{(N)}(B_{k_0})}
@@ -115,7 +115,7 @@ derive a contradiction. The old one-copy fixed-block declarations for this
 target have been retired. The corrected \path{TNLean/MPS/FundamentalTheorem/SectorBNT} proportional
 matching theorem keeps the raw coefficients of \leanid{MPSTensor.SectorDecomposition}
 visible and uses the API lemmas in
-\doclink{TNLean/MPS/FundamentalTheorem/SectorBNT/Api}. It does not require a
+\doclink{TNLean/MPS/CanonicalForm/BNT/SectorOverlap}. It does not require a
 separate universally quantified fixed-block projection theorem.
 
 \section{Where the per-block projection fails for non-dominant
@@ -153,7 +153,7 @@ with (\ref{eq:nondominant_fixed_block_cross_decay}), this gives
 \end{align}
 
 For the right-hand side, the surviving cross-overlap decay statement
-\leanid{MPSTensor.IsBNTCanonicalForm.cross_overlap_basis_tendsto_zero}
+\leanid{MPSTensor.IsLeftCanonicalBNTPresentation.cross_overlap_basis_tendsto_zero}
 gives
 $\braket{V^{(N)}(B_k)}{V^{(N)}(B_{k_0})}\to 0$ for $k\ne k_0$, while the
 diagonal block has a nonzero limiting coefficient. Thus, for some
@@ -239,7 +239,7 @@ restricted family. The selected coefficient is forced to vanish eventually,
 contradicting
 \leanid{MPSTensor.SectorDecomposition.coeff_not_eventually_zero}. The
 unrestricted lemma
-\leanid{MPSTensor.IsBNTCanonicalForm.combined_family_eventually_li} is the
+\leanid{MPSTensor.IsLeftCanonicalBNTPresentation.combined_family_eventually_li} is the
 full-family special case of the same repair. This coefficient-comparison
 argument proves the current active-sector matching theorem without using the
 retired per-block projection.

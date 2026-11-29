@@ -3,10 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Algebra.ComplexSqrt
-import TNLean.MPS.RFP.Defs
-import TNLean.MPS.Symmetry.Defs
-import TNLean.MPS.Examples.GHZ
+import QICLean.Analysis.Real.ComplexSqrt
+import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+import TNLean.MPS.Examples.GHZ.GHZ
 
 /-!
 # Even-parity (Z₂ group-algebra) MPS tensor
@@ -35,6 +35,8 @@ lies in a non-trivial SPT phase.
 * `evenParity_not_isInjective` : the tensor is not injective
 * `evenParity_isOnSiteSymmetric_Z2` : the tensor is on-site symmetric under Z₂
 -/
+
+open MPTensor
 
 open scoped Matrix BigOperators
 open Matrix Finset MPSTensor
@@ -115,8 +117,9 @@ noncomputable def evenParityZ2Action :
   toFun g := if Multiplicative.toAdd g = 0 then 1 else pauliZ
   map_one' := by simp [toAdd_one]
   map_mul' a b := by
-    rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl <;>
-      simp [toAdd_ofAdd, zmod2_one_add_one, pauliZ_sq]
+    rcases Multiplicative.zmod2_cases a with rfl | rfl <;>
+      rcases Multiplicative.zmod2_cases b with rfl | rfl <;>
+      simp [toAdd_ofAdd, ZMod.zmod2_one_add_one, pauliZ_sq]
 
 /-- σz as an element of GL(2,ℂ). -/
 private noncomputable def pauliZGL : GL (Fin 2) ℂ :=
@@ -168,7 +171,7 @@ on the physical index by flipping the relative phase of `A¹`. -/
 theorem evenParity_isOnSiteSymmetric_Z2 :
     IsOnSiteSymmetric evenParityTensor evenParityZ2Action := by
   intro g
-  rcases zmod2_cases g with rfl | rfl
+  rcases Multiplicative.zmod2_cases g with rfl | rfl
   · rw [twistedTensor_one]; exact fun _ _ => rfl
   · exact evenParity_gaugeEquiv_twisted.sameMPV
 

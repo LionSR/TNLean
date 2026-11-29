@@ -22,6 +22,8 @@ unit-modulus phase.
 \end{lemma}
 \begin{proof}
     \leanok
+    This is~\cite[``Uniqueness of nonzero weights from tail power
+        sums'']{QICLean2026Blueprint}.
     List the distinct entries of the two multisets as
     $z_0,\ldots,z_{r-1}$, and let $b_j$ be the difference of their
     multiplicities. For a threshold $N_0$ and each $0\leq i<r$,
@@ -107,8 +109,7 @@ unit-modulus phase.
 \end{center}
 \begin{proof}
     \leanok
-    \uses{thm:irred_decomp,thm:periodic_overlap_dichotomy,
-        thm:periodic_basis_eventually_li,thm:asym_tail_weights}
+    \uses{thm:irred_decomp,thm:periodic_overlap_dichotomy,thm:periodic_basis_eventually_li,thm:asym_tail_weights}
     By the irreducible decomposition of Lemma~\ref{thm:irred_decomp}
     \cite{DeLasCuevas2017Irreducible}, normalizing each nonzero irreducible
     factor to a periodic tensor and grouping factors whose periodic vectors

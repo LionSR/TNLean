@@ -10,27 +10,26 @@ Commands
 --------
 ``early``   Build the changed production modules with ``lake --fail-fast build``
             before the full library build, so a failure surfaces quickly.
-            If any changed source is not confidently import-only, defer
-            import-only aggregators to the mandatory full library build.
-``focused`` Check the PR's directly changed sources and regression scripts
-            before the full build. Select against the explicit feature head's
-            merge base, but build and elaborate the actual (possibly merged)
-            checkout. Failures remain failures while independent targets are
-            still diagnosed.
-``strict``  After the full build, elaborate with warnings as errors
+``focused`` Check the PR's directly changed sources before the full build.
+            Select against the explicit feature head's merge base, but build
+            and elaborate the actual (possibly merged) checkout. Failures
+            remain failures while independent targets are still diagnosed.
+            With ``--budget``
+            the step is a shortcut like ``early``: once the budget is spent
+            (a cold dependency cache, a change near the bottom of the import
+            graph) the remaining targets are left, with a warning, to the
+            mandatory full build and post-build strict checks.
+``strict``  After the full build, elaborate every changed production source
+            file with warnings as errors.
 
-            * every changed production source file, and
-            * every standalone regression ``scripts/*_regression.lean`` that
-              is changed or whose repository import closure contains a
-              changed module (or a module the change deleted or renamed).
+``early`` and ``focused`` skip the aggregators written by
+``scripts/generate_import_aggregators.py``: building one builds its whole
+directory, which the full build does anyway. ``strict`` checks them too.
 
 Pull-request merge checkouts use their actual base parent after verifying the
 second parent matches the event's PR head. Pushes use the previous head as the base.
-When a dependency pin, the
-toolchain, this script or the workflow changes, ``strict`` checks every test
-file; early selection still applies, and all changed sources remain strict.
-Without a base revision (manual dispatch, an unfetchable base) ``strict``
-checks every test file and ``early`` does nothing; the full build covers it.
+Without a base revision (manual dispatch, an unfetchable base) ``strict`` and
+``early`` do nothing; the full build covers the library.
 """
 
 from __future__ import annotations
@@ -38,7 +37,6 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import os
-import re
 import signal
 import subprocess
 import sys
@@ -46,7 +44,7 @@ import threading
 import time
 from pathlib import Path
 
-from lean_import_syntax import pure_import_modules
+from generate_import_aggregators import GENERATED_MARKER
 
 LEAN_FLAGS = [
     "-DautoImplicit=false",
@@ -57,26 +55,10 @@ LEAN_FLAGS = [
     "-DwarningAsError=true",
 ]
 
-# A change to any of these can affect every test, so check all of them.
-FULL_RUN_PATHS = (
-    "lake-manifest.json",
-    "lakefile.lean",
-    "lakefile.toml",
-    "lean-toolchain",
-    "scripts/ci_lean_checks.py",
-    ".github/workflows/pr-ci.yml",
-)
-
 # Keep aligned with EXCLUDED_TOP_LEVEL_DIRECTORIES in
 # scripts/generate_import_aggregators.py; pr-ci.yml builds changed archive
 # modules separately.
 EXCLUDED_PREFIXES = ("TNLean/Archive/",)
-
-# Standalone regression files, the only test files; they are not modules of
-# any Lake library.
-REGRESSION_RE = re.compile(r"scripts/[^/]+_regression\.lean")
-
-IMPORT_RE = re.compile(r"^(?:(?:public|private|meta)\s+)*import\s+(.+?)\s*$")
 
 
 def module_of(path: str) -> str:
@@ -91,84 +73,13 @@ def is_production(path: str) -> bool:
     )
 
 
-def is_test(path: str) -> bool:
-    return REGRESSION_RE.fullmatch(path) is not None
-
-
-def is_internal(module: str) -> bool:
-    return module == "TNLean" or module.startswith("TNLean.")
-
-
-def parse_imports(text: str) -> list[str]:
-    """Return the modules imported by the header of a Lean file."""
-    imports: list[str] = []
-    in_block_comment = 0
-    for raw in text.splitlines():
-        line = raw.strip()
-        if in_block_comment:
-            in_block_comment += line.count("/-") - line.count("-/")
-            continue
-        if line.startswith("/-!"):
-            break  # the module docstring follows the import header
-        if line.startswith("/-"):
-            in_block_comment = line.count("/-") - line.count("-/")
-            continue
-        if not line or line.startswith("--"):
-            continue
-        if line == "module" or line.startswith("prelude"):
-            continue
-        match = IMPORT_RE.match(line)
-        if not match:
-            break
-        imports.extend(match.group(1).split("--")[0].split())
-    return imports
-
-
-def lean_files(root: Path) -> list[str]:
-    files = []
-    library = root / "TNLean"
-    if library.is_dir():
-        files.extend(str(p.relative_to(root)) for p in library.rglob("*.lean"))
-    if (root / "TNLean.lean").is_file():
-        files.append("TNLean.lean")
-    scripts = root / "scripts"
-    if scripts.is_dir():
-        files.extend(str(p.relative_to(root)) for p in scripts.glob("*_regression.lean"))
-    return sorted(files)
-
-
-def import_graph(root: Path, files: list[str]) -> dict[str, set[str]]:
-    """Map each repository file's module to the repository modules it imports.
-
-    Imports of repository-internal modules are kept even when the module no
-    longer exists, so deleting or renaming a module marks its importers."""
-    modules = {module_of(f) for f in files}
-    graph: dict[str, set[str]] = {}
-    for f in files:
-        text = (root / f).read_text(encoding="utf-8", errors="replace")
-        graph[module_of(f)] = {m for m in parse_imports(text)
-                               if m in modules or is_internal(m)}
-    return graph
-
-
-def closure(graph: dict[str, set[str]], start: str) -> set[str]:
-    seen: set[str] = set()
-    stack = [start]
-    while stack:
-        m = stack.pop()
-        for d in graph.get(m, ()):
-            if d not in seen:
-                seen.add(d)
-                stack.append(d)
-    return seen
-
-
 def selection_base(base: str | None, pr_head: str | None) -> str | None:
     """Use the tested merge's base parent, not a possibly stale event base.
 
     GitHub's pull-request checkout has the base as its first parent and the
     PR head as its second. Verify that shape before narrowing the selection;
-    unknown/shallow/mismatched checkouts must retain the full-suite fallback.
+    unknown/shallow/mismatched checkouts fall back to no base, leaving the
+    changed sources to the full build.
     Push and local invocations without a PR head keep their explicit base.
     """
     if not pr_head:
@@ -188,7 +99,7 @@ def selection_base(base: str | None, pr_head: str | None) -> str | None:
             print(f"Selecting changes against tested PR merge base parent {parent}.",
                   file=sys.stderr)
             return parent
-    print("::warning::Cannot verify the PR merge parents; checking every test.",
+    print("::warning::Cannot verify the PR merge parents; no changed source is selected.",
           file=sys.stderr)
     return None
 
@@ -203,55 +114,39 @@ def changed_paths(base: str | None) -> list[str] | None:
     ).stdout.split("\0") if p]
 
 
-def early_modules(root: Path, sources: list[str]) -> list[str]:
-    """Prefer substantive sources; retain every target if all are import-only."""
-    substantive = []
-    for path in sources:
-        try:
-            text = (root / path).read_text(encoding="utf-8")
-        except (OSError, UnicodeError):
-            # An unreadable source is never safe to defer as import-only.
-            substantive.append(path)
-            continue
-        imports, error = pure_import_modules(text)
-        if error is not None or not imports:
-            substantive.append(path)
-    return [module_of(path) for path in substantive or sources]
+def is_generated_aggregator(root: Path, path: str) -> bool:
+    """Whether `path` carries the import-aggregator generator's marker."""
+    try:
+        with open(root / path, encoding="utf-8", errors="replace") as source:
+            return GENERATED_MARKER in source.read(1024)
+    except OSError:
+        return False
 
 
-def select(root: Path, base: str | None) -> tuple[list[str], list[str], list[str]]:
-    """Return (early modules, strict source files, test files)."""
-    files = lean_files(root)
-    tests = [f for f in files if is_test(f)]
-    changed = changed_paths(base)
-    # All changed production files remain strict sources, including import-only
-    # aggregators deferred from the early shortcut to the full library build.
-    changed_lean = [p for p in changed or [] if p.endswith(".lean")]
-    existing = set(files)
-    sources = sorted(p for p in changed_lean if is_production(p) and p in existing)
-    early = early_modules(root, sources)
-    if changed is None or any(p in FULL_RUN_PATHS for p in changed):
-        selected_tests = set(tests)
-    else:
-        graph = import_graph(root, files)
-        changed_modules = {module_of(p) for p in changed_lean}
-        selected_tests = {
-            t for t in tests
-            if t in changed_lean or closure(graph, module_of(t)) & changed_modules
-        }
-    return early, sources, sorted(selected_tests)
+def without_aggregators(root: Path, sources: list[str]) -> list[str]:
+    return [path for path in sources if not is_generated_aggregator(root, path)]
 
 
-def select_focused(
-    root: Path, base: str | None, head: str | None
-) -> tuple[list[str], list[str], dict[str, set[str]]]:
+def changed_sources(root: Path, base: str | None) -> list[str]:
+    """Changed production source files present in the checkout."""
+    return sorted(p for p in changed_paths(base) or []
+                  if is_production(p) and os.path.lexists(root / p))
+
+
+def select(root: Path, base: str | None) -> tuple[list[str], list[str]]:
+    """Return (early modules, strict source files)."""
+    sources = changed_sources(root, base)
+    return [module_of(path) for path in without_aggregators(root, sources)], sources
+
+
+def select_focused(root: Path, base: str | None, head: str | None) -> list[str]:
     """Select direct PR edits, without attributing synthetic-merge edits to the PR.
 
     Deleted files absent from the checkout have no elaboration target; a merge
     resolution that restores one is checked. Renamed destinations are additions.
     A file present in the feature head may not silently disappear from the checkout
     being tested. Dependencies use that checkout, not the feature head's older
-    contents. The full selector above is intentionally unchanged.
+    contents.
     """
     if not base or not head:
         raise ValueError("focused checks require both --base and --head")
@@ -267,19 +162,15 @@ def select_focused(
     changed = [p for p in git("diff", "--name-only", "--no-renames", "-z",
                              "--diff-filter=ACDMT", fork, head_commit, "--").split("\0") if p]
     head_files = set(git("ls-tree", "-r", "--name-only", "-z", head_commit).split("\0"))
-    files = lean_files(root)
-    existing = set(files)
-    direct = {p for p in changed if is_production(p) or is_test(p)}
+    direct = {p for p in changed if is_production(p)}
+    existing = {p for p in direct if os.path.lexists(root / p)}
     missing = sorted((direct & head_files) - existing)
     if missing:
         raise ValueError("changed PR targets missing from the checkout: " + ", ".join(missing))
-    sources = sorted(p for p in direct & existing if is_production(p))
-    tests = sorted(p for p in direct & existing if is_test(p))
-    graph = import_graph(root, files)
+    sources = without_aggregators(root, sorted(existing))
     print(f"Focused PR range: {fork}..{head_commit}; elaborating checkout HEAD.", flush=True)
-    print(f"Focused selection: {len(sources)} direct source(s), "
-          f"{len(tests)} direct regression script(s).", flush=True)
-    return sources, tests, graph
+    print(f"Focused selection: {len(sources)} direct source(s).", flush=True)
+    return sources
 
 
 def run_lean(path: str, timeout: int) -> tuple[str, int, str]:
@@ -324,12 +215,10 @@ def _stop_group(proc: subprocess.Popen, grace: int = 30) -> None:
     proc.wait()
 
 
-def early_build(modules: list[str], log_path: Path | None, budget: int) -> int:
-    """Fail-fast `lake build` of `modules`. The early build is only a shortcut,
-    since the root build compiles the same modules, so when it exceeds `budget`
-    seconds (for example behind a cold dependency cache) it is stopped with a
-    warning instead of failing the job."""
-    deadline = time.monotonic() + budget if budget else None
+def build_until(modules: list[str], log_path: Path | None, budget: float | None) -> int | None:
+    """Fail-fast `lake build` of `modules`: its exit code, or `None` when it
+    was stopped because it ran for `budget` seconds (`None` means no limit)."""
+    deadline = time.monotonic() + budget if budget is not None else None
     proc = subprocess.Popen(["lake", "--fail-fast", "build", *modules],
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                             start_new_session=True)
@@ -358,6 +247,15 @@ def early_build(modules: list[str], log_path: Path | None, budget: int) -> int:
             # A descendant that outlived `lake` would keep the pipe open.
             _signal_group(proc.pid, signal.SIGKILL)
             reader.join(timeout=60)
+    return code
+
+
+def early_build(modules: list[str], log_path: Path | None, budget: int) -> int:
+    """Fail-fast `lake build` of `modules`. The early build is only a shortcut,
+    since the root build compiles the same modules, so when it exceeds `budget`
+    seconds (for example behind a cold dependency cache) it is stopped with a
+    warning instead of failing the job. Zero means no limit."""
+    code = build_until(modules, log_path, budget or None)
     if code is None:
         print(f"::warning::Early build stopped after {budget}s; "
               "the root build compiles the remaining modules.", flush=True)
@@ -366,27 +264,60 @@ def early_build(modules: list[str], log_path: Path | None, budget: int) -> int:
 
 
 def focused_checks(
-    sources: list[str], tests: list[str], graph: dict[str, set[str]],
-    jobs: int, timeout: int, log_path: Path | None,
+    sources: list[str], jobs: int, timeout: int, log_path: Path | None, budget: int = 0,
 ) -> int:
     """Prepare the targets, then use the ordinary strict runner.
 
-    Preparation has no success-on-timeout shortcut: the surrounding CI step's
-    timeout is the upper bound. A failed preparation blocks its strict check,
-    not independent targets, and always makes the final result nonzero.
+    A failed preparation blocks its strict check, not independent targets, and
+    always makes the final result nonzero. Without a `budget` the surrounding
+    CI step's timeout is the only bound. With one, the step is a shortcut:
+    targets not prepared or not checked within `budget` seconds are left, with
+    a warning, to the root build and the post-build strict checks, which
+    remain mandatory. Failures found before the budget is spent still fail.
     """
     failed: list[str] = []
+    deferred: list[str] = []
     prepared: dict[str, bool] = {}
+    unprepared: set[str] = set()
+    deadline = time.monotonic() + budget if budget else None
+
+    def expired() -> bool:
+        return deadline is not None and time.monotonic() >= deadline
+
+    def build(modules: list[str]) -> int | None:
+        """Exit code of the dependency build, or `None` if the budget ended it."""
+        if deadline is None:
+            # Zero disables the early shortcut's warning-and-success budget.
+            return early_build(modules, log_path, 0)
+        left = deadline - time.monotonic()
+        return build_until(modules, log_path, left) if left > 0 else None
 
     def prepare(module: str) -> bool:
+        if module in unprepared:
+            return False
         if module not in prepared:
             print(f"Preparing focused target: {module}", flush=True)
-            # Zero disables the early shortcut's warning-and-success budget.
-            code = early_build([module], log_path, 0)
+            code = build([module])
+            if code is None:
+                unprepared.add(module)
+                return False
             prepared[module] = code == 0
             if code != 0:
                 failed.append(f"{module}: dependency build exited {code}")
         return prepared[module]
+
+    def check(paths: list[str]) -> list[str]:
+        if deadline is None:
+            return run_batch(paths, jobs, timeout)
+        # One batch per `jobs` files, so that the budget is consulted at most
+        # one per-file timeout late.
+        out: list[str] = []
+        for start in range(0, len(paths), max(1, jobs)):
+            if expired():
+                deferred.extend(paths[start:])
+                break
+            out += run_batch(paths[start:start + max(1, jobs)], jobs, timeout)
+        return out
 
     # One `lake build` for every changed module: each separate invocation
     # re-traverses the whole dependency graph, which for a change touching
@@ -394,33 +325,33 @@ def focused_checks(
     # back to one build per module, so that each failure is attributed to its
     # own source and independent sources are still checked.
     source_modules = sorted({module_of(source) for source in sources})
+    joint_failure: int | None = None
     if len(source_modules) > 1:
         print(f"Preparing {len(source_modules)} focused targets together", flush=True)
-        if early_build(source_modules, log_path, 0) == 0:
+        code = build(source_modules)
+        if code == 0:
             prepared.update(dict.fromkeys(source_modules, True))
-    ready_sources = [source for source in sources if prepare(module_of(source))]
-    if ready_sources:
-        failed += run_batch(ready_sources, jobs, timeout)
-
-    ready: list[str] = []
-    for test in tests:
-        module = module_of(test)
-        required = closure(graph, module)
-        missing = required - graph.keys()
-        blocked = bool(missing or any(prepared.get(m) is False for m in required))
-        if not blocked:
-            # Build every immediate import, including a root module if the
-            # regression script actually imports one; no allowlist.
-            outcomes = [prepare(m) for m in sorted(graph.get(module, set()))]
-            blocked = not all(outcomes)
-        if blocked:
-            failed.append(f"{test}: blocked by missing or failed dependencies")
+        elif code is None:
+            unprepared.update(source_modules)
         else:
-            ready.append(test)
-    failed += run_batch(ready, jobs, timeout)
+            joint_failure = code
+    ready_sources = [source for source in sources if prepare(module_of(source))]
+    if joint_failure is not None and unprepared and not failed:
+        # The budget ended before the fallback reached the failing module; the
+        # failure was observed all the same.
+        failed.append(f"joint dependency build exited {joint_failure}; the budget ended "
+                      "before the failing module was identified")
+    deferred += [source for source in sources if module_of(source) in unprepared]
+    if ready_sources:
+        failed += check(ready_sources)
     if failed:
         print("Focused checks failed:", *failed, sep="\n  ", flush=True)
         return 1
+    if deferred:
+        print(f"::warning::Focused checks stopped at their {budget}s budget; the root build "
+              f"and the post-build strict checks cover the remaining {len(deferred)} "
+              "target(s).", flush=True)
+        return 0
     print("All focused checks passed.", flush=True)
     return 0
 
@@ -429,7 +360,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("command", choices=["early", "strict", "list", "focused"])
     parser.add_argument("--base", default=os.environ.get("BASE_SHA") or None,
-                        help="base revision; omit to check every test")
+                        help="base revision; omit to select no changed source")
     parser.add_argument("--head", default=os.environ.get("PR_HEAD_SHA") or None,
                         help="focused: explicit PR feature head contained in checkout HEAD")
     parser.add_argument("--pr-head", default=os.environ.get("PR_HEAD_SHA") or None,
@@ -440,28 +371,27 @@ def main(argv: list[str] | None = None) -> int:
                         help="seconds allowed for each file")
     parser.add_argument("--log", type=Path, help="append early-build output here")
     parser.add_argument("--budget", type=int, default=0,
-                        help="early: stop after this many seconds and leave the rest "
-                             "to the root build (0 means no limit)")
+                        help="early, focused: stop after this many seconds and leave the "
+                             "rest to the root build and the post-build strict checks "
+                             "(0 means no limit)")
     args = parser.parse_args(argv)
 
     os.chdir(args.root)
     if args.command == "focused":
         try:
-            sources, tests, graph = select_focused(Path("."), args.base, args.head)
-            return focused_checks(sources, tests, graph, args.jobs, args.timeout, args.log)
+            sources = select_focused(Path("."), args.base, args.head)
+            return focused_checks(sources, args.jobs, args.timeout, args.log, args.budget)
         except (ValueError, OSError, subprocess.CalledProcessError) as exc:
             print(f"::error::Focused checks could not complete: {exc}", file=sys.stderr)
             return 1
     args.base = selection_base(args.base, args.pr_head)
-    early, sources, tests = select(Path("."), args.base)
+    early, sources = select(Path("."), args.base)
 
     if args.command == "list":
         for m in early:
             print("early", m)
         for s in sources:
             print("source", s)
-        for t in tests:
-            print("test", t)
         return 0
 
     if args.command == "early":
@@ -471,9 +401,8 @@ def main(argv: list[str] | None = None) -> int:
         print("Building changed modules early:", *early, sep="\n  ", flush=True)
         return early_build(early, args.log, args.budget)
 
-    print(f"Strict checks: {len(sources)} changed source file(s), {len(tests)} test file(s).",
-          flush=True)
-    failed = run_batch(sources + tests, args.jobs, args.timeout)
+    print(f"Strict checks: {len(sources)} changed source file(s).", flush=True)
+    failed = run_batch(sources, args.jobs, args.timeout)
     if failed:
         print(f"{len(failed)} strict Lean check(s) failed:", *failed, sep="\n  ")
         return 1

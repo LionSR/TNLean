@@ -3,12 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Algebra.TailPowerSumUniqueness
-import TNLean.MPS.CanonicalForm.PhaseCover
-import TNLean.MPS.CanonicalForm.Reduction
-import TNLean.MPS.FundamentalTheorem.SectorBNT.PowerSumCoefficients
-import TNLean.MPS.Periodic.Overlap.Dichotomy
-import TNLean.MPS.Periodic.ScaledNormalization
+import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
+import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPeriodicExpansion
 
 /-!
 # Power-sum structure of length-dependent coefficients, without blocking
@@ -45,263 +41,14 @@ of the periods, and reads the canonical weights off the resulting matching.
   uniqueness of the finite nonzero weight multisets.
 -/
 
+open MPTensor
+
 open scoped Matrix BigOperators
 open Filter Topology
 
 namespace MPSTensor
 
-variable {d : ℕ}
-
-/-! ### Small bridges between `GaugePhaseEquiv` and `RepeatedBlocks` -/
-
-/-- Symmetry of gauge-phase equivalence. -/
-theorem gaugePhaseEquiv_symm {D : ℕ} {A B : MPSTensor d D}
-    (h : GaugePhaseEquiv A B) : GaugePhaseEquiv B A := by
-  obtain ⟨X, ζ, hζ, hrel⟩ := h
-  refine ⟨X⁻¹, ζ⁻¹, inv_ne_zero hζ, fun i => ?_⟩
-  have hi := hrel i
-  have hcancel :
-      ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * B i *
-        ((X : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) = ζ • A i := by
-    rw [hi]
-    simp [Matrix.mul_assoc]
-  have hA : A i = ζ⁻¹ • (((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * B i *
-      ((X : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) := by
-    rw [hcancel, inv_smul_smul₀ hζ]
-  simpa [inv_inv] using hA
-
-/-- Transitivity of gauge-phase equivalence. -/
-theorem gaugePhaseEquiv_trans {D : ℕ} {A B C : MPSTensor d D}
-    (hAB : GaugePhaseEquiv A B) (hBC : GaugePhaseEquiv B C) : GaugePhaseEquiv A C := by
-  obtain ⟨X, ζ, hζ, hX⟩ := hAB
-  obtain ⟨Y, η, hη, hY⟩ := hBC
-  refine ⟨Y * X, η * ζ, mul_ne_zero hη hζ, fun i => ?_⟩
-  rw [hY i, hX i]
-  simp [mul_smul, Matrix.mul_assoc, mul_inv_rev]
-
-/-- A one-sided nonzero rescaling can be absorbed into the gauge-phase scalar. -/
-theorem gaugePhaseEquiv_of_gaugePhaseEquiv_smul_right {D : ℕ} {A B : MPSTensor d D} {c : ℂ}
-    (hc : c ≠ 0) (h : GaugePhaseEquiv A (fun i => c • B i)) : GaugePhaseEquiv A B := by
-  obtain ⟨X, ζ, hζ, hX⟩ := h
-  refine ⟨X, ζ / c, div_ne_zero hζ hc, fun i => ?_⟩
-  have hXi : c • B i = ζ • (((X : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * A i *
-      (((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) := hX i
-  have hBi : B i = c⁻¹ • (c • B i) := (inv_smul_smul₀ hc (B i)).symm
-  rw [hBi, hXi, smul_smul, div_eq_inv_mul]
-
-/-- A `RepeatedBlocks` relation gives a (reversed) gauge-phase equivalence. -/
-theorem gaugePhaseEquiv_of_repeatedBlocks {D : ℕ} {A B : MPSTensor d D}
-    (h : RepeatedBlocks A B) : GaugePhaseEquiv B A := by
-  obtain ⟨ξ, Y, hξ, hrel⟩ := h
-  exact ⟨Y, ξ, Complex.ne_zero_of_norm_eq_one hξ, hrel⟩
-
-/-- Non-gauge-phase-equivalence (in either order) rules out `RepeatedBlocks`. -/
-theorem not_repeatedBlocks_of_not_gaugePhaseEquiv {D : ℕ} {A B : MPSTensor d D}
-    (h : ¬ GaugePhaseEquiv A B) : ¬ RepeatedBlocks A B := by
-  intro hRep
-  exact h (gaugePhaseEquiv_symm (gaugePhaseEquiv_of_repeatedBlocks hRep))
-
-/-- A `RepeatedBlocks` relation across a dimension cast gives a gauge-phase
-equivalence with the cast transported to the other side. -/
-theorem gaugePhaseEquiv_cast_symm_of_repeatedBlocks {D₁ D₂ : ℕ}
-    {X : MPSTensor d D₁} {Y : MPSTensor d D₂} (h : D₁ = D₂)
-    (hRep : RepeatedBlocks (cast (congr_arg (MPSTensor d) h) X) Y) :
-    GaugePhaseEquiv (cast (congr_arg (MPSTensor d) h.symm) Y) X := by
-  subst h
-  simp only [cast_eq] at hRep ⊢
-  exact gaugePhaseEquiv_of_repeatedBlocks hRep
-
-/-! ### Dimension preserved by proportional periodic vectors -/
-
-/-- Two periodic blocks whose periodic vectors are proportional by a power of a
-nonzero scalar at every positive length have the same bond dimension.
-
-By the periodic overlap dichotomy (arXiv:1708.00029, Proposition
-`equal-or-orthogonal-generalized`) the overlap of blocks of different bond
-dimension tends to zero, whereas proportionality forces
-`⟨A,B⟩ * conj ⟨A,B⟩ = ⟨A,A⟩ * ⟨B,B⟩`, whose limit along common multiples of the
-periods is the product of the periods. -/
-theorem dim_eq_of_mpvBlockPhaseEquiv_of_isPeriodic {D₁ D₂ m_a m_b : ℕ}
-    {A : MPSTensor d D₁} {B : MPSTensor d D₂}
-    (hA : IsPeriodic m_a A) (hB : IsPeriodic m_b B) (h : MPVBlockPhaseEquiv A B) :
-    D₁ = D₂ := by
-  classical
-  by_contra hD
-  obtain ⟨ζ, hζ, hmpv⟩ := h
-  have hdecay : Tendsto (fun N => mpvOverlap A B N) atTop (nhds 0) := by
-    rcases periodicOverlapDichotomy A B hA hB with h1 | ⟨hdim, -⟩
-    · exact h1
-    · exact absurd hdim hD
-  have hma := hA.period_pos
-  have hmb := hB.period_pos
-  have hg : Tendsto (fun k : ℕ => m_b * (k + 1)) atTop atTop := by
-    refine tendsto_atTop_mono (fun k => ?_) tendsto_id
-    calc k ≤ k + 1 := Nat.le_succ k
-      _ ≤ m_b * (k + 1) := Nat.le_mul_of_pos_left _ hmb
-  have hg' : Tendsto (fun k : ℕ => m_a * (k + 1)) atTop atTop := by
-    refine tendsto_atTop_mono (fun k => ?_) tendsto_id
-    calc k ≤ k + 1 := Nat.le_succ k
-      _ ≤ m_a * (k + 1) := Nat.le_mul_of_pos_left _ hma
-  have hf : Tendsto (fun k : ℕ => m_a * (m_b * (k + 1))) atTop atTop := by
-    refine tendsto_atTop_mono (fun k => ?_) hg
-    exact Nat.le_mul_of_pos_left _ hma
-  have hAA : Tendsto (fun k : ℕ => mpvOverlap A A (m_a * (m_b * (k + 1)))) atTop
-      (nhds (m_a : ℂ)) := (periodicSelfOverlap_tendsto A hA).comp hg
-  have hBB : Tendsto (fun k : ℕ => mpvOverlap B B (m_a * (m_b * (k + 1)))) atTop
-      (nhds (m_b : ℂ)) := by
-    refine ((periodicSelfOverlap_tendsto B hB).comp hg').congr fun k => ?_
-    simp only [Function.comp]
-    rw [show m_b * (m_a * (k + 1)) = m_a * (m_b * (k + 1)) by ring]
-  have hAB : Tendsto (fun k : ℕ => mpvOverlap A B (m_a * (m_b * (k + 1)))) atTop (nhds 0) :=
-    hdecay.comp hf
-  have hkey : ∀ N : ℕ, 0 < N →
-      mpvOverlap B B N * mpvOverlap A A N = mpvOverlap A B N * star (mpvOverlap A B N) := by
-    intro N hN
-    have hAB_eq : mpvOverlap A B N = star (ζ ^ N) * mpvOverlap A A N := by
-      unfold mpvOverlap
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun σ _ => ?_
-      rw [hmpv N hN σ, star_mul']
-      ring
-    have hBB_eq : mpvOverlap B B N = ζ ^ N * star (ζ ^ N) * mpvOverlap A A N := by
-      unfold mpvOverlap
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun σ _ => ?_
-      rw [hmpv N hN σ, star_mul']
-      ring
-    have hself : star (mpvOverlap A A N) = mpvOverlap A A N := by
-      unfold mpvOverlap
-      rw [star_sum]
-      refine Finset.sum_congr rfl fun σ _ => ?_
-      rw [star_mul', star_star]
-      ring
-    rw [hBB_eq, hAB_eq, star_mul', star_star, hself]
-    ring
-  have h1 : Tendsto (fun k : ℕ => mpvOverlap A B (m_a * (m_b * (k + 1))) *
-      star (mpvOverlap A B (m_a * (m_b * (k + 1))))) atTop (nhds ((m_b : ℂ) * (m_a : ℂ))) :=
-    (hBB.mul hAA).congr fun k =>
-      hkey _ (Nat.mul_pos hma (Nat.mul_pos hmb (Nat.succ_pos k)))
-  have h2 := hAB.mul hAB.star
-  have := tendsto_nhds_unique h1 h2
-  simp at this
-  omega
-
-/-! ### Trace reduction into periodic representatives -/
-
-/-- **Trace reduction into periodic representative classes.**
-
-Every MPS tensor `B` decomposes, at every positive length, into finitely many
-gauge-and-scalar equivalence classes of periodic representatives: there are a
-finite index set `Fin g`, periodic representatives `A j` with periods
-`per j`, and finite nonzero weight multiplicities `α j` (indexed by `Fin
-(copies j)`) such that `v_L(B) = ∑_j (∑_q (α j q)^L) v_L(A j)` for every
-`L ≥ 1`.
-
-This packages the trace-reduction and explicit-multiplicity construction of
-`t1_unblocked.tex`, §"Trace reduction and explicit multiplicities": the
-irreducible block decomposition of `B`, the periodic normalization of each
-nonzero irreducible factor
-(`exists_leftCanonical_periodic_scale_of_irreducible`), and the finite
-gauge-phase class regrouping (`MPSTensor.mpvPhaseClassData`). -/
-theorem exists_irreducible_expansion {DB : ℕ} (B : MPSTensor d DB) :
-    ∃ (g : ℕ) (dimRep : Fin g → ℕ) (A : (j : Fin g) → MPSTensor d (dimRep j))
-      (per : Fin g → ℕ) (copies : Fin g → ℕ) (α : (j : Fin g) → Fin (copies j) → ℂ),
-      (∀ j, 0 < dimRep j) ∧
-      (∀ j, IsPeriodic (per j) (A j)) ∧
-      (∀ j, 0 < copies j) ∧
-      (∀ j q, α j q ≠ 0) ∧
-      (∀ j k : Fin g, j ≠ k → ∀ h : dimRep j = dimRep k,
-        ¬ GaugePhaseEquiv (cast (congr_arg (MPSTensor d) h) (A j)) (A k)) ∧
-      (∀ L : ℕ, 0 < L → ∀ σ : Fin L → Fin d,
-        mpv B σ = ∑ j : Fin g, (∑ q : Fin (copies j), (α j q) ^ L) * mpv (A j) σ) ∧
-      ∑ j : Fin g, copies j * dimRep j ≤ DB := by
-  classical
-  obtain ⟨r, dim, blocks, hIrr, hNZ, hDimPos, hSameMPV, hDimSum⟩ :=
-    exists_irreducible_blockDecomp_nonzeroBlocks B
-  have hNe : ∀ k, NeZero (dim k) := fun k => ⟨(hDimPos k).ne'⟩
-  choose Ã ζ0 per hζ0 hGaugeK hmpvK hPerK using
-    fun k => exists_leftCanonical_periodic_scale_of_irreducible (hIrr k) (hNZ k)
-  set classes := mpvPhaseClassData Ã with hclasses_def
-  choose ζEnum hζEnum hmpvEnum using fun j q => classes.enum_phase j q
-  set A : (j : Fin classes.g) → MPSTensor d (dim (classes.repr j)) :=
-    fun j => Ã (classes.repr j) with hA_def
-  set α : (j : Fin classes.g) → Fin (classes.copies j) → ℂ :=
-    fun j q => (ζEnum j q) * (ζ0 (classes.enum j q))⁻¹ with hα_def
-  refine ⟨classes.g, fun j => dim (classes.repr j), A, fun j => per (classes.repr j),
-    classes.copies, α, fun j => hDimPos (classes.repr j), fun j => hPerK (classes.repr j),
-    classes.copies_pos, ?_, classes.blocks_not_equiv, ?_, ?_⟩
-  · intro j q
-    exact mul_ne_zero (hζEnum j q) (inv_ne_zero (hζ0 (classes.enum j q)))
-  swap
-  · have hdimEq : ∀ j q, dim (classes.enum j q) = dim (classes.repr j) := fun j q =>
-      (dim_eq_of_mpvBlockPhaseEquiv_of_isPeriodic (hPerK (classes.repr j))
-        (hPerK (classes.enum j q)) (classes.enum_phase j q)).symm
-    have hreg := classes.regroup (fun k => ((dim k : ℕ) : ℂ))
-    have hcast : ∑ j : Fin classes.g, classes.copies j * dim (classes.repr j) =
-        ∑ k : Fin r, dim k := by
-      have hc : ((∑ j : Fin classes.g, classes.copies j * dim (classes.repr j) : ℕ) : ℂ) =
-          ((∑ k : Fin r, dim k : ℕ) : ℂ) := by
-        push_cast
-        rw [← hreg]
-        refine Finset.sum_congr rfl fun j _ => ?_
-        simp [hdimEq j]
-      exact_mod_cast hc
-    exact hcast ▸ hDimSum
-  · intro L hL σ
-    have hblocksEq : mpv B σ = ∑ k : Fin r, mpv (blocks k) σ := by
-      have hSame := hSameMPV L hL σ
-      rw [hSame, mpv_toTensorFromBlocks_eq_sum]
-      simp
-    have hregroup :
-        ∑ k : Fin r, mpv (blocks k) σ =
-          ∑ j : Fin classes.g, ∑ q : Fin (classes.copies j), mpv (blocks (classes.enum j q)) σ :=
-      (classes.regroup (fun k => mpv (blocks k) σ)).symm
-    rw [hblocksEq, hregroup]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun q _ => ?_
-    have hmpv_enum := hmpvEnum j q L hL σ
-    have hK := hmpvK (classes.enum j q) L σ
-    have hζL : (ζ0 (classes.enum j q)) ^ L ≠ 0 := pow_ne_zero L (hζ0 (classes.enum j q))
-    have heq : (ζ0 (classes.enum j q)) ^ L * mpv (blocks (classes.enum j q)) σ
-        = (ζEnum j q) ^ L * mpv (A j) σ := by
-      rw [← hK, hmpv_enum]
-    have hmulboth := congrArg (fun x => (ζ0 (classes.enum j q) ^ L)⁻¹ * x) heq
-    simp only [← mul_assoc, inv_mul_cancel₀ hζL, one_mul] at hmulboth
-    rw [hα_def, mul_pow, inv_pow, hmulboth]
-    ring
-
-/-! ### Matching before blocking -/
-
-/-- General finite-index wrapper of `periodicBasis_eventuallyLinearlyIndependent`,
-matching the `Fin r`-indexed statement to an arbitrary finite index type. -/
-theorem exists_eventually_linearIndependent_of_periodic_blocks_not_repeated
-    {ι : Type*} [Finite ι] {dim : ι → ℕ}
-    (A : (k : ι) → MPSTensor d (dim k)) (period : ι → ℕ)
-    (hPer : ∀ k, IsPeriodic (period k) (A k))
-    (p : ℕ) [NeZero p] (hDiv : ∀ k, period k ∣ p)
-    (hNonrep : ∀ j k : ι, j ≠ k → ∀ h : dim j = dim k,
-      ¬ RepeatedBlocks (cast (congr_arg (MPSTensor d) h) (A j)) (A k)) :
-    ∃ N₀ : ℕ, ∀ N ≥ N₀,
-      LinearIndependent ℂ (fun k : ι => mpvState (d := d) (A k) (p * N)) := by
-  classical
-  let : Fintype ι := Fintype.ofFinite ι
-  set e := Fintype.equivFin ι with he
-  obtain ⟨N₀, hLI⟩ :=
-    periodicBasis_eventuallyLinearlyIndependent
-      (dim := fun k => dim (e.symm k)) (fun k => A (e.symm k))
-      (fun k => period (e.symm k)) (fun k => hPer (e.symm k))
-      p (fun k => hDiv (e.symm k))
-      (fun j k hjk h => hNonrep (e.symm j) (e.symm k)
-        (fun hEq => hjk (by simpa using congrArg e hEq)) h)
-  refine ⟨N₀, fun N hN => ?_⟩
-  have hfun :
-      ((fun k : Fin (Fintype.card ι) => mpvState (d := d) (A (e.symm k)) (p * N)) ∘ e) =
-        fun k : ι => mpvState (d := d) (A k) (p * N) := by
-    funext k
-    exact congrArg (fun y : ι => mpvState (d := d) (A y) (p * N)) (e.symm_apply_apply k)
-  rw [← hfun]
-  exact (hLI N hN).comp e e.injective
+variable {β : Type*} [Fintype β]
 
 /-- **Matching before blocking** (exclusion of unmatched periodic classes).
 
@@ -311,24 +58,24 @@ the equal dimensions, to one of the targets `M γ`.
 
 Source: `t1_unblocked.tex`, Proposition `moa-t1:exclusion`. -/
 theorem exists_matching_of_span
-    {DB : ℕ} (B : MPSTensor d DB) {Γ : Type*} [Fintype Γ] {DM : Γ → ℕ}
-    (M : ∀ γ, MPSTensor d (DM γ))
+    {DB : ℕ} (B : MPTensor β (Fin DB)) {Γ : Type*} [Fintype Γ] {DM : Γ → ℕ}
+    (M : ∀ γ, MPTensor β (Fin (DM γ)))
     (hM : ∀ γ, Kraus.IsNormal (M γ)) (hD : ∀ γ, 0 < DM γ)
     (hdistinct : ∀ γ δ : Γ, γ ≠ δ → ∀ h : DM γ = DM δ,
-      ¬ GaugePhaseEquiv (cast (congr_arg (MPSTensor d) h) (M γ)) (M δ))
-    (hspan : ∀ N : ℕ, 0 < N → ∃ c : Γ → ℂ, ∀ σ : Fin N → Fin d,
+      ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h) (M γ)) (M δ))
+    (hspan : ∀ N : ℕ, 0 < N → ∃ c : Γ → ℂ, ∀ σ : Fin N → β,
       mpv B σ = ∑ γ, c γ * mpv (M γ) σ)
-    {g : ℕ} {dimRep : Fin g → ℕ} (A : (j : Fin g) → MPSTensor d (dimRep j))
+    {g : ℕ} {dimRep : Fin g → ℕ} (A : (j : Fin g) → MPTensor β (Fin (dimRep j)))
     (per : Fin g → ℕ) (copies : Fin g → ℕ) (α : (j : Fin g) → Fin (copies j) → ℂ)
     (hPer : ∀ j, IsPeriodic (per j) (A j))
     (hCopiesPos : ∀ j, 0 < copies j)
     (hα : ∀ j q, α j q ≠ 0)
     (hRepDistinct : ∀ j k : Fin g, j ≠ k → ∀ h : dimRep j = dimRep k,
-      ¬ GaugePhaseEquiv (cast (congr_arg (MPSTensor d) h) (A j)) (A k))
-    (hBeq : ∀ L : ℕ, 0 < L → ∀ σ : Fin L → Fin d,
+      ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h) (A j)) (A k))
+    (hBeq : ∀ L : ℕ, 0 < L → ∀ σ : Fin L → β,
       mpv B σ = ∑ j : Fin g, (∑ q : Fin (copies j), (α j q) ^ L) * mpv (A j) σ) :
     ∀ j : Fin g, ∃ γ : Γ, ∃ h : dimRep j = DM γ,
-      GaugePhaseEquiv (cast (congr_arg (MPSTensor d) h) (A j)) (M γ) := by
+      GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h) (A j)) (M γ) := by
   classical
   have hDneC : ∀ γ, NeZero (DM γ) := fun γ => ⟨(hD γ).ne'⟩
   choose C τ0 hτ0 hGaugeC hmpvC hLCC hNTC using
@@ -337,29 +84,30 @@ theorem exists_matching_of_span
     (IsPeriodic.one_iff_primitive (C γ)).2
       ⟨(hNTC γ).no_invariant_proj, hLCC γ, (hNTC γ).primitive_transfer⟩
   have hdistinctC : ∀ γ δ : Γ, γ ≠ δ → ∀ h : DM γ = DM δ,
-      ¬ GaugePhaseEquiv (cast (congr_arg (MPSTensor d) h) (C γ)) (C δ) := by
+      ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h) (C γ)) (C δ) := by
     intro γ δ hne h hGPE
     exact hdistinct γ δ hne h
       (gaugePhaseEquiv_of_smul_smul_cast h (hτ0 γ) (hτ0 δ)
         (gaugePhaseEquiv_of_gaugeEquiv_left_right_cast h (hGaugeC γ) hGPE (hGaugeC δ)))
   set lab : Fin g → Option Γ := fun j =>
     if h : ∃ γ : Γ, ∃ hd : dimRep j = DM γ,
-        GaugePhaseEquiv (cast (congr_arg (MPSTensor d) hd) (A j)) (C γ) then
+        GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) hd) (A j)) (C γ) then
       some (Classical.choose h) else none with hlab_def
   have hUnmatched : ∀ j, lab j = none → ∀ γ : Γ, ∀ h : dimRep j = DM γ,
-      ¬ GaugePhaseEquiv (cast (congr_arg (MPSTensor d) h) (A j)) (C γ) := by
+      ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h) (A j)) (C γ) := by
     intro j hlabj γ h hGPE
     have hwit : ∃ γ' : Γ, ∃ hd : dimRep j = DM γ',
-        GaugePhaseEquiv (cast (congr_arg (MPSTensor d) hd) (A j)) (C γ') := ⟨γ, h, hGPE⟩
+        GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) hd) (A j)) (C γ') :=
+            ⟨γ, h, hGPE⟩
     have hsome : lab j = some (Classical.choose hwit) := by
       simp only [hlab_def, dite_eq_left hwit]
     rw [hlabj] at hsome
     exact Option.some_ne_none _ hsome.symm
   have hMatched : ∀ j γ, lab j = some γ → ∃ h : dimRep j = DM γ,
-      GaugePhaseEquiv (cast (congr_arg (MPSTensor d) h) (A j)) (C γ) := by
+      GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h) (A j)) (C γ) := by
     intro j γ hlabj
     by_cases hex : ∃ γ' : Γ, ∃ hd : dimRep j = DM γ',
-        GaugePhaseEquiv (cast (congr_arg (MPSTensor d) hd) (A j)) (C γ')
+        GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) hd) (A j)) (C γ')
     · have hsome : lab j = some (Classical.choose hex) := by simp only [hlab_def, dite_eq_left hex]
       rw [hlabj] at hsome
       have hγeq : γ = Classical.choose hex := Option.some_injective _ hsome
@@ -371,7 +119,7 @@ theorem exists_matching_of_span
   -- Combined family of unmatched representatives and normal targets.
   set U : Type := {j : Fin g // lab j = none} with hU_def
   set dimF : U ⊕ Γ → ℕ := Sum.elim (fun u => dimRep u.1) DM with hdimF_def
-  set F : (x : U ⊕ Γ) → MPSTensor d (dimF x) := Sum.rec (fun u => A u.1) C with hF_def
+  set F : (x : U ⊕ Γ) → MPTensor β (Fin (dimF x)) := Sum.rec (fun u => A u.1) C with hF_def
   set perF : U ⊕ Γ → ℕ := Sum.elim (fun u => per u.1) (fun _ => 1) with hperF_def
   have hPerF : ∀ x, IsPeriodic (perF x) (F x) := by rintro (u | γ); exacts [hPer u.1, hPerC γ]
   set p : ℕ := Finset.univ.lcm per with hp_def
@@ -386,7 +134,7 @@ theorem exists_matching_of_span
     · exact Finset.dvd_lcm (Finset.mem_univ u.1)
     · exact one_dvd p
   have hNonrepF : ∀ x y : U ⊕ Γ, x ≠ y → ∀ h : dimF x = dimF y,
-      ¬ RepeatedBlocks (cast (congr_arg (MPSTensor d) h) (F x)) (F y) := by
+      ¬ RepeatedBlocks (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h) (F x)) (F y) := by
     rintro (u | γ) (u' | γ') hxy h
     · exact not_repeatedBlocks_of_not_gaugePhaseEquiv
         (hRepDistinct u.1 u'.1 (fun heq => hxy (by rw [Subtype.ext heq])) h)
@@ -402,7 +150,7 @@ theorem exists_matching_of_span
   -- Matching scalars: whenever `lab j = some γ`, the periodic vectors of `C γ`
   -- are a power of a fixed nonzero scalar times those of `A j`.
   have hθex : ∀ j : Fin g, ∃ θ : ℂ, θ ≠ 0 ∧
-      ∀ γ : Γ, lab j = some γ → ∀ N, 0 < N → ∀ σ : Fin N → Fin d,
+      ∀ γ : Γ, lab j = some γ → ∀ N, 0 < N → ∀ σ : Fin N → β,
         mpv (C γ) σ = θ ^ N * mpv (A j) σ := by
     intro j
     rcases hlj : lab j with _ | γ₀
@@ -430,7 +178,7 @@ theorem exists_matching_of_span
         (fun γ => (∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
             (∑ q : Fin (copies j), (α j q) ^ (p * n)) * (θ j)⁻¹ ^ (p * n))
           - c γ * (τ0 γ)⁻¹ ^ (p * n)) with hgW_def
-      have hzero : ∑ x : U ⊕ Γ, gW x • mpvState (d := d) (F x) (p * n) = 0 := by
+      have hzero : ∑ x : U ⊕ Γ, gW x • mpvState (α := β) (F x) (p * n) = 0 := by
         apply sum_smul_mpvState_eq_zero
         intro σ
         have hBσ := hBeq (p * n) hpn_pos σ
@@ -543,9 +291,9 @@ theorem exists_matching_of_span
   push Not at hj
   have hlabNone : lab j = none := by
     by_cases hex : ∃ γ' : Γ, ∃ hd : dimRep j = DM γ',
-        GaugePhaseEquiv (cast (congr_arg (MPSTensor d) hd) (A j)) (C γ')
+        GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) hd) (A j)) (C γ')
     · obtain ⟨γ', h', hGPE'⟩ := hex
-      have hGPE'' : GaugePhaseEquiv (cast (congr_arg (MPSTensor d) h') (A j))
+      have hGPE'' : GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h') (A j))
           (fun i => τ0 γ' • M γ' i) :=
         gaugePhaseEquiv_trans hGPE' (hGaugeC γ').symm.toGaugePhaseEquiv
       exact absurd (gaugePhaseEquiv_of_gaugePhaseEquiv_smul_right (hτ0 γ') hGPE'')
@@ -564,6 +312,7 @@ theorem exists_fin_weights_of_sum_pow_card {ι : Type*} [Fintype ι] (w : ι →
   ⟨fun k => w ((Fintype.equivFin ι).symm k), fun _ => hw _, fun m =>
     Equiv.sum_comp (Fintype.equivFin ι).symm (fun i => (w i) ^ m)⟩
 
+omit [Fintype β] in
 /-- **Unblocked power-sum coefficients** (`t1_unblocked.tex`, Theorem
 `moa-t1:theorem`).
 
@@ -579,22 +328,23 @@ composition factor of `B` matched to `M γ` has bond dimension `DM γ`.
 
 Source: `Notes/OpenProblemsTN/followup/asymmetric_mpoa/sections/t1_unblocked.tex`,
 Theorem `moa-t1:theorem`. -/
-theorem exists_unblocked_powerSum_coeff
-    {DB : ℕ} (B : MPSTensor d DB) {Γ : Type*} [Fintype Γ] {DM : Γ → ℕ}
-    (M : ∀ γ, MPSTensor d (DM γ))
+theorem exists_unblocked_powerSum_coeff [Finite β]
+    {DB : ℕ} (B : MPTensor β (Fin DB)) {Γ : Type*} [Fintype Γ] {DM : Γ → ℕ}
+    (M : ∀ γ, MPTensor β (Fin (DM γ)))
     (hM : ∀ γ, Kraus.IsNormal (M γ)) (hD : ∀ γ, 0 < DM γ)
     (hdistinct : ∀ γ δ : Γ, γ ≠ δ → ∀ h : DM γ = DM δ,
-      ¬ GaugePhaseEquiv (cast (congr_arg (MPSTensor d) h) (M γ)) (M δ))
-    (hspan : ∀ N : ℕ, 0 < N → ∃ c : Γ → ℂ, ∀ σ : Fin N → Fin d,
+      ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h) (M γ)) (M δ))
+    (hspan : ∀ N : ℕ, 0 < N → ∃ c : Γ → ℂ, ∀ σ : Fin N → β,
       mpv B σ = ∑ γ, c γ * mpv (M γ) σ) :
     ∃ (n : Γ → ℕ) (μ : ∀ γ, Fin (n γ) → ℂ),
       (∀ γ k, μ γ k ≠ 0) ∧
-      (∀ L : ℕ, 0 < L → ∀ σ : Fin L → Fin d,
+      (∀ L : ℕ, 0 < L → ∀ σ : Fin L → β,
         mpv B σ = ∑ γ, (∑ k, (μ γ k) ^ L) * mpv (M γ) σ) ∧
       (∃ L₀ : ℕ, 0 < L₀ ∧ ∀ L, L₀ ≤ L → ∀ c : Γ → ℂ,
-        (∀ σ : Fin L → Fin d, mpv B σ = ∑ γ, c γ * mpv (M γ) σ) →
+        (∀ σ : Fin L → β, mpv B σ = ∑ γ, c γ * mpv (M γ) σ) →
         ∀ γ, c γ = ∑ k, (μ γ k) ^ L) ∧
       ∑ γ, n γ * DM γ ≤ DB := by
+  have : Fintype β := Fintype.ofFinite β
   classical
   have hDne : ∀ γ, NeZero (DM γ) := fun γ => ⟨(hD γ).ne'⟩
   obtain ⟨g, dimRep, A, per, copies, α, hDimPos, hPerA, hCopiesPos, hαne, hRepDistinct, hBeq,
@@ -607,7 +357,7 @@ theorem exists_unblocked_powerSum_coeff
     fun j => MPVBlockPhaseEquiv.of_gaugePhaseEquiv_cast (A j) (M (labFn j)) (labH j) (labGPE j)
   set lamW : (j : Fin g) → Fin (copies j) → ℂ := fun j q => (α j q) * (θ j)⁻¹ with hlamW_def
   have hlamWne : ∀ j q, lamW j q ≠ 0 := fun j q => mul_ne_zero (hαne j q) (inv_ne_zero (hθne j))
-  have hAeq : ∀ L : ℕ, 0 < L → ∀ σ : Fin L → Fin d,
+  have hAeq : ∀ L : ℕ, 0 < L → ∀ σ : Fin L → β,
       mpv B σ = ∑ j : Fin g, (∑ q : Fin (copies j), (lamW j q) ^ L) * mpv (M (labFn j)) σ := by
     intro L hL σ
     rw [hBeq L hL σ]
@@ -641,7 +391,7 @@ theorem exists_unblocked_powerSum_coeff
     · simp [hlab]
     · simp [hlab]
   choose n μ hn hμne hμsum using hpack
-  have hCanonical : ∀ L : ℕ, 0 < L → ∀ σ : Fin L → Fin d,
+  have hCanonical : ∀ L : ℕ, 0 < L → ∀ σ : Fin L → β,
       mpv B σ = ∑ γ, (∑ k, (μ γ k) ^ L) * mpv (M γ) σ := by
     intro L hL σ
     rw [hAeq L hL σ]
@@ -679,7 +429,7 @@ theorem exists_unblocked_powerSum_coeff
   choose C τ0 hτ0 hGaugeC hmpvC hLCC hNTC using
     fun γ => letI := hDne γ; exists_leftCanonical_normalTensor_scale_of_isNormal (hM γ)
   have hCdist : ∀ γ δ : Γ, γ ≠ δ → ∀ h : DM γ = DM δ,
-      ¬ GaugePhaseEquiv (cast (congr_arg (MPSTensor d) h) (C γ)) (C δ) := by
+      ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h) (C γ)) (C δ) := by
     intro γ δ hne h hGPE
     exact hdistinct γ δ hne h
       (gaugePhaseEquiv_of_smul_smul_cast h (hτ0 γ) (hτ0 δ)
@@ -689,7 +439,7 @@ theorem exists_unblocked_powerSum_coeff
       (fun γ => (hNTC γ)) hCdist
   refine ⟨N₀ + 1, Nat.succ_pos _, fun L hL c hc γ => ?_⟩
   have hL0 : 0 < L := by omega
-  have hzero : ∀ σ : Fin L → Fin d,
+  have hzero : ∀ σ : Fin L → β,
       ∑ γ, ((c γ - ∑ k, (μ γ k) ^ L) * ((τ0 γ) ^ L)⁻¹) * mpv (C γ) σ = 0 := by
     intro σ
     have hdiff : ∑ γ, c γ * mpv (M γ) σ = ∑ γ, (∑ k, (μ γ k) ^ L) * mpv (M γ) σ :=
@@ -723,6 +473,7 @@ theorem sum_map_pow_ofFn {n : ℕ} (μ : Fin n → ℂ) (L : ℕ) :
   rw [Multiset.map_coe, Multiset.sum_coe, List.map_ofFn, List.sum_ofFn]
   rfl
 
+omit [Fintype β] in
 /-- **Unblocked power-sum coefficients with unique weight multisets**
 (`t1_unblocked.tex`, Theorem `moa-t1:theorem`, uniqueness clause).
 
@@ -730,26 +481,27 @@ In addition to the conclusions of `exists_unblocked_powerSum_coeff`, any other
 finite families of nonzero weights whose power sums give an expansion of the
 periodic vectors of `B` at all sufficiently large lengths have, target by
 target, the same multiset of weights, counting repetitions. -/
-theorem exists_unblocked_powerSum_coeff_unique
-    {DB : ℕ} (B : MPSTensor d DB) {Γ : Type*} [Fintype Γ] {DM : Γ → ℕ}
-    (M : ∀ γ, MPSTensor d (DM γ))
+theorem exists_unblocked_powerSum_coeff_unique [Finite β]
+    {DB : ℕ} (B : MPTensor β (Fin DB)) {Γ : Type*} [Fintype Γ] {DM : Γ → ℕ}
+    (M : ∀ γ, MPTensor β (Fin (DM γ)))
     (hM : ∀ γ, Kraus.IsNormal (M γ)) (hD : ∀ γ, 0 < DM γ)
     (hdistinct : ∀ γ δ : Γ, γ ≠ δ → ∀ h : DM γ = DM δ,
-      ¬ GaugePhaseEquiv (cast (congr_arg (MPSTensor d) h) (M γ)) (M δ))
-    (hspan : ∀ N : ℕ, 0 < N → ∃ c : Γ → ℂ, ∀ σ : Fin N → Fin d,
+      ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h) (M γ)) (M δ))
+    (hspan : ∀ N : ℕ, 0 < N → ∃ c : Γ → ℂ, ∀ σ : Fin N → β,
       mpv B σ = ∑ γ, c γ * mpv (M γ) σ) :
     ∃ (n : Γ → ℕ) (μ : ∀ γ, Fin (n γ) → ℂ),
       (∀ γ k, μ γ k ≠ 0) ∧
-      (∀ L : ℕ, 0 < L → ∀ σ : Fin L → Fin d,
+      (∀ L : ℕ, 0 < L → ∀ σ : Fin L → β,
         mpv B σ = ∑ γ, (∑ k, (μ γ k) ^ L) * mpv (M γ) σ) ∧
       (∃ L₀ : ℕ, 0 < L₀ ∧ ∀ L, L₀ ≤ L → ∀ c : Γ → ℂ,
-        (∀ σ : Fin L → Fin d, mpv B σ = ∑ γ, c γ * mpv (M γ) σ) →
+        (∀ σ : Fin L → β, mpv B σ = ∑ γ, c γ * mpv (M γ) σ) →
         ∀ γ, c γ = ∑ k, (μ γ k) ^ L) ∧
       ∑ γ, n γ * DM γ ≤ DB ∧
       ∀ (n' : Γ → ℕ) (μ' : ∀ γ, Fin (n' γ) → ℂ), (∀ γ k, μ' γ k ≠ 0) →
-        (∃ L₁ : ℕ, ∀ L, L₁ ≤ L → ∀ σ : Fin L → Fin d,
+        (∃ L₁ : ℕ, ∀ L, L₁ ≤ L → ∀ σ : Fin L → β,
           mpv B σ = ∑ γ, (∑ k, (μ' γ k) ^ L) * mpv (M γ) σ) →
         ∀ γ, (↑(List.ofFn (μ' γ)) : Multiset ℂ) = ↑(List.ofFn (μ γ)) := by
+  have : Fintype β := Fintype.ofFinite β
   obtain ⟨n, μ, hμne, hexp, ⟨L₀, hL₀, hrig⟩, hbound⟩ :=
     exists_unblocked_powerSum_coeff B M hM hD hdistinct hspan
   refine ⟨n, μ, hμne, hexp, ⟨L₀, hL₀, hrig⟩, hbound, ?_⟩

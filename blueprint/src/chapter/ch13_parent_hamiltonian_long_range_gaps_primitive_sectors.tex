@@ -36,7 +36,7 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:ground_space_map_es, def:gram_reshuffle, def:primitive_bulk_observable}
+    \uses{def:ground_space_map_es,def:gram_reshuffle,def:primitive_bulk_observable}
     Pair both sides of the first identity with matrix-unit boundary vectors.
     The resulting finite sums agree term by term.
     Insertion transfers multiply under consecutive tensor products,
@@ -47,8 +47,8 @@
 \begin{lemma}[Primitive insertion limit]
     \label{thm:primitive_insertion_transfer_limit}
     \lean{MPSTensor.fixedPointProj_physicalObservableTransfer_fixedPointProj,
-        MPSTensor.IsPrimitiveMPS.transferMap_pow_tendsto_fixedPointProj,
-        MPSTensor.IsPrimitiveMPS.physicalObservableTransfer_sandwich_tendsto}
+        Kraus.HasComplementaryFixedPointGap.transferMap_pow_tendsto_fixedPointProj,
+        TNLean.MPS.ParentHamiltonian.physicalObservableTransfer_sandwich_tendsto}
     \leanok
     Let $A$ be a normalized primitive tensor with invariant matrix $\rho$,
     and let $P_\rho(Y)=\operatorname{tr}(Y)\rho/\operatorname{tr}\rho$.
@@ -58,7 +58,7 @@
     $E^\ell E_XE^r\to\eta_A(X)P_\rho$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:primitive_insertion_expectation, thm:primitive_fnw_remainder_power}
+    \uses{def:primitive_insertion_expectation,thm:primitive_fnw_remainder_power}
     Substitution into the rank-one projection gives the first identity.
     For $n\geq1$, the decomposition
     $E^n=P_\rho+(E-P_\rho)^n$ and decay of the complementary powers
@@ -67,22 +67,22 @@
 
 \begin{lemma}[Limiting boundary compression]
     \label{thm:primitive_insertion_gram_limit}
-    \lean{MPSTensor.IsPrimitiveMPS.groundSpaceMapES_bulkObservable_compression_tendsto}
+    \lean{TNLean.MPS.ParentHamiltonian.groundSpaceMapES_bulkObservable_compression_tendsto}
     \leanok
     Under the preceding hypotheses, with $K_\infty=\mathcal R(P_\rho)$,
     $\Gamma_N^*X_{\ell,r}\Gamma_N\to\eta_A(X)K_\infty$ as both
     free intervals tend to infinity.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:primitive_insertion_boundary_identity, thm:primitive_insertion_transfer_limit}
+    \uses{thm:primitive_insertion_boundary_identity,thm:primitive_insertion_transfer_limit}
     Apply the continuous linear reshuffling map to the insertion limit.
 \end{proof}
 
 \begin{lemma}[Scalar compression on the entire primitive ground space]
     \label{thm:primitive_bulk_ground_compression}
-    \lean{MPSTensor.IsPrimitiveMPS.bulkObservable_groundSpace_compression_tendsto_scalar,
-        MPSTensor.IsPrimitiveMPS.bulkObservable_groundSpace_compression_tendsto_zero,
-        MPSTensor.IsPrimitiveMPS.bulkObservable_groundSpace_projection_eventually_near_expectation}
+    \lean{Kraus.HasComplementaryFixedPointGap.bulkObservable_groundSpace_compression_tendsto_scalar,
+        Kraus.HasComplementaryFixedPointGap.bulkObservable_groundSpace_compression_tendsto_zero,
+        Kraus.HasComplementaryFixedPointGap.bulkObservable_groundSpace_projection_eventually_near_expectation}
     \leanok
     Suppose in addition that $\rho$ is positive definite. Let $G_N$ be the
     open-boundary MPS space and $P_N$ its orthogonal projection. Then
@@ -95,9 +95,7 @@
     for all $\psi\in G_N$ with $\|\psi\|\leq1$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:primitive_insertion_gram_limit, thm:primitive_ground_space_gram_tendsto_fixed_point,
-        thm:primitive_ground_space_map_eventual_inverse_gram_bound,
-        thm:injective_boundary_compression_norm}
+    \uses{thm:primitive_insertion_gram_limit,thm:primitive_ground_space_gram_tendsto_fixed_point,thm:primitive_ground_space_map_eventual_inverse_gram_bound,thm:injective_boundary_compression_norm}
     Subtract $\eta_A(X)\Gamma_N^*\Gamma_N$ from the limiting boundary
     compression. The difference tends to zero. The boundary maps are
     eventually injective and their inverse Gram operators remain bounded.
@@ -107,8 +105,8 @@
 
 \begin{lemma}[Centered projection decay and local expectation convergence]
     \label{thm:primitive_bulk_ground_vector_limits}
-    \lean{MPSTensor.IsPrimitiveMPS.bulkObservable_groundSpace_projection_norm_sq_tendsto_zero,
-        MPSTensor.IsPrimitiveMPS.bulkObservable_groundState_expectation_tendsto}
+    \lean{Kraus.HasComplementaryFixedPointGap.bulkObservable_groundSpace_projection_norm_sq_tendsto_zero,
+        Kraus.HasComplementaryFixedPointGap.bulkObservable_groundState_expectation_tendsto}
     \leanok
     With the preceding hypotheses, let $\psi_N$ be any varying family of
     vectors eventually belonging to $G_N$. If $\|\psi_N\|\leq1$ and
@@ -120,7 +118,7 @@
     \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:primitive_bulk_ground_compression, thm:injective_boundary_compression_norm}
+    \uses{thm:primitive_bulk_ground_compression,thm:injective_boundary_compression_norm}
     The projection norm is bounded by the centered compression norm.
     Squaring preserves its zero limit. For unit vectors, the scalar
     expectation deviation is bounded by the scalar compression norm.
@@ -151,8 +149,8 @@
         MPSTensor.observableInsertionExpectation_smul,
         MPSTensor.observableInsertionExpectation_appendObservable_one,
         MPSTensor.observableInsertionExpectation_one_appendObservable,
-        MPSTensor.IsPrimitiveMPS.observableInsertionExpectation_one,
-        MPSTensor.IsPrimitiveMPS.observableInsertionExpectation_nonneg}
+        Kraus.HasComplementaryFixedPointGap.observableInsertionExpectation_one,
+        Kraus.HasComplementaryFixedPointGap.observableInsertionExpectation_nonneg}
     \leanok
     Fix $A$ and a virtual matrix $\rho$ with nonzero trace. For each
     interval length $k$, the functional $\eta_A$ is complex linear.
@@ -166,7 +164,7 @@
     \cite[Section~3, equations (3.1)--(3.2b)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:primitive_insertion_expectation, thm:primitive_insertion_positive}
+    \uses{def:primitive_insertion_expectation,thm:primitive_insertion_positive}
     Linearity follows from linearity of the insertion and the trace.
     The positive numerator and denominator give positivity.
     At a fixed point, $E^m(\rho)=\rho$, so the identity insertion
@@ -180,7 +178,7 @@
 
 \begin{lemma}[Limiting norm of a primitive-sector excitation]
     \label{thm:primitive_bulk_excitation_norm_limit}
-    \lean{MPSTensor.IsPrimitiveMPS.bulkObservable_groundState_norm_sq_tendsto}
+    \lean{Kraus.HasComplementaryFixedPointGap.bulkObservable_groundState_norm_sq_tendsto}
     \leanok
     Let $A$ be a normalized primitive tensor with positive-definite invariant
     matrix $\rho$. Let $X$ act on $k$ sites and let $\ell,r\to\infty$
@@ -189,7 +187,7 @@
     $\|X_{\ell,r}\psi_N\|^2\to\operatorname{Re}\eta_A(X^*X)$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:primitive_bulk_ground_vector_limits, def:primitive_bulk_observable}
+    \uses{thm:primitive_bulk_ground_vector_limits,def:primitive_bulk_observable}
     The interior inclusion preserves products and adjoints, so
     $\langle\psi_N,(X^*X)_{\ell,r}\psi_N\rangle
         =\|X_{\ell,r}\psi_N\|^2$.
@@ -198,14 +196,15 @@
 
 \begin{lemma}[Primitive-sector commutator gap reduction]
     \label{thm:primitive_bulk_commutator_gap_reduction}
-    \lean{MPSTensor.IsPrimitiveMPS.commutator_gap_of_bulkObservable_energy_limit}
+    \lean{Kraus.HasComplementaryFixedPointGap.commutator_gap_of_bulkObservable_energy_limit}
     \leanok
     Let $A$ be a normalized primitive tensor with positive-definite invariant
     matrix $\rho$, and let $X$ be a fixed observable with $\eta_A(X)=0$.
     Consider a sequence $N_n=\ell_n+k+r_n$ with both $\ell_n,r_n\to\infty$.
     Suppose the operators $H_n$ are eventually positive, have kernel equal
-    to the open-boundary MPS space, and have a common norm gap
-    $\gamma\geq0$ on its orthogonal complement.
+    to the open-boundary MPS space, and have a common gap $\gamma\geq0$
+    above the kernel: every eigenvalue of $H_n$ other than $0$ is at least
+    $\gamma$.
     Let $\psi_n$ be unit vectors eventually in that ground space.
     If
     \begin{align}
@@ -219,8 +218,7 @@
     \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:primitive_bulk_excitation_norm_limit, thm:primitive_bulk_ground_vector_limits,
-        thm:commutator_gap_projection_limit}
+    \uses{thm:primitive_bulk_excitation_norm_limit,thm:primitive_bulk_ground_vector_limits,thm:commutator_gap_projection_limit}
     The excitation norm squared tends to $\operatorname{Re}\eta_A(X^*X)$,
     while the squared norm of its full ground-space projection tends to zero.
     Take limits in the finite-volume commutator gap inequality.
@@ -237,7 +235,7 @@
     \cite[Section~3, equations (3.1)--(3.2b)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:local_interval_coordinate_inclusion, def:primitive_bulk_observable}
+    \uses{thm:local_interval_coordinate_inclusion,def:primitive_bulk_observable}
     Write $\sigma=(\sigma_1,\sigma_2,\sigma_3)$ and $\tau=(\tau_1,\tau_2,\tau_3)$
     for the restrictions of configurations to the first $b$ sites, the middle
     $N$ sites, and the last $c$ sites. The interval inclusion formula gives
@@ -273,7 +271,7 @@
     \cite[Section~3, equations (3.1)--(3.2b)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:primitive_insertion_local_state, thm:primitive_insertion_positive}
+    \uses{thm:primitive_insertion_local_state,thm:primitive_insertion_positive}
     Positivity and complex linearity give a positive functional on the
     finite matrix algebra. Its norm is its value at the identity, which is
     one. A positive complex-linear functional preserves adjoints.
@@ -281,36 +279,21 @@
 
 \begin{definition}[Finite open interaction sum in matrix coordinates]
     \label{def:finite_open_interaction_matrix}
-    \lean{MPSTensor.openInteractionMatrix,
-        MPSTensor.openInteractionHamiltonianES_eq_toEuclideanLin_openInteractionMatrix,
-        MPSTensor.toEuclideanCLM_openInteractionMatrix_parentInteraction}
+    \lean{ManyBody.Interaction.hamiltonian_chainTranslates_eq_sum_range,
+        MPSTensor.toEuclideanCLM_hamiltonian_chainTranslates_parentInteraction}
     \leanok
     For an arbitrary range-$R$ matrix $h$, let
     $H_N(h)=\sum_{a=0}^{N-R}\iota_a(h)$, where $\iota_a$ places $h$
     on the sites $a,\ldots,a+R-1$ of an $N$-site chain, with the sum
-    empty when $N<R$. For $R\geq1$ and $N\geq R$, its Euclidean matrix
-    action is the open interaction Hamiltonian. If $h$ is the complement
+    empty when $N<R$. If $h$ is the complement
     projection of $G_R(A)$, it is the canonical open parent Hamiltonian.
     This is the nonwrapping interaction sum in
     \cite[equation (3.12)]{Nachtergaele1996Spectral}.
 \end{definition}
 \begin{proof}\leanok
     \uses{def:open_parent_hamiltonian_es}
-    The admissible starts are exactly $0,\ldots,N-R$. Each matrix inclusion
-    acts as the corresponding Euclidean local interaction, so their sums
-    agree. Substitute the local complement projection for the canonical case.
-\end{proof}
-
-\begin{lemma}[Commutation on disjoint intervals]
-    \label{thm:disjoint_interval_observables_commute}
-    \lean{MPSTensor.chainWindowOperator_commute_of_disjoint}
-    \leanok
-    Observables supported on two disjoint nonwrapping intervals of a finite
-    chain commute. No self-adjointness assumption is required.
-\end{lemma}
-\begin{proof}\leanok
-    Operators on the two tensor factors commute; each acts as the identity
-    on the support of the other.
+    The admissible starts are exactly $0,\ldots,N-R$. Substitute the local
+    complement projection for the canonical case.
 \end{proof}
 
 \begin{definition}[The fixed local commutator observable]
@@ -329,10 +312,10 @@
 
 \begin{lemma}[Finite-range commutator localization]
     \label{thm:finite_open_commutator_locality}
-    \lean{MPSTensor.openInteractionMatrix_commutator_chainWindowOperator,
-        MPSTensor.openInteractionMatrix_commutator_bulkObservable,
-        MPSTensor.chainWindowOperator_adjoint_mul_openInteractionMatrix_commutator,
-        MPSTensor.bulkObservable_adjoint_mul_openInteractionMatrix_commutator}
+    \lean{MPSTensor.hamiltonian_chainTranslates_commutator_placeAlong_chainWindow,
+        MPSTensor.hamiltonian_chainTranslates_commutator_bulkObservable,
+        MPSTensor.placeAlong_chainWindow_adjoint_mul_hamiltonian_chainTranslates_commutator,
+        MPSTensor.bulkObservable_adjoint_mul_hamiltonian_chainTranslates_commutator}
     \leanok
     Let $R,k\geq1$ and $X_N=I_\ell\otimes X\otimes I_r$, where
     $\ell,r\geq t=R-1$ and $N=\ell+k+r$. Then
@@ -347,9 +330,7 @@
     no spectral-gap assumption is made.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:finite_open_interaction_matrix,
-        def:fixed_local_commutator_observable,
-        thm:disjoint_interval_observables_commute, thm:bulk_observable_algebra}
+    \uses{def:finite_open_interaction_matrix,def:fixed_local_commutator_observable,lem:qc_placed_operators,thm:bulk_observable_algebra}
     Terms disjoint from the support of $X$ have zero commutator. The remaining
     terms are precisely the translates in the enlarged interval. Reindex
     their sum and use multiplicativity of the interval inclusion. Multiplying
@@ -358,7 +339,7 @@
 
 \begin{lemma}[Primitive-sector local commutator energy limit]
     \label{thm:primitive_local_commutator_energy_limit}
-    \lean{MPSTensor.IsPrimitiveMPS.localCommutatorObservable_expectation_tendsto}
+    \lean{Kraus.HasComplementaryFixedPointGap.localCommutatorObservable_expectation_tendsto}
     \leanok
     Let $A$ be a normalized primitive tensor with positive-definite invariant
     matrix $\rho$, let $h$ act on $R>0$ sites, and let $X$ act on $k>0$
@@ -370,7 +351,7 @@
         \to\operatorname{Re}\eta_A(Y)$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:primitive_bulk_ground_vector_limits, thm:finite_open_commutator_locality}
+    \uses{thm:primitive_bulk_ground_vector_limits,thm:finite_open_commutator_locality}
     The commutator energy operator is the inclusion of $Y$ starting at $n$.
     Apply the primitive local expectation limit to $Y$.
     Conjugate symmetry of the inner product preserves its real part.
@@ -378,15 +359,14 @@
 
 \begin{lemma}[Eventually normalized primitive boundary vectors]
     \label{thm:primitive_unit_boundary_approximants}
-    \lean{MPSTensor.IsPrimitiveMPS.exists_eventually_unit_groundSpaceES}
+    \lean{Kraus.HasComplementaryFixedPointGap.exists_eventually_unit_map_groundSpace}
     \leanok
     Let $A$ and $\rho$ have the preceding properties. Along any filter with
     $N_i\to\infty$, there exist vectors $\psi_i$ in the open-boundary MPS
     space at every length $N_i$, whose norms are eventually one.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:primitive_ground_space_map_eventual_inverse_gram_bound,
-        def:ground_space_map_es}
+    \uses{thm:primitive_ground_space_map_eventual_inverse_gram_bound,def:ground_space_map_es}
     Choose a nonzero matrix-unit boundary vector $u$ and set
     $\psi_i=\|\Gamma_{N_i}u\|^{-1}\Gamma_{N_i}u$, with zero inverse
     interpreted as zero. The boundary map is eventually injective, so these
@@ -396,13 +376,14 @@
 
 \begin{lemma}[Primitive-sector local commutator inequality]
     \label{thm:primitive_local_commutator_gap}
-    \lean{MPSTensor.IsPrimitiveMPS.localCommutator_gap_of_open_gap}
+    \lean{Kraus.HasComplementaryFixedPointGap.localCommutator_gap_of_open_gap}
     \leanok
     Let $A$ be a normalized primitive tensor with positive-definite invariant
     matrix $\rho$, and let $X$ act on $k>0$ sites with $\eta_A(X)=0$.
     Fix $R>0$ and let $h=I-P_{G_R(A)}$. Suppose that, on the expanding
     chains $N_n=2n+2(R-1)+k$, the canonical open Hamiltonians eventually
-    have kernel $G_{N_n}(A)$ and a common norm gap $\gamma\geq0$.
+    have kernel $G_{N_n}(A)$ and all their nonzero eigenvalues at least
+    $\gamma\geq0$.
     Suppose also that a family of unit vectors eventually belongs to these
     ground spaces. With $B=I_{R-1}\otimes X\otimes I_{R-1}$,
     \begin{align}
@@ -415,10 +396,7 @@
     \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:primitive_local_commutator_energy_limit,
-        thm:primitive_bulk_excitation_norm_limit,
-        thm:primitive_bulk_ground_vector_limits, thm:commutator_gap_projection_limit,
-        thm:finite_open_commutator_locality}
+    \uses{thm:primitive_local_commutator_energy_limit,thm:primitive_bulk_excitation_norm_limit,thm:primitive_bulk_ground_vector_limits,thm:commutator_gap_projection_limit,thm:finite_open_commutator_locality}
     The excitation norm squared tends to $\operatorname{Re}\eta_A(X^*X)$;
     its full ground-space projection tends to zero. The canonical matrix
     interaction sum is the open parent Hamiltonian. Apply the commutator
@@ -427,7 +405,7 @@
 
 \begin{lemma}[A positive local commutator bound at the Wielandt range]
     \label{thm:primitive_local_commutator_wielandt}
-    \lean{MPSTensor.IsPrimitiveMPS.exists_pos_localCommutator_gap_of_wielandt_range}
+    \lean{Kraus.HasComplementaryFixedPointGap.exists_pos_localCommutator_gap_of_wielandt_range}
     \leanok
     Let $A$ be a normalized primitive tensor of bond dimension $D>0$ with
     positive-definite invariant matrix $\rho$. At each fixed range
@@ -437,9 +415,7 @@
     The interaction is $h=I-P_{G_R(A)}$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:normal_from_primitive_posdef, thm:normal_open_gap_every_sufficient_range,
-        thm:open_parent_hamiltonian_kernel_ground_space,
-        thm:primitive_unit_boundary_approximants, thm:primitive_local_commutator_gap}
+    \uses{thm:normal_from_primitive_posdef,thm:normal_open_gap_every_sufficient_range,thm:open_parent_hamiltonian_kernel_ground_space,thm:primitive_unit_boundary_approximants,thm:primitive_local_commutator_gap}
     Primitivity and positive definiteness imply normality.
     The dimension bound gives injectivity at $D^4$ and hence at $R-1$.
     The open-chain kernel is therefore the MPS ground space, and the normal
@@ -451,9 +427,9 @@
 \begin{lemma}[Equality of open parent-interaction kernels]
     \label{thm:open_parent_interaction_kernel_equal}
     \lean{MPSTensor.IsParentInteraction.%
-        ker_openInteractionHamiltonianES_eq_ker_openParentHamiltonianES}
+        ker_hamiltonian_chainTranslates_eq_ker_parentChainInteraction}
     \leanok
-    Let $h\geq0$ act on $R>0$ sites with kernel $G_R(A)$, and let
+    Let $h\geq0$ act on $R$ sites with kernel $G_R(A)$, and let
     $q=I-P_{G_R(A)}$. For every chain length $N$,
     $\ker H_N(h)=\ker H_N(q)$.
 \end{lemma}
@@ -467,13 +443,14 @@
 
 \begin{lemma}[Primitive-sector commutator bound for an open interaction]
     \label{thm:primitive_local_open_interaction_commutator_gap}
-    \lean{MPSTensor.IsPrimitiveMPS.localCommutator_gap_of_openInteraction_gap}
+    \lean{Kraus.HasComplementaryFixedPointGap.localCommutator_gap_of_openInteraction_gap}
     \leanok
     Let $A$ be a normalized primitive tensor with positive-definite invariant
     matrix $\rho$, let $h\geq0$ act on $R>0$ sites, and let $X$ act on
     $k>0$ sites with $\eta_A(X)=0$. Suppose the open interaction sums
     on chains $N_n=2n+2(R-1)+k$ eventually have kernel $G_{N_n}(A)$
-    and common norm gap $\gamma\geq0$. Suppose that a family of unit
+    and all their nonzero eigenvalues at least $\gamma\geq0$. Suppose that
+    a family of unit
     vectors eventually belongs to these ground spaces.
     With $B=I_{R-1}\otimes X\otimes I_{R-1}$,
     \begin{align}
@@ -482,8 +459,7 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:primitive_bulk_commutator_gap_reduction,
-        thm:primitive_local_commutator_energy_limit, thm:finite_open_commutator_locality}
+    \uses{thm:primitive_bulk_commutator_gap_reduction,thm:primitive_local_commutator_energy_limit,thm:finite_open_commutator_locality}
     The open matrix sum represents the open interaction Hamiltonian.
     Its commutator energy tends to the expectation of the fixed local patch.
     Apply the primitive boundary commutator reduction, which derives the
@@ -492,7 +468,7 @@
 
 \begin{lemma}[Positive parent interactions satisfy a primitive-sector local gap]
     \label{thm:primitive_local_positive_parent_commutator_gap}
-    \lean{MPSTensor.IsPrimitiveMPS.exists_pos_localCommutator_gap_of_isParentInteraction}
+    \lean{Kraus.HasComplementaryFixedPointGap.exists_pos_localCommutator_gap_of_isParentInteraction}
     \leanok
     Let $A$ be a normalized primitive tensor of bond dimension $D>0$ with
     positive-definite invariant matrix $\rho$. Let $h\geq0$ act on
@@ -504,11 +480,7 @@
     \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:normal_from_primitive_posdef, thm:normal_open_gap_every_sufficient_range,
-        thm:open_positive_parent_gap, thm:open_parent_interaction_kernel_equal,
-        thm:open_parent_hamiltonian_kernel_ground_space,
-        thm:primitive_unit_boundary_approximants,
-        thm:primitive_local_open_interaction_commutator_gap}
+    \uses{thm:normal_from_primitive_posdef,thm:normal_open_gap_every_sufficient_range,thm:open_positive_parent_gap,thm:open_parent_interaction_kernel_equal,thm:open_parent_hamiltonian_kernel_ground_space,thm:primitive_unit_boundary_approximants,thm:primitive_local_open_interaction_commutator_gap}
     The canonical open Hamiltonian has a uniform positive gap and the MPS
     ground-space kernel. Positive local comparison transfers the gap and
     preserves that kernel. Choose eventually normalized boundary vectors
@@ -629,8 +601,7 @@
     for every quasi-local observable $X$. No primitivity or purity is asserted.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:mps_quasi_local_expectation, def:mps_compatible_local_state,
-        thm:qca_compatible_state_evaluation, thm:qca_compatible_state_extension}
+    \uses{def:mps_quasi_local_expectation,def:mps_compatible_local_state,thm:qca_compatible_state_evaluation,thm:qca_compatible_state_extension}
     Apply the completion theorem for compatible local states. Its finite-region
     evaluation formula gives the asserted restriction, and interval evaluation
     gives the original trace insertion formula.
@@ -685,8 +656,7 @@
     no purity conclusion is asserted.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mps_finite_region_translation_invariance,
-        thm:mps_quasi_local_expectation_state, def:qca_quasi_local_translation}
+    \uses{thm:mps_finite_region_translation_invariance,thm:mps_quasi_local_expectation_state,def:qca_quasi_local_translation}
     The equality holds on every finite-region algebra. Translation and the
     completed expectation are continuous, so it extends from the dense
     algebraic local algebra to its completion.
@@ -702,14 +672,14 @@
     the completed state satisfies $\omega_A(j_{a,k}(X))=\eta_A(X)$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mps_quasi_local_expectation_state, thm:quasi_local_interval_observable}
+    \uses{thm:mps_quasi_local_expectation_state,thm:quasi_local_interval_observable}
     Apply interval evaluation after mapping the matrix observable to
     the interval algebra. The inverse coordinate maps cancel.
 \end{proof}
 
 \begin{lemma}[A primitive-sector quasi-local commutator gap]
     \label{thm:primitive_quasi_local_parent_commutator_gap}
-    \lean{MPSTensor.IsPrimitiveMPS.exists_pos_quasiLocalCommutator_gap_of_isParentInteraction}
+    \lean{Kraus.HasComplementaryFixedPointGap.exists_pos_quasiLocalCommutator_gap_of_isParentInteraction}
     \leanok
     Let $d,D>0$, and let $A$ be a normalized primitive tensor with a
     positive-definite invariant matrix $\rho$. Suppose that $h\geq0$ has
@@ -730,8 +700,7 @@
     \cite[Theorem~1.2 and Section~6]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:primitive_local_positive_parent_commutator_gap,
-        thm:mps_quasi_local_interval_expectation, thm:quasi_local_interval_observable}
+    \uses{thm:primitive_local_positive_parent_commutator_gap,thm:mps_quasi_local_interval_expectation,thm:quasi_local_interval_observable}
     The interval inclusion preserves products and adjoints. Evaluate both
     sides with the trace insertion formula and apply the finite-interval
     primitive-sector bound.
@@ -739,7 +708,7 @@
 
 \begin{lemma}[Prefix ground projection]
     \label{thm:ground_prefix_projection_identity}
-    \lean{MPSTensor.chainWindowOperator_groundSpaceProjection_comp_groundSpaceProjection}
+    \lean{MPSTensor.placeAlong_chainWindow_groundSpaceProjection_comp_groundSpaceProjection}
     \leanok
     \uses{def:ground_space_es}
     Let $A$ be an MPS tensor, let $1\leq L\leq N$, and denote its open
@@ -760,7 +729,7 @@
 
 \begin{lemma}[Local cross compression]
     \label{thm:bulk_cross_compression_prefix_bound}
-    \lean{MPSTensor.norm_groundSpaceES_bulkObservable_cross_compression_le}
+    \lean{MPSTensor.norm_map_groundSpace_bulkObservable_cross_compression_le}
     \leanok
     Let $A,B$ be arbitrary MPS tensors with the same physical dimension.
     Let $X$ act on $k\geq1$ sites, and let $\ell\geq1$ and $r\geq0$.
@@ -773,7 +742,7 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:ground_prefix_projection_identity,thm:disjoint_interval_observables_commute}
+    \uses{thm:ground_prefix_projection_identity,lem:qc_placed_operators}
     The observable commutes with both prefix projections. The preceding
     identity therefore gives
     $P_AX_{\ell,r}P_B=P_AQ_AQ_BX_{\ell,r}P_B$.
@@ -783,8 +752,8 @@
 
 \begin{lemma}[Cross-sector decay by prefix locality]
     \label{thm:bulk_cross_compression_decay}
-    \lean{MPSTensor.IsPrimitiveMPS.groundSpaceES_starProjection_comp_tendsto_zero_of_inequivalent,
-        MPSTensor.IsPrimitiveMPS.bulkObservable_cross_groundSpace_compression_tendsto_zero_of_inequivalent}
+    \lean{Kraus.HasComplementaryFixedPointGap.map_groundSpace_starProjection_comp_tendsto_zero_of_inequivalent,
+        Kraus.HasComplementaryFixedPointGap.bulkObservable_cross_groundSpace_compression_tendsto_zero_of_inequivalent}
     \leanok
     Let $A,B$ be trace-preserving primitive MPS tensors with positive
     definite invariant matrices and positive bond dimensions. Suppose that $A$ and $B$ are inequivalent under a bond
@@ -876,9 +845,7 @@
     or purity of a completed state is inferred.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:sector_compression_assembly, thm:primitive_bulk_ground_compression,
-        thm:bulk_cross_compression_decay, thm:inequivalent_block_ground_space_overlap_decay,
-        thm:bulk_observable_algebra}
+    \uses{thm:sector_compression_assembly,thm:primitive_bulk_ground_compression,thm:bulk_cross_compression_decay,thm:inequivalent_block_ground_space_overlap_decay,thm:bulk_observable_algebra}
     The sector overlaps tend uniformly to zero by inequivalence and
     primitivity. The diagonal compression tends to zero because the
     observable is centered in sector $\alpha$. Every off-diagonal
@@ -888,8 +855,8 @@
 
 \begin{lemma}[Exact local support of the MPS state]
     \label{thm:mps_state_local_support}
-    \lean{MPSTensor.observableInsertionExpectation_eq_zero_of_groundSpaceES_le_ker,
-        MPSTensor.quasiLocalExpectation_interval_eq_zero_of_groundSpaceES_le_ker,
+    \lean{MPSTensor.observableInsertionExpectation_eq_zero_of_map_groundSpace_le_ker,
+        MPSTensor.quasiLocalExpectation_interval_eq_zero_of_map_groundSpace_le_ker,
         MPSTensor.IsParentInteraction.quasiLocalExpectation_interval_eq_zero}
     \leanok
     Let $A$ be an MPS tensor and let $X$ act on $k$ sites. If
@@ -946,7 +913,7 @@
     with $\ell_n,r_n\longrightarrow\infty$, and eventually
     \begin{align}
         \ker H_n=G(N_n),\qquad
-        \gamma\|v\|\leq\|H_nv\|\quad(v\perp\ker H_n),
+        \lambda\in\operatorname{spec}H_n\setminus\{0\}\implies\lambda\geq\gamma,
         \qquad \gamma\geq0.
         \notag
     \end{align}
@@ -979,7 +946,7 @@
     interaction on $R\geq1$ sites. Put $t=R-1$,
     $N_n=(n+t+k)+(t+n)$, and let $H_n$ be its open interaction sum.
     Suppose that these operators eventually have kernel $G(N_n)$ and
-    norm gap at least $\gamma\geq0$. For eventually unit
+    all their nonzero eigenvalues at least $\gamma\geq0$. For eventually unit
     $\psi_n\in G_{A_\alpha}(N_n)$ and every $k\geq1$ observable $X$
     with $\eta_\alpha(X)=0$,
     \begin{align}
@@ -1058,8 +1025,7 @@
     pure GVBS ground-state face remains a separate assertion.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:multiblock_local_parent_commutator_gap,
-        thm:mps_quasi_local_interval_expectation, thm:quasi_local_interval_observable}
+    \uses{thm:multiblock_local_parent_commutator_gap,thm:mps_quasi_local_interval_expectation,thm:quasi_local_interval_observable}
     The common finite-interval bound is expressed in the constructed states
     by interval evaluation. The interval inclusions preserve products and
     adjoints, so the centered hypothesis and both terms agree exactly.
@@ -1162,8 +1128,7 @@
     No normalized representatives or invariant matrices are given.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:block_word_span_primitive_normalization,
-        thm:multiblock_quasi_local_parent_commutator_gap}
+    \uses{thm:block_word_span_primitive_normalization,thm:multiblock_quasi_local_parent_commutator_gap}
     Primitive normalization preserves each block support and simultaneous
     injectivity. Hence it also preserves the combined local support and
     the parent-interaction kernel. Apply the common bound to the normalized
@@ -1172,7 +1137,8 @@
 
 \begin{lemma}[Quasi-local images of interior inclusions]
     \label{thm:quasi_local_bulk_inclusion}
-    \lean{SpinChain.quasiLocalIntervalObservable_bulkObservable, SpinChain.quasiLocalIntervalObservable_chainWindowOperator}
+    \lean{SpinChain.quasiLocalIntervalObservable_bulkObservable,
+        SpinChain.quasiLocalIntervalObservable_placeAlong_chainWindow}
     \leanok
     Let $j_{a,k}$ denote inclusion of the interval $[a,a+k)$ into the quasi-local
     algebra. Then, including empty intervals,
@@ -1253,7 +1219,7 @@
     It is a self-adjoint idempotent. Its inclusion $j_{a,N}(p_A(N))$
     into the quasi-local algebra on the interval beginning at $a$ is also
     a self-adjoint idempotent, including when $N=0$.
-    \uses{def:ground_space_es, thm:quasi_local_interval_observable}
+    \uses{def:ground_space_es,thm:quasi_local_interval_observable}
 \end{definition}
 \begin{proof}\leanok
     Coordinate identification and the interval inclusion preserve products
@@ -1294,8 +1260,8 @@
 
 \begin{lemma}[Uniqueness of a state with primitive MPS support]
     \label{thm:primitive_supported_quasi_local_state_unique}
-    \lean{MPSTensor.IsPrimitiveMPS.quasiLocalState_interval_eq_insertion_of_groundSpace_support,
-        MPSTensor.IsPrimitiveMPS.eq_quasiLocalExpectation_of_groundSpace_support}
+    \lean{TNLean.MPS.ParentHamiltonian.quasiLocalState_interval_eq_insertion_of_groundSpace_support,
+        TNLean.MPS.ParentHamiltonian.eq_quasiLocalExpectation_of_groundSpace_support}
     \leanok
     \uses{def:mps_ground_space_projection_matrix}
     Let $A$ be a trace-preserving primitive MPS tensor of positive physical
@@ -1355,7 +1321,7 @@
 
 \begin{lemma}[Purity of the primitive quasi-local MPS state]
     \label{thm:primitive_quasi_local_purity}
-    \lean{MPSTensor.IsPrimitiveMPS.isPureQuasiLocalState_quasiLocalExpectation}
+    \lean{TNLean.MPS.ParentHamiltonian.isPureQuasiLocalState_quasiLocalExpectation}
     \leanok
     Let $d,D>0$, let $A$ be a trace-preserving primitive tensor, and let
     $\rho>0$ be its invariant virtual matrix. The completed MPS state
@@ -1587,7 +1553,7 @@
 
 \begin{lemma}[Local zero energy and finite open-chain expectations]
     \label{thm:quasi_local_open_interaction_zero_expectation}
-    \lean{SpinChain.quasiLocalIntervalObservable_openInteractionMatrix, SpinChain.apply_quasiLocalIntervalObservable_openInteractionMatrix_eq_zero}
+    \lean{SpinChain.quasiLocalIntervalObservable_hamiltonian_chainTranslates, SpinChain.apply_quasiLocalIntervalObservable_hamiltonian_chainTranslates_eq_zero}
     \leanok
     Let $h$ be an $R$-site matrix, where $R>0$, and let $H_N$ be its open-chain
     sum. For every interval position $a$ and every $N\geq0$,
@@ -1673,6 +1639,8 @@
     $f(x)=\sum_jp_jg_j(x)$ for all tests. The test family need not be countable.
 \end{lemma}
 \begin{proof}\leanok
+    This is~\cite[``Compactness of finite convex
+        weights'']{QICLean2026Blueprint}.
     Extract a convergent subsequence in the compact cube $[0,1]^J$.
     Continuity of the finite sum shows that the limit has total mass one.
     For each test, compare the assumed limit with the evaluation along
@@ -1764,7 +1732,7 @@
 
 \begin{lemma}[Constructed states in the parent zero-energy face]
     \label{thm:mps_quasi_local_parent_ground_state_face_membership}
-    \lean{MPSTensor.quasiLocalExpectation_mem_parentGroundStateFace_of_groundSpaceES_le_ker,
+    \lean{MPSTensor.quasiLocalExpectation_mem_parentGroundStateFace_of_map_groundSpace_le_ker,
         MPSTensor.quasiLocalExpectation_mem_parentGroundStateFace_toTensorFromBlocks}
     \leanok
     Let $A$ be trace preserving and let $\rho\ge0$ be invariant with
@@ -1839,7 +1807,7 @@
 
 \begin{lemma}[Sector zero energy from a finite open kernel]
     \label{thm:sector_local_zero_from_open_kernel}
-    \lean{MPSTensor.quasiLocalExpectation_interval_eq_zero_of_open_groundSpaceES_le_ker}
+    \lean{MPSTensor.quasiLocalExpectation_interval_eq_zero_of_open_map_groundSpace_le_ker}
     \leanok
     Let $T=\bigoplus_j\mu_jA_j$ with every $\mu_j\neq0$, and let $A_\alpha$
     be a trace-preserving block with positive invariant density
@@ -1859,7 +1827,7 @@
 
 \begin{lemma}[Block spaces inside the joint space]
     \label{thm:block_ground_space_le_joint}
-    \lean{MPSTensor.groundSpaceES_block_le_toTensorFromBlocks}
+    \lean{MPSTensor.map_groundSpace_block_le_toTensorFromBlocks}
     \leanok
     Let $T=\bigoplus_j\mu_jA_j$ with every $\mu_j\neq0$. For every block
     $\alpha$ and every length $L$, the boundary space $G_L(A_\alpha)$ is
@@ -1873,7 +1841,7 @@
 
 \begin{lemma}[Sector membership from eventual open kernels]
     \label{thm:sector_local_zero_from_eventual_open_kernel}
-    \lean{MPSTensor.quasiLocalExpectation_interval_eq_zero_of_eventually_open_kernel}
+    \lean{MPSTensor.quasiLocalExpectation_interval_eq_zero_of_eventually_ker_hamiltonian_chainTranslates}
     \leanok
     Under the same sector-state assumptions, suppose that
     $\ker H_N=\mathcal G_N$ for every sufficiently large $N$, where
@@ -1893,157 +1861,45 @@
     \label{lem:open_interaction_subwindow_coordinates}
     \lean{MPSTensor.cyclicCfg_join_cyclicActiveBlock,
         MPSTensor.extractWindow_join_cyclicActiveBlock,
-        MPSTensor.nonwrappingSuffixStartEquiv,
-        MPSTensor.periodicLocalInteractionES_apply,
-        MPSTensor.periodicLocalInteractionES_conj_cyclicActiveBlock}
+        MPSTensor.toEuclideanLin_translationInvariant_term_apply}
     \leanok
-    \uses{def:cyclic_active_block_coordinates,
-        def:open_local_interaction_sum}
+    \uses{def:cyclic_active_block_coordinates,def:open_local_interaction_sum}
     Suppose $W\leq N$, fix a cyclic start $s$, and let $q<W$ satisfy
     $q+R\leq W$. Replacing the range-$R$ subwindow beginning at $s+q$
     changes only the active configuration. Restriction to this subwindow
-    agrees with restriction at $q$ inside the active block. When $R>0$, any local
-    operator, extended by the identity, satisfies
-    \[
-        U_s h_{s+q}^{(N)}U_s^{-1}
-        =\bigl(h_q^{(W)}\bigr)^{\oplus[d]^{N-W}}.
-    \]
-    Its action is obtained by applying $h$ to the restricted window with
-    outside coordinates fixed. If $0<R\leq W\leq n\leq N$, translation
-    $q\mapsto n-W+q$ also identifies the nonwrapping starts on $W$ sites
-    with the range-$R$ starts contained in $[n-W,n)$.
+    agrees with restriction at $q$ inside the active block. For $R\leq N$,
+    the translate of any operator $h$ on $R$ sites to a window of the ring
+    of $N$ sites acts by applying $h$ to the restricted window with outside
+    coordinates fixed.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:cyclic_active_block_coordinates}
     In active-block coordinates, subwindow replacement changes only the
-    first coordinate. The start bijection has inverse subtraction of
-    $n-W$. Applying the local operator separately on each complementary
-    configuration gives the conjugation identity.
-\end{proof}
-
-\begin{definition}[An interaction on an embedded suffix]
-    \label{def:open_suffix_interaction_sum}
-    \lean{MPSTensor.openSuffixInteractionHamiltonianES}
-    \leanok
-    \uses{def:open_local_interaction_sum}
-    For a range-$R$ operator $h$, let $H_{[n-W,n)}(h)$ be the sum of its
-    nonwrapping translates in an $N$-site chain whose starts satisfy
-    $n-W\leq i$ and $i+R\leq n$.
-\end{definition}
-
-\begin{lemma}[Counting positive terms in complete open windows]
-    \label{lem:positive_open_window_counting}
-    \lean{MPSTensor.sum_nonwrappingWindowTerms_le,
-        MPSTensor.sum_openSuffixInteractionHamiltonianES_le}
-    \leanok
-    \uses{def:open_suffix_interaction_sum}
-    Let $R\leq W$. For any positive operators $T_i$, indexed by the
-    nonwrapping range-$R$ starts in an $N$-site chain,
-    \[
-        \sum_{n=W}^{N}\ \sum_{\substack{n-W\leq i\\i+R\leq n}}T_i
-        \leq (W-R+1)\sum_i T_i.
-    \]
-    In particular, for a positive interaction $h$,
-    $\sum_{n=W}^{N}H_{[n-W,n)}(h)
-        \leq(W-R+1)H_N^{\mathrm{open}}(h)$.
-    This is the counting argument of condition C1 in
-    \cite{Nachtergaele1996Spectral}, applied to arbitrary positive terms.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:open_suffix_interaction_sum}
-    A term beginning at $i$ can occur only for
-    $i+R\leq n\leq i+W$, an interval containing $W-R+1$ integers.
-    Reverse the order of summation and use positivity of each term.
-\end{proof}
-
-\begin{lemma}[Transfer of a finite-window comparison]
-    \label{lem:open_interaction_suffix_comparison}
-    \lean{MPSTensor.openSuffixInteractionHamiltonianES_conj_cyclicActiveBlock,
-        MPSTensor.openSuffixInteractionHamiltonianES_comparison_of_local}
-    \leanok
-    \uses{lem:open_interaction_subwindow_coordinates,
-        def:open_suffix_interaction_sum}
-    Suppose $0<R\leq W\leq n\leq N$. The suffix Hamiltonian is unitarily
-    equivalent to $H_W^{\mathrm{open}}(h)$ acting independently on the
-    complementary configurations. If
-    $\kappa p_W(A)\leq H_W^{\mathrm{open}}(h)$, then the same inequality
-    holds after embedding both sides on the suffix $[n-W,n)$.
-    Here $p_W(A)$ is the canonical complementary ground-space projection;
-    no sign condition on $\kappa$ or positivity condition on $h$ is needed
-    for this transfer of order.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:open_interaction_subwindow_coordinates}
-    Sum the conjugation identity over the corresponding start bijection.
-    Extension by the identity and conjugation by an isometry preserve order.
-\end{proof}
-
-\begin{lemma}[Open-chain comparison for an arbitrary positive interaction]
-    \label{thm:positive_open_interaction_range_comparison}
-    \lean{MPSTensor.openInteractionHamiltonianES_comparison_of_local,
-        MPSTensor.openInteractionHamiltonianES_gap_of_long_gap_at_length}
-    \leanok
-    \uses{lem:positive_open_window_counting,
-        lem:open_interaction_suffix_comparison,
-        lem:open_parent_range_comparison}
-    Let $0<R\leq W\leq N$, let $h$ be positive, and suppose
-    $\kappa p_W(A)\leq H_W^{\mathrm{open}}(h)$. Then
-    \[
-        \kappa H_{N,W}^{\mathrm{open}}(A)
-        \leq (W-R+1)H_N^{\mathrm{open}}(h).
-    \]
-    If additionally $\kappa,\gamma>0$, both global kernels equal $G_N(A)$,
-    and $\gamma\lVert v\rVert\leq
-        \lVert H_{N,W}^{\mathrm{open}}(A)v\rVert$ for $v\perp G_N(A)$, then
-    \[
-        \frac{\kappa\gamma}{W-R+1}\lVert v\rVert
-        \leq\lVert H_N^{\mathrm{open}}(h)v\rVert
-        \qquad(v\perp G_N(A)).
-    \]
-    No local parent-kernel equality is assumed for $h$. This is a
-    finite-window consequence of condition C1 and the comparison argument
-    in Section~6 of \cite{Nachtergaele1996Spectral}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:positive_open_window_counting,
-        lem:open_interaction_suffix_comparison}
-    Sum the embedded local comparisons. Each full range-$W$ parent term
-    occurs once, whereas a range-$R$ term occurs at most $W-R+1$ times.
-    For the gap, compare the positive operators
-    $\kappa H_{N,W}^{\mathrm{open}}(A)$ and
-    $(W-R+1)H_N^{\mathrm{open}}(h)$, whose kernels agree, and divide by
-    the positive window multiplicity.
+    first coordinate. The translate of $h$ is $h$ placed on its window,
+    which leaves every coordinate outside the window unchanged.
 \end{proof}
 
 \begin{lemma}[Uniform finite-chain gap from an eventual kernel identity]
     \label{thm:eventual_kernel_open_interaction_gap}
-    \lean{MPSTensor.exists_openInteractionHamiltonianES_gap_of_eventual_kernel,
-        MPSTensor.exists_openInteractionMatrix_gap_of_eventual_kernel}
+    \lean{MPSTensor.exists_hamiltonian_chainTranslates_gap_of_eventual_kernel}
     \leanok
     Let $A_j$ be a finite family of normalized primitive MPS tensors with
     faithful fixed density matrices, pairwise inequivalent under gauge and
     phase, and let $B=\bigoplus_j\mu_jA_j$, where every $\mu_j\ne0$.
-    Let $h\geq0$ be an interaction of range $R\geq1$.
+    Let $h\geq0$ be an interaction of range $R$.
     Suppose that $\ker H^{\mathrm{open}}_{h,N}=\mathcal G_N(B)$
-    for all sufficiently large $N$. Then there exists $\gamma>0$ such that
-    \begin{align}
-        \gamma\|v\|\leq\|H^{\mathrm{open}}_{h,N}v\|
-        \notag
-    \end{align}
-    for every $N\in\mathbb N$ and every
-    $v\perp\ker H^{\mathrm{open}}_{h,N}$.
-    No condition on the local kernel of $h$, or lower bound on $R$
-    beyond $R\geq1$, is required. This is the finite-chain conclusion of
+    for all sufficiently large $N$. Then there exists $\gamma>0$ such that,
+    for every $N\in\mathbb N$, every nonzero eigenvalue of
+    $H^{\mathrm{open}}_{h,N}$ is at least $\gamma$.
+    No condition on the local kernel of $h$, or lower bound on $R$,
+    is required. This is the finite-chain conclusion of
     \cite[Theorem~1.2]{Nachtergaele1996Spectral}, under its eventual
     finite-interval kernel hypothesis, for the primitive-sector representation;
     the passage from more general periodic presentations is separate
     \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:primitive_block_sum_open_gap_all_lengths,
-        thm:ph_primitive_blocks_open_kernel,
-        lem:parent-finite-interval-comparison,
-        thm:positive_open_interaction_range_comparison}
+    \uses{thm:primitive_block_sum_open_gap_all_lengths,thm:ph_primitive_blocks_open_kernel,lem:parent-finite-interval-comparison,lem:open_parent_range_comparison}
     Choose a canonical interaction range $W=2p$ above the original range
     and both kernel thresholds, with canonical gap $\delta>0$ uniform in
     the volume. Finite dimensionality and positivity give
@@ -2242,10 +2098,7 @@
     \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:block_word_span_primitive_normalization,
-        thm:block-word-span-separation,thm:ph_block_replacement_parent_equality,
-        thm:primitive_multiblock_quasi_local_ground_state_classification,
-        thm:primitive_multiblock_pure_ground_state_classification}
+    \uses{thm:block_word_span_primitive_normalization,thm:block-word-span-separation,thm:ph_block_replacement_parent_equality,thm:primitive_multiblock_quasi_local_ground_state_classification,thm:primitive_multiblock_pure_ground_state_classification}
     Normalize each block by a nonzero rescaling and a virtual gauge.
     These operations preserve every block ground space and the simultaneous
     word span. The weighted joint ground spaces therefore coincide at every
@@ -2312,7 +2165,7 @@
 
 \begin{lemma}[Existence of a positive interaction for a primitive family]
     \label{thm:primitive_ground_state_interaction_exists}
-    \lean{MPSTensor.exists_positive_parent_interaction_of_isPrimitiveMPS}
+    \lean{MPSTensor.exists_positive_parent_interaction_of_hasComplementaryFixedPointGap}
     \leanok
     \uses{def:open_local_interaction_sum}
     Let $T=\bigoplus_{j=0}^{b-1}\mu_jA_j$, with nonzero weights, be a finite
@@ -2339,7 +2192,7 @@
 
 \begin{lemma}[An interaction realizing the entire primitive-sector ground-state face]
     \label{thm:primitive_ground_state_face_interaction_exists}
-    \lean{MPSTensor.exists_positive_parent_interaction_groundStateFace_of_isPrimitiveMPS}
+    \lean{MPSTensor.exists_positive_parent_interaction_groundStateFace_of_hasComplementaryFixedPointGap}
     \leanok
     For the primitive family of the preceding theorem, one can choose a
     single $R>0$ and $h\geq0$ such that the open kernels equal $G_N(T)$

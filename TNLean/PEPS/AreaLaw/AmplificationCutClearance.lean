@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.AreaLaw.BoundaryTheorem
-import TNLean.PEPS.AreaLaw.GraphNeighborhoodCutClearance
+import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Sites.Lattice.SupDistance
+import QICLean.ManyBody.Sites.Dyadic.CellCounting
 
 /-!
 # The cut-clearance clause of the amplification proposition
@@ -14,7 +16,7 @@ The last assertion of Proposition 10.2 says that the graph neighborhood
 target `T` is far from the cut endpoints `Z`. A walk of length at most `2r` from
 `S₀` that leaves `A` crosses the cut at an endpoint within ambient distance
 `L + 2r` of `T`; with the explicit clearance `L + 2r < dist_∞(T, Z)` this is
-`graphNeighborhood_subset_of_cut_clearance`. This module derives the clause from the
+`ManyBody.graphNeighborhood_subset_of_cut_clearance`. This module derives the clause from the
 source clearance `L + n^β` at all large scales, uniformly in the domain, the cut and
 the target. Consequently the amplification proposition reduces to its radius and
 information bounds.
@@ -39,7 +41,15 @@ information bounds.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
 
-open TNLean.Lattice
+open ManyBody (graphNeighborhood_subset_of_cut_clearance)
+
+section AmplificationCutClearance
+
+open scoped Matrix.Norms.L2Operator
+
+open ManyBody (IsGapped groundSpace PlaneInteraction supDist)
+
+open ManyBody (planeDomainGraph edgeBoundary graphNeighborhood ambientDilation)
 
 namespace TNLean.PEPS.AreaLaw
 
@@ -51,14 +61,14 @@ radius `r ≤ C n^((1-ε)/α)`, the clearance `dist_∞(T, Z) > L + n^β` of
 theorem graphNeighborhood_collar_subset_of_threshold_le (C : ℝ) {n : ℕ}
     (hn : Exponents.collarRadiusThreshold C 1 ≤ n) (r : ℕ)
     (hr : (r : ℝ) ≤ C * (n : ℝ) ^ (Exponents.radiusExponent : ℝ))
-    (Λ : Finset (ℤ × ℤ)) (A : Finset (Site Λ)) (T : Finset (ℤ × ℤ))
-    (hclear : ∀ t ∈ T, ∀ z ∈ Geometry.boundaryEndpoints Λ A,
+    (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (T : Finset (ℤ × ℤ))
+    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
       (⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ : ℝ) +
           (n : ℝ) ^ (Exponents.beta : ℝ) <
-        (Scan.ambientSupDistance t z : ℝ)) :
-    graphNeighborhood Λ (2 * r)
+        ((supDist t z : ℤ) : ℝ)) :
+    graphNeighborhood (planeDomainGraph Λ)
         (A.filter fun x ↦ x.val ∈ ambientDilation T
-          ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) ⊆ A := by
+          ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r) ⊆ A := by
   refine (graphNeighborhood_subset_of_cut_clearance Λ T A _ (2 * r) ?_).trans
     (Finset.filter_subset _ _)
   intro t ht z hz
@@ -66,9 +76,10 @@ theorem graphNeighborhood_collar_subset_of_threshold_le (C : ℝ) {n : ℕ}
   have hL : (0 : ℝ) ≤
       (⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ : ℝ) := Nat.cast_nonneg _
   have hlt : ((⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ + 2 * r : ℕ) : ℝ) <
-      (Scan.ambientSupDistance t z : ℝ) := by
-    push_cast
-    linarith only [hclear t ht z hz, hsmall, hL]
+      ((supDist t z : ℤ) : ℝ) := by
+    have hc := hclear t ht z hz
+    push_cast at hc ⊢
+    linarith only [hc, hsmall, hL]
   exact_mod_cast hlt
 
 /-- **The cut-clearance clause of Proposition 10.2.** For every radius constant `C` there
@@ -80,14 +91,14 @@ target. Source: `09-amplification.tex`, lines 289–295 and 563–575. -/
 theorem exists_threshold_graphNeighborhood_collar_subset (C : ℝ) :
     ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ r : ℕ,
       (r : ℝ) ≤ C * (n : ℝ) ^ (Exponents.radiusExponent : ℝ) →
-      ∀ (Λ : Finset (ℤ × ℤ)) (A : Finset (Site Λ)) (T : Finset (ℤ × ℤ)),
-        (∀ t ∈ T, ∀ z ∈ Geometry.boundaryEndpoints Λ A,
+      ∀ (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (T : Finset (ℤ × ℤ)),
+        (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
           (⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ : ℝ) +
               (n : ℝ) ^ (Exponents.beta : ℝ) <
-            (Scan.ambientSupDistance t z : ℝ)) →
-        graphNeighborhood Λ (2 * r)
+            ((supDist t z : ℤ) : ℝ)) →
+        graphNeighborhood (planeDomainGraph Λ)
             (A.filter fun x ↦ x.val ∈ ambientDilation T
-              ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) ⊆ A :=
+              ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r) ⊆ A :=
   ⟨_, fun _ hn r hr Λ A T ↦ graphNeighborhood_collar_subset_of_threshold_le C hn r hr Λ A T⟩
 
 /-- **Reduction of Proposition 10.2 to its radius and output bounds.** If, under the
@@ -99,38 +110,42 @@ Proposition 10.2. Source: `09-amplification.tex`, lines 261–296 and 563–575.
 theorem amplificationBound_of_radius_output {q R : ℕ} {J Δ : ℝ}
     (h : ∀ C₀ : ℝ, 0 < C₀ → ∀ M : ℕ, 1 ≤ M →
       ∃ C : ℝ, ∃ N : ℕ, ∀ n : ℕ, 2 ≤ n → N ≤ n →
-        ∀ Λ : Finset (ℤ × ℤ), ∀ h : LocalHamiltonian Λ q R J, ∀ E₀ : ℝ,
-          ∀ Ω : StateSpace Λ q, IsGappedGroundState Λ q h.operator E₀ Ω Δ →
-            ∀ (A : Finset (Site Λ)) (T : Finset (ℤ × ℤ)),
+        ∀ Λ : Finset (ℤ × ℤ), ∀ h : PlaneInteraction Λ q R, (∀ X, (h.term X).IsHermitian) →
+            (∀ X, ‖h.term X‖ ≤ J) → ∀ E₀ : ℝ,
+          ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
+          groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
+            ∀ (A : Finset ↥Λ) (T : Finset (ℤ × ℤ)),
               ((A.filter fun x ↦ x.val ∈ ambientDilation T
                   ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
                 C₀ * (n : ℝ) ^ 2 →
-              ((edgeBoundary Λ (A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ C₀ * n →
-              ((edgeBoundary Λ ((A.filter fun x ↦ x.val ∈ ambientDilation T
+              ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ C₀ * n →
+              ((edgeBoundary (planeDomainGraph Λ) ((A.filter fun x ↦ x.val ∈ ambientDilation T
                   ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
                   A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ C₀ * n →
-              ((edgeBoundary Λ (A.filter fun x ↦ x.val ∈ ambientDilation T
+              ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ ambientDilation T
                   ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤
                 C₀ * n →
-              FiniteProduct.mutualInformation (fun _ : Site Λ ↦ Fin q) Ω
+              ManyBody.regionMutualInformation Ω
                   (A.filter fun x ↦ x.val ∈ T)
                   (A.filter fun x ↦ x.val ∈ ambientDilation T
                     ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
                 C₀ * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) →
               ∃ r : ℕ, (r : ℝ) ≤ C * (n : ℝ) ^ (Exponents.radiusExponent : ℝ) ∧
-                ∀ X ⊆ A.filter (fun x ↦ x.val ∈ T), ∀ Jset : Finset (Site Λ),
-                  Disjoint Jset (graphNeighborhood Λ (2 * r)
+                ∀ X ⊆ A.filter (fun x ↦ x.val ∈ T), ∀ Jset : Finset ↥Λ,
+                  Disjoint Jset (graphNeighborhood (planeDomainGraph Λ)
                     (A.filter fun x ↦ x.val ∈ ambientDilation T
-                      ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)) →
-                  FiniteProduct.mutualInformation (fun _ : Site Λ ↦ Fin q) Ω X Jset ≤
+                      ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r)) →
+                  ManyBody.regionMutualInformation Ω X Jset ≤
                     C * ((n : ℝ) ^ M)⁻¹) :
     AmplificationBound q R J Δ := by
   intro C₀ hC₀ M hM
   obtain ⟨C, N₁, hC⟩ := h C₀ hC₀ M hM
   obtain ⟨N₂, hN₂⟩ := exists_threshold_graphNeighborhood_collar_subset C
-  refine ⟨C, max N₁ N₂, fun n hn2 hn Λ hH E₀ Ω hΩ A T hcard hX hY hS hI ↦ ?_⟩
+  refine ⟨C, max N₁ N₂, fun n hn2 hn Λ hH hhH hhHJ E₀ Ω hΩ hgap hspan A T hcard hX hY hS hI ↦ ?_⟩
   obtain ⟨r, hr, hout⟩ :=
-    hC n hn2 (le_of_max_le_left hn) Λ hH E₀ Ω hΩ A T hcard hX hY hS hI
+    hC n hn2 (le_of_max_le_left hn) Λ hH hhH hhHJ E₀ Ω hΩ hgap hspan A T hcard hX hY hS hI
   exact ⟨r, hr, hout, hN₂ n (le_of_max_le_right hn) r hr Λ A T⟩
 
 end TNLean.PEPS.AreaLaw
+
+end AmplificationCutClearance

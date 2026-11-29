@@ -17,9 +17,9 @@ All probabilities below are classical finite-history probabilities (\cite[Sectio
         TNLean.PEPS.AreaLaw.Scan.CollarScan.ChargeAncestry.selected,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.ChargeAncestry.endpoint_mem_last_ball,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.ChargeAncestry.anchor_chain,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.bandState_has_chargeAncestry_domainGraph,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.bandState_has_chargeAncestry_planeDomainGraph,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.bad_bandState_mem_collar,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.bad_bandState_has_long_chargeAncestry_domainGraph}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.bad_bandState_has_long_chargeAncestry_planeDomainGraph}
     \leanok
     \uses{def:al_scan_actual_histories}
     Assume $T\ne\varnothing$, $8Km\le L$, and $\operatorname{dist}_\infty(T,Z)>2L+10r$.
@@ -71,13 +71,13 @@ All probabilities below are classical finite-history probabilities (\cite[Sectio
 
 \begin{lemma}[Counting spatial label paths]
     \label{thm:al_scan_anchor_path_count}
-    \lean{TNLean.PEPS.AreaLaw.Scan.nearbyChargeLabels,
-        TNLean.PEPS.AreaLaw.Scan.chargeAnchorPaths,
-        TNLean.PEPS.AreaLaw.Scan.mem_chargeAnchorPaths_iff,
-        TNLean.PEPS.AreaLaw.Scan.card_chargeAnchorPaths_le,
-        TNLean.PEPS.AreaLaw.Scan.card_nearbyChargeLabels_le_of_vertex_count,
-        TNLean.PEPS.AreaLaw.Scan.card_nearbyChargeLabels_domainGraph_le,
-        TNLean.PEPS.AreaLaw.Scan.card_chargeAnchorPaths_domainGraph_le}
+    \lean{ManyBody.nearbyChargeLabels,
+        ManyBody.chargeAnchorPaths,
+        ManyBody.mem_chargeAnchorPaths_iff,
+        ManyBody.card_chargeAnchorPaths_le,
+        ManyBody.card_nearbyChargeLabels_le_of_vertex_count,
+        ManyBody.card_nearbyChargeLabels_planeDomainGraph_le,
+        ManyBody.card_chargeAnchorPaths_planeDomainGraph_le}
     \leanok
     \uses{thm:al_scan_actual_ancestry}
     If at most $B$ labels have anchors within graph distance $2r$ of any site, there are at most $B^s$ reversed label paths of length $s$ from a fixed endpoint; for anchor multiplicity $\le\mu$, one may take
@@ -92,16 +92,16 @@ All probabilities below are classical finite-history probabilities (\cite[Sectio
 
 \begin{lemma}[Distinct charge times in a terminal interval]
     \label{thm:al_scan_timed_path_count}
-    \lean{TNLean.PEPS.AreaLaw.Scan.timedChargePaths,
-        TNLean.PEPS.AreaLaw.Scan.card_timedChargePaths_le,
-        TNLean.PEPS.AreaLaw.Scan.mem_timedChargePaths,
-        TNLean.PEPS.AreaLaw.Scan.length_of_mem_timedChargePaths,
-        TNLean.PEPS.AreaLaw.Scan.time_mem_of_mem_timedChargePaths,
-        TNLean.PEPS.AreaLaw.Scan.ordered_of_mem_timedChargePaths,
-        TNLean.PEPS.AreaLaw.Scan.recentChargeTimes,
-        TNLean.PEPS.AreaLaw.Scan.card_recentChargeTimes_le,
-        TNLean.PEPS.AreaLaw.Scan.mem_recentChargeTimes,
-        TNLean.PEPS.AreaLaw.Scan.card_ancestry_time_window_le}
+    \lean{ManyBody.timedChargePaths,
+        ManyBody.card_timedChargePaths_le,
+        ManyBody.mem_timedChargePaths,
+        ManyBody.length_of_mem_timedChargePaths,
+        ManyBody.time_mem_of_mem_timedChargePaths,
+        ManyBody.ordered_of_mem_timedChargePaths,
+        ManyBody.recentChargeTimes,
+        ManyBody.card_recentChargeTimes_le,
+        ManyBody.mem_recentChargeTimes,
+        ManyBody.card_ancestry_time_window_le}
     \leanok
     \uses{thm:al_scan_ancestry_window}
     The window $\{0\le t<k:k-(t+1)\le W\}$ has size $v\le\min\{k,W+1\}$ (with $v\le 9nrs$ for $n,r,s>0$ and $W=4n(rs+1)$), and pairing $s$-element subsets with a label family of size $b$ yields at most $\binom vs b$ chronologically ordered paths.
@@ -138,8 +138,8 @@ All probabilities below are classical finite-history probabilities (\cite[Sectio
 
 \begin{lemma}[Binomial cancellation]
     \label{thm:al_scan_binomial_cancellation}
-    \lean{TNLean.PEPS.AreaLaw.Scan.choose_le_exp_mul_div_pow,
-        TNLean.PEPS.AreaLaw.Scan.choose_mul_pow_le_of_window_bound}
+    \lean{Nat.choose_le_exp_mul_div_pow,
+        Nat.choose_mul_pow_le_exp_mul_pow}
     \leanok
     \uses{thm:al_scan_timed_path_count}
     For $s>0$, $a\ge0$, and $v\le Cs$,
@@ -155,8 +155,8 @@ All probabilities below are classical finite-history probabilities (\cite[Sectio
 
 \begin{lemma}[Compact collar cardinality]
     \label{thm:al_scan_compact_collar_card}
-    \lean{TNLean.PEPS.AreaLaw.Scan.card_ambientDilation_le_of_layers,
-        TNLean.PEPS.AreaLaw.Scan.card_compact_collar_le}
+    \lean{ManyBody.card_ambientDilation_le_of_layers,
+        ManyBody.card_filter_ambientDepth_le}
     \leanok
     \uses{def:al_scan_actual_histories}
     If $|T_d\setminus T_{d-1}|\le n$ for $1\le d\le L$, then
@@ -184,7 +184,7 @@ All probabilities below are classical finite-history probabilities (\cite[Sectio
     \label{thm:al_scan_bad_endpoint_probability}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBadBandEndpoint,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.badEndpointTail,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_chargePathWeight_bad_endpoint_domainGraph_le}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_chargePathWeight_bad_endpoint_planeDomainGraph_le}
     \leanok
     \uses{thm:al_scan_bad_path_cover,thm:al_scan_selected_chain_probability,thm:al_scan_anchor_path_count}
     For fixed offsets, band, side, and endpoint in $A$, under the hypotheses of Lemma~\ref{thm:al_scan_actual_ancestry} and $n,M>0$, the probability of assignment with lead $>D/2$ at time $k$ is at most
@@ -202,9 +202,9 @@ All probabilities below are classical finite-history probabilities (\cite[Sectio
     \label{thm:al_scan_bad_history_probability}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsGoodCompletedHistory,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.isGoodOldHistory_of_isGoodCompletedHistory,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_chargePathWeight_bad_completed_domainGraph_le,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_historyWeight_bad_completed_domainGraph_le,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_historyWeight_bad_old_domainGraph_le}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_chargePathWeight_bad_completed_planeDomainGraph_le,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_historyWeight_bad_completed_planeDomainGraph_le,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_historyWeight_bad_old_planeDomainGraph_le}
     \leanok
     \uses{thm:al_scan_bad_endpoint_probability,thm:al_scan_actual_ancestry}
     For $m>0$, both the bad completed-history probability at time $k$ and the bad old-history probability after the preceding fill are at most $2K|A\cap T_L|R_k$.
@@ -217,7 +217,7 @@ All probabilities below are classical finite-history probabilities (\cite[Sectio
     \label{thm:al_scan_bad_all_times}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsGoodThrough,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.IsGoodThrough.old,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_historyWeight_bad_through_domainGraph_le}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_historyWeight_bad_through_planeDomainGraph_le}
     \leanok
     \uses{thm:al_scan_bad_history_probability,thm:al_scan_prefix_marginal,thm:al_scan_compact_collar_card}
     Under the layer bound of Lemma~\ref{thm:al_scan_compact_collar_card}, the probability that some prefix ($k\le N$) of a length-$N$ history is bad (either completed or after a fill) is at most
@@ -233,7 +233,7 @@ All probabilities below are classical finite-history probabilities (\cite[Sectio
         TNLean.PEPS.AreaLaw.Scan.CollarScan.geometricBadTail,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.badEndpointTail_le_geometricBadTail,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.geometricBadTail_mono,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_historyWeight_bad_through_geometric_domainGraph_le}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_historyWeight_bad_through_geometric_planeDomainGraph_le}
     \leanok
     \uses{thm:al_scan_bad_all_times,thm:al_scan_binomial_cancellation,thm:al_scan_timed_path_count}
     For $r>0$ and $\rho=9e\,nrB/(2M)$, the bad-prefix probability of Lemma~\ref{thm:al_scan_bad_all_times} is at most
@@ -336,8 +336,7 @@ All probabilities below are classical finite-history probabilities (\cite[Sectio
     \lean{TNLean.PEPS.AreaLaw.Scan.eventually_badHistory_bound_le_rpow,
         TNLean.PEPS.AreaLaw.Scan.eventually_bad_history_probability_le}
     \leanok
-    \uses{thm:al_scan_bad_geometric_tail,lem:al_scan_rounded_radius,
-        lem:al_scan_fixed_ancestry_cutoff}
+    \uses{thm:al_scan_bad_geometric_tail,lem:al_scan_rounded_radius,lem:al_scan_fixed_ancestry_cutoff}
     Fix $0<\ell$, $0<\kappa<\mu<1-\ell$, $C_r,C_1>0$, $C_T\ge0$,
     anchor multiplicity bound $b$, and $p\in\mathbb R$, and set
     \begin{align}
@@ -360,12 +359,7 @@ All probabilities below are classical finite-history probabilities (\cite[Sectio
         TNLean.PEPS.AreaLaw.Scan.CollarScan.historyProperties_of_scales,
         TNLean.PEPS.AreaLaw.Scan.eventually_historyProperties}
     \leanok
-    \uses{thm:al_scan_designated_sampling,thm:al_scan_unconditional_split_interval,
-        thm:al_scan_designated_dilution,thm:al_scan_terminal_split,
-        thm:al_scan_split_count,thm:al_scan_nested_band_metrics,
-        thm:al_scan_physical_prefix_approximation,thm:al_scan_status_cuts,
-        thm:al_scan_bad_history_inverse_power,
-        thm:al_scan_uniform_bad_old,lem:al_scan_rounded_radius}
+    \uses{thm:al_scan_designated_sampling,thm:al_scan_unconditional_split_interval,thm:al_scan_designated_dilution,thm:al_scan_terminal_split,thm:al_scan_split_count,thm:al_scan_nested_band_metrics,thm:al_scan_physical_prefix_approximation,thm:al_scan_status_cuts,thm:al_scan_bad_history_inverse_power,thm:al_scan_uniform_bad_old,lem:al_scan_rounded_radius}
     Under the hypotheses and scales (\ref{eq:al_scan_bad_history_scales}) of Lemma~\ref{thm:al_scan_bad_history_inverse_power} with $r_0=r$ and $3b\le C_1$, assume that for all $1\le d\le L$,
     \begin{align}
         |T|\le C_Tn^2,\qquad

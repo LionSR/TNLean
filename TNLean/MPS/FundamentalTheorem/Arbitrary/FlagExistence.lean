@@ -3,11 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.MatrixFamilyAction
-import TNLean.MPS.FundamentalTheorem.Reduction.AdmissibleBlock
+import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
 import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
-import TNLean.MPS.FundamentalTheorem.Reduction.Flag
-import TNLean.MPS.FundamentalTheorem.Reduction.MultiBlock
+import TNLean.MPS.FundamentalTheorem.WordModule.Flag
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
 
 /-!
 # Flags and reductions for admissible families
@@ -40,13 +40,14 @@ admissible tensors on every nonempty word has a labelled invariant flag for that
 theorem exists_flagData_of_isIrreducibleAction {S : Finset ι} {D : ι → ℕ}
     (C : ∀ s, MPSTensor d (D s)) (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s))
     (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
-    (M : Type u) [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra d) M]
-    [IsScalarTower ℂ (WordAlgebra d) M] [FiniteDimensional ℂ M]
+    (M : Type u) [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra (Fin d)) M]
+    [IsScalarTower ℂ (WordAlgebra (Fin d)) M] [FiniteDimensional ℂ M]
     (htr : ∀ w : List (Fin d), w ≠ [] →
       traceWord M w = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w)) :
     Nonempty (FlagData M S C) := by
-  suffices key : ∀ n : ℕ, ∀ (M : Type u) [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra d) M]
-      [IsScalarTower ℂ (WordAlgebra d) M] [FiniteDimensional ℂ M] (S : Finset ι),
+  suffices key : ∀ n : ℕ, ∀ (M : Type u) [AddCommGroup M] [Module ℂ M]
+      [Module (WordAlgebra (Fin d)) M]
+      [IsScalarTower ℂ (WordAlgebra (Fin d)) M] [FiniteDimensional ℂ M] (S : Finset ι),
       Module.finrank ℂ M = n → (∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) →
       (∀ s ∈ S, ∃ i, C s i ≠ 0) →
       (∀ w : List (Fin d), w ≠ [] →
@@ -68,18 +69,18 @@ theorem exists_flagData_of_isIrreducibleAction {S : Finset ι} {D : ι → ℕ}
     exact ⟨FlagData.ofSubsingleton⟩
   -- nontrivial module: choose a maximal invariant subspace
   have : Nontrivial M := Module.nontrivial_of_finrank_pos (hn ▸ hpos)
-  have : IsNoetherian (WordAlgebra d) M := isNoetherian_of_tower ℂ inferInstance
+  have : IsNoetherian (WordAlgebra (Fin d)) M := isNoetherian_of_tower ℂ inferInstance
   obtain ⟨K, hK, -⟩ :=
-    (eq_top_or_exists_le_coatom (⊥ : Submodule (WordAlgebra d) M)).resolve_left bot_ne_top
-  have : IsSimpleModule (WordAlgebra d) (M ⧸ K) := (isSimpleModule_iff_isCoatom).2 hK
+    (eq_top_or_exists_le_coatom (⊥ : Submodule (WordAlgebra (Fin d)) M)).resolve_left bot_ne_top
+  have : IsSimpleModule (WordAlgebra (Fin d)) (M ⧸ K) := (isSimpleModule_iff_isCoatom).2 hK
   have : FiniteDimensional ℂ K :=
     Module.Finite.of_injective (K.subtype.restrictScalars ℂ) K.subtype_injective
   have hlt : Module.finrank ℂ K < n := by
     rw [← hn,
-      ← ((Submodule.restrictScalarsEquiv ℂ (WordAlgebra d) M K).restrictScalars ℂ).finrank_eq]
+      ← ((Submodule.restrictScalarsEquiv ℂ (WordAlgebra (Fin d)) M K).restrictScalars ℂ).finrank_eq]
     exact Submodule.finrank_lt fun h => hK.1 ((Submodule.restrictScalars_eq_top_iff ℂ _ _).1 h)
   have hadd := traceWord_eq_add_quotient K
-  by_cases hQ : ∃ (i : Fin d) (q : M ⧸ K), (ofWord [i] : WordAlgebra d) • q ≠ 0
+  by_cases hQ : ∃ (i : Fin d) (q : M ⧸ K), (ofWord [i] : WordAlgebra (Fin d)) • q ≠ 0
   · -- the quotient is one of the blocks, which are simple modules by admissibility
     obtain ⟨s₀, hs₀, ⟨e⟩⟩ := exists_linearEquiv_wordModule_of_isSimpleModule_quotient M K hQ S C
       (fun s hs => (isIrreducibleAction_and_pos_iff_isSimpleModule (C s)).1
@@ -98,7 +99,9 @@ theorem exists_flagData_of_isIrreducibleAction {S : Finset ι} {D : ι → ℕ}
     have hfin : Module.finrank ℂ (M ⧸ K) = 1 :=
       finrank_eq_one_of_isSimpleModule_of_forall_smul_eq_zero hQ
     have hQw : ∀ w : List (Fin d), w ≠ [] → traceWord (M ⧸ K) w = 0 := fun _ hw =>
-      traceWord_eq_zero_of_forall_smul_eq_zero hQ hw
+      traceWord_eq_zero_of_forall_ofWord_smul_eq_zero (n := 1) (fun w hw x => by
+        obtain ⟨i, rfl⟩ := List.length_eq_one_iff.mp hw
+        exact hQ i x) hw
     have htrK : ∀ w : List (Fin d), w ≠ [] →
         traceWord K w = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w) := by
       intro w hw

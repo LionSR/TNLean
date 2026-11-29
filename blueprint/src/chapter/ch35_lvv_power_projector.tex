@@ -16,21 +16,13 @@ The gap $\varepsilon=\varepsilon_1-\varepsilon_0$ of the source is such a
 $\Delta$, and every statement below holds for every such $\Delta$, with
 $\varepsilon_1$ replaced by $\varepsilon_0+\Delta$.
 
-\begin{definition}[Bond Hamiltonians on the chain]
-    \label{def:lvv_bond_hamiltonian}
-    \lean{TNLean.MPS.AreaLaw.bondSupport,
-        TNLean.MPS.AreaLaw.bondSupport_injective,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.ofBonds,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.ofBonds_operator,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.posSemidef_ofBonds_term}
-    \leanok
-    \uses{def:chain_model}
-    A family of bond terms $H_0,\ldots,H_{L-2}$ as above defines a Hamiltonian of
-    range one with interaction norm at most one: its term at the support
-    $\{i,i+1\}$ is $H_i$, and its terms at single sites vanish. Distinct bonds
-    have distinct supports, so each term is a single $H_i$ or zero; hence its terms
-    are positive semidefinite with norm at most one, and its sum is $H=\sum_iH_i$.
-\end{definition}
+Such a family of bond terms is a Hamiltonian of range one with interaction norm at
+most one: its term at the support $\{i,i+1\}$ is $H_i$, its terms at single sites
+vanish, its terms are positive semidefinite with norm at most one, and its sum is
+$H=\sum_iH_i$
+(Definition~\ref{def:huang_positive_chain_hamiltonian} and
+Lemmas~\ref{thm:huang_adjacent_supports}, \ref{thm:huang_positive_chain_terms}
+and~\ref{thm:huang_positive_chain_operator}).
 
 \begin{definition}[The power projector]
     \label{def:lvv_power_projector}
@@ -51,7 +43,7 @@ $\varepsilon_1$ replaced by $\varepsilon_0+\Delta$.
         TNLean.MPS.AreaLaw.norm_powerProjector,
         TNLean.MPS.AreaLaw.powerProjector_apply_ground}
     \leanok
-    \uses{def:lvv_power_projector, def:chain_model}
+    \uses{def:lvv_power_projector,def:chain_model}
     Let $L\ge1$, and let $A$ be defined by~(\ref{eq:lvv_power_projector}) with
     $n=L$. Then $A$ is positive semidefinite, $\|A\|=1$ and $A\Gamma=\Gamma$.
     This is the first assertion of~\cite[line 602]{Landau2015Polynomial}.
@@ -75,7 +67,7 @@ $\varepsilon_1$ replaced by $\varepsilon_0+\Delta$.
     \label{thm:lvv_power_cutdown}
     \lean{TNLean.MPS.AreaLaw.norm_inner_powerProjector_le}
     \leanok
-    \uses{def:lvv_power_projector, def:chain_model}
+    \uses{def:lvv_power_projector,def:chain_model}
     Let $L\ge1$, $n=L$ and $\varepsilon_1=\varepsilon_0+\Delta$. For every unit
     vector $\Gamma^\perp$ orthogonal to $\Gamma$,
     \begin{align*}
@@ -105,7 +97,7 @@ $\varepsilon_1$ replaced by $\varepsilon_0+\Delta$.
     \label{thm:lvv_power_threshold}
     \lean{TNLean.MPS.AreaLaw.norm_powerProjector_sub_le}
     \leanok
-    \uses{def:lvv_power_projector, def:chain_model}
+    \uses{def:lvv_power_projector,def:chain_model}
     Let $L\ge1$, $n=L$ and $\eta>0$. If
     $m\ge((n-\varepsilon_0)/\Delta)\log(1/\eta)$, then
     $\|A-|\Gamma\rangle\langle\Gamma|\|\le\eta$. With $\eta=c_\varepsilon/(2q(n))$
@@ -145,7 +137,7 @@ $\varepsilon_1$ replaced by $\varepsilon_0+\Delta$.
     \label{thm:lvv_power_expansion}
     \lean{TNLean.MPS.AreaLaw.powerProjector_eq_sum_bondComplementWord}
     \leanok
-    \uses{def:lvv_power_projector, def:lvv_power_letters}
+    \uses{def:lvv_power_projector,def:lvv_power_letters}
     Let $L\ge1$, $n=L$ and $C=1/(1-\varepsilon_0/n)$. Then
     \begin{align*}
         A=C^m\frac{1}{n^m}\sum_{I\in\{0,\ldots,n-1\}^m}P_I.

@@ -3,12 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Irreducible.FormII
-import TNLean.MPS.Core.BlockingTransfer
-import TNLean.MPS.Irreducible.FixedPointProjection
-import TNLean.MPS.Core.TransferPeripheral
-import QICLean.Channel.Peripheral.PeriodicityRemoval
-import QICLean.Channel.Peripheral.Conjugation
+import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+import TNLean.MPS.Tensor.Physical.BlockingTransfer
+import TNLean.MPS.Transfer.Irreducible.FixedPointProjection
+import TNLean.MPS.Transfer.Irreducible.TransferPeripheral
+import QICLean.Channel.Peripheral.Spectrum.Spectrum
+import QICLean.Channel.Peripheral.Spectrum.Conjugation
 
 import Mathlib.Analysis.Complex.Order
 import Mathlib.Analysis.Real.Sqrt
@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 This file implements the Appendix-A periodicity-removal argument in the *CFII* situation:
 starting from a trace-preserving (TP) irreducible tensor `A`, we:
 
-1. use `exists_unitary_diag_posDef_fixedPoint_of_TP_of_isIrreducibleTensor` to obtain
+1. use `exists_unitary_diag_posDef_fixedPoint_of_TP_of_isIrreducibleFamily` to obtain
    a unitary conjugate `B` with a diagonal positive-definite fixed point `Λ` of its transfer map;
 2. unitalize via the diagonal similarity transform `C i = Λ^{-1/2} B i Λ^{1/2}`;
 3. apply the channel-level root-of-unity lemma for irreducible unital maps with an adjoint
@@ -29,7 +29,7 @@ starting from a trace-preserving (TP) irreducible tensor `A`, we:
    physical blocking.
 
 The main theorem is
-`MPSTensor.exists_blockTensor_isPrimitive_of_TP_of_isIrreducibleTensor_CFII`.
+`MPSTensor.exists_block_isPrimitive_of_TP_of_isIrreducibleTensor_CFII`.
 
 ## Status
 
@@ -165,8 +165,8 @@ unital. -/
 lemma unitalize_isUnitalKraus_of_fixedPoint
     (B : MPSTensor d D) (Λ : Matrix (Fin D) (Fin D) ℂ)
     (hΛ : Λ.PosDef) (hDiag : Λ.IsDiag)
-    (hfix : Kraus.transferMap (d := d) (D := D) B Λ = Λ) :
-    KadisonSchwarz.IsUnitalKraus (d := d) (D := D) (unitalize (d := d) (D := D) B Λ) := by
+    (hfix : Kraus.transferMap B Λ = Λ) :
+    KadisonSchwarz.IsUnitalKraus (ι := Fin d) (D := D) (unitalize (d := d) (D := D) B Λ) := by
   classical
   let S : Matrix (Fin D) (Fin D) ℂ := diagSqrt (D := D) Λ
   let Sinv : Matrix (Fin D) (Fin D) ℂ := diagInvSqrt (D := D) Λ
@@ -201,8 +201,8 @@ lemma unitalize_isUnitalKraus_of_fixedPoint
                         simp [Matrix.mul_assoc, hS_mul]
     _ = Sinv * (∑ i : Fin d, B i * Λ * (B i)ᴴ) * Sinv := by
           simp [Finset.mul_sum, Finset.sum_mul, Matrix.mul_assoc]
-    _ = Sinv * Kraus.transferMap (d := d) (D := D) B Λ * Sinv := by
-          simp [Kraus.transferMap_apply, Matrix.mul_assoc]
+    _ = Sinv * Kraus.transferMap B Λ * Sinv := by
+          simp [Matrix.mul_assoc]
     _ = Sinv * Λ * Sinv := by simp [hfix]
     _ = 1 := by simp [hInvΛ]
   )
@@ -377,8 +377,8 @@ section Irreducibility
 /-- Unitary conjugation preserves tensor irreducibility. -/
 lemma isIrreducibleTensor_unitaryConj
     (A : MPSTensor d D) (U : Matrix.unitaryGroup (Fin D) ℂ)
-    (hIrr : Kraus.IsIrreducibleFamily (d := d) (D := D) A) :
-    Kraus.IsIrreducibleFamily (d := d) (D := D)
+    (hIrr : Kraus.IsIrreducibleFamily A) :
+    Kraus.IsIrreducibleFamily
       (fun i =>
         (↑U : Matrix (Fin D) (Fin D) ℂ)ᴴ * A i * (↑U : Matrix (Fin D) (Fin D) ℂ)) := by
   classical
@@ -469,8 +469,8 @@ This is the key irreducibility-preservation step for the CFII unitalization. -/
 lemma hasInvariantProj_of_hasInvariantProj_unitalize
     (B : MPSTensor d D) (Λ : Matrix (Fin D) (Fin D) ℂ)
     (hΛ : Λ.PosDef) (_hDiag : Λ.IsDiag) :
-    Kraus.HasInvariantProj (d := d) (D := D) (unitalize (d := d) (D := D) B Λ) →
-      Kraus.HasInvariantProj (d := d) (D := D) B := by
+    Kraus.HasInvariantProj (unitalize (d := d) (D := D) B Λ) →
+      Kraus.HasInvariantProj B := by
   classical
   rintro ⟨P, hPproj, hP0, hP1, hLower⟩
   -- Similarity matrices.
@@ -644,8 +644,8 @@ lemma hasInvariantProj_of_hasInvariantProj_unitalize
 lemma isIrreducibleTensor_unitalize
     (B : MPSTensor d D) (Λ : Matrix (Fin D) (Fin D) ℂ)
     (hΛ : Λ.PosDef) (hDiag : Λ.IsDiag)
-    (hIrr : Kraus.IsIrreducibleFamily (d := d) (D := D) B) :
-    Kraus.IsIrreducibleFamily (d := d) (D := D) (unitalize (d := d) (D := D) B Λ) := by
+    (hIrr : Kraus.IsIrreducibleFamily B) :
+    Kraus.IsIrreducibleFamily (unitalize (d := d) (D := D) B Λ) := by
   intro hHas
   exact hIrr (hasInvariantProj_of_hasInvariantProj_unitalize (d := d) (D := D)
     (B := B) (Λ := Λ) hΛ hDiag hHas)
@@ -660,47 +660,46 @@ section PeriodicityRemoval
 
 If `A` is trace-preserving and irreducible (tensor sense), then some physical blocking makes the
 blocked transfer map primitive (peripheral eigenvalues = `{1}`). -/
-theorem exists_blockTensor_isPrimitive_of_TP_of_isIrreducibleTensor_CFII
+theorem exists_block_isPrimitive_of_TP_of_isIrreducibleTensor_CFII
     {d D : ℕ} [NeZero D]
     (A : MPSTensor d D)
     (hTP : ∑ i : Fin d, (A i)ᴴ * A i = 1)
-    (hIrrT : Kraus.IsIrreducibleFamily (d := d) (D := D) A) :
+    (hIrrT : Kraus.IsIrreducibleFamily A) :
     ∃ p : ℕ, 0 < p ∧
       _root_.IsPrimitive
-        (Kraus.transferMap (d := blockPhysDim d p) (D := D)
-          (blockTensor (d := d) (D := D) A p)) := by
+        (Kraus.transferMap (Kraus.block A p)) := by
   classical
   have hDpos : 0 < D := Nat.pos_of_ne_zero (NeZero.ne D)
   -- CFII data: a unitary conjugate with a diagonal positive-definite fixed point.
   obtain ⟨U, Λ, hΛ_pd, hΛ_diag, hTPB, hfixB⟩ :=
-    exists_unitary_diag_posDef_fixedPoint_of_TP_of_isIrreducibleTensor
-      (d := d) (D := D) A (by simpa using hTP) hIrrT hDpos
+    exists_unitary_diag_posDef_fixedPoint_of_TP_of_isIrreducibleFamily
+      (D := D) A (by simpa using hTP) hIrrT hDpos
   let V : Matrix (Fin D) (Fin D) ℂ := (↑U : Matrix (Fin D) (Fin D) ℂ)
   let B : MPSTensor d D := fun i => Vᴴ * A i * V
   -- Unitalize using the diagonal fixed point.
   let C : MPSTensor d D := unitalize (d := d) (D := D) B Λ
-  have h_unital : KadisonSchwarz.IsUnitalKraus (d := d) (D := D) C :=
+  have h_unital : KadisonSchwarz.IsUnitalKraus (ι := Fin d) (D := D) C :=
     unitalize_isUnitalKraus_of_fixedPoint (d := d) (D := D)
       (B := B) (Λ := Λ) hΛ_pd hΛ_diag hfixB
   have h_adjfix : Kraus.adjointMap C Λ = Λ :=
     unitalize_adjoint_fixedPoint_of_TP (d := d) (D := D)
       (B := B) (Λ := Λ) hΛ_pd hΛ_diag (by simpa [B] using hTPB)
   -- Irreducibility: preserved by unitary conjugation and by similarity unitalization.
-  have hIrrB : Kraus.IsIrreducibleFamily (d := d) (D := D) B :=
+  have hIrrB : Kraus.IsIrreducibleFamily B :=
     isIrreducibleTensor_unitaryConj (d := d) (D := D) (A := A) U hIrrT
-  have hIrrC_tensor : Kraus.IsIrreducibleFamily (d := d) (D := D) C :=
+  have hIrrC_tensor : Kraus.IsIrreducibleFamily C :=
     isIrreducibleTensor_unitalize (d := d) (D := D) (B := B) (Λ := Λ) hΛ_pd hΛ_diag hIrrB
-  have hIrrC : IsIrreducibleMap (Kraus.transferMap (d := d) (D := D) C) :=
-    isIrreducibleCP_transferMap_of_isIrreducibleTensor (d := d) (D := D) C hIrrC_tensor
+  have hIrrC : IsIrreducibleMap (Kraus.transferMap C) :=
+    Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily C hIrrC_tensor
   -- Root-of-unity peripheral eigenvalues for the unitalized map.
   let E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
-    Kraus.transferMap (d := d) (D := D) C
+    Kraus.transferMap C
   have hfin : (peripheralEigenvalues E).Finite := peripheralEigenvalues_finite (f := E)
   have hroot : ∀ μ ∈ hfin.toFinset, ∃ q : ℕ, 0 < q ∧ μ ^ q = 1 := by
     intro μ hμ
     have hμ' : μ ∈ peripheralEigenvalues E := hfin.mem_toFinset.mp hμ
     simpa [E] using
-      (peripheral_isRootOfUnity_of_irreducible_unital_of_adjoint_fixedPoint
+      (Kraus.peripheral_isRootOfUnity_of_irreducible_unital_of_adjoint_fixedPoint
         (K := C) h_unital Λ hΛ_pd h_adjfix hIrrC μ
           (by simpa only [E] using hμ'))
   obtain ⟨p, hp_pos, hp_all⟩ :=
@@ -723,48 +722,48 @@ theorem exists_blockTensor_isPrimitive_of_TP_of_isIrreducibleTensor_CFII
     simpa [S, Sinv] using diagInvSqrt_mul_diagSqrt_of_posDef (D := D) (Λ := Λ) hΛ_pd
   let Φ : Matrix (Fin D) (Fin D) ℂ ≃ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
     mulLeftRightLinearEquiv (D := D) S S Sinv Sinv hSSinv hSinvS hSSinv hSinvS
-  have hEC_conj : E = Φ.symm.conj (Kraus.transferMap (d := d) (D := D) B) := by
+  have hEC_conj : E = Φ.symm.conj (Kraus.transferMap B) := by
     ext X
-    simp [E, C, unitalize, Φ, S, Sinv, Kraus.transferMap_apply, Matrix.mul_assoc,
+    simp [E, C, unitalize, Φ, S, Sinv, Matrix.mul_assoc,
       LinearEquiv.conj_apply_apply]
   -- Similarity between `Kraus.transferMap B` and `Kraus.transferMap A` (unitary conjugation).
   let Ψ : Matrix (Fin D) (Fin D) ℂ ≃ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
     mulLeftRightLinearEquiv (D := D) V Vᴴ Vᴴ V hVV hVV' hVV' hVV
-  have hEB_conj : Kraus.transferMap (d := d) (D := D) B =
-      Ψ.symm.conj (Kraus.transferMap (d := d) (D := D) A) := by
+  have hEB_conj : Kraus.transferMap B =
+      Ψ.symm.conj (Kraus.transferMap A) := by
     ext X
-    simp [B, Ψ, Kraus.transferMap_apply, Matrix.mul_assoc,
+    simp [B, Ψ, Matrix.mul_assoc,
       LinearEquiv.conj_apply_apply]
   have hperA : ∀ μ : ℂ,
-      μ ∈ peripheralEigenvalues (Kraus.transferMap (d := d) (D := D) A) → μ ^ p = 1 := by
+      μ ∈ peripheralEigenvalues (Kraus.transferMap A) → μ ^ p = 1 := by
     intro μ hμA
-    have hμB : μ ∈ peripheralEigenvalues (Kraus.transferMap (d := d) (D := D) B) := by
-      have : peripheralEigenvalues (Kraus.transferMap (d := d) (D := D) B) =
-          peripheralEigenvalues (Kraus.transferMap (d := d) (D := D) A) := by
+    have hμB : μ ∈ peripheralEigenvalues (Kraus.transferMap B) := by
+      have : peripheralEigenvalues (Kraus.transferMap B) =
+          peripheralEigenvalues (Kraus.transferMap A) := by
         simpa [hEB_conj] using
-          (peripheralEigenvalues_conj (S := Ψ.symm) (E := Kraus.transferMap (d := d) (D := D) A))
+          (peripheralEigenvalues_conj (S := Ψ.symm) (E := Kraus.transferMap A))
       simpa [this] using hμA
     have hμC : μ ∈ peripheralEigenvalues E := by
       have : peripheralEigenvalues E =
-          peripheralEigenvalues (Kraus.transferMap (d := d) (D := D) B) := by
+          peripheralEigenvalues (Kraus.transferMap B) := by
         simpa [hEC_conj] using
-          (peripheralEigenvalues_conj (S := Φ.symm) (E := Kraus.transferMap (d := d) (D := D) B))
+          (peripheralEigenvalues_conj (S := Φ.symm) (E := Kraus.transferMap B))
       simpa [this] using hμB
     exact hperE μ hμC
   -- Fixed point for `Kraus.transferMap A`: transport `Λ` back by the unitary.
   let ρA : Matrix (Fin D) (Fin D) ℂ := V * Λ * Vᴴ
-  have hfixA : Kraus.transferMap (d := d) (D := D) A ρA = ρA := by
+  have hfixA : Kraus.transferMap A ρA = ρA := by
     -- Rewrite the fixed-point equation for `B` using the conjugation identity
     -- `Kraus.transferMap B = Ψ.symm.conj (Kraus.transferMap A)`, then apply `Ψ` to
     -- transport the equation.
-    have hfixB' : Kraus.transferMap (d := d) (D := D) B Λ = Λ := by
+    have hfixB' : Kraus.transferMap B Λ = Λ := by
       simpa [B, V] using hfixB
-    have hfixB_conj : (Ψ.symm.conj (Kraus.transferMap (d := d) (D := D) A)) Λ = Λ := by
+    have hfixB_conj : (Ψ.symm.conj (Kraus.transferMap A)) Λ = Λ := by
       simpa [hEB_conj] using hfixB'
     have hfixA' := congrArg (fun X => Ψ X) hfixB_conj
     -- Simplify the conjugation expression.
     have hfixA'' :
-        Kraus.transferMap (d := d) (D := D) A (Ψ Λ) = Ψ Λ := by
+        Kraus.transferMap A (Ψ Λ) = Ψ Λ := by
       simpa [LinearEquiv.conj_apply_apply] using hfixA'
     -- Finally identify `Ψ Λ` with `ρA = V * Λ * Vᴴ`.
     simpa [ρA, Ψ] using hfixA''
@@ -777,9 +776,9 @@ theorem exists_blockTensor_isPrimitive_of_TP_of_isIrreducibleTensor_CFII
       simpa using this
     -- Positive definite matrices are nonzero.
     exact (Matrix.PosDef.isUnit hΛ_pd).ne_zero hΛ0
-  have hprim_pow : peripheralEigenvalues ((Kraus.transferMap (d := d) (D := D) A) ^ p) = {1} :=
+  have hprim_pow : peripheralEigenvalues ((Kraus.transferMap A) ^ p) = {1} :=
     peripheralEigenvalues_pow_eq_singleton
-      (E := Kraus.transferMap (d := d) (D := D) A)
+      (E := Kraus.transferMap A)
       (p := p)
       hp_pos
       hperA
@@ -789,7 +788,7 @@ theorem exists_blockTensor_isPrimitive_of_TP_of_isIrreducibleTensor_CFII
   refine ⟨p, hp_pos, ?_⟩
   rw [isPrimitive_iff]
   -- Convert from a power to blocking.
-  rw [MPSTensor.transferMap_blockTensor (A := A) (L := p)]
+  rw [Kraus.transferMap_block (A := A) (L := p)]
   simpa using hprim_pow
 
 end PeriodicityRemoval

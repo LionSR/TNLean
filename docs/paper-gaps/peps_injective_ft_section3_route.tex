@@ -51,7 +51,7 @@ is Equation \path{eq:inj_equal_edge} in
 
 \section{Formal representation}
 
-The definitions in \path{TNLean/PEPS/Defs.lean} represent finite graphs, edges,
+The definitions in \path{TNLean/PEPS/Tensor/Network/Defs.lean} represent finite graphs, edges,
 incident edges, tensors, virtual configurations, state coefficients, equality
 of states, and vertex injectivity. Vertex injectivity means that the local
 physical vectors indexed by local virtual configurations are linearly
@@ -59,7 +59,7 @@ independent. This agrees with the injectivity assumption in
 Ref.~\cite{Molnar2018NormalPEPS}, where each tensor is injective as a map from
 its virtual space to its physical space.
 
-The file \path{TNLean/PEPS/VirtualInsertion.lean} realizes virtual operations
+The file \path{TNLean/PEPS/Tensor/Network/VirtualInsertion.lean} realizes virtual operations
 at an injective vertex. A chosen left inverse of the local tensor map converts
 a local virtual endomorphism into a physical operation. This is the local
 linear-algebraic step used in the three-site MPS argument of
@@ -69,7 +69,7 @@ Ref.~\cite{Molnar2018NormalPEPS}. The basis identity
 matrix action on one virtual boundary leg with the sum over the new index on
 the distinguished edge.
 
-The file \path{TNLean/PEPS/Blocking.lean} contains the edge-centered blocking
+The file \path{TNLean/PEPS/Tensor/Network/Blocking.lean} contains the edge-centered blocking
 data. Its declarations split a local virtual configuration at a distinguished
 incident edge and decompose the vertex product into the left endpoint, the
 middle region, and the right endpoint. The edge-blocked coefficient is proved
@@ -121,23 +121,25 @@ contractions are \leanid{TNLean.PEPS.edgeMiddleWeightOn} and
 injectivity statement
 \leanid{TNLean.PEPS.EdgeBlockedThreeSiteInjective}.
 
-For a one-vertex region $\{v\}$, the tensor family
-\leanid{TNLean.PEPS.singletonRegionTensorFamily} satisfies
+For a one-vertex region $\{v\}$, blocking performs no contraction:
 \begin{align}
     T_{A,\{v\}}(\eta,\sigma)
         &= A_v(\eta,\sigma).
     \label{eq:peps_injective_ft_section3_route_singleton_region_tensor}
 \end{align}
-Hence vertex injectivity gives injectivity of the singleton-region tensor.
-This base case is formalized by
-\leanid{TNLean.PEPS.IsVertexInjective.singletonRegionTensorInjective}. The
-passage to the abstract region-injectivity predicate is recorded by
-\leanid{TNLean.PEPS.SingletonRegionInjectivityComparison} and
-\leanid{TNLean.PEPS.SingletonRegionInjectivityFromVertexInjectivity.ofSingletonComparison}.
+Hence the injectivity of the singleton-region tensor is the vertex clause of
+\leanid{TNLean.PEPS.IsVertexInjective}, linear independence of the local tensor
+\(A_v\). The passage to an abstract region-injectivity predicate \(\kappa\) is
+the hypothesis that this linear independence implies \(\kappa(\{v\})\); for the
+concrete predicate of a tensor with positive bond dimensions it follows from
+the theorem
+\leanid{TNLean.PEPS.regionBlockedTensorInjective_of_isVertexInjective} at
+\(\{v\}\).
 
-The abstract union-closure lemma
-\leanid{TNLean.PEPS.RegionInjectivityUnionClosure.finset_injective_of_singletons}
-then proves injectivity for every nonempty finite region $R$. In its notation,
+The finite union-closure lemma
+\leanid{TNLean.PEPS.RegionInjectivityUnionClosure.biUnion_injective}, applied to
+the singleton regions of $R$, then proves injectivity for every nonempty finite
+region $R$:
 \begin{align}
     R
         &= \bigcup_{v\in R}\{v\},
@@ -146,6 +148,22 @@ then proves injectivity for every nonempty finite region $R$. In its notation,
         &\Longrightarrow \kappa(R).
     \label{eq:peps_injective_ft_section3_route_region_injectivity_union}
 \end{align}
+
+\paragraph{Update (2026-11-27).}
+The edge-middle injectivity is now proved directly as
+\leanid{TNLean.PEPS.edgeMiddleTensorInjective_of_isVertexInjective}: the residual
+endpoint boundary labels of the middle tensor inject into the boundary
+configurations of the blocked region $M_e=V\setminus\{u,v\}$, and the middle
+tensor is the blocked-region tensor of $M_e$ divided by $\dim A_e$, so the
+region theorem
+\leanid{TNLean.PEPS.regionBlockedTensorInjective_of_isVertexInjective} applies
+under the same hypotheses (vertex injectivity and positive bond dimensions).
+The comparison structure \path{EdgeMiddleRegionInjectivityComparison}, its
+theorems, and the separate edge-middle kernel descent
+(\path{EdgeMiddleKernelDescentData}, \path{edgeMiddleKernelDescentData} and their
+helper lemmas) repeated that argument for one region and were deleted. The
+paragraphs below that name them, typeset as paths rather than as Lean
+identifiers, record the former route.
 
 Let the middle region associated with $e=(u,v)$ be
 \begin{align}
@@ -171,8 +189,7 @@ every edge with nonempty $M_e$ gives
 \path{thm:peps_edgeBlockedThreeSiteInjective_all_of_singletons}.
 
 The graph-cardinality variant
-\leanid{TNLean.PEPS.EdgeMiddleRegionInjectivityComparison.%
-edgeBlockedThreeSiteInjective_all_two_lt_card}
+\path{EdgeMiddleRegionInjectivityComparison.edgeBlockedThreeSiteInjective_all_two_lt_card}
 covers $2<|V|$. For every edge, it uses
 \begin{align}
     |M_e|
@@ -191,15 +208,15 @@ reduces the three-site result to middle-block injectivity, and
 is its all-edge form.
 
 The structure
-\leanid{TNLean.PEPS.EdgeMiddleRegionInjectivityComparison} records the
+\path{EdgeMiddleRegionInjectivityComparison} records the
 conditional passage from injectivity of the finite region $V\setminus\{u,v\}$
 to injectivity of the edge-middle tensor family. Its theorem
-\leanid{TNLean.PEPS.EdgeMiddleRegionInjectivityComparison.edgeBlockedThreeSiteInjective}
+\path{EdgeMiddleRegionInjectivityComparison.edgeBlockedThreeSiteInjective}
 combines that comparison with vertex injectivity at one edge. The uniform
 middle-tensor theorem is
-\leanid{TNLean.PEPS.EdgeMiddleRegionInjectivityComparison.edgeMiddleTensorInjective_all},
+\path{EdgeMiddleRegionInjectivityComparison.edgeMiddleTensorInjective_all},
 and the all-edge conditional result is
-\leanid{TNLean.PEPS.EdgeMiddleRegionInjectivityComparison.edgeBlockedThreeSiteInjective_all}.
+\path{EdgeMiddleRegionInjectivityComparison.edgeBlockedThreeSiteInjective_all}.
 
 A separate finite-induction route is encoded by
 \leanid{TNLean.PEPS.FiniteRegionKernelDescent}. For kernel conditions $K_c(S)$
@@ -216,7 +233,7 @@ imply
     \label{eq:peps_injective_ft_section3_route_kernel_descent}
 \end{align}
 The edge-middle instance is
-\leanid{TNLean.PEPS.EdgeMiddleKernelDescentData}. A zero relation
+\path{EdgeMiddleKernelDescentData}. A zero relation
 \begin{align}
     \sum_\rho c_\rho T_{A,M_e}^{\rho}(\tau)
         &= 0
@@ -231,9 +248,9 @@ gives $K_c(M_e)$, while $K_c(\varnothing)$ gives
     \label{eq:peps_injective_ft_section3_route_terminal_coefficients}
 \end{align}
 Consequently,
-\leanid{TNLean.PEPS.EdgeMiddleKernelDescentData.edgeMiddleTensorInjective}
+\path{EdgeMiddleKernelDescentData.edgeMiddleTensorInjective}
 proves injectivity of $T_{A,M_e}$ from such data, and
-\leanid{TNLean.PEPS.IsVertexInjective.edgeBlockedThreeSiteInjective_of_kernelDescent}
+\path{IsVertexInjective.edgeBlockedThreeSiteInjective_of_kernelDescent}
 combines this result with endpoint injectivity.
 
 Vertex injectivity alone does not imply middle-block injectivity when a virtual
@@ -285,7 +302,7 @@ vector. Second, the middle tensor is the vertexwise product
 Third, the following formal facts instantiate kernel descent:
 \begin{enumerate}
 \item
-The equivalence \leanid{TNLean.PEPS.edgeComplementConfigSplitAt} splits a
+The equivalence \path{edgeComplementConfigSplitAt} splits a
 complement-bond configuration into the star bonds at $j$, which form the local
 virtual configuration at $j$, and the remaining bonds. Its first-component law
 agrees with $\textsf{edgeComplementValue}$. In particular, the shared bond
@@ -306,7 +323,7 @@ this implication, and positive bond dimensions ensure that the required labels
 exist.
 \end{enumerate}
 These facts assemble into
-\leanid{TNLean.PEPS.edgeMiddleKernelDescentData} and complete the existing
+\path{edgeMiddleKernelDescentData} and complete the existing
 reductions.
 
 \item
@@ -656,7 +673,7 @@ is \leanid{TNLean.PEPS.EdgeBlockedThreeSiteInjective}. Endpoint injectivity is
 proved both at one edge and uniformly over all edges. The comparison from
 edge-middle region injectivity to edge-middle tensor injectivity is also
 available uniformly, and its all-edge conditional form is
-\leanid{TNLean.PEPS.EdgeMiddleRegionInjectivityComparison.edgeBlockedThreeSiteInjective_all}.
+\path{EdgeMiddleRegionInjectivityComparison.edgeBlockedThreeSiteInjective_all}.
 
 \item
 Identity insertion on the chosen bond is

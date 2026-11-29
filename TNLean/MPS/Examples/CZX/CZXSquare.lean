@@ -4,7 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import TNLean.MPS.Examples.CZX.CZXTensor
-import TNLean.MPS.FundamentalTheorem.Reduction.AssemblyLemmas
+import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
+import TNLean.MPS.FundamentalTheorem.Compression.Splitting
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # CZX: compression of the stacked square onto `-δ`
@@ -44,6 +48,8 @@ acts as zero.
 * `CZXCompression.czxSquare_dim_eq`: the dimension count `4 = 1 + 3`.
 * `CZXCompression.czxSquare_right_intertwiner_eq_zero`,
   `CZXCompression.czxSquare_left_intertwiner_eq_zero`: both sitewise intertwiner spaces vanish.
+* `CZXCompression.czxSquareTarget_isNormal`, `CZXCompression.czxSquare_not_starClosed`: nonsplitting
+  of the stacked CZX square.
 
 ## References
 
@@ -60,6 +66,10 @@ The compression datum and its exact-arithmetic certificates were first recorded 
 (`ex:p5ft-czx`, lines 996–1037); they are verification records, not the source.
 -/
 
+open MPTensor
+
+section CZXSquare
+
 noncomputable section
 
 open scoped Matrix
@@ -75,9 +85,9 @@ abbrev squareDim : Unit → ℕ := fun _ => 1
 
 /-- The single target of Example D: the bond-one identity tensor carried with the weight `-1`
 (P5 note, `ex:p5ft-czx`). -/
-def czxSquareTarget : (s : Unit) → MPSTensor 4 (squareDim s) := fun _ => (-1 : ℂ) • identityMPS
+def czxSquareTarget : (s : Unit) → MPOTensor 2 (squareDim s) := fun _ => (-1 : ℂ) • identityTensor
 
-theorem czxSquareTarget_eq (s : Unit) (a : Fin 4) :
+theorem czxSquareTarget_eq (s : Unit) (a : Fin 2 × Fin 2) :
     czxSquareTarget s a = complexOfInt (negIdentityIntMPS a) :=
   negIdentityMPS_eq a
 
@@ -97,11 +107,11 @@ theorem czxSquareGaugeInv_mul : czxSquareGaugeInvInt * czxSquareGaugeInt = 1 := 
 
 theorem czxSquareGaugeComplex_mul_inv :
     complexOfInt czxSquareGaugeInt * complexOfInt czxSquareGaugeInvInt = 1 :=
-  complexOfRing_mul_eq_one _ czxSquareGauge_mul_inv
+  Matrix.complexOfRing_mul_eq_one _ czxSquareGauge_mul_inv
 
 theorem czxSquareGaugeComplex_inv_mul :
     complexOfInt czxSquareGaugeInvInt * complexOfInt czxSquareGaugeInt = 1 :=
-  complexOfRing_mul_eq_one _ czxSquareGaugeInv_mul
+  Matrix.complexOfRing_mul_eq_one _ czxSquareGaugeInv_mul
 
 /-- The block ordering of Example D: a zero slot at position `0`, the weighted target at
 position `1`, and two more zero slots at positions `2` and `3`. -/
@@ -136,18 +146,18 @@ def czxSquareGauge : (Fin 4 → ℂ) ≃ₗ[ℂ] (BlockSpace squareDim oneSlot 3
 
 /-- The letters of Example D in the block coordinates: block upper triangular, with the weight
 `-1` on the diagonal of the second block and zero on the other three. -/
-def czxSquareConjInt : Fin 4 → Matrix (Fin 4) (Fin 4) ℤ
-  | 0 => !![0, 0, 0, 0; 0, -1, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0]
-  | 1 => 0
-  | 2 => 0
-  | 3 => !![0, 2, 0, 2; 0, -1, 0, -1; 0, 0, 0, 0; 0, 0, 0, 0]
+def czxSquareConjInt : Fin 2 × Fin 2 → Matrix (Fin 4) (Fin 4) ℤ
+  | (0, 0) => !![0, 0, 0, 0; 0, -1, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0]
+  | (0, 1) => 0
+  | (1, 0) => 0
+  | (1, 1) => !![0, 2, 0, 2; 0, -1, 0, -1; 0, 0, 0, 0; 0, 0, 0, 0]
 
-theorem czxSquare_conj_int (i : Fin 4) :
+theorem czxSquare_conj_int (i : Fin 2 × Fin 2) :
     czxSquareGaugeInt * czxSquareInt i * czxSquareGaugeInvInt = czxSquareConjInt i := by
   revert i
   decide
 
-theorem czxSquare_conjMatrix (i : Fin 4) :
+theorem czxSquare_conjMatrix (i : Fin 2 × Fin 2) :
     conjMatrix czxSquareGauge (czxSquare i) =
       (complexOfInt (czxSquareConjInt i)).submatrix czxSquareTau czxSquareTau := by
   rw [czxSquareGauge, conjMatrix_gaugeOfMatrix, czxSquare_eq, ← complexOfInt_mul,
@@ -155,13 +165,13 @@ theorem czxSquare_conjMatrix (i : Fin 4) :
 
 /-! ### The compression datum -/
 
-private theorem czxSquare_triangular_int (i : Fin 4)
+private theorem czxSquare_triangular_int (i : Fin 2 × Fin 2)
     (x y : BlockSpace squareDim oneSlot 3) (h : czxSquareOrd y.1 < czxSquareOrd x.1) :
     czxSquareConjInt i (czxSquareTau x) (czxSquareTau y) = 0 := by
   revert i x y
   decide
 
-private theorem czxSquare_matched_int (i : Fin 4) (p q : Fin 1) :
+private theorem czxSquare_matched_int (i : Fin 2 × Fin 2) (p q : Fin 1) :
     czxSquareConjInt i (czxSquareTau ⟨Sum.inl oneSlotMem, p⟩)
         (czxSquareTau ⟨Sum.inl oneSlotMem, q⟩) = negIdentityIntMPS i p q := by
   obtain rfl : p = 0 := Subsingleton.elim p 0
@@ -169,7 +179,7 @@ private theorem czxSquare_matched_int (i : Fin 4) (p q : Fin 1) :
   revert i
   decide
 
-private theorem czxSquare_unmatched_int (i : Fin 4) (t : Fin 3) (p q : Fin 1) :
+private theorem czxSquare_unmatched_int (i : Fin 2 × Fin 2) (t : Fin 3) (p q : Fin 1) :
     czxSquareConjInt i (czxSquareTau ⟨Sum.inr t, p⟩) (czxSquareTau ⟨Sum.inr t, q⟩) = 0 := by
   revert i t p q
   decide
@@ -190,12 +200,12 @@ def czxSquare_compression : MultiBlockCompression czxSquare oneSlot czxSquareTar
 /-- **The word-trace identity of Example D**: at every positive length the stacked tensor has
 `(-1)^L` times the word traces of the bond-one identity tensor. This is `U_L² = (-1)^L id` at
 the level of traces (P5 note, `ex:p5ft-czx`). -/
-theorem czxSquare_trace_evalWord (w : List (Fin 4)) (hw : w ≠ []) :
+theorem czxSquare_trace_evalWord (w : List (Fin 2 × Fin 2)) (hw : w ≠ []) :
     Matrix.trace (Kraus.evalWord czxSquare w) =
-      (-1 : ℂ) ^ w.length * Matrix.trace (Kraus.evalWord identityMPS w) := by
+      (-1 : ℂ) ^ w.length * Matrix.trace (Kraus.evalWord identityTensor w) := by
   have h := czxSquare_compression.trace_evalWord_eq_sum w hw
   rw [Finset.sum_singleton, czxSquareTarget,
-    show ((-1 : ℂ) • identityMPS) = fun i => (-1 : ℂ) • identityMPS i from rfl,
+    show ((-1 : ℂ) • identityTensor) = fun i => (-1 : ℂ) • identityTensor i from rfl,
     Kraus.evalWord_smul, Matrix.trace_smul, smul_eq_mul] at h
   exact h
 
@@ -236,7 +246,7 @@ theorem czxSquareLeft_mul_right : czxSquareLeft * czxSquareRight = 1 :=
 
 /-- **Nilpotency of the remainder of Example D** (P5 note, `ex:p5ft-czx`, with the nilpotency
 length `z + 1 = 4` of Theorem 7.7(vi)). -/
-theorem czxSquare_evalWord_remainder_eq_zero (w : List (Fin 4)) (hw : 4 ≤ w.length) :
+theorem czxSquare_evalWord_remainder_eq_zero (w : List (Fin 2 × Fin 2)) (hw : 4 ≤ w.length) :
     Kraus.evalWord
       (fun i => czxSquare i - czxSquareRight * czxSquareTarget () i * czxSquareLeft) w = 0 := by
   have hsum : (fun i => czxSquare i - czxSquareRight * czxSquareTarget () i * czxSquareLeft) =
@@ -259,7 +269,8 @@ theorem czxSquare_dim_eq : (4 : ℕ) = ∑ s ∈ oneSlot, squareDim s + 3 :=
 theorem czxSquare_right_intertwiner_eq_zero (v : Fin 4 → ℂ)
     (h : ∀ i, czxSquare i *ᵥ v = czxSquareTarget () i 0 0 • v) : v = 0 :=
   mulVec_eq_zero_of_ringCertificate (Int.castRingHom ℂ) czxSquareInt czxSquare_eq
-    negIdentityIntMPS (czxSquareTarget_eq ()) ![(0, 0, 0), (0, 3, 0), (3, 2, 0), (3, 3, 0)]
+    negIdentityIntMPS (czxSquareTarget_eq ())
+    ![((0, 0), 0, 0), ((0, 0), 3, 0), ((1, 1), 2, 0), ((1, 1), 3, 0)]
     (Matrix.of fun x => ![![2, 1, -1, -1], ![0, 1, 1, -1], ![0, -1, 1, 1], ![0, 1, 1, 1]] x.1)
     (c := 2) (by norm_num) (by decide) v h
 
@@ -267,8 +278,102 @@ theorem czxSquare_right_intertwiner_eq_zero (v : Fin 4 → ℂ)
 theorem czxSquare_left_intertwiner_eq_zero (u : Fin 4 → ℂ)
     (h : ∀ i, u ᵥ* czxSquare i = czxSquareTarget () i 0 0 • u) : u = 0 :=
   vecMul_eq_zero_of_ringCertificate (Int.castRingHom ℂ) czxSquareInt czxSquare_eq
-    negIdentityIntMPS (czxSquareTarget_eq ()) ![(0, 1, 0), (0, 2, 0), (0, 3, 0), (3, 2, 0)]
+    negIdentityIntMPS (czxSquareTarget_eq ())
+    ![((0, 0), 1, 0), ((0, 0), 2, 0), ((0, 0), 3, 0), ((1, 1), 2, 0)]
     (Matrix.of fun x => ![![-1, 1, 1, 0], ![1, 0, 0, 0], ![0, 0, 0, 1], ![0, 0, 1, 0]] x.1)
     (c := 1) (by norm_num) (by decide) u h
 
 end CZXCompression
+
+end
+
+end CZXSquare
+
+section CZXAnomaly
+
+/-!
+## CZX: nonsplitting of the stacked square
+
+**Source.** Construction of this development. The input is the review's reduction of the
+square of the CZX operator to `B^{ij} = (-1) δ_{ij}`, arXiv:2011.12127, Appendix A,
+"The CZX MPU", `Papers/2011.12127/TN-Review-main.tex` lines 2591–2601, and Chen–Liu–Wen's
+reduction of `T(CZX,CZX)` to `-T(I)`, `References/1106.4752/source/dDSPTmodel.tex`
+lines 411–423. Neither source states the nonsplitting or star-closure result proved here.
+
+**Formalized here.** The undecorated CZX operator satisfies `U_L² = (-1)^L I` for `L > 0`,
+so its stacked bond-four tensor has the word traces of the weighted bond-one identity
+tensor `-δ`; the explicit compression in `CZXSquare` realizes this for every nonempty word.
+Both sitewise intertwiner spaces with `-δ` vanish, so the compression does not split into a
+biorthogonal sitewise pair. The splitting criterion then shows that the virtual algebra
+generated by the stacked letters is not closed under conjugate transposition in these
+coordinates. This is an algebraic nonsplitting result, not an identification of
+star-closure failure with the CZX anomaly: the three-cocycle of Chen–Liu–Wen
+(`dDSPTmodel.tex` lines 438–470, with `φ(CZX,CZX,CZX) = -1` at line 467) requires a
+separate fusion-associator calculation, which is not performed here.
+
+### Main results
+
+* `CZXCompression.czxSquareTarget_isNormal`: the single target of the compression is normal.
+* `CZXCompression.czxSquare_not_starClosed`: the virtual algebra of the stacked tensor is not
+  closed under conjugate transposition.
+
+### References
+
+- [arXiv:2011.12127](https://arxiv.org/abs/2011.12127) -- J. I. Cirac, D. Pérez-García,
+  N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
+  Concepts, symmetries, theorems*
+- [arXiv:1106.4752](https://arxiv.org/abs/1106.4752) -- X. Chen, Z.-X. Liu, X.-G. Wen,
+  *2D symmetry protected topological orders and their protected gapless edge excitations*
+
+### Provenance
+
+The compression used here was first recorded in
+`Notes/OpenProblemsTN/strategies/p5_asymmetric_compression_theorem.tex`, Example D
+(`ex:p5ft-czx`, lines 996–1037); it is a verification record, not the source.
+-/
+
+open scoped Matrix
+
+namespace CZXCompression
+
+open MPSTensor
+
+private theorem negIdentityIntMPS_unit (x y : Fin 1) :
+    negIdentityIntMPS ((fun _ _ => ((0, 0) : Fin 2 × Fin 2)) x y) =
+      ((fun _ _ => -1 : Fin 1 → Fin 1 → ℤ) x y) • Matrix.single x y 1 := by
+  revert x y
+  decide
+
+/-- **The single target of Example D is normal**: its bond dimension is one and the letter `0`
+acts by the nonzero scalar `-1`, so the one-site matrices already span the whole `1 x 1` matrix
+algebra. -/
+theorem czxSquareTarget_isNormal (s : Unit) : Kraus.IsNormal (czxSquareTarget s) :=
+  P6Compression.isNormal_of_single_eq_smul negIdentityIntMPS (c := 1) one_ne_zero
+    (fun a => by rw [czxSquareTarget_eq, one_smul]) (fun _ _ => (0, 0)) (fun _ _ => -1)
+    (fun _ _ => by norm_num) negIdentityIntMPS_unit
+
+/-- The virtual algebra of the stacked square is not star closed in these coordinates.
+A star-closed algebra would give a nonzero sitewise right intertwiner with the normal
+target `-δ`, contradicting `czxSquare_right_intertwiner_eq_zero`. -/
+theorem czxSquare_not_starClosed :
+    ¬ ∀ i, (czxSquare i)ᴴ ∈ Algebra.adjoin ℂ (Set.range czxSquare) := by
+  refine MPSTensor.not_forall_conjTranspose_mem_adjoin_of_forall_right_intertwiner_eq_zero
+    oneSlot czxSquareTarget (fun s _ => czxSquareTarget_isNormal s) (fun _ _ => Nat.one_pos)
+    czxSquare (fun w hw => czxSquare_compression.trace_evalWord_eq_sum w hw) oneSlotMem ?_
+  intro X hX
+  have hv : ∀ i, czxSquare i *ᵥ (fun x => X x 0) =
+      czxSquareTarget () i 0 0 • (fun x => X x 0) := by
+    intro i
+    funext x
+    have h := congrFun (congrFun (hX i) x) 0
+    simp only [Matrix.mul_apply, Fin.sum_univ_one] at h
+    simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul]
+    exact h.trans (mul_comm _ _)
+  have hX0 := czxSquare_right_intertwiner_eq_zero (fun x => X x 0) hv
+  ext x j
+  obtain rfl : j = 0 := Subsingleton.elim j 0
+  exact congrFun hX0 x
+
+end CZXCompression
+
+end CZXAnomaly

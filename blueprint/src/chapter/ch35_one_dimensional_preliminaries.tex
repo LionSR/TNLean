@@ -14,25 +14,21 @@ is proved in Chapter~\ref{ch:one_dimensional_chain}.
 \begin{definition}[Chains, intervals and finite-range Hamiltonians]
     \label{def:chain_model}
     \lean{
-        TNLean.MPS.AreaLaw.interval,
-        TNLean.MPS.AreaLaw.mem_interval,
-        TNLean.MPS.AreaLaw.interval_mono,
-        TNLean.MPS.AreaLaw.interval_eq_empty,
-        TNLean.MPS.AreaLaw.interval_zero_eq_univ,
-        TNLean.MPS.AreaLaw.card_interval_le,
-        TNLean.MPS.AreaLaw.IsChainSupport,
-        TNLean.MPS.AreaLaw.ChainSupport,
-        TNLean.MPS.AreaLaw.IsChainSupport.card_le,
-        TNLean.MPS.AreaLaw.supportDim_le,
-        TNLean.MPS.AreaLaw.one_le_supportDim,
-        TNLean.MPS.AreaLaw.ChainHamiltonian,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.operator,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.operator_isHermitian,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.zero,
-        TNLean.MPS.AreaLaw.cutLogBudget,
-        TNLean.MPS.AreaLaw.one_le_cutLogBudget
+        ManyBody.interval,
+        ManyBody.mem_interval,
+        ManyBody.interval_mono,
+        ManyBody.interval_eq_empty,
+        ManyBody.interval_zero_eq_univ,
+        ManyBody.card_interval_le,
+        ManyBody.IsChainSupport,
+        ManyBody.ChainSupport,
+        ManyBody.IsChainSupport.card_le,
+        ManyBody.ChainSupport.supportDim_le,
+        ManyBody.one_le_supportDim_const,
+        ManyBody.ChainInteraction
     }
     \leanok
+    \uses{def:area_law_hamiltonian,def:area_law_cut_log_budget,thm:al_exact_cut_budget}
     The \emph{chain of $L$ sites} has sites $0,\ldots,L-1$, each carrying
     $\mathbb C^q$. For natural numbers $a\le b$ the \emph{interval} $[a,b)$ is
     the set of sites with position at least $a$ and less than $b$; it has at
@@ -47,7 +43,9 @@ is proved in Chapter~\ref{ch:one_dimensional_chain}.
     $H-E_0\ge\Delta(1-|\Omega\rangle\langle\Omega|)$. For a cut $A$ the
     \emph{cut budget} is
     $\mathcal B_A=1+\sum_X\log^2(e\,q^{|X|})$ over the supports $X$ meeting
-    both $A$ and its complement; it is at least one.
+    both $A$ and its complement, as in
+    Definition~\ref{def:area_law_cut_log_budget}; it is at least one by
+    Lemma~\ref{thm:al_exact_cut_budget}.
 \end{definition}
 
 \begin{lemma}[A bond sum separated by two windows]
@@ -212,8 +210,8 @@ is proved in Chapter~\ref{ch:one_dimensional_chain}.
 \begin{lemma}[The number of range-one supports]
     \label{thm:chain_range_one_support_count}
     \lean{
-        TNLean.MPS.AreaLaw.card_chainSupport_range_one_le,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.norm_operator_le_of_range_one
+        ManyBody.card_chainSupport_range_one_le,
+        ManyBody.ChainInteraction.norm_hamiltonian_le_of_range_one
     }
     \leanok
     \uses{def:chain_model}
@@ -235,7 +233,7 @@ comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
 
 \begin{lemma}[An upper bound on the gap of a range-one chain]
     \label{thm:chain_range_one_gap_upper}
-    \lean{TNLean.MPS.AreaLaw.ChainHamiltonian.gap_le_four_mul_of_range_one}
+    \lean{ManyBody.ChainInteraction.gap_le_four_mul_of_range_one}
     \leanok
     \uses{def:chain_model}
     Let $L\ge1$, $q\ge2$ and $J\in\mathbb R$, and let $H=\sum_Xh_X$ be a
@@ -277,7 +275,7 @@ comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
 
 \begin{lemma}[A range-one support crossing a cut]
     \label{thm:chain_range_one_crossing_support}
-    \lean{TNLean.MPS.AreaLaw.IsChainSupport.eq_interval_of_splits_of_range_one}
+    \lean{ManyBody.IsChainSupport.eq_interval_of_splits_of_range_one}
     \leanok
     \uses{def:chain_model}
     If a support $X$ of range one contains sites on both sides of the cut
@@ -294,7 +292,7 @@ comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
 
 \begin{lemma}[The Hamiltonian at one cut]
     \label{thm:chain_range_one_cut_decomposition}
-    \lean{TNLean.MPS.AreaLaw.ChainHamiltonian.exists_cut_decomposition_of_range_one}
+    \lean{ManyBody.ChainInteraction.exists_cut_decomposition_of_range_one}
     \leanok
     \uses{def:chain_model}
     Let $H=\sum_Xh_X$ be a range-one Hamiltonian whose terms are positive
@@ -327,12 +325,9 @@ comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
 
 \begin{definition}[The left and boundary parts at a cut]
     \label{def:chain_gluing_hamiltonian_parts}
-    \lean{TNLean.MPS.AreaLaw.ChainHamiltonian.cutLeftPart,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.cutBoundaryPart,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.cutLeftPart_add_cutBoundaryPart,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.cutLeftPart_isSupportedOn,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.cutBoundaryPart_isSupportedOn,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.norm_cutBoundaryPart_le}
+    \lean{ManyBody.Interaction.partialHamiltonian_filter_add_filter_not,
+        ManyBody.ChainInteraction.isSupportedOn_partialHamiltonian_not_subset,
+        ManyBody.ChainInteraction.norm_partialHamiltonian_not_subset_le}
     \leanok
     \uses{def:chain_model}
     Let $H=\sum_Xh_X$ be a range-one Hamiltonian on $L$ sites with
@@ -346,7 +341,7 @@ comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
 
 \begin{lemma}[Decomposition for boundary gluing]
     \label{thm:chain_gluing_hamiltonian_decomposition}
-    \lean{TNLean.MPS.AreaLaw.ChainHamiltonian.exists_gluing_decomposition_of_range_one}
+    \lean{ManyBody.ChainInteraction.exists_gluing_decomposition_of_range_one}
     \leanok
     \uses{def:chain_model}
     Let $H=\sum_Xh_X$ be a range-one Hamiltonian on $L$ sites with
@@ -379,8 +374,8 @@ comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
 
 \begin{lemma}[Energy from ground-state overlap for a range-one chain]
     \label{thm:chain_range_one_overlap_energy}
-    \lean{TNLean.MPS.AreaLaw.ChainHamiltonian.re_inner_sub_le_of_overlap_of_range_one,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.re_inner_le_of_overlap_div_of_range_one}
+    \lean{ManyBody.ChainInteraction.re_inner_sub_le_of_overlap_of_range_one,
+        ManyBody.ChainInteraction.re_inner_le_of_overlap_div_of_range_one}
     \leanok
     \uses{def:chain_model}
     Let $H$ be a range-one Hamiltonian on a chain of $L$ sites, with each
@@ -444,7 +439,7 @@ comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
 
 \begin{lemma}[Changed sites under interval displacement]
     \label{thm:chain_interval_symmdiff}
-    \lean{TNLean.MPS.AreaLaw.card_interval_symmDiff_le_dist}
+    \lean{ManyBody.card_interval_symmDiff_le_dist}
     \leanok
     \uses{def:chain_model}
     For natural numbers $L,a,b,c,d$, let
@@ -474,7 +469,7 @@ comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
 
 \begin{lemma}[Middle-region displacement within two windows]
     \label{thm:chain_two_window_middle_displacement}
-    \lean{TNLean.MPS.AreaLaw.card_two_window_middle_symmDiff_le}
+    \lean{ManyBody.card_two_window_middle_symmDiff_le}
     \leanok
     \uses{def:chain_model}
     Let $L,a,b,\ell$ be natural numbers, let $0\le p,s<2\ell$, and let
@@ -559,6 +554,7 @@ comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_two_fixed_frequencies}
+    This is~\cite[``Uniform bound for frequency slices'']{QICLean2026Blueprint}.
     If $r<i+j$, the set is empty. Otherwise put $m=r-i-j$.
     The exact count in~(\ref{eq:chain_fixed_frequency_count}) and the
     elementary binomial estimate give
@@ -659,6 +655,8 @@ windows and the three bulk labels.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
+    This is~\cite[``An explicit bound for the counting
+        product'']{QICLean2026Blueprint}.
     Put $X=dk\ge2$. The hypotheses give $d\le X$,
     $b+1\le k+1\le X$, $2\ell\le2^\ell\le X^\ell$ and
     $2(k+1)\le X^2$. Substituting these bounds into
@@ -701,7 +699,7 @@ windows and the three bulk labels.
 
 \begin{lemma}[Regional forms of a nearest-neighbour bond array]
     \label{thm:chain_two_cut_edge_factors}
-    \lean{TNLean.MPS.AreaLaw.exists_threeSplit_edge_factors}
+    \lean{TNLean.MPS.AreaLaw.exists_threeCut_edge_factors}
     \leanok
     \uses{thm:chain_two_cut_edge_supports,lem:peps_frame_split_forms}
     Let $L,q,u,v$ be natural numbers with $u<v$ and $v+1<L$.
@@ -738,8 +736,7 @@ windows and the three bulk labels.
     \cite[Sections~4.1 and~5.2]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:chain_two_cut_edge_supports,lem:peps_frame_split_forms,
-        thm:peps_supported_left_factor_rank,thm:peps_supported_right_factor_rank}
+    \uses{thm:chain_two_cut_edge_supports,lem:peps_frame_split_forms,thm:peps_supported_left_factor_rank,thm:peps_supported_right_factor_rank}
     The support classification places every ordinary bond in $T$, $E$ or
     $U$. Apply the corresponding single-region part of
     Lemma~\ref{lem:peps_frame_split_forms}, putting zero in the other two
@@ -761,7 +758,7 @@ windows and the three bulk labels.
 
 \begin{lemma}[Regional forms of two windows and three bulk operators]
     \label{thm:chain_two_window_factors}
-    \lean{TNLean.MPS.AreaLaw.exists_threeSplit_two_window_factors}
+    \lean{TNLean.MPS.AreaLaw.exists_threeCut_two_window_factors}
     \leanok
     \uses{def:chain_model,lem:peps_frame_split_forms}
     Let $L,q,\ell,a,b$ be natural numbers with $a+2\ell\le b$ and
@@ -820,8 +817,7 @@ windows and the three bulk labels.
     \cite[Sections~4.1 and~5.2]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:chain_two_cut_edge_supports,lem:peps_frame_split_forms,
-        thm:peps_supported_left_factor_rank,thm:peps_supported_right_factor_rank}
+    \uses{thm:chain_two_cut_edge_supports,lem:peps_frame_split_forms,thm:peps_supported_left_factor_rank,thm:peps_supported_right_factor_rank}
     The hypotheses give $u<v$ and $v+1<L$.
     Lemma~\ref{thm:chain_two_cut_edge_supports} places each window edge
     other than $u,v$ wholly in one of $T,E,U$.
@@ -849,10 +845,60 @@ windows and the three bulk labels.
 
 \section{Locality on a contiguous chain}
 
+\begin{lemma}[Lieb--Robinson estimates on a one-dimensional graph]
+    \label{thm:graph_lieb_robinson_two_spheres}
+    \lean{ManyBody.norm_heisenberg_commutator_le_graphDistance_inf,
+        ManyBody.norm_heisenberg_sub_regionExpectation_graphNeighborhood_le_of_sphere_le_two}
+    \leanok
+    \uses{def:qc_site_expectation}
+    Let $G$ be a finite graph on a set of sites $I$, each carrying
+    $\mathbb C^q$, and let $R\in\mathbb N$. Let $K$ be a finite set of
+    labels, and for each $k\in K$ let $X_k$ be a set of sites of
+    graph diameter at most $R$ and with at most $R+1$ sites. Let $h_k$ be
+    Hermitian operators supported on $X_k$ with
+    $\sum_{k:\,x\in X_k}\|h_k\|\le b_0$ for every site $x$, put
+    $H=\sum_kh_k$, and define $C_0$, $v$ and $C'$ as in
+    Lemma~\ref{thm:chain_lieb_robinson}. For $S\subseteq I$ and a site $y$
+    let $\delta=\inf_{x\in S}d_G(x,y)$, with $\inf\varnothing=\infty$ and
+    $e^{-\infty/2}=0$. For every operator $A$ supported on $S$, every $B$
+    supported on $\{y\}$, and every real $t$,
+    \begin{align}
+        \|[\tau_t(A),B]\|
+        \le C_0|S|\|A\|\|B\|e^{v|t|}e^{-\delta/2}.\notag
+    \end{align}
+    If moreover every distance sphere of $G$ has at most two sites, then for
+    every real $\ell\ge0$, with $N_\ell(S)$ the union of the closed graph
+    balls of radius $\lfloor\ell\rfloor$ about the sites of $S$,
+    \begin{align}
+        \|\tau_t(A)-E_{N_\ell(S)}(\tau_t(A))\|
+        \le C'|S|^2\|A\|e^{v|t|-\ell/2}.\notag
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:area_law_supported_identity,thm:qc_graph_lieb_robinson_finset,thm:qc_graph_lieb_robinson_zero_finset,thm:qc_graph_neighborhood_localization}
+    This is~\cite[``Lieb--Robinson estimates on a one-dimensional graph'']{QICLean2026Blueprint}.
+    For finite $\delta$, the arbitrary-support graph commutator estimate
+    with decay parameter one and support-size bound $R+1$ gives the
+    stronger decay $e^{-\delta}\le e^{-\delta/2}$. For infinite $\delta$,
+    every $x\in S$ has $d_G(x,y)=\infty$, so $[\tau_t(A),B]=0$ by
+    exact commutation across infinite graph distance.
+
+    For localization put $m=\lfloor\ell\rfloor$. The graph localization
+    estimate applies with sphere coefficient $2$ and growth exponent zero.
+    The tail constant and the rounding bound are
+    \begin{align}
+        T_0      & =\frac{e^{1/2}}{1-e^{-1/2}},\notag \\
+        e^{-m/2} & \le e^{1/2}e^{-\ell/2}.\notag
+    \end{align}
+    Thus the graph coefficient $2C_0T_0$, multiplied by the rounding factor
+    $e^{1/2}$, is $C'$. Empty unions and the zero factor $|S|^2$ cover
+    $S=\varnothing$.
+\end{proof}
+
 \begin{lemma}[Lieb--Robinson estimates on a contiguous chain]
     \label{thm:chain_lieb_robinson}
-    \lean{TNLean.MPS.AreaLaw.norm_heisenberg_commutator_le_chainDistance,
-        TNLean.MPS.AreaLaw.norm_heisenberg_sub_siteExpectation_chainNeighborhood_le}
+    \lean{ManyBody.norm_heisenberg_sub_regionExpectation_pathGraph_le}
     \leanok
     \uses{def:chain_model,def:qc_site_expectation}
     Let $L,q,R$ be natural numbers. Let $K$ be a finite set of interaction
@@ -880,15 +926,19 @@ windows and the three bulk labels.
         \|[\tau_t(A),B_y]\|
         \le C_0|S|\|A\|\|B_y\|e^{v|t|}e^{-d(S,y)/2}.
     \end{align}
-    This estimate allows every natural local dimension $q$.
-    If $q\ge1$, define, for every real $\ell\ge0$,
-    $N_\ell(S)=\{y\in I:\exists x\in S,\ |x-y|\le\ell\}$.
+    For every real $\ell$, let $N_\ell(S)$ be the set of sites $y\in I$ with
+    $|x-y|\le\lfloor\ell\rfloor$ for some $x\in S$ when $\ell\ge0$, and
+    $N_\ell(S)=S$ when $\ell<0$; for $\ell\ge0$ this is
+    $\{y\in I:\exists x\in S,\ |x-y|\le\ell\}$.
     The normalized partial-trace expectation $E_{N_\ell(S)}$ then satisfies
     \begin{align}
         \|\tau_t(A)-E_{N_\ell(S)}(\tau_t(A))\|
         \le C'|S|^2\|A\|e^{v|t|-\ell/2}.
     \end{align}
-    Both estimates allow $S=\varnothing$. This is the contiguous-chain case
+    Both estimates allow every natural local dimension $q$ and $S=\varnothing$.
+    The first is the commutator estimate of
+    Lemma~\ref{thm:graph_lieb_robinson_two_spheres} for the path graph on $I$.
+    This is the contiguous-chain case
     of the lemma ``Lieb--Robinson bound on a chain'' in Part~II
     of~\cite{TNLean2026OneDimensional}, as used for its Theorem~B;
     the distinction from the broader finite-domain reading is recorded
@@ -896,32 +946,14 @@ windows and the three bulk labels.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:chain_path_metric_spheres,thm:area_law_supported_identity,
-        thm:qc_graph_lieb_robinson_finset,
-        thm:qc_graph_neighborhood_localization}
-    Use the path graph on $I$. Its distance is $|x-y|$, each $X_k$ has
-    graph diameter at most $R$ and at most $R+1$ sites, and its nonemptiness
-    permits a choice of an anchor in $X_k$. The matrix-entry characterization
-    of support supplies the hypotheses on the supported algebras.
-    Apply the arbitrary-support graph commutator estimate with decay
-    parameter $1$ and support-size bound $R+1$. If $S$ is nonempty,
-    its least distance to $y$ is a finite nonnegative integer $d$, and
-    $e^{-d}\le e^{-d/2}$. For $S=\varnothing$, the factor $|S|$ makes
-    the commutator bound zero without selecting a point of $S$.
-
-    For localization assume $q\ge1$ and put $m=\lfloor\ell\rfloor$.
-    Every distance sphere of the path has at most two sites, so the graph
-    localization estimate applies with $K_g=2$ and growth exponent zero.
-    Since path distances are integers, the union of graph balls of radius
-    $m$ about $S$ is exactly $N_\ell(S)$. The tail constant and the rounding
-    bound are
-    \begin{align}
-        T_0      & =\frac{e^{1/2}}{1-e^{-1/2}},\notag \\
-        e^{-m/2} & \le e^{1/2}e^{-\ell/2}.\notag
-    \end{align}
-    Thus the graph coefficient $2C_0T_0$, multiplied by the rounding factor
-    $e^{1/2}$, is $C'$. Empty unions and the zero factor $|S|^2$ cover
-    $S=\varnothing$ as well.
+    \uses{lem:chain_path_metric_spheres,thm:graph_lieb_robinson_two_spheres}
+    Apply Lemma~\ref{thm:graph_lieb_robinson_two_spheres} to the path graph
+    on $I$. Its distance is $|x-y|$, so each $X_k$ has graph diameter at
+    most $R$ and at most $R+1$ sites, and every distance sphere has at most
+    two sites. The union of graph balls of radius $\lfloor\ell\rfloor$ about
+    $S$ is $N_\ell(S)$: for $\ell<0$ the radius is zero, and for $\ell\ge0$
+    path distances are integers, so $|x-y|\le\lfloor\ell\rfloor$ if and only
+    if $|x-y|\le\ell$.
 \end{proof}
 
 \input{chapter/ch35_nearest_neighbour_imaginary_time}

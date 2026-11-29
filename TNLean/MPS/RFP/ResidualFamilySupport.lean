@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockSumGroundSpace
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 import TNLean.MPS.RFP.AppendixBTwoSiteBasicSupport
 import TNLean.MPS.RFP.ResidualWordSpan
 
@@ -20,6 +20,8 @@ source isometry equation.
 Source: arXiv:1606.00608, equations `III_CFI_RFP` and `eq:III_isometry`, lines
 543--555, and equations (3.16)--(3.18), lines 549--578.
 -/
+
+open MPTensor
 
 open scoped Matrix BigOperators
 
@@ -117,7 +119,7 @@ construction.
 Source: arXiv:1606.00608, equations (3.17)--(3.18), lines 564--578. -/
 noncomputable def twoSiteBondEmbedding
     (h : ResidualFamilyAppendixBData B) :
-    TwoSiteBoundary dim →ₗ[ℂ] NSiteSpace d 2 where
+    TwoSiteBoundary dim →ₗ[ℂ] NSiteSpace (Fin d) 2 where
   toFun v := ∑ j : Fin r, (h.sector j).twoSiteBasicEmbedding (v j)
   map_add' v w := by
     simp only [Pi.add_apply, map_add, Finset.sum_add_distrib]
@@ -154,7 +156,7 @@ theorem twoSiteBondEmbedding_range
     rw [← (h.sector j).twoSiteBasicEmbedding_range] at hψ'
     obtain ⟨v, rfl⟩ := hψ'
     refine ⟨Pi.single j v, ?_⟩
-    let f : Fin r → NSiteSpace d 2 := fun k ↦
+    let f : Fin r → NSiteSpace (Fin d) 2 := fun k ↦
       (h.sector k).twoSiteBasicEmbedding
         ((Pi.single j v : TwoSiteBoundary dim) k)
     change (∑ k : Fin r, f k) = (h.sector j).twoSiteBasicEmbedding v
@@ -174,7 +176,7 @@ theorem twoSiteBondEmbedding_range_eq_directSum_groundSpace
       groundSpace (directSumTensor B) 2 := by
   rw [h.twoSiteBondEmbedding_range]
   have hTensor :
-      toTensorFromBlocks (d := d) (fun _ : Fin r ↦ 1) B = directSumTensor B := by
+      toTensorFromBlocks (α := Fin d) (fun _ : Fin r ↦ 1) B = directSumTensor B := by
     funext i
     simp [toTensorFromBlocks, directSumTensor]
   rw [← hTensor]
@@ -188,10 +190,11 @@ Source: arXiv:1606.00608, equations (3.17)--(3.18), lines 564--578, and the
 parent-space construction, lines 511--524. -/
 noncomputable def twoSiteBondSupportProjection
     (B : (j : Fin r) → MPSTensor d (dim j)) :
-    NSiteSpace d 2 →ₗ[ℂ] NSiteSpace d 2 :=
-  let e := WithLp.linearEquiv 2 ℂ (NSiteSpace d 2)
+    NSiteSpace (Fin d) 2 →ₗ[ℂ] NSiteSpace (Fin d) 2 :=
+  let e := WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)
   e.toLinearMap.comp
-    (((groundSpaceES (directSumTensor B) 2).starProjection.toLinearMap).comp
+    ((((groundSpace (directSumTensor B) 2).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap).starProjection.toLinearMap).comp
       e.symm.toLinearMap)
 
 /-- The physical equal-sector bond projector has exactly the combined
@@ -207,20 +210,22 @@ theorem twoSiteBondSupportProjection_range
   ext ψ
   constructor
   · rintro ⟨v, rfl⟩
-    change (WithLp.linearEquiv 2 ℂ (NSiteSpace d 2))
-      ((groundSpaceES (directSumTensor B) 2).starProjection
-        ((WithLp.linearEquiv 2 ℂ (NSiteSpace d 2)).symm v)) ∈
+    change (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2))
+      (((groundSpace (directSumTensor B) 2).map (WithLp.linearEquiv 2 ℂ
+          _).symm.toLinearMap).starProjection
+        ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm v)) ∈
           groundSpace (directSumTensor B) 2
-    apply (mem_groundSpaceES_iff (directSumTensor B) 2 _).1
+    apply (mem_map_groundSpace_iff (directSumTensor B) 2 _).1
     exact Submodule.starProjection_apply_mem _ _
   · intro hψ
     refine ⟨ψ, ?_⟩
-    change (WithLp.linearEquiv 2 ℂ (NSiteSpace d 2))
-      ((groundSpaceES (directSumTensor B) 2).starProjection
-        ((WithLp.linearEquiv 2 ℂ (NSiteSpace d 2)).symm ψ)) = ψ
-    have hψES : (WithLp.linearEquiv 2 ℂ (NSiteSpace d 2)).symm ψ ∈
-        groundSpaceES (directSumTensor B) 2 := by
-      apply (mem_groundSpaceES_iff (directSumTensor B) 2 _).2
+    change (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2))
+      (((groundSpace (directSumTensor B) 2).map (WithLp.linearEquiv 2 ℂ
+          _).symm.toLinearMap).starProjection
+        ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm ψ)) = ψ
+    have hψES : (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm ψ ∈
+        ((groundSpace (directSumTensor B) 2).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+      apply (mem_map_groundSpace_iff (directSumTensor B) 2 _).2
       simpa using hψ
     rw [Submodule.starProjection_eq_self_iff.mpr hψES,
       LinearEquiv.apply_symm_apply]
@@ -236,12 +241,14 @@ theorem twoSiteBondSupportProjection_eq_complement
       1 - parentInteraction (directSumTensor B) 2 := by
   apply LinearMap.ext
   intro v
-  change (WithLp.linearEquiv 2 ℂ (NSiteSpace d 2))
-      ((groundSpaceES (directSumTensor B) 2).starProjection
-        ((WithLp.linearEquiv 2 ℂ (NSiteSpace d 2)).symm v)) =
-    v - (WithLp.linearEquiv 2 ℂ (NSiteSpace d 2))
-      ((groundSpaceES (directSumTensor B) 2)ᗮ.starProjection
-        ((WithLp.linearEquiv 2 ℂ (NSiteSpace d 2)).symm v))
+  change (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2))
+      (((groundSpace (directSumTensor B) 2).map (WithLp.linearEquiv 2 ℂ
+          _).symm.toLinearMap).starProjection
+        ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm v)) =
+    v - (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2))
+      (((groundSpace (directSumTensor B) 2).map (WithLp.linearEquiv 2 ℂ
+          _).symm.toLinearMap)ᗮ.starProjection
+        ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm v))
   rw [Submodule.starProjection_orthogonal_val]
   simp
 
@@ -260,9 +267,9 @@ theorem twoSiteBondSupportProjection_idempotent
 
 end ResidualFamilyAppendixBData
 
-namespace IsBNTCanonicalForm
+namespace IsLeftCanonicalBNTPresentation
 
-variable {P : SectorDecomposition d}
+variable {P : SectorDecomposition (Fin d)}
 
 /-- Whole-direct-sum transfer idempotence supplies simultaneous Appendix B
 data on the disjoint union of the within-sector residual-pair spaces.
@@ -275,7 +282,7 @@ construction in CPSV16, Corollary `III.cor3`, remains separate; see
 Source: arXiv:1606.00608, equations `III_CFI_RFP` and `eq:III_isometry`, lines
 543--555, and Corollary `III.cor3`, lines 583--589. -/
 theorem exists_residualFamilyAppendixBData
-    (hCF : IsBNTCanonicalForm P)
+    (hCF : IsLeftCanonicalBNTPresentation P)
     (hRFP : IsTransferIdempotent (directSumTensor P.basis)) :
     Nonempty (ResidualFamilyAppendixBData P.basis) := by
   obtain ⟨X, Λ, U, hX, hΛ, _hTrace, hBasis, hU⟩ :=
@@ -292,6 +299,6 @@ theorem exists_residualFamilyAppendixBData
       hA_eq := hBasis j }
   exact ⟨{ sector := sector, residual := hU }⟩
 
-end IsBNTCanonicalForm
+end IsLeftCanonicalBNTPresentation
 
 end MPSTensor

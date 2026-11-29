@@ -121,7 +121,16 @@ For the two-dimensional PEPS examples of arXiv:2011.12127, Appendix A:
   and RVB tensors are placed on the simple torus graph, on which a torus of width or
   height two has a single edge between neighbouring sites, so their state
   formulas are stated for tori of width and height at least three; the GHZ
-  example holds on every torus.
+  example holds on every torus. It also records the brick-wall honeycomb of the
+  cluster state, which has three distinct neighbours per site for even height and
+  width at least three.
+- `rmp_honeycomb_cluster_peps.tex` (local correction, resolved) records that
+  the printed honeycomb parent Hamiltonian, the sum of the terms `X Z Z Z`, has
+  the common `-1` eigenvector as ground state, so the sign is reversed.
+- `rmp_honeycomb_cluster_injectivity.tex` (false source claim, open) records
+  that the honeycomb cluster PEPS, called injective by the source, has
+  non-injective vertex tensors and a non-injective two-site blocked tensor,
+  while blocking over hexagonal plaquettes gives injectivity (not formalized).
 - `rmp_peps_czx_bond_orientation.tex` (false source claim) records that the
   printed CZX tensor, contracted with equal labels at the two ends of each
   bond, gives GHZ states on diagonal loops rather than the plaquette state,
@@ -132,8 +141,10 @@ For the two-dimensional PEPS examples of arXiv:2011.12127, Appendix A:
   contraction has a faithful effective plaquette-spin basis, intertwines the
   physical symmetry with the printed CZX operator, and has the same support
   as the actual reduced density, of rank `2^(2*w+2*h)` even after trace
-  normalization. Nonzero spectral values, entropy, isometric normalization
-  and general nonrectangular regions remain open.
+  normalization. It also records the two-site blocking under which this
+  boundary symmetry is a `ℤ₂` representation with nonzero anomaly class, since
+  the printed operator squares to `(-1)^N`. Nonzero spectral values, entropy,
+  isometric normalization and general nonrectangular regions remain open.
 - `rmp_peps_quantum_double_g_isometry.tex` records that the formal notions of
   `G`-injectivity and `G`-isometry of arXiv:1001.3807 take the representation
   as a parameter and allow a positive factor in the isometry, because the
@@ -167,6 +178,9 @@ For the two-dimensional PEPS examples of arXiv:2011.12127, Appendix A:
 
 For the MPU index of arXiv:1703.09188:
 
+- `mpu_conjugation_example_r_side.tex` (local correction, resolved) puts the
+  matrix `R` on the input of the shifted gate `v'` of the all-phases example
+  under conjugation, as in Corollary `cor:sympl-to-orthogonal`.
 - `mpu_czx_tensor_normalization.tex` records the checked failure of the literal
   normalized-Hadamard CZX tensor, and distinguishes the unnormalized blue
   tensors and physical Z gates of the 2025 diagram. The corrected
@@ -205,6 +219,11 @@ For the MPU index of arXiv:1703.09188:
   direct local cross-section of the local-unitary action on the gates, built
   from the nearest Kronecker product and the polar factor; the continuity of
   the second gate is read off the circuits on two and three blocks.
+- `mpu_time_reversal_blocking_parity_route.tex` (local correction, resolved)
+  records that the blocking parity of the time-reversal sign is proved, for
+  arbitrary standard forms of the blocked tensors, through the intrinsic trace
+  of the blocked periodic operators instead of the source's unwinding of its
+  explicit blocked gates.
 - `mpu_canonical_form_full_support.tex` (scope restriction, partly superseded)
   records that the reduced canonical-form-II representative must be
   constructed rather than inferred from bare canonical form, and the
@@ -227,6 +246,13 @@ For the MPU index of arXiv:1703.09188:
   Theorem: a blocked tensor is joined through MPU tensors to the tensor built
   from its own standard-form gates, by a path of virtual gauges to canonical
   form II and an interpolation of half factors that keeps the gates fixed.
+- `mpu_symmetry_path_criterion_blocking.tex` (scope restriction, open)
+  records that Lemma `lem:equivalent-symmetry` uses the same `U^(N)` in both
+  directions, while its proof through Corollary `coruvSF` yields gates only
+  after blocking `2k₀` sites. The reverse direction is formalized for every
+  blocking length, including the standard-form chain; the forward direction
+  is formalized after the extra blocking, and the unblocked forward claim is
+  open.
 - `mpu_conjugation_symplectic_uniqueness_transpose.tex` (local correction,
   resolved) records that the Case II uniqueness clause of Proposition
   `corconj` prints `v'' = v' (S_rᵀ ⊗ S_ℓᵀ)`, while the Fundamental Theorem gives
@@ -700,7 +726,7 @@ non-periodic FT cleanup loop unless explicitly brought back into scope.
   nearest-neighbor parent Hamiltonian for the blocked tensor from the sharper
   original-lattice range claim and its quantification over all sufficiently
   long periodic chains.
-- `nachtergaele96_theorem_2_1_lower_endpoint.tex` records that Nachtergaele's
+- [nachtergaele96_theorem_2_1_lower_endpoint.tex](https://sirui-lu.com/QICLean/paper-gaps/nachtergaele96_theorem_2_1_lower_endpoint.pdf) (QICLean) records that Nachtergaele's
   Theorem 2.1(i) is false as printed. Its conditions C1, C2 and C3 carry lower
   endpoints while its proof estimates every martingale difference, and a
   one-site chain whose leftmost interaction is weakened satisfies all three
@@ -737,10 +763,11 @@ non-periodic FT cleanup loop unless explicitly brought back into scope.
   positive-loop product state is proved to belong to the finite parent ground
   space for lengths at least two. Identifying these states with the chosen
   normal-tensor basis and proving that they span remain open.
-- `cpsv16_parent_commuting_hamiltonian_scope.tex` records that the current
-  parent commuting Hamiltonian predicate keeps only the idempotent-product
-  consequence of CPSV16 Definition D.2, while the source definition also has
-  tensor-product locality and orthogonal-projector hypotheses.
+- `cpsv16_parent_commuting_hamiltonian_scope.tex` records that CPSV16
+  Definition D.2 is formalized by the commuting parent Hamiltonian predicate on
+  a system of sites (the earlier idempotent-product predicate, satisfied by every
+  idempotent, was removed), and that the three-site RFP layer still does not
+  identify its coefficient-space maps with source projectors.
 
 For Wolf Chapter 3 positive maps:
 
@@ -825,6 +852,40 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   invariance, derives integrality of the action coefficients from it, and
   formalizes the single-block obstruction only in its fusion-ring form, not
   the cohomological form of the source.
+- `glm23_mixed_path_parent_commutation.tex` (scope restriction, open) records
+  that Section 5 takes the canonical parent along the mixed path without
+  showing that it commutes with the common operators, gives an explicit
+  non-unitary involutive on-site symmetry with every action, fusion and
+  equal-L-matrix hypothesis satisfied for which the canonical parent does not
+  commute, and shows that for `Z₂` acting by unitary on-site representations
+  the outcome depends on the virtual gauge of the endpoint tensors, which the
+  source does not fix: in a canonical gauge the two-site boundary range of the
+  common operator is closed under the adjoint and the canonical path commutes,
+  while in a gauge whose action gauge is not proportional to a Hermitian
+  matrix both fail (checked in exact rational arithmetic); it formalizes
+  commutation along the closed interval under adjoint closure of the two-site
+  boundary range.
+- `glm23_mixed_operator_one_site_injectivity.tex` (false source claim,
+  resolved) records that the one-site injectivity of the common operator of
+  the Section 5 interpolation fails in the full aligned setting: for
+  `Rep(A₄)`, two injective endpoint states with injective endpoint operators,
+  common fusion tensors and equal F- and L-symbols, the crossed corners of the
+  three-dimensional object are not spanned, for every gauge of the action
+  tensors preserving the L-symbols (checked in exact rational arithmetic);
+  the claim
+  holds with multiplicity one, and three-site normality is the formalized
+  substitute.
+- `glm23_block_injective_mixed_path.tex` (scope restriction, open) records
+  that the block-injective interpolation of Section 5 uses no commutation of
+  the path Hamiltonians, so its exact action and fusion are formalized without
+  adjoint closure, while any commutation statement inherits the one-block
+  counterexample. In the open interval the periodic ground space of the
+  two-site canonical parent is spanned by the linearly independent block
+  states, its projection is continuous, and compact subintervals have a gap
+  uniform over all ring lengths; the ground projections converge to the span
+  of the block states at the endpoints. The one-site injectivity of the common
+  operators fails already for one block; the endpoint Hamiltonians and the
+  derivation of sector-separated blocks remain open.
 - `glm23_fibonacci_module_rank_scope.tex` records that the source's claim that
   the Fibonacci algebra has only the two-block invariant subspace is
   formalized for at most two blocks, where the nonnegative integer
@@ -863,10 +924,6 @@ For the MPU action on injective MPS blocks in arXiv:2502.20257:
   form; and shows that rescaled tensors realize every scalar gauge, so the
   single-block, stabilizer-form and block-independence arguments hold
   verbatim.
-- `fbc25_circle_complex_units_cohomology.tex` distinguishes the source
-  footnote's sheaf-cohomology comparison from the algebraic group cohomology
-  of a finite discrete group and records the direct phase-and-radial proof of
-  $H^2(G,U(1)) \cong H^2(G,\mathbb C^\times)$ in the latter setting.
 - `fbc25_mpu_action_stabilizer_source_audit.tex` separates the
   positive-length MPS reduction route to action tensors from the stronger
   arbitrary-boundary MPO-algebra route, records the nilpotency and tailwise
@@ -924,20 +981,12 @@ For the group matrix product operators of arXiv:2203.12563:
   $U_g=\bigotimes_i (L_g^i\otimes L_g^{i+1})W_g^{i,i+1}$, read literally,
   shifts every site twice, and that the printed tensor and the printed
   $\mathbb Z_2$ example fix one left shift per site.
-- `glm23_eq20_fusion_gauge.tex` records that the stabilizer reconstruction
-  formula, Equation (20), is compatible exactly as printed only in a fusion
-  gauge in which the three-cocycle is one on the stabilizer, gives a
-  $\mathbb Z_3$ example where it fails for a nonconstant trivializer, and
-  states the torsor of solutions for action-tensor gauge classes.
 - `glm23_klein_printed_anomaly_scope.tex` records that the printed sentence
   on the one-qubit $\mathbb Z_2\times\mathbb Z_2$ symmetry, "the only
   non-trivial 3-cocycle element is $\omega(ab,ab,ab)=-1$", is read through the
   diagonal values $(+1,+1,-1)$, which are formalized for every choice of fusion
   tensors (class $(0,0,1)$), and that the printed $L$-symbol relations for $a$
   and $b$ are forced between the two blocks exchanged by the generator.
-- `glm23_klein_h3_circle_coefficients.tex` records that the Klein-four
-  three-cocycle classification is formalized with $\mathbb C^\times$
-  coefficients, while the source states it for $U(1)$.
 - `glm23_z2z2_anomaly_detector_scope.tex` records that the two-qubit
   $\mathbb Z_2\times\mathbb Z_2$ tensors, dressed by the on-site
   $Z$ on the second qubit, form an exact normal representation whose
@@ -1098,7 +1147,11 @@ For the log-depth preparation of matrix product states in arXiv:2307.01696:
   assuming `K N^k exp(-r q)` at every scale `1 ≤ q ≤ N` for some partition
   with lengths between `q` and `2q` is proved separately, including exact linear-depth preparation
   when the selected block length exceeds the ring length.
-- `mswc24_measurement_preparation_scope.tex` records the scope of the
+- `mswc24_measurement_preparation_scope.tex` (scope restriction, open) records
+  the remaining original-site and all-length obligations for arbitrary tensors.
+  A fixed positive blocking now gives normal sectors and both measurement depth
+  bounds without supplied canonical data, on grouped sites. The note also records
+  the scope of the
   preparation with measurements of a tensor that is not normal (paragraph
   "Long-range MPS using measurements"). The first formal statement takes
   orthogonal `q`-site states of distinct blocks, block lengths dividing `N`, and
@@ -1322,11 +1375,27 @@ threshold `T₀ ≥ 1` is chosen before `S_*`. The note is resolved.
 
 ### Two-dimensional area law: nondegenerate template pieces
 
-[arealaw2d_nondegenerate_templates.tex](arealaw2d_nondegenerate_templates.tex)
+[oai26_nondegenerate_templates](https://sirui-lu.com/QICLean/paper-gaps/oai26_nondegenerate_templates.pdf)
+(QICLean, which owns the template definitions)
 records that the closed convex rectangles and triangles of Definition 9.3 of
 the September 24, 2026 two-dimensional area-law manuscript are read in the
 ordinary nondegenerate sense, with noncollinear triangle vertices and nonzero
 orthogonal rectangle sides, as a convention built into the permitted polygons.
+
+### Two-dimensional area law: the frustration-free sweep
+
+[oai26_frustrationfree_sweep_range_projections](https://sirui-lu.com/QICLean/paper-gaps/oai26_frustrationfree_sweep_range_projections.pdf)
+(QICLean, which owns the sweep and the detectability lemma; scope restriction,
+open) records that in the frustration-free specialization of Theorem 1.1 of the
+September 24, 2026 two-dimensional area-law manuscript the amplification stage
+of Section 10 is fed by one sweep of the range projections `Π_i` of the terms,
+`D = (1 - Π_N) ⋯ (1 - Π_1)`, in place of the square-root filters
+`(1 - h_i/J)^{1/2}` of `eq:sweep`. The range projections annihilate the ground
+vector, act on the supports of the terms and dominate `h_i/J`, so the
+contraction factor `θ = (1 + g/(d + 1)²)^{-1/2}` and the area law are
+unchanged. The contraction for general positive contractions is not formalized
+and not needed; the plan is in
+[`docs/formalization/frustration-free-area-law-plan.md`](../formalization/frustration-free-area-law-plan.md).
 
 ### One-dimensional area law: connected domains
 
@@ -1402,7 +1471,7 @@ exponents `2m`, and that the printed exponent lacks its minus sign.
 
 ### One-dimensional area law after Hastings: the error of the localized filtered parts
 
-[hastings07_filtered_part_localization.tex](hastings07_filtered_part_localization.tex)
+[hastings07_filtered_part_localization.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings07_filtered_part_localization.pdf)
 (local correction, resolved) records that the bound on the localized filtered parts in
 the appendix of Hastings (arXiv:0705.2024v4, lines 816–828) is printed as
 `‖M_L − H_L‖ ≤ O(ΔE⁻¹J²e^{−l/3ξ})`, while the argument needs and proves
@@ -1410,7 +1479,7 @@ the distance from `M_L` to the filtered `H_L`, with `M_L − H_L` supported near
 
 ### One-dimensional area law after Hastings: the constant of the boundary commutator
 
-[hastings07_commutator_constant.tex](hastings07_commutator_constant.tex)
+[hastings07_commutator_constant.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings07_commutator_constant.pdf)
 (false as printed, resolved) records that the printed bound `‖[H, H_L]‖ ≤ J²` in the
 appendix of Hastings (arXiv:0705.2024v4, line 794) fails already for nearest-neighbour
 terms (`‖[Z, X]‖ = 2` with `J = 1`), and that the bound proved for terms of range `R` is an
@@ -1426,7 +1495,7 @@ proved is `(√2 + 4) √C₁ e^{-l/(2ξ')}`.
 
 ### Local solution of gapped Hamiltonians after Hastings: the finite-range approximation
 
-[hastings05_filtered_term_approximation.tex](hastings05_filtered_term_approximation.tex)
+[hastings05_filtered_term_approximation.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings05_filtered_term_approximation.pdf)
 (local correction, resolved) records the normalized-partial-trace approximation to a
 Gaussian-filtered term in Hastings, *Solving Gapped Hamiltonians Locally*
 (arXiv:cond-mat/0508554v3, lines 285–320). The printed Gaussian weight
@@ -1441,7 +1510,7 @@ the degenerate case. Its closed neighbourhood must be strictly smaller than
 the support separation; the decay estimate also requires a positive time-window
 slope `c₁` with `v c₁ < 1/2`.
 
-[hastings05_truncated_dynamics.tex](hastings05_truncated_dynamics.tex)
+[hastings05_truncated_dynamics.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings05_truncated_dynamics.pdf)
 (local correction, resolved) records the separate construction using the source's
 truncated Hamiltonian. `GaussianFilteredTruncation.lean` proves the comparison of the two
 evolutions and the actual truncated Gaussian integral, including support, Hermiticity,
@@ -1455,7 +1524,7 @@ and the truncation families are not replaced by the partial-trace construction.
 
 ### Local solution of gapped Hamiltonians: a basis of a degenerate ground space
 
-[hastings05_two_dim_ground_basis.tex](hastings05_two_dim_ground_basis.tex)
+[hastings05_two_dim_ground_basis.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings05_two_dim_ground_basis.pdf)
 (local correction, resolved) records the corrected basis choice in Hastings,
 *Solving gapped Hamiltonians locally* (arXiv:cond-mat/0508554v3, lines 1678–1708).
 An orthonormal basis is constructed in every finite ground-space dimension. The
@@ -1474,7 +1543,7 @@ localization support parameters. For a radius that grows with the number of site
 perturbation comparison instead adds `(n - 1)` times the total truncation error to the
 original-term bound; that error must also be controlled uniformly.
 
-[hastings05_geometric_growth_scope.tex](hastings05_geometric_growth_scope.tex)
+[hastings05_geometric_growth_scope.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings05_geometric_growth_scope.pdf)
 (scope restriction, resolved) distinguishes the source's metric and finite-range assumptions
 from polynomial shell and sphere bounds. The actual physical metric truncation estimate
 is now proved without such a growth hypothesis.
@@ -1482,21 +1551,9 @@ Finite binary trees have uniformly bounded degree and exponentially growing sphe
 they refute the missing implication about geometry, not the source conclusions.
 The general metric exponential truncated-term estimate follows from a weighted
 Lieb–Robinson tail, with constants uniform in the site set and Hamiltonian. The unrestricted
-summed basis assertion is false, as shown by the physical counterexample below; the
+summed basis assertion is false, as shown by the tree counterexample of
+<https://sirui-lu.com/QICLean/paper-gaps/hastings05_tree_basis_counterexample.pdf>; the
 polynomial-growth theorem is a corrected statement.
-
-[hastings05_tree_basis_counterexample.tex](hastings05_tree_basis_counterexample.tex)
-(false source, resolved) gives a self-contained mathematical counterexample to (oibu)
-on arbitrary metric lattices. A qubit Hamiltonian on a finite `256`-ary tree has ground
-dimension two, gap at least `735/2048`, and interaction terms with fixed radius and norm
-bounds. At `l_proj = R = 1` the actual truncated terms equal these terms, but their summed
-off-diagonal norms are at least `2^(L-2)` in every ground-space basis, with maximal
-compressed spread between three and four. This is a fixed-radius counterexample; no
-failure along a size-dependent radius is asserted. Lean verifies the positive lift,
-the number-sector decomposition, and the lower bound on sectors with at least two
-particles. The concrete tree incidence operators and the full ground-space
-classification remain mathematical proofs in the note. The separately verified
-polynomial-growth basis theorem remains valid.
 
 ### One-dimensional area law after Hastings: the entropy gain constants
 
@@ -1534,7 +1591,7 @@ valid auxiliary statements.
 
 ### One-dimensional area law after Hastings: the threshold of the spectral cut-offs
 
-[hastings07_spectral_cutoff_threshold.tex](hastings07_spectral_cutoff_threshold.tex)
+[hastings07_spectral_cutoff_threshold.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings07_spectral_cutoff_threshold.pdf)
 (local correction, resolved) records that the spectral cut-offs `O_L`, `O_R` in
 the appendix of Hastings (arXiv:0705.2024v4, lines 829–841) are taken onto the
 eigenvalues of absolute value at most the threshold, rather than the printed
@@ -1585,7 +1642,7 @@ or unspecified bond-dimension formula is asserted.
 
 ### Local solution of gapped Hamiltonians: the supercell of the translation-invariant case
 
-[hastings05_translation_supercell.tex](hastings05_translation_supercell.tex)
+[hastings05_translation_supercell.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings05_translation_supercell.pdf)
 (clarification, resolved) treats the translation-invariant case of Hastings,
 *Solving gapped Hamiltonians locally* (arXiv:cond-mat/0508554v3, lines 1603–1654).
 The bounded-denominator argument constructs the supercell from the momentum sectors and
@@ -1667,7 +1724,7 @@ retained-space dimension and no conventional matrix product bond dimension.
 
 ### Local solution of gapped Hamiltonians: the number of final states
 
-[hastings05_final_state_count.tex](hastings05_final_state_count.tex)
+[hastings05_final_state_count.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings05_final_state_count.pdf)
 (clarification, resolved) supplies the argument for the count asserted at the end of
 the hierarchical construction in Hastings, *Solving gapped Hamiltonians locally*
 (arXiv:cond-mat/0508554v3, source lines 722–730). If `H − E₀ ≥ ΔE (1 − P)` for the ground
@@ -1676,7 +1733,7 @@ most `n / (1 − θ)`, by Bessel's inequality; `θ = 1/2` gives `2n`. The genera
 theorem takes the energy under `H` as a hypothesis. The constructed periodic hierarchy
 derives it from the local windows, the truncation bound, and the explicit projection length.
 
-[hastings05_mplt_positivity.tex](hastings05_mplt_positivity.tex)
+[hastings05_mplt_positivity.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings05_mplt_positivity.pdf)
 (local-correction, resolved) records that Hastings' matrix product form at every temperature,
 `ρ(β, l_proj) = ρ(β/n, l_proj)^n` with `n` even (arXiv:cond-mat/0508554v3, source lines
 1303–1314, eq. `mplt`), is positive semidefinite, and positive definite only when the truncated
@@ -1695,7 +1752,7 @@ what is formalized.
 
 ### Local solution of gapped Hamiltonians: the boundary of a cluster
 
-[hastings05_cluster_boundary.tex](hastings05_cluster_boundary.tex)
+[hastings05_cluster_boundary.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings05_cluster_boundary.pdf)
 (local correction, resolved) records that the boundary `B(C)` of Hastings, *Solving gapped
 Hamiltonians locally* (arXiv:cond-mat/0508554v3, source lines 1131–1134), the terms acting on a
 site of `C`, is too small for the claim at lines 1134–1138 that a term containing `H_C` and
@@ -1706,7 +1763,7 @@ formalization uses the terms whose support meets the support of `H_C`; then `S` 
 
 ### Local solution of gapped Hamiltonians: the number of factors in the error bound
 
-[hastings05_temperature_factor_count.tex](hastings05_temperature_factor_count.tex)
+[hastings05_temperature_factor_count.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings05_temperature_factor_count.pdf)
 (local correction, resolved) records that Hastings' error bound at every temperature
 (arXiv:cond-mat/0508554v3, source lines 1342–1347) prints `β/β₀` in the exponent where the
 source's bound on `ρ_m` (lines 1334–1341) gives the number `n` of factors, the smallest even
@@ -1718,7 +1775,7 @@ exact interval and minimality, and derives the trace-error corollary with
 
 ### Local solution of gapped Hamiltonians: cluster size in the percolation bound
 
-[hastings05_percolation_cluster_size.tex](hastings05_percolation_cluster_size.tex)
+[hastings05_percolation_cluster_size.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings05_percolation_cluster_size.pdf)
 (local correction, resolved) records the start of the sum over cluster sizes in
 Hastings, *Solving gapped Hamiltonians locally* (arXiv:cond-mat/0508554v3,
 source lines 1227–1254). A cluster of diameter larger than `l_proj` has at least
@@ -1729,7 +1786,7 @@ hypothesis.
 
 ### Local solution of gapped Hamiltonians: the example of non-commuting low-energy terms
 
-[hastings05_low_energy_example.tex](hastings05_low_energy_example.tex)
+[hastings05_low_energy_example.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings05_low_energy_example.pdf)
 (scope restriction, open) records two slips in the example of Hastings,
 *Solving gapped Hamiltonians locally* (arXiv:cond-mat/0508554v3, source lines
 1655–1676). The printed terms sum to `H = −S^z_1 + ∑_{i ≥ 2} S^z_i`, not
@@ -1749,7 +1806,7 @@ from the von Neumann Lemma 2 by `S_α ≤ S`, the concavity of the logarithm.
 
 ### Local solution of gapped Hamiltonians: the truncated dynamics of `M_i`
 
-[hastings05_truncated_dynamics.tex](hastings05_truncated_dynamics.tex)
+[hastings05_truncated_dynamics.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings05_truncated_dynamics.pdf)
 (local correction, resolved) records how the approximation `M_i` of Hastings,
 *Solving gapped Hamiltonians locally* (arXiv:cond-mat/0508554v3, eqs. `mid` and
 `apb`, source lines 285–320, proved at lines 1458–1533), is formalized. The
@@ -1763,7 +1820,7 @@ read as that of eq. `thd`. The exponential form `J O(e^{-l_proj/l_fac})` of eq. 
 chosen before the site set and Hamiltonian. A separate polynomial-shell specialization
 remains valid. The printed minimum of decay lengths is corrected to a minimum of rates;
 see
-[hastings05_geometric_growth_scope.tex](hastings05_geometric_growth_scope.tex).
+[hastings05_geometric_growth_scope.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings05_geometric_growth_scope.pdf).
 
 ### One-dimensional area law after Hastings: the decay length of Lemma 1
 
@@ -1794,6 +1851,28 @@ one-sided soft center, and the scalar shift required for a bounded regional
 norm. It states the actual central replacement, its positive regional matrix,
 attained minimum and energy bound on the original ground space. Transfer to
 the generated soft target and the recursive energy invariant remain separate.
+
+## ALVV: the efficient projector under low density
+
+[`alvv16_efficient_low_density_agsp.tex`](alvv16_efficient_low_density_agsp.tex)
+(scope restriction, open) quotes Theorem 5.9 (`t:aisgaplessefficient`) of Arad,
+Landau, Vazirani and Vidick, arXiv:1602.08828v2 (source lines 1424–1437, proof
+1439–1457), and records which of its clauses the formalized efficient soft
+low-density families cover. They give the window and improvement clauses for a
+fixed buffer. The shrinking buffer `μ / log n`, the bond bound `e^{Õ(log³ n)}`, the
+norm bound `Õ(log n / μ)` and the energy estimate within `1/2` are open. The
+qualifier `η₁ ≥ 2μ / log n` of Theorem `t:aisgapless` is not added as a hypothesis.
+
+## ALVV: the middle bond of the efficient Chebyshev projector
+
+[`alvv16_chebyshev_middle_bond.tex`](alvv16_chebyshev_middle_bond.tex)
+(scope restriction, open) quotes Proposition 5.7 (`prop:Cheby-AGSP-eff`) of Arad,
+Landau, Vazirani and Vidick, arXiv:1602.08828v2 (source lines 1311–1320, proof
+1322–1333). Read with submultiplicativity of operator Schmidt rank, the printed
+proof gives the member bond `(B̃ + 2)^k` at a cut inside `J_M`, because the window
+terms enter the weighted ordinary sums; whether the printed `B̃^k` holds is open.
+The formalized common middle family has the source's count shape and the bond
+`max(1, B)^(2k)`. The note gives a re-plumbing plan for the bond `(B̃ + 2)^k`.
 
 ## ALVV: the operator-norm cluster approximation
 
@@ -1828,7 +1907,7 @@ Tracked in [#9847](https://github.com/LionSR/TNLean/issues/9847).
 
 ## Hastings' high-temperature matrix product form, arXiv:cond-mat/0508554
 
-- [`hastings05_planar_domain_scope.tex`](hastings05_planar_domain_scope.tex)
+- [`hastings05_planar_domain_scope.tex`](https://sirui-lu.com/QICLean/paper-gaps/hastings05_planar_domain_scope.pdf)
   (local correction, resolved) records the local index counts in
   Section IV of Hastings (arXiv:cond-mat/0508554v3). The product form of
   Trotter products, truncated cluster expansions, and their even powers is
@@ -1837,7 +1916,7 @@ Tracked in [#9847](https://github.com/LionSR/TNLean/issues/9847).
   outside interaction supports. The Trotter form now carries one `q²`-valued
   component for each factor that touches the site, and none for other factors.
   Thus `n` steps have at most `nS` components, with per-site index cardinality
-  at most `(q²)^(nS)`, as proved in `TNLean/Lattice/TrotterIndexCount.lean`.
+  at most `(q²)^(nS)`, as proved in QICLean's `ManyBody/Hamiltonian/ClusterExpansion/IndexCount.lean`.
   The truncated operator of the high-temperature expansion (lines 1256–1279) has
   the product form on every nonempty finite set of sites; on the empty set only the
   identity has a product form. Its index cardinality at site `i` is at most

@@ -9,13 +9,9 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean
 
 import TNLean.Algebra
-import TNLean.Circuit
-import TNLean.Lattice
 import TNLean.MPS
+import TNLean.Network
 import TNLean.PEPS
-import TNLean.PiAlgebra
 import TNLean.QCA
 import TNLean.QICLeanInterface
-import TNLean.Spectral
 import TNLean.Tactic
-import TNLean.Wielandt

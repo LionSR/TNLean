@@ -4,9 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.AreaLaw.BoundaryTheoremFromTwoFamilies
-import TNLean.PEPS.AreaLaw.Geometry.TwoFamilyAssembly
+import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.TwoFamilyAssembly
 import TNLean.PEPS.AreaLaw.RectangularSpecialization
-import TNLean.PEPS.AreaLaw.VertexBoundaryCorollaries
+import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
+import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
+import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The two-dimensional area law with an explicit constant
@@ -45,7 +47,13 @@ The explicit constant is recorded in `docs/notes/arealaw2d_explicit_constant.tex
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
 
-open TNLean.Lattice
+open ManyBody (latticeTruncationRadiusConstant)
+
+open scoped Matrix.Norms.L2Operator
+
+open ManyBody (IsGapped groundSpace PlaneInteraction)
+
+open ManyBody (planeDomainGraph edgeBoundary)
 
 namespace TNLean.PEPS.AreaLaw
 
@@ -104,11 +112,13 @@ theorem uniformAreaLaw_explicit_of_le (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (h
     (htr : Scan.CollarScan.FiniteFamilyTransportBound c₀ Cent eent Cen een) {B : ℝ}
     (hB : Scan.physicalBoxConstantExplicit q R J Δ c₀ Cent eent Cen een ≤ B) :
     0 ≤ uniformAreaLawConstantAt q R J Δ B c₀ Cent eent Cen een ∧
-      ∀ Λ : Finset (ℤ × ℤ), ∀ H : LocalHamiltonian Λ q R J, ∀ E₀ : ℝ, ∀ Ω : StateSpace Λ q,
-        IsGappedGroundState Λ q H.operator E₀ Ω Δ → ∀ A : Finset (Site Λ),
-          regionalEntropy Λ q Ω A ≤
+      ∀ Λ : Finset (ℤ × ℤ), ∀ H : PlaneInteraction Λ q R, (∀ X, (H.term X).IsHermitian) →
+          (∀ X, ‖H.term X‖ ≤ J) → ∀ E₀ : ℝ, ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q),
+        ‖Ω‖ = 1 → IsGapped H.hamiltonian E₀ Δ →
+        groundSpace H.hamiltonian E₀ = Submodule.span ℂ {Ω} → ∀ A : Finset ↥Λ,
+          ManyBody.regionEntropy Ω A ≤
             uniformAreaLawConstantAt q R J Δ B c₀ Cent eent Cen een *
-              (edgeBoundary Λ A).card := by
+              (edgeBoundary (planeDomainGraph Λ) A).card := by
   have hB₀ : 0 ≤ B :=
     (Scan.physicalBoxConstantExplicit_nonneg q R hq hJ hΔ c₀ Cent eent Cen een).trans hB
   have hbox : ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ (2 * R + 11) r ≤
@@ -116,7 +126,7 @@ theorem uniformAreaLaw_explicit_of_le (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (h
     (Scan.boxEntropy_le_boxError_explicit q R hq hJ hΔ hc₀ htr _ (by omega) r hr).trans
       (mul_le_mul_of_nonneg_right hB (Real.rpow_nonneg (Nat.cast_nonneg r) _))
   refine ⟨uniformAreaLawConstantOf_nonneg hq _ _, ?_⟩
-  exact regionalEntropy_le_of_collar_amplification_twoFamilies_constants hq hΔ
+  exact regionEntropy_le_of_collar_amplification_twoFamilies_constants hq hΔ
     (sublinearCollarBound_real_of_boxEntropy_explicit (D₀ := 2 * (R : ℝ) + 11) (Ctpl := 24) q R
       hq hJ hΔ (by linarith) le_rfl hB₀ hbox hc₀ htr)
     (amplificationBound_explicit (J := J) (C₀ := max (sublinearCollarConstant q J Δ B) 1)
@@ -143,11 +153,13 @@ theorem uniformAreaLaw_explicit (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 
     {c₀ Cent eent Cen een : ℝ} (hc₀ : 0 < c₀)
     (htr : Scan.CollarScan.FiniteFamilyTransportBound c₀ Cent eent Cen een) :
     0 ≤ uniformAreaLawConstantExplicit q R J Δ c₀ Cent eent Cen een ∧
-      ∀ Λ : Finset (ℤ × ℤ), ∀ H : LocalHamiltonian Λ q R J, ∀ E₀ : ℝ, ∀ Ω : StateSpace Λ q,
-        IsGappedGroundState Λ q H.operator E₀ Ω Δ → ∀ A : Finset (Site Λ),
-          regionalEntropy Λ q Ω A ≤
+      ∀ Λ : Finset (ℤ × ℤ), ∀ H : PlaneInteraction Λ q R, (∀ X, (H.term X).IsHermitian) →
+          (∀ X, ‖H.term X‖ ≤ J) → ∀ E₀ : ℝ, ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q),
+        ‖Ω‖ = 1 → IsGapped H.hamiltonian E₀ Δ →
+        groundSpace H.hamiltonian E₀ = Submodule.span ℂ {Ω} → ∀ A : Finset ↥Λ,
+          ManyBody.regionEntropy Ω A ≤
             uniformAreaLawConstantExplicit q R J Δ c₀ Cent eent Cen een *
-              (edgeBoundary Λ A).card :=
+              (edgeBoundary (planeDomainGraph Λ) A).card :=
   uniformAreaLaw_explicit_of_le q R hq hJ hΔ hc₀ htr le_rfl
 
 /-- The constant of Theorem 1.1 as a closed-form function of `q, R, J, Δ` alone:
@@ -173,10 +185,12 @@ lines 803–857; the constant is tabulated in `docs/notes/arealaw2d_explicit_con
 Section `sec:top`. -/
 theorem uniformAreaLaw_closed (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
     0 ≤ uniformAreaLawConstantClosed q R J Δ ∧
-      ∀ Λ : Finset (ℤ × ℤ), ∀ H : LocalHamiltonian Λ q R J, ∀ E₀ : ℝ, ∀ Ω : StateSpace Λ q,
-        IsGappedGroundState Λ q H.operator E₀ Ω Δ → ∀ A : Finset (Site Λ),
-          regionalEntropy Λ q Ω A ≤
-            uniformAreaLawConstantClosed q R J Δ * (edgeBoundary Λ A).card :=
+      ∀ Λ : Finset (ℤ × ℤ), ∀ H : PlaneInteraction Λ q R, (∀ X, (H.term X).IsHermitian) →
+          (∀ X, ‖H.term X‖ ≤ J) → ∀ E₀ : ℝ, ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q),
+        ‖Ω‖ = 1 → IsGapped H.hamiltonian E₀ Δ →
+        groundSpace H.hamiltonian E₀ = Submodule.span ℂ {Ω} → ∀ A : Finset ↥Λ,
+          ManyBody.regionEntropy Ω A ≤
+            uniformAreaLawConstantClosed q R J Δ * (edgeBoundary (planeDomainGraph Λ) A).card :=
   uniformAreaLaw_explicit q R hq hJ hΔ TensorPower.ReplicaTransport.transportThreshold_pos
     Scan.CollarScan.finiteFamilyTransportBound_explicit
 
@@ -220,10 +234,13 @@ This is an auxiliary result whose only hypothesis beyond those of Theorem 1.1
 theorem uniformAreaLaw_closed_of_le (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 ≤ J)
     (hΔ : 0 < Δ) {B : ℝ} (hB : physicalBoxConstantClosed q R J Δ ≤ B) :
     0 ≤ uniformAreaLawConstantClosedAt q R J Δ B ∧
-      ∀ Λ : Finset (ℤ × ℤ), ∀ H : LocalHamiltonian Λ q R J, ∀ E₀ : ℝ, ∀ Ω : StateSpace Λ q,
-        IsGappedGroundState Λ q H.operator E₀ Ω Δ → ∀ A : Finset (Site Λ),
-          regionalEntropy Λ q Ω A ≤
-            uniformAreaLawConstantClosedAt q R J Δ B * (edgeBoundary Λ A).card :=
+      ∀ Λ : Finset (ℤ × ℤ), ∀ H : PlaneInteraction Λ q R, (∀ X, (H.term X).IsHermitian) →
+          (∀ X, ‖H.term X‖ ≤ J) → ∀ E₀ : ℝ, ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q),
+        ‖Ω‖ = 1 → IsGapped H.hamiltonian E₀ Δ →
+        groundSpace H.hamiltonian E₀ = Submodule.span ℂ {Ω} → ∀ A : Finset ↥Λ,
+          ManyBody.regionEntropy Ω A ≤
+            uniformAreaLawConstantClosedAt q R J Δ B *
+              (edgeBoundary (planeDomainGraph Λ) A).card :=
   uniformAreaLaw_explicit_of_le q R hq hJ hΔ TensorPower.ReplicaTransport.transportThreshold_pos
     Scan.CollarScan.finiteFamilyTransportBound_explicit hB
 

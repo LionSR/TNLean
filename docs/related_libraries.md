@@ -38,14 +38,14 @@ written together with lecture notes that set the order and choice of results.
   isomorphism of the quasi-local algebras below.
 - **The quasi-local algebra.** TNLean defines `SpinChain.QuasiLocalAlgebra d`
   as the completion of the algebraic local algebra
-  (`TNLean/QCA/QuasiLocal.lean`). LocalAlgebrasLean defines
+  (`TNLean/QCA/QuasiLocal/QuasiLocal.lean`). LocalAlgebrasLean defines
   `quasiLocalAlgebra s₀` as the norm closure of the local matrix algebras among
   bounded operators on a configuration Hilbert space, with a universal property
   for compatible families of unital star homomorphisms. That property gives a
   star isomorphism between the two constructions, after which theorems transfer
   in both directions. The namespaces do not collide.
 - **Lieb–Robinson bounds.** TNLean has propagation results in
-  `TNLean/Circuit/LiebRobinson/` and in the PEPS area-law development.
+  `QICLean/ManyBody/Dynamics/` (QICLean dependency) and in the PEPS area-law development.
   LocalityLean proves the analytic bounds and a local-approximation theorem.
   The statements have not been compared in detail.
 - **Gaussian tensor networks.** TNLean has none; BosonicLean and FermionicLean

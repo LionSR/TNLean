@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BoundaryEntropyAssembly
-import TNLean.PEPS.AreaLaw.ZeroBoundary
-import TNLean.PEPS.AreaLaw.Scan.AmbientDepth
-import TNLean.PEPS.AreaLaw.Geometry.CellCounting
-import TNLean.PEPS.AreaLaw.Amplification.RadiusScales
+import QICLean.ManyBody.Entropy.Template.BoundaryEntropyAssembly
+import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
+import QICLean.ManyBody.Sites.RegionState
+import QICLean.ManyBody.Sites.Lattice.SupDistance
+import QICLean.ManyBody.Sites.Dyadic.CellCounting
+import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusScales
+import QICLean.ManyBody.Hamiltonian.GroundSpace
+import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.CollarInformation
+import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
 
 /-!
 # The area law from the collar, amplification and two-family propositions
@@ -15,8 +19,10 @@ import TNLean.PEPS.AreaLaw.Amplification.RadiusScales
 The final argument for the uniform area law combines three propositions of the
 source: the sublinear collar bound (Proposition 9.6), its amplification
 (Proposition 10.2) and the two-family decomposition with separated birth
-templates (Proposition 11.2). This module states the three propositions as
-predicates and proves that together they imply `UniformAreaLaw`.
+templates (Proposition 11.2). This module states the amplification proposition as a
+predicate and proves that the three predicates together imply `UniformAreaLaw`; the
+predicates of the other two propositions are stated in lower modules,
+`CollarEntropy/CollarInformation/CollarInformation` and `Polygons/Templates/TwoFamilies`.
 
 The implication in this module takes the three propositions as hypotheses. The
 physical sublinear collar bound is proved by `sublinearCollarBound_real`, the
@@ -28,15 +34,12 @@ two-family entropy cancellation and the regional dimension bound.
 
 ## Main definitions
 
-* `SublinearCollarBound`: Proposition 9.6 (`prop:collar`).
 * `AmplificationBound`: Proposition 10.2 (`prop:amplification`).
-* `TwoFamilyDecomposition`: Proposition 11.2 (`prop:two-families`).
-* `SublinearCollarBoundAt`, `AmplificationBoundAt`: Propositions 9.6 and 10.2 at a given
-  constant and threshold.
+* `AmplificationBoundAt`: Proposition 10.2 at a given constant and threshold.
 
 ## Main statements
 
-* `regionalEntropy_le_of_collar_amplification_twoFamilies_constants`: the
+* `regionEntropy_le_of_collar_amplification_twoFamilies_constants`: the
   proof of Theorem 1.1 at given constants and thresholds of the three
   propositions, with the constant `uniformAreaLawConstantOf`.
 * `uniformAreaLaw_of_collar_amplification_twoFamilies`: the three propositions
@@ -52,40 +55,20 @@ two-family entropy cancellation and the regional dimension bound.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
 
+open ManyBody (regionEntropy_eq_zero_of_edgeBoundary_eq_empty
+  regionEntropy_le_boundary_of_partition_estimates)
+
+open scoped Matrix.Norms.L2Operator
+
 open scoped BigOperators
-open TNLean.Lattice
+
+open ManyBody (IsGapped groundSpace PlaneInteraction abs_ambientDepth_sub_le_walk_length
+  ambientDepth ambientDepth_le_iff_mem_ambientDilation supDist
+  supDist_le_one_of_planeDomainGraph_adj exists_mem_ambientDepth_eq supDist_comm)
+
+open ManyBody (planeDomainGraph edgeBoundary graphNeighborhood ambientDilation)
 
 namespace TNLean.PEPS.AreaLaw
-
-/-- **Proposition 9.6** (`prop:collar`, `08-scanner.tex` lines 808–827), for the
-Hamiltonian parameters `q, R, J, Δ` and the template constants `D₀, Ctpl` of
-Definition 9.3. For every template `T` with parameters `(n, s₀)` separated from
-the cut, put `L = ⌊n^(1-ε)⌋` with `ε = 10⁻⁵`, `X = A ∩ T` and `S₀ = A ∩ T_L`. If
-`L ≤ s₀` and `n` exceeds a threshold, then `I_Ω(X : Λ ∖ S₀) ≤ C n^(1-ε)`, the cuts
-of `X`, `S₀` and `S₀ ∖ X` have at most `C n` edges, and `|S₀| ≤ C n²`. The constant
-and threshold are chosen before `T, s₀, n, Λ` and `A`. -/
-def SublinearCollarBound (q R : ℕ) (J Δ D₀ Ctpl : ℝ) : Prop :=
-  ∃ C : ℝ, ∃ N : ℕ, ∀ n s₀ : ℕ, N ≤ n →
-    ∀ Λ : Finset (ℤ × ℤ), ∀ h : LocalHamiltonian Λ q R J, ∀ E₀ : ℝ,
-      ∀ Ω : StateSpace Λ q, IsGappedGroundState Λ q h.operator E₀ Ω Δ →
-        ∀ A : Finset (Site Λ), ∀ T : Geometry.Template Ctpl n s₀,
-          T.IsSeparated D₀ (Geometry.boundaryEndpoints Λ A) →
-          ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ ≤ s₀ →
-          FiniteProduct.mutualInformation (fun _ : Site Λ ↦ Fin q) Ω
-              (A.filter fun x ↦ x.val ∈ T.points)
-              (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
-            C * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) ∧
-          ((edgeBoundary Λ (A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤ C * n ∧
-          ((edgeBoundary Λ (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-              ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤
-            C * n ∧
-          ((edgeBoundary Λ ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
-              ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
-              A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤ C * n ∧
-          ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
-              ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
-            C * (n : ℝ) ^ 2
 
 /-- **Proposition 10.2** (`prop:amplification`, `09-amplification.tex` lines
 261–296), for the Hamiltonian parameters `q, R, J, Δ` and the exponents of
@@ -103,74 +86,40 @@ alone by `Exponents.collar_add_radius_isLittleO`, so it is not repeated here. -/
 def AmplificationBound (q R : ℕ) (J Δ : ℝ) : Prop :=
   ∀ C₀ : ℝ, 0 < C₀ → ∀ M : ℕ, 1 ≤ M →
     ∃ C : ℝ, ∃ N : ℕ, ∀ n : ℕ, 2 ≤ n → N ≤ n →
-      ∀ Λ : Finset (ℤ × ℤ), ∀ h : LocalHamiltonian Λ q R J, ∀ E₀ : ℝ,
-        ∀ Ω : StateSpace Λ q, IsGappedGroundState Λ q h.operator E₀ Ω Δ →
-          ∀ (A : Finset (Site Λ)) (T : Finset (ℤ × ℤ)),
+      ∀ Λ : Finset (ℤ × ℤ), ∀ h : PlaneInteraction Λ q R, (∀ X, (h.term X).IsHermitian) →
+          (∀ X, ‖h.term X‖ ≤ J) → ∀ E₀ : ℝ,
+        ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
+        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
+          ∀ (A : Finset ↥Λ) (T : Finset (ℤ × ℤ)),
             ((A.filter fun x ↦ x.val ∈ ambientDilation T
                 ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
               C₀ * (n : ℝ) ^ 2 →
-            ((edgeBoundary Λ (A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ C₀ * n →
-            ((edgeBoundary Λ ((A.filter fun x ↦ x.val ∈ ambientDilation T
+            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ C₀ * n →
+            ((edgeBoundary (planeDomainGraph Λ) ((A.filter fun x ↦ x.val ∈ ambientDilation T
                 ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
                 A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ C₀ * n →
-            ((edgeBoundary Λ (A.filter fun x ↦ x.val ∈ ambientDilation T
+            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ ambientDilation T
                 ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤
               C₀ * n →
-            FiniteProduct.mutualInformation (fun _ : Site Λ ↦ Fin q) Ω
+            ManyBody.regionMutualInformation Ω
                 (A.filter fun x ↦ x.val ∈ T)
                 (A.filter fun x ↦ x.val ∈ ambientDilation T
                   ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
               C₀ * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) →
             ∃ r : ℕ, (r : ℝ) ≤ C * (n : ℝ) ^ (Exponents.radiusExponent : ℝ) ∧
-              (∀ X ⊆ A.filter (fun x ↦ x.val ∈ T), ∀ Jset : Finset (Site Λ),
-                Disjoint Jset (graphNeighborhood Λ (2 * r)
+              (∀ X ⊆ A.filter (fun x ↦ x.val ∈ T), ∀ Jset : Finset ↥Λ,
+                Disjoint Jset (graphNeighborhood (planeDomainGraph Λ)
                   (A.filter fun x ↦ x.val ∈ ambientDilation T
-                    ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)) →
-                FiniteProduct.mutualInformation (fun _ : Site Λ ↦ Fin q) Ω X Jset ≤
+                    ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r)) →
+                ManyBody.regionMutualInformation Ω X Jset ≤
                   C * ((n : ℝ) ^ M)⁻¹) ∧
-              ((∀ t ∈ T, ∀ z ∈ Geometry.boundaryEndpoints Λ A,
+              ((∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
                   (⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ : ℝ) +
                       (n : ℝ) ^ (Exponents.beta : ℝ) <
-                    (Scan.ambientSupDistance t z : ℝ)) →
-                graphNeighborhood Λ (2 * r)
+                    ((supDist t z : ℤ) : ℝ)) →
+                graphNeighborhood (planeDomainGraph Λ)
                     (A.filter fun x ↦ x.val ∈ ambientDilation T
-                      ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) ⊆ A)
-
-/-- **Proposition 9.6 at a given constant and threshold** (`prop:collar`, `08-scanner.tex`
-lines 808–827). The assertion of `SublinearCollarBound` with its constant `C` and threshold
-`N` fixed: for every template `T` with parameters `(n, s₀)`, `n ≥ N`, separated from the cut,
-with `L = ⌊n^(1-ε)⌋ ≤ s₀`, `X = A ∩ T` and `S₀ = A ∩ T_L`, one has
-`I_Ω(X : Λ ∖ S₀) ≤ C n^(1-ε)`, the cuts of `X`, `S₀` and `S₀ ∖ X` have at most `C n` edges,
-and `|S₀| ≤ C n²`. -/
-def SublinearCollarBoundAt (q R : ℕ) (J Δ D₀ Ctpl C : ℝ) (N : ℕ) : Prop :=
-  ∀ n s₀ : ℕ, N ≤ n →
-    ∀ Λ : Finset (ℤ × ℤ), ∀ h : LocalHamiltonian Λ q R J, ∀ E₀ : ℝ,
-      ∀ Ω : StateSpace Λ q, IsGappedGroundState Λ q h.operator E₀ Ω Δ →
-        ∀ A : Finset (Site Λ), ∀ T : Geometry.Template Ctpl n s₀,
-          T.IsSeparated D₀ (Geometry.boundaryEndpoints Λ A) →
-          ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ ≤ s₀ →
-          FiniteProduct.mutualInformation (fun _ : Site Λ ↦ Fin q) Ω
-              (A.filter fun x ↦ x.val ∈ T.points)
-              (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
-            C * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) ∧
-          ((edgeBoundary Λ (A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤ C * n ∧
-          ((edgeBoundary Λ (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-              ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤
-            C * n ∧
-          ((edgeBoundary Λ ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
-              ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
-              A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤ C * n ∧
-          ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
-              ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
-            C * (n : ℝ) ^ 2
-
-/-- The sublinear collar bound is the existence of a constant and a threshold at which it
-holds. Source: `08-scanner.tex`, lines 808–827. -/
-theorem sublinearCollarBound_iff_exists_sublinearCollarBoundAt {q R : ℕ} {J Δ D₀ Ctpl : ℝ} :
-    SublinearCollarBound q R J Δ D₀ Ctpl ↔
-      ∃ C : ℝ, ∃ N : ℕ, SublinearCollarBoundAt q R J Δ D₀ Ctpl C N :=
-  Iff.rfl
+                      ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r) ⊆ A)
 
 /-- **Proposition 10.2 at a given input constant, order, constant and threshold**
 (`prop:amplification`, `09-amplification.tex` lines 261–296). The assertion of
@@ -181,38 +130,40 @@ hypotheses with constant `C₀`, there is a radius `r ≤ C n^((1-ε)/α)` such 
 `N_{2r}(S₀) ⊆ A` when `dist_∞(T, Z) > L + n^β`. -/
 def AmplificationBoundAt (q R : ℕ) (J Δ C₀ : ℝ) (M : ℕ) (C : ℝ) (N : ℕ) : Prop :=
   ∀ n : ℕ, 2 ≤ n → N ≤ n →
-    ∀ Λ : Finset (ℤ × ℤ), ∀ h : LocalHamiltonian Λ q R J, ∀ E₀ : ℝ,
-      ∀ Ω : StateSpace Λ q, IsGappedGroundState Λ q h.operator E₀ Ω Δ →
-        ∀ (A : Finset (Site Λ)) (T : Finset (ℤ × ℤ)),
+    ∀ Λ : Finset (ℤ × ℤ), ∀ h : PlaneInteraction Λ q R, (∀ X, (h.term X).IsHermitian) →
+        (∀ X, ‖h.term X‖ ≤ J) → ∀ E₀ : ℝ,
+      ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
+      groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
+        ∀ (A : Finset ↥Λ) (T : Finset (ℤ × ℤ)),
           ((A.filter fun x ↦ x.val ∈ ambientDilation T
               ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
             C₀ * (n : ℝ) ^ 2 →
-          ((edgeBoundary Λ (A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ C₀ * n →
-          ((edgeBoundary Λ ((A.filter fun x ↦ x.val ∈ ambientDilation T
+          ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ C₀ * n →
+          ((edgeBoundary (planeDomainGraph Λ) ((A.filter fun x ↦ x.val ∈ ambientDilation T
               ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
               A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ C₀ * n →
-          ((edgeBoundary Λ (A.filter fun x ↦ x.val ∈ ambientDilation T
+          ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ ambientDilation T
               ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤
             C₀ * n →
-          FiniteProduct.mutualInformation (fun _ : Site Λ ↦ Fin q) Ω
+          ManyBody.regionMutualInformation Ω
               (A.filter fun x ↦ x.val ∈ T)
               (A.filter fun x ↦ x.val ∈ ambientDilation T
                 ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
             C₀ * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) →
           ∃ r : ℕ, (r : ℝ) ≤ C * (n : ℝ) ^ (Exponents.radiusExponent : ℝ) ∧
-            (∀ X ⊆ A.filter (fun x ↦ x.val ∈ T), ∀ Jset : Finset (Site Λ),
-              Disjoint Jset (graphNeighborhood Λ (2 * r)
+            (∀ X ⊆ A.filter (fun x ↦ x.val ∈ T), ∀ Jset : Finset ↥Λ,
+              Disjoint Jset (graphNeighborhood (planeDomainGraph Λ)
                 (A.filter fun x ↦ x.val ∈ ambientDilation T
-                  ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)) →
-              FiniteProduct.mutualInformation (fun _ : Site Λ ↦ Fin q) Ω X Jset ≤
+                  ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r)) →
+              ManyBody.regionMutualInformation Ω X Jset ≤
                 C * ((n : ℝ) ^ M)⁻¹) ∧
-            ((∀ t ∈ T, ∀ z ∈ Geometry.boundaryEndpoints Λ A,
+            ((∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
                 (⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ : ℝ) +
                     (n : ℝ) ^ (Exponents.beta : ℝ) <
-                  (Scan.ambientSupDistance t z : ℝ)) →
-              graphNeighborhood Λ (2 * r)
+                  ((supDist t z : ℤ) : ℝ)) →
+              graphNeighborhood (planeDomainGraph Λ)
                   (A.filter fun x ↦ x.val ∈ ambientDilation T
-                    ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) ⊆ A)
+                    ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r) ⊆ A)
 
 /-- The amplification bound is, for every admissible input constant and order, the existence
 of a constant and a threshold at which it holds. Source: `09-amplification.tex`,
@@ -223,49 +174,23 @@ theorem amplificationBound_iff_forall_exists_amplificationBoundAt {q R : ℕ} {J
         ∃ C : ℝ, ∃ N : ℕ, AmplificationBoundAt q R J Δ C₀ M C N :=
   Iff.rfl
 
-/-- **Proposition 11.2** (`prop:two-families`, `10-geometry.tex` lines 98–140),
-for the template constants `D₀, Ctpl` of Definition 9.3. For every lower scale
-threshold `n_* ≥ 1` there is a constant `C` such that every cut `A` of a finite
-induced domain with `b = |∂_Λ A| > 0` has an ordered partition
-`A = D ∪ ⋃ᵢ Xᵢ` into two labelled families of nonempty pieces, with templates
-`Tᵢ` of parameters `(nᵢ, sᵢ)` separated from the cut endpoints `Z`, such that
-`|D| ≤ C b`, `Xᵢ ⊆ A ∩ Tᵢ`, `⌊nᵢ^(1-ℓ)⌋ ≤ sᵢ`, `nᵢ ≥ n_*`, the clearances
-`dist_∞(Tᵢ, Z) > 2 nᵢ^β` and `dist_∞(Tᵢ, ⋃_{j<i, fⱼ=fᵢ} Xⱼ) > 2 nᵢ^β` hold, and
-`∑ᵢ nᵢ^(-100) ≤ C b`. The constant is chosen before the domain and the cut. -/
-def TwoFamilyDecomposition (D₀ Ctpl : ℝ) : Prop :=
-  ∀ nstar : ℕ, 1 ≤ nstar → ∃ C : ℝ,
-    ∀ Λ : Finset (ℤ × ℤ), ∀ A : Finset (Site Λ), 0 < (edgeBoundary Λ A).card →
-      ∃ P : Geometry.OrderedTwoFamilyPartition A, ∃ n s : Fin P.pieceCount → ℕ,
-        ∃ T : ∀ i, Geometry.Template Ctpl (n i) (s i),
-          (P.residual.card : ℝ) ≤ C * (edgeBoundary Λ A).card ∧
-          (∀ i, (P.piece i).Nonempty) ∧
-          (∀ i, P.piece i ⊆ A.filter fun x ↦ x.val ∈ (T i).points) ∧
-          (∀ i, (T i).IsSeparated D₀ (Geometry.boundaryEndpoints Λ A)) ∧
-          (∀ i, ⌊(n i : ℝ) ^ (1 - (Exponents.geometryEll : ℝ))⌋₊ ≤ s i) ∧
-          (∀ i, nstar ≤ n i) ∧
-          (∀ i, ∀ t ∈ (T i).points, ∀ z ∈ Geometry.boundaryEndpoints Λ A,
-            2 * (n i : ℝ) ^ (Exponents.beta : ℝ) < (Scan.ambientSupDistance t z : ℝ)) ∧
-          (∀ i, ∀ t ∈ (T i).points, ∀ x ∈ P.earlierSameFamily i,
-            2 * (n i : ℝ) ^ (Exponents.beta : ℝ) < (Scan.ambientSupDistance t x.val : ℝ)) ∧
-          ∑ i, ((n i : ℝ) ^ 100)⁻¹ ≤ C * (edgeBoundary Λ A).card
-
 /-- A graph neighborhood of the part of an ambient collar inside a domain stays
 within the enlarged ambient collar: every graph step moves by at most one in
 sup-norm. Source: proof of Theorem 1.1, `10-geometry.tex` lines 830–832. -/
-theorem exists_ambientSupDistance_le_of_mem_graphNeighborhood
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty) {S : Finset (Site Λ)} {L k : ℕ}
-    (hS : ∀ x ∈ S, x.val ∈ ambientDilation T L) {y : Site Λ}
-    (hy : y ∈ graphNeighborhood Λ k S) :
-    ∃ t ∈ T, Scan.ambientSupDistance t y.val ≤ L + k := by
+theorem exists_supDist_le_of_mem_graphNeighborhood
+    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty) {S : Finset ↥Λ} {L k : ℕ}
+    (hS : ∀ x ∈ S, x.val ∈ ambientDilation T L) {y : ↥Λ}
+    (hy : y ∈ graphNeighborhood (planeDomainGraph Λ) S k) :
+    ∃ t ∈ T, (supDist t y.val : ℤ) ≤ L + k := by
   classical
-  obtain ⟨x, hx, p, hp⟩ := (Finset.mem_filter.mp hy).2
-  have hxd := (Scan.ambientDepth_le_iff_mem_dilation T hT x.val L).mpr (hS x hx)
-  have hvar := Scan.abs_ambientDepth_sub_le_walk_length T hT Subtype.val
-    (fun _ _ ↦ Scan.ambientSupDistance_le_one_of_domainGraph_adj) p
-  obtain ⟨t, ht, hmin⟩ := T.exists_mem_eq_inf' hT (Scan.ambientSupDistance y.val)
+  obtain ⟨x, hx, p, hp⟩ := ManyBody.mem_graphNeighborhood_iff_exists_walk.mp hy
+  have hxd := (ambientDepth_le_iff_mem_ambientDilation T hT x.val L).mpr (hS x hx)
+  have hvar := abs_ambientDepth_sub_le_walk_length T hT Subtype.val
+    (fun _ _ ↦ supDist_le_one_of_planeDomainGraph_adj) p
+  obtain ⟨t, ht, hmin⟩ := exists_mem_ambientDepth_eq T hT y.val
   refine ⟨t, ht, ?_⟩
-  have hdepth : Scan.ambientDepth T hT y.val = Scan.ambientSupDistance t y.val := by
-    simp only [Scan.ambientDepth, hmin, Scan.ambientSupDistance, abs_sub_comm]
+  have hdepth : ambientDepth T hT y.val = (supDist t y.val : ℤ) := by
+    rw [hmin, supDist_comm]
   rw [abs_le] at hvar
   have hp' : (p.length : ℤ) ≤ k := by exact_mod_cast hp
   omega
@@ -299,89 +224,85 @@ noncomputable def uniformAreaLawScale (N₁ N₂ : ℕ) (C₂ : ℝ) : ℕ :=
 theorem two_le_uniformAreaLawScale (N₁ N₂ : ℕ) (C₂ : ℝ) : 2 ≤ uniformAreaLawScale N₁ N₂ C₂ :=
   (le_max_left 2 _).trans ((le_max_right _ _).trans (le_max_right _ _))
 
-/-- **The proof of Theorem 1.1 at given constants and thresholds.** Let the
-sublinear collar bound hold with constant `C₁` from the threshold `N₁` on, let the
-amplification bound for the input constant `max C₁ 1` and the order `100` hold with
-constant `C₂` from the threshold `N₂` on, and let `C₃` be a constant of the
-two-family decomposition at the lower scale `n_* = uniformAreaLawScale N₁ N₂ C₂`.
-Then every cut `A` of every finite induced domain, for every gapped ground state,
-has regional entropy at most `uniformAreaLawConstantOf q C₂ C₃` times the number of
-cut edges. The source asserts only that some constant exists; this statement
-records the constant its proof produces from those of Propositions 9.6, 10.2
-and 11.2. Source: proof of Theorem 1.1, `10-geometry.tex`, lines 803–857. -/
-theorem regionalEntropy_le_of_collar_amplification_twoFamilies_constants
-    {q R : ℕ} (hq : 1 ≤ q) {J Δ D₀ Ctpl C₁ C₂ C₃ : ℝ} {N₁ N₂ : ℕ} (hΔ : 0 < Δ)
+/-- **The proof of Theorem 1.1 for one Hamiltonian and one cut.** The argument of
+`regionEntropy_le_of_collar_amplification_twoFamilies_constants` uses Propositions 9.6 and 10.2
+only at the given Hamiltonian, ground vector and cut, and Proposition 11.2 only at the given cut.
+This form takes them there, so that it applies to a restricted class of Hamiltonians, such as the
+frustration-free ones of `TNLean.PEPS.AreaLaw.FrustrationFree`. Source: proof of Theorem 1.1,
+`10-geometry.tex`, lines 803–857. -/
+theorem regionEntropy_le_of_collar_amplification_twoFamilies_at
+    {q R : ℕ} (hq : 1 ≤ q) {Δ D₀ Ctpl C₁ C₂ C₃ : ℝ} {N₁ N₂ : ℕ} (hΔ : 0 < Δ)
+    {Λ : Finset (ℤ × ℤ)} (h : PlaneInteraction Λ q R) (hh : ∀ X, (h.term X).IsHermitian)
+    {E₀ : ℝ} {Ω : EuclideanSpace ℂ (↥Λ → Fin q)} (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
+    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) (A : Finset ↥Λ)
     (hcol : ∀ n s₀ : ℕ, N₁ ≤ n →
-      ∀ Λ : Finset (ℤ × ℤ), ∀ h : LocalHamiltonian Λ q R J, ∀ E₀ : ℝ,
-        ∀ Ω : StateSpace Λ q, IsGappedGroundState Λ q h.operator E₀ Ω Δ →
-          ∀ A : Finset (Site Λ), ∀ T : Geometry.Template Ctpl n s₀,
-            T.IsSeparated D₀ (Geometry.boundaryEndpoints Λ A) →
+          ∀ T : ManyBody.Template Ctpl n s₀,
+            T.IsSeparated D₀ (ManyBody.boundaryEndpoints Λ A) →
             ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ ≤ s₀ →
-            FiniteProduct.mutualInformation (fun _ : Site Λ ↦ Fin q) Ω
+            ManyBody.regionMutualInformation Ω
                 (A.filter fun x ↦ x.val ∈ T.points)
                 (A.filter fun x ↦ x.val ∈ ambientDilation T.points
                   ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
               C₁ * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) ∧
-            ((edgeBoundary Λ (A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤ C₁ * n ∧
-            ((edgeBoundary Λ (A.filter fun x ↦ x.val ∈ ambientDilation T.points
+            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤
+              C₁ * n ∧
+            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ ambientDilation T.points
                 ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤
               C₁ * n ∧
-            ((edgeBoundary Λ ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
+            ((edgeBoundary (planeDomainGraph Λ) ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
                 ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
                 A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤ C₁ * n ∧
             ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
                 ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
               C₁ * (n : ℝ) ^ 2)
     (hamp : ∀ n : ℕ, 2 ≤ n → N₂ ≤ n →
-      ∀ Λ : Finset (ℤ × ℤ), ∀ h : LocalHamiltonian Λ q R J, ∀ E₀ : ℝ,
-        ∀ Ω : StateSpace Λ q, IsGappedGroundState Λ q h.operator E₀ Ω Δ →
-          ∀ (A : Finset (Site Λ)) (T : Finset (ℤ × ℤ)),
+          ∀ T : Finset (ℤ × ℤ),
             ((A.filter fun x ↦ x.val ∈ ambientDilation T
                 ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
               max C₁ 1 * (n : ℝ) ^ 2 →
-            ((edgeBoundary Λ (A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ max C₁ 1 * n →
-            ((edgeBoundary Λ ((A.filter fun x ↦ x.val ∈ ambientDilation T
+            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤
+              max C₁ 1 * n →
+            ((edgeBoundary (planeDomainGraph Λ) ((A.filter fun x ↦ x.val ∈ ambientDilation T
                 ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
                 A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ max C₁ 1 * n →
-            ((edgeBoundary Λ (A.filter fun x ↦ x.val ∈ ambientDilation T
+            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ ambientDilation T
                 ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤
               max C₁ 1 * n →
-            FiniteProduct.mutualInformation (fun _ : Site Λ ↦ Fin q) Ω
+            ManyBody.regionMutualInformation Ω
                 (A.filter fun x ↦ x.val ∈ T)
                 (A.filter fun x ↦ x.val ∈ ambientDilation T
                   ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
               max C₁ 1 * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) →
             ∃ r : ℕ, (r : ℝ) ≤ C₂ * (n : ℝ) ^ (Exponents.radiusExponent : ℝ) ∧
-              (∀ X ⊆ A.filter (fun x ↦ x.val ∈ T), ∀ Jset : Finset (Site Λ),
-                Disjoint Jset (graphNeighborhood Λ (2 * r)
+              (∀ X ⊆ A.filter (fun x ↦ x.val ∈ T), ∀ Jset : Finset ↥Λ,
+                Disjoint Jset (graphNeighborhood (planeDomainGraph Λ)
                   (A.filter fun x ↦ x.val ∈ ambientDilation T
-                    ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)) →
-                FiniteProduct.mutualInformation (fun _ : Site Λ ↦ Fin q) Ω X Jset ≤
+                    ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r)) →
+                ManyBody.regionMutualInformation Ω X Jset ≤
                   C₂ * ((n : ℝ) ^ 100)⁻¹) ∧
-              ((∀ t ∈ T, ∀ z ∈ Geometry.boundaryEndpoints Λ A,
+              ((∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
                   (⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ : ℝ) +
                       (n : ℝ) ^ (Exponents.beta : ℝ) <
-                    (Scan.ambientSupDistance t z : ℝ)) →
-                graphNeighborhood Λ (2 * r)
+                    ((supDist t z : ℤ) : ℝ)) →
+                graphNeighborhood (planeDomainGraph Λ)
                     (A.filter fun x ↦ x.val ∈ ambientDilation T
-                      ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) ⊆ A))
-    (htwo : ∀ Λ : Finset (ℤ × ℤ), ∀ A : Finset (Site Λ), 0 < (edgeBoundary Λ A).card →
-      ∃ P : Geometry.OrderedTwoFamilyPartition A, ∃ n s : Fin P.pieceCount → ℕ,
-        ∃ T : ∀ i, Geometry.Template Ctpl (n i) (s i),
-          (P.residual.card : ℝ) ≤ C₃ * (edgeBoundary Λ A).card ∧
+                      ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r) ⊆ A))
+    (htwo : 0 < (edgeBoundary (planeDomainGraph Λ) A).card →
+      ∃ P : ManyBody.OrderedTwoFamilyPartition A, ∃ n s : Fin P.pieceCount → ℕ,
+        ∃ T : ∀ i, ManyBody.Template Ctpl (n i) (s i),
+          (P.residual.card : ℝ) ≤ C₃ * (edgeBoundary (planeDomainGraph Λ) A).card ∧
           (∀ i, (P.piece i).Nonempty) ∧
           (∀ i, P.piece i ⊆ A.filter fun x ↦ x.val ∈ (T i).points) ∧
-          (∀ i, (T i).IsSeparated D₀ (Geometry.boundaryEndpoints Λ A)) ∧
+          (∀ i, (T i).IsSeparated D₀ (ManyBody.boundaryEndpoints Λ A)) ∧
           (∀ i, ⌊(n i : ℝ) ^ (1 - (Exponents.geometryEll : ℝ))⌋₊ ≤ s i) ∧
           (∀ i, uniformAreaLawScale N₁ N₂ C₂ ≤ n i) ∧
-          (∀ i, ∀ t ∈ (T i).points, ∀ z ∈ Geometry.boundaryEndpoints Λ A,
-            2 * (n i : ℝ) ^ (Exponents.beta : ℝ) < (Scan.ambientSupDistance t z : ℝ)) ∧
+          (∀ i, ∀ t ∈ (T i).points, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
+            2 * (n i : ℝ) ^ (Exponents.beta : ℝ) < ((supDist t z : ℤ) : ℝ)) ∧
           (∀ i, ∀ t ∈ (T i).points, ∀ x ∈ P.earlierSameFamily i,
-            2 * (n i : ℝ) ^ (Exponents.beta : ℝ) < (Scan.ambientSupDistance t x.val : ℝ)) ∧
-          ∑ i, ((n i : ℝ) ^ 100)⁻¹ ≤ C₃ * (edgeBoundary Λ A).card) :
-    ∀ Λ : Finset (ℤ × ℤ), ∀ h : LocalHamiltonian Λ q R J, ∀ E₀ : ℝ, ∀ Ω : StateSpace Λ q,
-      IsGappedGroundState Λ q h.operator E₀ Ω Δ → ∀ A : Finset (Site Λ),
-        regionalEntropy Λ q Ω A ≤ uniformAreaLawConstantOf q C₂ C₃ * (edgeBoundary Λ A).card := by
+            2 * (n i : ℝ) ^ (Exponents.beta : ℝ) < ((supDist t x.val : ℤ) : ℝ)) ∧
+          ∑ i, ((n i : ℝ) ^ 100)⁻¹ ≤ C₃ * (edgeBoundary (planeDomainGraph Λ) A).card) :
+    ManyBody.regionEntropy Ω A ≤
+      uniformAreaLawConstantOf q C₂ C₃ * (edgeBoundary (planeDomainGraph Λ) A).card := by
   classical
   set cD := max C₃ 0 with hcD
   set cM := max C₂ 0 with hcM
@@ -391,15 +312,14 @@ theorem regionalEntropy_le_of_collar_amplification_twoFamilies_constants
   have hN₃ : Exponents.collarRadiusThreshold C₂ 1 ≤ uniformAreaLawScale N₁ N₂ C₂ :=
     (le_max_right _ _).trans (le_max_right _ _)
   have h2 := two_le_uniformAreaLawScale N₁ N₂ C₂
-  intro Λ h E₀ Ω hΩ A
-  rcases Nat.eq_zero_or_pos (edgeBoundary Λ A).card with hb | hb
-  · rw [regionalEntropy_eq_zero_of_edgeBoundary_eq_empty h hΔ hΩ
+  rcases Nat.eq_zero_or_pos (edgeBoundary (planeDomainGraph Λ) A).card with hb | hb
+  · rw [regionEntropy_eq_zero_of_edgeBoundary_eq_empty h hh hΔ hΩ hgap hspan
       (Finset.card_eq_zero.mp hb), hb]
     simp
-  obtain ⟨P, n, s, T, hD, -, hsub, hsep, hL, hn, hcut, hord, hsum⟩ := htwo Λ A hb
+  obtain ⟨P, n, s, T, hD, -, hsub, hsep, hL, hn, hcut, hord, hsum⟩ := htwo hb
   have hell : (Exponents.geometryEll : ℝ) = Exponents.amplificationEpsilon := by
     norm_num [Exponents.geometryEll, Exponents.amplificationEpsilon]
-  have hpiece : ∀ i, FiniteProduct.mutualInformation (fun _ : Site Λ ↦ Fin q) Ω
+  have hpiece : ∀ i, ManyBody.regionMutualInformation Ω
       (P.piece i) (Aᶜ ∪ P.earlierSameFamily i) ≤ cM * ((n i : ℝ) ^ 100)⁻¹ := by
     intro i
     have hni := hn i
@@ -407,13 +327,13 @@ theorem regionalEntropy_le_of_collar_amplification_twoFamilies_constants
     have hLs := hL i
     rw [hell] at hLs
     obtain ⟨hI, hX, hS, hY, hcard⟩ :=
-      hcol (n i) (s i) (hN₁.trans hni) Λ h E₀ Ω hΩ A (T i) (hsep i) hLs
+      hcol (n i) (s i) (hN₁.trans hni) (T i) (hsep i) hLs
     have hC₁ : C₁ ≤ max C₁ 1 := le_max_left _ _
     have hn2 : (0 : ℝ) ≤ (n i : ℝ) ^ 2 := by positivity
     have hnε : (0 : ℝ) ≤ (n i : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) := by
       positivity
     obtain ⟨r, hr, hinfo, hclear⟩ :=
-      hamp (n i) (h2.trans hni) (hN₂.trans hni) Λ h E₀ Ω hΩ A (T i).points
+      hamp (n i) (h2.trans hni) (hN₂.trans hni) (T i).points
         (hcard.trans (mul_le_mul_of_nonneg_right hC₁ hn2))
         (hX.trans (mul_le_mul_of_nonneg_right hC₁ hnpos.le))
         (hY.trans (mul_le_mul_of_nonneg_right hC₁ hnpos.le))
@@ -426,32 +346,131 @@ theorem regionalEntropy_le_of_collar_amplification_twoFamilies_constants
     have hA := hclear fun t ht z hz ↦ by
       have := hcut i t ht z hz
       linarith only [this, hsmall, hr0]
-    have hdisj : Disjoint (Aᶜ ∪ P.earlierSameFamily i) (graphNeighborhood Λ (2 * r)
+    have hdisj : Disjoint (Aᶜ ∪ P.earlierSameFamily i) (graphNeighborhood (planeDomainGraph Λ)
         (A.filter fun x ↦ x.val ∈ ambientDilation (T i).points
-          ⌊(n i : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)) := by
+          ⌊(n i : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r)) := by
       rw [Finset.disjoint_union_left]
       refine ⟨disjoint_compl_left.mono_right hA, Finset.disjoint_left.mpr ?_⟩
       intro y hy hyN
-      obtain ⟨t, ht, hty⟩ := exists_ambientSupDistance_le_of_mem_graphNeighborhood
+      obtain ⟨t, ht, hty⟩ := exists_supDist_le_of_mem_graphNeighborhood
         (T i).nonempty (fun x hx ↦ (Finset.mem_filter.mp hx).2) hyN
-      have hty' : (Scan.ambientSupDistance t y.val : ℝ) ≤
+      have hty' : ((supDist t y.val : ℤ) : ℝ) ≤
           (⌊(n i : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ : ℝ) + 2 * r := by
         exact_mod_cast hty
       linarith only [hord i t ht y hy, hty', hsmall, hβ]
-    calc FiniteProduct.mutualInformation (fun _ : Site Λ ↦ Fin q) Ω
+    calc ManyBody.regionMutualInformation Ω
           (P.piece i) (Aᶜ ∪ P.earlierSameFamily i)
         ≤ C₂ * ((n i : ℝ) ^ 100)⁻¹ := hinfo (P.piece i) (hsub i) _ hdisj
       _ ≤ cM * ((n i : ℝ) ^ 100)⁻¹ :=
           mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
-  have hbR : (0 : ℝ) ≤ (edgeBoundary Λ A).card := Nat.cast_nonneg _
-  have hD' : (P.residual.card : ℝ) ≤ cD * (edgeBoundary Λ A).card :=
+  have hbR : (0 : ℝ) ≤ (edgeBoundary (planeDomainGraph Λ) A).card := Nat.cast_nonneg _
+  have hD' : (P.residual.card : ℝ) ≤ cD * (edgeBoundary (planeDomainGraph Λ) A).card :=
     hD.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hbR)
-  have hE : (∑ i, cM * ((n i : ℝ) ^ 100)⁻¹) ≤ cM * cD * (edgeBoundary Λ A).card := by
+  have hE : (∑ i, cM * ((n i : ℝ) ^ 100)⁻¹) ≤
+      cM * cD * (edgeBoundary (planeDomainGraph Λ) A).card := by
     rw [← Finset.mul_sum, mul_assoc]
     exact mul_le_mul_of_nonneg_left
       (hsum.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hbR)) hcM0
-  exact regionalEntropy_le_boundary_of_partition_estimates Λ q hq Ω hΩ.1 A P
+  exact regionEntropy_le_boundary_of_partition_estimates Λ q hq Ω hΩ A P
     (fun i ↦ cM * ((n i : ℝ) ^ 100)⁻¹) hpiece cD (cM * cD) hD' hE
+
+/-- **The proof of Theorem 1.1 at given constants and thresholds.** Let the
+sublinear collar bound hold with constant `C₁` from the threshold `N₁` on, let the
+amplification bound for the input constant `max C₁ 1` and the order `100` hold with
+constant `C₂` from the threshold `N₂` on, and let `C₃` be a constant of the
+two-family decomposition at the lower scale `n_* = uniformAreaLawScale N₁ N₂ C₂`.
+Then every cut `A` of every finite induced domain, for every gapped ground state,
+has regional entropy at most `uniformAreaLawConstantOf q C₂ C₃` times the number of
+cut edges. The source asserts only that some constant exists; this statement
+records the constant its proof produces from those of Propositions 9.6, 10.2
+and 11.2. Source: proof of Theorem 1.1, `10-geometry.tex`, lines 803–857. -/
+theorem regionEntropy_le_of_collar_amplification_twoFamilies_constants
+    {q R : ℕ} (hq : 1 ≤ q) {J Δ D₀ Ctpl C₁ C₂ C₃ : ℝ} {N₁ N₂ : ℕ} (hΔ : 0 < Δ)
+    (hcol : ∀ n s₀ : ℕ, N₁ ≤ n →
+      ∀ Λ : Finset (ℤ × ℤ), ∀ h : PlaneInteraction Λ q R, (∀ X, (h.term X).IsHermitian) →
+          (∀ X, ‖h.term X‖ ≤ J) → ∀ E₀ : ℝ,
+        ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
+        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
+          ∀ A : Finset ↥Λ, ∀ T : ManyBody.Template Ctpl n s₀,
+            T.IsSeparated D₀ (ManyBody.boundaryEndpoints Λ A) →
+            ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ ≤ s₀ →
+            ManyBody.regionMutualInformation Ω
+                (A.filter fun x ↦ x.val ∈ T.points)
+                (A.filter fun x ↦ x.val ∈ ambientDilation T.points
+                  ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
+              C₁ * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) ∧
+            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤
+              C₁ * n ∧
+            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ ambientDilation T.points
+                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤
+              C₁ * n ∧
+            ((edgeBoundary (planeDomainGraph Λ) ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
+                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
+                A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤ C₁ * n ∧
+            ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
+                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
+              C₁ * (n : ℝ) ^ 2)
+    (hamp : ∀ n : ℕ, 2 ≤ n → N₂ ≤ n →
+      ∀ Λ : Finset (ℤ × ℤ), ∀ h : PlaneInteraction Λ q R, (∀ X, (h.term X).IsHermitian) →
+          (∀ X, ‖h.term X‖ ≤ J) → ∀ E₀ : ℝ,
+        ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
+        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
+          ∀ (A : Finset ↥Λ) (T : Finset (ℤ × ℤ)),
+            ((A.filter fun x ↦ x.val ∈ ambientDilation T
+                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
+              max C₁ 1 * (n : ℝ) ^ 2 →
+            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤
+              max C₁ 1 * n →
+            ((edgeBoundary (planeDomainGraph Λ) ((A.filter fun x ↦ x.val ∈ ambientDilation T
+                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
+                A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ max C₁ 1 * n →
+            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ ambientDilation T
+                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤
+              max C₁ 1 * n →
+            ManyBody.regionMutualInformation Ω
+                (A.filter fun x ↦ x.val ∈ T)
+                (A.filter fun x ↦ x.val ∈ ambientDilation T
+                  ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
+              max C₁ 1 * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) →
+            ∃ r : ℕ, (r : ℝ) ≤ C₂ * (n : ℝ) ^ (Exponents.radiusExponent : ℝ) ∧
+              (∀ X ⊆ A.filter (fun x ↦ x.val ∈ T), ∀ Jset : Finset ↥Λ,
+                Disjoint Jset (graphNeighborhood (planeDomainGraph Λ)
+                  (A.filter fun x ↦ x.val ∈ ambientDilation T
+                    ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r)) →
+                ManyBody.regionMutualInformation Ω X Jset ≤
+                  C₂ * ((n : ℝ) ^ 100)⁻¹) ∧
+              ((∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
+                  (⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ : ℝ) +
+                      (n : ℝ) ^ (Exponents.beta : ℝ) <
+                    ((supDist t z : ℤ) : ℝ)) →
+                graphNeighborhood (planeDomainGraph Λ)
+                    (A.filter fun x ↦ x.val ∈ ambientDilation T
+                      ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r) ⊆ A))
+    (htwo : ∀ Λ : Finset (ℤ × ℤ), ∀ A : Finset ↥Λ,
+      0 < (edgeBoundary (planeDomainGraph Λ) A).card →
+      ∃ P : ManyBody.OrderedTwoFamilyPartition A, ∃ n s : Fin P.pieceCount → ℕ,
+        ∃ T : ∀ i, ManyBody.Template Ctpl (n i) (s i),
+          (P.residual.card : ℝ) ≤ C₃ * (edgeBoundary (planeDomainGraph Λ) A).card ∧
+          (∀ i, (P.piece i).Nonempty) ∧
+          (∀ i, P.piece i ⊆ A.filter fun x ↦ x.val ∈ (T i).points) ∧
+          (∀ i, (T i).IsSeparated D₀ (ManyBody.boundaryEndpoints Λ A)) ∧
+          (∀ i, ⌊(n i : ℝ) ^ (1 - (Exponents.geometryEll : ℝ))⌋₊ ≤ s i) ∧
+          (∀ i, uniformAreaLawScale N₁ N₂ C₂ ≤ n i) ∧
+          (∀ i, ∀ t ∈ (T i).points, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
+            2 * (n i : ℝ) ^ (Exponents.beta : ℝ) < ((supDist t z : ℤ) : ℝ)) ∧
+          (∀ i, ∀ t ∈ (T i).points, ∀ x ∈ P.earlierSameFamily i,
+            2 * (n i : ℝ) ^ (Exponents.beta : ℝ) < ((supDist t x.val : ℤ) : ℝ)) ∧
+          ∑ i, ((n i : ℝ) ^ 100)⁻¹ ≤ C₃ * (edgeBoundary (planeDomainGraph Λ) A).card) :
+    ∀ Λ : Finset (ℤ × ℤ), ∀ h : PlaneInteraction Λ q R, (∀ X, (h.term X).IsHermitian) →
+        (∀ X, ‖h.term X‖ ≤ J) → ∀ E₀ : ℝ, ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q),
+      ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
+      groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} → ∀ A : Finset ↥Λ,
+        ManyBody.regionEntropy Ω A ≤ uniformAreaLawConstantOf q C₂ C₃ *
+            (edgeBoundary (planeDomainGraph Λ) A).card := by
+  intro Λ h hh hhJ E₀ Ω hΩ hgap hspan A
+  exact regionEntropy_le_of_collar_amplification_twoFamilies_at hq hΔ h hh hΩ hgap hspan A
+    (fun n s₀ hn ↦ hcol n s₀ hn Λ h hh hhJ E₀ Ω hΩ hgap hspan A)
+    (fun n hn2 hn ↦ hamp n hn2 hn Λ h hh hhJ E₀ Ω hΩ hgap hspan A) (htwo Λ A)
 
 /-- **Theorem 1.1 from Propositions 9.6, 10.2 and 11.2.** If, for every choice of
 Hamiltonian parameters, the sublinear collar bound and the two-family decomposition
@@ -473,6 +492,6 @@ theorem uniformAreaLaw_of_collar_amplification_twoFamilies
   obtain ⟨C₃, hdec⟩ := htwo (uniformAreaLawScale N₁ N₂ C₂)
     (one_le_two.trans (two_le_uniformAreaLawScale N₁ N₂ C₂))
   exact ⟨_, uniformAreaLawConstantOf_nonneg hq C₂ C₃,
-    regionalEntropy_le_of_collar_amplification_twoFamilies_constants hq hΔ hcol hampl hdec⟩
+    regionEntropy_le_of_collar_amplification_twoFamilies_constants hq hΔ hcol hampl hdec⟩
 
 end TNLean.PEPS.AreaLaw

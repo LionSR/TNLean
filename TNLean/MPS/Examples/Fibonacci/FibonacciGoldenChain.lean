@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import TNLean.MPS.Examples.Fibonacci.FibonacciGSymbol
-import TNLean.MPS.MPDO.OperatorCyclicSum
-import TNLean.MPS.MPDO.SiteOperatorKernel
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import TNLean.MPS.Examples.Fibonacci.SiteOperatorKernel
 
 /-!
 # Fibonacci: the golden chain commutes with the topological symmetry
@@ -138,33 +138,33 @@ def fibOneKernelGolden (a' b' a b : Fin 2) : GoldenInt :=
   if a' = a ∧ b' = b ∧ ¬(a = 0 ∧ b = 0) then 1 else 0
 
 private theorem fibTauGolden_row_eq_zero :
-    ∀ a' a l r, l ≠ fibTauRow a' a → fibTauGolden a' a l r = 0 := by
-  have h : ∀ a' a l r, l ≠ fibTauRow a' a → Matrix.of.symm (fibTauGolden a' a) l r = 0 := by
+    ∀ a' a l r, l ≠ fibTauRow a' a → fibTauGolden (a', a) l r = 0 := by
+  have h : ∀ a' a l r, l ≠ fibTauRow a' a → Matrix.of.symm (fibTauGolden (a', a)) l r = 0 := by
     decide
   exact h
 
 private theorem fibTauGolden_row_eq_fibY :
     ∀ a' a b' b, ¬(b' = 0 ∧ b = 0) →
-      fibTauGolden a' a (fibTauRow a' a) (fibTauRow b' b) = fibYGolden a' b' a b := by
+      fibTauGolden (a', a) (fibTauRow a' a) (fibTauRow b' b) = fibYGolden a' b' a b := by
   decide
 
-private theorem fibTauGolden_zero_zero : ∀ l r, fibTauGolden 0 0 l r = 0 := by
-  have h : ∀ l r, Matrix.of.symm (fibTauGolden 0 0) l r = 0 := by decide
+private theorem fibTauGolden_zero_zero : ∀ l r, fibTauGolden (0, 0) l r = 0 := by
+  have h : ∀ l r, Matrix.of.symm (fibTauGolden (0, 0)) l r = 0 := by decide
   exact h
 
 private theorem fibYGolden_zero_zero : ∀ b' b, fibYGolden 0 b' 0 b = 0 := by decide
 
 private theorem fibOneGolden_row_eq_zero :
-    ∀ a' a l r, l ≠ a → fibOneGolden a' a l r = 0 := by
-  have h : ∀ a' a l r, l ≠ a → Matrix.of.symm (fibOneGolden a' a) l r = 0 := by decide
+    ∀ a' a l r, l ≠ a → fibOneGolden (a', a) l r = 0 := by
+  have h : ∀ a' a l r, l ≠ a → Matrix.of.symm (fibOneGolden (a', a)) l r = 0 := by decide
   exact h
 
 private theorem fibOneGolden_eq_kernel :
-    ∀ a b, fibOneGolden a a a b = fibOneKernelGolden a b a b := by
+    ∀ a b, fibOneGolden (a, a) a b = fibOneKernelGolden a b a b := by
   decide
 
-private theorem fibOneGolden_of_ne : ∀ a' a l r, a' ≠ a → fibOneGolden a' a l r = 0 := by
-  have h : ∀ a' a l r, a' ≠ a → Matrix.of.symm (fibOneGolden a' a) l r = 0 := by decide
+private theorem fibOneGolden_of_ne : ∀ a' a l r, a' ≠ a → fibOneGolden (a', a) l r = 0 := by
+  have h : ∀ a' a l r, a' ≠ a → Matrix.of.symm (fibOneGolden (a', a)) l r = 0 := by decide
   exact h
 
 /-- Two products around the ring agree when their factors agree at every site whose two ends

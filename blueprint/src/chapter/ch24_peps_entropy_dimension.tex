@@ -3,7 +3,7 @@
 \begin{lemma}[Entropy bounded by the number of sites]
     \label{thm:area_law_entropy_dimension}
     \leanok
-    \lean{TNLean.Lattice.regionalEntropy_le_card_mul_log}
+    \lean{ManyBody.regionEntropy_le_card_mul_log}
     \uses{def:area_law_ground_entropy}
     In the regional dimension estimate used in the proof of
     \cite[Theorem~1.1]{OpenAI2026AreaLaw}, let $\Lambda\subset\mathbb Z^2$ be
@@ -22,8 +22,8 @@
 \begin{lemma}[Boundary estimate from partition bounds]
     \label{thm:area_law_boundary_assembly}
     \leanok
-    \lean{TNLean.PEPS.AreaLaw.regionalEntropy_le_boundary_of_partition_estimates}
-    \uses{def:area_law_ground_entropy, def:area_law_two_family_partition}
+    \lean{ManyBody.regionEntropy_le_boundary_of_partition_estimates}
+    \uses{def:area_law_ground_entropy,def:area_law_two_family_partition}
     Under the hypotheses of Theorem~\ref{thm:area_law_two_family_entropy},
     suppose also that $q\ge1$, $|D|\le c_D|\partial_\Lambda A|$, and
     $\sum_i\varepsilon_i\le c_E|\partial_\Lambda A|$. Then
@@ -35,7 +35,7 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:area_law_two_family_entropy, thm:area_law_entropy_dimension}
+    \uses{thm:area_law_two_family_entropy,thm:area_law_entropy_dimension}
     Two-family entropy cancellation gives
     $S_\Omega(A)\le S_\Omega(D)+\frac12\sum_i\varepsilon_i$.
     Applying the regional dimension bound to $D$ and substituting the two assumed

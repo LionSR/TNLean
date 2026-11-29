@@ -1,0 +1,30 @@
+# Ceilings on the number of small Lean modules per directory of TNLean, read by
+# scripts/check_small_lean_modules.py.  A small module has at most two public
+# top-level declarations; it is merged into the module of its object.  A
+# directory not listed here has ceiling 0.  The ceilings may only fall: lower
+# them with `python3 scripts/check_small_lean_modules.py --write`, and when a
+# small module moves to another directory, move its ceiling with it.
+Algebra                 1
+MPS                     1
+MPS/AreaLaw             63
+MPS/CanonicalForm       15
+MPS/Examples            4
+MPS/FundamentalTheorem  14
+MPS/MPDO                13
+MPS/MPU                 11
+MPS/Operator            1
+MPS/ParentHamiltonian   12
+MPS/Preparation         11
+MPS/Symmetry            15
+MPS/Tensor              8
+MPS/Transfer            4
+Network                 3
+PEPS/Approximation      16
+PEPS/AreaLaw            38
+PEPS/FundamentalTheorem 7
+PEPS/Graph              1
+PEPS/Injectivity        8
+PEPS/ParentHamiltonian  1
+PEPS/Tensor             1
+QCA                     1
+Tactic                  2

@@ -127,7 +127,7 @@ positive multiplicity matrix gives the principal-block inequality
 Since $(\mu_\gamma)_{q,q}>0$, division by this scalar proves
 Eq.~\ref{eq:cpsv16_topological_projector_recursion_terminal_positivity}.
 This argument is formalized by
-\leanid{MPOTensor.BNTFusionTensorClause.physTraceTransfer_verticalBNTMPO_posSemidef}.
+\leanid{MPOTensor.BNTFusionTensorClause.physTraceTransfer_tensor_posSemidef}.
 It supplies the positivity required for the spectral decomposition at
 lines~1010--1016 of Ref.~\cite{Cirac2016MPDO_arXiv}, but it does not assert
 that the terminal matrices are projections.
@@ -340,7 +340,7 @@ the retained projectors through the adjoint sitewise coisometry gives physical
 projectors. This completes the source decomposition for every chain length
 $L\geq2$.\footnote{Formal declaration:
 \leanid{MPOTensor.physicalTopologicalGibbsDecomposition_of_isRFPViaTS_of_cpsvCanonicalForm}
-in \doclink{TNLean/MPS/MPDO/CPSVTopologicalPhysicalGibbs}. The corresponding
+in \doclink{TNLean/MPS/MPDO/TopologicalForm/TopologicalPhysicalGibbs}. The corresponding
 Blueprint entry is
 \path{thm:mpdo_literal_cpsv_physical_coordinate_gibbs_at_least_two}.}
 The complementary-subspace construction is recorded in

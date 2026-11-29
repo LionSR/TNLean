@@ -80,29 +80,28 @@ nearest-neighbor commuting parent predicate records\footnote{Formal predicate:
         \qquad i,j\in\{0,\ldots,N-1\}.
     \label{eq:cpsv16_nncph_ground_state_scope_formal_commutation}
 \end{align}
-The ground-state predicate additionally records the frustration-free
-ground-vector equations\footnote{Formal predicate:
-\leanid{MPSTensor.IsNNCPHGroundState}.}
+The source additionally lists the frustration-free ground-vector equations
 \begin{align}
     h_i V^{(N)}(A)
         &=0,
         \qquad i\in\{0,\ldots,N-1\}.
     \label{eq:cpsv16_nncph_ground_state_scope_ground_vector}
 \end{align}
-It therefore captures the annihilation clause of
-Theorem~\cpsvref{thm:main-MPS}(iii) of Ref.~\cite{Cirac2016MPDO_arXiv} for the
-canonical projector parent interaction used in the formal development.
+For the canonical projector parent interaction used in the formal development
+these equations hold for every tensor $A$ and every $N$:\footnote{Formal
+declaration: \leanid{MPSTensor.toLp_mpv_mem_zeroSpace_parentRingInteraction}.}
+they are the annihilation clause of
+Theorem~\cpsvref{thm:main-MPS}(iii) of Ref.~\cite{Cirac2016MPDO_arXiv}, and no
+separate predicate records them.
 
 For $N>L$, the source definition of a parent Hamiltonian also requires the
 periodic MPS vectors to span the entire ground-state subspace. The formal
 development names this condition parent-Hamiltonian ground-space
 spanning;\footnote{Formal declaration:
 \leanid{MPSTensor.HasParentHamiltonianGroundSpaceSpanning}.} it is not part of
-the ground-vector condition.\footnote{Formal predicate:
-\leanid{MPSTensor.IsNNCPHGroundState}.} The fixed-chain ground-space condition
+the commutation condition. The fixed-chain ground-space condition
 combines\footnote{Formal predicate: \leanid{MPSTensor.HasNNCPHGroundSpace}.}
-(\ref{eq:cpsv16_nncph_ground_state_scope_formal_commutation}),
-(\ref{eq:cpsv16_nncph_ground_state_scope_ground_vector}), and
+(\ref{eq:cpsv16_nncph_ground_state_scope_formal_commutation}) and
 \begin{align}
     \ker H_2^{(N)}(B)
         &=
@@ -116,9 +115,9 @@ fixed-chain condition over $N>2$. This predicate names a condition rather than
 establishing (\ref{eq:cpsv16_nncph_ground_state_scope_ground_space_spanning})
 for a concrete canonical-form tensor. The separation is formalized
 directly:\footnote{Formal equivalence:
-\leanid{MPSTensor.hasNNCPHGroundSpaces_iff_forall_isNNCPHGroundState_and_groundSpaceSpanning}.}
+\leanid{MPSTensor.hasNNCPHGroundSpaces_iff_forall_isNNCPH_and_groundSpaceSpanning}.}
 the all-chain source condition consists precisely of the all-chain
-ground-vector condition paired with the nearest-neighbor ground-space spanning
+commutation condition paired with the nearest-neighbor ground-space spanning
 clause.
 
 The forward inclusion in
@@ -135,7 +134,7 @@ annihilates every component vector $V^{(N)}(A_j)$, then
 \footnote{Formal declarations:
 \leanid{MPSTensor.bntMPSVectorSpan_le_ker_parentHamiltonian_of_forall_annihilates}
 and
-\leanid{MPSTensor.bntMPSVectorSpan_le_ker_parentHamiltonian_of_forall_frustrationFree}.}
+\leanid{MPSTensor.bntMPSVectorSpan_le_ker_parentHamiltonian_of_forall_mem_zeroSpace}.}
 For a block-diagonal tensor with nonzero weights, the spanning equality reduces
 to the reverse containment via
 (\ref{eq:cpsv16_nncph_ground_state_scope_easy_kernel_inclusion}).\footnote{Formal
@@ -149,7 +148,7 @@ every $N>2$.\footnote{Formal equivalence:
 For the direct sum containing one copy of each distinct BNT basis tensor,
 transfer idempotence of the overall tensor implies the reverse containment. The
 resulting theorem establishes the reverse containment.\footnote{Formal theorem:
-\leanid{MPSTensor.IsBNTCanonicalForm.rfp_hasParentHamiltonianGroundSpaceSpanning_basisDirectSum}.}
+\leanid{MPSTensor.IsLeftCanonicalBNTPresentation.rfp_hasParentHamiltonianGroundSpaceSpanning_basisDirectSum}.}
 
 The commutation clause is also proved for this multiplicity-one direct sum.
 The residual matrix entries form an orthonormal family on the disjoint union
@@ -161,11 +160,11 @@ the common physical isometry identifies this virtual projector with the
 canonical projector onto the direct sum's two-site space. Complementing and
 transporting the resulting three-site relation around the periodic chain
 gives pairwise commutation around the periodic chain.\footnote{Formal theorem:
-\leanid{MPSTensor.IsBNTCanonicalForm.rfp_implies_nncph_basisDirectSum}.}
+\leanid{MPSTensor.IsLeftCanonicalBNTPresentation.rfp_implies_nncph_basisDirectSum}.}
 
 Combining commutation with ground-space spanning gives the all-chain
 ground-space condition.\footnote{Formal theorem:
-\leanid{MPSTensor.IsBNTCanonicalForm.rfp_implies_hasNNCPHGroundSpaces_basisDirectSum}.}
+\leanid{MPSTensor.IsLeftCanonicalBNTPresentation.rfp_implies_hasNNCPHGroundSpaces_basisDirectSum}.}
 This implication assumes only BNT canonical form and transfer idempotence of
 the whole multiplicity-one direct sum; it uses no comparison, crossing,
 repeated-copy, raw-weight, or externally supplied commutation hypothesis.
@@ -258,8 +257,8 @@ relation:
 
 The cyclic three-site restriction transports this commutator to every adjacent
 pair on every chain with $N>2$.\footnote{Formal declarations:
-\leanid{MPSTensor.localTerm_adjacent_twoSite_commute_of_threeSite_zero_one_commute}
-and \leanid{MPSTensor.AppendixBStructuralData.adjacent_twoSite_localTerms_commute}.}
+\leanid{MPSTensor.parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_one_commute}
+and \leanid{MPSTensor.AppendixBStructuralData.adjacent_twoSite_parentRingInteraction_terms_commute}.}
 The resulting nearest-neighbor commutation is verified.\footnote{Formal theorem:
 \leanid{MPSTensor.AppendixBStructuralData.isNNCPH}.}
 
@@ -276,17 +275,15 @@ Constructing the source projectors and identifying their transported actions
 with the hatted maps remains open; this local coefficient-space result is not
 used in the chain commutator proof.
 
-The forward commutation and zero-energy statements are proved for normal
-left-canonical RFP tensors.\footnote{Formal declarations:
-\leanid{MPSTensor.rfp_implies_nncph_of_leftCanonical} and
-\leanid{MPSTensor.rfp_implies_nncph_ground_state_of_leftCanonical}.} For a
+The forward commutation statement is proved for normal
+left-canonical RFP tensors.\footnote{Formal declaration:
+\leanid{MPSTensor.rfp_implies_nncph_of_leftCanonical}.} For a
 CPSV normal tensor, spectral-radius-one normalization supplies a pure
 trace-preserving gauge. Gauge invariance of the physical RFP relation and of
 the canonical parent interactions transports the result
-unconditionally,\footnote{Formal declarations:
-\leanid{MPSTensor.rfp_implies_nncph} and
-\leanid{MPSTensor.rfp_implies_nncph_ground_state}.} proving commutation and
-zero energy for a single CPSV normal tensor without an external axiom.
+unconditionally,\footnote{Formal declaration:
+\leanid{MPSTensor.rfp_implies_nncph}.} proving commutation
+for a single CPSV normal tensor without an external axiom.
 
 For the same tensor, transfer idempotence and normality imply one-site
 injectivity. The injective periodic-chain theorem identifies the kernel of the
@@ -312,19 +309,21 @@ commute with their tensors. Consequently, the periodic nearest-neighbor chain
 space splits as the direct sum of the single-block chain spaces. The
 single-block injective periodic-chain theorem proves ground-space spanning for
 the direct sum.\footnote{Formal theorem:
-\leanid{MPSTensor.IsBNTCanonicalForm.rfp_hasParentHamiltonianGroundSpaceSpanning_basisDirectSum}.}
+\leanid{MPSTensor.IsLeftCanonicalBNTPresentation.rfp_hasParentHamiltonianGroundSpaceSpanning_basisDirectSum}.}
 The independent residual-family bond-projector argument proves
 commutation,\footnote{Formal theorem:
-\leanid{MPSTensor.IsBNTCanonicalForm.rfp_implies_nncph_basisDirectSum}.} and
+\leanid{MPSTensor.IsLeftCanonicalBNTPresentation.rfp_implies_nncph_basisDirectSum}.} and
 their conjunction establishes the full ground-space condition.\footnote{Formal
 theorem:
-\leanid{MPSTensor.IsBNTCanonicalForm.rfp_implies_hasNNCPHGroundSpaces_basisDirectSum}.}
+\leanid{MPSTensor.IsLeftCanonicalBNTPresentation.rfp_implies_hasNNCPHGroundSpaces_basisDirectSum}.}
 This settles the multiplicity-one, distinct-sector forward case, excluding
 repeated copies and arbitrary raw weights.
 
 The reverse theorem for a single normal tensor\footnote{Formal theorem:
-\leanid{MPSTensor.nncph_implies_rfp}.} assumes both the explicit BNT
-relation\footnote{Formal predicate: \leanid{MPSTensor.IsBNT}.} and the all-chain
+\leanid{MPSTensor.nncph_implies_rfp}.} assumes eventual linear independence
+of the matrix product vectors of the spanning family, the last clause of a basis
+of normal tensors,\footnote{Formal predicate: the clause
+\leanid{MPSTensor.IsCPSVBasisOfNormalTensors.eventually_li}.} and the all-chain
 condition.\footnote{Formal predicate: \leanid{MPSTensor.HasNNCPHGroundSpaces}.}
 It also assumes that the represented tensor is normal and left-canonical.
 These hypotheses select a normal representative and fix its normalization, but
@@ -333,7 +332,7 @@ Theorem~\cpsvref{thm:main-MPS} of Ref.~\cite{Cirac2016MPDO_arXiv}.
 
 The reverse implication is also proved for the multiplicity-one, unit-weight
 direct sum of all distinct BNT basis sectors.\footnote{Formal theorem:
-\leanid{MPSTensor.IsBNTCanonicalForm.isTransferIdempotent_basisDirectSum_of_hasNNCPHGroundSpaces}.}
+\leanid{MPSTensor.IsLeftCanonicalBNTPresentation.isTransferIdempotent_basisDirectSum_of_hasNNCPHGroundSpaces}.}
 The proof matches every BNT basis tensor with a distinct normalized loop tensor
 from the finite-degeneracy classification in Ref.~\cite{Cirac2016MPDO_arXiv}.
 The disjoint loop sectors have vanishing mixed transfer maps, and this local
@@ -395,10 +394,10 @@ canonical-form, all-chain ground-space, or eventual-dimension hypothesis.
 
 For a finite sector graph, the ordered-cycle ground-space dimension formula
 holds for every $N\geq2$.\footnote{Formal theorem:
-\leanid{MPSTensor.BeigiSectorGraphData.parentHamiltonianGroundSpaceES_finrank_eq}.}
+\leanid{MPSTensor.BeigiSectorGraphData.groundSpace_hamiltonian_parentRingInteraction_finrank_eq}.}
 Its period-two specialization retains both orientations:\footnote{Formal
 specialization:
-\leanid{MPSTensor.BeigiSectorGraphData.parentHamiltonianGroundSpaceES_finrank_eq_two}.}
+\leanid{MPSTensor.BeigiSectorGraphData.groundSpace_hamiltonian_parentRingInteraction_finrank_eq_two}.}
 when $a\ne b$, the ordered cycles $(a,b)$ and $(b,a)$ are distinct. This
 matches the convention used in Section~III, Equations~(2)--(4), of the
 finite-degeneracy argument cited by Ref.~\cite{Cirac2016MPDO_arXiv}. These
@@ -415,9 +414,9 @@ likewise addresses only $N>2$.
 
 The project adopts the local convention that an $L$-site interaction vanishes
 when $L>N$. Thus $H_2^{(1)}=0$,\footnote{Formal theorem:
-\leanid{MPSTensor.parentHamiltonian_two_one_eq_zero}.} and the length-one ground
+\leanid{MPSTensor.hamiltonian_parentRingInteraction_two_one}.} and the length-one ground
 space is full:\footnote{Formal theorem:
-\leanid{MPSTensor.parentHamiltonianGroundSpaceES_two_one_eq_top}.}
+\leanid{MPSTensor.groundSpace_hamiltonian_parentRingInteraction_two_one_eq_top}.}
 \begin{align}
     \ker H_2^{(1)}
         &=\C^d.
@@ -476,12 +475,12 @@ common product, following the source argument.
 Applied to the sector datum, every parent-ground-space dimension for $N>2$
 equals the loop number whenever these dimensions are eventually
 constant.\footnote{Formal theorem:
-\leanid{MPSTensor.BeigiSectorGraphData.parentHamiltonianGroundSpaceES_finrank_eq_card_loop}.}
+\leanid{MPSTensor.BeigiSectorGraphData.groundSpace_hamiltonian_parentRingInteraction_finrank_eq_card_loop}.}
 Combining this result with
 (\ref{eq:cpsv16_nncph_ground_state_scope_eventual_ground_dimension}) identifies
 the ground-space dimension with the loop count under BNT sector
 data.\footnote{Formal theorem:
-\leanid{MPSTensor.BeigiSectorGraphData.parentHamiltonianGroundSpaceES_finrank_eq_card_loop_of_hasBNTSectorData}.}
+\leanid{MPSTensor.BeigiSectorGraphData.groundSpace_hamiltonian_parentRingInteraction_finrank_eq_card_loop_of_hasBNTSectorData}.}
 This conclusion does not identify the loop states with the original BNT
 representatives.
 
@@ -576,7 +575,7 @@ For every $N\geq2$, the loop product vector belongs to the kernel of the
 length-two periodic parent Hamiltonian.\footnote{Formal theorems:
 \leanid{MPSTensor.BeigiSectorGraphData.loopProductState_mem_ker_parentHamiltonian}
 and
-\leanid{MPSTensor.BeigiSectorGraphData.loopProductState_mem_parentHamiltonianGroundSpaceES}.}
+\leanid{MPSTensor.BeigiSectorGraphData.loopProductState_mem_groundSpace_hamiltonian_parentRingInteraction}.}
 The proof uses the local edge-ground-space condition and its positive-loop
 specialization in the finite-degeneracy construction cited by
 Ref.~\cite{Cirac2016MPDO_arXiv}. The condition $N\geq2$ is the source-defined
@@ -584,11 +583,11 @@ range of the two-site periodic Hamiltonian. No source-defined coincident-edge
 convention extends this statement to $N=1$.\footnote{\ghissue{4400}.}
 
 At every positive length, the loop vectors are nonzero,\footnote{Formal
-theorem: \leanid{MPSTensor.BeigiSectorGraphData.loopProductStateES_ne_zero}.}
+theorem: \leanid{MPSTensor.BeigiSectorGraphData.loopProductState_ne_zero}.}
 distinct loop vectors are orthogonal,\footnote{Formal theorem:
-\leanid{MPSTensor.BeigiSectorGraphData.loopProductStateES_inner_eq_zero_of_ne}.}
+\leanid{MPSTensor.BeigiSectorGraphData.inner_toLp_loopProductState_eq_zero_of_ne}.}
 and hence linearly independent.\footnote{Formal theorem:
-\leanid{MPSTensor.BeigiSectorGraphData.loopProductStateES_linearIndependent}.}
+\leanid{MPSTensor.BeigiSectorGraphData.linearIndependent_toLp_loopProductState}.}
 If the parent-ground-space dimension is eventually constant, membership and
 the loop-count formula give, for every $N>2$,
 \begin{align}
@@ -599,9 +598,9 @@ the loop-count formula give, for every $N>2$,
     \label{eq:cpsv16_nncph_ground_state_scope_loop_ground_space_spanning}
 \end{align}
 \footnote{Formal theorem:
-\leanid{MPSTensor.BeigiSectorGraphData.span_loopProductStateES_eq_parentHamiltonianGroundSpaceES};
+\leanid{MPSTensor.BeigiSectorGraphData.span_toLp_loopProductState_eq_groundSpace};
 under BNT sector data,
-\leanid{MPSTensor.BeigiSectorGraphData.span_loopProductStateES_eq_parentHamiltonianGroundSpaceES_of_hasBNTSectorData}.}
+\leanid{MPSTensor.BeigiSectorGraphData.span_toLp_loopProductState_eq_groundSpace_of_hasBNTSectorData}.}
 These results do not by themselves identify the loop states with the original
 BNT representatives.
 
@@ -677,9 +676,9 @@ distinct BNT basis sectors. In the direct-sum theorem, the comparison with the
 locally orthogonal product-of-pairs loop states is familywise and requires no
 external axiom. The pairwise equivalences are formalized directly for the basis
 direct sum.\footnote{Formal equivalences:
-\leanid{MPSTensor.IsBNTCanonicalForm.isTransferIdempotent_basisDirectSum_iff_hasNNCPHGroundSpaces}
+\leanid{MPSTensor.IsLeftCanonicalBNTPresentation.isTransferIdempotent_basisDirectSum_iff_hasNNCPHGroundSpaces}
 and
-\leanid{MPSTensor.IsBNTCanonicalForm.isPositiveGapBNTZCL_basisDirectSum_iff_hasNNCPHGroundSpaces}.
+\leanid{MPSTensor.IsLeftCanonicalBNTPresentation.isPositiveGapBNTZCL_basisDirectSum_iff_hasNNCPHGroundSpaces}.
 Tracked by \ghissue{2633}.}
 
 The proved reverse implication therefore covers the corrected basis-direct-sum

@@ -2,7 +2,7 @@
     \label{thm:peps_unitary_character_blocks}
     \lean{Representation.exists_unitary_character_matrix_blocks}
     \leanok
-    \uses{thm:peps_unitary_irreducible_blocks, thm:peps_isotypic_projectors}
+    \uses{thm:peps_unitary_irreducible_blocks,thm:peps_isotypic_projectors}
     In the decomposition (\ref{eq:peps_unitary_irreducible_rows}), each
     row has dimension $d_i$, and the character of a row occurs in the
     full representation with multiplicity exactly $m_i$.
@@ -10,6 +10,8 @@
     multiplicities appearing in \cite[Lemma~4.4]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
+    This is~\cite[``Character multiplicities of orthonormal
+        rows'']{QICLean2026Blueprint}.
     Map the basis of one row to another row of the same component.
     The common matrix action makes this a group intertwiner, so those
     rows have the same character. Rows of different components have

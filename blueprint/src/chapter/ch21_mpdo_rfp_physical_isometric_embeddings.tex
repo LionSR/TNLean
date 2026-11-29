@@ -24,26 +24,26 @@
         MPSTensor.isInjective_kraus_isometry,
         MPSTensor.isInjective_of_kraus_mixing_isInjective,
         MPSTensor.isInjective_kraus_isometry_iff,
-        MPSTensor.GaugeEquiv.sum_smul,
+        MPTensor.GaugeEquiv.sum_smul,
         MPOTensor.doubledPhysicalMatrix_isometry,
-        MPOTensor.toMPSTensor_changePhysicalBasis,
-        MPOTensor.transferMap_toMPSTensor_changePhysicalBasis,
-        MPOTensor.isInjective_toMPSTensor_changePhysicalBasis_iff,
-        MPOTensor.isLeftCanonical_toMPSTensor_changePhysicalBasis,
-        MPOTensor.isNormalTensor_toMPSTensor_changePhysicalBasis_iff,
+        MPOTensor.changePhysicalBasis_eq_rotatePhysical,
+        MPOTensor.transferMap_changePhysicalBasis,
+        MPOTensor.isInjective_changePhysicalBasis_iff,
+        MPOTensor.isLeftCanonical_changePhysicalBasis,
+        MPOTensor.isNormalTensor_changePhysicalBasis_iff,
         MPOTensor.IsMPDO.changePhysicalBasis,
         MPOTensor.isMPDO_changePhysicalBasis_iff,
         MPOTensor.IsSAL.changePhysicalBasis_of_isometry,
         MPOTensor.isSAL_changePhysicalBasis_iff,
         MPOTensor.physTraceTransfer_changePhysicalBasis,
-        MPOTensor.gaugeEquiv_toMPSTensor_changePhysicalBasis,
+        MPOTensor.gaugeEquiv_changePhysicalBasis,
         MPOTensor.physicalSliceColumnCoisometry,
         MPOTensor.physicalSliceColumnCoisometry_mul_conjTranspose,
         MPOTensor.physicalSliceColumns_changePhysicalBasis,
         MPOTensor.physicalSliceColumns_mul_conjTranspose_changePhysicalBasis,
         MPOTensor.physicalSupportProj_changePhysicalBasis}
     \leanok
-    \uses{def:mpdo_doubled_physical_matrix, def:injective, def:left_canonical_tensor, def:nt_cpsv, def:gauge_equiv, def:mpdo, def:is_sal}
+    \uses{def:mpdo_doubled_physical_matrix,def:injective,def:left_canonical_tensor,def:nt_cpsv,def:gauge_equiv,def:mpdo,def:is_sal}
     As applied to the normal-block and per-sector constructions in
     \cite[lines~217--246, 1628--1665, 1740--1782]{Cirac2016MPDO_arXiv}, for an
     arbitrary finite family of square matrices, isometric physical mixing

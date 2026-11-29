@@ -111,10 +111,7 @@ $E^\dagger$, so their coefficients are complex conjugated as in
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpo_isometry_support_commute,
-        thm:spt_isometric_interaction_ground_space,
-        thm:spt_sector_bond_gap,thm:spt_isometric_parent_interaction,
-        thm:spt_periodic_hamiltonian_order}
+    \uses{thm:mpo_isometry_support_commute,thm:spt_isometric_interaction_ground_space,thm:spt_sector_bond_gap,thm:spt_isometric_parent_interaction,thm:spt_periodic_hamiltonian_order}
     The interaction $B$ is the isometric extension of zero and is an
     orthogonal projection. Since the original zero Hamiltonian has the
     whole chain as its kernel, the exact kernel relation for commuting
@@ -188,25 +185,28 @@ Every $v\in\mathcal F$ has the orthogonal decomposition
     The last equality is (\ref{eq:mpo_isometry_norm_split}).
 \end{proof}
 
-\begin{lemma}[Combining a norm gap with a complementary energy bound]
+\begin{lemma}[Combining an eigenvalue gap with a complementary energy bound]
     \label{thm:mpo_isometry_abstract_norm}
-    \lean{LinearIsometry.norm_gap_of_intertwines}
+    \lean{LinearIsometry.forall_hasEigenvalue_of_intertwines}
     \leanok
-    Suppose $K,L\geq0$, $\delta\geq0$, and
-    $\delta\|x\|\leq\|Kx\|$ for $x\perp\ker K$.
-    If $c\|y\|^2\leq q_L(y)$ whenever $U^\dagger y=0$, then
-    $\min\{\delta,c\}\|v\|\leq\|Lv\|$ for $v\perp\ker L$.
-    No sign assumption on $c$ is required.
+    Suppose $L$ is self-adjoint, $\delta,c\in\R$, and every eigenvalue
+    of $K$ other than $0$ is at least $\delta$.
+    If $c\|y\|^2\leq q_L(y)$ whenever $U^\dagger y=0$, then every
+    eigenvalue of $L$ other than $0$ is at least $\min\{\delta,c\}$.
+    No positivity of $K$ or $L$ and no sign assumption on $\delta$ or $c$
+    is required.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpo_isometry_abstract_quadratic}
-    For a positive operator, the norm-gap hypothesis with
-    $\delta\geq0$ gives $q_K(x)\geq\delta\|x\|^2$ on the kernel
-    complement. Lemma~\ref{thm:mpo_isometry_abstract_quadratic}
-    and the bound $q_L(v)\leq\|Lv\|\|v\|$ then yield
-    $\min\{\delta,c\}\|v\|^2\leq\|Lv\|\|v\|$.
-    When $v\neq0$, division by $\|v\|$ gives the assertion;
-    for $v=0$ it is immediate.
+    Since $U$ is an isometry and $LU=UK$,
+    $\langle Kx,x'\rangle=\langle LUx,Ux'\rangle$ for all $x,x'$, so $K$
+    is self-adjoint because $L$ is. For a self-adjoint operator, the
+    eigenvalue bound gives $q_K(x)\geq\delta\|x\|^2$ on the kernel
+    complement. Lemma~\ref{thm:mpo_isometry_abstract_quadratic} then yields
+    $\min\{\delta,c\}\|v\|^2\leq q_L(v)$ for $v\perp\ker L$.
+    An eigenvector $v$ of $L$ with eigenvalue $\mu\neq0$ is orthogonal to
+    $\ker L$ and satisfies $q_L(v)=\mu\|v\|^2$, hence
+    $\mu\geq\min\{\delta,c\}$.
 \end{proof}
 
 \subsection{Periodic ground spaces and gap bounds}
@@ -227,8 +227,7 @@ Every $v\in\mathcal F$ has the orthogonal decomposition
     $\psi=0$; a nonzero ground vector is not a hypothesis.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:spt_isometric_interaction_zero_modes,
-        thm:mpo_isometry_inactive_bound,thm:mpo_isometry_abstract_kernel}
+    \uses{thm:spt_isometric_interaction_zero_modes,thm:mpo_isometry_inactive_bound,thm:mpo_isometry_abstract_kernel}
     The tensor power $W_N$ is an isometry, and the periodic
     intertwining identity is $H'_NW_N=W_NH_N$.
     Lemma~\ref{thm:mpo_isometry_inactive_bound} gives the strict
@@ -240,48 +239,28 @@ Every $v\in\mathcal F$ has the orthogonal decomposition
 
 \begin{lemma}[Gap preservation with a unit unused-space penalty]
     \label{thm:mpo_isometry_positive_gap}
-    \lean{MPSTensor.isometricInteractionExtension_quadratic_gap,
-        MPSTensor.isometricInteractionExtension_norm_gap,
-        MPSTensor.isometricInteractionExtension_spectrum_gap}
+    \lean{MPSTensor.isometricInteractionExtension_eigenvalue_gap}
     \leanok
     \uses{def:spt_isometric_interaction_extension}
-    Suppose $E^\dagger E=I$, $h\geq0$, and $N\geq2$.
-    A quadratic-form bound $\delta\|x\|^2\leq
-        \operatorname{Re}\langle H_Nx,x\rangle$ on $(\ker H_N)^\perp$
-    gives
-    \begin{align}
-        \min\{\delta,1\}\|v\|^2
-        \leq\operatorname{Re}\langle H'_Nv,v\rangle
-        \quad (v\perp\ker H'_N).
-        \label{eq:mpo_isometry_quadratic_gap}
-    \end{align}
-    If $\delta\geq0$, a norm gap $\delta\|x\|\leq\|H_Nx\|$
-    on $(\ker H_N)^\perp$ gives
-    $\min\{\delta,1\}\|v\|\leq\|H'_Nv\|$ on $(\ker H'_N)^\perp$.
-    Finally, spectral separation
-    $\operatorname{spec}H_N\subseteq\{0\}\cup[\delta,\infty)$ gives
-    \begin{align}
-        \operatorname{spec}H'_N
-        \subseteq[0,\infty)\cap
-        \bigl(\{0\}\cup[\min\{\delta,1\},\infty)\bigr).
-        \label{eq:mpo_isometry_spectral_gap}
-    \end{align}
-    The quadratic-form and spectral assertions allow arbitrary real
-    $\delta$. None of these assertions requires $0$ to be an eigenvalue.
+    Suppose $E^\dagger E=I$, $h\geq0$, and $N\geq2$, and let $\delta$ be
+    a real number. If every eigenvalue of $H_N$ is $0$ or at least
+    $\delta$, then every eigenvalue of $H'_N$ is $0$ or at least
+    $\min\{\delta,1\}$. Neither assertion requires $0$ to be an
+    eigenvalue.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:spt_isometric_interaction_zero_modes,
-        thm:spt_periodic_hamiltonian_order,thm:mpo_isometry_inactive_bound,
-        thm:mpo_isometry_abstract_quadratic,thm:mpo_isometry_abstract_norm}
-    Positivity of $h$ and $h'$ makes both periodic sums positive.
-    Combining $H'_NW_N=W_NH_N$ with
-    (\ref{eq:mpo_isometry_inactive_energy}) and applying the abstract
-    quadratic-form or norm theorem with $U=W_N$ and $c=1$ gives the first two bounds.
-    For the spectral assertion, finite-dimensional spectral separation
-    first gives the quadratic-form bound on $(\ker H_N)^\perp$;
-    (\ref{eq:mpo_isometry_quadratic_gap}) transfers this bound to $H'_N$,
-    and the converse spectral implication for the positive operator $H'_N$
-    yields the spectral inclusion.
+    \uses{thm:spt_isometric_interaction_zero_modes,thm:spt_periodic_hamiltonian_order,thm:mpo_isometry_inactive_bound,thm:mpo_isometry_abstract_quadratic}
+    Positivity of $h$ and $h'$ makes both periodic sums positive. For a
+    positive matrix, the eigenvalue condition with constant $\delta$ is
+    equivalent to the quadratic-form bound
+    $\delta\|x\|^2\leq\operatorname{Re}\langle H_Nx,x\rangle$ on
+    $(\ker H_N)^\perp$, by expanding $x$ in an eigenbasis. Combining
+    $H'_NW_N=W_NH_N$ with (\ref{eq:mpo_isometry_inactive_energy}) and
+    applying the abstract quadratic-form theorem with $U=W_N$ and $c=1$
+    gives
+    $\min\{\delta,1\}\|v\|^2\leq\operatorname{Re}\langle H'_Nv,v\rangle$
+    for $v\perp\ker H'_N$, which is the eigenvalue condition for $H'_N$
+    with constant $\min\{\delta,1\}$.
 \end{proof}
 
 In particular, a positive bound $\delta$ uniform in $N\geq2$ remains
@@ -351,8 +330,7 @@ These assertions require no symmetry of the endpoint tensors.
     \label{def:mpo_arbitrary_physical_tensor}
     \lean{MPSTensor.MPOSymmetry.arbitraryPhysicalMixedInterpolation}
     \leanok
-    \uses{def:mpo_mixed_endpoint_tensor,def:ldpolar_tensor,
-        def:spt_common_physical_endpoints}
+    \uses{def:mpo_mixed_endpoint_tensor,def:ldpolar_tensor,def:spt_common_physical_endpoints}
     Let $\mathcal B(\gamma)$ be the mixed interpolation of $B_0,B_1$
     from Definition~\ref{def:mpo_mixed_endpoint_tensor}. Define
     \begin{align}
@@ -374,8 +352,7 @@ These assertions require no symmetry of the endpoint tensors.
     $0<\gamma<1$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpo_mixed_interior,thm:mpo_polar_support_injective,
-        thm:spt_common_physical_endpoints}
+    \uses{thm:mpo_mixed_interior,thm:mpo_polar_support_injective,thm:spt_common_physical_endpoints}
     The mixed tensor depends continuously on $\gamma$, and physical
     mixing by the fixed matrix $J$ is continuous. Injectivity of
     $B_0,B_1$ gives interior injectivity of $\mathcal B(\gamma)$.
@@ -392,8 +369,7 @@ These assertions require no symmetry of the endpoint tensors.
         MPSTensor.MPOSymmetry.mpv_arbitraryPhysicalMixedInterpolation_zero,
         MPSTensor.MPOSymmetry.mpv_arbitraryPhysicalMixedInterpolation_one}
     \leanok
-    \uses{def:mpo_arbitrary_physical_tensor,def:mpo_mixed_first_endpoint,
-        def:mpo_mixed_endpoint_swap}
+    \uses{def:mpo_arbitrary_physical_tensor,def:mpo_mixed_first_endpoint,def:mpo_mixed_endpoint_swap}
     Extending a square-alphabet tensor by zero into its diagonal
     physical sector is exactly physical mixing by $I_p$.
     In particular, the auxiliary small-bond tensors
@@ -410,9 +386,7 @@ These assertions require no symmetry of the endpoint tensors.
     The equality at $p$ requires injectivity only of $A_p$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:spt_common_physical_polar_endpoints,
-        thm:ldpolar_tensor_decomposition,
-        thm:mpo_mixed_periodic_line_continuity}
+    \uses{thm:spt_common_physical_polar_endpoints,thm:ldpolar_tensor_decomposition,thm:mpo_mixed_periodic_line_continuity}
     The coordinate inclusion agrees with the original tensor on its
     sector and vanishes elsewhere. The identities
     $E_pF_p=JI_p$ and $A_p=F_pB_p$ give
@@ -440,48 +414,16 @@ original bond-$D_p$ tensors.
 
 \subsection{The continuous positive interaction}
 
-\begin{lemma}[Coordinate representation of a periodic interaction]
-    \label{thm:mpo_periodic_interaction_coordinates}
-    \lean{MPSTensor.periodicInteractionHamiltonianES_eq_toEuclideanLin_sum_embedLocalOperator,
-        MPSTensor.periodicInteractionHamiltonianES_eq_toEuclideanLin_interactionHamiltonian}
-    \leanok
-    \uses{thm:parent_interaction_sum_on_site_symmetry}
-    For any local matrix $a$ on $(\C^d)^{\otimes R}$, with $R\leq N$,
-    its action on a cyclic window agrees with the operator defined by applying $a$
-    to that window and fixing the exterior configuration. Their periodic
-    sums therefore agree. In particular, for $R=2$ and $N\geq2$,
-    the sum of the Euclidean local operators is the operator with
-    configuration-basis matrix $\sum_{i=0}^{N-1}a_i$.
-    No positivity or projection assumption on $a$ is needed.
-\end{lemma}
-\begin{proof}\leanok
-    For a configuration $\sigma$, let $\sigma|_i$ be its ordered
-    cyclic window and let $\sigma[i\leftarrow\tau]$ replace that
-    window by $\tau$. Both local operators have the coefficient formula
-    \begin{align}
-        (a_iv)_\sigma
-        =\sum_{\tau\in\{0,\ldots,d-1\}^{R}}
-        a_{\sigma|_i,\tau}\,v_{\sigma[i\leftarrow\tau]}.
-        \label{eq:mpo_periodic_matrix_action}
-    \end{align}
-    The cyclic window and its complement partition the sites, so their
-    coordinate permutation extracts and replaces precisely these indices;
-    summing (\ref{eq:mpo_periodic_matrix_action}) over the cyclic origins
-    gives the periodic identity.
-\end{proof}
-
 \begin{definition}[Enlarged mixed local interaction]
     \label{def:mpo_arbitrary_physical_interaction}
-    \lean{MPSTensor.MPOSymmetry.mixedEndpointInteractionMatrix,
-        MPSTensor.MPOSymmetry.toEuclideanLin_mixedEndpointInteractionMatrix,
-        MPSTensor.MPOSymmetry.arbitraryPhysicalMixedInteraction}
+    \lean{MPSTensor.MPOSymmetry.arbitraryPhysicalMixedInteraction}
     \leanok
-    \uses{def:mpo_mixed_extended_support,def:mpo_arbitrary_physical_tensor,
-        def:spt_isometric_interaction_extension}
+    \uses{def:mpo_mixed_extended_support,def:mpo_arbitrary_physical_tensor,def:spt_isometric_interaction_extension}
     For any square-alphabet tensors $C_0,C_1$, let
-    $h_{C_0,C_1}(\gamma)$ be the configuration-basis matrix of
+    $h_{C_0,C_1}(\gamma)$ be the matrix of
     $I-\Pi_{\mathcal S'_\gamma}$ for their extended mixed two-site
-    support. It represents exactly that Euclidean operator. Set
+    support, the extended local interaction of
+    Definition~\ref{def:mpo_mixed_extended_support}. Set
     $h_\gamma=h_{B_0,B_1}(\gamma)$, $T=J\otimes J$, and define
     \begin{align}
         \widetilde h_\gamma
@@ -495,24 +437,17 @@ original bond-$D_p$ tensors.
 
 \begin{lemma}[Positivity and continuity through the endpoints]
     \label{thm:mpo_arbitrary_interaction_continuity}
-    \lean{MPSTensor.MPOSymmetry.mixedEndpointInteractionMatrix_posSemidef,
-        MPSTensor.MPOSymmetry.continuous_mixedEndpointInteractionMatrix,
-        MPSTensor.MPOSymmetry.arbitraryPhysicalMixedInteraction_posSemidef,
+    \lean{MPSTensor.MPOSymmetry.arbitraryPhysicalMixedInteraction_posSemidef,
         MPSTensor.MPOSymmetry.continuous_arbitraryPhysicalMixedInteraction}
     \leanok
     \uses{def:mpo_arbitrary_physical_interaction,def:injective}
-    For arbitrary $C_0,C_1$ and real $\gamma$,
-    $h_{C_0,C_1}(\gamma)\geq0$; for arbitrary $A_0,A_1$,
+    For arbitrary $A_0,A_1$ and real $\gamma$,
     $\widetilde h_\gamma\geq0$.
-    If $D_0,D_1>0$ and $C_0,C_1$ are injective, then
-    $h_{C_0,C_1}(\gamma)$ is continuous on $\R$.
-    Thus, if $D_0,D_1>0$ and $A_0,A_1$ are one-site injective,
+    If $D_0,D_1>0$ and $A_0,A_1$ are one-site injective, then
     $\widetilde h_\gamma$ is continuous on $\R$, including at $0$ and $1$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpo_mixed_endpoint_projector_comparison,
-        thm:mpo_mixed_support_continuity,thm:mpo_polar_support_injective,
-        thm:mpo_isometry_inactive_bound}
+    \uses{thm:mpo_mixed_endpoint_projector_comparison,thm:mpo_mixed_support_continuity,thm:mpo_polar_support_injective,thm:mpo_isometry_inactive_bound}
     The complement of an orthogonal projection is positive.
     Passing to matrix coordinates preserves positivity and continuity
     in finite dimension. Under the stated injectivity hypotheses,
@@ -561,11 +496,7 @@ original bond-$D_p$ tensors.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpo_polar_support_injective,
-        thm:mpo_mixed_periodic_line_continuity,
-        thm:mpo_periodic_interaction_coordinates,
-        thm:mpo_arbitrary_interaction_continuity,
-        thm:mpo_isometry_positive_kernel}
+    \uses{thm:mpo_polar_support_injective,thm:mpo_mixed_periodic_line_continuity,thm:mpo_arbitrary_interaction_continuity,thm:mpo_isometry_positive_kernel}
     The support-coordinate theorem gives the nonzero periodic vector
     of $\mathcal B(\gamma)$ and its exact ground line.
     The coordinate identity identifies its Euclidean Hamiltonian with
@@ -583,28 +514,28 @@ original bond-$D_p$ tensors.
     \uses{def:mpo_arbitrary_physical_interaction,def:injective}
     If $D_0,D_1>0$ and $A_0,A_1$ are one-site injective, there is a
     constant $0<\varepsilon\leq1$, depending only on these tensors,
-    such that for every $\gamma\in[0,1]$, every $N\geq2$, and every
-    $v\perp\ker\widetilde H_{\gamma,N}$,
+    such that for every $\gamma\in[0,1]$ and every $N\geq2$, zero is an
+    eigenvalue of $\widetilde H_{\gamma,N}$ and
     \begin{align}
-        \varepsilon\|v\|\leq\|\widetilde H_{\gamma,N}v\|.
+        \text{every other eigenvalue of }\widetilde H_{\gamma,N}
+        \text{ is at least }\varepsilon.
         \label{eq:mpo_arbitrary_uniform_gap}
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpo_polar_support_injective,
-        thm:mpo_mixed_uniform_periodic_path_gap,
-        thm:mpo_periodic_interaction_coordinates,
-        thm:mpo_arbitrary_interaction_continuity,
-        thm:mpo_isometry_positive_gap}
+    \uses{thm:mpo_polar_support_injective,thm:mpo_mixed_uniform_periodic_path_gap,thm:mpo_arbitrary_interaction_continuity,thm:mpo_isometry_positive_gap,thm:mpo_arbitrary_periodic_ground_line}
     For the derived injective tensors $B_0,B_1$, which have square physical
     alphabets, the uniform mixed-path gap theorem gives $\delta>0$,
     independent of $\gamma\in[0,1]$ and $N\geq2$, with
     $\delta\|x\|\leq\|H_{\gamma,N}x\|$ on the
     kernel complement. The coordinate identity transfers precisely
     this bound to the matrix Hamiltonian. Each $h_\gamma$ is positive,
-    so Lemma~\ref{thm:mpo_isometry_positive_gap} applies to the fixed
-    inclusion $J$ and gives (\ref{eq:mpo_arbitrary_uniform_gap}) with
-    $\varepsilon=\min\{\delta,1\}>0$. Both constants are obtained
+    so this norm bound says that every eigenvalue of $H_{\gamma,N}$ is $0$
+    or at least $\delta$, and Lemma~\ref{thm:mpo_isometry_positive_gap}
+    applies to the fixed inclusion $J$. It gives
+    (\ref{eq:mpo_arbitrary_uniform_gap}) with
+    $\varepsilon=\min\{\delta,1\}>0$, and zero is an eigenvalue because
+    the kernel of $\widetilde H_{\gamma,N}$ is a line. Both constants are obtained
     from the endpoint tensors; a support-path gap is not an assumption.
 \end{proof}
 

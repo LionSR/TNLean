@@ -30,9 +30,9 @@ A term on this region acts on the entire graph.
 \begin{lemma}[Ground space with a full-region condition]%
     \label{thm:peps_parent_full_region_span}
     \lean{TNLean.PEPS.regionParentGroundSpace_eq_span_of_full_region,
-        TNLean.PEPS.ker_regionParentHamiltonian_eq_span_of_full_region,
+        TNLean.PEPS.ker_hamiltonian_ofPlace_eq_span_of_full_region,
         TNLean.PEPS.finrank_regionParentGroundSpace_eq_one_of_full_region,
-        TNLean.PEPS.ker_regionLocalTerm_univ_canonical}
+        TNLean.PEPS.ker_place_univ_canonical}
     \leanok
     \uses{def:peps_region_parent_hamiltonian}
     If a collection of regions contains the entire vertex set,
@@ -43,9 +43,7 @@ A term on this region acts on the entire graph.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_full_region_range,
-        thm:peps_region_parent_frustration_free,
-        thm:peps_region_parent_common_kernel}
+    \uses{thm:peps_full_region_range,thm:peps_region_parent_frustration_free,thm:peps_region_parent_common_kernel}
     The full-region condition forces a vector to belong to
     $\operatorname{span}\{\psi\}$. Conversely, every regional
     condition is satisfied by $\psi$ and hence by its span;
@@ -57,19 +55,18 @@ A term on this region acts on the entire graph.
     \label{thm:peps_region_projector_unit_gap}
     \lean{TNLean.PEPS.canonicalRegionParentInteraction_isIdempotentElem,
         TNLean.PEPS.canonicalRegionParentInteraction_apply_eq_self,
-        TNLean.PEPS.canonicalRegionParentInteraction_unit_norm_gap,
+        TNLean.PEPS.canonicalRegionParentInteraction_eigenvalue_gap_one,
         TNLean.PEPS.canonicalRegionParentInteraction_spectrum_subset,
-        TNLean.PEPS.regionLocalTerm_canonical_isIdempotentElem,
-        TNLean.PEPS.regionLocalTerm_canonical_isSymmetricProjection,
-        TNLean.PEPS.regionLocalTerm_canonical_unit_norm_gap}
+        TNLean.PEPS.place_canonical_isIdempotentElem,
+        TNLean.PEPS.place_canonical_isSymmetricProjection,
+        TNLean.PEPS.place_canonical_eigenvalue_gap_one}
     \leanok
-    \uses{thm:peps_canonical_region_interaction,
-        def:peps_region_parent_hamiltonian}
+    \uses{thm:peps_canonical_region_interaction,def:peps_region_parent_hamiltonian}
     The canonical interaction $P_R$ and its extension
     $\widetilde P_R$ are orthogonal projections. Their spectra
     contain only zero and one. On the orthogonal complement of
     either kernel the corresponding projector is the identity,
-    and hence has unit norm gap.
+    and hence every eigenvalue is zero or at least one.
 \end{lemma}
 
 \begin{proof}\leanok

@@ -95,7 +95,7 @@ representation on the virtual legs. The general-group primal symmetry is discuss
 below.\footnote{Source traceability:
     \path{Papers/2011.12127/TN-Review-main.tex}, lines 2451--2465,
     equation \texttt{eq:app:tcode-rep-primal}. Formal declarations in
-    \path{TNLean/PEPS/Examples/ToricCodePrimal.lean}:
+    \path{TNLean/PEPS/Examples/ToricCode/ToricCodePrimal.lean}:
     \leanid{TNLean.PEPS.toricCodePrimalVirtualRep_generator},
     \leanid{TNLean.PEPS.toricCodePrimalMatrix_conjTranspose_mul_self},
     and \leanid{TNLean.PEPS.isGIsometric_toricCodePrimalTensor}.}
@@ -421,7 +421,7 @@ the coefficient matrix across any partition by
 $C\mapsto F_R C F_{R^c}^{\mathsf T}$, so its rank cannot increase.
 Recovery in both directions therefore preserves the Schmidt
 rank.\footnote{Result:
-    \leanid{TNLean.PEPS.IsGInjective.rank_physicalCutMatrix_torusGClosure_sum}.}
+    \leanid{TNLean.PEPS.IsGInjective.rank_cutMatrix_torusGClosure_sum}.}
 This is the local deformation argument required in
 \cite[Corollary~6.10]{Schuch2010PEPS}; it does not yet supply the
 source's boundary-rank formula on arbitrary contractible regions.

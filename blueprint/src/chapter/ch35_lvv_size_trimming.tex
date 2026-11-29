@@ -187,6 +187,8 @@ a function of the Hamiltonian, the gap parameter and the input set.
     $(x_i,x_{i+1})\in R_i$ at every index.
 \end{lemma}
 \begin{proof}\leanok
+    This is~\cite[``Sequences with prescribed successive
+        relations'']{QICLean2026Blueprint}.
     Choose for each $i$ a map $g_i:X_i\to X_{i+1}$ satisfying
     $(x,g_i(x))\in R_i$ for every $x\in X_i$.
     Recursively define $x_{i+1}=g_i(x_i)$ from the prescribed initial value.
@@ -453,8 +455,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
         TNLean.MPS.AreaLaw.RationalLeftOpenMPSRepresentationOfHeight.coefficientCode_height,
         TNLean.MPS.AreaLaw.RationalLeftOpenMPSRepresentationOfHeight.coefficientCode_bitCount}
     \leanok
-    \uses{lem:lvv_contracted_coordinate_height,lem:lvv_rational_contraction_correct,
-        def:lvv_rational_coordinate_storage}
+    \uses{lem:lvv_contracted_coordinate_height,lem:lvv_rational_contraction_correct,def:lvv_rational_coordinate_storage}
     Rational real and imaginary coordinates are uniquely determined by
     their complex value. Consequently the actual fractions returned by
     sequential contraction of height-$H$, bond-$b$ tensor data on $k$
@@ -648,7 +649,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
 \begin{lemma}[Expansion of a two-site operator into product operators]
     \label{lem:lvv_two_site_product_expansion}
     \lean{TNLean.MPS.AreaLaw.twoSiteMatrixUnitFactors,
-        TNLean.MPS.AreaLaw.rectKronecker_twoSiteMatrixUnitFactors,
+        TNLean.MPS.AreaLaw.piKronecker_twoSiteMatrixUnitFactors_apply,
         TNLean.MPS.AreaLaw.twoSiteConfig,
         TNLean.MPS.AreaLaw.supported_apply_eq_twoSiteConfig,
         TNLean.MPS.AreaLaw.supported_eq_sum_twoSiteMatrixUnitFactors,
@@ -888,8 +889,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:lvv_common_rational_denominator,
-        lem:lvv_weighted_transfer_intermediate_bounds}
+    \uses{lem:lvv_common_rational_denominator,lem:lvv_weighted_transfer_intermediate_bounds}
     The caps and actual local entries form a finite family of at most
     $P$ complex parameters. Clear their denominators together, and
     use the entry norm bound $2H$ in
@@ -1019,8 +1019,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
     denominator times the maximum of one and the displayed norm bound.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:lvv_capped_weighted_overlap_bounds,
-        lem:lvv_rational_accumulation_bounds}
+    \uses{lem:lvv_capped_weighted_overlap_bounds,lem:lvv_rational_accumulation_bounds}
     Matrix-unit factors have entries zero or one, so their denominators
     divide $M$ and their norms are at most $C$. The capped overlap
     bound gives denominator $M^{3n+2}$ and norm at most $C^2Q^n$.
@@ -1050,8 +1049,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
     sum. The exponent is independent of the prefix length $a$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:lvv_local_energy_common_input_denominator,
-        lem:lvv_local_energy_partial_sum_bounds}
+    \uses{lem:lvv_local_energy_common_input_denominator,lem:lvv_local_energy_partial_sum_bounds}
     Coordinate height at most $H$ gives entry norm at most $2H$.
     Use the one common denominator for all terms and the bounds of
     Lemma~\ref{lem:lvv_local_energy_partial_sum_bounds} with $C=2H$.
@@ -1239,6 +1237,57 @@ a function of the Hamiltonian, the gap parameter and the input set.
     and stored row updates identifies the recorded computation with
     the existing counted contraction. Its value and list length
     follow from that contraction's correctness and arithmetic count.
+\end{proof}
+
+\begin{lemma}[Height of the complete coefficient record]
+    \label{lem:lvv_recorded_coefficient_max_height}
+    \lean{TNLean.MPS.AreaLaw.RationalContractionTrace.coefficient_maxHeight_le}
+    \leanok
+    Consider an open-chain tensor with $n$ sites, physical dimension $q$,
+    and bond bound $D$. Fix a physical configuration and rational tensor
+    parameters whose complex values have common Gaussian-integer
+    denominator $M>0$ and norms at most $C>0$, where $M,C$ are natural
+    numbers. Suppose that each reduced rational coordinate of the scalar
+    cap has height at most $H$. With
+    \[
+        S=\max\{H,MC,(MDC)^n\},
+    \]
+    every operand and result in the recorded coefficient contraction has
+    height at most $2S^4$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:lvv_weighted_transfer_intermediate_bounds,lem:lvv_contraction_intermediate_bounds,lem:lvv_recorded_complex_operation_heights,lem:lvv_recorded_coefficient_contraction}
+    Zero padding preserves the denominator and norm bounds. The initial
+    basis row has denominator and norm bound one. After $t$ sites the
+    stored row has denominator $M^t$ and entry norms at most $(DC)^t$.
+    In the next row update, every scalar-product prefix has denominator
+    $M^{t+1}$ and norm at most $a(DC)^t C$ after $a\le D$ summands.
+    These bounds control the coordinates entering each multiplication and
+    prefix addition, giving height at most $2S^4$ throughout the row
+    updates. The final row coordinates have height at most $(MDC)^n$.
+    Multiplication by the cap satisfies the same bound, including for
+    the empty chain.
+\end{proof}
+
+\begin{lemma}[Schoolbook charge of the complete coefficient record]
+    \label{lem:lvv_recorded_coefficient_schoolbook_charge}
+    \lean{TNLean.MPS.AreaLaw.RationalContractionTrace.coefficient_schoolbookCharge_le}
+    \leanok
+    Suppose instead that every reduced rational coordinate of the cap
+    and of the tensor parameters has height at most $2^h$, where $h$ is
+    a natural number. Put $b=2hnqD^2$ and $k=(b+D+h+1)(n+1)$.
+    The complete coefficient record has schoolbook charge at most
+    \[
+        8(8nD^2+6)(4k+3)^2.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:lvv_rational_tensor_storage,lem:lvv_common_rational_denominator,lem:lvv_recorded_coefficient_max_height,lem:lvv_recorded_coefficient_contraction,lem:lvv_recorded_arithmetic_schoolbook_charge_bound}
+    Take a common parameter denominator $M\le 2^b$ and the complex norm
+    bound $C=2^{h+1}$. Since $D\le 2^D$, the height lemma applies with
+    $S\le 2^k$, giving operation height at most $2^{4k+1}$.
+    Apply the schoolbook charge bound to the $8nD^2+6$ operations,
+    including the final cap.
 \end{proof}
 
 \begin{definition}[Binary length of a rational coordinate]
@@ -1481,10 +1530,9 @@ a function of the Hamiltonian, the gap parameter and the input set.
 
 \begin{definition}[The size-trimming selection]
     \label{def:lvv_size_trimming_selection}
-    \lean{TNLean.MPS.AreaLaw.ChainHamiltonian.sizeTrimmingSelection}
+    \lean{ManyBody.ChainInteraction.sizeTrimmingSelection}
     \leanok
-    \uses{def:chain_model,def:chain_constant_bond,def:chain_boundary_trace_norm_net,
-        def:lvv_finite_boundary_selection,def:chain_gluing_hamiltonian_parts}
+    \uses{def:chain_model,def:chain_constant_bond,def:chain_boundary_trace_norm_net,def:lvv_finite_boundary_selection,def:chain_gluing_hamiltonian_parts}
     Let $q\ge2$. Fix a range-one chain Hamiltonian $H=\sum_Xh_X$, a number
     $\Delta>0$, a natural cut position $k$, with left blocks intersected with
     the chain, and a finite set $S$ of left-block vectors. Use
@@ -1514,10 +1562,10 @@ a function of the Hamiltonian, the gap parameter and the input set.
 
 \begin{lemma}[The size-trimming selection is viable before the ground state]
     \label{thm:lvv_size_trimmed_family}
-    \lean{TNLean.MPS.AreaLaw.ChainHamiltonian.sizeTrimmingSelection_subset_span,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.norm_le_one_of_mem_sizeTrimmingSelection,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.card_sizeTrimmingSelection_le,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.isViable_sizeTrimmingSelection}
+    \lean{ManyBody.ChainInteraction.sizeTrimmingSelection_subset_span,
+        ManyBody.ChainInteraction.norm_le_one_of_mem_sizeTrimmingSelection,
+        ManyBody.ChainInteraction.card_sizeTrimmingSelection_le,
+        ManyBody.ChainInteraction.isViable_sizeTrimmingSelection}
     \leanok
     \uses{def:lvv_size_trimming_selection,def:lvv_viable_set,def:lvv_viable_mps}
     Let $L\ge1$ and $q\ge2$, and let $H$ have positive semidefinite terms of
@@ -1550,9 +1598,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
     the printed quantitative AKLV dependence remains separate.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:chain_gluing_hamiltonian_decomposition,thm:chain_boundary_trace_norm_net,
-        thm:lvv_finite_boundary_selection,thm:lvv_uniform_leading_bounds_library_bond,
-        thm:chain_gluing_left_extension,thm:lvv_left_columns_right_extension}
+    \uses{thm:chain_gluing_hamiltonian_decomposition,thm:chain_boundary_trace_norm_net,thm:lvv_finite_boundary_selection,thm:lvv_uniform_leading_bounds_library_bond,thm:chain_gluing_left_extension,thm:lvv_left_columns_right_extension}
     The decomposition $H=H_L+B$ of the left and boundary parts has the stated
     supports and $\|B\|\le2L$. Each net $N_m$ has at most $K$ points, so
     \begin{align}
@@ -1602,7 +1648,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
         TNLean.MPS.AreaLaw.exists_boundarySupportedVectorDensityCompression,
         TNLean.MPS.AreaLaw.isometricDensityExpansion_trace_and_energy,
         TNLean.MPS.AreaLaw.l2_opNorm_isometricCompression_le,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.leftObjective_norm_bounds,
+        ManyBody.ChainInteraction.leftObjective_norm_bounds,
         TNLean.MPS.AreaLaw.isometricDensityExpansion_eigenvector_coordinates,
         TNLean.MPS.AreaLaw.isometricDensityExpansion_eigenresidual_norm,
         TNLean.MPS.AreaLaw.exists_boundarySupportedDensity_eigenvector_coordinates,
@@ -1976,7 +2022,6 @@ a function of the Hamiltonian, the gap parameter and the input set.
         TNLean.MPS.AreaLaw.compressedSDPInputBitSizeBound,
         TNLean.MPS.AreaLaw.compressedSDPInputRationalCoordinateCount_le_bitSizeBound,
         TNLean.MPS.AreaLaw.coordinateMapRationalCoordinateCount_le_compressedSDPInputBitSizeBound,
-        TNLean.MPS.AreaLaw.card_leftBlock,
         TNLean.MPS.AreaLaw.card_cutLeft,
         TNLean.MPS.AreaLaw.cutLeft_coordinateMapRationalCoordinateCount_le_compressedSDPInputBitSizeBound,
         TNLean.MPS.AreaLaw.twoPow_mul_le_cutLeft_compressedSDPInputBitSizeBound,
@@ -2221,22 +2266,22 @@ a function of the Hamiltonian, the gap parameter and the input set.
         TNLean.MPS.AreaLaw.fullyApproxSDP_scaled_errors_of_order_bounds,
         TNLean.MPS.AreaLaw.fullyApproxSDP_errors_fit_lvv_margin_of_order_bounds,
         TNLean.MPS.AreaLaw.chain_fullyApproxSDP_errors_fit_lvv_margin_of_support_bounds,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_viable_vector_of_compressed_boundary_solution_with_slack,
+        ManyBody.ChainInteraction.exists_viable_vector_of_compressed_boundary_solution_with_slack,
         TNLean.MPS.AreaLaw.lvvFiniteDensityMesh,
         TNLean.MPS.AreaLaw.lvvFiniteDensityMesh_pos,
         TNLean.MPS.AreaLaw.lvvFiniteDensityMesh_fits,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_finite_density_search_viable_vector,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_coordinate_finite_density_search_viable_vector,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_canonical_coordinate_finite_density_search_viable_vector,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_viable_vector_of_all_spectral_approx_sdp_certificate,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_viable_vector_of_approx_sdp_error_budget,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_viable_vector_of_approx_sdp_error_budget_with_trace_slack,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_viable_vector_of_rational_search_result,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_viable_vector_of_canonical_rational_search,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_viable_vector_of_rational_fixed_data_sdp_certificate,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_viable_vector_of_uniformly_approx_sdp_certificate,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_viable_vector_of_uniform_approx_sdp_feasible,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_boundary_coordinates_with_uniform_approx_sdp_soundness,
+        ManyBody.ChainInteraction.exists_finite_density_search_viable_vector,
+        ManyBody.ChainInteraction.exists_coordinate_finite_density_search_viable_vector,
+        ManyBody.ChainInteraction.exists_canonical_coordinate_finite_density_search_viable_vector,
+        ManyBody.ChainInteraction.exists_viable_vector_of_all_spectral_approx_sdp_certificate,
+        ManyBody.ChainInteraction.exists_viable_vector_of_approx_sdp_error_budget,
+        ManyBody.ChainInteraction.exists_viable_vector_of_approx_sdp_error_budget_with_trace_slack,
+        ManyBody.ChainInteraction.exists_viable_vector_of_rational_search_result,
+        ManyBody.ChainInteraction.exists_viable_vector_of_canonical_rational_search,
+        ManyBody.ChainInteraction.exists_viable_vector_of_rational_fixed_data_sdp_certificate,
+        ManyBody.ChainInteraction.exists_viable_vector_of_uniformly_approx_sdp_certificate,
+        ManyBody.ChainInteraction.exists_viable_vector_of_uniform_approx_sdp_feasible,
+        ManyBody.ChainInteraction.exists_boundary_coordinates_with_uniform_approx_sdp_soundness,
         TNLean.MPS.AreaLaw.exists_boundary_coordinates_with_zero_error_sdp_certificate}
     \leanok
     Let $S$ be the retained finite family on the left block and let $m$ be
@@ -2778,64 +2823,63 @@ a function of the Hamiltonian, the gap parameter and the input set.
         TNLean.MPS.AreaLaw.exists_leading_eigenvector_chain_with_objective_slack,
         TNLean.MPS.AreaLaw.leading_eigenvector_bounds_chain_with_objective_slack,
         TNLean.MPS.AreaLaw.nearby_unit_vector_energy_and_overlap_bounds,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.nearby_unit_vector_energy_and_overlap_bounds,
+        ManyBody.ChainInteraction.nearby_unit_vector_energy_and_overlap_bounds,
         TNLean.MPS.AreaLaw.norm_glued_vectors_sub_eq,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.one_sub_energyExcess_div_gap_le_maxEigenvalue,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.twentyThree_div_twentyFour_le_maxEigenvalue,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.re_inner_le_one_sub_eigenvalue_of_orthogonal,
-        TNLean.MPS.AreaLaw.leading_residual_div_separation_le,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.norm_orthogonal_component_le_shifted_residual,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.norm_orthogonal_component_le_leading_residual,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.exists_phase_sq_distance_le_leading_residual,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.exists_phase_sq_distance_le_twelve_div_eleven_residual,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.exists_phase_distance_le_of_residual_le,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.exists_nearby_unit_eigenvector_of_residual_le,
+        Matrix.PosSemidef.one_sub_energyExcess_div_gap_le_maxEigenvalue,
+        Matrix.PosSemidef.twentyThree_div_twentyFour_le_maxEigenvalue,
+        Matrix.PosSemidef.re_inner_le_one_sub_eigenvalue_of_orthogonal,
+        Matrix.PosSemidef.norm_orthogonal_component_le_shifted_residual,
+        Matrix.PosSemidef.norm_orthogonal_component_le_leading_residual,
+        Matrix.PosSemidef.exists_phase_sq_distance_le_leading_residual,
+        Matrix.PosSemidef.exists_phase_sq_distance_le_twelve_div_eleven_residual,
+        Matrix.PosSemidef.exists_phase_distance_le_of_residual_le,
+        Matrix.PosSemidef.exists_nearby_unit_eigenvector_of_residual_le,
         TNLean.MPS.AreaLaw.residual_precision_of_lvv_vector_tolerance,
         TNLean.MPS.AreaLaw.Matrix.PosSemidef.exists_nearby_unit_eigenvector_of_lvv_residual,
-        TNLean.MPS.AreaLaw.exists_basisVector_sq_overlap_ge_inv,
-        TNLean.MPS.AreaLaw.Matrix.toEuclideanLin_pow_apply,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.norm_toEuclideanLin_apply_le_of_trace_eq_one,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.eigenvalue_le_one_of_trace_eq_one,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.norm_toEuclideanLin_apply_le_one_sub_eigenvalue_of_orthogonal,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.norm_toEuclideanLin_apply_le_one_div_twentyFour_of_orthogonal,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.norm_iterate_toEuclideanLin_le_one_div_twentyFour_pow_of_orthogonal,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.inv_eigenvalue_scaled_action,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.inv_eigenvalue_scaled_power,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.exists_phase_normalized_inv_eigenvalue_scaled_power,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.exists_basisVector_phase_normalized_scaled_power,
-        TNLean.MPS.AreaLaw.norm_sub_inner_smul_le_of_norm_eq_one,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.exists_basisVector_scaled_power_sq_distance_le,
-        TNLean.MPS.AreaLaw.scaledPower_error_le_of_ceil_iterationCount,
+        exists_basisVector_sq_overlap_ge_inv,
+        Matrix.toEuclideanLin_pow_apply,
+        Matrix.PosSemidef.norm_toEuclideanLin_apply_le_of_trace_eq_one,
+        Matrix.PosSemidef.eigenvalue_le_one_of_trace_eq_one,
+        Matrix.PosSemidef.norm_toEuclideanLin_apply_le_one_sub_eigenvalue_of_orthogonal,
+        Matrix.PosSemidef.norm_toEuclideanLin_apply_le_one_div_twentyFour_of_orthogonal,
+        Matrix.PosSemidef.norm_iterate_toEuclideanLin_le_one_div_twentyFour_pow_of_orthogonal,
+        Matrix.PosSemidef.inv_eigenvalue_scaled_action,
+        Matrix.PosSemidef.inv_eigenvalue_scaled_power,
+        Matrix.PosSemidef.exists_phase_normalized_inv_eigenvalue_scaled_power,
+        Matrix.PosSemidef.exists_basisVector_phase_normalized_scaled_power,
+        norm_sub_inner_smul_le_of_norm_eq_one,
+        Matrix.PosSemidef.exists_basisVector_scaled_power_sq_distance_le,
+        scaledPower_error_le_of_ceil_iterationCount,
         TNLean.MPS.AreaLaw.lvvPower_iterationCount_lt,
         TNLean.MPS.AreaLaw.lvvPower_totalIterationCount_lt,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.exists_basisVector_scaled_power_distance_le,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.norm_eigenresidual_le_two_mul_distance,
-        TNLean.MPS.AreaLaw.Matrix.PosSemidef.exists_basisVector_scaled_power_of_residual_certificate,
+        Matrix.PosSemidef.exists_basisVector_scaled_power_distance_le,
+        Matrix.PosSemidef.norm_eigenresidual_le_two_mul_distance,
+        Matrix.PosSemidef.exists_basisVector_scaled_power_of_residual_certificate,
         TNLean.MPS.AreaLaw.gluedVector_smul,
         TNLean.MPS.AreaLaw.gluedVector_phase_invariants,
         TNLean.MPS.AreaLaw.maxEigenvalue_lower_bound_of_gluing_with_objective_slack,
         TNLean.MPS.AreaLaw.maxEigenvalue_lower_bound_chain_with_objective_slack,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.nearby_glued_vector_bounds,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.nearby_glued_vector_viable_bounds,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.leading_bounds_of_approximate_boundary_solution,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_leading_vector_of_approximate_compressed_boundary_solution,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.nearby_glued_vector_viable_of_density_and_vector_precision,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.nearby_glued_vector_viable_of_phase_distance,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.nearby_glued_vector_viable_of_density_and_vector_residual,
+        ManyBody.ChainInteraction.nearby_glued_vector_bounds,
+        ManyBody.ChainInteraction.nearby_glued_vector_viable_bounds,
+        ManyBody.ChainInteraction.leading_bounds_of_approximate_boundary_solution,
+        ManyBody.ChainInteraction.exists_leading_vector_of_approximate_compressed_boundary_solution,
+        ManyBody.ChainInteraction.nearby_glued_vector_viable_of_density_and_vector_precision,
+        ManyBody.ChainInteraction.nearby_glued_vector_viable_of_phase_distance,
+        ManyBody.ChainInteraction.nearby_glued_vector_viable_of_density_and_vector_residual,
         TNLean.MPS.AreaLaw.density_and_vector_precision_of_separate_bounds,
         TNLean.MPS.AreaLaw.density_and_rationalization_overlap_budget,
         TNLean.MPS.AreaLaw.canonical_search_rationalization_overlap_budget,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_rationalViableMPSData_of_compressed_boundary_solution_with_slack,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_rationalCoordinateData_of_compressed_boundary_solution_with_slack,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_rationalViableMPSData_of_approx_sdp_error_budget_with_trace_slack,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_rationalCoordinateData_of_approx_sdp_error_budget_with_trace_slack,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_rationalViableMPSData_of_rational_search_result,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_rationalCoordinateData_of_rational_search_result,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_rationalViableMPSData_of_canonical_rational_search,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_rationalCoordinateData_of_canonical_rational_search,
+        ManyBody.ChainInteraction.exists_rationalViableMPSData_of_compressed_boundary_solution_with_slack,
+        ManyBody.ChainInteraction.exists_rationalCoordinateData_of_compressed_boundary_solution_with_slack,
+        ManyBody.ChainInteraction.exists_rationalViableMPSData_of_approx_sdp_error_budget_with_trace_slack,
+        ManyBody.ChainInteraction.exists_rationalCoordinateData_of_approx_sdp_error_budget_with_trace_slack,
+        ManyBody.ChainInteraction.exists_rationalViableMPSData_of_rational_search_result,
+        ManyBody.ChainInteraction.exists_rationalCoordinateData_of_rational_search_result,
+        ManyBody.ChainInteraction.exists_rationalViableMPSData_of_canonical_rational_search,
+        ManyBody.ChainInteraction.exists_rationalCoordinateData_of_canonical_rational_search,
         TNLean.MPS.AreaLaw.exists_rationalSpanViableMPSData_of_leadingCoordinates,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_viable_vector_of_approximate_density_and_eigenresidual,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.exists_rationalViableMPSData_of_approximate_density}
+        ManyBody.ChainInteraction.exists_viable_vector_of_approximate_density_and_eigenresidual,
+        ManyBody.ChainInteraction.exists_rationalViableMPSData_of_approximate_density}
     \leanok
     In the leading-vector lemma, suppose that the left-energy objective of
     the density matrix exceeds that of the comparison state by at most
@@ -3091,7 +3135,7 @@ a function of the Hamiltonian, the gap parameter and the input set.
 
 \begin{lemma}[Polynomial size of the size-trimming selection]
     \label{thm:lvv_size_trimmed_family_polynomial}
-    \lean{TNLean.MPS.AreaLaw.ChainHamiltonian.card_sizeTrimmingSelection_le_polynomial}
+    \lean{ManyBody.ChainInteraction.card_sizeTrimmingSelection_le_polynomial}
     \leanok
     \uses{def:lvv_size_trimming_selection}
     Let $L\ge1$ and $q\ge2$. In the setting of
@@ -3118,17 +3162,15 @@ a function of the Hamiltonian, the gap parameter and the input set.
 
 \begin{lemma}[Size trimming with any admissible nets and solver]
     \label{thm:lvv_size_trimming_selection_with}
-    \lean{TNLean.MPS.AreaLaw.ChainHamiltonian.sizeTrimmingSelectionWith,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.IsAdmissibleNet,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.IsAdmissibleSolver,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.sizeTrimmingSelectionWith_subset_span,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.card_sizeTrimmingSelectionWith_le,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.card_sizeTrimmingSelectionWith_le_polynomial,
-        TNLean.MPS.AreaLaw.ChainHamiltonian.isViable_sizeTrimmingSelectionWith}
+    \lean{ManyBody.ChainInteraction.sizeTrimmingSelectionWith,
+        ManyBody.ChainInteraction.IsAdmissibleNet,
+        ManyBody.ChainInteraction.IsAdmissibleSolver,
+        ManyBody.ChainInteraction.sizeTrimmingSelectionWith_subset_span,
+        ManyBody.ChainInteraction.card_sizeTrimmingSelectionWith_le,
+        ManyBody.ChainInteraction.card_sizeTrimmingSelectionWith_le_polynomial,
+        ManyBody.ChainInteraction.isViable_sizeTrimmingSelectionWith}
     \leanok
-    \uses{def:lvv_size_trimming_selection, def:lvv_boundary_program_solution,
-        thm:lvv_uniform_leading_bounds_library_bond,
-        thm:chain_boundary_net_polynomial_bound}
+    \uses{def:lvv_size_trimming_selection,def:lvv_boundary_program_solution,thm:lvv_uniform_leading_bounds_library_bond,thm:chain_boundary_net_polynomial_bound}
     In the setting of Definition~\ref{def:lvv_size_trimming_selection}, let a
     finite set $N_m$ of boundary matrices be given for every bond dimension
     $m\le D$, and an assignment of vectors to boundary points for every $m$.

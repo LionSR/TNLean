@@ -10,11 +10,10 @@ a definition of phase or exclude conversion of compatible coherent seeds.
 
 \begin{lemma}[Matrix elements outside the support]
     \label{thm:ldp_offsupport_matrix_elements}
-    \lean{QuantumCircuit.apply_eq_zero_of_mem_supportedOperators,
+    \lean{ManyBody.apply_eq_zero_of_mem_supportedOperators,
         QuantumCircuit.productVector_single,
-        QuantumCircuit.expect_single,
         QuantumCircuit.mul_apply_eq_mul_of_mem_supportedOperators,
-        QuantumCircuit.expect_smul_single_add_of_offDiag_zero}
+        Matrix.star_dotProduct_mulVec_smul_single_add_of_apply_eq_zero}
     \leanok
     \uses{def:qc_local_circuit}
     Let $A$ act on $S$. If configurations $\sigma,\tau$ differ at a site
@@ -34,11 +33,11 @@ a definition of phase or exclude conversion of compatible coherent seeds.
 
 \begin{lemma}[Stability of connected correlations]
     \label{thm:ldp_covariance_stability}
-    \lean{QuantumCircuit.expect_eq_inner,
-        QuantumCircuit.norm_expect_le_one,
-        QuantumCircuit.norm_expect_sub_le,
-        QuantumCircuit.expect_smul_state,
-        QuantumCircuit.norm_covariance_sub_le}
+    \lean{Matrix.star_dotProduct_mulVec_eq_inner,
+        Matrix.norm_star_dotProduct_mulVec_le_one,
+        Matrix.norm_star_dotProduct_mulVec_sub_le,
+        Matrix.star_smul_dotProduct_mulVec_smul,
+        Matrix.norm_covariance_sub_le}
     \leanok
     For unit vectors $\psi,\phi$ and unitary observables $A,B$, let
     $\operatorname{Cov}_\psi(A,B)=
@@ -66,17 +65,16 @@ a definition of phase or exclude conversion of compatible coherent seeds.
 
 \begin{lemma}[Separated correlations in a weighted GHZ vector]
     \label{thm:ldp_weighted_ghz_covariance}
-    \lean{QuantumCircuit.ghzState_two_eq,
-        QuantumCircuit.zero_config_ne_one,
+    \lean{QuantumCircuit.ghzState_eq_sum,
         QuantumCircuit.norm_ghzState_two,
-        QuantumCircuit.norm_ghzState_two_sq,
-        QuantumCircuit.ghzState_smul_two,
-        QuantumCircuit.expect_ghzState_two_diagonal,
-        QuantumCircuit.expect_ghzState_two,
+        QuantumCircuit.norm_ghzState_sq,
+        QuantumCircuit.ghzState_smul,
+        QuantumCircuit.dotProduct_ghzState_diagonal_mulVec,
+        QuantumCircuit.dotProduct_ghzState_mulVec_of_mem_supportedOperators,
         QuantumCircuit.covariance_ghzState_two,
         QuantumCircuit.norm_covariance_ghzState_two_le,
         QuantumCircuit.norm_covariance_mulVec_ghzState_two_le,
-        QuantumCircuit.diagonal_comp_eval_mem_supportedOperators}
+        ManyBody.diagonal_mem_supportedOperators}
     \leanok
     Let $|a|^2+|b|^2=1$, $N\ge1$, and
     $\chi=a|0^N\rangle+b|1^N\rangle$.
@@ -144,7 +142,7 @@ a definition of phase or exclude conversion of compatible coherent seeds.
         MPSTensor.groundSpace_repeatedBlockTensor_eq_ghzTensor,
         MPSTensor.parentInteraction_repeatedBlockTensor_eq_ghzTensor,
         MPSTensor.chainGroundSpace_repeatedBlockTensor_eq_ghzTensor,
-        MPSTensor.parentHamiltonian_repeatedBlockTensor_eq_ghzTensor}
+        MPSTensor.parentRingInteraction_repeatedBlockTensor_eq_ghzTensor}
     \leanok
     Define
     \begin{align}
@@ -175,10 +173,10 @@ a definition of phase or exclude conversion of compatible coherent seeds.
     \lean{MPSPreparation.ghz_sector_weight_infidelity_lower_bound,
         MPSTensor.repeatedBlockTensor_infidelity_lower_bound,
         MPSTensor.length_le_of_repeatedBlockTensor_infidelity_lt,
-        QuantumCircuit.isSeparatedBy_of_val_bounds,
-        QuantumCircuit.IsSeparatedBy.symm,
-        QuantumCircuit.IsSeparatedBy.notMem_neighbourhood,
-        QuantumCircuit.exists_separated_singletons_notMem_neighbourhood}
+        ManyBody.isGraphSeparated_cycleGraph_of_val_bounds,
+        ManyBody.IsGraphSeparated.symm,
+        ManyBody.IsGraphSeparated.notMem_graphNeighborhood,
+        ManyBody.exists_isGraphSeparated_cycleGraph_singletons_notMem}
     \leanok
     \uses{def:qc_local_circuit}
     For the normalized periodic vectors
@@ -194,8 +192,7 @@ a definition of phase or exclude conversion of compatible coherent seeds.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_weighted_ghz_covariance,thm:ldp_covariance_stability,
-        lem:ldp_error_triangle}
+    \uses{thm:ldp_weighted_ghz_covariance,thm:ldp_covariance_stability,lem:ldp_error_triangle}
     For the sites $i=0$, $j=2T+2$ and $k=T+1$, the radius-$T$ backward
     cones of $i,j$ are disjoint, and neither contains $k$, including around
     the periodic boundary. The Pauli observables $Z_i,Z_j$ therefore have

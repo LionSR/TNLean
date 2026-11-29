@@ -22,14 +22,14 @@ transfer maps \cite{gap:mswc24_block_form_mixed_overlap}.
 
 \begin{lemma}[Decay of mixed transfer maps]
     \label{lem:ldp_mixed_transfer_decay}
-    \lean{MPSTensor.mixedMapLM_blockTensor_apply,
+    \lean{MPSTensor.mixedMapLM_block_apply,
         MPSTensor.conjTranspose_physicalMatrix_mul_physicalMatrix_apply,
         MPSTensor.exists_norm_mixedMapLM_pow_apply_le,
-        MPSTensor.exists_norm_gram_blockTensor_mixed_le,
+        MPSTensor.exists_norm_gram_block_mixed_le,
         MPSTensor.exists_norm_mpvOverlap_le_of_mixedMapLM,
         MPSTensor.exp_neg_div_correlationLength_le_one}
     \leanok
-    \uses{def:correlation_length, thm:ldp_positive_part_rate}
+    \uses{def:correlation_length,thm:ldp_positive_part_rate}
     Let $X$ and $Y$ be tensors with $d$ physical indices and bond dimensions
     $D_1,D_2\geq1$, with mixed transfer map
     $\E_{XY}(Z)=\sum_iX^iZ(Y^i)^\dagger$ on $D_1\times D_2$ matrices, and let
@@ -79,23 +79,20 @@ transfer maps \cite{gap:mswc24_block_form_mixed_overlap}.
     \lean{Matrix.l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one,
         MPSTensor.conjTranspose_mul_sum_of_isometry,
         MPSTensor.sum_mul_conjTranspose_mul_sum_of_isometry,
-        Matrix.conjTranspose_tensorPower,
-        Matrix.sum_star_tensorPower_mulVec_mul,
-        Matrix.sum_norm_sq_tensorPower_mulVec_le,
-        Matrix.tensorPower_one, Matrix.tensorPower_zero,
+        Matrix.sum_star_piKronecker_mulVec_mul,
+        Matrix.sum_norm_sq_piKronecker_mulVec_le,
+        Matrix.piKronecker_eq_zero_iff,
         MPSTensor.conjTranspose_coordEmbedding,
         MPSTensor.transpose_kronecker_apply_eq_mul_single_mul,
         MPSTensor.exists_norm_gram_sum_sub_le,
         Matrix.norm_polarPos_sub_le_sqrt,
         MPSTensor.exists_abs_sum_norm_sq_sum_mpv_sub_le,
-        MPSTensor.sum_star_tensorPower_polarIso_mulVec_mul_mpv,
+        MPSTensor.sum_star_piKronecker_polarIso_mulVec_mul_mpv,
         MPSTensor.inv_mul_norm_le_norm_of_sum_norm_sq_le_one,
         norm_prod_range_sub_pow_le_of_forall_norm_pow_le,
         MPSTensor.exists_norm_mpvOverlap_sub_trace_pow_le}
     \leanok
-    \uses{lem:ldp_mixed_transfer_decay, thm:ldp_positive_part_rate, thm:ldp_sqrt_holder,
-        thm:ldp_approximation_error_normal, lem:ldp_positive_part_overlap,
-        thm:overlap_trace_rect}
+    \uses{lem:ldp_mixed_transfer_decay,thm:ldp_positive_part_rate,thm:ldp_sqrt_holder,thm:ldp_approximation_error_normal,lem:ldp_positive_part_overlap,thm:overlap_trace_rect}
     Let $A_1,\dots,A_b$ be tensors with $d$ physical indices and bond dimensions $D_j$,
     normal in the gauge (\ref{eq:ldp_normal_gauge}) with positive definite fixed points
     $\rho_j$ of trace one, with $\mathcal B_j$ the blocked map of $A_j$ on $q$ sites. Let
@@ -151,7 +148,9 @@ transfer maps \cite{gap:mswc24_block_form_mixed_overlap}.
 \end{lemma}
 \begin{proof}
     \leanok
-    Part~(1) is $\lVert L\rVert^2=\lVert L^\dagger L\rVert$. Part~(2) is
+    \uses{lem:mpdo_tensor_power_laws}
+    Part~(1) is $\lVert L\rVert^2=\lVert L^\dagger L\rVert$. By
+    Lemma~\ref{lem:mpdo_tensor_power_laws}, part~(2) follows from
     $\bigl(W^{\otimes M}\bigr)^\dagger W'^{\otimes M}=(W^\dagger W')^{\otimes M}$,
     together with $\Id-\Pi\geq0$ for the Hermitian idempotent
     $\Pi=(W^\dagger W)^{\otimes M}$. Part~(3) is a computation of entries. For part~(4),
@@ -180,13 +179,12 @@ transfer maps \cite{gap:mswc24_block_form_mixed_overlap}.
 \begin{lemma}[Positive part for overlapping blocks]
     \label{lem:ldp_overlapping_positive_part}
     \lean{MPSTensor.blockSumGramLimit, MPSTensor.blockSumPosLimit,
-        MPSTensor.physicalMatrix_blockTensor_blockSum_one,
-        MPSTensor.gram_blockTensor_blockSum,
-        MPSTensor.exists_norm_gram_blockTensor_blockSum_sub_le,
-        MPSTensor.exists_norm_polarPos_blockTensor_blockSum_sub_le}
+        MPSTensor.physicalMatrix_block_blockSum_one,
+        MPSTensor.gram_block_blockSum,
+        MPSTensor.exists_norm_gram_block_blockSum_sub_le,
+        MPSTensor.exists_norm_polarPos_block_blockSum_sub_le}
     \leanok
-    \uses{lem:ldp_shared_overlap_estimates, lem:ldp_mixed_transfer_decay,
-        thm:ldp_positive_part_rate, thm:ldp_sqrt_lipschitz, thm:ldp_polar_uniqueness}
+    \uses{lem:ldp_shared_overlap_estimates,lem:ldp_mixed_transfer_decay,thm:ldp_positive_part_rate,thm:ldp_sqrt_lipschitz,thm:ldp_polar_uniqueness}
     Let $A^i=\bigoplus_{j=1}^b\mu_jA_j^i$ be the direct sum with weights $\mu_j\in\C$ of
     blocks $A_j$ of bond dimensions $D_j$, each placed on its own bond coordinates by an
     isometry $E_j$, and put $K_j=E_j\otimes E_j$. Let every $A_j$ be normal in the
@@ -257,9 +255,7 @@ transfer maps \cite{gap:mswc24_block_form_mixed_overlap}.
         MPSTensor.exists_norm_mpvOverlap_polarPosTensor_blockSum_sub_one_le,
         MPSTensor.exists_abs_norm_mpvState_blockSum_sq_sub_le}
     \leanok
-    \uses{lem:ldp_overlapping_positive_part, lem:ldp_shared_overlap_estimates,
-        lem:ldp_mixed_transfer_decay, def:ldp_non_normal_fixed_point, def:prep_fixed_point_tensor,
-        lem:ldp_positive_part_overlap, thm:ldp_approximation_error_normal}
+    \uses{lem:ldp_overlapping_positive_part,lem:ldp_shared_overlap_estimates,lem:ldp_mixed_transfer_decay,def:ldp_non_normal_fixed_point,def:prep_fixed_point_tensor,lem:ldp_positive_part_overlap,thm:ldp_approximation_error_normal}
     \begin{enumerate}
         \item For an isometry $E$ placing the bond coordinates of a block and a
               positive semidefinite $\sigma$, the pair of $\sigma$ placed along $E$ on
@@ -313,9 +309,7 @@ transfer maps \cite{gap:mswc24_block_form_mixed_overlap}.
         MPSTensor.exists_norm_mpvOverlap_sub_pow_le_of_norm_sub_blockSumPosLimit_le,
         MPSTensor.exists_abs_norm_mpvState_blockSum_weight_sq_sub_le}
     \leanok
-    \uses{lem:ldp_overlapping_overlaps, lem:ldp_overlapping_positive_part,
-        lem:ldp_shared_overlap_estimates, lem:ldp_positive_part_overlap, lem:ldp_mixed_transfer_decay,
-        thm:ldp_approximation_error_normal}
+    \uses{lem:ldp_overlapping_overlaps,lem:ldp_overlapping_positive_part,lem:ldp_shared_overlap_estimates,lem:ldp_positive_part_overlap,lem:ldp_mixed_transfer_decay,thm:ldp_approximation_error_normal}
     \begin{enumerate}
         \item For blocks placed as in Lemma~\ref{lem:ldp_overlapping_positive_part},
               positive semidefinite $\rho_k$ and reals $t_k\geq0$, the mixed transfer map
@@ -361,8 +355,7 @@ transfer maps \cite{gap:mswc24_block_form_mixed_overlap}.
     \lean{MPSTensor.exists_approximationError_le_overlappingBlockSum,
         MPSTensor.exists_approximationError_le_mul_overlappingBlockSum}
     \leanok
-    \uses{def:ldp_non_normal_fixed_point, thm:ldp_approximation_error_complex_weights,
-        def:correlation_length}
+    \uses{def:ldp_non_normal_fixed_point,thm:ldp_approximation_error_complex_weights,def:correlation_length}
     Let $A^i=\bigoplus_{j=1}^bA_j^i$ with $b\geq1$ be the direct sum with weights one
     of normal blocks $A_j$ in the gauge (\ref{eq:ldp_normal_gauge}), with positive
     definite fixed points $\rho_j$ of trace one, each placed on its own bond
@@ -404,8 +397,7 @@ transfer maps \cite{gap:mswc24_block_form_mixed_overlap}.
     \lean{MPSTensor.exists_approximationError_le_overlappingBlockSum_weight,
         MPSTensor.exists_approximationError_le_mul_overlappingBlockSum_weight}
     \leanok
-    \uses{def:ldp_non_normal_fixed_point, thm:ldp_approximation_error_complex_weights,
-        def:correlation_length}
+    \uses{def:ldp_non_normal_fixed_point,thm:ldp_approximation_error_complex_weights,def:correlation_length}
     Let $A^i=\bigoplus_{j=1}^bw_jA_j^i$ be the direct sum with real weights
     $w_j\geq0$, not all zero, of normal blocks $A_j$ in the gauge
     (\ref{eq:ldp_normal_gauge}), with positive definite fixed points $\rho_j$ of trace one,

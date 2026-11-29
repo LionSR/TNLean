@@ -2,8 +2,7 @@
 
 \begin{definition}[Fixed point of a basis of normal tensors]
     \label{def:ldp_non_normal_fixed_point}
-    \uses{def:bnt, def:sector_weight_data, def:prep_fixed_point_tensor,
-        thm:ldpolar_tensor_decomposition, def:correlation_length}
+    \uses{def:bnt_cpsv,def:sector_weight_data,def:prep_fixed_point_tensor,thm:ldpolar_tensor_decomposition,def:correlation_length}
     Let $A^i=\bigoplus_{j=1}^b\operatorname{diag}(\mu_{j,1},\dots,\mu_{j,m_j})
         \otimes A_j^i$ with normal $A_j$, each in the gauge
     (\ref{eq:ldp_normal_gauge}), forming a basis of normal tensors, and put
@@ -60,8 +59,7 @@
         MPSTensor.SectorDecomposition.canonicalFixedPointState,
         MPSTensor.embedPair}
     \leanok
-    \uses{def:ldp_non_normal_fixed_point, def:sector_weight_data,
-        def:prep_pair_product_state}
+    \uses{def:ldp_non_normal_fixed_point,def:sector_weight_data,def:prep_pair_product_state}
     Let $A$ be given by a sector decomposition with blocks $A_1,\dots,A_b$ of
     bond dimensions $D_j$, multiplicities $m_j$ and coefficients $\mu_{j,k}$,
     whose flattened direct sum $\bigoplus_{(j,k)}\mu_{j,k}A_j$ is the tensor of
@@ -84,10 +82,9 @@
     \lean{MPSTensor.bntWeight, MPSTensor.ghzAmplitude,
         MPSTensor.sum_norm_sq_pos_of_ne_zero, MPSTensor.ghzAmplitude_norm_sq,
         MPSTensor.nonNormalFixedPointState, MPSTensor.nonNormalApproxState,
-        MPSTensor.pairIsometry, Matrix.tensorPower}
+        MPSTensor.pairIsometry}
     \leanok
-    \uses{def:ldp_non_normal_fixed_point, thm:ldpolar_tensor_decomposition,
-        def:qc_ghz_state}
+    \uses{def:ldp_non_normal_fixed_point,thm:ldpolar_tensor_decomposition,def:qc_ghz_state,def:mpdo_sitewise_physical_matrix}
     Let $\omega_1,\dots,\omega_b\in\mathbb C^D\otimes\mathbb C^D$ be any vectors,
     $\alpha\in\mathbb C^b$ any coefficients, and $M\ge0$. The state
     $\ket{\Omega'}=\sum_j\alpha_j\bigotimes_{k=1}^M\ket{\omega_j}_{R_kL_{k+1}}$ is
@@ -102,7 +99,8 @@
     Let $W\colon\mathbb C^b\to\mathbb C^D\otimes\mathbb C^D$,
     $\ket{j}\mapsto\ket{\omega_j}$, be the map whose $j$-th column is $\omega_j$,
     let $X^{\otimes M}$ denote the $M$-fold tensor power of a matrix $X$, with entries
-    $(X^{\otimes M})_{p,s}=\prod_{k=1}^M X_{p_k,s_k}$, and put
+    $(X^{\otimes M})_{p,s}=\prod_{k=1}^M X_{p_k,s_k}$ as in
+    Definition~\ref{def:mpdo_sitewise_physical_matrix}, and put
     $\ket{\chi_M}=\sum_j\alpha_j\ket{j}^{\otimes M}\in(\mathbb C^b)^{\otimes M}$.
     For $\omega_j$ given by the embedded pair state of each normal block $A_j$,
     $\alpha=\alpha^{(N)}$, and $N=qM$, this specializes to
@@ -117,7 +115,8 @@
         MPSTensor.SectorDecomposition.copyCoord_ne_of_ne,
         MPSTensor.SectorDecomposition.toTensor_copyCoord,
         MPSTensor.pairProductState_embedPair,
-        MPSTensor.mpv_toTensorFromBlocks_fixedPointTensor}
+        MPSTensor.mpv_toTensorFromBlocks_fixedPointTensor,
+        MPSTensor.diagGram_overlappingBlockDiag}
     \leanok
     \uses{def:ldp_sector_fixed_point_state}
     In Definition~\ref{def:ldp_sector_fixed_point_state}, let each $\sigma_j$ be
@@ -132,17 +131,25 @@
     $N=qM$ and $\ket{\Omega_j}$ formed from the unembedded pair. The
     orthogonality is asserted after \cite[eq.~(S7)]{Malz2024Preparation},
     where the reason given is that the blocks form a basis of normal tensors;
-    here it follows from the placement of the pairs alone. As recorded in
-    \cite{gap:mswc24_ghz_form_local_orthogonality}, identifying
-    these pairs with the fixed points of the positive parts of the blocked
-    tensor is not proved here and can fail when a block has multiplicity
-    greater than one.
+    here it follows from the placement of the pairs alone. For the actual
+    stationary matrices of left-canonical normal blocks, this orthogonality
+    is proved in Lemma~\ref{thm:ldp_canonical_block_pair_isometry}, and the
+    corrected one-copy GHZ state is treated in
+    Lemma~\ref{thm:ldp_corrected_canonical_ghz}. As recorded in
+    \cite{gap:mswc24_ghz_form_local_orthogonality,gap:mswc24_block_form_mixed_overlap},
+    the finite positive part of the combined blocked tensor need not be
+    block diagonal even when every multiplicity is one. For example, the
+    normal blocks $A_1=(1,0)$ and $A_2=(3/5,4/5)$ have active Gram matrix
+    $G_q=\begin{pmatrix}1&s_q\\s_q&1\end{pmatrix}$ with
+    $s_q=(3/5)^q>0$ at every finite blocking length $q\geq1$.
+    The limiting positive part and the corrected coefficients must be
+    distinguished from the finite block form and the coefficients printed
+    in (S7).
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:ldp_pair_disjoint_orthogonal, thm:prep_pair_norm,
-        thm:prep_mpv_fixed_point_tensor, thm:mpv_decomposition}
+    \uses{thm:ldp_pair_disjoint_orthogonal,thm:prep_pair_norm,thm:prep_mpv_fixed_point_tensor,thm:mpv_decomposition}
     Copies of distinct blocks occupy distinct bond coordinates, so the right
     legs of $\omega_j$ and $\omega_{j'}$ with $j\neq j'$ are supported on
     disjoint sets and the pairs are orthogonal by
@@ -155,15 +162,14 @@
 
 \begin{lemma}[GHZ form of the fixed-point state]
     \label{thm:ldp_ghz_form}
-    \lean{MPSTensor.isIsometry_pairIsometry, Matrix.IsIsometry.tensorPower,
-        MPSTensor.nonNormalFixedPointState_eq_tensorPower_mulVec_ghzState,
+    \lean{MPSTensor.isIsometry_pairIsometry,
+        MPSTensor.nonNormalFixedPointState_eq_piKronecker_mulVec_ghzState,
         MPSTensor.nonNormalFixedPointState_norm_sq,
         MPSTensor.SectorDecomposition.isIsometry_pairIsometry_embeddedFixedPointPair,
-        MPSTensor.SectorDecomposition.canonicalFixedPointState_eq_tensorPower_mulVec_ghzState,
+        MPSTensor.SectorDecomposition.canonicalFixedPointState_eq_piKronecker_mulVec_ghzState,
         MPSTensor.SectorDecomposition.canonicalFixedPointState_norm_sq}
     \leanok
-    \uses{def:ldp_sector_fixed_point_state, def:ldp_pair_family_fixed_point,
-        thm:ldp_local_orthogonality}
+    \uses{def:ldp_sector_fixed_point_state,def:ldp_pair_family_fixed_point,thm:ldp_local_orthogonality}
     With $W$, $X^{\otimes M}$ and $\chi_M$ as in
     Definition~\ref{def:ldp_pair_family_fixed_point}, formed with
     $\alpha=\alpha^{(N)}$ and the pairs of
@@ -180,7 +186,7 @@
 
 \begin{proof}
     \leanok
-    \uses{thm:prep_pair_product_norm, thm:ldp_local_orthogonality}
+    \uses{thm:prep_pair_product_norm,thm:ldp_local_orthogonality}
     The pairs of Definition~\ref{def:ldp_sector_fixed_point_state} are
     orthonormal by Lemma~\ref{thm:ldp_local_orthogonality}. The $(j,j')$ entry of $W^\dagger W$ is $\braket{\omega_j}{\omega_{j'}}$, and the
     entries of $(W^{\otimes M})^\dagger W^{\otimes M}$ factor over the sites,
@@ -224,7 +230,7 @@
 
 \begin{lemma}[Approximation error, general case]
     \label{thm:ldp_approximation_error_general}
-    \uses{def:ldp_non_normal_fixed_point, def:correlation_length}
+    \uses{def:ldp_non_normal_fixed_point,def:correlation_length}
     \notready
     With the notation of Definition~\ref{def:ldp_non_normal_fixed_point},
     including the approximating state $\widetilde\phi_N$ defined there,
@@ -276,8 +282,8 @@
 % so the refutation holds on the domain on which Lemma 1'(ii) is stated.
 \begin{lemma}[The approximating state for a repeated block]
     \label{thm:ldp_approximation_error_repeated_block}
-    \lean{MPSTensor.isBNTCanonicalForm_and_not_approximationError_le_repeatedBlock,
-        MPSTensor.isBNTCanonicalForm_repeatedBlockSector,
+    \lean{MPSTensor.isLeftCanonicalBNTPresentation_and_not_approximationError_le_repeatedBlock,
+        MPSTensor.isLeftCanonicalBNTPresentation_repeatedBlockSector,
         MPSTensor.repeatedBlockSector, MPSTensor.coeff_repeatedBlockSector,
         MPSTensor.reindex_toTensor_repeatedBlockSector,
         MPSTensor.nonNormalApproxOverlap_repeatedBlockTensor,
@@ -285,9 +291,7 @@
         MPSTensor.norm_le_of_hasEigenvalue_transferMap_repeatedBlockBasis,
         MPSTensor.not_approximationError_le_repeatedBlockTensor}
     \leanok
-    \uses{def:ldp_non_normal_fixed_point, def:ldp_sector_fixed_point_state,
-        def:correlation_length, def:sector_bnt_cf, def:nt_cpsv,
-        def:cpsv_cfii}
+    \uses{def:ldp_non_normal_fixed_point,def:ldp_sector_fixed_point_state,def:correlation_length,def:sector_bnt_cf,def:nt_cpsv,def:cpsv_cfii}
     Let $A^0=\operatorname{diag}(1,1,0)$ and $A^1=\operatorname{diag}(0,0,1)$,
     the canonical form with the normal block $A_1=(1,0)$ of multiplicity two and
     weights $(1,1)$ and the normal block $A_2=(0,1)$ of multiplicity one, so that
@@ -317,7 +321,7 @@
 
 \begin{proof}
     \leanok
-    \uses{thm:ldpolar_decomposition, thm:ldp_polar_uniqueness}
+    \uses{thm:ldpolar_decomposition,thm:ldp_polar_uniqueness}
     Each block is one-dimensional with $\sum_i\lvert a_i\rvert^2=1$, so its
     transfer map is the identity. It is therefore irreducible and normal, and
     left-canonical with the diagonal positive-definite fixed point $1$, which is
@@ -361,8 +365,8 @@
 % declaration certifies the hypotheses of Lemma 1'(ii) for the displayed tensor.
 \begin{lemma}[The approximating state for overlapping blocks]
     \label{thm:ldp_approximation_error_overlapping_blocks}
-    \lean{MPSTensor.isBNTCanonicalForm_and_not_approximationError_le_overlappingBlock,
-        MPSTensor.isBNTCanonicalForm_overlappingBlockSector,
+    \lean{MPSTensor.isLeftCanonicalBNTPresentation_and_not_approximationError_le_overlappingBlock,
+        MPSTensor.isLeftCanonicalBNTPresentation_overlappingBlockSector,
         MPSTensor.reindex_toTensor_overlappingBlockSector,
         MPSTensor.nonNormalApproxOverlap_overlappingBlockTensor,
         MPSTensor.le_one_sub_norm_nonNormalApproxOverlap_overlappingBlockTensor,
@@ -370,9 +374,7 @@
         MPSTensor.norm_le_of_hasEigenvalue_transferMap_overlappingBlockBasis,
         MPSTensor.not_approximationError_le_overlappingBlockTensor}
     \leanok
-    \uses{def:ldp_non_normal_fixed_point, def:ldp_sector_fixed_point_state,
-        def:correlation_length, def:sector_bnt_cf, def:nt_cpsv,
-        def:cpsv_cfii}
+    \uses{def:ldp_non_normal_fixed_point,def:ldp_sector_fixed_point_state,def:correlation_length,def:sector_bnt_cf,def:nt_cpsv,def:cpsv_cfii}
     Let $A^0=\operatorname{diag}(1,3/5)$ and $A^1=\operatorname{diag}(0,4/5)$,
     the canonical form with the normal blocks $A_1=(1,0)$ and $A_2=(3/5,4/5)$, each
     of multiplicity one and weight one, so that $\beta=(1,1)$. The blocks are
@@ -407,7 +409,7 @@
 
 \begin{proof}
     \leanok
-    \uses{thm:ldpolar_decomposition, thm:ldp_polar_uniqueness}
+    \uses{thm:ldpolar_decomposition,thm:ldp_polar_uniqueness}
     The hypotheses are checked as in the proof of
     Lemma~\ref{thm:ldp_approximation_error_repeated_block}: both blocks are
     one-dimensional with $\sum_i\lvert a_i\rvert^2=1$, their states
@@ -514,9 +516,7 @@
         MPSTensor.mpvOverlap_eq_zero,
         MPSTensor.eq_zero_of_hasEigenvalue_mixedMapLM_of_conjTranspose_mul_eq_zero}
     \leanok
-    \uses{def:ldp_non_normal_fixed_point, def:ldp_pair_family_fixed_point,
-        lem:ldp_orthogonal_sum_polar, lem:ldp_mixed_transfer_decay,
-        thm:ldp_approximation_error_overlapping_weights, def:correlation_length}
+    \uses{def:ldp_non_normal_fixed_point,def:ldp_pair_family_fixed_point,lem:ldp_orthogonal_sum_polar,lem:ldp_mixed_transfer_decay,thm:ldp_approximation_error_overlapping_weights,def:correlation_length}
     Let $A^i=\bigoplus_{j=1}^b\mu_jA_j^i$ with $b\geq1$, weights $\mu_j>0$, and
     normal blocks $A_j$ in the gauge (\ref{eq:ldp_normal_gauge}) with fixed
     points $\rho_j$, each placed on its own bond coordinates. Let $\lambda_2$

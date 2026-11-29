@@ -16,15 +16,14 @@ the normalized partial trace of Definition~\ref{def:qc_site_expectation}.
 
 \begin{lemma}[Lattice-domain counts]
     \label{lem:area_domain_graph_counts}
-    \lean{TNLean.PEPS.AreaLaw.latticeL1Distance_le_one_of_domainGraph_adj,
-        TNLean.PEPS.AreaLaw.card_domainGraph_sphere_le,
-        TNLean.Lattice.IsAdmissibleSupport.edist_le,
-        TNLean.Lattice.IsAdmissibleSupport.card_le,
-        TNLean.Lattice.LocalHamiltonian.normBound_nonneg,
-        TNLean.Lattice.LocalHamiltonian.sum_norm_term_containing_le}
+    \lean{ManyBody.latticeL1Distance_le_one_of_planeDomainGraph_adj,
+        ManyBody.card_planeDomainGraph_sphere_le,
+        ManyBody.IsAdmissibleSupport.edist_le,
+        ManyBody.IsAdmissibleSupport.card_le,
+        ManyBody.PlaneInteraction.normBound_nonneg,
+        ManyBody.PlaneInteraction.sum_norm_term_containing_le}
     \leanok
-    \uses{def:area_law_hamiltonian,thm:area_diamond_count,
-        thm:area_diamond_budget}
+    \uses{def:area_law_hamiltonian,thm:area_diamond_count,thm:area_diamond_budget}
     Adjacent sites of $\Lambda$ have ambient displacement one, and at most
     $2(d+1)^2$ sites lie at distance exactly $d$ from any site. Every
     original support has $d_\Lambda$-diameter at most $R$ and at most $v_R$
@@ -47,14 +46,12 @@ the normalized partial trace of Definition~\ref{def:qc_site_expectation}.
 
 \begin{theorem}[Graph-distance propagation]
     \label{lem:quasilocal-lr}
-    \lean{TNLean.PEPS.AreaLaw.exists_quasilocal_lieb_robinson,
-        TNLean.Lattice.LocalHamiltonian.norm_commutator_le_graphDistance,
-        TNLean.Lattice.LocalHamiltonian.commutator_eq_zero_of_edist_eq_top,
-        TNLean.Lattice.LocalHamiltonian.norm_sub_siteExpectation_graphBall_le}
+    \lean{ManyBody.exists_quasilocal_lieb_robinson,
+        ManyBody.PlaneInteraction.norm_commutator_le_graphDistance,
+        ManyBody.PlaneInteraction.commutator_eq_zero_of_edist_eq_top,
+        ManyBody.PlaneInteraction.norm_sub_regionExpectation_graphBall_le}
     \leanok
-    \uses{def:area_law_hamiltonian,lem:area_domain_graph_counts,
-        thm:qc_graph_lieb_robinson,thm:qc_graph_lieb_robinson_zero,
-        thm:qc_graph_ball_localization,def:qc_site_expectation}
+    \uses{def:area_law_hamiltonian,lem:area_domain_graph_counts,thm:qc_graph_lieb_robinson,thm:qc_graph_lieb_robinson_zero,thm:qc_graph_ball_localization,def:qc_site_expectation}
     Following \cite[Lemma~4.1]{OpenAI2026AreaLaw}, let $q\ge1$. There are
     positive constants $C,v,c$, depending only on $q,R,J$, with the
     following property. For every domain $\Lambda$, every
@@ -79,8 +76,7 @@ the normalized partial trace of Definition~\ref{def:qc_site_expectation}.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:area_domain_graph_counts,thm:qc_graph_lieb_robinson,
-        thm:qc_graph_lieb_robinson_zero,thm:qc_graph_ball_localization}
+    \uses{lem:area_domain_graph_counts,thm:qc_graph_lieb_robinson,thm:qc_graph_lieb_robinson_zero,thm:qc_graph_ball_localization}
     Instantiating Lemma~\ref{thm:qc_graph_lieb_robinson} and
     Lemma~\ref{thm:qc_graph_lieb_robinson_zero} on the induced graph of
     $\Lambda$ with an anchor family assigning $a$ to $X$, together with

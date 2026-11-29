@@ -11,7 +11,8 @@ Lean proof text is reused.
 
 The domain is the existing finite induced square-lattice domain
 `Λ : Finset (ℤ × ℤ)`. Its vertices are `Lattice.Site Λ`; its graph and unordered
-edge boundary are `Lattice.domainGraph Λ` and `Lattice.edgeBoundary Λ`.
+edge boundary are `ManyBody.planeDomainGraph Λ` and
+`ManyBody.edgeBoundary (planeDomainGraph Λ)`.
 No second lattice graph, edge convention, Hamiltonian, or support algebra is
 introduced. On the original open square, the rectangular identification and
 native square-grid transport remain those of the existing model and #8788.
@@ -50,9 +51,7 @@ and when the domain clips the squares.
 The blueprint gives an exact finite example: `Λ = {0,…,10} × {0,1,2}`,
 `c = (5/4,3/2)`, and `u = 4`. The three samples end at columns `5`, `7`, and
 `9`. The edge from `(7,1)` to `(8,1)` crosses only the middle sample.
-`scripts/test_nested_patch_geometry_diagram.py` checks the illustrated samples
-using exact rational arithmetic, verifies its 33 sites and 52 distinct edges,
-and checks the disjoint/contained alternatives. The diagram depicts adjacency
+The diagram has 33 sites and 52 distinct edges and depicts adjacency
 only; it asserts no tensor contraction or operator identity.
 
 ## Uniform scalar coefficient

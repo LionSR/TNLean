@@ -44,26 +44,29 @@ measurements.
           it.
     \item \emph{Teleportation.} For qudits of any dimension $d$, any number of
           registers is moved along chains of nearest-neighbour hops of any
-          length, in one round of depth $2$; for every outcome the round acts
+          length, in one round of depth at most $2$; for every outcome the round acts
           as $d^{-H}$ times the permutation of sites, $H$ the number of hops.
     \item \emph{One layer.} Two-site gates on pairwise disjoint stretches
           $a,\dots,a+2L+1$, with the sites strictly inside each stretch in
-          $\ket0$, are applied in two rounds of total depth $5$, whatever $L$.
+          $\ket0$, are applied in two rounds of total depth at most $5$,
+          whatever $L$.
           A gate joins the sites $a$ and $a+2L+1$, at odd separation along the
           ring; gates at even separation, or on overlapping stretches, are not
           covered, and the tree needs neither.
     \item \emph{The tree.} A binary tree of two-site gates with $k$ levels, on the
           complete blocks of $2^k$ sites and on the complete smaller blocks
-          after them, is applied with measurements in depth $5k$, on the vectors
+          after them, is applied with measurements in depth at most $5k$, on the
+          vectors
           with $\ket0$ strictly inside the complete blocks of every level.
     \item \emph{Registers of several sites.} A register is $s$ consecutive
           sites. A unitary on two registers $a,\dots,a+s-1$ and
           $a+2L+s,\dots,a+2L+2s-1$ is applied by teleporting the first register
-          site by site, the site $a+s-1$ first, in $s$ rounds of depth $2$,
-          applying the unitary to $2s$ consecutive sites by a local circuit of
-          depth $K$, and teleporting back; a layer of such unitaries on disjoint
-          stretches takes depth $4s+K+2$, whatever $L$. Trees of such unitaries
-          on the $M$ blocks of $q=s2^{k+1}$ sites take depth $(k+1)(4s+K+2)$.
+          site by site, the site $a+s-1$ first, in $s$ rounds of depth at most
+          $2$, applying the unitary to $2s$ consecutive sites by a local circuit
+          of depth $K$, and teleporting back; a layer of such unitaries on
+          disjoint stretches takes depth at most $4s+K$, whatever $L$. Trees of
+          such unitaries on the $M$ blocks of $q=s2^{k+1}$ sites take depth at
+          most $(k+1)(4s+K)$.
     \item \emph{The approximating state.} If the blocked tensor of $A$ over $s$
           sites is injective, a register carries $\mathbb{C}^{D^2}$, every layer
           of the tree factorization of the blocked tensor over $s$ sites is an
@@ -85,23 +88,23 @@ The blocking over $s$ sites makes the two-site injectivity assumed for the
 multiscale network of~\cite{gap:mswc24_tree_mera_scope} unnecessary here: the
 tree is that of the blocked tensor, whose sites are the registers.
 The formal statements\footnote{Formal declarations:
-    \leanid{QuantumCircuit.TeleportHop.isImplementationOn_round} in
-    \doclink{TNLean/Circuit/Teleportation/Round},
-    \leanid{QuantumCircuit.LongRangeGate.isRoundsImplementationOn_rounds} in
-    \doclink{TNLean/Circuit/Teleportation/LongRangeGates}, and
-    \leanid{MPSPreparation.isPreparedWithMeasurementRoundsInDepth_treeOp} in
-    \doclink{TNLean/MPS/Preparation/TreeMeasurement},
-    \leanid{QuantumCircuit.RegisterGate.exists_rounds} in
-    \doclink{TNLean/Circuit/Teleportation/RegisterGates},
+    \leanid{QuantumCircuit.TeleportHop.isImplementationOn_round} in QICLean's
+    \path{QICLean/Circuit/Protocol/Teleportation/Round},
+    \leanid{QuantumCircuit.LongRangeGate.isImplementationOn_rounds} in QICLean's
+    \path{QICLean/Circuit/Protocol/Teleportation/LongRangeGates}, and
+    \leanid{MPSPreparation.exists_isMeasurementConversion_treeOp} in
+    \doclink{TNLean/MPS/Preparation/Circuit/TreeMeasurement},
+    \leanid{QuantumCircuit.RegisterGate.exists_rounds} in QICLean's
+    \path{QICLean/Circuit/Protocol/Teleportation/RegisterGates},
     \leanid{MPSPreparation.exists_rounds_blockLayerOp_regTreeOp} in
-    \doclink{TNLean/MPS/Preparation/RegisterTree},
+    \doclink{TNLean/MPS/Preparation/Circuit/RegisterTree},
     \leanid{MPSPreparation.regTreeOp_apply_blockInputCfg} in
-    \doclink{TNLean/MPS/Preparation/RegisterTreeState}, and
-    \leanid{MPSPreparation.exists_isPreparedWithMeasurementRoundsInDepth_approximatingMPVState},
-    \leanid{MPSPreparation.exists_isPreparedWithMeasurementRoundsInDepth_approximationError_le}
+    \doclink{TNLean/MPS/Preparation/Circuit/RegisterTreeState}, and
+    \leanid{MPSPreparation.exists_isMeasurementConversion_approximatingMPVState},
+    \leanid{MPSPreparation.exists_isMeasurementConversion_approximationError_le}
     and
-    \leanid{MPSPreparation.exists_isPreparedWithMeasurementRoundsInDepth_le_logb_log}
-    in \doclink{TNLean/MPS/Preparation/LogLogDepthPreparation}.}
+    \leanid{MPSPreparation.exists_isMeasurementConversion_le_logb_log}
+    in \doclink{TNLean/MPS/Preparation/Normal/LogLogDepthPreparation}.}
 are exact, and no outcome is post-selected.
 
 \section{The restriction formerly adopted: the chain length}
@@ -124,18 +127,18 @@ so the depth stays $O(k)$.
 \section{Resolution}
 The restriction on the chain length is removed by trees on leaves of unequal
 widths.\footnote{Formal declarations:
-    \leanid{MPSPreparation.cfgPolarIso_split} in
-    \doclink{TNLean/MPS/Preparation/PolarMerge},
+    \leanid{MPSPreparation.polarIsoMatrix_block_split} in
+    \doclink{TNLean/MPS/Preparation/Tree/PolarMerge},
     \leanid{MPSPreparation.exists_rounds_blockLayerOp_treeLevelsOp} in
-    \doclink{TNLean/MPS/Preparation/UnequalRegisterTree},
+    \doclink{TNLean/MPS/Preparation/Circuit/UnequalRegisterTree},
     \leanid{MPSPreparation.treeBlockOp_apply} in
-    \doclink{TNLean/MPS/Preparation/UnequalRegisterTreeState},
-    \leanid{MPSPreparation.exists_isPreparedWithMeasurementRoundsInDepth_blockIsometryState}
-    in \doclink{TNLean/MPS/Preparation/UnequalTreePreparation}, and
-    \leanid{MPSPreparation.exists_isPreparedWithMeasurementRoundsInDepth_le_log_log_of_mpvState_ne_zero}
+    \doclink{TNLean/MPS/Preparation/Circuit/UnequalRegisterTreeState},
+    \leanid{MPSPreparation.exists_isMeasurementConversion_blockIsometryState}
+    in \doclink{TNLean/MPS/Preparation/Circuit/UnequalTreePreparation}, and
+    \leanid{MPSPreparation.exists_isMeasurementConversion_le_log_log_of_mpvState_ne_zero}
     and
-    \leanid{MPSPreparation.exists_isPreparedWithMeasurementRoundsInDepth_le_log_log}
-    in \doclink{TNLean/MPS/Preparation/LogLogDepthEveryLength}.}
+    \leanid{MPSPreparation.exists_isMeasurementConversion_le_log_log}
+    in \doclink{TNLean/MPS/Preparation/Normal/LogLogDepthEveryLength}.}
 \begin{enumerate}
     \item \emph{Halves of unequal lengths.} For polar decompositions
           $\mathcal B_{n_i}=V_{n_i}P_{n_i}$ of $A$ blocked over $n_1$ and over
@@ -198,9 +201,9 @@ superpositions simultaneously. For each fixed measurement history the
 branch scalar is independent of the input on the zero-scratch subspace;
 the final equality specifies every physical site.\footnote{Formal declarations:
     \leanid{MPSPreparation.exists_isometryTree_matrix_eq_supportedCfgPolarIso} in
-    \doclink{TNLean/MPS/Preparation/SupportedPolarTree}, and
+    \doclink{TNLean/MPS/Preparation/Tree/SupportedPolarTree}, and
     \leanid{MPSPreparation.exists_rounds_blockLayerOp_supportedPolarTree} in
-    \doclink{TNLean/MPS/Preparation/SupportedTreePreparation}.}
+    \doclink{TNLean/MPS/Preparation/Circuit/UnequalRegisterTreeState}.}
 The supported trees now compose with the constant-depth sparse GHZ seed
 and one simultaneous pair-window unitary. The bond encodings end in a zero
 site, and an equality of full physical configurations aligns them with the
@@ -211,11 +214,11 @@ The all-length bound now holds for the supplied canonical repeated-block
 class with normal inequivalent left-canonical blocks and positive definite
 trace-one transfer fixed points.\footnote{Formal declarations:
     \leanid{MPSPreparation.exists_supported_block_preparation_constants} in
-    \doclink{TNLean/MPS/Preparation/CoherentBlockTreePreparation},
+    \doclink{TNLean/MPS/Preparation/Measurement/CoherentBlockTreePreparation},
     \leanid{MPSPreparation.exists_log_log_preparation_of_supported_block_approximation} in
-    \doclink{TNLean/MPS/Preparation/SupportedLogLogPreparation}, and
-    \leanid{MPSPreparation.exists_isPreparedWithMeasurementRoundsInDepth_repeatedBlockSum_le_log_log_of_inequivalent}
-    in \doclink{TNLean/MPS/Preparation/OverlappingLogLogPreparation}.}
+    \doclink{TNLean/MPS/Preparation/Measurement/CoherentBlockTreePreparation}, and
+    \leanid{MPSPreparation.exists_isMeasurementConversion_repeatedBlockSum_le_log_log_of_inequivalent}
+    in \doclink{TNLean/MPS/Preparation/Measurement/OverlappingLogLogPreparation}.}
 The same constant precedes $N$ and $\varepsilon$. It covers every $N\ge2$
 with nonzero periodic vector and $0<\varepsilon\le1$, finite-block overlap,
 complex copy phases, repetitions, and vanishing individual sector sums.

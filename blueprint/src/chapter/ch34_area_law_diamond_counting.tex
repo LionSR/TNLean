@@ -6,8 +6,8 @@
 \begin{definition}[Lattice diamond]
     \label{def:area_lattice_diamond}
     \uses{def:area_lattice_displacement}
-    \lean{TNLean.PEPS.AreaLaw.latticeDiamond,
-        TNLean.PEPS.AreaLaw.mem_latticeDiamond}
+    \lean{ManyBody.latticeDiamond,
+        ManyBody.mem_latticeDiamond}
     \leanok
     For $a\in\Z^2$ and $R\in\N$, define the lattice diamond
     $D_R(a)=\{x\in\Z^2:\ell(a,x)\le R\}$.
@@ -16,10 +16,10 @@
 \begin{lemma}[Exact lattice diamond count]
     \label{thm:area_diamond_count}
     \uses{def:area_lattice_diamond}
-    \lean{TNLean.PEPS.AreaLaw.card_latticeDiamond,
-        TNLean.PEPS.AreaLaw.card_le_diamond_of_latticeL1Distance_le,
-        TNLean.PEPS.AreaLaw.card_le_diamond_of_walks,
-        TNLean.PEPS.AreaLaw.card_le_diamond_of_edist_le}
+    \lean{ManyBody.card_latticeDiamond,
+        ManyBody.card_le_diamond_of_latticeL1Distance_le,
+        ManyBody.card_le_diamond_of_walks,
+        ManyBody.card_le_diamond_of_edist_le}
     \leanok
     As in \cite[Section~2]{OpenAI2026AreaLaw},
     $|D_R(a)|=v_R=1+2R(R+1)$. If $\iota:V\to\Z^2$ is injective and
@@ -48,12 +48,12 @@
 \begin{theorem}[Exact lattice interaction weight bounds]
     \label{thm:area_diamond_budget}
     \uses{def:area_chain_weight}
-    \lean{TNLean.PEPS.AreaLaw.card_support_le_diamond,
-        TNLean.PEPS.AreaLaw.card_supports_containing_le_diamond,
-        TNLean.PEPS.AreaLaw.sum_supportWeights_containing_le_diamond,
-        TNLean.PEPS.AreaLaw.sum_supportNorms_containing_le_diamond,
-        TNLean.PEPS.AreaLaw.interactionChainWeightSum_le_diamond_pow,
-        TNLean.PEPS.AreaLaw.interactionChainWeightSum_norm_le_diamond_pow}
+    \lean{ManyBody.card_support_le_diamond,
+        ManyBody.card_supports_containing_le_diamond,
+        ManyBody.sum_supportWeights_containing_le_diamond,
+        ManyBody.sum_supportNorms_containing_le_diamond,
+        ManyBody.interactionChainWeightSum_le_diamond_pow,
+        ManyBody.interactionChainWeightSum_norm_le_diamond_pow}
     \leanok
     Following \cite[Sections~2 and~4]{OpenAI2026AreaLaw}, let $V$ be a finite
     graph embedded injectively into $\Z^2$ with edge displacement at most $1$,
@@ -75,8 +75,7 @@
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:area_diamond_count,thm:area_support_count,
-        thm:area_chain_growth}
+    \uses{thm:area_diamond_count,thm:area_support_count,thm:area_chain_growth}
     Every nonempty $X\in\mathcal F$ lies in a radius-$R$ ball around any
     $a\in X$, so $|X|\le v_R$ by Lemma~\ref{thm:area_diamond_count}, and
     $X\mapsto X\setminus\{a\}$ injects $\{X\in\mathcal F:a\in X\}$ into the
@@ -94,7 +93,7 @@ on $V$, and let $w_X\in\R$.
 
 \begin{definition}[Chain weight at a target]
     \label{def:area_target_chain}
-    \lean{TNLean.PEPS.AreaLaw.interactionChainTargetWeightSum}
+    \lean{ManyBody.interactionChainTargetWeightSum}
     \leanok
     For $y\in V$ and finite $X\subseteq V$, define recursively
     \begin{align}
@@ -109,8 +108,8 @@ on $V$, and let $w_X\in\R$.
 \begin{lemma}[Nonnegative target weights]
     \label{thm:area_target_domination}
     \uses{def:area_target_chain,def:area_chain_weight}
-    \lean{TNLean.PEPS.AreaLaw.interactionChainTargetWeightSum_nonneg,
-        TNLean.PEPS.AreaLaw.interactionChainTargetWeightSum_le}
+    \lean{ManyBody.interactionChainTargetWeightSum_nonneg,
+        ManyBody.interactionChainTargetWeightSum_le}
     \leanok
     If $w_Y\ge0$ for all $Y\in\mathcal F$, then $0\le T_n^y(X)\le W_n(X)$ for
     every finite $X\subseteq V$ and $n\ge0$.
@@ -126,9 +125,9 @@ on $V$, and let $w_X\in\R$.
 \begin{lemma}[Exact exclusion of distant targets]
     \label{thm:area_target_zero}
     \uses{def:area_target_chain}
-    \lean{TNLean.PEPS.AreaLaw.interactionChainTargetWeightSum_eq_zero_of_no_walk,
-        TNLean.PEPS.AreaLaw.interactionChainTargetWeightSum_eq_zero_of_lt_edist,
-        TNLean.PEPS.AreaLaw.interactionChainTargetWeightSum_eq_zero_of_edist_eq_top}
+    \lean{ManyBody.interactionChainTargetWeightSum_eq_zero_of_no_walk,
+        ManyBody.interactionChainTargetWeightSum_eq_zero_of_lt_edist,
+        ManyBody.interactionChainTargetWeightSum_eq_zero_of_edist_eq_top}
     \leanok
     Suppose every pair of sites in each $X\in\mathcal F$ is joined by a
     $G$-walk of length at most $R\ge0$. For $X\in\mathcal F$, $a\in X$, and
@@ -149,7 +148,7 @@ on $V$, and let $w_X\in\R$.
 \begin{lemma}[Graph-distance indicator bound]
     \label{thm:area_target_indicator}
     \uses{def:area_target_chain}
-    \lean{TNLean.PEPS.AreaLaw.interactionChainTargetWeightSum_le_indicator_pow}
+    \lean{ManyBody.interactionChainTargetWeightSum_le_indicator_pow}
     \leanok
     Under the range hypothesis of Lemma~\ref{thm:area_target_zero}, suppose
     $w_Y\ge0$, $|Y|\le v\in\N$ for all $Y\in\mathcal F$, and
@@ -164,8 +163,7 @@ on $V$, and let $w_X\in\R$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:area_target_domination,thm:area_target_zero,
-        thm:area_chain_growth}
+    \uses{thm:area_target_domination,thm:area_target_zero,thm:area_chain_growth}
     Combine $T_n^y(X)\le W_n(X)\le(vb)^n$ (Lemmas~\ref{thm:area_target_domination}
     and~\ref{thm:area_chain_growth}) when $d_G(a,y)\le(n+1)R$ with
     $T_n^y(X)=0$ (Lemma~\ref{thm:area_target_zero}) when
@@ -177,7 +175,7 @@ on $V$, and let $w_X\in\R$.
 \begin{lemma}[Exponential coefficient bound]
     \label{thm:area_chain_exponential}
     \uses{def:area_target_chain}
-    \lean{TNLean.PEPS.AreaLaw.interactionChainTargetWeightSum_le_exponential}
+    \lean{ManyBody.interactionChainTargetWeightSum_le_exponential}
     \leanok
     Under the hypotheses of Lemma~\ref{thm:area_target_indicator}, for
     $d_G(a,y)=D\in\N$, $\mu\ge0$, and $\kappa=vb$,
@@ -198,7 +196,7 @@ on $V$, and let $w_X\in\R$.
 \begin{definition}[Interaction-chain series]
     \label{def:area_chain_series}
     \uses{def:area_target_chain}
-    \lean{TNLean.PEPS.AreaLaw.interactionChainPropagationSeries}
+    \lean{ManyBody.interactionChainPropagationSeries}
     \leanok
     For $t\in\R$, define the exponential generating series
     \begin{align}
@@ -210,7 +208,7 @@ on $V$, and let $w_X\in\R$.
 \begin{theorem}[Summability and spatial decay]
     \label{thm:area_chain_series_bound}
     \uses{def:area_chain_series}
-    \lean{TNLean.PEPS.AreaLaw.interactionChainPropagationSeries_summable_and_le}
+    \lean{ManyBody.interactionChainPropagationSeries_summable_and_le}
     \leanok
     Under the hypotheses of Lemma~\ref{thm:area_chain_exponential}, the
     series~(\ref{eq:area_chain_series}) from the proof of
@@ -223,8 +221,7 @@ on $V$, and let $w_X\in\R$.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:area_chain_exponential,thm:area_target_domination,
-        def:area_chain_series}
+    \uses{thm:area_chain_exponential,thm:area_target_domination,def:area_chain_series}
     With $C=e^{\mu R-\mu D}$ and $A=vb\,e^{\mu R}$,
     (\ref{eq:area_chain_exponential}) gives
     \begin{align}
@@ -239,7 +236,7 @@ on $V$, and let $w_X\in\R$.
 \begin{lemma}[Series vanishing between components]
     \label{thm:area_chain_series_zero}
     \uses{def:area_chain_series}
-    \lean{TNLean.PEPS.AreaLaw.interactionChainPropagationSeries_eq_zero_of_edist_eq_top}
+    \lean{ManyBody.interactionChainPropagationSeries_eq_zero_of_edist_eq_top}
     \leanok
     Under the range hypothesis of Lemma~\ref{thm:area_target_zero}, if
     $d_G(a,y)=\infty$, then $S_t^y(X)=0$ for all $t\in\R$ and $w_Y\in\R$.

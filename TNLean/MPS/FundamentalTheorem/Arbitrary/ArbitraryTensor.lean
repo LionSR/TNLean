@@ -5,21 +5,19 @@ Authors: TNLean contributors
 -/
 import Mathlib.Order.JordanHolder
 import Mathlib.Topology.Instances.Matrix
-import QICLean.Algebra.MatrixFamilyAction
+import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 import QICLean.Kraus.IrreducibleAction
-import TNLean.Algebra.Subquotient
-import TNLean.MPS.Chain.VaryingBondOBC
-import TNLean.MPS.FundamentalTheorem.Reduction.FlagData
-import TNLean.MPS.FundamentalTheorem.Reduction.MultiBlock
-import TNLean.MPS.FundamentalTheorem.Reduction.UniquenessBlocks
-import TNLean.MPS.FundamentalTheorem.Reduction.UniquenessAllReductions
-import TNLean.MPS.FundamentalTheorem.Reduction.MultiBlockTrace
+import QICLean.Algebra.Module.Subquotient
+import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+import TNLean.MPS.FundamentalTheorem.WordModule.FlagData
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
 import TNLean.MPS.FundamentalTheorem.Arbitrary.FlagExistence
-import TNLean.MPS.FundamentalTheorem.Arbitrary.WordModuleGauge
-import TNLean.MPS.CanonicalForm.Existence
-import TNLean.MPS.Core.TracePairing
-import TNLean.MPS.Preparation.MinimalCutRepresentationPadding
+import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
+import TNLean.MPS.Tensor.Words.TracePairing
 
 /-!
 # The fundamental theorem for arbitrary tensors
@@ -51,12 +49,14 @@ A tensor with a reduction onto `(C_s)` has the states of `⨁_s C_s`
   `MPSTensor.isIrreducibleAction_stepTensor`, `MPSTensor.exists_stepTensor_apply_ne_zero`,
   `MPSTensor.isGaugeRelated_stepTensor`.
 * `MPSTensor.tfae_sameMPV₂Pos_compositionSeries`.
-* `MPSTensor.SameMPV₂Pos.exists_equiv_isGaugeRelated_stepTensor`: matched steps of any two
+* `MPTensor.SameMPV₂Pos.exists_equiv_isGaugeRelated_stepTensor`: matched steps of any two
   invariant flags have gauge equivalent tensors.
 * `MPSTensor.exists_multiBlockCompression_mem_iff_and_flag_eq_and_ord_eq`.
 * `MPSTensor.MultiBlockCompression.exists_isUnit_and_tendsto_mul_zeroPad_mul_inv`,
   `MPSTensor.sameMPV₂Pos_of_tendsto_mul_zeroPad_mul_inv`.
 -/
+
+open MPTensor
 
 open scoped Matrix Topology
 open Filter
@@ -162,7 +162,7 @@ theorem sameMPV₂Pos_iff_exists_multiBlockCompression {B : MPSTensor d DB}
         ∑ k ∈ Finset.univ, Matrix.trace (Kraus.evalWord (blocks k) w) := by
       intro w hw
       rw [hsame.trace_evalWord w hw]
-      have := mpv_toTensorFromBlocks_eq_sum (d := d) (fun _ : Fin r => (1 : ℂ)) blocks w.get
+      have := mpv_toTensorFromBlocks_eq_sum (α := Fin d) (fun _ : Fin r => (1 : ℂ)) blocks w.get
       simpa [mpv, coeff, List.ofFn_get] using this
     have htr : ∀ w : List (Fin d), w ≠ [] → Matrix.trace (Kraus.evalWord B w) =
         ∑ k ∈ Finset.univ, Matrix.trace (Kraus.evalWord (blocks k) w) := fun w hw =>
@@ -213,30 +213,31 @@ end MultiBlockCompression
 
 section Flag
 
-variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra d) M]
-  [IsScalarTower ℂ (WordAlgebra d) M]
+variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra (Fin d)) M]
+  [IsScalarTower ℂ (WordAlgebra (Fin d)) M]
 
-omit [Module ℂ M] [IsScalarTower ℂ (WordAlgebra d) M] in
+omit [Module ℂ M] [IsScalarTower ℂ (WordAlgebra (Fin d)) M] in
 /-- A step of a composition series is a simple module. -/
-private theorem isSimpleModule_subquot (s : CompositionSeries (Submodule (WordAlgebra d) M))
+private theorem isSimpleModule_subquot (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) M))
     (k : Fin s.length) :
-    IsSimpleModule (WordAlgebra d) (Submodule.subquot (s k.castSucc) (s k.succ)) :=
+    IsSimpleModule (WordAlgebra (Fin d)) (Submodule.subquot (s k.castSucc) (s k.succ)) :=
   (covBy_iff_quot_is_simple (s.lt_succ k).le).1 (s.step k)
 
 /-- **Every tensor has an invariant flag**. The word module of a tensor has
 a composition series from `0` to the whole bond space. -/
 theorem exists_compositionSeries_wordModule (B : MPSTensor d DB) :
-    ∃ s : CompositionSeries (Submodule (WordAlgebra d) B.WordModule), s.head = ⊥ ∧ s.last = ⊤ := by
-  have : IsNoetherian (WordAlgebra d) B.WordModule := isNoetherian_of_tower ℂ inferInstance
-  have : IsArtinian (WordAlgebra d) B.WordModule := isArtinian_of_tower ℂ inferInstance
+    ∃ s : CompositionSeries (Submodule (WordAlgebra (Fin d)) B.WordModule),
+        s.head = ⊥ ∧ s.last = ⊤ := by
+  have : IsNoetherian (WordAlgebra (Fin d)) B.WordModule := isNoetherian_of_tower ℂ inferInstance
+  have : IsArtinian (WordAlgebra (Fin d)) B.WordModule := isArtinian_of_tower ℂ inferInstance
   exact exists_compositionSeries_of_isNoetherian_isArtinian _ _
 
 /-- **Zero steps are lines**. A step of an invariant flag on which every
 letter acts as zero is one-dimensional. -/
 theorem finrank_subquot_eq_one_of_forall_smul_eq_zero
-    (s : CompositionSeries (Submodule (WordAlgebra d) M)) (k : Fin s.length)
+    (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) M)) (k : Fin s.length)
     (h : ∀ (i : Fin d) (x : Submodule.subquot (s k.castSucc) (s k.succ)),
-      (ofWord [i] : WordAlgebra d) • x = 0) :
+      (ofWord [i] : WordAlgebra (Fin d)) • x = 0) :
     Module.finrank ℂ (Submodule.subquot (s k.castSucc) (s k.succ)) = 1 := by
   have := isSimpleModule_subquot s k
   exact finrank_eq_one_of_isSimpleModule_of_forall_smul_eq_zero h
@@ -244,7 +245,7 @@ theorem finrank_subquot_eq_one_of_forall_smul_eq_zero
 /-- **The tensor of a step in coordinates**. For a step
 `s_k / s_{k-1}` of a composition series and coordinates `ψ` of the step, the tensor whose letter
 `i` is the matrix, in the coordinates `ψ`, of the one-letter word `i` acting on the step. -/
-noncomputable def stepTensor (s : CompositionSeries (Submodule (WordAlgebra d) M))
+noncomputable def stepTensor (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) M))
     (k : Fin s.length) {n : ℕ}
     (ψ : Submodule.subquot (s k.castSucc) (s k.succ) ≃ₗ[ℂ] (Fin n → ℂ)) : MPSTensor d n :=
   fun i => LinearMap.toMatrix'
@@ -254,9 +255,9 @@ noncomputable def stepTensor (s : CompositionSeries (Submodule (WordAlgebra d) M
 is isomorphic, as a module over the word algebra, to the word module of its tensor in any
 coordinates `ψ`. -/
 theorem nonempty_linearEquiv_wordModule_stepTensor
-    (s : CompositionSeries (Submodule (WordAlgebra d) M)) (k : Fin s.length) {n : ℕ}
+    (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) M)) (k : Fin s.length) {n : ℕ}
     (ψ : Submodule.subquot (s k.castSucc) (s k.succ) ≃ₗ[ℂ] (Fin n → ℂ)) :
-    Nonempty (Submodule.subquot (s k.castSucc) (s k.succ) ≃ₗ[WordAlgebra d]
+    Nonempty (Submodule.subquot (s k.castSucc) (s k.succ) ≃ₗ[WordAlgebra (Fin d)]
       (stepTensor s k ψ).WordModule) := by
   refine ⟨linearEquivOfLetter (ψ.trans (stepTensor s k ψ).wordRep.asModuleEquiv.symm)
     fun i x => ?_⟩
@@ -269,7 +270,7 @@ theorem nonempty_linearEquiv_wordModule_stepTensor
 /-- **A step written in a basis is irreducible**. The tensor of a step of
 an invariant flag in any coordinates `ψ` is irreducible. -/
 theorem isIrreducibleAction_stepTensor
-    (s : CompositionSeries (Submodule (WordAlgebra d) M)) (k : Fin s.length) {n : ℕ}
+    (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) M)) (k : Fin s.length) {n : ℕ}
     (ψ : Submodule.subquot (s k.castSucc) (s k.succ) ≃ₗ[ℂ] (Fin n → ℂ)) :
     Matrix.IsIrreducibleAction (stepTensor s k ψ) := by
   have := isSimpleModule_subquot s k
@@ -280,15 +281,15 @@ theorem isIrreducibleAction_stepTensor
 letter acts as a nonzero map on a step, the tensor of that step in coordinates `ψ` has a nonzero
 letter; with `isIrreducibleAction_stepTensor` it is admissible. -/
 theorem exists_stepTensor_apply_ne_zero
-    (s : CompositionSeries (Submodule (WordAlgebra d) M)) (k : Fin s.length) {n : ℕ}
+    (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) M)) (k : Fin s.length) {n : ℕ}
     (ψ : Submodule.subquot (s k.castSucc) (s k.succ) ≃ₗ[ℂ] (Fin n → ℂ))
     (h : ∃ (i : Fin d) (x : Submodule.subquot (s k.castSucc) (s k.succ)),
-      (ofWord [i] : WordAlgebra d) • x ≠ 0) :
+      (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0) :
     ∃ i : Fin d, stepTensor s k ψ i ≠ 0 := by
   obtain ⟨i, x, hx⟩ := h
   refine ⟨i, fun h0 => hx ?_⟩
   have h1 : ψ.conj (Algebra.lsmul ℂ ℂ (Submodule.subquot (s k.castSucc) (s k.succ))
-      (ofWord [i] : WordAlgebra d)) = 0 :=
+      (ofWord [i] : WordAlgebra (Fin d))) = 0 :=
     LinearMap.toMatrix'.injective (by rw [map_zero]; exact h0)
   have h2 := LinearMap.congr_fun h1 (ψ x)
   rw [LinearEquiv.conj_apply_apply, LinearEquiv.symm_apply_apply, LinearMap.zero_apply,
@@ -298,7 +299,7 @@ theorem exists_stepTensor_apply_ne_zero
 /-- **A step determines its tensor up to gauge**. The tensors of one step of
 an invariant flag in two coordinate systems `ψ`, `ψ'` are gauge equivalent. -/
 theorem isGaugeRelated_stepTensor
-    (s : CompositionSeries (Submodule (WordAlgebra d) M)) (k : Fin s.length) {n n' : ℕ}
+    (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) M)) (k : Fin s.length) {n n' : ℕ}
     (ψ : Submodule.subquot (s k.castSucc) (s k.succ) ≃ₗ[ℂ] (Fin n → ℂ))
     (ψ' : Submodule.subquot (s k.castSucc) (s k.succ) ≃ₗ[ℂ] (Fin n' → ℂ)) :
     IsGaugeRelated (stepTensor s k ψ) (stepTensor s k ψ') := by
@@ -307,7 +308,8 @@ theorem isGaugeRelated_stepTensor
   exact isGaugeRelated_of_linearEquiv (e.symm.trans e')
 
 /-- A word acts on a step through its letters, so its trace is the trace of the step tensor. -/
-private theorem trace_evalWord_stepTensor (s : CompositionSeries (Submodule (WordAlgebra d) M))
+private theorem trace_evalWord_stepTensor (s : CompositionSeries (Submodule (WordAlgebra (Fin d))
+    M))
     (k : Fin s.length) {n : ℕ}
     (ψ : Submodule.subquot (s k.castSucc) (s k.succ) ≃ₗ[ℂ] (Fin n → ℂ)) (w : List (Fin d)) :
     Matrix.trace (Kraus.evalWord (stepTensor s k ψ) w) =
@@ -317,7 +319,7 @@ private theorem trace_evalWord_stepTensor (s : CompositionSeries (Submodule (Wor
 
 /-- The steps of a flag of a finite-dimensional module are finite-dimensional. -/
 private instance finiteDimensional_subquot [FiniteDimensional ℂ M]
-    (A A' : Submodule (WordAlgebra d) M) : FiniteDimensional ℂ (Submodule.subquot A A') := by
+    (A A' : Submodule (WordAlgebra (Fin d)) M) : FiniteDimensional ℂ (Submodule.subquot A A') := by
   have : FiniteDimensional ℂ A' :=
     Module.Finite.of_injective (A'.subtype.restrictScalars ℂ) A'.subtype_injective
   exact LinearEquiv.finiteDimensional
@@ -325,13 +327,13 @@ private instance finiteDimensional_subquot [FiniteDimensional ℂ M]
 
 /-- The nonzero steps of a composition series: those on which some letter acts as a nonzero
 map. -/
-private abbrev NonzeroStep (s : CompositionSeries (Submodule (WordAlgebra d) M)) : Type _ :=
+private abbrev NonzeroStep (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) M)) : Type _ :=
   {k : Fin s.length // ∃ (i : Fin d) (x : Submodule.subquot (s k.castSucc) (s k.succ)),
-    (ofWord [i] : WordAlgebra d) • x ≠ 0}
+    (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0}
 
 /-- The tensor of a step of a flag of a finite-dimensional module, in a chosen basis. -/
 private noncomputable abbrev stepTensorFinBasis [FiniteDimensional ℂ M]
-    (s : CompositionSeries (Submodule (WordAlgebra d) M)) (k : Fin s.length) :
+    (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) M)) (k : Fin s.length) :
     MPSTensor d (Module.finrank ℂ (Submodule.subquot (s k.castSucc) (s k.succ))) :=
   stepTensor s k (Module.finBasis ℂ (Submodule.subquot (s k.castSucc) (s k.succ))).equivFun
 
@@ -340,7 +342,7 @@ for a composition series from `0` to the whole module and a nonempty word, the t
 on the module is the sum of its traces on the nonzero steps (the zero steps contribute
 nothing). -/
 private theorem traceWord_eq_sum_nonzeroStep [FiniteDimensional ℂ M]
-    (s : CompositionSeries (Submodule (WordAlgebra d) M)) [Fintype (NonzeroStep s)]
+    (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) M)) [Fintype (NonzeroStep s)]
     (h0 : s.head = ⊥) (h1 : s.last = ⊤) {w : List (Fin d)} (hw : w ≠ []) :
     traceWord M w =
       ∑ k : NonzeroStep s, traceWord (Submodule.subquot (s k.1.castSucc) (s k.1.succ)) w := by
@@ -351,28 +353,32 @@ private theorem traceWord_eq_sum_nonzeroStep [FiniteDimensional ℂ M]
     rw [show s.toFun (Fin.last s.length) = ⊤ from h1]
     exact traceWord_congr Submodule.topEquiv.symm w
   rw [hsum, ← Finset.sum_filter_of_ne (p := fun k : Fin s.length => ∃ (i : Fin d)
-      (x : Submodule.subquot (s k.castSucc) (s k.succ)), (ofWord [i] : WordAlgebra d) • x ≠ 0)]
+      (x : Submodule.subquot (s k.castSucc)
+          (s k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0)]
   · exact Finset.sum_subtype _ (fun k => Finset.mem_filter.trans
       (and_iff_right (Finset.mem_univ _))) _
   · intro k _ hk
     by_contra hnot
     simp only [not_exists, not_not] at hnot
-    exact hk (traceWord_eq_zero_of_forall_smul_eq_zero hnot hw)
+    exact hk (traceWord_eq_zero_of_forall_ofWord_smul_eq_zero (n := 1) (fun w hw x => by
+      obtain ⟨i, rfl⟩ := List.length_eq_one_iff.mp hw
+      exact hnot i x) hw)
 
-variable {M' : Type*} [AddCommGroup M'] [Module ℂ M'] [Module (WordAlgebra d) M']
-  [IsScalarTower ℂ (WordAlgebra d) M']
+variable {M' : Type*} [AddCommGroup M'] [Module ℂ M'] [Module (WordAlgebra (Fin d)) M']
+  [IsScalarTower ℂ (WordAlgebra (Fin d)) M']
 
 /-- **Equal traces match the nonzero steps**: if two finite-dimensional
 modules have equal traces on every nonempty word, the nonzero steps of any composition series of
 the first and of the second are matched by a bijection pairing isomorphic steps. This is the
 counting argument above applied to the nonzero steps written in bases. -/
 private theorem exists_equiv_nonzeroStep_of_traceWord_eq [FiniteDimensional ℂ M]
-    [FiniteDimensional ℂ M'] (s : CompositionSeries (Submodule (WordAlgebra d) M))
-    (s' : CompositionSeries (Submodule (WordAlgebra d) M')) (h0 : s.head = ⊥) (h1 : s.last = ⊤)
+    [FiniteDimensional ℂ M'] (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) M))
+    (s' : CompositionSeries (Submodule (WordAlgebra (Fin d)) M')) (h0 : s.head = ⊥)
+        (h1 : s.last = ⊤)
     (h0' : s'.head = ⊥) (h1' : s'.last = ⊤)
     (htr : ∀ w : List (Fin d), w ≠ [] → traceWord M w = traceWord M' w) :
     ∃ e : NonzeroStep s ≃ NonzeroStep s', ∀ k,
-      Nonempty (Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[WordAlgebra d]
+      Nonempty (Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[WordAlgebra (Fin d)]
         Submodule.subquot (s' (e k).1.castSucc) (s' (e k).1.succ)) := by
   classical
   obtain ⟨τ, hτ⟩ := exists_equiv_isGaugeRelated_of_sum_trace_eq
@@ -395,12 +401,12 @@ private theorem exists_equiv_nonzeroStep_of_traceWord_eq [FiniteDimensional ℂ 
 
 /-- Isomorphic steps of two flags give gauge equivalent step tensors in any coordinates. -/
 private theorem isGaugeRelated_stepTensor_of_linearEquiv
-    (s : CompositionSeries (Submodule (WordAlgebra d) M))
-    (s' : CompositionSeries (Submodule (WordAlgebra d) M')) (k : Fin s.length)
+    (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) M))
+    (s' : CompositionSeries (Submodule (WordAlgebra (Fin d)) M')) (k : Fin s.length)
     (k' : Fin s'.length) {n n' : ℕ}
     (ψ : Submodule.subquot (s k.castSucc) (s k.succ) ≃ₗ[ℂ] (Fin n → ℂ))
     (ψ' : Submodule.subquot (s' k'.castSucc) (s' k'.succ) ≃ₗ[ℂ] (Fin n' → ℂ))
-    (ε : Submodule.subquot (s k.castSucc) (s k.succ) ≃ₗ[WordAlgebra d]
+    (ε : Submodule.subquot (s k.castSucc) (s k.succ) ≃ₗ[WordAlgebra (Fin d)]
       Submodule.subquot (s' k'.castSucc) (s' k'.succ)) :
     IsGaugeRelated (stepTensor s k ψ) (stepTensor s' k' ψ') := by
   obtain ⟨a⟩ := nonempty_linearEquiv_wordModule_stepTensor s k ψ
@@ -409,10 +415,11 @@ private theorem isGaugeRelated_stepTensor_of_linearEquiv
 
 /-- **Matched nonzero steps give equal traces** ((iii)⇒(i)). -/
 private theorem traceWord_eq_of_equiv_nonzeroStep [FiniteDimensional ℂ M]
-    [FiniteDimensional ℂ M'] (s : CompositionSeries (Submodule (WordAlgebra d) M))
-    (s' : CompositionSeries (Submodule (WordAlgebra d) M')) (h0 : s.head = ⊥) (h1 : s.last = ⊤)
+    [FiniteDimensional ℂ M'] (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) M))
+    (s' : CompositionSeries (Submodule (WordAlgebra (Fin d)) M')) (h0 : s.head = ⊥)
+        (h1 : s.last = ⊤)
     (h0' : s'.head = ⊥) (h1' : s'.last = ⊤) (e : NonzeroStep s ≃ NonzeroStep s')
-    (he : ∀ k, Nonempty (Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[WordAlgebra d]
+    (he : ∀ k, Nonempty (Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[WordAlgebra (Fin d)]
         Submodule.subquot (s' (e k).1.castSucc) (s' (e k).1.succ)))
     {w : List (Fin d)} (hw : w ≠ []) : traceWord M w = traceWord M' w := by
   classical
@@ -424,14 +431,14 @@ end Flag
 /-- Same states give matched nonzero steps, for the word modules of two tensors. -/
 private theorem forall_exists_equiv_nonzeroStep_of_sameMPV₂Pos {B : MPSTensor d DB}
     {B' : MPSTensor d DB'} (h : SameMPV₂Pos B B') :
-    ∀ (s : CompositionSeries (Submodule (WordAlgebra d) B.WordModule))
-      (s' : CompositionSeries (Submodule (WordAlgebra d) B'.WordModule)),
+    ∀ (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) B.WordModule))
+      (s' : CompositionSeries (Submodule (WordAlgebra (Fin d)) B'.WordModule)),
       s.head = ⊥ → s.last = ⊤ → s'.head = ⊥ → s'.last = ⊤ →
       ∃ e : {k : Fin s.length // ∃ (i : Fin d) (x : Submodule.subquot (s k.castSucc)
-            (s k.succ)), (ofWord [i] : WordAlgebra d) • x ≠ 0} ≃
+            (s k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0} ≃
           {k : Fin s'.length // ∃ (i : Fin d) (x : Submodule.subquot (s' k.castSucc)
-            (s' k.succ)), (ofWord [i] : WordAlgebra d) • x ≠ 0},
-        ∀ k, Nonempty (Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[WordAlgebra d]
+            (s' k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0},
+        ∀ k, Nonempty (Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[WordAlgebra (Fin d)]
           Submodule.subquot (s' (e k).1.castSucc) (s' (e k).1.succ)) := by
   intro s s' h0 h1 h0' h1'
   have htr : ∀ w : List (Fin d), w ≠ [] → traceWord B.WordModule w = traceWord B'.WordModule w :=
@@ -443,14 +450,14 @@ private theorem forall_exists_equiv_nonzeroStep_of_sameMPV₂Pos {B : MPSTensor 
 /-- Matched nonzero steps give the same states, for the word modules of two tensors. -/
 private theorem sameMPV₂Pos_of_exists_equiv_nonzeroStep {B : MPSTensor d DB}
     {B' : MPSTensor d DB'}
-    (h : ∃ (s : CompositionSeries (Submodule (WordAlgebra d) B.WordModule))
-      (s' : CompositionSeries (Submodule (WordAlgebra d) B'.WordModule)),
+    (h : ∃ (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) B.WordModule))
+      (s' : CompositionSeries (Submodule (WordAlgebra (Fin d)) B'.WordModule)),
       s.head = ⊥ ∧ s.last = ⊤ ∧ s'.head = ⊥ ∧ s'.last = ⊤ ∧
       ∃ e : {k : Fin s.length // ∃ (i : Fin d) (x : Submodule.subquot (s k.castSucc)
-            (s k.succ)), (ofWord [i] : WordAlgebra d) • x ≠ 0} ≃
+            (s k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0} ≃
           {k : Fin s'.length // ∃ (i : Fin d) (x : Submodule.subquot (s' k.castSucc)
-            (s' k.succ)), (ofWord [i] : WordAlgebra d) • x ≠ 0},
-        ∀ k, Nonempty (Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[WordAlgebra d]
+            (s' k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0},
+        ∀ k, Nonempty (Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[WordAlgebra (Fin d)]
           Submodule.subquot (s' (e k).1.castSucc) (s' (e k).1.succ))) :
     SameMPV₂Pos B B' := by
   obtain ⟨s, s', h0, h1, h0', h1', e, he⟩ := h
@@ -466,23 +473,23 @@ nonzero when some letter acts on it as a nonzero map. -/
 theorem tfae_sameMPV₂Pos_compositionSeries {B : MPSTensor d DB} {B' : MPSTensor d DB'} :
     List.TFAE
       [SameMPV₂Pos B B',
-        ∀ (s : CompositionSeries (Submodule (WordAlgebra d) B.WordModule))
-          (s' : CompositionSeries (Submodule (WordAlgebra d) B'.WordModule)),
+        ∀ (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) B.WordModule))
+          (s' : CompositionSeries (Submodule (WordAlgebra (Fin d)) B'.WordModule)),
           s.head = ⊥ → s.last = ⊤ → s'.head = ⊥ → s'.last = ⊤ →
           ∃ e : {k : Fin s.length // ∃ (i : Fin d) (x : Submodule.subquot (s k.castSucc)
-                (s k.succ)), (ofWord [i] : WordAlgebra d) • x ≠ 0} ≃
+                (s k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0} ≃
               {k : Fin s'.length // ∃ (i : Fin d) (x : Submodule.subquot (s' k.castSucc)
-                (s' k.succ)), (ofWord [i] : WordAlgebra d) • x ≠ 0},
-            ∀ k, Nonempty (Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[WordAlgebra d]
+                (s' k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0},
+            ∀ k, Nonempty (Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[WordAlgebra (Fin d)]
               Submodule.subquot (s' (e k).1.castSucc) (s' (e k).1.succ)),
-        ∃ (s : CompositionSeries (Submodule (WordAlgebra d) B.WordModule))
-          (s' : CompositionSeries (Submodule (WordAlgebra d) B'.WordModule)),
+        ∃ (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) B.WordModule))
+          (s' : CompositionSeries (Submodule (WordAlgebra (Fin d)) B'.WordModule)),
           s.head = ⊥ ∧ s.last = ⊤ ∧ s'.head = ⊥ ∧ s'.last = ⊤ ∧
           ∃ e : {k : Fin s.length // ∃ (i : Fin d) (x : Submodule.subquot (s k.castSucc)
-                (s k.succ)), (ofWord [i] : WordAlgebra d) • x ≠ 0} ≃
+                (s k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0} ≃
               {k : Fin s'.length // ∃ (i : Fin d) (x : Submodule.subquot (s' k.castSucc)
-                (s' k.succ)), (ofWord [i] : WordAlgebra d) • x ≠ 0},
-            ∀ k, Nonempty (Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[WordAlgebra d]
+                (s' k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0},
+            ∀ k, Nonempty (Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[WordAlgebra (Fin d)]
               Submodule.subquot (s' (e k).1.castSucc) (s' (e k).1.succ))] := by
   tfae_have 1 → 2 := forall_exists_equiv_nonzeroStep_of_sameMPV₂Pos
   tfae_have 2 → 3 := fun h =>
@@ -496,15 +503,15 @@ theorem tfae_sameMPV₂Pos_compositionSeries {B : MPSTensor d DB} {B' : MPSTenso
 every invariant flag `s` of `B` and every invariant flag `s'` of `B'` there is a bijection `e`
 between their nonzero steps such that, in any coordinates `ψ` of a nonzero step `k` of `s` and `ψ'`
 of the step `e k` of `s'`, the tensors of the two steps are gauge equivalent. -/
-theorem SameMPV₂Pos.exists_equiv_isGaugeRelated_stepTensor {B : MPSTensor d DB}
+theorem _root_.MPTensor.SameMPV₂Pos.exists_equiv_isGaugeRelated_stepTensor {B : MPSTensor d DB}
     {B' : MPSTensor d DB'} (h : SameMPV₂Pos B B')
-    (s : CompositionSeries (Submodule (WordAlgebra d) B.WordModule))
-    (s' : CompositionSeries (Submodule (WordAlgebra d) B'.WordModule))
+    (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) B.WordModule))
+    (s' : CompositionSeries (Submodule (WordAlgebra (Fin d)) B'.WordModule))
     (hs₀ : s.head = ⊥) (hs₁ : s.last = ⊤) (hs'₀ : s'.head = ⊥) (hs'₁ : s'.last = ⊤) :
     ∃ e : {k : Fin s.length // ∃ (i : Fin d) (x : Submodule.subquot (s k.castSucc)
-          (s k.succ)), (ofWord [i] : WordAlgebra d) • x ≠ 0} ≃
+          (s k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0} ≃
         {k : Fin s'.length // ∃ (i : Fin d) (x : Submodule.subquot (s' k.castSucc)
-          (s' k.succ)), (ofWord [i] : WordAlgebra d) • x ≠ 0},
+          (s' k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0},
       ∀ k {n n' : ℕ} (ψ : Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[ℂ] (Fin n → ℂ))
         (ψ' : Submodule.subquot (s' (e k).1.castSucc) (s' (e k).1.succ) ≃ₗ[ℂ] (Fin n' → ℂ)),
         IsGaugeRelated (stepTensor s k.1 ψ) (stepTensor s' (e k).1 ψ') := by
@@ -520,17 +527,17 @@ sitting at the zero steps of `s`); and the block `k ∈ S` sits at the position 
 By `MultiBlockCompression.stepEquiv`, the step `k` is then isomorphic to the word module of `C k`,
 so `C k` is the step `k` written in a basis. -/
 theorem exists_multiBlockCompression_mem_iff_and_flag_eq_and_ord_eq {B : MPSTensor d DB}
-    (s : CompositionSeries (Submodule (WordAlgebra d) B.WordModule)) (h0 : s.head = ⊥)
+    (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) B.WordModule)) (h0 : s.head = ⊥)
     (h1 : s.last = ⊤) :
     ∃ (S : Finset (Fin s.length)) (D : Fin s.length → ℕ) (C : ∀ k, MPSTensor d (D k))
       (Q : MultiBlockCompression B S C) (hr : s.length = S.card + Q.z),
       (∀ k, k ∈ S ↔ ∃ (i : Fin d) (x : Submodule.subquot (s k.castSucc) (s k.succ)),
-          (ofWord [i] : WordAlgebra d) • x ≠ 0) ∧
+          (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0) ∧
         (∀ k : Fin (s.length + 1), Q.flag (Fin.cast (congrArg (· + 1) hr) k) = s k) ∧
           ∀ (k : Fin s.length) (hk : k ∈ S), Q.ord (Sum.inl ⟨k, hk⟩) = Fin.cast hr k := by
   classical
   let p : Fin s.length → Prop := fun k => ∃ (i : Fin d)
-    (x : Submodule.subquot (s k.castSucc) (s k.succ)), (ofWord [i] : WordAlgebra d) • x ≠ 0
+    (x : Submodule.subquot (s k.castSucc) (s k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0
   let S : Finset (Fin s.length) := Finset.univ.filter p
   have hS : ∀ k, k ∈ S ↔ p k := fun k => by simp [S]
   let D : Fin s.length → ℕ := fun k =>
@@ -544,7 +551,8 @@ theorem exists_multiBlockCompression_mem_iff_and_flag_eq_and_ord_eq {B : MPSTens
   have hneg : ∀ k (hk : k ∉ S), lab k = Sum.inr (Fintype.equivFin _ ⟨k, hk⟩) := fun k hk => by
     simp [lab, Equiv.sumCompl_symm_apply_of_neg hk]
   have hzero : ∀ (k : Fin s.length) (t : Fin z), lab k = Sum.inr t → ∀ (i : Fin d)
-      (x : Submodule.subquot (s k.castSucc) (s k.succ)), (ofWord [i] : WordAlgebra d) • x = 0 := by
+      (x : Submodule.subquot (s k.castSucc)
+          (s k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x = 0 := by
     intro k t hk i x
     by_cases hkS : k ∈ S
     · rw [hpos k hkS] at hk

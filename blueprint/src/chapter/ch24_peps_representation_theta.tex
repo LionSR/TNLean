@@ -17,12 +17,13 @@
     \lean{Representation.thetaOperator_apply_of_mem,
         Representation.thetaOperator_apply_of_multiplicity_one}
     \leanok
-    \uses{def:peps_representation_theta, thm:peps_weighted_character_projectors}
+    \uses{def:peps_representation_theta,thm:peps_weighted_character_projectors}
     On an irreducible summand of character $\chi_i$, the operator $\Theta$
     is multiplication by $(d_i/m_i)^{1/4}$. If $m_i=1$, the scalar is $d_i^{1/4}$.
 \end{lemma}
 
 \begin{proof}\leanok
+    This is~\cite[``Action of the fourth-root weights'']{QICLean2026Blueprint}.
     Each isotypic projector is the identity on its own irreducible summands
     and zero on the others. The weighted sum retains precisely the coefficient
     of the given character.
@@ -33,8 +34,7 @@
     \lean{Representation.thetaOperator_pow_four,
         Representation.thetaOperator_commute}
     \leanok
-    \uses{thm:peps_representation_theta_scalar, thm:peps_delta_block_form,
-        thm:peps_weighted_character_projectors}
+    \uses{thm:peps_representation_theta_scalar,thm:peps_delta_block_form,thm:peps_weighted_character_projectors}
     The weight operator commutes with the representation and satisfies
     $\Theta^4=|G|\Delta$. These algebraic identities require neither unitarity
     nor semi-regularity. The factor $|G|$ corrects the printed equality
@@ -44,6 +44,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
+    This is~\cite[``Fourth power and symmetry of the weight
+        operator'']{QICLean2026Blueprint}.
     On every irreducible summand, the fourth power of the positive real root
     is $d_i/m_i$, while $\Delta$ acts by $d_i/(m_i|G|)$.
     Complete reducibility gives the operator identity. Each weighted isotypic

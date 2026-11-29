@@ -1,0 +1,196 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Channel.KrausMap.SingleKrausPositivity
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Operator.Periodic.FirstSite
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Channel.KrausMap.SingleKrausMap
+
+/-!
+# Sitewise physical matrices on periodic MPOs
+
+A one-site matrix `V` acts on a chain by its sitewise tensor power
+`(Matrix.piKronecker fun _ : Fin N ↦ V)`, with entries `∏ₙ V (s n) (t n)`. Acting on
+the ket leg at every site left-multiplies the closed MPO by this tensor power.
+Acting on both physical legs is the same as changing the physical basis of
+every local MPO matrix before closing the virtual trace.
+
+This is finite-dimensional tensor-product algebra.  The construction is used
+below with the BNT physical-sector projections of arXiv:1606.00608,
+Appendix C.2, equations `generateMPDO` and `sigmaNKj`.
+-/
+
+open scoped Matrix BigOperators Kronecker
+
+namespace MPOTensor
+
+variable {d D e f : ℕ}
+
+open PhysicalSectorFactorization
+
+private theorem trace_mul_evalWord_ketLeftMul_ofFn
+    (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ) {N : ℕ}
+    (X : Matrix (Fin D) (Fin D) ℂ) (σ τ : Fin N → Fin d) :
+    Matrix.trace (X * evalWord (M.ketLeftMul P) (List.ofFn σ) (List.ofFn τ)) =
+      ∑ ρ : Fin N → Fin d, (∏ n : Fin N, P (σ n) (ρ n)) *
+        Matrix.trace (X * evalWord M (List.ofFn ρ) (List.ofFn τ)) := by
+  induction N generalizing X with
+  | zero => simp
+  | succ n ih =>
+      simp only [List.ofFn_succ, evalWord_cons, ketLeftMul]
+      rw [← Matrix.mul_assoc, Matrix.mul_sum, Finset.sum_mul, Matrix.trace_sum]
+      simp_rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
+      have reindex : ∀ F : (Fin (n + 1) → Fin d) → ℂ,
+          ∑ ρ, F ρ = ∑ k : Fin d, ∑ ρ' : Fin n → Fin d, F (Fin.cons k ρ') :=
+        fun F => by
+          rw [← Fintype.sum_prod_type']
+          exact ((Fin.consEquiv fun _ : Fin (n + 1) ↦ Fin d).sum_comp F).symm
+      rw [reindex]
+      simp only [Fin.cons_zero, Fin.cons_succ, Fin.prod_univ_succ]
+      apply Finset.sum_congr rfl
+      intro k _
+      rw [ih, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro ρ _
+      rw [Matrix.mul_assoc]
+      ring
+
+/-- Applying a matrix to the ket leg at every site left-multiplies the closed
+MPO by its sitewise tensor power. -/
+theorem mpo_ketLeftMul (M : MPOTensor d D)
+    (P : Matrix (Fin d) (Fin d) ℂ) (N : ℕ) :
+    mpo (M.ketLeftMul P) N = (Matrix.piKronecker fun _ : Fin N ↦ P) * mpo M N := by
+  ext σ τ
+  simp only [Matrix.mul_apply, mpo_apply, mpoMatrixEntry, Matrix.piKronecker_apply]
+  simpa only [Matrix.one_mul] using
+    trace_mul_evalWord_ketLeftMul_ofFn M P (1 : Matrix (Fin D) (Fin D) ℂ) σ τ
+
+/-- Reindex a pair of bra and ket configurations as a configuration of pairs. -/
+def braKetFunctionsEquiv {i a b : Type*} :
+    ((i → b) × (i → a)) ≃ (i → a × b) :=
+  (Equiv.prodComm _ _).trans
+    (Equiv.arrowProdEquivProdArrow i (fun _ ↦ a) (fun _ ↦ b)).symm
+
+/-- Word evaluation after a physical basis change, expanded over the original
+ket and bra configurations. -/
+theorem evalWord_changePhysicalBasis_ofFn
+    (V : Matrix (Fin e) (Fin d) ℂ) (M : MPOTensor d D) {N : ℕ}
+    (s t : Fin N → Fin e) :
+    evalWord (changePhysicalBasis V M) (List.ofFn s) (List.ofFn t) =
+      ∑ x : Fin N → Fin d × Fin d,
+        (∏ i : Fin N, V (s i) (x i).1 * star (V (t i) (x i).2)) •
+          evalWord M
+            (List.ofFn fun i : Fin N ↦ (x i).1)
+            (List.ofFn fun i : Fin N ↦ (x i).2) := by
+  rw [evalWord_ofFn]
+  simp_rw [changePhysicalBasis_apply_eq_sum]
+  rw [List.prod_ofFn_sum]
+  apply Finset.sum_congr rfl
+  intro x _
+  rw [List.prod_ofFn_smul, evalWord_ofFn]
+
+/-- Acting on every site by `V` sends an arbitrary virtual-boundary closure
+of `M` to the corresponding closure after changing the physical basis.
+
+This is the configuration-index form of
+\((V^{\otimes N})\rho_X^{(N)}(M)(V^{\otimes N})^\dagger\), with the same
+virtual boundary matrix \(X\) on both sides. -/
+theorem singleKrausMap_piKronecker_physCloseN
+    (V : Matrix (Fin e) (Fin d) ℂ) (M : MPOTensor d D) (N : ℕ)
+    (X : Matrix (Fin D) (Fin D) ℂ) :
+    singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ V) (physCloseN M N X) =
+      physCloseN (changePhysicalBasis V M) N X := by
+  ext s t
+  simp only [singleKrausMap_apply, Matrix.mul_apply,
+    Matrix.conjTranspose_apply, Matrix.piKronecker_apply, physCloseN_apply,
+    evalWord_changePhysicalBasis_ofFn, Matrix.sum_mul, Matrix.smul_mul,
+    Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul, star_prod]
+  have hexpand :
+      (∑ q : Fin N → Fin d,
+        (∑ p : Fin N → Fin d,
+          (∏ i : Fin N, V (s i) (p i)) *
+            Matrix.trace
+              (evalWord M (List.ofFn p) (List.ofFn q) * X)) *
+          (∏ i : Fin N, star (V (t i) (q i)))) =
+        ∑ q : Fin N → Fin d, ∑ p : Fin N → Fin d,
+          ((∏ i : Fin N, V (s i) (p i)) *
+            Matrix.trace
+              (evalWord M (List.ofFn p) (List.ofFn q) * X)) *
+          (∏ i : Fin N, star (V (t i) (q i))) := by
+    apply Finset.sum_congr rfl
+    intro q _
+    simpa only using Finset.sum_mul Finset.univ
+      (fun p : Fin N → Fin d ↦
+        (∏ i : Fin N, V (s i) (p i)) *
+          Matrix.trace
+            (evalWord M (List.ofFn p) (List.ofFn q) * X))
+      (∏ i : Fin N, star (V (t i) (q i)))
+  rw [hexpand]
+  have h := Fintype.sum_equiv
+    (braKetFunctionsEquiv (i := Fin N) (a := Fin d) (b := Fin d))
+    (fun p : (Fin N → Fin d) × (Fin N → Fin d) ↦
+      (∏ i : Fin N, V (s i) (p.2 i)) *
+        Matrix.trace
+          (evalWord M (List.ofFn p.2) (List.ofFn p.1) * X) *
+        (∏ i : Fin N, star (V (t i) (p.1 i))))
+    (fun x : Fin N → Fin d × Fin d ↦
+      (∏ i : Fin N, V (s i) (x i).1 * star (V (t i) (x i).2)) *
+        Matrix.trace
+          (evalWord M
+            (List.ofFn fun i : Fin N ↦ (x i).1)
+            (List.ofFn fun i : Fin N ↦ (x i).2) * X))
+    (fun p ↦ by
+      dsimp
+      change
+        (∏ i : Fin N, V (s i) (p.2 i)) *
+              Matrix.trace
+                (evalWord M (List.ofFn p.2) (List.ofFn p.1) * X) *
+            (∏ i : Fin N, star (V (t i) (p.1 i))) =
+          (∏ i : Fin N,
+            V (s i) (p.2 i) * star (V (t i) (p.1 i))) *
+            Matrix.trace
+              (evalWord M (List.ofFn p.2) (List.ofFn p.1) * X)
+      have hprod :
+          (∏ i : Fin N,
+            V (s i) (p.2 i) * star (V (t i) (p.1 i))) =
+            (∏ i : Fin N, V (s i) (p.2 i)) *
+              (∏ i : Fin N, star (V (t i) (p.1 i))) := by
+        exact Finset.prod_mul_distrib
+      rw [hprod]
+      ring)
+  rw [Fintype.sum_prod_type] at h
+  exact h
+
+/-- Acting on every site by `V` sends the MPO of `M` to the MPO obtained by
+changing every local physical matrix by `V`.
+
+This is the configuration-index form of
+\((V^{\otimes N})\rho^{(N)}(M)(V^{\otimes N})^\dagger\).
+-/
+theorem singleKrausMap_piKronecker_mpo
+    (V : Matrix (Fin e) (Fin d) ℂ) (M : MPOTensor d D) (N : ℕ) :
+    singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ V) (mpo M N) =
+      mpo (changePhysicalBasis V M) N := by
+  simpa only [physCloseN_identity_eq_mpo] using
+    singleKrausMap_piKronecker_physCloseN V M N
+      (1 : Matrix (Fin D) (Fin D) ℂ)
+
+/-- If an MPO is positive after an isometric physical inclusion, then it was
+already positive before inclusion. -/
+theorem isMPDO_of_changePhysicalBasis_isMPDO_of_isometry
+    (V : Matrix (Fin e) (Fin d) ℂ) (hV : Vᴴ * V = 1)
+    (M : MPOTensor d D) (hM : IsMPDO (changePhysicalBasis V M)) :
+    IsMPDO M := by
+  intro N hN
+  apply Matrix.posSemidef_of_singleKraus_isometry
+    (Matrix.piKronecker fun _ : Fin N ↦ V) (Matrix.piKronecker_const_isometry V hV N)
+  rw [singleKrausMap_piKronecker_mpo]
+  exact hM N hN
+
+end MPOTensor

@@ -42,10 +42,11 @@ $\langle\phi-\Psi_a,M\phi\rangle+\langle\Psi_a,M(\phi-\Psi_a)\rangle$. For
 $M=\sum_{i<N}M_i$ with $\|M_i\|\le J$ the error term is $4NJb$, so with $b=b_h$
 (\ref{eq:hastings05_hierarchical_energy_proved}) is
 (\ref{eq:hastings05_hierarchical_energy_hchy}) with the explicit constant
-$4NJb_h$.\footnote{\leanid{TNLean.MPS.AreaLaw.LocalSolution.exists_mem_range_re_inner_le_add}
+$4NJb_h$.\footnote{\leanid{Matrix.exists_mem_range_re_inner_le_add}
     and
-    \leanid{TNLean.MPS.AreaLaw.LocalSolution.exists_mem_range_re_inner_sum_le_add}
-    in \doclink{TNLean/MPS/AreaLaw/LocalSolution/HierarchicalEnergy}.}
+    \leanid{Matrix.exists_mem_range_re_inner_sum_le_add}
+    in the QICLean module \path{QICLean/Spectral/LowEnergy/HierarchyLevels}; see the QICLean
+    note \url{https://sirui-lu.com/QICLean/paper-gaps/hastings05_hierarchical_energy.pdf}.}
 
 \section{Every final state}
 At level $m+1$ the source compresses the operator $M$ joining the two halves
@@ -216,9 +217,9 @@ $\|(M_i-\langle M_i\rangle_\psi)\psi\|\le Je^{-r}$ give
 Both bounds are independent of $M$. For equal blocks, exactly $2\ell$
 centres are assigned to an edge, improving the constants to $4\ell J$
 and $2\ell Je^{-r}$.\footnote{Declarations:
-\leanid{TNLean.MPS.AreaLaw.LocalSolution.roundedPeriodicBlockCount},
-\leanid{TNLean.MPS.AreaLaw.LocalSolution.roundedPeriodicEdge_support_of_cover},
-\leanid{TNLean.MPS.AreaLaw.LocalSolution.roundedPeriodicEdge_zero_support},
+\leanid{ManyBody.roundedPeriodicBlockCount},
+\leanid{ManyBody.roundedPeriodicEdge_support_of_cover},
+\leanid{ManyBody.roundedPeriodicEdge_zero_support},
 \leanid{TNLean.MPS.AreaLaw.LocalSolution.card_roundedPeriodicEdge_fibre_le},
 \leanid{TNLean.MPS.AreaLaw.LocalSolution.sum_roundedPeriodicOperator},
 \leanid{TNLean.MPS.AreaLaw.LocalSolution.residual_roundedPeriodicOperator_le}, and
@@ -244,7 +245,7 @@ $\|\widetilde H_i-M_i\|\le Je^{-r}$ implies
 Here $J$ absorbs the fixed factors in the local norm, residual and
 localization estimates. A Gaussian-filtered term need not be close in
 operator norm to the corresponding unfiltered interaction.\footnote{
-\leanid{TNLean.Lattice.sum_gaussianFilteredTerm} and
+\leanid{ManyBody.sum_gaussianFilteredTerm} and
 \leanid{TNLean.MPS.AreaLaw.LocalSolution.card_le_two_mul_re_trace_of_roundedPeriodicProjection}.}
 
 \section{An explicit integer quadratic logarithmic radius}
@@ -312,8 +313,8 @@ are proved, not additional premises of the physical hierarchy theorem.
 At $R=0$, the local terms commute and both filters equal $H_i$ exactly.
 The uniform physical theorem therefore includes zero range and arbitrary
 physical length.\footnote{Declarations:
-\leanid{TNLean.MPS.AreaLaw.LocalSolution.periodicPhysicalMetricSpace},
-\leanid{TNLean.MPS.AreaLaw.LocalSolution.card_periodicPhysical_metricRangeBall_le},
+\leanid{ManyBody.cyclicMetricSpace},
+\leanid{ManyBody.card_metricRangeBall_cyclicMetricSpace_le},
 \leanid{TNLean.MPS.AreaLaw.LocalSolution.physicalPeriodicProjectionRadius},
 \leanid{TNLean.MPS.AreaLaw.LocalSolution.periodicPhysicalTruncatedTerm},
 \leanid{TNLean.MPS.AreaLaw.LocalSolution.exists_periodicPhysicalTruncatedTerm_localization}, and

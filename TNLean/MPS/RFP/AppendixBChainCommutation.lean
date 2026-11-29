@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.LocalSupportTransport
-import TNLean.MPS.ParentHamiltonian.Martingale.OverlapReduction
-import TNLean.MPS.CanonicalForm.NormalTensorGauge
+import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
+import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.RFP.AppendixBSupportProjectionCommutation
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 
 /-!
 # Appendix B commutation on finite periodic chains
@@ -19,7 +21,22 @@ of commuting parent interactions used in the RFP-to-NNCPH direction.
 The chain length is restricted to (N>2), exactly as in arXiv:1606.00608,
 Theorem 3.10.  The case (N=2) is not part of the source statement: its two
 cyclic windows traverse the same pair of sites in opposite orders.
+
+## Ground spaces of nearest-neighbor parent Hamiltonians at a renormalization fixed point
+
+For a single normal renormalization fixed-point tensor, the kernel of the
+nearest-neighbor parent Hamiltonian on every periodic chain of length greater
+than two is the line spanned by the corresponding matrix product vector.
+
+### References
+
+* Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608, Theorem 3.10,
+  lines 534--541.
 -/
+
+open MPTensor
+
+section
 
 namespace MPSTensor
 
@@ -47,7 +64,7 @@ lines 2205--2218. -/
 theorem AppendixBStructuralData.hasAppendixD2ParentCommutingHamiltonian
     {A : MPSTensor d D} (hStruct : AppendixBStructuralData A)
     (hA : Kraus.IsInjective A) :
-    HasAppendixD2ParentCommutingHamiltonian (d := d) (groundSpace A 3)
+    HasAppendixD2ParentCommutingHamiltonian (α := Fin d) (groundSpace A 3)
       hStruct.appendixBQAXOnCoeffSpace hStruct.appendixBQAXOnCoeffSpace := by
   refine
     { left_idempotent := hStruct.appendixBQAXOnCoeffSpace_idempotent
@@ -63,13 +80,16 @@ length-two parent interactions on every periodic chain of length (N>2).
 Source: arXiv:1606.00608, Definition 3.9, source lines 517--524; Theorem 3.10,
 source lines 534--540; and the structural characterization and basic-vector
 form, source lines 543--578. -/
-theorem AppendixBStructuralData.adjacent_twoSite_localTerms_commute
+theorem AppendixBStructuralData.adjacent_twoSite_parentRingInteraction_terms_commute
     {A : MPSTensor d D} (hStruct : AppendixBStructuralData A)
     {N : ℕ} (hN : 2 < N) (i : Fin N) :
-    localTerm A 2 N i * localTerm A 2 N (cyclicForwardSite i 1) =
-      localTerm A 2 N (cyclicForwardSite i 1) * localTerm A 2 N i :=
-  localTerm_adjacent_twoSite_commute_of_threeSite_zero_one_commute
-    (hStruct.localTerm_two_three_zero_one_commute_of_overlapping
+    haveI : NeZero N := ⟨by omega⟩;
+    Matrix.toLin' ((parentRingInteraction A 2 N).term i) *
+        Matrix.toLin' ((parentRingInteraction A 2 N).term (cyclicForwardSite i 1)) =
+      Matrix.toLin' ((parentRingInteraction A 2 N).term (cyclicForwardSite i 1)) *
+          Matrix.toLin' ((parentRingInteraction A 2 N).term i) :=
+  parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_one_commute
+    (hStruct.term_two_three_zero_one_commute_of_overlapping
       hStruct.hasOverlappingTwoSiteCommutation)
     (by omega) i
 
@@ -84,7 +104,7 @@ theorem AppendixBStructuralData.isNNCPH
     {N : ℕ} (hN : 2 < N) :
     IsNNCPH A N :=
   isNNCPH_of_adjacent_twoSite_commute (le_of_lt hN)
-    (hStruct.adjacent_twoSite_localTerms_commute hN)
+    (hStruct.adjacent_twoSite_parentRingInteraction_terms_commute hN)
 
 /-- A normal left-canonical renormalization fixed-point tensor has commuting
 length-two parent interactions on every periodic chain of length (N>2).
@@ -110,27 +130,6 @@ theorem rfp_implies_nncph_of_leftCanonical
     IsNNCPH A N :=
   (AppendixBStructuralData.ofRFP A hNT hRFP hLeft).isNNCPH hN
 
-/-- Ground-vector form of `rfp_implies_nncph_of_leftCanonical`.
-
-The translated parent terms commute and annihilate the periodic MPS vector.
-The source ground-space spanning clause remains separate.
-
-**Scope restriction (ground vector):** The source implication includes the
-ground-space spanning equation and is stated in canonical-form scope.  This
-theorem proves the commutation and zero-energy equations under an explicit
-left-canonical hypothesis.  The two restrictions are recorded in
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
-
-Source: arXiv:1606.00608, Definition 3.9, source lines 517--524, and
-Theorem 3.10, source lines 534--540. -/
-theorem rfp_implies_nncph_ground_state_of_leftCanonical
-    (A : MPSTensor d D) [NeZero D]
-    (hRFP : IsTransferIdempotent A) (hNT : Kraus.IsNormal A) (hLeft : IsLeftCanonical A)
-    (N : ℕ) (hN : 2 < N) :
-    IsNNCPHGroundState A N :=
-  (rfp_implies_nncph_of_leftCanonical A hRFP hNT hLeft N hN).isNNCPHGroundState
-    (by omega)
-
 /-- A normal renormalization fixed-point tensor has commuting length-two parent
 interactions on every periodic chain of length (N>2).
 
@@ -155,32 +154,66 @@ theorem rfp_implies_nncph (A : MPSTensor d D)
     IsNNCPH A N := by
   have : NeZero D := ⟨hNT.bondDim_ne_zero⟩
   obtain ⟨σ, _hσ, _hσfix, hLeft, hGauge, _hPrim, _hIrr⟩ := hNT.exists_tpGauge
-  have hRFP' : IsTransferIdempotent (Kraus.tpGauge (d := d) (D := D) A σ) :=
+  have hRFP' : IsTransferIdempotent (Kraus.tpGauge (ι := Fin d) (D := D) A σ) :=
     hGauge.isTransferIdempotent_iff.mp hRFP
-  have hNormal' : Kraus.IsNormal (Kraus.tpGauge (d := d) (D := D) A σ) :=
+  have hNormal' : Kraus.IsNormal (Kraus.tpGauge (ι := Fin d) (D := D) A σ) :=
     isNormal_of_gaugeEquiv hNT.isNormal hGauge
   have hNN := rfp_implies_nncph_of_leftCanonical
-    (Kraus.tpGauge (d := d) (D := D) A σ) hRFP' hNormal' hLeft N hN
+    (Kraus.tpGauge (ι := Fin d) (D := D) A σ) hRFP' hNormal' hLeft N hN
   exact hGauge.symm.isNNCPH hNN
 
-/-- Ground-vector form of `rfp_implies_nncph`.
+end MPSTensor
 
-Besides the proved commutation equations, the periodic MPS vector is annihilated
-by every two-site parent interaction.  The source all-chain ground-space
-spanning equation remains separate.
+end
+
+section
+
+namespace MPSTensor
+
+variable {d D : ℕ}
+
+/-- For a single CPSV normal renormalization fixed-point tensor, the kernel of
+the nearest-neighbor parent Hamiltonian is spanned, on every periodic chain of
+length greater than two, by its matrix product vector.
 
 Source: arXiv:1606.00608, Definition 3.9, lines 517--524, and Theorem 3.10,
-lines 534--540.
+lines 534--541.
 
-**Scope restriction (single normal tensor and ground vector):** The source
-theorem is stated for canonical-form tensors and includes the all-chain
-ground-space spanning equation. This theorem treats one CPSV normal tensor and
-proves only commutation and annihilation of its periodic MPS vector. Documented
-in `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
-theorem rfp_implies_nncph_ground_state (A : MPSTensor d D)
-    (hRFP : IsTransferIdempotent A) (hNT : IsNormalTensor A)
-    (N : ℕ) (hN : 2 < N) :
-    IsNNCPHGroundState A N :=
-  (rfp_implies_nncph A hRFP hNT N hN).isNNCPHGroundState (by omega)
+**Scope restriction (single normal tensor):** The source theorem allows a
+canonical-form tensor with several normal sectors and repeated copies. This
+result treats the singleton family consisting of one normal tensor. See
+`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
+theorem rfp_hasParentHamiltonianGroundSpaceSpanning_single
+    (A : MPSTensor d D)
+    (hRFP : IsTransferIdempotent A) (hNT : IsNormalTensor A) :
+    HasParentHamiltonianGroundSpaceSpanning A 2 (fun _ : Fin 1 ↦ A) := by
+  have : NeZero D := ⟨hNT.bondDim_ne_zero⟩
+  intro N hN
+  have hInj : Kraus.IsInjective A := rfp_nt_structural A hNT.isNormal hRFP
+  rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace A (by omega) (by omega),
+    chainGroundSpace_eq_mpvSubmodule hInj (by omega) (by omega) (by omega),
+    ← iSup_mpvSubmodule_eq_bntMPSVectorSpan (fun _ : Fin 1 ↦ A) N]
+  simp
+
+/-- A single CPSV normal renormalization fixed-point tensor satisfies the
+all-chain nearest-neighbor commuting parent-Hamiltonian ground-space condition.
+
+Source: arXiv:1606.00608, Theorem 3.10, lines 534--541.
+
+**Scope restriction (single normal tensor):** The source theorem allows a
+canonical-form tensor with several normal sectors and repeated copies. This
+result treats the singleton family consisting of one normal tensor. See
+`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
+theorem rfp_implies_hasNNCPHGroundSpaces_single
+    (A : MPSTensor d D)
+    (hRFP : IsTransferIdempotent A) (hNT : IsNormalTensor A) :
+    HasNNCPHGroundSpaces A (fun _ : Fin 1 ↦ A) := by
+  have : NeZero D := ⟨hNT.bondDim_ne_zero⟩
+  rw [hasNNCPHGroundSpaces_iff_forall_isNNCPH_and_groundSpaceSpanning]
+  exact
+    ⟨rfp_implies_nncph A hRFP hNT,
+      rfp_hasParentHamiltonianGroundSpaceSpanning_single A hRFP hNT⟩
 
 end MPSTensor
+
+end

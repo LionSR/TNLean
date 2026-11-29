@@ -3,13 +3,27 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTRefinement
-import TNLean.MPS.RFP.BNTDirectSumBasis
-import TNLean.MPS.RFP.NormalIsometryCharacterization
-import TNLean.MPS.RFP.ResidualIsometry
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull
+import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
+import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
 
 /-!
-# Blocks of a literal CPSV renormalization fixed point
+# Isometry characterization of normal renormalization fixed points
+
+A spectrally normal tensor is a renormalization fixed point exactly when it has
+the single-block isometry form from Appendix B of arXiv:1606.00608. The forward
+implication first passes to its left-canonical, trace-preserving Perron
+representative, uses the structural theorem there, and then returns through
+gauge invariance. The reverse implication is the direct rank-one transfer-map
+calculation.
+
+The diagonal dressing in `IsIsometryCanonicalForm` is the documented
+square-root correction to the source display: the decomposition uses
+`Real.sqrt Λ`, while `Λ` itself is positive and trace-normalized.
+
+## Blocks of a literal CPSV renormalization fixed point
 
 This file proves the first source-facing part of arXiv:1606.00608, Corollary 3.12
 (lines 583--590), using the observation in its proof at line 1303 that every
@@ -17,11 +31,57 @@ normal-tensor block of a renormalization fixed point is itself a
 renormalization fixed point.
 -/
 
-open scoped Matrix BigOperators ENNReal Kraus
+open MPTensor
+
+section
 
 namespace MPSTensor
 
 variable {d D : ℕ}
+
+/-- **Normal-tensor RFP/isometry characterization**
+(arXiv:1606.00608, Lemma `charact-NT-pure-RFP`, lines 1274--1301).
+
+For a normal tensor, transfer-map idempotence is equivalent to isometry
+canonical form. Normality itself forces positive bond dimension, so no
+external bond-dimension or left-canonical hypothesis is required. The forward
+implication obtains a left-canonical, trace-preserving Perron representative
+from normality, carries idempotence and algebraic normality to that
+representative, applies the Appendix B theorem, and carries the resulting
+structure back. The reverse implication is
+`isTransferIdempotent_of_isIsometryCanonicalForm`.
+
+**Local fix (square-root diagonal):** the diagonal factor is `sqrt Λ`, with `Λ`
+positive and trace-normalized, rather than the bare `Λ` in the source display.
+This correction is documented in
+`docs/paper-gaps/cpsv16_rfp_isometry_scope.tex`. -/
+theorem _root_.MPTensor.IsNormalTensor.isTransferIdempotent_iff_isIsometryCanonicalForm
+    {A : MPSTensor d D} (hNT : IsNormalTensor A) :
+    IsTransferIdempotent A ↔ IsIsometryCanonicalForm A := by
+  let : NeZero D := ⟨hNT.bondDim_ne_zero⟩
+  constructor
+  · intro hRFP
+    obtain ⟨σ, _hσ, _hσfix, hLeft, hGauge, _hPrim, _hIrr⟩ := hNT.exists_tpGauge
+    have hRFP' : IsTransferIdempotent (Kraus.tpGauge (ι := Fin d) (D := D) A σ) :=
+      hGauge.isTransferIdempotent_iff.mp hRFP
+    have hNormal' : Kraus.IsNormal (Kraus.tpGauge (ι := Fin d) (D := D) A σ) :=
+      isNormal_of_gaugeEquiv hNT.isNormal hGauge
+    have hIso' : IsIsometryCanonicalForm (Kraus.tpGauge (ι := Fin d) (D := D) A σ) :=
+      isIsometryCanonicalForm_of_rfp_nt _ hNormal' hRFP' hLeft
+    exact hGauge.isIsometryCanonicalForm_iff.mpr hIso'
+  · exact isTransferIdempotent_of_isIsometryCanonicalForm A
+
+end MPSTensor
+
+end
+
+section
+
+open scoped Matrix BigOperators ENNReal Kraus
+
+namespace MPSTensor
+
+variable {d D : ℕ} {A : MPSTensor d D}
 
 /-- Transfer idempotence is preserved and reflected by exact reconstruction through a
 coisometry.
@@ -152,14 +212,16 @@ private theorem gaugePhaseEquiv_of_smul
         Algebra.smul_mul_assoc]
       rw [← mul_assoc]
 
-namespace CPSVCanonicalFormData
+section CPSVCanonicalFormData
+
+open MPTensor.CPSVCanonicalFormData
 
 /-- Every listed block of a literal CPSV canonical-form renormalization fixed point has
 unit-modulus weight and is itself a renormalization fixed point.
 
 This is the block consequence of arXiv:1606.00608, Corollary 3.12, lines 583--590,
 with the proof observation at line 1303. -/
-theorem weight_norm_one_and_block_rfp
+theorem _root_.MPTensor.CPSVCanonicalFormData.weight_norm_one_and_block_rfp
     (data : CPSVCanonicalFormData A) (hRFP : IsTransferIdempotent A)
     (k : Fin data.r) :
     ‖data.weights k‖ = 1 ∧ IsTransferIdempotent (data.blocks k) := by
@@ -180,8 +242,11 @@ theorem weight_norm_one_and_block_rfp
     (data.blocks k) (data.blocks_normal k) (data.weights k) (data.weights_ne_zero k)
     hScaledBlock
 
-namespace BNTRefinement
+section BNTRefinement
 
+open MPTensor.CPSVCanonicalFormData.BNTRefinement
+
+set_option linter.style.longLine false in
 /-- The chosen phase-class representatives of a literal CPSV canonical-form
 renormalization fixed point have simultaneous square-root isometry canonical forms, and their
 residual tensors satisfy the full joint residual-isometry equation.
@@ -193,7 +258,8 @@ the empty family.
 
 The square-root diagonal follows TNLean's corrected convention for arXiv:1606.00608,
 Corollary `III.cor3`, lines 583--590; see `IsIsometryCanonicalForm`. -/
-theorem exists_residualIsometryFamily_of_isTransferIdempotent
+theorem
+    _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.exists_residualIsometryFamily_of_isTransferIdempotent
     {data : CPSVCanonicalFormData A} (ref : data.BNTRefinement)
     (hRFP : IsTransferIdempotent A) :
     ∃ (X : (j : Fin data.phaseClasses.g) →
@@ -260,10 +326,10 @@ theorem exists_residualIsometryFamily_of_isTransferIdempotent
   have hPRFP : IsTransferIdempotent (directSumTensor P) :=
     hGaugeDirect.isTransferIdempotent_iff.mp hCRFP
   have hPIrr : ∀ j, Kraus.IsIrreducibleFamily (P j) := fun j =>
-    isIrreducibleTensor_smul (hμne j) _ (hIrr j)
+    isIrreducibleFamily_smul (hμne j) _ (hIrr j)
   have hPLeft : ∀ j, IsLeftCanonical (P j) := fun j =>
     leftCanonical_smul_of_norm_one (μ j) (hμ j) _ (hTP j)
-  have hPDistinct : BlocksNotGaugePhaseEquiv (d := d) P := by
+  have hPDistinct : BlocksNotGaugePhaseEquiv (α := Fin d) P := by
     intro j k hjk hdim hGPE
     apply ref.representativesNotEquiv j k hjk hdim
     apply gaugePhaseEquiv_of_gaugeEquiv_left_right_cast hdim (hGauge j) _ (hGauge k)
@@ -286,14 +352,18 @@ end BNTRefinement
 
 end CPSVCanonicalFormData
 
-namespace IsCPSVCanonicalForm
+section IsCPSVCanonicalForm
 
+open MPTensor.IsCPSVCanonicalForm
+
+set_option linter.style.longLine false in
 /-- Predicate-level form of Corollary 3.12: for the canonical witness data and its chosen BNT
 refinement, the representative blocks possess simultaneous square-root isometry forms with a
 joint residual-isometry family.
 
 Source: arXiv:1606.00608, Corollary `III.cor3`, lines 583--590. -/
-theorem exists_bntRefinement_residualIsometryFamily_of_isTransferIdempotent
+theorem
+    _root_.MPTensor.IsCPSVCanonicalForm.exists_bntRefinement_residualIsometryFamily_of_isTransferIdempotent
     (hCF : IsCPSVCanonicalForm A) (hRFP : IsTransferIdempotent A) :
     ∃ (X : (j : Fin hCF.data.phaseClasses.g) →
         Matrix (Fin (hCF.data.dim (hCF.data.representativeIndex j)))
@@ -315,3 +385,5 @@ theorem exists_bntRefinement_residualIsometryFamily_of_isTransferIdempotent
 end IsCPSVCanonicalForm
 
 end MPSTensor
+
+end

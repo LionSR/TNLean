@@ -3,12 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Circuit.WeightedGHZ
-import TNLean.Circuit.EntropySupport
-import TNLean.MPS.AreaLaw.Basic
-import QICLean.Analysis.CfcConjugation
-import QICLean.Analysis.EnergyTruncation
-import QICLean.Analysis.GroundEnergyBounds
+import QICLean.ManyBody.Sites.PlacedConfiguration
+import QICLean.ManyBody.Sites.Product.ProductVector
+import QICLean.ManyBody.Entropy.Filter.Optimizer
+import QICLean.ManyBody.Sites.Lattice.Chain
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Spectral.Filter.EnergyTruncation
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
@@ -30,6 +31,8 @@ recorded in `docs/audits/2026-10-29_hard_truncation_cutoff.md` and the QICLean n
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_hard_truncation_windows.pdf.
 The source paper is unchanged.
 -/
+
+open ManyBody (interval)
 
 open Matrix
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
@@ -183,11 +186,12 @@ theorem bondTerm_positive_contraction (K : ℕ) (i : Fin (K + 1)) :
   · exact diagonal_positive_contraction _ (boundary_bounds K)
   · exact diagonal_positive_contraction _ (internal_bounds K j)
 
-private theorem oneSite_mem {K : ℕ} (i : Fin (K + 2)) (S : Set (Fin (K + 2)))
-    (hi : i ∈ S) : oneSite K i ∈ QuantumCircuit.supportedOperators 2 S := by
-  apply QuantumCircuit.supportedOperators_mono (Set.singleton_subset_iff.mpr hi)
-  simpa only [oneSite, bit, Complex.ofReal_natCast] using
-    QuantumCircuit.diagonal_comp_eval_mem_supportedOperators i (fun x ↦ (x.val : ℂ))
+private theorem oneSite_mem {K : ℕ} (i : Fin (K + 2)) (S : Finset (Fin (K + 2)))
+    (hi : i ∈ S) : oneSite K i ∈ ManyBody.supportedOperators (fun _ ↦ Fin 2) S := by
+  apply ManyBody.supportedOperators_mono (Finset.singleton_subset_iff.mpr hi)
+  rw [oneSite]
+  exact ManyBody.diagonal_mem_supportedOperators fun σ τ h ↦ by
+    simp only [bit, h i (Finset.mem_singleton_self i)]
 
 private theorem boundary_formula (K : ℕ) :
     boundary K = (1 - (1 / 4 : ℂ) • oneSite K 0) * (1 - oneSite K 1) := by
@@ -213,29 +217,30 @@ private theorem internal_formula (K : ℕ) (j : Fin K) :
 
 /-- Actual nearest-neighbor supports are derived for all terms, including both endpoints. -/
 theorem bondTerm_supported (K : ℕ) (i : Fin (K + 1)) :
-    Entropy.IsSupportedOn (n := fun _ : Fin (K + 2) ↦ 2) (bondTerm K i)
+    ManyBody.IsSupportedOn (X := fun _ ↦ Fin 2) (bondTerm K i)
       (interval (K + 2) i.val (i.val + 2)) := by
+  change _ ∈ ManyBody.supportedOperators _ _
   refine Fin.cases ?_ (fun j ↦ ?_) i
-  · apply QuantumCircuit.isSupportedOn_of_mem_supportedOperators
-    change boundary K ∈ _
+  · change boundary K ∈ _
     rw [boundary_formula]
-    apply QuantumCircuit.mul_mem_supportedOperators
-    · exact Submodule.sub_mem _ (QuantumCircuit.one_mem_supportedOperators _)
-        (Submodule.smul_mem _ _ (oneSite_mem 0 _ (by simp [interval])))
-    · exact Submodule.sub_mem _ (QuantumCircuit.one_mem_supportedOperators _)
+    apply mul_mem
+    · change _ ∈ ManyBody.supportedOperators _ _
+      exact sub_mem (one_mem (ManyBody.supportedOperators _ _))
+        (SMulMemClass.smul_mem _ (oneSite_mem 0 _ (by simp [interval])))
+    · change _ ∈ ManyBody.supportedOperators _ _
+      exact sub_mem (one_mem (ManyBody.supportedOperators _ _))
         (oneSite_mem 1 _ (by simp [interval]))
-  · apply QuantumCircuit.isSupportedOn_of_mem_supportedOperators
-    change internalTerm K j ∈ _
+  · change internalTerm K j ∈ _
     rw [internal_formula]
     split_ifs with hj
-    · apply Submodule.smul_mem
-      apply Submodule.add_mem
-      · exact oneSite_mem _ _ (by simp only [interval, Finset.coe_filter,
-          Finset.mem_univ, true_and, Set.mem_ofPred_eq, Fin.val_succ]; omega)
-      · exact oneSite_mem _ _ (by simp only [interval, Finset.coe_filter,
-          Finset.mem_univ, true_and, Set.mem_ofPred_eq, Fin.val_succ]; omega)
-    · exact oneSite_mem _ _ (by simp only [interval, Finset.coe_filter,
-        Finset.mem_univ, true_and, Set.mem_ofPred_eq, Fin.val_succ]; omega)
+    · apply SMulMemClass.smul_mem
+      apply add_mem
+      · exact oneSite_mem _ _ (by simp only [interval, Finset.mem_filter,
+          Finset.mem_univ, true_and, Fin.val_succ]; omega)
+      · exact oneSite_mem _ _ (by simp only [interval, Finset.mem_filter,
+          Finset.mem_univ, true_and, Fin.val_succ]; omega)
+    · exact oneSite_mem _ _ (by simp only [interval, Finset.mem_filter,
+        Finset.mem_univ, true_and, Fin.val_succ]; omega)
 
 private def groundConfig (K : ℕ) : Config K := fun i ↦ if i = 0 then 1 else 0
 private def highConfig (K : ℕ) : Config K := fun _ ↦ 1

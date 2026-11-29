@@ -3,8 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.CZXPermutedBlocks
-import TNLean.MPS.Symmetry.MPOSymmetry.DomainWall
+import TNLean.MPS.Examples.CZX.CZXPermutedBlocks
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
 
 /-!
 # CZX: domain walls between the two product states and `c_{AB} c_{BA} = -1`
@@ -50,7 +50,7 @@ against regions longer than a buffer; documented in
 noncomputable section
 
 open scoped Matrix Kronecker
-open TNLean.Algebra MPOTensor MPOTensor.GroupFamily MPSTensor
+open MPOTensor MPOTensor.GroupFamily MPSTensor
 
 namespace CZXCompression
 

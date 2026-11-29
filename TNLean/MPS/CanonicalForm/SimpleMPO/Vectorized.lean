@@ -1,0 +1,367 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
+import TNLean.MPS.Operator.Boundary.BoundaryRepresentationClosedness
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+
+/-!
+# Strong and weak on-site symmetry of the vectorized density operator
+
+**Source.** Garre Rubio, Molnár, Schuch, Verstraete 2026 (arXiv:2603.28349),
+`References/2603.28349/main.tex` lines 362–368: a density operator is weakly symmetric,
+`[U, ρ] = 0`, or strongly symmetric, `U ρ = ρ`; for a matrix product density operator both
+conditions are read on the vectorized state `|ρ⟩⟩`, an MPS, where `U ρ U^†` becomes
+`(U ⊗ \bar U) |ρ⟩⟩` and `U ρ` becomes `(U ⊗ 1) |ρ⟩⟩`. The strong and weak symmetries of a
+family are those of Sun 2025 (arXiv:2504.16985), `References/2504.16985/main.tex` line 182.
+
+**Formalized here.** The vectorized coefficient of `ρ^{(L)}(X,M)` is the trace of
+`X` times the corresponding word of `M` on the pair alphabet (ket letter first, bra letter
+second). Acting with `u ⊗ v` on every doubled
+physical index sends `ρ` to `u^{⊗L} ρ (v^{⊗L})^T`, preserving the boundary `X`.
+For a unitary on-site representation, weak symmetry is therefore invariance
+of these boundary-weighted coefficients under `g ↦ U_g ⊗ \bar U_g`;
+strong symmetry is their proportionality under `g ↦ U_g ⊗ 1`.
+
+At identity boundary the coefficients are ordinary periodic matrix product
+vectors, and weak symmetry becomes on-site symmetry of `M` on the pair alphabet.
+
+## Main definitions
+
+* `MPOTensor.pairTwist`: the tensor `∑_{k,l} u_{ik} v_{jl} M^{kl}`.
+* `MPOTensor.pairOperator`, `MPOTensor.pairRep`: `u ⊗ v` on the pair alphabet, and
+  the representation `g ↦ U_g ⊗ V_g`.
+* `MPOTensor.doubledRep`: `g ↦ U_g ⊗ \bar U_g`.
+
+## Main results
+
+* `MPOTensor.mpoWithBoundary_pairTwist`: physical twists preserve the virtual boundary.
+* `MPOTensor.mpo_pairTwist`: the identity-boundary specialization.
+* `MPOTensor.pairTwist_map_star`, `MPOTensor.pairOperator_map_star`: for `v = \bar u` the twist
+  and the doubled operator are the existing `changePhysicalBasis u` and
+  `doubledPhysicalMatrix u`.
+* `MPOTensor.twistedTensor_pairRep`: twisting by `g ↦ U_g ⊗ V_g` is `pairTwist`.
+* `MPOTensor.sameMPV_iff_mpo_eq`: equal matrix product vectors on the pair alphabet are
+  equal density operators at every positive length.
+* `MPOTensor.isWeakOnSiteSymmetry_iff_mpvWithBoundary`,
+  `MPOTensor.isStrongOnSiteSymmetry_iff_mpvWithBoundary`: the general vectorized forms.
+* `MPOTensor.isWeakOnSiteSymmetry_iff_isOnSiteSymmetric`,
+  `MPOTensor.isStrongOnSiteSymmetry_iff_mpv`: the identity-boundary forms.
+
+## References
+- [arXiv:2603.28349](https://arxiv.org/abs/2603.28349) -- J. Garre Rubio, A. Molnár,
+  N. Schuch, F. Verstraete, *The local characterization of global tensor network eigenstates*
+- [arXiv:2504.16985](https://arxiv.org/abs/2504.16985) -- X.-Q. Sun, *Anomalous matrix
+  product operator symmetries and 1D mixed-state phases*
+-/
+
+open scoped Matrix BigOperators Kronecker
+
+namespace MPOTensor
+
+variable {d D : ℕ}
+
+/-! ### Twisting the ket and bra legs -/
+
+/-- **The ket-bra twist of an MPO tensor.** `(pairTwist u v M)^{ij} = ∑_{k,l} u_{ik} v_{jl}
+M^{kl}`: `u` acts on the ket leg and `v` on the bra leg. -/
+noncomputable def pairTwist (u v : Matrix (Fin d) (Fin d) ℂ) (M : MPOTensor d D) :
+    MPOTensor d D :=
+  fun (i, j) => ∑ k, u i k • ∑ l, v j l • M (k, l)
+
+/-- Twisting the ket leg by `u` multiplies the periodic operators by `u^{⊗L}` on the left. -/
+theorem mpo_ketTwist (u : Matrix (Fin d) (Fin d) ℂ) (M : MPOTensor d D) (L : ℕ) :
+    mpo (Function.uncurry fun i j => ∑ k, u i k • M (k, j)) L =
+      (Matrix.piKronecker fun _ : Fin L => u) * mpo M L := by
+  ext σ τ
+  simp only [mpo_apply, mpoMatrixEntry, evalWord_ofFn, Function.uncurry_apply_pair]
+  rw [Matrix.trace_prod_ofFn_sum_smul, Matrix.mul_apply]
+  refine Finset.sum_congr rfl fun κ _ => ?_
+  rw [Matrix.piKronecker_apply, mpo_apply, mpoMatrixEntry, evalWord_ofFn]
+
+/-- Twisting the bra leg by `v` multiplies the periodic operators by `(v^{⊗L})^T` on the
+right. -/
+theorem mpo_braTwist (v : Matrix (Fin d) (Fin d) ℂ) (M : MPOTensor d D) (L : ℕ) :
+    mpo (Function.uncurry fun i j => ∑ l, v j l • M (i, l)) L =
+      mpo M L * (Matrix.piKronecker fun _ : Fin L => v)ᵀ := by
+  ext σ τ
+  simp only [mpo_apply, mpoMatrixEntry, evalWord_ofFn, Function.uncurry_apply_pair]
+  rw [Matrix.trace_prod_ofFn_sum_smul, Matrix.mul_apply]
+  refine Finset.sum_congr rfl fun κ _ => ?_
+  rw [Matrix.transpose_apply, Matrix.piKronecker_apply, mpo_apply, mpoMatrixEntry,
+    evalWord_ofFn, mul_comm]
+
+/-- **The periodic operators of a ket-bra twist.**
+
+Bridge: `ρ^{(L)}(pairTwist u v M) = u^{⊗L} ρ^{(L)}(M) (v^{⊗L})^T`, the operator form of acting
+with `u ⊗ v` on each doubled physical index of the vectorized state `|ρ⟩⟩`
+(arXiv:2603.28349, lines 364–368). -/
+theorem mpo_pairTwist (u v : Matrix (Fin d) (Fin d) ℂ) (M : MPOTensor d D) (L : ℕ) :
+    mpo (pairTwist u v M) L =
+      (Matrix.piKronecker fun _ : Fin L => u) * mpo M L *
+        (Matrix.piKronecker fun _ : Fin L => v)ᵀ := by
+  rw [Matrix.mul_assoc, ← mpo_braTwist, ← mpo_ketTwist]
+  rfl
+
+/-- A ket twist acts on every boundary-weighted operator by left multiplication.
+Source: arXiv:2603.28349, lines 364–368, with the boundary of
+arXiv:2504.16985, lines 175–182. -/
+theorem mpoWithBoundary_ketTwist (u : Matrix (Fin d) (Fin d) ℂ)
+    (M : MPOTensor d D) (X : Matrix (Fin D) (Fin D) ℂ) (L : ℕ) :
+    mpoWithBoundary (Function.uncurry fun i j => ∑ k, u i k • M (k, j)) X L =
+      (Matrix.piKronecker fun _ : Fin L => u) * mpoWithBoundary M X L := by
+  ext σ τ
+  rw [mpoWithBoundary, evalWord_ofFn]
+  simp only [Function.uncurry_apply_pair]
+  rw [Matrix.trace_mul_prod_ofFn_sum_smul, Matrix.mul_apply]
+  refine Finset.sum_congr rfl fun κ _ => ?_
+  rw [Matrix.piKronecker_apply, mpoWithBoundary, evalWord_ofFn]
+
+/-- A bra twist acts on every boundary-weighted operator by right multiplication.
+Source: arXiv:2603.28349, lines 364–368. -/
+theorem mpoWithBoundary_braTwist (v : Matrix (Fin d) (Fin d) ℂ)
+    (M : MPOTensor d D) (X : Matrix (Fin D) (Fin D) ℂ) (L : ℕ) :
+    mpoWithBoundary (Function.uncurry fun i j => ∑ l, v j l • M (i, l)) X L =
+      mpoWithBoundary M X L * (Matrix.piKronecker fun _ : Fin L => v)ᵀ := by
+  ext σ τ
+  rw [mpoWithBoundary, evalWord_ofFn]
+  simp only [Function.uncurry_apply_pair]
+  rw [Matrix.trace_mul_prod_ofFn_sum_smul, Matrix.mul_apply]
+  refine Finset.sum_congr rfl fun κ _ => ?_
+  rw [Matrix.transpose_apply, Matrix.piKronecker_apply, mpoWithBoundary,
+    evalWord_ofFn, mul_comm]
+
+/-- Acting on both physical legs retains the virtual boundary.
+Source: arXiv:2603.28349, lines 364–368. -/
+theorem mpoWithBoundary_pairTwist (u v : Matrix (Fin d) (Fin d) ℂ)
+    (M : MPOTensor d D) (X : Matrix (Fin D) (Fin D) ℂ) (L : ℕ) :
+    mpoWithBoundary (pairTwist u v M) X L =
+      (Matrix.piKronecker fun _ : Fin L => u) * mpoWithBoundary M X L *
+        (Matrix.piKronecker fun _ : Fin L => v)ᵀ := by
+  rw [Matrix.mul_assoc, ← mpoWithBoundary_braTwist, ← mpoWithBoundary_ketTwist]
+  rfl
+
+/-- **The ket-bra twist by `u ⊗ \bar u` is a change of physical coordinates.**
+
+Bridge: `pairTwist u \bar u M = changePhysicalBasis u M`, the conjugation
+`M^{αβ} ↦ u M^{αβ} u^†` of every physical slice. -/
+theorem pairTwist_map_star (u : Matrix (Fin d) (Fin d) ℂ) (M : MPOTensor d D) :
+    pairTwist u (u.map (starRingEnd ℂ)) M =
+      PhysicalSectorFactorization.changePhysicalBasis u M := by
+  funext ⟨i, j⟩
+  ext β α
+  simp only [pairTwist, PhysicalSectorFactorization.changePhysicalBasis, physicalSlice,
+    Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply,
+    Matrix.conjTranspose_apply, Matrix.map_apply, Finset.mul_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun k _ => ?_
+  simp only [RCLike.star_def]
+  ring
+
+/-! ### The pair alphabet -/
+
+/-- **`u ⊗ v` on the pair alphabet**: `u` acts on the ket letter and `v` on the bra letter. -/
+noncomputable def pairOperator (u v : Matrix (Fin d) (Fin d) ℂ) :
+    Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
+  u ⊗ₖ v
+
+theorem pairOperator_apply (u v : Matrix (Fin d) (Fin d) ℂ) (p q : Fin d × Fin d) :
+    pairOperator u v p q = u p.1 q.1 * v p.2 q.2 :=
+  Matrix.kroneckerMap_apply _ _ _ _ _
+
+/-- **The pair operator of `u ⊗ \bar u`.**
+
+Bridge: `pairOperator u \bar u = doubledPhysicalMatrix u`, the matrix induced by `u` on the
+pair alphabet. -/
+theorem pairOperator_map_star (u : Matrix (Fin d) (Fin d) ℂ) :
+    pairOperator u (u.map (starRingEnd ℂ)) = doubledPhysicalMatrix u := by
+  ext p q
+  simp [pairOperator_apply, doubledPhysicalMatrix]
+
+section Rep
+
+variable {G : Type*} [Monoid G]
+
+/-- **The representation `g ↦ U_g ⊗ V_g` on the pair alphabet.** -/
+noncomputable def pairRep (U V : G →* Matrix (Fin d) (Fin d) ℂ) :
+    G →* Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ where
+  toFun g := pairOperator (U g) (V g)
+  map_one' := by
+    simp only [pairOperator, _root_.map_one, Matrix.one_kronecker_one]
+  map_mul' g k := by
+    simp only [pairOperator, _root_.map_mul, Matrix.mul_kronecker_mul]
+
+/-- **The doubled representation `g ↦ U_g ⊗ \bar U_g`**, which acts on the vectorized state
+`|ρ⟩⟩` as `ρ ↦ U_g ρ U_g^†` (arXiv:2603.28349, lines 364–368). Its matrices are
+`doubledPhysicalMatrix (U g)` (`doubledRep_apply`). -/
+noncomputable def doubledRep (U : G →* Matrix (Fin d) (Fin d) ℂ) :
+    G →* Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
+  pairRep U ((RingHom.mapMatrix (starRingEnd ℂ)).toMonoidHom.comp U)
+
+theorem doubledRep_apply (U : G →* Matrix (Fin d) (Fin d) ℂ) (g : G) :
+    doubledRep U g = doubledPhysicalMatrix (U g) :=
+  pairOperator_map_star (U g)
+
+/-- Twisting the tensor on the pair alphabet by `g ↦ U_g ⊗ V_g` is the ket-bra twist. -/
+theorem twistedTensor_pairRep (U V : G →* Matrix (Fin d) (Fin d) ℂ)
+    (M : MPOTensor d D) (g : G) :
+    MPSTensor.twistedTensor M (pairRep U V) g = pairTwist (U g) (V g) M := by
+  funext ⟨i, j⟩
+  change ∑ q, pairOperator (U g) (V g) (i, j) q • M q = _
+  rw [Fintype.sum_prod_type]
+  simp only [pairOperator_apply, pairTwist, Finset.smul_sum, smul_smul]
+
+end Rep
+
+/-- **Proportional vectorized states are proportional density operators.**
+
+At a fixed length, the matrix product vectors of `X` and `Y` on the pair alphabet are
+proportional with factor `c` exactly when `ρ^{(N)}(X) = c ρ^{(N)}(Y)`. -/
+theorem forall_mpv_eq_mul_iff (X Y : MPOTensor d D) (N : ℕ) (c : ℂ) :
+    (∀ w : Fin N → Fin d × Fin d, MPTensor.mpv X w = c * MPTensor.mpv Y w) ↔
+      mpo X N = c • mpo Y N := by
+  constructor
+  · intro h
+    ext σ τ
+    simpa only [mpv_pair, Matrix.smul_apply, smul_eq_mul] using h fun n => (σ n, τ n)
+  · intro h w
+    rw [mpv_eq_mpo, mpv_eq_mpo, h, Matrix.smul_apply, smul_eq_mul]
+
+/-- **Equal vectorized states are equal density operators.**
+
+`SameMPV X Y` on the pair alphabet holds exactly when the periodic operators agree at every
+positive length; at length zero both vectors are the bond dimension. -/
+theorem sameMPV_iff_mpo_eq (X Y : MPOTensor d D) :
+    MPTensor.SameMPV X Y ↔ ∀ N, 0 < N → mpo X N = mpo Y N := by
+  constructor
+  · intro h N _
+    rw [← one_smul ℂ (mpo Y N), ← forall_mpv_eq_mul_iff]
+    intro w
+    rw [one_mul]
+    exact h N w
+  · intro h N w
+    rcases N.eq_zero_or_pos with rfl | hN
+    · simp
+    · have h1 := (forall_mpv_eq_mul_iff X Y N 1).mpr (by rw [one_smul]; exact h N hN) w
+      rwa [one_mul] at h1
+
+/-- Proportional boundary-weighted vectorized states are proportional operators. -/
+theorem forall_mpvWithBoundary_eq_mul_iff (M N : MPOTensor d D)
+    (X : Matrix (Fin D) (Fin D) ℂ) (L : ℕ) (c : ℂ) :
+    (∀ w : Fin L → Fin d × Fin d,
+      MPSTensor.mpvWithBoundary M X w = c * MPSTensor.mpvWithBoundary N X w) ↔
+      mpoWithBoundary M X L = c • mpoWithBoundary N X L := by
+  constructor
+  · intro h
+    ext σ τ
+    simpa only [mpvWithBoundary_eq_mpoWithBoundary, Matrix.smul_apply, smul_eq_mul] using
+      h fun n => (σ n, τ n)
+  · intro h w
+    rw [mpvWithBoundary_eq_mpoWithBoundary, mpvWithBoundary_eq_mpoWithBoundary, h,
+      Matrix.smul_apply, smul_eq_mul]
+
+/-! ### Strong and weak symmetry on the vectorized state -/
+
+/-- For a unitary `a`, `[a, ρ] = 0` is `a ρ a^† = ρ`. -/
+private theorem commute_iff_mul_mul_conjTranspose {n : Type*} [Fintype n] [DecidableEq n]
+    {a ρ : Matrix n n ℂ} (ha : aᴴ * a = 1) : Commute a ρ ↔ ρ = a * ρ * aᴴ := by
+  have ha' : a * aᴴ = 1 := mul_eq_one_comm.mp ha
+  constructor
+  · intro h
+    rw [h.eq, Matrix.mul_assoc, ha', Matrix.mul_one]
+  · intro h
+    change a * ρ = ρ * a
+    conv_rhs => rw [h, Matrix.mul_assoc, ha, Matrix.mul_one]
+
+section Symmetry
+
+variable {G : Type*} [Monoid G]
+
+/-- **Weak on-site symmetry on the vectorized state.**
+
+Bridge: for a unitary on-site representation, the matrix product density operator is weakly
+symmetric, `[U_g^{⊗L}, ρ^{(L)}] = 0` at every positive length (arXiv:2504.16985, line 182), if
+and only if `M` on the pair alphabet is on-site symmetric under
+`g ↦ U_g ⊗ \bar U_g`, i.e. `(U_g ⊗ \bar U_g)^{⊗L} |ρ⟩⟩ = |ρ⟩⟩` (arXiv:2603.28349,
+lines 362–368). -/
+theorem isWeakOnSiteSymmetry_iff_isOnSiteSymmetric (M : MPOTensor d D)
+    (U : G →* Matrix (Fin d) (Fin d) ℂ) (hU : ∀ g, (U g)ᴴ * U g = 1) :
+    IsWeakOnSiteSymmetry M 1 U ↔ MPSTensor.IsOnSiteSymmetric M (doubledRep U) := by
+  unfold IsWeakOnSiteSymmetry IsWeakMPOSymmetry MPSTensor.IsOnSiteSymmetric doubledRep
+  simp only [mpoWithBoundary_one]
+  refine forall_congr' fun g => ?_
+  rw [twistedTensor_pairRep, sameMPV_iff_mpo_eq]
+  refine forall_congr' fun L => forall_congr' fun _ => ?_
+  rw [mpo_onSite, mpo_pairTwist, MonoidHom.comp_apply]
+  change _ ↔ _ = _ * _ * (Matrix.piKronecker fun _ : Fin L => (U g).map (starRingEnd ℂ))ᵀ
+  rw [Matrix.transpose_piKronecker_map_star,
+    commute_iff_mul_mul_conjTranspose (Matrix.IsIsometry.piKronecker (fun _ ↦ hU g))]
+
+/-- **Strong on-site symmetry on the vectorized state.**
+
+Bridge: the matrix product density operator is strongly symmetric under `U_g^{⊗L}` with
+eigenvalues `c_g^{(L)}` (arXiv:2504.16985, line 182) if and only if, at every positive length,
+the twist of the doubled tensor by `g ↦ U_g ⊗ 1` generates `c_g^{(L)}` times the matrix product
+vector of the doubled tensor, i.e. `(U_g ⊗ 1)^{⊗L} |ρ⟩⟩ = c_g^{(L)} |ρ⟩⟩` (arXiv:2603.28349,
+lines 362–368, where `c = 1`). -/
+theorem isStrongOnSiteSymmetry_iff_mpv (M : MPOTensor d D)
+    (U : G →* Matrix (Fin d) (Fin d) ℂ) (c : G → ℕ → ℂ) :
+    IsStrongOnSiteSymmetry M 1 U c ↔
+      ∀ g L, 0 < L → ∀ w : Fin L → Fin d × Fin d,
+        MPTensor.mpv (MPSTensor.twistedTensor M (pairRep U 1) g) w =
+          c g L * MPTensor.mpv M w := by
+  unfold IsStrongOnSiteSymmetry IsStrongMPOSymmetry
+  simp only [mpoWithBoundary_one]
+  refine forall_congr' fun g => forall_congr' fun L => forall_congr' fun _ => ?_
+  rw [twistedTensor_pairRep, forall_mpv_eq_mul_iff, mpo_pairTwist,
+    mpo_onSite, MonoidHom.one_apply, Matrix.piKronecker_one, Matrix.transpose_one,
+    Matrix.mul_one]
+
+/-- Weak on-site symmetry of the boundary-weighted vectorized state.
+Source: arXiv:2504.16985, lines 175–182, and arXiv:2603.28349, lines 362–368. -/
+theorem isWeakOnSiteSymmetry_iff_mpvWithBoundary
+    (M : MPOTensor d D) (X : Matrix (Fin D) (Fin D) ℂ)
+    (U : G →* Matrix (Fin d) (Fin d) ℂ) (hU : ∀ g, (U g)ᴴ * U g = 1) :
+    IsWeakOnSiteSymmetry M X U ↔
+      ∀ g L, 0 < L → ∀ w : Fin L → Fin d × Fin d,
+        MPSTensor.mpvWithBoundary (MPSTensor.twistedTensor M (doubledRep U) g) X w =
+          MPSTensor.mpvWithBoundary M X w := by
+  unfold IsWeakOnSiteSymmetry IsWeakMPOSymmetry
+  refine forall_congr' fun g => forall_congr' fun L => forall_congr' fun _ => ?_
+  rw [show doubledRep U = pairRep U
+      ((RingHom.mapMatrix (starRingEnd ℂ)).toMonoidHom.comp U) from rfl,
+    twistedTensor_pairRep]
+  change Commute (mpo (onSite (U g)) L) (mpoWithBoundary M X L) ↔
+    ∀ w : Fin L → Fin d × Fin d,
+      MPSTensor.mpvWithBoundary (pairTwist (U g) ((U g).map (starRingEnd ℂ)) M) X w =
+        MPSTensor.mpvWithBoundary M X w
+  have hvec := forall_mpvWithBoundary_eq_mul_iff
+    (pairTwist (U g) ((U g).map (starRingEnd ℂ)) M) M X L 1
+  simp only [one_mul, one_smul] at hvec
+  rw [hvec, mpo_onSite, mpoWithBoundary_pairTwist, Matrix.transpose_piKronecker_map_star,
+    commute_iff_mul_mul_conjTranspose (Matrix.IsIsometry.piKronecker (fun _ ↦ hU g)),
+    eq_comm]
+
+/-- Strong on-site symmetry of the boundary-weighted vectorized state.
+Source: arXiv:2504.16985, lines 175–182, and arXiv:2603.28349, lines 362–368. -/
+theorem isStrongOnSiteSymmetry_iff_mpvWithBoundary
+    (M : MPOTensor d D) (X : Matrix (Fin D) (Fin D) ℂ)
+    (U : G →* Matrix (Fin d) (Fin d) ℂ) (c : G → ℕ → ℂ) :
+    IsStrongOnSiteSymmetry M X U c ↔
+      ∀ g L, 0 < L → ∀ w : Fin L → Fin d × Fin d,
+        MPSTensor.mpvWithBoundary (MPSTensor.twistedTensor M (pairRep U 1) g) X w =
+          c g L * MPSTensor.mpvWithBoundary M X w := by
+  unfold IsStrongOnSiteSymmetry IsStrongMPOSymmetry
+  refine forall_congr' fun g => forall_congr' fun L => forall_congr' fun _ => ?_
+  rw [twistedTensor_pairRep, forall_mpvWithBoundary_eq_mul_iff,
+    mpoWithBoundary_pairTwist, mpo_onSite, MonoidHom.one_apply,
+    Matrix.piKronecker_one, Matrix.transpose_one, Matrix.mul_one]
+
+end Symmetry
+
+end MPOTensor

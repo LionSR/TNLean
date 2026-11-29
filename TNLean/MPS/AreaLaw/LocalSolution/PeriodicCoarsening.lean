@@ -273,13 +273,15 @@ For the coarsening in Hastings, arXiv:cond-mat/0508554v3, lines 609–639. -/
 theorem periodicCoarseOperator_mem_supportedOperators {N ℓ d : ℕ} (hℓ : 0 < ℓ)
     (a : (Fin N × Fin (2 * ℓ)) →
       Matrix ((Fin N × Fin (2 * ℓ)) → Fin d) ((Fin N × Fin (2 * ℓ)) → Fin d) ℂ)
-    (ha : ∀ i, a i ∈ supportedOperators d {v | periodicPhysicalDistance i v ≤ ℓ})
+    (ha : ∀ i, a i ∈ ManyBody.supportedOperators (fun _ ↦ Fin d)
+        (Finset.univ.filter fun v ↦ periodicPhysicalDistance i v ≤ ℓ))
     (j : Fin N) (hj : 0 < (j : ℕ)) :
-    periodicCoarseOperator a j ∈ supportedOperators d
-      {v | (v.1 : ℕ) + 1 = (j : ℕ) ∨ (v.1 : ℕ) = (j : ℕ)} := by
+    periodicCoarseOperator a j ∈ ManyBody.supportedOperators (fun _ ↦ Fin d)
+      (Finset.univ.filter fun v ↦ (v.1 : ℕ) + 1 = (j : ℕ) ∨ (v.1 : ℕ) = (j : ℕ)) := by
   apply edgePartition_mem_supportedOperators
   intro i hi
-  exact supportedOperators_mono (fun v hv ↦ periodicCoarseEdge_support hℓ i v hj hi hv) (ha i)
+  exact ManyBody.supportedOperators_mono (fun v hv ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+    periodicCoarseEdge_support hℓ i v hj hi (Finset.mem_filter.mp hv).2⟩) (ha i)
 
 /-- Hermiticity is preserved by the periodic grouping.
 For the coarsening in Hastings, arXiv:cond-mat/0508554v3, lines 609–639. -/
@@ -316,8 +318,8 @@ theorem centeredNorm_periodicCoarseOperator_le {N ℓ d : ℕ}
     ‖periodicCoarseOperator a j -
       ((⟪ψ, toEuclideanLin (periodicCoarseOperator a j) ψ⟫_ℂ).re : ℂ) • 1‖ ≤
       4 * (ℓ : ℝ) * J := by
-  refine (norm_sub_smul_one_le_two_mul
-    (abs_re_inner_toEuclideanLin_le (periodicCoarseOperator a j) hψ)).trans ?_
+  refine (Matrix.norm_sub_smul_one_le_two_mul
+    (Matrix.abs_re_inner_toEuclideanLin_le (periodicCoarseOperator a j) hψ)).trans ?_
   have hn := norm_edgePartition_le_of_fibre_card periodicCoarseEdge a hJ ha j
     (card_periodicCoarseEdge_fibre j).le
   change ‖periodicCoarseOperator a j‖ ≤ _ at hn

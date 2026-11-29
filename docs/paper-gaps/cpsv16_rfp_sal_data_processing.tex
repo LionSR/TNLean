@@ -119,11 +119,11 @@ The consecutive-cut identification turns this equality into
 
 The primary formal declaration is
 \leanid{MPOTensor.isSAL_of_isRFPViaTS_of_trace_ne_zero} in
-\doclink{TNLean/MPS/MPDO/RFPViaTSSAL}. The channel identities and the
-bipartite-to-chain identification are supplied by
-\leanid{MPOTensor.tensorMapBoth_bipartitionedNormalizedMPO},
-\leanid{MPOTensor.tensorMapBoth_bipartitionedNormalizedMPO_reverse}, and
-\leanid{MPOTensor.mutualInfoChain_eq_mutualInformation}.
+\doclink{TNLean/MPS/MPDO/RFP/RFPViaTSSAL}. The channel identities are supplied by
+\leanid{MPOTensor.tensorMapBoth_bipartitionedNormalizedMPO} and
+\leanid{MPOTensor.tensorMapBoth_bipartitionedNormalizedMPO_reverse}; the chain
+quantity \leanid{MPOTensor.mutualInfoChain} is defined as the bipartite mutual
+information across the consecutive cut, so no further identification is needed.
 
 \section{Source zero correlation length}
 
@@ -173,7 +173,7 @@ separate scale-invariant relation.
 The direct formalization of the literal Definition~4.2 conclusion from
 Ref.~\cite{Cirac2016MPDO_arXiv} is
 \leanid{MPOTensor.isPhysicalTraceIdempotent_of_isRFPViaTS} in
-\doclink{TNLean/MPS/MPDO/RFPViaTS}. Combining it with
+\doclink{TNLean/MPS/Operator/DensityOperator/RFPViaTS}. Combining it with
 \leanid{MPOTensor.isSAL_of_isRFPViaTS_of_trace_ne_zero} gives the source-facing
 forward implication: positive semidefinite rings, nonzero trace at every
 positive length, and the local renormalization equations of Definition~4.1
@@ -191,7 +191,7 @@ paper-facing horizontal corollary. The broader scale-invariant conclusion
 follows from \leanid{MPOTensor.isSourceZCL_and_isSAL_of_isRFPViaTS_of_trace_ne_zero}
 once the horizontal hypothesis supplies nonvanishing positive-length traces.
 
-The normalized BNT-refined horizontal hypothesis is stronger than the
+The BNT-refined horizontal hypothesis is stronger than the
 density-family boundary above. It supplies
 \begin{align}
     \tr\rho^{(N)}(M)

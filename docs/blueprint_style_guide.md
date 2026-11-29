@@ -34,11 +34,6 @@ The blueprint links the mathematics to its Lean formalization. A reader should b
    word in prose references (`Lemma~\ref{...}`) instead. Immediate
    projections and accessor lemmas may share the parent entry as described
    below.
-   The roles are data: `blueprint/roles.json` lists the theorems and corollaries
-   of each chapter by label, and `python3 scripts/blueprint_roles.py --apply`
-   sets every environment and the words of prose references from it
-   (`--check` reports mismatches, and PR CI runs it). Add a new headline
-   result to that file rather than hand-editing environments.
    Each chapter opens with a paragraph that says, in ordinary words, what the
    chapter proves and names its theorems, and the chapter title says what is
    proved rather than listing construction names.
@@ -367,7 +362,7 @@ visible.
 
 Tensor-network diagram conventions are recorded in the
 [tenkz](https://github.com/LionSR/tenkz) manual. The blueprint loads `tenkz`
-directly after `python3 scripts/fetch_tenkz.py`. Chapter sources write
+directly after `python3 scripts/tenkz/fetch_tenkz.py`. Chapter sources write
 native picture bodies beside the mathematics they depict; there is no
 central figure catalogue. The generic web bridge captures those same bodies
 verbatim and compiles them against the pinned package.
@@ -398,7 +393,7 @@ the proof sketch should name the regions or inserted tensors appearing in it.
 - **Orange**: `\notready` (needs more blueprint work)
 
 ## Bibliography Workflow
-1. Run `python3 scripts/fetch_tenkz.py` from the repository root.
+1. Run `python3 scripts/tenkz/fetch_tenkz.py` from the repository root.
 2. Edit `blueprint/src/references.bib` (standalone, AuthorYYYYKeyword keys)
 3. Run `cd blueprint/src && latexmk -lualatex -interaction=nonstopmode print.tex` (generates `print.bbl`)
 4. Copy `blueprint/src/print.bbl` → `blueprint/src/web.bbl`  ← **must do this every time bib changes**
@@ -420,7 +415,7 @@ router `blueprint/src/content_ft_mps.tex` and is built by the repository script
 shown below.
 
 ```bash
-python3 scripts/fetch_tenkz.py
+python3 scripts/tenkz/fetch_tenkz.py
 cd blueprint
 leanblueprint pdf     # PDF → blueprint/print/print.pdf
 leanblueprint web     # HTML → blueprint/web/
@@ -429,11 +424,11 @@ leanblueprint all     # pdf + web + checkdecls
 cd ..
 python3 -m pip install 'pagefind[extended]==1.5.2'
 python3 scripts/add_blueprint_search.py --web-root blueprint/web  # search index → blueprint/web/pagefind/
-./scripts/build_blueprint_ch01_12.sh  # FT--MPS PDF → blueprint/print/print12.pdf
+./scripts/blueprint/build_blueprint_ch01_12.sh  # FT--MPS PDF → blueprint/print/print12.pdf
 ```
 
 ## Fact-Check Lessons
-- **Chapter 2**: `mpv` in Lean returns a scalar (the σ-component), NOT a ket vector. The ket is `mpvState`. Blueprint presents the ket form (standard physics) but `\lean{MPSTensor.mpv}` points to the component function — this is acceptable as long as it's clear.
+- **Chapter 2**: `mpv` in Lean returns a scalar (the σ-component), NOT a ket vector. The ket is `mpvState`. Blueprint presents the ket form (standard physics) but `\lean{MPTensor.mpv}` points to the component function — this is acceptable as long as it's clear.
 - **Chapter 2**: Overlap and inner product differ by conjugation. Lean: `mpvOverlap A B N = star (mpvInner A B N)`. The overlap sums $V_\sigma \overline{W_\sigma}$; the inner product sums $\overline{V_\sigma} W_\sigma$.
 - **Chapter 4**: KS inequality is for UNITAL maps, not TP. HS contraction requires BOTH.
 - **Chapter 4**: `kraus_commute_of_ks_equality` proves $X K_i^\dagger = K_i^\dagger E(X)$, not Kraus commutation with a unitary.

@@ -3,8 +3,8 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Dimension
-import TNLean.MPS.Symmetry.MPOSymmetry.IsingFusion
+import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Dimension
+import TNLean.MPS.Examples.Ising.IsingFusion
 
 /-!
 # The Perron–Frobenius dimensions of the Ising fusion ring

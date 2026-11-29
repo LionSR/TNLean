@@ -3,10 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Core.CyclicTraceForcedBond
+import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 import TNLean.MPS.Examples.Fibonacci.FibonacciAction
 import TNLean.MPS.Examples.Fibonacci.FibonacciVacuum
-import TNLean.MPS.Overlap.Basic
+import TNLean.MPS.Tensor.Overlap
 
 /-!
 # Fibonacci amplitudes: the product state and the chain state
@@ -53,6 +53,8 @@ clause of the blueprint lemma, that both vectors are fixed by the vacuum operato
   D. J. Williamson, M. B. Sahinoglu, J. Haegeman, F. Verstraete, *Anyons and matrix product
   operator algebras*
 -/
+
+open MPTensor
 
 noncomputable section
 
@@ -170,7 +172,7 @@ lemma norm_mpvState_fibChain_pos : 0 < ‖mpvState fibChain N‖ := by
     rw [this, zero_pow two_ne_zero] at h2
     exact (inv_pos.mpr Real.goldenRatio_pos).ne h2
   refine norm_pos_iff.mpr fun h ↦ ?_
-  have hx := congrArg (fun v : MPVSpace 2 N ↦ v fun _ ↦ 1) h
+  have hx := congrArg (fun v : MPVSpace (Fin 2) N ↦ v fun _ ↦ 1) h
   simp only [mpvState_apply, mpv_fibChain_eq_prod, PiLp.zero_apply] at hx
   simp [fibChainWeight, hσ] at hx
 

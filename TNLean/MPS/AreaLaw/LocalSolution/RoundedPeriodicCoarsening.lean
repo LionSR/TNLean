@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.RoundedPeriodicGeometry
+import QICLean.ManyBody.Sites.Lattice.RingBlocks
 import TNLean.MPS.AreaLaw.LocalSolution.PeriodicCoarsening
 
 /-!
@@ -23,6 +23,9 @@ Source: Hastings, arXiv:cond-mat/0508554v3, lines 609–639 and 676–695.
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator InnerProductSpace
+open ManyBody (roundedPeriodicBlock roundedPeriodicBlockCount roundedPeriodicBlockCount_cover
+  roundedPeriodicBlockCount_pos roundedPeriodicBlockCount_upper roundedPeriodicDistance
+  roundedPeriodicEdge roundedPeriodicEdge_internal_centre roundedPeriodicEdge_support_of_cover)
 
 namespace TNLean.MPS.AreaLaw.LocalSolution
 
@@ -113,16 +116,19 @@ theorem sum_roundedPeriodicOperator {M d : ℕ} (ℓ : ℕ)
 Hastings, arXiv:cond-mat/0508554v3, Section II, lines 609–730. -/
 theorem roundedPeriodicOperator_mem_supportedOperators {M ℓ d : ℕ} (hℓ : 0 < ℓ)
     (a : Fin M → Matrix (Fin M → Fin d) (Fin M → Fin d) ℂ)
-    (ha : ∀ i, a i ∈ supportedOperators d {v | roundedPeriodicDistance i v ≤ ℓ})
+    (ha : ∀ i, a i ∈ ManyBody.supportedOperators (fun _ ↦ Fin d)
+        (Finset.univ.filter fun v ↦ roundedPeriodicDistance i v ≤ ℓ))
     (j : Fin (roundedPeriodicBlockCount M ℓ)) (hj : 0 < (j : ℕ)) :
-    roundedPeriodicOperator ℓ a j ∈ supportedOperators d
-      {v | roundedPeriodicBlock (roundedPeriodicBlockCount M ℓ) ℓ v + 1 = (j : ℕ) ∨
-        roundedPeriodicBlock (roundedPeriodicBlockCount M ℓ) ℓ v = (j : ℕ)} := by
+    roundedPeriodicOperator ℓ a j ∈ ManyBody.supportedOperators (fun _ ↦ Fin d)
+      (Finset.univ.filter fun v ↦
+          roundedPeriodicBlock (roundedPeriodicBlockCount M ℓ) ℓ v + 1 = (j : ℕ) ∨
+          roundedPeriodicBlock (roundedPeriodicBlockCount M ℓ) ℓ v = (j : ℕ)) := by
   apply edgePartition_mem_supportedOperators
   intro i hi
-  exact supportedOperators_mono
-    (fun v hv ↦ roundedPeriodicEdge_support_of_cover hℓ (roundedPeriodicBlockCount_pos M ℓ)
-      (roundedPeriodicBlockCount_cover M ℓ) i v hj hi hv) (ha i)
+  exact ManyBody.supportedOperators_mono
+    (fun v hv ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+      roundedPeriodicEdge_support_of_cover hℓ (roundedPeriodicBlockCount_pos M ℓ)
+        (roundedPeriodicBlockCount_cover M ℓ) i v hj hi (Finset.mem_filter.mp hv).2⟩) (ha i)
 
 /-- Grouping preserves Hermiticity.
 Hastings, arXiv:cond-mat/0508554v3, Section II, lines 609–730. -/
@@ -158,8 +164,8 @@ theorem centeredNorm_roundedPeriodicOperator_le {M ℓ d : ℕ} (hℓ : 0 < ℓ)
     ‖roundedPeriodicOperator ℓ a j -
       ((⟪ψ, toEuclideanLin (roundedPeriodicOperator ℓ a j) ψ⟫_ℂ).re : ℂ) • 1‖ ≤
       8 * (ℓ : ℝ) * J := by
-  refine (norm_sub_smul_one_le_two_mul
-    (abs_re_inner_toEuclideanLin_le (roundedPeriodicOperator ℓ a j) hψ)).trans ?_
+  refine (Matrix.norm_sub_smul_one_le_two_mul
+    (Matrix.abs_re_inner_toEuclideanLin_le (roundedPeriodicOperator ℓ a j) hψ)).trans ?_
   have hn := norm_edgePartition_le_of_fibre_card _ a hJ ha j
     (card_roundedPeriodicEdge_fibre_le hℓ (roundedPeriodicBlockCount_pos M ℓ)
       (roundedPeriodicBlockCount_upper hℓ) j)

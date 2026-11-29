@@ -3,8 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.BiCFDerivation.Selectors
-import TNLean.MPS.RFP.ResidualIsometry
+import TNLean.MPS.CanonicalForm.BlockSeparation.Selectors
+import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
 
 /-!
 # One-site spans from residual isometries
@@ -17,6 +17,8 @@ vectors, indexed by the block label and the two virtual indices, have identity
 Gram matrix. Consequently these vectors are linearly independent, and the
 one-site word tuples span the product of the block matrix algebras.
 -/
+
+open MPTensor
 
 open scoped Matrix BigOperators
 

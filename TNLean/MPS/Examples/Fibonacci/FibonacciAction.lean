@@ -3,9 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.FundamentalTheorem.Reduction.CompressionPeriodic
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import TNLean.MPS.Examples.Fibonacci.Fibonacci
-import TNLean.MPS.Examples.Rings.GoldenCompression
+import TNLean.MPS.Examples.Rings.GoldenRing
 
 /-!
 # Fibonacci action: the regular representation on two normal states
@@ -74,6 +74,8 @@ multi-block asymmetric compression theorem (P5 note,
 `Notes/OpenProblemsTN/problems/p5_asymmetric_fundamental_theorem.tex`, Theorem 7.7,
 `thm:p5-asymmetric-compression`). These are verification records, not the source.
 -/
+
+open MPTensor
 
 noncomputable section
 

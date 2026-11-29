@@ -3,8 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.SectorBNT.Examples
-import TNLean.MPS.RFP.ZeroCorrelationLength
+import TNLean.MPS.CanonicalForm.BNTPresentation.Examples
+import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
 
 /-!
 # Raw BNT weights obstruct the unrestricted pure ZCL equivalence
@@ -25,6 +25,8 @@ assembled transfer is nevertheless not idempotent.
 See `docs/paper-gaps/cpsv16_pure_zcl_raw_weight_counterexample.tex`.
 -/
 
+open MPTensor
+
 open scoped Matrix BigOperators
 open Filter Topology
 
@@ -36,8 +38,8 @@ namespace MPSTensor
 This is the two-layer tensor associated with `halvedDecomp scalarUnitTensor`
 from CPSV16 equation `eq:II_ABasicTensors` (lines 271--301). -/
 noncomputable def halvedWeightTensor : MPSTensor 1
-    (SectorBNT.Examples.halvedDecomp scalarUnitTensor).totalDim :=
-  (SectorBNT.Examples.halvedDecomp scalarUnitTensor).toTensor
+    (SectorBNT.Examples.halvedDecomp (scalarUnitTensor (α := Fin 1))).totalDim :=
+  (SectorBNT.Examples.halvedDecomp (scalarUnitTensor (α := Fin 1))).toTensor
 
 /-- The counterexample tensor is literally the canonical assembly of its
 raw-weight BNT decomposition, not merely an equivalent MPV family.
@@ -45,7 +47,7 @@ raw-weight BNT decomposition, not merely an equivalent MPV family.
 This records the canonical-form premise of CPSV16, Theorem 3.8. -/
 theorem halvedWeightTensor_eq_halvedDecomp_toTensor :
     halvedWeightTensor =
-      (SectorBNT.Examples.halvedDecomp scalarUnitTensor).toTensor := rfl
+      (SectorBNT.Examples.halvedDecomp (scalarUnitTensor (α := Fin 1))).toTensor := rfl
 
 private lemma scalarUnitTensor_mpv {N : ℕ} (σ : Fin N → Fin 1) :
     mpv scalarUnitTensor σ = 1 := by
@@ -58,7 +60,7 @@ implication in CPSV16, Theorem `TheoremZCLPure` (lines 1248--1251). -/
 theorem halvedWeightTensor_mpv {N : ℕ} (σ : Fin N → Fin 1) :
     mpv halvedWeightTensor σ = 1 + (1 / 2 : ℂ) ^ N := by
   rw [halvedWeightTensor]
-  rw [(SectorBNT.Examples.halvedDecomp scalarUnitTensor).mpv_toTensor_eq_sum_sectors]
+  rw [(SectorBNT.Examples.halvedDecomp (scalarUnitTensor (α := Fin 1))).mpv_toTensor_eq_sum_sectors]
   rw [Fin.sum_univ_one, Fin.sum_univ_two]
   rw [scalarUnitTensor_mpv]
   simp only [mul_one]
@@ -94,53 +96,29 @@ private theorem isPhysicalCID_one {D : ℕ} (A : MPSTensor 1 D) :
   congr 1
   omega
 
-/-- The raw-weight decomposition of `halvedWeightTensor` is a BNT canonical
-form in the line-246 normalization of arXiv:1606.00608. -/
-theorem halvedWeightTensor_isBNTCanonicalForm :
-    IsBNTCanonicalForm (SectorBNT.Examples.halvedDecomp scalarUnitTensor) := by
-  refine {
-    basis_dim_pos := by
-      intro j
-      simp
-    basis_irreducible := by
-      intro j
-      exact isIrreducibleTensor_of_bondDim_one scalarUnitTensor
-    basis_left_canonical := by
-      intro j
-      simp [IsLeftCanonical, Kraus.IsTP, scalarUnitTensor]
-    basis_normalized_self_overlap := by
-      intro j
-      simp [mpvOverlap, mpv, scalarUnitTensor_evalWord, Matrix.trace]
-    bnt_data := by
-      refine ⟨0, ?_⟩
-      intro N hN
-      apply LinearIndependent.of_subsingleton (i := (0 : Fin 1))
-      intro hzero
-      have h := congrArg
-        (fun v : MPVSpace 1 N => v (fun _ : Fin N => (0 : Fin 1))) hzero
-      have : (1 : ℂ) = 0 := by
-        simp [mpvState_apply, mpv, scalarUnitTensor_evalWord, Matrix.trace] at h
-      exact one_ne_zero this
-    basis_distinct := by
-      intro j k hjk
-      exact absurd (Subsingleton.elim j k) hjk
-    weight_norm_le_one := by
-      intro j q
-      change ‖(if q = 0 then (1 : ℂ) else (1 / 2 : ℂ))‖ ≤ 1
-      split_ifs
-      · simp
-      · simp
-        norm_num
-    weight_unit_exists := by
-      refine ⟨0, 0, ?_⟩
-      change ‖(if (0 : Fin 2) = 0 then (1 : ℂ) else (1 / 2 : ℂ))‖ = 1
-      simp }
+/-- The raw-weight decomposition of `halvedWeightTensor` is a presentation of its
+assembled tensor in left-canonical gauge (arXiv:1606.00608, lines 281--301). -/
+theorem halvedWeightTensor_isLeftCanonicalBNTPresentation :
+    IsLeftCanonicalBNTPresentation
+      (SectorBNT.Examples.halvedDecomp (scalarUnitTensor (α := Fin 1))) := by
+  refine ⟨⟨Nat.one_pos, fun _ _ _ => rfl, fun _ => scalarUnitTensor_isNormalTensor, ?_⟩, ?_⟩
+  · refine ⟨0, ?_⟩
+    intro N hN
+    apply LinearIndependent.of_subsingleton (i := (0 : Fin 1))
+    intro hzero
+    have h := congrArg
+      (fun v : MPVSpace (Fin 1) N => v (fun _ : Fin N => (0 : Fin 1))) hzero
+    have : (1 : ℂ) = 0 := by
+      simp [mpv, scalarUnitTensor_evalWord, Matrix.trace] at h
+    exact one_ne_zero this
+  · intro j
+    simp [IsLeftCanonical, Kraus.IsTP, scalarUnitTensor]
 
 /-- `halvedWeightTensor` realizes the MPV family of the raw-weight
 decomposition `halvedDecomp scalarUnitTensor` at every length. -/
 theorem halvedWeightTensor_sameMPV₂_halvedDecomp :
     SameMPV₂ halvedWeightTensor
-      (SectorBNT.Examples.halvedDecomp scalarUnitTensor).toTensor :=
+      (SectorBNT.Examples.halvedDecomp (scalarUnitTensor (α := Fin 1))).toTensor :=
   fun _ _ => rfl
 
 private theorem halvedWeightTensor_isCPSVBasisOfNormalTensors :
@@ -155,7 +133,7 @@ private theorem halvedWeightTensor_isCPSVBasisOfNormalTensors :
       rw [halvedWeightTensor_mpv σ]
       simp [mpv, scalarUnitTensor_evalWord, Matrix.trace]
     eventually_li := by
-      exact halvedWeightTensor_isBNTCanonicalForm.bnt_data }
+      exact halvedWeightTensor_isLeftCanonicalBNTPresentation.eventually_li }
 
 /-- The concrete raw-weight tensor satisfies the source-facing pure-state ZCL
 premises of arXiv:1606.00608, Definitions 3.3, 3.5, and 3.6. -/
@@ -174,7 +152,7 @@ private theorem halvedWeightTensor_no_blocking_coefficient :
     ¬ ∃ v : ℂ,
       halvedWeightTensor 0 * halvedWeightTensor 0 = v • halvedWeightTensor 0 := by
   rintro ⟨v, hv⟩
-  let P := SectorBNT.Examples.halvedDecomp scalarUnitTensor
+  let P := SectorBNT.Examples.halvedDecomp (scalarUnitTensor (α := Fin 1))
   let B : (s : Fin P.totalCopies) →
       Matrix (Fin (P.flatDim s)) (Fin (P.flatDim s)) ℂ :=
     fun s => (P.flatWeight s) • (P.flatBasis s 0)
@@ -266,14 +244,15 @@ conditions, but it is not a renormalization fixed point.  The source proof's
 inference at lines 1248--1251 misses the eigenvalues introduced by raw copy
 weights. -/
 theorem halvedWeightTensor_counterexample_to_unrestricted_zcl_iff_rfp :
-    IsBNTCanonicalForm (SectorBNT.Examples.halvedDecomp scalarUnitTensor) ∧
+    IsLeftCanonicalBNTPresentation
+      (SectorBNT.Examples.halvedDecomp (scalarUnitTensor (α := Fin 1))) ∧
       halvedWeightTensor =
-        (SectorBNT.Examples.halvedDecomp scalarUnitTensor).toTensor ∧
+        (SectorBNT.Examples.halvedDecomp (scalarUnitTensor (α := Fin 1))).toTensor ∧
       SameMPV₂ halvedWeightTensor
-        (SectorBNT.Examples.halvedDecomp scalarUnitTensor).toTensor ∧
+        (SectorBNT.Examples.halvedDecomp (scalarUnitTensor (α := Fin 1))).toTensor ∧
       IsPhysicalBNTZCL halvedWeightTensor (fun _ : Fin 1 => scalarUnitTensor) ∧
       ¬ IsTransferIdempotent halvedWeightTensor :=
-  ⟨halvedWeightTensor_isBNTCanonicalForm,
+  ⟨halvedWeightTensor_isLeftCanonicalBNTPresentation,
     halvedWeightTensor_eq_halvedDecomp_toTensor,
     halvedWeightTensor_sameMPV₂_halvedDecomp,
     halvedWeightTensor_isPhysicalBNTZCL,

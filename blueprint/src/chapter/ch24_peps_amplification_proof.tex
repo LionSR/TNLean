@@ -104,7 +104,7 @@ comparison treats the two copies as additional sites.
         TNLean.PEPS.AreaLaw.restoringTransport_unitary,
         TNLean.PEPS.AreaLaw.restoringEigenbasis_unitary,
         TNLean.PEPS.AreaLaw.ancillaPhysical_mem_supportedOperators,
-        TNLean.PEPS.AreaLaw.localLift_eq_kronecker_one_submatrix,
+        TNLean.PEPS.AreaLaw.place_eq_kronecker_one_submatrix,
         TNLean.PEPS.AreaLaw.l2_opNorm_le_one_of_conjTranspose_mul_self,
         TNLean.PEPS.AreaLaw.norm_toLp_mulVec_of_conjTranspose_mul_self,
         TNLean.PEPS.AreaLaw.l2_opNorm_conj_le,
@@ -143,9 +143,11 @@ comparison treats the two copies as additional sites.
 
 \begin{definition}[Relabelled and product vectors on finite site sets]
     \label{def:al_amp_site_relabel}
-    \lean{FiniteProduct.relabelSites, FiniteProduct.regionRelabel,
-        FiniteProduct.complRelabel, FiniteProduct.sumSitesProduct,
-        FiniteProduct.disjSumRegionEquiv, FiniteProduct.disjSumComplEquiv}
+    \lean{ManyBody.relabelVector,
+        ManyBody.regionConfigurationEquiv,
+        ManyBody.complementConfigurationEquiv,
+        ManyBody.sumSitesProduct,
+        ManyBody.disjSumEquiv}
     \leanok
     For a bijection $\sigma:A\to B$ between finite site sets with a common local
     alphabet, $(\sigma_*\psi)(c)=\psi(c\circ\sigma)$. For vectors $f$ on $A$
@@ -154,13 +156,13 @@ comparison treats the two copies as additional sites.
 
 \begin{lemma}[Regional entropies of relabelled and product vectors]
     \label{thm:al_amp_site_entropy}
-    \lean{FiniteProduct.splitEquiv_symm_comp_relabel,
-        FiniteProduct.reducedPure_relabelSites, FiniteProduct.entropy_relabelSites,
-        FiniteProduct.mutualInformation_relabelSites,
-        FiniteProduct.splitEquiv_symm_comp_inl, FiniteProduct.splitEquiv_symm_comp_inr,
-        FiniteProduct.reducedPure_sumSitesProduct, FiniteProduct.entropy_sumSitesProduct,
-        FiniteProduct.mutualInformation_sumSitesProduct_inl,
-        FiniteProduct.mutualInformation_sumSitesProduct_inr_inl}
+    \lean{ManyBody.regionState_relabel,
+        ManyBody.regionEntropy_relabel,
+        ManyBody.regionMutualInformation_relabel,
+        ManyBody.regionState_sumSitesProduct,
+        ManyBody.regionEntropy_sumSitesProduct,
+        ManyBody.regionMutualInformation_sumSitesProduct_inl,
+        ManyBody.regionMutualInformation_sumSitesProduct_inr_inl}
     \leanok
     \uses{def:al_amp_site_relabel}
     For any bijection $\sigma:A\to A'$ and $R\subseteq A$,
@@ -228,10 +230,8 @@ comparison treats the two copies as additional sites.
 
 \begin{lemma}[The local unitary and the entropy comparison on a region]
     \label{thm:al_amp_supported_polar}
-    \lean{QuantumCircuit.embedOp_val_eq_kronecker_one_submatrix,
-        QuantumCircuit.kronecker_one_submatrix_mem_supportedOperators,
-        TNLean.PEPS.AreaLaw.exists_supported_unitary_of_good_realization,
-        TNLean.Lattice.mutualInformation_le_inv_pow_of_supported_unitary}
+    \lean{TNLean.PEPS.AreaLaw.exists_supported_unitary_of_good_realization,
+        ManyBody.regionMutualInformation_le_inv_pow_of_supported_unitary}
     \leanok
     \uses{thm:area_law_amplification_unitary_error,thm:al_amp_entropy_comparison_scale}
     On a finite site set with local dimension $q$, suppose $R_0$ and $L'$ are
@@ -314,12 +314,7 @@ comparison treats the two copies as additional sites.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:area_law_amplification_of_radius_output,thm:al_amp_restoring_transport,
-        thm:al_amp_constraint_word_lists,thm:al_lattice_excited_decay,
-        thm:al_lattice_constraint_omission,thm:al_lattice_product_truncation,
-        thm:area_law_amplification_scale_bounds,thm:al_amp_typical_projectors,
-        thm:al_amp_ancilla_sites,thm:al_amp_supported_polar,thm:al_amp_enlarged_steps,
-        thm:al_amp_radius_bound}
+    \uses{thm:area_law_amplification_of_radius_output,thm:al_amp_restoring_transport,thm:al_amp_constraint_word_lists,thm:al_lattice_excited_decay,thm:al_lattice_constraint_omission,thm:al_lattice_product_truncation,thm:area_law_amplification_scale_bounds,thm:al_amp_typical_projectors,thm:al_amp_ancilla_sites,thm:al_amp_supported_polar,thm:al_amp_enlarged_steps,thm:al_amp_radius_bound}
     If $q=0$ or $J<0$, a gapped ground vector exists only on $\Lambda=\varnothing$.
     Otherwise fix $p=10^6$, $\alpha=p/(p+1)$, and $K=4(M+2)$. At scale $n$, set
     $w=n^{3/5}$, $\mathcal I=I_\Omega(X:\Lambda\setminus S_0)$, and $\delta=n^{-2K}$,

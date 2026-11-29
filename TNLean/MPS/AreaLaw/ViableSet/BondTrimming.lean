@@ -7,8 +7,8 @@ import TNLean.MPS.AreaLaw.ViableSet.LeftCoordinates
 import TNLean.MPS.AreaLaw.ViableSet.SuccessiveTrimming
 import TNLean.MPS.AreaLaw.ViableSet.CollectiveTrimming
 import TNLean.MPS.AreaLaw.ViableSet.LeftColumns
-import QICLean.Analysis.IsometricDomainExtension
-import QICLean.Analysis.OverlapTriangle
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Analysis.Projection.PhaseError
 
 /-!
 # Bond trimming of a finite left family
@@ -27,6 +27,7 @@ The operation is the bond-trimming step of Landau, Vazirani and Vidick, arXiv:13
 
 open Matrix
 open scoped InnerProductSpace Kronecker
+open ManyBody (interval)
 
 namespace TNLean.MPS.AreaLaw
 
@@ -110,14 +111,14 @@ variable {β : Type*} [Fintype β]
 Source: LVV13, `algo53.tex`, Claim `c:trim`, lines 549–559. -/
 noncomputable def leftColumnwiseSchmidtTrim (hi : i ≤ L) (m : ℕ)
     (u : EuclideanSpace ℂ
-      (Entropy.RegionConfig (fun _ : Fin L ↦ q) (leftBlock L i) × β)) :
+      ((ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 i)) × β)) :
     EuclideanSpace ℂ
-      (Entropy.RegionConfig (fun _ : Fin L ↦ q) (leftBlock L i) × β) :=
+      ((ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 i)) × β) :=
   WithLp.toLp 2 fun p ↦ leftSchmidtTrim hi m (WithLp.toLp 2 fun x ↦ u (x, p.2)) p.1
 
 private theorem leftColumnwiseSchmidtTrim_numbering (hi : i ≤ L) (m : ℕ)
     (u : EuclideanSpace ℂ
-      (Entropy.RegionConfig (fun _ : Fin L ↦ q) (leftBlock L i) × β)) :
+      ((ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 i)) × β)) :
     (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
       ((leftConfigOfFinEquiv hi).prodCongr (Equiv.refl β)).symm)
       (leftColumnwiseSchmidtTrim hi m u) =
@@ -129,7 +130,7 @@ private theorem leftColumnwiseSchmidtTrim_numbering (hi : i ≤ L) (m : ℕ)
 Source: LVV13, `algo53.tex`, Claim `c:trim`, lines 549–559. -/
 theorem norm_leftColumnwiseSchmidtTrim_le (hi : i ≤ L) (m : ℕ)
     (u : EuclideanSpace ℂ
-      (Entropy.RegionConfig (fun _ : Fin L ↦ q) (leftBlock L i) × β)) :
+      ((ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 i)) × β)) :
     ‖leftColumnwiseSchmidtTrim hi m u‖ ≤ ‖u‖ := by
   let E := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
     ((leftConfigOfFinEquiv (q := q) hi).prodCongr (Equiv.refl β)).symm
@@ -142,9 +143,10 @@ Source: LVV13, `algo53.tex`, Claim `c:trim`, lines 549–559, with the corrected
 trimming radius. The reference-column rank bounds are in the numbered left coordinates. -/
 theorem norm_inner_sub_leftColumnwiseSchmidtTrim_le (hi : i ≤ L) (m : ℕ)
     (u v : EuclideanSpace ℂ
-      (Entropy.RegionConfig (fun _ : Fin L ↦ q) (leftBlock L i) × β)) (D : ℕ)
+      ((ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 i)) × β)) (D : ℕ)
     (hv : ∀ a k, 0 < k → k < i →
-      (cutMatrix (WithLp.toLp 2 fun x ↦ v (leftConfigOfFin x, a)) k).rank ≤ D) :
+      (ManyBody.cutMatrix (interval i 0 k)
+        (WithLp.toLp 2 fun x ↦ v (leftConfigOfFin x, a))).rank ≤ D) :
     ‖⟪u - leftColumnwiseSchmidtTrim hi m u, v⟫_ℂ‖ ≤
       (i - 1 : ℕ) * ‖u‖ * ‖v‖ * √((D : ℝ) / (m + 1)) := by
   let E := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
@@ -161,7 +163,7 @@ Source: LVV13, `algo53.tex`, Claim `c:trim`, lines 549–559. -/
 theorem leftColumnwiseSchmidtTrim_column_mem (hi : i ≤ L) (m : ℕ)
     (S : Finset (LeftBlockVector L q i))
     (u : EuclideanSpace ℂ
-      (Entropy.RegionConfig (fun _ : Fin L ↦ q) (leftBlock L i) × β))
+      ((ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 i)) × β))
     (hu : ∀ a, WithLp.toLp 2 (fun x ↦ u (x, a)) ∈ S) (a : β) :
     WithLp.toLp 2 (fun x ↦ leftColumnwiseSchmidtTrim hi m u (x, a)) ∈
       bondTrimSet hi m S := by
@@ -172,11 +174,11 @@ theorem leftColumnwiseSchmidtTrim_column_mem (hi : i ≤ L) (m : ℕ)
 internal left cut rank. Source: LVV13, `algo53.tex`, Claim `c:trim`, lines 549–559. -/
 theorem rank_cutMatrix_rightApply_blockSplit_column_le (hi : i ≤ L) {j : ℕ}
     (hj : j + 1 ≤ i)
-    (W : Matrix (((v : {v : Fin L // v ∉ leftBlock L i}) → Fin q)) β ℂ)
+    (W : Matrix (((v : {v : Fin L // v ∉ interval L 0 i}) → Fin q)) β ℂ)
     (v : EuclideanSpace ℂ (Fin L → Fin q)) (a : β) :
-    (cutMatrix (WithLp.toLp 2 fun x ↦
-      rightApply Wᴴ (blockSplit L q i v) (leftConfigOfFin x, a)) (j + 1)).rank ≤
-      (cutMatrix v (j + 1)).rank := by
+    (ManyBody.cutMatrix (interval i 0 (j + 1)) (WithLp.toLp 2 fun x ↦
+      rightApply Wᴴ (blockSplit L q i v) (leftConfigOfFin x, a))).rank ≤
+      (ManyBody.cutMatrix (interval L 0 (j + 1)) v).rank := by
   rw [rank_cutMatrix_leftConfigOfFin hi
     (WithLp.toLp 2 fun x ↦ rightApply Wᴴ (blockSplit L q i v) (x, a)) (j + 1)]
   exact (Entropy.schmidtRank_cutVector_slice_le (blockCut L i j)
@@ -220,8 +222,8 @@ Source: LVV13, `algo53.tex`, Claim `c:trim`, lines 549–559. -/
 theorem leftColumnwiseSchmidtTrim_mem_leftSupportSubmodule (hi : i ≤ L) (m : ℕ)
     (S : Finset (LeftBlockVector L q i))
     (u : EuclideanSpace ℂ
-      (Entropy.RegionConfig (fun _ : Fin L ↦ q) (leftBlock L i) × β))
-    (W : Matrix (((v : {v : Fin L // v ∉ leftBlock L i}) → Fin q)) β ℂ)
+      ((ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 i)) × β))
+    (W : Matrix (((v : {v : Fin L // v ∉ interval L 0 i}) → Fin q)) β ℂ)
     (hu : ∀ a, WithLp.toLp 2 (fun x ↦ u (x, a)) ∈ S) :
     (blockSplit L q i).symm (rightApply W (leftColumnwiseSchmidtTrim hi m u)) ∈
       leftSupportSubmodule (bondTrimSet hi m S : Set (LeftBlockVector L q i)) := by
@@ -236,17 +238,18 @@ Source: LVV13, `algo53.tex`, Claim `c:trim`, lines 549–559. -/
 theorem norm_inner_sub_leftColumnwiseSchmidtTrim_rightApply_le [DecidableEq β]
     (hi : i ≤ L) (m : ℕ)
     (u : EuclideanSpace ℂ
-      (Entropy.RegionConfig (fun _ : Fin L ↦ q) (leftBlock L i) × β))
-    (W : Matrix (((v : {v : Fin L // v ∉ leftBlock L i}) → Fin q)) β ℂ)
+      ((ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 i)) × β))
+    (W : Matrix (((v : {v : Fin L // v ∉ interval L 0 i}) → Fin q)) β ℂ)
     (hW : Wᴴ * W = 1) (v : EuclideanSpace ℂ (Fin L → Fin q)) (D : ℕ)
-    (hv : ∀ k, 0 < k → k < i → (cutMatrix v k).rank ≤ D) :
+    (hv : ∀ k, 0 < k → k < i → (ManyBody.cutMatrix (interval L 0 k) v).rank ≤ D) :
     ‖⟪(blockSplit L q i).symm (rightApply W u) -
         (blockSplit L q i).symm (rightApply W (leftColumnwiseSchmidtTrim hi m u)), v⟫_ℂ‖ ≤
       (i - 1 : ℕ) * ‖u‖ * ‖v‖ * √((D : ℝ) / (m + 1)) := by
   let P := blockSplit L q i
   let v' := rightApply Wᴴ (P v)
   have hcol : ∀ a k, 0 < k → k < i →
-      (cutMatrix (WithLp.toLp 2 fun x ↦ v' (leftConfigOfFin x, a)) k).rank ≤ D := by
+      (ManyBody.cutMatrix (interval i 0 k)
+        (WithLp.toLp 2 fun x ↦ v' (leftConfigOfFin x, a))).rank ≤ D := by
     intro a k hk0 hki
     obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk0.ne'
     exact (rank_cutMatrix_rightApply_blockSplit_column_le hi (by omega) W v a).trans
@@ -279,15 +282,15 @@ Source: `algo53.tex`, Claim `c:trim`, lines 549–559, with the quadratic radius
 theorem bondTrimSet_witness_with_reserve [DecidableEq β] (hi : i ≤ L)
     (S : Finset (LeftBlockVector L q i))
     (u : EuclideanSpace ℂ
-      (Entropy.RegionConfig (fun _ : Fin L ↦ q) (leftBlock L i) × β))
-    (W : Matrix (((v : {v : Fin L // v ∉ leftBlock L i}) → Fin q)) β ℂ)
+      ((ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 i)) × β))
+    (W : Matrix (((v : {v : Fin L // v ∉ interval L 0 i}) → Fin q)) β ℂ)
     (hW : Wᴴ * W = 1) (hu : ‖u‖ = 1)
     (hcols : ∀ a, WithLp.toLp 2 (fun x ↦ u (x, a)) ∈ S)
     (Γ : EuclideanSpace ℂ (Fin L → Fin q)) (hΓ : ‖Γ‖ = 1)
     (hΓu : 1 - 1 / 12 ≤ ‖⟪Γ, (blockSplit L q i).symm (rightApply W u)⟫_ℂ‖)
     (v : EuclideanSpace ℂ (Fin L → Fin q)) (hv : ‖v‖ = 1)
     (hΓv : 1 - 1 / 48 ≤ ‖⟪Γ, v⟫_ℂ‖) (D : ℕ)
-    (hvrank : ∀ k, 0 < k → k < i → (cutMatrix v k).rank ≤ D) :
+    (hvrank : ∀ k, 0 < k → k < i → (ManyBody.cutMatrix (interval L 0 k) v).rank ≤ D) :
     let w := (blockSplit L q i).symm
       (rightApply W (leftColumnwiseSchmidtTrim hi (bondTrimmingRadius L D) u))
     let z := ((‖w‖⁻¹ : ℝ) : ℂ) • w
@@ -362,15 +365,15 @@ with the quadratic radius correction. -/
 theorem isViableMPS_bondTrimSet_of_columns_with_reserve [DecidableEq β] (hi : i ≤ L)
     (S : Finset (LeftBlockVector L q i))
     (u : EuclideanSpace ℂ
-      (Entropy.RegionConfig (fun _ : Fin L ↦ q) (leftBlock L i) × β))
-    (W : Matrix (((v : {v : Fin L // v ∉ leftBlock L i}) → Fin q)) β ℂ)
+      ((ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 i)) × β))
+    (W : Matrix (((v : {v : Fin L // v ∉ interval L 0 i}) → Fin q)) β ℂ)
     (hW : Wᴴ * W = 1) (hu : ‖u‖ = 1)
     (hcols : ∀ a, WithLp.toLp 2 (fun x ↦ u (x, a)) ∈ S)
     (Γ : EuclideanSpace ℂ (Fin L → Fin q)) (hΓ : ‖Γ‖ = 1)
     (hΓu : 1 - 1 / 12 ≤ ‖⟪Γ, (blockSplit L q i).symm (rightApply W u)⟫_ℂ‖)
     (v : EuclideanSpace ℂ (Fin L → Fin q)) (hv : ‖v‖ = 1)
     (hΓv : 1 - 1 / 48 ≤ ‖⟪Γ, v⟫_ℂ‖) (D : ℕ)
-    (hvrank : ∀ k, 0 < k → k < i → (cutMatrix v k).rank ≤ D) :
+    (hvrank : ∀ k, 0 < k → k < i → (ManyBody.cutMatrix (interval L 0 k) v).rank ≤ D) :
     IsViableMPS Γ S.card (bondTrimmingRadius L D) (5 / 12)
       (bondTrimSet hi (bondTrimmingRadius L D) S) := by
   obtain ⟨_, _, hz, hoverlap, hsupport⟩ :=
@@ -387,15 +390,15 @@ Source: `algo53.tex`, Claim `c:trim`, lines 549–559, with the quadratic radius
 theorem isViableMPS_bondTrimSet_of_columns [DecidableEq β] (hi : i ≤ L)
     (S : Finset (LeftBlockVector L q i))
     (u : EuclideanSpace ℂ
-      (Entropy.RegionConfig (fun _ : Fin L ↦ q) (leftBlock L i) × β))
-    (W : Matrix (((v : {v : Fin L // v ∉ leftBlock L i}) → Fin q)) β ℂ)
+      ((ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 i)) × β))
+    (W : Matrix (((v : {v : Fin L // v ∉ interval L 0 i}) → Fin q)) β ℂ)
     (hW : Wᴴ * W = 1) (hu : ‖u‖ = 1)
     (hcols : ∀ a, WithLp.toLp 2 (fun x ↦ u (x, a)) ∈ S)
     (Γ : EuclideanSpace ℂ (Fin L → Fin q)) (hΓ : ‖Γ‖ = 1)
     (hΓu : 1 - 1 / 12 ≤ ‖⟪Γ, (blockSplit L q i).symm (rightApply W u)⟫_ℂ‖)
     (v : EuclideanSpace ℂ (Fin L → Fin q)) (hv : ‖v‖ = 1)
     (hΓv : 1 - 1 / 48 ≤ ‖⟪Γ, v⟫_ℂ‖) (D : ℕ)
-    (hvrank : ∀ k, 0 < k → k < i → (cutMatrix v k).rank ≤ D) :
+    (hvrank : ∀ k, 0 < k → k < i → (ManyBody.cutMatrix (interval L 0 k) v).rank ≤ D) :
     IsViableMPS Γ S.card (bondTrimmingRadius L D) (1 / 2)
       (bondTrimSet hi (bondTrimmingRadius L D) S) := by
   obtain ⟨hcard, hbond, z, hz, hoverlap, hsupport⟩ :=

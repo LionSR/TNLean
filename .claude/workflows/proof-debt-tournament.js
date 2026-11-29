@@ -29,8 +29,7 @@ Known signals from an initial scout (verify and go deeper, do not just repeat th
 - PEPS/ is a nearly flat directory with numbered-sequel files: TorusWindowChain2/4/5/6,
   UnionInjectivityGeneral2, UnionInjectivityOverlap3, plus
   RegionBlock/CoarseThreeSite4..11 and RegionBlock/Recovery2..4/7..9
-  (20 files, ~11.0k lines; the authoritative list is
-  NUMBERED_DEBT_ALLOWLIST in scripts/check_numbered_lean_files.py). Other stages of the same
+  (20 files, ~11.0k lines at the time of this scout). Other stages of the same
   chains have already been given concept names: TorusUnconditionalFundamentalTheorem.lean,
   NormalSquareUnconditionalFundamentalTheorem.lean, UnionInjectivityOverlapSetup.lean,
   UnionInjectivityOverlapBridge.lean, TorusWindowPeeling.lean with its
@@ -43,7 +42,7 @@ Known signals from an initial scout (verify and go deeper, do not just repeat th
   AppendixBStructuralData x55, NeighboringTraceFactorization x46, ThreeBlockGeometry x34,
   PosSemidef x33, IsPositiveMap x31, sameMPV x18, GaugeEquiv x18, IsHorizontalCF x14.
 - Many files bunch just under 1000 lines (looks like a hard cap causing artificial splits).
-- scripts/tactic_pattern_scan.py reports repeated tactic patterns >= rule-of-three not yet
+- scripts/audit/tactic_pattern_scan.py reports repeated tactic patterns >= rule-of-three not yet
   promoted, e.g. 'apply Finset.sum_congr rfl; intro i _; ...' x9-12 across files,
   a 7-line intro/simp block x5 in Channel/Schwarz/TwoPositive.lean, a 6-line filter/sum block
   x5 across PEPS/RegionBlock files.
@@ -164,8 +163,8 @@ NeighboringTraceFactorization x46, ThreeBlockGeometry x34, sameMPV x18...): open
 files, diff the statements, and determine whether these are genuinely re-stated/re-proved
 per-file (real debt) or distinct namespaced content (not debt). Also hunt for numbered-sequel
 file families (TorusWindowChain2/4/5/6, CoarseThreeSite4..11, Recovery2..4/7..9,
-UnionInjectivityGeneral/2, UnionInjectivityOverlap3; the authoritative list is
-NUMBERED_DEBT_ALLOWLIST in scripts/check_numbered_lean_files.py): read pairs and
+UnionInjectivityGeneral/2, UnionInjectivityOverlap3; list the digit-suffixed files under
+TNLean/ for the current set): read pairs and
 estimate the fraction of duplicated content. Quantify: how many lines exist N times.` },
   { key: 'architecture', prompt: `Lens: FILE & MODULE ORGANIZATION. Assess directory structure and layering. PEPS/ is a
 ~120-file flat directory — is there a coherent grouping (Cycle*, Torus*, Normal*, Region*)
@@ -192,7 +191,7 @@ proofs and diagnose WHY they are long: missing helper lemmas, manual index bookk
 Finset.sum manipulation done by hand, repeated conv/calc blocks, missing simp lemmas for the
 project's own definitions. Report which proof-shortening infrastructure is missing, with
 quantified examples (proof X is N lines, of which ~M lines are pattern Y).` },
-  { key: 'tactic-infra', prompt: `Lens: TACTIC INFRASTRUCTURE DEBT. Run 'python3 scripts/tactic_pattern_scan.py' in the repo
+  { key: 'tactic-infra', prompt: `Lens: TACTIC INFRASTRUCTURE DEBT. Run 'python3 scripts/audit/tactic_pattern_scan.py' in the repo
 root and analyze the full output. Cross-check against docs/tactic_patterns.md (the ledger) and
 TNLean/MPS/Tactic/Basic.lean (promoted tactics: mpv_ext, block_words, transfer_simp). Per the
 project's own rule of three, patterns with >=3 occurrences across >=2 files must be promoted

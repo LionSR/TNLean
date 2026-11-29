@@ -7,7 +7,7 @@ Each deploy updates only its own files — blueprint deploys preserve `/docs/` a
 
 ```bash
 # Materialize the pinned diagram package.
-python3 scripts/fetch_tenkz.py
+python3 scripts/tenkz/fetch_tenkz.py
 
 # Build and preview blueprint locally
 cd blueprint
@@ -19,7 +19,7 @@ leanblueprint pdf          # output: blueprint/print/print.pdf
 
 # Build the FT-MPS blueprint volume
 cd ..
-./scripts/build_blueprint_ch01_12.sh  # output: blueprint/print/print12.pdf
+./scripts/blueprint/build_blueprint_ch01_12.sh  # output: blueprint/print/print12.pdf
 
 # Build and preview API docs locally
 cd docbuild && lake build TNLean:docs
@@ -28,22 +28,21 @@ cd .lake/build/doc && python3 -m http.server 8080   # opens http://localhost:808
 
 ## Deploy Blueprint (fast)
 
-Builds the full PDF and web blueprint, builds the separate FT-MPS volume, and
-pushes the blueprint and homepage to `gh-pages`. Does not touch
-`/docs/` — existing API docs are preserved.
+Builds the full PDF and web blueprint and the separate FT-MPS volume in
+GitHub Actions and deploys them with the homepage. Existing API docs are
+preserved. Local builds cannot publish; trigger the workflow instead:
 
 ```bash
-./scripts/deploy-blueprint.sh
+gh workflow run blueprint.yml --repo LionSR/TNLean --ref main
 ```
-
-Takes seconds if blueprint is already built, a couple of minutes otherwise.
 
 ## Deploy Blueprint + API Docs (full)
 
-Builds everything and pushes to `gh-pages`, including `/docs/` API documentation.
+Builds everything in GitHub Actions, including the `/docs/` API documentation,
+and deploys it:
 
 ```bash
-./scripts/deploy-docs.sh
+gh workflow run docgen.yml --repo LionSR/TNLean --ref main
 ```
 
 The first run is slow (hours) because `lake build TNLean:docs` in `docbuild/`
@@ -66,7 +65,7 @@ cd docbuild && lake build TNLean:docs
 
 | Workflow | Trigger | What it does |
 |----------|---------|-------------|
-| `blueprint.yml` | Every push to `main` | Builds blueprint, pushes to `gh-pages` |
+| `blueprint.yml` | Nightly, called by `nightly.yml` (19:23 UTC) + manual | Builds blueprint, deploys Pages |
 | `docgen.yml` | Weekly (Sunday 06:00 UTC) + manual | Full build + API docs, pushes to `gh-pages` |
 
 To manually trigger docgen from the CLI:

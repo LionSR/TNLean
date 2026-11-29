@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.CopyRegionEntropy
+import TNLean.MPS.AreaLaw.EntropyScaling.CopyRegionEntropy
 import TNLean.MPS.AreaLaw.EntropyScaling.QutritEntropy
 
 /-!
@@ -16,6 +16,8 @@ most four bits, expressed here as `4 * log 2` with natural logarithms.
 Source: Schuch, Wolf, Verstraete, and Cirac, arXiv:0705.0292v2,
 `paper_v2.tex`, lines 421–430.
 -/
+
+open ManyBody (interval)
 
 namespace TNLean.MPS.AreaLaw.EntropyScaling
 
@@ -38,7 +40,7 @@ theorem norm_qutritCopies {N : ℕ} (hN : 0 < N) : ‖qutritCopies N‖ = 1 := b
 /-- Every contiguous region has entropy at most four bits.
 Source: arXiv:0705.0292v2, lines 426–430. -/
 theorem regionEntropy_interval_qutritCopies_le {N : ℕ} (hN : 0 < N) (a b : ℕ) :
-    Entropy.regionEntropy (interval (N ^ 2 * (N + N)) a b) (qutritCopies N) ≤
+    ManyBody.regionEntropy (qutritCopies N) (interval (N ^ 2 * (N + N)) a b) ≤
       4 * Real.log 2 := by
   simpa only [qutritCopies, ← mul_assoc, show (2 : ℝ) * 2 = 4 by norm_num] using
     regionEntropy_interval_copyProduct_le (norm_qutritFamily hN)

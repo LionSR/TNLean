@@ -3,8 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.LocalSupportTransport
-import TNLean.MPS.ParentHamiltonian.Martingale.OverlapReduction
+import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
+import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
 import TNLean.MPS.RFP.AppendixBSupportProjectionCommutation
 import TNLean.MPS.RFP.ResidualFamilySupport
 
@@ -263,7 +263,7 @@ theorem sectorSupportProjection_mul_eq_zero
 Source: arXiv:1606.00608, equations (3.16)--(3.18), lines 549--578. -/
 noncomputable def sectorSupportSum
     (h : ResidualFamilyAppendixBData B) :
-    NSiteSpace d 2 →ₗ[ℂ] NSiteSpace d 2 :=
+    NSiteSpace (Fin d) 2 →ₗ[ℂ] NSiteSpace (Fin d) 2 :=
   ∑ j : Fin r, (h.sector j).twoSiteBasicSupportProjection
 
 /-- The sector support sum is idempotent.
@@ -328,10 +328,10 @@ coordinate equivalence.
 
 Source: arXiv:1606.00608, equations (3.16)--(3.18), lines 549--578. -/
 private noncomputable def coefficientEuclideanEnd
-    (T : NSiteSpace d 2 →ₗ[ℂ] NSiteSpace d 2) :
+    (T : NSiteSpace (Fin d) 2 →ₗ[ℂ] NSiteSpace (Fin d) 2) :
     EuclideanSpace ℂ (Cfg d 2) →ₗ[ℂ] EuclideanSpace ℂ (Cfg d 2) :=
-  (WithLp.linearEquiv 2 ℂ (NSiteSpace d 2)).symm.toLinearMap.comp
-    (T.comp (WithLp.linearEquiv 2 ℂ (NSiteSpace d 2)).toLinearMap)
+  (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm.toLinearMap.comp
+    (T.comp (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).toLinearMap)
 
 /-- The Euclidean form of the sector support sum.
 
@@ -348,7 +348,8 @@ Source: arXiv:1606.00608, equations (3.16)--(3.18), lines 549--578. -/
 private theorem sectorSupportSumES_eq
     (h : ResidualFamilyAppendixBData B) :
     h.sectorSupportSumES =
-      ∑ j : Fin r, (groundSpaceES (h.sector j).coreTensor 2).starProjection.toLinearMap := by
+      ∑ j : Fin r, ((groundSpace (h.sector j).coreTensor 2).map (WithLp.linearEquiv 2 ℂ
+          _).symm.toLinearMap).starProjection.toLinearMap := by
   classical
   apply LinearMap.ext
   intro v
@@ -366,16 +367,18 @@ private theorem sectorSupportSumES_isSymmetricProjection
     intro v
     simpa [sectorSupportSumES, coefficientEuclideanEnd, Module.End.mul_apply] using
       LinearMap.congr_fun h.sectorSupportSum_idempotent
-        ((WithLp.linearEquiv 2 ℂ (NSiteSpace d 2)) v)
+        ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)) v)
   isSymmetric := by
     rw [h.sectorSupportSumES_eq]
     exact Finset.sum_induction
       (fun j : Fin r ↦
-        (groundSpaceES (h.sector j).coreTensor 2).starProjection.toLinearMap)
+        ((groundSpace (h.sector j).coreTensor 2).map (WithLp.linearEquiv 2 ℂ
+            _).symm.toLinearMap).starProjection.toLinearMap)
       LinearMap.IsSymmetric
       (fun _ _ ha hb ↦ ha.add hb)
       LinearMap.IsSymmetric.zero
-      (fun j _ ↦ (groundSpaceES (h.sector j).coreTensor 2).starProjection_isSymmetric)
+      (fun j _ ↦ ((groundSpace (h.sector j).coreTensor 2).map (WithLp.linearEquiv 2 ℂ
+          _).symm.toLinearMap).starProjection_isSymmetric)
 
 /-- The Euclidean sector support sum has the direct-sum two-site ground space
 as its range.
@@ -385,26 +388,26 @@ Source: arXiv:1606.00608, equations `III_CFI_RFP` and (3.16)--(3.18), lines
 private theorem sectorSupportSumES_range
     (h : ResidualFamilyAppendixBData B) :
     LinearMap.range h.sectorSupportSumES =
-      groundSpaceES (directSumTensor B) 2 := by
+      ((groundSpace (directSumTensor B) 2).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
   ext ψ
   constructor
   · rintro ⟨v, rfl⟩
-    apply (mem_groundSpaceES_iff (directSumTensor B) 2 _).2
+    apply (mem_map_groundSpace_iff (directSumTensor B) 2 _).2
     change h.sectorSupportSum
-      ((WithLp.linearEquiv 2 ℂ (NSiteSpace d 2)) v) ∈
+      ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)) v) ∈
         groundSpace (directSumTensor B) 2
     rw [← h.twoSiteBondEmbedding_range_eq_directSum_groundSpace,
       h.twoSiteBondEmbedding_range, ← h.sectorSupportSum_range]
     exact ⟨_, rfl⟩
   · intro hψ
-    have hraw : (WithLp.linearEquiv 2 ℂ (NSiteSpace d 2)) ψ ∈
+    have hraw : (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)) ψ ∈
         LinearMap.range h.sectorSupportSum := by
       rw [h.sectorSupportSum_range, ← h.twoSiteBondEmbedding_range,
         h.twoSiteBondEmbedding_range_eq_directSum_groundSpace]
-      exact (mem_groundSpaceES_iff (directSumTensor B) 2 ψ).1 hψ
+      exact (mem_map_groundSpace_iff (directSumTensor B) 2 ψ).1 hψ
     obtain ⟨v, hv⟩ := hraw
-    refine ⟨(WithLp.linearEquiv 2 ℂ (NSiteSpace d 2)).symm v, ?_⟩
-    apply (WithLp.linearEquiv 2 ℂ (NSiteSpace d 2)).injective
+    refine ⟨(WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm v, ?_⟩
+    apply (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).injective
     simpa [sectorSupportSumES, coefficientEuclideanEnd] using hv
 
 /-- The canonical support of the direct sum is the sum of the mutually
@@ -416,7 +419,8 @@ theorem sectorSupportSum_eq_twoSiteBondSupportProjection
     (h : ResidualFamilyAppendixBData B) :
     h.sectorSupportSum = twoSiteBondSupportProjection B := by
   have hEq : h.sectorSupportSumES =
-      (groundSpaceES (directSumTensor B) 2).starProjection.toLinearMap :=
+      ((groundSpace (directSumTensor B) 2).map (WithLp.linearEquiv 2 ℂ
+          _).symm.toLinearMap).starProjection.toLinearMap :=
     h.sectorSupportSumES_isSymmetricProjection.ext
       (Submodule.isSymmetricProjection_starProjection _)
       (by
@@ -425,8 +429,8 @@ theorem sectorSupportSum_eq_twoSiteBondSupportProjection
   apply LinearMap.ext
   intro ψ
   have hψ := LinearMap.congr_fun hEq
-    ((WithLp.linearEquiv 2 ℂ (NSiteSpace d 2)).symm ψ)
-  apply (WithLp.linearEquiv 2 ℂ (NSiteSpace d 2)).symm.injective
+    ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm ψ)
+  apply (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)).symm.injective
   simpa [sectorSupportSumES, coefficientEuclideanEnd,
     twoSiteBondSupportProjection] using hψ
 
@@ -535,10 +539,10 @@ Source: arXiv:1606.00608, Definition 3.9, lines 517--524, equations
 1305--1307. -/
 theorem hasOverlappingTwoSiteCommutation
     (h : ResidualFamilyAppendixBData B) :
-    HasOverlappingTwoSiteCommutation (d := d)
+    HasOverlappingTwoSiteCommutation (α := Fin d)
       (parentInteraction (directSumTensor B) 2)
       (parentInteraction (directSumTensor B) 2) := by
-  let hSupport : HasOverlappingTwoSiteCommutation (d := d)
+  let hSupport : HasOverlappingTwoSiteCommutation (α := Fin d)
       (twoSiteBondSupportProjection B) (twoSiteBondSupportProjection B) :=
     { left_idempotent := twoSiteBondSupportProjection_idempotent B
       right_idempotent := twoSiteBondSupportProjection_idempotent B
@@ -551,13 +555,13 @@ on the three-site chain.
 
 Source: arXiv:1606.00608, Definition 3.9, lines 517--524, Theorem 3.10, lines
 534--541, and Appendix B, lines 1305--1307. -/
-theorem localTerm_two_three_zero_one_commute
+theorem term_two_three_zero_one_commute
     (h : ResidualFamilyAppendixBData B) :
-    localTerm (directSumTensor B) 2 3 (0 : Fin 3) *
-        localTerm (directSumTensor B) 2 3 (1 : Fin 3) =
-      localTerm (directSumTensor B) 2 3 (1 : Fin 3) *
-        localTerm (directSumTensor B) 2 3 (0 : Fin 3) :=
-  localTerm_two_three_zero_one_commute_of_overlapping_two_site_commutation
+    Matrix.toLin' ((parentRingInteraction (directSumTensor B) 2 3).term (0 : Fin 3)) *
+        Matrix.toLin' ((parentRingInteraction (directSumTensor B) 2 3).term (1 : Fin 3)) =
+      Matrix.toLin' ((parentRingInteraction (directSumTensor B) 2 3).term (1 : Fin 3)) *
+        Matrix.toLin' ((parentRingInteraction (directSumTensor B) 2 3).term (0 : Fin 3)) :=
+  term_two_three_zero_one_commute_of_overlapping_two_site_commutation
     (directSumTensor B) h.hasOverlappingTwoSiteCommutation
 
 /-- The residual-family form gives adjacent two-site commutation on every
@@ -565,14 +569,17 @@ periodic chain of length greater than two.
 
 Source: arXiv:1606.00608, Definition 3.9, lines 517--524, Theorem 3.10, lines
 534--541, and Appendix B, lines 1305--1307. -/
-theorem adjacent_twoSite_localTerms_commute
+theorem adjacent_twoSite_parentRingInteraction_terms_commute
     (h : ResidualFamilyAppendixBData B) {N : ℕ} (hN : 2 < N) (i : Fin N) :
-    localTerm (directSumTensor B) 2 N i *
-        localTerm (directSumTensor B) 2 N (cyclicForwardSite i 1) =
-      localTerm (directSumTensor B) 2 N (cyclicForwardSite i 1) *
-        localTerm (directSumTensor B) 2 N i :=
-  localTerm_adjacent_twoSite_commute_of_threeSite_zero_one_commute
-    h.localTerm_two_three_zero_one_commute (by omega) i
+    haveI : NeZero N := ⟨by omega⟩;
+    Matrix.toLin' ((parentRingInteraction (directSumTensor B) 2 N).term i) *
+        Matrix.toLin'
+          ((parentRingInteraction (directSumTensor B) 2 N).term (cyclicForwardSite i 1)) =
+      Matrix.toLin'
+          ((parentRingInteraction (directSumTensor B) 2 N).term (cyclicForwardSite i 1)) *
+        Matrix.toLin' ((parentRingInteraction (directSumTensor B) 2 N).term i) :=
+  parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_one_commute
+    h.term_two_three_zero_one_commute (by omega) i
 
 /-- Simultaneous Appendix B data supplies the nearest-neighbor commuting
 parent Hamiltonian on every periodic chain of length greater than two.
@@ -583,13 +590,13 @@ theorem isNNCPH
     (h : ResidualFamilyAppendixBData B) {N : ℕ} (hN : 2 < N) :
     IsNNCPH (directSumTensor B) N :=
   isNNCPH_of_adjacent_twoSite_commute (le_of_lt hN)
-    (h.adjacent_twoSite_localTerms_commute hN)
+    (h.adjacent_twoSite_parentRingInteraction_terms_commute hN)
 
 end ResidualFamilyAppendixBData
 
-namespace IsBNTCanonicalForm
+namespace IsLeftCanonicalBNTPresentation
 
-variable {P : SectorDecomposition d}
+variable {P : SectorDecomposition (Fin d)}
 
 /-- A multiplicity-one direct sum of the distinct sectors of an RFP BNT
 canonical form has commuting nearest-neighbor parent interactions on every
@@ -604,13 +611,13 @@ the direct sum of the BNT basis tensors, with one copy of each distinct
 sector. Repeated copies and arbitrary raw sector weights remain outside this
 statement; see `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
 theorem rfp_implies_nncph_basisDirectSum
-    (hCF : IsBNTCanonicalForm P)
+    (hCF : IsLeftCanonicalBNTPresentation P)
     (hRFP : IsTransferIdempotent (directSumTensor P.basis))
     (N : ℕ) (hN : 2 < N) :
     IsNNCPH (directSumTensor P.basis) N := by
   obtain ⟨h⟩ := hCF.exists_residualFamilyAppendixBData hRFP
   exact h.isNNCPH hN
 
-end IsBNTCanonicalForm
+end IsLeftCanonicalBNTPresentation
 
 end MPSTensor
