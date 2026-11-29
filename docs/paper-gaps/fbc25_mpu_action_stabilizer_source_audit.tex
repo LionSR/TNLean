@@ -509,8 +509,8 @@ The existing library separates the following layers.
           system size $N>1$, following the 2017 MPU convention, and defines
           \leanid{MPOTensor.IsMPUSimple} by the two local simple-tensor
           contractions.  It also has the product tensor
-          \leanid{MPOTensor.mulTensor} and the doubled-index view
-          \leanid{MPOTensor.toMPSTensor}.  It has no group-indexed MPU
+          \leanid{MPOTensor.mulTensor}, and an operator tensor is itself a
+          tensor on the pair alphabet.  It has no group-indexed MPU
           representation object and no tensor for the stacked action of an
           MPU on an MPS.  Those notions must precede the reduction theorem;
           they should not be inferred from the scalar $L$-symbol API.
