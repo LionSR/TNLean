@@ -6,7 +6,8 @@ Authors: TNLean contributors
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
 import TNLean.MPS.FundamentalTheorem.Compression.Splitting
 import TNLean.MPS.Operator.Fusion.CompleteZipperFusionDefs
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Complete zipper fusion families from split compressions

@@ -9,7 +9,8 @@ import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
 import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCounterexample
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
 import TNLean.MPS.MPDO.Purification.PureRFPSAL
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Ambient blocks for the rank-one neighboring-trace obstruction

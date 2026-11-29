@@ -73,7 +73,7 @@ theorem sectorWeight_hasIdempotentCoefficientForm :
 
 /-- The algebra clause for the flag-sector operators and trace scalars. -/
 def flagAlgebraClause :
-    BNTAlgebraClause twoLabelCoeffs (verticalBNTOperatorFamily (D := 8) flagFamily)
+    BNTAlgebraClause twoLabelCoeffs (verticalBNTOperatorFamily (D := 8) flagMPO)
       (verticalBNTTraceScalarFamily sectorWeight) where
   positiveChi := twoLabelChiTracePowerForm
   sameLengthProduct := flagOperatorFamily_hasSameLengthProductForm
@@ -95,12 +95,12 @@ def T_bntAlgebraTensorClause : BNTAlgebraTensorClause T where
   bondDim := sectorDim
   multiplicity := sectorMult
   weight := sectorWeight
-  tensor := flagFamily
+  tensor := flagMPO
   verticalCoisometry := verticalCoisometry
   multiplicity_pos _ := Nat.one_pos
   weight_pos _ _ := Complex.zero_lt_real.mpr (by norm_num [mu])
   coisometry := verticalCoisometry_mul_conjTranspose
-  isCPSVBNT := flagFamily_isCPSVBasisOfNormalTensors
+  isCPSVBNT := flagMPO_isCPSVBasisOfNormalTensors
   forward := verticalCoisometry_conj_verticalTensor
   reconstruction := verticalTensor_T_eq_conjTranspose_mul
   coeffs := twoLabelCoeffs

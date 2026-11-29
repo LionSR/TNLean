@@ -9,7 +9,8 @@ import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorObstructi
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.Transfer.Primitivity.Equivalence
 import TNLean.MPS.CanonicalForm.PhysicalReindex
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Normalization of the rank-one neighboring-trace obstruction

@@ -757,9 +757,11 @@ Tensor types:
 - **T.1** (both, pin move 5, after 2.1). One tensor type over a physical and a
   bond basis type. `MPSTensor d D` is its case at `Fin d` and `Fin D`;
   `MPOTensor d D` is its case at the product basis.
-- **T.2** (TNLean, after 4.3). The `toMPSTensor` conversion, used in 251
-  modules, and the nine definitions of `blockTensor` are swept; blocking
-  becomes a change of basis type.
+- **T.2** (TNLean, after 4.3; done 2026-11-29). The `toMPSTensor` conversion,
+  used in 251 modules, and the nine definitions of `blockTensor` are swept;
+  blocking becomes a change of basis type. `toMPSTensor` is deleted; the
+  numbered MPO and QCA blockings remain for T.3 and T.4
+  (`tensor_type_unification.md` §4).
 
 Follow-on projects, each started after wave 2 with its own audit:
 

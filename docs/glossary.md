@@ -393,7 +393,7 @@ out.
 - **Caveat:** this is one-site injectivity. A tensor can fail this predicate and
   satisfy `Kraus.IsNBlkInjective A N` for a larger `N`.
 - **Simple MPO tensors:** injectivity of a simple MPO tensor `K` is written
-  `Kraus.IsInjective K.toMPSTensor`, on the doubled physical index; this is the
+  `Kraus.IsInjective K`, on the pair alphabet of physical indices; this is the
   hypothesis of the inverse tensor of arXiv:1606.00608 Appendix C.2,
   `Papers/1606.00608/MPDO-22-12-17-2.tex:1628-1658`. It does not mean
   injectivity of the MPO as an operator on every chain length.

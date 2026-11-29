@@ -34,8 +34,8 @@ with scalar `-1` exactly at `(1,1,1)`, as recorded in
 * `MPSTensor.MultiBlockCompression.ofRing` and
   `MPSTensor.MultiBlockCompression.trace_evalWord_eq_sum` (multi-block compression): explicit
   integer compression data onto `δ`, with the word traces of a single identity block.
-* `MPOTensor.mpo_eq_of_trace_evalWord` (periodic operators from word traces): the stacked tensor
-  and `A_0` generate the identity at every positive length.
+* `MPOTensor.mpo_eq_of_forall_trace_evalWord` (periodic operators from word traces): the stacked
+  tensor and `A_0` generate the identity at every positive length.
 * `MPSTensor.right_intertwiner_eq_zero_of_ringCertificate` and
   `MPSTensor.left_intertwiner_eq_zero_of_ringCertificate` (intertwiner certificates): both
   sitewise intertwiner spaces between each tensor and `δ` vanish.

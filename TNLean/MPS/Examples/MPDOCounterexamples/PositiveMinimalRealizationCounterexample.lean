@@ -48,8 +48,11 @@ namespace MPSTensor.PositiveMinimalRealizationCounterexample
 
 /-- Four matrices spanning \(M_2(\mathbb C)\).  The last missing matrix unit is
 \(E_{11}=I-E_{00}\). -/
-def tensor : MPSTensor 4 2 :=
-  ![1, !![1, 0; 0, 0], !![0, 1; 0, 0], !![0, 0; 1, 0]]
+def tensor : MPOTensor 2 2
+  | (0, 0) => 1
+  | (0, 1) => !![1, 0; 0, 0]
+  | (1, 0) => !![0, 1; 0, 0]
+  | (1, 1) => !![0, 0; 1, 0]
 
 /-- The nonunitary diagonal similarity used in the counterexample. -/
 def gaugeMatrix : Matrix (Fin 2) (Fin 2) ℂ :=
@@ -78,7 +81,7 @@ lemma gauge_inv_val :
 
 /-- The tensor obtained by conjugating every letter by
 \(\operatorname{diag}(2,1)\). -/
-def gaugedTensor : MPSTensor 4 2 :=
+def gaugedTensor : MPOTensor 2 2 :=
   fun i ↦
     (gauge : Matrix (Fin 2) (Fin 2) ℂ) * tensor i *
       ((gauge⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ)
@@ -86,21 +89,21 @@ def gaugedTensor : MPSTensor 4 2 :=
 /-- The four displayed matrices span the full two-by-two matrix algebra. -/
 lemma tensor_isInjective : Kraus.IsInjective tensor := by
   rw [Kraus.IsInjective]
-  have mem : ∀ i : Fin 4, tensor i ∈ Submodule.span ℂ (Set.range tensor) :=
+  have mem : ∀ i : Fin 2 × Fin 2, tensor i ∈ Submodule.span ℂ (Set.range tensor) :=
     fun i ↦ Submodule.subset_span ⟨i, rfl⟩
   refine Submodule.eq_top_of_forall_single_mem _ fun p q ↦ ?_
   fin_cases p <;> fin_cases q
-  · exact (show tensor 1 = Matrix.single (0 : Fin 2) 0 (1 : ℂ) by
+  · exact (show tensor (0, 1) = Matrix.single (0 : Fin 2) 0 (1 : ℂ) by
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [tensor, Matrix.single]) ▸ mem 1
-  · exact (show tensor 2 = Matrix.single (0 : Fin 2) 1 (1 : ℂ) by
+      fin_cases i <;> fin_cases j <;> simp [tensor, Matrix.single]) ▸ mem (0, 1)
+  · exact (show tensor (1, 0) = Matrix.single (0 : Fin 2) 1 (1 : ℂ) by
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [tensor, Matrix.single]) ▸ mem 2
-  · exact (show tensor 3 = Matrix.single (1 : Fin 2) 0 (1 : ℂ) by
+      fin_cases i <;> fin_cases j <;> simp [tensor, Matrix.single]) ▸ mem (1, 0)
+  · exact (show tensor (1, 1) = Matrix.single (1 : Fin 2) 0 (1 : ℂ) by
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [tensor, Matrix.single]) ▸ mem 3
-  · refine (show Matrix.single (1 : Fin 2) 1 (1 : ℂ) = tensor 0 - tensor 1 from ?_) ▸
-      Submodule.sub_mem _ (mem 0) (mem 1)
+      fin_cases i <;> fin_cases j <;> simp [tensor, Matrix.single]) ▸ mem (1, 1)
+  · refine (show Matrix.single (1 : Fin 2) 1 (1 : ℂ) = tensor (0, 0) - tensor (0, 1) from ?_) ▸
+      Submodule.sub_mem _ (mem (0, 0)) (mem (0, 1))
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [tensor, Matrix.single, Matrix.sub_apply]
@@ -141,7 +144,7 @@ lemma gramDressing_gauge_ne_one :
     MPOTensor.gramDressing (D := 2) gauge tensor ≠
       MPOTensor.gramDressing (D := 2) (1 : GL (Fin 2) ℂ) tensor := by
   intro h
-  have h2 := congrFun h 2
+  have h2 := congrFun h (1, 0)
   simp only [MPOTensor.gramDressing] at h2
   rw [Matrix.mul_inv_rev, ← Matrix.conjTranspose_nonsing_inv] at h2
   rw [← Matrix.coe_units_inv gauge] at h2
@@ -152,24 +155,24 @@ lemma gramDressing_gauge_ne_one :
     Matrix.conjTranspose_apply, map_ofNat] at h201
 
 @[simp]
-private lemma tensor_zero : tensor 0 = 1 := by
+private lemma tensor_zero : tensor (0, 0) = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [tensor]
 
 @[simp]
-private lemma tensor_three : tensor 3 = !![0, 0; 1, 0] := by
+private lemma tensor_three : tensor (1, 1) = !![0, 0; 1, 0] := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [tensor]
 
 @[simp]
-private lemma gaugedTensor_zero : gaugedTensor 0 = 1 := by
+private lemma gaugedTensor_zero : gaugedTensor (0, 0) = 1 := by
   rw [gaugedTensor, tensor_zero, Matrix.mul_one]
   change ((gauge * gauge⁻¹ : GL (Fin 2) ℂ) :
     Matrix (Fin 2) (Fin 2) ℂ) = 1
   simp
 
 @[simp]
-private lemma gaugedTensor_three : gaugedTensor 3 = !![0, 0; 1 / 2, 0] := by
+private lemma gaugedTensor_three : gaugedTensor (1, 1) = !![0, 0; 1 / 2, 0] := by
   rw [gaugedTensor, tensor_three, gauge_val, gauge_inv_val]
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -200,7 +203,7 @@ lemma no_positive_isometric_realization :
         ∀ i, Vᴴ * gaugedTensor i * V = (c : ℂ) • tensor i := by
   rintro ⟨c, V, _hc, hV, hcorner⟩
   have hc_complex : (c : ℂ) = 1 := by
-    have h0 := hcorner 0
+    have h0 := hcorner (0, 0)
     rw [gaugedTensor_zero, tensor_zero] at h0
     simp only [Matrix.mul_one, hV] at h0
     have h00 := congrArg (fun M ↦ M 0 0) h0
@@ -275,49 +278,47 @@ theorem sameMPV₂Pos_does_not_force_positive_isometric_realization :
 /-- The terminal physical-trace transfer of the source tensor is
 \(\begin{psmallmatrix}1&0\\1&1\end{psmallmatrix}\). -/
 lemma physTraceTransfer_tensor :
-    MPOTensor.physTraceTransfer (MPOTensor.verticalBNTMPO (D := 2) tensor) =
+    MPOTensor.physTraceTransfer tensor =
       !![1, 0; 1, 1] := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [MPOTensor.physTraceTransfer, MPOTensor.verticalBNTMPO, tensor,
-      Fin.sum_univ_two, finProdFinEquiv]
+    simp [MPOTensor.physTraceTransfer, tensor,
+      Fin.sum_univ_two]
 
 /-- The source tensor in the minimal-realization counterexample has a
 non-Hermitian terminal physical-trace transfer, hence it is not positive
 semidefinite. -/
 lemma physTraceTransfer_tensor_not_posSemidef :
     ¬ (MPOTensor.physTraceTransfer
-      (MPOTensor.verticalBNTMPO (D := 2) tensor)).PosSemidef := by
+      tensor).PosSemidef := by
   intro hPos
   have hHerm := hPos.isHermitian.apply (0 : Fin 2) (1 : Fin 2)
   rw [physTraceTransfer_tensor] at hHerm
   norm_num [Matrix.conjTranspose_apply] at hHerm
 
-private theorem physTraceTransfer_verticalBNTMPO_cast_posSemidef {n m : ℕ}
-    (h : n = m) (A : MPSTensor (2 * 2) n)
+private theorem physTraceTransfer_cast_posSemidef {n m : ℕ}
+    (h : n = m) (A : MPOTensor 2 n)
     (hPos : (MPOTensor.physTraceTransfer
-      (MPOTensor.verticalBNTMPO (D := 2) A)).PosSemidef) :
+      A).PosSemidef) :
     (MPOTensor.physTraceTransfer
-      (MPOTensor.verticalBNTMPO
-        (cast (congrArg (MPSTensor (2 * 2)) h) A))).PosSemidef := by
+      (cast (congrArg (MPOTensor 2) h) A)).PosSemidef := by
   cases h
   simpa using hPos
 
 private theorem not_retained_positive_sector_of_physTraceTransfer_not_posSemidef
-    (A : MPSTensor 4 2)
+    (A : MPOTensor 2 2)
     (hA : ¬ (MPOTensor.physTraceTransfer
-      (MPOTensor.verticalBNTMPO (D := 2) A)).PosSemidef) :
+      A).PosSemidef) :
     ¬ ∃ (d : ℕ) (M : MPOTensor d 2) (H : MPOTensor.BNTAlgebraTensorClause M)
         (γ : Fin H.labelCount) (hBond : H.bondDim γ = 2),
       M.IsMPDO ∧
-        cast (congrArg (MPSTensor (2 * 2)) hBond) (H.tensor γ) = A := by
+        cast (congrArg (MPOTensor 2) hBond) (H.tensor γ) = A := by
   rintro ⟨d, M, H, γ, hBond, hM, hTensor⟩
-  have hPos := H.physTraceTransfer_verticalBNTMPO_posSemidef hM γ
+  have hPos := H.physTraceTransfer_tensor_posSemidef hM γ
   have hPosCast :
       (MPOTensor.physTraceTransfer
-        (MPOTensor.verticalBNTMPO
-          (cast (congrArg (MPSTensor (2 * 2)) hBond) (H.tensor γ)))).PosSemidef := by
-    exact physTraceTransfer_verticalBNTMPO_cast_posSemidef hBond (H.tensor γ) hPos
+        (cast (congrArg (MPOTensor 2) hBond) (H.tensor γ))).PosSemidef := by
+    exact physTraceTransfer_cast_posSemidef hBond (H.tensor γ) hPos
   rw [hTensor] at hPosCast
   exact hA hPosCast
 
@@ -327,26 +328,26 @@ theorem tensor_not_retained_positive_sector :
     ¬ ∃ (d : ℕ) (M : MPOTensor d 2) (H : MPOTensor.BNTAlgebraTensorClause M)
         (γ : Fin H.labelCount) (hBond : H.bondDim γ = 2),
       M.IsMPDO ∧
-        cast (congrArg (MPSTensor (2 * 2)) hBond) (H.tensor γ) = tensor := by
+        cast (congrArg (MPOTensor 2) hBond) (H.tensor γ) = tensor := by
   exact not_retained_positive_sector_of_physTraceTransfer_not_posSemidef tensor
     physTraceTransfer_tensor_not_posSemidef
 
 /-- The terminal physical-trace transfer of the gauged tensor is
 \(\begin{psmallmatrix}1&0\\1/2&1\end{psmallmatrix}\). -/
 lemma physTraceTransfer_gaugedTensor :
-    MPOTensor.physTraceTransfer (MPOTensor.verticalBNTMPO (D := 2) gaugedTensor) =
+    MPOTensor.physTraceTransfer gaugedTensor =
       !![1, 0; 1 / 2, 1] := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [MPOTensor.physTraceTransfer, MPOTensor.verticalBNTMPO, Fin.sum_univ_two,
-      finProdFinEquiv, Matrix.add_apply]
+    simp [MPOTensor.physTraceTransfer, Fin.sum_univ_two,
+      Matrix.add_apply]
 
 /-- The gauged tensor in the minimal-realization counterexample has a
 non-Hermitian terminal physical-trace transfer, hence it is not positive
 semidefinite. -/
 lemma physTraceTransfer_gaugedTensor_not_posSemidef :
     ¬ (MPOTensor.physTraceTransfer
-      (MPOTensor.verticalBNTMPO (D := 2) gaugedTensor)).PosSemidef := by
+      gaugedTensor).PosSemidef := by
   intro hPos
   have hHerm := hPos.isHermitian.apply (0 : Fin 2) (1 : Fin 2)
   rw [physTraceTransfer_gaugedTensor] at hHerm
@@ -358,7 +359,7 @@ theorem gaugedTensor_not_retained_positive_sector :
     ¬ ∃ (d : ℕ) (M : MPOTensor d 2) (H : MPOTensor.BNTAlgebraTensorClause M)
         (γ : Fin H.labelCount) (hBond : H.bondDim γ = 2),
       M.IsMPDO ∧
-        cast (congrArg (MPSTensor (2 * 2)) hBond) (H.tensor γ) = gaugedTensor := by
+        cast (congrArg (MPOTensor 2) hBond) (H.tensor γ) = gaugedTensor := by
   exact not_retained_positive_sector_of_physTraceTransfer_not_posSemidef gaugedTensor
     physTraceTransfer_gaugedTensor_not_posSemidef
 

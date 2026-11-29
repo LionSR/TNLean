@@ -6,7 +6,8 @@ Authors: TNLean contributors
 import TNLean.MPS.Tensor.Reduction.ReductionBlocking
 import TNLean.MPS.Examples.CZX.Gauging.CZXDaggerGauge
 import TNLean.MPS.Operator.Unitary.Identity
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # The concrete CZX `g,g` fusion tensors

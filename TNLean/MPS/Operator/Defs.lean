@@ -37,8 +37,6 @@ Verstraete):
 * `MPOTensor.adjointTensor`: the adjoint tensor `(M†)^{ij} = (M^{ji})†`, which
   generates the adjoint operator family up to spatial reflection.
 * `MPOTensor.IsMPDO`: global positivity predicate.
-* `MPOTensor.toMPSTensor`: view an MPO tensor as an MPS tensor with doubled
-  physical index `Fin (d * d)`.
 * `MPOTensor.physicalSlice`: the physical matrix at fixed virtual indices.
 
 ## Main results
@@ -101,14 +99,6 @@ end MPSTensor
 namespace MPOTensor
 
 variable {d D : ℕ}
-
-/-! ### Conversion to MPS tensor with doubled physical index -/
-
-/-- The doubled-index MPS view: `(toMPSTensor M)_{(i,j)} = M^{ij}`,
-identifying `Fin d × Fin d` with `Fin (d * d)` via the standard product encoding
-(`Fin.divNat` = ket, `Fin.modNat` = bra). -/
-def toMPSTensor (M : MPOTensor d D) : MPSTensor (d * d) D :=
-  fun ij => M (ij.divNat, ij.modNat)
 
 /-- Reindex both physical legs of an MPO tensor by the same equivalence. -/
 def reindexPhysical {d' : ℕ} (e : Fin d' ≃ Fin d)
@@ -186,25 +176,6 @@ theorem evalWord_ofFn_eq_zero_of_ne (M : MPOTensor d D)
   apply List.prod_eq_zero
   exact List.mem_ofFn.mpr ⟨k, hM (σ k) (τ k) hk⟩
 
-/-- Evaluating the doubled-index MPS view on paired physical letters is the
-same as evaluating the ket and bra words separately. -/
-theorem evalWord_toMPSTensor_ofFn (M : MPOTensor d D) (N : ℕ)
-    (w : Fin N → Fin (d * d)) :
-    Kraus.evalWord M.toMPSTensor (List.ofFn w) =
-      evalWord M (List.ofFn fun k ↦ (w k).divNat)
-        (List.ofFn fun k ↦ (w k).modNat) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-      rw [List.ofFn_succ, List.ofFn_succ, List.ofFn_succ]
-      change M ((w 0).divNat, (w 0).modNat) *
-          Kraus.evalWord M.toMPSTensor (List.ofFn (w ∘ Fin.succ)) =
-        M ((w 0).divNat, (w 0).modNat) *
-          evalWord M (List.ofFn fun k ↦ (w (Fin.succ k)).divNat)
-            (List.ofFn fun k ↦ (w (Fin.succ k)).modNat)
-      rw [ih (w ∘ Fin.succ)]
-      rfl
-
 /-- Word evaluation of an operator tensor, read as a tensor with the pair alphabet, on the word
 of paired letters is the evaluation on the ket and bra words. -/
 theorem kraus_evalWord_ofFn_pair (M : MPOTensor d D) {N : ℕ} (σ τ : Fin N → Fin d) :
@@ -215,17 +186,6 @@ theorem kraus_evalWord_ofFn_pair (M : MPOTensor d D) {N : ℕ} (σ τ : Fin N �
   | succ N ih =>
       simp only [List.ofFn_succ, Kraus.evalWord_cons, evalWord_cons]
       rw [ih]
-
-/-- Paired physical configurations give the same word evaluation in the MPO
-and doubled-index MPS descriptions. -/
-@[simp]
-theorem evalWord_toMPSTensor_pairConfig (M : MPOTensor d D) {N : ℕ}
-    (σ τ : Fin N → Fin d) :
-    Kraus.evalWord M.toMPSTensor
-        (List.ofFn fun k ↦ finProdFinEquiv (σ k, τ k)) =
-      evalWord M (List.ofFn σ) (List.ofFn τ) := by
-  simpa using evalWord_toMPSTensor_ofFn M N
-    (fun k ↦ finProdFinEquiv (σ k, τ k))
 
 /-- `evalWord` is multiplicative under concatenation of equal-length bra/ket
 prefixes: splitting both words at the same position factors the matrix product.
@@ -406,14 +366,6 @@ theorem transferMap_eq_kraus_transferMap (M : MPOTensor d D) :
   refine LinearMap.ext fun X => ?_
   rw [transferMap_apply, Kraus.transferMap_apply]
   exact (Fintype.sum_prod_type' fun i j ↦ M (i, j) * X * (M (i, j))ᴴ).symm
-
-/-- The MPO transfer map equals the MPS transfer map of the doubled-index tensor. -/
-@[simp] lemma transferMap_eq_toMPSTensor (M : MPOTensor d D) :
-    transferMap M = Kraus.transferMap (toMPSTensor M) := by
-  refine LinearMap.ext fun X => ?_
-  simp only [transferMap_apply, Kraus.transferMap_apply, toMPSTensor]
-  rw [← Fintype.sum_prod_type']
-  exact (finProdFinEquiv.symm.sum_comp fun ij : Fin d × Fin d => M ij * X * (M ij)ᴴ).symm
 
 /-- The transfer map of an MPO preserves positive semidefiniteness. -/
 theorem transferMap_pos (M : MPOTensor d D)

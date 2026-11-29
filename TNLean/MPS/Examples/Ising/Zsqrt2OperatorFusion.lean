@@ -15,8 +15,8 @@ change of bond coordinates `G`, with inverse `c⁻¹ H`, conjugates every letter
 tensor `X ⋆ Y` into the letter of `T` padded by a zero block, then the periodic operators satisfy
 `O_L(X) O_L(Y) = O_L(T)` at every positive length. The hypotheses are identities between explicit
 matrices over `ℤ[√2]`, which the kernel decides. This is the exact-arithmetic form of the
-word-trace route `MPOTensor.mpo_mul_eq_of_trace_evalWord`: the similarity gives the word traces
-directly, without a compression datum.
+word-trace route `MPOTensor.mpo_mul_eq_of_forall_trace_evalWord`: the similarity gives the word
+traces directly, without a compression datum.
 
 ## Main definitions
 

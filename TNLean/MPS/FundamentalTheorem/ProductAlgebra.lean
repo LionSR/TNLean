@@ -55,19 +55,20 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d : ℕ}
+variable {α : Type*} [Fintype α]
 
 /-! ### Connecting SameMPV₂ to block-summed trace equalities -/
 section SummedTraces
 
 variable {r : ℕ} {dim : Fin r → ℕ}
 
+omit [Fintype α] in
 /-- SameMPV₂ on block-diagonal tensors gives, for each system size N and configuration σ:
 `∑_k μ_k^N · mpv(A_k, σ) = ∑_k μ_k^N · mpv(B_k, σ)`. -/
 theorem sameMPV₂_summed_blocks
-    (μ : Fin r → ℂ) (A B : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A B : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hSame : SameMPV₂ (toTensorFromBlocks μ A) (toTensorFromBlocks μ B))
-    (N : ℕ) (σ : Fin N → Fin d) :
+    (N : ℕ) (σ : Fin N → α) :
     ∑ k, (μ k) ^ N • mpv (A k) σ = ∑ k, (μ k) ^ N • mpv (B k) σ := by
   rw [← mpv_toTensorFromBlocks_eq_sum μ A σ, ← mpv_toTensorFromBlocks_eq_sum μ B σ]
   exact hSame N σ
@@ -81,7 +82,7 @@ variable {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
 
 /-- Construct the per-block linear map `T_k : M_{D_k} → M_{D_k}` from per-block SameMPV. -/
 noncomputable def perBlockLinearExtension
-    (A B : (k : Fin r) → MPSTensor d (dim k))
+    (A B : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hA : ∀ k, Kraus.IsInjective (A k))
     (hSame : ∀ k, SameMPV (A k) (B k))
     (k : Fin r) :
@@ -91,7 +92,7 @@ noncomputable def perBlockLinearExtension
 
 omit [∀ k, NeZero (dim k)] in
 theorem perBlockLinearExtension_spec
-    (A B : (k : Fin r) → MPSTensor d (dim k))
+    (A B : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hA : ∀ k, Kraus.IsInjective (A k))
     (hSame : ∀ k, SameMPV (A k) (B k))
     (k : Fin r) :
@@ -101,7 +102,7 @@ theorem perBlockLinearExtension_spec
 omit [∀ k, NeZero (dim k)] in
 /-- Per-block multiplicativity. -/
 theorem perBlockLinearExtension_mul
-    (A B : (k : Fin r) → MPSTensor d (dim k))
+    (A B : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hA : ∀ k, Kraus.IsInjective (A k))
     (hSame : ∀ k, SameMPV (A k) (B k))
     (k : Fin r) :
@@ -112,7 +113,7 @@ theorem perBlockLinearExtension_mul
 
 /-- Per-block T ≠ 0. Uses `trace_ne_zero_of_injective` from `TracePairing`. -/
 private theorem perBlockLinearExtension_nonzero
-    (A B : (k : Fin r) → MPSTensor d (dim k))
+    (A B : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hA : ∀ k, Kraus.IsInjective (A k))
     (hSame : ∀ k, SameMPV (A k) (B k))
     (k : Fin r) : perBlockLinearExtension A B hA hSame k ≠ 0 := by
@@ -122,7 +123,7 @@ private theorem perBlockLinearExtension_nonzero
 
 /-- Per-block bijectivity. -/
 theorem perBlockLinearExtension_bijective
-    (A B : (k : Fin r) → MPSTensor d (dim k))
+    (A B : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hA : ∀ k, Kraus.IsInjective (A k))
     (hSame : ∀ k, SameMPV (A k) (B k))
     (k : Fin r) :
@@ -132,7 +133,7 @@ theorem perBlockLinearExtension_bijective
 
 /-- Per-block T maps 1 to 1. -/
 theorem perBlockLinearExtension_one
-    (A B : (k : Fin r) → MPSTensor d (dim k))
+    (A B : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hA : ∀ k, Kraus.IsInjective (A k))
     (hSame : ∀ k, SameMPV (A k) (B k))
     (k : Fin r) :
@@ -145,7 +146,7 @@ theorem perBlockLinearExtension_one
 
 /-- The assembled product algebra map: apply `T_k` on each block independently. -/
 noncomputable def piLinearExtension
-    (A B : (k : Fin r) → MPSTensor d (dim k))
+    (A B : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hA : ∀ k, Kraus.IsInjective (A k))
     (hSame : ∀ k, SameMPV (A k) (B k)) :
     (∀ k, Matrix (Fin (dim k)) (Fin (dim k)) ℂ) →ₗ[ℂ]
@@ -155,7 +156,7 @@ noncomputable def piLinearExtension
 
 omit [∀ k, NeZero (dim k)] in
 @[simp] theorem piLinearExtension_apply
-    (A B : (k : Fin r) → MPSTensor d (dim k))
+    (A B : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hA : ∀ k, Kraus.IsInjective (A k))
     (hSame : ∀ k, SameMPV (A k) (B k))
     (M : ∀ k, Matrix (Fin (dim k)) (Fin (dim k)) ℂ) (k : Fin r) :
@@ -165,7 +166,7 @@ omit [∀ k, NeZero (dim k)] in
 
 /-- The product algebra map is bijective. -/
 theorem piLinearExtension_bijective
-    (A B : (k : Fin r) → MPSTensor d (dim k))
+    (A B : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hA : ∀ k, Kraus.IsInjective (A k))
     (hSame : ∀ k, SameMPV (A k) (B k)) :
     Function.Bijective (piLinearExtension A B hA hSame) := by
@@ -178,7 +179,7 @@ theorem piLinearExtension_bijective
 
 /-- Promote to an algebra homomorphism. -/
 noncomputable def piAlgHom
-    (A B : (k : Fin r) → MPSTensor d (dim k))
+    (A B : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hA : ∀ k, Kraus.IsInjective (A k))
     (hSame : ∀ k, SameMPV (A k) (B k)) :
     (∀ k, Matrix (Fin (dim k)) (Fin (dim k)) ℂ) →ₐ[ℂ]
@@ -194,7 +195,7 @@ noncomputable def piAlgHom
 
 /-- Promote to an algebra equivalence. -/
 noncomputable def piAlgEquiv
-    (A B : (k : Fin r) → MPSTensor d (dim k))
+    (A B : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hA : ∀ k, Kraus.IsInjective (A k))
     (hSame : ∀ k, SameMPV (A k) (B k)) :
     (∀ k, Matrix (Fin (dim k)) (Fin (dim k)) ℂ) ≃ₐ[ℂ]
@@ -205,7 +206,7 @@ noncomputable def piAlgEquiv
 /-- The product algebra equivalence agrees with per-block T_k on each component. -/
 @[simp]
 theorem piAlgEquiv_apply
-    (A B : (k : Fin r) → MPSTensor d (dim k))
+    (A B : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hA : ∀ k, Kraus.IsInjective (A k))
     (hSame : ∀ k, SameMPV (A k) (B k))
     (M : ∀ k, Matrix (Fin (dim k)) (Fin (dim k)) ℂ) (k : Fin r) :
@@ -223,7 +224,7 @@ variable {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
 /-- The per-block linear extension, when assembled into a product algebra automorphism,
 decomposes as a block permutation + per-block inner automorphisms. -/
 theorem piAlgEquiv_decomposition
-    (A B : (k : Fin r) → MPSTensor d (dim k))
+    (A B : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hA : ∀ k, Kraus.IsInjective (A k))
     (hSame : ∀ k, SameMPV (A k) (B k)) :
     ∃ (σ : Fin r ≃ Fin r) (hDeq : ∀ i, dim (σ i) = dim i)
@@ -262,22 +263,24 @@ theorem piTrace_mul_right_eq_zero
 
 /-- The per-block Gram map: `M ↦ (k, i) ↦ tr(M_k · A_k i)`. -/
 noncomputable def piTraceMulRightPi
-    (A : (k : Fin r) → MPSTensor d (dim k)) :
+    (A : (k : Fin r) → MPTensor α (Fin (dim k))) :
     (∀ k, Matrix (Fin (dim k)) (Fin (dim k)) ℂ) →ₗ[ℂ]
-    (Fin r → Fin d → ℂ) :=
+    (Fin r → α → ℂ) :=
   LinearMap.pi fun k =>
     (traceMulRightPi (A k)).comp (LinearMap.proj k)
 
+omit [Fintype α] in
 @[simp]
 lemma piTraceMulRightPi_apply
-    (A : (k : Fin r) → MPSTensor d (dim k))
-    (M : ∀ k, Matrix (Fin (dim k)) (Fin (dim k)) ℂ) (k : Fin r) (i : Fin d) :
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
+    (M : ∀ k, Matrix (Fin (dim k)) (Fin (dim k)) ℂ) (k : Fin r) (i : α) :
     piTraceMulRightPi A M k i = Matrix.trace (M k * A k i) := by
   simp [piTraceMulRightPi, traceMulRightPi]
 
+omit [Fintype α] in
 /-- The per-block Gram map is injective when each `A_k` is injective. -/
 theorem piTraceMulRightPi_ker_eq_bot
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hA : ∀ k, Kraus.IsInjective (A k)) :
     (piTraceMulRightPi A).ker = ⊥ := by
   classical
@@ -293,7 +296,7 @@ end PiGramMap
 /-! ### Per-block and direct-sum gauge equivalence -/
 section FullMultiBlock
 
-variable {r : ℕ} {dim : Fin r → ℕ}
+variable {d r : ℕ} {dim : Fin r → ℕ}
 
 /-- From `∀ k, 𝓥(A_k)=𝓥(B_k)` with each `A_k` injective, obtain both
 `∀ k, GaugeEquiv (A k) (B k)` and
@@ -342,16 +345,18 @@ section Equivalence
 
 variable {r : ℕ} {dim : Fin r → ℕ}
 
+omit [Fintype α] in
 /-- **Per-block SameMPV ↔ per-block GaugeEquiv**, under per-block injectivity.
 
 This is the clean reformulation obtained by applying the single-block Fundamental Theorem to
 each block:
 the hypothesis that each block `A_k` generates the same MPV family as `B_k` is equivalent to
 the conclusion that they are related by per-block gauge transforms. -/
-lemma perBlock_sameMPV_iff_gaugeEquiv
-    (A B : (k : Fin r) → MPSTensor d (dim k))
+lemma perBlock_sameMPV_iff_gaugeEquiv [Finite α]
+    (A B : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hA : ∀ k, Kraus.IsInjective (A k)) :
     (∀ k, SameMPV (A k) (B k)) ↔ (∀ k, GaugeEquiv (A k) (B k)) :=
+  have := Fintype.ofFinite α
   ⟨fun hSame k => fundamentalTheorem_singleBlock (hA k) (hSame k),
    fun hGauge k => (hGauge k).sameMPV⟩
 
@@ -367,7 +372,7 @@ open scoped Matrix
 
 namespace MPSTensor
 
-variable {d r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
+variable {α : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
 
 /-- A positive per-block linear extension between matched injective tensors
 is implemented by unitary conjugation.
@@ -380,7 +385,7 @@ in `docs/paper-gaps/cpsv16_two_site_sector_unitary_gauge_gap.tex`.
 Source comparison: CPSV16, arXiv:1606.00608, Appendix C.4, lines 1955--1997,
 together with Wolf--Perez-Garcia, arXiv:1005.4545, Theorem 8. -/
 theorem exists_unitary_conj_of_positive_perBlockLinearExtension
-    (A B : (k : Fin r) → MPSTensor d (dim k))
+    (A B : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hA : ∀ k, Kraus.IsInjective (A k))
     (hSame : ∀ k, SameMPV (A k) (B k))
     (k : Fin r)

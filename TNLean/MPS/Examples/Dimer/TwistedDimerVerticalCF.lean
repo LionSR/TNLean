@@ -7,7 +7,8 @@ import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
 import TNLean.MPS.MPDO.SectorMaps.VerticalSectorCoordinates
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # The vertical canonical form of the $\mathbb Z_2$-twisted quantum dimer
@@ -57,17 +58,17 @@ Theorem 4.14 (lines 995--1010); it is not a tensor stated in that source.
 
 ## Main results
 
-* `flagFamily_isInjective` — each flag sector is injective at one site;
+* `flagMPO_isInjective` — each flag sector is injective at one site;
 * `verticalCoisometry_conj_verticalTensor` — the conjugated vertical letters
   are the weighted direct sum of the sector letters;
 * `mpv_verticalTensor_T` — the vertical matrix product vectors expand along
   the two sectors with the coefficient $\mu^N$;
-* `linearIndependent_mpvState_flagFamily` — the sector matrix product vectors
+* `linearIndependent_mpvState_flagMPO` — the sector matrix product vectors
   are linearly independent at every positive length;
-* `flagFamily_isLeftCanonical`, `flagFamily_isNormalTensor` — each flag sector
+* `flagMPO_isLeftCanonical`, `flagMPO_isNormalTensor` — each flag sector
   is left-canonical and a normal tensor in the sense of arXiv:1606.00608,
   lines 231--235;
-* `flagFamily_isCPSVBasisOfNormalTensors` — the flag sectors form a basis of
+* `flagMPO_isCPSVBasisOfNormalTensors` — the flag sectors form a basis of
   normal tensors of the vertically viewed tensor;
 * `T_isVerticalCF` — the twisted dimer is in vertical canonical form.
 
@@ -77,11 +78,6 @@ Theorem 4.14 (lines 995--1010); it is not a tensor stated in that source.
   Proposition 4.12 and Proposition 4.13, lines 945--959 and 1861--1922 (the
   vertical canonical form) and lines 995--1010 (the length-dependence question
   motivating this project example)
-
-**Bridge (T.2c):** The vertical canonical form of this module still reads an operator tensor through
-`MPOTensor.toMPSTensor`, because the vertical canonical form and the basis of normal tensors are
-stated on the vertical alphabet `Fin (D * D)`. The bridge is removed when the vertical alphabet
-moves to `Fin D × Fin D` (step T.2c of `docs/tensor_type_unification.md`).
 -/
 
 open scoped BigOperators Matrix ComplexOrder
@@ -182,12 +178,6 @@ theorem verticalCoisometry_conj (M : Matrix (Fin 8) (Fin 8) ℂ) (x y : Retained
 lemma T_apply_eq_zero_of_bitF_ne {i j : Fin 8} (h : bitF i ≠ bitF j) : T (i, j) = 0 := by
   simp [T, coef, h]
 
-/-- The letter of a flag sector at an explicitly paired bond index. -/
-lemma flagFamily_finProdFinEquiv (f : Fin 2) (a b : Fin 8) :
-    flagFamily f (finProdFinEquiv (a, b)) = flagMPO f (a, b) := by
-  unfold flagFamily MPOTensor.toMPSTensor
-  rw [MPSTensor.finProdFinEquiv_divNat, MPSTensor.finProdFinEquiv_modNat]
-
 /-- **The conjugated vertical letters.**  Conjugating the vertical letter of
 `T` at the bond pair $(a, b)$ by the permutation matrix gives the direct sum,
 over the flag value $f$, of $\mu$ times the letter of $\widehat M_f$ at $(a, b)$:
@@ -196,9 +186,9 @@ this is the direct-sum identity $U \widetilde M U^\dagger = \bigoplus_\alpha
 1863--1870, for the displayed tensor.
 
 Project example; not from CPSV16. -/
-theorem verticalCoisometry_conj_verticalTensor (v : Fin (8 * 8)) :
+theorem verticalCoisometry_conj_verticalTensor (v : Fin 8 × Fin 8) :
     verticalCoisometry * verticalTensor T v * verticalCoisometryᴴ =
-      verticalAssembledTensor sectorDim sectorMult sectorWeight flagFamily v := by
+      verticalAssembledTensor sectorDim sectorMult sectorWeight flagMPO v := by
   ext x y
   obtain ⟨⟨f, q⟩, rfl⟩ := sectorCoord.surjective x
   obtain ⟨⟨f', q'⟩, rfl⟩ := sectorCoord.surjective y
@@ -209,13 +199,12 @@ theorem verticalCoisometry_conj_verticalTensor (v : Fin (8 * 8)) :
   by_cases hf : f = f'
   · subst hf
     rw [sectorCoord_apply, sectorCoord_apply, verticalAssembledTensor_apply_copy_same]
-    have hv : flagFamily f v = flagMPO f (v.divNat, v.modNat) := rfl
-    rw [hv, flagMPO_apply_eq_T]
+    rw [flagMPO_apply_eq_T]
     simp only [sectorWeight]
     have hmu : ((mu : ℝ) : ℂ) ≠ 0 := by norm_num [mu]
     field_simp
   · rw [sectorCoord_apply, sectorCoord_apply, verticalAssembledTensor_apply_copy_ne sectorDim
-      sectorMult sectorWeight flagFamily (fun h => hf (congrArg Sigma.fst h))]
+      sectorMult sectorWeight flagMPO (fun h => hf (congrArg Sigma.fst h))]
     rw [T_apply_eq_zero_of_bitF_ne (by simpa using hf)]
     rfl
 
@@ -224,9 +213,9 @@ is recovered from the weighted direct sum of the sector letters through the
 permutation matrix (arXiv:1606.00608, Proposition 4.13, lines 1863--1870).
 
 Project example; not from CPSV16. -/
-theorem verticalTensor_T_eq_conjTranspose_mul (v : Fin (8 * 8)) :
+theorem verticalTensor_T_eq_conjTranspose_mul (v : Fin 8 × Fin 8) :
     verticalTensor T v =
-      verticalCoisometryᴴ * verticalAssembledTensor sectorDim sectorMult sectorWeight flagFamily v *
+      verticalCoisometryᴴ * verticalAssembledTensor sectorDim sectorMult sectorWeight flagMPO v *
         verticalCoisometry := by
   rw [← verticalCoisometry_conj_verticalTensor v]
   calc verticalTensor T v
@@ -242,12 +231,12 @@ positive length $N$ the matrix product vector of the vertically viewed tensor
 is $\mu^N$ times the sum of the matrix product vectors of the two flag sectors.
 
 Project example; not from CPSV16. -/
-theorem mpv_verticalTensor_T {N : ℕ} (hN : 0 < N) (σ : Fin N → Fin (8 * 8)) :
+theorem mpv_verticalTensor_T {N : ℕ} (hN : 0 < N) (σ : Fin N → Fin 8 × Fin 8) :
     MPTensor.mpv (verticalTensor T) σ =
-      ∑ f : Fin 2, ((mu : ℝ) : ℂ) ^ N * MPTensor.mpv (flagFamily f) σ := by
+      ∑ f : Fin 2, ((mu : ℝ) : ℂ) ^ N * MPTensor.mpv (flagMPO f) σ := by
   rw [MPSTensor.sameMPV₂Pos_of_coisometry_reconstruction
       (verticalTensor T)
-      (verticalAssembledTensor sectorDim sectorMult sectorWeight flagFamily)
+      (verticalAssembledTensor sectorDim sectorMult sectorWeight flagMPO)
       verticalCoisometry verticalCoisometry_mul_conjTranspose
       verticalTensor_T_eq_conjTranspose_mul N hN σ,
     mpv_verticalAssembledTensor_eq_sum, Fintype.sum_sigma]
@@ -271,27 +260,27 @@ lemma flagWeight_physIdx_zero_ne_zero (f p p' : Fin 2) :
 /-- Every matrix unit of $M_4(\mathbb C)$ is a nonzero multiple of a letter of
 each flag sector: the bond pair $((p, q, 0), (p', q', 0))$ gives the matrix
 unit at the row $(p, p')$ and the column $(q, q')$. -/
-theorem exists_flagFamily_eq_smul_single (f : Fin 2) (p q : Fin 4) :
-    ∃ v : Fin (8 * 8), ∃ c : ℂ, c ≠ 0 ∧ flagFamily f v = c • Matrix.single p q 1 := by
+theorem exists_flagMPO_eq_smul_single (f : Fin 2) (p q : Fin 4) :
+    ∃ v : Fin 8 × Fin 8, ∃ c : ℂ, c ≠ 0 ∧ flagMPO f v = c • Matrix.single p q 1 := by
   obtain ⟨⟨p₁, p₂⟩, rfl⟩ := (finProdFinEquiv (m := 2) (n := 2)).surjective p
   obtain ⟨⟨q₁, q₂⟩, rfl⟩ := (finProdFinEquiv (m := 2) (n := 2)).surjective q
-  refine ⟨finProdFinEquiv (physIdx p₁ q₁ 0, physIdx p₂ q₂ 0), flagWeight f (physIdx p₁ q₁ 0),
+  refine ⟨(physIdx p₁ q₁ 0, physIdx p₂ q₂ 0), flagWeight f (physIdx p₁ q₁ 0),
     flagWeight_physIdx_zero_ne_zero f p₁ q₁, ?_⟩
-  rw [flagFamily_finProdFinEquiv, Matrix.smul_single, smul_eq_mul, mul_one]
+  rw [Matrix.smul_single, smul_eq_mul, mul_one]
   simp [flagMPO, unitTensor, flagCoef]
 
 /-- **One-site injectivity of the flag sectors.**  The letters of each flag
 sector span the full matrix algebra $M_4(\mathbb C)$.
 
 Project example; not from CPSV16. -/
-theorem flagFamily_isInjective (f : Fin 2) : Kraus.IsInjective (flagFamily f) := by
+theorem flagMPO_isInjective (f : Fin 2) : Kraus.IsInjective (flagMPO f) := by
   refine Submodule.eq_top_of_forall_single_mem _ fun p q => ?_
-  obtain ⟨v, c, hc, hv⟩ := exists_flagFamily_eq_smul_single f p q
+  obtain ⟨v, c, hc, hv⟩ := exists_flagMPO_eq_smul_single f p q
   exact (Submodule.smul_mem_iff _ hc).mp (hv ▸ Submodule.subset_span ⟨v, rfl⟩)
 
 /-- Each flag sector is normal. -/
-theorem flagFamily_isNormal (f : Fin 2) : Kraus.IsNormal (flagFamily f) :=
-  (flagFamily_isInjective f).isNormal
+theorem flagMPO_isNormal (f : Fin 2) : Kraus.IsNormal (flagMPO f) :=
+  (flagMPO_isInjective f).isNormal
 
 /-! ### Linear independence of the two sectors -/
 
@@ -329,23 +318,21 @@ private lemma isCyclicBondMatched_const (n : ℕ) :
 
 /-- The sector matrix product vector on the doubled constant word of bond index
 $(0, 0, 0)$ is $(2/5)^{N}$. -/
-private lemma mpv_flagFamily_const (f : Fin 2) (n : ℕ) :
-    MPTensor.mpv (flagFamily f)
-      (fun _ : Fin (n + 1) => finProdFinEquiv (physIdx 0 0 0, physIdx 0 0 0)) =
+private lemma mpv_flagMPO_const (f : Fin 2) (n : ℕ) :
+    MPTensor.mpv (flagMPO f)
+      (fun _ : Fin (n + 1) => (physIdx 0 0 0, physIdx 0 0 0)) =
       (2 / 5 : ℂ) ^ (n + 1) := by
-  unfold flagFamily
-  simp only [MPOTensor.mpv_toMPSTensor_eq, Equiv.symm_apply_apply, MPOTensor.mpv_pair]
+  rw [MPOTensor.mpv_pair (flagMPO f) (fun _ => physIdx 0 0 0) (fun _ => physIdx 0 0 0)]
   rw [mpo_flagMPO_apply f n.succ_pos,
     ite_eq_left ⟨isCyclicBondMatched_const n, isCyclicBondMatched_const n, fun _ => rfl⟩]
   simp [flagWeight_physIdx_zero_zero_zero, div_pow]
 
 /-- The sector matrix product vector on the doubled word with one bond index
 $(0, 0, 1)$ is $\tfrac{3}{10} (\tau_1)_{ff} (2/5)^{N-1}$. -/
-private lemma mpv_flagFamily_signWord (f : Fin 2) (n : ℕ) :
-    MPTensor.mpv (flagFamily f) (fun m => finProdFinEquiv (signWord n m, signWord n m)) =
+private lemma mpv_flagMPO_signWord (f : Fin 2) (n : ℕ) :
+    MPTensor.mpv (flagMPO f) (fun m => (signWord n m, signWord n m)) =
       (3 / 10 : ℂ) * ((tau 1 f : ℝ) : ℂ) * (2 / 5 : ℂ) ^ n := by
-  unfold flagFamily
-  simp only [MPOTensor.mpv_toMPSTensor_eq, Equiv.symm_apply_apply, MPOTensor.mpv_pair]
+  rw [MPOTensor.mpv_pair (flagMPO f) (signWord n) (signWord n)]
   rw [mpo_flagMPO_apply f n.succ_pos,
     ite_eq_left ⟨isCyclicBondMatched_signWord n, isCyclicBondMatched_signWord n, fun _ => rfl⟩,
     Fin.prod_univ_succ]
@@ -357,18 +344,18 @@ agree on the constant word of bond index $(0, 0, 0)$ and differ by a sign on
 the word with one bond index $(0, 0, 1)$.
 
 Project example; not from CPSV16. -/
-theorem linearIndependent_mpvState_flagFamily (N : ℕ) (hN : 0 < N) :
+theorem linearIndependent_mpvState_flagMPO (N : ℕ) (hN : 0 < N) :
     LinearIndependent ℂ fun f : Fin 2 =>
-      MPSTensor.mpvState (α := Fin (8 * 8)) (flagFamily f) N := by
+      MPSTensor.mpvState (flagMPO f) N := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hN.ne'
   rw [Fintype.linearIndependent_iff]
   intro g hg
-  have h₁ := congrArg (fun v : MPSTensor.MPVSpace (Fin (8 * 8)) (n + 1) =>
-    v fun _ => finProdFinEquiv (physIdx 0 0 0, physIdx 0 0 0)) hg
-  have h₂ := congrArg (fun v : MPSTensor.MPVSpace (Fin (8 * 8)) (n + 1) =>
-    v fun m => finProdFinEquiv (signWord n m, signWord n m)) hg
+  have h₁ := congrArg (fun v : MPSTensor.MPVSpace (Fin 8 × Fin 8) (n + 1) =>
+    v fun _ => (physIdx 0 0 0, physIdx 0 0 0)) hg
+  have h₂ := congrArg (fun v : MPSTensor.MPVSpace (Fin 8 × Fin 8) (n + 1) =>
+    v fun m => (signWord n m, signWord n m)) hg
   simp only [Fin.sum_univ_two, PiLp.add_apply, PiLp.smul_apply, PiLp.zero_apply,
-    MPSTensor.mpvState_apply, smul_eq_mul, mpv_flagFamily_const, mpv_flagFamily_signWord] at h₁ h₂
+    MPSTensor.mpvState_apply, smul_eq_mul, mpv_flagMPO_const, mpv_flagMPO_signWord] at h₁ h₂
   have t0 : tau 1 0 = 1 := by norm_num [tau]
   have t1 : tau 1 1 = -1 := by norm_num [tau]
   rw [t0, t1] at h₂
@@ -431,10 +418,10 @@ right-bit pair, the sum of the squared coefficients is
 $2 \sum_{k, p} C_k[p, p']^2 / (2\mu)^2 = 4 \cdot \tfrac{25}{64} / \tfrac{100}{64} = 1$.
 
 Project example; not from CPSV16. -/
-theorem flagFamily_isLeftCanonical (f : Fin 2) : (flagFamily f).IsLeftCanonical := by
+theorem flagMPO_isLeftCanonical (f : Fin 2) : (flagMPO f).IsLeftCanonical := by
   unfold MPTensor.IsLeftCanonical Kraus.IsTP
-  rw [← (finProdFinEquiv (m := 8) (n := 8)).sum_comp, Fintype.sum_prod_type]
-  simp only [flagFamily_finProdFinEquiv, conjTranspose_flagMPO_mul_self]
+  rw [Fintype.sum_prod_type]
+  simp only [conjTranspose_flagMPO_mul_self]
   ext i j
   simp only [Matrix.sum_apply, Matrix.single_apply, Matrix.one_apply]
   by_cases hij : i = j
@@ -458,21 +445,21 @@ theorem flagFamily_isLeftCanonical (f : Fin 2) : (flagFamily f).IsLeftCanonical 
 lines 231--235: injective at one site and left-canonical.
 
 Project example; not from CPSV16. -/
-theorem flagFamily_isNormalTensor (f : Fin 2) : (flagFamily f).IsNormalTensor :=
-  MPSTensor.isNormalTensor_of_isNormal_leftCanonical (flagFamily f) (flagFamily_isNormal f)
-    (flagFamily_isLeftCanonical f)
+theorem flagMPO_isNormalTensor (f : Fin 2) : (flagMPO f).IsNormalTensor :=
+  MPSTensor.isNormalTensor_of_isNormal_leftCanonical (flagMPO f) (flagMPO_isNormal f)
+    (flagMPO_isLeftCanonical f)
 
 /-- **The flag sectors form the source's basis of normal tensors of the
 vertically viewed tensor** (arXiv:1606.00608, Proposition 4.13, lines
 945--959).
 
 Project example; not from CPSV16. -/
-theorem flagFamily_isCPSVBasisOfNormalTensors :
+theorem flagMPO_isCPSVBasisOfNormalTensors :
     MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor T)
-      (fun f : Fin 2 => ⟨sectorDim f, flagFamily f⟩) where
-  blocks_normal := flagFamily_isNormalTensor
+      (fun f : Fin 2 => ⟨sectorDim f, flagMPO f⟩) where
+  blocks_normal := flagMPO_isNormalTensor
   spans_mpv N hN := ⟨fun _ => ((mu : ℝ) : ℂ) ^ N, mpv_verticalTensor_T hN⟩
-  eventually_li := ⟨0, fun N hN => linearIndependent_mpvState_flagFamily N hN⟩
+  eventually_li := ⟨0, fun N hN => linearIndependent_mpvState_flagMPO N hN⟩
 
 /-! ### The vertical canonical form -/
 
@@ -484,9 +471,9 @@ the vertical canonical form of arXiv:1606.00608, Proposition 4.13, lines
 example motivated by the length-dependence question after Theorem 4.14 (lines
 995--1010); it is not a tensor stated in that source. -/
 theorem T_isVerticalCF : IsVerticalCF T :=
-  ⟨2, sectorDim, sectorMult, sectorWeight, flagFamily, verticalCoisometry,
+  ⟨2, sectorDim, sectorMult, sectorWeight, flagMPO, verticalCoisometry,
     fun _ => Nat.one_pos, fun _ _ => Complex.zero_lt_real.mpr (by norm_num [mu]),
-    verticalCoisometry_mul_conjTranspose, flagFamily_isCPSVBasisOfNormalTensors,
+    verticalCoisometry_mul_conjTranspose, flagMPO_isCPSVBasisOfNormalTensors,
     verticalCoisometry_conj_verticalTensor, verticalTensor_T_eq_conjTranspose_mul⟩
 
 end MPOTensor.TwistedDimer

@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 import QICLean.Analysis.Projection.PosSemidefSupport
 import TNLean.MPS.Tensor.Gauge.FiniteLength
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.Operator.Product.PhysicalAdjoint
 import TNLean.MPS.CanonicalForm.SimpleMPO.StackedLayers
 

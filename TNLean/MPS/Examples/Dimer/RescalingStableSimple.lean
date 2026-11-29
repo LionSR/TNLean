@@ -60,7 +60,7 @@ This theorem does not assert simplicity for every positive blocking.
 
 Source: arXiv:1606.00608, Definition 4.7, lines 815--822. -/
 theorem R_isSimple : MPOTensor.IsSimple R := by
-  -- T.2c: the BNT refinement is stated on a `Fin` alphabet.
+  -- The one-site blocking `blockTensor R 1` is numbered by `Fin (Kraus.blockPhysDim 4 1)` (T.3).
   let e : Fin (Kraus.blockPhysDim 4 1 * Kraus.blockPhysDim 4 1) ≃ Fin 4 × Fin 4 :=
     finProdFinEquiv.symm.trans oneSitePairEquiv
   let data := canonicalFormData.reindexPhysical e

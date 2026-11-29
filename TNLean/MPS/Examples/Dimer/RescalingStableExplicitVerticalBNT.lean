@@ -30,8 +30,8 @@ The normalized vertical component is the doubled tensor of the four matrices
 
 * `verticalComponent_isCPSVBasisOfNormalTensors` proves that the normalized
   component gives the one-label vertical BNT basis of `R`.
-* `verticalBNTMPO_verticalComponent` identifies the component's rotated MPO
-  tensor with `doubledTensor A`.
+* `mpo_verticalComponent` identifies the closed operators of the component with the
+  pure-state density matrices of `A`.
 * `mpvOverlap_A_eq_wMat_pow_trace` identifies the component square coefficient
   with the trace powers defining `oneLabelCoeffs`.
 
@@ -56,11 +56,6 @@ a normalization-free variant of the question after Theorem 4.14 of CPSV16.
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Theorem 4.14 and the question at lines 995--997.
-
-**Bridge (T.2c):** The vertical component `verticalComponent` of this module still reads an operator
-tensor through `MPOTensor.toMPSTensor`, because the vertical canonical form and the basis of normal
-tensors are stated on the vertical alphabet `Fin (D * D)`. The bridge is removed when the vertical
-alphabet moves to `Fin D × Fin D` (step T.2c of `docs/tensor_type_unification.md`).
 -/
 
 section
@@ -72,15 +67,15 @@ noncomputable section
 namespace MPOTensor.RescalingStableLengthDependentRFP
 
 /-- The normalized vertical component of `R`. -/
-def verticalComponent : MPSTensor 16 4 :=
-  (doubledTensor A).toMPSTensor
+def verticalComponent : MPOTensor 4 4 :=
+  doubledTensor A
 
 /-- The vertical tensor of `R` is `25/32` times its normalized component. -/
 theorem verticalTensor_R_eq_smul_verticalComponent :
     verticalTensor R = (25 / 32 : ℂ) • verticalComponent := by
   funext ab i j
   rw [verticalTensor_apply, R_apply]
-  simp only [verticalComponent, doubledTensor, MPOTensor.toMPSTensor,
+  simp only [verticalComponent, doubledTensor,
     Matrix.smul_apply, Pi.smul_apply, smul_eq_mul, bondEquiv,
     Matrix.submatrix_apply, Matrix.kroneckerMap_apply, Matrix.map_apply,
     starRingEnd_apply]
@@ -91,20 +86,18 @@ theorem A_eq_smul_single (a : Fin 4) :
   fin_cases a <;> simp [A, sVal, aRow, aCol]
 
 /-- A doubled vertical letter is a scaled matrix unit in the reindexed bond basis. -/
-theorem verticalComponent_finProdFinEquiv_eq_submatrix (a b : Fin 4) :
-    verticalComponent (finProdFinEquiv (a, b)) =
+theorem verticalComponent_apply_eq_submatrix (a b : Fin 4) :
+    verticalComponent (a, b) =
       (A a ⊗ₖ A b).submatrix bondEquiv.symm bondEquiv.symm := by
-  unfold verticalComponent MPOTensor.toMPSTensor
-  rw [MPSTensor.finProdFinEquiv_divNat, MPSTensor.finProdFinEquiv_modNat]
+  unfold verticalComponent
   simp only [doubledTensor, A_map_star, bondEquiv]
 
 /-- A doubled vertical letter is a scaled matrix unit in the reindexed bond basis. -/
-theorem verticalComponent_finProdFinEquiv (a b : Fin 4) :
-    verticalComponent (finProdFinEquiv (a, b)) =
+theorem verticalComponent_apply (a b : Fin 4) :
+    verticalComponent (a, b) =
       (sVal a * sVal b) • Matrix.single
         (bondEquiv (aRow a, aRow b)) (bondEquiv (aCol a, aCol b)) 1 := by
-  unfold verticalComponent MPOTensor.toMPSTensor
-  rw [MPSTensor.finProdFinEquiv_divNat, MPSTensor.finProdFinEquiv_modNat]
+  unfold verticalComponent
   simp only [doubledTensor]
   rw [A_map_star, A_eq_smul_single a, A_eq_smul_single b,
     Matrix.smul_kronecker, Matrix.kronecker_smul, smul_smul,
@@ -130,16 +123,16 @@ private def aIndex : Fin 2 → Fin 2 → Fin 4
 
 /-- Each matrix unit occurs as a nonzero scaled component letter. -/
 theorem exists_verticalComponent_eq_smul_single (p q : Fin 4) :
-    ∃ v : Fin 16, ∃ c : ℂ, c ≠ 0 ∧
+    ∃ v : Fin 4 × Fin 4, ∃ c : ℂ, c ≠ 0 ∧
       verticalComponent v = c • Matrix.single p q 1 := by
   let pp := bondEquiv.symm p
   let qq := bondEquiv.symm q
   let a := aIndex pp.1 qq.1
   let b := aIndex pp.2 qq.2
   let c : ℂ := sVal a * sVal b
-  refine ⟨finProdFinEquiv (a, b), c,
+  refine ⟨(a, b), c,
     mul_ne_zero (sVal_ne_zero a) (sVal_ne_zero b), ?_⟩
-  rw [verticalComponent_finProdFinEquiv]
+  rw [verticalComponent_apply]
   change c • Matrix.single
       (bondEquiv (aRow a, aRow b)) (bondEquiv (aCol a, aCol b)) 1 = _
   simp only [a, b, aRow_aIndex, aCol_aIndex]
@@ -163,14 +156,12 @@ theorem A_isLeftCanonical : MPTensor.IsLeftCanonical A := by
 /-- The normalized vertical component is left-canonical. -/
 theorem verticalComponent_isLeftCanonical : verticalComponent.IsLeftCanonical := by
   unfold MPTensor.IsLeftCanonical Kraus.IsTP
-  rw [← Equiv.sum_comp (finProdFinEquiv : Fin 4 × Fin 4 ≃ Fin 16)]
   rw [Fintype.sum_prod_type]
   have hterm (a b : Fin 4) :
-      (verticalComponent (finProdFinEquiv (a, b)))ᴴ *
-          verticalComponent (finProdFinEquiv (a, b)) =
+      (verticalComponent (a, b))ᴴ * verticalComponent (a, b) =
         (((A a)ᴴ * A a) ⊗ₖ ((A b)ᴴ * A b)).submatrix
           bondEquiv.symm bondEquiv.symm := by
-    rw [verticalComponent_finProdFinEquiv_eq_submatrix,
+    rw [verticalComponent_apply_eq_submatrix,
       Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv,
       Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul]
   simp_rw [hterm]
@@ -190,8 +181,8 @@ theorem verticalComponent_isNormalTensor : verticalComponent.IsNormalTensor :=
     verticalComponent_isNormal verticalComponent_isLeftCanonical
 
 /-- The constant physical letter used to witness a nonzero component MPV. -/
-private def verticalZeroLetter : Fin 16 :=
-  finProdFinEquiv ((0 : Fin 4), (0 : Fin 4))
+private def verticalZeroLetter : Fin 4 × Fin 4 :=
+  ((0 : Fin 4), (0 : Fin 4))
 
 private theorem verticalComponent_mpv_zeroLoop (N : ℕ) (hN : 0 < N) :
     MPTensor.mpv verticalComponent (fun _ : Fin N ↦ verticalZeroLetter) =
@@ -199,7 +190,7 @@ private theorem verticalComponent_mpv_zeroLoop (N : ℕ) (hN : 0 < N) :
   rw [MPSTensor.mpv_const_eq_trace_pow]
   have hletter : verticalComponent verticalZeroLetter =
       (16 / 25 : ℂ) • Matrix.single (0 : Fin 4) (0 : Fin 4) 1 := by
-    rw [verticalZeroLetter, verticalComponent_finProdFinEquiv]
+    rw [verticalZeroLetter, verticalComponent_apply]
     simp only [sVal, aRow, aCol]
     rw [show bondEquiv ((0 : Fin 2), (0 : Fin 2)) = (0 : Fin 4) by rfl]
     norm_num
@@ -230,7 +221,7 @@ theorem verticalComponent_isCPSVBasisOfNormalTensors :
     apply LinearIndependent.of_subsingleton (i := (0 : Fin 1))
     intro hzero
     have hcomponent := congrArg
-      (fun v : MPSTensor.MPVSpace (Fin 16) N ↦ v (fun _ : Fin N ↦ verticalZeroLetter)) hzero
+      (fun v : MPSTensor.MPVSpace (Fin 4 × Fin 4) N ↦ v (fun _ : Fin N ↦ verticalZeroLetter)) hzero
     have hpow : (16 / 25 : ℂ) ^ N ≠ 0 := pow_ne_zero N (by norm_num)
     apply hpow
     simpa only [MPSTensor.mpvState_apply, verticalComponent_mpv_zeroLoop N hN,
@@ -241,7 +232,7 @@ private abbrev oneLabelMultiplicity : Fin 1 → ℕ := fun _ ↦ 1
 private def oneLabelWeight : (α : Fin 1) → Fin (oneLabelMultiplicity α) → ℂ :=
   fun _ _ ↦ 25 / 32
 private def oneLabelVerticalFamily :
-    (α : Fin 1) → MPSTensor 16 (oneLabelBondDim α) :=
+    (α : Fin 1) → MPOTensor 4 (oneLabelBondDim α) :=
   fun _ ↦ verticalComponent
 
 private abbrev OneLabelRetainedCoordinate :=
@@ -390,7 +381,7 @@ private theorem oneLabelVerticalCoisometry_reconstruction
   rw [hright]
   simp [Matrix.reindex_apply]
 
-private theorem R_vertical_forward (v : Fin 16) :
+private theorem R_vertical_forward (v : Fin 4 × Fin 4) :
     oneLabelVerticalCoisometry * verticalTensor R v *
         oneLabelVerticalCoisometryᴴ =
       verticalAssembledTensor oneLabelBondDim oneLabelMultiplicity
@@ -398,7 +389,7 @@ private theorem R_vertical_forward (v : Fin 16) :
   rw [oneLabel_verticalAssembledTensor, verticalTensor_R_eq_smul_verticalComponent,
     oneLabelVerticalCoisometry_conj, oneLabelRetainedCoordinate_reindex_eq_self]
 
-private theorem R_vertical_reconstruction (v : Fin 16) :
+private theorem R_vertical_reconstruction (v : Fin 4 × Fin 4) :
     verticalTensor R v = oneLabelVerticalCoisometryᴴ *
       verticalAssembledTensor oneLabelBondDim oneLabelMultiplicity
         oneLabelWeight oneLabelVerticalFamily v *
@@ -409,17 +400,10 @@ private theorem R_vertical_reconstruction (v : Fin 16) :
   rw [oneLabelRetainedCoordinate_reindex_eq_self] at h
   exact h.symm
 
-/-- Separating the normalized vertical component recovers the doubled tensor. -/
-theorem verticalBNTMPO_verticalComponent :
-    verticalBNTMPO verticalComponent = doubledTensor A := by
-  funext a b
-  unfold verticalBNTMPO verticalComponent MPOTensor.toMPSTensor
-  rw [MPSTensor.finProdFinEquiv_divNat, MPSTensor.finProdFinEquiv_modNat]
-
 /-- The concrete vertical component operator is the pure-state density matrix of `A`. -/
-theorem mpo_verticalBNTMPO_verticalComponent (L : ℕ) :
-    mpo (verticalBNTMPO verticalComponent) L = MPSTensor.pureState A L := by
-  rw [verticalBNTMPO_verticalComponent, mpo_doubledTensor]
+theorem mpo_verticalComponent (L : ℕ) :
+    mpo verticalComponent L = MPSTensor.pureState A L := by
+  rw [verticalComponent, mpo_doubledTensor]
 
 private theorem pureState_mul_self {d D : ℕ} (B : MPSTensor d D) (L : ℕ) :
     MPSTensor.pureState B L * MPSTensor.pureState B L =
@@ -502,7 +486,7 @@ private theorem oneLabel_sameLengthProduct :
   fin_cases β
   simp only [verticalBNTOperatorFamily_operator, oneLabelVerticalFamily,
     Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
-  rw [mpo_verticalBNTMPO_verticalComponent, pureState_mul_self,
+  rw [mpo_verticalComponent, pureState_mul_self,
     mpvOverlap_A_eq_wMat_pow_trace L hL,
     ← oneLabelCoeffs_coeff_eq_wMat_pow_trace L hL]
   congr 2

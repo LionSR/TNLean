@@ -71,15 +71,15 @@ theorem terminalBlock_terminal_letter :
     Matrix.mul_apply, terminalPhysicalInclusion]
 
 /-- The terminal block on the alphabet `Fin (5 * 5)`, where the pair word-tuple span
-criterion is stated.  This relabelling is a bridge until the vertical alphabet moves to pairs
-(T.2c). -/
+criterion is stated.  This relabelling remains while that criterion is stated on a `Fin`
+alphabet. -/
 private noncomputable def terminalBlockFin : MPSTensor (5 * 5) 1 :=
   Kraus.reindexPhysical finProdFinEquiv.symm terminalBlock
 
 private theorem pairWordTupleSpanTop_obstruction_terminal
     (B : MPSTensor (5 * 5) 2)
     (hInjective : Kraus.IsInjective B)
-    (hSupport : physicalSupportProj (verticalBNTMPO B) =
+    (hSupport : physicalSupportProj (Kraus.reindexPhysical finProdFinEquiv B) =
       obstructionPhysicalSupport) :
     MPSTensor.PairWordTupleSpanTop B terminalBlockFin 1 := by
   unfold MPSTensor.PairWordTupleSpanTop
@@ -91,12 +91,12 @@ private theorem pairWordTupleSpanTop_obstruction_terminal
   have hBTerminal : B terminalLetter = 0 := by
     ext β α
     have hFix :=
-      physicalSupportProj_mul_physicalSlice (verticalBNTMPO B) β α
+      physicalSupportProj_mul_physicalSlice (Kraus.reindexPhysical finProdFinEquiv B) β α
     rw [hSupport] at hFix
     have hEntry := congrFun (congrFun hFix (4 : Fin 5)) (4 : Fin 5)
     symm
     simpa [obstructionPhysicalSupport, physicalInclusion, Matrix.mul_apply,
-      Fin.sum_univ_four, physicalSlice, terminalLetter] using hEntry
+      Fin.sum_univ_four, physicalSlice, terminalLetter, Kraus.reindexPhysical] using hEntry
   have hTerminalTuple :
       MPSTensor.pairWordTuple B terminalBlockFin 1 terminalWord =
         (0, 1) := by
@@ -175,9 +175,9 @@ theorem sectors_wordTupleSpanTop_one
     MPSTensor.WordTupleSpanTop (sectors mu B hmu).basis 1 := by
   -- The pair word-tuple spans are stated on a `Fin` alphabet: relabel along `finProdFinEquiv`.
   let e := (finProdFinEquiv (m := 5) (n := 5)).symm
-  have hVertical : verticalBNTMPO (Kraus.reindexPhysical e B) = B := by
+  have hVertical : Kraus.reindexPhysical finProdFinEquiv (Kraus.reindexPhysical e B) = B := by
     funext ab
-    simp [verticalBNTMPO, e, Kraus.reindexPhysical]
+    simp [e, Kraus.reindexPhysical]
   have hPair := pairWordTupleSpanTop_obstruction_terminal (Kraus.reindexPhysical e B)
     ((MPSTensor.isInjective_reindexPhysical_equiv e B).2 hInjective)
     (by rw [hVertical]; exact hSupport)

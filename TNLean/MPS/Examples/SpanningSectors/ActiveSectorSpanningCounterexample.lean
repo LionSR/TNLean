@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.MPDO.PhysicalSector.ActiveSectorTraceMatrixZCL
 import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Virtual spanning does not remove the active-sector nilpotent remainder

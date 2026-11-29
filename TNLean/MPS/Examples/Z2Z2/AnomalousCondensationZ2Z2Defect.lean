@@ -8,7 +8,8 @@ import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Split
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Operator.Product.DirectSum
 import TNLean.MPS.Operator.Product.OperatorProduct
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Anomalous `ℤ/2 × ℤ/2` symmetry: the condensation defect and its stacked compression

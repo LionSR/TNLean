@@ -595,16 +595,6 @@ decompositions simultaneously.
     $M(E_{ba})=M_{ab}$.
 \end{lemma}
 
-\begin{lemma}[Contraction in the encoded product coordinate]
-    \label{lem:mpdo_vertical_bond_contraction_encoded_matrix_unit}
-    \lean{MPSTensor.contractBondMatrix_single_mod_div}
-    \leanok
-    \uses{lem:mpdo_vertical_bond_contraction_matrix_unit}
-    If $r\in\{0,\ldots,D^2-1\}$ encodes the ordered pair
-    $(\lfloor r/D\rfloor,r\bmod D)$, then
-    $M\!\left(E_{(r\bmod D),\lfloor r/D\rfloor}\right)=M_r$.
-\end{lemma}
-
 \begin{definition}[Sectorwise scaling equivalence]
     \label{def:mpdo_vertical_sector_scaling_equivalence}
     \lean{MPOTensor.verticalSectorScaleEquiv}
@@ -625,7 +615,7 @@ decompositions simultaneously.
     \label{lem:mpdo_weighted_contraction_matrix_unit_words}
     \lean{MPOTensor.weightedVerticalBondContractionProduct_single}
     \leanok
-    \uses{def:mpdo_weighted_vertical_contraction_products,lem:mpdo_vertical_bond_contraction_encoded_matrix_unit}
+    \uses{def:mpdo_weighted_vertical_contraction_products,lem:mpdo_vertical_bond_contraction_matrix_unit}
     For a word $w=((a_1,b_1),\ldots,(a_L,b_L))$,
     \begin{align}
         V_c(E_{b_1a_1})\cdots V_c(E_{b_La_L})

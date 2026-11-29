@@ -8,8 +8,8 @@ import TNLean.MPS.Examples.CZY.CZYTensor
 import TNLean.MPS.FundamentalTheorem.Compression.Splitting
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 import TNLean.MPS.Operator.Defs
-import TNLean.MPS.Operator.PairAlphabetBridge
-import TNLean.MPS.Operator.Periodic.OperatorFromWordTrace
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # CZY: the stacked square as a nonsplit compression onto the identity

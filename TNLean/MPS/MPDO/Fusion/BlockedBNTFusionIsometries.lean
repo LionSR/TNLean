@@ -6,7 +6,6 @@ Authors: TNLean contributors
 import TNLean.MPS.MPDO.Fusion.BNTFusionIsometries
 import TNLean.MPS.Operator.Product.PhysicalBlocking
 import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-import TNLean.MPS.Operator.PairAlphabetBridge
 
 /-!
 # Blocking the length-independent BNT fusion isometries
@@ -26,10 +25,6 @@ coisometry, which is not an assumption of Theorem IV.13.
 * arXiv:1606.00608, equation `Ualphabeta`, lines 986--993.
 * arXiv:1606.00608, length independence, lines 995--1010.
 
-**Bridge (T.2c):** The basis-of-normal-tensors hypothesis of this module still reads an operator
-tensor through `MPOTensor.toMPSTensor`, because the vertical canonical form and the basis of normal
-tensors are stated on the vertical alphabet `Fin (D * D)`. The bridge is removed when the vertical
-alphabet moves to `Fin D × Fin D` (step T.2c of `docs/tensor_type_unification.md`).
 -/
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
@@ -207,10 +202,9 @@ Source: arXiv:1606.00608, BNT blocking at lines 317--345, equation
 `Ualphabeta` at lines 986--993, and length independence at lines 995--1010. -/
 theorem exists_positive_block_with_injective_fusion
     {g D : ℕ} (Fam : MPOTensor.BNTFusionIsometryFamily (Fin g) p)
-    {A : MPSTensor (p * p) D}
+    {A : MPOTensor p D}
     (hBNT : MPSTensor.IsCPSVBasisOfNormalTensors A
-      (fun γ : Fin g ↦
-        ⟨Fam.bondDim γ, (Fam.tensor γ).toMPSTensor⟩))
+      (fun γ : Fin g ↦ ⟨Fam.bondDim γ, Fam.tensor γ⟩))
     (c : BNTLabelCoefficientFamily (Fin g))
     (hχ : c.HasPositiveLengthChiTracePowerForm Fam.chi)
     (hLI : c.LengthIndependent) :
@@ -238,17 +232,7 @@ theorem exists_positive_block_with_injective_fusion
           (Fam.fusionIsometry α β)ᴴ *
             Fam.blockedUnweightedDirectSumLetter L α β I J *
             Fam.fusionIsometry α β) := by
-  obtain ⟨L, hL, hSpan⟩ := hBNT.exists_blocked_wordTupleSpanTop_one
-  let e : (Fin L → Fin (p * p)) ≃ (Fin L → Fin p × Fin p) :=
-    Equiv.arrowCongr (Equiv.refl (Fin L)) finProdFinEquiv.symm
-  have hFamily : (fun γ ↦ Kraus.block (Fam.tensor γ).toMPSTensor L) =
-      fun γ ↦ Kraus.reindexPhysical e (Kraus.block (Fam.tensor γ) L) := by
-    funext γ w
-    simp [e, toMPSTensor_eq_reindexPhysical, Kraus.block, Kraus.reindexPhysical,
-      Kraus.evalWord_reindexPhysical, List.map_ofFn, Function.comp_def]
-    rfl
-  have hSpanPair : MPSTensor.WordTupleSpanTop (fun γ ↦ Kraus.block (Fam.tensor γ) L) 1 :=
-    (MPSTensor.wordTupleSpanTop_reindexPhysical_equiv e _ 1).1 (hFamily ▸ hSpan)
+  obtain ⟨L, hL, hSpanPair⟩ := hBNT.exists_blocked_wordTupleSpanTop_one
   have hSpanBlocked : MPSTensor.WordTupleSpanTop (fun γ ↦ blockTensor (Fam.tensor γ) L) 1 :=
     (MPSTensor.wordTupleSpanTop_reindexPhysical_equiv (blockedPairIndexEquiv p L) _ 1).2
       hSpanPair

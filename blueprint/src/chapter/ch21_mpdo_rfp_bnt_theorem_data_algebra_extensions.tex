@@ -78,7 +78,6 @@
 
 \begin{definition}[Algebra conditions for a vertical canonical decomposition]%
     \label{def:mpdo_bnt_algebra_tensor_clause}
-    \lean{MPOTensor.verticalBNTMPO}
     \lean{MPOTensor.verticalBNTOperatorFamily}
     \lean{MPOTensor.verticalBNTTraceScalarFamily}
     \lean{MPOTensor.BNTAlgebraTensorClause}
@@ -128,7 +127,7 @@
 \begin{lemma}[Positivity of the physical trace in a retained vertical sector]%
     \label{thm:mpdo_algebra_clause_terminal_transfer_positivity}
     \lean{MPOTensor.BNTAlgebraTensorClause.%
-        physTraceTransfer_verticalBNTMPO_posSemidef}
+        physTraceTransfer_tensor_posSemidef}
     \leanok
     \uses{def:mpdo,def:mpdo_bnt_algebra_tensor_clause,def:mpo_physical_trace_transfer,lem:mpdo_sitewise_physical_coordinate_congruence}
     Let $M$ generate a family of MPDOs with physical dimension $d$

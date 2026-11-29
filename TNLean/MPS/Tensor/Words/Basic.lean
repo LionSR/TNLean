@@ -63,10 +63,8 @@ open Kraus (evalWord_replicate)
 
 namespace MPSTensor
 
-variable {d D : ℕ}
-
 /-- The MPV of a constant configuration is the trace of a matrix power. -/
-lemma mpv_const_eq_trace_pow (A : MPSTensor d D) (i : Fin d) (L : ℕ) :
+lemma mpv_const_eq_trace_pow {α : Type*} {D : ℕ} (A : MPTensor α (Fin D)) (i : α) (L : ℕ) :
     mpv A (fun _ : Fin L => i) = Matrix.trace ((A i) ^ L) := by
   simp only [mpv, coeff, List.ofFn_const, evalWord_replicate]
 

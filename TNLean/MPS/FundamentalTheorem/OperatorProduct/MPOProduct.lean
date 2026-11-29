@@ -6,7 +6,8 @@ Authors: Sirui Lu
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
 import TNLean.MPS.Operator.Product.ActionTensor
 import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Compression of matrix product operator products, fusion tensors and action tensors

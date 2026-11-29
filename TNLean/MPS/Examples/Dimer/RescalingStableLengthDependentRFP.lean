@@ -90,7 +90,7 @@ letters entangle bra- and ket-side labels, so no purification tensor exists.
   spectral-radius one). The letters of `R` form the full matrix-unit basis of M₄
   (`R_isInjective`).
 * The module `TNLean.MPS.MPDO.RescalingStableExplicitVerticalBNT` gives an explicit
-  one-label clause with normalized component `(doubledTensor A).toMPSTensor`.
+  one-label clause with normalized component `doubledTensor A`.
   Its tensor-attached component is the rotated vertical contraction, not the
   original horizontal operator `mpo R L`. The multiplicity matrix `[25/32]`
   is distinct from the chi matrix `diag(1, 7/25)`. This boundary is documented in

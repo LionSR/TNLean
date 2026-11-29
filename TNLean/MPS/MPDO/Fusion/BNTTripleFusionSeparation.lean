@@ -9,7 +9,6 @@ import TNLean.MPS.CanonicalForm.BlockSeparation.Selectors
 import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
 import TNLean.MPS.Tensor.Words.CyclicTrace
 import Mathlib.LinearAlgebra.Matrix.Rank
-import TNLean.MPS.Operator.PairAlphabetBridge
 
 /-!
 # Separation of final sectors in the triple-fusion comparison
@@ -35,11 +34,6 @@ argument.
   line 269; see also lines 427--431 for the blocked direct-sum span input
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   lines 995--1010
-
-**Bridge (T.2c):** The basis-of-normal-tensors hypothesis of this module still reads an operator
-tensor through `MPOTensor.toMPSTensor`, because the vertical canonical form and the basis of normal
-tensors are stated on the vertical alphabet `Fin (D * D)`. The bridge is removed when the vertical
-alphabet moves to `Fin D × Fin D` (step T.2c of `docs/tensor_type_unification.md`).
 -/
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
@@ -242,18 +236,16 @@ lines 995--1010.  The simultaneous-inverse interpretation agrees with
 arXiv:1511.08090, lines 269--277 and 427--431. -/
 theorem fusionIsometry_mul_conjTranspose_eq_one_of_bnt_of_lengthIndependent
     {g D : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) p)
-    {A : MPSTensor (p * p) D}
+    {A : MPOTensor p D}
     (hBNT : MPSTensor.IsCPSVBasisOfNormalTensors A
-      (fun γ : Fin g ↦
-        ⟨Fam.bondDim γ, (Fam.tensor γ).toMPSTensor⟩))
+      (fun γ : Fin g ↦ ⟨Fam.bondDim γ, Fam.tensor γ⟩))
     (c : BNTLabelCoefficientFamily (Fin g))
     (hχ : c.HasPositiveLengthChiTracePowerForm Fam.chi)
     (hLI : c.LengthIndependent) (α β : Fin g) :
     Fam.fusionIsometry α β * (Fam.fusionIsometry α β)ᴴ = 1 := by
   obtain ⟨S, hS, hSpan⟩ := hBNT.exists_positive_wordTupleSpanTop
   have hBlockSelectors :=
-    MPSTensor.hasBlockSelectorWords_of_wordTupleSpanTop Fam.tensor
-      ((MPSTensor.wordTupleSpanTop_reindexPhysical_equiv finProdFinEquiv.symm _ S).1 hSpan)
+    MPSTensor.hasBlockSelectorWords_of_wordTupleSpanTop Fam.tensor hSpan
   exact Fam.fusionIsometry_mul_conjTranspose_eq_one_of_lengthIndependent_of_selectorWords
     c hχ hLI hS
       hBlockSelectors

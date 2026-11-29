@@ -6,7 +6,8 @@ Authors: TNLean contributors
 import TNLean.MPS.MPU.Symmetry.Conjugation.StandardFormConjugation
 import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
 import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # The MPS sign of a conjugation-invariant matrix product unitary
