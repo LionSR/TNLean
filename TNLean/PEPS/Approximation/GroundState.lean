@@ -9,4 +9,3 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.PEPS.Approximation.GroundState
 
 import TNLean.PEPS.Approximation.GroundState.SquareInteractionTerms
-import TNLean.PEPS.Approximation.GroundState.ZeroFloorOptimizer
