@@ -86,6 +86,7 @@ private theorem singletonVirtualAction_mem_unitaryGroup
   Matrix.reindex_mem_unitaryGroup _ _ (Matrix.kronecker_mem_unitary
     (Matrix.transpose_mem_unitaryGroup_iff.mpr hV) (Unitary.star_mem hV))
 
+omit [DecidableEq α] in
 private theorem blockPhysicalMatrix_singleton_covariance
     (A : MPTensor α (Fin D)) (u : Matrix α α ℂ)
     (V : Matrix (Fin D) (Fin D) ℂ)
