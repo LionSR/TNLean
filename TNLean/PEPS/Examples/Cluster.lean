@@ -11,6 +11,7 @@ Authors: TNLean contributors
 import TNLean.PEPS.Examples.Cluster.Cluster
 import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
 import TNLean.PEPS.Examples.Cluster.HoneycombCluster
+import TNLean.PEPS.Examples.Cluster.HoneycombPlaquette
 
 /-!
 # Cluster states
