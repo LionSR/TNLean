@@ -7,7 +7,6 @@ import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Channel.KrausMap.KrausSupportAbsorption
 import QICLean.Kraus.Word
-import TNLean.MPS.Operator.Periodic.OperatorFromWordTrace
 import TNLean.MPS.Operator.PairAlphabet
 import TNLean.MPS.MPU.Index.FactorFreeSandwich
 import TNLean.MPS.MPU.Index.IndexContinuity

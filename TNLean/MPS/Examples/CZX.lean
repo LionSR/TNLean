@@ -73,7 +73,7 @@ subdirectory `Gauging` treats the once-blocked decorated CZX unitary of FBC25
 * `MPSTensor.not_forall_conjTranspose_mem_adjoin_of_forall_right_intertwiner_eq_zero`
   (nonsplitting compressions): the virtual algebra of the stacked square is not closed under
   conjugate transposition, although `U_L` is unitary.
-* `Kraus.trace_evalWord_compress_of_left_absorb` and `MPOTensor.mpo_eq_of_trace_evalWord`
+* `Kraus.trace_evalWord_compress_of_left_absorb` and `MPOTensor.mpo_eq_of_forall_trace_evalWord`
   (invariant-subspace reduction): the review's two projection steps preserve word traces and
   give `O(A)² = (-1)^N I`; arXiv:2011.12127, Section IV, lines 1784–1797.
 * `MPOTensor.GroupCocycle.mpo_tensor_cyclicTwo` (group-cocycle operators): the decorated operator

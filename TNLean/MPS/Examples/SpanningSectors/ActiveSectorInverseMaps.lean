@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Examples.SpanningSectors.ActiveSectorSpanningCounterexample
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPruning
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Inverse-map provenance of the four-sector example

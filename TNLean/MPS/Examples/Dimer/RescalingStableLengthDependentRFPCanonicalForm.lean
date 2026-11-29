@@ -9,7 +9,8 @@ import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
 import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopBNTIdentification
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import TNLean.MPS.CanonicalForm.PhysicalReindex
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # The literal CPSV canonical form of `R`

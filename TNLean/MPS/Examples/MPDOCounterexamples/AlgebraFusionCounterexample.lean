@@ -6,7 +6,8 @@ Authors: TNLean contributors
 import TNLean.MPS.MPDO.RFP.AlgebraStructure
 import TNLean.MPS.MPDO.RFP.FusionIsometries
 import TNLean.MPS.MPDO.Purification.PureRecovery
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Counterexample to the support-algebra converse

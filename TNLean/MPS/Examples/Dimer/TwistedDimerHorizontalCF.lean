@@ -8,7 +8,8 @@ import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.CanonicalForm.Definitions
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.CanonicalForm.PhysicalReindex
 
 /-!

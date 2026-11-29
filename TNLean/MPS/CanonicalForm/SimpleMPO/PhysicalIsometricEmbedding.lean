@@ -7,7 +7,8 @@ import QICLean.Algebra.Unitary.MatrixIsometryEntries
 import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 import TNLean.MPS.Tensor.Physical.PhysicalRotation
 import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 
 /-!

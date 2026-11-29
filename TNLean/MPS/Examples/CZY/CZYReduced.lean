@@ -5,7 +5,8 @@ Authors: Sirui Lu
 -/
 import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.Examples.CZY.CZYSquare
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # CZY: the reduced bond-three tensor `A_0`

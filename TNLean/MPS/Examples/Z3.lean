@@ -45,7 +45,7 @@ length, so that `{1, U, V}` is no fusion algebra.
 ## General theorems instantiated
 
 * `MPSTensor.MultiBlockCompression.trace_evalWord_eq_sum` and
-  `MPOTensor.mpo_mul_eq_of_trace_evalWord` (multi-block compression of operator products): the
+  `MPOTensor.mpo_mul_eq_of_forall_trace_evalWord` (multi-block compression of operator products): the
   stacked products `U ⊗ U → U†`, `U† ⊗ U† → U`, `U ⊗ U† → 1`, `U† ⊗ U → 1` compress with
   remainders nilpotent of order exactly three, giving the group law of the periodic operators.
 * `MPSTensor.MultiBlockCompression.directSum` and

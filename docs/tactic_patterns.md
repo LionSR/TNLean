@@ -2362,9 +2362,9 @@ three-plaquette output measurement, and the routed reunion measurement.
   `Examples/Z3Anomalous/Z3AnomalousFusion.lean`, `mpo_ud` and `mpo_du` in
   `Examples/Z3Anomalous/Z3AnomalousInverseFusion.lean`, `mpo_defect_mul_defect` in
   `Examples/Z3Anomalous/Z3AnomalousDefectCompression.lean`.
-- **Abstraction:** `MPOTensor.mpo_apply_toMPSTensor`, `MPOTensor.ofFn_pairConfig_ne_nil`,
-  `MPOTensor.mpo_eq_of_trace_evalWord` and `MPOTensor.mpo_mul_eq_of_trace_evalWord` in
-  `TNLean/MPS/Operator/Periodic/OperatorFromWordTrace.lean`.
+- **Abstraction:** `MPOTensor.mpo_apply_eq_trace_kraus_evalWord`, `MPOTensor.ofFn_pair_ne_nil`,
+  `MPOTensor.mpo_eq_of_forall_trace_evalWord` and `MPOTensor.mpo_mul_eq_of_forall_trace_evalWord`
+  in `TNLean/MPS/Operator/PairAlphabet.lean`, on words over the pair alphabet.
 
 ### span of all matrix units is everything — promoted
 - **Pattern:**

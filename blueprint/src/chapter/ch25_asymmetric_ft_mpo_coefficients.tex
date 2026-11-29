@@ -14,9 +14,9 @@ periodic operators.
 
 \begin{lemma}[Word traces determine the periodic operator]%
     \label{lem:asym_mpo_trace_eq}
-    \lean{MPOTensor.trace_evalWord_toMPSTensor,
-        MPOTensor.mpo_eq_of_trace_evalWord_toMPSTensor,
-        MPOTensor.mpo_eq_pow_smul_of_trace_evalWord_toMPSTensor,
+    \lean{MPOTensor.trace_kraus_evalWord,
+        MPOTensor.mpo_eq_of_forall_trace_evalWord,
+        MPOTensor.mpo_eq_pow_smul_of_forall_trace_evalWord,
         MPSTensor.trace_evalWord_smul}
     \leanok
     \uses{def:mpo_family,def:mpo_to_mps}

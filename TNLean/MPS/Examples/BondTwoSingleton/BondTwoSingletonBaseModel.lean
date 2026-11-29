@@ -281,8 +281,7 @@ theorem mpo_singletonTensor_eq_diagonal
       simp only [retainedCyclicIndicator]
       apply Finset.prod_congr rfl
       intro n _hn
-      simp only [singletonTensor, Equiv.symm_apply_apply,
-        Matrix.single, g0, finRotate_apply]
+      simp only [singletonTensor, Matrix.single, g0, finRotate_apply]
       split_ifs <;> simp_all [edgeSource, edgeTarget]
     · rw [ite_eq_right hst]
       obtain ⟨n, hn⟩ := Function.ne_iff.mp hst

@@ -34,11 +34,11 @@ noncomputable section
 namespace MPSTensor.PositiveMinimalRealizationCounterexample
 
 /-- The source tensor, regarded as a one-block family. -/
-def tensorFamily : Fin 1 → MPSTensor 4 2 :=
+def tensorFamily : Fin 1 → MPOTensor 2 2 :=
   fun _ ↦ tensor
 
 /-- The nonunitarily conjugated tensor, regarded as a one-block family. -/
-def gaugedTensorFamily : Fin 1 → MPSTensor 4 2 :=
+def gaugedTensorFamily : Fin 1 → MPOTensor 2 2 :=
   fun _ ↦ gaugedTensor
 
 /-- The source one-block family is injective. -/

@@ -9,7 +9,8 @@ import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import TNLean.MPS.Operator.Boundary.BlockBoundarySelector
 import TNLean.MPS.Operator.Boundary.DualRepresentationAdjointBoundary
 import TNLean.MPS.Operator.Boundary.BlockSumAdjointBoundary
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Periodic canonical parents for arbitrary-boundary MPO symmetries

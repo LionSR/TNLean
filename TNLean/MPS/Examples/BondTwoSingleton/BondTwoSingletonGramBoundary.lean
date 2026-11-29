@@ -82,8 +82,6 @@ from the setting of arXiv:1606.00608, Proposition 4.13, lines 1898--1921. -/
 lemma physTraceTransfer_singletonTensor :
     physTraceTransfer singletonTensor = terminalJ := by
   unfold physTraceTransfer
-  change (∑ i : Fin 4,
-    singletonTensor (i, i)) = terminalJ
   calc
     (∑ i : Fin 4, singletonTensor (i, i)) =
         ∑ ab : I × I, singletonTensor (finProdFinEquiv ab, finProdFinEquiv ab) :=

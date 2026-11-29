@@ -8,7 +8,8 @@ import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
 import TNLean.MPS.Tensor.Tactic
 import TNLean.MPS.Transfer.ReductionExistence
 import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Reduced canonical representatives of matrix product unitaries

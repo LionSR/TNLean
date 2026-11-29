@@ -8,7 +8,8 @@ import TNLean.MPS.MPDO.PhysicalSector.BondOnePhysicalSectorFactorization
 import TNLean.MPS.Operator.Periodic.LPDO
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
 import TNLean.MPS.Operator.DensityOperator.ZCL
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.CanonicalForm.PhysicalReindex
 
 /-!

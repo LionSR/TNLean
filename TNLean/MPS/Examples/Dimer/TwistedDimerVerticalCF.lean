@@ -7,7 +7,8 @@ import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
 import TNLean.MPS.MPDO.SectorMaps.VerticalSectorCoordinates
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # The vertical canonical form of the $\mathbb Z_2$-twisted quantum dimer

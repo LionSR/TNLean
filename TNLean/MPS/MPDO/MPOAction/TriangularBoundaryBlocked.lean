@@ -6,7 +6,8 @@ Authors: TNLean contributors
 import TNLean.MPS.MPDO.MPOAction.TriangularBoundaryDecomposition
 import TNLean.MPS.MPDO.MPOAction.TriangularPaddingGauge
 import TNLean.MPS.MPDO.MPOAction.BoundaryZipperBlocked
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # A common positive blocking for triangular fusion and action families

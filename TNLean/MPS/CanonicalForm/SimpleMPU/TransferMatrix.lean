@@ -7,7 +7,8 @@ import QICLean.Channel.Peripheral.Spectrum.Spectrum
 import TNLean.MPS.Operator.Unitary.Basic
 import TNLean.MPS.CanonicalForm.VerticalForm.Purity
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Tensor.Reduction.Reduction
 

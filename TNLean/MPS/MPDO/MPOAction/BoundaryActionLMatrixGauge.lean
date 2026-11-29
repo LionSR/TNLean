@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
 import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
-import TNLean.MPS.Operator.PairAlphabetBridge
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Gauge transformations of the multiplicity L and F matrices

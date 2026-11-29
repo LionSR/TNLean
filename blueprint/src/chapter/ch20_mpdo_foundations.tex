@@ -21,15 +21,12 @@
 \end{definition}
 
 \begin{definition}[Doubled-index MPS view]\label{def:mpo_to_mps}
-    \lean{MPOTensor.toMPSTensor}
     \leanok
     \uses{def:mpo_tensor}
-    By combining the pair $(i,j)$ into a single physical index in
-    $\{0,\ldots,d^2-1\}$, one obtains an MPS tensor with physical dimension
-    $d^2$ and bond dimension $D$, with
-    $M^{\mathrm{MPS}}_{(i,j)}=M^{ij}$, identifying
-    $\{0,\ldots,d{-}1\}\times\{0,\ldots,d{-}1\}$ with
-    $\{0,\ldots,d^2{-}1\}$ via the product encoding.
+    By reading the pair $(i,j)$ as a single physical letter of the pair
+    alphabet $\{0,\ldots,d{-}1\}\times\{0,\ldots,d{-}1\}$, of $d^2$
+    letters, one obtains an MPS tensor with bond dimension $D$, with
+    $M^{\mathrm{MPS}}_{(i,j)}=M^{ij}$.
 \end{definition}
 
 \begin{definition}[Word evaluation]\label{def:mpo_eval_word}
@@ -349,7 +346,7 @@ Diagrammatically,
 \end{definition}
 
 \begin{lemma}[Identification with the doubled-index MPS transfer map]\label{lem:mpo_transfer_eq_mps}
-    \lean{MPOTensor.transferMap_eq_toMPSTensor}
+    \lean{MPOTensor.transferMap_eq_kraus_transferMap}
     \leanok
     \uses{def:mpo_to_mps,def:mpo_transfer_map,def:transfer_map}
     The transfer map of an MPO tensor agrees with the transfer map of its
@@ -359,8 +356,8 @@ Diagrammatically,
 \begin{proof}
     \leanok
     \uses{def:mpo_to_mps,def:mpo_transfer_map,def:transfer_map}
-    After identifying the single physical index of the doubled tensor with a
-    pair $(i,j)$, for every $X\in\MN{D}$,
+    Since the physical letters of the doubled tensor are the pairs $(i,j)$,
+    for every $X\in\MN{D}$,
     \begin{align}
         \E_{M^{\mathrm{MPS}}}(X)
          & =

@@ -49,12 +49,6 @@ particular example.
 ## Main results
 
 * `MPOTensor.mpo_mulTensor`: multiplicativity of the operator family.
-* `MPOTensor.trace_evalWord_toMPSTensor`: the trace of a pair-alphabet word
-  is a matrix entry of the periodic operator.
-* `MPOTensor.mpo_eq_of_trace_evalWord_toMPSTensor`,
-  `MPOTensor.mpo_eq_pow_smul_of_trace_evalWord_toMPSTensor`: word-trace
-  identities at every positive length determine (rescaled) operator
-  identities.
 * `MPSTensor.trace_evalWord_smul`: the word trace of a rescaled MPS tensor.
 * `MPOTensor.trace_prod_mulTensor`, `MPOTensor.trace_prod_mulTensor_one`: products of site-dependent
   matrix product operators.
@@ -223,43 +217,6 @@ theorem mpo_mulTensor (M : MPOTensor d D₁) (N : MPOTensor d D₂) (L : ℕ) :
   simp only [mpo_apply, mpoMatrixEntry]
   rw [evalWord_mulTensor, Matrix.trace_submatrix_equiv, Matrix.trace_sum]
   simp_rw [Matrix.trace_kronecker]
-
-/-! ### Word traces determine the periodic operator -/
-
-/-- The trace of a word of the pair-alphabet view of a tensor is a matrix entry of its periodic
-operator. -/
-theorem trace_evalWord_toMPSTensor (M : MPOTensor d D) (w : List (Fin (d * d))) :
-    Matrix.trace (Kraus.evalWord M.toMPSTensor w) =
-      mpo M w.length (fun k => (w.get k).divNat) (fun k => (w.get k).modNat) := by
-  conv_lhs => rw [← List.ofFn_get w]
-  rw [evalWord_toMPSTensor_ofFn]
-  rfl
-
-/-- Two tensors with the same positive-length word traces over the pair alphabet have the same
-periodic operators. -/
-theorem mpo_eq_of_trace_evalWord_toMPSTensor {M : MPOTensor d D₁} {N : MPOTensor d D₂}
-    (h : ∀ w : List (Fin (d * d)), w ≠ [] →
-      Matrix.trace (Kraus.evalWord M.toMPSTensor w) =
-        Matrix.trace (Kraus.evalWord N.toMPSTensor w))
-    {L : ℕ} (hL : 0 < L) : mpo M L = mpo N L := by
-  ext σ τ
-  have hw := h (List.ofFn fun k => finProdFinEquiv (σ k, τ k))
-    (by rw [Ne, List.ofFn_eq_nil_iff]; omega)
-  rw [evalWord_toMPSTensor_pairConfig, evalWord_toMPSTensor_pairConfig] at hw
-  exact hw
-
-/-- A tensor whose positive-length word traces over the pair alphabet are those of a second
-tensor weighted by `c^L` has `c^L` times the periodic operator of the second tensor. -/
-theorem mpo_eq_pow_smul_of_trace_evalWord_toMPSTensor {M : MPOTensor d D₁} {N : MPOTensor d D₂}
-    (c : ℂ) (h : ∀ w : List (Fin (d * d)), w ≠ [] →
-      Matrix.trace (Kraus.evalWord M.toMPSTensor w) =
-        c ^ w.length * Matrix.trace (Kraus.evalWord N.toMPSTensor w))
-    {L : ℕ} (hL : 0 < L) : mpo M L = c ^ L • mpo N L := by
-  ext σ τ
-  have hw := h (List.ofFn fun k => finProdFinEquiv (σ k, τ k))
-    (by rw [Ne, List.ofFn_eq_nil_iff]; omega)
-  rw [evalWord_toMPSTensor_pairConfig, evalWord_toMPSTensor_pairConfig, List.length_ofFn] at hw
-  simpa only [mpo_apply, mpoMatrixEntry, Matrix.smul_apply, smul_eq_mul] using hw
 
 /-! ### Word products of conjugated and block-diagonal letters -/
 
