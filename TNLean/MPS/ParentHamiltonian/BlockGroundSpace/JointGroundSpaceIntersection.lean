@@ -91,9 +91,8 @@ private noncomputable def lastRestrictionEquiv (n : ℕ) :
   map_add' ψ φ := rfl
   map_smul' c ψ := rfl
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {n : ℕ} {ι : Type*}
+variable {α : Type*} {n : ℕ} {ι : Type*}
 
-omit [DecidableEq α] [Fintype α] in
 /-- Adjoining the first and last physical indices preserves independence
 of the middle support spaces. No tensor representation is needed.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equation (4.2) and
@@ -119,7 +118,6 @@ theorem iSupIndep_middleRestriction_comap [Finite α]
       restrictFirst_apply] using hσ
   simpa only [iInf_prod] using h hSep
 
-omit [DecidableEq α] [Fintype α] in
 /-- If the sector spaces restrict into independent middle spaces, the
 intersection of their two enlarged sums is the sum of their individual
 intersections. Source: Nachtergaele, arXiv:cond-mat/9410110, Section 4,
@@ -162,7 +160,6 @@ theorem restriction_intersection_iSup_eq_of_middle_independent [Finite α] [Fini
   exact Submodule.iSup_inf_iSup_eq_of_le_independent U V W
     (iSupIndep_middleRestriction_comap G hG) hU hV
 
-omit [DecidableEq α] [Fintype α] in
 /-- A finite tensor family inherits the one-step intersection property
 from its individual members whenever their middle ground spaces are
 independent. No cyclic-boundary or normalization hypotheses are added.
@@ -186,7 +183,6 @@ theorem iSup_groundSpace_eq_restriction_intersection_of_middle_independent [Fini
     (fun i ψ hψ => groundSpace_inLeftGround (A i) n hψ)]
   simp only [hInter]
 
-omit [DecidableEq α] [Fintype α] in
 /-- Independence of the open-boundary support spaces is unchanged by
 passing to their Euclidean realization. This coordinate observation relates
 the geometric spaces in Nachtergaele, arXiv:cond-mat/9410110, Section 4,

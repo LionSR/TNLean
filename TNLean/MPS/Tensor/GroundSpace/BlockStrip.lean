@@ -42,9 +42,8 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+variable {α : Type*} {D : ℕ}
 
-omit [DecidableEq α] [Fintype α] in
 /-- If a family indexed by length-\(L₀\) words is compatible with multiplication by
 single physical letters, then block injectivity strips the letter and produces a
 common right factor already at block length \(L₀\). -/
@@ -94,7 +93,6 @@ private theorem exists_right_factor_of_block_letter_compatibility [Finite α]
     _ = gen σ * ∑ τ, c τ • Y τ := by simp [Finset.mul_sum]
     _ = Kraus.evalWord A (List.ofFn σ) * X := by rfl
 
-omit [DecidableEq α] [Fintype α] in
 /-- Block-word cancellation theorem: compatibility with every suffix word of a fixed
 length \(K\) implies a common right factor already at block length \(L₀\). -/
 theorem exists_right_factor_of_block_word_compatibility [Finite α]
@@ -132,7 +130,6 @@ theorem exists_right_factor_of_block_word_compatibility [Finite α]
         exact ih hCompatZi
       exact exists_right_factor_of_block_letter_compatibility hInj hL₀ hCompat1
 
-omit [DecidableEq α] [Fintype α] in
 /-- If a family has a common right boundary matrix after multiplication by every
 length-\(K\) word product, and the length-\(K\) word products span the matrix
 algebra, then the same common boundary matrix exists before this multiplication.
@@ -173,7 +170,6 @@ theorem exists_common_boundary_matrix_of_word_identities_of_wordSpan_eq_top
   intro a
   simpa using hY a
 
-omit [DecidableEq α] [Fintype α] in
 /-- If a matrix commutes with all words of some length \(m ≥ L₀\), then it already
 commutes with every block word of length \(L₀\). -/
 theorem commutes_block_words_of_commutes_long_words_of_isNBlkInjective [Finite α]
@@ -231,7 +227,6 @@ theorem commutes_block_words_of_commutes_long_words_of_isNBlkInjective [Finite �
   intro σ
   simpa [Z, hXR] using hR σ
 
-omit [DecidableEq α] [Fintype α] in
 /-- If a matrix commutes with all words of some length \(m ≥ L₀\), then block
 injectivity forces it to commute with every matrix in the ambient algebra. -/
 theorem commutes_all_of_commutes_long_words_of_isNBlkInjective [Finite α]

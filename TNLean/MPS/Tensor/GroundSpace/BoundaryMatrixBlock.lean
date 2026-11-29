@@ -25,9 +25,8 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+variable {α : Type*} {D : ℕ}
 
-omit [DecidableEq α] [Fintype α] in
 /-- **Block-injective boundary-matrix commutation.**
 
 Let `A` be block injective with injectivity length \(L_0 > 0\). Suppose a boundary
@@ -97,7 +96,6 @@ theorem boundary_matrix_commutes_of_isNBlkInjective_of_block_matEq [Finite α]
       (le_trans (Nat.le_succ K) (Nat.le_mul_of_pos_right (K + 1) hL₀)) hB
   exact sub_eq_zero.mp hzero
 
-omit [DecidableEq α] [Fintype α] in
 /-- **Boundary-restriction equality from commutation and the one-sided products.**
 
 Suppose \(X\) commutes with every one-site matrix \(A^j\), as obtained from the

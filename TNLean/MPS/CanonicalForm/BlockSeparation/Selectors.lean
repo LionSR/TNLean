@@ -21,9 +21,8 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ}
+variable {α : Type*} {r : ℕ} {dim : Fin r → ℕ}
 
-omit [Fintype α] in
 /-- Full pair product-span realizes an arbitrary matrix on the first block and
 zero on the second, without prescribing the values on the remaining blocks. -/
 theorem exists_mem_span_wordTuple_eq_and_eq_zero_of_pairWordTupleSpanTop [Finite α]
@@ -54,7 +53,6 @@ theorem exists_mem_span_wordTuple_eq_and_eq_zero_of_pairWordTupleSpanTop [Finite
         (Matrix (Fin (dim j)) (Fin (dim j)) ℂ)) hc
     simpa [M, pairWordTuple, Fintype.linearCombination_apply] using hj
 
-omit [Fintype α] in
 /-- Pair product-span at length $S$ gives a length-$S$ selector for the first
 block of the pair. -/
 theorem hasBlockSelectorOn_of_pairWordTupleSpanTop [Finite α]
@@ -71,7 +69,6 @@ theorem hasBlockSelectorOn_of_pairWordTupleSpanTop [Finite α]
   subst l
   exact hMj
 
-omit [Fintype α] in
 /-- Pair trace-separation at length `S` gives a length-`S` selector for the
 first block of the pair. -/
 theorem hasBlockSelectorOn_of_pairTraceSeparatingAt [Finite α]
@@ -82,7 +79,6 @@ theorem hasBlockSelectorOn_of_pairTraceSeparatingAt [Finite α]
   exact hasBlockSelectorOn_of_pairWordTupleSpanTop A
       (pairWordTupleSpanTop_of_pairTraceSeparatingAt (A k) (A j) hSep)
 
-omit [Fintype α] in
 /-- A common pair product-span length for all ordered distinct pairs gives
 pairwise block separators. -/
 theorem hasPairBlockSeparatingWords_of_forall_pairWordTupleSpanTop [Finite α]
@@ -93,7 +89,6 @@ theorem hasPairBlockSeparatingWords_of_forall_pairWordTupleSpanTop [Finite α]
   intro k j hjk
   exact hasBlockSelectorOn_of_pairWordTupleSpanTop A (hSpan k j hjk)
 
-omit [Fintype α] in
 /-- A common pair trace-separation length for all ordered distinct pairs gives
 pairwise block separators. -/
 theorem hasPairBlockSeparatingWords_of_forall_pairTraceSeparatingAt [Finite α]
@@ -104,7 +99,6 @@ theorem hasPairBlockSeparatingWords_of_forall_pairTraceSeparatingAt [Finite α]
   intro k j hjk
   exact hasBlockSelectorOn_of_pairTraceSeparatingAt A (hSep k j hjk)
 
-omit [Fintype α] in
 /-- Existential form of the pair trace-separation criterion for pairwise block
 separators. -/
 theorem exists_hasPairBlockSeparatingWords_of_exists_forall_pairTraceSeparatingAt [Finite α]
@@ -129,7 +123,7 @@ then recovers the arbitrary target tuple $M$ at length $L+1$.
 
 This is the simultaneous-tuple form of the unital propagation in
 arXiv:quant-ph/0608197, lines 893--898. -/
-theorem wordTupleSpanTop_succ_of_unital
+theorem wordTupleSpanTop_succ_of_unital [Fintype α]
     (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     {L : ℕ} (hSpan : WordTupleSpanTop A L)
     (hUnital : ∀ k : Fin r, ∑ a : α, A k a * (A k a)ᴴ = 1) :
@@ -170,7 +164,7 @@ theorem wordTupleSpanTop_succ_of_unital
 /-- Right-canonical normalization propagates a full simultaneous word-tuple
 span to every larger length. This is the induction-based extension of the one-step
 propagation in arXiv:quant-ph/0608197, lines 893--898. -/
-theorem wordTupleSpanTop_of_ge_of_unital
+theorem wordTupleSpanTop_of_ge_of_unital [Fintype α]
     (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     {L n : ℕ} (hSpan : WordTupleSpanTop A L)
     (hUnital : ∀ k : Fin r, ∑ a : α, A k a * (A k a)ᴴ = 1)
@@ -179,7 +173,6 @@ theorem wordTupleSpanTop_of_ge_of_unital
   exact Nat.le_induction hSpan
     (fun m _ h ↦ wordTupleSpanTop_succ_of_unital A h hUnital) n hLn
 
-omit [Fintype α] in
 /-- Multiplying two partial selectors for the same block produces a selector
 that vanishes on the union of their target sets. -/
 theorem HasBlockSelectorOn.mul
@@ -199,7 +192,6 @@ theorem HasBlockSelectorOn.mul
     · simp [hMzero j hj]
     · simp [hNzero j hj]
 
-omit [Fintype α] in
 /-- Pairwise block-separating word polynomials multiply to a selector on any
 finite target set. -/
 theorem hasBlockSelectorOn_finset_of_pairBlockSeparatingWords [Finite α]
@@ -238,7 +230,6 @@ theorem hasBlockSelectorOn_finset_of_pairBlockSeparatingWords [Finite α]
       exact Nat.succ_mul targets.card S
     simpa [hsets, hlen] using hmul
 
-omit [Fintype α] in
 /-- If a finite block family has exactly one block, block injectivity of that
 block gives the simultaneous word-tuple spanning property. -/
 theorem wordTupleSpanTop_of_card_eq_one_of_isNBlkInjective [Finite α]
@@ -266,7 +257,6 @@ theorem wordTupleSpanTop_of_card_eq_one_of_isNBlkInjective [Finite α]
   subst k
   simpa [wordTuple] using hc
 
-omit [Fintype α] in
 /-- If every distinct pair has full product span at length $S$, then for at
 least two blocks the simultaneous tuples have full span at length
 $(r-1)S$.
@@ -344,7 +334,6 @@ theorem wordTupleSpanTop_mul_pred_of_forall_pairWordTupleSpanTop [Finite α]
   rw [hsum_eq] at hsum
   exact hsum
 
-omit [Fintype α] in
 /-- Pair trace separation at a common length gives the same sharp
 simultaneous word-tuple span for a family of at least two blocks. -/
 theorem wordTupleSpanTop_mul_pred_of_forall_pairTraceSeparatingAt [Finite α]
@@ -358,7 +347,7 @@ theorem wordTupleSpanTop_mul_pred_of_forall_pairTraceSeparatingAt [Finite α]
 
 /-- Tuple-span selectors on `Finset.univ.erase k` recover coefficient-based
 block-selector words. -/
-theorem hasBlockSelectorWords_of_forall_hasBlockSelectorOn_univ_erase
+theorem hasBlockSelectorWords_of_forall_hasBlockSelectorOn_univ_erase [Fintype α]
     (A : (k : Fin r) → MPTensor α (Fin (dim k))) {S : ℕ}
     (h : ∀ k : Fin r, HasBlockSelectorOn A k S (Finset.univ.erase k)) :
     HasBlockSelectorWords A S := by
@@ -378,7 +367,7 @@ theorem hasBlockSelectorWords_of_forall_hasBlockSelectorOn_univ_erase
 /-- Pairwise block-separating word polynomials assemble into full block-selector
 words by multiplying the pairwise selectors for the chosen block against all
 other blocks. -/
-theorem hasBlockSelectorWords_of_pairBlockSeparatingWords
+theorem hasBlockSelectorWords_of_pairBlockSeparatingWords [Fintype α]
     (A : (k : Fin r) → MPTensor α (Fin (dim k))) {S : ℕ}
     (hPair : HasPairBlockSeparatingWords A S) :
     HasBlockSelectorWords A ((r - 1) * S) := by
@@ -415,7 +404,7 @@ theorem hasBlockSelectorWords_of_wordTupleSpanTop {α : Type*} [Fintype α]
     simpa [target, hj, wordTuple, Fintype.linearCombination_apply] using
       congrArg (fun M => M j) hc
 
-private theorem exists_dualCoeffs_of_wordEntryFamily_linearIndependent
+private theorem exists_dualCoeffs_of_wordEntryFamily_linearIndependent [Fintype α]
     (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     {L : ℕ} (hLI : LinearIndependent ℂ (wordEntryFamily A L)) :
     ∃ coeff : BlockEntryIndex dim → (Fin L → α) → ℂ,
@@ -475,7 +464,6 @@ private theorem exists_dualCoeffs_of_wordEntryFamily_linearIndependent
     simpa [hsingle, Pi.single_apply] using congrFun hleft x
   simpa [hΨ_apply (wordEntryFamily A L y) x, mul_comm] using hy
 
-omit [Fintype α] in
 /-- Linear independence of the scalar word-entry family forces the tuple-valued
 length-`L` word evaluations to span the full product algebra. -/
 theorem wordTupleSpanTop_of_wordEntryFamily_linearIndependent [Finite α]
@@ -532,14 +520,13 @@ theorem wordTupleSpanTop_of_wordEntryFamily_linearIndependent [Finite α]
 
 /-- The linear-independence criterion above gives the abstract selector data
 modeled on arXiv:1606.00608, lines 340--345. -/
-theorem hasBlockSelectorWords_of_wordEntryFamily_linearIndependent
+theorem hasBlockSelectorWords_of_wordEntryFamily_linearIndependent [Fintype α]
     (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     {L : ℕ} (hLI : LinearIndependent ℂ (wordEntryFamily A L)) :
     HasBlockSelectorWords A L :=
   hasBlockSelectorWords_of_wordTupleSpanTop A
     (wordTupleSpanTop_of_wordEntryFamily_linearIndependent A hLI)
 
-omit [Fintype α] in
 /-- The linear-independence criterion above also yields the `HasFiniteWordTraceSeparation` witness
 used by `HorizontalCFData`. -/
 theorem hasFiniteWordTraceSeparation_of_wordEntryFamily_linearIndependent [Finite α]
@@ -557,13 +544,13 @@ A family is `PropBlockInjective` if there is a common blocking length making
 all blocks injective, together with a second finite family of words selecting
 individual blocks. Concatenating an injective prefix with a selector suffix then
 spans the full product algebra. -/
-def PropBlockInjective
+def PropBlockInjective [Fintype α]
     (A : (k : Fin r) → MPTensor α (Fin (dim k))) : Prop :=
   ∃ L S : ℕ, (∀ k, Kraus.IsNBlkInjective (A k) L) ∧ HasBlockSelectorWords A S
 
 /-- Common block injectivity plus pairwise block-separating word polynomials
 produce the abstract block-injectivity selector data. -/
-theorem propBlockInjective_of_common_blockInjective_of_pairBlockSeparatingWords
+theorem propBlockInjective_of_common_blockInjective_of_pairBlockSeparatingWords [Fintype α]
     (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     {L S : ℕ}
     (hInj : ∀ k, Kraus.IsNBlkInjective (A k) L)
@@ -573,7 +560,7 @@ theorem propBlockInjective_of_common_blockInjective_of_pairBlockSeparatingWords
 
 /-- Common block injectivity plus finite-length block selectors yield the full
 word-tuple span condition. -/
-theorem wordTupleSpanTop_of_common_blockInjective_of_blockSelectorWords
+theorem wordTupleSpanTop_of_common_blockInjective_of_blockSelectorWords [Fintype α]
     (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     {L S : ℕ}
     (hInj : ∀ k, Kraus.IsNBlkInjective (A k) L)
@@ -676,7 +663,6 @@ theorem wordTupleSpanTop_of_common_blockInjective_of_blockSelectorWords
   rw [← hassembled]
   exact hassembled_mem
 
-omit [Fintype α] in
 /-- Common block injectivity plus pairwise block-separating word polynomials
 yield the full word-tuple span condition. -/
 theorem wordTupleSpanTop_of_common_blockInjective_of_pairBlockSeparatingWords [Finite α]
@@ -689,7 +675,6 @@ theorem wordTupleSpanTop_of_common_blockInjective_of_pairBlockSeparatingWords [F
   exact wordTupleSpanTop_of_common_blockInjective_of_blockSelectorWords A hInj
       (hasBlockSelectorWords_of_pairBlockSeparatingWords A hPair)
 
-omit [Fintype α] in
 /-- Common block injectivity plus pairwise block-separating word polynomials
 imply `HasFiniteWordTraceSeparation`. -/
 theorem hasFiniteWordTraceSeparation_of_common_blockInjective_of_pairBlockSeparatingWords [Finite α]
@@ -704,7 +689,7 @@ theorem hasFiniteWordTraceSeparation_of_common_blockInjective_of_pairBlockSepara
 
 /-- The abstract block-injectivity selector data imply the finite-length word-tuple
 span condition. -/
-theorem wordTupleSpanTop_of_propBlockInjective
+theorem wordTupleSpanTop_of_propBlockInjective [Fintype α]
     (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hProp : PropBlockInjective A) :
     ∃ N : ℕ, WordTupleSpanTop A N := by
@@ -713,7 +698,7 @@ theorem wordTupleSpanTop_of_propBlockInjective
     wordTupleSpanTop_of_common_blockInjective_of_blockSelectorWords A hInj hSel⟩
 
 /-- The abstract block-injectivity selector data imply `HasFiniteWordTraceSeparation`. -/
-theorem hasFiniteWordTraceSeparation_of_propBlockInjective
+theorem hasFiniteWordTraceSeparation_of_propBlockInjective [Fintype α]
     (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hProp : PropBlockInjective A) :
     HasFiniteWordTraceSeparation A := by

@@ -234,9 +234,8 @@ open-chain extension theorem `groundSpace_extend_right_of_isNBlkInjective`.
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+variable {α : Type*} {D : ℕ}
 
-omit [DecidableEq α] [Fintype α] in
 /-- If the compatibility identity is available for every single physical letter,
 then block injectivity yields a common right factor. -/
 private theorem exists_right_factor_of_letter_compatibility [Finite α] [NeZero D]
@@ -277,7 +276,6 @@ private theorem exists_right_factor_of_letter_compatibility [Finite α] [NeZero 
           simp [Finset.mul_sum]
     _ = A j * X := by rfl
 
-omit [DecidableEq α] [Fintype α] in
 /-- The positive-length case of the grow-back theorem.  Compatibility for words
 of length \(K + 1\) reduces to the single-letter case by stripping the first
 letter and applying the induction hypothesis to the matrices \(Z_j A_i\). -/
@@ -316,7 +314,6 @@ private theorem exists_right_factor_of_evalWord_compatibility_succ [Finite α] [
         exact ⟨X, hX⟩
       exists_right_factor_of_letter_compatibility hInj hL₀ hCompat1
 
-omit [DecidableEq α] [Fintype α] in
 /-- Inverting step: if a family of boundary matrices satisfies the compatibility
 identity \(Z_j A^σ = A_j Y_σ\) for every length-\(K\) word \(σ\), then all \(Z_j\)
 share a common right factor. -/
@@ -339,7 +336,6 @@ theorem exists_right_factor_of_evalWord_compatibility [Finite α] [NeZero D]
   | succ K =>
       exact exists_right_factor_of_evalWord_compatibility_succ hInj hL₀ K hCompat
 
-omit [DecidableEq α] [Fintype α] in
 /-- If two adjacent open-chain windows satisfy the ground-space condition at the
 injectivity length \(L₀ + 1\), then the full \((K + L₀ + 1)\)-site state is itself
 in the open-chain ground space. -/

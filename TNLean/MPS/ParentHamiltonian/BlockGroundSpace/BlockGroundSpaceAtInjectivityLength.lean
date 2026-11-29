@@ -51,9 +51,8 @@ section
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type*}
 
-omit [DecidableEq α] [Fintype α] in
 /-- Propagating adjacent boundary intertwiners around one full cycle gives
 commutation with every matrix word of that length. -/
 theorem boundary_commutes_evalWord_of_cyclic_intertwining

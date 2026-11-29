@@ -20,14 +20,13 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-! ### Cyclic config decomposition at the last-site boundary-crossing position
 
 These lemmas analyze the structure of `cyclicCfg` at position \(N-1\),
 where the window wraps from the last site back to the first sites. -/
 
-omit [DecidableEq α] [Fintype α] in
 /-- At the last-site boundary-crossing position \(N-1\), the cyclic config's last site is
 \(\sigma_w(0)\). -/
 theorem cyclicCfg_last_eq {N L : ℕ} (hN : 2 ≤ N) (hLN : L ≤ N) (hL : 1 < L)
@@ -41,7 +40,6 @@ theorem cyclicCfg_last_eq {N L : ℕ} (hN : 2 ≤ N) (hLN : L ≤ N) (hL : 1 < L
   rw [dite_eq_left (show ((N - 1) + N - (N - 1)) % N < L by rw [hoffset]; omega)]
   congr 1; ext; simp
 
-omit [DecidableEq α] [Fintype α] in
 /-- At the wrapping position \(N-1\), sites \(0,\ldots,L-2\) get
 \(\sigma_w(1),\ldots,\sigma_w(L-1)\). -/
 theorem cyclicCfg_window_site {N L : ℕ} (hN : 2 ≤ N) (_hLN : L ≤ N) (hL : 1 < L)
@@ -56,7 +54,6 @@ theorem cyclicCfg_window_site {N L : ℕ} (hN : 2 ≤ N) (_hLN : L ≤ N) (hL : 
   rw [dite_eq_left (show (k + N - (N - 1)) % N < L by rw [hoffset]; omega)]
   congr 1; ext; simp [hoffset]
 
-omit [DecidableEq α] [Fintype α] in
 /-- At the wrapping position \(N-1\), complement sites get \(\tau\) values. -/
 theorem cyclicCfg_complement_site {N L : ℕ} (hN : 2 ≤ N) (_hLN : L ≤ N) (hL : 1 < L)
     (σ_w : Fin L → α) (τ : Fin N → α)
@@ -74,7 +71,6 @@ theorem cyclicCfg_complement_site {N L : ℕ} (hN : 2 ≤ N) (_hLN : L ≤ N) (h
 Factor the full cyclic configuration product as \(A^{\mathrm{init}} A_{\sigma_w(0)}\),
 then split \(\mathrm{init}\) into window-tail and complement parts. -/
 
-omit [DecidableEq α] [Fintype α] in
 /-- The word product along the cyclic configuration at position \(M\) on \(M+1\) sites
 decomposes as \(A^{\mathrm{init}} A_{\sigma_w(0)}\), where \(\mathrm{init}\) covers
 sites \(0,\ldots,M-1\). -/
@@ -105,7 +101,6 @@ theorem evalWord_cyclicCfg_snoc [Finite α] {A : MPTensor α (Fin D)}
       (σ_w ⟨0, by omega⟩)) from by rw [← hsnoc]]
   rw [evalWord_ofFn_snoc]
 
-omit [DecidableEq α] [Fintype α] in
 /-- The init part of the cyclic config at position M decomposes into
 tail (window sites 1..L-1) and complement (sites L-1..M-1). -/
 theorem init_evalWord_split [Finite α] {A : MPTensor α (Fin D)}

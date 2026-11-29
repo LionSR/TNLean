@@ -35,9 +35,8 @@ algebra, then \(Z=0\). This is the left-handed companion of the right-stripping
 lemma that removes an unknown boundary matrix.
 -/
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+variable {α : Type*} {D : ℕ}
 
-omit [DecidableEq α] [Fintype α] in
 /-- If every length-\(k\) word product annihilates \(Z\) on the left, and words of
 some longer length \(n\) span the full matrix algebra, then \(Z=0\). -/
 theorem eq_zero_of_evalWord_mul_eq_zero_of_wordSpan_eq_top
@@ -80,7 +79,6 @@ theorem eq_zero_of_evalWord_mul_eq_zero_of_wordSpan_eq_top
     hzero_span 1 (htop ▸ Submodule.mem_top)
   simpa using h1
 
-omit [DecidableEq α] [Fintype α] in
 /-- Block-injective left-annihilation padding variant.
 
 If \(A\) is \(L_0\)-block-injective, then a relation \(A^wZ=0\) for every word
@@ -102,9 +100,8 @@ end BoundaryStripping
 
 section BoundaryClosingTraceReconstruction
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+variable {α : Type*} {D : ℕ}
 
-omit [DecidableEq α] [Fintype α] in
 /-- Left-word cancellation for the second boundary-crossing coordinate comparison.
 
 Let \(Y_{M+1-L_0}(\tau^-_\eta(\mu))\) be the matrix representing the second
@@ -164,7 +161,6 @@ theorem closure_property_mirror_padded_products_of_left_word_products [Finite α
       hInj (by omega) (by omega) hzero
   exact sub_eq_zero.mp hZ
 
-omit [DecidableEq α] [Fintype α] in
 /-- Trace form of the boundary block-window equation.
 
 For \(\psi=\Gamma_{M+1}(X)\), the cyclic-window constraint at the window starting
@@ -260,7 +256,6 @@ theorem closure_property_boundary_block_window_trace_eq_of_groundSpaceMap [Finit
     _ = Matrix.trace (A j * (Kraus.evalWord A (List.ofFn ω) * Y ν)) := by
           simp [Matrix.mul_assoc]
 
-omit [DecidableEq α] [Fintype α] in
 /-- One-site-injective form of the boundary block-window matrix equation.
 
 If the single-site matrices \(A^j\) already span the full matrix algebra, then
@@ -308,7 +303,6 @@ theorem closure_property_boundary_block_window_equation_of_groundSpaceMap_of_isI
     exact (Matrix.trace_mul_comm Z (A j)).trans hleft
   exact sub_eq_zero.mp hZzero
 
-omit [DecidableEq α] [Fintype α] in
 /-- Length-\(L_0\) trace form of the boundary block-window equation.
 
 Let \(A\) be \(L_0\)-block-injective and let
@@ -500,7 +494,6 @@ theorem closure_property_boundary_block_window_trace_evalWord_mul_eq_of_groundSp
       _ = Kraus.evalWord A (List.ofFn ω) * Y ν := by rw [hα_eval]
   rw [hMat]
 
-omit [DecidableEq α] [Fintype α] in
 /-- Length-\(L_0\) trace identities imply the boundary block-window matrix equation.
 
 Let \(A\) be \(L_0\)-block-injective. If, for every length-\(L_0\) word
@@ -536,7 +529,6 @@ theorem block_window_matrix_equation_of_trace_evalWord_mul_eq_of_isNBlkInjective
   ext β
   simpa [groundSpaceMap_apply] using hTrace ω ν β
 
-omit [DecidableEq α] [Fintype α] in
 /-- Boundary matrix identity obtained from the periodic-boundary local
 constraints.
 

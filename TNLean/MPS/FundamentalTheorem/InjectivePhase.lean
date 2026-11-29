@@ -48,9 +48,8 @@ open scoped Matrix
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] {D DA : ℕ}
+variable {α : Type*} {D DA : ℕ}
 
-omit [Fintype α] in
 /-- Project result: an injective tensor of positive bond dimension has a nonzero periodic
 vector at every positive length. At length one the traces of the letters cannot all vanish,
 because the letters span the full matrix algebra; from length two on this is
@@ -73,7 +72,6 @@ theorem exists_mpv_ne_zero_of_isInjective [Finite α] [NeZero D] {B : MPTensor �
     push Not at hall
     exact hne (funext hall)
 
-omit [Fintype α] in
 /-- Source: arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` lines 571–574 (footnote to
 `eq:UpsiA-eq-psiB`). **Unimodular proportionality constants are powers**: if
 `|ψ_N(A)⟩ = c_N |ψ_N(B)⟩` with `|c_N| = 1` at every positive length `N` and `B` injective,
@@ -102,7 +100,6 @@ theorem exists_eq_pow_of_mpv_eq_smul [Finite α] [NeZero D] (A : MPTensor α (Fi
     (fun L hL ↦ by rw [← hcoef L hL]; exact hnorm L hL)
   exact ⟨lam, hlam, fun N hN ↦ (hcoef N hN).trans (hpow N)⟩
 
-omit [Fintype α] in
 /-- **Fundamental theorem for injective tensors up to a phase.**
 Source: arXiv:1606.00608, Theorem `thm1`, `Papers/1606.00608/MPDO-22-12-17-2.tex`
 lines 1167–1170, in the single-block case: if `A` is injective and, for every positive

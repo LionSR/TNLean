@@ -20,9 +20,8 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+variable {α : Type*} {D : ℕ}
 
-omit [DecidableEq α] [Fintype α] in
 /-- If a non-repeating cyclic \((L+1)\)-window is represented by the matrix \(Y\),
 then fixing its first site to \(j\) represents the shifted length-\(L\) window by the
 matrix \(YA^j\). -/
@@ -40,7 +39,6 @@ theorem cyclicRestrictₗ_restrictFirst_groundSpaceMap [Finite α] {A : MPTensor
   rw [← cyclicRestrictₗ_restrictFirst hN hLN i τ ψ j, hY,
     restrictFirst_groundSpaceMap]
 
-omit [DecidableEq α] [Fintype α] in
 /-- If a cyclic \((L+1)\)-window is represented by the matrix \(Y\), then fixing
 its last site to \(j\) represents the initial length-\(L\) window by the matrix
 \(A^jY\). -/
@@ -57,7 +55,6 @@ theorem cyclicRestrictₗ_restrictLast_groundSpaceMap [Finite α] {A : MPTensor 
   have : Fintype α := Fintype.ofFinite α
   rw [← cyclicRestrictₗ_restrictLast hN i τ ψ j, hY, restrictLast_groundSpaceMap]
 
-omit [DecidableEq α] [Fintype α] in
 /-- Adjacent cyclic windows have compatible matrices on their common length-\(L\)
 overlap.
 
@@ -89,7 +86,6 @@ theorem adjacent_cyclicRestrictₗ_witness_overlap [Finite α]
       (A := A) hN (cyclicForwardSite i 1) τ₂ ψ hY₂ b
   exact hFirst.symm.trans (by rw [hτ]; exact hLast)
 
-omit [DecidableEq α] [Fintype α] in
 /-- Adjacent cyclic windows with the same outside configuration have compatible
 boundary matrices. -/
 theorem adjacent_cyclicRestrictₗ_witness_overlap_common_background [Finite α]
@@ -134,7 +130,6 @@ theorem adjacent_cyclicRestrictₗ_witness_overlap_common_background [Finite α]
     · rw [ite_eq_right hlast]
   rw [hleft, hright]
 
-omit [DecidableEq α] [Fintype α] in
 /-- A finite chain of adjacent matrix identities gives a single word-product
 identity. -/
 theorem boundary_witness_product_of_adjacent_overlaps
@@ -181,7 +176,6 @@ theorem boundary_witness_product_of_adjacent_overlaps
               Y (Fin.last (n + 1)) := by
                 simp [Ytail, btail, Matrix.mul_assoc]
 
-omit [DecidableEq α] [Fintype α] in
 /-- Iterating adjacent cyclic-window overlaps gives the corresponding
 word-product identity between the endpoint matrices. -/
 theorem adjacent_cyclicRestrictₗ_witness_product [Finite α]
@@ -222,7 +216,6 @@ theorem adjacent_cyclicRestrictₗ_witness_product [Finite α]
     (A := A) hInj hN hLN (cyclicForwardSite i₀ r.val)
     (τ (Fin.castSucc r)) (τ (Fin.succ r)) ψ hY₁ hY₂ (a r) (b r) hτr
 
-omit [DecidableEq α] [Fintype α] in
 /-- Iterating adjacent cyclic-window overlaps with a common outside
 configuration gives the corresponding word-product identity. -/
 theorem adjacent_cyclicRestrictₗ_witness_product_common_background [Finite α]
@@ -250,7 +243,6 @@ theorem adjacent_cyclicRestrictₗ_witness_product_common_background [Finite α]
   exact adjacent_cyclicRestrictₗ_witness_overlap_common_background
     (A := A) hInj hN hLN (cyclicForwardSite i₀ r.val) ρ ψ hY₁ hY₂
 
-omit [DecidableEq α] [Fintype α] in
 /-- Iterated adjacent cyclic-window transport with explicitly named endpoint
 words.
 

@@ -64,7 +64,7 @@ open Matrix
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] {D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-! ## Step (a): the repeated-block matrix identity -/
 
@@ -79,7 +79,6 @@ lemma nsmul_card_one_fin : (m • (1 : Fin m)) = 0 := by
   have h : (Fintype.card (Fin m)) • (1 : Fin m) = 0 := card_nsmul_eq_zero
   simpa using h
 
-omit [Fintype α] in
 /-- **Repeated-block matrix identity** (arXiv:1708.00029, Appendix A,
 step toward eq:resultprop, lines 1041--1056).
 

@@ -515,9 +515,8 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
+variable {α : Type*} {a b : ℕ}
 
-omit [DecidableEq α] [Fintype α] in
 private theorem cyclicTranslateCfg_cons_append (n : ℕ) (i : α)
     (τ : Fin (n + 1) → α) :
     cyclicTranslateCfg (1 : Fin (n + 2)) (Fin.cons i τ) =
@@ -550,7 +549,6 @@ private def uncleTracePair (X : Matrix (Fin (a + b)) (Fin (a + b)) ℂ) :
     Matrix (Fin (a + b)) (Fin (a + b)) ℂ →ₗ[ℂ] ℂ :=
   (Matrix.traceLinearMap (Fin (a + b)) ℂ ℂ).comp (LinearMap.mulRight ℂ X)
 
-omit [DecidableEq α] [Fintype α] in
 private theorem uncleBoundary_cyclic_pairing_of_word_pairing [Finite α]
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
@@ -580,7 +578,6 @@ private theorem uncleBoundary_cyclic_pairing_of_word_pairing [Finite α]
     LinearMap.ext_on_range hPert.span_eq_top (fun i ↦ hletter i N)
   exact congrArg (fun f ↦ f M) heq
 
-omit [DecidableEq α] [Fintype α] in
 /-- Scalar sector boundaries give exactly the two actual MPS vectors.
 Source: arXiv:1210.6613, Appendix closure proof, lines 1943–1984. -/
 theorem uncleBoundaryMap_scalar_blocks [Finite α]
@@ -597,7 +594,6 @@ theorem uncleBoundaryMap_scalar_blocks [Finite α]
   simp [Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal,
     Matrix.trace_smul, mpv, coeff, smul_eq_mul]
 
-omit [DecidableEq α] [Fintype α] in
 private theorem cyclicTranslateState_one_mpv [Finite α] (A : MPTensor α (Fin a)) (n : ℕ) :
     cyclicTranslateState (1 : Fin (n + 2)) (mpv A : NSiteSpace α (n + 2)) = mpv A := by
   classical
@@ -612,7 +608,6 @@ private theorem cyclicTranslateState_one_mpv [Finite α] (A : MPTensor α (Fin a
   simp only [Kraus.evalWord_append, Kraus.evalWord_cons, Kraus.evalWord_nil, mul_one]
   exact Matrix.trace_mul_comm _ _
 
-omit [DecidableEq α] [Fintype α] in
 /-- The source periodic closure is derived from full perturbation injectivity
 for every chain length at least two. Source: arXiv:1210.6613, Lemma "closure",
 lines 1117–1127 and Appendix closure proof, lines 1943–1984. -/

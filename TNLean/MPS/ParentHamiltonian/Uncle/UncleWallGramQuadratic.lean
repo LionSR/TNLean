@@ -55,6 +55,7 @@ noncomputable def uncleWallCorrelationLimitLinear
     simp only [RingHom.id_apply, uncleWallCorrelationLimit, uncleWallSeed_smul, map_smul]
     exact (uncleWallCorrelation_summable A B R hSpect).tsum_const_smul c
 
+omit [DecidableEq α] in
 @[simp] theorem uncleWallCorrelationLimitLinear_apply
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1)
@@ -91,6 +92,7 @@ noncomputable def uncleWallSlopeBilin
       Matrix.trace_smul, smul_eq_mul]
     ring
 
+omit [DecidableEq α] in
 /-- The bilinear contraction evaluates to the explicit finite trace
 pairing and the convergent correlation series;
 arXiv:1210.6613, proof of Lemma lowenergystates. -/
@@ -114,6 +116,7 @@ noncomputable def uncleWallSlopeQuadratic
     QuadraticForm ℝ (α → Matrix (Fin a) (Fin b) ℂ) :=
   LinearMap.BilinMap.toQuadraticMap (uncleWallSlopeBilin A B ρ hSpect)
 
+omit [DecidableEq α] in
 /-- Evaluating the real quadratic form gives exactly the real part of the
 mixed-series slope, not a replacement coefficient;
 arXiv:1210.6613, proof of Lemma lowenergystates. -/
@@ -123,12 +126,14 @@ theorem uncleWallSlopeQuadratic_apply
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1)
     (R : α → Matrix (Fin a) (Fin b) ℂ) :
     uncleWallSlopeQuadratic A B ρ hSpect R = (uncleWallNormSlope A B R ρ).re := by
+  classical
   rw [uncleWallSlopeQuadratic, LinearMap.BilinMap.toQuadraticMap_apply]
   rw [uncleWallSlopeBilin_apply]
   rw [uncleWallNormSlope, Complex.add_re, Complex.add_re, Complex.star_def, Complex.conj_re]
   simp only [uncleWallCrossWeight_apply, uncleWallCrossMap_apply, Matrix.mul_assoc]
   ring
 
+omit [DecidableEq α] in
 /-- The source normalized wall quadratic form is nonnegative at every wall;
 arXiv:1210.6613, norm coefficient in the proof of Lemma lowenergystates. -/
 theorem uncleWallSlopeQuadratic_nonneg
@@ -138,9 +143,11 @@ theorem uncleWallSlopeQuadratic_nonneg
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1)
     (R : α → Matrix (Fin a) (Fin b) ℂ) :
     0 ≤ uncleWallSlopeQuadratic A B ρ hSpect R := by
+  classical
   rw [uncleWallSlopeQuadratic_apply]
   exact (Complex.nonneg_iff.mp (uncleWallNormSlope_nonneg A B R ρ hρ hA hB hSpect)).1
 
+omit [DecidableEq α] in
 /-- The explicit annihilator wall makes the coefficient a nonzero
 quadratic form whenever the physical dimension exceeds the right-block
 matrix dimension. Source: arXiv:1210.6613, proof of Lemma lowenergystates. -/
@@ -149,6 +156,7 @@ theorem uncleWallSlopeQuadratic_ne_zero_of_bond_sq_lt [NeZero a] [NeZero b]
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef) (hd : b * b < Fintype.card α)
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
     uncleWallSlopeQuadratic A B ρ hSpect ≠ 0 := by
+  classical
   obtain ⟨R, _, _, hR⟩ := exists_uncleWallNormSlope_pos A B ρ hρ hd
   intro hzero
   have hq := congrArg
@@ -157,6 +165,7 @@ theorem uncleWallSlopeQuadratic_ne_zero_of_bond_sq_lt [NeZero a] [NeZero b]
   rw [uncleWallSlopeQuadratic_apply] at hq
   exact (ne_of_gt (Complex.pos_iff.mp hR).1) hq
 
+omit [DecidableEq α] in
 /-- The quadratic coefficient is not identically zero in the source
 full-perturbation setting with a faithful density;
 arXiv:1210.6613, proof of Lemma lowenergystates, nonzero quadratic coefficient. -/
@@ -168,6 +177,7 @@ theorem uncleWallSlopeQuadratic_ne_zero [NeZero a] [NeZero b]
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef)
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
     uncleWallSlopeQuadratic A B ρ hSpect ≠ 0 := by
+  classical
   obtain ⟨R, _, _, hR⟩ :=
     exists_uncleWallNormSlope_pos_of_injective_perturbation A B R₀ L₀ hPert ρ hρ
   intro hzero

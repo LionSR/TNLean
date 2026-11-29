@@ -38,6 +38,7 @@ noncomputable def positivePhysicalDeformation (Q : Matrix α α ℂ) (γ : unitI
     Matrix α α ℂ :=
   (γ : ℝ) • Q + (1 - (γ : ℝ)) • 1
 
+omit [Fintype α] in
 /-- Every member of the affine positive path is positive definite.
 Source: arXiv:1010.3732, lines 589--592. -/
 theorem positivePhysicalDeformation_posDef
@@ -50,22 +51,26 @@ theorem positivePhysicalDeformation_posDef
     ((Matrix.PosSemidef.one : (1 : Matrix α α ℂ).PosSemidef).smul
       (sub_nonneg.mpr γ.prop.2))
 
+omit [Fintype α] in
 /-- The affine physical path starts at the identity.
 Source: arXiv:1010.3732, lines 589--594. -/
 @[simp] theorem positivePhysicalDeformation_zero (Q : Matrix α α ℂ) :
     positivePhysicalDeformation Q 0 = 1 := by
   simp [positivePhysicalDeformation]
 
+omit [Fintype α] in
 /-- The affine physical path ends at the supplied positive factor.
 Source: arXiv:1010.3732, lines 589--594. -/
 @[simp] theorem positivePhysicalDeformation_one (Q : Matrix α α ℂ) :
     positivePhysicalDeformation Q 1 = Q := by
   simp [positivePhysicalDeformation]
 
+omit [Fintype α] in
 /-- The affine physical deformation is continuous.
 Source: arXiv:1010.3732, lines 589--594. -/
-theorem continuous_positivePhysicalDeformation (Q : Matrix α α ℂ) :
+theorem continuous_positivePhysicalDeformation [Finite α] (Q : Matrix α α ℂ) :
     Continuous (positivePhysicalDeformation Q) := by
+  have : Fintype α := Fintype.ofFinite α
   exact (continuous_subtype_val.smul continuous_const).add
     ((continuous_const.sub continuous_subtype_val).smul continuous_const)
 
@@ -113,6 +118,7 @@ theorem continuous_positivePhysicalDeformation_inv
   exact (continuousAt_matrix_inv _ hinv).comp
     (continuous_positivePhysicalDeformation Q).continuousAt
 
+omit [DecidableEq α] [Fintype α] in
 /-- Tensor powers of continuous physical maps vary continuously.
 Source: arXiv:1010.3732, the definition of \(\Lambda_\gamma\) at lines 615--617. -/
 theorem continuous_blockKron_family

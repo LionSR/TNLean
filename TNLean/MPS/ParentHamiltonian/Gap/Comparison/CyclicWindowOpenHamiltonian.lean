@@ -349,7 +349,8 @@ theorem toEuclideanLin_translationInvariant_term_conj_cyclicActiveBlock
     (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s).toLinearEquiv.toLinearMap.comp
         ((Matrix.toEuclideanLin
           ((ManyBody.Interaction.translationInvariant N h).term (cyclicForwardSite s q.val))).comp
-          (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s).symm.toLinearEquiv.toLinearMap) =
+          ((cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s).symm
+            |>.toLinearEquiv.toLinearMap)) =
       (ContinuousLinearMap.rightFiberwiseMap (S := (Fin (N - W) → α))
         (LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin
           ((ManyBody.Interaction.translationInvariant W h).term q)))).toLinearMap := by

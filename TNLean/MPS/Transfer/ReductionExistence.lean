@@ -44,9 +44,8 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] {D_A D_B : ℕ}
+variable {α : Type*} {D_A D_B : ℕ}
 
-omit [Fintype α] in
 private theorem exists_isReduction_of_block_isInjective_of_sameMPV₂Pos [Finite α]
     [NeZero D_A] (A : MPTensor α (Fin D_A)) (B : MPTensor α (Fin D_B))
     (hSame : SameMPV₂Pos B A) (p : ℕ) (hp : 0 < p)
@@ -186,7 +185,6 @@ private theorem exists_isReduction_of_block_isInjective_of_sameMPV₂Pos [Finite
   rw [hleft] at hopen
   exact mul_left_cancel₀ (pow_ne_zero _ hDA) hopen
 
-omit [Fintype α] in
 /-- An injective target with the same positive-length matrix product vectors as
 a possibly larger-bond source admits a rectangular reduction from the source.
 
@@ -202,7 +200,6 @@ theorem exists_isReduction_of_isInjective_of_sameMPV₂Pos [Finite α] [NeZero D
   exact (Kraus.isNBlkInjective_iff_isInjective_block A 1).mp
     (Kraus.isNBlkInjective_one_of_isInjective hA)
 
-omit [Fintype α] in
 /-- A normal target with the same positive-length matrix product vectors as a
 possibly larger-bond source admits a rectangular reduction from the source.
 Normality is used only to choose a positive injective blocking; the padded open
@@ -220,7 +217,6 @@ theorem exists_isReduction_of_isNormal_of_sameMPV₂Pos [Finite α] [NeZero D_A]
   apply exists_isReduction_of_block_isInjective_of_sameMPV₂Pos A B hSame p hp
   exact (Kraus.isNBlkInjective_iff_isInjective_block A p).mp hAp
 
-omit [Fintype α] in
 /-- Rescaling a proportionally equal source by the inverse scalar gives exact
 positive-length MPV equality. -/
 private theorem sameMPV₂Pos_inv_smul_of_mpv_eq_pow_mul
@@ -236,7 +232,6 @@ private theorem sameMPV₂Pos_inv_smul_of_mpv_eq_pow_mul
     _ = c⁻¹ ^ N * (c ^ N * mpv A σ) := by rw [hmpv N hN σ]
     _ = mpv A σ := by rw [← mul_assoc, ← mul_pow]; simp [hc]
 
-omit [Fintype α] in
 /-- An injective target and a source whose positive-length MPVs are `c ^ N`
 times the target MPVs admit a reduction to the target scaled by nonzero `c`.
 Only the arbitrary source is first rescaled by `c⁻¹`; the equality-case theorem
@@ -263,7 +258,6 @@ theorem exists_isReduction_smul_of_isInjective_of_mpv_eq_pow_mul [Finite α] [Ne
   refine ⟨V, W, ?_⟩
   simpa [smul_smul, hc] using hReduction.smul c
 
-omit [Fintype α] in
 /-- A normal target and a source whose positive-length MPVs are `c ^ N` times
 the target MPVs admit a reduction to the target scaled by nonzero `c`.
 Consequently, `IsReduction.evalWord_smul_target` gives exactly

@@ -19,11 +19,10 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-! ### Uniqueness theorems -/
 
-omit [DecidableEq α] [Fintype α] in
 /-- On a periodic chain, the injective parent-Hamiltonian ground space
 coincides with \(ℂ V^{(N)}(A)\) when the window size satisfies \(L ≥ 2\).
 
@@ -91,7 +90,6 @@ theorem chainGroundSpace_eq_mpvSubmodule [Finite α] {A : MPTensor α (Fin D)} [
     obtain ⟨c, rfl⟩ := hψ
     exact Submodule.smul_mem _ c (mpv_mem_chainGroundSpace A L N hN0 hLN)
 
-omit [DecidableEq α] [Fintype α] in
 /-- Reduced cyclic constraints give the two cyclic-window compatibility families
 at the boundary for an open-chain boundary matrix.
 

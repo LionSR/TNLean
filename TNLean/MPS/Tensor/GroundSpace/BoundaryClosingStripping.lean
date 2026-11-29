@@ -27,9 +27,8 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+variable {α : Type*} {D : ℕ}
 
-omit [DecidableEq α] [Fintype α] in
 /-- Auxiliary boundary-condition product from the left-word form of the
 second boundary-crossing coordinate comparison.
 
@@ -95,7 +94,6 @@ lemma closure_property_auxiliary_boundary_product_eq_of_mirror_left_word_product
   exact closure_property_auxiliary_boundary_product_eq_of_mirror_padded_products
     (A := A) hInj hL₀ hM YAt hYAt X μ hLast hMirrorPadded
 
-omit [DecidableEq α] [Fintype α] in
 /-- Auxiliary boundary-condition product from the left-multiplied coordinate
 form and the one-sided boundary equations of an open-chain representation.
 
@@ -158,7 +156,6 @@ theorem closure_property_auxiliary_boundary_product_eq_of_groundSpaceMap_left_wo
   exact closure_property_auxiliary_boundary_product_eq_of_mirror_left_word_products
     (A := A) hInj hL₀ hM YAt hYAt X μ hOneSided.1 hLeft
 
-omit [DecidableEq α] [Fintype α] in
 /-- Boundary restrictions from the left-multiplied boundary-crossing comparison.
 
 Let \(\psi=\Gamma_{M+1}(X)\), and let \(Y_i(\tau)\) represent the
@@ -224,7 +221,6 @@ theorem closure_property_boundary_restrictions_eq_of_groundSpaceMap_left_words [
   intro η j
   exact (hOneSided.1 η j).trans (hMirrorRight η j).symm
 
-omit [DecidableEq α] [Fintype α] in
 /-- Equality of the two cyclic restrictions used at the periodic boundary.
 
 Let \(\psi=\Gamma_{M+1}(X)\), and suppose each length-\((L_0+1)\) cyclic
@@ -304,7 +300,6 @@ theorem closure_property_boundary_restrictions_eq_of_groundSpaceMap [Finite α]
     (fun η => YAt ⟨M + 1 - L₀, by omega⟩ (mirrorMiddleBackground L₀ (M + 1) η μ))
     μ hComm hWrap hMirror
 
-omit [DecidableEq α] [Fintype α] in
 /-- Left-multiplied comparison of the two cyclic restriction coordinates from
 equality of the two restrictions at the periodic boundary.
 
@@ -358,7 +353,6 @@ lemma closure_property_wrapped_mirror_left_word_products_of_boundary_restriction
       (mirrorMiddleBackground L₀ (M + 1) η μ)) (hRestrict η) j
   rw [← hFirst]
 
-omit [DecidableEq α] [Fintype α] in
 /-- Left-multiplied comparison of the two cyclic restriction coordinates.
 
 For \(\psi=\Gamma_{M+1}(X)\), after fixing a boundary letter \(\eta\), a
@@ -414,7 +408,6 @@ theorem closure_property_wrapped_mirror_left_word_products_of_groundSpaceMap [Fi
   exact closure_property_wrapped_mirror_left_word_products_of_boundary_restrictions
     (A := A) hInj hL₀ (le_of_lt hM) YAt hYAt μ hRestrict
 
-omit [DecidableEq α] [Fintype α] in
 /-- Left-multiplied periodic-boundary comparison for an open-chain
 representation.
 
@@ -489,9 +482,8 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+variable {α : Type*} {D : ℕ}
 
-omit [DecidableEq α] [Fintype α] in
 /-- Auxiliary boundary-condition product equation needed for the
 periodic-boundary comparison.
 

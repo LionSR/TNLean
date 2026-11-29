@@ -27,8 +27,8 @@ simultaneous one-site span after blocking at a positive length
 \(L\) satisfying \(L+1\leq3\max(\sum_jD_j,1)^5\).
 Source: arXiv:1606.00608, lines 317--345; arXiv:1010.3732, lines 575--597. -/
 theorem exists_positive_block_wordTupleSpanTop_one_of_isNormalTensor
-    {d r : ℕ} {dim : Fin r → ℕ}
-    (A : (j : Fin r) → MPSTensor d (dim j))
+    {α : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ}
+    (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hNormal : ∀ j, IsNormalTensor (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A) :
     ∃ L : ℕ, 0 < L ∧ L + 1 ≤ 3 * (max (∑ j, dim j) 1) ^ 5 ∧
       WordTupleSpanTop (fun j => Kraus.block (A j) L) 1 := by

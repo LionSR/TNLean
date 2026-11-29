@@ -19,9 +19,8 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+variable {α : Type*} {D : ℕ}
 
-omit [DecidableEq α] [Fintype α] in
 /-- Equal cyclic restrictions give the same products after one fixed physical
 letter:
 \[
@@ -58,7 +57,6 @@ theorem cyclicRestrictₗ_first_products_eq_of_restriction_eq [Finite α]
       (A := A) hN hLN i τ₂ ψ hY₂ j
   exact hleft.symm.trans (hfirst.trans hright)
 
-omit [DecidableEq α] [Fintype α] in
 /-- For the boundary-crossing interval starting at the last site, any outside
 configuration with the same word on the sites outside the window gives the same
 restriction as the local coordinate configuration \(\tau^+_\eta(\mu)\) used here
@@ -103,7 +101,6 @@ theorem cyclicRestrictₗ_wrappedMiddleBackground_eq_of_complement_eq
     omega
   rwa [hsite] at hrho
 
-omit [DecidableEq α] [Fintype α] in
 /-- Matrix consequence at the last-site boundary-crossing support. If an
 outside configuration has the same word on the sites outside the window as
 \(\tau^+_\eta(\mu)\), then
@@ -135,7 +132,6 @@ theorem wrappedMiddleBackground_first_products_eq_of_complement_eq [Finite α]
     (cyclicRestrictₗ_wrappedMiddleBackground_eq_of_complement_eq
       hL₀ hM η μ ρ hρ)
 
-omit [DecidableEq α] [Fintype α] in
 /-- Boundary-restriction matrix uniqueness at the last-site boundary-crossing support.
 
 If an outside configuration has the same word on the sites outside the window
@@ -165,7 +161,6 @@ theorem wrappedMiddleBackground_witness_eq_of_complement_eq [Finite α]
       (wrappedMiddleBackground_first_products_eq_of_complement_eq
         (A := A) hInj hL₀ hM η μ ρ hρ hYρ hYτ)
 
-omit [DecidableEq α] [Fintype α] in
 /-- For the second boundary-crossing interval, any outside configuration with
 the same word on the sites outside the window gives the same restriction as the
 local coordinate configuration \(\tau^-_\eta(\mu)\) used here for a coordinate
@@ -214,7 +209,6 @@ theorem cyclicRestrictₗ_mirrorMiddleBackground_eq_of_complement_eq
     omega
   rwa [hsite] at hrho
 
-omit [DecidableEq α] [Fintype α] in
 /-- Matrix consequence at the second boundary-crossing support. If an
 outside configuration has the same word on the sites outside the window as
 \(\tau^-_\eta(\mu)\), then
@@ -246,7 +240,6 @@ theorem mirrorMiddleBackground_first_products_eq_of_complement_eq [Finite α]
     (cyclicRestrictₗ_mirrorMiddleBackground_eq_of_complement_eq
       hL₀ hM η μ ρ hρ)
 
-omit [DecidableEq α] [Fintype α] in
 /-- Boundary-restriction matrix uniqueness at the second boundary-crossing support.
 
 If an outside configuration has the same word on the sites outside the window

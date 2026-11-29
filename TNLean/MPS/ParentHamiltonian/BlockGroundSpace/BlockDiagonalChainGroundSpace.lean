@@ -38,9 +38,8 @@ cyclic-local part of PGVWC07, Theorem 12, before the periodic-boundary
 comparison.
 -/
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+variable {α : Type*} {D : ℕ}
 
-omit [DecidableEq α] [Fintype α] in
 /-- Periodic local constraints land in a propagated sequence of subspaces.
 
 If \(G_L(A)\subseteq S_L\) and the subspaces \(S_m\) satisfy

@@ -141,9 +141,8 @@ from the block-injectivity hypothesis of Cirac--Perez-Garcia--Schuch--Verstraete
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {α : Type*}
 
-omit [DecidableEq α] [Fintype α] in
 /-- Distinct blocks whose word tuples span the product algebra cannot be
 gauge-phase equivalent. Their periodic vectors belong to disjoint local ground
 spaces and are nonzero because the boundary maps are injective.

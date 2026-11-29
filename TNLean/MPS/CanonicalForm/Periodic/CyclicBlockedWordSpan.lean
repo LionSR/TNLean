@@ -26,7 +26,7 @@ arXiv:cond-mat/9410110, equations (3.10)--(3.11) and Section 6.
 
 open scoped Matrix BigOperators
 namespace MPSTensor
-variable {α : Type*} [Fintype α] {D r : ℕ} {dim : Fin r → ℕ}
+variable {α : Type*} {D r : ℕ} {dim : Fin r → ℕ}
 
 /-- Embed a tuple of sector matrices into the ambient virtual matrix algebra.
 Source: arXiv:1708.00029, Lemma bdcf. -/
@@ -40,7 +40,6 @@ noncomputable def sectorMatrixEmbedding
   map_smul' c M := by
     simp [Matrix.mul_smul, Matrix.smul_mul, Finset.smul_sum]
 
-omit [Fintype α] in
 /-- An isometric resolution and letter intertwiners map each simultaneous word
 to the corresponding ambient word. Source: arXiv:1708.00029, Lemma bdcf. -/
 theorem sectorMatrixEmbedding_wordTuple
@@ -53,7 +52,6 @@ theorem sectorMatrixEmbedding_wordTuple
   change (∑ j, V j * Kraus.evalWord (B j) (List.ofFn σ) * (V j)ᴴ) = _
   have hW (j : Fin r) := Kraus.evalWord_intertwine C (B j) (V j) (hInt j) (List.ofFn σ)
   simp only [← hW, Matrix.mul_assoc, ← Finset.mul_sum, hSum, Matrix.mul_one]
-omit [Fintype α] in
 /-- Full simultaneous sector spanning contains the entire embedded matrix algebra
 in the ambient word span. Source: arXiv:1708.00029, Lemma bdcf. -/
 theorem sectorMatrixEmbedding_range_le_wordSpan [Finite α]
@@ -89,7 +87,6 @@ theorem sectorMatrixEmbedding_compress_eq
   change (∑ j, V j * ((V j)ᴴ * X * V j) * (V j)ᴴ) = X
   simp only [hTerm, ← Finset.mul_sum, hSum, Matrix.mul_one]
 
-omit [Fintype α] in
 /-- Every matrix commuting with the sector support projections belongs to the
 ambient word span under simultaneous sector spanning.
 Source: arXiv:1708.00029, Lemma bdcf; Nachtergaele,
@@ -108,7 +105,6 @@ theorem mem_wordSpan_of_sector_wordTupleSpanTop [Finite α]
   exact sectorMatrixEmbedding_range_le_wordSpan C B V hSum hInt hSpan
       ⟨_, sectorMatrixEmbedding_compress_eq V hV hSum X hComm⟩
 
-omit [Fintype α] in
 /-- Simultaneous spanning of the cyclic blocked sectors gives exact original
 word spanning of the degree-zero cyclic corners at a multiple of the period.
 The supports may be assigned arbitrary cyclic labels.

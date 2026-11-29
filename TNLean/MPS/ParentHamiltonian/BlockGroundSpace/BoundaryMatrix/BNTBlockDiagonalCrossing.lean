@@ -160,8 +160,8 @@ then the restriction is the local vector \(\Gamma_L^{A_j}(E)\).
 
 This is the matrix form of the boundary-crossing comparison in
 arXiv:quant-ph/0608197, Theorem 12, proof lines 1436--1456. -/
-theorem blockDiagonal_boundary_cyclicRestrict_component_mem_groundSpace_of_crossing_matrix [Finite α]
-    {r : ℕ} {dim : Fin r → ℕ}
+theorem blockDiagonal_boundary_cyclicRestrict_component_mem_groundSpace_of_crossing_matrix
+    [Finite α] {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
@@ -239,8 +239,8 @@ is incorporated into the boundary matrix
 This is the equation form of the boundary-crossing reduction used after the
 blockwise comparison in arXiv:quant-ph/0608197, Theorem 12, proof lines
 1454--1456. -/
-theorem blockDiagonal_boundary_cyclicRestrict_component_mem_groundSpace_of_boundary_identity [Finite α]
-    {r : ℕ} {dim : Fin r → ℕ}
+theorem blockDiagonal_boundary_cyclicRestrict_component_mem_groundSpace_of_boundary_identity
+    [Finite α] {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
@@ -330,8 +330,8 @@ If those complementary word products span the full matrix algebra in each
 block, then the word-span stripping theorem gives a right boundary-matrix
 identity, and the preceding theorem gives the
 periodic-boundary constraint. -/
-theorem blockDiagonal_boundary_component_chainGroundSpace_of_complementary_word_identities [Finite α]
-    {r : ℕ} {dim : Fin r → ℕ}
+theorem blockDiagonal_boundary_component_chainGroundSpace_of_complementary_word_identities
+    [Finite α] {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)

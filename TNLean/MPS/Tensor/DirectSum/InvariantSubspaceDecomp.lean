@@ -86,9 +86,8 @@ open scoped Matrix
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] {D : ℕ}
+variable {α : Type*} {D : ℕ}
 
-omit [Fintype α] in
 /-- If the lower-left blocks vanish with respect to a projection `P`, then dropping the
 off-diagonal blocks does not change the MPV family. -/
 theorem sameMPV_diagPart_of_lowerZero [Finite α]
@@ -293,11 +292,10 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] {D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-! ## Two-block MPV evaluation -/
 
-omit [Fintype α] in
 /-- The MPV of a two-block tensor is the sum of the MPVs of its two blocks. -/
 lemma mpv_twoBlockTensor_eq {n m N : ℕ}
     (A₁ : MPTensor α (Fin n)) (A₂ : MPTensor α (Fin m)) (σ : Fin N → α) :
@@ -347,7 +345,6 @@ lemma mpv_twoBlockTensor_eq {n m N : ℕ}
 ### Spectral splitting and block extraction
 -/
 
-omit [Fintype α] in
 /-- Common spectral and block construction underlying the general and strict
 invariant-subspace decompositions. The trace identity records the first block's
 rank and lets the strict theorem derive both positivity bounds as corollaries. -/
@@ -552,7 +549,6 @@ private theorem exists_twoBlock_decomp_of_lowerZero_aux [Finite α]
 
 /-! ### General decomposition theorem -/
 
-omit [Fintype α] in
 /-- Canonical-form reduction step (Wolf/Cirac/Verstraete):
 
 If `A` admits an invariant orthogonal projection `P` (i.e. `(1-P) * A i * P = 0` for all `i`),
@@ -591,7 +587,6 @@ References:
   invariant-subspace step in the "canonical forms" reduction.
 -/
 
-omit [Fintype α] in
 /-- **Strict dimension decrease** for the invariant-projection splitting step.
 
 If `A` admits an invariant orthogonal projection `P` with `P ≠ 0` and `P ≠ 1`, then

@@ -53,6 +53,7 @@ private theorem wallFamily_borelSpace [Finite α] (a b : ℕ) :
   let : BorelSpace (Matrix (Fin a) (Fin b) ℂ) := Pi.borelSpace
   exact Pi.borelSpace
 
+omit [DecidableEq α] in
 /-- The zero set of the source quadratic coefficient is its real
 linear radical. This is derived from nonnegative finite Gram
 weights, not assumed as a genericity premise; arXiv:1210.6613,
@@ -64,9 +65,12 @@ theorem uncleWallSlopeQuadratic_mem_radical_iff
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1)
     (R : α → Matrix (Fin a) (Fin b) ℂ) :
     R ∈ (uncleWallSlopeQuadratic A B ρ hSpect).radical ↔
-      uncleWallSlopeQuadratic A B ρ hSpect R = 0 :=
-  QuadraticForm.mem_radical_iff_of_nonneg _ (uncleWallSlopeQuadratic_nonneg A B ρ hρ hA hB hSpect) R
+      uncleWallSlopeQuadratic A B ρ hSpect R = 0 := by
+  classical
+  exact QuadraticForm.mem_radical_iff_of_nonneg _
+    (uncleWallSlopeQuadratic_nonneg A B ρ hρ hA hB hSpect) R
 
+omit [DecidableEq α] in
 /-- The exceptional subspace of zero wall coefficients is proper in
 the source full-perturbation setting; arXiv:1210.6613, proof of Lemma
 lowenergystates, nonzero quadratic coefficient. -/
@@ -77,9 +81,10 @@ theorem uncleWallSlopeQuadratic_radical_ne_top [NeZero a] [NeZero b]
     (hPert : Kraus.IsInjective (uncleBoundaryLetter A B R₀ L₀))
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef)
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
-    (uncleWallSlopeQuadratic A B ρ hSpect).radical ≠ ⊤ :=
-  QuadraticForm.radical_ne_top_of_ne_zero _
-    (uncleWallSlopeQuadratic_ne_zero A B R₀ L₀ hPert ρ hρ hSpect)
+    (uncleWallSlopeQuadratic A B ρ hSpect).radical ≠ ⊤ := by
+  classical
+  exact QuadraticForm.radical_ne_top_of_ne_zero _
+      (uncleWallSlopeQuadratic_ne_zero A B R₀ L₀ hPert ρ hρ hSpect)
 
 private theorem wallQuadratic_positive_set_eq_compl_radical {V : Type*}
     [AddCommGroup V] [Module ℝ V] (Q : QuadraticForm ℝ V) (hQ : ∀ x, 0 ≤ Q x) :
@@ -89,6 +94,7 @@ private theorem wallQuadratic_positive_set_eq_compl_radical {V : Type*}
   rw [QuadraticForm.mem_radical_iff_of_nonneg Q hQ x]
   exact ⟨ne_of_gt, fun hx ↦ lt_of_le_of_ne (hQ x) (Ne.symm hx)⟩
 
+omit [DecidableEq α] in
 /-- Positive wall slopes form an open dense set under the source
 canonical normalizations and full perturbation span. This assertion
 concerns the coefficient itself, not the full two-wall trial norm;
@@ -103,6 +109,7 @@ theorem uncleWallSlopeQuadratic_positive_open_dense [NeZero a] [NeZero b]
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
     IsOpen {R | 0 < uncleWallSlopeQuadratic A B ρ hSpect R} ∧
       Dense {R | 0 < uncleWallSlopeQuadratic A B ρ hSpect R} := by
+  classical
   let S := (uncleWallSlopeQuadratic A B ρ hSpect).radical
   have hproper : S ≠ ⊤ :=
     uncleWallSlopeQuadratic_radical_ne_top A B R₀ L₀ hPert ρ hρ hSpect
@@ -113,6 +120,7 @@ theorem uncleWallSlopeQuadratic_positive_open_dense [NeZero a] [NeZero b]
   by_contra h
   exact hproper (S.eq_top_of_nonempty_interior' (Set.nonempty_iff_ne_empty.mpr h))
 
+omit [DecidableEq α] in
 /-- The zero wall coefficient has zero additive Haar measure;
 arXiv:1210.6613, proof of Lemma lowenergystates. The exceptional set is
 the derived proper linear radical of its nonnegative quadratic form. -/
@@ -126,6 +134,7 @@ theorem uncleWallSlopeQuadratic_zero_measure [NeZero a] [NeZero b]
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1)
     (μ : Measure (α → Matrix (Fin a) (Fin b) ℂ)) [hμ : Measure.IsAddHaarMeasure μ] :
     μ {R | uncleWallSlopeQuadratic A B ρ hSpect R = 0} = 0 := by
+  classical
   let : SecondCountableTopology (α → Matrix (Fin a) (Fin b) ℂ) :=
     wallFamily_secondCountableTopology a b
   let hBorel : BorelSpace (α → Matrix (Fin a) (Fin b) ℂ) :=

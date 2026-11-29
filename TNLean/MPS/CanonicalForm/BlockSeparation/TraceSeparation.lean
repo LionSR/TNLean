@@ -688,9 +688,8 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α]
+variable {α : Type*}
 
-omit [Fintype α] in
 /-- Pair trace separation at original length `N * p` gives pair trace
 separation at blocked length `N`.
 

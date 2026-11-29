@@ -18,9 +18,8 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+variable {α : Type*} {D : ℕ}
 
-omit [DecidableEq α] [Fintype α] in
 /-- Pointwise complement reduction for a boundary-crossing product equation.
 
 The auxiliary boundary conditions may depend on the fixed physical letter and
@@ -88,7 +87,6 @@ theorem boundary_closing_product_eq_of_pointwise_compatible_boundary_assignments
           Kraus.evalWord A (List.ofFn σ) := by
             rw [hmirror]
 
-omit [DecidableEq α] [Fintype α] in
 /-- Complement reduction for a boundary-crossing product equation.
 
 Suppose two auxiliary boundary conditions have the same complementary words as
@@ -136,7 +134,6 @@ theorem boundary_closing_product_eq_of_compatible_backgrounds [Finite α]
     (by intro _ _ k; exact hρMinus k)
     (by intro j σ; exact htransport j σ)
 
-omit [DecidableEq α] [Fintype α] in
 /-- The two one-sided equations obtained from the boundary-crossing cyclic
 windows.
 
@@ -186,7 +183,6 @@ theorem closure_property_wrapped_mirror_compatibilities_of_groundSpaceMap [Finit
         simpa [groundSpaceMap_apply, cyclicRestrictₗ_apply, hψX]
           using congr_fun (hYAt ⟨M + 1 - L₀, by omega⟩ τ) σ_w)
 
-omit [DecidableEq α] [Fintype α] in
 /-- One-sided boundary equations with the shared complementary word \(\mu\).
 
 For the two displayed boundary conditions, the one-sided equations become
@@ -232,7 +228,6 @@ lemma closure_property_boundary_one_sided_products_of_groundSpaceMap [Finite α]
     rw [hcomp] at h
     simpa using h
 
-omit [DecidableEq α] [Fintype α] in
 /-- Product form of the boundary-crossing restrictions when closing the periodic boundary.
 
 For the \(L_0-1\) adjacent restrictions from \(M+1-L_0\) to \(M\), the two
@@ -296,7 +291,6 @@ theorem boundary_closing_endpoint_word_products_common_background [Finite α]
       rw [hsum, Nat.add_mod_left, Nat.mod_eq_of_lt (by omega)]
     rw [hsite]
 
-omit [DecidableEq α] [Fintype α] in
 /-- Product equation obtained by moving through the \(L_0-1\) boundary-crossing
 windows from \(M+1-L_0\) to \(M\).
 
@@ -351,7 +345,6 @@ theorem closure_property_boundary_condition_product_of_window_witnesses [Finite 
     rw [hsum, Nat.mod_eq_of_lt (by omega)]
   simpa [Y, hstart, hend] using hprod
 
-omit [DecidableEq α] [Fintype α] in
 /-- Product equation obtained by moving from the last site through the periodic
 boundary to the second boundary-crossing support.
 
@@ -426,7 +419,6 @@ lemma closure_property_boundary_condition_long_product_of_window_witnesses [Fini
       rw [hsum, Nat.add_mod_left]
     rw [hsite]
 
-omit [DecidableEq α] [Fintype α] in
 /-- Equal boundary-crossing restrictions determine the first-letter boundary
 products.
 
@@ -499,7 +491,6 @@ lemma closure_property_boundary_first_products_of_restrictions [Finite α]
       (mirrorMiddleBackground L₀ (M + 1) η μ) ψ j] at hvec
   exact hleft.symm.trans (hvec.trans hright)
 
-omit [DecidableEq α] [Fintype α] in
 /-- Right-products determine the two boundary-crossing restrictions.
 
 Suppose the two boundary-crossing restrictions of length \(L_0+1\) are
@@ -565,7 +556,6 @@ lemma closure_property_boundary_restriction_eq_of_first_products [Finite α]
     hMinus j
   exact hleft.trans ((congrArg (fun Y => groundSpaceMap A L₀ Y) (hProd j)).trans hright.symm)
 
-omit [DecidableEq α] [Fintype α] in
 /-- Boundary-crossing restrictions from first-letter product equations.
 
 If the two length-\((L_0+1)\) restrictions are represented by witnesses
@@ -606,7 +596,6 @@ lemma closure_property_boundary_restrictions_eq_of_first_products [Finite α]
       (mirrorMiddleBackground L₀ (M + 1) η μ))
     (hProd η)
 
-omit [DecidableEq α] [Fintype α] in
 /-- Auxiliary boundary-condition product obtained from equality of the two
 boundary-crossing restrictions.
 
@@ -683,7 +672,6 @@ lemma closure_property_auxiliary_boundary_product_eq_of_closing_restrictions [Fi
     simpa [ρPlus, ρMinus] using
       congrArg (fun Y => Y * Kraus.evalWord A (List.ofFn σ)) hfirst
 
-omit [DecidableEq α] [Fintype α] in
 /-- Auxiliary boundary-condition product obtained from right-products for the
 two boundary-crossing restrictions.
 
@@ -735,7 +723,6 @@ lemma closure_property_auxiliary_boundary_product_eq_of_right_products [Finite �
     (closure_property_boundary_restrictions_eq_of_first_products
       (A := A) hL₀ hM YAt hYAt μ hProd)
 
-omit [DecidableEq α] [Fintype α] in
 /-- Cancellation form of the second boundary-crossing coordinate comparison.
 
 If the difference
@@ -781,7 +768,6 @@ lemma closure_property_mirror_right_product_eq_of_right_word_products [Finite α
       (A := A) (L₀ := L₀) (k := L₀) (q := 1) hInj (by omega) (by omega) hzero
   exact sub_eq_zero.mp hsub
 
-omit [DecidableEq α] [Fintype α] in
 /-- Auxiliary boundary-condition product obtained from the second
 boundary-crossing coordinate comparison after multiplication by length-\(L_0\)
 words.

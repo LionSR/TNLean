@@ -45,7 +45,7 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] {D m : ℕ}
+variable {α : Type*} {D m : ℕ}
 
 /-- The **global gauge** of arXiv:1708.00029, eq:result.
 
@@ -73,7 +73,6 @@ theorem globalGauge_eq_sum [NeZero m]
         Finset.sum_congr rfl (fun u _ => hterm u)
     _ = ∑ v : Fin m, U v := Equiv.sum_comp (Equiv.addRight q) U
 
-omit [Fintype α] in
 /-- **Global-gauge construction** (arXiv:1708.00029, Appendix A, eq:result).
 
 Suppose:
@@ -220,7 +219,6 @@ theorem exists_unitary_globalGauge [NeZero m]
     exact Equiv.sum_comp (Equiv.addRight q)
       (fun v => U v * (Q v * B i * Q (v + 1)) * (U (v + 1))ᴴ)
 
-omit [Fintype α] in
 /-- A unitary global gauge in particular gives the invertible gauge recorded by
 `RepeatedBlocks`. -/
 theorem repeatedBlocks_of_globalGauge [Finite α] [NeZero m]

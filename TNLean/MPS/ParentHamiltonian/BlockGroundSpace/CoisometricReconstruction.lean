@@ -34,9 +34,8 @@ open scoped Matrix
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] {s d n : ℕ}
+variable {α : Type*} {s d n : ℕ}
 
-omit [Fintype α] in
 /-- A positive-length local MPS space is invariant under an exact rectangular
 coisometric reconstruction.
 

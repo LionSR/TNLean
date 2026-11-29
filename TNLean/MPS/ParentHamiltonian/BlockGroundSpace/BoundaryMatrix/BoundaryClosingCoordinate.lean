@@ -16,9 +16,8 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+variable {α : Type*} {D : ℕ}
 
-omit [DecidableEq α] [Fintype α] in
 /-- The first-product equation for the boundary-crossing window beginning at
 \(M\) remains true after right
 multiplication by any length-\(L_0\) word:
@@ -51,7 +50,6 @@ theorem wrappedMiddleBackground_first_products_eq_of_complement_eq_right_word [F
     (wrappedMiddleBackground_first_products_eq_of_complement_eq
       (A := A) hInj hL₀ hM η μ ρ hρ hYρ hYτ j)
 
-omit [DecidableEq α] [Fintype α] in
 /-- The first-product equation for the second boundary-crossing window remains
 true after right multiplication by any length-\(L_0\) word:
 \[
@@ -83,7 +81,6 @@ theorem mirrorMiddleBackground_first_products_eq_of_complement_eq_right_word [Fi
     (mirrorMiddleBackground_first_products_eq_of_complement_eq
       (A := A) hInj hL₀ hM η μ ρ hρ hYρ hYτ j)
 
-omit [DecidableEq α] [Fintype α] in
 /-- The fixed-boundary-condition product equation remains true after right
 multiplication by an arbitrary matrix:
 \[
@@ -112,7 +109,6 @@ theorem closure_property_boundary_condition_product_of_window_witnesses_mul_righ
     (closure_property_boundary_condition_product_of_window_witnesses
       (A := A) hInj hL₀ hM YAt hYAt ρ)
 
-omit [DecidableEq α] [Fintype α] in
 /-- Adjacent-window transport followed by the one-sided equation at the window
 beginning at \(M\).
 

@@ -24,14 +24,13 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
+variable {α : Type*} {a b : ℕ}
 
 private noncomputable def uncleTraceRight
     (X : Matrix (Fin (a + b)) (Fin (a + b)) ℂ) :
     Matrix (Fin (a + b)) (Fin (a + b)) ℂ →ₗ[ℂ] ℂ :=
   (Matrix.traceLinearMap (Fin (a + b)) ℂ ℂ).comp (LinearMap.mulRight ℂ X)
 
-omit [DecidableEq α] [Fintype α] in
 /-- Fixing the final site preserves the source boundary-space constraint. -/
 theorem restrictLast_mem_uncleBoundarySpace [Finite α]
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
@@ -56,7 +55,6 @@ theorem restrictLast_mem_uncleBoundarySpace [Finite α]
   rw [uncleBoundaryWord_ofFn_snoc]
   exact (Matrix.trace_mul_comm _ _).trans (hY (uncleBoundaryWord A B R L (List.ofFn σ))).symm
 
-omit [DecidableEq α] [Fintype α] in
 /-- Fixing the initial site preserves the source boundary-space constraint. -/
 theorem restrictFirst_mem_uncleBoundarySpace [Finite α]
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
@@ -81,7 +79,6 @@ theorem restrictFirst_mem_uncleBoundarySpace [Finite α]
   rw [uncleBoundaryWord_ofFn_cons]
   exact (Matrix.trace_mul_comm _ _).trans (hY (uncleBoundaryWord A B R L (List.ofFn σ))).symm
 
-omit [DecidableEq α] [Fintype α] in
 /-- Two overlapping source boundary descriptions reconstruct one boundary
 matrix on the larger chain. This proves the reverse intersection inclusion
 from full perturbation injectivity, with no supplied reconstruction premise.
@@ -156,7 +153,6 @@ theorem mem_uncleBoundarySpace_of_overlap [Finite α]
       have hx := congrFun (hX k) w
       simpa only [uncleBoundaryMap_apply, restrictLast_apply, hσ] using hx
 
-omit [DecidableEq α] [Fintype α] in
 /-- The source intersection equality holds for window length at least two.
 The Appendix starts at two, so the overlapping middle length is positive.
 Source: arXiv:1210.6613, Lemma intersection and Appendix lines 1768–1940. -/

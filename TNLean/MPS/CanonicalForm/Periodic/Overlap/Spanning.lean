@@ -18,9 +18,8 @@ No periodicity or normalization assumption is needed for this clause.
 open scoped BigOperators
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α]
+variable {α : Type*}
 
-omit [Fintype α] in
 /-- The state of an assembled tensor belongs to the span of its nonzero
 basis-block states at every length.
 
