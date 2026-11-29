@@ -65,6 +65,8 @@ private theorem iInf_comap_iSup_of_linearEquiv [Finite ι]
 end Submodule
 namespace MPSTensor
 
+variable {α : Type*}
+
 private noncomputable def firstRestrictionEquiv (n : ℕ) :
     NSiteSpace α (n + 1) ≃ₗ[ℂ] (α → NSiteSpace α n) where
   toFun ψ := fun a => restrictFirst ψ a
@@ -91,7 +93,7 @@ private noncomputable def lastRestrictionEquiv (n : ℕ) :
   map_add' ψ φ := rfl
   map_smul' c ψ := rfl
 
-variable {α : Type*} {n : ℕ} {ι : Type*}
+variable {n : ℕ} {ι : Type*}
 
 /-- Adjoining the first and last physical indices preserves independence
 of the middle support spaces. No tensor representation is needed.
