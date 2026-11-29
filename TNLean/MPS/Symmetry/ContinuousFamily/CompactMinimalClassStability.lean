@@ -180,7 +180,7 @@ private theorem eventually_cohomologousTo_of_tendsto_unital_periodic_lines_fin
     (hSpan : ∀ᶠ N in atTop,
       Submodule.span ℂ {(mpv A : (Fin N → Fin d) → ℂ)} =
         Submodule.span ℂ {(mpv b : (Fin N → Fin d) → ℂ)})
-    (U : G →* Matrix.unitaryGroup Fin d ℂ)
+    (U : G →* Matrix.unitaryGroup (Fin d) ℂ)
     (ω : ℕ → ScalarCocycle G) (ω₀ : ScalarCocycle G)
     (ρ : ∀ n, ProjectiveRepresentation (D := k) (ω n))
     (ρ₀ : ProjectiveRepresentation (D := D) ω₀)

@@ -121,15 +121,15 @@ theorem SectorDecomposition.exists_phase_match_of_isCPSVBasisOfNormalTensors
   let : Fintype {j : Fin P.basisCount // j ∉ T} := Subtype.fintype (fun j => j ∉ T)
   let C :
       (x : Sum {j : Fin P.basisCount // j ∈ T} (Fin g)) →
-        MPSTensor d
+        MPTensor α (Fin
           (Sum.elim
             (fun j : {j : Fin P.basisCount // j ∈ T} => P.basisDim j.1)
-            dimB x) :=
+            dimB x)) :=
     Sum.rec
-      (motive := fun x => MPSTensor d
+      (motive := fun x => MPTensor α (Fin
         (Sum.elim
           (fun j : {j : Fin P.basisCount // j ∈ T} => P.basisDim j.1)
-          dimB x))
+          dimB x)))
       (fun j => P.basis j.1) B
   have hSelf : ∀ x,
       Tendsto (fun N => mpvOverlap (α := α) (C x) (C x) N) atTop

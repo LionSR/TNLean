@@ -30,19 +30,19 @@ namespace MPSTensor
 /-- The tensor-power on-site unitary representation in the blocked physical
 coordinates. Source context: arXiv:1606.00608, lines 318–344. -/
 noncomputable def blockUnitaryPhysicalAction
-    {G : Type*} [Monoid G] {d : ℕ}
-    (U : G →* Matrix.unitaryGroup (Fin d) ℂ) (L : ℕ) :
-    G →* Matrix.unitaryGroup (Fin L → Fin d) ℂ where
+    {G : Type*} [Monoid G] {α : Type*} [Fintype α] [DecidableEq α]
+    (U : G →* Matrix.unitaryGroup α ℂ) (L : ℕ) :
+    G →* Matrix.unitaryGroup (Fin L → α) ℂ where
   toFun g := ⟨blockKron L (U g), Matrix.mem_unitaryGroup_iff.mpr
     (blockKron_mul_conjTranspose L _ (Matrix.mem_unitaryGroup_iff.mp (U g).property))⟩
   map_one' := by
     apply Subtype.ext
-    change blockKron L (U 1 : Matrix (Fin d) (Fin d) ℂ) = 1
+    change blockKron L (U 1 : Matrix α α ℂ) = 1
     rw [map_one]
     exact blockKron_one L
   map_mul' g h := by
     apply Subtype.ext
-    change blockKron L (U (g * h) : Matrix (Fin d) (Fin d) ℂ) =
+    change blockKron L (U (g * h) : Matrix α α ℂ) =
       blockKron L (U g) * blockKron L (U h)
     rw [map_mul]
     exact blockKron_mul L _ _
@@ -51,8 +51,8 @@ noncomputable def blockUnitaryPhysicalAction
 symmetry with exactly the same factor system. Source context:
 arXiv:1010.3732, Appendix C, lines 2653–2717. -/
 theorem rotatePhysical_block_of_unitary_virtual_covariance
-    {G : Type} [Group G] {d D : ℕ} (A : MPSTensor d D)
-    (U : G →* Matrix.unitaryGroup (Fin d) ℂ) {ω : ScalarCocycle G}
+    {G : Type} [Group G] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    (A : MPTensor α (Fin D)) (U : G →* Matrix.unitaryGroup α ℂ) {ω : ScalarCocycle G}
     (ρ : ProjectiveRepresentation (D := D) ω)
     (hρ : ∀ g, (ρ.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
     (hCov : ∀ g, rotatePhysical (U g) A = fun i =>
@@ -64,7 +64,7 @@ theorem rotatePhysical_block_of_unitary_virtual_covariance
   intro g
   funext i
   have h := twistedTensor_block_eq_gauge
-    (U := (Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U) (g := g) (R := ρ.X g⁻¹)
+    (U := (Matrix.unitaryGroup α ℂ).subtype.comp U) (g := g) (R := ρ.X g⁻¹)
     (fun i => by
       rw [Matrix.coe_gl_inv_eq_conjTranspose_of_mem_unitaryGroup _ (hρ g⁻¹)]
       exact congrFun (hCov g) i) L i

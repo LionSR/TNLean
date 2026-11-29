@@ -245,11 +245,12 @@ theorem even_finrank_eigenspace_of_anticommuting_gauges
 /-- A virtual gauge of an on-site symmetry is also a virtual gauge of the
 Kronecker-power symmetry of the blocked tensor: if the `g`-twist of `A` is
 `R Aⁱ R⁻¹`, then the `g`-twist of `Kraus.block A L` is `R (Kraus.block A L)ᴵ R⁻¹`. -/
-theorem twistedTensor_block_eq_gauge {G : Type*} [Monoid G] {A : MPSTensor d D}
-    {U : G →* Matrix (Fin d) (Fin d) ℂ} {g : G} {R : GL (Fin D) ℂ}
+theorem twistedTensor_block_eq_gauge {G : Type*} [Monoid G] {α : Type*} [Fintype α]
+    [DecidableEq α] {A : MPTensor α (Fin D)}
+    {U : G →* Matrix α α ℂ} {g : G} {R : GL (Fin D) ℂ}
     (hR : ∀ i, twistedTensor A U g i =
       (R : Matrix (Fin D) (Fin D) ℂ) * A i * ((R⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))
-    (L : ℕ) (I : Fin L → Fin d) :
+    (L : ℕ) (I : Fin L → α) :
     twistedTensor (Kraus.block A L) (blockKronAction L U) g I =
       (R : Matrix (Fin D) (Fin D) ℂ) * Kraus.block A L I *
         ((R⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) := by
