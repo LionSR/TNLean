@@ -54,6 +54,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ}
 
+omit [DecidableEq α] in
 /-- In the trace-preserving normalization, the boundary compatibility relation
 \(A_b C_a=D_b A_a\) gives \(C_a=E A_a\), where
 \(E=\sum_b A_b^\dagger D_b\). This is the left-normalized form of the
@@ -73,6 +74,7 @@ theorem boundary_matrix_eq_of_compatibility_of_tracePreserving
     _ = (∑ b, (A b)ᴴ * Dmat b) * A a := by
       simp_rw [Finset.sum_mul, Matrix.mul_assoc, hCompat]
 
+omit [DecidableEq α] in
 /-- The common word span gives the block intersection property in the
 trace-preserving normalization. This is the one-step open-chain argument of
 PGVWC07, Theorem 12, lines 1442--1452. -/
@@ -84,6 +86,7 @@ theorem mem_iSup_groundSpace_of_iSup_restrictions_of_tracePreserving
     (hLeft : ∀ b, restrictLast ψ b ∈ ⨆ j, groundSpace (A j) (n + 1))
     (hRight : ∀ a, restrictFirst ψ a ∈ ⨆ j, groundSpace (A j) (n + 1)) :
     ψ ∈ ⨆ j, groundSpace (A j) (n + 2) := by
+  classical
   obtain ⟨C, Dmat, hψ, hCoeff⟩ :=
     pgvwc07_trace_decompositions_of_iSup_restrictions A ψ hLeft hRight
   have hCompat := pgvwc07_blockwise_compatibility_of_trace_decomposition
@@ -96,6 +99,7 @@ theorem mem_iSup_groundSpace_of_iSup_restrictions_of_tracePreserving
     (boundary_matrix_eq_of_compatibility_of_tracePreserving
       (A j) (C j) (Dmat j) (hTP j) (hCompat j) a)
 
+omit [DecidableEq α] in
 /-- The sum of the block ground spaces satisfies the one-step restriction
 intersection identity for trace-preserving blocks with full simultaneous
 word span. This is PGVWC07, Theorem 12, lines 1442--1452. -/
@@ -106,6 +110,7 @@ theorem iSup_groundSpace_eq_restriction_intersection_of_tracePreserving
     ((⨅ b, (⨆ j, groundSpace (A j) (n + 1)).comap (restrictLastₗ b)) ⊓
       (⨅ a, (⨆ j, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a))) =
       ⨆ j, groundSpace (A j) (n + 2) := by
+  classical
   refine le_antisymm ?_ (iSup_le fun j ↦ le_inf ?_ ?_)
   · intro ψ hψ
     exact mem_iSup_groundSpace_of_iSup_restrictions_of_tracePreserving A hSpan hTP ψ
@@ -116,6 +121,7 @@ theorem iSup_groundSpace_eq_restriction_intersection_of_tracePreserving
   · exact le_iInf fun a ψ hψ ↦ Submodule.mem_iSup_of_mem j
       (groundSpace_inRightGround (A j) (n + 1) hψ a)
 
+omit [DecidableEq α] in
 /-- Contiguous local constraints determine the full boundary-condition space
 of a weighted direct sum. The common word span is assumed at every length
 at least \(L_0\), and the interaction range is at least \(L_0+1\).
@@ -130,6 +136,7 @@ theorem contiguous_mem_groundSpace_toTensorFromBlocks
       contiguousRestrictₗ s L hs τ ψ ∈
         groundSpace (toTensorFromBlocks (μ := μ) A) L) :
     ψ ∈ groundSpace (toTensorFromBlocks (μ := μ) A) N := by
+  classical
   apply contiguous_mem_of_restriction_intersection_submodules
     (fun M ↦ groundSpace (toTensorFromBlocks (μ := μ) A) M)
     (by omega : 0 < L) hLN ?_ hwindow

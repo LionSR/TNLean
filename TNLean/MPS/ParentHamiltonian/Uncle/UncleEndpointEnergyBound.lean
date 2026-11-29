@@ -59,10 +59,11 @@ def uncleTrialPinnedGlobalState
         (σ ∘ Fin.cast (by omega))
   else 0
 
+omit [DecidableEq α] [Fintype α] in
 /-- Restricting each actual globally pinned trial gives exactly the
 explicit local pinned endpoint vector, including every exterior word.
 Source: arXiv:1210.6613, proof of Lemma lowenergystates, lines 1289–1296. -/
-theorem withLpMap_cyclicRestrictₗ_pinnedGlobalState_eq
+theorem withLpMap_cyclicRestrictₗ_pinnedGlobalState_eq [Finite α]
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
@@ -71,6 +72,8 @@ theorem withLpMap_cyclicRestrictₗ_pinnedGlobalState_eq
     LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) 2 i τ) (uncleTrialPinnedGlobalState A B R L N
         hN i) =
       uncleTrialPinnedEndpointState A B R L N hN i τ := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have h01 : N - 1 < 2 * N := by omega
   have h12 : 2 * N < 4 * N - 1 := by omega
   have h23 : 4 * N - 1 < 5 * N := by omega
@@ -183,6 +186,7 @@ theorem withLpMap_cyclicRestrictₗ_pinnedGlobalState_eq
     simp only [uncleTwoWallCoefficient_rotate]
     simp [uncleConfigSegment, uncleDomainWallWord, Kraus.evalWord_append, Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- The four actual globally pinned states have a common linear
 squared-norm bound in N+1, under precisely the normalized block inputs
 needed for their actual one-wall Gram bounds. No state-rate premise is
@@ -200,6 +204,7 @@ theorem norm_uncleTrialPinnedGlobalState_sq_le_mul
     ∃ C : ℝ, 0 < C ∧ ∀ (N : ℕ) (hN : 0 < N) (i : Fin (6 * N + 1)),
       i ∈ uncleTrialEndpointBonds N hN →
         ‖uncleTrialPinnedGlobalState A B R L N hN i‖ ^ 2 ≤ C * ((N + 1 : ℕ) : ℝ) := by
+  classical
   obtain ⟨CR, hCR, hR⟩ := norm_uncleTwoWallTrial_one_wall_sq_le_mul
     A B R L hA hB ρB hρB hfixB hBA
   obtain ⟨CL, hCL, hL⟩ := norm_uncleTwoWallTrial_second_wall_sq_le_mul

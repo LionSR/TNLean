@@ -46,6 +46,7 @@ namespace MPSTensor
 
 variable {ι : Type*} {α : Type*} [Fintype α] [DecidableEq α] {D : ι → ℕ} [∀ i, NeZero (D i)]
 
+omit [DecidableEq α] in
 /-- A family of pairwise inequivalent normal tensors admits normalized primitive
 representatives with the same local ground spaces and the same inequivalence.
 Here equivalence allows both a virtual gauge and any nonzero complex scalar.
@@ -82,15 +83,17 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- Equal block ground spaces give equal assembled ground spaces, independently
 of the nonzero block coefficients. This follows from the local direct-sum
 identity in PGVWC07, Theorem 12, proof lines 1430--1434. -/
-theorem groundSpace_toTensorFromBlocks_eq_of_block_groundSpace_eq
+theorem groundSpace_toTensorFromBlocks_eq_of_block_groundSpace_eq [Finite α]
     (μ ν : Fin r → ℂ) (A B : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) (hν : ∀ j, ν j ≠ 0) {L : ℕ}
     (hGS : ∀ j, groundSpace (A j) L = groundSpace (B j) L) :
     groundSpace (toTensorFromBlocks (μ := μ) A) L =
       groundSpace (toTensorFromBlocks (μ := ν) B) L := by
+  have : Fintype α := Fintype.ofFinite α
   simp only [groundSpace_toTensorFromBlocks_eq_iSup μ A hμ,
     groundSpace_toTensorFromBlocks_eq_iSup ν B hν, hGS]
 

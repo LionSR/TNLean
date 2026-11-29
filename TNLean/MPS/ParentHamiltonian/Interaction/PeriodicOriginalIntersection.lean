@@ -39,6 +39,7 @@ arXiv:1708.00029, Lemma bdcf, for the cyclic sector resolution.
 open scoped Matrix BigOperators ComplexOrder
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D m : ℕ}
+omit [DecidableEq α] in
 /-- Periodicity gives a cyclic projection resolution whose every sufficiently
 large matrix degree is spanned by words of that original length.
 Source: arXiv:1708.00029, Lemma bdcf; Nachtergaele,
@@ -86,6 +87,7 @@ theorem IsPeriodic.exists_eventually_cyclic_wordSpan
     A P B V hiso hSumV hInt hVP hCycle (hq q le_rfl)
   exact ⟨P, hHerm, hOrth, hSum, hCycle, q * m, fun n hn =>
     wordSpan_eq_cyclicMatrixSubspace_of_ge A P hHerm hCycle hA.leftCanonical hSpan hn⟩
+omit [DecidableEq α] in
 /-- The original boundary spaces of a periodic tensor satisfy the one-step
 intersection at all sufficiently large lengths, without a residue restriction.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.10)--(3.11). -/
@@ -95,6 +97,7 @@ theorem IsPeriodic.exists_eventually_groundSpace_restriction_intersection
       ((⨅ b : α, (groundSpace A (n + 1)).comap (restrictLastₗ b)) ⊓
         ⨅ a : α, (groundSpace A (n + 1)).comap (restrictFirstₗ a)) =
         groundSpace A (n + 2) := by
+  classical
   let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
   obtain ⟨P, hP, hOrth, hSum, hCycle, n₀, hSpan⟩ := hA.exists_eventually_cyclic_wordSpan
   exact ⟨n₀, fun n hn => groundSpace_eq_restriction_intersection_of_cyclic_wordSpan

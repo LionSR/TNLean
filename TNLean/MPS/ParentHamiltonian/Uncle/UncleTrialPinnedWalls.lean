@@ -165,6 +165,7 @@ theorem uncleInteraction_pin_lower_right
   simp only [Matrix.mul_assoc] at hfun hkill ⊢
   rw [hfun, map_add, map_add, hkill, add_zero]
 
+omit [DecidableEq α] [Fintype α] in
 /-- A pair crossing the end of a numbered segment varies only its final letter. -/
 theorem uncleConfigSegment_contiguous_end {T : ℕ}
     (τ : (Fin T → α)) (s n i : ℕ) (hs : s + n ≤ T) (hn : 0 < n)
@@ -189,6 +190,7 @@ theorem uncleConfigSegment_contiguous_end {T : ℕ}
     apply congrArg σ
     exact Fin.ext (by change s + (n - 1) - i = 0; omega)
 
+omit [DecidableEq α] [Fintype α] in
 /-- A pair crossing the start of a numbered segment varies only its first letter. -/
 theorem uncleConfigSegment_contiguous_start {T : ℕ}
     (τ : (Fin T → α)) (s n i : ℕ) (hs : s + n ≤ T) (hn : 0 < n)

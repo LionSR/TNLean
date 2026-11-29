@@ -53,6 +53,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Propagating adjacent boundary intertwiners around one full cycle gives
 commutation with every matrix word of that length. -/
 theorem boundary_commutes_evalWord_of_cyclic_intertwining
@@ -82,16 +83,18 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- Simultaneous injectivity on the complementary \(N-1\) sites closes a family
 of open-boundary representations at every cyclic cut. This is the cyclic
 closure step of arXiv:2011.12127, Section IV.C, lines 2126--2129. -/
-theorem mem_bntMPSVectorSpan_of_cyclic_openBoundary
+theorem mem_bntMPSVectorSpan_of_cyclic_openBoundary [Finite α]
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) {N : ℕ} (hN : 2 ≤ N)
     (hSpan : WordTupleSpanTop A (N - 1)) (ψ : NSiteSpace α N)
     (hBoundary : ∀ i : Fin N,
       ∃ X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
         cyclicTranslateState i ψ = ∑ j, groundSpaceMap (A j) N (X j)) :
     ψ ∈ bntMPSVectorSpan A N := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   let : NeZero N := ⟨by omega⟩
   choose X hX using hBoundary
@@ -172,19 +175,22 @@ namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
     [∀ j, NeZero (dim j)]
 
+omit [DecidableEq α] [Fintype α] in
 /-- The periodic local constraints have exactly the span of the component
 MPS vectors as their ground space once the interaction range exceeds the
 supplied simultaneous injectivity length. Source: CPGSV21,
 arXiv:2011.12127, Section IV.C, lines 2126--2129. The interaction range on
 \(S+1\) sites is that of the normal-tensor theorem at lines 2087--2094; the
 closure argument at lines 2078--2079 allows larger interactions. -/
-theorem chainGroundSpace_toTensorFromBlocks_eq_of_wordTupleSpanTop
+theorem chainGroundSpace_toTensorFromBlocks_eq_of_wordTupleSpanTop [Finite α]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) {S L N : ℕ}
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S)
     (hSL : S + 1 ≤ L) (hLN : L ≤ N) :
     chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
       bntMPSVectorSpan A N := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨B, ρ, hP, _hρ, hSpanB, hHam, hBNT⟩ :=
     exists_hasComplementaryFixedPointGap_family_parentHamiltonian_eq_of_wordTupleSpanTop
       μ A hμ hS hSpan

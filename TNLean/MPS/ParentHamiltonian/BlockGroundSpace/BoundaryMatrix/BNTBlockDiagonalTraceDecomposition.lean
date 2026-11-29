@@ -40,6 +40,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
+omit [DecidableEq α] [Fintype α] in
 /-- The opened-boundary \(C^j\)-comparison with the block boundary expression
 implies the corresponding boundary trace comparison.
 
@@ -88,6 +89,7 @@ theorem blockDiagonal_boundary_trace_decomposition_of_pgvwc_comparison
   intro j _hj
   rw [hComparison j i hi ρ β]
 
+omit [DecidableEq α] in
 /-- Source trace decompositions give the periodic constraints for each block
 under block injectivity.
 
@@ -152,6 +154,7 @@ theorem
                   Kraus.evalWord (A j) (List.ofFn w)))) :
     ∀ j : Fin r,
       groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ chainGroundSpace (A j) L N := by
+  classical
   refine
     blockDiagonal_boundary_component_chainGroundSpace_of_complementary_word_identities_of_injective
       μ A hN hLN X hBlk hUnital hNlarge ?_
@@ -170,6 +173,7 @@ theorem
     _ = Kraus.evalWord (A j) (List.ofFn β) *
         (E * Kraus.evalWord (A j) (List.ofFn ρ)) := by rw [Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- Source trace decompositions and an explicit block-diagonal boundary
 representation give periodic single-block states.
 
@@ -241,6 +245,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_trace_decomposition_of
     blockDiagonal_boundary_component_chainGroundSpace_of_trace_decomposition_of_injective
       μ A hN hLN X hTraceSpan hBlk hUnital hNlarge C hCoeff
 
+omit [DecidableEq α] in
 /-- The \(C^j,D^j\) boundary comparison gives periodic single-block states
 from an explicit block-diagonal boundary representation.
 
@@ -308,6 +313,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_pgvwc_comparison_of_bo
         ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) ∧
       ∀ j : Fin r,
         groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ chainGroundSpace (A j) L N := by
+  classical
   refine
     exists_blockDiagonal_boundary_chainGroundSpace_of_trace_decomposition_of_boundary
       μ A hTraceSpan hBlk hUnital hN hLN hNlarge hBoundary ?_
@@ -316,6 +322,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_pgvwc_comparison_of_bo
   refine ⟨C, ?_⟩
   exact blockDiagonal_boundary_trace_decomposition_of_pgvwc_comparison μ A X C hCompat
 
+omit [DecidableEq α] in
 /-- Source trace decompositions upgrade a block-diagonal boundary representation
 to periodic single-block states.
 
@@ -394,6 +401,7 @@ theorem
     exists_blockDiagonal_boundary_chainGroundSpace_of_trace_decomposition_of_boundary
       μ A hTraceSpan hBlk hUnital hN hLN hNlarge ⟨X, hψX⟩ hTrace
 
+omit [DecidableEq α] in
 /-- BNT normalization gives the common middle-word product span.
 
 In arXiv:quant-ph/0608197, Theorem 12, proof lines 1436--1451, condition C1 is
@@ -463,6 +471,7 @@ theorem
       μ A hμ hIrr hLeft hOverlap hBlocks hTraceSpan hBlk hL₀ hUnital hN hL hLN hRange
       hNlarge hψ hTrace
 
+omit [DecidableEq α] in
 /-- Source trace decompositions give the block-diagonal periodic-boundary
 equality in the finite BNT range.
 
@@ -518,6 +527,7 @@ theorem
     chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
         ⨆ j : Fin r, chainGroundSpace (A j) L N ∧
       iSupIndep (fun j : Fin r => groundSpace (A j) N) := by
+  classical
   exact
     chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_bnt_c1_blockBoundary
       μ A hμ hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital hN hL hLN hRange
@@ -526,6 +536,7 @@ theorem
           μ A hμ hIrr hLeft hOverlap hBlocks hTraceSpan hBlk hL₀ hUnital hN hL hLN hRange
           hNlarge hψ (fun X hψX => hTrace hψ X hψX))
 
+omit [DecidableEq α] in
 /-- BNT normalization gives the common middle-word product span for the
 ground-space equality.
 

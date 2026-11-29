@@ -35,14 +35,18 @@ private theorem wallMatrix_secondCountableTopology (a b : ℕ) :
   let : SecondCountableTopology (Fin b → ℂ) := inferInstance
   exact inferInstanceAs (SecondCountableTopology (Fin a → Fin b → ℂ))
 
-private theorem wallFamily_secondCountableTopology (a b : ℕ) :
+omit [DecidableEq α] [Fintype α] in
+private theorem wallFamily_secondCountableTopology [Finite α] (a b : ℕ) :
     SecondCountableTopology (α → Matrix (Fin a) (Fin b) ℂ) := by
+  have : Fintype α := Fintype.ofFinite α
   let : SecondCountableTopology (Matrix (Fin a) (Fin b) ℂ) :=
     wallMatrix_secondCountableTopology a b
   infer_instance
 
-private theorem wallFamily_borelSpace (a b : ℕ) :
+omit [DecidableEq α] [Fintype α] in
+private theorem wallFamily_borelSpace [Finite α] (a b : ℕ) :
     BorelSpace (α → Matrix (Fin a) (Fin b) ℂ) := by
+  have : Fintype α := Fintype.ofFinite α
   let : SecondCountableTopology (Matrix (Fin a) (Fin b) ℂ) :=
     wallMatrix_secondCountableTopology a b
   let : BorelSpace (Fin b → ℂ) := Pi.borelSpace
@@ -136,6 +140,7 @@ theorem uncleWallSlopeQuadratic_zero_measure [NeZero a] [NeZero b]
     _ _ _ hBorel _ μ hμ _
     (uncleWallSlopeQuadratic_radical_ne_top A B R₀ L₀ hPert ρ hρ hSpect)
 
+omit [DecidableEq α] in
 /-- Almost every wall has strictly positive limiting Gram slope
 under the source canonical normalizations and a full perturbation span.
 This supplies the one-wall generic positivity step; the two-wall norm
@@ -151,6 +156,7 @@ theorem uncleWallNormSlope_ae_pos [NeZero a] [NeZero b]
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1)
     (μ : Measure (α → Matrix (Fin a) (Fin b) ℂ)) [Measure.IsAddHaarMeasure μ] :
     ∀ᵐ R ∂μ, 0 < uncleWallNormSlope A B R ρ := by
+  classical
   have hq : ∀ᵐ R ∂μ, 0 < uncleWallSlopeQuadratic A B ρ hSpect R := by
     have hset : {R | ¬ 0 < uncleWallSlopeQuadratic A B ρ hSpect R} =
         {R | uncleWallSlopeQuadratic A B ρ hSpect R = 0} := by
@@ -166,6 +172,7 @@ theorem uncleWallNormSlope_ae_pos [NeZero a] [NeZero b]
   exact ⟨hR, (Complex.nonneg_iff.mp
     (uncleWallNormSlope_nonneg A B R ρ hρ.posSemidef hA hB hSpect)).2⟩
 
+omit [DecidableEq α] in
 /-- For almost every pair of walls, both one-wall limiting
 coefficients are strictly positive. A single additive Haar measure on
 the pair space is used; independence of component measures is not a
@@ -186,6 +193,7 @@ theorem uncleWallNormSlope_pair_ae_pos [NeZero a] [NeZero b]
       (α → Matrix (Fin b) (Fin a) ℂ))) [hμ : Measure.IsAddHaarMeasure μ] :
     ∀ᵐ P ∂μ, 0 < uncleWallNormSlope A B P.1 ρA ∧
       0 < uncleWallNormSlope B A P.2 ρB := by
+  classical
   let : SecondCountableTopology (α → Matrix (Fin a) (Fin b) ℂ) :=
     wallFamily_secondCountableTopology a b
   let : BorelSpace (α → Matrix (Fin a) (Fin b) ℂ) := wallFamily_borelSpace (α := α) a b

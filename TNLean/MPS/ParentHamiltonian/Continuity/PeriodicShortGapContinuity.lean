@@ -28,10 +28,12 @@ open scoped Topology
 /-- The periodic MPS vector, viewed in the Euclidean configuration Hilbert
 space, varies continuously with a continuous tensor family. -/
 theorem continuous_mpvES_family
-    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {X : Type*} [TopologicalSpace X] {α : Type*} [Finite α] {D : ℕ}
     (A : X → MPTensor α (Fin D)) (hA : Continuous A) (N : ℕ) :
     Continuous fun x =>
       (WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm (mpv (A x)) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   let e := EuclideanSpace.equiv (Fin N → α) ℂ
   apply e.symm.continuous.comp
   apply continuous_pi

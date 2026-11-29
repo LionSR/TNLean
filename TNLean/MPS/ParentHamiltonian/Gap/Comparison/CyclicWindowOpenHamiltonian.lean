@@ -85,6 +85,7 @@ noncomputable def cyclicActiveBlockConfigLinearIsometryEquiv {N : ℕ}
   LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
     (cyclicActiveBlockConfigEquiv (α := α) W hWN s)
 
+omit [DecidableEq α] [Fintype α] in
 /-- Joining active and spectator configurations is the inverse cyclic-block split. -/
 @[simp] theorem cyclicActiveBlockConfigEquiv_symm_apply_window {N W : ℕ}
     (hWN : W ≤ N) (s : Fin N) (σ : (Fin W → α)) (τ : (Fin (N - W) → α))
@@ -99,6 +100,7 @@ noncomputable def cyclicActiveBlockConfigLinearIsometryEquiv {N : ℕ}
   rw [Equiv.piCongrLeft_apply_apply]
   rfl
 
+omit [DecidableEq α] in
 /-- The cyclic active-block isometry evaluates by joining the active and
 spectator configurations in cyclic order. -/
 @[simp] theorem cyclicActiveBlockConfigLinearIsometryEquiv_apply_apply {N W : ℕ}
@@ -110,6 +112,7 @@ spectator configurations in cyclic order. -/
     LinearIsometryEquiv.piLpCongrLeft_apply]
   rfl
 
+omit [DecidableEq α] in
 /-- The inverse cyclic active-block isometry evaluates through the block split. -/
 @[simp] theorem cyclicActiveBlockConfigLinearIsometryEquiv_symm_apply_apply
     {N W : ℕ} (hWN : W ≤ N) (s : Fin N)
@@ -121,6 +124,7 @@ spectator configurations in cyclic order. -/
     LinearIsometryEquiv.piLpCongrLeft_apply]
   rfl
 
+omit [DecidableEq α] [Fintype α] in
 /-- The complementary coordinates of the cyclic block occur after all active
 coordinates in cyclic order. -/
 @[simp] theorem cyclicActiveBlockConfigEquiv_symm_apply_spectator {N W : ℕ}
@@ -136,10 +140,11 @@ coordinates in cyclic order. -/
   rw [Equiv.piCongrLeft_apply_apply]
   rfl
 
+omit [DecidableEq α] [Fintype α] in
 /-- Replacing coordinates inside a subwindow of the active block leaves the spectator
 configuration unchanged. This is the finite-interval geometry in Nachtergaele,
 arXiv:cond-mat/9410110, equation (3.12). -/
-theorem cyclicCfg_join_cyclicActiveBlock {N W R : ℕ}
+theorem cyclicCfg_join_cyclicActiveBlock [Finite α] {N W R : ℕ}
     (hWN : W ≤ N) (s : Fin N) (q : Fin W)
     (hqR : q.val + R ≤ W) (ω : (Fin R → α)) (σ : (Fin W → α))
     (τ : (Fin (N - W) → α)) :
@@ -147,6 +152,8 @@ theorem cyclicCfg_join_cyclicActiveBlock {N W R : ℕ}
         ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)) =
       (cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm
         (cyclicCfg (Fin.pos q) R q ω σ, τ) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   funext k
   let x := (cyclicWindowIndexEquiv W N hWN s).symm k
   have hkx : cyclicWindowIndexEquiv W N hWN s x = k := by simp [x]
@@ -254,15 +261,18 @@ theorem cyclicCfg_join_cyclicActiveBlock {N W R : ℕ}
     rw [dite_eq_right hnot]
     exact cyclicActiveBlockConfigEquiv_symm_apply_spectator hWN s σ τ r
 
+omit [DecidableEq α] [Fintype α] in
 /-- Restricting a joined active-block configuration to a subwindow agrees with
 restriction inside the active block. Source: Nachtergaele,
 arXiv:cond-mat/9410110, equation (3.12). -/
-theorem extractWindow_join_cyclicActiveBlock {N W R : ℕ}
+theorem extractWindow_join_cyclicActiveBlock [Finite α] {N W R : ℕ}
     (hWN : W ≤ N) (s : Fin N) (q : Fin W) (hqR : q.val + R ≤ W)
     (σ : (Fin W → α)) (τ : (Fin (N - W) → α)) :
     extractWindow R (cyclicForwardSite s q.val)
         ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)) =
       extractWindow R q σ := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   funext r
   have hqrW : q.val + r.val < W := by omega
   have hqrN : q.val + r.val < N := by omega
@@ -328,8 +338,9 @@ theorem toEuclideanLin_translationInvariant_term_eq_inv_smul_sum (hRN : R ≤ N)
     inv_smul_sum_adjoint_comp_withLpMap_cyclicRestrictₗ_apply hRN]
 
 /-- A term of the translates of `h` on the ring whose window lies inside a cyclic active block
-of `W` sites becomes, in the coordinates of that block, the corresponding term of the translates
-of `h` on the ring of `W` sites, acting independently on every spectator configuration. -/
+of `W` sites becomes, in the coordinates of that block, the corresponding term of the
+translates of `h` on the ring of `W` sites, acting independently on every spectator
+configuration. -/
 theorem toEuclideanLin_translationInvariant_term_conj_cyclicActiveBlock
     {W : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hWN : W ≤ N) (s : Fin N)
     (q : Fin W) (hqR : q.val + R ≤ W) :

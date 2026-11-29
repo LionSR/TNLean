@@ -26,6 +26,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {R M : ℕ} {κ : Type*}
 
+omit [DecidableEq α] in
 /-- A vector embedded from one physical alphabet has zero coefficients on
 words with two different sector labels, when the alphabet lies in one sector.
 The extension is Mathlib's extension by zero on the actual word embedding.
@@ -39,6 +40,7 @@ theorem embedded_physical_vector_apply_eq_zero_of_labels_ne
   rintro ⟨σ, rfl⟩
   exact hij ((he (σ i)).trans (he (σ j)).symm)
 
+omit [DecidableEq α] in
 /-- A sum of local subspaces embedded from separate physical sectors has no
 coefficient on a word with two different sector labels. This is derived from
 the actual extension maps, not assumed as a support condition.
@@ -53,6 +55,7 @@ theorem coeff_eq_zero_of_mem_two_embedded_physical_sectors
       T.map
         (Function.Embedding.piCongrRight (fun _ : Fin R ↦ f)).euclideanExtendByZero.toLinearMap)
     (ω : (Fin R → α)) (i j : Fin R) (hij : label (ω i) ≠ label (ω j)) : v ω = 0 := by
+  classical
   obtain ⟨x, hx, y, hy, rfl⟩ := Submodule.mem_sup.mp hv
   obtain ⟨x, _, rfl⟩ := Submodule.mem_map.mp hx
   obtain ⟨y, _, rfl⟩ := Submodule.mem_map.mp hy

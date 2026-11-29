@@ -40,7 +40,7 @@ open Filter Topology
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {A : MPTensor α (Fin D)}
+variable {α : Type*} [Fintype α] {D : ℕ} {A : MPTensor α (Fin D)}
 
 /-- Every sector of a full-support sector decomposition is represented in any
 basis of normal tensors for the same matrix product vectors.
@@ -396,7 +396,7 @@ open scoped Matrix
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {A : MPTensor α (Fin D)}
+variable {α : Type*} [Fintype α] {D : ℕ} {A : MPTensor α (Fin D)}
 
 /-- Literal CPSV canonical-form data admit a basis of normal tensors obtained by
 choosing one representative from each MPV phase-equivalence class.

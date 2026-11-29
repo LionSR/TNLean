@@ -30,6 +30,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
+omit [DecidableEq α] [Fintype α] in
 /-- A fixed boundary-crossing local constraint gives the corresponding trace
 decomposition.
 
@@ -50,7 +51,7 @@ If the block sum of the cyclic restrictions lies in
 for every local word \(\sigma\). This is the fixed-interval
 trace-decomposition comparison used in Perez-Garcia--Verstraete--Wolf--Cirac,
 Theorem 12. -/
-theorem blockDiagonal_boundary_crossing_trace_decomposition_of_sum_mem_iSup
+theorem blockDiagonal_boundary_crossing_trace_decomposition_of_sum_mem_iSup [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
@@ -77,6 +78,7 @@ theorem blockDiagonal_boundary_crossing_trace_decomposition_of_sum_mem_iSup
             ((((μ j) ^ N • X j) * Kraus.evalWord (A j) headWord *
                 Kraus.evalWord (A j) middleWord) *
               Kraus.evalWord (A j) tailWord)) := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   obtain ⟨φ, hφmem, hφsum⟩ :=
     (Submodule.mem_iSup_iff_exists_finsupp
@@ -187,6 +189,7 @@ theorem blockDiagonal_boundary_crossing_trace_decomposition_of_sum_mem_iSup
             simpa [headWord, middleWord, tailWord] using hApply.symm
   exact hLeft.trans (hSum.trans hRight.symm)
 
+omit [DecidableEq α] [Fintype α] in
 /-- A boundary-crossing local constraint gives the fixed-tail boundary trace
 comparison once a block-diagonal boundary representation is fixed.
 
@@ -219,7 +222,7 @@ hypothesis.
 representation of \(\psi\) is a hypothesis here. Removing this remaining input
 is documented in
 `docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. -/
-theorem blockDiagonal_boundary_crossing_trace_decomposition_of_boundary
+theorem blockDiagonal_boundary_crossing_trace_decomposition_of_boundary [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
@@ -244,6 +247,7 @@ theorem blockDiagonal_boundary_crossing_trace_decomposition_of_boundary
               ((((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn β) *
                   Kraus.evalWord (A j) (List.ofFn ρ)) *
                 Kraus.evalWord (A j) (List.ofFn w))) := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   let τ : Fin N → α := fun t =>
     if htail : i.val + L - N ≤ t.val ∧ t.val < i.val then
@@ -287,6 +291,7 @@ theorem blockDiagonal_boundary_crossing_trace_decomposition_of_boundary
     List.ofFn_inj.mpr (funext fun k => by simp [σ])
   simpa [hHead, hMiddle, hTail, Matrix.mul_assoc] using hTrace σ
 
+omit [DecidableEq α] [Fintype α] in
 /-- A fixed block-diagonal boundary representation gives fixed-tail boundary
 trace comparisons for all boundary-crossing intervals.
 
@@ -315,7 +320,7 @@ replace the separate common product-spanning length hypothesis.
 representation of \(\psi\) is a hypothesis here. Removing this remaining
 hypothesis is documented in
 `docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. -/
-theorem blockDiagonal_boundary_crossing_trace_decompositions_of_boundary
+theorem blockDiagonal_boundary_crossing_trace_decompositions_of_boundary [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
@@ -342,6 +347,7 @@ theorem blockDiagonal_boundary_crossing_trace_decompositions_of_boundary
                     ((((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn β) *
                         Kraus.evalWord (A j) (List.ofFn ρ)) *
                       Kraus.evalWord (A j) (List.ofFn w))) := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   have hExists :
       ∀ i : Fin N, ∀ ρ : Fin (N - L) → α,
@@ -372,6 +378,7 @@ theorem blockDiagonal_boundary_crossing_trace_decompositions_of_boundary
   intro i hi ρ β w
   exact hC i ρ hi β w
 
+omit [DecidableEq α] [Fintype α] in
 /-- Fixed boundary-crossing \(C^j,D^j\) comparison from the local block-sum
 constraint.
 
@@ -393,7 +400,7 @@ Perez-Garcia--Verstraete--Wolf--Cirac \(C^j,D^j\) comparison in
 arXiv:quant-ph/0608197, Theorem 12, proof lines 1446--1448. The source writes
 the local coordinates as \(i_1,\ldots,i_{m+1}\); here \(\beta\) is the wrapped
 word before the cut and \(\rho\) is the complementary outside word. -/
-theorem blockDiagonal_boundary_crossing_pgvwc_comparison_of_sum_mem_iSup
+theorem blockDiagonal_boundary_crossing_pgvwc_comparison_of_sum_mem_iSup [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
@@ -412,6 +419,7 @@ theorem blockDiagonal_boundary_crossing_pgvwc_comparison_of_sum_mem_iSup
         Kraus.evalWord (A j) (List.ofFn β) * C j =
           (((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn β)) *
             Kraus.evalWord (A j) (List.ofFn ρ) := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   obtain ⟨C, hTrace⟩ :=
     blockDiagonal_boundary_crossing_trace_decomposition_of_sum_mem_iSup
@@ -443,6 +451,7 @@ theorem blockDiagonal_boundary_crossing_pgvwc_comparison_of_sum_mem_iSup
     List.ofFn_inj.mpr (funext fun k => by simp [σ])
   simpa [hHead, hMiddle, hTail, Matrix.mul_assoc] using hTrace σ
 
+omit [DecidableEq α] [Fintype α] in
 /-- Fixed boundary-crossing \(C^j,D^j\) comparison gives local block membership.
 
 For a cyclic interval of length \(L\) beginning at \(i\), with \(N<i+L\), assume
@@ -460,7 +469,7 @@ Theorem 12, proof lines 1436--1456, in the block-diagonal boundary-condition
 coordinates used in arXiv:2011.12127, Section IV.C, lines 2126--2128. -/
 theorem
     blockDiagonal_boundary_crossing_component_mem_groundSpace_of_pgvwc_comparison_of_sum_mem_iSup
-    {r : ℕ} {dim : Fin r → ℕ}
+    [Finite α] {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
@@ -475,6 +484,7 @@ theorem
       cyclicRestrictₗ hN L i τ
           (groundSpaceMap (A j) N ((μ j) ^ N • X j)) ∈
         groundSpace (A j) L := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   obtain ⟨C, hC⟩ :=
     blockDiagonal_boundary_crossing_pgvwc_comparison_of_sum_mem_iSup

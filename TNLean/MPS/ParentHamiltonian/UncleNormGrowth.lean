@@ -58,6 +58,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- Full source perturbation span implies injectivity of both diagonal
 blocks, by the two surjective diagonal block projections.
 Source: arXiv:1210.6613, injective perturbations and Lemma lowenergystates. -/
@@ -113,6 +114,7 @@ theorem uncleBoundaryLetter_isInjective_diagonal_blocks
       ext j k
       simp [fB, e, uncleBoundaryLetter, uncleBlockMatrix, Matrix.reindex_apply]
 
+omit [DecidableEq α] in
 /-- A positive value of the limiting coefficient product gives
 quadratic upper and lower bounds on the squared norm of the source
 trial. The following generic theorem derives this positivity without
@@ -135,6 +137,7 @@ theorem uncleTwoWallTrialSource_eventual_norm_bounds [NeZero a] [NeZero b]
           (uncleTwoWallTrialSource A B R L N)‖ ^ 2 ∧
       ‖(WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
           (uncleTwoWallTrialSource A B R L N)‖ ^ 2 ≤ C * ((N + 1 : ℕ) : ℝ) ^ 2 := by
+  classical
   let κ := (uncleWallNormSlope A B R ρA * uncleWallNormSlope B A L ρB).re
   have hlim := uncleTwoWallTrialSource_normalized_norm_sq_tendsto
     A B R L hIA hIB hUA hUB ρA hρA htrA ρB hρB htrB hFA hFB hAB hBA
@@ -145,6 +148,7 @@ theorem uncleTwoWallTrialSource_eventual_norm_bounds [NeZero a] [NeZero b]
   have hden : 0 < ((N + 1 : ℕ) : ℝ) ^ 2 := by positivity
   exact ⟨(le_div_iff₀ hden).mp hNlow.le, (div_le_iff₀ hden).mp hNupp.le⟩
 
+omit [DecidableEq α] in
 /-- For almost every pair of walls the source trial has quadratic
 squared-norm growth. The coefficient product is positive by the derived
 proper-radical exceptional-set theorem, not by a norm-growth premise.
@@ -167,6 +171,7 @@ theorem uncleTwoWallTrialSource_ae_quadratic_norm_growth
           (uncleTwoWallTrialSource A B P.1 P.2 N)‖ ^ 2 ∧
       ‖(WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
           (uncleTwoWallTrialSource A B P.1 P.2 N)‖ ^ 2 ≤ C * ((N + 1 : ℕ) : ℝ) ^ 2 := by
+  classical
   have : NeZero a := Matrix.neZero_of_trace_eq_one htrA
   have : NeZero b := Matrix.neZero_of_trace_eq_one htrB
   obtain ⟨hIA, hIB⟩ := uncleBoundaryLetter_isInjective_diagonal_blocks A B R₀ L₀ hPert
@@ -198,6 +203,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
 
+omit [DecidableEq α] in
 /-- The periodic squared norm of a normalized injective source block
 tends to one, \(\|\psi_A^N\|^2\to1\). This follows from the derived canonical transfer contraction,
 not a supplied state-normalization limit. Source: arXiv:1210.6613,
@@ -250,6 +256,7 @@ theorem uncleMPV_norm_sq_tendsto_one
   have hre := (Complex.continuous_re.tendsto (1 : ℂ)).comp htrace
   simpa only [Complex.one_re] using hre.congr hnorm
 
+omit [DecidableEq α] in
 /-- The two periodic source ground vectors become orthogonal,
 \(\langle\psi_A^N,\psi_B^N\rangle\to0\), with both squared norms tending
 to one. The full perturbation witness and
@@ -267,6 +274,7 @@ theorem uncleGroundGram_tendsto
     Tendsto (fun N ↦ ‖mpvState A N‖ ^ 2) atTop (nhds (1 : ℝ)) ∧
       Tendsto (fun N ↦ ‖mpvState B N‖ ^ 2) atTop (nhds (1 : ℝ)) ∧
       Tendsto (fun N ↦ ⟪mpvState A N, mpvState B N⟫_ℂ) atTop (nhds (0 : ℂ)) := by
+  classical
   have : NeZero a := Matrix.neZero_of_trace_eq_one htrA
   have : NeZero b := Matrix.neZero_of_trace_eq_one htrB
   obtain ⟨hIA, hIB⟩ := uncleBoundaryLetter_isInjective_diagonal_blocks A B R L hPert

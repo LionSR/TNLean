@@ -242,10 +242,11 @@ theorem IsCPSVBasisOfNormalTensors.exists_positive_wordTupleSpanTop
 /-- A simultaneous product-algebra word span makes each component block injective
 at the same length. -/
 theorem isNBlkInjective_of_wordTupleSpanTop
-    {α : Type*} [Fintype α] {g : ℕ} {dim : Fin g → ℕ}
+    {α : Type*} [Finite α] {g : ℕ} {dim : Fin g → ℕ}
     (B : (j : Fin g) → MPTensor α (Fin (dim j))) {L : ℕ}
     (hSpan : WordTupleSpanTop B L) (j : Fin g) :
     Kraus.IsNBlkInjective (B j) L := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   unfold Kraus.IsNBlkInjective
   apply top_unique

@@ -92,6 +92,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] in
 /-- A spectral-radius-one normal tensor admits the source-unital PGVWC07
 orientation, together with a positive-definite fixed point of the dual
 transfer map, without scalar rescaling.
@@ -152,6 +153,7 @@ private theorem _root_.MPTensor.IsNormalTensor.exists_pgvwc07_unital_dualFixedPo
     simp [B, unitaryGL]
   exact ⟨B, Λ, hGaugeAC.trans hGaugeCB, hΛ, hBUnital, hDualFixed⟩
 
+omit [DecidableEq α] in
 /-- Blockwise pure gauges preserve a CPSV basis of normal tensors. -/
 private theorem IsCPSVBasisOfNormalTensors.of_family_gaugeEquiv
     {g : ℕ} {dim : Fin g → ℕ}
@@ -177,6 +179,7 @@ private theorem IsCPSVBasisOfNormalTensors.of_family_gaugeEquiv
     rw [← hEq]
     exact hLI N hN
 
+omit [DecidableEq α] [Fintype α] in
 /-- Changing only the presentation of the bond dimension does not change the
 local MPS space. -/
 private theorem groundSpace_cast_bond_dim
@@ -214,6 +217,7 @@ private theorem hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_of_le
   exact chainGroundSpace_le_chainGroundSpace_of_le
     (toTensorFromBlocks μ C) hNpos hLL' hL'N hψ
 
+omit [DecidableEq α] in
 /-- The positive-length local MPS space of literal CPSV canonical-form data is
 the sum of the local spaces of its distinct normal representatives.
 
@@ -280,6 +284,7 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_eq_iSup_representative
         data.weights data.blocks data.weights_ne_zero L
     _ = _ := hCopies
 
+omit [DecidableEq α] in
 /-- The local space of literal CPSV canonical-form data agrees with that of
 the direct sum of any pure gauges of its distinct representatives. -/
 private theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_eq_representativeGaugeSum
@@ -292,6 +297,7 @@ private theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_eq_representat
     {L : ℕ} (hL : 0 < L) :
     groundSpace A L =
       groundSpace (toTensorFromBlocks (fun _ => 1) C) L := by
+  classical
   have hSup :
       (⨆ j : Fin data.phaseClasses.g,
           groundSpace (data.blocks (data.representativeIndex j)) L) =
@@ -586,6 +592,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] in
 /-- At every positive length, the local ground space of a canonical tensor,
 including its repeated block copies and ambient reconstruction, is that of the
 unweighted block sum of its distinct normal representatives. Source: CPSV16,
@@ -594,10 +601,11 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_eq_toTensorFromBlocks_
     {A : MPTensor α (Fin D)} (data : CPSVCanonicalFormData A) {L : ℕ} (hL : 0 < L) :
     groundSpace A L = groundSpace
       (toTensorFromBlocks (fun _ ↦ 1)
-        (fun j ↦ data.blocks (data.representativeIndex j))) L :=
-  (data.groundSpace_eq_iSup_representatives data.bntRefinement hL).trans
-    (groundSpace_toTensorFromBlocks_eq_iSup (fun _ ↦ 1)
-      (fun j ↦ data.blocks (data.representativeIndex j)) (by simp) L).symm
+        (fun j ↦ data.blocks (data.representativeIndex j))) L := by
+  classical
+  exact (data.groundSpace_eq_iSup_representatives data.bntRefinement hL).trans
+      (groundSpace_toTensorFromBlocks_eq_iSup (fun _ ↦ 1)
+        (fun j ↦ data.blocks (data.representativeIndex j)) (by simp) L).symm
 
 variable [Nonempty α]
 

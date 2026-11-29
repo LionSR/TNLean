@@ -143,11 +143,7 @@ theorem firstBoundaryCoordinateMap_one :
   intro v
   funext ⟨a, b⟩
   cases a with
-  | inl a =>
-    have h : v (Sum.inl (finProdFinEquiv (a, b)).divNat, (finProdFinEquiv (a, b)).modNat) =
-        v (Sum.inl a, b) := congrArg (fun p : Fin D₀ × Fin D₀ => v (Sum.inl p.1, p.2))
-          (finProdFinEquiv.symm_apply_apply (a, b))
-    simpa [firstBoundaryCoordinateMap, Matrix.one_apply] using h
+  | inl a => simp [firstBoundaryCoordinateMap, Matrix.one_apply]
   | inr a => simp [firstBoundaryCoordinateMap, Matrix.one_apply]
 
 /-- The identity matrix gives the identity last boundary map.
@@ -160,11 +156,7 @@ theorem lastBoundaryCoordinateMap_one :
   intro v
   funext ⟨b, a⟩
   cases a with
-  | inl a =>
-    have h : v ((finProdFinEquiv (b, a)).divNat, Sum.inl (finProdFinEquiv (b, a)).modNat) =
-        v (b, Sum.inl a) := congrArg (fun p : Fin D₀ × Fin D₀ => v (p.1, Sum.inl p.2))
-          (finProdFinEquiv.symm_apply_apply (b, a))
-    simpa [lastBoundaryCoordinateMap, Matrix.one_apply] using h
+  | inl a => simp [lastBoundaryCoordinateMap, Matrix.one_apply]
   | inr a => simp [lastBoundaryCoordinateMap, Matrix.one_apply]
 
 private theorem sum_matrix_mul_smul {k : ℕ}

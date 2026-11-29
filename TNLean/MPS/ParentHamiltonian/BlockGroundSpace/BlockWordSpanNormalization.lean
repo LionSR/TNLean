@@ -34,13 +34,15 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- Independent nonzero rescalings preserve simultaneous injectivity at each
 fixed word length. This is the scalar part of the normalization implicit in
 CPGSV21, arXiv:2011.12127, Section IV.C, lines 2114--2129. -/
-theorem wordTupleSpanTop_of_family_smul
+theorem wordTupleSpanTop_of_family_smul [Finite α]
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (ζ : Fin r → ℂ)
     (hζ : ∀ j, ζ j ≠ 0) {S : ℕ} (hSpan : WordTupleSpanTop A S) :
     WordTupleSpanTop (fun j ↦ ζ j • A j) S := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   unfold WordTupleSpanTop at hSpan ⊢
   refine top_unique fun M _ ↦ ?_
@@ -66,6 +68,7 @@ theorem wordTupleSpanTop_of_family_smul
     List.length_ofFn, Finset.smul_sum, smul_smul,
     mul_inv_cancel₀ (pow_ne_zero S (hζ j)), one_smul, mul_comm] using hscaled
 
+omit [DecidableEq α] in
 /-- Primitive normalization preserves a supplied simultaneous injectivity
 length, every block ground space, and the span of the periodic component
 vectors. No inequivalence or normalization hypothesis is required on the
@@ -97,6 +100,7 @@ theorem exists_hasComplementaryFixedPointGap_family_of_wordTupleSpanTop
   simp only [mpvSubmodule, hvec,
     Submodule.span_singleton_smul_eq (pow_ne_zero N (hζ j)).isUnit]
 
+omit [DecidableEq α] in
 /-- Primitive normalization preserves the supplied simultaneous injectivity
 length and both sides of the periodic parent ground-space identity.
 Source: CPGSV21, arXiv:2011.12127, Section IV.C, lines 2114--2129. -/
@@ -111,6 +115,7 @@ theorem exists_hasComplementaryFixedPointGap_family_parentHamiltonian_eq_of_word
       (∀ L, parentInteraction (toTensorFromBlocks (μ := μ) A) L =
         parentInteraction (toTensorFromBlocks (μ := μ) B) L) ∧
       (∀ N, bntMPSVectorSpan A N = bntMPSVectorSpan B N) := by
+  classical
   obtain ⟨B, ρ, hP, hρ, hSpanB, hGS, hBNT⟩ :=
     exists_hasComplementaryFixedPointGap_family_of_wordTupleSpanTop A hS hSpan
   refine ⟨B, ρ, hP, hρ, hSpanB, ?_, hBNT⟩
@@ -138,16 +143,18 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Distinct blocks whose word tuples span the product algebra cannot be
 gauge-phase equivalent. Their periodic vectors belong to disjoint local ground
 spaces and are nonzero because the boundary maps are injective.
 
 Source: arXiv:2011.12127, Section IV.C, lines 2114--2129. -/
-theorem not_gaugePhaseEquiv_of_wordTupleSpanTop
+theorem not_gaugePhaseEquiv_of_wordTupleSpanTop [Finite α]
     {r S : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (hSpan : WordTupleSpanTop A S)
     (i j : Fin r) (hij : i ≠ j) (h : dim j = dim i) :
     ¬ GaugePhaseEquiv (cast (congrArg (fun n => MPTensor α (Fin n)) h) (A j)) (A i) := by
+  have : Fintype α := Fintype.ofFinite α
   rintro ⟨X, ζ, hζ, hX⟩
   have hvec : (mpv (A i) : NSiteSpace α S) = ζ ^ S • mpv (A j) := by
     ext σ

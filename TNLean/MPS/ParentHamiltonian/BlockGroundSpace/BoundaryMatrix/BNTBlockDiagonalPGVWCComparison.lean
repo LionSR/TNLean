@@ -79,6 +79,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Boundary-crossing local constraints give the \(C^j,D^j\) comparison for a
 fixed block-diagonal boundary representation.
 
@@ -106,7 +107,7 @@ This is a span-dependent fixed-boundary form of the \(C^j,D^j\) comparison in
 arXiv:quant-ph/0608197, Theorem 12, proof lines 1436--1456, specialized to the
 block-diagonal boundary conditions used in arXiv:2011.12127, Section IV.C,
 lines 2126--2128. -/
-theorem blockDiagonal_boundary_crossing_pgvwc_comparison_of_chainGroundSpace
+theorem blockDiagonal_boundary_crossing_pgvwc_comparison_of_chainGroundSpace [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j : Fin r, μ j ≠ 0)
@@ -128,6 +129,7 @@ theorem blockDiagonal_boundary_crossing_pgvwc_comparison_of_chainGroundSpace
               Kraus.evalWord (A j) (List.ofFn β) * C j i ρ =
                 (((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn β)) *
                   Kraus.evalWord (A j) (List.ofFn ρ) := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   obtain ⟨C, hTrace⟩ :=
     blockDiagonal_boundary_crossing_trace_decompositions_of_boundary
@@ -140,6 +142,7 @@ theorem blockDiagonal_boundary_crossing_pgvwc_comparison_of_chainGroundSpace
       (hCrossingSpan i hi) (fun k => (μ k) ^ N • X k) (fun k => C k i ρ) ρ
       (hTrace i hi ρ) j β
 
+omit [DecidableEq α] in
 /-- The \(C^j,D^j\) boundary-condition comparison upgrades a block-diagonal
 boundary representation to periodic single-block states.
 
@@ -206,6 +209,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_pgvwc_comparison_bnt_c
   exact blockDiagonal_boundary_component_chainGroundSpace_of_pgvwc_comparison_of_injective
     μ A hN hLN X hBlk hUnital hNlarge C hCompat
 
+omit [DecidableEq α] in
 /-- Boundary representation plus crossing local constraints give periodic
 single-block states.
 
@@ -258,6 +262,7 @@ theorem
   exact blockDiagonal_boundary_component_chainGroundSpace_of_pgvwc_comparison_of_injective
     μ A hN hLN X hBlk hUnital hNlarge C hC
 
+omit [DecidableEq α] in
 /-- Boundary-crossing local constraints supply the \(C^j,D^j\) comparison.
 
 Assume the block-diagonal periodic vector has already been written with
@@ -325,6 +330,7 @@ theorem
     exists_blockDiagonal_boundary_chainGroundSpace_of_crossing_pgvwc_comparison_of_boundary
       μ A hμ hBlk hUnital hN hLN hNlarge hCrossingSpan hψ hBoundary
 
+omit [DecidableEq α] in
 /-- The boundary-crossing comparison derived from the local constraint gives the
 periodic-boundary upgrade at all long crossing tails; only the short-tail span
 remains an explicit hypothesis.
@@ -398,6 +404,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_short_crossing_span_bn
         ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) ∧
       ∀ j : Fin r,
         groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ chainGroundSpace (A j) L N := by
+  classical
   let m : ℕ :=
     (L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1)))
   have hCrossingSpan :
@@ -413,6 +420,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_short_crossing_span_bn
       μ A hμ hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital hN hL hLN hRange hNlarge
       hCrossingSpan hψ
 
+omit [DecidableEq α] in
 /-- Boundary-crossing local constraints give the block-diagonal periodic-boundary
 equality in the finite BNT range.
 
@@ -464,6 +472,7 @@ theorem
     chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
         ⨆ j : Fin r, chainGroundSpace (A j) L N ∧
       iSupIndep (fun j : Fin r => groundSpace (A j) N) := by
+  classical
   exact
     chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_bnt_c1_blockBoundary
       μ A hμ hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital hN hL hLN hRange
@@ -472,6 +481,7 @@ theorem
           μ A hμ hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital hN hL hLN hRange
           hNlarge hCrossingSpan hψ)
 
+omit [DecidableEq α] in
 /-- Boundary-crossing local constraints give the ground-space equality stated in
 Theorem 12 of arXiv:quant-ph/0608197.
 
@@ -510,11 +520,13 @@ theorem chainGroundSpace_toTensorFromBlocks_eq_iSup_of_crossing_pgvwc_comparison
       ∀ i : Fin N, N < i.val + L → WordTupleSpanTop A (N - i.val)) :
     chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
       ⨆ j : Fin r, chainGroundSpace (A j) L N := by
+  classical
   exact
     (chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_crossing_pgvwc_comparison
       μ A hμ hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital hN hL hLN hRange
       hNlarge hCrossingSpan).1
 
+omit [DecidableEq α] in
 /-- The \(C^j,D^j\) boundary-condition comparison gives the block-diagonal
 periodic-boundary equality in the finite BNT range.
 
@@ -569,6 +581,7 @@ theorem chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_pgvwc_compa
     chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
         ⨆ j : Fin r, chainGroundSpace (A j) L N ∧
       iSupIndep (fun j : Fin r => groundSpace (A j) N) := by
+  classical
   exact
     chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_bnt_c1_blockBoundary
       μ A hμ hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital hN hL hLN hRange
@@ -577,6 +590,7 @@ theorem chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_pgvwc_compa
           μ A hμ hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital hN hL hLN hRange
           hNlarge hψ (fun X hψX => hComparison hψ X hψX))
 
+omit [DecidableEq α] in
 /-- The \(C^j,D^j\) boundary-condition comparison gives the ground-space
 equality stated in Theorem 12 of arXiv:quant-ph/0608197.
 
@@ -623,6 +637,7 @@ theorem chainGroundSpace_toTensorFromBlocks_eq_iSup_of_pgvwc_comparison
                         Kraus.evalWord (A j) (List.ofFn ρ)) :
     chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
       ⨆ j : Fin r, chainGroundSpace (A j) L N := by
+  classical
   exact
     (chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_pgvwc_comparison
       μ A hμ hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital hN hL hLN hRange

@@ -56,19 +56,23 @@ noncomputable def uncleWallCrossMap (A : MPTensor α (Fin a))
   ∑ i, (mulLeftLinearMap (n := Fin a) ℂ (A i)).comp
     (mulRightLinearMap (l := Fin a) ℂ ((R i)ᴴ))
 
+omit [DecidableEq α] in
 @[simp] theorem uncleWallCrossMap_apply (A : MPTensor α (Fin a))
     (R : α → Matrix (Fin a) (Fin b) ℂ) (X : Matrix (Fin a) (Fin b) ℂ) :
     uncleWallCrossMap A R X = ∑ i, A i * X * (R i)ᴴ := by
   simp [uncleWallCrossMap, Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 @[simp] theorem uncleWallCorrelation_zero (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ) : uncleWallCorrelation A B R 0 = 0 := by
   simp [uncleWallCorrelation, uncleDomainWallWord]
 
+omit [DecidableEq α] in
 @[simp] theorem uncleWallGram_zero (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ) : uncleWallGram A B R 0 = 0 := by
   simp [uncleWallGram, uncleDomainWallWord]
 
+omit [DecidableEq α] in
 /-- Every finite moving-wall Gram matrix is positive semidefinite.
 This uses its coefficient sum, not a norm-growth hypothesis. -/
 theorem uncleWallGram_posSemidef (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
@@ -77,6 +81,7 @@ theorem uncleWallGram_posSemidef (A : MPTensor α (Fin a)) (B : MPTensor α (Fin
   exact Matrix.posSemidef_sum _ fun σ _ ↦
     Matrix.posSemidef_self_mul_conjTranspose (uncleDomainWallWord A B R (List.ofFn σ))
 
+omit [DecidableEq α] in
 private theorem sum_ofFn_cons {V : Type*} [AddCommMonoid V]
     (f : List α → V) (n : ℕ) :
     ∑ σ : Fin (n + 1) → α, f (List.ofFn σ) =
@@ -91,6 +96,7 @@ private theorem sum_mul_pair {ι : Type*} [Fintype ι] {r s t u v : ℕ}
     (∑ i, U * f i * g i * V) = U * (∑ i, f i * g i) * V := by
   simp [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 private theorem sum_evalWord_mul_conjTranspose (B : MPTensor α (Fin b))
     (hB : Kraus.mapLM B 1 = 1) (n : ℕ) :
     ∑ σ : Fin n → α, Kraus.evalWord B (List.ofFn σ) *
@@ -105,6 +111,7 @@ private theorem sum_evalWord_mul_conjTranspose (B : MPTensor α (Fin b))
         rw [ih, hB]
   simpa only [Kraus.mapLM_pow_apply, Matrix.mul_one] using hpow n
 
+omit [DecidableEq α] in
 /-- The correlation obeys an affine mixed-transfer recurrence under
 source unital normalization of the right block; arXiv:1210.6613,
 proof of Lemma lowenergystates, formula for \(\Xi_R\). -/
@@ -131,6 +138,7 @@ theorem uncleWallCorrelation_succ (A : MPTensor α (Fin a)) (B : MPTensor α (Fi
   simpa [uncleWallCorrelation, uncleWallSeed, Kraus.mixedMapLM_apply,
     Matrix.mul_assoc, Matrix.mul_sum, Matrix.sum_mul] using hswap
 
+omit [DecidableEq α] in
 /-- The finite Gram recurrence separates propagation, both cross terms,
 and the one-site wall Gram matrix; arXiv:1210.6613, proof of Lemma
 lowenergystates, formula for \(\Xi_R\). -/
@@ -177,6 +185,7 @@ theorem uncleWallGram_succ (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     Matrix.conjTranspose_sum]
   abel
 
+omit [DecidableEq α] in
 /-- Exact finite geometric expansion of the wall correlation;
 arXiv:1210.6613, the mixed-transfer sum in \(\Xi_R\). -/
 theorem uncleWallCorrelation_eq_sum (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
@@ -200,6 +209,7 @@ noncomputable def uncleWallGramWeight (A : MPTensor α (Fin a)) (B : MPTensor α
     (ρ : Matrix (Fin a) (Fin a) ℂ) (n : ℕ) : ℂ :=
   Matrix.trace (ρ * uncleWallGram A B R n)
 
+omit [DecidableEq α] in
 /-- The finite Gram weight is nonnegative for a positive left density.
 This is finite positivity, not strict positivity of the asymptotic coefficient
 in arXiv:1210.6613, Lemma lowenergystates. -/
@@ -207,6 +217,7 @@ theorem uncleWallGramWeight_nonneg (A : MPTensor α (Fin a)) (B : MPTensor α (F
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosSemidef) (n : ℕ) :
     0 ≤ uncleWallGramWeight A B R ρ n := by
+  classical
   exact hρ.trace_mul_nonneg (uncleWallGram_posSemidef A B R n)
 
 /-- The scalar cross contraction appearing in the norm calculation;
@@ -218,6 +229,7 @@ noncomputable def uncleWallCrossWeight (A : MPTensor α (Fin a))
   (Matrix.traceLinearMap (Fin a) ℂ ℂ).comp
     ((mulLeftLinearMap (n := Fin a) ℂ ρ).comp (uncleWallCrossMap A R))
 
+omit [DecidableEq α] in
 @[simp] theorem uncleWallCrossWeight_apply (A : MPTensor α (Fin a))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (ρ : Matrix (Fin a) (Fin a) ℂ) (X : Matrix (Fin a) (Fin b) ℂ) :
@@ -228,6 +240,7 @@ private theorem trace_mul_conjTranspose_eq_star {ρ X : Matrix (Fin a) (Fin a) �
   rw [← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul, hρ.eq,
     Matrix.trace_mul_comm]
 
+omit [DecidableEq α] in
 /-- The exact weighted scalar recurrence uses only the source stationary
 left density and the unital right block. Hermiticity pairs the cross terms;
 arXiv:1210.6613, proof of Lemma lowenergystates. -/
@@ -239,6 +252,7 @@ theorem uncleWallGramWeight_succ (A : MPTensor α (Fin a)) (B : MPTensor α (Fin
       Matrix.trace (ρ * ∑ i, R i * (R i)ᴴ) +
       (uncleWallCrossWeight A R ρ (uncleWallCorrelation A B R n) +
         star (uncleWallCrossWeight A R ρ (uncleWallCorrelation A B R n))) := by
+  classical
   rw [uncleWallGramWeight, uncleWallGram_succ A B R hB]
   simp only [Matrix.mul_add, Matrix.trace_add]
   rw [Kraus.mapLM_apply, Kraus.trace_mul_map_eq_trace_adjointMap_mul, hA,
@@ -263,6 +277,7 @@ private theorem weighted_prefix_succ (g : ℕ → ℂ) (n : ℕ) :
   rw [hsub, Nat.cast_add, Nat.cast_one]
   ring
 
+omit [DecidableEq α] in
 /-- Exact finite weighted mixed-transfer formula for the moving-wall
 Gram coefficient. At length two it reads twice the one-site Gram weight
 plus twice the real part of the seed cross contraction. This is the finite

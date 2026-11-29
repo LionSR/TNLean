@@ -30,6 +30,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
 
+omit [DecidableEq α] in
 /-- Nonnegativity of the limiting wall coefficient follows from the
 positive finite Gram weights; arXiv:1210.6613, proof of Lemma lowenergystates.
 This does not assert strict positivity or genericity. -/
@@ -39,6 +40,7 @@ theorem uncleWallNormSlope_nonneg (A : MPTensor α (Fin a)) (B : MPTensor α (Fi
     (hA : Kraus.adjointMap A ρ = ρ) (hB : Kraus.mapLM B 1 = 1)
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
     0 ≤ uncleWallNormSlope A B R ρ := by
+  classical
   have hlim := uncleWallGramWeight_normalized_tendsto A B R ρ hρ.isHermitian hA hB hSpect
   have hnonneg (n : ℕ) : 0 ≤ ((n : ℝ)⁻¹) • uncleWallGramWeight A B R ρ n :=
     smul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg n)) (uncleWallGramWeight_nonneg A B R ρ hρ n)
@@ -51,6 +53,7 @@ theorem uncleWallNormSlope_nonneg (A : MPTensor α (Fin a)) (B : MPTensor α (Fi
       Tendsto.congr (fun n ↦ (Complex.nonneg_iff.mp (hnonneg n)).2) tendsto_const_nhds
     exact tendsto_nhds_unique hzero him
 
+omit [DecidableEq α] in
 /-- If the correlation seed vanishes, every mixed correlation term
 vanishes, so the source slope is exactly its one-site Gram contraction;
 arXiv:1210.6613, proof of Lemma lowenergystates. -/
@@ -58,8 +61,10 @@ theorem uncleWallNormSlope_of_seed_eq_zero (A : MPTensor α (Fin a)) (B : MPTens
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hC : uncleWallSeed B R = 0) :
     uncleWallNormSlope A B R ρ = Matrix.trace (ρ * ∑ i, R i * (R i)ᴴ) := by
+  classical
   simp [uncleWallNormSlope, uncleWallCorrelationLimit, hC]
 
+omit [DecidableEq α] in
 private theorem uncleWall_oneSiteGram_ne_zero
     (R : α → Matrix (Fin a) (Fin b) ℂ) (hR : R ≠ 0) :
     (∑ i, R i * (R i)ᴴ) ≠ 0 := by
@@ -77,6 +82,7 @@ private theorem uncleWall_oneSiteGram_ne_zero
     (Complex.nonneg_iff.mp (Matrix.posSemidef_self_mul_conjTranspose (R i)).trace_nonneg).2.symm
   exact Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp (Complex.ext hre him)
 
+omit [DecidableEq α] in
 /-- A nonzero wall with zero correlation seed has strictly positive
 slope for a faithful density. This is a derived positive case, not a
 norm-growth premise; arXiv:1210.6613, proof of Lemma lowenergystates. -/
@@ -86,11 +92,13 @@ theorem uncleWallNormSlope_pos_of_seed_eq_zero
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef)
     (hC : uncleWallSeed B R = 0) (hR : R ≠ 0) :
     0 < uncleWallNormSlope A B R ρ := by
+  classical
   rw [uncleWallNormSlope_of_seed_eq_zero A B R ρ hC]
   exact hρ.trace_mul_pos_of_posSemidef_of_ne_zero
     (Matrix.posSemidef_sum _ fun i _ ↦ Matrix.posSemidef_self_mul_conjTranspose (R i))
     (uncleWall_oneSiteGram_ne_zero R hR)
 
+omit [DecidableEq α] in
 /-- A physical coefficient annihilating the adjoint right-block letters
 makes a rectangular scalar wall have zero correlation seed;
 arXiv:1210.6613, positive norm-coefficient construction in the proof of
@@ -102,6 +110,7 @@ theorem uncleWallSeed_smul_of_annihilator (B : MPTensor α (Fin b)) (c : α → 
   simp_rw [Matrix.smul_mul, ← Matrix.mul_smul]
   rw [← Matrix.mul_sum, hc, Matrix.mul_zero]
 
+omit [DecidableEq α] in
 /-- There is a nonzero physical coefficient annihilating the adjoint
 right-block letters when the physical dimension exceeds their matrix
 space dimension. This constructs the source positive case rather than
@@ -123,6 +132,7 @@ theorem exists_uncleWall_adjoint_annihilator (B : MPTensor α (Fin b))
   change f (x - y) = 0
   rw [map_sub, hxy, sub_self]
 
+omit [DecidableEq α] in
 /-- An explicit scalar rectangular wall gives a positive value of the
 source norm coefficient whenever the physical dimension exceeds the
 right-block matrix dimension and both bond dimensions are positive.
@@ -150,6 +160,7 @@ theorem exists_uncleWallNormSlope_pos [NeZero a] [NeZero b]
   have hC : uncleWallSeed B R = 0 := uncleWallSeed_smul_of_annihilator B c M hczero
   exact ⟨R, hC, hR, uncleWallNormSlope_pos_of_seed_eq_zero A B R ρ hρ hC hR⟩
 
+omit [DecidableEq α] in
 /-- The source full perturbation span supplies enough physical coefficients
 for the preceding positive wall witness. This shows that the coefficient
 has a positive value somewhere in wall space; it does not require that the
@@ -164,6 +175,7 @@ theorem exists_uncleWallNormSlope_pos_of_injective_perturbation [NeZero a] [NeZe
     (ρ : Matrix (Fin a) (Fin a) ℂ) (hρ : ρ.PosDef) :
     ∃ R : α → Matrix (Fin a) (Fin b) ℂ,
       uncleWallSeed B R = 0 ∧ R ≠ 0 ∧ 0 < uncleWallNormSlope A B R ρ := by
+  classical
   have hdim : (a + b) * (a + b) ≤ Fintype.card α := by
     have h := finrank_le_of_span_eq_top hPert.span_eq_top
     simpa [Module.finrank_matrix] using h

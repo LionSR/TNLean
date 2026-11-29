@@ -38,17 +38,19 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
+omit [DecidableEq α] [Fintype α] in
 /-- A length at which a tensor is block injective identifies the two boundary
 matrices in a word intertwiner and promotes the relation to one-site
 commutation. This is the boundary-identification step in
 arXiv:quant-ph/0608197, Theorem 12, proof lines 1454--1456. -/
-theorem boundary_eq_and_commutes_of_isNBlkInjective_of_intertwines
+theorem boundary_eq_and_commutes_of_isNBlkInjective_of_intertwines [Finite α]
     {D S : ℕ} {A : MPTensor α (Fin D)}
     (hBlk : Kraus.IsNBlkInjective A S) (hS : 0 < S)
     (X Y : Matrix (Fin D) (Fin D) ℂ)
     (hIntertwine : ∀ ω : Fin S → α,
       X * Kraus.evalWord A (List.ofFn ω) = Kraus.evalWord A (List.ofFn ω) * Y) :
     X = Y ∧ ∀ a : α, X * A a = A a * X := by
+  have : Fintype α := Fintype.ofFinite α
   have hMaps : LinearMap.mulLeft ℂ X = LinearMap.mulRight ℂ Y := by
     apply LinearMap.ext_on_range
       (v := fun ω : Fin S → α ↦ Kraus.evalWord A (List.ofFn ω))
@@ -64,6 +66,7 @@ theorem boundary_eq_and_commutes_of_isNBlkInjective_of_intertwines
   intro ω
   rw [hIntertwine ω, hXY]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Comparing open-boundary decompositions before and after moving the cut
 gives a blockwise boundary intertwiner.
 
@@ -150,10 +153,11 @@ theorem block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq
       rw [Matrix.mul_assoc]
       exact Matrix.trace_mul_comm _ _
 
+omit [DecidableEq α] [Fintype α] in
 /-- Length-indexed form of the global-cut comparison, with the chain length
 kept as a separate variable. This is the change-of-cut comparison in
 arXiv:quant-ph/0608197, Theorem 12, proof lines 1454--1456. -/
-theorem block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq_of_add_eq
+theorem block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq_of_add_eq [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {N K S : ℕ} (hKS : K + S = N) (hS : 0 < S)
@@ -166,10 +170,13 @@ theorem block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq_of_a
     ∀ (ω : Fin S → α) (j : Fin r),
       X j * Kraus.evalWord (A j) (List.ofFn ω) =
         Kraus.evalWord (A j) (List.ofFn ω) * Y j := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   subst N
   exact block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq
     A hS hSpan X Y hEq
 
+omit [DecidableEq α] [Fintype α] in
 /-- Close block-diagonal boundary conditions from an open-boundary
 representation and a simultaneous span on the complement of an injective tail.
 This packages the common change-of-cut argument used by both the doubly
@@ -177,7 +184,7 @@ normalized and positive-dual PGVWC07 routes.
 
 The change-of-cut argument formalized here is the boundary-closing step in
 arXiv:quant-ph/0608197, Theorem 12, proof lines 1454--1456. -/
-theorem exists_blockDiagonal_boundary_chainGroundSpace_of_global_cut_of_openBoundary
+theorem exists_blockDiagonal_boundary_chainGroundSpace_of_global_cut_of_openBoundary [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L₀ L N : ℕ}
@@ -197,6 +204,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_global_cut_of_openBoun
         ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) ∧
       ∀ j : Fin r,
         groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ chainGroundSpace (A j) L N := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   obtain ⟨X, hψX⟩ := hOpenBoundary hψ
   let s : Fin N := ⟨N - L₀, by omega⟩
@@ -262,6 +270,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_global_cut_of_openBoun
   intro β
   exact hCommWord j (List.ofFn β)
 
+omit [DecidableEq α] in
 /-- A global change of cut closes the block-diagonal boundary conditions in
 the sharp PGVWC07 source range.
 
@@ -295,6 +304,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_global_cut_bnt_c1_pgvw
         ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) ∧
       ∀ j : Fin r,
         groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ chainGroundSpace (A j) L N := by
+  classical
   have hN : 0 < N := by omega
   have hL : 0 < L := by omega
   have hLN : L ≤ N := by omega
@@ -311,6 +321,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_global_cut_bnt_c1_pgvw
     omega
   · exact hψ
 
+omit [DecidableEq α] in
 /-- A global change of cut closes the block-diagonal boundary conditions
 under the PGVWC07 source normalization: source unitality together with positive,
 full-rank dual fixed points. No left-canonical identity is assumed on the source
@@ -345,6 +356,7 @@ theorem
         ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) ∧
       ∀ j : Fin r,
         groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ chainGroundSpace (A j) L N := by
+  classical
   have hN : 0 < N := by omega
   have hL : 0 < L := by omega
   have hLN : L ≤ N := by omega
@@ -361,6 +373,7 @@ theorem
     omega
   · exact hψ
 
+omit [DecidableEq α] in
 /-- Under the PGVWC07 source normalization, the periodic chain space of
 the block sum is the sum of the periodic block spaces, and the open-boundary
 block spaces are independent. This is the unrestricted source-shaped chain-space
@@ -391,6 +404,7 @@ theorem
     chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
         ⨆ j : Fin r, chainGroundSpace (A j) L N ∧
       iSupIndep (fun j : Fin r ↦ groundSpace (A j) N) := by
+  classical
   have hN : 0 < N := by omega
   have hLN : L ≤ N := by omega
   have hClose :
@@ -409,6 +423,7 @@ theorem
       groundSpace_iSupIndep_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
         A hr hIrr hBlocks Λ hΛ hDualFixed hBlk hL₀ hUnital (by omega)
 
+omit [DecidableEq α] in
 /-- The unrestricted PGVWC07 source-shaped periodic chain-space equality.
 
 Source: arXiv:quant-ph/0608197, canonical normalization lines 742--763 and
@@ -434,10 +449,11 @@ theorem
       (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
     (hNlarge : L + L₀ ≤ N) :
     chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
-      ⨆ j : Fin r, chainGroundSpace (A j) L N :=
-  (chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_pgvwc07_of_dualFixedPoint
-    μ A hμ hr hIrr hBlocks Λ hΛ hDualFixed hBlk hL₀ hUnital
-      hRange hNlarge).1
+      ⨆ j : Fin r, chainGroundSpace (A j) L N := by
+      classical
+      exact (chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_pgvwc07_of_dualFixedPoint
+      μ A hμ hr hIrr hBlocks Λ hΛ hDualFixed hBlk hL₀ hUnital
+        hRange hNlarge).1
 
 /-- Under the unrestricted PGVWC07 source normalization, blockwise periodic
 uniqueness implies containment of the block-sum parent-Hamiltonian kernel in the
@@ -535,6 +551,7 @@ theorem
   · exact bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks
       μ A hμ hN hLN
 
+omit [DecidableEq α] in
 /-- At the length bound of Perez-Garcia, Verstraete, Wolf, and Cirac, the
 periodic chain space of a normalized BNT block sum is the sum of the periodic
 chain spaces of its blocks, while the open-boundary block spaces are independent.
@@ -567,12 +584,14 @@ theorem
     chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
         ⨆ j : Fin r, chainGroundSpace (A j) L N ∧
       iSupIndep (fun j : Fin r ↦ groundSpace (A j) N) := by
+  classical
   apply
     chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_pgvwc07_of_dualFixedPoint
       μ A hμ hr hIrr hBlocks (fun _ ↦ 1) (fun _ ↦ Matrix.PosDef.one)
         (fun j ↦ ?_) hBlk hL₀ hUnital hRange hNlarge
   simpa [Kraus.transferMap] using hLeft j
 
+omit [DecidableEq α] in
 /-- At the source length bound, the normalized BNT block-diagonal periodic
 chain space is the sum of the periodic chain spaces of its blocks.
 
@@ -598,6 +617,7 @@ theorem chainGroundSpace_toTensorFromBlocks_eq_iSup_of_global_cut_bnt_c1_pgvwc07
     (hNlarge : L + L₀ ≤ N) :
     chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
       ⨆ j : Fin r, chainGroundSpace (A j) L N := by
+  classical
   exact
     (chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_global_cut_bnt_c1_pgvwc07
       μ A hμ hr hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital hRange hNlarge).1

@@ -98,11 +98,12 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 
 variable {ι : Type*} [Finite ι] {dim : ι → ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- Eventual middle-space independence and the individual eventual one-step
 intersection identities imply the eventual joint intersection identity.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 4, Proposition
 forintersection and Lemma intersectionequivalence. -/
-theorem eventually_iSup_groundSpace_restriction_intersection_of_independent_middle
+theorem eventually_iSup_groundSpace_restriction_intersection_of_independent_middle [Finite α]
     (A : ∀ j, MPTensor α (Fin (dim j)))
     (hIndep : ∀ᶠ n in atTop, iSupIndep (fun j => groundSpace (A j) n))
     (hInter : ∀ j, ∀ᶠ n in atTop,
@@ -113,9 +114,11 @@ theorem eventually_iSup_groundSpace_restriction_intersection_of_independent_midd
       ((⨅ b : α, (⨆ j, groundSpace (A j) (n + 1)).comap (restrictLastₗ b)) ⊓
         ⨅ a : α, (⨆ j, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a)) =
         ⨆ j, groundSpace (A j) (n + 2) := by
+  have : Fintype α := Fintype.ofFinite α
   filter_upwards [hIndep, Filter.eventually_all.mpr hInter] with n hn hStep
   exact iSup_groundSpace_eq_restriction_intersection_of_middle_independent A hn hStep
 
+omit [DecidableEq α] in
 /-- A finite family of inequivalent primitive tensors with faithful
 invariant matrices has the joint one-step intersection property at every
 sufficiently large length. Middle-space independence follows from overlap
@@ -133,6 +136,7 @@ theorem eventually_iSup_groundSpace_restriction_intersection_of_hasComplementary
       ((⨅ b : α, (⨆ j, groundSpace (A j) (n + 1)).comap (restrictLastₗ b)) ⊓
         ⨅ a : α, (⨆ j, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a)) =
         ⨆ j, groundSpace (A j) (n + 2) := by
+  classical
   have hPeriodic : ∀ j, IsPeriodic 1 (A j) := fun j =>
     (IsPeriodic.one_iff_primitive (A j)).mpr
       ⟨(hP j).isIrreducibleFamily_of_posDef (hρ j), (hP j).norm, (hP j).isPrimitive⟩

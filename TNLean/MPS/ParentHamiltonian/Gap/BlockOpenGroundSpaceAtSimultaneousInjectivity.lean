@@ -27,13 +27,15 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Simultaneous injectivity at a positive length propagates to every larger
 length, without normalization assumptions on the original blocks.
 Source: arXiv:2011.12127, Section IV.C, lines 2114--2129. -/
-theorem wordTupleSpanTop_of_ge
+theorem wordTupleSpanTop_of_ge [Finite α]
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) {S n : ℕ}
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S) (hSn : S ≤ n) :
     WordTupleSpanTop A n := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   choose B ζ ρ hζ hGauge _hmpv hP _hρ _hGS _hPI _hCGS using
     fun j ↦ exists_hasComplementaryFixedPointGap_gauge_of_isNormal

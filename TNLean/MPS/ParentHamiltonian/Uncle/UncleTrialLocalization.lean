@@ -27,6 +27,7 @@ open ManyBody.Interaction (translationInvariant)
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- A local pair disjoint from a numbered segment leaves its word fixed. -/
 theorem uncleConfigSegment_contiguous_outside {T : ℕ}
     (τ : (Fin T → α)) (s n i : ℕ) (hs : s + n ≤ T) (σ : (Fin 2 → α))
@@ -40,6 +41,7 @@ theorem uncleConfigSegment_contiguous_outside {T : ℕ}
     change ¬(i ≤ s + j.val ∧ s + j.val < i + 2)
     rcases h with h | h <;> omega)]
 
+omit [DecidableEq α] [Fintype α] in
 private theorem uncleConfigSegment_contiguous_inside {T : ℕ}
     (τ : (Fin T → α)) (s n i : ℕ) (hs : s + n ≤ T) (σ : (Fin 2 → α))
     (hsi : s ≤ i) (hi : i + 2 ≤ s + n) :
@@ -71,6 +73,7 @@ private theorem uncleConfigSegment_contiguous_inside {T : ℕ}
     apply congrArg τ
     exact Fin.ext (by change s + (i - s + 2 + j.val) = i + 2 + j.val; omega)
 
+omit [DecidableEq α] [Fintype α] in
 private theorem trace_evalWord_pair_mem_groundSpace {c : ℕ} (C : MPTensor α (Fin c))
     (P Q : Matrix (Fin c) (Fin c) ℂ) :
     (fun σ : (Fin 2 → α) ↦ Matrix.trace (P * Kraus.evalWord C (List.ofFn σ) * Q)) ∈
@@ -271,6 +274,7 @@ private theorem uncleTrial_contiguous_cancel
         (uncleConfigSegment τ (5 * N + 1) (i - (5 * N + 1)) (by omega))
         (uncleConfigSegment τ (i + 2) (6 * N + 1 - (i + 2)) (by omega))
 
+omit [DecidableEq α] [Fintype α] in
 private theorem uncleConfigSegment_last_outside
     (N : ℕ) (hN : 0 < N) (τ : (Fin (6 * N + 1) → α)) (σ : (Fin 2 → α))
     (s n : ℕ) (hs : 1 ≤ s) (hn : s + n ≤ 6 * N) :
@@ -282,6 +286,7 @@ private theorem uncleConfigSegment_last_outside
   exact cyclicCfg_complement_site (by omega) (by omega) (by omega) σ τ
     (show 2 - 1 ≤ s + j.val by omega) (show s + j.val < 6 * N + 1 - 1 by omega)
 
+omit [DecidableEq α] [Fintype α] in
 private theorem uncleConfigSegment_last_prefix
     (N : ℕ) (hN : 0 < N) (τ : (Fin (6 * N + 1) → α)) (σ : (Fin 2 → α)) :
     uncleConfigSegment
@@ -304,6 +309,7 @@ private theorem uncleConfigSegment_last_prefix
     exact cyclicCfg_complement_site (by omega) (by omega) (by omega) σ τ
       (show 2 - 1 ≤ 1 + j.val by omega) (show 1 + j.val < 6 * N + 1 - 1 by omega)
 
+omit [DecidableEq α] [Fintype α] in
 private theorem uncleConfigSegment_last_suffix
     (N : ℕ) (hN : 0 < N) (τ : (Fin (6 * N + 1) → α)) (σ : (Fin 2 → α)) :
     uncleConfigSegment

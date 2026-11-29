@@ -513,8 +513,8 @@ support frames and virtual representatives need not be continuous. The exact sup
 unitary covariance is supplied; no construction from a physical gap is asserted.
 Source context: arXiv:1010.3732, Appendix C, lines 2653–2717. -/
 theorem eventually_cohomologousTo_of_continuousAt_unital_supported_family
-    {T : Type*} [τ : TopologicalSpace T] {G : Type} [Group G] {α : Type*} [Fintype α] [DecidableEq α]
-    {k : ℕ}
+    {T : Type*} [τ : TopologicalSpace T] {G : Type} [Group G]
+    {α : Type*} [Fintype α] [DecidableEq α] {k : ℕ}
     (D : T → ℕ) (ω : T → ScalarCocycle G)
     (ρ : ∀ t, ProjectiveRepresentation (D := D t) (ω t))
     (B : T → MPTensor α (Fin k)) (t₀ : T) (hB : ContinuousAt B t₀)

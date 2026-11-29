@@ -33,6 +33,7 @@ namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} [NeZero D]
 
 set_option linter.style.longLine false in
+omit [DecidableEq α] in
 /-- The distinct normal representatives of a canonical tensor have a
 positive simultaneous injectivity length \(S\) for which the parent
 interaction range \(S+1\) is at most \(3D^5\).
@@ -44,6 +45,7 @@ theorem
     {A : MPTensor α (Fin D)} (data : CPSVCanonicalFormData A) :
     ∃ S : ℕ, 0 < S ∧ S + 1 ≤ 3 * D ^ 5 ∧
       WordTupleSpanTop (fun j ↦ data.blocks (data.representativeIndex j)) S := by
+  classical
   exact IsCPSVBasisOfNormalTensors.exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five
     (NeZero.pos D) data.sum_representative_dim_le data.bntRefinement.representativesBNT
 

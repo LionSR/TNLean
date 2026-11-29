@@ -35,6 +35,7 @@ open ManyBody.Interaction (translationInvariant)
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 private theorem blockedConfigEquiv_one_two (σ : (Fin 1 → Fin 2 → α)) :
     Kraus.blockConfigEquiv α 1 2 σ = σ 0 := by
   apply List.ofFn_injective
@@ -99,10 +100,11 @@ theorem hamiltonian_uncleInteraction_apply_eq_zero_iff_boundary_windows
     (mem_uncleBoundarySpace_two_iff A B R L
       (cyclicRestrictₗ (Fin.pos i) 2 i τ ψ)).symm
 
+omit [DecidableEq α] [Fintype α] in
 /-- The source's derived intersection property reconstructs the full open
 boundary space from nonwrapping two-site constraints. Source:
 arXiv:1210.6613, thm:gs-subspace-uncle, lines 1098–1113. -/
-theorem mem_uncleBoundarySpace_of_cyclic_windows
+theorem mem_uncleBoundarySpace_of_cyclic_windows [Finite α]
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
@@ -111,6 +113,7 @@ theorem mem_uncleBoundarySpace_of_cyclic_windows
     (hwindow : ∀ (i : Fin N) (τ : Fin N → α),
       cyclicRestrictₗ (Fin.pos i) 2 i τ ψ ∈ uncleBoundarySpace A B R L 2) :
     ψ ∈ uncleBoundarySpace A B R L N := by
+  have : Fintype α := Fintype.ofFinite α
   by_cases hd : IsEmpty α
   · have hψ : ψ = 0 := by
       ext σ

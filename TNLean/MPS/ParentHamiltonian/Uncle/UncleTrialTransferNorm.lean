@@ -56,6 +56,7 @@ def uncleWallGramMap (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
   Matrix.rectangularKrausMap
     (fun σ : (Fin n → α) ↦ uncleDomainWallWord A B R (List.ofFn σ))
 
+omit [DecidableEq α] in
 /-- The finite source Gram matrix is exactly the Gram map at the identity.
 Source: arXiv:1210.6613, proof of Lemma lowenergystates. -/
 @[simp] theorem uncleWallGramMap_one (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
@@ -73,6 +74,7 @@ def uncleTwoWallTransfer (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
   (Kraus.mapLM A ^ p).comp ((uncleWallGramMap A B R r).comp
     ((Kraus.mapLM B ^ q).comp ((uncleWallGramMap B A L s).comp (Kraus.mapLM A ^ t))))
 
+omit [DecidableEq α] in
 /-- The operator trace is exactly the sum of squared five-segment
 coefficients, before identifying the product of configuration spaces with the
 physical chain. Source: arXiv:1210.6613, the norm of phiN-def. -/
@@ -95,6 +97,7 @@ theorem trace_uncleTwoWallTransfer_eq_sum (A : MPTensor α (Fin a)) (B : MPTenso
   rw [Matrix.linearMap_trace_rectangularKrausMap]
   simp only [Fintype.sum_prod_type, uncleTwoWallCoefficient, Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- The two exterior A segments join under the operator trace. For the
 source trial their common length N therefore becomes one separation of
 length 2N. Source: arXiv:1210.6613, the cyclic contraction in the proof of
@@ -135,6 +138,7 @@ def uncleFiveConfigEquiv (p r q s t : ℕ) :
   exact e₁.trans (e₂.trans (e₃.trans (e₄.trans (e₅.trans (e₆.trans
     (Fin.appendEquiv (α := α) (p + r + q + s) t))))))
 
+omit [DecidableEq α] [Fintype α] in
 /-- The five-segment configuration equivalence is left-associated concatenation.
 Source: arXiv:1210.6613, the physical word ordering in phiN-def. -/
 theorem uncleFiveConfigEquiv_apply (p r q s t : ℕ)
@@ -143,6 +147,7 @@ theorem uncleFiveConfigEquiv_apply (p r q s t : ℕ)
       Fin.append (Fin.append (Fin.append (Fin.append z.1 z.2.1) z.2.2.1)
         z.2.2.2.1) z.2.2.2.2 := rfl
 
+omit [DecidableEq α] in
 /-- The squared norm of the actual finite two-wall trial is the real
 operator trace of its five actual transfer maps. This is a finite identity,
 not an assumed large-separation factorization or norm-growth conclusion.
@@ -168,6 +173,7 @@ theorem norm_uncleTwoWallTrial_sq_eq_trace_transfer
   simp only [map_sum, Complex.reCLM_apply, Complex.star_def,
     Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
 
+omit [DecidableEq α] in
 /-- The actual source trial norm is the cyclic contraction with separation
 lengths 2N in A and 2N−1 in B, and two moving intervals of N+1 sites.
 No limiting factorization is supplied. Source: arXiv:1210.6613,
@@ -180,11 +186,13 @@ theorem norm_uncleTwoWallTrialSource_sq_eq_trace_transfer
         (uncleTwoWallTrialSource A B R L N)‖ ^ 2 =
       (LinearMap.trace ℂ (Matrix (Fin a) (Fin a) ℂ)
         (uncleTwoWallTransfer A B R L (2 * N) (N + 1) (2 * N - 1) (N + 1) 0)).re := by
+  classical
   rw [norm_uncleTwoWallTrialSource_eq A B R L N hN,
     norm_uncleTwoWallTrial_sq_eq_trace_transfer]
   exact congrArg Complex.re (by simpa only [two_mul] using
     trace_uncleTwoWallTransfer_join_exterior A B R L N (N + 1) (2 * N - 1) (N + 1) N)
 
+omit [DecidableEq α] in
 /-- Replacing the two separated transfer powers by their actual canonical
 rank-one trace contractions gives exactly the product of the two finite
 one-wall weights. This identifies the leading term without assuming that
@@ -204,6 +212,7 @@ theorem trace_uncleWallGram_rankOne_factorization
         ((fA.smulRight 1).comp ((uncleWallGramMap A B R r).comp
           ((fB.smulRight 1).comp (uncleWallGramMap B A L s)))) =
       uncleWallGramWeight A B R ρA r * uncleWallGramWeight B A L ρB s := by
+  classical
   dsimp only
   let fA := (Matrix.traceLinearMap (Fin a) ℂ ℂ).comp
     (mulLeftLinearMap (n := Fin a) ℂ ρA)
@@ -225,6 +234,7 @@ theorem trace_uncleWallGram_rankOne_factorization
   rfl
 
 open scoped Matrix.Norms.L2Operator in
+omit [DecidableEq α] in
 /-- Every power of a unital transfer map contracts the matrix operator norm.
 The trial-norm, factorization and overlap estimates of arXiv:1210.6613,
 proof of Lemma lowenergystates, bound their pure transfer powers this way. -/
@@ -269,6 +279,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
 
+omit [DecidableEq α] in
 /-- Replacing the separated transfer powers by their canonical
 contractions gives an error bounded by a quadratic length factor times a
 geometric sequence. The leading term is the product of the two
@@ -393,6 +404,7 @@ theorem uncleTwoWallTransfer_factorization_bound [NeZero a] [NeZero b]
       mul_le_mul_of_nonneg_right (by linarith) (by positivity)
     _ = (‖tr‖ + 1) * K * ((N + 1 : ℕ) : ℝ) ^ 2 * z ^ N := by ring
 
+omit [DecidableEq α] in
 /-- The squared norm of the source trial, divided by the squared
 moving-window length, converges to the product of the limiting
 wall coefficients. No positive-slope or norm-growth premise is required.
@@ -412,6 +424,7 @@ theorem uncleTwoWallTrialSource_normalized_norm_sq_tendsto [NeZero a] [NeZero b]
       ‖(WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
         (uncleTwoWallTrialSource A B R L N)‖ ^ 2 / ((N + 1 : ℕ) : ℝ) ^ 2) atTop
       (𝓝 ((uncleWallNormSlope A B R ρA * uncleWallNormSlope B A L ρB).re)) := by
+  classical
   obtain ⟨C, z, _, hz, hz1, hbound⟩ := uncleTwoWallTransfer_factorization_bound
     A B R L hIA hIB hUA hUB ρA hρA htrA ρB hρB htrB hFA hFB hAB hBA
   let m := fun N : ℕ ↦ ((N + 1 : ℕ) : ℝ)
@@ -514,6 +527,7 @@ private theorem norm_linearMap_trace_le_entry_bound
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       ring
 
+omit [DecidableEq α] in
 /-- An actual one-site R interval and one moving L interval have a uniform
 linear squared-norm bound, independently of every uniform padding length.
 The stationary faithful density and mixed damping are the source normalized
@@ -530,6 +544,7 @@ theorem norm_uncleTwoWallTrial_one_wall_sq_le_mul
     ∃ C : ℝ, 0 < C ∧ ∀ p q s t : ℕ,
       ‖(WithLp.linearEquiv 2 ℂ (NSiteSpace α (p + 1 + q + s + t))).symm
           (uncleTwoWallTrial A B R L p 1 q s t)‖ ^ 2 ≤ C * s := by
+  classical
   obtain ⟨C, hC, hL⟩ := uncleWallGramMap_apply_l2_opNorm_le_mul B A L ρ hρ hρB hA hSpect
   let S := (Matrix.trace (uncleWallGram A B R 1)).re
   have hS : 0 ≤ S :=
@@ -576,6 +591,7 @@ theorem norm_uncleTwoWallTrial_one_wall_sq_le_mul
     _ = ((a : ℝ) ^ 2 * K * C) * s := by ring
     _ ≤ D * s := mul_le_mul_of_nonneg_right (by dsimp [D]; linarith) (Nat.cast_nonneg s)
 
+omit [DecidableEq α] in
 /-- The complementary actual trial with its second wall interval pinned
 also has a uniform linear squared-norm bound in the first moving interval.
 Source: arXiv:1210.6613, proof of Lemma lowenergystates, lines 1289–1296. -/
@@ -590,6 +606,7 @@ theorem norm_uncleTwoWallTrial_second_wall_sq_le_mul
     ∃ C : ℝ, 0 < C ∧ ∀ p r q t : ℕ,
       ‖(WithLp.linearEquiv 2 ℂ (NSiteSpace α (p + r + q + 1 + t))).symm
           (uncleTwoWallTrial A B R L p r q 1 t)‖ ^ 2 ≤ C * r := by
+  classical
   obtain ⟨C, hC, hR⟩ := uncleWallGramMap_apply_l2_opNorm_le_mul A B R ρ hρ hρA hB hSpect
   let S := (Matrix.trace (uncleWallGram B A L 1)).re
   have hS : 0 ≤ S :=

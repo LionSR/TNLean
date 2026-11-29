@@ -95,6 +95,7 @@ noncomputable def localPhysicalLinearEquivES
   U.toLinearEquiv.trans ((rightFiberwiseLinearEquiv (S := (Fin (N - R) → α)) e).trans
     U.symm.toLinearEquiv)
 
+omit [DecidableEq α] in
 /-- A local physical change has a forward norm bound independent of volume. -/
 theorem norm_localPhysicalLinearEquivES_apply_le
     (e : EuclideanSpace ℂ (Fin R → α) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin R → α))
@@ -106,6 +107,7 @@ theorem norm_localPhysicalLinearEquivES_apply_le
   rw [U.symm.norm_map]
   simpa only [U.norm_map] using norm_rightFiberwiseLinearEquiv_apply_le e (U v)
 
+omit [DecidableEq α] in
 /-- A local physical change has an inverse norm bound independent of volume. -/
 theorem norm_localPhysicalLinearEquivES_symm_apply_le
     (e : EuclideanSpace ℂ (Fin R → α) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin R → α))
@@ -117,6 +119,7 @@ theorem norm_localPhysicalLinearEquivES_symm_apply_le
   rw [U.symm.norm_map]
   simpa only [U.norm_map] using norm_rightFiberwiseLinearEquiv_symm_apply_le e (U v)
 
+omit [DecidableEq α] in
 /-- Two fixed local physical changes have a product forward bound independent
 of their placement and of the chain length. -/
 theorem norm_two_localPhysicalLinearEquivES_apply_le
@@ -129,6 +132,7 @@ theorem norm_two_localPhysicalLinearEquivES_apply_le
       (localPhysicalLinearEquivES e₁ hR₁ j)) v‖ ≤
       (‖e₀.toLinearMap.toContinuousLinearMap‖ *
         ‖e₁.toLinearMap.toContinuousLinearMap‖) * ‖v‖ := by
+  classical
   have h₀ := norm_localPhysicalLinearEquivES_apply_le e₀ hR₀ i v
   have h₁ := norm_localPhysicalLinearEquivES_apply_le e₁ hR₁ j
     (localPhysicalLinearEquivES e₀ hR₀ i v)
@@ -136,6 +140,7 @@ theorem norm_two_localPhysicalLinearEquivES_apply_le
     simpa only [mul_assoc, mul_comm, mul_left_comm] using
       mul_le_mul_of_nonneg_left h₀ (norm_nonneg e₁.toLinearMap.toContinuousLinearMap))
 
+omit [DecidableEq α] in
 /-- Two fixed local physical changes have a product inverse bound independent
 of their placement and of the chain length. -/
 theorem norm_two_localPhysicalLinearEquivES_symm_apply_le
@@ -148,6 +153,7 @@ theorem norm_two_localPhysicalLinearEquivES_symm_apply_le
       (localPhysicalLinearEquivES e₁ hR₁ j)).symm v‖ ≤
       (‖e₀.symm.toLinearMap.toContinuousLinearMap‖ *
         ‖e₁.symm.toLinearMap.toContinuousLinearMap‖) * ‖v‖ := by
+  classical
   have h₁ := norm_localPhysicalLinearEquivES_symm_apply_le e₁ hR₁ j v
   have h₀ := norm_localPhysicalLinearEquivES_symm_apply_le e₀ hR₀ i
     ((localPhysicalLinearEquivES e₁ hR₁ j).symm v)

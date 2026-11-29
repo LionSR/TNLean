@@ -35,6 +35,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- A full simultaneous one-site span propagates to every positive word
 length by concatenation. -/
 theorem WordTupleSpanTop.of_one_of_pos
@@ -45,6 +46,7 @@ theorem WordTupleSpanTop.of_one_of_pos
   convert h using 1
   all_goals omega
 
+omit [DecidableEq α] in
 /-- A full simultaneous one-site span gives a common linear expression for
 the identity matrix in every block. -/
 theorem WordTupleSpanTop.exists_one_letter_identity_coefficients
@@ -63,6 +65,7 @@ theorem WordTupleSpanTop.exists_one_letter_identity_coefficients
   have hj := congrArg (fun M ↦ M j) hc
   simpa [I, wordTuple, Fintype.linearCombination_apply, List.ofFn_succ] using hj
 
+omit [DecidableEq α] in
 /-- A common one-letter expression for the block identities replaces the
 right-canonical normalization in the restriction argument of
 arXiv:quant-ph/0608197, Theorem 12, proof lines 1442--1452. -/
@@ -105,6 +108,7 @@ theorem pgvwc07_mem_iSup_groundSpace_of_trace_decomposition_of_identity_coeffici
     rw [hCompat j a b, hDE j b]
   exact pgvwc07_sum_leftBoundaryComponents_mem_iSup_groundSpace A C E n hACE
 
+omit [DecidableEq α] in
 /-- The two one-boundary restrictions imply membership in the next block
 ground-space sum when the identity tuple has a common one-letter expansion.
 This is the common-identity-coefficient variant of the local step in
@@ -120,11 +124,13 @@ theorem pgvwc07_mem_iSup_groundSpace_of_iSup_restrictions_of_identity_coefficien
     (hRight : ∀ a : α,
       restrictFirst ψ a ∈ ⨆ j : Fin r, groundSpace (A j) (n + 1)) :
     ψ ∈ ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   rcases pgvwc07_trace_decompositions_of_iSup_restrictions A ψ hLeft hRight with
     ⟨C, Dmat, hψ, hCoeff⟩
   exact pgvwc07_mem_iSup_groundSpace_of_trace_decomposition_of_identity_coefficients
     A hSpan c hId C Dmat hCoeff ψ hψ
 
+omit [DecidableEq α] in
 /-- The PGVWC one-step restriction intersection needs only a common
 one-letter expansion of the block identities, rather than right-canonical
 normalization. This is a local variant of the intersection step in
@@ -176,17 +182,19 @@ theorem pgvwc07_iSup_groundSpace_eq_restriction_intersection_of_identity_coeffic
       · intro φ ξ hφ hξ
         exact Submodule.add_mem _ hφ hξ
 
+omit [DecidableEq α] [Fintype α] in
 /-- A simultaneous one-site span propagates nearest-neighbor periodic
 constraints into the sum of the open-boundary block spaces. This is the
 restriction-intersection propagation in arXiv:quant-ph/0608197, Theorem 12,
 proof lines 1430--1452. -/
-theorem chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace_of_wordTupleSpanTop_one
+theorem chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace_of_wordTupleSpanTop_one [Finite α]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j : Fin r, μ j ≠ 0)
     (hOne : WordTupleSpanTop A 1) [Nonempty α]
     {N : ℕ} (hN : 2 < N) :
     chainGroundSpace (toTensorFromBlocks (μ := μ) A) 2 N ≤
       ⨆ j : Fin r, groundSpace (A j) N := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   obtain ⟨c, hId⟩ := hOne.exists_one_letter_identity_coefficients
   apply chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace
@@ -203,11 +211,12 @@ theorem chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace_of_wordTupleSpan
       A hSpan c hId
   simpa [Nat.add_assoc] using hstep
 
+omit [DecidableEq α] [Fintype α] in
 /-- A nearest-neighbor chain vector has block-diagonal open-boundary matrices
 when the simultaneous one-site word tuples span the product algebra. This is
 the block-boundary decomposition in arXiv:quant-ph/0608197, Theorem 12, proof
 lines 1430--1452. -/
-theorem exists_blockDiagonal_boundary_of_chainGroundSpace_of_wordTupleSpanTop_one
+theorem exists_blockDiagonal_boundary_of_chainGroundSpace_of_wordTupleSpanTop_one [Finite α]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j : Fin r, μ j ≠ 0)
     (hOne : WordTupleSpanTop A 1) [Nonempty α]
@@ -218,6 +227,8 @@ theorem exists_blockDiagonal_boundary_of_chainGroundSpace_of_wordTupleSpanTop_on
       ψ = groundSpaceMap (toTensorFromBlocks (μ := μ) A) N
         ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv)
           (Matrix.blockDiagonal' X)) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have hOpen : ψ ∈ ⨆ j : Fin r, groundSpace (A j) N :=
     chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace_of_wordTupleSpanTop_one
       μ A hμ hOne hN hψ
@@ -226,10 +237,11 @@ theorem exists_blockDiagonal_boundary_of_chainGroundSpace_of_wordTupleSpanTop_on
       μ A hμ hOpen
   exact ⟨X, hX⟩
 
+omit [DecidableEq α] [Fintype α] in
 /-- A global one-site change of cut closes the block-diagonal boundary
 matrices of a nearest-neighbor chain vector. This is the boundary-closing step
 in arXiv:quant-ph/0608197, Theorem 12, proof lines 1454--1456. -/
-theorem exists_blockDiagonal_boundary_chainGroundSpace_of_wordTupleSpanTop_one
+theorem exists_blockDiagonal_boundary_chainGroundSpace_of_wordTupleSpanTop_one [Finite α]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j : Fin r, μ j ≠ 0)
     (hOne : WordTupleSpanTop A 1) [Nonempty α]
@@ -243,6 +255,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_wordTupleSpanTop_one
       ∀ j : Fin r,
         groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈
           chainGroundSpace (A j) 2 N := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   obtain ⟨X, hψX⟩ :=
     exists_blockDiagonal_boundary_of_chainGroundSpace_of_wordTupleSpanTop_one
@@ -316,17 +329,20 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_wordTupleSpanTop_one
   intro β
   exact hCommWord j (List.ofFn β)
 
+omit [DecidableEq α] [Fintype α] in
 /-- A simultaneous one-site product span splits the nearest-neighbor periodic
 chain space into the periodic chain spaces of the blocks. This is the
 multiplicity-one distinct-block specialization of arXiv:quant-ph/0608197,
 Theorem 12, proof lines 1430--1456. -/
-theorem chainGroundSpace_toTensorFromBlocks_eq_iSup_of_wordTupleSpanTop_one
+theorem chainGroundSpace_toTensorFromBlocks_eq_iSup_of_wordTupleSpanTop_one [Finite α]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j : Fin r, μ j ≠ 0)
     (hOne : WordTupleSpanTop A 1) [Nonempty α]
     {N : ℕ} (hN : 2 < N) :
     chainGroundSpace (toTensorFromBlocks (μ := μ) A) 2 N =
       ⨆ j : Fin r, chainGroundSpace (A j) 2 N := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have hClose :
       chainGroundSpace (toTensorFromBlocks (μ := μ) A) 2 N ≤
         ⨆ j : Fin r, chainGroundSpace (A j) 2 N :=

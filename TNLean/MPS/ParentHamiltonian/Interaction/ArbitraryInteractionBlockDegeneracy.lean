@@ -69,13 +69,16 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D N L : ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- Joining the two cyclic blocks factors the closed-word amplitude.
 Source: PGVWC07, Theorem 11, `2blocks.1`, proof lines 1418–1422. -/
-theorem mpv_cyclicActiveBlockConfigEquiv_symm
+theorem mpv_cyclicActiveBlockConfigEquiv_symm [Finite α]
     (A : MPTensor α (Fin D)) (hLN : L ≤ N) (i : Fin N)
     (σ : (Fin L → α)) (τ : (Fin (N - L) → α)) :
     mpv A ((cyclicActiveBlockConfigEquiv (α := α) L hLN i).symm (σ, τ)) =
       groundSpaceMap A L (Kraus.evalWord A (List.ofFn τ)) σ := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   let ω := (cyclicActiveBlockConfigEquiv (α := α) L hLN i).symm (σ, τ)
   have hrot : (List.ofFn ω).rotate i.val = List.ofFn σ ++ List.ofFn τ := by
     apply List.ext_getElem
@@ -103,6 +106,7 @@ theorem mpv_cyclicActiveBlockConfigEquiv_symm
   conv_lhs => rw [← List.take_append_drop i.val (List.ofFn ω), Kraus.evalWord_append]
   exact Matrix.trace_mul_comm _ _
 
+omit [DecidableEq α] in
 /-- The cyclic active-block coordinates of the periodic Hilbert vector
 are the active boundary map with the complementary word as boundary matrix.
 Source: PGVWC07, Theorem 11, `2blocks.1`, proof lines 1418–1422. -/
@@ -111,6 +115,7 @@ theorem cyclicActiveBlock_mpvState_apply
     (σ : (Fin L → α)) (τ : (Fin (N - L) → α)) :
     cyclicActiveBlockConfigLinearIsometryEquiv (α := α) L hLN i (mpvState A N) (σ, τ) =
       groundSpaceMap A L (Kraus.evalWord A (List.ofFn τ)) σ := by
+  classical
   rw [cyclicActiveBlockConfigLinearIsometryEquiv_apply_apply, mpvState_apply,
     mpv_cyclicActiveBlockConfigEquiv_symm]
 
@@ -126,6 +131,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {r N L : ℕ} {dim : Fin r → ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- A simultaneous word span makes the periodic block vectors linearly
 independent when every virtual block is nonempty. This gives the degeneracy
 conclusion in PGVWC07, Theorem 11, `2blocks.1`, lines 1407–1416. -/

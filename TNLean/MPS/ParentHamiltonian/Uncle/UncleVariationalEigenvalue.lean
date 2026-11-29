@@ -109,7 +109,7 @@ are finite scalar inequalities, to be supplied by the canonical transfer
 limits and the mixed-overlap decay. Source application:
 arXiv:1210.6613, proof of thm:gapless, lines 1302–1314. -/
 theorem norm_mpv_span_projection_sq_le
-    {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ} (A : MPTensor α (Fin a))
+    {α : Type*} [Fintype α] {a b : ℕ} (A : MPTensor α (Fin a))
         (B : MPTensor α (Fin b)) (N : ℕ)
     (φ : EuclideanSpace ℂ (Fin N → α))
     (hA : (1 / 2 : ℝ) ≤ ‖mpvState A N‖ ^ 2)
@@ -117,8 +117,9 @@ theorem norm_mpv_span_projection_sq_le
     (hAB : ‖inner ℂ (mpvState A N) (mpvState B N)‖ ≤ 1 / 4) :
     ‖(Submodule.span ℂ ({mpvState A N, mpvState B N} :
         Set (EuclideanSpace ℂ (Fin N → α)))).starProjection φ‖ ^ 2 ≤
-      4 * (‖inner ℂ (mpvState A N) φ‖ ^ 2 + ‖inner ℂ (mpvState B N) φ‖ ^ 2) :=
-  norm_span_pair_projection_sq_le _ _ _ hA hB hAB
+      4 * (‖inner ℂ (mpvState A N) φ‖ ^ 2 + ‖inner ℂ (mpvState B N) φ‖ ^ 2) := by
+  classical
+  exact norm_span_pair_projection_sq_le _ _ _ hA hB hAB
 
 end MPSTensor
 end
@@ -137,7 +138,7 @@ periodic ground sectors. The actual overlap limits are derived from unital
 normalization and mixed damping, rather than supplied as an orthogonality
 premise. Source: arXiv:1210.6613, proof of Theorem thm:gapless. -/
 theorem uncleTwoWallTrialSource_span_projection_tendsto_zero
-    {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ} (A : MPTensor α (Fin a))
+    {α : Type*} [Fintype α] {a b : ℕ} (A : MPTensor α (Fin a))
         (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
@@ -153,6 +154,7 @@ theorem uncleTwoWallTrialSource_span_projection_tendsto_zero
           Set (EuclideanSpace ℂ (Fin (6 * N + 1) → α)))).starProjection
         ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
           (uncleTwoWallTrialSource A B R L N))‖ ^ 2) atTop (nhds (0 : ℝ)) := by
+  classical
   have hlen : Tendsto (fun N : ℕ ↦ 6 * N + 1) atTop atTop := by
     apply tendsto_atTop.mpr
     intro M

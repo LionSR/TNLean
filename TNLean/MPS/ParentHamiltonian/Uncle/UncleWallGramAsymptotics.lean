@@ -46,6 +46,7 @@ noncomputable def uncleWallNormSlope (A : MPTensor α (Fin a)) (B : MPTensor α 
     uncleWallCrossWeight A R ρ (uncleWallCorrelationLimit A B R) +
     star (uncleWallCrossWeight A R ρ (uncleWallCorrelationLimit A B R))
 
+omit [DecidableEq α] in
 private theorem mixedContinuous_pow_apply (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (n : ℕ) (X : Matrix (Fin a) (Fin b) ℂ) :
     ((Module.End.toContinuousLinearMap (Matrix (Fin a) (Fin b) ℂ)
@@ -55,6 +56,7 @@ private theorem mixedContinuous_pow_apply (A : MPTensor α (Fin a)) (B : MPTenso
     (map_pow (Module.End.toContinuousLinearMap (Matrix (Fin a) (Fin b) ℂ))
       (Kraus.mixedMapLM A B) n).symm
 
+omit [DecidableEq α] in
 /-- The mixed correlation series is summable under spectral radius
 strictly below one. The proof uses geometric power decay from Gelfand's
 formula, not the stronger condition that the operator norm is below one;
@@ -63,6 +65,7 @@ theorem uncleWallCorrelation_summable (A : MPTensor α (Fin a)) (B : MPTensor α
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
     Summable (fun k : ℕ ↦ ((Kraus.mixedMapLM A B) ^ k) (uncleWallSeed B R)) := by
+  classical
   let F := Module.End.toContinuousLinearMap (Matrix (Fin a) (Fin b) ℂ)
     (Kraus.mixedMapLM A B)
   obtain ⟨K, r, _, hr, hr1, hbound⟩ :=
@@ -73,6 +76,7 @@ theorem uncleWallCorrelation_summable (A : MPTensor α (Fin a)) (B : MPTensor α
   intro k
   simpa only [F, mixedContinuous_pow_apply] using hbound k (uncleWallSeed B R)
 
+omit [DecidableEq α] in
 /-- Under source unital right-block normalization and strict mixed-transfer
 damping, the finite wall correlation converges to its mixed series;
 arXiv:1210.6613, proof of Lemma lowenergystates. -/
@@ -81,9 +85,11 @@ theorem uncleWallCorrelation_tendsto (A : MPTensor α (Fin a)) (B : MPTensor α 
     (hB : Kraus.mapLM B 1 = 1) (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
     Tendsto (fun n : ℕ ↦ uncleWallCorrelation A B R n) atTop
       (𝓝 (uncleWallCorrelationLimit A B R)) := by
+  classical
   have h := (uncleWallCorrelation_summable A B R hSpect).hasSum.tendsto_sum_nat
   simpa only [← uncleWallCorrelation_eq_sum A B R hB, uncleWallCorrelationLimit] using h
 
+omit [DecidableEq α] in
 private theorem uncleWallGramWeight_eq_sum_increments
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
@@ -93,12 +99,14 @@ private theorem uncleWallGramWeight_eq_sum_increments
       (Matrix.trace (ρ * ∑ i, R i * (R i)ᴴ) +
         uncleWallCrossWeight A R ρ (uncleWallCorrelation A B R k) +
         star (uncleWallCrossWeight A R ρ (uncleWallCorrelation A B R k))) := by
+  classical
   induction n with
   | zero => simp [uncleWallGramWeight]
   | succ n ih =>
       rw [uncleWallGramWeight_succ A B R ρ hρ hA hB, ih, Finset.sum_range_succ]
       ring
 
+omit [DecidableEq α] in
 /-- The wall Gram weight divided by its length converges to the
 explicit mixed-series coefficient under the source stationary/unital
 normalizations and strict mixed spectral-radius condition. This does not
@@ -112,6 +120,7 @@ theorem uncleWallGramWeight_normalized_tendsto
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
     Tendsto (fun n : ℕ ↦ ((n : ℝ)⁻¹) • uncleWallGramWeight A B R ρ n) atTop
       (𝓝 (uncleWallNormSlope A B R ρ)) := by
+  classical
   let ℓ := (uncleWallCrossWeight A R ρ).toContinuousLinearMap
   have hcross : Tendsto (fun n : ℕ ↦
       uncleWallCrossWeight A R ρ (uncleWallCorrelation A B R n)) atTop

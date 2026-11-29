@@ -36,7 +36,7 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+variable {α : Type*} [Fintype α] {D : ℕ}
 
 /-- The block-separation estimate leaves room for one additional site. -/
 private theorem three_mul_pred_mul_pow_four_add_one_succ_le_three_mul_pow_five

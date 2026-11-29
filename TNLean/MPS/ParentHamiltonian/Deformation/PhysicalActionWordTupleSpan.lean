@@ -27,6 +27,7 @@ namespace MPSTensor
 
 variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] {r : ℕ} {dim : Fin r → ℕ}
 
+omit [DecidableEq α] [Fintype β] in
 /-- A physical linear transformation cannot enlarge the joint word span.
 Source: arXiv:1010.3732, Appendix A, the deformation of the block matrices. -/
 theorem span_wordTuple_rotatePhysical_le
@@ -51,6 +52,7 @@ theorem span_wordTuple_rotatePhysical_eq_of_leftInverse
     (hNM : N * M = 1) (A : (j : Fin r) → MPTensor α (Fin (dim j))) (L : ℕ) :
     Submodule.span ℂ (Set.range (wordTuple (fun j => rotatePhysical M (A j)) L)) =
       Submodule.span ℂ (Set.range (wordTuple A L)) := by
+  classical
   apply le_antisymm (span_wordTuple_rotatePhysical_le M A L)
   simpa only [rotatePhysical_rotatePhysical, hNM, rotatePhysical_one] using
     span_wordTuple_rotatePhysical_le N (fun j => rotatePhysical M (A j)) L
@@ -65,6 +67,7 @@ theorem wordTupleSpanTop_rotatePhysical_iff
   rw [span_wordTuple_rotatePhysical_eq_of_leftInverse M M⁻¹
     (Matrix.nonsing_inv_mul M ((Matrix.isUnit_iff_isUnit_det M).1 hM))]
 
+omit [DecidableEq α] [Fintype β] in
 /-- Physical transformations of a continuous tensor family are continuous.
 Source: arXiv:1010.3732, the path defined following eq. (1d-iso:polardec). -/
 theorem continuous_rotatePhysical_family

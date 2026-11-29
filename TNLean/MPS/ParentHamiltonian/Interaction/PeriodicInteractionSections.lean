@@ -120,7 +120,8 @@ theorem toEuclideanLin_translationInvariant_term_rightFiber_eq_zero_of_eq_zero
   intro σ
   convert hzero ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)) using 2
   ext ω
-  change cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s ψ (cyclicCfg (Fin.pos q) R q ω σ, τ) =
+  change cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s ψ
+      (cyclicCfg (Fin.pos q) R q ω σ, τ) =
     ψ (cyclicCfg (Fin.pos (cyclicForwardSite s q.val)) R (cyclicForwardSite s q.val) ω
       ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)))
   rw [cyclicActiveBlockConfigLinearIsometryEquiv_apply_apply,

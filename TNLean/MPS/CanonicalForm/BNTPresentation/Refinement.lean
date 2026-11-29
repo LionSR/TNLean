@@ -28,7 +28,7 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {A : MPTensor α (Fin D)}
+variable {α : Type*} [Fintype α] {D : ℕ} {A : MPTensor α (Fin D)}
 
 /-- A presentation by a basis of normal tensors with sector data.
 

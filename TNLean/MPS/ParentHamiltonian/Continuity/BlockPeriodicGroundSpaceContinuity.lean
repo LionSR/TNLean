@@ -41,6 +41,7 @@ noncomputable def blockPeriodicMpvMapES
       ((Fintype.linearCombination ℂ (fun j => (mpv (A j) : NSiteSpace α N))).comp
         (WithLp.linearEquiv 2 ℂ (Fin r → ℂ)).toLinearMap)
 
+omit [DecidableEq α] in
 @[simp]
 theorem blockPeriodicMpvMapES_apply
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (N : ℕ)
@@ -48,6 +49,7 @@ theorem blockPeriodicMpvMapES_apply
     blockPeriodicMpvMapES A N c σ = ∑ j, c j * mpv (A j) σ := by
   simp [blockPeriodicMpvMapES, Fintype.linearCombination, Finset.sum_apply]
 
+omit [DecidableEq α] in
 /-- The periodic linear combination map is the joint boundary map
 restricted to scalar identity matrices on the diagonal virtual blocks.
 Source: arXiv:2011.12127, Section IV.C, lines 2126--2129. -/
@@ -57,6 +59,7 @@ theorem blockPeriodicMpvMapES_eq_blockGroundSpaceMapES
     blockPeriodicMpvMapES A N c = blockGroundSpaceMapES A N
       (WithLp.toLp 2 (fun ⟨j, b, a⟩ =>
         (c j • (1 : Matrix (Fin (dim j)) (Fin (dim j)) ℂ)) a b)) := by
+  classical
   apply PiLp.ext
   intro σ
   simp only [blockPeriodicMpvMapES_apply, blockGroundSpaceMapES_apply]
@@ -66,6 +69,7 @@ theorem blockPeriodicMpvMapES_eq_blockGroundSpaceMapES
   rw [map_smul, ← mpv_eq_groundSpaceMap_one]
   rfl
 
+omit [DecidableEq α] in
 /-- Simultaneous word spanning makes the periodic component vectors
 linearly independent. The map is the restriction of the injective joint
 boundary map to scalar identity matrices. Source: arXiv:2011.12127,
@@ -75,6 +79,7 @@ theorem blockPeriodicMpvMapES_injective_of_wordTupleSpanTop
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) {N : ℕ}
     (hSpan : WordTupleSpanTop A N) :
     Function.Injective (blockPeriodicMpvMapES A N) := by
+  classical
   refine (injective_iff_map_eq_zero (blockPeriodicMpvMapES A N)).2 fun c hc => ?_
   let v : EuclideanSpace ℂ ((j : Fin r) × (Fin (dim j) × Fin (dim j))) :=
     WithLp.toLp 2 (fun ⟨j, b, a⟩ =>
@@ -92,6 +97,7 @@ theorem blockPeriodicMpvMapES_injective_of_wordTupleSpanTop
   have h := congrArg (fun w => w ⟨j, (0 : Fin (dim j)), (0 : Fin (dim j))⟩) hBoundary
   simpa [v] using h
 
+omit [DecidableEq α] in
 /-- The range of the periodic linear combination map is the span of
 component MPS vectors, expressed in Euclidean coordinates. Source:
 arXiv:2011.12127, Section IV.C, lines 2126--2129. -/
@@ -107,6 +113,7 @@ theorem range_blockPeriodicMpvMapES
     Submodule.map_top, Fintype.range_linearCombination]
   rfl
 
+omit [DecidableEq α] in
 /-- The periodic linear combination map depends continuously on the
 component tensors. Source: arXiv:1010.3732, Appendix A, lines 2575--2578. -/
 theorem continuous_blockPeriodicMpvMapES_family
@@ -114,6 +121,7 @@ theorem continuous_blockPeriodicMpvMapES_family
     (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hA : ∀ j, Continuous fun x => A x j) (N : ℕ) :
     Continuous fun x => blockPeriodicMpvMapES (A x) N := by
+  classical
   apply continuous_clm_apply.2
   intro c
   have h : Continuous fun x => ∑ j, c j •

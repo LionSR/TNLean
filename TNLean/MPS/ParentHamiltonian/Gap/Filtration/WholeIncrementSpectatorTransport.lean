@@ -45,6 +45,7 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [DecidableEq α] in
 /-- A vector lies in the extended left ground space precisely when every
 right-coordinate restriction lies in the active local ground space. -/
 theorem mem_range_leftBoundaryMapES_iff_rightFiber
@@ -97,6 +98,7 @@ theorem ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES
     LinearMap.coe_toContinuousLinearMap,
     hamiltonian_prefix_parentChainInteraction_self_eq_hamiltonian_parentChainInteraction, hker]
 
+omit [DecidableEq α] in
 /-- Reassociation transports any length-indexed subspace to the same subspace
 in the equal ambient length. -/
 theorem physicalReassocES_map_submodule

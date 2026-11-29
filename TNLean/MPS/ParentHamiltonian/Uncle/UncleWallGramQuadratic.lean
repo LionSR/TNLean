@@ -27,11 +27,13 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
 
+omit [DecidableEq α] in
 private theorem uncleWallSeed_add (B : MPTensor α (Fin b))
     (R S : α → Matrix (Fin a) (Fin b) ℂ) :
     uncleWallSeed B (R + S) = uncleWallSeed B R + uncleWallSeed B S := by
   simp [uncleWallSeed, Matrix.add_mul, Finset.sum_add_distrib]
 
+omit [DecidableEq α] in
 private theorem uncleWallSeed_smul (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ) (c : ℂ) :
     uncleWallSeed B (c • R) = c • uncleWallSeed B R := by

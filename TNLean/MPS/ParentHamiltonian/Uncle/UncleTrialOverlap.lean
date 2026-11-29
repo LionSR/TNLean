@@ -58,6 +58,7 @@ private theorem familyMixedMap_comp {ι κ : Type*} [Fintype ι] [Fintype κ]
     Matrix.mul_sum, Matrix.sum_mul, Fintype.sum_prod_type,
     Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 private theorem wordMixedMap_eq_pow (A : MPTensor α (Fin a)) (C : MPTensor α (Fin c)) (n : ℕ) :
     familyMixedMap (fun σ : (Fin n → α) ↦ Kraus.evalWord A (List.ofFn σ))
         (fun σ : (Fin n → α) ↦ Kraus.evalWord C (List.ofFn σ)) =
@@ -89,6 +90,7 @@ def uncleWallMixedMap (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
   familyMixedMap (fun σ : (Fin n → α) ↦ uncleDomainWallWord A B R (List.ofFn σ))
     (fun σ : (Fin n → α) ↦ Kraus.evalWord C (List.ofFn σ))
 
+omit [DecidableEq α] in
 /-- The wall mixed map is its finite coefficient contraction.
 Source: arXiv:1210.6613, proof of Lemma lowenergystates, item 2. -/
 theorem uncleWallMixedMap_apply (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
@@ -98,13 +100,16 @@ theorem uncleWallMixedMap_apply (A : MPTensor α (Fin a)) (B : MPTensor α (Fin 
       uncleDomainWallWord A B R (List.ofFn σ) * X *
         (Kraus.evalWord C (List.ofFn σ))ᴴ := familyMixedMap_apply _ _ _
 
+omit [DecidableEq α] in
 private theorem uncleWallMixedMap_zero (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ) (C : MPTensor α (Fin c)) :
     uncleWallMixedMap A B R C 0 = 0 := by
+  classical
   apply LinearMap.ext
   intro X
   simp [uncleWallMixedMap_apply, uncleDomainWallWord]
 
+omit [DecidableEq α] in
 private theorem uncleWallMixedMap_succ_left
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ) (C : MPTensor α (Fin c)) (n : ℕ) :
@@ -124,6 +129,7 @@ private theorem uncleWallMixedMap_succ_left
     Matrix.add_mul, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_assoc,
     Finset.sum_add_distrib]
 
+omit [DecidableEq α] in
 private theorem uncleWallMixedMap_succ_right
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ) (C : MPTensor α (Fin c)) (n : ℕ) :
@@ -162,6 +168,7 @@ def uncleTwoWallMixedTransfer (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b)
     ((Kraus.mixedMapLM B C ^ q).comp
       ((uncleWallMixedMap B A L C s).comp (Kraus.mixedMapLM A C ^ t))))
 
+omit [DecidableEq α] in
 /-- Exact finite mixed trace, with the five-segment coefficients
 and the conjugated pure-sector coefficient on their concatenated word.
 Source: arXiv:1210.6613, proof of Lemma lowenergystates, item 2. -/
@@ -177,6 +184,7 @@ theorem trace_uncleTwoWallMixedTransfer_eq_sum
               (List.ofFn w) (List.ofFn x) (List.ofFn y) *
             star (Matrix.trace (Kraus.evalWord C
               (List.ofFn u ++ List.ofFn v ++ List.ofFn w ++ List.ofFn x ++ List.ofFn y))) := by
+  classical
   unfold uncleTwoWallMixedTransfer uncleWallMixedMap
   rw [← wordMixedMap_eq_pow A C p, ← wordMixedMap_eq_pow B C q,
     ← wordMixedMap_eq_pow A C t]
@@ -185,6 +193,7 @@ theorem trace_uncleTwoWallMixedTransfer_eq_sum
   simp only [Fintype.sum_prod_type, uncleTwoWallCoefficient, Kraus.evalWord_append,
     Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 /-- The inner product of a pure periodic state with the five-segment
 trial is the ordered mixed-transfer trace. No overlap estimate is assumed.
 Source: arXiv:1210.6613, proof of Lemma lowenergystates, item 2. -/
@@ -207,6 +216,7 @@ theorem inner_mpvState_uncleTwoWallTrial_eq_trace
     uncleTwoWallTrial_append_apply, mpv, coeff_eq, List.ofFn_fin_append,
     trace_uncleTwoWallMixedTransfer_eq_sum, List.append_assoc]
 
+omit [DecidableEq α] in
 /-- Joining the two exterior intervals preserves the mixed trace.
 For the numbered source trial their joined A separation is exactly 2N.
 Source: arXiv:1210.6613, proof of Lemma lowenergystates, item 2. -/
@@ -227,6 +237,7 @@ theorem trace_uncleTwoWallMixedTransfer_join_exterior
     LinearMap.trace_mul_comm (R := ℂ) (M := Matrix (Fin a) (Fin c) ℂ)
       (E ^ p * M) (E ^ t), ← mul_assoc, ← pow_add, Nat.add_comm t p]
 
+omit [DecidableEq α] in
 private theorem inner_mpvState_config_cast {n m : ℕ} (h : n = m)
     (C : MPTensor α (Fin c)) (f : NSiteSpace α n) :
     ⟪mpvState C m, (WithLp.linearEquiv 2 ℂ (NSiteSpace α m)).symm
@@ -235,6 +246,7 @@ private theorem inner_mpvState_config_cast {n m : ℕ} (h : n = m)
   subst m
   rfl
 
+omit [DecidableEq α] in
 /-- The source trial overlap has its exact numbered separation lengths:
 2N in A after closing the exterior intervals and 2N−1 in B.
 Source: arXiv:1210.6613, proof of Lemma lowenergystates, item 2. -/
@@ -249,6 +261,7 @@ theorem inner_mpvState_uncleTwoWallTrialSource_eq_trace
       LinearMap.trace ℂ (Matrix (Fin a) (Fin c) ℂ)
         (uncleTwoWallMixedTransfer A B R L C (2 * N) (N + 1)
           (2 * N - 1) (N + 1) 0) := by
+  classical
   have hlen : N + (N + 1) + (2 * N - 1) + (N + 1) + N = 6 * N + 1 := by omega
   have hfun : uncleTwoWallTrialSource A B R L N = fun σ ↦
       uncleTwoWallTrial A B R L N (N + 1) (2 * N - 1) (N + 1) N
@@ -260,6 +273,7 @@ theorem inner_mpvState_uncleTwoWallTrialSource_eq_trace
       (2 * N - 1) (N + 1) N
 
 open scoped TNOperatorSpace in
+omit [DecidableEq α] in
 private theorem mixedMapSpectralRadius_eq_end (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b)) :
     Kraus.mixedMapSpectralRadius A B = spectralRadius ℂ (Kraus.mixedMapLM A B) := by
   unfold Kraus.mixedMapSpectralRadius
@@ -269,11 +283,13 @@ section OperatorNorm
 
 open scoped Matrix.Norms.L2Operator
 
+omit [DecidableEq α] in
 private theorem mixed_pow_norm_le_geometric (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
     ∃ K r : ℝ, 0 < K ∧ 0 < r ∧ r < 1 ∧ ∀ (n : ℕ)
       (X : Matrix (Fin a) (Fin b) ℂ),
       ‖((Kraus.mixedMapLM A B) ^ n) X‖ ≤ K * r ^ n * ‖X‖ := by
+  classical
   let e : Module.End ℂ (Matrix (Fin a) (Fin b) ℂ) ≃ₐ[ℂ]
       (Matrix (Fin a) (Fin b) ℂ →L[ℂ] Matrix (Fin a) (Fin b) ℂ) :=
     Module.End.toContinuousLinearMap (Matrix (Fin a) (Fin b) ℂ)
@@ -291,12 +307,14 @@ private theorem mixed_pow_norm_le_geometric (A : MPTensor α (Fin a)) (B : MPTen
     rfl
   simpa only [hApply] using hbound n X
 
+omit [DecidableEq α] in
 private theorem unital_transfer_norm_le (A : MPTensor α (Fin a))
     (hA : Kraus.mapLM A 1 = 1) (X : Matrix (Fin a) (Fin a) ℂ) :
     ‖Kraus.mapLM A X‖ ≤ ‖X‖ := by
   have hCP : IsKrausCP (Kraus.mapLM A) := Kraus.isCPMap_mapLM A
   exact hCP.norm_apply_le_of_map_one_eq_one hA X
 
+omit [DecidableEq α] in
 /-- The wall mixed map against its left pure sector is uniformly
 linear in the interval length. Strict mixed damping supplies bounded powers;
 no overlap estimate is assumed. Source: arXiv:1210.6613,
@@ -307,6 +325,7 @@ theorem uncleWallMixedMap_left_norm_le_mul
     (hA : Kraus.mapLM A 1 = 1) (hSpect : Kraus.mixedMapSpectralRadius B A < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (X : Matrix (Fin b) (Fin a) ℂ),
       ‖uncleWallMixedMap A B R A n X‖ ≤ C * n * ‖X‖ := by
+  classical
   obtain ⟨K, r, hK, hr, hr1, hbound⟩ := mixed_pow_norm_le_geometric B A hSpect
   let S := LinearMap.toContinuousLinearMap (familyMixedMap R A)
   let D := ‖S‖ + 1
@@ -338,6 +357,7 @@ theorem uncleWallMixedMap_left_norm_le_mul
         add_le_add (ih X) (mul_le_mul_of_nonneg_left (hpow n X) hD.le)
       _ = _ := by push_cast; ring
 
+omit [DecidableEq α] in
 /-- The complementary wall mixed map against its right pure sector
 has the same uniform linear control. Source: arXiv:1210.6613,
 proof of Lemma lowenergystates, item 2. -/
@@ -347,6 +367,7 @@ theorem uncleWallMixedMap_right_norm_le_mul
     (hB : Kraus.mapLM B 1 = 1) (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (X : Matrix (Fin b) (Fin b) ℂ),
       ‖uncleWallMixedMap A B R B n X‖ ≤ C * n * ‖X‖ := by
+  classical
   obtain ⟨K, r, hK, hr, hr1, hbound⟩ := mixed_pow_norm_le_geometric A B hSpect
   let S := LinearMap.toContinuousLinearMap (familyMixedMap R B)
   let D := ‖S‖ + 1
@@ -400,6 +421,7 @@ private theorem exists_trace_norm_bound (u v : ℕ) :
       (mul_le_mul_of_nonneg_left hnorm (norm_nonneg tr)).trans
         (mul_le_mul_of_nonneg_right (by linarith) hD)
 
+omit [DecidableEq α] in
 /-- Against the A ground sector the source overlap has a polynomial
 prefactor and a strict geometric rate. Its separating B interval is
 2N−1, which is at least N for N>0. Source: arXiv:1210.6613,
@@ -413,6 +435,7 @@ theorem norm_inner_mpvState_left_uncleTwoWallTrialSource_le_geometric_mul
       ‖⟪mpvState A (6 * N + 1),
         (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
           (uncleTwoWallTrialSource A B R L N)⟫_ℂ‖ ≤ C * (N : ℝ) ^ 2 * r ^ N := by
+  classical
   obtain ⟨CR, hCR, hR⟩ := uncleWallMixedMap_left_norm_le_mul A B R hA hSpect
   obtain ⟨CL, hCL, hL⟩ := uncleWallMixedMap_right_norm_le_mul B A L hA hSpect
   obtain ⟨K, r, hK, hr, hr1, hpow⟩ := mixed_pow_norm_le_geometric B A hSpect
@@ -456,6 +479,7 @@ theorem norm_inner_mpvState_left_uncleTwoWallTrialSource_le_geometric_mul
       nlinarith [mul_le_mul_of_nonneg_left hsquare
         (show 0 ≤ T * CR * K * CL * r ^ N by positivity)]
 
+omit [DecidableEq α] in
 /-- Against the B ground sector it is the joined exterior A interval,
 of exact length 2N, that supplies geometric damping. Source:
 arXiv:1210.6613, proof of Lemma lowenergystates, item 2. -/
@@ -468,6 +492,7 @@ theorem norm_inner_mpvState_right_uncleTwoWallTrialSource_le_geometric_mul
       ‖⟪mpvState B (6 * N + 1),
         (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
           (uncleTwoWallTrialSource A B R L N)⟫_ℂ‖ ≤ C * (N : ℝ) ^ 2 * r ^ N := by
+  classical
   obtain ⟨CR, hCR, hR⟩ := uncleWallMixedMap_right_norm_le_mul A B R hB hSpect
   obtain ⟨CL, hCL, hL⟩ := uncleWallMixedMap_left_norm_le_mul B A L hB hSpect
   obtain ⟨K, r, hK, hr, hr1, hpow⟩ := mixed_pow_norm_le_geometric A B hSpect
@@ -538,6 +563,7 @@ private theorem absorb_quadratic_geometric {r : ℝ} (hr : 0 < r) (hr1 : r < 1) 
       rw [mul_assoc, ← mul_pow, div_mul_cancel₀ _ hz.ne']
     _ ≤ D * z ^ n := mul_le_mul_of_nonneg_right hterm (pow_nonneg hz.le n)
 
+omit [DecidableEq α] in
 /-- The overlap with the A periodic ground sector decays at a strict
 geometric rate. The polynomial number of possible wall positions is absorbed
 by a weaker rate between the derived mixed rate and one; no fixed printed
@@ -551,6 +577,7 @@ theorem norm_inner_mpvState_left_uncleTwoWallTrialSource_le_geometric
       ‖⟪mpvState A (6 * N + 1),
         (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
           (uncleTwoWallTrialSource A B R L N)⟫_ℂ‖ ≤ C * z ^ N := by
+  classical
   obtain ⟨C, r, hC, hr, hr1, hbound⟩ :=
     norm_inner_mpvState_left_uncleTwoWallTrialSource_le_geometric_mul A B R L hA hSpect
   obtain ⟨D, z, hD, hz, hz1, habsorb⟩ := absorb_quadratic_geometric hr hr1
@@ -561,6 +588,7 @@ theorem norm_inner_mpvState_left_uncleTwoWallTrialSource_le_geometric
     _ ≤ C * (D * z ^ N) := mul_le_mul_of_nonneg_left (habsorb N) hC.le
     _ = (C * D) * z ^ N := (mul_assoc _ _ _).symm
 
+omit [DecidableEq α] in
 /-- The overlap with the B periodic ground sector also decays
 geometrically, with its rate derived from strict mixed damping.
 Source: arXiv:1210.6613, Lemma lowenergystates, item 2. -/
@@ -573,6 +601,7 @@ theorem norm_inner_mpvState_right_uncleTwoWallTrialSource_le_geometric
       ‖⟪mpvState B (6 * N + 1),
         (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
           (uncleTwoWallTrialSource A B R L N)⟫_ℂ‖ ≤ C * z ^ N := by
+  classical
   obtain ⟨C, r, hC, hr, hr1, hbound⟩ :=
     norm_inner_mpvState_right_uncleTwoWallTrialSource_le_geometric_mul A B R L hB hSpect
   obtain ⟨D, z, hD, hz, hz1, habsorb⟩ := absorb_quadratic_geometric hr hr1
@@ -583,6 +612,7 @@ theorem norm_inner_mpvState_right_uncleTwoWallTrialSource_le_geometric
     _ ≤ C * (D * z ^ N) := mul_le_mul_of_nonneg_left (habsorb N) hC.le
     _ = (C * D) * z ^ N := (mul_assoc _ _ _).symm
 
+omit [DecidableEq α] in
 /-- The A-sector overlap tends to zero along the numbered source
 trial, as a consequence of the derived geometric estimate.
 Source: arXiv:1210.6613, Lemma lowenergystates, item 2. -/
@@ -594,6 +624,7 @@ theorem inner_mpvState_left_uncleTwoWallTrialSource_tendsto_zero
     Filter.Tendsto (fun N : ℕ ↦ ⟪mpvState A (6 * N + 1),
       (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
         (uncleTwoWallTrialSource A B R L N)⟫_ℂ) Filter.atTop (nhds 0) := by
+  classical
   obtain ⟨C, z, _, hz, hz1, hbound⟩ :=
     norm_inner_mpvState_left_uncleTwoWallTrialSource_le_geometric A B R L hA hSpect
   apply squeeze_zero_norm' (a := fun N : ℕ ↦ C * z ^ N)
@@ -601,6 +632,7 @@ theorem inner_mpvState_left_uncleTwoWallTrialSource_tendsto_zero
   · simpa only [mul_zero] using tendsto_const_nhds.mul
       (tendsto_pow_atTop_nhds_zero_of_lt_one hz.le hz1)
 
+omit [DecidableEq α] in
 /-- The B-sector overlap tends to zero along the numbered source
 trial, without supplying an orthogonality hypothesis.
 Source: arXiv:1210.6613, Lemma lowenergystates, item 2. -/
@@ -612,6 +644,7 @@ theorem inner_mpvState_right_uncleTwoWallTrialSource_tendsto_zero
     Filter.Tendsto (fun N : ℕ ↦ ⟪mpvState B (6 * N + 1),
       (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
         (uncleTwoWallTrialSource A B R L N)⟫_ℂ) Filter.atTop (nhds 0) := by
+  classical
   obtain ⟨C, z, _, hz, hz1, hbound⟩ :=
     norm_inner_mpvState_right_uncleTwoWallTrialSource_le_geometric A B R L hB hSpect
   apply squeeze_zero_norm' (a := fun N : ℕ ↦ C * z ^ N)

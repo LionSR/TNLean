@@ -683,10 +683,11 @@ namespace MPSTensor
 
 /-- Common positive-length physical blocking preserves every positive-length
 periodic ray. Source: arXiv:1606.00608, lines 318–344. -/
-theorem SamePositiveMpvRay.block {α : Type*} [Fintype α] {D E : ℕ}
+theorem SamePositiveMpvRay.block {α : Type*} [Finite α] {D E : ℕ}
     {A : MPTensor α (Fin D)} {B : MPTensor α (Fin E)} (hRay : SamePositiveMpvRay A B)
     (L : ℕ) (hL : 0 < L) :
     SamePositiveMpvRay (Kraus.block A L) (Kraus.block B L) := by
+  have : Fintype α := Fintype.ofFinite α
   intro N hN
   let f := LinearMap.funLeft ℂ ℂ (Kraus.blockConfigEquiv α N L)
   have hMap : ∀ {k : ℕ} (C : MPTensor α (Fin k)),
