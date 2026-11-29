@@ -90,17 +90,13 @@ def vertex (k : Fin 4) (i : Fin 6) : Site := cellSite (k, i)
 theorem distinct_sites (k : Fin 4) (i j : Fin 6) (h : vertex k i = vertex k j) : i = j :=
   congrArg Prod.snd (cellPartition.1 h)
 
-private def orderedBond (a b : Site) (h : graph.Adj a b) : Edge graph :=
-  if hab : a < b then ⟨(a, b), hab, h⟩
-  else ⟨(b, a), lt_of_le_of_ne (le_of_not_gt hab) (Ne.symm h.ne), h.symm⟩
-
 /-- The `i`-th internal bond of cell `k`. -/
 def inner (k : Fin 4) (i : Fin 6) : Edge graph :=
-  orderedBond _ _ ((translatedIncidence k i _).2 (Or.inr (Or.inl rfl)))
+  bond _ _ ((translatedIncidence k i _).2 (Or.inr (Or.inl rfl)))
 
 /-- The `i`-th crossing boundary bond of cell `k`. -/
 def outer (k : Fin 4) (i : Fin 6) : Edge graph :=
-  orderedBond _ _ ((translatedIncidence k i _).2 (Or.inr (Or.inr rfl)))
+  bond _ _ ((translatedIncidence k i _).2 (Or.inr (Or.inr rfl)))
 
 private abbrev contraction (k : Fin 4) :=
   @sixBondContraction_factor Site _ graph (inner k) (outer k) (vertex k)

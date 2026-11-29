@@ -56,9 +56,17 @@ tensor and for the uniform two-site tensor to which the source applies the
 fundamental theorem.
 
 \section{The corrected claim}
-On the concrete $6\times4$ torus, four hexagonal faces partition the sites.
-For each face the actual open-region coefficient matrix has Gram matrix
-$I_{64}/64$, so its open-region map is injective.
+On the concrete $6\times4$ torus, four hexagonal faces $R_0,\dots,R_3$
+partition the sites. For each face $R_k$, let $T_{R_k}$ be the matrix whose
+entries evaluate the graph-state coefficient of each six-site physical
+configuration against each fixed assignment of the six crossing-bond labels
+(so $T_{R_k}$ represents the linear map from the $64$-dimensional virtual
+boundary space to the $64$-dimensional physical space of $R_k$). Then
+\begin{align}
+    T_{R_k}^\dagger T_{R_k} = \frac{1}{64} I_{64},
+    \label{eq:rmp_honeycomb_cluster_injectivity_concrete_gram}
+\end{align}
+so the blocked map on each face $R_k$ is injective.%
 \footnote{\leanid{TNLean.PEPS.HoneycombFace.Cell.actual_columnGram},
     \leanid{TNLean.PEPS.HoneycombFace.Cell.injective_partition}, in
     \doclink{TNLean/PEPS/Examples/Cluster/HoneycombFacePartition}.}
