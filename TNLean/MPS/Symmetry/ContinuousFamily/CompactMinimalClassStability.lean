@@ -629,7 +629,8 @@ private theorem isUnital_block_of_isUnital {α : Type*} [Fintype α] {D : ℕ}
     Kraus.IsUnital (Kraus.block A L) := by
   have h : Kraus.transferMap (Kraus.block A L) 1 = 1 := by
     rw [Kraus.transferMap_block, Module.End.pow_apply,
-      Function.iterate_fixed (Kraus.map_one_of_isUnital A hA)]
+      Function.iterate_fixed
+        (show Kraus.transferMap A 1 = 1 from Kraus.map_one_of_isUnital A hA)]
   change ∑ i, Kraus.block A L i * (Kraus.block A L i)ᴴ = 1
   simpa only [Kraus.transferMap_apply, Matrix.mul_one] using h
 
@@ -646,7 +647,7 @@ private theorem spectrum_block_norm_le {α : Type*} [Fintype α] {D L : ℕ}
   rw [norm_pow]
   exact pow_le_pow_left₀ (norm_nonneg w) (hSpec w hw hwOne) L
 
-private theorem continuous_mps_block {α : Type*} {D : ℕ} (L : ℕ) :
+private theorem continuous_mps_block {α : Type*} [Finite α] {D : ℕ} (L : ℕ) :
     Continuous (fun A : MPTensor α (Fin D) => Kraus.block A L) := by
   refine continuous_pi fun i => ?_
   exact continuous_evalWord_family id continuous_id (List.ofFn i)

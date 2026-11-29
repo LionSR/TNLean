@@ -432,14 +432,8 @@ theorem eventually_cohomologousTo_of_continuous_unital_supported_family
     K hK hsupport A hA hUnitary U hCov t₀ ht₀ hInj
 
 
-/-- A unital ambient tensor family continuous at one parameter has locally constant
-virtual class on its stationary support, for an arbitrary topological parameter space.
-The adjoint fixed space must be one-dimensional at the base, and only the supported
-base tensor is required injective. The positive trace-one stationary matrices, full
-support frames and virtual representatives need not be continuous. The exact supported
-unitary covariance is supplied; no construction from a physical gap is asserted.
-Source context: arXiv:1010.3732, Appendix C, lines 2653–2717. -/
-theorem eventually_cohomologousTo_of_continuousAt_unital_supported_family
+/-- The numbered-alphabet case of the theorem below. -/
+private theorem eventually_cohomologousTo_of_continuousAt_unital_supported_family_fin
     {T : Type*} [τ : TopologicalSpace T] {G : Type} [Group G] {d k : ℕ}
     (D : T → ℕ) (ω : T → ScalarCocycle G)
     (ρ : ∀ t, ProjectiveRepresentation (D := D t) (ω t))
@@ -482,6 +476,77 @@ theorem eventually_cohomologousTo_of_continuousAt_unital_supported_family
     D ω ρ B hCont hUnital σ hσ htrace hfix K hK hsupport A hA hUnitary U hCov t₀ hdim hInj
   rw [hNhds] at hClass
   exact hClass
+
+/-- A unital ambient tensor family continuous at one parameter has locally constant
+virtual class on its stationary support, for an arbitrary topological parameter space.
+The adjoint fixed space must be one-dimensional at the base, and only the supported
+base tensor is required injective. The positive trace-one stationary matrices, full
+support frames and virtual representatives need not be continuous. The exact supported
+unitary covariance is supplied; no construction from a physical gap is asserted.
+Source context: arXiv:1010.3732, Appendix C, lines 2653–2717. -/
+theorem eventually_cohomologousTo_of_continuousAt_unital_supported_family
+    {T : Type*} [τ : TopologicalSpace T] {G : Type} [Group G] {α : Type*} [Fintype α] [DecidableEq α]
+    {k : ℕ}
+    (D : T → ℕ) (ω : T → ScalarCocycle G)
+    (ρ : ∀ t, ProjectiveRepresentation (D := D t) (ω t))
+    (B : T → MPTensor α (Fin k)) (t₀ : T) (hB : ContinuousAt B t₀)
+    (hUnital : ∀ t, Kraus.IsUnital (B t))
+    (σ : T → Matrix (Fin k) (Fin k) ℂ)
+    (hσ : ∀ t, (σ t).PosSemidef) (htrace : ∀ t, (σ t).trace = 1)
+    (hfix : ∀ t, Kraus.adjointMap (B t) (σ t) = σ t)
+    (K : ∀ t, Matrix (Fin k) (Fin (D t)) ℂ)
+    (hK : ∀ t, (K t).IsIsometry)
+    (hsupport : ∀ t, K t * (K t)ᴴ = (hσ t).supportProj)
+    (A : ∀ t, MPTensor α (Fin (D t)))
+    (hA : ∀ t i, A t i = (K t)ᴴ * B t i * K t)
+    (hUnitary : ∀ t g, ((ρ t).X g : Matrix (Fin (D t)) (Fin (D t)) ℂ) ∈
+      Matrix.unitaryGroup _ ℂ)
+    (U : G →* Matrix.unitaryGroup α ℂ)
+    (hCov : ∀ t g, rotatePhysical (U g) (A t) = fun i =>
+      ((ρ t).X (g⁻¹) : Matrix (Fin (D t)) (Fin (D t)) ℂ) * A t i *
+        ((ρ t).X (g⁻¹) : Matrix (Fin (D t)) (Fin (D t)) ℂ)ᴴ)
+    (hdim : Module.finrank ℂ
+      (LinearMap.ker (LinearMap.id - Kraus.adjointMapLM (B t₀))) = 1)
+    (hInj : Kraus.IsInjective (A t₀)) :
+    ∀ᶠ t in 𝓝 t₀, groupCohomology.H2π (Rep.ofMulDistribMulAction G ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₂
+          (ScalarCocycle.isMulCocycle₂_of_projRep (ρ t)
+            (Matrix.supportFrame_dimension_pos_of_trace_one
+              (K t) (σ t) (hσ t) (hsupport t) (htrace t)))) =
+      groupCohomology.H2π (Rep.ofMulDistribMulAction G ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₂
+          (ScalarCocycle.isMulCocycle₂_of_projRep (ρ t₀)
+            (Matrix.supportFrame_dimension_pos_of_trace_one
+              (K t₀) (σ t₀) (hσ t₀) (hsupport t₀) (htrace t₀)))) := by
+  let e := Fintype.equivFin α
+  have hAdj : ∀ t Z, Kraus.adjointMap (fun i => B t (e.symm i)) Z = Kraus.adjointMap (B t) Z :=
+    fun t Z => e.symm.sum_comp fun j => (B t j)ᴴ * Z * B t j
+  let U' : G →* Matrix.unitaryGroup (Fin (Fintype.card α)) ℂ :=
+    { toFun := fun g => ⟨Matrix.reindex e e (U g : Matrix α α ℂ),
+        Matrix.reindex_mem_unitaryGroup e _ (U g).2⟩
+      map_one' := by ext i j; simp [Matrix.one_apply, e.symm.injective.eq_iff]
+      map_mul' := fun g h => by
+        ext1
+        simp [Matrix.reindex_apply, Matrix.submatrix_mul_equiv] }
+  refine eventually_cohomologousTo_of_continuousAt_unital_supported_family_fin D ω ρ
+    (fun t i => B t (e.symm i)) t₀
+    (continuousAt_pi.mpr fun i => (continuous_apply (e.symm i)).continuousAt.comp hB)
+    (fun t => (e.symm.sum_comp fun j => B t j * (B t j)ᴴ).trans (hUnital t)) σ hσ htrace
+    (fun t => (hAdj t (σ t)).trans (hfix t)) K hK hsupport (fun t i => A t (e.symm i))
+    (fun t i => hA t (e.symm i)) hUnitary U' (fun t g => ?_)
+    (by rw [show Kraus.adjointMapLM (fun i => B t₀ (e.symm i)) = Kraus.adjointMapLM (B t₀) from
+      LinearMap.ext (hAdj t₀)]; exact hdim)
+    (by
+      unfold Kraus.IsInjective
+      rw [show Set.range (fun i => A t₀ (e.symm i)) = Set.range (A t₀) from
+        e.symm.surjective.range_comp _]
+      exact hInj)
+  funext i
+  have h := congrFun (hCov t g) (e.symm i)
+  simp only [rotatePhysical_apply] at h ⊢
+  rw [← h]
+  change ∑ j, (U g : Matrix α α ℂ) (e.symm i) (e.symm j) • A t (e.symm j) = _
+  exact e.symm.sum_comp fun j => (U g : Matrix α α ℂ) (e.symm i) j • A t j
 
 end MPSTensor
 

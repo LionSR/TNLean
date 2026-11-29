@@ -42,7 +42,7 @@ namespace MPSTensor
 fixed point of the canonical tensor. Source: arXiv:quant-ph/0608197,
 Theorem `Th:TIcanonical`, proof lines 827--832. -/
 theorem exists_posDef_adjoint_fixedPoint_of_isInjective_unital
-    {d D : ℕ} [NeZero D] {A : MPSTensor d D}
+    {α : Type*} [Fintype α] {D : ℕ} [NeZero D] {A : MPTensor α (Fin D)}
     (hA : Kraus.IsInjective A) (hNorm : Kraus.transferMap A 1 = 1) :
     ∃ Λ : Matrix (Fin D) (Fin D) ℂ,
       Λ.PosDef ∧ Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ := by
