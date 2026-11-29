@@ -175,8 +175,8 @@ $\varepsilon\leq1$ after enlarging the constants. The bound
 $\varepsilon\leq Cy\,e^{Cy}$, together with its $O$-form $\varepsilon\leq Cy$, is
 formalized under the same assumptions, with $y=Me^{-\gamma q/\xi}$, at every $q\geq0$ and $M\geq1$ with
 $\beta\neq0$.\footnote{Formal declarations:
-    \leanid{MPSTensor.polarIso_blockTensor_repeatedBlockSum},
-    \leanid{MPSTensor.polarPos_blockTensor_repeatedBlockSum} and
+    \leanid{MPSTensor.polarIso_block_repeatedBlockSum},
+    \leanid{MPSTensor.polarPos_block_repeatedBlockSum} and
     \leanid{MPSTensor.copyApproxVector_repeatedBlockSum} in
     \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedBlockSum};
     \leanid{MPSTensor.exists_approximationError_le_repeatedBlockSum} and
@@ -276,7 +276,7 @@ of \cite{gap:mswc24_repeated_overlap_small_weight_sum}.\footnote{Formal declarat
     \leanid{MPSTensor.sum_star_copyApproxVector_mul_mpv} and
     \leanid{MPSTensor.sum_norm_sq_copyApproxVector_le} in
     \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedOverlappingBlockWeights};
-    \leanid{MPSTensor.exists_norm_polarPos_blockTensor_repeatedBlockSum_sub_le},
+    \leanid{MPSTensor.exists_norm_polarPos_block_repeatedBlockSum_sub_le},
     \leanid{MPSTensor.mixedMapLM_copyPosLimitRow_apply} and
     \leanid{MPSTensor.exists_norm_mpvOverlap_sub_bntWeight_le_of_norm_sub_copyPosLimitRow_le} in
     \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedOverlappingBlockOverlap};
@@ -359,7 +359,7 @@ at every $q\geq1$ and $M\geq1$ with $\beta\neq0$, and for overlapping blocks the
 (\ref{eq:mswc24_rc_overlap_bound}) at every $q\geq1$, for all nonzero weights with constants
 independent of the weights.\footnote{Formal declarations:
     \leanid{Matrix.polarIso_mul_eq_zero} in \path{QICLean/Analysis/FunctionalCalculus/MatrixPolarUniqueness.lean};
-    \leanid{MPSTensor.polarIso_blockTensor_repeatedBlockSum_mul_pairEmbedding},
+    \leanid{MPSTensor.polarIso_block_repeatedBlockSum_mul_pairEmbedding},
     \leanid{MPSTensor.oneCopyWeight},
     \leanid{MPSTensor.oneCopyWeight_of_subsingleton},
     \leanid{MPSTensor.nonNormalApproxOverlap_repeatedBlockSum_oneCopy},
