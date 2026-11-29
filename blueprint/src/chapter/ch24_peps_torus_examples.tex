@@ -367,8 +367,10 @@ over all sites applied to the cluster state. The parent Hamiltonian below is
 $-\sum_iX_iZ_jZ_kZ_l$ \cite{gap:rmp_honeycomb_cluster_peps}. The claim that
 the PEPS is injective is false as printed: the vertex tensor maps a virtual
 space of dimension eight to a qubit, and the tensor of two blocked sites maps
-a space of dimension sixteen to one of dimension four. Injectivity holds after
-blocking over hexagonal plaquettes \cite{gap:rmp_honeycomb_cluster_injectivity}.
+a space of dimension sixteen to one of dimension four.
+Lemma~\ref{lem:peps_honeycomb_concrete_partition} proves injectivity after
+blocking the $6\times4$ torus over hexagonal plaquettes
+\cite{gap:rmp_honeycomb_cluster_injectivity}.
 The brick wall is the honeycomb on tori of even width and height
 \cite{gap:rmp_peps_examples_small_torus}.
 
@@ -457,6 +459,41 @@ The brick wall is the honeycomb on tori of even width and height
     column, so the vertical bond of every site is shared with exactly one
     neighbour; for $w\geq3$ the horizontal neighbours $(x+1,y)$ and
     $(x-1,y)$ differ. The origin has the two neighbours $(1,0)$ and $(0,1)$.
+\end{proof}
+
+\begin{lemma}[Injective hexagonal blocks on the $6\times4$ torus]
+    \label{lem:peps_honeycomb_concrete_partition}
+    \lean{TNLean.PEPS.HoneycombFace.cellPartition,
+        TNLean.PEPS.HoneycombFace.Cell.actual_columnGram,
+        TNLean.PEPS.HoneycombFace.Cell.injective_partition}
+    \leanok
+    \uses{def:peps_honeycomb_cluster, def:peps_open_region_contraction}
+    The translates $R_k$ ($k\in\{0,1,2,3\}$) of the six-site face by $(0,0)$,
+    $(0,2)$, $(3,1)$ and $(3,3)$ partition the sites of the $6\times4$
+    brick-wall torus. For each cell $R_k$, the open-region matrix $T_{R_k}$
+    has physical assignments $\sigma$ as rows and crossing-bond assignments
+    $\mu,\nu$ as columns. Its Gram matrix satisfies
+    \begin{align}
+        T_{R_k}^\dagger T_{R_k} & = \frac{1}{64}I_{64}.
+        \label{eq:peps_honeycomb_concrete_gram}
+    \end{align}
+    In particular, each open-region map is injective.
+\end{lemma}
+
+\begin{proof}\leanok
+    The checked cell and site indices enumerate the torus bijectively.
+    Regrouping the vertex factors of $T_{R_k}(\mu;\sigma)$ by edge gives one
+    normalized Hadamard entry $H_{ab}$ per internal bond and one crossing-leg
+    entry $L_u(\mu_u,\sigma_u)$ (an identity or Hadamard column according to
+    the ordered endpoints) per site $u\in R_k$. Each internal bond satisfies
+    $\overline{H_{ab}}\,H_{ab}=\frac{1}{2}$, so the six internal bonds
+    contribute $2^{-6}=\frac{1}{64}$ independently of $\sigma$. Each crossing
+    leg satisfies
+    $\sum_{s\in\{0,1\}}\overline{L_u(\mu_u,s)}\,L_u(\nu_u,s)=\delta_{\mu_u,\nu_u}$,
+    so summing over the six physical bits $\sigma$ gives
+    $(T_{R_k}^\dagger T_{R_k})_{\mu,\nu}=2^{-6}\prod_{u\in R_k}\delta_{\mu_u,\nu_u}=2^{-6}\delta_{\mu,\nu}$,
+    establishing (\ref{eq:peps_honeycomb_concrete_gram}) and hence injectivity
+    of each open-region map.
 \end{proof}
 
 \section{The CZX model}%
