@@ -110,9 +110,12 @@ theorem exists_pos_quasiLocalCommutator_limit_gap_of_periodic_family
     exists_primitive_blockFamilyPresentation_of_isPeriodic μ A hμ m hPeriodic
   let : NeZero L := ⟨Nat.ne_of_gt hL⟩
   let : ∀ j, NeZero (E j) := fun j => ⟨Nat.ne_of_gt (hE j)⟩
+  obtain ⟨hP', hDistinct', hJoint'⟩ := blockFamilyPresentation_reindexPhysical
+    (Kraus.decodeBlockEquiv d L) (toTensorFromBlocks μ A) B ρ hP hDistinct hJoint
   exact exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family
-    (toTensorFromBlocks μ A) (fun _ => 1) B (fun _ => one_ne_zero)
-    ρ hP hρ hDistinct.forall_ne_transport hJoint h hR hh hker
+    (toTensorFromBlocks μ A) (fun _ => 1)
+    (fun j => Kraus.reindexPhysical (Kraus.decodeBlockEquiv d L) (B j))
+    (fun _ => one_ne_zero) ρ hP' hρ hDistinct'.forall_ne_transport hJoint' h hR hh hker
 end MPSTensor
 
 end
@@ -159,9 +162,11 @@ theorem IsPeriodic.exists_pos_quasiLocalCommutator_limit_gap_of_eventual_kernel
   obtain ⟨g, _hg, dim, hdim, B, ρ, hP, hρ, hDistinct, hJoint⟩ :=
     hA.exists_inequivalent_primitive_groundStatePresentation
   let : ∀ j, NeZero (dim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
+  obtain ⟨hP', hDistinct', hJoint'⟩ := blockFamilyPresentation_reindexPhysical
+    (Kraus.decodeBlockEquiv d m) A B ρ hP hDistinct hJoint
   exact exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family
-    A (fun _ => 1) B (fun _ => one_ne_zero) ρ hP hρ hDistinct.forall_ne_transport
-      hJoint h hR hh hker
+    A (fun _ => 1) (fun j => Kraus.reindexPhysical (Kraus.decodeBlockEquiv d m) (B j))
+      (fun _ => one_ne_zero) ρ hP' hρ hDistinct'.forall_ne_transport hJoint' h hR hh hker
 end MPSTensor
 
 end

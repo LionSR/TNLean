@@ -63,6 +63,14 @@ the site grouping at lines 825--836, and Section 6, lines 2649--2675.
 
 open MPTensor
 
+/-- The coarse interaction with its blocked words numbered by `decodeBlockEquiv`, the numbering
+of the blocked quasi-local algebra. -/
+local notation "𝔥[" h ", " L ", " K "]" =>
+  Matrix.reindex
+    (Equiv.symm (Equiv.arrowCongr (Equiv.refl (Fin K)) (Kraus.decodeBlockEquiv _ L)))
+    (Equiv.symm (Equiv.arrowCongr (Equiv.refl (Fin K)) (Kraus.decodeBlockEquiv _ L)))
+    (MPSTensor.blockedInteractionMatrix h L K)
+
 section
 
 open scoped Matrix MatrixOrder Matrix.Norms.L2Operator ComplexOrder Topology BigOperators
@@ -71,6 +79,24 @@ open Kraus (blockPhysDim)
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
+
+/-- The open sum of translates commutes with a sitewise relabelling of the alphabet. -/
+private theorem hamiltonian_chainTranslates_reindex_arrowCongr {α β : Type*}
+    [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β] (e : β ≃ α) {R : ℕ}
+    (M : Matrix (Fin R → α) (Fin R → α) ℂ) (N : ℕ) :
+    (chainTranslates R N (Matrix.reindex (Equiv.arrowCongr (Equiv.refl _) e).symm
+      (Equiv.arrowCongr (Equiv.refl _) e).symm M)).hamiltonian =
+      Matrix.reindex (Equiv.arrowCongr (Equiv.refl (Fin N)) e).symm
+        (Equiv.arrowCongr (Equiv.refl (Fin N)) e).symm (chainTranslates R N M).hamiltonian := by
+  ext σ τ
+  simp only [ManyBody.Interaction.chainTranslates, ManyBody.Interaction.translates,
+    ManyBody.Interaction.hamiltonian_ofPlaceAlong, Matrix.sum_apply, Matrix.reindex_apply,
+    Matrix.submatrix_apply, ManyBody.placeAlong_apply]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp only [Equiv.symm_symm, Equiv.arrowCongr_apply, Equiv.refl_symm, Function.comp_def,
+    Equiv.refl_apply, EmbeddingLike.apply_eq_iff_eq]
+  rfl
+
 variable {d L : ℕ} [NeZero d] [NeZero L]
 /-- Blocking transports each finite-volume commutator energy
 by the interval coordinate isomorphism. -/
@@ -173,7 +199,7 @@ theorem blocking_localCommutator_energy_le
     (quasiLocalBlockingFunctional d L).symm φ
       (quasiLocalIntervalObservable (blockPhysDim d L) (a - ((K - 1 : ℕ) : ℤ))
         ((K - 1 + k) + (K - 1))
-        (localCommutatorObservable (blockedInteractionMatrix h L K) Y)) ≤
+        (localCommutatorObservable 𝔥[h, L, K] Y)) ≤
     ((K * L + 1 - R : ℕ) : ℂ) *
       φ (quasiLocalIntervalObservable d (a * L - ((R - 1 : ℕ) : ℤ))
         ((R - 1 + k * L) + (R - 1))
@@ -187,37 +213,45 @@ theorem blocking_localCommutator_energy_le
     (bulkObservable Y n n)
   let H := (chainTranslates R (N * L) h).hamiltonian
   let C := Matrix.reindex (Kraus.blockedConfigEquiv d N L) (Kraus.blockedConfigEquiv d N L)
-    ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)
+    ((chainTranslates K N 𝔥[h, L, K]).hamiltonian)
   have hKN : K ≤ N := by dsimp [N, n]; omega
   have hH : H.PosSemidef := hamiltonian_chainTranslates_posSemidef h hh (N * L)
   have hC : C.PosSemidef :=
-    (hamiltonian_chainTranslates_posSemidef (blockedInteractionMatrix h L K)
-      (blockedInteractionMatrix_posSemidef h hh L K) N).submatrix
+    (hamiltonian_chainTranslates_posSemidef 𝔥[h, L, K]
+      ((blockedInteractionMatrix_posSemidef h hh L K).submatrix _) N).submatrix
         (Kraus.blockedConfigEquiv d N L).symm
+  have hCeq : C = Matrix.reindex (Kraus.blockConfigEquiv (Fin d) N L)
+      (Kraus.blockConfigEquiv (Fin d) N L)
+      ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian) := by
+    simp only [C]
+    rw [hamiltonian_chainTranslates_reindex_arrowCongr]
+    ext σ τ
+    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Kraus.blockedConfigEquiv,
+      Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]
   have hfH : f H = 0 :=
     apply_quasiLocalIntervalObservable_hamiltonian_chainTranslates_eq_zero
       φ.toLinearMap h hzero ((a - (n : ℤ)) * L) (N * L)
   have hBound := (hamiltonian_chainTranslates_blockedInteractionMatrix_comparison
     h hh hKN hcover).2
   have hEnergy := PositiveLinearMap.apply_conjTranspose_commutator_le
-    f C H Z hC hH hfH ((K * L + 1 - R : ℕ) : ℝ) (by simpa [C, H] using hBound)
+    f C H Z hC hH hfH ((K * L + 1 - R : ℕ) : ℝ) (by rw [hCeq]; simpa [H] using hBound)
   have hLeft : f (Zᴴ * (C * Z - Z * C)) =
       (quasiLocalBlockingFunctional d L).symm φ
         (quasiLocalIntervalObservable (blockPhysDim d L)
           (a - ((K - 1 : ℕ) : ℤ)) ((K - 1 + k) + (K - 1))
-          (localCommutatorObservable (blockedInteractionMatrix h L K) Y)) := by
+          (localCommutatorObservable 𝔥[h, L, K] Y)) := by
     rw [show f (Zᴴ * (C * Z - Z * C)) =
       (quasiLocalBlockingFunctional d L).symm φ
         (quasiLocalIntervalObservable (blockPhysDim d L) (a - (n : ℤ)) N
           ((bulkObservable Y n n)ᴴ *
-            ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian *
+            ((chainTranslates K N 𝔥[h, L, K]).hamiltonian *
               bulkObservable Y n n - bulkObservable Y n n *
-                (chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian))) from
+                (chainTranslates K N 𝔥[h, L, K]).hamiltonian))) from
       (blocking_interval_commutator_eq φ (a - (n : ℤ)) N
-        ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)
+        ((chainTranslates K N 𝔥[h, L, K]).hamiltonian)
         (bulkObservable Y n n)).symm]
     rw [quasiLocalIntervalObservable_bulkObservable_commutator a
-      (blockedInteractionMatrix h L K) Y hK
+      𝔥[h, L, K] Y hK
       (show K - 1 ≤ n by dsimp [n]; omega)
       (show K - 1 ≤ n by dsimp [n]; omega)]
   let X := Matrix.reindex (Kraus.blockedConfigEquiv d k L) (Kraus.blockedConfigEquiv d k L) Y
@@ -269,7 +303,7 @@ theorem quasiLocalCommutator_gap_of_blocking
         ((quasiLocalBlockingFunctional d L).symm φ
           (quasiLocalIntervalObservable (blockPhysDim d L) (a - ((K - 1 : ℕ) : ℤ))
             ((K - 1 + k) + (K - 1))
-            (localCommutatorObservable (blockedInteractionMatrix h L K) Y))).re) :
+            (localCommutatorObservable 𝔥[h, L, K] Y))).re) :
     ∀ (a : ℤ) {k : ℕ} (X : Matrix (Cfg d k) (Cfg d k) ℂ),
       0 < k → φ (quasiLocalIntervalObservable d a k X) = 0 →
       (γ / (K * L + 1 - R : ℕ)) *
@@ -312,7 +346,7 @@ theorem quasiLocalCommutator_gap_of_blocking
       ((quasiLocalBlockingFunctional d L).symm φ
         (quasiLocalIntervalObservable (blockPhysDim d L) (b - ((K - 1 : ℕ) : ℤ))
           ((K - 1 + t) + (K - 1))
-          (localCommutatorObservable (blockedInteractionMatrix h L K) Y))).re ≤
+          (localCommutatorObservable 𝔥[h, L, K] Y))).re ≤
       ((K * L + 1 - R : ℕ) : ℝ) *
         (φ (quasiLocalIntervalObservable d (a - ((R - 1 : ℕ) : ℤ))
           ((R - 1 + k) + (R - 1)) (localCommutatorObservable h X))).re := by
@@ -341,7 +375,7 @@ theorem quasiLocalCommutator_limit_gap_of_blocking
         ((quasiLocalBlockingFunctional d L).symm φ
           (quasiLocalIntervalObservable (blockPhysDim d L) (a - ((K - 1 : ℕ) : ℤ))
             ((K - 1 + k) + (K - 1))
-            (localCommutatorObservable (blockedInteractionMatrix h L K) Y))).re)
+            (localCommutatorObservable 𝔥[h, L, K] Y))).re)
     {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ}
     (hℓ : Filter.Tendsto ℓ f Filter.atTop) (hr : Filter.Tendsto r f Filter.atTop) :
     ∀ (a : ℤ) {k : ℕ} (X : Matrix (Cfg d k) (Cfg d k) ℂ),
@@ -435,15 +469,20 @@ theorem exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family
     (Nat.le_mul_of_pos_right (R + L) (NeZero.pos L)).trans (Nat.le_succ _)
   have hkerB : ∀ᶠ N : ℕ in atTop,
       LinearMap.ker (Matrix.toEuclideanLin
-        (chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian) =
+        (chainTranslates K N 𝔥[h, L, K]).hamiltonian) =
       ((groundSpace (toTensorFromBlocks (μ := μ) B) N).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap) :=
-    (eventually_ker_hamiltonian_chainTranslates_blockedInteractionMatrix_eq_map_groundSpace
-      A h hh hcover hker).mono fun N hN => hN.trans (hJoint N)
+          _).symm.toLinearMap) := by
+    filter_upwards
+      [eventually_ker_hamiltonian_chainTranslates_blockedInteractionMatrix_eq_map_groundSpace
+        A h hh hcover hker] with N hN
+    rw [hamiltonian_chainTranslates_reindex_arrowCongr, ← Matrix.ker_toEuclideanLin_reindex_map,
+      hN, ← hJoint N]
+    exact (map_groundSpace_reindexPhysical_equiv (Kraus.decodeBlockEquiv d L)
+      (Kraus.block A L) N).symm
   obtain ⟨γ, hγ, _hFinite, hGap⟩ :=
     exists_pos_multiblock_quasiLocalCommutator_gap_of_eventual_kernel
-      μ B hμ ρ hP hρ hDistinct hK (blockedInteractionMatrix h L K)
-      (blockedInteractionMatrix_posSemidef h hh L K) hkerB
+      μ B hμ ρ hP hρ hDistinct hK 𝔥[h, L, K]
+      ((blockedInteractionMatrix_posSemidef h hh L K).submatrix _) hkerB
   have hM : 0 < ((K * L + 1 - R : ℕ) : ℝ) := by
     exact_mod_cast Nat.sub_pos_of_lt
       ((Nat.lt_add_of_pos_right (NeZero.pos L)).trans_le hcover)

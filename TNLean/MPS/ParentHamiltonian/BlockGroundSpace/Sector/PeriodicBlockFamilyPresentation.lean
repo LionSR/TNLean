@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PrimitiveSectorRepresentatives
 
@@ -163,4 +164,30 @@ theorem exists_primitive_blockFamilyPresentation_of_isPeriodic
   exact ⟨∏ j, m j, hL,
     exists_primitive_blockFamilyPresentation_of_period_dvd μ A hμ m hPeriodic _ hL
       (fun j => Finset.dvd_prod_of_mem m (Finset.mem_univ j))⟩
+
+omit [DecidableEq α] in
+/-- A presentation of a blocked tensor by a block family passes to any relabelling `e` of the
+blocked alphabet, applied to the blocked tensor and to every block, such as the numbering of
+blocked words. Source: arXiv:1606.00608, lines 318–344. -/
+theorem blockFamilyPresentation_reindexPhysical {β : Type*} [Fintype β] [DecidableEq β]
+    {D L g : ℕ} {bdim : Fin g → ℕ} [∀ j, NeZero (bdim j)] (e : β ≃ (Fin L → α))
+    (A : MPTensor α (Fin D)) (B : ∀ j, MPTensor (Fin L → α) (Fin (bdim j)))
+    (ρ : ∀ j, Matrix (Fin (bdim j)) (Fin (bdim j)) ℂ)
+    (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
+    (hJoint : ∀ N, ((groundSpace (Kraus.block A L) N).map
+        (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
+      ((groundSpace (toTensorFromBlocks (fun _ => 1) B) N).map
+        (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
+    (∀ j, Kraus.HasComplementaryFixedPointGap (Kraus.reindexPhysical e (B j)) (ρ j)) ∧
+      BlocksNotGaugePhaseEquiv (fun j => Kraus.reindexPhysical e (B j)) ∧
+      ∀ N, ((groundSpace (Kraus.reindexPhysical e (Kraus.block A L)) N).map
+          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
+        ((groundSpace (toTensorFromBlocks (fun _ => 1)
+          fun j => Kraus.reindexPhysical e (B j)) N).map
+            (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  refine ⟨fun j => (hP j).reindexPhysical _, hDistinct.reindexPhysical _, fun N => ?_⟩
+  rw [map_groundSpace_reindexPhysical_equiv, hJoint N,
+    ← map_groundSpace_reindexPhysical_equiv]
+  rfl
 end MPSTensor
