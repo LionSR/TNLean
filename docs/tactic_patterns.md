@@ -5575,3 +5575,14 @@ spectral split → block extraction → MPV calculation → strict bounds
   `sum_star_copyApproxVector_mul_mpv` and
   `inv_mul_norm_le_norm_of_sum_norm_sq_le_one`.
 - **Decision:** Two occurrences; leave as a candidate. No new tactic is needed.
+
+### Golden action-tree coordinates — candidate (2026-11-16)
+
+- **Seen:** four coordinate-image proofs in
+  `MPS/Examples/Fibonacci/FibonacciActionLMatrix.lean`.
+- **Pattern:** enumerate the incoming product bond, apply the existing action-tree
+  coordinate lemma, and map finite sums and products through the ring homomorphism.
+- **Abstraction:** the coordinate lemmas already remove the Kronecker and
+  associator calculation. A generic ring-image result could remove the remaining
+  repeated transport when another exact-ring example needs it.
+- **Decision:** one file only, below the two-file promotion threshold.
