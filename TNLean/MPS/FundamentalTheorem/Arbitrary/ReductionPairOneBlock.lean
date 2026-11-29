@@ -134,10 +134,10 @@ private theorem exists_add_eq_and_nilpotent (h : IsReduction B C P E) (hBC : Sam
     rw [hU] at hUd
     rw [hK] at hKd
     have hU2 : Module.finrank ℂ (U'.restrictScalars ℂ) = Module.finrank ℂ U' :=
-      ((Submodule.restrictScalarsEquiv ℂ (WordAlgebra d) B.WordModule U').restrictScalars
+      ((Submodule.restrictScalarsEquiv ℂ (WordAlgebra (Fin d)) B.WordModule U').restrictScalars
         ℂ).finrank_eq
     have hK2 : Module.finrank ℂ (K'.restrictScalars ℂ) = Module.finrank ℂ K' :=
-      ((Submodule.restrictScalarsEquiv ℂ (WordAlgebra d) B.WordModule K').restrictScalars
+      ((Submodule.restrictScalarsEquiv ℂ (WordAlgebra (Fin d)) B.WordModule K').restrictScalars
         ℂ).finrank_eq
     have hQ2 : Module.finrank ℂ (B.WordModule ⧸ U'.restrictScalars ℂ) =
         Module.finrank ℂ (B.WordModule ⧸ U') :=

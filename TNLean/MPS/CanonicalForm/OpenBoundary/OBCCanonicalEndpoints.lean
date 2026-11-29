@@ -46,7 +46,7 @@ theorem cutPrefixMatrix_zero_gram (hB0 : ∀ q, (B 0 q).val = 1) :
     (cutPrefixMatrix ψ B 0)ᴴ * cutPrefixMatrix ψ B 0 = 1 := by
   classical
   let : IsEmpty {s : Fin N // s ∈ interval N 0 0} :=
-    ⟨fun s ↦ Nat.not_lt_zero _ (mem_interval_zero_iff.mp s.property)⟩
+    ⟨fun s ↦ Nat.not_lt_zero _ (ManyBody.mem_interval_zero_iff.mp s.property)⟩
   let : Unique (Fin (cutRank (interval N 0 0) ψ)) :=
     Equiv.unique (finCongr ((MPSPreparation.cutRank_zero_eq_one hψ)))
   ext q r
@@ -79,7 +79,7 @@ theorem cutSuffixMatrix_last_coisometry (hBN : ∀ q, (B N q).val = fullCutVecto
     cutSuffixMatrix ψ B N * (cutSuffixMatrix ψ B N)ᴴ = 1 := by
   classical
   let : IsEmpty {s : Fin N // s ∉ interval N 0 N} :=
-    ⟨fun s ↦ (not_le_of_gt s.val.isLt) (notMem_interval_zero_iff.mp s.property)⟩
+    ⟨fun s ↦ (not_le_of_gt s.val.isLt) (ManyBody.notMem_interval_zero_iff.mp s.property)⟩
   let : Unique (Fin (cutRank (interval N 0 N) ψ)) :=
     Equiv.unique (finCongr ((MPSPreparation.cutRank_self_eq_one hψ)))
   ext q r
@@ -95,7 +95,7 @@ theorem cutSuffixMatrix_zero_coisometry (hB0 : ∀ q, (B 0 q).val = 1)
     cutSuffixMatrix ψ B 0 * (cutSuffixMatrix ψ B 0)ᴴ = 1 := by
   classical
   let : IsEmpty {s : Fin N // s ∈ interval N 0 0} :=
-    ⟨fun s ↦ Nat.not_lt_zero _ (mem_interval_zero_iff.mp s.property)⟩
+    ⟨fun s ↦ Nat.not_lt_zero _ (ManyBody.mem_interval_zero_iff.mp s.property)⟩
   let : Unique (Fin (cutRank (interval N 0 0) ψ)) :=
     Equiv.unique (finCongr ((MPSPreparation.cutRank_zero_eq_one hψ)))
   have hG : ∀ q v, cutSuffixMatrix ψ B 0 q v = ψ (initialCutSuffixEquiv d N v) := by

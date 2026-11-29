@@ -48,7 +48,7 @@ private def prefixProduct (k : Fin (N + 1)) (u : RegionConfig (fun _ : Fin N ↦
     (interval N 0 k.val)) :
     Matrix (Fin D) (Fin D) ℂ :=
   (List.ofFn fun p : Fin k.val ↦ B.zeroPad (Fin.castLE (Nat.lt_succ_iff.mp k.isLt) p)
-    (u ⟨Fin.castLE (Nat.lt_succ_iff.mp k.isLt) p, mem_interval_zero_iff.mpr p.isLt⟩)).prod
+    (u ⟨Fin.castLE (Nat.lt_succ_iff.mp k.isLt) p, ManyBody.mem_interval_zero_iff.mpr p.isLt⟩)).prod
 
 /-- The actual physical prefix matrix of the supplied representation,
 with columns indexed by its original virtual bond.
@@ -168,7 +168,7 @@ def physicalSuffixMatrix (k : Fin (N + 1)) :
   fun a v ↦ (List.ofFn fun q : Fin (N - k.val) ↦
     B.zeroPad ⟨k.val + q.val, by have := q.isLt; omega⟩
       (v ⟨⟨k.val + q.val, by have := q.isLt; omega⟩,
-        notMem_interval_zero_iff.mpr (Nat.le_add_right _ _)⟩)).prod
+        ManyBody.notMem_interval_zero_iff.mpr (Nat.le_add_right _ _)⟩)).prod
         (Fin.castLE (B.bondDim_le k) a) ⟨0, B.bondBound_pos⟩
 
 /-- Every actual physical cut coefficient matrix factors through the

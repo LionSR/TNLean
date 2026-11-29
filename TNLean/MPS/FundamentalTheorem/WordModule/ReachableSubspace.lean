@@ -91,7 +91,7 @@ private theorem evalWord_mulVec_mem {B : MPSTensor d D} {V : Submodule ℂ (Fin 
 
 /-- A subspace invariant under every letter is invariant under the whole word algebra. -/
 private theorem asAlgebraHom_mem {B : MPSTensor d D} {V : Submodule ℂ (Fin D → ℂ)}
-    (hV : ∀ i, ∀ x ∈ V, B i *ᵥ x ∈ V) (p : WordAlgebra d) {x : Fin D → ℂ} (hx : x ∈ V) :
+    (hV : ∀ i, ∀ x ∈ V, B i *ᵥ x ∈ V) (p : WordAlgebra (Fin d)) {x : Fin D → ℂ} (hx : x ∈ V) :
     B.wordRep.asAlgebraHom p x ∈ V := by
   induction p using MonoidAlgebra.induction_on with
   | of g =>
@@ -104,7 +104,7 @@ private theorem asAlgebraHom_mem {B : MPSTensor d D} {V : Submodule ℂ (Fin D �
 /-- The word-algebra submodule of the word module whose underlying subspace is an invariant
 subspace `V`. -/
 private noncomputable def wordSubmodule (B : MPSTensor d D) (V : Submodule ℂ (Fin D → ℂ))
-    (hV : ∀ i, ∀ x ∈ V, B i *ᵥ x ∈ V) : Submodule (WordAlgebra d) B.WordModule where
+    (hV : ∀ i, ∀ x ∈ V, B i *ᵥ x ∈ V) : Submodule (WordAlgebra (Fin d)) B.WordModule where
   carrier := B.wordRep.asModuleEquiv ⁻¹' V
   add_mem' := by
     intro a b ha hb
@@ -216,7 +216,7 @@ theorem _root_.MPTensor.IsReduction.mulVec_evalWord_mulVec_of_mem_reachable
 /-- On the reachable subspace the projection intertwines the whole word algebra. -/
 private theorem _root_.MPTensor.IsReduction.mulVec_asAlgebraHom_of_mem_reachable
     (h : IsReduction B C P E)
-    (p : WordAlgebra d) {x : Fin D → ℂ} (hx : x ∈ reachable B E) :
+    (p : WordAlgebra (Fin d)) {x : Fin D → ℂ} (hx : x ∈ reachable B E) :
     P *ᵥ B.wordRep.asAlgebraHom p x = C.wordRep.asAlgebraHom p (P *ᵥ x) := by
   induction p using MonoidAlgebra.induction_on with
   | of g =>
@@ -234,7 +234,8 @@ module of `B` whose underlying subspaces are `K` and `U`, and a surjective word-
 `U'` onto the word module of `C`, given by `P`, with kernel `K'`. By the first isomorphism theorem
 it induces an isomorphism `U' / K' ≃ C`. -/
 theorem _root_.MPTensor.IsReduction.exists_surjective_wordModule_ker_eq (h : IsReduction B C P E) :
-    ∃ (U' K' : Submodule (WordAlgebra d) B.WordModule) (f : U' →ₗ[WordAlgebra d] C.WordModule),
+    ∃ (U' K' : Submodule (WordAlgebra (Fin d)) B.WordModule)
+        (f : U' →ₗ[WordAlgebra (Fin d)] C.WordModule),
       K' ≤ U' ∧
       (U'.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap = reachable B E ∧
       (K'.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap = reachableKer B P E ∧
@@ -243,7 +244,7 @@ theorem _root_.MPTensor.IsReduction.exists_surjective_wordModule_ker_eq (h : IsR
         P *ᵥ B.wordRep.asModuleEquiv (x : B.WordModule) := by
   let U' := wordSubmodule B (reachable B E) (fun i _ hx => mulVec_mem_reachable B E i hx)
   let K' := wordSubmodule B (reachableKer B P E) (fun i _ hx => h.mulVec_mem_reachableKer i hx)
-  let f : U' →ₗ[WordAlgebra d] C.WordModule :=
+  let f : U' →ₗ[WordAlgebra (Fin d)] C.WordModule :=
     { toFun := fun x =>
         (C.wordRep.asModuleEquiv).symm (P *ᵥ B.wordRep.asModuleEquiv (x : B.WordModule))
       map_add' := fun x y => by simp only [Submodule.coe_add, map_add, Matrix.mulVec_add]
@@ -273,14 +274,14 @@ theorem _root_.MPTensor.IsReduction.exists_surjective_wordModule_ker_eq (h : IsR
 of word-algebra modules from `U' / K'` onto the word module of `C`. -/
 theorem _root_.MPTensor.IsReduction.exists_quotient_linearEquiv_wordModule
     (h : IsReduction B C P E) :
-    ∃ (U' K' : Submodule (WordAlgebra d) B.WordModule), K' ≤ U' ∧
+    ∃ (U' K' : Submodule (WordAlgebra (Fin d)) B.WordModule), K' ≤ U' ∧
       (U'.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap = reachable B E ∧
       (K'.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap = reachableKer B P E ∧
       -- `U' ⧸ K'.comap U'.subtype`; instance search does not find the quotient structure on a
       -- submodule of `Representation.asModule`, so it is supplied explicitly
-      Nonempty (@HasQuotient.Quotient U' (Submodule (WordAlgebra d) U')
-        (@Submodule.hasQuotient (WordAlgebra d) U' _ _ U'.module) (K'.comap U'.subtype)
-          ≃ₗ[WordAlgebra d] C.WordModule) := by
+      Nonempty (@HasQuotient.Quotient U' (Submodule (WordAlgebra (Fin d)) U')
+        (@Submodule.hasQuotient (WordAlgebra (Fin d)) U' _ _ U'.module) (K'.comap U'.subtype)
+          ≃ₗ[WordAlgebra (Fin d)] C.WordModule) := by
   obtain ⟨U', K', f, hKU, hU, hK, hsurj, hker, -⟩ := h.exists_surjective_wordModule_ker_eq
   exact ⟨U', K', hKU, hU, hK,
     ⟨(Submodule.quotEquivOfEq _ _ hker.symm).trans (f.quotKerEquivOfSurjective hsurj)⟩⟩

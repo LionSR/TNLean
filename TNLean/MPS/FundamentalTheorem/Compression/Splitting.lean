@@ -50,19 +50,19 @@ variable {d DB : ℕ} {ι : Type*} {D : ι → ℕ} [DecidableEq ι]
 
 section Splitting
 
-variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra d) M]
-  [IsScalarTower ℂ (WordAlgebra d) M] [FiniteDimensional ℂ M] {S : Finset ι}
+variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra (Fin d)) M]
+  [IsScalarTower ℂ (WordAlgebra (Fin d)) M] [FiniteDimensional ℂ M] {S : Finset ι}
   {C : ∀ s, MPSTensor d (D s)}
 
 omit [DecidableEq ι] [FiniteDimensional ℂ M] in
 /-- **Splitting one step of the flag**. Over a semisimple module, the step `k` of a labelled
 invariant flag has an invariant complement inside the next member of the flag, and that
 complement carries the subquotient of the step. -/
-theorem FlagData.exists_invariant_complement [IsSemisimpleModule (WordAlgebra d) M]
+theorem FlagData.exists_invariant_complement [IsSemisimpleModule (WordAlgebra (Fin d)) M]
     (F : FlagData M S C) (k : Fin F.r) :
-    ∃ W : Submodule (WordAlgebra d) M,
+    ∃ W : Submodule (WordAlgebra (Fin d)) M,
       F.cflag k.castSucc ⊔ W.restrictScalars ℂ = F.cflag k.succ ∧
-      Nonempty (↥(W.restrictScalars ℂ) ≃ₗ[WordAlgebra d] F.step k) := by
+      Nonempty (↥(W.restrictScalars ℂ) ≃ₗ[WordAlgebra (Fin d)] F.step k) := by
   obtain ⟨V, hV⟩ := exists_isCompl ((F.H k.castSucc).comap (F.H k.succ).subtype)
   refine ⟨V.map (F.H k.succ).subtype, le_antisymm (sup_le ?_ ?_) ?_, ⟨?_⟩⟩
   · exact F.cflag_mono k.castSucc_le_succ
@@ -74,7 +74,7 @@ theorem FlagData.exists_invariant_complement [IsSemisimpleModule (WordAlgebra d)
       trivial
     obtain ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.1 hmem
     exact Submodule.mem_sup.2 ⟨(a : M), ha, (b : M), ⟨b, hb, rfl⟩, congrArg Subtype.val hab⟩
-  · exact (Submodule.restrictScalarsEquiv ℂ (WordAlgebra d) M _).trans
+  · exact (Submodule.restrictScalarsEquiv ℂ (WordAlgebra (Fin d)) M _).trans
       ((Submodule.equivMapOfInjective _ (F.H k.succ).injective_subtype V).symm.trans
         (Submodule.quotientEquivOfIsCompl _ V hV).symm)
 
@@ -82,7 +82,7 @@ omit [DecidableEq ι] in
 /-- **The split flag of a semisimple module**. The steps of a labelled invariant flag of a
 semisimple module are carried by invariant subspaces whose internal direct sum is the whole
 module, in coordinates turning every one-letter action into the prescribed diagonal block. -/
-theorem FlagData.exists_isInternal_blockCoordinates [IsSemisimpleModule (WordAlgebra d) M]
+theorem FlagData.exists_isInternal_blockCoordinates [IsSemisimpleModule (WordAlgebra (Fin d)) M]
     (F : FlagData M S C) :
     ∃ (W : Fin F.r → Submodule ℂ M)
       (hmaps : ∀ (i : Fin d) (k : Fin F.r),
@@ -148,7 +148,7 @@ theorem exists_multiBlockCompression_remainder_eq_zero_of_isSemisimpleModule (S 
     (B : MPSTensor d DB)
     (htr : ∀ w : List (Fin d), w ≠ [] →
       Matrix.trace (Kraus.evalWord B w) = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w))
-    [IsSemisimpleModule (WordAlgebra d) B.WordModule] :
+    [IsSemisimpleModule (WordAlgebra (Fin d)) B.WordModule] :
     ∃ P : MultiBlockCompression B S C, P.remainder = 0 := by
   classical
   obtain ⟨F⟩ := exists_flagData C hC hD B.WordModule

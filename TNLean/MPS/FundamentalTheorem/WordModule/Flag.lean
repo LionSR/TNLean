@@ -56,7 +56,7 @@ product states*, Lemma 4.1): for a flag `0 = M_0 ⊆ M_1 ⊆ ⋯ ⊆ M_r = ℂ^{
 under every letter of `B` and every word `w`, the empty word included, `tr B^w` is the sum of the
 traces induced on the steps `M_k / M_{k-1}`. -/
 theorem trace_evalWord_eq_sum_traceWord_subquot {DB : ℕ} (B : MPSTensor d DB) {r : ℕ}
-    (M : Fin (r + 1) → Submodule (WordAlgebra d) B.WordModule) (h0 : M 0 = ⊥)
+    (M : Fin (r + 1) → Submodule (WordAlgebra (Fin d)) B.WordModule) (h0 : M 0 = ⊥)
     (hlast : M (Fin.last r) = ⊤) (hmono : Monotone M) (w : List (Fin d)) :
     (Kraus.evalWord B w).trace =
       ∑ k : Fin r, traceWord (Submodule.subquot (M k.castSucc) (M k.succ)) w := by
@@ -65,7 +65,8 @@ theorem trace_evalWord_eq_sum_traceWord_subquot {DB : ℕ} (B : MPSTensor d DB) 
 
 /-- On a normal tensor of positive bond dimension some generator acts nontrivially. -/
 lemma exists_ofWord_smul_ne_zero_of_isNormal (B : MPSTensor d D) (hB : Kraus.IsNormal B)
-    (hD : 0 < D) : ∃ (i : Fin d) (v : B.WordModule), (ofWord [i] : WordAlgebra d) • v ≠ 0 := by
+    (hD : 0 < D) : ∃ (i : Fin d)
+        (v : B.WordModule), (ofWord [i] : WordAlgebra (Fin d)) • v ≠ 0 := by
   by_contra h
   simp only [not_exists, not_not] at h
   obtain ⟨L, hL, hspan⟩ := hB
@@ -91,10 +92,11 @@ lemma exists_ofWord_smul_ne_zero_of_isNormal (B : MPSTensor d D) (hB : Kraus.IsN
 /-- A module carrying the word traces of a finite family of blocks: a product of their word
 modules. -/
 lemma exists_module_traceWord_eq_sum (S : Finset ι) {D : ι → ℕ} (C : ∀ s, MPSTensor d (D s)) :
-    ∃ (N : Type) (_ : AddCommGroup N) (_ : Module ℂ N) (_ : Module (WordAlgebra d) N)
-      (_ : IsScalarTower ℂ (WordAlgebra d) N) (_ : FiniteDimensional ℂ N),
+    ∃ (N : Type) (_ : AddCommGroup N) (_ : Module ℂ N) (_ : Module (WordAlgebra (Fin d)) N)
+      (_ : IsScalarTower ℂ (WordAlgebra (Fin d)) N) (_ : FiniteDimensional ℂ N),
       (∀ w : List (Fin d), traceWord N w = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w)) ∧
-      ∀ p : WordAlgebra d, (∀ n : N, p • n = 0) → ∀ s ∈ S, ∀ v : (C s).WordModule, p • v = 0 := by
+      ∀ p : WordAlgebra (Fin d), (∀ n : N, p • n = 0) → ∀ s ∈ S, ∀ v : (C s).WordModule,
+          p • v = 0 := by
   classical
   induction S using Finset.induction_on with
   | empty =>
@@ -124,13 +126,14 @@ lemma finset_eq_empty_of_forall_sum_trace_evalWord_eq_zero (S : Finset ι) {D : 
   by_contra hS
   obtain ⟨s₀, hs₀⟩ := Finset.nonempty_iff_ne_empty.2 hS
   obtain ⟨N, _, _, _, _, _, hN, hN0⟩ := exists_module_traceWord_eq_sum S C
-  have : IsSimpleModule (WordAlgebra d) (C s₀).WordModule :=
+  have : IsSimpleModule (WordAlgebra (Fin d)) (C s₀).WordModule :=
     isSimpleModule_wordModule_of_isNormal (C s₀) (hC s₀ hs₀) (hD s₀ hs₀)
   obtain ⟨u, hu, hu'⟩ := exists_aug_eq_zero_smul_eq_self (C s₀).WordModule
     (exists_ofWord_smul_ne_zero_of_isNormal (C s₀) (hC s₀ hs₀) (hD s₀ hs₀))
   have hzero : ∀ k : ℕ, 0 < k → LinearMap.trace ℂ N ((Algebra.lsmul ℂ ℂ N u) ^ k) = 0 := by
     intro k hk
-    have hχ : ∀ w : List (Fin d), w ≠ [] → traceWord N w = (0 : WordAlgebra d →ₗ[ℂ] ℂ) (ofWord w) :=
+    have hχ : ∀ w : List (Fin d), w ≠ [] → traceWord N w = (0 : WordAlgebra (Fin d) →ₗ[ℂ] ℂ)
+        (ofWord w) :=
       fun w hw => by rw [hN, h w hw, LinearMap.zero_apply]
     rw [← map_pow, ← traceChar_apply,
       linearMap_eq_on_ker_aug (χ₁ := traceChar N) hχ (aug_pow hu hk), LinearMap.zero_apply]
@@ -156,13 +159,14 @@ whose factors are the blocks, each once, and one-dimensional zero modules (Theor
 (vii) of the P5 note, at the level of the word-algebra module). -/
 theorem exists_flagData {S : Finset ι} {D : ι → ℕ} (C : ∀ s, MPSTensor d (D s))
     (hC : ∀ s ∈ S, Kraus.IsNormal (C s)) (hD : ∀ s ∈ S, 0 < D s)
-    (M : Type u) [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra d) M]
-    [IsScalarTower ℂ (WordAlgebra d) M] [FiniteDimensional ℂ M]
+    (M : Type u) [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra (Fin d)) M]
+    [IsScalarTower ℂ (WordAlgebra (Fin d)) M] [FiniteDimensional ℂ M]
     (htr : ∀ w : List (Fin d), w ≠ [] →
       traceWord M w = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w)) :
     Nonempty (FlagData M S C) := by
-  suffices key : ∀ n : ℕ, ∀ (M : Type u) [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra d) M]
-      [IsScalarTower ℂ (WordAlgebra d) M] [FiniteDimensional ℂ M] (S : Finset ι),
+  suffices key : ∀ n : ℕ, ∀ (M : Type u) [AddCommGroup M] [Module ℂ M]
+      [Module (WordAlgebra (Fin d)) M]
+      [IsScalarTower ℂ (WordAlgebra (Fin d)) M] [FiniteDimensional ℂ M] (S : Finset ι),
       Module.finrank ℂ M = n → (∀ s ∈ S, Kraus.IsNormal (C s)) → (∀ s ∈ S, 0 < D s) →
       (∀ w : List (Fin d), w ≠ [] →
         traceWord M w = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w)) →
@@ -182,18 +186,18 @@ theorem exists_flagData {S : Finset ι} {D : ι → ℕ} (C : ∀ s, MPSTensor d
     exact ⟨FlagData.ofSubsingleton⟩
   -- nontrivial module: choose a maximal invariant subspace
   have : Nontrivial M := Module.nontrivial_of_finrank_pos (hn ▸ hpos)
-  have : IsNoetherian (WordAlgebra d) M := isNoetherian_of_tower ℂ inferInstance
+  have : IsNoetherian (WordAlgebra (Fin d)) M := isNoetherian_of_tower ℂ inferInstance
   obtain ⟨K, hK, -⟩ :=
-    (eq_top_or_exists_le_coatom (⊥ : Submodule (WordAlgebra d) M)).resolve_left bot_ne_top
-  have : IsSimpleModule (WordAlgebra d) (M ⧸ K) := (isSimpleModule_iff_isCoatom).2 hK
+    (eq_top_or_exists_le_coatom (⊥ : Submodule (WordAlgebra (Fin d)) M)).resolve_left bot_ne_top
+  have : IsSimpleModule (WordAlgebra (Fin d)) (M ⧸ K) := (isSimpleModule_iff_isCoatom).2 hK
   have : FiniteDimensional ℂ K :=
     Module.Finite.of_injective (K.subtype.restrictScalars ℂ) K.subtype_injective
   have hlt : Module.finrank ℂ K < n := by
     rw [← hn,
-      ← ((Submodule.restrictScalarsEquiv ℂ (WordAlgebra d) M K).restrictScalars ℂ).finrank_eq]
+      ← ((Submodule.restrictScalarsEquiv ℂ (WordAlgebra (Fin d)) M K).restrictScalars ℂ).finrank_eq]
     exact Submodule.finrank_lt fun h => hK.1 ((Submodule.restrictScalars_eq_top_iff ℂ _ _).1 h)
   have hadd := traceWord_eq_add_quotient K
-  by_cases hQ : ∃ (i : Fin d) (q : M ⧸ K), (ofWord [i] : WordAlgebra d) • q ≠ 0
+  by_cases hQ : ∃ (i : Fin d) (q : M ⧸ K), (ofWord [i] : WordAlgebra (Fin d)) • q ≠ 0
   · -- the quotient is one of the blocks
     obtain ⟨s₀, hs₀, ⟨e⟩⟩ := exists_linearEquiv_wordModule_of_isSimpleModule_quotient M K hQ S C
       (fun s hs => isSimpleModule_wordModule_of_isNormal (C s) (hC s hs) (hD s hs)) htr
@@ -231,7 +235,7 @@ section WordModuleIso
 isomorphic word modules have the same word traces. -/
 theorem isEmpty_linearEquiv_wordModule_of_mpv_ne {D D' L : ℕ} (A : MPSTensor d D)
     (A' : MPSTensor d D') (σ : Fin L → Fin d) (h : mpv A σ ≠ mpv A' σ) :
-    IsEmpty (A.WordModule ≃ₗ[WordAlgebra d] A'.WordModule) := by
+    IsEmpty (A.WordModule ≃ₗ[WordAlgebra (Fin d)] A'.WordModule) := by
   refine ⟨fun e => h ?_⟩
   have := traceWord_congr e (List.ofFn σ)
   rw [traceWord_wordModule, traceWord_wordModule] at this
@@ -244,7 +248,7 @@ theorem pairwise_isEmpty_linearEquiv_of_linearIndependent {κ : Type*} {D : κ �
     (A : ∀ x, MPSTensor d (D x)) {L₀ : ℕ}
     (hli : LinearIndependent ℂ fun x => fun σ : Fin L₀ → Fin d => mpv (A x) σ) :
     Pairwise fun y y' =>
-      IsEmpty ((A y).WordModule ≃ₗ[WordAlgebra d] (A y').WordModule) := by
+      IsEmpty ((A y).WordModule ≃ₗ[WordAlgebra (Fin d)] (A y').WordModule) := by
   intro y y' hyy'
   have hv : (fun σ : Fin L₀ → Fin d => mpv (A y) σ) ≠ fun σ => mpv (A y') σ :=
     fun heq => hyy' (hli.injective heq)

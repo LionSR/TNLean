@@ -230,7 +230,7 @@ theorem minimalOperatorInterval_full_apply {d N : ℕ}
   let : Unique (Fin (cutRank (interval N 0 0) (operatorCoefficientTensor U))) :=
     Equiv.unique (finCongr (MPSPreparation.cutRank_zero_eq_one hψ))
   let u : RegionConfig (fun _ : Fin N ↦ Fin (d * d)) (interval N 0 0) :=
-    fun s ↦ False.elim (Nat.not_lt_zero _ (MPSPreparation.mem_interval_zero_iff.mp s.2))
+    fun s ↦ False.elim (Nat.not_lt_zero _ (ManyBody.mem_interval_zero_iff.mp s.2))
   let w := pairPhysicalConfig ((MPSPreparation.finalCutPrefixEquiv d N).symm x)
     ((MPSPreparation.finalCutPrefixEquiv d N).symm y)
   have h := MPSPreparation.cutPrefixMatrix_interval (operatorCoefficientTensor U) B

@@ -70,7 +70,7 @@ lemma asModuleEquiv_ofWord_smul (B : MPSTensor d D) (w : List (Fin d)) (v : B.Wo
 
 /-- The action of the word algebra on `ℂ^D` is conjugate to matrix-vector multiplication. -/
 lemma lsmul_wordModule_ofWord (B : MPSTensor d D) (w : List (Fin d)) :
-    Algebra.lsmul ℂ ℂ B.WordModule (ofWord w : WordAlgebra d) =
+    Algebra.lsmul ℂ ℂ B.WordModule (ofWord w : WordAlgebra (Fin d)) =
       B.wordRep.asModuleEquiv.symm.conj (Matrix.toLin' (Kraus.evalWord B w)) := by
   ext v
   rw [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearMap.comp_apply, Algebra.lsmul_apply,
@@ -102,7 +102,7 @@ lemma exists_matrix_mulVec_eq {v : Fin D → ℂ} (hv : v ≠ 0) (u : Fin D → 
 subspace is invariant under every linear combination of length-`L` words, hence under every
 matrix, hence is everything (Lemma 7.4 of the P5 note, `lem:p5-normal-simple`). -/
 theorem isSimpleModule_wordModule_of_isNormal (B : MPSTensor d D) (hB : Kraus.IsNormal B)
-    (hD : 0 < D) : IsSimpleModule (WordAlgebra d) B.WordModule := by
+    (hD : 0 < D) : IsSimpleModule (WordAlgebra (Fin d)) B.WordModule := by
   obtain ⟨L, -, hL⟩ := hB
   have : Nonempty (Fin D) := ⟨⟨0, hD⟩⟩
   have : Nontrivial (Fin D → ℂ) := inferInstance
@@ -132,8 +132,8 @@ theorem isSimpleModule_wordModule_of_isNormal (B : MPSTensor d D) (hB : Kraus.Is
       rw [Matrix.add_mulVec, map_add]
       exact K.add_mem hY hZ
     | smul c Y _ hY =>
-      rw [Matrix.smul_mulVec, map_smul, ← algebraMap_smul (WordAlgebra d) c]
-      exact K.smul_mem (algebraMap ℂ (WordAlgebra d) c) hY
+      rw [Matrix.smul_mulVec, map_smul, ← algebraMap_smul (WordAlgebra (Fin d)) c]
+      exact K.smul_mem (algebraMap ℂ (WordAlgebra (Fin d)) c) hY
   have := hmem X (hL ▸ Submodule.mem_top)
   rwa [hX, LinearEquiv.symm_apply_apply] at this
 

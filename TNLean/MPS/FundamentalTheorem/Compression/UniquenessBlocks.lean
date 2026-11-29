@@ -92,11 +92,11 @@ variable {d D : ℕ}
 
 /-- A one-dimensional module over the word algebra is simple. -/
 theorem isSimpleModule_of_finrank_eq_one {M : Type*} [AddCommGroup M] [Module ℂ M]
-    [Module (WordAlgebra d) M] [IsScalarTower ℂ (WordAlgebra d) M]
-    (h : Module.finrank ℂ M = 1) : IsSimpleModule (WordAlgebra d) M := by
+    [Module (WordAlgebra (Fin d)) M] [IsScalarTower ℂ (WordAlgebra (Fin d)) M]
+    (h : Module.finrank ℂ M = 1) : IsSimpleModule (WordAlgebra (Fin d)) M := by
   have : IsSimpleModule ℂ M := isSimpleModule_iff_finrank_eq_one.2 h
   have : Nontrivial M := Module.nontrivial_of_finrank_eq_succ h
-  refine (isSimpleModule_iff (WordAlgebra d) M).2 ⟨fun K => ?_⟩
+  refine (isSimpleModule_iff (WordAlgebra (Fin d)) M).2 ⟨fun K => ?_⟩
   rcases IsSimpleOrder.eq_bot_or_eq_top (K.restrictScalars ℂ) with hK | hK
   · exact Or.inl (Submodule.restrictScalars_injective ℂ _ _ (by simpa using hK))
   · exact Or.inr (Submodule.restrictScalars_injective ℂ _ _ (by simpa using hK))
@@ -114,7 +114,7 @@ omit [DecidableEq ι] in
 module: a nonzero irreducible block, or a one-dimensional zero slot. -/
 theorem isSimpleModule_slotTensor {z : ℕ} (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s))
     (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0) (b : BlockIndex S z) :
-    IsSimpleModule (WordAlgebra d) (slotTensor C b).WordModule := by
+    IsSimpleModule (WordAlgebra (Fin d)) (slotTensor C b).WordModule := by
   rcases b with s | t
   · exact (isIrreducibleAction_and_pos_iff_isSimpleModule (C s.1)).1
       ⟨hirr s.1 s.2, dim_pos_of_exists_ne_zero (hlet s.1 s.2)⟩
@@ -142,7 +142,7 @@ variable (P : MultiBlockCompression B S C) (Q : MultiBlockCompression B S' C')
 position `k` (blueprint `prop:asym_uniq_dictionary`, *A compression is a labelled flag with an
 adapted basis*), indexed by the position. -/
 noncomputable def stepEquivAt (k : Fin (S.card + P.z)) :
-    Submodule.subquot (P.flag k.castSucc) (P.flag k.succ) ≃ₗ[WordAlgebra d]
+    Submodule.subquot (P.flag k.castSucc) (P.flag k.succ) ≃ₗ[WordAlgebra (Fin d)]
       (slotTensor C (P.ord.symm k)).WordModule :=
   (Submodule.subquotCongr (by rw [P.ord.apply_symm_apply]) (by rw [P.ord.apply_symm_apply])).trans
     (P.stepEquiv (P.ord.symm k))
@@ -162,7 +162,8 @@ theorem flag_covBy (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet 
 invariant subspaces of the bond space. -/
 noncomputable def coveringChain (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s))
     (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0) :
-    CoveringMatching.CoveringChain (Submodule (WordAlgebra d) B.WordModule) (S.card + P.z) where
+    CoveringMatching.CoveringChain (Submodule (WordAlgebra (Fin d)) B.WordModule)
+        (S.card + P.z) where
   toFun := P.flag
   toFun_zero := P.flag_zero
   toFun_last := P.flag_last
@@ -240,7 +241,7 @@ another*; blueprint `prop:asym_uniq_matching`, *The matching*): with `U = M_k �
 `K = U ∩ M_{k-1} = U ∩ M'_{k'-1}`, the second isomorphism theorem gives
 `U / K ≅ (U + M_{k-1}) / M_{k-1} = M_k / M_{k-1}` and likewise `U / K ≅ M'_{k'} / M'_{k'-1}`. -/
 noncomputable def subquotEquivMatching (k : Fin (S.card + P.z)) :
-    Submodule.subquot (P.flag k.castSucc) (P.flag k.succ) ≃ₗ[WordAlgebra d]
+    Submodule.subquot (P.flag k.castSucc) (P.flag k.succ) ≃ₗ[WordAlgebra (Fin d)]
       Submodule.subquot (Q.flag (P.matching Q hirr hlet hirr' hlet' k).castSucc)
         (Q.flag (P.matching Q hirr hlet hirr' hlet' k).succ) :=
   (Submodule.subquotInfEquivOfLt (P.flag_covBy hirr hlet k)
@@ -252,7 +253,7 @@ noncomputable def subquotEquivMatching (k : Fin (S.card + P.z)) :
 `prop:asym_uniq_matching`, *The matching*): the step isomorphism of the matching composed with the
 identifications of the two steps with the diagonal blocks at those positions. -/
 noncomputable def stepEquivMatching (k : Fin (S.card + P.z)) :
-    (slotTensor C (P.ord.symm k)).WordModule ≃ₗ[WordAlgebra d]
+    (slotTensor C (P.ord.symm k)).WordModule ≃ₗ[WordAlgebra (Fin d)]
       (slotTensor C' (Q.ord.symm (P.matching Q hirr hlet hirr' hlet' k))).WordModule :=
   ((P.stepEquivAt k).symm.trans (P.subquotEquivMatching Q hirr hlet hirr' hlet' k)).trans
     (Q.stepEquivAt (P.matching Q hirr hlet hirr' hlet' k))
@@ -361,7 +362,7 @@ variable {d : ℕ}
 if their word modules are isomorphic modules over the free algebra on the letters. -/
 theorem isGaugeRelated_iff_nonempty_linearEquiv_wordModule {D₁ D₂ : ℕ} {A : MPSTensor d D₁}
     {A' : MPSTensor d D₂} :
-    IsGaugeRelated A A' ↔ Nonempty (A.WordModule ≃ₗ[WordAlgebra d] A'.WordModule) :=
+    IsGaugeRelated A A' ↔ Nonempty (A.WordModule ≃ₗ[WordAlgebra (Fin d)] A'.WordModule) :=
   ⟨nonempty_linearEquiv_wordModule_of_isGaugeRelated, fun ⟨e⟩ => isGaugeRelated_of_linearEquiv e⟩
 
 end MPSTensor

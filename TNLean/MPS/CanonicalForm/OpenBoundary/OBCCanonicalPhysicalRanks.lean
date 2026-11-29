@@ -47,7 +47,7 @@ theorem physicalPrefixMatrix_zero_gram :
     (physicalPrefixMatrix B 0)ᴴ * physicalPrefixMatrix B 0 = 1 := by
   classical
   let : IsEmpty {s : Fin N // s ∈ interval N 0 (0 : Fin (N + 1)).val} :=
-    ⟨fun s ↦ Nat.not_lt_zero _ (mem_interval_zero_iff.mp s.property)⟩
+    ⟨fun s ↦ Nat.not_lt_zero _ (ManyBody.mem_interval_zero_iff.mp s.property)⟩
   let : Unique (Fin (B.bondDim 0)) := Equiv.unique (finCongr B.left_dim)
   ext q r
   have hqr : q = r := Subsingleton.elim _ _
@@ -83,11 +83,11 @@ theorem physicalSuffixMatrix_step (p : Fin N) (i : Fin d)
         B.zeroPad ⟨p.val + q.val, by have := q.isLt; omega⟩
           (extendCutSuffix p.val i v
             ⟨⟨p.val + q.val, by have := q.isLt; omega⟩,
-            notMem_interval_zero_iff.mpr (Nat.le_add_right _ _)⟩)) =
+            ManyBody.notMem_interval_zero_iff.mpr (Nat.le_add_right _ _)⟩)) =
         B.zeroPad p i :: List.ofFn (fun q : Fin (N - (p.val + 1)) ↦
           B.zeroPad ⟨p.val + 1 + q.val, by have := q.isLt; omega⟩
             (v ⟨⟨p.val + 1 + q.val, by have := q.isLt; omega⟩,
-              notMem_interval_zero_iff.mpr (Nat.le_add_right _ _)⟩)) := by
+              ManyBody.notMem_interval_zero_iff.mpr (Nat.le_add_right _ _)⟩)) := by
     rw [List.ofFn_congr hlen, List.ofFn_succ]
     apply congrArg₂ List.cons
     · simp [extendCutSuffix]
@@ -104,7 +104,7 @@ theorem physicalSuffixMatrix_step (p : Fin N) (i : Fin d)
       B.zeroPad ⟨p.val + q.val, by have := q.isLt; omega⟩
         (extendCutSuffix p.val i v
           ⟨⟨p.val + q.val, by have := q.isLt; omega⟩,
-            notMem_interval_zero_iff.mpr (Nat.le_add_right _ _)⟩))).prod
+            ManyBody.notMem_interval_zero_iff.mpr (Nat.le_add_right _ _)⟩))).prod
     (Fin.castLE (B.bondDim_le p.castSucc) a) ⟨0, B.bondBound_pos⟩ = _
   rw [hword, List.prod_cons, Matrix.mul_apply]
   change ∑ j, Matrix.zeroPad Q (B.tensor p i) (Fin.castLE (B.bondDim_le p.castSucc) a) j * _ = _
@@ -148,7 +148,7 @@ theorem physicalSuffixMatrix_coisometry
   classical
   refine Fin.reverseInduction ?_ (fun p ih ↦ ?_) k
   · let : IsEmpty {s : Fin N // s ∉ interval N 0 N} := ⟨fun s ↦ by
-      have := s.val.isLt; have := notMem_interval_zero_iff.mp s.property; omega⟩
+      have := s.val.isLt; have := ManyBody.notMem_interval_zero_iff.mp s.property; omega⟩
     let : Unique (Fin (B.bondDim (Fin.last N))) := Equiv.unique (finCongr B.right_dim)
     ext q r
     have hqr : q = r := Subsingleton.elim _ _

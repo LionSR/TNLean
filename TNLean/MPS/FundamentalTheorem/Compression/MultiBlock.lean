@@ -350,8 +350,8 @@ open WordAlgebra
 
 omit [DecidableEq ι]
 
-variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra d) M]
-  [IsScalarTower ℂ (WordAlgebra d) M] {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
+variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra (Fin d)) M]
+  [IsScalarTower ℂ (WordAlgebra (Fin d)) M] {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
 
 /-- The flag of a labelled invariant flag, read as a flag of complex subspaces. -/
 noncomputable def FlagData.cflag (F : FlagData M S C) : Fin (F.r + 1) → Submodule ℂ M :=
@@ -379,18 +379,19 @@ one-letter actions become the prescribed diagonal blocks: the corresponding bloc
 step, the `1 x 1` zero matrix on an unmatched step (P5 note, Theorem 7.7, clauses (ii) and
 (iii)). -/
 theorem FlagData.exists_blockCoordinates_of_equiv (F : FlagData M S C) (k : Fin F.r)
-    {Q : Type*} [AddCommGroup Q] [Module ℂ Q] [Module (WordAlgebra d) Q]
-    [IsScalarTower ℂ (WordAlgebra d) Q] [FiniteDimensional ℂ Q]
-    (γ : Q ≃ₗ[WordAlgebra d] F.step k) :
+    {Q : Type*} [AddCommGroup Q] [Module ℂ Q] [Module (WordAlgebra (Fin d)) Q]
+    [IsScalarTower ℂ (WordAlgebra (Fin d)) Q] [FiniteDimensional ℂ Q]
+    (γ : Q ≃ₗ[WordAlgebra (Fin d)] F.step k) :
     ∃ ψ : Q ≃ₗ[ℂ] (Fin (slotSize D (F.label k)) → ℂ), ∀ i : Fin d,
       LinearMap.toMatrix' (ψ.conj (Algebra.lsmul ℂ ℂ Q (ofWord [i]))) =
         blockOf D C i (F.label k) := by
   classical
   rcases hk : F.label k with s | t
   · obtain ⟨ε⟩ := F.matched k s hk
-    set δ : Q ≃ₗ[WordAlgebra d] (C s.1).WordModule := γ ≪≫ₗ ε with hδ
+    set δ : Q ≃ₗ[WordAlgebra (Fin d)] (C s.1).WordModule := γ ≪≫ₗ ε with hδ
     refine ⟨(δ.restrictScalars ℂ) ≪≫ₗ (C s.1).wordRep.asModuleEquiv, fun i => ?_⟩
-    have hstep : ∀ x : Q, (C s.1).wordRep.asModuleEquiv (δ ((ofWord [i] : WordAlgebra d) • x)) =
+    have hstep : ∀ x : Q, (C s.1).wordRep.asModuleEquiv (δ ((ofWord [i] : WordAlgebra (Fin d))
+        • x)) =
         C s.1 i *ᵥ (C s.1).wordRep.asModuleEquiv (δ x) := by
       intro x
       rw [map_smul, MPSTensor.asModuleEquiv_ofWord_smul]
@@ -433,7 +434,7 @@ theorem FlagData.exists_blockCoordinates (F : FlagData M S C) (k : Fin F.r) :
       β (Submodule.subquotMap (F.cflag k.castSucc) (F.cflag k.succ)
           (Algebra.lsmul ℂ ℂ M (ofWord [i])) (F.lsmul_mem_cflag i k.castSucc)
           (F.lsmul_mem_cflag i k.succ) x) =
-        (ofWord [i] : WordAlgebra d) • β x := by
+        (ofWord [i] : WordAlgebra (Fin d)) • β x := by
     intro i x
     refine Submodule.Quotient.induction_on _ x fun v => ?_
     rfl
@@ -481,8 +482,8 @@ open WordAlgebra
 
 omit [DecidableEq ι]
 
-variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra d) M]
-  [IsScalarTower ℂ (WordAlgebra d) M] {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
+variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra (Fin d)) M]
+  [IsScalarTower ℂ (WordAlgebra (Fin d)) M] {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
 
 /-- The step labels of a labelled invariant flag, as a bijection onto the block labels. -/
 noncomputable def FlagData.labelEquiv (F : FlagData M S C) : Fin F.r ≃ BlockIndex S F.z :=

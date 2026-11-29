@@ -88,16 +88,17 @@ asymmetric fundamental theorem of matrix product states*, Section 1): a tensor o
 dimension is irreducible exactly when its word module is simple, because a subspace is invariant
 under every letter exactly when it is a submodule. -/
 theorem isIrreducibleAction_and_pos_iff_isSimpleModule {D : ℕ} (C : MPSTensor d D) :
-    Matrix.IsIrreducibleAction C ∧ 0 < D ↔ IsSimpleModule (WordAlgebra d) C.WordModule := by
+    Matrix.IsIrreducibleAction C ∧ 0 < D ↔ IsSimpleModule (WordAlgebra (Fin d)) C.WordModule := by
   constructor
   · rintro ⟨hC, hD⟩
     have : Nonempty (Fin D) := ⟨⟨0, hD⟩⟩
     have : Nontrivial C.WordModule := C.wordRep.asModuleEquiv.toEquiv.nontrivial
-    refine (isSimpleModule_iff (WordAlgebra d) C.WordModule).2 ⟨fun N => ?_⟩
+    refine (isSimpleModule_iff (WordAlgebra (Fin d)) C.WordModule).2 ⟨fun N => ?_⟩
     have hinv : Matrix.IsInvariantSubmodule C
         ((N.restrictScalars ℂ).map (WordModule.toVec C).toLinearMap) := by
       rintro i _ ⟨x, hx, rfl⟩
-      exact ⟨(ofWord [i] : WordAlgebra d) • x, N.smul_mem _ hx, asModuleEquiv_letter_smul C i x⟩
+      exact ⟨(ofWord [i] : WordAlgebra (Fin d)) • x, N.smul_mem _ hx,
+          asModuleEquiv_letter_smul C i x⟩
     rcases hC _ hinv with h | h
     · refine Or.inl ((Submodule.eq_bot_iff N).2 fun x hx => ?_)
       have hmem : WordModule.toVec C x ∈
@@ -110,9 +111,9 @@ theorem isIrreducibleAction_and_pos_iff_isSimpleModule {D : ℕ} (C : MPSTensor 
       obtain ⟨y, hy, hyx⟩ := hmem
       rwa [(WordModule.toVec C).injective hyx] at hy
   · intro hS
-    have hnt : Nontrivial C.WordModule := IsSimpleModule.nontrivial (WordAlgebra d) _
+    have hnt : Nontrivial C.WordModule := IsSimpleModule.nontrivial (WordAlgebra (Fin d)) _
     refine ⟨fun W hW => ?_, ?_⟩
-    · let N : Submodule (WordAlgebra d) C.WordModule :=
+    · let N : Submodule (WordAlgebra (Fin d)) C.WordModule :=
         submoduleOfLetterInvariant (W.comap (WordModule.toVec C).toLinearMap) fun i x hx => by
           rw [Submodule.mem_comap] at hx ⊢
           change WordModule.toVec C _ ∈ W
@@ -276,11 +277,11 @@ theorem exists_ne_zero_eq_smul_reindex_one_of_intertwines {n n' : ℕ} (hdim : n
 fundamental theorem of matrix product states*, Section 4), as an algebra map into the matrices: the
 matrix of the action of `a` through the word representation. -/
 noncomputable def wordEval {D : ℕ} (C : MPSTensor d D) :
-    WordAlgebra d →ₐ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
+    WordAlgebra (Fin d) →ₐ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
   (LinearMap.toMatrixAlgEquiv' : ((Fin D → ℂ) →ₗ[ℂ] Fin D → ℂ) ≃ₐ[ℂ] _).toAlgHom.comp
     C.wordRep.asAlgebraHom
 
-theorem wordEval_apply {D : ℕ} (C : MPSTensor d D) (a : WordAlgebra d) :
+theorem wordEval_apply {D : ℕ} (C : MPSTensor d D) (a : WordAlgebra (Fin d)) :
     C.wordEval a = LinearMap.toMatrix' (C.wordRep.asAlgebraHom a) := rfl
 
 /-- A word evaluates to its matrix product, `wordEval C (ofWord w) = C^w`. -/
@@ -290,14 +291,14 @@ theorem wordEval_ofWord {D : ℕ} (C : MPSTensor d D) (w : List (Fin d)) :
     LinearMap.toMatrix'_toLin']
 
 /-- In coordinates, a combination of words acts on the word module by its evaluation. -/
-theorem toVec_smul_eq_wordEval_mulVec {D : ℕ} (C : MPSTensor d D) (a : WordAlgebra d)
+theorem toVec_smul_eq_wordEval_mulVec {D : ℕ} (C : MPSTensor d D) (a : WordAlgebra (Fin d))
     (v : C.WordModule) :
     WordModule.toVec C (a • v) = C.wordEval a *ᵥ WordModule.toVec C v := by
   rw [wordEval_apply, LinearMap.toMatrix'_mulVec]
   rfl
 
 /-- The evaluation of a combination of words is determined by its action on the word module. -/
-theorem wordEval_eq_of_forall_toVec_smul {D : ℕ} (C : MPSTensor d D) {a : WordAlgebra d}
+theorem wordEval_eq_of_forall_toVec_smul {D : ℕ} (C : MPSTensor d D) {a : WordAlgebra (Fin d)}
     {M : Matrix (Fin D) (Fin D) ℂ}
     (h : ∀ v : C.WordModule, WordModule.toVec C (a • v) = M *ᵥ WordModule.toVec C v) :
     C.wordEval a = M := by
@@ -308,9 +309,9 @@ theorem wordEval_eq_of_forall_toVec_smul {D : ℕ} (C : MPSTensor d D) {a : Word
 
 /-- On a tensor whose letters all vanish, a combination of words acts by its augmentation. -/
 theorem wordEval_eq_aug_smul_one {D : ℕ} (C : MPSTensor d D) (h0 : ∀ i, C i = 0)
-    (a : WordAlgebra d) : C.wordEval a = aug a • 1 := by
+    (a : WordAlgebra (Fin d)) : C.wordEval a = aug a • 1 := by
   refine wordEval_eq_of_forall_toVec_smul C fun v => ?_
-  have hzero : ∀ (i : Fin d) (m : C.WordModule), (ofWord [i] : WordAlgebra d) • m = 0 := by
+  have hzero : ∀ (i : Fin d) (m : C.WordModule), (ofWord [i] : WordAlgebra (Fin d)) • m = 0 := by
     intro i m
     apply (WordModule.toVec C).injective
     rw [asModuleEquiv_letter_smul, h0, Matrix.zero_mulVec, map_zero]
@@ -353,9 +354,9 @@ theorem isGaugeRelated_of_forall_eq_zero {D₁ D₂ : ℕ} {C₁ : MPSTensor d D
 *Burnside's theorem at module level*, in matrix form): every matrix is the evaluation of some
 combination of words. -/
 theorem exists_wordEval_eq_of_isSimpleModule {D : ℕ} (C : MPSTensor d D)
-    [IsSimpleModule (WordAlgebra d) C.WordModule] (Y : Matrix (Fin D) (Fin D) ℂ) :
-    ∃ b : WordAlgebra d, C.wordEval b = Y := by
-  obtain ⟨b, hb⟩ := exists_smul_eq_of_isSimpleModule (d := d) C.WordModule
+    [IsSimpleModule (WordAlgebra (Fin d)) C.WordModule] (Y : Matrix (Fin D) (Fin D) ℂ) :
+    ∃ b : WordAlgebra (Fin d), C.wordEval b = Y := by
+  obtain ⟨b, hb⟩ := exists_smul_eq_of_isSimpleModule (ι := Fin d) C.WordModule
     (((WordModule.toVec C).symm.toLinearMap ∘ₗ Matrix.toLin' Y) ∘ₗ
       (WordModule.toVec C).toLinearMap)
   refine ⟨b, wordEval_eq_of_forall_toVec_smul C fun v => ?_⟩
@@ -373,13 +374,13 @@ evaluates to `1` on that member and to `0` on every other member. -/
 theorem exists_aug_eq_zero_wordEval_eq_one (C : ∀ j, MPSTensor d (D j))
     (hirr : ∀ j, Matrix.IsIrreducibleAction (C j))
     (hne : Pairwise fun j k => ¬ IsGaugeRelated (C j) (C k)) (j : J) (hj : ∃ i, C j i ≠ 0) :
-    ∃ p : WordAlgebra d, aug p = 0 ∧ (C j).wordEval p = 1 ∧
+    ∃ p : WordAlgebra (Fin d), aug p = 0 ∧ (C j).wordEval p = 1 ∧
       ∀ k, k ≠ j → (C k).wordEval p = 0 := by
   classical
   have := Fintype.ofFinite J
-  have : IsSimpleModule (WordAlgebra d) (C j).WordModule :=
+  have : IsSimpleModule (WordAlgebra (Fin d)) (C j).WordModule :=
     (isIrreducibleAction_and_pos_iff_isSimpleModule (C j)).1 ⟨hirr j, dim_pos_of_exists_ne_zero hj⟩
-  have hQ : ∃ (i : Fin d) (q : (C j).WordModule), (ofWord [i] : WordAlgebra d) • q ≠ 0 := by
+  have hQ : ∃ (i : Fin d) (q : (C j).WordModule), (ofWord [i] : WordAlgebra (Fin d)) • q ≠ 0 := by
     obtain ⟨i, hi⟩ := hj
     obtain ⟨u, hu⟩ : ∃ u, C j i *ᵥ u ≠ 0 := by
       by_contra h
@@ -414,12 +415,13 @@ theorem exists_wordEval_eq_and_aug_eq_zero (C : ∀ j, MPSTensor d (D j))
     (hirr : ∀ j, Matrix.IsIrreducibleAction (C j))
     (hne : Pairwise fun j k => ¬ IsGaugeRelated (C j) (C k))
     (Y : ∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ) :
-    ∃ a : WordAlgebra d, ((∀ j, ∃ i, C j i ≠ 0) → aug a = 0) ∧ ∀ j, (C j).wordEval a = Y j := by
+    ∃ a : WordAlgebra (Fin d), ((∀ j, ∃ i, C j i ≠ 0) → aug a = 0) ∧ ∀ j,
+        (C j).wordEval a = Y j := by
   classical
   have := Fintype.ofFinite J
   set G := Finset.univ.filter fun j => ∃ i, C j i ≠ 0 with hG
   set Z := Finset.univ.filter fun j => ¬ ∃ i, C j i ≠ 0 with hZ
-  have hb : ∀ j, ∃ b : WordAlgebra d, (∃ i, C j i ≠ 0) → (C j).wordEval b = Y j := by
+  have hb : ∀ j, ∃ b : WordAlgebra (Fin d), (∃ i, C j i ≠ 0) → (C j).wordEval b = Y j := by
     intro j
     by_cases hj : ∃ i, C j i ≠ 0
     · have := (isIrreducibleAction_and_pos_iff_isSimpleModule (C j)).1
@@ -427,7 +429,7 @@ theorem exists_wordEval_eq_and_aug_eq_zero (C : ∀ j, MPSTensor d (D j))
       obtain ⟨b, hb⟩ := exists_wordEval_eq_of_isSimpleModule (C j) (Y j)
       exact ⟨b, fun _ => hb⟩
     · exact ⟨0, fun h => absurd h hj⟩
-  have hp : ∀ j, ∃ p : WordAlgebra d, aug p = 0 ∧ ((∃ i, C j i ≠ 0) →
+  have hp : ∀ j, ∃ p : WordAlgebra (Fin d), aug p = 0 ∧ ((∃ i, C j i ≠ 0) →
       (C j).wordEval p = 1 ∧ ∀ k, k ≠ j → (C k).wordEval p = 0) := by
     intro j
     by_cases hj : ∃ i, C j i ≠ 0
@@ -491,7 +493,7 @@ theorem exists_eval_eq_of_pairwise_not_isGaugeRelated (C : ∀ j, MPSTensor d (D
     (hirr : ∀ j, Matrix.IsIrreducibleAction (C j))
     (hne : Pairwise fun j k => ¬ IsGaugeRelated (C j) (C k))
     (Y : ∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ) :
-    ∃ a : WordAlgebra d, ∀ j, LinearMap.toMatrix' ((C j).wordRep.asAlgebraHom a) = Y j := by
+    ∃ a : WordAlgebra (Fin d), ∀ j, LinearMap.toMatrix' ((C j).wordRep.asAlgebraHom a) = Y j := by
   obtain ⟨a, -, ha⟩ := exists_wordEval_eq_and_aug_eq_zero C hirr hne Y
   exact ⟨a, ha⟩
 
@@ -502,7 +504,7 @@ theorem exists_aug_eq_zero_eval_eq_of_pairwise_not_isGaugeRelated (C : ∀ j, MP
     (hirr : ∀ j, Matrix.IsIrreducibleAction (C j))
     (hne : Pairwise fun j k => ¬ IsGaugeRelated (C j) (C k)) (hlet : ∀ j, ∃ i, C j i ≠ 0)
     (Y : ∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ) :
-    ∃ a : WordAlgebra d, aug a = 0 ∧
+    ∃ a : WordAlgebra (Fin d), aug a = 0 ∧
       ∀ j, LinearMap.toMatrix' ((C j).wordRep.asAlgebraHom a) = Y j := by
   obtain ⟨a, h0, ha⟩ := exists_wordEval_eq_and_aug_eq_zero C hirr hne Y
   exact ⟨a, h0 hlet, ha⟩
@@ -524,10 +526,10 @@ theorem eq_zero_of_forall_sum_mul_trace_evalWord_eq_zero [Fintype J]
   funext j
   obtain ⟨a, ha, hY⟩ := exists_wordEval_eq_and_aug_eq_zero C hirr hne
     (fun k => if k = j then 1 else 0)
-  let χ : WordAlgebra d →ₗ[ℂ] ℂ :=
+  let χ : WordAlgebra (Fin d) →ₗ[ℂ] ℂ :=
     ∑ k, c k • ((Matrix.traceLinearMap (Fin (D k)) ℂ ℂ) ∘ₗ (C k).wordEval.toLinearMap)
   have hχ : ∀ w : List (Fin d), w ≠ [] →
-      χ (ofWord w) = (0 : WordAlgebra d →ₗ[ℂ] ℂ) (ofWord w) := by
+      χ (ofWord w) = (0 : WordAlgebra (Fin d) →ₗ[ℂ] ℂ) (ofWord w) := by
     intro w hw
     simpa [χ, wordEval_ofWord] using h w hw
   have h0 := linearMap_eq_on_ker_aug hχ (ha hlet)

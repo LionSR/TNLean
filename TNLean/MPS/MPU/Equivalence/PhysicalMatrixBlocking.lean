@@ -56,11 +56,6 @@ private theorem symmetry_eq {n : ℕ} (S T : FiniteChainOperatorSymmetry n)
   cases hfg
   rfl
 
-private theorem reindex_mul {α β : Type*} [Fintype α] [Fintype β]
-    (e : α ≃ β) (X Y : Matrix α α ℂ) :
-    Matrix.reindex e e (X * Y) = Matrix.reindex e e X * Matrix.reindex e e Y :=
-  (Matrix.reindexLinearEquiv_mul ℂ ℂ e e e X Y).symm
-
 private theorem block_applicable_pos (S : FiniteChainOperatorSymmetry d)
     (hS : S.applicable = {N | 0 < N}) {k : ℕ} (hk : 0 < k) :
     (S.block k).applicable = {N | 0 < N} := by
@@ -99,7 +94,7 @@ theorem blockedDaggerWithPhysicalMatrix_eq
   · rfl
   · intro N X
     simp only [blockedDaggerWithPhysicalMatrix, block, daggerWithPhysicalMatrix,
-      reindex_mul, reindex_piKronecker_blockKron,
+      Matrix.reindex_mul, reindex_piKronecker_blockKron,
       Matrix.conjTranspose_reindex]
     congr 2
     ext σ τ
@@ -115,7 +110,7 @@ theorem blockedTransposeWithPhysicalMatrix_eq
   · rfl
   · intro N X
     simp only [blockedTransposeWithPhysicalMatrix, block, transposeWithPhysicalMatrix,
-      reindex_mul, reindex_piKronecker_blockKron]
+      Matrix.reindex_mul, reindex_piKronecker_blockKron]
     congr 2
     ext σ τ
     simp [Matrix.reindex_apply, Matrix.transpose_apply]

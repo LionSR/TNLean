@@ -42,7 +42,7 @@ variable {d : ℕ}
 /-- A tensor with a nonzero letter has a letter acting as a nonzero map on its word module. -/
 private lemma exists_ofWord_smul_ne_zero_of_exists_ne_zero {D : ℕ} {C : MPSTensor d D}
     (h : ∃ i, C i ≠ 0) :
-    ∃ (i : Fin d) (q : C.WordModule), (ofWord [i] : WordAlgebra d) • q ≠ 0 := by
+    ∃ (i : Fin d) (q : C.WordModule), (ofWord [i] : WordAlgebra (Fin d)) • q ≠ 0 := by
   obtain ⟨i, hi⟩ := h
   obtain ⟨u, hu⟩ : ∃ u, C i *ᵥ u ≠ 0 := by
     by_contra h
@@ -64,13 +64,14 @@ theorem eq_empty_of_isIrreducibleAction_of_forall_sum_trace_evalWord_eq_zero {ι
   obtain ⟨s₀, hs₀⟩ := Finset.nonempty_iff_ne_empty.2 hS
   obtain ⟨N, _, _, _, _, _, hN, hN0⟩ := exists_module_traceWord_eq_sum S C
   have hpos : 0 < D s₀ := dim_pos_of_exists_ne_zero (hlet s₀ hs₀)
-  have : IsSimpleModule (WordAlgebra d) (C s₀).WordModule :=
+  have : IsSimpleModule (WordAlgebra (Fin d)) (C s₀).WordModule :=
     (isIrreducibleAction_and_pos_iff_isSimpleModule (C s₀)).1 ⟨hirr s₀ hs₀, hpos⟩
   obtain ⟨u, hu, hu'⟩ := exists_aug_eq_zero_smul_eq_self (C s₀).WordModule
     (exists_ofWord_smul_ne_zero_of_exists_ne_zero (hlet s₀ hs₀))
   have hzero : ∀ k : ℕ, 0 < k → LinearMap.trace ℂ N ((Algebra.lsmul ℂ ℂ N u) ^ k) = 0 := by
     intro k hk
-    have hχ : ∀ w : List (Fin d), w ≠ [] → traceWord N w = (0 : WordAlgebra d →ₗ[ℂ] ℂ) (ofWord w) :=
+    have hχ : ∀ w : List (Fin d), w ≠ [] → traceWord N w = (0 : WordAlgebra (Fin d) →ₗ[ℂ] ℂ)
+        (ofWord w) :=
       fun w hw => by rw [hN, h w hw, LinearMap.zero_apply]
     rw [← map_pow, ← traceChar_apply,
       linearMap_eq_on_ker_aug (χ₁ := traceChar N) hχ (aug_pow hu hk), LinearMap.zero_apply]

@@ -68,7 +68,7 @@ variable {d D c : ℕ} {B : MPSTensor d D} {C : MPSTensor d c}
 /-! ### Auxiliary facts -/
 
 /-- Membership in a word-algebra submodule through its image in coordinates. -/
-theorem mem_iff_of_map_eq {K : Submodule (WordAlgebra d) B.WordModule}
+theorem mem_iff_of_map_eq {K : Submodule (WordAlgebra (Fin d)) B.WordModule}
     {V : Submodule ℂ (Fin D → ℂ)}
     (hK : (K.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap = V)
     {x : B.WordModule} : x ∈ K ↔ B.wordRep.asModuleEquiv x ∈ V := by
@@ -80,30 +80,32 @@ theorem mem_iff_of_map_eq {K : Submodule (WordAlgebra d) B.WordModule}
     rwa [(B.wordRep.asModuleEquiv).injective hyx] at hy
 
 /-- The matrix of a word-algebra endomorphism of the word module of `C`. -/
-private noncomputable def endMatrix (φ : C.WordModule ≃ₗ[WordAlgebra d] C.WordModule) :
+private noncomputable def endMatrix (φ : C.WordModule ≃ₗ[WordAlgebra (Fin d)] C.WordModule) :
     Matrix (Fin c) (Fin c) ℂ :=
   LinearMap.toMatrix'
     ((C.wordRep.asModuleEquiv.symm.trans ((φ.restrictScalars ℂ).trans C.wordRep.asModuleEquiv) :
       (Fin c → ℂ) ≃ₗ[ℂ] (Fin c → ℂ)) : (Fin c → ℂ) →ₗ[ℂ] (Fin c → ℂ))
 
-private theorem endMatrix_mulVec (φ : C.WordModule ≃ₗ[WordAlgebra d] C.WordModule)
+private theorem endMatrix_mulVec (φ : C.WordModule ≃ₗ[WordAlgebra (Fin d)] C.WordModule)
     (v : Fin c → ℂ) :
     endMatrix φ *ᵥ v = C.wordRep.asModuleEquiv (φ (C.wordRep.asModuleEquiv.symm v)) := by
   rw [endMatrix, LinearMap.toMatrix'_mulVec]
   rfl
 
-private theorem endMatrix_mulVec_asModuleEquiv (φ : C.WordModule ≃ₗ[WordAlgebra d] C.WordModule)
+private theorem endMatrix_mulVec_asModuleEquiv (φ : C.WordModule ≃ₗ[WordAlgebra (Fin d)]
+    C.WordModule)
     (y : C.WordModule) :
     endMatrix φ *ᵥ C.wordRep.asModuleEquiv y = C.wordRep.asModuleEquiv (φ y) := by
   rw [endMatrix_mulVec, LinearEquiv.symm_apply_apply]
 
-private theorem isUnit_endMatrix (φ : C.WordModule ≃ₗ[WordAlgebra d] C.WordModule) :
+private theorem isUnit_endMatrix (φ : C.WordModule ≃ₗ[WordAlgebra (Fin d)] C.WordModule) :
     IsUnit (endMatrix φ) := by
   refine ⟨⟨endMatrix φ, endMatrix φ.symm, ?_, ?_⟩, rfl⟩ <;>
   · refine Matrix.mulVec_injective <| funext fun v => ?_
     simp [← Matrix.mulVec_mulVec, endMatrix_mulVec]
 
-private theorem commute_endMatrix (φ : C.WordModule ≃ₗ[WordAlgebra d] C.WordModule) (i : Fin d) :
+private theorem commute_endMatrix (φ : C.WordModule ≃ₗ[WordAlgebra (Fin d)] C.WordModule)
+    (i : Fin d) :
     Commute (endMatrix φ) (C i) := by
   refine Matrix.mulVec_injective <| funext fun v => ?_
   obtain ⟨y, rfl⟩ := C.wordRep.asModuleEquiv.surjective v
@@ -116,8 +118,8 @@ private theorem commute_endMatrix (φ : C.WordModule ≃ₗ[WordAlgebra d] C.Wor
 /-- A section and an extension of `q ρ` through a subquotient form a reduction pair (the converse
 half of the classification of reduction pairs). -/
 private theorem isReduction_of_section_of_extension
-    {K U : Submodule (WordAlgebra d) B.WordModule}
-    (q : Submodule.subquot K U ≃ₗ[WordAlgebra d] C.WordModule) {P : Matrix (Fin c) (Fin D) ℂ}
+    {K U : Submodule (WordAlgebra (Fin d)) B.WordModule}
+    (q : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule) {P : Matrix (Fin c) (Fin D) ℂ}
     {E : Matrix (Fin D) (Fin c) ℂ}
     (hE : ∀ v : Fin c → ℂ, ∃ u : U, B.wordRep.asModuleEquiv (u : B.WordModule) = E *ᵥ v ∧
       C.wordRep.asModuleEquiv (q (Submodule.Quotient.mk u)) = v)
@@ -129,15 +131,15 @@ private theorem isReduction_of_section_of_extension
   · obtain ⟨u, hu, hqu⟩ := hE v
     rw [← Matrix.mulVec_mulVec, ← hu, hP u, hqu, Matrix.one_mulVec]
   · obtain ⟨u, hu, hqu⟩ := hE v
-    have h1 := hP ((ofWord w : WordAlgebra d) • u)
+    have h1 := hP ((ofWord w : WordAlgebra (Fin d)) • u)
     rw [Submodule.coe_smul, asModuleEquiv_ofWord_smul, hu, Submodule.Quotient.mk_smul, map_smul,
       asModuleEquiv_ofWord_smul, hqu] at h1
     simpa only [← Matrix.mulVec_mulVec] using h1
 
 /-- Every isomorphism `q` from a subquotient to the word module of `C` has a linear section and a
 linear extension. -/
-private theorem exists_section_and_extension {K U : Submodule (WordAlgebra d) B.WordModule}
-    (q : Submodule.subquot K U ≃ₗ[WordAlgebra d] C.WordModule) :
+private theorem exists_section_and_extension {K U : Submodule (WordAlgebra (Fin d)) B.WordModule}
+    (q : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule) :
     ∃ (P : Matrix (Fin c) (Fin D) ℂ) (E : Matrix (Fin D) (Fin c) ℂ),
       (∀ v : Fin c → ℂ, ∃ u : U, B.wordRep.asModuleEquiv (u : B.WordModule) = E *ᵥ v ∧
         C.wordRep.asModuleEquiv (q (Submodule.Quotient.mk u)) = v) ∧
@@ -151,9 +153,10 @@ private theorem exists_section_and_extension {K U : Submodule (WordAlgebra d) B.
         rfl
       map_smul' := fun a u => by
         have hsm : (⟨(a • u).1, (a • u).2⟩ : U) =
-            (algebraMap ℂ (WordAlgebra d) a) • (⟨u.1, u.2⟩ : U) := by
+            (algebraMap ℂ (WordAlgebra (Fin d)) a) • (⟨u.1, u.2⟩ : U) := by
           apply Subtype.ext
-          change a • (u : B.WordModule) = (algebraMap ℂ (WordAlgebra d) a) • (u : B.WordModule)
+          change a • (u : B.WordModule) = (algebraMap ℂ (WordAlgebra (Fin d)) a)
+              • (u : B.WordModule)
           rw [algebraMap_smul]
         rw [hsm, Submodule.Quotient.mk_smul, map_smul, algebraMap_smul, map_smul,
           RingHom.id_apply] }
@@ -179,8 +182,8 @@ reduction pair from `B` to `C` exists if and only if the word module of `C` is i
 subquotient `U / K` of the word module of `B`, for invariant subspaces `K ≤ U`. -/
 theorem exists_isReduction_iff_exists_le_and_nonempty_linearEquiv :
     (∃ (P : Matrix (Fin c) (Fin D) ℂ) (E : Matrix (Fin D) (Fin c) ℂ), IsReduction B C P E) ↔
-      ∃ K U : Submodule (WordAlgebra d) B.WordModule, K ≤ U ∧
-        Nonempty (Submodule.subquot K U ≃ₗ[WordAlgebra d] C.WordModule) := by
+      ∃ K U : Submodule (WordAlgebra (Fin d)) B.WordModule, K ≤ U ∧
+        Nonempty (Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule) := by
   constructor
   · rintro ⟨P, E, h⟩
     obtain ⟨U', K', hKU, -, -, hq⟩ := h.exists_quotient_linearEquiv_wordModule
@@ -191,13 +194,13 @@ theorem exists_isReduction_iff_exists_le_and_nonempty_linearEquiv :
 
 section Subquotient
 
-variable {K U : Submodule (WordAlgebra d) B.WordModule}
+variable {K U : Submodule (WordAlgebra (Fin d)) B.WordModule}
 
 /-- **Linear sections through a subquotient**. For
 invariant subspaces `K`, `U` of the word module of `B`, an isomorphism `q` from `U / K` to the word
 module of `C` and the quotient map `ρ : U → U / K`, the matrix `E` (`D × c`) is a linear section of
 `q ρ`: for every `v ∈ ℂ^c` the vector `E v` lies in `U` and `q (ρ (E v)) = v`. -/
-def IsSubquotSection (q : Submodule.subquot K U ≃ₗ[WordAlgebra d] C.WordModule)
+def IsSubquotSection (q : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule)
     (E : Matrix (Fin D) (Fin c) ℂ) : Prop :=
   ∀ v : Fin c → ℂ, ∃ u : U, B.wordRep.asModuleEquiv (u : B.WordModule) = E *ᵥ v ∧
     C.wordRep.asModuleEquiv (q (Submodule.Quotient.mk u)) = v
@@ -206,7 +209,7 @@ def IsSubquotSection (q : Submodule.subquot K U ≃ₗ[WordAlgebra d] C.WordModu
 invariant subspaces `K`, `U` of the word module of `B`, an isomorphism `q` from `U / K` to the word
 module of `C` and the quotient map `ρ : U → U / K`, the matrix `P` (`c × D`) extends `q ρ` from `U`
 to `ℂ^D`: `P u = q (ρ u)` for every `u ∈ U`. -/
-def IsSubquotExtension (q : Submodule.subquot K U ≃ₗ[WordAlgebra d] C.WordModule)
+def IsSubquotExtension (q : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule)
     (P : Matrix (Fin c) (Fin D) ℂ) : Prop :=
   ∀ u : U, P *ᵥ B.wordRep.asModuleEquiv (u : B.WordModule) =
     C.wordRep.asModuleEquiv (q (Submodule.Quotient.mk u))
@@ -220,13 +223,13 @@ section of `q ρ` and `P` extends `q ρ` from `U` to `ℂ^D`. -/
 theorem isReduction_iff_exists_isSubquotSection_and_isSubquotExtension
     {P : Matrix (Fin c) (Fin D) ℂ} {E : Matrix (Fin D) (Fin c) ℂ} :
     IsReduction B C P E ↔
-      ∃ (K U : Submodule (WordAlgebra d) B.WordModule) (_ : K ≤ U)
-        (q : Submodule.subquot K U ≃ₗ[WordAlgebra d] C.WordModule),
+      ∃ (K U : Submodule (WordAlgebra (Fin d)) B.WordModule) (_ : K ≤ U)
+        (q : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule),
         IsSubquotSection q E ∧ IsSubquotExtension q P := by
   constructor
   · intro h
     obtain ⟨U', K', f, hKU, hU, -, hsurj, hker, hf⟩ := h.exists_surjective_wordModule_ker_eq
-    let q : Submodule.subquot K' U' ≃ₗ[WordAlgebra d] C.WordModule :=
+    let q : Submodule.subquot K' U' ≃ₗ[WordAlgebra (Fin d)] C.WordModule :=
       (Submodule.quotEquivOfEq _ _ hker.symm).trans (f.quotKerEquivOfSurjective hsurj)
     have hq : ∀ u : U', q (Submodule.Quotient.mk u) = f u := fun u => by
       simp only [q, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk,
@@ -243,13 +246,13 @@ theorem isReduction_iff_exists_isSubquotSection_and_isSubquotExtension
 
 section Parametrization
 
-variable {K U : Submodule (WordAlgebra d) B.WordModule}
+variable {K U : Submodule (WordAlgebra (Fin d)) B.WordModule}
 
 /-- **The sections differ by maps into `K`**. For fixed
 `K ≤ U` and `q`, if `E` is a linear section of `q ρ`, then `E'` is one exactly when `E' - E` maps
 `ℂ^c` into `K`. -/
 theorem IsSubquotSection.isSubquotSection_iff_forall_sub_mulVec_mem
-    {q : Submodule.subquot K U ≃ₗ[WordAlgebra d] C.WordModule} {E : Matrix (Fin D) (Fin c) ℂ}
+    {q : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule} {E : Matrix (Fin D) (Fin c) ℂ}
     (hE : IsSubquotSection q E) (hKU : K ≤ U) {E' : Matrix (Fin D) (Fin c) ℂ} :
     IsSubquotSection q E' ↔
       ∀ v : Fin c → ℂ, (B.wordRep.asModuleEquiv).symm ((E' - E) *ᵥ v) ∈ K := by
@@ -277,7 +280,7 @@ theorem IsSubquotSection.isSubquotSection_iff_forall_sub_mulVec_mem
 fixed `K ≤ U` and `q`, if `P` extends `q ρ`, then `P'` does exactly when `P' - P` vanishes on
 `U`. -/
 theorem IsSubquotExtension.isSubquotExtension_iff_forall_sub_mulVec_eq_zero
-    {q : Submodule.subquot K U ≃ₗ[WordAlgebra d] C.WordModule} {P : Matrix (Fin c) (Fin D) ℂ}
+    {q : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule} {P : Matrix (Fin c) (Fin D) ℂ}
     (hP : IsSubquotExtension q P) {P' : Matrix (Fin c) (Fin D) ℂ} :
     IsSubquotExtension q P' ↔
       ∀ u : U, (P' - P) *ᵥ B.wordRep.asModuleEquiv (u : B.WordModule) = 0 := by
@@ -292,7 +295,7 @@ theorem IsSubquotExtension.isSubquotExtension_iff_forall_sub_mulVec_eq_zero
 isomorphisms `q`, `q'` from `U / K` to the word module of `C` differ by an invertible matrix
 commuting with every letter of `C`. -/
 theorem exists_isUnit_and_forall_commute_and_forall_asModuleEquiv_eq_mulVec
-    (q q' : Submodule.subquot K U ≃ₗ[WordAlgebra d] C.WordModule) :
+    (q q' : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule) :
     ∃ X : Matrix (Fin c) (Fin c) ℂ, IsUnit X ∧ (∀ i, Commute X (C i)) ∧
       ∀ y, C.wordRep.asModuleEquiv (q' y) = X *ᵥ C.wordRep.asModuleEquiv (q y) := by
   refine ⟨endMatrix (q.symm.trans q'), isUnit_endMatrix _, commute_endMatrix _, fun y => ?_⟩
@@ -302,16 +305,16 @@ theorem exists_isUnit_and_forall_commute_and_forall_asModuleEquiv_eq_mulVec
 with every letter of `C` turns an isomorphism `q` from `U / K` to the word module of `C` into
 another one, `X q`. -/
 theorem exists_linearEquiv_forall_asModuleEquiv_eq_mulVec
-    (q : Submodule.subquot K U ≃ₗ[WordAlgebra d] C.WordModule) {X : Matrix (Fin c) (Fin c) ℂ}
+    (q : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule) {X : Matrix (Fin c) (Fin c) ℂ}
     (hX : IsUnit X) (hXC : ∀ i, Commute X (C i)) :
-    ∃ q' : Submodule.subquot K U ≃ₗ[WordAlgebra d] C.WordModule,
+    ∃ q' : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule,
       ∀ y, C.wordRep.asModuleEquiv (q' y) = X *ᵥ C.wordRep.asModuleEquiv (q y) := by
   let e : C.WordModule ≃ₗ[ℂ] C.WordModule := C.wordRep.asModuleEquiv.trans
     ((Matrix.toLinearEquiv' X hX.invertible).trans C.wordRep.asModuleEquiv.symm)
   have he : ∀ y, C.wordRep.asModuleEquiv (e y) = X *ᵥ C.wordRep.asModuleEquiv y := fun y => by
     simp only [e, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
     rfl
-  let φ : C.WordModule ≃ₗ[WordAlgebra d] C.WordModule :=
+  let φ : C.WordModule ≃ₗ[WordAlgebra (Fin d)] C.WordModule :=
     linearEquivOfLetter e fun i y => C.wordRep.asModuleEquiv.injective (by
       rw [he, asModuleEquiv_letter_smul, asModuleEquiv_letter_smul, he, Matrix.mulVec_mulVec,
         Matrix.mulVec_mulVec, (hXC i).eq])
@@ -385,32 +388,32 @@ variable {P : Matrix (Fin c) (Fin D) ℂ} {E : Matrix (Fin D) (Fin c) ℂ}
 positive bond dimension: the step `U / K` is the simple word module of `C`. -/
 private theorem exists_covBy_and_map_eq (h : IsReduction B C P E)
     (hirr : Matrix.IsIrreducibleAction C) (hc : 0 < c) :
-    ∃ K' U' : Submodule (WordAlgebra d) B.WordModule, K' ⋖ U' ∧
+    ∃ K' U' : Submodule (WordAlgebra (Fin d)) B.WordModule, K' ⋖ U' ∧
       (U'.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap = reachable B E ∧
       (K'.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap = reachableKer B P E ∧
-      Nonempty (Submodule.subquot K' U' ≃ₗ[WordAlgebra d] C.WordModule) := by
+      Nonempty (Submodule.subquot K' U' ≃ₗ[WordAlgebra (Fin d)] C.WordModule) := by
   obtain ⟨U', K', hKU, hU, hK, ⟨q⟩⟩ := h.exists_quotient_linearEquiv_wordModule
-  have : IsSimpleModule (WordAlgebra d) C.WordModule :=
+  have : IsSimpleModule (WordAlgebra (Fin d)) C.WordModule :=
     (isIrreducibleAction_and_pos_iff_isSimpleModule C).1 ⟨hirr, hc⟩
-  have hs : IsSimpleModule (WordAlgebra d) (Submodule.subquot K' U') := IsSimpleModule.congr q
+  have hs : IsSimpleModule (WordAlgebra (Fin d)) (Submodule.subquot K' U') := IsSimpleModule.congr q
   exact ⟨K', U', (covBy_iff_quot_is_simple hKU).2 hs, hU, hK, ⟨q⟩⟩
 
 /-- A step `K ⋖ U` of invariant subspaces is a pair of consecutive members of a composition
 series of the word module from `0` to the whole bond space. -/
 private theorem exists_compositionSeries_eq_of_covBy
-    {K' U' : Submodule (WordAlgebra d) B.WordModule} (hcov : K' ⋖ U') :
-    ∃ s : CompositionSeries (Submodule (WordAlgebra d) B.WordModule),
+    {K' U' : Submodule (WordAlgebra (Fin d)) B.WordModule} (hcov : K' ⋖ U') :
+    ∃ s : CompositionSeries (Submodule (WordAlgebra (Fin d)) B.WordModule),
       s.head = ⊥ ∧ s.last = ⊤ ∧ ∃ k : Fin s.length, s k.castSucc = K' ∧ s k.succ = U' := by
-  have : IsNoetherian (WordAlgebra d) B.WordModule := isNoetherian_of_tower ℂ inferInstance
-  have : IsArtinian (WordAlgebra d) B.WordModule := isArtinian_of_tower ℂ inferInstance
-  let s₀ : LTSeries (Submodule (WordAlgebra d) B.WordModule) :=
+  have : IsNoetherian (WordAlgebra (Fin d)) B.WordModule := isNoetherian_of_tower ℂ inferInstance
+  have : IsArtinian (WordAlgebra (Fin d)) B.WordModule := isArtinian_of_tower ℂ inferInstance
+  let s₀ : LTSeries (Submodule (WordAlgebra (Fin d)) B.WordModule) :=
     { length := 1
       toFun := ![K', U']
       step := fun i => by fin_cases i; exact hcov.lt }
   obtain ⟨t, i, hti, ht0, htl⟩ := LTSeries.exists_relSeries_covBy_and_head_eq_bot_and_last_eq_bot s₀
   have h0 : t (i 0) = K' := congrFun hti 0
   have h1 : t (i 1) = U' := congrFun hti 1
-  let tl : LTSeries (Submodule (WordAlgebra d) B.WordModule) :=
+  let tl : LTSeries (Submodule (WordAlgebra (Fin d)) B.WordModule) :=
     ⟨t.length, t.toFun, fun j => (t.step j).lt⟩
   have hmono : StrictMono t.toFun := tl.strictMono
   have hlt : i 0 < i 1 := by
@@ -694,7 +697,7 @@ a reduction pair `(P, E)` onto an irreducible `C` with `c ≥ 1`, the subspaces 
 (`reachableKer B P E` and `reachable B E`) are consecutive members of an invariant flag of `B`. -/
 theorem exists_compositionSeries_map_eq_reachableKer_and_map_eq_reachable
     (h : IsReduction B C P E) (hirr : Matrix.IsIrreducibleAction C) (hc : 0 < c) :
-    ∃ s : CompositionSeries (Submodule (WordAlgebra d) B.WordModule),
+    ∃ s : CompositionSeries (Submodule (WordAlgebra (Fin d)) B.WordModule),
       s.head = ⊥ ∧ s.last = ⊤ ∧ ∃ k : Fin s.length,
         ((s k.castSucc).restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap =
             reachableKer B P E ∧
@@ -727,9 +730,9 @@ theorem exists_multiBlockCompression_map_flag_eq_and_left_eq_and_right_eq
   obtain ⟨K', U', hcov, hU, hK, ⟨q⟩⟩ := exists_covBy_and_map_eq h hirr hc
   obtain ⟨s, hs0, hs1, k, hk0, hk1⟩ := exists_compositionSeries_eq_of_covBy hcov
   let p : Fin s.length → Prop := fun j => ∃ (i : Fin d)
-    (x : Submodule.subquot (s j.castSucc) (s j.succ)), (ofWord [i] : WordAlgebra d) • x ≠ 0
+    (x : Submodule.subquot (s j.castSucc) (s j.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0
   have hzero : ∀ j, ¬ p j → ∀ (i : Fin d) (x : Submodule.subquot (s j.castSucc) (s j.succ)),
-      (ofWord [i] : WordAlgebra d) • x = 0 := fun j hj i x => by
+      (ofWord [i] : WordAlgebra (Fin d)) • x = 0 := fun j hj i x => by
     simp only [p, not_exists, not_not] at hj
     exact hj i x
   let eT := Fintype.equivFin {j : Fin s.length // j ≠ k ∧ p j}
@@ -808,11 +811,11 @@ theorem exists_multiBlockCompression_map_flag_eq_and_left_eq_and_right_eq
     (fun X hX => exists_eq_smul_one_of_intertwines hirr hX) hc
   refine ⟨r, D', C', Q₀.conjTriangular ht hμ hdiag, fun t => isIrreducibleAction_stepTensor s _ _,
     fun t => exists_stepTensor_apply_ne_zero s _ _ (eT.symm t).2.2, ?_, ?_, hl, hr⟩
-  · exact (congrArg (fun M : Submodule (WordAlgebra d) B.WordModule =>
+  · exact (congrArg (fun M : Submodule (WordAlgebra (Fin d)) B.WordModule =>
       (M.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap)
       ((MultiBlockCompression.conjTriangular_flag (P := Q₀) (ht := ht) (hμ := hμ)
         (hdiag := hdiag) _).trans hflagK)).trans hK
-  · exact (congrArg (fun M : Submodule (WordAlgebra d) B.WordModule =>
+  · exact (congrArg (fun M : Submodule (WordAlgebra (Fin d)) B.WordModule =>
       (M.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap)
       ((MultiBlockCompression.conjTriangular_flag (P := Q₀) (ht := ht) (hμ := hμ)
         (hdiag := hdiag) _).trans hflagU)).trans hU
@@ -851,9 +854,9 @@ theorem exists_multiBlockCompression_map_flag_eq_and_leftRow_inr_eq_and_rightCol
   obtain ⟨K', U', hcov, hU, hK, ⟨q⟩⟩ := exists_covBy_and_map_eq h hirr0 Nat.one_pos
   obtain ⟨s, hs0, hs1, k, hk0, hk1⟩ := exists_compositionSeries_eq_of_covBy hcov
   let p : Fin s.length → Prop := fun j => ∃ (i : Fin d)
-    (x : Submodule.subquot (s j.castSucc) (s j.succ)), (ofWord [i] : WordAlgebra d) • x ≠ 0
+    (x : Submodule.subquot (s j.castSucc) (s j.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0
   have hzero : ∀ j, ¬ p j → ∀ (i : Fin d) (x : Submodule.subquot (s j.castSucc) (s j.succ)),
-      (ofWord [i] : WordAlgebra d) • x = 0 := fun j hj i x => by
+      (ofWord [i] : WordAlgebra (Fin d)) • x = 0 := fun j hj i x => by
     simp only [p, not_exists, not_not] at hj
     exact hj i x
   have hkZ : ¬ p k := by
@@ -943,11 +946,11 @@ theorem exists_multiBlockCompression_map_flag_eq_and_leftRow_inr_eq_and_rightCol
   refine ⟨r, D', C', Q₀.conjTriangular ht hμ hdiag, t₀,
     fun t => isIrreducibleAction_stepTensor s _ _,
     fun t => exists_stepTensor_apply_ne_zero s _ _ (eT.symm t).2, ?_, ?_, hl, hr⟩
-  · exact (congrArg (fun M : Submodule (WordAlgebra d) B.WordModule =>
+  · exact (congrArg (fun M : Submodule (WordAlgebra (Fin d)) B.WordModule =>
       (M.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap)
       ((MultiBlockCompression.conjTriangular_flag (P := Q₀) (ht := ht) (hμ := hμ)
         (hdiag := hdiag) _).trans hflagK)).trans hK
-  · exact (congrArg (fun M : Submodule (WordAlgebra d) B.WordModule =>
+  · exact (congrArg (fun M : Submodule (WordAlgebra (Fin d)) B.WordModule =>
       (M.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap)
       ((MultiBlockCompression.conjTriangular_flag (P := Q₀) (ht := ht) (hμ := hμ)
         (hdiag := hdiag) _).trans hflagU)).trans hU

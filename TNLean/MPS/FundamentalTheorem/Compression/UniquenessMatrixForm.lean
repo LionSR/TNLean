@@ -195,7 +195,7 @@ theorem rank_fromCols_leadingCols_eq_iff (k : Fin (S.card + P.z))
       rcases hcov.eq_or_eq h1.le (sup_le hcov.le inf_le_left) with h | h
       · exact absurd h h1.ne'
       · exact h.symm.le.trans (sup_le_sup_left inf_le_right _)
-    exact congrArg (fun N : Submodule (WordAlgebra d) B.WordModule => Module.finrank ℂ ↥N)
+    exact congrArg (fun N : Submodule (WordAlgebra (Fin d)) B.WordModule => Module.finrank ℂ ↥N)
       (le_antisymm hle (sup_le h2 le_sup_right))
 
 /-- **The matching rule in matrices, the matched position** (*The asymmetric fundamental theorem of

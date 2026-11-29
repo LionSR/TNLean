@@ -108,11 +108,11 @@ zero, and its word module is a sum of lines. -/
 theorem isSemisimpleModule_wordModule_toTensorFromBlocks {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) {A : ∀ k, MPSTensor d (dim k)}
     (hirr : ∀ k, Matrix.IsIrreducibleAction (A k)) :
-    IsSemisimpleModule (WordAlgebra d) (WordModule (toTensorFromBlocks μ A)) := by
+    IsSemisimpleModule (WordAlgebra (Fin d)) (WordModule (toTensorFromBlocks μ A)) := by
   classical
   set T : MPSTensor d (∑ k, dim k) := toTensorFromBlocks μ A with hT
   -- the inclusion of the word module of the weighted block `k`
-  let f : ∀ k, (μ k • A k).WordModule →ₗ[WordAlgebra d] T.WordModule := fun k =>
+  let f : ∀ k, (μ k • A k).WordModule →ₗ[WordAlgebra (Fin d)] T.WordModule := fun k =>
     WordAlgebra.linearMapOfLetter
       (((WordModule.toVec T).symm.toLinearMap.comp (Matrix.toLin' (blockInclusion dim k))).comp
         (WordModule.toVec (μ k • A k)).toLinearMap) fun i x => by
@@ -126,7 +126,7 @@ theorem isSemisimpleModule_wordModule_toTensorFromBlocks {r : ℕ} {dim : Fin r 
       blockInclusion dim k *ᵥ WordModule.toVec (μ k • A k) y := fun k y => by
     simp [f]
   -- each weighted block has a semisimple word module
-  have hk : ∀ k, IsSemisimpleModule (WordAlgebra d) (μ k • A k).WordModule := by
+  have hk : ∀ k, IsSemisimpleModule (WordAlgebra (Fin d)) (μ k • A k).WordModule := by
     intro k
     by_cases hμk : μ k = 0
     · refine isSemisimpleModule_wordModule_of_conjTranspose_mem_adjoin _ fun i => ?_

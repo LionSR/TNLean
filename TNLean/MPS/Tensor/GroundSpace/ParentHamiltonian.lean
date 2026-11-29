@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+import QICLean.Analysis.Projection.CoordinateRangeProjector
 import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.ManyBody.Hamiltonian.FrustrationFree
@@ -59,16 +60,6 @@ function space equipped with the canonical ℓ² inner product via `WithLp 2`
 (concretely, `EuclideanSpace ℂ (Fin L → α) = WithLp 2 ((Fin L → α) → ℂ)`). We use
 `WithLp.linearEquiv` to view the local ground space in this ℓ² realization, where
 Mathlib provides `InnerProductSpace` and orthogonal projection. -/
-
-/-- Every subspace of a finite-dimensional inner product space has an orthogonal projection.
-The instance is stated for every subspace at once, so that rewriting a subspace under
-`Submodule.starProjection`, such as the image of a local ground space, keeps the instance argument
-well typed. -/
-instance (priority := high) _root_.Submodule.hasOrthogonalProjection_of_finiteDimensional
-    {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
-    [FiniteDimensional 𝕜 E] (K : Submodule 𝕜 E) : K.HasOrthogonalProjection :=
-  haveI : CompleteSpace K := FiniteDimensional.complete 𝕜 K
-  Submodule.HasOrthogonalProjection.ofCompleteSpace K
 
 omit [Fintype α] [DecidableEq α] in
 /-- Membership in the canonical ℓ² realization of \(G_L(A)\) is the same as

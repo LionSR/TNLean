@@ -103,7 +103,7 @@ theorem coord_apply (x : B.WordModule) : P.coord x = P.gauge (WordModule.toVec B
 /-- In block coordinates a one-letter word acts by the matrix of the letter in those
 coordinates. -/
 theorem coord_ofWord_smul (i : Fin d) (x : B.WordModule) :
-    P.coord ((ofWord [i] : WordAlgebra d) • x) = conjMatrix P.gauge (B i) *ᵥ P.coord x := by
+    P.coord ((ofWord [i] : WordAlgebra (Fin d)) • x) = conjMatrix P.gauge (B i) *ᵥ P.coord x := by
   rw [coord_apply, coord_apply, asModuleEquiv_letter_smul, conjMatrix_apply,
     LinearMap.toMatrix'_mulVec, LinearEquiv.conj_apply_apply, Matrix.toLin'_apply,
     LinearEquiv.symm_apply_apply]
@@ -143,7 +143,8 @@ theorem mulVec_mem_leadingSpace (i : Fin d) {k : Fin (S.card + P.z + 1)}
 is a labelled flag with an adapted basis*): `M_k = g⁻¹ E_k`, the vectors of the bond space whose
 block coordinates vanish on every slot at a position `≥ k`. It is invariant because the one-site
 matrices are block upper triangular in the block coordinates. -/
-noncomputable def flag (k : Fin (S.card + P.z + 1)) : Submodule (WordAlgebra d) B.WordModule :=
+noncomputable def flag (k : Fin (S.card + P.z + 1)) : Submodule (WordAlgebra (Fin d))
+    B.WordModule :=
   WordAlgebra.submoduleOfLetterInvariant
     ((P.leadingSpace k).comap (P.coord : B.WordModule →ₗ[ℂ] (BlockSpace D S P.z → ℂ)))
     fun i x hx => by
@@ -269,7 +270,7 @@ theorem leftRow_mulVec_mulVec_of_mem {b : BlockIndex S P.z} (i : Fin d) {x : B.W
 /-- The reading map of a slot on the step of its slot, as a map of word-algebra modules into
 the word module of the diagonal block of the slot. -/
 noncomputable def readStep (b : BlockIndex S P.z) :
-    P.flag (P.ord b).succ →ₗ[WordAlgebra d] (slotTensor C b).WordModule :=
+    P.flag (P.ord b).succ →ₗ[WordAlgebra (Fin d)] (slotTensor C b).WordModule :=
   WordAlgebra.linearMapOfLetter
     { toFun := fun x : P.flag (P.ord b).succ => (WordModule.toVec (slotTensor C b)).symm
         (P.leftRow b *ᵥ WordModule.toVec B (x : B.WordModule))
@@ -319,7 +320,7 @@ compression is a labelled flag with an adapted basis*): `M_k / M_{k-1}` is isomo
 word-algebra module, to the word module of the diagonal block of the slot at position `k`, through
 the reading map of that slot. -/
 noncomputable def stepEquiv (b : BlockIndex S P.z) :
-    Submodule.subquot (P.flag (P.ord b).castSucc) (P.flag (P.ord b).succ) ≃ₗ[WordAlgebra d]
+    Submodule.subquot (P.flag (P.ord b).castSucc) (P.flag (P.ord b).succ) ≃ₗ[WordAlgebra (Fin d)]
       (slotTensor C b).WordModule :=
   (Submodule.quotEquivOfEq _ _ (P.ker_readStep b).symm).trans
     ((P.readStep b).quotKerEquivOfSurjective (P.readStep_surjective b))
@@ -359,8 +360,8 @@ end MultiBlockCompression
 
 namespace FlagData
 
-variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra d) M]
-  [IsScalarTower ℂ (WordAlgebra d) M] [FiniteDimensional ℂ M] {S : Finset ι}
+variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra (Fin d)) M]
+  [IsScalarTower ℂ (WordAlgebra (Fin d)) M] [FiniteDimensional ℂ M] {S : Finset ι}
   {C : ∀ s, MPSTensor d (D s)}
 
 omit [DecidableEq ι] in

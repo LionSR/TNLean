@@ -79,14 +79,14 @@ theorem eq_of_map_toVec_eq {A A' : Submodule ℂ B.WordModule}
   Submodule.map_injective_of_injective (WordModule.toVec B).injective h
 
 /-- Reading an intersection of invariant subspaces in `ℂ^{D_B}`. -/
-theorem map_toVec_inf (A A' : Submodule (WordAlgebra d) B.WordModule) :
+theorem map_toVec_inf (A A' : Submodule (WordAlgebra (Fin d)) B.WordModule) :
     ((A ⊓ A').restrictScalars ℂ).map (WordModule.toVec B).toLinearMap =
       (A.restrictScalars ℂ).map (WordModule.toVec B).toLinearMap ⊓
         (A'.restrictScalars ℂ).map (WordModule.toVec B).toLinearMap := by
   rw [Submodule.restrictScalars_inf, Submodule.map_inf _ (WordModule.toVec B).injective]
 
 /-- Reading a sum of invariant subspaces in `ℂ^{D_B}`. -/
-theorem map_toVec_sup (A A' : Submodule (WordAlgebra d) B.WordModule) :
+theorem map_toVec_sup (A A' : Submodule (WordAlgebra (Fin d)) B.WordModule) :
     ((A ⊔ A').restrictScalars ℂ).map (WordModule.toVec B).toLinearMap =
       (A.restrictScalars ℂ).map (WordModule.toVec B).toLinearMap ⊔
         (A'.restrictScalars ℂ).map (WordModule.toVec B).toLinearMap := by
@@ -109,7 +109,7 @@ theorem flagVec_eq_top (P : MultiBlockCompression B S C) (k : Fin (S.card + P.z 
 theorem mulVec_mem_flagVec (P : MultiBlockCompression B S C) (k : Fin (S.card + P.z + 1))
     (i : Fin d) {v : Fin DB → ℂ} (hv : v ∈ flagVec P k) : B i *ᵥ v ∈ flagVec P k := by
   obtain ⟨x, hx, rfl⟩ := Submodule.mem_map.1 hv
-  refine Submodule.mem_map.2 ⟨(WordAlgebra.ofWord [i] : WordAlgebra d) • x,
+  refine Submodule.mem_map.2 ⟨(WordAlgebra.ofWord [i] : WordAlgebra (Fin d)) • x,
     (P.flag k).smul_mem _ hx, ?_⟩
   exact asModuleEquiv_letter_smul B i x
 

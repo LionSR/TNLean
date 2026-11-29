@@ -128,24 +128,24 @@ variable {d : ℕ}
 
 /-- Nonzero letters are transported along isomorphisms of word-algebra modules. -/
 private theorem exists_smul_ne_zero_congr {X Y : Type*} [AddCommMonoid X]
-    [Module (WordAlgebra d) X] [AddCommMonoid Y] [Module (WordAlgebra d) Y]
-    (e : X ≃ₗ[WordAlgebra d] Y) :
-    (∃ (i : Fin d) (x : X), (ofWord [i] : WordAlgebra d) • x ≠ 0) ↔
-      ∃ (i : Fin d) (y : Y), (ofWord [i] : WordAlgebra d) • y ≠ 0 :=
+    [Module (WordAlgebra (Fin d)) X] [AddCommMonoid Y] [Module (WordAlgebra (Fin d)) Y]
+    (e : X ≃ₗ[WordAlgebra (Fin d)] Y) :
+    (∃ (i : Fin d) (x : X), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0) ↔
+      ∃ (i : Fin d) (y : Y), (ofWord [i] : WordAlgebra (Fin d)) • y ≠ 0 :=
   ⟨fun ⟨i, x, hx⟩ => ⟨i, e x, by rw [← LinearEquiv.map_smul, e.map_ne_zero_iff]; exact hx⟩,
     fun ⟨i, y, hy⟩ => ⟨i, e.symm y, by
       rw [← LinearEquiv.map_smul, e.symm.map_ne_zero_iff]; exact hy⟩⟩
 
-variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra d) M]
-  [IsScalarTower ℂ (WordAlgebra d) M]
+variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra (Fin d)) M]
+  [IsScalarTower ℂ (WordAlgebra (Fin d)) M]
 
 /-- Two modules of equal finite dimension on which every letter acts as zero are isomorphic. -/
 private theorem nonempty_linearEquiv_of_forall_smul_eq_zero {N : Type*} [AddCommGroup N]
-    [Module ℂ N] [Module (WordAlgebra d) N] [IsScalarTower ℂ (WordAlgebra d) N]
+    [Module ℂ N] [Module (WordAlgebra (Fin d)) N] [IsScalarTower ℂ (WordAlgebra (Fin d)) N]
     [FiniteDimensional ℂ M] [FiniteDimensional ℂ N]
-    (hM : ∀ (i : Fin d) (x : M), (ofWord [i] : WordAlgebra d) • x = 0)
-    (hN : ∀ (i : Fin d) (x : N), (ofWord [i] : WordAlgebra d) • x = 0)
-    (h : Module.finrank ℂ M = Module.finrank ℂ N) : Nonempty (M ≃ₗ[WordAlgebra d] N) :=
+    (hM : ∀ (i : Fin d) (x : M), (ofWord [i] : WordAlgebra (Fin d)) • x = 0)
+    (hN : ∀ (i : Fin d) (x : N), (ofWord [i] : WordAlgebra (Fin d)) • x = 0)
+    (h : Module.finrank ℂ M = Module.finrank ℂ N) : Nonempty (M ≃ₗ[WordAlgebra (Fin d)] N) :=
   ⟨linearEquivOfLetter (LinearEquiv.ofFinrankEq M N h) fun i x => by
     rw [hM, hN, map_zero]⟩
 
@@ -156,26 +156,26 @@ private theorem traceWord_nil [FiniteDimensional ℂ M] :
 
 /-- Submodules of a finite-dimensional module are finite-dimensional. -/
 private theorem finiteDimensional_submodule [FiniteDimensional ℂ M]
-    (K : Submodule (WordAlgebra d) M) : FiniteDimensional ℂ K :=
+    (K : Submodule (WordAlgebra (Fin d)) M) : FiniteDimensional ℂ K :=
   Module.Finite.of_injective (K.subtype.restrictScalars ℂ) K.subtype_injective
 
 /-- An independent family of simple submodules of a finite-dimensional module is finite. -/
 private theorem finite_of_iSupIndep [FiniteDimensional ℂ M] {ι : Type*}
-    (N : ι → Submodule (WordAlgebra d) M) (hN : iSupIndep N)
-    (hsimple : ∀ j, IsSimpleModule (WordAlgebra d) (N j)) : Finite ι := by
-  have : IsNoetherian (WordAlgebra d) M := isNoetherian_of_tower ℂ inferInstance
+    (N : ι → Submodule (WordAlgebra (Fin d)) M) (hN : iSupIndep N)
+    (hsimple : ∀ j, IsSimpleModule (WordAlgebra (Fin d)) (N j)) : Finite ι := by
+  have : IsNoetherian (WordAlgebra (Fin d)) M := isNoetherian_of_tower ℂ inferInstance
   exact WellFoundedGT.finite_of_iSupIndep hN fun j => (isSimpleModule_iff_isAtom.1 (hsimple j)).1
 
 /-- **Traces over a direct sum**: the trace of a word on an internal direct sum of simple
 submodules is the sum of its traces on the summands (along the flag of partial sums). -/
 private theorem traceWord_eq_sum_of_iSupIndep [FiniteDimensional ℂ M] {ι : Type*} [Fintype ι]
-    (N : ι → Submodule (WordAlgebra d) M) (hN : iSupIndep N) (htop : ⨆ j, N j = ⊤)
-    (hsimple : ∀ j, IsSimpleModule (WordAlgebra d) (N j)) (w : List (Fin d)) :
+    (N : ι → Submodule (WordAlgebra (Fin d)) M) (hN : iSupIndep N) (htop : ⨆ j, N j = ⊤)
+    (hsimple : ∀ j, IsSimpleModule (WordAlgebra (Fin d)) (N j)) (w : List (Fin d)) :
     traceWord M w = ∑ j, traceWord (N j) w := by
   obtain ⟨s, h0, h1, σ, hσ⟩ := exists_compositionSeries_of_iSupIndep N hN htop hsimple
   have hsum := traceWord_eq_sum_subquot s.toFun h0 s.strictMono.monotone w
   rw [show s.toFun (Fin.last s.length) = ⊤ from h1,
-    traceWord_congr (Submodule.topEquiv (R := WordAlgebra d) (M := M)) w] at hsum
+    traceWord_congr (Submodule.topEquiv (R := WordAlgebra (Fin d)) (M := M)) w] at hsum
   rw [hsum, ← Equiv.sum_comp σ]
   exact Finset.sum_congr rfl fun k _ => traceWord_congr (hσ k).some w
 
@@ -185,14 +185,15 @@ variable {d DA DB : ℕ} {A : MPSTensor d DA} {B : MPSTensor d DB}
 
 /-- Completely reducible tensors with the same states: the nonzero summands are matched. -/
 private theorem exists_equiv_forall_nonempty_linearEquiv_of_sameMPV₂Pos {ι κ : Type*}
-    (N : ι → Submodule (WordAlgebra d) A.WordModule)
-    (N' : κ → Submodule (WordAlgebra d) B.WordModule)
-    (hN : iSupIndep N) (hNtop : ⨆ j, N j = ⊤) (hNsimple : ∀ j, IsSimpleModule (WordAlgebra d) (N j))
+    (N : ι → Submodule (WordAlgebra (Fin d)) A.WordModule)
+    (N' : κ → Submodule (WordAlgebra (Fin d)) B.WordModule)
+    (hN : iSupIndep N) (hNtop : ⨆ j, N j = ⊤) (hNsimple : ∀ j, IsSimpleModule (WordAlgebra (Fin d))
+        (N j))
     (hN' : iSupIndep N') (hN'top : ⨆ k, N' k = ⊤)
-    (hN'simple : ∀ k, IsSimpleModule (WordAlgebra d) (N' k)) (h : SameMPV₂Pos A B) :
-    ∃ e : {j // ∃ (i : Fin d) (x : N j), (ofWord [i] : WordAlgebra d) • x ≠ 0} ≃
-        {k // ∃ (i : Fin d) (x : N' k), (ofWord [i] : WordAlgebra d) • x ≠ 0},
-      ∀ j, Nonempty (N j.1 ≃ₗ[WordAlgebra d] N' (e j).1) := by
+    (hN'simple : ∀ k, IsSimpleModule (WordAlgebra (Fin d)) (N' k)) (h : SameMPV₂Pos A B) :
+    ∃ e : {j // ∃ (i : Fin d) (x : N j), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0} ≃
+        {k // ∃ (i : Fin d) (x : N' k), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0},
+      ∀ j, Nonempty (N j.1 ≃ₗ[WordAlgebra (Fin d)] N' (e j).1) := by
   have := finite_of_iSupIndep N hN hNsimple
   have := finite_of_iSupIndep N' hN' hN'simple
   obtain ⟨s, hs0, hs1, σ, hσ⟩ := exists_compositionSeries_of_iSupIndep N hN hNtop hNsimple
@@ -201,12 +202,13 @@ private theorem exists_equiv_forall_nonempty_linearEquiv_of_sameMPV₂Pos {ι κ
   have h12 := (tfae_sameMPV₂Pos_compositionSeries (B := A) (B' := B)).out 1 2
   obtain ⟨e0, he0⟩ := h12.1 h s s' hs0 hs1 hs0' hs1'
   let tS : {k : Fin s.length // ∃ (i : Fin d) (x : Submodule.subquot (s k.castSucc) (s k.succ)),
-        (ofWord [i] : WordAlgebra d) • x ≠ 0} ≃
-      {j // ∃ (i : Fin d) (x : N j), (ofWord [i] : WordAlgebra d) • x ≠ 0} :=
+        (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0} ≃
+      {j // ∃ (i : Fin d) (x : N j), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0} :=
     σ.subtypeEquiv fun k => by have hk := exists_smul_ne_zero_congr (d := d) (hσ k).some; exact hk
   let tS' : {k : Fin s'.length // ∃ (i : Fin d)
-        (x : Submodule.subquot (s' k.castSucc) (s' k.succ)), (ofWord [i] : WordAlgebra d) • x ≠ 0} ≃
-      {j // ∃ (i : Fin d) (x : N' j), (ofWord [i] : WordAlgebra d) • x ≠ 0} :=
+        (x : Submodule.subquot (s' k.castSucc)
+            (s' k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0} ≃
+      {j // ∃ (i : Fin d) (x : N' j), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0} :=
     σ'.subtypeEquiv fun k => by
       have hk := exists_smul_ne_zero_congr (d := d) (hσ' k).some; exact hk
   refine ⟨tS.symm.trans (e0.trans tS'), fun j => ?_⟩
@@ -218,21 +220,22 @@ private theorem exists_equiv_forall_nonempty_linearEquiv_of_sameMPV₂Pos {ι κ
 
 /-- Completely reducible tensors with matched nonzero summands have the same states. -/
 private theorem sameMPV₂Pos_of_exists_equiv_forall_nonempty_linearEquiv {ι κ : Type*}
-    (N : ι → Submodule (WordAlgebra d) A.WordModule)
-    (N' : κ → Submodule (WordAlgebra d) B.WordModule)
-    (hN : iSupIndep N) (hNtop : ⨆ j, N j = ⊤) (hNsimple : ∀ j, IsSimpleModule (WordAlgebra d) (N j))
+    (N : ι → Submodule (WordAlgebra (Fin d)) A.WordModule)
+    (N' : κ → Submodule (WordAlgebra (Fin d)) B.WordModule)
+    (hN : iSupIndep N) (hNtop : ⨆ j, N j = ⊤) (hNsimple : ∀ j, IsSimpleModule (WordAlgebra (Fin d))
+        (N j))
     (hN' : iSupIndep N') (hN'top : ⨆ k, N' k = ⊤)
-    (hN'simple : ∀ k, IsSimpleModule (WordAlgebra d) (N' k))
-    (e : {j // ∃ (i : Fin d) (x : N j), (ofWord [i] : WordAlgebra d) • x ≠ 0} ≃
-        {k // ∃ (i : Fin d) (x : N' k), (ofWord [i] : WordAlgebra d) • x ≠ 0})
-    (he : ∀ j, Nonempty (N j.1 ≃ₗ[WordAlgebra d] N' (e j).1)) : SameMPV₂Pos A B := by
+    (hN'simple : ∀ k, IsSimpleModule (WordAlgebra (Fin d)) (N' k))
+    (e : {j // ∃ (i : Fin d) (x : N j), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0} ≃
+        {k // ∃ (i : Fin d) (x : N' k), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0})
+    (he : ∀ j, Nonempty (N j.1 ≃ₗ[WordAlgebra (Fin d)] N' (e j).1)) : SameMPV₂Pos A B := by
   classical
   have := finite_of_iSupIndep N hN hNsimple
   have := finite_of_iSupIndep N' hN' hN'simple
   have : Fintype ι := Fintype.ofFinite ι
   have : Fintype κ := Fintype.ofFinite κ
-  let p : ι → Prop := fun j => ∃ (i : Fin d) (x : N j), (ofWord [i] : WordAlgebra d) • x ≠ 0
-  let p' : κ → Prop := fun k => ∃ (i : Fin d) (x : N' k), (ofWord [i] : WordAlgebra d) • x ≠ 0
+  let p : ι → Prop := fun j => ∃ (i : Fin d) (x : N j), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0
+  let p' : κ → Prop := fun k => ∃ (i : Fin d) (x : N' k), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0
   refine sameMPV₂Pos_iff_forall_trace_evalWord_eq.2 fun w hw => ?_
   rw [← traceWord_wordModule, ← traceWord_wordModule]
   have hz : ∑ j : {j // ¬ p j}, traceWord (N j.1) w = 0 :=
@@ -255,9 +258,9 @@ private theorem sameMPV₂Pos_of_exists_equiv_forall_nonempty_linearEquiv {ι κ
 direct sum of simple submodules `L j` is the sum of the dimensions of the summands with `q j`
 plus the number of the others, provided these are lines. -/
 private theorem natCast_eq_sum_traceWord_nil_add_card {D' : ℕ} (A' : MPSTensor d D') {γ : Type*}
-    [Fintype γ] (L : γ → Submodule (WordAlgebra d) A'.WordModule) (q : γ → Prop)
+    [Fintype γ] (L : γ → Submodule (WordAlgebra (Fin d)) A'.WordModule) (q : γ → Prop)
     [DecidablePred q] (hL : iSupIndep L) (hLtop : ⨆ j, L j = ⊤)
-    (hLsimple : ∀ j, IsSimpleModule (WordAlgebra d) (L j))
+    (hLsimple : ∀ j, IsSimpleModule (WordAlgebra (Fin d)) (L j))
     (hLone : ∀ j, ¬ q j → Module.finrank ℂ (L j) = 1) :
     (D' : ℂ) = ∑ j : {j // q j}, traceWord (L j.1) ([] : List (Fin d)) +
       Fintype.card {j // ¬ q j} := by
@@ -273,24 +276,26 @@ private theorem natCast_eq_sum_traceWord_nil_add_card {D' : ℕ} (A' : MPSTensor
 /-- Matched nonzero summands and equal bond dimensions give a gauge. The zero
 summands are lines with zero letters, equally many on both sides by the dimension count. -/
 private theorem isGaugeRelated_of_exists_equiv_forall_nonempty_linearEquiv {ι κ : Type*}
-    (N : ι → Submodule (WordAlgebra d) A.WordModule)
-    (N' : κ → Submodule (WordAlgebra d) B.WordModule)
-    (hN : iSupIndep N) (hNtop : ⨆ j, N j = ⊤) (hNsimple : ∀ j, IsSimpleModule (WordAlgebra d) (N j))
+    (N : ι → Submodule (WordAlgebra (Fin d)) A.WordModule)
+    (N' : κ → Submodule (WordAlgebra (Fin d)) B.WordModule)
+    (hN : iSupIndep N) (hNtop : ⨆ j, N j = ⊤) (hNsimple : ∀ j, IsSimpleModule (WordAlgebra (Fin d))
+        (N j))
     (hN' : iSupIndep N') (hN'top : ⨆ k, N' k = ⊤)
-    (hN'simple : ∀ k, IsSimpleModule (WordAlgebra d) (N' k)) (hD : DA = DB)
-    (e : {j // ∃ (i : Fin d) (x : N j), (ofWord [i] : WordAlgebra d) • x ≠ 0} ≃
-        {k // ∃ (i : Fin d) (x : N' k), (ofWord [i] : WordAlgebra d) • x ≠ 0})
-    (he : ∀ j, Nonempty (N j.1 ≃ₗ[WordAlgebra d] N' (e j).1)) : IsGaugeRelated A B := by
+    (hN'simple : ∀ k, IsSimpleModule (WordAlgebra (Fin d)) (N' k)) (hD : DA = DB)
+    (e : {j // ∃ (i : Fin d) (x : N j), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0} ≃
+        {k // ∃ (i : Fin d) (x : N' k), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0})
+    (he : ∀ j, Nonempty (N j.1 ≃ₗ[WordAlgebra (Fin d)] N' (e j).1)) : IsGaugeRelated A B := by
   classical
   have := finite_of_iSupIndep N hN hNsimple
   have := finite_of_iSupIndep N' hN' hN'simple
   have : Fintype ι := Fintype.ofFinite ι
   have : Fintype κ := Fintype.ofFinite κ
-  let p : ι → Prop := fun j => ∃ (i : Fin d) (x : N j), (ofWord [i] : WordAlgebra d) • x ≠ 0
-  let p' : κ → Prop := fun k => ∃ (i : Fin d) (x : N' k), (ofWord [i] : WordAlgebra d) • x ≠ 0
-  have hzero : ∀ j, ¬ p j → ∀ (i : Fin d) (x : N j), (ofWord [i] : WordAlgebra d) • x = 0 :=
+  let p : ι → Prop := fun j => ∃ (i : Fin d) (x : N j), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0
+  let p' : κ → Prop := fun k => ∃ (i : Fin d) (x : N' k), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0
+  have hzero : ∀ j, ¬ p j → ∀ (i : Fin d) (x : N j), (ofWord [i] : WordAlgebra (Fin d)) • x = 0 :=
     fun j hj i x => by_contra fun hx => hj ⟨i, x, hx⟩
-  have hzero' : ∀ k, ¬ p' k → ∀ (i : Fin d) (x : N' k), (ofWord [i] : WordAlgebra d) • x = 0 :=
+  have hzero' : ∀ k, ¬ p' k → ∀ (i : Fin d)
+      (x : N' k), (ofWord [i] : WordAlgebra (Fin d)) • x = 0 :=
     fun k hk i x => by_contra fun hx => hk ⟨i, x, hx⟩
   have hone : ∀ j, ¬ p j → Module.finrank ℂ (N j) = 1 := fun j hj => by
     have := hNsimple j
@@ -311,7 +316,7 @@ private theorem isGaugeRelated_of_exists_equiv_forall_nonempty_linearEquiv {ι �
     exact_mod_cast hc
   let eZ : {j // ¬ p j} ≃ {k // ¬ p' k} := Fintype.equivOfCardEq hcard
   let f : ι ≃ κ := (Equiv.sumCompl p).symm.trans ((e.sumCongr eZ).trans (Equiv.sumCompl p'))
-  have hf : ∀ j, Nonempty (N j ≃ₗ[WordAlgebra d] N' (f j)) := by
+  have hf : ∀ j, Nonempty (N j ≃ₗ[WordAlgebra (Fin d)] N' (f j)) := by
     intro j
     by_cases hj : p j
     · rw [show f j = (e ⟨j, hj⟩).1 by simp [f, Equiv.sumCompl_symm_apply_of_pos hj]]
@@ -332,15 +337,16 @@ internal direct sums of the simple submodules `N j` and `N' k`. Then `A` and `B`
 states if and only if a bijection between the nonzero summands (those on which some letter acts as a
 nonzero map) pairs isomorphic summands. -/
 theorem sameMPV₂Pos_iff_exists_equiv_forall_nonempty_linearEquiv {ι κ : Type*}
-    (N : ι → Submodule (WordAlgebra d) A.WordModule)
-    (N' : κ → Submodule (WordAlgebra d) B.WordModule)
-    (hN : iSupIndep N) (hNtop : ⨆ j, N j = ⊤) (hNsimple : ∀ j, IsSimpleModule (WordAlgebra d) (N j))
+    (N : ι → Submodule (WordAlgebra (Fin d)) A.WordModule)
+    (N' : κ → Submodule (WordAlgebra (Fin d)) B.WordModule)
+    (hN : iSupIndep N) (hNtop : ⨆ j, N j = ⊤) (hNsimple : ∀ j, IsSimpleModule (WordAlgebra (Fin d))
+        (N j))
     (hN' : iSupIndep N') (hN'top : ⨆ k, N' k = ⊤)
-    (hN'simple : ∀ k, IsSimpleModule (WordAlgebra d) (N' k)) :
+    (hN'simple : ∀ k, IsSimpleModule (WordAlgebra (Fin d)) (N' k)) :
     SameMPV₂Pos A B ↔
-      ∃ e : {j // ∃ (i : Fin d) (x : N j), (ofWord [i] : WordAlgebra d) • x ≠ 0} ≃
-          {k // ∃ (i : Fin d) (x : N' k), (ofWord [i] : WordAlgebra d) • x ≠ 0},
-        ∀ j, Nonempty (N j.1 ≃ₗ[WordAlgebra d] N' (e j).1) :=
+      ∃ e : {j // ∃ (i : Fin d) (x : N j), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0} ≃
+          {k // ∃ (i : Fin d) (x : N' k), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0},
+        ∀ j, Nonempty (N j.1 ≃ₗ[WordAlgebra (Fin d)] N' (e j).1) :=
   ⟨exists_equiv_forall_nonempty_linearEquiv_of_sameMPV₂Pos N N' hN hNtop hNsimple hN' hN'top
       hN'simple,
     fun ⟨e, he⟩ => sameMPV₂Pos_of_exists_equiv_forall_nonempty_linearEquiv N N' hN hNtop hNsimple
@@ -349,19 +355,19 @@ theorem sameMPV₂Pos_iff_exists_equiv_forall_nonempty_linearEquiv {ι κ : Type
 /-- **Completely reducible tensors of equal bond dimension**. Two completely reducible tensors of
 the same bond dimension have the same states if and only if they are gauge equivalent. -/
 theorem sameMPV₂Pos_iff_isGaugeRelated_of_isSemisimpleModule
-    (hA : IsSemisimpleModule (WordAlgebra d) A.WordModule)
-    (hB : IsSemisimpleModule (WordAlgebra d) B.WordModule) (hD : DA = DB) :
+    (hA : IsSemisimpleModule (WordAlgebra (Fin d)) A.WordModule)
+    (hB : IsSemisimpleModule (WordAlgebra (Fin d)) B.WordModule) (hD : DA = DB) :
     SameMPV₂Pos A B ↔ IsGaugeRelated A B := by
   refine ⟨fun h => ?_, IsGaugeRelated.sameMPV₂Pos⟩
   obtain ⟨SA, hindA, hsupA, hsimA⟩ :=
-    IsSemisimpleModule.exists_sSupIndep_sSup_simples_eq_top (WordAlgebra d) A.WordModule
+    IsSemisimpleModule.exists_sSupIndep_sSup_simples_eq_top (WordAlgebra (Fin d)) A.WordModule
   obtain ⟨SB, hindB, hsupB, hsimB⟩ :=
-    IsSemisimpleModule.exists_sSupIndep_sSup_simples_eq_top (WordAlgebra d) B.WordModule
+    IsSemisimpleModule.exists_sSupIndep_sSup_simples_eq_top (WordAlgebra (Fin d)) B.WordModule
   have hNA := (sSupIndep_iff SA).1 hindA
   have hNB := (sSupIndep_iff SB).1 hindB
-  have htopA : ⨆ m : SA, (m : Submodule (WordAlgebra d) A.WordModule) = ⊤ := by
+  have htopA : ⨆ m : SA, (m : Submodule (WordAlgebra (Fin d)) A.WordModule) = ⊤ := by
     rw [← sSup_eq_iSup']; exact hsupA
-  have htopB : ⨆ m : SB, (m : Submodule (WordAlgebra d) B.WordModule) = ⊤ := by
+  have htopB : ⨆ m : SB, (m : Submodule (WordAlgebra (Fin d)) B.WordModule) = ⊤ := by
     rw [← sSup_eq_iSup']; exact hsupB
   obtain ⟨e, he⟩ := exists_equiv_forall_nonempty_linearEquiv_of_sameMPV₂Pos _ _ hNA htopA
     (fun m => hsimA m.1 m.2) hNB htopB (fun m => hsimB m.1 m.2) h
@@ -373,13 +379,14 @@ the internal direct sums of the simple submodules `N j` and `N' k`, on each of w
 acts as a nonzero map. Then `A` and `B` have the same states if and only if they are gauge
 equivalent. -/
 theorem sameMPV₂Pos_iff_isGaugeRelated_of_forall_exists_smul_ne_zero {ι κ : Type*}
-    (N : ι → Submodule (WordAlgebra d) A.WordModule)
-    (N' : κ → Submodule (WordAlgebra d) B.WordModule)
-    (hN : iSupIndep N) (hNtop : ⨆ j, N j = ⊤) (hNsimple : ∀ j, IsSimpleModule (WordAlgebra d) (N j))
+    (N : ι → Submodule (WordAlgebra (Fin d)) A.WordModule)
+    (N' : κ → Submodule (WordAlgebra (Fin d)) B.WordModule)
+    (hN : iSupIndep N) (hNtop : ⨆ j, N j = ⊤) (hNsimple : ∀ j, IsSimpleModule (WordAlgebra (Fin d))
+        (N j))
     (hN' : iSupIndep N') (hN'top : ⨆ k, N' k = ⊤)
-    (hN'simple : ∀ k, IsSimpleModule (WordAlgebra d) (N' k))
-    (h0 : ∀ j, ∃ (i : Fin d) (x : N j), (ofWord [i] : WordAlgebra d) • x ≠ 0)
-    (h0' : ∀ k, ∃ (i : Fin d) (x : N' k), (ofWord [i] : WordAlgebra d) • x ≠ 0) :
+    (hN'simple : ∀ k, IsSimpleModule (WordAlgebra (Fin d)) (N' k))
+    (h0 : ∀ j, ∃ (i : Fin d) (x : N j), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0)
+    (h0' : ∀ k, ∃ (i : Fin d) (x : N' k), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0) :
     SameMPV₂Pos A B ↔ IsGaugeRelated A B := by
   refine ⟨fun h => ?_, IsGaugeRelated.sameMPV₂Pos⟩
   obtain ⟨e, he⟩ := exists_equiv_forall_nonempty_linearEquiv_of_sameMPV₂Pos N N' hN hNtop

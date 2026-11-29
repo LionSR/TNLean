@@ -39,14 +39,6 @@ namespace MPSPreparation
 
 section MinimalCutRepresentationCuts
 
-/-- A site lies in the left block of the cut after `k` sites exactly when it precedes `k`. -/
-theorem mem_interval_zero_iff {N k : ℕ} {s : Fin N} : s ∈ interval N 0 k ↔ s.val < k := by
-  simp
-
-/-- A site lies after the cut after `k` sites exactly when it is at least `k`. -/
-theorem notMem_interval_zero_iff {N k : ℕ} {s : Fin N} : s ∉ interval N 0 k ↔ k ≤ s.val := by
-  simp
-
 /-- At the cut after `k` sites, the configuration glued from `u` on the left block and `v` on
 the remaining sites reads `u` at the sites `s < k` and `v` at the others.
 Source: the minimal representation step in Section 5 of
@@ -114,12 +106,12 @@ def extendCutPrefixEquiv {d N k : ℕ} (hk : k < N) :
         (fun _ : Fin N ↦ Fin d) (interval N 0 (k + 1)) where
   toFun ui := extendCutPrefix k ui.1 ui.2
   invFun w := (fun s ↦ w ⟨s.val, ManyBody.interval_mono le_rfl (Nat.le_succ k) s.2⟩,
-    w ⟨⟨k, hk⟩, mem_interval_zero_iff.mpr (Nat.lt_succ_self k)⟩)
+    w ⟨⟨k, hk⟩, ManyBody.mem_interval_zero_iff.mpr (Nat.lt_succ_self k)⟩)
   left_inv := by
     rintro ⟨u, i⟩
     apply Prod.ext
     · funext s
-      simp only [extendCutPrefix, mem_interval_zero_iff.mp s.property, dite_true]
+      simp only [extendCutPrefix, ManyBody.mem_interval_zero_iff.mp s.property, dite_true]
     · simp only [extendCutPrefix, Nat.lt_irrefl, dite_false]
   right_inv w := by
     funext s
@@ -130,7 +122,7 @@ def extendCutPrefixEquiv {d N k : ℕ} (hk : k < N) :
       apply Subtype.ext
       apply Fin.ext
       change k = s.val.val
-      have := mem_interval_zero_iff.mp s.property
+      have := ManyBody.mem_interval_zero_iff.mp s.property
       omega
 
 /-- Adjoining a first suffix letter enumerates the preceding physical
@@ -139,14 +131,14 @@ def extendCutSuffixEquiv {d N k : ℕ} (hk : k < N) :
     Fin d × ComplConfig (fun _ : Fin N ↦ Fin d) (interval N 0 (k + 1)) ≃ ComplConfig
         (fun _ : Fin N ↦ Fin d) (interval N 0 k) where
   toFun iv := extendCutSuffix k iv.1 iv.2
-  invFun w := (w ⟨⟨k, hk⟩, notMem_interval_zero_iff.mpr le_rfl⟩,
+  invFun w := (w ⟨⟨k, hk⟩, ManyBody.notMem_interval_zero_iff.mpr le_rfl⟩,
     fun s ↦ w ⟨s.val, fun h ↦ s.2 (ManyBody.interval_mono le_rfl (Nat.le_succ k) h)⟩)
   left_inv := by
     rintro ⟨i, v⟩
     apply Prod.ext
     · simp only [extendCutSuffix, Nat.not_succ_le_self, dite_false]
     · funext s
-      simp only [extendCutSuffix, notMem_interval_zero_iff.mp s.property, dite_true]
+      simp only [extendCutSuffix, ManyBody.notMem_interval_zero_iff.mp s.property, dite_true]
   right_inv w := by
     funext s
     by_cases hs : k + 1 ≤ s.val.val
@@ -156,7 +148,7 @@ def extendCutSuffixEquiv {d N k : ℕ} (hk : k < N) :
       apply Subtype.ext
       apply Fin.ext
       change k = s.val.val
-      have := notMem_interval_zero_iff.mp s.property
+      have := ManyBody.notMem_interval_zero_iff.mp s.property
       omega
 
 /-- Restriction of a global physical configuration to the left block of a cut.
@@ -447,7 +439,7 @@ def cutSuffixConfigEquiv (hk : k ≤ N) :
 Source: PGVWC07, endpoint condition 3 of Theorem thm:OBC-Vidal. -/
 def finalCutPrefixEquiv (d N : ℕ) :
     RegionConfig (fun _ : Fin N ↦ Fin d) (interval N 0 N) ≃ (Fin N → Fin d) where
-  toFun u s := u ⟨s, mem_interval_zero_iff.mpr s.isLt⟩
+  toFun u s := u ⟨s, ManyBody.mem_interval_zero_iff.mpr s.isLt⟩
   invFun σ s := σ s.val
   left_inv _ := rfl
   right_inv _ := rfl
