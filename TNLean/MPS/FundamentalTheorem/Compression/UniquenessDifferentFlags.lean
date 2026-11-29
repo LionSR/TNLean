@@ -68,7 +68,7 @@ variable (P : MultiBlockCompression B S C)
 coordinates of the slot (proof of blueprint `thm:asym_uniq_different_flags`, *Two compressions with
 different flags*: `W_b(U) = W_b(M_{k-1} + U) = W_b(M_k)`). -/
 theorem leftRow_surjOn_of_sup_eq {b : BlockIndex S P.z}
-    {U : Submodule (WordAlgebra d) B.WordModule}
+    {U : Submodule (WordAlgebra (Fin d)) B.WordModule}
     (hU : P.flag (P.ord b).castSucc ⊔ U = P.flag (P.ord b).succ) :
     Set.SurjOn (fun x : B.WordModule => P.leftRow b *ᵥ WordModule.toVec B x) U Set.univ := by
   intro v _
@@ -95,7 +95,7 @@ diagonal block of the slot (blueprint `lem:asym_uniq_maps`, *The compression map
 flag*, the assertions on `W_b`), written with the action of the word algebra. -/
 theorem leftRow_mulVec_ofWord_smul {b : BlockIndex S P.z} (i : Fin d) {x : B.WordModule}
     (hx : x ∈ P.flag (P.ord b).succ) :
-    P.leftRow b *ᵥ WordModule.toVec B ((ofWord [i] : WordAlgebra d) • x) =
+    P.leftRow b *ᵥ WordModule.toVec B ((ofWord [i] : WordAlgebra (Fin d)) • x) =
       slotTensor C b i *ᵥ (P.leftRow b *ᵥ WordModule.toVec B x) := by
   rw [asModuleEquiv_letter_smul]
   exact P.leftRow_mulVec_mulVec_of_mem i hx
@@ -162,7 +162,7 @@ theorem exists_intertwiner_of_matching (k : Fin (S.card + P.z)) {b : BlockIndex 
   · -- Intertwining: `X C_b^i W_b u = X W_b (B^i u) = W'_{b'} (B^i u) = C'_{b'}^i X W_b u`.
     refine Matrix.ext_iff_mulVec.2 fun v => ?_
     obtain ⟨x, hx, rfl⟩ := hsP (Set.mem_univ v)
-    have hix : (ofWord [i] : WordAlgebra d) • x ∈ U := U.smul_mem _ hx
+    have hix : (ofWord [i] : WordAlgebra (Fin d)) • x ∈ U := U.smul_mem _ hx
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← P.leftRow_mulVec_ofWord_smul i (hUP hx),
       hX _ hix, hX x hx, Q.leftRow_mulVec_ofWord_smul i (hUQ hx)]
   · -- Injections: decompose `V'_{b'} v = y + u` and `V_b Y v = y' + u'` along `N`.

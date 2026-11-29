@@ -33,15 +33,15 @@ variable {d : ℕ} {ι : Type*}
 
 /-- The labelled invariant flag data of Theorem 7.7(i)–(iii). Steps `k : Fin r` of the chain
 `H 0 ≤ ⋯ ≤ H r` are labelled bijectively by slots `s ∈ S` or by zero indices `t : Fin z`. -/
-structure FlagData (M : Type*) [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra d) M]
-    [IsScalarTower ℂ (WordAlgebra d) M] (S : Finset ι) {D : ι → ℕ}
+structure FlagData (M : Type*) [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra (Fin d)) M]
+    [IsScalarTower ℂ (WordAlgebra (Fin d)) M] (S : Finset ι) {D : ι → ℕ}
     (C : ∀ s, MPSTensor d (D s)) where
   /-- number of steps -/
   r : ℕ
   /-- number of unmatched (zero) steps -/
   z : ℕ
   /-- the chain of invariant subspaces -/
-  H : Fin (r + 1) → Submodule (WordAlgebra d) M
+  H : Fin (r + 1) → Submodule (WordAlgebra (Fin d)) M
   H_zero : H 0 = ⊥
   H_last : H (Fin.last r) = ⊤
   H_mono : Monotone H
@@ -50,18 +50,18 @@ structure FlagData (M : Type*) [AddCommGroup M] [Module ℂ M] [Module (WordAlge
   label_bijective : Function.Bijective label
   /-- matched steps carry the blocks -/
   matched : ∀ (k : Fin r) (s : {s // s ∈ S}), label k = Sum.inl s →
-    Nonempty (Submodule.subquot (H k.castSucc) (H k.succ) ≃ₗ[WordAlgebra d] (C s).WordModule)
+    Nonempty (Submodule.subquot (H k.castSucc) (H k.succ) ≃ₗ[WordAlgebra (Fin d)] (C s).WordModule)
   /-- unmatched steps are one-dimensional -/
   unmatched_finrank : ∀ (k : Fin r) (t : Fin z), label k = Sum.inr t →
     Module.finrank ℂ (Submodule.subquot (H k.castSucc) (H k.succ)) = 1
   /-- every generator acts as zero on an unmatched step -/
   unmatched_smul : ∀ (k : Fin r) (t : Fin z), label k = Sum.inr t → ∀ (i : Fin d)
-    (x : Submodule.subquot (H k.castSucc) (H k.succ)), (ofWord [i] : WordAlgebra d) • x = 0
+    (x : Submodule.subquot (H k.castSucc) (H k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x = 0
 
 namespace FlagData
 
-variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra d) M]
-  [IsScalarTower ℂ (WordAlgebra d) M] {S : Finset ι} {D : ι → ℕ} {C : ∀ s, MPSTensor d (D s)}
+variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra (Fin d)) M]
+  [IsScalarTower ℂ (WordAlgebra (Fin d)) M] {S : Finset ι} {D : ι → ℕ} {C : ∀ s, MPSTensor d (D s)}
 
 /-- The subquotient at step `k`. -/
 abbrev step (F : FlagData M S C) (k : Fin F.r) : Type _ :=
@@ -84,11 +84,11 @@ noncomputable def ofSubsingleton [Subsingleton M] : FlagData M (∅ : Finset ι)
 
 section Extend
 
-variable (K : Submodule (WordAlgebra d) M)
+variable (K : Submodule (WordAlgebra (Fin d)) M)
 
 /-- The chain obtained by pushing a flag of `K` into `M` and appending `M` itself. -/
 noncomputable def extendChain {S' : Finset ι} (F : FlagData K S' C) :
-    Fin (F.r + 1 + 1) → Submodule (WordAlgebra d) M :=
+    Fin (F.r + 1 + 1) → Submodule (WordAlgebra (Fin d)) M :=
   Fin.snoc (fun k => (F.H k).map K.subtype) ⊤
 
 lemma extendChain_castSucc {S' : Finset ι} (F : FlagData K S' C) (k : Fin (F.r + 1)) :
@@ -116,14 +116,14 @@ lemma extendChain_mono {S' : Finset ι} (F : FlagData K S' C) : Monotone (extend
 /-- The subquotient of the extended chain at an old step is the old subquotient. -/
 noncomputable def extendStepEquiv {S' : Finset ι} (F : FlagData K S' C) (k : Fin F.r) :
     Submodule.subquot (extendChain K F k.castSucc.castSucc) (extendChain K F k.castSucc.succ)
-      ≃ₗ[WordAlgebra d] F.step k :=
+      ≃ₗ[WordAlgebra (Fin d)] F.step k :=
   (Submodule.subquotCongr (extendChain_castSucc K F k.castSucc)
     (by rw [Fin.succ_castSucc, extendChain_castSucc])).trans (Submodule.subquotMapEquiv K _ _).symm
 
 /-- The subquotient of the extended chain at the new last step is `M ⧸ K`. -/
 noncomputable def extendLastEquiv {S' : Finset ι} (F : FlagData K S' C) :
     Submodule.subquot (extendChain K F (Fin.last F.r).castSucc)
-      (extendChain K F (Fin.last F.r).succ) ≃ₗ[WordAlgebra d] (M ⧸ K) :=
+      (extendChain K F (Fin.last F.r).succ) ≃ₗ[WordAlgebra (Fin d)] (M ⧸ K) :=
   (Submodule.subquotCongr
     (by rw [extendChain_castSucc, F.H_last, Submodule.map_subtype_top])
     (by rw [Fin.succ_last, extendChain_last])).trans (Submodule.subquotTopEquiv K)
@@ -131,7 +131,7 @@ noncomputable def extendLastEquiv {S' : Finset ι} (F : FlagData K S' C) :
 /-- Append a one-dimensional zero step `K ⊂ M` to a flag of `K`. -/
 noncomputable def extendZero (F : FlagData K S C)
     (hfin : Module.finrank ℂ (M ⧸ K) = 1)
-    (hsmul : ∀ (i : Fin d) (x : M ⧸ K), (ofWord [i] : WordAlgebra d) • x = 0) :
+    (hsmul : ∀ (i : Fin d) (x : M ⧸ K), (ofWord [i] : WordAlgebra (Fin d)) • x = 0) :
     FlagData M S C where
   r := F.r + 1
   z := F.z + 1
@@ -202,7 +202,7 @@ noncomputable def extendZero (F : FlagData K S C)
 /-- Append a matched step `K ⊂ M` labelled by a new slot `s₀ ∉ S'` to a flag of `K`. -/
 noncomputable def extendMatched [DecidableEq ι] {S' : Finset ι} (F : FlagData K S' C) (s₀ : ι)
     (hs₀ : s₀ ∉ S')
-    (e : (M ⧸ K) ≃ₗ[WordAlgebra d] (C s₀).WordModule) :
+    (e : (M ⧸ K) ≃ₗ[WordAlgebra (Fin d)] (C s₀).WordModule) :
     FlagData M (insert s₀ S') C where
   r := F.r + 1
   z := F.z

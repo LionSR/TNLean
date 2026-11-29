@@ -35,7 +35,7 @@ algebraic consequence of CPSV16, lines 253--254, used in the splitting criterion
 of the project asymmetric fundamental theorem (P5, Theorem 7.7). -/
 theorem isSemisimpleModule_wordModule_of_hasInvariantProjectorClosure (B : MPSTensor d D)
     (hClosure : HasInvariantProjectorClosure B) :
-    IsSemisimpleModule (WordAlgebra d) B.WordModule := by
+    IsSemisimpleModule (WordAlgebra (Fin d)) B.WordModule := by
   classical
   rw [isSemisimpleModule_iff]
   refine ⟨fun K => ?_⟩
@@ -44,13 +44,13 @@ theorem isSemisimpleModule_wordModule_of_hasInvariantProjectorClosure (B : MPSTe
     (WithLp.linearEquiv 2 ℂ (Fin D → ℂ)).symm
   let p : Submodule ℂ E := (K.restrictScalars ℂ).map e.toLinearMap
   have heletter (i : Fin d) (v : B.WordModule) :
-      e ((ofWord [i] : WordAlgebra d) • v) = Matrix.toEuclideanLin (B i) (e v) := by
-    change WithLp.toLp 2 (B.wordRep.asModuleEquiv ((ofWord [i] : WordAlgebra d) • v)) =
+      e ((ofWord [i] : WordAlgebra (Fin d)) • v) = Matrix.toEuclideanLin (B i) (e v) := by
+    change WithLp.toLp 2 (B.wordRep.asModuleEquiv ((ofWord [i] : WordAlgebra (Fin d)) • v)) =
       WithLp.toLp 2 (B i *ᵥ B.wordRep.asModuleEquiv v)
     exact congrArg (WithLp.toLp 2) (B.asModuleEquiv_letter_smul i v)
   have hinv (i : Fin d) {v : E} (hv : v ∈ p) : Matrix.toEuclideanLin (B i) v ∈ p := by
     obtain ⟨w, hw, rfl⟩ := hv
-    exact ⟨(ofWord [i] : WordAlgebra d) • w, K.smul_mem _ hw, heletter i w⟩
+    exact ⟨(ofWord [i] : WordAlgebra (Fin d)) • w, K.smul_mem _ hw, heletter i w⟩
   let P : Matrix (Fin D) (Fin D) ℂ := p.starProjectionMatrix
   have hPlin : Matrix.toEuclideanLin P = p.starProjection.toLinearMap := by simp [P]
   have hmul (X Y : Matrix (Fin D) (Fin D) ℂ) :
@@ -84,8 +84,8 @@ theorem isSemisimpleModule_wordModule_of_hasInvariantProjectorClosure (B : MPSTe
     exact h
   let N : Submodule ℂ B.WordModule := pᗮ.comap e.toLinearMap
   have hN (i : Fin d) {v : B.WordModule} (hv : v ∈ N) :
-      (ofWord [i] : WordAlgebra d) • v ∈ N := by
-    change e ((ofWord [i] : WordAlgebra d) • v) ∈ pᗮ
+      (ofWord [i] : WordAlgebra (Fin d)) • v ∈ N := by
+    change e ((ofWord [i] : WordAlgebra (Fin d)) • v) ∈ pᗮ
     rw [heletter]
     exact hperp i hv
   refine ⟨submoduleOfLetterInvariant N (fun i v hv => hN i hv), ?_⟩
@@ -102,7 +102,7 @@ stationary_semisimplicity.tex`, Theorem 1, using Wolf Proposition 6.11. -/
 theorem isSemisimpleModule_wordModule_of_leftCanonical_of_posDef_fixedPoint
     (B : MPSTensor d D) (hB : IsLeftCanonical B)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
-    (hFix : Kraus.map B ρ = ρ) : IsSemisimpleModule (WordAlgebra d) B.WordModule :=
+    (hFix : Kraus.map B ρ = ρ) : IsSemisimpleModule (WordAlgebra (Fin d)) B.WordModule :=
   B.isSemisimpleModule_wordModule_of_hasInvariantProjectorClosure
     (hasInvariantProjectorClosure_of_leftCanonical_of_posDef_fixedPoint B hB hρ hFix)
 

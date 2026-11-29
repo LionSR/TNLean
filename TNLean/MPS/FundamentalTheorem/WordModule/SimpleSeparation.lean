@@ -48,14 +48,14 @@ variable {d : ℕ} {ι : Type*}
 /-- Separation of a simple module from a finite family of non-isomorphic tensor modules: an
 element of the positive ideal acting as the identity on `Q` and as zero on every member. -/
 theorem exists_aug_eq_zero_of_forall_isEmpty_linearEquiv
-    (Q : Type*) [AddCommGroup Q] [Module ℂ Q] [Module (WordAlgebra d) Q]
-    [IsScalarTower ℂ (WordAlgebra d) Q] [FiniteDimensional ℂ Q]
-    [IsSimpleModule (WordAlgebra d) Q]
-    (hQ : ∃ (i : Fin d) (q : Q), (ofWord [i] : WordAlgebra d) • q ≠ 0)
+    (Q : Type*) [AddCommGroup Q] [Module ℂ Q] [Module (WordAlgebra (Fin d)) Q]
+    [IsScalarTower ℂ (WordAlgebra (Fin d)) Q] [FiniteDimensional ℂ Q]
+    [IsSimpleModule (WordAlgebra (Fin d)) Q]
+    (hQ : ∃ (i : Fin d) (q : Q), (ofWord [i] : WordAlgebra (Fin d)) • q ≠ 0)
     (S : Finset ι) {D : ι → ℕ} (C : ∀ s, MPSTensor d (D s))
-    (hC : ∀ s ∈ S, IsSimpleModule (WordAlgebra d) (C s).WordModule)
-    (hne : ∀ s ∈ S, IsEmpty (Q ≃ₗ[WordAlgebra d] (C s).WordModule)) :
-    ∃ p : WordAlgebra d, aug p = 0 ∧ (∀ q : Q, p • q = q) ∧
+    (hC : ∀ s ∈ S, IsSimpleModule (WordAlgebra (Fin d)) (C s).WordModule)
+    (hne : ∀ s ∈ S, IsEmpty (Q ≃ₗ[WordAlgebra (Fin d)] (C s).WordModule)) :
+    ∃ p : WordAlgebra (Fin d), aug p = 0 ∧ (∀ q : Q, p • q = q) ∧
       ∀ s ∈ S, ∀ v : (C s).WordModule, p • v = 0 := by
   classical
   induction S using Finset.induction_on with
@@ -109,11 +109,11 @@ variable {d : ℕ} {ι : Type*}
 /-- On the positive ideal, the trace character of `M` is the sum of the trace characters of a
 family of tensor modules whose word traces sum to those of `M`. -/
 lemma traceChar_eq_sum_of_traceWord_eq (M : Type*) [AddCommGroup M] [Module ℂ M]
-    [Module (WordAlgebra d) M] [IsScalarTower ℂ (WordAlgebra d) M]
+    [Module (WordAlgebra (Fin d)) M] [IsScalarTower ℂ (WordAlgebra (Fin d)) M]
     (S : Finset ι) {D : ι → ℕ} (C : ∀ s, MPSTensor d (D s))
     (htr : ∀ w : List (Fin d), w ≠ [] →
       traceWord M w = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w))
-    {p : WordAlgebra d} (hp : aug p = 0) :
+    {p : WordAlgebra (Fin d)} (hp : aug p = 0) :
     traceChar M p = ∑ s ∈ S, traceChar (C s).WordModule p := by
   have h : ∀ w : List (Fin d), w ≠ [] →
       traceWord M w = (∑ s ∈ S, traceChar (C s).WordModule) (ofWord w) := by
@@ -135,17 +135,17 @@ traces are the sums of the word traces of the tensor modules of a finite family 
 each of which is simple, and let `K` be a submodule with simple quotient on which some
 generator acts nontrivially. Then the quotient is isomorphic to one of the blocks. -/
 theorem exists_linearEquiv_wordModule_of_isSimpleModule_quotient
-    (M : Type*) [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra d) M]
-    [IsScalarTower ℂ (WordAlgebra d) M] [FiniteDimensional ℂ M]
-    (K : Submodule (WordAlgebra d) M) [IsSimpleModule (WordAlgebra d) (M ⧸ K)]
-    (hQ : ∃ (i : Fin d) (q : M ⧸ K), (ofWord [i] : WordAlgebra d) • q ≠ 0)
+    (M : Type*) [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra (Fin d)) M]
+    [IsScalarTower ℂ (WordAlgebra (Fin d)) M] [FiniteDimensional ℂ M]
+    (K : Submodule (WordAlgebra (Fin d)) M) [IsSimpleModule (WordAlgebra (Fin d)) (M ⧸ K)]
+    (hQ : ∃ (i : Fin d) (q : M ⧸ K), (ofWord [i] : WordAlgebra (Fin d)) • q ≠ 0)
     (S : Finset ι) {D : ι → ℕ} (C : ∀ s, MPSTensor d (D s))
-    (hC : ∀ s ∈ S, IsSimpleModule (WordAlgebra d) (C s).WordModule)
+    (hC : ∀ s ∈ S, IsSimpleModule (WordAlgebra (Fin d)) (C s).WordModule)
     (htr : ∀ w : List (Fin d), w ≠ [] →
       traceWord M w = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w)) :
-    ∃ s ∈ S, Nonempty ((M ⧸ K) ≃ₗ[WordAlgebra d] (C s).WordModule) := by
+    ∃ s ∈ S, Nonempty ((M ⧸ K) ≃ₗ[WordAlgebra (Fin d)] (C s).WordModule) := by
   by_contra hcon
-  have hne : ∀ s ∈ S, IsEmpty ((M ⧸ K) ≃ₗ[WordAlgebra d] (C s).WordModule) := by
+  have hne : ∀ s ∈ S, IsEmpty ((M ⧸ K) ≃ₗ[WordAlgebra (Fin d)] (C s).WordModule) := by
     intro s hs
     refine ⟨fun e => hcon ⟨s, hs, ⟨e⟩⟩⟩
   obtain ⟨p, hp, hpQ, hpS⟩ :=
@@ -178,7 +178,7 @@ theorem exists_linearEquiv_wordModule_of_isSimpleModule_quotient
     rw [← hpowQ n (Submodule.Quotient.mk m), ← hpowQ n (Submodule.Quotient.mk m'),
       ← Submodule.Quotient.mk_smul, ← Submodule.Quotient.mk_smul, hpow, hpow]
   exact not_subsingleton_iff_nontrivial.2
-    (IsSimpleModule.nontrivial (WordAlgebra d) (M ⧸ K)) this
+    (IsSimpleModule.nontrivial (WordAlgebra (Fin d)) (M ⧸ K)) this
 
 end MPSTensor
 

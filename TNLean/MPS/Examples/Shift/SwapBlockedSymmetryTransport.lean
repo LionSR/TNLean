@@ -33,11 +33,6 @@ namespace MPOTensor
 
 variable {d D Da Db : ℕ}
 
-private theorem reindex_mul {α β : Type*} [Fintype α] [Fintype β]
-    (e : α ≃ β) (X Y : Matrix α α ℂ) :
-    Matrix.reindex e e (X * Y) = Matrix.reindex e e X * Matrix.reindex e e Y :=
-  (Matrix.reindexLinearEquiv_mul ℂ ℂ e e e X Y).symm
-
 private theorem block_dagger_action (k N : ℕ)
     (X : Matrix (Fin N → Fin (Kraus.blockPhysDim d k))
       (Fin N → Fin (Kraus.blockPhysDim d k)) ℂ) :
@@ -72,7 +67,7 @@ private theorem block_swap_dagger_action (d k N : ℕ)
         (Matrix.piKronecker fun _ : Fin N ↦
             (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) := by
   simp only [FiniteChainOperatorSymmetry.block, shiftSwapDaggerSymmetry,
-    reindex_mul, reindex_piKronecker_blockKron, Matrix.conjTranspose_reindex]
+    Matrix.reindex_mul, reindex_piKronecker_blockKron, Matrix.conjTranspose_reindex]
   congr 2
   ext σ τ
   simp [Matrix.reindex_apply]
@@ -86,7 +81,7 @@ private theorem block_swap_transpose_action (d k N : ℕ)
         (Matrix.piKronecker fun _ : Fin N ↦
             (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) := by
   simp only [FiniteChainOperatorSymmetry.block, shiftSwapTransposeSymmetry,
-    reindex_mul, reindex_piKronecker_blockKron]
+    Matrix.reindex_mul, reindex_piKronecker_blockKron]
   congr 2
   ext σ τ
   simp [Matrix.reindex_apply, Matrix.transpose_apply]

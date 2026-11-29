@@ -252,7 +252,7 @@ variable {d DB : ℕ} {B : MPSTensor d DB} {C : ∀ s, MPSTensor d (D s)}
 (proof of blueprint `thm:asym_uniq_common_basis`, *A basis adapted to both flags*: `W_b` restricted
 to `U` has kernel `K` and is onto). -/
 theorem bijective_leftRow_domRestrict (R : MultiBlockCompression B S C) {b : BlockIndex S R.z}
-    {U : Submodule (WordAlgebra d) B.WordModule}
+    {U : Submodule (WordAlgebra (Fin d)) B.WordModule}
     (hU : R.flag (R.ord b).castSucc ⊔ U = R.flag (R.ord b).succ)
     {K L : Submodule ℂ B.WordModule} (hK : ∀ x, x ∈ K ↔ x ∈ U ⊓ R.flag (R.ord b).castSucc)
     (hdisj : Disjoint K L) (hsup : K ⊔ L = U.restrictScalars ℂ) :
@@ -292,12 +292,14 @@ variable {κ : Type*} [DecidableEq κ] {D' : κ → ℕ} {S' : Finset κ}
 
 /-- The subspace `U_k = M_k ∩ M'_{π(k)}` of the matched positions `k ↦ π(k)` (blueprint
 `thm:asym_uniq_common_basis`, *A basis adapted to both flags*). -/
-noncomputable def matchedInter (k : Fin (S.card + P.z)) : Submodule (WordAlgebra d) B.WordModule :=
+noncomputable def matchedInter (k : Fin (S.card + P.z)) : Submodule (WordAlgebra (Fin d))
+    B.WordModule :=
   P.flag k.succ ⊓ Q.flag (P.matching Q hirr hlet hirr' hlet' k).succ
 
 /-- The subspace `K_k = M_{k-1} ∩ M'_{π(k)}` of the matched positions `k ↦ π(k)` (blueprint
 `thm:asym_uniq_common_basis`, *A basis adapted to both flags*). -/
-noncomputable def matchedKer (k : Fin (S.card + P.z)) : Submodule (WordAlgebra d) B.WordModule :=
+noncomputable def matchedKer (k : Fin (S.card + P.z)) : Submodule (WordAlgebra (Fin d))
+    B.WordModule :=
   P.flag k.castSucc ⊓ Q.flag (P.matching Q hirr hlet hirr' hlet' k).succ
 
 theorem matchedKer_le_matchedInter (k : Fin (S.card + P.z)) :

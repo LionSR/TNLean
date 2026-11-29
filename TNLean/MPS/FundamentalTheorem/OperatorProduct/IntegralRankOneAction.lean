@@ -63,13 +63,14 @@ coefficient `c_y` is a nonnegative integer. -/
 theorem exists_nat_eq_of_forall_trace_evalWord_eq_sum_mul {DB : ℕ} {D : κ → ℕ}
     (B : MPSTensor d DB) (A : ∀ y, MPSTensor d (D y)) (hA : ∀ y, Kraus.IsNormal (A y))
     (hD : ∀ y, 0 < D y)
-    (hne : Pairwise fun y y' => IsEmpty ((A y).WordModule ≃ₗ[WordAlgebra d] (A y').WordModule))
+    (hne : Pairwise fun y y' => IsEmpty ((A y).WordModule ≃ₗ[WordAlgebra (Fin d)]
+        (A y').WordModule))
     (c : κ → ℂ)
     (h : ∀ w : List (Fin d), w ≠ [] →
       (Kraus.evalWord B w).trace = ∑ y, c y * (Kraus.evalWord (A y) w).trace) (y₀ : κ) :
     ∃ m : ℕ, c y₀ = m := by
   classical
-  have hsimple : ∀ y, IsSimpleModule (WordAlgebra d) (A y).WordModule :=
+  have hsimple : ∀ y, IsSimpleModule (WordAlgebra (Fin d)) (A y).WordModule :=
     fun y => isSimpleModule_wordModule_of_isNormal (A y) (hA y) (hD y)
   have := hsimple y₀
   obtain ⟨p, hp, hpQ, hpS⟩ := exists_aug_eq_zero_of_forall_isEmpty_linearEquiv
@@ -83,8 +84,8 @@ theorem exists_nat_eq_of_forall_trace_evalWord_eq_sum_mul {DB : ℕ} {D : κ →
       (Set.range fun σ : Fin ℓ → Fin d => Kraus.evalWord (A y₀) (List.ofFn σ)) :=
     hspan.span_eq_top ▸ Submodule.mem_top
   obtain ⟨x, hx⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp hmem
-  set e : WordAlgebra d := ∑ σ, x σ • ofWord (List.ofFn σ) with he
-  set u : WordAlgebra d := p * e with hu
+  set e : WordAlgebra (Fin d) := ∑ σ, x σ • ofWord (List.ofFn σ) with he
+  set u : WordAlgebra (Fin d) := p * e with hu
   have hu0 : aug u = 0 := aug_mul_right hp e
   -- `u` kills every other block
   have hzero : ∀ y, y ≠ y₀ → Algebra.lsmul ℂ ℂ (A y).WordModule u = 0 := by

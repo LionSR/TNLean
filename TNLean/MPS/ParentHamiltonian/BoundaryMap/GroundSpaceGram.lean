@@ -43,15 +43,6 @@ noncomputable def groundSpaceMapES (A : MPTensor α (Fin D)) (L : ℕ) :
       ((groundSpaceMap A L).comp
         (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm.toLinearEquiv.toLinearMap)
 
-/-- The Frobenius identification sends the matrix unit `Matrix.single a b 1` to the basis vector
-at `(b, a)`. -/
-theorem _root_.Matrix.frobeniusEquivEuclidean_single (a b : Fin D) :
-    Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) (Matrix.single a b 1) =
-      EuclideanSpace.single (b, a) (1 : ℂ) := by
-  apply PiLp.ext
-  rintro ⟨j, i⟩
-  simp [Matrix.frobeniusEquivEuclidean_apply, EuclideanSpace.single]
-
 omit [DecidableEq α] in
 /-- **The unfolding of `groundSpaceMapES`**: on the Frobenius image of a matrix it is the
 boundary map `groundSpaceMap`. -/

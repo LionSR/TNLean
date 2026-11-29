@@ -39,7 +39,7 @@ namespace MPSPreparation
 Source: PGVWC07, endpoint condition 3 of Theorem thm:OBC-Vidal. -/
 def initialCutSuffixEquiv (d N : ℕ) :
     ComplConfig (fun _ : Fin N ↦ Fin d) (interval N 0 0) ≃ (Fin N → Fin d) where
-  toFun v s := v ⟨s, notMem_interval_zero_iff.mpr (Nat.zero_le s.val)⟩
+  toFun v s := v ⟨s, ManyBody.notMem_interval_zero_iff.mpr (Nat.zero_le s.val)⟩
   invFun σ s := σ s.val
   left_inv _ := rfl
   right_inv _ := rfl
