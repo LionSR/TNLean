@@ -130,48 +130,28 @@ section
 
 open scoped Matrix BigOperators InnerProductSpace ComplexOrder
 open Filter
-open Kraus (blockPhysDim)
-
-/-- The tensor `A` blocked at length `L`, with its words numbered by `decodeBlockEquiv`, the
-numbering of the blocked quasi-local algebra. -/
-local notation "𝔅[" A ", " L "]" =>
-  Kraus.reindexPhysical (Kraus.decodeBlockEquiv _ L) (Kraus.block A L)
 namespace MPSTensor
 variable {d D m : ℕ}
 
-/-- A word in the numbered blocked alphabet evaluates to the flattened word. -/
-private theorem evalWord_numberedBlock {E : ℕ} (A : MPSTensor d E) (m : ℕ)
-    (w : List (Fin (blockPhysDim d m))) :
-    Kraus.evalWord (𝔅[A, m]) w = Kraus.evalWord A (Kraus.flattenBlockedWord d m w) := by
-  rw [Kraus.evalWord_reindexPhysical, Kraus.evalWord_block, Kraus.flattenBlockedWord,
-    List.flatMap_def, List.map_map]
-  rfl
-
 private theorem powered_cyclic_intertwine
-    {E : ℕ} (A : MPSTensor d D) (B : MPSTensor (blockPhysDim d m) E)
+    {E : ℕ} (A : MPSTensor d D) (B : MPTensor (Fin m → Fin d) (Fin E))
     (V : Matrix (Fin D) (Fin E) ℂ)
-    (hInt : ∀ i, 𝔅[A, m] i * V = V * B i) (q : ℕ)
-    (i : Fin (blockPhysDim d (m * q))) :
-    𝔅[A, (m * q)] i * V =
-      V * Kraus.reindexPhysical (directIteratedBlockEquiv d m q) (𝔅[B, q]) i := by
-  have h := Kraus.evalWord_intertwine (𝔅[A, m]) B V hInt
-    (Kraus.wordOfBlock (blockPhysDim d m) q (directIteratedBlockEquiv d m q i))
-  rw [evalWord_numberedBlock, flattenBlockedWord_wordOfBlock_directIteratedBlockEquiv] at h
-  simpa only [Kraus.reindexPhysical, Kraus.block_apply, Kraus.wordOfBlock,
-    Kraus.decodeBlockEquiv_apply] using h
+    (hInt : ∀ i, Kraus.block A m i * V = V * B i) (q : ℕ) (i : Fin (m * q) → Fin d) :
+    Kraus.block A (m * q) i * V =
+      V * Kraus.reindexPhysical (nestedBlockEquiv (Fin d) rfl) (Kraus.block B q) i := by
+  rw [← reindexPhysical_nestedBlockEquiv_block_block A (rfl : m * q = m * q)]
+  simp only [Kraus.reindexPhysical, Kraus.block_apply]
+  exact Kraus.evalWord_intertwine (Kraus.block A m) B V hInt _
 
 private theorem powered_cyclic_cointertwine
-    {E : ℕ} (A : MPSTensor d D) (B : MPSTensor (blockPhysDim d m) E)
+    {E : ℕ} (A : MPSTensor d D) (B : MPTensor (Fin m → Fin d) (Fin E))
     (V : Matrix (Fin D) (Fin E) ℂ)
-    (hInt : ∀ i, Vᴴ * 𝔅[A, m] i = B i * Vᴴ) (q : ℕ)
-    (i : Fin (blockPhysDim d (m * q))) :
-    Vᴴ * 𝔅[A, (m * q)] i =
-      Kraus.reindexPhysical (directIteratedBlockEquiv d m q) (𝔅[B, q]) i * Vᴴ := by
-  have h := Kraus.evalWord_intertwine B (𝔅[A, m]) Vᴴ (fun i => (hInt i).symm)
-    (Kraus.wordOfBlock (blockPhysDim d m) q (directIteratedBlockEquiv d m q i))
-  rw [evalWord_numberedBlock, flattenBlockedWord_wordOfBlock_directIteratedBlockEquiv] at h
-  simpa only [Kraus.reindexPhysical, Kraus.block_apply, Kraus.wordOfBlock,
-    Kraus.decodeBlockEquiv_apply] using h.symm
+    (hInt : ∀ i, Vᴴ * Kraus.block A m i = B i * Vᴴ) (q : ℕ) (i : Fin (m * q) → Fin d) :
+    Vᴴ * Kraus.block A (m * q) i =
+      Kraus.reindexPhysical (nestedBlockEquiv (Fin d) rfl) (Kraus.block B q) i * Vᴴ := by
+  rw [← reindexPhysical_nestedBlockEquiv_block_block A (rfl : m * q = m * q)]
+  simp only [Kraus.reindexPhysical, Kraus.block_apply]
+  exact (Kraus.evalWord_intertwine B (Kraus.block A m) Vᴴ (fun i => (hInt i).symm) _).symm
 
 /-- A common positive multiple of the period retains the literal cyclic
 isometries and gives pairwise inequivalent primitive sectors with the same
@@ -185,7 +165,7 @@ theorem IsPeriodic.exists_powered_cyclic_primitive_sector_resolution
     let _ : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
     ∃ (dim : Fin m → ℕ) (hdim : ∀ j, 0 < dim j),
       let _ : ∀ j, NeZero (dim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
-      ∃ (B : (j : Fin m) → MPSTensor (blockPhysDim d L) (dim j))
+      ∃ (B : (j : Fin m) → MPTensor (Fin L → Fin d) (Fin (dim j)))
         (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
         (V : (j : Fin m) → Matrix (Fin D) (Fin (dim j)) ℂ)
         (ρ : (j : Fin m) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ),
@@ -194,8 +174,8 @@ theorem IsPeriodic.exists_powered_cyclic_primitive_sector_resolution
         (∀ j, IsOrthogonalProjection (P j)) ∧ (∑ j, P j) = 1 ∧
         (∀ j i, P (j + 1) * A i = A i * P j) ∧
         (∀ j, (V j)ᴴ * V j = 1) ∧ (∀ j, V j * (V j)ᴴ = P j) ∧
-        (∀ j i, 𝔅[A, L] i * V j = V j * B j i) ∧
-        (∀ j i, (V j)ᴴ * 𝔅[A, L] i = B j i * (V j)ᴴ) ∧
+        (∀ j i, Kraus.block A L i * V j = V j * B j i) ∧
+        (∀ j i, (V j)ᴴ * Kraus.block A L i = B j i * (V j)ᴴ) ∧
         (∀ j r, (∑ τ : Cfg d r, (Kraus.evalWord A (List.ofFn τ))ᴴ * P j *
           Kraus.evalWord A (List.ofFn τ)) = P (j - r • (1 : Fin m))) := by
   classical
@@ -205,32 +185,24 @@ theorem IsPeriodic.exists_powered_cyclic_primitive_sector_resolution
   obtain ⟨dim, hdim, B, P, V, ρ, hP, hρ, hDistinct, hProj, hSum, hShift, hIso, hV,
     hInt, hCoInt⟩ := hA.exists_cyclic_primitive_sector_resolution
   let : ∀ j, NeZero (dim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
-  let C : (j : Fin m) → MPSTensor (blockPhysDim d (m * q)) (dim j) := fun j =>
-    Kraus.reindexPhysical (directIteratedBlockEquiv d m q) (𝔅[(B j), q])
+  let C : (j : Fin m) → MPTensor (Fin (m * q) → Fin d) (Fin (dim j)) := fun j =>
+    Kraus.reindexPhysical (nestedBlockEquiv (Fin d) rfl) (Kraus.block (B j) q)
   have hC (j : Fin m) : Kraus.HasComplementaryFixedPointGap (C j) (ρ j) :=
-    (((hP j).block (hρ j) hq).reindexPhysical _).reindexPhysical (directIteratedBlockEquiv d m q)
+    ((hP j).block (hρ j) hq).reindexPhysical _
   have hOne (j : Fin m) : IsPeriodic 1 (B j) :=
     (IsPeriodic.one_iff_primitive (B j)).2
       ⟨(hP j).isIrreducibleFamily_of_posDef (hρ j), (hP j).norm, (hP j).isPrimitive⟩
-  have hSep : BlocksNotGaugePhaseEquiv C := by
+  have hSepBlocked : BlocksNotGaugePhaseEquiv fun j => Kraus.block (B j) q := by
     intro j k hjk e hGauge
-    have hRaw : GaugePhaseEquiv
-        (Kraus.reindexPhysical (directIteratedBlockEquiv d m q)
-          (cast (congrArg (MPSTensor (blockPhysDim (blockPhysDim d m) q)) e)
-            (𝔅[(B j), q])))
-        (Kraus.reindexPhysical (directIteratedBlockEquiv d m q) (𝔅[(B k), q])) := by
-      rw [reindexPhysical_cast_dim (directIteratedBlockEquiv d m q) e (𝔅[(B j), q])]
-      exact hGauge
-    have hBlocked := (gaugePhaseEquiv_reindexPhysical_equiv
-      (directIteratedBlockEquiv d m q) _ _).mp hRaw
     have hSepOriginal : ∀ e' : dim j = dim k, ¬ GaugePhaseEquiv (e' ▸ B j) (B k) := by
       intro e' h
       exact hDistinct j k hjk e' (by simpa only [eqRec_eq_cast] using h)
     have hNo := (hOne k).not_gaugePhaseEquiv_of_primitive_corners (hOne j)
-      hSepOriginal hq (𝔅[(B k), q]) (𝔅[(B j), q]) 1 1
-      (((hP k).block (hρ k) hq).reindexPhysical _) (hρ k) (by simp) (by simp)
+      hSepOriginal hq (Kraus.block (B k) q) (Kraus.block (B j) q) 1 1
+      ((hP k).block (hρ k) hq) (hρ k) (by simp) (by simp)
       (fun i => by simp) (fun i => by simp) e
-    exact hNo (by simpa only [eqRec_eq_cast] using hBlocked)
+    exact hNo (by simpa only [eqRec_eq_cast] using hGauge)
+  have hSep : BlocksNotGaugePhaseEquiv C := hSepBlocked.reindexPhysical _
   exact ⟨dim, hdim, C, P, V, ρ, hC, hρ, hSep, hProj, hSum, hShift, hIso, hV,
     (fun j i => powered_cyclic_intertwine A (B j) (V j) (hInt j) q i),
     (fun j i => powered_cyclic_cointertwine A (B j) (V j) (hCoInt j) q i),
@@ -244,12 +216,6 @@ end
 section
 
 open scoped Matrix BigOperators ComplexOrder
-open Kraus (blockPhysDim)
-
-/-- The tensor `A` blocked at length `L`, with its words numbered by `decodeBlockEquiv`, the
-numbering of the blocked quasi-local algebra. -/
-local notation "𝔅[" A ", " L "]" =>
-  Kraus.reindexPhysical (Kraus.decodeBlockEquiv _ L) (Kraus.block A L)
 namespace MPSTensor
 variable {d D : ℕ}
 
@@ -288,14 +254,14 @@ theorem exists_commonBlock_primitive_sector_resolution_of_isPeriodic
     (hdiv : ∀ j, m j ∣ L) :
     ∃ (sdim : (j : Fin r) × Fin (m j) → ℕ) (hsdim : ∀ s, 0 < sdim s),
       let _ : ∀ s, NeZero (sdim s) := fun s => ⟨Nat.ne_of_gt (hsdim s)⟩
-      ∃ (B : ∀ s, MPSTensor (blockPhysDim d L) (sdim s))
+      ∃ (B : ∀ s, MPTensor (Fin L → Fin d) (Fin (sdim s)))
         (V : ∀ s, Matrix (Fin (∑ j, dim j)) (Fin (sdim s)) ℂ)
         (ρ : ∀ s, Matrix (Fin (sdim s)) (Fin (sdim s)) ℂ),
         (∀ s, Kraus.HasComplementaryFixedPointGap (B s) (ρ s)) ∧ (∀ s, (ρ s).PosDef) ∧
         (∀ s t, s ≠ t → ∀ e : sdim t = sdim s, ¬ GaugePhaseEquiv (e ▸ B t) (B s)) ∧
         (∀ s, (V s)ᴴ * V s = 1) ∧ (∑ s, V s * (V s)ᴴ) = 1 ∧
-        (∀ s i, 𝔅[(toTensorFromBlocks (fun _ => 1) A), L] i * V s = V s * B s i) ∧
-        (∀ s i, (V s)ᴴ * 𝔅[(toTensorFromBlocks (fun _ => 1) A), L] i = B s i * (V s)ᴴ) ∧
+        (∀ s i, Kraus.block (toTensorFromBlocks (fun _ => 1) A) L i * V s = V s * B s i) ∧
+        (∀ s i, (V s)ᴴ * Kraus.block (toTensorFromBlocks (fun _ => 1) A) L i = B s i * (V s)ᴴ) ∧
         ∃ Q : ((j : Fin r) × Fin (m j)) → ℕ → Matrix (Fin (∑ j, dim j)) (Fin (∑ j, dim j)) ℂ,
           (∀ s t, IsOrthogonalProjection (Q s t)) ∧
           (∀ s t, (∑ τ : Cfg d t,
@@ -308,7 +274,7 @@ theorem exists_commonBlock_primitive_sector_resolution_of_isPeriodic
     fun j => (hPeriodic j).exists_powered_cyclic_primitive_sector_resolution L hL (hdiv j)
   let : ∀ j k, NeZero (edim j k) := fun j k => ⟨Nat.ne_of_gt (hedim j k)⟩
   let sdim : (j : Fin r) × Fin (m j) → ℕ := fun s => edim s.1 s.2
-  let B : ∀ s, MPSTensor (blockPhysDim d L) (sdim s) := fun s => C s.1 s.2
+  let B : ∀ s, MPTensor (Fin L → Fin d) (Fin (sdim s)) := fun s => C s.1 s.2
   let V : ∀ s, Matrix (Fin (∑ j, dim j)) (Fin (sdim s)) ℂ :=
     fun s => blockInclusion dim s.1 * W s.1 s.2
   have hBsep : ∀ s t, s ≠ t → ∀ e : sdim t = sdim s,
@@ -345,15 +311,15 @@ theorem exists_commonBlock_primitive_sector_resolution_of_isPeriodic
       rw [← Matrix.sum_mul, ← Matrix.mul_sum, hSum j, Matrix.mul_one]
     simp only [hSupport, Fintype.sum_sigma, hInner, sum_blockInclusion_mul_conjTranspose]
   have hGlobalInt (s) (i) :
-      𝔅[(toTensorFromBlocks (fun _ => 1) A), L] i * V s = V s * B s i := by
+      Kraus.block (toTensorFromBlocks (fun _ => 1) A) L i * V s = V s * B s i := by
     simp only [V, B, block_toTensorFromBlocks_apply, one_pow, ← Matrix.mul_assoc,
       toTensorFromBlocks_mul_blockInclusion, one_smul]
     rw [Matrix.mul_assoc, hInt, ← Matrix.mul_assoc]
   have hGlobalCoInt (s) (i) :
-      (V s)ᴴ * 𝔅[(toTensorFromBlocks (fun _ => 1) A), L] i = B s i * (V s)ᴴ := by
-    simp only [V, B, Matrix.conjTranspose_mul, block_toTensorFromBlocks_apply,
-      one_pow, Matrix.mul_assoc, blockInclusion_conjTranspose_mul_toTensorFromBlocks, one_smul]
-    rw [← Matrix.mul_assoc, hCoInt, Matrix.mul_assoc]
+      (V s)ᴴ * Kraus.block (toTensorFromBlocks (fun _ => 1) A) L i = B s i * (V s)ᴴ := by
+    simp only [V, B, Matrix.conjTranspose_mul, block_toTensorFromBlocks_apply, one_pow]
+    rw [Matrix.mul_assoc, blockInclusion_conjTranspose_mul_toTensorFromBlocks, one_smul,
+      ← Matrix.mul_assoc, hCoInt, Matrix.mul_assoc]
   let Q : ((j : Fin r) × Fin (m j)) → ℕ →
       Matrix (Fin (∑ j, dim j)) (Fin (∑ j, dim j)) ℂ := fun s t =>
     blockInclusion dim s.1 * P s.1 (s.2 - t • (1 : Fin (m s.1))) *
@@ -503,12 +469,6 @@ Lemma commutation (ii), lines 2442--2531, and equations (3.12)--(3.16).
 -/
 
 open scoped Matrix BigOperators ComplexOrder
-open Kraus (blockPhysDim)
-
-/-- The tensor `A` blocked at length `L`, with its words numbered by `decodeBlockEquiv`, the
-numbering of the blocked quasi-local algebra. -/
-local notation "𝔅[" A ", " L "]" =>
-  Kraus.reindexPhysical (Kraus.decodeBlockEquiv _ L) (Kraus.block A L)
 namespace MPSTensor
 variable {d D L : ℕ}
 
@@ -520,14 +480,14 @@ Lemma commutation (ii), lines 2442--2531. The sector and Gram assumptions
 are supplied explicitly; no periodicity of the original tensor is required. -/
 theorem residual_cover_projection_defect_tendsto_zero_of_primitive_resolution
     [NeZero D] {ι : Type*} [Fintype ι] {dim : ι → ℕ} [∀ j, NeZero (dim j)]
-    (A : MPSTensor d D) (B : ∀ j, MPSTensor (blockPhysDim d L) (dim j))
+    (A : MPSTensor d D) (B : ∀ j, MPTensor (Fin L → Fin d) (Fin (dim j)))
     (V : ∀ j, Matrix (Fin D) (Fin (dim j)) ℂ)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
     (hDistinct : ∀ i j, i ≠ j → ∀ e : dim j = dim i, ¬ GaugePhaseEquiv (e ▸ B j) (B i))
     (hV : ∀ j, (V j)ᴴ * V j = 1) (hSum : ∑ j, V j * (V j)ᴴ = 1)
-    (hInt : ∀ j i, 𝔅[A, L] i * V j = V j * B j i)
-    (hCoInt : ∀ j i, (V j)ᴴ * 𝔅[A, L] i = B j i * (V j)ᴴ)
+    (hInt : ∀ j i, Kraus.block A L i * V j = V j * B j i)
+    (hCoInt : ∀ j i, (V j)ᴴ * Kraus.block A L i = B j i * (V j)ᴴ)
     (Q : ι → ℕ → Matrix (Fin D) (Fin D) ℂ)
     (hQ : ∀ j r, IsOrthogonalProjection (Q j r))
     (hGram : ∀ j r, (∑ τ : Cfg d r, (Kraus.evalWord A (List.ofFn τ))ᴴ *
@@ -566,14 +526,14 @@ Lemma commutation (ii). This is an auxiliary criterion with explicit
 algebraic, kernel, and aligned-gap assumptions. -/
 theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_primitive_resolution
     [NeZero D] {ι : Type*} [Fintype ι] {dim : ι → ℕ} [∀ j, NeZero (dim j)]
-    (A : MPSTensor d D) (B : ∀ j, MPSTensor (blockPhysDim d L) (dim j))
+    (A : MPSTensor d D) (B : ∀ j, MPTensor (Fin L → Fin d) (Fin (dim j)))
     (V : ∀ j, Matrix (Fin D) (Fin (dim j)) ℂ)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
     (hDistinct : ∀ i j, i ≠ j → ∀ e : dim j = dim i, ¬ GaugePhaseEquiv (e ▸ B j) (B i))
     (hV : ∀ j, (V j)ᴴ * V j = 1) (hSum : ∑ j, V j * (V j)ᴴ = 1)
-    (hInt : ∀ j i, 𝔅[A, L] i * V j = V j * B j i)
-    (hCoInt : ∀ j i, (V j)ᴴ * 𝔅[A, L] i = B j i * (V j)ᴴ)
+    (hInt : ∀ j i, Kraus.block A L i * V j = V j * B j i)
+    (hCoInt : ∀ j i, (V j)ᴴ * Kraus.block A L i = B j i * (V j)ᴴ)
     (Q : ι → ℕ → Matrix (Fin D) (Fin D) ℂ)
     (hQ : ∀ j r, IsOrthogonalProjection (Q j r))
     (hGram : ∀ j r, (∑ τ : Cfg d r, (Kraus.evalWord A (List.ofFn τ))ᴴ *

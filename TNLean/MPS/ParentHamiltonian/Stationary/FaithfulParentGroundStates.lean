@@ -126,9 +126,14 @@ theorem exists_parentGroundStateFace_classification_of_leftCanonical_of_posDef_f
       _).symm.toLinearMap) =
       ((groundSpace (𝔅[(toTensorFromBlocks (fun _ => 1) C), L]) N).map (WithLp.linearEquiv 2
           ℂ _).symm.toLinearMap) := by
-    apply Submodule.map_injective_of_injective
-      (blockedConfigLinearIsometryEquiv (α := Fin d) N L).injective
-    rw [map_groundSpace_blockTensor_map, map_groundSpace_blockTensor_map, hGS (N * L)]
+    have hWords : ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap) =
+        ((groundSpace (Kraus.block (toTensorFromBlocks (fun _ => 1) C) L) N).map
+          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+      apply Submodule.map_injective_of_injective
+        (blockedConfigLinearIsometryEquiv (α := Fin d) N L).injective
+      rw [map_groundSpace_blockTensor_map, map_groundSpace_blockTensor_map, hGS (N * L)]
+    rw [map_groundSpace_reindexPhysical_equiv, map_groundSpace_reindexPhysical_equiv, hWords]
   exact hBlocked.trans (hJoint N)
 
 end MPSTensor

@@ -434,10 +434,10 @@ theorem sum_blockInclusion_mul_conjTranspose (dim : Fin r → ℕ) :
 
 /-- The adjoint coordinate inclusion intertwines a weighted direct sum with
 its selected block. Source: arXiv:1606.00608, equation `II_CF1`, lines 214--225. -/
-theorem blockInclusion_conjTranspose_mul_toTensorFromBlocks
-    {dim : Fin r → ℕ} (μ : Fin r → ℂ) (A : ∀ j, MPSTensor d (dim j))
-    (k : Fin r) (i : Fin d) :
-    (blockInclusion dim k)ᴴ * toTensorFromBlocks μ A i =
+theorem blockInclusion_conjTranspose_mul_toTensorFromBlocks {α : Type*}
+    {dim : Fin r → ℕ} (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
+    (k : Fin r) (i : α) :
+    (blockInclusion dim k)ᴴ * toTensorFromBlocks (α := α) μ A i =
       (μ k • A k i) * (blockInclusion dim k)ᴴ := by
   let dim' := fun j : Fin r => Fin (dim j)
   let e : ((j : Fin r) × dim' j) ≃ Fin (∑ j, dim j) := finSigmaFinEquiv
