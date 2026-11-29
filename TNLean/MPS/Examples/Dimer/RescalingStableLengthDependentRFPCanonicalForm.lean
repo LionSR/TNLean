@@ -329,7 +329,7 @@ lemma retainedBlock_isTransferIdempotent :
   apply LinearMap.ext
   intro X
   rw [Module.End.mul_apply]
-  show Kraus.transferMap retainedBlock (Kraus.transferMap retainedBlock X) =
+  change Kraus.transferMap retainedBlock (Kraus.transferMap retainedBlock X) =
     Kraus.transferMap retainedBlock X
   rw [retainedBlock_transferMap, retainedBlock_transferMap, map_smul,
     transferMap_R_idem, smul_smul, smul_smul]
