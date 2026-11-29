@@ -111,6 +111,31 @@ local notation "𝔅[" A ", " L "]" =>
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
+
+/-- A presentation by word-blocked tensors, read in the numbering of the blocked
+quasi-local algebra through `decodeBlockEquiv`. Source: arXiv:1606.00608, lines 318–344. -/
+private theorem numbered_blockFamilyPresentation {d D L g : ℕ} {bdim : Fin g → ℕ}
+    [∀ j, NeZero (bdim j)]
+    (A : MPSTensor d D) (B : ∀ j, MPTensor (Fin L → Fin d) (Fin (bdim j)))
+    (ρ : ∀ j, Matrix (Fin (bdim j)) (Fin (bdim j)) ℂ)
+    (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
+    (hJoint : ∀ N, ((groundSpace (Kraus.block A L) N).map
+        (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
+      ((groundSpace (toTensorFromBlocks (fun _ => 1) B) N).map
+        (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
+    (∀ j, Kraus.HasComplementaryFixedPointGap
+        (Kraus.reindexPhysical (Kraus.decodeBlockEquiv d L) (B j)) (ρ j)) ∧
+      BlocksNotGaugePhaseEquiv (fun j => Kraus.reindexPhysical (Kraus.decodeBlockEquiv d L) (B j)) ∧
+      ∀ N, ((groundSpace (𝔅[A, L]) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
+        ((groundSpace (toTensorFromBlocks (fun _ => 1)
+          fun j => Kraus.reindexPhysical (Kraus.decodeBlockEquiv d L) (B j)) N).map
+            (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  refine ⟨fun j => (hP j).reindexPhysical _, hDistinct.reindexPhysical _, fun N => ?_⟩
+  rw [map_groundSpace_reindexPhysical_equiv, hJoint N,
+    ← map_groundSpace_reindexPhysical_equiv]
+  rfl
+
 variable {d r R : ℕ} [NeZero d] {dim : Fin r → ℕ}
 
 /-- A finite periodic family determines, after positive blocking, primitive
@@ -152,10 +177,13 @@ theorem exists_parentGroundStateFace_classification_of_periodic_family
           (∀ φ : QuasiLocalAlgebra d →L[ℂ] ℂ,
             (φ ∈ parentGroundStateFace h ∧ IsPureQuasiLocalState d φ) ↔
               ∃ j, φ = ω j) := by
-  obtain ⟨L, hL, g, bdim, hdim, B, ρ, hP, hρ, hDistinct, hJoint⟩ :=
+  obtain ⟨L, hL, g, bdim, hdim, B₀, ρ, hP₀, hρ, hDistinct₀, hJoint₀⟩ :=
     exists_primitive_blockFamilyPresentation_of_isPeriodic μ A hμ m hPeriodic
   let : NeZero L := ⟨Nat.ne_of_gt hL⟩
   let : ∀ j, NeZero (bdim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
+  obtain ⟨hP, hDistinct, hJoint⟩ :=
+    numbered_blockFamilyPresentation (toTensorFromBlocks μ A) B₀ ρ hP₀ hDistinct₀ hJoint₀
+  let B := fun j => Kraus.reindexPhysical (Kraus.decodeBlockEquiv d L) (B₀ j)
   let ω := fun j => quasiLocalBlockingFunctional d L
     (quasiLocalExpectation (B j) (hP j).norm (hP j).fixedPoint_psd
       (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero)
@@ -249,9 +277,11 @@ theorem IsPeriodic.exists_parentGroundStateFace_classification_of_eventually_ope
             (φ ∈ parentGroundStateFace h ∧ IsPureQuasiLocalState d φ) ↔
               ∃ j, φ = ω j) := by
   let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
-  obtain ⟨g, hg, dim, hdim, B, ρ, hP, hρ, hDistinct, hJoint⟩ :=
+  obtain ⟨g, hg, dim, hdim, B₀, ρ, hP₀, hρ, hDistinct₀, hJoint₀⟩ :=
     hA.exists_inequivalent_primitive_groundStatePresentation
   let : ∀ j, NeZero (dim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
+  obtain ⟨hP, hDistinct, hJoint⟩ := numbered_blockFamilyPresentation A B₀ ρ hP₀ hDistinct₀ hJoint₀
+  let B := fun j => Kraus.reindexPhysical (Kraus.decodeBlockEquiv d m) (B₀ j)
   have hDistinct' : ∀ i j, i ≠ j → ∀ e : dim j = dim i,
       ¬ GaugePhaseEquiv (e ▸ B j) (B i) := hDistinct.forall_ne_transport
   let ω := fun j => quasiLocalBlockingFunctional d m
