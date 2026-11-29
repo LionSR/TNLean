@@ -23,6 +23,7 @@ import TNLean.MPS.Examples.PVBS.PVBSPureWindowMatchingVolume
 import TNLean.MPS.Examples.PVBS.WState
 import TNLean.MPS.Examples.PVBS.WStateBlocking
 import TNLean.MPS.Examples.PVBS.WStateCanonicalBound
+import TNLean.MPS.Examples.PVBS.WStateDivisorBound
 import TNLean.MPS.Examples.PVBS.WStatePeriodic
 
 /-!
