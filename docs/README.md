@@ -53,4 +53,4 @@ by its `docs/audits/...` path.
 
 `formalization/` holds the scope notes that the glossary, a paper-gap note or
 a module docstring cites. `campaign/` holds the data of the hourly campaign
-boards (see `campaign/README.md`). `slides/` holds talk sources.
+boards (see `campaign/README.md`).
