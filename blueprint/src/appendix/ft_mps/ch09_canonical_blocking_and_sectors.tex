@@ -140,8 +140,7 @@ through its own period agrees with the directly $p$-blocked block.
 
 \begin{lemma}[Transfer map of a blocked tensor]
     \label{thm:blocked_transfer_map}
-    \lean{Kraus.transferMap_blockTensor,
-        Kraus.transferMap_blockTensor_apply}
+    \lean{Kraus.transferMap_block}
     \leanok
     \uses{def:blocked_tensor,def:transfer_map}
     For every tensor $A$ and every $L$, $\E_{A^{[L]}}=\E_A^{\,L}$.
@@ -158,7 +157,6 @@ through its own period agrees with the directly $p$-blocked block.
     \label{lem:blocked_irreducibility_direct_support}
     \lean{Kraus.hasPrimitiveFixedPoint_of_peripheralPrimitive_of_irreducible}
     \lean{Kraus.HasComplementaryFixedPointGap.posDef_of_isIrreducibleFamily}
-    \lean{Kraus.transferMap_blockTensor_fixedPoint}
     \lean{Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM}
     \leanok
     \uses{def:blocked_tensor,def:irreducible_tensor,def:primitive_mps,thm:left_canonical_blocking,thm:channel_posdef_fixed_point_unique_irreducible,thm:transfer_channel}

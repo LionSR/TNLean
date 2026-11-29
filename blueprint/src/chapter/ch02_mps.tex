@@ -972,7 +972,7 @@ $A^{-1}A=\Id$.
 \section{Blocking}
 
 \begin{definition}[Blocked tensor]\label{def:blocked_tensor}
-    \lean{Kraus.blockTensor}
+    \lean{Kraus.block}
     \leanok
     \uses{def:mps_tensor}
     Given a tensor~$A$ and a blocking length $L$,
@@ -1010,7 +1010,7 @@ $A^{-1}A=\Id$.
 \end{definition}
 
 \begin{lemma}[Blocked word evaluation]\label{lem:eval_word_block}
-    \lean{Kraus.evalWord_blockTensor}
+    \lean{Kraus.evalWord_block}
     \lean{Kraus.blockedConfigEquiv}
     \lean{Kraus.ofFn_blockedConfigEquiv}
     \leanok
