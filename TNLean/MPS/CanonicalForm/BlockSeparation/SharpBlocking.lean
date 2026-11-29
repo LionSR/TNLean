@@ -36,7 +36,7 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] {D : ℕ}
 
 /-- The block-separation estimate leaves room for one additional site. -/
 private theorem three_mul_pred_mul_pow_four_add_one_succ_le_three_mul_pow_five
@@ -58,7 +58,7 @@ positive length \(L\) satisfying \(L+1\leq3K^5\).
 Source: arXiv:1606.00608, lines 317--345, and the quantum Wielandt bound. -/
 theorem exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five_of_isNormalTensor
     {g K : ℕ} {dim : Fin g → ℕ}
-    (B : (j : Fin g) → MPSTensor d (dim j))
+    (B : (j : Fin g) → MPTensor α (Fin (dim j)))
     (hK : 0 < K) (hDim : ∑ j, dim j ≤ K)
     (hNormal : ∀ j, IsNormalTensor (B j))
     (hDistinct : BlocksNotGaugePhaseEquiv B) :
@@ -74,9 +74,9 @@ theorem exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five_of_isNormalT
   let : ∀ j : Fin g, NeZero (dim j) := fun j => ⟨(hdimPos j).ne'⟩
   choose σ _hσ _hσfix hTP hGauge hPrim hIrr using
     fun j => (hNormal j).exists_tpGauge
-  let prepared : (j : Fin g) → MPSTensor d (dim j) :=
+  let prepared : (j : Fin g) → MPTensor α (Fin (dim j)) :=
     fun j => Kraus.tpGauge (B j) (σ j)
-  have hPreparedDistinct : BlocksNotGaugePhaseEquiv (α := Fin d) prepared := by
+  have hPreparedDistinct : BlocksNotGaugePhaseEquiv (α := α) prepared := by
     intro j k hjk hdim hGPE
     apply hDistinct j k hjk hdim
     exact gaugePhaseEquiv_of_gaugeEquiv_left_right_cast hdim
@@ -125,7 +125,7 @@ theorem exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five_of_isNormalT
       intro j
       exact Kraus.isNBlkInjective_of_le hK4pos (hBlk0 j) (by omega)
     have hOverlap : ∀ k,
-        Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (prepared k) (prepared k) N)
+        Filter.Tendsto (fun N => mpvOverlap (α := α) (prepared k) (prepared k) N)
           Filter.atTop (nhds (1 : ℂ)) :=
       fun j =>
         overlap_tendsto_one_of_peripheralPrimitive_of_irreducible
@@ -164,7 +164,7 @@ at most \(K\) has simultaneous product-algebra span at a positive length
 bound is included in this estimate. Source: arXiv:1606.00608, lines 317--345. -/
 theorem IsCPSVBasisOfNormalTensors.exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five
     {g K : ℕ} {dim : Fin g → ℕ}
-    {A : MPSTensor d D} {B : (j : Fin g) → MPSTensor d (dim j)}
+    {A : MPTensor α (Fin D)} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
     (hK : 0 < K) (hDim : ∑ j, dim j ≤ K)
     (hBNT : IsCPSVBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩)) :
     ∃ L : ℕ, 0 < L ∧ L + 1 ≤ 3 * K ^ 5 ∧ WordTupleSpanTop B L :=
@@ -176,7 +176,7 @@ at most \(K\) has simultaneous product-algebra span at a positive length
 at most \(3K^5\). Source: arXiv:1606.00608, lines 317--345. -/
 theorem IsCPSVBasisOfNormalTensors.exists_positive_wordTupleSpanTop_le_three_cap_pow_five
     {g K : ℕ} {dim : Fin g → ℕ}
-    {A : MPSTensor d D} {B : (j : Fin g) → MPSTensor d (dim j)}
+    {A : MPTensor α (Fin D)} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
     (hK : 0 < K) (hDim : ∑ j, dim j ≤ K)
     (hBNT : IsCPSVBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩)) :
     ∃ L : ℕ, 0 < L ∧ L ≤ 3 * K ^ 5 ∧ WordTupleSpanTop B L := by
@@ -187,7 +187,7 @@ theorem IsCPSVBasisOfNormalTensors.exists_positive_wordTupleSpanTop_le_three_cap
 /-- The representative dimensions in literal CPSV canonical-form data sum to at most
 the ambient bond dimension. -/
 theorem _root_.MPTensor.CPSVCanonicalFormData.sum_representative_dim_le
-    {A : MPSTensor d D} (data : CPSVCanonicalFormData A) :
+    {A : MPTensor α (Fin D)} (data : CPSVCanonicalFormData A) :
     ∑ j : Fin data.phaseClasses.g,
       data.dim (data.representativeIndex j) ≤ D := by
   classical
@@ -222,17 +222,17 @@ The conclusion is the one-letter span of the full product algebra of the chosen 
 
 Source: arXiv:1606.00608, lines 317--345. -/
 theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_biCF_after_blocking_le_three_bondDim_pow_five
-    {A : MPSTensor d D} [NeZero D] (hA : IsCPSVCanonicalForm A) :
+    {A : MPTensor α (Fin D)} [NeZero D] (hA : IsCPSVCanonicalForm A) :
     ∃ g : ℕ, ∃ dim : Fin g → ℕ,
-      ∃ B : (j : Fin g) → MPSTensor d (dim j),
+      ∃ B : (j : Fin g) → MPTensor α (Fin (dim j)),
         IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) ∧
         ∃ L : ℕ, 0 < L ∧ L ≤ 3 * D ^ 5 ∧
-          WordTupleSpanTop (fun j => Kraus.blockTensor (B j) L) 1 := by
+          WordTupleSpanTop (fun j => Kraus.block (B j) L) 1 := by
   let data := Classical.choice hA
   let ref := data.bntRefinement
   let dim : Fin data.phaseClasses.g → ℕ := fun j =>
     data.dim (data.representativeIndex j)
-  let B : (j : Fin data.phaseClasses.g) → MPSTensor d (dim j) := fun j =>
+  let B : (j : Fin data.phaseClasses.g) → MPTensor α (Fin (dim j)) := fun j =>
     data.blocks (data.representativeIndex j)
   have hBNT : IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) := by
     simpa [dim, B] using ref.representativesBNT
@@ -240,6 +240,6 @@ theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_biCF_after_blocking_le_th
     hBNT.exists_positive_wordTupleSpanTop_le_three_cap_pow_five
       (NeZero.pos D) (by simpa [dim] using data.sum_representative_dim_le)
   exact ⟨data.phaseClasses.g, dim, B, hBNT, L, hL, hLbound,
-    wordTupleSpanTop_blockTensor_one B hSpan⟩
+    wordTupleSpanTop_block_one B hSpan⟩
 
 end MPSTensor

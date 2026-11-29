@@ -13,6 +13,7 @@ import QICLean.Channel.Irreducible.InvariantProjection
 import QICLean.Kraus.PrimitiveFixedPoint
 import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
 import QICLean.Kraus.PrimitiveFixedPoint.Basic
+import QICLean.Kraus.PrimitiveFixedPoint.Blocking
 
 /-!
 # Normality from an irreducible transfer map without peripheral spectrum
@@ -74,13 +75,29 @@ theorem exists_hasComplementaryFixedPointGap_posDef_of_isIrreducibleMap_of_isPri
   exact ⟨ρ, hP, hP.posDef_of_isIrreducibleMap hIrr⟩
 
 /-- `Kraus.HasComplementaryFixedPointGap` plus a positive-definite fixed point implies normality. -/
-theorem isNormal_of_hasComplementaryFixedPointGap_with_posDef [NeZero D]
-    {A : MPSTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+theorem isNormal_of_hasComplementaryFixedPointGap_with_posDef {α : Type*} [Fintype α] [NeZero D]
+    {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ)
     (hρ_pd : ρ.PosDef) :
-    Kraus.IsNormal A :=
-  Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive A hP.norm
-    (hP.isIrreducibleMap_of_posDef hρ_pd) hP.isPrimitive
+    Kraus.IsNormal A := by
+  -- The Wielandt normality criterion is stated on a numbered alphabet.
+  let e := (Fintype.equivFin α).symm
+  have hP' := hP.reindexPhysical e
+  obtain ⟨N, hN, hInj⟩ := Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive _ hP'.norm
+    (hP'.isIrreducibleMap_of_posDef hρ_pd) hP'.isPrimitive
+  have hr : Set.range (fun σ : Fin N → Fin (Fintype.card α) ↦
+      Kraus.evalWord (Kraus.reindexPhysical e A) (List.ofFn σ)) =
+      Set.range (fun σ : Fin N → α ↦ Kraus.evalWord A (List.ofFn σ)) := by
+    ext X
+    constructor
+    · rintro ⟨σ, rfl⟩
+      exact ⟨fun i ↦ e (σ i), by
+        simp [Kraus.evalWord_reindexPhysical, List.map_ofFn, Function.comp_def]⟩
+    · rintro ⟨σ, rfl⟩
+      exact ⟨fun i ↦ e.symm (σ i), by
+        simp [Kraus.evalWord_reindexPhysical, List.map_ofFn, Function.comp_def]⟩
+  refine ⟨N, hN, ?_⟩
+  simpa only [Kraus.IsNBlkInjective, Kraus.wordSpan, hr] using hInj
 
 end MPSTensor
 

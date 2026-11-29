@@ -43,8 +43,9 @@ open scoped Matrix BigOperators ComplexOrder MatrixOrder
 
 namespace MPSTensor
 
-variable {d L : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {L : ℕ}
 
+omit [DecidableEq α] in
 /-- Length-\(L_0\) injectivity form of the PGVWC one-step block-intersection
 identity.
 
@@ -57,12 +58,12 @@ This is the equation used in PGVWC07, Theorem 12, proof lines
 1430--1452. -/
 theorem pgvwc07_iSup_restriction_intersection_of_bnt_directSum_selectors_c1
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     {L₀ : ℕ}
     (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hBlk1 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) (L₀ + 1))
@@ -72,18 +73,20 @@ theorem pgvwc07_iSup_restriction_intersection_of_bnt_directSum_selectors_c1
     {n : ℕ}
     (hn : n =
       (L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))))
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1) :
-    ((⨅ b : Fin d,
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1) :
+    ((⨅ b : α,
         (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictLastₗ b)) ⊓
-      (⨅ a : Fin d,
+      (⨅ a : α,
         (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a))) =
       ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   subst n
   exact pgvwc07_iSup_groundSpace_eq_restriction_intersection A
     (wordTupleSpanTop_of_blocksNotGaugePhaseEquiv_directSum_selectors_c1
       A hIrr hLeft hOverlap hBlocks hBlk0 hBlk1 hBlk3 hL₀)
     hUnital
 
+omit [DecidableEq α] in
 /-- Homogeneous span propagation gives the BNT product span at every
 sufficiently large length.
 
@@ -101,10 +104,10 @@ block-separating equations of length \(S\) gives
 for \(n\ge L+(r-1)S\). -/
 theorem wordTupleSpanTop_of_ge_of_common_blockInjective_of_unital_of_pairBlockSeparatingWords
     {r : ℕ} {dim : Fin r → ℕ}
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     {L S n : ℕ}
     (hInj : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L)
-    (hUnital : ∀ k : Fin r, ∑ a : Fin d, A k a * (A k a)ᴴ = 1)
+    (hUnital : ∀ k : Fin r, ∑ a : α, A k a * (A k a)ᴴ = 1)
     (hPair : HasPairBlockSeparatingWords A S)
     (hn : L + (r - 1) * S ≤ n) :
     WordTupleSpanTop A n := by
@@ -120,18 +123,20 @@ theorem wordTupleSpanTop_of_ge_of_common_blockInjective_of_unital_of_pairBlockSe
     omega
   rwa [hlen] at hSpan
 
+omit [DecidableEq α] in
 private theorem isNBlkInjective_succ_and_three_mul_succ_of_unital
     {r : ℕ} {dim : Fin r → ℕ}
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     {L₀ : ℕ}
     (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
-    (hUnital : ∀ k : Fin r, ∑ a : Fin d, A k a * (A k a)ᴴ = 1) :
+    (hUnital : ∀ k : Fin r, ∑ a : α, A k a * (A k a)ᴴ = 1) :
     (∀ k : Fin r, Kraus.IsNBlkInjective (A k) (L₀ + 1)) ∧
       ∀ k : Fin r,
         Kraus.IsNBlkInjective (A k) ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) := by
   constructor <;> intro k <;>
     exact Kraus.wordSpan_eq_top_of_ge_of_unital (A k) (hUnital k) (hBlk0 k) (by omega)
 
+omit [DecidableEq α] in
 /-- Length-\(L_0\) injectivity form of the BNT product span at all sufficiently
 large lengths.
 
@@ -149,20 +154,21 @@ then gives the simultaneous product span for every
 \] -/
 theorem wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     {L₀ : ℕ}
     (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
     {n : ℕ}
     (hn :
       (L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) ≤ n) :
     WordTupleSpanTop A n := by
+  classical
   let S : ℕ := (L₀ + 1) + ((L₀ + 1) + (L₀ + 1))
   obtain ⟨hBlk1, hBlk3⟩ :=
     isNBlkInjective_succ_and_three_mul_succ_of_unital A hBlk0 hUnital
@@ -173,6 +179,7 @@ theorem wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1
   exact wordTupleSpanTop_of_ge_of_common_blockInjective_of_unital_of_pairBlockSeparatingWords
     A hBlk1 hUnital hPair (by simpa [S] using hn)
 
+omit [DecidableEq α] in
 /-- A positive dual fixed point prepares the left-canonical family needed only
 for the sharp BNT separation argument.
 
@@ -196,14 +203,14 @@ or parent-Hamiltonian kernel conclusions. The remaining conclusion is documented
 in `docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. -/
 theorem wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hr : 2 ≤ r)
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (Λ : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hΛ : ∀ j, (Λ j).PosDef)
     (hDualFixed : ∀ j,
-      Kraus.transferMap (ι := Fin d) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
+      Kraus.transferMap (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
     {L₀ : ℕ}
     (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hBlk1 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) (L₀ + 1))
@@ -212,7 +219,8 @@ theorem wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1_of_d
     (hL₀ : 0 < L₀) :
     WordTupleSpanTop A
       ((r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1)))) := by
-  let prepared : (j : Fin r) → MPSTensor d (dim j) :=
+  classical
+  let prepared : (j : Fin r) → MPTensor α (Fin (dim j)) :=
     fun j => Kraus.tpGauge (A j) (Λ j)
   have hGauge : ∀ j, GaugeEquiv (A j) (prepared j) := by
     intro j
@@ -222,7 +230,7 @@ theorem wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1_of_d
       Kraus.isIrreducibleFamily_tpGauge_of_isIrreducibleMap
         (A j) (Λ j) (hΛ j)
         (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily (A j) (hIrr j))
-  have hPreparedLeft : ∀ k, ∑ i : Fin d, (prepared k i)ᴴ * (prepared k i) = 1 :=
+  have hPreparedLeft : ∀ k, ∑ i : α, (prepared k i)ᴴ * (prepared k i) = 1 :=
     fun j =>
       Kraus.tpGauge_isTP_of_map_conjTranspose_fixedPoint
         (A j) (Λ j) (hΛ j) (hDualFixed j)
@@ -234,11 +242,11 @@ theorem wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1_of_d
     fun j => isNormalTensor_of_isNormal_leftCanonical
       (prepared j) (hPreparedNormal j) (hPreparedLeft j)
   have hPreparedOverlap : ∀ k,
-      Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (prepared k) (prepared k) N)
+      Filter.Tendsto (fun N => mpvOverlap (prepared k) (prepared k) N)
         Filter.atTop (nhds (1 : ℂ)) :=
     fun j =>
       (hPreparedNormalTensor j).selfOverlap_tendsto_one
-  have hPreparedDistinct : BlocksNotGaugePhaseEquiv (α := Fin d) prepared := by
+  have hPreparedDistinct : BlocksNotGaugePhaseEquiv prepared := by
     intro j k hjk hdim hGPE
     apply hBlocks j k hjk hdim
     exact gaugePhaseEquiv_of_gaugeEquiv_left_right_cast hdim
@@ -254,6 +262,7 @@ theorem wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1_of_d
       hPreparedBlk0 hPreparedBlk1 hPreparedBlk3 hL₀ hr
   exact wordTupleSpanTop_of_family_gaugeEquiv_symm hPreparedSpan hGauge
 
+omit [DecidableEq α] in
 /-- The normalized BNT hypotheses give the simultaneous product span in the
 source range of PGVWC07, Theorem 12.
 
@@ -264,20 +273,21 @@ needed. The base span is arXiv:quant-ph/0608197, lines 1346--1421; the unital
 propagation is lines 893--898. -/
 theorem wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hr : 2 ≤ r)
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     {L₀ : ℕ}
     (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
     {n : ℕ}
     (hn : (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) ≤ n) :
     WordTupleSpanTop A n := by
+  classical
   obtain ⟨hBlk1, hBlk3⟩ :=
     isNBlkInjective_succ_and_three_mul_succ_of_unital A hBlk0 hUnital
   have hBase : WordTupleSpanTop A
@@ -286,6 +296,7 @@ theorem wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07
       A hIrr hLeft hOverlap hBlocks hBlk0 hBlk1 hBlk3 hL₀ hr
   exact wordTupleSpanTop_of_ge_of_unital A hBase hUnital hn
 
+omit [DecidableEq α] in
 /-- The PGVWC07 source normalization gives the simultaneous product span at
 all lengths above the sharp BNT bound.
 
@@ -306,21 +317,22 @@ or parent-Hamiltonian kernel conclusions. The remaining conclusion is documented
 in `docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. -/
 theorem wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hr : 2 ≤ r)
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (Λ : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hΛ : ∀ j, (Λ j).PosDef)
     (hDualFixed : ∀ j,
-      Kraus.transferMap (ι := Fin d) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
+      Kraus.transferMap (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
     {L₀ : ℕ}
     (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
     {n : ℕ}
     (hn : (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) ≤ n) :
     WordTupleSpanTop A n := by
+  classical
   obtain ⟨hBlk1, hBlk3⟩ :=
     isNBlkInjective_succ_and_three_mul_succ_of_unital A hBlk0 hUnital
   have hBase :=
@@ -328,52 +340,57 @@ theorem wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPo
       A hr hIrr hBlocks Λ hΛ hDualFixed hBlk0 hBlk1 hBlk3 hL₀
   exact wordTupleSpanTop_of_ge_of_unital A hBase hUnital hn
 
+omit [DecidableEq α] in
 /-- Length-\(L_0\) injectivity form of the internal-direct-sum conclusion for
 the block local spaces. -/
 theorem groundSpace_iSupIndep_of_ge_of_bnt_directSum_unital_c1
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     {L₀ : ℕ}
     (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
     {n : ℕ}
     (hn :
       (L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) ≤ n) :
-    iSupIndep fun j : Fin r => groundSpace (A j) n :=
-  groundSpace_iSupIndep_of_wordTupleSpanTop A
-    (wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1
-      A hIrr hLeft hOverlap hBlocks hBlk0 hL₀ hUnital hn)
+    iSupIndep fun j : Fin r => groundSpace (A j) n := by
+  classical
+  exact groundSpace_iSupIndep_of_wordTupleSpanTop A
+      (wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1
+        A hIrr hLeft hOverlap hBlocks hBlk0 hL₀ hUnital hn)
 
+omit [DecidableEq α] in
 /-- In the PGVWC07 source range, the normalized BNT local spaces form an
 internal direct sum.
 
 This is the direct-sum lemma in arXiv:quant-ph/0608197, lines 1346--1421. -/
 theorem groundSpace_iSupIndep_of_ge_of_bnt_directSum_unital_c1_pgvwc07
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hr : 2 ≤ r)
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     {L₀ : ℕ}
     (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
     {n : ℕ}
     (hn : (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) ≤ n) :
-    iSupIndep fun j : Fin r => groundSpace (A j) n :=
-  groundSpace_iSupIndep_of_wordTupleSpanTop A
-    (wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07
-      A hr hIrr hLeft hOverlap hBlocks hBlk0 hL₀ hUnital hn)
+    iSupIndep fun j : Fin r => groundSpace (A j) n := by
+  classical
+  exact groundSpace_iSupIndep_of_wordTupleSpanTop A
+      (wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07
+        A hr hIrr hLeft hOverlap hBlocks hBlk0 hL₀ hUnital hn)
 
+omit [DecidableEq α] in
 /-- Under the PGVWC07 source normalization, the block local spaces form an
 internal direct sum throughout the sharp source range.
 
@@ -389,52 +406,56 @@ conclusion is documented in
 `docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. -/
 theorem groundSpace_iSupIndep_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hr : 2 ≤ r)
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (Λ : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hΛ : ∀ j, (Λ j).PosDef)
     (hDualFixed : ∀ j,
-      Kraus.transferMap (ι := Fin d) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
+      Kraus.transferMap (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
     {L₀ : ℕ}
     (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
     {n : ℕ}
     (hn : (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) ≤ n) :
-    iSupIndep fun j : Fin r => groundSpace (A j) n :=
-  groundSpace_iSupIndep_of_wordTupleSpanTop A
-    (wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
-      A hr hIrr hBlocks Λ hΛ hDualFixed hBlk0 hL₀ hUnital hn)
+    iSupIndep fun j : Fin r => groundSpace (A j) n := by
+  classical
+  exact groundSpace_iSupIndep_of_wordTupleSpanTop A
+      (wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
+        A hr hIrr hBlocks Λ hΛ hDualFixed hBlk0 hL₀ hUnital hn)
 
+omit [DecidableEq α] in
 /-- Length-\(L_0\) injectivity form of the one-step block-intersection identity
 at every length above the BNT block-separation bound. -/
 theorem pgvwc07_iSup_restriction_intersection_of_ge_of_bnt_directSum_unital_c1
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     {L₀ : ℕ}
     (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
     {n : ℕ}
     (hn :
       (L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) ≤ n) :
-    ((⨅ b : Fin d,
+    ((⨅ b : α,
         (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictLastₗ b)) ⊓
-      (⨅ a : Fin d,
+      (⨅ a : α,
         (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a))) =
       ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   exact pgvwc07_iSup_groundSpace_eq_restriction_intersection A
     (wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1
       A hIrr hLeft hOverlap hBlocks hBlk0 hL₀ hUnital hn)
     hUnital
 
+omit [DecidableEq α] in
 /-- The one-step block-intersection identity holds throughout the sharp length
 range in PGVWC07, Theorem 12.
 
@@ -442,29 +463,31 @@ The internal middle-word length is at least \(3(r-1)(L_0+1)\). This is the
 intersection step in arXiv:quant-ph/0608197, lines 1424--1452. -/
 theorem pgvwc07_iSup_restriction_intersection_of_ge_of_bnt_directSum_unital_c1_pgvwc07
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hr : 2 ≤ r)
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     {L₀ : ℕ}
     (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
     {n : ℕ}
     (hn : (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) ≤ n) :
-    ((⨅ b : Fin d,
+    ((⨅ b : α,
         (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictLastₗ b)) ⊓
-      (⨅ a : Fin d,
+      (⨅ a : α,
         (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a))) =
       ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   exact pgvwc07_iSup_groundSpace_eq_restriction_intersection A
     (wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07
       A hr hIrr hLeft hOverlap hBlocks hBlk0 hL₀ hUnital hn)
     hUnital
 
+omit [DecidableEq α] in
 /-- The PGVWC07 one-step restriction-intersection identity holds under the
 source unital normalization and positive dual fixed points, without a
 left-canonical hypothesis on the source representatives.
@@ -482,54 +505,57 @@ conclusion is documented in
 theorem
     pgvwc07_iSup_restriction_intersection_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hr : 2 ≤ r)
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (Λ : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hΛ : ∀ j, (Λ j).PosDef)
     (hDualFixed : ∀ j,
-      Kraus.transferMap (ι := Fin d) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
+      Kraus.transferMap (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
     {L₀ : ℕ}
     (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
     {n : ℕ}
     (hn : (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) ≤ n) :
-    ((⨅ b : Fin d,
+    ((⨅ b : α,
         (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictLastₗ b)) ⊓
-      (⨅ a : Fin d,
+      (⨅ a : α,
         (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a))) =
       ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   exact pgvwc07_iSup_groundSpace_eq_restriction_intersection A
     (wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
       A hr hIrr hBlocks Λ hΛ hDualFixed hBlk0 hL₀ hUnital hn)
     hUnital
 
+omit [DecidableEq α] in
 /-- Length-\(L_0\) injectivity form of the large-length block intersection as
 an internal direct sum. -/
 theorem pgvwc07_directSum_restriction_intersection_of_ge_of_bnt_directSum_unital_c1
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     {L₀ : ℕ}
     (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
     {n : ℕ}
     (hn :
       (L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) ≤ n) :
     iSupIndep (fun j : Fin r => groundSpace (A j) (n + 1)) ∧
       iSupIndep (fun j : Fin r => groundSpace (A j) (n + 2)) ∧
-        ((⨅ b : Fin d,
+        ((⨅ b : α,
             (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictLastₗ b)) ⊓
-          (⨅ a : Fin d,
+          (⨅ a : α,
             (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a))) =
           ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   exact ⟨
     groundSpace_iSupIndep_of_ge_of_bnt_directSum_unital_c1
       A hIrr hLeft hOverlap hBlocks hBlk0 hL₀ hUnital (by omega),
@@ -538,6 +564,7 @@ theorem pgvwc07_directSum_restriction_intersection_of_ge_of_bnt_directSum_unital
     pgvwc07_iSup_restriction_intersection_of_ge_of_bnt_directSum_unital_c1
       A hIrr hLeft hOverlap hBlocks hBlk0 hL₀ hUnital hn⟩
 
+omit [DecidableEq α] in
 /-- BNT block-separating equations and a homogeneous block-injectivity period
 window give the PGVWC block-intersection identity for all sufficiently large
 lengths.
@@ -554,12 +581,12 @@ complete period window. The abstract period-window block-intersection theorem
 then gives the eventual intersection identity. -/
 theorem pgvwc07_iSup_restriction_intersection_eventually_of_bnt_directSum_period_window
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L)
     (hBlk3 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) (L + (L + L)))
     (hInj : ∀ k : Fin r, Kraus.IsInjective (A k))
@@ -568,13 +595,14 @@ theorem pgvwc07_iSup_restriction_intersection_eventually_of_bnt_directSum_period
     (hBlkPeriod : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) period)
     (hBlkWindow : ∀ s : ℕ, s < period + (r - 1) * (L + (L + L)) →
       ∀ k : Fin r, Kraus.IsNBlkInjective (A k) (start + s))
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1) :
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1) :
     ∃ N : ℕ, ∀ n : ℕ, n ≥ N →
-      ((⨅ b : Fin d,
+      ((⨅ b : α,
           (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictLastₗ b)) ⊓
-        (⨅ a : Fin d,
+        (⨅ a : α,
           (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a))) =
         ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   let S : ℕ := L + (L + L)
   let q : ℕ := (r - 1) * S
   have hPair : HasPairBlockSeparatingWords A S := by
@@ -597,26 +625,28 @@ theorem pgvwc07_iSup_restriction_intersection_eventually_of_bnt_directSum_period
   exact pgvwc07_iSup_restriction_intersection_eventually_of_period_window
     A hPeriodPos hPeriodSpan hWindowSpan hUnital
 
+omit [DecidableEq α] in
 /-- Length-\(L_0\) injectivity form of the eventual block-intersection identity
 without a separate one-site injectivity assumption. -/
 theorem pgvwc07_iSup_restriction_intersection_eventually_of_bnt_directSum_unital_c1
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     {L₀ : ℕ}
     (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1) :
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1) :
     ∃ N : ℕ, ∀ n : ℕ, n ≥ N →
-      ((⨅ b : Fin d,
+      ((⨅ b : α,
           (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictLastₗ b)) ⊓
-        (⨅ a : Fin d,
+        (⨅ a : α,
           (⨆ j : Fin r, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a))) =
         ⨆ j : Fin r, groundSpace (A j) (n + 2) := by
+  classical
   refine ⟨(L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))), ?_⟩
   intro n hn
   exact pgvwc07_iSup_restriction_intersection_of_ge_of_bnt_directSum_unital_c1

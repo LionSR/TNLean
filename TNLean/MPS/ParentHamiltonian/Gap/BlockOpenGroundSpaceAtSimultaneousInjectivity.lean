@@ -25,15 +25,17 @@ open MPTensor
 
 namespace MPSTensor
 
-variable {d r : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
+variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Simultaneous injectivity at a positive length propagates to every larger
 length, without normalization assumptions on the original blocks.
 Source: arXiv:2011.12127, Section IV.C, lines 2114--2129. -/
-theorem wordTupleSpanTop_of_ge
-    (A : (j : Fin r) → MPSTensor d (dim j)) {S n : ℕ}
+theorem wordTupleSpanTop_of_ge [Finite α]
+    (A : (j : Fin r) → MPTensor α (Fin (dim j))) {S n : ℕ}
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S) (hSn : S ≤ n) :
     WordTupleSpanTop A n := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   choose B ζ ρ hζ hGauge _hmpv hP _hρ _hGS _hPI _hCGS using
     fun j ↦ exists_hasComplementaryFixedPointGap_gauge_of_isNormal
@@ -53,7 +55,7 @@ Hamiltonian of the parent interaction on the open chain is the full local matrix
 The original blocks need no normalization hypotheses.
 Source: arXiv:2011.12127, Section IV.C, lines 2114--2129. -/
 theorem ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_of_wordTupleSpanTop
-    [NeZero d] (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
+    [Nonempty α] (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) {S R N : ℕ} (hS : 0 < S)
     (hSpan : WordTupleSpanTop A S) (hR : S + 1 ≤ R) (hRN : R ≤ N) :
     LinearMap.ker (Matrix.toEuclideanLin

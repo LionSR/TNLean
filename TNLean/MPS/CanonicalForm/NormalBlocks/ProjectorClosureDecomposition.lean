@@ -148,7 +148,7 @@ agree with those of the unit-weight direct sum of the corner tensors.
 
 This is the trace decomposition along the partition of unity used in the
 direct-sum step of arXiv:1606.00608, eq:II_CF1, lines 237--241. -/
-theorem sameMPV₂_toTensorFromBlocks_of_isometry_family [Fintype α]
+theorem sameMPV₂_toTensorFromBlocks_of_isometry_family [Finite α]
     {r : ℕ} {dim : Fin r → ℕ} (A : MPTensor α (Fin D))
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
     (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ)
@@ -156,6 +156,7 @@ theorem sameMPV₂_toTensorFromBlocks_of_isometry_family [Fintype α]
     (hsum : ∑ k : Fin r, V k * (V k)ᴴ = 1)
     (hint : ∀ (k : Fin r) (i : α), A i * V k = V k * blocks k i) :
     SameMPV₂ A (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocks) := by
+  have : Fintype α := Fintype.ofFinite α
   intro N σ
   rw [mpv_toTensorFromBlocks_eq_sum]
   simp only [one_pow, one_smul]
@@ -184,7 +185,7 @@ invariant-projector closure (arXiv:1606.00608, lines 253--254): every tensor wit
 closure carries a family of isometries with pairwise orthogonal ranges summing
 to the identity whose corner tensors are irreducible and intertwine the tensor
 matrices. -/
-private theorem exists_irreducible_isometry_family_aux [Fintype α] :
+private theorem exists_irreducible_isometry_family_aux [Finite α] :
     ∀ (D : ℕ) (A : MPTensor α (Fin D)), HasInvariantProjectorClosure A →
       ∃ (r : ℕ) (dim : Fin r → ℕ) (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
         (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ),
@@ -195,6 +196,7 @@ private theorem exists_irreducible_isometry_family_aux [Fintype α] :
         (∀ (k : Fin r) (i : α), A i * V k = V k * blocks k i) ∧
         (∀ (k : Fin r) (i : α), (V k)ᴴ * A i = blocks k i * (V k)ᴴ) ∧
         (∀ k, Kraus.IsIrreducibleFamily (blocks k)) := by
+  have : Fintype α := Fintype.ofFinite α
   intro D
   induction D using Nat.strong_induction_on with
   | _ D ih =>
@@ -458,7 +460,7 @@ assumed.  The spectral steps — rescaling every block to spectral radius one
 and deducing blockwise primitivity from the absence of nontrivial periodic
 vectors — are carried out in
 `TNLean.MPS.CanonicalForm.ProjectorClosureSpectral`. -/
-theorem exists_irreducible_blockDecomp_with_isometry_of_hasInvariantProjectorClosure [Fintype α]
+theorem exists_irreducible_blockDecomp_with_isometry_of_hasInvariantProjectorClosure [Finite α]
     (A : MPTensor α (Fin D)) (hClosure : HasInvariantProjectorClosure A) :
     ∃ (r : ℕ) (dim : Fin r → ℕ) (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
       (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ),
@@ -471,6 +473,7 @@ theorem exists_irreducible_blockDecomp_with_isometry_of_hasInvariantProjectorClo
       (∀ (k : Fin r) (i : α), blocks k i = (V k)ᴴ * A i * V k) ∧
       (∀ k, Kraus.IsIrreducibleFamily (blocks k)) ∧
       SameMPV₂ A (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocks) := by
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨r, dim, blocks, V, hpos, hiso, hsum, horth, hint, hintstar, hirr⟩ :=
     exists_irreducible_isometry_family_aux D A hClosure
   have hcorner : ∀ (k : Fin r) (i : α), blocks k i = (V k)ᴴ * A i * V k := by

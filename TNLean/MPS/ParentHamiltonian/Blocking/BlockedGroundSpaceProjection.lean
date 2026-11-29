@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
 import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
 import TNLean.QCA.State.BlockingStateTransport
@@ -32,7 +33,12 @@ periodic GVBS presentations.
 -/
 
 open SpinChain WithLp
-open Kraus (blockPhysDim blockTensor)
+open Kraus (blockPhysDim)
+
+/-- The tensor `A` blocked at length `L`, with its words numbered by `decodeBlockEquiv`, the
+numbering of the blocked quasi-local algebra. -/
+local notation "𝔅[" A ", " L "]" =>
+  Kraus.reindexPhysical (Kraus.decodeBlockEquiv _ L) (Kraus.block A L)
 
 namespace MPSTensor
 
@@ -45,7 +51,7 @@ lines 1815--1820 and 1985--1992, physical blocking and local support spaces. -/
 theorem groundSpaceProjectionMatrix_blockTensor_reindex
     (A : MPSTensor d D) (L N : ℕ) :
     Matrix.reindex (Kraus.blockedConfigEquiv d N L) (Kraus.blockedConfigEquiv d N L)
-        (groundSpaceProjectionMatrix (blockTensor A L) N) =
+        (groundSpaceProjectionMatrix (𝔅[A, L]) N) =
       groundSpaceProjectionMatrix A (N * L) := by
   ext σ τ
   have hcol {d' D' : ℕ} (B : MPSTensor d' D') (n : ℕ) (x y : Cfg d' n) :
@@ -57,17 +63,37 @@ theorem groundSpaceProjectionMatrix_blockTensor_reindex
         ((groundSpace B n).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).starProjection)
     simpa only [groundSpaceProjectionMatrix, Matrix.toEuclideanCLM_toLp,
       Matrix.mulVec_single_one, Matrix.col_apply] using h
-  change groundSpaceProjectionMatrix (blockTensor A L) N
+  let e := Kraus.decodeBlockEquiv d L
+  change groundSpaceProjectionMatrix (𝔅[A, L]) N
     ((Kraus.blockedConfigEquiv d N L).symm σ) ((Kraus.blockedConfigEquiv d N L).symm τ) =
       groundSpaceProjectionMatrix A (N * L) σ τ
-  rw [hcol, hcol, starProjection_map_groundSpace_blockTensor_map_apply]
-  have hsingle : (blockedConfigLinearIsometryEquiv d N L).symm
+  have hdec : ∀ ρ : Fin (N * L) → Fin d,
+      (fun i => e ((Kraus.blockedConfigEquiv d N L).symm ρ i)) =
+        (Kraus.blockConfigEquiv (Fin d) N L).symm ρ := by
+    intro ρ
+    funext i
+    simp [Kraus.blockedConfigEquiv, e]
+  have hU : (physicalReindexLinearIsometryEquiv e N).symm
+      (toLp 2 (Pi.single ((Kraus.blockedConfigEquiv d N L).symm τ) 1)) =
+      toLp 2 (Pi.single ((Kraus.blockConfigEquiv (Fin d) N L).symm τ) 1) := by
+    apply (physicalReindexLinearIsometryEquiv e N).injective
+    rw [LinearIsometryEquiv.apply_symm_apply]
+    ext ν
+    rw [physicalReindexLinearIsometryEquiv_apply_apply]
+    simp only [Pi.single_apply, ← hdec τ]
+    refine if_congr ⟨fun h => by rw [h], fun h => ?_⟩ rfl rfl
+    funext i
+    exact e.injective (congrFun h i)
+  have hsingle : (blockedConfigLinearIsometryEquiv (α := Fin d) N L).symm
       (toLp 2 (Pi.single τ 1)) =
-      toLp 2 (Pi.single ((Kraus.blockedConfigEquiv d N L).symm τ) 1) := by
+      toLp 2 (Pi.single ((Kraus.blockConfigEquiv (Fin d) N L).symm τ) 1) := by
     ext ν
     simp only [blockedConfigLinearIsometryEquiv_symm_apply_apply,
       Pi.single_apply, ← Equiv.eq_symm_apply]
-  rw [hsingle, blockedConfigLinearIsometryEquiv_apply_apply]
+  rw [hcol, hcol, map_groundSpace_reindexPhysical_equiv, Submodule.starProjection_map_apply,
+    physicalReindexLinearIsometryEquiv_apply_apply, hU, hdec,
+    starProjection_map_groundSpace_blockTensor_map_apply, hsingle,
+    blockedConfigLinearIsometryEquiv_apply_apply]
 
 variable [NeZero d]
 
@@ -79,7 +105,7 @@ theorem quasiLocalBlocking_groundSpaceProjectionMatrix
     (A : MPSTensor d D) (L : ℕ) [NeZero L] (a : ℤ) (N : ℕ) :
     quasiLocalBlocking d L
         (quasiLocalIntervalObservable (blockPhysDim d L) a N
-          (groundSpaceProjectionMatrix (blockTensor A L) N)) =
+          (groundSpaceProjectionMatrix (𝔅[A, L]) N)) =
       quasiLocalIntervalObservable d (a * L) (N * L)
         (groundSpaceProjectionMatrix A (N * L)) := by
   rw [quasiLocalBlocking_quasiLocalIntervalObservable,
@@ -96,7 +122,7 @@ theorem quasiLocalBlockingFunctional_groundSpaceProjectionMatrix
         (quasiLocalIntervalObservable d (a * L) (N * L)
           (groundSpaceProjectionMatrix A (N * L))) =
       ω (quasiLocalIntervalObservable (blockPhysDim d L) a N
-        (groundSpaceProjectionMatrix (blockTensor A L) N)) := by
+        (groundSpaceProjectionMatrix (𝔅[A, L]) N)) := by
   rw [← quasiLocalBlocking_groundSpaceProjectionMatrix A L a N,
     quasiLocalBlockingFunctional_apply, StarAlgEquiv.symm_apply_apply]
 
@@ -108,7 +134,7 @@ theorem quasiLocalBlockingFunctional_symm_groundSpaceProjectionMatrix
     (φ : QuasiLocalAlgebra d →L[ℂ] ℂ) (a : ℤ) (N : ℕ) :
     (quasiLocalBlockingFunctional d L).symm φ
         (quasiLocalIntervalObservable (blockPhysDim d L) a N
-          (groundSpaceProjectionMatrix (blockTensor A L) N)) =
+          (groundSpaceProjectionMatrix (𝔅[A, L]) N)) =
       φ (quasiLocalIntervalObservable d (a * L) (N * L)
         (groundSpaceProjectionMatrix A (N * L))) := by
   simpa only [ContinuousLinearEquiv.apply_symm_apply] using
@@ -125,7 +151,7 @@ theorem groundSpace_support_blockTensor_iff_aligned
     (φ : QuasiLocalAlgebra d →L[ℂ] ℂ) :
     (∀ (a : ℤ) (N : ℕ), (quasiLocalBlockingFunctional d L).symm φ
       (quasiLocalIntervalObservable (blockPhysDim d L) a N
-        (groundSpaceProjectionMatrix (blockTensor A L) N)) = 1) ↔
+        (groundSpaceProjectionMatrix (𝔅[A, L]) N)) = 1) ↔
       ∀ (a : ℤ) (N : ℕ), φ
         (quasiLocalIntervalObservable d (a * L) (N * L)
           (groundSpaceProjectionMatrix A (N * L))) = 1 := by
@@ -139,7 +165,7 @@ theorem groundSpace_support_blockTensor_iff_aligned_of_positive_lengths
     (φ : QuasiLocalAlgebra d →L[ℂ] ℂ) :
     (∀ (a : ℤ) (N : ℕ), 0 < N → (quasiLocalBlockingFunctional d L).symm φ
       (quasiLocalIntervalObservable (blockPhysDim d L) a N
-        (groundSpaceProjectionMatrix (blockTensor A L) N)) = 1) ↔
+        (groundSpaceProjectionMatrix (𝔅[A, L]) N)) = 1) ↔
       ∀ (a : ℤ) (N : ℕ), 0 < N → φ
         (quasiLocalIntervalObservable d (a * L) (N * L)
           (groundSpaceProjectionMatrix A (N * L))) = 1 := by

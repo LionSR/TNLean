@@ -27,17 +27,18 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α]
 
 namespace BlockSumGroundSpace
 
+omit [DecidableEq α] [Fintype α] in
 /-- The boundary parametrization of a block-diagonal tensor is the sum of the block
 boundary parametrizations applied to the diagonal boundary blocks. -/
 theorem groundSpaceMap_toTensorFromBlocks_eq_sum_diagonalBlock
     {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j)) (L : ℕ)
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j))) (L : ℕ)
     (X : Matrix (Fin (∑ j : Fin r, dim j)) (Fin (∑ j : Fin r, dim j)) ℂ) :
-    groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) L X =
+    groundSpaceMap (toTensorFromBlocks (μ := μ) A) L X =
       ∑ j : Fin r, groundSpaceMap (A j) L
         ((μ j) ^ L • Matrix.finSigmaDiagonalBlock X j) := by
   ext σ
@@ -47,6 +48,7 @@ theorem groundSpaceMap_toTensorFromBlocks_eq_sum_diagonalBlock
   intro j _
   rw [List.length_ofFn, Matrix.smul_mul, Matrix.mul_smul]
 
+omit [DecidableEq α] [Fintype α] in
 /-- The boundary parametrization of a block-diagonal tensor on a block-diagonal
 boundary condition is the sum of the corresponding block boundary
 parametrizations:
@@ -58,13 +60,15 @@ parametrizations:
 
 This is the block-diagonal boundary-condition identity used in PGVWC07,
 Theorem 12, proof lines 1430--1434. -/
-theorem groundSpaceMap_toTensorFromBlocks_eq_sum_blockDiagonal
+theorem groundSpaceMap_toTensorFromBlocks_eq_sum_blockDiagonal [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j)) (L : ℕ)
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j))) (L : ℕ)
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ) :
-    groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) L
+    groundSpaceMap (toTensorFromBlocks (μ := μ) A) L
         ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) =
       ∑ j : Fin r, groundSpaceMap (A j) L ((μ j) ^ L • X j) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   rw [groundSpaceMap_toTensorFromBlocks_eq_sum_diagonalBlock]
   refine Finset.sum_congr rfl ?_
   intro j _
@@ -72,20 +76,22 @@ theorem groundSpaceMap_toTensorFromBlocks_eq_sum_blockDiagonal
   ext a b
   simp [Matrix.finSigmaDiagonalBlock]
 
+omit [DecidableEq α] [Fintype α] in
 /-- A vector in the sum of the open-boundary block spaces has one
 block-diagonal boundary matrix for the weighted direct-sum tensor. The
 component represented by each diagonal block remains in its corresponding
 open-boundary space. -/
-theorem exists_blockDiagonal_boundary_of_mem_iSup_groundSpace
+theorem exists_blockDiagonal_boundary_of_mem_iSup_groundSpace [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
-    (hμ : ∀ j : Fin r, μ j ≠ 0) {L : ℕ} {ψ : NSiteSpace d L}
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
+    (hμ : ∀ j : Fin r, μ j ≠ 0) {L : ℕ} {ψ : NSiteSpace α L}
     (hψ : ψ ∈ ⨆ j : Fin r, groundSpace (A j) L) :
     ∃ X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-      ψ = groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) L
+      ψ = groundSpaceMap (toTensorFromBlocks (μ := μ) A) L
         ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) ∧
       ∀ j : Fin r,
         groundSpaceMap (A j) L ((μ j) ^ L • X j) ∈ groundSpace (A j) L := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   obtain ⟨φ, hφ, hφsum⟩ :=
     (Submodule.mem_iSup_iff_exists_finsupp
@@ -115,6 +121,7 @@ end BlockSumGroundSpace
 
 open BlockSumGroundSpace
 
+omit [DecidableEq α] [Fintype α] in
 /-- One block's local space is contained in the local space of the block-diagonal
 tensor when that block has nonzero weight.
 
@@ -122,11 +129,12 @@ This is the single-summand direction of the local identity
 \[
   G_L\!\left(\bigoplus_k\mu_kA_k\right)=\bigvee_kG_L(A_k).
 \] -/
-theorem groundSpace_block_le_toTensorFromBlocks
+theorem groundSpace_block_le_toTensorFromBlocks [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {j : Fin r} (hμj : μ j ≠ 0) (L : ℕ) :
-    groundSpace (A j) L ≤ groundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L := by
+    groundSpace (A j) L ≤ groundSpace (toTensorFromBlocks (μ := μ) A) L := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   intro ψ hψ
   rw [groundSpace, LinearMap.mem_range] at hψ
@@ -166,6 +174,7 @@ theorem groundSpace_block_le_toTensorFromBlocks
   · intro hj
     exact (hj (Finset.mem_univ _)).elim
 
+omit [DecidableEq α] [Fintype α] in
 /-- The local space of a block-diagonal tensor is the linear sum of the local
 spaces of its blocks:
 \[
@@ -176,12 +185,13 @@ The reverse inclusion uses \(\mu_j\ne0\) to insert
 \((\mu_j^L)^{-1}X\) in the \(j\)-th diagonal boundary block.  This is the
 local identity \(G_L(B)=S_L\) used in the proof of PGVWC07,
 Theorem 12. -/
-theorem groundSpace_toTensorFromBlocks_eq_iSup
+theorem groundSpace_toTensorFromBlocks_eq_iSup [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j : Fin r, μ j ≠ 0) (L : ℕ) :
-    groundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L =
+    groundSpace (toTensorFromBlocks (μ := μ) A) L =
       ⨆ j : Fin r, groundSpace (A j) L := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   apply le_antisymm
   · intro ψ hψ

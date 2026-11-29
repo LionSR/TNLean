@@ -122,7 +122,7 @@ theorem normalizedBondInteraction_commute_onSite
       Matrix.unitaryGroup _ ℂ)
     (g : G) (γ : ℝ) :
     Commute (normalizedBondInteraction D₀ D₁ γ)
-      (onSiteTensorPow 2 (sptFixedPointAction (ρ₀.directSum ρ₁) 1 g)) := by
+      (blockKron 2 (sptFixedPointAction (ρ₀.directSum ρ₁) 1 g)) := by
   let ρ := ρ₀.directSum ρ₁
   let X : Matrix (Fin (D₀ + D₁)) (Fin (D₀ + D₁)) ℂ := ρ.X g⁻¹
   let S := Matrix.reindex finProdFinEquiv finProdFinEquiv (Xᴴ ⊗ₖ Xᵀ)
@@ -145,9 +145,9 @@ theorem normalizedBondInteraction_commute_onSite
       (finRotate 2 0)).map (Unitary.conjStarAlgAut ℂ _ U)
   simp only [Unitary.conjStarAlgAut_apply, U, Matrix.star_eq_conjTranspose] at hlocal
   have haction : P * Matrix.piKronecker (fun _ : Fin 2 => S) * Pᴴ =
-      onSiteTensorPow 2 (sptFixedPointAction ρ 1 g) := by
+      blockKron 2 (sptFixedPointAction ρ 1 g) := by
     change P * Matrix.piKronecker (fun _ : Fin 2 => S) * Pᴴ = _
-    simpa only [P, S, X, onSiteTensorPow_eq_piKronecker,
+    simpa only [P, S, X, blockKron_eq_piKronecker,
       Matrix.piKronecker_apply, Matrix.piKronecker_apply, sptGauge,
       Matrix.coe_gl_inv_eq_conjTranspose_of_mem_unitaryGroup (ρ.X g⁻¹) hX] using
         incomingBondPerm_conj_sptFixedPointAction ρ g 2

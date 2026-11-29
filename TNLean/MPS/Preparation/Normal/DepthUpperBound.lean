@@ -21,7 +21,6 @@ Source: arXiv:2307.01696, eqs. (10)–(12), Fig. 1 and the paragraph
 open Matrix MPSTensor
 open scoped BigOperators ComplexOrder
 open QuantumCircuit
-open Kraus (blockTensor)
 
 namespace MPSPreparation
 
@@ -30,14 +29,14 @@ variable {d D M N r₁ : ℕ} {ℓ : Fin M → ℕ}
 /-- For blocks of equal length `q` and the pair of the fixed point, the state
 `(⊗ₖ V_k) ⊗ₖ |ω⟩` is the approximating state `|φ'_N⟩` of eq. (10) of arXiv:2307.01696. -/
 theorem approximatingMPVState_eq_blockIsometryState (A : MPSTensor d D) {q : ℕ}
-    (hB : Kraus.IsInjective (blockTensor A q)) {σ : Matrix (Fin D) (Fin D) ℂ}
+    (hB : Kraus.IsInjective (Kraus.block A q)) {σ : Matrix (Fin D) (Fin D) ℂ}
     (hσ : σ.PosSemidef) (htr : σ.trace = 1) (M : ℕ) [NeZero M]
     (hN : ∑ _ : Fin M, q = M * q) :
     approximatingMPVState A σ q M = blockIsometryState A (fixedPointPair σ) hN := by
   rw [(inner_approximatingMPVState_mpvState A hB hσ htr M).1]
   ext s
   rw [approximatingMPVStateRaw_apply, blockIsometryState_apply, mpv_approximatingTensor,
-    blockedConfigEquiv_symm_eq_blockIndexEquiv q hN]
+    blockConfigEquiv_symm_eq_blockCfgEquiv q hN]
 
 /-- **The approximating state is prepared in depth `O(q)`.** There is `C`, depending only on
 `d` and `D`, such that for every tensor `A`, every `σ ≥ 0` with `Tr σ = 1`, every block length
@@ -49,7 +48,7 @@ arXiv:2307.01696, paragraph "The sequential-RG circuit" and Fig. 1; this is
 `MPSPreparation.exists_isPreparedInDepth_blockIsometryState` for blocks of equal length. -/
 theorem exists_isPreparedInDepth_approximatingMPVState (d D : ℕ) :
     ∃ C : ℕ, ∀ (A : MPSTensor d D) (σ : Matrix (Fin D) (Fin D) ℂ), σ.PosSemidef →
-      σ.trace = 1 → ∀ q, 3 * D ≤ q → Kraus.IsInjective (blockTensor A q) →
+      σ.trace = 1 → ∀ q, 3 * D ≤ q → Kraus.IsInjective (Kraus.block A q) →
         ∀ (M : ℕ) [NeZero (M * q)],
           IsPreparedInDepth (Geometry.ring (M * q)) (C * q)
             fun s => approximatingMPVState A σ q M s := by

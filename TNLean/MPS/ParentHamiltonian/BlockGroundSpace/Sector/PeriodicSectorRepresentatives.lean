@@ -32,15 +32,16 @@ open MPTensor
 open Filter
 open scoped Matrix BigOperators ComplexOrder
 namespace MPSTensor
-variable {d DA DB m n : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {DA DB m n : ℕ}
 
+omit [DecidableEq α] in
 /-- Periodic tensors whose periodic vectors differ by a fixed nonzero scalar
 power have equal bond dimensions and are gauge-phase equivalent.
 Proportionality is part of the explicit phase-relation hypothesis.
 Source: arXiv:1708.00029, Proposition equal-or-orthogonal-generalized;
 Nachtergaele, arXiv:cond-mat/9410110, Lemma disjoint. -/
 theorem MPVBlockPhaseEquiv.dim_eq_and_gaugePhaseEquiv_of_isPeriodic
-    {A : MPSTensor d DA} {B : MPSTensor d DB}
+    {A : MPTensor α (Fin DA)} {B : MPTensor α (Fin DB)}
     (hA : IsPeriodic m A) (hB : IsPeriodic n B)
     (h : MPVBlockPhaseEquiv A B) :
     ∃ e : DA = DB, GaugePhaseEquiv (e ▸ A) B := by
@@ -90,34 +91,38 @@ theorem MPVBlockPhaseEquiv.dim_eq_and_gaugePhaseEquiv_of_isPeriodic
     simpa only [cast_eq] using
       gaugePhaseEquiv_symm_same_dim (gaugePhaseEquiv_of_repeatedBlocks hRep)
 
+omit [DecidableEq α] in
 /-- Phase-related periodic tensors have identical open-boundary spaces at
 all lengths. The gauge is recovered before passing to open boundaries.
 Source: arXiv:1708.00029, Proposition equal-or-orthogonal-generalized;
 Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b). -/
 theorem MPVBlockPhaseEquiv.map_groundSpace_eq_of_isPeriodic
-    {A : MPSTensor d DA} {B : MPSTensor d DB}
+    {A : MPTensor α (Fin DA)} {B : MPTensor α (Fin DB)}
     (hA : IsPeriodic m A) (hB : IsPeriodic n B)
     (h : MPVBlockPhaseEquiv A B) (N : ℕ) : ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap) = ((groundSpace B N).map
             (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  classical
   obtain ⟨e, he⟩ := h.dim_eq_and_gaugePhaseEquiv_of_isPeriodic hA hB
   cases e
   exact he.map_groundSpace_eq N
 
 variable {b : ℕ} {dim : Fin b → ℕ} {per : Fin b → ℕ}
 
+omit [DecidableEq α] in
 /-- Selecting MPV phase-class representatives of a periodic family preserves
 its joint open-boundary space at every length. Nonzero weights do not change
 that space. Source: Nachtergaele, arXiv:cond-mat/9410110, Lemma
 commutation (ii) and Section 4; arXiv:1708.00029, Proposition
 equal-or-orthogonal-generalized. -/
 theorem MPVPhaseClassData.map_groundSpace_toTensorFromBlocks_eq_representatives_of_isPeriodic
-    (A : ∀ j, MPSTensor d (dim j)) (classes : MPVPhaseClassData A)
+    (A : ∀ j, MPTensor α (Fin (dim j))) (classes : MPVPhaseClassData A)
     (hA : ∀ j, IsPeriodic (per j) (A j))
     (μ : Fin b → ℂ) (hμ : ∀ j, μ j ≠ 0) (N : ℕ) :
     ((groundSpace (toTensorFromBlocks μ A) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
       ((groundSpace (toTensorFromBlocks (fun _ => 1) (fun k => A (classes.repr k))) N).map
           (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  classical
   rw [map_groundSpace_toTensorFromBlocks_eq_iSup μ A hμ,
     map_groundSpace_toTensorFromBlocks_eq_iSup (fun _ => 1)
       (fun k => A (classes.repr k)) (fun _ => one_ne_zero)]
@@ -131,6 +136,7 @@ theorem MPVPhaseClassData.map_groundSpace_toTensorFromBlocks_eq_representatives_
   · exact iSup_le fun k => le_iSup (fun j => ((groundSpace (A j) N).map (WithLp.linearEquiv 2 ℂ
       _).symm.toLinearMap)) (classes.repr k)
 
+omit [DecidableEq α] in
 /-- Every finite periodic family admits a literal subfamily of pairwise
 inequivalent periodic representatives, with a gauge cover of the original
 family and exact joint open-boundary support at every length. The family
@@ -138,7 +144,7 @@ may be empty. Source: Nachtergaele, arXiv:cond-mat/9410110, Section 4 and
 Lemma disjoint; arXiv:1708.00029, Proposition
 equal-or-orthogonal-generalized. -/
 theorem exists_periodic_sector_representatives
-    (μ : Fin b → ℂ) (A : ∀ j, MPSTensor d (dim j)) (hμ : ∀ j, μ j ≠ 0)
+    (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (dim j))) (hμ : ∀ j, μ j ≠ 0)
     (hA : ∀ j, IsPeriodic (per j) (A j)) :
     ∃ (g : ℕ) (sel : Fin g → Fin b), Function.Injective sel ∧
       (∀ k, 0 < dim (sel k)) ∧
@@ -150,6 +156,7 @@ theorem exists_periodic_sector_representatives
           _).symm.toLinearMap) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) (fun k => A (sel k))) N).map
             (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  classical
   let classes := mpvPhaseClassData A
   have hinj : Function.Injective classes.repr := by
     intro i j hij

@@ -57,42 +57,42 @@ private theorem norm_span_pair_projection_sq_le
   classical
   let K := Submodule.span ℂ ({u, v} : Set E)
   let w := K.starProjection φ
-  obtain ⟨α, β, hw⟩ := Submodule.mem_span_pair.mp (K.starProjection_apply_mem φ)
-  have hw' : w = α • u + β • v := hw.symm
-  have hcross : |(inner ℂ (α • u) (β • v)).re| ≤ ‖α‖ * ‖β‖ / 4 := by
+  obtain ⟨ω, β, hw⟩ := Submodule.mem_span_pair.mp (K.starProjection_apply_mem φ)
+  have hw' : w = ω • u + β • v := hw.symm
+  have hcross : |(inner ℂ (ω • u) (β • v)).re| ≤ ‖ω‖ * ‖β‖ / 4 := by
     calc
-      _ ≤ ‖inner ℂ (α • u) (β • v)‖ := Complex.abs_re_le_norm _
-      _ = ‖α‖ * ‖β‖ * ‖inner ℂ u v‖ := by
+      _ ≤ ‖inner ℂ (ω • u) (β • v)‖ := Complex.abs_re_le_norm _
+      _ = ‖ω‖ * ‖β‖ * ‖inner ℂ u v‖ := by
         simp only [inner_smul_left, inner_smul_right, norm_mul, starRingEnd_apply, norm_star]
         ring
-      _ ≤ ‖α‖ * ‖β‖ * (1 / 4) :=
-        mul_le_mul_of_nonneg_left huv (mul_nonneg (norm_nonneg α) (norm_nonneg β))
+      _ ≤ ‖ω‖ * ‖β‖ * (1 / 4) :=
+        mul_le_mul_of_nonneg_left huv (mul_nonneg (norm_nonneg ω) (norm_nonneg β))
       _ = _ := by ring
-  have hexpand : ‖w‖ ^ 2 = ‖α‖ ^ 2 * ‖u‖ ^ 2 +
-      2 * (inner ℂ (α • u) (β • v)).re + ‖β‖ ^ 2 * ‖v‖ ^ 2 := by
+  have hexpand : ‖w‖ ^ 2 = ‖ω‖ ^ 2 * ‖u‖ ^ 2 +
+      2 * (inner ℂ (ω • u) (β • v)).re + ‖β‖ ^ 2 * ‖v‖ ^ 2 := by
     rw [hw', norm_add_sq (𝕜 := ℂ), RCLike.re_eq_complex_re,
       norm_smul, norm_smul, mul_pow, mul_pow]
-  have hcoefs : ‖α‖ ^ 2 + ‖β‖ ^ 2 ≤ 4 * ‖w‖ ^ 2 := by
-    have hα := mul_le_mul_of_nonneg_left hu (sq_nonneg ‖α‖)
+  have hcoefs : ‖ω‖ ^ 2 + ‖β‖ ^ 2 ≤ 4 * ‖w‖ ^ 2 := by
+    have hα := mul_le_mul_of_nonneg_left hu (sq_nonneg ‖ω‖)
     have hβ := mul_le_mul_of_nonneg_left hv (sq_nonneg ‖β‖)
     have hlow := (abs_le.mp hcross).1
-    nlinarith [sq_nonneg (‖α‖ - ‖β‖)]
+    nlinarith [sq_nonneg (‖ω‖ - ‖β‖)]
   have hinner : ‖w‖ ^ 2 ≤
-      ‖α‖ * ‖inner ℂ u φ‖ + ‖β‖ * ‖inner ℂ v φ‖ := by
+      ‖ω‖ * ‖inner ℂ u φ‖ + ‖β‖ * ‖inner ℂ v φ‖ := by
     calc
       _ = (inner ℂ w φ).re := (K.re_inner_starProjection_eq_normSq φ).symm
       _ ≤ ‖inner ℂ w φ‖ := Complex.re_le_norm _
       _ ≤ _ := by
         rw [hw', inner_add_left, inner_smul_left, inner_smul_left]
         simpa only [norm_mul, starRingEnd_apply, norm_star] using
-          norm_add_le (star α * inner ℂ u φ) (star β * inner ℂ v φ)
-  have hCS : (‖α‖ * ‖inner ℂ u φ‖ + ‖β‖ * ‖inner ℂ v φ‖) ^ 2 ≤
-      (‖α‖ ^ 2 + ‖β‖ ^ 2) * (‖inner ℂ u φ‖ ^ 2 + ‖inner ℂ v φ‖ ^ 2) := by
-    nlinarith [sq_nonneg (‖α‖ * ‖inner ℂ v φ‖ - ‖β‖ * ‖inner ℂ u φ‖)]
+          norm_add_le (star ω * inner ℂ u φ) (star β * inner ℂ v φ)
+  have hCS : (‖ω‖ * ‖inner ℂ u φ‖ + ‖β‖ * ‖inner ℂ v φ‖) ^ 2 ≤
+      (‖ω‖ ^ 2 + ‖β‖ ^ 2) * (‖inner ℂ u φ‖ ^ 2 + ‖inner ℂ v φ‖ ^ 2) := by
+    nlinarith [sq_nonneg (‖ω‖ * ‖inner ℂ v φ‖ - ‖β‖ * ‖inner ℂ u φ‖)]
   have hsquare : (‖w‖ ^ 2) ^ 2 ≤
       4 * ‖w‖ ^ 2 * (‖inner ℂ u φ‖ ^ 2 + ‖inner ℂ v φ‖ ^ 2) := by
     calc
-      _ ≤ (‖α‖ * ‖inner ℂ u φ‖ + ‖β‖ * ‖inner ℂ v φ‖) ^ 2 :=
+      _ ≤ (‖ω‖ * ‖inner ℂ u φ‖ + ‖β‖ * ‖inner ℂ v φ‖) ^ 2 :=
         (sq_le_sq₀ (sq_nonneg ‖w‖) (by positivity)).mpr hinner
       _ ≤ _ := hCS.trans (mul_le_mul_of_nonneg_right hcoefs (by positivity))
   change ‖w‖ ^ 2 ≤ _
@@ -109,15 +109,17 @@ are finite scalar inequalities, to be supplied by the canonical transfer
 limits and the mixed-overlap decay. Source application:
 arXiv:1210.6613, proof of thm:gapless, lines 1302–1314. -/
 theorem norm_mpv_span_projection_sq_le
-    {d a b : ℕ} (A : MPSTensor d a) (B : MPSTensor d b) (N : ℕ)
-    (φ : EuclideanSpace ℂ (Cfg d N))
+    {α : Type*} [Fintype α] {a b : ℕ} (A : MPTensor α (Fin a))
+        (B : MPTensor α (Fin b)) (N : ℕ)
+    (φ : EuclideanSpace ℂ (Fin N → α))
     (hA : (1 / 2 : ℝ) ≤ ‖mpvState A N‖ ^ 2)
     (hB : (1 / 2 : ℝ) ≤ ‖mpvState B N‖ ^ 2)
     (hAB : ‖inner ℂ (mpvState A N) (mpvState B N)‖ ≤ 1 / 4) :
     ‖(Submodule.span ℂ ({mpvState A N, mpvState B N} :
-        Set (EuclideanSpace ℂ (Cfg d N)))).starProjection φ‖ ^ 2 ≤
-      4 * (‖inner ℂ (mpvState A N) φ‖ ^ 2 + ‖inner ℂ (mpvState B N) φ‖ ^ 2) :=
-  norm_span_pair_projection_sq_le _ _ _ hA hB hAB
+        Set (EuclideanSpace ℂ (Fin N → α)))).starProjection φ‖ ^ 2 ≤
+      4 * (‖inner ℂ (mpvState A N) φ‖ ^ 2 + ‖inner ℂ (mpvState B N) φ‖ ^ 2) := by
+  classical
+  exact norm_span_pair_projection_sq_le _ _ _ hA hB hAB
 
 end MPSTensor
 end
@@ -136,9 +138,10 @@ periodic ground sectors. The actual overlap limits are derived from unital
 normalization and mixed damping, rather than supplied as an orthogonality
 premise. Source: arXiv:1210.6613, proof of Theorem thm:gapless. -/
 theorem uncleTwoWallTrialSource_span_projection_tendsto_zero
-    {d a b : ℕ} (A : MPSTensor d a) (B : MPSTensor d b)
-    (R : Fin d → Matrix (Fin a) (Fin b) ℂ)
-    (L : Fin d → Matrix (Fin b) (Fin a) ℂ)
+    {α : Type*} [Fintype α] {a b : ℕ} (A : MPTensor α (Fin a))
+        (B : MPTensor α (Fin b))
+    (R : α → Matrix (Fin a) (Fin b) ℂ)
+    (L : α → Matrix (Fin b) (Fin a) ℂ)
     (hUA : Kraus.mapLM A 1 = 1) (hUB : Kraus.mapLM B 1 = 1)
     (hGram :
       Tendsto (fun M ↦ ‖mpvState A M‖ ^ 2) atTop (nhds (1 : ℝ)) ∧
@@ -148,9 +151,10 @@ theorem uncleTwoWallTrialSource_span_projection_tendsto_zero
     (hBA : Kraus.mixedMapSpectralRadius B A < 1) :
     Tendsto (fun N : ℕ ↦
       ‖(Submodule.span ℂ ({mpvState A (6 * N + 1), mpvState B (6 * N + 1)} :
-          Set (EuclideanSpace ℂ (Cfg d (6 * N + 1))))).starProjection
-        ((WithLp.linearEquiv 2 ℂ (NSiteSpace d (6 * N + 1))).symm
+          Set (EuclideanSpace ℂ (Fin (6 * N + 1) → α)))).starProjection
+        ((WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
           (uncleTwoWallTrialSource A B R L N))‖ ^ 2) atTop (nhds (0 : ℝ)) := by
+  classical
   have hlen : Tendsto (fun N : ℕ ↦ 6 * N + 1) atTop atTop := by
     apply tendsto_atTop.mpr
     intro M
@@ -195,10 +199,11 @@ complement vector is derived by subtracting its actual orthogonal projection.
 This is the analytic step of arXiv:1210.6613, proof of thm:gapless,
 lines 1302–1314; no source tensor estimate is asserted by this lemma alone. -/
 theorem eventually_exists_pos_eigenvalue_hamiltonian_uncleInteraction_lt_of_trial_bounds
-    {d a b : ℕ} (A : MPSTensor d a) (B : MPSTensor d b)
-    (R : Fin d → Matrix (Fin a) (Fin b) ℂ)
-    (L : Fin d → Matrix (Fin b) (Fin a) ℂ)
-    (v : (N : ℕ) → EuclideanSpace ℂ (Cfg d (6 * N + 1)))
+    {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ} (A : MPTensor α (Fin a))
+        (B : MPTensor α (Fin b))
+    (R : α → Matrix (Fin a) (Fin b) ℂ)
+    (L : α → Matrix (Fin b) (Fin a) ℂ)
+    (v : (N : ℕ) → EuclideanSpace ℂ (Fin (6 * N + 1) → α))
     (c : ℝ) (hc : 0 < c)
     (hNorm : ∀ᶠ N : ℕ in atTop, c * ((N + 1 : ℕ) : ℝ) ^ 2 ≤ ‖v N‖ ^ 2)
     (hProj : Tendsto (fun N : ℕ ↦

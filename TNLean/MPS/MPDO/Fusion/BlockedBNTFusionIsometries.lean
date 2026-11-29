@@ -6,8 +6,6 @@ Authors: TNLean contributors
 import TNLean.MPS.MPDO.Fusion.BNTFusionIsometries
 import TNLean.MPS.Operator.Product.PhysicalBlocking
 import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-import TNLean.MPS.CanonicalForm.BNT.Transport
-import TNLean.MPS.Operator.PairAlphabetBridge
 
 /-!
 # Blocking the length-independent BNT fusion isometries
@@ -27,11 +25,6 @@ coisometry, which is not an assumption of Theorem IV.13.
 * arXiv:1606.00608, equation `Ualphabeta`, lines 986--993.
 * arXiv:1606.00608, length independence, lines 995--1010.
 
-**Bridge (T.2b):** The blocked word span of this module still reads an operator tensor through
-`MPOTensor.toMPSTensor`, because the Fin-encoded blocking `Kraus.blockTensor` (with
-`MPOTensor.toMPSTensor_blockTensor`, `MPOTensor.toMPSTensor_blockTwo`) is stated on the alphabet
-`Fin (d * d)`. The bridge is removed when the blocking moves to `Kraus.block` (step T.2b of
-`docs/tensor_type_unification.md`).
 -/
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
@@ -216,8 +209,7 @@ theorem exists_positive_block_with_injective_fusion
     (hχ : c.HasPositiveLengthChiTracePowerForm Fam.chi)
     (hLI : c.LengthIndependent) :
     ∃ L : ℕ, 0 < L ∧
-      MPSTensor.WordTupleSpanTop
-        (fun γ ↦ (blockTensor (Fam.tensor γ) L).toMPSTensor) 1 ∧
+      MPSTensor.WordTupleSpanTop (fun γ ↦ blockTensor (Fam.tensor γ) L) 1 ∧
       (∀ γ, Kraus.IsInjective (blockTensor (Fam.tensor γ) L)) ∧
       ∀ (α β : Fin g) (I J : Fin (Kraus.blockPhysDim p L)),
         (Fam.fusionIsometry α β *
@@ -240,25 +232,11 @@ theorem exists_positive_block_with_injective_fusion
           (Fam.fusionIsometry α β)ᴴ *
             Fam.blockedUnweightedDirectSumLetter L α β I J *
             Fam.fusionIsometry α β) := by
-  obtain ⟨L, hL, hSpan⟩ :=
-    (hBNT.reindexPhysical finProdFinEquiv.symm).exists_blocked_wordTupleSpanTop_one
-      (B := fun γ ↦ (Fam.tensor γ).toMPSTensor)
-  have hReindexed :=
-    (MPSTensor.wordTupleSpanTop_reindexPhysical_equiv
-      (blockedDoubledIndexEquiv p L)
-      (fun γ ↦ Kraus.blockTensor (Fam.tensor γ).toMPSTensor L) 1).2 hSpan
-  have hFamily :
-      (fun γ ↦ (blockTensor (Fam.tensor γ) L).toMPSTensor) =
-        fun γ ↦ Kraus.reindexPhysical (blockedDoubledIndexEquiv p L)
-          (Kraus.blockTensor (Fam.tensor γ).toMPSTensor L) := by
-    funext γ
-    exact toMPSTensor_blockTensor (Fam.tensor γ)
-  have hSpanBlocked : MPSTensor.WordTupleSpanTop
-      (fun γ ↦ (blockTensor (Fam.tensor γ) L).toMPSTensor) 1 := by
-    rw [hFamily]
-    exact hReindexed
-  refine ⟨L, hL, hSpanBlocked,
-    fun γ ↦ (isInjective_toMPSTensor_iff _).1 (hSpanBlocked.isInjective_one γ), ?_⟩
+  obtain ⟨L, hL, hSpanPair⟩ := hBNT.exists_blocked_wordTupleSpanTop_one
+  have hSpanBlocked : MPSTensor.WordTupleSpanTop (fun γ ↦ blockTensor (Fam.tensor γ) L) 1 :=
+    (MPSTensor.wordTupleSpanTop_reindexPhysical_equiv (blockedPairIndexEquiv p L) _ 1).2
+      hSpanPair
+  refine ⟨L, hL, hSpanBlocked, fun γ ↦ hSpanBlocked.isInjective_one γ, ?_⟩
   intro α β I J
   exact ⟨Fam.blocked_fusion_of_lengthIndependent c hχ hLI hL α β I J,
     Fam.fusionIsometry_mul_blocked_mulTensor_of_lengthIndependent c hχ hLI hL α β I J,

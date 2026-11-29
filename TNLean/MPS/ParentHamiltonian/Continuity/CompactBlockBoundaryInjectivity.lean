@@ -29,17 +29,19 @@ open scoped Matrix Topology ComplexOrder
 
 namespace MPSTensor
 
-variable {d r : ℕ} {dim : Fin r → ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- Continuous fixed-size block families with positive-length simultaneous spanning at each
 point of a compact set have one positive spanning threshold, valid at every larger length.
 Source: arXiv:1010.3732, Appendix A, lines 2499–2503 and 2575–2578. -/
-theorem exists_uniform_wordTupleSpanTop_of_compact
+theorem exists_uniform_wordTupleSpanTop_of_compact [Finite α]
     {X : Type*} [TopologicalSpace X]
-    (A : X → (j : Fin r) → MPSTensor d (dim j))
+    (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hA : ∀ j, Continuous fun x => A x j) {K : Set X} (hK : IsCompact K)
     (hSpan : ∀ x ∈ K, ∃ L : ℕ, 0 < L ∧ WordTupleSpanTop (A x) L) :
     ∃ L : ℕ, 0 < L ∧ ∀ x ∈ K, ∀ n : ℕ, L ≤ n → WordTupleSpanTop (A x) n := by
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨_, _, N, hN⟩ := hK.exists_uniform_pos_nat_bounds
     (fun (_ : ℝ) N x => ∀ n : ℕ, N + 1 ≤ n → WordTupleSpanTop (A x) n)
     (fun _ h => h)
@@ -54,16 +56,18 @@ theorem exists_uniform_wordTupleSpanTop_of_compact
       exact wordTupleSpanTop_of_ge_of_pos (A y) hy hL (by omega))
   exact ⟨N + 1, Nat.succ_pos N, hN⟩
 
+omit [DecidableEq α] in
 /-- On a compact parameter set, pointwise simultaneous injectivity has one common threshold.
 Source: arXiv:1010.3732, Appendix A, lines 2499–2503 and 2575–2578. -/
 theorem exists_uniform_blockGroundSpaceMapES_injective_of_compact_wordTupleSpanTop
     {X : Type*} [TopologicalSpace X]
-    (A : X → (j : Fin r) → MPSTensor d (dim j))
+    (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hA : ∀ j, Continuous fun x => A x j) {S : Set X} (hS : IsCompact S)
     (hTP : ∀ x ∈ S, ∀ j, ∑ i, (A x j i)ᴴ * A x j i = 1)
     (hSpan : ∀ x ∈ S, ∃ L, WordTupleSpanTop (A x) L) :
     ∃ L : ℕ, ∀ x ∈ S, ∀ n : ℕ, L ≤ n →
       Function.Injective (blockGroundSpaceMapES (A x) n) := by
+  classical
   obtain ⟨L, _, hL⟩ := exists_uniform_wordTupleSpanTop_of_compact A hA hS (by
     intro x hx
     obtain ⟨L, hSpanL⟩ := hSpan x hx
@@ -72,12 +76,13 @@ theorem exists_uniform_blockGroundSpaceMapES_injective_of_compact_wordTupleSpanT
   exact ⟨L, fun x hx n hn =>
     blockGroundSpaceMapES_injective_of_wordTupleSpanTop (A x) (hL x hx n hn)⟩
 
+omit [DecidableEq α] in
 /-- A compact continuous family of inequivalent normalized primitive blocks admits one common
 joint-boundary injectivity threshold. Fixed-point matrices need not vary continuously.
 Source: arXiv:1010.3732, Appendix A, lines 2499–2503 and 2575–2578. -/
 theorem exists_uniform_blockGroundSpaceMapES_injective_of_compact_hasComplementaryFixedPointGap
     {X : Type*} [TopologicalSpace X] [∀ j, NeZero (dim j)]
-    (A : X → (j : Fin r) → MPSTensor d (dim j))
+    (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hA : ∀ j, Continuous fun x => A x j) {S : Set X} (hS : IsCompact S)
     (ρ : X → ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ x ∈ S, ∀ j, Kraus.HasComplementaryFixedPointGap (A x j) (ρ x j))
@@ -86,6 +91,7 @@ theorem exists_uniform_blockGroundSpaceMapES_injective_of_compact_hasComplementa
       ¬ GaugePhaseEquiv (h ▸ A x j) (A x i)) :
     ∃ L : ℕ, ∀ x ∈ S, ∀ n : ℕ, L ≤ n →
       Function.Injective (blockGroundSpaceMapES (A x) n) := by
+  classical
   apply exists_uniform_blockGroundSpaceMapES_injective_of_compact_wordTupleSpanTop
     A hA hS (fun x hx j => (hP x hx j).norm)
   intro x hx

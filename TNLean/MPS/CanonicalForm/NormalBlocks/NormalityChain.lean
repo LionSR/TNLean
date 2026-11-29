@@ -26,12 +26,11 @@ shows that blocking keeps normality.
 
 * `isNormal_of_tp_primitive_irreducible` — TP, primitive transfer map, and
   tensor irreducibility imply normality.
-* `exists_pos_blockTensor_isInjective_of_tp_primitive_irreducible` — the same
+* `exists_pos_block_isInjective_of_tp_primitive_irreducible` — the same
   hypotheses give a positive blocking whose blocked tensor is one-site injective.
-* `isNormal_blockTensor_of_isNormal` — blocking preserves normality.
-* `exists_common_blockTensor_isInjective_of_isNormal` — a finite family of normal
+* `exists_common_block_isInjective_of_isNormal` — a finite family of normal
   tensors admits one positive blocking length at which all of them are injective.
-* `exists_common_blockTensor_isInjective_two_of_isNormal` — the same
+* `exists_common_block_isInjective_two_of_isNormal` — the same
   common-blocking conclusion simultaneously for two finite families.
 
 ## References
@@ -49,11 +48,10 @@ open MPTensor
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 open Filter
-open Kraus (blockPhysDim blockTensor isNBlkInjective_iff_blockTensor_isInjective)
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] {D : ℕ}
 
 /-!
 ## Per-block chain from TP + primitive + irreducible to Kraus.IsNormal
@@ -72,22 +70,7 @@ For a single block that is TP, has a primitive transfer map, and is irreducible
 We state this chain as a single theorem.
 -/
 
-/-- **TP + primitive + irreducible → Kraus.IsNormal** (per-block chain).
-
-For a single MPS tensor that is left-canonical (TP), has a primitive transfer map
-(peripheral eigenvalues = {1}), and is irreducible (no nontrivial invariant
-projection), the tensor is normal (eventually full Kraus rank).
-
-The transfer-map primitivity hypothesis says that the only peripheral eigenvalue
-is `1`.  The conclusion is obtained by the following implications:
-
-* TP + peripheral primitivity + irreducibility give a `Kraus.HasComplementaryFixedPointGap` datum,
-  including a Perron fixed point for the transfer map.
-* Irreducibility upgrades the nonzero positive semidefinite Perron fixed point
-  in that datum to a positive definite, faithful fixed point.
-* The primitive complementary transfer-map gap together with the faithful fixed point gives
-  eventual full Kraus rank, equivalently `Kraus.IsNormal A`. -/
-theorem isNormal_of_tp_primitive_irreducible [NeZero D]
+private theorem isNormal_of_tp_primitive_irreducible_fin {d : ℕ} [NeZero D]
     (A : MPSTensor d D)
     (hTP : ∑ i : Fin d, (A i)ᴴ * A i = 1)
     (hPrim : _root_.IsPrimitive (Kraus.transferMap (ι := Fin d) (n := Fin D) A))
@@ -105,8 +88,35 @@ theorem isNormal_of_tp_primitive_irreducible [NeZero D]
   -- Step 4: Kraus.IsNormal from the primitive complementary gap and a faithful fixed point.
   exact isNormal_of_hasComplementaryFixedPointGap_with_posDef hPrimMPS hPD
 
+/-- **TP + primitive + irreducible → Kraus.IsNormal** (per-block chain).
+
+For a single MPS tensor that is left-canonical (TP), has a primitive transfer map
+(peripheral eigenvalues = {1}), and is irreducible (no nontrivial invariant
+projection), the tensor is normal (eventually full Kraus rank).
+
+The transfer-map primitivity hypothesis says that the only peripheral eigenvalue
+is `1`.  The conclusion is obtained by the following implications:
+
+* TP + peripheral primitivity + irreducibility give a `Kraus.HasComplementaryFixedPointGap` datum,
+  including a Perron fixed point for the transfer map.
+* Irreducibility upgrades the nonzero positive semidefinite Perron fixed point
+  in that datum to a positive definite, faithful fixed point.
+* The primitive complementary transfer-map gap together with the faithful fixed point gives
+  eventual full Kraus rank, equivalently `Kraus.IsNormal A`. -/
+theorem isNormal_of_tp_primitive_irreducible [NeZero D]
+    (A : MPTensor α (Fin D))
+    (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
+    (hPrim : _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin D) A))
+    (hIrr : Kraus.IsIrreducibleFamily A) :
+    Kraus.IsNormal A := by
+  let f : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
+  refine (isNormal_reindexPhysical_equiv f A).1 (isNormal_of_tp_primitive_irreducible_fin _
+    ((Kraus.isTP_reindexPhysical_iff f A).2 hTP)
+    ((isPrimitive_transferMap_reindexPhysical_equiv f A).2 hPrim)
+    ((Kraus.isIrreducibleFamily_reindexPhysical_equiv f A).2 hIrr))
+
 /-- A trace-preserving scalar tensor has a nonzero Kraus matrix. -/
-private theorem exists_nonzero_kraus_of_tp [NeZero D]
+private theorem exists_nonzero_kraus_of_tp_fin {d : ℕ} [NeZero D]
     (A : MPSTensor d D)
     (hTP : ∑ i : Fin d, (A i)ᴴ * A i = 1) :
     ∃ i : Fin d, A i ≠ 0 := by
@@ -128,14 +138,14 @@ private theorem exists_nonzero_kraus_of_tp [NeZero D]
 /-- **TP + primitive + irreducible → injective after positive blocking**.
 
 The blocking length is positive by the definition of normality. -/
-theorem exists_pos_blockTensor_isInjective_of_tp_primitive_irreducible [NeZero D]
-    (A : MPSTensor d D)
-    (hTP : ∑ i : Fin d, (A i)ᴴ * A i = 1)
-    (hPrim : _root_.IsPrimitive (Kraus.transferMap (ι := Fin d) (n := Fin D) A))
+theorem exists_pos_block_isInjective_of_tp_primitive_irreducible [NeZero D]
+    (A : MPTensor α (Fin D))
+    (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
+    (hPrim : _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin D) A))
     (hIrr : Kraus.IsIrreducibleFamily A) :
-    ∃ L : ℕ, 0 < L ∧ Kraus.IsInjective (blockTensor A L) := by
+    ∃ L : ℕ, 0 < L ∧ Kraus.IsInjective (Kraus.block A L) := by
   obtain ⟨L, hLpos, hL⟩ := isNormal_of_tp_primitive_irreducible A hTP hPrim hIrr
-  exact ⟨L, hLpos, (isNBlkInjective_iff_blockTensor_isInjective A L).1 hL⟩
+  exact ⟨L, hLpos, (Kraus.isNBlkInjective_iff_isInjective_block A L).1 hL⟩
 
 /-!
 ## Combined reduction: arbitrary → Kraus.IsNormal (per block, for primitive blocks)
@@ -146,14 +156,8 @@ normal once we know their transfer maps are primitive.
 -/
 
 
-/-- **Left-canonical normal tensor → bounded positive injective length**.
-
-This is the bounded form of the quantum Wielandt bound needed by the canonical-form comparison
-chain: some positive length `L ≤ D ^ 4` has `S_L(A) = M_D`.  The trace-preserving/left-canonical
-hypothesis rules out the scalar zero-physical-letter edge case and supplies a nonzero one-step
-Kraus matrix, which makes the general index bound `(D ^ 2 - krausRank A + 1) * D ^ 2` at most
-`D ^ 4`.  Source: arXiv:1606.00608, Section II, line 332; arXiv:0909.5347, Theorem 1. -/
-theorem exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical [NeZero D]
+private theorem exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical_fin {d : ℕ}
+    [NeZero D]
     (A : MPSTensor d D)
     (hTP : ∑ i : Fin d, (A i)ᴴ * A i = 1)
     (hN : Kraus.IsNormal A) :
@@ -173,7 +177,7 @@ theorem exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical [NeZero
     intro hzero
     have hbot : Kraus.wordSpan A 1 = (⊥ : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) :=
       Submodule.finrank_eq_zero.mp hzero
-    obtain ⟨i₀, hi₀⟩ := exists_nonzero_kraus_of_tp A hTP
+    obtain ⟨i₀, hi₀⟩ := exists_nonzero_kraus_of_tp_fin A hTP
     have hmem : A i₀ ∈ Kraus.wordSpan A 1 := by
       have := Kraus.evalWord_mem_wordSpan A ([i₀] : List (Fin d))
       simpa [Kraus.evalWord] using this
@@ -197,6 +201,25 @@ theorem exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical [NeZero
     simpa [L, iIndex] using (Nat.sInf_mem hNonempty).1
   exact ⟨L, hLpos, hBound, hTop⟩
 
+/-- **Left-canonical normal tensor → bounded positive injective length**.
+
+This is the bounded form of the quantum Wielandt bound needed by the canonical-form comparison
+chain: some positive length `L ≤ D ^ 4` has `S_L(A) = M_D`.  The trace-preserving/left-canonical
+hypothesis rules out the scalar zero-physical-letter edge case and supplies a nonzero one-step
+Kraus matrix, which makes the general index bound `(D ^ 2 - krausRank A + 1) * D ^ 2` at most
+`D ^ 4`.  Source: arXiv:1606.00608, Section II, line 332; arXiv:0909.5347, Theorem 1. -/
+theorem exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical [NeZero D]
+    (A : MPTensor α (Fin D))
+    (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
+    (hN : Kraus.IsNormal A) :
+    ∃ L : ℕ, 0 < L ∧ L ≤ D ^ 4 ∧ Kraus.IsNBlkInjective A L := by
+  let f : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
+  obtain ⟨L, hL, hLle, hInj⟩ :=
+    exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical_fin
+      (Kraus.reindexPhysical f A) ((Kraus.isTP_reindexPhysical_iff f A).2 hTP)
+      ((isNormal_reindexPhysical_equiv f A).2 hN)
+  exact ⟨L, hL, hLle, (isNBlkInjective_reindexPhysical_equiv f A L).1 hInj⟩
+
 /-- **Left-canonical normal tensor is block injective at length $D^4$.**
 
 The bounded Wielandt theorem above produces an injective length at most
@@ -206,8 +229,8 @@ $D$.
 
 Source: arXiv:1606.00608, line 332. -/
 theorem isNBlkInjective_pow_four_of_isNormal_leftCanonical [NeZero D]
-    (A : MPSTensor d D)
-    (hTP : ∑ i : Fin d, (A i)ᴴ * A i = 1)
+    (A : MPTensor α (Fin D))
+    (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
     (hN : Kraus.IsNormal A) :
     Kraus.IsNBlkInjective A (D ^ 4) := by
   obtain ⟨L, hLpos, hLle, hL⟩ :=
@@ -215,26 +238,22 @@ theorem isNBlkInjective_pow_four_of_isNormal_leftCanonical [NeZero D]
   exact Kraus.isNBlkInjective_of_le hLpos hL hLle
 
 /-!
-## Kraus.IsNormal is preserved by blocking
+## Injectivity under further blocking
 
-The key observation: if `Kraus.wordSpan A N = ⊤`, then `Kraus.wordSpan A (m * N) = ⊤` for
-all `m ≥ 1` (because `⊤ * Kraus.wordSpan A k ⊇ Kraus.wordSpan A k` via the identity).
-Combined with the containment
-`Kraus.wordSpan A (n * P) ≤ Kraus.wordSpan (blockTensor A P) n`, this gives:
-`Kraus.IsNormal A → Kraus.IsNormal (blockTensor A P)`.
-
-This bypasses the blocked-irreducibility gap entirely for the Kraus.IsNormal conclusion.
+Normality is preserved by blocking (`Kraus.IsNormal.block`); one-site injectivity of a
+blocked tensor persists after further blocking.
 -/
 
+omit [Fintype α] in
 /-- One-site injectivity of a blocked tensor persists after a positive further
 blocking, read back as direct blocking of the original tensor. -/
-theorem blockTensor_isInjective_mul_of_blockTensor_isInjective
-    (A : MPSTensor d D) {N m : ℕ} (hm : 0 < m)
-    (hN : Kraus.IsInjective (blockTensor A N)) :
-    Kraus.IsInjective (blockTensor A (m * N)) :=
-  (isNBlkInjective_iff_blockTensor_isInjective A (m * N)).1
+theorem block_isInjective_mul_of_block_isInjective
+    (A : MPTensor α (Fin D)) {N m : ℕ} (hm : 0 < m)
+    (hN : Kraus.IsInjective (Kraus.block A N)) :
+    Kraus.IsInjective (Kraus.block A (m * N)) :=
+  (Kraus.isNBlkInjective_iff_isInjective_block A (m * N)).1
     (isNBlkInjective_mul_of_isNBlkInjective A hm
-      ((isNBlkInjective_iff_blockTensor_isInjective A N).2 hN))
+      ((Kraus.isNBlkInjective_iff_isInjective_block A N).2 hN))
 
 /-- **Common exact block-injectivity length for a finite normal left-canonical family.**
 
@@ -245,9 +264,9 @@ The proof first uses the bounded positive blocking theorem for each block, and t
 the product of the finitely many individual lengths. Exact block-injectivity persists at
 positive multiples, so this product is a common length for all sectors. -/
 theorem exists_common_isNBlkInjective_of_isNormal_leftCanonical
-    {r d : ℕ} {dim : Fin r → ℕ}
-    (blocks : (k : Fin r) → MPSTensor d (dim k))
-    (hLeft : ∀ k, ∑ i : Fin d, (blocks k i)ᴴ * blocks k i = 1)
+    {r : ℕ} {dim : Fin r → ℕ}
+    (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
+    (hLeft : ∀ k, ∑ i : α, (blocks k i)ᴴ * blocks k i = 1)
     (hNonzero : ∀ k, dim k ≠ 0)
     (hNormal : ∀ k, Kraus.IsNormal (blocks k)) :
     ∃ L : ℕ, 0 < L ∧ ∀ k : Fin r, Kraus.IsNBlkInjective (blocks k) L := by
@@ -271,32 +290,6 @@ theorem exists_common_isNBlkInjective_of_isNormal_leftCanonical
     (blocks k) hmult_pos hL_blk
   simpa [hcommon] using hmul
 
-/-- **Kraus.IsNormal is preserved by blocking.**
-
-If `A` is normal (`∃ N, 0 < N ∧ Kraus.wordSpan A N = ⊤`), then `blockTensor A P`
-is also normal for any `P ≥ 1`. The proof uses:
-1. `Kraus.wordSpan A N = ⊤ → Kraus.wordSpan A (P * N) = ⊤` (word span at multiples);
-2. `Kraus.wordSpan A (n * P) ≤ Kraus.wordSpan (blockTensor A P) n` (blocking containment).
-
-Taking `n = N` in (2) and using (1) with `m = P`: `Kraus.wordSpan A (N * P) = ⊤` and
-`Kraus.wordSpan (blockTensor A P) N ⊇ Kraus.wordSpan A (N * P) = ⊤`. -/
-theorem isNormal_blockTensor_of_isNormal
-    (A : MPSTensor d D) {P : ℕ} (hP : 0 < P) (hN : Kraus.IsNormal A) :
-    Kraus.IsNormal (blockTensor (d := d) (n := Fin D) A P) := by
-  obtain ⟨N, hNpos, hNblk⟩ := hN
-  have hwordN : Kraus.wordSpan A N = ⊤ := hNblk
-  have hwordNP : Kraus.wordSpan A (P * N) = ⊤ :=
-    Kraus.wordSpan_top_of_mul A hwordN P hP
-  -- Kraus.wordSpan A (N * P) ≤ Kraus.wordSpan (blockTensor A P) N
-  have hle : Kraus.wordSpan A (N * P) ≤
-      Kraus.wordSpan (blockTensor (d := d) (n := Fin D) A P) N :=
-    wordSpan_le_wordSpan_blockTensor A P N
-  have hwordNP' : Kraus.wordSpan A (N * P) = ⊤ := by rwa [Nat.mul_comm] at hwordNP
-  rw [hwordNP'] at hle
-  refine ⟨N, hNpos, ?_⟩
-  exact eq_top_iff.mpr hle
-
-
 /-- **Uniform finite-family injective blocking for normal blocks.**
 
 A finite family of normal tensors (eventually block injective in the sense of
@@ -307,12 +300,14 @@ length, since fixed-length injectivity persists at positive multiples.
 
 This is the common blocking of the normal blocks of a canonical form used in
 arXiv:1606.00608, lines 318--344. -/
-theorem exists_common_blockTensor_isInjective_of_isNormal
-    {d r : ℕ} {dim : Fin r → ℕ} {blocks : (k : Fin r) → MPSTensor d (dim k)}
+theorem exists_common_block_isInjective_of_isNormal
+    {α : Type*} [Finite α] {r : ℕ} {dim : Fin r → ℕ}
+        {blocks : (k : Fin r) → MPTensor α (Fin (dim k))}
     (hNormal : ∀ k, Kraus.IsNormal (blocks k)) :
     ∃ L : ℕ, 0 < L ∧
       ∀ k : Fin r,
-        Kraus.IsInjective (blockTensor (d := d) (n := Fin (dim k)) (blocks k) L) := by
+        Kraus.IsInjective (Kraus.block (blocks k) L) := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   choose L hL_pos hL using hNormal
   refine ⟨∏ k : Fin r, L k, Finset.prod_pos fun k _ => hL_pos k, fun k => ?_⟩
@@ -320,33 +315,35 @@ theorem exists_common_blockTensor_isInjective_of_isNormal
     simpa using (Finset.prod_erase_mul (s := Finset.univ) (a := k) (f := L)
       (Finset.mem_univ k)).symm
   rw [hcommon]
-  exact (isNBlkInjective_iff_blockTensor_isInjective (blocks k) _).1
+  exact (Kraus.isNBlkInjective_iff_isInjective_block (blocks k) _).1
     (isNBlkInjective_mul_of_isNBlkInjective (blocks k)
       (Finset.prod_pos fun j _ => hL_pos j) (hL k))
 
+omit [Fintype α] in
 /-- **Two-sided uniform injective blocking for normal block families.**
 
 Given two finite families of normal tensors with the same physical dimension, there is a
 single positive blocking length at which every block on both sides is one-site injective.
 This is the common blocking used for the two canonical forms compared in
 arXiv:1606.00608, Theorem 2.10, lines 318--344 and 1170--1192. -/
-theorem exists_common_blockTensor_isInjective_two_of_isNormal
-    {d rA rB : ℕ}
+theorem exists_common_block_isInjective_two_of_isNormal [Finite α]
+    {rA rB : ℕ}
     {dimA : Fin rA → ℕ} {dimB : Fin rB → ℕ}
-    {blocksA : (j : Fin rA) → MPSTensor d (dimA j)}
-    {blocksB : (k : Fin rB) → MPSTensor d (dimB k)}
+    {blocksA : (j : Fin rA) → MPTensor α (Fin (dimA j))}
+    {blocksB : (k : Fin rB) → MPTensor α (Fin (dimB k))}
     (hA : ∀ j, Kraus.IsNormal (blocksA j))
     (hB : ∀ k, Kraus.IsNormal (blocksB k)) :
     ∃ L : ℕ, 0 < L ∧
       (∀ j : Fin rA,
-        Kraus.IsInjective (blockTensor (d := d) (n := Fin (dimA j)) (blocksA j) L)) ∧
+        Kraus.IsInjective (Kraus.block (blocksA j) L)) ∧
       (∀ k : Fin rB,
-        Kraus.IsInjective (blockTensor (d := d) (n := Fin (dimB k)) (blocksB k) L)) := by
-  obtain ⟨LA, hLA_pos, hLA⟩ := exists_common_blockTensor_isInjective_of_isNormal hA
-  obtain ⟨LB, hLB_pos, hLB⟩ := exists_common_blockTensor_isInjective_of_isNormal hB
+        Kraus.IsInjective (Kraus.block (blocksB k) L)) := by
+  have : Fintype α := Fintype.ofFinite α
+  obtain ⟨LA, hLA_pos, hLA⟩ := exists_common_block_isInjective_of_isNormal hA
+  obtain ⟨LB, hLB_pos, hLB⟩ := exists_common_block_isInjective_of_isNormal hB
   refine ⟨LB * LA, Nat.mul_pos hLB_pos hLA_pos, fun j => ?_, fun k => ?_⟩
-  · exact blockTensor_isInjective_mul_of_blockTensor_isInjective (blocksA j) hLB_pos (hLA j)
+  · exact block_isInjective_mul_of_block_isInjective (blocksA j) hLB_pos (hLA j)
   · rw [Nat.mul_comm]
-    exact blockTensor_isInjective_mul_of_blockTensor_isInjective (blocksB k) hLA_pos (hLB k)
+    exact block_isInjective_mul_of_block_isInjective (blocksB k) hLA_pos (hLB k)
 
 end MPSTensor

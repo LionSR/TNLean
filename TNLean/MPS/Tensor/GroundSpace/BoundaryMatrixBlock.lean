@@ -25,7 +25,7 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- **Block-injective boundary-matrix commutation.**
 
@@ -43,23 +43,25 @@ The length-\(L_0\) head span exhausts the full matrix algebra, promoting the equ
 to all matrices \(M_1\), and the block annihilation lemma cancels the length-`K`
 complement.
 Thus the displayed identity implies the commutation relation \(XA^j=A^jX\). -/
-theorem boundary_matrix_commutes_of_isNBlkInjective_of_block_matEq
-    {A : MPSTensor d D} {L₀ K : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
+theorem boundary_matrix_commutes_of_isNBlkInjective_of_block_matEq [Finite α]
+    {A : MPTensor α (Fin D)} {L₀ K : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     {X : Matrix (Fin D) (Fin D) ℂ}
-    (Y : (Fin K → Fin d) → Matrix (Fin D) (Fin D) ℂ)
-    (hMatEq : ∀ (σ_tail : Fin L₀ → Fin d) (σ_comp : Fin K → Fin d),
+    (Y : (Fin K → α) → Matrix (Fin D) (Fin D) ℂ)
+    (hMatEq : ∀ (σ_tail : Fin L₀ → α) (σ_comp : Fin K → α),
       X * Kraus.evalWord A (List.ofFn σ_tail) * Kraus.evalWord A (List.ofFn σ_comp)
         = Kraus.evalWord A (List.ofFn σ_tail) * Y σ_comp) :
-    ∀ j : Fin d, X * A j = A j * X := by
+    ∀ j : α, X * A j = A j * X := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   -- Step 1: span the length-\(L_0\) head to promote the equation to all matrices \(M_1\).
-  have hStep1 : ∀ (M₁ : Matrix (Fin D) (Fin D) ℂ) (σ_comp : Fin K → Fin d),
+  have hStep1 : ∀ (M₁ : Matrix (Fin D) (Fin D) ℂ) (σ_comp : Fin K → α),
       X * M₁ * Kraus.evalWord A (List.ofFn σ_comp) = M₁ * Y σ_comp := by
     intro M₁ σ_comp
     have hfg : (LinearMap.mulLeft ℂ X).comp
         (LinearMap.mulRight ℂ (Kraus.evalWord A (List.ofFn σ_comp)))
         = LinearMap.mulRight ℂ (Y σ_comp) := by
       apply LinearMap.ext_on_range
-        (v := fun σ : Fin L₀ → Fin d => Kraus.evalWord A (List.ofFn σ))
+        (v := fun σ : Fin L₀ → α => Kraus.evalWord A (List.ofFn σ))
       · simpa [Kraus.wordSpan] using (show Kraus.wordSpan A L₀ = ⊤ from hInj)
       · intro σ_tail
         simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply,
@@ -72,7 +74,7 @@ theorem boundary_matrix_commutes_of_isNBlkInjective_of_block_matEq
     rw [← Matrix.mul_assoc] at hcong
     exact hcong
   -- Step 2: take \(M_1 = 1\) to identify \(Y_{\sigma} = X \cdot A^{\sigma}\) on the complement.
-  have hY : ∀ σ_comp : Fin K → Fin d,
+  have hY : ∀ σ_comp : Fin K → α,
       Y σ_comp = X * Kraus.evalWord A (List.ofFn σ_comp) := by
     intro σ_comp
     have h := hStep1 1 σ_comp
@@ -80,7 +82,7 @@ theorem boundary_matrix_commutes_of_isNBlkInjective_of_block_matEq
     exact h.symm
   -- Step 3: the commutator annihilates every length-`K` complement word.
   intro j
-  have hB : ∀ σ_comp : Fin K → Fin d,
+  have hB : ∀ σ_comp : Fin K → α,
       (X * A j - A j * X) * Kraus.evalWord A (List.ofFn σ_comp) = 0 := by
     intro σ_comp
     have h1 := hStep1 (A j) σ_comp
@@ -132,18 +134,20 @@ one-sided equation then yields
 This is the comparison of the two boundary-crossing restrictions after the
 one-site commutation relation has been obtained; see
 `docs/paper-gaps/cpgsv21_normal_range_reduction.tex`. -/
-theorem boundary_restrictions_eq_of_commutes_and_one_sided
-    {A : MPSTensor d D} {L₀ m : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
+theorem boundary_restrictions_eq_of_commutes_and_one_sided [Finite α]
+    {A : MPTensor α (Fin D)} {L₀ m : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     {X : Matrix (Fin D) (Fin D) ℂ}
-    (W V : Fin d → Matrix (Fin D) (Fin D) ℂ) (μ : Fin m → Fin d)
-    (hComm : ∀ j : Fin d, X * A j = A j * X)
-    (hWrap : ∀ η j : Fin d,
+    (W V : α → Matrix (Fin D) (Fin D) ℂ) (μ : Fin m → α)
+    (hComm : ∀ j : α, X * A j = A j * X)
+    (hWrap : ∀ η j : α,
       W η * A j = Kraus.evalWord A (List.ofFn μ) * A j * X)
-    (hMirror : ∀ η j : Fin d,
+    (hMirror : ∀ η j : α,
       X * A j * Kraus.evalWord A (List.ofFn μ) = A j * V η) :
-    ∀ η j : Fin d, W η * A j = V η * A j := by
+    ∀ η j : α, W η * A j = V η * A j := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   -- Single-site commutation extends to commutation with every word.
-  have hCommWord : ∀ w : List (Fin d),
+  have hCommWord : ∀ w : List α,
       X * Kraus.evalWord A w = Kraus.evalWord A w * X := by
     intro w
     induction w with

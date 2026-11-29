@@ -35,7 +35,7 @@ namespace MPSTensor
 
 section SectorMatch
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] {D : ℕ}
 
 /-- Common `Ω_u` right inverses for the sector blocks.
 
@@ -45,16 +45,16 @@ common positive word length, every sector block has a right inverse for the
 linear span of its length-`L` word products. -/
 lemma exists_common_sectorDecompositionMaps_of_isNormal_leftCanonical
     {m : ℕ} {dim : Fin m → ℕ}
-    (blocks : (k : Fin m) → MPSTensor d (dim k))
+    (blocks : (k : Fin m) → MPTensor α (Fin (dim k)))
     (hBlocks_lc :
-      ∀ k, ∑ i : Fin d, (blocks k i)ᴴ * blocks k i = 1)
+      ∀ k, ∑ i : α, (blocks k i)ᴴ * blocks k i = 1)
     (hNondeg : ∀ k, dim k ≠ 0)
     (hNormal : ∀ k, Kraus.IsNormal (blocks k)) :
     ∃ L : ℕ, 0 < L ∧
       ∃ Ω : (k : Fin m) →
-          Matrix (Fin (dim k)) (Fin (dim k)) ℂ →ₗ[ℂ] ((Fin L → Fin d) → ℂ),
+          Matrix (Fin (dim k)) (Fin (dim k)) ℂ →ₗ[ℂ] ((Fin L → α) → ℂ),
         ∀ (k : Fin m) (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-          ∑ σ : Fin L → Fin d,
+          ∑ σ : Fin L → α,
             (Ω k X σ) • Kraus.evalWord (blocks k) (List.ofFn σ) = X := by
   obtain ⟨L, hL_pos, hL⟩ :=
     exists_common_isNBlkInjective_of_isNormal_leftCanonical
@@ -68,8 +68,8 @@ lemma exists_common_sectorDecompositionMaps_of_isNormal_leftCanonical
 This is equation `eq:blockedABprop` in ambient form, hence the input to
 `eq:BCmprop`, in arXiv:1708.00029, Appendix A, lines 985--1024. -/
 lemma exists_ambient_corner_gauge_of_gaugePhase
-    {e nA nB : ℕ} [NeZero nA]
-    (CA : MPSTensor e nA) (CB : MPSTensor e nB)
+    {β : Type*} [Fintype β] {nA nB : ℕ} [NeZero nA]
+    (CA : MPTensor β (Fin nA)) (CB : MPTensor β (Fin nB))
     (hdim : nA = nB)
     (P Q : MatrixAlg D)
     (φP : MatrixAlg nA ≃ₗ[ℂ] cornerSubmodule P)
@@ -84,19 +84,19 @@ lemma exists_ambient_corner_gauge_of_gaugePhase
     (hCA_lc : IsLeftCanonical CA) (hCB_lc : IsLeftCanonical CB)
     (hCA_normal : Kraus.IsNormal CA)
     (hMatch : GaugePhaseEquiv
-      (cast (congr_arg (MPSTensor e) hdim) CA) CB) :
+      (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) hdim) CA) CB) :
     ∃ (U : MatrixAlg D) (c : ℂ),
       U = P * U * Q ∧
       Uᴴ * U = Q ∧
       U * Uᴴ = P ∧
       ‖c‖ = 1 ∧
-      ∀ i : Fin e, (φP (CA i)).1 =
+      ∀ i : β, (φP (CA i)).1 =
         c • (U * (φQ (CB i)).1 * Uᴴ) := by
   classical
   subst nB
   simp only [cast_eq] at hMatch
   obtain ⟨X, z, hz, hCB⟩ := hMatch
-  let CB' : MPSTensor e nA := fun i => z⁻¹ • CB i
+  let CB' : MPTensor β (Fin nA) := fun i => z⁻¹ • CB i
   have hGauge : GaugeEquiv CA CB' := by
     refine ⟨X, fun i => ?_⟩
     simp only [CB', hCB i, smul_smul, inv_mul_cancel₀ hz, one_smul]
@@ -180,13 +180,13 @@ lemma exists_ambient_corner_gauge_of_gaugePhase
   have hW_star_W : (W : MatrixAlg nA)ᴴ * (W : MatrixAlg nA) = 1 := by
     simpa only [Matrix.star_eq_conjTranspose] using
       Matrix.UnitaryGroup.star_mul_self W
-  have hgCB (i : Fin e) : g (CB i) = c₀ • CA i := by
+  have hgCB (i : β) : g (CB i) = c₀ • CA i := by
     simp only [g, hW i, Matrix.unitaryReindexLinearEquiv_apply, Equiv.refl_symm,
       Matrix.reindex_refl_refl, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc,
       hW_star_W, Matrix.mul_one]
     rw [Matrix.star_eq_conjTranspose, ← Matrix.mul_assoc,
       hW_star_W, Matrix.one_mul]
-  have htransport (i : Fin e) :
+  have htransport (i : β) :
       c₀ • (φP (CA i)).1 = U * (φQ (CB i)).1 * Uᴴ := by
     calc
       c₀ • (φP (CA i)).1 = (φP (c₀ • CA i)).1 := by
@@ -201,42 +201,46 @@ lemma exists_ambient_corner_gauge_of_gaugePhase
   · intro i
     rw [← htransport i, smul_smul, inv_mul_cancel₀ hc₀_ne, one_smul]
 
+omit [Fintype α] in
 /-- A cyclic corner product is supported on the right by its final corner.
 
 This is the support identity used in the concatenation in arXiv:1708.00029,
 Appendix A, lines 1041--1056. -/
-lemma cornerProd_mul_finalCorner
+lemma cornerProd_mul_finalCorner [Finite α]
     {m : ℕ} [NeZero m]
-    (Q : Fin m → MatrixAlg D) (B : MPSTensor d D)
+    (Q : Fin m → MatrixAlg D) (B : MPTensor α (Fin D))
     (hQ : ∀ v, IsOrthogonalProjection (Q v))
-    (hQ_shift : ∀ (v : Fin m) (i : Fin d), Q v * B i = B i * Q (v + 1))
-    (v : Fin m) (w : List (Fin d)) :
+    (hQ_shift : ∀ (v : Fin m) (i : α), Q v * B i = B i * Q (v + 1))
+    (v : Fin m) (w : List α) :
     cornerProd Q B v w * Q (v + w.length • (1 : Fin m)) =
       cornerProd Q B v w := by
+  have : Fintype α := Fintype.ofFinite α
   rw [cornerProd_eq_conj_evalWord Q B hQ hQ_shift]
   simp only [Matrix.mul_assoc, (hQ (v + w.length • (1 : Fin m))).2]
 
+omit [Fintype α] in
 /-- Repeated ambient blocked-sector equations concatenate through the corner
 partial isometries.
 
 This is the cancellation of adjacent \(U_v^\dagger U_v=Q_v\) factors in
 arXiv:1708.00029, Appendix A, lines 1041--1056. -/
-lemma cornerProd_blockMatch_partial_isometry_pow
+lemma cornerProd_blockMatch_partial_isometry_pow [Finite α]
     {m : ℕ} [NeZero m]
-    (P Q : Fin m → MatrixAlg D) (A B : MPSTensor d D)
+    (P Q : Fin m → MatrixAlg D) (A B : MPTensor α (Fin D))
     (q : Fin m) (U : Fin m → MatrixAlg D) (c : Fin m → ℂ)
     (hP : ∀ u, IsOrthogonalProjection (P u))
     (hQ : ∀ v, IsOrthogonalProjection (Q v))
-    (hQ_shift : ∀ (v : Fin m) (i : Fin d), Q v * B i = B i * Q (v + 1))
+    (hQ_shift : ∀ (v : Fin m) (i : α), Q v * B i = B i * Q (v + 1))
     (hU_star_U : ∀ u, (U u)ᴴ * U u = Q (u + q))
-    (hBC : ∀ (u : Fin m) (w : List (Fin d)), w.length = m →
+    (hBC : ∀ (u : Fin m) (w : List α), w.length = m →
       cornerProd P A u w =
         c u • (U u * cornerProd Q B (u + q) w * (U u)ᴴ))
     (u : Fin m) (k : ℕ) :
-    ∀ W : List (Fin d), W.length = (k + 1) * m →
+    ∀ W : List α, W.length = (k + 1) * m →
       cornerProd P A u W =
         (c u) ^ (k + 1) •
           (U u * cornerProd Q B (u + q) W * (U u)ᴴ) := by
+  have : Fintype α := Fintype.ofFinite α
   induction k with
   | zero =>
       intro W hW
@@ -335,7 +339,7 @@ This module separates full-cycle corner products by matrix units and tensor
 trace pairings.
 -/
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] {D : ℕ}
 
 /-- Matrix units separate a cyclic product into its individual matrix
 coefficients.

@@ -142,7 +142,7 @@ private theorem localExtension_isSymmetricProjection {d R L : ℕ}
       (Matrix.isPositive_toEuclideanLin_iff.mp hh.isPositive)) i))).isSymmetric⟩
   let T := Matrix.toEuclideanLin ((translationInvariant L h).term i)
   ext v σ
-  let e := cyclicActiveBlockConfigEquiv d R hRL i
+  let e := cyclicActiveBlockConfigEquiv (α := Fin d) R hRL i
   let w : EuclideanSpace ℂ (Cfg d R) :=
     WithLp.toLp 2 fun ω => v (e.symm (ω, (e σ).2))
   have hfiber : (WithLp.toLp 2 fun ω =>
@@ -511,7 +511,7 @@ def mixedEndpointActiveWindowFiber
     (v : mixedEndpointActiveSpace D₀ D₁ N) :
     EuclideanSpace ℂ (Cfg ((D₀ + D₁) * (D₀ + D₁)) 2) :=
   WithLp.toLp 2 fun ω => mixedEndpointActiveLinearIsometry D₀ D₁ N v
-    ((cyclicActiveBlockConfigEquiv _ 2 (by omega) i.1).symm (ω, s))
+    ((cyclicActiveBlockConfigEquiv 2 (by omega) i.1).symm (ω, s))
 
 /-- The compressed local kernel consists precisely of vectors whose
 original physical two-site spectator fibers lie in the actual extended
@@ -529,7 +529,7 @@ theorem mem_ker_mixedEndpointActiveLocalInteraction_iff_fibers
       (mixedEndpointActiveLinearIsometry D₀ D₁ N v) = 0 ↔ _
   simp_rw [← mem_ker_insertedParentInteraction_iff,
     ← toEuclideanLin_mixedEndpointParentInteraction A₀ A₁ 0]
-  let e := cyclicActiveBlockConfigEquiv ((D₀ + D₁) * (D₀ + D₁)) 2 (by omega) i.1
+  let e := cyclicActiveBlockConfigEquiv (α := Fin ((D₀ + D₁) * (D₀ + D₁))) 2 (by omega) i.1
   constructor
   · intro hv s
     apply PiLp.ext

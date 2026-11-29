@@ -805,7 +805,7 @@ theorem starProjection_map_groundSpace_stateTensor {n : ℕ} (hn : 0 < n) :
     refine LinearMap.ext fun v ↦ Submodule.starProjection_eq_self_iff.mpr ?_
     rw [MPSTensor.mem_map_groundSpace_iff]
     change (weakHopfRepresentation r).rep (m + 1) 1 *ᵥ
-      (WithLp.linearEquiv 2 ℂ (MPSTensor.NSiteSpace (r * r) (m + 1))) v ∈ _
+      (WithLp.linearEquiv 2 ℂ (MPSTensor.NSiteSpace (Fin (r * r)) (m + 1))) v ∈ _
     rw [rep_one_eq_sum, Matrix.sum_mulVec]
     refine Submodule.sum_mem _ fun p _ ↦ ?_
     rw [Matrix.smul_mulVec, Matrix.vecMulVec_mulVec, op_smul_eq_smul]
@@ -851,6 +851,7 @@ ambient complement \(I-E_n(P_n)\). -/
 theorem toMatrix'_parentInteraction_stateTensor_ne_zero (hr : 2 ≤ r) {n : ℕ} (hn : 2 ≤ n) :
     LinearMap.toMatrix' (MPSTensor.parentInteraction (stateTensor r) n) ≠ 0 := by
   refine MPSTensor.toMatrix'_parentInteraction_ne_zero _ n ?_
+  simp only [Fintype.card_fin]
   have h1 : r < r * r := by nlinarith
   exact lt_of_lt_of_le (Nat.pow_lt_pow_left h1 two_ne_zero)
     (Nat.pow_le_pow_right (Nat.mul_pos (by omega) (by omega)) hn)

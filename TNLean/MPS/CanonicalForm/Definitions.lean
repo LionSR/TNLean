@@ -209,7 +209,7 @@ end MPTensor
 
 namespace MPSTensor
 
-variable {d D : ℕ} {A : MPSTensor d D}
+variable {D : ℕ} {α : Type*} [Fintype α] {A : MPTensor α (Fin D)}
 
 /-- Every tensor of bond dimension one is irreducible: the only orthogonal
 projections on its one-dimensional bond space are zero and the identity. -/
@@ -295,9 +295,9 @@ family as their retained weighted direct sum.
 Source: arXiv:1606.00608, eq. `II_CF1`, lines 237--244. -/
 theorem _root_.MPTensor.CPSVCanonicalFormData.sameMPV₂Pos_toTensorFromBlocks
     (data : CPSVCanonicalFormData A) :
-    SameMPV₂Pos A (toTensorFromBlocks (α := Fin d) data.weights data.blocks) :=
+    SameMPV₂Pos A (toTensorFromBlocks data.weights data.blocks) :=
   sameMPV₂Pos_of_coisometry_reconstruction A
-    (toTensorFromBlocks (α := Fin d) data.weights data.blocks)
+    (toTensorFromBlocks data.weights data.blocks)
     data.ambient_coisometry data.coisometric data.reconstruct
 
 /-- The closed-chain coefficients of a CPSV canonical-form tensor are the
@@ -305,7 +305,7 @@ sum of the block coefficients weighted by the corresponding powers.
 
 Source: arXiv:1606.00608, eq. `II_Psi_k`, lines 259--263. -/
 theorem _root_.MPTensor.CPSVCanonicalFormData.mpv_eq_sum_weight_pow (data : CPSVCanonicalFormData A)
-    {N : ℕ} (hN : 0 < N) (σ : Fin N → Fin d) :
+    {N : ℕ} (hN : 0 < N) (σ : Fin N → α) :
     mpv A σ =
       ∑ k : Fin data.r, data.weights k ^ N * mpv (data.blocks k) σ := by
   rw [data.sameMPV₂Pos_toTensorFromBlocks N hN σ]

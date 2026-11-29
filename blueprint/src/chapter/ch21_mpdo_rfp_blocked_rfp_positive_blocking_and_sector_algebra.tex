@@ -53,12 +53,11 @@ physical indices, as in
     \cite[lines~962--967]{Cirac2016MPDO_arXiv}.
 \end{definition}
 
-\begin{lemma}[Doubled-index form of MPO blocking]
+\begin{lemma}[Pair-alphabet form of MPO blocking]
     \label{thm:mpdo_blocking_doubled_index}
-    \lean{MPOTensor.blockedDoubledIndexEquiv}
-    \lean{MPOTensor.decodeBlock_blockedDoubledIndexEquiv}
-    \lean{MPOTensor.toMPSTensor_blockTensor}
-    \lean{MPOTensor.isInjective_toMPSTensor_blockTensor_iff}
+    \lean{MPOTensor.blockedPairIndexEquiv}
+    \lean{MPOTensor.blockTensor_eq_reindexPhysical_block}
+    \lean{MPOTensor.isInjective_blockTensor_iff}
     \leanok
     \uses{def:mpdo_physical_blocking,def:blocked_tensor}
     For every integer $L\geq0$, pairing the ket and bra letters site by site
@@ -67,12 +66,12 @@ physical indices, as in
         \operatorname{Fin}(d^L)\times\operatorname{Fin}(d^L)
          & \simeq
         \bigl(\operatorname{Fin}(d)\times\operatorname{Fin}(d)\bigr)
-        ^{\operatorname{Fin}(L)}
-        \simeq \operatorname{Fin}((d^2)^L).
+        ^{\operatorname{Fin}(L)}.
     \end{align}
-    Under this identification, the doubled-index MPS tensor of $M^{[L]}$
-    is the physical reindexing of the $L$-blocked doubled-index MPS tensor
-    of $M$. In particular, one is injective if and only if the other is.
+    Under this identification, $M^{[L]}$ is the physical reindexing of the
+    $L$-blocking of $M$, viewed as a tensor on the pair alphabet
+    $\operatorname{Fin}(d)\times\operatorname{Fin}(d)$. In particular, one
+    is injective if and only if the other is.
 \end{lemma}
 
 \begin{proof}\leanok

@@ -577,9 +577,11 @@ basis-block MPV states.
 
 This is the state-vector lift of the pointwise expansion above, used in
 arXiv:1606.00608, Appendix MPV proof, lines 1182--1188. -/
-lemma mpvState_toTensor_eq_sum_coeff [Fintype α] (P : SectorDecomposition α)
+lemma mpvState_toTensor_eq_sum_coeff [Finite α] (P : SectorDecomposition α)
     (N : ℕ) :
-    mpvState P.toTensor N = ∑ j : Fin P.basisCount, P.coeff N j • mpvState (P.basis j) N := by
+    mpvState P.toTensor N =
+      ∑ j : Fin P.basisCount, P.coeff N j • mpvState (P.basis j) N := by
+  have : Fintype α := Fintype.ofFinite α
   refine mpvState_eq_sum_of_decomp P.toTensor P.basis
     (N := N) (fun j => P.coeff N j) ?_
   intro σ

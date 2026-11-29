@@ -640,12 +640,6 @@ theorem exists_isometricDeformationBlocks_unitary_covariance_of_isOnSiteSymmetri
   exact ⟨X, hX, fun γ =>
     blockPhysicalMatrix_isometricDeformationBlocks_covariance A (U g) X (hU g) hX hCov γ⟩
 
-/-- The \(L\)-fold on-site power of a rescaled matrix is the rescaled power. -/
-private theorem onSiteTensorPow_smul (L : ℕ) (a : ℂ) (u : Matrix (Fin d) (Fin d) ℂ) :
-    onSiteTensorPow L (a • u) = a ^ L • onSiteTensorPow L u := by
-  ext σ τ
-  simp [onSiteTensorPow_apply, Finset.prod_mul_distrib, Finset.prod_const]
-
 /-- A symmetry up to a phase of a block-diagonal tensor whose blocks jointly span at one
 site preserves every local MPS space of the tensor.
 Source: arXiv:1010.3732, lines 672--676, for several normal blocks. -/
@@ -657,7 +651,7 @@ theorem map_groundSpace_toTensorFromBlocks_invariant_of_isOnSiteSymmetricUpToPha
     (g : G) (L : ℕ) :
     (((groundSpace (toTensorFromBlocks (fun _ : Fin r => (1 : ℂ)) A) L).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap)).map
-      (Matrix.toEuclideanLin (onSiteTensorPow L (U g))) =
+      (Matrix.toEuclideanLin (blockKron L (U g))) =
         ((groundSpace (toTensorFromBlocks (fun _ : Fin r => (1 : ℂ)) A) L).map (WithLp.linearEquiv 2
             ℂ _).symm.toLinearMap) := by
   obtain ⟨c, hc, hTr⟩ :=
@@ -667,7 +661,7 @@ theorem map_groundSpace_toTensorFromBlocks_invariant_of_isOnSiteSymmetricUpToPha
     (star c • U g) (isUnit_of_mem_unitaryGroup hu') hTr'
   have hUg : U g = c • (star c • U g) := (smul_star_smul_of_norm_eq_one hc _).symm
   have hc0 : c ^ L ≠ 0 := pow_ne_zero _ (by rintro rfl; simp at hc)
-  rw [hUg, onSiteTensorPow_smul, map_smul, Submodule.map_smul _ _ _ hc0]
+  rw [hUg, blockKron_smul, map_smul, Submodule.map_smul _ _ _ hc0]
   have hblock : ∀ k, ((groundSpace (rotatePhysical (star c • U g) (A (σ k))) L).map
       (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
       ((groundSpace (A k) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
@@ -705,7 +699,7 @@ theorem toMatrix'_parentInteraction_isometricDeformation_commute_of_isOnSiteSymm
     (g : G) (γ : unitInterval) :
     Commute (LinearMap.toMatrix' (parentInteraction
       (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) 2))
-      (onSiteTensorPow 2 (U g)) :=
+      (blockKron 2 (U g)) :=
   toMatrix'_parentInteraction_isometricDeformation_commute A (U g) (hU g)
     (commute_leftPolarPhysicalFactor_of_isOnSiteSymmetricUpToPhase
       A hA hTP U hU hSymm g)
@@ -723,7 +717,7 @@ theorem isometricDeformationInteraction_commute_of_isOnSiteSymmetricUpToPhase
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hSymm : IsOnSiteSymmetricUpToPhase (toTensorFromBlocks (fun _ : Fin r => (1 : ℂ)) A) U)
     (g : G) (γ : unitInterval) :
-    Commute (isometricDeformationInteraction A γ) (onSiteTensorPow 2 (U g)) :=
+    Commute (isometricDeformationInteraction A γ) (blockKron 2 (U g)) :=
   isometricDeformationInteraction_commute A (U g) (hU g)
     (commute_leftPolarPhysicalFactor_of_isOnSiteSymmetricUpToPhase
       A hA hTP U hU hSymm g)
@@ -745,11 +739,11 @@ theorem
     haveI : NeZero N := ⟨by omega⟩;
     Commute (parentRingInteraction
         (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) 2 N).hamiltonian
-      (onSiteTensorPow N (U g)) := by
+      (blockKron N (U g)) := by
   have : NeZero N := ⟨by omega⟩
   rw [ManyBody.Interaction.hamiltonian_translationInvariant_of_le _ hN]
   exact Commute.sum_left _ _ _ fun i _ ↦
-    placeAlong_ringWindow_commute_onSiteTensorPow (U g) 2 hN i _
+    placeAlong_ringWindow_commute_blockKron (U g) 2 hN i _
       (toMatrix'_parentInteraction_isometricDeformation_commute_of_isOnSiteSymmetricUpToPhase
         A hA hTP U hU hSymm g γ)
 
@@ -767,8 +761,8 @@ theorem
     (g : G) (γ : unitInterval) (N : ℕ) :
     Commute (parentChainInteraction
       (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) 2 N).hamiltonian
-      (onSiteTensorPow N (U g)) :=
-  hamiltonian_chainTranslates_commute_onSiteTensorPow _ (U g) N
+      (blockKron N (U g)) :=
+  hamiltonian_chainTranslates_commute_blockKron _ (U g) N
     (toMatrix'_parentInteraction_isometricDeformation_commute_of_isOnSiteSymmetricUpToPhase
       A hA hTP U hU hSymm g γ)
 
@@ -786,9 +780,9 @@ theorem isometricDeformation_hamiltonian_translationInvariant_commute_of_isOnSit
     haveI : NeZero N := ⟨by omega⟩;
     Commute (ManyBody.Interaction.translationInvariant N
         (isometricDeformationInteraction A γ)).hamiltonian
-      (onSiteTensorPow N (U g)) :=
+      (blockKron N (U g)) :=
   haveI : NeZero N := ⟨by omega⟩
-  hamiltonian_translationInvariant_commute_onSiteTensorPow (U g) _
+  hamiltonian_translationInvariant_commute_blockKron (U g) _
     (isometricDeformationInteraction_commute_of_isOnSiteSymmetricUpToPhase
       A hA hTP U hU hSymm g γ)
 
@@ -805,8 +799,8 @@ theorem isometricDeformation_hamiltonian_chainTranslates_commute_of_isOnSiteSymm
     (g : G) (γ : unitInterval) (N : ℕ) :
     Commute (ManyBody.Interaction.chainTranslates 2 N
         (isometricDeformationInteraction A γ)).hamiltonian
-      (onSiteTensorPow N (U g)) :=
-  hamiltonian_chainTranslates_commute_onSiteTensorPow _ (U g) N
+      (blockKron N (U g)) :=
+  hamiltonian_chainTranslates_commute_blockKron _ (U g) N
     (isometricDeformationInteraction_commute_of_isOnSiteSymmetricUpToPhase
       A hA hTP U hU hSymm g γ)
 

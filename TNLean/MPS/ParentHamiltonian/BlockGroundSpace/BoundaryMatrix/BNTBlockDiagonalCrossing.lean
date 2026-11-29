@@ -43,7 +43,7 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α]
 
 /-- A local word at a boundary-crossing interval is the segment before the
 cut followed by the segment after the cut. -/
@@ -56,21 +56,24 @@ theorem ofFn_eq_boundary_crossing_tail_append_head {α : Type*} {L N : ℕ}
   rw [List.ofFn_congr (show L = (N - i.val) + (i.val + L - N) by omega), List.ofFn_add]
   rfl
 
+omit [DecidableEq α] [Fintype α] in
 /-- A site at cyclic offset \(o<L\) from \(i\) carries the window letter \(\sigma_o\). -/
 private theorem cyclicCfg_apply_of_offset {N L : ℕ} (hN : 0 < N) (i k : Fin N)
-    (σ : Fin L → Fin d) (τ : Fin N → Fin d) {o : ℕ}
+    (σ : Fin L → α) (τ : Fin N → α) {o : ℕ}
     (ho : (k.val + N - i.val) % N = o) (hoL : o < L) :
     cyclicCfg hN L i σ τ k = σ ⟨o, hoL⟩ := by
   subst ho
   simp [cyclicCfg, hoL]
 
+omit [DecidableEq α] [Fintype α] in
 /-- A site at cyclic offset at least \(L\) from \(i\) carries the outside letter. -/
 private theorem cyclicCfg_apply_of_le_offset {N L : ℕ} (hN : 0 < N) (i k : Fin N)
-    (σ : Fin L → Fin d) (τ : Fin N → Fin d)
+    (σ : Fin L → α) (τ : Fin N → α)
     (ho : L ≤ (k.val + N - i.val) % N) :
     cyclicCfg hN L i σ τ k = τ k := by
   simp [cyclicCfg, not_lt.mpr ho]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Coefficients of a boundary-crossing cyclic restriction.
 
 Let a cyclic interval of length \(L\) begin at \(i\), and suppose it crosses the
@@ -89,18 +92,18 @@ Then, for every local word \(\sigma\),
 \]
 This is the coefficient identity for the boundary-crossing part of
 arXiv:quant-ph/0608197, Theorem 12, proof lines 1436--1456. -/
-theorem blockDiagonal_boundary_cyclicRestrict_component_apply_crossing
+theorem blockDiagonal_boundary_cyclicRestrict_component_apply_crossing [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
-    (j : Fin r) (i : Fin N) (τ : Fin N → Fin d)
-    (hi : N < i.val + L) (σ : Fin L → Fin d) :
-    let headWord : List (Fin d) := List.ofFn fun k : Fin (i.val + L - N) =>
+    (j : Fin r) (i : Fin N) (τ : Fin N → α)
+    (hi : N < i.val + L) (σ : Fin L → α) :
+    let headWord : List α := List.ofFn fun k : Fin (i.val + L - N) =>
       σ ⟨N - i.val + k.val, by omega⟩
-    let middleWord : List (Fin d) := List.ofFn fun k : Fin (N - L) =>
+    let middleWord : List α := List.ofFn fun k : Fin (N - L) =>
       τ ⟨i.val + L - N + k.val, by omega⟩
-    let tailWord : List (Fin d) := List.ofFn fun k : Fin (N - i.val) =>
+    let tailWord : List α := List.ofFn fun k : Fin (N - i.val) =>
       σ ⟨k.val, by omega⟩
     cyclicRestrictₗ hN L i τ
         (groundSpaceMap (A j) N ((μ j) ^ N • X j)) σ =
@@ -108,13 +111,14 @@ theorem blockDiagonal_boundary_cyclicRestrict_component_apply_crossing
         (((Kraus.evalWord (A j) headWord * Kraus.evalWord (A j) middleWord) *
             Kraus.evalWord (A j) tailWord) *
           ((μ j) ^ N • X j)) := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   simp only
-  let headWord : List (Fin d) := List.ofFn fun k : Fin (i.val + L - N) =>
+  let headWord : List α := List.ofFn fun k : Fin (i.val + L - N) =>
     σ ⟨N - i.val + k.val, by omega⟩
-  let middleWord : List (Fin d) := List.ofFn fun k : Fin (N - L) =>
+  let middleWord : List α := List.ofFn fun k : Fin (N - L) =>
     τ ⟨i.val + L - N + k.val, by omega⟩
-  let tailWord : List (Fin d) := List.ofFn fun k : Fin (N - i.val) =>
+  let tailWord : List α := List.ofFn fun k : Fin (N - i.val) =>
     σ ⟨k.val, by omega⟩
   have hcfg :
       List.ofFn (cyclicCfg hN L i σ τ) = headWord ++ (middleWord ++ tailWord) := by
@@ -136,6 +140,7 @@ theorem blockDiagonal_boundary_cyclicRestrict_component_apply_crossing
   rw [hcfg, Kraus.evalWord_append, Kraus.evalWord_append]
   simp [headWord, middleWord, tailWord, Matrix.mul_assoc]
 
+omit [DecidableEq α] [Fintype α] in
 /-- A boundary-crossing interval is local when the boundary matrix
 satisfies the displayed boundary identity.
 
@@ -156,14 +161,14 @@ then the restriction is the local vector \(\Gamma_L^{A_j}(E)\).
 This is the matrix form of the boundary-crossing comparison in
 arXiv:quant-ph/0608197, Theorem 12, proof lines 1436--1456. -/
 theorem blockDiagonal_boundary_cyclicRestrict_component_mem_groundSpace_of_crossing_matrix
-    {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
+    [Finite α] {r : ℕ} {dim : Fin r → ℕ}
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
-    (j : Fin r) (i : Fin N) (τ : Fin N → Fin d)
+    (j : Fin r) (i : Fin N) (τ : Fin N → α)
     (hi : N < i.val + L)
     (hIdentity : ∃ E : Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-      ∀ β : Fin (i.val + L - N) → Fin d,
+      ∀ β : Fin (i.val + L - N) → α,
         (((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn β)) *
             Kraus.evalWord (A j) (List.ofFn fun k : Fin (N - L) =>
               τ ⟨i.val + L - N + k.val, by omega⟩) =
@@ -171,16 +176,17 @@ theorem blockDiagonal_boundary_cyclicRestrict_component_mem_groundSpace_of_cross
     cyclicRestrictₗ hN L i τ
         (groundSpaceMap (A j) N ((μ j) ^ N • X j)) ∈
       groundSpace (A j) L := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   rcases hIdentity with ⟨E, hE⟩
   rw [groundSpace, LinearMap.mem_range]
   refine ⟨E, ?_⟩
   ext σ
-  let headWord : List (Fin d) := List.ofFn fun k : Fin (i.val + L - N) =>
+  let headWord : List α := List.ofFn fun k : Fin (i.val + L - N) =>
     σ ⟨N - i.val + k.val, by omega⟩
-  let middleWord : List (Fin d) := List.ofFn fun k : Fin (N - L) =>
+  let middleWord : List α := List.ofFn fun k : Fin (N - L) =>
     τ ⟨i.val + L - N + k.val, by omega⟩
-  let tailWord : List (Fin d) := List.ofFn fun k : Fin (N - i.val) =>
+  let tailWord : List α := List.ofFn fun k : Fin (N - i.val) =>
     σ ⟨k.val, by omega⟩
   let Xj : Matrix (Fin (dim j)) (Fin (dim j)) ℂ := (μ j) ^ N • X j
   have hσ : List.ofFn σ = tailWord ++ headWord := by
@@ -213,6 +219,7 @@ theorem blockDiagonal_boundary_cyclicRestrict_component_mem_groundSpace_of_cross
     _ = Matrix.trace (((H * M) * T) * ((μ j) ^ N • X j)) := by
       rfl
 
+omit [DecidableEq α] [Fintype α] in
 /-- A right boundary-matrix identity on the segment after the interval wraps
 past the cut gives the local constraint.
 
@@ -233,19 +240,21 @@ This is the equation form of the boundary-crossing reduction used after the
 blockwise comparison in arXiv:quant-ph/0608197, Theorem 12, proof lines
 1454--1456. -/
 theorem blockDiagonal_boundary_cyclicRestrict_component_mem_groundSpace_of_boundary_identity
-    {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
+    [Finite α] {r : ℕ} {dim : Fin r → ℕ}
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
-    (j : Fin r) (i : Fin N) (τ : Fin N → Fin d)
+    (j : Fin r) (i : Fin N) (τ : Fin N → α)
     (hi : N < i.val + L)
     (hBoundary : ∃ Y : Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-      ∀ β : Fin (i.val + L - N) → Fin d,
+      ∀ β : Fin (i.val + L - N) → α,
         ((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn β) =
           Kraus.evalWord (A j) (List.ofFn β) * Y) :
     cyclicRestrictₗ hN L i τ
         (groundSpaceMap (A j) N ((μ j) ^ N • X j)) ∈
       groundSpace (A j) L := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   rcases hBoundary with ⟨Y, hY⟩
   refine blockDiagonal_boundary_cyclicRestrict_component_mem_groundSpace_of_crossing_matrix
     μ A hN hLN X j i τ hi ?_
@@ -267,6 +276,7 @@ theorem blockDiagonal_boundary_cyclicRestrict_component_mem_groundSpace_of_bound
           τ ⟨i.val + L - N + k.val, by omega⟩)) := by
           rw [Matrix.mul_assoc]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Right boundary-matrix identities give the periodic constraints for each
 block.
 
@@ -286,24 +296,27 @@ belongs to \(\mathcal G_{N,L}(A_j)\).
 This isolates the equation which remains after comparing the \(j\)-th block
 component in arXiv:quant-ph/0608197, Theorem 12; the
 non-boundary-crossing intervals are handled by the contiguous calculation. -/
-theorem blockDiagonal_boundary_component_chainGroundSpace_of_boundary_identities
+theorem blockDiagonal_boundary_component_chainGroundSpace_of_boundary_identities [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
-    (hBoundary : ∀ (j : Fin r) (i : Fin N) (_ : Fin N → Fin d),
+    (hBoundary : ∀ (j : Fin r) (i : Fin N) (_ : Fin N → α),
       N < i.val + L →
         ∃ Y : Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-          ∀ β : Fin (i.val + L - N) → Fin d,
+          ∀ β : Fin (i.val + L - N) → α,
             ((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn β) =
               Kraus.evalWord (A j) (List.ofFn β) * Y) :
     ∀ j : Fin r,
       groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ chainGroundSpace (A j) L N := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   exact blockDiagonal_boundary_component_chainGroundSpace_of_crossing_windows
     μ A hN hLN X fun j i τ hi =>
       blockDiagonal_boundary_cyclicRestrict_component_mem_groundSpace_of_boundary_identity
         μ A hN hLN X j i τ hi (hBoundary j i τ hi)
 
+omit [DecidableEq α] [Fintype α] in
 /-- Boundary-crossing matrix identities for a spanning complementary segment give
 the periodic constraints for each block.
 
@@ -318,32 +331,35 @@ block, then the word-span stripping theorem gives a right boundary-matrix
 identity, and the preceding theorem gives the
 periodic-boundary constraint. -/
 theorem blockDiagonal_boundary_component_chainGroundSpace_of_complementary_word_identities
-    {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
+    [Finite α] {r : ℕ} {dim : Fin r → ℕ}
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hSpan : ∀ j : Fin r, Kraus.wordSpan (A j) (N - L) = ⊤)
     (hIdentity : ∀ (j : Fin r) (i : Fin N),
       N < i.val + L →
-        ∀ ρ : Fin (N - L) → Fin d,
+        ∀ ρ : Fin (N - L) → α,
           ∃ E : Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-            ∀ β : Fin (i.val + L - N) → Fin d,
+            ∀ β : Fin (i.val + L - N) → α,
               (((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn β)) *
                   Kraus.evalWord (A j) (List.ofFn ρ) =
                 Kraus.evalWord (A j) (List.ofFn β) * E) :
     ∀ j : Fin r,
       groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ chainGroundSpace (A j) L N := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   exact blockDiagonal_boundary_component_chainGroundSpace_of_boundary_identities
     μ A hN hLN X fun j i τ hi =>
       exists_common_boundary_matrix_of_word_identities_of_wordSpan_eq_top
         (A := A j)
-        (α := Fin (i.val + L - N) → Fin d)
+        (ι := Fin (i.val + L - N) → α)
         (K := N - L)
         (F := fun β => Kraus.evalWord (A j) (List.ofFn β))
         (Z := fun β => ((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn β))
         (hSpan j)
         (hIdentity j i hi)
 
+omit [DecidableEq α] in
 /-- Boundary-crossing matrix identities over a long complementary segment give
 the periodic constraints for each block under block injectivity and the
 normalization equation.
@@ -354,27 +370,29 @@ block, so the spanning complementary-identity statement applies. -/
 theorem
     blockDiagonal_boundary_component_chainGroundSpace_of_complementary_word_identities_of_injective
     {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L₀ L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hBlk : ∀ j : Fin r, Kraus.IsNBlkInjective (A j) L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
     (hNlarge : L + L₀ ≤ N)
     (hIdentity : ∀ (j : Fin r) (i : Fin N),
       N < i.val + L →
-        ∀ ρ : Fin (N - L) → Fin d,
+        ∀ ρ : Fin (N - L) → α,
           ∃ E : Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-            ∀ β : Fin (i.val + L - N) → Fin d,
+            ∀ β : Fin (i.val + L - N) → α,
               (((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn β)) *
                   Kraus.evalWord (A j) (List.ofFn ρ) =
                 Kraus.evalWord (A j) (List.ofFn β) * E) :
     ∀ j : Fin r,
       groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ chainGroundSpace (A j) L N := by
+  classical
   refine blockDiagonal_boundary_component_chainGroundSpace_of_complementary_word_identities
     μ A hN hLN X ?_ hIdentity
   intro j
   exact Kraus.wordSpan_eq_top_of_ge_of_unital (A j) (hUnital j) (hBlk j) (by omega)
 
+omit [DecidableEq α] in
 /-- Source complementary-word comparisons give the periodic constraints for each
 block under block injectivity.
 
@@ -396,22 +414,23 @@ periodic conclusion in lines 1454--1456.
 theorem
     blockDiagonal_boundary_component_chainGroundSpace_of_pgvwc_comparison_of_injective
     {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L₀ L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hBlk : ∀ j : Fin r, Kraus.IsNBlkInjective (A j) L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
     (hNlarge : L + L₀ ≤ N)
     (C : ∀ (j : Fin r) (_ : Fin N),
-      (Fin (N - L) → Fin d) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
+      (Fin (N - L) → α) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hCompat : ∀ (j : Fin r) (i : Fin N),
       N < i.val + L →
-        ∀ ρ : Fin (N - L) → Fin d, ∀ β : Fin (i.val + L - N) → Fin d,
+        ∀ ρ : Fin (N - L) → α, ∀ β : Fin (i.val + L - N) → α,
           Kraus.evalWord (A j) (List.ofFn β) * C j i ρ =
             (((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn β)) *
               Kraus.evalWord (A j) (List.ofFn ρ)) :
     ∀ j : Fin r,
       groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ chainGroundSpace (A j) L N := by
+  classical
   refine
     blockDiagonal_boundary_component_chainGroundSpace_of_complementary_word_identities_of_injective
       μ A hN hLN X hBlk hUnital hNlarge ?_
@@ -422,6 +441,7 @@ theorem
     (sum_evalWord_mul_conjTranspose_evalWord (A j) (hUnital j) (N - L))
     (hCompat j i hi) ρ
 
+omit [DecidableEq α] in
 /-- Matrix identities indexed by complementary words upgrade the block-diagonal boundary
 representation to periodic single-block states.
 
@@ -451,37 +471,37 @@ arXiv:quant-ph/0608197, Theorem 12, proof lines 1454--1456. -/
 theorem
     exists_blockDiagonal_boundary_chainGroundSpace_of_complementary_identities_bnt_c1
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ}
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
     (hRange :
       (L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
     (hNlarge : L + L₀ ≤ N)
-    {ψ : NSiteSpace d N}
-    (hψ : ψ ∈ chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N)
+    {ψ : NSiteSpace α N}
+    (hψ : ψ ∈ chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N)
     (hIdentity :
       ∀ X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-        ψ = groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) N
+        ψ = groundSpaceMap (toTensorFromBlocks (μ := μ) A) N
           ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) →
         ∀ (j : Fin r) (i : Fin N),
           N < i.val + L →
-            ∀ ρ : Fin (N - L) → Fin d,
+            ∀ ρ : Fin (N - L) → α,
               ∃ E : Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-                ∀ β : Fin (i.val + L - N) → Fin d,
+                ∀ β : Fin (i.val + L - N) → α,
                   (((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn β)) *
                       Kraus.evalWord (A j) (List.ofFn ρ) =
                     Kraus.evalWord (A j) (List.ofFn β) * E) :
     ∃ X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-      ψ = groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) N
+      ψ = groundSpaceMap (toTensorFromBlocks (μ := μ) A) N
         ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) ∧
       ∀ j : Fin r,
         groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ chainGroundSpace (A j) L N := by
@@ -494,6 +514,7 @@ theorem
     blockDiagonal_boundary_component_chainGroundSpace_of_complementary_word_identities_of_injective
       μ A hN hLN X hBlk hUnital hNlarge (hIdentity X hψX)
 
+omit [DecidableEq α] in
 /-- Matrix identities indexed by complementary words give the block-diagonal
 periodic-boundary equality in the finite BNT range.
 
@@ -507,38 +528,39 @@ comparison. -/
 theorem
     chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_complementary_identities
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ}
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
     (hRange :
       (L₀ + 1) + (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
     (hNlarge : L + L₀ ≤ N)
     (hIdentity :
-      ∀ {ψ : NSiteSpace d N},
-        ψ ∈ chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N →
+      ∀ {ψ : NSiteSpace α N},
+        ψ ∈ chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N →
         ∀ X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-          ψ = groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) N
+          ψ = groundSpaceMap (toTensorFromBlocks (μ := μ) A) N
             ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) →
           ∀ (j : Fin r) (i : Fin N),
             N < i.val + L →
-              ∀ ρ : Fin (N - L) → Fin d,
+              ∀ ρ : Fin (N - L) → α,
                 ∃ E : Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-                  ∀ β : Fin (i.val + L - N) → Fin d,
+                  ∀ β : Fin (i.val + L - N) → α,
                     (((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn β)) *
                         Kraus.evalWord (A j) (List.ofFn ρ) =
                       Kraus.evalWord (A j) (List.ofFn β) * E) :
-    chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N =
+    chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
         ⨆ j : Fin r, chainGroundSpace (A j) L N ∧
       iSupIndep (fun j : Fin r => groundSpace (A j) N) := by
+  classical
   exact
     chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_bnt_c1_blockBoundary
       μ A hμ hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital hN hL hLN hRange

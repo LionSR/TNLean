@@ -19,7 +19,7 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- Equal cyclic restrictions give the same products after one fixed physical
 letter:
@@ -30,16 +30,17 @@ letter:
 The conclusion is at length \(L\), where block injectivity makes \(\Gamma_L\)
 injective; no uniqueness is claimed for the longer $(L+1)$-site matrices
 themselves. -/
-theorem cyclicRestrictₗ_first_products_eq_of_restriction_eq
-    {A : MPSTensor d D} {N L : ℕ} (hInj : Kraus.IsNBlkInjective A L)
+theorem cyclicRestrictₗ_first_products_eq_of_restriction_eq [Finite α]
+    {A : MPTensor α (Fin D)} {N L : ℕ} (hInj : Kraus.IsNBlkInjective A L)
     (hN : 0 < N) (hLN : L + 1 ≤ N)
-    (i : Fin N) (τ₁ τ₂ : Fin N → Fin d) (ψ : NSiteSpace d N)
+    (i : Fin N) (τ₁ τ₂ : Fin N → α) (ψ : NSiteSpace α N)
     {Y₁ Y₂ : Matrix (Fin D) (Fin D) ℂ}
     (hY₁ : cyclicRestrictₗ hN (L + 1) i τ₁ ψ = groundSpaceMap A (L + 1) Y₁)
     (hY₂ : cyclicRestrictₗ hN (L + 1) i τ₂ ψ = groundSpaceMap A (L + 1) Y₂)
     (heq : cyclicRestrictₗ hN (L + 1) i τ₁ ψ =
       cyclicRestrictₗ hN (L + 1) i τ₂ ψ) :
-    ∀ j : Fin d, Y₁ * A j = Y₂ * A j := by
+    ∀ j : α, Y₁ * A j = Y₂ * A j := by
+  have : Fintype α := Fintype.ofFinite α
   intro j
   apply groundSpaceMap_injective_of_isNBlkInjective hInj
   have hfirst :
@@ -62,8 +63,8 @@ restriction as the local coordinate configuration \(\tau^+_\eta(\mu)\) used here
 for a coordinate form of the closure property. -/
 theorem cyclicRestrictₗ_wrappedMiddleBackground_eq_of_complement_eq
     {L₀ M : ℕ} (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
-    {ψ : NSiteSpace d (M + 1)} (η : Fin d)
-    (μ : Fin (M + 1 - (L₀ + 1)) → Fin d) (ρ : Fin (M + 1) → Fin d)
+    {ψ : NSiteSpace α (M + 1)} (η : α)
+    (μ : Fin (M + 1 - (L₀ + 1)) → α) (ρ : Fin (M + 1) → α)
     (hρ : ∀ k : Fin (M + 1 - (L₀ + 1)),
       ρ ⟨k.val + L₀, by omega⟩ = μ k) :
     cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
@@ -106,11 +107,11 @@ outside configuration has the same word on the sites outside the window as
 \[
   Y_\rho A^j = Y_{\tau^+_\eta(\mu)} A^j .
 \] -/
-theorem wrappedMiddleBackground_first_products_eq_of_complement_eq
-    {A : MPSTensor d D} {L₀ M : ℕ}
+theorem wrappedMiddleBackground_first_products_eq_of_complement_eq [Finite α]
+    {A : MPTensor α (Fin D)} {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
-    {ψ : NSiteSpace d (M + 1)} (η : Fin d)
-    (μ : Fin (M + 1 - (L₀ + 1)) → Fin d) (ρ : Fin (M + 1) → Fin d)
+    {ψ : NSiteSpace α (M + 1)} (η : α)
+    (μ : Fin (M + 1 - (L₀ + 1)) → α) (ρ : Fin (M + 1) → α)
     {Yρ Yτ : Matrix (Fin D) (Fin D) ℂ}
     (hρ : ∀ k : Fin (M + 1 - (L₀ + 1)),
       ρ ⟨k.val + L₀, by omega⟩ = μ k)
@@ -121,7 +122,9 @@ theorem wrappedMiddleBackground_first_products_eq_of_complement_eq
         (⟨M, by omega⟩ : Fin (M + 1))
         (wrappedMiddleBackground L₀ (M + 1) η μ) ψ =
       groundSpaceMap A (L₀ + 1) Yτ) :
-    ∀ j : Fin d, Yρ * A j = Yτ * A j := by
+    ∀ j : α, Yρ * A j = Yτ * A j := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   exact cyclicRestrictₗ_first_products_eq_of_restriction_eq
     (A := A) hInj (show 0 < M + 1 by omega) (show L₀ + 1 ≤ M + 1 by omega)
     (⟨M, by omega⟩ : Fin (M + 1)) ρ (wrappedMiddleBackground L₀ (M + 1) η μ) ψ
@@ -136,11 +139,11 @@ as the local coordinate configuration \(\tau^+_\eta(\mu)\), then the two
 matrices representing the last-site restriction are equal. This is the
 independence step for the last-site boundary-restriction matrix in the
 periodic-boundary coordinate comparison. -/
-theorem wrappedMiddleBackground_witness_eq_of_complement_eq
-    {A : MPSTensor d D} {L₀ M : ℕ}
+theorem wrappedMiddleBackground_witness_eq_of_complement_eq [Finite α]
+    {A : MPTensor α (Fin D)} {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
-    {ψ : NSiteSpace d (M + 1)} (η : Fin d)
-    (μ : Fin (M + 1 - (L₀ + 1)) → Fin d) (ρ : Fin (M + 1) → Fin d)
+    {ψ : NSiteSpace α (M + 1)} (η : α)
+    (μ : Fin (M + 1 - (L₀ + 1)) → α) (ρ : Fin (M + 1) → α)
     {Yρ Yτ : Matrix (Fin D) (Fin D) ℂ}
     (hρ : ∀ k : Fin (M + 1 - (L₀ + 1)),
       ρ ⟨k.val + L₀, by omega⟩ = μ k)
@@ -151,10 +154,12 @@ theorem wrappedMiddleBackground_witness_eq_of_complement_eq
         (⟨M, by omega⟩ : Fin (M + 1))
         (wrappedMiddleBackground L₀ (M + 1) η μ) ψ =
       groundSpaceMap A (L₀ + 1) Yτ) :
-    Yρ = Yτ :=
-  right_witness_unique_of_isNBlkInjective hInj hL₀
-    (wrappedMiddleBackground_first_products_eq_of_complement_eq
-      (A := A) hInj hL₀ hM η μ ρ hρ hYρ hYτ)
+    Yρ = Yτ := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
+  exact right_witness_unique_of_isNBlkInjective hInj hL₀
+      (wrappedMiddleBackground_first_products_eq_of_complement_eq
+        (A := A) hInj hL₀ hM η μ ρ hρ hYρ hYτ)
 
 /-- For the second boundary-crossing interval, any outside configuration with
 the same word on the sites outside the window gives the same restriction as the
@@ -162,8 +167,8 @@ local coordinate configuration \(\tau^-_\eta(\mu)\) used here for a coordinate
 form of the closure property. -/
 theorem cyclicRestrictₗ_mirrorMiddleBackground_eq_of_complement_eq
     {L₀ M : ℕ} (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
-    {ψ : NSiteSpace d (M + 1)} (η : Fin d)
-    (μ : Fin (M + 1 - (L₀ + 1)) → Fin d) (ρ : Fin (M + 1) → Fin d)
+    {ψ : NSiteSpace α (M + 1)} (η : α)
+    (μ : Fin (M + 1 - (L₀ + 1)) → α) (ρ : Fin (M + 1) → α)
     (hρ : ∀ k : Fin (M + 1 - (L₀ + 1)),
       ρ ⟨k.val + 1, by omega⟩ = μ k) :
     cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
@@ -210,11 +215,11 @@ outside configuration has the same word on the sites outside the window as
 \[
   Y_\rho A^j = Y_{\tau^-_\eta(\mu)} A^j .
 \] -/
-theorem mirrorMiddleBackground_first_products_eq_of_complement_eq
-    {A : MPSTensor d D} {L₀ M : ℕ}
+theorem mirrorMiddleBackground_first_products_eq_of_complement_eq [Finite α]
+    {A : MPTensor α (Fin D)} {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
-    {ψ : NSiteSpace d (M + 1)} (η : Fin d)
-    (μ : Fin (M + 1 - (L₀ + 1)) → Fin d) (ρ : Fin (M + 1) → Fin d)
+    {ψ : NSiteSpace α (M + 1)} (η : α)
+    (μ : Fin (M + 1 - (L₀ + 1)) → α) (ρ : Fin (M + 1) → α)
     {Yρ Yτ : Matrix (Fin D) (Fin D) ℂ}
     (hρ : ∀ k : Fin (M + 1 - (L₀ + 1)),
       ρ ⟨k.val + 1, by omega⟩ = μ k)
@@ -225,7 +230,9 @@ theorem mirrorMiddleBackground_first_products_eq_of_complement_eq
         (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1))
         (mirrorMiddleBackground L₀ (M + 1) η μ) ψ =
       groundSpaceMap A (L₀ + 1) Yτ) :
-    ∀ j : Fin d, Yρ * A j = Yτ * A j := by
+    ∀ j : α, Yρ * A j = Yτ * A j := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   exact cyclicRestrictₗ_first_products_eq_of_restriction_eq
     (A := A) hInj (show 0 < M + 1 by omega) (show L₀ + 1 ≤ M + 1 by omega)
     (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1)) ρ
@@ -240,11 +247,11 @@ as the local coordinate configuration \(\tau^-_\eta(\mu)\), then the two
 matrices representing the second boundary-crossing restriction are equal. This
 is the independence step for the second boundary-restriction matrix in the
 periodic-boundary coordinate comparison. -/
-theorem mirrorMiddleBackground_witness_eq_of_complement_eq
-    {A : MPSTensor d D} {L₀ M : ℕ}
+theorem mirrorMiddleBackground_witness_eq_of_complement_eq [Finite α]
+    {A : MPTensor α (Fin D)} {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ ≤ M)
-    {ψ : NSiteSpace d (M + 1)} (η : Fin d)
-    (μ : Fin (M + 1 - (L₀ + 1)) → Fin d) (ρ : Fin (M + 1) → Fin d)
+    {ψ : NSiteSpace α (M + 1)} (η : α)
+    (μ : Fin (M + 1 - (L₀ + 1)) → α) (ρ : Fin (M + 1) → α)
     {Yρ Yτ : Matrix (Fin D) (Fin D) ℂ}
     (hρ : ∀ k : Fin (M + 1 - (L₀ + 1)),
       ρ ⟨k.val + 1, by omega⟩ = μ k)
@@ -255,9 +262,11 @@ theorem mirrorMiddleBackground_witness_eq_of_complement_eq
         (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1))
         (mirrorMiddleBackground L₀ (M + 1) η μ) ψ =
       groundSpaceMap A (L₀ + 1) Yτ) :
-    Yρ = Yτ :=
-  right_witness_unique_of_isNBlkInjective hInj hL₀
-    (mirrorMiddleBackground_first_products_eq_of_complement_eq
-      (A := A) hInj hL₀ hM η μ ρ hρ hYρ hYτ)
+    Yρ = Yτ := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
+  exact right_witness_unique_of_isNBlkInjective hInj hL₀
+      (mirrorMiddleBackground_first_products_eq_of_complement_eq
+        (A := A) hInj hL₀ hM η μ ρ hρ hYρ hYτ)
 
 end MPSTensor

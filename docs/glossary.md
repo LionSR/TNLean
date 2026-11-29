@@ -389,7 +389,7 @@ out.
   `Papers/2011.12127/TN-Review-main.tex:298-300`.
 - **Sanctioned bridges:** `Kraus.isNBlkInjective_one_of_isInjective`,
   `Kraus.IsInjective.isNormal`, and
-  `Kraus.isNBlkInjective_iff_blockTensor_isInjective`.
+  `Kraus.isNBlkInjective_iff_isInjective_block`.
 - **Caveat:** this is one-site injectivity. A tensor can fail this predicate and
   satisfy `Kraus.IsNBlkInjective A N` for a larger `N`.
 - **Simple MPO tensors:** injectivity of a simple MPO tensor `K` is written
@@ -409,7 +409,7 @@ out.
   eventual full Kraus rank; arXiv:2011.12127 §IV.A, normal tensors becoming
   injective after blocking.
 - **Sanctioned bridge:**
-  `Kraus.isNBlkInjective_iff_blockTensor_isInjective` in
+  `Kraus.isNBlkInjective_iff_isInjective_block` in
   `QICLean/Kraus/Blocking.lean`.
 - **Caveat:** no positivity condition on `N` is built into this predicate;
   `Kraus.IsNormal` explicitly requires a positive witness.
@@ -418,7 +418,7 @@ out.
   unfolding, with no translation lemma. The blocked spelling
   `Kraus.IsInjective (Kraus.blockTensor A N)` appears only where a one-site
   theorem is applied to the blocked tensor, through
-  `Kraus.isNBlkInjective_iff_blockTensor_isInjective`.
+  `Kraus.isNBlkInjective_iff_isInjective_block`.
 
 #### `MPSChainTensor.IsInjective` and `MPSChainTensor.IsWindowInjective`
 
@@ -1095,7 +1095,7 @@ model different levels of data and different sources.
   `MPSTensor.IsLeftCanonicalBNTPresentation.of_irreducible_selfOverlap` is the
   constructor from irreducible left-canonical basis tensors with normalized
   self-overlap. Further bridges are
-  `MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.blockTensor`,
+  `MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.block`,
   `MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical`, and the
   supplier declarations
   `MPSTensor.exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks` and
@@ -1108,7 +1108,7 @@ model different levels of data and different sources.
   `MPSTensor.fundamentalTheorem_proportional_of_isBNTSectorPresentation` and
   `MPSTensor.fundamentalTheorem_equal_of_isBNTSectorPresentation`; see
   `docs/paper-gaps/tnlean_bnt_ft_theorem_surface.tex`.
-  `MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.blockTensor` requires a strictly positive
+  `MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.block` requires a strictly positive
   blocking length `0 < p`.
   `exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized` assumes a
   nonzero positive-length MPV family and states the line-246 weight

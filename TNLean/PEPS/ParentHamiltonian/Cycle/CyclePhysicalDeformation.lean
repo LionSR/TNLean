@@ -51,9 +51,9 @@ theorem physicalDeform_cycleTensorOfMPS (hn : 3 ≤ n) (A : MPSTensor d D)
 omit [NeZero n] in
 /-- A constant graph physical product map is exactly the chain tensor power.
 Source: arXiv:2011.12127, Section IV.C, lines 2035–2037. -/
-theorem globalPhysicalMap_const_eq_onSiteTensorPow (Λ : Matrix (Fin d) (Fin d) ℂ) :
+theorem globalPhysicalMap_const_eq_blockKron (Λ : Matrix (Fin d) (Fin d) ℂ) :
     globalPhysicalMap (fun _ : Fin n ↦ Λ) =
-      Matrix.toLin' (MPSTensor.onSiteTensorPow n Λ) := by
+      Matrix.toLin' (MPSTensor.blockKron n Λ) := by
   apply LinearMap.ext
   intro ψ
   funext σ
@@ -67,7 +67,7 @@ proved equality of the full parent spaces. -/
 theorem map_chainGroundSpace_physicalEquiv_of_cycle (hn : 3 ≤ n) (hL : 0 < L)
     (hLn : L < n) (A : MPSTensor d D) (F : (Fin d → ℂ) ≃ₗ[ℂ] (Fin d → ℂ)) :
     (MPSTensor.chainGroundSpace A L n).map
-        (Matrix.toLin' (MPSTensor.onSiteTensorPow n (LinearMap.toMatrix' F.toLinearMap))) =
+        (Matrix.toLin' (MPSTensor.blockKron n (LinearMap.toMatrix' F.toLinearMap))) =
       MPSTensor.chainGroundSpace
         (MPSTensor.rotatePhysical (LinearMap.toMatrix' F.toLinearMap) A) L n := by
   have h := map_regionParentGroundSpace_physicalDeform (cycleTensorOfMPS hn A)
@@ -78,6 +78,6 @@ theorem map_chainGroundSpace_physicalEquiv_of_cycle (hn : 3 ≤ n) (hL : 0 < L)
       (MPSTensor.rotatePhysical (LinearMap.toMatrix' F.toLinearMap) A)] at h
   change (MPSTensor.chainGroundSpace A L n).map
     (globalPhysicalMap (fun _ : Fin n ↦ LinearMap.toMatrix' F.toLinearMap)) = _ at h
-  rwa [globalPhysicalMap_const_eq_onSiteTensorPow] at h
+  rwa [globalPhysicalMap_const_eq_blockKron] at h
 
 end TNLean.PEPS

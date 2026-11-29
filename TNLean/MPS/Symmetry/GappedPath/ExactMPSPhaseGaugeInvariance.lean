@@ -28,30 +28,29 @@ virtual factor systems.
 open MPTensor
 
 open scoped Matrix
-open Kraus (blockTensor)
 
 namespace MPSTensor
 
 /-- Blocking a scalar rescaling raises the scalar to the block length.
 Source context: arXiv:1010.3732, Section II.B, lines 325–355. -/
-theorem blockTensor_smul {d D : ℕ} (c : ℂ) (A : MPSTensor d D) (k : ℕ) :
-    blockTensor (c • A) k = c ^ k • blockTensor A k := by
+theorem block_smul {α : Type*} {D : ℕ} (c : ℂ) (A : MPTensor α (Fin D)) (k : ℕ) :
+    Kraus.block (c • A) k = c ^ k • Kraus.block A k := by
   funext i
-  simpa only [blockTensor, Kraus.blockTensor, Kraus.reindexPhysical, Kraus.block_apply,
-    Function.comp_apply, List.length_ofFn, Pi.smul_def, Pi.smul_apply] using
-    Kraus.evalWord_smul c A (List.ofFn (Kraus.decodeBlockEquiv d k i))
+  have h := Kraus.evalWord_smul c A (List.ofFn i)
+  rw [List.length_ofFn] at h
+  exact h
 
 /-- Physical inclusion preserves an invertible bond gauge. Source context:
 arXiv:1010.3732, Section II.C.2, lines 440–466. -/
-theorem _root_.MPTensor.GaugeEquiv.rotatePhysical {d m D : ℕ} {A B : MPSTensor d D}
-    (h : GaugeEquiv A B) (E : Matrix (Fin m) (Fin d) ℂ) :
+theorem _root_.MPTensor.GaugeEquiv.rotatePhysical {α : Type*} [Fintype α] {m D : ℕ}
+    {A B : MPTensor α (Fin D)} (h : GaugeEquiv A B) (E : Matrix (Fin m) α ℂ) :
     GaugeEquiv (rotatePhysical E A) (rotatePhysical E B) := by
   exact h.sum_smul E
 
 /-- Physical inclusion commutes with scalar rescaling of a tensor. Source
 context: arXiv:1010.3732, Section II.C.2, lines 440–466. -/
-theorem rotatePhysical_smul {d m D : ℕ} (E : Matrix (Fin m) (Fin d) ℂ)
-    (c : ℂ) (A : MPSTensor d D) : rotatePhysical E (c • A) = c • rotatePhysical E A := by
+theorem rotatePhysical_smul {α : Type*} [Fintype α] {m D : ℕ} (E : Matrix (Fin m) α ℂ)
+    (c : ℂ) (A : MPTensor α (Fin D)) : rotatePhysical E (c • A) = c • rotatePhysical E A := by
   funext i
   simp only [rotatePhysical, Pi.smul_apply, Finset.smul_sum, smul_comm c]
 
@@ -71,16 +70,14 @@ nonzero scalar rescaling and an invertible bond gauge. Source context:
 arXiv:1010.3732, Section II.B, lines 325–380, and Section II.C.2,
 lines 440–466. -/
 theorem parentInteraction_matrix_rotatePhysical_eq_of_smul_gaugeEquiv
-    {d m D : ℕ} {A B : MPSTensor d D}
-    (E : Matrix (Fin m) (Fin d) ℂ) (hE : Eᴴ * E = 1)
-    (c : ℂ) (hc : c ≠ 0) (h : GaugeEquiv (c • A) B) :
+    {α : Type*} [Fintype α] {m D : ℕ} {A B : MPTensor α (Fin D)}
+    (E : Matrix (Fin m) α ℂ) (c : ℂ) (hc : c ≠ 0) (h : GaugeEquiv (c • A) B) :
     LinearMap.toMatrix' (parentInteraction (rotatePhysical E A) 2) =
       LinearMap.toMatrix' (parentInteraction (rotatePhysical E B) 2) := by
-  have hParent : parentInteraction A 2 = parentInteraction B 2 :=
-    parentInteraction_eq_of_groundSpace_eq
-      ((groundSpace_smul_eq A c hc 2).symm.trans (h.groundSpace_eq 2))
-  rw [parentInteraction_matrix_rotatePhysical_eq_isometricInteractionExtension E hE A,
-    parentInteraction_matrix_rotatePhysical_eq_isometricInteractionExtension E hE B, hParent]
+  have hRotate : GaugeEquiv (c • rotatePhysical E A) (rotatePhysical E B) := by
+    simpa only [rotatePhysical_smul] using h.rotatePhysical E
+  rw [parentInteraction_eq_of_groundSpace_eq
+    ((groundSpace_smul_eq _ c hc 2).symm.trans (hRotate.groundSpace_eq 2))]
 
 /-- Endpoint preparation by nonzero rescaling and bond gauge preserves the
 independent exact MPS phase condition. The same physical inclusions and
@@ -98,19 +95,19 @@ theorem IsSameExactMPSGappedPhase.of_smul_gaugeEquiv
     IsSameExactMPSGappedPhase A₀ A₁ U₀ U₁ := by
   rcases h with ⟨k, hk, m, U, χ₀, χ₁, hχ₀, hχ₁, E₀, E₁,
     hE₀, hE₁, hEorth, hCov₀, hCov₁, P, Q, hQ₀, hQ₁⟩
-  have hBlock₀ : GaugeEquiv (c₀ ^ k • blockTensor A₀ k) (blockTensor B₀ k) := by
-    simpa only [blockTensor_smul] using h₀.blockTensor k
-  have hBlock₁ : GaugeEquiv (c₁ ^ k • blockTensor A₁ k) (blockTensor B₁ k) := by
-    simpa only [blockTensor_smul] using h₁.blockTensor k
+  have hBlock₀ : GaugeEquiv (c₀ ^ k • Kraus.block A₀ k) (Kraus.block B₀ k) := by
+    simpa only [block_smul] using h₀.block k
+  have hBlock₁ : GaugeEquiv (c₁ ^ k • Kraus.block A₁ k) (Kraus.block B₁ k) := by
+    simpa only [block_smul] using h₁.block k
   have hParent₀ := parentInteraction_matrix_rotatePhysical_eq_of_smul_gaugeEquiv
-    E₀ hE₀ (c₀ ^ k) (pow_ne_zero k hc₀) hBlock₀
+    E₀ (c₀ ^ k) (pow_ne_zero k hc₀) hBlock₀
   have hParent₁ := parentInteraction_matrix_rotatePhysical_eq_of_smul_gaugeEquiv
-    E₁ hE₁ (c₁ ^ k) (pow_ne_zero k hc₁) hBlock₁
-  have hRotate₀ : GaugeEquiv (c₀ ^ k • rotatePhysical E₀ (blockTensor A₀ k))
-      (rotatePhysical E₀ (blockTensor B₀ k)) := by
+    E₁ (c₁ ^ k) (pow_ne_zero k hc₁) hBlock₁
+  have hRotate₀ : GaugeEquiv (c₀ ^ k • rotatePhysical E₀ (Kraus.block A₀ k))
+      (rotatePhysical E₀ (Kraus.block B₀ k)) := by
     simpa only [rotatePhysical_smul] using hBlock₀.rotatePhysical E₀
-  have hRotate₁ : GaugeEquiv (c₁ ^ k • rotatePhysical E₁ (blockTensor A₁ k))
-      (rotatePhysical E₁ (blockTensor B₁ k)) := by
+  have hRotate₁ : GaugeEquiv (c₁ ^ k • rotatePhysical E₁ (Kraus.block A₁ k))
+      (rotatePhysical E₁ (Kraus.block B₁ k)) := by
     simpa only [rotatePhysical_smul] using hBlock₁.rotatePhysical E₁
   refine ⟨k, hk, m, U, χ₀, χ₁, hχ₀, hχ₁, E₀, E₁,
     hE₀, hE₁, hEorth, hCov₀, hCov₁, ?_⟩

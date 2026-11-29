@@ -91,11 +91,11 @@ noncomputable def canonicalInjectiveGappedPath
         (fun γ => hInj γ γ.property) isCompact_univ
     exact ⟨δ, hδ, fun γ hγ N hN => ⟨0, hGap ⟨γ, hγ⟩ (Set.mem_univ _) N hN⟩⟩
   symmetric γ hγ g N hN := by
-    rw [← onSiteTensorPow_eq_piKronecker]
+    rw [← blockKron_eq_piKronecker]
     have : NeZero N := ⟨by omega⟩
-    have hSym := hamiltonian_translationInvariant_commute_onSiteTensorPow (N := N) (U g)
+    have hSym := hamiltonian_translationInvariant_commute_blockKron (N := N) (U g)
       (LinearMap.toMatrix' (parentInteraction (A γ) 2))
-      (parentInteraction_matrix_commute_onSiteTensorPow (A γ) (U g)
+      (parentInteraction_matrix_commute_blockKron (A γ) (U g)
         (SetLike.coe_mem _) (hCov γ hγ g) 2)
     exact hSym
 

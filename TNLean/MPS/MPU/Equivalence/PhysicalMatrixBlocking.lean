@@ -31,11 +31,11 @@ theorem reindex_piKronecker_blockKron
     (Q : Matrix (Fin d) (Fin d) ℂ) (N k : ℕ) :
     Matrix.reindex (Kraus.blockedConfigEquiv d N k).symm
         (Kraus.blockedConfigEquiv d N k).symm (Matrix.piKronecker fun _ : Fin (N * k) ↦ Q) =
-      (Matrix.piKronecker fun _ : Fin N ↦ (MPSTensor.blockKron k Q)) := by
+      (Matrix.piKronecker fun _ : Fin N ↦ (MPOTensor.numberedBlockKron k Q)) := by
   classical
   symm
   exact Matrix.ext fun σ τ => by
-    simpa [Matrix.piKronecker_apply, MPSTensor.blockKron, Matrix.reindex_apply,
+    simpa [Matrix.piKronecker_apply, MPOTensor.numberedBlockKron, Matrix.reindex_apply,
       Kraus.blockedConfigEquiv, Equiv.arrowCongr, Kraus.blockConfigEquiv_apply,
       Function.comp_apply, Fintype.prod_prod_type] using
       (finProdFinEquiv.prod_comp (fun v : Fin (N * k) =>
@@ -94,7 +94,7 @@ Source: arXiv:1703.09188, blocking at lines 297--305. -/
 theorem blockedDaggerWithPhysicalMatrix_eq
     (Q : Matrix (Fin d) (Fin d) ℂ) (k : ℕ) :
     blockedDaggerWithPhysicalMatrix Q k =
-      daggerWithPhysicalMatrix (MPSTensor.blockKron k Q) := by
+      daggerWithPhysicalMatrix (MPOTensor.numberedBlockKron k Q) := by
   apply symmetry_eq
   · rfl
   · intro N X
@@ -110,7 +110,7 @@ Source: arXiv:1703.09188, blocking at lines 297--305. -/
 theorem blockedTransposeWithPhysicalMatrix_eq
     (Q : Matrix (Fin d) (Fin d) ℂ) (k : ℕ) :
     blockedTransposeWithPhysicalMatrix Q k =
-      transposeWithPhysicalMatrix (MPSTensor.blockKron k Q) := by
+      transposeWithPhysicalMatrix (MPOTensor.numberedBlockKron k Q) := by
   apply symmetry_eq
   · rfl
   · intro N X
@@ -126,7 +126,7 @@ Source: arXiv:1703.09188, `def:equivalent-symmetry`, line 1366. -/
 theorem daggerWithPhysicalMatrix_block (Q : Matrix (Fin d) (Fin d) ℂ)
     {k : ℕ} (hk : 0 < k) :
     (daggerWithPhysicalMatrix Q).block k =
-      daggerWithPhysicalMatrix (MPSTensor.blockKron k Q) := by
+      daggerWithPhysicalMatrix (MPOTensor.numberedBlockKron k Q) := by
   calc
     _ = blockedDaggerWithPhysicalMatrix Q k := by
       apply symmetry_eq
@@ -141,7 +141,7 @@ Source: arXiv:1703.09188, `def:equivalent-symmetry`, line 1366. -/
 theorem transposeWithPhysicalMatrix_block (Q : Matrix (Fin d) (Fin d) ℂ)
     {k : ℕ} (hk : 0 < k) :
     (transposeWithPhysicalMatrix Q).block k =
-      transposeWithPhysicalMatrix (MPSTensor.blockKron k Q) := by
+      transposeWithPhysicalMatrix (MPOTensor.numberedBlockKron k Q) := by
   calc
     _ = blockedTransposeWithPhysicalMatrix Q k := by
       apply symmetry_eq

@@ -465,7 +465,7 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     \lean{TNLean.PEPS.EncodedFrame.tagSystemAppendEquiv,
         TNLean.PEPS.EncodedFrame.tagAppendEquiv_tagConfigEquiv}
     \leanok
-    \uses{def:peps_frame_registers,lem:peps_frame_registers_coordinates,def:peps_monomial_parties,lem:lattice_register_reorderings,thm:peps_frame_exchange_bounded}
+    \uses{def:peps_frame_registers,lem:peps_frame_registers_coordinates,def:peps_monomial_parties,lem:lattice_register_reorderings}
     For a duplicate-free site list $\ell$ and predicate $f$, let $\ell_+=\{x\in\ell:f(x)\}$
     and $\ell_-=\{x\in\ell:\neg f(x)\}$ in the order of $\ell$. Partitioning
     $\ell\mapsto(\ell_+,\ell_-)$ and its inverse, reassociating or swapping
@@ -935,7 +935,7 @@ are the reduced density matrices of $\ket\Omega\bra\Omega$.
     \lean{TNLean.PEPS.EncodedFrame.TwoSheetExchange.isAllowed_correctionWord,
         TNLean.PEPS.EncodedFrame.TwoSheetExchange.usesOnly_correctionWord}
     \leanok
-    \uses{def:peps_frame_exchange_map,lem:peps_frame_exchange_owners,lem:peps_front_registers,def:peps_monomial_parties,lem:lattice_exchange_correction_matrix,lem:peps_exchange_correction_word}
+    \uses{def:peps_frame_exchange_map,lem:peps_frame_exchange_owners,lem:peps_front_registers,def:peps_monomial_parties,lem:lattice_exchange_correction_matrix}
     In Definition~\ref{def:peps_frame_exchange_map},
     $D_UF_A=\id_{(T\cup E)^{\otimes 2}}\otimes W$, where
     $W=(V^{\otimes2})^\dagger F_{\mathcal B_T}V^{\otimes2}F_A$ acts on
@@ -1138,7 +1138,7 @@ three owners meet and no encoded holes are needed.
         QuantumCircuit.Party.Sheet.exchangeEnv,
         QuantumCircuit.Party.Sheet.exchangeOp}
     \leanok
-    \uses{def:lattice_site_registers,def:peps_frame_sheet_swap,def:peps_frame_buffer_correction,def:lattice_sheet_stack,def:qc_blocked_local_channel_conversion}
+    \uses{def:lattice_site_registers,def:peps_frame_sheet_swap,def:peps_frame_buffer_correction,def:qc_blocked_local_channel_conversion}
     A sheet on $\Lambda$ is an owner for each site; its registers are one
     register $\C^q$ per site, held by its owner, identified with
     $\mathcal H_\Lambda$ in product coordinates, and its reference vector is
@@ -1225,7 +1225,7 @@ three owners meet and no encoded holes are needed.
         QuantumCircuit.Party.framesVec,
         QuantumCircuit.Party.prodVec}
     \leanok
-    \uses{def:peps_circuit_source_bound,def:lattice_sheet_stack}
+    \uses{def:peps_circuit_source_bound}
     An original circuit is a bounded change from a vector $x$ to a vector $y$, with
     participants in a set $S$, bounds $r$ and $K$ and error $\varepsilon$, if it has
     at most one nonprivate gate, every participant of that gate lies in $S$, every
@@ -1297,7 +1297,7 @@ three owners meet and no encoded holes are needed.
         QuantumCircuit.Party.HasSourceBoundedChange.perm_left,
         QuantumCircuit.Party.HasSourceBoundedChange.hasBoundedChange}
     \leanok
-    \uses{def:lattice_bounded_change,thm:peps_original_produced_resource_bounds,thm:peps_protocol_event_segments}
+    \uses{def:lattice_bounded_change,thm:peps_original_produced_resource_bounds}
     Let every reference vector of a sheet and the vector $\xi$ of the further
     registers have norm at most one.
     \begin{enumerate}

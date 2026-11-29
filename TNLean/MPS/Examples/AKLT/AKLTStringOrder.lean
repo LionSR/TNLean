@@ -50,7 +50,6 @@ section AKLTStringOrder
 
 open scoped Matrix BigOperators
 open Matrix Finset MPSTensor
-open Kraus (blockPhysDim blockTensor isNBlkInjective_iff_blockTensor_isInjective)
 
 noncomputable section
 
@@ -67,21 +66,37 @@ section AKLT
 
 open scoped ComplexOrder MatrixOrder
 
-/-- The length-`2` blocked AKLT tensor (physical dimension `9 = 3²`). -/
-noncomputable def akltBlocked : MPSTensor (blockPhysDim 3 2) 2 :=
-  blockTensor akltTensor 2
+/-- The length-`2` blocked AKLT tensor (physical dimension `9 = 3²`), its words numbered by
+`Kraus.decodeBlockEquiv`, since the string-order criterion is stated on a numbered alphabet. -/
+noncomputable def akltBlocked : MPSTensor (Kraus.blockPhysDim 3 2) 2 :=
+  Kraus.reindexPhysical (Kraus.decodeBlockEquiv 3 2) (Kraus.block akltTensor 2)
 
 /-- The length-`2` blocked AKLT tensor is injective: its matrices span `M₂(ℂ)`.
 This is the blocked-tensor form of `aklt_isNBlkInjective_two`. -/
 theorem akltBlocked_isInjective : Kraus.IsInjective akltBlocked :=
-  (isNBlkInjective_iff_blockTensor_isInjective akltTensor 2).1 aklt_isNBlkInjective_two
+  (isInjective_reindexPhysical_equiv _ _).2
+    ((Kraus.isNBlkInjective_iff_isInjective_block akltTensor 2).1 aklt_isNBlkInjective_two)
 
 /-- The `Z₂ × Z₂` on-site representation on the blocked AKLT physical space, the
 Kronecker square of the two single-site spin-`1` `π`-rotations. -/
 noncomputable def akltBlockedZ2Z2Action :
     Multiplicative (ZMod 2 × ZMod 2) →*
-      Matrix (Fin (blockPhysDim 3 2)) (Fin (blockPhysDim 3 2)) ℂ :=
-  blockKronAction 2 akltZ2Z2Action
+      Matrix (Fin (Kraus.blockPhysDim 3 2)) (Fin (Kraus.blockPhysDim 3 2)) ℂ where
+  toFun g := (blockKronAction 2 akltZ2Z2Action g).submatrix (Kraus.decodeBlockEquiv 3 2)
+    (Kraus.decodeBlockEquiv 3 2)
+  map_one' := by rw [map_one, Matrix.submatrix_one_equiv]
+  map_mul' g h := by rw [map_mul, Matrix.submatrix_mul_equiv]
+
+/-- Twisting the numbered blocked tensor is twisting the blocked tensor, then numbering. -/
+private theorem twistedTensor_akltBlocked (g : Multiplicative (ZMod 2 × ZMod 2)) :
+    twistedTensor akltBlocked akltBlockedZ2Z2Action g =
+      Kraus.reindexPhysical (Kraus.decodeBlockEquiv 3 2)
+        (twistedTensor (Kraus.block akltTensor 2) (blockKronAction 2 akltZ2Z2Action) g) := by
+  funext i
+  simp only [twistedTensor, akltBlocked, akltBlockedZ2Z2Action, MonoidHom.coe_mk, OneHom.coe_mk,
+    Kraus.reindexPhysical, Matrix.submatrix_apply]
+  exact (Kraus.decodeBlockEquiv 3 2).sum_comp fun j =>
+    blockKronAction 2 akltZ2Z2Action g (Kraus.decodeBlockEquiv 3 2 i) j • Kraus.block akltTensor 2 j
 
 /-- The blocked AKLT tensor is on-site symmetric under `Z₂ × Z₂`, with each group
 element acting by the Kronecker square of the corresponding spin-`1` `π`-rotation.
@@ -89,8 +104,11 @@ The bond gauges are the same anticommuting virtual gauges `σz` and `iσy` as fo
 the single-site tensor, so the blocked tensor realizes the same non-trivial SPT
 phase. -/
 theorem aklt_blocked_isOnSiteSymmetric_Z2Z2 :
-    IsOnSiteSymmetric akltBlocked akltBlockedZ2Z2Action :=
-  isOnSiteSymmetric_blockTensor akltTensor akltZ2Z2Action 2 aklt_isOnSiteSymmetric_Z2Z2
+    IsOnSiteSymmetric akltBlocked akltBlockedZ2Z2Action := by
+  intro g N s
+  rw [twistedTensor_akltBlocked, akltBlocked, MPTensor.mpv_reindexPhysical,
+    MPTensor.mpv_reindexPhysical]
+  exact isOnSiteSymmetric_block akltTensor akltZ2Z2Action 2 aklt_isOnSiteSymmetric_Z2Z2 g N _
 
 /-! #### Normalization of the blocked AKLT transfer map -/
 
@@ -133,14 +151,8 @@ private theorem aklt_sum_conjTranspose_mul :
 the single-site letters propagates to length-`2` words. -/
 theorem akltBlocked_transferMap_one : Kraus.transferMap akltBlocked 1 = 1 := by
   classical
-  rw [Kraus.transferMap_apply]
-  simp only [Matrix.mul_one, akltBlocked, Kraus.blockTensor, Kraus.reindexPhysical,
-    Kraus.block_apply, Kraus.decodeBlockEquiv_apply]
-  rw [Fintype.sum_equiv (Kraus.decodeBlockEquiv 3 2)
-    (fun I => Kraus.evalWord akltTensor (List.ofFn (Kraus.decodeBlock 3 2 I)) *
-      (Kraus.evalWord akltTensor (List.ofFn (Kraus.decodeBlock 3 2 I)))ᴴ)
-    (fun ρ => Kraus.evalWord akltTensor (List.ofFn ρ) * (Kraus.evalWord akltTensor (List.ofFn ρ))ᴴ)
-    (fun I => by rw [Kraus.decodeBlockEquiv_apply])]
+  rw [akltBlocked, Kraus.transferMap_reindexPhysical_equiv, Kraus.transferMap_apply]
+  simp only [Matrix.mul_one, Kraus.block_apply]
   exact sum_evalWord_mul_conjTranspose_evalWord akltTensor aklt_sum_mul_conjTranspose 2
 
 /-- The maximally mixed boundary state `Λ = (1/2)·1` is a fixed point of the
@@ -149,10 +161,9 @@ single-site letters propagates to length-`2` words. -/
 private theorem akltBlocked_adjoint_fixes_maximallyMixed :
     Kraus.transferMap (fun i => (akltBlocked i)ᴴ) ((1 / 2 : ℂ) • 1) = (1 / 2 : ℂ) • 1 := by
   classical
-  have hleft : ∑ i : Fin (blockPhysDim 3 2),
-      (akltBlocked i)ᴴ * akltBlocked i = 1 := by
-    simpa only [akltBlocked, Kraus.blockTensor, Kraus.IsTP] using
-      (Kraus.isTP_reindexPhysical_iff (Kraus.decodeBlockEquiv _ _) _).2
+  have hleft : ∑ i, (akltBlocked i)ᴴ * akltBlocked i = 1 := by
+    simpa only [akltBlocked, Kraus.IsTP] using
+        (Kraus.isTP_reindexPhysical_iff (Kraus.decodeBlockEquiv _ _) _).2
       (Kraus.IsTP.block (A := akltTensor) aklt_sum_conjTranspose_mul 2)
   rw [Kraus.transferMap_apply]
   simp only [Matrix.conjTranspose_conjTranspose, Matrix.mul_smul, Matrix.smul_mul,
@@ -164,8 +175,10 @@ single-site representation is unitary (`aklt_isUnitary_Z2Z2`) and the Kronecker
 power preserves unitarity. -/
 theorem akltBlockedZ2Z2Action_unitary (g : Multiplicative (ZMod 2 × ZMod 2)) :
     akltBlockedZ2Z2Action g * (akltBlockedZ2Z2Action g)ᴴ = 1 := by
-  rw [akltBlockedZ2Z2Action, blockKronAction_apply]
-  exact blockKron_mul_conjTranspose 2 (akltZ2Z2Action g) (aklt_isUnitary_Z2Z2 g)
+  simp only [akltBlockedZ2Z2Action, MonoidHom.coe_mk, OneHom.coe_mk, Matrix.conjTranspose_submatrix,
+    Matrix.submatrix_mul_equiv, blockKronAction_apply,
+    blockKron_mul_conjTranspose 2 (akltZ2Z2Action g) (aklt_isUnitary_Z2Z2 g),
+    Matrix.submatrix_one_equiv]
 
 /-- The blocked AKLT tensor has virtual-boundary nondecay for every element of
 its `Z₂ × Z₂` symmetry, including the identity.
@@ -226,7 +239,6 @@ the cluster state) enter through
 -/
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
-open Kraus (blockPhysDim)
 
 namespace MPSTensor
 
@@ -246,13 +258,14 @@ adjoint transfer map of the blocked AKLT tensor has even dimension. -/
 theorem akltBlocked_even_finrank_eigenspace {Λ : Matrix (Fin 2) (Fin 2) ℂ}
     (hΛpos : Λ.PosDef) (hΛfix : Kraus.transferMap (fun i => (akltBlocked i)ᴴ) Λ = Λ)
     (μ : ℂ) : Even (Module.finrank ℂ (Module.End.eigenspace (Matrix.toLin' Λ) μ)) := by
-  have hgauge (g : Multiplicative (ZMod 2 × ZMod 2)) (I : Fin (blockPhysDim 3 2)) :
+  have hgauge (g : Multiplicative (ZMod 2 × ZMod 2)) (I : Fin (Kraus.blockPhysDim 3 2)) :
       ∑ j, akltBlockedZ2Z2Action g I j • akltBlocked j =
         (1 : ℂ) • ((akltProjRep.X g : Matrix (Fin 2) (Fin 2) ℂ) * akltBlocked I *
           (((akltProjRep.X g)⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ)) := by
     rw [one_smul]
-    exact twistedTensor_blockTensor_eq_gauge (fun i =>
-      by simpa using eq_one_smul_conj_of_intertwine _ (akltTensor_twist_intertwine g i)) 2 I
+    exact congrFun (twistedTensor_akltBlocked g) I |>.trans <| twistedTensor_block_eq_gauge
+        (fun i =>
+      by simpa using eq_one_smul_conj_of_intertwine _ (akltTensor_twist_intertwine g i)) 2 _
   exact even_finrank_eigenspace_of_anticommuting_gauges akltBlocked_isInjective
     akltBlocked_transferMap_one hΛpos hΛfix (akltBlockedZ2Z2Action_unitary _)
     (akltBlockedZ2Z2Action_unitary _) one_ne_zero one_ne_zero

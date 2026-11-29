@@ -133,7 +133,7 @@ right factor at site `n` to the left factor at site `n + 1`.
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section IV. -/
 noncomputable def loopProductState (F : BeigiSectorGraphData A)
-    (l : Loop F.edgeWeight) {N : ℕ} [NeZero N] : NSiteSpace d N :=
+    (l : Loop F.edgeWeight) {N : ℕ} [NeZero N] : NSiteSpace (Fin d) N :=
   fun s ↦ ∑ t : Fin N → Fin d,
     (∏ n : Fin N, F.unitary (s n) (t n)) * F.loopCyclicProduct l t
 
@@ -216,7 +216,7 @@ positive chain length.
 Source: Beigi, J. Phys. A 45 (2012) 025306, Section IV. -/
 theorem loopCyclicProduct_ne_zero (F : BeigiSectorGraphData A)
     (l : Loop F.edgeWeight) {N : ℕ} [NeZero N] :
-    F.loopCyclicProduct l ≠ (0 : NSiteSpace d N) := by
+    F.loopCyclicProduct l ≠ (0 : NSiteSpace (Fin d) N) := by
   classical
   have hexists : ∃ q, F.loopBondVector l q ≠ 0 := by
     by_contra h

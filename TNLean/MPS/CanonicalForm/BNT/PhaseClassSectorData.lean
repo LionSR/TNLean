@@ -166,12 +166,12 @@ theorem collapsedBntSectorDecomp_totalDim_eq_sum_dim
 /-- `collapsedBntSectorDecomp` carries `HasBNTSectorData`.  Exposed (was previously
 `private`) for the prepared-block SectorBNT constructor. -/
 theorem collapsedBntSectorDecomp_hasBNT
-    {d r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
+    {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
     (μ : Fin r → ℂ)
-    (blocks : (k : Fin r) → MPSTensor d (dim k))
-    (hTP : ∀ k, ∑ i : Fin d, (blocks k i)ᴴ * blocks k i = 1)
+    (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
+    (hTP : ∀ k, ∑ i : α, (blocks k i)ᴴ * blocks k i = 1)
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
-    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.transferMap (ι := Fin d) (n := Fin (dim k)) (blocks k)))
+    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin (dim k)) (blocks k)))
     (hμne : ∀ k, μ k ≠ 0) :
     HasBNTSectorData (collapsedBntSectorDecomp μ blocks hμne) := by
   classical
@@ -179,7 +179,7 @@ theorem collapsedBntSectorDecomp_hasBNT
   let P := collapsedBntSectorDecomp μ blocks hμne
   have hLI : ∃ N0 : ℕ, ∀ N > N0,
       LinearIndependent ℂ
-        (fun j : Fin classes.g => mpvState (α := Fin d) (blocks (classes.repr j)) N) := by
+        (fun j : Fin classes.g => mpvState (α := α) (blocks (classes.repr j)) N) := by
     apply exists_eventually_linearIndependent_of_overlap_tendsto_orthonormal
       (fun j : Fin classes.g => blocks (classes.repr j))
     · intro j

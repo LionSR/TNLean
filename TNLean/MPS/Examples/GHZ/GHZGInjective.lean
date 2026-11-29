@@ -48,7 +48,7 @@ and virtual levels and a blocking of two sites, it is the GHZ tensor.
   `MPSTensor.gInjTensor_eq_one_of_hasEigenvalue`: the renormalization fixed point.
 * `MPSTensor.isGInjective_gInjTensor`: `G`-injectivity.
 * `MPSTensor.gInjTensor_isOnSiteSymmetric`: invariance under the regular representation.
-* `MPSTensor.z2FourierGInjTensor_eq_blockTensor_ghz`: the `ℤ₂` case is the blocked GHZ tensor.
+* `MPSTensor.z2FourierGInjTensor_gaugeEquiv_block_ghz`: the `ℤ₂` case is the blocked GHZ tensor.
 
 ## References
 
@@ -306,13 +306,14 @@ by the discrete Fourier transform) both on physical and virtual level and with a
 two sites"): after the Fourier transform on the physical label and conjugation of the bond by
 the Fourier matrix, the `ℤ₂` tensor of equation `GinjMPS` is the two-site blocking of the GHZ
 tensor. -/
-theorem z2FourierGInjTensor_eq_blockTensor_ghz :
-    GaugeEquiv z2FourierGInjTensor (Kraus.blockTensor (ghzTensorD 2) 2) := by
+theorem z2FourierGInjTensor_gaugeEquiv_block_ghz :
+    GaugeEquiv z2FourierGInjTensor
+      (Kraus.reindexPhysical (Kraus.decodeBlockEquiv 2 2) (Kraus.block (ghzTensorD 2) 2)) := by
   refine ⟨z2FourierGL, fun I => ?_⟩
   obtain ⟨w, rfl⟩ := (Kraus.decodeBlockEquiv 2 2).symm.surjective I
-  have hL : Kraus.blockTensor (ghzTensorD 2) 2 ((Kraus.decodeBlockEquiv 2 2).symm w) =
-      ghzTensorD 2 (w 0) * ghzTensorD 2 (w 1) := by
-    simp [Kraus.blockTensor, Kraus.reindexPhysical, List.ofFn_succ, Kraus.evalWord_cons]
+  have hL : Kraus.reindexPhysical (Kraus.decodeBlockEquiv 2 2) (Kraus.block (ghzTensorD 2) 2)
+      ((Kraus.decodeBlockEquiv 2 2).symm w) = ghzTensorD 2 (w 0) * ghzTensorD 2 (w 1) := by
+    simp [Kraus.reindexPhysical, Kraus.block_apply, List.ofFn_succ, Kraus.evalWord_cons]
   have hR : z2FourierGInjTensor ((Kraus.decodeBlockEquiv 2 2).symm w) =
       ∑ i : Fin 2, ∑ j : Fin 2, ((1 / 2 : ℂ) * z2Fourier (w 0) i * z2Fourier (w 1) j) •
         gInjTensor z2Label (gInjPhysEquiv z2Label (z2Label.symm i, z2Label.symm j)) := by

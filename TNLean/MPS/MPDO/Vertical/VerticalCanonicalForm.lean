@@ -118,12 +118,6 @@ maps assemble into the coisometry of the vertical canonical form.
 
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Proposition 4.13, lines 1863--1921.
-
-**Bridge (T.2b):** The blocking lemmas of this module still reads an operator tensor through
-`MPOTensor.toMPSTensor`, because the Fin-encoded blocking `Kraus.blockTensor` (with
-`MPOTensor.toMPSTensor_blockTensor`, `MPOTensor.toMPSTensor_blockTwo`) is stated on the alphabet
-`Fin (d * d)`. The bridge is removed when the blocking moves to `Kraus.block` (step T.2b of
-`docs/tensor_type_unification.md`).
 -/
 
 section
@@ -322,17 +316,6 @@ namespace MPOTensor
 
 variable {d D : ℕ}
 
-/-- An operator tensor is in literal CPSV canonical form on the pair alphabet exactly when its
-doubled-index view is. -/
-private theorem isCPSVCanonicalForm_toMPSTensor_iff {d' : ℕ} (M : MPOTensor d' D) :
-    MPTensor.IsCPSVCanonicalForm M.toMPSTensor ↔ MPTensor.IsCPSVCanonicalForm M := by
-  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · convert h.reindexPhysical finProdFinEquiv using 1
-    funext ij
-    simp [toMPSTensor_eq_reindexPhysical, Kraus.reindexPhysical]
-  · rw [toMPSTensor_eq_reindexPhysical]
-    exact h.reindexPhysical _
-
 /-- Literal CPSV canonical form is preserved by arbitrary positive MPO physical
 blocking.
 
@@ -342,9 +325,8 @@ the iterated form of the same operation. -/
 theorem isCPSVCanonicalForm_blockTensor {M : MPOTensor d D}
     (hM : MPTensor.IsCPSVCanonicalForm M) (p : ℕ) (hp : 0 < p) :
     MPTensor.IsCPSVCanonicalForm (blockTensor M p) := by
-  rw [← isCPSVCanonicalForm_toMPSTensor_iff, toMPSTensor_blockTensor]
-  exact (((isCPSVCanonicalForm_toMPSTensor_iff M).2 hM).blockTensor p hp).reindexPhysical
-    (blockedDoubledIndexEquiv d p)
+  rw [blockTensor_eq_reindexPhysical_block]
+  exact (hM.block p hp).reindexPhysical (blockedPairIndexEquiv d p)
 
 /-- Literal CPSV canonical form is preserved by concrete two-site MPO
 blocking.
@@ -354,9 +336,9 @@ Source: arXiv:1606.00608, lines 636--659, especially the two-site maps
 theorem isCPSVCanonicalForm_blockTwo {M : MPOTensor d D}
     (hM : MPTensor.IsCPSVCanonicalForm M) :
     MPTensor.IsCPSVCanonicalForm (blockTwo M) := by
-  rw [← isCPSVCanonicalForm_toMPSTensor_iff, toMPSTensor_blockTwo]
-  exact (((isCPSVCanonicalForm_toMPSTensor_iff M).2 hM).blockTensor 2
-    (by norm_num)).reindexPhysical (twoSiteDoubledIndexEquiv d)
+  have h := (isCPSVCanonicalForm_blockTensor hM 2 (by norm_num)).reindexPhysical
+    (Equiv.prodCongr (twoSiteBlockEquiv d) (twoSiteBlockEquiv d))
+  exact h
 
 end MPOTensor
 

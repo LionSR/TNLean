@@ -179,6 +179,38 @@ private theorem evalWord_ketLeftMul_ofFn
       simp [← Fintype.sum_prod_type', Fin.consEquiv, Fin.prod_univ_succ,
         List.ofFn_succ, evalWord_cons, smul_smul, mul_comm]
 
+/-- The Kronecker power `MPSTensor.blockKron k Q` read on the numbered blocked
+physical alphabet `Fin (blockPhysDim d k)` of the operator blocking `blockTensor`. -/
+noncomputable def numberedBlockKron (k : ℕ) (Q : Matrix (Fin d) (Fin d) ℂ) :
+    Matrix (Fin (Kraus.blockPhysDim d k)) (Fin (Kraus.blockPhysDim d k)) ℂ :=
+  (MPSTensor.blockKron k Q).submatrix (Kraus.decodeBlockEquiv d k) (Kraus.decodeBlockEquiv d k)
+
+@[simp] theorem numberedBlockKron_apply (k : ℕ) (Q : Matrix (Fin d) (Fin d) ℂ)
+    (I J : Fin (Kraus.blockPhysDim d k)) :
+    numberedBlockKron k Q I J =
+      ∏ n : Fin k, Q (Kraus.decodeBlock d k I n) (Kraus.decodeBlock d k J n) := rfl
+
+/-- The numbered Kronecker power is multiplicative. -/
+theorem numberedBlockKron_mul (k : ℕ) (P Q : Matrix (Fin d) (Fin d) ℂ) :
+    numberedBlockKron k (P * Q) = numberedBlockKron k P * numberedBlockKron k Q := by
+  simp only [numberedBlockKron, MPSTensor.blockKron_mul, Matrix.submatrix_mul_equiv]
+
+/-- The numbered Kronecker power of the identity is the identity. -/
+theorem numberedBlockKron_one (k : ℕ) :
+    numberedBlockKron k (1 : Matrix (Fin d) (Fin d) ℂ) = 1 := by
+  simp only [numberedBlockKron, MPSTensor.blockKron_one, Matrix.submatrix_one_equiv]
+
+/-- The numbered Kronecker power commutes with the conjugate transpose. -/
+theorem numberedBlockKron_conjTranspose (k : ℕ) (Q : Matrix (Fin d) (Fin d) ℂ) :
+    (numberedBlockKron k Q)ᴴ = numberedBlockKron k Qᴴ := by
+  simp only [numberedBlockKron, Matrix.conjTranspose_submatrix, MPSTensor.blockKron_conjTranspose]
+
+/-- The numbered Kronecker power preserves unitarity. -/
+theorem numberedBlockKron_mul_conjTranspose (k : ℕ) (Q : Matrix (Fin d) (Fin d) ℂ)
+    (hQ : Q * Qᴴ = 1) :
+    numberedBlockKron k Q * (numberedBlockKron k Q)ᴴ = 1 := by
+  rw [numberedBlockKron_conjTranspose, ← numberedBlockKron_mul, hQ, numberedBlockKron_one]
+
 /-- Blocking a tensor after a one-site ket action is the ket action of the
 corresponding tensor power on the blocked tensor. This includes length zero.
 
@@ -186,13 +218,14 @@ Source: arXiv:1703.09188, Lemma `lemma:sym-trafo-swap`, lines 2065--2085,
 and Definition `def:equivalent-symmetry`, lines 1356--1366. -/
 theorem blockTensor_ketLeftMul (W : MPOTensor d D)
     (Q : Matrix (Fin d) (Fin d) ℂ) (k : ℕ) :
-    blockTensor (W.ketLeftMul Q) k = (blockTensor W k).ketLeftMul (MPSTensor.blockKron k Q) := by
+    blockTensor (W.ketLeftMul Q) k = (blockTensor W k).ketLeftMul
+        (MPOTensor.numberedBlockKron k Q) := by
   funext ⟨i, j⟩
   simp only [ketLeftMul, blockTensor_apply]
   change evalWord (W.ketLeftMul Q)
     (List.ofFn (Kraus.decodeBlock d k i)) (List.ofFn (Kraus.decodeBlock d k j)) =
       ∑ l : Fin (Kraus.blockPhysDim d k),
-        MPSTensor.blockKron k Q i l •
+        MPOTensor.numberedBlockKron k Q i l •
           evalWord W (List.ofFn (Kraus.decodeBlock d k l))
             (List.ofFn (Kraus.decodeBlock d k j))
   rw [evalWord_ketLeftMul_ofFn]
@@ -211,22 +244,22 @@ theorem exists_strictlyEquivalentUnderSymmetry_blockTensor_iff_ketLeftMul
     (hQQ : Q * Q = 1)
     (hST : ∀ k : ℕ, 0 < k → ∀ {E : ℕ} (W : MPOTensor (Kraus.blockPhysDim d k) E),
       IsInvariantUnderSymmetry (S.block k) W ↔
-        IsInvariantUnderSymmetry (T.block k) (W.ketLeftMul (MPSTensor.blockKron k Q)))
+        IsInvariantUnderSymmetry (T.block k) (W.ketLeftMul (MPOTensor.numberedBlockKron k Q)))
     (U : MPOTensor d Da) (V : MPOTensor d Db) :
     (∃ k > 0, StrictlyEquivalentUnderSymmetry (S.block k)
       (blockTensor U k) (blockTensor V k) rfl) ↔
       (∃ k > 0, StrictlyEquivalentUnderSymmetry (T.block k)
         (blockTensor (U.ketLeftMul Q) k) (blockTensor (V.ketLeftMul Q) k) rfl) := by
   refine exists_congr fun k => and_congr_right fun hk => ?_
-  have hQk : MPSTensor.blockKron k Q ∈
+  have hQk : MPOTensor.numberedBlockKron k Q ∈
       Matrix.unitaryGroup (Fin (Kraus.blockPhysDim d k)) ℂ := by
     rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose]
-    exact MPSTensor.blockKron_mul_conjTranspose k Q
+    exact MPOTensor.numberedBlockKron_mul_conjTranspose k Q
       (by simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp hQ)
-  have hQQk : MPSTensor.blockKron k Q * MPSTensor.blockKron k Q = 1 := by
-    rw [← MPSTensor.blockKron_mul, hQQ, MPSTensor.blockKron_one]
+  have hQQk : MPOTensor.numberedBlockKron k Q * MPOTensor.numberedBlockKron k Q = 1 := by
+    rw [← MPOTensor.numberedBlockKron_mul, hQQ, MPOTensor.numberedBlockKron_one]
   simpa only [blockTensor_ketLeftMul] using
     strictlyEquivalentUnderSymmetry_iff_ketLeftMul (S.block k) (T.block k)
-      (MPSTensor.blockKron k Q) hQk hQQk (hST k hk) (blockTensor U k) (blockTensor V k)
+      (MPOTensor.numberedBlockKron k Q) hQk hQQk (hST k hk) (blockTensor U k) (blockTensor V k)
 
 end MPOTensor

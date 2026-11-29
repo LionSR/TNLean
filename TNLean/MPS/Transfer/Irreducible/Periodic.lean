@@ -33,7 +33,6 @@ open MPTensor
 section Periodic
 
 open scoped Matrix BigOperators Matrix.Norms.Operator Kraus
-open Kraus (wordOfBlock blockTensor)
 
 namespace MPSTensor
 
@@ -153,13 +152,13 @@ structure.
 structure is a normalized MPV-level representation of the source irreducible
 form and imposes the additional empty-word equality. Documented in
 `docs/paper-gaps/dccsp17_periodic_overlap_route_alignment.tex`. -/
-structure IsIrreducibleForm (A : MPSTensor d D) where
+structure IsIrreducibleForm (A : MPTensor α (Fin D)) where
   /-- Number of blocks. -/
   r : ℕ
   /-- Bond dimensions of the blocks. -/
   dim : Fin r → ℕ
   /-- Block tensors. -/
-  blocks : (k : Fin r) → MPSTensor d (dim k)
+  blocks : (k : Fin r) → MPTensor α (Fin (dim k))
   /-- Complex weights, written as positive real scalars. -/
   μ : Fin r → ℂ
   /-- Every block is periodic with period `period k`. -/
@@ -171,7 +170,7 @@ structure IsIrreducibleForm (A : MPSTensor d D) where
   weight_pos : ∀ k, 0 < (μ k).re ∧ (μ k).im = 0
   /-- The scalar-weight direct-sum tensor generates the same MPV family,
   including at the empty word. -/
-  sameMPV : SameMPV₂ A (toTensorFromBlocks (α := Fin d) (μ := μ) blocks)
+  sameMPV : SameMPV₂ A (toTensorFromBlocks (μ := μ) blocks)
 
 /-- `ℤ_m`-gauge equivalence for periodic tensors. -/
 def ZGaugeEquiv (m : ℕ) (A B : MPSTensor d D) : Prop :=
@@ -314,39 +313,39 @@ private lemma evalWord_leftMul_of_commute
 
 /-- Blocking a `ℤ_m`-gauge equivalence by a full period kills the `Z`-phase and
 produces an ordinary gauge equivalence. -/
-theorem ZGaugeEquiv.blockTensor_gaugeEquiv {m : ℕ} {A B : MPSTensor d D}
+theorem ZGaugeEquiv.block_gaugeEquiv {m : ℕ} {A B : MPSTensor d D}
     (h : ZGaugeEquiv m A B) :
-    GaugeEquiv (blockTensor A m) (blockTensor B m) := by
+    GaugeEquiv (Kraus.block A m) (Kraus.block B m) := by
   classical
   rcases h with ⟨Y, Z, hpow, hcomm, hrel⟩
   refine ⟨Y⁻¹, ?_⟩
   intro i
   have hWord :
-      Kraus.evalWord A (wordOfBlock d m i) =
-        (Y : Matrix (Fin D) (Fin D) ℂ) * Kraus.evalWord B (wordOfBlock d m i) *
+      Kraus.evalWord A (List.ofFn i) =
+        (Y : Matrix (Fin D) (Fin D) ℂ) * Kraus.evalWord B (List.ofFn i) *
           (((Y⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) := by
     calc
-      Kraus.evalWord A (wordOfBlock d m i)
-          = Z ^ (wordOfBlock d m i).length * Kraus.evalWord A (wordOfBlock d m i) := by
+      Kraus.evalWord A (List.ofFn i)
+          = Z ^ (List.ofFn i).length * Kraus.evalWord A (List.ofFn i) := by
               simp [hpow]
-      _ = Kraus.evalWord (fun j => Z * A j) (wordOfBlock d m i) :=
-            (evalWord_leftMul_of_commute hcomm (wordOfBlock d m i)).symm
-      _ = (Y : Matrix (Fin D) (Fin D) ℂ) * Kraus.evalWord B (wordOfBlock d m i) *
+      _ = Kraus.evalWord (fun j => Z * A j) (List.ofFn i) :=
+            (evalWord_leftMul_of_commute hcomm (List.ofFn i)).symm
+      _ = (Y : Matrix (Fin D) (Fin D) ℂ) * Kraus.evalWord B (List.ofFn i) *
             (((Y⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) := by
             simpa using
               (evalWord_gauge (A := B) (B := fun j => Z * A j) Y
-                (by intro j; simpa using hrel j) (wordOfBlock d m i))
+                (by intro j; simpa using hrel j) (List.ofFn i))
   have := congrArg (fun M =>
     (((Y⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * M *
       (Y : Matrix (Fin D) (Fin D) ℂ))) hWord
-  simpa [Kraus.blockTensor, Kraus.reindexPhysical, Kraus.wordOfBlock, Matrix.mul_assoc] using
+  simpa [Kraus.block_apply, Matrix.mul_assoc] using
     this.symm
 
 /-- Full-period blocking turns a `ℤ_m`-gauge equivalence into MPV equality. -/
-theorem ZGaugeEquiv.blockTensor_sameMPV {m : ℕ} {A B : MPSTensor d D}
+theorem ZGaugeEquiv.block_sameMPV {m : ℕ} {A B : MPSTensor d D}
     (h : ZGaugeEquiv m A B) :
-    SameMPV (blockTensor A m) (blockTensor B m) :=
-  GaugeEquiv.sameMPV (ZGaugeEquiv.blockTensor_gaugeEquiv h)
+    SameMPV (Kraus.block A m) (Kraus.block B m) :=
+  GaugeEquiv.sameMPV (ZGaugeEquiv.block_gaugeEquiv h)
 
 /-- A positive period is determined by its set of complex roots of unity.
 

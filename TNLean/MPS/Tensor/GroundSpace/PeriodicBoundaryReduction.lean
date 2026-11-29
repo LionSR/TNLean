@@ -19,7 +19,7 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-! ### Uniqueness theorems -/
 
@@ -28,11 +28,17 @@ coincides with \(ℂ V^{(N)}(A)\) when the window size satisfies \(L ≥ 2\).
 
 For injective tensors, the open-chain intersection argument requires only
 a window of at least `2` sites. -/
-theorem chainGroundSpace_eq_mpvSubmodule {A : MPSTensor d D} [NeZero D]
+theorem chainGroundSpace_eq_mpvSubmodule [Finite α] {A : MPTensor α (Fin D)} [NeZero D]
     (hA : Kraus.IsInjective A) {L N : ℕ} (hN : 2 ≤ N) (hL : 1 < L) (hLN : L ≤ N) :
     chainGroundSpace A L N = mpvSubmodule A N := by
+  have : Fintype α := Fintype.ofFinite α
   have hN0 : 0 < N := by omega
-  have : NeZero d := Kraus.neZero_d_of_isInjective hA
+  have : Nonempty α := by
+    by_contra h
+    rw [not_nonempty_iff] at h
+    have hA' := hA
+    rw [Kraus.IsInjective, Set.range_eq_empty A, Submodule.span_empty] at hA'
+    exact bot_ne_top hA'
   apply le_antisymm
   · -- ⊆ direction: chainGroundSpace ≤ mpvSubmodule
     intro ψ hψ
@@ -49,7 +55,7 @@ theorem chainGroundSpace_eq_mpvSubmodule {A : MPSTensor d D} [NeZero D]
     rw [groundSpace, LinearMap.mem_range] at hψGS
     obtain ⟨X, hX⟩ := hψGS
     -- Step 3: X commutes with all A j (periodic boundary condition)
-    have hComm : ∀ j : Fin d, X * A j = A j * X := by
+    have hComm : ∀ j : α, X * A j = A j * X := by
       apply boundary_matrix_commutes hA hN hL hLN
       intro i τ
       rw [show groundSpaceMap A N X = ψ from hX]
@@ -93,19 +99,20 @@ periodic-boundary closure-property step expose the boundary matrix \(X\) on the
 two sides of the same length \(N-(L₀+1)\) complement word. This theorem gives
 the local algebraic output needed for the remaining periodic-boundary coordinate comparison
 (arXiv:2011.12127, Section IV.C, lines 2078--2079). -/
-theorem chainGroundSpace_wrapped_boundary_compatibilities_of_isNBlkInjective
-    {A : MPSTensor d D} [NeZero D] {L₀ L N : ℕ}
+theorem chainGroundSpace_wrapped_boundary_compatibilities_of_isNBlkInjective [Finite α]
+    {A : MPTensor α (Fin D)} [NeZero D] {L₀ L N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     (hN : 2 ≤ N) (hL : L₀ < L) (hLN : L ≤ N)
-    {ψ : NSiteSpace d N} {X : Matrix (Fin D) (Fin D) ℂ}
+    {ψ : NSiteSpace α N} {X : Matrix (Fin D) (Fin D) ℂ}
     (hψ : ψ ∈ chainGroundSpace A L N) (hψX : ψ = groundSpaceMap A N X) :
-    ∃ Ywrap Ymirror : (Fin N → Fin d) → Matrix (Fin D) (Fin D) ℂ,
-      (∀ (j : Fin d) (τ : Fin N → Fin d),
+    ∃ Ywrap Ymirror : (Fin N → α) → Matrix (Fin D) (Fin D) ℂ,
+      (∀ (j : α) (τ : Fin N → α),
         Kraus.evalWord A (List.ofFn (fun k : Fin (N - (L₀ + 1)) =>
           τ ⟨k.val + L₀, by omega⟩)) * A j * X = Ywrap τ * A j) ∧
-      (∀ (j : Fin d) (τ : Fin N → Fin d),
+      (∀ (j : α) (τ : Fin N → α),
         X * A j * Kraus.evalWord A (List.ofFn (fun k : Fin (N - (L₀ + 1)) =>
           τ ⟨k.val + 1, by omega⟩)) = A j * Ymirror τ) := by
+  have : Fintype α := Fintype.ofFinite α
   obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
   have hN0 : 0 < M + 1 := by omega
   have hL₀N : L₀ + 1 ≤ M + 1 := by omega
@@ -117,9 +124,9 @@ theorem chainGroundSpace_wrapped_boundary_compatibilities_of_isNBlkInjective
       (by omega : L₀ + 1 ≤ L) hLN hψmap
   rw [chainGroundSpace, dite_eq_left ⟨hN0, hL₀N⟩] at hψred
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψred
-  have hGSAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → Fin d),
+  have hGSAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
       ∃ Y : Matrix (Fin D) (Fin D) ℂ,
-        ∀ σ_w : Fin (L₀ + 1) → Fin d,
+        ∀ σ_w : Fin (L₀ + 1) → α,
           Matrix.trace (Kraus.evalWord A (List.ofFn
             (cyclicCfg hN0 (L₀ + 1) i σ_w τ)) * X) =
           Matrix.trace (Kraus.evalWord A (List.ofFn σ_w) * Y) := by

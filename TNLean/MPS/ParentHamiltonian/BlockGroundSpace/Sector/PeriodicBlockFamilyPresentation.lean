@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PrimitiveSectorRepresentatives
 
@@ -36,28 +37,31 @@ this corrected period one.
 open MPTensor
 
 open scoped Matrix ComplexOrder BigOperators
-open Kraus (blockPhysDim blockTensor)
 namespace MPSTensor
-variable {d r : ℕ} {dim : Fin r → ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ}
 
+omit [DecidableEq α] [Fintype α] in
 /-- Blocking preserves the sum of open-boundary block spaces under the literal
 configuration isometry. Nonzero weights do not affect these spaces, and no
 periodicity or positivity is needed. Source: Nachtergaele,
 arXiv:cond-mat/9410110, Section 3, lines 1504--1538; DCCSP17,
 arXiv:1708.00029, Lemma lem:blocking-arbitrary, lines 434--451. -/
-theorem map_groundSpace_blockTensor_toTensorFromBlocks_eq_iSup
-    (μ : Fin r → ℂ) (A : ∀ j, MPSTensor d (dim j)) (hμ : ∀ j, μ j ≠ 0)
+theorem map_groundSpace_blockTensor_toTensorFromBlocks_eq_iSup [Finite α]
+    (μ : Fin r → ℂ) (A : ∀ j, MPTensor α (Fin (dim j))) (hμ : ∀ j, μ j ≠ 0)
     (L N : ℕ) :
-    ((groundSpace (blockTensor (toTensorFromBlocks μ A) L) N).map (WithLp.linearEquiv 2 ℂ
+    ((groundSpace (Kraus.block (toTensorFromBlocks μ A) L) N).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap) =
-      ⨆ j, ((groundSpace (blockTensor (A j) L) N).map (WithLp.linearEquiv 2 ℂ
+      ⨆ j, ((groundSpace (Kraus.block (A j) L) N).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap) := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   apply Submodule.map_injective_of_injective
-    (blockedConfigLinearIsometryEquiv d N L).injective
+    (blockedConfigLinearIsometryEquiv N L).injective
   rw [map_groundSpace_blockTensor_map, Submodule.map_iSup]
   simp only [map_groundSpace_blockTensor_map,
     map_groundSpace_toTensorFromBlocks_eq_iSup μ A hμ]
 
+omit [DecidableEq α] in
 /-- A finite collection of finite primitive faithful families has one
 inequivalent primitive presentation of the sum of all its boundary spaces.
 Empty families are permitted. Source: CPSV16, arXiv:1606.00608,
@@ -66,13 +70,13 @@ Section 3 and Lemma disjoint. -/
 theorem exists_primitive_nestedFamilyPresentation
     (c : Fin r → ℕ) (dims : ∀ j, Fin (c j) → ℕ)
     [∀ j a, NeZero (dims j a)]
-    (B : ∀ j a, MPSTensor d (dims j a))
+    (B : ∀ j a, MPTensor α (Fin (dims j a)))
     (ρ : ∀ j a, Matrix (Fin (dims j a)) (Fin (dims j a)) ℂ)
     (hP : ∀ j a, Kraus.HasComplementaryFixedPointGap (B j a) (ρ j a))
     (hρ : ∀ j a, (ρ j a).PosDef) :
     ∃ (g : ℕ) (bdim : Fin g → ℕ) (hdim : ∀ a, 0 < bdim a),
       let _ : ∀ a, NeZero (bdim a) := fun a => ⟨Nat.ne_of_gt (hdim a)⟩
-      ∃ (C : ∀ a, MPSTensor d (bdim a))
+      ∃ (C : ∀ a, MPTensor α (Fin (bdim a)))
         (σ : ∀ a, Matrix (Fin (bdim a)) (Fin (bdim a)) ℂ),
       (∀ a, Kraus.HasComplementaryFixedPointGap (C a) (σ a)) ∧ (∀ a, (σ a).PosDef) ∧
       BlocksNotGaugePhaseEquiv C ∧
@@ -83,7 +87,7 @@ theorem exists_primitive_nestedFamilyPresentation
   obtain ⟨e⟩ : Nonempty (Fin (Fintype.card (Σ j : Fin r, Fin (c j))) ≃
       (Σ j : Fin r, Fin (c j))) := ⟨(Fintype.equivFin _).symm⟩
   let fdim := fun a => dims (e a).1 (e a).2
-  let C : ∀ a, MPSTensor d (fdim a) := fun a => B (e a).1 (e a).2
+  let C : ∀ a, MPTensor α (Fin (fdim a)) := fun a => B (e a).1 (e a).2
   let σ : ∀ a, Matrix (Fin (fdim a)) (Fin (fdim a)) ℂ := fun a => ρ (e a).1 (e a).2
   let : ∀ a, NeZero (fdim a) := fun a => inferInstanceAs (NeZero (dims (e a).1 (e a).2))
   obtain ⟨g, sel, _hinj, hpos, hprim, hfaithful, hsep, _hcover, hselected⟩ :=
@@ -100,6 +104,7 @@ theorem exists_primitive_nestedFamilyPresentation
       (e.iSup_comp (g := fun a : Σ j : Fin r, Fin (c j) =>
         ((groundSpace (B a.1 a.2) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))).symm
 
+omit [DecidableEq α] in
 /-- A positive common multiple of the periods produces a primitive faithful
 family with pairwise inequivalent sectors and exactly the original blocked
 open-boundary spaces at every length. The original and representative families
@@ -107,16 +112,16 @@ may be empty. Source: DCCSP17, arXiv:1708.00029,
 Lemma lem:blocking-arbitrary, lines 434--451; CPSV16, arXiv:1606.00608,
 Proposition prop:char-BNT and Theorem thm1. -/
 theorem exists_primitive_blockFamilyPresentation_of_period_dvd
-    (μ : Fin r → ℂ) (A : ∀ j, MPSTensor d (dim j)) (hμ : ∀ j, μ j ≠ 0)
+    (μ : Fin r → ℂ) (A : ∀ j, MPTensor α (Fin (dim j))) (hμ : ∀ j, μ j ≠ 0)
     (m : Fin r → ℕ) (hPeriodic : ∀ j, IsPeriodic (m j) (A j))
     (L : ℕ) (hL : 0 < L) (hdiv : ∀ j, m j ∣ L) :
     ∃ (g : ℕ) (bdim : Fin g → ℕ) (hdim : ∀ a, 0 < bdim a),
       let _ : ∀ a, NeZero (bdim a) := fun a => ⟨Nat.ne_of_gt (hdim a)⟩
-      ∃ (B : ∀ a, MPSTensor (blockPhysDim d L) (bdim a))
+      ∃ (B : ∀ a, MPTensor (Fin L → α) (Fin (bdim a)))
         (ρ : ∀ a, Matrix (Fin (bdim a)) (Fin (bdim a)) ℂ),
       (∀ a, Kraus.HasComplementaryFixedPointGap (B a) (ρ a)) ∧ (∀ a, (ρ a).PosDef) ∧
       BlocksNotGaugePhaseEquiv B ∧
-      ∀ N, ((groundSpace (blockTensor (toTensorFromBlocks μ A) L) N).map (WithLp.linearEquiv 2 ℂ
+      ∀ N, ((groundSpace (Kraus.block (toTensorFromBlocks μ A) L) N).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap) := by
@@ -133,6 +138,7 @@ theorem exists_primitive_blockFamilyPresentation_of_period_dvd
   simp only [hGS, map_groundSpace_toTensorFromBlocks_eq_iSup (fun _ => 1) _
     (fun _ => one_ne_zero)]
 
+omit [DecidableEq α] in
 /-- Every finite periodic family admits a positive blocking length and an
 inequivalent primitive faithful presentation of its exact local support spaces.
 The product of the periods gives a common blocking length, equal to one for
@@ -140,21 +146,49 @@ an empty family. Source: DCCSP17, arXiv:1708.00029,
 Lemma lem:blocking-arbitrary, lines 434--451, followed by CPSV16,
 arXiv:1606.00608, Proposition prop:char-BNT. -/
 theorem exists_primitive_blockFamilyPresentation_of_isPeriodic
-    (μ : Fin r → ℂ) (A : ∀ j, MPSTensor d (dim j)) (hμ : ∀ j, μ j ≠ 0)
+    (μ : Fin r → ℂ) (A : ∀ j, MPTensor α (Fin (dim j))) (hμ : ∀ j, μ j ≠ 0)
     (m : Fin r → ℕ) (hPeriodic : ∀ j, IsPeriodic (m j) (A j)) :
     ∃ (L : ℕ), 0 < L ∧
       ∃ (g : ℕ) (bdim : Fin g → ℕ) (hdim : ∀ a, 0 < bdim a),
         let _ : ∀ a, NeZero (bdim a) := fun a => ⟨Nat.ne_of_gt (hdim a)⟩
-        ∃ (B : ∀ a, MPSTensor (blockPhysDim d L) (bdim a))
+        ∃ (B : ∀ a, MPTensor (Fin L → α) (Fin (bdim a)))
           (ρ : ∀ a, Matrix (Fin (bdim a)) (Fin (bdim a)) ℂ),
         (∀ a, Kraus.HasComplementaryFixedPointGap (B a) (ρ a)) ∧ (∀ a, (ρ a).PosDef) ∧
         BlocksNotGaugePhaseEquiv B ∧
-        ∀ N, ((groundSpace (blockTensor (toTensorFromBlocks μ A) L) N).map (WithLp.linearEquiv 2 ℂ
+        ∀ N, ((groundSpace (Kraus.block (toTensorFromBlocks μ A) L) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap) =
           ((groundSpace (toTensorFromBlocks (fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
               _).symm.toLinearMap) := by
+  classical
   have hL : 0 < ∏ j, m j := Finset.prod_pos fun j _ => (hPeriodic j).period_pos
   exact ⟨∏ j, m j, hL,
     exists_primitive_blockFamilyPresentation_of_period_dvd μ A hμ m hPeriodic _ hL
       (fun j => Finset.dvd_prod_of_mem m (Finset.mem_univ j))⟩
+
+omit [DecidableEq α] in
+/-- A presentation of a blocked tensor by a block family passes to any relabelling `e` of the
+blocked alphabet, applied to the blocked tensor and to every block, such as the numbering of
+blocked words. Source: arXiv:1606.00608, lines 318–344. -/
+theorem blockFamilyPresentation_reindexPhysical {β : Type*} [Fintype β]
+    {D L g : ℕ} {bdim : Fin g → ℕ} [∀ j, NeZero (bdim j)] (e : β ≃ (Fin L → α))
+    (A : MPTensor α (Fin D)) (B : ∀ j, MPTensor (Fin L → α) (Fin (bdim j)))
+    (ρ : ∀ j, Matrix (Fin (bdim j)) (Fin (bdim j)) ℂ)
+    (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
+    (hJoint : ∀ N, ((groundSpace (Kraus.block A L) N).map
+        (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
+      ((groundSpace (toTensorFromBlocks (fun _ => 1) B) N).map
+        (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
+    (∀ j, Kraus.HasComplementaryFixedPointGap (Kraus.reindexPhysical e (B j)) (ρ j)) ∧
+      BlocksNotGaugePhaseEquiv (fun j => Kraus.reindexPhysical e (B j)) ∧
+      ∀ N, ((groundSpace (Kraus.reindexPhysical e (Kraus.block A L)) N).map
+          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
+        ((groundSpace (toTensorFromBlocks (fun _ => 1)
+          fun j => Kraus.reindexPhysical e (B j)) N).map
+            (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  classical
+  refine ⟨fun j => (hP j).reindexPhysical _, hDistinct.reindexPhysical _, fun N => ?_⟩
+  rw [map_groundSpace_reindexPhysical_equiv, hJoint N,
+    ← map_groundSpace_reindexPhysical_equiv]
+  rfl
 end MPSTensor

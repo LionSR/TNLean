@@ -18,5 +18,4 @@ import TNLean.MPS.Symmetry.OnSite.PositiveLengthSymmetryCharacter
 import TNLean.MPS.Symmetry.OnSite.SpinHalfObstruction
 import TNLean.MPS.Symmetry.OnSite.StationaryDensitySymmetry
 import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
-import TNLean.MPS.Symmetry.OnSite.UnitaryVirtualGauge
 import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation

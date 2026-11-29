@@ -33,43 +33,47 @@ Lemma lem:blocking-arbitrary, lines 434--451.
 open MPTensor
 
 open scoped Matrix InnerProductSpace Matrix.Norms.Frobenius ComplexOrder
-open Kraus (blockPhysDim)
 namespace MPSTensor
-variable {d D E F L : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D E F L : ℕ}
 
 private noncomputable def windowMiddleFiber {K M r : ℕ}
-    (x : EuclideanSpace ℂ (Cfg (blockPhysDim d L) K ×
-      (Cfg (blockPhysDim d L) M × Cfg d r)))
-    (u : Cfg (blockPhysDim d L) K) (τ : Cfg d r) :
-    EuclideanSpace ℂ (Cfg (blockPhysDim d L) M) :=
+    (x : EuclideanSpace ℂ ((Fin K → Fin L → α) ×
+      ((Fin M → Fin L → α) × (Fin r → α))))
+    (u : (Fin K → Fin L → α)) (τ : Fin r → α) :
+    EuclideanSpace ℂ ((Fin M → Fin L → α)) :=
   WithLp.toLp 2 fun v => x (u, (v, τ))
 
+omit [DecidableEq α] in
 private theorem inner_eq_sum_windowMiddleFiber {K M r : ℕ}
-    (x y : EuclideanSpace ℂ (Cfg (blockPhysDim d L) K ×
-      (Cfg (blockPhysDim d L) M × Cfg d r))) :
-    ⟪x, y⟫_ℂ = ∑ u : Cfg (blockPhysDim d L) K, ∑ τ : Cfg d r,
+    (x y : EuclideanSpace ℂ ((Fin K → Fin L → α) ×
+      ((Fin M → Fin L → α) × (Fin r → α)))) :
+    ⟪x, y⟫_ℂ = ∑ u : (Fin K → Fin L → α), ∑ τ : (Fin r → α),
       ⟪windowMiddleFiber x u τ, windowMiddleFiber y u τ⟫_ℂ := by
   simp only [PiLp.inner_apply, Fintype.sum_prod_type, windowMiddleFiber]
   apply Finset.sum_congr rfl
   intro u _
   exact Finset.sum_comm
 
+omit [DecidableEq α] in
 private theorem sum_norm_sq_windowMiddleFiber {K M r : ℕ}
-    (x : EuclideanSpace ℂ (Cfg (blockPhysDim d L) K ×
-      (Cfg (blockPhysDim d L) M × Cfg d r))) :
-    ∑ u : Cfg (blockPhysDim d L) K, ∑ τ : Cfg d r,
+    (x : EuclideanSpace ℂ ((Fin K → Fin L → α) ×
+      ((Fin M → Fin L → α) × (Fin r → α)))) :
+    ∑ u : (Fin K → Fin L → α), ∑ τ : (Fin r → α),
       ‖windowMiddleFiber x u τ‖ ^ 2 = ‖x‖ ^ 2 := by
+  classical
   simpa only [map_sum, ← norm_sq_eq_re_inner] using
     (congrArg (RCLike.re : ℂ →+ ℝ) (inner_eq_sum_windowMiddleFiber x x)).symm
 
+omit [DecidableEq α] in
 private theorem windowMiddleFiber_rightMap
-    (A : MPSTensor d D) (B : MPSTensor (blockPhysDim d L) E)
+    (A : MPTensor α (Fin D)) (B : MPTensor (Fin L → α) (Fin E))
     (V : Matrix (Fin D) (Fin E) ℂ) (K M r : ℕ)
-    (x : EuclideanSpace ℂ ((Fin E × Fin D) × Cfg (blockPhysDim d L) K))
-    (u : Cfg (blockPhysDim d L) K) (τ : Cfg d r) :
+    (x : EuclideanSpace ℂ ((Fin E × Fin D) × (Fin K → Fin L → α)))
+    (u : (Fin K → Fin L → α)) (τ : Fin r → α) :
     windowMiddleFiber (residualWindowRightMapES A B V K M r x) u τ =
       groundSpaceMapES B M (Matrix.frobeniusEquivEuclidean (Fin E) (Fin E)
         (Vᴴ * Kraus.evalWord A (List.ofFn τ) * rectangularBoundaryFamilyFiberₗ u x)) := by
+  classical
   ext v
   change Matrix.trace ((Kraus.evalWord B (List.ofFn v) * Vᴴ *
     Kraus.evalWord A (List.ofFn τ)) * rectangularBoundaryFamilyFiberₗ u x) = _
@@ -80,74 +84,82 @@ private theorem windowMiddleFiber_rightMap
       (Vᴴ * Kraus.evalWord A (List.ofFn τ) * rectangularBoundaryFamilyFiberₗ u x))
   simp only [Matrix.mul_assoc]
 
+omit [DecidableEq α] in
 private theorem windowMiddleFiber_leftMap
-    (B : MPSTensor (blockPhysDim d L) F) (K M r : ℕ)
-    (y : BoundaryFamilySpace (D := F) (Cfg d r))
-    (u : Cfg (blockPhysDim d L) K) (τ : Cfg d r) :
+    (B : MPTensor (Fin L → α) (Fin F)) (K M r : ℕ)
+    (y : BoundaryFamilySpace (D := F) (Fin r → α))
+    (u : (Fin K → Fin L → α)) (τ : Fin r → α) :
     windowMiddleFiber (residualWindowLeftMapES B K M r y) u τ =
       groundSpaceMapES B M (Matrix.frobeniusEquivEuclidean (Fin F) (Fin F)
-        (boundaryFamilyEquiv (D := F) (Cfg d r) y τ *
+        (boundaryFamilyEquiv (D := F) (Fin r → α) y τ *
           Kraus.evalWord B (List.ofFn u))) := by
+  classical
   ext v
   rw [groundSpaceMapES_frobeniusEquivEuclidean_apply]
   change Matrix.trace ((Kraus.evalWord B (List.ofFn u) * Kraus.evalWord B (List.ofFn v)) *
-    boundaryFamilyEquiv (D := F) (Cfg d r) y τ) =
+    boundaryFamilyEquiv (D := F) (Fin r → α) y τ) =
     Matrix.trace (Kraus.evalWord B (List.ofFn v) *
-      (boundaryFamilyEquiv (D := F) (Cfg d r) y τ * Kraus.evalWord B (List.ofFn u)))
+      (boundaryFamilyEquiv (D := F) (Fin r → α) y τ * Kraus.evalWord B (List.ofFn u)))
   simpa only [Matrix.mul_assoc] using Matrix.trace_mul_comm
     (Kraus.evalWord B (List.ofFn u))
-    (Kraus.evalWord B (List.ofFn v) * boundaryFamilyEquiv (D := F) (Cfg d r) y τ)
+    (Kraus.evalWord B (List.ofFn v) * boundaryFamilyEquiv (D := F) (Fin r → α) y τ)
 
+omit [DecidableEq α] in
 /-- The mixed inner product of a right residual window and a left window is the sum of their
 middle-interval boundary pairings. The sector bond dimensions may differ, and every length
 may be zero. -/
 theorem inner_residualWindowRightMapES_leftMapES_cross_sector
-    (A : MPSTensor d D) (B : MPSTensor (blockPhysDim d L) E)
-    (B' : MPSTensor (blockPhysDim d L) F) (V : Matrix (Fin D) (Fin E) ℂ)
+    (A : MPTensor α (Fin D)) (B : MPTensor (Fin L → α) (Fin E))
+    (B' : MPTensor (Fin L → α) (Fin F)) (V : Matrix (Fin D) (Fin E) ℂ)
     (K M r : ℕ)
-    (x : EuclideanSpace ℂ ((Fin E × Fin D) × Cfg (blockPhysDim d L) K))
-    (y : BoundaryFamilySpace (D := F) (Cfg d r)) :
+    (x : EuclideanSpace ℂ ((Fin E × Fin D) × (Fin K → Fin L → α)))
+    (y : BoundaryFamilySpace (D := F) (Fin r → α)) :
     ⟪residualWindowRightMapES A B V K M r x, residualWindowLeftMapES B' K M r y⟫_ℂ =
-      ∑ u : Cfg (blockPhysDim d L) K, ∑ τ : Cfg d r,
+      ∑ u : (Fin K → Fin L → α), ∑ τ : (Fin r → α),
         ⟪groundSpaceMapES B M (Matrix.frobeniusEquivEuclidean (Fin E) (Fin E)
             (Vᴴ * Kraus.evalWord A (List.ofFn τ) * rectangularBoundaryFamilyFiberₗ u x)),
           groundSpaceMapES B' M (Matrix.frobeniusEquivEuclidean (Fin F) (Fin F)
-            (boundaryFamilyEquiv (D := F) (Cfg d r) y τ *
+            (boundaryFamilyEquiv (D := F) (Fin r → α) y τ *
               Kraus.evalWord B' (List.ofFn u)))⟫_ℂ := by
+  classical
   simpa only [windowMiddleFiber_rightMap, windowMiddleFiber_leftMap] using
     inner_eq_sum_windowMiddleFiber (residualWindowRightMapES A B V K M r x)
       (residualWindowLeftMapES B' K M r y)
 
+omit [DecidableEq α] in
 private theorem norm_inner_le_of_windowMiddleFiber_bound {K M r : ℕ}
-    (x y : EuclideanSpace ℂ (Cfg (blockPhysDim d L) K ×
-      (Cfg (blockPhysDim d L) M × Cfg d r))) {ε : ℝ} (hε : 0 ≤ ε)
-    (h : ∀ u : Cfg (blockPhysDim d L) K, ∀ τ : Cfg d r,
+    (x y : EuclideanSpace ℂ ((Fin K → Fin L → α) ×
+      ((Fin M → Fin L → α) × (Fin r → α)))) {ε : ℝ} (hε : 0 ≤ ε)
+    (h : ∀ u : (Fin K → Fin L → α), ∀ τ : (Fin r → α),
       ‖⟪windowMiddleFiber x u τ, windowMiddleFiber y u τ⟫_ℂ‖ ≤
         ε * ‖windowMiddleFiber x u τ‖ * ‖windowMiddleFiber y u τ‖) :
     ‖⟪x, y⟫_ℂ‖ ≤ ε * ‖x‖ * ‖y‖ := by
+  classical
   rw [inner_eq_sum_windowMiddleFiber]
   simpa only [Fintype.sum_prod_type, sum_norm_sq_windowMiddleFiber, Real.sqrt_sq_eq_abs,
     abs_of_nonneg (norm_nonneg _), mul_assoc] using
     Finset.norm_sum_le_mul_sqrt_mul_sqrt Finset.univ
-      (fun p : Cfg (blockPhysDim d L) K × Cfg d r =>
+      (fun p : (Fin K → Fin L → α) × (Fin r → α) =>
         ⟪windowMiddleFiber x p.1 p.2, windowMiddleFiber y p.1 p.2⟫_ℂ)
       (fun p => ‖windowMiddleFiber x p.1 p.2‖) (fun p => ‖windowMiddleFiber y p.1 p.2‖)
       hε (fun p _ => h p.1 p.2)
 
+omit [DecidableEq α] in
 /-- A relative middle-interval angle bound transfers to the full right and left window ranges
 with the same coefficient. No normalization, injectivity, or boundary inverse is assumed. -/
 theorem norm_inner_residualWindowRightMapES_leftMapES_le_of_prefix_bound
-    (A : MPSTensor d D) (B : MPSTensor (blockPhysDim d L) E)
-    (B' : MPSTensor (blockPhysDim d L) F) (V : Matrix (Fin D) (Fin E) ℂ)
+    (A : MPTensor α (Fin D)) (B : MPTensor (Fin L → α) (Fin E))
+    (B' : MPTensor (Fin L → α) (Fin F)) (V : Matrix (Fin D) (Fin E) ℂ)
     {K M r : ℕ} {ε : ℝ} (hε : 0 ≤ ε)
     (hAngle : ∀ x ∈ ((groundSpace B M).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap), ∀ y ∈
         ((groundSpace B' M).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap),
       ‖⟪x, y⟫_ℂ‖ ≤ ε * ‖x‖ * ‖y‖)
-    {x y : EuclideanSpace ℂ (Cfg (blockPhysDim d L) K ×
-      (Cfg (blockPhysDim d L) M × Cfg d r))}
+    {x y : EuclideanSpace ℂ ((Fin K → Fin L → α) ×
+      ((Fin M → Fin L → α) × (Fin r → α)))}
     (hx : x ∈ (residualWindowRightMapES A B V K M r).range)
     (hy : y ∈ (residualWindowLeftMapES B' K M r).range) :
     ‖⟪x, y⟫_ℂ‖ ≤ ε * ‖x‖ * ‖y‖ := by
+  classical
   obtain ⟨x, rfl⟩ := hx
   obtain ⟨y, rfl⟩ := hy
   apply norm_inner_le_of_windowMiddleFiber_bound _ _ hε
@@ -164,17 +176,19 @@ theorem norm_inner_residualWindowRightMapES_leftMapES_le_of_prefix_bound
   · rw [← range_groundSpaceMapES]
     exact ⟨_, rfl⟩
 
+omit [DecidableEq α] in
 /-- A relative middle-interval angle bound controls the product of the right and left orthogonal
 range projections with the same coefficient. -/
 theorem norm_residualWindowRightMapES_projection_comp_leftMapES_projection_le
-    (A : MPSTensor d D) (B : MPSTensor (blockPhysDim d L) E)
-    (B' : MPSTensor (blockPhysDim d L) F) (V : Matrix (Fin D) (Fin E) ℂ)
+    (A : MPTensor α (Fin D)) (B : MPTensor (Fin L → α) (Fin E))
+    (B' : MPTensor (Fin L → α) (Fin F)) (V : Matrix (Fin D) (Fin E) ℂ)
     {K M r : ℕ} {ε : ℝ} (hε : 0 ≤ ε)
     (hAngle : ∀ x ∈ ((groundSpace B M).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap), ∀ y ∈
         ((groundSpace B' M).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap),
       ‖⟪x, y⟫_ℂ‖ ≤ ε * ‖x‖ * ‖y‖) :
     ‖(residualWindowRightMapES A B V K M r).range.starProjection.comp
       (residualWindowLeftMapES B' K M r).range.starProjection‖ ≤ ε := by
+  classical
   have h := Submodule.norm_starProjection_comp_sub_starProjection_le_of_relative_overlap
     (residualWindowRightMapES A B V K M r).range
     (residualWindowLeftMapES B' K M r).range ⊥ bot_le bot_le hε
@@ -188,16 +202,17 @@ namespace Kraus.HasComplementaryFixedPointGap
 
 open MPSTensor
 
-variable {d D E F L : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D E F L : ℕ}
 
+omit [DecidableEq α] in
 /-- Inequivalent primitive middle tensors with faithful invariant matrices have uniformly small
 cross-sector window projections once the middle interval is sufficiently long. The bound
 holds simultaneously for every outer blocked-prefix length and original-tail length. Source:
 Nachtergaele, arXiv:cond-mat/9410110, Lemma disjoint, lines 1744--1820. -/
 theorem eventually_norm_residualWindow_cross_projection_le_of_inequivalent
     [NeZero E] [NeZero F]
-    (A : MPSTensor d D) {B : MPSTensor (blockPhysDim d L) E}
-    {B' : MPSTensor (blockPhysDim d L) F} (V : Matrix (Fin D) (Fin E) ℂ)
+    (A : MPTensor α (Fin D)) {B : MPTensor (Fin L → α) (Fin E)}
+    {B' : MPTensor (Fin L → α) (Fin F)} (V : Matrix (Fin D) (Fin E) ℂ)
     {ρ : Matrix (Fin E) (Fin E) ℂ} {σ : Matrix (Fin F) (Fin F) ℂ}
     (hB : Kraus.HasComplementaryFixedPointGap B ρ)
     (hB' : Kraus.HasComplementaryFixedPointGap B' σ)
@@ -207,19 +222,21 @@ theorem eventually_norm_residualWindow_cross_projection_le_of_inequivalent
     ∀ᶠ M in Filter.atTop, ∀ K r : ℕ,
       ‖(residualWindowRightMapES A B V K M r).range.starProjection.comp
         (residualWindowLeftMapES B' K M r).range.starProjection‖ ≤ ε := by
+  classical
   filter_upwards [hB.eventually_norm_inner_map_groundSpace_le_of_inequivalent
     hB' hρ hσ hDistinct hε] with M hM
   exact fun K r =>
     norm_residualWindowRightMapES_projection_comp_leftMapES_projection_le
       A B B' V (K := K) (r := r) hε.le hM
 
+omit [DecidableEq α] in
 /-- Cross-sector window projection products tend to zero along any diverging middle interval,
 while both outer lengths may vary arbitrarily. Source: Nachtergaele, arXiv:cond-mat/9410110,
 Lemma disjoint, lines 1744--1820. -/
 theorem residualWindow_cross_projection_tendsto_zero_of_inequivalent
     [NeZero E] [NeZero F]
-    (A : MPSTensor d D) {B : MPSTensor (blockPhysDim d L) E}
-    {B' : MPSTensor (blockPhysDim d L) F} (V : Matrix (Fin D) (Fin E) ℂ)
+    (A : MPTensor α (Fin D)) {B : MPTensor (Fin L → α) (Fin E)}
+    {B' : MPTensor (Fin L → α) (Fin F)} (V : Matrix (Fin D) (Fin E) ℂ)
     {ρ : Matrix (Fin E) (Fin E) ℂ} {σ : Matrix (Fin F) (Fin F) ℂ}
     (hB : Kraus.HasComplementaryFixedPointGap B ρ)
     (hB' : Kraus.HasComplementaryFixedPointGap B' σ)
@@ -230,6 +247,7 @@ theorem residualWindow_cross_projection_tendsto_zero_of_inequivalent
     Filter.Tendsto (fun i =>
       ‖(residualWindowRightMapES A B V (K i) (M i) (r i)).range.starProjection.comp
         (residualWindowLeftMapES B' (K i) (M i) (r i)).range.starProjection‖) f (nhds 0) := by
+  classical
   apply tendsto_order.2
   constructor
   · exact fun a ha => Filter.Eventually.of_forall fun _ => ha.trans_le (norm_nonneg _)

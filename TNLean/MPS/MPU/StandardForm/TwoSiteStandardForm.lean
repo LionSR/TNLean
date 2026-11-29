@@ -164,12 +164,19 @@ theorem wordOfBlock_twoSiteDirectBlockEquiv_symm (d k : ℕ)
     Kraus.wordOfBlock d (2 * k) ((twoSiteDirectBlockEquiv d k).symm i) =
       Kraus.wordOfBlock d k (finProdFinEquiv.symm i).1 ++
         Kraus.wordOfBlock d k (finProdFinEquiv.symm i).2 := by
+  have hcast : ∀ {L₁ L₂ : ℕ} (h : L₁ = L₂) (x : Fin (Kraus.blockPhysDim d L₁)),
+      Kraus.wordOfBlock d L₂ (Fin.cast (congrArg (Kraus.blockPhysDim d) h) x) =
+        Kraus.wordOfBlock d L₁ x := by
+    intro L₁ L₂ h x
+    subst h
+    rfl
   change Kraus.wordOfBlock d (2 * k)
     (Fin.cast (congrArg (Kraus.blockPhysDim d) (Nat.mul_comm 2 k).symm)
-      (MPSTensor.iteratedBlockIndex d k 2
+      ((MPSTensor.directIteratedBlockEquiv d k 2).symm
         (twoSiteBlockEquiv (Kraus.blockPhysDim d k) i))) = _
-  rw [MPSTensor.wordOfBlock_cast_length d (Nat.mul_comm 2 k).symm,
-    MPSTensor.wordOfBlock_iteratedBlockIndex]
+  rw [hcast (Nat.mul_comm 2 k).symm,
+    ← MPSTensor.flattenBlockedWord_wordOfBlock_directIteratedBlockEquiv,
+    Equiv.apply_symm_apply]
   simp [twoSiteBlockEquiv, Kraus.wordOfBlock, Kraus.flattenBlockedWord, List.ofFn_succ]
 
 private theorem reindexPhysical_blockTwo_blockTensor_of_eq

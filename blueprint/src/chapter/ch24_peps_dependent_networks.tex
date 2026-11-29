@@ -168,7 +168,7 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
     \label{thm:peps_dependent_product_calculus}
     \lean{Matrix.piKronecker_mulVec_eq_self_of_slice}
     \leanok
-    \uses{def:peps_dependent_physical_product,lem:mpdo_tensor_power_laws,thm:peps_four_cut_common_product_algebra,thm:peps_party_product_conjugation}
+    \uses{def:peps_dependent_physical_product,lem:mpdo_tensor_power_laws}
     Products compose coordinatewise: $(\bigotimes_vF_v)(\bigotimes_vL_v)
         =\bigotimes_v(F_vL_v)$, at both the matrix and linear-map levels.
     Products of identities are identities. The product with $P_v$ at one
@@ -189,7 +189,7 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
     \label{thm:peps_dependent_product_range}
     \lean{Matrix.mem_range_mulVecLin_piKronecker_iff}
     \leanok
-    \uses{def:peps_dependent_physical_product,thm:peps_four_cut_common_product_range}
+    \uses{def:peps_dependent_physical_product}
     Every one-coordinate slice of $\mathcal F\chi$ lies in
     $\operatorname{im}F_v$. If all input and output alphabets are finite,
     the converse holds:

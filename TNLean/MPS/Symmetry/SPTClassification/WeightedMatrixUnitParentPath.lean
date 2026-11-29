@@ -87,9 +87,9 @@ noncomputable def normalizedBondCanonicalParentComparisonPath
   case refine_2 =>
     intro N hN g
     have : NeZero N := ⟨by omega⟩
-    exact hamiltonian_translationInvariant_commute_onSiteTensorPow
+    exact hamiltonian_translationInvariant_commute_blockKron
       (sptFixedPointAction (ρ₀.directSum ρ₁) 1 g) _
-        (parentInteraction_matrix_commute_onSiteTensorPow _ _
+        (parentInteraction_matrix_commute_blockKron _ _
           (sptFixedPointAction_mem_unitaryGroup _ 1
             (fun g => ρ₀.directSum_mem_unitaryGroup ρ₁ g (h₀ g) (h₁ g))
             (fun _ => by simp) g) (hCov g) 2)

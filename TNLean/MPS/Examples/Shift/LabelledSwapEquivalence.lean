@@ -66,7 +66,7 @@ theorem equivalentUnderPhysicalMatrixSymmetry_swap_dagger_iff
       exists_congr fun k => and_congr_right fun hk => by
         simp only [PhysicalSymmetryKind.withMatrix]
         rw [FiniteChainOperatorSymmetry.daggerWithPhysicalMatrix_block _ hk,
-          physicalIdMatrix_one, MPSTensor.blockKron_one,
+          physicalIdMatrix_one, MPOTensor.numberedBlockKron_one,
           FiniteChainOperatorSymmetry.daggerWithPhysicalMatrix_one]
 
 /-- The labelled-spin stabilized swap/transposition comparison is equivalent
@@ -91,7 +91,7 @@ theorem equivalentUnderPhysicalMatrixSymmetry_swap_transpose_iff
       exists_congr fun k => and_congr_right fun hk => by
         simp only [PhysicalSymmetryKind.withMatrix]
         rw [FiniteChainOperatorSymmetry.transposeWithPhysicalMatrix_block _ hk,
-          physicalIdMatrix_one, MPSTensor.blockKron_one,
+          physicalIdMatrix_one, MPOTensor.numberedBlockKron_one,
           FiniteChainOperatorSymmetry.transposeWithPhysicalMatrix_one]
 
 /-- Swap multiplication preserves the labelled-spin stabilized conjugation

@@ -36,34 +36,37 @@ open scoped Matrix BigOperators ComplexOrder MatrixOrder
 
 namespace MPSTensor
 
-variable {d : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α]
 
+omit [DecidableEq α] [Fintype α] in
 /-- A length at which a tensor is block injective identifies the two boundary
 matrices in a word intertwiner and promotes the relation to one-site
 commutation. This is the boundary-identification step in
 arXiv:quant-ph/0608197, Theorem 12, proof lines 1454--1456. -/
-theorem boundary_eq_and_commutes_of_isNBlkInjective_of_intertwines
-    {D S : ℕ} {A : MPSTensor d D}
+theorem boundary_eq_and_commutes_of_isNBlkInjective_of_intertwines [Finite α]
+    {D S : ℕ} {A : MPTensor α (Fin D)}
     (hBlk : Kraus.IsNBlkInjective A S) (hS : 0 < S)
     (X Y : Matrix (Fin D) (Fin D) ℂ)
-    (hIntertwine : ∀ α : Fin S → Fin d,
-      X * Kraus.evalWord A (List.ofFn α) = Kraus.evalWord A (List.ofFn α) * Y) :
-    X = Y ∧ ∀ a : Fin d, X * A a = A a * X := by
+    (hIntertwine : ∀ ω : Fin S → α,
+      X * Kraus.evalWord A (List.ofFn ω) = Kraus.evalWord A (List.ofFn ω) * Y) :
+    X = Y ∧ ∀ a : α, X * A a = A a * X := by
+  have : Fintype α := Fintype.ofFinite α
   have hMaps : LinearMap.mulLeft ℂ X = LinearMap.mulRight ℂ Y := by
     apply LinearMap.ext_on_range
-      (v := fun α : Fin S → Fin d ↦ Kraus.evalWord A (List.ofFn α))
+      (v := fun ω : Fin S → α ↦ Kraus.evalWord A (List.ofFn ω))
     · simpa [Kraus.wordSpan] using (show Kraus.wordSpan A S = ⊤ from hBlk)
-    · intro α
+    · intro ω
       simpa only [LinearMap.mulLeft_apply, LinearMap.mulRight_apply] using
-        hIntertwine α
+        hIntertwine ω
   have hXY := congrArg (fun f ↦ f 1) hMaps
   simp only [LinearMap.mulLeft_apply, LinearMap.mulRight_apply, mul_one, one_mul] at hXY
   refine ⟨hXY, ?_⟩
   apply boundary_matrix_commutes_of_isNBlkInjective_of_long_word_commutes
     hBlk hS (le_refl S)
-  intro α
-  rw [hIntertwine α, hXY]
+  intro ω
+  rw [hIntertwine ω, hXY]
 
+omit [DecidableEq α] [Fintype α] in
 /-- Comparing open-boundary decompositions before and after moving the cut
 gives a blockwise boundary intertwiner.
 
@@ -91,45 +94,45 @@ arXiv:quant-ph/0608197, Theorem 12, proof lines 1454--1456, following the
 single-block change-of-cut argument in proof lines 1276--1289. -/
 theorem block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq
     {r : ℕ} {dim : Fin r → ℕ}
-    (A : (j : Fin r) → MPSTensor d (dim j))
+    (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {K S : ℕ} (hS : 0 < S) (hSpan : WordTupleSpanTop A K)
     (X Y : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hEq :
       cyclicTranslateState (⟨K, by omega⟩ : Fin (K + S))
           (∑ j : Fin r, groundSpaceMap (A j) (K + S) (X j)) =
         ∑ j : Fin r, groundSpaceMap (A j) (K + S) (Y j)) :
-    ∀ (α : Fin S → Fin d) (j : Fin r),
-      X j * Kraus.evalWord (A j) (List.ofFn α) =
-        Kraus.evalWord (A j) (List.ofFn α) * Y j := by
+    ∀ (ω : Fin S → α) (j : Fin r),
+      X j * Kraus.evalWord (A j) (List.ofFn ω) =
+        Kraus.evalWord (A j) (List.ofFn ω) * Y j := by
   classical
-  intro α
+  intro ω
   apply block_matrices_eq_of_wordTupleSpanTop_trace A hSpan
-    (fun j ↦ X j * Kraus.evalWord (A j) (List.ofFn α))
-    (fun j ↦ Kraus.evalWord (A j) (List.ofFn α) * Y j)
+    (fun j ↦ X j * Kraus.evalWord (A j) (List.ofFn ω))
+    (fun j ↦ Kraus.evalWord (A j) (List.ofFn ω) * Y j)
   intro β
-  have hcoeff := congrFun hEq (Fin.append β α)
+  have hcoeff := congrFun hEq (Fin.append β ω)
   change
     (∑ j : Fin r, groundSpaceMap (A j) (K + S) (X j))
-        (cyclicTranslateCfg (⟨K, by omega⟩ : Fin (K + S)) (Fin.append β α)) =
-      (∑ j : Fin r, groundSpaceMap (A j) (K + S) (Y j)) (Fin.append β α)
+        (cyclicTranslateCfg (⟨K, by omega⟩ : Fin (K + S)) (Fin.append β ω)) =
+      (∑ j : Fin r, groundSpaceMap (A j) (K + S) (Y j)) (Fin.append β ω)
     at hcoeff
   simp only [Finset.sum_apply, groundSpaceMap_apply] at hcoeff
-  rw [cyclicTranslateCfg_fin_append hS β α] at hcoeff
+  rw [cyclicTranslateCfg_fin_append hS β ω] at hcoeff
   have hswap :
-      List.ofFn ((Fin.append α β) ∘ Fin.cast (Nat.add_comm K S)) =
-        List.ofFn α ++ List.ofFn β := by
+      List.ofFn ((Fin.append ω β) ∘ Fin.cast (Nat.add_comm K S)) =
+        List.ofFn ω ++ List.ofFn β := by
     rw [← List.ofFn_fin_append]
-    exact (List.ofFn_congr (Nat.add_comm S K) (Fin.append α β)).symm
+    exact (List.ofFn_congr (Nat.add_comm S K) (Fin.append ω β)).symm
   rw [hswap, List.ofFn_fin_append] at hcoeff
   simp_rw [Kraus.evalWord_append] at hcoeff
   calc
     (∑ j : Fin r,
         Matrix.trace
-          ((X j * Kraus.evalWord (A j) (List.ofFn α)) *
+          ((X j * Kraus.evalWord (A j) (List.ofFn ω)) *
             Kraus.evalWord (A j) (List.ofFn β))) =
         ∑ j : Fin r,
           Matrix.trace
-            ((Kraus.evalWord (A j) (List.ofFn α) *
+            ((Kraus.evalWord (A j) (List.ofFn ω) *
                 Kraus.evalWord (A j) (List.ofFn β)) * X j) := by
       apply Finset.sum_congr rfl
       intro j _
@@ -139,23 +142,24 @@ theorem block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq
         ∑ j : Fin r,
           Matrix.trace
             ((Kraus.evalWord (A j) (List.ofFn β) *
-                Kraus.evalWord (A j) (List.ofFn α)) * Y j) := hcoeff
+                Kraus.evalWord (A j) (List.ofFn ω)) * Y j) := hcoeff
     _ =
         ∑ j : Fin r,
           Matrix.trace
-            ((Kraus.evalWord (A j) (List.ofFn α) * Y j) *
+            ((Kraus.evalWord (A j) (List.ofFn ω) * Y j) *
               Kraus.evalWord (A j) (List.ofFn β)) := by
       apply Finset.sum_congr rfl
       intro j _
       rw [Matrix.mul_assoc]
       exact Matrix.trace_mul_comm _ _
 
+omit [DecidableEq α] [Fintype α] in
 /-- Length-indexed form of the global-cut comparison, with the chain length
 kept as a separate variable. This is the change-of-cut comparison in
 arXiv:quant-ph/0608197, Theorem 12, proof lines 1454--1456. -/
-theorem block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq_of_add_eq
+theorem block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq_of_add_eq [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
-    (A : (j : Fin r) → MPSTensor d (dim j))
+    (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {N K S : ℕ} (hKS : K + S = N) (hS : 0 < S)
     (hSpan : WordTupleSpanTop A K)
     (X Y : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
@@ -163,13 +167,16 @@ theorem block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq_of_a
       cyclicTranslateState (⟨K, by omega⟩ : Fin N)
           (∑ j : Fin r, groundSpaceMap (A j) N (X j)) =
         ∑ j : Fin r, groundSpaceMap (A j) N (Y j)) :
-    ∀ (α : Fin S → Fin d) (j : Fin r),
-      X j * Kraus.evalWord (A j) (List.ofFn α) =
-        Kraus.evalWord (A j) (List.ofFn α) * Y j := by
+    ∀ (ω : Fin S → α) (j : Fin r),
+      X j * Kraus.evalWord (A j) (List.ofFn ω) =
+        Kraus.evalWord (A j) (List.ofFn ω) * Y j := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
   subst N
   exact block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq
     A hS hSpan X Y hEq
 
+omit [DecidableEq α] [Fintype α] in
 /-- Close block-diagonal boundary conditions from an open-boundary
 representation and a simultaneous span on the complement of an injective tail.
 This packages the common change-of-cut argument used by both the doubly
@@ -177,39 +184,40 @@ normalized and positive-dual PGVWC07 routes.
 
 The change-of-cut argument formalized here is the boundary-closing step in
 arXiv:quant-ph/0608197, Theorem 12, proof lines 1454--1456. -/
-theorem exists_blockDiagonal_boundary_chainGroundSpace_of_global_cut_of_openBoundary
+theorem exists_blockDiagonal_boundary_chainGroundSpace_of_global_cut_of_openBoundary [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPSTensor d (dim j))
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     {L₀ L N : ℕ}
     (hBlk : ∀ j : Fin r, Kraus.IsNBlkInjective (A j) L₀)
-    (hL₀ : 0 < L₀) [NeZero d]
+    (hL₀ : 0 < L₀) [Nonempty α]
     (hN : 0 < N) (hLN : L ≤ N) (hL₀N : L₀ ≤ N)
-    (hOpenBoundary : ∀ {φ : NSiteSpace d N},
-      φ ∈ chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N →
+    (hOpenBoundary : ∀ {φ : NSiteSpace α N},
+      φ ∈ chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N →
         ∃ X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-          φ = groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) N
+          φ = groundSpaceMap (toTensorFromBlocks (μ := μ) A) N
             ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)))
     (hSpan : WordTupleSpanTop A (N - L₀))
-    {ψ : NSiteSpace d N}
-    (hψ : ψ ∈ chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N) :
+    {ψ : NSiteSpace α N}
+    (hψ : ψ ∈ chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N) :
     ∃ X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-      ψ = groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) N
+      ψ = groundSpaceMap (toTensorFromBlocks (μ := μ) A) N
         ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) ∧
       ∀ j : Fin r,
         groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ chainGroundSpace (A j) L N := by
+  have : Fintype α := Fintype.ofFinite α
   classical
   obtain ⟨X, hψX⟩ := hOpenBoundary hψ
   let s : Fin N := ⟨N - L₀, by omega⟩
   have hTranslate :
       cyclicTranslateState s ψ ∈
-        chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N :=
+        chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N :=
     cyclicTranslateState_mem_chainGroundSpace
-      (toTensorFromBlocks (α := Fin d) (μ := μ) A) hN hLN s hψ
+      (toTensorFromBlocks (μ := μ) A) hN hLN s hψ
   obtain ⟨Y, hψY⟩ := hOpenBoundary hTranslate
   have hXsum :
       ψ = ∑ j : Fin r, groundSpaceMap (A j) N ((μ j) ^ N • X j) := by
     calc
-      ψ = groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) N
+      ψ = groundSpaceMap (toTensorFromBlocks (μ := μ) A) N
           ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv)
             (Matrix.blockDiagonal' X)) := hψX
       _ = ∑ j : Fin r, groundSpaceMap (A j) N ((μ j) ^ N • X j) := by
@@ -219,7 +227,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_global_cut_of_openBoun
         ∑ j : Fin r, groundSpaceMap (A j) N ((μ j) ^ N • Y j) := by
     calc
       cyclicTranslateState s ψ =
-          groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) N
+          groundSpaceMap (toTensorFromBlocks (μ := μ) A) N
             ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv)
               (Matrix.blockDiagonal' Y)) := hψY
       _ = ∑ j : Fin r, groundSpaceMap (A j) N ((μ j) ^ N • Y j) := by
@@ -232,20 +240,20 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_global_cut_of_openBoun
     rw [← hXsum]
     exact hYsum
   have hIntertwine :
-      ∀ (α : Fin L₀ → Fin d) (j : Fin r),
-        ((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn α) =
-          Kraus.evalWord (A j) (List.ofFn α) * ((μ j) ^ N • Y j) := by
+      ∀ (ω : Fin L₀ → α) (j : Fin r),
+        ((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn ω) =
+          Kraus.evalWord (A j) (List.ofFn ω) * ((μ j) ^ N • Y j) := by
     apply block_boundary_intertwines_of_cyclicTranslate_sum_groundSpaceMap_eq_of_add_eq
       A hSplit hL₀ hSpan
         (fun j ↦ (μ j) ^ N • X j) (fun j ↦ (μ j) ^ N • Y j)
     simpa only [s] using hSumTranslate
-  have hComm : ∀ j : Fin r, ∀ a : Fin d,
+  have hComm : ∀ j : Fin r, ∀ a : α,
       ((μ j) ^ N • X j) * A j a = A j a * ((μ j) ^ N • X j) := by
     intro j
     exact (boundary_eq_and_commutes_of_isNBlkInjective_of_intertwines
       (hBlk j) hL₀ ((μ j) ^ N • X j) ((μ j) ^ N • Y j)
-      (fun α ↦ hIntertwine α j)).2
-  have hCommWord : ∀ j : Fin r, ∀ w : List (Fin d),
+      (fun ω ↦ hIntertwine ω j)).2
+  have hCommWord : ∀ j : Fin r, ∀ w : List α,
       ((μ j) ^ N • X j) * Kraus.evalWord (A j) w =
         Kraus.evalWord (A j) w * ((μ j) ^ N • X j) := by
     intro j w
@@ -262,6 +270,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_global_cut_of_openBoun
   intro β
   exact hCommWord j (List.ofFn β)
 
+omit [DecidableEq α] in
 /-- A global change of cut closes the block-diagonal boundary conditions in
 the sharp PGVWC07 source range.
 
@@ -273,28 +282,29 @@ periodic local constraint. This is arXiv:quant-ph/0608197, Theorem 12, proof
 lines 1424--1456. -/
 theorem exists_blockDiagonal_boundary_chainGroundSpace_of_global_cut_bnt_c1_pgvwc07
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hr : 2 ≤ r) (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ}
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d]
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α]
     (hRange :
       (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
     (hNlarge : L + L₀ ≤ N)
-    {ψ : NSiteSpace d N}
-    (hψ : ψ ∈ chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N) :
+    {ψ : NSiteSpace α N}
+    (hψ : ψ ∈ chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N) :
     ∃ X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-      ψ = groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) N
+      ψ = groundSpaceMap (toTensorFromBlocks (μ := μ) A) N
         ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) ∧
       ∀ j : Fin r,
         groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ chainGroundSpace (A j) L N := by
+  classical
   have hN : 0 < N := by omega
   have hL : 0 < L := by omega
   have hLN : L ≤ N := by omega
@@ -311,6 +321,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_global_cut_bnt_c1_pgvw
     omega
   · exact hψ
 
+omit [DecidableEq α] in
 /-- A global change of cut closes the block-diagonal boundary conditions
 under the PGVWC07 source normalization: source unitality together with positive,
 full-rank dual fixed points. No left-canonical identity is assumed on the source
@@ -322,29 +333,30 @@ Theorem 12 global change-of-cut lines 1454--1456 in
 theorem
     exists_blockDiagonal_boundary_chainGroundSpace_pgvwc07_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hr : 2 ≤ r) (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ}
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (Λ : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hΛ : ∀ j, Matrix.PosDef (Λ j))
     (hDualFixed : ∀ j,
-      Kraus.transferMap (ι := Fin d) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
+      Kraus.transferMap (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d]
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α]
     (hRange :
       (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
     (hNlarge : L + L₀ ≤ N)
-    {ψ : NSiteSpace d N}
-    (hψ : ψ ∈ chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N) :
+    {ψ : NSiteSpace α N}
+    (hψ : ψ ∈ chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N) :
     ∃ X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-      ψ = groundSpaceMap (toTensorFromBlocks (α := Fin d) (μ := μ) A) N
+      ψ = groundSpaceMap (toTensorFromBlocks (μ := μ) A) N
         ((Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv) (Matrix.blockDiagonal' X)) ∧
       ∀ j : Fin r,
         groundSpaceMap (A j) N ((μ j) ^ N • X j) ∈ chainGroundSpace (A j) L N := by
+  classical
   have hN : 0 < N := by omega
   have hL : 0 < L := by omega
   have hLN : L ≤ N := by omega
@@ -361,6 +373,7 @@ theorem
     omega
   · exact hψ
 
+omit [DecidableEq α] in
 /-- Under the PGVWC07 source normalization, the periodic chain space of
 the block sum is the sum of the periodic block spaces, and the open-boundary
 block spaces are independent. This is the unrestricted source-shaped chain-space
@@ -372,29 +385,30 @@ Theorem 12 proof lines 1424--1456 in
 theorem
     chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_pgvwc07_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ} (hr : 2 ≤ r)
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (Λ : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hΛ : ∀ j, Matrix.PosDef (Λ j))
     (hDualFixed : ∀ j,
-      Kraus.transferMap (ι := Fin d) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
+      Kraus.transferMap (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d]
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α]
     (hRange :
       (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
     (hNlarge : L + L₀ ≤ N) :
-    chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N =
+    chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
         ⨆ j : Fin r, chainGroundSpace (A j) L N ∧
       iSupIndep (fun j : Fin r ↦ groundSpace (A j) N) := by
+  classical
   have hN : 0 < N := by omega
   have hLN : L ≤ N := by omega
   have hClose :
-      chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N ≤
+      chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N ≤
         ⨆ j : Fin r, chainGroundSpace (A j) L N :=
     chainGroundSpace_toTensorFromBlocks_le_iSup_of_blockDiagonal_boundary_groundSpaceMap
       μ A (fun ψ hψ ↦
@@ -409,6 +423,7 @@ theorem
       groundSpace_iSupIndep_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
         A hr hIrr hBlocks Λ hΛ hDualFixed hBlk hL₀ hUnital (by omega)
 
+omit [DecidableEq α] in
 /-- The unrestricted PGVWC07 source-shaped periodic chain-space equality.
 
 Source: arXiv:quant-ph/0608197, canonical normalization lines 742--763 and
@@ -417,27 +432,28 @@ Theorem 12 proof lines 1424--1456 in
 theorem
     chainGroundSpace_toTensorFromBlocks_eq_iSup_pgvwc07_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ} (hr : 2 ≤ r)
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (Λ : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hΛ : ∀ j, Matrix.PosDef (Λ j))
     (hDualFixed : ∀ j,
-      Kraus.transferMap (ι := Fin d) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
+      Kraus.transferMap (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d]
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α]
     (hRange :
       (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
     (hNlarge : L + L₀ ≤ N) :
-    chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N =
-      ⨆ j : Fin r, chainGroundSpace (A j) L N :=
-  (chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_pgvwc07_of_dualFixedPoint
-    μ A hμ hr hIrr hBlocks Λ hΛ hDualFixed hBlk hL₀ hUnital
-      hRange hNlarge).1
+    chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
+      ⨆ j : Fin r, chainGroundSpace (A j) L N := by
+      classical
+      exact (chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_pgvwc07_of_dualFixedPoint
+      μ A hμ hr hIrr hBlocks Λ hΛ hDualFixed hBlk hL₀ hUnital
+        hRange hNlarge).1
 
 /-- Under the unrestricted PGVWC07 source normalization, blockwise periodic
 uniqueness implies containment of the block-sum parent-Hamiltonian kernel in the
@@ -449,19 +465,19 @@ Theorem 12 proof lines 1424--1456 in
 theorem
     ker_parentHamiltonian_toTensorFromBlocks_le_bntMPSVectorSpan_pgvwc07_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ} (hr : 2 ≤ r)
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (Λ : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hΛ : ∀ j, Matrix.PosDef (Λ j))
     (hDualFixed : ∀ j,
-      Kraus.transferMap (ι := Fin d) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
+      Kraus.transferMap (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d]
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α]
     (hRange :
       (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
     (hNlarge : L + L₀ ≤ N)
@@ -470,7 +486,7 @@ theorem
     haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker
       (Matrix.toLin'
-        (parentRingInteraction (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N).hamiltonian) ≤
+        (parentRingInteraction (toTensorFromBlocks (μ := μ) A) L N).hamiltonian) ≤
       bntMPSVectorSpan A N := by
   have hN : 0 < N := by omega
   have hLN : L ≤ N := by omega
@@ -490,26 +506,26 @@ Theorem 12 proof lines 1424--1456 in
 theorem
     ker_parentHamiltonian_toTensorFromBlocks_eq_bntMPSVectorSpan_pgvwc07_of_dualFixedPoint
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ} (hr : 2 ≤ r)
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (Λ : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hΛ : ∀ j, Matrix.PosDef (Λ j))
     (hDualFixed : ∀ j,
-      Kraus.transferMap (ι := Fin d) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
+      Kraus.transferMap (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d]
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α]
     (hRange :
       (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
     (hNlarge : L + L₀ ≤ N) :
     haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker
       (Matrix.toLin'
-        (parentRingInteraction (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N).hamiltonian) =
+        (parentRingInteraction (toTensorFromBlocks (μ := μ) A) L N).hamiltonian) =
       bntMPSVectorSpan A N := by
   have hL : L₀ < L := by
     calc
@@ -535,6 +551,7 @@ theorem
   · exact bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks
       μ A hμ hN hLN
 
+omit [DecidableEq α] in
 /-- At the length bound of Perez-Garcia, Verstraete, Wolf, and Cirac, the
 periodic chain space of a normalized BNT block sum is the sum of the periodic
 chain spaces of its blocks, while the open-boundary block spaces are independent.
@@ -548,31 +565,33 @@ and the chain length satisfies \(L+L_0\leq N\). -/
 theorem
     chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_global_cut_bnt_c1_pgvwc07
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ}
     (hr : 2 ≤ r)
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (_hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (_hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d]
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α]
     (hRange :
       (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
     (hNlarge : L + L₀ ≤ N) :
-    chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N =
+    chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
         ⨆ j : Fin r, chainGroundSpace (A j) L N ∧
       iSupIndep (fun j : Fin r ↦ groundSpace (A j) N) := by
+  classical
   apply
     chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_pgvwc07_of_dualFixedPoint
       μ A hμ hr hIrr hBlocks (fun _ ↦ 1) (fun _ ↦ Matrix.PosDef.one)
         (fun j ↦ ?_) hBlk hL₀ hUnital hRange hNlarge
   simpa [Kraus.transferMap] using hLeft j
 
+omit [DecidableEq α] in
 /-- At the source length bound, the normalized BNT block-diagonal periodic
 chain space is the sum of the periodic chain spaces of its blocks.
 
@@ -580,24 +599,25 @@ This is the equality in arXiv:quant-ph/0608197, Theorem 12, proof lines
 1424--1456. -/
 theorem chainGroundSpace_toTensorFromBlocks_eq_iSup_of_global_cut_bnt_c1_pgvwc07
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ}
     (hr : 2 ≤ r)
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d]
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α]
     (hRange :
       (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
     (hNlarge : L + L₀ ≤ N) :
-    chainGroundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N =
+    chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
       ⨆ j : Fin r, chainGroundSpace (A j) L N := by
+  classical
   exact
     (chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_global_cut_bnt_c1_pgvwc07
       μ A hμ hr hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital hRange hNlarge).1
@@ -610,19 +630,19 @@ This is the final conditional step in arXiv:quant-ph/0608197, Theorem 12, proof
 lines 1424--1456. -/
 theorem ker_parentHamiltonian_toTensorFromBlocks_le_bntMPSVectorSpan_of_global_cut_bnt_c1_pgvwc07
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ}
     (hr : 2 ≤ r)
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d]
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α]
     (hRange :
       (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
     (hNlarge : L + L₀ ≤ N)
@@ -631,7 +651,7 @@ theorem ker_parentHamiltonian_toTensorFromBlocks_le_bntMPSVectorSpan_of_global_c
     haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker
       (Matrix.toLin'
-        (parentRingInteraction (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N).hamiltonian) ≤
+        (parentRingInteraction (toTensorFromBlocks (μ := μ) A) L N).hamiltonian) ≤
       bntMPSVectorSpan A N := by
   have hN : 0 < N := by omega
   have hLN : L ≤ N := by omega
@@ -655,26 +675,26 @@ positive dual fixed point to \(\Lambda_j=1\). See
 -/
 theorem ker_parentHamiltonian_toTensorFromBlocks_eq_bntMPSVectorSpan_of_global_cut_bnt_c1_pgvwc07
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPSTensor d (dim k))
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hμ : ∀ k : Fin r, μ k ≠ 0)
     {L₀ L N : ℕ}
     (hr : 2 ≤ r)
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
-    (hLeft : ∀ k, ∑ i : Fin d, (A k i)ᴴ * (A k i) = 1)
-    (_hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (A k) (A k) N)
+    (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
+    (_hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
       Filter.atTop (nhds (1 : ℂ)))
-    (hBlocks : BlocksNotGaugePhaseEquiv (α := Fin d) A)
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
-    (hUnital : ∀ j : Fin r, ∑ a : Fin d, A j a * (A j a)ᴴ = 1)
-    [NeZero d]
+    (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
+    [Nonempty α]
     (hRange :
       (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
     (hNlarge : L + L₀ ≤ N) :
     haveI : NeZero N := ⟨by omega⟩;
     LinearMap.ker
       (Matrix.toLin'
-        (parentRingInteraction (toTensorFromBlocks (α := Fin d) (μ := μ) A) L N).hamiltonian) =
+        (parentRingInteraction (toTensorFromBlocks (μ := μ) A) L N).hamiltonian) =
       bntMPSVectorSpan A N := by
   apply
     ker_parentHamiltonian_toTensorFromBlocks_eq_bntMPSVectorSpan_pgvwc07_of_dualFixedPoint

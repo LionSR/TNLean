@@ -972,7 +972,7 @@ $A^{-1}A=\Id$.
 \section{Blocking}
 
 \begin{definition}[Blocked tensor]\label{def:blocked_tensor}
-    \lean{Kraus.blockTensor}
+    \lean{Kraus.block}
     \leanok
     \uses{def:mps_tensor}
     Given a tensor~$A$ and a blocking length $L$,
@@ -1010,7 +1010,7 @@ $A^{-1}A=\Id$.
 \end{definition}
 
 \begin{lemma}[Blocked word evaluation]\label{lem:eval_word_block}
-    \lean{Kraus.evalWord_blockTensor}
+    \lean{Kraus.evalWord_block}
     \lean{Kraus.blockedConfigEquiv}
     \lean{Kraus.ofFn_blockedConfigEquiv}
     \leanok
@@ -1030,7 +1030,7 @@ $A^{-1}A=\Id$.
 \end{proof}
 
 \begin{lemma}[Blocking preserves MPV coefficients]\label{lem:mpv_block}
-    \lean{MPSTensor.mpv_blockTensor_eq_mpv_blockedFlatConfig}
+    \lean{MPSTensor.mpv_block_eq_mpv_blockConfig}
     \leanok
     \uses{def:blocked_tensor,def:mpv}
     For each basis state $\sigma = (\sigma_1, \ldots, \sigma_N)$ of
@@ -1050,7 +1050,7 @@ $A^{-1}A=\Id$.
 \end{proof}
 
 \begin{lemma}[Blocking preserves same MPV]\label{thm:blocking_same_mpv}
-    \lean{MPTensor.SameMPV.blockTensor}
+    \lean{MPTensor.SameMPV.block}
     \leanok
     \uses{def:same_mpv,def:blocked_tensor}
     If $A$ and $B$ generate the same MPV family, then for any
