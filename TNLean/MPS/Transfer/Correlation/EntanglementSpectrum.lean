@@ -8,6 +8,9 @@ import QICLean.Spectral.Eigenvalue.KramersDegeneracy
 import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 import TNLean.MPS.Transfer.Correlation.StringOrderAux
+import TNLean.Tactic.MatrixReciprocalSmul
+import TNLean.MPS.Tensor.Physical.PhysicalRotation
+import QICLean.Channel.Irreducible.KrausSetup
 
 /-!
 # Degeneracy of the entanglement spectrum in a symmetry-protected phase
@@ -70,17 +73,8 @@ private lemma twistedMixedCompanion_conjTranspose (A : MPSTensor d D)
     twistedMixedCompanion A uᴴ i = ∑ j : Fin d, u i j • A j := by
   simp [twistedMixedCompanion, Matrix.conjTranspose_apply]
 
-/-- **Virtual gauges can be chosen unitary and fix the boundary state.**
-Source: arXiv:2011.12127, §III.A (`Papers/2011.12127/TN-Review-main.tex`
-lines 1084 and 1171): for an injective tensor in canonical form the gauge of an
-on-site symmetry is unitary up to a scalar, and by uniqueness of the fixed point
-it leaves `Λ` invariant.
-
-Here `A` is injective with `E(1) = 1`, `Λ` is a positive definite fixed point of
-the adjoint transfer map, `u` is a unitary on-site operator, and
-`∑ⱼ uᵢⱼ Aʲ = ζ X Aⁱ X⁻¹`.  The conclusion is `X = c W` with `W` unitary and
-`W Λ W† = Λ`. -/
-theorem exists_unitary_gauge_of_symmetry
+/-- The numbered-alphabet case of the theorem below. -/
+private theorem exists_unitary_gauge_of_symmetry_fin
     {A : MPSTensor d D} (hA : Kraus.IsInjective A)
     (hNorm : Kraus.transferMap A 1 = 1)
     {Λ : Matrix (Fin D) (Fin D) ℂ} (hΛpos : Λ.PosDef)
@@ -154,6 +148,44 @@ theorem exists_unitary_gauge_of_symmetry
   · have := congrArg (fun M => Vᴴ * M) hVX
     simp only [Units.val_mul, ← Matrix.mul_assoc] at this
     simpa [Vgl, hVV', Matrix.mul_smul] using this
+/-- **Virtual gauges can be chosen unitary and fix the boundary state.**
+Source: arXiv:2011.12127, §III.A (`Papers/2011.12127/TN-Review-main.tex`
+lines 1084 and 1171): for an injective tensor in canonical form the gauge of an
+on-site symmetry is unitary up to a scalar, and by uniqueness of the fixed point
+it leaves `Λ` invariant.
+
+Here `A` is injective with `E(1) = 1`, `Λ` is a positive definite fixed point of
+the adjoint transfer map, `u` is a unitary on-site operator, and
+`∑ⱼ uᵢⱼ Aʲ = ζ X Aⁱ X⁻¹`.  The conclusion is `X = c W` with `W` unitary and
+`W Λ W† = Λ`. -/
+theorem exists_unitary_gauge_of_symmetry
+    {α : Type*} [Fintype α] [DecidableEq α] {A : MPTensor α (Fin D)} (hA : Kraus.IsInjective A)
+    (hNorm : Kraus.transferMap A 1 = 1)
+    {Λ : Matrix (Fin D) (Fin D) ℂ} (hΛpos : Λ.PosDef)
+    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
+    {u : Matrix α α ℂ} (hu : u * uᴴ = 1)
+    {X : GL (Fin D) ℂ} {ζ : ℂ} (hζ : ζ ≠ 0)
+    (hX : ∀ i, ∑ j : α, u i j • A j =
+      ζ • ((X : Matrix (Fin D) (Fin D) ℂ) * A i *
+        ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) :
+    ∃ W : Matrix (Fin D) (Fin D) ℂ, W * Wᴴ = 1 ∧ Wᴴ * W = 1 ∧ W * Λ * Wᴴ = Λ ∧
+      ∃ c : ℂ, c ≠ 0 ∧ (X : Matrix (Fin D) (Fin D) ℂ) = c • W := by
+  let e := Fintype.equivFin α
+  have hT : ∀ B : MPTensor α (Fin D),
+      Kraus.transferMap (fun i => B (e.symm i)) = Kraus.transferMap B := fun B =>
+    LinearMap.ext fun Y => by
+      simp only [Kraus.transferMap_apply]
+      exact e.symm.sum_comp fun j => B j * Y * (B j)ᴴ
+  refine exists_unitary_gauge_of_symmetry_fin (A := fun i => A (e.symm i))
+    (u := u.submatrix e.symm e.symm) ?_ ((congrArg (· 1) (hT A)).trans hNorm) hΛpos
+    ((congrArg (· Λ) (hT fun i => (A i)ᴴ)).trans hΛfix) ?_ hζ ?_
+  · unfold Kraus.IsInjective
+    rw [show Set.range (fun i => A (e.symm i)) = Set.range A from e.symm.surjective.range_comp _]
+    exact hA
+  · rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv, hu, Matrix.submatrix_one_equiv]
+  · intro i
+    rw [← hX (e.symm i)]
+    exact e.symm.sum_comp fun j => u (e.symm i) j • A j
 
 /-- **The virtual gauges commute with the boundary state.**
 Source: arXiv:2011.12127, §III.A (`Papers/2011.12127/TN-Review-main.tex`
@@ -256,5 +288,56 @@ theorem twistedTensor_block_eq_gauge {G : Type*} [Monoid G] {α : Type*} [Fintyp
         ((R⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) := by
   rw [twistedTensor_block_comm]
   exact evalWord_gauge R hR _
+
+/-- Unital normalization and injectivity supply the positive definite adjoint
+fixed point of the canonical tensor. Source: arXiv:quant-ph/0608197,
+Theorem `Th:TIcanonical`, proof lines 827--832. -/
+theorem exists_posDef_adjoint_fixedPoint_of_isInjective_unital
+    {α : Type*} [Fintype α] {D : ℕ} [NeZero D] {A : MPTensor α (Fin D)}
+    (hA : Kraus.IsInjective A) (hNorm : Kraus.transferMap A 1 = 1) :
+    ∃ Λ : Matrix (Fin D) (Fin D) ℂ,
+      Λ.PosDef ∧ Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ := by
+  obtain ⟨Λ, r, hΛ, _, hEig⟩ := Kraus.exists_posDef_adjoint_eigenvector A
+    (Kraus.injective_implies_irreducibleCP A hA)
+    (exists_apply_ne_zero_of_isNormal hA.isNormal)
+  have hTrace := Kraus.trace_mul_mapLM_adjoint A rfl Λ 1
+  have htr : Λ.trace ≠ 0 := hΛ.trace_pos.ne'
+  have hr : (r : ℂ) = 1 := mul_right_cancel₀ htr (by
+    simpa [hNorm, hEig, Matrix.trace_smul, smul_eq_mul] using hTrace.symm)
+  exact ⟨Λ, hΛ, by simpa [hr] using hEig⟩
+
+/-- A unitary physical rotation of a unital injective tensor, when it is a
+virtual gauge change, is implemented by a unitary bond matrix. Source:
+arXiv:1010.3732, Section II.C, “Isometric form and symmetries”. -/
+theorem exists_unitary_covariance_of_isInjective_unital
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} [NeZero D]
+    {A : MPTensor α (Fin D)}
+    (hA : Kraus.IsInjective A) (hNorm : Kraus.transferMap A 1 = 1)
+    (U : Matrix α α ℂ) (hU : U ∈ Matrix.unitaryGroup α ℂ)
+    (hCov : GaugeEquiv A (rotatePhysical U A)) :
+    ∃ W : Matrix.unitaryGroup (Fin D) ℂ,
+      rotatePhysical U A = fun i => (W : Matrix (Fin D) (Fin D) ℂ) * A i *
+        (W : Matrix (Fin D) (Fin D) ℂ)ᴴ := by
+  obtain ⟨Λ, hΛ, hFix⟩ := exists_posDef_adjoint_fixedPoint_of_isInjective_unital hA hNorm
+  obtain ⟨X, hX⟩ := hCov
+  obtain ⟨W, hWW, hW'W, _, c, hc, hXW⟩ := exists_unitary_gauge_of_symmetry
+    hA hNorm hΛ hFix ((Matrix.mem_unitaryGroup_iff).mp hU)
+    (ζ := 1) one_ne_zero (fun i => by simpa only [one_smul, rotatePhysical_apply] using hX i)
+  have hInv : ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) = c⁻¹ • Wᴴ := by
+    have hMul : W * ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) = c⁻¹ • 1 := by
+      have h := congrArg (c⁻¹ • ·) (show
+        (X : Matrix (Fin D) (Fin D) ℂ) *
+          ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) = 1 by simp)
+      rw [hXW] at h
+      simpa (disch := exact hc) only [matrix_reciprocal_smul] using h
+    calc
+      ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) =
+          Wᴴ * (W * ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) := by
+            rw [← Matrix.mul_assoc, hW'W, Matrix.one_mul]
+      _ = c⁻¹ • Wᴴ := by rw [hMul, Matrix.mul_smul, Matrix.mul_one]
+  refine ⟨⟨W, Matrix.mem_unitaryGroup_iff.mpr hWW⟩, ?_⟩
+  funext i
+  rw [hX i, hXW, hInv]
+  simp (disch := exact hc) only [matrix_reciprocal_smul]
 
 end MPSTensor

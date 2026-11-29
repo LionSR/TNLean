@@ -27,7 +27,7 @@ import Mathlib.FieldTheory.IsAlgClosed.Spectrum
 import TNLean.MPS.Symmetry.ContinuousFamily.StationarySupportedDensityPhaseInvariance
 import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
 import TNLean.MPS.Symmetry.OnSite.CompactSupportVirtualTransport
-import TNLean.MPS.Symmetry.OnSite.UnitaryVirtualGauge
+import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicRayUnitOverlap
 import Mathlib.Topology.Compactification.OnePoint.Basic
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt

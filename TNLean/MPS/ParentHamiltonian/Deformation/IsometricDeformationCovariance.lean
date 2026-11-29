@@ -49,6 +49,7 @@ theorem commute_leftPolarPhysicalFactor_of_unitary_covariance
   exact Matrix.commute_leftPolarPos_of_unitary_covariance
     (blockPhysicalMatrix A) U X hU hX hCov
 
+omit [DecidableEq α] in
 /-- Physical rotation acts on the joint tensor map by multiplication on
 its physical index. Source: arXiv:1010.3732, lines 589--594 and 658--676. -/
 theorem blockPhysicalMatrix_rotatePhysical

@@ -53,16 +53,10 @@ theorem exists_unitary_virtual_of_isOnSiteSymmetric [NeZero D]
     ∃ V : Matrix (Fin D) (Fin D) ℂ,
       V ∈ Matrix.unitaryGroup (Fin D) ℂ ∧
       ∀ i, twistedTensor A U g i = V * A i * Vᴴ := by
-  classical
-  let setup := twistedTPGaugeSetup A hA 1 (by simp) hNorm
-  have hB : setup.B = A := by
-    rw [setup.hB_def]
-    funext i
-    simp [twistedMixedCompanion, Matrix.one_apply]
+  obtain ⟨Λ, hΛ, hΛfix⟩ := exists_posDef_adjoint_fixedPoint_of_isInjective_unital hA hNorm
   obtain ⟨X, hX⟩ := gaugeEquiv_twistedTensor_of_injective A hA U hSymm g
   obtain ⟨V, hVV, hVV', -, c, hc, hXV⟩ :=
-    exists_unitary_gauge_of_symmetry hA hNorm setup.hσ_pd
-      (by simpa only [hB] using setup.hσ_fixB)
+    exists_unitary_gauge_of_symmetry hA hNorm hΛ hΛfix
       (by simpa only [Matrix.star_eq_conjTranspose] using
         Matrix.mem_unitaryGroup_iff.mp (hU g))
       one_ne_zero (fun i => by simpa only [one_smul, twistedTensor] using hX i)
