@@ -25,12 +25,12 @@ open scoped Matrix BigOperators Topology ComplexOrder
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {e r : ℕ} {dim : Fin r → ℕ}
+variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] {r : ℕ} {dim : Fin r → ℕ}
 
 /-- A physical linear transformation cannot enlarge the joint word span.
 Source: arXiv:1010.3732, Appendix A, the deformation of the block matrices. -/
 theorem span_wordTuple_rotatePhysical_le
-    (M : Matrix (Fin e) α ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
+    (M : Matrix (β) α ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (L : ℕ) :
     Submodule.span ℂ (Set.range (wordTuple (fun j => rotatePhysical M (A j)) L)) ≤
       Submodule.span ℂ (Set.range (wordTuple A L)) := by
@@ -47,7 +47,7 @@ theorem span_wordTuple_rotatePhysical_le
 /-- A physical map with a left inverse preserves the joint word span, including
 rectangular embeddings. Source: arXiv:1010.3732, the isometric deformation. -/
 theorem span_wordTuple_rotatePhysical_eq_of_leftInverse
-    (M : Matrix (Fin e) α ℂ) (N : Matrix α (Fin e) ℂ)
+    (M : Matrix (β) α ℂ) (N : Matrix α (β) ℂ)
     (hNM : N * M = 1) (A : (j : Fin r) → MPTensor α (Fin (dim j))) (L : ℕ) :
     Submodule.span ℂ (Set.range (wordTuple (fun j => rotatePhysical M (A j)) L)) =
       Submodule.span ℂ (Set.range (wordTuple A L)) := by
@@ -69,7 +69,7 @@ theorem wordTupleSpanTop_rotatePhysical_iff
 Source: arXiv:1010.3732, the path defined following eq. (1d-iso:polardec). -/
 theorem continuous_rotatePhysical_family
     {X : Type*} [TopologicalSpace X] {D : ℕ}
-    (M : X → Matrix (Fin e) α ℂ) (A : X → MPTensor α (Fin D))
+    (M : X → Matrix (β) α ℂ) (A : X → MPTensor α (Fin D))
     (hM : Continuous M) (hA : Continuous A) :
     Continuous fun x => rotatePhysical (M x) (A x) := by
   exact continuous_pi fun i => continuous_finsetSum _ fun j _ =>

@@ -180,8 +180,8 @@ private theorem IsCPSVBasisOfNormalTensors.of_family_gaugeEquiv
 /-- Changing only the presentation of the bond dimension does not change the
 local MPS space. -/
 private theorem groundSpace_cast_bond_dim
-    {s D₁ D₂ : ℕ} (h : D₁ = D₂) (A : MPSTensor s D₁) (L : ℕ) :
-    groundSpace (cast (congr_arg (MPSTensor s) h) A) L = groundSpace A L := by
+    {D₁ D₂ : ℕ} (h : D₁ = D₂) (A : MPTensor α (Fin D₁)) (L : ℕ) :
+    groundSpace (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) h) A) L = groundSpace A L := by
   subst D₂
   rfl
 
@@ -192,14 +192,14 @@ This is a derived monotonicity consequence of the parent-Hamiltonian
 construction in arXiv:1606.00608, Definition 3.9, lines 511--525; it is not a
 separate assertion of the paper. -/
 private theorem hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_of_le
-    {s r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (C : (j : Fin r) → MPSTensor s (dim j))
+    {r : ℕ} {dim : Fin r → ℕ}
+    (μ : Fin r → ℂ) (C : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) {L L' : ℕ}
     (hSpan : HasParentHamiltonianGroundSpaceSpanning
-      (toTensorFromBlocks (α := Fin s) μ C) L C)
+      (toTensorFromBlocks μ C) L C)
     (hLL' : L ≤ L') :
     HasParentHamiltonianGroundSpaceSpanning
-      (toTensorFromBlocks (α := Fin s) μ C) L' C := by
+      (toTensorFromBlocks μ C) L' C := by
   rw [hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_iff_ker_le_bntMPSVectorSpan
     μ C hμ] at hSpan ⊢
   intro N hN ψ hψ
@@ -208,11 +208,11 @@ private theorem hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_of_le
   have hLN : L ≤ N := hLL'.trans hL'N
   apply hSpan N (lt_of_le_of_lt hLL' hN)
   rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace
-    (toTensorFromBlocks (α := Fin s) μ C) hNpos hLN]
+    (toTensorFromBlocks μ C) hNpos hLN]
   rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace
-    (toTensorFromBlocks (α := Fin s) μ C) hNpos hL'N] at hψ
+    (toTensorFromBlocks μ C) hNpos hL'N] at hψ
   exact chainGroundSpace_le_chainGroundSpace_of_le
-    (toTensorFromBlocks (α := Fin s) μ C) hNpos hLL' hL'N hψ
+    (toTensorFromBlocks μ C) hNpos hLL' hL'N hψ
 
 /-- The positive-length local MPS space of literal CPSV canonical-form data is
 the sum of the local spaces of its distinct normal representatives.
@@ -221,7 +221,7 @@ This is the unblocked form of equation `II_CF1` and the BNT regrouping in
 equations `eq:II_ABasicTensors` and `decBSV`, arXiv:1606.00608, lines
 237--301. -/
 theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_eq_iSup_representatives
-    {s d : ℕ} {A : MPSTensor s d} (data : CPSVCanonicalFormData A)
+    {d : ℕ} {A : MPTensor α (Fin d)} (data : CPSVCanonicalFormData A)
     (ref : data.BNTRefinement) {L : ℕ} (hL : 0 < L) :
     groundSpace A L =
       ⨆ j : Fin data.phaseClasses.g,
@@ -240,12 +240,12 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_eq_iSup_representative
         (hGauge.groundSpace_eq L).symm
       _ = groundSpace
           (ref.copyPhase k •
-            cast (congr_arg (MPSTensor s) (ref.copyDimEq k))
+            cast (congr_arg (fun n ↦ MPTensor α (Fin n)) (ref.copyDimEq k))
               (data.blocks (data.representativeIndex (data.classCopy k).1))) L := by
         rw [ref.regroupedBlocksEq]
         rfl
       _ = groundSpace
-          (cast (congr_arg (MPSTensor s) (ref.copyDimEq k))
+          (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) (ref.copyDimEq k))
             (data.blocks (data.representativeIndex (data.classCopy k).1))) L :=
         groundSpace_smul_eq _ _ hPhaseNe L
       _ = groundSpace
@@ -272,7 +272,7 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_eq_iSup_representative
       exact le_iSup (fun k : Fin data.r => groundSpace (data.blocks k) L) k
   calc
     groundSpace A L =
-        groundSpace (toTensorFromBlocks (α := Fin s) data.weights data.blocks) L :=
+        groundSpace (toTensorFromBlocks data.weights data.blocks) L :=
       groundSpace_eq_of_coisometry_reconstruction data.ambient_coisometry
         data.coisometric data.reconstruct hL
     _ = ⨆ k : Fin data.r, groundSpace (data.blocks k) L :=
@@ -283,15 +283,15 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_eq_iSup_representative
 /-- The local space of literal CPSV canonical-form data agrees with that of
 the direct sum of any pure gauges of its distinct representatives. -/
 private theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_eq_representativeGaugeSum
-    {s d : ℕ} {A : MPSTensor s d} (data : CPSVCanonicalFormData A)
+    {d : ℕ} {A : MPTensor α (Fin d)} (data : CPSVCanonicalFormData A)
     (ref : data.BNTRefinement)
     {C : (j : Fin data.phaseClasses.g) →
-      MPSTensor s (data.dim (data.representativeIndex j))}
+      MPTensor α (Fin (data.dim (data.representativeIndex j)))}
     (hGauge : ∀ j,
       GaugeEquiv (data.blocks (data.representativeIndex j)) (C j))
     {L : ℕ} (hL : 0 < L) :
     groundSpace A L =
-      groundSpace (toTensorFromBlocks (α := Fin s) (fun _ => 1) C) L := by
+      groundSpace (toTensorFromBlocks (fun _ => 1) C) L := by
   have hSup :
       (⨆ j : Fin data.phaseClasses.g,
           groundSpace (data.blocks (data.representativeIndex j)) L) =
@@ -310,7 +310,7 @@ private theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_eq_representat
           groundSpace (data.blocks (data.representativeIndex j)) L :=
       data.groundSpace_eq_iSup_representatives ref hL
     _ = ⨆ j : Fin data.phaseClasses.g, groundSpace (C j) L := hSup
-    _ = groundSpace (toTensorFromBlocks (α := Fin s) (fun _ => 1) C) L :=
+    _ = groundSpace (toTensorFromBlocks (fun _ => 1) C) L :=
       (groundSpace_toTensorFromBlocks_eq_iSup
         (fun _ => 1) C (by simp) L).symm
 
