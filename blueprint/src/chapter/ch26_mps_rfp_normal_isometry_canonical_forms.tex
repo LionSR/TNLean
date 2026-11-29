@@ -68,11 +68,12 @@
     $\E_A(Y)=Y$ and $\tr(Y)=0$, then $Y=0$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:injective_irreducible}
-    Injectivity makes $\E_A$ irreducible, and the left-canonical
-    normalization makes it a channel. Apply the
-    \href{https://github.com/LionSR/QICLean/blob/603fc408b9f4c2a50f2475e1e44843fdc0a9c0ac/QICLean/Channel/Peripheral/IrreducibleChannel.lean#L100}{%
-        traceless fixed-point theorem for irreducible channels}.
+    \uses{thm:injective_irreducible,thm:transfer_channel}
+    Injectivity makes $\E_A$ irreducible
+    (Lemma~\ref{thm:injective_irreducible}), and the left-canonical
+    normalization makes it a channel (Theorem~\ref{thm:transfer_channel}).
+    Apply the traceless fixed-point theorem for irreducible channels
+    \cite[Traceless fixed points of an irreducible channel]{QICLean2026Blueprint}.
     Its argument uses the Cesàro fixed-point theorem
     \cite[Cesàro fixed-point theorem]{QICLean2026Blueprint} to choose
     $\rho\geq0$, $\rho\neq0$, with $\E_A(\rho)=\rho$.
