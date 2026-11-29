@@ -29,7 +29,7 @@ starting from a trace-preserving (TP) irreducible tensor `A`, we:
    physical blocking.
 
 The main theorem is
-`MPSTensor.exists_blockTensor_isPrimitive_of_TP_of_isIrreducibleTensor_CFII`.
+`MPSTensor.exists_block_isPrimitive_of_TP_of_isIrreducibleTensor_CFII`.
 
 ## Status
 
@@ -45,7 +45,6 @@ archival implementation details rather than supported library API.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
-open Kraus (blockPhysDim blockTensor)
 
 namespace MPSTensor
 
@@ -661,15 +660,14 @@ section PeriodicityRemoval
 
 If `A` is trace-preserving and irreducible (tensor sense), then some physical blocking makes the
 blocked transfer map primitive (peripheral eigenvalues = `{1}`). -/
-theorem exists_blockTensor_isPrimitive_of_TP_of_isIrreducibleTensor_CFII
+theorem exists_block_isPrimitive_of_TP_of_isIrreducibleTensor_CFII
     {d D : ℕ} [NeZero D]
     (A : MPSTensor d D)
     (hTP : ∑ i : Fin d, (A i)ᴴ * A i = 1)
     (hIrrT : Kraus.IsIrreducibleFamily A) :
     ∃ p : ℕ, 0 < p ∧
       _root_.IsPrimitive
-        (Kraus.transferMap (ι := Fin (blockPhysDim d p)) (n := Fin D)
-          (blockTensor (d := d) (n := Fin D) A p)) := by
+        (Kraus.transferMap (Kraus.block A p)) := by
   classical
   have hDpos : 0 < D := Nat.pos_of_ne_zero (NeZero.ne D)
   -- CFII data: a unitary conjugate with a diagonal positive-definite fixed point.
@@ -790,7 +788,7 @@ theorem exists_blockTensor_isPrimitive_of_TP_of_isIrreducibleTensor_CFII
   refine ⟨p, hp_pos, ?_⟩
   rw [isPrimitive_iff]
   -- Convert from a power to blocking.
-  rw [Kraus.transferMap_blockTensor (A := A) (L := p)]
+  rw [Kraus.transferMap_block (A := A) (L := p)]
   simpa using hprim_pow
 
 end PeriodicityRemoval
