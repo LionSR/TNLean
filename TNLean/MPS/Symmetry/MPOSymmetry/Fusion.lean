@@ -8,6 +8,7 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.Symmetry.MPOSymmetry.Fusion
 
+import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRing
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Basic
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ClosedFusion
@@ -16,6 +17,8 @@ import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionTensors
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.GroupAction
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.GroupFusion
+import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.IntegerFusion
+import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.IntegerNIMRep
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3Classification
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.SU24Classification
