@@ -640,12 +640,6 @@ theorem exists_isometricDeformationBlocks_unitary_covariance_of_isOnSiteSymmetri
   exact ⟨X, hX, fun γ =>
     blockPhysicalMatrix_isometricDeformationBlocks_covariance A (U g) X (hU g) hX hCov γ⟩
 
-/-- The \(L\)-fold on-site power of a rescaled matrix is the rescaled power. -/
-private theorem blockKron_smul (L : ℕ) (a : ℂ) (u : Matrix (Fin d) (Fin d) ℂ) :
-    blockKron L (a • u) = a ^ L • blockKron L u := by
-  ext σ τ
-  simp [blockKron_apply, Finset.prod_mul_distrib, Finset.prod_const]
-
 /-- A symmetry up to a phase of a block-diagonal tensor whose blocks jointly span at one
 site preserves every local MPS space of the tensor.
 Source: arXiv:1010.3732, lines 672--676, for several normal blocks. -/
