@@ -23,6 +23,12 @@ The equality concerns every output configuration of the original physical block.
 traces out an environment nor makes the gates depend on a sector label. The polar maps of
 normal tensors and the polar maps restricted to a common support are both instances.
 
+The position-dependent versions allow a separate map at each leaf and binary vertex.
+Local leaf and binary amplitude identities determine the full placed gate product
+(`intervalTreeOp_apply`), with all physical output sites retained, and
+`exists_rounds_blockLayerOp_treeUnitaryOp` compiles arbitrary position-dependent unitary
+node and leaf maps into measurement rounds of depth `O(h)`.
+
 Source: arXiv:2307.01696, eqs. (11) and (16), "Tree-RG circuit with measurements", and
 "Long-range MPS using measurements".
 
@@ -198,35 +204,49 @@ theorem treeLeafGate_mem_unitary (p : Fin (2 ^ (h + 1))) :
       unitary (Matrix (Cfg d (leafLen h n w p)) (Cfg d (leafLen h n w p)) ℂ) :=
   extUnitary_mem_unitary _ _ _
 
-/-- The product of the extended node and leaf maps is unitary on the entire physical block. -/
-theorem treeBlockOp_mem_unitary : treeBlockOp hT V W ι₀ enc ∈
-    unitary (Matrix (Cfg d n) (Cfg d n) ℂ) := by
+/-- The placed product of arbitrary unitary node and leaf gates is unitary.
+The gates may depend on their vertices rather than only their interval lengths. -/
+theorem treeLeafOp_mul_treeLevelsOp_mem_unitary {d h s n : ℕ} [NeZero s] {w : ℕ → ℕ}
+    (hT : IsTreeLayout h s n w)
+    (X : ℕ → ℕ → Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ)
+    (U : ∀ p : Fin (2 ^ (h + 1)),
+      Matrix (Cfg d (leafLen h n w p)) (Cfg d (leafLen h n w p)) ℂ)
+    (hX : ∀ j p, X j p ∈ unitary (Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ))
+    (hU : ∀ p : Fin (2 ^ (h + 1)), U p ∈ unitary (Matrix (Cfg d (leafLen h n w p))
+      (Cfg d (leafLen h n w p)) ℂ)) :
+    treeLeafOp hT U * treeLevelsOp hT X 0 (h + 1) ∈
+      unitary (Matrix (Cfg d n) (Cfg d n) ℂ) := by
   classical
-  have hlevel : ∀ j, j ≤ h + 1 →
-      treeLevelOp hT (treeNodeGate (h := h) (n := n) (w := w) W ι₀ enc) j ∈
-        unitary (Matrix (Cfg d n) (Cfg d n) ℂ) := by
+  have hlevel : ∀ j, j ≤ h + 1 → treeLevelOp hT X j ∈
+      unitary (Matrix (Cfg d n) (Cfg d n) ℂ) := by
     intro j hj
     rw [treeLevelOp, dite_eq_left hj]
     apply Submonoid.list_prod_mem
-    intro X hX
-    obtain ⟨p, -, rfl⟩ := List.mem_map.mp hX
-    exact ManyBody.placeAlong_mem_unitaryGroup _ (treeNodeGate_mem_unitary W ι₀ enc j p)
-  have hlevels : ∀ m, m ≤ h + 1 →
-      treeLevelsOp hT (treeNodeGate (h := h) (n := n) (w := w) W ι₀ enc) 0 m ∈
-        unitary (Matrix (Cfg d n) (Cfg d n) ℂ) := by
+    intro Z hZ
+    obtain ⟨p, -, rfl⟩ := List.mem_map.mp hZ
+    exact ManyBody.placeAlong_mem_unitaryGroup _ (hX j p)
+  have hlevels : ∀ m, m ≤ h + 1 → treeLevelsOp hT X 0 m ∈
+      unitary (Matrix (Cfg d n) (Cfg d n) ℂ) := by
     intro m hm
     induction m with
     | zero => exact Submonoid.one_mem _
     | succ m ih =>
       rw [treeLevelsOp, zero_add]
       exact Submonoid.mul_mem _ (hlevel m (by omega)) (ih (by omega))
-  have hleaf : treeLeafOp hT (treeLeafGate hT V ι₀ enc) ∈
-      unitary (Matrix (Cfg d n) (Cfg d n) ℂ) := by
+  have hleaf : treeLeafOp hT U ∈ unitary (Matrix (Cfg d n) (Cfg d n) ℂ) := by
     apply Submonoid.list_prod_mem
-    intro X hX
-    obtain ⟨p, -, rfl⟩ := List.mem_map.mp hX
-    exact ManyBody.placeAlong_mem_unitaryGroup _ (treeLeafGate_mem_unitary hT V ι₀ enc p)
+    intro Z hZ
+    obtain ⟨p, -, rfl⟩ := List.mem_map.mp hZ
+    exact ManyBody.placeAlong_mem_unitaryGroup _ (hU p)
   exact Submonoid.mul_mem _ hleaf (hlevels (h + 1) le_rfl)
+
+/-- The product of the extended node and leaf maps is unitary on the entire physical block. -/
+theorem treeBlockOp_mem_unitary : treeBlockOp hT V W ι₀ enc ∈
+    unitary (Matrix (Cfg d n) (Cfg d n) ℂ) :=
+  treeLeafOp_mul_treeLevelsOp_mem_unitary hT
+    (treeNodeGate (h := h) (n := n) (w := w) W ι₀ enc) (treeLeafGate hT V ι₀ enc)
+    (fun j p => treeNodeGate_mem_unitary W ι₀ enc j p)
+    (fun p => treeLeafGate_mem_unitary hT V ι₀ enc p)
 
 /-! ### Lengths of the nodes -/
 
@@ -411,18 +431,55 @@ private theorem prod_fin_two_pow_succ {j : ℕ} (f : Fin (2 ^ (j + 1)) → ℂ) 
   rw [Fin.prod_univ_two]
   congr 1 <;> congr 1 <;> ext <;> simp [e, finProdFinEquiv, Nat.add_comm]
 
-/-- The leaves applied to the inputs of depth `h + 1` give the product of the isometries of the
-leaves. -/
-theorem treeLeafOp_apply_nodeCfg (hV : ∀ m, s ≤ m → (V m).IsIsometry)
+/-- Extend the physical isometry of each leaf independently. -/
+noncomputable def intervalTreeLeafGate
+    (Vleaf : ∀ p : Fin (2 ^ (h + 1)), Matrix (Cfg d (leafLen h n w p)) (Fin χ) ℂ)
+    (ι₀ : Fin χ → Cfg d (s + s)) (enc : Fin χ → Cfg d s)
+    (p : Fin (2 ^ (h + 1))) :
+    Matrix (Cfg d (leafLen h n w p)) (Cfg d (leafLen h n w p)) ℂ :=
+  extUnitary (Vleaf p) (leafInput hT ι₀ enc p) id
+
+/-- Each extended interval-dependent leaf gate is unitary. -/
+theorem intervalTreeLeafGate_mem_unitary
+    (Vleaf : ∀ p : Fin (2 ^ (h + 1)), Matrix (Cfg d (leafLen h n w p)) (Fin χ) ℂ)
+    (ι₀ : Fin χ → Cfg d (s + s)) (enc : Fin χ → Cfg d s) (p : Fin (2 ^ (h + 1))) :
+    intervalTreeLeafGate hT Vleaf ι₀ enc p ∈
+      unitary (Matrix (Cfg d (leafLen h n w p)) (Cfg d (leafLen h n w p)) ℂ) :=
+  extUnitary_mem_unitary _ _ _
+
+/-- Extend a merge isometry that may depend on its vertex, using the same encoded inputs
+and physical registers as the corresponding homogeneous construction. -/
+noncomputable def intervalTreeNodeGate
+    (Wnode : ℕ → ℕ → Matrix (Fin 2 → Fin χ) (Fin χ) ℂ)
+    (ι₀ : Fin χ → Cfg d (s + s)) (enc : Fin χ → Cfg d s) (j p : ℕ) :
+    Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ :=
+  extUnitary (Wnode j p) (treeInput ι₀ enc j p) (coarseOutput enc)
+
+omit [NeZero s] in
+/-- Each extended interval-dependent node gate is unitary. -/
+theorem intervalTreeNodeGate_mem_unitary
+    (Wnode : ℕ → ℕ → Matrix (Fin 2 → Fin χ) (Fin χ) ℂ)
+    (ι₀ : Fin χ → Cfg d (s + s)) (enc : Fin χ → Cfg d s) (j p : ℕ) :
+    intervalTreeNodeGate Wnode ι₀ enc j p ∈
+      unitary (Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ) :=
+  extUnitary_mem_unitary _ _ _
+
+/-- Independent physical leaf maps give their tensor product on all encoded leaf inputs.
+Every output site of the original physical chain is included. -/
+theorem intervalTreeLeafOp_apply_nodeCfg
+    (Vleaf : ∀ p : Fin (2 ^ (h + 1)), Matrix (Cfg d (leafLen h n w p)) (Fin χ) ℂ)
+    (hV : ∀ p, (Vleaf p).IsIsometry)
     (hι₀ : Function.Injective ι₀) (henc : Function.Injective enc)
     (x : Fin (2 ^ (h + 1)) → Fin χ) (τ : Cfg d n) :
-    treeLeafOp hT (treeLeafGate hT V ι₀ enc) τ (nodeCfg hT ι₀ enc (h + 1) x) =
-      ∏ p : Fin (2 ^ (h + 1)), V (leafLen h n w p) (τ ∘ leafWindow hT p) (x p) := by
+    treeLeafOp hT (intervalTreeLeafGate hT Vleaf ι₀ enc) τ
+        (nodeCfg hT ι₀ enc (h + 1) x) =
+      ∏ p : Fin (2 ^ (h + 1)), Vleaf p (τ ∘ leafWindow hT p) (x p) := by
   classical
   have hcomm : ((List.finRange (2 ^ (h + 1))).toFinset : Set (Fin (2 ^ (h + 1)))).Pairwise
       (Function.onFun Commute fun p : Fin (2 ^ (h + 1)) =>
         ManyBody.placeAlong (X := fun _ : Fin n ↦ Fin d)
-          ⟨leafWindow hT p, leafWindow_injective hT p.isLt⟩ (treeLeafGate hT V ι₀ enc p)) :=
+          ⟨leafWindow hT p, leafWindow_injective hT p.isLt⟩
+          (intervalTreeLeafGate hT Vleaf ι₀ enc p)) :=
       fun p _ p' _ hne =>
     ManyBody.commute_placeAlong_of_disjoint _ (by
       rw [← Finset.disjoint_coe]
@@ -430,9 +487,11 @@ theorem treeLeafOp_apply_nodeCfg (hV : ∀ m, s ≤ m → (V m).IsIsometry)
   rw [treeLeafOp, ← Finset.noncommProd_toFinset (List.finRange _) _ hcomm
     (List.nodup_finRange _), noncommProd_placeAlong_apply (fun p : Fin (2 ^ (h + 1)) =>
       leafWindow hT p) (fun p => leafWindow_injective hT p.isLt) _ _
-      (fun p _ p' _ hne => disjoint_range_leafWindow hT p.isLt p'.isLt fun h' => hne (Fin.ext h'))]
+      (fun p _ p' _ hne => disjoint_range_leafWindow hT p.isLt p'.isLt
+        fun h' => hne (Fin.ext h'))]
   have hcond : ∀ i : Fin n, (∀ k ∈ (List.finRange (2 ^ (h + 1))).toFinset,
-      ∀ j : Fin (leafLen h n w k), leafWindow hT k j ≠ i) → τ i = nodeCfg hT ι₀ enc (h + 1) x i :=
+      ∀ j : Fin (leafLen h n w k), leafWindow hT k j ≠ i) →
+        τ i = nodeCfg hT ι₀ enc (h + 1) x i :=
     fun i hi => absurd hi (by
       obtain ⟨p, hp, i', hi'⟩ := exists_leafWindow_eq hT i
       simp only [List.toFinset_finRange, Finset.mem_univ, true_implies, not_forall, not_not]
@@ -440,11 +499,112 @@ theorem treeLeafOp_apply_nodeCfg (hV : ∀ m, s ≤ m → (V m).IsIsometry)
   rw [ite_eq_left hcond]
   simp only [List.toFinset_finRange]
   refine Finset.prod_congr rfl fun p _ => ?_
-  rw [nodeCfg_comp_leafWindow, treeLeafGate,
-    extUnitary_apply (hV _ (by
-      have := two_mul_le_leafLen hT p.isLt; omega)) (leafInput_injective hT hι₀ henc p)
-      Function.injective_id]
+  rw [nodeCfg_comp_leafWindow, intervalTreeLeafGate,
+    extUnitary_apply (hV p) (leafInput_injective hT hι₀ henc p) Function.injective_id]
   exact Function.injective_id.extend_apply _ _ _
+
+/-- The leaves applied to the inputs of depth `h + 1` give the product of the isometries of the
+leaves. -/
+theorem treeLeafOp_apply_nodeCfg (hV : ∀ m, s ≤ m → (V m).IsIsometry)
+    (hι₀ : Function.Injective ι₀) (henc : Function.Injective enc)
+    (x : Fin (2 ^ (h + 1)) → Fin χ) (τ : Cfg d n) :
+    treeLeafOp hT (treeLeafGate hT V ι₀ enc) τ (nodeCfg hT ι₀ enc (h + 1) x) =
+      ∏ p : Fin (2 ^ (h + 1)), V (leafLen h n w p) (τ ∘ leafWindow hT p) (x p) :=
+  intervalTreeLeafOp_apply_nodeCfg hT (fun p => V (leafLen h n w p))
+    (fun p => hV _ (by have := two_mul_le_leafLen hT p.isLt; omega))
+    hι₀ henc x τ
+
+/-- A vertex-dependent tree contracts to its recursively specified amplitudes. The
+amplitudes are read on the entire output configuration, so interval lengths and embeddings
+do not need to be homogeneous. The hypotheses give only the local leaf and binary
+factorizations; there is no assumed equality with the final gate product.
+Source: the coefficient identity underlying arXiv:2307.01696, eq. (16). -/
+theorem intervalTreeLevelsOp_apply_nodeCfg
+    (Vleaf : ∀ p : Fin (2 ^ (h + 1)), Matrix (Cfg d (leafLen h n w p)) (Fin χ) ℂ)
+    (Wnode : ℕ → ℕ → Matrix (Fin 2 → Fin χ) (Fin χ) ℂ)
+    (F : ℕ → ℕ → Cfg d n → Fin χ → ℂ)
+    (hV : ∀ p, (Vleaf p).IsIsometry)
+    (hW : ∀ j, j ≤ h → ∀ p : Fin (2 ^ j), (Wnode j p).IsIsometry)
+    (hleaf : ∀ (p : Fin (2 ^ (h + 1))) τ x,
+      F (h + 1) p τ x = Vleaf p (τ ∘ leafWindow hT p) x)
+    (hsplit : ∀ j, j ≤ h → ∀ (p : Fin (2 ^ j)) τ x,
+      F j p τ x = ∑ e : Fin 2 → Fin χ,
+        F (j + 1) (2 * p) τ (e 0) *
+          F (j + 1) (2 * p + 1) τ (e 1) * Wnode j p e x)
+    (hι₀ : Function.Injective ι₀) (henc : Function.Injective enc) :
+    ∀ k j, j + k = h + 1 → ∀ (x : Fin (2 ^ j) → Fin χ) (τ : Cfg d n),
+      (treeLeafOp hT (intervalTreeLeafGate hT Vleaf ι₀ enc) *
+          treeLevelsOp hT (intervalTreeNodeGate Wnode ι₀ enc) j k) τ
+        (nodeCfg hT ι₀ enc j x) = ∏ p : Fin (2 ^ j), F j p τ (x p)
+  | 0, j, hj, x, τ => by
+    obtain rfl : j = h + 1 := by omega
+    rw [treeLevelsOp, Matrix.mul_one, intervalTreeLeafOp_apply_nodeCfg hT Vleaf hV hι₀ henc]
+    exact Finset.prod_congr rfl fun p _ => (hleaf p τ (x p)).symm
+  | k + 1, j, hj, x, τ => by
+    classical
+    have hjh : j ≤ h := by omega
+    have ih := intervalTreeLevelsOp_apply_nodeCfg Vleaf Wnode F hV hW hleaf hsplit
+      hι₀ henc k (j + 1) (by omega)
+    rw [treeLevelsOp_succ', ← Matrix.mul_assoc, Matrix.mul_apply]
+    have hlayer : ∀ c : Cfg d n, treeLevelOp hT (intervalTreeNodeGate Wnode ι₀ enc) j c
+        (nodeCfg hT ι₀ enc j x) =
+        Function.extend (fun e : Fin (2 ^ j) → (Fin 2 → Fin χ) =>
+          placeCfg (fun p : Fin (2 ^ j) => nodeWindow hT j p)
+            fun p => coarseOutput enc (e p))
+          (fun e => ∏ p : Fin (2 ^ j), Wnode j p (e p) (x p)) 0 c := fun c => by
+      rw [treeLevelOp, dite_eq_left (by omega)]
+      exact list_prod_placeAlong_placeCfg (nodeWindow_injective₂ hT (by omega)) _
+        (fun p => treeInput ι₀ enc j p) (fun _ => coarseOutput enc)
+        (fun _ => coarseOutput_injective henc) _ (fun p c z =>
+          extUnitary_apply (hW j hjh p) (treeInput_injective hι₀ henc j p)
+            (coarseOutput_injective henc) c z) x c
+    simp_rw [hlayer]
+    have hinjo : Function.Injective fun e : Fin (2 ^ j) → (Fin 2 → Fin χ) =>
+        placeCfg (d := d) (fun p : Fin (2 ^ j) => nodeWindow hT j p)
+          fun p => coarseOutput enc (e p) := fun e e' he =>
+      funext fun p => coarseOutput_injective henc
+        (congrFun (placeCfg_injective (nodeWindow_injective₂ hT (by omega)) he) p)
+    rw [sum_extend_zero hinjo _ (fun c v =>
+      (treeLeafOp hT (intervalTreeLeafGate hT Vleaf ι₀ enc) *
+        treeLevelsOp hT (intervalTreeNodeGate Wnode ι₀ enc) (j + 1) k) τ c * v)
+      fun _ => mul_zero _]
+    simp_rw [placeCfg_coarseOutput_eq_nodeCfg hT ι₀ enc hjh, ih]
+    simp_rw [prod_fin_two_pow_succ, ← Finset.prod_mul_distrib, unpair_two_mul,
+      unpair_two_mul_add_one]
+    rw [← Fintype.prod_sum (fun (p : Fin (2 ^ j)) (b : Fin 2 → Fin χ) =>
+      F (j + 1) (2 * p) τ (b 0) *
+        F (j + 1) (2 * p + 1) τ (b 1) * Wnode j p b (x p))]
+    exact Finset.prod_congr rfl fun p _ => (hsplit j hjh p τ (x p)).symm
+
+/-- The full placed product implements the root amplitudes on every encoded input, for
+independently chosen isometric leaves and vertex maps obeying the displayed local
+factorizations. This equality specifies all physical output sites, including scratch sites.
+Source: arXiv:2307.01696, eq. (16), with position-dependent maps. -/
+theorem intervalTreeOp_apply
+    (Vleaf : ∀ p : Fin (2 ^ (h + 1)), Matrix (Cfg d (leafLen h n w p)) (Fin χ) ℂ)
+    (Wnode : ℕ → ℕ → Matrix (Fin 2 → Fin χ) (Fin χ) ℂ)
+    (F : ℕ → ℕ → Cfg d n → Fin χ → ℂ)
+    (hV : ∀ p, (Vleaf p).IsIsometry)
+    (hW : ∀ j, j ≤ h → ∀ p : Fin (2 ^ j), (Wnode j p).IsIsometry)
+    (hleaf : ∀ (p : Fin (2 ^ (h + 1))) τ x,
+      F (h + 1) p τ x = Vleaf p (τ ∘ leafWindow hT p) x)
+    (hsplit : ∀ j, j ≤ h → ∀ (p : Fin (2 ^ j)) τ x,
+      F j p τ x = ∑ e : Fin 2 → Fin χ,
+        F (j + 1) (2 * p) τ (e 0) *
+          F (j + 1) (2 * p + 1) τ (e 1) * Wnode j p e x)
+    (hι₀ : Function.Injective ι₀) (henc : Function.Injective enc)
+    (x : Fin χ) (τ : Cfg d n) :
+    (treeLeafOp hT (intervalTreeLeafGate hT Vleaf ι₀ enc) *
+        treeLevelsOp hT (intervalTreeNodeGate Wnode ι₀ enc) 0 (h + 1)) τ
+      (placeCfg (fun p : Fin (2 ^ 0) => nodeWindow hT 0 p) fun _ => ι₀ x) = F 0 0 τ x := by
+  have h0 := intervalTreeLevelsOp_apply_nodeCfg hT Vleaf Wnode F hV hW hleaf hsplit
+    hι₀ henc (h + 1) 0 (by omega) (fun _ => x) τ
+  have hcfg : nodeCfg hT ι₀ enc 0 (fun _ => x) =
+      placeCfg (fun p : Fin (2 ^ 0) => nodeWindow hT 0 p) fun _ => ι₀ x := by
+    simp only [nodeCfg, treeInput, ↓reduceIte]
+  rw [← hcfg, h0, Finset.prod_eq_single (0 : Fin (2 ^ 0))
+    (fun b _ hb => absurd (Fin.ext (by have := b.isLt; simp at this; omega)) hb) (by simp)]
+  simp only [Fin.val_zero]
 
 omit [NeZero d] [NeZero s] in
 private theorem treeMap_congr {L L' : ℕ} (hL : L = L') (τ : Cfg d L) (τ' : Cfg d L')
@@ -471,89 +631,49 @@ theorem treeLevelsOp_apply_nodeCfg (hV : ∀ m, s ≤ m → (V m).IsIsometry)
       (treeLeafOp hT (treeLeafGate hT V ι₀ enc) *
           treeLevelsOp hT (treeNodeGate (h := h) (n := n) (w := w) W ι₀ enc) j k) τ
         (nodeCfg hT ι₀ enc j x) =
-      ∏ p : Fin (2 ^ j), V (nodeLen h n w j p) (segCfg hT j p τ) (x p)
-  | 0, j, hj, x, τ => by
-    obtain rfl : j = h + 1 := by omega
-    rw [treeLevelsOp, Matrix.mul_one, treeLeafOp_apply_nodeCfg hT hV hι₀ henc]
-    refine Finset.prod_congr rfl fun p _ => treeMap_congr rfl _ _ (fun i => ?_) _
-    simp only [Function.comp_apply, segCfg, Fin.cast_eq_self]
-    congr 1
-    refine Fin.ext ?_
-    rw [leafWindow_val hT p.isLt]
-    simp only [nodeStart, nodeLeaves, Nat.sub_self, pow_zero, mul_one]
-    exact (Nat.mod_eq_of_lt (by
-      have := leafOffset_add_leafLen hT p.isLt; have := i.isLt; omega)).symm
-  | k + 1, j, hj, x, τ => by
-    have hjh : j ≤ h := by omega
-    have ih := treeLevelsOp_apply_nodeCfg hV hW hsplit hι₀ henc k (j + 1) (by omega)
-    rw [treeLevelsOp_succ', ← Matrix.mul_assoc, Matrix.mul_apply]
-    -- the unitaries of depth `j`
-    have hlayer : ∀ c : Cfg d n, treeLevelOp hT (treeNodeGate W ι₀ enc) j c
-        (nodeCfg hT ι₀ enc j x) =
-        Function.extend (fun e : Fin (2 ^ j) → (Fin 2 → Fin χ) =>
-          placeCfg (fun p : Fin (2 ^ j) => nodeWindow hT j p) fun p => coarseOutput enc (e p))
-          (fun e => ∏ p : Fin (2 ^ j), W (nodeLen h n w (j + 1) (2 * p))
-            (nodeLen h n w (j + 1) (2 * p + 1)) (e p) (x p)) 0 c := fun c => by
-      rw [treeLevelOp, dite_eq_left (by omega)]
-      exact list_prod_placeAlong_placeCfg (nodeWindow_injective₂ hT (by omega)) _
-        (fun p => treeInput ι₀ enc j p) (fun _ => coarseOutput enc)
-        (fun _ => coarseOutput_injective henc) _ (fun p c z => by
-          refine extUnitary_apply (hW _ _ ?_ ?_)
-            (treeInput_injective hι₀ henc j p) (coarseOutput_injective henc) c z
-          · have := two_mul_le_nodeLen hT (by omega : j + 1 ≤ h + 1)
-              (show 2 * p.val < 2 ^ (j + 1) by have := p.isLt; rw [pow_succ]; omega)
-            omega
-          · have := two_mul_le_nodeLen hT (by omega : j + 1 ≤ h + 1)
-              (show 2 * p.val + 1 < 2 ^ (j + 1) by have := p.isLt; rw [pow_succ]; omega)
-            omega) x c
-    simp_rw [hlayer]
-    have hinjo : Function.Injective fun e : Fin (2 ^ j) → (Fin 2 → Fin χ) =>
-        placeCfg (d := d) (fun p : Fin (2 ^ j) => nodeWindow hT j p)
-          fun p => coarseOutput enc (e p) := fun e e' he =>
-      funext fun p => coarseOutput_injective henc
-        (congrFun (placeCfg_injective (nodeWindow_injective₂ hT (by omega)) he) p)
-    rw [sum_extend_zero hinjo _ (fun c v => (treeLeafOp hT (treeLeafGate hT V ι₀ enc) *
-      treeLevelsOp hT (treeNodeGate W ι₀ enc) (j + 1) k) τ c * v) fun _ => mul_zero _]
-    simp_rw [placeCfg_coarseOutput_eq_nodeCfg hT ι₀ enc hjh, ih]
-    -- regroup the nodes of depth `j + 1` along their parents
-    simp_rw [prod_fin_two_pow_succ, ← Finset.prod_mul_distrib, unpair_two_mul,
-      unpair_two_mul_add_one]
-    rw [← Fintype.prod_sum (fun (p : Fin (2 ^ j)) (b : (Fin 2 → Fin χ)) =>
-      V (nodeLen h n w (j + 1) (2 * p)) (segCfg hT (j + 1) (2 * p) τ)
-          (b 0) *
-        V (nodeLen h n w (j + 1) (2 * p + 1)) (segCfg hT (j + 1) (2 * p + 1) τ)
-          (b 1) *
-        W (nodeLen h n w (j + 1) (2 * p)) (nodeLen h n w (j + 1) (2 * p + 1)) b (x p))]
-    refine Finset.prod_congr rfl fun p _ => ?_
-    have hp1 : 2 * p.val < 2 ^ (j + 1) := by have := p.isLt; rw [pow_succ]; omega
-    have hleft : s ≤ nodeLen h n w (j + 1) (2 * p) := by
-      have := two_mul_le_nodeLen hT (by omega : j + 1 ≤ h + 1) hp1
-      omega
-    have hright : s ≤ nodeLen h n w (j + 1) (2 * p + 1) := by
-      have := two_mul_le_nodeLen hT (by omega : j + 1 ≤ h + 1)
-        (show 2 * p.val + 1 < 2 ^ (j + 1) by have := p.isLt; rw [pow_succ]; omega)
-      omega
-    rw [hsplit hleft hright (nodeLen_two_mul_add hT hjh p.isLt)]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    have e1 := nodeStart_two_mul (w := w) hjh p.val
-    have e3 := nodeStop_two_mul (h := h) (w := w) j p.val
-    have c1 := nodeStart_add_le hT (by omega : j + 1 ≤ h + 1) hp1
-    have hn1 : nodeLen h n w (j + 1) (2 * p) =
-        nodeStart h w (j + 1) (2 * p + 1) - nodeStart h w j p := by
-      simp only [nodeLen, show ¬ (2 * p.val + 1 = 2 ^ (j + 1)) by rw [pow_succ]; omega,
-        ↓reduceIte, e1, e3]
-    refine congrArg₂ _ (congrArg₂ _ (congrArg (fun z => V _ z _) (funext fun i => ?_))
-      (congrArg (fun z => V _ z _) (funext fun i => ?_))) rfl
-    · simp only [segCfg]
-      congr 1
-      exact Fin.ext (by simp only [e1])
-    · simp only [segCfg]
+      ∏ p : Fin (2 ^ j), V (nodeLen h n w j p) (segCfg hT j p τ) (x p) := by
+  refine intervalTreeLevelsOp_apply_nodeCfg hT (fun p => V (leafLen h n w p))
+    (fun j p => W (nodeLen h n w (j + 1) (2 * p)) (nodeLen h n w (j + 1) (2 * p + 1)))
+    (fun j p τ x => V (nodeLen h n w j p) (segCfg hT j p τ) x)
+    (fun p => hV _ (by have := two_mul_le_leafLen hT p.isLt; omega))
+    (fun j hjh p => hW _ _
+      (by
+        have := two_mul_le_nodeLen hT (by omega : j + 1 ≤ h + 1)
+          (show 2 * p.val < 2 ^ (j + 1) by have := p.isLt; rw [pow_succ]; omega)
+        omega)
+      (by
+        have := two_mul_le_nodeLen hT (by omega : j + 1 ≤ h + 1)
+          (show 2 * p.val + 1 < 2 ^ (j + 1) by have := p.isLt; rw [pow_succ]; omega)
+        omega))
+    (fun p τ x => by
+      refine treeMap_congr rfl _ _ (fun i => ?_) _
+      simp only [segCfg, Fin.cast_eq_self]
       congr 1
       refine Fin.ext ?_
-      simp only
-      rw [hn1]
-      congr 1
-      omega
+      simp only [nodeStart, nodeLeaves, Nat.sub_self, pow_zero, mul_one]
+      rfl)
+    (fun j hjh p τ x => by
+      have hp1 : 2 * p.val < 2 ^ (j + 1) := by have := p.isLt; rw [pow_succ]; omega
+      have hleft : s ≤ nodeLen h n w (j + 1) (2 * p) := by
+        have := two_mul_le_nodeLen hT (by omega : j + 1 ≤ h + 1) hp1; omega
+      have hright : s ≤ nodeLen h n w (j + 1) (2 * p + 1) := by
+        have := two_mul_le_nodeLen hT (by omega : j + 1 ≤ h + 1)
+          (show 2 * p.val + 1 < 2 ^ (j + 1) by have := p.isLt; rw [pow_succ]; omega)
+        omega
+      rw [hsplit hleft hright (nodeLen_two_mul_add hT hjh p.isLt)]
+      refine Finset.sum_congr rfl fun e _ => ?_
+      have e1 := nodeStart_two_mul (w := w) hjh p.val
+      have e3 := nodeStop_two_mul (h := h) (w := w) j p.val
+      have c1 := nodeStart_add_le hT (by omega : j + 1 ≤ h + 1) hp1
+      have hn1 : nodeLen h n w (j + 1) (2 * p) =
+          nodeStart h w (j + 1) (2 * p + 1) - nodeStart h w j p := by
+        simp only [nodeLen, show ¬ (2 * p.val + 1 = 2 ^ (j + 1)) by rw [pow_succ]; omega,
+          ↓reduceIte, e1, e3]
+      refine congrArg₂ _ (congrArg₂ _ (congrArg (fun z => V _ z _) (funext fun i => ?_))
+        (congrArg (fun z => V _ z _) (funext fun i => ?_))) rfl
+      · simp only [segCfg]; congr 1; exact Fin.ext (by simp only [e1])
+      · simp only [segCfg]; congr 1; refine Fin.ext ?_; simp only; rw [hn1]; congr 1; omega)
+    hι₀ henc
 
 /-- The tree of register unitaries implements the isometry of the block on every encoded
 root input. The leaf maps and merge maps are isometries for lengths at least `s` and obey
@@ -602,6 +722,86 @@ open QuantumCircuit
 
 namespace MPSPreparation
 
+/-- Arbitrary position-dependent unitary node and leaf maps on disjoint binary layouts
+have a coherent measurement implementation of depth `C (h + 1)`. The scalar of each outcome
+history is independent of the admissible input, hence is shared by coherent sectors.
+Source: arXiv:2307.01696, "Tree-RG circuit with measurements". -/
+theorem exists_rounds_blockLayerOp_treeUnitaryOp (d s c : ℕ) [NeZero d] [NeZero s] :
+    ∃ C : ℕ, ∀ (h : ℕ) {M N : ℕ} [NeZero N] (ℓ : Fin M → ℕ) (hN : ∑ b, ℓ b = N)
+      (w : Fin M → ℕ → ℕ) (hT : ∀ b, IsTreeLayout h s (ℓ b) (w b)),
+      (∀ b (p : Fin (2 ^ (h + 1))), leafLen h (ℓ b) (w b) p ≤ c) →
+      ∀ (X : Fin M → ℕ → ℕ → Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ)
+        (U : ∀ b (p : Fin (2 ^ (h + 1))),
+          Matrix (Cfg d (leafLen h (ℓ b) (w b) p))
+            (Cfg d (leafLen h (ℓ b) (w b) p)) ℂ),
+      (∀ b j p, X b j p ∈ unitary (Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ)) →
+      (∀ b (p : Fin (2 ^ (h + 1))), U b p ∈ unitary (Matrix (Cfg d (leafLen h (ℓ b) (w b) p))
+        (Cfg d (leafLen h (ℓ b) (w b) p)) ℂ)) →
+      ∃ R : Circuit (Geometry.ring N) KrausGate (ManyBody.Qudits (Fin N) d)
+          (ManyBody.Qudits (Fin N) d),
+        R.Forall KrausGate.ev KrausFamily.IsUnitaryOrMeasurement ∧ R.depth ≤ C * (h + 1) ∧
+        R.IsImplementationOn KrausGate.ev {v | IsZeroOn (treeCentralSites h s hN w) v}
+          (blockLayerOp hN fun b =>
+            treeLeafOp (hT b) (U b) * treeLevelsOp (hT b) (X b) 0 (h + 1)) ∧
+        ∀ m : R.Index, ∃ a : ℂ,
+          ∀ v, IsZeroOn (treeCentralSites h s hN w) v →
+            R.kraus KrausGate.ev m *ᵥ v =
+              a • ((blockLayerOp hN fun b =>
+                treeLeafOp (hT b) (U b) * treeLevelsOp (hT b) (X b) 0 (h + 1)) *ᵥ v) := by
+  classical
+  have hs : 1 ≤ s := NeZero.pos s
+  have : NeZero (s + s) := ⟨by omega⟩
+  obtain ⟨K, hK⟩ : ∃ K, ∀ X : Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ,
+      X ∈ unitary (Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ) →
+        IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (s + s))) K X :=
+    ⟨_, fun X hX ↦ isGateProduct_pathGraph_unitaryGateCount hX⟩
+  have hleaf : ∀ n : Fin (c + 1), ∃ K' : ℕ, 2 ≤ n.val →
+      ∀ X ∈ unitary (Matrix (Cfg d n) (Cfg d n) ℂ),
+        IsGateProduct (Geometry.graph (SimpleGraph.pathGraph n)) K' X := fun n => by
+    by_cases hn : 2 ≤ n.val
+    · have : NeZero n.val := ⟨by omega⟩
+      exact ⟨_, fun _ X hX ↦ isGateProduct_pathGraph_unitaryGateCount hX⟩
+    · exact ⟨0, fun h' => absurd h' hn⟩
+  choose Kl hKl using hleaf
+  refine ⟨4 * s + K + ∑ n, Kl n,
+    fun h {M N} _ ℓ hN w hT hbound X U hnode hleafU => ?_⟩
+  obtain ⟨R₁, hR₁f, hR₁d, hR₁E⟩ := exists_rounds_blockLayerOp_treeLevelsOp (hN := hN) (hT := hT)
+    (X := X) (K := K) fun b j p => hK _ (hnode b j p)
+  obtain ⟨u, -, hud, huop⟩ := isUnitaryCircuitOn_blockLayerOp_treeLeafOp (hN := hN) (hT := hT) U
+    (K := ∑ n, Kl n) fun b p => by
+      have h1 := two_mul_le_leafLen (hT b) p.isLt
+      have h2 := hbound b p
+      exact (hKl ⟨_, (by omega : leafLen h (ℓ b) (w b) p < c + 1)⟩
+        (by simp only; omega) _ (hleafU b p)).mono
+        (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ _))
+  have hleafR : u.toCircuit.IsImplementationOn KrausGate.ev Set.univ
+      (blockLayerOp hN fun b => treeLeafOp (hT b) (U b)) := by
+    rw [← huop]
+    exact u.isImplementationOn _
+  have hall : (R₁.comp u.toCircuit).IsImplementationOn KrausGate.ev
+      {v | IsZeroOn (treeCentralSites h s hN w) v}
+      (blockLayerOp hN fun b =>
+        treeLeafOp (hT b) (U b) * treeLevelsOp (hT b) (X b) 0 (h + 1)) := by
+    have := hR₁E.comp hleafR fun _ _ => trivial
+    simpa only [← blockLayerOp_mul] using this
+  have hunitary : (blockLayerOp hN fun b =>
+      treeLeafOp (hT b) (U b) * treeLevelsOp (hT b) (X b) 0 (h + 1)) ∈
+      unitary (Matrix (Cfg d N) (Cfg d N) ℂ) := by
+    rw [blockLayerOp_eq_list_prod]
+    apply Submonoid.list_prod_mem
+    intro Z hZ
+    obtain ⟨b, -, rfl⟩ := List.mem_map.mp hZ
+    exact ManyBody.placeAlong_mem_unitaryGroup _
+      (treeLeafOp_mul_treeLevelsOp_mem_unitary (hT b) (X b) (U b) (hnode b) (hleafU b))
+  refine ⟨R₁.comp u.toCircuit, hR₁f.comp _ (u.forall_isUnitary.mono fun _ hK ↦ Or.inl hK),
+    ?_, hall, ?_⟩
+  · have hu : u.toCircuit.depth ≤ ∑ n, Kl n := hud
+    refine (Circuit.depth_comp _ _).trans ?_
+    nlinarith
+  · exact fun m => hall.exists_smul_of_isometry
+      (E := zeroOnSubmodule (treeCentralSites h s hN w))
+      (Matrix.mem_unitaryGroup_iff'.mp hunitary) m
+
 /-- Trees on arbitrary disjoint blocks are implemented by measurement circuits of depth
 `C (h + 1)`, where `C` depends only on the physical dimension, register width and leaf bound.
 The circuit acts simultaneously on all inputs having zero at the interior scratch sites, with an
@@ -624,58 +824,14 @@ theorem exists_rounds_blockLayerOp_treeBlockOp (d s c : ℕ) [NeZero d] [NeZero 
           ∀ v, IsZeroOn (treeCentralSites h s hN w) v →
             R.kraus KrausGate.ev m *ᵥ v =
               a • ((blockLayerOp hN fun b => treeBlockOp (hT b) V W (ι₀ b) enc) *ᵥ v) := by
-  classical
-  have hs : 1 ≤ s := NeZero.pos s
-  have : NeZero (s + s) := ⟨by omega⟩
-  obtain ⟨K, hK⟩ : ∃ K, ∀ X : Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ,
-      X ∈ unitary (Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ) →
-        IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (s + s))) K X :=
-    ⟨_, fun X hX ↦ isGateProduct_pathGraph_unitaryGateCount hX⟩
-  have hleaf : ∀ n : Fin (c + 1), ∃ K' : ℕ, 2 ≤ n.val →
-      ∀ X ∈ unitary (Matrix (Cfg d n) (Cfg d n) ℂ),
-        IsGateProduct (Geometry.graph (SimpleGraph.pathGraph n)) K' X := fun n => by
-    by_cases hn : 2 ≤ n.val
-    · have : NeZero n.val := ⟨by omega⟩
-      exact ⟨_, fun _ X hX ↦ isGateProduct_pathGraph_unitaryGateCount hX⟩
-    · exact ⟨0, fun h' => absurd h' hn⟩
-  choose Kl hKl using hleaf
-  refine ⟨4 * s + K + ∑ n, Kl n,
-    fun {χ} V W h {M N} _ ℓ hN w hT hbound ι₀ enc => ?_⟩
-  set X := fun b => treeNodeGate (h := h) (n := ℓ b) (w := w b) W (ι₀ b) enc
-  set U := fun b => treeLeafGate (hT b) V (ι₀ b) enc
-  obtain ⟨R₁, hR₁f, hR₁d, hR₁E⟩ := exists_rounds_blockLayerOp_treeLevelsOp (hN := hN) (hT := hT)
-    (X := X) (K := K) fun b j p => hK _ (treeNodeGate_mem_unitary W (ι₀ b) enc j p)
-  obtain ⟨u, -, hud, huop⟩ := isUnitaryCircuitOn_blockLayerOp_treeLeafOp (hN := hN) (hT := hT) U
-    (K := ∑ n, Kl n) fun b p => by
-      have h1 := two_mul_le_leafLen (hT b) p.isLt
-      have h2 := hbound b p
-      exact (hKl ⟨_, (by omega : leafLen h (ℓ b) (w b) p < c + 1)⟩
-        (by simp only; omega) _ (treeLeafGate_mem_unitary (hT b) V (ι₀ b) enc p)).mono
-        (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ _))
-  have hleafR : u.toCircuit.IsImplementationOn KrausGate.ev Set.univ
-      (blockLayerOp hN fun b => treeLeafOp (hT b) (U b)) := by
-    rw [← huop]
-    exact u.isImplementationOn _
-  have hall : (R₁.comp u.toCircuit).IsImplementationOn KrausGate.ev
-      {v | IsZeroOn (treeCentralSites h s hN w) v}
-      (blockLayerOp hN fun b => treeBlockOp (hT b) V W (ι₀ b) enc) := by
-    have := hR₁E.comp hleafR fun _ _ => trivial
-    simpa only [← blockLayerOp_mul, treeBlockOp, X, U] using this
-  have hunitary : (blockLayerOp hN fun b => treeBlockOp (hT b) V W (ι₀ b) enc) ∈
-      unitary (Matrix (Cfg d N) (Cfg d N) ℂ) := by
-    rw [blockLayerOp_eq_list_prod]
-    apply Submonoid.list_prod_mem
-    intro Z hZ
-    obtain ⟨b, -, rfl⟩ := List.mem_map.mp hZ
-    exact ManyBody.placeAlong_mem_unitaryGroup _ (treeBlockOp_mem_unitary (hT b) V W (ι₀ b) enc)
-  refine ⟨R₁.comp u.toCircuit, hR₁f.comp _ (u.forall_isUnitary.mono fun _ hK ↦ Or.inl hK),
-    ?_, hall, ?_⟩
-  · have hu : u.toCircuit.depth ≤ ∑ n, Kl n := hud
-    refine (Circuit.depth_comp _ _).trans ?_
-    nlinarith
-  · exact fun m => hall.exists_smul_of_isometry
-      (E := zeroOnSubmodule (treeCentralSites h s hN w))
-      (Matrix.mem_unitaryGroup_iff'.mp hunitary) m
+  obtain ⟨C, hC⟩ := exists_rounds_blockLayerOp_treeUnitaryOp d s c
+  refine ⟨C, fun {χ} V W h {M N} _ ℓ hN w hT hbound ι₀ enc => ?_⟩
+  simpa only [treeBlockOp] using
+    hC h ℓ hN w hT hbound
+      (fun b => treeNodeGate (h := h) (n := ℓ b) (w := w b) W (ι₀ b) enc)
+      (fun b => treeLeafGate (hT b) V (ι₀ b) enc)
+      (fun b j p => treeNodeGate_mem_unitary W (ι₀ b) enc j p)
+      (fun b p => treeLeafGate_mem_unitary (hT b) V (ι₀ b) enc p)
 
 end MPSPreparation
 

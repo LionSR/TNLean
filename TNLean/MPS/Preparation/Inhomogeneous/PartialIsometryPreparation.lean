@@ -133,18 +133,19 @@ namespace MPSPreparation
 variable {d D : ℕ}
 
 /-- **The unitary of a block implementing an isometric extension of the partial isometry.** Let
-`D ≥ 1` and `dig` encode the bond indices injectively in `D` sites. There is `C` such that for
-every chain `A₀, …, A_{q-1}` of tensors of bond dimension `D`, `q ≥ 3D`, there are a unitary `U`
-on the `q` sites, a product of at most `C q` gates on neighbouring sites, and an isometry
+`D ≥ 1` and `dig` encode the bond indices injectively in `r₁ ≥ 1` sites. There is `C` such that
+for every chain `A₀, …, A_{q-1}` of tensors of bond dimension `D`, `q ≥ 3r₁`, there are a unitary
+`U` on the `q` sites, a product of at most `C q` gates on neighbouring sites, and an isometry
 `W : ℂ^{D²} → ℂ^{d^q}` with `W Π = V` for the polar decomposition `B = V P`, `V†V = Π`, of the
 blocked tensor, such that `U |l, 0 ⋯ 0, r⟩ = W |l, r⟩`. No injectivity is assumed.
 
 arXiv:2307.01696, paragraph "The sequential-RG circuit" and its footnote: the derivation of the
 staircase "remains valid also for non-injective tensors `B`", with `P⁻¹` the pseudo-inverse; and
 Supplemental Material, "Proof of Lemma 1 and extension to non-normal tensors", `V†V = Π`. -/
-theorem exists_blockUnitary_isometricExtension (hd : 0 < d) {dig : Fin D → Cfg d D}
+theorem exists_blockUnitary_isometricExtension_of_encoding (hd : 0 < d)
+    {r₁ : ℕ} (hr₁ : 1 ≤ r₁) {dig : Fin D → Cfg d r₁}
     (hdig : Function.Injective dig) (hD : 0 < D) :
-    ∃ C : ℕ, ∀ q, 3 * D ≤ q → ∀ A : MPSChainTensor (Fin d) (Fin D) q,
+    ∃ C : ℕ, ∀ q, 3 * r₁ ≤ q → ∀ A : MPSChainTensor (Fin d) (Fin D) q,
       ∃ (U : Matrix (Cfg d q) (Cfg d q) ℂ)
         (W : Matrix (Fin q → Fin d) (Fin (D * D)) ℂ),
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph q)) (C * q) U ∧ W.IsIsometry ∧
@@ -153,7 +154,7 @@ theorem exists_blockUnitary_isometricExtension (hd : 0 < d) {dig : Fin D → Cfg
         ∀ (l r : Fin D) τ, U τ (blockInputCfg hd q dig l r) =
           W τ (finProdFinEquiv (l, r)) := by
   classical
-  obtain ⟨C, hC⟩ := exists_blockUnitary_of_equiv_mul hd (r₁ := D) hD hdig hD (virtualPairEquiv D)
+  obtain ⟨C, hC⟩ := exists_blockUnitary_of_equiv_mul hd hr₁ hdig hD (virtualPairEquiv D)
   refine ⟨C, fun q hq A => ?_⟩
   obtain ⟨n, rfl⟩ : ∃ n, q = n + 1 := ⟨q - 1, by omega⟩
   set B := MPSChainTensor.eval A with hBdef
@@ -209,6 +210,20 @@ theorem exists_blockUnitary_isometricExtension (hd : 0 < d) {dig : Fin D → Cfg
       Unitary.mul_star_self_of_mem hT, Matrix.mul_one]
   · simp only [W, of_apply, virtualPairEquiv, Equiv.symm_apply_apply]
 
+/-- Isometric extension with each bond index encoded in `D` sites. This is the register size
+used in the sequential construction of arXiv:2307.01696, "The sequential-RG circuit". -/
+theorem exists_blockUnitary_isometricExtension (hd : 0 < d) {dig : Fin D → Cfg d D}
+    (hdig : Function.Injective dig) (hD : 0 < D) :
+    ∃ C : ℕ, ∀ q, 3 * D ≤ q → ∀ A : MPSChainTensor (Fin d) (Fin D) q,
+      ∃ (U : Matrix (Cfg d q) (Cfg d q) ℂ)
+        (W : Matrix (Fin q → Fin d) (Fin (D * D)) ℂ),
+        IsGateProduct (Geometry.graph (SimpleGraph.pathGraph q)) (C * q) U ∧ W.IsIsometry ∧
+        W * polarSupportMatrix (MPSChainTensor.eval A) =
+          polarIsoMatrix (MPSChainTensor.eval A) ∧
+        ∀ (l r : Fin D) τ, U τ (blockInputCfg hd q dig l r) =
+          W τ (finProdFinEquiv (l, r)) :=
+  exists_blockUnitary_isometricExtension_of_encoding hd hD hdig hD
+
 end MPSPreparation
 
 end
@@ -225,6 +240,29 @@ variable {d D : ℕ}
 /-! ### The state and its overlap -/
 
 variable {M N : ℕ} {ℓ : Fin M → ℕ}
+
+/-- Matrices on the blocks preserve zero. -/
+theorem blockMatVector_zero {W : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ}
+    (hN : ∑ k, ℓ k = N) :
+    blockMatVector W hN 0 = 0 := by
+  ext s
+  simp [blockMatVector_apply]
+
+/-- Matrices on the blocks are additive. -/
+theorem blockMatVector_add {W : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ}
+    (hN : ∑ k, ℓ k = N) (x y : MPVSpace (Fin (D * D)) M) :
+    blockMatVector W hN (x + y) = blockMatVector W hN x + blockMatVector W hN y := by
+  ext s
+  simp only [blockMatVector_apply, PiLp.add_apply, mul_add, Finset.sum_add_distrib]
+
+/-- Matrices on the blocks commute with finite sums. -/
+theorem blockMatVector_sum {ι : Type*} {W : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ}
+    (hN : ∑ k, ℓ k = N) (t : Finset ι) (x : ι → MPVSpace (Fin (D * D)) M) :
+    blockMatVector W hN (∑ j ∈ t, x j) = ∑ j ∈ t, blockMatVector W hN (x j) := by
+  classical
+  induction t using Finset.induction_on with
+  | empty => simpa using blockMatVector_zero (W := W) hN
+  | insert a t ha ih => rw [Finset.sum_insert ha, blockMatVector_add, ih, Finset.sum_insert ha]
 
 /-- Matrices on the blocks commute with scalars. -/
 theorem blockMatVector_smul {W : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ}

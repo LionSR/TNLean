@@ -1,0 +1,174 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+\title{Inhomogeneous Long-Range Preparation: Coherent Pair Products}
+\author{}
+\date{2026-11-30}
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{The source remark}
+The concluding sentence of the paragraph ``Long-range MPS using measurements''
+in arXiv:2307.01696v2, page~5, immediately after equation~(19), states:
+``Our construction generalizes to inhomogeneous long-range correlated MPS
+exactly as in the short-range case.'' The issue cites
+\path{References/2307.01696/main.tex:913}; that source directory is absent
+from the repository snapshot, so the sentence and its context were checked
+against the published arXiv PDF and HTML.
+
+The preceding short-range paragraph defines a sequence by approximation of
+the blocked positive-part state by site-dependent nearest-neighbour pair
+products at a logarithmic blocking scale, with error tending to zero. The
+long-range paragraph supplies a coherent sum of pair products in (19),
+with orthonormal label states at each pair window. Its final sentence does
+not separately specify an inhomogeneous long-range class, a sector
+decomposition for it, or an error rate uniform over the sequence.
+
+\section{The explicit conditional constructions}
+The one-round construction in
+\doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousLongRange} assumes
+\begin{align*}
+    \Omega'=\sum_{j=0}^{b-1}\alpha_j\bigotimes_{k=0}^{M-1}\omega_j^k,
+    \qquad \sum_{j=0}^{b-1}|\alpha_j|^2=1,
+    \qquad \langle\omega_i^k,\omega_j^k\rangle=\delta_{ij}.
+\end{align*}
+For physical dimension $d\ge2$, common bond dimension $D\ge1$, and blocks
+of lengths $3(b+D+2)\le\ell_k\le L$, the construction chooses
+isometric extensions $X_k\Pi_k=V_k$ of the blocked polar factors before
+choosing the pairs or the amplitudes. It prepares
+$\psi=(\bigotimes_{k=0}^{M-1}X_k)\Omega'$ by one measurement round followed
+by a local unitary circuit in depth $CL$, with $C$ uniform in the ring
+length, number of blocks, tensors, pairs, and amplitudes. No injectivity is
+required. The overlap with the normalized target is exactly the overlap of
+$\Omega'$ with the normalized positive-part state. Both tensors and pairs
+may vary along the ring, and the circuit accounts for every physical site.
+
+This is a construction with specified input assumptions, rather than a
+formal definition of all inhomogeneous long-range correlated MPS. Its
+blueprint statements have their own labels and do not certify the
+unrestricted source remark.
+
+\section{Uniform label count, rate obstruction, and coordinate support}
+An explicit one-partition condition is formalized as
+\leanid{MPSPreparation.IsCoherentPairApproximable} in
+\doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousLongRangeRate}.
+It requires a nonzero target, a label count $b$, orthonormal pairs at each
+window, unit amplitudes, and the stated error against the normalized
+positive-part state. At a nonempty pair window the orthogonal label states
+lie in a space of dimension $D^2$, so $b\le D^2$ follows from the
+approximation hypothesis itself. Taking preparation constants over this
+finite range yields constants independent of $b$, even when $b$ varies with
+the chain length and partition.
+
+Under the additional uniform rate $KN^ke^{-rq}$ on partitions with
+$q\le\ell_j\le2q$ at every $1\le q\le N$, the one-round theorem constructs
+$q=\lceil a\log(N/\varepsilon)+B\rceil$, where $a=\max(k,1)/r$ and
+$B=\max(\log K,0)/r+L_0+1$, obtaining depth $C(1+\log(N/\varepsilon))$ with
+error at most $\varepsilon$ and exact whole-chain preparation when $q>N$.
+
+The necessity of a quantitative decay rate is already proved for genuine
+inhomogeneous MPS in
+\doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousRateObstruction}:
+the bond-dimension-$2$ skewed GHZ chains $\sqrt{1-s_n^2}\ket{0^N}+s_n\ket{1^N}$
+with $s_n=1/(n+3)$ satisfy pair approximation (hence also one-label
+coherent-pair approximation) across every positive-block partition with
+error $\delta_n=1/(n+3)^2\to0$, yet connected correlations of separated
+Pauli-$Z$ observables force linear circuit depth when
+$\varepsilon_n=1/(16(n+3)^4)$, ruling out any uniform $O(\log(N/\varepsilon))$
+preparation bound from qualitative convergence $\delta_N\to0$ alone.
+
+The homogeneous supported-tree theorem assumes a single tensor and a fixed
+coordinate virtual support. Neither condition is part of the coherent-pair
+approximation condition. In
+\doclink{TNLean/MPS/Preparation/Inhomogeneous/NonCoordinateSupport}, the
+rational virtual rotation
+$R=\left(\begin{smallmatrix}3/5&-4/5\\4/5&3/5\end{smallmatrix}\right)$ of
+the GHZ flags $B^j=R\ket j\bra j$ has a coisometric physical matrix
+($FF^\dagger=I_2$), yet admits no injective coordinate support $S$: every
+matrix in its span satisfies $3X_{10}-4X_{00}=0$, which excludes the matrix
+unit $E_{00}$ forced by any such $S$. This rules out inferring coordinate
+support from rank bounds alone, not the existence of a position-dependent
+polar tree.
+
+\section{Polar trees and double-logarithmic depth}
+The local completion step is formalized in
+\doclink{TNLean/MPS/Preparation/Polar/IsometricPolarMerge} via Gram-equality
+unitary extension: every rectangular matrix $B$ with input dimension at most
+its output dimension admits $B=XP$ with $X$ isometric and
+$P=(B^\dagger B)^{1/2}$, without injectivity; if $JJ^\dagger B=B$ for an
+isometry $J$, the completion factors as $B=(JW)P$ with both $W$ and $JW$
+isometric. In
+\doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousPolarTree}, if
+adjacent child physical matrices factor as $F_A=XP$ and $F_B=YQ$, then the
+concatenated physical matrix satisfies $F_{AB}=(X\otimes Y)C$, where
+$C_{(u,v),(a,b)}=\sum_{c=0}^{D-1}P_{u,(a,c)}Q_{v,(c,b)}$. Recursive
+completion inside that range yields an exact isometric polar tree on any
+feasible binary geometry, with $XP=F$ and $X\Pi=V$ at the root.
+
+In \doclink{TNLean/MPS/Preparation/Circuit/UnequalRegisterTreeState}, the
+coefficient and measurement-round theorems are generalized to arbitrary
+position-dependent unitary node and leaf maps:
+\leanid{MPSPreparation.intervalTreeOp_apply} evaluates the placed unitary
+product on every encoded root input (retaining all physical sites), and
+\leanid{MPSPreparation.exists_rounds_blockLayerOp_treeUnitaryOp} compiles
+arbitrary position-dependent unitary trees on disjoint layouts into
+measurement rounds of depth $C(h+1)$ with input-independent branch scalars.
+
+In \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousLongRangeTree},
+the geometric identification is completed directly on every binary register
+layout: \leanid{MPSPreparation.exists_intervalTree_polarExtension} fits the
+recursive polar completion onto the subchains of an arbitrary layout
+(\leanid{MPSPreparation.layoutSubChain}) and identifies its placed unitary
+product with an isometric extension $X_{\mathrm{root}}$ satisfying
+$X_{\mathrm{root}}\Pi=V$ on the full block, without injectivity or
+coordinate support. Combining this with constant-depth sparse GHZ
+preparation and site-dependent pair unitaries yields:
+\begin{itemize}
+    \item \leanid{MPSPreparation.exists_isMeasurementConversion_inhomogeneousLongRange_tree}:
+          fixed-height measurement preparation of
+          $(\bigotimes_{k=0}^{M-1}X_k)\Omega'$ in depth $C(h+1)$ on blocks
+          of lengths $2^{h+2}s\le\ell_k\le 2^{h+1}c$, with exact normalized
+          overlap;
+    \item \leanid{MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_labels}:
+          double-logarithmic measurement preparation of depth
+          $T\le c\log(\log(N/\varepsilon)+1)$ for every $N\ge1$ and
+          $0<\varepsilon\le1$ under the explicit uniform exponential rate
+          $KN^ke^{-rq}$ (including varying label counts $b(N,M)\le D^2$,
+          using a whole-ring exact polar tree when $4s\le N<q$ and bounded
+          exact synthesis when $N<4s$).
+\end{itemize}
+
+\section{Exact thresholds and remaining open obligation}
+The source's analytic bounds (23) and (S11)--(S16) concern a fixed
+translation-invariant tensor and its normal-sector decomposition. The
+discussion of inhomogeneous random MPS in Supplemental Material~3 reports
+exponential decay per block in 1000 samples, with fitted rates varying
+between samples, in (S42); it does not prove one positive rate and one
+prefactor uniform over an entire specified inhomogeneous long-range class.
+
+The file
+\doclink{TNLean/MPS/Preparation/Inhomogeneous/ExponentialBlockingThreshold}
+isolates the exact scalar equivalences for a supplied certificate:
+$KN^ke^{-rq}\le\varepsilon$ if and only if
+$q\ge(\log K+k\log N-\log\varepsilon)/r$, and for $q>0$,
+$K(N/q)e^{-rq}\le\varepsilon$ if and only if
+$rq+\log q\ge\log K+\log N-\log\varepsilon$.
+
+With the geometric tree identification and double-logarithmic conditional
+theorem now formalized, the sole remaining open obligation for an
+unrestricted reading of the source remark is specifying an intrinsic
+inhomogeneous long-range MPS sequence class and proving a uniform
+exponential coherent-pair approximation rate for that class. Issue~\#10573
+remains open on that unrestricted class and rate question.
+
+\begin{thebibliography}{9}
+\bibitem{Malz2024Preparation}
+D.~Malz, G.~Styliaris, Z.-Y.~Wei and J.~I.~Cirac,
+\emph{Preparation of matrix product states with log-depth quantum circuits},
+Phys. Rev. Lett. \textbf{132}, 040404 (2024),
+\url{https://arxiv.org/abs/2307.01696}.
+\end{thebibliography}
+\end{document}

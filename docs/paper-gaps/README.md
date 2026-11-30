@@ -1073,16 +1073,22 @@ For the log-depth preparation of matrix product states in arXiv:2307.01696:
   part (ii) of the approximation-error lemma for all nonzero complex weights, also
   for blocks whose `q`-site states overlap, at the rate of
   `mswc24_block_form_mixed_overlap.tex`.
-- `mswc24_block_form_mixed_overlap.tex` records that the block form of the
-  positive part in eq. (S5) also fails when every multiplicity is one, because
-  `B†B` couples distinct blocks through the overlaps of their `q`-site states,
-  and that part (ii) of the approximation-error lemma fails for the state of
-  eq. (S7): for `A⁰ = diag(1, 3/5)`, `A¹ = diag(0, 4/5)` the error is at least
-  `(9/25)^q/16` for `M ≥ 3`, which the printed rate `(N/q) e^{-γq/ξ_diag}` does
-  not control since the one-dimensional blocks leave `ξ_diag` unconstrained.
-  Under the added hypothesis that the `q`-site states of distinct blocks are
-  orthogonal, the block form holds for multiplicity one and part (ii) is proved
-  with no condition `q = o(N)`.
+- `mswc24_block_form_mixed_overlap.tex` (false-source, resolved) records that
+  the block form of the positive part in eq. (S5) also fails when every
+  multiplicity is one, because `B†B` couples distinct blocks through the
+  overlaps of their `q`-site states, and that part (ii) of the
+  approximation-error lemma fails for the state of eq. (S7): for
+  `A⁰ = diag(1, 3/5)`, `A¹ = diag(0, 4/5)` the error is at least `(9/25)^q/16`
+  for `M ≥ 3`, which the printed rate `(N/q) e^{-γq/ξ_diag}` does not control
+  since the one-dimensional blocks leave `ξ_diag` unconstrained. Under the added
+  hypothesis that the `q`-site states of distinct blocks are orthogonal, the
+  block form holds for multiplicity one and part (ii) is proved with no
+  condition `q = o(N)`. For overlapping blocks with arbitrary multiplicities and
+  arbitrary nonzero complex copy weights, the second-order normalized-state
+  bounds `ε ≤ C y e^{C y}` and `ε ≤ C' y` (`y = M e^{-2γq/ξ}`, with `ξ`
+  incorporating the mixed transfer spectra) are now formalized for all `M ≥ 1`
+  in `RepeatedSecondOrderBlockError.lean` (combining the `M ≥ 2` relative-row
+  argument with the `M = 1` quadratic projection bound).
 - `mswc24_repeated_block_corrected_state.tex` records the corrected block form
   of the positive part for blocks with multiplicities, `P = ∑ⱼ cⱼ L_j P_j L_jᴴ`
   with `L_j = ∑ₖ (conj(μ_{j,k}^q)/cⱼ) K_{j,k}`, which is of rank one in the copy
@@ -1167,6 +1173,22 @@ For the log-depth preparation of matrix product states in arXiv:2307.01696:
   `K N^k exp(-r q)` in the conditional theorem is genuinely needed. Open:
   removing the `3D` block-length constant and the explicit positive
   lower-growth hypothesis on qualitative sequences.
+- `mswc24_inhomogeneous_long_range.tex` (scope restriction, open) records the
+  formalization of the concluding remark on inhomogeneous long-range correlated
+  MPS (arXiv:2307.01696, after eq. (19)): conditional one-round `O(log(N/ε))`
+  preparation (`InhomogeneousLongRange.lean`, `InhomogeneousLongRangeRate.lean`,
+  with the coherent label count bounded uniformly by `D²` on nonempty
+  partitions), exact site-dependent polar trees without injectivity or
+  coordinate-support hypotheses (`IsometricPolarMerge.lean`,
+  `NonCoordinateSupport.lean`, `InhomogeneousPolarTree.lean`), and the geometric
+  tree compilation yielding double-logarithmic `O(log(log(N/ε) + 1))`
+  measurement preparation under a uniform exponential coherent-pair
+  approximation rate (`InhomogeneousLongRangeTree.lean`,
+  `ExponentialBlockingThreshold.lean`). Because the one-sentence source remark
+  does not specify an inhomogeneous long-range sequence class or prove a uniform
+  exponential rate for it (and `InhomogeneousRateObstruction.lean` rules out
+  inferring a uniform rate from qualitative convergence alone), the uniform rate
+  remains an explicit hypothesis.
 - `mswc24_measurement_preparation_scope.tex` (scope restriction, resolved)
   records that the original-site and all-length obligations for arbitrary
   translation-invariant tensors are now resolved in `RingUnblock.lean` and
