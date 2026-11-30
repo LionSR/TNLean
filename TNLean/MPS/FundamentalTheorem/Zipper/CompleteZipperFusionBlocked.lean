@@ -346,15 +346,16 @@ section
 
 namespace MPSTensor
 
-/-- Individually injective, pairwise gauge-phase-inequivalent blocks have a
-common positive simultaneous spanning length, without a spectral-radius-one
+/-- Individually injective, pairwise gauge-phase-inequivalent blocks over any finite physical
+alphabet have a common positive simultaneous spanning length, without a spectral-radius-one
 assumption on any original block. -/
-private theorem exists_positive_wordTupleSpanTop_of_isInjective_fin
-    {d g : ℕ} {dim : Fin g → ℕ}
-    {B : (j : Fin g) → MPSTensor d (dim j)}
+theorem exists_positive_wordTupleSpanTop_of_isInjective
+    {α : Type*} [Finite α] {g : ℕ} {dim : Fin g → ℕ}
+    {B : (j : Fin g) → MPTensor α (Fin (dim j))}
     (hInj : ∀ j, Kraus.IsInjective (B j)) (hdimPos : ∀ j, 0 < dim j)
-    (hDistinct : BlocksNotGaugePhaseEquiv (α := Fin d) B) :
+    (hDistinct : BlocksNotGaugePhaseEquiv B) :
     ∃ L : ℕ, 0 < L ∧ WordTupleSpanTop B L := by
+  have := Fintype.ofFinite α
   have hScaled : ∀ j, ∃ ζ : ℂ, ζ ≠ 0 ∧ IsNormalTensor (ζ • B j) := by
     intro j
     have : NeZero (dim j) := ⟨(hdimPos j).ne'⟩
@@ -366,23 +367,6 @@ private theorem exists_positive_wordTupleSpanTop_of_isInjective_fin
     (fun j k hjk hdim hGPE => hDistinct j k hjk hdim
       (gaugePhaseEquiv_of_smul_smul_cast hdim (hscale j) (hscale k) hGPE))
   exact ⟨L, hL, wordTupleSpanTop_of_smul hscale hSpan⟩
-
-/-- Individually injective, pairwise gauge-phase-inequivalent blocks over any finite physical
-alphabet have a common positive simultaneous spanning length, without a spectral-radius-one
-assumption on any original block. -/
-theorem exists_positive_wordTupleSpanTop_of_isInjective
-    {α : Type*} [Finite α] {g : ℕ} {dim : Fin g → ℕ}
-    {B : (j : Fin g) → MPTensor α (Fin (dim j))}
-    (hInj : ∀ j, Kraus.IsInjective (B j)) (hdimPos : ∀ j, 0 < dim j)
-    (hDistinct : BlocksNotGaugePhaseEquiv B) :
-    ∃ L : ℕ, 0 < L ∧ WordTupleSpanTop B L := by
-  have := Fintype.ofFinite α
-  let e := (Fintype.equivFin α).symm
-  obtain ⟨L, hL, hSpan⟩ := exists_positive_wordTupleSpanTop_of_isInjective_fin
-    (B := fun j ↦ Kraus.reindexPhysical e (B j))
-    (fun j ↦ (isInjective_reindexPhysical_equiv e (B j)).2 (hInj j)) hdimPos
-    (hDistinct.reindexPhysical e)
-  exact ⟨L, hL, (wordTupleSpanTop_reindexPhysical_equiv e B L).1 hSpan⟩
 
 end MPSTensor
 

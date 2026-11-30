@@ -232,74 +232,6 @@ theorem norm_eq_one_of_gaugePhase_cast_of_isNormalTensor
     (mpvOverlap_self_scale_of_mpv_eq_pow_mul
       (mpv_eq_pow_mul_of_gaugePhase A B X ζ hrel))
 
-private theorem dim_eq_and_gaugePhaseEquiv_of_isNormalTensor_fin
-    {DX DY : ℕ}
-    {X : MPSTensor d DX} {Y : MPSTensor d DY}
-    (hX : IsNormalTensor X) (hY : IsNormalTensor Y)
-    (h : MPVBlockPhaseEquiv X Y) :
-    ∃ hdim : DX = DY,
-      GaugePhaseEquiv
-        (cast (congr_arg (MPSTensor d) hdim) X) Y := by
-  have : NeZero DX := ⟨hX.bondDim_ne_zero⟩
-  have : NeZero DY := ⟨hY.bondDim_ne_zero⟩
-  classical
-  obtain ⟨σX, _hσX, _hσXfix, hTPX, hGaugeX, hPrimX, hIrrX⟩ := hX.exists_tpGauge
-  obtain ⟨σY, _hσY, _hσYfix, hTPY, hGaugeY, hPrimY, hIrrY⟩ := hY.exists_tpGauge
-  let X' := Kraus.tpGauge (ι := Fin d) (D := DX) X σX
-  let Y' := Kraus.tpGauge (ι := Fin d) (D := DY) Y σY
-  have hPhase : MPVBlockPhaseEquiv X' Y' := by
-    obtain ⟨ζ, hζ, hmpv⟩ := h
-    refine ⟨ζ, hζ, ?_⟩
-    intro N hN w
-    calc
-      mpv Y' w = mpv Y w := (GaugeEquiv.sameMPV hGaugeY N w).symm
-      _ = ζ ^ N * mpv X w := hmpv N hN w
-      _ = ζ ^ N * mpv X' w := by rw [GaugeEquiv.sameMPV hGaugeX N w]
-  have hSelf : Tendsto
-      (fun N => mpvOverlap (α := Fin d) X' X' N) atTop (nhds (1 : ℂ)) :=
-    overlap_tendsto_one_of_peripheralPrimitive_of_irreducible
-      X' hIrrX hTPX hPrimX
-  have hSelfY : Tendsto
-      (fun N => mpvOverlap (α := Fin d) Y' Y' N) atTop (nhds (1 : ℂ)) :=
-    overlap_tendsto_one_of_peripheralPrimitive_of_irreducible
-      Y' hIrrY hTPY hPrimY
-  have hSelfNorm : Tendsto
-      (fun N => ‖mpvOverlap (α := Fin d) X' X' N‖) atTop (nhds (1 : ℝ)) := by
-    simpa using hSelf.norm
-  have hSelfYNorm : Tendsto
-      (fun N => ‖mpvOverlap (α := Fin d) Y' Y' N‖) atTop (nhds (1 : ℝ)) := by
-    simpa using hSelfY.norm
-  have hζ : ‖hPhase.choose‖ = 1 :=
-    norm_eq_one_of_selfOverlap_scale_pos hSelfNorm hSelfYNorm
-      (mpvOverlap_self_scale_of_mpv_eq_pow_mul_pos hPhase.choose_spec.2)
-  have hCrossEq : ∀ N, 0 < N →
-      mpvOverlap (α := Fin d) X' Y' N =
-        (star hPhase.choose) ^ N * mpvOverlap (α := Fin d) X' X' N :=
-    mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul_pos hPhase.choose_spec.2
-  have hCrossNormEq : ∀ N, 0 < N →
-      ‖mpvOverlap (α := Fin d) X' Y' N‖ = ‖mpvOverlap (α := Fin d) X' X' N‖ := by
-    intro N hN
-    rw [hCrossEq N hN, norm_mul, norm_pow]
-    calc
-      ‖star hPhase.choose‖ ^ N * ‖mpvOverlap (α := Fin d) X' X' N‖ =
-          ‖hPhase.choose‖ ^ N * ‖mpvOverlap (α := Fin d) X' X' N‖ := by
-            rw [norm_star]
-      _ = ‖mpvOverlap (α := Fin d) X' X' N‖ := by rw [hζ, one_pow, one_mul]
-  have hCrossNorm : Tendsto
-      (fun N => ‖mpvOverlap (α := Fin d) X' Y' N‖) atTop (nhds (1 : ℝ)) :=
-    hSelfNorm.congr' (by
-      filter_upwards [eventually_ge_atTop 1] with N hN
-      exact (hCrossNormEq N hN).symm)
-  have hdim : DX = DY :=
-    dim_eq_of_mpvOverlap_norm_tendsto_one_of_irreducible_TP
-      X' Y' hIrrX hIrrY hTPX hTPY hCrossNorm
-  subst DY
-  have hGaugePhase : GaugePhaseEquiv X' Y' :=
-    gaugePhaseEquiv_of_overlap_norm_tendsto_one_of_irreducible_TP
-      X' Y' hIrrX hIrrY hTPX hTPY hCrossNorm
-  refine ⟨rfl, ?_⟩
-  exact gaugePhaseEquiv_of_gaugeEquiv_left_right hGaugeX hGaugePhase hGaugeY
-
 /-- MPV phase equivalence between normal tensors is realized letterwise by a
 gauge and a nonzero scalar, after identifying their bond dimensions.
 
@@ -319,13 +251,65 @@ theorem MPVBlockPhaseEquiv.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
     ∃ hdim : DX = DY,
       GaugePhaseEquiv
         (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) X) Y := by
+  have : NeZero DX := ⟨hX.bondDim_ne_zero⟩
+  have : NeZero DY := ⟨hY.bondDim_ne_zero⟩
   classical
-  -- The proof runs on the `Fin` alphabet obtained by relabelling along `Fintype.equivFin`.
-  let e := (Fintype.equivFin α).symm
-  obtain ⟨hdim, hG⟩ := dim_eq_and_gaugePhaseEquiv_of_isNormalTensor_fin
-    (hX.reindexPhysical e) (hY.reindexPhysical e) (h.reindexPhysical e)
-  subst hdim
-  exact ⟨rfl, (gaugePhaseEquiv_reindexPhysical_equiv e X Y).1 hG⟩
+  obtain ⟨σX, _hσX, _hσXfix, hTPX, hGaugeX, hPrimX, hIrrX⟩ := hX.exists_tpGauge
+  obtain ⟨σY, _hσY, _hσYfix, hTPY, hGaugeY, hPrimY, hIrrY⟩ := hY.exists_tpGauge
+  let X' := Kraus.tpGauge (ι := α) (D := DX) X σX
+  let Y' := Kraus.tpGauge (ι := α) (D := DY) Y σY
+  have hPhase : MPVBlockPhaseEquiv X' Y' := by
+    obtain ⟨ζ, hζ, hmpv⟩ := h
+    refine ⟨ζ, hζ, ?_⟩
+    intro N hN w
+    calc
+      mpv Y' w = mpv Y w := (GaugeEquiv.sameMPV hGaugeY N w).symm
+      _ = ζ ^ N * mpv X w := hmpv N hN w
+      _ = ζ ^ N * mpv X' w := by rw [GaugeEquiv.sameMPV hGaugeX N w]
+  have hSelf : Tendsto
+      (fun N => mpvOverlap X' X' N) atTop (nhds (1 : ℂ)) :=
+    overlap_tendsto_one_of_peripheralPrimitive_of_irreducible
+      X' hIrrX hTPX hPrimX
+  have hSelfY : Tendsto
+      (fun N => mpvOverlap Y' Y' N) atTop (nhds (1 : ℂ)) :=
+    overlap_tendsto_one_of_peripheralPrimitive_of_irreducible
+      Y' hIrrY hTPY hPrimY
+  have hSelfNorm : Tendsto
+      (fun N => ‖mpvOverlap X' X' N‖) atTop (nhds (1 : ℝ)) := by
+    simpa using hSelf.norm
+  have hSelfYNorm : Tendsto
+      (fun N => ‖mpvOverlap Y' Y' N‖) atTop (nhds (1 : ℝ)) := by
+    simpa using hSelfY.norm
+  have hζ : ‖hPhase.choose‖ = 1 :=
+    norm_eq_one_of_selfOverlap_scale_pos hSelfNorm hSelfYNorm
+      (mpvOverlap_self_scale_of_mpv_eq_pow_mul_pos hPhase.choose_spec.2)
+  have hCrossEq : ∀ N, 0 < N →
+      mpvOverlap X' Y' N =
+        (star hPhase.choose) ^ N * mpvOverlap X' X' N :=
+    mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul_pos hPhase.choose_spec.2
+  have hCrossNormEq : ∀ N, 0 < N →
+      ‖mpvOverlap X' Y' N‖ = ‖mpvOverlap X' X' N‖ := by
+    intro N hN
+    rw [hCrossEq N hN, norm_mul, norm_pow]
+    calc
+      ‖star hPhase.choose‖ ^ N * ‖mpvOverlap X' X' N‖ =
+          ‖hPhase.choose‖ ^ N * ‖mpvOverlap X' X' N‖ := by
+            rw [norm_star]
+      _ = ‖mpvOverlap X' X' N‖ := by rw [hζ, one_pow, one_mul]
+  have hCrossNorm : Tendsto
+      (fun N => ‖mpvOverlap X' Y' N‖) atTop (nhds (1 : ℝ)) :=
+    hSelfNorm.congr' (by
+      filter_upwards [eventually_ge_atTop 1] with N hN
+      exact (hCrossNormEq N hN).symm)
+  have hdim : DX = DY :=
+    dim_eq_of_mpvOverlap_norm_tendsto_one_of_irreducible_TP
+      X' Y' hIrrX hIrrY hTPX hTPY hCrossNorm
+  subst DY
+  have hGaugePhase : GaugePhaseEquiv X' Y' :=
+    gaugePhaseEquiv_of_overlap_norm_tendsto_one_of_irreducible_TP
+      X' Y' hIrrX hIrrY hTPX hTPY hCrossNorm
+  refine ⟨rfl, ?_⟩
+  exact gaugePhaseEquiv_of_gaugeEquiv_left_right hGaugeX hGaugePhase hGaugeY
 
 /-- Eventual linear independence excludes gauge-phase-equivalent duplicate
 members of a basis of normal tensors.
@@ -363,19 +347,18 @@ This is the corollary to Lemma `equalMPS` at arXiv:1606.00608, lines
 1121--1132.  The proof puts each tensor into its trace-preserving Perron gauge,
 applies the overlap orthogonality criterion there, and uses gauge invariance of
 the matrix product vectors. -/
-private theorem exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv_fin
-    {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPSTensor d (dim k))
+theorem exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv
+    {α : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
     (hNormal : ∀ k, IsNormalTensor (A k))
-    (hDistinct : BlocksNotGaugePhaseEquiv (α := Fin d) A) :
-    ∃ N₀ : ℕ, ∀ N > N₀,
-      LinearIndependent ℂ (fun k : Fin r => mpvState (α := Fin d) (A k) N) := by
+    (hDistinct : BlocksNotGaugePhaseEquiv A) :
+    ∃ N₀ : ℕ, ∀ N > N₀, LinearIndependent ℂ (fun k : Fin r => mpvState (A k) N) := by
   classical
   choose σ hσ hσfix hTP hGauge hPrim hIrr using
     fun k => (hNormal k).exists_tpGauge
-  let prepared : (k : Fin r) → MPSTensor d (dim k) :=
-    fun k => Kraus.tpGauge (ι := Fin d) (D := dim k) (A k) (σ k)
-  have hPreparedDistinct : BlocksNotGaugePhaseEquiv (α := Fin d) prepared := by
+  let prepared : (k : Fin r) → MPTensor α (Fin (dim k)) :=
+    fun k => Kraus.tpGauge (ι := α) (D := dim k) (A k) (σ k)
+  have hPreparedDistinct : BlocksNotGaugePhaseEquiv prepared := by
     intro j k hjk hdim hGPE
     apply hDistinct j k hjk hdim
     exact gaugePhaseEquiv_of_gaugeEquiv_left_right_cast hdim
@@ -391,32 +374,13 @@ private theorem exists_eventually_linearIndependent_of_normalTensor_blocks_not_g
           hPreparedDistinct j k hjk)
   refine ⟨N₀, fun N hN => ?_⟩
   have hFamily :
-      (fun k : Fin r => mpvState (α := Fin d) (prepared k) N) =
-        fun k : Fin r => mpvState (α := Fin d) (A k) N := by
+      (fun k : Fin r => mpvState (prepared k) N) =
+        fun k : Fin r => mpvState (A k) N := by
     funext k
     ext w
     exact (GaugeEquiv.sameMPV (hGauge k) N w).symm
   rw [← hFamily]
   exact hLI N hN
-
-/-- **Eventual linear independence of separated normal blocks**, over any finite physical
-alphabet: the statement above, transported along `Fintype.equivFin`. -/
-theorem exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv
-    {α : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
-    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
-    (hNormal : ∀ k, IsNormalTensor (A k))
-    (hDistinct : BlocksNotGaugePhaseEquiv A) :
-    ∃ N₀ : ℕ, ∀ N > N₀, LinearIndependent ℂ (fun k : Fin r => mpvState (A k) N) := by
-  classical
-  let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
-  obtain ⟨N₀, hLI⟩ :=
-    exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv_fin
-      (fun k ↦ Kraus.reindexPhysical e (A k)) (fun k ↦ (hNormal k).reindexPhysical e)
-      (hDistinct.reindexPhysical e)
-  refine ⟨N₀, fun N hN ↦ ?_⟩
-  exact linearIndependent_mpvState_of_configEquiv (Equiv.arrowCongr (Equiv.refl _) e.symm) A
-    (fun k ↦ Kraus.reindexPhysical e (A k))
-    (fun k σ ↦ by rw [mpv_reindexPhysical]; rfl) (hLI N hN)
 
 /-- **Bases of normal tensors of a weighted direct sum.** A finite family of normal tensors is a
 basis of normal tensors of the weighted direct sum `⊕_k μ_k A_k` exactly when distinct members

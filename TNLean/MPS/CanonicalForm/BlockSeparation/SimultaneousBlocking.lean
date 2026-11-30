@@ -82,8 +82,8 @@ theorem wordTupleSpanTop_block_one {α : Type*}
     Set.image_univ, hSpan]
 
 private theorem hasBlockSelectorWords_of_family_gaugeEquiv
-    {g : ℕ} {dim : Fin g → ℕ}
-    {A B : (j : Fin g) → MPSTensor d (dim j)} {S : ℕ}
+    {α : Type*} [Fintype α] {g : ℕ} {dim : Fin g → ℕ}
+    {A B : (j : Fin g) → MPTensor α (Fin (dim j))} {S : ℕ}
     (hSel : HasBlockSelectorWords A S)
     (hGauge : ∀ j, GaugeEquiv (A j) (B j)) :
     HasBlockSelectorWords B S := by
@@ -149,18 +149,18 @@ equal or opposite, so the tuples never span the direct sum.
 Source: arXiv:1606.00608, block injectivity of a basis of normal tensors at lines
 317--345; the argument uses only normality and pairwise non-equivalence up to a
 scalar of the tensors. -/
-private theorem exists_positive_wordTupleSpanTop_of_isNormal_fin
-    {g : ℕ} {dim : Fin g → ℕ} {B : (j : Fin g) → MPSTensor d (dim j)}
+theorem exists_positive_wordTupleSpanTop_of_isNormal
+    {α : Type*} [Fintype α] {g : ℕ} {dim : Fin g → ℕ} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
     (hNormal : ∀ j, IsNormalTensor (B j)) (hdimPos : ∀ j, 0 < dim j)
-    (hDistinct : BlocksNotGaugePhaseEquiv (α := Fin d) B) :
+    (hDistinct : BlocksNotGaugePhaseEquiv B) :
     ∃ L : ℕ, 0 < L ∧ WordTupleSpanTop B L := by
   classical
   let : ∀ j : Fin g, NeZero (dim j) := fun j => ⟨(hdimPos j).ne'⟩
   choose σ _hσ _hσfix hTP hGauge hPrim hIrr using
     fun j => (hNormal j).exists_tpGauge
-  let prepared : (j : Fin g) → MPSTensor d (dim j) :=
+  let prepared : (j : Fin g) → MPTensor α (Fin (dim j)) :=
     fun j => Kraus.tpGauge (B j) (σ j)
-  have hPreparedDistinct : BlocksNotGaugePhaseEquiv (α := Fin d) prepared := by
+  have hPreparedDistinct : BlocksNotGaugePhaseEquiv prepared := by
     intro j k hjk hdim hGPE
     apply hDistinct j k hjk hdim
     exact gaugePhaseEquiv_of_gaugeEquiv_left_right_cast hdim
@@ -176,7 +176,7 @@ private theorem exists_positive_wordTupleSpanTop_of_isNormal_fin
     intro j n hpn
     exact Kraus.isNBlkInjective_of_le hp (hAtP j) hpn
   have hPreparedOverlap : ∀ k,
-      Filter.Tendsto (fun N => mpvOverlap (α := Fin d) (prepared k) (prepared k) N)
+      Filter.Tendsto (fun N => mpvOverlap (prepared k) (prepared k) N)
         Filter.atTop (nhds (1 : ℂ)) :=
     fun j =>
       overlap_tendsto_one_of_peripheralPrimitive_of_irreducible
@@ -204,23 +204,6 @@ private theorem exists_positive_wordTupleSpanTop_of_isNormal_fin
     wordTupleSpanTop_of_common_blockInjective_of_blockSelectorWords
       B hOriginalAtP hSelectors
   exact ⟨p + selectorLength, Nat.add_pos_left hp selectorLength, hSpan⟩
-
-/-- Normal, positive-dimensional, pairwise gauge-phase-inequivalent blocks over any finite physical
-alphabet have a common positive simultaneous spanning length: the statement above, transported
-along `Fintype.equivFin`.
-
-Source: arXiv:1606.00608, block injectivity of a basis of normal tensors at lines 317--345. -/
-theorem exists_positive_wordTupleSpanTop_of_isNormal
-    {α : Type*} [Fintype α] {g : ℕ} {dim : Fin g → ℕ} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
-    (hNormal : ∀ j, IsNormalTensor (B j)) (hdimPos : ∀ j, 0 < dim j)
-    (hDistinct : BlocksNotGaugePhaseEquiv B) :
-    ∃ L : ℕ, 0 < L ∧ WordTupleSpanTop B L := by
-  classical
-  let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
-  obtain ⟨L, hL, hSpan⟩ := exists_positive_wordTupleSpanTop_of_isNormal_fin
-    (B := fun j ↦ Kraus.reindexPhysical e (B j)) (fun j ↦ (hNormal j).reindexPhysical e)
-    hdimPos (hDistinct.reindexPhysical e)
-  exact ⟨L, hL, (wordTupleSpanTop_reindexPhysical_equiv e B L).1 hSpan⟩
 
 /-- A basis of normal tensors has one common positive word length at which the
 labelled word evaluations span the full product matrix algebra.

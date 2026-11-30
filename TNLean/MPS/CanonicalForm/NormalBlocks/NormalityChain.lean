@@ -70,24 +70,6 @@ For a single block that is TP, has a primitive transfer map, and is irreducible
 We state this chain as a single theorem.
 -/
 
-private theorem isNormal_of_tp_primitive_irreducible_fin {d : ℕ} [NeZero D]
-    (A : MPSTensor d D)
-    (hTP : ∑ i : Fin d, (A i)ᴴ * A i = 1)
-    (hPrim : _root_.IsPrimitive (Kraus.transferMap (ι := Fin d) (n := Fin D) A))
-    (hIrr : Kraus.IsIrreducibleFamily A) :
-    Kraus.IsNormal A := by
-  -- Step 1: TP normalization, peripheral primitivity, and irreducibility give
-  -- primitive MPS data.
-  have hMPSPrim : Kraus.HasPrimitiveFixedPoint A :=
-    Kraus.hasPrimitiveFixedPoint_of_peripheralPrimitive_of_irreducible A hIrr hTP hPrim
-  -- Step 2: Extract the Perron fixed point.
-  obtain ⟨ρ, hPrimMPS⟩ := hMPSPrim
-  -- Step 3: Upgrade PSD → PosDef using tensor irreducibility.
-  have hPD : ρ.PosDef :=
-    hPrimMPS.posDef_of_isIrreducibleFamily hIrr
-  -- Step 4: Kraus.IsNormal from the primitive complementary gap and a faithful fixed point.
-  exact isNormal_of_hasComplementaryFixedPointGap_with_posDef hPrimMPS hPD
-
 /-- **TP + primitive + irreducible → Kraus.IsNormal** (per-block chain).
 
 For a single MPS tensor that is left-canonical (TP), has a primitive transfer map
@@ -109,21 +91,27 @@ theorem isNormal_of_tp_primitive_irreducible [NeZero D]
     (hPrim : _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin D) A))
     (hIrr : Kraus.IsIrreducibleFamily A) :
     Kraus.IsNormal A := by
-  let f : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
-  refine (isNormal_reindexPhysical_equiv f A).1 (isNormal_of_tp_primitive_irreducible_fin _
-    ((Kraus.isTP_reindexPhysical_iff f A).2 hTP)
-    ((isPrimitive_transferMap_reindexPhysical_equiv f A).2 hPrim)
-    ((Kraus.isIrreducibleFamily_reindexPhysical_equiv f A).2 hIrr))
+  -- Step 1: TP normalization, peripheral primitivity, and irreducibility give
+  -- primitive MPS data.
+  have hMPSPrim : Kraus.HasPrimitiveFixedPoint A :=
+    Kraus.hasPrimitiveFixedPoint_of_peripheralPrimitive_of_irreducible A hIrr hTP hPrim
+  -- Step 2: Extract the Perron fixed point.
+  obtain ⟨ρ, hPrimMPS⟩ := hMPSPrim
+  -- Step 3: Upgrade PSD → PosDef using tensor irreducibility.
+  have hPD : ρ.PosDef :=
+    hPrimMPS.posDef_of_isIrreducibleFamily hIrr
+  -- Step 4: Kraus.IsNormal from the primitive complementary gap and a faithful fixed point.
+  exact isNormal_of_hasComplementaryFixedPointGap_with_posDef hPrimMPS hPD
 
 /-- A trace-preserving scalar tensor has a nonzero Kraus matrix. -/
-private theorem exists_nonzero_kraus_of_tp_fin {d : ℕ} [NeZero D]
-    (A : MPSTensor d D)
-    (hTP : ∑ i : Fin d, (A i)ᴴ * A i = 1) :
-    ∃ i : Fin d, A i ≠ 0 := by
+private theorem exists_nonzero_kraus_of_tp [NeZero D]
+    (A : MPTensor α (Fin D))
+    (hTP : ∑ i : α, (A i)ᴴ * A i = 1) :
+    ∃ i : α, A i ≠ 0 := by
   by_contra hnone
   push Not at hnone
   have hsum_zero :
-      ∑ i : Fin d, (A i)ᴴ * A i = (0 : Matrix (Fin D) (Fin D) ℂ) := by
+      ∑ i : α, (A i)ᴴ * A i = (0 : Matrix (Fin D) (Fin D) ℂ) := by
     apply Finset.sum_eq_zero
     intro i _
     simp [hnone i]
@@ -156,10 +144,16 @@ normal once we know their transfer maps are primitive.
 -/
 
 
-private theorem exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical_fin {d : ℕ}
-    [NeZero D]
-    (A : MPSTensor d D)
-    (hTP : ∑ i : Fin d, (A i)ᴴ * A i = 1)
+/-- **Left-canonical normal tensor → bounded positive injective length**.
+
+This is the bounded form of the quantum Wielandt bound needed by the canonical-form comparison
+chain: some positive length `L ≤ D ^ 4` has `S_L(A) = M_D`.  The trace-preserving/left-canonical
+hypothesis rules out the scalar zero-physical-letter edge case and supplies a nonzero one-step
+Kraus matrix, which makes the general index bound `(D ^ 2 - krausRank A + 1) * D ^ 2` at most
+`D ^ 4`.  Source: arXiv:1606.00608, Section II, line 332; arXiv:0909.5347, Theorem 1. -/
+theorem exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical [NeZero D]
+    (A : MPTensor α (Fin D))
+    (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
     (hN : Kraus.IsNormal A) :
     ∃ L : ℕ, 0 < L ∧ L ≤ D ^ 4 ∧ Kraus.IsNBlkInjective A L := by
   have hDpos : 0 < D := NeZero.pos D
@@ -177,9 +171,9 @@ private theorem exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical
     intro hzero
     have hbot : Kraus.wordSpan A 1 = (⊥ : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) :=
       Submodule.finrank_eq_zero.mp hzero
-    obtain ⟨i₀, hi₀⟩ := exists_nonzero_kraus_of_tp_fin A hTP
+    obtain ⟨i₀, hi₀⟩ := exists_nonzero_kraus_of_tp A hTP
     have hmem : A i₀ ∈ Kraus.wordSpan A 1 := by
-      have := Kraus.evalWord_mem_wordSpan A ([i₀] : List (Fin d))
+      have := Kraus.evalWord_mem_wordSpan A ([i₀] : List α)
       simpa [Kraus.evalWord] using this
     rw [hbot] at hmem
     exact hi₀ hmem
@@ -200,25 +194,6 @@ private theorem exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical
   have hLpos : 0 < L := by
     simpa [L, iIndex] using (Nat.sInf_mem hNonempty).1
   exact ⟨L, hLpos, hBound, hTop⟩
-
-/-- **Left-canonical normal tensor → bounded positive injective length**.
-
-This is the bounded form of the quantum Wielandt bound needed by the canonical-form comparison
-chain: some positive length `L ≤ D ^ 4` has `S_L(A) = M_D`.  The trace-preserving/left-canonical
-hypothesis rules out the scalar zero-physical-letter edge case and supplies a nonzero one-step
-Kraus matrix, which makes the general index bound `(D ^ 2 - krausRank A + 1) * D ^ 2` at most
-`D ^ 4`.  Source: arXiv:1606.00608, Section II, line 332; arXiv:0909.5347, Theorem 1. -/
-theorem exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical [NeZero D]
-    (A : MPTensor α (Fin D))
-    (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
-    (hN : Kraus.IsNormal A) :
-    ∃ L : ℕ, 0 < L ∧ L ≤ D ^ 4 ∧ Kraus.IsNBlkInjective A L := by
-  let f : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
-  obtain ⟨L, hL, hLle, hInj⟩ :=
-    exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical_fin
-      (Kraus.reindexPhysical f A) ((Kraus.isTP_reindexPhysical_iff f A).2 hTP)
-      ((isNormal_reindexPhysical_equiv f A).2 hN)
-  exact ⟨L, hL, hLle, (isNBlkInjective_reindexPhysical_equiv f A L).1 hInj⟩
 
 /-- **Left-canonical normal tensor is block injective at length $D^4$.**
 

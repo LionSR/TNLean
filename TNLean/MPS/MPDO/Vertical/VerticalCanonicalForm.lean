@@ -245,11 +245,8 @@ theorem isVerticalCF_of_grouped_orthogonal_sectors
       Matrix.sigmaBlockRow_isCoisometry Wflat hisoFlat horthFlat,
       Matrix.reindexLinearEquiv_one]
   · intro v
-    -- The block-row lemmas index letters by `Fin s`; apply them along `Fintype.equivFin`.
-    let e : Fin (Fintype.card (Fin D × Fin D)) ≃ Fin D × Fin D := (Fintype.equivFin _).symm
-    have hsigma := Matrix.sigmaBlockRow_conjugation (fun i ↦ verticalTensor M (e i))
-      (fun q i ↦ B q (e i)) Wflat hisoFlat horthFlat (fun q i ↦ hinterFlat q (e i)) (e.symm v)
-    simp only [e.apply_symm_apply] at hsigma
+    have hsigma := Matrix.sigmaBlockRow_conjugation (verticalTensor M) B Wflat
+      hisoFlat horthFlat hinterFlat v
     dsimp only [U]
     rw [Matrix.conjTranspose_reindex,
       show Matrix.reindex rowEquiv (Equiv.refl (Fin d))
@@ -268,10 +265,8 @@ theorem isVerticalCF_of_grouped_orthogonal_sectors
       hsigma]
     rfl
   · intro v
-    let e : Fin (Fintype.card (Fin D × Fin D)) ≃ Fin D × Fin D := (Fintype.equivFin _).symm
-    have hsigma := Matrix.sigmaBlockRow_reconstruction (fun i ↦ verticalTensor M (e i))
-      (fun q i ↦ B q (e i)) Wflat (fun i ↦ hreconstructFlat (e i)) (e.symm v)
-    simp only [e.apply_symm_apply] at hsigma
+    have hsigma := Matrix.sigmaBlockRow_reconstruction (verticalTensor M) B Wflat
+      hreconstructFlat v
     rw [hsigma]
     dsimp only [U]
     rw [Matrix.conjTranspose_reindex]
