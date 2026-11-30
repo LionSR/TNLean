@@ -29,9 +29,10 @@ namespace MPOTensor
 standard-form data for their own gates, not merely the SVD-selected gates.
 Source: CPSV17, `StandardForm` and `SF`, lines 603–622. -/
 theorem IsMPUCanonicalFormII.exists_twoSiteStandardFormData_sourceFactors
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U) (S : SourceFactors U hU.ρ) :
-    Nonempty (TwoSiteStandardFormData (blockTwo U)
+    Nonempty (TwoSiteStandardFormData (U.blockOp 2)
       (SourceFactors.sourceU U S) (SourceFactors.sourceV U S)) := by
   let S₀ := sourceFactors U hU.ρ hU.ρ_posDef
   have hu₀ := hU.sourceFactors_sourceU_isUnitaryBetween hsimple S₀
@@ -52,7 +53,7 @@ theorem IsMPUCanonicalFormII.exists_twoSiteStandardFormData_sourceFactors
   rw [huId] at hu
   rw [hvId] at hv
   have data := (hU.twoSiteStandardFormData hsimple).ofGateGauges x y
-  change TwoSiteStandardFormData (blockTwo U)
+  change TwoSiteStandardFormData (U.blockOp 2)
     (((x : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ) ⊗ₖ
       (y : Matrix (Fin r[U]) (Fin r[U]) ℂ)) * SourceFactors.sourceU U S₀)
     (SourceFactors.sourceV U S₀ *

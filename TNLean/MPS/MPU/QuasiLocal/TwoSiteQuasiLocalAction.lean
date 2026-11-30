@@ -39,11 +39,9 @@ namespace SpinChain
 
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
   (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
-  {u : Matrix (Fin ℓ × Fin r)
-    (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-  {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-    (Fin r × Fin ℓ) ℂ}
-  (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
+  {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+  {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+  (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
 
 /-- Actual algebraic-local MPU conjugation is isometric, by its proved
 operator-norm formula. Source: arXiv:1703.09188, Appendix lines 2292--2306. -/
@@ -178,11 +176,9 @@ private theorem singleton_window_subset_regionSumset (k : ℕ) (Λ : Finset ℤ)
 
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
   (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
-  {u : Matrix (Fin ℓ × Fin r)
-    (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-  {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-    (Fin r × Fin ℓ) ℂ}
-  (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
+  {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+  {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+  (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
 
 omit [NeZero d] in
 /-- Actual forward MPU conjugation propagates algebraic-local support by

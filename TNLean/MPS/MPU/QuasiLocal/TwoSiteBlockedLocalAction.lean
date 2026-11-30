@@ -28,11 +28,9 @@ namespace SpinChain
 
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
   (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
-  {u : Matrix (Fin ℓ × Fin r)
-    (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-  {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-    (Fin r × Fin ℓ) ℂ}
-  (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
+  {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+  {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+  (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
 
 /-- The completed actual action on a central two-block interval is its
 literal six-block output window. The chain is constructed with enough
@@ -40,8 +38,7 @@ buffers for every site of the entire input interval.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300–2306. -/
 theorem bufferedMPUQuasiLocalAut_central_interval
     (a : ℤ)
-    (A : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ) :
+    (A : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ) :
     bufferedMPUQuasiLocalAut hU k hk S
       (quasiLocalIntervalObservable (Fin d) (a + (2 * k : ℕ)) (2 * k)
         (Matrix.reindex (MPOTensor.originalSiteHeisenbergCentreEquiv d k)
@@ -89,8 +86,7 @@ finite-image equation is supplied as a premise.
 Source: arXiv:1703.09188, Appendix, lines 2300–2334. -/
 theorem bufferedMPUQuasiLocalAut_central_interval_four_output
     (a : ℤ)
-    (A : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ) :
+    (A : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ) :
     bufferedMPUQuasiLocalAut hU k hk S
       (quasiLocalIntervalObservable (Fin d) (a + (2 * k : ℕ)) (2 * k)
         (Matrix.reindex (MPOTensor.originalSiteHeisenbergCentreEquiv d k)
@@ -112,46 +108,25 @@ finite identity and blocking coordinate equations derive the action.
 Source: arXiv:1703.09188, Appendix, lines 2313–2334. -/
 theorem blocked_bufferedMPUQuasiLocalAut_pair_interval [NeZero k]
     (a : ℤ)
-    (A : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ) :
+    (A : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ) :
     blockedAutomorphism (Fin d) k (bufferedMPUQuasiLocalAut hU k hk S)
       (quasiLocalIntervalObservable (Fin k → Fin d) a 2
-        (Matrix.reindex
-          ((finTwoArrowEquiv (Fin (Kraus.blockPhysDim d k))).symm.trans
-            (Equiv.arrowCongr (Equiv.refl (Fin 2)) (Kraus.decodeBlockEquiv d k)))
-          ((finTwoArrowEquiv (Fin (Kraus.blockPhysDim d k))).symm.trans
-            (Equiv.arrowCongr (Equiv.refl (Fin 2)) (Kraus.decodeBlockEquiv d k))) A)) =
+        (Matrix.reindex (finTwoArrowEquiv (Fin k → Fin d)).symm
+          (finTwoArrowEquiv (Fin k → Fin d)).symm A)) =
       quasiLocalIntervalObservable (Fin k → Fin d) (a - 1) 4
-        (Matrix.reindex
-          ((MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Kraus.blockPhysDim d k)).trans
-            (Equiv.arrowCongr (Equiv.refl (Fin 4)) (Kraus.decodeBlockEquiv d k)))
-          ((MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Kraus.blockPhysDim d k)).trans
-            (Equiv.arrowCongr (Equiv.refl (Fin 4)) (Kraus.decodeBlockEquiv d k)))
+        (Matrix.reindex (MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Fin k → Fin d))
+          (MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Fin k → Fin d))
           (MPOTensor.twoLinkOutputObservable u v A)) := by
-  have hE₂ : ((finTwoArrowEquiv (Fin (Kraus.blockPhysDim d k))).symm.trans
-      (Equiv.arrowCongr (Equiv.refl (Fin 2)) (Kraus.decodeBlockEquiv d k))).trans
-      (Kraus.blockConfigEquiv (Fin d) 2 k) = MPOTensor.originalSiteHeisenbergCentreEquiv d k := by
-    apply Equiv.ext
-    intro c
-    exact (MPOTensor.originalSiteHeisenbergCentreEquiv_eq_blockedConfigEquiv d k c).symm
   have hInput : Matrix.reindex (Kraus.blockConfigEquiv (Fin d) 2 k)
       (Kraus.blockConfigEquiv (Fin d) 2 k)
-      (Matrix.reindex
-        ((finTwoArrowEquiv (Fin (Kraus.blockPhysDim d k))).symm.trans
-          (Equiv.arrowCongr (Equiv.refl (Fin 2)) (Kraus.decodeBlockEquiv d k)))
-        ((finTwoArrowEquiv (Fin (Kraus.blockPhysDim d k))).symm.trans
-          (Equiv.arrowCongr (Equiv.refl (Fin 2)) (Kraus.decodeBlockEquiv d k))) A) =
+      (Matrix.reindex (finTwoArrowEquiv (Fin k → Fin d)).symm
+        (finTwoArrowEquiv (Fin k → Fin d)).symm A) =
       Matrix.reindex (MPOTensor.originalSiteHeisenbergCentreEquiv d k)
-        (MPOTensor.originalSiteHeisenbergCentreEquiv d k) A := by
-    rw [← hE₂]
-    rfl
+        (MPOTensor.originalSiteHeisenbergCentreEquiv d k) A := rfl
   have hOutput : Matrix.reindex (Kraus.blockConfigEquiv (Fin d) 4 k)
       (Kraus.blockConfigEquiv (Fin d) 4 k)
-      (Matrix.reindex
-        ((MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Kraus.blockPhysDim d k)).trans
-          (Equiv.arrowCongr (Equiv.refl (Fin 4)) (Kraus.decodeBlockEquiv d k)))
-        ((MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Kraus.blockPhysDim d k)).trans
-          (Equiv.arrowCongr (Equiv.refl (Fin 4)) (Kraus.decodeBlockEquiv d k)))
+      (Matrix.reindex (MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Fin k → Fin d))
+        (MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Fin k → Fin d))
         (MPOTensor.twoLinkOutputObservable u v A)) =
       Matrix.reindex (MPOTensor.originalSiteHeisenbergOutputCentreEquiv d k)
         (MPOTensor.originalSiteHeisenbergOutputCentreEquiv d k)
@@ -178,8 +153,7 @@ theorem blocked_bufferedMPUQuasiLocalAut_pair_supportedIn [NeZero k]
       (finiteChainRegion (a - 1) 4) := by
   classical
   obtain ⟨B, rfl⟩ := hX
-  let E := (finTwoArrowEquiv (Fin (Kraus.blockPhysDim d k))).symm.trans
-    (Equiv.arrowCongr (Equiv.refl (Fin 2)) (Kraus.decodeBlockEquiv d k))
+  let E := (finTwoArrowEquiv (Fin k → Fin d)).symm
   let A := Matrix.reindex E.symm E.symm
     (intervalCoordinates (Fin k → Fin d) a 2 B)
   have hA : Matrix.reindex E E A =

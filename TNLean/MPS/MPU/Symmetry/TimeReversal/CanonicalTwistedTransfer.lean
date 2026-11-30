@@ -32,23 +32,23 @@ open scoped Matrix Kronecker BigOperators
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 private theorem normalizedDiagonal_mulTensor_productCoordinates
-    (A B : MPOTensor d D) :
+    (A B : MPTensor (α × α) (Fin D)) :
     Matrix.reindex finProdFinEquiv.symm finProdFinEquiv.symm
         (normalizedDiagonal (mulTensor A B)) =
-      (d : ℂ)⁻¹ • ∑ i : Fin d, ∑ j : Fin d, A (i, j) ⊗ₖ B (j, i) := by
+      (Fintype.card α : ℂ)⁻¹ • ∑ i : α, ∑ j : α, A (i, j) ⊗ₖ B (j, i) := by
   classical
   let R := Matrix.reindexAlgEquiv ℂ ℂ (finProdFinEquiv (m := D) (n := D)).symm
   have hR (M : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) :
       R (M.submatrix finProdFinEquiv.symm finProdFinEquiv.symm) = M :=
     (Matrix.reindex finProdFinEquiv finProdFinEquiv).symm_apply_apply M
-  have hdiag : contractPhysical (mulTensor A B) 1 = ∑ i : Fin d, mulTensor A B (i, i) := by
+  have hdiag : contractPhysical (mulTensor A B) 1 = ∑ i : α, mulTensor A B (i, i) := by
     simp only [contractPhysical, Matrix.one_apply, ite_smul, one_smul, zero_smul,
       Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   change R (normalizedDiagonal (mulTensor A B)) = _
-  simp only [normalizedDiagonal, Fintype.card_fin, hdiag, map_smul, map_sum, mulTensor_apply, hR]
+  simp only [normalizedDiagonal, hdiag, map_smul, map_sum, mulTensor_apply, hR]
 
 /-- Actual even-chain adjoint symmetry gives a signed unitary comparison of
 the twisted transfer with the normalized completely positive transfer.
@@ -58,7 +58,7 @@ no bond exchange is needed in this convention.
 Source: arXiv:1703.09188, `PropChiral`, lines 1209--1252, and
 `prop:sigma1-and-sigma2-equal`, lines 1633--1733. -/
 theorem IsMPUCanonicalFormII.exists_twistedTransfer_signed_unitary_comparison
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hTR : ∀ N : ℕ, 1 < N → Even N → mpo U N = (mpo U N)ᴴ) :
     ∃ (η : ℂ) (z : Matrix.unitaryGroup (Fin D) ℂ),
       (η = 1 ∨ η = -1) ∧
@@ -67,13 +67,13 @@ theorem IsMPUCanonicalFormII.exists_twistedTransfer_signed_unitary_comparison
           transferMatrix (Kraus.transferMap (normalizedFlattening U)) *
           ((z : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ))) := by
   classical
-  let : NeZero d := hU.neZero_phys
+  have : Nonempty α := hU.nonempty_phys
   have hEq : ∀ N : ℕ, 1 < N → Even N →
       mpo U N = mpo (MPOTensor.physicalAdjointTensor U) N :=
     fun N hN heven ↦ (hTR N hN heven).trans (mpo_physicalAdjointTensor_eq_conjTranspose U N).symm
   obtain ⟨_, η, z, hη, hrel⟩ :=
     hU.exists_unitary_virtual_sign_gauge_of_mpo_eq_even hU.physicalAdjointTensor hEq
-  have hrel' (i j : Fin d) : MPOTensor.physicalAdjointTensor U (i, j) =
+  have hrel' (i j : α) : MPOTensor.physicalAdjointTensor U (i, j) =
       η • ((z : Matrix (Fin D) (Fin D) ℂ) * U (i, j) *
         (z : Matrix (Fin D) (Fin D) ℂ)ᴴ) := by
     simpa only [cast_eq] using hrel i j
@@ -82,7 +82,7 @@ theorem IsMPUCanonicalFormII.exists_twistedTransfer_signed_unitary_comparison
   let Z : Matrix (Fin D) (Fin D) ℂ := z
   have hZ : Zᴴ * Z = 1 :=
     ((Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr z.property).1
-  have hrecover (i j : Fin d) :
+  have hrecover (i j : α) :
       U (i, j) = η • (Zᴴ * MPOTensor.physicalAdjointTensor U (i, j) * Z) := by
     have h := congrArg (fun M ↦ Zᴴ * M * Z) (hrel' i j)
     simp only [Matrix.mul_smul, Matrix.smul_mul] at h
@@ -95,7 +95,7 @@ theorem IsMPUCanonicalFormII.exists_twistedTransfer_signed_unitary_comparison
     simpa only [Matrix.mul_assoc] using hh.symm
   let E := transferMatrix (Kraus.transferMap (normalizedFlattening U))
   let G := Z ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)
-  have hE : E = (d : ℂ)⁻¹ • ∑ i : Fin d, ∑ j : Fin d,
+  have hE : E = (Fintype.card α : ℂ)⁻¹ • ∑ i : α, ∑ j : α,
       MPOTensor.physicalAdjointTensor U (i, j) ⊗ₖ U (j, i) := by
     have h := normalizedDiagonal_mulTensor_productCoordinates (MPOTensor.physicalAdjointTensor U) U
     change Matrix.reindex finProdFinEquiv.symm finProdFinEquiv.symm
@@ -105,7 +105,7 @@ theorem IsMPUCanonicalFormII.exists_twistedTransfer_signed_unitary_comparison
         (E.submatrix finProdFinEquiv.symm finProdFinEquiv.symm) = E :=
       (Matrix.reindex finProdFinEquiv finProdFinEquiv).symm_apply_apply E
     exact hcancel.symm.trans h
-  have hterm (i j : Fin d) : U (i, j) ⊗ₖ U (j, i) =
+  have hterm (i j : α) : U (i, j) ⊗ₖ U (j, i) =
       η • (Gᴴ * (MPOTensor.physicalAdjointTensor U (i, j) ⊗ₖ U (j, i)) * G) := by
     rw [hrecover, Matrix.smul_kronecker]
     congr 1
@@ -123,7 +123,7 @@ theorem IsMPUCanonicalFormII.exists_twistedTransfer_signed_unitary_comparison
   simp only [Matrix.mul_smul, Matrix.smul_mul, Finset.mul_sum, Finset.sum_mul,
     Finset.smul_sum, smul_smul, mul_comm]
 
-private theorem intrinsic_trace_eq_trace_twistedTransfer (U : MPOTensor d D) :
+private theorem intrinsic_trace_eq_trace_twistedTransfer (U : MPTensor (α × α) (Fin D)) :
     intrinsicTimeReversalSign U =
       Matrix.trace (Matrix.swapMatrix D * timeReversalTwistedTransfer U) := by
   classical
@@ -176,14 +176,14 @@ Stabilization is obtained internally from the actual normalized MPU transfer.
 Source: arXiv:1703.09188, `PropChiral`, lines 1209--1252, and
 `prop:sigma1-and-sigma2-equal`, lines 1633--1733. -/
 theorem IsMPUCanonicalFormII.exists_intrinsic_blocking_phase_formula
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hTR : ∀ N : ℕ, 1 < N → Even N → mpo U N = (mpo U N)ᴴ) :
     ∃ η C : ℂ, (η = 1 ∨ η = -1) ∧
       intrinsicTimeReversalSign U = η * C ∧
       ∀ k : ℕ, 0 < k →
-        intrinsicTimeReversalSign (MPOTensor.blockTensor U k) = η ^ k * C := by
+        intrinsicTimeReversalSign (U.blockOp k) = η ^ k * C := by
   classical
-  let : NeZero d := hU.neZero_phys
+  have : Nonempty α := hU.nonempty_phys
   let : NeZero D := hU.neZero_bond
   obtain ⟨η, z, hη, hcomp⟩ := hU.exists_twistedTransfer_signed_unitary_comparison hTR
   let E := transferMatrix (Kraus.transferMap (normalizedFlattening U))
@@ -210,7 +210,7 @@ theorem IsMPUCanonicalFormII.exists_intrinsic_blocking_phase_formula
   rw [pow_one, pow_one, ← intrinsic_trace_eq_trace_twistedTransfer] at hfirst
   refine ⟨η, C, hη, hfirst, ?_⟩
   intro k hk
-  rw [intrinsicTimeReversalSign_blockTensor_eq_twistedTransfer_trace]
+  rw [intrinsicTimeReversalSign_blockOp_eq_twistedTransfer_trace]
   exact hC k hk
 
 /-- Odd positive blocking preserves the first intrinsic time-reversal trace,
@@ -220,10 +220,10 @@ factors, local certificates, similarity or stabilization data are premises.
 Source: arXiv:1703.09188, `prop:sigma1-and-sigma2-equal`, lines 1643--1733.
 This is intrinsic canonical parity, not the printed blocked-gate construction. -/
 theorem IsMPUCanonicalFormII.intrinsic_blocking_trace_eq_of_odd
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hTR : ∀ N : ℕ, 1 < N → Even N → mpo U N = (mpo U N)ᴴ)
     (k : ℕ) (hk : 0 < k) (hodd : Odd k) :
-    intrinsicTimeReversalSign (MPOTensor.blockTensor U k) = intrinsicTimeReversalSign U := by
+    intrinsicTimeReversalSign (U.blockOp k) = intrinsicTimeReversalSign U := by
   obtain ⟨η, C, hη, hfirst, hform⟩ := hU.exists_intrinsic_blocking_phase_formula hTR
   have hηsq : η ^ 2 = 1 := sq_eq_one_iff.mpr hη
   obtain ⟨m, hm⟩ := hodd
@@ -239,11 +239,11 @@ The two initial intrinsic values are not asserted equal.
 Source: arXiv:1703.09188, `prop:sigma1-and-sigma2-equal`, lines 1643--1733.
 This is intrinsic canonical parity, not the printed blocked-gate construction. -/
 theorem IsMPUCanonicalFormII.intrinsic_blocking_trace_eq_of_even
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hTR : ∀ N : ℕ, 1 < N → Even N → mpo U N = (mpo U N)ᴴ)
     (k : ℕ) (hk : 0 < k) (heven : Even k) :
-    intrinsicTimeReversalSign (MPOTensor.blockTensor U k) =
-      intrinsicTimeReversalSign (MPOTensor.blockTensor U 2) := by
+    intrinsicTimeReversalSign (U.blockOp k) =
+      intrinsicTimeReversalSign (U.blockOp 2) := by
   obtain ⟨η, C, hη, _, hform⟩ := hU.exists_intrinsic_blocking_phase_formula hTR
   have hηsq : η ^ 2 = 1 := sq_eq_one_iff.mpr hη
   obtain ⟨m, hm⟩ := heven

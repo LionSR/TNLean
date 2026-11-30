@@ -51,7 +51,7 @@ readings of swap stabilization are shown to fail, without refuting the source le
 
 ## General theorems instantiated
 
-* `MPOTensor.IsMPUSimple.blockTensor` and `MPOTensor.IsMPUSimple.tensorProduct` (simple
+* `MPOTensor.IsMPUSimple.blockOp` and `MPOTensor.IsMPUSimple.tensorProduct` (simple
   tensors): every blocking of the two shifts and of `U₁`, `U₂`, `U₃` is simple;
   arXiv:1703.09188, Definition III.2, Proposition III.3 and Theorem `IndexTh` (ii).
 * `MPOTensor.IsMPU.exists_canonicalFormII_of_supplied_transfer_power` (canonical form II from
@@ -79,7 +79,7 @@ readings of swap stabilization are shown to fail, without refuting the source le
   conjugation, by the odd-rank and the even-rank determinant criteria; arXiv:1703.09188,
   Theorems `conjphs` and `prop:conjsym-strict-equiv`.
 * `MPOTensor.strictlyEquivalentUnderSymmetry_iff_ketLeftMul` and
-  `MPOTensor.exists_strictlyEquivalentUnderSymmetry_blockTensor_iff_ketLeftMul` (transport of
+  `MPOTensor.exists_strictlyEquivalentUnderSymmetry_blockOp_iff_ketLeftMul` (transport of
   symmetries by a physical involution): multiplication by the swap identifies the swap-combined
   comparisons with ordinary adjunction, transposition and conjugation, at fixed length and after
   common blocking; arXiv:1703.09188, Lemma `lemma:sym-trafo-swap`.

@@ -33,52 +33,52 @@ open Matrix
 
 namespace MPOTensor
 
-variable {d D ℓ r : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r : ℕ}
 
 /-- The left exposed half factor of one source-standard-form letter.
 Source: arXiv:1703.09188, equation `StandardForm`, lines 603--617. -/
 noncomputable def twoSiteLeftHalf
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData W u v) (i : Fin (d * d)) :
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData W u v) (i : Fin 2 → α) :
     Matrix (Fin D) (Fin ℓ) ℂ :=
-  fun α t => S.X₂ (α, (finProdFinEquiv.symm i).1) t
+  fun a t => S.X₂ (a, i 0) t
 
 /-- The right exposed half factor of one source-standard-form letter.
 Source: arXiv:1703.09188, equation `StandardForm`, lines 603--617. -/
 noncomputable def twoSiteRightHalf
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData W u v) (i : Fin (d * d)) :
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData W u v) (i : Fin 2 → α) :
     Matrix (Fin r) (Fin D) ℂ :=
-  fun s γ => S.X₁ ((finProdFinEquiv.symm i).2, γ) s
+  fun s c => S.X₁ (i 1, c) s
 
 /-- The unshifted gate with its physical input pair fixed.
 Source: arXiv:1703.09188, equation `uuvv`, lines 532--543. -/
 noncomputable def twoSiteInputGate
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ) (j : Fin (d * d)) :
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ) (j : Fin 2 → α) :
     Matrix (Fin ℓ) (Fin r) ℂ :=
-  fun t s => u (t, s) (finProdFinEquiv.symm j)
+  fun t s => u (t, s) (j 0, j 1)
 
 /-- The shifted gate with its neighboring physical output pair fixed.
 Source: arXiv:1703.09188, equation `uuvv`, lines 532--543. -/
 noncomputable def twoSiteOutputLink
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ)
-    (i i' : Fin (d * d)) : Matrix (Fin r) (Fin ℓ) ℂ :=
-  fun s t => v ((finProdFinEquiv.symm i).2, (finProdFinEquiv.symm i').1) (s, t)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ)
+    (i i' : Fin 2 → α) : Matrix (Fin r) (Fin ℓ) ℂ :=
+  fun s t => v (i 1, i' 0) (s, t)
 
 /-- A source-standard-form letter factors through its two open half factors
 and the unshifted gate. Source: arXiv:1703.09188, equation `StandardForm`,
 lines 603--617. -/
 theorem twoSite_letter_factorization
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData W u v) (i j : Fin (d * d)) :
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData W u v) (i j : Fin 2 → α) :
     W (i, j) = twoSiteLeftHalf S i * twoSiteInputGate u j * twoSiteRightHalf S i := by
-  ext α γ
+  ext a c
   simp only [S.W_apply, Matrix.mul_apply, twoSiteLeftHalf, twoSiteInputGate,
     twoSiteRightHalf]
   simp_rw [Finset.sum_mul]
@@ -87,10 +87,10 @@ theorem twoSite_letter_factorization
 /-- Adjacent half factors contract to the shifted gate without closing the
 virtual ends. Source: arXiv:1703.09188, equation `vdagger`, lines 532--543. -/
 theorem twoSite_adjacent_halves
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData W u v) (i i' : Fin (d * d)) :
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData W u v) (i i' : Fin 2 → α) :
     twoSiteRightHalf S i * twoSiteLeftHalf S i' = twoSiteOutputLink v i i' := by
   ext s t
   simp only [Matrix.mul_apply, twoSiteRightHalf, twoSiteLeftHalf,
@@ -100,11 +100,11 @@ theorem twoSite_adjacent_halves
 /-- The gate product from the first unshifted gate to the open right virtual
 end. The list contains all later complete two-site blocks. -/
 noncomputable def twoSiteOpenGateTail
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData W u v) (i j : Fin (d * d)) :
-    List (Fin (d * d) × Fin (d * d)) → Matrix (Fin ℓ) (Fin D) ℂ
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData W u v) (i j : Fin 2 → α) :
+    List ((Fin 2 → α) × (Fin 2 → α)) → Matrix (Fin ℓ) (Fin D) ℂ
   | [] => twoSiteInputGate u j * twoSiteRightHalf S i
   | (i', j') :: rest =>
       twoSiteInputGate u j * twoSiteOutputLink v i i' *
@@ -114,11 +114,11 @@ noncomputable def twoSiteOpenGateTail
 or cyclic end contraction occurs; the first left half and last right half
 remain available for arbitrary residual boundary factors. -/
 theorem twoSite_evalWord_open_gate_factorization
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData W u v) (i j : Fin (d * d))
-    (rest : List (Fin (d * d) × Fin (d * d))) :
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData W u v) (i j : Fin 2 → α)
+    (rest : List ((Fin 2 → α) × (Fin 2 → α))) :
     evalWord W (i :: rest.map Prod.fst) (j :: rest.map Prod.snd) =
       twoSiteLeftHalf S i * twoSiteOpenGateTail S i j rest := by
   induction rest generalizing i j with
@@ -139,23 +139,23 @@ theorem twoSite_evalWord_open_gate_factorization
 contraction. In the mixed-block application they are the residual prefix and
 suffix products, respectively. -/
 theorem twoSite_trace_open_gate_with_endpoints
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v)
     (P Q : Matrix (Fin D) (Fin D) ℂ)
-    (i j : Fin (d * d))
-    (rest : List (Fin (d * d) × Fin (d * d))) :
+    (i j : Fin 2 → α)
+    (rest : List ((Fin 2 → α) × (Fin 2 → α))) :
     Matrix.trace (P * evalWord W (i :: rest.map Prod.fst) (j :: rest.map Prod.snd) * Q) =
       Matrix.trace (P * twoSiteLeftHalf S i * twoSiteOpenGateTail S i j rest * Q) := by
   rw [twoSite_evalWord_open_gate_factorization S i j]
   simp only [Matrix.mul_assoc]
 
 private theorem unitaryBetween_mul_pullThrough
-    {α β : Type*} [Fintype α] [Fintype β]
-    [DecidableEq α] [DecidableEq β]
-    (U : Matrix α β ℂ) (hU : U.IsUnitaryBetween)
-    (A : Matrix β β ℂ) :
+    {ι κ : Type*} [Fintype ι] [Fintype κ]
+    [DecidableEq ι] [DecidableEq κ]
+    (U : Matrix ι κ ℂ) (hU : U.IsUnitaryBetween)
+    (A : Matrix κ κ ℂ) :
     U * A = (U * A * Uᴴ) * U := by
   rw [Matrix.mul_assoc, Matrix.mul_assoc, hU.1]
   simp
@@ -174,16 +174,17 @@ noncomputable def twoLinkMiddleLift
 
 private noncomputable def twoLinkBoundaryInput
     (L : Fin r → ℂ) (R : Fin ℓ → ℂ)
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ) :
-    Matrix ((Fin r × Fin ℓ) × (Fin r × Fin ℓ)) (Fin d × Fin d) ℂ :=
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ) :
+    Matrix ((Fin r × Fin ℓ) × (Fin r × Fin ℓ)) (α × α) ℂ :=
   fun x j => L x.1.1 * u (x.1.2, x.2.1) j * R x.2.2
 
+omit [Fintype α] [DecidableEq α] in
 private theorem twoLinkMiddleLift_mul_boundaryInput_apply
     (L : Fin r → ℂ) (R : Fin ℓ → ℂ)
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
     (C : Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ)
     (x : (Fin r × Fin ℓ) × (Fin r × Fin ℓ))
-    (j : Fin d × Fin d) :
+    (j : α × α) :
     (twoLinkMiddleLift C * twoLinkBoundaryInput L R u) x j =
       L x.1.1 * (C * u) (x.1.2, x.2.1) j * R x.2.2 := by
   simp only [Matrix.mul_apply, twoLinkMiddleLift, twoLinkBoundaryInput,
@@ -197,9 +198,9 @@ private theorem twoLinkMiddleLift_mul_boundaryInput_apply
 
 private theorem twoLink_boundaryInput_pullThrough
     (L : Fin r → ℂ) (R : Fin ℓ → ℂ)
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
     (hu : u.IsUnitaryBetween)
-    (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
+    (A : Matrix (α × α) (α × α) ℂ) :
     twoLinkBoundaryInput L R u * A =
       twoLinkMiddleLift (u * A * uᴴ) * twoLinkBoundaryInput L R u := by
   ext x j
@@ -212,8 +213,8 @@ private theorem twoLink_boundaryInput_pullThrough
   ring
 
 private noncomputable def twoLinkOutputGate
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) :
-    Matrix ((Fin d × Fin d) × (Fin d × Fin d))
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) :
+    Matrix ((α × α) × (α × α))
       ((Fin r × Fin ℓ) × (Fin r × Fin ℓ)) ℂ :=
   v ⊗ₖ v
 
@@ -225,23 +226,24 @@ observable on the intervening unshifted input pair. In the link order
 Source context: arXiv:1703.09188, equations `uuvv` and `StandardForm`, lines
 532--543 and 603--622. -/
 noncomputable def twoLinkOutputObservable
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ)
-    (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-    Matrix ((Fin d × Fin d) × (Fin d × Fin d))
-      ((Fin d × Fin d) × (Fin d × Fin d)) ℂ :=
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ)
+    (A : Matrix (α × α) (α × α) ℂ) :
+    Matrix ((α × α) × (α × α))
+      ((α × α) × (α × α)) ℂ :=
   twoLinkOutputGate v * twoLinkMiddleLift (u * A * uᴴ) *
     (twoLinkOutputGate v)ᴴ
 
+omit [DecidableEq α] in
 /-- The actual four-half-site output is the full matrix-unit expansion of
 its two shifted gate factors. The same shifted gate occurs on both
 neighbouring pairs, with the middle coordinates ordered left then right.
 Source: CPSV17, StandardForm, lines 603--622; Schumacher--Werner,
 bruleU/bruleV and locMarg, lines 980--1008. -/
 theorem twoLinkOutputObservable_eq_sum_kronecker
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ)
-    (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ)
+    (A : Matrix (α × α) (α × α) ℂ) :
     twoLinkOutputObservable u v A =
       ∑ i : Fin ℓ × Fin r, ∑ j : Fin ℓ × Fin r, (u * A * uᴴ) i j •
         ((v * ((1 : Matrix (Fin r) (Fin r) ℂ) ⊗ₖ
@@ -291,10 +293,10 @@ theorem twoLinkOutputObservable_eq_sum_kronecker
 choice of the two exposed boundary coefficients. -/
 private theorem twoLink_open_middle_intertwiner
     (L : Fin r → ℂ) (R : Fin ℓ → ℂ)
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ)
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ)
     (hu : u.IsUnitaryBetween) (hv : v.IsUnitaryBetween)
-    (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
+    (A : Matrix (α × α) (α × α) ℂ) :
     (twoLinkOutputGate v * twoLinkBoundaryInput L R u) * A =
       twoLinkOutputObservable u v A *
         (twoLinkOutputGate v * twoLinkBoundaryInput L R u) := by
@@ -318,27 +320,28 @@ private theorem twoLink_open_middle_intertwiner
       rw [Matrix.mul_assoc]
 
 private noncomputable def twoLinkOutputSlice
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ)
-    (a : Fin d × Fin d) : Matrix (Fin r) (Fin ℓ) ℂ :=
-  fun s t => v a (s,t)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ)
+    (a : α × α) : Matrix (Fin r) (Fin ℓ) ℂ :=
+  fun s t => v a (s, t)
 
 private noncomputable def twoLinkInputSlice
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (j : Fin d × Fin d) : Matrix (Fin ℓ) (Fin r) ℂ :=
-  fun t s => u (t,s) j
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (j : α × α) : Matrix (Fin ℓ) (Fin r) ℂ :=
+  fun t s => u (t, s) j
 
+omit [Fintype α] [DecidableEq α] in
 private theorem twoLink_open_coefficient
     (P : Matrix (Fin D) (Fin r) ℂ)
     (Q : Matrix (Fin ℓ) (Fin D) ℂ)
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ)
-    (a b : Fin d × Fin d) (j : Fin d × Fin d)
-    (α γ : Fin D) :
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ)
+    (a b : α × α) (j : α × α)
+    (c e : Fin D) :
     (P * twoLinkOutputSlice v a * twoLinkInputSlice u j *
-        twoLinkOutputSlice v b * Q) α γ =
+        twoLinkOutputSlice v b * Q) c e =
       (twoLinkOutputGate v *
-        twoLinkBoundaryInput (fun s => P α s) (fun t => Q t γ) u)
-          (a,b) j := by
+        twoLinkBoundaryInput (fun s => P c s) (fun t => Q t e) u)
+          (a, b) j := by
   simp only [Matrix.mul_apply, twoLinkOutputSlice,
     twoLinkInputSlice, twoLinkOutputGate,
     Matrix.kronecker_apply, twoLinkBoundaryInput, Fintype.sum_prod_type]
@@ -353,57 +356,51 @@ private theorem twoLink_open_coefficient
 
 /-- The exact three-block open-word coefficient has two internal output
 links. The first and last complete blocks contribute arbitrary boundary
-coefficients, while the virtual indices α and γ remain uncontracted. -/
+coefficients, while the virtual indices `c` and `e` remain uncontracted. -/
 private theorem twoSite_threeBlock_open_coefficient
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v)
-    (i₀ i₁ i₂ j₀ j₁ j₂ : Fin (d * d)) (α γ : Fin D) :
-    (evalWord W [i₀,i₁,i₂] [j₀,j₁,j₂]) α γ =
+    (i₀ i₁ i₂ j₀ j₁ j₂ : Fin 2 → α) (c e : Fin D) :
+    (evalWord W [i₀, i₁, i₂] [j₀, j₁, j₂]) c e =
       (twoLinkOutputGate v *
         twoLinkBoundaryInput
-          (fun s => (twoSiteLeftHalf S i₀ * twoSiteInputGate u j₀) α s)
-          (fun t => (twoSiteInputGate u j₂ * twoSiteRightHalf S i₂) t γ) u)
-        (((finProdFinEquiv.symm i₀).2, (finProdFinEquiv.symm i₁).1),
-          ((finProdFinEquiv.symm i₁).2, (finProdFinEquiv.symm i₂).1))
-        (finProdFinEquiv.symm j₁) := by
+          (fun s => (twoSiteLeftHalf S i₀ * twoSiteInputGate u j₀) c s)
+          (fun t => (twoSiteInputGate u j₂ * twoSiteRightHalf S i₂) t e) u)
+        ((i₀ 1, i₁ 0), (i₁ 1, i₂ 0))
+        (j₁ 0, j₁ 1) := by
   have hfac := twoSite_evalWord_open_gate_factorization S i₀ j₀
-    [(i₁,j₁),(i₂,j₂)]
+    [(i₁, j₁), (i₂, j₂)]
   simp only [List.map_cons, List.map_nil, twoSiteOpenGateTail] at hfac
   rw [hfac]
   have hcoeff := twoLink_open_coefficient
     (twoSiteLeftHalf S i₀ * twoSiteInputGate u j₀)
     (twoSiteInputGate u j₂ * twoSiteRightHalf S i₂)
     u v
-    ((finProdFinEquiv.symm i₀).2, (finProdFinEquiv.symm i₁).1)
-    ((finProdFinEquiv.symm i₁).2, (finProdFinEquiv.symm i₂).1)
-    (finProdFinEquiv.symm j₁) α γ
-  have hs₀ : twoLinkOutputSlice v
-      ((finProdFinEquiv.symm i₀).2, (finProdFinEquiv.symm i₁).1) =
-      twoSiteOutputLink v i₀ i₁ := rfl
-  have hs₁ : twoLinkOutputSlice v
-      ((finProdFinEquiv.symm i₁).2, (finProdFinEquiv.symm i₂).1) =
-      twoSiteOutputLink v i₁ i₂ := rfl
-  have hu₁ : twoLinkInputSlice u (finProdFinEquiv.symm j₁) =
-      twoSiteInputGate u j₁ := rfl
+    (i₀ 1, i₁ 0)
+    (i₁ 1, i₂ 0)
+    (j₁ 0, j₁ 1) c e
+  have hs₀ : twoLinkOutputSlice v (i₀ 1, i₁ 0) = twoSiteOutputLink v i₀ i₁ := rfl
+  have hs₁ : twoLinkOutputSlice v (i₁ 1, i₂ 0) = twoSiteOutputLink v i₁ i₂ := rfl
+  have hu₁ : twoLinkInputSlice u (j₁ 0, j₁ 1) = twoSiteInputGate u j₁ := rfl
   simpa only [Matrix.mul_assoc, hs₀, hs₁, hu₁] using hcoeff
 
 private noncomputable def twoSiteLeftEdge
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData W u v) (e : Fin d) :
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData W u v) (e : α) :
     Matrix (Fin D) (Fin ℓ) ℂ :=
-  fun α t => S.X₂ (α,e) t
+  fun c t => S.X₂ (c, e) t
 
 private noncomputable def twoSiteRightEdge
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData W u v) (e : Fin d) :
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData W u v) (e : α) :
     Matrix (Fin r) (Fin D) ℂ :=
-  fun s γ => S.X₁ (e,γ) s
+  fun s c => S.X₁ (e, c) s
 
 /-- The open three-letter source word, regarded as a matrix from the middle
 input pair to the two neighboring output pairs. The exterior output
@@ -411,47 +408,47 @@ half-sites, exterior input pairs, and virtual indices are fixed but arbitrary.
 
 Source context: arXiv:1703.09188, equation `StandardForm`, lines 603--617. -/
 noncomputable def twoSiteThreeBlockOpen
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (_S : TwoSiteStandardFormData W u v)
-    (eL eR : Fin d) (j₀ j₂ : Fin (d * d))
-    (α γ : Fin D) :
-    Matrix ((Fin d × Fin d) × (Fin d × Fin d)) (Fin d × Fin d) ℂ :=
+    (eL eR : α) (j₀ j₂ : Fin 2 → α)
+    (c e : Fin D) :
+    Matrix ((α × α) × (α × α)) (α × α) ℂ :=
   fun x j₁ =>
     (evalWord W
-      [finProdFinEquiv (eL,x.1.1), finProdFinEquiv (x.1.2,x.2.1),
-        finProdFinEquiv (x.2.2,eR)]
-      [j₀,finProdFinEquiv j₁,j₂]) α γ
+      [(finTwoArrowEquiv α).symm (eL, x.1.1),
+        (finTwoArrowEquiv α).symm (x.1.2, x.2.1),
+        (finTwoArrowEquiv α).symm (x.2.2, eR)]
+      [j₀, (finTwoArrowEquiv α).symm j₁, j₂]) c e
 
 private theorem twoSiteThreeBlockOpen_eq
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v)
-    (eL eR : Fin d) (j₀ j₂ : Fin (d * d))
-    (α γ : Fin D) :
-    twoSiteThreeBlockOpen S eL eR j₀ j₂ α γ =
+    (eL eR : α) (j₀ j₂ : Fin 2 → α)
+    (c e : Fin D) :
+    twoSiteThreeBlockOpen S eL eR j₀ j₂ c e =
       twoLinkOutputGate v *
         twoLinkBoundaryInput
-          (fun s => (twoSiteLeftEdge S eL * twoSiteInputGate u j₀) α s)
-          (fun t => (twoSiteInputGate u j₂ * twoSiteRightEdge S eR) t γ) u := by
+          (fun s => (twoSiteLeftEdge S eL * twoSiteInputGate u j₀) c s)
+          (fun t => (twoSiteInputGate u j₂ * twoSiteRightEdge S eR) t e) u := by
   ext x j₁
-  rcases x with ⟨⟨a₀,a₁⟩,⟨b₀,b₁⟩⟩
-  have hL : twoSiteLeftHalf S (finProdFinEquiv (eL,a₀)) =
-      twoSiteLeftEdge S eL := by
-    ext α t
+  rcases x with ⟨⟨a₀, a₁⟩, ⟨b₀, b₁⟩⟩
+  have hL : twoSiteLeftHalf S ![eL, a₀] = twoSiteLeftEdge S eL := by
+    ext a t
     simp [twoSiteLeftHalf, twoSiteLeftEdge]
-  have hR : twoSiteRightHalf S (finProdFinEquiv (b₁,eR)) =
-      twoSiteRightEdge S eR := by
-    ext s γ
+  have hR : twoSiteRightHalf S ![b₁, eR] = twoSiteRightEdge S eR := by
+    ext s a
     simp [twoSiteRightHalf, twoSiteRightEdge]
-  simpa only [twoSiteThreeBlockOpen, hL, hR, Equiv.symm_apply_apply] using
+  simpa only [twoSiteThreeBlockOpen, finTwoArrowEquiv_symm_apply, hL, hR,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Prod.mk.eta] using
     (twoSite_threeBlock_open_coefficient S
-      (finProdFinEquiv (eL,a₀))
-      (finProdFinEquiv (a₁,b₀))
-      (finProdFinEquiv (b₁,eR))
-      j₀ (finProdFinEquiv j₁) j₂ α γ)
+      ((finTwoArrowEquiv α).symm (eL, a₀))
+      ((finTwoArrowEquiv α).symm (a₁, b₀))
+      ((finTwoArrowEquiv α).symm (b₁, eR))
+      j₀ ((finTwoArrowEquiv α).symm j₁) j₂ c e)
 
 /-- Three complete source blocks intertwine a middle input observable with
 an observable on the two neighboring output links, while the first and last
@@ -460,68 +457,69 @@ virtual indices and the two exterior output coordinates remain free.
 This is an open-word consequence of arXiv:1703.09188, equations `uuvv` and
 `StandardForm`, lines 532--543 and 603--622; it does not use a virtual trace. -/
 theorem twoSite_threeBlock_open_intertwiner
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v)
-    (eL eR : Fin d) (j₀ j₂ : Fin (d * d))
-    (α γ : Fin D) (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-    twoSiteThreeBlockOpen S eL eR j₀ j₂ α γ * A =
+    (eL eR : α) (j₀ j₂ : Fin 2 → α)
+    (c e : Fin D) (A : Matrix (α × α) (α × α) ℂ) :
+    twoSiteThreeBlockOpen S eL eR j₀ j₂ c e * A =
       twoLinkOutputObservable u v A *
-        twoSiteThreeBlockOpen S eL eR j₀ j₂ α γ := by
+        twoSiteThreeBlockOpen S eL eR j₀ j₂ c e := by
   rw [twoSiteThreeBlockOpen_eq]
   exact twoLink_open_middle_intertwiner _ _ u v S.u_unitary S.v_unitary A
 
 private theorem twoSite_threeBlock_weighted_intertwiner
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v)
-    (eL eR : Fin d) (j₀ j₂ : Fin (d * d))
-    (c : Fin D → Fin D → ℂ)
-    (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-    (∑ γ, ∑ α, c α γ • twoSiteThreeBlockOpen S eL eR j₀ j₂ α γ) * A =
+    (eL eR : α) (j₀ j₂ : Fin 2 → α)
+    (coeff : Fin D → Fin D → ℂ)
+    (A : Matrix (α × α) (α × α) ℂ) :
+    (∑ e, ∑ c, coeff c e • twoSiteThreeBlockOpen S eL eR j₀ j₂ c e) * A =
       twoLinkOutputObservable u v A *
-        (∑ γ, ∑ α, c α γ • twoSiteThreeBlockOpen S eL eR j₀ j₂ α γ) := by
+        (∑ e, ∑ c, coeff c e • twoSiteThreeBlockOpen S eL eR j₀ j₂ c e) := by
   calc
-    (∑ γ, ∑ α, c α γ • twoSiteThreeBlockOpen S eL eR j₀ j₂ α γ) * A =
-        ∑ γ, ∑ α, c α γ • (twoSiteThreeBlockOpen S eL eR j₀ j₂ α γ * A) := by
+    (∑ e, ∑ c, coeff c e • twoSiteThreeBlockOpen S eL eR j₀ j₂ c e) * A =
+        ∑ e, ∑ c, coeff c e • (twoSiteThreeBlockOpen S eL eR j₀ j₂ c e * A) := by
       simp only [Matrix.sum_mul, Matrix.smul_mul]
-    _ = ∑ γ, ∑ α, c α γ •
+    _ = ∑ e, ∑ c, coeff c e •
         (twoLinkOutputObservable u v A *
-          twoSiteThreeBlockOpen S eL eR j₀ j₂ α γ) := by
+          twoSiteThreeBlockOpen S eL eR j₀ j₂ c e) := by
       simp_rw [twoSite_threeBlock_open_intertwiner S eL eR j₀ j₂]
     _ = twoLinkOutputObservable u v A *
-        (∑ γ, ∑ α, c α γ • twoSiteThreeBlockOpen S eL eR j₀ j₂ α γ) := by
+        (∑ e, ∑ c, coeff c e • twoSiteThreeBlockOpen S eL eR j₀ j₂ c e) := by
       simp only [Matrix.mul_sum, Matrix.mul_smul]
 
 /-- The three-block coefficient with arbitrary matrices at both virtual ends.
 Its row and column spaces are the same as for `twoSiteThreeBlockOpen`.
 Source context: arXiv:1703.09188, lines 603--622. -/
 noncomputable def twoSiteThreeBlockTrace
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (_S : TwoSiteStandardFormData W u v)
     (P Q : Matrix (Fin D) (Fin D) ℂ)
-    (eL eR : Fin d) (j₀ j₂ : Fin (d * d)) :
-    Matrix ((Fin d × Fin d) × (Fin d × Fin d)) (Fin d × Fin d) ℂ :=
+    (eL eR : α) (j₀ j₂ : Fin 2 → α) :
+    Matrix ((α × α) × (α × α)) (α × α) ℂ :=
   fun x j₁ =>
     Matrix.trace (P *
       evalWord W
-        [finProdFinEquiv (eL,x.1.1), finProdFinEquiv (x.1.2,x.2.1),
-          finProdFinEquiv (x.2.2,eR)]
-        [j₀,finProdFinEquiv j₁,j₂] * Q)
+        [(finTwoArrowEquiv α).symm (eL, x.1.1),
+          (finTwoArrowEquiv α).symm (x.1.2, x.2.1),
+          (finTwoArrowEquiv α).symm (x.2.2, eR)]
+        [j₀, (finTwoArrowEquiv α).symm j₁, j₂] * Q)
 
 private theorem twoSiteThreeBlockTrace_eq_weighted
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v)
     (P Q : Matrix (Fin D) (Fin D) ℂ)
-    (eL eR : Fin d) (j₀ j₂ : Fin (d * d)) :
+    (eL eR : α) (j₀ j₂ : Fin 2 → α) :
     twoSiteThreeBlockTrace S P Q eL eR j₀ j₂ =
-      ∑ γ, ∑ α, (Q * P) γ α • twoSiteThreeBlockOpen S eL eR j₀ j₂ α γ := by
+      ∑ e, ∑ c, (Q * P) e c • twoSiteThreeBlockOpen S eL eR j₀ j₂ c e := by
   ext x j₁
   simp only [twoSiteThreeBlockTrace]
   rw [Matrix.trace_mul_cycle]
@@ -533,46 +531,47 @@ three-block operator identity without changing its support on the two
 neighboring output links. This is a consequence of the open identity, not a
 replacement for it. Source context: arXiv:1703.09188, lines 603--622. -/
 theorem twoSite_threeBlock_trace_intertwiner_with_endpoints
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v)
     (P Q : Matrix (Fin D) (Fin D) ℂ)
-    (eL eR : Fin d) (j₀ j₂ : Fin (d * d))
-    (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
+    (eL eR : α) (j₀ j₂ : Fin 2 → α)
+    (A : Matrix (α × α) (α × α) ℂ) :
     twoSiteThreeBlockTrace S P Q eL eR j₀ j₂ * A =
       twoLinkOutputObservable u v A *
         twoSiteThreeBlockTrace S P Q eL eR j₀ j₂ := by
   rw [twoSiteThreeBlockTrace_eq_weighted]
   exact twoSite_threeBlock_weighted_intertwiner S eL eR j₀ j₂
-    (fun α γ => (Q * P) γ α) A
+    (fun c e => (Q * P) e c) A
 
 /-- The three-block coefficient after arbitrary complete-block prefix and
 suffix words have been attached and the virtual trace taken. The prefix and
 suffix words remain explicit. Source context: arXiv:1703.09188, lines
 603--622. -/
 noncomputable def twoSiteBufferedTrace
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (_S : TwoSiteStandardFormData W u v)
-    (preI preJ sufI sufJ : List (Fin (d * d)))
-    (eL eR : Fin d) (j₀ j₂ : Fin (d * d)) :
-    Matrix ((Fin d × Fin d) × (Fin d × Fin d)) (Fin d × Fin d) ℂ :=
+    (preI preJ sufI sufJ : List (Fin 2 → α))
+    (eL eR : α) (j₀ j₂ : Fin 2 → α) :
+    Matrix ((α × α) × (α × α)) (α × α) ℂ :=
   fun x j₁ =>
     Matrix.trace (evalWord W
-      (preI ++ ([finProdFinEquiv (eL,x.1.1),
-        finProdFinEquiv (x.1.2,x.2.1), finProdFinEquiv (x.2.2,eR)] ++ sufI))
-      (preJ ++ ([j₀,finProdFinEquiv j₁,j₂] ++ sufJ)))
+      (preI ++ ([(finTwoArrowEquiv α).symm (eL, x.1.1),
+        (finTwoArrowEquiv α).symm (x.1.2, x.2.1),
+        (finTwoArrowEquiv α).symm (x.2.2, eR)] ++ sufI))
+      (preJ ++ ([j₀, (finTwoArrowEquiv α).symm j₁, j₂] ++ sufJ)))
 
 private theorem twoSiteBufferedTrace_eq
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v)
-    (preI preJ sufI sufJ : List (Fin (d * d)))
+    (preI preJ sufI sufJ : List (Fin 2 → α))
     (hpre : preI.length = preJ.length)
-    (eL eR : Fin d) (j₀ j₂ : Fin (d * d)) :
+    (eL eR : α) (j₀ j₂ : Fin 2 → α) :
     twoSiteBufferedTrace S preI preJ sufI sufJ eL eR j₀ j₂ =
       twoSiteThreeBlockTrace S
         (evalWord W preI preJ) (evalWord W sufI sufJ) eL eR j₀ j₂ := by
@@ -580,9 +579,10 @@ private theorem twoSiteBufferedTrace_eq
   simp only [twoSiteBufferedTrace, twoSiteThreeBlockTrace]
   rw [evalWord_append W preI preJ _ _ hpre]
   rw [evalWord_append W
-    [finProdFinEquiv (eL,x.1.1), finProdFinEquiv (x.1.2,x.2.1),
-      finProdFinEquiv (x.2.2,eR)]
-    [j₀,finProdFinEquiv j₁,j₂] sufI sufJ (by simp)]
+    [(finTwoArrowEquiv α).symm (eL, x.1.1),
+      (finTwoArrowEquiv α).symm (x.1.2, x.2.1),
+      (finTwoArrowEquiv α).symm (x.2.2, eR)]
+    [j₀, (finTwoArrowEquiv α).symm j₁, j₂] sufI sufJ (by simp)]
   rw [Matrix.mul_assoc]
 
 /-- The same local output observable intertwines the three-block word even
@@ -590,14 +590,14 @@ after arbitrary complete-block words are attached on both sides. Physical
 residual sites enter through the more general virtual-endpoint identity.
 Source context: arXiv:1703.09188, lines 603--622. -/
 theorem twoSite_threeBlock_buffered_intertwiner
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v)
-    (preI preJ sufI sufJ : List (Fin (d * d)))
+    (preI preJ sufI sufJ : List (Fin 2 → α))
     (hpre : preI.length = preJ.length)
-    (eL eR : Fin d) (j₀ j₂ : Fin (d * d))
-    (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
+    (eL eR : α) (j₀ j₂ : Fin 2 → α)
+    (A : Matrix (α × α) (α × α) ℂ) :
     twoSiteBufferedTrace S preI preJ sufI sufJ eL eR j₀ j₂ * A =
       twoLinkOutputObservable u v A *
         twoSiteBufferedTrace S preI preJ sufI sufJ eL eR j₀ j₂ := by

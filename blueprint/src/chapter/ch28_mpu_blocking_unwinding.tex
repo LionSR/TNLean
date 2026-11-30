@@ -350,7 +350,7 @@ matrices with the standard form of the actual arbitrarily blocked tensor.
 
 \begin{lemma}[Actual open words and the printed input circuit]
     \label{lem:mpu_actual_printed_open_contraction}
-    \lean{MPOTensor.TwoSiteStandardFormData.evalWord_eq_printedOpenGateContraction, MPOTensor.TwoSiteStandardFormData.blockTensor_eq_printedOpenGateContraction, MPOTensor.TwoSiteStandardFormData.evalWord_eq_printedInputCircuit}
+    \lean{MPOTensor.TwoSiteStandardFormData.evalWord_eq_printedOpenGateContraction, MPOTensor.TwoSiteStandardFormData.blockOp_eq_printedOpenGateContraction, MPOTensor.TwoSiteStandardFormData.evalWord_eq_printedInputCircuit}
     \leanok
     \uses{def:mpu_printed_open_contraction,lem:mpu_printed_open_layer_entries,def:mpu_printed_circuits}
     The actual ordered product of the $k$ letters of $W$ equals $G(i,j)$.
@@ -398,7 +398,7 @@ matrices with the standard form of the actual arbitrarily blocked tensor.
 
 \begin{lemma}[Relabelling and unitary blocked gates]
     \label{lem:mpu_printed_blocked_coordinates}
-    \lean{MPOTensor.printedBlockedPhysicalEquiv_decode, MPOTensor.printedBlockedGates_mem_unitaryGroup}
+    \lean{MPOTensor.printedBlockedGates_isUnitaryBetween}
     \leanok
     \uses{def:mpu_printed_blocked_half_factors,lem:mpu_printed_circuit_extension}
     Decoding $e_k$ recovers the original ordered physical pair word.

@@ -97,22 +97,17 @@ lines 603–622 and 2300–2306. -/
 theorem finiteChainConjugation_symm_mem_range_ringNeighbourhood
     {d D ℓ r N : ℕ} [NeZero N] {U : MPOTensor d D} (hU : MPOTensor.IsMPU U)
     (k : ℕ) (hk : 0 < k) (hN : 3 * (2 * k) ≤ N) (a : ℤ)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : MPOTensor.TwoSiteStandardFormData
-      (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     {J : Finset ℤ} (hJ : J ⊆ finiteChainRegion a N) (B : LocalAlgebra (Fin d) J) :
     (finiteChainConjugation hU (by omega : 1 < N) a).symm (localInclusion hJ B) ∈
       Set.range (localInclusion (α := Fin d)
         (finiteRingNeighbourhood_subset a N J (4 * k))) := by
   classical
   have hd : d ≠ 0 := by
-    intro hd
-    have hpos := S.phys_pos
-    simp only [Kraus.blockPhysDim_eq_pow, hd, zero_pow hk.ne'] at hpos
-    omega
+    obtain ⟨f⟩ := S.phys_nonempty
+    exact (Fin.pos (f ⟨0, hk⟩)).ne'
   let : NeZero d := ⟨hd⟩
   let E := finiteChainSiteEquiv a N
   let T : Finset (Fin N) := Finset.univ.filter fun i ↦ (E i).val ∈ J

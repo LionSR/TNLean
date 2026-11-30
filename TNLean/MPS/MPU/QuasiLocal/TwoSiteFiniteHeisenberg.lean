@@ -37,45 +37,43 @@ open Matrix
 
 namespace MPOTensor
 
-private abbrev HalfPair (d : ℕ) := Fin d × Fin d
-private abbrev FourHalves (d : ℕ) := HalfPair d × HalfPair d
-private abbrev Tail (d n : ℕ) := Fin n → Fin (d * d)
-private abbrev InputExterior (d n : ℕ) := (Fin (d * d) × Fin (d * d)) × Tail d n
-private abbrev OutputExterior (d n : ℕ) := HalfPair d × Tail d n
+private abbrev HalfPair (α : Type*) := α × α
+private abbrev FourHalves (α : Type*) := HalfPair α × HalfPair α
+private abbrev Tail (α : Type*) (n : ℕ) := Fin n → (Fin 2 → α)
+private abbrev InputExterior (α : Type*) (n : ℕ) := ((Fin 2 → α) × (Fin 2 → α)) × Tail α n
+private abbrev OutputExterior (α : Type*) (n : ℕ) := HalfPair α × Tail α n
 
 /-- Ordered complete coordinates of a three-cell input window, with
 its central half-pair and two exterior cells. Source: CPSV17
 StandardForm, lines 603–622. -/
-def windowInputHeadEquiv (d : ℕ) :
-    ((Fin (d * d) × Fin (d * d)) × HalfPair d) ≃ (Fin 3 → Fin (d * d)) where
-  toFun z := ![z.1.1, finProdFinEquiv z.2, z.1.2]
-  invFun f := ((f 0, f 2), finProdFinEquiv.symm (f 1))
+def windowInputHeadEquiv (α : Type*) :
+    (((Fin 2 → α) × (Fin 2 → α)) × HalfPair α) ≃ (Fin 3 → Fin 2 → α) where
+  toFun z := ![z.1.1, (finTwoArrowEquiv α).symm z.2, z.1.2]
+  invFun f := ((f 0, f 2), finTwoArrowEquiv α (f 1))
   left_inv z := by rcases z with ⟨⟨a, b⟩, c⟩; simp
   right_inv f := by
     funext i
     fin_cases i
     · rfl
-    · exact finProdFinEquiv.apply_symm_apply (f 1)
+    · exact (finTwoArrowEquiv α).symm_apply_apply (f 1)
     · rfl
 
 /-- Ordered complete coordinates of the same three-cell output
 window, with four output half-sites and two exterior half-sites.
 Source: CPSV17 StandardForm, lines 603–622. -/
-def windowOutputHeadEquiv (d : ℕ) :
-    (HalfPair d × FourHalves d) ≃ (Fin 3 → Fin (d * d)) where
-  toFun z := ![finProdFinEquiv (z.1.1, z.2.1.1),
-    finProdFinEquiv (z.2.1.2, z.2.2.1), finProdFinEquiv (z.2.2.2, z.1.2)]
+def windowOutputHeadEquiv (α : Type*) :
+    (HalfPair α × FourHalves α) ≃ (Fin 3 → Fin 2 → α) where
+  toFun z :=
+    ![(finTwoArrowEquiv α).symm (z.1.1, z.2.1.1),
+      (finTwoArrowEquiv α).symm (z.2.1.2, z.2.2.1),
+      (finTwoArrowEquiv α).symm (z.2.2.2, z.1.2)]
   invFun f :=
-    (((finProdFinEquiv.symm (f 0)).1, (finProdFinEquiv.symm (f 2)).2),
-      (((finProdFinEquiv.symm (f 0)).2, (finProdFinEquiv.symm (f 1)).1),
-        ((finProdFinEquiv.symm (f 1)).2, (finProdFinEquiv.symm (f 2)).1)))
-  left_inv z := by rcases z with ⟨⟨a, b⟩, ⟨⟨c, e⟩, ⟨f, g⟩⟩⟩; simp
+    ((f 0 0, f 2 1),
+      ((f 0 1, f 1 0), (f 1 1, f 2 0)))
+  left_inv z := by rcases z with ⟨⟨a, b⟩, ⟨⟨c, e⟩, ⟨f, g⟩⟩⟩; simp [finTwoArrowEquiv_symm_apply]
   right_inv f := by
-    funext i
-    fin_cases i
-    · exact finProdFinEquiv.apply_symm_apply (f 0)
-    · exact finProdFinEquiv.apply_symm_apply (f 1)
-    · exact finProdFinEquiv.apply_symm_apply (f 2)
+    funext i j
+    fin_cases i <;> fin_cases j <;> simp [finTwoArrowEquiv_symm_apply]
 
 private def switchMiddleEquiv (α β γ : Type*) : ((α × β) × γ) ≃ ((α × γ) × β) where
   toFun z := ((z.1.1, z.2), z.1.2)
@@ -87,20 +85,20 @@ private def switchMiddleEquiv (α β γ : Type*) : ((α × β) × γ) ≃ ((α �
 arbitrary tail are separated from the middle input pair. These are a
 bijection with all finite-chain configurations, not a restricted family.
 Source: arXiv:1703.09188, StandardForm, lines 603--622. -/
-def twoSiteHeisenbergInputEquiv (d n : ℕ) :
-    (InputExterior d n × HalfPair d) ≃ (Fin (3 + n) → Fin (d * d)) :=
+def twoSiteHeisenbergInputEquiv (α : Type*) (n : ℕ) :
+    (InputExterior α n × HalfPair α) ≃ (Fin (3 + n) → Fin 2 → α) :=
   (switchMiddleEquiv _ _ _).trans
-    (((windowInputHeadEquiv d).prodCongr (Equiv.refl (Tail d n))).trans
+    (((windowInputHeadEquiv α).prodCongr (Equiv.refl (Tail α n))).trans
       (Fin.appendEquiv 3 n))
 
 /-- Complete output coordinates separate the four output half-sites
 from the two exterior half-sites and arbitrary tail. Their ordering is
 exactly that of the existing two-link output observable.
 Source: arXiv:1703.09188, StandardForm, lines 603--622. -/
-def twoSiteHeisenbergOutputEquiv (d n : ℕ) :
-    (OutputExterior d n × FourHalves d) ≃ (Fin (3 + n) → Fin (d * d)) :=
+def twoSiteHeisenbergOutputEquiv (α : Type*) (n : ℕ) :
+    (OutputExterior α n × FourHalves α) ≃ (Fin (3 + n) → Fin 2 → α) :=
   (switchMiddleEquiv _ _ _).trans
-    (((windowOutputHeadEquiv d).prodCongr (Equiv.refl (Tail d n))).trans
+    (((windowOutputHeadEquiv α).prodCongr (Equiv.refl (Tail α n))).trans
       (Fin.appendEquiv 3 n))
 
 /-- The actual full periodic MPO in the two complete coordinate systems.
@@ -108,25 +106,26 @@ Its row and column relabelings are bijective; no coefficient slice is
 used as a substitute for the finite operator.
 Source: arXiv:1703.09188, StandardForm and eq:appendix-1, lines 603--622
 and 2300--2306. -/
-noncomputable def twoSiteHeisenbergMatrix {d D : ℕ}
-    (W : MPOTensor (d * d) D) (n : ℕ) :
-    Matrix (OutputExterior d n × FourHalves d) (InputExterior d n × HalfPair d) ℂ :=
-  Matrix.reindex (twoSiteHeisenbergOutputEquiv d n).symm
-    (twoSiteHeisenbergInputEquiv d n).symm (mpo W (3 + n))
+noncomputable def twoSiteHeisenbergMatrix {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    (W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)) (n : ℕ) :
+    Matrix (OutputExterior α n × FourHalves α) (InputExterior α n × HalfPair α) ℂ :=
+  Matrix.reindex (twoSiteHeisenbergOutputEquiv α n).symm
+    (twoSiteHeisenbergInputEquiv α n).symm (mpo W (3 + n))
 
-private theorem twoSiteHeisenbergMatrix_apply {d D ℓ r n : ℕ}
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (HalfPair d) ℂ}
-    {v : Matrix (HalfPair d) (Fin r × Fin ℓ) ℂ}
+private theorem twoSiteHeisenbergMatrix_apply {α : Type*} [Fintype α] [DecidableEq α]
+    {D ℓ r n : ℕ} {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (HalfPair α) ℂ}
+    {v : Matrix (HalfPair α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v)
-    (e : OutputExterior d n) (f : InputExterior d n) (x : FourHalves d) (j : HalfPair d) :
+    (e : OutputExterior α n) (f : InputExterior α n) (x : FourHalves α) (j : HalfPair α) :
     twoSiteHeisenbergMatrix W n (e, x) (f, j) =
       twoSiteThreeBlockTrace S 1 (evalWord W (List.ofFn e.2) (List.ofFn f.2))
         e.1.1 e.1.2 f.1.1 f.1.2 x j := by
   change mpo W (3 + n)
-    (Fin.append ![finProdFinEquiv (e.1.1, x.1.1),
-      finProdFinEquiv (x.1.2, x.2.1), finProdFinEquiv (x.2.2, e.1.2)] e.2)
-    (Fin.append ![f.1.1, finProdFinEquiv j, f.1.2] f.2) = _
+    (Fin.append ![(finTwoArrowEquiv α).symm (e.1.1, x.1.1),
+      (finTwoArrowEquiv α).symm (x.1.2, x.2.1),
+      (finTwoArrowEquiv α).symm (x.2.2, e.1.2)] e.2)
+    (Fin.append ![f.1.1, (finTwoArrowEquiv α).symm j, f.1.2] f.2) = _
   simp only [mpo_apply, mpoMatrixEntry, List.ofFn_fin_append]
   rw [evalWord_append W _ _ _ _ (by simp)]
   change Matrix.trace (evalWord W _ _ * evalWord W _ _) =
@@ -138,12 +137,12 @@ private theorem twoSiteHeisenbergMatrix_apply {d D ℓ r n : ℕ}
 with the neighbouring four-half-site output observable, for every tail
 length. This lifts the open contraction identity to complete finite
 matrices; arXiv:1703.09188, StandardForm, lines 603--622. -/
-theorem twoSiteHeisenbergMatrix_intertwiner {d D ℓ r : ℕ}
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (HalfPair d) ℂ}
-    {v : Matrix (HalfPair d) (Fin r × Fin ℓ) ℂ}
+theorem twoSiteHeisenbergMatrix_intertwiner {α : Type*} [Fintype α] [DecidableEq α]
+    {D ℓ r : ℕ} {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (HalfPair α) ℂ}
+    {v : Matrix (HalfPair α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) (n : ℕ)
-    (A : Matrix (HalfPair d) (HalfPair d) ℂ) :
+    (A : Matrix (HalfPair α) (HalfPair α) ℂ) :
     Matrix.instHMulOfFintypeOfMulOfAddCommMonoid.hMul (twoSiteHeisenbergMatrix W n)
         (Matrix.rightKroneckerEmbed A) =
       Matrix.instHMulOfFintypeOfMulOfAddCommMonoid.hMul
@@ -165,17 +164,17 @@ theorem twoSiteHeisenbergMatrix_intertwiner {d D ℓ r : ℕ}
 /-- The full finite MPO in these complete coordinates is unitary between
 the indicated spaces, derived from the supplied standard form itself.
 Source: arXiv:1703.09188, StandardForm and SF, lines 603--622. -/
-theorem twoSiteHeisenbergMatrix_isUnitaryBetween {d D ℓ r : ℕ}
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (HalfPair d) ℂ}
-    {v : Matrix (HalfPair d) (Fin r × Fin ℓ) ℂ}
+theorem twoSiteHeisenbergMatrix_isUnitaryBetween {α : Type*} [Fintype α] [DecidableEq α]
+    {D ℓ r : ℕ} {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (HalfPair α) ℂ}
+    {v : Matrix (HalfPair α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) (n : ℕ) :
     (twoSiteHeisenbergMatrix W n).IsUnitaryBetween := by
   let : NeZero (3 + n) := ⟨by omega⟩
   have h := (Matrix.isUnitaryBetween_iff_mem_unitaryGroup (mpo W (3 + n))).mpr
     (TwoSiteStandardFormData.mpo_mem_unitaryGroup W u v S)
-  exact h.reindex _ (twoSiteHeisenbergOutputEquiv d n).symm
-    (twoSiteHeisenbergInputEquiv d n).symm
+  exact h.reindex _ (twoSiteHeisenbergOutputEquiv α n).symm
+    (twoSiteHeisenbergInputEquiv α n).symm
 
 /-- Actual finite Heisenberg conjugation is the same local two-link output
 for every ambient tail length. Every exterior index, including the whole
@@ -183,16 +182,16 @@ tail, is an identity spectator in the result. This is a derived finite
 locality identity, with no assumed compatibility or support equality.
 Source: arXiv:1703.09188, StandardForm and eq:appendix-1, lines 603--622
 and 2300--2306, in the complete-block domain stated above. -/
-theorem twoSiteHeisenbergMatrix_conjugation {d D ℓ r : ℕ}
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (HalfPair d) ℂ}
-    {v : Matrix (HalfPair d) (Fin r × Fin ℓ) ℂ}
+theorem twoSiteHeisenbergMatrix_conjugation {α : Type*} [Fintype α] [DecidableEq α]
+    {D ℓ r : ℕ} {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (HalfPair α) ℂ}
+    {v : Matrix (HalfPair α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) (n : ℕ)
-    (A : Matrix (HalfPair d) (HalfPair d) ℂ) :
+    (A : Matrix (HalfPair α) (HalfPair α) ℂ) :
     Matrix.instHMulOfFintypeOfMulOfAddCommMonoid.hMul
         (Matrix.instHMulOfFintypeOfMulOfAddCommMonoid.hMul (twoSiteHeisenbergMatrix W n)
           (Matrix.rightKroneckerEmbed A)) (twoSiteHeisenbergMatrix W n)ᴴ =
-      Matrix.rightKroneckerEmbed (m := OutputExterior d n) (twoLinkOutputObservable u v A) := by
+      Matrix.rightKroneckerEmbed (m := OutputExterior α n) (twoLinkOutputObservable u v A) := by
   rw [twoSiteHeisenbergMatrix_intertwiner S n A, Matrix.mul_assoc,
     (twoSiteHeisenbergMatrix_isUnitaryBetween S n).2, Matrix.mul_one]
 
@@ -207,15 +206,13 @@ private def surroundWindowEquiv (α β γ δ : Type*) :
   right_inv _ := rfl
 
 private noncomputable def originalWindowMiddleEquiv (d k : ℕ) :
-    (Fin 3 → Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k)) ≃
-      (Fin (3 * (2 * k)) → Fin d) :=
-  (Equiv.arrowCongr (Equiv.refl (Fin 3)) (twoSiteDirectBlockEquiv d k).symm).trans
-    (Kraus.blockedConfigEquiv d 3 (2 * k))
+    (Fin 3 → Fin 2 → Fin k → Fin d) ≃ (Fin (3 * (2 * k)) → Fin d) :=
+  (Equiv.arrowCongr (Equiv.refl (Fin 3)) (twoSiteDirectBlockEquiv (Fin d) k).symm).trans
+    (Kraus.blockConfigEquiv (Fin d) 3 (2 * k))
 
 private noncomputable def originalWindowConfigEquiv (d k p s : ℕ)
     {E C : Type*}
-    (head : (E × C) ≃ (Fin 3 →
-      Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k))) :
+    (head : (E × C) ≃ (Fin 3 → Fin 2 → Fin k → Fin d)) :
     (OriginalExterior d p s E × C) ≃ (Fin (p + (3 * (2 * k) + s)) → Fin d) :=
   (surroundWindowEquiv _ _ _ _).trans
     (((Equiv.refl (Fin p → Fin d)).prodCongr
@@ -228,74 +225,68 @@ prefix and suffix lengths. The middle observable is on two length-k
 blocks; no divisibility condition on the whole chain is imposed.
 Source: arXiv:1703.09188, finite conjugation, lines 2300--2306. -/
 noncomputable def originalSiteHeisenbergInputEquiv (d k p s : ℕ) :
-    (OriginalExterior d p s
-      (Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k) ×
-        Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k)) ×
-          HalfPair (Kraus.blockPhysDim d k)) ≃
+    (OriginalExterior d p s ((Fin 2 → Fin k → Fin d) × (Fin 2 → Fin k → Fin d)) ×
+        HalfPair (Fin k → Fin d)) ≃
       (Fin (p + (3 * (2 * k) + s)) → Fin d) :=
-  originalWindowConfigEquiv d k p s (windowInputHeadEquiv (Kraus.blockPhysDim d k))
+  originalWindowConfigEquiv d k p s (windowInputHeadEquiv (Fin k → Fin d))
 
 /-- Complete original-chain output coordinates separate the four output
 half-blocks from the arbitrary original residuals and exterior halves.
 Source: arXiv:1703.09188, finite conjugation, lines 2300--2306. -/
 noncomputable def originalSiteHeisenbergOutputEquiv (d k p s : ℕ) :
-    (OriginalExterior d p s (HalfPair (Kraus.blockPhysDim d k)) ×
-      FourHalves (Kraus.blockPhysDim d k)) ≃
+    (OriginalExterior d p s (HalfPair (Fin k → Fin d)) ×
+      FourHalves (Fin k → Fin d)) ≃
         (Fin (p + (3 * (2 * k) + s)) → Fin d) :=
-  originalWindowConfigEquiv d k p s (windowOutputHeadEquiv (Kraus.blockPhysDim d k))
+  originalWindowConfigEquiv d k p s (windowOutputHeadEquiv (Fin k → Fin d))
 
 /-- The actual original-site MPO, in complete window coordinates with
 arbitrary original residual lengths. Source: arXiv:1703.09188,
 StandardForm and eq:appendix-1, lines 603--622 and 2300--2306. -/
 noncomputable def originalSiteHeisenbergMatrix {d D : ℕ}
     (U : MPOTensor d D) (k p s : ℕ) :
-    Matrix (OriginalExterior d p s (HalfPair (Kraus.blockPhysDim d k)) ×
-      FourHalves (Kraus.blockPhysDim d k))
-      (OriginalExterior d p s
-        (Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k) ×
-          Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k)) ×
-            HalfPair (Kraus.blockPhysDim d k)) ℂ :=
+    Matrix (OriginalExterior d p s (HalfPair (Fin k → Fin d)) ×
+      FourHalves (Fin k → Fin d))
+      (OriginalExterior d p s ((Fin 2 → Fin k → Fin d) × (Fin 2 → Fin k → Fin d)) ×
+          HalfPair (Fin k → Fin d)) ℂ :=
   Matrix.reindex (originalSiteHeisenbergOutputEquiv d k p s).symm
     (originalSiteHeisenbergInputEquiv d k p s).symm
       (mpo U (p + (3 * (2 * k) + s)))
 
 private theorem originalSiteHeisenbergMatrix_apply {d D ℓ r k p s : ℕ}
     (U : MPOTensor d D)
-    {u : Matrix (Fin ℓ × Fin r) (HalfPair (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (HalfPair (Kraus.blockPhysDim d k)) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData (blockTwo (blockTensor U k)) u v)
-    (e : OriginalExterior d p s (HalfPair (Kraus.blockPhysDim d k)))
-    (f : OriginalExterior d p s
-      (Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k) ×
-        Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k)))
-    (x : FourHalves (Kraus.blockPhysDim d k))
-    (j : HalfPair (Kraus.blockPhysDim d k)) :
+    {u : Matrix (Fin ℓ × Fin r) (HalfPair (Fin k → Fin d)) ℂ}
+    {v : Matrix (HalfPair (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
+    (e : OriginalExterior d p s (HalfPair (Fin k → Fin d)))
+    (f : OriginalExterior d p s ((Fin 2 → Fin k → Fin d) × (Fin 2 → Fin k → Fin d)))
+    (x : FourHalves (Fin k → Fin d))
+    (j : HalfPair (Fin k → Fin d)) :
     originalSiteHeisenbergMatrix U k p s (e, x) (f, j) =
       twoSiteThreeBlockTrace S
         (evalWord U (List.ofFn e.1.1) (List.ofFn f.1.1))
         (evalWord U (List.ofFn e.1.2) (List.ofFn f.1.2))
         e.2.1 e.2.2 f.2.1 f.2.2 x j := by
-  let midI := fun t : Fin 3 ↦ (twoSiteDirectBlockEquiv d k).symm
-    (windowOutputHeadEquiv (Kraus.blockPhysDim d k) (e.2, x) t)
-  let midJ := fun t : Fin 3 ↦ (twoSiteDirectBlockEquiv d k).symm
-    (windowInputHeadEquiv (Kraus.blockPhysDim d k) (f.2, j) t)
+  let midI := fun t : Fin 3 ↦ (twoSiteDirectBlockEquiv (Fin d) k).symm
+    (windowOutputHeadEquiv (Fin k → Fin d) (e.2, x) t)
+  let midJ := fun t : Fin 3 ↦ (twoSiteDirectBlockEquiv (Fin d) k).symm
+    (windowInputHeadEquiv (Fin k → Fin d) (f.2, j) t)
   change mpo U (p + (3 * (2 * k) + s))
     (Fin.append e.1.1 (Fin.append
-      (Kraus.blockedConfigEquiv d 3 (2 * k) midI) e.1.2))
+      (Kraus.blockConfigEquiv (Fin d) 3 (2 * k) midI) e.1.2))
     (Fin.append f.1.1 (Fin.append
-      (Kraus.blockedConfigEquiv d 3 (2 * k) midJ) f.1.2)) = _
+      (Kraus.blockConfigEquiv (Fin d) 3 (2 * k) midJ) f.1.2)) = _
   apply originalSite_threeBlock_window_entry U k p s S
     e.1.1 f.1.1 e.1.2 f.1.2 midI midJ e.2.1 e.2.2 f.2.1 f.2.2 x j
   · funext t
-    change (twoSiteDirectBlockEquiv d k)
-      ((twoSiteDirectBlockEquiv d k).symm
-        (windowOutputHeadEquiv (Kraus.blockPhysDim d k) (e.2, x) t)) = _
-    exact (twoSiteDirectBlockEquiv d k).apply_symm_apply _
+    change (twoSiteDirectBlockEquiv (Fin d) k)
+      ((twoSiteDirectBlockEquiv (Fin d) k).symm
+        (windowOutputHeadEquiv (Fin k → Fin d) (e.2, x) t)) = _
+    exact (twoSiteDirectBlockEquiv (Fin d) k).apply_symm_apply _
   · funext t
-    change (twoSiteDirectBlockEquiv d k)
-      ((twoSiteDirectBlockEquiv d k).symm
-        (windowInputHeadEquiv (Kraus.blockPhysDim d k) (f.2, j) t)) = _
-    exact (twoSiteDirectBlockEquiv d k).apply_symm_apply _
+    change (twoSiteDirectBlockEquiv (Fin d) k)
+      ((twoSiteDirectBlockEquiv (Fin d) k).symm
+        (windowInputHeadEquiv (Fin k → Fin d) (f.2, j) t)) = _
+    exact (twoSiteDirectBlockEquiv (Fin d) k).apply_symm_apply _
 
 /-- Actual original-site finite MPO intertwining with arbitrary residual
 prefix and suffix lengths. The whole chain need not be a multiple of the
@@ -303,11 +294,10 @@ simple-block length. Source: arXiv:1703.09188, StandardForm and
 finite conjugation, lines 603--622 and 2300--2306. -/
 theorem originalSiteHeisenbergMatrix_intertwiner {d D ℓ r : ℕ}
     (U : MPOTensor d D) (k p s : ℕ)
-    {u : Matrix (Fin ℓ × Fin r) (HalfPair (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (HalfPair (Kraus.blockPhysDim d k)) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData (blockTwo (blockTensor U k)) u v)
-    (A : Matrix (HalfPair (Kraus.blockPhysDim d k))
-      (HalfPair (Kraus.blockPhysDim d k)) ℂ) :
+    {u : Matrix (Fin ℓ × Fin r) (HalfPair (Fin k → Fin d)) ℂ}
+    {v : Matrix (HalfPair (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
+    (A : Matrix (HalfPair (Fin k → Fin d)) (HalfPair (Fin k → Fin d)) ℂ) :
     Matrix.instHMulOfFintypeOfMulOfAddCommMonoid.hMul (originalSiteHeisenbergMatrix U k p s)
         (Matrix.rightKroneckerEmbed A) =
       Matrix.instHMulOfFintypeOfMulOfAddCommMonoid.hMul
@@ -347,16 +337,15 @@ Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem originalSiteHeisenbergMatrix_conjugation {d D ℓ r : ℕ}
     {U : MPOTensor d D} (hU : IsMPU U) (k p s : ℕ)
     (hN : 1 < p + (3 * (2 * k) + s))
-    {u : Matrix (Fin ℓ × Fin r) (HalfPair (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (HalfPair (Kraus.blockPhysDim d k)) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData (blockTwo (blockTensor U k)) u v)
-    (A : Matrix (HalfPair (Kraus.blockPhysDim d k))
-      (HalfPair (Kraus.blockPhysDim d k)) ℂ) :
+    {u : Matrix (Fin ℓ × Fin r) (HalfPair (Fin k → Fin d)) ℂ}
+    {v : Matrix (HalfPair (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
+    (A : Matrix (HalfPair (Fin k → Fin d)) (HalfPair (Fin k → Fin d)) ℂ) :
     Matrix.instHMulOfFintypeOfMulOfAddCommMonoid.hMul
         (Matrix.instHMulOfFintypeOfMulOfAddCommMonoid.hMul (originalSiteHeisenbergMatrix U k p s)
           (Matrix.rightKroneckerEmbed A)) (originalSiteHeisenbergMatrix U k p s)ᴴ =
       Matrix.rightKroneckerEmbed
-        (m := OriginalExterior d p s (HalfPair (Kraus.blockPhysDim d k)))
+        (m := OriginalExterior d p s (HalfPair (Fin k → Fin d)))
         (twoLinkOutputObservable u v A) := by
   rw [originalSiteHeisenbergMatrix_intertwiner U k p s S A, Matrix.mul_assoc,
     (originalSiteHeisenbergMatrix_isUnitaryBetween hU k p s hN).2, Matrix.mul_one]
@@ -383,8 +372,7 @@ noncomputable def bufferedWindowMatrix (d n p s : ℕ)
     (bufferedWindowConfigEquiv d n p s) (Matrix.rightKroneckerEmbed A)
 
 private theorem originalWindowConfigEquiv_buffer {d k p s : ℕ} {E C : Type*}
-    (head : (E × C) ≃ (Fin 3 →
-      Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k)))
+    (head : (E × C) ≃ (Fin 3 → Fin 2 → Fin k → Fin d))
     (z : OriginalExterior d p s E × C) :
     originalWindowConfigEquiv d k p s head z =
       bufferedWindowConfigEquiv d (3 * (2 * k)) p s
@@ -392,8 +380,7 @@ private theorem originalWindowConfigEquiv_buffer {d k p s : ℕ} {E C : Type*}
 
 private theorem originalWindowMatrix_eq_buffer {d k p s : ℕ} {E C : Type*}
     [Fintype E] [DecidableEq E] [Fintype C] [DecidableEq C]
-    (head : (E × C) ≃ (Fin 3 →
-      Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k)))
+    (head : (E × C) ≃ (Fin 3 → Fin 2 → Fin k → Fin d))
     (A : Matrix C C ℂ) :
     Matrix.reindex (originalWindowConfigEquiv d k p s head)
       (originalWindowConfigEquiv d k p s head) (Matrix.rightKroneckerEmbed A) =
@@ -418,18 +405,16 @@ private theorem originalWindowMatrix_eq_buffer {d k p s : ℕ} {E C : Type*}
 its central two-block input index from the two exterior block indices.
 Source: arXiv:1703.09188, StandardForm, lines 603--622. -/
 noncomputable def originalSiteHeisenbergInputWindowEquiv (d k : ℕ) :
-    ((Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k) ×
-      Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k)) ×
-        HalfPair (Kraus.blockPhysDim d k)) ≃ (Fin (3 * (2 * k)) → Fin d) :=
-  (windowInputHeadEquiv (Kraus.blockPhysDim d k)).trans (originalWindowMiddleEquiv d k)
+    (((Fin 2 → Fin k → Fin d) × (Fin 2 → Fin k → Fin d)) ×
+        HalfPair (Fin k → Fin d)) ≃ (Fin (3 * (2 * k)) → Fin d) :=
+  (windowInputHeadEquiv (Fin k → Fin d)).trans (originalWindowMiddleEquiv d k)
 
 /-- The input matrix on the fixed six-block window. Its central two
 half-blocks carry the supplied observable and the other four half-blocks
 carry identities. Source: arXiv:1703.09188, StandardForm and finite
 conjugation, lines 603--622 and 2300--2306. -/
 noncomputable def originalSiteHeisenbergInputWindow (d k : ℕ)
-    (A : Matrix (HalfPair (Kraus.blockPhysDim d k))
-      (HalfPair (Kraus.blockPhysDim d k)) ℂ) :
+    (A : Matrix (HalfPair (Fin k → Fin d)) (HalfPair (Fin k → Fin d)) ℂ) :
     Matrix (Fin (3 * (2 * k)) → Fin d) (Fin (3 * (2 * k)) → Fin d) ℂ :=
   Matrix.reindex
     (originalSiteHeisenbergInputWindowEquiv d k)
@@ -439,9 +424,8 @@ noncomputable def originalSiteHeisenbergInputWindow (d k : ℕ)
 blocks and the four consecutive output half blocks. Source: CPSV17,
 StandardForm and eq:appendix-1, lines 603–622 and 2300–2306. -/
 noncomputable def originalSiteHeisenbergOutputWindowEquiv (d k : ℕ) :
-    (HalfPair (Kraus.blockPhysDim d k) ×
-      FourHalves (Kraus.blockPhysDim d k)) ≃ (Fin (3 * (2 * k)) → Fin d) :=
-  (windowOutputHeadEquiv (Kraus.blockPhysDim d k)).trans (originalWindowMiddleEquiv d k)
+    (HalfPair (Fin k → Fin d) × FourHalves (Fin k → Fin d)) ≃ (Fin (3 * (2 * k)) → Fin d) :=
+  (windowOutputHeadEquiv (Fin k → Fin d)).trans (originalWindowMiddleEquiv d k)
 
 /-- The fixed six-block output matrix of the actual local action. Keeping
 the two exterior half-blocks here makes adjoining original residual words
@@ -449,10 +433,9 @@ canonical without imposing divisibility on their lengths.
 Source: arXiv:1703.09188, StandardForm and finite conjugation,
 lines 603--622 and 2300--2306. -/
 noncomputable def originalSiteHeisenbergOutputWindow {d ℓ r : ℕ} (k : ℕ)
-    (u : Matrix (Fin ℓ × Fin r) (HalfPair (Kraus.blockPhysDim d k)) ℂ)
-    (v : Matrix (HalfPair (Kraus.blockPhysDim d k)) (Fin r × Fin ℓ) ℂ)
-    (A : Matrix (HalfPair (Kraus.blockPhysDim d k))
-      (HalfPair (Kraus.blockPhysDim d k)) ℂ) :
+    (u : Matrix (Fin ℓ × Fin r) (HalfPair (Fin k → Fin d)) ℂ)
+    (v : Matrix (HalfPair (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ)
+    (A : Matrix (HalfPair (Fin k → Fin d)) (HalfPair (Fin k → Fin d)) ℂ) :
     Matrix (Fin (3 * (2 * k)) → Fin d) (Fin (3 * (2 * k)) → Fin d) ℂ :=
   Matrix.reindex
     (originalSiteHeisenbergOutputWindowEquiv d k)
@@ -466,11 +449,10 @@ matrix is chosen. Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem mpo_bufferedWindow_conjugation {d D ℓ r : ℕ}
     {U : MPOTensor d D} (hU : IsMPU U) (k p s : ℕ)
     (hN : 1 < p + (3 * (2 * k) + s))
-    {u : Matrix (Fin ℓ × Fin r) (HalfPair (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (HalfPair (Kraus.blockPhysDim d k)) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData (blockTwo (blockTensor U k)) u v)
-    (A : Matrix (HalfPair (Kraus.blockPhysDim d k))
-      (HalfPair (Kraus.blockPhysDim d k)) ℂ) :
+    {u : Matrix (Fin ℓ × Fin r) (HalfPair (Fin k → Fin d)) ℂ}
+    {v : Matrix (HalfPair (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
+    (A : Matrix (HalfPair (Fin k → Fin d)) (HalfPair (Fin k → Fin d)) ℂ) :
     mpo U (p + (3 * (2 * k) + s)) *
         bufferedWindowMatrix d (3 * (2 * k)) p s
           (originalSiteHeisenbergInputWindow d k A) *
@@ -501,24 +483,22 @@ theorem mpo_bufferedWindow_conjugation {d D ℓ r : ℕ}
 input algebra. Source: arXiv:1703.09188, StandardForm and physical blocking,
 lines 603--622. -/
 noncomputable def originalSiteHeisenbergCentreEquiv (d k : ℕ) :
-    HalfPair (Kraus.blockPhysDim d k) ≃ (Fin (2 * k) → Fin d) :=
-  finProdFinEquiv.trans ((twoSiteDirectBlockEquiv d k).symm.trans
-    (Kraus.decodeBlockEquiv d (2 * k)))
+    HalfPair (Fin k → Fin d) ≃ (Fin (2 * k) → Fin d) :=
+  (finTwoArrowEquiv (Fin k → Fin d)).symm.trans (twoSiteDirectBlockEquiv (Fin d) k).symm
 
 private theorem originalWindowMiddleEquiv_block (d k : ℕ)
-    (w : Fin 3 → Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k))
+    (w : Fin 3 → Fin 2 → Fin k → Fin d)
     (i : Fin 3) (j : Fin (2 * k)) :
     originalWindowMiddleEquiv d k w (finProdFinEquiv (i, j)) =
-      Kraus.decodeBlock d (2 * k) ((twoSiteDirectBlockEquiv d k).symm (w i)) j := by
-  simp [originalWindowMiddleEquiv, Kraus.blockedConfigEquiv,
-    Equiv.arrowCongr, Kraus.blockConfigEquiv_apply, Function.comp_apply]
+      (twoSiteDirectBlockEquiv (Fin d) k).symm (w i) j := by
+  simp [originalWindowMiddleEquiv, Equiv.arrowCongr, Kraus.blockConfigEquiv_apply,
+    Function.comp_apply]
 
 /-- The numbered middle interval reads exactly the complete central input
 configuration; arXiv:1703.09188, StandardForm, lines 603--622. -/
 theorem originalSiteHeisenbergInputWindowEquiv_middle (d k : ℕ)
-    (e : Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k) ×
-      Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k))
-    (c : HalfPair (Kraus.blockPhysDim d k)) :
+    (e : (Fin 2 → Fin k → Fin d) × (Fin 2 → Fin k → Fin d))
+    (c : HalfPair (Fin k → Fin d)) :
     (fun i : Fin (2 * k) ↦
       (originalSiteHeisenbergInputWindowEquiv d k) (e, c)
           ⟨2 * k + i.val, by omega⟩) = originalSiteHeisenbergCentreEquiv d k c := by
@@ -535,17 +515,15 @@ theorem originalSiteHeisenbergInputWindowEquiv_middle (d k : ℕ)
 of the two exterior block coordinates; arXiv:1703.09188, finite local
 inclusions in lines 2292--2295. -/
 theorem originalSiteHeisenbergInputWindowEquiv_outside_eq_iff (d k : ℕ)
-    (e e' : Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k) ×
-      Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k))
-    (c c' : HalfPair (Kraus.blockPhysDim d k)) :
+    (e e' : (Fin 2 → Fin k → Fin d) × (Fin 2 → Fin k → Fin d))
+    (c c' : HalfPair (Fin k → Fin d)) :
     (∀ i : Fin (3 * (2 * k)), ¬ (2 * k ≤ i.val ∧ i.val < 2 * k + 2 * k) →
       (originalSiteHeisenbergInputWindowEquiv d k) (e, c) i =
       (originalSiteHeisenbergInputWindowEquiv d k) (e', c') i) ↔ e = e' := by
   constructor
   · intro h
     apply Prod.ext
-    · apply (twoSiteDirectBlockEquiv d k).symm.injective
-      apply (Kraus.decodeBlockEquiv d (2 * k)).injective
+    · apply (twoSiteDirectBlockEquiv (Fin d) k).symm.injective
       funext j
       have hj := h (finProdFinEquiv ((0 : Fin 3), j)) (by
         change ¬ (2 * k ≤ j.val + (2 * k) * 0 ∧
@@ -553,8 +531,7 @@ theorem originalSiteHeisenbergInputWindowEquiv_outside_eq_iff (d k : ℕ)
         omega)
       simpa [originalSiteHeisenbergInputWindowEquiv,
         originalWindowMiddleEquiv_block, windowInputHeadEquiv] using hj
-    · apply (twoSiteDirectBlockEquiv d k).symm.injective
-      apply (Kraus.decodeBlockEquiv d (2 * k)).injective
+    · apply (twoSiteDirectBlockEquiv (Fin d) k).symm.injective
       funext j
       have hj := h (finProdFinEquiv ((2 : Fin 3), j)) (by
         change ¬ (2 * k ≤ j.val + (2 * k) * 2 ∧
@@ -580,28 +557,22 @@ theorem originalSiteHeisenbergInputWindowEquiv_outside_eq_iff (d k : ℕ)
 /-- The original central input decoder is the ordinary two-block
 configuration concatenation. Source: CPSV17, StandardForm and physical
 blocking, lines 603–622. -/
-theorem originalSiteHeisenbergCentreEquiv_eq_blockedConfigEquiv (d k : ℕ)
-    (c : HalfPair (Kraus.blockPhysDim d k)) :
+theorem originalSiteHeisenbergCentreEquiv_eq_blockConfigEquiv (d k : ℕ)
+    (c : HalfPair (Fin k → Fin d)) :
     originalSiteHeisenbergCentreEquiv d k c =
-      Kraus.blockedConfigEquiv d 2 k ![c.1, c.2] := by
-  apply List.ofFn_injective
-  change Kraus.wordOfBlock d (2 * k)
-    ((twoSiteDirectBlockEquiv d k).symm (finProdFinEquiv c)) = _
-  rw [wordOfBlock_twoSiteDirectBlockEquiv_symm, Kraus.ofFn_blockedConfigEquiv]
-  simp [Kraus.flattenBlockedWord, List.ofFn_succ]
+      Kraus.blockConfigEquiv (Fin d) 2 k ![c.1, c.2] := rfl
 
 private theorem originalSiteHeisenbergCentreEquiv_block (d k : ℕ)
-    (c : HalfPair (Kraus.blockPhysDim d k)) (b : Fin 2) (j : Fin k) :
+    (c : HalfPair (Fin k → Fin d)) (b : Fin 2) (j : Fin k) :
     originalSiteHeisenbergCentreEquiv d k c (finProdFinEquiv (b, j)) =
-      Kraus.decodeBlock d k (![c.1, c.2] b) j := by
-  rw [originalSiteHeisenbergCentreEquiv_eq_blockedConfigEquiv]
-  simp [Kraus.blockedConfigEquiv, Equiv.arrowCongr, Kraus.blockConfigEquiv_apply,
-    Function.comp_apply]
+      (![c.1, c.2] b) j := by
+  rw [originalSiteHeisenbergCentreEquiv_eq_blockConfigEquiv]
+  simp [Kraus.blockConfigEquiv_apply]
 
 /-- Four consecutive output half-block indices in their actual word order.
 Source: CPSV17, StandardForm and Appendix index comparison,
 lines 603–622 and 2313–2334. -/
-def originalSiteHeisenbergOutputBlockEquiv (b : ℕ) : FourHalves b ≃ (Fin 4 → Fin b) where
+def originalSiteHeisenbergOutputBlockEquiv (α : Type*) : FourHalves α ≃ (Fin 4 → α) where
   toFun c := ![c.1.1, c.1.2, c.2.1, c.2.2]
   invFun f := ((f 0, f 1), (f 2, f 3))
   left_inv _ := rfl
@@ -610,18 +581,17 @@ def originalSiteHeisenbergOutputBlockEquiv (b : ℕ) : FourHalves b ≃ (Fin 4 �
 /-- Original coordinates on the four consecutive output half blocks.
 Source: CPSV17, StandardForm, lines 603–622. -/
 noncomputable def originalSiteHeisenbergOutputCentreEquiv (d k : ℕ) :
-    FourHalves (Kraus.blockPhysDim d k) ≃ (Fin (4 * k) → Fin d) :=
-  (originalSiteHeisenbergOutputBlockEquiv (Kraus.blockPhysDim d k)).trans
-    (Kraus.blockedConfigEquiv d 4 k)
+    FourHalves (Fin k → Fin d) ≃ (Fin (4 * k) → Fin d) :=
+  (originalSiteHeisenbergOutputBlockEquiv (Fin k → Fin d)).trans
+    (Kraus.blockConfigEquiv (Fin d) 4 k)
 
 private theorem originalSiteHeisenbergOutputWindowEquiv_half (d k : ℕ)
-    (e : HalfPair (Kraus.blockPhysDim d k))
-    (c : FourHalves (Kraus.blockPhysDim d k))
+    (e : HalfPair (Fin k → Fin d))
+    (c : FourHalves (Fin k → Fin d))
     (b : Fin 3) (t : Fin 2) (j : Fin k) :
     originalSiteHeisenbergOutputWindowEquiv d k (e, c)
         (finProdFinEquiv (b, finProdFinEquiv (t, j))) =
-      Kraus.decodeBlock d k
-        (![![(e.1), c.1.1], ![c.1.2, c.2.1], ![c.2.2, (e.2)]] b t) j := by
+      (![![(e.1), c.1.1], ![c.1.2, c.2.1], ![c.2.2, (e.2)]] b t) j := by
   rw [originalSiteHeisenbergOutputWindowEquiv, Equiv.trans_apply,
     originalWindowMiddleEquiv_block]
   fin_cases b
@@ -633,8 +603,8 @@ private theorem originalSiteHeisenbergOutputWindowEquiv_half (d k : ℕ)
 output reads precisely its four output coordinates.
 Source: CPSV17, StandardForm and eq:appendix-1, lines 603–622 and 2300–2306. -/
 theorem originalSiteHeisenbergOutputWindowEquiv_middle (d k : ℕ)
-    (e : HalfPair (Kraus.blockPhysDim d k))
-    (c : FourHalves (Kraus.blockPhysDim d k)) :
+    (e : HalfPair (Fin k → Fin d))
+    (c : FourHalves (Fin k → Fin d)) :
     (fun i : Fin (4 * k) ↦ originalSiteHeisenbergOutputWindowEquiv d k (e, c)
       ⟨k + i.val, by omega⟩) = originalSiteHeisenbergOutputCentreEquiv d k c := by
   funext i
@@ -644,17 +614,15 @@ theorem originalSiteHeisenbergOutputWindowEquiv_middle (d k : ℕ)
         (finProdFinEquiv (b, finProdFinEquiv (s, j))).val) :
       originalSiteHeisenbergOutputWindowEquiv d k (e, c)
         ⟨k + (finProdFinEquiv (t, j)).val, by omega⟩ =
-      Kraus.decodeBlock d k
-        (![![e.1, c.1.1], ![c.1.2, c.2.1], ![c.2.2, e.2]] b s) j := by
+      (![![e.1, c.1.1], ![c.1.2, c.2.1], ![c.2.2, e.2]] b s) j := by
     have hidx : (⟨k + (finProdFinEquiv (t, j)).val, by omega⟩ : Fin (3 * (2 * k))) =
         finProdFinEquiv (b, finProdFinEquiv (s, j)) := Fin.ext hi
     rw [hidx, originalSiteHeisenbergOutputWindowEquiv_half]
   have hcentre : originalSiteHeisenbergOutputCentreEquiv d k c (finProdFinEquiv (t, j)) =
-      Kraus.decodeBlock d k (![c.1.1, c.1.2, c.2.1, c.2.2] t) j := by
-    change Kraus.blockedConfigEquiv d 4 k ![c.1.1, c.1.2, c.2.1, c.2.2]
+      (![c.1.1, c.1.2, c.2.1, c.2.2] t) j := by
+    change Kraus.blockConfigEquiv (Fin d) 4 k ![c.1.1, c.1.2, c.2.1, c.2.2]
       (finProdFinEquiv (t, j)) = _
-    simp [Kraus.blockedConfigEquiv, Equiv.arrowCongr, Kraus.blockConfigEquiv_apply,
-    Function.comp_apply]
+    simp [Kraus.blockConfigEquiv_apply]
   rw [hcentre]
   fin_cases t
   · exact hread 0 1 (by change k + (j.val + k * 0) = j.val + k * 1 + (2 * k) * 0; omega)
@@ -666,28 +634,24 @@ theorem originalSiteHeisenbergOutputWindowEquiv_middle (d k : ℕ)
 equality of the two exterior half-block coordinates. Source: CPSV17,
 identity-tensor inclusions and eq:appendix-1, lines 2292–2306. -/
 theorem originalSiteHeisenbergOutputWindowEquiv_outside_eq_iff (d k : ℕ)
-    (e e' : HalfPair (Kraus.blockPhysDim d k))
-    (c c' : FourHalves (Kraus.blockPhysDim d k)) :
+    (e e' : HalfPair (Fin k → Fin d))
+    (c c' : FourHalves (Fin k → Fin d)) :
     (∀ i : Fin (3 * (2 * k)), ¬ (k ≤ i.val ∧ i.val < k + 4 * k) →
       originalSiteHeisenbergOutputWindowEquiv d k (e, c) i =
         originalSiteHeisenbergOutputWindowEquiv d k (e', c') i) ↔ e = e' := by
   constructor
   · intro h
     apply Prod.ext
-    · apply (Kraus.decodeBlockEquiv d k).injective
-      funext j
+    · funext j
       have hj := h (finProdFinEquiv ((0 : Fin 3), finProdFinEquiv ((0 : Fin 2), j)))
         (by change ¬ (k ≤ j.val + k * 0 + (2 * k) * 0 ∧
           j.val + k * 0 + (2 * k) * 0 < k + 4 * k); omega)
-      simpa [originalSiteHeisenbergOutputWindowEquiv_half, Kraus.decodeBlockEquiv_apply]
-        using hj
-    · apply (Kraus.decodeBlockEquiv d k).injective
-      funext j
+      simpa [originalSiteHeisenbergOutputWindowEquiv_half] using hj
+    · funext j
       have hj := h (finProdFinEquiv ((2 : Fin 3), finProdFinEquiv ((1 : Fin 2), j)))
         (by change ¬ (k ≤ j.val + k * 1 + (2 * k) * 2 ∧
           j.val + k * 1 + (2 * k) * 2 < k + 4 * k); omega)
-      simpa [originalSiteHeisenbergOutputWindowEquiv_half, Kraus.decodeBlockEquiv_apply]
-        using hj
+      simpa [originalSiteHeisenbergOutputWindowEquiv_half] using hj
   · intro h
     subst e'
     intro i hi

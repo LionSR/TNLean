@@ -187,9 +187,11 @@ theorem IsMPUCanonicalFormII.sourceFactors_pleasantProperties
       sourceWR_isUnitaryBetween := hR
       Y₁_physical_contraction := hU.sourceY₁_physical_contraction hsimple
       Y₂_physical_contraction := hU.sourceY₂_physical_contraction hsimple
-      Y₁_mul_conjTranspose := hU.sourceY₁_mul_conjTranspose hsimple hadjoint
-      Y₂_weighted_mul_conjTranspose :=
-        hU.sourceY₂_weighted_mul_conjTranspose hsimple hadjoint
+      Y₁_mul_conjTranspose := by
+        simpa only [Fintype.card_fin] using hU.sourceY₁_mul_conjTranspose hsimple hadjoint
+      Y₂_weighted_mul_conjTranspose := by
+        simpa only [Fintype.card_fin] using
+          hU.sourceY₂_weighted_mul_conjTranspose hsimple hadjoint
       X₁_physical_contraction := hU.sourceX₁_physical_contraction hsimple hadjoint
       X₂_physical_contraction := hU.sourceX₂_physical_contraction hsimple hadjoint }
 

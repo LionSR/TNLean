@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormOpenWord
 
 /-!
@@ -26,31 +26,34 @@ conjugations.
 
 namespace MPOTensor
 
+variable {α : Type*} [Fintype α] [DecidableEq α]
+
+omit [Fintype α] [DecidableEq α] in
 /-- The original-site MPO entry is a trace of its residual prefix and suffix
-products with a middle word of two-site blocks of `blockTensor U k`. The
+products with a middle word of two-site blocks of `U.blockOp k`. The
 physical labels of the complete blocks are relabeled by the explicit
 equivalence `twoSiteDirectBlockEquiv`; neither residual word is discarded.
 
 Source context: arXiv:1703.09188, lines 603--622 and 2300--2306, and
 arXiv:1606.00608, Appendix C.4, lines 1952--2017. -/
 theorem mpo_apply_prefix_twoSiteBlock_suffix
-    {d D : ℕ} (U : MPOTensor d D) (k p m s : ℕ)
-    (i₀ j₀ : Fin p → Fin d)
-    (i₁ j₁ : Fin m → Fin (Kraus.blockPhysDim d (2 * k)))
-    (i₂ j₂ : Fin s → Fin d) :
+    {D : ℕ} (U : MPTensor (α × α) (Fin D)) (k p m s : ℕ)
+    (i₀ j₀ : Fin p → α)
+    (i₁ j₁ : Fin m → Fin (2 * k) → α)
+    (i₂ j₂ : Fin s → α) :
     mpo U (p + (m * (2 * k) + s))
         (Fin.append i₀
-          (Fin.append (Kraus.blockedConfigEquiv d m (2 * k) i₁) i₂))
+          (Fin.append (Kraus.blockConfigEquiv α m (2 * k) i₁) i₂))
         (Fin.append j₀
-          (Fin.append (Kraus.blockedConfigEquiv d m (2 * k) j₁) j₂)) =
+          (Fin.append (Kraus.blockConfigEquiv α m (2 * k) j₁) j₂)) =
       Matrix.trace
         (evalWord U (List.ofFn i₀) (List.ofFn j₀) *
-          evalWord (blockTwo (blockTensor U k))
-            ((List.ofFn i₁).map (twoSiteDirectBlockEquiv d k))
-            ((List.ofFn j₁).map (twoSiteDirectBlockEquiv d k)) *
+          evalWord ((U.blockOp k).blockOp 2)
+            ((List.ofFn i₁).map (twoSiteDirectBlockEquiv α k))
+            ((List.ofFn j₁).map (twoSiteDirectBlockEquiv α k)) *
           evalWord U (List.ofFn i₂) (List.ofFn j₂)) := by
-  rw [mpo_apply_prefix_blockTensor_suffix U (2 * k) p m s i₀ j₀ i₁ j₁ i₂ j₂]
-  rw [← reindexPhysical_blockTwo_blockTensor_two_mul U k]
+  rw [mpo_apply_prefix_blockOp_suffix U (2 * k) p m s i₀ j₀ i₁ j₁ i₂ j₂]
+  rw [← reindexPhysical_blockOp_two_blockOp_two_mul U k]
   rw [evalWord_reindexPhysical]
 
 /-- Original-site prefix and suffix products may be used as the virtual end
@@ -61,19 +64,14 @@ Source context: arXiv:1703.09188, equations `uuvv` and `StandardForm`, lines
 532--543 and 603--622; residual sites as in arXiv:1606.00608, Appendix C.4,
 lines 1952--2017. -/
 theorem twoSite_threeBlock_originalSite_residual_intertwiner
-    {d D ℓ r : ℕ} (U : MPOTensor d D) (k : ℕ)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData (blockTwo (blockTensor U k)) u v)
-    (preI preJ sufI sufJ : List (Fin d))
-    (eL eR : Fin (Kraus.blockPhysDim d k))
-    (j₀ j₂ : Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k))
-    (A : Matrix
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ) :
+    {D ℓ r : ℕ} (U : MPTensor (α × α) (Fin D)) (k : ℕ)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → α) × (Fin k → α)) ℂ}
+    {v : Matrix ((Fin k → α) × (Fin k → α)) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
+    (preI preJ sufI sufJ : List α)
+    (eL eR : Fin k → α)
+    (j₀ j₂ : Fin 2 → Fin k → α)
+    (A : Matrix ((Fin k → α) × (Fin k → α)) ((Fin k → α) × (Fin k → α)) ℂ) :
     twoSiteThreeBlockTrace S
         (evalWord U preI preJ) (evalWord U sufI sufJ) eL eR j₀ j₂ * A =
       twoLinkOutputObservable u v A *
@@ -90,44 +88,42 @@ independent of any canonical-form or MPU hypothesis on `U`.
 Source context: arXiv:1703.09188, lines 603--622 and 2300--2306;
 arXiv:1606.00608, Appendix C.4, lines 1952--2017. -/
 theorem originalSite_threeBlock_window_entry
-    {d D ℓ r : ℕ} (U : MPOTensor d D) (k p s : ℕ)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData (blockTwo (blockTensor U k)) u v)
-    (preI preJ : Fin p → Fin d) (sufI sufJ : Fin s → Fin d)
-    (midI midJ : Fin 3 → Fin (Kraus.blockPhysDim d (2 * k)))
-    (eL eR : Fin (Kraus.blockPhysDim d k))
-    (j₀ j₂ : Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k))
-    (x : (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ×
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)))
-    (j : Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-    (hI : (fun t => twoSiteDirectBlockEquiv d k (midI t)) =
-      ![finProdFinEquiv (eL, x.1.1), finProdFinEquiv (x.1.2, x.2.1),
-        finProdFinEquiv (x.2.2, eR)])
-    (hJ : (fun t => twoSiteDirectBlockEquiv d k (midJ t)) =
-      ![j₀, finProdFinEquiv j, j₂]) :
+    {D ℓ r : ℕ} (U : MPTensor (α × α) (Fin D)) (k p s : ℕ)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → α) × (Fin k → α)) ℂ}
+    {v : Matrix ((Fin k → α) × (Fin k → α)) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
+    (preI preJ : Fin p → α) (sufI sufJ : Fin s → α)
+    (midI midJ : Fin 3 → Fin (2 * k) → α)
+    (eL eR : Fin k → α)
+    (j₀ j₂ : Fin 2 → Fin k → α)
+    (x : ((Fin k → α) × (Fin k → α)) × ((Fin k → α) × (Fin k → α)))
+    (j : (Fin k → α) × (Fin k → α))
+    (hI : (fun t => twoSiteDirectBlockEquiv α k (midI t)) =
+      ![(finTwoArrowEquiv (Fin k → α)).symm (eL, x.1.1),
+        (finTwoArrowEquiv (Fin k → α)).symm (x.1.2, x.2.1),
+        (finTwoArrowEquiv (Fin k → α)).symm (x.2.2, eR)])
+    (hJ : (fun t => twoSiteDirectBlockEquiv α k (midJ t)) =
+      ![j₀, (finTwoArrowEquiv (Fin k → α)).symm j, j₂]) :
     mpo U (p + (3 * (2 * k) + s))
         (Fin.append preI (Fin.append
-          (Kraus.blockedConfigEquiv d 3 (2 * k) midI) sufI))
+          (Kraus.blockConfigEquiv α 3 (2 * k) midI) sufI))
         (Fin.append preJ (Fin.append
-          (Kraus.blockedConfigEquiv d 3 (2 * k) midJ) sufJ)) =
+          (Kraus.blockConfigEquiv α 3 (2 * k) midJ) sufJ)) =
       twoSiteThreeBlockTrace S
         (evalWord U (List.ofFn preI) (List.ofFn preJ))
         (evalWord U (List.ofFn sufI) (List.ofFn sufJ))
         eL eR j₀ j₂ x j := by
   rw [mpo_apply_prefix_twoSiteBlock_suffix U k p 3 s
     preI preJ midI midJ sufI sufJ]
-  have hmI : (List.ofFn midI).map (twoSiteDirectBlockEquiv d k) =
-      [finProdFinEquiv (eL, x.1.1), finProdFinEquiv (x.1.2, x.2.1),
-        finProdFinEquiv (x.2.2, eR)] := by
+  have hmI : (List.ofFn midI).map (twoSiteDirectBlockEquiv α k) =
+      [(finTwoArrowEquiv (Fin k → α)).symm (eL, x.1.1),
+        (finTwoArrowEquiv (Fin k → α)).symm (x.1.2, x.2.1),
+        (finTwoArrowEquiv (Fin k → α)).symm (x.2.2, eR)] := by
     rw [← List.ofFn_comp']
     rw [hI]
     rfl
-  have hmJ : (List.ofFn midJ).map (twoSiteDirectBlockEquiv d k) =
-      [j₀, finProdFinEquiv j, j₂] := by
+  have hmJ : (List.ofFn midJ).map (twoSiteDirectBlockEquiv α k) =
+      [j₀, (finTwoArrowEquiv (Fin k → α)).symm j, j₂] := by
     rw [← List.ofFn_comp']
     rw [hJ]
     rfl
@@ -142,69 +138,64 @@ boundary product remain inside the virtual trace.
 Source context: arXiv:1703.09188, lines 603--622 and 2300--2306;
 arXiv:1606.00608, Appendix C.4, lines 1952--2017. -/
 theorem originalSite_threeBlock_window_with_buffers_entry
-    {d D ℓ r : ℕ} (U : MPOTensor d D) (k p m s : ℕ)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData (blockTwo (blockTensor U k)) u v)
-    (resPreI resPreJ : Fin p → Fin d) (resSufI resSufJ : Fin s → Fin d)
-    (midI midJ : Fin m → Fin (Kraus.blockPhysDim d (2 * k)))
-    (preI preJ sufI sufJ : List
-      (Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k)))
+    {D ℓ r : ℕ} (U : MPTensor (α × α) (Fin D)) (k p m s : ℕ)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → α) × (Fin k → α)) ℂ}
+    {v : Matrix ((Fin k → α) × (Fin k → α)) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
+    (resPreI resPreJ : Fin p → α) (resSufI resSufJ : Fin s → α)
+    (midI midJ : Fin m → Fin (2 * k) → α)
+    (preI preJ sufI sufJ : List (Fin 2 → Fin k → α))
     (hpre : preI.length = preJ.length)
-    (eL eR : Fin (Kraus.blockPhysDim d k))
-    (j₀ j₂ : Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k))
-    (x : (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ×
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)))
-    (j : Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-    (hI : (List.ofFn midI).map (twoSiteDirectBlockEquiv d k) =
-      preI ++ ([finProdFinEquiv (eL, x.1.1), finProdFinEquiv (x.1.2, x.2.1),
-        finProdFinEquiv (x.2.2, eR)] ++ sufI))
-    (hJ : (List.ofFn midJ).map (twoSiteDirectBlockEquiv d k) =
-      preJ ++ ([j₀, finProdFinEquiv j, j₂] ++ sufJ)) :
+    (eL eR : Fin k → α)
+    (j₀ j₂ : Fin 2 → Fin k → α)
+    (x : ((Fin k → α) × (Fin k → α)) × ((Fin k → α) × (Fin k → α)))
+    (j : (Fin k → α) × (Fin k → α))
+    (hI : (List.ofFn midI).map (twoSiteDirectBlockEquiv α k) =
+      preI ++ ([(finTwoArrowEquiv (Fin k → α)).symm (eL, x.1.1),
+        (finTwoArrowEquiv (Fin k → α)).symm (x.1.2, x.2.1),
+        (finTwoArrowEquiv (Fin k → α)).symm (x.2.2, eR)] ++ sufI))
+    (hJ : (List.ofFn midJ).map (twoSiteDirectBlockEquiv α k) =
+      preJ ++ ([j₀, (finTwoArrowEquiv (Fin k → α)).symm j, j₂] ++ sufJ)) :
     mpo U (p + (m * (2 * k) + s))
         (Fin.append resPreI (Fin.append
-          (Kraus.blockedConfigEquiv d m (2 * k) midI) resSufI))
+          (Kraus.blockConfigEquiv α m (2 * k) midI) resSufI))
         (Fin.append resPreJ (Fin.append
-          (Kraus.blockedConfigEquiv d m (2 * k) midJ) resSufJ)) =
+          (Kraus.blockConfigEquiv α m (2 * k) midJ) resSufJ)) =
       twoSiteThreeBlockTrace S
         (evalWord U (List.ofFn resPreI) (List.ofFn resPreJ) *
-          evalWord (blockTwo (blockTensor U k)) preI preJ)
-        (evalWord (blockTwo (blockTensor U k)) sufI sufJ *
+          evalWord ((U.blockOp k).blockOp 2) preI preJ)
+        (evalWord ((U.blockOp k).blockOp 2) sufI sufJ *
           evalWord U (List.ofFn resSufI) (List.ofFn resSufJ))
         eL eR j₀ j₂ x j := by
   rw [mpo_apply_prefix_twoSiteBlock_suffix U k p m s
     resPreI resPreJ midI midJ resSufI resSufJ]
   rw [hI, hJ]
-  rw [evalWord_append (blockTwo (blockTensor U k)) preI preJ _ _ hpre]
-  rw [evalWord_append (blockTwo (blockTensor U k))
-    [finProdFinEquiv (eL, x.1.1), finProdFinEquiv (x.1.2, x.2.1),
-      finProdFinEquiv (x.2.2, eR)]
-    [j₀, finProdFinEquiv j, j₂] sufI sufJ (by simp)]
+  rw [evalWord_append ((U.blockOp k).blockOp 2) preI preJ _ _ hpre]
+  rw [evalWord_append ((U.blockOp k).blockOp 2)
+    [(finTwoArrowEquiv (Fin k → α)).symm (eL, x.1.1),
+      (finTwoArrowEquiv (Fin k → α)).symm (x.1.2, x.2.1),
+      (finTwoArrowEquiv (Fin k → α)).symm (x.2.2, eR)]
+    [j₀, (finTwoArrowEquiv (Fin k → α)).symm j, j₂] sufI sufJ (by simp)]
   simp only [twoSiteThreeBlockTrace, Matrix.mul_assoc]
 
 /-- The matrix of original-chain coefficients obtained by varying the two
 neighboring output pairs and the intervening input pair, with all other
 original and blocked labels fixed. -/
 noncomputable def originalSiteThreeBlockWindow
-    {d D : ℕ} (U : MPOTensor d D) (k p m s : ℕ)
-    (resPreI resPreJ : Fin p → Fin d) (resSufI resSufJ : Fin s → Fin d)
-    (midI : ((Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ×
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))) →
-      Fin m → Fin (Kraus.blockPhysDim d (2 * k)))
-    (midJ : (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) →
-      Fin m → Fin (Kraus.blockPhysDim d (2 * k))) :
+    {D : ℕ} (U : MPTensor (α × α) (Fin D)) (k p m s : ℕ)
+    (resPreI resPreJ : Fin p → α) (resSufI resSufJ : Fin s → α)
+    (midI : (((Fin k → α) × (Fin k → α)) × ((Fin k → α) × (Fin k → α))) →
+      Fin m → Fin (2 * k) → α)
+    (midJ : ((Fin k → α) × (Fin k → α)) →
+      Fin m → Fin (2 * k) → α) :
     Matrix
-      ((Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ×
-        (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)))
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ :=
+      (((Fin k → α) × (Fin k → α)) × ((Fin k → α) × (Fin k → α)))
+      ((Fin k → α) × (Fin k → α)) ℂ :=
   fun x j => mpo U (p + (m * (2 * k) + s))
     (Fin.append resPreI (Fin.append
-      (Kraus.blockedConfigEquiv d m (2 * k) (midI x)) resSufI))
+      (Kraus.blockConfigEquiv α m (2 * k) (midI x)) resSufI))
     (Fin.append resPreJ (Fin.append
-      (Kraus.blockedConfigEquiv d m (2 * k) (midJ j)) resSufJ))
+      (Kraus.blockConfigEquiv α m (2 * k) (midJ j)) resSufJ))
 
 /-- The three-block locality identity is an operator identity for a window
 inside an arbitrarily buffered original chain. The matrices of coefficients
@@ -214,40 +205,34 @@ and complete two-site-block buffers are allowed.
 Source context: arXiv:1703.09188, equations `uuvv` and `StandardForm`, lines
 532--543 and 603--622; original-chain coordinates, lines 2300--2306. -/
 theorem originalSite_threeBlock_window_with_buffers_intertwiner
-    {d D ℓ r : ℕ} (U : MPOTensor d D) (k p m s : ℕ)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData (blockTwo (blockTensor U k)) u v)
-    (resPreI resPreJ : Fin p → Fin d) (resSufI resSufJ : Fin s → Fin d)
-    (midI : ((Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ×
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))) →
-      Fin m → Fin (Kraus.blockPhysDim d (2 * k)))
-    (midJ : (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) →
-      Fin m → Fin (Kraus.blockPhysDim d (2 * k)))
-    (preI preJ sufI sufJ : List
-      (Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k)))
+    {D ℓ r : ℕ} (U : MPTensor (α × α) (Fin D)) (k p m s : ℕ)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → α) × (Fin k → α)) ℂ}
+    {v : Matrix ((Fin k → α) × (Fin k → α)) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
+    (resPreI resPreJ : Fin p → α) (resSufI resSufJ : Fin s → α)
+    (midI : (((Fin k → α) × (Fin k → α)) × ((Fin k → α) × (Fin k → α))) →
+      Fin m → Fin (2 * k) → α)
+    (midJ : ((Fin k → α) × (Fin k → α)) →
+      Fin m → Fin (2 * k) → α)
+    (preI preJ sufI sufJ : List (Fin 2 → Fin k → α))
     (hpre : preI.length = preJ.length)
-    (eL eR : Fin (Kraus.blockPhysDim d k))
-    (j₀ j₂ : Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k))
-    (hI : ∀ x, (List.ofFn (midI x)).map (twoSiteDirectBlockEquiv d k) =
-      preI ++ ([finProdFinEquiv (eL, x.1.1), finProdFinEquiv (x.1.2, x.2.1),
-        finProdFinEquiv (x.2.2, eR)] ++ sufI))
-    (hJ : ∀ j, (List.ofFn (midJ j)).map (twoSiteDirectBlockEquiv d k) =
-      preJ ++ ([j₀, finProdFinEquiv j, j₂] ++ sufJ))
-    (A : Matrix
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ) :
+    (eL eR : Fin k → α)
+    (j₀ j₂ : Fin 2 → Fin k → α)
+    (hI : ∀ x, (List.ofFn (midI x)).map (twoSiteDirectBlockEquiv α k) =
+      preI ++ ([(finTwoArrowEquiv (Fin k → α)).symm (eL, x.1.1),
+        (finTwoArrowEquiv (Fin k → α)).symm (x.1.2, x.2.1),
+        (finTwoArrowEquiv (Fin k → α)).symm (x.2.2, eR)] ++ sufI))
+    (hJ : ∀ j, (List.ofFn (midJ j)).map (twoSiteDirectBlockEquiv α k) =
+      preJ ++ ([j₀, (finTwoArrowEquiv (Fin k → α)).symm j, j₂] ++ sufJ))
+    (A : Matrix ((Fin k → α) × (Fin k → α)) ((Fin k → α) × (Fin k → α)) ℂ) :
     originalSiteThreeBlockWindow U k p m s
         resPreI resPreJ resSufI resSufJ midI midJ * A =
       twoLinkOutputObservable u v A *
         originalSiteThreeBlockWindow U k p m s
           resPreI resPreJ resSufI resSufJ midI midJ := by
   let P := evalWord U (List.ofFn resPreI) (List.ofFn resPreJ) *
-    evalWord (blockTwo (blockTensor U k)) preI preJ
-  let Q := evalWord (blockTwo (blockTensor U k)) sufI sufJ *
+    evalWord ((U.blockOp k).blockOp 2) preI preJ
+  let Q := evalWord ((U.blockOp k).blockOp 2) sufI sufJ *
     evalWord U (List.ofFn resSufI) (List.ofFn resSufJ)
   have hF : originalSiteThreeBlockWindow U k p m s
       resPreI resPreJ resSufI resSufJ midI midJ =

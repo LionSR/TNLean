@@ -40,20 +40,18 @@ open scoped Matrix
 namespace SpinChain
 
 private noncomputable def leftPairZeroConfigEquiv (d k : ℕ) :
-    (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ≃
+    ((Fin k → Fin d) × (Fin k → Fin d)) ≃
       Config (Fin k → Fin d) (leftPair 0) :=
-  ((Kraus.decodeBlockEquiv d k).prodCongr (Kraus.decodeBlockEquiv d k)).trans
-    (consecutivePairConfigEquiv (Fin k → Fin d) (-1) :
-      ((Fin k → Fin d) × (Fin k → Fin d)) ≃
-        Config (Fin k → Fin d) ({-1, -1 + 1} : Finset ℤ))
+  (consecutivePairConfigEquiv (Fin k → Fin d) (-1) :
+    ((Fin k → Fin d) × (Fin k → Fin d)) ≃
+      Config (Fin k → Fin d) ({-1, -1 + 1} : Finset ℤ))
 
 private noncomputable def rightPairZeroConfigEquiv (d k : ℕ) :
-    (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ≃
+    ((Fin k → Fin d) × (Fin k → Fin d)) ≃
       Config (Fin k → Fin d) (rightPair 0) :=
-  ((Kraus.decodeBlockEquiv d k).prodCongr (Kraus.decodeBlockEquiv d k)).trans
-    (consecutivePairConfigEquiv (Fin k → Fin d) 1 :
-      ((Fin k → Fin d) × (Fin k → Fin d)) ≃
-        Config (Fin k → Fin d) ({1, 1 + 1} : Finset ℤ))
+  (consecutivePairConfigEquiv (Fin k → Fin d) 1 :
+    ((Fin k → Fin d) × (Fin k → Fin d)) ≃
+      Config (Fin k → Fin d) ({1, 1 + 1} : Finset ℤ))
 
 private theorem intervalZeroPairRegion : finiteChainRegion 0 2 = evenPair 0 := by
   ext z
@@ -81,39 +79,21 @@ private theorem actualFourOutputConfig (d k : ℕ)
     (finiteChainConfigEquiv (Fin k → Fin d) 4 (-1)).symm
       (Config.restrict intervalFourSubsetPairUnion
         ((Config.disjointUnionEquiv (disjoint_leftPair_rightPair 0)).symm x)) =
-      ((MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Kraus.blockPhysDim d k)).trans
-        (Equiv.arrowCongr (Equiv.refl (Fin 4)) (Kraus.decodeBlockEquiv d k)))
+      (MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Fin k → Fin d))
         (((leftPairZeroConfigEquiv d k).prodCongr (rightPairZeroConfigEquiv d k)).symm x) := by
   rcases x with ⟨xL, xR⟩
   funext i
-  fin_cases i
-  · change _ = (Kraus.decodeBlockEquiv d k) ((Kraus.decodeBlockEquiv d k).symm
-      (((consecutivePairConfigEquiv (Fin k → Fin d) (-1)).symm xL).1))
-    rw [Equiv.apply_symm_apply]; rfl
-  · change _ = (Kraus.decodeBlockEquiv d k) ((Kraus.decodeBlockEquiv d k).symm
-      (((consecutivePairConfigEquiv (Fin k → Fin d) (-1)).symm xL).2))
-    rw [Equiv.apply_symm_apply]; rfl
-  · change _ = (Kraus.decodeBlockEquiv d k) ((Kraus.decodeBlockEquiv d k).symm
-      (((consecutivePairConfigEquiv (Fin k → Fin d) 1).symm xR).1))
-    rw [Equiv.apply_symm_apply]; rfl
-  · change _ = (Kraus.decodeBlockEquiv d k) ((Kraus.decodeBlockEquiv d k).symm
-      (((consecutivePairConfigEquiv (Fin k → Fin d) 1).symm xR).2))
-    rw [Equiv.apply_symm_apply]; rfl
+  fin_cases i <;> rfl
 
 private theorem bipartite_output_eq_interval (d k : ℕ) [NeZero d]
-    (A : Matrix ((Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ×
-        (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)))
-      ((Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ×
-        (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))) ℂ) :
+    (A : Matrix (((Fin k → Fin d) × (Fin k → Fin d)) × ((Fin k → Fin d) × (Fin k → Fin d)))
+      (((Fin k → Fin d) × (Fin k → Fin d)) × ((Fin k → Fin d) × (Fin k → Fin d))) ℂ) :
     bipartiteMatrixToQuasiLocalObservable (disjoint_leftPair_rightPair 0)
       (Matrix.reindex ((leftPairZeroConfigEquiv d k).prodCongr (rightPairZeroConfigEquiv d k))
         ((leftPairZeroConfigEquiv d k).prodCongr (rightPairZeroConfigEquiv d k)) A) =
       quasiLocalIntervalObservable (Fin k → Fin d) (-1) 4
-        (Matrix.reindex
-          ((MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Kraus.blockPhysDim d k)).trans
-            (Equiv.arrowCongr (Equiv.refl (Fin 4)) (Kraus.decodeBlockEquiv d k)))
-          ((MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Kraus.blockPhysDim d k)).trans
-            (Equiv.arrowCongr (Equiv.refl (Fin 4)) (Kraus.decodeBlockEquiv d k))) A) := by
+        (Matrix.reindex (MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Fin k → Fin d))
+          (MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Fin k → Fin d)) A) := by
   classical
   rw [quasiLocalIntervalObservable_apply,
     ← quasiLocalObservable_localInclusion (Fin k → Fin d) intervalFourSubsetPairUnion]
@@ -132,22 +112,18 @@ private theorem bipartite_output_eq_interval (d k : ℕ) [NeZero d]
       (pairUnionSubsetIntervalFour (Finset.mem_sdiff.mp z.property).1)).elim
   simp only [bipartiteLocalAlgebraEquiv_apply, localInclusion_apply, hcomp, ite_true, mul_one]
   change A _ _ = A
-    (((MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Kraus.blockPhysDim d k)).trans
-      (Equiv.arrowCongr (Equiv.refl (Fin 4)) (Kraus.decodeBlockEquiv d k))).symm
+    ((MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Fin k → Fin d)).symm
       ((finiteChainConfigEquiv (Fin k → Fin d) 4 (-1)).symm _))
-    (((MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Kraus.blockPhysDim d k)).trans
-      (Equiv.arrowCongr (Equiv.refl (Fin 4)) (Kraus.decodeBlockEquiv d k))).symm
+    ((MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Fin k → Fin d)).symm
       ((finiteChainConfigEquiv (Fin k → Fin d) 4 (-1)).symm _))
   rw [actualFourOutputConfig, actualFourOutputConfig,
     Equiv.symm_apply_apply, Equiv.symm_apply_apply]
 
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
   (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k) [NeZero k]
-  {u : Matrix (Fin ℓ × Fin r)
-    (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-  {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-    (Fin r × Fin ℓ) ℂ}
-  (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
+  {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+  {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+  (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
 
 private theorem actual_evenPairLocalImage_zero :
     PropagatesWithin.evenPairLocalImage
@@ -158,10 +134,8 @@ private theorem actual_evenPairLocalImage_zero :
             (rightPairZeroConfigEquiv d k))).toStarAlgHom := by
   classical
   let β := Fin k → Fin d
-  let b := Kraus.blockPhysDim d k
   let ω := blockedAutomorphism (Fin d) k (bufferedMPUQuasiLocalAut hU k hk S)
-  let E₂ := (finTwoArrowEquiv (Fin b)).symm.trans
-    (Equiv.arrowCongr (Equiv.refl (Fin 2)) (Kraus.decodeBlockEquiv d k))
+  let E₂ := (finTwoArrowEquiv β).symm
   let F := (quasiLocalIntervalObservable β 0 2).comp
     (Matrix.matrixReindexStarAlgEquiv E₂).toStarAlgHom
   let E := (leftPairZeroConfigEquiv d k).prodCongr (rightPairZeroConfigEquiv d k)
@@ -183,17 +157,14 @@ private theorem actual_evenPairLocalImage_zero :
         rfl
     rw [intervalZeroPairRegion] at hRaw
     exact hRaw
-  have hAction (A : Matrix (Fin b × Fin b) (Fin b × Fin b) ℂ) :
+  have hAction (A : Matrix (β × β) (β × β) ℂ) :
       ω (F A) = bipartiteMatrixToQuasiLocalObservable (disjoint_leftPair_rightPair 0)
         (Matrix.reindex E E (Φ A)) := by
     change ω (quasiLocalIntervalObservable β 0 2 (Matrix.reindex E₂ E₂ A)) = _
     rw [blocked_bufferedMPUQuasiLocalAut_pair_interval hU k hk S 0 A]
     change quasiLocalIntervalObservable β (-1) 4
-      (Matrix.reindex
-        ((MPOTensor.originalSiteHeisenbergOutputBlockEquiv b).trans
-          (Equiv.arrowCongr (Equiv.refl (Fin 4)) (Kraus.decodeBlockEquiv d k)))
-        ((MPOTensor.originalSiteHeisenbergOutputBlockEquiv b).trans
-          (Equiv.arrowCongr (Equiv.refl (Fin 4)) (Kraus.decodeBlockEquiv d k)))
+      (Matrix.reindex (MPOTensor.originalSiteHeisenbergOutputBlockEquiv β)
+        (MPOTensor.originalSiteHeisenbergOutputBlockEquiv β)
         (MPOTensor.twoLinkOutputObservable u v A)) = _
     rw [MPOTensor.twoLinkOutputMap_apply]
     exact (bipartite_output_eq_interval d k (MPOTensor.twoLinkOutputObservable u v A)).symm
@@ -234,7 +205,7 @@ noncomputable def blocked_bufferedMPUQuasiLocalAut_evenSupportEquiv_zero :
   exact (StarSubalgebra.equivMapOfInjective _
     (Matrix.matrixReindexStarAlgEquiv (leftPairZeroConfigEquiv d k)).toStarAlgHom
     (Matrix.matrixReindexStarAlgEquiv (leftPairZeroConfigEquiv d k)).injective).symm.trans
-      (MPOTensor.twoLinkLeftSupportEquiv u v S.u_unitary S.v_unitary S.phys_pos S.right_pos)
+      (MPOTensor.twoLinkLeftSupportEquiv u v S.u_unitary S.v_unitary S.phys_nonempty S.right_pos)
 
 /-- The actual support matrix size at the fixed even cut is ℓ.
 Source: arXiv:1703.09188, Appendix, line 2333. -/
@@ -253,11 +224,10 @@ Source: arXiv:1703.09188, Appendix eq:original-index, lines 2329–2334. -/
 theorem coe_gnvwIndex_blocked_bufferedMPUQuasiLocalAut :
     (PropagatesWithin.gnvwIndex
       (blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU k hk S) : ℚ) =
-        (ℓ : ℚ) / (Kraus.blockPhysDim d k : ℚ) := by
+        (ℓ : ℚ) / (Fintype.card (Fin k → Fin d) : ℚ) := by
   rw [PropagatesWithin.coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv
     (blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU k hk S) 0
     (blocked_bufferedMPUQuasiLocalAut_evenSupportEquiv_zero hU k hk S)]
-  simp only [Fintype.card_fun, Fintype.card_fin, Kraus.blockPhysDim_eq_pow]
 
 /-- The same actual positive rational index is d^k/r, by the dimension
 identity of the supplied unitary gate. Source: arXiv:1703.09188,
@@ -265,7 +235,7 @@ Definition def:index and Appendix, lines 681–688 and 2329–2334. -/
 theorem coe_gnvwIndex_blocked_bufferedMPUQuasiLocalAut_eq_phys_div_right :
     (PropagatesWithin.gnvwIndex
       (blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU k hk S) : ℚ) =
-        (Kraus.blockPhysDim d k : ℚ) / (r : ℚ) := by
+        (Fintype.card (Fin k → Fin d) : ℚ) / (r : ℚ) := by
   rw [coe_gnvwIndex_blocked_bufferedMPUQuasiLocalAut hU k hk S]
   exact S.left_div_phys_eq_phys_div_right
 

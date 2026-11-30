@@ -39,40 +39,44 @@ open Matrix
 
 namespace MPOTensor
 
-variable {d D D' ℓ r : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D D' ℓ r : ℕ}
 
+omit [DecidableEq α] in
 /-- The adjoint of the shifted layer of `v` times the shifted layer of `w` is the product of
 `v† w` over the shifted pairs of internal legs. -/
 private theorem twoSiteShiftedLayer_conjTranspose_mul_apply {N : ℕ} [NeZero N]
-    (v w : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) (h h' : Fin N → Fin ℓ × Fin r) :
+    (v w : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (h h' : Fin N → Fin ℓ × Fin r) :
     ((twoSiteShiftedLayer (N := N) v)ᴴ * twoSiteShiftedLayer (N := N) w) h h' =
       ∏ x : Fin N, (vᴴ * w) ((h x).2, (h (x + 1)).1) ((h' x).2, (h' (x + 1)).1) := by
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, twoSiteShiftedLayer, star_prod]
   rw [Fintype.prod_sum]
-  refine (Fintype.sum_equiv (twoSiteShiftedPairEquiv (N := N) (ℓ := d) (r := d)) _ _ ?_)
+  refine (Fintype.sum_equiv (twoSiteShiftedPairEquiv (N := N) (β := α) (γ := α)) _ _ ?_)
   intro i
   rw [← Finset.prod_mul_distrib]
   rfl
 
+omit [Fintype α] [DecidableEq α] in
 /-- The shifted layer on a ring of `N` blocks, evaluated at configurations whose consecutive
 pairs are constant, is the `N`-th power of one entry of the gate. -/
 private theorem twoSiteShiftedLayer_apply_const {N : ℕ} [NeZero N]
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) (p : Fin d × Fin d) (q : Fin r × Fin ℓ) :
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (p : α × α) (q : Fin r × Fin ℓ) :
     twoSiteShiftedLayer (N := N) v (fun _ ↦ (p.2, p.1)) (fun _ ↦ (q.2, q.1)) = v p q ^ N := by
   simp [twoSiteShiftedLayer]
 
+omit [Fintype α] [DecidableEq α] in
 /-- The shifted layer on a ring of two blocks at mixed configurations is a product of two entries
 of the gate. -/
 private theorem twoSiteShiftedLayer_two_apply
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) (p p' : Fin d × Fin d)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (p p' : α × α)
     (q q' : Fin r × Fin ℓ) :
     twoSiteShiftedLayer (N := 2) v ![(p'.2, p.1), (p.2, p'.1)] ![(q'.2, q.1), (q.2, q'.1)] =
       v p q * v p' q' := by
   simp [twoSiteShiftedLayer, Fin.prod_univ_two]
 
+omit [Fintype α] [DecidableEq α] in
 /-- A gate is determined by its shifted layers on rings of two and of three blocks. -/
 private theorem eq_of_twoSiteShiftedLayer_two_three_eq
-    {v w : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ} (hw : w ≠ 0)
+    {v w : Matrix (α × α) (Fin r × Fin ℓ) ℂ} (hw : w ≠ 0)
     (h2 : twoSiteShiftedLayer (N := 2) v = twoSiteShiftedLayer (N := 2) w)
     (h3 : twoSiteShiftedLayer (N := 3) v = twoSiteShiftedLayer (N := 3) w) : v = w := by
   obtain ⟨p₀, q₀, hpq⟩ : ∃ p q, w p q ≠ 0 := by
@@ -139,8 +143,8 @@ are needed: on a ring of two blocks the gate pairs `(u, v)` and `(u, -v)` give t
 Source: CPSV17, arXiv:1703.09188, Theorem `FundamentalMPU` (lines 640--652), "only if"
 direction for the gates (equation `SFuu` and the contraction of `SFvv` over the bond). -/
 theorem exists_gate_gauges_of_twoSiteCircuit_eq [NeZero ℓ] [NeZero r]
-    {u u' : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v v' : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {u u' : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v v' : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (hu : u.IsUnitaryBetween) (hu' : u'.IsUnitaryBetween) (hv : v.IsUnitaryBetween)
     (h2 : twoSiteShiftedLayer (N := 2) v' * twoSiteUnshiftedLayer (N := 2) u' =
       twoSiteShiftedLayer (N := 2) v * twoSiteUnshiftedLayer (N := 2) u)
@@ -226,9 +230,10 @@ Source: CPSV17, arXiv:1703.09188, Theorem `FundamentalMPU` (lines 640--652), "on
 direction for the gates; the lengths count two-site blocks, as in
 `docs/paper-gaps/mpu_standard_form_parity_gap.tex`. -/
 theorem TwoSiteStandardFormData.exists_gate_gauges_of_mpo_eq
-    {W : MPOTensor (d * d) D} {W' : MPOTensor (d * d) D'}
-    {u u' : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v v' : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {W' : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D')}
+    {u u' : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v v' : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) (S' : TwoSiteStandardFormData W' u' v')
     (hEq : ∀ N : ℕ, 1 < N → mpo W N = mpo W' N) :
     ∃ (x : Matrix.unitaryGroup (Fin ℓ) ℂ) (y : Matrix.unitaryGroup (Fin r) ℂ),
@@ -254,9 +259,10 @@ Source: CPSV17, arXiv:1703.09188, Theorem `FundamentalMPU` (lines 640--652), rea
 of the standard forms; the lengths count two-site blocks, as in
 `docs/paper-gaps/mpu_standard_form_parity_gap.tex`. -/
 theorem TwoSiteStandardFormData.mpo_eq_iff_exists_gate_gauges
-    {W : MPOTensor (d * d) D} {W' : MPOTensor (d * d) D'}
-    {u u' : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v v' : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {W' : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D')}
+    {u u' : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v v' : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) (S' : TwoSiteStandardFormData W' u' v') :
     (∀ N : ℕ, 1 < N → mpo W N = mpo W' N) ↔
       ∃ (x : Matrix.unitaryGroup (Fin ℓ) ℂ) (y : Matrix.unitaryGroup (Fin r) ℂ),

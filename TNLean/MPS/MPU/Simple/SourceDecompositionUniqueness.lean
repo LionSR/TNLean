@@ -40,22 +40,23 @@ open Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ} {U : MPOTensor d D}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
 
+omit [DecidableEq α] in
 /-- Transport of the raw source $u$ contraction under left multiplication of
 its two factors (FBC25, `lem:deco`, lines 1052--1066). The row order is
 $\ell\times r$, so the comparison operator is $K_2\otimes K_1$. -/
 theorem sourceU_contraction_transport
-    {Y₁ Yt₁ : Matrix (Fin r[U]) (Fin D × Fin d) ℂ}
-    {Y₂ Yt₂ : Matrix (Fin ℓ[U]) (Fin d × Fin D) ℂ}
+    {Y₁ Yt₁ : Matrix (Fin r[U]) (Fin D × α) ℂ}
+    {Y₂ Yt₂ : Matrix (Fin ℓ[U]) (α × Fin D) ℂ}
     {K₁ : Matrix (Fin r[U]) (Fin r[U]) ℂ}
     {K₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ}
     (hY₁ : Yt₁ = K₁ * Y₁) (hY₂ : Yt₂ = K₂ * Y₂) :
-    (fun ((l, r) : Fin ℓ[U] × Fin r[U]) ((p, q) : Fin d × Fin d) ↦
+    (fun ((l, r) : Fin ℓ[U] × Fin r[U]) ((p, q) : α × α) ↦
         ∑ β : Fin D, Yt₂ l (p, β) * Yt₁ r (β, q)) =
       ((K₂ ⊗ₖ K₁) * Matrix.of
         (fun (l, r) (p, q) ↦ ∑ β : Fin D, Y₂ l (p, β) * Y₁ r (β, q)) :
-          Matrix (Fin ℓ[U] × Fin r[U]) (Fin d × Fin d) ℂ) := by
+          Matrix (Fin ℓ[U] × Fin r[U]) (α × α) ℂ) := by
   classical
   subst Yt₁ Yt₂
   ext ⟨l, r⟩ ⟨p, q⟩
@@ -81,14 +82,14 @@ The source scalars are $\delta_1=\delta^{-1}$ and $\delta_2=\delta$;
 the final equality is exactly $\delta_1\delta_2=1$. The gauges have the
 source orientation, with their adjoints acting on the $Y$ factors. -/
 theorem exists_reciprocal_unitary_source_gauges
-    {X₁ Xt₁ : Matrix (Fin d × Fin D) (Fin r[U]) ℂ}
-    {Y₁ Yt₁ : Matrix (Fin r[U]) (Fin D × Fin d) ℂ}
-    {X₂ Xt₂ : Matrix (Fin D × Fin d) (Fin ℓ[U]) ℂ}
-    {Y₂ Yt₂ : Matrix (Fin ℓ[U]) (Fin d × Fin D) ℂ}
-    {Lt₁ : Matrix (Fin r[U]) (Fin d × Fin D) ℂ}
-    {R₁ : Matrix (Fin D × Fin d) (Fin r[U]) ℂ}
-    {Lt₂ : Matrix (Fin ℓ[U]) (Fin D × Fin d) ℂ}
-    {R₂ : Matrix (Fin d × Fin D) (Fin ℓ[U]) ℂ}
+    {X₁ Xt₁ : Matrix (α × Fin D) (Fin r[U]) ℂ}
+    {Y₁ Yt₁ : Matrix (Fin r[U]) (Fin D × α) ℂ}
+    {X₂ Xt₂ : Matrix (Fin D × α) (Fin ℓ[U]) ℂ}
+    {Y₂ Yt₂ : Matrix (Fin ℓ[U]) (α × Fin D) ℂ}
+    {Lt₁ : Matrix (Fin r[U]) (α × Fin D) ℂ}
+    {R₁ : Matrix (Fin D × α) (Fin r[U]) ℂ}
+    {Lt₂ : Matrix (Fin ℓ[U]) (Fin D × α) ℂ}
+    {R₂ : Matrix (α × Fin D) (Fin ℓ[U]) ℂ}
     (hfac₁ : X₁ * Y₁ = sourceCutM₁ U)
     (hfact₁ : Xt₁ * Yt₁ = sourceCutM₁ U)
     (hfac₂ : X₂ * Y₂ = sourceCutM₂ U)
@@ -96,10 +97,10 @@ theorem exists_reciprocal_unitary_source_gauges
     (hleft₁ : Lt₁ * Xt₁ = 1) (hright₁ : Y₁ * R₁ = 1)
     (hleft₂ : Lt₂ * Xt₂ = 1) (hright₂ : Y₂ * R₂ = 1)
     (hu : Matrix.IsUnitaryBetween
-      (fun ((l, r) : Fin ℓ[U] × Fin r[U]) ((p, q) : Fin d × Fin d) ↦
+      (fun ((l, r) : Fin ℓ[U] × Fin r[U]) ((p, q) : α × α) ↦
         ∑ β : Fin D, Y₂ l (p, β) * Y₁ r (β, q)))
     (hut : Matrix.IsUnitaryBetween
-      (fun ((l, r) : Fin ℓ[U] × Fin r[U]) ((p, q) : Fin d × Fin d) ↦
+      (fun ((l, r) : Fin ℓ[U] × Fin r[U]) ((p, q) : α × α) ↦
         ∑ β : Fin D, Yt₂ l (p, β) * Yt₁ r (β, q))) :
     ∃ (δ : ℝ) (_ : 0 < δ) (W₁ : Matrix.unitaryGroup (Fin r[U]) ℂ)
       (W₂ : Matrix.unitaryGroup (Fin ℓ[U]) ℂ),
@@ -109,22 +110,20 @@ theorem exists_reciprocal_unitary_source_gauges
       Yt₂ = (δ : ℂ)⁻¹ • (star (W₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ) * Y₂) ∧
       (δ : ℂ)⁻¹ * (δ : ℂ) = 1 := by
   classical
-  by_cases hd : d = 0
-  · subst d
-    refine ⟨1, by norm_num, 1, 1, ?_, ?_, ?_, ?_, ?_⟩
+  by_cases hα : IsEmpty α
+  · refine ⟨1, by norm_num, 1, 1, ?_, ?_, ?_, ?_, ?_⟩
     · ext ⟨i, _⟩ _
-      exact Fin.elim0 i
+      exact hα.elim i
     · ext _ ⟨_, i⟩
-      exact Fin.elim0 i
+      exact hα.elim i
     · ext ⟨_, i⟩ _
-      exact Fin.elim0 i
+      exact hα.elim i
     · ext _ ⟨i, _⟩
-      exact Fin.elim0 i
+      exact hα.elim i
     · norm_num
+  have : Nonempty α := not_isEmpty_iff.mp hα
   have hcard := hu.1.card_le _
-  have hdpos : 0 < Fintype.card (Fin d × Fin d) := by
-    rw [Fintype.card_pos_iff]
-    exact ⟨⟨⟨0, Nat.pos_of_ne_zero hd⟩, ⟨0, Nat.pos_of_ne_zero hd⟩⟩⟩
+  have hdpos : 0 < Fintype.card (α × α) := Fintype.card_pos
   have hpos : 0 < Fintype.card (Fin ℓ[U] × Fin r[U]) :=
     lt_of_lt_of_le hdpos hcard
   obtain ⟨l, r⟩ := Fintype.card_pos_iff.mp hpos
@@ -173,7 +172,7 @@ private theorem real_smul_isometry_eq_one
 
 namespace MPOTensor
 
-variable {d D : ℕ} {U : MPOTensor d D}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
 
 /-- Two source decompositions whose second-cut left factors are isometries differ
 by unitary matrices, without scalar rescaling.
@@ -185,14 +184,14 @@ literal source $u$ contractions is needed. The two isometry hypotheses eliminate
 the reciprocal positive scalar; no canonical form, weighted normalization, or
 physical-adjoint simplicity is assumed. -/
 theorem exists_unitary_source_gauges_of_isometric_second_factors
-    {X₁ Xt₁ : Matrix (Fin d × Fin D) (Fin r[U]) ℂ}
-    {Y₁ Yt₁ : Matrix (Fin r[U]) (Fin D × Fin d) ℂ}
-    {X₂ Xt₂ : Matrix (Fin D × Fin d) (Fin ℓ[U]) ℂ}
-    {Y₂ Yt₂ : Matrix (Fin ℓ[U]) (Fin d × Fin D) ℂ}
-    {Lt₁ : Matrix (Fin r[U]) (Fin d × Fin D) ℂ}
-    {R₁ : Matrix (Fin D × Fin d) (Fin r[U]) ℂ}
-    {Lt₂ : Matrix (Fin ℓ[U]) (Fin D × Fin d) ℂ}
-    {R₂ : Matrix (Fin d × Fin D) (Fin ℓ[U]) ℂ}
+    {X₁ Xt₁ : Matrix (α × Fin D) (Fin r[U]) ℂ}
+    {Y₁ Yt₁ : Matrix (Fin r[U]) (Fin D × α) ℂ}
+    {X₂ Xt₂ : Matrix (Fin D × α) (Fin ℓ[U]) ℂ}
+    {Y₂ Yt₂ : Matrix (Fin ℓ[U]) (α × Fin D) ℂ}
+    {Lt₁ : Matrix (Fin r[U]) (α × Fin D) ℂ}
+    {R₁ : Matrix (Fin D × α) (Fin r[U]) ℂ}
+    {Lt₂ : Matrix (Fin ℓ[U]) (Fin D × α) ℂ}
+    {R₂ : Matrix (α × Fin D) (Fin ℓ[U]) ℂ}
     (hfac₁ : X₁ * Y₁ = sourceCutM₁ U)
     (hfact₁ : Xt₁ * Yt₁ = sourceCutM₁ U)
     (hfac₂ : X₂ * Y₂ = sourceCutM₂ U)
@@ -200,10 +199,10 @@ theorem exists_unitary_source_gauges_of_isometric_second_factors
     (hleft₁ : Lt₁ * Xt₁ = 1) (hright₁ : Y₁ * R₁ = 1)
     (hleft₂ : Lt₂ * Xt₂ = 1) (hright₂ : Y₂ * R₂ = 1)
     (hu : Matrix.IsUnitaryBetween
-      (fun ((l, r) : Fin ℓ[U] × Fin r[U]) ((p, q) : Fin d × Fin d) ↦
+      (fun ((l, r) : Fin ℓ[U] × Fin r[U]) ((p, q) : α × α) ↦
         ∑ β : Fin D, Y₂ l (p, β) * Y₁ r (β, q)))
     (hut : Matrix.IsUnitaryBetween
-      (fun ((l, r) : Fin ℓ[U] × Fin r[U]) ((p, q) : Fin d × Fin d) ↦
+      (fun ((l, r) : Fin ℓ[U] × Fin r[U]) ((p, q) : α × α) ↦
         ∑ β : Fin D, Yt₂ l (p, β) * Yt₁ r (β, q)))
     (hX₂ : X₂.IsIsometry) (hXt₂ : Xt₂.IsIsometry) :
     ∃ (W₁ : Matrix.unitaryGroup (Fin r[U]) ℂ)
@@ -213,21 +212,19 @@ theorem exists_unitary_source_gauges_of_isometric_second_factors
       Xt₂ = X₂ * (W₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ) ∧
       Yt₂ = star (W₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ) * Y₂ := by
   classical
-  by_cases hd : d = 0
-  · subst d
-    refine ⟨1, 1, ?_, ?_, ?_, ?_⟩
+  by_cases hα : IsEmpty α
+  · refine ⟨1, 1, ?_, ?_, ?_, ?_⟩
     · ext ⟨i, _⟩ _
-      exact Fin.elim0 i
+      exact hα.elim i
     · ext _ ⟨_, i⟩
-      exact Fin.elim0 i
+      exact hα.elim i
     · ext ⟨_, i⟩ _
-      exact Fin.elim0 i
+      exact hα.elim i
     · ext _ ⟨i, _⟩
-      exact Fin.elim0 i
+      exact hα.elim i
+  have : Nonempty α := not_isEmpty_iff.mp hα
   have hcard := hu.1.card_le _
-  have hdpos : 0 < Fintype.card (Fin d × Fin d) := by
-    rw [Fintype.card_pos_iff]
-    exact ⟨⟨⟨0, Nat.pos_of_ne_zero hd⟩, ⟨0, Nat.pos_of_ne_zero hd⟩⟩⟩
+  have hdpos : 0 < Fintype.card (α × α) := Fintype.card_pos
   have hpos : 0 < Fintype.card (Fin ℓ[U] × Fin r[U]) :=
     lt_of_lt_of_le hdpos hcard
   obtain ⟨l, r⟩ := Fintype.card_pos_iff.mp hpos

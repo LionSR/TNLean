@@ -49,13 +49,11 @@ section
 The four-site expression `tr[S₁₂,₃₄ v₂₃ (u₁₂ ⊗ u₃₄) v₂₃]` is unchanged by
 `u' = (x ⊗ y) u` and `v' = v (y† ⊗ x†)` for unitary `x` and `y`.
 The middle placement is the existing `staircaseMiddle`, with the four legs in
-spatial order. The pair exchange is the existing swap matrix transported to
-the two-site product coordinates.
+spatial order. The pair exchange swaps the two factors of a product index.
 
 ## Main results
 
-* `Matrix.trace_mul_mul_eq_of_intertwine`: cyclicity of the trace for an
-  intertwining pair of changes of basis.
+* `MPOTensor.pairSwapMatrix`: the pair exchange matrix on arbitrary product types.
 * `MPOTensor.timeReversalTrace`: the four-site trace in the source formula.
 * `MPOTensor.timeReversalTrace_gauge`: invariance under the standard-form gauge.
 
@@ -71,73 +69,108 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor
 
-variable {d : ℕ}
+/-- The pair exchange matrix mapping `(x, y)` to `(y, x)`. -/
+def pairSwapMatrix {X Y : Type*} [DecidableEq X] [DecidableEq Y] :
+    Matrix (Y × X) (X × Y) ℂ :=
+  fun yx xy ↦ if yx.1 = xy.2 ∧ yx.2 = xy.1 then 1 else 0
 
-private lemma staircaseMiddle_kronecker
-    (a b : Matrix (Fin d) (Fin d) ℂ) :
-    staircaseMiddle (A := Fin d) (E := Fin d) (a ⊗ₖ b) =
-      ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ a) ⊗ₖ
-        (b ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) := by
+@[simp] theorem pairSwapMatrix_apply {X Y : Type*} [DecidableEq X] [DecidableEq Y]
+    (yx : Y × X) (xy : X × Y) :
+    pairSwapMatrix yx xy = if yx.1 = xy.2 ∧ yx.2 = xy.1 then 1 else 0 := rfl
+
+theorem pairSwapMatrix_mul_apply {X Y Z : Type*} [Fintype X] [Fintype Y]
+    [DecidableEq X] [DecidableEq Y]
+    (M : Matrix (X × Y) Z ℂ) (yx : Y × X) (z : Z) :
+    ((pairSwapMatrix : Matrix (Y × X) (X × Y) ℂ) * M) yx z = M (yx.2, yx.1) z := by
+  simp [Matrix.mul_apply, Fintype.sum_prod_type, pairSwapMatrix, ite_and, ite_mul]
+
+theorem mul_pairSwapMatrix_apply {X Y Z : Type*} [Fintype X] [Fintype Y]
+    [DecidableEq X] [DecidableEq Y]
+    (M : Matrix Z (Y × X) ℂ) (z : Z) (xy : X × Y) :
+    (M * (pairSwapMatrix : Matrix (Y × X) (X × Y) ℂ)) z xy = M z (xy.2, xy.1) := by
+  simp [Matrix.mul_apply, Fintype.sum_prod_type, pairSwapMatrix, ite_and, mul_ite]
+
+theorem pairSwapMatrix_mul_pairSwapMatrix {X Y : Type*} [Fintype X] [Fintype Y]
+    [DecidableEq X] [DecidableEq Y] :
+    (pairSwapMatrix : Matrix (Y × X) (X × Y) ℂ) *
+      (pairSwapMatrix : Matrix (X × Y) (Y × X) ℂ) = 1 := by
+  ext ⟨y, x⟩ ⟨y', x'⟩
+  rw [pairSwapMatrix_mul_apply, pairSwapMatrix_apply, Matrix.one_apply]
+  by_cases hy : y = y' <;> by_cases hx : x = x' <;> simp [hy, hx]
+
+theorem pairSwapMatrix_mul_kronecker {X₁ X₂ Y₁ Y₂ : Type*}
+    [Fintype X₁] [Fintype X₂] [Fintype Y₁] [Fintype Y₂]
+    [DecidableEq X₁] [DecidableEq X₂] [DecidableEq Y₁] [DecidableEq Y₂]
+    (a : Matrix X₁ X₂ ℂ) (b : Matrix Y₁ Y₂ ℂ) :
+    (pairSwapMatrix : Matrix (Y₁ × X₁) (X₁ × Y₁) ℂ) * (a ⊗ₖ b) =
+      (b ⊗ₖ a) * (pairSwapMatrix : Matrix (Y₂ × X₂) (X₂ × Y₂) ℂ) := by
+  ext ⟨y₁, x₁⟩ ⟨x₂, y₂⟩
+  rw [pairSwapMatrix_mul_apply, mul_pairSwapMatrix_apply]
+  simp [Matrix.kroneckerMap_apply, mul_comm]
+
+theorem trace_pairSwapMatrix_mul_kronecker_conjTranspose {X Y : Type*}
+    [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq Y]
+    (x : Matrix X Y ℂ) :
+    Matrix.trace ((pairSwapMatrix : Matrix (Y × X) (X × Y) ℂ) * (x ⊗ₖ xᴴ)) =
+      Matrix.trace (xᴴ * x) := by
+  rw [Matrix.trace, Matrix.trace]
+  simp only [Matrix.diag_apply, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun y _ ↦ ?_
+  rw [Matrix.mul_apply]
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
+  rw [pairSwapMatrix_mul_apply]
+  simp [Matrix.kroneckerMap_apply, mul_comm]
+
+private lemma staircaseMiddle_kronecker {A B C B' C' E : Type*}
+    [DecidableEq A] [DecidableEq E]
+    (a : Matrix B B' ℂ) (b : Matrix C C' ℂ) :
+    staircaseMiddle (A := A) (E := E) (a ⊗ₖ b) =
+      ((1 : Matrix A A ℂ) ⊗ₖ a) ⊗ₖ (b ⊗ₖ (1 : Matrix E E ℂ)) := by
   ext ⟨⟨i, j⟩, k, l⟩ ⟨⟨i', j'⟩, k', l'⟩
-  simp only [staircaseMiddle, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
-    mul_assoc]
+  simp only [staircaseMiddle, Matrix.submatrix_apply, Matrix.kroneckerMap_apply, mul_assoc]
 
-private lemma staircaseMiddle_commute_outer
-    (v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (x y : Matrix (Fin d) (Fin d) ℂ) :
-    staircaseMiddle (A := Fin d) (E := Fin d) v *
-        ((x ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) ⊗ₖ
-          ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ y)) =
-      ((x ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) ⊗ₖ
-        ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ y)) * staircaseMiddle v := by
+private lemma staircaseMiddle_commute_outer {A B C B' C' E : Type*}
+    [Fintype A] [Fintype B] [Fintype C] [Fintype B'] [Fintype C'] [Fintype E]
+    [DecidableEq A] [DecidableEq B] [DecidableEq C] [DecidableEq B'] [DecidableEq C']
+    [DecidableEq E]
+    (v : Matrix (B × C) (B' × C') ℂ)
+    (x : Matrix A A ℂ) (y : Matrix E E ℂ) :
+    staircaseMiddle (A := A) (E := E) v *
+        ((x ⊗ₖ (1 : Matrix B' B' ℂ)) ⊗ₖ ((1 : Matrix C' C' ℂ) ⊗ₖ y)) =
+      ((x ⊗ₖ (1 : Matrix B B ℂ)) ⊗ₖ ((1 : Matrix C C ℂ) ⊗ₖ y)) *
+        staircaseMiddle (A := A) (E := E) v := by
   ext ⟨⟨i, j⟩, k, l⟩ ⟨⟨i', j'⟩, k', l'⟩
   simp [staircaseMiddle, Matrix.mul_apply, Fintype.sum_prod_type,
     Matrix.kroneckerMap_apply, Matrix.one_apply, mul_ite, ite_mul,
     Finset.sum_ite_irrel, mul_comm, mul_assoc]
 
-private lemma pairSwap_mul_kronecker
-    (a b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-    Matrix.reindex (finProdFinEquiv.prodCongr finProdFinEquiv).symm
-        (finProdFinEquiv.prodCongr finProdFinEquiv).symm
-        (Matrix.swapMatrix (d * d)) * (a ⊗ₖ b) =
-      (b ⊗ₖ a) * Matrix.reindex (finProdFinEquiv.prodCongr finProdFinEquiv).symm
-        (finProdFinEquiv.prodCongr finProdFinEquiv).symm
-        (Matrix.swapMatrix (d * d)) := by
-  have h := Matrix.swapMatrix_mul_kronecker
-    (Matrix.reindex finProdFinEquiv finProdFinEquiv a)
-    (Matrix.reindex finProdFinEquiv finProdFinEquiv b)
-  have h' := congrArg (Matrix.reindexRingEquiv ℂ
-    (finProdFinEquiv.prodCongr finProdFinEquiv).symm) h
-  simp only [map_mul, Matrix.coe_reindexRingEquiv] at h'
-  simp only [Matrix.kroneckerMap_reindex] at h'
-  simpa only [← Matrix.reindex_symm, Equiv.symm_apply_apply] using h'
-
-private lemma staircaseMiddle_gauge_product
-    (u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (x y : Matrix (Fin d) (Fin d) ℂ)
-    (hx : x ∈ Matrix.unitaryGroup (Fin d) ℂ)
-    (hy : y ∈ Matrix.unitaryGroup (Fin d) ℂ) :
-    staircaseMiddle (A := Fin d) (E := Fin d) (v * (yᴴ ⊗ₖ xᴴ)) *
+private lemma staircaseMiddle_gauge_product {α L R : Type*}
+    [Fintype α] [Fintype L] [Fintype R] [DecidableEq α] [DecidableEq L] [DecidableEq R]
+    (u : Matrix (L × R) (α × α) ℂ) (v : Matrix (α × α) (R × L) ℂ)
+    (x : Matrix L L ℂ) (y : Matrix R R ℂ)
+    (hx : x ∈ Matrix.unitaryGroup L ℂ) (hy : y ∈ Matrix.unitaryGroup R ℂ) :
+    staircaseMiddle (A := L) (E := R) (v * (yᴴ ⊗ₖ xᴴ)) *
         (((x ⊗ₖ y) * u) ⊗ₖ ((x ⊗ₖ y) * u)) *
-        staircaseMiddle (v * (yᴴ ⊗ₖ xᴴ)) =
-      ((x ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) ⊗ₖ
-        ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ y)) *
-        (staircaseMiddle v * (u ⊗ₖ u) * staircaseMiddle v) *
-        staircaseMiddle (yᴴ ⊗ₖ xᴴ) := by
+        staircaseMiddle (A := α) (E := α) (v * (yᴴ ⊗ₖ xᴴ)) =
+      ((x ⊗ₖ (1 : Matrix α α ℂ)) ⊗ₖ ((1 : Matrix α α ℂ) ⊗ₖ y)) *
+        (staircaseMiddle (A := L) (E := R) v * (u ⊗ₖ u) *
+          staircaseMiddle (A := α) (E := α) v) *
+        staircaseMiddle (A := α) (E := α) (yᴴ ⊗ₖ xᴴ) := by
   have hxx : xᴴ * x = 1 := hx.1
   have hyy : yᴴ * y = 1 := hy.1
-  have hcancel : staircaseMiddle (A := Fin d) (E := Fin d) (yᴴ ⊗ₖ xᴴ) *
+  have hcancel : staircaseMiddle (A := L) (E := R) (yᴴ ⊗ₖ xᴴ) *
       ((x ⊗ₖ y) ⊗ₖ (x ⊗ₖ y)) =
-      ((x ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) ⊗ₖ
-        ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ y)) := by
+      ((x ⊗ₖ (1 : Matrix R R ℂ)) ⊗ₖ ((1 : Matrix L L ℂ) ⊗ₖ y)) := by
     simp only [staircaseMiddle_kronecker, ← Matrix.mul_kronecker_mul,
       hxx, hyy, Matrix.one_mul]
-  simp only [← staircaseMiddle_mul (A := Fin d) (E := Fin d) v (yᴴ ⊗ₖ xᴴ),
+  simp only [← staircaseMiddle_mul (A := L) (E := R) v (yᴴ ⊗ₖ xᴴ),
+    ← staircaseMiddle_mul (A := α) (E := α) v (yᴴ ⊗ₖ xᴴ),
     Matrix.mul_kronecker_mul]
   calc
-    _ = staircaseMiddle v *
-        (staircaseMiddle (yᴴ ⊗ₖ xᴴ) * ((x ⊗ₖ y) ⊗ₖ (x ⊗ₖ y))) *
-        (u ⊗ₖ u) * staircaseMiddle v * staircaseMiddle (yᴴ ⊗ₖ xᴴ) := by
+    _ = staircaseMiddle (A := L) (E := R) v *
+        (staircaseMiddle (A := L) (E := R) (yᴴ ⊗ₖ xᴴ) * ((x ⊗ₖ y) ⊗ₖ (x ⊗ₖ y))) *
+        (u ⊗ₖ u) * staircaseMiddle (A := α) (E := α) v *
+        staircaseMiddle (A := α) (E := α) (yᴴ ⊗ₖ xᴴ) := by
       simp only [Matrix.mul_assoc]
     _ = _ := by
       rw [hcancel, staircaseMiddle_commute_outer]
@@ -145,16 +178,15 @@ private lemma staircaseMiddle_gauge_product
 
 /-- The four-site trace used to extract the time-reversal sign of a standard
 form, with middle gates on sites `23` and exchange of the pairs `12` and `34`.
-The exchange is transported from the standard swap matrix on two spaces of
-dimension `d²`.
 
 Source: arXiv:1703.09188, equation `eq:sigma-from-trace`, lines 1595--1603. -/
-noncomputable def timeReversalTrace
-    (u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) : ℂ :=
+noncomputable def timeReversalTrace {α L R : Type*}
+    [Fintype α] [Fintype L] [Fintype R] [DecidableEq α] [DecidableEq L] [DecidableEq R]
+    (u : Matrix (L × R) (α × α) ℂ) (v : Matrix (α × α) (R × L) ℂ) : ℂ :=
   Matrix.trace
-    (Matrix.reindex (finProdFinEquiv.prodCongr finProdFinEquiv).symm
-      (finProdFinEquiv.prodCongr finProdFinEquiv).symm (Matrix.swapMatrix (d * d)) *
-      (staircaseMiddle (A := Fin d) (E := Fin d) v * (u ⊗ₖ u) * staircaseMiddle v))
+    ((pairSwapMatrix : Matrix ((α × R) × (L × α)) ((L × α) × (α × R)) ℂ) *
+      (staircaseMiddle (A := L) (E := R) v * (u ⊗ₖ u) *
+        staircaseMiddle (A := α) (E := α) v))
 
 /-- The time-reversal trace is invariant under the standard-form gauge
 `u' = (x ⊗ y) u`, `v' = v (y† ⊗ x†)`. The four-site order is `12,23,34`.
@@ -163,21 +195,44 @@ form gates without an additional time-reversal hypothesis.
 
 Source: arXiv:1703.09188, Proposition `prop:sigma-well-defined`, lines
 1624--1630. -/
-lemma timeReversalTrace_gauge
-    (u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (x y : Matrix (Fin d) (Fin d) ℂ)
-    (hx : x ∈ Matrix.unitaryGroup (Fin d) ℂ)
-    (hy : y ∈ Matrix.unitaryGroup (Fin d) ℂ) :
+lemma timeReversalTrace_gauge {α L R : Type*}
+    [Fintype α] [Fintype L] [Fintype R] [DecidableEq α] [DecidableEq L] [DecidableEq R]
+    (u : Matrix (L × R) (α × α) ℂ) (v : Matrix (α × α) (R × L) ℂ)
+    (x : Matrix L L ℂ) (y : Matrix R R ℂ)
+    (hx : x ∈ Matrix.unitaryGroup L ℂ) (hy : y ∈ Matrix.unitaryGroup R ℂ) :
     timeReversalTrace ((x ⊗ₖ y) * u) (v * (yᴴ ⊗ₖ xᴴ)) = timeReversalTrace u v := by
   unfold timeReversalTrace
   rw [staircaseMiddle_gauge_product u v x y hx hy]
-  refine Matrix.trace_mul_mul_eq_of_intertwine _ _
-    (staircaseMiddle (A := Fin d) (E := Fin d) (y ⊗ₖ x)) _ _ ?_ ?_
-  · rw [staircaseMiddle_kronecker, pairSwap_mul_kronecker]
-  · have hxx : xᴴ * x = 1 := hx.1
+  have hSL : (pairSwapMatrix : Matrix ((α × R) × (L × α)) ((L × α) × (α × R)) ℂ) *
+      ((x ⊗ₖ (1 : Matrix α α ℂ)) ⊗ₖ ((1 : Matrix α α ℂ) ⊗ₖ y)) =
+      staircaseMiddle (A := α) (E := α) (y ⊗ₖ x) *
+        (pairSwapMatrix : Matrix ((α × R) × (L × α)) ((L × α) × (α × R)) ℂ) := by
+    rw [staircaseMiddle_kronecker, pairSwapMatrix_mul_kronecker]
+  have hKR : staircaseMiddle (A := α) (E := α) (yᴴ ⊗ₖ xᴴ) *
+      staircaseMiddle (A := α) (E := α) (y ⊗ₖ x) = 1 := by
+    have hxx : xᴴ * x = 1 := hx.1
     have hyy : yᴴ * y = 1 := hy.1
     rw [staircaseMiddle_mul, ← Matrix.mul_kronecker_mul, hxx, hyy,
       Matrix.one_kronecker_one, staircaseMiddle_one]
+  set M := staircaseMiddle (A := L) (E := R) v * (u ⊗ₖ u) *
+    staircaseMiddle (A := α) (E := α) v
+  set L' := (x ⊗ₖ (1 : Matrix α α ℂ)) ⊗ₖ ((1 : Matrix α α ℂ) ⊗ₖ y)
+  set K := staircaseMiddle (A := α) (E := α) (yᴴ ⊗ₖ xᴴ)
+  set R' := staircaseMiddle (A := α) (E := α) (y ⊗ₖ x)
+  calc
+    Matrix.trace ((pairSwapMatrix : Matrix ((α × R) × (L × α)) ((L × α) × (α × R)) ℂ) *
+        (L' * M * K))
+      = Matrix.trace (((pairSwapMatrix : Matrix ((α × R) × (L × α)) ((L × α) × (α × R)) ℂ) *
+          L') * M * K) := by
+        simp only [Matrix.mul_assoc]
+    _ = Matrix.trace ((R' * (pairSwapMatrix : Matrix ((α × R) × (L × α)) ((L × α) × (α × R)) ℂ)) *
+          M * K) := by rw [hSL]
+    _ = Matrix.trace (K * R' *
+          ((pairSwapMatrix : Matrix ((α × R) × (L × α)) ((L × α) × (α × R)) ℂ) * M)) := by
+        rw [Matrix.trace_mul_comm]
+        simp only [Matrix.mul_assoc]
+    _ = Matrix.trace ((pairSwapMatrix : Matrix ((α × R) × (L × α)) ((L × α) × (α × R)) ℂ) * M) := by
+        rw [hKR, Matrix.one_mul]
 
 end MPOTensor
 
@@ -202,79 +257,72 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor
 
-variable {d D : ℕ}
-
 /-- The normalized trace in arXiv:1703.09188, equation
-`eq:sigma-from-trace`, lines 1595–1603, in zero-index square coordinates. -/
-noncomputable def timeReversalSign
-    (u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) : ℂ :=
-  ((d * d : ℕ) : ℂ)⁻¹ * timeReversalTrace u v
+`eq:sigma-from-trace`, lines 1595–1603. -/
+noncomputable def timeReversalSign {α L R : Type*}
+    [Fintype α] [Fintype L] [Fintype R] [DecidableEq α] [DecidableEq L] [DecidableEq R]
+    (u : Matrix (L × R) (α × α) ℂ) (v : Matrix (α × α) (R × L) ℂ) : ℂ :=
+  ((Fintype.card α * Fintype.card α : ℕ) : ℂ)⁻¹ * timeReversalTrace u v
 
-private theorem staircaseMiddle_conjTranspose
-    (v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-    (staircaseMiddle (A := Fin d) (E := Fin d) v)ᴴ = staircaseMiddle vᴴ := by
+private theorem staircaseMiddle_conjTranspose {A B C B' C' E : Type*}
+    [DecidableEq A] [DecidableEq E]
+    (v : Matrix (B × C) (B' × C') ℂ) :
+    (staircaseMiddle (A := A) (E := E) v)ᴴ = staircaseMiddle vᴴ := by
   ext ⟨⟨a, b⟩, c, e⟩ ⟨⟨a', b'⟩, c', e'⟩
   by_cases haa : a = a' <;> by_cases hee : e = e' <;>
     simp [staircaseMiddle, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
       haa, hee, eq_comm]
 
 /-- The literal three-gate time-reversal equation determines the normalized
+trace sign of any supplied standard form with `r = card α`. Source:
+arXiv:1703.09188, `UUdaggertrick-2`, `eq:sigma-from-trace`, lines 1587–1610. -/
+theorem TwoSiteStandardFormData.timeReversalSign_eq_of_local_relation_isUnitaryBetween
+    {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r : ℕ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData W u v) (hr : r = Fintype.card α) {σ : ℂ}
+    (x : Matrix (Fin ℓ × α) (α × Fin r) ℂ) (hx : x.IsUnitaryBetween)
+    (hlocal : staircaseMiddle (A := Fin ℓ) (E := Fin r) v * (u ⊗ₖ u) =
+      σ • (x ⊗ₖ xᴴ) * (staircaseMiddle (A := α) (E := α) v)ᴴ) :
+    timeReversalSign u v = σ := by
+  have hmid : (staircaseMiddle (A := α) (E := α) v)ᴴ *
+      staircaseMiddle (A := α) (E := α) v = 1 := by
+    rw [staircaseMiddle_conjTranspose, staircaseMiddle_mul, S.v_unitary.1,
+      staircaseMiddle_one]
+  have hfour : staircaseMiddle (A := Fin ℓ) (E := Fin r) v * (u ⊗ₖ u) *
+      staircaseMiddle (A := α) (E := α) v = σ • (x ⊗ₖ xᴴ) := by
+    rw [hlocal, Matrix.mul_assoc, hmid, Matrix.mul_one]
+  have htr : timeReversalTrace u v = σ * ((Fintype.card α * Fintype.card α : ℕ) : ℂ) := by
+    rw [timeReversalTrace, hfour, Matrix.mul_smul, Matrix.trace_smul,
+      trace_pairSwapMatrix_mul_kronecker_conjTranspose, hx.1, Matrix.trace_one]
+    simp [Fintype.card_prod, hr]
+  have hcard_pos : 0 < Fintype.card α := Fintype.card_pos_iff.mpr S.phys_nonempty
+  have hd : ((Fintype.card α * Fintype.card α : ℕ) : ℂ) ≠ 0 := by
+    exact_mod_cast Nat.mul_ne_zero hcard_pos.ne' hcard_pos.ne'
+  rw [timeReversalSign, htr]
+  calc
+    ((Fintype.card α * Fintype.card α : ℕ) : ℂ)⁻¹ *
+        (σ * ((Fintype.card α * Fintype.card α : ℕ) : ℂ)) =
+        σ * (((Fintype.card α * Fintype.card α : ℕ) : ℂ)⁻¹ *
+          ((Fintype.card α * Fintype.card α : ℕ) : ℂ)) := by ring
+    _ = σ := by rw [inv_mul_cancel₀ hd, mul_one]
+
+/-- The literal three-gate time-reversal equation determines the normalized
 trace sign of the actual supplied standard form. Source:
 arXiv:1703.09188, `UUdaggertrick-2`, `eq:sigma-from-trace`, lines 1587–1610. -/
 theorem TwoSiteStandardFormData.timeReversalSign_eq_of_local_relation
-    {W : MPOTensor (d * d) D}
+    {d D : ℕ} {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D)}
     {u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
     (S : TwoSiteStandardFormData W u v) {σ : ℂ}
     (x : Matrix.unitaryGroup (Fin d × Fin d) ℂ)
     (hlocal : staircaseMiddle (A := Fin d) (E := Fin d) v * (u ⊗ₖ u) =
       σ • ((x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) ⊗ₖ
         (x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)ᴴ) * (staircaseMiddle v)ᴴ) :
-    timeReversalSign u v = σ := by
-  classical
-  let : NeZero d := ⟨Nat.ne_of_gt S.phys_pos⟩
-  have hmid : (staircaseMiddle (A := Fin d) (E := Fin d) v)ᴴ *
-      staircaseMiddle v = 1 := by
-    rw [staircaseMiddle_conjTranspose, staircaseMiddle_mul, S.v_unitary.1,
-      staircaseMiddle_one]
-  have hfour : staircaseMiddle (A := Fin d) (E := Fin d) v * (u ⊗ₖ u) *
-      staircaseMiddle v =
-      σ • ((x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) ⊗ₖ
-        (x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)ᴴ) := by
-    rw [hlocal, Matrix.mul_assoc, hmid, Matrix.mul_one]
-  let e : Fin d × Fin d ≃ Fin (d * d) := finProdFinEquiv
-  let p := Equiv.prodCongr e e
-  let x' := Matrix.reindex e e (x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-  have hx' : x' ∈ Matrix.unitaryGroup (Fin (d * d)) ℂ :=
-    Matrix.reindex_mem_unitaryGroup e _ x.property
-  have hk : Matrix.reindex p p
-      ((x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) ⊗ₖ
-        (x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)ᴴ) = x' ⊗ₖ x'ᴴ := by
-    dsimp only [p, x']
-    rw [Matrix.conjTranspose_reindex]
-    exact (Matrix.kroneckerMap_reindex (fun a b : ℂ ↦ a * b) e e e e
-      (x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-      (x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)ᴴ).symm
-  have hfour' : Matrix.reindex p p
-        (staircaseMiddle (A := Fin d) (E := Fin d) v * (u ⊗ₖ u) * staircaseMiddle v) =
-      σ • (x' ⊗ₖ x'ᴴ) := by
-    simpa only [map_smul, Matrix.coe_reindexLinearEquiv, hk] using
-      congrArg (Matrix.reindexLinearEquiv ℂ ℂ p p) hfour
-  have htrace := Matrix.trace_swapMatrix_mul_of_eq_smul_kronecker_conjTranspose σ hx' hfour'
-  rw [← Matrix.trace_reindex p.symm] at htrace
-  change Matrix.trace ((Matrix.reindexRingEquiv ℂ p.symm)
-      (Matrix.swapMatrix (d * d) * Matrix.reindex p p
-        (staircaseMiddle v * (u ⊗ₖ u) * staircaseMiddle v))) = _ at htrace
-  rw [map_mul] at htrace
-  have hvalue : timeReversalTrace u v = σ * ((d * d : ℕ) : ℂ) := by
-    simpa only [Matrix.coe_reindexRingEquiv, ← Matrix.reindex_symm,
-      Equiv.symm_apply_apply, timeReversalTrace, p, e] using htrace
-  have hd : ((d * d : ℕ) : ℂ) ≠ 0 := by
-    exact_mod_cast Nat.mul_ne_zero (NeZero.ne d) (NeZero.ne d)
-  rw [timeReversalSign, hvalue]
-  calc
-    ((d * d : ℕ) : ℂ)⁻¹ * (σ * ((d * d : ℕ) : ℂ)) =
-        σ * (((d * d : ℕ) : ℂ)⁻¹ * ((d * d : ℕ) : ℂ)) := by ring
-    _ = σ := by rw [inv_mul_cancel₀ hd, mul_one]
+    timeReversalSign u v = σ :=
+  S.timeReversalSign_eq_of_local_relation_isUnitaryBetween (by simp)
+    (x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
+    ((Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr x.property) hlocal
 
 end MPOTensor
 
@@ -286,77 +334,44 @@ open scoped Matrix Kronecker BigOperators
 
 namespace MPOTensor
 
-variable {d D : ℕ}
-
 /-- Exchange of the two physical blocks in the length-two periodic
 operator. This is the intrinsic trace behind `eq:sigma-from-trace`,
 arXiv:1703.09188, lines 1595–1610. -/
-noncomputable def timeReversalPeriodicTrace (W : MPOTensor d D) : ℂ :=
-  Matrix.trace (Matrix.swapMatrix d *
-    Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d)) (mpo W 2))
+noncomputable def timeReversalPeriodicTrace {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    (W : MPTensor (α × α) (Fin D)) : ℂ :=
+  Matrix.trace (pairSwapMatrix *
+    Matrix.reindex (finTwoArrowEquiv α) (finTwoArrowEquiv α) (mpo W 2))
 
 /-- The normalized intrinsic trace of the two-block periodic operator,
 with normalization equal to the physical block dimension. Source:
 arXiv:1703.09188, `eq:sigma-from-trace`, lines 1595–1603. -/
-noncomputable def intrinsicTimeReversalSign (W : MPOTensor d D) : ℂ :=
-  (d : ℂ)⁻¹ * timeReversalPeriodicTrace W
+noncomputable def intrinsicTimeReversalSign {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    (W : MPTensor (α × α) (Fin D)) : ℂ :=
+  (Fintype.card α : ℂ)⁻¹ * timeReversalPeriodicTrace W
 
-private noncomputable def pairExchange (d : ℕ) :
-    Matrix ((Fin d × Fin d) × (Fin d × Fin d))
-      ((Fin d × Fin d) × (Fin d × Fin d)) ℂ :=
-  Matrix.reindex (finProdFinEquiv.prodCongr finProdFinEquiv).symm
-    (finProdFinEquiv.prodCongr finProdFinEquiv).symm (Matrix.swapMatrix (d * d))
-
-private theorem pairExchange_apply (i j : (Fin d × Fin d) × (Fin d × Fin d)) :
-    pairExchange d i j = if i.1 = j.2 ∧ i.2 = j.1 then 1 else 0 := by
-  change Matrix.swapMatrix (d * d)
-      (finProdFinEquiv i.1, finProdFinEquiv i.2)
-      (finProdFinEquiv j.1, finProdFinEquiv j.2) = _
-  rw [Matrix.swapMatrix_apply]
-  simp only [Equiv.apply_eq_iff_eq]
-
-private theorem pairExchange_mul_apply
-    (M : Matrix ((Fin d × Fin d) × (Fin d × Fin d))
-      ((Fin d × Fin d) × (Fin d × Fin d)) ℂ) (i j) :
-    (pairExchange d * M) i j = M (i.2, i.1) j := by
-  classical
-  simp [Matrix.mul_apply, Fintype.sum_prod_type, pairExchange_apply, ite_and, ite_mul]
-
-private theorem mul_pairExchange_apply
-    (M : Matrix ((Fin d × Fin d) × (Fin d × Fin d))
-      ((Fin d × Fin d) × (Fin d × Fin d)) ℂ) (i j) :
-    (M * pairExchange d) i j = M i (j.2, j.1) := by
-  classical
-  simp [Matrix.mul_apply, Fintype.sum_prod_type, pairExchange_apply, ite_and, mul_ite]
-
-private theorem pairExchange_sq : pairExchange d * pairExchange d = 1 := by
-  change (Matrix.reindexRingEquiv ℂ
-      (finProdFinEquiv.prodCongr finProdFinEquiv).symm) (Matrix.swapMatrix (d * d)) *
-    (Matrix.reindexRingEquiv ℂ
-      (finProdFinEquiv.prodCongr finProdFinEquiv).symm) (Matrix.swapMatrix (d * d)) = 1
-  rw [← map_mul, Matrix.swapMatrix_mul_self, map_one]
-
-private theorem twoSiteUnshiftedLayer_two
-    (u : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-    Matrix.reindex (finTwoArrowEquiv (Fin d × Fin d))
-        (finTwoArrowEquiv (Fin d × Fin d)) (twoSiteUnshiftedLayer (N := 2) u) = u ⊗ₖ u := by
+private theorem twoSiteUnshiftedLayer_two {α : Type*} {ℓ r : ℕ}
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ) :
+    Matrix.reindex (finTwoArrowEquiv (Fin ℓ × Fin r)) (finTwoArrowEquiv (α × α))
+        (twoSiteUnshiftedLayer (N := 2) u) = u ⊗ₖ u := by
   ext ⟨i, j⟩ ⟨k, l⟩
   simp [Matrix.reindex_apply, finTwoArrowEquiv, twoSiteUnshiftedLayer,
     Fin.prod_univ_two, Matrix.kroneckerMap_apply]
 
-private theorem twoSiteShiftedLayer_two
-    (v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-    Matrix.reindex (finTwoArrowEquiv (Fin d × Fin d))
-        (finTwoArrowEquiv (Fin d × Fin d)) (twoSiteShiftedLayer (N := 2) v) =
-      pairExchange d * staircaseMiddle (A := Fin d) (E := Fin d) v *
-        pairExchange d * staircaseMiddle v := by
-  ext ⟨⟨a, b⟩, c, e⟩ ⟨⟨a', b'⟩, c', e'⟩
+private theorem twoSiteShiftedLayer_two {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) :
+    Matrix.reindex (finTwoArrowEquiv (α × α)) (finTwoArrowEquiv (Fin ℓ × Fin r))
+        (twoSiteShiftedLayer (N := 2) v) =
+      (pairSwapMatrix : Matrix ((α × α) × (α × α)) ((α × α) × (α × α)) ℂ) *
+        staircaseMiddle (A := α) (E := α) v *
+        (pairSwapMatrix : Matrix ((α × Fin r) × (Fin ℓ × α)) ((Fin ℓ × α) × (α × Fin r)) ℂ) *
+        staircaseMiddle (A := Fin ℓ) (E := Fin r) v := by
+  ext ⟨⟨a, b⟩, c, e⟩ ⟨⟨t₁, s₁⟩, t₂, s₂⟩
   calc
-    _ = v (b, c) (b', c') * v (e, a) (e', a') := by
+    _ = v (b, c) (s₁, t₂) * v (e, a) (s₂, t₁) := by
       simp [Matrix.reindex_apply, finTwoArrowEquiv, twoSiteShiftedLayer, Fin.prod_univ_two]
     _ = _ := by
       rw [Matrix.mul_apply]
-      simp_rw [mul_pairExchange_apply, pairExchange_mul_apply]
+      simp_rw [mul_pairSwapMatrix_apply, pairSwapMatrix_mul_apply]
       simp [Fintype.sum_prod_type, staircaseMiddle, Matrix.kroneckerMap_apply,
         Matrix.one_apply, mul_ite, ite_mul, mul_comm]
 
@@ -365,63 +380,82 @@ operator on two physical blocks. No unitarity or symmetry is needed for
 the coordinate/circuit identity. Source context: arXiv:1703.09188,
 `eq:sigma-from-trace`, lines 1595–1610, and `StandardForm`, lines 603–617. -/
 theorem TwoSiteStandardFormData.timeReversalTrace_eq_periodicTrace
-    {W : MPOTensor (d * d) D}
-    {u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
+    {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r : ℕ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) :
     timeReversalTrace u v = timeReversalPeriodicTrace W := by
-  classical
-  let e : Fin d × Fin d ≃ Fin (d * d) := finProdFinEquiv
+  let e : (Fin 2 → α) ≃ α × α := finTwoArrowEquiv α
   let p := Equiv.prodCongr e e
-  let f := finTwoArrowEquiv (Fin d × Fin d)
-  let q := (finTwoArrowEquiv (Fin (d * d))).trans p.symm
-  have hq : (twoSitePairConfigEquiv d 2).symm.trans f = q := by
+  let f := finTwoArrowEquiv (α × α)
+  let q := (finTwoArrowEquiv (Fin 2 → α)).trans p
+  have hq : (twoSitePairConfigEquiv α 2).symm.trans f = q := by
     apply Equiv.ext
     intro z
     rfl
-  have h := congrArg (Matrix.reindexRingEquiv ℂ f)
+  have h := congrArg (Matrix.reindex f f)
     (TwoSiteStandardFormData.mpo_eq_shifted_mul_unshifted (N := 2) W u v S)
-  simp only [map_mul, Matrix.coe_reindexRingEquiv] at h
-  rw [twoSiteShiftedLayer_two, twoSiteUnshiftedLayer_two] at h
-  change Matrix.reindex ((twoSitePairConfigEquiv d 2).symm.trans f)
-      ((twoSitePairConfigEquiv d 2).symm.trans f) (mpo W 2) = _ at h
+  have hprod : Matrix.reindex f f
+      (twoSiteShiftedLayer (N := 2) v * twoSiteUnshiftedLayer (N := 2) u) =
+      Matrix.reindex f (finTwoArrowEquiv (Fin ℓ × Fin r)) (twoSiteShiftedLayer (N := 2) v) *
+        Matrix.reindex (finTwoArrowEquiv (Fin ℓ × Fin r)) f (twoSiteUnshiftedLayer (N := 2) u) := by
+    exact (Matrix.reindexLinearEquiv_mul ℂ ℂ f (finTwoArrowEquiv (Fin ℓ × Fin r)) f _ _).symm
+  rw [hprod, twoSiteShiftedLayer_two, twoSiteUnshiftedLayer_two] at h
+  change Matrix.reindex ((twoSitePairConfigEquiv α 2).symm.trans f)
+      ((twoSitePairConfigEquiv α 2).symm.trans f) (mpo W 2) = _ at h
   rw [hq] at h
+  have hswap : Matrix.reindex p p
+      (pairSwapMatrix : Matrix ((Fin 2 → α) × (Fin 2 → α)) ((Fin 2 → α) × (Fin 2 → α)) ℂ) =
+      pairSwapMatrix := by
+    ext ⟨a, b⟩ ⟨c, e'⟩
+    simp [Matrix.reindex_apply, p, pairSwapMatrix]
   have htrace : timeReversalPeriodicTrace W =
-      Matrix.trace (pairExchange d * Matrix.reindex q q (mpo W 2)) := by
-    rw [timeReversalPeriodicTrace, ← Matrix.trace_reindex p.symm]
-    change Matrix.trace ((Matrix.reindexRingEquiv ℂ p.symm)
-      (Matrix.swapMatrix (d * d) *
-        Matrix.reindex (finTwoArrowEquiv (Fin (d * d)))
-          (finTwoArrowEquiv (Fin (d * d))) (mpo W 2))) = _
+      Matrix.trace (pairSwapMatrix * Matrix.reindex q q (mpo W 2)) := by
+    rw [timeReversalPeriodicTrace, ← Matrix.trace_reindex p]
+    change Matrix.trace ((Matrix.reindexRingEquiv ℂ p)
+      (pairSwapMatrix *
+        Matrix.reindex (finTwoArrowEquiv (Fin 2 → α))
+          (finTwoArrowEquiv (Fin 2 → α)) (mpo W 2))) = _
     rw [map_mul]
+    simp only [Matrix.coe_reindexRingEquiv, hswap]
     rfl
   rw [htrace, h]
-  change Matrix.trace (pairExchange d *
-      (staircaseMiddle v * (u ⊗ₖ u) * staircaseMiddle v)) =
-    Matrix.trace (pairExchange d * (pairExchange d * staircaseMiddle v *
-      pairExchange d * staircaseMiddle v * (u ⊗ₖ u)))
+  unfold timeReversalTrace
+  set S₁ : Matrix ((α × α) × (α × α)) ((α × α) × (α × α)) ℂ := pairSwapMatrix
+  set S₂ : Matrix ((α × Fin r) × (Fin ℓ × α)) ((Fin ℓ × α) × (α × Fin r)) ℂ := pairSwapMatrix
+  set A := staircaseMiddle (A := Fin ℓ) (E := Fin r) v * (u ⊗ₖ u)
+  set B := staircaseMiddle (A := α) (E := α) v
   calc
-    _ = Matrix.trace (staircaseMiddle v * (pairExchange d * staircaseMiddle v * (u ⊗ₖ u))) := by
-      rw [← Matrix.mul_assoc, Matrix.trace_mul_comm]
-      simp only [Matrix.mul_assoc]
-    _ = _ := by
-      simp only [← Matrix.mul_assoc, pairExchange_sq, Matrix.one_mul]
+    Matrix.trace (S₂ * (A * B)) = Matrix.trace (S₂ * A * B) := by rw [← Matrix.mul_assoc]
+    _ = Matrix.trace (B * (S₂ * A)) := Matrix.trace_mul_comm _ _
+    _ = Matrix.trace (S₁ * S₁ * B * S₂ * A) := by
+      have hS₁ : S₁ * S₁ = 1 := pairSwapMatrix_mul_pairSwapMatrix
+      rw [hS₁, Matrix.one_mul, Matrix.mul_assoc]
+    _ = Matrix.trace (S₁ * (S₁ * B * S₂ * staircaseMiddle (A := Fin ℓ) (E := Fin r) v *
+          (u ⊗ₖ u))) := by
+      simp only [A, Matrix.mul_assoc]
 
 /-- The normalized gate expression equals an intrinsic value of the tensor's
 length-two operator. Source: arXiv:1703.09188,
 `eq:sigma-from-trace` and `prop:sigma-well-defined`, lines 1595–1631. -/
 theorem TwoSiteStandardFormData.timeReversalSign_eq_intrinsic
-    {W : MPOTensor (d * d) D}
-    {u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
+    {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r : ℕ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) :
     timeReversalSign u v = intrinsicTimeReversalSign W := by
   rw [timeReversalSign, intrinsicTimeReversalSign, S.timeReversalTrace_eq_periodicTrace]
+  simp [pow_two]
 
 /-- Equality of the two-site periodic operators determines the
 intrinsic trace, including between different ambient bond dimensions.
 No standard-form choice or canonical presentation is required.
 Source: arXiv:1703.09188, `prop:sigma-well-defined`, lines 1613--1627. -/
 theorem intrinsicTimeReversalSign_eq_of_mpo_two_eq
-    {D' : ℕ} {W : MPOTensor d D} {W' : MPOTensor d D'}
+    {α : Type*} [Fintype α] [DecidableEq α] {D D' : ℕ}
+    {W : MPTensor (α × α) (Fin D)} {W' : MPTensor (α × α) (Fin D')}
     (hEq : mpo W 2 = mpo W' 2) :
     intrinsicTimeReversalSign W = intrinsicTimeReversalSign W' := by
   rw [intrinsicTimeReversalSign, intrinsicTimeReversalSign,
@@ -433,8 +467,11 @@ No canonical presentation, source-cut choices or comparison gauges are
 needed. This is the intrinsic form of arXiv:1703.09188,
 `prop:sigma-well-defined`, lines 1613–1627. -/
 theorem TwoSiteStandardFormData.timeReversalSign_eq_of_mpo_two_eq
-    {D' : ℕ} {W : MPOTensor (d * d) D} {W' : MPOTensor (d * d) D'}
-    {u v u' v' : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
+    {α : Type*} [Fintype α] [DecidableEq α] {D D' ℓ r ℓ' r' : ℕ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {W' : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D')}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    {u' : Matrix (Fin ℓ' × Fin r') (α × α) ℂ} {v' : Matrix (α × α) (Fin r' × Fin ℓ') ℂ}
     (S : TwoSiteStandardFormData W u v) (S' : TwoSiteStandardFormData W' u' v')
     (hEq : mpo W 2 = mpo W' 2) : timeReversalSign u v = timeReversalSign u' v' := by
   rw [S.timeReversalSign_eq_intrinsic, S'.timeReversalSign_eq_intrinsic]
@@ -443,22 +480,24 @@ theorem TwoSiteStandardFormData.timeReversalSign_eq_of_mpo_two_eq
 /-- The intrinsic sign expression is continuous in the tensor,
 independently of all source-factor choices. Source context:
 arXiv:1703.09188, `prop:sigma-well-defined`, lines 1628–1630. -/
-theorem continuous_intrinsicTimeReversalSign :
-    Continuous (intrinsicTimeReversalSign : MPOTensor d D → ℂ) := by
-  have hmpo : Continuous (fun W : MPOTensor d D ↦ mpo W 2) := by
+theorem continuous_intrinsicTimeReversalSign
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} :
+    Continuous (intrinsicTimeReversalSign : MPTensor (α × α) (Fin D) → ℂ) := by
+  have hmpo : Continuous (fun W : MPTensor (α × α) (Fin D) ↦ mpo W 2) := by
     apply continuous_matrix
     intro σ τ
     exact (continuous_evalWord (List.ofFn σ) (List.ofFn τ)).matrix_trace
   exact continuous_const.mul (continuous_const.matrix_mul
-    (hmpo.matrix_reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d)))).matrix_trace
+    (hmpo.matrix_reindex (finTwoArrowEquiv α) (finTwoArrowEquiv α))).matrix_trace
 
 /-- A continuous path of tensors has constant intrinsic sign when
 each point admits a supplied standard form and the literal local
 time-reversal certificate. The choices are pointwise: no continuous gate,
 factor or unitary supplier is assumed. Source: arXiv:1703.09188,
 `prop:sigma-well-defined`, lines 1628–1630. -/
-theorem intrinsicTimeReversalSign_eq_on_path
-    (W : ℝ → MPOTensor (d * d) D) (hW : ContinuousOn W (Set.Icc (0 : ℝ) 1))
+theorem intrinsicTimeReversalSign_eq_on_path {d D : ℕ}
+    (W : ℝ → MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D))
+    (hW : ContinuousOn W (Set.Icc (0 : ℝ) 1))
     (hpoint : ∀ t ∈ Set.Icc (0 : ℝ) 1,
       ∃ u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ,
       ∃ _S : TwoSiteStandardFormData (W t) u v,

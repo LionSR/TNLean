@@ -111,44 +111,111 @@ private def middleRegroup (A B C E : Type*) : (A × B) × (C × E) ≃ (A × (B 
   left_inv _ := rfl
   right_inv _ := rfl
 
-private theorem staircaseMiddle_monomial (σ : Equiv.Perm (Fin d × Fin d))
-    (φ : Fin d × Fin d → ℤ) :
-    staircaseMiddle (A := Fin d) (E := Fin d) (monomial σ (fun s ↦ (φ s : ℂ))) =
+private theorem staircaseMiddle_monomial {α : Type*} [DecidableEq α]
+    (σ : Equiv.Perm (α × α)) (φ : α × α → ℤ) :
+    staircaseMiddle (A := α) (E := α) (monomial σ (fun s ↦ (φ s : ℂ))) =
       monomial ((middleRegroup _ _ _ _).trans
-          ((((1 : Equiv.Perm (Fin d)).prodCongr σ).prodCongr 1).trans
+          ((((1 : Equiv.Perm α).prodCongr σ).prodCongr 1).trans
             (middleRegroup _ _ _ _).symm))
         (fun s ↦ ((1 * φ (s.1.2, s.2.1) * 1 : ℤ) : ℂ)) := by
-  have h : staircaseMiddle (A := Fin d) (E := Fin d) (monomial σ (fun s ↦ (φ s : ℂ))) =
-      ((((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ monomial σ (fun s ↦ (φ s : ℂ))) ⊗ₖ
-        (1 : Matrix (Fin d) (Fin d) ℂ))).submatrix (middleRegroup _ _ _ _)
+  have h : staircaseMiddle (A := α) (E := α) (monomial σ (fun s ↦ (φ s : ℂ))) =
+      ((((1 : Matrix α α ℂ) ⊗ₖ monomial σ (fun s ↦ (φ s : ℂ))) ⊗ₖ
+        (1 : Matrix α α ℂ))).submatrix (middleRegroup _ _ _ _)
           (middleRegroup _ _ _ _) := rfl
   rw [h, one_eq_monomial_intCast, kronecker_monomial_intCast, kronecker_monomial_intCast,
     submatrix_monomial_intCast]
   rfl
 
-private theorem pairSwap_eq_monomial :
-    Matrix.reindex (finProdFinEquiv.prodCongr finProdFinEquiv).symm
-      (finProdFinEquiv.prodCongr finProdFinEquiv).symm (Matrix.swapMatrix (d * d)) =
-      monomial (Equiv.prodComm (Fin d × Fin d) (Fin d × Fin d)) (fun _ ↦ ((1 : ℤ) : ℂ)) := by
+private theorem pairSwapMatrix_eq_monomial {X : Type*} [DecidableEq X] :
+    (pairSwapMatrix : Matrix (X × X) (X × X) ℂ) =
+      monomial (Equiv.prodComm X X) (fun _ ↦ ((1 : ℤ) : ℂ)) := by
   ext ⟨a, b⟩ ⟨c, e⟩
-  simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, Equiv.prodCongr_apply,
-    Prod.map, swapMatrix_apply, monomial_apply, Equiv.prodComm_apply, Prod.swap,
-    Prod.mk.injEq, EmbeddingLike.apply_eq_iff_eq, Int.cast_one]
+  simp only [pairSwapMatrix_apply, monomial_apply, Equiv.prodComm_apply, Prod.swap,
+    Prod.mk.injEq, Int.cast_one]
 
-/-- The doubled shifted gate as a relabelled Kronecker product. -/
-private theorem doubledV_eq_submatrix (v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-    doubledV v = ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (v ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ))).submatrix
-      (doubledShiftOutEquiv d).symm (doubledShiftInEquiv d d d).symm := rfl
+private theorem timeReversalTrace_reindex {α α' L L' R R' : Type*}
+    [Fintype α] [Fintype α'] [Fintype L] [Fintype L'] [Fintype R] [Fintype R']
+    [DecidableEq α] [DecidableEq α'] [DecidableEq L] [DecidableEq L']
+    [DecidableEq R] [DecidableEq R']
+    (eα : α ≃ α') (eL : L ≃ L') (eR : R ≃ R')
+    (u : Matrix (L × R) (α × α) ℂ) (v : Matrix (α × α) (R × L) ℂ) :
+    timeReversalTrace
+        (Matrix.reindex (eL.prodCongr eR) (eα.prodCongr eα) u)
+        (Matrix.reindex (eα.prodCongr eα) (eR.prodCongr eL) v) =
+      timeReversalTrace u v := by
+  let p₁ := (eα.prodCongr eR).prodCongr (eL.prodCongr eα)
+  let p₂ := (eL.prodCongr eα).prodCongr (eα.prodCongr eR)
+  let p₃ := (eL.prodCongr eR).prodCongr (eL.prodCongr eR)
+  let p₄ := (eα.prodCongr eα).prodCongr (eα.prodCongr eα)
+  have hS : (pairSwapMatrix : Matrix ((α' × R') × (L' × α')) ((L' × α') × (α' × R')) ℂ) =
+      Matrix.reindex p₁ p₂
+        (pairSwapMatrix : Matrix ((α × R) × (L × α)) ((L × α) × (α × R)) ℂ) := by
+    ext ⟨⟨a, r⟩, ⟨l, b⟩⟩ ⟨⟨l', b'⟩, ⟨a', r'⟩⟩
+    simp [p₁, p₂, Matrix.reindex_apply, pairSwapMatrix_apply]
+  have hV₁ : staircaseMiddle (A := L') (E := R')
+      (Matrix.reindex (eα.prodCongr eα) (eR.prodCongr eL) v) =
+      Matrix.reindex p₂ p₃ (staircaseMiddle (A := L) (E := R) v) := by
+    ext ⟨⟨l, a⟩, ⟨b, r⟩⟩ ⟨⟨l', r'⟩, ⟨l'', r''⟩⟩
+    simp only [p₂, p₃, Matrix.reindex_apply, Matrix.submatrix_apply, staircaseMiddle,
+      Matrix.kroneckerMap_apply, Matrix.one_apply, Equiv.prodCongr_symm, Equiv.prodCongr_apply,
+      Prod.map_apply, Equiv.apply_eq_iff_eq]
+  have hU : Matrix.reindex (eL.prodCongr eR) (eα.prodCongr eα) u ⊗ₖ
+      Matrix.reindex (eL.prodCongr eR) (eα.prodCongr eα) u =
+      Matrix.reindex p₃ p₄ (u ⊗ₖ u) :=
+    Matrix.kroneckerMap_reindex (fun a b : ℂ ↦ a * b) _ _ _ _ u u
+  have hV₂ : staircaseMiddle (A := α') (E := α')
+      (Matrix.reindex (eα.prodCongr eα) (eR.prodCongr eL) v) =
+      Matrix.reindex p₄ p₁ (staircaseMiddle (A := α) (E := α) v) := by
+    ext ⟨⟨a, b⟩, ⟨c, e⟩⟩ ⟨⟨a', r⟩, ⟨l, e'⟩⟩
+    simp only [p₄, p₁, Matrix.reindex_apply, Matrix.submatrix_apply, staircaseMiddle,
+      Matrix.kroneckerMap_apply, Matrix.one_apply, Equiv.prodCongr_symm, Equiv.prodCongr_apply,
+      Prod.map_apply, Equiv.apply_eq_iff_eq]
+  unfold timeReversalTrace
+  rw [hS, hV₁, hU, hV₂]
+  change Matrix.trace
+    (Matrix.reindexLinearEquiv ℂ ℂ p₁ p₂ _ *
+      (Matrix.reindexLinearEquiv ℂ ℂ p₂ p₃ _ * Matrix.reindexLinearEquiv ℂ ℂ p₃ p₄ _ *
+        Matrix.reindexLinearEquiv ℂ ℂ p₄ p₁ _)) = _
+  rw [Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_mul]
+  simpa only [Matrix.coe_reindexLinearEquiv] using Matrix.trace_reindex p₁ _
 
-/-- The doubled unshifted gate as a product of two relabelled Kronecker products. -/
-private theorem doubledU_eq_mul (u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-    doubledU u v =
-      ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (v ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ))).submatrix
-          (doubledOutEquiv d d d).symm (doubledOutEquiv d d d).symm *
-        (u ⊗ₖ u).submatrix ((doubledOutEquiv d d d).symm.trans (doubledMidEquiv d d).symm)
-          (doubledInEquiv d).symm := by
-  rw [doubledU, reindex_apply, ← submatrix_mul_equiv _ _ _ (doubledOutEquiv d d d).symm]
-  rfl
+private theorem timeReversalSign_doubled_eq_staircase
+    (u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
+    timeReversalSign (doubledU u v) (doubledV v) =
+      timeReversalSign (staircaseMiddle (A := Fin d) (E := Fin d) v * (u ⊗ₖ u))
+        (staircaseMiddle (A := Fin d) (E := Fin d) v) := by
+  let eL : Fin d × Fin d ≃ Fin (d * Fintype.card (Fin d)) :=
+    ((Equiv.refl (Fin d)).prodCongr (Fintype.equivFin (Fin d))).trans finProdFinEquiv
+  let eR : Fin d × Fin d ≃ Fin (Fintype.card (Fin d) * d) :=
+    ((Fintype.equivFin (Fin d)).prodCongr (Equiv.refl (Fin d))).trans finProdFinEquiv
+  let eα : Fin d × Fin d ≃ (Fin 2 → Fin d) := (finTwoArrowEquiv (Fin d)).symm
+  have hu : doubledU u v = Matrix.reindex (eL.prodCongr eR) (eα.prodCongr eα)
+      (staircaseMiddle (A := Fin d) (E := Fin d) v * (u ⊗ₖ u)) := by
+    ext ⟨a, b⟩ ⟨i, j⟩
+    obtain ⟨⟨t, x⟩, rfl⟩ := eL.surjective a
+    obtain ⟨⟨y, s⟩, rfl⟩ := eR.surjective b
+    obtain ⟨⟨i₀, i₁⟩, rfl⟩ := eα.surjective i
+    obtain ⟨⟨j₀, j₁⟩, rfl⟩ := eα.surjective j
+    simp only [eL, eR, eα, Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_apply,
+      Equiv.refl_apply, doubledU_apply, finTwoArrowEquiv_symm_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_fin_one, Matrix.reindex_apply, Matrix.submatrix_apply,
+      Equiv.prodCongr_symm, Matrix.mul_apply, Fintype.sum_prod_type, staircaseMiddle,
+      Matrix.kroneckerMap_apply, Matrix.one_apply]
+    simp [Finset.sum_ite_eq]
+  have hv : doubledV v = Matrix.reindex (eα.prodCongr eα) (eR.prodCongr eL)
+      (staircaseMiddle (A := Fin d) (E := Fin d) v) := by
+    ext ⟨i, j⟩ ⟨b, a⟩
+    obtain ⟨⟨i₀, i₁⟩, rfl⟩ := eα.surjective i
+    obtain ⟨⟨j₀, j₁⟩, rfl⟩ := eα.surjective j
+    obtain ⟨⟨y, s⟩, rfl⟩ := eR.surjective b
+    obtain ⟨⟨t, x⟩, rfl⟩ := eL.surjective a
+    simp only [eL, eR, eα, Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_apply,
+      Equiv.refl_apply, doubledV_apply, finTwoArrowEquiv_symm_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_fin_one, Matrix.reindex_apply, Matrix.submatrix_apply,
+      Equiv.prodCongr_symm, staircaseMiddle, Matrix.kroneckerMap_apply, Matrix.one_apply]
+    by_cases h₁ : i₀ = y <;> by_cases h₂ : j₁ = x <;> simp [h₁, h₂]
+  rw [timeReversalSign, timeReversalSign, hu, hv, timeReversalTrace_reindex eα eL eR,
+    Fintype.card_congr eα]
 
 private theorem controlledZ_eq_monomial :
     controlledZ = monomial 1 (fun p ↦ ((if p = (1, 1) then -1 else 1 : ℤ) : ℂ)) := by
@@ -177,11 +244,11 @@ private theorem doubledU_smul_left {ℓ r : ℕ} (c : ℂ) (u : Matrix (Fin ℓ 
 private theorem timeReversalSign_doubled_czx :
     timeReversalSign (doubledU (controlledZ * (pauliX ⊗ₖ pauliX)) controlledZ)
       (doubledV controlledZ) = -1 := by
-  rw [timeReversalSign, timeReversalTrace, doubledU_eq_mul, doubledV_eq_submatrix,
+  rw [timeReversalSign_doubled_eq_staircase, timeReversalSign, timeReversalTrace,
     controlledZ_eq_monomial, pauliXX_eq_monomial, monomial_mul_monomial_intCast]
-  simp only [one_eq_monomial_intCast, kronecker_monomial_intCast, submatrix_monomial_intCast,
-    monomial_mul_monomial_intCast, pairSwap_eq_monomial, staircaseMiddle_monomial,
-    trace_monomial_intCast]
+  simp only [kronecker_monomial_intCast, monomial_mul_monomial_intCast,
+    pairSwapMatrix_eq_monomial, staircaseMiddle_monomial, trace_monomial_intCast,
+    Fintype.card_prod, Fintype.card_fin]
   have h : ∀ n : ℤ, n = -16 → (((2 * 2 * (2 * 2) : ℕ) : ℂ))⁻¹ * (n : ℂ) = -1 := by
     rintro n rfl
     norm_num
@@ -192,10 +259,10 @@ private theorem timeReversalSign_doubled_czx :
 private theorem timeReversalSign_doubled_one :
     timeReversalSign (doubledU (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) 1)
       (doubledV 1) = 1 := by
-  rw [timeReversalSign, timeReversalTrace, doubledU_eq_mul, doubledV_eq_submatrix]
-  simp only [one_eq_monomial_intCast, kronecker_monomial_intCast, submatrix_monomial_intCast,
-    monomial_mul_monomial_intCast, pairSwap_eq_monomial, staircaseMiddle_monomial,
-    trace_monomial_intCast]
+  rw [timeReversalSign_doubled_eq_staircase, timeReversalSign, timeReversalTrace]
+  simp only [one_eq_monomial_intCast, kronecker_monomial_intCast, monomial_mul_monomial_intCast,
+    pairSwapMatrix_eq_monomial, staircaseMiddle_monomial, trace_monomial_intCast,
+    Fintype.card_prod, Fintype.card_fin]
   have h : ∀ n : ℤ, n = 16 → (((2 * 2 * (2 * 2) : ℕ) : ℂ))⁻¹ * (n : ℂ) = 1 := by
     rintro n rfl
     norm_num
@@ -232,9 +299,9 @@ private theorem isUnitaryBetween_I_smul {M : Matrix (Fin 2 × Fin 2) (Fin 2 × F
 
 Source: arXiv:1703.09188, Example `example:czx`, lines 1913--1932, with the sign of equation
 `eq:sigma-from-trace`, lines 1595--1611. -/
-theorem intrinsicTimeReversalSign_blockTwo_czx :
-    intrinsicTimeReversalSign (MPOTensor.blockTwo
-      (standardFormTensorOfGates (controlledZ * (pauliX ⊗ₖ pauliX)) controlledZ)) = -1 := by
+theorem intrinsicTimeReversalSign_blockOp_two_czx :
+    intrinsicTimeReversalSign ((standardFormTensorOfGates
+      (controlledZ * (pauliX ⊗ₖ pauliX)) controlledZ).blockOp 2) = -1 := by
   rw [← (standardFormTensorOfGatesData _ _ isUnitaryBetween_czx
     isUnitaryBetween_controlledZ).doubled.timeReversalSign_eq_intrinsic]
   exact timeReversalSign_doubled_czx
@@ -242,9 +309,9 @@ theorem intrinsicTimeReversalSign_blockTwo_czx :
 /-- The second sign of the standard form of `1` and `1` is `1`.
 
 Source: arXiv:1703.09188, Example `ex:dagger-all-but-czx`, item 1, lines 1950--1952. -/
-theorem intrinsicTimeReversalSign_blockTwo_one :
-    intrinsicTimeReversalSign (MPOTensor.blockTwo
-      (standardFormTensorOfGates (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) 1)) = 1 := by
+theorem intrinsicTimeReversalSign_blockOp_two_one :
+    intrinsicTimeReversalSign ((standardFormTensorOfGates
+      (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) 1).blockOp 2) = 1 := by
   rw [← (standardFormTensorOfGatesData _ _ isUnitaryBetween_one
     isUnitaryBetween_one).doubled.timeReversalSign_eq_intrinsic]
   exact timeReversalSign_doubled_one
@@ -252,10 +319,9 @@ theorem intrinsicTimeReversalSign_blockTwo_one :
 /-- The second sign of the standard form of `i 1` and `1` is `1`.
 
 Source: arXiv:1703.09188, Example `ex:dagger-all-but-czx`, item 2, lines 1953--1955. -/
-theorem intrinsicTimeReversalSign_blockTwo_I_smul_one :
-    intrinsicTimeReversalSign (MPOTensor.blockTwo
-      (standardFormTensorOfGates (Complex.I • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ))
-        1)) = 1 := by
+theorem intrinsicTimeReversalSign_blockOp_two_I_smul_one :
+    intrinsicTimeReversalSign ((standardFormTensorOfGates
+      (Complex.I • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)) 1).blockOp 2) = 1 := by
   rw [← (standardFormTensorOfGatesData _ _ (isUnitaryBetween_I_smul isUnitaryBetween_one)
     isUnitaryBetween_one).doubled.timeReversalSign_eq_intrinsic, doubledU_smul_left,
     timeReversalSign_smul_left, timeReversalSign_doubled_one]
@@ -264,10 +330,9 @@ theorem intrinsicTimeReversalSign_blockTwo_I_smul_one :
 /-- The second sign of the standard form of `i CZ (X ⊗ X)` and `CZ` is `-1`.
 
 Source: arXiv:1703.09188, Example `ex:dagger-all-but-czx`, item 3, lines 1956--1958. -/
-theorem intrinsicTimeReversalSign_blockTwo_I_smul_czx :
-    intrinsicTimeReversalSign (MPOTensor.blockTwo
-      (standardFormTensorOfGates (Complex.I • (controlledZ * (pauliX ⊗ₖ pauliX)))
-        controlledZ)) = -1 := by
+theorem intrinsicTimeReversalSign_blockOp_two_I_smul_czx :
+    intrinsicTimeReversalSign ((standardFormTensorOfGates
+      (Complex.I • (controlledZ * (pauliX ⊗ₖ pauliX))) controlledZ).blockOp 2) = -1 := by
   rw [← (standardFormTensorOfGatesData _ _ (isUnitaryBetween_I_smul isUnitaryBetween_czx)
     isUnitaryBetween_controlledZ).doubled.timeReversalSign_eq_intrinsic, doubledU_smul_left,
     timeReversalSign_smul_left, timeReversalSign_doubled_czx]
@@ -304,14 +369,15 @@ private theorem twoSiteUnshiftedLayer_smul (c : ℂ)
   simp [twoSiteUnshiftedLayer, Finset.prod_mul_distrib]
 
 /-- Self-adjointness of the circuit gives self-adjointness of the periodic operator. -/
-private theorem mpo_eq_conjTranspose_of_circuit [NeZero N] {D : ℕ} {W : MPOTensor (d * d) D}
+private theorem mpo_eq_conjTranspose_of_circuit [NeZero N] {D : ℕ}
+    {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D)}
     {u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ} (S : TwoSiteStandardFormData W u v)
     (h : (twoSiteShiftedLayer (N := N) v * twoSiteUnshiftedLayer (N := N) u)ᴴ =
       twoSiteShiftedLayer (N := N) v * twoSiteUnshiftedLayer (N := N) u) :
     mpo W N = (mpo W N)ᴴ := by
   have hS := S.mpo_eq_shifted_mul_unshifted (N := N) W u v
-  apply (Matrix.reindex (twoSitePairConfigEquiv d N).symm
-    (twoSitePairConfigEquiv d N).symm).injective
+  apply (Matrix.reindex (twoSitePairConfigEquiv (Fin d) N).symm
+    (twoSitePairConfigEquiv (Fin d) N).symm).injective
   rw [← conjTranspose_reindex, hS, h]
 
 /-- A monomial matrix with integer phases whose permutation is an involution preserving the
@@ -376,7 +442,7 @@ private theorem czPhase_bond_flip [NeZero N] (s : Fin N → Fin 2 × Fin 2) :
     (B * E) * hsq (fun x ↦ (s x).1)
 
 private theorem shiftedPerm_one [NeZero N] :
-    (twoSiteShiftedPairEquiv (N := N) (ℓ := d) (r := d)).trans
+    (twoSiteShiftedPairEquiv (N := N) (β := Fin d) (γ := Fin d)).trans
         ((Equiv.piCongrRight fun _ : Fin N ↦ (1 : Equiv.Perm (Fin d × Fin d))).trans
           twoSiteShiftedPairEquiv.symm) = 1 :=
   Equiv.ext fun f ↦ by simp [Equiv.piCongrRight]
@@ -496,10 +562,10 @@ theorem timeReversalSigns_czx :
       mpo (standardFormTensorOfGates (controlledZ * (pauliX ⊗ₖ pauliX)) controlledZ) N =
         (mpo (standardFormTensorOfGates (controlledZ * (pauliX ⊗ₖ pauliX)) controlledZ) N)ᴴ) ∧
       timeReversalSign (controlledZ * (pauliX ⊗ₖ pauliX)) controlledZ = -1 ∧
-      intrinsicTimeReversalSign (MPOTensor.blockTwo
-        (standardFormTensorOfGates (controlledZ * (pauliX ⊗ₖ pauliX)) controlledZ)) = -1 :=
+      intrinsicTimeReversalSign ((standardFormTensorOfGates
+        (controlledZ * (pauliX ⊗ₖ pauliX)) controlledZ).blockOp 2) = -1 :=
   ⟨fun N hN _ ↦ have : NeZero N := ⟨hN.ne'⟩; mpo_czx_eq_conjTranspose N,
-    timeReversalSign_czx, intrinsicTimeReversalSign_blockTwo_czx⟩
+    timeReversalSign_czx, intrinsicTimeReversalSign_blockOp_two_czx⟩
 
 /-- **Trivial class.** The standard form of `u = v = 1` is time-reversal invariant and has
 `σ⁽¹⁾ = σ⁽²⁾ = 1`.
@@ -510,10 +576,10 @@ theorem timeReversalSigns_one :
       mpo (standardFormTensorOfGates (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) 1) N =
         (mpo (standardFormTensorOfGates (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) 1) N)ᴴ) ∧
       timeReversalSign (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) 1 = 1 ∧
-      intrinsicTimeReversalSign (MPOTensor.blockTwo
-        (standardFormTensorOfGates (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) 1)) = 1 :=
+      intrinsicTimeReversalSign ((standardFormTensorOfGates
+        (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) 1).blockOp 2) = 1 :=
   ⟨fun N hN _ ↦ have : NeZero N := ⟨hN.ne'⟩; mpo_one_eq_conjTranspose N,
-    timeReversalSign_one, intrinsicTimeReversalSign_blockTwo_one⟩
+    timeReversalSign_one, intrinsicTimeReversalSign_blockOp_two_one⟩
 
 /-- **Modified trivial class.** The standard form of `u = i 1` and `v = 1` is time-reversal
 invariant on the rings of an even number of standard-form sites and has `σ⁽¹⁾ = -1`,
@@ -527,10 +593,10 @@ theorem timeReversalSigns_I_smul_one :
         (mpo (standardFormTensorOfGates
           (Complex.I • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)) 1) N)ᴴ) ∧
       timeReversalSign (Complex.I • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)) 1 = -1 ∧
-      intrinsicTimeReversalSign (MPOTensor.blockTwo (standardFormTensorOfGates
-        (Complex.I • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)) 1)) = 1 :=
+      intrinsicTimeReversalSign ((standardFormTensorOfGates
+        (Complex.I • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)) 1).blockOp 2) = 1 :=
   ⟨fun N hN heven ↦ have : NeZero N := ⟨hN.ne'⟩; mpo_I_smul_one_eq_conjTranspose N heven,
-    timeReversalSign_I_smul_one, intrinsicTimeReversalSign_blockTwo_I_smul_one⟩
+    timeReversalSign_I_smul_one, intrinsicTimeReversalSign_blockOp_two_I_smul_one⟩
 
 /-- **Modified CZX class.** The standard form of `u = i CZ (X ⊗ X)` and `v = CZ` is
 time-reversal invariant on the rings of an even number of standard-form sites and has
@@ -544,10 +610,10 @@ theorem timeReversalSigns_I_smul_czx :
         (mpo (standardFormTensorOfGates (Complex.I • (controlledZ * (pauliX ⊗ₖ pauliX)))
           controlledZ) N)ᴴ) ∧
       timeReversalSign (Complex.I • (controlledZ * (pauliX ⊗ₖ pauliX))) controlledZ = 1 ∧
-      intrinsicTimeReversalSign (MPOTensor.blockTwo (standardFormTensorOfGates
-        (Complex.I • (controlledZ * (pauliX ⊗ₖ pauliX))) controlledZ)) = -1 :=
+      intrinsicTimeReversalSign ((standardFormTensorOfGates
+        (Complex.I • (controlledZ * (pauliX ⊗ₖ pauliX))) controlledZ).blockOp 2) = -1 :=
   ⟨fun N hN heven ↦ have : NeZero N := ⟨hN.ne'⟩; mpo_I_smul_czx_eq_conjTranspose N heven,
-    timeReversalSign_I_smul_czx, intrinsicTimeReversalSign_blockTwo_I_smul_czx⟩
+    timeReversalSign_I_smul_czx, intrinsicTimeReversalSign_blockOp_two_I_smul_czx⟩
 
 end TimeReversalExamples
 

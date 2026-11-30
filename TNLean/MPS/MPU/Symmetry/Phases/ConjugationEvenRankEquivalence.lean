@@ -33,15 +33,15 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor
 
-variable {d D₁ D₂ ℓ r : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {d D₁ D₂ ℓ r : ℕ}
 
 /-- **Case I of Proposition `corconj`.** Standard-form gates `u, v` satisfy the
 conjugation relations of Proposition `prop1conj`,
 `conj u = (x ⊗ y) u` and `conj v = v (y† ⊗ x†)`, with symmetric unitaries `x, y`.
 Source: arXiv:1703.09188, Propositions `prop1conj` (lines 1014--1027) and
 `corconj` (lines 1098--1110). -/
-def IsConjugationCaseI (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) : Prop :=
+def IsConjugationCaseI {α : Type*} (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) : Prop :=
   ∃ (x : Matrix (Fin ℓ) (Fin ℓ) ℂ) (y : Matrix (Fin r) (Fin r) ℂ),
     x ∈ Matrix.unitaryGroup (Fin ℓ) ℂ ∧ y ∈ Matrix.unitaryGroup (Fin r) ℂ ∧ xᵀ = x ∧ yᵀ = y ∧
       u.map (starRingEnd ℂ) = (x ⊗ₖ y) * u ∧ v.map (starRingEnd ℂ) = v * (yᴴ ⊗ₖ xᴴ)
@@ -50,8 +50,8 @@ def IsConjugationCaseI (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
 conjugation relations of Proposition `prop1conj` with skew-symmetric unitaries
 `x, y`. Source: arXiv:1703.09188, Propositions `prop1conj` (lines 1014--1027) and
 `corconj` (lines 1111--1120). -/
-def IsConjugationCaseII (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) : Prop :=
+def IsConjugationCaseII {α : Type*} (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) : Prop :=
   ∃ (x : Matrix (Fin ℓ) (Fin ℓ) ℂ) (y : Matrix (Fin r) (Fin r) ℂ),
     x ∈ Matrix.unitaryGroup (Fin ℓ) ℂ ∧ y ∈ Matrix.unitaryGroup (Fin r) ℂ ∧ xᵀ = -x ∧
       yᵀ = -y ∧ u.map (starRingEnd ℂ) = (x ⊗ₖ y) * u ∧ v.map (starRingEnd ℂ) = v * (yᴴ ⊗ₖ xᴴ)
@@ -72,25 +72,31 @@ private theorem reindex_mul_reindex {m n o m' n' o' : Type*} [Fintype n] [Fintyp
   simp only [Matrix.reindex_apply]
   exact Matrix.submatrix_mul_equiv A B e.symm f.symm g.symm
 
+omit [DecidableEq α] in
 /-- **The doubled gates keep the symplectic normal form.** If
 `conj u = (X ⊗ Y) u` and `conj v = v (Y ⊗ X)` with `X² = -1` and `Y² = -1`,
-then `conj u⁽²⁾ = ((X ⊗ 1_d) ⊗ (1_d ⊗ Y)) u⁽²⁾`.
+then `conj u⁽²⁾ = ((X ⊗ 1_α) ⊗ (1_α ⊗ Y)) u⁽²⁾`.
 Source: arXiv:1703.09188, proof of Corollary `cor:equiv-under-conjugation`,
 lines 1559--1564. -/
-theorem doubledU_map_star_of_skew {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+theorem doubledU_map_star_of_skew {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     {X : Matrix (Fin ℓ) (Fin ℓ) ℂ} {Y : Matrix (Fin r) (Fin r) ℂ}
     (hX : X * X = -1) (hY : Y * Y = -1)
     (hu : u.map (starRingEnd ℂ) = (X ⊗ₖ Y) * u) (hv : v.map (starRingEnd ℂ) = v * (Y ⊗ₖ X)) :
     (doubledU u v).map (starRingEnd ℂ) =
-      (Matrix.reindex finProdFinEquiv finProdFinEquiv (X ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) ⊗ₖ
+      (Matrix.reindex finProdFinEquiv finProdFinEquiv
+          (X ⊗ₖ (1 : Matrix (Fin (Fintype.card α)) (Fin (Fintype.card α)) ℂ)) ⊗ₖ
         Matrix.reindex finProdFinEquiv finProdFinEquiv
-          ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ Y)) * doubledU u v := by
-  set Z : Matrix (Fin ℓ × ((Fin d × Fin d) × Fin r)) (Fin ℓ × ((Fin d × Fin d) × Fin r)) ℂ :=
-    X ⊗ₖ ((1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) ⊗ₖ Y)
-  have hZ : Matrix.reindex finProdFinEquiv finProdFinEquiv (X ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) ⊗ₖ
-      Matrix.reindex finProdFinEquiv finProdFinEquiv ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ Y) =
-      Matrix.reindex (doubledOutEquiv ℓ d r) (doubledOutEquiv ℓ d r) Z := by
+          ((1 : Matrix (Fin (Fintype.card α)) (Fin (Fintype.card α)) ℂ) ⊗ₖ Y)) *
+        doubledU u v := by
+  classical
+  set Z : Matrix (Fin ℓ × ((α × α) × Fin r)) (Fin ℓ × ((α × α) × Fin r)) ℂ :=
+    X ⊗ₖ ((1 : Matrix (α × α) (α × α) ℂ) ⊗ₖ Y)
+  have hZ : Matrix.reindex finProdFinEquiv finProdFinEquiv
+        (X ⊗ₖ (1 : Matrix (Fin (Fintype.card α)) (Fin (Fintype.card α)) ℂ)) ⊗ₖ
+      Matrix.reindex finProdFinEquiv finProdFinEquiv
+        ((1 : Matrix (Fin (Fintype.card α)) (Fin (Fintype.card α)) ℂ) ⊗ₖ Y) =
+      Matrix.reindex (doubledOutEquiv ℓ α r) (doubledOutEquiv ℓ α r) Z := by
     ext ⟨i, j⟩ ⟨i', j'⟩
     obtain ⟨⟨t, a⟩, rfl⟩ := finProdFinEquiv.surjective i
     obtain ⟨⟨b, s⟩, rfl⟩ := finProdFinEquiv.surjective j
@@ -129,19 +135,23 @@ theorem doubledU_map_star_of_skew {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d
     hKZ, Matrix.mul_assoc, reindex_mul_reindex]
 
 /-- **The doubled shifted gate keeps the symplectic normal form.** If
-`conj v = v (Y ⊗ X)`, then `conj v⁽²⁾ = v⁽²⁾ ((1_d ⊗ Y) ⊗ (X ⊗ 1_d))`.
+`conj v = v (Y ⊗ X)`, then `conj v⁽²⁾ = v⁽²⁾ ((1_α ⊗ Y) ⊗ (X ⊗ 1_α))`.
 Source: arXiv:1703.09188, proof of Corollary `cor:equiv-under-conjugation`,
 lines 1559--1564. -/
-theorem doubledV_map_star_of_skew {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+theorem doubledV_map_star_of_skew {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     {X : Matrix (Fin ℓ) (Fin ℓ) ℂ} {Y : Matrix (Fin r) (Fin r) ℂ}
     (hv : v.map (starRingEnd ℂ) = v * (Y ⊗ₖ X)) :
     (doubledV v).map (starRingEnd ℂ) = doubledV v *
-      (Matrix.reindex finProdFinEquiv finProdFinEquiv ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ Y) ⊗ₖ
-        Matrix.reindex finProdFinEquiv finProdFinEquiv (X ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ))) := by
-  have hZ : Matrix.reindex finProdFinEquiv finProdFinEquiv ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ Y) ⊗ₖ
-      Matrix.reindex finProdFinEquiv finProdFinEquiv (X ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) =
-      Matrix.reindex (doubledShiftInEquiv ℓ d r) (doubledShiftInEquiv ℓ d r)
-        ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ ((Y ⊗ₖ X) ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ))) := by
+      (Matrix.reindex finProdFinEquiv finProdFinEquiv
+          ((1 : Matrix (Fin (Fintype.card α)) (Fin (Fintype.card α)) ℂ) ⊗ₖ Y) ⊗ₖ
+        Matrix.reindex finProdFinEquiv finProdFinEquiv
+          (X ⊗ₖ (1 : Matrix (Fin (Fintype.card α)) (Fin (Fintype.card α)) ℂ))) := by
+  have hZ : Matrix.reindex finProdFinEquiv finProdFinEquiv
+        ((1 : Matrix (Fin (Fintype.card α)) (Fin (Fintype.card α)) ℂ) ⊗ₖ Y) ⊗ₖ
+      Matrix.reindex finProdFinEquiv finProdFinEquiv
+        (X ⊗ₖ (1 : Matrix (Fin (Fintype.card α)) (Fin (Fintype.card α)) ℂ)) =
+      Matrix.reindex (doubledShiftInEquiv ℓ α r) (doubledShiftInEquiv ℓ α r)
+        ((1 : Matrix α α ℂ) ⊗ₖ ((Y ⊗ₖ X) ⊗ₖ (1 : Matrix α α ℂ))) := by
     ext ⟨i, j⟩ ⟨i', j'⟩
     obtain ⟨⟨b, s⟩, rfl⟩ := finProdFinEquiv.surjective i
     obtain ⟨⟨t, a⟩, rfl⟩ := finProdFinEquiv.surjective j
@@ -291,21 +301,23 @@ theorem sourceSkewForm_mul_self {n : ℕ} (h : Even n) :
 /-- **Determinants of the doubled gates.** For gates of determinant `±1` and an
 even physical dimension, `det u⁽²⁾ = 1` and `det v⁽²⁾` is the sign of the change
 of identification. Source: arXiv:1703.09188, lines 1556--1560. -/
-theorem det_doubled_of_sign {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ} (hd : Even d) (hℓr : r * ℓ = d * d)
-    (e : Fin ℓ × Fin r ≃ Fin d × Fin d)
+theorem det_doubled_of_sign {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ} (hd : Even (Fintype.card α))
+    (hℓr : r * ℓ = Fintype.card α * Fintype.card α)
+    (e : Fin ℓ × Fin r ≃ α × α)
     (ht : (u.submatrix id e).det = 1 ∨ (u.submatrix id e).det = -1)
     (hs : (v.submatrix id (e.symm.trans (Equiv.prodComm _ _))).det = 1 ∨
       (v.submatrix id (e.symm.trans (Equiv.prodComm _ _))).det = -1) :
     ((doubledU u v).submatrix id (doubledIdent e)).det = 1 ∧
       ((doubledV v).submatrix id
-        ((doubledIdent e).symm.trans (Equiv.prodComm (Fin (ℓ * d)) (Fin (d * r))))).det =
+        ((doubledIdent e).symm.trans
+          (Equiv.prodComm (Fin (ℓ * Fintype.card α)) (Fin (Fintype.card α * r))))).det =
         (Equiv.Perm.sign (((doubledIdent e).symm.trans (Equiv.prodComm _ _)).trans
           (doubledShiftIdent (e.symm.trans (Equiv.prodComm _ _))).symm) : ℂ) := by
-  have hev : ∀ s : ℂ, s = 1 ∨ s = -1 → s ^ (d * d) = 1 := by
+  have hev : ∀ s : ℂ, s = 1 ∨ s = -1 → s ^ (Fintype.card α * Fintype.card α) = 1 := by
     rintro s (rfl | rfl)
     · simp
-    · exact (hd.mul_right d).neg_one_pow
+    · exact (hd.mul_right _).neg_one_pow
   refine ⟨?_, ?_⟩
   · rw [det_doubledU_submatrix, hℓr, hev _ hs, one_mul, pow_mul]
     rcases ht with h | h <;> simp [h]
@@ -344,10 +356,11 @@ private theorem reindexRanks_v_submatrix {P : Type*} {ℓ' r' : ℕ}
 /-- **Case I normal form.** Standard-form data in Case I can be gauged to real
 gates (eq. `ortuv`). Source: arXiv:1703.09188, Proposition `corconj`,
 lines 1098--1110 and 1124--1128. -/
-theorem TwoSiteStandardFormData.exists_real_of_caseI {D : ℕ} {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ} {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+theorem TwoSiteStandardFormData.exists_real_of_caseI {D : ℕ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) (h : IsConjugationCaseI u v) :
-    ∃ (U : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ) (V : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ),
+    ∃ (U : Matrix (Fin ℓ × Fin r) (α × α) ℂ) (V : Matrix (α × α) (Fin r × Fin ℓ) ℂ),
       Nonempty (TwoSiteStandardFormData W U V) ∧ U.map (starRingEnd ℂ) = U ∧
         V.map (starRingEnd ℂ) = V := by
   obtain ⟨x, y, hx, hy, hxT, hyT, hu, hv⟩ := h
@@ -357,11 +370,12 @@ theorem TwoSiteStandardFormData.exists_real_of_caseI {D : ℕ} {W : MPOTensor (d
 /-- **Case II normal form.** Standard-form data in Case II can be gauged to gates
 in the symplectic normal form (eq. `sympuv`). Source: arXiv:1703.09188,
 Proposition `corconj`, lines 1111--1120 and 1129--1149. -/
-theorem TwoSiteStandardFormData.exists_symplectic_of_caseII {D : ℕ} {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ} {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+theorem TwoSiteStandardFormData.exists_symplectic_of_caseII {D : ℕ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) (hℓ : Even ℓ) (hr : Even r)
     (h : IsConjugationCaseII u v) :
-    ∃ (U : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ) (V : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ),
+    ∃ (U : Matrix (Fin ℓ × Fin r) (α × α) ℂ) (V : Matrix (α × α) (Fin r × Fin ℓ) ℂ),
       Nonempty (TwoSiteStandardFormData W U V) ∧
         U.map (starRingEnd ℂ) = (Matrix.sourceSkewForm hℓ ⊗ₖ Matrix.sourceSkewForm hr) * U ∧
         V.map (starRingEnd ℂ) = V * (Matrix.sourceSkewForm hr ⊗ₖ Matrix.sourceSkewForm hℓ) := by
@@ -393,28 +407,28 @@ theorem equivalentUnderSymmetry_conjugation_of_same_case
     (h₁ : IsMPUCanonicalFormII 𝒰₁) (h₂ : IsMPUCanonicalFormII 𝒰₂)
     {u₁ u₂ : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
     {v₁ v₂ : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
-    (S₁ : TwoSiteStandardFormData (blockTwo 𝒰₁) u₁ v₁)
-    (S₂ : TwoSiteStandardFormData (blockTwo 𝒰₂) u₂ v₂)
+    (S₁ : TwoSiteStandardFormData (𝒰₁.blockOp 2) u₁ v₁)
+    (S₂ : TwoSiteStandardFormData (𝒰₂.blockOp 2) u₂ v₂)
     (hℓ : Even ℓ) (hr : Even r)
     (hcase : (IsConjugationCaseI u₁ v₁ ∧ IsConjugationCaseI u₂ v₂) ∨
       (IsConjugationCaseII u₁ v₁ ∧ IsConjugationCaseII u₂ v₂)) :
     EquivalentUnderSymmetry conjugationSymmetryFamily 𝒰₁ 𝒰₂ := by
-  apply equivalentUnderSymmetry_conjugation_of_blockTensor_blockTwo h₁ h₂
+  apply equivalentUnderSymmetry_conjugation_of_blockOp_two_blockOp_two h₁ h₂
   -- One identification of `ℂ^ℓ ⊗ ℂ^r` with `ℂ^d ⊗ ℂ^d`.
   have hcard : Fintype.card (Fin ℓ × Fin r) = Fintype.card (Fin d × Fin d) := by
     have h1 := Matrix.IsIsometry.card_le u₁ S₁.u_unitary.1
     have h2 := Matrix.IsCoisometry.card_le u₁ S₁.u_unitary.2
     omega
-  have hℓr : r * ℓ = d * d := by
+  have hℓr : r * ℓ = Fintype.card (Fin d) * Fintype.card (Fin d) := by
     simpa [Fintype.card_prod, Nat.mul_comm] using hcard
-  have hd : Even d := by
-    have h : Even (d * d) := hℓr ▸ hr.mul_right ℓ
+  have hd : Even (Fintype.card (Fin d)) := by
+    have h : Even (Fintype.card (Fin d) * Fintype.card (Fin d)) := hℓr ▸ hr.mul_right ℓ
     rcases Nat.even_mul.mp h with h | h <;> exact h
   let e : Fin ℓ × Fin r ≃ Fin d × Fin d := Fintype.equivOfCardEq hcard
   set f := e.symm.trans (Equiv.prodComm (Fin ℓ) (Fin r))
   set e' := doubledIdent e
-  have hℓd : Even (ℓ * d) := hd.mul_left ℓ
-  have hdr : Even (d * r) := hd.mul_right r
+  have hℓd : Even (ℓ * Fintype.card (Fin d)) := hd.mul_left ℓ
+  have hdr : Even (Fintype.card (Fin d) * r) := hd.mul_right r
   rcases hcase with ⟨hc₁, hc₂⟩ | ⟨hc₁, hc₂⟩
   · -- Case I: real gates, and real doubled gates.
     obtain ⟨U₁, V₁, ⟨T₁⟩, hU₁, hV₁⟩ := S₁.exists_real_of_caseI hc₁
@@ -425,7 +439,8 @@ theorem equivalentUnderSymmetry_conjugation_of_same_case
     obtain ⟨hu₂, hv₂⟩ := det_doubled_of_sign hd hℓr e
       (det_submatrix_eq_one_or_neg_one_of_real T₂.u_unitary hU₂ e)
       (det_submatrix_eq_one_or_neg_one_of_real T₂.v_unitary hV₂ f)
-    exact strictlyEquivalentUnderSymmetry_conjugation_of_det_eq_of_even h₁.blockTwo h₂.blockTwo
+    exact strictlyEquivalentUnderSymmetry_conjugation_of_det_eq_of_even
+      (h₁.blockOp 2 (by decide)) (h₂.blockOp 2 (by decide))
       T₁.doubled T₂.doubled hℓd hdr
       (Or.inl ⟨by rw [doubledU_map_star, hU₁, hV₁], by rw [doubledV_map_star, hV₁],
         by rw [doubledU_map_star, hU₂, hV₂], by rw [doubledV_map_star, hV₂]⟩)
@@ -443,8 +458,8 @@ theorem equivalentUnderSymmetry_conjugation_of_same_case
     obtain ⟨hu₂, hv₂⟩ := det_doubled_of_sign hd hℓr e
       (det_submatrix_eq_one_or_neg_one_of_map_star_eq_mul T₂.u_unitary hdetS hU₂ e)
       (det_submatrix_eq_one_or_neg_one_of_map_star_eq_mul_right T₂.v_unitary hdetS' hV₂ f)
-    obtain ⟨σ, hσ⟩ := exists_reindex_sourceSkewForm_kronecker_one d hℓ hℓd
-    obtain ⟨τ, hτ⟩ := exists_reindex_one_kronecker_sourceSkewForm d hr hdr
+    obtain ⟨σ, hσ⟩ := exists_reindex_sourceSkewForm_kronecker_one (Fintype.card (Fin d)) hℓ hℓd
+    obtain ⟨τ, hτ⟩ := exists_reindex_one_kronecker_sourceSkewForm (Fintype.card (Fin d)) hr hdr
     have hsympU : ∀ {U : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
         {V : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ},
         U.map (starRingEnd ℂ) = (Matrix.sourceSkewForm hℓ ⊗ₖ Matrix.sourceSkewForm hr) * U →
@@ -464,7 +479,8 @@ theorem equivalentUnderSymmetry_conjugation_of_same_case
           ← reindex_mul_reindex _ (Equiv.prodCongr τ σ), kronecker_reindex, hσ, hτ]
     obtain ⟨hsu₁, hsv₁⟩ := hsympU hU₁ hV₁
     obtain ⟨hsu₂, hsv₂⟩ := hsympU hU₂ hV₂
-    exact strictlyEquivalentUnderSymmetry_conjugation_of_det_eq_of_even h₁.blockTwo h₂.blockTwo
+    exact strictlyEquivalentUnderSymmetry_conjugation_of_det_eq_of_even
+      (h₁.blockOp 2 (by decide)) (h₂.blockOp 2 (by decide))
       (T₁.doubled.reindexRanks σ τ) (T₂.doubled.reindexRanks σ τ) hℓd hdr
       (Or.inr ⟨hsu₁, hsv₁, hsu₂, hsv₂⟩) ((Equiv.prodCongr σ τ).symm.trans e')
       (by rw [det_reindexRanks_u, det_reindexRanks_u, hu₁, hu₂])

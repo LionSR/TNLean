@@ -42,49 +42,49 @@ open scoped Matrix Kronecker BigOperators
 
 namespace MPOTensor.TwoSiteStandardFormData
 
-variable {d D ℓ r : ℕ} {W : MPOTensor (d * d) D}
-  {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-  {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r : ℕ}
+  {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+  {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+  {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
 
 /-- Left factor of the first cut of the supplied tensor: retain its first
 output spin and the original right half factor. Source: arXiv:1703.09188,
 `eq:block-twosites`, lines 1237–1244, and `eq:sf-svd`, lines 479–506. -/
 noncomputable def cutX₁ (S : TwoSiteStandardFormData W u v) :
-    Matrix (Fin (d * d) × Fin D) (Fin d × Fin r) ℂ :=
+    Matrix ((Fin 2 → α) × Fin D) (α × Fin r) ℂ :=
   fun (i, γ) (a, s) ↦
-    (1 : Matrix (Fin d) (Fin d) ℂ) (finProdFinEquiv.symm i).1 a *
-      S.X₁ ((finProdFinEquiv.symm i).2, γ) s
+    (1 : Matrix α α ℂ) (i 0) a * S.X₁ (i 1, γ) s
 
 /-- Right factor of the first cut, obtained by joining the unshifted gate
 to the original left half factor. Source: arXiv:1703.09188,
 `eq:block-twosites`, lines 1237–1244, and `eq:sf-svd`, lines 479–506. -/
 noncomputable def cutY₁ (S : TwoSiteStandardFormData W u v) :
-    Matrix (Fin d × Fin r) (Fin D × Fin (d * d)) ℂ :=
-  fun (a, s) (α, j) ↦ ∑ t : Fin ℓ,
-    S.X₂ (α, a) t * u (t, s) (finProdFinEquiv.symm j)
+    Matrix (α × Fin r) (Fin D × (Fin 2 → α)) ℂ :=
+  fun (a, s) (c, j) ↦ ∑ t : Fin ℓ,
+    S.X₂ (c, a) t * u (t, s) (j 0, j 1)
 
 /-- Left factor of the second cut: retain its second output spin and the
 original left half factor. Source: arXiv:1703.09188,
 `eq:block-twosites`, lines 1237–1244, and `eq:sf-svd`, lines 479–506. -/
 noncomputable def cutX₂ (S : TwoSiteStandardFormData W u v) :
-    Matrix (Fin D × Fin (d * d)) (Fin ℓ × Fin d) ℂ :=
-  fun (α, i) (t, b) ↦ S.X₂ (α, (finProdFinEquiv.symm i).1) t *
-    (1 : Matrix (Fin d) (Fin d) ℂ) (finProdFinEquiv.symm i).2 b
+    Matrix (Fin D × (Fin 2 → α)) (Fin ℓ × α) ℂ :=
+  fun (c, i) (t, b) ↦ S.X₂ (c, i 0) t *
+    (1 : Matrix α α ℂ) (i 1) b
 
 /-- Right factor of the second cut, joining the unshifted gate to the
 original right half factor. Source: arXiv:1703.09188,
 `eq:block-twosites`, lines 1237–1244, and `eq:sf-svd`, lines 479–506. -/
 noncomputable def cutY₂ (S : TwoSiteStandardFormData W u v) :
-    Matrix (Fin ℓ × Fin d) (Fin (d * d) × Fin D) ℂ :=
+    Matrix (Fin ℓ × α) ((Fin 2 → α) × Fin D) ℂ :=
   fun (t, b) (j, γ) ↦ ∑ s : Fin r,
-    u (t, s) (finProdFinEquiv.symm j) * S.X₁ (b, γ) s
+    u (t, s) (j 0, j 1) * S.X₁ (b, γ) s
 
 /-- The first actual cut factors through the displayed pair space. Source:
 arXiv:1703.09188, `eq:block-twosites`, lines 1237–1244. -/
 theorem sourceCutM₁_eq_cutX₁_mul_cutY₁ (S : TwoSiteStandardFormData W u v) :
     sourceCutM₁ W = S.cutX₁ * S.cutY₁ := by
   classical
-  ext ⟨i, γ⟩ ⟨α, j⟩
+  ext ⟨i, γ⟩ ⟨c, j⟩
   rw [sourceCutM₁_apply, S.W_apply]
   simp only [Matrix.mul_apply, Fintype.sum_prod_type, cutX₁, cutY₁,
     Matrix.one_apply, ite_mul, zero_mul, Finset.mul_sum,
@@ -100,7 +100,7 @@ arXiv:1703.09188, `eq:block-twosites`, lines 1237–1244. -/
 theorem sourceCutM₂_eq_cutX₂_mul_cutY₂ (S : TwoSiteStandardFormData W u v) :
     sourceCutM₂ W = S.cutX₂ * S.cutY₂ := by
   classical
-  ext ⟨α, i⟩ ⟨j, γ⟩
+  ext ⟨c, i⟩ ⟨j, γ⟩
   rw [sourceCutM₂_apply, S.W_apply]
   simp only [Matrix.mul_apply, Fintype.sum_prod_type, cutX₂, cutY₂,
     Matrix.one_apply, mul_ite, ite_mul, mul_zero, zero_mul,
@@ -117,15 +117,16 @@ three-gate expression, with no additional blocking. Source:
 arXiv:1703.09188, `eq:block-twosites` and `UUdaggertrick`, lines 1237–1252. -/
 theorem cutY₂_cutY₁_eq_staircaseMiddle_mul_kronecker
     (S : TwoSiteStandardFormData W u v) :
-    (fun (l : (Fin ℓ × Fin d) × (Fin d × Fin r))
-      (r : (Fin d × Fin d) × (Fin d × Fin d)) ↦
-      ∑ β : Fin D, S.cutY₂ l.1 (finProdFinEquiv r.1, β) *
-        S.cutY₁ l.2 (β, finProdFinEquiv r.2)) =
+    (fun (l : (Fin ℓ × α) × (α × Fin r))
+      (r : (α × α) × (α × α)) ↦
+      ∑ β : Fin D, S.cutY₂ l.1 ((finTwoArrowEquiv α).symm r.1, β) *
+        S.cutY₁ l.2 (β, (finTwoArrowEquiv α).symm r.2)) =
       staircaseMiddle (A := Fin ℓ) (E := Fin r) v * (u ⊗ₖ u) := by
   classical
   apply Matrix.ext
   rintro ⟨⟨a, b⟩, c, e⟩ ⟨i, j⟩
-  simp only [cutY₁, cutY₂, Equiv.symm_apply_apply]
+  simp only [cutY₁, cutY₂, finTwoArrowEquiv_symm_apply, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one, Prod.mk.eta]
   change _ = ∑ k : (Fin ℓ × Fin r) × (Fin ℓ × Fin r),
     ((1 : Matrix (Fin ℓ) (Fin ℓ) ℂ) a k.1.1 *
       v (b, c) (k.1.2, k.2.1) * (1 : Matrix (Fin r) (Fin r) ℂ) e k.2.2) *
@@ -148,20 +149,20 @@ original spins. Source: arXiv:1703.09188, `eq:block-twosites` and
 `UUdaggertrick`, lines 1237–1252. -/
 theorem cutX₁_cutX₂_eq_staircaseMiddle
     (S : TwoSiteStandardFormData W u v) :
-    (fun (l : (Fin d × Fin d) × (Fin d × Fin d))
-      (r : (Fin d × Fin r) × (Fin ℓ × Fin d)) ↦
-      ∑ β : Fin D, S.cutX₁ (finProdFinEquiv l.1, β) r.1 *
-        S.cutX₂ (β, finProdFinEquiv l.2) r.2) =
-      staircaseMiddle (A := Fin d) (E := Fin d) v := by
+    (fun (l : (α × α) × (α × α))
+      (r : (α × Fin r) × (Fin ℓ × α)) ↦
+      ∑ β : Fin D, S.cutX₁ ((finTwoArrowEquiv α).symm l.1, β) r.1 *
+        S.cutX₂ (β, (finTwoArrowEquiv α).symm l.2) r.2) =
+      staircaseMiddle (A := α) (E := α) v := by
   classical
   apply Matrix.ext
   rintro ⟨⟨a, b⟩, c, e⟩ ⟨⟨a', b'⟩, c', e'⟩
-  simp only [cutX₁, cutX₂, Matrix.one_apply, Equiv.symm_apply_apply]
+  simp only [cutX₁, cutX₂, Matrix.one_apply, finTwoArrowEquiv_symm_apply]
   change (∑ β : Fin D,
-      (1 : Matrix (Fin d) (Fin d) ℂ) a a' * S.X₁ (b, β) b' *
-        (S.X₂ (β, c) c' * (1 : Matrix (Fin d) (Fin d) ℂ) e e')) =
-    (1 : Matrix (Fin d) (Fin d) ℂ) a a' * v (b, c) (b', c') *
-      (1 : Matrix (Fin d) (Fin d) ℂ) e e'
+      (1 : Matrix α α ℂ) a a' * S.X₁ (b, β) b' *
+        (S.X₂ (β, c) c' * (1 : Matrix α α ℂ) e e')) =
+    (1 : Matrix α α ℂ) a a' * v (b, c) (b', c') *
+      (1 : Matrix α α ℂ) e e'
   rw [S.v_apply]
   simp only [Finset.sum_mul, Finset.mul_sum]
   apply Finset.sum_congr rfl
@@ -172,48 +173,49 @@ private theorem cutX₂_isIsometry_of_normalized_half_factor
     (S : TwoSiteStandardFormData W u v) (hX : S.X₂.IsIsometry) :
     S.cutX₂.IsIsometry := by
   classical
-  let e : ((Fin D × Fin d) × Fin d) ≃ (Fin D × Fin (d * d)) :=
-    (Equiv.prodAssoc _ _ _).trans (Equiv.prodCongr (Equiv.refl _) finProdFinEquiv)
-  have hI : (1 : Matrix (Fin d) (Fin d) ℂ).IsIsometry := by
+  let e : ((Fin D × α) × α) ≃ (Fin D × (Fin 2 → α)) :=
+    (Equiv.prodAssoc _ _ _).trans (Equiv.prodCongr (Equiv.refl _) (finTwoArrowEquiv α).symm)
+  have hI : (1 : Matrix α α ℂ).IsIsometry := by
     simp [Matrix.IsIsometry]
-  have h := Matrix.IsIsometry.kronecker S.X₂ (1 : Matrix (Fin d) (Fin d) ℂ) hX hI
+  have h := Matrix.IsIsometry.kronecker S.X₂ (1 : Matrix α α ℂ) hX hI
   have h' := Matrix.IsIsometry.reindex _ h e (Equiv.refl _)
   have hfactor : S.cutX₂ = Matrix.reindex e (Equiv.refl _)
-      (S.X₂ ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) := by
-    ext ⟨α, i⟩ ⟨t, b⟩
-    simp [cutX₂, e, Matrix.reindex_apply, Matrix.kroneckerMap_apply, Matrix.one_apply]
+      (S.X₂ ⊗ₖ (1 : Matrix α α ℂ)) := by
+    ext ⟨c, i⟩ ⟨t, b⟩
+    simp [cutX₂, e, finTwoArrowEquiv, Matrix.reindex_apply, Matrix.kroneckerMap_apply,
+      Matrix.one_apply]
   rw [hfactor]
   exact h'
 
 private theorem cutX₁_weighted_isometry_of_normalized_half_factor
     (S : TwoSiteStandardFormData W u v) (ρ : Matrix (Fin D) (Fin D) ℂ)
-    (hX : S.X₁ᴴ * sourceWeight (α := Fin d) ρ * S.X₁ = 1) :
-    S.cutX₁ᴴ * sourceWeight (α := Fin (d * d)) ρ * S.cutX₁ = 1 := by
+    (hX : S.X₁ᴴ * sourceWeight (α := α) ρ * S.X₁ = 1) :
+    S.cutX₁ᴴ * sourceWeight (α := Fin 2 → α) ρ * S.cutX₁ = 1 := by
   classical
-  let e : (Fin d × (Fin d × Fin D)) ≃ (Fin (d * d) × Fin D) :=
-    (Equiv.prodAssoc _ _ _).symm.trans (Equiv.prodCongr finProdFinEquiv (Equiv.refl _))
-  let I : Matrix (Fin d) (Fin d) ℂ := 1
+  let e : (α × (α × Fin D)) ≃ ((Fin 2 → α) × Fin D) :=
+    (Equiv.prodAssoc _ _ _).symm.trans (Equiv.prodCongr (finTwoArrowEquiv α).symm (Equiv.refl _))
+  let I : Matrix α α ℂ := 1
   have hfactor : S.cutX₁ = Matrix.reindex e (Equiv.refl _) (I ⊗ₖ S.X₁) := by
     ext ⟨i, γ⟩ ⟨a, s⟩
-    simp [cutX₁, e, I, Matrix.reindex_apply, Matrix.kroneckerMap_apply, Matrix.one_apply]
-  have hweight : sourceWeight (α := Fin (d * d)) ρ =
-      Matrix.reindex e e (I ⊗ₖ sourceWeight (α := Fin d) ρ) := by
-    ext ⟨i, α⟩ ⟨j, β⟩
-    obtain ⟨⟨a, b⟩, rfl⟩ := finProdFinEquiv.surjective i
-    obtain ⟨⟨a', b'⟩, rfl⟩ := finProdFinEquiv.surjective j
+    simp [cutX₁, e, I, finTwoArrowEquiv, Matrix.reindex_apply, Matrix.kroneckerMap_apply,
+      Matrix.one_apply]
+  have hweight : sourceWeight (α := Fin 2 → α) ρ =
+      Matrix.reindex e e (I ⊗ₖ sourceWeight (α := α) ρ) := by
+    ext ⟨i, c⟩ ⟨j, β⟩
+    obtain ⟨⟨a, b⟩, rfl⟩ := (finTwoArrowEquiv α).symm.surjective i
+    obtain ⟨⟨a', b'⟩, rfl⟩ := (finTwoArrowEquiv α).symm.surjective j
     by_cases haa : a = a' <;> by_cases hbb : b = b' <;>
-      simp [sourceWeight, e, I, Matrix.reindex_apply, Matrix.kroneckerMap_apply,
-        Prod.mk.injEq, haa, hbb]
-  have hprod : (I ⊗ₖ S.X₁)ᴴ * (I ⊗ₖ sourceWeight (α := Fin d) ρ) * (I ⊗ₖ S.X₁) = 1 := by
+      simp [sourceWeight, e, I, Matrix.reindex_apply, Matrix.kroneckerMap_apply, haa, hbb]
+  have hprod : (I ⊗ₖ S.X₁)ᴴ * (I ⊗ₖ sourceWeight (α := α) ρ) * (I ⊗ₖ S.X₁) = 1 := by
     rw [Matrix.conjTranspose_kronecker]
-    change ((1 : Matrix (Fin d) (Fin d) ℂ)ᴴ ⊗ₖ S.X₁ᴴ) *
-        (1 ⊗ₖ sourceWeight (α := Fin d) ρ) * (1 ⊗ₖ S.X₁) = 1
+    change ((1 : Matrix α α ℂ)ᴴ ⊗ₖ S.X₁ᴴ) *
+        (1 ⊗ₖ sourceWeight (α := α) ρ) * (1 ⊗ₖ S.X₁) = 1
     rw [Matrix.conjTranspose_one, ← Matrix.mul_kronecker_mul,
       ← Matrix.mul_kronecker_mul]
     simp only [Matrix.one_mul, hX, Matrix.one_kronecker_one]
   rw [hfactor, hweight, Matrix.conjTranspose_reindex]
   change Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) e (I ⊗ₖ S.X₁)ᴴ *
-      Matrix.reindexLinearEquiv ℂ ℂ e e (I ⊗ₖ sourceWeight (α := Fin d) ρ) *
+      Matrix.reindexLinearEquiv ℂ ℂ e e (I ⊗ₖ sourceWeight (α := α) ρ) *
       Matrix.reindexLinearEquiv ℂ ℂ e (Equiv.refl _) (I ⊗ₖ S.X₁) = 1
   rw [Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_mul, hprod,
     Matrix.reindexLinearEquiv_one]
@@ -222,43 +224,16 @@ end MPOTensor.TwoSiteStandardFormData
 
 namespace MPOTensor
 
-/-- The actual two-site block retains the reduced canonical presentation and
-its original boundary. The direct-block coordinate transport is explicit.
-Source: arXiv:1703.09188, lines 269–305 and `eq:block-twosites`, lines 1237–1244. -/
-noncomputable def IsMPUCanonicalFormII.blockTwo
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U) :
-    IsMPUCanonicalFormII (MPOTensor.blockTwo U) := by
-  let V := MPOTensor.reindexPhysical (twoSiteBlockEquiv d) (MPOTensor.blockTensor U 2)
-  let hV := ((hU.blockOp 2 (by decide)).reindexPhysical
-    (Kraus.decodeBlockEquiv d 2)).reindexPhysical (twoSiteBlockEquiv d)
-  have heq : MPOTensor.blockTwo U = V := blockTwo_eq_blockTensor_reindex U
-  have heqN : (normalizedFlattening (MPOTensor.blockTwo U)) = normalizedFlattening V :=
-    congrArg normalizedFlattening heq
-  refine {
-    isMPU := ?_
-    cfii := heqN.symm ▸ hV.cfii
-    fullSupport_eq := MPSTensor.CanonicalFormIIData.hasFullSupport_cast
-      hV.cfii hV.hasFullSupport heqN
-    ρ := hU.ρ
-    ρ_posDef := hU.ρ_posDef
-    ρ_isDiag := hU.ρ_isDiag
-    ρ_trace := hU.ρ_trace
-    ρ_fixed := ?_ }
-  · rw [heq]
-    exact hV.isMPU
-  · rw [heq]
-    exact hV.ρ_fixed
-
 /-- The coarse first cut factor of the actual canonical source standard form
 has its required weighted normalization, at the original canonical boundary.
 The normalization is derived from the source-factor construction, not supplied
 as a new witness. Source: arXiv:1703.09188, `eq:block-twosites`, lines 1237–1244,
 and `Y1Y1X1X1`, lines 487–494. -/
 theorem IsMPUCanonicalFormII.twoSite_cutX₁_weighted_isometry
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
-    (hsimple : IsMPUSimple U) :
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
+    (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U) :
     (hU.twoSiteStandardFormData hsimple).cutX₁ᴴ *
-        sourceWeight (α := Fin (d * d)) hU.ρ * (hU.twoSiteStandardFormData hsimple).cutX₁ = 1 :=
+        sourceWeight (α := Fin 2 → α) hU.ρ * (hU.twoSiteStandardFormData hsimple).cutX₁ = 1 :=
   TwoSiteStandardFormData.cutX₁_weighted_isometry_of_normalized_half_factor
     (hU.twoSiteStandardFormData hsimple) hU.ρ
     (sourceFactors U hU.ρ hU.ρ_posDef).X₁_weighted_isometry
@@ -268,8 +243,8 @@ is an isometry. No extra normalization witness is assumed. Source:
 arXiv:1703.09188, `eq:block-twosites`, lines 1237–1244, and
 `Y1Y1X1X1`, lines 487–494. -/
 theorem IsMPUCanonicalFormII.twoSite_cutX₂_isIsometry
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
-    (hsimple : IsMPUSimple U) :
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
+    (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U) :
     (hU.twoSiteStandardFormData hsimple).cutX₂.IsIsometry :=
   TwoSiteStandardFormData.cutX₂_isIsometry_of_normalized_half_factor
     (hU.twoSiteStandardFormData hsimple)
@@ -281,9 +256,9 @@ blocking rank saturation; no endpoint-rank identity is assumed. Source:
 arXiv:1703.09188, `index-well-defined`, lines 697–704, and
 `eq:block-twosites`, lines 1237–1244. -/
 theorem IsMPUCanonicalFormII.twoSite_sourceRanks
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
-    (hsimple : IsMPUSimple U) :
-    r[MPOTensor.blockTwo U] = d * r[U] ∧ ℓ[MPOTensor.blockTwo U] = ℓ[U] * d := by
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
+    (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U) :
+    r[U.blockOp 2] = Fintype.card α * r[U] ∧ ℓ[U.blockOp 2] = ℓ[U] * Fintype.card α := by
   have hone := MPOTensor.blockOp_one_eq_reindexPhysical U
   have hSone : IsMPUSimple (U.blockOp 1) := by
     rw [hone]
@@ -291,30 +266,25 @@ theorem IsMPUCanonicalFormII.twoSite_sourceRanks
   have hStwo : IsMPUSimple (U.blockOp 2) :=
     hU.isMPU.blockOp_isMPUSimple_of_le (by decide) (by decide) hSone
   have hranks := blockingRanks_eq_pow_mul_of_products U (by decide : 1 ≤ 2)
-    (by simpa only [Fintype.card_fin] using Nat.pos_of_ne_zero hU.neZero_phys.out)
+    (Fintype.card_pos_iff.mpr hU.nonempty_phys)
     (hU.rightRank_mul_leftRank_blockOp (by decide) hSone)
     (hU.rightRank_mul_leftRank_blockOp (by decide) hStwo)
   simp only [hone, rightRank_reindexPhysical, leftRank_reindexPhysical,
-    Fintype.card_fin, Nat.reduceSub, pow_one] at hranks
-  rw [blockTwo_eq_reindexPhysical_blockOp, rightRank_reindexPhysical, leftRank_reindexPhysical]
+    Nat.reduceSub, pow_one] at hranks
   exact ⟨hranks.1, hranks.2.trans (Nat.mul_comm _ _)⟩
 
 /-- Simplicity of the actual two-site block follows from the derived
 source ranks and the canonical rank-product criterion. Source:
 arXiv:1703.09188, `blockingsimple`, lines 442–446, and `ThmFund1`, lines 563–601. -/
-theorem IsMPUCanonicalFormII.isMPUSimple_blockTwo
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
-    (hsimple : IsMPUSimple U) : IsMPUSimple (MPOTensor.blockTwo U) := by
-  obtain ⟨hr, hl⟩ := hU.twoSite_sourceRanks hsimple
-  have hprod : r[U] * ℓ[U] = d * d := by
-    have h := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
-    simpa only [Fintype.card_fin] using h
-  apply (hU.blockTwo.isMPUSimple_tfae.out 1 2).mpr
-  simp only [Fintype.card_fin]
-  rw [hr, hl]
-  calc
-    d * r[U] * (ℓ[U] * d) = (d * d) * (r[U] * ℓ[U]) := by ring
-    _ = (d * d) * (d * d) := by rw [hprod]
+theorem IsMPUCanonicalFormII.isMPUSimple_blockOp_two
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
+    (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U) :
+    IsMPUSimple (U.blockOp 2) := by
+  have hone := MPOTensor.blockOp_one_eq_reindexPhysical U
+  have hSone : IsMPUSimple (U.blockOp 1) := by
+    rw [hone]
+    exact hsimple.reindexPhysical _
+  exact hU.isMPU.blockOp_isMPUSimple_of_le (by decide) (by decide) hSone
 
 private theorem exists_right_inverse_of_rank_eq_card
     {a b : Type*} [Fintype a] [Fintype b] [DecidableEq a]
@@ -332,29 +302,32 @@ derived; the original recorded canonical boundary is retained. Source:
 arXiv:1703.09188, `eq:block-twosites`, lines 1237–1244, using the
 normalizations `Y1Y1X1X1` and right inverses `YZ=1`, lines 487–506. -/
 noncomputable def IsMPUCanonicalFormII.twoSiteSourceFactors
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
-    (hsimple : IsMPUSimple U) : SourceFactors (MPOTensor.blockTwo U) hU.ρ := by
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
+    (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U) :
+    SourceFactors (U.blockOp 2) hU.ρ := by
   classical
   let S := hU.twoSiteStandardFormData hsimple
   obtain ⟨hr, hl⟩ := hU.twoSite_sourceRanks hsimple
-  let er : (Fin d × Fin r[U]) ≃ Fin r[MPOTensor.blockTwo U] :=
-    finProdFinEquiv.trans (finCongr hr.symm)
-  let el : (Fin ℓ[U] × Fin d) ≃ Fin ℓ[MPOTensor.blockTwo U] :=
-    finProdFinEquiv.trans (finCongr hl.symm)
-  have hY₁ : S.cutY₁.rank = Fintype.card (Fin d × Fin r[U]) := by
+  let er : (α × Fin r[U]) ≃ Fin r[U.blockOp 2] :=
+    ((Fintype.equivFin α).prodCongr (Equiv.refl _)).trans
+      (finProdFinEquiv.trans (finCongr hr.symm))
+  let el : (Fin ℓ[U] × α) ≃ Fin ℓ[U.blockOp 2] :=
+    ((Equiv.refl _).prodCongr (Fintype.equivFin α)).trans
+      (finProdFinEquiv.trans (finCongr hl.symm))
+  have hY₁ : S.cutY₁.rank = Fintype.card (α × Fin r[U]) := by
     apply le_antisymm S.cutY₁.rank_le_card_height
     calc
-      Fintype.card (Fin d × Fin r[U]) = Fintype.card (Fin r[MPOTensor.blockTwo U]) :=
+      Fintype.card (α × Fin r[U]) = Fintype.card (Fin r[U.blockOp 2]) :=
         Fintype.card_congr er
-      _ = (sourceCutM₁ (MPOTensor.blockTwo U)).rank := by rw [Fintype.card_fin]; rfl
+      _ = (sourceCutM₁ (U.blockOp 2)).rank := by rw [Fintype.card_fin]; rfl
       _ = (S.cutX₁ * S.cutY₁).rank := congrArg Matrix.rank S.sourceCutM₁_eq_cutX₁_mul_cutY₁
       _ ≤ S.cutY₁.rank := Matrix.rank_mul_le_right _ _
-  have hY₂ : S.cutY₂.rank = Fintype.card (Fin ℓ[U] × Fin d) := by
+  have hY₂ : S.cutY₂.rank = Fintype.card (Fin ℓ[U] × α) := by
     apply le_antisymm S.cutY₂.rank_le_card_height
     calc
-      Fintype.card (Fin ℓ[U] × Fin d) = Fintype.card (Fin ℓ[MPOTensor.blockTwo U]) :=
+      Fintype.card (Fin ℓ[U] × α) = Fintype.card (Fin ℓ[U.blockOp 2]) :=
         Fintype.card_congr el
-      _ = (sourceCutM₂ (MPOTensor.blockTwo U)).rank := by rw [Fintype.card_fin]; rfl
+      _ = (sourceCutM₂ (U.blockOp 2)).rank := by rw [Fintype.card_fin]; rfl
       _ = (S.cutX₂ * S.cutY₂).rank := congrArg Matrix.rank S.sourceCutM₂_eq_cutX₂_mul_cutY₂
       _ ≤ S.cutY₂.rank := Matrix.rank_mul_le_right _ _
   let Z₁ := Classical.choose (exists_right_inverse_of_rank_eq_card S.cutY₁ hY₁)
@@ -374,12 +347,12 @@ noncomputable def IsMPUCanonicalFormII.twoSiteSourceFactors
     X₂_isometry := ?_
     Y₁_mul_Z₁ := ?_
     Y₂_mul_Z₂ := ?_ }
-  · change sourceCutM₁ (MPOTensor.blockTwo U) =
+  · change sourceCutM₁ (U.blockOp 2) =
       Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) er S.cutX₁ *
         Matrix.reindexLinearEquiv ℂ ℂ er (Equiv.refl _) S.cutY₁
     rw [Matrix.reindexLinearEquiv_mul]
     exact S.sourceCutM₁_eq_cutX₁_mul_cutY₁
-  · change sourceCutM₂ (MPOTensor.blockTwo U) =
+  · change sourceCutM₂ (U.blockOp 2) =
       Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) el S.cutX₂ *
         Matrix.reindexLinearEquiv ℂ ℂ el (Equiv.refl _) S.cutY₂
     rw [Matrix.reindexLinearEquiv_mul]
@@ -387,7 +360,7 @@ noncomputable def IsMPUCanonicalFormII.twoSiteSourceFactors
   · rw [Matrix.conjTranspose_reindex]
     change Matrix.reindexLinearEquiv ℂ ℂ er (Equiv.refl _) S.cutX₁ᴴ *
         Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) (Equiv.refl _)
-          (sourceWeight (α := Fin (d * d)) hU.ρ) *
+          (sourceWeight (α := Fin 2 → α) hU.ρ) *
         Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) er S.cutX₁ = 1
     rw [Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_mul,
       hU.twoSite_cutX₁_weighted_isometry hsimple, Matrix.reindexLinearEquiv_one]
@@ -404,56 +377,64 @@ noncomputable def IsMPUCanonicalFormII.twoSiteSourceFactors
 with only its canonical rank and physical-pair identifications. Source:
 arXiv:1703.09188, `eq:block-twosites`, lines 1237–1249. -/
 theorem IsMPUCanonicalFormII.twoSiteSourceFactors_sourceU
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
-    (hsimple : IsMPUSimple U) :
-    let er := finProdFinEquiv.trans (finCongr (hU.twoSite_sourceRanks hsimple).1.symm)
-    let el := finProdFinEquiv.trans (finCongr (hU.twoSite_sourceRanks hsimple).2.symm)
-    SourceFactors.sourceU (MPOTensor.blockTwo U) (hU.twoSiteSourceFactors hsimple) =
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
+    (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U) :
+    let er := ((Fintype.equivFin α).prodCongr (Equiv.refl _)).trans
+      (finProdFinEquiv.trans (finCongr (hU.twoSite_sourceRanks hsimple).1.symm))
+    let el := ((Equiv.refl _).prodCongr (Fintype.equivFin α)).trans
+      (finProdFinEquiv.trans (finCongr (hU.twoSite_sourceRanks hsimple).2.symm))
+    SourceFactors.sourceU (U.blockOp 2) (hU.twoSiteSourceFactors hsimple) =
       Matrix.reindex (Equiv.prodCongr el er)
-        (Equiv.prodCongr finProdFinEquiv finProdFinEquiv)
+        (Equiv.prodCongr (finTwoArrowEquiv α).symm (finTwoArrowEquiv α).symm)
         (staircaseMiddle (A := Fin ℓ[U]) (E := Fin r[U])
           (sourceV U hU.ρ hU.ρ_posDef) *
             (sourceU U hU.ρ hU.ρ_posDef ⊗ₖ sourceU U hU.ρ hU.ρ_posDef)) := by
   let S := hU.twoSiteStandardFormData hsimple
-  let er := finProdFinEquiv.trans (finCongr (hU.twoSite_sourceRanks hsimple).1.symm)
-  let el := finProdFinEquiv.trans (finCongr (hU.twoSite_sourceRanks hsimple).2.symm)
-  change SourceFactors.sourceU (MPOTensor.blockTwo U) (hU.twoSiteSourceFactors hsimple) =
+  let er := ((Fintype.equivFin α).prodCongr (Equiv.refl _)).trans
+    (finProdFinEquiv.trans (finCongr (hU.twoSite_sourceRanks hsimple).1.symm))
+  let el := ((Equiv.refl _).prodCongr (Fintype.equivFin α)).trans
+    (finProdFinEquiv.trans (finCongr (hU.twoSite_sourceRanks hsimple).2.symm))
+  change SourceFactors.sourceU (U.blockOp 2) (hU.twoSiteSourceFactors hsimple) =
     Matrix.reindex (Equiv.prodCongr el er)
-      (Equiv.prodCongr finProdFinEquiv finProdFinEquiv) _
+      (Equiv.prodCongr (finTwoArrowEquiv α).symm (finTwoArrowEquiv α).symm) _
   rw [← S.cutY₂_cutY₁_eq_staircaseMiddle_mul_kronecker]
   apply Matrix.ext
   rintro ⟨l, r⟩ ⟨i, j⟩
   change (∑ β : Fin D, S.cutY₂ (el.symm l) (i, β) * S.cutY₁ (er.symm r) (β, j)) =
     ∑ β : Fin D,
-      S.cutY₂ (el.symm l) (finProdFinEquiv (finProdFinEquiv.symm i), β) *
-        S.cutY₁ (er.symm r) (β, finProdFinEquiv (finProdFinEquiv.symm j))
-  simp only [Equiv.apply_symm_apply]
+      S.cutY₂ (el.symm l) ((finTwoArrowEquiv α).symm ((finTwoArrowEquiv α) i), β) *
+        S.cutY₁ (er.symm r) (β, (finTwoArrowEquiv α).symm ((finTwoArrowEquiv α) j))
+  simp only [Equiv.symm_apply_apply]
 
 /-- The normalized coarse record has the literal middle shifted gate on
 four original spins. Source: arXiv:1703.09188, `eq:block-twosites`, lines 1237–1249. -/
 theorem IsMPUCanonicalFormII.twoSiteSourceFactors_sourceV
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
-    (hsimple : IsMPUSimple U) :
-    let er := finProdFinEquiv.trans (finCongr (hU.twoSite_sourceRanks hsimple).1.symm)
-    let el := finProdFinEquiv.trans (finCongr (hU.twoSite_sourceRanks hsimple).2.symm)
-    SourceFactors.sourceV (MPOTensor.blockTwo U) (hU.twoSiteSourceFactors hsimple) =
-      Matrix.reindex (Equiv.prodCongr finProdFinEquiv finProdFinEquiv)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
+    (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U) :
+    let er := ((Fintype.equivFin α).prodCongr (Equiv.refl _)).trans
+      (finProdFinEquiv.trans (finCongr (hU.twoSite_sourceRanks hsimple).1.symm))
+    let el := ((Equiv.refl _).prodCongr (Fintype.equivFin α)).trans
+      (finProdFinEquiv.trans (finCongr (hU.twoSite_sourceRanks hsimple).2.symm))
+    SourceFactors.sourceV (U.blockOp 2) (hU.twoSiteSourceFactors hsimple) =
+      Matrix.reindex (Equiv.prodCongr (finTwoArrowEquiv α).symm (finTwoArrowEquiv α).symm)
         (Equiv.prodCongr er el)
-        (staircaseMiddle (A := Fin d) (E := Fin d) (sourceV U hU.ρ hU.ρ_posDef)) := by
+        (staircaseMiddle (A := α) (E := α) (sourceV U hU.ρ hU.ρ_posDef)) := by
   let S := hU.twoSiteStandardFormData hsimple
-  let er := finProdFinEquiv.trans (finCongr (hU.twoSite_sourceRanks hsimple).1.symm)
-  let el := finProdFinEquiv.trans (finCongr (hU.twoSite_sourceRanks hsimple).2.symm)
-  change SourceFactors.sourceV (MPOTensor.blockTwo U) (hU.twoSiteSourceFactors hsimple) =
-    Matrix.reindex (Equiv.prodCongr finProdFinEquiv finProdFinEquiv)
+  let er := ((Fintype.equivFin α).prodCongr (Equiv.refl _)).trans
+    (finProdFinEquiv.trans (finCongr (hU.twoSite_sourceRanks hsimple).1.symm))
+  let el := ((Equiv.refl _).prodCongr (Fintype.equivFin α)).trans
+    (finProdFinEquiv.trans (finCongr (hU.twoSite_sourceRanks hsimple).2.symm))
+  change SourceFactors.sourceV (U.blockOp 2) (hU.twoSiteSourceFactors hsimple) =
+    Matrix.reindex (Equiv.prodCongr (finTwoArrowEquiv α).symm (finTwoArrowEquiv α).symm)
       (Equiv.prodCongr er el) _
   rw [← S.cutX₁_cutX₂_eq_staircaseMiddle]
   apply Matrix.ext
   rintro ⟨i, j⟩ ⟨r, l⟩
   change (∑ β : Fin D, S.cutX₁ (i, β) (er.symm r) * S.cutX₂ (β, j) (el.symm l)) =
     ∑ β : Fin D,
-      S.cutX₁ (finProdFinEquiv (finProdFinEquiv.symm i), β) (er.symm r) *
-        S.cutX₂ (β, finProdFinEquiv (finProdFinEquiv.symm j)) (el.symm l)
-  simp only [Equiv.apply_symm_apply]
+      S.cutX₁ ((finTwoArrowEquiv α).symm ((finTwoArrowEquiv α) i), β) (er.symm r) *
+        S.cutX₂ (β, (finTwoArrowEquiv α).symm ((finTwoArrowEquiv α) j)) (el.symm l)
+  simp only [Equiv.symm_apply_apply]
 
 /-- Adjoint symmetry at the even lengths of the actual standard-form tensor
 forces the original source ranks to equal the original physical dimension.
@@ -461,30 +442,29 @@ The virtual sign from the even-family comparison does not change cut ranks;
 no further blocking is used. Source: arXiv:1703.09188, the zero-index
 observation and `PropChiral`, lines 1201–1252. -/
 theorem IsMPUCanonicalFormII.sourceRanks_eq_phys_of_standardForm_even_mpo_eq_adjoint
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
-    (hsimple : IsMPUSimple U)
-    (hTR : ∀ N : ℕ, 1 < N → Even N →
-      mpo (MPOTensor.blockTwo U) N = (mpo (MPOTensor.blockTwo U) N)ᴴ) :
-    r[U] = d ∧ ℓ[U] = d := by
-  let W := MPOTensor.blockTwo U
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
+    (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U)
+    (hTR : ∀ N : ℕ, 1 < N → Even N → mpo (U.blockOp 2) N = (mpo (U.blockOp 2) N)ᴴ) :
+    r[U] = Fintype.card α ∧ ℓ[U] = Fintype.card α := by
+  let W := U.blockOp 2
+  have hW : IsMPUCanonicalFormII W := hU.blockOp 2 (by decide)
   have hEq : ∀ N : ℕ, 1 < N → Even N →
       mpo W N = mpo (MPOTensor.physicalAdjointTensor W) N :=
     fun N hN heven ↦ (hTR N hN heven).trans (mpo_physicalAdjointTensor_eq_conjTranspose W N).symm
-  have hsame := hU.blockTwo.source_ranks_eq_of_mpo_eq_even
-    hU.blockTwo.physicalAdjointTensor hEq
+  have hsame := hW.source_ranks_eq_of_mpo_eq_even hW.physicalAdjointTensor hEq
   have hbalanced : ℓ[W] = r[W] := by
     simpa only [rightRank_physicalAdjointTensor] using hsame.1
   obtain ⟨hr, hl⟩ := hU.twoSite_sourceRanks hsimple
+  have hcard_ne : Fintype.card α ≠ 0 := (Fintype.card_pos_iff.mpr hU.nonempty_phys).ne'
   have hrℓ : r[U] = ℓ[U] := by
-    apply mul_left_cancel₀ hU.neZero_phys.out
+    apply mul_left_cancel₀ hcard_ne
     calc
-      d * r[U] = r[W] := hr.symm
+      Fintype.card α * r[U] = r[W] := hr.symm
       _ = ℓ[W] := hbalanced.symm
-      _ = d * ℓ[U] := hl.trans (Nat.mul_comm _ _)
+      _ = Fintype.card α * ℓ[U] := hl.trans (Nat.mul_comm _ _)
   have hprod := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
-  simp only [Fintype.card_fin] at hprod
   rw [hrℓ] at hprod
-  have hℓ : ℓ[U] = d :=
+  have hℓ : ℓ[U] = Fintype.card α :=
     (mul_self_inj (Nat.zero_le _) (Nat.zero_le _)).mp hprod
   exact ⟨hrℓ.trans hℓ, hℓ⟩
 
@@ -494,16 +474,19 @@ adjoint invariance at even standard-form lengths. No local certificate or
 normalization supplier is an input. Source: arXiv:1703.09188,
 `eq:block-twosites` in the proof of `PropChiral`, lines 1237–1252. -/
 noncomputable def IsMPUCanonicalFormII.twoSiteSourceFactors_physicalAdjoint
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
-    (hsimple : IsMPUSimple U)
-    (hTR : ∀ N : ℕ, 1 < N → Even N →
-      mpo (MPOTensor.blockTwo U) N = (mpo (MPOTensor.blockTwo U) N)ᴴ) :
-    SourceFactors (MPOTensor.physicalAdjointTensor (MPOTensor.blockTwo U)) hU.ρ := by
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
+    (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U)
+    (hTR : ∀ N : ℕ, 1 < N → Even N → mpo (U.blockOp 2) N = (mpo (U.blockOp 2) N)ᴴ) :
+    SourceFactors (MPOTensor.physicalAdjointTensor (U.blockOp 2)) hU.ρ := by
   obtain ⟨hr, hl⟩ := hU.sourceRanks_eq_phys_of_standardForm_even_mpo_eq_adjoint hsimple hTR
   obtain ⟨hrB, hlB⟩ := hU.twoSite_sourceRanks hsimple
-  have hrank : r[MPOTensor.blockTwo U] = d * d := hrB.trans (congrArg (d * ·) hr)
-  have hlank : ℓ[MPOTensor.blockTwo U] = d * d := hlB.trans (congrArg (· * d) hl)
-  exact SourceFactors.physicalAdjoint hU.blockTwo (hU.isMPUSimple_blockTwo hsimple)
-    (hU.twoSiteSourceFactors hsimple) hrank hlank
+  have hcard2 : Fintype.card (Fin 2 → α) = Fintype.card α * Fintype.card α := by
+    simp [sq]
+  have hrank : r[U.blockOp 2] = Fintype.card (Fin 2 → α) := by
+    rw [hrB, hr, hcard2]
+  have hlank : ℓ[U.blockOp 2] = Fintype.card (Fin 2 → α) := by
+    rw [hlB, hl, hcard2]
+  exact SourceFactors.physicalAdjoint (hU.blockOp 2 (by decide))
+    (hU.isMPUSimple_blockOp_two hsimple) (hU.twoSiteSourceFactors hsimple) hrank hlank
 
 end MPOTensor

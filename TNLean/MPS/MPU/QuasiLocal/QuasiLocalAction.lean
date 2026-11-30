@@ -71,16 +71,12 @@ private theorem leftInverse_of_finiteChainConjugation
     {d D₁ D₂ ℓ₁ r₁ ℓ₂ r₂ : ℕ} [NeZero d]
     {U : MPOTensor d D₁} {V : MPOTensor d D₂}
     (hU : MPOTensor.IsMPU U) (hV : MPOTensor.IsMPU V) (k l : ℕ) (hk : 0 < k) (hl : 0 < l)
-    {u₁ : Matrix (Fin ℓ₁ × Fin r₁)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v₁ : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r₁ × Fin ℓ₁) ℂ}
-    {u₂ : Matrix (Fin ℓ₂ × Fin r₂)
-      (Fin (Kraus.blockPhysDim d l) × Fin (Kraus.blockPhysDim d l)) ℂ}
-    {v₂ : Matrix (Fin (Kraus.blockPhysDim d l) × Fin (Kraus.blockPhysDim d l))
-      (Fin r₂ × Fin ℓ₂) ℂ}
-    (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u₁ v₁)
-    (T : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor V l)) u₂ v₂)
+    {u₁ : Matrix (Fin ℓ₁ × Fin r₁) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v₁ : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r₁ × Fin ℓ₁) ℂ}
+    {u₂ : Matrix (Fin ℓ₂ × Fin r₂) ((Fin l → Fin d) × (Fin l → Fin d)) ℂ}
+    {v₂ : Matrix ((Fin l → Fin d) × (Fin l → Fin d)) (Fin r₂ × Fin ℓ₂) ℂ}
+    (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u₁ v₁)
+    (T : MPOTensor.TwoSiteStandardFormData ((V.blockOp l).blockOp 2) u₂ v₂)
     (hfinite : ∀ (N : ℕ) (hN : 1 < N) (b : ℤ)
       (A : LocalAlgebra (Fin d) (finiteChainRegion b N)),
       finiteChainConjugation hV hN b (finiteChainConjugation hU hN b A) = A) :
@@ -154,9 +150,9 @@ theorem exists_isQCA_of_isMPUCanonicalFormII {d D : ℕ} {U : MPOTensor d D}
   classical
   let : NeZero d := hU.neZero_phys
   let : NeZero D := hU.neZero_bond
-  obtain ⟨k, hk, hkbound, _, ⟨S⟩, _⟩ := hU.exists_twoSiteStandardFormData_blockTensor
+  obtain ⟨k, hk, hkbound, _, ⟨S⟩, _⟩ := hU.exists_twoSiteStandardFormData_blockOp
   let hAdj := hU.physicalAdjointTensor
-  obtain ⟨l, hl, _, _, ⟨T⟩, _⟩ := hAdj.exists_twoSiteStandardFormData_blockTensor
+  obtain ⟨l, hl, _, _, ⟨T⟩, _⟩ := hAdj.exists_twoSiteStandardFormData_blockOp
   let F := bufferedMPUQuasiLocalAction hU.isMPU k hk S
   let G := bufferedMPUQuasiLocalAction hAdj.isMPU l hl T
   have hGF : G.comp F = StarAlgHom.id ℂ (QuasiLocalAlgebra (Fin d)) := by
@@ -307,11 +303,9 @@ expression in eq:appendix-1, lines 2300--2306. -/
 theorem mpuQuasiLocalEquiv_apply_eq_bufferedMPUQuasiLocalAction
     {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
     (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     (X : QuasiLocalAlgebra (Fin d)) :
     mpuQuasiLocalEquiv hU X = bufferedMPUQuasiLocalAction hU k hk S X := by
   classical
@@ -393,11 +387,9 @@ Source: CPSV17, Appendix eq:appendix-1, lines 2300--2306. -/
 theorem mpuQuasiLocalEquiv_eq_bufferedMPUQuasiLocalAut
     {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
     (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v) :
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v) :
     mpuQuasiLocalEquiv hU = bufferedMPUQuasiLocalAut hU k hk S := by
   apply DFunLike.ext
   intro X

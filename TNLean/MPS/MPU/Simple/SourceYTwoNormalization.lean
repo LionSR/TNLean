@@ -21,7 +21,7 @@ open Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ} {U : MPOTensor d D}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
 
 /-- The adjoint raw contraction factors through the weighted Gram matrix of
 our chosen second source factor. Source: arXiv:2502.20257, proof of
@@ -30,9 +30,9 @@ theorem IsMPUCanonicalFormII.sourceCutM₁_adjointSimpleContraction_physicalAdjo
     (hU : IsMPUCanonicalFormII U) :
     let S := sourceFactors U hU.ρ hU.ρ_posDef
     sourceCutM₁ (adjointSimpleContraction (MPOTensor.physicalAdjointTensor U) hU.ρ) =
-      S.Y₂ᴴ * (S.Y₂ * sourceWeight (α := Fin d) hU.ρ * S.Y₂ᴴ) * S.X₂ᴴ := by
+      S.Y₂ᴴ * (S.Y₂ * sourceWeight (α := α) hU.ρ * S.Y₂ᴴ) * S.X₂ᴴ := by
   let S := sourceFactors U hU.ρ hU.ρ_posDef
-  have hW : (sourceWeight (α := Fin d) hU.ρ)ᵀ = sourceWeight (α := Fin d) hU.ρ := by
+  have hW : (sourceWeight (α := α) hU.ρ)ᵀ = sourceWeight (α := α) hU.ρ := by
     rw [sourceWeight, ← Matrix.kroneckerMap_transpose, Matrix.transpose_one,
       hU.ρ_isDiag.isSymm.eq]
   rw [sourceCutM₁_adjointSimpleContraction_raw, sourceCutM₁_physicalAdjointTensor,
@@ -51,7 +51,7 @@ theorem IsMPUCanonicalFormII.sourceY₂_weighted_mul_conjTranspose_eq_smul
     (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U)
     (hadjoint : IsMPUSimple (MPOTensor.physicalAdjointTensor U)) :
     ∃ ε : ℂ, let S := sourceFactors U hU.ρ hU.ρ_posDef
-      S.Y₂ * sourceWeight (α := Fin d) hU.ρ * S.Y₂ᴴ = ε • 1 := by
+      S.Y₂ * sourceWeight (α := α) hU.ρ * S.Y₂ᴴ = ε • 1 := by
   let S := sourceFactors U hU.ρ hU.ρ_posDef
   obtain ⟨ε, hε⟩ := hU.physicalAdjointTensor.adjointSimpleContraction_eq_smul hadjoint
     (by simpa only [physicalAdjointTensor_physicalAdjointTensor] using hsimple)
@@ -79,8 +79,8 @@ Source: arXiv:2502.20257, `eq:MPUnice2` and second identity of `eq:MPUnice3`. -/
 theorem IsMPUCanonicalFormII.trace_sourceY₂_weighted_mul_conjTranspose
     (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U) :
     let S := sourceFactors U hU.ρ hU.ρ_posDef
-    (S.Y₂ * sourceWeight (α := Fin d) hU.ρ * S.Y₂ᴴ).trace = (d : ℂ) := by
-  change (sourceY₂ U * sourceWeight (α := Fin d) hU.ρ * (sourceY₂ U)ᴴ).trace = _
+    (S.Y₂ * sourceWeight (α := α) hU.ρ * S.Y₂ᴴ).trace = (Fintype.card α : ℂ) := by
+  change (sourceY₂ U * sourceWeight (α := α) hU.ρ * (sourceY₂ U)ᴴ).trace = _
   rw [Matrix.trace_mul_comm]
   simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
     Fintype.sum_prod_type, sourceWeight, kroneckerMap_apply, Matrix.one_apply,
@@ -99,17 +99,17 @@ theorem IsMPUCanonicalFormII.sourceY₂_weighted_mul_conjTranspose
     (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U)
     (hadjoint : IsMPUSimple (MPOTensor.physicalAdjointTensor U)) :
     let S := sourceFactors U hU.ρ hU.ρ_posDef
-    S.Y₂ * sourceWeight (α := Fin d) hU.ρ * S.Y₂ᴴ = ((d : ℂ) / (ℓ[U] : ℂ)) • 1 := by
+    S.Y₂ * sourceWeight (α := α) hU.ρ * S.Y₂ᴴ = ((Fintype.card α : ℂ) / (ℓ[U] : ℂ)) • 1 := by
   obtain ⟨ε, hε⟩ := hU.sourceY₂_weighted_mul_conjTranspose_eq_smul hsimple hadjoint
   have htrace := hU.trace_sourceY₂_weighted_mul_conjTranspose hsimple
   dsimp only at hε htrace ⊢
   rw [hε, Matrix.trace_smul, Matrix.trace_one] at htrace
   simp only [Fintype.card_fin, smul_eq_mul] at htrace
-  have hd : (d : ℂ) ≠ 0 := by
-    have := hU.neZero_phys
-    exact_mod_cast (NeZero.ne d)
+  have hd : (Fintype.card α : ℂ) ≠ 0 := by
+    have := hU.nonempty_phys
+    exact_mod_cast Fintype.card_ne_zero (α := α)
   have hl : (ℓ[U] : ℂ) ≠ 0 := right_ne_zero_of_mul (htrace.trans_ne hd)
-  have hscalar : ε = (d : ℂ) / (ℓ[U] : ℂ) := (eq_div_iff hl).mpr htrace
+  have hscalar : ε = (Fintype.card α : ℂ) / (ℓ[U] : ℂ) := (eq_div_iff hl).mpr htrace
   simpa only [hscalar] using hε
 
 end MPOTensor

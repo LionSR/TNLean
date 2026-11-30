@@ -44,13 +44,15 @@ open Matrix
 
 namespace MPOTensor
 
-variable {d : ℕ}
+variable {α L R : Type*} [Fintype α] [Fintype L] [Fintype R]
+  [DecidableEq α] [DecidableEq L] [DecidableEq R]
 
 /-- A scalar multiple of the gate `u` enters the time-reversal trace squared, since `u` occurs
 twice: `tr[S v (c u ⊗ c u) v] = c² tr[S v (u ⊗ u) v]`.
 
 Source: arXiv:1703.09188, equation `eq:sigma-from-trace`, lines 1595--1611. -/
-theorem timeReversalTrace_smul_left (c : ℂ) (u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
+theorem timeReversalTrace_smul_left (c : ℂ) (u : Matrix (L × R) (α × α) ℂ)
+    (v : Matrix (α × α) (R × L) ℂ) :
     timeReversalTrace (c • u) v = c ^ 2 * timeReversalTrace u v := by
   unfold timeReversalTrace
   rw [Matrix.smul_kronecker, Matrix.kronecker_smul, smul_smul, Matrix.mul_smul,
@@ -59,7 +61,8 @@ theorem timeReversalTrace_smul_left (c : ℂ) (u v : Matrix (Fin d × Fin d) (Fi
 /-- A scalar multiple of the gate `u` enters the normalized time-reversal trace squared.
 
 Source: arXiv:1703.09188, equation `eq:sigma-from-trace`, lines 1595--1611. -/
-theorem timeReversalSign_smul_left (c : ℂ) (u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
+theorem timeReversalSign_smul_left (c : ℂ) (u : Matrix (L × R) (α × α) ℂ)
+    (v : Matrix (α × α) (R × L) ℂ) :
     timeReversalSign (c • u) v = c ^ 2 * timeReversalSign u v := by
   rw [timeReversalSign, timeReversalSign, timeReversalTrace_smul_left]
   ring
@@ -104,14 +107,10 @@ private def timeReversalTraceZ (u v : Matrix Q Q ℤ) : ℤ :=
 /-- The integer cast, as a ring homomorphism. -/
 local notation "ι" => Int.castRingHom ℂ
 
-private theorem pairSwap_eq_map :
-    Matrix.reindex (finProdFinEquiv.prodCongr finProdFinEquiv).symm
-      (finProdFinEquiv.prodCongr finProdFinEquiv).symm (Matrix.swapMatrix (2 * 2)) =
-      pairSwapZ.map ι := by
+private theorem pairSwapMatrix_eq_map :
+    (pairSwapMatrix : Matrix Q₄ Q₄ ℂ) = pairSwapZ.map ι := by
   ext p q
-  simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm,
-    Equiv.prodCongr_apply, Prod.map, Matrix.swapMatrix_apply, EmbeddingLike.apply_eq_iff_eq,
-    Matrix.map_apply, pairSwapZ, Matrix.of_apply]
+  simp only [pairSwapMatrix_apply, Matrix.map_apply, pairSwapZ, Matrix.of_apply]
   split_ifs <;> simp
 
 private theorem staircaseMiddle_map (M : Matrix Q Q ℤ) :
@@ -129,7 +128,7 @@ private theorem kronecker_map (u : Matrix Q Q ℤ) :
 /-- The time-reversal trace of integer gates is the integer trace. -/
 private theorem timeReversalTrace_map (u v : Matrix Q Q ℤ) :
     timeReversalTrace (u.map ι) (v.map ι) = ((timeReversalTraceZ u v : ℤ) : ℂ) := by
-  rw [timeReversalTrace, pairSwap_eq_map, staircaseMiddle_map, kronecker_map,
+  rw [timeReversalTrace, pairSwapMatrix_eq_map, staircaseMiddle_map, kronecker_map,
     ← Matrix.map_mul, ← Matrix.map_mul, ← Matrix.map_mul, ← AddMonoidHom.map_trace]
   rfl
 
@@ -163,6 +162,7 @@ theorem timeReversalSign_czx :
     timeReversalSign (controlledZ * (pauliX ⊗ₖ pauliX)) controlledZ = -1 := by
   rw [timeReversalSign, pauliXX_eq_map, controlledZ_eq_map, ← Matrix.map_mul,
     timeReversalTrace_map, timeReversalTraceZ_czx]
+  simp only [Fintype.card_fin]
   norm_num
 
 /-- The gates `u = v = 1` have trace sign `1`.
@@ -171,6 +171,7 @@ Source: arXiv:1703.09188, lines 1945--1962, the first of the other three time-re
 classes, with the sign of equation `eq:sigma-from-trace`; the source prints `σ⁽¹⁾ = 1`. -/
 theorem timeReversalSign_one : timeReversalSign (1 : Matrix Q Q ℂ) 1 = 1 := by
   rw [timeReversalSign, one_eq_map, timeReversalTrace_map, timeReversalTraceZ_one]
+  simp only [Fintype.card_fin]
   norm_num
 
 /-- The gates `u = i 1` and `v = 1` have trace sign `-1`.

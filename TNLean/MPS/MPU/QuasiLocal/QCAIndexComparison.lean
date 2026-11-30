@@ -44,11 +44,10 @@ for the blocked named MPU automorphism. Its support presentation is derived.
 Source: CPSV17, Appendix, lines 2313--2334. -/
 theorem canonicalMPU_blocked_propagatesWithin
     (hU : MPOTensor.IsMPUCanonicalFormII U) (k : ℕ) (hk : 0 < k) [NeZero k]
-    (hS : MPOTensor.IsMPUSimple (MPOTensor.blockTensor U k)) :
+    (hS : MPOTensor.IsMPUSimple (U.blockOp k)) :
     PropagatesWithin (blockedAutomorphism (Fin d) k (mpuQuasiLocalEquiv hU.isMPU))
       (Finset.Icc (-1) 1) := by
-  let S := ((hU.blockOp k hk).reindexPhysical (Kraus.decodeBlockEquiv d k)).twoSiteStandardFormData
-    hS
+  let S := (hU.blockOp k hk).twoSiteStandardFormData hS
   rw [mpuQuasiLocalEquiv_eq_bufferedMPUQuasiLocalAut hU.isMPU k hk S]
   exact blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU.isMPU k hk S
 
@@ -58,16 +57,15 @@ The actual least support algebra and its size are derived.
 Source: CPSV17, def:index, lines 681--688; Appendix, lines 2329--2334. -/
 theorem canonicalMPU_index_eq_neg_logb_gnvwIndex
     (hU : MPOTensor.IsMPUCanonicalFormII U) (k : ℕ) (hk : 0 < k) [NeZero k]
-    (hS : MPOTensor.IsMPUSimple (MPOTensor.blockTensor U k)) :
+    (hS : MPOTensor.IsMPUSimple (U.blockOp k)) :
     hU.index = -Real.logb 2
       ((PropagatesWithin.gnvwIndex
         (canonicalMPU_blocked_propagatesWithin hU k hk hS) : ℚ) : ℝ) := by
-  let S := ((hU.blockOp k hk).reindexPhysical (Kraus.decodeBlockEquiv d k)).twoSiteStandardFormData
-    hS
+  let S := (hU.blockOp k hk).twoSiteStandardFormData hS
   have hEq := mpuQuasiLocalEquiv_eq_bufferedMPUQuasiLocalAut hU.isMPU k hk S
   have hratio : ((PropagatesWithin.gnvwIndex
       (canonicalMPU_blocked_propagatesWithin hU k hk hS) : ℚ) : ℝ) =
-      (MPOTensor.leftRank (MPOTensor.blockTensor U k) : ℝ) / (d ^ k : ℕ) := by
+      (MPOTensor.leftRank (U.blockOp k) : ℝ) / (d ^ k : ℕ) := by
     have hidx := gnvwIndex_congr (congrArg (blockedAutomorphism (Fin d) k) hEq)
       (canonicalMPU_blocked_propagatesWithin hU k hk hS)
       (blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU.isMPU k hk S)
@@ -75,25 +73,17 @@ theorem canonicalMPU_index_eq_neg_logb_gnvwIndex
     have hr := coe_gnvwIndex_blocked_bufferedMPUQuasiLocalAut hU.isMPU k hk S
     have hrReal : ((PropagatesWithin.gnvwIndex
         (blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU.isMPU k hk S) : ℚ) : ℝ) =
-        (MPOTensor.leftRank (MPOTensor.blockTensor U k) : ℝ) /
-          (Kraus.blockPhysDim d k : ℝ) := by
+        (MPOTensor.leftRank (U.blockOp k) : ℝ) /
+          (Fintype.card (Fin k → Fin d) : ℝ) := by
       rw [hr]
       push_cast
       rfl
-    have hdim : (Kraus.blockPhysDim d k : ℝ) = (d ^ k : ℕ) := by
-      exact_mod_cast Kraus.blockPhysDim_eq_pow d k
+    have hdim : (Fintype.card (Fin k → Fin d) : ℝ) = (d ^ k : ℕ) := by
+      simp only [Fintype.card_fun, Fintype.card_fin]
     simpa only [hdim] using hrReal
   rw [hratio]
-  have hSop : MPOTensor.IsMPUSimple (U.blockOp k) := by
-    have h := hS.reindexPhysical (Kraus.decodeBlockEquiv d k).symm
-    have heq : MPOTensor.reindexPhysical (Kraus.decodeBlockEquiv d k).symm
-        (MPOTensor.blockTensor U k) = U.blockOp k := by
-      funext ⟨I, J⟩
-      simp [MPOTensor.blockTensor, MPOTensor.reindexPhysical]
-    rwa [heq] at h
-  have hidx := hU.index_eq_neg_logb_leftRank_div hk hSop
-  simpa only [MPOTensor.blockTensor, MPOTensor.leftRank_reindexPhysical,
-    Fintype.card_fin] using hidx
+  have hidx := hU.index_eq_neg_logb_leftRank_div hk hS
+  simpa only [Fintype.card_fin] using hidx
 
 /-- Every positive-dimensional MPU has an actual bounded blocking of its
 named QCA whose GNVW index computes the public representative-defined MPU
@@ -109,7 +99,7 @@ theorem exists_blocked_mpu_index_comparison [NeZero D] (hU : MPOTensor.IsMPU U) 
         hU.index = -Real.logb 2 ((PropagatesWithin.gnvwIndex hprop : ℚ) : ℝ) := by
   classical
   obtain ⟨E, _, V, hV, hED, hMpo⟩ := hU.exists_reduced_cfii_representative
-  obtain ⟨k, hk, hkE, hS, _, _⟩ := hV.exists_twoSiteStandardFormData_blockTensor
+  obtain ⟨k, hk, hkE, hS, _, _⟩ := hV.exists_twoSiteStandardFormData_blockOp
   let : NeZero k := ⟨hk.ne'⟩
   have heq : mpuQuasiLocalEquiv hU = mpuQuasiLocalEquiv hV.isMPU :=
     mpuQuasiLocalEquiv_eq_of_mpo_eq hU hV.isMPU

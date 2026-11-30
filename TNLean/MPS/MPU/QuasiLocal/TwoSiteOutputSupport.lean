@@ -66,34 +66,32 @@ private theorem twoLinkMiddleMap_apply {ℓ r : ℕ}
         (1 : Matrix (Fin ℓ) (Fin ℓ) ℂ) x.2.2 y.2.2) = _
   exact (mul_assoc _ _ _).symm
 
-private noncomputable def twoLinkShiftedMap {d ℓ r : ℕ}
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) (hv : v.IsUnitaryBetween) :
+private noncomputable def twoLinkShiftedMap {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (hv : v.IsUnitaryBetween) :
     Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ →⋆ₐ[ℂ]
-      Matrix ((Fin d × Fin d) × (Fin d × Fin d))
-        ((Fin d × Fin d) × (Fin d × Fin d)) ℂ :=
+      Matrix ((α × α) × (α × α)) ((α × α) × (α × α)) ℂ :=
   (Matrix.IsUnitaryBetween.conjStarAlgEquiv (v ⊗ₖ v)
     (Matrix.IsUnitaryBetween.kronecker v v hv hv)).toStarAlgHom.comp (twoLinkMiddleMap ℓ r)
 
 /-- The actual two-link observable family as a bundled star-homomorphism.
 Source: arXiv:1703.09188, StandardForm/SF, lines 603–622. -/
-noncomputable def twoLinkOutputMap {d ℓ r : ℕ}
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ)
+noncomputable def twoLinkOutputMap {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ)
     (hu : u.IsUnitaryBetween) (hv : v.IsUnitaryBetween) :
-    Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →⋆ₐ[ℂ]
-      Matrix ((Fin d × Fin d) × (Fin d × Fin d))
-        ((Fin d × Fin d) × (Fin d × Fin d)) ℂ :=
+    Matrix (α × α) (α × α) ℂ →⋆ₐ[ℂ]
+      Matrix ((α × α) × (α × α)) ((α × α) × (α × α)) ℂ :=
   (twoLinkShiftedMap v hv).comp
     (Matrix.IsUnitaryBetween.conjStarAlgEquiv u hu).toStarAlgHom
 
 /-- The bundled map is exactly the actual finite observable already used
 in the standard-form conjugation identity. Source: arXiv:1703.09188,
 StandardForm/SF, lines 603–622. -/
-@[simp] theorem twoLinkOutputMap_apply {d ℓ r : ℕ}
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ)
+@[simp] theorem twoLinkOutputMap_apply {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ)
     (hu : u.IsUnitaryBetween) (hv : v.IsUnitaryBetween)
-    (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
+    (A : Matrix (α × α) (α × α) ℂ) :
     twoLinkOutputMap u v hu hv A = twoLinkOutputObservable u v A := by
   change (v ⊗ₖ v) * twoLinkMiddleMap ℓ r (u * A * uᴴ) * (v ⊗ₖ v)ᴴ = _
   rw [twoLinkMiddleMap_apply]
@@ -101,18 +99,18 @@ StandardForm/SF, lines 603–622. -/
 
 /-- The left shifted output factor carries the source intermediate
 ℓ-index. Source: arXiv:1703.09188, Appendix, line 2333. -/
-noncomputable def twoLinkLeftOutputMap {d ℓ r : ℕ}
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) (hv : v.IsUnitaryBetween) :
-    Matrix (Fin ℓ) (Fin ℓ) ℂ →⋆ₐ[ℂ] Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
+noncomputable def twoLinkLeftOutputMap {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (hv : v.IsUnitaryBetween) :
+    Matrix (Fin ℓ) (Fin ℓ) ℂ →⋆ₐ[ℂ] Matrix (α × α) (α × α) ℂ :=
   (Matrix.IsUnitaryBetween.conjStarAlgEquiv v hv).toStarAlgHom.comp
     (Matrix.rightKroneckerEmbed (m := Fin r))
 
 /-- The right shifted output factor carries the source intermediate
 r-index. Source: arXiv:1703.09188, StandardForm and Appendix,
 lines 603–622 and 2313–2334. -/
-noncomputable def twoLinkRightOutputMap {d ℓ r : ℕ}
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) (hv : v.IsUnitaryBetween) :
-    Matrix (Fin r) (Fin r) ℂ →⋆ₐ[ℂ] Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
+noncomputable def twoLinkRightOutputMap {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (hv : v.IsUnitaryBetween) :
+    Matrix (Fin r) (Fin r) ℂ →⋆ₐ[ℂ] Matrix (α × α) (α × α) ℂ :=
   (Matrix.IsUnitaryBetween.conjStarAlgEquiv v hv).toStarAlgHom.comp
     (Matrix.leftKroneckerEmbed (n := Fin ℓ))
 
@@ -126,8 +124,8 @@ private theorem twoLinkMiddleLift_kronecker {ℓ r : ℕ}
     Matrix.rightKroneckerEmbed_apply, Matrix.leftKroneckerEmbed_apply]
   ring
 
-private theorem twoLinkShiftedMap_kronecker {d ℓ r : ℕ}
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) (hv : v.IsUnitaryBetween)
+private theorem twoLinkShiftedMap_kronecker {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (hv : v.IsUnitaryBetween)
     (A : Matrix (Fin ℓ) (Fin ℓ) ℂ) (B : Matrix (Fin r) (Fin r) ℂ) :
     twoLinkShiftedMap v hv (A ⊗ₖ B) =
       twoLinkLeftOutputMap v hv A ⊗ₖ twoLinkRightOutputMap v hv B := by
@@ -141,9 +139,9 @@ private theorem twoLinkShiftedMap_kronecker {d ℓ r : ℕ}
 of the two shifted output factors. The arbitrary physical input is
 recovered by the inverse of the supplied unshifted gate.
 Source: arXiv:1703.09188, StandardForm and Appendix, lines 603–622 and 2333. -/
-theorem twoLinkOutputMap_inverse_conj_kronecker {d ℓ r : ℕ}
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ)
+theorem twoLinkOutputMap_inverse_conj_kronecker {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ)
     (hu : u.IsUnitaryBetween) (hv : v.IsUnitaryBetween)
     (A : Matrix (Fin ℓ) (Fin ℓ) ℂ) (B : Matrix (Fin r) (Fin r) ℂ) :
     twoLinkOutputMap u v hu hv
@@ -154,9 +152,9 @@ theorem twoLinkOutputMap_inverse_conj_kronecker {d ℓ r : ℕ}
   rw [StarAlgEquiv.apply_symm_apply]
   exact twoLinkShiftedMap_kronecker v hv A B
 
-private theorem twoLinkShiftedMap_left_slice_mem {d ℓ r : ℕ}
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) (hv : v.IsUnitaryBetween)
-    (C : Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ) (i j : Fin d × Fin d) :
+private theorem twoLinkShiftedMap_left_slice_mem {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (hv : v.IsUnitaryBetween)
+    (C : Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ) (i j : α × α) :
     Matrix.bipartiteSlice (twoLinkShiftedMap v hv C) i j ∈
       (twoLinkLeftOutputMap v hv).range := by
   classical
@@ -189,10 +187,10 @@ private theorem twoLinkShiftedMap_left_slice_mem {d ℓ r : ℕ}
 /-- The least left support algebra of the actual finite output family is
 exactly the conjugated ℓ-factor, with no support-factor presentation premise.
 Source: arXiv:1703.09188, Appendix, lines 2322–2334. -/
-theorem leftSupportAlgebra_twoLinkOutputMap {d ℓ r : ℕ}
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ)
-    (hu : u.IsUnitaryBetween) (hv : v.IsUnitaryBetween) (hd : 0 < d) :
+theorem leftSupportAlgebra_twoLinkOutputMap {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ)
+    (hu : u.IsUnitaryBetween) (hv : v.IsUnitaryBetween) (hα : Nonempty α) :
     Matrix.leftSupportAlgebra (twoLinkOutputMap u v hu hv).range =
       (twoLinkLeftOutputMap v hv).range := by
   classical
@@ -202,7 +200,8 @@ theorem leftSupportAlgebra_twoLinkOutputMap {d ℓ r : ℕ}
     obtain ⟨A, rfl⟩ := hX
     exact twoLinkShiftedMap_left_slice_mem v hv (u * A * uᴴ) i j
   · rintro X ⟨A, rfl⟩
-    let j : Fin d × Fin d := (⟨0, hd⟩, ⟨0, hd⟩)
+    let a₀ := Classical.choice hα
+    let j : α × α := (a₀, a₀)
     have hX : twoLinkOutputMap u v hu hv
         ((Matrix.IsUnitaryBetween.conjStarAlgEquiv u hu).symm (A ⊗ₖ 1)) ∈
         (twoLinkOutputMap u v hu hv).range := ⟨_, rfl⟩
@@ -217,8 +216,8 @@ theorem leftSupportAlgebra_twoLinkOutputMap {d ℓ r : ℕ}
     rw [hslice] at h
     exact h
 
-private theorem twoLinkLeftOutputMap_injective {d ℓ r : ℕ}
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ)
+private theorem twoLinkLeftOutputMap_injective {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ)
     (hv : v.IsUnitaryBetween) (hr : 0 < r) :
     Function.Injective (twoLinkLeftOutputMap v hv) := by
   intro A B hAB
@@ -231,13 +230,13 @@ private theorem twoLinkLeftOutputMap_injective {d ℓ r : ℕ}
 /-- The actual least left support algebra has matrix size ℓ. This
 presentation is derived from the supplied gates and their actual output
 family. Source: arXiv:1703.09188, Appendix, line 2333. -/
-noncomputable def twoLinkLeftSupportEquiv {d ℓ r : ℕ}
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ)
-    (hu : u.IsUnitaryBetween) (hv : v.IsUnitaryBetween) (hd : 0 < d) (hr : 0 < r) :
+noncomputable def twoLinkLeftSupportEquiv {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ)
+    (hu : u.IsUnitaryBetween) (hv : v.IsUnitaryBetween) (hα : Nonempty α) (hr : 0 < r) :
     ↥(Matrix.leftSupportAlgebra (twoLinkOutputMap u v hu hv).range) ≃⋆ₐ[ℂ]
       Matrix (Fin ℓ) (Fin ℓ) ℂ := by
-  rw [leftSupportAlgebra_twoLinkOutputMap u v hu hv hd]
+  rw [leftSupportAlgebra_twoLinkOutputMap u v hu hv hα]
   exact (StarAlgEquiv.ofInjective (twoLinkLeftOutputMap v hv)
     (twoLinkLeftOutputMap_injective v hv hr)).symm
 
@@ -245,13 +244,14 @@ noncomputable def twoLinkLeftSupportEquiv {d ℓ r : ℕ}
 intermediate dimensions. Source: arXiv:1703.09188, Definition def:index
 and Appendix eq:original-index, lines 681–688 and 2329–2334. -/
 theorem TwoSiteStandardFormData.left_div_phys_eq_phys_div_right
-    {d D ℓ r : ℕ} {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r : ℕ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) :
-    (ℓ : ℚ) / (d : ℚ) = (d : ℚ) / (r : ℚ) := by
+    (ℓ : ℚ) / (Fintype.card α : ℚ) = (Fintype.card α : ℚ) / (r : ℚ) := by
   apply (div_eq_div_iff
-    (by exact_mod_cast S.phys_pos.ne' : (d : ℚ) ≠ 0)
+    (by exact_mod_cast (Fintype.card_pos_iff.mpr S.phys_nonempty).ne' : (Fintype.card α : ℚ) ≠ 0)
     (by exact_mod_cast S.right_pos.ne' : (r : ℚ) ≠ 0)).mpr
   exact_mod_cast S.left_mul_right
 

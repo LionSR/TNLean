@@ -22,7 +22,7 @@ Theorem III.8, and Definition III.9 (`SF`), lines 257--374 and 563--622.
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- A simple MPU has a simple canonical-form-II representative of no larger
 bond dimension, generating exactly the same positive-length periodic family.
@@ -32,8 +32,8 @@ inferred from periodic equality alone.
 Source: arXiv:1703.09188, canonical-form discussion and Definition III.2,
 lines 257--374. -/
 theorem IsMPUSimple.exists_reduced_cfii_representative
-    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPUSimple U) :
-    ∃ (E : ℕ) (_hE : 0 < E) (V : MPOTensor d E)
+    [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPUSimple U) :
+    ∃ (E : ℕ) (_hE : 0 < E) (V : MPTensor (α × α) (Fin E))
       (_hV : IsMPUCanonicalFormII V),
       IsMPUSimple V ∧ E ≤ D ∧
         (∀ N : ℕ, 0 < N → mpo V N = mpo U N) := by
@@ -51,12 +51,12 @@ or prescribed-factor hypothesis on the input tensor.
 Source: arXiv:1703.09188, Theorem III.8 (`ThmFund1`), equation `StandardForm`,
 and Definition III.9 (`SF`), lines 563--622. -/
 theorem IsMPUSimple.exists_reduced_twoSiteStandardFormData
-    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPUSimple U) :
-    ∃ (E : ℕ) (_hE : 0 < E) (V : MPOTensor d E)
+    [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPUSimple U) :
+    ∃ (E : ℕ) (_hE : 0 < E) (V : MPTensor (α × α) (Fin E))
       (hV : IsMPUCanonicalFormII V),
       IsMPUSimple V ∧ E ≤ D ∧
         (∀ N : ℕ, 0 < N → mpo V N = mpo U N) ∧
-        Nonempty (TwoSiteStandardFormData (blockTwo V)
+        Nonempty (TwoSiteStandardFormData (V.blockOp 2)
           (sourceU V hV.ρ hV.ρ_posDef) (sourceV V hV.ρ hV.ρ_posDef)) := by
   obtain ⟨E, hE, V, hV, hsimple, hdim, hsame⟩ := hU.exists_reduced_cfii_representative
   exact ⟨E, hE, V, hV, hsimple, hdim, hsame, ⟨hV.twoSiteStandardFormData hsimple⟩⟩

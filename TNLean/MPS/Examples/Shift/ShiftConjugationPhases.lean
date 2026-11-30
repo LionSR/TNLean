@@ -68,10 +68,10 @@ private theorem mapStar_identityMPUTensor :
   split_ifs <;> simp
 
 /-- The periodic operators of a real tensor, blocked by two, are real. -/
-private theorem mpo_blockTwo_map_star_of_mapStar {q D : ℕ} {U : MPOTensor q D}
+private theorem mpo_blockOp_two_map_star_of_mapStar {q D : ℕ} {U : MPOTensor q D}
     (h : mapStar U = U) (N : ℕ) :
-    mpo (blockTwo U) N = (mpo (blockTwo U) N).map (starRingEnd ℂ) := by
-  rw [← mpo_map_star, ← blockTwo_mapStar, h]
+    mpo (U.blockOp 2) N = (mpo (U.blockOp 2) N).map (starRingEnd ℂ) := by
+  rw [← mpo_map_star, ← blockOp_two_mapStar, h]
 
 /-- `U₁` is real. -/
 theorem shiftExampleU₁_mapStar : mapStar (shiftExampleU₁ d) = shiftExampleU₁ d := by
@@ -125,9 +125,9 @@ theorem shiftExampleU₁_apply (a b : Fin (d * d)) :
 `ℓ = r = d²`. Source: arXiv:1703.09188, equation `eq:SF_u1_u3`, lines 2011--2016, read on the
 two-site block as in `docs/paper-gaps/mpu_standard_form_canonical_convention.tex`. -/
 noncomputable def shiftExampleU₁BlockedStandardForm (d : ℕ) [NeZero d] :
-    TwoSiteStandardFormData (blockTwo (shiftExampleU₁ d))
+    TwoSiteStandardFormData ((shiftExampleU₁ d).blockOp 2)
       (1 : Matrix (Fin (d * d) × Fin (d * d)) (Fin (d * d) × Fin (d * d)) ℂ) 1 where
-  phys_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
+  phys_nonempty := inferInstance
   bond_pos := Nat.one_pos
   left_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
   right_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
@@ -139,22 +139,15 @@ noncomputable def shiftExampleU₁BlockedStandardForm (d : ℕ) [NeZero d] :
     simp only [one_apply, Prod.mk.injEq, Fin.sum_univ_one]
     by_cases h₁ : i₁ = s <;> by_cases h₂ : i₂ = t <;> simp [h₁, h₂]
   W_apply i j α γ := by
-    simp only [blockTwo_apply, shiftExampleU₁_apply, one_apply]
-    rw [Finset.sum_eq_single (finProdFinEquiv.symm i).1, Finset.sum_eq_single
-      (finProdFinEquiv.symm i).2]
+    simp only [MPTensor.blockOp_two_apply, shiftExampleU₁_apply, one_apply]
+    rw [Finset.sum_eq_single (i 0), Finset.sum_eq_single (i 1)]
     · fin_cases α; fin_cases γ
-      have : (finProdFinEquiv.symm i = finProdFinEquiv.symm j) ↔ i = j :=
-        finProdFinEquiv.symm.injective.eq_iff
-      by_cases h₁ : (finProdFinEquiv.symm i).1 = (finProdFinEquiv.symm j).1 <;>
-        by_cases h₂ : (finProdFinEquiv.symm i).2 = (finProdFinEquiv.symm j).2 <;>
-        simp_all [Prod.ext_iff]
+      by_cases h₁ : i 0 = j 0 <;> by_cases h₂ : i 1 = j 1 <;> simp [h₁, h₂]
     · intro s _ hs
-      have hs' : s ≠ i.modNat := by simpa using hs
-      simp [Ne.symm hs']
+      simp [Ne.symm hs]
     · simp
     · intro t _ ht
-      have ht' : t ≠ i.divNat := by simpa using ht
-      simp [Ne.symm ht']
+      simp [Ne.symm ht]
     · simp
 
 /-! ### Determinants of the blocked gates -/
@@ -237,13 +230,13 @@ private theorem map_star_reindex_shift {X : Matrix ((Fin d × Fin d) × (Fin d �
 private theorem strictlyEquivalent_conjugation_shiftExampleU₁_of_blocked [NeZero d]
     {D : ℕ} {U : MPOTensor (d * d) D} (hU : IsMPUCanonicalFormII U) (hstar : mapStar U = U)
     {A B : Matrix ((Fin d × Fin d) × (Fin d × Fin d)) ((Fin d × Fin d) × (Fin d × Fin d)) ℂ}
-    (S : TwoSiteStandardFormData (blockTwo U)
+    (S : TwoSiteStandardFormData (U.blockOp 2)
       (reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d) A)
       (reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d) B))
     (hA : A.map (starRingEnd ℂ) = A) (hB : B.map (starRingEnd ℂ) = B)
     (hAB : A.det * B.det = 1) (hAe : Even d → A.det = 1) (hBe : Even d → B.det = 1) :
-    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin (Kraus.blockPhysDim (d * d) 2)))
-      (blockTensor U 2) (blockTensor (shiftExampleU₁ d) 2) (Equiv.refl _) := by
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin 2 → Fin (d * d)))
+      (U.blockOp 2) ((shiftExampleU₁ d).blockOp 2) (Equiv.refl _) := by
   set P := shiftTwoSitePhysicalEquiv d
   have h₁ := shiftExampleU₁CanonicalFormII d
   have S₁ := shiftExampleU₁BlockedStandardForm d
@@ -264,8 +257,8 @@ private theorem strictlyEquivalent_conjugation_shiftExampleU₁_of_blocked [NeZe
         det_one]
   · have hodd : Odd (d * d) ∨ Odd (d * d) := Or.inl (hd.mul hd)
     refine strictlyEquivalentUnderSymmetry_conjugation_of_det_mul_eq hU h₁
-      (fun N _ ↦ mpo_blockTwo_map_star_of_mapStar hstar N)
-      (fun N _ ↦ mpo_blockTwo_map_star_of_mapStar shiftExampleU₁_mapStar N) S S₁ hodd ?_
+      (fun N _ ↦ mpo_blockOp_two_map_star_of_mapStar hstar N)
+      (fun N _ ↦ mpo_blockOp_two_map_star_of_mapStar shiftExampleU₁_mapStar N) S S₁ hodd ?_
     rw [det_submatrix_id, det_submatrix_id, det_mul, det_mul, det_mul, det_reindex_self,
       det_reindex_self, hAB, Matrix.mul_one, det_one]
 
@@ -273,8 +266,8 @@ private theorem strictlyEquivalent_conjugation_shiftExampleU₁_of_blocked [NeZe
 
 Source: arXiv:1703.09188, Proposition `prop:U2-U3-trivial-conjugation`, lines 2110--2134. -/
 theorem shiftExampleU₂_strictlyEquivalentUnderSymmetry_conjugation (d : ℕ) [NeZero d] :
-    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin (Kraus.blockPhysDim (d * d) 2)))
-      (blockTensor (shiftExampleU₂ d) 2) (blockTensor (shiftExampleU₁ d) 2) (Equiv.refl _) := by
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin 2 → Fin (d * d)))
+      ((shiftExampleU₂ d).blockOp 2) ((shiftExampleU₁ d).blockOp 2) (Equiv.refl _) := by
   obtain ⟨h⟩ := shiftExampleU₂_canonicalFormII d
   refine strictlyEquivalent_conjugation_shiftExampleU₁_of_blocked h shiftExampleU₂_mapStar
     (shiftExampleU₂BlockedStandardForm d) map_star_identitySwapIdentityMatrix
@@ -287,8 +280,8 @@ theorem shiftExampleU₂_strictlyEquivalentUnderSymmetry_conjugation (d : ℕ) [
 
 Source: arXiv:1703.09188, Proposition `prop:U2-U3-trivial-conjugation`, lines 2110--2134. -/
 theorem shiftExampleU₃_strictlyEquivalentUnderSymmetry_conjugation (d : ℕ) [NeZero d] :
-    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin (Kraus.blockPhysDim (d * d) 2)))
-      (blockTensor (shiftExampleU₃ d) 2) (blockTensor (shiftExampleU₁ d) 2) (Equiv.refl _) := by
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin 2 → Fin (d * d)))
+      ((shiftExampleU₃ d).blockOp 2) ((shiftExampleU₁ d).blockOp 2) (Equiv.refl _) := by
   obtain ⟨h⟩ := shiftExampleU₃_canonicalFormII d
   refine strictlyEquivalent_conjugation_shiftExampleU₁_of_blocked h shiftExampleU₃_mapStar
     (shiftExampleU₃BlockedStandardForm d)

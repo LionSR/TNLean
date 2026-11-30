@@ -31,59 +31,70 @@ open scoped Matrix Kronecker BigOperators
 
 namespace MPOTensor
 
-private abbrev SuppliedInputExterior (d p s : ℕ) :=
-  (Fin p → Fin (d * d)) × ((Fin (d * d) × Fin (d * d)) × (Fin s → Fin (d * d)))
+private abbrev SuppliedInputExterior (α : Type*) (p s : ℕ) :=
+  (Fin p → Fin 2 → α) × (((Fin 2 → α) × (Fin 2 → α)) × (Fin s → Fin 2 → α))
 
-private abbrev SuppliedOutputExterior (d p s : ℕ) :=
-  (Fin p → Fin (d * d)) × ((Fin d × Fin d) × (Fin s → Fin (d * d)))
+private instance instDecidableEqSuppliedInputExterior (α : Type*) [DecidableEq α] (p s : ℕ) :
+    DecidableEq (SuppliedInputExterior α p s) := by
+  unfold SuppliedInputExterior
+  infer_instance
+
+private abbrev SuppliedOutputExterior (α : Type*) (p s : ℕ) :=
+  (Fin p → Fin 2 → α) × ((α × α) × (Fin s → Fin 2 → α))
+
+private instance instDecidableEqSuppliedOutputExterior (α : Type*) [DecidableEq α] (p s : ℕ) :
+    DecidableEq (SuppliedOutputExterior α p s) := by
+  unfold SuppliedOutputExterior
+  infer_instance
 
 /-- Complete input coordinates of a directly supplied tensor with an
 arbitrary prefix and suffix. The existing complete three-cell-plus-tail
 coordinates are reused; no restricted coefficient slice is chosen.
 Source: CPSV17 StandardForm, lines 603–622. -/
-def twoSiteSuppliedInputEquiv (d p s : ℕ) :
-    (SuppliedInputExterior d p s × (Fin d × Fin d)) ≃
-      (Fin (p + (3 + s)) → Fin (d * d)) :=
+def twoSiteSuppliedInputEquiv (α : Type*) (p s : ℕ) :
+    (SuppliedInputExterior α p s × (α × α)) ≃
+      (Fin (p + (3 + s)) → Fin 2 → α) :=
   (Equiv.prodAssoc _ _ _).trans <|
-    ((Equiv.refl (Fin p → Fin (d * d))).prodCongr
-      (twoSiteHeisenbergInputEquiv d s)).trans (Fin.appendEquiv p (3 + s))
+    ((Equiv.refl (Fin p → Fin 2 → α)).prodCongr
+      (twoSiteHeisenbergInputEquiv α s)).trans (Fin.appendEquiv p (3 + s))
 
 /-- Complete output coordinates separate the same arbitrary buffers and
 exterior half-sites from the actual four-half-site output observable.
 Source: CPSV17 StandardForm, lines 603–622. -/
-def twoSiteSuppliedOutputEquiv (d p s : ℕ) :
-    (SuppliedOutputExterior d p s × ((Fin d × Fin d) × (Fin d × Fin d))) ≃
-      (Fin (p + (3 + s)) → Fin (d * d)) :=
+def twoSiteSuppliedOutputEquiv (α : Type*) (p s : ℕ) :
+    (SuppliedOutputExterior α p s × ((α × α) × (α × α))) ≃
+      (Fin (p + (3 + s)) → Fin 2 → α) :=
   (Equiv.prodAssoc _ _ _).trans <|
-    ((Equiv.refl (Fin p → Fin (d * d))).prodCongr
-      (twoSiteHeisenbergOutputEquiv d s)).trans (Fin.appendEquiv p (3 + s))
+    ((Equiv.refl (Fin p → Fin 2 → α)).prodCongr
+      (twoSiteHeisenbergOutputEquiv α s)).trans (Fin.appendEquiv p (3 + s))
 
 /-- The actual full periodic matrix in complete supplied-window
 coordinates. Both buffers remain part of the finite operator.
 Source: CPSV17 StandardForm and eq:appendix-1, lines 603–622 and 2300–2306. -/
-noncomputable def twoSiteSuppliedHeisenbergMatrix {d D : ℕ}
-    (W : MPOTensor (d * d) D) (p s : ℕ) :
-    Matrix (SuppliedOutputExterior d p s × ((Fin d × Fin d) × (Fin d × Fin d)))
-      (SuppliedInputExterior d p s × (Fin d × Fin d)) ℂ :=
-  Matrix.reindex (twoSiteSuppliedOutputEquiv d p s).symm
-    (twoSiteSuppliedInputEquiv d p s).symm (mpo W (p + (3 + s)))
+noncomputable def twoSiteSuppliedHeisenbergMatrix {α : Type*} [Fintype α] [DecidableEq α]
+    {D : ℕ} (W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)) (p s : ℕ) :
+    Matrix (SuppliedOutputExterior α p s × ((α × α) × (α × α)))
+      (SuppliedInputExterior α p s × (α × α)) ℂ :=
+  Matrix.reindex (twoSiteSuppliedOutputEquiv α p s).symm
+    (twoSiteSuppliedInputEquiv α p s).symm (mpo W (p + (3 + s)))
 
-private theorem twoSiteSuppliedHeisenbergMatrix_apply {d D ℓ r p s : ℕ}
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+private theorem twoSiteSuppliedHeisenbergMatrix_apply {α : Type*} [Fintype α] [DecidableEq α]
+    {D ℓ r p s : ℕ} {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v)
-    (e : SuppliedOutputExterior d p s) (f : SuppliedInputExterior d p s)
-    (x : (Fin d × Fin d) × (Fin d × Fin d)) (j : Fin d × Fin d) :
+    (e : SuppliedOutputExterior α p s) (f : SuppliedInputExterior α p s)
+    (x : (α × α) × (α × α)) (j : α × α) :
     twoSiteSuppliedHeisenbergMatrix W p s (e, x) (f, j) =
       twoSiteBufferedTrace S (List.ofFn e.1) (List.ofFn f.1)
         (List.ofFn e.2.2) (List.ofFn f.2.2)
         e.2.1.1 e.2.1.2 f.2.1.1 f.2.1.2 x j := by
   change mpo W (p + (3 + s))
     (Fin.append e.1 (Fin.append
-      ![finProdFinEquiv (e.2.1.1, x.1.1), finProdFinEquiv (x.1.2, x.2.1),
-        finProdFinEquiv (x.2.2, e.2.1.2)] e.2.2))
-    (Fin.append f.1 (Fin.append ![f.2.1.1, finProdFinEquiv j, f.2.1.2] f.2.2)) = _
+      ![(finTwoArrowEquiv α).symm (e.2.1.1, x.1.1),
+        (finTwoArrowEquiv α).symm (x.1.2, x.2.1),
+        (finTwoArrowEquiv α).symm (x.2.2, e.2.1.2)] e.2.2))
+    (Fin.append f.1 (Fin.append ![f.2.1.1, (finTwoArrowEquiv α).symm j, f.2.1.2] f.2.2)) = _
   simp only [mpo_apply, mpoMatrixEntry, List.ofFn_fin_append, twoSiteBufferedTrace,
     List.ofFn_succ, List.ofFn_zero, Matrix.cons_val_zero, Matrix.cons_val_succ]
 
@@ -91,12 +102,12 @@ private theorem twoSiteSuppliedHeisenbergMatrix_apply {d D ℓ r p s : ℕ}
 input observable with the four-half-site output, with arbitrary supplied
 prefix and suffix lengths. No locality or output equality is assumed.
 Source: CPSV17 StandardForm and eq:appendix-1, lines 603–622 and 2300–2306. -/
-theorem twoSiteSuppliedHeisenbergMatrix_intertwiner {d D ℓ r : ℕ}
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+theorem twoSiteSuppliedHeisenbergMatrix_intertwiner {α : Type*} [Fintype α] [DecidableEq α]
+    {D ℓ r : ℕ} {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) (p s : ℕ)
-    (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
+    (A : Matrix (α × α) (α × α) ℂ) :
     Matrix.instHMulOfFintypeOfMulOfAddCommMonoid.hMul (twoSiteSuppliedHeisenbergMatrix W p s)
         (Matrix.rightKroneckerEmbed A) =
       Matrix.instHMulOfFintypeOfMulOfAddCommMonoid.hMul
@@ -117,32 +128,32 @@ theorem twoSiteSuppliedHeisenbergMatrix_intertwiner {d D ℓ r : ℕ}
 /-- Complete coordinate relabelling preserves the actual periodic
 unitarity derived from the supplied standard form, for every prefix
 and suffix including zero. Source: CPSV17 StandardForm, lines 603–622. -/
-theorem twoSiteSuppliedHeisenbergMatrix_isUnitaryBetween {d D ℓ r : ℕ}
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+theorem twoSiteSuppliedHeisenbergMatrix_isUnitaryBetween {α : Type*} [Fintype α] [DecidableEq α]
+    {D ℓ r : ℕ} {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) (p s : ℕ) :
     (twoSiteSuppliedHeisenbergMatrix W p s).IsUnitaryBetween := by
   have : NeZero (p + (3 + s)) := ⟨by omega⟩
   have h := (Matrix.isUnitaryBetween_iff_mem_unitaryGroup (mpo W (p + (3 + s)))).mpr
     (TwoSiteStandardFormData.mpo_mem_unitaryGroup W u v S)
-  exact h.reindex _ (twoSiteSuppliedOutputEquiv d p s).symm
-    (twoSiteSuppliedInputEquiv d p s).symm
+  exact h.reindex _ (twoSiteSuppliedOutputEquiv α p s).symm
+    (twoSiteSuppliedInputEquiv α p s).symm
 
 /-- Actual finite Heisenberg conjugation with a directly supplied
 standard form and arbitrary complete-cell buffers. The tensor need not
 be an iterated block of another tensor.
 Source: CPSV17 StandardForm and eq:appendix-1, lines 603–622 and 2300–2306. -/
-theorem twoSiteSuppliedHeisenbergMatrix_conjugation {d D ℓ r : ℕ}
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+theorem twoSiteSuppliedHeisenbergMatrix_conjugation {α : Type*} [Fintype α] [DecidableEq α]
+    {D ℓ r : ℕ} {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) (p s : ℕ)
-    (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
+    (A : Matrix (α × α) (α × α) ℂ) :
     Matrix.instHMulOfFintypeOfMulOfAddCommMonoid.hMul
         (Matrix.instHMulOfFintypeOfMulOfAddCommMonoid.hMul (twoSiteSuppliedHeisenbergMatrix W p s)
           (Matrix.rightKroneckerEmbed A)) (twoSiteSuppliedHeisenbergMatrix W p s)ᴴ =
-      Matrix.rightKroneckerEmbed (m := SuppliedOutputExterior d p s)
+      Matrix.rightKroneckerEmbed (m := SuppliedOutputExterior α p s)
         (twoLinkOutputObservable u v A) := by
   rw [twoSiteSuppliedHeisenbergMatrix_intertwiner S p s A, Matrix.mul_assoc,
     (twoSiteSuppliedHeisenbergMatrix_isUnitaryBetween S p s).2, Matrix.mul_one]
@@ -151,23 +162,23 @@ theorem twoSiteSuppliedHeisenbergMatrix_conjugation {d D ℓ r : ℕ}
 configuration coordinates, for arbitrary complete-cell prefix and
 suffix lengths of a directly supplied tensor.
 Source: CPSV17 StandardForm and eq:appendix-1, lines 603–622 and 2300–2306. -/
-theorem mpo_suppliedWindow_conjugation {d D ℓ r : ℕ}
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+theorem mpo_suppliedWindow_conjugation {α : Type*} [Fintype α] [DecidableEq α]
+    {D ℓ r : ℕ} {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) (p s : ℕ)
-    (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
+    (A : Matrix (α × α) (α × α) ℂ) :
     mpo W (p + (3 + s)) *
-        Matrix.reindex (twoSiteSuppliedInputEquiv d p s)
-          (twoSiteSuppliedInputEquiv d p s)
-          (Matrix.rightKroneckerEmbed (m := SuppliedInputExterior d p s) A) *
+        Matrix.reindex (twoSiteSuppliedInputEquiv α p s)
+          (twoSiteSuppliedInputEquiv α p s)
+          (Matrix.rightKroneckerEmbed (m := SuppliedInputExterior α p s) A) *
         (mpo W (p + (3 + s)))ᴴ =
-      Matrix.reindex (twoSiteSuppliedOutputEquiv d p s)
-        (twoSiteSuppliedOutputEquiv d p s)
-        (Matrix.rightKroneckerEmbed (m := SuppliedOutputExterior d p s)
+      Matrix.reindex (twoSiteSuppliedOutputEquiv α p s)
+        (twoSiteSuppliedOutputEquiv α p s)
+        (Matrix.rightKroneckerEmbed (m := SuppliedOutputExterior α p s)
           (twoLinkOutputObservable u v A)) := by
-  let ei := twoSiteSuppliedInputEquiv d p s
-  let eo := twoSiteSuppliedOutputEquiv d p s
+  let ei := twoSiteSuppliedInputEquiv α p s
+  let eo := twoSiteSuppliedOutputEquiv α p s
   let M := twoSiteSuppliedHeisenbergMatrix W p s
   have hM : Matrix.reindex eo ei M = mpo W (p + (3 + s)) := by
     ext row col

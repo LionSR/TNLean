@@ -79,22 +79,24 @@ theorem IsMPU.exists_joinedIn_standardFormTensorOfGates [NeZero c] [NeZero D]
     {W : MPOTensor c D} (hW : IsMPU W)
     (hcf : MPTensor.IsMPUCanonicalForm W) {m : ℕ} (hm : D * D ≤ m) :
     ∃ (ℓ r : ℕ) (_ : NeZero ℓ) (_ : NeZero r)
-      (u : Matrix (Fin ℓ × Fin r) (Fin (c ^ m) × Fin (c ^ m)) ℂ)
-      (v : Matrix (Fin (c ^ m) × Fin (c ^ m)) (Fin r × Fin ℓ) ℂ),
+      (u : Matrix (Fin ℓ × Fin r) ((Fin m → Fin c) × (Fin m → Fin c)) ℂ)
+      (v : Matrix ((Fin m → Fin c) × (Fin m → Fin c)) (Fin r × Fin ℓ) ℂ),
       u.IsUnitaryBetween ∧ v.IsUnitaryBetween ∧ r * ℓ = c ^ (2 * m) ∧
         hW.index = (1 / 2 : ℝ) * (Real.logb 2 r - Real.logb 2 ℓ) ∧
         JoinedIn {X | IsMPU X}
-          (MPOTensor.padBond (W.blockOp (2 * m)) (D + c ^ m * r) (Nat.le_add_right _ _))
-          (MPOTensor.reindexPhysical (twoSiteBlockOpEquiv c m)
+          (MPOTensor.padBond (W.blockOp (2 * m))
+            (D + Fintype.card (Fin m → Fin c) * r) (Nat.le_add_right _ _))
+          (MPOTensor.reindexPhysical (twoSiteDirectBlockEquiv (Fin c) m)
             (MPOTensor.padBond (standardFormTensorOfGates u v)
-              (D + c ^ m * r) (Nat.le_add_left _ _))) := by
+              (D + Fintype.card (Fin m → Fin c) * r) (Nat.le_add_left _ _))) := by
   have hm0 : 0 < m := lt_of_lt_of_le (Nat.mul_pos (NeZero.pos D) (NeZero.pos D)) hm
   obtain ⟨X, ⟨hY⟩⟩ := hW.exists_gauge_isMPUCanonicalFormII_of_isMPUCanonicalForm hcf
   set Y := MPOTensor.virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ) W
     ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) with hYdef
   obtain ⟨ℓ, r, hℓ, hr, u, v, hu, hv, hprod, hidx, hC⟩ :=
     hY.exists_joinedIn_standardFormTensorOfGates_blockOp hm
-  refine ⟨ℓ, r, hℓ, hr, u, v, hu, hv, hprod, ?_, ?_⟩
+  refine ⟨ℓ, r, hℓ, hr, u, v, hu, hv, ?_, ?_, ?_⟩
+  · simpa only [Fintype.card_fin] using hprod
   · have hmpo : ∀ N : ℕ, 0 < N → mpo Y N = mpo W N := fun N _ ↦
       mpo_virtualSandwich _ W _ (Units.inv_mul X) N
     rw [hW.index_eq_canonical_representative hY hmpo, hidx]
@@ -102,7 +104,7 @@ theorem IsMPU.exists_joinedIn_standardFormTensorOfGates [NeZero c] [NeZero D]
       (Matrix.isUnit_iff_isUnit_det _).mp X.isUnit
     have hG := JoinedIn.padBond
       ((hW.blockOp (2 * m) (by omega)).joinedIn_virtualSandwich hdet)
-      (D + c ^ m * r) (Nat.le_add_right _ _)
+      (D + Fintype.card (Fin m → Fin c) * r) (Nat.le_add_right _ _)
     have hYk : MPOTensor.virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ)
         (W.blockOp (2 * m)) (X : Matrix (Fin D) (Fin D) ℂ)⁻¹ =
         Y.blockOp (2 * m) := by
@@ -157,20 +159,22 @@ theorem IsMPU.strictlyEquivalent_blockOp_of_index_eq {c₁ c₂ D₁ D₂ : ℕ}
   obtain ⟨rfl, rfl⟩ := rank_eq_of_index_eq (NeZero.pos ℓ₁) (NeZero.pos r₁)
     (NeZero.pos ℓ₂) (NeZero.pos r₂) (hprod₁.trans hprod₂.symm) (hi₁.symm.trans
       (hidx.trans hi₂))
-  set D' := D₁ + D₂ + c₁ ^ m * r₁
-  have hle₁ : D₁ + c₁ ^ m * r₁ ≤ D' := by omega
-  have hle₂ : D₂ + c₁ ^ m * r₁ ≤ D' := by omega
+  set D' := D₁ + D₂ + Fintype.card (Fin m → Fin c₁) * r₁
+  have hle₁ : D₁ + Fintype.card (Fin m → Fin c₁) * r₁ ≤ D' := by omega
+  have hle₂ : D₂ + Fintype.card (Fin m → Fin c₁) * r₁ ≤ D' := by omega
   refine ⟨h₁.isMPUCanonicalForm_blockOp hcf₁ (by omega),
     h₂.isMPUCanonicalForm_blockOp hcf₂ (by omega), D', by omega, by omega, ?_⟩
   rw [reindexPhysical_arrowCongr_finCongr_refl]
   have hQ₁ := JoinedIn.padBond hP₁ D' hle₁
   have hQ₂ := JoinedIn.padBond hP₂ D' hle₂
-  have hG := JoinedIn.reindexPhysical (twoSiteBlockOpEquiv c₁ m)
+  have hG := JoinedIn.reindexPhysical (twoSiteDirectBlockEquiv (Fin c₁) m)
     (JoinedIn.padBond (joinedIn_standardFormTensorOfGates hu₁ hu₂ hv₁ hv₂) D' (by omega))
-  have hpad : ∀ {D₀ E : ℕ} (X : MPOTensor (c₁ ^ m * c₁ ^ m) D₀) (ha : D₀ ≤ E) (hb : E ≤ D'),
-      MPOTensor.padBond (MPOTensor.reindexPhysical (twoSiteBlockOpEquiv c₁ m)
+  have hpad : ∀ {D₀ E : ℕ}
+      (X : MPTensor ((Fin 2 → Fin m → Fin c₁) × (Fin 2 → Fin m → Fin c₁)) (Fin D₀))
+      (ha : D₀ ≤ E) (hb : E ≤ D'),
+      MPOTensor.padBond (MPOTensor.reindexPhysical (twoSiteDirectBlockEquiv (Fin c₁) m)
         (MPOTensor.padBond X E ha)) D' hb =
-      MPOTensor.reindexPhysical (twoSiteBlockOpEquiv c₁ m)
+      MPOTensor.reindexPhysical (twoSiteDirectBlockEquiv (Fin c₁) m)
         (MPOTensor.padBond X D' (ha.trans hb)) := by
     intro D₀ E X ha hb
     change MPOTensor.reindexPhysical _ (MPOTensor.padBond (MPOTensor.padBond X E ha) D' hb) = _
