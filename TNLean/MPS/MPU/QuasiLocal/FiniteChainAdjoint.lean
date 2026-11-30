@@ -29,9 +29,9 @@ theorem finiteChainMPOMatrix_physicalAdjointTensor {d D : ℕ}
   apply CStarMatrix.ext
   intro σ τ
   change MPOTensor.mpo (MPOTensor.physicalAdjointTensor U) N
-    ((finiteChainConfigEquiv d N b).symm σ) ((finiteChainConfigEquiv d N b).symm τ) =
-      star (MPOTensor.mpo U N ((finiteChainConfigEquiv d N b).symm τ)
-        ((finiteChainConfigEquiv d N b).symm σ))
+    ((finiteChainConfigEquiv (Fin d) N b).symm σ) ((finiteChainConfigEquiv (Fin d) N b).symm τ) =
+      star (MPOTensor.mpo U N ((finiteChainConfigEquiv (Fin d) N b).symm τ)
+        ((finiteChainConfigEquiv (Fin d) N b).symm σ))
   exact MPOTensor.mpo_physicalAdjointTensor U N _ _
 
 /-- Actual conjugation by the physical adjoint undoes actual original
@@ -39,7 +39,7 @@ MPU conjugation on the same finite chain.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem finiteChainConjugation_physicalAdjointTensor_apply_apply {d D : ℕ}
     {U : MPOTensor d D} (hU : U.IsMPU) {N : ℕ} (hN : 1 < N) (b : ℤ)
-    (A : LocalAlgebra d (finiteChainRegion b N)) :
+    (A : LocalAlgebra (Fin d) (finiteChainRegion b N)) :
     finiteChainConjugation hU.physicalAdjointTensor hN b
       (finiteChainConjugation hU hN b A) = A := by
   have hunit := (finiteChainMPUUnitary hU hN b).property.1
@@ -53,7 +53,7 @@ conjugation on the same finite chain.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem finiteChainConjugation_apply_physicalAdjointTensor_apply {d D : ℕ}
     {U : MPOTensor d D} (hU : U.IsMPU) {N : ℕ} (hN : 1 < N) (b : ℤ)
-    (A : LocalAlgebra d (finiteChainRegion b N)) :
+    (A : LocalAlgebra (Fin d) (finiteChainRegion b N)) :
     finiteChainConjugation hU hN b
       (finiteChainConjugation hU.physicalAdjointTensor hN b A) = A := by
   have hunit := (finiteChainMPUUnitary hU hN b).property.2

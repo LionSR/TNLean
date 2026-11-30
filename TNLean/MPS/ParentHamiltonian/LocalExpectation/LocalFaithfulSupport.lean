@@ -45,14 +45,15 @@ section LocalFaithfulSupport
 
 open scoped Matrix BigOperators ComplexOrder
 namespace MPSTensor
-variable {d D k : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D k : ℕ}
 
-private theorem physicalObservableTransfer_square (A : MPSTensor d D)
-    (X : Matrix (Cfg d k) (Cfg d k) ℂ) (ρ : Matrix (Fin D) (Fin D) ℂ) :
+omit [DecidableEq α] in
+private theorem physicalObservableTransfer_square (A : MPTensor α (Fin D))
+    (X : Matrix (Fin k → α) (Fin k → α) ℂ) (ρ : Matrix (Fin D) (Fin D) ℂ) :
     physicalObservableTransfer A k (Xᴴ * X) ρ =
-      ∑ b : Cfg d k,
-        (∑ σ : Cfg d k, X b σ • Kraus.evalWord A (List.ofFn σ)) * ρ *
-          (∑ σ : Cfg d k, X b σ • Kraus.evalWord A (List.ofFn σ))ᴴ := by
+      ∑ b : Fin k → α,
+        (∑ σ : Fin k → α, X b σ • Kraus.evalWord A (List.ofFn σ)) * ρ *
+          (∑ σ : Fin k → α, X b σ • Kraus.evalWord A (List.ofFn σ))ᴴ := by
   classical
   simp only [physicalObservableTransfer_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
     Matrix.conjTranspose_sum, Matrix.conjTranspose_smul, Finset.sum_smul,
@@ -60,23 +61,24 @@ private theorem physicalObservableTransfer_square (A : MPSTensor d D)
   simp only [Finset.smul_sum, smul_smul]
   exact Fintype.sum_reverse_three _
 
+omit [DecidableEq α] in
 private theorem contracted_words_eq_zero_of_faithful_square_expectation
-    [NeZero D] (A : MPSTensor d D)
+    [NeZero D] (A : MPTensor α (Fin D))
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
-    (X : Matrix (Cfg d k) (Cfg d k) ℂ)
+    (X : Matrix (Fin k → α) (Fin k → α) ℂ)
     (hzero : observableInsertionExpectation A ρ (Xᴴ * X) = 0) :
-    ∀ b : Cfg d k, (∑ σ : Cfg d k, X b σ • Kraus.evalWord A (List.ofFn σ)) = 0 := by
+    ∀ b : Fin k → α, (∑ σ : Fin k → α, X b σ • Kraus.evalWord A (List.ofFn σ)) = 0 := by
   classical
-  let C (b : Cfg d k) := ∑ σ : Cfg d k, X b σ • Kraus.evalWord A (List.ofFn σ)
+  let C (b : Fin k → α) := ∑ σ : Fin k → α, X b σ • Kraus.evalWord A (List.ofFn σ)
   have htr : Matrix.trace (physicalObservableTransfer A k (Xᴴ * X) ρ) = 0 := by
     simpa only [observableInsertionExpectation, div_eq_zero_iff,
       ne_of_gt hρ.trace_pos, or_false] using hzero
-  have htrace : Matrix.trace (ρ * ∑ b : Cfg d k, (C b)ᴴ * C b) = 0 := by
+  have htrace : Matrix.trace (ρ * ∑ b : Fin k → α, (C b)ᴴ * C b) = 0 := by
     calc
-      Matrix.trace (ρ * ∑ b : Cfg d k, (C b)ᴴ * C b) =
-          ∑ b : Cfg d k, Matrix.trace (ρ * ((C b)ᴴ * C b)) := by
+      Matrix.trace (ρ * ∑ b : Fin k → α, (C b)ᴴ * C b) =
+          ∑ b : Fin k → α, Matrix.trace (ρ * ((C b)ᴴ * C b)) := by
         rw [Matrix.mul_sum, Matrix.trace_sum]
-      _ = ∑ b : Cfg d k, Matrix.trace (C b * ρ * (C b)ᴴ) := by
+      _ = ∑ b : Fin k → α, Matrix.trace (C b * ρ * (C b)ᴴ) := by
         apply Finset.sum_congr rfl
         intro b _
         rw [← Matrix.mul_assoc]
@@ -84,7 +86,7 @@ private theorem contracted_words_eq_zero_of_faithful_square_expectation
       _ = Matrix.trace (physicalObservableTransfer A k (Xᴴ * X) ρ) := by
         rw [physicalObservableTransfer_square, Matrix.trace_sum]
       _ = 0 := htr
-  have hsum : (∑ b : Cfg d k, (C b)ᴴ * C b) = 0 :=
+  have hsum : (∑ b : Fin k → α, (C b)ᴴ * C b) = 0 :=
     Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero
       (Matrix.posSemidef_sum Finset.univ fun b _ => Matrix.posSemidef_conjTranspose_mul_self (C b))
       hρ htrace
@@ -93,9 +95,9 @@ private theorem contracted_words_eq_zero_of_faithful_square_expectation
 open scoped Matrix.Norms.Frobenius
 
 private theorem map_groundSpace_le_ker_of_contracted_words_eq_zero
-    (A : MPSTensor d D) (X : Matrix (Cfg d k) (Cfg d k) ℂ)
-    (hC : ∀ b : Cfg d k,
-      (∑ σ : Cfg d k, X b σ • Kraus.evalWord A (List.ofFn σ)) = 0) :
+    (A : MPTensor α (Fin D)) (X : Matrix (Fin k → α) (Fin k → α) ℂ)
+    (hC : ∀ b : Fin k → α,
+      (∑ σ : Fin k → α, X b σ • Kraus.evalWord A (List.ofFn σ)) = 0) :
     ((groundSpace A k).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap) ≤ LinearMap.ker (Matrix.toEuclideanLin X) := by
   rw [← range_groundSpaceMapES]
@@ -107,17 +109,17 @@ private theorem map_groundSpace_le_ker_of_contracted_words_eq_zero
   rw [groundSpaceMapES_frobeniusEquivEuclidean_apply]
   apply PiLp.ext
   intro b
-  change ∑ σ : Cfg d k, X b σ * Matrix.trace
+  change ∑ σ : Fin k → α, X b σ * Matrix.trace
     (Kraus.evalWord A (List.ofFn σ) * Y) = 0
   have h := congrArg (fun C => Matrix.trace (C * Y)) (hC b)
   simpa only [Finset.sum_mul, smul_mul_assoc, Matrix.trace_sum, Matrix.trace_smul,
     smul_eq_mul, zero_mul, Matrix.trace_zero] using h
 
 private theorem contracted_words_eq_zero_of_map_groundSpace_le_ker
-    (A : MPSTensor d D) (X : Matrix (Cfg d k) (Cfg d k) ℂ)
+    (A : MPTensor α (Fin D)) (X : Matrix (Fin k → α) (Fin k → α) ℂ)
     (hX : ((groundSpace A k).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤ LinearMap.ker
         (Matrix.toEuclideanLin X)) :
-    ∀ b : Cfg d k, (∑ σ : Cfg d k, X b σ • Kraus.evalWord A (List.ofFn σ)) = 0 := by
+    ∀ b : Fin k → α, (∑ σ : Fin k → α, X b σ • Kraus.evalWord A (List.ofFn σ)) = 0 := by
   classical
   intro b
   apply (Matrix.trace_mul_right_eq_zero_iff _).mp
@@ -127,8 +129,8 @@ private theorem contracted_words_eq_zero_of_map_groundSpace_le_ker
   change Matrix.toEuclideanLin X (groundSpaceMapES A k
     (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) Y)) = 0 at h
   rw [groundSpaceMapES_frobeniusEquivEuclidean_apply] at h
-  have hb := congrArg (fun v : EuclideanSpace ℂ (Cfg d k) => v b) h
-  change (∑ σ : Cfg d k, X b σ * Matrix.trace
+  have hb := congrArg (fun v : EuclideanSpace ℂ (Fin k → α) => v b) h
+  change (∑ σ : Fin k → α, X b σ * Matrix.trace
     (Kraus.evalWord A (List.ofFn σ) * Y)) = 0 at hb
   simpa only [Finset.sum_mul, smul_mul_assoc, Matrix.trace_sum,
     Matrix.trace_smul, smul_eq_mul] using hb
@@ -140,9 +142,9 @@ invariance, injectivity, or primitivity is required. This is the finite support
 identification used in Nachtergaele, arXiv:cond-mat/9410110, lines 1724--1738,
 once faithful generating data are supplied. -/
 theorem observableInsertionExpectation_conjTranspose_mul_self_eq_zero_iff
-    [NeZero D] (A : MPSTensor d D)
+    [NeZero D] (A : MPTensor α (Fin D))
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
-    (X : Matrix (Cfg d k) (Cfg d k) ℂ) :
+    (X : Matrix (Fin k → α) (Fin k → α) ℂ) :
     observableInsertionExpectation A ρ (Xᴴ * X) = 0 ↔
       ((groundSpace A k).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap) ≤ LinearMap.ker (Matrix.toEuclideanLin X) := by
@@ -203,7 +205,7 @@ section
 
 open scoped Matrix BigOperators ComplexOrder
 namespace MPSTensor
-variable {d D k : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D k : ℕ}
 
 private theorem density_square_zero_iff_range_le_ker
     {n : Type*} [Fintype n] [DecidableEq n]
@@ -226,20 +228,20 @@ private theorem density_square_zero_iff_range_le_ker
     rw [← Matrix.mul_assoc, Matrix.trace_mul_cycle, hprod, Matrix.zero_mul, Matrix.trace_zero]
 
 private theorem density_range_eq_map_groundSpace [NeZero D]
-    (A : MPSTensor d D) {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
-    {σ : Matrix (Cfg d k) (Cfg d k) ℂ} (hσ : σ.PosSemidef)
+    (A : MPTensor α (Fin D)) {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
+    {σ : Matrix (Fin k → α) (Fin k → α) ℂ} (hσ : σ.PosSemidef)
     (hrep : ∀ X, observableInsertionExpectation A ρ X = Matrix.trace (σ * X)) :
     LinearMap.range (Matrix.toEuclideanLin σ) = ((groundSpace A k).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap) := by
-  have hiff (X : Matrix (Cfg d k) (Cfg d k) ℂ) :
+  have hiff (X : Matrix (Fin k → α) (Fin k → α) ℂ) :
       LinearMap.range (Matrix.toEuclideanLin σ) ≤ LinearMap.ker (Matrix.toEuclideanLin X) ↔
         ((groundSpace A k).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap) ≤ LinearMap.ker (Matrix.toEuclideanLin X) := by
     rw [← density_square_zero_iff_range_le_ker hσ X, ← hrep,
       observableInsertionExpectation_conjTranspose_mul_self_eq_zero_iff A hρ X]
-  have htest (S : Submodule ℂ (EuclideanSpace ℂ (Cfg d k))) :
-      ∃ X : Matrix (Cfg d k) (Cfg d k) ℂ, LinearMap.ker (Matrix.toEuclideanLin X) = S := by
-    refine ⟨(Matrix.toEuclideanCLM (n := Cfg d k) (𝕜 := ℂ)).symm Sᗮ.starProjection, ?_⟩
+  have htest (S : Submodule ℂ (EuclideanSpace ℂ (Fin k → α))) :
+      ∃ X : Matrix (Fin k → α) (Fin k → α) ℂ, LinearMap.ker (Matrix.toEuclideanLin X) = S := by
+    refine ⟨(Matrix.toEuclideanCLM (n := Fin k → α) (𝕜 := ℂ)).symm Sᗮ.starProjection, ?_⟩
     simp only [← Matrix.coe_toEuclideanCLM_eq_toEuclideanLin, StarAlgEquiv.apply_symm_apply,
       Submodule.ker_starProjection, Submodule.orthogonal_orthogonal]
   obtain ⟨X, hX⟩ := htest ((groundSpace A k).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
@@ -254,13 +256,16 @@ No transfer fixed-point condition, injectivity, or primitivity is required.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b) and
 lines 1724--1738, the identification of local support from faithful generators. -/
 theorem exists_local_density_range_eq_map_groundSpace [NeZero D]
-    (A : MPSTensor d D) (hTP : ∑ i, (A i)ᴴ * A i = 1)
+    (A : MPTensor α (Fin D)) (hTP : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (k : ℕ) :
-    ∃ σ : Matrix (Cfg d k) (Cfg d k) ℂ, σ.PosSemidef ∧ Matrix.trace σ = 1 ∧
+    ∃ σ : Matrix (Fin k → α) (Fin k → α) ℂ, σ.PosSemidef ∧ Matrix.trace σ = 1 ∧
       (∀ X, observableInsertionExpectation A ρ X = Matrix.trace (σ * X)) ∧
       LinearMap.range (Matrix.toEuclideanLin σ) = ((groundSpace A k).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap) := by
-  let : NeZero d := ⟨IsLeftCanonical.physDim_ne_zero (A := A) hTP⟩
+  have : Nonempty α := by
+    by_contra h
+    rw [not_nonempty_iff] at h
+    simp at hTP
   have hone : observableInsertionExpectationₗ A ρ k 1 = 1 := by
     change Matrix.trace (physicalObservableTransfer A k 1 ρ) / Matrix.trace ρ = 1
     rw [physicalObservableTransfer_one,
@@ -280,7 +285,7 @@ section
 open SpinChain
 open scoped Matrix BigOperators ComplexOrder
 namespace MPSTensor
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D : ℕ}
 
 /-- Every finite restriction of the state defined by faithful stationary
 generators has a density whose range is exactly the tensor boundary space.
@@ -288,17 +293,15 @@ The same density represents every translation of the interval.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b),
 and lines 1724--1738. -/
 theorem exists_quasiLocalExpectation_density_range_eq_map_groundSpace [NeZero D]
-    (A : MPSTensor d D) (hA : IsLeftCanonical A)
+    (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
     (hFix : Kraus.transferMap A ρ = ρ) (k : ℕ) :
-    let _ : NeZero d := ⟨hA.physDim_ne_zero⟩
-    ∃ σ : Matrix (Cfg d k) (Cfg d k) ℂ, σ.PosSemidef ∧ Matrix.trace σ = 1 ∧
-      (∀ (a : ℤ) (X : Matrix (Cfg d k) (Cfg d k) ℂ),
+    ∃ σ : Matrix (Fin k → α) (Fin k → α) ℂ, σ.PosSemidef ∧ Matrix.trace σ = 1 ∧
+      (∀ (a : ℤ) (X : Matrix (Fin k → α) (Fin k → α) ℂ),
         quasiLocalExpectation A hA hρ.posSemidef hFix (ne_of_gt hρ.trace_pos)
-          (quasiLocalIntervalObservable d a k X) = Matrix.trace (σ * X)) ∧
+          (quasiLocalIntervalObservable α a k X) = Matrix.trace (σ * X)) ∧
       LinearMap.range (Matrix.toEuclideanLin σ) = ((groundSpace A k).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap) := by
-  let _ : NeZero d := ⟨hA.physDim_ne_zero⟩
   change (∑ i, (A i)ᴴ * A i) = 1 at hA
   obtain ⟨σ, hσ, htr, hrep, hRange⟩ :=
     exists_local_density_range_eq_map_groundSpace A hA hρ k

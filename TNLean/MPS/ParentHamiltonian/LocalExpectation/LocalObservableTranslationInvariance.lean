@@ -21,11 +21,11 @@ No purity assertion is made.
 
 namespace SpinChain
 
-private theorem finiteChainConfigEquiv_translation_restrict (d : ℕ) (a b : ℤ) (N : ℕ)
-    (σ : Fin N → Fin d) :
-    (Config.translation d b (finiteChainRegion a N)).symm
+private theorem finiteChainConfigEquiv_translation_restrict (α : Type*) (a b : ℤ) (N : ℕ)
+    (σ : Fin N → α) :
+    (Config.translation α b (finiteChainRegion a N)).symm
       (Config.restrict (translateRegion_finiteChainRegion a b N).le
-        (finiteChainConfigEquiv d N (a + b) σ)) = finiteChainConfigEquiv d N a σ := by
+        (finiteChainConfigEquiv α N (a + b) σ)) = finiteChainConfigEquiv α N a σ := by
   funext x
   change σ _ = σ _
   congr 1
@@ -39,20 +39,20 @@ private theorem finiteChainConfigEquiv_translation_restrict (d : ℕ) (a b : ℤ
 /-- Translation leaves the numbered matrix coordinates of an interval
 observable unchanged. Source: Nachtergaele, arXiv:cond-mat/9410110,
 equations (3.1)--(3.2b), translation invariance of local expectations. -/
-theorem intervalCoordinates_localTranslation (d : ℕ) (a b : ℤ) (N : ℕ)
-    (X : LocalAlgebra d (finiteChainRegion a N)) :
-    intervalCoordinates d (a + b) N
+theorem intervalCoordinates_localTranslation (α : Type*) [Fintype α] [DecidableEq α]
+    (a b : ℤ) (N : ℕ) (X : LocalAlgebra α (finiteChainRegion a N)) :
+    intervalCoordinates α (a + b) N
       (localInclusion (translateRegion_finiteChainRegion a b N).le
-        (localTranslation d b (finiteChainRegion a N) X)) = intervalCoordinates d a N X := by
+        (localTranslation α b (finiteChainRegion a N) X)) = intervalCoordinates α a N X := by
   ext σ τ
   rw [intervalCoordinates_apply, localInclusion_apply, localTranslation_apply,
     finiteChainConfigEquiv_translation_restrict, finiteChainConfigEquiv_translation_restrict,
     intervalCoordinates_apply]
   have hcomp :
       (Config.splitEquiv (translateRegion_finiteChainRegion a b N).le
-        (finiteChainConfigEquiv d N (a + b) σ)).2 =
+        (finiteChainConfigEquiv α N (a + b) σ)).2 =
       (Config.splitEquiv (translateRegion_finiteChainRegion a b N).le
-        (finiteChainConfigEquiv d N (a + b) τ)).2 := by
+        (finiteChainConfigEquiv α N (a + b) τ)).2 := by
     funext x
     have hx := Finset.mem_sdiff.mp x.2
     exact False.elim (hx.2 (by simpa only [translateRegion_finiteChainRegion] using hx.1))
@@ -76,21 +76,21 @@ open SpinChain
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- Local MPS expectations are invariant under translation of arbitrary
 finite regions. Source: Nachtergaele, arXiv:cond-mat/9410110,
 Section 3, equations (3.1)--(3.2b), translation-invariant local expectations. -/
-theorem localObservableExpectation_localTranslation (A : MPSTensor d D)
+theorem localObservableExpectation_localTranslation (A : MPTensor α (Fin D))
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hTP : ∑ i, (A i)ᴴ * A i = 1)
     (hfix : Kraus.transferMap A ρ = ρ) (b : ℤ) (Λ : Finset ℤ)
-    (X : LocalAlgebra d Λ) :
-    localObservableExpectation A ρ (translateRegion b Λ) (localTranslation d b Λ X) =
+    (X : LocalAlgebra α Λ) :
+    localObservableExpectation A ρ (translateRegion b Λ) (localTranslation α b Λ X) =
       localObservableExpectation A ρ Λ X := by
   obtain ⟨a, N, hΛ⟩ := exists_subset_finiteChainRegion Λ
   have htranslated := (translateRegion_mono b hΛ).trans
     (translateRegion_finiteChainRegion a b N).le
-  have hcoords := intervalCoordinates_localTranslation d a b N (localInclusion hΛ X)
+  have hcoords := intervalCoordinates_localTranslation α a b N (localInclusion hΛ X)
   rw [localTranslation_localInclusion] at hcoords
   simp only [← StarAlgHom.comp_apply, localInclusion_trans] at hcoords
   rw [localObservableExpectation_eq_of_subset_interval A ρ hTP hfix
@@ -100,24 +100,24 @@ theorem localObservableExpectation_localTranslation (A : MPSTensor d D)
 /-- The completed quasi-local MPS expectation is translation invariant.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3,
 equations (3.1)--(3.2b), the translation-invariant GVBS state. -/
-theorem quasiLocalExpectation_quasiLocalTranslation [NeZero d] (A : MPSTensor d D)
+theorem quasiLocalExpectation_quasiLocalTranslation [Nonempty α] (A : MPTensor α (Fin D))
     (hTP : ∑ i, (A i)ᴴ * A i = 1) {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hρ : ρ.PosSemidef) (hfix : Kraus.transferMap A ρ = ρ)
-    (htr : Matrix.trace ρ ≠ 0) (b : ℤ) (X : QuasiLocalAlgebra d) :
-    quasiLocalExpectation A hTP hρ hfix htr (quasiLocalTranslation d b X) =
+    (htr : Matrix.trace ρ ≠ 0) (b : ℤ) (X : QuasiLocalAlgebra α) :
+    quasiLocalExpectation A hTP hρ hfix htr (quasiLocalTranslation α b X) =
       quasiLocalExpectation A hTP hρ hfix htr X := by
   refine UniformSpace.Completion.induction_on X ?_ ?_
   · apply isClosed_eq
       ((quasiLocalExpectation A hTP hρ hfix htr).continuous.comp ?_)
       (quasiLocalExpectation A hTP hρ hfix htr).continuous
-    change Continuous (UniformSpace.Completion.map (algebraicLocalTranslation d b))
+    change Continuous (UniformSpace.Completion.map (algebraicLocalTranslation α b))
     exact UniformSpace.Completion.continuous_map
   · intro Y
     induction Y using DirectLimit.induction with
     | _ Λ Y =>
       change quasiLocalExpectation A hTP hρ hfix htr
-        (quasiLocalTranslation d b (quasiLocalObservable d Λ Y)) =
-        quasiLocalExpectation A hTP hρ hfix htr (quasiLocalObservable d Λ Y)
+        (quasiLocalTranslation α b (quasiLocalObservable α Λ Y)) =
+        quasiLocalExpectation A hTP hρ hfix htr (quasiLocalObservable α Λ Y)
       rw [quasiLocalTranslation_quasiLocalObservable,
         quasiLocalExpectation_quasiLocalObservable, quasiLocalExpectation_quasiLocalObservable]
       exact localObservableExpectation_localTranslation A ρ hTP hfix b Λ Y

@@ -59,20 +59,21 @@ Source context: arXiv:1703.09188, Appendix, lines 2292--2296 construct the quasi
 completion, while line 2298 invokes its translation operator in the definition of a QCA and line
 2306 invokes translation covariance. The extension below supplies that background operator; it is
 not stated separately in the appendix. -/
-noncomputable def quasiLocalTranslation (d : ℕ) [NeZero d] (a : ℤ) :
-    QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d :=
+noncomputable def quasiLocalTranslation (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
+    (a : ℤ) :
+    QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α :=
   UniformSpace.Completion.mapStarAlgEquiv
-    (algebraicLocalTranslation d a)
-    (algebraicLocalTranslation_isometry d a).continuous
+    (algebraicLocalTranslation α a)
+    (algebraicLocalTranslation_isometry α a).continuous
     (by
       rw [algebraicLocalTranslation_symm]
-      exact (algebraicLocalTranslation_isometry d (-a)).continuous)
+      exact (algebraicLocalTranslation_isometry α (-a)).continuous)
 
 /-- Quasi-local translation acts by the completion map of algebraic-local translation. -/
-lemma quasiLocalTranslation_apply (d : ℕ) [NeZero d] (a : ℤ)
-    (A : QuasiLocalAlgebra d) :
-    quasiLocalTranslation d a A =
-      UniformSpace.Completion.map (algebraicLocalTranslation d a) A :=
+lemma quasiLocalTranslation_apply (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] (a : ℤ)
+    (A : QuasiLocalAlgebra α) :
+    quasiLocalTranslation α a A =
+      UniformSpace.Completion.map (algebraicLocalTranslation α a) A :=
   rfl
 
 /-- Quasi-local translation agrees with algebraic-local translation on the dense algebraic
@@ -81,10 +82,10 @@ subalgebra.
 Source context: this is the dense-subalgebra formula underlying the translation operator invoked in
 arXiv:1703.09188, Appendix, line 2298; the formula is not displayed separately there. -/
 @[simp]
-lemma quasiLocalTranslation_algebraicToQuasiLocal (d : ℕ) [NeZero d] (a : ℤ)
-    (A : AlgebraicLocalAlgebra d) :
-    quasiLocalTranslation d a (algebraicToQuasiLocal d A) =
-      algebraicToQuasiLocal d (algebraicLocalTranslation d a A) :=
+lemma quasiLocalTranslation_algebraicToQuasiLocal (α : Type*) [Fintype α] [DecidableEq α]
+    [Nonempty α] (a : ℤ) (A : AlgebraicLocalAlgebra α) :
+    quasiLocalTranslation α a (algebraicToQuasiLocal α A) =
+      algebraicToQuasiLocal α (algebraicLocalTranslation α a A) :=
   UniformSpace.Completion.mapStarAlgEquiv_coe _ _ _ A
 
 /-- Quasi-local translation sends a finite-region representative to its translated
@@ -92,10 +93,10 @@ representative.
 
 Source context: this is the finite-region formula underlying the translation operator invoked in
 arXiv:1703.09188, Appendix, line 2298; the formula is not displayed separately there. -/
-lemma quasiLocalTranslation_quasiLocalObservable (d : ℕ) [NeZero d] (a : ℤ)
-    (Λ : Finset ℤ) (A : LocalAlgebra d Λ) :
-    quasiLocalTranslation d a (quasiLocalObservable d Λ A) =
-      quasiLocalObservable d (translateRegion a Λ) (localTranslation d a Λ A) := by
+lemma quasiLocalTranslation_quasiLocalObservable (α : Type*) [Fintype α] [DecidableEq α]
+    [Nonempty α] (a : ℤ) (Λ : Finset ℤ) (A : LocalAlgebra α Λ) :
+    quasiLocalTranslation α a (quasiLocalObservable α Λ A) =
+      quasiLocalObservable α (translateRegion a Λ) (localTranslation α a Λ A) := by
   rw [quasiLocalObservable, quasiLocalObservable, StarAlgHom.comp_apply,
     StarAlgHom.comp_apply, quasiLocalTranslation_algebraicToQuasiLocal,
     algebraicLocalTranslation_localObservable]
@@ -105,30 +106,30 @@ lemma quasiLocalTranslation_quasiLocalObservable (d : ℕ) [NeZero d] (a : ℤ)
 Source context: the group-action laws are implicit in the translation operator invoked in
 arXiv:1703.09188, Appendix, line 2298; they are not stated separately there. -/
 @[simp]
-lemma quasiLocalTranslation_zero (d : ℕ) [NeZero d] :
-    quasiLocalTranslation d 0 = StarAlgEquiv.refl ℂ (QuasiLocalAlgebra d) := by
+lemma quasiLocalTranslation_zero (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :
+    quasiLocalTranslation α 0 = StarAlgEquiv.refl ℂ (QuasiLocalAlgebra α) := by
   apply DFunLike.coe_injective
   refine UniformSpace.Completion.ext
     (StarAlgEquiv.isometry _).continuous (StarAlgEquiv.isometry _).continuous ?_
   intro A
-  change quasiLocalTranslation d 0 (algebraicToQuasiLocal d A) =
-    algebraicToQuasiLocal d A
+  change quasiLocalTranslation α 0 (algebraicToQuasiLocal α A) =
+    algebraicToQuasiLocal α A
   simp
 
 /-- Successive quasi-local translations compose by adding their displacements.
 
 Source context: the group-action laws are implicit in the translation operator invoked in
 arXiv:1703.09188, Appendix, line 2298; they are not stated separately there. -/
-lemma quasiLocalTranslation_add (d : ℕ) [NeZero d] (a b : ℤ) :
-    (quasiLocalTranslation d a).trans (quasiLocalTranslation d b) =
-      quasiLocalTranslation d (a + b) := by
+lemma quasiLocalTranslation_add (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] (a b : ℤ) :
+    (quasiLocalTranslation α a).trans (quasiLocalTranslation α b) =
+      quasiLocalTranslation α (a + b) := by
   apply DFunLike.coe_injective
   refine UniformSpace.Completion.ext
     (StarAlgEquiv.isometry _).continuous (StarAlgEquiv.isometry _).continuous ?_
   intro A
-  change quasiLocalTranslation d b
-      (quasiLocalTranslation d a (algebraicToQuasiLocal d A)) =
-    quasiLocalTranslation d (a + b) (algebraicToQuasiLocal d A)
+  change quasiLocalTranslation α b
+      (quasiLocalTranslation α a (algebraicToQuasiLocal α A)) =
+    quasiLocalTranslation α (a + b) (algebraicToQuasiLocal α A)
   simp only [quasiLocalTranslation_algebraicToQuasiLocal]
   rw [← StarAlgEquiv.trans_apply, algebraicLocalTranslation_add]
 
@@ -137,11 +138,11 @@ lemma quasiLocalTranslation_add (d : ℕ) [NeZero d] (a b : ℤ) :
 Source context: the group-action laws are implicit in the translation operator invoked in
 arXiv:1703.09188, Appendix, line 2298; they are not stated separately there. -/
 @[simp]
-lemma quasiLocalTranslation_symm (d : ℕ) [NeZero d] (a : ℤ) :
-    (quasiLocalTranslation d a).symm = quasiLocalTranslation d (-a) := by
+lemma quasiLocalTranslation_symm (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] (a : ℤ) :
+    (quasiLocalTranslation α a).symm = quasiLocalTranslation α (-a) := by
   apply StarAlgEquiv.ext
   intro A
-  apply (quasiLocalTranslation d a).symm_apply_eq.mpr
+  apply (quasiLocalTranslation α a).symm_apply_eq.mpr
   rw [← StarAlgEquiv.trans_apply, quasiLocalTranslation_add, neg_add_cancel,
     quasiLocalTranslation_zero]
   rfl
@@ -153,26 +154,26 @@ The reversal comes from automorphism multiplication: `ω * η` first applies `η
 Source context: the group-action laws are implicit in the translation operator invoked in
 arXiv:1703.09188, Appendix, line 2298; they are not stated separately there. -/
 @[simp]
-lemma quasiLocalTranslation_mul (d : ℕ) [NeZero d] (a b : ℤ) :
-    quasiLocalTranslation d a * quasiLocalTranslation d b =
-      quasiLocalTranslation d (b + a) := by
-  simpa only [StarAlgEquiv.aut_mul] using quasiLocalTranslation_add d b a
+lemma quasiLocalTranslation_mul (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] (a b : ℤ) :
+    quasiLocalTranslation α a * quasiLocalTranslation α b =
+      quasiLocalTranslation α (b + a) := by
+  simpa only [StarAlgEquiv.aut_mul] using quasiLocalTranslation_add α b a
 
 /-- The group inverse of quasi-local translation by `a` is translation by `-a`.
 
 Source context: the group-action laws are implicit in the translation operator invoked in
 arXiv:1703.09188, Appendix, line 2298; they are not stated separately there. -/
 @[simp]
-lemma quasiLocalTranslation_inv (d : ℕ) [NeZero d] (a : ℤ) :
-    (quasiLocalTranslation d a)⁻¹ = quasiLocalTranslation d (-a) := by
+lemma quasiLocalTranslation_inv (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] (a : ℤ) :
+    (quasiLocalTranslation α a)⁻¹ = quasiLocalTranslation α (-a) := by
   rw [StarAlgEquiv.aut_inv, quasiLocalTranslation_symm]
 
 /-- The identity automorphism is quasi-local translation by zero.
 
 Source context: the group-action laws are implicit in the translation operator invoked in
 arXiv:1703.09188, Appendix, line 2298; they are not stated separately there. -/
-lemma quasiLocalTranslation_one (d : ℕ) [NeZero d] :
-    (1 : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d) = quasiLocalTranslation d 0 := by
+lemma quasiLocalTranslation_one (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :
+    (1 : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) = quasiLocalTranslation α 0 := by
   rw [StarAlgEquiv.aut_one, quasiLocalTranslation_zero]
 
 /-- Quasi-local translation preserves the operator norm.
@@ -181,18 +182,19 @@ Source context: the appendix invokes translation as an automorphism of the quasi
 line 2298; norm preservation is a standard C-star algebra consequence, not a separate claim
 there. -/
 @[simp]
-lemma norm_quasiLocalTranslation (d : ℕ) [NeZero d] (a : ℤ)
-    (A : QuasiLocalAlgebra d) :
-    ‖quasiLocalTranslation d a A‖ = ‖A‖ :=
-  StarAlgEquiv.norm_map (quasiLocalTranslation d a) A
+lemma norm_quasiLocalTranslation (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] (a : ℤ)
+    (A : QuasiLocalAlgebra α) :
+    ‖quasiLocalTranslation α a A‖ = ‖A‖ :=
+  StarAlgEquiv.norm_map (quasiLocalTranslation α a) A
 
 /-- Quasi-local translation is an operator-norm isometry.
 
 Source context: the appendix invokes translation as an automorphism of the quasi-local algebra at
 line 2298; isometry is a standard C-star algebra consequence, not a separate claim there. -/
-lemma quasiLocalTranslation_isometry (d : ℕ) [NeZero d] (a : ℤ) :
-    Isometry (quasiLocalTranslation d a) :=
-  StarAlgEquiv.isometry (quasiLocalTranslation d a)
+lemma quasiLocalTranslation_isometry (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
+    (a : ℤ) :
+    Isometry (quasiLocalTranslation α a) :=
+  StarAlgEquiv.isometry (quasiLocalTranslation α a)
 
 end SpinChain
 
@@ -218,15 +220,15 @@ namespace SpinChain
 /-- Actual translation preserves the ordered physical matrix of a
 consecutive pair, including at negative anchors.
 Source: Schumacher--Werner, translation compatibility, lines 1033--1041. -/
-theorem quasiLocalTranslation_consecutivePair (d : ℕ) [NeZero d] (t a : ℤ)
-    (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-    quasiLocalTranslation d t
-        (matrixToQuasiLocalObservable d ({a, a + 1} : Finset ℤ)
-          (Matrix.reindex (consecutivePairConfigEquiv d a)
-            (consecutivePairConfigEquiv d a) A)) =
-      matrixToQuasiLocalObservable d ({a + t, a + t + 1} : Finset ℤ)
-        (Matrix.reindex (consecutivePairConfigEquiv d (a + t))
-          (consecutivePairConfigEquiv d (a + t)) A) := by
+theorem quasiLocalTranslation_consecutivePair (α : Type*) [Fintype α] [DecidableEq α]
+    [Nonempty α] (t a : ℤ) (A : Matrix (α × α) (α × α) ℂ) :
+    quasiLocalTranslation α t
+        (matrixToQuasiLocalObservable α ({a, a + 1} : Finset ℤ)
+          (Matrix.reindex (consecutivePairConfigEquiv α a)
+            (consecutivePairConfigEquiv α a) A)) =
+      matrixToQuasiLocalObservable α ({a + t, a + t + 1} : Finset ℤ)
+        (Matrix.reindex (consecutivePairConfigEquiv α (a + t))
+          (consecutivePairConfigEquiv α (a + t)) A) := by
   classical
   have hregion : translateRegion t ({a, a + 1} : Finset ℤ) =
       ({a + t, a + t + 1} : Finset ℤ) := by
@@ -235,8 +237,8 @@ theorem quasiLocalTranslation_consecutivePair (d : ℕ) [NeZero d] (t a : ℤ)
     omega
   simp only [matrixToQuasiLocalObservable, StarAlgHom.comp_apply]
   rw [quasiLocalTranslation_quasiLocalObservable,
-    ← quasiLocalObservable_localInclusion d hregion.le]
-  apply congrArg (quasiLocalObservable d ({a + t, a + t + 1} : Finset ℤ))
+    ← quasiLocalObservable_localInclusion α hregion.le]
+  apply congrArg (quasiLocalObservable α ({a + t, a + t + 1} : Finset ℤ))
   apply CStarMatrix.ext
   intro x y
   have hcomp : (Config.splitEquiv hregion.le x).2 =
@@ -245,16 +247,16 @@ theorem quasiLocalTranslation_consecutivePair (d : ℕ) [NeZero d] (t a : ℤ)
     exact False.elim ((Finset.mem_sdiff.mp z.2).2
       (hregion.ge (Finset.mem_sdiff.mp z.2).1))
   rw [localInclusion_apply, ite_eq_left hcomp, mul_one, localTranslation_apply]
-  change A ((consecutivePairConfigEquiv d a).symm
-      ((Config.translation d t _).symm (Config.restrict hregion.le x)))
-    ((consecutivePairConfigEquiv d a).symm
-      ((Config.translation d t _).symm (Config.restrict hregion.le y))) =
-    A ((consecutivePairConfigEquiv d (a + t)).symm x)
-      ((consecutivePairConfigEquiv d (a + t)).symm y)
-  have hcoords (z : Config d ({a + t, a + t + 1} : Finset ℤ)) :
-      (consecutivePairConfigEquiv d a).symm
-        ((Config.translation d t _).symm (Config.restrict hregion.le z)) =
-          (consecutivePairConfigEquiv d (a + t)).symm z := by
+  change A ((consecutivePairConfigEquiv α a).symm
+      ((Config.translation α t _).symm (Config.restrict hregion.le x)))
+    ((consecutivePairConfigEquiv α a).symm
+      ((Config.translation α t _).symm (Config.restrict hregion.le y))) =
+    A ((consecutivePairConfigEquiv α (a + t)).symm x)
+      ((consecutivePairConfigEquiv α (a + t)).symm y)
+  have hcoords (z : Config α ({a + t, a + t + 1} : Finset ℤ)) :
+      (consecutivePairConfigEquiv α a).symm
+        ((Config.translation α t _).symm (Config.restrict hregion.le z)) =
+          (consecutivePairConfigEquiv α (a + t)).symm z := by
     apply Prod.ext
     · change z _ = z _
       congr 1

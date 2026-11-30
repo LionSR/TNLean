@@ -11,7 +11,7 @@ import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
 
 Physical blocking groups \(p\) consecutive original sites into one blocked site.  A chain of
 \(N\) blocked sites therefore has the same configuration basis as a chain of \(N p\) original
-sites, through `Kraus.blockedConfigEquiv`.  This file defines the corresponding Euclidean linear
+sites, through `Kraus.blockConfigEquiv`.  This file defines the corresponding Euclidean linear
 isometry and proves exact transport identities for the boundary map, its range, and its
 orthogonal projector.
 
@@ -43,7 +43,7 @@ boundary-map ranges on \(3p\) original sites, rather than with an original one-s
 * arXiv:2011.12127, lines 1815–1820 (blocking consecutive physical sites).
 * arXiv:2011.12127, lines 1985–1992 (local parent ground spaces).
 
-The equivalence `Kraus.blockedConfigEquiv` is the project's explicit realization of the
+The equivalence `Kraus.blockConfigEquiv` is the project's explicit realization of the
 configuration-basis identification implicit in this blocking convention.
 -/
 
@@ -81,7 +81,7 @@ omit [DecidableEq α] [Fintype α] in
 /-- The blocked and original algebraic boundary maps have the same coefficient after the
 canonical configuration reindexing. -/
 @[simp]
-theorem groundSpaceMap_blockTensor_blockedConfigEquiv
+theorem groundSpaceMap_blockTensor_blockConfigEquiv
     (A : MPTensor α (Fin D)) (p N : ℕ) (X : Matrix (Fin D) (Fin D) ℂ)
     (σ : (Fin (N * p) → α)) :
     groundSpaceMap (Kraus.block A p) N X ((Kraus.blockConfigEquiv α N p).symm σ) =
@@ -109,7 +109,7 @@ theorem blockedConfigLinearIsometryEquiv_groundSpaceMapES
   rw [groundSpaceMapES_frobeniusEquivEuclidean_apply,
     groundSpaceMapES_frobeniusEquivEuclidean_apply]
   ext σ
-  exact groundSpaceMap_blockTensor_blockedConfigEquiv A p N X σ
+  exact groundSpaceMap_blockTensor_blockConfigEquiv A p N X σ
 
 omit [DecidableEq α] in
 /-- Physical blocking transports the local ground space on \(N\) blocked sites exactly to the

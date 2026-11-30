@@ -141,26 +141,26 @@ namespace Config
 /-- Relabelling configurations by the lattice translation \(i\mapsto i+a\).
 
 Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
-noncomputable def translation (d : ℕ) (a : ℤ) (Λ : Finset ℤ) :
-    Config d Λ ≃ Config d (translateRegion a Λ) :=
-  (Finset.equivMap (Equiv.addRight a).toEmbedding Λ).arrowCongr (Equiv.refl (Fin d))
+noncomputable def translation (α : Type*) (a : ℤ) (Λ : Finset ℤ) :
+    Config α Λ ≃ Config α (translateRegion a Λ) :=
+  (Finset.equivMap (Equiv.addRight a).toEmbedding Λ).arrowCongr (Equiv.refl α)
 
 /-- Evaluation of a translated configuration at a site of \(\Lambda+a\).
 
 Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
-lemma translation_apply (d : ℕ) (a : ℤ) (Λ : Finset ℤ)
-    (x : Config d Λ) (i : translateRegion a Λ) :
-    translation d a Λ x i =
+lemma translation_apply (α : Type*) (a : ℤ) (Λ : Finset ℤ)
+    (x : Config α Λ) (i : translateRegion a Λ) :
+    translation α a Λ x i =
       x ((Finset.equivMap (Equiv.addRight a).toEmbedding Λ).symm i) := rfl
 
 /-- Evaluation of the inverse-translated configuration at a site of \(\Lambda\).
 
 Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
-lemma translation_symm_apply (d : ℕ) (a : ℤ) (Λ : Finset ℤ)
-    (x : Config d (translateRegion a Λ)) (i : Λ) :
-    (translation d a Λ).symm x i =
+lemma translation_symm_apply (α : Type*) (a : ℤ) (Λ : Finset ℤ)
+    (x : Config α (translateRegion a Λ)) (i : Λ) :
+    (translation α a Λ).symm x i =
       x (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i) := rfl
 
 /-- A translated configuration evaluated at the corresponding translated site has its original
@@ -168,17 +168,17 @@ value.
 
 Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
-lemma translation_apply_siteTranslation (d : ℕ) (a : ℤ) (Λ : Finset ℤ)
-    (x : Config d Λ) (i : Λ) :
-    translation d a Λ x (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i) = x i := by
+lemma translation_apply_siteTranslation (α : Type*) (a : ℤ) (Λ : Finset ℤ)
+    (x : Config α Λ) (i : Λ) :
+    translation α a Λ x (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i) = x i := by
   rw [translation_apply, Equiv.symm_apply_apply]
 
 /-- Translation by zero fixes every configuration when evaluated at corresponding sites.
 
 Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
-lemma translation_zero (d : ℕ) (Λ : Finset ℤ) (x : Config d Λ) (i : Λ) :
-    translation d 0 Λ x (Finset.equivMap (Equiv.addRight 0).toEmbedding Λ i) = x i := by
+lemma translation_zero (α : Type*) (Λ : Finset ℤ) (x : Config α Λ) (i : Λ) :
+    translation α 0 Λ x (Finset.equivMap (Equiv.addRight 0).toEmbedding Λ i) = x i := by
   simp
 
 /-- Successive configuration translations agree pointwise with translation by the sum.
@@ -186,11 +186,11 @@ lemma translation_zero (d : ℕ) (Λ : Finset ℤ) (x : Config d Λ) (i : Λ) :
 The two sides are evaluated at the sites obtained by their respective site translations, avoiding
 transport between propositionally equal configuration types.
 Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
-lemma translation_add (d : ℕ) (a b : ℤ) (Λ : Finset ℤ) (x : Config d Λ) (i : Λ) :
-    translation d b (translateRegion a Λ) (translation d a Λ x)
+lemma translation_add (α : Type*) (a b : ℤ) (Λ : Finset ℤ) (x : Config α Λ) (i : Λ) :
+    translation α b (translateRegion a Λ) (translation α a Λ x)
         (Finset.equivMap (Equiv.addRight b).toEmbedding (translateRegion a Λ)
           (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i)) =
-      translation d (a + b) Λ x
+      translation α (a + b) Λ x
         (Finset.equivMap (Equiv.addRight (a + b)).toEmbedding Λ i) := by
   simp only [translation_apply, Equiv.symm_apply_apply]
 
@@ -200,45 +200,48 @@ end Config
 \(\mathcal A_\Lambda\simeq\mathcal A_{\Lambda+a}\), obtained by reindexing configurations.
 
 Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
-noncomputable def localTranslation (d : ℕ) (a : ℤ) (Λ : Finset ℤ) :
-    LocalAlgebra d Λ ≃⋆ₐ[ℂ] LocalAlgebra d (translateRegion a Λ) :=
-  CStarMatrix.reindexₐ ℂ ℂ (Config.translation d a Λ)
+noncomputable def localTranslation (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ)
+    (Λ : Finset ℤ) :
+    LocalAlgebra α Λ ≃⋆ₐ[ℂ] LocalAlgebra α (translateRegion a Λ) :=
+  CStarMatrix.reindexₐ ℂ ℂ (Config.translation α a Λ)
 
 /-- Entrywise evaluation of the finite-region translation of a local observable.
 
 Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
-lemma localTranslation_apply (d : ℕ) (a : ℤ) (Λ : Finset ℤ)
-    (A : LocalAlgebra d Λ) (x y : Config d (translateRegion a Λ)) :
-    localTranslation d a Λ A x y =
-      A ((Config.translation d a Λ).symm x) ((Config.translation d a Λ).symm y) := rfl
+lemma localTranslation_apply (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ) (Λ : Finset ℤ)
+    (A : LocalAlgebra α Λ) (x y : Config α (translateRegion a Λ)) :
+    localTranslation α a Λ A x y =
+      A ((Config.translation α a Λ).symm x) ((Config.translation α a Λ).symm y) := rfl
 
 open scoped ComplexOrder in
 /-- Finite-region translation preserves the C⋆ operator norm.
 
 Context: arXiv:1703.09188, Appendix, lines 2292--2298, which introduce the quasi-local algebra
 and its lattice translation. -/
-lemma localTranslation_norm (d : ℕ) (a : ℤ) (Λ : Finset ℤ) (A : LocalAlgebra d Λ) :
-    ‖localTranslation d a Λ A‖ = ‖A‖ :=
-  StarAlgEquiv.norm_map (localTranslation d a Λ) A
+lemma localTranslation_norm (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ) (Λ : Finset ℤ)
+    (A : LocalAlgebra α Λ) :
+    ‖localTranslation α a Λ A‖ = ‖A‖ :=
+  StarAlgEquiv.norm_map (localTranslation α a Λ) A
 
 open scoped ComplexOrder in
 /-- Finite-region translation is an operator-norm isometry.
 
 Context: arXiv:1703.09188, Appendix, lines 2292--2298, which introduce the quasi-local algebra
 and its lattice translation. -/
-lemma localTranslation_isometry (d : ℕ) (a : ℤ) (Λ : Finset ℤ) :
-    Isometry (localTranslation d a Λ) :=
-  StarAlgEquiv.isometry (localTranslation d a Λ)
+lemma localTranslation_isometry (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ)
+    (Λ : Finset ℤ) :
+    Isometry (localTranslation α a Λ) :=
+  StarAlgEquiv.isometry (localTranslation α a Λ)
 
 /-- A translated local observable evaluated on translated configurations has its original matrix
 entry.
 
 Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
-lemma localTranslation_apply_translation (d : ℕ) (a : ℤ) (Λ : Finset ℤ)
-    (A : LocalAlgebra d Λ) (x y : Config d Λ) :
-    localTranslation d a Λ A (Config.translation d a Λ x) (Config.translation d a Λ y) =
+lemma localTranslation_apply_translation (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ)
+    (Λ : Finset ℤ) (A : LocalAlgebra α Λ) (x y : Config α Λ) :
+    localTranslation α a Λ A (Config.translation α a Λ x) (Config.translation α a Λ y) =
       A x y := by
   simp
 
@@ -246,9 +249,9 @@ lemma localTranslation_apply_translation (d : ℕ) (a : ℤ) (Λ : Finset ℤ)
 
 Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
-lemma localTranslation_zero (d : ℕ) (Λ : Finset ℤ)
-    (A : LocalAlgebra d Λ) (x y : Config d Λ) :
-    localTranslation d 0 Λ A (Config.translation d 0 Λ x) (Config.translation d 0 Λ y) =
+lemma localTranslation_zero (α : Type*) [Fintype α] [DecidableEq α] (Λ : Finset ℤ)
+    (A : LocalAlgebra α Λ) (x y : Config α Λ) :
+    localTranslation α 0 Λ A (Config.translation α 0 Λ x) (Config.translation α 0 Λ y) =
       A x y := by
   simp
 
@@ -257,23 +260,23 @@ lemma localTranslation_zero (d : ℕ) (Λ : Finset ℤ)
 The two sides are evaluated on configurations obtained by their respective configuration
 translations, avoiding transport between propositionally equal matrix types.
 Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
-lemma localTranslation_add (d : ℕ) (a b : ℤ) (Λ : Finset ℤ)
-    (A : LocalAlgebra d Λ) (x y : Config d Λ) :
-    localTranslation d b (translateRegion a Λ) (localTranslation d a Λ A)
-        (Config.translation d b (translateRegion a Λ) (Config.translation d a Λ x))
-        (Config.translation d b (translateRegion a Λ) (Config.translation d a Λ y)) =
-      localTranslation d (a + b) Λ A
-        (Config.translation d (a + b) Λ x) (Config.translation d (a + b) Λ y) := by
+lemma localTranslation_add (α : Type*) [Fintype α] [DecidableEq α] (a b : ℤ) (Λ : Finset ℤ)
+    (A : LocalAlgebra α Λ) (x y : Config α Λ) :
+    localTranslation α b (translateRegion a Λ) (localTranslation α a Λ A)
+        (Config.translation α b (translateRegion a Λ) (Config.translation α a Λ x))
+        (Config.translation α b (translateRegion a Λ) (Config.translation α a Λ y)) =
+      localTranslation α (a + b) Λ A
+        (Config.translation α (a + b) Λ x) (Config.translation α (a + b) Λ y) := by
   simp
 
 /-- Finite-region translation commutes with the canonical inclusions
 \(\mathcal A_\Lambda\to\mathcal A_\Gamma\) for \(\Lambda\subseteq\Gamma\).
 
 Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
-lemma localTranslation_localInclusion {d : ℕ} (a : ℤ) {Λ Γ : Finset ℤ}
-    (h : Λ ⊆ Γ) (A : LocalAlgebra d Λ) :
-    localTranslation d a Γ (localInclusion h A) =
-      localInclusion (translateRegion_mono a h) (localTranslation d a Λ A) := by
+lemma localTranslation_localInclusion {α : Type*} [Fintype α] [DecidableEq α] (a : ℤ)
+    {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ) (A : LocalAlgebra α Λ) :
+    localTranslation α a Γ (localInclusion h A) =
+      localInclusion (translateRegion_mono a h) (localTranslation α a Λ A) := by
   ext x y
   rw [localTranslation_apply, localInclusion_apply, localInclusion_apply,
     localTranslation_apply]
@@ -291,8 +294,8 @@ lemma localTranslation_localInclusion {d : ℕ} (a : ℤ) {Λ Γ : Finset ℤ}
         ⟨i - a, Finset.mem_sdiff.mpr ⟨js.2, by
           intro hi
           exact (Finset.mem_sdiff.mp i.2).2 ((mem_translateRegion a Λ i).mpr hi)⟩⟩
-      change (Config.translation d a Γ).symm x js =
-        (Config.translation d a Γ).symm y js at eq
+      change (Config.translation α a Γ).symm x js =
+        (Config.translation α a Γ).symm y js at eq
       change x it = y it
       simpa only [Config.translation_symm_apply, hsite] using eq
     · funext i
@@ -307,8 +310,8 @@ lemma localTranslation_localInclusion {d : ℕ} (a : ℤ) {Λ Γ : Finset ℤ}
           intro hi
           exact (Finset.mem_sdiff.mp i.2).2 (by simpa using hi)⟩⟩
       change x it = y it at eq
-      change (Config.translation d a Γ).symm x js =
-        (Config.translation d a Γ).symm y js
+      change (Config.translation α a Γ).symm x js =
+        (Config.translation α a Γ).symm y js
       simpa only [Config.translation_symm_apply, hsite] using eq
   · rfl
   · rfl

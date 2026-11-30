@@ -28,11 +28,11 @@ theorem translateRegion_finiteChainRegion (a b : ℤ) (N : ℕ) :
   simp only [mem_translateRegion, finiteChainRegion, Finset.mem_Ico]
   omega
 
-private theorem translated_interval_config (d N : ℕ) (t b : ℤ)
-    (x : Config d (finiteChainRegion (b + t) N)) :
-    (Config.translation d t (finiteChainRegion b N)).symm
+private theorem translated_interval_config (α : Type*) (N : ℕ) (t b : ℤ)
+    (x : Config α (finiteChainRegion (b + t) N)) :
+    (Config.translation α t (finiteChainRegion b N)).symm
       (Config.restrict (translateRegion_finiteChainRegion b t N).le x) =
-      finiteChainConfigEquiv d N b ((finiteChainConfigEquiv d N (b + t)).symm x) := by
+      finiteChainConfigEquiv α N b ((finiteChainConfigEquiv α N (b + t)).symm x) := by
   funext i
   change x _ = x _
   congr 1
@@ -47,15 +47,16 @@ private theorem translated_interval_config (d N : ℕ) (t b : ℤ)
 /-- Actual algebraic-local translation shifts the interval anchor and
 leaves its consecutive-coordinate matrix unchanged.
 Source context: arXiv:1703.09188, Appendix lines 2292--2306. -/
-theorem algebraicLocalTranslation_intervalCoordinates (d N : ℕ) (t b : ℤ)
-    (A : LocalAlgebra d (finiteChainRegion b N)) :
-    algebraicLocalTranslation d t (localObservable d (finiteChainRegion b N) A) =
-      localObservable d (finiteChainRegion (b + t) N)
-        ((intervalCoordinates d (b + t) N).symm (intervalCoordinates d b N A)) := by
+theorem algebraicLocalTranslation_intervalCoordinates (α : Type*) [Fintype α] [DecidableEq α]
+    (N : ℕ) (t b : ℤ)
+    (A : LocalAlgebra α (finiteChainRegion b N)) :
+    algebraicLocalTranslation α t (localObservable α (finiteChainRegion b N) A) =
+      localObservable α (finiteChainRegion (b + t) N)
+        ((intervalCoordinates α (b + t) N).symm (intervalCoordinates α b N A)) := by
   classical
   let h := (translateRegion_finiteChainRegion b t N).le
   rw [algebraicLocalTranslation_localObservable,
-    ← localObservable_localInclusion d h]
+    ← localObservable_localInclusion α h]
   congr 1
   apply CStarMatrix.ext
   intro x y
@@ -71,13 +72,14 @@ theorem algebraicLocalTranslation_intervalCoordinates (d N : ℕ) (t b : ℤ)
 /-- Actual quasi-local translation shifts the anchor of a finite interval
 representative without changing its consecutive-coordinate matrix.
 Source context: arXiv:1703.09188, Appendix lines 2292--2306. -/
-theorem quasiLocalTranslation_intervalCoordinates (d N : ℕ) [NeZero d] (t b : ℤ)
-    (A : LocalAlgebra d (finiteChainRegion b N)) :
-    quasiLocalTranslation d t (quasiLocalObservable d (finiteChainRegion b N) A) =
-      quasiLocalObservable d (finiteChainRegion (b + t) N)
-        ((intervalCoordinates d (b + t) N).symm (intervalCoordinates d b N A)) := by
-  change quasiLocalTranslation d t (algebraicToQuasiLocal d
-    (localObservable d (finiteChainRegion b N) A)) = _
+theorem quasiLocalTranslation_intervalCoordinates (α : Type*) [Fintype α] [DecidableEq α]
+    [Nonempty α] (N : ℕ) (t b : ℤ)
+    (A : LocalAlgebra α (finiteChainRegion b N)) :
+    quasiLocalTranslation α t (quasiLocalObservable α (finiteChainRegion b N) A) =
+      quasiLocalObservable α (finiteChainRegion (b + t) N)
+        ((intervalCoordinates α (b + t) N).symm (intervalCoordinates α b N A)) := by
+  change quasiLocalTranslation α t (algebraicToQuasiLocal α
+    (localObservable α (finiteChainRegion b N) A)) = _
   rw [quasiLocalTranslation_algebraicToQuasiLocal,
     algebraicLocalTranslation_intervalCoordinates]
   rfl
@@ -86,16 +88,16 @@ theorem quasiLocalTranslation_intervalCoordinates (d N : ℕ) [NeZero d] (t b : 
 /-- Transporting a finite inclusion to shifted consecutive coordinates
 is exactly inclusion of the translated observable.
 Source context: arXiv:1703.09188, Appendix lines 2292--2306. -/
-theorem intervalCoordinates_localInclusion_localTranslation {d : ℕ} [NeZero d]
-    (N : ℕ) (t b : ℤ) {Λ : Finset ℤ} (hΛ : Λ ⊆ finiteChainRegion b N)
-    (A : LocalAlgebra d Λ) :
-    (intervalCoordinates d (b + t) N).symm
-      (intervalCoordinates d b N (localInclusion hΛ A)) =
+theorem intervalCoordinates_localInclusion_localTranslation {α : Type*} [Fintype α] [DecidableEq α]
+    [Nonempty α] (N : ℕ) (t b : ℤ) {Λ : Finset ℤ} (hΛ : Λ ⊆ finiteChainRegion b N)
+    (A : LocalAlgebra α Λ) :
+    (intervalCoordinates α (b + t) N).symm
+      (intervalCoordinates α b N (localInclusion hΛ A)) =
       localInclusion ((translateRegion_mono t hΛ).trans
-        (translateRegion_finiteChainRegion b t N).le) (localTranslation d t Λ A) := by
-  apply localObservable_injective d (finiteChainRegion (b + t) N)
+        (translateRegion_finiteChainRegion b t N).le) (localTranslation α t Λ A) := by
+  apply localObservable_injective α (finiteChainRegion (b + t) N)
   rw [localObservable_localInclusion]
-  have h := algebraicLocalTranslation_intervalCoordinates d N t b (localInclusion hΛ A)
+  have h := algebraicLocalTranslation_intervalCoordinates α N t b (localInclusion hΛ A)
   rw [localObservable_localInclusion, algebraicLocalTranslation_localObservable] at h
   exact h.symm
 

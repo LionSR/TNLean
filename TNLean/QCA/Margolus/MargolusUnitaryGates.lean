@@ -32,21 +32,21 @@ open scoped Matrix Kronecker
 
 namespace SpinChain.PropagatesWithin
 
-variable {d : ℕ} [NeZero d]
-  {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
 
 private noncomputable def equivOfRangeEq
     {A : Type*} [Ring A] [Algebra ℂ A] [StarRing A] [StarModule ℂ A]
-    (f : A →⋆ₐ[ℂ] QuasiLocalAlgebra d) (hf : Function.Injective f)
-    (J : StarSubalgebra ℂ (QuasiLocalAlgebra d)) (h : f.range = J) :
+    (f : A →⋆ₐ[ℂ] QuasiLocalAlgebra α) (hf : Function.Injective f)
+    (J : StarSubalgebra ℂ (QuasiLocalAlgebra α)) (h : f.range = J) :
     A ≃⋆ₐ[ℂ] J :=
   (StarAlgEquiv.ofInjective f hf).trans (StarSubalgebra.equivOfEq _ J h)
 
 private theorem equivOfRangeEq_coe
     {A : Type*} [Ring A] [Algebra ℂ A] [StarRing A] [StarModule ℂ A]
-    (f : A →⋆ₐ[ℂ] QuasiLocalAlgebra d) (hf : Function.Injective f)
-    (J : StarSubalgebra ℂ (QuasiLocalAlgebra d)) (h : f.range = J) (a : A) :
-    (equivOfRangeEq f hf J h a : QuasiLocalAlgebra d) = f a := by
+    (f : A →⋆ₐ[ℂ] QuasiLocalAlgebra α) (hf : Function.Injective f)
+    (J : StarSubalgebra ℂ (QuasiLocalAlgebra α)) (h : f.range = J) (a : A) :
+    (equivOfRangeEq f hf J h a : QuasiLocalAlgebra α) = f a := by
   rfl
 
 /-- A coherent presentation of the even support factor of the derived
@@ -69,8 +69,8 @@ noncomputable def oddSupportMatrixEquiv
 
 private noncomputable def inputPairEquiv
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :=
-  equivOfRangeEq (ω.toStarAlgHom.comp (quasiLocalObservable d (evenPair x)))
-    (ω.injective.comp (quasiLocalObservable_injective d (evenPair x)))
+  equivOfRangeEq (ω.toStarAlgHom.comp (quasiLocalObservable α (evenPair x)))
+    (ω.injective.comp (quasiLocalObservable_injective α (evenPair x)))
     (embeddedEvenSupportAlgebra hω x ⊔ embeddedOddSupportAlgebra hω x)
     (range_image_evenPair_eq_adjacentSupportJoin hω x)
 
@@ -79,32 +79,32 @@ support join with its physical algebra. Source: GNVW AARRodd,
 lines 1306–1318; Schumacher–Werner bruleV. -/
 noncomputable def outputPairEquiv
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :=
-  equivOfRangeEq (quasiLocalObservable d (rightPair x))
-    (quasiLocalObservable_injective d (rightPair x))
+  equivOfRangeEq (quasiLocalObservable α (rightPair x))
+    (quasiLocalObservable_injective α (rightPair x))
     (embeddedOddSupportAlgebra hω x ⊔ embeddedEvenSupportAlgebra hω (x + 1))
     (adjacentSupportJoin_eq_range_rightPair hω x).symm
 
 private theorem inputPairEquiv_coe
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ)
-    (A : LocalAlgebra d (evenPair x)) :
-    (inputPairEquiv hω x A : QuasiLocalAlgebra d) =
-      ω (quasiLocalObservable d (evenPair x) A) :=
+    (A : LocalAlgebra α (evenPair x)) :
+    (inputPairEquiv hω x A : QuasiLocalAlgebra α) =
+      ω (quasiLocalObservable α (evenPair x) A) :=
   equivOfRangeEq_coe _ _ _ _ A
 
 /-- The shifted pair identification is actual finite-region inclusion.
 Source: GNVW AARRodd, lines 1306–1318. -/
 theorem outputPairEquiv_coe
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ)
-    (A : LocalAlgebra d (rightPair x)) :
-    (outputPairEquiv hω x A : QuasiLocalAlgebra d) =
-      quasiLocalObservable d (rightPair x) A :=
+    (A : LocalAlgebra α (rightPair x)) :
+    (outputPairEquiv hω x A : QuasiLocalAlgebra α) =
+      quasiLocalObservable α (rightPair x) A :=
   equivOfRangeEq_coe _ _ _ _ A
 
 /-- The actual even-pair rule in the ordered coordinates of its two
 support factors. Source: Schumacher–Werner bruleU, lines 980–990. -/
 noncomputable def margolusInputRule
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
-    Matrix (Config d (evenPair x)) (Config d (evenPair x)) ℂ ≃⋆ₐ[ℂ]
+    Matrix (Config α (evenPair x)) (Config α (evenPair x)) ℂ ≃⋆ₐ[ℂ]
       Matrix (Fin (supportAlgebraMatrixSize hω (2 * x)) ×
         Fin (supportAlgebraMatrixSize hω (2 * x + 1)))
         (Fin (supportAlgebraMatrixSize hω (2 * x)) ×
@@ -123,7 +123,7 @@ noncomputable def margolusOutputRule
         Fin (supportAlgebraMatrixSize hω (2 * (x + 1))))
         (Fin (supportAlgebraMatrixSize hω (2 * x + 1)) ×
         Fin (supportAlgebraMatrixSize hω (2 * (x + 1)))) ℂ ≃⋆ₐ[ℂ]
-      Matrix (Config d (rightPair x)) (Config d (rightPair x)) ℂ :=
+      Matrix (Config α (rightPair x)) (Config α (rightPair x)) ℂ :=
   (Matrix.matrixReindexStarAlgEquiv finProdFinEquiv).trans <|
     (physicalPairSupportJoinMatrixEquiv hω x
       (oddSupportMatrixEquiv hω x) (evenSupportMatrixEquiv hω (x + 1))).symm.trans <|
@@ -134,14 +134,14 @@ embedded support observables. Source: Schumacher–Werner bruleU. -/
 theorem margolusInputRule_symm_kronecker
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ)
     (a : evenSupportAlgebra hω x) (b : oddSupportAlgebra hω x) :
-    ω (matrixToQuasiLocalObservable d (evenPair x)
+    ω (matrixToQuasiLocalObservable α (evenPair x)
       ((margolusInputRule hω x).symm
         (evenSupportMatrixEquiv hω x a ⊗ₖ oddSupportMatrixEquiv hω x b))) =
-      matrixToQuasiLocalObservable d (leftPair x) a *
-        matrixToQuasiLocalObservable d (rightPair x) b := by
+      matrixToQuasiLocalObservable α (leftPair x) a *
+        matrixToQuasiLocalObservable α (rightPair x) b := by
   let z : ↥(embeddedEvenSupportAlgebra hω x ⊔ embeddedOddSupportAlgebra hω x) :=
-    ⟨matrixToQuasiLocalObservable d (leftPair x) a *
-        matrixToQuasiLocalObservable d (rightPair x) b,
+    ⟨matrixToQuasiLocalObservable α (leftPair x) a *
+        matrixToQuasiLocalObservable α (rightPair x) b,
       (embeddedEvenSupportAlgebra hω x ⊔ embeddedOddSupportAlgebra hω x).mul_mem
         (StarSubalgebra.mem_sup_left (StarSubalgebra.mem_map.mpr ⟨a, a.2, rfl⟩))
         (StarSubalgebra.mem_sup_right (StarSubalgebra.mem_map.mpr ⟨b, b.2, rfl⟩))⟩
@@ -161,8 +161,8 @@ theorem margolusInputRule_symm_kronecker
     rw [StarAlgEquiv.apply_symm_apply, StarAlgEquiv.apply_symm_apply, hz]
     exact ((Matrix.reindex finProdFinEquiv finProdFinEquiv).symm_apply_apply _).symm
   rw [hcoord]
-  change ω (quasiLocalObservable d (evenPair x)
-    ((inputPairEquiv hω x).symm z)) = (z : QuasiLocalAlgebra d)
+  change ω (quasiLocalObservable α (evenPair x)
+    ((inputPairEquiv hω x).symm z)) = (z : QuasiLocalAlgebra α)
   exact (inputPairEquiv_coe hω x _).symm.trans
     (congrArg Subtype.val ((inputPairEquiv hω x).apply_symm_apply z))
 
@@ -171,14 +171,14 @@ physical pair. Source: Schumacher–Werner bruleV. -/
 theorem margolusOutputRule_kronecker
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ)
     (a : oddSupportAlgebra hω x) (b : evenSupportAlgebra hω (x + 1)) :
-    matrixToQuasiLocalObservable d (rightPair x)
+    matrixToQuasiLocalObservable α (rightPair x)
       (margolusOutputRule hω x
         (oddSupportMatrixEquiv hω x a ⊗ₖ evenSupportMatrixEquiv hω (x + 1) b)) =
-      matrixToQuasiLocalObservable d (rightPair x) a *
-        matrixToQuasiLocalObservable d (leftPair (x + 1)) b := by
+      matrixToQuasiLocalObservable α (rightPair x) a *
+        matrixToQuasiLocalObservable α (leftPair (x + 1)) b := by
   let z : ↥(embeddedOddSupportAlgebra hω x ⊔ embeddedEvenSupportAlgebra hω (x + 1)) :=
-    ⟨matrixToQuasiLocalObservable d (rightPair x) a *
-        matrixToQuasiLocalObservable d (leftPair (x + 1)) b,
+    ⟨matrixToQuasiLocalObservable α (rightPair x) a *
+        matrixToQuasiLocalObservable α (leftPair (x + 1)) b,
       (embeddedOddSupportAlgebra hω x ⊔ embeddedEvenSupportAlgebra hω (x + 1)).mul_mem
         (StarSubalgebra.mem_sup_left (StarSubalgebra.mem_map.mpr ⟨a, a.2, rfl⟩))
         (StarSubalgebra.mem_sup_right (StarSubalgebra.mem_map.mpr ⟨b, b.2, rfl⟩))⟩
@@ -197,8 +197,8 @@ theorem margolusOutputRule_kronecker
             (oddSupportMatrixEquiv hω x a ⊗ₖ evenSupportMatrixEquiv hω (x + 1) b)))) = _
     rw [← hz, StarAlgEquiv.symm_apply_apply]
   rw [hcoord]
-  change quasiLocalObservable d (rightPair x) ((outputPairEquiv hω x).symm z) =
-    (z : QuasiLocalAlgebra d)
+  change quasiLocalObservable α (rightPair x) ((outputPairEquiv hω x).symm z) =
+    (z : QuasiLocalAlgebra α)
   exact (outputPairEquiv_coe hω x _).symm.trans
     (congrArg Subtype.val ((outputPairEquiv hω x).apply_symm_apply z))
 
@@ -225,24 +225,24 @@ theorem exists_margolus_unitary_gates
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
     ∃ (U : Matrix (Fin (supportAlgebraMatrixSize hω (2 * x)) ×
           Fin (supportAlgebraMatrixSize hω (2 * x + 1)))
-          (Config d (evenPair x)) ℂ)
-      (V : Matrix (Config d (rightPair x))
+          (Config α (evenPair x)) ℂ)
+      (V : Matrix (Config α (rightPair x))
           (Fin (supportAlgebraMatrixSize hω (2 * x + 1)) ×
           Fin (supportAlgebraMatrixSize hω (2 * (x + 1)))) ℂ),
       U.IsUnitaryBetween ∧ V.IsUnitaryBetween ∧
       (∀ A, margolusInputRule hω x A = U * A * Uᴴ) ∧
       (∀ B, margolusOutputRule hω x B = V * B * Vᴴ) ∧
       (∀ (a : evenSupportAlgebra hω x) (b : oddSupportAlgebra hω x),
-        ω (matrixToQuasiLocalObservable d (evenPair x)
+        ω (matrixToQuasiLocalObservable α (evenPair x)
           (Uᴴ * (evenSupportMatrixEquiv hω x a ⊗ₖ oddSupportMatrixEquiv hω x b) * U)) =
-          matrixToQuasiLocalObservable d (leftPair x) a *
-            matrixToQuasiLocalObservable d (rightPair x) b) ∧
+          matrixToQuasiLocalObservable α (leftPair x) a *
+            matrixToQuasiLocalObservable α (rightPair x) b) ∧
       (∀ (a : oddSupportAlgebra hω x) (b : evenSupportAlgebra hω (x + 1)),
-        matrixToQuasiLocalObservable d (rightPair x)
+        matrixToQuasiLocalObservable α (rightPair x)
           (V * (oddSupportMatrixEquiv hω x a ⊗ₖ
             evenSupportMatrixEquiv hω (x + 1) b) * Vᴴ) =
-          matrixToQuasiLocalObservable d (rightPair x) a *
-            matrixToQuasiLocalObservable d (leftPair (x + 1)) b) := by
+          matrixToQuasiLocalObservable α (rightPair x) a *
+            matrixToQuasiLocalObservable α (leftPair (x + 1)) b) := by
   obtain ⟨U, hU, hInput⟩ :=
     Matrix.exists_unitary_conj_of_starAlgEquiv_matrix_between (margolusInputRule hω x)
   obtain ⟨V, hV, hOutput⟩ :=

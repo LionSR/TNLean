@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import Mathlib.Logic.Equiv.Fin.Basic
-import QICLean.Kraus.BlockedConfiguration
 import TNLean.QCA.LocalAlgebra.LocalAlgebra
 
 /-!
@@ -106,40 +105,35 @@ lemma blockSiteEquiv_symm_apply_val (L : ℕ) [NeZero L] (Λ : Finset ℤ)
 
 namespace Config
 
-/-- A blocked configuration is equivalent to a configuration on the consecutively expanded
-original region.  A blocked spin is decoded from `Fin (d^L)` into its length-`L` word using
-`Kraus.decodeBlockEquiv`.
+/-- A blocked configuration on the word alphabet `Fin L → α` is equivalent to a configuration on
+the consecutively expanded original region.
 
 Source: arXiv:1703.09188, Appendix, lines 2308 and 2313--2320. -/
-noncomputable def blocking (d L : ℕ) [NeZero L] (Λ : Finset ℤ) :
-    Config (Kraus.blockPhysDim d L) Λ ≃ Config d (expandedRegion L Λ) :=
-  ((Equiv.refl Λ).arrowCongr (Kraus.decodeBlockEquiv d L)).trans
-    ((Equiv.curry Λ (Fin L) (Fin d)).symm.trans
-      ((blockSiteEquiv L Λ).symm.arrowCongr (Equiv.refl (Fin d))))
+def blocking (α : Type*) (L : ℕ) [NeZero L] (Λ : Finset ℤ) :
+    Config (Fin L → α) Λ ≃ Config α (expandedRegion L Λ) :=
+  (Equiv.curry Λ (Fin L) α).symm.trans
+    ((blockSiteEquiv L Λ).symm.arrowCongr (Equiv.refl α))
 
-/-- Evaluation of an expanded configuration reads the corresponding residue of the decoded
-blocked spin. -/
+/-- Evaluation of an expanded configuration reads the corresponding residue of the blocked
+word. -/
 @[simp]
-lemma blocking_apply (d L : ℕ) [NeZero L] (Λ : Finset ℤ)
-    (x : Config (Kraus.blockPhysDim d L) Λ) (z : expandedRegion L Λ) :
-    blocking d L Λ x z =
-      Kraus.decodeBlockEquiv d L (x (blockSiteEquiv L Λ z).1)
-        (blockSiteEquiv L Λ z).2 := rfl
+lemma blocking_apply (α : Type*) (L : ℕ) [NeZero L] (Λ : Finset ℤ)
+    (x : Config (Fin L → α) Λ) (z : expandedRegion L Λ) :
+    blocking α L Λ x z =
+      x (blockSiteEquiv L Λ z).1 (blockSiteEquiv L Λ z).2 := rfl
 
 /-- Re-encoding an expanded configuration at a blocked site collects its `L` consecutive
 residues in increasing order. -/
 @[simp]
-lemma blocking_symm_apply (d L : ℕ) [NeZero L] (Λ : Finset ℤ)
-    (x : Config d (expandedRegion L Λ)) (i : Λ) :
-    (blocking d L Λ).symm x i =
-      (Kraus.decodeBlockEquiv d L).symm
-        (fun r ↦ x ((blockSiteEquiv L Λ).symm (i, r))) := rfl
+lemma blocking_symm_apply (α : Type*) (L : ℕ) [NeZero L] (Λ : Finset ℤ)
+    (x : Config α (expandedRegion L Λ)) (i : Λ) (r : Fin L) :
+    (blocking α L Λ).symm x i r = x ((blockSiteEquiv L Λ).symm (i, r)) := rfl
 
 /-- Decoding blocked configurations commutes with restriction to a smaller blocked region. -/
-lemma restrict_blocking {d L : ℕ} [NeZero L] {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ)
-    (x : Config (Kraus.blockPhysDim d L) Γ) :
-    restrict (expandedRegion_mono h) (blocking d L Γ x) =
-      blocking d L Λ (restrict h x) := by
+lemma restrict_blocking {α : Type*} {L : ℕ} [NeZero L] {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ)
+    (x : Config (Fin L → α) Γ) :
+    restrict (expandedRegion_mono h) (blocking α L Γ x) =
+      blocking α L Λ (restrict h x) := by
   funext z
   rfl
 
@@ -149,31 +143,32 @@ end Config
 to observables on its consecutively expanded original region.
 
 Source: arXiv:1703.09188, Appendix, lines 2308 and 2313--2320. -/
-noncomputable def localBlocking (d L : ℕ) [NeZero L] (Λ : Finset ℤ) :
-    LocalAlgebra (Kraus.blockPhysDim d L) Λ ≃⋆ₐ[ℂ]
-      LocalAlgebra d (expandedRegion L Λ) :=
-  CStarMatrix.reindexₐ ℂ ℂ (Config.blocking d L Λ)
+noncomputable def localBlocking (α : Type*) [Fintype α] [DecidableEq α] (L : ℕ) [NeZero L]
+    (Λ : Finset ℤ) :
+    LocalAlgebra (Fin L → α) Λ ≃⋆ₐ[ℂ] LocalAlgebra α (expandedRegion L Λ) :=
+  CStarMatrix.reindexₐ ℂ ℂ (Config.blocking α L Λ)
 
 /-- Entrywise evaluation of finite-region blocking. -/
 @[simp]
-lemma localBlocking_apply (d L : ℕ) [NeZero L] (Λ : Finset ℤ)
-    (A : LocalAlgebra (Kraus.blockPhysDim d L) Λ)
-    (x y : Config d (expandedRegion L Λ)) :
-    localBlocking d L Λ A x y =
-      A ((Config.blocking d L Λ).symm x) ((Config.blocking d L Λ).symm y) := rfl
+lemma localBlocking_apply (α : Type*) [Fintype α] [DecidableEq α] (L : ℕ) [NeZero L]
+    (Λ : Finset ℤ) (A : LocalAlgebra (Fin L → α) Λ)
+    (x y : Config α (expandedRegion L Λ)) :
+    localBlocking α L Λ A x y =
+      A ((Config.blocking α L Λ).symm x) ((Config.blocking α L Λ).symm y) := rfl
 
 open scoped ComplexOrder in
 /-- Finite-region blocking preserves the C-star operator norm. -/
 @[simp]
-lemma localBlocking_norm (d L : ℕ) [NeZero L] (Λ : Finset ℤ)
-    (A : LocalAlgebra (Kraus.blockPhysDim d L) Λ) :
-    ‖localBlocking d L Λ A‖ = ‖A‖ :=
-  StarAlgEquiv.norm_map (localBlocking d L Λ) A
+lemma localBlocking_norm (α : Type*) [Fintype α] [DecidableEq α] (L : ℕ) [NeZero L]
+    (Λ : Finset ℤ) (A : LocalAlgebra (Fin L → α) Λ) :
+    ‖localBlocking α L Λ A‖ = ‖A‖ :=
+  StarAlgEquiv.norm_map (localBlocking α L Λ) A
 
 open scoped ComplexOrder in
 /-- Finite-region blocking is an operator-norm isometry. -/
-lemma localBlocking_isometry (d L : ℕ) [NeZero L] (Λ : Finset ℤ) :
-    Isometry (localBlocking d L Λ) :=
-  StarAlgEquiv.isometry (localBlocking d L Λ)
+lemma localBlocking_isometry (α : Type*) [Fintype α] [DecidableEq α] (L : ℕ) [NeZero L]
+    (Λ : Finset ℤ) :
+    Isometry (localBlocking α L Λ) :=
+  StarAlgEquiv.isometry (localBlocking α L Λ)
 
 end SpinChain

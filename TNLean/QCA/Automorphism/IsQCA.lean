@@ -37,22 +37,22 @@ namespace SpinChain
 the quasi-local observable algebra with finite forward propagation.
 
 Source: arXiv:1703.09188, Appendix, line 2298. -/
-def IsQCA {d : ℕ} [NeZero d]
-    (ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d) : Prop :=
+def IsQCA {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) : Prop :=
   TranslationCovariant ω ∧ HasFinitePropagation ω
 
 /-- The exact characterization of a QCA by translation covariance and finite forward propagation.
 
 Source: arXiv:1703.09188, Appendix, line 2298. -/
-theorem isQCA_iff {d : ℕ} [NeZero d]
-    (ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d) :
+theorem isQCA_iff {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) :
     IsQCA ω ↔ TranslationCovariant ω ∧ HasFinitePropagation ω :=
   Iff.rfl
 
 namespace IsQCA
 
-variable {d : ℕ} [NeZero d]
-  {ω η : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {ω η : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
 
 /-- Build a QCA from translation covariance and finite forward propagation.
 
@@ -96,8 +96,8 @@ end IsQCA
 Its propagation neighborhood is the singleton \(\{0\}\).
 
 Source context: arXiv:1703.09188, Appendix, line 2298. -/
-theorem isQCA_refl {d : ℕ} [NeZero d] :
-    IsQCA (StarAlgEquiv.refl ℂ (QuasiLocalAlgebra d)) := by
+theorem isQCA_refl {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] :
+    IsQCA (StarAlgEquiv.refl ℂ (QuasiLocalAlgebra α)) := by
   refine IsQCA.mk translationCovariant_refl ⟨{0}, ?_⟩
   intro Λ x hx
   change QuasiLocalSupportedIn x (regionSumset Λ {0})

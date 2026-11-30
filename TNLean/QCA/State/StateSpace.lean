@@ -37,37 +37,37 @@ namespace SpinChain
 
 section StateSpace
 
-variable (d : ℕ) [NeZero d]
+variable (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
 
 /-- The normalized positive state functionals on the quasi-local algebra.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 854--887. -/
-def quasiLocalStateSpace : Set (QuasiLocalAlgebra d →L[ℂ] ℂ) :=
+def quasiLocalStateSpace : Set (QuasiLocalAlgebra α →L[ℂ] ℂ) :=
   {ω | ‖ω‖ = 1 ∧ ω 1 = 1 ∧ ∀ X, 0 ≤ ω (star X * X)}
 
 /-- Purity is extremality among all normalized positive states, not only
 among translation-invariant states. Source: Nachtergaele,
 arXiv:cond-mat/9410110, lines 854--887 and 1469--1482. -/
-def IsPureQuasiLocalState (ω : QuasiLocalAlgebra d →L[ℂ] ℂ) : Prop :=
-  ω ∈ (quasiLocalStateSpace d).extremePoints ℝ
+def IsPureQuasiLocalState (ω : QuasiLocalAlgebra α →L[ℂ] ℂ) : Prop :=
+  ω ∈ (quasiLocalStateSpace α).extremePoints ℝ
 
-variable {d}
+variable {α}
 
 /-- If a state decomposes nontrivially into two states, every adjoint square
 of zero expectation also has zero expectation in the left constituent.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 860--868,
 the face property of zero-energy states. -/
 theorem quasiLocalState_left_apply_eq_zero_of_convex_decomposition
-    (φ ψ ω : QuasiLocalAlgebra d →L[ℂ] ℂ)
-    (hφ : φ ∈ quasiLocalStateSpace d) (hψ : ψ ∈ quasiLocalStateSpace d)
+    (φ ψ ω : QuasiLocalAlgebra α →L[ℂ] ℂ)
+    (hφ : φ ∈ quasiLocalStateSpace α) (hψ : ψ ∈ quasiLocalStateSpace α)
     {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1)
     (hdecomp : (1 - t) • φ + t • ψ = ω)
-    (X : QuasiLocalAlgebra d) (hzero : ω (star X * X) = 0) :
+    (X : QuasiLocalAlgebra α) (hzero : ω (star X * X) = 0) :
     φ (star X * X) = 0 := by
   have hφpos := hφ.2.2 X
   have hψpos := hψ.2.2 X
   have hφre : 0 ≤ (φ (star X * X)).re := hφpos.1
   have hψre : 0 ≤ (ψ (star X * X)).re := hψpos.1
-  have heq := congrArg (fun f : QuasiLocalAlgebra d →L[ℂ] ℂ => (f (star X * X)).re) hdecomp
+  have heq := congrArg (fun f : QuasiLocalAlgebra α →L[ℂ] ℂ => (f (star X * X)).re) hdecomp
   simp only [add_apply, smul_apply,
     Complex.add_re, Complex.smul_re, smul_eq_mul, hzero, Complex.zero_re] at heq
   apply Complex.ext
@@ -80,10 +80,10 @@ states also has expectation one in its left constituent.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 860--868,
 the face property of zero-energy states. -/
 theorem quasiLocalState_left_projection_eq_one_of_convex_decomposition
-    (φ ψ ω : QuasiLocalAlgebra d →L[ℂ] ℂ)
-    (hφ : φ ∈ quasiLocalStateSpace d) (hψ : ψ ∈ quasiLocalStateSpace d)
-    (hω : ω ∈ quasiLocalStateSpace d) {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1)
-    (hdecomp : (1 - t) • φ + t • ψ = ω) (P : QuasiLocalAlgebra d)
+    (φ ψ ω : QuasiLocalAlgebra α →L[ℂ] ℂ)
+    (hφ : φ ∈ quasiLocalStateSpace α) (hψ : ψ ∈ quasiLocalStateSpace α)
+    (hω : ω ∈ quasiLocalStateSpace α) {t : ℝ} (ht₀ : 0 < t) (ht₁ : t < 1)
+    (hdecomp : (1 - t) • φ + t • ψ = ω) (P : QuasiLocalAlgebra α)
     (hP : IsStarProjection P) (hωP : ω P = 1) : φ P = 1 := by
   have hQ := hP.one_sub
   have hzero : ω (star (1 - P) * (1 - P)) = 0 := by
@@ -97,11 +97,11 @@ theorem quasiLocalState_left_projection_eq_one_of_convex_decomposition
 support projections is pure. Source: Nachtergaele, arXiv:cond-mat/9410110,
 lines 860--887, the face and extreme-point characterization of pure ground states. -/
 theorem isPureQuasiLocalState_of_unique_supported_state
-    (ω : QuasiLocalAlgebra d →L[ℂ] ℂ) (hω : ω ∈ quasiLocalStateSpace d)
-    {ι : Type*} (P : ι → QuasiLocalAlgebra d) (hP : ∀ i, IsStarProjection (P i))
+    (ω : QuasiLocalAlgebra α →L[ℂ] ℂ) (hω : ω ∈ quasiLocalStateSpace α)
+    {ι : Type*} (P : ι → QuasiLocalAlgebra α) (hP : ∀ i, IsStarProjection (P i))
     (hωP : ∀ i, ω (P i) = 1)
-    (hUnique : ∀ φ ∈ quasiLocalStateSpace d, (∀ i, φ (P i) = 1) → φ = ω) :
-    IsPureQuasiLocalState d ω := by
+    (hUnique : ∀ φ ∈ quasiLocalStateSpace α, (∀ i, φ (P i) = 1) → φ = ω) :
+    IsPureQuasiLocalState α ω := by
   refine ⟨hω, ?_⟩
   intro φ hφ ψ hψ hseg
   rw [openSegment_eq_image] at hseg
@@ -133,10 +133,10 @@ These are elementary consequences of the state and purity conventions.
 
 attribute [local instance] CStarMatrix.instNorm CStarMatrix.instNormedAddCommGroup
   CStarMatrix.instNormedRing CStarMatrix.instCStarRing
-variable {d : ℕ} [NeZero d]
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
 /-- The normalized positive quasi-local states form a real convex set.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 854--887. -/
-theorem convex_quasiLocalStateSpace : Convex ℝ (quasiLocalStateSpace d) := by
+theorem convex_quasiLocalStateSpace : Convex ℝ (quasiLocalStateSpace α) := by
   intro φ hφ ψ hψ a b ha hb hab
   have hunit : (a • φ + b • ψ) 1 = 1 := by
     simp only [add_apply, smul_apply, hφ.2.1, hψ.2.1,
@@ -148,9 +148,9 @@ theorem convex_quasiLocalStateSpace : Convex ℝ (quasiLocalStateSpace d) := by
         (ContinuousLinearMap.opNorm_smul_le b ψ)
       _ = 1 := by rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg ha,
         abs_of_nonneg hb, hφ.1, hψ.1, mul_one, mul_one, hab]
-  · have hnorm : ‖(1 : QuasiLocalAlgebra d)‖ = 1 := by
+  · have hnorm : ‖(1 : QuasiLocalAlgebra α)‖ = 1 := by
       simpa only [map_one, norm_one] using
-        norm_quasiLocalObservable d ∅ (1 : LocalAlgebra d ∅)
+        norm_quasiLocalObservable α ∅ (1 : LocalAlgebra α ∅)
     simpa only [hunit, norm_one, hnorm, mul_one] using (a • φ + b • ψ).le_opNorm 1
   · intro X
     simpa only [add_apply, smul_apply] using
@@ -160,16 +160,16 @@ Purity is taken in the full quasi-local state space; no translation-invariance
 condition is imposed. Source: Nachtergaele, arXiv:cond-mat/9410110,
 lines 854--887 and 1469--1482, the extreme-point meaning of purity. -/
 theorem exists_eq_of_isPureQuasiLocalState_of_finite_decomposition
-    (φ : QuasiLocalAlgebra d →L[ℂ] ℂ) (hPure : IsPureQuasiLocalState d φ)
-    {ι : Type*} [Fintype ι] (ω : ι → QuasiLocalAlgebra d →L[ℂ] ℂ)
-    (hω : ∀ i, ω i ∈ quasiLocalStateSpace d) (w : ι → ℝ)
+    (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) (hPure : IsPureQuasiLocalState α φ)
+    {ι : Type*} [Fintype ι] (ω : ι → QuasiLocalAlgebra α →L[ℂ] ℂ)
+    (hω : ∀ i, ω i ∈ quasiLocalStateSpace α) (w : ι → ℝ)
     (hw : ∀ i, 0 ≤ w i) (hSum : ∑ i, w i = 1)
     (hdecomp : φ = ∑ i, w i • ω i) : ∃ i, φ = ω i := by
   have hmem : φ ∈ convexHull ℝ (Set.range ω) := by
     rw [hdecomp]
     exact (convex_convexHull ℝ (Set.range ω)).sum_mem (fun i _ => hw i) hSum
       (fun i _ => subset_convexHull ℝ (Set.range ω) (Set.mem_range_self i))
-  have hsub : convexHull ℝ (Set.range ω) ⊆ quasiLocalStateSpace d :=
+  have hsub : convexHull ℝ (Set.range ω) ⊆ quasiLocalStateSpace α :=
     convexHull_min (Set.range_subset_iff.mpr hω) convex_quasiLocalStateSpace
   obtain ⟨i, hi⟩ := extremePoints_convexHull_subset
     (inter_extremePoints_subset_extremePoints_of_subset hsub ⟨hmem, hPure⟩)

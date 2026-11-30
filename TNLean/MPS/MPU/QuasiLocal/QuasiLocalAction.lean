@@ -82,19 +82,19 @@ private theorem leftInverse_of_finiteChainConjugation
     (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u₁ v₁)
     (T : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor V l)) u₂ v₂)
     (hfinite : ∀ (N : ℕ) (hN : 1 < N) (b : ℤ)
-      (A : LocalAlgebra d (finiteChainRegion b N)),
+      (A : LocalAlgebra (Fin d) (finiteChainRegion b N)),
       finiteChainConjugation hV hN b (finiteChainConjugation hU hN b A) = A) :
     Function.LeftInverse (bufferedMPUQuasiLocalAction hV l hl T)
       (bufferedMPUQuasiLocalAction hU k hk S) := by
   classical
-  have hlocal : ∀ (Λ : Finset ℤ) (A : LocalAlgebra d Λ),
+  have hlocal : ∀ (Λ : Finset ℤ) (A : LocalAlgebra (Fin d) Λ),
       bufferedMPUQuasiLocalAction hV l hl T
-        (bufferedMPUQuasiLocalAction hU k hk S (quasiLocalObservable d Λ A)) =
-          quasiLocalObservable d Λ A := by
+        (bufferedMPUQuasiLocalAction hU k hk S (quasiLocalObservable (Fin d) Λ A)) =
+          quasiLocalObservable (Fin d) Λ A := by
     intro Λ A
     let K := regionSumset Λ (Finset.Icc (-(4 * (k : ℤ))) (4 * (k : ℤ)))
     obtain ⟨B, hB⟩ := bufferedMPUQuasiLocalAction_supportedIn hU k hk S
-      (show QuasiLocalSupportedIn (quasiLocalObservable d Λ A) Λ from ⟨A, rfl⟩)
+      (show QuasiLocalSupportedIn (quasiLocalObservable (Fin d) Λ A) Λ from ⟨A, rfl⟩)
     obtain ⟨b, N, hN, hΓ, hbuffer, _⟩ :=
       exists_finiteChainLocalObservable_bufferedMPULocalAction hU (k + l) (Λ ∪ K)
     let hΛ := Finset.subset_union_left.trans hΓ
@@ -115,7 +115,7 @@ private theorem leftInverse_of_finiteChainConjugation
       hV l hl T K b N hN hK hKbuffer B
     have hmatrix : localInclusion hK B =
         finiteChainConjugation hU hN b (localInclusion hΛ A) := by
-      apply quasiLocalObservable_injective d (finiteChainRegion b N)
+      apply quasiLocalObservable_injective (Fin d) (finiteChainRegion b N)
       rw [quasiLocalObservable_localInclusion, hB]
       exact hUeval
     rw [← hB, hVeval, hmatrix, hfinite, quasiLocalObservable_localInclusion]
@@ -140,16 +140,16 @@ Appendix eq:appendix-1, lines 378--427, 563--622 and 2292--2306. -/
 theorem exists_isQCA_of_isMPUCanonicalFormII {d D : ℕ} {U : MPOTensor d D}
     (hU : MPOTensor.IsMPUCanonicalFormII U) :
     let : NeZero d := hU.neZero_phys
-    ∃ ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d,
+    ∃ ω : QuasiLocalAlgebra (Fin d) ≃⋆ₐ[ℂ] QuasiLocalAlgebra (Fin d),
       IsQCA ω ∧
       PropagatesWithin ω (Finset.Icc (-(4 * (D : ℤ) ^ 4)) (4 * (D : ℤ) ^ 4)) ∧
       ∀ (Λ : Finset ℤ) (b : ℤ) (N : ℕ) (hN : 1 < N)
         (hΛ : Λ ⊆ finiteChainRegion b N)
         (_hbuffer : regionSumset Λ
           (Finset.Icc (-(4 * (D : ℤ) ^ 4)) (4 * (D : ℤ) ^ 4)) ⊆ finiteChainRegion b N)
-        (A : LocalAlgebra d Λ),
-        ω (quasiLocalObservable d Λ A) =
-          quasiLocalObservable d (finiteChainRegion b N)
+        (A : LocalAlgebra (Fin d) Λ),
+        ω (quasiLocalObservable (Fin d) Λ A) =
+          quasiLocalObservable (Fin d) (finiteChainRegion b N)
             (finiteChainConjugation hU.isMPU hN b (localInclusion hΛ A)) := by
   classical
   let : NeZero d := hU.neZero_phys
@@ -159,11 +159,11 @@ theorem exists_isQCA_of_isMPUCanonicalFormII {d D : ℕ} {U : MPOTensor d D}
   obtain ⟨l, hl, _, _, ⟨T⟩, _⟩ := hAdj.exists_twoSiteStandardFormData_blockTensor
   let F := bufferedMPUQuasiLocalAction hU.isMPU k hk S
   let G := bufferedMPUQuasiLocalAction hAdj.isMPU l hl T
-  have hGF : G.comp F = StarAlgHom.id ℂ (QuasiLocalAlgebra d) := by
+  have hGF : G.comp F = StarAlgHom.id ℂ (QuasiLocalAlgebra (Fin d)) := by
     apply StarAlgHom.ext
     exact leftInverse_of_finiteChainConjugation hU.isMPU hAdj.isMPU k l hk hl S T
       (fun N hN b A ↦ finiteChainConjugation_physicalAdjointTensor_apply_apply hU.isMPU hN b A)
-  have hFG : F.comp G = StarAlgHom.id ℂ (QuasiLocalAlgebra d) := by
+  have hFG : F.comp G = StarAlgHom.id ℂ (QuasiLocalAlgebra (Fin d)) := by
     apply StarAlgHom.ext
     exact leftInverse_of_finiteChainConjugation hAdj.isMPU hU.isMPU l k hl hk T S
       (fun N hN b A ↦ finiteChainConjugation_apply_physicalAdjointTensor_apply hU.isMPU hN b A)
@@ -227,16 +227,16 @@ Source: arXiv:1703.09188, canonical replacement lines 257--294 and
 319--356; eq:appendix-1, lines 2292--2306. -/
 theorem exists_isQCA_of_isMPU {d D : ℕ} [NeZero d] {U : MPOTensor d D}
     (hU : U.IsMPU) :
-    ∃ ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d,
+    ∃ ω : QuasiLocalAlgebra (Fin d) ≃⋆ₐ[ℂ] QuasiLocalAlgebra (Fin d),
       IsQCA ω ∧
       PropagatesWithin ω (Finset.Icc (-(4 * (D : ℤ) ^ 4)) (4 * (D : ℤ) ^ 4)) ∧
       ∀ (Λ : Finset ℤ) (b : ℤ) (N : ℕ) (hN : 1 < N)
         (hΛ : Λ ⊆ finiteChainRegion b N)
         (_hbuffer : regionSumset Λ
           (Finset.Icc (-(4 * (D : ℤ) ^ 4)) (4 * (D : ℤ) ^ 4)) ⊆ finiteChainRegion b N)
-        (A : LocalAlgebra d Λ),
-        ω (quasiLocalObservable d Λ A) =
-          quasiLocalObservable d (finiteChainRegion b N)
+        (A : LocalAlgebra (Fin d) Λ),
+        ω (quasiLocalObservable (Fin d) Λ A) =
+          quasiLocalObservable (Fin d) (finiteChainRegion b N)
             (finiteChainConjugation hU hN b (localInclusion hΛ A)) := by
   classical
   let : NeZero D := hU.neZero_bond
@@ -263,7 +263,7 @@ Its existence is proved from the actual periodic family, rather than
 supplied as compatible-action data.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2292--2306. -/
 noncomputable def mpuQuasiLocalEquiv {d D : ℕ} [NeZero d] {U : MPOTensor d D}
-    (hU : U.IsMPU) : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d :=
+    (hU : U.IsMPU) : QuasiLocalAlgebra (Fin d) ≃⋆ₐ[ℂ] QuasiLocalAlgebra (Fin d) :=
   Classical.choose (exists_isQCA_of_isMPU hU)
 
 /-- The constructed quasi-local MPU action is a QCA, with covariance
@@ -292,9 +292,9 @@ theorem mpuQuasiLocalEquiv_finiteChainConjugation {d D : ℕ} [NeZero d]
     (hΛ : Λ ⊆ finiteChainRegion b N)
     (hbuffer : regionSumset Λ
       (Finset.Icc (-(4 * (D : ℤ) ^ 4)) (4 * (D : ℤ) ^ 4)) ⊆ finiteChainRegion b N)
-    (A : LocalAlgebra d Λ) :
-    mpuQuasiLocalEquiv hU (quasiLocalObservable d Λ A) =
-      quasiLocalObservable d (finiteChainRegion b N)
+    (A : LocalAlgebra (Fin d) Λ) :
+    mpuQuasiLocalEquiv hU (quasiLocalObservable (Fin d) Λ A) =
+      quasiLocalObservable (Fin d) (finiteChainRegion b N)
         (finiteChainConjugation hU hN b (localInclusion hΛ A)) :=
   (Classical.choose_spec (exists_isQCA_of_isMPU hU)).2.2 Λ b N hN hΛ hbuffer A
 
@@ -312,12 +312,12 @@ theorem mpuQuasiLocalEquiv_apply_eq_bufferedMPUQuasiLocalAction
     {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
       (Fin r × Fin ℓ) ℂ}
     (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
-    (X : QuasiLocalAlgebra d) :
+    (X : QuasiLocalAlgebra (Fin d)) :
     mpuQuasiLocalEquiv hU X = bufferedMPUQuasiLocalAction hU k hk S X := by
   classical
-  have hlocal : ∀ (Λ : Finset ℤ) (A : LocalAlgebra d Λ),
-      mpuQuasiLocalEquiv hU (quasiLocalObservable d Λ A) =
-        bufferedMPUQuasiLocalAction hU k hk S (quasiLocalObservable d Λ A) := by
+  have hlocal : ∀ (Λ : Finset ℤ) (A : LocalAlgebra (Fin d) Λ),
+      mpuQuasiLocalEquiv hU (quasiLocalObservable (Fin d) Λ A) =
+        bufferedMPUQuasiLocalAction hU k hk S (quasiLocalObservable (Fin d) Λ A) := by
     intro Λ A
     let Γ := regionSumset Λ (Finset.Icc (-(4 * (D : ℤ) ^ 4)) (4 * (D : ℤ) ^ 4))
     obtain ⟨b, N, hN, hΓ, hbuffer, _⟩ :=
@@ -355,9 +355,9 @@ theorem mpuQuasiLocalEquiv_eq_of_mpo_eq
     (hMpo : ∀ N : ℕ, 1 < N → MPOTensor.mpo U N = MPOTensor.mpo V N) :
     mpuQuasiLocalEquiv hU = mpuQuasiLocalEquiv hV := by
   classical
-  have hlocal (Λ : Finset ℤ) (A : LocalAlgebra d Λ) :
-      mpuQuasiLocalEquiv hU (quasiLocalObservable d Λ A) =
-        mpuQuasiLocalEquiv hV (quasiLocalObservable d Λ A) := by
+  have hlocal (Λ : Finset ℤ) (A : LocalAlgebra (Fin d) Λ) :
+      mpuQuasiLocalEquiv hU (quasiLocalObservable (Fin d) Λ A) =
+        mpuQuasiLocalEquiv hV (quasiLocalObservable (Fin d) Λ A) := by
     let ΓU := regionSumset Λ (Finset.Icc (-(4 * (D : ℤ) ^ 4)) (4 * (D : ℤ) ^ 4))
     let ΓV := regionSumset Λ (Finset.Icc (-(4 * (E : ℤ) ^ 4)) (4 * (E : ℤ) ^ 4))
     obtain ⟨b, N, hN, hΓ, _, _⟩ :=

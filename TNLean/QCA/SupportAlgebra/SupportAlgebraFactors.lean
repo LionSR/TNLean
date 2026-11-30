@@ -34,16 +34,16 @@ https://sirui-lu.com/QICLean/paper-gaps/sw04_csform_matrix_scope.pdf.
 namespace SpinChain
 namespace PropagatesWithin
 
-variable {d : ℕ} [NeZero d]
-  {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
 
-private theorem commute_of_mem_sup {S T : StarSubalgebra ℂ (QuasiLocalAlgebra d)}
-    {z w : QuasiLocalAlgebra d}
+private theorem commute_of_mem_sup {S T : StarSubalgebra ℂ (QuasiLocalAlgebra α)}
+    {z w : QuasiLocalAlgebra α}
     (hS : ∀ r ∈ S, Commute z r) (hT : ∀ r ∈ T, Commute z r)
     (hw : w ∈ S ⊔ T) : Commute z w := by
-  have hle (U : StarSubalgebra ℂ (QuasiLocalAlgebra d))
+  have hle (U : StarSubalgebra ℂ (QuasiLocalAlgebra α))
       (hU : ∀ r ∈ U, Commute z r) :
-      U ≤ StarSubalgebra.centralizer ℂ ({z} : Set (QuasiLocalAlgebra d)) := by
+      U ≤ StarSubalgebra.centralizer ℂ ({z} : Set (QuasiLocalAlgebra α)) := by
     intro r hr
     rw [StarSubalgebra.mem_centralizer_iff]
     intro g hg
@@ -60,7 +60,7 @@ four support labels are distinct. Source: GNVW, arXiv:0910.3675v2,
 Section 7.2, source lines 1276--1287. -/
 theorem adjacentSupportJoin_commute
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x y : ℤ) (hxy : x ≠ y)
-    {z w : QuasiLocalAlgebra d}
+    {z w : QuasiLocalAlgebra α}
     (hz : z ∈ embeddedEvenSupportAlgebra hω x ⊔ embeddedOddSupportAlgebra hω x)
     (hw : w ∈ embeddedEvenSupportAlgebra hω y ⊔ embeddedOddSupportAlgebra hω y) :
     Commute z w := by
@@ -93,11 +93,11 @@ globally. This is the relative-commutant step of GNVW,
 arXiv:0910.3675v2, Section 7.2, source lines 1276--1287. -/
 theorem existsUnique_eq_smul_one_of_mem_adjacentSupportJoin_commute_image
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ)
-    (z : QuasiLocalAlgebra d)
+    (z : QuasiLocalAlgebra α)
     (hz : z ∈ embeddedEvenSupportAlgebra hω x ⊔ embeddedOddSupportAlgebra hω x)
-    (hcomm : ∀ A : LocalAlgebra d (evenPair x),
-      Commute z (ω (quasiLocalObservable d (evenPair x) A))) :
-    ∃! c : ℂ, z = c • (1 : QuasiLocalAlgebra d) := by
+    (hcomm : ∀ A : LocalAlgebra α (evenPair x),
+      Commute z (ω (quasiLocalObservable α (evenPair x) A))) :
+    ∃! c : ℂ, z = c • (1 : QuasiLocalAlgebra α) := by
   apply existsUnique_eq_smul_one_of_commute z
   intro a
   apply commute_of_forall_commute_image_evenPair ω
@@ -115,28 +115,28 @@ theorem embeddedSupportAlgebra_isCentral
     Algebra.IsCentral ℂ ↥(embeddedSupportAlgebra hω y) where
   out := by
     intro z hz
-    have hcomm (a : QuasiLocalAlgebra d) : Commute (z : QuasiLocalAlgebra d) a := by
+    have hcomm (a : QuasiLocalAlgebra α) : Commute (z : QuasiLocalAlgebra α) a := by
       apply commute_of_forall_commute_embeddedSupportAlgebra hω
       intro t r hr
       by_cases hty : t = y
       · subst t
         exact congrArg Subtype.val ((Subalgebra.mem_center_iff.mp hz) ⟨r, hr⟩).symm
       · exact embeddedSupportAlgebra_pairwise_commute hω (Ne.symm hty) z z.2 r hr
-    obtain ⟨c, hc, _⟩ := existsUnique_eq_smul_one_of_commute (z : QuasiLocalAlgebra d) hcomm
+    obtain ⟨c, hc, _⟩ := existsUnique_eq_smul_one_of_commute (z : QuasiLocalAlgebra α) hcomm
     rw [Algebra.mem_bot]
     refine ⟨c, Subtype.ext ?_⟩
-    change algebraMap ℂ (QuasiLocalAlgebra d) c = (z : QuasiLocalAlgebra d)
+    change algebraMap ℂ (QuasiLocalAlgebra α) c = (z : QuasiLocalAlgebra α)
     simpa only [Algebra.algebraMap_eq_smul_one] using hc.symm
 
 private theorem finiteSupportAlgebra_isCentral
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1))
-    (Λ : Finset ℤ) (S : StarSubalgebra ℂ (Matrix (Config d Λ) (Config d Λ) ℂ))
+    (Λ : Finset ℤ) (S : StarSubalgebra ℂ (Matrix (Config α Λ) (Config α Λ) ℂ))
     (y : ℤ)
-    (hS : S.map (matrixToQuasiLocalObservable d Λ) = embeddedSupportAlgebra hω y) :
+    (hS : S.map (matrixToQuasiLocalObservable α Λ) = embeddedSupportAlgebra hω y) :
     Algebra.IsCentral ℂ ↥S := by
-  let f := matrixToQuasiLocalObservable d Λ
+  let f := matrixToQuasiLocalObservable α Λ
   have hf : Function.Injective f :=
-    (quasiLocalObservable_injective d Λ).comp CStarMatrix.ofMatrixStarAlgEquiv.injective
+    (quasiLocalObservable_injective α Λ).comp CStarMatrix.ofMatrixStarAlgEquiv.injective
   let e := S.toSubalgebra.equivMapOfInjective f.toAlgHom hf
   let : Algebra.IsCentral ℂ ↥(S.toSubalgebra.map f.toAlgHom) := by
     change Algebra.IsCentral ℂ ↥(S.map f)

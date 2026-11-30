@@ -35,23 +35,23 @@ open scoped Kronecker
 namespace SpinChain
 namespace PropagatesWithin
 
-variable {d : ℕ} [NeZero d]
-  {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
 
 private noncomputable def localAlgebraMatrixEquiv (Λ : Finset ℤ) :
-    LocalAlgebra d Λ ≃⋆ₐ[ℂ]
-      Matrix (Fin (Fintype.card (Config d Λ))) (Fin (Fintype.card (Config d Λ))) ℂ :=
+    LocalAlgebra α Λ ≃⋆ₐ[ℂ]
+      Matrix (Fin (Fintype.card (Config α Λ))) (Fin (Fintype.card (Config α Λ))) ℂ :=
   CStarMatrix.ofMatrixStarAlgEquiv.symm.trans
-    (Matrix.matrixReindexStarAlgEquiv (Fintype.equivFin (Config d Λ)))
+    (Matrix.matrixReindexStarAlgEquiv (Fintype.equivFin (Config α Λ)))
 
 /-- The actual finite support algebra is identified with its faithful
 quasi-local image without changing prescribed matrix coordinates.
 Source: GNVW RR2x, lines 1251–1274. -/
 noncomputable def supportEmbeddingEquiv (Λ : Finset ℤ)
-    (S : StarSubalgebra ℂ (Matrix (Config d Λ) (Config d Λ) ℂ)) :
-    ↥S ≃⋆ₐ[ℂ] ↥(S.map (matrixToQuasiLocalObservable d Λ)) :=
-  S.equivMapOfInjective (matrixToQuasiLocalObservable d Λ)
-    ((quasiLocalObservable_injective d Λ).comp CStarMatrix.ofMatrixStarAlgEquiv.injective)
+    (S : StarSubalgebra ℂ (Matrix (Config α Λ) (Config α Λ) ℂ)) :
+    ↥S ≃⋆ₐ[ℂ] ↥(S.map (matrixToQuasiLocalObservable α Λ)) :=
+  S.equivMapOfInjective (matrixToQuasiLocalObservable α Λ)
+    ((quasiLocalObservable_injective α Λ).comp CStarMatrix.ofMatrixStarAlgEquiv.injective)
 
 /-- The prescribed presentations of the actual even and odd support
 factors present their join, in that order. Source: GNVW AARReven,
@@ -63,15 +63,15 @@ noncomputable def adjacentSupportJoinMatrixEquiv
     (eS : ↥(oddSupportAlgebra hω x) ≃⋆ₐ[ℂ] Matrix (Fin s) (Fin s) ℂ) :
     ↥(embeddedEvenSupportAlgebra hω x ⊔ embeddedOddSupportAlgebra hω x)
       ≃⋆ₐ[ℂ] Matrix (Fin (r * s)) (Fin (r * s)) ℂ := by
-  letI : Nontrivial (QuasiLocalAlgebra d) :=
-    (quasiLocalObservable_injective d ∅).nontrivial
+  letI : Nontrivial (QuasiLocalAlgebra α) :=
+    (quasiLocalObservable_injective α ∅).nontrivial
   let eE : ↥(embeddedEvenSupportAlgebra hω x) ≃⋆ₐ[ℂ] Matrix (Fin r) (Fin r) ℂ :=
     (supportEmbeddingEquiv (leftPair x) (evenSupportAlgebra hω x)).symm.trans eR
   let eO : ↥(embeddedOddSupportAlgebra hω x) ≃⋆ₐ[ℂ] Matrix (Fin s) (Fin s) ℂ :=
     (supportEmbeddingEquiv (rightPair x) (oddSupportAlgebra hω x)).symm.trans eS
   have hEO : ∀ a : embeddedEvenSupportAlgebra hω x,
       ∀ b : embeddedOddSupportAlgebra hω x,
-      Commute (a : QuasiLocalAlgebra d) (b : QuasiLocalAlgebra d) := by
+      Commute (a : QuasiLocalAlgebra α) (b : QuasiLocalAlgebra α) := by
     intro a b
     exact embeddedSupportAlgebra_pairwise_commute hω
       (show 2 * x ≠ 2 * x + 1 by omega) a
@@ -89,14 +89,14 @@ theorem adjacentSupportJoinMatrixEquiv_apply_product
     (eS : ↥(oddSupportAlgebra hω x) ≃⋆ₐ[ℂ] Matrix (Fin s) (Fin s) ℂ)
     (a : evenSupportAlgebra hω x) (b : oddSupportAlgebra hω x) :
     adjacentSupportJoinMatrixEquiv hω x eR eS
-      ⟨matrixToQuasiLocalObservable d (leftPair x) a *
-          matrixToQuasiLocalObservable d (rightPair x) b,
+      ⟨matrixToQuasiLocalObservable α (leftPair x) a *
+          matrixToQuasiLocalObservable α (rightPair x) b,
         (embeddedEvenSupportAlgebra hω x ⊔ embeddedOddSupportAlgebra hω x).mul_mem
           (StarSubalgebra.mem_sup_left (StarSubalgebra.mem_map.mpr ⟨a, a.2, rfl⟩))
           (StarSubalgebra.mem_sup_right (StarSubalgebra.mem_map.mpr ⟨b, b.2, rfl⟩))⟩ =
       Matrix.reindex finProdFinEquiv finProdFinEquiv (eR a ⊗ₖ eS b) := by
-  let : Nontrivial (QuasiLocalAlgebra d) :=
-    (quasiLocalObservable_injective d ∅).nontrivial
+  let : Nontrivial (QuasiLocalAlgebra α) :=
+    (quasiLocalObservable_injective α ∅).nontrivial
   unfold adjacentSupportJoinMatrixEquiv
   exact (StarSubalgebra.commutingSupEquivMatrix_apply_mul _ _ _ _ _
     (supportEmbeddingEquiv (leftPair x) (evenSupportAlgebra hω x) a)
@@ -124,26 +124,26 @@ inclusion to be onto. This is GNVW, arXiv:0910.3675v2, equation AARReven,
 source lines 1276--1287, in the homogeneous-chain domain. -/
 theorem range_image_evenPair_eq_adjacentSupportJoin
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
-    (ω.toStarAlgHom.comp (quasiLocalObservable d (evenPair x))).range =
+    (ω.toStarAlgHom.comp (quasiLocalObservable α (evenPair x))).range =
       embeddedEvenSupportAlgebra hω x ⊔ embeddedOddSupportAlgebra hω x := by
   classical
   let J := embeddedEvenSupportAlgebra hω x ⊔ embeddedOddSupportAlgebra hω x
   obtain ⟨q, hq, ⟨eJ⟩⟩ := exists_adjacentSupportJoin_matrix hω x
   let : NeZero q := hq
-  let p := Fintype.card (Config d (evenPair x))
+  let p := Fintype.card (Config α (evenPair x))
   let : NeZero p := inferInstance
-  let eA : LocalAlgebra d (evenPair x) ≃⋆ₐ[ℂ] Matrix (Fin p) (Fin p) ℂ :=
+  let eA : LocalAlgebra α (evenPair x) ≃⋆ₐ[ℂ] Matrix (Fin p) (Fin p) ℂ :=
     localAlgebraMatrixEquiv (evenPair x)
-  let f := (ω.toStarAlgHom.comp (quasiLocalObservable d (evenPair x))).codRestrict J
+  let f := (ω.toStarAlgHom.comp (quasiLocalObservable α (evenPair x))).codRestrict J
     (quasiLocalObservable_evenPair_mem_adjacentSupportJoin hω x)
   let Φ := eJ.toStarAlgHom.comp (f.comp eA.symm.toStarAlgHom)
   have hcentral : Subalgebra.centralizer ℂ (Set.range Φ) = ⊥ := by
     refine le_antisymm ?_ bot_le
     intro T hT
     let z : J := eJ.symm T
-    have hcomm (A : LocalAlgebra d (evenPair x)) :
-        Commute (z : QuasiLocalAlgebra d)
-          (ω (quasiLocalObservable d (evenPair x) A)) := by
+    have hcomm (A : LocalAlgebra α (evenPair x)) :
+        Commute (z : QuasiLocalAlgebra α)
+          (ω (quasiLocalObservable α (evenPair x) A)) := by
       have hΦA : Φ (eA A) = eJ (f A) := by
         change eJ (f (eA.symm (eA A))) = eJ (f A)
         rw [StarAlgEquiv.symm_apply_apply]
@@ -185,24 +185,23 @@ theorem evenSupportAlgebra_matrixSize_mul_odd
     {r s : ℕ} [NeZero r] [NeZero s]
     (eR : ↥(evenSupportAlgebra hω x) ≃⋆ₐ[ℂ] Matrix (Fin r) (Fin r) ℂ)
     (eS : ↥(oddSupportAlgebra hω x) ≃⋆ₐ[ℂ] Matrix (Fin s) (Fin s) ℂ) :
-    r * s = d * d := by
+    r * s = Fintype.card α * Fintype.card α := by
   classical
   let eJ := adjacentSupportJoinMatrixEquiv hω x eR eS
-  let f := ω.toStarAlgHom.comp (quasiLocalObservable d (evenPair x))
-  let eImage : LocalAlgebra d (evenPair x) ≃⋆ₐ[ℂ]
+  let f := ω.toStarAlgHom.comp (quasiLocalObservable α (evenPair x))
+  let eImage : LocalAlgebra α (evenPair x) ≃⋆ₐ[ℂ]
       ↥(embeddedEvenSupportAlgebra hω x ⊔ embeddedOddSupportAlgebra hω x) := by
     rw [← range_image_evenPair_eq_adjacentSupportJoin hω x]
     exact StarAlgEquiv.ofInjective f
-      (ω.injective.comp (quasiLocalObservable_injective d (evenPair x)))
-  let eA : LocalAlgebra d (evenPair x) ≃⋆ₐ[ℂ]
-      Matrix (Fin (Fintype.card (Config d (evenPair x))))
-        (Fin (Fintype.card (Config d (evenPair x)))) ℂ :=
+      (ω.injective.comp (quasiLocalObservable_injective α (evenPair x)))
+  let eA : LocalAlgebra α (evenPair x) ≃⋆ₐ[ℂ]
+      Matrix (Fin (Fintype.card (Config α (evenPair x))))
+        (Fin (Fintype.card (Config α (evenPair x)))) ℂ :=
     localAlgebraMatrixEquiv (evenPair x)
-  have hsize : Fintype.card (Config d (evenPair x)) = r * s :=
+  have hsize : Fintype.card (Config α (evenPair x)) = r * s :=
     Matrix.matrixAlgEquiv_fin_eq (eA.symm.trans (eImage.trans eJ)).toAlgEquiv
-  have hcard : Fintype.card (Config d (evenPair x)) = d * d := by
-    change Fintype.card (↥(evenPair x) → Fin d) = d * d
-    rw [Fintype.card_fun, Fintype.card_coe]
+  have hcard : Fintype.card (Config α (evenPair x)) = Fintype.card α * Fintype.card α := by
+    rw [card_config]
     have hne : 2 * x ≠ 2 * x + 1 := by omega
     simp [evenPair, hne, pow_two]
   exact hsize.symm.trans hcard
@@ -217,7 +216,7 @@ theorem exists_supportAlgebra_matrixSizes_even_mul
         Matrix (Fin (r (2 * x))) (Fin (r (2 * x))) ℂ)) ∧
       (∀ x, Nonempty (↥(oddSupportAlgebra hω x) ≃⋆ₐ[ℂ]
         Matrix (Fin (r (2 * x + 1))) (Fin (r (2 * x + 1))) ℂ)) ∧
-      (∀ x, r (2 * x) * r (2 * x + 1) = d * d) := by
+      (∀ x, r (2 * x) * r (2 * x + 1) = Fintype.card α * Fintype.card α) := by
   obtain ⟨r, hr, eE, eO⟩ := exists_supportAlgebra_matrixSizes hω
   refine ⟨r, hr, eE, eO, ?_⟩
   intro x
@@ -237,14 +236,14 @@ noncomputable def physicalPairSupportJoinMatrixEquiv
     (eS : ↥(evenSupportAlgebra hω (x + 1)) ≃⋆ₐ[ℂ] Matrix (Fin s) (Fin s) ℂ) :
     ↥(embeddedOddSupportAlgebra hω x ⊔ embeddedEvenSupportAlgebra hω (x + 1))
       ≃⋆ₐ[ℂ] Matrix (Fin (r * s)) (Fin (r * s)) ℂ := by
-  letI : Nontrivial (QuasiLocalAlgebra d) :=
-    (quasiLocalObservable_injective d ∅).nontrivial
+  letI : Nontrivial (QuasiLocalAlgebra α) :=
+    (quasiLocalObservable_injective α ∅).nontrivial
   let eO := (supportEmbeddingEquiv (rightPair x) (oddSupportAlgebra hω x)).symm.trans eR
   let eE := (supportEmbeddingEquiv (leftPair (x + 1))
     (evenSupportAlgebra hω (x + 1))).symm.trans eS
   have hOE : ∀ a : embeddedOddSupportAlgebra hω x,
       ∀ b : embeddedEvenSupportAlgebra hω (x + 1),
-      Commute (a : QuasiLocalAlgebra d) (b : QuasiLocalAlgebra d) := by
+      Commute (a : QuasiLocalAlgebra α) (b : QuasiLocalAlgebra α) := by
     intro a b
     exact embeddedSupportAlgebra_pairwise_commute hω
       (show 2 * x + 1 ≠ 2 * (x + 1) by omega) a
@@ -262,14 +261,14 @@ theorem physicalPairSupportJoinMatrixEquiv_apply_product
     (eS : ↥(evenSupportAlgebra hω (x + 1)) ≃⋆ₐ[ℂ] Matrix (Fin s) (Fin s) ℂ)
     (a : oddSupportAlgebra hω x) (b : evenSupportAlgebra hω (x + 1)) :
     physicalPairSupportJoinMatrixEquiv hω x eR eS
-      ⟨matrixToQuasiLocalObservable d (rightPair x) a *
-          matrixToQuasiLocalObservable d (leftPair (x + 1)) b,
+      ⟨matrixToQuasiLocalObservable α (rightPair x) a *
+          matrixToQuasiLocalObservable α (leftPair (x + 1)) b,
         (embeddedOddSupportAlgebra hω x ⊔ embeddedEvenSupportAlgebra hω (x + 1)).mul_mem
           (StarSubalgebra.mem_sup_left (StarSubalgebra.mem_map.mpr ⟨a, a.2, rfl⟩))
           (StarSubalgebra.mem_sup_right (StarSubalgebra.mem_map.mpr ⟨b, b.2, rfl⟩))⟩ =
       Matrix.reindex finProdFinEquiv finProdFinEquiv (eR a ⊗ₖ eS b) := by
-  let : Nontrivial (QuasiLocalAlgebra d) :=
-    (quasiLocalObservable_injective d ∅).nontrivial
+  let : Nontrivial (QuasiLocalAlgebra α) :=
+    (quasiLocalObservable_injective α ∅).nontrivial
   unfold physicalPairSupportJoinMatrixEquiv
   exact (StarSubalgebra.commutingSupEquivMatrix_apply_mul _ _ _ _ _
     (supportEmbeddingEquiv (rightPair x) (oddSupportAlgebra hω x) a)
@@ -282,10 +281,10 @@ support generation then applies. This is the second strict-inclusion
 argument of GNVW, arXiv:0910.3675v2, equation AARRodd, lines 1306--1315. -/
 theorem existsUnique_eq_smul_one_of_supported_rightPair_commute_supports
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ)
-    (z : QuasiLocalAlgebra d) (hz : QuasiLocalSupportedIn z (rightPair x))
+    (z : QuasiLocalAlgebra α) (hz : QuasiLocalSupportedIn z (rightPair x))
     (hO : ∀ r ∈ embeddedOddSupportAlgebra hω x, Commute z r)
     (hE : ∀ r ∈ embeddedEvenSupportAlgebra hω (x + 1), Commute z r) :
-    ∃! c : ℂ, z = c • (1 : QuasiLocalAlgebra d) := by
+    ∃! c : ℂ, z = c • (1 : QuasiLocalAlgebra α) := by
   apply existsUnique_eq_smul_one_of_commute z
   intro a
   apply commute_of_forall_commute_embeddedSupportAlgebra hω
@@ -312,10 +311,10 @@ arXiv:0910.3675v2, equation AARRodd, source lines 1306--1315. -/
 theorem adjacentSupportJoin_eq_range_rightPair
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
     embeddedOddSupportAlgebra hω x ⊔ embeddedEvenSupportAlgebra hω (x + 1) =
-      (quasiLocalObservable d (rightPair x)).range := by
+      (quasiLocalObservable α (rightPair x)).range := by
   classical
   let J := embeddedOddSupportAlgebra hω x ⊔ embeddedEvenSupportAlgebra hω (x + 1)
-  let P := (quasiLocalObservable d (rightPair x)).range
+  let P := (quasiLocalObservable α (rightPair x)).range
   have hJP : J ≤ P := by
     apply sup_le
     · intro z hz
@@ -331,11 +330,11 @@ theorem adjacentSupportJoin_eq_range_rightPair
   let : NeZero r := hr
   let : NeZero s := hs
   let eJ := physicalPairSupportJoinMatrixEquiv hω x eR eS
-  let eP := StarAlgEquiv.ofInjective (quasiLocalObservable d (rightPair x))
-    (quasiLocalObservable_injective d (rightPair x))
-  let p := Fintype.card (Config d (rightPair x))
+  let eP := StarAlgEquiv.ofInjective (quasiLocalObservable α (rightPair x))
+    (quasiLocalObservable_injective α (rightPair x))
+  let p := Fintype.card (Config α (rightPair x))
   let : NeZero p := inferInstance
-  let eA : LocalAlgebra d (rightPair x) ≃⋆ₐ[ℂ] Matrix (Fin p) (Fin p) ℂ :=
+  let eA : LocalAlgebra α (rightPair x) ≃⋆ₐ[ℂ] Matrix (Fin p) (Fin p) ℂ :=
     localAlgebraMatrixEquiv (rightPair x)
   let eAmbient : ↥P ≃⋆ₐ[ℂ] Matrix (Fin p) (Fin p) ℂ := eP.symm.trans eA
   let j := J.subtype.codRestrict P (fun z ↦ hJP z.2)
@@ -344,7 +343,7 @@ theorem adjacentSupportJoin_eq_range_rightPair
     refine le_antisymm ?_ bot_le
     intro T hT
     let z : P := eAmbient.symm T
-    have hcomm (w : J) : Commute (z : QuasiLocalAlgebra d) (w : QuasiLocalAlgebra d) := by
+    have hcomm (w : J) : Commute (z : QuasiLocalAlgebra α) (w : QuasiLocalAlgebra α) := by
       have hΦw : Φ (eJ w) = eAmbient (j w) := by
         change eAmbient (j (eJ.symm (eJ w))) = eAmbient (j w)
         rw [StarAlgEquiv.symm_apply_apply]
@@ -378,7 +377,7 @@ theorem adjacentSupportJoin_eq_range_rightPair
   apply le_antisymm hJP
   intro z hz
   obtain ⟨w, hw⟩ := hj ⟨z, hz⟩
-  have hval : (w : QuasiLocalAlgebra d) = z := congrArg Subtype.val hw
+  have hval : (w : QuasiLocalAlgebra α) = z := congrArg Subtype.val hw
   exact hval ▸ w.2
 
 /-- The matrix sizes of the two support factors on the same physical
@@ -389,20 +388,19 @@ theorem oddSupportAlgebra_matrixSize_mul_even_add_one
     {r s : ℕ} [NeZero r] [NeZero s]
     (eR : ↥(oddSupportAlgebra hω x) ≃⋆ₐ[ℂ] Matrix (Fin r) (Fin r) ℂ)
     (eS : ↥(evenSupportAlgebra hω (x + 1)) ≃⋆ₐ[ℂ] Matrix (Fin s) (Fin s) ℂ) :
-    r * s = d * d := by
+    r * s = Fintype.card α * Fintype.card α := by
   classical
   let eJ := physicalPairSupportJoinMatrixEquiv hω x eR eS
-  let eImage : LocalAlgebra d (rightPair x) ≃⋆ₐ[ℂ]
+  let eImage : LocalAlgebra α (rightPair x) ≃⋆ₐ[ℂ]
       ↥(embeddedOddSupportAlgebra hω x ⊔ embeddedEvenSupportAlgebra hω (x + 1)) := by
     rw [adjacentSupportJoin_eq_range_rightPair hω x]
-    exact StarAlgEquiv.ofInjective (quasiLocalObservable d (rightPair x))
-      (quasiLocalObservable_injective d (rightPair x))
-  have hsize : Fintype.card (Config d (rightPair x)) = r * s :=
+    exact StarAlgEquiv.ofInjective (quasiLocalObservable α (rightPair x))
+      (quasiLocalObservable_injective α (rightPair x))
+  have hsize : Fintype.card (Config α (rightPair x)) = r * s :=
     Matrix.matrixAlgEquiv_fin_eq
       ((localAlgebraMatrixEquiv (rightPair x)).symm.trans (eImage.trans eJ)).toAlgEquiv
-  have hcard : Fintype.card (Config d (rightPair x)) = d * d := by
-    change Fintype.card (↥(rightPair x) → Fin d) = d * d
-    rw [Fintype.card_fun, Fintype.card_coe]
+  have hcard : Fintype.card (Config α (rightPair x)) = Fintype.card α * Fintype.card α := by
+    rw [card_config]
     have hne : 2 * x + 1 ≠ 2 * x + 2 := by omega
     simp [rightPair, hne, pow_two]
   exact hsize.symm.trans hcard
@@ -419,8 +417,8 @@ theorem exists_supportAlgebra_matrixSizes_mul
         Matrix (Fin (r (2 * x))) (Fin (r (2 * x))) ℂ)) ∧
       (∀ x, Nonempty (↥(oddSupportAlgebra hω x) ≃⋆ₐ[ℂ]
         Matrix (Fin (r (2 * x + 1))) (Fin (r (2 * x + 1))) ℂ)) ∧
-      (∀ x, r (2 * x) * r (2 * x + 1) = d * d) ∧
-      (∀ x, r (2 * x + 1) * r (2 * x + 2) = d * d) := by
+      (∀ x, r (2 * x) * r (2 * x + 1) = Fintype.card α * Fintype.card α) ∧
+      (∀ x, r (2 * x + 1) * r (2 * x + 2) = Fintype.card α * Fintype.card α) := by
   obtain ⟨r, hr, eE, eO, hEven⟩ := exists_supportAlgebra_matrixSizes_even_mul hω
   refine ⟨r, hr, eE, eO, hEven, ?_⟩
   intro x

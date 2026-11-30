@@ -38,9 +38,9 @@ quasi-local lattice translation.
 
 Source: arXiv:1703.09188, Appendix, line 2298, where a one-dimensional QCA is required to commute
 with the translation operator. -/
-def TranslationCovariant {d : ℕ} [NeZero d]
-    (ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d) : Prop :=
-  ∀ a : ℤ, Commute ω (quasiLocalTranslation d a)
+def TranslationCovariant {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) : Prop :=
+  ∀ a : ℤ, Commute ω (quasiLocalTranslation α a)
 
 /-- Translation covariance is equivalent to pointwise commutation with every lattice translation.
 
@@ -49,16 +49,16 @@ identity has the same orientation as `Commute ω τ`.
 
 Source context: arXiv:1703.09188, Appendix, line 2298; this characterization is not
 stated separately there. -/
-theorem translationCovariant_iff {d : ℕ} [NeZero d]
-    (ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d) :
+theorem translationCovariant_iff {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) :
     TranslationCovariant ω ↔
-      ∀ (a : ℤ) (A : QuasiLocalAlgebra d),
-        ω (quasiLocalTranslation d a A) = quasiLocalTranslation d a (ω A) := by
+      ∀ (a : ℤ) (A : QuasiLocalAlgebra α),
+        ω (quasiLocalTranslation α a A) = quasiLocalTranslation α a (ω A) := by
   constructor
   · intro h a A
     simpa only [StarAlgEquiv.mul_apply] using DFunLike.congr_fun (h a).eq A
   · intro h a
-    change ω * quasiLocalTranslation d a = quasiLocalTranslation d a * ω
+    change ω * quasiLocalTranslation α a = quasiLocalTranslation α a * ω
     ext A
     simpa only [StarAlgEquiv.mul_apply] using h a A
 
@@ -70,9 +70,9 @@ Thus the paper's requirement that an automorphism commute with "the translation 
 precisely the quantified covariance condition used here.
 
 Source: arXiv:1703.09188, Appendix, line 2298. -/
-theorem translationCovariant_iff_commute_one {d : ℕ} [NeZero d]
-    (ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d) :
-    TranslationCovariant ω ↔ Commute ω (quasiLocalTranslation d 1) := by
+theorem translationCovariant_iff_commute_one {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) :
+    TranslationCovariant ω ↔ Commute ω (quasiLocalTranslation α 1) := by
   constructor
   · intro h
     exact h 1
@@ -92,9 +92,9 @@ theorem translationCovariant_iff_commute_one {d : ℕ} [NeZero d]
 
 Source context: arXiv:1703.09188, Appendix, line 2298; this closure property is not stated
 separately there. -/
-theorem translationCovariant_refl {d : ℕ} [NeZero d] :
-    TranslationCovariant (StarAlgEquiv.refl ℂ (QuasiLocalAlgebra d)) := by
-  change TranslationCovariant (1 : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d)
+theorem translationCovariant_refl {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] :
+    TranslationCovariant (StarAlgEquiv.refl ℂ (QuasiLocalAlgebra α)) := by
+  change TranslationCovariant (1 : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α)
   intro a
   exact Commute.one_left _
 
@@ -106,8 +106,8 @@ multiplication, this is `η * ω`; both factors commute with every translation.
 Source context: arXiv:1703.09188, Appendix, line 2298; this closure property is not stated
 separately there. -/
 theorem TranslationCovariant.trans
-    {d : ℕ} [NeZero d]
-    {ω η : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
+    {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    {ω η : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
     (hω : TranslationCovariant ω) (hη : TranslationCovariant η) :
     TranslationCovariant (ω.trans η) := by
   change TranslationCovariant (η * ω)
