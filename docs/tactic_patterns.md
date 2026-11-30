@@ -240,8 +240,8 @@ candidates are listed.
 
 - **Pattern:** Expand one-site blocking into singleton words and identify
   its decoded physical letter with the original alphabet.
-- **Defined in:** `MPS/Operator/Product/PhysicalBlocking.lean`,
-  `MPOTensor.blockTensor_one_eq_reindexPhysical`.
+- **Defined in:** `MPS/Operator/Product/BlockOp.lean`,
+  `MPOTensor.blockOp_one_eq_reindexPhysical`.
 
 ### Conjugating a rectangular unitary identity — promoted (2026-10-29)
 

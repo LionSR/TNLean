@@ -416,7 +416,7 @@ out.
 - **Spelling rule:** "injective after blocking `N` sites" is written
   `Kraus.IsNBlkInjective A N`. Its body is `Kraus.wordSpan A N = ⊤`, used by
   unfolding, with no translation lemma. The blocked spelling
-  `Kraus.IsInjective (Kraus.blockTensor A N)` appears only where a one-site
+  `Kraus.IsInjective (Kraus.block A N)` appears only where a one-site
   theorem is applied to the blocked tensor, through
   `Kraus.isNBlkInjective_iff_isInjective_block`.
 

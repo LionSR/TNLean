@@ -204,6 +204,31 @@ namespace MPOTensor
 
 variable {α : Type*} {D : ℕ}
 
+/-- Reindexing a matrix by an equivalence and then by its inverse returns the
+original matrix. -/
+theorem equivReindexMap_symm_apply_self
+    {α β : Type*} (e : α ≃ β) (X : Matrix α α ℂ) :
+    Matrix.equivReindexMap e.symm (Matrix.equivReindexMap e X) = X := by
+  ext i j
+  simp [Matrix.equivReindexMap, Matrix.coe_reindexLinearEquiv]
+
+/-- Word evaluation at fixed ket and bra words depends continuously on the MPO tensor.
+
+The recursive proof follows the ordered product in `evalWord`: the head matrix
+multiplies the continuously evaluated tail on the left. -/
+theorem continuous_evalWord {α : Type*} {D : ℕ} (is js : List α) :
+    Continuous (fun M : MPTensor (α × α) (Fin D) ↦ evalWord M is js) := by
+  induction is generalizing js with
+  | nil =>
+      cases js <;> exact continuous_const
+  | cons i is ih =>
+      cases js with
+      | nil => exact continuous_const
+      | cons j js =>
+          have hhead : Continuous (fun M : MPTensor (α × α) (Fin D) ↦ M (i, j)) :=
+            continuous_apply (i, j)
+          exact hhead.matrix_mul (ih js)
+
 /-- Evaluating a blocked operator tensor on ket and bra words agrees with `MPOTensor.evalWord`. -/
 theorem blockOp_apply_eq_evalWord (M : MPTensor (α × α) (Fin D)) (L : ℕ)
     (σ τ : Fin L → α) :

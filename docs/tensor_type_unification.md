@@ -1,32 +1,36 @@
 # One tensor type: design and migration
 
-Status, 2026-11-29: T.1 and T.2 are done; T.3 and T.4 remain (§4). This document carries out
-steps T.1 and T.2 of `many_body_circuit_architecture.md` ("One tensor type over a physical and a
+Status, 2026-11-30: T.1, T.2, T.3, and T.4 are done. This document carries out
+steps T.1–T.4 of `many_body_circuit_architecture.md` ("One tensor type over a physical and a
 bond basis type"; "the `toMPSTensor` conversion and the definitions of `blockTensor` are swept;
 blocking becomes a change of basis type"). It applies the rules of that document: one
 definition per object (No dual systems), statements as general as their layer (Generality),
 and the build, switch, sweep, delete method.
 
-What T.1 and T.2 established:
+What T.1–T.4 established:
 
 - `MPTensor α β := α → Matrix β β ℂ`; `MPSTensor d D` is `MPTensor (Fin d) (Fin D)` and
   `MPOTensor d D` is `MPTensor (Fin d × Fin d) (Fin D)`, with letters `M (i, j)`. The Kraus layer
-  of QICLean is stated over index types.
+  of QICLean (including Wielandt theory, `ChoiRankSpan`, `TraceFactorGauge`, and
+  `BlockTriangularWord`) is stated over arbitrary index types.
 - The definitions of `MPS/Tensor/Defs`, `IsReduction`, `IsDressedProportional`, `mpvOverlap`,
   `IsNormalTensor`, the canonical-form data, `MPVSpace`, `mpvState`, the basis of normal tensors
-  and its phase classes are stated over an alphabet type, in the namespace `MPTensor`.
+  and its phase classes, `GroupFamily`, `TwoSiteStandardFormData`, and the QCA layer are stated
+  over an alphabet type.
 - `MPOTensor.toMPSTensor` and its bridge lemmas are deleted: an operator tensor is a tensor on
   the pair alphabet, and the word-trace lemmas live in `MPS/Operator/PairAlphabet`.
-- Every MPS blocking is `Kraus.block` on words (`Kraus.blockTensor` is deleted).
+- Every MPS blocking is `Kraus.block` on words (`Kraus.blockTensor` is deleted); every MPO and
+  MPU blocking is `MPTensor.blockOp` on paired words `(Fin L → α) × (Fin L → α')` (`MPOTensor.blockTensor`,
+  `MPOTensor.blockTwo`, `MPOTensor.numberedBlockKron`, `MPSTensor.directIteratedBlockEquiv`,
+  `Kraus.blockPhysDim`, `Kraus.decodeBlockEquiv`, `Kraus.blockedConfigEquiv`, and
+  `MPS/Operator/Product/PhysicalBlocking.lean` are deleted).
 - The vertical tensor of `M : MPOTensor d D` is `verticalTensor M : MPOTensor D d`, on the bond
   pairs `Fin D × Fin D`; `verticalBNTMPO` is deleted.
-
-What remains numbered: the MPO and QCA blockings (`MPOTensor.blockTensor` and `blockTwo` on
-`Fin (blockPhysDim d L)`, with `Kraus.blockPhysDim`, `decodeBlockEquiv` and the `Fin`
-`blockedConfigEquiv`, and `MPOTensor.numberedBlockKron`, `MPSTensor.directIteratedBlockEquiv`),
-the chains (`MPSChainTensor`, `chainCombinedTensor : MPSTensor (n * d) D`), and statements whose
-proofs use the dimension as a number, which take `Fin d` and are transported along
-`Fintype.equivFin` at their call sites (§2.10).
+- Chain evaluation is unified on QICLean's `ℕ`-indexed `Kraus.Chain.eval` (`MPSChainTensor` is
+  generalized to arbitrary `(α, β)` and `OBCChainTensor` / `VaryingBondChain` delegate to
+  `Kraus.Chain.eval`; `Kraus.rectangularEval` and `Kraus.rectangularTransfer` are deleted).
+- `MPSTensor` and `MPOTensor` remain as named special cases; `OBCChainTensor` lives in
+  `TNLean/MPS/Tensor/VaryingBond/VaryingBondOBC.lean`.
 
 All counts were measured by the scripts listed in §6 on TNLean `e8f8dd3202` (5,417 modules
 outside `Archive/`) and QICLean `80e0a1782` (1,874 modules). Comments and docstrings are
@@ -442,17 +446,14 @@ rebuild all of TNLean should share one full build with other pending work.
 | T.3 | both | Chains: `MPSChainTensor`, `OBCChainTensor`, `VaryingBondChain` onto `Chain.eval` | 63 + 44 + 20 modules | partly | `Chain/Defs` downstream (1,637) |
 | T.4 | TNLean | Operator blocking on words (`MPTensor.blockOp`) and QCA over an alphabet type; delete the numbered names `MPOTensor.blockTensor`, `blockTwo`, `MPOTensor.numberedBlockKron`, `MPSTensor.directIteratedBlockEquiv`, `Kraus.blockPhysDim`, `decodeBlockEquiv`, the `Fin` `blockedConfigEquiv`; `MPSTensor`, `MPOTensor` stay as named special cases | MPU, QCA | partly | `Operator/Product/PhysicalBlocking` downstream |
 
-Steps T.1a–T.2c are done (status above). T.3 and T.4 are restatements, scheduled with the F2
-restructuring of `MPS/MPU` and `QCA`, so that each module is rewritten once.
+Steps T.1–T.4 are all complete (status above).
 
-## 5. Open decisions
+## 5. Decisions settled
 
-Decided by T.1 and T.2: the general type is `MPTensor α β`; `MPOTensor` is uncurried; blocking
-is QICLean's `Kraus.block`; `KrausFamily` stays in `Type`; T.1c restated only what consumers
-needed. Still open, for T.3:
-
-1. **Chain bases indexed by `ℕ` or by `Fin (n + 1)`.** Recommended: `ℕ`, as prototyped and as
-   in `rectangularEval`; `Fin (n + 1)` needs a transport at every recursion step.
+Decided by T.1–T.4: the general type is `MPTensor α β`; `MPOTensor` is uncurried; MPS blocking
+is QICLean's `Kraus.block`; operator blocking is `MPTensor.blockOp`; `KrausFamily` stays in `Type`;
+T.1c restated only what consumers needed; chain bases in `Kraus.Chain.eval` are indexed by `ℕ`
+(avoiding transports at every recursion step).
 
 ## 6. Scripts and prototype
 

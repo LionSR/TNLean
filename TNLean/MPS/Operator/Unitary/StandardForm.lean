@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Operator.Unitary.SourceUV
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
@@ -171,40 +171,6 @@ theorem blockOp_two_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂
   rw [MPTensor.blockOp_two_apply]
   exact mul_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂ U S (σ 0) (τ 0) (σ 1) (τ 1) a c
 
-/-- The concrete two-site block has the $X_2$--$u$--$X_1$ source form.
-
-Source: CPSV17 equations `uuvv` and `uu`, lines 532--543. -/
-theorem blockTwo_apply_eq_sum_X₂_mul_sourceU_mul_X₁ {d : ℕ} (U : MPOTensor d D)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
-    (i j : Fin (d * d)) (a c : Fin D) :
-    blockTwo U (i, j) a c =
-      ∑ l : Fin ℓ[U], ∑ r : Fin r[U],
-        S.X₂ (a, (finProdFinEquiv.symm i).1) l *
-          sourceU U S (l, r) (finProdFinEquiv.symm j) *
-            S.X₁ ((finProdFinEquiv.symm i).2, c) r := by
-  rw [blockTwo_eq_reindexPhysical_blockOp]
-  simpa [reindexPhysical, finTwoArrowEquiv_symm_apply] using
-    blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁ U S
-      ((finTwoArrowEquiv (Fin d)).symm (finProdFinEquiv.symm i))
-      ((finTwoArrowEquiv (Fin d)).symm (finProdFinEquiv.symm j)) a c
-
-/-- The concrete two-site block has the $v$--$Y_1$--$Y_2$ source form.
-
-Source: CPSV17 equations `uuvv` and `vdagger`, lines 532--543. -/
-theorem blockTwo_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂ {d : ℕ} (U : MPOTensor d D)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
-    (i j : Fin (d * d)) (a c : Fin D) :
-    blockTwo U (i, j) a c =
-      ∑ r : Fin r[U], ∑ l : Fin ℓ[U],
-        sourceV U S (finProdFinEquiv.symm i) (r, l) *
-          S.Y₁ r (a, (finProdFinEquiv.symm j).1) *
-            S.Y₂ l ((finProdFinEquiv.symm j).2, c) := by
-  rw [blockTwo_eq_reindexPhysical_blockOp]
-  simpa [reindexPhysical, finTwoArrowEquiv_symm_apply] using
-    blockOp_two_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂ U S
-      ((finTwoArrowEquiv (Fin d)).symm (finProdFinEquiv.symm i))
-      ((finTwoArrowEquiv (Fin d)).symm (finProdFinEquiv.symm j)) a c
-
 end SourceFactors
 
 /-- Contracting the right source leg of the paper gate $v=X_1\mathbin{-}X_2$
@@ -293,37 +259,5 @@ theorem blockOp_two_apply_eq_sum_sourceV_mul_sourceY₁_mul_sourceY₂
   simpa [sourceFactors, sourceFactors_sourceV] using
     SourceFactors.blockOp_two_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂ U
       (sourceFactors U ρ hρ) σ τ a c
-
-/-- The concrete two-site block has the compact-SVD $X_2$--$u$--$X_1$ source
-form.
-
-Source: CPSV17 equations `uuvv` and `uu`, lines 532--543. -/
-theorem blockTwo_apply_eq_sum_sourceX₂_mul_sourceU_mul_sourceX₁ {d : ℕ} (U : MPOTensor d D)
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (i j : Fin (d * d)) (a c : Fin D) :
-    blockTwo U (i, j) a c =
-      ∑ l : Fin ℓ[U], ∑ r : Fin r[U],
-        sourceX₂ U (a, (finProdFinEquiv.symm i).1) l *
-          sourceU U ρ hρ (l, r) (finProdFinEquiv.symm j) *
-            sourceX₁ U ρ hρ ((finProdFinEquiv.symm i).2, c) r := by
-  simpa [sourceFactors, sourceFactors_sourceU] using
-    SourceFactors.blockTwo_apply_eq_sum_X₂_mul_sourceU_mul_X₁ U
-      (sourceFactors U ρ hρ) i j a c
-
-/-- The concrete two-site block has the compact-SVD $v$--$Y_1$--$Y_2$ source
-form.
-
-Source: CPSV17 equations `uuvv` and `vdagger`, lines 532--543. -/
-theorem blockTwo_apply_eq_sum_sourceV_mul_sourceY₁_mul_sourceY₂ {d : ℕ} (U : MPOTensor d D)
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (i j : Fin (d * d)) (a c : Fin D) :
-    blockTwo U (i, j) a c =
-      ∑ r : Fin r[U], ∑ l : Fin ℓ[U],
-        sourceV U ρ hρ (finProdFinEquiv.symm i) (r, l) *
-          sourceY₁ U ρ hρ r (a, (finProdFinEquiv.symm j).1) *
-            sourceY₂ U l ((finProdFinEquiv.symm j).2, c) := by
-  simpa [sourceFactors, sourceFactors_sourceV] using
-    SourceFactors.blockTwo_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂ U
-      (sourceFactors U ρ hρ) i j a c
 
 end MPOTensor

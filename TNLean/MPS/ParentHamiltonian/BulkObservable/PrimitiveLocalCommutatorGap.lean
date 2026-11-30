@@ -109,7 +109,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.commutator_gap_of_bulkObserva
     (H : (n : ℕ) → EuclideanSpace ℂ (Fin ((ℓ n + k) + r n) → α) →ₗ[ℂ]
       EuclideanSpace ℂ (Fin ((ℓ n + k) + r n) → α))
     (ψ : (n : ℕ) → EuclideanSpace ℂ (Fin ((ℓ n + k) + r n) → α))
-    {γ e : ℝ} (hγ : 0 ≤ γ)
+    {γ e : ℝ} (_hγ : 0 ≤ γ)
     (hPos : ∀ᶠ n in atTop, (H n).IsPositive)
     (hGap : ∀ᶠ n in atTop, ∀ μ : ℂ, Module.End.HasEigenvalue (H n) μ →
       μ = 0 ∨ (γ : ℂ) ≤ μ)
@@ -143,7 +143,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.commutator_gap_of_bulkObserva
     filter_upwards [hKernel] with n hn
     simp only [hn, B, ContinuousLinearMap.coe_coe]
   exact FrustrationFree.commutator_gap_of_tendsto_ground_projection_zero
-    H B ψ hγ hPos hGap hGround' hNorm hProjection hEnergy
+    H B ψ hPos hGap hGround' hNorm hProjection hEnergy
 
 end MPSTensor
 

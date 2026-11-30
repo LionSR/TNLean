@@ -7,7 +7,7 @@ import QICLean.Channel.Peripheral.Spectrum.Spectrum
 import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 import TNLean.MPS.CanonicalForm.PhysicalReindex
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMultiplicity
 import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
 
@@ -477,43 +477,6 @@ theorem hasFullSupport_blockOpCFIIData {U : MPTensor (α × α) (Fin D)}
     ((normalizedFlattening_blockOp U p).trans
       (MPTensor.blockOp_eq_reindexPhysical_block (normalizedFlattening U) p))
   exact hfull
-
-/-- Normalization commutes with physical blocking: the normalized tensor of the blocked
-operator tensor is the blocked normalized tensor.
-
-Source: arXiv:1703.09188, definition `blocking`, equation `MPUblock`, equation
-`eq:transfer-op`, and line 356. -/
-theorem normalizedFlattening_blockTensor {d : ℕ} (U : MPOTensor d D) (p : ℕ) :
-    normalizedFlattening (MPOTensor.blockTensor U p) =
-      MPOTensor.blockTensor (normalizedFlattening U) p := by
-  rw [MPOTensor.blockTensor, normalizedFlattening_reindexPhysical, normalizedFlattening_blockOp]
-  rfl
-
-/-- Construct canonical-form-II data for a positively blocked normalized MPO tensor.
-
-Source: arXiv:1703.09188, Section II, lines 297--305, and Section III, line 356. -/
-noncomputable def blockTensorCFIIData {d : ℕ} (U : MPOTensor d D)
-    (data : MPSTensor.CanonicalFormIIData (normalizedFlattening U))
-    (p : ℕ) (hp : 0 < p) :
-    MPSTensor.CanonicalFormIIData (normalizedFlattening (MPOTensor.blockTensor U p)) :=
-  (normalizedFlattening_reindexPhysical (Kraus.decodeBlockEquiv d p) (U.blockOp p)).symm ▸
-    (blockOpCFIIData U data p hp).reindexPhysical
-      (Equiv.prodCongr (Kraus.decodeBlockEquiv d p) (Kraus.decodeBlockEquiv d p))
-
-/-- Full support of canonical-form-II data is preserved by any positive physical blocking.
-
-Source: arXiv:1703.09188, lines 269--281 and 297--305. -/
-theorem hasFullSupport_blockTensorCFIIData {d : ℕ} {U : MPOTensor d D}
-    (data : MPSTensor.CanonicalFormIIData (normalizedFlattening U))
-    (hfull : data.toCanonicalFormData.HasFullSupport)
-    (p : ℕ) (hp : 0 < p) :
-    (blockTensorCFIIData U data p hp).toCanonicalFormData.HasFullSupport := by
-  unfold blockTensorCFIIData
-  refine MPSTensor.CanonicalFormIIData.hasFullSupport_cast
-    ((blockOpCFIIData U data p hp).reindexPhysical
-      (Equiv.prodCongr (Kraus.decodeBlockEquiv d p) (Kraus.decodeBlockEquiv d p))) ?_
-    (normalizedFlattening_reindexPhysical (Kraus.decodeBlockEquiv d p) (U.blockOp p))
-  exact hasFullSupport_blockOpCFIIData data hfull p hp
 
 /-- The normalized tensor of an MPU is normal when the chosen CPSV canonical-form
 representative has full support.

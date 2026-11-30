@@ -49,6 +49,21 @@ section
 
 open scoped BigOperators Matrix
 
+/-- A fixed-length open-boundary MPS chain whose virtual dimensions may vary
+from bond to bond. The first and last bond spaces are one-dimensional, and all
+bond dimensions are bounded by \(D\). Intermediate bond dimensions may be zero.
+
+Source: PGVWC07, arXiv:quant-ph/0608197, lines 419--429. -/
+structure OBCChainTensor (d D N : ℕ) where
+  /-- The dimension of each virtual bond space. -/
+  bondDim : Fin (N + 1) → ℕ
+  bondDim_le : ∀ k, bondDim k ≤ D
+  left_dim : bondDim 0 = 1
+  right_dim : bondDim (Fin.last N) = 1
+  /-- The rectangular matrix associated with a site and physical index. -/
+  tensor : ∀ k : Fin N, Fin d →
+    Matrix (Fin (bondDim k.castSucc)) (Fin (bondDim k.succ)) ℂ
+
 namespace OBCChainTensor
 
 variable {d D N : ℕ}

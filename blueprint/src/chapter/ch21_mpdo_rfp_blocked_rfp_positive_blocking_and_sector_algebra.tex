@@ -34,8 +34,6 @@ physical indices, as in
     \label{def:mpdo_physical_blocking}
     \lean{MPTensor.blockOp}
     \lean{MPTensor.blockOp_apply}
-    \lean{MPOTensor.blockTensor}
-    \lean{MPOTensor.blockTensor_apply}
     \leanok
     For an integer $L\geq0$, group $L$ adjacent physical sites and denote
     the resulting local tensor by $M^{[L]}$. It has a length-$L$ ket word
@@ -59,9 +57,6 @@ physical indices, as in
     \label{thm:mpdo_blocking_doubled_index}
     \lean{MPTensor.blockOp_eq_reindexPhysical_block}
     \lean{MPTensor.isInjective_blockOp_iff}
-    \lean{MPOTensor.blockedPairIndexEquiv}
-    \lean{MPOTensor.blockTensor_eq_reindexPhysical_block}
-    \lean{MPOTensor.isInjective_blockTensor_iff}
     \leanok
     \uses{def:mpdo_physical_blocking,def:blocked_tensor}
     For every integer $L\geq0$, pairing the ket and bra letters site by site
@@ -88,7 +83,6 @@ physical indices, as in
 \begin{lemma}[Blocking commutes with the MPO product]
     \label{thm:mpdo_blocking_product}
     \lean{MPOTensor.blockOp_mulTensor}
-    \lean{MPOTensor.blockTensor_mulTensor}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpdo_operator_product}
     For every integer $L\geq0$ and two MPO tensors $M,N$ with the same
@@ -109,7 +103,6 @@ physical indices, as in
 \begin{lemma}[Blocked word evaluation of an MPO tensor]
     \label{thm:mpo_eval_word_block}
     \lean{MPOTensor.evalWord_blockOp_ofFn}
-    \lean{MPOTensor.evalWord_blockTensor_ofFn}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpo_eval_word}
     Let $L\geq0$, and let $\sigma=(\sigma_0,\ldots,\sigma_{m-1})$ and
@@ -146,8 +139,6 @@ physical indices, as in
     \label{thm:mpdo_closed_chain_physical_blocking}
     \lean{MPOTensor.mpo_blockOp}
     \lean{MPOTensor.IsMPDO.blockOp}
-    \lean{MPOTensor.mpo_blockTensor_eq_reindex}
-    \lean{MPOTensor.IsMPDO.blockTensor}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpo_family,def:mpdo}
     Let $L\in\N$, and let
@@ -193,7 +184,6 @@ physical indices, as in
 \begin{lemma}[Closed MPO entries with residual sites]
     \label{lem:mpdo_physical_blocking_residuals}
     \lean{MPOTensor.mpo_apply_prefix_blockOp_suffix}
-    \lean{MPOTensor.mpo_apply_prefix_blockTensor_suffix}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpo_family,def:mpo_eval_word}
     Let a chain consist of a prefix of $p$ sites, $m$ complete blocks of
@@ -236,7 +226,8 @@ physical indices, as in
 
 \begin{definition}[Two-site blocking of an MPO tensor]
     \label{def:mpdo_two_site_blocking}
-    \lean{MPOTensor.blockTwo}
+    \lean{MPTensor.blockOp_two_apply}
+    \lean{MPTensor.blockOp_two_finTwoArrowEquiv_symm}
     \leanok
     For an MPO tensor $K$, its two-site blocking $K^{[2]}$ has physical
     indices $(i_0,i_1)$ and $(j_0,j_1)$ and matrices
@@ -249,11 +240,10 @@ physical indices, as in
     \cite[Theorem~4.9, lines~851--856]{Cirac2016MPDO_arXiv}.
 \end{definition}
 
-\begin{lemma}[Concrete two-site blocking as length-two blocking]
+\begin{lemma}[Two-site blocking as length-two word evaluation]
     \label{thm:mpdo_block_two_as_positive_blocking}
-    \lean{MPOTensor.blockTwo_eq_blockTensor_reindex}
-    \lean{MPOTensor.mpo_blockTwo_eq_reindex_blockTensor}
-    \lean{MPOTensor.IsMPDO.blockTwo}
+    \lean{MPOTensor.blockOp_apply_eq_evalWord}
+    \lean{MPOTensor.blockOpTwoPairEquiv}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpdo_two_site_blocking,def:mpdo}
     Let $\varphi:\{0,\ldots,d^2-1\}\to

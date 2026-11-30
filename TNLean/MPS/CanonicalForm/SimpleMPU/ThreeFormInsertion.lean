@@ -262,51 +262,6 @@ theorem IsMPU.blockOp_sq_isMPUSimple_of_normalizedDiagonal_eq_vecMulVec
     IsMPUSimple (U.blockOp (D * D)) :=
   ⟨Φ, ρ, hU.blockOp_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec ρ Φ hpair hE⟩
 
-/-- A first-block MPU whose normalized double-layer diagonal is a normalized
-rank-one projector becomes MPU-simple after the corrected second blocking of
-exact length \(D^2\).
-
-Source: arXiv:1703.09188, Proposition III.3(ii), lines 405--427.
-
-**Local fix (nil-matrix length):** the second blocking uses \(D^2\), replacing the
-unsupported strict intermediate bound; see <https://sirui-lu.com/QICLean/paper-gaps/mpu_nil_matrix_bound.pdf>. -/
-theorem IsMPU.blockTensor_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec
-    {d : ℕ} [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U)
-    (ρ Φ : Fin (D * D) → ℂ) (hpair : Φ ⬝ᵥ ρ = 1)
-    (hE : normalizedDiagonal (doubleLayerTensor U) = Matrix.vecMulVec ρ Φ) :
-    (∀ i j,
-      Φ ⬝ᵥ (doubleLayerTensor (MPOTensor.blockTensor U (D * D)) (i, j) *ᵥ ρ) =
-        if i = j then 1 else 0) ∧
-    (∀ i j k l,
-      doubleLayerTensor (MPOTensor.blockTensor U (D * D)) (i, j) *
-          doubleLayerTensor (MPOTensor.blockTensor U (D * D)) (k, l) =
-        doubleLayerTensor (MPOTensor.blockTensor U (D * D)) (i, j) *
-          Matrix.vecMulVec ρ Φ *
-            doubleLayerTensor (MPOTensor.blockTensor U (D * D)) (k, l)) := by
-  obtain ⟨h₁, h₂⟩ := hU.blockOp_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec
-    ρ Φ hpair hE
-  refine ⟨fun i j ↦ ?_, fun i j k l ↦ ?_⟩
-  · rw [MPOTensor.blockTensor, doubleLayerTensor_reindexPhysical,
-      h₁ (Kraus.decodeBlockEquiv d (D * D) i) (Kraus.decodeBlockEquiv d (D * D) j)]
-    simp only [(Kraus.decodeBlockEquiv d (D * D)).injective.eq_iff]
-  · simp only [MPOTensor.blockTensor, doubleLayerTensor_reindexPhysical]
-    exact h₂ _ _ _ _
-
-/-- A first-block MPU with supplied normalized rank-one fixed witnesses becomes
-MPU-simple after the corrected second blocking of exact length \(D^2\).
-
-Source: arXiv:1703.09188, Proposition III.3(ii), lines 405--427.
-
-**Local fix (nil-matrix length):** the second blocking uses \(D^2\), replacing the
-unsupported strict intermediate bound; see <https://sirui-lu.com/QICLean/paper-gaps/mpu_nil_matrix_bound.pdf>. -/
-theorem IsMPU.blockTensor_sq_isMPUSimple_of_normalizedDiagonal_eq_vecMulVec
-    {d : ℕ} [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U)
-    (ρ Φ : Fin (D * D) → ℂ) (hpair : Φ ⬝ᵥ ρ = 1)
-    (hE : normalizedDiagonal (doubleLayerTensor U) = Matrix.vecMulVec ρ Φ) :
-    IsMPUSimple (MPOTensor.blockTensor U (D * D)) :=
-  ⟨Φ, ρ,
-    hU.blockTensor_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec ρ Φ hpair hE⟩
-
 end ThreeFormInsertion
 
 end MPOTensor
