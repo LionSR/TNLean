@@ -180,10 +180,8 @@ The channel gauges and their reciprocals are golden integers. Applying
 these factors to the exact maps, and then applying the ring homomorphism
 $\mathbb{Z}[\sigma]\to\mathbb{C}$ entrywise, defines the gauged fusion
 and action analysis and synthesis maps.
-\lean{FibonacciCompression.Boundary.actionGauge,
-    FibonacciCompression.Boundary.actionGaugeInv,
-    FibonacciCompression.Boundary.fusionGauge,
-    FibonacciCompression.Boundary.fusionGaugeInv,
+\lean{FibonacciCompression.Boundary.channelGauge,
+    FibonacciCompression.Boundary.channelGaugeInv,
     FibonacciCompression.Boundary.fusionAnalysisGolden,
     FibonacciCompression.Boundary.fusionAnalysis,
     FibonacciCompression.Boundary.fusionSynthesisGolden,
@@ -210,7 +208,7 @@ and action analysis and synthesis maps.
         FibonacciCompression.Boundary.actionLMatrix_eq_fusionFMatrix}
     \leanok
     \uses{lem:mpo_symmetry_fibonacci_exact_trees,
-        lem:mpo_symmetry_fibonacci_l_symbol}
+        def:glm_boundary_action_l_matrix, def:asymex_fib_fsymbols}
     For the two normal blocks and exact maps of
     Lemma~\ref{lem:mpo_symmetry_fibonacci_exact_trees}, multiply both fusion
     and action analysis in the $(\tau,\tau,1)$ and $(\tau,\tau,\tau)$

@@ -25,52 +25,36 @@ open scoped Matrix BigOperators Kronecker
 open MPSTensor MPOTensor GoldenInt
 namespace FibonacciCompression.Boundary
 
-/-- The analysis gauge on the three action labels. Source: GLM23, lines 595--605. -/
-def actionGauge (a x y : Fin 2) : GoldenInt :=
-  if (a, x, y) = (1, 1, 0) then sigma
-  else if (a, x, y) = (1, 1, 1) then -(sigma + sigma ^ 3) else 1
-
-/-- The reciprocal action gauge, written as a golden integer. -/
-def actionGaugeInv (a x y : Fin 2) : GoldenInt :=
-  if (a, x, y) = (1, 1, 0) then sigma + sigma ^ 3
-  else if (a, x, y) = (1, 1, 1) then -sigma else 1
-
-/-- The fusion analysis gauge. Source: GLM23, lines 595--605. -/
-def fusionGauge (a b c : Fin 2) : GoldenInt :=
+/-- The shared analysis gauge on both fusion and action label triples.
+Source: GLM23, lines 595--605. -/
+def channelGauge (a b c : Fin 2) : GoldenInt :=
   if (a, b, c) = (1, 1, 0) then sigma
   else if (a, b, c) = (1, 1, 1) then -(sigma + sigma ^ 3) else 1
 
-/-- The reciprocal fusion gauge, written as a golden integer. -/
-def fusionGaugeInv (a b c : Fin 2) : GoldenInt :=
+/-- The reciprocal channel gauge, written as a golden integer. -/
+def channelGaugeInv (a b c : Fin 2) : GoldenInt :=
   if (a, b, c) = (1, 1, 0) then sigma + sigma ^ 3
   else if (a, b, c) = (1, 1, 1) then -sigma else 1
 
-/-- Each displayed gauge is a unit; synthesis uses the inverse scale. -/
+/-- The displayed channel gauge is a unit; synthesis uses the inverse scale. -/
 theorem gauge_mul_inv : ∀ a b c : Fin 2,
-    actionGauge a b c * actionGaugeInv a b c = 1 ∧
-      fusionGauge a b c * fusionGaugeInv a b c = 1 := by
+    channelGauge a b c * channelGaugeInv a b c = 1 := by
   decide +kernel
 
-/-- The complex action and fusion scales are nonzero, so these are valid
-channel gauges. Source: GLM23, lines 595--605. -/
+/-- The complex channel scale is nonzero, so these are valid channel gauges.
+Source: GLM23, lines 595--605. -/
 theorem gauge_ne_zero (a b c : Fin 2) :
-    goldenToComplex (actionGauge a b c) ≠ 0 ∧
-      goldenToComplex (fusionGauge a b c) ≠ 0 := by
-  constructor
-  · intro h
-    have he := congrArg goldenToComplex (gauge_mul_inv a b c).1
-    rw [map_mul, map_one, h, zero_mul] at he
-    exact zero_ne_one he
-  · intro h
-    have he := congrArg goldenToComplex (gauge_mul_inv a b c).2
-    rw [map_mul, map_one, h, zero_mul] at he
-    exact zero_ne_one he
+    goldenToComplex (channelGauge a b c) ≠ 0 := by
+  intro h
+  have he := congrArg goldenToComplex (gauge_mul_inv a b c)
+  rw [map_mul, map_one, h, zero_mul] at he
+  exact zero_ne_one he
 
 /-- The fusion analysis after the explicit scalar gauge. -/
 def fusionAnalysisGolden (a b c : Fin 2)
     (_μ : Fin (fibMult a b c)) :
     Matrix (Fin (fibBlockDim c)) (Fin (fibBlockDim a * fibBlockDim b)) GoldenInt :=
-  fusionGauge a b c • fibFusionAnalysisGolden a b c
+  channelGauge a b c • fibFusionAnalysisGolden a b c
 
 /-- The complex fusion analysis maps. -/
 noncomputable def fusionAnalysis (a b c : Fin 2)
@@ -82,7 +66,7 @@ noncomputable def fusionAnalysis (a b c : Fin 2)
 def fusionSynthesisGolden (a b c : Fin 2)
     (_μ : Fin (fibMult a b c)) :
     Matrix (Fin (fibBlockDim a * fibBlockDim b)) (Fin (fibBlockDim c)) GoldenInt :=
-  fusionGaugeInv a b c • fibFusionSynthesisGolden a b c
+  channelGaugeInv a b c • fibFusionSynthesisGolden a b c
 
 /-- The complex fusion synthesis maps. -/
 noncomputable def fusionSynthesis (a b c : Fin 2)
@@ -94,7 +78,7 @@ noncomputable def fusionSynthesis (a b c : Fin 2)
 def actionAnalysisGolden (a x y : Fin 2)
     (_μ : Fin (fibMult a x y)) :
     Matrix (Fin (fibNimDim y)) (Fin (fibBlockDim a * fibNimDim x)) GoldenInt :=
-  actionGauge a x y • fibActAnalysisGolden a x y
+  channelGauge a x y • fibActAnalysisGolden a x y
 
 /-- The complex action analysis maps. -/
 noncomputable def actionAnalysis (a x y : Fin 2)
@@ -106,7 +90,7 @@ noncomputable def actionAnalysis (a x y : Fin 2)
 def actionSynthesisGolden (a x y : Fin 2)
     (_μ : Fin (fibMult a x y)) :
     Matrix (Fin (fibBlockDim a * fibNimDim x)) (Fin (fibNimDim y)) GoldenInt :=
-  actionGaugeInv a x y • fibActSynthesisGolden a x y
+  channelGaugeInv a x y • fibActSynthesisGolden a x y
 
 /-- The complex action synthesis maps. -/
 noncomputable def actionSynthesis (a x y : Fin 2)
