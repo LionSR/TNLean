@@ -14,6 +14,7 @@ import TNLean.MPS.Preparation.BlockSum.CanonicalFixedPoint
 import TNLean.MPS.Preparation.BlockSum.CanonicalOneCopyState
 import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
 import TNLean.MPS.Preparation.BlockSum.GHZSectorParent
+import TNLean.MPS.Preparation.BlockSum.LimitingPositivePartGHZ
 import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
 import TNLean.MPS.Preparation.BlockSum.NonNormalFixedPoint
 import TNLean.MPS.Preparation.BlockSum.OneCopyPairState

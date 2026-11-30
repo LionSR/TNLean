@@ -154,14 +154,75 @@ every three-cocycle $\omega$, and every compatible $L$-symbol $L$:
 
 \paragraph{Block distinctness and physical stabilizer.}
 Neither~(\ref{eq:glm23_printed_mps}) nor~(\ref{eq:glm23_corrected_mps})
-guarantees that distinct coset labels give distinct periodic states: for
-$G=\mathbb{Z}_2$, $H=\{e\}$, $\omega=1$, and $L=1$, the weights do not
-depend on $x$, so both cosets in $G/H$ yield the same tensor (each letter
-$(k,l)$ is $E_{k,l}$) and the same periodic state, whose physical stabilizer
-is all of $G$ rather than $H$. The formal subgroup specialization therefore
-proves $O_h\ket{\psi_{eH}}=\ket{\psi_{eH}}$ for every $h\in H$ (the
-stabilizer of the block label $eH\in G/H$) without claiming physical block
-distinctness or that the physical stabilizer equals $H$.
+automatically separates distinct block labels for an arbitrary compatible
+$L$-symbol: for any $x,y\in X$, the group-bond blocks $A_x$ and $A_y$ produce
+identical periodic states for all $N\ge 1$ if and only if they are
+gauge-equivalent, which holds if and only if there exists
+$d\colon G\to\C^\times$ such that
+\begin{align}
+    L^{k^{-1}\cdot y}_{l,\,l^{-1}k}
+        &=\frac{d(l)}{d(k)}\,L^{k^{-1}\cdot x}_{l,\,l^{-1}k}
+    \label{eq:glm23_block_equality_iff}
+\end{align}
+for all $k,l\in G$; similarly, their periodic states are nonzero scalar
+multiples at every length $N\ge 1$ if and only if $A_x$ and $A_y$ are
+gauge-phase equivalent, which holds if and only if there exist $z\in\C^\times$
+and $d\colon G\to\C^\times$ such that
+\begin{align}
+    L^{k^{-1}\cdot y}_{l,\,l^{-1}k}
+        &=z\,\frac{d(l)}{d(k)}\,L^{k^{-1}\cdot x}_{l,\,l^{-1}k}
+    \label{eq:glm23_block_projective_iff}
+\end{align}
+for all $k,l\in G$. In particular, whenever $L$ is independent of the block
+label (for example $\omega=1$ and $L=1$), all blocks $A_x$ coincide as
+tensors, so every $g\in G$ leaves every periodic state invariant and the
+physical stabilizer is all of $G$ rather than $H$.
+
+Every compatible $L$-symbol gauge class on $X=G/H$ nevertheless contains an
+explicit representative whose blocks are pairwise physically distinct at every
+length $N\ge 1$ and whose identity-coset physical stabilizer equals $H$.
+Given any compatible $L$ on $G/H$, define the action-tensor gauge
+$\gamma\colon G\times(G/H)\to\C^\times$ by
+\begin{align}
+    \gamma(g,z)
+        &=L^z_{e,e}\cdot\begin{cases}
+            2 & \text{if } z=eH,\\
+            1 & \text{if } z\neq eH,
+        \end{cases}
+    \label{eq:glm23_separating_gauge}
+\end{align}
+and set $L'=(1,\gamma)\mathbin{\triangleright}L$, which remains compatible with
+the same three-cocycle $\omega$ and lies in the same $L$-symbol gauge class
+$[L]$. Because compatibility gives $L^a_{k,e}=L^a_{e,e}/\omega(k,e,e)$, the
+gauged symbol satisfies $(L')^a_{k,e}=(2\,\omega(k,e,e))^{-1}$ when $a=eH$ and
+$(L')^a_{k,e}=\omega(k,e,e)^{-1}$ when $a\neq eH$. Evaluating the periodic
+state of $A'_x$ on the constant half-site configuration $b_i=k$ therefore
+yields $(2\,\omega(k,e,e))^N$ if $k^{-1}\cdot x=eH$ and $\omega(k,e,e)^N$
+otherwise. For distinct cosets $x=k_xH\neq k_yH=y$, comparing the constant
+configurations at $k_x$ and $k_y$ rules out any scalar relation
+$\ket{\psi_{A'_y}}=c\ket{\psi_{A'_x}}$ at every $N\ge 1$ (since it forces
+$c=2^N$ and $c\,2^N=1$, contradicting $4^N\neq 1$). Consequently, for every
+$N\ge 1$ and $g\in G$, the operator $O_g$ fixes $\ket{\psi_{A'_{eH}}}$
+(exactly or up to any scalar) if and only if $g\in H$. Combining this gauge
+with stabilizer reconstruction yields, for every subgroup $H\le G$
+trivializing $\omega$, an injective $|G/H|$-block family with pairwise
+non-proportional periodic states at every $N\ge 1$, exact and projective
+physical stabilizer $H$, and $L$-symbol $(L')^{-1}$.\footnote{Formal
+declarations:
+\leanid{MPOTensor.GroupCocycle.sameMPV₂Pos\_cosetMPSTensor\_iff},
+\leanid{MPOTensor.GroupCocycle.gaugeEquiv\_cosetMPSTensor\_iff},
+\leanid{MPOTensor.GroupCocycle.forall\_exists\_smul\_mpv\_cosetMPSTensor\_iff},
+\leanid{MPOTensor.GroupCocycle.gaugePhaseEquiv\_cosetMPSTensor\_iff},
+\leanid{MPOTensor.GroupCocycle.cosetMPSTensor\_eq\_of\_lSymbol\_const},
+\leanid{MPOTensor.GroupCocycle.separatingGauge},
+\leanid{MPOTensor.GroupCocycle.separatingLSymbol},
+\leanid{MPOTensor.GroupCocycle.not\_exists\_smul\_mpv\_cosetMPSTensor\_separatingLSymbol},
+\leanid{MPOTensor.GroupCocycle.mem\_subgroup\_iff\_carriesMPV\_separatingLSymbol},
+\leanid{MPOTensor.GroupCocycle.mem\_subgroup\_iff\_exists\_smul\_mpo\_mulVec\_separatingLSymbol},
+and
+\leanid{MPOTensor.GroupCocycle.exists\_distinct\_cosetMPS\_of\_isTrivialGaugeClass\_comap}
+in
+\doclink{TNLean/MPS/MPU/Representation/GroupCocycleMPO/ArbitraryBoundaryCosetDistinctness}.}
 
 \paragraph{Relation to the printed tensor.}
 For normalized $\omega$ and every $N>0$, the printed and corrected states
@@ -196,14 +257,20 @@ and
 in
 \doclink{TNLean/MPS/MPU/Representation/GroupCocycleMPO/ArbitraryBoundaryCosetMPS}.}
 
-\textbf{Verdict: resolved local fix for the bond dimension.}
+\textbf{Verdict: resolved local fix for the bond dimension and gauge
+realization of distinct coset blocks.}
 The printed bond-$|G/H|$ tensor is valid verbatim for $H=\{e\}$ and
 projects under $O_e$ to the corrected bond-$|G|$ state for every subgroup
 $H\le G$; the group-bond tensor~(\ref{eq:glm23_corrected_mps}) repairs
 Eq.~(\ref{eq:glm23_printed_mposym}) and covariance on the physical subspace
-for all subgroups $H\le G$, while distinctness of physical coset states
-(and exact equality of the physical stabilizer with $H$) is not asserted
-when $L$ does not separate the block labels.
+for all subgroups $H\le G$. Exact and projective block equivalence are
+characterized by~(\ref{eq:glm23_block_equality_iff})
+and~(\ref{eq:glm23_block_projective_iff}); while a block-independent
+$L$-symbol collapses all blocks to a single state stabilized by all of $G$,
+the explicit action-tensor gauge~(\ref{eq:glm23_separating_gauge}) in every
+compatible class $[L]$ on $G/H$ yields pairwise non-proportional periodic
+states at every $N\ge 1$ and exact (as well as projective) physical
+stabilizer $H$ at the identity coset.
 
 \bibliographystyle{alpha}
 \bibliography{references}

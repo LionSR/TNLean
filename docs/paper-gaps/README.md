@@ -989,7 +989,11 @@ For the group matrix product operators of arXiv:2203.12563:
   block the group bond space $\mathbb{C}[G]$ with the same $L$-symbol weights
   repairs every identity for all $H\le G$, equals $O_e\ket{\psi_x^{\mathrm{pr}}}$
   for normalized $\omega$, and is gauge-equivalent to the printed tensor when
-  $H=\{e\}$.
+  $H=\{e\}$. It also records the exact diagonal-gauge characterization of
+  physical and projective equality of coset blocks (`ArbitraryBoundaryCosetDistinctness.lean`)
+  and the explicit action-tensor gauge in every compatible class $[L]$ on $G/H$
+  making distinct cosets non-proportional at every $N\ge 1$ with exact
+  (and projective) physical stabilizer $H$.
 - `glm23_klein_printed_anomaly_scope.tex` records that the printed sentence
   on the one-qubit $\mathbb Z_2\times\mathbb Z_2$ symmetry, "the only
   non-trivial 3-cocycle element is $\omega(ab,ab,ab)=-1$", is read through the
@@ -1045,16 +1049,20 @@ For the log-depth preparation of matrix product states in arXiv:2307.01696:
   is stated for block lengths `q ≥ 1`, that the empty block `q = 0` is injective
   only for `D ≤ 1`, holds trivially at `D = 1` and fails at `D = 0`; since the
   source blocks at least one site, `q ≥ 1` is adopted as the convention.
-- `mswc24_ghz_form_local_orthogonality.tex` records that the GHZ form of the
-  fixed-point state of a basis of normal tensors, eq. (19), is stated for an
-  arbitrary family of pairs, that the identity `|Ω'⟩ = W^{⊗M}|χ_M⟩` needs no
-  hypothesis, that the isometry of `W` and the normalization of `|Ω'⟩` take the
-  local orthogonality `⟨ω_j|ω_{j'}⟩ = δ_{jj'}` asserted after eq. (S7) as a
-  hypothesis, and that disjoint supports give its off-diagonal half. The
-  hypothesis is discharged for fixed-point pairs placed on one copy of each block
-  of a canonical form, where orthogonality follows from the placement alone; the
-  link to the source's pairs, the fixed points of the positive parts of the
-  blocked tensor, stays open.
+- `mswc24_ghz_form_local_orthogonality.tex` (scope restriction, resolved)
+  records that the GHZ form of the fixed-point state of a basis of normal
+  tensors, eq. (19), is stated for an arbitrary family of pairs, that the
+  identity `|Ω'⟩ = W^{⊗M}|χ_M⟩` needs no hypothesis, that the isometry of `W`
+  and the normalization of `|Ω'⟩` take the local orthogonality
+  `⟨ω_j|ω_{j'}⟩ = δ_{jj'}` asserted after eq. (S7) as a hypothesis, and that
+  disjoint supports give its off-diagonal half. Local orthogonality is proved
+  for canonical fixed-point pairs placed on disjoint block supports, the
+  finite-`q` block-diagonal positive part is refuted for overlapping blocks,
+  and the corrected limiting identification is now formalized in
+  `LimitingPositivePartGHZ.lean`: reading the limiting positive part
+  `blockSumPosLimit` as a tensor on `M ≥ 1` sites reproduces the embedded
+  canonical pair sum `∑_j ⊗_k |ω_j⟩_{R_k L_{k+1}}` and its normalized
+  `b^{-1/2}` GHZ form `W^{⊗M}|χ_M⟩`.
 - `mswc24_multiplicity_fixed_point.tex` records that when a block of the
   canonical form has multiplicity `m_j ≥ 2`, the block form of the positive part
   in eq. (S5) fails and the state `V^{⊗M} ∑ⱼ βⱼ |Ω_j⟩` of eq. (S7) does not

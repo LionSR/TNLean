@@ -243,3 +243,137 @@
     \end{align*}
     and the positive factor cancels in the normalized overlap.
 \end{proof}
+
+\begin{definition}[Limiting positive-part tensor]
+    \label{def:ldp_limiting_pos_tensor}
+    \lean{MPSTensor.limitingPosTensor,
+        MPSTensor.limitingPosTensor_apply,
+        MPSTensor.limitingPosTensor_apply_embed,
+        MPSTensor.exists_coords_of_limitingPosTensor_apply_ne_zero}
+    \leanok
+    \uses{lem:ldp_overlapping_positive_part,def:ldp_embedded_sectors}
+    Let $\iota_j\colon\{0,\dots,D_j-1\}\to\{0,\dots,D-1\}$ be coordinate maps with
+    isometries $E_j\colon\C^{D_j}\to\C^D$ and pair embeddings
+    $K_j=E_j\otimes E_j$, and let $\sigma_j$ be $D_j\times D_j$ complex matrices
+    for $j=0,\dots,b-1$. Reading the limiting positive part
+    $P_\infty=\sum_j K_j\bigl(\sqrt{\sigma_j}^{\,\mathsf T}\otimes\Id\bigr)K_j^\dagger$
+    of Lemma~\ref{lem:ldp_overlapping_positive_part} as a matrix product tensor
+    with physical space $\C^D\otimes\C^D$ and virtual space $\C^D$ gives the
+    \emph{limiting positive-part tensor} whose letter at $(p_L,p_R)$ has $(l,r)$ entry
+    \begin{align}
+        \bigl(P_\infty\bigr)^{(p_L,p_R)}_{lr}
+         & =\sum_j\bigl(E_j\sqrt{\sigma_j}\,E_j^\dagger\bigr)_{l,p_L}\,
+        \bigl(E_jE_j^\dagger\bigr)_{p_R,r}.
+        \label{eq:ldp_limiting_pos_letter}
+    \end{align}
+    Whenever $(P_\infty)^{(p_L,p_R)}_{lr}\neq0$, all four indices lie inside a
+    single block $j$, with $r=p_R=\iota_j(c)$ for some $c$. When every $\iota_j$
+    is injective and distinct $\iota_j$ have disjoint ranges,
+    $(P_\infty)^{(\iota_j(a),\iota_j(c))}_{\iota_j(u),\iota_j(v)}
+        =\delta_{vc}(\sqrt{\sigma_j})_{ua}$.
+\end{definition}
+
+\begin{lemma}[Periodic vector and GHZ form of the limiting positive part]
+    \label{lem:ldp_limiting_pos_ghz}
+    \lean{MPSTensor.mpv_ofPhysicalMatrixLM_blockSumPosLimit,
+        MPSTensor.mpv_limitingPosTensor,
+        MPSTensor.mpv_limitingPosTensor_bondRegrouping_symm,
+        MPSTensor.mpv_limitingPosTensor_eq_piKronecker_mulVec_ghzState,
+        MPSTensor.inner_embedPair_fixedPointPair,
+        MPSTensor.isIsometry_pairIsometry_embedPair_fixedPointPair,
+        MPSTensor.limitingPosTensor_norm_sq,
+        MPSTensor.normalized_mpv_limitingPosTensor,
+        MPSTensor.normalized_mpv_limitingPosTensor_norm_sq,
+        MPSTensor.normalized_mpv_limitingPosTensor_eq_piKronecker_mulVec_ghzState}
+    \leanok
+    \uses{def:ldp_limiting_pos_tensor,def:ldp_pair_family_fixed_point,def:ldp_sector_fixed_point_state,def:prep_pair_product_state}
+    Assume every $\iota_j$ is injective and distinct $\iota_j$ have disjoint
+    ranges, and let $\ket{\omega_j}=(E_j\otimes E_j)\operatorname{vec}(\sqrt{\sigma_j})$
+    be the embedded fixed-point pair of block $j$, with $W\colon\ket{j}\mapsto\ket{\omega_j}$.
+    For every ring size $M\geq1$:
+    \begin{enumerate}
+        \item The unnormalized periodic vector of $P_\infty$ on $M$ sites, both in
+              physical-pair coordinates $c_k=(l_k,r_k)$ and in the flattened
+              physical space of dimension $D^2$, equals
+              \begin{align}
+                  \sum_{j=0}^{b-1}\bigotimes_{k=0}^{M-1}\ket{\omega_j}_{R_kL_{k+1}}.
+                  \label{eq:ldp_limiting_pos_mpv}
+              \end{align}
+              In cyclic bond coordinates $p_k=(r_k,l_{k+1})$, its component is
+              $\sum_j\prod_k\omega_j(p_k)=\bigl(W^{\otimes M}\sum_j\ket{j}^{\otimes M}\bigr)_p$.
+        \item If every $\sigma_j\geq0$ satisfies $\operatorname{tr}\sigma_j=1$,
+              then $\braket{\omega_j}{\omega_{j'}}=\delta_{jj'}$, $W$ is an isometry,
+              and the unnormalized periodic vector~(\ref{eq:ldp_limiting_pos_mpv}) has
+              squared norm $b$.
+        \item For $b\geq1$ and $\sigma_j\geq0$ with $\operatorname{tr}\sigma_j=1$,
+              multiplying the periodic vector of $P_\infty$ by $b^{-1/2}$ yields a unit
+              vector equal in bond coordinates to $W^{\otimes M}\ket{\chi_M(b^{-1/2})}$,
+              where $\ket{\chi_M(b^{-1/2})}=b^{-1/2}\sum_j\ket{j}^{\otimes M}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:ldp_embedded_sector_words,thm:prep_mpv_fixed_point_tensor,thm:ldp_local_orthogonality,thm:ldp_ghz_form}
+    Rewriting~(\ref{eq:ldp_limiting_pos_letter}) as
+    $(P_\infty)^{(l,r)}=\sum_j E_j B_j^{(l,r)}E_j^\dagger$ with
+    $B_j^{(l,r)}=\sqrt{\sigma_j}\,E_j^\dagger\ket{l}\bra{r}E_j$ exhibits $P_\infty$ as
+    the unit-weight direct sum of the tensors $B_j$ along $\iota_j$. By
+    Lemma~\ref{thm:ldp_embedded_sector_words}, its periodic vector on $M\geq1$ sites
+    is $\sum_j\ket{\phi_M(B_j)}$. On configurations whose legs all lie in the range
+    of $\iota_j$, each $B_j^{(\iota_j(a),\iota_j(c))}=\sqrt{\sigma_j}\ket{a}\bra{c}$
+    coincides with the single-block fixed-point tensor, so
+    Lemma~\ref{thm:prep_mpv_fixed_point_tensor} and
+    Lemma~\ref{thm:ldp_local_orthogonality} identify $\ket{\phi_M(B_j)}$ with
+    $\bigotimes_k\ket{\omega_j}_{R_kL_{k+1}}$; whenever some leg falls outside the
+    range of $\iota_j$, both sides vanish. Regrouping bonds and applying
+    Lemma~\ref{thm:ldp_ghz_form} gives the unnormalized GHZ identity. Disjoint ranges
+    and $\operatorname{tr}\sigma_j=1$ yield $\braket{\omega_j}{\omega_{j'}}=\delta_{jj'}$
+    by Lemma~\ref{thm:ldp_local_orthogonality}, whence $W$ is an isometry, the
+    unnormalized state has squared norm $\sum_{j=0}^{b-1}1=b$, and scaling by
+    $b^{-1/2}$ gives a unit-norm state equal in bond coordinates to
+    $W^{\otimes M}\ket{\chi_M(b^{-1/2})}$.
+\end{proof}
+
+\begin{lemma}[Limiting positive-part GHZ form for unit-weight canonical blocks]
+    \label{lem:ldp_limiting_pos_canonical_ghz}
+    \lean{MPSTensor.exists_norm_polarPos_block_blockSum_ghz,
+        MPSTensor.SectorDecomposition.toTensor_eq_blockSum_one,
+        MPSTensor.IsLeftCanonicalBNTPresentation.exists_norm_polarPos_block_toTensor_ghz}
+    \leanok
+    \uses{lem:ldp_limiting_pos_ghz,lem:ldp_overlapping_positive_part,def:ldp_canonical_block_fixed_points,thm:ldp_canonical_copy_coordinates}
+    Let $A^i=\bigoplus_{j=0}^{b-1}A_j^i$ with $b\geq1$ be a unit-weight,
+    multiplicity-one direct sum of normal left-canonical blocks $A_j$ placed on
+    disjoint bond coordinates $\iota_j$, with positive definite trace-one fixed
+    points $\sigma_j$. Let $\lvert\lambda_2\rvert<1$ bound the moduli of all
+    eigenvalues other than one of every $\E_{A_j}$ and of all eigenvalues of every
+    mixed transfer map $\E_{jj'}$ ($j\neq j'$), with correlation length $\xi$, and
+    let $0<\gamma<1$. Then there is $K\geq0$ such that the positive polar factor
+    $P_q$ of the $q$-site blocked tensor satisfies
+    $\lVert P_q-P_\infty\rVert\leq Ke^{-\gamma q/\xi}$ for all $q\geq1$, the map
+    $W\colon\ket{j}\mapsto\ket{\omega_j}$ is an isometry, and on every ring of
+    $M\geq1$ sites the limiting tensor $P_\infty$ generates
+    (\ref{eq:ldp_limiting_pos_mpv}), whose $b^{-1/2}$ normalization is a unit
+    vector equal in bond coordinates to $W^{\otimes M}\ket{\chi_M(b^{-1/2})}$.
+
+    In particular, for a left-canonical basis-of-normal-tensors presentation with
+    $m_j=1$ and $\mu_{j,0}=1$, the assembled tensor coincides with the unit-weight
+    direct sum of its basis blocks on its canonical copy coordinates, and there
+    exists $0<t<1$ such that the convergence bound, isometry of $W$, periodic-vector
+    identification, and normalized $b^{-1/2}$ GHZ form hold using the canonical
+    stationary matrices $\sigma_j$ of Definition~\ref{def:ldp_canonical_block_fixed_points}
+    with no supplied fixed-point or mixed-transfer hypotheses
+    \cite{gap:mswc24_ghz_form_local_orthogonality}.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:ldp_overlapping_positive_part,lem:ldp_limiting_pos_ghz,thm:ldp_canonical_copy_coordinates,thm:ldp_inequivalent_mixed_gap,lem:ldp_common_mixed_gap}
+    The direct-sum statement combines Lemma~\ref{lem:ldp_overlapping_positive_part}
+    with Lemma~\ref{lem:ldp_limiting_pos_ghz}. For a left-canonical canonical
+    presentation with $m_j=1$ and $\mu_{j,0}=1$,
+    Lemma~\ref{thm:ldp_canonical_copy_coordinates} reduces the assembled tensor to the
+    unit-weight direct sum on its unique copy coordinates. Pairwise inequivalence of
+    the normal basis blocks implies every mixed eigenvalue has modulus below one by
+    Lemma~\ref{thm:ldp_inequivalent_mixed_gap}, so
+    Lemma~\ref{lem:ldp_common_mixed_gap} supplies a common strict bound $0<t<1$, and
+    the direct-sum statement applies to the canonical fixed points $\sigma_j$.
+\end{proof}

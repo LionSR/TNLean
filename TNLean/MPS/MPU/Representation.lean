@@ -14,6 +14,7 @@ import TNLean.MPS.MPU.Representation.DaggerFusionScalars
 import TNLean.MPS.MPU.Representation.DaggerInverseGauge
 import TNLean.MPS.MPU.Representation.GroupCocycleMPO
 import TNLean.MPS.MPU.Representation.GroupCocycleMPO.ArbitraryBoundary
+import TNLean.MPS.MPU.Representation.GroupCocycleMPO.ArbitraryBoundaryCosetDistinctness
 import TNLean.MPS.MPU.Representation.GroupCocycleMPO.ArbitraryBoundaryCosetMPS
 import TNLean.MPS.MPU.Representation.GroupCocycleMPO.FusionTensors
 import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances

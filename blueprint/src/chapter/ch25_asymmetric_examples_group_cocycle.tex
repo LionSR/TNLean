@@ -622,6 +622,162 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
     four properties, with $h\cdot eH=eH$ for every $h\in H$.
 \end{proof}
 
+\begin{lemma}[Physical equality, projective equivalence, and block-constant collapse]
+    \label{lem:asymex_group_cocycle_coset_block_equivalence}
+    \lean{MPOTensor.GroupCocycle.sameMPV₂Pos_cosetMPSTensor_iff,
+        MPOTensor.GroupCocycle.gaugeEquiv_cosetMPSTensor_iff,
+        MPOTensor.GroupCocycle.sameMPV₂Pos_cosetMPSTensor_iff_gaugeEquiv,
+        MPOTensor.GroupCocycle.forall_exists_smul_mpv_cosetMPSTensor_iff,
+        MPOTensor.GroupCocycle.gaugePhaseEquiv_cosetMPSTensor_iff,
+        MPOTensor.GroupCocycle.cosetMPSTensor_eq_of_lSymbol_const,
+        MPOTensor.GroupCocycle.sameMPV₂Pos_cosetMPSTensor_of_lSymbol_const,
+        MPOTensor.GroupCocycle.carriesMPV_boundaryTensor_cosetMPSTensor_self_of_lSymbol_const}
+    \leanok
+    \uses{def:asymex_group_cocycle_coset_mps,lem:asymex_group_cocycle_coset_mps_symmetry,def:same_mpv2_pos,def:gauge_equiv,def:gauge_phase_equiv}
+    Let $X$ be a left $G$-set, let $L$ be an $L$-symbol on $X$, and let
+    $x,y\in X$.
+    \begin{enumerate}
+        \item The blocks $A_x$ and $A_y$ generate identical periodic states
+              at all positive lengths if and only if they are
+              gauge-equivalent, if and only if there exists
+              $d\colon G\to\C^\times$ such that, for all $k,l\in G$,
+              \begin{align}
+                  L^{k^{-1}\cdot y}_{l,\,l^{-1}k}
+                   & =\frac{d(l)}{d(k)}\,L^{k^{-1}\cdot x}_{l,\,l^{-1}k}.
+                  \label{eq:asymex_coset_block_eq_iff}
+              \end{align}
+        \item For every $N\ge 1$ there exists $c_N\in\C^\times$ with
+              $\ket{\psi_{A_y}^{(N)}}=c_N\ket{\psi_{A_x}^{(N)}}$ if and only
+              if $A_x$ and $A_y$ are gauge-phase equivalent, if and only if
+              there exist $z\in\C^\times$ and $d\colon G\to\C^\times$ such
+              that, for all $k,l\in G$,
+              \begin{align}
+                  L^{k^{-1}\cdot y}_{l,\,l^{-1}k}
+                   & =z\,\frac{d(l)}{d(k)}\,L^{k^{-1}\cdot x}_{l,\,l^{-1}k}.
+                  \label{eq:asymex_coset_block_prop_iff}
+              \end{align}
+        \item If $L^a_{g,h}=L^b_{g,h}$ for all $a,b\in X$ and $g,h\in G$,
+              then $A_x=A_y$ and both blocks produce the same periodic state
+              at all positive lengths; if $L$ is also compatible with
+              $\omega$, then $O_g\ket{\psi_{A_x}}=\ket{\psi_{A_x}}$ for every
+              $g\in G$ and $x\in X$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    If (\ref{eq:asymex_coset_block_prop_iff}) holds, conjugating $A_x^p$ by
+    the diagonal matrix $S=\operatorname{diag}(k\mapsto d(k))$ and scaling by
+    $z^{-1}$ gives $A_y^p=z^{-1}SA_x^pS^{-1}$ for every $p$, which gives
+    gauge-phase equivalence and hence
+    $\ket{\psi_{A_y}^{(N)}}=z^{-N}\ket{\psi_{A_x}^{(N)}}$ for every $N\ge 1$;
+    setting $z=1$ gives gauge equivalence and exact periodic equality from
+    (\ref{eq:asymex_coset_block_eq_iff}). Conversely, suppose
+    $\ket{\psi_{A_y}^{(N)}}=c_N\ket{\psi_{A_x}^{(N)}}$ for $N=1,2,3$ and
+    write
+    $r(k,l)=L^{k^{-1}\cdot y}_{l,\,l^{-1}k}/L^{k^{-1}\cdot x}_{l,\,l^{-1}k}$.
+    Evaluating on half-site configurations via
+    Lemma~\ref{lem:asymex_group_cocycle_coset_mps_symmetry} gives
+    $c_N\prod_i r(b_i,b_{i+1})=1$ for every $b\in G^N$. Setting $z=r(e,e)$
+    and taking $b=(e)$, $(e,e)$, and $(e,e,e)$ gives $c_1z=1$, $c_2z^2=1$,
+    and $c_3z^3=1$, so $c_2,c_3\neq 0$; taking $b=(e,k)$ and $b=(k,l,e)$ then
+    yields $r(e,k)r(k,e)=z^2$ and $r(k,l)r(l,e)r(e,k)=z^3$. Eliminating
+    $r(e,k)$ gives $r(k,l)=z\,(d(l)/d(k))$ with $d(k)=r(k,e)^{-1}$, proving
+    (\ref{eq:asymex_coset_block_prop_iff}), and when $c_1=c_2=c_3=1$ the
+    relation $c_1z=1$ forces $z=1$, proving
+    (\ref{eq:asymex_coset_block_eq_iff}). When $L$ does not depend on the
+    block label, (\ref{eq:asymex_coset_mps_tensor}) is independent of $x$, so
+    $A_{g\cdot x}=A_x$ and
+    Lemma~\ref{lem:asymex_group_cocycle_coset_mps_symmetry} yields
+    $O_g\ket{\psi_{A_x}}=\ket{\psi_{A_x}}$ for all $g\in G$.
+\end{proof}
+
+\begin{definition}[Separating action-tensor gauge on cosets]
+    \label{def:asymex_group_cocycle_separating_gauge}
+    \lean{MPOTensor.GroupCocycle.separatingGauge,
+        MPOTensor.GroupCocycle.separatingLSymbol}
+    \leanok
+    \uses{def:mpug_l_gauge}
+    For a subgroup $H\le G$ and an $L$-symbol $L$ on $G/H$, define the
+    action-tensor gauge $\gamma\colon G\times(G/H)\to\C^\times$ by
+    \begin{align}
+        \gamma(g,z)
+         & =L^z_{e,e}\cdot\begin{cases}
+                              2 & \text{if }z=eH,     \\
+                              1 & \text{if }z\neq eH,
+                          \end{cases}
+        \label{eq:asymex_separating_gauge}
+    \end{align}
+    and set $L'=(1,\gamma)\mathbin{\triangleright}L$.
+\end{definition}
+
+\begin{lemma}[Pairwise block distinctness and exact physical stabilizer]
+    \label{lem:asymex_group_cocycle_coset_distinct_stabilizer}
+    \lean{MPOTensor.GroupCocycle.isCompatible_separatingLSymbol,
+        MPOTensor.GroupCocycle.separatingLSymbol_apply_right_one_one,
+        MPOTensor.GroupCocycle.separatingLSymbol_apply_right_one_of_ne,
+        MPOTensor.GroupCocycle.not_exists_smul_mpv_cosetMPSTensor_separatingLSymbol,
+        MPOTensor.GroupCocycle.mem_subgroup_iff_exists_smul_mpo_mulVec_separatingLSymbol,
+        MPOTensor.GroupCocycle.mem_subgroup_iff_carriesMPV_separatingLSymbol,
+        MPOTensor.GroupCocycle.exists_distinct_cosetMPS_of_isTrivialGaugeClass_comap}
+    \leanok
+    \uses{def:asymex_group_cocycle_separating_gauge,lem:asymex_group_cocycle_coset_subgroup,thm:mpug_l_gauge_preservation,thm:mpug_block_factorization}
+    Let $\omega$ be a three-cocycle on $G$, let $H\le G$ be a subgroup, and
+    let $L$ be compatible with $\omega$ on $G/H$. Write
+    $L'=(1,\gamma)\mathbin{\triangleright}L$ for the gauged $L$-symbol of
+    Definition~\ref{def:asymex_group_cocycle_separating_gauge} and $A'_x$ for
+    the corresponding group-bond coset blocks.
+    \begin{enumerate}
+        \item $L'$ is compatible with $\omega$, with right identity-axis
+              values $(L')^{eH}_{k,e}=(2\,\omega(k,e,e))^{-1}$ and
+              $(L')^a_{k,e}=\omega(k,e,e)^{-1}$ for $a\neq eH$.
+        \item For all $x\neq y\in G/H$, every $N\ge 1$, and every $c\in\C$,
+              $\ket{\psi_{A'_y}^{(N)}}\neq c\ket{\psi_{A'_x}^{(N)}}$.
+        \item For every $g\in G$, $O_g$ fixes $\ket{\psi_{A'_{eH}}}$ across
+              all positive lengths if and only if $g\in H$; for every
+              $N\ge 1$, there exists $c\in\C$ with
+              $O_g\ket{\psi_{A'_{eH}}^{(N)}}=c\ket{\psi_{A'_{eH}}^{(N)}}$ if
+              and only if $g\in H$.
+        \item Whenever $\omega|_H$ lies in the trivial gauge class, there
+              exists a compatible $L$-symbol $L'$ on $G/H$ whose blocks
+              $A'_x$ are injective, satisfy
+              $O_g\ket{\psi_{A'_x}}=\ket{\psi_{A'_{g\cdot x}}}$, are pairwise
+              non-proportional at every $N\ge 1$, have exact and projective
+              physical stabilizer $H$ at $eH$, and realize the $L$-symbol
+              $(L')^{-1}$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Applying the action-tensor gauge $\gamma$ with trivial fusion two-cochain
+    preserves compatibility with $\omega$ by
+    Lemma~\ref{thm:mpug_l_gauge_preservation}. By
+    Lemma~\ref{thm:mpug_block_factorization},
+    $L^a_{k,e}=L^a_{e,e}/\omega(k,e,e)$, so the right identity-axis gauge
+    formula (\ref{eq:mpug_l_gauge_right}) cancels $L^a_{e,e}$ and leaves
+    $(L')^{eH}_{k,e}=(2\,\omega(k,e,e))^{-1}$ and
+    $(L')^a_{k,e}=\omega(k,e,e)^{-1}$ for $a\neq eH$. Evaluating
+    $\ket{\psi_{A'_x}^{(N)}}$ on the constant half-site configuration
+    $b_i=k$ by Lemma~\ref{lem:asymex_group_cocycle_coset_mps_symmetry}
+    produces $(2\,\omega(k,e,e))^N$ when $k^{-1}\cdot x=eH$ and
+    $\omega(k,e,e)^N$ otherwise. If $x=k_xH\neq k_yH=y$ satisfied
+    $\ket{\psi_{A'_y}^{(N)}}=c\ket{\psi_{A'_x}^{(N)}}$, evaluating at $k_x$
+    and $k_y$ and cancelling the nonzero factors $\omega(k_x,e,e)^N$ and
+    $\omega(k_y,e,e)^N$ would yield $1=c\,2^N$ and $2^N=c$, hence
+    $2^N\cdot 2^N=1$, contradicting $N\ge 1$. For $g\in H$ we have
+    $g\cdot eH=eH$, so
+    Lemma~\ref{lem:asymex_group_cocycle_coset_subgroup} gives
+    $O_g\ket{\psi_{A'_{eH}}}=\ket{\psi_{A'_{eH}}}$; conversely, if
+    $O_g\ket{\psi_{A'_{eH}}^{(N)}}=c\ket{\psi_{A'_{eH}}^{(N)}}$, then
+    $O_g\ket{\psi_{A'_{eH}}^{(N)}}=\ket{\psi_{A'_{g\cdot eH}}^{(N)}}$ forces
+    $g\cdot eH=eH$ by pairwise non-proportionality, hence $g\in H$. Combining
+    the compatible $L$-symbol of
+    Lemma~\ref{lem:asymex_group_cocycle_coset_subgroup} with $\gamma$ and
+    Lemma~\ref{lem:asymex_group_cocycle_coset_mps_symmetry} gives the final
+    assertion.
+\end{proof}
+
 \begin{definition}[The printed bond-$|G/H|$ coset tensor]
     \label{def:asymex_group_cocycle_printed_coset_mps}
     \lean{MPOTensor.GroupCocycle.printedCosetMPSTensor,
