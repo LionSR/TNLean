@@ -171,14 +171,27 @@ def blockedXyFusionData :
     (block_pair_eq _ _ _ (funext xyEStacked_eq))
     (by simpa only [block_neg] using block_reduction _ _ _ xyXy_isReduction)
 
+private theorem xCube_int (a : Fin 4 × Fin 4) :
+    mulIntTensor xXInt xIntTensor a = (-1 : ℤ) ^ (a.2.val % 2) • kxCubeInt a := by
+  revert_decide_kernel a
+
+private theorem xyCube_int (a : Fin 4 × Fin 4) :
+    mulIntTensor xyXyInt xyIntTensor a = -((-1 : ℤ) ^ (a.2.val % 2) • kxyCubeInt a) := by
+  revert_decide_kernel a
+
 -- Only the sixteen raw letters are checked, never the 256 blocked letters.
 private theorem raw_x_tree_letter (a : Fin 4 × Fin 4) :
     kronId xXLeft 2 * mulTensor (mulTensor xTensor xTensor) xTensor a =
       (1 : ℂ) • (idKron 2 xXLeft *
         mulTensor (mulTensor xTensor xTensor) xTensor a) := by
-  rw [show mulTensor (mulTensor xTensor xTensor) xTensor a = _ from
-    triple_complexOfInt xIntTensor a, xXLeft, kronId_complexOfRing, idKron_complexOfRing]
-  rw [← complexOfInt_mul, ← complexOfInt_mul, one_smul]
+  have htriple : mulTensor (mulTensor xTensor xTensor) xTensor a =
+      complexOfInt ((-1 : ℤ) ^ (a.2.val % 2) • kxCubeInt a) := by
+    rw [show mulTensor xTensor xTensor = fun oi ↦ complexOfInt (xXInt oi) from
+      funext xXStacked_eq, ← xCube_int]
+    exact mulTensor_complexOfRing _ xXInt xIntTensor a
+  rw [htriple, xXLeft, kronId_complexOfRing, idKron_complexOfRing,
+    ← complexOfInt_mul, ← complexOfInt_mul, one_smul]
+  clear htriple
   congr 1
   revert_decide_kernel a
 
@@ -186,9 +199,14 @@ private theorem raw_xy_tree_letter (a : Fin 4 × Fin 4) :
     kronId xyXyLeft 2 * mulTensor (mulTensor xyTensor xyTensor) xyTensor a =
       (-1 : ℂ) • (idKron 2 xyXyLeft *
         mulTensor (mulTensor xyTensor xyTensor) xyTensor a) := by
-  rw [show mulTensor (mulTensor xyTensor xyTensor) xyTensor a = _ from
-    triple_complexOfInt xyIntTensor a, xyXyLeft, kronId_complexOfRing, idKron_complexOfRing]
-  rw [← complexOfInt_mul, ← complexOfInt_mul, neg_one_smul, ← complexOfInt_neg]
+  have htriple : mulTensor (mulTensor xyTensor xyTensor) xyTensor a =
+      complexOfInt (-((-1 : ℤ) ^ (a.2.val % 2) • kxyCubeInt a)) := by
+    rw [show mulTensor xyTensor xyTensor = fun oi ↦ complexOfInt (xyXyInt oi) from
+      funext xyXyStacked_eq, ← xyCube_int]
+    exact mulTensor_complexOfRing _ xyXyInt xyIntTensor a
+  rw [htriple, xyXyLeft, kronId_complexOfRing, idKron_complexOfRing,
+    ← complexOfInt_mul, ← complexOfInt_mul, neg_one_smul, ← complexOfInt_neg]
+  clear htriple
   congr 1
   revert_decide_kernel a
 
