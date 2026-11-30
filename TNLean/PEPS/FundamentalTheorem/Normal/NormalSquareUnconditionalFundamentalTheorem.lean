@@ -228,11 +228,8 @@ theorem comparisonRegionProportional_of_interiorAbsorbed
             (regionInjectivityDataOf (G := squareLatticeGraph width height) A))
     (hBr : NormalSquareLatticeRectangleInjectivityHypotheses
             (regionInjectivityDataOf (G := squareLatticeGraph width height) B))
-    (hUA : RegionInjectivityUnionClosure
-      (regionInjectivityDataOf (G := squareLatticeGraph width height) A))
-    (hUB : RegionInjectivityUnionClosure
-      (regionInjectivityDataOf (G := squareLatticeGraph width height) B))
     (hbond : A.bondDim = B.bondDim)
+    (hposA : ∀ g : Edge (squareLatticeGraph width height), 0 < A.bondDim g)
     (X : (e : Edge (squareLatticeGraph width height)) → GL (Fin (B.bondDim e)) ℂ)
     (hedge : ∀ e : Edge (squareLatticeGraph width height),
       NormalSquareInteriorEdgeDatum e →
@@ -251,6 +248,9 @@ theorem comparisonRegionProportional_of_interiorAbsorbed
           (reindexTensor (G := squareLatticeGraph width height) (applyGauge B X) hbond)
           (normalSquareComparisonRegion v.1.1 v.2.1)) c := by
   classical
+  have hUA := regionInjectivityUnionClosure_of_overlap A hposA
+  have hUB := regionInjectivityUnionClosure_of_overlap B
+    (fun g ↦ congr_fun hbond g ▸ hposA g)
   obtain ⟨ha4, haw, hb4, hbh⟩ := hwin
   have hRA : RegionBlockedTensorInjective (G := squareLatticeGraph width height) A
       (normalSquareComparisonRegion v.1.1 v.2.1) :=
@@ -298,11 +298,8 @@ theorem comparisonSquareProportional_of_interiorAbsorbed
             (regionInjectivityDataOf (G := squareLatticeGraph width height) A))
     (hBr : NormalSquareLatticeRectangleInjectivityHypotheses
             (regionInjectivityDataOf (G := squareLatticeGraph width height) B))
-    (hUA : RegionInjectivityUnionClosure
-      (regionInjectivityDataOf (G := squareLatticeGraph width height) A))
-    (hUB : RegionInjectivityUnionClosure
-      (regionInjectivityDataOf (G := squareLatticeGraph width height) B))
     (hbond : A.bondDim = B.bondDim)
+    (hposA : ∀ g : Edge (squareLatticeGraph width height), 0 < A.bondDim g)
     (X : (e : Edge (squareLatticeGraph width height)) → GL (Fin (B.bondDim e)) ℂ)
     (hedge : ∀ e : Edge (squareLatticeGraph width height),
       NormalSquareInteriorEdgeDatum e →
@@ -321,6 +318,9 @@ theorem comparisonSquareProportional_of_interiorAbsorbed
           (reindexTensor (G := squareLatticeGraph width height) (applyGauge B X) hbond)
           (insert v (normalSquareComparisonRegion v.1.1 v.2.1))) c := by
   classical
+  have hUA := regionInjectivityUnionClosure_of_overlap A hposA
+  have hUB := regionInjectivityUnionClosure_of_overlap B
+    (fun g ↦ congr_fun hbond g ▸ hposA g)
   obtain ⟨ha4, haw, hb4, hbh⟩ := hwin
   rw [insert_normalSquareComparisonRegion v]
   have hSA : RegionBlockedTensorInjective (G := squareLatticeGraph width height) A
@@ -370,8 +370,6 @@ theorem exists_windowScalar_of_interiorAbsorbed
             (regionInjectivityDataOf (G := squareLatticeGraph width height) A))
     (hBr : NormalSquareLatticeRectangleInjectivityHypotheses
             (regionInjectivityDataOf (G := squareLatticeGraph width height) B))
-    (hUB : RegionInjectivityUnionClosure
-      (regionInjectivityDataOf (G := squareLatticeGraph width height) B))
     (hbond : A.bondDim = B.bondDim)
     (hposA : ∀ g : Edge (squareLatticeGraph width height), 0 < A.bondDim g)
     (X : (e : Edge (squareLatticeGraph width height)) → GL (Fin (B.bondDim e)) ℂ)
@@ -390,12 +388,13 @@ theorem exists_windowScalar_of_interiorAbsorbed
         (σ : Fin d),
         A.component v η σ =
           lam * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ := by
-  have hUA := regionInjectivityUnionClosure_of_overlap A hposA
+  have hUB := regionInjectivityUnionClosure_of_overlap B
+    (fun g ↦ congr_fun hbond g ▸ hposA g)
   classical
   obtain ⟨cR, hcR0, hcRprop⟩ := comparisonRegionProportional_of_interiorAbsorbed A B hAr hBr
-    hUA hUB hbond X hedge v hwin
+    hbond hposA X hedge v hwin
   obtain ⟨cS, hcS0, hcSprop⟩ := comparisonSquareProportional_of_interiorAbsorbed A B hAr hBr
-    hUA hUB hbond X hedge v hwin
+    hbond hposA X hedge v hwin
   obtain ⟨ha4, haw, hb4, hbh⟩ := hwin
   have hRC : RegionBlockedTensorInjective (G := squareLatticeGraph width height)
       (reindexTensor (G := squareLatticeGraph width height) (applyGauge B X) hbond)
@@ -466,14 +465,10 @@ theorem fundamentalTheorem_normalSquarePEPS_unconditional
   have hBr := hB.toNormalSquareLatticeRectangleInjectivityHypotheses
   have hposA := hA.bondDim_pos
   have hposB := hB.bondDim_pos
-  -- The union closure of injective regions, from the nonzero bonds.
-  have hUB : RegionInjectivityUnionClosure
-      (regionInjectivityDataOf (G := squareLatticeGraph width height) B) :=
-    regionInjectivityUnionClosure_of_overlap B hposB
   -- The interior absorbed gauge family.
   obtain ⟨X, hedge⟩ := exists_normalSquareInteriorAbsorbedGaugeFamily A B hAr hBr
     hbond hAB hd hposA hposB
-  exact ⟨X, hedge, fun v hwin => exists_windowScalar_of_interiorAbsorbed A B hAr hBr hUB
+  exact ⟨X, hedge, fun v hwin => exists_windowScalar_of_interiorAbsorbed A B hAr hBr
     hbond hposA X hedge v hwin⟩
 
 end PEPS

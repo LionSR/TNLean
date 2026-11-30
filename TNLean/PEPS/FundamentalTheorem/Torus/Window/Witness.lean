@@ -151,12 +151,11 @@ noncomputable def windowEdgeCoeffIdentityWitness_of_hypotheses
             (↑Z⁻¹ : Matrix _ _ ℂ)) σ τ) :
     EdgeCoeffIdentityWitness A B
       (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K) Z Z hE :=
-  have hUB := regionInjectivityUnionClosure_of_overlap B hposB
   windowEdgeCoeffIdentityWitness (by omega) (by omega) ha0 haw hbh Z hE
     (by
       have hi := hB.horizontalStaircaseLeftWindow_injective ((a : ZMod width), (b : ZMod height))
       rwa [regionInjectivityDataOf_isInjective] at hi)
-    (hB.regionBlockedTensorInjective_windowComplement hUB hL hK hxw hyh _)
+    (hB.regionBlockedTensorInjective_windowComplement hposB hL hK hxw hyh _)
     hposB hid
 
 end PEPS

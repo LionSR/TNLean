@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.PEPS.Injectivity.Region.UnionClosure
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowRegion
 
 /-!
@@ -399,13 +400,12 @@ Step 1. -/
 theorem regionBlockedTensorInjective_windowComplement
     (h : NormalTorusArcWindowInjectivityHypotheses L K
       (regionInjectivityDataOf (G := torusGraph width height) B))
-    (hUB : RegionInjectivityUnionClosure
-      (regionInjectivityDataOf (G := torusGraph width height) B))
+    (hposB : ∀ e : Edge (torusGraph width height), 0 < B.bondDim e)
     (hL : 0 < L) (hK : 0 < K) (hxw : 2 * L + 1 ≤ width) (hyh : 2 * K + 1 ≤ height)
     (s : TorusVertex width height) :
     RegionBlockedTensorInjective (G := torusGraph width height) B
       (Finset.univ \ torusArcRectangle s L K) :=
-  h.windowComplement_injective hUB hL hK hxw hyh s
+  h.windowComplement_injective (regionInjectivityUnionClosure_of_overlap B hposB) hL hK hxw hyh s
 
 /-- **The horizontal consecutive-window-union complement is blocked-tensor
 injective for `B`.**
@@ -416,13 +416,13 @@ Step 1. -/
 theorem regionBlockedTensorInjective_horizontalUnionComplement
     (h : NormalTorusArcWindowInjectivityHypotheses L K
       (regionInjectivityDataOf (G := torusGraph width height) B))
-    (hUB : RegionInjectivityUnionClosure
-      (regionInjectivityDataOf (G := torusGraph width height) B))
+    (hposB : ∀ e : Edge (torusGraph width height), 0 < B.bondDim e)
     (hL : 0 < L) (hK : 0 < K) (hxw : 2 * L + 1 ≤ width) (hyh : 2 * K + 1 ≤ height)
     (s : TorusVertex width height) :
     RegionBlockedTensorInjective (G := torusGraph width height) B
       (Finset.univ \ torusArcRectangle s (L + 1) K) :=
-  h.horizontalUnionComplement_injective hUB hL hK hxw hyh s
+  h.horizontalUnionComplement_injective (regionInjectivityUnionClosure_of_overlap B hposB)
+    hL hK hxw hyh s
 
 /-- **The vertical consecutive-window-union complement is blocked-tensor
 injective for `B`.**
@@ -433,13 +433,13 @@ Step 1. -/
 theorem regionBlockedTensorInjective_verticalUnionComplement
     (h : NormalTorusArcWindowInjectivityHypotheses L K
       (regionInjectivityDataOf (G := torusGraph width height) B))
-    (hUB : RegionInjectivityUnionClosure
-      (regionInjectivityDataOf (G := torusGraph width height) B))
+    (hposB : ∀ e : Edge (torusGraph width height), 0 < B.bondDim e)
     (hL : 0 < L) (hK : 0 < K) (hxw : 2 * L + 1 ≤ width) (hyh : 2 * K + 1 ≤ height)
     (s : TorusVertex width height) :
     RegionBlockedTensorInjective (G := torusGraph width height) B
       (Finset.univ \ torusArcRectangle s L (K + 1)) :=
-  h.verticalUnionComplement_injective hUB hL hK hxw hyh s
+  h.verticalUnionComplement_injective (regionInjectivityUnionClosure_of_overlap B hposB)
+    hL hK hxw hyh s
 
 end NormalTorusArcWindowInjectivityHypotheses
 

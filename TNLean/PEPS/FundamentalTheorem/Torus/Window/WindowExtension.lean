@@ -539,7 +539,6 @@ theorem horizontalConsecutiveWindow_extend_eq
         (torusArcRectangle_subset_horizontalUnion_left (by omega) s) C₁ =
       extendInsert (G := torusGraph width height)
         (torusArcRectangle_subset_horizontalUnion_right (by omega) s) C₂ := by
-  have hUB := regionInjectivityUnionClosure_of_overlap B hpos
   -- Both extended inserts have equal union deformed states.
   have hunion : deformedRegionStateAssembled (G := torusGraph width height) B
         (torusArcRectangle s (L + 1) K)
@@ -556,7 +555,7 @@ theorem horizontalConsecutiveWindow_extend_eq
         (torusArcRectangle_subset_horizontalUnion_right (by omega) s) hpos C₂,
       hstate]
   -- Pass to the curried comparison engine on the union.
-  exact h.horizontalUnion_insert_eq_of_deformedState_eq hUB hL hK hxw hyh s _ _
+  exact h.horizontalUnion_insert_eq_of_deformedState_eq hpos hL hK hxw hyh s _ _
     (deformedRegionState_eq_of_assembled_eq (G := torusGraph width height) B
       (torusArcRectangle s (L + 1) K) _ _ hunion)
 

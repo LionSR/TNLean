@@ -10,9 +10,12 @@ Authors: TNLean contributors
 
 import TNLean.PEPS.Examples.Cluster.Cluster
 import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
+import TNLean.PEPS.Examples.Cluster.HoneycombBlockedPEPS
 import TNLean.PEPS.Examples.Cluster.HoneycombCluster
 import TNLean.PEPS.Examples.Cluster.HoneycombFacePartition
+import TNLean.PEPS.Examples.Cluster.HoneycombHexFace
 import TNLean.PEPS.Examples.Cluster.HoneycombPlaquette
+import TNLean.PEPS.Examples.Cluster.HoneycombPlaquettePartition
 
 /-!
 # Cluster states
@@ -36,6 +39,12 @@ and the source's claim that the honeycomb PEPS is injective is refuted
 * `TNLean.PEPS.stateCoeff_torusSiteTensor` (contraction of a torus site-tensor PEPS): the
   coefficient of the square-lattice cluster PEPS as a lattice contraction over horizontal and
   vertical bond arrays; arXiv:2011.12127, Appendix A, line 2415.
+* `TNLean.PEPS.regionInjectivityUnionClosure_of_overlap` (overlapping region-injectivity union
+  closure): blocked-region injectivity of every parity-aligned `(2 * a + 3) × (2 * b + 2)` brick
+  of the honeycomb cluster PEPS (`HoneycombPlaquettePartition`).
+* `TNLean.PEPS.fundamentalTheorem_PEPS` (Fundamental Theorem for injective PEPS, arXiv:1804.04964,
+  Theorem 2): edge-gauge equivalence for the hexagonal-plaquette-blocked honeycomb cluster PEPS on
+  the connected quotient triangular torus (`HoneycombBlockedPEPS`).
 
 The stabilizer and ground-state statements are proved directly from the controlled-Z circuit
 and use no general PEPS theorem.
@@ -44,7 +53,8 @@ and use no general PEPS theorem.
 
 * `TNLean.PEPS.IsVertexInjective` (injectivity tensor by tensor, arXiv:2011.12127, line 1929):
   the honeycomb vertex tensor has rank two, so the honeycomb cluster PEPS is not vertex
-  injective, contrary to arXiv:2011.12127, line 1445; injectivity after blocking over hexagonal
-  plaquettes is formalized for the concrete `6 × 4` torus in `HoneycombFacePartition`, while
-  general torus sizes, rectangular normality, and the fundamental theorem remain open.
+  injective, contrary to arXiv:2011.12127, line 1445; blocking over hexagonal plaquettes restores
+  injectivity across all compatible tori `6 ∣ width, 2 ∣ height` (`HoneycombPlaquettePartition`,
+  `HoneycombFacePartition`) and yields a vertex-injective PEPS obeying the Fundamental Theorem
+  (`HoneycombBlockedPEPS`).
 -/

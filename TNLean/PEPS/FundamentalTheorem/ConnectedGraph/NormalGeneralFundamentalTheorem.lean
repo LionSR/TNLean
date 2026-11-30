@@ -381,13 +381,11 @@ theorem fundamentalTheorem_normalPEPS_gauge_unique
       (N : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) =>
     edgeAbsorbed_of_perVertex_card B A hbond.symm X' (hswap X' hX') hone e σ N
   -- The comparison region: the red block of `e`'s frame, injective for `A`.
-  have hUA : RegionInjectivityUnionClosure (regionInjectivityDataOf (G := G) A) :=
-    regionInjectivityUnionClosure_of_overlap A hposA
   set D := h.edgeBlocking.blockingData e with hD
   have hRA : RegionBlockedTensorInjective (G := G) A D.pairLeft.red :=
     regionBlockedTensorInjective_red D.pairLeft
   have hCA : RegionBlockedTensorInjective (G := G) A (Finset.univ \ D.pairLeft.red) :=
-    regionBlockedTensorInjective_host D.pairLeft hUA
+    regionBlockedTensorInjective_host D.pairLeft hposA
   have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) D.pairLeft.red e :=
     Or.inl ⟨D.left_mem_red,
       Finset.disjoint_right.mp D.red_disjoint_blue D.right_mem_blue⟩

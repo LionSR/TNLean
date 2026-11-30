@@ -117,7 +117,7 @@ theorem exists_regionEdgeGauge_normalSquareHorizontalTranslatedEdge_coeff
   have hRB : RegionBlockedTensorInjective (G := squareLatticeGraph width height) B DA.red :=
     regionBlockedTensorInjective_red DB
   have hCB : RegionBlockedTensorInjective (G := squareLatticeGraph width height) B
-      (Finset.univ \ DA.red) := regionBlockedTensorInjective_host DB hUB
+      (Finset.univ \ DA.red) := regionBlockedTensorInjective_host DB hposB
   obtain ⟨htransferAB, htransferBA, hmul, hEdge, Z, hZ⟩ :=
     exists_regionEdgeGauge_of_blockingData (A := A) (B := B) (e := e) DA DB
       hred hblue hcompl hbond hAB hd hposA hposB hsingle hRB hCB
@@ -188,7 +188,7 @@ theorem exists_regionEdgeGauge_normalSquareVerticalTranslatedEdge_coeff
   have hRB : RegionBlockedTensorInjective (G := squareLatticeGraph width height) B DA.red :=
     regionBlockedTensorInjective_red DB
   have hCB : RegionBlockedTensorInjective (G := squareLatticeGraph width height) B
-      (Finset.univ \ DA.red) := regionBlockedTensorInjective_host DB hUB
+      (Finset.univ \ DA.red) := regionBlockedTensorInjective_host DB hposB
   obtain ⟨htransferAB, htransferBA, hmul, hEdge, Z, hZ⟩ :=
     exists_regionEdgeGauge_of_blockingData (A := A) (B := B) (e := e) DA DB
       hred hblue hcompl hbond hAB hd hposA hposB hsingle hRB hCB

@@ -13,12 +13,13 @@ The four translates of the concrete hexagonal face by `(0, 0)`, `(0, 2)`, `(3, 1
 `(3, 3)` partition the `6 × 4` brick-wall honeycomb torus into four six-site cells, each
 with open-region column Gram matrix `I / 64` and hence an injective open-region map.
 
-**Scope restriction (concrete `6 × 4` torus):** this module establishes the
-four-cell hexagonal-plaquette partition and open-region injectivity only on the
-concrete `6 × 4` brick-wall honeycomb torus; general compatible torus
-dimensions, rectangular normality as defined in arXiv:2011.12127, and the
-application of the fundamental theorem of PEPS remain open. Documented in
-`docs/paper-gaps/rmp_honeycomb_cluster_injectivity.tex`.
+**Scope restriction (concrete `6 × 4` torus):** this module checks the
+four-cell hexagonal-plaquette partition and open-region injectivity on the
+concrete `6 × 4` brick-wall honeycomb torus by finite enumeration; the general
+dimension characterization (`6 ∣ width`), general face and brick injectivity,
+and the vertex-injective plaquette-blocked PEPS with the Fundamental Theorem
+are formalized in `HoneycombPlaquettePartition` and `HoneycombBlockedPEPS`.
+Documented in `docs/paper-gaps/rmp_honeycomb_cluster_injectivity.tex`.
 -/
 
 open scoped BigOperators

@@ -13,5 +13,7 @@ import TNLean.Network.DependentBond.DependentBondNetwork
 import TNLean.Network.DependentBond.DependentDiagonalContraction
 import TNLean.Network.DependentBond.DependentNetworkColumn
 import TNLean.Network.DependentBond.GroupTruncation
+import TNLean.Network.DependentBond.ProductFormNetwork
+import TNLean.Network.DependentBond.ThermalStateNetwork
 import TNLean.Network.DependentBond.WholeGroupContraction
 import TNLean.Network.DependentBond.WholeGroupNetwork

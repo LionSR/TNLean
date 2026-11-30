@@ -1,0 +1,171 @@
+\section{Operator and purification networks for thermal states}
+\label{sec:hastings_thermal_network}
+
+% Hastings, arXiv:cond-mat/0508554v3, proj3new.tex, lines 1024--1347.
+% The source gives the matrix product form, local index ranges, and
+% unnormalized trace-norm error; the native operator-network conversion
+% and normalized trace-norm assembly here extend the printed statements.
+
+The companion volume~\cite[``The high-temperature cluster expansion'']{QICLean2026Blueprint}
+formalizes Hastings' matrix product form, its local index counts, and the
+normalized trace-norm approximation of the Gibbs state at every temperature.
+This section converts any matrix product form into a native edge-dependent
+operator tensor network (Definition~\ref{def:peps_ket_column_dependent_fix_input})
+and combines the conversion with the normalized trace-norm estimate to obtain
+both operator networks and purification ket networks approximating
+$e^{-\beta H}/\operatorname{Tr}(e^{-\beta H})$.
+
+\begin{definition}[Locality multigraph and product-form tensors]
+    \label{def:hastings_product_form_network}
+    \lean{TNLean.Network.NearEdge,
+        TNLean.Network.nearTail,
+        TNLean.Network.nearHead,
+        TNLean.Network.nearHead_ne_nearTail,
+        TNLean.Network.near_nearHead_nearTail,
+        TNLean.Network.productFormTensor}
+    \leanok
+    \uses{def:peps_ket_column_dependent_fix_input}
+    Let $V$ be a finite set of sites with finite local bases $\{X_v\}_{v\in V}$
+    and a locality relation $\mathrm{near}\subseteq V\times V$. Define the
+    directed loopless edge set
+    \begin{align*}
+        E_{\mathrm{near}} & =\{(i,j)\in V\times V:i\ne j\text{ and }\mathrm{near}(i,j)\},
+    \end{align*}
+    with tail $\mathrm{tail}(i,j)=j$ and head $\mathrm{head}(i,j)=i$. Given a
+    matrix product form $\rho=\sum_\alpha\bigl(\prod_v F_v(\alpha)\bigr)
+        \bigotimes_v\rho_v(\alpha_v)$ with finite index sets $\{I_v\}_{v\in V}$ and
+    local coefficients $F_v$ depending only on $\{\alpha_j:\mathrm{near}(v,j)\}$,
+    assign virtual alphabet $I_{\mathrm{tail}(e)}$ to each edge
+    $e\in E_{\mathrm{near}}$ and identity bond matrices $B_e=\Id$. When every
+    $I_j$ is nonempty, the local tensor $A_v$ at a site $v$ with at least one
+    outgoing edge checks that all outgoing tail labels agree with a common
+    value $a\in I_v$ and outputs $F_v(\widetilde\alpha)\,\rho_v(a)_{\tau_v\sigma_v}$
+    (and $0$ otherwise), where $\widetilde\alpha$ agrees with $a$ at $v$ and with
+    the incoming head labels at every $j\ne v$ satisfying $\mathrm{near}(v,j)$;
+    at a site $v$ with no outgoing edge, $A_v$ sums
+    $F_v(\widetilde\alpha)\,\rho_v(a)_{\tau_v\sigma_v}$ over $a\in I_v$. When
+    some $I_j$ is empty, $A_v=0$.
+\end{definition}
+
+\begin{lemma}[Operator network contraction of a matrix product form]
+    \label{lem:hastings_product_form_network_contraction}
+    \lean{TNLean.Network.operatorNetworkMatrix_productForm,
+        TNLean.Network.exists_operatorNetworkMatrix_of_productForm}
+    \leanok
+    \uses{def:hastings_product_form_network}
+    For every matrix product form $\rho=\sum_\alpha\bigl(\prod_v F_v(\alpha)\bigr)
+        \bigotimes_v\rho_v(\alpha_v)$ with locality relation $\mathrm{near}$ and
+    index sets $\{I_v\}_{v\in V}$, the operator contracted from the network of
+    Definition~\ref{def:hastings_product_form_network} with identity bond
+    matrices equals $\rho$, and every edge $e\in E_{\mathrm{near}}$ has bond
+    dimension $|I_{\mathrm{tail}(e)}|$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:hastings_product_form_network}
+    If some $I_{v_0}$ is empty, then both the global index sum and every term
+    of the network contraction vanish because the factor at $v_0$ is zero.
+    Otherwise, contracting the identity bond matrices equates the head and tail
+    labels of each edge $e\in E_{\mathrm{near}}$, leaving a sum over edge
+    assignments $\gamma$. The consistency check at vertices with outgoing edges
+    restricts the nonzero terms to broadcast assignments
+    $\gamma(e)=\alpha_0(\mathrm{tail}(e))$ indexed by $\alpha_0$ on the set
+    $V_{\mathrm{out}}$ of vertices with at least one outgoing edge. Every
+    site $j\ne v$ with $\mathrm{near}(v,j)$ lies in $V_{\mathrm{out}}$, so the
+    incoming head labels at $v$ read $\alpha_0(j)$ directly. Expanding the
+    product of internal sums over $V\setminus V_{\mathrm{out}}$ combines
+    $\alpha_0$ and the isolated-site indices into a global assignment
+    $\alpha\in\prod_v I_v$; locality of each $F_v$ identifies
+    $F_v(\widetilde\alpha)=F_v(\alpha)$, and factoring the sitewise product
+    recovers $\sum_\alpha\bigl(\prod_v F_v(\alpha)\bigr)\prod_v\rho_v(\alpha_v)_{\tau_v\sigma_v}
+        =\rho_{\tau\sigma}$.
+\end{proof}
+
+\begin{lemma}[Operator network for the truncated thermal operator]
+    \label{lem:hastings_truncated_thermal_operator_network}
+    \lean{TNLean.Network.exists_operatorNetworkMatrix_truncatedExp_pow,
+        TNLean.Network.exists_operatorNetworkMatrix_truncatedExp_pow_of_polynomial_growth}
+    \leanok
+    \uses{lem:hastings_product_form_network_contraction}
+    Let $(V,d)$ be a finite nonempty pseudometric space with finite nonempty
+    site bases $\{X_v\}_{v\in V}$, let $\kappa$ be a finite index set, let
+    $\Phi=\{h_k\}_{k\in\kappa}$ be a Hermitian interaction with supports
+    $T_k\subseteq V$ and centres $c_k\in V$ satisfying $d(c_k,j)\le R$ for all
+    $j\in T_k$, and let $l\ge0$, $\beta\in\R$, and $m\in\N$ be even. Write
+    $\rho_{\mathrm{trunc}}(\beta,l)$ for the cluster expansion of
+    $e^{-\beta H}$ truncated to clusters of diameter at most $l$ in the
+    overlap graph of $\{T_k\}_{k\in\kappa}$. Then the positive semidefinite
+    truncated operator $\sigma'=\rho_{\mathrm{trunc}}(\beta,l)^m$ is the
+    contraction of an operator network on the directed $l$-range graph
+    $E_l=\{(i,j):i\ne j,\;d(i,j)\le l\}$ with identity bond matrices and edge
+    bond dimensions
+    \begin{align*}
+        |D_e| & \le\bigl((2^{M_{\mathrm{tail}(e)}(l)}+1)\,|X_{\mathrm{tail}(e)}|^2\bigr)^m,
+    \end{align*}
+    where $M_i(l)=|\{k\in\kappa:d(i,c_k)\le l+R\}|$. Under polynomial ball
+    growth $M_i(l)\le C(\lceil l+R\rceil+1)^{D}$
+    \cite{gap:hastings05_planar_domain_scope}, every edge satisfies
+    $|D_e|\le\bigl(|X_{\mathrm{tail}(e)}|^2(1+2^{C(\lceil l+R\rceil+1)^{D}})\bigr)^m$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:hastings_product_form_network_contraction}
+    Apply Lemma~\ref{lem:hastings_product_form_network_contraction} to the
+    local-index matrix product forms of $\rho_{\mathrm{trunc}}(\beta,l)^m$
+    established in the companion
+    volume~\cite[``The high-temperature cluster expansion'']{QICLean2026Blueprint},
+    whose edge bond dimensions equal the site index cardinalities at
+    $\mathrm{tail}(e)$.
+\end{proof}
+
+\begin{theorem}[Native operator and purification networks for the normalized thermal state]
+    \label{lem:hastings_thermal_state_network_trace_norm}
+    \lean{TNLean.Network.exists_thermalOperatorNetwork_traceNorm_le,
+        TNLean.Network.exists_thermalOperatorNetwork_traceNorm_le_of_polynomial_growth,
+        TNLean.Network.exists_thermalPurificationNetwork_traceNorm_le}
+    \leanok
+    \uses{lem:hastings_truncated_thermal_operator_network}
+    Under the hypotheses of
+    Lemma~\ref{lem:hastings_truncated_thermal_operator_network} with $R>0$,
+    overlap-graph degree bound $\Delta$, term norm bound $\|h_k\|\le J$,
+    $\beta\ge0$, even positive $m$, and $l_{\mathrm{proj}}\ge0$, set
+    $x=\max(1,\Delta^2)\bigl(e^{(\beta/m)J}-1\bigr)e^{(\Delta+1)J(\beta/m)}$
+    and $\varepsilon=\exp\bigl(m|\kappa|\exp(-\lfloor l_{\mathrm{proj}}/(2R)\rfloor\log(x^{-1}))\bigr)-1$.
+    If $0<x\le 1/2$ and $\varepsilon<1$, then there is a native operator
+    network on $E_{l_{\mathrm{proj}}}$ whose contraction $\sigma'\ge0$ satisfies
+    $\operatorname{Tr}\sigma'\ne0$,
+    $|\operatorname{Re}\operatorname{Tr}\sigma'-\operatorname{Re}\operatorname{Tr}\rho|
+        \le\varepsilon\operatorname{Re}\operatorname{Tr}\rho$
+    for $\rho=e^{-\beta H}$, and
+    \begin{align*}
+        \left\|\frac{\rho}{\operatorname{Tr}\rho}
+        -\frac{\sigma'}{\operatorname{Tr}\sigma'}\right\|_1 & \le 2\varepsilon,
+    \end{align*}
+    with the same ball-count (and, under polynomial growth
+    \cite{gap:hastings05_planar_domain_scope}, polynomial-growth)
+    edge bond bounds as Lemma~\ref{lem:hastings_truncated_thermal_operator_network}
+    at $l=l_{\mathrm{proj}}$.
+    Writing $m=2k$ with $k>0$, there is also a native ket network $\psi$ on
+    $E_{l_{\mathrm{proj}}}$ with doubled local spaces $X_v\times X_v$
+    (system and ancilla) and square-root edge bond bounds
+    $|D_e|\le\bigl((2^{M_{\mathrm{tail}(e)}(l_{\mathrm{proj}})}+1)\,|X_{\mathrm{tail}(e)}|^2\bigr)^k$
+    whose ancilla partial trace $\sigma'_{\tau\tau'}=\sum_s\psi(\tau,s)\overline{\psi(\tau',s)}$
+    equals $\rho_{\mathrm{trunc}}(\beta/(2k),l_{\mathrm{proj}})^{2k}$ and obeys
+    the same positivity, partition-function, and $2\varepsilon$ trace-norm bounds.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:hastings_truncated_thermal_operator_network}
+    For the operator network, $d(c_k,j)\le R$ gives $d(a,b)\le 2R$ on each
+    support $T_k$ by the triangle inequality, so substituting
+    Lemma~\ref{lem:hastings_truncated_thermal_operator_network} at parameter
+    $\beta/m$ into the normalized trace-norm bound of the companion
+    volume~\cite[``The trace-norm bound and every temperature in Hastings' thermal expansion'']{QICLean2026Blueprint}
+    yields the claim immediately. For the purification ket network with $m=2k$,
+    set $\rho_1=\rho_{\mathrm{trunc}}(\beta/(2k),l_{\mathrm{proj}})$.
+    Applying Lemma~\ref{lem:hastings_product_form_network_contraction} to the
+    $k$-th power of the single-factor product form of $\rho_1$ yields a
+    ket network $\psi(\tau,s)=(\rho_1^k)_{\tau s}$ with edge bond bounds
+    $((2^{M_{\mathrm{tail}(e)}(l_{\mathrm{proj}})}+1)|X_{\mathrm{tail}(e)}|^2)^k$; since
+    $\rho_1$ is Hermitian,
+    $\sum_s\psi(\tau,s)\overline{\psi(\tau',s)}
+        =(\rho_1^k(\rho_1^k)^\dagger)_{\tau\tau'}=(\rho_1^{2k})_{\tau\tau'}$,
+    reducing to the same normalized trace-norm bound.
+\end{proof}

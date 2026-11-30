@@ -103,12 +103,11 @@ theorem verticalConsecutiveWindow_extend_eq
         (staircaseWindow_subset_staircaseUnion s L K j) C₁ =
       extendInsert (G := torusGraph width height)
         (staircaseWindow_succ_subset_staircaseUnion s L K j) C₂ := by
-  have hUB := regionInjectivityUnionClosure_of_overlap B hpos
   -- The union complement is blocked-tensor injective: the union is the `L × (K + 1)` rectangle.
   have hcompl : RegionBlockedTensorInjective (G := torusGraph width height) B
       (Finset.univ \ staircaseUnion s L K j) := by
     rw [staircaseUnion_eq_verticalRectangle (by omega) s hj hjK]
-    exact h.regionBlockedTensorInjective_verticalUnionComplement hUB hL hK hxw hyh _
+    exact h.regionBlockedTensorInjective_verticalUnionComplement hpos hL hK hxw hyh _
   -- Both extended inserts have equal union deformed states.
   refine deformedRegionStateAssembled_insert_eq_of_complementInjective
     (G := torusGraph width height) B (staircaseUnion s L K j) hcompl _ _ ?_
@@ -146,12 +145,11 @@ theorem horizontalStaircaseConsecutiveWindow_extend_eq
         (staircaseWindow_subset_staircaseUnion s L K j) C₁ =
       extendInsert (G := torusGraph width height)
         (staircaseWindow_succ_subset_staircaseUnion s L K j) C₂ := by
-  have hUB := regionInjectivityUnionClosure_of_overlap B hpos
   -- The union complement is blocked-tensor injective: the union is the `(L + 1) × K` rectangle.
   have hcompl : RegionBlockedTensorInjective (G := torusGraph width height) B
       (Finset.univ \ staircaseUnion s L K j) := by
     rw [staircaseUnion_eq_horizontalRectangle (by omega) s hj]
-    exact h.regionBlockedTensorInjective_horizontalUnionComplement hUB hL hK hxw hyh _
+    exact h.regionBlockedTensorInjective_horizontalUnionComplement hpos hL hK hxw hyh _
   refine deformedRegionStateAssembled_insert_eq_of_complementInjective
     (G := torusGraph width height) B (staircaseUnion s L K j) hcompl _ _ ?_
   funext cfg

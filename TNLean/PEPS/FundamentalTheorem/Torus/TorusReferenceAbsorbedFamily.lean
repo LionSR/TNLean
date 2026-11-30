@@ -370,13 +370,13 @@ theorem exists_torusCovariantAbsorbedGaugeFamily
       (by omega) (by omega)
   have hChB : RegionBlockedTensorInjective B (Finset.univ \ Rh) :=
     regionBlockedTensorInjective_host
-      (torusHorizontalRectangleBlockingDatum hBr hUB hxh0 hyh0 hxhw hyhh) hUB
+      (torusHorizontalRectangleBlockingDatum hBr hUB hxh0 hyh0 hxhw hyhh) hposB
   have hRvB : RegionBlockedTensorInjective B Rv :=
     hBr.verticalEdgeRed_injective (xStart := xvStart) (yStart := yvStart)
       (by omega) (by omega)
   have hCvB : RegionBlockedTensorInjective B (Finset.univ \ Rv) :=
     regionBlockedTensorInjective_host
-      (torusVerticalRectangleBlockingDatum hBr hUB hxv0 hyv0 hxvw hyvh) hUB
+      (torusVerticalRectangleBlockingDatum hBr hUB hxv0 hyv0 hxvw hyvh) hposB
   let wh : EdgeCoeffIdentityWitness A B fh.1 Zh Zh (congr_fun hbd fh.1) :=
     ⟨Rh, fh.property, hRhB, hChB, hposB, hZh, hZh⟩
   let wv : EdgeCoeffIdentityWitness A B fv.1 Zv Zv (congr_fun hbd fv.1) :=

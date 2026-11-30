@@ -10,14 +10,19 @@
     containing every cyclic $L\times K$ window. Assume $L,K>0$,
     $2L+1\leq w$ and $2K+1\leq h$. Then
     $\mathcal R(s;L+1,K)^c\in\mathcal I$ for every starting vertex $s$.
-    In particular, this conclusion applies to blocked-tensor injectivity.
+    In particular, for a torus tensor with positive bond dimensions, union
+    closure holds automatically, so $\mathcal R(s;L+1,K)^c$ is blocked-tensor
+    injective whenever every cyclic $L\times K$ window is.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_arc_rectangle_complement,thm:peps_arc_rectangle_injective}
+    \uses{thm:peps_arc_rectangle_complement,thm:peps_arc_rectangle_injective,thm:peps_regionInjectivityUnionClosure_of_overlap}
     The complement is the union of a full-height band with
     $w-L-1\geq L$ columns and an $(L+1)$-column band with
     $h-K\geq K$ rows. Each band is a union of cyclic $L\times K$
-    windows, so each belongs to $\mathcal I$, and union closure places the complement in $\mathcal I$.
+    windows, so each belongs to $\mathcal I$, and union closure places the
+    complement in $\mathcal I$. For blocked-tensor injectivity, discharge union
+    closure by
+    Lemma~\ref{thm:peps_regionInjectivityUnionClosure_of_overlap}.
 \end{proof}
 
 \begin{lemma}[Complement of a vertical consecutive-window union]%
@@ -27,13 +32,17 @@
     \leanok
     Under the same hypotheses,
     $\mathcal R(s;L,K+1)^c\in\mathcal I$ for every $s$.
-    In particular, this conclusion applies to blocked-tensor injectivity.
+    In particular, for a torus tensor with positive bond dimensions,
+    $\mathcal R(s;L,K+1)^c$ is blocked-tensor injective whenever every cyclic
+    $L\times K$ window is.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_arc_rectangle_complement,thm:peps_arc_rectangle_injective}
+    \uses{thm:peps_arc_rectangle_complement,thm:peps_arc_rectangle_injective,thm:peps_regionInjectivityUnionClosure_of_overlap}
     The complement is the union of a full-height band with
     $w-L\geq L$ columns and an $L$-column band with
-    $h-K-1\geq K$ rows. Both bands are unions of injective windows.
+    $h-K-1\geq K$ rows. Both bands are unions of injective windows; for
+    blocked-tensor injectivity, union closure follows from
+    Lemma~\ref{thm:peps_regionInjectivityUnionClosure_of_overlap}.
 \end{proof}
 
 \begin{lemma}[Horizontal consecutive staircase windows]%
