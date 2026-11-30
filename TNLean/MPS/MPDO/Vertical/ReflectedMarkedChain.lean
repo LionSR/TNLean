@@ -46,7 +46,7 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace MPOTensor
 
-variable {d D n : ℕ}
+variable {D n : ℕ}
 
 /-- Fixing the two vertical indices of a vertically viewed tensor gives a
 matrix on the horizontal bond space.
@@ -85,8 +85,8 @@ letter. -/
 
 /-- The coefficient of a closed horizontal chain with one vertical tensor
 marked and an unmarked MPO tail. -/
-noncomputable def markedChainCoefficient (A : MPOTensor D n)
-    (M : MPOTensor d D) (r s : Fin n) (σs τs : List (Fin d)) : ℂ :=
+noncomputable def markedChainCoefficient {α : Type*} (A : MPOTensor D n)
+    (M : MPTensor (α × α) (Fin D)) (r s : Fin n) (σs τs : List α) : ℂ :=
   Matrix.trace (horizontalSlice A r s * evalWord M σs τs)
 
 /-- The reflected marked chain is the complex conjugate of the original
@@ -96,8 +96,8 @@ The right tail is evaluated in the adjoint tensor on the reversed ket and bra
 words.  Thus neither the reversal nor the change from `M` to
 `adjointTensor M` is hidden in a same-tail equality.  This is the algebraic
 form of the right side of Figure 7 in arXiv:1606.00608, lines 1909--1913. -/
-theorem markedChainCoefficient_reflectedAdjoint (A : MPOTensor D n)
-    (M : MPOTensor d D) (r s : Fin n) (σs τs : List (Fin d))
+theorem markedChainCoefficient_reflectedAdjoint {α : Type*} (A : MPOTensor D n)
+    (M : MPTensor (α × α) (Fin D)) (r s : Fin n) (σs τs : List α)
     (hlen : σs.length = τs.length) :
     markedChainCoefficient (reflectedAdjoint A) (adjointTensor M) r s
         σs.reverse τs.reverse =
@@ -111,10 +111,10 @@ theorem markedChainCoefficient_reflectedAdjoint (A : MPOTensor D n)
 
 /-- A two-sided physical compression gives a linear combination of the
 physical letters after horizontal slicing. -/
-theorem horizontalSlice_twoSidedCompression
-    (M : MPOTensor d D) (L R : Matrix (Fin d) (Fin n) ℂ) (r s : Fin n) :
+theorem horizontalSlice_twoSidedCompression {α : Type*} [Fintype α]
+    (M : MPTensor (α × α) (Fin D)) (L R : Matrix α (Fin n) ℂ) (r s : Fin n) :
     horizontalSlice (fun v ↦ Lᴴ * verticalTensor M v * R) r s =
-      ∑ i : Fin d, ∑ j : Fin d,
+      ∑ i : α, ∑ j : α,
         (star (L i r) * R j s) • M (i, j) := by
   ext a b
   simp only [horizontalSlice, Matrix.mul_apply, Matrix.conjTranspose_apply,
@@ -133,10 +133,10 @@ coefficient of the corresponding vertical corner.
 
 This is the entrywise conversion between a first-site compression and the
 left side of Figure 7 in arXiv:1606.00608, lines 1909--1913. -/
-theorem coordinateCompression_eq_markedChainCoefficient
-    (M : MPOTensor d D) (V : Matrix (Fin d) (Fin n) ℂ)
-    (N : ℕ) (r s : Fin n) (σ τ : Fin N → Fin d) :
-    (∑ i : Fin d, ∑ j : Fin d,
+theorem coordinateCompression_eq_markedChainCoefficient {α : Type*} [Fintype α]
+    (M : MPTensor (α × α) (Fin D)) (V : Matrix α (Fin n) ℂ)
+    (N : ℕ) (r s : Fin n) (σ τ : Fin N → α) :
+    (∑ i : α, ∑ j : α,
         star (V i r) *
           mpo M (N + 1) (Fin.cons i σ) (Fin.cons j τ) * V j s) =
       markedChainCoefficient
@@ -158,9 +158,9 @@ chain equals the reflected chain of Figure 7.
 This is the scalar cancellation shared by every reflected marked-chain
 identity: the positive scalar is self-conjugate, so it cancels from both sides
 of the conjugate identity. -/
-theorem markedChainCoefficient_eq_reflectedAdjoint_of_mul_eq_star
-    (A : MPOTensor D n) (M : MPOTensor d D) {c : ℂ} (hc : (0 : ℂ) < c)
-    (N : ℕ) (r s : Fin n) (σ τ : Fin N → Fin d)
+theorem markedChainCoefficient_eq_reflectedAdjoint_of_mul_eq_star {α : Type*}
+    (A : MPOTensor D n) (M : MPTensor (α × α) (Fin D)) {c : ℂ} (hc : (0 : ℂ) < c)
+    (N : ℕ) (r s : Fin n) (σ τ : Fin N → α)
     (h : c * markedChainCoefficient A M r s (List.ofFn σ) (List.ofFn τ) =
       star (c * markedChainCoefficient A M s r (List.ofFn τ) (List.ofFn σ))) :
     markedChainCoefficient A M r s (List.ofFn σ) (List.ofFn τ) =
@@ -172,14 +172,14 @@ theorem markedChainCoefficient_eq_reflectedAdjoint_of_mul_eq_star
 
 /-- The coordinate compression of an MPDO is Hermitian for every tail
 length. -/
-theorem IsMPDO.coordinateCompression_star
-    {M : MPOTensor d D} (hM : IsMPDO M)
-    (V : Matrix (Fin d) (Fin n) ℂ) (N : ℕ)
-    (r s : Fin n) (σ τ : Fin N → Fin d) :
-    (∑ i : Fin d, ∑ j : Fin d,
+theorem IsMPDO.coordinateCompression_star {α : Type*} [Fintype α]
+    {M : MPTensor (α × α) (Fin D)} (hM : IsMPDO M)
+    (V : Matrix α (Fin n) ℂ) (N : ℕ)
+    (r s : Fin n) (σ τ : Fin N → α) :
+    (∑ i : α, ∑ j : α,
         star (V i r) *
           mpo M (N + 1) (Fin.cons i σ) (Fin.cons j τ) * V j s) =
-      star (∑ i : Fin d, ∑ j : Fin d,
+      star (∑ i : α, ∑ j : α,
         star (V i s) *
           mpo M (N + 1) (Fin.cons i τ) (Fin.cons j σ) * V j r) := by
   rw [Finset.sum_sum_star_mul_mul_eq_star]
@@ -199,16 +199,16 @@ needed to pass from this identity for two grouped sectors to Figure 8.
 
 Source: arXiv:1606.00608, proof of Proposition 4.13, Figure 7 and lines
 1909--1913. -/
-theorem IsMPDO.markedChainCoefficient_eq_reflectedAdjoint
-    {M : MPOTensor d D} (hM : IsMPDO M)
-    (A : MPOTensor D n) (V : Matrix (Fin d) (Fin n) ℂ)
+theorem IsMPDO.markedChainCoefficient_eq_reflectedAdjoint {α : Type*} [Fintype α]
+    {M : MPTensor (α × α) (Fin D)} (hM : IsMPDO M)
+    (A : MPOTensor D n) (V : Matrix α (Fin n) ℂ)
     (c : ℂ) (hc : (0 : ℂ) < c)
     (hcorner : ∀ v, Vᴴ * verticalTensor M v * V = c • A v)
-    (N : ℕ) (r s : Fin n) (σ τ : Fin N → Fin d) :
+    (N : ℕ) (r s : Fin n) (σ τ : Fin N → α) :
     markedChainCoefficient A M r s (List.ofFn σ) (List.ofFn τ) =
       markedChainCoefficient (reflectedAdjoint A) (MPOTensor.adjointTensor M) r s
         (List.ofFn σ).reverse (List.ofFn τ).reverse := by
-  have hscale : ∀ (r s : Fin n) (σs τs : List (Fin d)),
+  have hscale : ∀ (r s : Fin n) (σs τs : List α),
       markedChainCoefficient
           (fun v => Vᴴ * verticalTensor M v * V) M r s
           σs τs = c * markedChainCoefficient A M r s σs τs := by

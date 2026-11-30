@@ -453,7 +453,8 @@ theorem isStepChain_edgeConstruction (hD : IsAngularScale q G a A₀ m₀ 60 D L
         l.map (Function.update A x
           (treatedFrame (q := q) P rank R hr ∅ Ce (Bl.auxGuide e (bandWord Ce []))))) := by
     rw [haux0, Function.update_eq_self, treatedFrame_empty_congr P rank R L₁ Ce]
-    exact IsStepChain.single ⟨hasSourceBoundedChange_refl _ _ _ _ _ _ hε0, List.cons_ne_nil _ _⟩
+    exact IsStepChain.single
+      ⟨QuantumCircuit.Party.hasSourceBoundedChange_refl _ _ _ _ _ _ _ hε0, List.cons_ne_nil _ _⟩
   have c₁ := isStepChain_aux (treatedFrame (q := q) P rank R hr ∅ Ce (Bl.completedGuide E)) hl
     hx A hΩ1 (isStepChain_auxBirths hD hLL hΩ hΩ₁ hm₀ hA₀ hc hL hk2 P rank R hlarge done e hr
       (by omega) hK hpt Ce)

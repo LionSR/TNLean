@@ -27,7 +27,7 @@ open scoped Matrix Kronecker BigOperators
 namespace SpinChain.PropagatesWithin
 
 variable {d : ℕ} [NeZero d]
-  {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
+  {ω : QuasiLocalAlgebra (Fin d) ≃⋆ₐ[ℂ] QuasiLocalAlgebra (Fin d)}
   (hω : PropagatesWithin ω (Finset.Icc (-1) 1))
 
 /-- The standard-form four-half-site matrix, in actual neighbouring
@@ -44,40 +44,43 @@ theorem twoLinkOutputObservable_eq_constantMargolusGateRule
     (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     bipartiteMatrixToQuasiLocalObservable (disjoint_leftPair_rightPair 0)
         (Matrix.reindex
-          ((consecutivePairConfigEquiv d (-1)).prodCongr (consecutivePairConfigEquiv d 1))
-          ((consecutivePairConfigEquiv d (-1)).prodCongr (consecutivePairConfigEquiv d 1))
+          ((consecutivePairConfigEquiv (Fin d) (-1)).prodCongr
+            (consecutivePairConfigEquiv (Fin d) 1))
+          ((consecutivePairConfigEquiv (Fin d) (-1)).prodCongr
+            (consecutivePairConfigEquiv (Fin d) 1))
           (MPOTensor.twoLinkOutputObservable u v A)) =
       constantMargolusGateRule hω v (u * A * uᴴ) := by
   classical
-  let e := (consecutivePairConfigEquiv d (-1)).prodCongr (consecutivePairConfigEquiv d 1)
-  let H := (bipartiteMatrixToQuasiLocalObservable (d := d)
+  let e := (consecutivePairConfigEquiv (Fin d) (-1)).prodCongr
+    (consecutivePairConfigEquiv (Fin d) 1)
+  let H := (bipartiteMatrixToQuasiLocalObservable (α := Fin d)
     (disjoint_leftPair_rightPair 0)).comp (Matrix.matrixReindexStarAlgEquiv e).toStarAlgHom
   have hleft (B : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-      quasiLocalTranslation d (-2)
-          (matrixToQuasiLocalObservable d (rightPair 0)
-            (Matrix.reindex (consecutivePairConfigEquiv d 1)
-              (consecutivePairConfigEquiv d 1) B)) =
-        matrixToQuasiLocalObservable d (leftPair 0)
-          (Matrix.reindex (consecutivePairConfigEquiv d (-1))
-            (consecutivePairConfigEquiv d (-1)) B) := by
-    exact quasiLocalTranslation_consecutivePair d (-2) 1 B
+      quasiLocalTranslation (Fin d) (-2)
+          (matrixToQuasiLocalObservable (Fin d) (rightPair 0)
+            (Matrix.reindex (consecutivePairConfigEquiv (Fin d) 1)
+              (consecutivePairConfigEquiv (Fin d) 1) B)) =
+        matrixToQuasiLocalObservable (Fin d) (leftPair 0)
+          (Matrix.reindex (consecutivePairConfigEquiv (Fin d) (-1))
+            (consecutivePairConfigEquiv (Fin d) (-1)) B) := by
+    exact quasiLocalTranslation_consecutivePair (Fin d) (-2) 1 B
   have hproduct (B C : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
       H (B ⊗ₖ C) =
-        matrixToQuasiLocalObservable d (leftPair 0)
-            (Matrix.reindex (consecutivePairConfigEquiv d (-1))
-              (consecutivePairConfigEquiv d (-1)) B) *
-          matrixToQuasiLocalObservable d (rightPair 0)
-            (Matrix.reindex (consecutivePairConfigEquiv d 1)
-              (consecutivePairConfigEquiv d 1) C) := by
+        matrixToQuasiLocalObservable (Fin d) (leftPair 0)
+            (Matrix.reindex (consecutivePairConfigEquiv (Fin d) (-1))
+              (consecutivePairConfigEquiv (Fin d) (-1)) B) *
+          matrixToQuasiLocalObservable (Fin d) (rightPair 0)
+            (Matrix.reindex (consecutivePairConfigEquiv (Fin d) 1)
+              (consecutivePairConfigEquiv (Fin d) 1) C) := by
     have hreindex : Matrix.reindex e e (B ⊗ₖ C) =
-        Matrix.reindex (consecutivePairConfigEquiv d (-1))
-            (consecutivePairConfigEquiv d (-1)) B ⊗ₖ
-          Matrix.reindex (consecutivePairConfigEquiv d 1)
-            (consecutivePairConfigEquiv d 1) C := by
+        Matrix.reindex (consecutivePairConfigEquiv (Fin d) (-1))
+            (consecutivePairConfigEquiv (Fin d) (-1)) B ⊗ₖ
+          Matrix.reindex (consecutivePairConfigEquiv (Fin d) 1)
+            (consecutivePairConfigEquiv (Fin d) 1) C := by
       ext x y
       rfl
     change bipartiteMatrixToQuasiLocalObservable _ (Matrix.reindex e e (B ⊗ₖ C)) = _
-    exact (congrArg (bipartiteMatrixToQuasiLocalObservable (d := d)
+    exact (congrArg (bipartiteMatrixToQuasiLocalObservable (α := Fin d)
       (disjoint_leftPair_rightPair 0)) hreindex).trans
         (bipartiteMatrixToQuasiLocalObservable_kronecker (disjoint_leftPair_rightPair 0) _ _)
   change H (MPOTensor.twoLinkOutputObservable u v A) = _
@@ -98,18 +101,18 @@ theorem exists_standardFormTensor_actual_margolus_rule (hcov : TranslationCovari
       (v : Matrix (Fin d × Fin d) (Fin (supportAlgebraMatrixSize hω 1) ×
           Fin (supportAlgebraMatrixSize hω 0)) ℂ)
       (_S : MPOTensor.TwoSiteStandardFormData (MPOTensor.standardFormTensorOfGates u v) u v),
-      (MPOTensor.standardFormTensorOfGates u v).IsMPU ∧
+      MPOTensor.IsMPU (MPOTensor.standardFormTensorOfGates u v) ∧
       ∀ (t : ℤ) (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ),
-        ω (quasiLocalTranslation d t (matrixToQuasiLocalObservable d (evenPair 0)
-          (Matrix.reindex (consecutivePairConfigEquiv d 0)
-            (consecutivePairConfigEquiv d 0) A))) =
-          quasiLocalTranslation d t
+        ω (quasiLocalTranslation (Fin d) t (matrixToQuasiLocalObservable (Fin d) (evenPair 0)
+          (Matrix.reindex (consecutivePairConfigEquiv (Fin d) 0)
+            (consecutivePairConfigEquiv (Fin d) 0) A))) =
+          quasiLocalTranslation (Fin d) t
             (bipartiteMatrixToQuasiLocalObservable (disjoint_leftPair_rightPair 0)
               (Matrix.reindex
-                ((consecutivePairConfigEquiv d (-1)).prodCongr
-                  (consecutivePairConfigEquiv d 1))
-                ((consecutivePairConfigEquiv d (-1)).prodCongr
-                  (consecutivePairConfigEquiv d 1))
+                ((consecutivePairConfigEquiv (Fin d) (-1)).prodCongr
+                  (consecutivePairConfigEquiv (Fin d) 1))
+                ((consecutivePairConfigEquiv (Fin d) (-1)).prodCongr
+                  (consecutivePairConfigEquiv (Fin d) 1))
                 (MPOTensor.twoLinkOutputObservable u v A))) := by
   obtain ⟨u, v, hu, hv, _, _, hlocal⟩ := exists_fixed_margolus_unitary_gates hω hcov
   refine ⟨u, v, MPOTensor.standardFormTensorOfGatesData u v hu hv,

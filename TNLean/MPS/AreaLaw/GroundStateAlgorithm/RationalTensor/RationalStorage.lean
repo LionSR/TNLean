@@ -19,6 +19,8 @@ The estimates concern its scalar and tensor entries, and assert no cost
 for constructing the representation or performing arithmetic on it.
 -/
 
+open BoundarySDP
+
 namespace TNLean.MPS.AreaLaw
 
 /-- The number of actual local entries on the varying virtual spaces is at

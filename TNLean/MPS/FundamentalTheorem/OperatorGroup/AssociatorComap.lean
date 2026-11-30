@@ -49,17 +49,17 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor.GroupFamily
 
-variable {G H : Type*} [Group G] [Group H] {d : ℕ}
+variable {G H : Type*} [Group G] [Group H] {α : Type*}
 
 /-- **Restriction along a homomorphism**: the family `a ↦ O_{f a}` indexed by `H`. -/
-def comap (F : GroupFamily G d) (f : H →* G) : GroupFamily H d where
+def comap (F : GroupFamily G α) (f : H →* G) : GroupFamily H α where
   bondDim a := F.bondDim (f a)
   bondDim_pos a := F.bondDim_pos (f a)
   tensor a := F.tensor (f a)
 
 omit [Group H] in
 /-- Two families with the same bond dimensions and the same tensors are equal. -/
-theorem ext_of_heq {F F' : GroupFamily H d} (hb : F.bondDim = F'.bondDim)
+theorem ext_of_heq {F F' : GroupFamily H α} (hb : F.bondDim = F'.bondDim)
     (ht : ∀ a, HEq (F.tensor a) (F'.tensor a)) : F = F' := by
   obtain ⟨b, hbpos, t⟩ := F
   obtain ⟨b', hbpos', t'⟩ := F'
@@ -67,7 +67,7 @@ theorem ext_of_heq {F F' : GroupFamily H d} (hb : F.bondDim = F'.bondDim)
   obtain rfl : t = t' := funext fun a ↦ eq_of_heq (ht a)
   rfl
 
-variable {F : GroupFamily G d}
+variable [Fintype α] {F : GroupFamily G α}
 
 /-- The restriction of a normal representation along a homomorphism is a normal
 representation.
@@ -81,6 +81,7 @@ theorem IsNormalRepresentation.comap (hF : F.IsNormalRepresentation) (f : H →*
     change mpo (F.tensor (f a)) N * mpo (F.tensor (f b)) N = mpo (F.tensor (f (a * b))) N
     rw [hF.operator_mul _ _ N hN, map_mul]
 
+omit [Fintype α] in
 /-- The bond identification of the restricted family is that of the ambient family at the
 images. -/
 theorem castMat_comap (f : H →* G) {a b : H} (e : a = b) :
@@ -134,7 +135,7 @@ Scalar three-cochains are indexed by groups in `Type`. -/
 
 namespace MPOTensor.GroupFamily
 
-variable {G H : Type} [Group G] [Group H] {d : ℕ} {F : GroupFamily G d}
+variable {G H : Type} [Group G] [Group H] {α : Type*} [Fintype α] {F : GroupFamily G α}
 
 namespace FusionData
 
@@ -171,7 +172,7 @@ theorem cyclicInvariant_omega_map (hF : F.IsNormalRepresentation)
 /-- `cyclicInvariant_omega_map` for a family `F'` equal to the restriction along `f`, for
 instance a family indexed by `H` whose tensors are written out explicitly. -/
 theorem cyclicInvariant_omega_map_of_comap_eq (hF : F.IsNormalRepresentation)
-    {F' : GroupFamily H d} (hF' : F.comap f = F') (fd' : F'.FusionData) {a : H} {n : ℕ}
+    {F' : GroupFamily H α} (hF' : F.comap f = F') (fd' : F'.FusionData) {a : H} {n : ℕ}
     (ha : a ^ n = 1) :
     ScalarThreeCochain.cyclicInvariant fd.omega (f a) n =
       ScalarThreeCochain.cyclicInvariant fd'.omega a n := by

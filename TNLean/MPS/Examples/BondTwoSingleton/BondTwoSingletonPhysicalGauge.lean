@@ -37,7 +37,7 @@ multiplication by `X⁻¹`.
 This is the physical-similarity deformation used in the model-specific
 calculation motivated by arXiv:1606.00608, Appendix C.4, lines 2048--2057. -/
 def gaugeDeformedBaseMPO (X : GL I ℂ) : MPOTensor 2 4 :=
-  (baseMPO.ketLeftMul (X : Matrix I I ℂ)).braRightMul
+  braRightMul (ketLeftMul baseMPO (X : Matrix I I ℂ))
     ((X⁻¹ : GL I ℂ) : Matrix I I ℂ)
 
 /-- The vertical tensor of the physically deformed MPO is the corresponding
@@ -215,8 +215,8 @@ private lemma gaugedNormalizedSingleton_verticalAssembledTensor :
   simp only [Matrix.reindex_apply, hscaled]
   fin_cases i <;> fin_cases j <;> rfl
 
-private theorem gaugeDeformedBaseMPO_isCPSVBasis :
-    MPSTensor.IsCPSVBasisOfNormalTensors
+private theorem gaugeDeformedBaseMPO_isBasisOfNormalTensors :
+    MPSTensor.IsBasisOfNormalTensors
       (verticalTensor (gaugeDeformedBaseMPO gauge))
       (fun _alpha : Fin 1 ↦ ⟨2, gaugedNormalizedSingletonTensor⟩) := by
   refine {
@@ -225,7 +225,7 @@ private theorem gaugeDeformedBaseMPO_isCPSVBasis :
     eventually_li := ?_
   }
   · intro N hN
-    obtain ⟨c, hc⟩ := normalizedSingleton_isCPSVBasis.spans_mpv N hN
+    obtain ⟨c, hc⟩ := normalizedSingleton_isBasisOfNormalTensors.spans_mpv N hN
     refine ⟨c, fun sigma ↦ ?_⟩
     calc
       MPTensor.mpv (verticalTensor (gaugeDeformedBaseMPO gauge)) sigma =
@@ -240,7 +240,7 @@ private theorem gaugeDeformedBaseMPO_isCPSVBasis :
         congr 1
         exact MPTensor.GaugeEquiv.sameMPV
           normalizedSingletonTensor_gaugeEquiv_gauged N sigma
-  · obtain ⟨N₀, hLI⟩ := normalizedSingleton_isCPSVBasis.eventually_li
+  · obtain ⟨N₀, hLI⟩ := normalizedSingleton_isBasisOfNormalTensors.eventually_li
     refine ⟨N₀, fun N hN ↦ ?_⟩
     have hstates :
         (fun _alpha : Fin 1 ↦
@@ -333,7 +333,7 @@ noncomputable def gaugeDeformedBaseMPOBNTAlgebraTensorClause :
       Complex.zero_lt_real.mpr singletonScale_pos
     simpa using inv_pos.mpr hs
   coisometry := singletonVerticalCoisometry_coisometry
-  isCPSVBNT := gaugeDeformedBaseMPO_isCPSVBasis
+  isBasisOfNormalTensors := gaugeDeformedBaseMPO_isBasisOfNormalTensors
   forward := gaugeDeformedBaseMPO_vertical_forward
   reconstruction := gaugeDeformedBaseMPO_vertical_reconstruction
   coeffs := normalizedSingletonCoeffs
@@ -442,12 +442,12 @@ horizontal CPSV canonical form of `II_CF1`.
 
 Source: CPSV16, Section II.A, lines 214--245, and the use of horizontal
 canonical form in Theorem 4.14(ii). -/
-theorem gaugeDeformedBaseMPO_isCPSVCanonicalForm :
-    MPTensor.IsCPSVCanonicalForm (gaugeDeformedBaseMPO gauge) := by
+theorem gaugeDeformedBaseMPO_isCanonicalForm :
+    MPTensor.IsCanonicalForm (gaugeDeformedBaseMPO gauge) := by
   rw [gaugeDeformedBaseMPO_eq_symbolBlocks]
-  exact MPTensor.IsCPSVCanonicalForm.reindexPhysical (MPTensor.CPSVCanonicalFormData.ofBlocks
+  exact MPTensor.IsCanonicalForm.reindexPhysical (MPTensor.CanonicalFormData.ofBlocks
     (fun _ : Fin 4 ↦ by simp) (fun _ : Fin 4 ↦ (5 / 4 : ℂ)) (fun _ ↦ by norm_num)
     gaugeDeformedSymbolBlocks
-    (fun a ↦ gaugeDeformedSymbolTensor_isNormalTensor a)).isCPSVCanonicalForm _
+    (fun a ↦ gaugeDeformedSymbolTensor_isNormalTensor a)).isCanonicalForm _
 
 end MPOTensor.BondTwoSingletonBaseModel

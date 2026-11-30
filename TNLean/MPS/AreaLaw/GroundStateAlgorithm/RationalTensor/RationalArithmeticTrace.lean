@@ -24,6 +24,8 @@ here compare concrete arithmetic evaluators; they do not assert that source
 claim.
 -/
 
+open BoundarySDP
+
 namespace TNLean.MPS.AreaLaw.RationalArithmeticTrace
 
 /-- One rational operation, with its actual operands. -/

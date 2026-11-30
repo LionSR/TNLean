@@ -8,6 +8,8 @@ import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
 import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 import Mathlib.Analysis.Matrix.Hermitian
 import QICLean.Channel.Schmidt.Rank
+import QICLean.Analysis.Norm.ExpectationOverlap
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import TNLean.MPS.AreaLaw.ViableSet.LeftCoordinates
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
@@ -147,16 +149,6 @@ abbrev RightBlockMatrix (L q k : ℕ) : Type :=
 
 /-! ### The cut matrix of `K ψ` -/
 
-/-- The coefficient matrix of `(A ⊗ B) ψ` is `A C Bᵀ` for the coefficient matrix `C` of `ψ`. -/
-private theorem schmidtCoeffMatrix_kronecker_mulVec_eq {m n : Type*} [Fintype m] [Fintype n]
-    (A : Matrix m m ℂ) (B : Matrix n n ℂ) (ψ : m × n → ℂ) :
-    schmidtCoeffMatrix ((A ⊗ₖ B) *ᵥ ψ) = A * schmidtCoeffMatrix ψ * Bᵀ := by
-  classical
-  have h : A ⊗ₖ B = (A ⊗ₖ (1 : Matrix n n ℂ)) * ((1 : Matrix m m ℂ) ⊗ₖ B) := by
-    rw [← Matrix.mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
-  rw [h, ← Matrix.mulVec_mulVec, Matrix.schmidtCoeffMatrix_kronecker_one_mulVec,
-    Matrix.schmidtCoeffMatrix_one_kronecker_mulVec, Matrix.mul_assoc]
-
 /-- **The cut matrix of `K ψ`.** If `K = ∑_{j ∈ J} A_j ⊗ B_j` in the coordinates of the cut after
 `i` sites, the cut matrix of `K ψ` is `∑_j A_j M (B_j)ᵀ` for the cut matrix `M` of `ψ`
 (arXiv:1307.5143v1, algo53.tex, decomposition `e:decomp`, lines 584–588). -/
@@ -171,7 +163,7 @@ theorem cutMatrix_toEuclideanLin_eq_sum {J : Finset ι} {A : ι → LeftBlockMat
   ext a b
   simp only [schmidtCoeffMatrix_apply, Finset.sum_apply, Matrix.sum_apply]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  exact congrFun (congrFun (schmidtCoeffMatrix_kronecker_mulVec_eq (A j) (B j)
+  exact congrFun (congrFun (schmidtCoeffMatrix_kronecker_mulVec (A j) (B j)
     (WithLp.ofLp (ManyBody.cutVector (X := fun _ ↦ Fin q) (interval L 0 i) ψ))) a) b
 
 /-! ### The new set and its support -/
@@ -238,41 +230,6 @@ theorem toEuclideanLin_mem_leftSupportSubmodule_errorReductionSet {J : Finset ι
 
 /-! ### The witness -/
 
-/-- **Overlap under a perturbation.** Let `Γ` be a unit vector and `x` a vector with
-`‖x‖ ≥ c > 0` and `|⟨Γ, x⟩| ≥ (1 - ε) ‖x‖`, `ε ≥ 0`. If `‖y - x‖ ≤ η`, then
-`|⟨Γ, y⟩| ≥ (1 - ε - 2 η / c) ‖y‖`. This is the step from `A v` to `K v` in the proof of Claim
-`c:errorreduction` (arXiv:1307.5143v1, algo53.tex, line 589), with the lower bound `c` on
-`‖A v‖` that the step needs; see the module docstring. -/
-theorem mul_norm_le_norm_inner_of_norm_sub_le {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℂ E] {Γ x y : E} {ε η c : ℝ} (hΓ : ‖Γ‖ = 1) (hε : 0 ≤ ε) (hη : 0 ≤ η)
-    (hc : 0 < c) (hcx : c ≤ ‖x‖) (hx : (1 - ε) * ‖x‖ ≤ ‖⟪Γ, x⟫_ℂ‖) (hxy : ‖y - x‖ ≤ η) :
-    (1 - ε - 2 * η / c) * ‖y‖ ≤ ‖⟪Γ, y⟫_ℂ‖ := by
-  have hin : ‖⟪Γ, x⟫_ℂ‖ - η ≤ ‖⟪Γ, y⟫_ℂ‖ := by
-    have h1 : ‖⟪Γ, y - x⟫_ℂ‖ ≤ η := by
-      refine (norm_inner_le_norm (𝕜 := ℂ) Γ (y - x)).trans ?_
-      rw [hΓ, one_mul]
-      exact hxy
-    have h2 : ⟪Γ, x⟫_ℂ = ⟪Γ, y⟫_ℂ - ⟪Γ, y - x⟫_ℂ := by
-      rw [inner_sub_right]
-      ring
-    have h3 := norm_sub_le ⟪Γ, y⟫_ℂ ⟪Γ, y - x⟫_ℂ
-    rw [← h2] at h3
-    linarith
-  have hy : ‖y‖ ≤ ‖x‖ + η := by
-    have e : x + (y - x) = y := by abel
-    have h := norm_add_le x (y - x)
-    rw [e] at h
-    linarith
-  rcases le_or_gt (1 - ε - 2 * η / c) 0 with ht | ht
-  · have h0 := mul_le_mul_of_nonneg_right ht (norm_nonneg y)
-    rw [zero_mul] at h0
-    exact h0.trans (norm_nonneg _)
-  · have hq : 2 * η ≤ 2 * η / c * ‖x‖ := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ hc]
-      nlinarith [mul_le_mul_of_nonneg_left hcx hη]
-    have hq2 : 0 ≤ 2 * η / c * η := by positivity
-    nlinarith [mul_le_mul_of_nonneg_left hy ht.le, mul_nonneg hε hη]
-
 /-- **The witness of the error-reduced set** (arXiv:1307.5143v1, algo53.tex, line 589). Let
 `K = ∑_{j ∈ J} A_j ⊗ B_j` across the cut after `i` sites, let `v` be a unit vector in
 `Span(S) ⊗ H_R` and let `A₀` satisfy `‖A₀ v‖ ≥ c > 0` and `|⟨Γ, A₀ v⟩| ≥ (1 - ε) ‖A₀ v‖`.
@@ -313,20 +270,6 @@ theorem isViable_errorReductionSet_of_witness {J : Finset ι} {A : ι → LeftBl
       _ ≤ ‖⟪Γ, y⟫_ℂ‖ := habs
   · exact (leftSupportSubmodule _).smul_mem _
       (toEuclideanLin_mem_leftSupportSubmodule_errorReductionSet hK hvS)
-
-/-- An operator that is Hermitian and fixes the unit vector `Γ` does not shrink the overlap with
-`Γ`: `‖A₀ v‖ ≥ |⟨v, Γ⟩|`. The source's operator `A` has these properties (arXiv:1307.5143v1,
-algo53.tex, line 602). -/
-theorem norm_inner_le_norm_toEuclideanLin_of_fixed {m : Type*} [Fintype m] [DecidableEq m]
-    {A₀ : Matrix m m ℂ} (hA₀ : A₀.IsHermitian) {Γ : EuclideanSpace ℂ m} (hΓ : ‖Γ‖ = 1)
-    (hfix : toEuclideanLin A₀ Γ = Γ) (v : EuclideanSpace ℂ m) :
-    ‖⟪v, Γ⟫_ℂ‖ ≤ ‖toEuclideanLin A₀ v‖ := by
-  have hsym := Matrix.isSymmetric_toEuclideanLin_iff.mpr hA₀
-  have h1 : ⟪Γ, toEuclideanLin A₀ v⟫_ℂ = ⟪Γ, v⟫_ℂ := by
-    rw [← hsym Γ v, hfix]
-  calc ‖⟪v, Γ⟫_ℂ‖ = ‖⟪Γ, toEuclideanLin A₀ v⟫_ℂ‖ := by rw [h1, norm_inner_symm]
-    _ ≤ ‖Γ‖ * ‖toEuclideanLin A₀ v‖ := norm_inner_le_norm (𝕜 := ℂ) _ _
-    _ = ‖toEuclideanLin A₀ v‖ := by rw [hΓ, one_mul]
 
 /-- **Claim `c:errorreduction`, viability** (arXiv:1307.5143v1, algo53.tex, lines 580–589). Let
 `Γ` be a unit vector, `A₀` a Hermitian operator with `A₀ Γ = Γ` and `K = ∑_{j ∈ J} A_j ⊗ B_j`

@@ -401,8 +401,9 @@ theorem coarse_mutualInformation_le_square_of_sublinearCollarBound {q : ℕ}
         groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
         ∀ c : ℤ × ℤ, ∀ T : Finset (ℤ × ℤ), IsBoxUnion N₀ T →
           (∀ x ∈ T, ∀ y ∈ T, ((supDist x y : ℤ) : ℝ) ≤ A₀ * u) →
-          ∀ X ⊆ Finset.univ.filter (fun v : Vertex L ↦ rectangleEmbedding v + c ∈ T),
-          ∀ E : Finset (Vertex L),
+          ∀ X ⊆ Finset.univ.filter
+              (fun v : SquareLatticeVertex L L ↦ rectangleEmbedding v + c ∈ T),
+          ∀ E : Finset (SquareLatticeVertex L L),
             (∀ t ∈ T, ∀ v ∈ E,
               u ^ β < ((supDist t (rectangleEmbedding v + c) : ℤ) : ℝ)) →
             ManyBody.regionMutualInformation Ω X E ≤ C := by

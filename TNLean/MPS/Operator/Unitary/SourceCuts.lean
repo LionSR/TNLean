@@ -83,26 +83,28 @@ open scoped ComplexOrder Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ} (U : MPOTensor d D)
+section ArbitraryAlphabet
+
+variable {α : Type*} {D : ℕ} (U : MPTensor (α × α) (Fin D))
 
 /-! ### Product-index source matrices (primary definitions) -/
 
 /-- ${\cal M}_1$: group **row = (up, right)** and **column = (left, down)**.
 
-The entry $({\cal M}_1)_{(i,\beta),(\alpha,j)}$ equals `U i j α β`.  The
+The entry $({\cal M}_1)_{(i,\beta),(\alpha,j)}$ equals `U (i, j) α β`.  The
 row/column orientation is determined by arXiv:1703.09188, Figures
 `II_X1Y1.png` and `II_SVDforms2.png`: the row factor $X_1$ carries the up
 and right legs, and the column factor $Y_1$ carries the left and down legs. -/
-def sourceCutM₁ : Matrix (Fin d × Fin D) (Fin D × Fin d) ℂ :=
-  fun (i, β) (α, j) => U (i, j) α β
+def sourceCutM₁ : Matrix (α × Fin D) (Fin D × α) ℂ :=
+  fun (i, b) (a, j) => U (i, j) a b
 
 /-- ${\cal M}_2$: group **row = (left, up)** and **column = (down, right)**.
 
-The entry $({\cal M}_2)_{(\alpha,i),(j,\beta)}$ equals `U i j α β`.
+The entry $({\cal M}_2)_{(\alpha,i),(j,\beta)}$ equals `U (i, j) α β`.
 
 This follows arXiv:1703.09188, eq.~(II_SVD). -/
-def sourceCutM₂ : Matrix (Fin D × Fin d) (Fin d × Fin D) ℂ :=
-  fun (α, i) (j, β) => U (i, j) α β
+def sourceCutM₂ : Matrix (Fin D × α) (α × Fin D) ℂ :=
+  fun (a, i) (j, b) => U (i, j) a b
 
 /-! ### Entry lemmas — `[simp]` -/
 
@@ -110,11 +112,11 @@ def sourceCutM₂ : Matrix (Fin D × Fin d) (Fin d × Fin D) ℂ :=
 
 Source: CPSV17 source cut `II_SVD`, lines 458--477, and the factor diagrams
 `X1Y1` and `SVDforms2`, lines 508--530. -/
-@[simp] lemma sourceCutM₁_apply (i : Fin d) (β : Fin D) (α : Fin D) (j : Fin d) :
-    sourceCutM₁ U (i, β) (α, j) = U (i, j) α β := rfl
+@[simp] lemma sourceCutM₁_apply (i : α) (b : Fin D) (a : Fin D) (j : α) :
+    sourceCutM₁ U (i, b) (a, j) = U (i, j) a b := rfl
 
-@[simp] lemma sourceCutM₂_apply (α : Fin D) (i : Fin d) (j : Fin d) (β : Fin D) :
-    sourceCutM₂ U (α, i) (j, β) = U (i, j) α β := rfl
+@[simp] lemma sourceCutM₂_apply (a : Fin D) (i : α) (j : α) (b : Fin D) :
+    sourceCutM₂ U (a, i) (j, b) = U (i, j) a b := rfl
 
 /-- Physical adjunction exchanges the first source cut with the adjoint of the second cut:
 $$M_1(U^\sharp)=M_2(U)^*.$$
@@ -125,8 +127,8 @@ lines 1201–1207 use the resulting adjoint family to reverse the index. -/
 theorem sourceCutM₁_physicalAdjointTensor :
     sourceCutM₁ (physicalAdjointTensor U) = (sourceCutM₂ U)ᴴ := by
   ext row col
-  rcases row with ⟨i, β⟩
-  rcases col with ⟨α, j⟩
+  rcases row with ⟨i, b⟩
+  rcases col with ⟨a, j⟩
   rfl
 
 /-- Physical adjunction exchanges the second source cut with the adjoint of the first cut:
@@ -138,37 +140,43 @@ lines 1201–1207 use the resulting adjoint family to reverse the index. -/
 theorem sourceCutM₂_physicalAdjointTensor :
     sourceCutM₂ (physicalAdjointTensor U) = (sourceCutM₁ U)ᴴ := by
   ext row col
-  rcases row with ⟨α, i⟩
-  rcases col with ⟨j, β⟩
+  rcases row with ⟨a, i⟩
+  rcases col with ⟨j, b⟩
   rfl
 
 /-- Physical reindexing acts on the up leg of each row and the down leg of
 each column of the first source cut.
 
 Source: arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--847. -/
-theorem sourceCutM₁_reindexPhysical {d' : ℕ} (e : Fin d' ≃ Fin d) :
+theorem sourceCutM₁_reindexPhysical {α' : Type*} (e : α' ≃ α) :
     sourceCutM₁ (reindexPhysical e U) =
       Matrix.reindex (Equiv.prodCongr e.symm (Equiv.refl (Fin D)))
         (Equiv.prodCongr (Equiv.refl (Fin D)) e.symm) (sourceCutM₁ U) := by
   ext row col
-  rcases row with ⟨i, β⟩
-  rcases col with ⟨α, j⟩
+  rcases row with ⟨i, b⟩
+  rcases col with ⟨a, j⟩
   simp [sourceCutM₁, reindexPhysical, Matrix.reindex_apply]
 
 /-- Physical reindexing acts on the up leg of each row and the down leg of
 each column of the second source cut.
 
 Source: arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--847. -/
-theorem sourceCutM₂_reindexPhysical {d' : ℕ} (e : Fin d' ≃ Fin d) :
+theorem sourceCutM₂_reindexPhysical {α' : Type*} (e : α' ≃ α) :
     sourceCutM₂ (reindexPhysical e U) =
       Matrix.reindex (Equiv.prodCongr (Equiv.refl (Fin D)) e.symm)
         (Equiv.prodCongr e.symm (Equiv.refl (Fin D))) (sourceCutM₂ U) := by
   ext row col
-  rcases row with ⟨α, i⟩
-  rcases col with ⟨j, β⟩
+  rcases row with ⟨a, i⟩
+  rcases col with ⟨j, b⟩
   simp [sourceCutM₂, reindexPhysical, Matrix.reindex_apply]
 
+end ArbitraryAlphabet
+
 /-! ### Reindexing to finite intervals -/
+
+section FinCuts
+
+variable {d D : ℕ} (U : MPOTensor d D)
 
 /-- ${\cal M}_1$ reindexed to `Fin (d * D)` rows and `Fin (D * d)` columns
 via the standard product encoding `finProdFinEquiv`.
@@ -219,7 +227,13 @@ lemma sourceCutM₂_rank_eq_sourceCutM₂Fin_rank :
     (sourceCutM₂ U).rank = (sourceCutM₂Fin U).rank := by
   rw [sourceCutM₂Fin_eq_reindex, Matrix.rank_reindex]
 
+end FinCuts
+
 /-! ### Right and left ranks $r$ and $\ell$ (definition `defnrl`, lines 697–704) -/
+
+section Ranks
+
+variable {α : Type*} [Fintype α] {D : ℕ} (U : MPTensor (α × α) (Fin D))
 
 /-- The **right rank** $r = \operatorname{rank} {\cal M}_1$, as in
 arXiv:1703.09188, definition `defnrl` (lines 450–477) and lines 697–704. -/
@@ -261,7 +275,7 @@ theorem leftRank_physicalAdjointTensor : ℓ[physicalAdjointTensor U] = r[U] := 
 /-- Bijective physical reindexing preserves the right source rank.
 
 Source: arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--847. -/
-theorem rightRank_reindexPhysical {d' : ℕ} (e : Fin d' ≃ Fin d) :
+theorem rightRank_reindexPhysical {α' : Type*} [Fintype α'] (e : α' ≃ α) :
     r[reindexPhysical e U] = r[U] := by
   rw [rightRank, sourceCutM₁_reindexPhysical, Matrix.rank_reindex]
   rfl
@@ -269,25 +283,35 @@ theorem rightRank_reindexPhysical {d' : ℕ} (e : Fin d' ≃ Fin d) :
 /-- Bijective physical reindexing preserves the left source rank.
 
 Source: arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--847. -/
-theorem leftRank_reindexPhysical {d' : ℕ} (e : Fin d' ≃ Fin d) :
+theorem leftRank_reindexPhysical {α' : Type*} [Fintype α'] (e : α' ≃ α) :
     ℓ[reindexPhysical e U] = ℓ[U] := by
   rw [leftRank, sourceCutM₂_reindexPhysical, Matrix.rank_reindex]
   rfl
 
 /-! ### Rank bounds -/
 
-/-- The right rank $r = \operatorname{rank} {\cal M}_1 \le D d$,
-since ${\cal M}_1$ has $dD$ columns. -/
-theorem rightRank_bound : r[U] ≤ D * d := by
+/-- The right rank $r = \operatorname{rank} {\cal M}_1 \le D \cdot |\alpha|$. -/
+theorem rightRank_le_card : r[U] ≤ D * Fintype.card α := by
   rw [rightRank]
   refine (Matrix.rank_le_card_width (sourceCutM₁ U)).trans ?_
-  simp [Fintype.card_fin, mul_comm]
+  simp [Fintype.card_fin]
 
-/-- The left rank $\ell = \operatorname{rank} {\cal M}_2 \le D d$,
-since ${\cal M}_2$ also has $dD$ columns. -/
-theorem leftRank_bound : ℓ[U] ≤ D * d := by
+/-- The left rank $\ell = \operatorname{rank} {\cal M}_2 \le D \cdot |\alpha|$. -/
+theorem leftRank_le_card : ℓ[U] ≤ D * Fintype.card α := by
   rw [leftRank]
   refine (Matrix.rank_le_card_width (sourceCutM₂ U)).trans ?_
   simp [Fintype.card_fin, mul_comm]
+
+end Ranks
+
+/-- The right rank $r = \operatorname{rank} {\cal M}_1 \le D d$,
+since ${\cal M}_1$ has $dD$ columns. -/
+theorem rightRank_bound {d D : ℕ} (U : MPOTensor d D) : r[U] ≤ D * d := by
+  simpa [Fintype.card_fin] using rightRank_le_card U
+
+/-- The left rank $\ell = \operatorname{rank} {\cal M}_2 \le D d$,
+since ${\cal M}_2$ also has $dD$ columns. -/
+theorem leftRank_bound {d D : ℕ} (U : MPOTensor d D) : ℓ[U] ≤ D * d := by
+  simpa [Fintype.card_fin] using leftRank_le_card U
 
 end MPOTensor

@@ -42,14 +42,16 @@ variable {d D : ℕ} (U : MPOTensor d D)
 
 /-- Physical adjoint is an involution. This is the local algebraic involution underlying the
 output-layer reflection used in arXiv:1703.09188, Lemma `lemuisometry` (lines 545--557). -/
-@[simp] theorem physicalAdjointTensor_physicalAdjointTensor (U : MPOTensor d D) :
+@[simp] theorem physicalAdjointTensor_physicalAdjointTensor {α : Type*}
+    (U : MPTensor (α × α) (Fin D)) :
     physicalAdjointTensor (physicalAdjointTensor U) = U := by
-  ext ⟨i, j⟩ α β
+  ext ⟨i, j⟩ a b
   simp only [physicalAdjointTensor_apply, star_star]
 
 /-- Passing to the physical adjoint preserves the MPU property. The proof transposes the
 periodic unitarity equation from arXiv:1703.09188, equation `UisUnitary` (lines 327--335). -/
-theorem IsMPU.physicalAdjointTensor {U : MPOTensor d D} (hU : IsMPU U) :
+theorem IsMPU.physicalAdjointTensor {α : Type*} [Fintype α] [DecidableEq α]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) :
     IsMPU (physicalAdjointTensor U) := by
   intro N hN
   rw [Matrix.mem_unitaryGroup_iff']
@@ -80,14 +82,14 @@ arXiv:1703.09188, equations `Y1Y1X1X1`--`X1X2b` (lines 487--526). -/
 theorem sourceY₁_eq_sourceX₁_conjTranspose_mul_weight_mul_sourceCutM₁
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
     sourceY₁ U ρ hρ =
-      (sourceX₁ U ρ hρ)ᴴ * sourceWeight (d := d) ρ * sourceCutM₁ U := by
+      (sourceX₁ U ρ hρ)ᴴ * sourceWeight (α := Fin d) ρ * sourceCutM₁ U := by
   calc
     sourceY₁ U ρ hρ =
         (1 : Matrix (Fin r[U]) (Fin r[U]) ℂ) * sourceY₁ U ρ hρ := by
       rw [Matrix.one_mul]
-    _ = ((sourceX₁ U ρ hρ)ᴴ * sourceWeight (d := d) ρ * sourceX₁ U ρ hρ) *
+    _ = ((sourceX₁ U ρ hρ)ᴴ * sourceWeight (α := Fin d) ρ * sourceX₁ U ρ hρ) *
           sourceY₁ U ρ hρ := by rw [sourceX₁_weighted_isometry]
-    _ = (sourceX₁ U ρ hρ)ᴴ * sourceWeight (d := d) ρ *
+    _ = (sourceX₁ U ρ hρ)ᴴ * sourceWeight (α := Fin d) ρ *
           (sourceX₁ U ρ hρ * sourceY₁ U ρ hρ) := by
       simp only [Matrix.mul_assoc]
     _ = _ := by rw [← sourceCutM₁_eq_sourceX₁_mul_sourceY₁]
@@ -109,7 +111,8 @@ theorem sourceY₂_eq_sourceX₂_conjTranspose_mul_sourceCutM₂ :
 /-- The periodic MPO of the physical adjoint is the matrix conjugate transpose. This is the
 matrix-level form of the output-layer identity used in arXiv:1703.09188, Lemma `lemuisometry`
 (lines 545--557). -/
-theorem mpo_physicalAdjointTensor_eq_conjTranspose (U : MPOTensor d D) (N : ℕ) :
+theorem mpo_physicalAdjointTensor_eq_conjTranspose {α : Type*}
+    (U : MPTensor (α × α) (Fin D)) (N : ℕ) :
     mpo (physicalAdjointTensor U) N = (mpo U N)ᴴ := by
   ext σ τ
   exact mpo_physicalAdjointTensor U N σ τ

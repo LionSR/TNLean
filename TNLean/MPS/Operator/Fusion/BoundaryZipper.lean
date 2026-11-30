@@ -53,10 +53,11 @@ end MPSTensor.IsBiorthogonalDecomposition
 
 namespace MPOTensor.CompleteZipperFusionFamily
 
-universe u
+universe u v
 
-variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-  {D : Λ → ℕ} {T : ∀ a, MPOTensor p (D a)} {N : Λ → Λ → Λ → ℕ}
+variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
+  {α : Type v} [Fintype α] [DecidableEq α]
+  {D : Λ → ℕ} {T : ∀ a, MPTensor (α × α) (Fin (D a))} {N : Λ → Λ → Λ → ℕ}
 
 /-- Synthesis columns of an exact pairwise boundary decomposition, expressed
 on the product bond coordinates used by the zipper equations. -/
@@ -83,6 +84,7 @@ variable {a b : Λ}
 
 include h
 
+omit [DecidableEq α] in
 /-- Collecting the separate biorthogonality identities gives a left inverse
 on the full multiplicity coordinate space. -/
 theorem biorthogonalAnalysis_mul_synthesis :
@@ -103,11 +105,12 @@ theorem biorthogonalAnalysis_mul_synthesis :
       Matrix.one_apply_ne (fun he => heq (by cases he; rfl))]
     rfl
 
+omit [DecidableEq α] in
 /-- An exact pairwise boundary decomposition reconstructs the product letter
 through the direct sum of the target blocks. Source: GLM23 `fusiontensors`;
 arXiv:1511.08090, `inversegaugeone`. -/
-theorem pairLetter_eq_biorthogonalSynthesis_mul (i k : Fin p) :
-    (∑ j : Fin p, T a (i, j) ⊗ₖ T b (j, k)) =
+theorem pairLetter_eq_biorthogonalSynthesis_mul (i k : α) :
+    (∑ j : α, T a (i, j) ⊗ₖ T b (j, k)) =
       biorthogonalSynthesis W * Matrix.blockDiagonal' (fun c ↦
         (1 : Matrix (Fin (N a b c)) (Fin (N a b c)) ℂ) ⊗ₖ T c (i, k)) *
         biorthogonalAnalysis V := by
@@ -149,12 +152,12 @@ Source: GLM23 Appendix A; arXiv:1511.08090, lines 181--200 and 269--277. -/
       MPSTensor.IsBiorthogonalDecomposition (mulTensor (T a) (T b))
         (fun q : (c : Λ) × Fin (N a b c) ↦ T q.1)
         (fun q ↦ V a b q.1 q.2) (fun q ↦ W a b q.1 q.2))
-    (K : Matrix ((c : Λ) × (Fin (D c) × Fin (D c))) (Fin p × Fin p) ℂ)
+    (K : Matrix ((c : Λ) × (Fin (D c) × Fin (D c))) (α × α) ℂ)
     (hK : ∀ (c d : Λ) (x y : Fin (D c)) (x' y' : Fin (D d)),
-      (∑ i : Fin p, ∑ k : Fin p, K ⟨c, x, y⟩ (i, k) * T d (i, k) x' y') =
+      (∑ i : α, ∑ k : α, K ⟨c, x, y⟩ (i, k) * T d (i, k) x' y') =
         if he : c = d then
           if _ : he ▸ x = x' then if _ : he ▸ y = y' then 1 else 0 else 0
-        else 0) : CompleteZipperFusionFamily Λ p where
+        else 0) : CompleteZipperFusionFamily Λ α where
   bondDim := D
   bondDim_pos := hD
   tensor := T

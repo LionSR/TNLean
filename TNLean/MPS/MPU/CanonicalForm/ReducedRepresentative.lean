@@ -52,12 +52,12 @@ open scoped Matrix ComplexOrder BigOperators
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 private theorem evalWord_mul_of_letterwise_right_absorption
-    (W : MPOTensor d D) (P : Matrix (Fin D) (Fin D) ℂ)
+    (W : MPTensor (α × α) (Fin D)) (P : Matrix (Fin D) (Fin D) ℂ)
     (hWP : ∀ i j, W (i, j) * P = W (i, j)) :
-    ∀ {is js : List (Fin d)}, is.length = js.length → is ≠ [] →
+    ∀ {is js : List α}, is.length = js.length → is ≠ [] →
       evalWord W is js * P = evalWord W is js := by
   intro is
   induction is with
@@ -76,9 +76,9 @@ private theorem evalWord_mul_of_letterwise_right_absorption
             rw [Matrix.mul_assoc, ih (by simpa using hlen) his]
 
 private theorem mul_evalWord_of_letterwise_left_absorption
-    (W : MPOTensor d D) (Q : Matrix (Fin D) (Fin D) ℂ)
+    (W : MPTensor (α × α) (Fin D)) (Q : Matrix (Fin D) (Fin D) ℂ)
     (hQW : ∀ i j, Q * W (i, j) = W (i, j)) :
-    ∀ {is js : List (Fin d)}, is.length = js.length → is ≠ [] →
+    ∀ {is js : List α}, is.length = js.length → is ≠ [] →
       Q * evalWord W is js = evalWord W is js := by
   intro is js hlen his
   cases is with
@@ -91,11 +91,11 @@ private theorem mul_evalWord_of_letterwise_left_absorption
           rw [← Matrix.mul_assoc, hQW]
 
 private theorem evalWord_virtualSandwich_reducedProjection
-    (W : MPOTensor d D) (P Q : Matrix (Fin D) (Fin D) ℂ)
+    (W : MPTensor (α × α) (Fin D)) (P Q : Matrix (Fin D) (Fin D) ℂ)
     (hP : IsOrthogonalProjection P)
     (hWP : ∀ i j, W (i, j) * P = W (i, j))
     (hQW : ∀ i j, Q * W (i, j) = W (i, j)) :
-    ∀ {is js : List (Fin d)}, is.length = js.length → is ≠ [] →
+    ∀ {is js : List α}, is.length = js.length → is ≠ [] →
       evalWord (virtualSandwich (Matrix.reducedProjection P Q) W
         (Matrix.reducedProjection P Q)) is js =
       Matrix.reducedProjection P Q * evalWord W is js *
@@ -146,7 +146,7 @@ system size, under the paper's explicit letterwise support absorptions.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 756 and 773--783. -/
 theorem mpo_virtualSandwich_reducedProjection_eq
-    (W : MPOTensor d D) (P Q : Matrix (Fin D) (Fin D) ℂ)
+    (W : MPTensor (α × α) (Fin D)) (P Q : Matrix (Fin D) (Fin D) ℂ)
     (hP : IsOrthogonalProjection P)
     (hWP : ∀ i j, W (i, j) * P = W (i, j))
     (hQW : ∀ i j, Q * W (i, j) = W (i, j)) (N : ℕ) :
@@ -194,8 +194,8 @@ theorem mpo_virtualSandwich_reducedProjection_eq
             Matrix.trace_mul_comm _ _
       _ = Matrix.trace (evalWord W (List.ofFn σ) (List.ofFn τ)) := by rw [hwordP]
 
-private theorem transferMap_virtualSandwich_projection
-    (W : MPOTensor d D) (T : Matrix (Fin D) (Fin D) ℂ) (hT : T.IsHermitian)
+private theorem transferMap_virtualSandwich_projection [Fintype α]
+    (W : MPTensor (α × α) (Fin D)) (T : Matrix (Fin D) (Fin D) ℂ) (hT : T.IsHermitian)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     transferMap (virtualSandwich T W T) X =
       T * transferMap W (T * X * T) * T := by
@@ -215,8 +215,8 @@ normalized statement is
 `docs/paper-gaps/mpu_reduced_representative_supplied_fixed_pair.tex`.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 747--752 and 778--781. -/
-theorem transferMap_virtualSandwich_reducedProjection
-    (W : MPOTensor d D) (L R P Q : Matrix (Fin D) (Fin D) ℂ)
+theorem transferMap_virtualSandwich_reducedProjection [Fintype α]
+    (W : MPTensor (α × α) (Fin D)) (L R P Q : Matrix (Fin D) (Fin D) ℂ)
     (hTransfer : ∀ X, transferMap W X = Matrix.trace (L * X) • R)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     transferMap (virtualSandwich (Matrix.reducedProjection P Q) W
@@ -354,7 +354,7 @@ open scoped Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] {D : ℕ}
 
 /-- Virtual sandwiching transforms the normalized transfer map by sandwiching
 its input and output. No invertibility or positivity assumptions are needed.
@@ -362,12 +362,12 @@ its input and output. No invertibility or positivity assumptions are needed.
 Source: arXiv:1703.09188, equation `eq:transfer-op`, lines 336--340,
 and Proposition IV.5, lines 778--781. -/
 theorem transferMap_normalizedFlattening_virtualSandwich
-    (A B : Matrix (Fin D) (Fin D) ℂ) (W : MPOTensor d D)
+    (A B : Matrix (Fin D) (Fin D) ℂ) (W : MPTensor (α × α) (Fin D))
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.transferMap (virtualSandwich A W B).normalizedFlattening X =
-      A * Kraus.transferMap W.normalizedFlattening (B * X * Bᴴ) * Aᴴ := by
-  have h : (virtualSandwich A W B).normalizedFlattening =
-      fun ij ↦ A * W.normalizedFlattening ij * B := by
+    Kraus.transferMap (normalizedFlattening (virtualSandwich A W B)) X =
+      A * Kraus.transferMap (normalizedFlattening W) (B * X * Bᴴ) * Aᴴ := by
+  have h : (normalizedFlattening (virtualSandwich A W B)) =
+      fun ij ↦ A * (normalizedFlattening W) ij * B := by
     funext ⟨i, j⟩
     simp only [normalizedFlattening,
       virtualSandwich_apply, Matrix.mul_smul, Matrix.smul_mul]
@@ -380,11 +380,11 @@ the conclusion, and the fixed pair is supplied explicitly.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 747--752 and 778--781. -/
 theorem transferMap_normalizedFlattening_reducedProjection
-    (W : MPOTensor d D) (L R P Q : Matrix (Fin D) (Fin D) ℂ)
-    (hTransfer : ∀ X, Kraus.transferMap W.normalizedFlattening X =
+    (W : MPTensor (α × α) (Fin D)) (L R P Q : Matrix (Fin D) (Fin D) ℂ)
+    (hTransfer : ∀ X, Kraus.transferMap (normalizedFlattening W) X =
       Matrix.trace (L * X) • R) (X : Matrix (Fin D) (Fin D) ℂ) :
     let T := Matrix.reducedProjection P Q
-    Kraus.transferMap (virtualSandwich T W T).normalizedFlattening X =
+    Kraus.transferMap (normalizedFlattening (virtualSandwich T W T)) X =
       Matrix.trace ((T * L * T) * X) • (T * R * T) := by
   let T := Matrix.reducedProjection P Q
   have hT := (Matrix.reducedProjection_isOrthogonalProjection P Q).1

@@ -31,14 +31,14 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor
 
-variable {d D ℓ r : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r : ℕ}
 
 /-- **The conjugation gauge.** A tensor in canonical form II whose MPU is
 invariant under complex conjugation is related to its entrywise conjugate by a
 unitary gauge, `conj(𝒰ⁱʲ) = X† 𝒰ⁱʲ X`. Source: arXiv:1703.09188,
 eq. `eq:mps-class-gauge-trafo` (lines 1761--1770), with the unitary choice of the
 gauge (lines 1780--1782). -/
-theorem IsMPUCanonicalFormII.exists_conjugation_gauge {V : MPOTensor d D}
+theorem IsMPUCanonicalFormII.exists_conjugation_gauge {V : MPTensor (α × α) (Fin D)}
     (hV : IsMPUCanonicalFormII V)
     (hc : ∀ N : ℕ, 1 < N → mpo V N = (mpo V N).map (starRingEnd ℂ)) :
     ∃ X : Matrix.unitaryGroup (Fin D) ℂ, ∀ i j,
@@ -54,12 +54,13 @@ theorem IsMPUCanonicalFormII.exists_conjugation_gauge {V : MPOTensor d D}
   rw [h]
   simp [Matrix.star_eq_conjTranspose]
 
+omit [Fintype α] [DecidableEq α] in
 /-- **The gauge on words.** A conjugation gauge of `𝒰` is a conjugation gauge of
 every word, hence of every block of `𝒰`. Source: arXiv:1703.09188, line 1774. -/
-theorem evalWord_map_star_of_conjugation_gauge {V : MPOTensor d D}
+theorem evalWord_map_star_of_conjugation_gauge {V : MPTensor (α × α) (Fin D)}
     {X : Matrix (Fin D) (Fin D) ℂ} (hX : X ∈ Matrix.unitaryGroup (Fin D) ℂ)
     (hg : ∀ i j, (V (i, j)).map (starRingEnd ℂ) = Xᴴ * V (i, j) * X) :
-    ∀ w w' : List (Fin d), (evalWord V w w').map (starRingEnd ℂ) = Xᴴ * evalWord V w w' * X := by
+    ∀ w w' : List α, (evalWord V w w').map (starRingEnd ℂ) = Xᴴ * evalWord V w w' * X := by
   have hXX : X * Xᴴ = 1 := by
     simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp hX
   have hXX' : Xᴴ * X = 1 := by
@@ -80,22 +81,25 @@ theorem evalWord_map_star_of_conjugation_gauge {V : MPOTensor d D}
       simp only [Matrix.mul_assoc]
       rw [← Matrix.mul_assoc X, hXX, Matrix.one_mul]
 
+omit [Fintype α] [DecidableEq α] in
 /-- A conjugation gauge of `𝒰` is a conjugation gauge of the block of `m` sites. -/
-theorem blockTensor_map_star_of_conjugation_gauge {V : MPOTensor d D}
+theorem blockOp_map_star_of_conjugation_gauge {V : MPTensor (α × α) (Fin D)}
     {X : Matrix (Fin D) (Fin D) ℂ} (hX : X ∈ Matrix.unitaryGroup (Fin D) ℂ)
     (hg : ∀ i j, (V (i, j)).map (starRingEnd ℂ) = Xᴴ * V (i, j) * X) (m : ℕ) :
-    ∀ i j, (blockTensor V m (i, j)).map (starRingEnd ℂ) = Xᴴ * blockTensor V m (i, j) * X :=
+    ∀ i j, (V.blockOp m (i, j)).map (starRingEnd ℂ) = Xᴴ * V.blockOp m (i, j) * X :=
   fun i j ↦ by
-    rw [blockTensor_apply]
+    rw [blockOp_apply_eq_evalWord]
     exact evalWord_map_star_of_conjugation_gauge hX hg _ _
 
+omit [Fintype α] [DecidableEq α] in
 /-- A conjugation gauge of `𝒰` is a conjugation gauge of its two-site block. -/
-theorem blockTwo_map_star_of_conjugation_gauge {V : MPOTensor d D}
+theorem blockOp_two_map_star_of_conjugation_gauge {V : MPTensor (α × α) (Fin D)}
     {X : Matrix (Fin D) (Fin D) ℂ} (hX : X ∈ Matrix.unitaryGroup (Fin D) ℂ)
     (hg : ∀ i j, (V (i, j)).map (starRingEnd ℂ) = Xᴴ * V (i, j) * X) :
-    ∀ i j, (blockTwo V (i, j)).map (starRingEnd ℂ) = (1 : ℂ) • (Xᴴ * blockTwo V (i, j) * X) := by
+    ∀ i j, (V.blockOp 2 (i, j)).map (starRingEnd ℂ) =
+      (1 : ℂ) • (Xᴴ * V.blockOp 2 (i, j) * X) := by
   intro i j
-  have h := blockTwo_map_star_eq_of_gauge X
+  have h := blockOp_two_map_star_eq_of_gauge X
     (by simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp hX) 1
     (fun i j ↦ by rw [one_smul]; exact hg i j) i j
   simpa using h
@@ -104,16 +108,17 @@ theorem blockTwo_map_star_of_conjugation_gauge {V : MPOTensor d D}
 unitary conjugation gauge of its two-site block satisfies `X conj(X) = ±1`.
 Source: arXiv:1703.09188, eq. `eq:mps-class-gauge-trafo`, lines 1761--1770. -/
 theorem IsMPUCanonicalFormII.mul_map_star_eq_one_or_neg_one_of_conjugation_gauge
-    {V : MPOTensor d D} (hV : IsMPUCanonicalFormII V) (X : Matrix.unitaryGroup (Fin D) ℂ)
-    {ζ : ℂ} (hg : ∀ i j, (MPOTensor.blockTwo V (i, j)).map (starRingEnd ℂ) =
-      ζ • ((X : Matrix (Fin D) (Fin D) ℂ)ᴴ * MPOTensor.blockTwo V (i, j) * X)) :
+    {V : MPTensor (α × α) (Fin D)} (hV : IsMPUCanonicalFormII V)
+    (X : Matrix.unitaryGroup (Fin D) ℂ)
+    {ζ : ℂ} (hg : ∀ i j, (V.blockOp 2 (i, j)).map (starRingEnd ℂ) =
+      ζ • ((X : Matrix (Fin D) (Fin D) ℂ)ᴴ * V.blockOp 2 (i, j) * X)) :
     (X : Matrix (Fin D) (Fin D) ℂ) * (X : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ) = 1 ∨
       (X : Matrix (Fin D) (Fin D) ℂ) * (X : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ) =
         -1 := by
-  let : NeZero d := hV.neZero_phys
   let : NeZero D := hV.neZero_bond
-  have hN : Kraus.IsNormal (MPOTensor.blockTwo V).normalizedFlattening :=
-    hV.blockTwo.isNormalTensor_normalizedFlattening.isNormal
+  have : Nonempty (Fin 2 → α) := ⟨fun _ ↦ Classical.choice hV.nonempty_phys⟩
+  have hN : Kraus.IsNormal (normalizedFlattening (V.blockOp 2)) :=
+    (hV.blockOp 2 (by decide)).isNormalTensor_normalizedFlattening.isNormal
   exact MPSTensor.mul_map_star_eq_one_or_neg_one_of_timeReversal_gauge hN
     (P := 1) (by simp) X (ζ := ζ) (fun ⟨a, b⟩ => by
       simp only [Matrix.one_apply, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq,
@@ -130,8 +135,9 @@ theorem IsMPUCanonicalFormII.mul_map_star_eq_one_or_neg_one_of_conjugation_gauge
 arXiv:1703.09188, the first half of Proposition
 `prop:mps-class-eq-mpu-class-for-conjugation`, lines 1791--1797. -/
 theorem TwoSiteStandardFormData.isConjugationCase_iff_sign [NeZero D]
-    {W : MPOTensor (d * d) D} {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ} (T : TwoSiteStandardFormData W u v)
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ} (T : TwoSiteStandardFormData W u v)
     (hcase : IsConjugationCaseI u v ∨ IsConjugationCaseII u v)
     (X : Matrix.unitaryGroup (Fin D) ℂ) (ζ : ℂ)
     (hg : ∀ i j, (W (i, j)).map (starRingEnd ℂ) =

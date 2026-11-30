@@ -26,48 +26,48 @@ open Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- Input-first MPU isometry, with a common input tail of length \(K\)
-traced out and normalized by \(d^{-K}\), leaves the identity on the first two
-input sites.
+traced out and normalized by \(|\alpha|^{-K}\), leaves the identity on the first
+two input sites.
 
 It follows directly from the global equation `Uᴴ U = 1`, without an ambient
 source-factor coisometry.
 
 Source: arXiv:1703.09188, Theorem III.8, equations (31)--(32), Section III.B
 (lines 563--600). -/
-theorem IsMPU.normalized_mpo_tail_isometry [NeZero d]
-    {U : MPOTensor d D} (hU : IsMPU U) (K : ℕ)
-    (p q : Fin d × Fin d) :
-    ((d : ℂ)⁻¹) ^ K *
-        ∑ τ : Fin K → Fin d, ∑ η : Fin (K + 2) → Fin d,
+theorem IsMPU.normalized_mpo_tail_isometry [Nonempty α]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (K : ℕ)
+    (p q : α × α) :
+    ((Fintype.card α : ℂ)⁻¹) ^ K *
+        ∑ τ : Fin K → α, ∑ η : Fin (K + 2) → α,
           star (mpo U (K + 2) η
-            ((finAddTwoArrowEquiv (Fin d) K).symm (p, τ))) *
+            ((finAddTwoArrowEquiv α K).symm (p, τ))) *
           mpo U (K + 2) η
-            ((finAddTwoArrowEquiv (Fin d) K).symm (q, τ)) =
+            ((finAddTwoArrowEquiv α K).symm (q, τ)) =
       if p = q then 1 else 0 := by
-  classical
   have hiso := hU.conjTranspose_mpo_mul_mpo (N := K + 2) (by omega)
-  have hentry (τ : Fin K → Fin d) :
-      (∑ η : Fin (K + 2) → Fin d,
+  have hentry (τ : Fin K → α) :
+      (∑ η : Fin (K + 2) → α,
         star (mpo U (K + 2) η
-          ((finAddTwoArrowEquiv (Fin d) K).symm (p, τ))) *
+          ((finAddTwoArrowEquiv α K).symm (p, τ))) *
         mpo U (K + 2) η
-          ((finAddTwoArrowEquiv (Fin d) K).symm (q, τ))) =
+          ((finAddTwoArrowEquiv α K).symm (q, τ))) =
         if p = q then 1 else 0 := by
-    simpa only [(finAddTwoArrowEquiv (Fin d) K).symm.injective.eq_iff,
+    simpa only [(finAddTwoArrowEquiv α K).symm.injective.eq_iff,
       Prod.mk.injEq, and_true] using
       Matrix.sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one
         (mpo U (K + 2)) hiso
-          ((finAddTwoArrowEquiv (Fin d) K).symm (p, τ))
-          ((finAddTwoArrowEquiv (Fin d) K).symm (q, τ))
+          ((finAddTwoArrowEquiv α K).symm (p, τ))
+          ((finAddTwoArrowEquiv α K).symm (q, τ))
   simp_rw [hentry]
   by_cases hpq : p = q
   · subst q
     simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
-      Fintype.card_pi_const, Fintype.card_fin, Nat.cast_pow, ite_eq_left]
-    have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
+      Fintype.card_pi_const, Nat.cast_pow, ite_eq_left]
+    have hd : (Fintype.card α : ℂ) ≠ 0 :=
+      Nat.cast_ne_zero.mpr (Fintype.card_ne_zero (α := α))
     rw [inv_pow, ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero K hd), one_mul]
   · rw [ite_eq_right hpq]
     simp
@@ -81,26 +81,25 @@ lines 397--427.
 
 **Local fix (nil-matrix length):** the second blocking uses \(D^2\); see
 <https://sirui-lu.com/QICLean/paper-gaps/mpu_nil_matrix_bound.pdf>. -/
-theorem IsMPU.blockTensor_mul_sq_simple_contractions_of_transfer_power
-    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U)
+theorem IsMPU.blockOp_mul_sq_simple_contractions_of_transfer_power
+    [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρtrace : Matrix.trace ρ = 1)
     (J : ℕ) (hJ : 0 < J)
-    (hpower : transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ J =
+    (hpower : transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J =
       Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec) :
     let ρ' : Fin (D * D) → ℂ := fun i ↦ ρ.vec (finProdFinEquiv.symm i)
     let Φ' : Fin (D * D) → ℂ := fun i ↦
       (1 : Matrix (Fin D) (Fin D) ℂ).vec (finProdFinEquiv.symm i)
-    (∀ i j : Fin (Kraus.blockPhysDim d (J * (D * D))),
-      Φ' ⬝ᵥ (doubleLayerTensor (MPOTensor.blockTensor U (J * (D * D))) (i, j) *ᵥ ρ') =
+    (∀ i j : Fin (J * (D * D)) → α,
+      Φ' ⬝ᵥ (doubleLayerTensor (U.blockOp (J * (D * D))) (i, j) *ᵥ ρ') =
         if i = j then 1 else 0) ∧
-    (∀ i j k l : Fin (Kraus.blockPhysDim d (J * (D * D))),
-      doubleLayerTensor (MPOTensor.blockTensor U (J * (D * D))) (i, j) *
-          doubleLayerTensor (MPOTensor.blockTensor U (J * (D * D))) (k, l) =
-        doubleLayerTensor (MPOTensor.blockTensor U (J * (D * D))) (i, j) *
+    (∀ i j k l : Fin (J * (D * D)) → α,
+      doubleLayerTensor (U.blockOp (J * (D * D))) (i, j) *
+          doubleLayerTensor (U.blockOp (J * (D * D))) (k, l) =
+        doubleLayerTensor (U.blockOp (J * (D * D))) (i, j) *
           Matrix.vecMulVec ρ' Φ' *
-            doubleLayerTensor (MPOTensor.blockTensor U (J * (D * D))) (k, l)) := by
-  classical
-  let V := MPOTensor.blockTensor U J
+            doubleLayerTensor (U.blockOp (J * (D * D))) (k, l)) := by
+  let V := U.blockOp J
   let ρ' : Fin (D * D) → ℂ := fun i ↦ ρ.vec (finProdFinEquiv.symm i)
   let Φ' : Fin (D * D) → ℂ := fun i ↦
     (1 : Matrix (Fin D) (Fin D) ℂ).vec (finProdFinEquiv.symm i)
@@ -113,23 +112,21 @@ theorem IsMPU.blockTensor_mul_sq_simple_contractions_of_transfer_power
         exact Fintype.sum_equiv finProdFinEquiv.symm _ _ (fun _ ↦ rfl)
       _ = Matrix.trace ρ := Matrix.vec_one_dotProduct_vec_eq_trace ρ
       _ = 1 := hρtrace
-  have hVmpu : IsMPU V := hU.blockTensor J hJ
+  have hVmpu : IsMPU V := hU.blockOp J hJ
   have hVE : normalizedDiagonal (doubleLayerTensor V) = Matrix.vecMulVec ρ' Φ' := by
-    change normalizedDiagonal (doubleLayerTensor (MPOTensor.blockTensor U J)) = _
-    rw [normalizedDiagonal_doubleLayerTensor_blockTensor, hpower]
+    change normalizedDiagonal (doubleLayerTensor (U.blockOp J)) = _
+    rw [normalizedDiagonal_doubleLayerTensor_blockOp, hpower]
     rfl
-  let : NeZero (Kraus.blockPhysDim d J) := ⟨by
-    rw [Kraus.blockPhysDim_eq_pow]
-    exact pow_ne_zero J (NeZero.ne d)⟩
-  have hs := hVmpu.blockTensor_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec
+  have hs := hVmpu.blockOp_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec
     ρ' Φ' hpair hVE
-  let e := MPSTensor.directIteratedBlockEquiv d J (D * D)
-  have htensor := reindexPhysical_blockTensor_blockTensor U J (D * D)
+  let e := MPSTensor.nestedBlockEquiv α (rfl : J * (D * D) = J * (D * D))
+  have htensor := reindexPhysical_nestedBlockEquiv_blockOp_blockOp U
+    (rfl : J * (D * D) = J * (D * D))
   constructor
   · intro i j
     have hij := hs.1 (e i) (e j)
     simpa only [e, ← htensor, doubleLayerTensor_reindexPhysical,
-      (MPSTensor.directIteratedBlockEquiv d J (D * D)).injective.eq_iff] using hij
+      (MPSTensor.nestedBlockEquiv α (rfl : J * (D * D) = J * (D * D))).injective.eq_iff] using hij
   · intro i j k l
     have hijkl := hs.2 (e i) (e j) (e k) (e l)
     simpa only [e, ← htensor, doubleLayerTensor_reindexPhysical] using hijkl
@@ -150,23 +147,23 @@ that lemma at lines 589 and 592.
 **Local fix (nil-matrix length):** the second blocking uses \(D^2\); see
 <https://sirui-lu.com/QICLean/paper-gaps/mpu_nil_matrix_bound.pdf>. -/
 theorem IsMPUCanonicalFormII.forced_block_simple_contractions
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U) :
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U) :
     let J := max (D * D - 1) 1
     let ρ' : Fin (D * D) → ℂ := fun i ↦ hU.ρ.vec (finProdFinEquiv.symm i)
     let Φ' : Fin (D * D) → ℂ := fun i ↦
       (1 : Matrix (Fin D) (Fin D) ℂ).vec (finProdFinEquiv.symm i)
-    (∀ i j : Fin (Kraus.blockPhysDim d (J * (D * D))),
-      Φ' ⬝ᵥ (doubleLayerTensor (MPOTensor.blockTensor U (J * (D * D))) (i, j) *ᵥ ρ') =
+    (∀ i j : Fin (J * (D * D)) → α,
+      Φ' ⬝ᵥ (doubleLayerTensor (U.blockOp (J * (D * D))) (i, j) *ᵥ ρ') =
         if i = j then 1 else 0) ∧
-    (∀ i j k l : Fin (Kraus.blockPhysDim d (J * (D * D))),
-      doubleLayerTensor (MPOTensor.blockTensor U (J * (D * D))) (i, j) *
-          doubleLayerTensor (MPOTensor.blockTensor U (J * (D * D))) (k, l) =
-        doubleLayerTensor (MPOTensor.blockTensor U (J * (D * D))) (i, j) *
+    (∀ i j k l : Fin (J * (D * D)) → α,
+      doubleLayerTensor (U.blockOp (J * (D * D))) (i, j) *
+          doubleLayerTensor (U.blockOp (J * (D * D))) (k, l) =
+        doubleLayerTensor (U.blockOp (J * (D * D))) (i, j) *
           Matrix.vecMulVec ρ' Φ' *
-            doubleLayerTensor (MPOTensor.blockTensor U (J * (D * D))) (k, l)) := by
+            doubleLayerTensor (U.blockOp (J * (D * D))) (k, l)) := by
   have := hU.neZero_bond
-  have := hU.neZero_phys
-  exact hU.isMPU.blockTensor_mul_sq_simple_contractions_of_transfer_power
+  have := hU.nonempty_phys
+  exact hU.isMPU.blockOp_mul_sq_simple_contractions_of_transfer_power
     hU.ρ hU.ρ_trace (max (D * D - 1) 1) (by omega)
     hU.normalized_transfer_power_eq_vecMulVec
 

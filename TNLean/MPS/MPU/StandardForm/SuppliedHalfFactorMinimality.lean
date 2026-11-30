@@ -104,9 +104,10 @@ private theorem secondHalf_mulVec_injective_of_isometry
   funext p
   exact congrFun hxy (p.2, p.1)
 
-variable {d D ℓ r : ℕ} {W : MPOTensor (d * d) D}
-  {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-  {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r : ℕ}
+  {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+  {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+  {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
 
 /-- The actual right supplied half factor has independent columns. Source:
 CPSV17, `vdagger` and `StandardForm`, lines 532–543 and 603–617. -/
@@ -126,8 +127,8 @@ theorem X₂_mulVec_injective (S : TwoSiteStandardFormData W u v) :
 unitary contraction. No normalization of the factors is an input. Source:
 CPSV17, `vdagger` and `StandardForm`, lines 532–543 and 603–617. -/
 theorem exists_left_inverses (S : TwoSiteStandardFormData W u v) :
-    ∃ (L₁ : Matrix (Fin r) (Fin d × Fin D) ℂ)
-      (L₂ : Matrix (Fin ℓ) (Fin D × Fin d) ℂ),
+    ∃ (L₁ : Matrix (Fin r) (α × Fin D) ℂ)
+      (L₂ : Matrix (Fin ℓ) (Fin D × α) ℂ),
       L₁ * S.X₁ = 1 ∧ L₂ * S.X₂ = 1 := by
   obtain ⟨L₁, hL₁⟩ := (Matrix.toLin' S.X₁).exists_leftInverse_of_injective
     (LinearMap.ker_eq_bot.mpr S.X₁_mulVec_injective)
@@ -149,9 +150,10 @@ theorem cutX₁_mulVec_injective (S : TwoSiteStandardFormData W u v) :
   have hslice : (fun s ↦ x (as.1, s)) = fun s ↦ y (as.1, s) := by
     apply S.X₁_mulVec_injective
     funext p
-    have h := congrFun hxy (finProdFinEquiv (as.1, p.1), p.2)
+    have h := congrFun hxy ((finTwoArrowEquiv α).symm (as.1, p.1), p.2)
     simpa only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, cutX₁,
-      Equiv.symm_apply_apply, Matrix.one_apply, ite_mul, zero_mul, one_mul,
+      finTwoArrowEquiv_symm_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, Prod.mk.eta, Matrix.one_apply, ite_mul, zero_mul, one_mul,
       Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq,
       Finset.mem_univ, ↓reduceIte] using h
   exact congrFun hslice as.2
@@ -166,9 +168,10 @@ theorem cutX₂_mulVec_injective (S : TwoSiteStandardFormData W u v) :
   have hslice : (fun t ↦ x (t, tb.2)) = fun t ↦ y (t, tb.2) := by
     apply S.X₂_mulVec_injective
     funext p
-    have h := congrFun hxy (p.1, finProdFinEquiv (p.2, tb.2))
+    have h := congrFun hxy (p.1, (finTwoArrowEquiv α).symm (p.2, tb.2))
     simpa only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, cutX₂,
-      Equiv.symm_apply_apply, Matrix.one_apply, mul_ite, ite_mul, mul_zero,
+      finTwoArrowEquiv_symm_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, Prod.mk.eta, Matrix.one_apply, mul_ite, ite_mul, mul_zero,
       zero_mul, mul_one, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte] using h
   exact congrFun hslice tb.1
 
@@ -180,13 +183,14 @@ theorem fourSpinGate_isUnitaryBetween (S : TwoSiteStandardFormData W u v) :
   let A := staircaseMiddle (A := Fin ℓ) (E := Fin r) v * (u ⊗ₖ u)
   have hAi : A.IsIsometry := (staircaseMiddle_isIsometry v S.v_unitary.1).mul _ _
     (S.u_unitary.1.kronecker u u S.u_unitary.1)
-  have hcard : ℓ * r = d * d := S.left_mul_right
-  have hcardA : Fintype.card ((Fin ℓ × Fin d) × (Fin d × Fin r)) =
-      Fintype.card ((Fin d × Fin d) × (Fin d × Fin d)) := by
+  have hcard : ℓ * r = Fintype.card α * Fintype.card α := S.left_mul_right
+  have hcardA : Fintype.card ((Fin ℓ × α) × (α × Fin r)) =
+      Fintype.card ((α × α) × (α × α)) := by
     simp only [Fintype.card_prod, Fintype.card_fin]
     calc
-      ℓ * d * (d * r) = (ℓ * r) * (d * d) := by ring
-      _ = (d * d) * (d * d) := by rw [hcard]
+      ℓ * Fintype.card α * (Fintype.card α * r) =
+          (ℓ * r) * (Fintype.card α * Fintype.card α) := by ring
+      _ = (Fintype.card α * Fintype.card α) * (Fintype.card α * Fintype.card α) := by rw [hcard]
   exact hAi.isUnitaryBetween_of_card_eq A hcardA
 
 private theorem cutY_adjoint_mulVec_injective (S : TwoSiteStandardFormData W u v) :
@@ -194,10 +198,10 @@ private theorem cutY_adjoint_mulVec_injective (S : TwoSiteStandardFormData W u v
   classical
   let A := staircaseMiddle (A := Fin ℓ) (E := Fin r) v * (u ⊗ₖ u)
   have hAh : Aᴴ.IsIsometry := S.fourSpinGate_isUnitaryBetween.2.conjTranspose A
-  let Y₂h : Matrix ((Fin d × Fin d) × Fin D) (Fin ℓ × Fin d) ℂ :=
-    fun p tb ↦ star (S.cutY₂ tb (finProdFinEquiv p.1, p.2))
-  let Y₁h : Matrix (Fin D × (Fin d × Fin d)) (Fin d × Fin r) ℂ :=
-    fun p as ↦ star (S.cutY₁ as (p.1, finProdFinEquiv p.2))
+  let Y₂h : Matrix ((α × α) × Fin D) (Fin ℓ × α) ℂ :=
+    fun p tb ↦ star (S.cutY₂ tb ((finTwoArrowEquiv α).symm p.1, p.2))
+  let Y₁h : Matrix (Fin D × (α × α)) (α × Fin r) ℂ :=
+    fun p as ↦ star (S.cutY₁ as (p.1, (finTwoArrowEquiv α).symm p.2))
   have hfac : ∀ i j s t, Aᴴ (i, j) (s, t) =
       ∑ β : Fin D, Y₂h (i, β) s * Y₁h (β, j) t := by
     intro i j s t
@@ -206,25 +210,25 @@ private theorem cutY_adjoint_mulVec_injective (S : TwoSiteStandardFormData W u v
     simpa only [Matrix.conjTranspose_apply, Y₂h, Y₁h, A, star_sum, star_mul',
       mul_comm] using h.symm
   have h₂ := firstHalf_mulVec_injective_of_isometry Y₂h Y₁h Aᴴ hAh hfac
-    (⟨0, S.phys_pos⟩, ⟨0, S.right_pos⟩)
+    (Classical.choice S.phys_nonempty, ⟨0, S.right_pos⟩)
   have h₁ := secondHalf_mulVec_injective_of_isometry Y₂h Y₁h Aᴴ hAh hfac
-    (⟨0, S.left_pos⟩, ⟨0, S.phys_pos⟩)
+    (⟨0, S.left_pos⟩, Classical.choice S.phys_nonempty)
   constructor
   · intro x y hxy
     apply h₁
     funext p
-    exact congrFun hxy (p.1, finProdFinEquiv p.2)
+    exact congrFun hxy (p.1, (finTwoArrowEquiv α).symm p.2)
   · intro x y hxy
     apply h₂
     funext p
-    exact congrFun hxy (finProdFinEquiv p.1, p.2)
+    exact congrFun hxy ((finTwoArrowEquiv α).symm p.1, p.2)
 
 /-- Both displayed right factors have actual right inverses. They follow
 from the unitary four-spin contraction, rather than a supplied inverse or
 normalization. Source: CPSV17, `eq:block-twosites`, lines 1237–1244. -/
 theorem exists_cutY_right_inverses (S : TwoSiteStandardFormData W u v) :
-    ∃ (Z₁ : Matrix (Fin D × Fin (d * d)) (Fin d × Fin r) ℂ)
-      (Z₂ : Matrix (Fin (d * d) × Fin D) (Fin ℓ × Fin d) ℂ),
+    ∃ (Z₁ : Matrix (Fin D × (Fin 2 → α)) (α × Fin r) ℂ)
+      (Z₂ : Matrix ((Fin 2 → α) × Fin D) (Fin ℓ × α) ℂ),
       S.cutY₁ * Z₁ = 1 ∧ S.cutY₂ * Z₂ = 1 := by
   obtain ⟨h₁, h₂⟩ := cutY_adjoint_mulVec_injective S
   obtain ⟨L₁, hL₁⟩ := (Matrix.toLin' S.cutY₁ᴴ).exists_leftInverse_of_injective
@@ -253,8 +257,8 @@ private theorem rank_eq_card_of_mulVec_injective
 intermediate coordinate spaces. No canonical presentation is needed.
 Source: CPSV17, `eq:sf-svd` and `eq:block-twosites`, lines 479–506 and 1237–1244. -/
 theorem cut_factor_ranks (S : TwoSiteStandardFormData W u v) :
-    S.cutX₁.rank = d * r ∧ S.cutY₁.rank = d * r ∧
-      S.cutX₂.rank = ℓ * d ∧ S.cutY₂.rank = ℓ * d := by
+    S.cutX₁.rank = Fintype.card α * r ∧ S.cutY₁.rank = Fintype.card α * r ∧
+      S.cutX₂.rank = ℓ * Fintype.card α ∧ S.cutY₂.rank = ℓ * Fintype.card α := by
   obtain ⟨hY₁, hY₂⟩ := cutY_adjoint_mulVec_injective S
   refine ⟨?_, ?_, ?_, ?_⟩
   · simpa only [Fintype.card_prod, Fintype.card_fin] using
@@ -272,22 +276,22 @@ theorem cut_factor_ranks (S : TwoSiteStandardFormData W u v) :
 source cuts of any supplied standard form. Source: CPSV17, `defnrl`,
 `eq:block-twosites`, lines 697–704 and 1237–1244. -/
 theorem sourceRanks_eq (S : TwoSiteStandardFormData W u v) :
-    r[W] = d * r ∧ ℓ[W] = ℓ * d := by
+    r[W] = Fintype.card α * r ∧ ℓ[W] = ℓ * Fintype.card α := by
   obtain ⟨Z₁, Z₂, hZ₁, hZ₂⟩ := S.exists_cutY_right_inverses
   obtain ⟨hX₁, _, hX₂, _⟩ := S.cut_factor_ranks
   constructor
-  · change (sourceCutM₁ W).rank = d * r
+  · change (sourceCutM₁ W).rank = Fintype.card α * r
     rw [S.sourceCutM₁_eq_cutX₁_mul_cutY₁]
     apply le_antisymm ((Matrix.rank_mul_le_left _ _).trans_eq hX₁)
     calc
-      d * r = S.cutX₁.rank := hX₁.symm
+      Fintype.card α * r = S.cutX₁.rank := hX₁.symm
       _ = (S.cutX₁ * S.cutY₁ * Z₁).rank := by rw [Matrix.mul_assoc, hZ₁, Matrix.mul_one]
       _ ≤ (S.cutX₁ * S.cutY₁).rank := Matrix.rank_mul_le_left _ _
-  · change (sourceCutM₂ W).rank = ℓ * d
+  · change (sourceCutM₂ W).rank = ℓ * Fintype.card α
     rw [S.sourceCutM₂_eq_cutX₂_mul_cutY₂]
     apply le_antisymm ((Matrix.rank_mul_le_left _ _).trans_eq hX₂)
     calc
-      ℓ * d = S.cutX₂.rank := hX₂.symm
+      ℓ * Fintype.card α = S.cutX₂.rank := hX₂.symm
       _ = (S.cutX₂ * S.cutY₂ * Z₂).rank := by rw [Matrix.mul_assoc, hZ₂, Matrix.mul_one]
       _ ≤ (S.cutX₂ * S.cutY₂).rank := Matrix.rank_mul_le_left _ _
 

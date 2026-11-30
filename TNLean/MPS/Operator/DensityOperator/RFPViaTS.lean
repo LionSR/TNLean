@@ -33,7 +33,7 @@ for all virtual operators `X`. Here, with the physical legs left open,
 * `(M₂ X) (i₁,i₂) (j₁,j₂) = tr(M^{i₁j₁} M^{i₂j₂} X)` is the two-site physical
   operator (figure MPDO_XMM).
 
-Following the convention used for `MPOTensor.IsZCL`,
+Following the convention used for `MPSTensor.IsTransferIdempotent`,
 `IsRFPViaTS` is stated on a bare `MPOTensor`; the source's standing hypotheses
 (canonical form, generating an MPDO) are carried at theorem level rather than in
 the predicate.
@@ -61,7 +61,7 @@ open scoped Matrix BigOperators
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-! ### MPDO renormalization fixed point (Definition 4.1) -/
 
@@ -74,17 +74,53 @@ intertwining the one-site and two-site physical operators, namely
 * `T[M₁(X)] = M₂(X)` for all `X`  (paper label eq:Tmap).
 
 This is the source's tp-CP-map renormalization fixed point. It is *distinct* from
-`MPOTensor.IsZCL`, the doubled-index transfer-map idempotence
+`MPSTensor.IsTransferIdempotent`, the doubled-index transfer-map idempotence
 condition on the doubled-index completely positive map. Theorem
 `physTraceTransfer_sq_of_isRFPViaTS` proves the source zero-correlation-length
 identity for the physical-trace transfer. It does not identify this identity
 with doubled-index transfer-map idempotence. -/
-def IsRFPViaTS (M : MPOTensor d D) : Prop :=
-  ∃ (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ)
-    (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ),
+def IsRFPViaTS (M : MPTensor (α × α) (Fin D)) : Prop :=
+  ∃ (S : Matrix (α × α) (α × α) ℂ →ₗ[ℂ] Matrix α α ℂ)
+    (T : Matrix α α ℂ →ₗ[ℂ] Matrix (α × α) (α × α) ℂ),
     IsKrausCPTP S ∧ IsKrausCPTP T ∧
     (∀ X, S (physClose2 M X) = physClose1 M X) ∧
     (∀ X, T (physClose1 M X) = physClose2 M X)
+
+/-- Physical relabelling preserves the operational renormalization-fixed-point
+property of arXiv:1606.00608, Definition 4.1. -/
+theorem IsRFPViaTS.reindexPhysical {α' : Type*} [Fintype α'] [DecidableEq α']
+    {M : MPTensor (α × α) (Fin D)} (h : IsRFPViaTS M) (e : α' ≃ α) :
+    IsRFPViaTS (MPOTensor.reindexPhysical e M) := by
+  obtain ⟨S, T, hS, hT, hSclose, hTclose⟩ := h
+  let e₂ : α' × α' ≃ α × α := Equiv.prodCongr e e
+  refine ⟨Matrix.equivReindexMap e.symm ∘ₗ S ∘ₗ Matrix.equivReindexMap e₂,
+    Matrix.equivReindexMap e₂.symm ∘ₗ T ∘ₗ Matrix.equivReindexMap e, ?_, ?_, ?_, ?_⟩
+  · exact isKrausCPTP_comp
+      (isKrausCPTP_comp (Matrix.equivReindexMap_isKrausCPTP e₂) hS)
+      (Matrix.equivReindexMap_isKrausCPTP e.symm)
+  · exact isKrausCPTP_comp
+      (isKrausCPTP_comp (Matrix.equivReindexMap_isKrausCPTP e) hT)
+      (Matrix.equivReindexMap_isKrausCPTP e₂.symm)
+  · intro X
+    have h2 : Matrix.equivReindexMap e₂ (physClose2 (MPOTensor.reindexPhysical e M) X) =
+        physClose2 M X := by
+      ext i j
+      simp [e₂, Matrix.equivReindexMap, Matrix.coe_reindexLinearEquiv, MPOTensor.reindexPhysical]
+    have h1 : Matrix.equivReindexMap e.symm (physClose1 M X) =
+        physClose1 (MPOTensor.reindexPhysical e M) X := by
+      ext i j
+      simp [Matrix.equivReindexMap, Matrix.coe_reindexLinearEquiv, MPOTensor.reindexPhysical]
+    simp only [LinearMap.comp_apply, h2, hSclose, h1]
+  · intro X
+    have h1 : Matrix.equivReindexMap e (physClose1 (MPOTensor.reindexPhysical e M) X) =
+        physClose1 M X := by
+      ext i j
+      simp [Matrix.equivReindexMap, Matrix.coe_reindexLinearEquiv, MPOTensor.reindexPhysical]
+    have h2 : Matrix.equivReindexMap e₂.symm (physClose2 M X) =
+        physClose2 (MPOTensor.reindexPhysical e M) X := by
+      ext i j
+      simp [e₂, Matrix.equivReindexMap, Matrix.coe_reindexLinearEquiv, MPOTensor.reindexPhysical]
+    simp only [LinearMap.comp_apply, h1, hTclose, h2]
 
 /-- Definition 4.1 implies literal idempotence of the physical-trace transfer.
 
@@ -94,7 +130,7 @@ two sites identifies the traces of the one-site and two-site physical closures
 for every virtual boundary matrix. For its interaction with the line-246
 unit-weight convention on a fixed tensor representative, see
 <https://sirui-lu.com/QICLean/paper-gaps/cpsv16_unit_weight_rfp_scale_tension.pdf>. -/
-theorem physTraceTransfer_sq_of_isRFPViaTS (M : MPOTensor d D) (h : IsRFPViaTS M) :
+theorem physTraceTransfer_sq_of_isRFPViaTS (M : MPTensor (α × α) (Fin D)) (h : IsRFPViaTS M) :
     physTraceTransfer M * physTraceTransfer M = physTraceTransfer M := by
   obtain ⟨_, T, _, hT, _, hT_close⟩ := h
   apply sub_eq_zero.mp
@@ -108,7 +144,7 @@ idempotence predicate.
 
 This packages the physical-trace-square calculation from arXiv:1606.00608,
 Appendix C, lines 1333--1340, as the source definition at lines 735--739. -/
-theorem isPhysicalTraceIdempotent_of_isRFPViaTS (M : MPOTensor d D)
+theorem isPhysicalTraceIdempotent_of_isRFPViaTS (M : MPTensor (α × α) (Fin D))
     (h : IsRFPViaTS M) : IsPhysicalTraceIdempotent M :=
   (isPhysicalTraceIdempotent_iff M).2 (physTraceTransfer_sq_of_isRFPViaTS M h)
 
@@ -127,7 +163,7 @@ nonzero transfer is stated explicitly. This restriction is documented in
 <https://sirui-lu.com/QICLean/paper-gaps/cpsv16_zcl_canonical_form_normalization.pdf>.
 
 Source: arXiv:1606.00608, lines 1333--1340. -/
-theorem isSourceZCL_of_isRFPViaTS (M : MPOTensor d D) (h : IsRFPViaTS M)
+theorem isSourceZCL_of_isRFPViaTS (M : MPTensor (α × α) (Fin D)) (h : IsRFPViaTS M)
     (h0 : physTraceTransfer M ≠ 0) : IsSourceZCL M :=
   (isPhysicalTraceIdempotent_of_isRFPViaTS M h).isSourceZCL h0
 

@@ -23,6 +23,8 @@ rational coordinates stored at every accumulation prefix.
 - Nature Physics 11 (2015), 566–569, supplementary information.
 -/
 
+open BoundarySDP
+
 namespace TNLean.MPS.AreaLaw
 
 /-- Matrix-unit product factors have any positive common denominator and entry

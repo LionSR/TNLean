@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingVector
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
+import QICLean.Channel.Gluing.LeadingEigenvectorBounds
 import QICLean.Spectral.LowEnergy.HierarchyLevels
 import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
 import QICLean.Spectral.LowEnergy.DominantEigenvector
@@ -37,97 +38,6 @@ open ManyBody (IsGapped groundSpace ChainInteraction interval interval_mono)
 namespace TNLean.MPS.AreaLaw
 
 variable {L q k : ℕ}
-
-/-- The maximal eigenvalue in the numerical gluing problem retains the full quantitative
-ground-population bound.  Objective error `ξ` and boundary error `τ` enter through the
-same total excess `e + ξ + ‖K‖ τ` as in the LVV leading-vector estimate. -/
-theorem maxEigenvalue_lower_bound_of_gluing_with_objective_slack
-    {a s r b : Type*} [Fintype a] [Fintype s] [Fintype r] [Fintype b]
-    [DecidableEq a] [DecidableEq s] [DecidableEq r] [DecidableEq b]
-    (W : Matrix r b ℂ) (hW : Wᴴ * W = 1)
-    (HL : Matrix (a × s) (a × s) ℂ) (K : Matrix (s × r) (s × r) ℂ)
-    {E₀ Δ e τ ξ μ : ℝ} {Γ : EuclideanSpace ℂ ((a × s) × r)}
-    (hgap : (HL ⊗ₖ (1 : Matrix r r ℂ) +
-        reindex (Equiv.prodAssoc a s r).symm (Equiv.prodAssoc a s r).symm
-          ((1 : Matrix a a ℂ) ⊗ₖ K) - (E₀ : ℂ) • 1 -
-      (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Γ) (star (WithLp.ofLp Γ)))).PosSemidef)
-    (hΓ : ‖Γ‖ = 1) (hΔ : 0 < Δ)
-    {σ : Matrix ((a × s) × b) ((a × s) × b) ℂ}
-    (hσ : σ.PosSemidef) (htr : σ.trace = 1) (x : (a × s) × b → ℂ)
-    (hopt : (σ * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re ≤
-      (vecMulVec x (star x) * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re + ξ)
-    (hτ : rectangularTraceNorm
-      (partialTraceFirst σ - partialTraceFirst (vecMulVec x (star x))) ≤ τ)
-    (hw : (vecMulVec (((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) *ᵥ x)
-        (star (((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) *ᵥ x)) *
-      (HL ⊗ₖ (1 : Matrix r r ℂ) +
-        reindex (Equiv.prodAssoc a s r).symm (Equiv.prodAssoc a s r).symm
-          ((1 : Matrix a a ℂ) ⊗ₖ K))).trace.re ≤ E₀ + e)
-    (hmax : ∀ (ν : ℝ) (z : EuclideanSpace ℂ ((a × s) × b)), z ≠ 0 →
-      σ *ᵥ WithLp.ofLp z = (ν : ℂ) • WithLp.ofLp z → ν ≤ μ) :
-    1 - (e + ξ + ‖K‖ * τ) / Δ ≤ μ := by
-  classical
-  let J := (1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W
-  let Hf := HL ⊗ₖ (1 : Matrix r r ℂ) +
-    reindex (Equiv.prodAssoc a s r).symm (Equiv.prodAssoc a s r).symm
-      ((1 : Matrix a a ℂ) ⊗ₖ K)
-  let σ' := J * σ * Jᴴ
-  have hJJ : Jᴴ * J = 1 := by
-    simp only [J, conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul,
-      Matrix.one_mul, hW, one_kronecker_one]
-  have hσ' : σ'.PosSemidef := hσ.mul_mul_conjTranspose_same J
-  have htr' : σ'.trace = 1 := by
-    rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hJJ, Matrix.one_mul, htr]
-  have hglue := re_trace_gluing_le W hW σ x HL K
-  have hxv : (vecMulVec x (star x) * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace =
-      (vecMulVec (J *ᵥ x) (star (J *ᵥ x)) * (HL ⊗ₖ (1 : Matrix r r ℂ))).trace := by
-    have hv : vecMulVec (J *ᵥ x) (star (J *ᵥ x)) = J * vecMulVec x (star x) * Jᴴ := by
-      rw [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, Matrix.vecMul_conjTranspose, star_star]
-    rw [hv, trace_gluing_mul_kronecker_one W hW]
-  have henergy : (σ' * Hf).trace.re ≤ E₀ + (e + ξ + ‖K‖ * τ) := by
-    have hsplit : (vecMulVec (J *ᵥ x) (star (J *ᵥ x)) * Hf).trace.re =
-        (vecMulVec (J *ᵥ x) (star (J *ᵥ x)) *
-          (HL ⊗ₖ (1 : Matrix r r ℂ))).trace.re +
-        (vecMulVec (J *ᵥ x) (star (J *ᵥ x)) *
-          reindex (Equiv.prodAssoc a s r).symm (Equiv.prodAssoc a s r).symm
-            ((1 : Matrix a a ℂ) ⊗ₖ K)).trace.re := by
-      simp only [Hf, Matrix.mul_add, trace_add, Complex.add_re]
-    rw [← hxv] at hsplit
-    have hscaled := mul_le_mul_of_nonneg_left hτ (norm_nonneg K)
-    simp only [σ', J] at hglue ⊢
-    linarith
-  obtain ⟨u₀, μ₀, hu₀, hu₀eig, hμ₀, -⟩ :=
-    Matrix.PosSemidef.exists_unit_eigenvector_max_eigenvalue hσ htr
-  have hμ : 0 < μ := hμ₀.trans_le (hmax μ₀ u₀ (by
-    intro hz
-    simp only [hz, norm_zero, zero_ne_one] at hu₀) hu₀eig)
-  have hmax' : ∀ (ν : ℝ) (z : EuclideanSpace ℂ ((a × s) × r)), z ≠ 0 →
-      σ' *ᵥ WithLp.ofLp z = (ν : ℂ) • WithLp.ofLp z → ν ≤ μ := by
-    intro ν z hz heig
-    by_cases hν : ν = 0
-    · simpa only [hν] using hμ.le
-    have hpull : Jᴴ *ᵥ WithLp.ofLp z ≠ 0 := by
-      intro hpull0
-      have hzero : σ' *ᵥ WithLp.ofLp z = 0 := by
-        rw [show σ' = J * σ * Jᴴ from rfl,
-          ← Matrix.mulVec_mulVec, hpull0, Matrix.mulVec_zero]
-      rw [heig] at hzero
-      exact hz (WithLp.ofLp_injective 2 (smul_eq_zero.mp hzero |>.resolve_left
-        (Complex.ofReal_ne_zero.mpr hν)))
-    have hpulleig := congrArg (fun y ↦ Jᴴ *ᵥ y) heig
-    simp only [σ', Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hJJ, Matrix.one_mul,
-      Matrix.mulVec_smul] at hpulleig
-    rw [← Matrix.mulVec_mulVec] at hpulleig
-    exact hmax ν (WithLp.toLp 2 (Jᴴ *ᵥ WithLp.ofLp z))
-      (by
-        intro hzpull
-        apply hpull
-        change Jᴴ *ᵥ WithLp.ofLp z = WithLp.ofLp
-          (0 : EuclideanSpace ℂ ((a × s) × b))
-        exact congrArg WithLp.ofLp hzpull) (by
-        simpa only [WithLp.ofLp_toLp] using hpulleig)
-  exact Matrix.PosSemidef.one_sub_energyExcess_div_gap_le_maxEigenvalue
-    hσ' htr' hgap hΓ hΔ henergy hmax'
 
 /-- Chain-coordinate form of the quantitative maximal-eigenvalue gluing bound. -/
 theorem maxEigenvalue_lower_bound_chain_with_objective_slack [NeZero q]
@@ -203,36 +113,6 @@ theorem maxEigenvalue_lower_bound_chain_with_objective_slack [NeZero q]
     linarith only [mul_le_mul_of_nonneg_right hKK hτ0]
   linarith only [hbase, hfrac]
 
-/-- The energy and ground-state overlap bounds are stable under a numerical perturbation
-of the unit witness.  If `v'` is within distance `ζ` of `v`, its energy increases by at
-most `2 ‖H‖ ζ`, while its overlap with a fixed unit vector decreases by at most `ζ`. -/
-theorem nearby_unit_vector_energy_and_overlap_bounds
-    {n : Type*} [Fintype n] [DecidableEq n] (H : Matrix n n ℂ)
-    {Γ v v' : EuclideanSpace ℂ n} {E a ζ : ℝ}
-    (hΓ : ‖Γ‖ = 1) (hv : ‖v‖ = 1) (hv' : ‖v'‖ = 1)
-    (hE : (⟪v, toEuclideanLin H v⟫_ℂ).re ≤ E)
-    (ha : a ≤ ‖⟪Γ, v⟫_ℂ‖) (hdist : ‖v' - v‖ ≤ ζ) :
-    (⟪v', toEuclideanLin H v'⟫_ℂ).re ≤ E + 2 * ‖H‖ * ζ ∧
-      a - ζ ≤ ‖⟪Γ, v'⟫_ℂ‖ := by
-  constructor
-  · have henergy := Matrix.abs_re_inner_sub_re_inner_le H hv' hv
-    rw [abs_le] at henergy
-    have hscaled : 2 * ‖H‖ * ‖v' - v‖ ≤ 2 * ‖H‖ * ζ :=
-      mul_le_mul_of_nonneg_left hdist (mul_nonneg (by norm_num) (norm_nonneg H))
-    linarith only [henergy.2, hE, hscaled]
-  · have hinner : ‖⟪Γ, v⟫_ℂ‖ ≤ ‖⟪Γ, v'⟫_ℂ‖ + ‖v' - v‖ := by
-      calc
-        ‖⟪Γ, v⟫_ℂ‖ = ‖⟪Γ, v'⟫_ℂ + ⟪Γ, v - v'⟫_ℂ‖ := by
-          rw [inner_sub_right]
-          congr 2
-          abel
-        _ ≤ ‖⟪Γ, v'⟫_ℂ‖ + ‖⟪Γ, v - v'⟫_ℂ‖ := norm_add_le _ _
-        _ ≤ ‖⟪Γ, v'⟫_ℂ‖ + ‖v - v'‖ := by
-          gcongr
-          simpa only [hΓ, one_mul] using norm_inner_le_norm (𝕜 := ℂ) Γ (v - v')
-        _ = ‖⟪Γ, v'⟫_ℂ‖ + ‖v' - v‖ := by rw [norm_sub_rev]
-    linarith only [ha, hinner, hdist]
-
 /-- For a range-one chain Hamiltonian, perturbing a unit witness by distance at most `ζ`
 costs at most `4 L ζ` in energy and `ζ` in ground-state overlap. -/
 theorem _root_.ManyBody.ChainInteraction.nearby_unit_vector_energy_and_overlap_bounds
@@ -244,7 +124,7 @@ theorem _root_.ManyBody.ChainInteraction.nearby_unit_vector_energy_and_overlap_b
     (⟪v', toEuclideanLin h.hamiltonian v'⟫_ℂ).re ≤ E + 4 * L * ζ ∧
       a - ζ ≤ ‖⟪Γ, v'⟫_ℂ‖ := by
   obtain ⟨henergy, hoverlap⟩ :=
-    TNLean.MPS.AreaLaw.nearby_unit_vector_energy_and_overlap_bounds
+    Matrix.nearby_unit_vector_energy_and_overlap_bounds
       h.hamiltonian hΓ hv hv' hE ha hdist
   refine ⟨henergy.trans ?_, hoverlap⟩
   have hop : ‖h.hamiltonian‖ ≤ 2 * L := by

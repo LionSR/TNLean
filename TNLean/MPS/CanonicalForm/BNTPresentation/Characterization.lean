@@ -52,14 +52,14 @@ argument of CPSV16, Appendix A, lines 1135--1148 and 1182.
 
 Source: arXiv:1606.00608, Proposition 2.7 and Appendix A, lines 1135--1148
 and 1182 of `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
-theorem SectorDecomposition.exists_phase_match_of_isCPSVBasisOfNormalTensors
+theorem SectorDecomposition.exists_phase_match_of_isBasisOfNormalTensors
     {g : ℕ} {dimB : Fin g → ℕ} [∀ j, NeZero (dimB j)]
     {P : SectorDecomposition (α)} [∀ j, NeZero (P.basisDim j)]
     (B : (j : Fin g) → MPTensor α (Fin (dimB j)))
     (hPNormal : ∀ j, IsNormalTensor (P.basis j))
     (hPDistinct : BlocksNotGaugePhaseEquiv (α := α) P.basis)
     (hBNormal : ∀ j, IsNormalTensor (B j))
-    (hBNT : IsCPSVBasisOfNormalTensors P.toTensor (fun j => ⟨dimB j, B j⟩))
+    (hBNT : IsBasisOfNormalTensors P.toTensor (fun j => ⟨dimB j, B j⟩))
     (j₀ : Fin P.basisCount) :
     ∃ k : Fin g, MPVBlockPhaseEquiv (P.basis j₀) (B k) := by
   classical
@@ -220,7 +220,7 @@ This is arXiv:1606.00608, Proposition 2.7 (`prop:char-BNT`, lines 271--280
 and 1135--1146).  The canonical-form coefficients are nonzero, as in the
 construction at lines 214--225; candidate normality, which is part of the BNT
 definition at lines 271--274, is stated on the characterized side of the iff. -/
-theorem isCPSVBasisOfNormalTensors_iff_canonicalForm_covered_and_minimal
+theorem isBasisOfNormalTensors_iff_canonicalForm_covered_and_minimal
     {r g : ℕ} {dimCF : Fin r → ℕ} {dimB : Fin g → ℕ}
     [∀ k, NeZero (dimCF k)] [∀ j, NeZero (dimB j)]
     (A : MPTensor α (Fin D)) (μ : Fin r → ℂ)
@@ -229,7 +229,7 @@ theorem isCPSVBasisOfNormalTensors_iff_canonicalForm_covered_and_minimal
     (hBlocksNormal : ∀ k, IsNormalTensor (blocks k))
     (hμne : ∀ k, μ k ≠ 0)
     (hCF : SameMPV₂Pos A (toTensorFromBlocks (α := α) μ blocks)) :
-    IsCPSVBasisOfNormalTensors A (fun j => ⟨dimB j, basis j⟩) ↔
+    IsBasisOfNormalTensors A (fun j => ⟨dimB j, basis j⟩) ↔
       (∀ j, IsNormalTensor (basis j)) ∧
       (∀ k : Fin r, ∃ j : Fin g, ∃ hdim : dimB j = dimCF k,
         ∃ X : GL (Fin (dimCF k)) ℂ, ∃ ζ : ℂ, ‖ζ‖ = 1 ∧
@@ -271,7 +271,7 @@ theorem isCPSVBasisOfNormalTensors_iff_canonicalForm_covered_and_minimal
       have hPA : SameMPV₂Pos P.toTensor A :=
         (collapsedBntSectorDecomp_sameMPV₂Pos (α := α) μ blocks hμne).trans hCF.symm
       have hPBNT :
-          IsCPSVBasisOfNormalTensors P.toTensor
+          IsBasisOfNormalTensors P.toTensor
             (fun j => ⟨dimB j, basis j⟩) := by
         refine {
           blocks_normal := hBNT.blocks_normal
@@ -286,7 +286,7 @@ theorem isCPSVBasisOfNormalTensors_iff_canonicalForm_covered_and_minimal
       intro k
       obtain ⟨jClass, q, hEnum⟩ := classes.exists_enum_eq k
       obtain ⟨jBasis, hRepBasis⟩ :=
-        P.exists_phase_match_of_isCPSVBasisOfNormalTensors basis
+        P.exists_phase_match_of_isBasisOfNormalTensors basis
           hPNormal hPDistinct hBasisNormal hPBNT jClass
       have hBasisRep : MPVBlockPhaseEquiv (basis jBasis) (blocks (classes.repr jClass)) := by
         rw [← hPBasis jClass]
@@ -362,11 +362,11 @@ theorem isCPSVBasisOfNormalTensors_iff_canonicalForm_covered_and_minimal
 
 This specializes arXiv:1606.00608, Proposition 2.7 (`prop:char-BNT`, lines
 271--301 and 1137--1148), to the data of eq. `II_CF1`. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.isCPSVBasisOfNormalTensors_iff_covered_and_minimal
+theorem _root_.MPTensor.CanonicalFormData.isBasisOfNormalTensors_iff_covered_and_minimal
     {g : ℕ} {dimB : Fin g → ℕ} [∀ j, NeZero (dimB j)]
-    (data : CPSVCanonicalFormData A)
+    (data : CanonicalFormData A)
     (basis : (j : Fin g) → MPTensor α (Fin (dimB j))) :
-    IsCPSVBasisOfNormalTensors A (fun j ↦ ⟨dimB j, basis j⟩) ↔
+    IsBasisOfNormalTensors A (fun j ↦ ⟨dimB j, basis j⟩) ↔
       (∀ j, IsNormalTensor (basis j)) ∧
       (∀ k : Fin data.r,
         ∃ j : Fin g, ∃ hdim : dimB j = data.dim k,
@@ -382,7 +382,7 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.isCPSVBasisOfNormalTensors_iff_cov
               (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) (basis j)) i *
               (↑(X⁻¹) : Matrix (Fin (dimB k)) (Fin (dimB k)) ℂ))) := by
   let : ∀ k, NeZero (data.dim k) := fun k ↦ ⟨Nat.ne_of_gt (data.dim_pos k)⟩
-  exact isCPSVBasisOfNormalTensors_iff_canonicalForm_covered_and_minimal
+  exact isBasisOfNormalTensors_iff_canonicalForm_covered_and_minimal
     A data.weights data.blocks basis data.blocks_normal data.weights_ne_zero
       data.sameMPV₂Pos_toTensorFromBlocks
 
@@ -403,12 +403,12 @@ choosing one representative from each MPV phase-equivalence class.
 
 The conclusion is the existence part of the construction underlying
 arXiv:1606.00608, Proposition `prop:char-BNT`, lines 271--280 and 1137--1146. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.exists_isCPSVBasisOfNormalTensors
-    (data : CPSVCanonicalFormData A) :
+theorem _root_.MPTensor.CanonicalFormData.exists_isBasisOfNormalTensors
+    (data : CanonicalFormData A) :
     ∃ g : ℕ, ∃ dimB : Fin g → ℕ,
       ∃ basis : (j : Fin g) → MPTensor α (Fin (dimB j)),
         (∀ j, 0 < dimB j) ∧
-        IsCPSVBasisOfNormalTensors A (fun j ↦ ⟨dimB j, basis j⟩) := by
+        IsBasisOfNormalTensors A (fun j ↦ ⟨dimB j, basis j⟩) := by
   classical
   let : ∀ k, NeZero (data.dim k) :=
     fun k ↦ ⟨Nat.ne_of_gt (data.dim_pos k)⟩
@@ -421,7 +421,7 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.exists_isCPSVBasisOfNormalTensors
     exact data.dim_pos (classes.repr j)
   let : ∀ j, NeZero (dimB j) := fun j ↦ ⟨Nat.ne_of_gt (hdimB j)⟩
   refine ⟨classes.g, dimB, basis, hdimB, ?_⟩
-  apply (data.isCPSVBasisOfNormalTensors_iff_covered_and_minimal basis).2
+  apply (data.isBasisOfNormalTensors_iff_covered_and_minimal basis).2
   refine ⟨?_, ?_, ?_⟩
   · intro j
     exact data.blocks_normal (classes.repr j)

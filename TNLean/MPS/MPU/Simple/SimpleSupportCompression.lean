@@ -40,14 +40,14 @@ noncomputable def doubledBondMap {D E : ℕ}
 
 /-- Rectangular multiplication of bond matrices induces the corresponding
 doubled multiplication. Source: CPSV17, Proposition IV.5, lines 773–804. -/
-theorem doubleLayer_rectangularSandwich {d D E : ℕ}
-    (W : MPOTensor d D) (A : Matrix (Fin E) (Fin D) ℂ)
-    (B : Matrix (Fin D) (Fin E) ℂ) (i j : Fin d) :
+theorem doubleLayer_rectangularSandwich {α : Type*} [Fintype α] {D E : ℕ}
+    (W : MPTensor (α × α) (Fin D)) (A : Matrix (Fin E) (Fin D) ℂ)
+    (B : Matrix (Fin D) (Fin E) ℂ) (i j : α) :
     doubleLayerTensor (fun ij ↦ A * W ij * B) (i, j) =
       doubledBondMap A * doubleLayerTensor W (i, j) * doubledBondMap B := by
   simp only [doubleLayerTensor_apply, doubledBondMap,
     Matrix.submatrix_mul_equiv]
-  change ((∑ q : Fin d, ((A * W (q, i) * B).map (starRingEnd ℂ)) ⊗ₖ
+  change ((∑ q : α, ((A * W (q, i) * B).map (starRingEnd ℂ)) ⊗ₖ
     (A * W (q, j) * B)).submatrix finProdFinEquiv.symm finProdFinEquiv.symm) = _
   simp only [Matrix.map_mul, Matrix.mul_kronecker_mul, Matrix.mul_sum, Matrix.sum_mul]
   rfl
@@ -72,8 +72,8 @@ private theorem doubledBondMap_mul_eq_one {D E : ℕ}
 
 /-- A split inclusion of the doubled letters preserves the two simplicity identities.
 Source: CPSV17, Definition III.2 and Proposition IV.5, lines 363–374 and 797–804. -/
-private theorem isMPUSimple_of_doubleLayer_inclusion {d D E : ℕ}
-    {U : MPOTensor d D} {V : MPOTensor d E} (hU : IsMPUSimple U)
+private theorem isMPUSimple_of_doubleLayer_inclusion {α : Type*} [Fintype α] [DecidableEq α]
+    {D E : ℕ} {U : MPTensor (α × α) (Fin D)} {V : MPTensor (α × α) (Fin E)} (hU : IsMPUSimple U)
     (A : Matrix (Fin (E * E)) (Fin (D * D)) ℂ)
     (B : Matrix (Fin (D * D)) (Fin (E * E)) ℂ)
     (hBA : B * A = 1)
@@ -90,8 +90,9 @@ private theorem isMPUSimple_of_doubleLayer_inclusion {d D E : ℕ}
 
 /-- Removing a split inclusion of the doubled letters preserves simplicity.
 Source: CPSV17, Proposition IV.5, restriction to the support, lines 773–804. -/
-private theorem isMPUSimple_of_doubleLayer_split_compression {d D E : ℕ}
-    {U : MPOTensor d D} {V : MPOTensor d E} (hV : IsMPUSimple V)
+private theorem isMPUSimple_of_doubleLayer_split_compression
+    {α : Type*} [Fintype α] [DecidableEq α] {D E : ℕ}
+    {U : MPTensor (α × α) (Fin D)} {V : MPTensor (α × α) (Fin E)} (hV : IsMPUSimple V)
     (A : Matrix (Fin (E * E)) (Fin (D * D)) ℂ)
     (B : Matrix (Fin (D * D)) (Fin (E * E)) ℂ)
     (hBA : B * A = 1)
@@ -108,8 +109,8 @@ private theorem isMPUSimple_of_doubleLayer_split_compression {d D E : ℕ}
 
 /-- A rectangular inclusion with a left inverse preserves simplicity.
 Source: CPSV17, Proposition IV.5, lines 773–804. -/
-theorem IsMPUSimple.rectangularSandwich {d D E : ℕ}
-    {W : MPOTensor d D} (hW : W.IsMPUSimple)
+theorem IsMPUSimple.rectangularSandwich {α : Type*} [Fintype α] [DecidableEq α] {D E : ℕ}
+    {W : MPTensor (α × α) (Fin D)} (hW : IsMPUSimple W)
     (A : Matrix (Fin E) (Fin D) ℂ) (B : Matrix (Fin D) (Fin E) ℂ)
     (hBA : B * A = 1) :
     IsMPUSimple (fun ij ↦ A * W ij * B) :=
@@ -120,12 +121,12 @@ theorem IsMPUSimple.rectangularSandwich {d D E : ℕ}
 
 /-- Removing a rectangular inclusion with a left inverse preserves simplicity.
 Source: CPSV17, Proposition IV.5, lines 773–804. -/
-theorem isMPUSimple_of_rectangularSandwich {d D E : ℕ}
-    (W : MPOTensor d D)
+theorem isMPUSimple_of_rectangularSandwich {α : Type*} [Fintype α] [DecidableEq α] {D E : ℕ}
+    (W : MPTensor (α × α) (Fin D))
     (A : Matrix (Fin E) (Fin D) ℂ) (B : Matrix (Fin D) (Fin E) ℂ)
     (hBA : B * A = 1)
     (hW : IsMPUSimple (fun ij ↦ A * W ij * B)) :
-    W.IsMPUSimple :=
+    IsMPUSimple W :=
   isMPUSimple_of_doubleLayer_split_compression hW
     (doubledBondMap A) (doubledBondMap B)
     (doubledBondMap_mul_eq_one A B hBA)
@@ -169,34 +170,34 @@ private theorem compressed_simple2 {D : ℕ}
       (compressed_mul_of_insertion X E H hH hXE).symm
 
 /-- Right support of the letters induces right support of the double layer. -/
-private theorem doubleLayer_mul_support {d D : ℕ}
-    (W : MPOTensor d D) (P : Matrix (Fin D) (Fin D) ℂ)
-    (hWP : ∀ i j, W (i, j) * P = W (i, j)) (i j : Fin d) :
+private theorem doubleLayer_mul_support {α : Type*} [Fintype α] {D : ℕ}
+    (W : MPTensor (α × α) (Fin D)) (P : Matrix (Fin D) (Fin D) ℂ)
+    (hWP : ∀ i j, W (i, j) * P = W (i, j)) (i j : α) :
     doubleLayerTensor W (i, j) * doubledBondMap P =
       doubleLayerTensor W (i, j) := by
   simpa only [Matrix.one_mul, hWP, doubledBondMap_one] using
     (doubleLayer_rectangularSandwich W 1 P i j).symm
 
 /-- Left support of the letters induces left support of the double layer. -/
-private theorem support_mul_doubleLayer {d D : ℕ}
-    (W : MPOTensor d D) (Q : Matrix (Fin D) (Fin D) ℂ)
-    (hQW : ∀ i j, Q * W (i, j) = W (i, j)) (i j : Fin d) :
+private theorem support_mul_doubleLayer {α : Type*} [Fintype α] {D : ℕ}
+    (W : MPTensor (α × α) (Fin D)) (Q : Matrix (Fin D) (Fin D) ℂ)
+    (hQW : ∀ i j, Q * W (i, j) = W (i, j)) (i j : α) :
     doubledBondMap Q * doubleLayerTensor W (i, j) =
       doubleLayerTensor W (i, j) := by
   simpa only [Matrix.mul_one, hQW, doubledBondMap_one] using
     (doubleLayer_rectangularSandwich W Q 1 i j).symm
 
 /-- The normalized diagonal inherits a common right support of the letters. -/
-private theorem normalizedDiagonal_mul_support {d D : ℕ}
-    (W : MPOTensor d D) (P : Matrix (Fin D) (Fin D) ℂ)
+private theorem normalizedDiagonal_mul_support {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    (W : MPTensor (α × α) (Fin D)) (P : Matrix (Fin D) (Fin D) ℂ)
     (hWP : ∀ i j, W (i, j) * P = W (i, j)) :
     normalizedDiagonal W * P = normalizedDiagonal W := by
   simp only [normalizedDiagonal, contractPhysical,
     Matrix.smul_mul, Matrix.sum_mul, hWP]
 
 /-- The normalized diagonal inherits a common left support of the letters. -/
-private theorem support_mul_normalizedDiagonal {d D : ℕ}
-    (W : MPOTensor d D) (Q : Matrix (Fin D) (Fin D) ℂ)
+private theorem support_mul_normalizedDiagonal {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    (W : MPTensor (α × α) (Fin D)) (Q : Matrix (Fin D) (Fin D) ℂ)
     (hQW : ∀ i j, Q * W (i, j) = W (i, j)) :
     Q * normalizedDiagonal W = normalizedDiagonal W := by
   simp only [normalizedDiagonal, contractPhysical,
@@ -213,11 +214,11 @@ private theorem doubled_reducedProjection_mul_second {D : ℕ}
 
 /-- Inserting the reduced support projection between two doubled letters
 does not change their product. -/
-private theorem doubleLayer_reducedProjection_insertion {d D : ℕ}
-    (W : MPOTensor d D) (P Q : Matrix (Fin D) (Fin D) ℂ)
+private theorem doubleLayer_reducedProjection_insertion {α : Type*} [Fintype α] {D : ℕ}
+    (W : MPTensor (α × α) (Fin D)) (P Q : Matrix (Fin D) (Fin D) ℂ)
     (hP : IsOrthogonalProjection P)
     (hWP : ∀ i j, W (i, j) * P = W (i, j))
-    (hQW : ∀ i j, Q * W (i, j) = W (i, j)) (i j k l : Fin d) :
+    (hQW : ∀ i j, Q * W (i, j) = W (i, j)) (i j k l : α) :
     doubleLayerTensor W (i, j) *
         doubledBondMap (Matrix.reducedProjection P Q) *
         doubleLayerTensor W (k, l) =
@@ -230,8 +231,9 @@ private theorem doubleLayer_reducedProjection_insertion {d D : ℕ}
 /-- Support compression preserves simplicity when the normalized transfer
 matrix has rank-one factors and the compressed tensor is an MPU.
 Source: CPSV17, Proposition IV.5, lines 773–804. -/
-private theorem isMPUSimple_reducedProjection_of_compressed_isMPU {d D : ℕ} [NeZero d]
-    (W : MPOTensor d D) (hW : W.IsMPUSimple)
+private theorem isMPUSimple_reducedProjection_of_compressed_isMPU
+    {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D : ℕ}
+    (W : MPTensor (α × α) (Fin D)) (hW : IsMPUSimple W)
     (P Q : Matrix (Fin D) (Fin D) ℂ) (hP : IsOrthogonalProjection P)
     (hWP : ∀ i j, W (i, j) * P = W (i, j))
     (hQW : ∀ i j, Q * W (i, j) = W (i, j))
@@ -266,8 +268,8 @@ private theorem isMPUSimple_reducedProjection_of_compressed_isMPU {d D : ℕ} [N
 
 /-- Simplicity of a supported tensor passes to orthonormal coordinates on
 its support. Source: CPSV17, Proposition IV.5, lines 773–804. -/
-theorem isMPUSimple_supportCoordinates {d D k : ℕ}
-    (W : MPOTensor d D) (T : Matrix (Fin D) (Fin D) ℂ)
+theorem isMPUSimple_supportCoordinates {α : Type*} [Fintype α] [DecidableEq α] {D k : ℕ}
+    (W : MPTensor (α × α) (Fin D)) (T : Matrix (Fin D) (Fin D) ℂ)
     (V : Matrix (Fin D) (Fin k) ℂ) (hV : Vᴴ * V = 1) (hRange : V * Vᴴ = T)
     (hW : IsMPUSimple (fun ij ↦ T * W ij * T)) :
     IsMPUSimple (fun ij ↦ Vᴴ * W ij * V) :=
@@ -278,8 +280,8 @@ theorem isMPUSimple_supportCoordinates {d D k : ℕ}
 matrix is simple. The compressed tensor is an MPU because support compression
 preserves all periodic operators.
 Source: CPSV17, Proposition IV.5, lines 773–804. -/
-theorem IsMPUSimple.reducedProjection {d D : ℕ} [NeZero d]
-    {W : MPOTensor d D} (hW : W.IsMPUSimple)
+theorem IsMPUSimple.reducedProjection {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D : ℕ}
+    {W : MPTensor (α × α) (Fin D)} (hW : IsMPUSimple W)
     (P Q : Matrix (Fin D) (Fin D) ℂ) (hP : IsOrthogonalProjection P)
     (hWP : ∀ i j, W (i, j) * P = W (i, j))
     (hQW : ∀ i j, Q * W (i, j) = W (i, j))

@@ -25,7 +25,7 @@ claim attributed to that passage.
 
 ## Main statement
 
-* `MPSTensor.CPSVCanonicalFormIIData.tensorProduct` assembles canonical-form-II
+* `MPSTensor.CanonicalFormIIData.tensorProduct` assembles canonical-form-II
   data for the independent tensor product from the two supplied data.
 * `MPTensor.IsNormalTensor.tensorProduct_of_leftCanonical` preserves CPSV
   normality for two left-canonical normal blocks;
@@ -141,7 +141,7 @@ theorem transferMap_tensorProduct_kronecker (A : MPTensor α (Fin D))
   simp only [LinearMap.sum_apply]
   rfl
 
-namespace CPSVCanonicalFormIIData
+namespace CanonicalFormIIData
 
 variable {A : MPTensor α (Fin D)} {B : MPTensor β (Fin E)}
 
@@ -162,19 +162,19 @@ private def sigmaProdFiberEquiv {ι κ : Type*} (γ : ι → Type*) (δ : κ →
   right_inv _ := rfl
 
 /-- Bond dimension of the retained product block labelled by `ab`. -/
-private def tensorProductDim (dataA : CPSVCanonicalFormIIData A)
-    (dataB : CPSVCanonicalFormIIData B) (ab : Fin (dataA.r * dataB.r)) : ℕ :=
+private def tensorProductDim (dataA : CanonicalFormIIData A)
+    (dataB : CanonicalFormIIData B) (ab : Fin (dataA.r * dataB.r)) : ℕ :=
   dataA.dim (finProdFinEquiv.symm ab).1 * dataB.dim (finProdFinEquiv.symm ab).2
 
 /-- Weight of the retained product block labelled by `ab`. -/
-private def tensorProductWeight (dataA : CPSVCanonicalFormIIData A)
-    (dataB : CPSVCanonicalFormIIData B) (ab : Fin (dataA.r * dataB.r)) : ℂ :=
+private def tensorProductWeight (dataA : CanonicalFormIIData A)
+    (dataB : CanonicalFormIIData B) (ab : Fin (dataA.r * dataB.r)) : ℂ :=
   dataA.weights (finProdFinEquiv.symm ab).1 *
     dataB.weights (finProdFinEquiv.symm ab).2
 
 /-- Retained product block labelled by `ab`. -/
-private def tensorProductBlock (dataA : CPSVCanonicalFormIIData A)
-    (dataB : CPSVCanonicalFormIIData B) (ab : Fin (dataA.r * dataB.r)) :
+private def tensorProductBlock (dataA : CanonicalFormIIData A)
+    (dataB : CanonicalFormIIData B) (ab : Fin (dataA.r * dataB.r)) :
     MPTensor (α × β) (Fin (tensorProductDim dataA dataB ab)) :=
   MPSTensor.tensorProduct
     (dataA.blocks (finProdFinEquiv.symm ab).1)
@@ -182,7 +182,7 @@ private def tensorProductBlock (dataA : CPSVCanonicalFormIIData A)
 
 /-- Product-coordinate equivalence for the fiber over the retained label `(a,b)`. -/
 private noncomputable def tensorProductFiberEquiv
-    (dataA : CPSVCanonicalFormIIData A) (dataB : CPSVCanonicalFormIIData B)
+    (dataA : CanonicalFormIIData A) (dataB : CanonicalFormIIData B)
     (a : Fin dataA.r) (b : Fin dataB.r) :
     (Fin (dataA.dim a) × Fin (dataB.dim b)) ≃
       Fin (tensorProductDim dataA dataB (finProdFinEquiv (a, b))) :=
@@ -191,7 +191,7 @@ private noncomputable def tensorProductFiberEquiv
 /-- Canonical retained-coordinate regrouping
 `((a, α), (b, β)) ↦ ((a, b), (α, β))` for the product block family. -/
 private noncomputable def tensorProductRetainedEquiv
-    (dataA : CPSVCanonicalFormIIData A) (dataB : CPSVCanonicalFormIIData B) :
+    (dataA : CanonicalFormIIData A) (dataB : CanonicalFormIIData B) :
     (Fin (∑ a : Fin dataA.r, dataA.dim a) ×
         Fin (∑ b : Fin dataB.r, dataB.dim b)) ≃
       Fin (∑ ab : Fin (dataA.r * dataB.r), tensorProductDim dataA dataB ab) :=
@@ -206,7 +206,7 @@ private noncomputable def tensorProductRetainedEquiv
 
 @[simp]
 private theorem tensorProductRetainedEquiv_apply
-    (dataA : CPSVCanonicalFormIIData A) (dataB : CPSVCanonicalFormIIData B)
+    (dataA : CanonicalFormIIData A) (dataB : CanonicalFormIIData B)
     (a : Fin dataA.r) (b : Fin dataB.r)
     (x : Fin (dataA.dim a)) (y : Fin (dataB.dim b)) :
     tensorProductRetainedEquiv dataA dataB
@@ -221,7 +221,7 @@ private theorem tensorProductRetainedEquiv_apply
 
 @[simp]
 private theorem tensorProductBlock_apply
-    (dataA : CPSVCanonicalFormIIData A) (dataB : CPSVCanonicalFormIIData B)
+    (dataA : CanonicalFormIIData A) (dataB : CanonicalFormIIData B)
     (a : Fin dataA.r) (b : Fin dataB.r) (i : α) (k : β)
     (x x' : Fin (dataA.dim a)) (y y' : Fin (dataB.dim b)) :
     tensorProductBlock dataA dataB (finProdFinEquiv (a, b))
@@ -263,7 +263,7 @@ private theorem tensorProductBlock_apply
 /-- The weighted direct sum of the product blocks is the retained-coordinate
 reindexing of the Kronecker product of the two weighted direct sums. -/
 private theorem toTensorFromBlocks_tensorProduct
-    (dataA : CPSVCanonicalFormIIData A) (dataB : CPSVCanonicalFormIIData B)
+    (dataA : CanonicalFormIIData A) (dataB : CanonicalFormIIData B)
     (i : α) (k : β) :
     toTensorFromBlocks (tensorProductWeight dataA dataB)
         (tensorProductBlock dataA dataB) (i, k) =
@@ -308,7 +308,7 @@ private theorem toTensorFromBlocks_tensorProduct
 
 /-- Reindexed Kronecker product of the two ambient coisometries. -/
 private noncomputable def tensorProductAmbientCoisometry
-    (dataA : CPSVCanonicalFormIIData A) (dataB : CPSVCanonicalFormIIData B) :
+    (dataA : CanonicalFormIIData A) (dataB : CanonicalFormIIData B) :
     Matrix
       (Fin (∑ ab : Fin (dataA.r * dataB.r), tensorProductDim dataA dataB ab))
       (Fin (D * E)) ℂ :=
@@ -316,7 +316,7 @@ private noncomputable def tensorProductAmbientCoisometry
     (dataA.ambient_coisometry ⊗ₖ dataB.ambient_coisometry)
 
 private theorem tensorProductAmbientCoisometry_coisometric
-    (dataA : CPSVCanonicalFormIIData A) (dataB : CPSVCanonicalFormIIData B) :
+    (dataA : CanonicalFormIIData A) (dataB : CanonicalFormIIData B) :
     tensorProductAmbientCoisometry dataA dataB *
         (tensorProductAmbientCoisometry dataA dataB)ᴴ = 1 := by
   rw [tensorProductAmbientCoisometry, Matrix.conjTranspose_reindex]
@@ -333,7 +333,7 @@ private theorem tensorProductAmbientCoisometry_coisometric
     Matrix.reindexLinearEquiv_one]
 
 private theorem sum_tensorProductDim
-    (dataA : CPSVCanonicalFormIIData A) (dataB : CPSVCanonicalFormIIData B) :
+    (dataA : CanonicalFormIIData A) (dataB : CanonicalFormIIData B) :
     (∑ ab : Fin (dataA.r * dataB.r), tensorProductDim dataA dataB ab) =
       (∑ a : Fin dataA.r, dataA.dim a) *
         (∑ b : Fin dataB.r, dataB.dim b) := by
@@ -342,7 +342,7 @@ private theorem sum_tensorProductDim
   rw [← Fintype.sum_mul_sum]
 
 private theorem tensorProduct_reconstruct
-    (dataA : CPSVCanonicalFormIIData A) (dataB : CPSVCanonicalFormIIData B)
+    (dataA : CanonicalFormIIData A) (dataB : CanonicalFormIIData B)
     (q : α × β) :
     MPSTensor.tensorProduct A B q =
       (tensorProductAmbientCoisometry dataA dataB)ᴴ *
@@ -391,9 +391,9 @@ Appendix A, equations `TP` and `Lambda`, lines 1054--1077.  The construction
 is project infrastructure for the tensoring sentence in arXiv:1703.09188,
 proof of Theorem `IndexTh` (ii), lines 824--845; that paper does not state it
 as a separate theorem. -/
-noncomputable def tensorProduct (dataA : CPSVCanonicalFormIIData A)
-    (dataB : CPSVCanonicalFormIIData B) :
-    CPSVCanonicalFormIIData (MPSTensor.tensorProduct A B) where
+noncomputable def tensorProduct (dataA : CanonicalFormIIData A)
+    (dataB : CanonicalFormIIData B) :
+    CanonicalFormIIData (MPSTensor.tensorProduct A B) where
   r := dataA.r * dataB.r
   dim := tensorProductDim dataA dataB
   dim_pos := by
@@ -434,6 +434,6 @@ noncomputable def tensorProduct (dataA : CPSVCanonicalFormIIData A)
           (dataB.blocks (finProdFinEquiv.symm ab).2) Λ Γ).trans
           (by rw [hΛfix, hΓfix])
 
-end CPSVCanonicalFormIIData
+end CanonicalFormIIData
 
 end MPSTensor

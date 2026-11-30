@@ -22,7 +22,8 @@ namespace MPOTensor
 
 /-- Nonzero scaling preserves both source-cut ranks. Source: CPSV17,
 `II_SVD`, lines 463–486, applied to scalar-multiple source cuts. -/
-theorem source_ranks_smul {d D : ℕ} (U : MPOTensor d D) {c : ℂ} (hc : c ≠ 0) :
+theorem source_ranks_smul {α : Type*} [Fintype α] {D : ℕ}
+    (U : MPTensor (α × α) (Fin D)) {c : ℂ} (hc : c ≠ 0) :
     r[c • U] = r[U] ∧ ℓ[c • U] = ℓ[U] := by
   constructor
   · change (c • sourceCutM₁ U).rank = (sourceCutM₁ U).rank
@@ -35,7 +36,8 @@ namespace SourceFactors
 /-- Scale the right factors and inversely scale their right inverses, retaining
 both normalized left factors and the recorded weight. Source: CPSV17,
 `eq:sf-svd`, `Y1Y1X1X1` and `YZ=1`, lines 479–506. -/
-noncomputable def smul {d D : ℕ} {U : MPOTensor d D}
+noncomputable def smul {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U : MPTensor (α × α) (Fin D)}
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
     (c : ℂ) (hc : c ≠ 0) : SourceFactors (c • U) ρ := by
   let er := finCongr (source_ranks_smul U hc).1.symm
@@ -63,22 +65,22 @@ noncomputable def smul {d D : ℕ} {U : MPOTensor d D}
   · rw [Matrix.conjTranspose_reindex]
     change Matrix.reindexLinearEquiv ℂ ℂ er (Equiv.refl _) S.X₁ᴴ *
         Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) (Equiv.refl _)
-          (sourceWeight (d := d) ρ) *
+          (sourceWeight (α := α) ρ) *
         Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) er S.X₁ = 1
     rw [Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_mul,
       S.X₁_weighted_isometry]
     simp
   · exact Matrix.IsIsometry.reindex _ S.X₂_isometry (Equiv.refl _) el
-  · change Matrix.reindexLinearEquiv ℂ ℂ er (Equiv.refl (Fin D × Fin d))
+  · change Matrix.reindexLinearEquiv ℂ ℂ er (Equiv.refl (Fin D × α))
         (c • S.Y₁) *
-      Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl (Fin D × Fin d)) er
+      Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl (Fin D × α)) er
         (c⁻¹ • S.Z₁) = 1
     rw [Matrix.reindexLinearEquiv_mul, Matrix.smul_mul, Matrix.mul_smul,
       smul_smul, mul_inv_cancel₀ hc, one_smul, S.Y₁_mul_Z₁]
     simp
-  · change Matrix.reindexLinearEquiv ℂ ℂ el (Equiv.refl (Fin d × Fin D))
+  · change Matrix.reindexLinearEquiv ℂ ℂ el (Equiv.refl (α × Fin D))
         (c • S.Y₂) *
-      Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl (Fin d × Fin D)) el
+      Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl (α × Fin D)) el
         (c⁻¹ • S.Z₂) = 1
     rw [Matrix.reindexLinearEquiv_mul, Matrix.smul_mul, Matrix.mul_smul,
       smul_smul, mul_inv_cancel₀ hc, one_smul, S.Y₂_mul_Z₂]
@@ -87,7 +89,8 @@ noncomputable def smul {d D : ℕ} {U : MPOTensor d D}
 /-- The two right factors each contribute one scalar to the source gate.
 In particular a scalar with square one disappears. Source: CPSV17,
 `uvdef`, lines 513–524; its use in `PropChiral`, lines 1237–1252. -/
-theorem sourceU_smul {d D : ℕ} {U : MPOTensor d D}
+theorem sourceU_smul {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U : MPTensor (α × α) (Fin D)}
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
     (c : ℂ) (hc : c ≠ 0) :
     sourceU (c • U) (S.smul c hc) = c ^ 2 •
@@ -109,7 +112,8 @@ theorem sourceU_smul {d D : ℕ} {U : MPOTensor d D}
 /-- Scaling a tensor leaves the shifted source gate unchanged after the
 canonical rank identification, since its normalized left factors are kept.
 Source: CPSV17, `uvdef`, lines 513–524. -/
-theorem sourceV_smul {d D : ℕ} {U : MPOTensor d D}
+theorem sourceV_smul {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U : MPTensor (α × α) (Fin D)}
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
     (c : ℂ) (hc : c ≠ 0) :
     sourceV (c • U) (S.smul c hc) =

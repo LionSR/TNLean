@@ -52,21 +52,23 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor
 
-variable {d D D₁ D₂ ℓ r : ℕ}
+variable {α β : Type*} [Fintype α] [DecidableEq α] {D D₁ D₂ ℓ r : ℕ}
 
-private theorem evalWord_replicate (M : MPOTensor d D) (i j : Fin d) (N : ℕ) :
+omit [Fintype α] [DecidableEq α] in
+private theorem evalWord_replicate (M : MPTensor (α × α) (Fin D)) (i j : α) (N : ℕ) :
     evalWord M (List.replicate N i) (List.replicate N j) = M (i, j) ^ N := by
   induction N with
   | zero => simp
   | succ N ih => rw [List.replicate_succ, List.replicate_succ, evalWord_cons, ih, pow_succ']
 
+omit [Fintype α] in
 /-- A tensor whose periodic operators are the identity on every ring of at least two sites has
 the identity as its operator on one site.
 
 Source context: arXiv:1703.09188, MPU unitarity at lengths `N = 2, 3, …`, lines 319--335. -/
-theorem mpo_one_eq_one_of_forall_one_lt {T : MPOTensor d D}
+theorem mpo_one_eq_one_of_forall_one_lt {T : MPTensor (α × α) (Fin D)}
     (h : ∀ N : ℕ, 1 < N → mpo T N = 1) : mpo T 1 = 1 := by
-  have hpow : ∀ (i j : Fin d) (N : ℕ), 1 < N →
+  have hpow : ∀ (i j : α) (N : ℕ), 1 < N →
       Matrix.trace (T (i, j) ^ N) = if i = j then 1 else 0 := by
     intro i j N hN
     have hentry := congrFun (congrFun (h N hN) (fun _ ↦ i)) (fun _ ↦ j)
@@ -100,8 +102,8 @@ on every ring of at least two sites.
 
 Source: arXiv:1703.09188, equation `UisUnitary`, lines 319--335, with the double layer of
 lines 363--388. -/
-theorem IsMPU.mpo_one_mem_unitaryGroup {U : MPOTensor d D} (hU : IsMPU U) :
-    mpo U 1 ∈ Matrix.unitaryGroup (Fin 1 → Fin d) ℂ := by
+theorem IsMPU.mpo_one_mem_unitaryGroup {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) :
+    mpo U 1 ∈ Matrix.unitaryGroup (Fin 1 → α) ℂ := by
   have h : (mpo U 1)ᴴ * mpo U 1 = 1 := by
     rw [← mpo_doubleLayerTensor]
     refine mpo_one_eq_one_of_forall_one_lt fun N hN ↦ ?_
@@ -114,7 +116,7 @@ one site.
 
 Source: arXiv:1703.09188, proof of Theorem `conjphs`, lines 1421--1424, with the conjugation
 symmetry of lines 1005--1010. -/
-theorem IsMPU.det_mpo_one_eq_one_or_neg_one_of_map_star_eq {U : MPOTensor d D}
+theorem IsMPU.det_mpo_one_eq_one_or_neg_one_of_map_star_eq {U : MPTensor (α × α) (Fin D)}
     (hU : IsMPU U) (hc : (mpo U 1).map (starRingEnd ℂ) = mpo U 1) :
     (mpo U 1).det = 1 ∨ (mpo U 1).det = -1 :=
   Matrix.det_eq_one_or_neg_one_of_map_star_eq hU.mpo_one_mem_unitaryGroup hc
@@ -126,14 +128,15 @@ read on `ℂ^ℓ ⊗ ℂ^r` through the swap as in `Matrix.det_gauge_mul_swap`.
 
 Source: arXiv:1703.09188, equation `StandardForm`, lines 603--617, and the determinant
 `det(u v)` of Theorem `conjphs`, lines 1406--1416. -/
-theorem TwoSiteStandardFormData.det_mpo_one_eq {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ} {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+theorem TwoSiteStandardFormData.det_mpo_one_eq
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) :
-    (mpo W 1).det = (Equiv.Perm.sign (Equiv.prodComm (Fin d) (Fin d)) : ℂ) *
+    (mpo W 1).det = (Equiv.Perm.sign (Equiv.prodComm α α) : ℂ) *
       ((u * v).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det := by
-  set σ : Equiv.Perm (Fin d × Fin d) := Equiv.prodComm (Fin d) (Fin d)
+  set σ : Equiv.Perm (α × α) := Equiv.prodComm α α
   set τ := Equiv.prodComm (Fin ℓ) (Fin r)
-  set e₁ : (Fin 1 → Fin d × Fin d) ≃ Fin d × Fin d := Equiv.funUnique (Fin 1) _
+  set e₁ : (Fin 1 → α × α) ≃ α × α := Equiv.funUnique (Fin 1) _
   set e₂ : (Fin 1 → Fin ℓ × Fin r) ≃ Fin ℓ × Fin r := Equiv.funUnique (Fin 1) _
   have hcirc := TwoSiteStandardFormData.mpo_eq_shifted_mul_unshifted (N := 1) W u v S
   have hshift : twoSiteShiftedLayer (N := 1) v = (v.submatrix σ τ).submatrix e₁ e₂ := by
@@ -152,11 +155,11 @@ theorem TwoSiteStandardFormData.det_mpo_one_eq {W : MPOTensor (d * d) D}
   rw [hσ, Matrix.det_permute]
   congr 1
   -- `det (X u) = det (u X)` for the rectangular factors, through one identification.
-  have hcard : Fintype.card (Fin ℓ × Fin r) = Fintype.card (Fin d × Fin d) := by
+  have hcard : Fintype.card (Fin ℓ × Fin r) = Fintype.card (α × α) := by
     have h1 := Matrix.IsIsometry.card_le u S.u_unitary.1
     have h2 := Matrix.IsCoisometry.card_le u S.u_unitary.2
     omega
-  set e : Fin ℓ × Fin r ≃ Fin d × Fin d := Fintype.equivOfCardEq hcard
+  set e : Fin ℓ × Fin r ≃ α × α := Fintype.equivOfCardEq hcard
   have hsplit : v.submatrix id τ * u =
       (v.submatrix id τ).submatrix id e.symm * u.submatrix e.symm id := by
     rw [Matrix.submatrix_mul_equiv]
@@ -173,15 +176,15 @@ theorem TwoSiteStandardFormData.det_mpo_one_eq {W : MPOTensor (d * d) D}
 /-- **Strict equivalence under conjugation fixes the determinant on one site.** Along a path of
 MPUs invariant under conjugation, the operator on one site is real and unitary, so its
 determinant is a continuous function with values `±1`. The endpoints need not be simple, and the
-physical dimensions are equal but need not be equal by definition.
+physical alphabets are equivalent but need not be equal by definition.
 
 Source: arXiv:1703.09188, proof of Theorem `conjphs`, lines 1421--1424, with Definition
 `def:strictly-equivalent-symmetry`, lines 1345--1354. -/
-theorem StrictlyEquivalentUnderSymmetry.det_mpo_one_eq_of_conjugation {da db Da Db : ℕ}
-    {U : MPOTensor da Da} {V : MPOTensor db Db} {hphys : da = db}
-    (h : StrictlyEquivalentUnderSymmetry (conjugationSymmetry db) U V hphys) :
+theorem StrictlyEquivalentUnderSymmetry.det_mpo_one_eq_of_conjugation
+    [Fintype β] [DecidableEq β] {Da Db : ℕ}
+    {U : MPTensor (α × α) (Fin Da)} {V : MPTensor (β × β) (Fin Db)} {e : α ≃ β}
+    (h : StrictlyEquivalentUnderSymmetry (conjugationSymmetry β) U V e) :
     (mpo U 1).det = (mpo V 1).det := by
-  subst hphys
   obtain ⟨-, -, D', ha, hb, hj⟩ := h
   have hmem := hj.somePath_mem
   have hcont : Continuous fun t ↦ (mpo (hj.somePath t) 1).det :=
@@ -191,7 +194,8 @@ theorem StrictlyEquivalentUnderSymmetry.det_mpo_one_eq_of_conjugation {da db Da 
     obtain ⟨hW, hS⟩ := hmem t
     change (mpo (hj.somePath t) 1).det ^ 2 = 1
     rcases hW.det_mpo_one_eq_one_or_neg_one_of_map_star_eq
-      (hS (show (1 : ℕ) ∈ (conjugationSymmetry da).applicable from Nat.one_pos)) with h' | h' <;>
+      (hS (show (1 : ℕ) ∈ (conjugationSymmetry β).applicable from Nat.one_pos)) with
+        h' | h' <;>
       rw [h'] <;> norm_num
   have hends : (mpo (hj.somePath 0) 1).det = (mpo (hj.somePath 1) 1).det := by
     rcases isPreconnected_univ.eq_one_or_eq_neg_one_of_sq_eq hcont.continuousOn hsq with h' | h'
@@ -213,20 +217,22 @@ Lemma `lem:equivalent-symmetry`; see the module docstring.
 
 Source: arXiv:1703.09188, Theorem `conjphs`, lines 1406--1414, "only if" direction, proof at
 lines 1421--1424. -/
-theorem StrictlyEquivalentUnderSymmetry.det_mul_eq_of_conjugation {d' : ℕ}
-    (eP : Fin d' ≃ Fin (d * d)) {W₁ : MPOTensor (d * d) D₁} {W₂ : MPOTensor (d * d) D₂}
-    {u₁ u₂ : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v₁ v₂ : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+theorem StrictlyEquivalentUnderSymmetry.det_mul_eq_of_conjugation
+    [Fintype β] [DecidableEq β] (eP : β ≃ (Fin 2 → α))
+    {W₁ : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D₁)}
+    {W₂ : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D₂)}
+    {u₁ u₂ : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v₁ v₂ : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S₁ : TwoSiteStandardFormData W₁ u₁ v₁) (S₂ : TwoSiteStandardFormData W₂ u₂ v₂)
-    (h : StrictlyEquivalentUnderSymmetry (conjugationSymmetry d')
-      (reindexPhysical eP W₁) (reindexPhysical eP W₂) rfl) :
+    (h : StrictlyEquivalentUnderSymmetry (conjugationSymmetry β)
+      (MPOTensor.reindexPhysical eP W₁) (MPOTensor.reindexPhysical eP W₂) (Equiv.refl _)) :
     ((u₁ * v₁).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det =
       ((u₂ * v₂).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det := by
   have hdet := h.det_mpo_one_eq_of_conjugation
   rw [mpo_reindexPhysical, mpo_reindexPhysical, Matrix.det_reindex_self, Matrix.det_reindex_self,
     S₁.det_mpo_one_eq, S₂.det_mpo_one_eq] at hdet
-  have hs : (Equiv.Perm.sign (Equiv.prodComm (Fin d) (Fin d)) : ℂ) ≠ 0 := by
-    rcases Int.units_eq_one_or (Equiv.Perm.sign (Equiv.prodComm (Fin d) (Fin d))) with h' | h' <;>
+  have hs : (Equiv.Perm.sign (Equiv.prodComm α α) : ℂ) ≠ 0 := by
+    rcases Int.units_eq_one_or (Equiv.Perm.sign (Equiv.prodComm α α)) with h' | h' <;>
       simp [h']
   exact mul_left_cancel₀ hs hdet
 
@@ -235,18 +241,20 @@ theorem StrictlyEquivalentUnderSymmetry.det_mul_eq_of_conjugation {d' : ℕ}
 as for the alphabet of length-two words of a one-site tensor.
 
 Source: arXiv:1703.09188, Theorem `conjphs`, lines 1406--1414, proof at lines 1419--1446. -/
-theorem strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_iff_det_mul_eq {d' : ℕ}
-    (eP : Fin d' ≃ Fin (d * d)) {W₁ : MPOTensor (d * d) D₁} {W₂ : MPOTensor (d * d) D₂}
+theorem strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_iff_det_mul_eq
+    [Fintype β] [DecidableEq β] (eP : β ≃ (Fin 2 → α))
+    {W₁ : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D₁)}
+    {W₂ : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D₂)}
     (hcf₁ : MPTensor.IsMPUCanonicalForm (reindexPhysical eP W₁))
     (hcf₂ : MPTensor.IsMPUCanonicalForm (reindexPhysical eP W₂))
     (hc₁ : ∀ N : ℕ, 0 < N → mpo W₁ N = (mpo W₁ N).map (starRingEnd ℂ))
     (hc₂ : ∀ N : ℕ, 0 < N → mpo W₂ N = (mpo W₂ N).map (starRingEnd ℂ))
-    {u₁ u₂ : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v₁ v₂ : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {u₁ u₂ : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v₁ v₂ : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S₁ : TwoSiteStandardFormData W₁ u₁ v₁) (S₂ : TwoSiteStandardFormData W₂ u₂ v₂)
     (hodd : Odd ℓ ∨ Odd r) :
-    StrictlyEquivalentUnderSymmetry (conjugationSymmetry d')
-        (reindexPhysical eP W₁) (reindexPhysical eP W₂) rfl ↔
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry β)
+        (reindexPhysical eP W₁) (reindexPhysical eP W₂) (Equiv.refl _) ↔
       ((u₁ * v₁).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det =
         ((u₂ * v₂).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det :=
   ⟨StrictlyEquivalentUnderSymmetry.det_mul_eq_of_conjugation eP S₁ S₂,
@@ -262,16 +270,17 @@ form II is assumed; the canonical form of the two tensors is part of strict equi
 Source: arXiv:1703.09188, Theorem `conjphs`, lines 1406--1414, proof at lines 1419--1446; the
 "only if" direction follows the route of the module docstring. -/
 theorem strictlyEquivalentUnderSymmetry_conjugation_iff_det_mul_eq
-    {W₁ : MPOTensor (d * d) D₁} {W₂ : MPOTensor (d * d) D₂}
+    {W₁ : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D₁)}
+    {W₂ : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D₂)}
     (hcf₁ : MPTensor.IsMPUCanonicalForm W₁)
     (hcf₂ : MPTensor.IsMPUCanonicalForm W₂)
     (hc₁ : ∀ N : ℕ, 0 < N → mpo W₁ N = (mpo W₁ N).map (starRingEnd ℂ))
     (hc₂ : ∀ N : ℕ, 0 < N → mpo W₂ N = (mpo W₂ N).map (starRingEnd ℂ))
-    {u₁ u₂ : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v₁ v₂ : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {u₁ u₂ : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v₁ v₂ : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S₁ : TwoSiteStandardFormData W₁ u₁ v₁) (S₂ : TwoSiteStandardFormData W₂ u₂ v₂)
     (hodd : Odd ℓ ∨ Odd r) :
-    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (d * d)) W₁ W₂ rfl ↔
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin 2 → α)) W₁ W₂ (Equiv.refl _) ↔
       ((u₁ * v₁).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det =
         ((u₂ * v₂).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det :=
   strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_iff_det_mul_eq (Equiv.refl _)

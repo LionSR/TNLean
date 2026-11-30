@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.AreaLaw.ViableSet.Trimming
 import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 import QICLean.Channel.Schmidt.TrimmingEnergy
+import QICLean.Channel.Schmidt.Rank
 import QICLean.Analysis.Projection.PhaseError
 import QICLean.ManyBody.Entropy.Filter.Prefix
 import QICLean.ManyBody.Entropy.Filter.ChainEnergy
@@ -212,18 +213,6 @@ theorem _root_.ManyBody.ChainInteraction.one_sub_le_re_inner_chainTrim {R : ℕ}
   nlinarith
 
 /-! ### The energy after trimming -/
-
-/-- Rescaling a bipartite vector does not increase its Schmidt rank. -/
-theorem hasSchmidtRankLE_smul {α β : Type*} [Fintype β] {k : ℕ}
-    {x : EuclideanSpace ℂ (α × β)} (hx : HasSchmidtRankLE k (WithLp.ofLp x)) (c : ℂ) :
-    HasSchmidtRankLE k (WithLp.ofLp (c • x)) := by
-  classical
-  have hC : schmidtCoeffMatrix (WithLp.ofLp (c • x)) =
-      schmidtCoeffMatrix (WithLp.ofLp x) * (c • (1 : Matrix β β ℂ)) := by
-    ext i j
-    simp [schmidtCoeffMatrix_apply]
-  rw [HasSchmidtRankLE, schmidtRank, hC]
-  exact (rank_mul_le_left _ _).trans hx
 
 /-- The normalized trimmed vector has rank at most `m` across its cut. -/
 theorem rank_cutMatrix_normalized_chainTrim_le {ψ : EuclideanSpace ℂ (Fin L → Fin q)}

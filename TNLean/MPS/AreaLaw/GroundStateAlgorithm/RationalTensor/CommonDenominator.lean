@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.RationalCoordinates
+import QICLean.Channel.BoundarySDP.RationalCoordinates
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalLocalEnergy
@@ -29,6 +29,8 @@ denominators belonging to different terms.
 
 - LVV, arXiv:1307.5143, Claim 2.7: matrix elements for boundary minimization.
 -/
+
+open BoundarySDP
 
 section
 
@@ -127,7 +129,7 @@ theorem OBCChainTensor.coeff_gaussianInteger_denominator {q D n M : ℕ}
     (hA : ∀ p i a c, HasGaussianIntegerDenominator M (A.tensor p i a c))
     (σ : Fin n → Fin q) :
     HasGaussianIntegerDenominator (M ^ n) (A.coeff σ) := by
-  rw [OBCChainTensor.coeff]
+  rw [OBCChainTensor.coeff_eq_sum_path]
   apply HasGaussianIntegerDenominator.finset_sum (pow_pos hM _)
   intro α _hα
   simpa only [Finset.card_univ, Fintype.card_fin] using

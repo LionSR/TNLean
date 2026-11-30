@@ -33,9 +33,9 @@ $X_1,X_2$ instead; the gates are the identity for either choice.
 
 ## Main results
 
-* `MPOTensor.exists_simple_blockTwo_eq_mpo_three_ne`: the parity witness, assembled from
+* `MPOTensor.exists_simple_blockOp_two_eq_mpo_three_ne`: the parity witness, assembled from
   `isMPUSimple_parityIdentityTensor`, `isMPUSimple_parityNegativeIdentityTensor`,
-  `blockTensor_parityNegativeIdentityTensor_two` and
+  `blockOp_parityNegativeIdentityTensor_two` and
   `mpo_parityNegativeIdentityTensor_three_ne`.
 * `MPOTensor.parityIdentityTensor_exists_canonicalFormII`,
   `MPOTensor.parityNegativeIdentityTensor_exists_canonicalFormII`: both tensors are in
@@ -67,10 +67,10 @@ noncomputable def parityNegativeIdentityTensor : MPOTensor 2 1 :=
 
 /-- The two-site blocks of the identity tensor and of its negative agree, since the sign
 squares to one (the chapter's Example 6.4). -/
-theorem blockTensor_parityNegativeIdentityTensor_two :
-    blockTensor parityNegativeIdentityTensor 2 =
-      blockTensor parityIdentityTensor 2 := by
-  rw [parityNegativeIdentityTensor, blockTensor_smul]
+theorem blockOp_parityNegativeIdentityTensor_two :
+    parityNegativeIdentityTensor.blockOp 2 =
+      parityIdentityTensor.blockOp 2 := by
+  rw [parityNegativeIdentityTensor, MPTensor.blockOp_smul]
   norm_num
 
 private theorem parity_mpo_identity_three : mpo parityIdentityTensor 3 = 1 :=
@@ -118,12 +118,12 @@ at lines 619--622 instead defines the standard form of the two-site block.
 The local source-factor relation for this example is calculated in
 `docs/paper-gaps/mpu_standard_form_parity_gap.tex`; block equality alone is
 not claimed to imply that relation. -/
-theorem exists_simple_blockTwo_eq_mpo_three_ne :
+theorem exists_simple_blockOp_two_eq_mpo_three_ne :
     ∃ (A B : MPOTensor 2 1), IsMPUSimple A ∧ IsMPUSimple B ∧
-      blockTensor A 2 = blockTensor B 2 ∧ mpo A 3 ≠ mpo B 3 := by
+      A.blockOp 2 = B.blockOp 2 ∧ mpo A 3 ≠ mpo B 3 := by
   refine ⟨parityIdentityTensor, parityNegativeIdentityTensor,
     isMPUSimple_parityIdentityTensor, isMPUSimple_parityNegativeIdentityTensor,
-    blockTensor_parityNegativeIdentityTensor_two.symm, ?_⟩
+    blockOp_parityNegativeIdentityTensor_two.symm, ?_⟩
   exact Ne.symm mpo_parityNegativeIdentityTensor_three_ne
 
 /-! ### Source cuts, ranks, factors and gates -/
@@ -258,7 +258,7 @@ private theorem parityLegVP_transpose_mul {n : ℕ} (hn : n = 2) :
     simp [parityLegVP, Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two]
 
 private theorem parity_sourceWeight_one :
-    sourceWeight (d := 2) (1 : Matrix (Fin 1) (Fin 1) ℂ) = 1 :=
+    sourceWeight (α := Fin 2) (1 : Matrix (Fin 1) (Fin 1) ℂ) = 1 :=
   Matrix.one_kronecker_one
 
 /-- The displayed source factors of the identity tensor for the weight `ρ = 1`: all six factors
@@ -395,7 +395,7 @@ theorem sourceV_parity_eq (j₁ j₂ : Fin 2) (r : Fin r[parityIdentityTensor])
 /-- At bond dimension one, the normalized transfer matrix of a matrix product unitary is the
 rank-one matrix `|ρ)(1|` with `ρ = 1`. -/
 private theorem transferMatrix_pow_one_eq_of_fin_one {U : MPOTensor 2 1} (hU : IsMPU U) :
-    transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ 1 =
+    transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ 1 =
       Matrix.vecMulVec (1 : Matrix (Fin 1) (Fin 1) ℂ).vec
         (1 : Matrix (Fin 1) (Fin 1) ℂ).vec := by
   rw [pow_one, hU.normalized_transfer_matrix_eq_one_fin_one]

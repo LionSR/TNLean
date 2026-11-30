@@ -145,7 +145,7 @@ single family.
 
 \begin{theorem}[BNT existence for CPSV canonical form]
     \label{thm:cpsv_canonical_form_bnt_existence}
-    \lean{MPTensor.CPSVCanonicalFormData.exists_isCPSVBasisOfNormalTensors}
+    \lean{MPTensor.CanonicalFormData.exists_isBasisOfNormalTensors}
     \leanok
     \uses{def:cpsv_canonical_form,def:bnt_cpsv}
     % Maintainer source anchors: CPSV16 prop:char-BNT, lines 271--280 and 1137--1146.
@@ -172,20 +172,20 @@ single family.
 % Proposition 4.13, lines 1863--1921, is the downstream application.
 \begin{lemma}[Structured BNT refinement of CPSV canonical form]
     \label{thm:cpsv_canonical_form_bnt_refinement}
-    \lean{MPTensor.CPSVCanonicalFormData.BNTRefinement,
-        MPTensor.CPSVCanonicalFormData.exists_bntRefinement,
-        MPTensor.CPSVCanonicalFormData.bntRefinement}
-    \lean{MPTensor.CPSVCanonicalFormData.BNTRefinement.copy}
-    \lean{MPTensor.CPSVCanonicalFormData.classCopyEquiv,
-        MPTensor.CPSVCanonicalFormData.GroupedIndex,
-        MPTensor.CPSVCanonicalFormData.groupedCoordinateEquiv,
-        MPTensor.CPSVCanonicalFormData.groupedTotalDim_eq}
-    \lean{MPTensor.CPSVCanonicalFormData.BNTRefinement.groupedWeight,
-        MPTensor.CPSVCanonicalFormData.BNTRefinement.groupedBlocks,
-        MPTensor.CPSVCanonicalFormData.BNTRefinement.groupedTensor,
-        MPTensor.CPSVCanonicalFormData.BNTRefinement.regroupedTensor_eq_groupedTensor,
-        MPTensor.CPSVCanonicalFormData.BNTRefinement.groupedRegroupLetterwise,
-        MPTensor.CPSVCanonicalFormData.BNTRefinement.reconstructGrouped}
+    \lean{MPTensor.CanonicalFormData.BNTRefinement,
+        MPTensor.CanonicalFormData.exists_bntRefinement,
+        MPTensor.CanonicalFormData.bntRefinement}
+    \lean{MPTensor.CanonicalFormData.BNTRefinement.copy}
+    \lean{MPTensor.CanonicalFormData.classCopyEquiv,
+        MPTensor.CanonicalFormData.GroupedIndex,
+        MPTensor.CanonicalFormData.groupedCoordinateEquiv,
+        MPTensor.CanonicalFormData.groupedTotalDim_eq}
+    \lean{MPTensor.CanonicalFormData.BNTRefinement.groupedWeight,
+        MPTensor.CanonicalFormData.BNTRefinement.groupedBlocks,
+        MPTensor.CanonicalFormData.BNTRefinement.groupedTensor,
+        MPTensor.CanonicalFormData.BNTRefinement.regroupedTensor_eq_groupedTensor,
+        MPTensor.CanonicalFormData.BNTRefinement.groupedRegroupLetterwise,
+        MPTensor.CanonicalFormData.BNTRefinement.reconstructGrouped}
     \lean{MPSTensor.blockIndexCoordinateEquiv,
         MPSTensor.toTensorFromBlocks_eq_reindex_blockDiagonal_equiv}
     \leanok
@@ -285,7 +285,7 @@ single family.
     \label{def:cpsv_bnt_sector_presentation}
     \lean{MPSTensor.IsBNTSectorPresentation}
     \lean{MPSTensor.IsBNTSectorPresentation.%
-        isCPSVBasisOfNormalTensors}
+        isBasisOfNormalTensors}
     \lean{MPSTensor.IsBNTSectorPresentation.%
         blocks_not_gaugePhaseEquiv}
     \lean{MPSTensor.IsBNTSectorPresentation.of_sameMPV₂Pos}
@@ -334,27 +334,27 @@ single family.
 % lines 1835--1858.
 \begin{lemma}[Representative sector decomposition]
     \label{thm:cpsv_representative_sector_decomposition}
-    \lean{MPTensor.CPSVCanonicalFormData.BNTRefinement.%
+    \lean{MPTensor.CanonicalFormData.BNTRefinement.%
         representativeSectorDecomposition}
-    \lean{MPTensor.CPSVCanonicalFormData.BNTRefinement.%
+    \lean{MPTensor.CanonicalFormData.BNTRefinement.%
         representativeSectorDecomposition_basisCount}
-    \lean{MPTensor.CPSVCanonicalFormData.BNTRefinement.%
+    \lean{MPTensor.CanonicalFormData.BNTRefinement.%
         representativeSectorDecomposition_basisDim}
-    \lean{MPTensor.CPSVCanonicalFormData.BNTRefinement.%
+    \lean{MPTensor.CanonicalFormData.BNTRefinement.%
         representativeSectorDecomposition_basis}
-    \lean{MPTensor.CPSVCanonicalFormData.BNTRefinement.%
+    \lean{MPTensor.CanonicalFormData.BNTRefinement.%
         representativeSectorDecomposition_copies}
-    \lean{MPTensor.CPSVCanonicalFormData.BNTRefinement.%
+    \lean{MPTensor.CanonicalFormData.BNTRefinement.%
         representativeSectorDecomposition_weight}
-    \lean{MPTensor.CPSVCanonicalFormData.BNTRefinement.%
+    \lean{MPTensor.CanonicalFormData.BNTRefinement.%
         eventuallyRepresentativeWordTupleSpan}
-    \lean{MPTensor.CPSVCanonicalFormData.BNTRefinement.%
+    \lean{MPTensor.CanonicalFormData.BNTRefinement.%
         groupedTensor_sameMPV₂Pos_representativeSectorDecomposition}
-    \lean{MPTensor.CPSVCanonicalFormData.BNTRefinement.%
+    \lean{MPTensor.CanonicalFormData.BNTRefinement.%
         groupedTensor_isBNTSectorPresentation}
-    \lean{MPTensor.CPSVCanonicalFormData.BNTRefinement.%
+    \lean{MPTensor.CanonicalFormData.BNTRefinement.%
         source_sameMPV₂Pos_groupedTensor}
-    \lean{MPTensor.CPSVCanonicalFormData.BNTRefinement.%
+    \lean{MPTensor.CanonicalFormData.BNTRefinement.%
         isBNTSectorPresentation}
     \leanok
     \uses{thm:cpsv_canonical_form_bnt_refinement,thm:cpsv_bnt_blocked_simultaneous_span,def:cpsv_bnt_sector_presentation}
@@ -592,7 +592,7 @@ single family.
 
 \begin{lemma}[Positive blocking preserves a basis of normal tensors]
     \label{thm:cpsv_bnt_positive_blocking}
-    \lean{MPSTensor.IsCPSVBasisOfNormalTensors.block}
+    \lean{MPSTensor.IsBasisOfNormalTensors.block}
     \leanok
     \uses{def:bnt_cpsv,def:blocked_tensor,thm:cpsv_normal_tensor_positive_blocking}
     If $(A_j)_{j=1}^{g}$ is a basis of normal tensors for $A$ and $p\geq1$,
@@ -1081,7 +1081,7 @@ give $O_{YX}(N)\to 0$, a contradiction.
 
 \begin{lemma}[Sector BNT form of CPSV canonical data]%
     \label{thm:cpsv_sector_bnt}
-    \lean{MPTensor.CPSVCanonicalFormData.exists_isLeftCanonicalBNTPresentation}
+    \lean{MPTensor.CanonicalFormData.exists_isLeftCanonicalBNTPresentation}
     \leanok
     \uses{def:cpsv_canonical_form,def:sector_bnt_cf,def:same_mpv2_pos}
     Let $A$ have CPSV canonical-form data, and assume $A\ne0$; no
@@ -1112,7 +1112,7 @@ give $O_{YX}(N)\to 0$, a contradiction.
 % Source: CPSV16 lines 214--301 and 1080--1148; CPGSV21 lines 1831--1885.
 \begin{lemma}[Exact coisometric BNT reconstruction]%
     \label{thm:cpsv_sector_bnt_exact}
-    \lean{MPTensor.CPSVCanonicalFormData.exists_isLeftCanonicalBNTPresentation_exact}
+    \lean{MPTensor.CanonicalFormData.exists_isLeftCanonicalBNTPresentation_exact}
     \leanok
     \uses{def:cpsv_canonical_form,def:sector_bnt_cf}
     Let $A$ have CPSV canonical-form data, and assume $A\ne0$; no
@@ -1170,7 +1170,7 @@ give $O_{YX}(N)\to 0$, a contradiction.
 % CPSV16 arXiv:1606.00608, lines 237--301 and 1135--1199.
 \begin{lemma}[Equal-ambient gauge equivalence for CPSV canonical forms]%
     \label{thm:cpsv_equal_ambient_gauge}
-    \lean{MPTensor.CPSVCanonicalFormData.%
+    \lean{MPTensor.CanonicalFormData.%
         fundamentalTheorem_equal_ambient_canonicalForm}
     \leanok
     \uses{def:cpsv_canonical_form,def:same_mpv2_pos,def:gauge_equiv}

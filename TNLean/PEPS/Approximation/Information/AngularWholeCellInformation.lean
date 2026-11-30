@@ -60,21 +60,21 @@ Source: polynomial-PEPS manuscript, `02-information.tex`, lines 692–732.
 The analytic cell estimate is an explicit premise of this finite summation. -/
 theorem mutualInformation_selectedRegion_le_of_cell_bound
     {L q : ℕ} (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q)))
-    (E : Finset (Vertex L))
+    (E : Finset (SquareLatticeVertex L L))
     {o : ℝ × ℝ} {s r c b₀ Kcell : ℝ} (hs : 0 < s) (hc : 0 < c)
     {Aold A : Set (ℝ × ℝ)} (hA : Aold ⊆ A) (S : Finset (ℤ × ℤ))
     (hS : ∀ i, i ∈ S ↔ touches o s r A i ∧ ¬ touches o s r Aold i)
     (hclear : ∀ x ∈ selectedRegion o s r A, ∀ v ∈ E,
       c * s ≤ dist x (sitePosition L v))
     (hcell : ∀ i ∈ S, ∀ I : Set (ℤ × ℤ), i ∉ I →
-      let G : Finset (Vertex L) :=
+      let G : Finset (SquareLatticeVertex L L) :=
         Finset.univ.filter (fun v ↦ sitePosition L v ∈ cell o s i)
-      let B : Finset (Vertex L) :=
+      let B : Finset (SquareLatticeVertex L L) :=
         Finset.univ.filter (fun v ↦ owner o s (sitePosition L v) ∈ I)
       E ⊆ (G ∪ B)ᶜ →
       (∀ x ∈ closure (cell o s i), ∀ v ∈ E,
         c * s ≤ dist x (sitePosition L v)) →
-      ManyBody.conditionalMutualInformation (fun _ : Vertex L ↦ Fin q)
+      ManyBody.conditionalMutualInformation (fun _ : SquareLatticeVertex L L ↦ Fin q)
         Ω G E B ≤ Kcell)
     (hold : ManyBody.regionMutualInformation Ω
       (Finset.univ.filter (fun v ↦ sitePosition L v ∈ selectedRegion o s r Aold))
@@ -83,9 +83,9 @@ theorem mutualInformation_selectedRegion_le_of_cell_bound
       (Finset.univ.filter (fun v ↦ sitePosition L v ∈ selectedRegion o s r A)) E ≤
         b₀ + (S.card : ℝ) * Kcell := by
   classical
-  let G : (ℤ × ℤ) → Finset (Vertex L) :=
+  let G : (ℤ × ℤ) → Finset (SquareLatticeVertex L L) :=
     fun i ↦ Finset.univ.filter (fun v ↦ sitePosition L v ∈ cell o s i)
-  let B : Finset (Vertex L) :=
+  let B : Finset (SquareLatticeVertex L L) :=
     Finset.univ.filter (fun v ↦ sitePosition L v ∈ selectedRegion o s r Aold)
   have hregion : Finset.univ.filter
       (fun v ↦ sitePosition L v ∈ selectedRegion o s r A) = B ∪ S.biUnion G := by
@@ -122,12 +122,12 @@ theorem mutualInformation_selectedRegion_le_of_cell_bound
       ∀ x ∈ closure (cell o s i), ∀ v ∈ E, c * s ≤ dist x (sitePosition L v) := by
     intro x hx v hv
     apply selected_cell_closure_clearance
-      (C := sitePosition L '' (E : Set (Vertex L))) ((hS i).mp hi).1
+      (C := sitePosition L '' (E : Set (SquareLatticeVertex L L))) ((hS i).mp hi).1
       ?_ x hx (sitePosition L v) (Set.mem_image_of_mem _ hv)
     rintro y hy z ⟨w, hw, rfl⟩
     exact hclear y hy w hw
   have hcost : ∀ i ∈ S, ∀ t : Finset (ℤ × ℤ), t ⊆ S → i ∉ t →
-      ManyBody.conditionalMutualInformation (fun _ : Vertex L ↦ Fin q)
+      ManyBody.conditionalMutualInformation (fun _ : SquareLatticeVertex L L ↦ Fin q)
         Ω (G i) E (B ∪ t.biUnion G) ≤ Kcell := by
     intro i hi t hts hit
     have hnot : i ∉ ({j | touches o s r Aold j} ∪ (t : Set (ℤ × ℤ))) :=
@@ -148,7 +148,7 @@ theorem mutualInformation_selectedRegion_le_of_cell_bound
           (fun ht ↦ ⟨owner o s (sitePosition L v),
             ((hS _).mp (hts ht)).1, mem_cell_owner hs⟩)))
   have hsum := ManyBody.regionMutualInformation_union_biUnion_le_of_conditional
-    (fun _ : Vertex L ↦ Fin q) Ω B E G S (fun _ ↦ Kcell) hcost
+    (fun _ : SquareLatticeVertex L L ↦ Fin q) Ω B E G S (fun _ ↦ Kcell) hcost
   have hfinal := hsum.trans (add_le_add hold (le_refl (∑ _i ∈ S, Kcell)))
   simpa only [← hregion, Finset.sum_const, nsmul_eq_mul] using hfinal
 
@@ -191,7 +191,7 @@ theorem mutualInformation_selectedRegion_le_square_of_sublinearCollarBoundAt
             (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
           ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
           groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          ∀ (E : Finset (Vertex L)) (b₀ : ℝ),
+          ∀ (E : Finset (SquareLatticeVertex L L)) (b₀ : ℝ),
             (∀ x ∈ selectedRegion o s r A, ∀ v ∈ E,
               c * s ≤ dist x (sitePosition L v)) →
             ManyBody.regionMutualInformation Ω
@@ -235,7 +235,7 @@ theorem exists_mutualInformation_selectedRegion_le_square_of_sublinearCollarBoun
               (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
             ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
             groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-            ∀ (E : Finset (Vertex L)) (b₀ : ℝ),
+            ∀ (E : Finset (SquareLatticeVertex L L)) (b₀ : ℝ),
               (∀ x ∈ selectedRegion o s r A, ∀ v ∈ E,
                 c * s ≤ dist x (sitePosition L v)) →
               ManyBody.regionMutualInformation Ω

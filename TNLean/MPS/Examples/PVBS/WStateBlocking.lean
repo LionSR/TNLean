@@ -30,8 +30,6 @@ polynomial bound; see `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
 open MPTensor
 
 open scoped Matrix BigOperators
-open Kraus (blockPhysDim decodeBlock wordOfBlock decodeBlockEquiv
-  decodeBlock_decodeBlockEquiv_symm flattenBlockedWord_cons)
 
 namespace MPSTensor
 
@@ -105,45 +103,45 @@ private theorem vacuum_eq_count_zero {N : ℕ} (σ : Cfg 2 N) :
       simp
   simp only [pvbsVacuum, Pi.single_apply, h]
 
-private theorem ofFn_blockedConfigEquiv_cons {m k : ℕ} (I : Fin (blockPhysDim 2 k))
-    (σ : Fin m → Fin (blockPhysDim 2 k)) :
-    List.ofFn (Kraus.blockedConfigEquiv 2 (m + 1) k (Fin.cons I σ)) =
-      List.ofFn (Fin.append (decodeBlock 2 k I) (Kraus.blockedConfigEquiv 2 m k σ)) := by
-  simp only [List.ofFn_fin_append, Kraus.ofFn_blockedConfigEquiv, List.ofFn_succ,
-    flattenBlockedWord_cons, wordOfBlock, Kraus.wordOfBlock, Fin.cons_zero, Fin.cons_succ]
+private theorem ofFn_blockConfigEquiv_cons {m k : ℕ} (w : Fin k → Fin 2)
+    (σ : Fin m → Fin k → Fin 2) :
+    List.ofFn (Kraus.blockConfigEquiv (Fin 2) (m + 1) k (Fin.cons w σ)) =
+      List.ofFn (Fin.append w (Kraus.blockConfigEquiv (Fin 2) m k σ)) := by
+  simp only [List.ofFn_fin_append, Kraus.ofFn_blockConfigEquiv, List.ofFn_succ,
+    List.flatMap_cons, Fin.cons_zero, Fin.cons_succ]
 
-private theorem vacuum_flatten_cons {m k : ℕ} (I : Fin (blockPhysDim 2 k))
-    (σ : Fin m → Fin (blockPhysDim 2 k)) :
-    pvbsVacuum ((m + 1) * k) (Kraus.blockedConfigEquiv 2 (m + 1) k (Fin.cons I σ)) =
-      pvbsVacuum k (decodeBlock 2 k I) *
-        pvbsVacuum (m * k) (Kraus.blockedConfigEquiv 2 m k σ) := by
-  simp only [vacuum_eq_count_zero, ofFn_blockedConfigEquiv_cons, List.ofFn_fin_append,
+private theorem vacuum_flatten_cons {m k : ℕ} (w : Fin k → Fin 2)
+    (σ : Fin m → Fin k → Fin 2) :
+    pvbsVacuum ((m + 1) * k) (Kraus.blockConfigEquiv (Fin 2) (m + 1) k (Fin.cons w σ)) =
+      pvbsVacuum k w *
+        pvbsVacuum (m * k) (Kraus.blockConfigEquiv (Fin 2) m k σ) := by
+  simp only [vacuum_eq_count_zero, ofFn_blockConfigEquiv_cons, List.ofFn_fin_append,
     List.count_append, Nat.add_eq_zero_iff]
   split_ifs <;> simp_all
 
 /-- The single-excitation splitting `wIndicator_append` at the cut of a blocked word into its
 first block and the remaining blocks. -/
-private theorem wIndicator_flatten_cons {m k : ℕ} (I : Fin (blockPhysDim 2 k))
-    (σ : Fin m → Fin (blockPhysDim 2 k)) :
-    wIndicator ((m + 1) * k) (Kraus.blockedConfigEquiv 2 (m + 1) k (Fin.cons I σ)) =
-      wIndicator k (decodeBlock 2 k I) *
-        pvbsVacuum (m * k) (Kraus.blockedConfigEquiv 2 m k σ) +
-      pvbsVacuum k (decodeBlock 2 k I) *
-        wIndicator (m * k) (Kraus.blockedConfigEquiv 2 m k σ) := by
+private theorem wIndicator_flatten_cons {m k : ℕ} (w : Fin k → Fin 2)
+    (σ : Fin m → Fin k → Fin 2) :
+    wIndicator ((m + 1) * k) (Kraus.blockConfigEquiv (Fin 2) (m + 1) k (Fin.cons w σ)) =
+      wIndicator k w *
+        pvbsVacuum (m * k) (Kraus.blockConfigEquiv (Fin 2) m k σ) +
+      pvbsVacuum k w *
+        wIndicator (m * k) (Kraus.blockConfigEquiv (Fin 2) m k σ) := by
   calc
-    wIndicator ((m + 1) * k) (Kraus.blockedConfigEquiv 2 (m + 1) k (Fin.cons I σ)) =
+    wIndicator ((m + 1) * k) (Kraus.blockConfigEquiv (Fin 2) (m + 1) k (Fin.cons w σ)) =
         wIndicator (k + m * k)
-          (Fin.append (decodeBlock 2 k I) (Kraus.blockedConfigEquiv 2 m k σ)) := by
-      simp only [wIndicator_apply, ofFn_blockedConfigEquiv_cons]
+          (Fin.append w (Kraus.blockConfigEquiv (Fin 2) m k σ)) := by
+      simp only [wIndicator_apply, ofFn_blockConfigEquiv_cons]
     _ = _ := by
       rw [wIndicator_append]
       simp only [weightIndicator, vacuum_eq_count_zero, wIndicator_apply]
 
 /-- Encode one qubit into the vacuum and normalized W vector of a physical block.
-The row alphabet is the existing blocked physical alphabet. -/
-noncomputable def wBlockEncoding (k : ℕ) : Matrix (Fin (blockPhysDim 2 k)) (Fin 2) ℂ :=
-  fun I i => if i = 0 then pvbsVacuum k (decodeBlock 2 k I)
-    else (Real.sqrt k : ℂ)⁻¹ * wIndicator k (decodeBlock 2 k I)
+The row alphabet is the blocked word alphabet `Fin k → Fin 2`. -/
+noncomputable def wBlockEncoding (k : ℕ) : Matrix (Fin k → Fin 2) (Fin 2) ℂ :=
+  fun w i => if i = 0 then pvbsVacuum k w
+    else (Real.sqrt k : ℂ)⁻¹ * wIndicator k w
 
 private theorem wIndicator_mass (k : ℕ) :
     ∑ σ : Cfg 2 k, star (wIndicator k σ) * wIndicator k σ = (k : ℂ) := by
@@ -157,12 +155,12 @@ private theorem wIndicator_mass (k : ℕ) :
       rw [← Complex.ofReal_sum, sum_norm_sq_wIndicator]
       norm_cast
 
-private theorem wBlockEncoding_zero (k : ℕ) (I : Fin (blockPhysDim 2 k)) :
-    wBlockEncoding k I 0 = pvbsVacuum k (decodeBlock 2 k I) :=
+private theorem wBlockEncoding_zero (k : ℕ) (w : Fin k → Fin 2) :
+    wBlockEncoding k w 0 = pvbsVacuum k w :=
   ite_eq_left rfl
 
-private theorem wBlockEncoding_one (k : ℕ) (I : Fin (blockPhysDim 2 k)) :
-    wBlockEncoding k I 1 = (Real.sqrt k : ℂ)⁻¹ * wIndicator k (decodeBlock 2 k I) :=
+private theorem wBlockEncoding_one (k : ℕ) (w : Fin k → Fin 2) :
+    wBlockEncoding k w 1 = (Real.sqrt k : ℂ)⁻¹ * wIndicator k w :=
   ite_eq_right (by decide)
 
 private theorem star_pvbsVacuum {k : ℕ} (σ : Cfg 2 k) :
@@ -188,11 +186,8 @@ theorem wBlockEncoding_conjTranspose_mul_self {k : ℕ} (hk : 0 < k) :
     rwa [star_mul, star_pvbsVacuum, star_zero] at h
   ext i j
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply]
-  rw [← (decodeBlockEquiv 2 k).symm.sum_comp
-    (fun I => star (wBlockEncoding k I i) * wBlockEncoding k I j)]
   revert i j
-  simp only [Fin.forall_fin_two, wBlockEncoding_zero, wBlockEncoding_one,
-    decodeBlock_decodeBlockEquiv_symm]
+  simp only [Fin.forall_fin_two, wBlockEncoding_zero, wBlockEncoding_one]
   refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
   · rw [Matrix.one_apply_eq, Finset.sum_eq_single (0 : Cfg 2 k)]
     · simp
@@ -225,12 +220,13 @@ theorem piKronecker_wBlockEncoding_isometry {k : ℕ} (hk : 0 < k) (m : ℕ) :
   Matrix.IsIsometry.piKronecker (fun _ ↦ wBlockEncoding_conjTranspose_mul_self hk)
 
 private theorem product_vacuum_blocks {k : ℕ} (m : ℕ)
-    (σ : Fin m → Fin (blockPhysDim 2 k)) :
-    (∏ i, pvbsVacuum k (decodeBlock 2 k (σ i))) =
-      pvbsVacuum (m * k) (Kraus.blockedConfigEquiv 2 m k σ) := by
+    (σ : Fin m → Fin k → Fin 2) :
+    (∏ i, pvbsVacuum k (σ i)) =
+      pvbsVacuum (m * k) (Kraus.blockConfigEquiv (Fin 2) m k σ) := by
   induction m with
   | zero =>
-    have h : Kraus.blockedConfigEquiv 2 0 k σ = 0 := funext fun i ↦ absurd i.isLt (by simp)
+    have h : Kraus.blockConfigEquiv (Fin 2) 0 k σ = 0 :=
+      funext fun i ↦ absurd i.isLt (by simp)
     rw [h, pvbsVacuum_zero, Fin.prod_univ_zero]
   | succ m ih =>
     refine Fin.consCases (fun I τ ↦ ?_) σ
@@ -238,9 +234,9 @@ private theorem product_vacuum_blocks {k : ℕ} (m : ℕ)
     rw [ih]
 
 private theorem encoding_vacuum {k : ℕ} (m : ℕ)
-    (σ : Fin m → Fin (blockPhysDim 2 k)) :
+    (σ : Fin m → Fin k → Fin 2) :
     (Matrix.piKronecker (fun _ : Fin m => wBlockEncoding k) *ᵥ pvbsVacuum m) σ =
-      pvbsVacuum (m * k) (Kraus.blockedConfigEquiv 2 m k σ) := by
+      pvbsVacuum (m * k) (Kraus.blockConfigEquiv (Fin 2) m k σ) := by
   change (∑ x : Cfg 2 m, Matrix.piKronecker (fun _ : Fin m => wBlockEncoding k) σ x *
     (Pi.single (0 : Cfg 2 m) (1 : ℂ) : Cfg 2 m → ℂ) x) = _
   rw [Finset.sum_eq_single (0 : Cfg 2 m)]
@@ -256,7 +252,7 @@ of the block length. No blocked-vector equation is supplied as a hypothesis. -/
 theorem piKronecker_wBlockEncoding_mulVec_wIndicator (k m : ℕ) :
     Matrix.piKronecker (fun _ : Fin m => wBlockEncoding k) *ᵥ wIndicator m =
       (Real.sqrt k : ℂ)⁻¹ •
-        fun σ => wIndicator (m * k) (Kraus.blockedConfigEquiv 2 m k σ) := by
+        fun σ => wIndicator (m * k) (Kraus.blockConfigEquiv (Fin 2) m k σ) := by
   induction m with
   | zero =>
     ext σ
@@ -299,7 +295,7 @@ theorem piKronecker_wBlockEncoding_mulVec_normalized (k m : ℕ) :
     Matrix.piKronecker (fun _ : Fin m => wBlockEncoding k) *ᵥ
       ((Real.sqrt m : ℂ)⁻¹ • wIndicator m) =
       (Real.sqrt (m * k : ℕ) : ℂ)⁻¹ •
-        fun σ => wIndicator (m * k) (Kraus.blockedConfigEquiv 2 m k σ) := by
+        fun σ => wIndicator (m * k) (Kraus.blockConfigEquiv (Fin 2) m k σ) := by
   rw [Matrix.mulVec_smul, piKronecker_wBlockEncoding_mulVec_wIndicator, smul_smul]
   congr 1
   rw [Nat.cast_mul, Real.sqrt_mul (Nat.cast_nonneg m), Complex.ofReal_mul, mul_inv]
@@ -312,14 +308,13 @@ theorem mpv_wBlockCompression_of_eq_wIndicator {D k m : ℕ} (hk : 0 < k)
     (A : MPSTensor 2 D) {c : ℂ}
     (hW : ∀ σ : Cfg 2 (m * k), mpv A σ = c * wIndicator (m * k) σ) :
     ∀ τ : Cfg 2 m,
-      mpv (rotatePhysical (wBlockEncoding k)ᴴ
-      (Kraus.reindexPhysical (decodeBlockEquiv 2 k) (Kraus.block A k))) τ =
+      mpv (rotatePhysical (wBlockEncoding k)ᴴ (Kraus.block A k)) τ =
         (c * (Real.sqrt k : ℂ)) * wIndicator m τ := by
   have hroot : (Real.sqrt k : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (by exact_mod_cast hk))
   let E := Matrix.piKronecker fun _ : Fin m => wBlockEncoding k
-  let W : (Fin m → Fin (blockPhysDim 2 k)) → ℂ :=
-    fun σ => wIndicator (m * k) (Kraus.blockedConfigEquiv 2 m k σ)
+  let W : (Fin m → Fin k → Fin 2) → ℂ :=
+    fun σ => wIndicator (m * k) (Kraus.blockConfigEquiv (Fin 2) m k σ)
   have hflat : W = (Real.sqrt k : ℂ) • (E *ᵥ wIndicator m) := by
     dsimp only [E]
     rw [piKronecker_wBlockEncoding_mulVec_wIndicator, smul_smul,
@@ -330,17 +325,34 @@ theorem mpv_wBlockCompression_of_eq_wIndicator {D k m : ℕ} (hk : 0 < k)
     dsimp only [E]
     rw [← Matrix.conjTranspose_piKronecker,
       piKronecker_wBlockEncoding_isometry hk m, Matrix.one_mulVec]
-  have hblock : ∀ σ : Fin m → Fin (blockPhysDim 2 k),
-      mpv (Kraus.reindexPhysical (decodeBlockEquiv 2 k) (Kraus.block A k)) σ = c * W σ := by
+  have hblock : ∀ σ : Fin m → Fin k → Fin 2,
+      mpv (Kraus.block A k) σ = c * W σ := by
     intro σ
-    rw [MPTensor.mpv_reindexPhysical, mpv_block_eq_mpv_blockConfig]
-    exact hW (Kraus.blockedConfigEquiv 2 m k σ)
+    rw [mpv_block_eq_mpv_blockConfig]
+    exact hW (Kraus.blockConfigEquiv (Fin 2) m k σ)
   intro τ
   rw [mpv_rotatePhysical]
   simp_rw [hblock]
   change (Matrix.piKronecker (fun _ : Fin m => (wBlockEncoding k)ᴴ) *ᵥ (c • W)) τ = _
   rw [Matrix.mulVec_smul, hpull]
   simp only [Pi.smul_apply, smul_eq_mul, mul_assoc]
+
+/-- Any divisor of a positive W-represented length admits a periodic W representation
+with the same bond dimension and nonzero scalar coefficient, obtained by isometric
+W-block compression of the quotient blocks. Source context: PGVWC07, lines 2090--2097. -/
+theorem exists_wBlockCompression_of_dvd {D N : ℕ}
+    (A : MPSTensor 2 D) (hN : 0 < N) {c : ℂ} (hc : c ≠ 0)
+    (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ)
+    {m : ℕ} (hmN : m ∣ N) :
+    ∃ (B : MPSTensor 2 D) (c' : ℂ), c' ≠ 0 ∧
+      ∀ τ : Cfg 2 m, mpv B τ = c' * wIndicator m τ := by
+  obtain ⟨k, rfl⟩ := hmN
+  have hk : 0 < k := Nat.pos_of_ne_zero (by rintro rfl; simp at hN)
+  have hroot : (Real.sqrt k : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (by exact_mod_cast hk))
+  exact ⟨rotatePhysical (wBlockEncoding k)ᴴ (Kraus.block A k),
+    c * (Real.sqrt k : ℂ), mul_ne_zero hc hroot,
+    mpv_wBlockCompression_of_eq_wIndicator hk A hW⟩
 
 /-- Every prime divisor of a positive chain length obeys the existing fifth-degree
 W bound for any periodic W representation. The tensor may depend on the
@@ -352,14 +364,8 @@ theorem prime_divisor_lt_of_mpv_eq_smul_wIndicator {D N : ℕ}
     (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ)
     {p : ℕ} (hp : p.Prime) (hpN : p ∣ N) :
     p < 2 * max ((D ^ 2 + 1) ^ 2) (3 * (D - 1) * ((D ^ 2 + 1) ^ 2 + 1)) := by
-  obtain ⟨k, rfl⟩ := hpN
-  have hk : 0 < k := Nat.pos_of_ne_zero (by rintro rfl; simp at hN)
-  have hroot : (Real.sqrt k : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (by exact_mod_cast hk))
-  exact lt_of_mpv_eq_smul_wIndicator_of_prime
-    (rotatePhysical (wBlockEncoding k)ᴴ
-      (Kraus.reindexPhysical (decodeBlockEquiv 2 k) (Kraus.block A k))) hp (mul_ne_zero hc hroot)
-    (mpv_wBlockCompression_of_eq_wIndicator hk A hW)
+  obtain ⟨B, c', hc', hB⟩ := exists_wBlockCompression_of_dvd A hN hc hW hpN
+  exact lt_of_mpv_eq_smul_wIndicator_of_prime B hp hc' hB
 
 end MPSTensor
 

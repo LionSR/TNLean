@@ -20,16 +20,16 @@ from arXiv:1606.00608 (Cirac–Pérez-García–Schuch–Verstraete, "Matrix pro
 operators: Renormalization fixed points and boundary theories"):
 
 * normal tensor (NT), `MPTensor.IsNormalTensor`,
-* canonical form (CF), `MPTensor.IsCPSVCanonicalForm`,
-* canonical form II (CFII), `MPSTensor.IsCPSVCanonicalFormII`, and
-* basis of normal tensors (BNT), `MPSTensor.IsCPSVBasisOfNormalTensors`.
+* canonical form (CF), `MPTensor.IsCanonicalForm`,
+* canonical form II (CFII), `MPSTensor.IsCanonicalFormII`, and
+* basis of normal tensors (BNT), `MPSTensor.IsBasisOfNormalTensors`.
 
 The literal canonical-form (CF) decomposition of arXiv:1606.00608 eq. `II_CF1`
-is recorded by `MPTensor.CPSVCanonicalFormData` and
-`MPTensor.IsCPSVCanonicalForm`.  A coisometry embeds the retained weighted
+is recorded by `MPTensor.CanonicalFormData` and
+`MPTensor.IsCanonicalForm`.  A coisometry embeds the retained weighted
 direct sum into the original bond space, whose remaining coordinates are zero.
 The line-246 normalization convention is the separate predicate
-`MPTensor.CPSVCanonicalFormData.IsWeightNormalized`; it is not part of literal
+`MPTensor.CanonicalFormData.IsWeightNormalized`; it is not part of literal
 CF membership.  None of these definitions adds weight ordering or BNT
 separation.
 
@@ -41,7 +41,7 @@ normalization or gauge-phase separated blocks take those as separate hypotheses.
 * `MPTensor.IsNormalTensor`: `Papers/1606.00608/MPDO-22-12-17-2.tex:233-235`
   (Definition: NT is no nontrivial invariant projector + unique modulus-1
   eigenvalue of the associated CPM equal to its spectral radius equal to one).
-* `MPSTensor.IsCPSVBasisOfNormalTensors`: `Papers/1606.00608/MPDO-22-12-17-2.tex:271-274`
+* `MPSTensor.IsBasisOfNormalTensors`: `Papers/1606.00608/MPDO-22-12-17-2.tex:271-274`
   (Definition: BNT `{A_j}` of `A` is `A_j` all normal, MPV family of `A`
   spanned by MPV families of the `A_j` at every positive length, and
   eventually linearly independent).
@@ -63,7 +63,7 @@ duplicated.
 
 ## Connections to existing predicates
 
-`IsCPSVBasisOfNormalTensors` is the only basis-of-normal-tensors predicate.  Its
+`IsBasisOfNormalTensors` is the only basis-of-normal-tensors predicate.  Its
 normality clause is `IsNormalTensor`; algebraic normality `Kraus.IsNormal` together
 with transfer spectral radius one is equivalent to it
 (`isNormalTensor_iff_isNormal_and_spectralRadius_eq_one` in
@@ -181,7 +181,7 @@ This is arXiv:1606.00608, Section 2.3, lines 214--245 and eq. `II_CF1`.
 The retained weighted direct sum occupies a coisometrically embedded subspace
 of the original bond space.  Its orthogonal complement consists literally of
 the omitted zero coordinates. -/
-structure CPSVCanonicalFormData {α : Type u} [Fintype α] {D : ℕ} (A : MPTensor α (Fin D))
+structure CanonicalFormData {α : Type u} [Fintype α] {D : ℕ} (A : MPTensor α (Fin D))
     extends RetainedBlockReconstructionData A where
   /-- Every retained block is normal (CPSV16, lines 233--245 and eq. `II_CF1`). -/
   blocks_normal : ∀ k, IsNormalTensor (blocks k)
@@ -192,17 +192,17 @@ structure CPSVCanonicalFormData {α : Type u} [Fintype α] {D : ℕ} (A : MPTens
 reconstruction in its ambient bond space.
 
 Source: arXiv:1606.00608, Section 2.3, lines 214--245 and eq. `II_CF1`. -/
-def IsCPSVCanonicalForm {α : Type u} [Fintype α] {D : ℕ} (A : MPTensor α (Fin D)) : Prop :=
-  Nonempty (CPSVCanonicalFormData A)
+def IsCanonicalForm {α : Type u} [Fintype α] {D : ℕ} (A : MPTensor α (Fin D)) : Prop :=
+  Nonempty (CanonicalFormData A)
 
 /-- Witness data determine the corresponding CPSV canonical-form predicate. -/
-theorem CPSVCanonicalFormData.isCPSVCanonicalForm {α : Type u} [Fintype α] {D : ℕ}
-    {A : MPTensor α (Fin D)} (data : CPSVCanonicalFormData A) : IsCPSVCanonicalForm A :=
+theorem CanonicalFormData.isCanonicalForm {α : Type u} [Fintype α] {D : ℕ}
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) : IsCanonicalForm A :=
   ⟨data⟩
 
 /-- Choose retained-block witness data from a CPSV canonical-form predicate. -/
-noncomputable def IsCPSVCanonicalForm.data {α : Type u} [Fintype α] {D : ℕ}
-    {A : MPTensor α (Fin D)} (h : IsCPSVCanonicalForm A) : CPSVCanonicalFormData A :=
+noncomputable def IsCanonicalForm.data {α : Type u} [Fintype α] {D : ℕ}
+    {A : MPTensor α (Fin D)} (h : IsCanonicalForm A) : CanonicalFormData A :=
   Classical.choice h
 
 end MPTensor
@@ -263,20 +263,20 @@ theorem isNormalTensor_of_bondDim_one_of_transferMap_eq_id {α : Type*} [Fintype
       apply mul_right_cancel₀ hX00
       simpa using hEq00.symm
 
-section CPSVCanonicalFormData
+section CanonicalFormData
 
 /-- The weighted direct sum of positive-dimensional normal blocks is in literal
 CPSV canonical form, with the retained coordinates equal to the ambient
 coordinates.
 
 Source: arXiv:1606.00608, eq. `II_CF1`, lines 237--244. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.ofBlocks {α : Type*} [Fintype α]
+noncomputable def _root_.MPTensor.CanonicalFormData.ofBlocks {α : Type*} [Fintype α]
     {r : ℕ} {dim : Fin r → ℕ}
     (dim_pos : ∀ k, 0 < dim k) (weights : Fin r → ℂ)
     (weights_ne_zero : ∀ k, weights k ≠ 0)
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
     (blocks_normal : ∀ k, IsNormalTensor (blocks k)) :
-    CPSVCanonicalFormData (toTensorFromBlocks (α := α) weights blocks) where
+    CanonicalFormData (toTensorFromBlocks (α := α) weights blocks) where
   r := r
   dim := dim
   dim_pos := dim_pos
@@ -293,8 +293,8 @@ noncomputable def _root_.MPTensor.CPSVCanonicalFormData.ofBlocks {α : Type*} [F
 family as their retained weighted direct sum.
 
 Source: arXiv:1606.00608, eq. `II_CF1`, lines 237--244. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.sameMPV₂Pos_toTensorFromBlocks
-    (data : CPSVCanonicalFormData A) :
+theorem _root_.MPTensor.CanonicalFormData.sameMPV₂Pos_toTensorFromBlocks
+    (data : CanonicalFormData A) :
     SameMPV₂Pos A (toTensorFromBlocks data.weights data.blocks) :=
   sameMPV₂Pos_of_coisometry_reconstruction A
     (toTensorFromBlocks data.weights data.blocks)
@@ -304,7 +304,7 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.sameMPV₂Pos_toTensorFromBlocks
 sum of the block coefficients weighted by the corresponding powers.
 
 Source: arXiv:1606.00608, eq. `II_Psi_k`, lines 259--263. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.mpv_eq_sum_weight_pow (data : CPSVCanonicalFormData A)
+theorem _root_.MPTensor.CanonicalFormData.mpv_eq_sum_weight_pow (data : CanonicalFormData A)
     {N : ℕ} (hN : 0 < N) (σ : Fin N → α) :
     mpv A σ =
       ∑ k : Fin data.r, data.weights k ^ N * mpv (data.blocks k) σ := by
@@ -317,25 +317,25 @@ membership.  The unit weight is required exactly when the ambient tensor is
 nonzero.
 
 Source: arXiv:1606.00608, Section 2.3, line 246. -/
-structure _root_.MPTensor.CPSVCanonicalFormData.IsWeightNormalized {α : Type*} [Fintype α]
-    {A : MPTensor α (Fin D)} (data : CPSVCanonicalFormData A) : Prop where
+structure _root_.MPTensor.CanonicalFormData.IsWeightNormalized {α : Type*} [Fintype α]
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) : Prop where
   /-- Every retained weight has modulus at most one (CPSV16, line 246). -/
   weight_norm_le_one : ∀ k, ‖data.weights k‖ ≤ 1
   /-- A nonzero ambient tensor has a retained unit-modulus weight (CPSV16, line 246). -/
   weight_unit_exists : A ≠ 0 → ∃ k, ‖data.weights k‖ = 1
 
-end CPSVCanonicalFormData
+end CanonicalFormData
 
 /-! ## CPSV canonical form II (CFII) -/
 
 /-- Witness data for literal CPSV canonical form II.
 
 This is arXiv:1606.00608, Appendix A, lines 1054--1077.  It extends the exact
-ambient reconstruction in `CPSVCanonicalFormData` by the two blockwise
+ambient reconstruction in `CanonicalFormData` by the two blockwise
 normalization conditions: left-canonical form and a diagonal positive-definite
 fixed point of the transfer map. -/
-structure CPSVCanonicalFormIIData {α : Type*} [Fintype α] (A : MPTensor α (Fin D))
-    extends CPSVCanonicalFormData A where
+structure CanonicalFormIIData {α : Type*} [Fintype α] (A : MPTensor α (Fin D))
+    extends CanonicalFormData A where
   /-- Every retained block is left-canonical (CPSV16, Appendix A, eq. `TP`). -/
   blocks_left_canonical : ∀ k, IsLeftCanonical (blocks k)
   /-- Every block has diagonal positive-definite fixed-point data (CPSV16,
@@ -348,31 +348,31 @@ structure CPSVCanonicalFormIIData {α : Type*} [Fintype α] (A : MPTensor α (Fi
 reconstructed, blockwise normalized retained-block data.
 
 Source: arXiv:1606.00608, Appendix A, lines 1054--1077. -/
-def IsCPSVCanonicalFormII {α : Type*} [Fintype α] (A : MPTensor α (Fin D)) : Prop :=
-  Nonempty (CPSVCanonicalFormIIData A)
+def IsCanonicalFormII {α : Type*} [Fintype α] (A : MPTensor α (Fin D)) : Prop :=
+  Nonempty (CanonicalFormIIData A)
 
-namespace CPSVCanonicalFormIIData
+namespace CanonicalFormIIData
 
 /-- Canonical-form-II witness data determine the corresponding predicate. -/
-theorem isCPSVCanonicalFormII {α : Type*} [Fintype α] {A : MPTensor α (Fin D)}
-    (data : CPSVCanonicalFormIIData A) : IsCPSVCanonicalFormII A :=
+theorem isCanonicalFormII {α : Type*} [Fintype α] {A : MPTensor α (Fin D)}
+    (data : CanonicalFormIIData A) : IsCanonicalFormII A :=
   ⟨data⟩
 
-end CPSVCanonicalFormIIData
+end CanonicalFormIIData
 
-namespace IsCPSVCanonicalFormII
+namespace IsCanonicalFormII
 
 /-- Choose normalized retained-block data from a canonical-form-II predicate. -/
 noncomputable def data {α : Type*} [Fintype α] {A : MPTensor α (Fin D)}
-    (h : IsCPSVCanonicalFormII A) : CPSVCanonicalFormIIData A :=
+    (h : IsCanonicalFormII A) : CanonicalFormIIData A :=
   Classical.choice h
 
-end IsCPSVCanonicalFormII
+end IsCanonicalFormII
 
 /-! ## Basis of normal tensors (BNT) -/
 
 /--
-`MPSTensor.IsCPSVBasisOfNormalTensors A blocks` is the **basis of normal tensors** predicate
+`MPSTensor.IsBasisOfNormalTensors A blocks` is the **basis of normal tensors** predicate
 from arXiv:1606.00608 (`Papers/1606.00608/MPDO-22-12-17-2.tex:271-274`):
 
 * (i) each `blocks j` is a CPSV16 normal tensor,
@@ -384,7 +384,8 @@ from arXiv:1606.00608 (`Papers/1606.00608/MPDO-22-12-17-2.tex:271-274`):
 Here `blocks` is a family `(j : Fin g) → Σ Dj, MPTensor α (Fin Dj)`, allowing
 different bond dimensions for different blocks, over any finite physical alphabet `α`.
 -/
-structure IsCPSVBasisOfNormalTensors {α : Type*} [Fintype α] {g : ℕ} (A : MPTensor α (Fin D))
+structure IsBasisOfNormalTensors {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β] {g : ℕ}
+    (A : MPTensor α β)
     (blocks : (j : Fin g) → Σ Dj : ℕ, MPTensor α (Fin Dj)) : Prop where
   /-- (i) each basis tensor `A_j` is a CPSV16 normal tensor. -/
   blocks_normal : ∀ j, IsNormalTensor (blocks j).2
@@ -400,10 +401,10 @@ structure IsCPSVBasisOfNormalTensors {α : Type*} [Fintype α] {g : ℕ} (A : MP
 has transfer spectral radius one.
 
 Source: arXiv:1606.00608, lines 233--235 and 271--274. -/
-theorem IsCPSVBasisOfNormalTensors.blocks_dim_pos
-    {α : Type*} [Fintype α] {g : ℕ} {dim : Fin g → ℕ}
-    {A : MPTensor α (Fin D)} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
-    (hBNT : IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩)) :
+theorem IsBasisOfNormalTensors.blocks_dim_pos
+    {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β] {g : ℕ} {dim : Fin g → ℕ}
+    {A : MPTensor α β} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
+    (hBNT : IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩)) :
     ∀ j, 0 < dim j :=
   fun j => Nat.pos_of_ne_zero (hBNT.blocks_normal j).bondDim_ne_zero
 
@@ -423,13 +424,13 @@ variable {d D : ℕ}
 already in one-block canonical form II in its given bond coordinates.
 
 Source: arXiv:1606.00608, Appendix A, lines 1054–1077. -/
-noncomputable def CPSVCanonicalFormIIData.ofNormalLeftCanonical {α : Type*} [Fintype α]
+noncomputable def CanonicalFormIIData.ofNormalLeftCanonical {α : Type*} [Fintype α]
     {A : MPTensor α (Fin D)}
     (hNormal : MPTensor.IsNormalTensor A)
     (hLeft : MPTensor.IsLeftCanonical A)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag)
     (hρfix : Kraus.transferMap A ρ = ρ) :
-    MPSTensor.CPSVCanonicalFormIIData A := by
+    MPSTensor.CanonicalFormIIData A := by
   have : NeZero D := ⟨hNormal.bondDim_ne_zero⟩
   classical
   refine {

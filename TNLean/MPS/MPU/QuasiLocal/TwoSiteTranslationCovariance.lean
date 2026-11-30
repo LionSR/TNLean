@@ -30,42 +30,40 @@ namespace SpinChain
 its interval anchor and transports the input by consecutive coordinates.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem algebraicLocalTranslation_finiteChainConjugation {d D : ℕ}
-    {U : MPOTensor d D} (hU : U.IsMPU) {N : ℕ} (hN : 1 < N) (t b : ℤ)
-    (A : LocalAlgebra d (finiteChainRegion b N)) :
-    algebraicLocalTranslation d t (localObservable d (finiteChainRegion b N)
+    {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) {N : ℕ} (hN : 1 < N) (t b : ℤ)
+    (A : LocalAlgebra (Fin d) (finiteChainRegion b N)) :
+    algebraicLocalTranslation (Fin d) t (localObservable (Fin d) (finiteChainRegion b N)
       (finiteChainConjugation hU hN b A)) =
-      localObservable d (finiteChainRegion (b + t) N)
+      localObservable (Fin d) (finiteChainRegion (b + t) N)
         (finiteChainConjugation hU hN (b + t)
-          ((intervalCoordinates d (b + t) N).symm (intervalCoordinates d b N A))) := by
+          ((intervalCoordinates (Fin d) (b + t) N).symm (intervalCoordinates (Fin d) b N A))) := by
   rw [algebraicLocalTranslation_intervalCoordinates]
   congr 1
-  apply EquivLike.injective (intervalCoordinates d (b + t) N)
+  apply EquivLike.injective (intervalCoordinates (Fin d) (b + t) N)
   simp only [StarAlgEquiv.apply_symm_apply, intervalCoordinates_finiteChainConjugation]
 
 /-- Actual quasi-local translation of finite MPU conjugation shifts its
 interval anchor, with the same ordered periodic matrix in coordinates.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem quasiLocalTranslation_finiteChainConjugation {d D : ℕ} [NeZero d]
-    {U : MPOTensor d D} (hU : U.IsMPU) {N : ℕ} (hN : 1 < N) (t b : ℤ)
-    (A : LocalAlgebra d (finiteChainRegion b N)) :
-    quasiLocalTranslation d t (quasiLocalObservable d (finiteChainRegion b N)
+    {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) {N : ℕ} (hN : 1 < N) (t b : ℤ)
+    (A : LocalAlgebra (Fin d) (finiteChainRegion b N)) :
+    quasiLocalTranslation (Fin d) t (quasiLocalObservable (Fin d) (finiteChainRegion b N)
       (finiteChainConjugation hU hN b A)) =
-      quasiLocalObservable d (finiteChainRegion (b + t) N)
+      quasiLocalObservable (Fin d) (finiteChainRegion (b + t) N)
         (finiteChainConjugation hU hN (b + t)
-          ((intervalCoordinates d (b + t) N).symm (intervalCoordinates d b N A))) := by
+          ((intervalCoordinates (Fin d) (b + t) N).symm (intervalCoordinates (Fin d) b N A))) := by
   rw [quasiLocalTranslation_intervalCoordinates]
   congr 1
-  apply EquivLike.injective (intervalCoordinates d (b + t) N)
+  apply EquivLike.injective (intervalCoordinates (Fin d) (b + t) N)
   simp only [StarAlgEquiv.apply_symm_apply, intervalCoordinates_finiteChainConjugation]
 
 
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
-  (hU : U.IsMPU) (k : ℕ) (hk : 0 < k)
-  {u : Matrix (Fin ℓ × Fin r)
-    (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-  {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-    (Fin r × Fin ℓ) ℂ}
-  (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
+  (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
+  {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+  {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+  (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
 
 /-- The actual completed forward MPU action commutes with lattice
 translation on every finite observable. Both finite-chain expressions
@@ -73,11 +71,11 @@ are derived using actual sufficiently buffered intervals.
 Source: arXiv:1703.09188, Appendix translation requirement, line 2306.
 -/
 theorem bufferedMPUQuasiLocalAction_translation_quasiLocalObservable
-    (t : ℤ) (Λ : Finset ℤ) (A : LocalAlgebra d Λ) :
+    (t : ℤ) (Λ : Finset ℤ) (A : LocalAlgebra (Fin d) Λ) :
     bufferedMPUQuasiLocalAction hU k hk S
-      (quasiLocalTranslation d t (quasiLocalObservable d Λ A)) =
-      quasiLocalTranslation d t
-        (bufferedMPUQuasiLocalAction hU k hk S (quasiLocalObservable d Λ A)) := by
+      (quasiLocalTranslation (Fin d) t (quasiLocalObservable (Fin d) Λ A)) =
+      quasiLocalTranslation (Fin d) t
+        (bufferedMPUQuasiLocalAction hU k hk S (quasiLocalObservable (Fin d) Λ A)) := by
   classical
   obtain ⟨b, N, hN, hΛ, hb, _⟩ :=
     exists_finiteChainLocalObservable_bufferedMPULocalAction hU k Λ
@@ -97,15 +95,15 @@ theorem bufferedMPUQuasiLocalAction_translation_quasiLocalObservable
 /-- The actual completed forward MPU endomorphism commutes with every
 integer lattice translation. No covariance premise or inverse is used.
 Source: arXiv:1703.09188, Appendix, line 2306. -/
-theorem bufferedMPUQuasiLocalAction_translation (t : ℤ) (X : QuasiLocalAlgebra d) :
-    bufferedMPUQuasiLocalAction hU k hk S (quasiLocalTranslation d t X) =
-      quasiLocalTranslation d t (bufferedMPUQuasiLocalAction hU k hk S X) := by
+theorem bufferedMPUQuasiLocalAction_translation (t : ℤ) (X : QuasiLocalAlgebra (Fin d)) :
+    bufferedMPUQuasiLocalAction hU k hk S (quasiLocalTranslation (Fin d) t X) =
+      quasiLocalTranslation (Fin d) t (bufferedMPUQuasiLocalAction hU k hk S X) := by
   induction X using UniformSpace.Completion.induction_on with
   | hp =>
       apply isClosed_eq
       · exact (bufferedMPUQuasiLocalAction_isometry hU k hk S).continuous.comp
-          (quasiLocalTranslation_isometry d t).continuous
-      · exact (quasiLocalTranslation_isometry d t).continuous.comp
+          (quasiLocalTranslation_isometry (Fin d) t).continuous
+      · exact (quasiLocalTranslation_isometry (Fin d) t).continuous.comp
           (bufferedMPUQuasiLocalAction_isometry hU k hk S).continuous
   | ih A =>
       induction A using DirectLimit.induction with

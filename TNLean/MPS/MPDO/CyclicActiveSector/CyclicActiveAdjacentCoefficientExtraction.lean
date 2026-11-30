@@ -808,7 +808,7 @@ coordinates.
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
 1603--1613. -/
 theorem selectedFixedProduct_reducedBlockState_succ_succ_eq_succ_of_isSourceZCL
-    (data : CommutingForm K) (hZCL : K.IsSourceZCL)
+    (data : CommutingForm K) (hZCL : IsSourceZCL K)
     (L : ℕ) (hL : 0 < L) :
     let F :=
       data.fixedProductTensorDataPhysicalSectorFactorization
@@ -828,7 +828,7 @@ Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
 replacement used to expose the two-step cyclic-active coefficient. See
 `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
 theorem selectedFixedProduct_reducedBlockState_add_three_eq_succ_of_isSourceZCL
-    (data : CommutingForm K) (hZCL : K.IsSourceZCL)
+    (data : CommutingForm K) (hZCL : IsSourceZCL K)
     (L : ℕ) (hL : 0 < L) :
     let F :=
       data.fixedProductTensorDataPhysicalSectorFactorization
@@ -844,7 +844,7 @@ a strictly positive real trace under source zero correlation length.
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
 1597--1613. -/
 theorem exists_pos_trace_mpo_selectedFixedProduct_of_isSourceZCL
-    (data : CommutingForm K) (hZCL : K.IsSourceZCL)
+    (data : CommutingForm K) (hZCL : IsSourceZCL K)
     (N : ℕ) (hN : 2 ≤ N) :
     let F :=
       data.fixedProductTensorDataPhysicalSectorFactorization
@@ -896,7 +896,7 @@ the selected tensor. See
 `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
 theorem exists_normalized_selectedFixedProduct_cyclicActiveSectorTraceMatrix_pow_two_eq_pow_three
     (hK : Kraus.IsInjective K) (data : CommutingForm K)
-    (hZCL : K.IsSourceZCL) :
+    (hZCL : IsSourceZCL K) :
     let F :=
       data.fixedProductTensorDataPhysicalSectorFactorization
     ∃ lam : ℝ, 0 < lam ∧

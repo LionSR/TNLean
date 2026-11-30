@@ -161,11 +161,11 @@ Source: arXiv:1606.00608, Proposition 4.13, lines 1909--1919, and Appendix C.4,
 lines 2048--2057. -/
 theorem exists_blockTwo_gauge_sector_corner
     (S : TwoSiteExactSectorGauge H) (γ : Fin H.labelCount) :
-    ∃ (V : Matrix (Fin (d * d))
+    ∃ (V : Matrix (Fin 2 → Fin d)
         (Fin (S.decomposition.bondDim (S.relabel γ))) ℂ) (c : ℂ),
       Vᴴ * V = 1 ∧ (0 : ℂ) < c ∧
         ∀ v : Fin D × Fin D,
-          Vᴴ * verticalTensor (blockTwo M) v * V =
+          Vᴴ * verticalTensor (M.blockOp 2) v * V =
             c • ((S.gauge γ : Matrix
                 (Fin (S.decomposition.bondDim (S.relabel γ)))
                 (Fin (S.decomposition.bondDim (S.relabel γ))) ℂ) *
@@ -214,20 +214,20 @@ theorem markedChainCoefficient_gauge_eq_reflectedAdjoint
     (S : TwoSiteExactSectorGauge H) (hM : IsMPDO M)
     (γ : Fin H.labelCount) (N : ℕ)
     (r s : Fin (S.decomposition.bondDim (S.relabel γ)))
-    (σ τ : Fin N → Fin (d * d)) :
+    (σ τ : Fin N → Fin 2 → Fin d) :
     markedChainCoefficient
         (gramDressing (S.gauge γ)
           (cast (congrArg (MPOTensor D) (S.bondDim_eq γ))
             (H.tensor γ)))
-        (blockTwo M) r s (List.ofFn σ) (List.ofFn τ) =
+        (M.blockOp 2) r s (List.ofFn σ) (List.ofFn τ) =
       markedChainCoefficient
         (reflectedAdjoint
           (cast (congrArg (MPOTensor D) (S.bondDim_eq γ))
             (H.tensor γ)))
-        (adjointTensor (blockTwo M)) r s
+        (adjointTensor (M.blockOp 2)) r s
         (List.ofFn σ).reverse (List.ofFn τ).reverse := by
   obtain ⟨V, c, _, hc, hcorner⟩ := S.exists_blockTwo_gauge_sector_corner γ
-  exact hM.blockTwo.markedChainCoefficient_gramDressing_eq_reflectedAdjoint
+  exact (hM.blockOp 2 (by omega)).markedChainCoefficient_gramDressing_eq_reflectedAdjoint
     (cast (congrArg (MPOTensor D) (S.bondDim_eq γ)) (H.tensor γ))
     V (S.gauge γ) c hc hcorner N r s σ τ
 
@@ -269,9 +269,9 @@ Source comparison: arXiv:1606.00608, Proposition 4.13, Figures 7--8 and
 lines 1909--1919, applied in Appendix C.4, lines 2048--2057. -/
 theorem exists_blockTwo_identity_oblique_compression
     (S : TwoSiteExactSectorGauge H) (γ : Fin H.labelCount) :
-    ∃ (V : Matrix (Fin (d * d))
+    ∃ (V : Matrix (Fin 2 → Fin d)
         (Fin (S.decomposition.bondDim (S.relabel γ))) ℂ) (c : ℂ)
-      (L R : Matrix (Fin (d * d))
+      (L R : Matrix (Fin 2 → Fin d)
         (Fin (S.decomposition.bondDim (S.relabel γ))) ℂ),
       Vᴴ * V = 1 ∧ (0 : ℂ) < c ∧
         L = V *
@@ -282,11 +282,11 @@ theorem exists_blockTwo_identity_oblique_compression
           (Fin (S.decomposition.bondDim (S.relabel γ)))
           (Fin (S.decomposition.bondDim (S.relabel γ))) ℂ) ∧
         (∀ v : Fin D × Fin D,
-          Lᴴ * verticalTensor (blockTwo M) v * R =
+          Lᴴ * verticalTensor (M.blockOp 2) v * R =
             c • (cast (congrArg (MPOTensor D) (S.bondDim_eq γ))
               (H.tensor γ)) v) ∧
         (∀ v : Fin D × Fin D,
-          Rᴴ * verticalTensor (blockTwo M) v * L =
+          Rᴴ * verticalTensor (M.blockOp 2) v * L =
             c • gramDressing (S.gauge γ)
               (cast (congrArg (MPOTensor D) (S.bondDim_eq γ))
                 (H.tensor γ)) v) := by
@@ -307,14 +307,14 @@ theorem exists_blockTwo_identity_oblique_compression
       (↑((S.gauge γ)⁻¹) : Matrix
             (Fin (S.decomposition.bondDim (S.relabel γ)))
             (Fin (S.decomposition.bondDim (S.relabel γ))) ℂ) *
-          (Vᴴ * (verticalTensor (blockTwo M) v *
+          (Vᴴ * (verticalTensor (M.blockOp 2) v *
             (V * (S.gauge γ : Matrix
               (Fin (S.decomposition.bondDim (S.relabel γ)))
               (Fin (S.decomposition.bondDim (S.relabel γ))) ℂ)))) =
         (↑((S.gauge γ)⁻¹) : Matrix
             (Fin (S.decomposition.bondDim (S.relabel γ)))
             (Fin (S.decomposition.bondDim (S.relabel γ))) ℂ) *
-          (Vᴴ * verticalTensor (blockTwo M) v * V) *
+          (Vᴴ * verticalTensor (M.blockOp 2) v * V) *
             (S.gauge γ : Matrix
               (Fin (S.decomposition.bondDim (S.relabel γ)))
               (Fin (S.decomposition.bondDim (S.relabel γ))) ℂ) := by
@@ -347,14 +347,14 @@ theorem exists_blockTwo_identity_oblique_compression
       (S.gauge γ : Matrix
             (Fin (S.decomposition.bondDim (S.relabel γ)))
             (Fin (S.decomposition.bondDim (S.relabel γ))) ℂ)ᴴ *
-          (Vᴴ * (verticalTensor (blockTwo M) v *
+          (Vᴴ * (verticalTensor (M.blockOp 2) v *
             (V * (↑((S.gauge γ)⁻¹) : Matrix
               (Fin (S.decomposition.bondDim (S.relabel γ)))
               (Fin (S.decomposition.bondDim (S.relabel γ))) ℂ)ᴴ))) =
         (S.gauge γ : Matrix
             (Fin (S.decomposition.bondDim (S.relabel γ)))
             (Fin (S.decomposition.bondDim (S.relabel γ))) ℂ)ᴴ *
-          (Vᴴ * verticalTensor (blockTwo M) v * V) *
+          (Vᴴ * verticalTensor (M.blockOp 2) v * V) *
             (↑((S.gauge γ)⁻¹) : Matrix
               (Fin (S.decomposition.bondDim (S.relabel γ)))
               (Fin (S.decomposition.bondDim (S.relabel γ))) ℂ)ᴴ := by
@@ -397,9 +397,9 @@ theorem exists_identity_physical_letter_coefficients
     (S : TwoSiteExactSectorGauge H) (γ : Fin H.labelCount) :
     ∃ fId : Fin (S.decomposition.bondDim (S.relabel γ) *
           S.decomposition.bondDim (S.relabel γ)) →
-        Fin (d * d) × Fin (d * d) → ℂ,
+        (Fin 2 → Fin d) × (Fin 2 → Fin d) → ℂ,
       ∀ u,
-        MPSTensor.linearMarkedTensor fId (blockTwo M) u =
+        MPSTensor.linearMarkedTensor fId (M.blockOp 2) u =
           horizontalSlice
             (gramDressing
               (1 : GL (Fin (S.decomposition.bondDim (S.relabel γ))) ℂ)

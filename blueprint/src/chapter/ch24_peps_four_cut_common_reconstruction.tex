@@ -148,7 +148,7 @@ Throughout this subsection $G$ and $V$ are finite, torus periods are positive, $
         TNLean.PEPS.torusBondCoefficientExtraction_eq_zero_of_mem_torusCutSpace,
         TNLean.PEPS.torusBondCoefficientExtraction_eq_zero_of_mem_fourTorusCutSpace_not_flat}
     \leanok
-    \uses{def:peps_four_cut_common_boundary,def:peps_four_cut_common_bond_coefficients,def:peps_bond_flat}
+    \uses{def:peps_four_cut_common_boundary,def:peps_four_cut_common_bond_coefficients,thm:peps_bond_flat_transport}
     Assume $X=(\Z/2\Z)^2$ and every $U_f$ is semi-regular. If a cut $(c,r)$ and labelling $p$ satisfy
     \begin{align}
         p^{\mathrm v}_{(c+1,r)}p^{\mathrm h}_{(c,r+1)}
@@ -200,7 +200,7 @@ Throughout this subsection $G$ and $V$ are finite, torus periods are positive, $
     \lean{TNLean.PEPS.exists_averagingProjector_bondProduct_eq_matchedClosure,
         TNLean.PEPS.averagingProjector_bondProduct_mem_matchedClosureSpan}
     \leanok
-    \uses{def:peps_four_cut_common_average_projection,def:peps_four_cut_common_bond_coefficients,def:peps_four_cut_common_closure,def:peps_bond_flat}
+    \uses{def:peps_four_cut_common_average_projection,def:peps_four_cut_common_bond_coefficients,def:peps_four_cut_common_closure,lem:peps_torus_parallel_section}
     For the matched actions $\rho_v$ and any flat bond labelling $p$, there exist $g,h\in G$ with $gh=hg$ such that $\mathcal Q_\rho B_p=\mathcal M_{A^0}(g,h)\in\mathcal Z_{A^0}$.
 \end{lemma}
 \begin{proof}\leanok

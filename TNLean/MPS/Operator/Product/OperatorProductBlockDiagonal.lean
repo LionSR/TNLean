@@ -63,18 +63,19 @@ def mulBond {D₁ D₂ : ℕ} (e₁ : (Σ k, Fin (n k)) ≃ Fin D₁) (e₂ : (�
     (Σ kl : κ × ν, Fin (n kl.1 * m kl.2)) ≃ Fin (D₁ * D₂) :=
   (sigmaProdFinEquiv n m).trans ((e₁.prodCongr e₂).trans finProdFinEquiv)
 
-variable [DecidableEq κ] [DecidableEq ν] {d D₁ D₂ : ℕ}
+variable [DecidableEq κ] [DecidableEq ν] {α : Type*} {D₁ D₂ : ℕ}
 
 /-- **The stacked product of block-diagonal tensors is block diagonal over the pairs of
 blocks.** If `A^{ij}` is block diagonal along `e₁` with blocks `M k` and `B^{ij}` along `e₂`
 with blocks `N l`, then `(A · B)^{ik}` is block diagonal along `mulBond e₁ e₂` with blocks
 `(M k · N l)^{ik}`. -/
-theorem mulTensor_blockDiagonal' (M : ∀ k, MPOTensor d (n k)) (N : ∀ l, MPOTensor d (m l))
-    (e₁ : (Σ k, Fin (n k)) ≃ Fin D₁) (e₂ : (Σ l, Fin (m l)) ≃ Fin D₂) {A : MPOTensor d D₁}
-    {B : MPOTensor d D₂}
+theorem mulTensor_blockDiagonal' [Fintype α]
+    (M : ∀ k, MPTensor (α × α) (Fin (n k))) (N : ∀ l, MPTensor (α × α) (Fin (m l)))
+    (e₁ : (Σ k, Fin (n k)) ≃ Fin D₁) (e₂ : (Σ l, Fin (m l)) ≃ Fin D₂)
+    {A : MPTensor (α × α) (Fin D₁)} {B : MPTensor (α × α) (Fin D₂)}
     (hA : ∀ i j, A (i, j) = (Matrix.blockDiagonal' fun k => M k (i, j)).submatrix e₁.symm e₁.symm)
     (hB : ∀ i j, B (i, j) = (Matrix.blockDiagonal' fun l => N l (i, j)).submatrix e₂.symm e₂.symm)
-    (i k : Fin d) :
+    (i k : α) :
     mulTensor A B (i, k) =
       (Matrix.blockDiagonal' fun kl : κ × ν => mulTensor (M kl.1) (N kl.2) (i, k)).submatrix
         (mulBond e₁ e₂).symm (mulBond e₁ e₂).symm := by
@@ -98,8 +99,8 @@ theorem mulTensor_blockDiagonal' (M : ∀ k, MPOTensor d (n k)) (N : ∀ l, MPOT
 /-- The direct sum of the images of two tensors over a ring `R →+* ℂ` is the image of the direct
 sum of the two tensors, formed over `R`. -/
 theorem directSum_complexOfRing {R : Type*} [CommRing R] (f : R →+* ℂ)
-    (M : Fin d × Fin d → Matrix (Fin D₁) (Fin D₁) R)
-    (N : Fin d × Fin d → Matrix (Fin D₂) (Fin D₂) R) (ij : Fin d × Fin d) :
+    (M : α × α → Matrix (Fin D₁) (Fin D₁) R)
+    (N : α × α → Matrix (Fin D₂) (Fin D₂) R) (ij : α × α) :
     directSum (fun ij => Matrix.complexOfRing f (M ij))
         (fun ij => Matrix.complexOfRing f (N ij)) ij =
       Matrix.complexOfRing f ((Matrix.fromBlocks (M ij) 0 0 (N ij)).submatrix

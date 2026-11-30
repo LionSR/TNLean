@@ -51,21 +51,21 @@ algebraic local algebra.
 
 Context: arXiv:1703.09188, Appendix, lines 2292--2298, which introduce the algebraic local
 algebra and use the lattice translation operator. -/
-noncomputable def algebraicLocalTranslationHom (d : ℕ) (a : ℤ) :
-    AlgebraicLocalAlgebra d →⋆ₐ[ℂ] AlgebraicLocalAlgebra d :=
+noncomputable def algebraicLocalTranslationHom (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ) :
+    AlgebraicLocalAlgebra α →⋆ₐ[ℂ] AlgebraicLocalAlgebra α :=
   algebraicLocalAlgebraLift
-    (fun Λ ↦ (localObservable d (translateRegion a Λ)).comp
-      (localTranslation d a Λ).toStarAlgHom)
+    (fun Λ ↦ (localObservable α (translateRegion a Λ)).comp
+      (localTranslation α a Λ).toStarAlgHom)
     (by
       intro Λ Γ h A
-      change localObservable d (translateRegion a Γ)
-          (localTranslation d a Γ (localInclusion h A)) =
-        localObservable d (translateRegion a Λ) (localTranslation d a Λ A)
+      change localObservable α (translateRegion a Γ)
+          (localTranslation α a Γ (localInclusion h A)) =
+        localObservable α (translateRegion a Λ) (localTranslation α a Λ A)
       calc
-        _ = localObservable d (translateRegion a Γ)
-            (localInclusion (translateRegion_mono a h) (localTranslation d a Λ A)) := by
+        _ = localObservable α (translateRegion a Γ)
+            (localInclusion (translateRegion_mono a h) (localTranslation α a Λ A)) := by
               rw [localTranslation_localInclusion]
-        _ = _ := localObservable_localInclusion d (translateRegion_mono a h) _)
+        _ = _ := localObservable_localInclusion α (translateRegion_mono a h) _)
 
 /-- Algebraic-local translation sends a finite-region representative to its translated
 representative.
@@ -73,20 +73,20 @@ representative.
 Context: arXiv:1703.09188, Appendix, lines 2292--2298, which introduce the algebraic local
 algebra and use the lattice translation operator. -/
 @[simp]
-lemma algebraicLocalTranslationHom_localObservable (d : ℕ) (a : ℤ)
-    (Λ : Finset ℤ) (A : LocalAlgebra d Λ) :
-    algebraicLocalTranslationHom d a (localObservable d Λ A) =
-      localObservable d (translateRegion a Λ) (localTranslation d a Λ A) :=
+lemma algebraicLocalTranslationHom_localObservable (α : Type*) [Fintype α] [DecidableEq α]
+    (a : ℤ) (Λ : Finset ℤ) (A : LocalAlgebra α Λ) :
+    algebraicLocalTranslationHom α a (localObservable α Λ A) =
+      localObservable α (translateRegion a Λ) (localTranslation α a Λ A) :=
   rfl
 
 /-- Translation by zero gives the same element of the algebraic direct limit on every
 finite-region representative. -/
-private lemma algebraicLocalTranslation_zero_rep (d : ℕ) (Λ : Finset ℤ)
-    (A : LocalAlgebra d Λ) :
-    localObservable d (translateRegion 0 Λ) (localTranslation d 0 Λ A) =
-      localObservable d Λ A := by
+private lemma algebraicLocalTranslation_zero_rep (α : Type*) [Fintype α] [DecidableEq α]
+    (Λ : Finset ℤ) (A : LocalAlgebra α Λ) :
+    localObservable α (translateRegion 0 Λ) (localTranslation α 0 Λ A) =
+      localObservable α Λ A := by
   let h : translateRegion 0 Λ ⊆ Λ := by simp
-  rw [← localObservable_localInclusion d h]
+  rw [← localObservable_localInclusion α h]
   congr 1
   ext x y
   rw [localInclusion_apply]
@@ -94,12 +94,12 @@ private lemma algebraicLocalTranslation_zero_rep (d : ℕ) (Λ : Finset ℤ)
     funext i
     exact False.elim ((Finset.mem_sdiff.mp i.2).2 (by simpa using i.2))
   rw [ite_eq_left hcomp, mul_one]
-  let x₀ := (Config.translation d 0 Λ).symm (Config.restrict h x)
-  let y₀ := (Config.translation d 0 Λ).symm (Config.restrict h y)
-  change localTranslation d 0 Λ A (Config.restrict h x) (Config.restrict h y) = A x y
-  rw [show Config.restrict h x = Config.translation d 0 Λ x₀ from
+  let x₀ := (Config.translation α 0 Λ).symm (Config.restrict h x)
+  let y₀ := (Config.translation α 0 Λ).symm (Config.restrict h y)
+  change localTranslation α 0 Λ A (Config.restrict h x) (Config.restrict h y) = A x y
+  rw [show Config.restrict h x = Config.translation α 0 Λ x₀ from
     (Equiv.apply_symm_apply _ _).symm]
-  rw [show Config.restrict h y = Config.translation d 0 Λ y₀ from
+  rw [show Config.restrict h y = Config.translation α 0 Λ y₀ from
     (Equiv.apply_symm_apply _ _).symm]
   rw [localTranslation_zero]
   congr 2 <;> funext i
@@ -114,17 +114,17 @@ private lemma algebraicLocalTranslation_zero_rep (d : ℕ) (Λ : Finset ℤ)
 
 /-- Successive finite-region translations give the same element of the algebraic direct limit as
 translation by the sum. -/
-private lemma algebraicLocalTranslation_add_rep (d : ℕ) (a b : ℤ) (Λ : Finset ℤ)
-    (A : LocalAlgebra d Λ) :
-    localObservable d (translateRegion b (translateRegion a Λ))
-        (localTranslation d b (translateRegion a Λ) (localTranslation d a Λ A)) =
-      localObservable d (translateRegion (a + b) Λ) (localTranslation d (a + b) Λ A) := by
+private lemma algebraicLocalTranslation_add_rep (α : Type*) [Fintype α] [DecidableEq α]
+    (a b : ℤ) (Λ : Finset ℤ) (A : LocalAlgebra α Λ) :
+    localObservable α (translateRegion b (translateRegion a Λ))
+        (localTranslation α b (translateRegion a Λ) (localTranslation α a Λ A)) =
+      localObservable α (translateRegion (a + b) Λ) (localTranslation α (a + b) Λ A) := by
   let h : translateRegion b (translateRegion a Λ) ⊆ translateRegion (a + b) Λ := by
     intro i hi
     simp only [mem_translateRegion] at hi ⊢
     ring_nf at hi ⊢
     exact hi
-  rw [← localObservable_localInclusion d h]
+  rw [← localObservable_localInclusion α h]
   congr 1
   ext x y
   rw [localInclusion_apply]
@@ -136,10 +136,10 @@ private lemma algebraicLocalTranslation_add_rep (d : ℕ) (a b : ℤ) (Λ : Fins
       ring_nf at hi ⊢
       exact hi))
   rw [ite_eq_left hcomp, mul_one]
-  let x₀ := (Config.translation d (a + b) Λ).symm x
-  let y₀ := (Config.translation d (a + b) Λ).symm y
+  let x₀ := (Config.translation α (a + b) Λ).symm x
+  let y₀ := (Config.translation α (a + b) Λ).symm y
   have hx : Config.restrict h x =
-      Config.translation d b (translateRegion a Λ) (Config.translation d a Λ x₀) := by
+      Config.translation α b (translateRegion a Λ) (Config.translation α a Λ x₀) := by
     funext i
     change x _ = x _
     congr 1
@@ -147,7 +147,7 @@ private lemma algebraicLocalTranslation_add_rep (d : ℕ) (a b : ℤ) (Λ : Fins
     simp only [siteTranslation_apply_val, siteTranslation_symm_apply_val]
     ring
   have hy : Config.restrict h y =
-      Config.translation d b (translateRegion a Λ) (Config.translation d a Λ y₀) := by
+      Config.translation α b (translateRegion a Λ) (Config.translation α a Λ y₀) := by
     funext i
     change y _ = y _
     congr 1
@@ -155,9 +155,9 @@ private lemma algebraicLocalTranslation_add_rep (d : ℕ) (a b : ℤ) (Λ : Fins
     simp only [siteTranslation_apply_val, siteTranslation_symm_apply_val]
     ring
   rw [hx, hy]
-  have hx₀ : Config.translation d (a + b) Λ x₀ = x := Equiv.apply_symm_apply _ _
-  have hy₀ : Config.translation d (a + b) Λ y₀ = y := Equiv.apply_symm_apply _ _
-  simpa only [hx₀, hy₀] using localTranslation_add d a b Λ A x₀ y₀
+  have hx₀ : Config.translation α (a + b) Λ x₀ = x := Equiv.apply_symm_apply _ _
+  have hy₀ : Config.translation α (a + b) Λ y₀ = y := Equiv.apply_symm_apply _ _
+  simpa only [hx₀, hy₀] using localTranslation_add α a b Λ A x₀ y₀
 
 /-- Translation by zero is the identity star-algebra homomorphism on algebraic-local
 observables.
@@ -165,42 +165,42 @@ observables.
 Context: arXiv:1703.09188, Appendix, lines 2292--2298, which introduce the algebraic local
 algebra and use the lattice translation operator. -/
 @[simp]
-lemma algebraicLocalTranslationHom_zero (d : ℕ) :
-    algebraicLocalTranslationHom d 0 = StarAlgHom.id ℂ (AlgebraicLocalAlgebra d) := by
+lemma algebraicLocalTranslationHom_zero (α : Type*) [Fintype α] [DecidableEq α] :
+    algebraicLocalTranslationHom α 0 = StarAlgHom.id ℂ (AlgebraicLocalAlgebra α) := by
   apply algebraicLocalAlgebra_starAlgHom_ext
   intro Λ
   ext A
-  exact algebraicLocalTranslation_zero_rep d Λ A
+  exact algebraicLocalTranslation_zero_rep α Λ A
 
 /-- Successive algebraic-local translation homomorphisms compose by adding their displacements.
 
 Context: arXiv:1703.09188, Appendix, lines 2292--2298, which introduce the algebraic local
 algebra and use the lattice translation operator. -/
-lemma algebraicLocalTranslationHom_add (d : ℕ) (a b : ℤ) :
-    (algebraicLocalTranslationHom d b).comp (algebraicLocalTranslationHom d a) =
-      algebraicLocalTranslationHom d (a + b) := by
+lemma algebraicLocalTranslationHom_add (α : Type*) [Fintype α] [DecidableEq α] (a b : ℤ) :
+    (algebraicLocalTranslationHom α b).comp (algebraicLocalTranslationHom α a) =
+      algebraicLocalTranslationHom α (a + b) := by
   apply algebraicLocalAlgebra_starAlgHom_ext
   intro Λ
   ext A
-  exact algebraicLocalTranslation_add_rep d a b Λ A
+  exact algebraicLocalTranslation_add_rep α a b Λ A
 
 /-- Translation by a lattice displacement is a star-algebra equivalence of the algebraic local
 algebra, with inverse given by the opposite displacement.
 
 Context: arXiv:1703.09188, Appendix, lines 2292--2298, which introduce the algebraic local
 algebra and use the lattice translation operator. -/
-noncomputable def algebraicLocalTranslation (d : ℕ) (a : ℤ) :
-    AlgebraicLocalAlgebra d ≃⋆ₐ[ℂ] AlgebraicLocalAlgebra d :=
-  StarAlgEquiv.ofBijective (algebraicLocalTranslationHom d a) ⟨
+noncomputable def algebraicLocalTranslation (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ) :
+    AlgebraicLocalAlgebra α ≃⋆ₐ[ℂ] AlgebraicLocalAlgebra α :=
+  StarAlgEquiv.ofBijective (algebraicLocalTranslationHom α a) ⟨
     fun A B hAB ↦ by
-      have h := congrArg (algebraicLocalTranslationHom d (-a)) hAB
-      have hinv (C : AlgebraicLocalAlgebra d) : algebraicLocalTranslationHom d (-a)
-          (algebraicLocalTranslationHom d a C) = C := by
+      have h := congrArg (algebraicLocalTranslationHom α (-a)) hAB
+      have hinv (C : AlgebraicLocalAlgebra α) : algebraicLocalTranslationHom α (-a)
+          (algebraicLocalTranslationHom α a C) = C := by
         rw [← StarAlgHom.comp_apply, algebraicLocalTranslationHom_add,
           add_neg_cancel, algebraicLocalTranslationHom_zero]
         rfl
       rwa [hinv A, hinv B] at h,
-    fun A ↦ ⟨algebraicLocalTranslationHom d (-a) A, by
+    fun A ↦ ⟨algebraicLocalTranslationHom α (-a) A, by
       rw [← StarAlgHom.comp_apply, algebraicLocalTranslationHom_add,
         neg_add_cancel, algebraicLocalTranslationHom_zero]
       rfl⟩⟩
@@ -208,8 +208,9 @@ noncomputable def algebraicLocalTranslation (d : ℕ) (a : ℤ) :
 /-- Algebraic-local translation as an equivalence has the same underlying map as the lifted
 translation homomorphism. -/
 @[simp]
-lemma algebraicLocalTranslation_apply (d : ℕ) (a : ℤ) (A : AlgebraicLocalAlgebra d) :
-    algebraicLocalTranslation d a A = algebraicLocalTranslationHom d a A :=
+lemma algebraicLocalTranslation_apply (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ)
+    (A : AlgebraicLocalAlgebra α) :
+    algebraicLocalTranslation α a A = algebraicLocalTranslationHom α a A :=
   StarAlgEquiv.ofBijective_apply _ _
 
 /-- Algebraic-local translation sends a finite-region representative to its translated
@@ -217,20 +218,20 @@ representative.
 
 Context: arXiv:1703.09188, Appendix, lines 2292--2298, which introduce the algebraic local
 algebra and use the lattice translation operator. -/
-lemma algebraicLocalTranslation_localObservable (d : ℕ) (a : ℤ)
-    (Λ : Finset ℤ) (A : LocalAlgebra d Λ) :
-    algebraicLocalTranslation d a (localObservable d Λ A) =
-      localObservable d (translateRegion a Λ) (localTranslation d a Λ A) := by
+lemma algebraicLocalTranslation_localObservable (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ)
+    (Λ : Finset ℤ) (A : LocalAlgebra α Λ) :
+    algebraicLocalTranslation α a (localObservable α Λ A) =
+      localObservable α (translateRegion a Λ) (localTranslation α a Λ A) := by
   simpa only [algebraicLocalTranslation_apply] using
-    algebraicLocalTranslationHom_localObservable d a Λ A
+    algebraicLocalTranslationHom_localObservable α a Λ A
 
 /-- Translation by zero is the identity star-algebra equivalence.
 
 Context: arXiv:1703.09188, Appendix, lines 2292--2298, which introduce the algebraic local
 algebra and use the lattice translation operator. -/
 @[simp]
-lemma algebraicLocalTranslation_zero (d : ℕ) :
-    algebraicLocalTranslation d 0 = StarAlgEquiv.refl ℂ (AlgebraicLocalAlgebra d) := by
+lemma algebraicLocalTranslation_zero (α : Type*) [Fintype α] [DecidableEq α] :
+    algebraicLocalTranslation α 0 = StarAlgEquiv.refl ℂ (AlgebraicLocalAlgebra α) := by
   ext A
   simp
 
@@ -238,25 +239,25 @@ lemma algebraicLocalTranslation_zero (d : ℕ) :
 
 Context: arXiv:1703.09188, Appendix, lines 2292--2298, which introduce the algebraic local
 algebra and use the lattice translation operator. -/
-lemma algebraicLocalTranslation_add (d : ℕ) (a b : ℤ) :
-    (algebraicLocalTranslation d a).trans (algebraicLocalTranslation d b) =
-      algebraicLocalTranslation d (a + b) := by
+lemma algebraicLocalTranslation_add (α : Type*) [Fintype α] [DecidableEq α] (a b : ℤ) :
+    (algebraicLocalTranslation α a).trans (algebraicLocalTranslation α b) =
+      algebraicLocalTranslation α (a + b) := by
   ext A
-  change algebraicLocalTranslationHom d b (algebraicLocalTranslationHom d a A) =
-    algebraicLocalTranslationHom d (a + b) A
-  exact DFunLike.congr_fun (algebraicLocalTranslationHom_add d a b) A
+  change algebraicLocalTranslationHom α b (algebraicLocalTranslationHom α a A) =
+    algebraicLocalTranslationHom α (a + b) A
+  exact DFunLike.congr_fun (algebraicLocalTranslationHom_add α a b) A
 
 /-- The inverse of translation by `a` is translation by `-a`.
 
 Context: arXiv:1703.09188, Appendix, lines 2292--2298, which introduce the algebraic local
 algebra and use the lattice translation operator. -/
 @[simp]
-lemma algebraicLocalTranslation_symm (d : ℕ) (a : ℤ) :
-    (algebraicLocalTranslation d a).symm = algebraicLocalTranslation d (-a) := by
+lemma algebraicLocalTranslation_symm (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ) :
+    (algebraicLocalTranslation α a).symm = algebraicLocalTranslation α (-a) := by
   apply StarAlgEquiv.ext
   intro A
-  apply (algebraicLocalTranslation d a).symm_apply_eq.mpr
-  change A = algebraicLocalTranslationHom d a (algebraicLocalTranslationHom d (-a) A)
+  apply (algebraicLocalTranslation α a).symm_apply_eq.mpr
+  change A = algebraicLocalTranslationHom α a (algebraicLocalTranslationHom α (-a) A)
   rw [← StarAlgHom.comp_apply, algebraicLocalTranslationHom_add,
     neg_add_cancel, algebraicLocalTranslationHom_zero]
   rfl
@@ -265,27 +266,27 @@ lemma algebraicLocalTranslation_symm (d : ℕ) (a : ℤ) :
 
 Context: arXiv:1703.09188, Appendix, lines 2292--2298, which introduce the algebraic local
 algebra and use the lattice translation operator. -/
-lemma algebraicLocalTranslation_supportedIn (d : ℕ) (a : ℤ)
-    {A : AlgebraicLocalAlgebra d} {Λ : Finset ℤ} (hA : SupportedIn A Λ) :
-    SupportedIn (algebraicLocalTranslation d a A) (translateRegion a Λ) := by
+lemma algebraicLocalTranslation_supportedIn (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ)
+    {A : AlgebraicLocalAlgebra α} {Λ : Finset ℤ} (hA : SupportedIn A Λ) :
+    SupportedIn (algebraicLocalTranslation α a A) (translateRegion a Λ) := by
   obtain ⟨B, rfl⟩ := hA
-  exact ⟨localTranslation d a Λ B,
-    (algebraicLocalTranslation_localObservable d a Λ B).symm⟩
+  exact ⟨localTranslation α a Λ B,
+    (algebraicLocalTranslation_localObservable α a Λ B).symm⟩
 
 /-- Algebraic-local translation carries support in `Λ` exactly to support in `Λ + a`.
 
 Context: arXiv:1703.09188, Appendix, lines 2292--2298, which introduce the algebraic local
 algebra and use the lattice translation operator. -/
-lemma algebraicLocalTranslation_supportedIn_iff (d : ℕ) (a : ℤ)
-    (A : AlgebraicLocalAlgebra d) (Λ : Finset ℤ) :
+lemma algebraicLocalTranslation_supportedIn_iff (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ)
+    (A : AlgebraicLocalAlgebra α) (Λ : Finset ℤ) :
     SupportedIn A Λ ↔
-      SupportedIn (algebraicLocalTranslation d a A) (translateRegion a Λ) := by
+      SupportedIn (algebraicLocalTranslation α a A) (translateRegion a Λ) := by
   constructor
-  · exact algebraicLocalTranslation_supportedIn d a
+  · exact algebraicLocalTranslation_supportedIn α a
   · intro hA
-    have h := algebraicLocalTranslation_supportedIn d (-a) hA
+    have h := algebraicLocalTranslation_supportedIn α (-a) hA
     change SupportedIn
-      (algebraicLocalTranslationHom d (-a) (algebraicLocalTranslationHom d a A))
+      (algebraicLocalTranslationHom α (-a) (algebraicLocalTranslationHom α a A))
       (translateRegion (-a) (translateRegion a Λ)) at h
     rw [← StarAlgHom.comp_apply, algebraicLocalTranslationHom_add,
       add_neg_cancel, algebraicLocalTranslationHom_zero] at h
@@ -296,20 +297,21 @@ lemma algebraicLocalTranslation_supportedIn_iff (d : ℕ) (a : ℤ)
 
 Context: arXiv:1703.09188, Appendix, lines 2292--2306, which use the norm topology and lattice
 translations in the definition and construction of one-dimensional QCA. -/
-lemma norm_algebraicLocalTranslation (d : ℕ) [NeZero d] (a : ℤ)
-    (A : AlgebraicLocalAlgebra d) :
-    ‖algebraicLocalTranslation d a A‖ = ‖A‖ := by
+lemma norm_algebraicLocalTranslation (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
+    (a : ℤ) (A : AlgebraicLocalAlgebra α) :
+    ‖algebraicLocalTranslation α a A‖ = ‖A‖ := by
   induction A using DirectLimit.induction with
   | _ Λ A =>
-      exact localTranslation_norm d a Λ A
+      exact localTranslation_norm α a Λ A
 
 /-- Algebraic-local translation is an operator-norm isometry.
 
 Context: arXiv:1703.09188, Appendix, lines 2292--2306, which use the norm topology and lattice
 translations in the definition and construction of one-dimensional QCA. -/
-lemma algebraicLocalTranslation_isometry (d : ℕ) [NeZero d] (a : ℤ) :
-    Isometry (algebraicLocalTranslation d a) := by
-  exact AddMonoidHomClass.isometry_of_norm (algebraicLocalTranslation d a)
-    (norm_algebraicLocalTranslation d a)
+lemma algebraicLocalTranslation_isometry (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
+    (a : ℤ) :
+    Isometry (algebraicLocalTranslation α a) := by
+  exact AddMonoidHomClass.isometry_of_norm (algebraicLocalTranslation α a)
+    (norm_algebraicLocalTranslation α a)
 
 end SpinChain

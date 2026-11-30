@@ -70,31 +70,27 @@ namespace SpinChain
 private theorem leftInverse_of_finiteChainConjugation
     {d D₁ D₂ ℓ₁ r₁ ℓ₂ r₂ : ℕ} [NeZero d]
     {U : MPOTensor d D₁} {V : MPOTensor d D₂}
-    (hU : U.IsMPU) (hV : V.IsMPU) (k l : ℕ) (hk : 0 < k) (hl : 0 < l)
-    {u₁ : Matrix (Fin ℓ₁ × Fin r₁)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v₁ : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r₁ × Fin ℓ₁) ℂ}
-    {u₂ : Matrix (Fin ℓ₂ × Fin r₂)
-      (Fin (Kraus.blockPhysDim d l) × Fin (Kraus.blockPhysDim d l)) ℂ}
-    {v₂ : Matrix (Fin (Kraus.blockPhysDim d l) × Fin (Kraus.blockPhysDim d l))
-      (Fin r₂ × Fin ℓ₂) ℂ}
-    (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u₁ v₁)
-    (T : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor V l)) u₂ v₂)
+    (hU : MPOTensor.IsMPU U) (hV : MPOTensor.IsMPU V) (k l : ℕ) (hk : 0 < k) (hl : 0 < l)
+    {u₁ : Matrix (Fin ℓ₁ × Fin r₁) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v₁ : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r₁ × Fin ℓ₁) ℂ}
+    {u₂ : Matrix (Fin ℓ₂ × Fin r₂) ((Fin l → Fin d) × (Fin l → Fin d)) ℂ}
+    {v₂ : Matrix ((Fin l → Fin d) × (Fin l → Fin d)) (Fin r₂ × Fin ℓ₂) ℂ}
+    (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u₁ v₁)
+    (T : MPOTensor.TwoSiteStandardFormData ((V.blockOp l).blockOp 2) u₂ v₂)
     (hfinite : ∀ (N : ℕ) (hN : 1 < N) (b : ℤ)
-      (A : LocalAlgebra d (finiteChainRegion b N)),
+      (A : LocalAlgebra (Fin d) (finiteChainRegion b N)),
       finiteChainConjugation hV hN b (finiteChainConjugation hU hN b A) = A) :
     Function.LeftInverse (bufferedMPUQuasiLocalAction hV l hl T)
       (bufferedMPUQuasiLocalAction hU k hk S) := by
   classical
-  have hlocal : ∀ (Λ : Finset ℤ) (A : LocalAlgebra d Λ),
+  have hlocal : ∀ (Λ : Finset ℤ) (A : LocalAlgebra (Fin d) Λ),
       bufferedMPUQuasiLocalAction hV l hl T
-        (bufferedMPUQuasiLocalAction hU k hk S (quasiLocalObservable d Λ A)) =
-          quasiLocalObservable d Λ A := by
+        (bufferedMPUQuasiLocalAction hU k hk S (quasiLocalObservable (Fin d) Λ A)) =
+          quasiLocalObservable (Fin d) Λ A := by
     intro Λ A
     let K := regionSumset Λ (Finset.Icc (-(4 * (k : ℤ))) (4 * (k : ℤ)))
     obtain ⟨B, hB⟩ := bufferedMPUQuasiLocalAction_supportedIn hU k hk S
-      (show QuasiLocalSupportedIn (quasiLocalObservable d Λ A) Λ from ⟨A, rfl⟩)
+      (show QuasiLocalSupportedIn (quasiLocalObservable (Fin d) Λ A) Λ from ⟨A, rfl⟩)
     obtain ⟨b, N, hN, hΓ, hbuffer, _⟩ :=
       exists_finiteChainLocalObservable_bufferedMPULocalAction hU (k + l) (Λ ∪ K)
     let hΛ := Finset.subset_union_left.trans hΓ
@@ -115,7 +111,7 @@ private theorem leftInverse_of_finiteChainConjugation
       hV l hl T K b N hN hK hKbuffer B
     have hmatrix : localInclusion hK B =
         finiteChainConjugation hU hN b (localInclusion hΛ A) := by
-      apply quasiLocalObservable_injective d (finiteChainRegion b N)
+      apply quasiLocalObservable_injective (Fin d) (finiteChainRegion b N)
       rw [quasiLocalObservable_localInclusion, hB]
       exact hUeval
     rw [← hB, hVeval, hmatrix, hfinite, quasiLocalObservable_localInclusion]
@@ -140,30 +136,30 @@ Appendix eq:appendix-1, lines 378--427, 563--622 and 2292--2306. -/
 theorem exists_isQCA_of_isMPUCanonicalFormII {d D : ℕ} {U : MPOTensor d D}
     (hU : MPOTensor.IsMPUCanonicalFormII U) :
     let : NeZero d := hU.neZero_phys
-    ∃ ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d,
+    ∃ ω : QuasiLocalAlgebra (Fin d) ≃⋆ₐ[ℂ] QuasiLocalAlgebra (Fin d),
       IsQCA ω ∧
       PropagatesWithin ω (Finset.Icc (-(4 * (D : ℤ) ^ 4)) (4 * (D : ℤ) ^ 4)) ∧
       ∀ (Λ : Finset ℤ) (b : ℤ) (N : ℕ) (hN : 1 < N)
         (hΛ : Λ ⊆ finiteChainRegion b N)
         (_hbuffer : regionSumset Λ
           (Finset.Icc (-(4 * (D : ℤ) ^ 4)) (4 * (D : ℤ) ^ 4)) ⊆ finiteChainRegion b N)
-        (A : LocalAlgebra d Λ),
-        ω (quasiLocalObservable d Λ A) =
-          quasiLocalObservable d (finiteChainRegion b N)
+        (A : LocalAlgebra (Fin d) Λ),
+        ω (quasiLocalObservable (Fin d) Λ A) =
+          quasiLocalObservable (Fin d) (finiteChainRegion b N)
             (finiteChainConjugation hU.isMPU hN b (localInclusion hΛ A)) := by
   classical
   let : NeZero d := hU.neZero_phys
   let : NeZero D := hU.neZero_bond
-  obtain ⟨k, hk, hkbound, _, ⟨S⟩, _⟩ := hU.exists_twoSiteStandardFormData_blockTensor
+  obtain ⟨k, hk, hkbound, _, ⟨S⟩, _⟩ := hU.exists_twoSiteStandardFormData_blockOp
   let hAdj := hU.physicalAdjointTensor
-  obtain ⟨l, hl, _, _, ⟨T⟩, _⟩ := hAdj.exists_twoSiteStandardFormData_blockTensor
+  obtain ⟨l, hl, _, _, ⟨T⟩, _⟩ := hAdj.exists_twoSiteStandardFormData_blockOp
   let F := bufferedMPUQuasiLocalAction hU.isMPU k hk S
   let G := bufferedMPUQuasiLocalAction hAdj.isMPU l hl T
-  have hGF : G.comp F = StarAlgHom.id ℂ (QuasiLocalAlgebra d) := by
+  have hGF : G.comp F = StarAlgHom.id ℂ (QuasiLocalAlgebra (Fin d)) := by
     apply StarAlgHom.ext
     exact leftInverse_of_finiteChainConjugation hU.isMPU hAdj.isMPU k l hk hl S T
       (fun N hN b A ↦ finiteChainConjugation_physicalAdjointTensor_apply_apply hU.isMPU hN b A)
-  have hFG : F.comp G = StarAlgHom.id ℂ (QuasiLocalAlgebra d) := by
+  have hFG : F.comp G = StarAlgHom.id ℂ (QuasiLocalAlgebra (Fin d)) := by
     apply StarAlgHom.ext
     exact leftInverse_of_finiteChainConjugation hAdj.isMPU hU.isMPU l k hl hk T S
       (fun N hN b A ↦ finiteChainConjugation_apply_physicalAdjointTensor_apply hU.isMPU hN b A)
@@ -226,17 +222,17 @@ is used only through equality of its positive-length periodic matrices.
 Source: arXiv:1703.09188, canonical replacement lines 257--294 and
 319--356; eq:appendix-1, lines 2292--2306. -/
 theorem exists_isQCA_of_isMPU {d D : ℕ} [NeZero d] {U : MPOTensor d D}
-    (hU : U.IsMPU) :
-    ∃ ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d,
+    (hU : MPOTensor.IsMPU U) :
+    ∃ ω : QuasiLocalAlgebra (Fin d) ≃⋆ₐ[ℂ] QuasiLocalAlgebra (Fin d),
       IsQCA ω ∧
       PropagatesWithin ω (Finset.Icc (-(4 * (D : ℤ) ^ 4)) (4 * (D : ℤ) ^ 4)) ∧
       ∀ (Λ : Finset ℤ) (b : ℤ) (N : ℕ) (hN : 1 < N)
         (hΛ : Λ ⊆ finiteChainRegion b N)
         (_hbuffer : regionSumset Λ
           (Finset.Icc (-(4 * (D : ℤ) ^ 4)) (4 * (D : ℤ) ^ 4)) ⊆ finiteChainRegion b N)
-        (A : LocalAlgebra d Λ),
-        ω (quasiLocalObservable d Λ A) =
-          quasiLocalObservable d (finiteChainRegion b N)
+        (A : LocalAlgebra (Fin d) Λ),
+        ω (quasiLocalObservable (Fin d) Λ A) =
+          quasiLocalObservable (Fin d) (finiteChainRegion b N)
             (finiteChainConjugation hU hN b (localInclusion hΛ A)) := by
   classical
   let : NeZero D := hU.neZero_bond
@@ -263,21 +259,21 @@ Its existence is proved from the actual periodic family, rather than
 supplied as compatible-action data.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2292--2306. -/
 noncomputable def mpuQuasiLocalEquiv {d D : ℕ} [NeZero d] {U : MPOTensor d D}
-    (hU : U.IsMPU) : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d :=
+    (hU : MPOTensor.IsMPU U) : QuasiLocalAlgebra (Fin d) ≃⋆ₐ[ℂ] QuasiLocalAlgebra (Fin d) :=
   Classical.choose (exists_isQCA_of_isMPU hU)
 
 /-- The constructed quasi-local MPU action is a QCA, with covariance
 and finite propagation derived from the actual tensor.
 Source: arXiv:1703.09188, Appendix line 2298 and eq:appendix-1. -/
 theorem isQCA_mpuQuasiLocalEquiv {d D : ℕ} [NeZero d] {U : MPOTensor d D}
-    (hU : U.IsMPU) : IsQCA (mpuQuasiLocalEquiv hU) :=
+    (hU : MPOTensor.IsMPU U) : IsQCA (mpuQuasiLocalEquiv hU) :=
   (Classical.choose_spec (exists_isQCA_of_isMPU hU)).1
 
 /-- The actual induced MPU QCA has the original source bond-dimension
 neighbourhood, even if the representative has a smaller bond space.
 Source: arXiv:1703.09188, Appendix eq:appendix-1, lines 2300--2306. -/
 theorem mpuQuasiLocalEquiv_propagatesWithin {d D : ℕ} [NeZero d] {U : MPOTensor d D}
-    (hU : U.IsMPU) :
+    (hU : MPOTensor.IsMPU U) :
     PropagatesWithin (mpuQuasiLocalEquiv hU)
       (Finset.Icc (-(4 * (D : ℤ) ^ 4)) (4 * (D : ℤ) ^ 4)) :=
   (Classical.choose_spec (exists_isQCA_of_isMPU hU)).2.1
@@ -287,14 +283,14 @@ conjugation on every sufficiently buffered original-site interval.
 No chain-length divisibility, compatible-action or inverse premise is
 added. Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem mpuQuasiLocalEquiv_finiteChainConjugation {d D : ℕ} [NeZero d]
-    {U : MPOTensor d D} (hU : U.IsMPU)
+    {U : MPOTensor d D} (hU : MPOTensor.IsMPU U)
     (Λ : Finset ℤ) (b : ℤ) (N : ℕ) (hN : 1 < N)
     (hΛ : Λ ⊆ finiteChainRegion b N)
     (hbuffer : regionSumset Λ
       (Finset.Icc (-(4 * (D : ℤ) ^ 4)) (4 * (D : ℤ) ^ 4)) ⊆ finiteChainRegion b N)
-    (A : LocalAlgebra d Λ) :
-    mpuQuasiLocalEquiv hU (quasiLocalObservable d Λ A) =
-      quasiLocalObservable d (finiteChainRegion b N)
+    (A : LocalAlgebra (Fin d) Λ) :
+    mpuQuasiLocalEquiv hU (quasiLocalObservable (Fin d) Λ A) =
+      quasiLocalObservable (Fin d) (finiteChainRegion b N)
         (finiteChainConjugation hU hN b (localInclusion hΛ A)) :=
   (Classical.choose_spec (exists_isQCA_of_isMPU hU)).2.2 Λ b N hN hΛ hbuffer A
 
@@ -306,18 +302,16 @@ Source: arXiv:1703.09188, uniqueness of the stabilized finite-chain
 expression in eq:appendix-1, lines 2300--2306. -/
 theorem mpuQuasiLocalEquiv_apply_eq_bufferedMPUQuasiLocalAction
     {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
-    (hU : U.IsMPU) (k : ℕ) (hk : 0 < k)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
-    (X : QuasiLocalAlgebra d) :
+    (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
+    (X : QuasiLocalAlgebra (Fin d)) :
     mpuQuasiLocalEquiv hU X = bufferedMPUQuasiLocalAction hU k hk S X := by
   classical
-  have hlocal : ∀ (Λ : Finset ℤ) (A : LocalAlgebra d Λ),
-      mpuQuasiLocalEquiv hU (quasiLocalObservable d Λ A) =
-        bufferedMPUQuasiLocalAction hU k hk S (quasiLocalObservable d Λ A) := by
+  have hlocal : ∀ (Λ : Finset ℤ) (A : LocalAlgebra (Fin d) Λ),
+      mpuQuasiLocalEquiv hU (quasiLocalObservable (Fin d) Λ A) =
+        bufferedMPUQuasiLocalAction hU k hk S (quasiLocalObservable (Fin d) Λ A) := by
     intro Λ A
     let Γ := regionSumset Λ (Finset.Icc (-(4 * (D : ℤ) ^ 4)) (4 * (D : ℤ) ^ 4))
     obtain ⟨b, N, hN, hΓ, hbuffer, _⟩ :=
@@ -351,13 +345,13 @@ factor, rank, gauge or bond-space identification is required.
 Source: CPSV17, Appendix eq:appendix-1, lines 2292--2306. -/
 theorem mpuQuasiLocalEquiv_eq_of_mpo_eq
     {d D E : ℕ} [NeZero d] {U : MPOTensor d D} {V : MPOTensor d E}
-    (hU : U.IsMPU) (hV : V.IsMPU)
+    (hU : MPOTensor.IsMPU U) (hV : MPOTensor.IsMPU V)
     (hMpo : ∀ N : ℕ, 1 < N → MPOTensor.mpo U N = MPOTensor.mpo V N) :
     mpuQuasiLocalEquiv hU = mpuQuasiLocalEquiv hV := by
   classical
-  have hlocal (Λ : Finset ℤ) (A : LocalAlgebra d Λ) :
-      mpuQuasiLocalEquiv hU (quasiLocalObservable d Λ A) =
-        mpuQuasiLocalEquiv hV (quasiLocalObservable d Λ A) := by
+  have hlocal (Λ : Finset ℤ) (A : LocalAlgebra (Fin d) Λ) :
+      mpuQuasiLocalEquiv hU (quasiLocalObservable (Fin d) Λ A) =
+        mpuQuasiLocalEquiv hV (quasiLocalObservable (Fin d) Λ A) := by
     let ΓU := regionSumset Λ (Finset.Icc (-(4 * (D : ℤ) ^ 4)) (4 * (D : ℤ) ^ 4))
     let ΓV := regionSumset Λ (Finset.Icc (-(4 * (E : ℤ) ^ 4)) (4 * (E : ℤ) ^ 4))
     obtain ⟨b, N, hN, hΓ, _, _⟩ :=
@@ -392,12 +386,10 @@ MPU automorphism, as an equality of star-algebra equivalences.
 Source: CPSV17, Appendix eq:appendix-1, lines 2300--2306. -/
 theorem mpuQuasiLocalEquiv_eq_bufferedMPUQuasiLocalAut
     {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
-    (hU : U.IsMPU) (k : ℕ) (hk : 0 < k)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v) :
+    (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v) :
     mpuQuasiLocalEquiv hU = bufferedMPUQuasiLocalAut hU k hk S := by
   apply DFunLike.ext
   intro X

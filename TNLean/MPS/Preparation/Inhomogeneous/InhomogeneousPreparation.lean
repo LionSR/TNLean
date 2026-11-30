@@ -79,10 +79,10 @@ variable {d D M N : ℕ} {ℓ : Fin M → ℕ}
 
 /-- The unnormalized state `|φ_N⟩` of a chain of site-dependent tensors on a ring of `N` sites:
 the coefficient of `s` is `Tr(A_0^{s_0} ⋯ A_{N-1}^{s_{N-1}})`. -/
-noncomputable def chainState (A : MPSChainTensor d D N) : MPVSpace (Fin d) N :=
+noncomputable def chainState (A : MPSChainTensor (Fin d) (Fin D) N) : MPVSpace (Fin d) N :=
   (EuclideanSpace.equiv (ι := Cfg d N) (𝕜 := ℂ)).symm fun s => MPSChainTensor.coeff A s
 
-@[simp] theorem chainState_apply (A : MPSChainTensor d D N) (s : Cfg d N) :
+@[simp] theorem chainState_apply (A : MPSChainTensor (Fin d) (Fin D) N) (s : Cfg d N) :
     chainState A s = MPSChainTensor.coeff A s := by
   simp [chainState, EuclideanSpace.equiv, PiLp.toLp_apply]
 
@@ -93,12 +93,12 @@ tensor of physical dimension `D²`, and the coefficient of `τ` is
 
 arXiv:2307.01696, eq. `eq:phi_pos`: the state that "arises after blocking `q` sites and keeping
 the positive part of the decomposition of `|φ_N⟩`". -/
-noncomputable def chainPosState (A : MPSChainTensor d D N) (hN : ∑ k, ℓ k = N) :
+noncomputable def chainPosState (A : MPSChainTensor (Fin d) (Fin D) N) (hN : ∑ k, ℓ k = N) :
     MPVSpace (Fin (D * D)) M :=
   (EuclideanSpace.equiv (ι := Cfg (D * D) M) (𝕜 := ℂ)).symm fun τ =>
     mpvFamily (n := fun _ => Fin (D * D)) (fun k => polarPosTensor (chainBlockTensor A hN k)) τ
 
-@[simp] theorem chainPosState_apply (A : MPSChainTensor d D N) (hN : ∑ k, ℓ k = N)
+@[simp] theorem chainPosState_apply (A : MPSChainTensor (Fin d) (Fin D) N) (hN : ∑ k, ℓ k = N)
     (τ : Cfg (D * D) M) :
     chainPosState A hN τ =
       mpvFamily (n := fun _ => Fin (D * D))
@@ -111,7 +111,7 @@ for every cutting of the ring into blocks. No injectivity is needed.
 arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS": the states after
 blocking are approximated "up to quasi-local isometries", the isometries `V_k` of the polar
 decompositions `B_k = V_k P_k`. -/
-theorem chainState_eq_blockIsoVector (A : MPSChainTensor d D N) (hN : ∑ k, ℓ k = N) :
+theorem chainState_eq_blockIsoVector (A : MPSChainTensor (Fin d) (Fin D) N) (hN : ∑ k, ℓ k = N) :
     chainState A = blockIsoVector (chainBlockTensor A hN) hN (chainPosState A hN) := by
   ext s
   have h := mpvFamily_rotatePhysical (fun k => polarIsoMatrix (chainBlockTensor A hN k))
@@ -130,7 +130,7 @@ theorem blockIsoVector_smul {B : ∀ k, MPTensor (Fin (ℓ k) → Fin d) (Fin D)
 
 /-- The state of the positive parts has no component outside the sets `S_k` when every blocked
 tensor `B_k` is injective on `S_k`: the positive part `P_k` vanishes outside `S_k`. -/
-theorem chainPosState_eq_zero {A : MPSChainTensor d D N} (hN : ∑ k, ℓ k = N)
+theorem chainPosState_eq_zero {A : MPSChainTensor (Fin d) (Fin D) N} (hN : ∑ k, ℓ k = N)
     {S : Fin M → Set (Fin D × Fin D)} (hB : ∀ k, IsInjectiveOn (chainBlockTensor A hN k) (S k))
     {τ : Cfg (D * D) M} (hτ : ∃ k, virtualPairEquiv D (τ k) ∉ S k) : chainPosState A hN τ = 0 := by
   obtain ⟨k, hk⟩ := hτ
@@ -145,7 +145,7 @@ and every cutting into blocks: `‖φ_N‖ = ‖φ_pos‖`. The isometric factor
 
 arXiv:2307.01696, Supplemental Material, "Proof of Lemma 1 and extension to non-normal
 tensors": `V†V = Π` with `Π` the projector onto the image of `P`. -/
-theorem norm_chainState_eq (A : MPSChainTensor d D N) (hN : ∑ k, ℓ k = N) :
+theorem norm_chainState_eq (A : MPSChainTensor (Fin d) (Fin D) N) (hN : ∑ k, ℓ k = N) :
     ‖chainState A‖ = ‖chainPosState A hN‖ := by
   classical
   -- `⊗ₖ Π_k` fixes `φ_pos`
@@ -186,7 +186,8 @@ arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS": the sche
 Lemma 1 and extension to non-normal tensors"), and `φ_pos` lies in its range. For `S_k` the set
 of all pairs, injectivity gives `V_k† V_k = 1`, as assumed in the footnote to the paragraph
 "Approximation through the fixed-point state". -/
-theorem inner_chainBlockIsometryState_normalize {A : MPSChainTensor d D N} (hN : ∑ k, ℓ k = N)
+theorem inner_chainBlockIsometryState_normalize
+    {A : MPSChainTensor (Fin d) (Fin D) N} (hN : ∑ k, ℓ k = N)
     {S : Fin M → Set (Fin D × Fin D)} (hB : ∀ k, IsInjectiveOn (chainBlockTensor A hN k) (S k))
     (ω : Fin M → Fin D × Fin D → ℂ) :
     ⟪chainBlockIsometryState A ω hN, (‖chainState A‖ : ℂ)⁻¹ • chainState A⟫_ℂ =

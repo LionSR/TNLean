@@ -311,7 +311,7 @@ private theorem not_retained_positive_sector_of_physTraceTransfer_not_posSemidef
       A).PosSemidef) :
     ¬ ∃ (d : ℕ) (M : MPOTensor d 2) (H : MPOTensor.BNTAlgebraTensorClause M)
         (γ : Fin H.labelCount) (hBond : H.bondDim γ = 2),
-      M.IsMPDO ∧
+      MPOTensor.IsMPDO M ∧
         cast (congrArg (MPOTensor 2) hBond) (H.tensor γ) = A := by
   rintro ⟨d, M, H, γ, hBond, hM, hTensor⟩
   have hPos := H.physTraceTransfer_tensor_posSemidef hM γ
@@ -327,7 +327,7 @@ retained sector of a tensor-attached BNT algebra clause for a positive MPO. -/
 theorem tensor_not_retained_positive_sector :
     ¬ ∃ (d : ℕ) (M : MPOTensor d 2) (H : MPOTensor.BNTAlgebraTensorClause M)
         (γ : Fin H.labelCount) (hBond : H.bondDim γ = 2),
-      M.IsMPDO ∧
+      MPOTensor.IsMPDO M ∧
         cast (congrArg (MPOTensor 2) hBond) (H.tensor γ) = tensor := by
   exact not_retained_positive_sector_of_physTraceTransfer_not_posSemidef tensor
     physTraceTransfer_tensor_not_posSemidef
@@ -358,7 +358,7 @@ retained sector of a tensor-attached BNT algebra clause for a positive MPO. -/
 theorem gaugedTensor_not_retained_positive_sector :
     ¬ ∃ (d : ℕ) (M : MPOTensor d 2) (H : MPOTensor.BNTAlgebraTensorClause M)
         (γ : Fin H.labelCount) (hBond : H.bondDim γ = 2),
-      M.IsMPDO ∧
+      MPOTensor.IsMPDO M ∧
         cast (congrArg (MPOTensor 2) hBond) (H.tensor γ) = gaugedTensor := by
   exact not_retained_positive_sector_of_physTraceTransfer_not_posSemidef gaugedTensor
     physTraceTransfer_gaugedTensor_not_posSemidef

@@ -59,7 +59,7 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor.GroupFamily.BlockActionData
 
-variable {d : ℕ} {G X : Type*} [Group G] {F : GroupFamily G d} [MulAction G X] {D : X → ℕ}
+variable {d : ℕ} {G X : Type*} [Group G] {F : GroupFamily G (Fin d)} [MulAction G X] {D : X → ℕ}
   {A : (x : X) → MPSTensor d (D x)}
 
 /-- The local action on domain walls transports along equalities of the target blocks, for a
@@ -107,8 +107,8 @@ L-symbols are indexed by groups in `Type`, the universe of Mathlib's group cohom
 
 namespace MPOTensor.GroupFamily.BlockActionData
 
-variable {d : ℕ} {G : Type} {X : Type*} [Group G] {F : GroupFamily G d} [MulAction G X] {D : X → ℕ}
-  {A : (x : X) → MPSTensor d (D x)}
+variable {d : ℕ} {G : Type} {X : Type*} [Group G] {F : GroupFamily G (Fin d)}
+  [MulAction G X] {D : X → ℕ} {A : (x : X) → MPSTensor d (D x)}
 
 namespace IsDomainWallFamily
 

@@ -178,7 +178,7 @@ See §5 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`; the periodic
 operator convention is arXiv:2508.08160, `eq:U_N_hom`. -/
 theorem exists_clean_exact_circuit_of_periodic_mpo_unitary
     {d χ N : ℕ} (hd : 2 ≤ d) (hN : 0 < N) (M : MPOTensor d χ)
-    (hU : M.mpo N ∈ unitaryGroup (Cfg d N) ℂ) :
+    (hU : MPOTensor.mpo M N ∈ unitaryGroup (Cfg d N) ℂ) :
     let : NeZero d := ⟨by omega⟩
     ∃ C : Matrix (Cfg d (completeCircuitSiteCount d (χ * χ) N))
         (Cfg d (completeCircuitSiteCount d (χ * χ) N)) ℂ,
@@ -188,8 +188,8 @@ theorem exists_clean_exact_circuit_of_periodic_mpo_unitary
       C * basisInclusion
           (completePhysicalConfigEmbedding (d := d) (D := χ * χ) (N := N)) =
         basisInclusion
-          (completePhysicalConfigEmbedding (d := d) (D := χ * χ) (N := N)) * M.mpo N :=
-  exists_clean_exact_circuit_of_bounded_cutRank hd hN (M.mpo N) hU
+          (completePhysicalConfigEmbedding (d := d) (D := χ * χ) (N := N)) * MPOTensor.mpo M N :=
+  exists_clean_exact_circuit_of_bounded_cutRank hd hN (MPOTensor.mpo M N) hU
     (cutRank_operatorCoefficientTensor_mpo_le_all M)
 
 end MPUCircuit
@@ -249,7 +249,7 @@ See §5 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex` and
 arXiv:2508.08160, `eq:U_N_hom`. -/
 theorem exists_clean_operatorNorm_approximate_circuit_of_periodic_mpo_unitary
     {d χ N : ℕ} (hd : 2 ≤ d) (hN : 0 < N) (M : MPOTensor d χ)
-    (hU : M.mpo N ∈ unitaryGroup (Cfg d N) ℂ) (ε : ℝ) (hε : 0 ≤ ε) :
+    (hU : MPOTensor.mpo M N ∈ unitaryGroup (Cfg d N) ℂ) (ε : ℝ) (hε : 0 ≤ ε) :
     letI : NeZero d := ⟨by omega⟩
     ∃ C : Matrix (Cfg d (completeCircuitSiteCount d (χ * χ) N))
         (Cfg d (completeCircuitSiteCount d (χ * χ) N)) ℂ,
@@ -259,12 +259,13 @@ theorem exists_clean_operatorNorm_approximate_circuit_of_periodic_mpo_unitary
       C * basisInclusion
           (completePhysicalConfigEmbedding (d := d) (D := χ * χ) (N := N)) =
         basisInclusion
-          (completePhysicalConfigEmbedding (d := d) (D := χ * χ) (N := N)) * M.mpo N ∧
+          (completePhysicalConfigEmbedding (d := d) (D := χ * χ) (N := N)) * MPOTensor.mpo M N ∧
       ‖C * basisInclusion
           (completePhysicalConfigEmbedding (d := d) (D := χ * χ) (N := N)) -
         basisInclusion
-          (completePhysicalConfigEmbedding (d := d) (D := χ * χ) (N := N)) * M.mpo N‖ ≤ ε :=
-  exists_clean_operatorNorm_approximate_circuit_of_bounded_cutRank hd hN (M.mpo N) hU
+            (completePhysicalConfigEmbedding (d := d) (D := χ * χ) (N := N)) *
+          MPOTensor.mpo M N‖ ≤ ε :=
+  exists_clean_operatorNorm_approximate_circuit_of_bounded_cutRank hd hN (MPOTensor.mpo M N) hU
     (cutRank_operatorCoefficientTensor_mpo_le_all M) ε hε
 
 end MPUCircuit

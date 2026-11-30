@@ -78,25 +78,25 @@ namespace GroupFamily
 
 universe u
 
-variable {G : Type u} {d : ℕ}
+variable {G : Type u} {α : Type*} [Fintype α]
 
 /-- The product tensor $\mathcal U_g\mathcal U_h$ on the pair alphabet, the
 source of the reduction for the pair `(g, h)`.
 
 Source: arXiv:2502.20257, `main.tex` lines 1403--1405. -/
-noncomputable def productTensor (F : GroupFamily G d) (g h : G) :
-    MPOTensor d (F.bondDim g * F.bondDim h) :=
+noncomputable def productTensor (F : GroupFamily G α) (g h : G) :
+    MPTensor (α × α) (Fin (F.bondDim g * F.bondDim h)) :=
   mulTensor (F.tensor g) (F.tensor h)
 
 /-- Blocking every tensor by `L` sites blocks the product tensor, up to the
 canonical pairing of the blocked ket and bra words. -/
-theorem productTensor_block (F : GroupFamily G d) (g h : G) (L : ℕ) :
+theorem productTensor_block (F : GroupFamily G α) (g h : G) (L : ℕ) :
     (F.block L).productTensor g h =
-      Kraus.reindexPhysical (blockedPairIndexEquiv d L)
+      Kraus.reindexPhysical
+        (Equiv.arrowProdEquivProdArrow (Fin L) (fun _ ↦ α) (fun _ ↦ α)).symm
         (Kraus.block (F.productTensor g h) L) := by
-  change mulTensor (MPOTensor.blockTensor (F.tensor g) L)
-    (MPOTensor.blockTensor (F.tensor h) L) = _
-  rw [← blockTensor_mulTensor]
+  change mulTensor ((F.tensor g).blockOp L) ((F.tensor h).blockOp L) = _
+  rw [← blockOp_mulTensor]
   rfl
 
 variable [Group G]
@@ -105,15 +105,17 @@ variable [Group G]
 reduction for the pair `(g, h)`.
 
 Source: arXiv:2502.20257, `main.tex` lines 1403--1405. -/
-def targetTensor (F : GroupFamily G d) (g h : G) :
-    MPOTensor d (F.bondDim (g * h)) :=
+def targetTensor (F : GroupFamily G α) (g h : G) :
+    MPTensor (α × α) (Fin (F.bondDim (g * h))) :=
   F.tensor (g * h)
 
+omit [Fintype α] in
 /-- Blocking every tensor by `L` sites blocks the target tensor, up to the
 canonical pairing of the blocked ket and bra words. -/
-theorem targetTensor_block (F : GroupFamily G d) (g h : G) (L : ℕ) :
+theorem targetTensor_block (F : GroupFamily G α) (g h : G) (L : ℕ) :
     (F.block L).targetTensor g h =
-      Kraus.reindexPhysical (blockedPairIndexEquiv d L)
+      Kraus.reindexPhysical
+        (Equiv.arrowProdEquivProdArrow (Fin L) (fun _ ↦ α) (fun _ ↦ α)).symm
         (Kraus.block (F.targetTensor g h) L) :=
   rfl
 
@@ -124,7 +126,7 @@ arXiv:2502.20257 together with $V_{g,h}W_{g,h}=1$.
 
 Source: arXiv:2502.20257, `main.tex` lines 1403--1405 and `eq:fusion_2`;
 arXiv:1706.07329v2, Definition following Proposition 20. -/
-structure ReductionFamily (F : GroupFamily G d) where
+structure ReductionFamily (F : GroupFamily G α) where
   /-- The reduction matrix $V_{g,h}$ from the product bond to the target bond. -/
   V : ∀ g h : G, Matrix (Fin (F.bondDim (g * h))) (Fin (F.bondDim g * F.bondDim h)) ℂ
   /-- The reduction matrix $W_{g,h}$ from the target bond to the product bond. -/
@@ -140,7 +142,7 @@ positive-length matrix product vectors, and the target is injective.
 
 Source: arXiv:2502.20257, `main.tex` lines 1403--1405, invoking
 arXiv:1706.07329v2, Proposition 20 in its equality case. -/
-theorem IsRepresentation.nonempty_reductionFamily (F : GroupFamily G d)
+theorem IsRepresentation.nonempty_reductionFamily [DecidableEq α] (F : GroupFamily G α)
     (hF : F.IsRepresentation) : Nonempty F.ReductionFamily := by
   have hpair : ∀ g h : G,
       ∃ (V : Matrix (Fin (F.bondDim (g * h))) (Fin (F.bondDim g * F.bondDim h)) ℂ)
@@ -153,7 +155,7 @@ theorem IsRepresentation.nonempty_reductionFamily (F : GroupFamily G d)
 
 namespace ReductionFamily
 
-variable {F : GroupFamily G d}
+variable {F : GroupFamily G α}
 
 /-- The MGSC18 nilpotency length $N_0(g,h)$ of the selected reduction of the
 pair `(g, h)`.
@@ -178,7 +180,7 @@ def HasExteriorBufferLength (R : F.ReductionFamily) (m : ℕ) : Prop :=
 /-- The nilpotency length of a pair, less one, is an exterior buffer length for
 that pair.  Positive-length closed-chain equality comes from the
 representation law. -/
-theorem isReductionExteriorBufferLength_nilpotencyLength (R : F.ReductionFamily)
+theorem isReductionExteriorBufferLength_nilpotencyLength [DecidableEq α] (R : F.ReductionFamily)
     (hF : F.IsRepresentation) (g h : G) :
     MPSTensor.IsReductionExteriorBufferLength (F.productTensor g h)
       (F.targetTensor g h) (R.V g h) (R.W g h) (R.nilpotencyLength g h - 1) :=
@@ -189,7 +191,7 @@ theorem isReductionExteriorBufferLength_nilpotencyLength (R : F.ReductionFamily)
 $N_0(g,h)\leq m+1$ for every pair is a common exterior buffer length.
 
 Source: arXiv:2502.20257, `eq:fusion_1`, `main.tex` lines 1409--1498. -/
-theorem hasExteriorBufferLength_of_le (R : F.ReductionFamily)
+theorem hasExteriorBufferLength_of_le [DecidableEq α] (R : F.ReductionFamily)
     (hF : F.IsRepresentation) {m : ℕ}
     (hN : ∀ g h : G, R.nilpotencyLength g h ≤ m + 1) :
     R.HasExteriorBufferLength m :=
@@ -199,7 +201,7 @@ theorem hasExteriorBufferLength_of_le (R : F.ReductionFamily)
 /-- The selected reductions, transported to the representation blocked by `L`
 sites.  The reduction matrices are unchanged; only the physical alphabet of the
 tensors changes. -/
-noncomputable def block (R : F.ReductionFamily) (L : ℕ) :
+def block (R : F.ReductionFamily) (L : ℕ) :
     (F.block L).ReductionFamily where
   V := R.V
   W := R.W
@@ -213,7 +215,7 @@ one blocked exterior site suffices for every pair.
 Source: arXiv:2502.20257, `main.tex` line 1498, read as the exterior identity
 `eq:fusion_1` with $m\geq1$; arXiv:2405.00439v2, Theorem 1 and its footnote,
 `MPU-DW.tex` lines 358--364. -/
-theorem block_hasExteriorBufferLength_one (R : F.ReductionFamily)
+theorem block_hasExteriorBufferLength_one [DecidableEq α] (R : F.ReductionFamily)
     (hF : F.IsRepresentation) {L : ℕ} (hL : 0 < L)
     (hN : ∀ g h : G, R.nilpotencyLength g h ≤ L + 1) :
     (R.block L).HasExteriorBufferLength 1 := by
@@ -243,8 +245,8 @@ theorem nilpotencyLength_le_commonBufferLength_add_one (R : F.ReductionFamily) (
   le_commonBufferLength_add_one (fun p : G × G ↦ R.nilpotencyLength p.1 p.2) (g, h)
 
 /-- After the common block, one blocked exterior site suffices for every pair. -/
-theorem block_commonBufferLength_hasExteriorBufferLength_one (R : F.ReductionFamily)
-    (hF : F.IsRepresentation) :
+theorem block_commonBufferLength_hasExteriorBufferLength_one [DecidableEq α]
+    (R : F.ReductionFamily) (hF : F.IsRepresentation) :
     (R.block R.commonBufferLength).HasExteriorBufferLength 1 :=
   R.block_hasExteriorBufferLength_one hF R.commonBufferLength_pos
     R.nilpotencyLength_le_commonBufferLength_add_one
@@ -262,8 +264,8 @@ each side.
 
 Source: arXiv:2502.20257, `main.tex` line 1498; arXiv:2405.00439v2, Theorem 1
 and its footnote, `MPU-DW.tex` lines 358--364. -/
-theorem IsRepresentation.exists_block_reductionFamily_one [Finite G]
-    (F : GroupFamily G d) (hF : F.IsRepresentation) :
+theorem IsRepresentation.exists_block_reductionFamily_one [Finite G] [DecidableEq α]
+    (F : GroupFamily G α) (hF : F.IsRepresentation) :
     ∃ L : ℕ, 0 < L ∧ (F.block L).IsRepresentation ∧
       ∃ R : (F.block L).ReductionFamily, R.HasExteriorBufferLength 1 := by
   have := Fintype.ofFinite G
@@ -278,7 +280,7 @@ end GroupFamily
 
 namespace GroupFamily.ReductionFamily
 
-variable {G : Type} [Group G] {d : ℕ} {F : GroupFamily G d}
+variable {G : Type} [Group G] {α : Type*} [Fintype α] {F : GroupFamily G α}
 
 /-- The reciprocal scalar rescaling of a family of selected reductions by a
 scalar $2$-cochain $\beta\colon G^2\to\mathbb{C}^\times$:

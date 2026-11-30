@@ -58,21 +58,21 @@ theorem staircaseMiddle_one {A B C E : Type*}
   simp [staircaseMiddle, Matrix.one_apply, Prod.mk.injEq]
   aesop
 
-variable {d D : ℕ} (U : MPOTensor d D)
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (U : MPTensor (α × α) (Fin D))
 
 namespace SourceFactors
 
 /-- $w_L=Y_2\mathbin{-}X_2$, with rows $(\ell,i)$ and columns $(j,\ell')$.
 Source: arXiv:2502.20257, `eq:wLR`, lines 811–869. -/
 def sourceWL {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ) :
-    Matrix (Fin ℓ[U] × Fin d) (Fin d × Fin ℓ[U]) ℂ :=
-  fun (l, i) (j, l') ↦ ∑ β, S.Y₂ l (j, β) * S.X₂ (β, i) l'
+    Matrix (Fin ℓ[U] × α) (α × Fin ℓ[U]) ℂ :=
+  fun (l, i) (j, l') ↦ ∑ b, S.Y₂ l (j, b) * S.X₂ (b, i) l'
 
 /-- $w_R=X_1\mathbin{-}Y_1$, with rows $(i,r)$ and columns $(r',j)$.
 Source: arXiv:2502.20257, `eq:wLR`, lines 811–869. -/
 def sourceWR {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ) :
-    Matrix (Fin d × Fin r[U]) (Fin r[U] × Fin d) ℂ :=
-  fun (i, r) (r', j) ↦ ∑ β, S.X₁ (i, β) r' * S.Y₁ r (β, j)
+    Matrix (α × Fin r[U]) (Fin r[U] × α) ℂ :=
+  fun (i, r) (r', j) ↦ ∑ b, S.X₁ (i, b) r' * S.Y₁ r (b, j)
 
 /-- The first graphical equality before cancelling the bottom middle $u$.
 No simplicity, normalization or unitarity hypothesis is needed: replace
@@ -80,7 +80,7 @@ both middle two-site contractions by the same product of tensor letters.
 Source: arXiv:2502.20257, proof of `cor:mpu`, lines 918–968. -/
 theorem sourceWL_kronecker_sourceWR_mul_middle_sourceU
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ) :
-    (sourceWL U S ⊗ₖ sourceWR U S) * staircaseMiddle (A := Fin d) (E := Fin d) (sourceU U S) =
+    (sourceWL U S ⊗ₖ sourceWR U S) * staircaseMiddle (A := α) (E := α) (sourceU U S) =
       staircaseMiddle (A := Fin ℓ[U]) (E := Fin r[U]) (sourceV U S) *
         (sourceU U S ⊗ₖ sourceU U S) := by
   classical
@@ -91,18 +91,18 @@ theorem sourceWL_kronecker_sourceWR_mul_middle_sourceU
     Finset.sum_ite_eq', Finset.sum_ite_eq]
   simp only [Finset.mem_univ, ite_true, Finset.sum_ite_irrel, Finset.sum_const_zero,
     Finset.sum_ite_eq, Finset.sum_ite_eq']
-  trans ∑ γ : Fin D, ∑ α : Fin D,
-    S.Y₂ l (j₁, α) * (U (i₂, j₂) * U (i₃, j₃)) α γ * S.Y₁ r (γ, j₄)
+  trans ∑ c : Fin D, ∑ a : Fin D,
+    S.Y₂ l (j₁, a) * (U (i₂, j₂) * U (i₃, j₃)) a c * S.Y₁ r (c, j₄)
   · simp only [sourceWL, sourceWR, Finset.sum_mul, Finset.mul_sum]
     rw [Fintype.sum_last_two_first_four]
-    refine Finset.sum_congr₂ fun γ _ α _ ↦ ?_
+    refine Finset.sum_congr₂ fun c _ a _ ↦ ?_
     rw [mul_apply_eq_sum_X₂_mul_sourceU_mul_X₁ U S]
     simp only [Finset.mul_sum, Finset.sum_mul]
     exact Finset.sum_congr₂ fun l' _ r' _ ↦ by ring
   · symm
     simp only [sourceU_apply, Finset.sum_mul, Finset.mul_sum]
     rw [Fintype.sum_last_two_first_four]
-    refine Finset.sum_congr₂ fun γ _ α _ ↦ ?_
+    refine Finset.sum_congr₂ fun c _ a _ ↦ ?_
     rw [mul_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂ U S]
     simp only [Finset.mul_sum, Finset.sum_mul]
     exact Finset.sum_congr₂ fun r' _ l' _ ↦ by ring
@@ -122,11 +122,11 @@ theorem sourceWL_kronecker_sourceWR_eq
     sourceWL U S ⊗ₖ sourceWR U S =
       staircaseMiddle (A := Fin ℓ[U]) (E := Fin r[U]) (sourceV U S) *
         (sourceU U S ⊗ₖ sourceU U S) *
-          staircaseMiddle (A := Fin d) (E := Fin d) ((sourceU U S)ᴴ) := by
+          staircaseMiddle (A := α) (E := α) ((sourceU U S)ᴴ) := by
   calc
     _ = ((sourceWL U S ⊗ₖ sourceWR U S) *
-          staircaseMiddle (A := Fin d) (E := Fin d) (sourceU U S)) *
-        staircaseMiddle (A := Fin d) (E := Fin d) ((sourceU U S)ᴴ) := by
+          staircaseMiddle (A := α) (E := α) (sourceU U S)) *
+        staircaseMiddle (A := α) (E := α) ((sourceU U S)ᴴ) := by
       rw [Matrix.mul_assoc, staircaseMiddle_mul, hu, staircaseMiddle_one,
         Matrix.mul_one]
     _ = _ := by rw [sourceWL_kronecker_sourceWR_mul_middle_sourceU U S]

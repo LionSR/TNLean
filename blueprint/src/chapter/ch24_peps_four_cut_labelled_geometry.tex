@@ -96,39 +96,32 @@
     satisfying $1\cdot p=p$, $q\cdot(r\cdot p)=(qr)\cdot p$, and $q^{-1}\cdot(q\cdot p)=p$.
 \end{definition}
 
-\begin{definition}[Flatness in the bond orientation]%
-    \label{def:peps_bond_flat}
-    \lean{TNLean.PEPS.IsTorusBondFlat}
+\begin{lemma}[Flatness in the bond orientation]%
+    \label{thm:peps_bond_flat_transport}
+    \lean{TNLean.PEPS.isTorusFlat_iff_bond}
     \leanok
-    \uses{def:peps_labelled_pair}
-    The assignment $p=(a,b)$ is flat if for all $(x,y)\in\Lambda$,
+    \uses{def:peps_labelled_pair,lem:peps_torus_parallel_section}
+    The pair $(a,b^{-1})$ of an assignment $p=(a,b)$ is flat in the rightward--upward convention ($b_{x+1,y}^{-1}a_{x,y}=a_{x,y+1}b_{x,y}^{-1}$ for all $(x,y)\in\Lambda$) if and only if, for all $(x,y)\in\Lambda$,
     \begin{align}
         b_{x+1,y}a_{x,y+1} & =a_{x,y}b_{x,y}.
         \label{eq:peps_bond_flat}
     \end{align}
-\end{definition}
+\end{lemma}
+\begin{proof}\leanok
+    Multiply (\ref{eq:peps_bond_flat}) on the left by $b_{x+1,y}^{-1}$ and on the right by $b_{x,y}^{-1}$, or conversely on the left by $b_{x+1,y}$ and on the right by $b_{x,y}$.
+\end{proof}
 
 \begin{lemma}[Gauge invariance of flatness]%
     \label{thm:peps_bond_flat_gauge}
-    \lean{TNLean.PEPS.IsTorusBondFlat.torusBondGauge,
-        TNLean.PEPS.isTorusBondFlat_torusBondGauge_iff}
+    \lean{TNLean.PEPS.IsTorusFlat.torusBondGauge,
+        TNLean.PEPS.isTorusFlat_torusBondGauge_iff}
     \leanok
-    \uses{def:peps_bond_gauge,def:peps_bond_flat}
-    For every $q:\Lambda\to G$, $q\cdot p$ is flat if and only if $p$ is flat.
+    \uses{def:peps_bond_gauge,lem:peps_torus_parallel_section}
+    For every $q:\Lambda\to G$, $(q\cdot p)$ has flat $(a,b^{-1})$ if and only if $p$ does.
 \end{lemma}
 \begin{proof}\leanok
-    Conjugating (\ref{eq:peps_bond_flat}) by $q_{x+1,y}$ on the left and $q_{x,y+1}$ on the right via (\ref{eq:peps_bond_gauge}) gives flatness of $q\cdot p$, and applying $q^{-1}$ gives the converse.
-\end{proof}
-
-\begin{lemma}[Comparison with upward bond labels]%
-    \label{thm:peps_bond_flat_transport}
-    \lean{TNLean.PEPS.isTorusBondFlat_iff_isTorusFlat}
-    \leanok
-    \uses{def:peps_bond_flat,lem:peps_torus_parallel_section}
-    The assignment $p=(a,b)$ is bond-flat if and only if $(a,b^{-1})$ satisfies the rightward--upward flatness condition $b_{x+1,y}^{-1}a_{x,y}=a_{x,y+1}b_{x,y}^{-1}$.
-\end{lemma}
-\begin{proof}\leanok
-    Multiply (\ref{eq:peps_bond_flat}) on the left by $b_{x+1,y}^{-1}$ and on the right by $b_{x,y}^{-1}$.
+    \uses{thm:peps_bond_flat_transport}
+    Via Lemma~\ref{thm:peps_bond_flat_transport}, conjugating (\ref{eq:peps_bond_flat}) by $q_{x+1,y}$ on the left and $q_{x,y+1}$ on the right via (\ref{eq:peps_bond_gauge}) gives flatness of $q\cdot p$, and applying $q^{-1}$ gives the converse.
 \end{proof}
 
 \begin{definition}[Standard closure labels]%
@@ -148,19 +141,20 @@
 
 \begin{lemma}[Flatness of closure labels]%
     \label{thm:peps_bond_closure_flat}
-    \lean{TNLean.PEPS.isTorusBondFlat_closure_iff}
+    \lean{TNLean.PEPS.isTorusFlat_closure_iff}
     \leanok
-    \uses{def:peps_bond_flat,def:peps_bond_closure}
-    The assignment $\kappa(g,h)$ is flat if and only if $gh=hg$.
+    \uses{lem:peps_torus_parallel_section,def:peps_bond_closure}
+    The assignment $\kappa(g,h)$ has flat $(a,b^{-1})$ if and only if $gh=hg$.
 \end{lemma}
 \begin{proof}\leanok
-    Evaluating (\ref{eq:peps_bond_flat}) on (\ref{eq:peps_bond_closure}) gives $gh=hg$ at $(x,y)=(-1,-1)$ and a trivial identity at all other plaquettes.
+    \uses{thm:peps_bond_flat_transport}
+    Evaluating (\ref{eq:peps_bond_flat}) on (\ref{eq:peps_bond_closure}) via Lemma~\ref{thm:peps_bond_flat_transport} gives $gh=hg$ at $(x,y)=(-1,-1)$ and a trivial identity at all other plaquettes.
 \end{proof}
 
 \begin{definition}[Relative bond labels]%
     \label{def:peps_bond_relative}
     \lean{TNLean.PEPS.torusBondRelativeLabels,
-        TNLean.PEPS.isTorusBondFlat_relativeLabels}
+        TNLean.PEPS.isTorusFlat_relativeLabels}
     \leanok
     \uses{def:peps_bond_gauge,thm:peps_bond_flat_gauge}
     The relative labels of $q:\Lambda\to G$ are $(q\cdot1)_e=q_{t(e)}q_{s(e)}^{-1}$, which are flat by Lemma~\ref{thm:peps_bond_flat_gauge}.
@@ -176,27 +170,27 @@
 
 \begin{lemma}[Reduction to the two based holonomies]%
     \label{thm:peps_bond_tree_closure}
-    \lean{TNLean.PEPS.IsTorusBondFlat.torusBondGauge_tree}
+    \lean{TNLean.PEPS.IsTorusFlat.torusBondGauge_tree}
     \leanok
-    \uses{def:peps_bond_tree_gauge,def:peps_bond_flat,def:peps_bond_closure}
-    If $p=(a,b)$ is flat, then $q\cdot p=\kappa(B_{0,\ell}^{-1},A_w)$.
+    \uses{def:peps_bond_tree_gauge,lem:peps_torus_parallel_section,def:peps_bond_closure}
+    If $(a,b^{-1})$ is flat for $p=(a,b)$, then $q\cdot p=\kappa(B_{0,\ell}^{-1},A_w)$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_bond_flat_transport,thm:peps_torus_flat_connection_gauge}
-    Apply Lemma~\ref{thm:peps_torus_flat_connection_gauge} to $(a,b^{-1})$ via Lemma~\ref{thm:peps_bond_flat_transport} and invert the vertical relation.
+    \uses{thm:peps_torus_flat_connection_gauge}
+    Apply Lemma~\ref{thm:peps_torus_flat_connection_gauge} to $(a,b^{-1})$ and invert the vertical relation.
 \end{proof}
 
 \begin{lemma}[Classification of flat labelled-bond assignments]%
     \label{thm:peps_bond_flat_classification}
     \lean{TNLean.PEPS.exists_torusBondGauge_eq_closure,
-        TNLean.PEPS.isTorusBondFlat_iff_exists_eq_gauge_closure}
+        TNLean.PEPS.isTorusFlat_iff_exists_eq_gauge_closure}
     \leanok
-    \uses{def:peps_bond_flat,def:peps_bond_closure,def:peps_bond_gauge}
-    For every $w,\ell>0$, $p$ is flat if and only if $p=q\cdot\kappa(g,h)$ (equivalently $q^{-1}\cdot p=\kappa(g,h)$) for some $q:\Lambda\to G$ and commuting $g,h\in G$.
+    \uses{lem:peps_torus_parallel_section,def:peps_bond_closure,def:peps_bond_gauge}
+    For every $w,\ell>0$, $(a,b^{-1})$ is flat for $p=(a,b)$ if and only if $p=q\cdot\kappa(g,h)$ (equivalently $q^{-1}\cdot p=\kappa(g,h)$) for some $q:\Lambda\to G$ and commuting $g,h\in G$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_bond_flat_transport,thm:peps_torus_flat_connection_gauge,thm:peps_bond_tree_closure,thm:peps_bond_closure_flat,thm:peps_bond_flat_gauge,def:peps_bond_gauge}
-    If $p$ is flat, Lemmas~\ref{thm:peps_torus_flat_connection_gauge} and~\ref{thm:peps_bond_tree_closure} give $q\cdot p=\kappa(g,h)$ with $g=B_{0,\ell}^{-1}$ and $h=A_w$ commuting; the converse follows from Lemmas~\ref{thm:peps_bond_closure_flat} and~\ref{thm:peps_bond_flat_gauge}.
+    \uses{thm:peps_torus_flat_connection_gauge,thm:peps_bond_tree_closure,thm:peps_bond_closure_flat,thm:peps_bond_flat_gauge,def:peps_bond_gauge}
+    If $(a,b^{-1})$ is flat, Lemmas~\ref{thm:peps_torus_flat_connection_gauge} and~\ref{thm:peps_bond_tree_closure} give $q\cdot p=\kappa(g,h)$ with $g=B_{0,\ell}^{-1}$ and $h=A_w$ commuting; the converse follows from Lemmas~\ref{thm:peps_bond_closure_flat} and~\ref{thm:peps_bond_flat_gauge}.
 \end{proof}
 
 \begin{lemma}[Gauge invariance of a finite orbit sum]%
@@ -298,7 +292,7 @@
     \label{thm:peps_labelled_flat_classification}
     \lean{TNLean.PEPS.exists_torusLabelledBondGauge_eq_closure}
     \leanok
-    \uses{def:peps_labelled_pair,def:peps_bond_flat,def:peps_labelled_closure}
+    \uses{def:peps_labelled_pair,lem:peps_torus_parallel_section,def:peps_labelled_closure}
     For $w,\ell>0$, every flat $p:E\to G$ admits $q:\Lambda\to G$ and commuting $g,h\in G$ such that $q_{t(e)}p_eq_{s(e)}^{-1}=\kappa_e(g,h)$ for every $e\in E$.
 \end{lemma}
 \begin{proof}\leanok

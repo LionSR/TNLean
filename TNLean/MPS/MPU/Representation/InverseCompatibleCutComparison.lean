@@ -126,7 +126,7 @@ of arXiv:1703.09188, `Y1Y1X1X1` (lines 487–494). -/
 noncomputable def inverseCompatibleComparisonK
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
     Matrix (Fin r[U]) (Fin ℓ[U]) ℂ :=
-  ((sourceX₁ U ρ hρ)ᴴ * sourceWeight (d := d) ρ) * inverseCompatibleX₁ U T
+  ((sourceX₁ U ρ hρ)ᴴ * sourceWeight (α := Fin d) ρ) * inverseCompatibleX₁ U T
 
 /-- The inverse comparison $J=L\tilde X$, using the actual left inverse
 $L=Z_2^\dagger A^\dagger$, without identifying $J$ with $K^\dagger$.
@@ -158,7 +158,7 @@ theorem inverseCompatibleComparison
   let Y := inverseCompatibleY₁ U T
   let Xt := sourceX₁ U ρ hρ
   let Yt := sourceY₁ U ρ hρ
-  let Lt := (sourceX₁ U ρ hρ)ᴴ * sourceWeight (d := d) ρ
+  let Lt := (sourceX₁ U ρ hρ)ᴴ * sourceWeight (α := Fin d) ρ
   let L := (sourceZ₂ U)ᴴ * (inverseCompatibleLeftGauge (d := d) T)ᴴ
   let R := (inverseCompatibleRightGauge (d := d) T)ᴴ * sourceX₂ U
   have hfac : X * Y = Xt * Yt :=
@@ -299,7 +299,8 @@ unitary gauge. Source: CPSV17 `ThmFund1` (lines 563–571), combined with the
 FBC25 cut comparison (lines 5432–5443). No phase relation is assumed. -/
 theorem inverseCompatible_sourceRanks_eq_physical : ℓ[U] = d ∧ r[U] = d := by
   have hr := rightRank_eq_leftRank_of_physicalAdjointTensor_eq_unitary_gauge U T hT
-  have hprod : r[U] * ℓ[U] = d * d := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+  have hprod := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+  simp only [Fintype.card_fin] at hprod
   rw [hr] at hprod
   have hl : ℓ[U] = d := Nat.mul_self_inj.mp hprod
   exact ⟨hl, hr.trans hl⟩

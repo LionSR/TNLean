@@ -169,10 +169,10 @@ This is the inverse identity used in arXiv:1606.00608, Appendix C.2, lines
 1666--1676, and in the complete zipper fusion data of arXiv:1511.08090,
 lines 269--277. -/
 def IsMPOBlockLeftInverse
-    {p : ℕ} (M : (k : Fin r) → MPOTensor p (dim k))
-    (C : Matrix (BlockEntryIndex dim) (Fin p × Fin p) ℂ) : Prop :=
+    (M : (k : Fin r) → MPTensor (α × α) (Fin (dim k)))
+    (C : Matrix (BlockEntryIndex dim) (α × α) ℂ) : Prop :=
   ∀ (k j : Fin r) (x y : Fin (dim k)) (x' y' : Fin (dim j)),
-    (∑ i : Fin p, ∑ l : Fin p, C ⟨k, x, y⟩ (i, l) * M j (i, l) x' y') =
+    (∑ i : α, ∑ l : α, C ⟨k, x, y⟩ (i, l) * M j (i, l) x' y') =
       if h : k = j then
         if _ : h ▸ x = x' then if _ : h ▸ y = y' then 1 else 0 else 0
       else 0
@@ -184,9 +184,9 @@ data.
 Source: arXiv:1511.08090, simultaneous inverse at lines 269--277, after the
 common blocking at lines 427--431. -/
 theorem WordTupleSpanTop.exists_mpo_block_left_inverse
-    {p : ℕ} {M : (k : Fin r) → MPOTensor p (dim k)}
+    {M : (k : Fin r) → MPTensor (α × α) (Fin (dim k))}
     (hSpan : WordTupleSpanTop M 1) :
-    ∃ C : Matrix (BlockEntryIndex dim) (Fin p × Fin p) ℂ,
+    ∃ C : Matrix (BlockEntryIndex dim) (α × α) ℂ,
       IsMPOBlockLeftInverse M C := by
   obtain ⟨C, hC⟩ := hSpan.exists_one_letter_simultaneous_left_inverse
   refine ⟨C, fun k j x y x' y' ↦ ?_⟩

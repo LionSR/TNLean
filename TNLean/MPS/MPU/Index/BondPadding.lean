@@ -17,7 +17,7 @@ open Matrix
 
 namespace MPOTensor
 
-variable {d D D' : ℕ}
+variable {α : Type*} {D D' : ℕ}
 
 /-- The inclusion of the first `D` coordinates of `ℂ^{D'}`, as a `D' × D` matrix. -/
 def bondInclusion (D D' : ℕ) (_h : D ≤ D') : Matrix (Fin D') (Fin D) ℂ :=
@@ -47,16 +47,17 @@ theorem bondInclusion_self (h : D ≤ D) : bondInclusion D D h = 1 := by
 
 /-- The tensor `U` with unused bond directions adjoined up to bond dimension `D'`: every letter
 is the upper-left block, zero elsewhere. -/
-noncomputable def padBond (U : MPOTensor d D) (D' : ℕ) (h : D ≤ D') : MPOTensor d D' :=
+noncomputable def padBond (U : MPTensor (α × α) (Fin D)) (D' : ℕ) (h : D ≤ D') :
+    MPTensor (α × α) (Fin D') :=
   fun ij => bondInclusion D D' h * U ij * (bondInclusion D D' h)ᴴ
 
 /-- Adjoining no bond direction is the identity. -/
-@[simp] theorem padBond_self (U : MPOTensor d D) (h : D ≤ D) : padBond U D h = U := by
+@[simp] theorem padBond_self (U : MPTensor (α × α) (Fin D)) (h : D ≤ D) : padBond U D h = U := by
   funext i j
   simp [padBond, bondInclusion_self]
 
 /-- Word evaluation of the enlarged tensor on nonempty words is the enlarged word evaluation. -/
-theorem evalWord_padBond (U : MPOTensor d D) (h : D ≤ D') (is js : List (Fin d))
+theorem evalWord_padBond (U : MPTensor (α × α) (Fin D)) (h : D ≤ D') (is js : List α)
     (hne : is ≠ []) :
     evalWord (padBond U D' h) is js =
       bondInclusion D D' h * evalWord U is js * (bondInclusion D D' h)ᴴ :=
@@ -67,7 +68,7 @@ theorem evalWord_padBond (U : MPOTensor d D) (h : D ≤ D') (is js : List (Fin d
 Source: CPSV17, arXiv:1703.09188, Definitions IV.3 and IV.4 (lines 706--724), whose comparison of
 tensors of different bond dimensions relies on this; the chapter's Remark on unused bond
 directions. -/
-theorem mpo_padBond (U : MPOTensor d D) (h : D ≤ D') (N : ℕ) [NeZero N] :
+theorem mpo_padBond (U : MPTensor (α × α) (Fin D)) (h : D ≤ D') (N : ℕ) [NeZero N] :
     mpo (padBond U D' h) N = mpo U N := by
   ext σ τ
   simp only [mpo_apply, mpoMatrixEntry]
@@ -80,7 +81,8 @@ theorem mpo_padBond (U : MPOTensor d D) (h : D ≤ D') (N : ℕ) [NeZero N] :
     ← Matrix.mul_assoc, bondInclusion_conjTranspose_mul, Matrix.one_mul]
 
 /-- Adjoining unused bond directions preserves the MPU property. -/
-theorem IsMPU.padBond {U : MPOTensor d D} (hU : IsMPU U) (D' : ℕ) (h : D ≤ D') :
+theorem IsMPU.padBond [Fintype α] [DecidableEq α] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
+    (D' : ℕ) (h : D ≤ D') :
     IsMPU (padBond U D' h) := by
   intro N hN
   have : NeZero N := ⟨by omega⟩
@@ -88,8 +90,8 @@ theorem IsMPU.padBond {U : MPOTensor d D} (hU : IsMPU U) (D' : ℕ) (h : D ≤ D
   exact hU N hN
 
 /-- The index is unchanged by adjoining unused bond directions. -/
-theorem IsMPU.index_padBond [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U) (D' : ℕ)
-    (h : D ≤ D') :
+theorem IsMPU.index_padBond [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (D' : ℕ) (h : D ≤ D') :
     have : NeZero D' := ⟨by have := NeZero.pos D; omega⟩
     (hU.padBond D' h).index = hU.index := by
   have : NeZero D' := ⟨by have := NeZero.pos D; omega⟩

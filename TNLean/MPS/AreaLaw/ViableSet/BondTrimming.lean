@@ -8,6 +8,7 @@ import TNLean.MPS.AreaLaw.ViableSet.SuccessiveTrimming
 import TNLean.MPS.AreaLaw.ViableSet.CollectiveTrimming
 import TNLean.MPS.AreaLaw.ViableSet.LeftColumns
 import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Channel.Schmidt.Trimming
 import QICLean.Analysis.Projection.PhaseError
 
 /-!
@@ -186,37 +187,6 @@ theorem rank_cutMatrix_rightApply_blockSplit_column_le (hi : i ≤ L) {j : ℕ}
       ((Entropy.schmidtRank_cutEnvVector_rightApply_le (blockCut L i j) Wᴴ
         (blockSplit L q i v)).trans (rank_cutEnvVector_blockSplit hj v).le)
 
-private theorem norm_rightApply_of_isometry {α γ : Type*} [Fintype α] [Fintype γ] [DecidableEq β]
-    (W : Matrix γ β ℂ) (hW : Wᴴ * W = 1) (u : EuclideanSpace ℂ (α × β)) :
-    ‖rightApply W u‖ = ‖u‖ := by
-  classical
-  let J := (1 : Matrix α α ℂ) ⊗ₖ W
-  have hJ : Jᴴ * J = 1 := by
-    simp only [J, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
-      ← Matrix.mul_kronecker_mul, Matrix.one_mul, hW, Matrix.one_kronecker_one]
-  have h : rightApply W u = WithLp.toLp 2 (J *ᵥ WithLp.ofLp u) := by
-    ext ⟨x, a⟩
-    exact (congrFun (congrFun
-      (schmidtCoeffMatrix_one_kronecker_mulVec W (WithLp.ofLp u)) x) a).symm
-  rw [h]
-  exact norm_toLp_mulVec_of_isometry J hJ u
-
-private theorem norm_rightApply_conjTranspose_le_of_isometry {α γ : Type*}
-    [Fintype α] [Fintype γ] [DecidableEq β] (W : Matrix γ β ℂ) (hW : Wᴴ * W = 1)
-    (v : EuclideanSpace ℂ (α × γ)) : ‖rightApply Wᴴ v‖ ≤ ‖v‖ := by
-  have heq := Matrix.inner_rightApply_left W (rightApply Wᴴ v) v
-  have hsq : ‖rightApply Wᴴ v‖ ^ 2 =
-      (⟪rightApply W (rightApply Wᴴ v), v⟫_ℂ).re := by
-    rw [heq]
-    exact (inner_self_eq_norm_sq (𝕜 := ℂ) _).symm
-  have hcs := norm_inner_le_norm (𝕜 := ℂ) (rightApply W (rightApply Wᴴ v)) v
-  rw [norm_rightApply_of_isometry W hW] at hcs
-  have hre := Complex.re_le_norm ⟪rightApply W (rightApply Wᴴ v), v⟫_ℂ
-  rcases (norm_nonneg (rightApply Wᴴ v)).eq_or_lt with hzero | hpos
-  · rw [← hzero]
-    exact norm_nonneg v
-  · nlinarith
-
 /-- The right extension of independently trimmed columns is supported on the trimmed family.
 Source: LVV13, `algo53.tex`, Claim `c:trim`, lines 549–559. -/
 theorem leftColumnwiseSchmidtTrim_mem_leftSupportSubmodule (hi : i ≤ L) (m : ℕ)
@@ -302,9 +272,9 @@ theorem bondTrimSet_witness_with_reserve [DecidableEq β] (hi : i ≤ L)
   let φ := P.symm (rightApply W u)
   let w := P.symm (rightApply W (leftColumnwiseSchmidtTrim hi m u))
   have hφ : ‖φ‖ = 1 := by
-    rw [P.symm.norm_map, norm_rightApply_of_isometry W hW, hu]
+    rw [P.symm.norm_map, norm_rightApply_eq_of_isometry W hW, hu]
   have hw : ‖w‖ ≤ 1 := by
-    rw [P.symm.norm_map, norm_rightApply_of_isometry W hW]
+    rw [P.symm.norm_map, norm_rightApply_eq_of_isometry W hW]
     exact (norm_leftColumnwiseSchmidtTrim_le hi m u).trans_eq hu
   have hφv : 1 - 2 * (1 / 12 + 1 / 48) ≤ ‖⟪φ, v⟫_ℂ‖ :=
     one_sub_two_mul_add_le_norm_inner hφ hv hΓ

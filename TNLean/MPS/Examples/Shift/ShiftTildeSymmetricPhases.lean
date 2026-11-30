@@ -48,8 +48,8 @@ variable {d D : ℕ}
 
 /-- Right multiplication on the input leg is left multiplication of the physical transpose. -/
 private theorem braRightMul_eq (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ) :
-    M.braRightMul P =
-      physicalTransposeTensor ((physicalTransposeTensor M).ketLeftMul Pᵀ) := by
+    braRightMul M P =
+      physicalTransposeTensor (ketLeftMul (physicalTransposeTensor M) Pᵀ) := by
   funext ⟨i, j⟩
   ext β α
   simp [braRightMul, ketLeftMul, physicalTransposeTensor, physicalAdjointTensor, mapStar,
@@ -60,7 +60,7 @@ private theorem braRightMul_eq (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) �
 
 Source context: arXiv:1703.09188, lines 2138--2151 (the path `𝕊(x) 𝒰 𝕊(x)^T`). -/
 theorem mpo_braRightMul (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ) (N : ℕ) :
-    mpo (M.braRightMul P) N = mpo M N * (Matrix.piKronecker fun _ : Fin N ↦ P) := by
+    mpo (braRightMul M P) N = mpo M N * (Matrix.piKronecker fun _ : Fin N ↦ P) := by
   rw [braRightMul_eq, mpo_physicalTransposeTensor, mpo_ketLeftMul,
     mpo_physicalTransposeTensor, Matrix.transpose_mul, Matrix.transpose_transpose]
   congr 1
@@ -68,23 +68,23 @@ theorem mpo_braRightMul (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ) (N 
 /-- Physical conjugation multiplies the output leg by `U` and the input leg by `U†`. -/
 private theorem conjugatePhysical_eq_ketLeftMul_braRightMul (K : MPOTensor d D)
     (U : Matrix (Fin d) (Fin d) ℂ) :
-    conjugatePhysical K U = (K.ketLeftMul U).braRightMul Uᴴ := by
+    conjugatePhysical K U = braRightMul (ketLeftMul K U) Uᴴ := by
   funext ⟨i, j⟩
   ext β α
   simp only [conjugatePhysical, physicalSlice, ketLeftMul, braRightMul, Matrix.mul_apply,
     Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Finset.sum_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
-private theorem ketLeftMul_one (M : MPOTensor d D) : M.ketLeftMul 1 = M := by
+private theorem ketLeftMul_one (M : MPOTensor d D) : ketLeftMul M 1 = M := by
   funext i j
   simp [ketLeftMul, Matrix.one_apply]
 
-private theorem braRightMul_one (M : MPOTensor d D) : M.braRightMul 1 = M := by
+private theorem braRightMul_one (M : MPOTensor d D) : braRightMul M 1 = M := by
   funext i j
   simp [braRightMul, Matrix.one_apply]
 
 private theorem continuous_ketLeftMul_braRightMul (M : MPOTensor d D) :
-    Continuous fun P : Matrix (Fin d) (Fin d) ℂ => (M.ketLeftMul P).braRightMul P := by
+    Continuous fun P : Matrix (Fin d) (Fin d) ℂ => braRightMul (ketLeftMul M P) P := by
   unfold ketLeftMul braRightMul
   fun_prop
 
@@ -214,7 +214,7 @@ private theorem shiftExampleU₂_swapTranspose_fixed (d N : ℕ) [NeZero N] :
 
 /-- Bond conjugation along the swap path joins the relabelled `U₂` to `U₃` without changing any
 periodic operator, so it stays in every set of tensors defined by their periodic operators. -/
-private theorem joinedIn_bond_step (d : ℕ) {S : FiniteChainOperatorSymmetry (d * d)}
+private theorem joinedIn_bond_step (d : ℕ) {S : FiniteChainOperatorSymmetry (Fin (d * d))}
     (hY : IsMPU (reindexPhysical (siteSwap d) (shiftExampleU₂ d)) ∧
       IsInvariantUnderSymmetry S (reindexPhysical (siteSwap d) (shiftExampleU₂ d))) :
     JoinedIn {W : MPOTensor (d * d) (d * d) | IsMPU W ∧ IsInvariantUnderSymmetry S W}
@@ -248,9 +248,9 @@ Source: arXiv:1703.09188, proof of Proposition `prop:U2-U3-trivial-tr-transpose`
 lines 2140--2151, read through Lemma `lemma:sym-trafo-swap`, lines 2065--2085. -/
 theorem shiftExampleU₂_strictlyEquivalentUnderSymmetry_shiftSwapDagger (d : ℕ) [NeZero d] :
     StrictlyEquivalentUnderSymmetry (shiftSwapDaggerSymmetry d) (shiftExampleU₂ d)
-      (shiftExampleU₃ d) rfl := by
-  refine StrictlyEquivalentUnderSymmetry.of_fixedBond rfl (shiftExampleU₂_isMPUCanonicalForm d)
-    (shiftExampleU₃_isMPUCanonicalForm d) ?_
+      (shiftExampleU₃ d) (Equiv.refl _) := by
+  refine StrictlyEquivalentUnderSymmetry.of_fixedBond (Equiv.refl _)
+    (shiftExampleU₂_isMPUCanonicalForm d) (shiftExampleU₃_isMPUCanonicalForm d) ?_
   have hQ₂ := shiftExampleU₂_isMPU d
   have hinv : ∀ x : ℝ, IsInvariantUnderSymmetry (shiftSwapDaggerSymmetry d)
       (conjugatePhysical (shiftExampleU₂ d) (swapPathFin d x)) := fun x N hN ↦ by
@@ -267,7 +267,7 @@ theorem shiftExampleU₂_strictlyEquivalentUnderSymmetry_shiftSwapDagger (d : �
       ((continuous_conjugatePhysical _).comp (continuous_swapPathFin d)).continuousOn
       ?_ rfl ?_
     · simp only [swapPathFin, Matrix.swapPath_zero, reindex_apply, submatrix_one_equiv,
-        conjugatePhysical_one, finCongr_refl, Equiv.refl_symm]
+        conjugatePhysical_one, Equiv.refl_symm]
       rfl
     · rintro _ ⟨x, -, rfl⟩
       exact ⟨hQ₂.conjugatePhysical _ (swapPathFin_mem_unitaryGroup d x), hinv x⟩
@@ -287,11 +287,11 @@ lines 2140--2154 ("a similar construction with `𝕊(x)^† → 𝕊(x)^T`"), re
 `lemma:sym-trafo-swap`, lines 2065--2085. -/
 theorem shiftExampleU₂_strictlyEquivalentUnderSymmetry_shiftSwapTranspose (d : ℕ) [NeZero d] :
     StrictlyEquivalentUnderSymmetry (shiftSwapTransposeSymmetry d) (shiftExampleU₂ d)
-      (shiftExampleU₃ d) rfl := by
-  refine StrictlyEquivalentUnderSymmetry.of_fixedBond rfl (shiftExampleU₂_isMPUCanonicalForm d)
-    (shiftExampleU₃_isMPUCanonicalForm d) ?_
+      (shiftExampleU₃ d) (Equiv.refl _) := by
+  refine StrictlyEquivalentUnderSymmetry.of_fixedBond (Equiv.refl _)
+    (shiftExampleU₂_isMPUCanonicalForm d) (shiftExampleU₃_isMPUCanonicalForm d) ?_
   set W : ℝ → MPOTensor (d * d) (d * d) := fun x =>
-    ((shiftExampleU₂ d).ketLeftMul (swapPathFin d x)).braRightMul (swapPathFin d x) with hW
+    braRightMul (ketLeftMul (shiftExampleU₂ d) (swapPathFin d x)) (swapPathFin d x) with hW
   have hmpo : ∀ (x : ℝ) (N : ℕ), mpo (W x) N =
       (Matrix.piKronecker fun _ : Fin N ↦ (swapPathFin d x)) * mpo (shiftExampleU₂ d) N *
         (Matrix.piKronecker fun _ : Fin N ↦ (swapPathFin d x)) := fun x N ↦ by
@@ -321,7 +321,7 @@ theorem shiftExampleU₂_strictlyEquivalentUnderSymmetry_shiftSwapTranspose (d :
       ((continuous_ketLeftMul_braRightMul _).comp (continuous_swapPathFin d)).continuousOn
       ?_ rfl ?_
     · simp only [hW, swapPathFin, Matrix.swapPath_zero, reindex_apply, submatrix_one_equiv,
-        ketLeftMul_one, braRightMul_one, finCongr_refl, Equiv.refl_symm]
+        ketLeftMul_one, braRightMul_one, Equiv.refl_symm]
       rfl
     · rintro _ ⟨x, -, rfl⟩
       exact hmem x
@@ -337,8 +337,8 @@ length.
 
 Source: arXiv:1703.09188, Proposition `prop:U2-U3-trivial-tr-transpose`, lines 2136--2155. -/
 theorem shiftExampleTildeU₂_strictlyEquivalentUnderSymmetry_dagger (d : ℕ) [NeZero d] :
-    StrictlyEquivalentUnderSymmetry (daggerSymmetry (d * d)) (shiftExampleTildeU₂ d)
-      (shiftExampleTildeU₃ d) rfl :=
+    StrictlyEquivalentUnderSymmetry (daggerSymmetry (Fin (d * d))) (shiftExampleTildeU₂ d)
+      (shiftExampleTildeU₃ d) (Equiv.refl _) :=
   (strictlyEquivalentUnderSymmetry_shiftSwapDagger_iff _ _).mp
     (shiftExampleU₂_strictlyEquivalentUnderSymmetry_shiftSwapDagger d)
 
@@ -349,8 +349,8 @@ length.
 
 Source: arXiv:1703.09188, Proposition `prop:U2-U3-trivial-tr-transpose`, lines 2136--2155. -/
 theorem shiftExampleTildeU₂_strictlyEquivalentUnderSymmetry_transpose (d : ℕ) [NeZero d] :
-    StrictlyEquivalentUnderSymmetry (transposeSymmetry (d * d)) (shiftExampleTildeU₂ d)
-      (shiftExampleTildeU₃ d) rfl :=
+    StrictlyEquivalentUnderSymmetry (transposeSymmetry (Fin (d * d))) (shiftExampleTildeU₂ d)
+      (shiftExampleTildeU₃ d) (Equiv.refl _) :=
   (strictlyEquivalentUnderSymmetry_shiftSwapTranspose_iff _ _).mp
     (shiftExampleU₂_strictlyEquivalentUnderSymmetry_shiftSwapTranspose d)
 

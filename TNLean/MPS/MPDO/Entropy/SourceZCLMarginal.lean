@@ -47,7 +47,7 @@ theorem reducedBlockState_apply_eq_trace_evalWord_mul_physTraceTransfer_pow
     M.reducedBlockState N L hL u v =
       (mpo M N).trace⁻¹ *
         Matrix.trace
-          (M.evalWord (List.ofFn u) (List.ofFn v) * physTraceTransfer M ^ (N - L)) := by
+          (evalWord M (List.ofFn u) (List.ofFn v) * physTraceTransfer M ^ (N - L)) := by
   rw [MPOTensor.reducedBlockState_eq_sum]
   simp only [normalizedMPO, Matrix.smul_apply, smul_eq_mul, mpo_apply, mpoMatrixEntry]
   rw [← Finset.mul_sum]
@@ -60,14 +60,14 @@ theorem reducedBlockState_apply_eq_trace_evalWord_mul_physTraceTransfer_pow
     exact (List.ofFn_congr (Nat.add_sub_of_le hL) (Fin.append a w)).symm
   simp_rw [hwords]
   have heval (w : Fin (N - L) → Fin d) :
-      M.evalWord (List.ofFn u ++ List.ofFn w) (List.ofFn v ++ List.ofFn w) =
-        M.evalWord (List.ofFn u) (List.ofFn v) *
-          M.evalWord (List.ofFn w) (List.ofFn w) := by
-    exact M.evalWord_append _ _ _ _ (by simp)
+      evalWord M (List.ofFn u ++ List.ofFn w) (List.ofFn v ++ List.ofFn w) =
+        evalWord M (List.ofFn u) (List.ofFn v) *
+          evalWord M (List.ofFn w) (List.ofFn w) := by
+    exact evalWord_append M _ _ _ _ (by simp)
   simp_rw [heval]
   rw [← Matrix.trace_sum]
   congr 1
-  rw [← Finset.mul_sum, M.sum_evalWord_diag_eq_physTraceTransfer_pow]
+  rw [← Finset.mul_sum, sum_evalWord_diag_eq_physTraceTransfer_pow M]
 
 /-- Under source zero correlation length, tracing two sites from length
 `N + 2` gives the same normalized `N`-site marginal as tracing one site from
@@ -90,9 +90,9 @@ theorem reducedBlockState_succ_succ_eq_succ_of_isSourceZCL
     rw [pow_two, hsq]
   have hnum :
       Matrix.trace
-          (M.evalWord (List.ofFn u) (List.ofFn v) * physTraceTransfer M ^ 2) =
+          (evalWord M (List.ofFn u) (List.ofFn v) * physTraceTransfer M ^ 2) =
         (lam : ℂ) *
-          Matrix.trace (M.evalWord (List.ofFn u) (List.ofFn v) * physTraceTransfer M) := by
+          Matrix.trace (evalWord M (List.ofFn u) (List.ofFn v) * physTraceTransfer M) := by
     rw [hsq', Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
   have hsplit : physTraceTransfer M ^ (N + 2) =
       physTraceTransfer M ^ N * physTraceTransfer M ^ 2 := by

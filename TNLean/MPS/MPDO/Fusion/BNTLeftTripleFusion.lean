@@ -52,12 +52,13 @@ caller's goal on the nose.
 
 Source: bookkeeping lemma for the second fusion stage of arXiv:1606.00608, Theorem IV.13(iii),
 lines 986--993. -/
-private theorem kronecker_sum_mulTensor {p a bd1 bd2 : ℕ} (X : Matrix (Fin a) (Fin a) ℂ)
-    (Y : MPOTensor p bd1) (Z : MPOTensor p bd2) (i k : Fin p)
+private theorem kronecker_sum_mulTensor {ι : Type*} [Fintype ι] {a bd1 bd2 : ℕ}
+    (X : Matrix (Fin a) (Fin a) ℂ)
+    (Y : MPTensor (ι × ι) (Fin bd1)) (Z : MPTensor (ι × ι) (Fin bd2)) (i k : ι)
     (E : Fin a × Fin (bd1 * bd2) ≃ (Fin a × Fin bd1) × Fin bd2)
     (hE : E = (Equiv.prodCongr (Equiv.refl (Fin a)) finProdFinEquiv.symm).trans
         (Equiv.prodAssoc (Fin a) (Fin bd1) (Fin bd2)).symm) :
-    (∑ j : Fin p, (X ⊗ₖ Y (i, j)) ⊗ₖ Z (j, k)) =
+    (∑ j : ι, (X ⊗ₖ Y (i, j)) ⊗ₖ Z (j, k)) =
       (X ⊗ₖ mulTensor Y Z (i, k)).submatrix E.symm E.symm := by
   subst hE
   rw [mulTensor_apply]
@@ -72,8 +73,9 @@ private theorem kronecker_sum_mulTensor {p a bd1 bd2 : ℕ} (X : Matrix (Fin a) 
 
 namespace BNTFusionIsometryFamily
 
-variable {Λ : Type*} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-variable (Fam : BNTFusionIsometryFamily Λ p)
+variable {Λ : Type*} [Fintype Λ] [DecidableEq Λ]
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+variable (Fam : BNTFusionIsometryFamily Λ ι)
 
 /-- The reindexing equivalence identifying the bond space of the fusion isometry of `α, β`
 tensored with a spectator label `γ` with the flattened sigma type of `leftFusionIsometry`'s first
@@ -140,11 +142,11 @@ private theorem fuseFirstTwoStep_isometry (α β γ : Λ) :
       (by simp [Matrix.IsIsometry]))
     (Fam.pairBondEquiv α β γ) finProdFinEquiv
 
-private theorem fuseFirstTwoStep_apply (α β γ : Λ) (i k : Fin p) :
+private theorem fuseFirstTwoStep_apply (α β γ : Λ) (i k : ι) :
     Fam.fuseFirstTwoStep α β γ *
         (mulTensor (mulTensor (Fam.tensor α) (Fam.tensor β)) (Fam.tensor γ)) (i, k) *
         (Fam.fuseFirstTwoStep α β γ)ᴴ =
-      (∑ j : Fin p,
+      (∑ j : ι,
           (Matrix.blockDiagonal' fun δ => Fam.chi.matrix α β δ ⊗ₖ Fam.tensor δ (i, j)) ⊗ₖ
             Fam.tensor γ (j, k)).submatrix (Fam.pairBondEquiv α β γ).symm
         (Fam.pairBondEquiv α β γ).symm := by
@@ -184,9 +186,9 @@ letter `mulTensor (tensor δ) (tensor γ) (i, k)`, with `chi.matrix α β δ` ca
 spectator factor.
 
 Source: arXiv:1606.00608, Theorem IV.13(iii), lines 986--993. -/
-private theorem blockPiece_apply (α β γ δ : Λ) (i k : Fin p) :
+private theorem blockPiece_apply (α β γ δ : Λ) (i k : ι) :
     Fam.blockPiece α β γ δ *
-        (∑ j : Fin p, (Fam.chi.matrix α β δ ⊗ₖ Fam.tensor δ (i, j)) ⊗ₖ
+        (∑ j : ι, (Fam.chi.matrix α β δ ⊗ₖ Fam.tensor δ (i, j)) ⊗ₖ
             Fam.tensor γ (j, k)) *
         (Fam.blockPiece α β γ δ)ᴴ =
       Fam.chi.matrix α β δ ⊗ₖ
@@ -230,13 +232,13 @@ private theorem tripleFlatten_blockDiagonal' (α β γ : Λ)
 `δ` is the corresponding sum carried entirely inside the block.
 
 Source: bookkeeping lemma for arXiv:1606.00608, Theorem IV.13(iii), lines 986--993. -/
-private theorem pairBond_sum_blockDiagonal (α β γ : Λ) (i k : Fin p) :
-    (∑ j : Fin p,
+private theorem pairBond_sum_blockDiagonal (α β γ : Λ) (i k : ι) :
+    (∑ j : ι,
         (Matrix.blockDiagonal' fun δ => Fam.chi.matrix α β δ ⊗ₖ Fam.tensor δ (i, j)) ⊗ₖ
           Fam.tensor γ (j, k)).submatrix (Fam.pairBondEquiv α β γ).symm
         (Fam.pairBondEquiv α β γ).symm =
       Matrix.blockDiagonal' fun δ =>
-        ∑ j : Fin p, (Fam.chi.matrix α β δ ⊗ₖ Fam.tensor δ (i, j)) ⊗ₖ
+        ∑ j : ι, (Fam.chi.matrix α β δ ⊗ₖ Fam.tensor δ (i, j)) ⊗ₖ
           Fam.tensor γ (j, k) := by
   ext ⟨δ, m1, m2, b⟩ ⟨δ', m1', m2', b'⟩
   simp only [Matrix.submatrix_apply, pairBondEquiv, Equiv.sigmaProdDistrib_symm_apply,
@@ -316,7 +318,7 @@ of `mulTensor`.
 
 Source: arXiv:1606.00608, Theorem IV.13(iii), lines 986--993, and the associativity remark, lines
 995--999, of `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
-theorem leftFusion_apply (α β γ : Λ) (i k : Fin p) :
+theorem leftFusion_apply (α β γ : Λ) (i k : ι) :
     Fam.leftFusionIsometry α β γ *
         (mulTensor (mulTensor (Fam.tensor α) (Fam.tensor β)) (Fam.tensor γ)) (i, k) *
         (Fam.leftFusionIsometry α β γ)ᴴ =

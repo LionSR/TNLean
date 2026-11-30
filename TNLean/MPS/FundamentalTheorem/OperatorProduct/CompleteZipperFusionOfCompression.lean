@@ -58,13 +58,14 @@ open Matrix
 
 namespace MPOTensor.CompleteZipperFusionFamily
 
-universe u
+universe u v
 
-variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
+variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
+  {α : Type v} [Fintype α] [DecidableEq α]
 
 section Compression
 
-variable {D : Λ → ℕ} (T : ∀ a, MPOTensor p (D a)) (N : Λ → Λ → Λ → ℕ)
+variable {D : Λ → ℕ} (T : ∀ a, MPTensor (α × α) (Fin (D a))) (N : Λ → Λ → Λ → ℕ)
 
 /-- The multi-block compression of the product `O_a O_b` whose target slots are the pairs
 `(c, μ)` with `μ < N_{ab}^c`, the slot `(c, μ)` carrying the block `O_c`. -/
@@ -91,6 +92,7 @@ noncomputable def compressionAnalysis {a b : Λ} (P : PairCompression T N a b) :
     Matrix ((c : Λ) × (Fin (N a b c) × Fin (D c))) (Fin (D a) × Fin (D b)) ℂ :=
   fun y x => P.left (pairSlot y.1 y.2.1) y.2.2 (finProdFinEquiv x)
 
+omit [DecidableEq α] in
 theorem compressionAnalysis_mul_compressionSynthesis {a b : Λ} (P : PairCompression T N a b) :
     compressionAnalysis P * compressionSynthesis P = 1 := by
   funext ⟨c, μ, y⟩ ⟨c', μ', y'⟩
@@ -134,21 +136,22 @@ private theorem mul_blockDiagonal_one_kronecker_mul_apply {m : Type*}
     (fun h => absurd (Finset.mem_univ μ) h)]
   simp
 
-omit [Fintype Λ] [DecidableEq Λ] in
+omit [Fintype Λ] [DecidableEq Λ] [DecidableEq α] in
 /-- The pair letter of the product is the corresponding letter of the product tensor, read on
 the product bond space. -/
-private theorem pairLetter_apply (a b : Λ) (i k : Fin p) (x x' : Fin (D a) × Fin (D b)) :
-    (∑ j : Fin p, T a (i, j) ⊗ₖ T b (j, k)) x x' =
+private theorem pairLetter_apply (a b : Λ) (i k : α) (x x' : Fin (D a) × Fin (D b)) :
+    (∑ j : α, T a (i, j) ⊗ₖ T b (j, k)) x x' =
       mulTensor (T a) (T b) (i, k) (finProdFinEquiv x) (finProdFinEquiv x') := by
   simp [mulTensor_apply, Matrix.submatrix_apply]
 
+omit [DecidableEq α] in
 /-- **Reconstruction from a split compression.** If the remainder vanishes, every letter of
 the product is the sum of its compressed blocks, equation `inversegaugeone`.
 
 Source: arXiv:1511.08090, `AnyonsPEPS.tex`, lines 181--191. -/
 theorem pairLetter_eq_compressionSynthesis_mul {a b : Λ} (P : PairCompression T N a b)
-    (hP : P.remainder = 0) (i k : Fin p) :
-    (∑ j : Fin p, T a (i, j) ⊗ₖ T b (j, k)) =
+    (hP : P.remainder = 0) (i k : α) :
+    (∑ j : α, T a (i, j) ⊗ₖ T b (j, k)) =
       compressionSynthesis P * Matrix.blockDiagonal' (fun c =>
         (1 : Matrix (Fin (N a b c)) (Fin (N a b c)) ℂ) ⊗ₖ T c (i, k)) *
         compressionAnalysis P := by
@@ -188,13 +191,13 @@ inequivalent up to a nonzero scalar (`ofCompressionBlocked`).  Documented in
 noncomputable def ofCompression (hD : ∀ a, 0 < D a)
     (hT : ∀ a, Kraus.IsInjective (T a))
     (P : ∀ a b, PairCompression T N a b) (hP : ∀ a b, (P a b).remainder = 0)
-    (K : Matrix ((c : Λ) × (Fin (D c) × Fin (D c))) (Fin p × Fin p) ℂ)
+    (K : Matrix ((c : Λ) × (Fin (D c) × Fin (D c))) (α × α) ℂ)
     (hK : ∀ (c d : Λ) (x y : Fin (D c)) (x' y' : Fin (D d)),
-      (∑ i : Fin p, ∑ k : Fin p, K ⟨c, x, y⟩ (i, k) * T d (i, k) x' y') =
+      (∑ i : α, ∑ k : α, K ⟨c, x, y⟩ (i, k) * T d (i, k) x' y') =
         if h : c = d then
           if _ : h ▸ x = x' then if _ : h ▸ y = y' then 1 else 0 else 0
         else 0) :
-    CompleteZipperFusionFamily Λ p where
+    CompleteZipperFusionFamily Λ α where
   bondDim := D
   bondDim_pos := hD
   tensor := T
@@ -220,7 +223,7 @@ compression of `O_a O_b`. -/
 theorem ofCompression_fusionTensor (hD : ∀ a, 0 < D a)
     (hT : ∀ a, Kraus.IsInjective (T a))
     (P : ∀ a b, PairCompression T N a b) (hP : ∀ a b, (P a b).remainder = 0)
-    (K : Matrix ((c : Λ) × (Fin (D c) × Fin (D c))) (Fin p × Fin p) ℂ) (hK)
+    (K : Matrix ((c : Λ) × (Fin (D c) × Fin (D c))) (α × α) ℂ) (hK)
     (a b c : Λ) (μ : Fin (N a b c)) (x : Fin (D a) × Fin (D b)) (z : Fin (D c)) :
     (ofCompression hD hT P hP K hK).fusionTensor a b c μ x z =
       (P a b).right (pairSlot c μ) (finProdFinEquiv x) z := rfl
@@ -230,11 +233,12 @@ the compression of `O_a O_b`. -/
 theorem ofCompression_fusionTensorLeftInverse (hD : ∀ a, 0 < D a)
     (hT : ∀ a, Kraus.IsInjective (T a))
     (P : ∀ a b, PairCompression T N a b) (hP : ∀ a b, (P a b).remainder = 0)
-    (K : Matrix ((c : Λ) × (Fin (D c) × Fin (D c))) (Fin p × Fin p) ℂ) (hK)
+    (K : Matrix ((c : Λ) × (Fin (D c) × Fin (D c))) (α × α) ℂ) (hK)
     (a b c : Λ) (μ : Fin (N a b c)) (z : Fin (D c)) (x : Fin (D a) × Fin (D b)) :
     (ofCompression hD hT P hP K hK).fusionTensorLeftInverse a b c μ z x =
       (P a b).left (pairSlot c μ) z (finProdFinEquiv x) := rfl
 
+omit [DecidableEq α] in
 /-- **Split compressions of the pairwise products in the star-closed case.** If the word traces
 of the product `O_a O_b` are the sums of the word traces of `N_{ab}^c` copies of each `O_c`, and
 the letters of the product tensor lie, with their conjugate transposes, in the algebra they
@@ -242,7 +246,7 @@ generate, then the product has a multi-block compression with vanishing remainde
 (`MPSTensor.exists_multiBlockCompression_remainder_eq_zero_of_star`). -/
 theorem exists_pairCompression_remainder_eq_zero_of_star (hD : ∀ a, 0 < D a)
     (hT : ∀ a, Kraus.IsInjective (T a)) (a b : Λ)
-    (htr : ∀ w : List (Fin p × Fin p), w ≠ [] →
+    (htr : ∀ w : List (α × α), w ≠ [] →
       Matrix.trace (Kraus.evalWord (mulTensor (T a) (T b)) w) =
         ∑ s : (c : Λ) × Fin (N a b c), Matrix.trace (Kraus.evalWord (T s.1) w))
     (hstar : ∀ i, (mulTensor (T a) (T b) i)ᴴ ∈
@@ -265,18 +269,18 @@ sufficient condition for a vanishing remainder in
 `ofCompression`. -/
 noncomputable def ofStar (hD : ∀ a, 0 < D a)
     (hT : ∀ a, Kraus.IsInjective (T a))
-    (htr : ∀ a b, ∀ w : List (Fin p × Fin p), w ≠ [] →
+    (htr : ∀ a b, ∀ w : List (α × α), w ≠ [] →
       Matrix.trace (Kraus.evalWord (mulTensor (T a) (T b)) w) =
         ∑ s : (c : Λ) × Fin (N a b c), Matrix.trace (Kraus.evalWord (T s.1) w))
     (hstar : ∀ a b, ∀ i, (mulTensor (T a) (T b) i)ᴴ ∈
       Algebra.adjoin ℂ (Set.range (mulTensor (T a) (T b))))
-    (K : Matrix ((c : Λ) × (Fin (D c) × Fin (D c))) (Fin p × Fin p) ℂ)
+    (K : Matrix ((c : Λ) × (Fin (D c) × Fin (D c))) (α × α) ℂ)
     (hK : ∀ (c d : Λ) (x y : Fin (D c)) (x' y' : Fin (D d)),
-      (∑ i : Fin p, ∑ k : Fin p, K ⟨c, x, y⟩ (i, k) * T d (i, k) x' y') =
+      (∑ i : α, ∑ k : α, K ⟨c, x, y⟩ (i, k) * T d (i, k) x' y') =
         if h : c = d then
           if _ : h ▸ x = x' then if _ : h ▸ y = y' then 1 else 0 else 0
         else 0) :
-    CompleteZipperFusionFamily Λ p :=
+    CompleteZipperFusionFamily Λ α :=
   ofCompression hD hT
     (fun a b => (exists_pairCompression_remainder_eq_zero_of_star hD hT a b
       (htr a b) (hstar a b)).choose)
@@ -287,7 +291,7 @@ noncomputable def ofStar (hD : ∀ a, 0 < D a)
 pairwise products. -/
 theorem exists_ofStar_fusionTensor_eq (hD : ∀ a, 0 < D a)
     (hT : ∀ a, Kraus.IsInjective (T a)) (htr) (hstar)
-    (K : Matrix ((c : Λ) × (Fin (D c) × Fin (D c))) (Fin p × Fin p) ℂ) (hK) (a b : Λ) :
+    (K : Matrix ((c : Λ) × (Fin (D c) × Fin (D c))) (α × α) ℂ) (hK) (a b : Λ) :
     ∃ P : PairCompression T N a b, P.remainder = 0 ∧
       ∀ (c : Λ) (μ : Fin (N a b c)) (x : Fin (D a) × Fin (D b)) (z : Fin (D c)),
         (ofStar hD hT htr hstar K hK).fusionTensor a b c μ x z =

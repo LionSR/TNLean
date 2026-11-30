@@ -143,7 +143,7 @@ theorem mulTensorAssocInvMatrix_eq_finCongr (D₁ D₂ D₃ : ℕ) :
 /-- The bond identification of `GroupFamily.castMat` is the permutation matrix of
 `finCongr`; for explicit bond dimensions it is the identity by
 `finCongr_toMatrix_eq_one`. -/
-theorem GroupFamily.castMat_eq_finCongr {G : Type*} [Group G] (F : GroupFamily G d)
+theorem GroupFamily.castMat_eq_finCongr {G : Type*} [Group G] {α : Type*} (F : GroupFamily G α)
     {a b : G} (e : a = b) :
     F.castMat e = (finCongr (congrArg F.bondDim e.symm)).toPEquiv.toMatrix := rfl
 
@@ -301,19 +301,19 @@ end MPSTensor
 
 namespace MPOTensor.GroupFamily
 
-variable {G : Type*} [Group G] {d : ℕ}
+variable {G : Type*} [Group G] {α : Type*} [Fintype α]
 
 /-! ### Bond-one families -/
 
 /-- The family of bond-one tensors `g ↦ T g`. -/
-abbrev ofBondOne (T : G → MPOTensor d 1) : GroupFamily G d where
+abbrev ofBondOne (T : G → MPTensor (α × α) (Fin 1)) : GroupFamily G α where
   bondDim _ := 1
   bondDim_pos _ := one_pos
   tensor := T
 
 /-- **Fusion tensors of a bond-one family**: all fusion tensors are the one-by-one identity
 when the stacked product of `T g` and `T h` is the tensor `T (g * h)`. -/
-def FusionData.ofBondOne (T : G → MPOTensor d 1)
+def FusionData.ofBondOne (T : G → MPTensor (α × α) (Fin 1))
     (hT : ∀ g h, mulTensor (T g) (T h) = T (g * h)) :
     (ofBondOne T).FusionData where
   V _ _ := (1 : Matrix (Fin 1) (Fin 1) ℂ)
@@ -324,14 +324,14 @@ end MPOTensor.GroupFamily
 
 namespace MPOTensor.GroupFamily
 
-variable {G : Type} [Group G] {d : ℕ}
+variable {G : Type} [Group G] {α : Type*} [Fintype α]
 
 /-! ### Trivial values of the anomaly three-cochain -/
 
 /-- If the two fusion trees of a triple coincide, the anomaly three-cochain is one there.
 
 Source: arXiv:2502.20257, display preceding `eq:3-cocycle`, `main.tex` lines 1506--1535. -/
-theorem FusionData.omega_eq_one_of_leftV_eq_rightV {F : GroupFamily G d} {fd : F.FusionData}
+theorem FusionData.omega_eq_one_of_leftV_eq_rightV {F : GroupFamily G α} {fd : F.FusionData}
     (hF : F.IsNormalRepresentation) {g h k : G} (hLR : fd.leftV g h k = fd.rightV g h k) :
     fd.omega g h k = 1 := by
   have h1 : fd.IsAssociator g h k 1 := by
@@ -344,7 +344,7 @@ theorem FusionData.omega_eq_one_of_leftV_eq_rightV {F : GroupFamily G d} {fd : F
 are the one-by-one identity.
 
 Source: arXiv:2502.20257, display preceding `eq:3-cocycle`, `main.tex` lines 1506--1535. -/
-theorem FusionData.omega_ofBondOne {T : G → MPOTensor d 1}
+theorem FusionData.omega_ofBondOne {T : G → MPTensor (α × α) (Fin 1)}
     {hT : ∀ g h, mulTensor (T g) (T h) = T (g * h)}
     (hF : (GroupFamily.ofBondOne T).IsNormalRepresentation) :
     (FusionData.ofBondOne T hT).omega = 1 := by

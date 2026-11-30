@@ -69,7 +69,7 @@ Pauli `Z`, and the vector is `|-⟩`. These are the values the trace formula giv
 * `clusterTensorRMP_isNormal`, `clusterBlockedRMP_isInjective`,
   `clusterBlockedRMP_isOnSiteSymmetric_Z2Z2`,
   `clusterBlockedRMP_twist_intertwine`, `clusterBlockedRMP_hasStringOrder`,
-  `clusterBlockedRMP_isZCL` : the transferred results
+  `clusterBlockedRMP_isTransferIdempotent` : the transferred results
 
 ## References
 - [arXiv:2011.12127](https://arxiv.org/abs/2011.12127) -- Cirac, Pérez-García,
@@ -85,7 +85,6 @@ open MPTensor
 
 open scoped Matrix BigOperators
 open Matrix Finset
-open Kraus (blockPhysDim blockPhysDim_eq_pow)
 
 noncomputable section
 
@@ -297,14 +296,10 @@ theorem clusterTensorRMP_isNormal : Kraus.IsNormal clusterTensorRMP :=
 
 /-! ### The two-site blocking -/
 
-private lemma blockPhysDim_two_two : blockPhysDim 2 2 = 4 := by
-  simp [blockPhysDim_eq_pow]
-
 /-- The length-`2` blocking of the review tensor, presented on `Fin 4` in the
 same little-endian order as `clusterBlocked`. -/
 def clusterBlockedRMP : MPSTensor 4 2 :=
-  fun i => Kraus.block clusterTensorRMP 2
-      (Kraus.decodeBlock 2 2 <| Fin.cast blockPhysDim_two_two.symm i)
+  fun i => Kraus.block clusterTensorRMP 2 (finFunctionFinEquiv.symm i)
 
 private lemma clusterBlockedRMP_eq_gauge (i : Fin 4) :
     clusterBlockedRMP i =
@@ -486,11 +481,10 @@ theorem clusterBlockedRMP_hasStringOrder (g : Multiplicative (ZMod 2 × ZMod 2))
 
 end StringOrder
 
-/-- The blocked review tensor has zero correlation length. -/
-theorem clusterBlockedRMP_isZCL : IsZCL clusterBlockedRMP :=
-  (zcl_iff_idempotent_transfer _).mpr
-    (clusterBlocked_gaugeEquiv_clusterBlockedRMP.isTransferIdempotent_iff.mp
-      ((zcl_iff_idempotent_transfer _).mp clusterBlocked_isZCL))
+/-- The blocked review tensor has an idempotent transfer map. -/
+theorem clusterBlockedRMP_isTransferIdempotent : IsTransferIdempotent clusterBlockedRMP :=
+  clusterBlocked_gaugeEquiv_clusterBlockedRMP.isTransferIdempotent_iff.mp
+    clusterBlocked_transferMap_idempotent
 
 end MPSTensor
 

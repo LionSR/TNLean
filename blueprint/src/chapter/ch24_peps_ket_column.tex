@@ -107,6 +107,7 @@ $\{\ket z\}$, and $\sigma$ is an operator on that space.
     \leanok
     \uses{def:peps_tensor,def:peps_stateCoeff}
     For a tensor $A$ on a finite simple graph $G=(V,E)$ with physical dimension $d^2$ (read as $(s_v,r_v)\in\{0,\dots,d-1\}^2$) defining the operator $\sigma$ on $(\C^d)^{\otimes V}$, the fixed-input tensor at $z\in\{0,\dots,d-1\}^V$ has physical dimension $d$, vertex components $A_v(\,\cdot\,,(s_v,z_v))$, the same bond dimensions as $A$ on all $e\in E$, and state $\sigma\ket z$.
+    \input{figures/peps_ket_column_square_fix_input}
 \end{definition}
 
 \begin{lemma}[Ket column of an operator tensor on a simple graph]
@@ -123,83 +124,6 @@ $\{\ket z\}$, and $\sigma$ is an operator on that space.
 \begin{proof}\leanok
     \uses{thm:peps_ket_column_vector,def:peps_ket_column_tensor_fix_input}
     Apply Lemma~\ref{thm:peps_ket_column_vector} to $\sigma$ and use Definition~\ref{def:peps_ket_column_tensor_fix_input}.
-\end{proof}
-
-The final assembly of \cite[\S8]{OpenAI2026PolynomialPEPS} (\texttt{07-assembly.tex},
-lines 9--99) applies the column lemma to an operator network and
-realizes the resulting ket network as a PEPS on the open $L\times L$ square
-(\cite[\S1.1]{OpenAI2026PolynomialPEPS}, \texttt{00-introduction.tex}, lines 20--34).
-An operator tensor on the open square is a square-grid tensor with physical dimension $q^2$, indexed by $(s_v,r_v)\in\{0,\dots,q-1\}^2$.
-
-\begin{definition}[Fixed inputs on the open square]
-    \label{def:peps_ket_column_square_fix_input}
-    \lean{TNLean.PEPS.Approximation.Pinned.operatorMatrix,
-        TNLean.PEPS.Approximation.Pinned.fixInput,
-        TNLean.PEPS.Approximation.Pinned.contractPEPS_fixInput_apply,
-        TNLean.PEPS.Approximation.Pinned.contractPEPS_fixInput,
-        TNLean.PEPS.Approximation.Vector.Tensor.operatorMatrix,
-        TNLean.PEPS.Approximation.Vector.Tensor.fixInput,
-        TNLean.PEPS.Approximation.Vector.Tensor.bondDim_fixInput,
-        TNLean.PEPS.Approximation.Vector.Tensor.maxBondDim_fixInput,
-        TNLean.PEPS.Approximation.Vector.Tensor.contract_fixInput_apply,
-        TNLean.PEPS.Approximation.Vector.Tensor.contract_fixInput}
-    \leanok
-    \uses{def:peps_square_local_presentations}
-    For operator tensors $A_v$ on the open square with edge dimensions $D_e$ (Definition~\ref{def:peps_square_local_presentations}) and contracted operator $\sigma=(\sigma_{\tau\rho})$, the fixed-input tensors at $z$ are $A_v((s,z_v),\,\cdot\,)$ (physical-first) and $A_v(\,\cdot\,,(s,z_v))$ (virtual-first), with unchanged edge dimensions $D_e$ and contraction $\sigma\ket z$.
-    \input{figures/peps_ket_column_square_fix_input}
-\end{definition}
-
-\begin{lemma}[Fixed inputs and the native square-grid tensor]
-    \label{lem:peps_ket_column_square_transport}
-    \lean{TNLean.PEPS.Approximation.pinnedTensorToGraphTensor_fixInput,
-        TNLean.PEPS.Approximation.vectorTensorToGraphTensor_fixInput,
-        TNLean.PEPS.Approximation.operatorCoeff_pinnedTensorToGraphTensor,
-        TNLean.PEPS.Approximation.operatorCoeff_vectorTensorToGraphTensor}
-    \leanok
-    \uses{def:peps_ket_column_square_fix_input,thm:peps_square_grid_contraction,def:peps_ket_column_tensor_fix_input}
-    Conversion of square-grid tensors (Definition~\ref{def:peps_ket_column_square_fix_input}) to simple-graph tensors (Definition~\ref{def:peps_ket_column_tensor_fix_input}) commutes with fixing inputs and preserves the contracted operator $\sigma$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_square_grid_contraction}
-    Immediate entrywise from Definitions~\ref{def:peps_ket_column_tensor_fix_input} and~\ref{def:peps_ket_column_square_fix_input} and Lemma~\ref{thm:peps_square_grid_contraction}.
-\end{proof}
-
-\begin{lemma}[Ket column of an operator network on the open square]
-    \label{thm:peps_ket_column_square}
-    \lean{TNLean.PEPS.Approximation.Pinned.exists_fixInput_contractPEPS_of_traceNorm_sub_pure_le,
-        TNLean.PEPS.Approximation.Vector.Tensor.exists_fixInput_contract_of_traceNorm_sub_pure_le}
-    \leanok
-    \uses{def:peps_ket_column_square_fix_input}
-    On the open $L\times L$ square (\cite[Lemma~8.1]{OpenAI2026PolynomialPEPS}),
-    if the operator $\sigma$ of an operator network with edge dimensions $D_e$ and a unit vector $\Omega$ satisfy
-    $\lVert\sigma-\ket\Omega\langle\Omega|\rVert_1\le\eta<1$, then for some
-    $z$ the fixed-input tensors of Definition~\ref{def:peps_ket_column_square_fix_input} have edge dimensions $D_e$ and evaluate to $\Phi=\sigma\ket z\ne0$ with $\lVert\Phi/\lVert\Phi\rVert-e^{i\theta}\Omega\rVert\le2\eta$ for some $\theta\in\R$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_ket_column_vector}
-    Apply Lemma~\ref{thm:peps_ket_column_vector} to $\sigma$ and use Definition~\ref{def:peps_ket_column_square_fix_input}.
-\end{proof}
-
-\begin{corollary}[Column extraction for the main theorem]
-    \label{cor:peps_ket_column_square_main}
-    \lean{TNLean.PEPS.Approximation.Pinned.pos_of_contractPEPS_ne_zero,
-        TNLean.PEPS.Approximation.Pinned.exists_peps_of_traceNorm_sub_pure_le,
-        TNLean.PEPS.Approximation.Vector.Tensor.exists_peps_of_traceNorm_sub_pure_le}
-    \leanok
-    \uses{def:peps_ket_column_square_fix_input}
-    If an operator network on the open $L\times L$ square has edge dimensions $D_e\le B$ and its operator $\sigma$ satisfies $\lVert\sigma-\ket\Omega\langle\Omega|\rVert_1\le\eta<1$ for a unit vector $\Omega$, then for every $\varepsilon\ge2\eta$ there is a nonzero PEPS $\Phi$ on the grid with edge dimensions $0<D_e\le B$ and
-    \begin{align}
-        \min_{\theta}\Big\lVert\frac{\Phi}{\lVert\Phi\rVert}
-        -e^{i\theta}\Omega\Big\rVert\le\varepsilon .
-    \end{align}
-    For $B=CL^c$ and $\varepsilon=L^{-1}$ this gives the single-size conclusion of \cite[Theorem~1.1]{OpenAI2026PolynomialPEPS} (\texttt{00-introduction.tex}, lines 36--57; routing before column selection commutes with the source order in \texttt{07-assembly.tex}, lines 96--177, and $L<L_0$ is handled by an exact spanning-tree PEPS in lines 205--212).
-\end{corollary}
-
-\begin{proof}\leanok
-    \uses{thm:peps_ket_column_square}
-    By Lemma~\ref{thm:peps_ket_column_square}, the fixed-input PEPS $\Phi=\sigma\ket z\ne0$ retains $D_e\le B$ and satisfies the error bound; since $\Phi\ne0$, no contraction sum is empty, so $D_e>0$ for all $e$.
 \end{proof}
 
 \subsection{Error and normalization of the protocol}
@@ -268,35 +192,26 @@ The following estimates formalize \cite[Section~8.1]{OpenAI2026PolynomialPEPS}.
     By (\ref{eq:peps_protocol_vec_err}), $s:=\lVert\Psi\rVert\ge\lVert\Omega\otimes\Xi\rVert-\lVert\Psi-\Omega\otimes\Xi\rVert\ge 1-\delta-\varepsilon$, and hence $1-\tr\rho=1-s^2\le 2(1-s)\le 2(\delta+\varepsilon)$.
 \end{proof}
 
-\subsection{Column selection after discarding a product reference}
+\subsection{Trace distance after discarding a product reference}
 
-\begin{lemma}[A column from the compressed density]
+\begin{lemma}[Compressed density after discarding a product reference]
     \label{thm:peps_product_reference_column}
-    \lean{TNLean.PEPS.Approximation.Pinned.exists_fixInput_contractPEPS_of_product_reference}
-    \lean{TNLean.PEPS.Approximation.Pinned.exists_peps_of_product_reference}
+    \lean{Matrix.rectangularTraceNorm_sub_pure_le_of_product_reference}
     \leanok
-    \uses{def:peps_ket_column_square_fix_input}
-    Combining \cite[Section~8.1 and Lemma~8.1]{OpenAI2026PolynomialPEPS}, let $\Omega$ be a unit vector on the open $L\times L$ square, and let $\Psi,\Xi$ satisfy
+    In \cite[Section~8.1]{OpenAI2026PolynomialPEPS}, let $\Omega$ be a unit vector, and let $\Psi,\Xi$ satisfy
     \begin{align}
         \lVert\Psi\rVert                  & \leq1,           &
         1-\delta\leq\lVert\Xi\rVert       & \leq1,           &
         \lVert\Psi-\Omega\otimes\Xi\rVert & \leq\varepsilon.
     \end{align}
-    If the operator $\sigma$ of an operator network on the square with edge dimensions $D_e$ satisfies
+    If an operator $\sigma$ satisfies $\lVert\sigma-\Tr_{\rm private}|\Psi\rangle\langle\Psi|\rVert_1\leq\kappa$, then
     \begin{align}
-        \lVert\sigma-\Tr_{\rm private}|\Psi\rangle\langle\Psi|\rVert_1
-                                            & \leq\kappa, &
-        \alpha:=\kappa+2\varepsilon+2\delta & <1,
+        \lVert\sigma-|\Omega\rangle\langle\Omega|\rVert_1
+         & \leq\kappa+2\varepsilon+2\delta.
     \end{align}
-    then some input $z$ yields fixed-input tensors (Definition~\ref{def:peps_ket_column_square_fix_input}) with positive edge dimensions $D_e$ (preserving any bounds $D_e\le B$) whose contraction $\Phi=\sigma\ket z\ne0$ satisfies, for some $\theta\in\R$,
-    \begin{align}
-        \Big\lVert\frac{\Phi}{\lVert\Phi\rVert}
-        -e^{i\theta}\Omega\Big\rVert & \leq2\alpha.
-    \end{align}
-    (Routing precedes column selection as in Corollary~\ref{cor:peps_ket_column_square_main}; see \cite{gap:polypeps_product_reference_column}.)
+    See~\cite{gap:polypeps_product_reference_column}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_ket_column_square,cor:peps_ket_column_square_main}
-    Since $\Tr_{\rm private}|\Omega\otimes\Xi\rangle\langle\Omega\otimes\Xi|=\lVert\Xi\rVert^2|\Omega\rangle\langle\Omega|$, contractivity of $\Tr_{\rm private}$ gives $\lVert\Tr_{\rm private}|\Psi\rangle\langle\Psi|-|\Omega\rangle\langle\Omega|\rVert_1\le 2\varepsilon+(1-\lVert\Xi\rVert^2)\le 2\varepsilon+2\delta$, so $\lVert\sigma-|\Omega\rangle\langle\Omega|\rVert_1\le\alpha<1$ and Lemma~\ref{thm:peps_ket_column_square} and Corollary~\ref{cor:peps_ket_column_square_main} apply.
+    Since $\Tr_{\rm private}|\Omega\otimes\Xi\rangle\langle\Omega\otimes\Xi|=\lVert\Xi\rVert^2|\Omega\rangle\langle\Omega|$, contractivity of $\Tr_{\rm private}$ gives $\lVert\Tr_{\rm private}|\Psi\rangle\langle\Psi|-|\Omega\rangle\langle\Omega|\rVert_1\le 2\varepsilon+(1-\lVert\Xi\rVert^2)\le 2\varepsilon+2\delta$, and the triangle inequality with $\lVert\sigma-\Tr_{\rm private}|\Psi\rangle\langle\Psi|\rVert_1\le\kappa$ yields the bound.
 \end{proof}

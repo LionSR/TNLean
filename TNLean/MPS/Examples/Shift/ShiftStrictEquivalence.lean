@@ -201,8 +201,8 @@ Source: arXiv:1703.09188, eq. (58), lines 1980--2001, and the proposition on the
 phases of the ancilla-dressed U₂, U₃, lines 2138--2151; chapter Example 7.9, "Two strictly
 equivalent shifts". -/
 theorem shiftExampleU₂_strictlyEquivalent_shiftExampleU₃ (d : ℕ) [NeZero d] :
-    StrictlyEquivalent (shiftExampleU₂ d) (shiftExampleU₃ d) rfl := by
-  refine StrictlyEquivalent.of_fixedBond rfl (shiftExampleU₂_isMPUCanonicalForm d)
+    StrictlyEquivalent (shiftExampleU₂ d) (shiftExampleU₃ d) (Equiv.refl _) := by
+  refine StrictlyEquivalent.of_fixedBond (Equiv.refl _) (shiftExampleU₂_isMPUCanonicalForm d)
     (shiftExampleU₃_isMPUCanonicalForm d) ?_
   have hQ₂ := shiftExampleU₂_isMPU d
   have hP : IsMPU (conjugatePhysical (shiftExampleU₂ d) (swapPathFin d 1)) :=
@@ -213,7 +213,7 @@ theorem shiftExampleU₂_strictlyEquivalent_shiftExampleU₃ (d : ℕ) [NeZero d
       ((continuous_conjugatePhysical _).comp (continuous_swapPathFin d)).continuousOn
       ?_ rfl ?_
     · simp only [swapPathFin, Matrix.swapPath_zero, reindex_apply, submatrix_one_equiv,
-        conjugatePhysical_one, finCongr_refl, Equiv.refl_symm]
+        conjugatePhysical_one, Equiv.refl_symm]
       rfl
     · rintro _ ⟨x, -, rfl⟩
       exact hQ₂.conjugatePhysical _ (swapPathFin_mem_unitaryGroup d x)

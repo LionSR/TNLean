@@ -150,7 +150,7 @@ theorem exists_hamiltonian_parentRingInteraction_gap_of_larger_range
   exact (Matrix.isPositive_toEuclideanLin_iff.mpr
     (posSemidef_hamiltonian_parentRingInteraction A _ _)).forall_hasEigenvalue_of_smul_le_of_le_smul
     (Matrix.isPositive_toEuclideanLin_iff.mpr (posSemidef_hamiltonian_parentRingInteraction A _ _))
-    hκ (Nat.cast_pos.mpr hm) hC hγ (by simpa only [Complex.ofReal_natCast] using h1)
+    hκ (Nat.cast_pos.mpr hm) hC (by simpa only [Complex.ofReal_natCast] using h1)
     (by simpa only [Complex.ofReal_natCast] using h2) hGapN
 
 end MPSTensor

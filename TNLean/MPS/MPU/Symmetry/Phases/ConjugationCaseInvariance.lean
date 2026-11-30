@@ -29,7 +29,7 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor
 
-variable {d ℓ r : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
 
 /-- Transposition of the first tensor factor of a matrix on `a × b`. -/
 def partialTransposeLeft {a b : Type*} (K : Matrix (a × b) (a × b) ℂ) :
@@ -46,12 +46,14 @@ theorem continuous_partialTransposeLeft {a b : Type*} :
   continuous_pi fun i ↦ continuous_pi fun j ↦
     (continuous_apply (i.1, j.2)).comp (continuous_apply (j.1, i.2))
 
+omit [DecidableEq α] in
 /-- The matrix `conj(u) u†` of a gate. -/
-noncomputable def gateConjugationMatrix (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ) :
+noncomputable def gateConjugationMatrix (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ) :
     Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ :=
   u.map (starRingEnd ℂ) * uᴴ
 
-theorem gateConjugationMatrix_eq {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
+omit [DecidableEq α] in
+theorem gateConjugationMatrix_eq {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
     (hu : u.IsCoisometry) {x : Matrix (Fin ℓ) (Fin ℓ) ℂ} {y : Matrix (Fin r) (Fin r) ℂ}
     (h : u.map (starRingEnd ℂ) = (x ⊗ₖ y) * u) : gateConjugationMatrix u = x ⊗ₖ y := by
   rw [gateConjugationMatrix, h, Matrix.mul_assoc, hu, Matrix.mul_one]
@@ -66,17 +68,19 @@ theorem kronecker_ne_zero_of_mem_unitaryGroup [NeZero ℓ] [NeZero r]
   have := congrFun (congrFun hxy (0, 0)) (0, 0)
   simp at this
 
+omit [DecidableEq α] in
 /-- In Case I the partial transpose of `conj(u) u†` is itself. -/
-theorem IsConjugationCaseI.partialTransposeLeft {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ} (hu : u.IsCoisometry)
+theorem IsConjugationCaseI.partialTransposeLeft {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ} (hu : u.IsCoisometry)
     (h : IsConjugationCaseI u v) :
     partialTransposeLeft (gateConjugationMatrix u) = gateConjugationMatrix u := by
   obtain ⟨x, y, -, -, hxT, -, hcu, -⟩ := h
   rw [gateConjugationMatrix_eq hu hcu, partialTransposeLeft_kronecker, hxT]
 
+omit [DecidableEq α] in
 /-- In Case II the partial transpose of `conj(u) u†` is its negative. -/
-theorem IsConjugationCaseII.partialTransposeLeft {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ} (hu : u.IsCoisometry)
+theorem IsConjugationCaseII.partialTransposeLeft {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ} (hu : u.IsCoisometry)
     (h : IsConjugationCaseII u v) :
     partialTransposeLeft (gateConjugationMatrix u) = -gateConjugationMatrix u := by
   obtain ⟨x, y, -, -, hxT, -, hcu, -⟩ := h
@@ -84,19 +88,21 @@ theorem IsConjugationCaseII.partialTransposeLeft {u : Matrix (Fin ℓ × Fin r) 
   ext i j
   simp [Matrix.kroneckerMap_apply]
 
+omit [DecidableEq α] in
 /-- In either case `conj(u) u†` is nonzero. -/
 theorem gateConjugationMatrix_ne_zero [NeZero ℓ] [NeZero r]
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ} {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (hu : u.IsCoisometry) (h : IsConjugationCaseI u v ∨ IsConjugationCaseII u v) :
     gateConjugationMatrix u ≠ 0 := by
   rcases h with ⟨x, y, hx, hy, -, -, hcu, -⟩ | ⟨x, y, hx, hy, -, -, hcu, -⟩ <;>
     rw [gateConjugationMatrix_eq hu hcu] <;> exact kronecker_ne_zero_of_mem_unitaryGroup hx hy
 
+omit [DecidableEq α] in
 /-- **The two cases of `corconj` exclude each other.** Source: arXiv:1703.09188,
 Proposition `corconj`, lines 1098--1120: `x ⊗ y = conj(u) u†` fixes `x` up to a
 phase, and a nonzero matrix is not both symmetric and skew-symmetric. -/
 theorem not_isConjugationCaseI_and_isConjugationCaseII [NeZero ℓ] [NeZero r]
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ} {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (hu : u.IsCoisometry) : ¬(IsConjugationCaseI u v ∧ IsConjugationCaseII u v) := by
   rintro ⟨h₁, h₂⟩
   have hK := gateConjugationMatrix_ne_zero hu (Or.inl h₁)
@@ -108,14 +114,15 @@ theorem not_isConjugationCaseI_and_isConjugationCaseII [NeZero ℓ] [NeZero r]
       rw [two_smul]; nth_rewrite 2 [e₂]; exact add_neg_cancel _
     exact (smul_eq_zero.mp this).resolve_left two_ne_zero)
 
+omit [DecidableEq α] in
 /-- **The case is constant along a continuous path of gates.** If `u(p)` is a
 continuous family of coisometric gates and every `(u(p), v(p))` is in Case I or in
 Case II, then all of them are in Case I or all of them are in Case II. Source:
 arXiv:1703.09188, proof of Theorem `prop:conjsym-strict-equiv`, "only if",
 lines 1497--1505. -/
 theorem isConjugationCase_const_of_path [NeZero ℓ] [NeZero r]
-    {u : unitInterval → Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : unitInterval → Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {u : unitInterval → Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : unitInterval → Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (hcont : Continuous u) (hu : ∀ p, (u p).IsCoisometry)
     (hcase : ∀ p, IsConjugationCaseI (u p) (v p) ∨ IsConjugationCaseII (u p) (v p)) :
     (∀ p, IsConjugationCaseI (u p) (v p)) ∨ (∀ p, IsConjugationCaseII (u p) (v p)) := by
@@ -158,8 +165,9 @@ theorem isConjugationCase_const_of_path [NeZero ℓ] [NeZero r]
 Source: arXiv:1703.09188, Proposition `prop1conj`, "only if" (lines 1014--1027,
 proof at lines 1031--1093). -/
 theorem TwoSiteStandardFormData.isConjugationCase_of_conjugation {D : ℕ}
-    {W : MPOTensor (d * d) D} {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ} (S : TwoSiteStandardFormData W u v)
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ} (S : TwoSiteStandardFormData W u v)
     (hc : ∀ N : ℕ, 0 < N → mpo W N = (mpo W N).map (starRingEnd ℂ)) :
     IsConjugationCaseI u v ∨ IsConjugationCaseII u v := by
   have : Nonempty (Fin ℓ) := ⟨⟨0, S.left_pos⟩⟩
@@ -172,8 +180,9 @@ theorem TwoSiteStandardFormData.isConjugationCase_of_conjugation {D : ℕ}
   · exact Or.inl ⟨x, y, x.2, y.2, hxT, hyT, hu, hv⟩
   · exact Or.inr ⟨x, y, x.2, y.2, hxT, hyT, hu, hv⟩
 
-private theorem gauge_conjugation_relations {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+omit [Fintype α] [DecidableEq α] in
+private theorem gauge_conjugation_relations {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     {a x : Matrix (Fin ℓ) (Fin ℓ) ℂ} {b y : Matrix (Fin r) (Fin r) ℂ}
     (ha : a ∈ Matrix.unitaryGroup (Fin ℓ) ℂ) (hb : b ∈ Matrix.unitaryGroup (Fin r) ℂ)
     (hu : u.map (starRingEnd ℂ) = (x ⊗ₖ y) * u) (hv : v.map (starRingEnd ℂ) = v * (yᴴ ⊗ₖ xᴴ)) :
@@ -218,11 +227,12 @@ private theorem gauge_mem_unitaryGroup {n : ℕ} {a x : Matrix (Fin n) (Fin n) �
     simpa [Matrix.map_mul, Matrix.star_eq_conjTranspose] using this
   exact Submonoid.mul_mem _ (Submonoid.mul_mem _ h1 hx) (Unitary.star_mem ha)
 
+omit [Fintype α] [DecidableEq α] in
 /-- **The case is invariant under gauges of the gates.** Source:
 arXiv:1703.09188, Proposition `corconj`, lines 1098--1120, with the gauge freedom
 of Theorem `FundamentalMPU` (lines 640--652). -/
-theorem IsConjugationCaseI.gauge {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ} (h : IsConjugationCaseI u v)
+theorem IsConjugationCaseI.gauge {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ} (h : IsConjugationCaseI u v)
     (a : Matrix.unitaryGroup (Fin ℓ) ℂ) (b : Matrix.unitaryGroup (Fin r) ℂ) :
     IsConjugationCaseI (((a : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (b : Matrix (Fin r) (Fin r) ℂ)) * u)
       (v * (star (b : Matrix (Fin r) (Fin r) ℂ) ⊗ₖ star (a : Matrix (Fin ℓ) (Fin ℓ) ℂ))) := by
@@ -231,8 +241,9 @@ theorem IsConjugationCaseI.gauge {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d)
   exact ⟨_, _, gauge_mem_unitaryGroup a.2 hx, gauge_mem_unitaryGroup b.2 hy,
     by rw [gauge_transpose, hxT], by rw [gauge_transpose, hyT], hu', hv'⟩
 
-theorem IsConjugationCaseII.gauge {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ} (h : IsConjugationCaseII u v)
+omit [Fintype α] [DecidableEq α] in
+theorem IsConjugationCaseII.gauge {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ} (h : IsConjugationCaseII u v)
     (a : Matrix.unitaryGroup (Fin ℓ) ℂ) (b : Matrix.unitaryGroup (Fin r) ℂ) :
     IsConjugationCaseII (((a : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (b : Matrix (Fin r) (Fin r) ℂ)) * u)
       (v * (star (b : Matrix (Fin r) (Fin r) ℂ) ⊗ₖ star (a : Matrix (Fin ℓ) (Fin ℓ) ℂ))) := by
@@ -246,9 +257,10 @@ theorem IsConjugationCaseII.gauge {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d
 MPU are in the same case. Source: arXiv:1703.09188, Proposition `corconj`,
 lines 1098--1120, with Theorem `FundamentalMPU` (lines 640--652). -/
 theorem TwoSiteStandardFormData.isConjugationCase_iff {D D' : ℕ}
-    {W : MPOTensor (d * d) D} {W' : MPOTensor (d * d) D'}
-    {u u' : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v v' : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {W' : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D')}
+    {u u' : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v v' : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) (S' : TwoSiteStandardFormData W' u' v')
     (hEq : ∀ N : ℕ, 1 < N → mpo W N = mpo W' N) :
     (IsConjugationCaseI u v ↔ IsConjugationCaseI u' v') ∧

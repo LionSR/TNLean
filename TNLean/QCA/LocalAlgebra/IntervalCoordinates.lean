@@ -69,24 +69,24 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3, interval convention. -/
 /-- Configurations in consecutive coordinates and in integer-site coordinates.
 Source: arXiv:1703.09188, Appendix, lines 2285--2292, and equation
 `eq:appendix-1`, lines 2300--2306. -/
-def finiteChainConfigEquiv (d N : ℕ) (a : ℤ) :
-    (Fin N → Fin d) ≃ Config d (finiteChainRegion a N) :=
+def finiteChainConfigEquiv (α : Type*) (N : ℕ) (a : ℤ) :
+    (Fin N → α) ≃ Config α (finiteChainRegion a N) :=
   Equiv.arrowCongr (finiteChainSiteEquiv a N) (Equiv.refl _)
 
 /-- The star-algebra coordinate equivalence for a consecutive interval.
 Source: arXiv:1703.09188, Appendix, lines 2285--2292. -/
-noncomputable def intervalCoordinates (d : ℕ) (a : ℤ) (N : ℕ) :
-    LocalAlgebra d (finiteChainRegion a N) ≃⋆ₐ[ℂ]
-      Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ :=
-  (CStarMatrix.reindexₐ ℂ ℂ (finiteChainConfigEquiv d N a).symm).trans
+noncomputable def intervalCoordinates (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ) (N : ℕ) :
+    LocalAlgebra α (finiteChainRegion a N) ≃⋆ₐ[ℂ]
+      Matrix (Fin N → α) (Fin N → α) ℂ :=
+  (CStarMatrix.reindexₐ ℂ ℂ (finiteChainConfigEquiv α N a).symm).trans
     CStarMatrix.ofMatrixStarAlgEquiv.symm
 
 /-- The coordinate equivalence reindexes both matrix indices.
 Source: arXiv:1703.09188, Appendix, lines 2285--2292. -/
-@[simp] theorem intervalCoordinates_apply (d : ℕ) (a : ℤ) (N : ℕ)
-    (A : LocalAlgebra d (finiteChainRegion a N)) (σ τ : Fin N → Fin d) :
-    intervalCoordinates d a N A σ τ =
-      A (finiteChainConfigEquiv d N a σ) (finiteChainConfigEquiv d N a τ) := rfl
+@[simp] theorem intervalCoordinates_apply (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ) (N : ℕ)
+    (A : LocalAlgebra α (finiteChainRegion a N)) (σ τ : Fin N → α) :
+    intervalCoordinates α a N A σ τ =
+      A (finiteChainConfigEquiv α N a σ) (finiteChainConfigEquiv α N a τ) := rfl
 
 /-- Adjoining sites on the left and right enlarges an interval.
 Source: arXiv:1703.09188, Appendix, lines 2292--2295. -/
@@ -96,11 +96,11 @@ theorem finiteChainRegion_subset_expanded (a : ℤ) (N b c : ℕ) :
   simp only [finiteChainRegion, Finset.mem_Ico] at *
   omega
 
-private theorem finiteChainConfigEquiv_restrict (d : ℕ) (a : ℤ) (N b c : ℕ)
-    (σ : Fin ((b + N) + c) → Fin d) :
-    (finiteChainConfigEquiv d N a).symm
+private theorem finiteChainConfigEquiv_restrict (α : Type*) (a : ℤ) (N b c : ℕ)
+    (σ : Fin ((b + N) + c) → α) :
+    (finiteChainConfigEquiv α N a).symm
       (Config.restrict (finiteChainRegion_subset_expanded a N b c)
-        (finiteChainConfigEquiv d ((b + N) + c) (a - b) σ)) =
+        (finiteChainConfigEquiv α ((b + N) + c) (a - b) σ)) =
       fun i => σ ⟨b + i.val, by omega⟩ := by
   funext i
   change σ _ = σ _
@@ -109,12 +109,12 @@ private theorem finiteChainConfigEquiv_restrict (d : ℕ) (a : ℤ) (N b c : ℕ
   dsimp [finiteChainSiteEquiv]
   omega
 
-private theorem finiteChainConfigEquiv_complement_eq_iff (d : ℕ) (a : ℤ) (N b c : ℕ)
-    (σ τ : Fin ((b + N) + c) → Fin d) :
+private theorem finiteChainConfigEquiv_complement_eq_iff (α : Type*) (a : ℤ) (N b c : ℕ)
+    (σ τ : Fin ((b + N) + c) → α) :
     (Config.splitEquiv (finiteChainRegion_subset_expanded a N b c)
-      (finiteChainConfigEquiv d ((b + N) + c) (a - b) σ)).2 =
+      (finiteChainConfigEquiv α ((b + N) + c) (a - b) σ)).2 =
         (Config.splitEquiv (finiteChainRegion_subset_expanded a N b c)
-          (finiteChainConfigEquiv d ((b + N) + c) (a - b) τ)).2 ↔
+          (finiteChainConfigEquiv α ((b + N) + c) (a - b) τ)).2 ↔
       ∀ i : Fin ((b + N) + c), ¬ (b ≤ i.val ∧ i.val < b + N) → σ i = τ i := by
   constructor
   · intro h i hi
@@ -142,21 +142,22 @@ private theorem finiteChainConfigEquiv_complement_eq_iff (d : ℕ) (a : ℤ) (N 
 /-- In interval coordinates, a local inclusion keeps the middle coordinates
 and forces equality on all added sites. Source: arXiv:1703.09188, Appendix,
 lines 2292--2295, identity-tensor inclusion. -/
-theorem intervalCoordinates_localInclusion_apply (d : ℕ) (a : ℤ) (N b c : ℕ)
-    (A : LocalAlgebra d (finiteChainRegion a N))
-    (σ τ : Fin ((b + N) + c) → Fin d) :
-    intervalCoordinates d (a - b) ((b + N) + c)
+theorem intervalCoordinates_localInclusion_apply (α : Type*) [Fintype α] [DecidableEq α]
+    (a : ℤ) (N b c : ℕ)
+    (A : LocalAlgebra α (finiteChainRegion a N))
+    (σ τ : Fin ((b + N) + c) → α) :
+    intervalCoordinates α (a - b) ((b + N) + c)
       (localInclusion (finiteChainRegion_subset_expanded a N b c) A) σ τ =
-        intervalCoordinates d a N A (fun i => σ ⟨b + i.val, by omega⟩)
+        intervalCoordinates α a N A (fun i => σ ⟨b + i.val, by omega⟩)
           (fun i => τ ⟨b + i.val, by omega⟩) *
             if ∀ i : Fin ((b + N) + c), ¬ (b ≤ i.val ∧ i.val < b + N) → σ i = τ i
             then 1 else 0 := by
   simp only [intervalCoordinates_apply, localInclusion_apply,
     finiteChainConfigEquiv_complement_eq_iff]
-  have hσ := congrArg (finiteChainConfigEquiv d N a)
-    (finiteChainConfigEquiv_restrict d a N b c σ)
-  have hτ := congrArg (finiteChainConfigEquiv d N a)
-    (finiteChainConfigEquiv_restrict d a N b c τ)
+  have hσ := congrArg (finiteChainConfigEquiv α N a)
+    (finiteChainConfigEquiv_restrict α a N b c σ)
+  have hτ := congrArg (finiteChainConfigEquiv α N a)
+    (finiteChainConfigEquiv_restrict α a N b c τ)
   simp only [Equiv.apply_symm_apply] at hσ hτ
   rw [hσ, hτ]
 

@@ -284,7 +284,7 @@ lemma physTraceTransfer_tensor : physTraceTransfer tensor = 1 := by
   simp [physTraceTransfer, tensor, sectorWeight, Fin.sum_univ_two]
 
 /-- The product tensor has source zero correlation length. -/
-lemma tensor_isSourceZCL : tensor.IsSourceZCL := by
+lemma tensor_isSourceZCL : IsSourceZCL tensor := by
   apply isSourceZCL_of_physTraceTransfer_sq tensor
   · rw [physTraceTransfer_tensor]
     exact one_ne_zero
@@ -308,7 +308,7 @@ lemma tensor_isLPDO : tensor.IsLPDO := by
 
 /-- The product tensor generates positive semidefinite operators on every
 nonempty chain. -/
-lemma tensor_isMPDO : tensor.IsMPDO := tensor_isLPDO.isMPDO
+lemma tensor_isMPDO : IsMPDO tensor := tensor_isLPDO.isMPDO
 
 /-- The exact fixed commuting-bond presentation assembled from the displayed
 Beigi neighboring operators. -/
@@ -332,10 +332,10 @@ argument.  The example does not rule out another factorization with primitive
 trace matrix: the explicit one-sector factorization above has trace matrix
 $(1)$. -/
 theorem normal_sourceZCL_fixed_commutingBond_does_not_force_traceMatrix_primitive :
-    tensor.IsMPDO ∧
+    IsMPDO tensor ∧
       Kraus.IsInjective tensor ∧
       MPTensor.IsNormalTensor tensor ∧
-      tensor.IsSourceZCL ∧
+      IsSourceZCL tensor ∧
       (∀ k h, (factorization.neighboringOperator k h).PosSemidef) ∧
       (∀ (N : ℕ) (hN : 2 ≤ N),
         mpo tensor N =

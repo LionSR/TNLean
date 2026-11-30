@@ -36,8 +36,8 @@ open scoped Matrix Kronecker BigOperators
 namespace MPOTensor
 
 private theorem adjoint_certificate_of_unitary_gate_transport
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A B : Matrix (ι × ι) (ι × ι) ℂ)
+    {ι P : Type*} [Fintype ι] [DecidableEq ι]
+    (A : Matrix (ι × ι) P ℂ) (B : Matrix P (ι × ι) ℂ)
     (X Y z : Matrix.unitaryGroup ι ℂ) (σ : ℂ)
     (h : ((X : Matrix ι ι ℂ) ⊗ₖ (Y : Matrix ι ι ℂ)) * A =
       σ • ((z : Matrix ι ι ℂ) ⊗ₖ (z : Matrix ι ι ℂ)ᴴ) *
@@ -76,11 +76,142 @@ private theorem adjoint_certificate_of_unitary_gate_transport
 namespace TwoSiteStandardFormData
 
 /-- Even-family time reversal gives the literal four-spin certificate for
+any supplied standard form with `ℓ = r = card α` in an explicitly canonical
+ambient tensor. Source: CPSV17, `PropChiral` and `UUdaggertrick`, lines 1201–1252. -/
+theorem exists_timeReversal_certificate_of_card_ranks
+    {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r : ℕ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData W u v) (hW : IsMPUCanonicalFormII W)
+    (hℓ : ℓ = Fintype.card α) (hr : r = Fintype.card α)
+    (hTR : ∀ N : ℕ, 1 < N → Even N → mpo W N = (mpo W N)ᴴ) :
+    ∃ (σ : ℂ) (x : Matrix (Fin ℓ × α) (α × Fin r) ℂ),
+      (σ = 1 ∨ σ = -1) ∧ x.IsUnitaryBetween ∧
+      staircaseMiddle (A := Fin ℓ) (E := Fin r) v * (u ⊗ₖ u) =
+        σ • (x ⊗ₖ xᴴ) * (staircaseMiddle (A := α) (E := α) v)ᴴ := by
+  classical
+  let T := sourceFactors W hW.ρ hW.ρ_posDef
+  have hrW : r[W] = Fintype.card (Fin 2 → α) := by
+    rw [S.sourceRanks_eq.1, hr]; simp [pow_two]
+  have hlW : ℓ[W] = Fintype.card (Fin 2 → α) := by
+    rw [S.sourceRanks_eq.2, hℓ]; simp [pow_two]
+  obtain ⟨σ, z, hσ, hcert⟩ :=
+    hW.exists_supplied_source_adjoint_certificate (S.isMPUSimple hW) T hrW hlW hTR
+  let eL : Fin ℓ × α ≃ (Fin 2 → α) :=
+    ((finCongr hℓ).trans (Fintype.equivFin α).symm).prodCongr (Equiv.refl α) |>.trans
+      (finTwoArrowEquiv α).symm
+  let eR : α × Fin r ≃ (Fin 2 → α) :=
+    (Equiv.refl α).prodCongr ((finCongr hr).trans (Fintype.equivFin α).symm) |>.trans
+      (finTwoArrowEquiv α).symm
+  let L : Fin ℓ[W] ≃ (Fin 2 → α) :=
+    (finCongr S.sourceRanks_eq.2).trans <| finProdFinEquiv.symm.trans <|
+      ((Equiv.refl _).prodCongr (Fintype.equivFin α).symm).trans eL
+  let R : Fin r[W] ≃ (Fin 2 → α) :=
+    (finCongr S.sourceRanks_eq.1).trans <| finProdFinEquiv.symm.trans <|
+      ((Fintype.equivFin α).symm.prodCongr (Equiv.refl _)).trans eR
+  let e : Fin (Fintype.card (Fin 2 → α)) ≃ (Fin 2 → α) :=
+    (finCongr (by simp [pow_two])).trans <| finProdFinEquiv.symm.trans <|
+      ((Fintype.equivFin α).symm.prodCongr (Fintype.equivFin α).symm).trans
+        (finTwoArrowEquiv α).symm
+  have hL : (finCongr hlW).trans e = L := by
+    subst hℓ
+    ext k
+    simp [L, e, eL, finProdFinEquiv_symm_apply]
+  have hR : (finCongr hrW).trans e = R := by
+    subst hr
+    ext k
+    simp [R, e, eR, finProdFinEquiv_symm_apply]
+  let z' : Matrix.unitaryGroup (Fin 2 → α) ℂ :=
+    ⟨Matrix.reindex e e (z : Matrix (Fin (Fintype.card (Fin 2 → α)))
+        (Fin (Fintype.card (Fin 2 → α))) ℂ),
+      Matrix.reindex_mem_unitaryGroup e _ z.property⟩
+  have hcert' : Matrix.reindex (Equiv.prodCongr L R) (Equiv.refl _) (SourceFactors.sourceU W T) =
+      σ • ((z' : Matrix (Fin 2 → α) (Fin 2 → α) ℂ) ⊗ₖ
+          (z' : Matrix (Fin 2 → α) (Fin 2 → α) ℂ)ᴴ) *
+        (Matrix.reindex (Equiv.refl _) (Equiv.prodCongr R L) (SourceFactors.sourceV W T))ᴴ := by
+    let pe := Equiv.prodCongr e e
+    have h := congrArg (Matrix.reindexLinearEquiv ℂ ℂ pe (Equiv.refl _)) hcert
+    rw [Matrix.smul_mul, map_smul, ← Matrix.reindexLinearEquiv_mul ℂ ℂ pe pe (Equiv.refl _)] at h
+    have h1 : Matrix.reindexLinearEquiv ℂ ℂ pe (Equiv.refl _)
+        (Matrix.reindex (Equiv.prodCongr (finCongr hlW) (finCongr hrW)) (Equiv.refl _)
+          (SourceFactors.sourceU W T)) =
+        Matrix.reindex (Equiv.prodCongr L R) (Equiv.refl _) (SourceFactors.sourceU W T) := by
+      ext ⟨i, j⟩ ⟨k, l⟩
+      simp only [Matrix.coe_reindexLinearEquiv, Matrix.reindex_apply, Matrix.submatrix_apply,
+        pe, Equiv.prodCongr_symm, Equiv.prodCongr_apply, Prod.map_apply, Equiv.refl_symm,
+        Equiv.refl_apply]
+      congr 1
+      refine Prod.ext ?_ ?_
+      · exact congrArg (fun f : Fin ℓ[W] ≃ (Fin 2 → α) ↦ f.symm i) hL
+      · exact congrArg (fun f : Fin r[W] ≃ (Fin 2 → α) ↦ f.symm j) hR
+    have h2 : Matrix.reindexLinearEquiv ℂ ℂ pe (Equiv.refl _)
+        (Matrix.reindex (Equiv.refl _) (Equiv.prodCongr (finCongr hrW) (finCongr hlW))
+          (SourceFactors.sourceV W T))ᴴ =
+        (Matrix.reindex (Equiv.refl _) (Equiv.prodCongr R L) (SourceFactors.sourceV W T))ᴴ := by
+      rw [Matrix.conjTranspose_reindex]
+      ext ⟨i, j⟩ ⟨k, l⟩
+      simp only [Matrix.coe_reindexLinearEquiv, Matrix.reindex_apply, Matrix.submatrix_apply,
+        Matrix.conjTranspose_apply, pe, Equiv.prodCongr_symm, Equiv.prodCongr_apply,
+        Prod.map_apply, Equiv.refl_symm, Equiv.refl_apply]
+      congr 2
+      refine Prod.ext ?_ ?_
+      · exact congrArg (fun f : Fin r[W] ≃ (Fin 2 → α) ↦ f.symm i) hR
+      · exact congrArg (fun f : Fin ℓ[W] ≃ (Fin 2 → α) ↦ f.symm j) hL
+    have hk : Matrix.reindexLinearEquiv ℂ ℂ pe pe
+        ((z : Matrix (Fin (Fintype.card (Fin 2 → α))) (Fin (Fintype.card (Fin 2 → α))) ℂ) ⊗ₖ
+          (z : Matrix (Fin (Fintype.card (Fin 2 → α))) (Fin (Fintype.card (Fin 2 → α))) ℂ)ᴴ) =
+        (z' : Matrix (Fin 2 → α) (Fin 2 → α) ℂ) ⊗ₖ
+          (z' : Matrix (Fin 2 → α) (Fin 2 → α) ℂ)ᴴ := by
+      rw [Matrix.coe_reindexLinearEquiv]
+      dsimp only [z', pe]
+      rw [Matrix.conjTranspose_reindex]
+      exact (Matrix.kroneckerMap_reindex (fun a b : ℂ ↦ a * b) e e e e
+        (z : Matrix _ _ ℂ) (z : Matrix _ _ ℂ)ᴴ).symm
+    rw [h1, h2, hk, ← Matrix.smul_mul] at h
+    exact h
+  let p := Equiv.prodCongr (finTwoArrowEquiv α).symm (finTwoArrowEquiv α).symm
+  let A := staircaseMiddle (A := Fin ℓ) (E := Fin r) v * (u ⊗ₖ u)
+  let B := staircaseMiddle (A := α) (E := α) v
+  obtain ⟨X', Y', hu', hv'⟩ :=
+    S.exists_fourSpin_selected_source_gate_gauges_of_square_ranks hW hℓ hr
+  rw [hu', hv'] at hcert'
+  obtain ⟨w, hw⟩ := adjoint_certificate_of_unitary_gate_transport
+    (Matrix.reindex (Equiv.prodCongr eL eR) p A)
+    (Matrix.reindex p (Equiv.prodCongr eR eL) B) X' Y' z' σ hcert'
+  let x : Matrix (Fin ℓ × α) (α × Fin r) ℂ :=
+    Matrix.reindex eL.symm eR.symm (w : Matrix (Fin 2 → α) (Fin 2 → α) ℂ)
+  have hx : x.IsUnitaryBetween :=
+    ((Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr w.property).reindex _ eL.symm eR.symm
+  refine ⟨σ, x, hσ, hx, ?_⟩
+  let qL := Equiv.prodCongr eL eR
+  let qR := Equiv.prodCongr eR eL
+  have h := congrArg (Matrix.reindexLinearEquiv ℂ ℂ qL.symm p.symm) hw
+  rw [Matrix.smul_mul, map_smul, ← Matrix.reindexLinearEquiv_mul ℂ ℂ qL.symm qR.symm p.symm] at h
+  have hA' : Matrix.reindexLinearEquiv ℂ ℂ qL.symm p.symm (Matrix.reindex qL p A) = A := by
+    change (Matrix.reindexLinearEquiv ℂ ℂ qL p).symm (Matrix.reindexLinearEquiv ℂ ℂ qL p A) = A
+    exact (Matrix.reindexLinearEquiv ℂ ℂ qL p).symm_apply_apply A
+  have hB' : Matrix.reindexLinearEquiv ℂ ℂ qR.symm p.symm (Matrix.reindex p qR B)ᴴ = Bᴴ := by
+    rw [Matrix.conjTranspose_reindex]
+    change (Matrix.reindexLinearEquiv ℂ ℂ qR p).symm (Matrix.reindexLinearEquiv ℂ ℂ qR p Bᴴ) = Bᴴ
+    exact (Matrix.reindexLinearEquiv ℂ ℂ qR p).symm_apply_apply Bᴴ
+  have hkx : Matrix.reindexLinearEquiv ℂ ℂ qL.symm qR.symm
+      ((w : Matrix (Fin 2 → α) (Fin 2 → α) ℂ) ⊗ₖ
+        (w : Matrix (Fin 2 → α) (Fin 2 → α) ℂ)ᴴ) = x ⊗ₖ xᴴ := by
+    rw [Matrix.coe_reindexLinearEquiv]
+    dsimp only [x, qL, qR]
+    rw [Equiv.prodCongr_symm, Equiv.prodCongr_symm, Matrix.conjTranspose_reindex]
+    exact (Matrix.kroneckerMap_reindex (fun a b : ℂ ↦ a * b)
+      eL.symm eR.symm eR.symm eL.symm (w : Matrix _ _ ℂ) (w : Matrix _ _ ℂ)ᴴ).symm
+  rw [hA', hB', hkx, ← Matrix.smul_mul] at h
+  exact h
+
+/-- Even-family time reversal gives the literal four-spin certificate for
 any supplied square standard form in an explicitly canonical ambient
 tensor. No normalized supplied half factors or comparison gauges are
 hypotheses. Source: CPSV17, `PropChiral` and `UUdaggertrick`, lines 1201–1252. -/
 theorem exists_timeReversal_certificate_of_square_ranks
-    {d D : ℕ} {W : MPOTensor (d * d) D}
+    {d D : ℕ} {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D)}
     {u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
     (S : TwoSiteStandardFormData W u v) (hW : IsMPUCanonicalFormII W)
     (hTR : ∀ N : ℕ, 1 < N → Even N → mpo W N = (mpo W N)ᴴ) :
@@ -90,51 +221,9 @@ theorem exists_timeReversal_certificate_of_square_ranks
         σ • ((x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) ⊗ₖ
           (x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)ᴴ) *
           (staircaseMiddle (A := Fin d) (E := Fin d) v)ᴴ := by
-  classical
-  let T := sourceFactors W hW.ρ hW.ρ_posDef
-  have hr : r[W] = d * d := S.sourceRanks_eq.1
-  have hl : ℓ[W] = d * d := S.sourceRanks_eq.2
-  obtain ⟨σ, z, hσ, hcert⟩ :=
-    hW.exists_supplied_source_adjoint_certificate (S.isMPUSimple hW) T hr hl hTR
-  let e : (Fin d × Fin d) ≃ Fin (d * d) := finProdFinEquiv
-  let p := Equiv.prodCongr e e
-  let A := staircaseMiddle (A := Fin d) (E := Fin d) v * (u ⊗ₖ u)
-  let B := staircaseMiddle (A := Fin d) (E := Fin d) v
-  obtain ⟨X', Y', hu', hv'⟩ := S.exists_fourSpin_selected_source_gate_gauges_of_square_ranks hW
-  rw [hu', hv'] at hcert
-  obtain ⟨w, hw⟩ := adjoint_certificate_of_unitary_gate_transport
-    (Matrix.reindex p p A) (Matrix.reindex p p B) X' Y' z σ hcert
-  let x : Matrix.unitaryGroup (Fin d × Fin d) ℂ :=
-    ⟨Matrix.reindex e.symm e.symm w,
-      Matrix.reindex_mem_unitaryGroup e.symm _ w.property⟩
-  refine ⟨σ, x, hσ, ?_⟩
-  apply (Matrix.reindexLinearEquiv ℂ ℂ p p).injective
-  change Matrix.reindexLinearEquiv ℂ ℂ p p A =
-    Matrix.reindexLinearEquiv ℂ ℂ p p
-      ((σ • ((x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) ⊗ₖ
-          (x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)ᴴ)) * Bᴴ)
-  rw [Matrix.smul_mul, map_smul]
-  conv_rhs => rw [← Matrix.reindexLinearEquiv_mul ℂ ℂ p p p]
-  have hx : Matrix.reindexLinearEquiv ℂ ℂ p p
-      ((x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) ⊗ₖ
-          (x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)ᴴ) =
-      (w : Matrix (Fin (d * d)) (Fin (d * d)) ℂ) ⊗ₖ
-          (w : Matrix (Fin (d * d)) (Fin (d * d)) ℂ)ᴴ := by
-    change Matrix.reindex p p
-      ((x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) ⊗ₖ
-          (x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)ᴴ) = _
-    rw [← Matrix.kroneckerMap_reindex]
-    have hx' : Matrix.reindex e e (x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) =
-        (w : Matrix (Fin (d * d)) (Fin (d * d)) ℂ) := by
-      ext i j
-      change (w : Matrix (Fin (d * d)) (Fin (d * d)) ℂ) (e (e.symm i)) (e (e.symm j)) =
-        (w : Matrix (Fin (d * d)) (Fin (d * d)) ℂ) i j
-      rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-    rw [hx', ← Matrix.conjTranspose_reindex, hx']
-  rw [hx]
-  simp only [Matrix.coe_reindexLinearEquiv]
-  rw [← Matrix.smul_mul]
-  exact hw
+  obtain ⟨σ, x, hσ, hx, hlocal⟩ :=
+    S.exists_timeReversal_certificate_of_card_ranks hW (by simp) (by simp) hTR
+  exact ⟨σ, ⟨x, (Matrix.isUnitaryBetween_iff_mem_unitaryGroup x).mp hx⟩, hσ, hlocal⟩
 
 /-- The intermediate dimensions and the literal four-spin time-reversal
 certificate are derived for any supplied standard form in an explicitly
@@ -142,7 +231,7 @@ canonical ambient tensor. The gates are relabelled only along the derived
 rank equalities. Source: CPSV17, `PropChiral`, `UUdaggertrick` and
 `eq:block-twosites`, lines 1201–1252. -/
 theorem exists_timeReversal_certificate
-    {d D ℓ r : ℕ} {W : MPOTensor (d * d) D}
+    {d D ℓ r : ℕ} {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D)}
     {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
     {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) (hW : IsMPUCanonicalFormII W)
@@ -159,21 +248,21 @@ theorem exists_timeReversal_certificate
           (x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)ᴴ) *
           (staircaseMiddle (A := Fin d) (E := Fin d) v₀)ᴴ := by
   obtain ⟨hr, hl⟩ := S.intermediateRanks_eq_phys_of_even_mpo_eq_adjoint hW hTR
+  simp only [Fintype.card_fin] at hr hl
   have S₀ := S.reindexRanks (finCongr hl) (finCongr hr)
   obtain ⟨σ, x, hσ, hlocal⟩ :=
     S₀.exists_timeReversal_certificate_of_square_ranks hW hTR
   exact ⟨hr, hl, σ, x, hσ, hlocal⟩
 
-
 /-- A supplied square standard form's literal four-spin sign equation
 implies adjoint symmetry on every positive even standard-form ring. No
 canonical form of the ambient tensor is needed: the doubled standard form
 of the two-site block carries the local certificate
-(`TwoSiteStandardFormData.mpo_blockTwo_eq_conjTranspose_of_local_sign`).
+(`TwoSiteStandardFormData.mpo_blockOp_two_eq_conjTranspose_of_local_sign`).
 Source: CPSV17, `PropChiral`, `UUdaggertrick` and `eq:dagger-sym-cond`,
 lines 1214–1236. -/
 theorem mpo_even_eq_adjoint_of_timeReversal_certificate
-    {d D : ℕ} {W : MPOTensor (d * d) D}
+    {d D : ℕ} {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D)}
     {u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
     (S : TwoSiteStandardFormData W u v)
     (σ : ℂ) (hσ : σ = 1 ∨ σ = -1)
@@ -184,25 +273,58 @@ theorem mpo_even_eq_adjoint_of_timeReversal_certificate
         (staircaseMiddle (A := Fin d) (E := Fin d) v)ᴴ)
     (N : ℕ) (hN : 1 < N) (heven : Even N) : mpo W N = (mpo W N)ᴴ := by
   classical
+  let eL : (Fin d × Fin d) ≃ Fin (d * Fintype.card (Fin d)) :=
+    (Equiv.prodCongr (Equiv.refl (Fin d)) (Fintype.equivFin (Fin d))).trans finProdFinEquiv
+  let eR : (Fin d × Fin d) ≃ Fin (Fintype.card (Fin d) * d) :=
+    (Equiv.prodCongr (Fintype.equivFin (Fin d)) (Equiv.refl (Fin d))).trans finProdFinEquiv
+  let rL : Fin (d * Fintype.card (Fin d)) ≃ Fin (d * d) := eL.symm.trans finProdFinEquiv
+  let rR : Fin (Fintype.card (Fin d) * d) ≃ Fin (d * d) := eR.symm.trans finProdFinEquiv
   let e : (Fin d × Fin d) ≃ Fin (d * d) := finProdFinEquiv
+  let pL := Equiv.prodCongr e e
+  let pR := Equiv.prodCongr (finTwoArrowEquiv (Fin d)).symm (finTwoArrowEquiv (Fin d)).symm
   let x' : Matrix.unitaryGroup (Fin (d * d)) ℂ :=
     ⟨Matrix.reindex e e x, Matrix.reindex_mem_unitaryGroup e _ x.property⟩
-  have hraw : doubledU u v = σ •
+  have hraw : Matrix.reindex (Equiv.prodCongr rL rR) (Equiv.refl _) (doubledU u v) = σ •
       ((x' : Matrix (Fin (d * d)) (Fin (d * d)) ℂ) ⊗ₖ
-          (x' : Matrix (Fin (d * d)) (Fin (d * d)) ℂ)ᴴ) * (doubledV v)ᴴ := by
-    rw [doubledU_eq_reindex_staircase, doubledV_eq_reindex_staircase]
-    exact Matrix.reindex_adjoint_certificate e hlocal
+          (x' : Matrix (Fin (d * d)) (Fin (d * d)) ℂ)ᴴ) *
+        (Matrix.reindex (Equiv.refl _) (Equiv.prodCongr rR rL) (doubledV v))ᴴ := by
+    have hdu : Matrix.reindex (Equiv.prodCongr rL rR) (Equiv.refl _) (doubledU u v) =
+        Matrix.reindex pL pR (staircaseMiddle (A := Fin d) (E := Fin d) v * (u ⊗ₖ u)) := by
+      rw [doubledU_eq_reindex_staircase]
+      ext ⟨i, j⟩ ⟨k, l⟩
+      simp [Matrix.reindex_apply, pL, pR, rL, rR, eL, eR, e]
+    have hdv : Matrix.reindex (Equiv.refl _) (Equiv.prodCongr rR rL) (doubledV v) =
+        Matrix.reindex pR pL (staircaseMiddle (A := Fin d) (E := Fin d) v) := by
+      rw [doubledV_eq_reindex_staircase]
+      ext ⟨i, j⟩ ⟨k, l⟩
+      simp [Matrix.reindex_apply, pL, pR, rL, rR, eL, eR, e]
+    rw [hdu, hdv]
+    have h := congrArg (Matrix.reindexLinearEquiv ℂ ℂ pL pR) hlocal
+    conv_rhs at h =>
+      rw [Matrix.smul_mul, map_smul, ← Matrix.reindexLinearEquiv_mul ℂ ℂ pL pL pR]
+    have hk : Matrix.reindexLinearEquiv ℂ ℂ pL pL
+        ((x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) ⊗ₖ
+          (x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)ᴴ) =
+        (x' : Matrix (Fin (d * d)) (Fin (d * d)) ℂ) ⊗ₖ
+          (x' : Matrix (Fin (d * d)) (Fin (d * d)) ℂ)ᴴ := by
+      rw [Matrix.coe_reindexLinearEquiv]
+      dsimp only [x', pL]
+      rw [Matrix.conjTranspose_reindex]
+      exact (Matrix.kroneckerMap_reindex (fun a b : ℂ ↦ a * b) e e e e
+        (x : Matrix _ _ ℂ) (x : Matrix _ _ ℂ)ᴴ).symm
+    rw [hk, Matrix.coe_reindexLinearEquiv, ← Matrix.conjTranspose_reindex, ← Matrix.smul_mul] at h
+    exact h
   rcases heven with ⟨m, rfl⟩
   have : NeZero m := ⟨by omega⟩
-  exact mpo_even_eq_conjTranspose_of_blockTwo
-    (S.doubled.mpo_blockTwo_eq_conjTranspose_of_local_sign σ hσ x' hraw m)
+  exact mpo_even_eq_conjTranspose_of_blockOp_two
+    ((S.doubled.reindexRanks rL rR).mpo_blockOp_two_eq_conjTranspose_of_local_sign σ hσ x' hraw m)
 
 /-- The literal local criterion for ANY supplied standard form in an
 explicit canonical ambient tensor, at exactly the even standard-form
 lengths of the source. Intermediate rank equalities are conclusions in
 the forward direction. Source: CPSV17, `PropChiral`, lines 1201–1252. -/
 theorem even_timeReversal_iff_exists_certificate
-    {d D ℓ r : ℕ} {W : MPOTensor (d * d) D}
+    {d D ℓ r : ℕ} {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D)}
     {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
     {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) (hW : IsMPUCanonicalFormII W) :

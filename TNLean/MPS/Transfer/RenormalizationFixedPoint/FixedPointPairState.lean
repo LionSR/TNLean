@@ -70,7 +70,7 @@ before eq. `eq:B_TM`, is the positive semidefinite matrix `√σᵀ ⊗ 1`
 * `MPSTensor.mpv_fixedPointTensor` — the periodic state of `P_∞` on `N` sites is
   the product of the `N` nearest-neighbour pairs, with cyclic pairing.
 * `MPSTensor.isTransferIdempotent_fixedPointTensor`,
-  `MPSTensor.hasPhysicalBlockingIsometry_fixedPointTensor` — `P_∞` is a
+  `MPSTensor.isTransferIdempotent_fixedPointTensor` — `P_∞` is a
   renormalization fixed point.
 * `MPSTensor.fixedPointPair_norm_sq` — `⟨ω|ω⟩ = Tr ρ = 1`.
 * `MPSTensor.bondRegrouping` — the regrouping of the sites `L_k ⊗ R_k` of a ring
@@ -263,16 +263,8 @@ transfer map `|ρ⟩⟨1|` is idempotent (arXiv:2307.01696, eq. `eq:B_TM`, where
 theorem isTransferIdempotent_fixedPointTensor {σ : Matrix (Fin D) (Fin D) ℂ}
     (hσ : σ.PosSemidef) (htr : σ.trace = 1) :
     IsTransferIdempotent (fixedPointTensor σ) := by
-  rw [IsTransferIdempotent, transferMap_fixedPointTensor hσ htr]
+  rw [IsTransferIdempotent, IsIdempotentElem, transferMap_fixedPointTensor hσ htr]
   exact LinearMap.ext fun X => fixedPointProj_idempotent σ _ X
-
-/-- `P_∞` satisfies the renormalization fixed-point relation `P_∞ P_∞ = P_∞` of
-arXiv:1606.00608, Definition `defRFP`, via a physical blocking isometry. -/
-theorem hasPhysicalBlockingIsometry_fixedPointTensor {σ : Matrix (Fin D) (Fin D) ℂ}
-    (hσ : σ.PosSemidef) (htr : σ.trace = 1) :
-    HasPhysicalBlockingIsometry (fixedPointTensor σ) :=
-  (isTransferIdempotent_iff_hasPhysicalBlockingIsometry _).1
-    (isTransferIdempotent_fixedPointTensor hσ htr)
 
 /-! ## Normalization of the pair -/
 

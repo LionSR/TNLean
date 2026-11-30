@@ -70,7 +70,7 @@ $X_1^\dagger(I_d\otimes\rho)$.  This is the left-invertibility of $X_1$ in
 arXiv:2502.20257, Theorem `thm:mpu`, read off from the weighted normalization
 `eq:thm1c` (arXiv:1703.09188, `Y1Y1X1X1`, lines 487--494). -/
 theorem X₁_leftInverse (S : SourceFactors U ρ) :
-    (S.X₁ᴴ * sourceWeight (d := d) ρ) * S.X₁ = 1 :=
+    (S.X₁ᴴ * sourceWeight (α := Fin d) ρ) * S.X₁ = 1 :=
   S.X₁_weighted_isometry
 
 /-- The second left factor is left-invertible, with left inverse $X_2^\dagger$.
@@ -126,8 +126,8 @@ theorem sourceFactors_isThreeLegged (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U) :
     (sourceFactors U hU.ρ hU.ρ_posDef).IsThreeLegged where
   leftRank_mul_rightRank := by
-    rw [mul_comm]
-    exact (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+    have h := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+    simpa only [Fintype.card_fin, mul_comm] using h
   sourceU_isUnitaryBetween := (hU.isMPUSimple_tfae.out 1 3).mp hsimple
   sourceV_isUnitaryBetween := (hU.isMPUSimple_tfae.out 1 4).mp hsimple
 
@@ -149,7 +149,7 @@ theorem exists_threeLegged (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple 
           (S.X₂ * S.Y₂) (α, i) (j, β) = U (i, j) α β) ∧
       (SourceFactors.sourceU U S).IsUnitaryBetween ∧
       (SourceFactors.sourceV U S).IsUnitaryBetween ∧
-      S.X₂ᴴ * S.X₂ = 1 ∧ S.X₁ᴴ * sourceWeight (d := d) hU.ρ * S.X₁ = 1 ∧
+      S.X₂ᴴ * S.X₂ = 1 ∧ S.X₁ᴴ * sourceWeight (α := Fin d) hU.ρ * S.X₁ = 1 ∧
       S.Y₁ * S.Z₁ = 1 ∧ S.Y₂ * S.Z₂ = 1 ∧
       ℓ[U] * r[U] = d * d := by
   let S := sourceFactors U hU.ρ hU.ρ_posDef

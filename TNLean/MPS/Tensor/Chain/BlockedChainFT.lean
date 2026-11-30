@@ -21,26 +21,18 @@ blocked tensors.
 
 namespace MPSChainTensor
 
-variable {d D : ℕ}
-
-/-- Constant blocked chain obtained by repeating the blocking `Kraus.block A L` at every site,
-with the blocked alphabet numbered by `Kraus.decodeBlockEquiv`. -/
-noncomputable def blockedChain (A : MPSTensor d D) (L n : ℕ) :
-    MPSChainTensor (Kraus.blockPhysDim d L) D n :=
-  fun _ => Kraus.reindexPhysical (Kraus.decodeBlockEquiv d L) (Kraus.block A L)
+/-- Constant blocked chain obtained by repeating the blocking `Kraus.block A L` at every site. -/
+def blockedChain {α β : Type*} [Fintype β] [DecidableEq β]
+    (A : MPTensor α β) (L n : ℕ) :
+    MPSChainTensor (Fin L → α) β n :=
+  fun _ => Kraus.block A L
 
 /-- If `A` is `L`-block injective, then the constant chain of `L`-blocked tensors
 is injective at every site. -/
-lemma blockedChain_isInjective (A : MPSTensor d D) (L n : ℕ)
-    (hA : Kraus.IsNBlkInjective A L) :
-    IsInjective (blockedChain A L n) := by
-  intro k
-  have h : Set.range (Kraus.reindexPhysical (Kraus.decodeBlockEquiv d L) (Kraus.block A L)) =
-      Set.range (Kraus.block A L) :=
-    (Kraus.decodeBlockEquiv d L).surjective.range_comp _
-  have hB := (Kraus.isNBlkInjective_iff_isInjective_block A L).1 hA
-  simp only [Kraus.IsInjective] at hB
-  simp only [blockedChain, Kraus.IsInjective, h, hB]
+lemma blockedChain_isInjective {α β : Type*} [Fintype β] [DecidableEq β]
+    (A : MPTensor α β) (L n : ℕ) (hA : Kraus.IsNBlkInjective A L) :
+    IsInjective (blockedChain A L n) :=
+  fun _ => (Kraus.isNBlkInjective_iff_isInjective_block A L).1 hA
 
 /-- **Fundamental Theorem for blocked chains**.
 
@@ -49,7 +41,8 @@ constant blocked chains built from
 `A^{[L]}` and `B^{[L]}` satisfy `SameMPV` on their combined tensors, then
 the blocked chains are gauge equivalent. -/
 theorem fundamentalTheorem_blockedChain
-    (A B : MPSTensor d D) (L n : ℕ)
+    {α : Type*} [Finite α] {D : ℕ}
+    (A B : MPTensor α (Fin D)) (L n : ℕ)
     (hn : 0 < n) (hD : 0 < D)
     (hA_block : Kraus.IsNBlkInjective A L)
     (hMPV : MPTensor.SameMPV

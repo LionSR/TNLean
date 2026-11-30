@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # Transport of the blocked physical-sector fixed point
@@ -49,116 +50,120 @@ private theorem blockTransportMap_isKrausCPTP {a b a' b' : Type*}
 
 private noncomputable def physicalBlockOneMap
     (F : PhysicalSectorFactorization K) :=
-  blockTransportMap (blockedIndexEquiv d)
-    (blockedIndexEquiv (Fintype.card (SectorSiteIndex F)))
+  blockTransportMap (finTwoArrowEquiv (Fin d))
+    (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
     F.physicalCoordinateMatrixTwo
 
 private noncomputable def physicalBlockOneInverseMap
     (F : PhysicalSectorFactorization K) :=
-  blockTransportMap (blockedIndexEquiv (Fintype.card (SectorSiteIndex F)))
-    (blockedIndexEquiv d) F.physicalCoordinateMatrixTwoᴴ
+  blockTransportMap (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
+    (finTwoArrowEquiv (Fin d)) F.physicalCoordinateMatrixTwoᴴ
 
 private noncomputable def physicalBlockTwoMap
     (F : PhysicalSectorFactorization K) :=
-  blockTransportMap (blockedPairEquiv d)
-    (blockedPairEquiv (Fintype.card (SectorSiteIndex F)))
+  blockTransportMap (blockOpTwoPairEquiv (Fin d))
+    (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F))))
     F.physicalCoordinateMatrixFour
 
 private noncomputable def physicalBlockTwoInverseMap
     (F : PhysicalSectorFactorization K) :=
-  blockTransportMap (blockedPairEquiv (Fintype.card (SectorSiteIndex F)))
-    (blockedPairEquiv d) F.physicalCoordinateMatrixFourᴴ
+  blockTransportMap (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F))))
+    (blockOpTwoPairEquiv (Fin d)) F.physicalCoordinateMatrixFourᴴ
 
 private theorem physicalBlockOneMap_isKrausCPTP
     (F : PhysicalSectorFactorization K) :
     IsKrausCPTP (physicalBlockOneMap F) :=
-  blockTransportMap_isKrausCPTP (blockedIndexEquiv d)
-    (blockedIndexEquiv (Fintype.card (SectorSiteIndex F)))
+  blockTransportMap_isKrausCPTP (finTwoArrowEquiv (Fin d))
+    (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
     F.physicalCoordinateMatrixTwo F.physicalCoordinateMatrixTwo_isometry
 
 private theorem physicalBlockOneInverseMap_isKrausCPTP
     (F : PhysicalSectorFactorization K) :
     IsKrausCPTP (physicalBlockOneInverseMap F) :=
   blockTransportMap_isKrausCPTP
-    (blockedIndexEquiv (Fintype.card (SectorSiteIndex F)))
-    (blockedIndexEquiv d) F.physicalCoordinateMatrixTwoᴴ
+    (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
+    (finTwoArrowEquiv (Fin d)) F.physicalCoordinateMatrixTwoᴴ
     (by simpa using F.physicalCoordinateMatrixTwo_coisometry)
 
 private theorem physicalBlockTwoMap_isKrausCPTP
     (F : PhysicalSectorFactorization K) :
     IsKrausCPTP (physicalBlockTwoMap F) :=
-  blockTransportMap_isKrausCPTP (blockedPairEquiv d)
-    (blockedPairEquiv (Fintype.card (SectorSiteIndex F)))
+  blockTransportMap_isKrausCPTP (blockOpTwoPairEquiv (Fin d))
+    (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F))))
     F.physicalCoordinateMatrixFour F.physicalCoordinateMatrixFour_isometry
 
 private theorem physicalBlockTwoInverseMap_isKrausCPTP
     (F : PhysicalSectorFactorization K) :
     IsKrausCPTP (physicalBlockTwoInverseMap F) :=
   blockTransportMap_isKrausCPTP
-    (blockedPairEquiv (Fintype.card (SectorSiteIndex F)))
-    (blockedPairEquiv d) F.physicalCoordinateMatrixFourᴴ
+    (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F))))
+    (blockOpTwoPairEquiv (Fin d)) F.physicalCoordinateMatrixFourᴴ
     (by simpa using F.physicalCoordinateMatrixFour_coisometry)
 
 private theorem physicalBlockOneMap_closure
     (F : PhysicalSectorFactorization K) (X : Matrix (Fin D) (Fin D) ℂ) :
-    physicalBlockOneMap F (physClose1 (blockTwo K) X) =
-      physClose1 (blockTwo F.sectorCoordinateTensor) X := by
+    physicalBlockOneMap F (physClose1 (K.blockOp 2) X) =
+      physClose1 (F.sectorCoordinateTensor.blockOp 2) X := by
   change Matrix.reindex
-      (blockedIndexEquiv (Fintype.card (SectorSiteIndex F))).symm
-      (blockedIndexEquiv (Fintype.card (SectorSiteIndex F))).symm
+      (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F)))).symm
+      (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F)))).symm
       (singleKrausMap F.physicalCoordinateMatrixTwo
-        (Matrix.reindex (blockedIndexEquiv d) (blockedIndexEquiv d)
-          (physClose1 (blockTwo K) X))) = _
-  rw [physClose1_blockTwo_reindex_eq_physClose2 K X]
+        (Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
+          (physClose1 (K.blockOp 2) X))) = _
+  rw [physClose1_blockOp_two_reindex K X]
   rw [F.physicalCoordinateMatrixTwo_physClose2]
-  rw [← physClose1_blockTwo_reindex_eq_physClose2 F.sectorCoordinateTensor X]
+  rw [← physClose1_blockOp_two_reindex F.sectorCoordinateTensor X]
+  ext σ τ
   simp
 
 private theorem physicalBlockOneInverseMap_closure
     (F : PhysicalSectorFactorization K) (X : Matrix (Fin D) (Fin D) ℂ) :
     physicalBlockOneInverseMap F
-        (physClose1 (blockTwo F.sectorCoordinateTensor) X) =
-      physClose1 (blockTwo K) X := by
-  change Matrix.reindex (blockedIndexEquiv d).symm (blockedIndexEquiv d).symm
+        (physClose1 (F.sectorCoordinateTensor.blockOp 2) X) =
+      physClose1 (K.blockOp 2) X := by
+  change Matrix.reindex (finTwoArrowEquiv (Fin d)).symm (finTwoArrowEquiv (Fin d)).symm
       (singleKrausMap F.physicalCoordinateMatrixTwoᴴ
         (Matrix.reindex
-          (blockedIndexEquiv (Fintype.card (SectorSiteIndex F)))
-          (blockedIndexEquiv (Fintype.card (SectorSiteIndex F)))
-          (physClose1 (blockTwo F.sectorCoordinateTensor) X))) = _
-  rw [physClose1_blockTwo_reindex_eq_physClose2 F.sectorCoordinateTensor X]
+          (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
+          (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F))))
+          (physClose1 (F.sectorCoordinateTensor.blockOp 2) X))) = _
+  rw [physClose1_blockOp_two_reindex F.sectorCoordinateTensor X]
   rw [F.physicalCoordinateMatrixTwo_conjTranspose_physClose2]
-  rw [← physClose1_blockTwo_reindex_eq_physClose2 K X]
+  rw [← physClose1_blockOp_two_reindex K X]
+  ext σ τ
   simp
 
 private theorem physicalBlockTwoMap_closure
     (F : PhysicalSectorFactorization K) (X : Matrix (Fin D) (Fin D) ℂ) :
-    physicalBlockTwoMap F (physClose2 (blockTwo K) X) =
-      physClose2 (blockTwo F.sectorCoordinateTensor) X := by
+    physicalBlockTwoMap F (physClose2 (K.blockOp 2) X) =
+      physClose2 (F.sectorCoordinateTensor.blockOp 2) X := by
   change Matrix.reindex
-      (blockedPairEquiv (Fintype.card (SectorSiteIndex F))).symm
-      (blockedPairEquiv (Fintype.card (SectorSiteIndex F))).symm
+      (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F)))).symm
+      (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F)))).symm
       (singleKrausMap F.physicalCoordinateMatrixFour
-        (Matrix.reindex (blockedPairEquiv d) (blockedPairEquiv d)
-          (physClose2 (blockTwo K) X))) = _
-  rw [physClose2_blockTwo_reindex_eq_physClose4 K X]
+        (Matrix.reindex (blockOpTwoPairEquiv (Fin d)) (blockOpTwoPairEquiv (Fin d))
+          (physClose2 (K.blockOp 2) X))) = _
+  rw [physClose2_blockOp_two_reindex K X]
   rw [F.physicalCoordinateMatrixFour_physClose4]
-  rw [← physClose2_blockTwo_reindex_eq_physClose4 F.sectorCoordinateTensor X]
+  rw [← physClose2_blockOp_two_reindex F.sectorCoordinateTensor X]
+  ext σ τ
   simp
 
 private theorem physicalBlockTwoInverseMap_closure
     (F : PhysicalSectorFactorization K) (X : Matrix (Fin D) (Fin D) ℂ) :
     physicalBlockTwoInverseMap F
-        (physClose2 (blockTwo F.sectorCoordinateTensor) X) =
-      physClose2 (blockTwo K) X := by
-  change Matrix.reindex (blockedPairEquiv d).symm (blockedPairEquiv d).symm
+        (physClose2 (F.sectorCoordinateTensor.blockOp 2) X) =
+      physClose2 (K.blockOp 2) X := by
+  change Matrix.reindex (blockOpTwoPairEquiv (Fin d)).symm (blockOpTwoPairEquiv (Fin d)).symm
       (singleKrausMap F.physicalCoordinateMatrixFourᴴ
         (Matrix.reindex
-          (blockedPairEquiv (Fintype.card (SectorSiteIndex F)))
-          (blockedPairEquiv (Fintype.card (SectorSiteIndex F)))
-          (physClose2 (blockTwo F.sectorCoordinateTensor) X))) = _
-  rw [physClose2_blockTwo_reindex_eq_physClose4 F.sectorCoordinateTensor X]
+          (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F))))
+          (blockOpTwoPairEquiv (Fin (Fintype.card (SectorSiteIndex F))))
+          (physClose2 (F.sectorCoordinateTensor.blockOp 2) X))) = _
+  rw [physClose2_blockOp_two_reindex F.sectorCoordinateTensor X]
   rw [F.physicalCoordinateMatrixFour_conjTranspose_physClose4]
-  rw [← physClose2_blockTwo_reindex_eq_physClose4 K X]
+  rw [← physClose2_blockOp_two_reindex K X]
+  ext σ τ
   simp
 
 /-- The original two-site blocked tensor is a renormalization fixed point.
@@ -186,8 +191,8 @@ Source: arXiv:1606.00608, Definition 4.1, lines 645--659; Proposition C.7,
 lines 1510--1563; and the twice-applied channel observation at lines
 1821--1825. -/
 theorem NeighboringTraceFactorization.blockTwo_isRFPViaTS
-    (H : NeighboringTraceFactorization F) : IsRFPViaTS (blockTwo K) := by
-  rcases H.blockTwo_sectorCoordinateTensor_isRFPViaTS with
+    (H : NeighboringTraceFactorization F) : IsRFPViaTS (K.blockOp 2) := by
+  rcases H.blockOp_two_sectorCoordinateTensor_isRFPViaTS with
     ⟨sectorS, sectorT, hSectorS, hSectorT, hSectorSClose, hSectorTClose⟩
   let rawS := F.physicalBlockOneInverseMap ∘ₗ sectorS ∘ₗ F.physicalBlockTwoMap
   let rawT := F.physicalBlockTwoInverseMap ∘ₗ sectorT ∘ₗ F.physicalBlockOneMap
@@ -200,12 +205,12 @@ theorem NeighboringTraceFactorization.blockTwo_isRFPViaTS
       F.physicalBlockTwoInverseMap_isKrausCPTP
   · intro X
     change F.physicalBlockOneInverseMap
-      (sectorS (F.physicalBlockTwoMap (physClose2 (blockTwo K) X))) = _
+      (sectorS (F.physicalBlockTwoMap (physClose2 (K.blockOp 2) X))) = _
     rw [F.physicalBlockTwoMap_closure, hSectorSClose,
       F.physicalBlockOneInverseMap_closure]
   · intro X
     change F.physicalBlockTwoInverseMap
-      (sectorT (F.physicalBlockOneMap (physClose1 (blockTwo K) X))) = _
+      (sectorT (F.physicalBlockOneMap (physClose1 (K.blockOp 2) X))) = _
     rw [F.physicalBlockOneMap_closure, hSectorTClose,
       F.physicalBlockTwoInverseMap_closure]
 

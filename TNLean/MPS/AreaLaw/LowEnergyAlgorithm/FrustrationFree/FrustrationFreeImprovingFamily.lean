@@ -15,6 +15,8 @@ import QICLean.ManyBody.Sites.OperatorSchmidtRank
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.ManyBody.Sites.Twirl
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.Spectral.Gap.RegionalReplacementGap
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeThreeRegion
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 import QICLean.Analysis.Parameter.PolynomialFilterParameters
@@ -299,13 +301,6 @@ private theorem aeval_conj_linearIsometryEquiv {E F : Type*} [NormedAddCommGroup
   Polynomial.aeval_algHom_apply
     Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom X Q
 
-/-- A polynomial commutes with the Euclidean operator of a matrix. -/
-private theorem aeval_toEuclideanCLM {n : Type*} [Fintype n] [DecidableEq n]
-    (X : Matrix n n ℂ) (Q : Polynomial ℂ) :
-    Polynomial.aeval (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := n) X) Q =
-      Matrix.toEuclideanCLM (𝕜 := ℂ) (n := n) (Polynomial.aeval X Q) :=
-  Polynomial.aeval_algHom_apply (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := n)).toAlgEquiv.toAlgHom X Q
-
 /-- The squared Chebyshev contraction of the long-interval family, in the form of the scalar
 parameter budget. -/
 private theorem chebyshev_contraction_eq (ℓ : ℕ) (g : ℝ) (hℓ : 1 ≤ ℓ) :
@@ -401,7 +396,7 @@ private theorem exists_long_frustrationFree_family
       exact hmem
     have h3 := threeRegion_gap hh Φ.mem hg hgap hab hb (v.orthonormal.norm_eq_one i) hmem'
     rw [← hlam_eq] at h3
-    have h15 := gap_ratio_le hg hg1
+    have h15 := ContinuousLinearMap.gap_ratio_le hg hg1
     norm_num only [show (2 : ℝ) ^ 2 = 4 by norm_num] at h15
     exact h15.trans h3
   have hcluster : Submodule.spectralSpanLE v lam 0 = Submodule.spectralSpanLE v lam (g / 20) := by

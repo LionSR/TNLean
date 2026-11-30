@@ -324,11 +324,11 @@ Hermitian centers, without changing either the covering radius or this
 cardinality bound. Indeed, replacing a center $X$ by $(X+X^*)/2$ cannot
 increase its trace-norm distance from a Hermitian boundary density. Thus the
 boundary residual belongs to the real space of Hermitian matrices. The theorem
-\leanid{TNLean.MPS.AreaLaw.compressedBoundary\_rectangularTraceNorm\_le\_iff\_exists\_posSemidef\_sub}
+\leanid{BoundarySDP.compressedBoundary\_rectangularTraceNorm\_le\_iff\_exists\_posSemidef\_sub}
 now gives the corresponding semidefinite representation explicitly: there are
 $P,N\ge0$ such that the residual is $P-N$ and
 $\operatorname{tr}P+\operatorname{tr}N\le\eta$. The predicate
-\leanid{TNLean.MPS.AreaLaw.IsCompressedBoundarySDPFeasibleAtEnergy}
+\leanid{BoundarySDP.IsCompressedBoundarySDPFeasibleAtEnergy}
 also includes positivity and normalization of the compressed density and its
 linear energy inequality. Its feasibility is proved equivalent to the original
 compressed density problem at every energy threshold. The finite-precision
@@ -354,43 +354,43 @@ $\epsilon_b$ and carries explicit schoolbook arithmetic accounting.  What
 remains is the polynomial bit-complexity estimate asserted by the source.
 The residual norm itself can now be certified from ordinary matrix entries.
 The theorems
-\leanid{TNLean.MPS.AreaLaw.rectangularTraceNorm\_le\_card\_sq\_mul\_of\_entry\_norm\_le}
+\leanid{BoundarySDP.rectangularTraceNorm\_le\_card\_sq\_mul\_of\_entry\_norm\_le}
 and
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of\_entrywise\_residual}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of\_entrywise\_residual}
 show that an order-$r$ residual whose entries have modulus at most $\zeta$ has
 trace norm at most $r^2\zeta$.  Hence certified entrywise arithmetic with
 $r^2\zeta\le\delta$ directly discharges the residual clause of the unified
 solver specification.
 Spectral certification is now reduced to entries as well.  The theorem
-\leanid{TNLean.MPS.AreaLaw.neg\_le\_minEigenvalue\_of\_gershgorin}
+\leanid{BoundarySDP.neg\_le\_minEigenvalue\_of\_gershgorin}
 proves that a Hermitian matrix whose Gershgorin row intervals lie to the right
 of $-\epsilon$ has least eigenvalue at least $-\epsilon$.  Its three-variable
 wrapper
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of\_gershgorin}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of\_gershgorin}
 combines these row tests for the density and two auxiliary matrices with the
 entrywise residual test.  Gershgorin is only a sufficient shortcut and imposes
 no condition on the matrices accepted by the general solver interface.  The
 complete alternative is the equivalence
-\leanid{TNLean.MPS.AreaLaw.Matrix.IsHermitian.neg\_le\_minEigenvalue\_iff\_exists\_gram\_factor}:
+\leanid{BoundarySDP.Matrix.IsHermitian.neg\_le\_minEigenvalue\_iff\_exists\_gram\_factor}:
 $-\epsilon\le\lambda_{\min}(A)$ if and only if
 $A+\epsilon I=RR^*$ for some complex matrix $R$.  The wrapper
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of\_gram\_factors}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of\_gram\_factors}
 accepts such factors for all three cone variables and combines them with the
 entrywise residual test.  Thus the nonscalar conditions have a complete
 finite algebraic certificate; trace and energy remain scalar comparisons.
 The factor identities may also be approximate.  The theorem
-\leanid{TNLean.MPS.AreaLaw.neg\_le\_minEigenvalue\_of\_approx\_gram\_factor}
+\leanid{BoundarySDP.neg\_le\_minEigenvalue\_of\_approx\_gram\_factor}
 shows that entrywise factorization error $\zeta$ in order $r$ costs at most
 $(r+1)\zeta$ in the spectral lower bound.  Its unified wrapper
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of\_approx\_gram\_factors}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of\_approx\_gram\_factors}
 absorbs these errors for all three cone variables into $\epsilon$ and
 $\epsilon_b$.  Exact Gram factors are recovered at $\zeta=0$, so this stable
 certificate does not narrow the feasible cone.  Constructing and encoding
 suitable matrices and factors with polynomial bit complexity remains open.
 The elementary input-size implication is now explicit.  The theorems
-\leanid{TNLean.MPS.AreaLaw.compressedSDPInputBitSizeBound\_le\_of\_height\_le\_two\_pow}
+\leanid{BoundarySDP.compressedSDPInputBitSizeBound\_le\_of\_height\_le\_two\_pow}
 and
-\leanid{TNLean.MPS.AreaLaw.compressedSDPInputBitSizeBound\_le\_of\_order\_and\_height\_bounds}
+\leanid{BoundarySDP.compressedSDPInputBitSizeBound\_le\_of\_order\_and\_height\_bounds}
 show that a common height at most $2^p$ costs at most $p+1$ bits per rational
 coordinate, and that matrix orders bounded by $M$ give total input size at
 most $2(M^3+2M^2+2)(p+1)$.  Consequently the remaining bit-complexity task is
@@ -410,7 +410,7 @@ conditioning estimate an explicit arithmetic hypothesis rather than hiding it
 in the ambient matrix representation.  The constructor
 \leanid{TNLean.MPS.AreaLaw.rationalStructuredCompressedSDPInputEncodingOfHeightBounds}
 combines separate bounds on these five parts at the maximum
-\leanid{TNLean.MPS.AreaLaw.rationalStructuredCompressedSDPInputHeight}.  The
+\leanid{BoundarySDP.rationalStructuredCompressedSDPInputHeight}.  The
 theorem
 \leanid{TNLean.MPS.AreaLaw.structuredCompressedSDPInputBitSizeBound\_le\_of\_component\_height\_bounds}
 then derives the quadratic input bound directly when each component height is
@@ -433,7 +433,7 @@ Rational existence is now separated from polynomial conditioning.  The theorem
 shows that every support isometry has rational support coordinates at every
 positive mesh.  It chooses a finite bound $R$ for the exact coefficients and
 retained-vector norms, obtains rational coefficients with the explicit height
-\leanid{TNLean.MPS.AreaLaw.rationalBoundedMatrixGridHeight} evaluated at
+\leanid{BoundarySDP.rationalBoundedMatrixGridHeight} evaluated at
 $(R,\delta)$, and bounds the error in every reconstructed bond slice by
 $|S|\delta R$.
 The component results
@@ -450,11 +450,11 @@ orthonormal.  The theorem
 chooses the canonical inner-product coordinates and proves that every
 coefficient has modulus at most one.  Here the norm of each bond slice is at
 most the norm of its isometry column, using
-\leanid{TNLean.MPS.AreaLaw.norm\_euclidean\_prod\_slice\_le}.
+\leanid{Matrix.norm\_euclidean\_prod\_slice\_le}.
 Consequently
 \leanid{TNLean.MPS.AreaLaw.exists\_rational\_boundarySupportOrthonormalCoordinates}
 produces rational coefficients of height
-\leanid{TNLean.MPS.AreaLaw.rationalBoundedMatrixGridHeight} evaluated at
+\leanid{BoundarySDP.rationalBoundedMatrixGridHeight} evaluated at
 $(1,\delta)$ and reconstructs every slice within $|S|\delta$.  This removes
 the conditioning parameter entirely under orthonormality.  The
 orthonormal-span construction described below applies this route to every
@@ -472,7 +472,7 @@ support coefficients, their $|S|\delta$ slice error, a complete structured
 input encoding, and the quadratic bit-size estimate whenever all five component
 heights are bounded by $2^p$.
 The dyadic dependence is explicit rather than asymptotic.  The theorem
-\leanid{TNLean.MPS.AreaLaw.rationalBoundedMatrixGridHeight\_one\_inv\_two\_pow\_le}
+\leanid{BoundarySDP.rationalBoundedMatrixGridHeight\_one\_inv\_two\_pow\_le}
 shows that mesh $2^{-t}$ at coefficient radius one has height at most
 $2^{2t+5}$.  Its assembled corollary
 \leanid{TNLean.MPS.AreaLaw.exists\_dyadicRationalStructuredCompressedSDPInputEncoding\_of\_orthonormal}
@@ -484,15 +484,15 @@ most
 provided the other four component heights obey the same exponential bound.
 The objective and boundary-center parts now have the required general estimate.
 If their entries are bounded by $2^u$, then
-\leanid{TNLean.MPS.AreaLaw.rationalBoundedMatrixGridHeight\_inv\_two\_pow\_le}
+\leanid{BoundarySDP.rationalBoundedMatrixGridHeight\_inv\_two\_pow\_le}
 bounds the height of the radius-$2^u$, mesh-$2^{-t}$ grid by
 $2^{2u+2t+5}$.  The same estimate holds for every larger mesh: if
 $2^{-t}\leq\delta$, then
-\leanid{TNLean.MPS.AreaLaw.rationalMatrixGridOrder\_le\_two\_pow} and
-\leanid{TNLean.MPS.AreaLaw.rationalBoundedMatrixGridHeight\_le\_two\_pow\_of\_inv\_two\_pow\_le}
+\leanid{BoundarySDP.rationalMatrixGridOrder\_le\_two\_pow} and
+\leanid{BoundarySDP.rationalBoundedMatrixGridHeight\_le\_two\_pow\_of\_inv\_two\_pow\_le}
 give order at most $2^t$ and height at most $2^{2u+2t+5}$ for the
 $\delta$-grid.  The constructive theorem
-\leanid{TNLean.MPS.AreaLaw.exists\_dyadic\_rational\_rectangular\_approximation}
+\leanid{BoundarySDP.exists\_dyadic\_rational\_rectangular\_approximation}
 simultaneously supplies the rational matrix, this height bound, and entrywise
 error at most $2^{-t}$.  Thus polynomial bit complexity for these matrix parts
 reduces to polynomial bounds on the logarithms of their entry radii and on the
@@ -508,7 +508,7 @@ $|S|2^{-t}$, and a complete structured encoding of size at most
 \]
 assuming the two rational shift heights fit under the same common exponent.
 Those shift assumptions can now be discharged canonically.  The theorem
-\leanid{TNLean.MPS.AreaLaw.rationalPositiveTolerance\_inv\_two\_pow\_hasRationalCoordinatesOfHeight}
+\leanid{BoundarySDP.rationalPositiveTolerance\_inv\_two\_pow\_hasRationalCoordinatesOfHeight}
 shows that the positive rational tolerance chosen below $2^{-t}$ has height at
 most $2^{t+2}$.  Consequently
 \leanid{TNLean.MPS.AreaLaw.exists\_dyadicStructuredInput\_of\_bounded\_orthonormal\_withCanonicalShifts}
@@ -535,7 +535,7 @@ arithmetic construction in one theorem.  Thus orthonormality and the auxiliary
 dimension bound are no longer external hypotheses of this branch.
 For the physical compressed objective, the entrywise boundedness hypothesis is
 also immediate from the operator-norm estimate
-\leanid{TNLean.MPS.AreaLaw.norm\_isometricCompression\_apply\_le}:
+\leanid{Matrix.norm\_isometricCompression\_apply\_le}:
 every entry of $Z^*HZ$ has modulus at most $\|H\|$.
 Together with the trace-norm bound on the boundary center,
 \leanid{TNLean.MPS.AreaLaw.bounded\_compressedObjective\_and\_boundaryCenter}
@@ -782,7 +782,7 @@ Hence the indexed/finite-family interface is now closed in both directions.
 For the executable search formulation, integration with rationalized bond
 trimming and error reduction remains an operation-count problem.
 For bond trimming, the first density input is now formalized:
-\leanid{TNLean.MPS.AreaLaw.exists\_rationalComplex\_close} proves that every
+\leanid{BoundarySDP.exists\_rationalComplex\_close} proves that every
 complex scalar has a Gaussian-rational approximation at any positive norm
 tolerance. Apply this simultaneously to the finite
 scalar and local-tensor parameter space of an open-boundary MPS. That space is
@@ -805,20 +805,20 @@ The combined theorem
 packages the actual coefficient representation of every support-isometry
 column together with this canonical quadratic bit-size bound.
 Completeness is also recorded directly for the unified predicate.  The theorem
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_gram\_factors}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_gram\_factors}
 extracts Gram factors for all three shifted cone variables from every accepted
 certificate, and bounds every boundary-residual entry by the certified
 trace-norm residual.  The elementary estimate
-\leanid{TNLean.MPS.AreaLaw.norm\_sq\_apply\_le\_re\_trace\_mul\_conjTranspose}
+\leanid{BoundarySDP.norm\_sq\_apply\_le\_re\_trace\_mul\_conjTranspose}
 also bounds every squared entry of a Gram factor by the trace of its Gram
 matrix.  Consequently the extracted density factor has squared entries at
 most $1+\kappa+n\epsilon$, and the two auxiliary factors have squared entries
 at most $\eta+2r\epsilon_b$.  Thus the factor-and-entry witness format covers
 the full mathematical specification inside explicit bounded regions.  The
 theorems
-\leanid{TNLean.MPS.AreaLaw.exists\_finset\_bounded\_gram\_factor\_net}
+\leanid{BoundarySDP.exists\_finset\_bounded\_gram\_factor\_net}
 and
-\leanid{TNLean.MPS.AreaLaw.exists\_finset\_bounded\_gram\_certificate\_net}
+\leanid{BoundarySDP.exists\_finset\_bounded\_gram\_certificate\_net}
 now discretize each such region with an explicit cardinality.  For squared-entry
 bound $C$ and factor-grid spacing $\delta$, the induced entrywise Gram error is
 $d\delta(2\sqrt C+\delta)$.  This is precisely the error form accepted by the
@@ -827,50 +827,50 @@ production of the primary matrix variables and polynomial bit complexity of
 the full arithmetic search, not loss of feasible solutions, unbounded
 witnesses, or uncontrolled factor rounding.
 The auxiliary mesh parameter has also been eliminated.  The definition
-\leanid{TNLean.MPS.AreaLaw.gramCertificateMesh} chooses
+\leanid{BoundarySDP.gramCertificateMesh} chooses
 \[
   \delta=\frac{\zeta}{d(2\sqrt C+1)+\zeta},
 \]
 and
-\leanid{TNLean.MPS.AreaLaw.gramCertificateMesh\_error\_le}
+\leanid{BoundarySDP.gramCertificateMesh\_error\_le}
 proves $d\delta(2\sqrt C+\delta)\le\zeta$.  Consequently
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_finite\_gram\_search}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_finite\_gram\_search}
 places the three factors of every accepted certificate in explicit finite
 grids whose representatives satisfy the requested approximate Gram identities.
 The grids are now concrete rather than existential.  The definitions
-\leanid{TNLean.MPS.AreaLaw.unitRealGrid},
-\leanid{TNLean.MPS.AreaLaw.scaledRealGrid}, and
-\leanid{TNLean.MPS.AreaLaw.complexMatrixGrid}
+\leanid{BoundarySDP.unitRealGrid},
+\leanid{BoundarySDP.scaledRealGrid}, and
+\leanid{BoundarySDP.complexMatrixGrid}
 form finite coordinate products, and
-\leanid{TNLean.MPS.AreaLaw.exists\_mem\_complexMatrixGrid}
+\leanid{BoundarySDP.exists\_mem\_complexMatrixGrid}
 proves their entrywise covering property.  The specialized definition
-\leanid{TNLean.MPS.AreaLaw.gramCertificateGrid} has the explicit cardinality
+\leanid{BoundarySDP.gramCertificateGrid} has the explicit cardinality
 bound
-\leanid{TNLean.MPS.AreaLaw.gramCertificateGrid\_card\_le}.  Finally,
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_explicit\_gram\_search}
+\leanid{BoundarySDP.gramCertificateGrid\_card\_le}.  Finally,
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_explicit\_gram\_search}
 places the three rounded factors in these named grids.  Hence enumeration of
 the factor coordinates is no longer part of the open gap.
 The primary matrices are now bounded and discretized as well.
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.entry\_norm\_bounds}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.entry\_norm\_bounds}
 derives explicit radii $nC_A+\epsilon$ and $rC_b+\epsilon_b$ from the bounded
 Gram factors.  The concrete grid
-\leanid{TNLean.MPS.AreaLaw.boundedMatrixGrid} has its cardinality controlled by
-\leanid{TNLean.MPS.AreaLaw.boundedMatrixGrid\_card\_le}, and
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_explicit\_primary\_search}
+\leanid{BoundarySDP.boundedMatrixGrid} has its cardinality controlled by
+\leanid{BoundarySDP.boundedMatrixGrid\_card\_le}, and
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_explicit\_primary\_search}
 places $A,P,N$ in these grids at arbitrary positive entry tolerances.
 Hermiticity and the scalar trace conditions are no longer open:
-\leanid{TNLean.MPS.AreaLaw.hermitianBoundedMatrixGrid} preserves
+\leanid{BoundarySDP.hermitianBoundedMatrixGrid} preserves
 Hermiticity without increasing entrywise error, while
-\leanid{TNLean.MPS.AreaLaw.abs\_one\_sub\_re\_trace\_le\_of\_entry\_rounding}
+\leanid{BoundarySDP.abs\_one\_sub\_re\_trace\_le\_of\_entry\_rounding}
 and
-\leanid{TNLean.MPS.AreaLaw.re\_trace\_add\_le\_of\_entry\_rounding}
+\leanid{BoundarySDP.re\_trace\_add\_le\_of\_entry\_rounding}
 give the sharp losses $n\theta_A$ and $2r\theta_b$.  These conclusions are
 included directly in the explicit primary-search theorem.
 The remaining linear losses are now formalized there as well.  Isometric
 compression gives residual loss
 $n^2\theta_A+2r^2\theta_b$, and the objective loss is
 $\lVert K\rVert n^2\theta_A$.  Finally,
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_explicit\_rounded\_certificate}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_explicit\_rounded\_certificate}
 combines the three primary grids and three Gram grids.  Its rounded matrices
 satisfy the unified predicate with
 \[
@@ -884,67 +884,67 @@ satisfy the unified predicate with
  E'=E+\lVert K\rVert n^2\theta_A.
 \]
 The canonical allocation
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_uniformly\_rounded\_certificate}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_uniformly\_rounded\_certificate}
 removes the four independent mesh choices: for one allowance $\omega>0$, it
 uses $\omega/(2(d+1)^2)$ in matrix order $d$.  All scalar losses are then at
 most $\omega$, except for a boundary-residual loss of at most $2\omega$; the
 objective loss is at most $\lVert K\rVert\omega$.
-The definition \leanid{TNLean.MPS.AreaLaw.uniformCertificateSearchGrid}
+The definition \leanid{BoundarySDP.uniformCertificateSearchGrid}
 packages the six coordinate grids into a single finite search space, and
-\leanid{TNLean.MPS.AreaLaw.uniformCertificateSearchGrid\_card\_le} bounds its
+\leanid{BoundarySDP.uniformCertificateSearchGrid\_card\_le} bounds its
 cardinality by the product of the six explicit coordinate bounds.  The rounded
 certificate theorem also records membership in this product, so assembling the
 search space and counting its candidates are no longer open parts of the gap.
 An exact-coordinate alternative is now available as well.
-\leanid{TNLean.MPS.AreaLaw.rationalBoundedMatrixGrid} stores the real and
+\leanid{BoundarySDP.rationalBoundedMatrixGrid} stores the real and
 imaginary parts as rational numbers with a common natural denominator;
-\leanid{TNLean.MPS.AreaLaw.exists\_mem\_rationalBoundedMatrixGrid} proves the
+\leanid{BoundarySDP.exists\_mem\_rationalBoundedMatrixGrid} proves the
 same entrywise covering property, and
-\leanid{TNLean.MPS.AreaLaw.rationalBoundedMatrixGrid\_card\_le} gives the bound
+\leanid{BoundarySDP.rationalBoundedMatrixGrid\_card\_le} gives the bound
 $(2BM+1)^{2d^2}$.  Thus irrational coordinate storage is no longer necessary
 for bounded primary matrices.  The Gram factors now have an exact-coordinate
-replacement as well: \leanid{TNLean.MPS.AreaLaw.rationalGramCertificateGrid}
+replacement as well: \leanid{BoundarySDP.rationalGramCertificateGrid}
 uses radius $\lceil C\rceil+1$ rather than $\sqrt C$, and
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_rational\_gram\_search}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_rational\_gram\_search}
 places all three approximate Gram witnesses in these grids.  The ordered-list
-scan \leanid{TNLean.MPS.AreaLaw.firstAcceptedRationalApproxCertificate} now
+scan \leanid{BoundarySDP.firstAcceptedRationalApproxCertificate} now
 returns the first accepted candidate, with separate soundness and completeness
 theorems.  The evaluator
-\leanid{TNLean.MPS.AreaLaw.RationalCertificateCode.testValues} computes the
+\leanid{BoundarySDP.RationalCertificateCode.testValues} computes the
 complete record directly from a rational certificate code and rational fixed
 data, and its decoding theorem identifies every tested value with the
 corresponding complex matrix expression.  The fully discrete grid
-\leanid{TNLean.MPS.AreaLaw.rationalCertificateCodeGrid} takes its radii and
+\leanid{BoundarySDP.rationalCertificateCodeGrid} takes its radii and
 denominators as natural-number inputs, while
-\leanid{TNLean.MPS.AreaLaw.searchRationalCertificateCodeGrid} canonically
+\leanid{BoundarySDP.searchRationalCertificateCodeGrid} canonically
 selects the least encoded accepted member and certifies its decoded approximate
 semidefinite problem.  The tolerance-driven code grid is exactly this discrete
 grid at the displayed eight parameters.  These parameters are now computed by
-\leanid{TNLean.MPS.AreaLaw.rationalCertificateGridParameters} using rational
+\leanid{BoundarySDP.rationalCertificateGridParameters} using rational
 arithmetic and natural ceilings, and the cast-agreement theorem identifies the
 result with the real-valued grid.  End-to-end completeness is now formalized:
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_accepted\_rational\_code}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_accepted\_rational\_code}
 places an accepted code in the tolerance-driven grid, with the explicit
 $r^2(\delta+2\omega)$ trace-norm boundary allowance and objective allowance
 $\lVert K\rVert\omega$, and
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_search\_result}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_search\_result}
 proves that the executable search returns a code.  Finally,
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_search\_result\_and\_cost\_le}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_search\_result\_and\_cost\_le}
 pairs this successful run with the established schoolbook bit-cost bound for
 the same grid parameters.  No separate height hypothesis is required:
-\leanid{TNLean.MPS.AreaLaw.rationalCompressedSDPInputCodeHeight} takes the
+\leanid{BoundarySDP.rationalCompressedSDPInputCodeHeight} takes the
 maximum coordinate height of the three rational matrix codes and two shifts,
 while
-\leanid{TNLean.MPS.AreaLaw.rationalCompressedSDPInputEncodingOfCodes}
+\leanid{BoundarySDP.rationalCompressedSDPInputEncodingOfCodes}
 packages the resulting five bounds.  The returned certificate is now composed
 with the physical viable-vector theorem.  The intervening
 fixed-data step is now complete:
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_accepted\_approx\_data\_code}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_accepted\_approx\_data\_code}
 uses entrywise approximations $QZ,QK,QX$ and rational upper bounds for all
 induced objective and boundary losses, without requiring $QZ$ to be isometric;
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_approx\_data\_search\_result}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_approx\_data\_search\_result}
 then proves that the executable search succeeds.  In the reverse direction,
-\leanid{TNLean.MPS.AreaLaw.searchRationalCertificateCodeGridOfTolerances\_exact\_data\_sdp\_sound}
+\leanid{BoundarySDP.searchRationalCertificateCodeGridOfTolerances\_exact\_data\_sdp\_sound}
 transfers every returned code back to the exact $Z,K,X$, adding precisely the
 objective, boundary-centre, and coordinate-map losses.  The next physical
 composition can now charge the search rounding increment in the auxiliary
@@ -952,26 +952,26 @@ trace budget, from $\eta$ to $\eta+\rho$, as boundary slack: this is the theorem
 \leanid{ManyBody.ChainInteraction.exists\_viable\_vector\_of\_approx\_sdp\_error\_budget\_with\_trace\_slack},
 whose boundary error contains the additional term $e_\eta$.
 The numerical completeness and soundness directions are packaged together by
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_approx\_data\_search\_result\_and\_exact\_certificate}:
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_approx\_data\_search\_result\_and\_exact\_certificate}:
 it returns one rational code, its executable search equation, and its decoded
 certificate for the exact fixed data.
 The companion theorem
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_approx\_data\_search\_result\_and\_cost\_le}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_approx\_data\_search\_result\_and\_cost\_le}
 pairs the same approximate-data completeness statement with the explicit
 schoolbook bit-cost bound.  Its operand length is the canonical maximum height
 of the three rational fixed-data codes and the two cone shifts; no separate
 height hypothesis is introduced.
 The rational approximation heights are now connected to this code-level cost
 statement.  The representation theorem
-\leanid{TNLean.MPS.AreaLaw.RationalRectMatrixCode.exists\_code\_of\_hasRationalEntriesOfHeight}
+\leanid{BoundarySDP.RationalRectMatrixCode.exists\_code\_of\_hasRationalEntriesOfHeight}
 turns a finite rational-coordinate matrix of height at most $H$ into a code of
 canonical height at most $H$.  Consequently,
-\leanid{TNLean.MPS.AreaLaw.exists\_rational\_fixed\_data\_codes\_with\_common\_height}
+\leanid{BoundarySDP.exists\_rational\_fixed\_data\_codes\_with\_common\_height}
 simultaneously approximates $Z,K,X$ at prescribed positive meshes and bounds
 their common code height by the three explicit uniform-grid heights together
 with the exact heights of the two rational shifts.
 This selection is now composed with the executable search in
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_fixed\_data\_codes\_search\_result\_and\_cost\_le}.
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_fixed\_data\_codes\_search\_result\_and\_cost\_le}.
 For bounded exact $K,X$ and an exact coordinate isometry $Z$, it selects the
 three codes internally and returns their common height bound, search success,
 and the schoolbook cost estimate in one statement.  The latter is uniform: its
@@ -982,8 +982,8 @@ three codes, which are required by exact-data soundness and the physical
 returned-code theorem.
 The formerly external upper thresholds $E_t,D_t$ now have canonical choices.
 The definitions
-\leanid{TNLean.MPS.AreaLaw.rationalApproxDataEnergyThreshold} and
-\leanid{TNLean.MPS.AreaLaw.rationalApproxDataBoundaryThreshold} round the
+\leanid{BoundarySDP.rationalApproxDataEnergyThreshold} and
+\leanid{BoundarySDP.rationalApproxDataBoundaryThreshold} round the
 nonnegative part of the exact real loss expressions upward on the rational mesh
 determined by $\rho$.  Their lower comparison theorems discharge the two
 upper-bound assumptions; their upper comparison theorems bound the overshoot by
@@ -991,13 +991,13 @@ $\rho$.  When the loss expression is nonnegative, the specialized
 \texttt{le\_add\_mesh}
 forms remove the truncating maximum and give the direct bound
 $T\le T_{\rm exact}+\rho$.  The theorem
-\leanid{TNLean.MPS.AreaLaw.rationalNonnegativeUpperApproximation\_height\_le}
+\leanid{BoundarySDP.rationalNonnegativeUpperApproximation\_height\_le}
 gives the corresponding rational-height bound.
 They are substituted into the complete search statement by
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_fixed\_data\_codes\_search\_result\_and\_cost\_le\_canonical\_thresholds},
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_fixed\_data\_codes\_search\_result\_and\_cost\_le\_canonical\_thresholds},
 which therefore has no external $E_t$ or $D_t$ hypotheses.
 The companion
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_fixed\_data\_codes\_and\_search\_result\_canonical\_thresholds}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_fixed\_data\_codes\_and\_search\_result\_canonical\_thresholds}
 extracts the selected codes, approximation witnesses, returned certificate,
 and search equation as a compact package for the physical soundness theorem.
 The final returned-code composition is
@@ -1048,72 +1048,72 @@ The endpoint separately bounds the selected compressed input's encoded bit-size
 expression by the canonical input-size bound obtained from the uniform common
 height.
 The primary-grid geometry is complete:
-\leanid{TNLean.MPS.AreaLaw.exists\_mem\_rationalHermitianBoundedMatrixGrid}
+\leanid{BoundarySDP.exists\_mem\_rationalHermitianBoundedMatrixGrid}
 shows that Hermitian projection preserves rational coordinates and entrywise
 accuracy, while
-\leanid{TNLean.MPS.AreaLaw.rationalHermitianBoundedMatrixGrid\_card\_le}
+\leanid{BoundarySDP.rationalHermitianBoundedMatrixGrid\_card\_le}
 controls its cardinality.  The simultaneous rounded-certificate theorem and
-\leanid{TNLean.MPS.AreaLaw.uniformCertificateSearchGrid} now use these rational
+\leanid{BoundarySDP.uniformCertificateSearchGrid} now use these rational
 primary grids and the rational Gram grids throughout;
-\leanid{TNLean.MPS.AreaLaw.uniformCertificateSearchGrid\_entries\_rational}
+\leanid{BoundarySDP.uniformCertificateSearchGrid\_entries\_rational}
 certifies rational real and imaginary parts for every entry of all six search
 matrices.  Exact-coordinate closure is also formalized:
-\leanid{TNLean.MPS.AreaLaw.uniformCertificateSearchGrid\_testExpressions\_rational}
+\leanid{BoundarySDP.uniformCertificateSearchGrid\_testExpressions\_rational}
 shows, for rational-coordinate problem data and spectral shifts, that every
 Gram residual, boundary residual, trace, and objective expression has rational
 coordinates.  This uses closure under matrix multiplication, adjoint,
 reindexing, and partial trace, including
-\leanid{TNLean.MPS.AreaLaw.compressedBoundaryLM\_hasRationalEntries}.
+\leanid{BoundarySDP.compressedBoundaryLM\_hasRationalEntries}.
 The entrywise norm comparisons are effective as propositions:
-\leanid{TNLean.MPS.AreaLaw.gaussianRational\_norm\_le\_iff} replaces
+\leanid{BoundarySDP.gaussianRational\_norm\_le\_iff} replaces
 $\lVert x+iy\rVert\le q$ by $x^2+y^2\le q^2$ over the rationals, and
-\leanid{TNLean.MPS.AreaLaw.gaussianRationalMatrixEntryNormLEDecidable}
+\leanid{BoundarySDP.gaussianRationalMatrixEntryNormLEDecidable}
 packages the finite family of such comparisons as a decidable predicate.
 The remaining scalar comparisons have the same exact reduction:
-\leanid{TNLean.MPS.AreaLaw.rationalTraceDefect\_le\_iff} handles the trace
-defect, while \leanid{TNLean.MPS.AreaLaw.rationalTraceSum\_le\_iff} and
-\leanid{TNLean.MPS.AreaLaw.rationalCast\_le\_iff} handle the trace budget and
+\leanid{BoundarySDP.rationalTraceDefect\_le\_iff} handles the trace
+defect, while \leanid{BoundarySDP.rationalTraceSum\_le\_iff} and
+\leanid{BoundarySDP.rationalCast\_le\_iff} handle the trace budget and
 energy threshold.  Their corresponding decidability declarations perform all
 three tests in rational arithmetic.  Finally,
-\leanid{TNLean.MPS.AreaLaw.RationalApproxCertificateTestValues} stores all
+\leanid{BoundarySDP.RationalApproxCertificateTestValues} stores all
 four rational scalar values and the rational coordinates of every boundary
 and Gram residual inspected by one candidate.  Its `Accepts` predicate is
 decidable by rational arithmetic and finite iteration, and its `sound` theorem
 derives the complete approximate semidefinite certificate from an accepted
 record.  The theorem
-\leanid{TNLean.MPS.AreaLaw.exists\_rationalApproxCertificateTestValues\_of\_mem\_searchGrid}
+\leanid{BoundarySDP.exists\_rationalApproxCertificateTestValues\_of\_mem\_searchGrid}
 shows that every member of the six-grid search admits such a record.  The
 coordinate-recovery step has now also been removed.  The type
-\leanid{TNLean.MPS.AreaLaw.RationalMatrixCode} retains a rational pair at
+\leanid{BoundarySDP.RationalMatrixCode} retains a rational pair at
 every matrix entry, with rational Hermitian projection before decoding.
 The product
-\leanid{TNLean.MPS.AreaLaw.uniformCertificateCodeSearchGrid} retains these
+\leanid{BoundarySDP.uniformCertificateCodeSearchGrid} retains these
 codes for all six matrices.  Decoding is injective, every member of the older
 complex grid has a code preimage, and
-\leanid{TNLean.MPS.AreaLaw.uniformCertificateCodeSearchGrid\_card\_eq}
+\leanid{BoundarySDP.uniformCertificateCodeSearchGrid\_card\_eq}
 proves that retaining the coordinates does not enlarge the search.  Its
 cardinality satisfies the same explicit bound as the original grid.
 
 Finally,
-\leanid{TNLean.MPS.AreaLaw.mem\_rationalRealGrid\_iff} represents every grid
+\leanid{BoundarySDP.mem\_rationalRealGrid\_iff} represents every grid
 coordinate by an integer index $k<2BM+1$, providing the discrete input for an
 encoding-length estimate.  This estimate is now quantitative.  Writing
 $h(q)=\max\{|\operatorname{num}(q)|,\operatorname{den}(q)\}$,
-\leanid{TNLean.MPS.AreaLaw.rationalHeight\_le\_of\_mem\_rationalRealGrid}
+\leanid{BoundarySDP.rationalHeight\_le\_of\_mem\_rationalRealGrid}
 proves
 \[
  h(q)\le 2(B+1)(2BM+1)(M+1)
 \]
 for every scalar grid coordinate.  The companion theorem
-\leanid{TNLean.MPS.AreaLaw.numerator\_denominator\_le\_of\_mem\_rationalRealGrid}
+\leanid{BoundarySDP.numerator\_denominator\_le\_of\_mem\_rationalRealGrid}
 states the resulting numerator and denominator bounds separately, and
-\leanid{TNLean.MPS.AreaLaw.gaussianRationalMatrixGrid\_entry\_height\_le}
+\leanid{BoundarySDP.gaussianRationalMatrixGrid\_entry\_height\_le}
 applies them to both coordinates of every matrix entry.  The rational-height
 calculus also gives explicit closure bounds under addition, subtraction,
 multiplication, division, and nonempty finite sums.
 The quantitative closure has now been lifted to complex matrices.  If the
 coordinate heights of two factors are bounded by $H$ and $K$, respectively,
-\leanid{TNLean.MPS.AreaLaw.Matrix.HasRationalEntriesOfHeight.mul} bounds every
+\leanid{BoundarySDP.Matrix.HasRationalEntriesOfHeight.mul} bounds every
 coordinate of their product across an inner dimension $d$ by
 \[
  \bigl(4(HK)^2\bigr)^d.
@@ -1122,19 +1122,19 @@ Consequently its binary length is linear in $d$ and in the input binary
 lengths.  Theorems for traces, Gram matrices, shifted Gram residuals, reindexing,
 and partial traces propagate this estimate through the remaining certificate
 operations.  In particular,
-\leanid{TNLean.MPS.AreaLaw.compressedBoundaryLM\_hasRationalEntriesOfHeight}
+\leanid{BoundarySDP.compressedBoundaryLM\_hasRationalEntriesOfHeight}
 handles the compressed boundary map, while
-\leanid{TNLean.MPS.AreaLaw.compressedBoundaryResidual\_hasRationalEntriesOfHeight}
+\leanid{BoundarySDP.compressedBoundaryResidual\_hasRationalEntriesOfHeight}
 bounds its full equality residual.  The objective trace is covered by
-\leanid{TNLean.MPS.AreaLaw.Matrix.HasRationalEntriesOfHeight.trace\_mul}.
-Finally, \leanid{TNLean.MPS.AreaLaw.rationalBitLength} and
-\leanid{TNLean.MPS.AreaLaw.HasRationalComplexCoordinatesOfHeight.exists\_bitLength\_le}
+\leanid{BoundarySDP.Matrix.HasRationalEntriesOfHeight.trace\_mul}.
+Finally, \leanid{BoundarySDP.rationalBitLength} and
+\leanid{BoundarySDP.HasRationalComplexCoordinatesOfHeight.exists\_bitLength\_le}
 turn each height bound into an explicit base-two encoding bound.
 The operation counts are explicit as well.  The comparison index type
-\leanid{TNLean.MPS.AreaLaw.ApproxCertificateComparisonIndex} enumerates the
+\leanid{BoundarySDP.ApproxCertificateComparisonIndex} enumerates the
 three scalar tests, the $n^2$ density Gram-residual tests, the two $r^2$
 auxiliary Gram-residual tests, and the $r^2$ boundary-residual tests.  Hence
-\leanid{TNLean.MPS.AreaLaw.approxCertificateComparisonCount\_eq} gives exactly
+\leanid{BoundarySDP.approxCertificateComparisonCount\_eq} gives exactly
 \[
  n^2+3r^2+3
 \]
@@ -1144,58 +1144,58 @@ or objective products and the two products in $ZAZ^*$ contains
  2n^3+2r^3+(ar)n^2+(ar)^2n
 \]
 complex scalar-product terms, as proved by
-\leanid{TNLean.MPS.AreaLaw.approxCertificateDenseProductTermCount\_eq}.
+\leanid{BoundarySDP.approxCertificateDenseProductTermCount\_eq}.
 The two theorems
-\leanid{TNLean.MPS.AreaLaw.uniformCertificateSearchComparisonCount\_le\_explicitBound}
+\leanid{BoundarySDP.uniformCertificateSearchComparisonCount\_le\_explicitBound}
 and
-\leanid{TNLean.MPS.AreaLaw.uniformCertificateSearchDenseProductTermCount\_le\_explicitBound}
+\leanid{BoundarySDP.uniformCertificateSearchDenseProductTermCount\_le\_explicitBound}
 multiply these per-candidate counts by the explicit six-grid cardinality bound.
 For a uniform operand length $L$,
-\leanid{TNLean.MPS.AreaLaw.rationalSchoolbookOperationCost} charges
+\leanid{BoundarySDP.rationalSchoolbookOperationCost} charges
 $8(L+1)^2$ bit operations to each rational arithmetic operation or comparison.
 The resulting end-to-end accounting theorem
-\leanid{TNLean.MPS.AreaLaw.uniformCertificateSearchSchoolbookBitCost\_le\_explicitBound}
+\leanid{BoundarySDP.uniformCertificateSearchSchoolbookBitCost\_le\_explicitBound}
 multiplies this cost by the formal comparison and dense-product counts and by
 the six-grid cardinality bound.
 The final uniformization is also formalized.  The primary Hermitian grids and
 Gram grids carry explicit heights through
-\leanid{TNLean.MPS.AreaLaw.rationalHermitianBoundedMatrixGridHeight} and
-\leanid{TNLean.MPS.AreaLaw.rationalGramCertificateGridHeight}; their maximum is
-\leanid{TNLean.MPS.AreaLaw.uniformCertificateCandidateEntryHeight}.
+\leanid{BoundarySDP.rationalHermitianBoundedMatrixGridHeight} and
+\leanid{BoundarySDP.rationalGramCertificateGridHeight}; their maximum is
+\leanid{BoundarySDP.uniformCertificateCandidateEntryHeight}.
 For fixed problem data of common height $H_D$,
-\leanid{TNLean.MPS.AreaLaw.uniformCertificateTestExpressionHeight} bounds all
+\leanid{BoundarySDP.uniformCertificateTestExpressionHeight} bounds all
 eight tested matrix or scalar expressions simultaneously, as proved by
-\leanid{TNLean.MPS.AreaLaw.uniformCertificateSearchGrid\_testExpressions\_height\_le}.
-Thus \leanid{TNLean.MPS.AreaLaw.uniformCertificateOperandBitLength} supplies
+\leanid{BoundarySDP.uniformCertificateSearchGrid\_testExpressions\_height\_le}.
+Thus \leanid{BoundarySDP.uniformCertificateOperandBitLength} supplies
 one value $L$ for every rational coordinate encountered during testing, and
-\leanid{TNLean.MPS.AreaLaw.uniformCertificateSearchSchoolbookBitCost\_le\_uniformOperandBound}
+\leanid{BoundarySDP.uniformCertificateSearchSchoolbookBitCost\_le\_uniformOperandBound}
 substitutes it into the end-to-end bit-cost theorem.
 For the executable rational acceptance test, the comparison thresholds must
 also be charged.  The definition
-\leanid{TNLean.MPS.AreaLaw.rationalCertificateThresholdHeight} takes the maximum
+\leanid{BoundarySDP.rationalCertificateThresholdHeight} takes the maximum
 height of its twelve scalar thresholds, and
-\leanid{TNLean.MPS.AreaLaw.rationalCertificateOperandBitLength} adjoins this to
+\leanid{BoundarySDP.rationalCertificateOperandBitLength} adjoins this to
 the fixed-matrix height before computing $L$.  The exact-rational and
 approximate-data search-and-cost theorems use this enlarged operand bound.
 Thus simultaneous finite rounding, analytic error propagation, search size,
 operand lengths, comparison count, dense arithmetic count, and the schoolbook
 integer-arithmetic cost model are formalized.  The required common
 rational-coordinate height $H_D$ is isolated by
-\leanid{TNLean.MPS.AreaLaw.RationalCompressedSDPInputEncoding}.  The structure
+\leanid{BoundarySDP.RationalCompressedSDPInputEncoding}.  The structure
 records exactly the five height certificates required by the arithmetic
 development.  For explicit rational codes it is constructed canonically by
-\leanid{TNLean.MPS.AreaLaw.rationalCompressedSDPInputEncodingOfCodes}.  The
+\leanid{BoundarySDP.rationalCompressedSDPInputEncodingOfCodes}.  The
 fixed input contains
 \[
  2\bigl((ar)n+n^2+r^2+2\bigr)
 \]
 rational scalar coordinates, as recorded by
-\leanid{TNLean.MPS.AreaLaw.compressedSDPInputRationalCoordinateCount}, and its
+\leanid{BoundarySDP.compressedSDPInputRationalCoordinateCount}, and its
 bit size is bounded by this number times $\lfloor\log_2 H_D\rfloor+1$.
 The formal lower bounds
-\leanid{TNLean.MPS.AreaLaw.coordinateMapRationalCoordinateCount\_le\_compressedSDPInput}
+\leanid{BoundarySDP.coordinateMapRationalCoordinateCount\_le\_compressedSDPInput}
 and
-\leanid{TNLean.MPS.AreaLaw.coordinateMapRationalCoordinateCount\_le\_compressedSDPInputBitSizeBound}
+\leanid{BoundarySDP.coordinateMapRationalCoordinateCount\_le\_compressedSDPInputBitSizeBound}
 show that the explicit coordinate map alone contributes at least $2arn$
 rational scalar coordinates and hence at least that many units to the stated
 bit-size bound.  In the physical application,
@@ -1213,9 +1213,9 @@ $n$ does not by itself prove a polynomial input encoding; closing the source's
 runtime claim requires a structured coordinate representation or an argument
 that avoids explicitly encoding all entries of $Z$.
 Given such an encoding,
-\leanid{TNLean.MPS.AreaLaw.RationalCompressedSDPInputEncoding.testExpressions\_height\_le}
+\leanid{BoundarySDP.RationalCompressedSDPInputEncoding.testExpressions\_height\_le}
 and
-\leanid{TNLean.MPS.AreaLaw.RationalCompressedSDPInputEncoding.searchSchoolbookBitCost\_le}
+\leanid{BoundarySDP.RationalCompressedSDPInputEncoding.searchSchoolbookBitCost\_le}
 close the internal arithmetic and cost accounting.
 
 The dependence of the boundary test on this coordinate map is now controlled
@@ -1227,18 +1227,18 @@ modulus at most $C$, then
  \le |A|n^2\theta_Z C(2M+\theta_Z).
 \]
 This is
-\leanid{TNLean.MPS.AreaLaw.norm\_compressedBoundaryLM\_sub\_apply\_le\_of\_entry\_norm\_le'},
+\leanid{BoundarySDP.norm\_compressedBoundaryLM\_sub\_apply\_le\_of\_entry\_norm\_le'},
 and
-\leanid{TNLean.MPS.AreaLaw.compressedBoundaryResidual\_entry\_norm\_le\_of\_coordinate\_approximation}
+\leanid{BoundarySDP.compressedBoundaryResidual\_entry\_norm\_le\_of\_coordinate\_approximation}
 propagates the same quantity into the boundary-residual tolerance.  In
 particular, the rational approximation need not itself be an isometry.
 
 The rational approximation is now constructed explicitly.  The theorem
-\leanid{TNLean.MPS.AreaLaw.exists\_rational\_rectangular\_approximation}
+\leanid{BoundarySDP.exists\_rational\_rectangular\_approximation}
 obtains a rectangular Gaussian-rational matrix by restricting a square grid on
 the disjoint union of the row and column indices, and retains the explicit grid
 height.  Since every entry of an isometry has modulus at most one,
-\leanid{TNLean.MPS.AreaLaw.exists\_rational\_isometry\_approximation} applies
+\leanid{BoundarySDP.exists\_rational\_isometry\_approximation} applies
 with unit radius.  For a prescribed positive boundary allowance $\omega$, set
 \[
  \delta_Z=\min\left\{1,
@@ -1249,15 +1249,15 @@ Then
  |A|n^2\delta_Z(2+\delta_Z)\le\omega,
 \]
 as proved by
-\leanid{TNLean.MPS.AreaLaw.rationalCoordinateMapTolerance\_boundary\_error\_le}.
+\leanid{BoundarySDP.rationalCoordinateMapTolerance\_boundary\_error\_le}.
 Thus
-\leanid{TNLean.MPS.AreaLaw.exists\_rational\_coordinate\_map\_with\_boundary\_allowance}
+\leanid{BoundarySDP.exists\_rational\_coordinate\_map\_with\_boundary\_allowance}
 constructs rational coordinate data while enlarging every boundary-residual
 entry by at most $\omega$.  Finally,
-\leanid{TNLean.MPS.AreaLaw.exists\_rational\_coordinate\_inputEncoding}
+\leanid{BoundarySDP.exists\_rational\_coordinate\_inputEncoding}
 combines this matrix with rational encodings of $K$, $X$, $\epsilon$, and
 $\epsilon_b$ to produce the complete
-\leanid{TNLean.MPS.AreaLaw.RationalCompressedSDPInputEncoding} required by the
+\leanid{BoundarySDP.RationalCompressedSDPInputEncoding} required by the
 finite tester.
 
 The former coordinate-isometry input obstruction is therefore removed.  The
@@ -1266,10 +1266,10 @@ current theorem
 may choose $Z$ classically and then replace it by this rational approximation.
 Soundness retains the exact isometry for physical expansion.  The reverse
 trace-norm transfer
-\leanid{TNLean.MPS.AreaLaw.compressedBoundaryResidual\_rectangularTraceNorm\_le\_of\_coordinate\_approximation\_rev}
+\leanid{BoundarySDP.compressedBoundaryResidual\_rectangularTraceNorm\_le\_of\_coordinate\_approximation\_rev}
 shows that a certificate accepted using the rational matrix is valid for the
 exact isometry after the same perturbation allowance.  The theorem
-\leanid{TNLean.MPS.AreaLaw.exists\_rational\_coordinate\_map\_for\_approximate\_sdp}
+\leanid{BoundarySDP.exists\_rational\_coordinate\_map\_for\_approximate\_sdp}
 uses the uniform density-entry bound of the finite search to choose one rational
 matrix that is sound for every candidate.
 
@@ -1285,20 +1285,20 @@ $\delta,\omega\le\Delta/(129792L)$ suffice, by
 The other fixed data are now handled without assuming that the physical
 Hamiltonian or the classically selected boundary-net center has rational
 entries.  The trace-pairing estimate
-\leanid{TNLean.MPS.AreaLaw.abs\_re\_trace\_mul\_sub\_le\_of\_entry\_norm\_le}
+\leanid{BoundarySDP.abs\_re\_trace\_mul\_sub\_le\_of\_entry\_norm\_le}
 shows that entrywise objective error $\theta_K$ changes the tested energy by at
 most $n^2C\theta_K$ for candidate-entry bound $C$.  Boundary-center error
 $\theta_X$ changes the residual trace norm by at most $r^2\theta_X$.
 Consequently,
-\leanid{TNLean.MPS.AreaLaw.exists\_rational\_fixed\_matrices\_for\_approximate\_sdp}
+\leanid{BoundarySDP.exists\_rational\_fixed\_matrices\_for\_approximate\_sdp}
 constructs rational $Q_K,Q_X$ and transfers every accepted certificate back to
 the exact $K,X$ with precisely these losses.
 
 The spectral shifts are chosen rather than inherited from the physical input.
 For every positive target $t$,
-\leanid{TNLean.MPS.AreaLaw.rationalPositiveTolerance} is a positive rational
+\leanid{BoundarySDP.rationalPositiveTolerance} is a positive rational
 number no larger than $t$, with explicit height.  The theorem
-\leanid{TNLean.MPS.AreaLaw.exists\_rational\_compressedSDPInputEncoding}
+\leanid{BoundarySDP.exists\_rational\_compressedSDPInputEncoding}
 therefore constructs rational approximations of $Z,K,X$, positive rational
 $\epsilon,\epsilon_b$ below their requested targets, and the complete exact
 input encoding, while retaining all approximation witnesses.  The theorem
@@ -1328,14 +1328,14 @@ Equivalently, the spectral tolerances may be chosen as
 $\epsilon\le\Delta/(259584Ln)$ and
 $\epsilon_b\le\Delta/(259584Lr)$.  Thus the rational fixed-data soundness
 bridge is complete.  Completeness is two-sided:
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.to\_fixed\_data\_approximation}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.to\_fixed\_data\_approximation}
 and
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.to\_coordinate\_approximation}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.to\_coordinate\_approximation}
 transport an exact-data certificate to the rationalized input, while the
 previously cited reverse-transfer theorems transport it back.  Composing the forward maps
 with simultaneous rounding of the three primary matrices and three Gram
 factors gives
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_rational\_data\_grid\_certificate}:
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists\_rational\_data\_grid\_certificate}:
 the explicit six-grid search contains a rational certificate for the
 rationalized fixed data, with every accumulated tolerance displayed in its
 statement.  The finite instance size is now also
@@ -1349,7 +1349,7 @@ physical LVV construction is given by the executable-search and returned-code
 theorems described below; the unresolved point is the polynomial bit complexity
 of producing sufficiently accurate fixed-data codes and certificates.
 The predicate
-\leanid{TNLean.MPS.AreaLaw.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy}
+\leanid{BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy}
 collects the complete numerical conditions: Hermiticity, trace defect, the three
 spectral lower bounds, boundary residual, auxiliary trace budget, and energy
 threshold.  Its `exists\_density` theorem performs all repairs and gives the
@@ -1373,24 +1373,24 @@ $\epsilon\le\Delta/(129792L|S|m)$ and
 $\epsilon_b\le\Delta/(129792Lqm)$ already imply the required margin for every
 compressed program satisfying the support and boundary dimension bounds.
 Feasibility now also gives an explicit bounded search region.  The theorem
-\leanid{TNLean.MPS.AreaLaw.IsCompressedBoundarySDPFeasibleAtEnergy.rectangularTraceNorm\_bounds}
+\leanid{BoundarySDP.IsCompressedBoundarySDPFeasibleAtEnergy.rectangularTraceNorm\_bounds}
 proves $\lVert\tau\rVert_1=1$ and
 $\lVert P\rVert_1,\lVert N\rVert_1\le\eta$; its entrywise companion bounds
 every complex coordinate.  The theorem
-\leanid{TNLean.MPS.AreaLaw.exists\_finset\_rectangularTraceNorm\_ball\_net}
+\leanid{BoundarySDP.exists\_finset\_rectangularTraceNorm\_ball\_net}
 constructs an explicit finite net for every positive-radius trace-norm ball,
 with the scaled unit-grid cardinality bound.  Hence boundedness and finite
 discretizability of the numerical variables are no longer part of the open
 solver gap.
 Moreover,
-\leanid{TNLean.MPS.AreaLaw.exists\_finset\_density\_rectangularTraceNorm\_net}
+\leanid{BoundarySDP.exists\_finset\_density\_rectangularTraceNorm\_net}
 extracts from the ambient grid a finite net whose centers are exact density
 matrices.  It preserves the ambient cardinality bound and has covering radius
 $2\delta$.  Thus positivity and normalization need not be sacrificed merely
 to obtain a finite approximation of the density domain; this selection is an
 existence theorem and does not by itself provide an effective enumeration.
 The exact optimum is attained as well.  The theorem
-\leanid{TNLean.MPS.AreaLaw.exists\_compressed\_boundary\_sdp\_minimizer\_of\_nonempty}
+\leanid{BoundarySDP.exists\_compressed\_boundary\_sdp\_minimizer\_of\_nonempty}
 uses compactness of the compressed density set and continuity of the boundary
 map and objective to produce a global energy minimizer together with explicit
 positive-semidefinite witnesses $P,N$.  Its feasible-threshold corollary
@@ -1401,7 +1401,7 @@ an effective algorithm; the later rational-grid construction supplies an
 executable certified exhaustive search, while polynomial bit complexity remains
 open.
 Composing the density net with this attained optimum gives
-\leanid{TNLean.MPS.AreaLaw.exists\_finset\_approx\_compressed\_boundary\_minimizer}:
+\leanid{BoundarySDP.exists\_finset\_approx\_compressed\_boundary\_minimizer}:
 for every $\delta>0$, a finite family of exact densities contains a candidate
 with boundary tolerance $\eta+2\delta$ and energy at most
 $E_{\min}+2\lVert K\rVert\delta$.  The family has the explicit ambient-grid
@@ -1412,12 +1412,12 @@ bit-cost accounting for this classical exact-density selection is not used.
 The later rational-coordinate search instead provides executable constraint
 tests and an explicit schoolbook bound.
 The threshold form
-\leanid{TNLean.MPS.AreaLaw.exists\_finset\_approx\_compressed\_boundary\_solution\_at\_energy}
+\leanid{BoundarySDP.exists\_finset\_approx\_compressed\_boundary\_solution\_at\_energy}
 states the solver-facing consequence directly: one feasible density below
 $E$ guarantees a member of the finite family below
 $E+2\lVert K\rVert\delta$, with boundary tolerance $\eta+2\delta$.
 The theorem
-\leanid{TNLean.MPS.AreaLaw.exists\_finset\_minimizing\_approx\_compressed\_boundary\_solution\_at\_energy}
+\leanid{BoundarySDP.exists\_finset\_minimizing\_approx\_compressed\_boundary\_solution\_at\_energy}
 then filters this family by the enlarged boundary inequality and selects a
 least-energy member.  The filtered family is nonempty, its minimizer retains
 the same energy bound, and it has no larger energy than any other retained
@@ -1475,9 +1475,9 @@ The wrapper
 states this physical conclusion directly from the unified predicate and the
 four a priori tolerance bounds.
 Exact feasibility is compatible with this numerical statement.  The theorem
-\leanid{TNLean.MPS.AreaLaw.IsCompressedBoundarySDPFeasibleAtEnergy.toAllSpectralApprox}
+\leanid{BoundarySDP.IsCompressedBoundarySDPFeasibleAtEnergy.toAllSpectralApprox}
 embeds every exact feasible triple with all four errors equal to zero, while
-\leanid{TNLean.MPS.AreaLaw.exists\_allSpectralApproxCompressedBoundarySDPFeasibleAtEnergy\_zero}
+\leanid{BoundarySDP.exists\_allSpectralApproxCompressedBoundarySDPFeasibleAtEnergy\_zero}
 shows that every exact feasible density for a Hermitian boundary centre has
 positive and negative boundary parts giving such a zero-error triple.  Thus
 the numerical specification is consistent and nonempty whenever the exact
@@ -1913,14 +1913,14 @@ retained-support equation; its expanded density is exactly the vector's
 rank-one density.  This is the form consumed by the finite-search and
 approximate-solver interfaces.
 The theorem
-\leanid{TNLean.MPS.AreaLaw.isometricDensityExpansion\_trace\_and\_energy}
+\leanid{Matrix.isometricDensityExpansion\_trace\_and\_energy}
 proves that this expansion preserves trace and replaces the energy observable
 $H$ by the compressed observable $Z^*HZ$.
 The linear map
-\leanid{TNLean.MPS.AreaLaw.compressedBoundaryLM}
+\leanid{Matrix.compressedBoundaryLM}
 is the boundary marginal of $Z\tau Z^*$, by
-\leanid{TNLean.MPS.AreaLaw.compressedBoundaryLM\_apply}; the theorem
-\leanid{TNLean.MPS.AreaLaw.isometricDensityExpansion\_boundary\_distance}
+\leanid{Matrix.compressedBoundaryLM\_apply}; the theorem
+\leanid{Matrix.isometricDensityExpansion\_boundary\_distance}
 therefore transports the trace-norm boundary constraint without changing its
 value.  The same coordinate reduction applies to the spectral output:
 \leanid{TNLean.MPS.AreaLaw.exists\_boundarySupportedDensity\_eigenvector\_coordinates}
@@ -1928,43 +1928,43 @@ places every normalized supported eigenvector in the same space
 $\mathbb C^n$, where it satisfies the eigenvalue equation for $\tau$, and
 recovers the ambient vector by the single multiplication $Zv$.  Its algebraic
 core is
-\leanid{TNLean.MPS.AreaLaw.isometricDensityExpansion\_eigenvector\_coordinates}.
+\leanid{Matrix.isometricDensityExpansion\_eigenvector\_coordinates}.
 Moreover,
-\leanid{TNLean.MPS.AreaLaw.isometricDensityExpansion\_eigenresidual\_norm}
+\leanid{Matrix.isometricDensityExpansion\_eigenresidual\_norm}
 proves that expanding an approximate eigenvector preserves its residual norm
 exactly, so the passage back to the physical support space loses no spectral
 precision.
 The linear constraints and objective also have explicit precision bounds.
 The theorem
-\leanid{TNLean.MPS.AreaLaw.compressedDensity\_program\_perturbation}
+\leanid{Matrix.compressedDensity\_program\_perturbation}
 proves that a trace-norm error $\epsilon$ in the compressed density produces
 trace error at most $\epsilon$, energy error at most $\lVert K\rVert\epsilon$,
 and enlarges the boundary tolerance by at most $\epsilon$.  Its ingredients
 are the trace--energy duality estimate
-\leanid{TNLean.MPS.AreaLaw.compressedDensity\_trace\_energy\_perturbation}
+\leanid{Matrix.compressedDensity\_trace\_energy\_perturbation}
 and the one-Lipschitz boundary map
-\leanid{TNLean.MPS.AreaLaw.compressedBoundaryLM\_distance\_le}.
+\leanid{Matrix.compressedBoundaryLM\_distance\_le}.
 If the numerical output is positive semidefinite with trace one,
-\leanid{TNLean.MPS.AreaLaw.isometricDensityExpansion\_program\_perturbation}
+\leanid{Matrix.isometricDensityExpansion\_program\_perturbation}
 proves that its expansion is an actual physical density and carries these
 same energy and boundary bounds into the ambient space.
 Exact trace normalization need not be assumed of the numerical output.
 The identity
-\leanid{TNLean.MPS.AreaLaw.rectangularTraceNorm\_normalizePosSemidef\_sub}
+\leanid{Matrix.rectangularTraceNorm\_normalizePosSemidef\_sub}
 shows that normalizing a positive matrix costs exactly its absolute trace
 defect.  Consequently
-\leanid{TNLean.MPS.AreaLaw.exists\_normalizedPositiveMatrix\_close\_of\_close}
+\leanid{Matrix.exists\_normalizedPositiveMatrix\_close\_of\_close}
 turns a positive matrix within $\epsilon$ of a trace-one target into an exact
 density within $2\epsilon$.  The composed theorem
-\leanid{TNLean.MPS.AreaLaw.exists\_normalized\_isometricDensityExpansion\_program\_perturbation}
+\leanid{Matrix.exists\_normalized\_isometricDensityExpansion\_program\_perturbation}
 then expands this repaired density, with energy error
 $2\lVert Z^*HZ\rVert\epsilon$ and boundary tolerance $\eta+2\epsilon$.
 The theorem
-\leanid{TNLean.MPS.AreaLaw.l2\_opNorm\_isometricCompression\_le}
+\leanid{Matrix.l2\_opNorm\_isometricCompression\_le}
 removes the coordinate dependence from this estimate:
 $\lVert Z^*HZ\rVert\le\lVert H\rVert$.
 At the compressed-program level,
-\leanid{TNLean.MPS.AreaLaw.exists\_normalizedPositiveMatrix\_approximate\_program}
+\leanid{Matrix.exists\_normalizedPositiveMatrix\_approximate\_program}
 states the same result in the one-sided form used by the leading-vector
 argument: an exact objective bound $E$ and boundary tolerance $\eta$ become
 $E+2\lVert K\rVert\epsilon$ and $\eta+2\epsilon$.
@@ -2108,7 +2108,7 @@ number of matrix--vector iterations over all $n$ coordinate starts by
 Thus the leading-vector stage no longer assumes an abstract
 eigensolver residual.
 The gluing forms
-\leanid{TNLean.MPS.AreaLaw.maxEigenvalue\_lower\_bound\_of\_gluing\_with\_objective\_slack}
+\leanid{Matrix.maxEigenvalue\_lower\_bound\_of\_gluing\_with\_objective\_slack}
 and
 \leanid{TNLean.MPS.AreaLaw.maxEigenvalue\_lower\_bound\_chain\_with\_objective\_slack}
 identify this excess as $e+\xi+\lVert K\rVert\tau$.  Consequently the
@@ -2132,7 +2132,7 @@ $Z$ for the coordinate isometry, trace-norm accuracy $\epsilon$ suffices when
 Indeed, the range-one norm bound gives $\lVert H\rVert\le2L$ and the gluing
 decomposition gives $\lVert B\rVert\le2L$.  Thus
 $\lVert H_L\rVert=\lVert H-B\rVert\le4L$.  The equalities
-\leanid{TNLean.MPS.AreaLaw.Matrix.l2\_opNorm\_kronecker\_one} and
+\leanid{Matrix.l2\_opNorm\_kronecker\_one} and
 \leanid{TNLean.MPS.AreaLaw.norm\_leftCutOperator\_eq}
 show that passing to cut coordinates and adjoining the bond identity does
 not enlarge this bound.

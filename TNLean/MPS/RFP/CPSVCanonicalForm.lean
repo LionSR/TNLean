@@ -116,19 +116,19 @@ theorem isTransferIdempotent_coisometry_reconstruction_iff
       _ = Y := by rw [hU, Matrix.one_mul, Matrix.mul_one]
   constructor
   · intro hA
-    change Kraus.transferMap B ∘ₗ Kraus.transferMap B = Kraus.transferMap B
+    change Kraus.transferMap B * Kraus.transferMap B = Kraus.transferMap B
     apply LinearMap.ext
     intro Y
     have hAY := LinearMap.congr_fun hA (Uᴴ * Y * U)
-    simp only [LinearMap.comp_apply, hTransfer, hCancel] at hAY
+    simp only [Module.End.mul_apply, hTransfer, hCancel] at hAY
     have h := congrArg (fun Z => U * Z * Uᴴ) hAY
-    simpa only [LinearMap.comp_apply, hCancel] using h
+    simpa only [Module.End.mul_apply, hCancel] using h
   · intro hB
-    change Kraus.transferMap A ∘ₗ Kraus.transferMap A = Kraus.transferMap A
+    change Kraus.transferMap A * Kraus.transferMap A = Kraus.transferMap A
     apply LinearMap.ext
     intro X
     have hBX := LinearMap.congr_fun hB (U * X * Uᴴ)
-    simpa only [LinearMap.comp_apply, hTransfer, hCancel] using
+    simpa only [Module.End.mul_apply, hTransfer, hCancel] using
       congrArg (fun Y => Uᴴ * Y * U) hBX
 
 /-- A nonzero scalar multiple of a normal tensor can have idempotent transfer map only when
@@ -212,17 +212,17 @@ private theorem gaugePhaseEquiv_of_smul
         Algebra.smul_mul_assoc]
       rw [← mul_assoc]
 
-section CPSVCanonicalFormData
+section CanonicalFormData
 
-open MPTensor.CPSVCanonicalFormData
+open MPTensor.CanonicalFormData
 
 /-- Every listed block of a literal CPSV canonical-form renormalization fixed point has
 unit-modulus weight and is itself a renormalization fixed point.
 
 This is the block consequence of arXiv:1606.00608, Corollary 3.12, lines 583--590,
 with the proof observation at line 1303. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.weight_norm_one_and_block_rfp
-    (data : CPSVCanonicalFormData A) (hRFP : IsTransferIdempotent A)
+theorem _root_.MPTensor.CanonicalFormData.weight_norm_one_and_block_rfp
+    (data : CanonicalFormData A) (hRFP : IsTransferIdempotent A)
     (k : Fin data.r) :
     ‖data.weights k‖ = 1 ∧ IsTransferIdempotent (data.blocks k) := by
   let : ∀ j : Fin data.r, NeZero (data.dim j) :=
@@ -244,7 +244,7 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.weight_norm_one_and_block_rfp
 
 section BNTRefinement
 
-open MPTensor.CPSVCanonicalFormData.BNTRefinement
+open MPTensor.CanonicalFormData.BNTRefinement
 
 set_option linter.style.longLine false in
 /-- The chosen phase-class representatives of a literal CPSV canonical-form
@@ -259,8 +259,8 @@ the empty family.
 The square-root diagonal follows TNLean's corrected convention for arXiv:1606.00608,
 Corollary `III.cor3`, lines 583--590; see `IsIsometryCanonicalForm`. -/
 theorem
-    _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.exists_residualIsometryFamily_of_isTransferIdempotent
-    {data : CPSVCanonicalFormData A} (ref : data.BNTRefinement)
+    _root_.MPTensor.CanonicalFormData.BNTRefinement.exists_residualIsometryFamily_of_isTransferIdempotent
+    {data : CanonicalFormData A} (ref : data.BNTRefinement)
     (hRFP : IsTransferIdempotent A) :
     ∃ (X : (j : Fin data.phaseClasses.g) →
         Matrix (Fin (data.dim (data.representativeIndex j)))
@@ -350,11 +350,11 @@ theorem
 
 end BNTRefinement
 
-end CPSVCanonicalFormData
+end CanonicalFormData
 
-section IsCPSVCanonicalForm
+section IsCanonicalForm
 
-open MPTensor.IsCPSVCanonicalForm
+open MPTensor.IsCanonicalForm
 
 set_option linter.style.longLine false in
 /-- Predicate-level form of Corollary 3.12: for the canonical witness data and its chosen BNT
@@ -363,8 +363,8 @@ joint residual-isometry family.
 
 Source: arXiv:1606.00608, Corollary `III.cor3`, lines 583--590. -/
 theorem
-    _root_.MPTensor.IsCPSVCanonicalForm.exists_bntRefinement_residualIsometryFamily_of_isTransferIdempotent
-    (hCF : IsCPSVCanonicalForm A) (hRFP : IsTransferIdempotent A) :
+    _root_.MPTensor.IsCanonicalForm.exists_bntRefinement_residualIsometryFamily_of_isTransferIdempotent
+    (hCF : IsCanonicalForm A) (hRFP : IsTransferIdempotent A) :
     ∃ (X : (j : Fin hCF.data.phaseClasses.g) →
         Matrix (Fin (hCF.data.dim (hCF.data.representativeIndex j)))
           (Fin (hCF.data.dim (hCF.data.representativeIndex j))) ℂ)
@@ -379,10 +379,10 @@ theorem
         X j * Matrix.diagonal (fun k => (Real.sqrt (Λ j k) : ℂ)) *
           U j i * (X j)⁻¹) ∧
       IsResidualIsometryFamily U := by
-  let ref := CPSVCanonicalFormData.bntRefinement hCF.data
+  let ref := CanonicalFormData.bntRefinement hCF.data
   exact ref.exists_residualIsometryFamily_of_isTransferIdempotent hRFP
 
-end IsCPSVCanonicalForm
+end IsCanonicalForm
 
 end MPSTensor
 

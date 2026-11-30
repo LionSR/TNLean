@@ -57,7 +57,7 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor
 
-variable {d : ℕ}
+variable {α : Type*} [Fintype α]
 
 namespace GroupFamily
 
@@ -65,7 +65,7 @@ universe u
 
 variable {G : Type u} [Group G]
 
-variable {F : GroupFamily G d}
+variable {F : GroupFamily G α}
 
 /-- The permutation matrix identifying the spaces `Fin (f a)` and `Fin (f b)` attached to two
 equal indices `a = b` of a family of dimensions `f`, such as the bond spaces of the tensors
@@ -109,33 +109,33 @@ theorem isReductionResidualNilpotencyBound_castIndex {ι : Type*} {f : ι → �
 
 /-- The permutation matrix identifying the bond spaces of the tensors indexed by
 two equal group elements, such as `g * (h * k)` and `g * h * k`. -/
-noncomputable def castMat (F : GroupFamily G d) {a b : G} (e : a = b) :
+noncomputable def castMat (F : GroupFamily G α) {a b : G} (e : a = b) :
     Matrix (Fin (F.bondDim b)) (Fin (F.bondDim a)) ℂ :=
   castIndex F.bondDim e
 
-omit [Group G] in
+omit [Group G] [Fintype α] in
 /-- Identifying a bond space with itself is the identity. -/
 @[simp] theorem castMat_rfl (a : G) : F.castMat (rfl : a = a) = 1 :=
   castIndex_rfl _ a
 
-omit [Group G] in
+omit [Group G] [Fintype α] in
 /-- Bond identifications compose. -/
 @[simp] theorem castMat_mul_castMat {a b c : G} (e₁ : a = b) (e₂ : b = c) :
     F.castMat e₂ * F.castMat e₁ = F.castMat (e₁.trans e₂) := by
   subst e₁ e₂
   simp
 
-omit [Group G] in
+omit [Group G] [Fintype α] in
 /-- Bond identifications compose, against a trailing factor. -/
 @[simp] theorem castMat_mul_castMat_assoc {a b c : G} {n : ℕ} (e₁ : a = b) (e₂ : b = c)
     (X : Matrix (Fin (F.bondDim a)) (Fin n) ℂ) :
     F.castMat e₂ * (F.castMat e₁ * X) = F.castMat (e₁.trans e₂) * X :=
   castIndex_mul_castIndex_assoc e₁ e₂ X
 
-omit [Group G] in
+omit [Group G] [Fintype α] in
 /-- A reduction onto the tensor of `a` is a reduction onto the tensor of any
 `b = a`, after identifying the bond spaces. -/
-theorem isReduction_castMat {D : ℕ} {B : MPOTensor d D} {a b : G}
+theorem isReduction_castMat {D : ℕ} {B : MPTensor (α × α) (Fin D)} {a b : G}
     {V : Matrix (Fin (F.bondDim a)) (Fin D) ℂ} {W : Matrix (Fin D) (Fin (F.bondDim a)) ℂ}
     (h : MPTensor.IsReduction B (F.tensor a) V W) (e : a = b) :
     MPTensor.IsReduction B (F.tensor b) (F.castMat e * V)
@@ -147,7 +147,7 @@ stacked product of the tensors of `g` and `h` onto the tensor of `g * h`.
 
 Source: arXiv:2502.20257, equations `eq:fusion_1` and `eq:fusion_2`, `main.tex`
 lines 1403--1497, with `F^<_{g,h} = V g h` and `F^>_{g,h} = W g h`. -/
-structure FusionData (F : GroupFamily G d) where
+structure FusionData (F : GroupFamily G α) where
   /-- The left fusion tensor `F^<_{g,h}`. -/
   V : ∀ g h : G, Matrix (Fin (F.bondDim (g * h))) (Fin (F.bondDim g * F.bondDim h)) ℂ
   /-- The right fusion tensor `F^>_{g,h}`. -/
@@ -168,8 +168,8 @@ theorem nonempty_fusionData (hF : F.IsNormalRepresentation) : Nonempty (FusionDa
 end IsNormalRepresentation
 
 /-- The stacked triple product `(O_g O_h) O_k`. -/
-noncomputable abbrev tripleTensor (F : GroupFamily G d) (g h k : G) :
-    MPOTensor d (F.bondDim g * F.bondDim h * F.bondDim k) :=
+noncomputable abbrev tripleTensor (F : GroupFamily G α) (g h k : G) :
+    MPTensor (α × α) (Fin (F.bondDim g * F.bondDim h * F.bondDim k)) :=
   mulTensor (mulTensor (F.tensor g) (F.tensor h)) (F.tensor k)
 
 namespace FusionData
@@ -321,7 +321,7 @@ group cohomology, so the declarations below restrict `G` accordingly. -/
 
 namespace GroupFamily
 
-variable {G : Type} [Group G] {F : GroupFamily G d}
+variable {G : Type} [Group G] {F : GroupFamily G α}
 
 namespace FusionData
 
@@ -549,7 +549,7 @@ theorem omega_cohomologousTo (hF : F.IsNormalRepresentation) (fd fd' : FusionDat
 
 /-- For an exact representation by simple injective tensors, `ω` is a
 three-cocycle (arXiv:2502.20257, `eq:3-cocycle`). -/
-theorem isCocycle_omega_of_isRepresentation (hF : F.IsRepresentation) :
+theorem isCocycle_omega_of_isRepresentation [DecidableEq α] (hF : F.IsRepresentation) :
     ScalarThreeCochain.IsCocycle fd.omega :=
   isCocycle_omega hF.isNormalRepresentation
 

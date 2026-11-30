@@ -105,16 +105,13 @@ private theorem groupedFusionCoisometry_fusion
         (chi O hMult).matrix α β γ ⊗ₖ B γ ab := by
   let T := (mulTensor (B α)
     (B β))
-  -- The block-row lemmas index letters by `Fin s`; apply them along `Fintype.equivFin`.
-  let e : Fin (Fintype.card (Fin D × Fin D)) ≃ Fin D × Fin D := (Fintype.equivFin _).symm
-  have hsigma := Matrix.sigmaBlockRow_conjugation (fun i ↦ T (e i))
-    (fun k i ↦ O.coefficient (distinguishedPair hMult α β) k •
-      B (O.label (distinguishedPair hMult α β) k) (e i))
+  have hsigma := Matrix.sigmaBlockRow_conjugation T
+    (fun k v ↦ O.coefficient (distinguishedPair hMult α β) k •
+      B (O.label (distinguishedPair hMult α β) k) v)
     (O.inclusion (distinguishedPair hMult α β))
     (O.inclusion_isometry (distinguishedPair hMult α β))
     (O.inclusion_orthogonal (distinguishedPair hMult α β))
-    (fun k i ↦ O.intertwine (distinguishedPair hMult α β) k (e i)) (e.symm ab)
-  simp only [e.apply_symm_apply] at hsigma
+    (O.intertwine (distinguishedPair hMult α β)) ab
   have hgroup := Matrix.reindex_blockDiagonal'_sigmaFiberBlockEquiv
     (O.label (distinguishedPair hMult α β)) dim
     (O.coefficient (distinguishedPair hMult α β)) (fun γ ↦ B γ ab)
@@ -172,13 +169,11 @@ private theorem groupedFusionCoisometry_reconstruction
         groupedFusionCoisometry O hMult α β := by
   let T := (mulTensor (B α)
     (B β))
-  let e : Fin (Fintype.card (Fin D × Fin D)) ≃ Fin D × Fin D := (Fintype.equivFin _).symm
-  have hsigma := Matrix.sigmaBlockRow_reconstruction (fun i ↦ T (e i))
-    (fun k i ↦ O.coefficient (distinguishedPair hMult α β) k •
-      B (O.label (distinguishedPair hMult α β) k) (e i))
+  have hsigma := Matrix.sigmaBlockRow_reconstruction T
+    (fun k v ↦ O.coefficient (distinguishedPair hMult α β) k •
+      B (O.label (distinguishedPair hMult α β) k) v)
     (O.inclusion (distinguishedPair hMult α β))
-    (fun i ↦ O.reconstruction (distinguishedPair hMult α β) (e i)) (e.symm ab)
-  simp only [e.apply_symm_apply] at hsigma
+    (O.reconstruction (distinguishedPair hMult α β)) ab
   have hgroup := Matrix.reindex_blockDiagonal'_sigmaFiberBlockEquiv
     (O.label (distinguishedPair hMult α β)) dim
     (O.coefficient (distinguishedPair hMult α β)) (fun γ ↦ B γ ab)
@@ -333,19 +328,19 @@ theorem HasVerticalBNTProductInputs.exists_positiveFusionDecomposition_of_unitar
     (M : MPOTensor d D)
     (A₁ : (α : Fin g₁) → MPOTensor D (dim₁ α))
     (A₂ : (β : Fin g₂) → MPOTensor D (dim₂ β))
-    (hBNT₂ : MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor (blockTwo M))
+    (hBNT₂ : MPSTensor.IsBasisOfNormalTensors (verticalTensor (M.blockOp 2))
       (fun β ↦ ⟨dim₂ β, A₂ β⟩))
     (U₁ : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g₁, mult₁ α), verticalCopyDim dim₁ mult₁ q))
       (Fin d) ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU₁ : U₁ * U₁ᴴ = 1)
     (hU₂ : U₂ * U₂ᴴ = 1)
     (hReconstruct₁ : ∀ ab, verticalTensor M ab =
       U₁ᴴ * verticalAssembledTensor dim₁ mult₁ weight₁ A₁ ab * U₁)
-    (hReconstruct₂ : ∀ ab, verticalTensor (blockTwo M) ab =
+    (hReconstruct₂ : ∀ ab, verticalTensor (M.blockOp 2) ab =
       U₂ᴴ * verticalAssembledTensor dim₂ mult₂ weight₂ A₂ ab * U₂)
     (sigma : Fin g₁ ≃ Fin g₂)
     (hDim : ∀ i, dim₁ i = dim₂ (sigma i))

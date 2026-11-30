@@ -24,7 +24,7 @@ open Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ} (U : MPOTensor d D)
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (U : MPTensor (α × α) (Fin D))
 
 namespace SourceFactors
 
@@ -34,8 +34,8 @@ Its two triangles are $Y_2$ and $Y_1$, in that order.
 Source: CPSV17 equations `uuvv` and `uu` (lines 532--543), and FBC25 equation
 `eq:uv` (lines 704--760). -/
 def sourceU {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ) :
-    Matrix (Fin ℓ[U] × Fin r[U]) (Fin d × Fin d) ℂ :=
-  fun (l, r) (i₁, i₂) ↦ ∑ β : Fin D, S.Y₂ l (i₁, β) * S.Y₁ r (β, i₂)
+    Matrix (Fin ℓ[U] × Fin r[U]) (α × α) ℂ :=
+  fun (l, r) (i₁, i₂) ↦ ∑ b : Fin D, S.Y₂ l (i₁, b) * S.Y₁ r (b, i₂)
 
 /-- The paper gate $v : r\times\ell \to d^2$ for supplied source factors.
 Its two triangles are $X_1$ and $X_2$, in that order.
@@ -43,33 +43,33 @@ Its two triangles are $X_1$ and $X_2$, in that order.
 Source: CPSV17 equations `uuvv` and `vdagger` (lines 532--543), and FBC25
 equation `eq:uv` (lines 704--760). -/
 def sourceV {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ) :
-    Matrix (Fin d × Fin d) (Fin r[U] × Fin ℓ[U]) ℂ :=
-  fun (j₁, j₂) (r, l) ↦ ∑ α : Fin D, S.X₁ (j₁, α) r * S.X₂ (α, j₂) l
+    Matrix (α × α) (Fin r[U] × Fin ℓ[U]) ℂ :=
+  fun (j₁, j₂) (r, l) ↦ ∑ a : Fin D, S.X₁ (j₁, a) r * S.X₂ (a, j₂) l
 
 /-- Literal entry formula for the paper gate $u=Y_2\mathbin{-}Y_1$.
 
 Source: CPSV17 equation `uu` (lines 532--543) and FBC25 equation `eq:uv`
 (lines 704--760). -/
 @[simp] theorem sourceU_apply {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (S : SourceFactors U ρ) (l : Fin ℓ[U]) (r : Fin r[U]) (i₁ i₂ : Fin d) :
+    (S : SourceFactors U ρ) (l : Fin ℓ[U]) (r : Fin r[U]) (i₁ i₂ : α) :
     sourceU U S (l, r) (i₁, i₂) =
-      ∑ β : Fin D, S.Y₂ l (i₁, β) * S.Y₁ r (β, i₂) := rfl
+      ∑ b : Fin D, S.Y₂ l (i₁, b) * S.Y₁ r (b, i₂) := rfl
 
 /-- Literal entry formula for the paper gate $v=X_1\mathbin{-}X_2$.
 
 Source: CPSV17 equation `vdagger` (lines 532--543) and FBC25 equation `eq:uv`
 (lines 704--760). -/
 @[simp] theorem sourceV_apply {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (S : SourceFactors U ρ) (j₁ j₂ : Fin d) (r : Fin r[U]) (l : Fin ℓ[U]) :
+    (S : SourceFactors U ρ) (j₁ j₂ : α) (r : Fin r[U]) (l : Fin ℓ[U]) :
     sourceV U S (j₁, j₂) (r, l) =
-      ∑ α : Fin D, S.X₁ (j₁, α) r * S.X₂ (α, j₂) l := rfl
+      ∑ a : Fin D, S.X₁ (j₁, a) r * S.X₂ (a, j₂) l := rfl
 
 /-- Entry form of the first source-cut factorization for supplied factors.
 
 Source: arXiv:1703.09188, equations `X1Y1` and `SVDforms2`, lines 508--528. -/
 @[simp] theorem X₁_mul_Y₁_apply {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (S : SourceFactors U ρ) (i : Fin d) (β α : Fin D) (j : Fin d) :
-    (S.X₁ * S.Y₁) (i, β) (α, j) = U (i, j) α β := by
+    (S : SourceFactors U ρ) (i : α) (b a : Fin D) (j : α) :
+    (S.X₁ * S.Y₁) (i, b) (a, j) = U (i, j) a b := by
   rw [← S.sourceCutM₁_eq]
   rfl
 
@@ -77,8 +77,8 @@ Source: arXiv:1703.09188, equations `X1Y1` and `SVDforms2`, lines 508--528. -/
 
 Source: arXiv:1703.09188, equations `X2Y2` and `SVDforms2`, lines 508--528. -/
 @[simp] theorem X₂_mul_Y₂_apply {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (S : SourceFactors U ρ) (α : Fin D) (i j : Fin d) (β : Fin D) :
-    (S.X₂ * S.Y₂) (α, i) (j, β) = U (i, j) α β := by
+    (S : SourceFactors U ρ) (a : Fin D) (i j : α) (b : Fin D) :
+    (S.X₂ * S.Y₂) (a, i) (j, b) = U (i, j) a b := by
   rw [← S.sourceCutM₂_eq]
   rfl
 
@@ -89,7 +89,7 @@ end SourceFactors
 Source: CPSV17 equations `uuvv` and `uu` (lines 532--543), and FBC25 equation
 `eq:uv` (lines 704--760). -/
 noncomputable def sourceU (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
-    Matrix (Fin ℓ[U] × Fin r[U]) (Fin d × Fin d) ℂ :=
+    Matrix (Fin ℓ[U] × Fin r[U]) (α × α) ℂ :=
   SourceFactors.sourceU U (sourceFactors U ρ hρ)
 
 /-- The compact-SVD paper gate $v=X_1\mathbin{-}X_2$.
@@ -97,7 +97,7 @@ noncomputable def sourceU (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
 Source: CPSV17 equations `uuvv` and `vdagger` (lines 532--543), and FBC25
 equation `eq:uv` (lines 704--760). -/
 noncomputable def sourceV (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
-    Matrix (Fin d × Fin d) (Fin r[U] × Fin ℓ[U]) ℂ :=
+    Matrix (α × α) (Fin r[U] × Fin ℓ[U]) ℂ :=
   SourceFactors.sourceV U (sourceFactors U ρ hρ)
 
 /-- The compact-SVD source factors recover the paper gate $u$.
@@ -121,9 +121,9 @@ Source: CPSV17 equation `vdagger` (lines 532--543) and FBC25 equation `eq:uv`
 Source: CPSV17 equation `uu` (lines 532--543) and FBC25 equation `eq:uv`
 (lines 704--760). -/
 @[simp] theorem sourceU_apply (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (l : Fin ℓ[U]) (r : Fin r[U]) (i₁ i₂ : Fin d) :
-    sourceU U ρ hρ (l, r) (i₁, i₂) = ∑ β : Fin D,
-      sourceY₂ U l (i₁, β) * sourceY₁ U ρ hρ r (β, i₂) := rfl
+    (l : Fin ℓ[U]) (r : Fin r[U]) (i₁ i₂ : α) :
+    sourceU U ρ hρ (l, r) (i₁, i₂) = ∑ b : Fin D,
+      sourceY₂ U l (i₁, b) * sourceY₁ U ρ hρ r (b, i₂) := rfl
 
 /-- Conjugate-transpose entry formula for the paper gate $u=Y_2\mathbin{-}Y_1$.
 
@@ -131,18 +131,18 @@ Source: CPSV17 equation `uu` (lines 532--543) and FBC25 equation `eq:uv`
 (lines 704--760). -/
 @[simp] theorem sourceU_conjTranspose_apply
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (i₁ i₂ : Fin d) (l : Fin ℓ[U]) (r : Fin r[U]) :
-    (sourceU U ρ hρ)ᴴ (i₁, i₂) (l, r) = star (∑ β : Fin D,
-      sourceY₂ U l (i₁, β) * sourceY₁ U ρ hρ r (β, i₂)) := rfl
+    (i₁ i₂ : α) (l : Fin ℓ[U]) (r : Fin r[U]) :
+    (sourceU U ρ hρ)ᴴ (i₁, i₂) (l, r) = star (∑ b : Fin D,
+      sourceY₂ U l (i₁, b) * sourceY₁ U ρ hρ r (b, i₂)) := rfl
 
 /-- Literal compact-SVD entry formula for the paper gate $v=X_1\mathbin{-}X_2$.
 
 Source: CPSV17 equation `vdagger` (lines 532--543) and FBC25 equation `eq:uv`
 (lines 704--760). -/
 @[simp] theorem sourceV_apply (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (j₁ j₂ : Fin d) (r : Fin r[U]) (l : Fin ℓ[U]) :
-    sourceV U ρ hρ (j₁, j₂) (r, l) = ∑ α : Fin D,
-      sourceX₁ U ρ hρ (j₁, α) r * sourceX₂ U (α, j₂) l := rfl
+    (j₁ j₂ : α) (r : Fin r[U]) (l : Fin ℓ[U]) :
+    sourceV U ρ hρ (j₁, j₂) (r, l) = ∑ a : Fin D,
+      sourceX₁ U ρ hρ (j₁, a) r * sourceX₂ U (a, j₂) l := rfl
 
 /-- Conjugate-transpose entry formula for the paper gate $v=X_1\mathbin{-}X_2$.
 
@@ -150,9 +150,9 @@ Source: CPSV17 equation `vdagger` (lines 532--543) and FBC25 equation `eq:uv`
 (lines 704--760). -/
 @[simp] theorem sourceV_conjTranspose_apply
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (r : Fin r[U]) (l : Fin ℓ[U]) (j₁ j₂ : Fin d) :
-    (sourceV U ρ hρ)ᴴ (r, l) (j₁, j₂) = star (∑ α : Fin D,
-      sourceX₁ U ρ hρ (j₁, α) r * sourceX₂ U (α, j₂) l) := rfl
+    (r : Fin r[U]) (l : Fin ℓ[U]) (j₁ j₂ : α) :
+    (sourceV U ρ hρ)ᴴ (r, l) (j₁, j₂) = star (∑ a : Fin D,
+      sourceX₁ U ρ hρ (j₁, a) r * sourceX₂ U (a, j₂) l) := rfl
 
 /-- The traced product of two local letters factors through the paper gates $v$ and $u$.
 
@@ -162,48 +162,48 @@ factorizations in CPSV17 `SVDforms2` and the gate definitions `uuvv`
 the $Y_2$--$Y_1$ contraction around the periodic trace. -/
 theorem trace_mul_eq_sourceV_mul_sourceU_swap
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (i₁ i₂ j₁ j₂ : Fin d) :
+    (i₁ i₂ j₁ j₂ : α) :
     Matrix.trace (U (i₁, j₁) * U (i₂, j₂)) =
       ∑ lr : Fin ℓ[U] × Fin r[U],
         sourceV U ρ hρ (i₁, i₂) (lr.2, lr.1) *
           sourceU U ρ hρ lr (j₂, j₁) := by
   classical
   simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
-  have h₁ (α β : Fin D) :
-      U (i₁, j₁) α β = ∑ r, sourceX₁ U ρ hρ (i₁, β) r *
-        sourceY₁ U ρ hρ r (α, j₁) := by
+  have h₁ (a b : Fin D) :
+      U (i₁, j₁) a b = ∑ r, sourceX₁ U ρ hρ (i₁, b) r *
+        sourceY₁ U ρ hρ r (a, j₁) := by
     simpa only [Matrix.mul_apply] using
-      (sourceX₁_mul_sourceY₁_apply U ρ hρ i₁ β α j₁).symm
-  have h₂ (β α : Fin D) :
-      U (i₂, j₂) β α = ∑ l, sourceX₂ U (β, i₂) l * sourceY₂ U l (j₂, α) := by
+      (sourceX₁_mul_sourceY₁_apply U ρ hρ i₁ b a j₁).symm
+  have h₂ (b a : Fin D) :
+      U (i₂, j₂) b a = ∑ l, sourceX₂ U (b, i₂) l * sourceY₂ U l (j₂, a) := by
     simpa only [Matrix.mul_apply] using
-      (sourceX₂_mul_sourceY₂_apply U β i₂ j₂ α).symm
+      (sourceX₂_mul_sourceY₂_apply U b i₂ j₂ a).symm
   simp_rw [h₁, h₂]
   simp only [Finset.mul_sum, Finset.sum_mul]
-  let f := fun (α β : Fin D) (l : Fin ℓ[U]) (r : Fin r[U]) ↦
-    sourceX₁ U ρ hρ (i₁, β) r * sourceY₁ U ρ hρ r (α, j₁) *
-      (sourceX₂ U (β, i₂) l * sourceY₂ U l (j₂, α))
-  change (∑ α, ∑ β, ∑ l, ∑ r, f α β l r) = _
+  let f := fun (a b : Fin D) (l : Fin ℓ[U]) (r : Fin r[U]) ↦
+    sourceX₁ U ρ hρ (i₁, b) r * sourceY₁ U ρ hρ r (a, j₁) *
+      (sourceX₂ U (b, i₂) l * sourceY₂ U l (j₂, a))
+  change (∑ a, ∑ b, ∑ l, ∑ r, f a b l r) = _
   calc
-    _ = ∑ α, ∑ l, ∑ β, ∑ r, f α β l r := by
+    _ = ∑ a, ∑ l, ∑ b, ∑ r, f a b l r := by
       apply Finset.sum_congr rfl
-      intro α _
+      intro a _
       exact Finset.sum_comm
-    _ = ∑ l, ∑ α, ∑ β, ∑ r, f α β l r := Finset.sum_comm
-    _ = ∑ l, ∑ α, ∑ r, ∑ β, f α β l r := by
-      refine Finset.sum_congr₂ fun l _ α _ ↦ ?_
+    _ = ∑ l, ∑ a, ∑ b, ∑ r, f a b l r := Finset.sum_comm
+    _ = ∑ l, ∑ a, ∑ r, ∑ b, f a b l r := by
+      refine Finset.sum_congr₂ fun l _ a _ ↦ ?_
       exact Finset.sum_comm
-    _ = ∑ l, ∑ r, ∑ α, ∑ β, f α β l r := by
+    _ = ∑ l, ∑ r, ∑ a, ∑ b, f a b l r := by
       apply Finset.sum_congr rfl
       intro l _
       exact Finset.sum_comm
-    _ = ∑ lr : Fin ℓ[U] × Fin r[U], ∑ α, ∑ β, f α β lr.1 lr.2 := by
+    _ = ∑ lr : Fin ℓ[U] × Fin r[U], ∑ a, ∑ b, f a b lr.1 lr.2 := by
       rw [Fintype.sum_prod_type]
     _ = _ := by
       refine Finset.sum_congr rfl fun lr _ => ?_
       obtain ⟨l, r⟩ := lr
       rw [sourceV_apply, sourceU_apply, Finset.sum_mul_sum, Finset.sum_comm]
-      refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun β _ => ?_
+      refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
       simp only [f]
       ring
 
@@ -212,7 +212,7 @@ theorem trace_mul_eq_sourceV_mul_sourceU_swap
 Source: CPSV17 `SVDforms2` and `uuvv` (lines 525--543). -/
 theorem mpo_two_pair_entry_eq_sourceV_mul_sourceU_swap
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (i₁ i₂ j₁ j₂ : Fin d) :
+    (i₁ i₂ j₁ j₂ : α) :
     mpo U 2 ![i₁, i₂] ![j₁, j₂] =
       ∑ lr : Fin ℓ[U] × Fin r[U],
         sourceV U ρ hρ (i₁, i₂) (lr.2, lr.1) *
@@ -233,11 +233,11 @@ two physical input coordinates.
 Source: CPSV17 `SVDforms2` and `uuvv` (lines 525--543). -/
 theorem mpo_two_reindex_eq_sourceV_mul_sourceU_swap
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
-    Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
+    Matrix.reindex (finTwoArrowEquiv α) (finTwoArrowEquiv α)
         (mpo U 2) =
       sourceV U ρ hρ *
         Matrix.reindex (Equiv.prodComm (Fin ℓ[U]) (Fin r[U]))
-          (Equiv.prodComm (Fin d) (Fin d)) (sourceU U ρ hρ) := by
+          (Equiv.prodComm α α) (sourceU U ρ hρ) := by
   classical
   ext i j
   rcases i with ⟨i₁, i₂⟩

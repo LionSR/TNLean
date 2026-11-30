@@ -35,13 +35,18 @@ open scoped Matrix
 
 namespace MPOTensor
 
+/-- Identification of a pair of `d`-dimensional spins with the `d * d`-dimensional
+one-site physical alphabet of the shift tensor products. -/
+def shiftPairPhysicalEquiv (d : ℕ) : (Fin 2 → Fin d) ≃ Fin (d * d) :=
+  (finTwoArrowEquiv (Fin d)).trans finProdFinEquiv
+
 /-- The identity family has identity gates (CPSV17, `eq:SF_u1_u3`). -/
 noncomputable def shiftExampleU₁StandardForm (d : ℕ) [NeZero d] :
-    TwoSiteStandardFormData (shiftExampleU₁ d)
+    TwoSiteStandardFormData (reindexPhysical (shiftPairPhysicalEquiv d) (shiftExampleU₁ d))
       (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) 1 := by
   classical
   refine {
-    phys_pos := NeZero.pos d
+    phys_nonempty := inferInstance
     bond_pos := by decide
     left_pos := NeZero.pos d
     right_pos := NeZero.pos d
@@ -56,8 +61,8 @@ noncomputable def shiftExampleU₁StandardForm (d : ℕ) [NeZero d] :
     by_cases h₁ : i₁ = s <;> by_cases h₂ : i₂ = t <;> simp [Matrix.one_apply, h₁, h₂]
   · intro i j α γ
     have hαγ : α = γ := Subsingleton.elim _ _
-    simp [shiftExampleU₁, identityMPUTensor, tensorProduct, idTensor,
-      Matrix.reindex_apply, Matrix.one_apply,
+    simp [reindexPhysical, shiftPairPhysicalEquiv, finTwoArrowEquiv, shiftExampleU₁,
+      identityMPUTensor, tensorProduct, idTensor, Matrix.reindex_apply, Matrix.one_apply,
       Prod.mk.injEq, ite_and, apply_ite]
     split_ifs <;> simp_all
 
@@ -73,15 +78,15 @@ theorem shiftExampleU₁StandardForm_normalized (d : ℕ) [NeZero d] :
 
 /-- The counterpropagating family has swap gates (CPSV17, `eq:SF_u1_u3`). -/
 noncomputable def shiftExampleU₃StandardForm (d : ℕ) [NeZero d] :
-    TwoSiteStandardFormData (shiftExampleU₃ d) (Matrix.swapMatrix d)
-      (Matrix.swapMatrix d) := by
+    TwoSiteStandardFormData (reindexPhysical (shiftPairPhysicalEquiv d) (shiftExampleU₃ d))
+      (Matrix.swapMatrix d) (Matrix.swapMatrix d) := by
   classical
   let c : ℂ := Real.sqrt d
   have hc : c ≠ 0 := by
     dsimp [c]
     exact_mod_cast (Real.sqrt_pos.2 (Nat.cast_pos.mpr (NeZero.pos d))).ne'
   refine {
-    phys_pos := NeZero.pos d
+    phys_nonempty := inferInstance
     bond_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
     left_pos := NeZero.pos d
     right_pos := NeZero.pos d
@@ -97,9 +102,10 @@ noncomputable def shiftExampleU₃StandardForm (d : ℕ) [NeZero d] :
     simp [Matrix.swapMatrix, Fintype.sum_prod_type, ite_and, eq_comm]
     split_ifs <;> simp_all
   · intro i j α γ
-    simp [shiftExampleU₃, tensorProduct, rightShiftTensor, leftShiftTensor,
-      physicalAdjointTensor, Matrix.reindex_apply, Matrix.kroneckerMap_apply,
-      Matrix.single, Matrix.swapMatrix, ite_and, eq_comm]
+    simp [reindexPhysical, shiftPairPhysicalEquiv, finTwoArrowEquiv, shiftExampleU₃,
+      tensorProduct, rightShiftTensor, leftShiftTensor, physicalAdjointTensor,
+      Matrix.reindex_apply, Matrix.kroneckerMap_apply, Matrix.single, Matrix.swapMatrix,
+      ite_and, eq_comm]
     split_ifs <;> simp_all
 
 
@@ -107,9 +113,9 @@ noncomputable def shiftExampleU₃StandardForm (d : ℕ) [NeZero d] :
 Source: CPSV17, `Y1Y1X1X1` and `eq:SF_u1_u3`. -/
 theorem shiftExampleU₃StandardForm_normalized (d : ℕ) [NeZero d] :
     let T := shiftExampleU₃StandardForm d
-    T.X₁ᴴ * sourceWeight (d := d) (shiftPaperWeightSquared d) * T.X₁ = 1 ∧
+    T.X₁ᴴ * sourceWeight (α := Fin d) (shiftPaperWeightSquared d) * T.X₁ = 1 ∧
       T.X₂.IsIsometry := by
-  have hw : sourceWeight (d := d) (shiftPaperWeightSquared d) =
+  have hw : sourceWeight (α := Fin d) (shiftPaperWeightSquared d) =
       ((d : ℂ)⁻¹ * (d : ℂ)⁻¹) • (1 : Matrix (Fin d × Fin (d * d)) _ ℂ) := by
     simp [sourceWeight, shiftPaperWeightSquared, shiftPaperWeight, Matrix.kronecker_smul]
   have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
@@ -135,7 +141,7 @@ theorem shiftExampleU₃StandardForm_normalized (d : ℕ) [NeZero d] :
 /-- The first counterpropagating family after two-site blocking, with the
 four-spin gates of CPSV17, equation `eq:uv2_U2`, lines 2021–2026. -/
 noncomputable def shiftExampleU₂BlockedStandardForm (d : ℕ) [NeZero d] :
-    TwoSiteStandardFormData (blockTwo (shiftExampleU₂ d))
+    TwoSiteStandardFormData ((shiftExampleU₂ d).blockOp 2)
       (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
         (identitySwapIdentityMatrix d))
       (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
@@ -163,7 +169,7 @@ noncomputable def shiftExampleU₂BlockedStandardForm (d : ℕ) [NeZero d] :
       (shiftExampleU₂Paper_sourceV_fourSpin_apply d i.divNat i.modNat j.divNat j.modNat
         r.divNat r.modNat l.divNat l.modNat).symm
   refine {
-    phys_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
+    phys_nonempty := inferInstance
     bond_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
     left_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
     right_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
@@ -176,7 +182,7 @@ noncomputable def shiftExampleU₂BlockedStandardForm (d : ℕ) [NeZero d] :
     W_apply := ?_
   }
   intro i j α γ
-  rw [SourceFactors.blockTwo_apply_eq_sum_X₂_mul_sourceU_mul_X₁ (shiftExampleU₂ d) S,
+  rw [SourceFactors.blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁ (shiftExampleU₂ d) S,
     ← Equiv.sum_comp eL]
   apply Finset.sum_congr rfl
   intro l _
@@ -186,7 +192,7 @@ noncomputable def shiftExampleU₂BlockedStandardForm (d : ℕ) [NeZero d] :
 /-- The reversed family after two-site blocking, with the four-spin gates
 of CPSV17, equation `eq:uv2_U3`, lines 2030–2034. -/
 noncomputable def shiftExampleU₃BlockedStandardForm (d : ℕ) [NeZero d] :
-    TwoSiteStandardFormData (blockTwo (shiftExampleU₃ d))
+    TwoSiteStandardFormData ((shiftExampleU₃ d).blockOp 2)
       (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
         (identitySwapIdentityMatrix d * swapTensorSwapMatrix d))
       (Matrix.reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d)
@@ -214,7 +220,7 @@ noncomputable def shiftExampleU₃BlockedStandardForm (d : ℕ) [NeZero d] :
       (shiftExampleU₃Paper_sourceV_fourSpin_apply d i.divNat i.modNat j.divNat j.modNat
         r.divNat r.modNat l.divNat l.modNat).symm
   refine {
-    phys_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
+    phys_nonempty := inferInstance
     bond_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
     left_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
     right_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
@@ -227,7 +233,7 @@ noncomputable def shiftExampleU₃BlockedStandardForm (d : ℕ) [NeZero d] :
     W_apply := ?_
   }
   intro i j α γ
-  rw [SourceFactors.blockTwo_apply_eq_sum_X₂_mul_sourceU_mul_X₁ (shiftExampleU₃ d) S,
+  rw [SourceFactors.blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁ (shiftExampleU₃ d) S,
     ← Equiv.sum_comp eL]
   apply Finset.sum_congr rfl
   intro l _
@@ -239,7 +245,7 @@ noncomputable def shiftExampleU₃BlockedStandardForm (d : ℕ) [NeZero d] :
 Source: CPSV17, `Y1Y1X1X1` and `eq:uv2_U2`. -/
 theorem shiftExampleU₂BlockedStandardForm_normalized (d : ℕ) [NeZero d] :
     let T := shiftExampleU₂BlockedStandardForm d
-    T.X₁ᴴ * sourceWeight (d := d * d) (shiftPaperWeightSquared d) * T.X₁ = 1 ∧
+    T.X₁ᴴ * sourceWeight (α := Fin (d * d)) (shiftPaperWeightSquared d) * T.X₁ = 1 ∧
       T.X₂.IsIsometry := by
   let S := shiftExampleU₂PaperSourceFactors d
   let eR := finProdFinEquiv.symm.trans (shiftExampleU₂RightRankEquiv d)
@@ -247,9 +253,9 @@ theorem shiftExampleU₂BlockedStandardForm_normalized (d : ℕ) [NeZero d] :
   constructor
   · let X : Matrix (Fin (d * d) × Fin (d * d)) (Fin (d * d)) ℂ :=
       fun x r => S.X₁ x (eR r)
-    change Xᴴ * sourceWeight (d := d * d) (shiftPaperWeightSquared d) * X = 1
+    change Xᴴ * sourceWeight (α := Fin (d * d)) (shiftPaperWeightSquared d) * X = 1
     ext r t
-    change (S.X₁ᴴ * sourceWeight (d := d * d) (shiftPaperWeightSquared d) * S.X₁)
+    change (S.X₁ᴴ * sourceWeight (α := Fin (d * d)) (shiftPaperWeightSquared d) * S.X₁)
       (eR r) (eR t) = (1 : Matrix (Fin (d * d)) (Fin (d * d)) ℂ) r t
     rw [S.X₁_weighted_isometry]
     change (if eR r = eR t then (1 : ℂ) else 0) = if r = t then 1 else 0
@@ -260,7 +266,7 @@ theorem shiftExampleU₂BlockedStandardForm_normalized (d : ℕ) [NeZero d] :
 Source: CPSV17, `Y1Y1X1X1` and `eq:uv2_U3`. -/
 theorem shiftExampleU₃BlockedStandardForm_normalized (d : ℕ) [NeZero d] :
     let T := shiftExampleU₃BlockedStandardForm d
-    T.X₁ᴴ * sourceWeight (d := d * d) (shiftPaperWeightSquared d) * T.X₁ = 1 ∧
+    T.X₁ᴴ * sourceWeight (α := Fin (d * d)) (shiftPaperWeightSquared d) * T.X₁ = 1 ∧
       T.X₂.IsIsometry := by
   let S := shiftExampleU₃PaperSourceFactors d
   let eR := finProdFinEquiv.symm.trans (shiftExampleU₃RightRankEquiv d)
@@ -268,9 +274,9 @@ theorem shiftExampleU₃BlockedStandardForm_normalized (d : ℕ) [NeZero d] :
   constructor
   · let X : Matrix (Fin (d * d) × Fin (d * d)) (Fin (d * d)) ℂ :=
       fun x r => S.X₁ x (eR r)
-    change Xᴴ * sourceWeight (d := d * d) (shiftPaperWeightSquared d) * X = 1
+    change Xᴴ * sourceWeight (α := Fin (d * d)) (shiftPaperWeightSquared d) * X = 1
     ext r t
-    change (S.X₁ᴴ * sourceWeight (d := d * d) (shiftPaperWeightSquared d) * S.X₁)
+    change (S.X₁ᴴ * sourceWeight (α := Fin (d * d)) (shiftPaperWeightSquared d) * S.X₁)
       (eR r) (eR t) = (1 : Matrix (Fin (d * d)) (Fin (d * d)) ℂ) r t
     rw [S.X₁_weighted_isometry]
     change (if eR r = eR t then (1 : ℂ) else 0) = if r = t then 1 else 0
@@ -279,7 +285,7 @@ theorem shiftExampleU₃BlockedStandardForm_normalized (d : ℕ) [NeZero d] :
 
 private theorem ketLeftMul_shiftPhysicalSwap_apply {d D : ℕ}
     (U : MPOTensor (d * d) D) (i j : Fin (d * d)) (α β : Fin D) :
-    U.ketLeftMul (shiftPhysicalSwap d) (i, j) α β =
+    ketLeftMul U (shiftPhysicalSwap d) (i, j) α β =
       U (finProdFinEquiv (i.modNat, i.divNat), j) α β := by
   simp [ketLeftMul, shiftPhysicalSwap, Equiv.Perm.permMatrix, PEquiv.toMatrix,
     bondPairSwapEquiv, bondPairSwap, Matrix.sum_apply, Matrix.ite_apply]
@@ -287,12 +293,12 @@ private theorem ketLeftMul_shiftPhysicalSwap_apply {d D : ℕ}
 /-- The swap-transformed identity family has a swap gate followed by an
 identity gate (CPSV17, `SFu1u3`, lines 2090–2099). -/
 noncomputable def shiftExampleTildeU₁StandardForm (d : ℕ) [NeZero d] :
-    TwoSiteStandardFormData (shiftExampleTildeU₁ d) (Matrix.swapMatrix d)
-      (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) := by
+    TwoSiteStandardFormData (reindexPhysical (shiftPairPhysicalEquiv d) (shiftExampleTildeU₁ d))
+      (Matrix.swapMatrix d) (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) := by
   classical
   let S := shiftExampleU₁StandardForm d
   refine {
-    phys_pos := S.phys_pos
+    phys_nonempty := S.phys_nonempty
     bond_pos := S.bond_pos
     left_pos := S.left_pos
     right_pos := S.right_pos
@@ -305,6 +311,7 @@ noncomputable def shiftExampleTildeU₁StandardForm (d : ℕ) [NeZero d] :
   }
   intro i j α γ
   have hαγ : α = γ := Subsingleton.elim _ _
+  simp only [reindexPhysical, shiftPairPhysicalEquiv, Equiv.trans_apply, finTwoArrowEquiv_apply]
   rw [shiftExampleTildeU₁, ketLeftMul_shiftPhysicalSwap_apply]
   simp [S, shiftExampleU₁StandardForm, shiftExampleU₁, identityMPUTensor,
     tensorProduct, idTensor, Matrix.reindex_apply,
@@ -314,7 +321,7 @@ noncomputable def shiftExampleTildeU₁StandardForm (d : ℕ) [NeZero d] :
 /-- The swap-transformed second family has an identity gate followed by a
 swap gate (CPSV17, `SFu1u3`, lines 2090–2099). -/
 noncomputable def shiftExampleTildeU₂StandardForm (d : ℕ) [NeZero d] :
-    TwoSiteStandardFormData (shiftExampleTildeU₂ d)
+    TwoSiteStandardFormData (reindexPhysical (shiftPairPhysicalEquiv d) (shiftExampleTildeU₂ d))
       (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (Matrix.swapMatrix d) := by
   classical
   let c : ℂ := Real.sqrt d
@@ -322,7 +329,7 @@ noncomputable def shiftExampleTildeU₂StandardForm (d : ℕ) [NeZero d] :
     dsimp [c]
     exact_mod_cast (Real.sqrt_pos.2 (Nat.cast_pos.mpr (NeZero.pos d))).ne'
   refine {
-    phys_pos := NeZero.pos d
+    phys_nonempty := inferInstance
     bond_pos := Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
     left_pos := NeZero.pos d
     right_pos := NeZero.pos d
@@ -338,6 +345,7 @@ noncomputable def shiftExampleTildeU₂StandardForm (d : ℕ) [NeZero d] :
     simp [Matrix.swapMatrix, Fintype.sum_prod_type, ite_and, eq_comm]
     split_ifs <;> simp_all
   · intro i j α γ
+    simp only [reindexPhysical, shiftPairPhysicalEquiv, Equiv.trans_apply, finTwoArrowEquiv_apply]
     rw [shiftExampleTildeU₂, ketLeftMul_shiftPhysicalSwap_apply]
     simp [shiftExampleU₂, tensorProduct, rightShiftTensor, leftShiftTensor,
       physicalAdjointTensor, Matrix.reindex_apply, Matrix.kroneckerMap_apply,
@@ -355,9 +363,9 @@ theorem shiftExampleTildeU₁StandardForm_normalized (d : ℕ) [NeZero d] :
 Source: CPSV17, `Y1Y1X1X1` and `SFu1u3`, lines 2090–2099. -/
 theorem shiftExampleTildeU₂StandardForm_normalized (d : ℕ) [NeZero d] :
     let T := shiftExampleTildeU₂StandardForm d
-    T.X₁ᴴ * sourceWeight (d := d) (shiftPaperWeightSquared d) * T.X₁ = 1 ∧
+    T.X₁ᴴ * sourceWeight (α := Fin d) (shiftPaperWeightSquared d) * T.X₁ = 1 ∧
       T.X₂.IsIsometry := by
-  have hw : sourceWeight (d := d) (shiftPaperWeightSquared d) =
+  have hw : sourceWeight (α := Fin d) (shiftPaperWeightSquared d) =
       ((d : ℂ)⁻¹ * (d : ℂ)⁻¹) • (1 : Matrix (Fin d × Fin (d * d)) _ ℂ) := by
     simp [sourceWeight, shiftPaperWeightSquared, shiftPaperWeight, Matrix.kronecker_smul]
   have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)

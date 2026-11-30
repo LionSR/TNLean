@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Approximation.Guides.DyadicSampledGuides
-import TNLean.PEPS.Approximation.Frames.SheetStackSourceBoundedChange
+import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 
 /-!
 # The sheets of the dyadic protocol and the sampled guides
@@ -86,7 +86,7 @@ theorem hasSourceBoundedChange_main {M M' : Frame pos q Party} (Fs : List (Frame
     (hc : c.IsBoundedChange S r K ε (M.regRef Ω) (M'.regRef Ω)) (hs : c.IsSourceBounded rs)
     (hΩ : ‖Ω‖ ≤ 1) (hξ : ‖ξ‖ ≤ 1) :
     HasSourceBoundedChange Ω (M :: Fs) (M' :: Fs) ξ S r K rs ε :=
-  hasSourceBoundedChange_liftOne [] Fs hc hs hΩ hξ
+  QuantumCircuit.Party.hasSourceBoundedChange_liftOne [] Fs hc hs (fun F ↦ F.norm_regRef_le hΩ) hξ
 
 /-- **A change of one auxiliary sheet.** For a list `l` of distinct auxiliary indices and an
 index `x` of `l`, a bounded change of the frame `A x` into `F` with at most `rs` pair sources in
@@ -100,7 +100,8 @@ theorem hasSourceBoundedChange_aux (M : Frame pos q Party) {l : List X} (hl : l.
     (hc : c.IsBoundedChange S r K ε ((A x).regRef Ω) (F.regRef Ω)) (hs : c.IsSourceBounded rs)
     (hΩ : ‖Ω‖ ≤ 1) (hξ : ‖ξ‖ ≤ 1) :
     HasSourceBoundedChange Ω (M :: l.map A) (M :: l.map (Function.update A x F)) ξ S r K rs ε :=
-  ((hasSourceBoundedChange_liftOne [] (M :: (l.erase x).map A) hc hs hΩ hξ).perm_left
+  ((QuantumCircuit.Party.hasSourceBoundedChange_liftOne [] (M :: (l.erase x).map A) hc hs
+    (fun F ↦ F.norm_regRef_le hΩ) hξ).perm_left
     (perm_map_cons M hx A)).perm_right (perm_map_update_cons M hl hx A F).symm
 
 /-- **A change of the main sheet and one auxiliary sheet.** For a list `l` of distinct auxiliary
@@ -121,7 +122,9 @@ theorem hasSourceBoundedChange_mainAux {M M' : Frame pos q Party} {l : List X} (
     exact h.trans ((List.Perm.swap _ _ _).symm)
   have hp' : ([] ++ M' :: F :: (l.erase x).map A).Perm (M' :: l.map (Function.update A x F)) :=
     (((perm_map_update_cons M' hl hx A F).trans (List.Perm.swap _ _ _)).symm)
-  exact (hasSourceBoundedChange_activate hp hc hs hΩ hξ).perm_right hp'
+  exact (QuantumCircuit.Party.hasSourceBoundedChange_activate
+    (ref := fun F : Frame pos q Party ↦ F.regRef Ω) hp hc hs
+    (fun F ↦ F.norm_regRef_le hΩ) hξ).perm_right hp'
 
 end EncodedFrame
 

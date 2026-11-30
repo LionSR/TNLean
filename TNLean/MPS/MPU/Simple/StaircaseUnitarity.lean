@@ -29,23 +29,28 @@ namespace MPOTensor
 
 /-- The middle layer of the first network preserves isometries, including its
 four-leg reshuffle. Source: arXiv:2502.20257, proof of `cor:mpu`, lines 918–974. -/
-theorem staircaseMiddle_isIsometry {A B C B' C' E : Type}
+theorem staircaseMiddle_isIsometry {A B C B' C' E : Type*}
     [Fintype A] [Fintype B] [Fintype C] [Fintype E]
     [DecidableEq A] [DecidableEq B'] [DecidableEq C'] [DecidableEq E]
     (M : Matrix (B × C) (B' × C') ℂ) (hM : M.IsIsometry) :
     (staircaseMiddle (A := A) (E := E) M).IsIsometry := by
-  let e (X Y : Type) : ((A × (X × Y)) × E) ≃ ((A × X) × (Y × E)) :=
+  let e₁ : ((A × (B × C)) × E) ≃ ((A × B) × (C × E)) :=
+    { toFun := fun x ↦ ((x.1.1, x.1.2.1), (x.1.2.2, x.2))
+      invFun := fun x ↦ ((x.1.1, (x.1.2, x.2.1)), x.2.2)
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl }
+  let e₂ : ((A × (B' × C')) × E) ≃ ((A × B') × (C' × E)) :=
     { toFun := fun x ↦ ((x.1.1, x.1.2.1), (x.1.2.2, x.2))
       invFun := fun x ↦ ((x.1.1, (x.1.2, x.2.1)), x.2.2)
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
   have hA : (1 : Matrix A A ℂ).IsIsometry := by simp [Matrix.IsIsometry]
   have hE : (1 : Matrix E E ℂ).IsIsometry := by simp [Matrix.IsIsometry]
-  exact ((hA.kronecker _ _ hM).kronecker _ _ hE).reindex _ (e B C) (e B' C')
+  exact ((hA.kronecker _ _ hM).kronecker _ _ hE).reindex _ e₁ e₂
 
 namespace SourceFactors
 
-variable {d D : ℕ} (U : MPOTensor d D)
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (U : MPTensor (α × α) (Fin D))
 
 /-- Entrywise second staircase network: contraction of the shared left-cut
 index converts two left gates to $uv$. This uses only the two source cut
@@ -53,18 +58,18 @@ factorizations, not simplicity or any unitary hypothesis.
 Source: arXiv:2502.20257, proof of `cor:mpu`, lines 977–1011. -/
 theorem sourceWL_second_network_apply
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
-    (l k : Fin ℓ[U]) (i j a b : Fin d) :
+    (l k : Fin ℓ[U]) (i j a b : α) :
     (∑ t : Fin ℓ[U], sourceWL U S (l, i) (a, t) *
       sourceWL U S (t, j) (b, k)) =
     ∑ r : Fin r[U], sourceU U S (l, r) (a, b) *
       sourceV U S (i, j) (r, k) := by
   classical
-  trans ∑ α : Fin D, ∑ β : Fin D,
-    S.Y₂ l (a, α) * U (i, b) α β * S.X₂ (β, j) k
+  trans ∑ a₀ : Fin D, ∑ b₀ : Fin D,
+    S.Y₂ l (a, a₀) * U (i, b) a₀ b₀ * S.X₂ (b₀, j) k
   · simp only [sourceWL, Finset.sum_mul, Finset.mul_sum]
     rw [Fintype.sum_reverse_three]
-    refine Finset.sum_congr₂ fun α _ β _ ↦ ?_
-    rw [← X₂_mul_Y₂_apply U S α i b β, Matrix.mul_apply]
+    refine Finset.sum_congr₂ fun a₀ _ b₀ _ ↦ ?_
+    rw [← X₂_mul_Y₂_apply U S a₀ i b b₀, Matrix.mul_apply]
     simp only [Finset.sum_mul, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro t _
@@ -72,8 +77,8 @@ theorem sourceWL_second_network_apply
   · symm
     simp only [sourceU_apply, sourceV_apply, Finset.sum_mul, Finset.mul_sum]
     rw [Fintype.sum_reverse_three]
-    refine Finset.sum_congr₂ fun α _ β _ ↦ ?_
-    rw [← X₁_mul_Y₁_apply U S i β α b, Matrix.mul_apply]
+    refine Finset.sum_congr₂ fun a₀ _ b₀ _ ↦ ?_
+    rw [← X₁_mul_Y₁_apply U S i b₀ a₀ b, Matrix.mul_apply]
     simp only [Finset.sum_mul, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro r _
@@ -85,8 +90,8 @@ lines 977–1011. -/
 theorem sourceWL_second_network
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ) :
     Matrix.reindex (Equiv.prodAssoc _ _ _) (Equiv.prodAssoc _ _ _)
-      (sourceWL U S ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) *
-      ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ sourceWL U S) =
+      (sourceWL U S ⊗ₖ (1 : Matrix α α ℂ)) *
+      ((1 : Matrix α α ℂ) ⊗ₖ sourceWL U S) =
     ((1 : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ) ⊗ₖ sourceV U S) *
       Matrix.reindex (Equiv.prodAssoc _ _ _) (Equiv.prodAssoc _ _ _)
         (sourceU U S ⊗ₖ (1 : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ)) := by
@@ -120,8 +125,8 @@ theorem sourceWL_second_network_isIsometry
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
     (hu : (sourceU U S).IsIsometry) (hv : (sourceV U S).IsIsometry) :
     (Matrix.reindex (Equiv.prodAssoc _ _ _) (Equiv.prodAssoc _ _ _)
-      (sourceWL U S ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) *
-      ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ sourceWL U S)).IsIsometry := by
+      (sourceWL U S ⊗ₖ (1 : Matrix α α ℂ)) *
+      ((1 : Matrix α α ℂ) ⊗ₖ sourceWL U S)).IsIsometry := by
   rw [sourceWL_second_network U S]
   have hl : (1 : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ).IsIsometry := by
     simp [Matrix.IsIsometry]
@@ -141,7 +146,8 @@ $\delta=1$. This also implies the printed conclusion $\delta^{-2}=1$;
 there is no need to identify the Gram with $\delta^{-2}I$.
 -/
 theorem IsMPUCanonicalFormII.sourceWL_sourceWR_isUnitaryBetween
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U) :
     (SourceFactors.sourceWL U (sourceFactors U hU.ρ hU.ρ_posDef)).IsUnitaryBetween ∧
     (SourceFactors.sourceWR U (sourceFactors U hU.ρ hU.ρ_posDef)).IsUnitaryBetween := by
@@ -153,11 +159,13 @@ theorem IsMPUCanonicalFormII.sourceWL_sourceWR_isUnitaryBetween
     (hU.isMPUSimple_tfae.out 1 3).mp hsimple
   have hv : (SourceFactors.sourceV U S).IsUnitaryBetween :=
     (hU.isMPUSimple_tfae.out 1 4).mp hsimple
-  have hrank : r[U] * ℓ[U] = d * d := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
-  have := hU.neZero_phys
+  have hrank : r[U] * ℓ[U] = Fintype.card α * Fintype.card α :=
+    (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+  have : Nonempty α := hU.nonempty_phys
+  obtain ⟨a₀⟩ := hU.nonempty_phys
   have hrl : 0 < r[U] * ℓ[U] := by
     rw [hrank]
-    exact Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
+    exact Nat.mul_pos Fintype.card_pos Fintype.card_pos
   let : NeZero r[U] := ⟨Nat.ne_of_gt (Nat.pos_of_mul_pos_right hrl)⟩
   let : NeZero ℓ[U] := ⟨Nat.ne_of_gt (Nat.pos_of_mul_pos_left hrl)⟩
   have hfirst : (Lᴴ * L) ⊗ₖ (Rᴴ * R) = 1 := by
@@ -166,16 +174,16 @@ theorem IsMPUCanonicalFormII.sourceWL_sourceWR_isUnitaryBetween
   obtain ⟨δ, _, hL, hR⟩ := Matrix.exists_eq_smul_one_of_kronecker_eq_one hfirst
   have hδnonneg : 0 ≤ δ := by
     have h := (Matrix.posSemidef_conjTranspose_mul_self L).diag_nonneg
-      (i := (0, 0))
+      (i := (a₀, 0))
     simpa [hL] using h
   let A := Matrix.reindex (Equiv.prodAssoc _ _ _) (Equiv.prodAssoc _ _ _)
-    (L ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ))
-  let B := (1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ L
+    (L ⊗ₖ (1 : Matrix α α ℂ))
+  let B := (1 : Matrix α α ℂ) ⊗ₖ L
   have hA : Aᴴ * A = δ • 1 := by
     change Matrix.reindexLinearEquiv ℂ ℂ (Equiv.prodAssoc _ _ _)
-        (Equiv.prodAssoc _ _ _) (L ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ))ᴴ *
+        (Equiv.prodAssoc _ _ _) (L ⊗ₖ (1 : Matrix α α ℂ))ᴴ *
       Matrix.reindexLinearEquiv ℂ ℂ (Equiv.prodAssoc _ _ _)
-        (Equiv.prodAssoc _ _ _) (L ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) = _
+        (Equiv.prodAssoc _ _ _) (L ⊗ₖ (1 : Matrix α α ℂ)) = _
     rw [Matrix.reindexLinearEquiv_mul, Matrix.conjTranspose_kronecker,
       ← Matrix.mul_kronecker_mul, hL]
     simp [Matrix.smul_kronecker]
@@ -193,7 +201,7 @@ theorem IsMPUCanonicalFormII.sourceWL_sourceWR_isUnitaryBetween
         _ = δ ^ 2 • 1 := by
           rw [hA, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hB,
             smul_smul, pow_two]
-    have h := congrFun (congrFun (hgram.symm.trans hsecond) (0, 0, 0)) (0, 0, 0)
+    have h := congrFun (congrFun (hgram.symm.trans hsecond) (a₀, a₀, 0)) (a₀, a₀, 0)
     simpa using h
   have hδone : δ = 1 := by
     rcases (sq_eq_one_iff).mp hsq with h | h

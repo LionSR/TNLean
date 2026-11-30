@@ -39,16 +39,18 @@ private theorem transferMap_rightShiftTensor (d : ℕ) (X : Matrix (Fin d) (Fin 
 
 private theorem transferMap_normalized_rightShiftTensor (d : ℕ)
     (X : Matrix (Fin d) (Fin d) ℂ) :
-    Kraus.transferMap (rightShiftTensor d).normalizedFlattening X =
+    Kraus.transferMap (normalizedFlattening (rightShiftTensor d)) X =
       X.trace • shiftPaperWeight d := by
-  change Kraus.transferMap
-    (fun i => (Real.sqrt d : ℂ)⁻¹ • rightShiftTensor d i) X = _
-  rw [MPSTensor.transferMap_smul, transferMap_rightShiftTensor]
+  have hflat : normalizedFlattening (rightShiftTensor d) =
+      fun i => (Real.sqrt d : ℂ)⁻¹ • rightShiftTensor d i := by
+    funext i
+    simp [normalizedFlattening]
+  rw [hflat, MPSTensor.transferMap_smul, transferMap_rightShiftTensor]
   simp only [map_inv₀, Complex.conj_ofReal, smul_smul, shiftPaperWeight]
   simp [Complex.ofReal_sqrt_inv_mul_self _ (Nat.cast_nonneg d), mul_comm]
 
 private theorem transferMatrix_normalized_rightShiftTensor (d : ℕ) :
-    transferMatrix (Kraus.transferMap (rightShiftTensor d).normalizedFlattening) =
+    transferMatrix (Kraus.transferMap (normalizedFlattening (rightShiftTensor d))) =
       Matrix.vecMulVec (shiftPaperWeight d).vec (1 : Matrix (Fin d) (Fin d) ℂ).vec := by
   ext ⟨i, j⟩ ⟨k, l⟩
   rw [transferMatrix_apply, transferMap_normalized_rightShiftTensor]
@@ -66,10 +68,10 @@ theorem rightShiftTensor_exists_canonicalFormII (d : ℕ) [NeZero d] :
 private theorem canonical_index_rightShiftTensor (d : ℕ) [NeZero d]
     (h : IsMPUCanonicalFormII (rightShiftTensor d)) : h.index = Real.logb 2 d := by
   exact (h.sourceIndexValue_eq_index (by decide : 0 < 0 + 1)
-    (blockTensor_rightShiftTensor_isMPUSimple d 0)
-    (sourceRanks_pos_blockTensor_rightShiftTensor (d := d) 0).1
-    (sourceRanks_pos_blockTensor_rightShiftTensor (d := d) 0).2).symm.trans
-      (sourceIndexValue_blockTensor_rightShiftTensor (d := d) 0)
+    (blockOp_rightShiftTensor_isMPUSimple d 0)
+    (sourceRanks_pos_blockOp_rightShiftTensor (d := d) 0).1
+    (sourceRanks_pos_blockOp_rightShiftTensor (d := d) 0).2).symm.trans
+      (sourceIndexValue_blockOp_rightShiftTensor (d := d) 0)
 
 /-- The right shift has public index `log₂ d` (CPSV17, lines 2037–2041). -/
 theorem rightShiftTensor_index (d : ℕ) [NeZero d] :

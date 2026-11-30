@@ -27,7 +27,7 @@ open scoped Matrix
 
 namespace MPOTensor
 
-variable {d D E : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D E : ℕ}
 
 /-- Equal positive-length periodic families have equal intrinsic traces at
 every positive physical blocking, even at different bond dimensions. The
@@ -36,14 +36,13 @@ No equality at length zero or bond-space identification is asserted.
 
 Source: arXiv:1703.09188, canonical replacement and
 `prop:sigma-well-defined`, lines 319--356 and 1613--1631. -/
-theorem intrinsicTimeReversalSign_blockTensor_eq_of_mpo_eq
-    {U : MPOTensor d D} {V : MPOTensor d E}
+theorem intrinsicTimeReversalSign_blockOp_eq_of_mpo_eq
+    {U : MPTensor (α × α) (Fin D)} {V : MPTensor (α × α) (Fin E)}
     (hEq : ∀ N : ℕ, 0 < N → mpo U N = mpo V N) (k : ℕ) (hk : 0 < k) :
-    intrinsicTimeReversalSign (blockTensor U k) =
-      intrinsicTimeReversalSign (blockTensor V k) := by
+    intrinsicTimeReversalSign (U.blockOp k) =
+      intrinsicTimeReversalSign (V.blockOp k) := by
   apply intrinsicTimeReversalSign_eq_of_mpo_two_eq
-  rw [mpo_blockTensor_eq_reindex, mpo_blockTensor_eq_reindex,
-    hEq (2 * k) (Nat.mul_pos (by omega) hk)]
+  rw [mpo_blockOp, mpo_blockOp, hEq (2 * k) (Nat.mul_pos (by omega) hk)]
 
 /-- Intrinsic time-reversal blocking parity for any positive-dimensional
 MPU with actual adjoint symmetry on every even ring. Canonical replacement
@@ -55,13 +54,13 @@ Source: arXiv:1703.09188, `prop:sigma1-and-sigma2-equal`, lines 1643--1733,
 using canonical replacement from lines 319--356. This gives the intrinsic
 numerical parity identities, not the printed blocked-gate construction. -/
 theorem IsMPU.intrinsic_blocking_trace_parity
-    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U)
+    [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     (hTR : ∀ N : ℕ, 1 < N → Even N → mpo U N = (mpo U N)ᴴ) :
     ∀ k : ℕ, 0 < k →
-      (Odd k → intrinsicTimeReversalSign (MPOTensor.blockTensor U k) =
+      (Odd k → intrinsicTimeReversalSign (U.blockOp k) =
         intrinsicTimeReversalSign U) ∧
-      (Even k → intrinsicTimeReversalSign (MPOTensor.blockTensor U k) =
-        intrinsicTimeReversalSign (MPOTensor.blockTensor U 2)) := by
+      (Even k → intrinsicTimeReversalSign (U.blockOp k) =
+        intrinsicTimeReversalSign (U.blockOp 2)) := by
   obtain ⟨Dred, _, V, hV, _, hMpo⟩ := hU.exists_reduced_cfii_representative
   have hEq : ∀ N : ℕ, 0 < N → mpo U N = mpo V N :=
     fun N hN ↦ (hMpo N hN).symm
@@ -70,9 +69,9 @@ theorem IsMPU.intrinsic_blocking_trace_parity
     simpa only [hMpo N (Nat.zero_lt_of_lt hN)] using hTR N hN heven
   have hfirst : intrinsicTimeReversalSign U = intrinsicTimeReversalSign V :=
     intrinsicTimeReversalSign_eq_of_mpo_two_eq (hEq 2 (by omega))
-  have hsecond := intrinsicTimeReversalSign_blockTensor_eq_of_mpo_eq hEq 2 (by omega)
+  have hsecond := intrinsicTimeReversalSign_blockOp_eq_of_mpo_eq hEq 2 (by omega)
   intro k hk
-  have hblocked := intrinsicTimeReversalSign_blockTensor_eq_of_mpo_eq hEq k hk
+  have hblocked := intrinsicTimeReversalSign_blockOp_eq_of_mpo_eq hEq k hk
   constructor
   · intro hodd
     exact hblocked.trans ((hV.intrinsic_blocking_trace_eq_of_odd hTRV k hk hodd).trans

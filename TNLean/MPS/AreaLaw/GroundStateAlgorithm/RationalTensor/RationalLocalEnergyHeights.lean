@@ -23,6 +23,8 @@ over all prefix lengths.
 - Nature Physics 11 (2015), 566–569, supplementary information.
 -/
 
+open BoundarySDP
+
 namespace TNLean.MPS.AreaLaw.RationalLocalEnergyCost
 
 section InputData

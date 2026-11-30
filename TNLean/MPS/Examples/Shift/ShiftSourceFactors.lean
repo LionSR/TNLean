@@ -226,9 +226,9 @@ noncomputable def identitySourceFactors (d : ℕ) :
     simpa only [Matrix.one_mul, Matrix.coe_reindexLinearEquiv] using
       (Matrix.reindexLinearEquiv_mul ℂ ℂ eRow.symm eL eCol.symm
         (1 : Matrix (Fin d) (Fin d) ℂ) 1).symm
-  have hweighted : X₁ᴴ * sourceWeight (d := d)
+  have hweighted : X₁ᴴ * sourceWeight (α := Fin d)
       (1 : Matrix (Fin 1) (Fin 1) ℂ) * X₁ = 1 := by
-    rw [show sourceWeight (d := d) (1 : Matrix (Fin 1) (Fin 1) ℂ) = 1 by
+    rw [show sourceWeight (α := Fin d) (1 : Matrix (Fin 1) (Fin 1) ℂ) = 1 by
       simp [sourceWeight]]
     simpa [Matrix.IsIsometry] using hX₁.1
   have hY₁Z₁ : Y₁ * Z₁ = 1 := by
@@ -297,9 +297,9 @@ noncomputable def rightShiftSourceFactors (d : ℕ) [NeZero d] :
         (Equiv.refl _) eL (Equiv.refl _)
         (normalizedIdentityColumn d)
         ((d : ℂ) • (normalizedIdentityColumn d)ᴴ)).symm
-  have hweighted : Pᴴ * sourceWeight (d := d)
+  have hweighted : Pᴴ * sourceWeight (α := Fin d)
       (1 : Matrix (Fin d) (Fin d) ℂ) * P = 1 := by
-    rw [show sourceWeight (d := d) (1 : Matrix (Fin d) (Fin d) ℂ) = 1 by
+    rw [show sourceWeight (α := Fin d) (1 : Matrix (Fin d) (Fin d) ℂ) = 1 by
       simp [sourceWeight]]
     simpa [Matrix.IsIsometry] using hP.1
   have hRZ : R * Z = 1 := by
@@ -352,11 +352,11 @@ noncomputable def rightShiftPaperSourceFactors (d : ℕ) [NeZero d] :
         simp only [X₁, Y₁, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
         rw [hs_inv_mul]
         simp
-  have hweighted : X₁ᴴ * sourceWeight (d := d)
+  have hweighted : X₁ᴴ * sourceWeight (α := Fin d)
       (shiftPaperWeight d) * X₁ = 1 := by
     have hsstar : star s = s := by simp [s, sourceSqrt]
-    have hweight : sourceWeight (d := d) (shiftPaperWeight d) =
-        (d : ℂ)⁻¹ • sourceWeight (d := d)
+    have hweight : sourceWeight (α := Fin d) (shiftPaperWeight d) =
+        (d : ℂ)⁻¹ • sourceWeight (α := Fin d)
           (1 : Matrix (Fin d) (Fin d) ℂ) := by
       ext x y
       by_cases hxy : x = y
@@ -371,9 +371,9 @@ noncomputable def rightShiftPaperSourceFactors (d : ℕ) [NeZero d] :
     have hscalar : star s * (d : ℂ)⁻¹ * s = 1 := by
       simpa [hsstar, mul_assoc] using hs_weight
     calc
-      X₁ᴴ * sourceWeight (d := d) (shiftPaperWeight d) * X₁ =
+      X₁ᴴ * sourceWeight (α := Fin d) (shiftPaperWeight d) * X₁ =
           (star s * (d : ℂ)⁻¹ * s) •
-            (S.X₁ᴴ * sourceWeight (d := d)
+            (S.X₁ᴴ * sourceWeight (α := Fin d)
               (1 : Matrix (Fin d) (Fin d) ℂ) * S.X₁) := by
         simp [X₁, hweight, Matrix.conjTranspose_smul, Matrix.smul_mul,
           Matrix.mul_smul, smul_smul, mul_comm, mul_left_comm]
@@ -508,9 +508,9 @@ noncomputable def leftShiftSourceFactors (d : ℕ) [NeZero d] :
   have hcut₂ : sourceCutM₂ (leftShiftTensor d) = P * Pᴴ := by
     rw [sourceCutM₂_leftShiftTensor]
     exact hP.2.symm
-  have hweighted : Cᴴ * sourceWeight (d := d)
+  have hweighted : Cᴴ * sourceWeight (α := Fin d)
       (1 : Matrix (Fin d) (Fin d) ℂ) * C = 1 := by
-    rw [show sourceWeight (d := d) (1 : Matrix (Fin d) (Fin d) ℂ) = 1 by
+    rw [show sourceWeight (α := Fin d) (1 : Matrix (Fin d) (Fin d) ℂ) = 1 by
       simp [sourceWeight]]
     simpa [Matrix.IsIsometry] using hC
   have hRZ : R * Z = 1 := by

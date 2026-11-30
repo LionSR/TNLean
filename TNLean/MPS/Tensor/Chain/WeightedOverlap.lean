@@ -21,19 +21,21 @@ open scoped BigOperators Kronecker
 
 namespace MPSChainTensor
 
-variable {q Da Db n : ℕ}
+variable {α β₁ β₂ : Type*} [Fintype α] [Fintype β₁] [DecidableEq β₁]
+  [Fintype β₂] [DecidableEq β₂] {n : ℕ}
 
 /-- A mixed transfer matrix with an arbitrary physical weight at one site. -/
-def weightedTransferMatrix (A : MPSTensor q Da) (B : MPSTensor q Db)
-    (W : Matrix (Fin q) (Fin q) ℂ) :
-    Matrix (Fin Da × Fin Db) (Fin Da × Fin Db) ℂ :=
-  ∑ s : Fin q × Fin q, W s.1 s.2 • ((A s.1).map (starRingEnd ℂ) ⊗ₖ B s.2)
+def weightedTransferMatrix (A : MPTensor α β₁) (B : MPTensor α β₂)
+    (W : Matrix α α ℂ) :
+    Matrix (β₁ × β₂) (β₁ × β₂) ℂ :=
+  ∑ s : α × α, W s.1 s.2 • ((A s.1).map (starRingEnd ℂ) ⊗ₖ B s.2)
 
+omit [Fintype α] in
 /-- Ordered products preserve the paired virtual coordinates of a mixed
 Kronecker factor, with entrywise conjugation on the first chain. -/
 theorem prod_ofFn_conj_kronecker
-    (A : Fin n → Matrix (Fin Da) (Fin Da) ℂ)
-    (B : Fin n → Matrix (Fin Db) (Fin Db) ℂ) :
+    (A : Fin n → Matrix β₁ β₁ ℂ)
+    (B : Fin n → Matrix β₂ β₂ ℂ) :
     (List.ofFn fun p ↦ (A p).map (starRingEnd ℂ) ⊗ₖ B p).prod =
       ((List.ofFn A).prod).map (starRingEnd ℂ) ⊗ₖ (List.ofFn B).prod := by
   induction n with
@@ -45,18 +47,18 @@ theorem prod_ofFn_conj_kronecker
 /-- The mixed transfer product equals the configuration expansion of the
 weighted overlap of the two ordered matrix products. -/
 theorem prod_weightedTransferMatrix
-    (A : MPSChainTensor q Da n) (B : MPSChainTensor q Db n)
-    (W : Fin n → Matrix (Fin q) (Fin q) ℂ) :
+    (A : MPSChainTensor α β₁ n) (B : MPSChainTensor α β₂ n)
+    (W : Fin n → Matrix α α ℂ) :
     (List.ofFn fun p ↦ weightedTransferMatrix (A p) (B p) (W p)).prod =
-      ∑ σ : Fin n → Fin q, ∑ τ : Fin n → Fin q,
+      ∑ σ : Fin n → α, ∑ τ : Fin n → α,
         (∏ p, W p (σ p) (τ p)) •
           ((eval A σ).map (starRingEnd ℂ) ⊗ₖ eval B τ) := by
   classical
   rw [show (fun p ↦ weightedTransferMatrix (A p) (B p) (W p)) =
-      (fun p ↦ ∑ s : Fin q × Fin q,
+      (fun p ↦ ∑ s : α × α,
         W p s.1 s.2 • ((A p s.1).map (starRingEnd ℂ) ⊗ₖ B p s.2)) from rfl,
     List.prod_ofFn_sum]
-  have hprod (s : Fin n → Fin q × Fin q) :
+  have hprod (s : Fin n → α × α) :
       (List.ofFn fun p ↦ W p (s p).1 (s p).2 •
         ((A p (s p).1).map (starRingEnd ℂ) ⊗ₖ B p (s p).2)).prod =
       (∏ p, W p (s p).1 (s p).2) •
@@ -67,18 +69,18 @@ theorem prod_weightedTransferMatrix
   simp_rw [hprod]
   simpa only [Fintype.sum_prod_type, Equiv.arrowProdEquivProdArrow,
     Equiv.coe_fn_mk] using
-    (Equiv.arrowProdEquivProdArrow (Fin n) (fun _ ↦ Fin q) (fun _ ↦ Fin q)).sum_comp
+    (Equiv.arrowProdEquivProdArrow (Fin n) (fun _ ↦ α) (fun _ ↦ α)).sum_comp
       (fun z ↦ (∏ p, W p (z.1 p) (z.2 p)) •
         ((eval A z.1).map (starRingEnd ℂ) ⊗ₖ eval B z.2))
 
 /-- A boundary entry of the transfer product gives the corresponding weighted
 matrix element of the two chains. -/
 theorem prod_weightedTransferMatrix_apply
-    (A : MPSChainTensor q Da n) (B : MPSChainTensor q Db n)
-    (W : Fin n → Matrix (Fin q) (Fin q) ℂ)
-    (a c : Fin Da) (b d : Fin Db) :
+    (A : MPSChainTensor α β₁ n) (B : MPSChainTensor α β₂ n)
+    (W : Fin n → Matrix α α ℂ)
+    (a c : β₁) (b d : β₂) :
     (List.ofFn fun p ↦ weightedTransferMatrix (A p) (B p) (W p)).prod (a, b) (c, d) =
-      ∑ σ : Fin n → Fin q, ∑ τ : Fin n → Fin q,
+      ∑ σ : Fin n → α, ∑ τ : Fin n → α,
         (∏ p, W p (σ p) (τ p)) * star (eval A σ a c) * eval B τ b d := by
   rw [prod_weightedTransferMatrix]
   simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.kroneckerMap_apply,

@@ -134,7 +134,7 @@ structure PleasantProperties (S : SourceFactors U ρ) : Prop extends S.IsThreeLe
   /-- The thick-leg normalization $Y_2(I_d\otimes\rho)Y_2^\dagger=\frac d{d_l}\Id$
   (`eq:MPUnice3`). -/
   Y₂_weighted_mul_conjTranspose :
-    S.Y₂ * sourceWeight (d := d) ρ * S.Y₂ᴴ = ((d : ℂ) / (ℓ[U] : ℂ)) • 1
+    S.Y₂ * sourceWeight (α := Fin d) ρ * S.Y₂ᴴ = ((d : ℂ) / (ℓ[U] : ℂ)) • 1
   /-- The physical closure of $X_1$ weighted by $\rho$ is $\frac{d_r}{d}\Id$
   (`eq:MPUnice4`). -/
   X₁_physical_contraction : ∀ i j : Fin d,
@@ -187,9 +187,11 @@ theorem IsMPUCanonicalFormII.sourceFactors_pleasantProperties
       sourceWR_isUnitaryBetween := hR
       Y₁_physical_contraction := hU.sourceY₁_physical_contraction hsimple
       Y₂_physical_contraction := hU.sourceY₂_physical_contraction hsimple
-      Y₁_mul_conjTranspose := hU.sourceY₁_mul_conjTranspose hsimple hadjoint
-      Y₂_weighted_mul_conjTranspose :=
-        hU.sourceY₂_weighted_mul_conjTranspose hsimple hadjoint
+      Y₁_mul_conjTranspose := by
+        simpa only [Fintype.card_fin] using hU.sourceY₁_mul_conjTranspose hsimple hadjoint
+      Y₂_weighted_mul_conjTranspose := by
+        simpa only [Fintype.card_fin] using
+          hU.sourceY₂_weighted_mul_conjTranspose hsimple hadjoint
       X₁_physical_contraction := hU.sourceX₁_physical_contraction hsimple hadjoint
       X₂_physical_contraction := hU.sourceX₂_physical_contraction hsimple hadjoint }
 
@@ -367,9 +369,9 @@ from canonical form II.  **Local fix (complementary length):** as in
 `MPOTensor.exists_inverseCompatible_pleasantProperties`
 (`docs/paper-gaps/fbc25_complementary_truncation_shared_endpoints.tex`). -/
 theorem IsRepresentation.exists_inverseCompatible_pleasantProperties_of_inv_eq
-    {G : Type*} [Group G] {d : ℕ} (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    {G : Type*} [Group G] {d : ℕ} (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
-      MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) (hg : g⁻¹ = g) (hU : IsMPUCanonicalFormII (F.tensor g)) :
     let T := hF.daggerInverseGauge F hcanonical g
     let hT := hF.physicalAdjointTensor_eq_daggerInverseGauge_of_inv_eq F hcanonical g hg

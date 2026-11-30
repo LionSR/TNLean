@@ -28,7 +28,7 @@ The normalized vertical component is the doubled tensor of the four matrices
 
 ## Main results
 
-* `verticalComponent_isCPSVBasisOfNormalTensors` proves that the normalized
+* `verticalComponent_isBasisOfNormalTensors` proves that the normalized
   component gives the one-label vertical BNT basis of `R`.
 * `mpo_verticalComponent` identifies the closed operators of the component with the
   pure-state density matrices of `A`.
@@ -201,8 +201,8 @@ private theorem verticalComponent_mpv_zeroLoop (N : ℕ) (hN : 0 < N) :
   simp [Matrix.trace, Matrix.single]
 
 /-- The normalized vertical component is the singleton CPSV basis of normal tensors. -/
-theorem verticalComponent_isCPSVBasisOfNormalTensors :
-    MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor R)
+theorem verticalComponent_isBasisOfNormalTensors :
+    MPSTensor.IsBasisOfNormalTensors (verticalTensor R)
       (fun _ : Fin 1 ↦ ⟨4, verticalComponent⟩) := by
   refine {
     blocks_normal := fun _ ↦ verticalComponent_isNormalTensor
@@ -522,7 +522,7 @@ noncomputable def R_oneLabelBNTAlgebraTensorClause : BNTAlgebraTensorClause R wh
   multiplicity_pos := oneLabelMultiplicity_pos
   weight_pos := oneLabelWeight_pos
   coisometry := oneLabelVerticalCoisometry_coisometry
-  isCPSVBNT := verticalComponent_isCPSVBasisOfNormalTensors
+  isBasisOfNormalTensors := verticalComponent_isBasisOfNormalTensors
   forward := R_vertical_forward
   reconstruction := R_vertical_reconstruction
   coeffs := oneLabelCoeffs
@@ -557,10 +557,10 @@ fixed-representative scale tension is recorded in
 <https://sirui-lu.com/QICLean/paper-gaps/cpsv16_unit_weight_rfp_scale_tension.pdf>. -/
 theorem exists_isRFPViaTS_not_lengthIndependent_bntCoefficients_R :
     ∃ (M : MPOTensor 4 4) (H : BNTAlgebraTensorClause M),
-      MPTensor.IsCPSVCanonicalForm M ∧
+      MPTensor.IsCanonicalForm M ∧
         IsMPDO M ∧ IsRFPViaTS M ∧ ¬ H.coeffs.LengthIndependent := by
   exact ⟨R, R_oneLabelBNTAlgebraTensorClause,
-    R_isCPSVCanonicalForm, R_isMPDO, isRFPViaTS_R,
+    R_isCanonicalForm, R_isMPDO, isRFPViaTS_R,
     oneLabelCoeffs_not_lengthIndependent⟩
 
 end MPOTensor.RescalingStableLengthDependentRFP

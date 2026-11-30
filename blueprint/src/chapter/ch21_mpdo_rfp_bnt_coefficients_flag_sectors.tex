@@ -316,7 +316,7 @@
     \lean{MPOTensor.TwistedDimer.finSigmaFinEquiv_symm_retainedBondEquiv_symm}
     \lean{MPOTensor.TwistedDimer.T_reconstruct}
     \lean{MPOTensor.TwistedDimer.canonicalFormData}
-    \lean{MPOTensor.TwistedDimer.T_isCPSVCanonicalForm}
+    \lean{MPOTensor.TwistedDimer.T_isCanonicalForm}
     \leanok
     \uses{def:mpdo_twisted_dimer_tensor,def:cpsv_canonical_form,def:nt_cpsv,def:left_canonical_tensor}
     Let $B_0$, $B_1$ denote the two horizontal blocks of the twisted quantum
@@ -362,7 +362,7 @@
 
 \begin{lemma}[Blocking raises the physical-trace transfer to a power]%
     \label{lem:mpdo_phys_trace_transfer_blocking}
-    \lean{MPOTensor.physTraceTransfer_blockTensor}
+    \lean{MPOTensor.physTraceTransfer_blockOp}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpo_physical_trace_transfer}
     For every tensor $M$ and every blocking length $L$, the physical-trace
@@ -448,7 +448,7 @@
     \lean{MPOTensor.TwistedDimer.star_flagCoef_mul_self}
     \lean{MPOTensor.TwistedDimer.flagMPO_isLeftCanonical}
     \lean{MPOTensor.TwistedDimer.flagMPO_isNormalTensor}
-    \lean{MPOTensor.TwistedDimer.flagMPO_isCPSVBasisOfNormalTensors}
+    \lean{MPOTensor.TwistedDimer.flagMPO_isBasisOfNormalTensors}
     \lean{MPOTensor.TwistedDimer.T_isVerticalCF}
     \leanok
     \uses{def:mpdo_twisted_dimer_flag_sectors,def:vertical_cf_mpdo,def:vertical_tensor_mpdo,def:bnt_cpsv}

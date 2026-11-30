@@ -38,7 +38,7 @@ noncomputable section
 
 namespace MPOTensor
 
-variable {g d : ℕ}
+variable {g : ℕ} {ι : Type*} [Fintype ι]
 
 /-- Compress an ambient matrix to the retained vertical sectors and trace out
 each multiplicity coordinate.
@@ -48,8 +48,8 @@ def verticalSectorAmbientRetraction
     (dim mult : Fin g → ℕ)
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ) :
-    Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] VerticalSectorAlgebra dim :=
+      ι ℂ) :
+    Matrix ι ι ℂ →ₗ[ℂ] VerticalSectorAlgebra dim :=
   (retainedVerticalSectorPartialTrace dim mult).comp (singleKrausMap U)
 
 /-- The ambient retraction is retained-sector partial trace after coisometric
@@ -61,7 +61,7 @@ theorem verticalSectorAmbientRetraction_apply
     (dim mult : Fin g → ℕ)
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ) (X : Matrix (Fin d) (Fin d) ℂ) :
+      ι ℂ) (X : Matrix ι ι ℂ) :
     verticalSectorAmbientRetraction dim mult U X =
       retainedVerticalSectorPartialTrace dim mult (U * X * Uᴴ) := by
   rfl
@@ -74,7 +74,7 @@ theorem verticalSectorAmbientRetraction_apply_sector
     (dim mult : Fin g → ℕ)
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ) (X : Matrix (Fin d) (Fin d) ℂ) (α : Fin g) :
+      ι ℂ) (X : Matrix ι ι ℂ) (α : Fin g) :
     verticalSectorAmbientRetraction dim mult U X α =
       Matrix.traceLeft ((U * X * Uᴴ).submatrix
         (fun i ↦ verticalSectorFinEquiv dim mult ⟨α, i⟩)
@@ -89,8 +89,8 @@ def verticalSectorAmbientRetractionExtension
     (dim mult : Fin g → ℕ)
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ) :
-    Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
+      ι ℂ) :
+    Matrix ι ι ℂ →ₗ[ℂ]
       Matrix (Σ α, Fin (dim α)) (Σ α, Fin (dim α)) ℂ :=
   Matrix.directSumDiagonalEmbedding.comp
     (verticalSectorAmbientRetraction dim mult U)
@@ -104,7 +104,7 @@ theorem verticalSectorAmbientRetractionExtension_factorization
     (dim mult : Fin g → ℕ)
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ) :
+      ι ℂ) :
     verticalSectorAmbientRetractionExtension dim mult U =
       (Matrix.directSumMapExtension (verticalSectorPartialTrace dim mult)).comp
         ((Matrix.equivReindexMap (verticalSectorFinEquiv dim mult).symm).comp
@@ -118,10 +118,11 @@ completely positive.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 2067--2068 and 2078--2079. -/
 theorem verticalSectorAmbientRetractionExtension_isKrausCP
+    [DecidableEq ι]
     (dim mult : Fin g → ℕ)
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ) :
+      ι ℂ) :
     IsKrausCP (verticalSectorAmbientRetractionExtension dim mult U) := by
   rw [verticalSectorAmbientRetractionExtension_factorization]
   apply isKrausCP_comp
@@ -140,8 +141,8 @@ def normalizedVerticalSectorAmbientRestoration
     (weight : (α : Fin g) → Fin (mult α) → ℂ)
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ) :
-    VerticalSectorAlgebra dim →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ :=
+      ι ℂ) :
+    VerticalSectorAlgebra dim →ₗ[ℂ] Matrix ι ι ℂ :=
   (singleKrausMap Uᴴ).comp
     (normalizedRetainedVerticalSectorEmbedding dim mult weight)
 
@@ -155,7 +156,7 @@ theorem normalizedVerticalSectorAmbientRestoration_apply
     (weight : (α : Fin g) → Fin (mult α) → ℂ)
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ) (X : VerticalSectorAlgebra dim) :
+      ι ℂ) (X : VerticalSectorAlgebra dim) :
     normalizedVerticalSectorAmbientRestoration dim mult weight U X =
       Uᴴ * normalizedRetainedVerticalSectorEmbedding dim mult weight X * U := by
   simp [normalizedVerticalSectorAmbientRestoration]
@@ -169,9 +170,9 @@ def normalizedVerticalSectorAmbientRestorationExtension
     (weight : (α : Fin g) → Fin (mult α) → ℂ)
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ) :
+      ι ℂ) :
     Matrix (Σ α, Fin (dim α)) (Σ α, Fin (dim α)) ℂ →ₗ[ℂ]
-      Matrix (Fin d) (Fin d) ℂ :=
+      Matrix ι ι ℂ :=
   (normalizedVerticalSectorAmbientRestoration dim mult weight U).comp
     Matrix.directSumDiagonalCompression
 
@@ -185,7 +186,7 @@ theorem normalizedVerticalSectorAmbientRestorationExtension_factorization
     (weight : (α : Fin g) → Fin (mult α) → ℂ)
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ) :
+      ι ℂ) :
     normalizedVerticalSectorAmbientRestorationExtension dim mult weight U =
       (singleKrausMap Uᴴ).comp
         ((Matrix.equivReindexMap (verticalSectorFinEquiv dim mult)).comp
@@ -200,13 +201,14 @@ completely positive.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 2070--2071 and 2081--2083. -/
 theorem normalizedVerticalSectorAmbientRestorationExtension_isKrausCP
+    [DecidableEq ι]
     (dim mult : Fin g → ℕ)
     (weight : (α : Fin g) → Fin (mult α) → ℂ)
     (hMult : ∀ α, 0 < mult α)
     (hWeight : ∀ α q, (0 : ℂ) < weight α q)
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ) :
+      ι ℂ) :
     IsKrausCP
       (normalizedVerticalSectorAmbientRestorationExtension dim mult weight U) := by
   rw [normalizedVerticalSectorAmbientRestorationExtension_factorization]
@@ -231,13 +233,13 @@ theorem verticalSectorTrace_verticalSectorAmbientRetraction_le
     (dim mult : Fin g → ℕ)
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ)
-    (hU : U * Uᴴ = 1) (X : Matrix (Fin d) (Fin d) ℂ) (hX : X.PosSemidef) :
+      ι ℂ)
+    (hU : U * Uᴴ = 1) (X : Matrix ι ι ℂ) (hX : X.PosSemidef) :
     verticalSectorTrace (verticalSectorAmbientRetraction dim mult U X) ≤
       Matrix.trace X := by
   rw [verticalSectorAmbientRetraction_apply,
     verticalSectorTrace_retainedVerticalSectorPartialTrace]
-  exact hX.trace_mul_mul_conjTranspose_le_of_mul_conjTranspose_eq_one U hU
+  exact trace_mul_mul_conjTranspose_le_of_coisometry hX U hU
 
 /-- Normalized restoration preserves the total trace of a sector family.
 
@@ -249,13 +251,13 @@ theorem trace_normalizedVerticalSectorAmbientRestoration
     (hWeight : ∀ α q, (0 : ℂ) < weight α q)
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ)
+      ι ℂ)
     (hU : U * Uᴴ = 1) (X : VerticalSectorAlgebra dim) :
     Matrix.trace
         (normalizedVerticalSectorAmbientRestoration dim mult weight U X) =
       verticalSectorTrace X := by
   rw [normalizedVerticalSectorAmbientRestoration_apply,
-    Matrix.trace_conjTranspose_mul_mul_of_mul_conjTranspose_eq_one U hU,
+    trace_conjTranspose_mul_mul_of_coisometry U hU,
     trace_normalizedRetainedVerticalSectorEmbedding dim mult weight
       hMult hWeight X]
 
@@ -264,13 +266,14 @@ trace-preserving and completely positive.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 2070--2071 and 2081--2083. -/
 theorem normalizedVerticalSectorAmbientRestorationExtension_isKrausCPTP
+    [DecidableEq ι]
     (dim mult : Fin g → ℕ)
     (weight : (α : Fin g) → Fin (mult α) → ℂ)
     (hMult : ∀ α, 0 < mult α)
     (hWeight : ∀ α q, (0 : ℂ) < weight α q)
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ)
+      ι ℂ)
     (hU : U * Uᴴ = 1) :
     IsKrausCPTP
       (normalizedVerticalSectorAmbientRestorationExtension dim mult weight U) := by
@@ -296,7 +299,7 @@ theorem verticalSectorAmbientRetraction_comp_normalizedRestoration
     (hWeight : ∀ α q, (0 : ℂ) < weight α q)
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ)
+      ι ℂ)
     (hU : U * Uᴴ = 1) :
     (verticalSectorAmbientRetraction dim mult U).comp
         (normalizedVerticalSectorAmbientRestoration dim mult weight U) =
@@ -323,7 +326,7 @@ theorem normalizedVerticalSectorAmbientRestoration_trace_smul
     (hWeight : ∀ α q, (0 : ℂ) < weight α q)
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ) (X : VerticalSectorAlgebra dim) :
+      ι ℂ) (X : VerticalSectorAlgebra dim) :
     normalizedVerticalSectorAmbientRestoration dim mult weight U
         (fun α ↦ verticalMultiplicityTrace weight α • X α) =
       Uᴴ * verticalSectorBlockDiagonal dim mult (fun α ↦
@@ -341,7 +344,7 @@ theorem verticalSectorAmbientRetraction_weightedBlockDiagonal
     (weight : (α : Fin g) → Fin (mult α) → ℂ)
     (U : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ)
+      ι ℂ)
     (hU : U * Uᴴ = 1) (X : VerticalSectorAlgebra dim) :
     verticalSectorAmbientRetraction dim mult U
         (Uᴴ * verticalSectorBlockDiagonal dim mult (fun α ↦

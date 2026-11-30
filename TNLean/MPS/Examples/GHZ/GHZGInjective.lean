@@ -144,7 +144,7 @@ theorem gInjTensor_isTransferIdempotent (e : G ≃ Fin n) :
   refine LinearMap.ext fun X => Matrix.ext fun a b => ?_
   obtain ⟨α, rfl⟩ := e.surjective a
   obtain ⟨β, rfl⟩ := e.surjective b
-  simp only [LinearMap.comp_apply, gInjTensor_transferMap_apply]
+  simp only [Module.End.mul_apply, gInjTensor_transferMap_apply]
   have hshift : ∀ m : G, ∑ l : G, X (e (α * m * l)) (e (β * m * l)) =
       ∑ l : G, X (e (α * l)) (e (β * l)) := fun m => by
     simpa [mul_assoc] using Equiv.sum_comp (Equiv.mulLeft m) fun l => X (e (α * l)) (e (β * l))
@@ -280,10 +280,9 @@ theorem coe_z2FourierGL_inv :
 /-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 1205–1206: the
 `ℤ₂` tensor of equation `GinjMPS` after the normalized Fourier transform `H ⊗ H` on its
 physical label `(i, j)`; the blocked label `(a, b)` is a pair of GHZ sites. -/
-noncomputable def z2FourierGInjTensor : MPSTensor (Kraus.blockPhysDim 2 2) 2 := fun I =>
+noncomputable def z2FourierGInjTensor : MPTensor (Fin 2 → Fin 2) (Fin 2) := fun w =>
   ∑ i : Fin 2, ∑ j : Fin 2,
-    ((1 / 2 : ℂ) * z2Fourier (Kraus.decodeBlock 2 2 I 0) i *
-      z2Fourier (Kraus.decodeBlock 2 2 I 1) j) •
+    ((1 / 2 : ℂ) * z2Fourier (w 0) i * z2Fourier (w 1) j) •
       gInjTensor z2Label (gInjPhysEquiv z2Label (z2Label.symm i, z2Label.symm j))
 
 /-- For `ℤ₂` the tensor is `A^{ij} = X^{i+j}/2`: its entry at `(α, β)` is `1/2` if
@@ -307,18 +306,11 @@ two sites"): after the Fourier transform on the physical label and conjugation o
 the Fourier matrix, the `ℤ₂` tensor of equation `GinjMPS` is the two-site blocking of the GHZ
 tensor. -/
 theorem z2FourierGInjTensor_gaugeEquiv_block_ghz :
-    GaugeEquiv z2FourierGInjTensor
-      (Kraus.reindexPhysical (Kraus.decodeBlockEquiv 2 2) (Kraus.block (ghzTensorD 2) 2)) := by
-  refine ⟨z2FourierGL, fun I => ?_⟩
-  obtain ⟨w, rfl⟩ := (Kraus.decodeBlockEquiv 2 2).symm.surjective I
-  have hL : Kraus.reindexPhysical (Kraus.decodeBlockEquiv 2 2) (Kraus.block (ghzTensorD 2) 2)
-      ((Kraus.decodeBlockEquiv 2 2).symm w) = ghzTensorD 2 (w 0) * ghzTensorD 2 (w 1) := by
-    simp [Kraus.reindexPhysical, Kraus.block_apply, List.ofFn_succ, Kraus.evalWord_cons]
-  have hR : z2FourierGInjTensor ((Kraus.decodeBlockEquiv 2 2).symm w) =
-      ∑ i : Fin 2, ∑ j : Fin 2, ((1 / 2 : ℂ) * z2Fourier (w 0) i * z2Fourier (w 1) j) •
-        gInjTensor z2Label (gInjPhysEquiv z2Label (z2Label.symm i, z2Label.symm j)) := by
-    simp [z2FourierGInjTensor]
-  rw [hL, hR, coe_z2FourierGL, coe_z2FourierGL_inv]
+    GaugeEquiv z2FourierGInjTensor (Kraus.block (ghzTensorD 2) 2) := by
+  refine ⟨z2FourierGL, fun w => ?_⟩
+  have hL : Kraus.block (ghzTensorD 2) 2 w = ghzTensorD 2 (w 0) * ghzTensorD 2 (w 1) := by
+    simp [Kraus.block_apply, List.ofFn_succ, Kraus.evalWord_cons]
+  rw [hL, z2FourierGInjTensor, coe_z2FourierGL, coe_z2FourierGL_inv]
   generalize w 0 = a
   generalize w 1 = b
   ext α β

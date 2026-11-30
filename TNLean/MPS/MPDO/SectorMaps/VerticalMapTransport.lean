@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.MPDO.SectorMaps.VerticalBoundaryContraction
 
 /-!
@@ -43,12 +43,12 @@ physical index of the two-site blocking of \(M\).
 Source: arXiv:1606.00608, Appendix C.4, lines 1955--1979. -/
 def transportTToVerticalCoordinates
     (U₁ : Matrix (Fin R₁) (Fin d) ℂ)
-    (U₂ : Matrix (Fin R₂) (Fin (d * d)) ℂ)
+    (U₂ : Matrix (Fin R₂) (Fin 2 → Fin d) ℂ)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     Matrix (Fin R₁) (Fin R₁) ℂ →ₗ[ℂ] Matrix (Fin R₂) (Fin R₂) ℂ :=
   singleKrausMap U₂ ∘ₗ
-    Matrix.equivReindexMap (blockedIndexEquiv d).symm ∘ₗ
+    Matrix.equivReindexMap (finTwoArrowEquiv (Fin d)).symm ∘ₗ
       T ∘ₗ singleKrausMap U₁ᴴ
 
 /-- Transport the coarse-graining map `S` from the original two-site and
@@ -58,12 +58,29 @@ coordinates.
 Source: arXiv:1606.00608, Appendix C.4, lines 1955--1979. -/
 def transportSToVerticalCoordinates
     (U₁ : Matrix (Fin R₁) (Fin d) ℂ)
-    (U₂ : Matrix (Fin R₂) (Fin (d * d)) ℂ)
+    (U₂ : Matrix (Fin R₂) (Fin 2 → Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ) :
     Matrix (Fin R₂) (Fin R₂) ℂ →ₗ[ℂ] Matrix (Fin R₁) (Fin R₁) ℂ :=
   singleKrausMap U₁ ∘ₗ S ∘ₗ
-    Matrix.equivReindexMap (blockedIndexEquiv d) ∘ₗ singleKrausMap U₂ᴴ
+    Matrix.equivReindexMap (finTwoArrowEquiv (Fin d)) ∘ₗ singleKrausMap U₂ᴴ
+
+/-- Pointwise reindexing form of `physClose1_blockOp_two` written with
+`Matrix.equivReindexMap`. -/
+theorem physClose1_blockOp_two_eq_physClose2_apply
+    (M : MPOTensor d D) (X : Matrix (Fin D) (Fin D) ℂ) :
+    Matrix.equivReindexMap (finTwoArrowEquiv (Fin d)) (physClose1 (M.blockOp 2) X) =
+      physClose2 M X :=
+  physClose1_blockOp_two_reindex M X
+
+/-- Inverse reindexing form of `physClose1_blockOp_two_reindex`. -/
+theorem physClose2_eq_physClose1_blockOp_two_apply
+    (M : MPOTensor d D) (X : Matrix (Fin D) (Fin D) ℂ) :
+    Matrix.equivReindexMap (finTwoArrowEquiv (Fin d)).symm (physClose2 M X) =
+      physClose1 (M.blockOp 2) X := by
+  rw [← physClose1_blockOp_two_eq_physClose2_apply M X]
+  ext x y
+  simp [Matrix.equivReindexMap]
 
 /-- After the vertical coordinate changes have been absorbed into `T`, the
 refinement identity sends the contracted one-site vertical canonical form to
@@ -79,11 +96,11 @@ theorem transportTToVerticalCoordinates_contractBondMatrix
     (M : MPOTensor d D)
     (B₁ : MPOTensor D R₁) (B₂ : MPOTensor D R₂)
     (U₁ : Matrix (Fin R₁) (Fin d) ℂ)
-    (U₂ : Matrix (Fin R₂) (Fin (d * d)) ℂ)
+    (U₂ : Matrix (Fin R₂) (Fin 2 → Fin d) ℂ)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     (hReconstruct₁ : ∀ ab, verticalTensor M ab = U₁ᴴ * B₁ ab * U₁)
-    (hForward₂ : ∀ ab, U₂ * verticalTensor (blockTwo M) ab * U₂ᴴ = B₂ ab)
+    (hForward₂ : ∀ ab, U₂ * verticalTensor (M.blockOp 2) ab * U₂ᴴ = B₂ ab)
     (X : Matrix (Fin D) (Fin D) ℂ)
     (hT : T (physClose1 M X) = physClose2 M X) :
     transportTToVerticalCoordinates U₁ U₂ T
@@ -93,9 +110,9 @@ theorem transportTToVerticalCoordinates_contractBondMatrix
     singleKrausMap_apply, Matrix.conjTranspose_conjTranspose]
   rw [← physClose1_eq_of_vertical_reconstruction M B₁ U₁ hReconstruct₁ X]
   rw [hT]
-  rw [physClose2_eq_physClose1_blockTwo_apply]
+  rw [physClose2_eq_physClose1_blockOp_two_apply]
   exact mul_physClose1_mul_conjTranspose_of_vertical_forward
-    (blockTwo M) B₂ U₂ hForward₂ X
+    (M.blockOp 2) B₂ U₂ hForward₂ X
 
 /-- After the vertical coordinate changes have been absorbed into `S`, the
 coarse-graining identity sends the contracted two-site vertical canonical
@@ -111,12 +128,12 @@ theorem transportSToVerticalCoordinates_contractBondMatrix
     (M : MPOTensor d D)
     (B₁ : MPOTensor D R₁) (B₂ : MPOTensor D R₂)
     (U₁ : Matrix (Fin R₁) (Fin d) ℂ)
-    (U₂ : Matrix (Fin R₂) (Fin (d * d)) ℂ)
+    (U₂ : Matrix (Fin R₂) (Fin 2 → Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
     (hForward₁ : ∀ ab, U₁ * verticalTensor M ab * U₁ᴴ = B₁ ab)
     (hReconstruct₂ : ∀ ab,
-      verticalTensor (blockTwo M) ab = U₂ᴴ * B₂ ab * U₂)
+      verticalTensor (M.blockOp 2) ab = U₂ᴴ * B₂ ab * U₂)
     (X : Matrix (Fin D) (Fin D) ℂ)
     (hS : S (physClose2 M X) = physClose1 M X) :
     transportSToVerticalCoordinates U₁ U₂ S
@@ -125,8 +142,8 @@ theorem transportSToVerticalCoordinates_contractBondMatrix
   simp only [transportSToVerticalCoordinates, LinearMap.comp_apply,
     singleKrausMap_apply, Matrix.conjTranspose_conjTranspose]
   rw [← physClose1_eq_of_vertical_reconstruction
-    (blockTwo M) B₂ U₂ hReconstruct₂ X]
-  rw [physClose1_blockTwo_eq_physClose2_apply]
+    (M.blockOp 2) B₂ U₂ hReconstruct₂ X]
+  rw [physClose1_blockOp_two_eq_physClose2_apply]
   rw [hS]
   exact mul_physClose1_mul_conjTranspose_of_vertical_forward
     M B₁ U₁ hForward₁ X

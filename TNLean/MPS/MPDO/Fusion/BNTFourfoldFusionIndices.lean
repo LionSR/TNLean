@@ -29,8 +29,9 @@ namespace MPOTensor.BNTFusionIsometryFamily
 
 universe u
 
-variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-variable (Fam : BNTFusionIsometryFamily Λ p)
+variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+variable (Fam : BNTFusionIsometryFamily Λ ι)
 
 /-! ### Reassociation of four bond coordinates -/
 

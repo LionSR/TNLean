@@ -79,7 +79,8 @@ source-rank invariance under a virtual sandwich of CPSV17, Proposition IV.5
 (lines 786–812). The notation `r`, `ℓ` is CPSV17, Definition `defnrl`
 (line 475). -/
 theorem IsMPUCanonicalFormII.sourceRanks_eq_of_mpo_eq
-    {d D₁ D₂ : ℕ} {U : MPOTensor d D₁} {V : MPOTensor d D₂}
+    {α : Type*} [Fintype α] [DecidableEq α] {D₁ D₂ : ℕ}
+    {U : MPTensor (α × α) (Fin D₁)} {V : MPTensor (α × α) (Fin D₂)}
     (hU : IsMPUCanonicalFormII U) (hV : IsMPUCanonicalFormII V)
     (hEq : ∀ N : ℕ, 1 < N → mpo U N = mpo V N) :
     r[V] = r[U] ∧ ℓ[V] = ℓ[U] := by
@@ -95,34 +96,34 @@ theorem IsMPUCanonicalFormII.sourceRanks_eq_of_mpo_eq
 family, also across different bond dimensions. CPSV17, Definition IV.1 and
 Proposition IV.2, lines 681–704. -/
 theorem IsMPUCanonicalFormII.index_eq_of_mpo_eq
-    {d D₁ D₂ : ℕ} {U : MPOTensor d D₁} {V : MPOTensor d D₂}
+    {α : Type*} [Fintype α] [DecidableEq α] {D₁ D₂ : ℕ}
+    {U : MPTensor (α × α) (Fin D₁)} {V : MPTensor (α × α) (Fin D₂)}
     (hU : IsMPUCanonicalFormII U) (hV : IsMPUCanonicalFormII V)
     (hEq : ∀ N : ℕ, 1 < N → mpo U N = mpo V N) :
     hU.index = hV.index := by
-  let : NeZero d := hU.neZero_phys
-  let : NeZero D₁ := hU.neZero_bond
-  let : NeZero D₂ := hV.neZero_bond
+  have := hU.nonempty_phys
+  have := hU.neZero_bond
+  have := hV.neZero_bond
   obtain ⟨k, hk, hSU', hSV'⟩ :=
-    hU.isMPU.exists_common_blockTensor_isMPUSimple hV.isMPU
+    hU.isMPU.exists_common_blockOp_isMPUSimple hV.isMPU
   have hEqBlock : ∀ N : ℕ, 1 < N →
-      mpo (MPOTensor.blockTensor U k) N =
-        mpo (MPOTensor.blockTensor V k) N := by
+      mpo (U.blockOp k) N = mpo (V.blockOp k) N := by
     intro N hN
-    rw [mpo_blockTensor_eq_reindex, mpo_blockTensor_eq_reindex,
+    rw [mpo_blockOp, mpo_blockOp,
       hEq (N * k) (hN.trans_le (Nat.le_mul_of_pos_right N hk))]
-  have hRanks := (hU.blockTensor k hk).sourceRanks_eq_of_mpo_eq
-    (hV.blockTensor k hk) hEqBlock
-  rw [hU.index_eq_logb_of_isMPUSimple_blockTensor hk hSU',
-    hV.index_eq_logb_of_isMPUSimple_blockTensor hk hSV']
+  have hRanks := (hU.blockOp k hk).sourceRanks_eq_of_mpo_eq
+    (hV.blockOp k hk) hEqBlock
+  rw [hU.index_eq_logb_of_isMPUSimple_blockOp hk hSU',
+    hV.index_eq_logb_of_isMPUSimple_blockOp hk hSV']
   rw [hRanks.1, hRanks.2]
 
 /-- A positive-dimensional MPU has a reduced canonical-form-II representative
 and hence an index value. CPSV17, canonical-form discussion, lines 319–356. -/
 private theorem IsMPU.exists_canonical_index_value
-    {d D : ℕ} [NeZero d] [NeZero D]
-    {U : MPOTensor d D} (hU : IsMPU U) :
+    {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D : ℕ} [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) :
     ∃ i : ℝ, ∃ Dred : ℕ, 0 < Dred ∧
-      ∃ Ured : MPOTensor d Dred,
+      ∃ Ured : MPTensor (α × α) (Fin Dred),
         ∃ hred : IsMPUCanonicalFormII Ured,
           (∀ N : ℕ, 0 < N → mpo Ured N = mpo U N) ∧ i = hred.index := by
   obtain ⟨Dred, hDred, Ured, hred, _, hMpo⟩ :=
@@ -136,17 +137,17 @@ source-cut ranks of an unreduced presentation; for a tensor in canonical form,
 index from the ranks of its own simple blockings. CPSV17, Definition IV.1,
 lines 681–688; see `docs/paper-gaps/mpu_canonical_form_full_support.tex`. -/
 noncomputable def IsMPU.index
-    {d D : ℕ} [NeZero d] [NeZero D]
-    {U : MPOTensor d D} (hU : IsMPU U) : ℝ :=
+    {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D : ℕ} [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) : ℝ :=
   Classical.choose hU.exists_canonical_index_value
 
 /-- Every reduced canonical-form-II representative with the same
 positive-length periodic operators gives the chosen index. CPSV17,
 Definition IV.1 and Proposition IV.2, lines 681–704. -/
 theorem IsMPU.index_eq_canonical_representative
-    {d D Dred : ℕ} [NeZero d] [NeZero D]
-    {U : MPOTensor d D} (hU : IsMPU U)
-    {Ured : MPOTensor d Dred} (hred : IsMPUCanonicalFormII Ured)
+    {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D Dred : ℕ} [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
+    {Ured : MPTensor (α × α) (Fin Dred)} (hred : IsMPUCanonicalFormII Ured)
     (hMpo : ∀ N : ℕ, 0 < N → mpo Ured N = mpo U N) :
     hU.index = hred.index := by
   obtain ⟨Dchosen, _, Uch, hch, hMpoCh, hi⟩ :=
@@ -162,8 +163,8 @@ length greater than one have the same representative-defined index,
 independently of their bond dimensions. CPSV17, Definition IV.1 and
 Proposition IV.2, lines 681–704. -/
 theorem IsMPU.index_eq_of_mpo_eq
-    {d D₁ D₂ : ℕ} [NeZero d] [NeZero D₁] [NeZero D₂]
-    {U : MPOTensor d D₁} {V : MPOTensor d D₂}
+    {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D₁ D₂ : ℕ} [NeZero D₁] [NeZero D₂]
+    {U : MPTensor (α × α) (Fin D₁)} {V : MPTensor (α × α) (Fin D₂)}
     (hU : IsMPU U) (hV : IsMPU V)
     (hEq : ∀ N : ℕ, 1 < N → mpo U N = mpo V N) :
     hU.index = hV.index := by
@@ -188,29 +189,26 @@ namespace MPOTensor
 
 /-- Positive physical blocking preserves the representative-defined index of
 every positive-dimensional MPU. CPSV17, Proposition IV.2, lines 690–704. -/
-theorem IsMPU.index_blockTensor
-    {d D : ℕ} [NeZero d] [NeZero D] {U : MPOTensor d D}
-    (hU : IsMPU U) (p : ℕ) (hp : 0 < p) :
-    (hU.blockTensor p hp).index = hU.index := by
-  let : NeZero (Kraus.blockPhysDim d p) := ⟨by
-    rw [Kraus.blockPhysDim_eq_pow]
-    exact pow_ne_zero p (NeZero.ne d)⟩
+theorem IsMPU.index_blockOp
+    {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D : ℕ} [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (p : ℕ) (hp : 0 < p) :
+    (hU.blockOp p hp).index = hU.index := by
   obtain ⟨Dred, _, Ured, hred, _, hMpo⟩ :=
     hU.exists_reduced_cfii_representative
   calc
-    (hU.blockTensor p hp).index = (hred.blockTensor p hp).index := by
-      apply (hU.blockTensor p hp).index_eq_canonical_representative
+    (hU.blockOp p hp).index = (hred.blockOp p hp).index := by
+      apply (hU.blockOp p hp).index_eq_canonical_representative
       intro N hN
-      rw [mpo_blockTensor_eq_reindex, mpo_blockTensor_eq_reindex]
+      rw [mpo_blockOp, mpo_blockOp]
       rw [hMpo (N * p) (Nat.mul_pos hN hp)]
-    _ = hred.index := hred.index_blockTensor p hp
+    _ = hred.index := hred.index_blockOp p hp
     _ = hU.index := (hU.index_eq_canonical_representative hred hMpo).symm
 
 /-- Physical adjunction reverses the representative-defined index of every
 positive-dimensional MPU. CPSV17, lines 1196–1207. -/
 theorem IsMPU.index_physicalAdjointTensor
-    {d D : ℕ} [NeZero d] [NeZero D] {U : MPOTensor d D}
-    (hU : IsMPU U) :
+    {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D : ℕ} [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) :
     hU.physicalAdjointTensor.index = -hU.index := by
   obtain ⟨Dred, _, Ured, hred, _, hMpo⟩ :=
     hU.exists_reduced_cfii_representative
@@ -248,22 +246,22 @@ lines 520--573 and 681--704; arXiv:2502.20257, lines 1403--1407 and 1547.
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
-private theorem canonical_index_eq_logb_of_isMPUSimple {U : MPOTensor d D}
+private theorem canonical_index_eq_logb_of_isMPUSimple {U : MPTensor (α × α) (Fin D)}
     (hU : IsMPUCanonicalFormII U) (hS : IsMPUSimple U) :
     hU.index = (1 / 2 : ℝ) * (Real.logb 2 r[U] - Real.logb 2 ℓ[U]) := by
-  have hS₁ : IsMPUSimple (blockTensor U 1) := by
-    rw [blockTensor_one_eq_reindexPhysical]
-    exact hS.reindexPhysical (Kraus.singleBlockEquiv d)
-  rw [hU.index_eq_logb_of_isMPUSimple_blockTensor (by omega) hS₁,
-    blockTensor_one_eq_reindexPhysical, rightRank_reindexPhysical,
+  have hS₁ : IsMPUSimple (U.blockOp 1) := by
+    rw [blockOp_one_eq_reindexPhysical]
+    exact hS.reindexPhysical (Equiv.funUnique (Fin 1) α)
+  rw [hU.index_eq_logb_of_isMPUSimple_blockOp (by omega) hS₁,
+    blockOp_one_eq_reindexPhysical, rightRank_reindexPhysical,
     leftRank_reindexPhysical]
 
-private theorem exists_cfii_simple_same_sourceRanks [NeZero d]
-    {U : MPOTensor d D} (hU : IsMPU U)
+private theorem exists_cfii_simple_same_sourceRanks [Nonempty α]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     (hI : Kraus.IsInjective U) (hS : IsMPUSimple U) :
-    ∃ V : MPOTensor d D, ∃ _hV : IsMPUCanonicalFormII V,
+    ∃ V : MPTensor (α × α) (Fin D), ∃ _hV : IsMPUCanonicalFormII V,
       IsMPUSimple V ∧ r[V] = r[U] ∧ ℓ[V] = ℓ[U] ∧
         ∀ N : ℕ, 0 < N → mpo V N = mpo U N := by
   obtain ⟨V, hV, X, hX, hMpo⟩ := hU.exists_cfii_representative_of_isInjective hI
@@ -282,14 +280,14 @@ private theorem exists_cfii_simple_same_sourceRanks [NeZero d]
   exact ⟨V, hV, hS', hR, hL, hMpo⟩
 
 /-- The two source ranks of a simple injective matrix product unitary have
-product equal to the square of the physical dimension. Canonical form is
+product equal to the square of the physical cardinality. Canonical form is
 obtained by an invertible bond similarity, rather than assumed for the given
 tensor. Source: CPSV17, Theorem `ThmFund1`, lines 562--573; FBC25,
 arXiv:2502.20257, lines 1403--1407 and 1547. -/
-theorem IsMPU.rightRank_mul_leftRank_of_isInjective_of_isMPUSimple [NeZero d]
-    {U : MPOTensor d D} (hU : IsMPU U)
+theorem IsMPU.rightRank_mul_leftRank_of_isInjective_of_isMPUSimple [Nonempty α]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     (hI : Kraus.IsInjective U) (hS : IsMPUSimple U) :
-    r[U] * ℓ[U] = d ^ 2 := by
+    r[U] * ℓ[U] = Fintype.card α ^ 2 := by
   obtain ⟨V, hV, hS', hR, hL, _⟩ := exists_cfii_simple_same_sourceRanks hU hI hS
   have hprod := (hV.isMPUSimple_tfae.out 1 2).mp hS'
   simpa only [hR, hL, pow_two] using hprod
@@ -299,8 +297,8 @@ half-difference of the logarithms of its original source-cut ranks. No
 canonical-form presentation of the original tensor is supplied. Source:
 CPSV17, Definition `def:index` and Proposition `index-well-defined`,
 lines 681--704; FBC25, arXiv:2502.20257, line 1547. -/
-theorem IsMPU.index_eq_logb_of_isInjective_of_isMPUSimple [NeZero d] [NeZero D]
-    {U : MPOTensor d D} (hU : IsMPU U)
+theorem IsMPU.index_eq_logb_of_isInjective_of_isMPUSimple [Nonempty α] [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     (hI : Kraus.IsInjective U) (hS : IsMPUSimple U) :
     hU.index = (1 / 2 : ℝ) * (Real.logb 2 r[U] - Real.logb 2 ℓ[U]) := by
   obtain ⟨V, hV, hS', hR, hL, hMpo⟩ := exists_cfii_simple_same_sourceRanks hU hI hS

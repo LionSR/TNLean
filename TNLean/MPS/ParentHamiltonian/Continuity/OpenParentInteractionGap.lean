@@ -86,7 +86,7 @@ theorem IsParentInteraction.exists_hamiltonian_chainTranslates_uniform_gap_of_ca
       (posSemidef_hamiltonian_parentChainInteraction A R N)
       (posSemidef_hamiltonian_chainTranslates
         (Matrix.isPositive_toEuclideanLin_iff.mp hh.isPositive) N)
-      hκ hC hγ (hComp N).1 (hComp N).2 (hGap N hN)⟩
+      hκ hC (hComp N).1 (hComp N).2 (hGap N hN)⟩
 
 /-- A supplied uniform gap of the Hamiltonians of the canonical parent interactions on the open
 chain transfers to the open-chain translates of a compact continuous family of positive parent
@@ -126,7 +126,7 @@ theorem exists_uniform_hamiltonian_chainTranslates_gap_of_compact_canonical_gap
   exact ManyBody.forall_hasEigenvalue_of_smul_le_of_le_smul
     (posSemidef_hamiltonian_parentChainInteraction (A x) R N)
     (posSemidef_hamiltonian_chainTranslates
-      (Matrix.isPositive_toEuclideanLin_iff.mp (hParent x).isPositive) N) hκ hC hγ
+      (Matrix.isPositive_toEuclideanLin_iff.mp (hParent x).isPositive) N) hκ hC
     (by simpa only [hamiltonian_chainTranslates_smul] using
       hamiltonian_chainTranslates_mono hLocal N)
     (hComparison N).2 (hGap x hx N hN)
@@ -136,8 +136,8 @@ open-chain gap at an admissible simultaneous injectivity range: every eigenvalue
 Hamiltonian of its open-chain translates is `0` or at least the gap.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2 and Section 6;
 CPGSV21, arXiv:2011.12127, lines 2114--2129 and 2170--2172. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.exists_openInteraction_uniform_gap_of_wordTupleSpanTop
-    [Nonempty α] {A : MPTensor α (Fin D)} (data : CPSVCanonicalFormData A) {S R : ℕ}
+theorem _root_.MPTensor.CanonicalFormData.exists_openInteraction_uniform_gap_of_wordTupleSpanTop
+    [Nonempty α] {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {S R : ℕ}
     (hS : 0 < S) (hSpan : WordTupleSpanTop
       (fun j ↦ data.blocks (data.representativeIndex j)) S) (hR : S + 1 ≤ R)
     {h : Matrix (Fin R → α) (Fin R → α) ℂ}
@@ -155,9 +155,9 @@ all admissible lengths: every eigenvalue of each Hamiltonian is `0` or at least 
 The tensor and its simultaneous injectivity length are fixed. This is a consequence of the
 local projector comparison in CPGSV21, arXiv:2011.12127, lines 2170--2172, and Nachtergaele's
 finite-interval gap, arXiv:cond-mat/9410110, Theorem 1.2 and Section 6. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.exists_uniform_openInteraction_gap_of_compact
+theorem _root_.MPTensor.CanonicalFormData.exists_uniform_openInteraction_gap_of_compact
     [Nonempty α] {X : Type*} [TopologicalSpace X]
-    {A : MPTensor α (Fin D)} (data : CPSVCanonicalFormData A) {S R : ℕ}
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {S R : ℕ}
     (hS : 0 < S) (hSpan : WordTupleSpanTop
       (fun j ↦ data.blocks (data.representativeIndex j)) S) (hR : S + 1 ≤ R)
     (H : X → Matrix (Fin R → α) (Fin R → α) ℂ) (hH : Continuous H)
@@ -179,9 +179,9 @@ Hamiltonian is `0` or at least the gap.
 Source: arXiv:1606.00608, lines 317--345; the positive comparison is
 CPGSV21, arXiv:2011.12127, lines 2170--2172. -/
 theorem
-    _root_.MPTensor.IsCPSVCanonicalForm.exists_uniform_openInteraction_gap_of_compact_of_bounded_range
+    _root_.MPTensor.IsCanonicalForm.exists_uniform_openInteraction_gap_of_compact_of_bounded_range
     [Nonempty α] [NeZero D] {X : Type*} [TopologicalSpace X]
-    {A : MPTensor α (Fin D)} (hA : IsCPSVCanonicalForm A) {R : ℕ} (hR : 3 * D ^ 5 ≤ R)
+    {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) {R : ℕ} (hR : 3 * D ^ 5 ≤ R)
     (H : X → Matrix (Fin R → α) (Fin R → α) ℂ) (hH : Continuous H)
     (hParent : ∀ x, IsParentInteraction A R (Matrix.toEuclideanLin (H x)))
     {K : Set X} (hK : IsCompact K) :

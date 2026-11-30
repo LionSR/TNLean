@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Entropy.Surprisal.FilterMoment
 import QICLean.Spectral.Eigenvalue.GlobalGap
 
@@ -55,12 +56,6 @@ theorem cutProductState_posSemidef (c : ℕ) (Ω : EuclideanSpace ℂ (Fin L →
   have h := posSemidef_vecMulVec_self_star
     (WithLp.ofLp (ManyBody.cutVector (X := fun _ ↦ Fin q) (interval L 0 c) Ω))
   exact (h.partialTraceRight.kronecker h.partialTraceLeft).submatrix _
-
-/-- The trace of a pure-state matrix is the squared norm of the vector. -/
-theorem trace_vecMulVec_self_star {m : Type*} [Fintype m] (ψ : EuclideanSpace ℂ m) :
-    (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))).trace = (‖ψ‖ : ℂ) ^ 2 := by
-  rw [trace_vecMulVec]
-  exact (EuclideanSpace.inner_eq_star_dotProduct ψ ψ).symm.trans (inner_self_eq_norm_sq_to_K ψ)
 
 /-- The trace of the pure state of `Ω` in cut coordinates is `‖Ω‖²`. -/
 theorem trace_cutPureState (c : ℕ) (Ω : EuclideanSpace ℂ (Fin L → Fin q)) :

@@ -4,13 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Matrix.MatrixReindex
 import Mathlib.LinearAlgebra.BilinearForm.Properties
 import QICLean.Algebra.Word.OrderedProduct
 import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Algebra.Matrix.RankOneSandwich
 import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
 import TNLean.MPS.Tensor.Physical.BlockingTransfer
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Operator.Unitary.Simple
 import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
 
@@ -27,37 +28,37 @@ open Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
-/-- Physical blocking commutes with formation of the physical-adjoint double
-layer. This is the local compatibility used when applying `WIsom` after
-blocking.
+/-- Simultaneous reindexing of both physical coordinates commutes entrywise with
+formation of the double layer. This is the local coordinate identity used to compare
+iterated and direct physical blockings. -/
+theorem doubleLayerTensor_reindexPhysical {α' : Type*} [Fintype α] [Fintype α']
+    (e : α' ≃ α) (U : MPTensor (α × α) (Fin D)) (i j : α') :
+    doubleLayerTensor (reindexPhysical e U) (i, j) = doubleLayerTensor U (e i, e j) := by
+  classical
+  simp only [doubleLayerTensor_apply, reindexPhysical]
+  rw [← e.sum_comp]
+  rfl
 
-Source: arXiv:1703.09188, lines 390--405. -/
-theorem doubleLayerTensor_blockTensor (U : MPOTensor d D) (L : ℕ) :
-    doubleLayerTensor (blockTensor U L) = blockTensor (doubleLayerTensor U) L := by
-  rw [doubleLayerTensor, doubleLayerTensor, blockTensor_mulTensor,
-    physicalAdjointTensor_blockTensor]
-
-/-- A blocked double-layer letter encoded by two finite words is their
-unblocked double-layer word evaluation. -/
-@[simp] theorem doubleLayerTensor_blockTensor_decodeBlockEquiv_symm
-    (U : MPOTensor d D) (L : ℕ) (σ τ : Fin L → Fin d) :
-    doubleLayerTensor (blockTensor U L)
-        ((Kraus.decodeBlockEquiv d L).symm σ, (Kraus.decodeBlockEquiv d L).symm τ) =
-      evalWord (doubleLayerTensor U) (List.ofFn σ) (List.ofFn τ) := by
-  rw [doubleLayerTensor_blockTensor, blockTensor_apply]
-  simp [Kraus.wordOfBlock]
+/-- Simultaneous reindexing of both physical coordinates commutes with formation of the
+double layer. -/
+theorem doubleLayerTensor_reindexPhysical_eq {α' : Type*} [Fintype α] [Fintype α']
+    (e : α' ≃ α) (U : MPTensor (α × α) (Fin D)) :
+    doubleLayerTensor (reindexPhysical e U) = reindexPhysical e (doubleLayerTensor U) := by
+  funext ⟨i, j⟩
+  exact doubleLayerTensor_reindexPhysical e U i j
 
 /-- Contract the two physical legs of an MPO letter against a physical matrix.
-The transpose in the coefficient makes `contractPhysical W (single j i 1) = W i j`.
+The transpose in the coefficient makes `contractPhysical W (single j i 1) = W (i, j)`.
 
 Source: arXiv:1703.09188, equation `WIsom`, lines 390--395. -/
-noncomputable def contractPhysical (W : MPOTensor d D)
-    (X : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin D) (Fin D) ℂ :=
-  ∑ i : Fin d, ∑ j : Fin d, (X j i) • W (i, j)
+noncomputable def contractPhysical [Fintype α] (W : MPTensor (α × α) (Fin D))
+    (X : Matrix α α ℂ) : Matrix (Fin D) (Fin D) ℂ :=
+  ∑ i : α, ∑ j : α, (X j i) • W (i, j)
 
-@[simp] theorem contractPhysical_single (W : MPOTensor d D) (i j : Fin d) :
+@[simp] theorem contractPhysical_single [Fintype α] [DecidableEq α]
+    (W : MPTensor (α × α) (Fin D)) (i j : α) :
     contractPhysical W (Matrix.single j i 1) = W (i, j) := by
   classical
   simp only [contractPhysical]
@@ -72,45 +73,53 @@ noncomputable def contractPhysical (W : MPOTensor d D)
   · simp
 
 /-- Physical contraction is linear in the physical matrix. -/
-noncomputable def contractPhysicalLinear (W : MPOTensor d D) :
-    Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ where
+noncomputable def contractPhysicalLinear [Fintype α] (W : MPTensor (α × α) (Fin D)) :
+    Matrix α α ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ where
   toFun := contractPhysical W
   map_add' X Y := by simp [contractPhysical, add_smul, Finset.sum_add_distrib]
   map_smul' c X := by simp [contractPhysical, smul_smul, Finset.smul_sum]
 
-@[simp] theorem contractPhysicalLinear_apply (W : MPOTensor d D)
-    (X : Matrix (Fin d) (Fin d) ℂ) :
+@[simp] theorem contractPhysicalLinear_apply [Fintype α] (W : MPTensor (α × α) (Fin D))
+    (X : Matrix α α ℂ) :
     contractPhysicalLinear W X = contractPhysical W X := rfl
 
-/-- The normalized physical diagonal of an MPO tensor. -/
-noncomputable def normalizedDiagonal (W : MPOTensor d D) :
-    Matrix (Fin D) (Fin D) ℂ :=
-  (d : ℂ)⁻¹ • contractPhysical W 1
+/-- Physical contraction commutes with physical relabelling. -/
+theorem contractPhysical_reindexPhysical {α' : Type*} [Fintype α] [Fintype α']
+    (e : α' ≃ α) (W : MPTensor (α × α) (Fin D)) (X : Matrix α' α' ℂ) :
+    contractPhysical (reindexPhysical e W) X =
+      contractPhysical W (Matrix.reindex e e X) := by
+  simp only [contractPhysical, reindexPhysical, Matrix.reindex_apply, Matrix.submatrix_apply]
+  rw [← e.sum_comp]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [← e.sum_comp]
+  simp
 
-/-- The normalized diagonal turns physical blocking into matrix powers. The
-blocked physical index is reindexed explicitly through `decodeBlockEquiv`.
--/
-theorem normalizedDiagonal_blockTensor [NeZero d] (L : ℕ)
-    (W : MPOTensor d D) :
-    normalizedDiagonal (blockTensor W L) = normalizedDiagonal W ^ L := by
-  classical
-  have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
-  have hdim : (Kraus.blockPhysDim d L : ℂ)⁻¹ = ((d : ℂ)⁻¹) ^ L := by
-    rw [Kraus.blockPhysDim_eq_pow, Nat.cast_pow, inv_pow]
+/-- The normalized physical diagonal of an MPO tensor. -/
+noncomputable def normalizedDiagonal [Fintype α] [DecidableEq α]
+    (W : MPTensor (α × α) (Fin D)) : Matrix (Fin D) (Fin D) ℂ :=
+  (Fintype.card α : ℂ)⁻¹ • contractPhysical W 1
+
+/-- Physical relabelling leaves the normalized physical diagonal unchanged. -/
+theorem normalizedDiagonal_reindexPhysical {α' : Type*} [Fintype α] [DecidableEq α]
+    [Fintype α'] [DecidableEq α'] (e : α' ≃ α) (W : MPTensor (α × α) (Fin D)) :
+    normalizedDiagonal (reindexPhysical e W) = normalizedDiagonal W := by
   simp only [normalizedDiagonal, contractPhysical, Matrix.one_apply, ite_smul,
     one_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
-    blockTensor_apply, hdim]
-  have hsum := (Kraus.decodeBlockEquiv d L).sum_comp
-    (fun σ ↦ evalWord W (List.ofFn σ) (List.ofFn σ))
-  simp only [Kraus.decodeBlockEquiv_apply] at hsum
-  change ((d : ℂ)⁻¹) ^ L •
-      (∑ x, evalWord W (List.ofFn (Kraus.decodeBlock d L x))
-        (List.ofFn (Kraus.decodeBlock d L x))) = _
-  rw [hsum]
-  simp only [evalWord_ofFn]
-  have hprod := List.prod_ofFn_sum (fun _ : Fin L ↦ fun i : Fin d ↦ W (i, i))
-  rw [← hprod]
-  rw [smul_pow]
+    reindexPhysical, Fintype.card_congr e]
+  congr 1
+  exact e.sum_comp (fun i : α ↦ W (i, i))
+
+/-- The normalized diagonal turns operator blocking into matrix powers. -/
+theorem normalizedDiagonal_blockOp [Fintype α] [DecidableEq α] (L : ℕ)
+    (W : MPTensor (α × α) (Fin D)) :
+    normalizedDiagonal (W.blockOp L) = normalizedDiagonal W ^ L := by
+  have hdim : (Fintype.card (Fin L → α) : ℂ)⁻¹ = ((Fintype.card α : ℂ)⁻¹) ^ L := by
+    rw [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, inv_pow]
+  simp only [normalizedDiagonal, contractPhysical, Matrix.one_apply, ite_smul,
+    one_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+    blockOp_apply_eq_evalWord, hdim, evalWord_ofFn]
+  have hprod := List.prod_ofFn_sum (fun _ : Fin L ↦ fun i : α ↦ W (i, i))
+  rw [← hprod, smul_pow]
   congr 1
   simp [List.ofFn_const]
 
@@ -122,11 +131,11 @@ source-factor networks.
 
 Source: arXiv:1703.09188, Theorem III.8, equations (31)--(32), Section III.B
 (lines 563--600). -/
-theorem normalizedDiagonal_pow_eq_sum_evalWord
-    (W : MPOTensor d D) (K : ℕ) :
+theorem normalizedDiagonal_pow_eq_sum_evalWord [Fintype α] [DecidableEq α]
+    (W : MPTensor (α × α) (Fin D)) (K : ℕ) :
     normalizedDiagonal W ^ K =
-      ((d : ℂ)⁻¹) ^ K •
-        ∑ τ : Fin K → Fin d, evalWord W (List.ofFn τ) (List.ofFn τ) := by
+      ((Fintype.card α : ℂ)⁻¹) ^ K •
+        ∑ τ : Fin K → α, evalWord W (List.ofFn τ) (List.ofFn τ) := by
   classical
   simp only [normalizedDiagonal, contractPhysical, Matrix.one_apply, ite_smul,
     one_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
@@ -134,7 +143,7 @@ theorem normalizedDiagonal_pow_eq_sum_evalWord
   rw [smul_pow]
   congr 1
   simpa [List.ofFn_const] using
-    (List.prod_ofFn_sum (fun _ : Fin K ↦ fun i : Fin d ↦ W (i, i)))
+    (List.prod_ofFn_sum (fun _ : Fin K ↦ fun i : α ↦ W (i, i)))
 
 /-- The normalized diagonal of the physical-adjoint double layer is the
 normalized transfer matrix, with the row and column pair indices explicitly
@@ -142,14 +151,16 @@ encoded by `finProdFinEquiv`.
 
 Source: arXiv:1703.09188, equations `eq:transfer-op` and `WIsom`, lines
 336--340 and 390--395. -/
-theorem normalizedDiagonal_doubleLayerTensor [NeZero d] (U : MPOTensor d D) :
+theorem normalizedDiagonal_doubleLayerTensor [Fintype α] [DecidableEq α] [Nonempty α]
+    (U : MPTensor (α × α) (Fin D)) :
     normalizedDiagonal (doubleLayerTensor U) =
-      (transferMatrix (Kraus.transferMap U.normalizedFlattening)).submatrix
+      (transferMatrix (Kraus.transferMap (normalizedFlattening U))).submatrix
         finProdFinEquiv.symm finProdFinEquiv.symm := by
   classical
-  have hd : (0 : ℝ) < d := by
-    exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne d)
-  have hnorm : ((Real.sqrt d : ℂ)⁻¹) * ((Real.sqrt d : ℂ)⁻¹) = (d : ℂ)⁻¹ := by
+  have hd : (0 : ℝ) < Fintype.card α := by
+    exact_mod_cast Fintype.card_pos (α := α)
+  have hnorm : ((Real.sqrt (Fintype.card α) : ℂ)⁻¹) *
+      ((Real.sqrt (Fintype.card α) : ℂ)⁻¹) = (Fintype.card α : ℂ)⁻¹ := by
     rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt hd.le]
     simp
   ext p q
@@ -166,13 +177,13 @@ theorem normalizedDiagonal_doubleLayerTensor [NeZero d] (U : MPOTensor d D) :
     Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq',
     Finset.mem_univ, ↓reduceIte, Matrix.smul_apply, smul_eq_mul, mul_one,
     star_mul', star_inv₀, Complex.conj_ofReal, Finset.sum_ite_eq]
-  let g : Fin d × Fin d → ℂ := fun x ↦
-    ((Real.sqrt d : ℂ)⁻¹) * U (x.1, x.2) p₂ q₂ *
-      (((Real.sqrt d : ℂ)⁻¹) * (starRingEnd ℂ) (U (x.1, x.2) p₁ q₁))
+  let g : α × α → ℂ := fun x ↦
+    ((Real.sqrt (Fintype.card α) : ℂ)⁻¹) * U (x.1, x.2) p₂ q₂ *
+      (((Real.sqrt (Fintype.card α) : ℂ)⁻¹) * (starRingEnd ℂ) (U (x.1, x.2) p₁ q₁))
   calc
-    (∑ i : Fin d, ∑ j : Fin d,
-        (d : ℂ)⁻¹ * ((starRingEnd ℂ) (U (j, i) p₁ q₁) * U (j, i) p₂ q₂)) =
-        ∑ x : Fin d × Fin d, g x := by
+    (∑ i : α, ∑ j : α,
+        (Fintype.card α : ℂ)⁻¹ * ((starRingEnd ℂ) (U (j, i) p₁ q₁) * U (j, i) p₂ q₂)) =
+        ∑ x : α × α, g x := by
       rw [Finset.sum_comm, Fintype.sum_prod_type]
       apply Finset.sum_congr₂
       intro i _ j _
@@ -181,19 +192,19 @@ theorem normalizedDiagonal_doubleLayerTensor [NeZero d] (U : MPOTensor d D) :
       ring
     _ = _ := rfl
 
-/-- The exact normalized diagonal after blocking is the corresponding power of
+/-- The exact normalized diagonal after operator blocking is the corresponding power of
 the normalized transfer matrix. Both sides use the explicit encoding
 `Fin D × Fin D ≃ Fin (D * D)` in the same orientation.
 
 Source: arXiv:1703.09188, lines 397--405. -/
-theorem normalizedDiagonal_doubleLayerTensor_blockTensor [NeZero d]
-    (U : MPOTensor d D) (L : ℕ) :
-    normalizedDiagonal (doubleLayerTensor (blockTensor U L)) =
-      (transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ L).submatrix
+theorem normalizedDiagonal_doubleLayerTensor_blockOp [Fintype α] [DecidableEq α] [Nonempty α]
+    (U : MPTensor (α × α) (Fin D)) (L : ℕ) :
+    normalizedDiagonal (doubleLayerTensor (U.blockOp L)) =
+      (transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ L).submatrix
         finProdFinEquiv.symm finProdFinEquiv.symm := by
-  rw [doubleLayerTensor_blockTensor, normalizedDiagonal_blockTensor L,
+  rw [doubleLayerTensor_blockOp, normalizedDiagonal_blockOp L,
     normalizedDiagonal_doubleLayerTensor]
-  let E := transferMatrix (Kraus.transferMap U.normalizedFlattening)
+  let E := transferMatrix (Kraus.transferMap (normalizedFlattening U))
   change (E.submatrix finProdFinEquiv.symm finProdFinEquiv.symm) ^ L =
     (E ^ L).submatrix finProdFinEquiv.symm finProdFinEquiv.symm
   induction L with
@@ -208,31 +219,33 @@ theorem normalizedDiagonal_doubleLayerTensor_blockTensor [NeZero d]
 diagonal is the explicitly reindexed rank-one transfer projector.
 
 Source: arXiv:1703.09188, lines 397--405. -/
-theorem IsMPU.normalizedDiagonal_doubleLayerTensor_blockTensor_eq_vecMulVec
-    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U) (hD : 1 < D) :
+theorem IsMPU.normalizedDiagonal_doubleLayerTensor_blockOp_eq_vecMulVec
+    [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (hD : 1 < D) :
     normalizedDiagonal
-        (doubleLayerTensor (MPOTensor.blockTensor U
+        (doubleLayerTensor (U.blockOp
           (hU.normalizedTransferStabilization hD).exponent)) =
       (Matrix.vecMulVec
         (hU.normalizedTransferStabilization hD).right
         (hU.normalizedTransferStabilization hD).left).submatrix
           finProdFinEquiv.symm finProdFinEquiv.symm := by
-  rw [normalizedDiagonal_doubleLayerTensor_blockTensor]
+  rw [normalizedDiagonal_doubleLayerTensor_blockOp]
   rw [(hU.normalizedTransferStabilization hD).power_eq]
 
 /-- A supplied trace-one rank-one normalized transfer power at exponent \(J\)
 remains the same rank-one projector after the further positive \(D^2\)
-blocking, so the normalized diagonal of the direct length-\(JD^2\) block is the
+blocking, so the normalized diagonal of the direct length-\(JD^2\) operator block is the
 explicitly reindexed projector.
 
 Source: arXiv:1703.09188, lines 397--405. -/
-theorem normalizedDiagonal_blockTensor_mul_sq_eq_vecMulVec_of_transfer_power
-    [NeZero d] [NeZero D] (U : MPOTensor d D)
+theorem normalizedDiagonal_blockOp_mul_sq_eq_vecMulVec_of_transfer_power
+    [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
+    (U : MPTensor (α × α) (Fin D))
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρtrace : Matrix.trace ρ = 1)
     (J : ℕ)
-    (hpower : transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ J =
+    (hpower : transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J =
       Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec) :
-    normalizedDiagonal (doubleLayerTensor (blockTensor U (J * (D * D)))) =
+    normalizedDiagonal (doubleLayerTensor (U.blockOp (J * (D * D)))) =
       Matrix.vecMulVec
         (fun x : Fin (D * D) ↦ ρ.vec (finProdFinEquiv.symm x))
         (fun x : Fin (D * D) ↦
@@ -252,8 +265,8 @@ theorem normalizedDiagonal_blockTensor_mul_sq_eq_vecMulVec_of_transfer_power
     | succ m ih => rw [pow_succ, ih, hRidem]
   have hRpow : R ^ (D * D) = R := hpowpos _ hDsq
   have hpowerR :
-      transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ J = R := hpower
-  rw [normalizedDiagonal_doubleLayerTensor_blockTensor, pow_mul, hpowerR, hRpow]
+      transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J = R := hpower
+  rw [normalizedDiagonal_doubleLayerTensor_blockOp, pow_mul, hpowerR, hRpow]
   rfl
 
 /-- The normalized double-layer diagonal of an MPU in canonical form II
@@ -264,16 +277,16 @@ matrix recorded by the convention.
 Source: arXiv:1703.09188, equation `Erightleft` (lines 269--281) and lines
 397--405. -/
 theorem IsMPUCanonicalFormII.normalizedDiagonal_pow_eq_vecMulVec
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U) :
+    [Fintype α] [DecidableEq α] {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U) :
     normalizedDiagonal (doubleLayerTensor U) ^ max (D * D - 1) 1 =
       Matrix.vecMulVec
         (fun x : Fin (D * D) ↦ hU.ρ.vec (finProdFinEquiv.symm x))
         (fun x : Fin (D * D) ↦
           (1 : Matrix (Fin D) (Fin D) ℂ).vec (finProdFinEquiv.symm x)) := by
   have := hU.neZero_bond
-  have := hU.neZero_phys
-  have h := normalizedDiagonal_doubleLayerTensor_blockTensor U (max (D * D - 1) 1)
-  rw [doubleLayerTensor_blockTensor, normalizedDiagonal_blockTensor] at h
+  have := hU.nonempty_phys
+  have h := normalizedDiagonal_doubleLayerTensor_blockOp U (max (D * D - 1) 1)
+  rw [doubleLayerTensor_blockOp, normalizedDiagonal_blockOp] at h
   rw [h, hU.normalized_transfer_power_eq_vecMulVec]
   rfl
 
@@ -282,22 +295,31 @@ contraction. This is the basis-free form of the residual matrices `S_α` in
 `WIsom`.
 
 Source: arXiv:1703.09188, equation `WIsom`, lines 390--395. -/
-noncomputable def residualSlice (W : MPOTensor d D)
-    (X : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin D) (Fin D) ℂ :=
+noncomputable def residualSlice [Fintype α] [DecidableEq α]
+    (W : MPTensor (α × α) (Fin D)) (X : Matrix α α ℂ) : Matrix (Fin D) (Fin D) ℂ :=
   contractPhysical W X - Matrix.trace X • normalizedDiagonal W
 
-@[simp] theorem residualSlice_one [NeZero d] (W : MPOTensor d D) :
+/-- Physical relabelling commutes with taking residual slices. -/
+theorem residualSlice_reindexPhysical {α' : Type*} [Fintype α] [DecidableEq α]
+    [Fintype α'] [DecidableEq α'] (e : α' ≃ α) (W : MPTensor (α × α) (Fin D))
+    (X : Matrix α' α' ℂ) :
+    residualSlice (reindexPhysical e W) X =
+      residualSlice W (Matrix.reindex e e X) := by
+  rw [residualSlice, residualSlice, contractPhysical_reindexPhysical,
+    normalizedDiagonal_reindexPhysical, Matrix.trace_reindex]
+
+@[simp] theorem residualSlice_one [Fintype α] [DecidableEq α] [Nonempty α]
+    (W : MPTensor (α × α) (Fin D)) :
     residualSlice W 1 = 0 := by
-  simp [residualSlice, normalizedDiagonal, Matrix.trace_one, Fintype.card_fin,
-    NeZero.ne d]
+  simp [residualSlice, normalizedDiagonal, Matrix.trace_one, Fintype.card_ne_zero]
 
 /-- Every double-layer-style MPO letter splits into its normalized-diagonal
 identity term and the residual slice against the dual physical matrix
 `Matrix.single j i 1`.
 
 Source: arXiv:1703.09188, equation `WIsom`, lines 390--395. -/
-theorem entry_eq_diagonal_add_residual
-    (W : MPOTensor d D) (i j : Fin d) :
+theorem entry_eq_diagonal_add_residual [Fintype α] [DecidableEq α]
+    (W : MPTensor (α × α) (Fin D)) (i j : α) :
     W (i, j) = (if i = j then (1 : ℂ) else 0) • normalizedDiagonal W +
       residualSlice W (Matrix.single j i 1) := by
   rw [residualSlice, contractPhysical_single]
@@ -308,16 +330,25 @@ theorem entry_eq_diagonal_add_residual
   · rw [ite_eq_right hij, Matrix.trace_single_eq_of_ne j i (1 : ℂ) (Ne.symm hij)]
     simp
 
-/-- Residual slices are exactly contractions against traceless physical matrices. -/
-theorem residualSlice_eq_contractPhysical_tracelessPart [NeZero d]
-    (W : MPOTensor d D) (X : Matrix (Fin d) (Fin d) ℂ) :
-    residualSlice W X = contractPhysical W (Matrix.tracelessPart X) := by
-  change contractPhysical W X - Matrix.trace X • ((d : ℂ)⁻¹ • contractPhysical W 1) =
-    contractPhysicalLinear W (X - (((d : ℂ)⁻¹ * Matrix.trace X) • 1))
+/-- Residual slices are contractions against the traceless projection
+`X - (|α|⁻¹ * trace X) • 1`. -/
+private theorem residualSlice_eq_contractPhysical_sub_trace [Fintype α] [DecidableEq α]
+    (W : MPTensor (α × α) (Fin D)) (X : Matrix α α ℂ) :
+    residualSlice W X =
+      contractPhysical W (X - (((Fintype.card α : ℂ)⁻¹ * Matrix.trace X) • 1)) := by
+  change contractPhysical W X -
+      Matrix.trace X • ((Fintype.card α : ℂ)⁻¹ • contractPhysical W 1) =
+    contractPhysicalLinear W (X - (((Fintype.card α : ℂ)⁻¹ * Matrix.trace X) • 1))
   rw [map_sub, map_smul]
   simp only [contractPhysicalLinear_apply, smul_smul]
-  congr 1
-  ring
+  rw [mul_comm (Matrix.trace X)]
+
+/-- Residual slices are exactly contractions against traceless physical matrices. -/
+theorem residualSlice_eq_contractPhysical_tracelessPart {d : ℕ} [NeZero d]
+    (W : MPOTensor d D) (X : Matrix (Fin d) (Fin d) ℂ) :
+    residualSlice W X = contractPhysical W (Matrix.tracelessPart X) := by
+  simpa [Matrix.tracelessPart, Fintype.card_fin] using
+    residualSlice_eq_contractPhysical_sub_trace W X
 
 /-- Source-facing `WIsom` decomposition. There is a physical basis `σ` with a
 distinguished identity vector and traceless remaining vectors, and virtual
@@ -326,7 +357,7 @@ plus the residual basis terms. The coefficients are constructed by contracting
 against the trace-dual basis.
 
 Source: arXiv:1703.09188, equation `WIsom`, lines 390--395. -/
-theorem exists_identity_add_traceless_decomposition [NeZero d]
+theorem exists_identity_add_traceless_decomposition {d : ℕ} [NeZero d]
     (W : MPOTensor d D) :
     ∃ (σ : Module.Basis (Fin (d * d)) ℂ (Matrix (Fin d) (Fin d) ℂ))
       (e : Fin (d * d)) (S : Fin (d * d) → Matrix (Fin D) (Fin D) ℂ),
@@ -354,7 +385,7 @@ theorem exists_identity_add_traceless_decomposition [NeZero d]
       field_simp [Nat.cast_ne_zero.mpr (NeZero.ne d)]
     · rw [htr a hae, mul_zero, ite_eq_right (Ne.symm hae)]
   have hSe : S e = normalizedDiagonal W := by
-    simp only [S, hτe, normalizedDiagonal]
+    simp only [S, hτe, normalizedDiagonal, Fintype.card_fin]
     change contractPhysicalLinear W (((d : ℂ)⁻¹) • 1) = _
     rw [map_smul]
     rfl
@@ -385,26 +416,26 @@ The assumption `1 < N` matches the lengths controlled by `IsMPU`; the algebraic
 statement itself only needs the displayed closed-chain equality.
 
 Source: arXiv:1703.09188, lines 405--410. -/
-theorem trace_prod_contractPhysical_of_mpo_eq_one
-    (W : MPOTensor d D) {N : ℕ}
-    (hW : mpo W N = (1 : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ))
-    (X : Fin N → Matrix (Fin d) (Fin d) ℂ) :
+theorem trace_prod_contractPhysical_of_mpo_eq_one [Fintype α] [DecidableEq α]
+    (W : MPTensor (α × α) (Fin D)) {N : ℕ}
+    (hW : mpo W N = (1 : Matrix (Fin N → α) (Fin N → α) ℂ))
+    (X : Fin N → Matrix α α ℂ) :
     Matrix.trace (List.ofFn (fun k ↦ contractPhysical W (X k))).prod =
       ∏ k, Matrix.trace (X k) := by
   classical
   change Matrix.trace
-      (List.ofFn (fun k ↦ ∑ i : Fin d, ∑ j : Fin d, ((X k) j i) • W (i, j))).prod = _
+      (List.ofFn (fun k ↦ ∑ i : α, ∑ j : α, ((X k) j i) • W (i, j))).prod = _
   rw [List.prod_ofFn_sum]
   simp_rw [List.prod_ofFn_sum]
   change Matrix.trace
-      (∑ σ : Fin N → Fin d, ∑ τ : Fin N → Fin d,
+      (∑ σ : Fin N → α, ∑ τ : Fin N → α,
         (List.ofFn (fun k ↦ ((X k) (τ k) (σ k)) • W (σ k, τ k))).prod) = _
   rw [Finset.sum_comm]
   have hdistrib :
       Matrix.trace
-          (∑ τ : Fin N → Fin d, ∑ σ : Fin N → Fin d,
+          (∑ τ : Fin N → α, ∑ σ : Fin N → α,
             (List.ofFn (fun k ↦ ((X k) (τ k) (σ k)) • W (σ k, τ k))).prod) =
-        ∑ τ : Fin N → Fin d, ∑ σ : Fin N → Fin d,
+        ∑ τ : Fin N → α, ∑ σ : Fin N → α,
           (∏ k, (X k) (τ k) (σ k)) *
             Matrix.trace (List.ofFn (fun k ↦ W (σ k, τ k))).prod := by
     rw [Matrix.trace_sum]
@@ -416,7 +447,7 @@ theorem trace_prod_contractPhysical_of_mpo_eq_one
     rw [List.prod_ofFn_smul, Matrix.trace_smul]
     rfl
   rw [hdistrib]
-  have hentry (σ τ : Fin N → Fin d) :
+  have hentry (σ τ : Fin N → α) :
       Matrix.trace (List.ofFn (fun k ↦ W (σ k, τ k))).prod =
         if σ = τ then 1 else 0 := by
     have h := congrArg (fun M ↦ M σ τ) hW
@@ -428,9 +459,9 @@ theorem trace_prod_contractPhysical_of_mpo_eq_one
   exact (Fintype.prod_sum (fun k i ↦ (X k) i i)).symm
 
 /-- The multilinear contraction identity for the double layer of an MPU. -/
-theorem IsMPU.trace_prod_contractPhysical_doubleLayerTensor
-    {U : MPOTensor d D} (hU : IsMPU U) {N : ℕ} (hN : 1 < N)
-    (X : Fin N → Matrix (Fin d) (Fin d) ℂ) :
+theorem IsMPU.trace_prod_contractPhysical_doubleLayerTensor [Fintype α] [DecidableEq α]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) {N : ℕ} (hN : 1 < N)
+    (X : Fin N → Matrix α α ℂ) :
     Matrix.trace
         (List.ofFn (fun k ↦ contractPhysical (doubleLayerTensor U) (X k))).prod =
       ∏ k, Matrix.trace (X k) := by
@@ -440,8 +471,8 @@ theorem IsMPU.trace_prod_contractPhysical_doubleLayerTensor
 /-- A family of physical contractions has zero closed virtual trace as soon as
 one physical factor is traceless. -/
 theorem IsMPU.trace_prod_contractPhysical_doubleLayerTensor_eq_zero_of_exists_trace_eq_zero
-    {U : MPOTensor d D} (hU : IsMPU U) {N : ℕ} (hN : 1 < N)
-    (X : Fin N → Matrix (Fin d) (Fin d) ℂ)
+    [Fintype α] [DecidableEq α] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
+    {N : ℕ} (hN : 1 < N) (X : Fin N → Matrix α α ℂ)
     (hX : ∃ k, Matrix.trace (X k) = 0) :
     Matrix.trace
         (List.ofFn (fun k ↦ contractPhysical (doubleLayerTensor U) (X k))).prod = 0 := by
@@ -460,14 +491,17 @@ See `docs/paper-gaps/mpu_one_letter_mixed_residual_trace.tex`.
 
 Source: arXiv:1703.09188, lines 405--410. -/
 theorem IsMPU.trace_prod_residualSlice_doubleLayerTensor_eq_zero
-    [NeZero d] {U : MPOTensor d D} (hU : IsMPU U) {N : ℕ} (hN : 1 < N)
-    (X : Fin N → Matrix (Fin d) (Fin d) ℂ) :
+    [Fintype α] [DecidableEq α] [Nonempty α] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
+    {N : ℕ} (hN : 1 < N) (X : Fin N → Matrix α α ℂ) :
     Matrix.trace
         (List.ofFn (fun k ↦ residualSlice (doubleLayerTensor U) (X k))).prod = 0 := by
-  simp_rw [residualSlice_eq_contractPhysical_tracelessPart]
+  simp_rw [residualSlice_eq_contractPhysical_sub_trace]
   apply hU.trace_prod_contractPhysical_doubleLayerTensor_eq_zero_of_exists_trace_eq_zero hN
   let k : Fin N := ⟨0, by omega⟩
-  exact ⟨k, Matrix.trace_tracelessPart (X k)⟩
+  refine ⟨k, ?_⟩
+  simp only [Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_one, smul_eq_mul]
+  field_simp [Nat.cast_ne_zero.mpr (Fintype.card_ne_zero (α := α))]
+  ring
 
 /-- Every individual residual slice of the double layer of an MPU is traceless.
 The proof recovers the missing one-letter moment from the moments at all lengths
@@ -480,8 +514,8 @@ by shifted nilpotence, reversing the local proof order. See
 
 Source: arXiv:1703.09188, lines 405--410. -/
 theorem IsMPU.trace_residualSlice_doubleLayerTensor_eq_zero
-    [NeZero d] {U : MPOTensor d D} (hU : IsMPU U)
-    (X : Matrix (Fin d) (Fin d) ℂ) :
+    [Fintype α] [DecidableEq α] [Nonempty α] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
+    (X : Matrix α α ℂ) :
     Matrix.trace (residualSlice (doubleLayerTensor U) X) = 0 := by
   classical
   let A := residualSlice (doubleLayerTensor U) X
@@ -494,8 +528,9 @@ theorem IsMPU.trace_residualSlice_doubleLayerTensor_eq_zero
   exact (Matrix.isNilpotent_trace_of_isNilpotent hnil).eq_zero
 
 /-- A site is either the normalized identity coefficient or a residual slice. -/
-noncomputable def mixedResidualFactor (W : MPOTensor d D)
-    (isResidual : Bool) (X : Matrix (Fin d) (Fin d) ℂ) :
+noncomputable def mixedResidualFactor [Fintype α] [DecidableEq α]
+    (W : MPTensor (α × α) (Fin D))
+    (isResidual : Bool) (X : Matrix α α ℂ) :
     Matrix (Fin D) (Fin D) ℂ :=
   if isResidual then residualSlice W X else normalizedDiagonal W
 
@@ -511,33 +546,37 @@ whose one-letter branch uses shifted nilpotence. See
 
 Source: arXiv:1703.09188, lines 405--410. -/
 theorem IsMPU.trace_prod_mixedResidualFactor_doubleLayerTensor_eq_zero
-    [NeZero d] {U : MPOTensor d D} (hU : IsMPU U) {N : ℕ} (hN : 1 < N)
+    [Fintype α] [DecidableEq α] [Nonempty α] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
+    {N : ℕ} (hN : 1 < N)
     (isResidual : Fin N → Bool)
-    (X : Fin N → Matrix (Fin d) (Fin d) ℂ)
+    (X : Fin N → Matrix α α ℂ)
     (hmixed : ∃ k, isResidual k = true) :
     Matrix.trace
         (List.ofFn (fun k ↦ mixedResidualFactor (doubleLayerTensor U)
           (isResidual k) (X k))).prod = 0 := by
-  let Y : Fin N → Matrix (Fin d) (Fin d) ℂ := fun k ↦
-    if isResidual k then Matrix.tracelessPart (X k) else ((d : ℂ)⁻¹) • 1
+  let Y : Fin N → Matrix α α ℂ := fun k ↦
+    if isResidual k then
+      X k - (((Fintype.card α : ℂ)⁻¹ * Matrix.trace (X k)) • 1)
+    else ((Fintype.card α : ℂ)⁻¹) • 1
   have hfactor (k : Fin N) :
       mixedResidualFactor (doubleLayerTensor U) (isResidual k) (X k) =
         contractPhysical (doubleLayerTensor U) (Y k) := by
     simp only [mixedResidualFactor, Y]
     by_cases hk : isResidual k = true
-    · simp only [hk, ↓reduceIte,
-        residualSlice_eq_contractPhysical_tracelessPart]
+    · simp only [hk, ↓reduceIte, residualSlice_eq_contractPhysical_sub_trace]
     · have hk' : isResidual k = false := Bool.eq_false_of_not_eq_true hk
       simp only [hk', Bool.false_eq, normalizedDiagonal]
-      change ((d : ℂ)⁻¹) • contractPhysical (doubleLayerTensor U) 1 =
-        contractPhysicalLinear (doubleLayerTensor U) (((d : ℂ)⁻¹) • 1)
+      change ((Fintype.card α : ℂ)⁻¹) • contractPhysical (doubleLayerTensor U) 1 =
+        contractPhysicalLinear (doubleLayerTensor U) (((Fintype.card α : ℂ)⁻¹) • 1)
       rw [map_smul]
       rfl
   simp_rw [hfactor]
   apply hU.trace_prod_contractPhysical_doubleLayerTensor_eq_zero_of_exists_trace_eq_zero hN
   obtain ⟨k, hk⟩ := hmixed
   refine ⟨k, ?_⟩
-  simp [Y, hk]
+  simp only [Y, hk, ↓reduceIte, Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_one, smul_eq_mul]
+  field_simp [Nat.cast_ne_zero.mpr (Fintype.card_ne_zero (α := α))]
+  ring
 
 /-- Every positive-length mixed closed word containing at least one residual
 factor has zero trace, including a single residual letter.
@@ -549,9 +588,10 @@ reversing the source's local proof order. See
 
 Source: arXiv:1703.09188, lines 405--410. -/
 theorem IsMPU.trace_prod_mixedResidualFactor_doubleLayerTensor_eq_zero_of_pos
-    [NeZero d] {U : MPOTensor d D} (hU : IsMPU U) {N : ℕ} (hN : 0 < N)
+    [Fintype α] [DecidableEq α] [Nonempty α] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
+    {N : ℕ} (hN : 0 < N)
     (isResidual : Fin N → Bool)
-    (X : Fin N → Matrix (Fin d) (Fin d) ℂ)
+    (X : Fin N → Matrix α α ℂ)
     (hmixed : ∃ k, isResidual k = true) :
     Matrix.trace
         (List.ofFn (fun k ↦ mixedResidualFactor (doubleLayerTensor U)
@@ -573,15 +613,15 @@ diagonal as one extra closed-chain factor.
 
 Source: arXiv:1703.09188, equation `ESE=0`, lines 405--409. -/
 theorem IsMPU.normalizedDiagonal_mul_prod_residualSlice_mul_normalizedDiagonal_eq_zero
-    [NeZero d] {U : MPOTensor d D} (hU : IsMPU U)
-    {m : ℕ} (hm : 0 < m) (X : Fin m → Matrix (Fin d) (Fin d) ℂ)
+    [Fintype α] [DecidableEq α] [Nonempty α] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
+    {m : ℕ} (hm : 0 < m) (X : Fin m → Matrix α α ℂ)
     (ρ Φ : Fin (D * D) → ℂ)
     (hE : normalizedDiagonal (doubleLayerTensor U) = Matrix.vecMulVec ρ Φ) :
     normalizedDiagonal (doubleLayerTensor U) *
         (List.ofFn (fun k ↦ residualSlice (doubleLayerTensor U) (X k))).prod *
       normalizedDiagonal (doubleLayerTensor U) = 0 := by
   let isResidual : Fin (m + 1) → Bool := Fin.cases false (fun _ ↦ true)
-  let X' : Fin (m + 1) → Matrix (Fin d) (Fin d) ℂ := Fin.cases 0 X
+  let X' : Fin (m + 1) → Matrix α α ℂ := Fin.cases 0 X
   have hmixed : ∃ k, isResidual k = true := by
     let k : Fin m := ⟨0, hm⟩
     exact ⟨k.succ, rfl⟩
@@ -595,33 +635,28 @@ theorem IsMPU.normalizedDiagonal_mul_prod_residualSlice_mul_normalizedDiagonal_e
   exact Matrix.rankOne_sandwich_eq_zero_of_trace _ _ ρ Φ hE htrace
 
 /-- If a normalized transfer power is rank one, every nonempty residual word
-of the corresponding blocked double layer is annihilated by its normalized
-diagonal. This theorem performs the physical blocking, explicit product-index
-reindexing, mixed-trace extraction, trace rotation, and rank-one sandwich.
+of the corresponding operator-blocked double layer is annihilated by its normalized
+diagonal.
 
 Source: arXiv:1703.09188, equation `ESE=0`, lines 405--409. -/
-theorem IsMPU.blocked_normalizedDiagonal_sandwich_residual_prod_eq_zero
-    [NeZero d] {U : MPOTensor d D} (hU : IsMPU U)
+theorem IsMPU.blockOp_normalizedDiagonal_sandwich_residual_prod_eq_zero
+    [Fintype α] [DecidableEq α] [Nonempty α] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     (J : ℕ) (hJ : 0 < J) (ρ Φ : Fin D × Fin D → ℂ)
-    (hpower : transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ J =
+    (hpower : transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J =
       Matrix.vecMulVec ρ Φ)
     {m : ℕ} (hm : 0 < m)
-    (X : Fin m → Matrix (Fin (Kraus.blockPhysDim d J))
-      (Fin (Kraus.blockPhysDim d J)) ℂ) :
-    let V := MPOTensor.blockTensor U J
+    (X : Fin m → Matrix (Fin J → α) (Fin J → α) ℂ) :
+    let V := U.blockOp J
     normalizedDiagonal (doubleLayerTensor V) *
         (List.ofFn (fun k ↦ residualSlice (doubleLayerTensor V) (X k))).prod *
       normalizedDiagonal (doubleLayerTensor V) = 0 := by
-  let : NeZero (Kraus.blockPhysDim d J) := ⟨by
-    rw [Kraus.blockPhysDim_eq_pow]
-    exact pow_ne_zero J (NeZero.ne d)⟩
-  let V := MPOTensor.blockTensor U J
-  have hV : IsMPU V := hU.blockTensor J hJ
+  let V := U.blockOp J
+  have hV : IsMPU V := hU.blockOp J hJ
   let ρ' : Fin (D * D) → ℂ := fun i ↦ ρ (finProdFinEquiv.symm i)
   let Φ' : Fin (D * D) → ℂ := fun i ↦ Φ (finProdFinEquiv.symm i)
   have hE : normalizedDiagonal (doubleLayerTensor V) = Matrix.vecMulVec ρ' Φ' := by
-    change normalizedDiagonal (doubleLayerTensor (MPOTensor.blockTensor U J)) = _
-    rw [normalizedDiagonal_doubleLayerTensor_blockTensor, hpower]
+    change normalizedDiagonal (doubleLayerTensor (U.blockOp J)) = _
+    rw [normalizedDiagonal_doubleLayerTensor_blockOp, hpower]
     rfl
   exact hV.normalizedDiagonal_mul_prod_residualSlice_mul_normalizedDiagonal_eq_zero
     hm X ρ' Φ' hE

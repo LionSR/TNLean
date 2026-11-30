@@ -73,7 +73,7 @@ open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {d b R : ℕ} [NeZero d] {D : Fin b → ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {b R : ℕ} {D : Fin b → ℕ}
 /-- The eventual original joint kernel of a finite weighted periodic family
 gives one positive literal commutator gap for all pure zero-energy states and
 all centered original local observables. The common blocking length and the
@@ -82,40 +82,37 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2, lines 933--947,
 and Section 6, lines 2649--2675; DCCSP17, arXiv:1708.00029,
 Lemma lem:blocking-arbitrary, lines 434--451. -/
 theorem exists_pos_quasiLocalCommutator_limit_gap_of_periodic_family
-    (μ : Fin b → ℂ) (A : ∀ j, MPSTensor d (D j)) (hμ : ∀ j, μ j ≠ 0)
+    (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (D j))) (hμ : ∀ j, μ j ≠ 0)
     (m : Fin b → ℕ) (hPeriodic : ∀ j, IsPeriodic (m j) (A j))
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (hR : 0 < R) (hh : h.PosSemidef)
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hR : 0 < R) (hh : h.PosSemidef)
     (hker : ∀ᶠ N : ℕ in atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
         ((groundSpace (toTensorFromBlocks μ A) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) :
     ∃ γ : ℝ, 0 < γ ∧
-      ∀ φ : QuasiLocalAlgebra d →L[ℂ] ℂ,
-        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState d φ →
-        ∀ (a : ℤ) {k : ℕ} (X : Matrix (Cfg d k) (Cfg d k) ℂ),
-          0 < k → φ (quasiLocalIntervalObservable d a k X) = 0 →
+      ∀ φ : QuasiLocalAlgebra α →L[ℂ] ℂ,
+        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState α φ →
+        ∀ (a : ℤ) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ),
+          0 < k → φ (quasiLocalIntervalObservable α a k X) = 0 →
           ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
             Tendsto ℓ f atTop → Tendsto r f atTop →
           ∃ e : ℂ, Tendsto (fun n => φ
-            (star (quasiLocalIntervalObservable d a k X) *
-              (quasiLocalIntervalObservable d (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+            (star (quasiLocalIntervalObservable α a k X) *
+              (quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
                   ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
-                quasiLocalIntervalObservable d a k X -
-                quasiLocalIntervalObservable d a k X *
-                  quasiLocalIntervalObservable d (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+                quasiLocalIntervalObservable α a k X -
+                quasiLocalIntervalObservable α a k X *
+                  quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
                     ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-            (γ : ℂ) * φ (star (quasiLocalIntervalObservable d a k X) *
-              quasiLocalIntervalObservable d a k X) ≤ e := by
+            (γ : ℂ) * φ (star (quasiLocalIntervalObservable α a k X) *
+              quasiLocalIntervalObservable α a k X) ≤ e := by
   obtain ⟨L, hL, g, E, hE, B, ρ, hP, hρ, hDistinct, hJoint⟩ :=
     exists_primitive_blockFamilyPresentation_of_isPeriodic μ A hμ m hPeriodic
   let : NeZero L := ⟨Nat.ne_of_gt hL⟩
   let : ∀ j, NeZero (E j) := fun j => ⟨Nat.ne_of_gt (hE j)⟩
-  obtain ⟨hP', hDistinct', hJoint'⟩ := blockFamilyPresentation_reindexPhysical
-    (Kraus.decodeBlockEquiv d L) (toTensorFromBlocks μ A) B ρ hP hDistinct hJoint
   exact exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family
-    (toTensorFromBlocks μ A) (fun _ => 1)
-    (fun j => Kraus.reindexPhysical (Kraus.decodeBlockEquiv d L) (B j))
-    (fun _ => one_ne_zero) ρ hP' hρ hDistinct'.forall_ne_transport hJoint' h hR hh hker
+    (toTensorFromBlocks μ A) (fun _ => 1) B
+    (fun _ => one_ne_zero) ρ hP hρ hDistinct.forall_ne_transport hJoint h hR hh hker
 end MPSTensor
 
 end
@@ -127,7 +124,7 @@ open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {d D m R : ℕ} [NeZero d]
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D m R : ℕ}
 /-- One positive constant bounds the literal infinite-volume commutator energy
 in every pure zero-energy state of the original periodic tensor presentation.
 The primitive sectors, faithful densities, and grouped interaction are derived
@@ -136,37 +133,35 @@ both margins diverge.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2,
 lines 933--947, and Section 6, lines 2649--2675. -/
 theorem IsPeriodic.exists_pos_quasiLocalCommutator_limit_gap_of_eventual_kernel
-    {A : MPSTensor d D} (hA : IsPeriodic m A)
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (hR : 0 < R) (hh : h.PosSemidef)
+    {A : MPTensor α (Fin D)} (hA : IsPeriodic m A)
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hR : 0 < R) (hh : h.PosSemidef)
     (hker : ∀ᶠ N : ℕ in atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
         ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
     ∃ γ : ℝ, 0 < γ ∧
-      ∀ φ : QuasiLocalAlgebra d →L[ℂ] ℂ,
-        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState d φ →
-        ∀ (a : ℤ) {k : ℕ} (X : Matrix (Cfg d k) (Cfg d k) ℂ),
-          0 < k → φ (quasiLocalIntervalObservable d a k X) = 0 →
+      ∀ φ : QuasiLocalAlgebra α →L[ℂ] ℂ,
+        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState α φ →
+        ∀ (a : ℤ) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ),
+          0 < k → φ (quasiLocalIntervalObservable α a k X) = 0 →
           ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
             Tendsto ℓ f atTop → Tendsto r f atTop →
           ∃ e : ℂ, Tendsto (fun n => φ
-            (star (quasiLocalIntervalObservable d a k X) *
-              (quasiLocalIntervalObservable d (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+            (star (quasiLocalIntervalObservable α a k X) *
+              (quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
                   ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
-                quasiLocalIntervalObservable d a k X -
-                quasiLocalIntervalObservable d a k X *
-                  quasiLocalIntervalObservable d (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+                quasiLocalIntervalObservable α a k X -
+                quasiLocalIntervalObservable α a k X *
+                  quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
                     ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-            (γ : ℂ) * φ (star (quasiLocalIntervalObservable d a k X) *
-              quasiLocalIntervalObservable d a k X) ≤ e := by
+            (γ : ℂ) * φ (star (quasiLocalIntervalObservable α a k X) *
+              quasiLocalIntervalObservable α a k X) ≤ e := by
   let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
   obtain ⟨g, _hg, dim, hdim, B, ρ, hP, hρ, hDistinct, hJoint⟩ :=
     hA.exists_inequivalent_primitive_groundStatePresentation
   let : ∀ j, NeZero (dim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
-  obtain ⟨hP', hDistinct', hJoint'⟩ := blockFamilyPresentation_reindexPhysical
-    (Kraus.decodeBlockEquiv d m) A B ρ hP hDistinct hJoint
   exact exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family
-    A (fun _ => 1) (fun j => Kraus.reindexPhysical (Kraus.decodeBlockEquiv d m) (B j))
-      (fun _ => one_ne_zero) ρ hP' hρ hDistinct'.forall_ne_transport hJoint' h hR hh hker
+    A (fun _ => 1) B (fun _ => one_ne_zero) ρ hP hρ hDistinct.forall_ne_transport hJoint h hR hh
+    hker
 end MPSTensor
 
 end

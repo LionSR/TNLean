@@ -318,7 +318,7 @@ theorem resize_hasSourceBoundedChange_of_le {ε₀ : ℝ} (hε : 0 < ε₀) (hε
             min_eq_right (by linarith [not_lt.1 hnt])]
       · simp only [resizeRadius, mem_insert_iff, hz₀, false_or]
     rw [heq]
-    exact hasSourceBoundedChange_refl _ _ _ _ _ _ hε0
+    exact QuantumCircuit.Party.hasSourceBoundedChange_refl _ _ _ _ _ _ _ hε0
   obtain ⟨hz₀V, hnt⟩ := hmain
   have hℓ : 0 < Real.log L := Real.log_pos (by exact_mod_cast hL)
   have hk : (J.1 : ℕ) < k := by

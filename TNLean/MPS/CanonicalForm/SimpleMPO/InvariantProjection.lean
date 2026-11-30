@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.Operator.Periodic.FirstSite
 import TNLean.MPS.Operator.PairAlphabet
 import QICLean.Kraus.BlockingTransfer
-import TNLean.MPS.CanonicalForm.SimpleMPO.HorizontalCFMPVRepresentation
+import TNLean.MPS.CanonicalForm.BlockSeparation.PostBlockedRepresentativeSpan
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
@@ -56,15 +56,15 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] {D : ℕ}
 
 /-- The letters of $P\widetilde M$ are the letters of $\widetilde M$
 multiplied by `P` on the left.  This identifies the one-site action
 `ketLeftMul` with left multiplication on the vertically viewed tensor of
 arXiv:1606.00608, line 943. -/
-theorem verticalTensor_ketLeftMul (M : MPOTensor d D)
-    (P : Matrix (Fin d) (Fin d) ℂ) (v : Fin D × Fin D) :
-    verticalTensor (M.ketLeftMul P) v = P * verticalTensor M v := by
+theorem verticalTensor_ketLeftMul (M : MPTensor (α × α) (Fin D))
+    (P : Matrix α α ℂ) (v : Fin D × Fin D) :
+    verticalTensor (ketLeftMul M P) v = P * verticalTensor M v := by
   ext i j
   simp [verticalTensor, ketLeftMul, Matrix.mul_apply, Matrix.sum_apply]
 
@@ -72,9 +72,9 @@ theorem verticalTensor_ketLeftMul (M : MPOTensor d D)
 multiplied by `P` on the right.  This identifies the one-site action
 `braRightMul` with right multiplication on the vertically viewed tensor of
 arXiv:1606.00608, line 943. -/
-theorem verticalTensor_braRightMul (M : MPOTensor d D)
-    (P : Matrix (Fin d) (Fin d) ℂ) (v : Fin D × Fin D) :
-    verticalTensor (M.braRightMul P) v = verticalTensor M v * P := by
+theorem verticalTensor_braRightMul (M : MPTensor (α × α) (Fin D))
+    (P : Matrix α α ℂ) (v : Fin D × Fin D) :
+    verticalTensor (braRightMul M P) v = verticalTensor M v * P := by
   ext i j
   simp [verticalTensor, braRightMul, Matrix.mul_apply, Matrix.sum_apply,
     mul_comm]
@@ -83,12 +83,12 @@ theorem verticalTensor_braRightMul (M : MPOTensor d D)
 viewed MPO tensor.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1873--1887. -/
-theorem insertedTensor_ketLeftAction
-    (M : MPOTensor d D) (Q : Matrix (Fin d) (Fin d) ℂ) :
-    MPSTensor.insertedTensor (MPSTensor.ketLeftAction Q) M = M.ketLeftMul Q := by
+theorem insertedTensor_ketLeftAction [DecidableEq α]
+    (M : MPTensor (α × α) (Fin D)) (Q : Matrix α α ℂ) :
+    MPSTensor.insertedTensor (MPSTensor.ketLeftAction Q) M = ketLeftMul M Q := by
   funext ⟨a, b⟩
-  change (∑ q : Fin d × Fin d, MPSTensor.ketLeftAction Q (a, b) q • M q) =
-    ∑ k : Fin d, Q a k • M (k, b)
+  change (∑ q : α × α, MPSTensor.ketLeftAction Q (a, b) q • M q) =
+    ∑ k : α, Q a k • M (k, b)
   rw [Fintype.sum_prod_type]
   simp only [MPSTensor.ketLeftAction, ite_smul, zero_smul]
   refine Finset.sum_congr rfl fun k _ => ?_
@@ -102,12 +102,12 @@ vertically viewed MPO tensor.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1873--1887. -/
 theorem insertedTensor_ketLeftBraRightAction
-    (M : MPOTensor d D) (Q : Matrix (Fin d) (Fin d) ℂ) :
+    (M : MPTensor (α × α) (Fin D)) (Q : Matrix α α ℂ) :
     MPSTensor.insertedTensor (MPSTensor.ketLeftBraRightAction Q) M =
-      (M.ketLeftMul Q).braRightMul Q := by
+      braRightMul (ketLeftMul M Q) Q := by
   funext ⟨a, b⟩
-  change (∑ q : Fin d × Fin d, MPSTensor.ketLeftBraRightAction Q (a, b) q • M q) =
-    ∑ j : Fin d, Q j b • (∑ k : Fin d, Q a k • M (k, j))
+  change (∑ q : α × α, MPSTensor.ketLeftBraRightAction Q (a, b) q • M q) =
+    ∑ j : α, Q j b • (∑ k : α, Q a k • M (k, j))
   rw [Fintype.sum_prod_type]
   simp only [MPSTensor.ketLeftBraRightAction]
   simp_rw [Finset.smul_sum, smul_smul]
@@ -116,6 +116,8 @@ theorem insertedTensor_ketLeftBraRightAction
   congr 1
   ring
 
+variable [DecidableEq α]
+
 /-- If the vertically viewed tensor satisfies $P\widetilde M=P\widetilde M P$,
 then for every tail length $N$ the density operator satisfies
 $P_1H^{(N+1)}=P_1H^{(N+1)}P_1$, with $P_1$ acting on the first spin.
@@ -123,8 +125,8 @@ $P_1H^{(N+1)}=P_1H^{(N+1)}P_1$, with $P_1$ acting on the first spin.
 This is the first equality of the displayed chain eq1:proof.IV.12 in the proof
 of Proposition 4.13 of arXiv:1606.00608, lines 1874--1887. -/
 theorem firstSiteMatrix_mul_mpo_of_ketLeftMul_invariant
-    (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ)
-    (hPM : M.ketLeftMul P = (M.ketLeftMul P).braRightMul P) (N : ℕ) :
+    (M : MPTensor (α × α) (Fin D)) (P : Matrix α α ℂ)
+    (hPM : ketLeftMul M P = braRightMul (ketLeftMul M P) P) (N : ℕ) :
     firstSiteMatrix P N * mpo M (N + 1) =
       firstSiteMatrix P N * mpo M (N + 1) * firstSiteMatrix P N := by
   refine Matrix.ext fun σ τ => ?_
@@ -138,19 +140,19 @@ theorem firstSiteMatrix_mul_mpo_of_ketLeftMul_invariant
   simp only [firstSiteMatrix_mul_apply]
   simp only [Fin.cons_zero, Function.comp_def, Fin.cons_succ, mpo_cons_cons]
   calc
-    ∑ i : Fin d, P a i *
+    ∑ i : α, P a i *
         Matrix.trace (M (i, b) * evalWord M (List.ofFn σ') (List.ofFn τ'))
-        = Matrix.trace ((∑ i : Fin d, P a i • M (i, b)) *
+        = Matrix.trace ((∑ i : α, P a i • M (i, b)) *
             evalWord M (List.ofFn σ') (List.ofFn τ')) :=
           sum_mul_trace_eq_trace_sum_smul _ _ _
-    _ = Matrix.trace ((∑ j : Fin d, P j b • ∑ i : Fin d, P a i • M (i, j)) *
+    _ = Matrix.trace ((∑ j : α, P j b • ∑ i : α, P a i • M (i, j)) *
             evalWord M (List.ofFn σ') (List.ofFn τ')) := by rw [hPM']
-    _ = ∑ j : Fin d, P j b *
-          Matrix.trace ((∑ i : Fin d, P a i • M (i, j)) *
+    _ = ∑ j : α, P j b *
+          Matrix.trace ((∑ i : α, P a i • M (i, j)) *
             evalWord M (List.ofFn σ') (List.ofFn τ')) :=
           (sum_mul_trace_eq_trace_sum_smul _ _ _).symm
-    _ = ∑ j : Fin d,
-          (∑ i : Fin d, P a i *
+    _ = ∑ j : α,
+          (∑ i : α, P a i *
             Matrix.trace (M (i, j) * evalWord M (List.ofFn σ') (List.ofFn τ'))) *
             P j b := by
           refine Finset.sum_congr rfl fun j _ => ?_
@@ -165,9 +167,9 @@ This is eq1:proof.IV.12 in the proof of Proposition 4.13 of
 arXiv:1606.00608, lines 1874--1887.  The paper takes $P$ to be an orthogonal
 projector; this implication uses only Hermiticity of $P$. -/
 theorem firstSiteMatrix_mul_mpo_comm
-    (M : MPOTensor d D) (hMpdo : IsMPDO M)
-    {P : Matrix (Fin d) (Fin d) ℂ} (hP : P.IsHermitian)
-    (hPM : M.ketLeftMul P = (M.ketLeftMul P).braRightMul P) (N : ℕ) :
+    (M : MPTensor (α × α) (Fin D)) (hMpdo : IsMPDO M)
+    {P : Matrix α α ℂ} (hP : P.IsHermitian)
+    (hPM : ketLeftMul M P = braRightMul (ketLeftMul M P) P) (N : ℕ) :
     firstSiteMatrix P N * mpo M (N + 1) = mpo M (N + 1) * firstSiteMatrix P N := by
   have hInv := firstSiteMatrix_mul_mpo_of_ketLeftMul_invariant M P hPM N
   have hcorner := mpo_opposite_corner_eq_zero M hMpdo (N + 1) (by omega)
@@ -185,16 +187,16 @@ first-site actions of `M P` and `P M P` at every positive chain length.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1873--1887. -/
 theorem firstSiteActionAgree_braRight_ketLeftBraRight_of_invariant
-    (M : MPOTensor d D) (hMpdo : IsMPDO M)
-    {P : Matrix (Fin d) (Fin d) ℂ} (hP : P.IsHermitian)
-    (hPM : M.ketLeftMul P = (M.ketLeftMul P).braRightMul P) :
+    (M : MPTensor (α × α) (Fin D)) (hMpdo : IsMPDO M)
+    {P : Matrix α α ℂ} (hP : P.IsHermitian)
+    (hPM : ketLeftMul M P = braRightMul (ketLeftMul M P) P) :
     MPSTensor.FirstSiteActionAgree M
       (MPSTensor.braRightAction P) (MPSTensor.ketLeftBraRightAction P) := by
-  have hInv : ∀ (N : ℕ) (ρ : Fin (N + 1) → Fin d × Fin d),
-      (∑ i : Fin d, P (ρ 0).1 i *
+  have hInv : ∀ (N : ℕ) (ρ : Fin (N + 1) → α × α),
+      (∑ i : α, P (ρ 0).1 i *
         mpo M (N + 1) (Fin.cons i (fun n => (ρ (Fin.succ n)).1))
           (Fin.cons (ρ 0).2 (fun n => (ρ (Fin.succ n)).2)) =
-      ∑ i : Fin d, ∑ j : Fin d, P (ρ 0).1 i *
+      ∑ i : α, ∑ j : α, P (ρ 0).1 i *
         mpo M (N + 1) (Fin.cons i (fun n => (ρ (Fin.succ n)).1))
           (Fin.cons j (fun n => (ρ (Fin.succ n)).2)) * P j (ρ 0).2) := by
     intro N ρ
@@ -208,11 +210,11 @@ theorem firstSiteActionAgree_braRight_ketLeftBraRight_of_invariant
     rw [h2]
     simp only [Finset.sum_mul]
     exact Finset.sum_comm
-  have hComm : ∀ (N : ℕ) (ρ : Fin (N + 1) → Fin d × Fin d),
-      (∑ i : Fin d, P (ρ 0).1 i *
+  have hComm : ∀ (N : ℕ) (ρ : Fin (N + 1) → α × α),
+      (∑ i : α, P (ρ 0).1 i *
         mpo M (N + 1) (Fin.cons i (fun n => (ρ (Fin.succ n)).1))
           (Fin.cons (ρ 0).2 (fun n => (ρ (Fin.succ n)).2)) =
-      ∑ j : Fin d,
+      ∑ j : α,
         mpo M (N + 1)
           (Fin.cons (ρ 0).1 (fun n => (ρ (Fin.succ n)).1))
           (Fin.cons j (fun n => (ρ (Fin.succ n)).2)) * P j (ρ 0).2) := by
@@ -243,12 +245,12 @@ contradiction is pointwise and only needs the length produced here; see
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1888--1893. -/
 theorem exists_not_commute_of_displaced_of_insertedTensor_eq
-    (M : MPOTensor d D)
-    (hInsert : ∀ {Y Z : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ},
+    (M : MPTensor (α × α) (Fin D))
+    (hInsert : ∀ {Y Z : Matrix (α × α) (α × α) ℂ},
       MPSTensor.FirstSiteActionAgree M Y Z →
         MPSTensor.insertedTensor Y M = MPSTensor.insertedTensor Z M)
-    {Q : Matrix (Fin d) (Fin d) ℂ} (hQidem : IsIdempotentElem Q)
-    (hdisp : M.ketLeftMul Q ≠ (M.ketLeftMul Q).braRightMul Q) :
+    {Q : Matrix α α ℂ} (hQidem : IsIdempotentElem Q)
+    (hdisp : ketLeftMul M Q ≠ braRightMul (ketLeftMul M Q) Q) :
     ∃ N : ℕ, ¬ Commute (firstSiteMatrix Q N) (mpo M (N + 1)) := by
   classical
   by_contra hnone
@@ -301,12 +303,12 @@ bond-space gauge in equation `eq:II_ABasicTensors`.
 Source: arXiv:1606.00608, Proposition 4.13, lines 1873--1887, and Appendix
 C.3, Lemma L, lines 1835--1858. -/
 theorem basis_braRight_eq_ketLeftBraRight_of_invariant
-    (M : MPOTensor d D) (hMpdo : IsMPDO M)
-    (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
+    (M : MPTensor (α × α) (Fin D)) (hMpdo : IsMPDO M)
+    (S : MPSTensor.SectorDecomposition (α × α))
     (hCF : MPSTensor.IsLeftCanonicalBNTPresentation S)
     (hM : MPTensor.SameMPV₂Pos M S.toTensor)
-    {P : Matrix (Fin d) (Fin d) ℂ} (hP : P.IsHermitian)
-    (hPM : M.ketLeftMul P = (M.ketLeftMul P).braRightMul P) :
+    {P : Matrix α α ℂ} (hP : P.IsHermitian)
+    (hPM : ketLeftMul M P = braRightMul (ketLeftMul M P) P) :
     ∀ k, MPSTensor.insertedTensor (MPSTensor.braRightAction P) (S.basis k) =
       MPSTensor.insertedTensor (MPSTensor.ketLeftBraRightAction P) (S.basis k) := by
   exact hCF.insertedTensor_basis_eq_of_sameMPV₂Pos_firstSiteActionAgree M hM
@@ -316,7 +318,7 @@ theorem basis_braRight_eq_ketLeftBraRight_of_invariant
 single-letter injective tensor.**
 
 If `M` is (single-letter) injective on the pair alphabet —
-its `d * d` many matrices `M (i, j)` already span the full `D × D` matrix
+its `|α|²` many matrices `M (i, j)` already span the full `D × D` matrix
 algebra — then commutation of the first-site action of an idempotent `Q`
 with the two-site density operator `mpo M 2` alone forces the letter-level
 invariance `M.ketLeftMul Q = (M.ketLeftMul Q).braRightMul Q`.  Hermiticity of
@@ -329,14 +331,13 @@ This is a single-instantiation converse of the invariant-projection step
 commutation `Q_1 H = H Q_1` to the one-sided reduction `Q_1 H = Q_1 H Q_1`
 (the reverse of `firstSiteMatrix_mul_mpo_of_ketLeftMul_invariant`'s
 conclusion); unfolding *that* identity against every trailing letter `M c c'`
-gives `d * d` many trace identities pairing `(M.ketLeftMul Q) a b` against
+gives `|α|²` many trace identities pairing `(M.ketLeftMul Q) a b` against
 `((M.ketLeftMul Q).braRightMul Q) a b`, for every physical index pair `a, b`,
 over every letter of `M`. Injectivity's spanning property and
 nondegeneracy of the trace pairing (`MPSTensor.traceMulRightPi_ker_eq_bot`)
 then force the two matrices to agree.
 
-Unlike the representative-grouped Lemma L in
-`HorizontalCFMPVRepresentation.lean` (which uses an MPV-level BNT
+Unlike the representative-grouped Lemma L below (which uses an MPV-level BNT
 representation and the commutation family at *every* length, but does not
 transport its conclusion back to `M`'s own letters), this theorem needs only
 the commutation hypothesis at chain length `2`, applies to `M`'s own tensor
@@ -346,10 +347,10 @@ literal-gauge transport for the general case is supplied in
 the single trailing letter is the identity matrix, giving only a
 trace-level identity, not enough to separate the opposite-corner difference. -/
 theorem ketLeftMul_eq_braRightMul_of_commute_of_isInjective
-    (M : MPOTensor d D) (hInj : Kraus.IsInjective M)
-    {Q : Matrix (Fin d) (Fin d) ℂ} (hQidem : IsIdempotentElem Q)
+    (M : MPTensor (α × α) (Fin D)) (hInj : Kraus.IsInjective M)
+    {Q : Matrix α α ℂ} (hQidem : IsIdempotentElem Q)
     (hComm : Commute (firstSiteMatrix Q 1) (mpo M 2)) :
-    M.ketLeftMul Q = (M.ketLeftMul Q).braRightMul Q := by
+    ketLeftMul M Q = braRightMul (ketLeftMul M Q) Q := by
   classical
   have hQ1idem : firstSiteMatrix Q 1 * firstSiteMatrix Q 1 = firstSiteMatrix Q 1 := by
     rw [firstSiteMatrix_mul_firstSiteMatrix, hQidem]
@@ -361,7 +362,7 @@ theorem ketLeftMul_eq_braRightMul_of_commute_of_isInjective
       _ = firstSiteMatrix Q 1 * (mpo M 2 * firstSiteMatrix Q 1) := by rw [hComm.eq]
       _ = firstSiteMatrix Q 1 * mpo M 2 * firstSiteMatrix Q 1 := by rw [Matrix.mul_assoc]
   funext ⟨a, b⟩
-  change (M.ketLeftMul Q) (a, b) = ((M.ketLeftMul Q).braRightMul Q) (a, b)
+  change (ketLeftMul M Q) (a, b) = (braRightMul (ketLeftMul M Q) Q) (a, b)
   apply sub_eq_zero.mp
   apply Kraus.IsInjective.eq_zero_of_forall_trace_mul_eq_zero hInj
   rintro ⟨c, c'⟩
@@ -373,18 +374,18 @@ theorem ketLeftMul_eq_braRightMul_of_commute_of_isInjective
   simp only [mpo_cons_cons, List.ofFn_succ, List.ofFn_zero, evalWord_cons,
     evalWord_nil, mul_one] at h2
   rw [Matrix.sub_mul, Matrix.trace_sub, sub_eq_zero]
-  calc Matrix.trace ((M.ketLeftMul Q) (a, b) * M (c, c'))
-      = ∑ i : Fin d, Q a i * Matrix.trace (M (i, b) * M (c, c')) :=
+  calc Matrix.trace ((ketLeftMul M Q) (a, b) * M (c, c'))
+      = ∑ i : α, Q a i * Matrix.trace (M (i, b) * M (c, c')) :=
         (sum_mul_trace_eq_trace_sum_smul (fun i => Q a i) (fun i => M (i, b)) (M (c, c'))).symm
-    _ = ∑ j : Fin d, (∑ i : Fin d, Q a i * Matrix.trace (M (i, j) * M (c, c'))) * Q j b := h2
-    _ = ∑ j : Fin d, Q j b * ∑ i : Fin d, Q a i * Matrix.trace (M (i, j) * M (c, c')) :=
+    _ = ∑ j : α, (∑ i : α, Q a i * Matrix.trace (M (i, j) * M (c, c'))) * Q j b := h2
+    _ = ∑ j : α, Q j b * ∑ i : α, Q a i * Matrix.trace (M (i, j) * M (c, c')) :=
         Finset.sum_congr rfl fun j _ => mul_comm _ _
-    _ = ∑ j : Fin d, Q j b * Matrix.trace ((M.ketLeftMul Q) (a, j) * M (c, c')) := by
+    _ = ∑ j : α, Q j b * Matrix.trace ((ketLeftMul M Q) (a, j) * M (c, c')) := by
         refine Finset.sum_congr rfl fun j _ => ?_
         congr 1
         exact sum_mul_trace_eq_trace_sum_smul (fun i => Q a i) (fun i => M (i, j)) (M (c, c'))
-    _ = Matrix.trace (((M.ketLeftMul Q).braRightMul Q) (a, b) * M (c, c')) :=
-        sum_mul_trace_eq_trace_sum_smul (fun j => Q j b) (fun j => (M.ketLeftMul Q) (a,
+    _ = Matrix.trace ((braRightMul (ketLeftMul M Q) Q) (a, b) * M (c, c')) :=
+        sum_mul_trace_eq_trace_sum_smul (fun j => Q j b) (fun j => (ketLeftMul M Q) (a,
             j)) (M (c, c'))
 
 /-- For an MPDO, any matrix commuting with a nonzero power of the $N$-site
@@ -397,10 +398,72 @@ period or establish its commutation with $[H^{(N)}]^p$.  Those ingredients are
 combined in `TNLean/MPS/MPDO/CyclicProjector.lean` under BNT-refined
 horizontal form and in `TNLean/MPS/MPDO/CPSVPeriodicExclusion.lean` under
 literal CPSV canonical form. -/
-theorem mpo_commute_of_commute_pow (M : MPOTensor d D) (hM : IsMPDO M) (N : ℕ)
+theorem mpo_commute_of_commute_pow (M : MPTensor (α × α) (Fin D)) (hM : IsMPDO M) (N : ℕ)
     (hN : 0 < N) {p : ℕ} (hp : p ≠ 0)
-    {Q : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ}
+    {Q : Matrix (Fin N → α) (Fin N → α) ℂ}
     (hQ : Commute Q (mpo M N ^ p)) : Commute Q (mpo M N) :=
   Matrix.PosSemidef.commute_of_commute_pow (hM N hN) hp hQ
 
+/-- The three first-site contractions in Proposition 4.13 agree on every
+basis-of-normal-tensors representative.
+
+Let \(Y_L,Y_C,Y_R\) denote the pair-alphabet matrices representing
+\(PH^{(N)}\), \(PH^{(N)}P\), and \(H^{(N)}P\), respectively. If the first
+contraction agrees with each of the other two at every length, then
+\(Y_RA_j=Y_CA_j\) for every minimal representative \(A_j\) in the BNT MPV
+representation.
+
+Source: arXiv:1606.00608, Proposition 4.13, lines 1873--1887, using the
+representative-grouped Lemma L at Appendix C.3, lines 1835--1858. -/
+theorem basis_opposite_insert_eq_of_rotated_mpo_entries
+    (M : MPTensor (α × α) (Fin D)) (S : MPSTensor.SectorDecomposition (α × α))
+    (hCF : MPSTensor.IsLeftCanonicalBNTPresentation S)
+    (hM : MPTensor.SameMPV₂Pos M S.toTensor)
+    (P : Matrix α α ℂ)
+    (hInv : ∀ (N : ℕ) (ρ : Fin (N + 1) → α × α),
+      (∑ i : α, P (ρ 0).1 i *
+        mpo M (N + 1) (Fin.cons i (fun n ↦ (ρ (Fin.succ n)).1))
+          (Fin.cons (ρ 0).2 (fun n ↦ (ρ (Fin.succ n)).2)) =
+      ∑ i : α, ∑ j : α, P (ρ 0).1 i *
+        mpo M (N + 1) (Fin.cons i (fun n ↦ (ρ (Fin.succ n)).1))
+          (Fin.cons j (fun n ↦ (ρ (Fin.succ n)).2)) * P j (ρ 0).2))
+    (hComm : ∀ (N : ℕ) (ρ : Fin (N + 1) → α × α),
+      (∑ i : α, P (ρ 0).1 i *
+        mpo M (N + 1) (Fin.cons i (fun n ↦ (ρ (Fin.succ n)).1))
+          (Fin.cons (ρ 0).2 (fun n ↦ (ρ (Fin.succ n)).2)) =
+      ∑ j : α,
+        mpo M (N + 1)
+          (Fin.cons (ρ 0).1 (fun n ↦ (ρ (Fin.succ n)).1))
+          (Fin.cons j (fun n ↦ (ρ (Fin.succ n)).2)) * P j (ρ 0).2)) :
+    ∀ k, MPSTensor.insertedTensor (MPSTensor.braRightAction P) (S.basis k) =
+      MPSTensor.insertedTensor (MPSTensor.ketLeftBraRightAction P) (S.basis k) := by
+  exact fun j ↦
+    (hCF.insertedTensor_basis_eq_of_firstSiteActionAgree
+      (MPSTensor.FirstSiteActionAgree.of_sameMPVPos hM
+        (MPSTensor.firstSiteActionAgree_ketLeft_braRight M P hComm)) j).symm.trans
+      (hCF.insertedTensor_basis_eq_of_firstSiteActionAgree
+        (MPSTensor.FirstSiteActionAgree.of_sameMPVPos hM
+          (MPSTensor.firstSiteActionAgree_ketLeft_ketLeftBraRight M P hInv)) j)
+
 end MPOTensor
+
+namespace MPSTensor.IsLeftCanonicalBNTPresentation
+
+/-- If two first-site identities have the same left action, then the other two
+insertions agree on every basis-of-normal-tensors representative.
+
+The copies over a representative contribute the grouped coefficient
+\(\sum_q\mu_{j,q}^N\). The representative-grouped Lemma L applies separately
+to both identities and gives the conclusion without separating repeated
+copies. Source: arXiv:1606.00608, Appendix C.3, Lemma L, lines 1835--1858. -/
+theorem insertedTensor_basis_eq_of_two_firstSiteActionAgree
+    {α : Type*} [Fintype α] {P : SectorDecomposition α}
+    (hCF : IsLeftCanonicalBNTPresentation P)
+    {Yleft Ycorner Yright : Matrix α α ℂ}
+    (hInv : FirstSiteActionAgree P.toTensor Yleft Ycorner)
+    (hPos : FirstSiteActionAgree P.toTensor Yleft Yright) :
+    ∀ j, insertedTensor Yright (P.basis j) = insertedTensor Ycorner (P.basis j) := by
+  exact fun j ↦ (hCF.insertedTensor_basis_eq_of_firstSiteActionAgree hPos j).symm.trans
+    (hCF.insertedTensor_basis_eq_of_firstSiteActionAgree hInv j)
+
+end MPSTensor.IsLeftCanonicalBNTPresentation

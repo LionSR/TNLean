@@ -502,12 +502,12 @@ theorem reindex_reducedBlockState_add_eq_suffixSectorContraction
   have hblock :
       F.sectorCoordinateTensor.reducedBlockState (L + R) L (by omega) =
         MPOTensor.blockReducedState (Fintype.card (SectorSiteIndex F)) L R
-          (F.sectorCoordinateTensor.normalizedMPO (L + R)) := by
+          (normalizedMPO F.sectorCoordinateTensor (L + R)) := by
     rw [MPOTensor.reducedBlockState]
     simpa only [blockReindexEquiv] using
       MPOTensor.blockReducedState_submatrix_finCongr
         (show L + R = L + (L + R - L) by omega)
-        (F.sectorCoordinateTensor.normalizedMPO (L + R))
+        (normalizedMPO F.sectorCoordinateTensor (L + R))
   rw [hblock]
   ext s t
   obtain ⟨k, x⟩ := s
@@ -612,7 +612,7 @@ Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
 extra marginal step used before restricting the sector sum. See
 `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
 theorem sectorCoordinateTensor_reducedBlockState_add_three_eq_succ_of_isSourceZCL
-    (F : PhysicalSectorFactorization K) (hZCL : K.IsSourceZCL) (L : ℕ) :
+    (F : PhysicalSectorFactorization K) (hZCL : IsSourceZCL K) (L : ℕ) :
     F.sectorCoordinateTensor.reducedBlockState (L + 3) L (by omega) =
       F.sectorCoordinateTensor.reducedBlockState (L + 1) L (by omega) := by
   rw [F.sectorCoordinateTensor_eq_changePhysicalBasis]

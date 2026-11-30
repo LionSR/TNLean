@@ -33,12 +33,6 @@ open MPTensor
 
 open SpinChain Filter
 open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
-open Kraus (blockPhysDim)
-
-/-- The tensor `A` blocked at length `L`, with its words numbered by `decodeBlockEquiv`, the
-numbering of the blocked quasi-local algebra. -/
-local notation "𝔅[" A ", " L "]" =>
-  Kraus.reindexPhysical (Kraus.decodeBlockEquiv _ L) (Kraus.block A L)
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
@@ -84,22 +78,22 @@ theorem exists_parentGroundStateFace_classification_of_leftCanonical_of_posDef_f
       let _ : NeZero L := ⟨Nat.ne_of_gt hL⟩
       ∃ (g : ℕ), 0 < g ∧ ∃ (bdim : Fin g → ℕ) (hdim : ∀ j, 0 < bdim j),
         let _ : ∀ j, NeZero (bdim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
-        ∃ (B : ∀ j, MPSTensor (blockPhysDim d L) (bdim j))
+        ∃ (B : ∀ j, MPTensor (Fin L → Fin d) (Fin (bdim j)))
           (σ : ∀ j, Matrix (Fin (bdim j)) (Fin (bdim j)) ℂ)
           (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (σ j)),
           (∀ j, (σ j).PosDef) ∧ BlocksNotGaugePhaseEquiv B ∧
-          (∀ N, ((groundSpace (𝔅[A, L]) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
+          (∀ N, ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
               =
             ((groundSpace (toTensorFromBlocks (fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
                 _).symm.toLinearMap)) ∧
-          let ω := fun j => quasiLocalBlockingFunctional d L
+          let ω := fun j => quasiLocalBlockingFunctional (Fin d) L
             (quasiLocalExpectation (B j) (hP j).norm (hP j).fixedPoint_psd
               (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero)
-          (∀ φ : QuasiLocalAlgebra d →L[ℂ] ℂ,
+          (∀ φ : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ,
             φ ∈ parentGroundStateFace h ↔ ∃ w : Fin g → ℝ,
               (∀ j, 0 ≤ w j) ∧ (∑ j, w j = 1) ∧ φ = ∑ j, w j • ω j) ∧
-          (∀ φ : QuasiLocalAlgebra d →L[ℂ] ℂ,
-            (φ ∈ parentGroundStateFace h ∧ IsPureQuasiLocalState d φ) ↔
+          (∀ φ : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ,
+            (φ ∈ parentGroundStateFace h ∧ IsPureQuasiLocalState (Fin d) φ) ↔
               ∃ j, φ = ω j) := by
   let _ : NeZero d := ⟨hA.physDim_ne_zero⟩
   have hOwn := quasiLocalExpectation_mem_parentGroundStateFace_of_eventual_open_kernel
@@ -122,18 +116,13 @@ theorem exists_parentGroundStateFace_classification_of_leftCanonical_of_posDef_f
     simp at hSum
   refine ⟨hOwn, L, hL, g, hg, bdim, hdim, B, σ, hP, hσ, hDistinct, ?_, hFace, hPure⟩
   intro N
-  have hBlocked : ((groundSpace (𝔅[A, L]) N).map (WithLp.linearEquiv 2 ℂ
+  have hWords : ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ
       _).symm.toLinearMap) =
-      ((groundSpace (𝔅[(toTensorFromBlocks (fun _ => 1) C), L]) N).map (WithLp.linearEquiv 2
-          ℂ _).symm.toLinearMap) := by
-    have hWords : ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap) =
-        ((groundSpace (Kraus.block (toTensorFromBlocks (fun _ => 1) C) L) N).map
-          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-      apply Submodule.map_injective_of_injective
-        (blockedConfigLinearIsometryEquiv (α := Fin d) N L).injective
-      rw [map_groundSpace_blockTensor_map, map_groundSpace_blockTensor_map, hGS (N * L)]
-    rw [map_groundSpace_reindexPhysical_equiv, map_groundSpace_reindexPhysical_equiv, hWords]
-  exact hBlocked.trans (hJoint N)
+      ((groundSpace (Kraus.block (toTensorFromBlocks (fun _ => 1) C) L) N).map
+        (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+    apply Submodule.map_injective_of_injective
+      (blockedConfigLinearIsometryEquiv (α := Fin d) N L).injective
+    rw [map_groundSpace_blockTensor_map, map_groundSpace_blockTensor_map, hGS (N * L)]
+  exact hWords.trans (hJoint N)
 
 end MPSTensor

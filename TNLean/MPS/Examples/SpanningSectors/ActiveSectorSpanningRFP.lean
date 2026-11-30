@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.Examples.SpanningSectors.ActiveSectorSpanningAreaLaw
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorPairPreservingObstruction
 import TNLean.MPS.MPDO.RFP.RFPViaTSGlobal
+import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # Renormalization maps for the four-sector classical tensor
@@ -279,8 +280,8 @@ the universal implication from the hypotheses of Theorem 4.9.
 
 Source: arXiv:1606.00608, Definition 4.1, lines 645--659, and the twice-applied
 channel construction for Theorem 4.9 at lines 1810--1825. -/
-theorem blockTwo_tensor_isRFPViaTS : IsRFPViaTS (MPOTensor.blockTwo tensor) :=
-  tensor_isRFPViaTS.blockTwo
+theorem blockTwo_tensor_isRFPViaTS : IsRFPViaTS (tensor.blockOp 2) :=
+  tensor_isRFPViaTS.blockOp
 
 /-- The trace matrix of the directly written four-sector factorization is the
 opposite rectangular product `rightPairing * leftPairing`.  The neighboring
@@ -407,32 +408,11 @@ in <https://sirui-lu.com/QICLean/paper-gaps/cpsv16_zcl_canonical_form_normalizat
 Source comparison: arXiv:1606.00608, Definition 4.1, lines 645--659, and the
 sector-projected construction at Appendix C.2, lines 1810--1825. -/
 theorem blockTwo_tensor_isRFPViaTS_and_pairwise_trace_obstruction :
-    IsRFPViaTS (MPOTensor.blockTwo tensor) ∧
+    IsRFPViaTS (tensor.blockOp 2) ∧
       factorization.neighboringTraceMatrix ≠
         factorization.neighboringTraceMatrix ^ 3 :=
   ⟨blockTwo_tensor_isRFPViaTS,
     factorization_neighboringTraceMatrix_ne_pow_three⟩
-
-private lemma physTraceTransfer_blockTwo {d D : ℕ} (M : MPOTensor d D) :
-    physTraceTransfer (blockTwo M) = physTraceTransfer M * physTraceTransfer M := by
-  rw [physTraceTransfer, physTraceTransfer]
-  ext a b
-  simp only [Matrix.sum_apply, blockTwo_apply, Matrix.mul_apply]
-  rw [← finProdFinEquiv.sum_comp]
-  simp only [Equiv.symm_apply_apply, Fintype.sum_prod_type,
-    Finset.sum_mul, Finset.mul_sum]
-  calc
-    _ = ∑ i : Fin d, ∑ k : Fin D, ∑ j : Fin d,
-        M (i, i) a k * M (j, j) k b := by
-      apply Finset.sum_congr rfl
-      intro i _
-      exact Finset.sum_comm
-    _ = ∑ k : Fin D, ∑ i : Fin d, ∑ j : Fin d,
-        M (i, i) a k * M (j, j) k b := Finset.sum_comm
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro k _
-      exact Finset.sum_comm
 
 private lemma physTraceTransfer_normalizedTensor :
     physTraceTransfer normalizedTensor =
@@ -443,11 +423,11 @@ private lemma physTraceTransfer_normalizedTensor :
   rw [physTraceTransfer_tensor, leftPairing_mul_rightPairing]
 
 private lemma physTraceTransfer_blockTwo_normalizedTensor :
-    physTraceTransfer (blockTwo normalizedTensor) =
+    physTraceTransfer (normalizedTensor.blockOp 2) =
       (16 / 5 : ℂ) • !![1, 0; 0, 0] := by
   have hsqrt_sq : (Real.sqrt 5 : ℂ) ^ 2 = 5 := by
     exact_mod_cast Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)
-  rw [physTraceTransfer_blockTwo, physTraceTransfer_normalizedTensor]
+  rw [physTraceTransfer_blockOp, pow_two, physTraceTransfer_normalizedTensor]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two]
@@ -469,9 +449,9 @@ scale-invariant; the paper's literal zero-correlation-length diagram is not.
 Source: arXiv:1606.00608, the global BNT normalization at line 246,
 Definition 4.1 at lines 645--659, and the trace identity at lines 1333--1340. -/
 theorem blockTwo_normalizedTensor_not_isRFPViaTS :
-    ¬ IsRFPViaTS (blockTwo normalizedTensor) := by
+    ¬ IsRFPViaTS (normalizedTensor.blockOp 2) := by
   intro h
-  have hsq := physTraceTransfer_sq_of_isRFPViaTS (blockTwo normalizedTensor) h
+  have hsq := physTraceTransfer_sq_of_isRFPViaTS (normalizedTensor.blockOp 2) h
   rw [physTraceTransfer_blockTwo_normalizedTensor] at hsq
   have h00 := congrFun (congrFun hsq 0) 0
   norm_num [Matrix.mul_apply, Fin.sum_univ_two] at h00

@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeTreeFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.UniqueGroundStateTree
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.PhysicalSoftTreeRefinement
+import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IntervalSamplingTree
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGFilterTrimming
@@ -197,8 +198,8 @@ theorem exists_unique_ground_state_tree_ritz_approximation :
     G g Kraw d u ℓ D width
   obtain ⟨nu, hnu, hnu0⟩ :=
     exists_pos_mem_spectrum_of_unique_ground_state hq hL hH hgamma Γ huniq hgap
-  have hGeq := spectralSpanLE_zero_eq_span_singleton hH hgamma Γ hΓ huniq hgap
-  have hmu := zero_mem_spectrum_of_mulVec_eq_zero hH hgamma Γ hΓ0 hΓ hgap
+  have hGeq := hH.spectralSpanLE_zero_eq_span_singleton hgamma Γ hΓ huniq hgap
+  have hmu := hH.zero_mem_spectrum_of_mulVec_eq_zero hgamma Γ hΓ0 hΓ hgap
   have hgap' : ∀ z ∈ spectrum ℝ H, z = 0 ∨ 0 + gamma ≤ z := by
     simpa only [zero_add] using hgap
   have hrank : Module.finrank ℂ (ℂ ∙ Γ) = 1 := finrank_span_singleton hΓ0
@@ -488,8 +489,8 @@ theorem exists_unique_ground_state_canonical_tree_ritz_approximation :
     G g Kraw d u ℓ D width
   obtain ⟨nu, hnu, hnu0⟩ :=
     exists_pos_mem_spectrum_of_unique_ground_state hq hL hH hgamma Γ huniq hgap
-  have hGeq := spectralSpanLE_zero_eq_span_singleton hH hgamma Γ hΓ huniq hgap
-  have hmu := zero_mem_spectrum_of_mulVec_eq_zero hH hgamma Γ hΓ0 hΓ hgap
+  have hGeq := hH.spectralSpanLE_zero_eq_span_singleton hgamma Γ hΓ huniq hgap
+  have hmu := hH.zero_mem_spectrum_of_mulVec_eq_zero hgamma Γ hΓ0 hΓ hgap
   have hgap' : ∀ z ∈ spectrum ℝ H, z = 0 ∨ 0 + gamma ≤ z := by
     simpa only [zero_add] using hgap
   have hrank : Module.finrank ℂ (ℂ ∙ Γ) = 1 := finrank_span_singleton hΓ0
@@ -674,3 +675,96 @@ theorem exists_unique_ground_state_canonical_tree_ritz_approximation :
 end TNLean.MPS.AreaLaw.ALVV
 
 end FrustrationFreeCanonicalTree
+
+section UniqueGroundStateTree
+
+open MeasureTheory Matrix
+open scoped BigOperators ComplexOrder MatrixOrder ENNReal Matrix.Norms.L2Operator
+
+namespace TNLean.MPS.AreaLaw.ALVV
+
+open Classical in
+/-- **The refined output for a unique frustration-free ground state.** Let `H = ∑ hᵢ` be a
+nearest-neighbour chain with `0 ≤ hᵢ ≤ 1`, frustration free with ground state `Γ ≠ 0`
+(`H Γ = 0`), unique (every vector of the kernel is a multiple of `Γ`), and with spectral gap
+`γ > 0` (every other spectral value is at least `γ`). The physical soft families on the actual
+resampling tree have a measurable success event of failure probability at most `1/(L+1)²`.
+For every `η > 0` the refinement of the actual root on that event, with its Ritz extraction,
+gives a line mutually `η/2`-close to `ℂ Γ`, consisting of matrix product states of bond
+dimension `Bscale · count²`, with `count ≤ Ccount (2(L+1))²` and
+`Bscale ≤ C (2(L+1)(1+1/η))^k`.
+
+Existence form of ALVV, arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855; the running
+time is not formalized.
+
+**Scope restriction (degenerate-gap tree):** the per-node families are the families of
+the degenerate-gap tree, not the frustration-free family of Theorem `t:aisff`; hence the
+per-node dimension is the degenerate-gap count `max (q^width) (D² · K · 2 · (L+2)²)`
+rather than the source's constant `D s²`, and no running time is asserted. See
+`docs/paper-gaps/alvv16_unique_ground_state_tree.tex`. -/
+theorem exists_unique_ground_state_refined_ritz_approximation
+    (q : ℕ) (hq : 2 ≤ q) (gamma : ℝ) (hgamma : 0 < gamma) :
+    ∃ u Ccount : ℕ, 2 ≤ u ∧ 1 ≤ Ccount ∧ ∃ K : ℕ, 1 ≤ K ∧ ∃ C : ℝ, 0 < C ∧ ∃ kexp : ℕ,
+    let ell := u ^ 8
+    let m := u ^ 10
+    let k := u ^ 16
+    let D := (m * k + 1) * (q * k) ^ (36 * ell + 4 * (k / ell))
+    let width := 4 * ell
+    ∀ (L : ℕ)
+      (Φ : ManyBody.BondInteraction L q)
+      (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1)
+      (Γ : EuclideanSpace ℂ (Fin L → Fin q)),
+    let H := Φ.hamiltonian
+    Γ ≠ 0 → H *ᵥ Γ.ofLp = 0 →
+    (∀ x : EuclideanSpace ℂ (Fin L → Fin q), H *ᵥ x.ofLp = 0 → x ∈ ℂ ∙ Γ) →
+    (∀ z ∈ spectrum ℝ H, z = 0 ∨ gamma ≤ z) →
+    let G := ℂ ∙ Γ
+    let threshold := K * (1 + 1) * (L + 2) ^ 2
+    let rounds := q * L
+    let count := max (q ^ width) (D ^ 2 * threshold)
+    let Kraw := Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) (1 - ‖H‖⁻¹ • H)
+    ∃ xiInit : ℝ, 0 < xiInit ∧
+    ∃ hwidth : 1 ≤ width,
+    ∃ (N : LongIntervalIndex L width → ℕ)
+      (F : ∀ J : LongIntervalIndex L width,
+        Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
+          EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)),
+      let thresholdFamily := fun _ : LongIntervalIndex L width ↦ threshold
+      let Good := canonicalIntervalResamplingGood D rounds hwidth thresholdFamily N F xiInit G 0 L
+      MeasurableSet Good ∧
+      intervalResamplingMeasure L q rounds Goodᶜ ≤ ENNReal.ofReal (1 / ((L : ℝ) + 1) ^ 2) ∧
+      count ≤ Ccount * ((L + 1) * (1 + 1)) ^ 2 ∧
+      ∀ eta : ℝ, 0 < eta →
+      let Z := ((L : ℝ) + 1) * ((1 : ℝ) + 1) * (1 + 1 / eta)
+      ∃ (roundsRef : ℕ) (xiRef : ℝ) (Bscale : ℕ), 0 < xiRef ∧ (Bscale : ℝ) ≤ C * Z ^ kexp ∧
+        ∀ U ∈ Good,
+          let S0 := balancedIntervalSpace (canonicalIntervalResamplingOperation
+            D rounds thresholdFamily N F xiInit U) width hwidth 0 L
+          let S := fullIntervalFilterTrimIterate L q Kraw xiRef S0 roundsRef
+          let W := nativeFullIntervalSpace L q S
+          let hH : H.IsHermitian :=
+            (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+          let R := W.ritzSubspace (Matrix.isSymmetric_toEuclideanLin_iff.mpr hH) 1
+          Module.finrank ℂ S ≤ count ∧ R ≤ W ∧ Module.finrank ℂ R = 1 ∧
+            Submodule.IsCloseTo (eta / 2) G R ∧ Submodule.IsCloseTo (eta / 2) R G ∧
+            ∀ v ∈ R, IsOpenMPS L q (Bscale * count ^ 2) (fun x ↦ v x) := by
+  classical
+  obtain ⟨u, Ccount, hu, hCcount, K, hK, C, hC, kexp, hall⟩ :=
+    exists_physical_soft_tree_refined_ritz_approximation q hq gamma hgamma
+  refine ⟨u, Ccount, hu, hCcount, K, hK, C, hC, kexp, ?_⟩
+  intro ell m k D width L Φ h0 h1 Γ H hΓ0 hΓ huniq hgap
+  let hH : H.IsHermitian :=
+    (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+  have hGeq := hH.spectralSpanLE_zero_eq_span_singleton hgamma Γ hΓ huniq hgap
+  have hmu := hH.zero_mem_spectrum_of_mulVec_eq_zero hgamma Γ hΓ0 hΓ hgap
+  have hgap' : ∀ z ∈ spectrum ℝ H, z = 0 ∨ 0 + gamma ≤ z := by
+    simpa only [zero_add] using hgap
+  have key := hall L Φ h0 h1 0 hmu hgap'
+  have hrank : Module.finrank ℂ (ℂ ∙ Γ) = 1 := finrank_span_singleton hΓ0
+  dsimp only at key ⊢
+  rw [hGeq, hrank] at key
+  simpa only [Nat.cast_one] using key
+
+end TNLean.MPS.AreaLaw.ALVV
+
+end UniqueGroundStateTree

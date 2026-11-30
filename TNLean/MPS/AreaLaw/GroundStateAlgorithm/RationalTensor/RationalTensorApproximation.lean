@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.TensorParameters
+import TNLean.MPS.AreaLaw.ViableSet.Endpoints
 
 /-!
 # Quantitative rational approximation of open-chain tensors
@@ -12,7 +13,7 @@ This is part of the finite-precision analysis of the boundary optimization in
 Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 -/
 
-open Matrix
+open Matrix BoundarySDP
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
 open ManyBody (interval)
 
@@ -108,7 +109,7 @@ theorem coordinate_rational {b k : ℕ} {v : LeftBlockVector L q k}
   rw [← hxy]
   rw [R.coeff_eq]
   apply R.scalar_rational.mul
-  unfold OBCChainTensor.coeff
+  rw [OBCChainTensor.coeff_eq_sum_path]
   apply HasRationalComplexCoordinates.fintype_sum
   intro path
   apply HasRationalComplexCoordinates.fintype_prod

@@ -81,7 +81,7 @@ the bond-one identity tensor and the generator by the decorated CZX tensor.
 
 Source: arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` lines 412--428 (an MPU
 of order two) and lines 1128--1180 (the decorated CZX tensor). -/
-def czxFamily : GroupFamily (Multiplicative (Fin 2)) 2 where
+def czxFamily : GroupFamily (Multiplicative (Fin 2)) (Fin 2) where
   bondDim x := czxLabelBondDim x.toAdd
   bondDim_pos x := by unfold czxLabelBondDim; split <;> norm_num
   tensor x := czxLabelTensor x.toAdd

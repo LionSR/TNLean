@@ -48,7 +48,7 @@ open Matrix
 
 namespace MPOTensor
 
-universe u
+universe u v
 
 /-- Complete zipper fusion tensors for a finite family of injective MPO blocks.
 
@@ -66,7 +66,7 @@ Source: arXiv:1511.08090, `AnyonsPEPS.tex`, line 161, equation
 `inversegaugeone` at lines 181--191, the zipper equations at lines 193--200,
 and the simultaneous inverse at lines 269--277. -/
 structure CompleteZipperFusionFamily (Λ : Type u) [Fintype Λ] [DecidableEq Λ]
-    (p : ℕ) where
+    (α : Type v) [Fintype α] [DecidableEq α] where
   /-- Bond dimension of the MPO block with label `a`.
 
   Source: arXiv:1511.08090, `AnyonsPEPS.tex`, line 161. -/
@@ -78,7 +78,7 @@ structure CompleteZipperFusionFamily (Λ : Type u) [Fintype Λ] [DecidableEq Λ]
   /-- The injective MPO blocks $B_a^{ij}$.
 
   Source: arXiv:1511.08090, `AnyonsPEPS.tex`, lines 156--163. -/
-  tensor : ∀ a : Λ, MPOTensor p (bondDim a)
+  tensor : ∀ a : Λ, MPTensor (α × α) (Fin (bondDim a))
   /-- Each labelled MPO block is injective.
 
   Source: arXiv:1511.08090, `AnyonsPEPS.tex`, lines 156--163 and the
@@ -119,16 +119,16 @@ structure CompleteZipperFusionFamily (Λ : Type u) [Fintype Λ] [DecidableEq Λ]
   /-- The first zipper identity, $B_{ab}X=X(1_N\otimes B)$.
 
   Source: arXiv:1511.08090, `AnyonsPEPS.tex`, lines 193--196. -/
-  pairLetter_mul_synthesis : ∀ (a b : Λ) (i k : Fin p),
-    (∑ j : Fin p, tensor a (i, j) ⊗ₖ tensor b (j, k)) * fusionSynthesis a b =
+  pairLetter_mul_synthesis : ∀ (a b : Λ) (i k : α),
+    (∑ j : α, tensor a (i, j) ⊗ₖ tensor b (j, k)) * fusionSynthesis a b =
       fusionSynthesis a b * Matrix.blockDiagonal' (fun c =>
         (1 : Matrix (Fin (fusionMultiplicity a b c))
           (Fin (fusionMultiplicity a b c)) ℂ) ⊗ₖ tensor c (i, k))
   /-- The second zipper identity, $X^+B_{ab}=(1_N\otimes B)X^+$.
 
   Source: arXiv:1511.08090, `AnyonsPEPS.tex`, lines 198--200. -/
-  analysis_mul_pairLetter : ∀ (a b : Λ) (i k : Fin p),
-    fusionAnalysis a b * (∑ j : Fin p, tensor a (i, j) ⊗ₖ tensor b (j, k)) =
+  analysis_mul_pairLetter : ∀ (a b : Λ) (i k : α),
+    fusionAnalysis a b * (∑ j : α, tensor a (i, j) ⊗ₖ tensor b (j, k)) =
       Matrix.blockDiagonal' (fun c =>
         (1 : Matrix (Fin (fusionMultiplicity a b c))
           (Fin (fusionMultiplicity a b c)) ℂ) ⊗ₖ tensor c (i, k)) *
@@ -138,8 +138,8 @@ structure CompleteZipperFusionFamily (Λ : Type u) [Fintype Λ] [DecidableEq Λ]
   Source: arXiv:1511.08090, `AnyonsPEPS.tex`, equation `inversegaugeone` at
   lines 184--186. -/
   pairLetter_eq_synthesis_mul_directSum_mul_analysis : ∀
-      (a b : Λ) (i k : Fin p),
-    (∑ j : Fin p, tensor a (i, j) ⊗ₖ tensor b (j, k)) =
+      (a b : Λ) (i k : α),
+    (∑ j : α, tensor a (i, j) ⊗ₖ tensor b (j, k)) =
       fusionSynthesis a b * Matrix.blockDiagonal' (fun c =>
         (1 : Matrix (Fin (fusionMultiplicity a b c))
           (Fin (fusionMultiplicity a b c)) ℂ) ⊗ₖ tensor c (i, k)) *
@@ -148,13 +148,13 @@ structure CompleteZipperFusionFamily (Λ : Type u) [Fintype Λ] [DecidableEq Λ]
 
   Source: arXiv:1511.08090, `AnyonsPEPS.tex`, lines 269--277. -/
   blockLeftInverse : Matrix
-    ((c : Λ) × (Fin (bondDim c) × Fin (bondDim c))) (Fin p × Fin p) ℂ
+    ((c : Λ) × (Fin (bondDim c) × Fin (bondDim c))) (α × α) ℂ
   /-- The simultaneous inverse distinguishes the final label and both bond indices.
 
   Source: arXiv:1511.08090, `AnyonsPEPS.tex`, lines 269--277. -/
   blockLeftInverse_apply : ∀ (c d : Λ) (x y : Fin (bondDim c))
       (x' y' : Fin (bondDim d)),
-    (∑ i : Fin p, ∑ k : Fin p,
+    (∑ i : α, ∑ k : α,
       blockLeftInverse ⟨c, x, y⟩ (i, k) * tensor d (i, k) x' y') =
       if h : c = d then
         if _ : h ▸ x = x' then if _ : h ▸ y = y' then 1 else 0 else 0
@@ -162,8 +162,9 @@ structure CompleteZipperFusionFamily (Λ : Type u) [Fintype Λ] [DecidableEq Λ]
 
 namespace CompleteZipperFusionFamily
 
-variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-variable (Fus : CompleteZipperFusionFamily Λ p)
+variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
+variable {α : Type v} [Fintype α] [DecidableEq α]
+variable (Fus : CompleteZipperFusionFamily Λ α)
 
 /-- The bond space of the left-associated triple product. -/
 abbrev TripleBond (a b c : Λ) : Type :=
@@ -299,20 +300,20 @@ noncomputable def rightTripleAnalysisFull (a b c : Λ) :
 
 /-- A letter of the left-associated triple product on the common triple-bond
 space. -/
-noncomputable def tripleProductLetter (a b c : Λ) (i l : Fin p) :
+noncomputable def tripleProductLetter (a b c : Λ) (i l : α) :
     Matrix (Fus.TripleBond a b c) (Fus.TripleBond a b c) ℂ :=
-  ∑ j : Fin p, ∑ k : Fin p,
+  ∑ j : α, ∑ k : α,
     (Fus.tensor a (i, j) ⊗ₖ Fus.tensor b (j, k)) ⊗ₖ Fus.tensor c (k, l)
 
 /-- The direct sum of final-block letters in the left-tree coordinates. -/
-noncomputable def leftTripleDirectSumLetter (a b c : Λ) (i l : Fin p) :
+noncomputable def leftTripleDirectSumLetter (a b c : Λ) (i l : α) :
     Matrix (Fus.LeftTripleIndex a b c) (Fus.LeftTripleIndex a b c) ℂ :=
   Matrix.blockDiagonal' fun d =>
     (1 : Matrix (Fus.LeftTripleMultiplicity a b c d)
       (Fus.LeftTripleMultiplicity a b c d) ℂ) ⊗ₖ Fus.tensor d (i, l)
 
 /-- The direct sum of final-block letters in the right-tree coordinates. -/
-noncomputable def rightTripleDirectSumLetter (a b c : Λ) (i l : Fin p) :
+noncomputable def rightTripleDirectSumLetter (a b c : Λ) (i l : α) :
     Matrix (Fus.RightTripleIndex a b c) (Fus.RightTripleIndex a b c) ℂ :=
   Matrix.blockDiagonal' fun d =>
     (1 : Matrix (Fus.RightTripleMultiplicity a b c d)

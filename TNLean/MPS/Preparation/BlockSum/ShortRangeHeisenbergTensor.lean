@@ -103,8 +103,8 @@ theorem shortRangeHeisenbergBlock_blocksNotGaugePhaseEquiv :
 /-- The displayed three blocks form a basis of normal tensors for the
 assembled tensor, in the source predicate of CPSV16, lines 271--274,
 and CPSV21, Definition 4.2, lines 1846--1850. -/
-theorem isCPSVBasisOfNormalTensors_shortRangeHeisenbergTensor :
-    IsCPSVBasisOfNormalTensors shortRangeHeisenbergTensor
+theorem isBasisOfNormalTensors_shortRangeHeisenbergTensor :
+    IsBasisOfNormalTensors shortRangeHeisenbergTensor
       (fun j => ⟨1, shortRangeHeisenbergBlock j⟩) where
   blocks_normal := shortRangeHeisenbergBlock_isNormalTensor
   spans_mpv := fun N _ => ⟨fun _ => 1, fun σ => by

@@ -84,54 +84,58 @@ end MPSTensor
 
 namespace MPOTensor
 
-variable {d ℓ r : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
 
 /-- The shifted gate as a matrix across the cut separating `(i₁, s)` from `(i₂, t)`. -/
-def shiftedGateCut (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) :
-    Matrix (Fin d × Fin r) (Fin d × Fin ℓ) ℂ :=
+def shiftedGateCut (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) :
+    Matrix (α × Fin r) (α × Fin ℓ) ℂ :=
   fun p q => v (p.1, q.1) (p.2, q.2)
 
+omit [Fintype α] [DecidableEq α] in
 /-- The letters of the tensor of half factors, as sums of outer products. -/
-private theorem tensorOfHalves_apply_finProd {K : ℕ} (X₁ : Matrix (Fin d × Fin K) (Fin r) ℂ)
-    (X₂ : Matrix (Fin K × Fin d) (Fin ℓ) ℂ) (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (i₁ i₂ : Fin d) (j : Fin d × Fin d) :
-    tensorOfHalves X₁ X₂ u (finProdFinEquiv (i₁, i₂), finProdFinEquiv j) =
+private theorem tensorOfHalves_apply_finTwo {K : ℕ} (X₁ : Matrix (α × Fin K) (Fin r) ℂ)
+    (X₂ : Matrix (Fin K × α) (Fin ℓ) ℂ) (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (i₁ i₂ : α) (j : α × α) :
+    tensorOfHalves X₁ X₂ u ((finTwoArrowEquiv α).symm (i₁, i₂), (finTwoArrowEquiv α).symm j) =
       ∑ t : Fin ℓ, ∑ s : Fin r, u (t, s) j •
-        Matrix.vecMulVec (fun α => X₂ (α, i₁) t) (fun γ => X₁ (i₂, γ) s) := by
-  ext α γ
-  simp only [tensorOfHalves, Equiv.symm_apply_apply, Matrix.sum_apply, Matrix.smul_apply,
+        Matrix.vecMulVec (fun a => X₂ (a, i₁) t) (fun c => X₁ (i₂, c) s) := by
+  ext a c
+  simp only [tensorOfHalves, finTwoArrowEquiv_symm_apply, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one, Matrix.sum_apply, Matrix.smul_apply,
     Matrix.vecMulVec_apply, smul_eq_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
+omit [DecidableEq α] in
 /-- Pairing the letters with the conjugate row `(t, s)` of the coisometric gate `u` isolates one
 outer product of half-factor columns. -/
-private theorem sum_star_smul_tensorOfHalves {K : ℕ} (X₁ : Matrix (Fin d × Fin K) (Fin r) ℂ)
-    (X₂ : Matrix (Fin K × Fin d) (Fin ℓ) ℂ) (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (hu : u * uᴴ = 1) (i₁ i₂ : Fin d) (t : Fin ℓ) (s : Fin r) :
-    (∑ j : Fin d × Fin d, star (u (t, s) j) •
-        tensorOfHalves X₁ X₂ u (finProdFinEquiv (i₁, i₂), finProdFinEquiv j)) =
-      Matrix.vecMulVec (fun α => X₂ (α, i₁) t) (fun γ => X₁ (i₂, γ) s) := by
+private theorem sum_star_smul_tensorOfHalves {K : ℕ} (X₁ : Matrix (α × Fin K) (Fin r) ℂ)
+    (X₂ : Matrix (Fin K × α) (Fin ℓ) ℂ) (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (hu : u * uᴴ = 1) (i₁ i₂ : α) (t : Fin ℓ) (s : Fin r) :
+    (∑ j : α × α, star (u (t, s) j) •
+        tensorOfHalves X₁ X₂ u
+          ((finTwoArrowEquiv α).symm (i₁, i₂), (finTwoArrowEquiv α).symm j)) =
+      Matrix.vecMulVec (fun a => X₂ (a, i₁) t) (fun c => X₁ (i₂, c) s) := by
   have hδ : ∀ (t' : Fin ℓ) (s' : Fin r),
-      (∑ j : Fin d × Fin d, star (u (t, s) j) * u (t', s') j) =
+      (∑ j : α × α, star (u (t, s) j) * u (t', s') j) =
         if (t', s') = (t, s) then 1 else 0 := fun t' s' ↦ by
     have h := congrFun (congrFun hu (t', s')) (t, s)
     simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply] at h
     rw [← h]
     exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
-  ext α γ
-  simp only [tensorOfHalves_apply_finProd, Matrix.sum_apply, Matrix.smul_apply,
+  ext a c
+  simp only [tensorOfHalves_apply_finTwo, Matrix.sum_apply, Matrix.smul_apply,
     Matrix.vecMulVec_apply, smul_eq_mul]
-  calc (∑ j : Fin d × Fin d, star (u (t, s) j) *
-        ∑ t' : Fin ℓ, ∑ s' : Fin r, u (t', s') j * (X₂ (α, i₁) t' * X₁ (i₂, γ) s'))
+  calc (∑ j : α × α, star (u (t, s) j) *
+        ∑ t' : Fin ℓ, ∑ s' : Fin r, u (t', s') j * (X₂ (a, i₁) t' * X₁ (i₂, c) s'))
       = ∑ t' : Fin ℓ, ∑ s' : Fin r,
-          (∑ j : Fin d × Fin d, star (u (t, s) j) * u (t', s') j) *
-            (X₂ (α, i₁) t' * X₁ (i₂, γ) s') := by
+          (∑ j : α × α, star (u (t, s) j) * u (t', s') j) *
+            (X₂ (a, i₁) t' * X₁ (i₂, c) s') := by
         simp_rw [Finset.mul_sum, Finset.sum_mul]
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun t' _ ↦ ?_
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-    _ = X₂ (α, i₁) t * X₁ (i₂, γ) s := by
+    _ = X₂ (a, i₁) t * X₁ (i₂, c) s := by
         simp_rw [hδ, Prod.mk.injEq, ite_and, ite_mul, one_mul, zero_mul]
         simp [Finset.sum_ite_eq']
 
@@ -154,18 +158,18 @@ is the operator-Schmidt rank of `v` across the cut separating `(i₁, s)` from `
 
 Source: arXiv:1703.09188, equation `StandardForm` and Definition `SF`, lines 603--622, and the
 canonical form, lines 258--267. -/
-theorem exists_isMPUCanonicalForm_twoSiteStandardFormData [NeZero d] [NeZero ℓ] [NeZero r]
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ) (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ)
+theorem exists_isMPUCanonicalForm_twoSiteStandardFormData [Nonempty α] [NeZero ℓ] [NeZero r]
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ) (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ)
     (hu : u.IsUnitaryBetween) (hv : v.IsUnitaryBetween) :
-    ∃ (K : ℕ) (W : MPOTensor (d * d) K),
+    ∃ (K : ℕ) (W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin K)),
       MPTensor.IsMPUCanonicalForm W ∧ Nonempty (TwoSiteStandardFormData W u v) ∧
         ∀ N : ℕ, 0 < N → mpo W N = mpo (standardFormTensorOfGates u v) N := by
   classical
   set V := shiftedGateCut v
   set K := V.rank
   obtain ⟨B, C, hBC⟩ := Matrix.exists_mul_eq_of_rank_le V (le_refl K)
-  set X₁ : Matrix (Fin d × Fin K) (Fin r) ℂ := fun p s => B (p.1, s) p.2
-  set X₂ : Matrix (Fin K × Fin d) (Fin ℓ) ℂ := fun p t => C p.1 (p.2, t)
+  set X₁ : Matrix (α × Fin K) (Fin r) ℂ := fun p s => B (p.1, s) p.2
+  set X₂ : Matrix (Fin K × α) (Fin ℓ) ℂ := fun p t => C p.1 (p.2, t)
   set W := tensorOfHalves X₁ X₂ u
   -- The shifted gate is not zero, so its rank is positive.
   have hv0 : v ≠ 0 := by
@@ -189,13 +193,13 @@ theorem exists_isMPUCanonicalForm_twoSiteStandardFormData [NeZero d] [NeZero ℓ
     · exact h
   have : NeZero K := ⟨hK.ne'⟩
   -- The standard form.
-  have hvapply : ∀ (i₁ i₂ : Fin d) (s : Fin r) (t : Fin ℓ),
+  have hvapply : ∀ (i₁ i₂ : α) (s : Fin r) (t : Fin ℓ),
       v (i₁, i₂) (s, t) = ∑ β : Fin K, X₁ (i₁, β) s * X₂ (β, i₂) t := fun i₁ i₂ s t ↦ by
     have := congrFun (congrFun hBC (i₁, s)) (i₂, t)
     simp only [Matrix.mul_apply] at this
     simpa [V, shiftedGateCut, X₁, X₂] using this.symm
   let S : TwoSiteStandardFormData W u v :=
-    { phys_pos := NeZero.pos d
+    { phys_nonempty := inferInstance
       bond_pos := hK
       left_pos := NeZero.pos ℓ
       right_pos := NeZero.pos r
@@ -220,36 +224,37 @@ theorem exists_isMPUCanonicalForm_twoSiteStandardFormData [NeZero d] [NeZero ℓ
   have hinj : Kraus.IsInjective W := by
     refine Submodule.eq_top_of_forall_single_mem _ fun a b ↦ ?_
     set T := Submodule.span ℂ (Set.range W)
-    have hletter : ∀ (i₁ i₂ : Fin d) (j : Fin d × Fin d),
-        W (finProdFinEquiv (i₁, i₂), finProdFinEquiv j) ∈ T := fun _ _ _ ↦
+    have hletter : ∀ (i₁ i₂ : α) (j : α × α),
+        W ((finTwoArrowEquiv α).symm (i₁, i₂), (finTwoArrowEquiv α).symm j) ∈ T := fun _ _ _ ↦
       Submodule.subset_span ⟨_, rfl⟩
     -- Each outer product of a column of `X₂` with a row of `X₁` is in the span.
-    have houter : ∀ (i₁ i₂ : Fin d) (t : Fin ℓ) (s : Fin r),
-        Matrix.vecMulVec (fun α => X₂ (α, i₁) t) (fun γ => X₁ (i₂, γ) s) ∈ T := by
+    have houter : ∀ (i₁ i₂ : α) (t : Fin ℓ) (s : Fin r),
+        Matrix.vecMulVec (fun a₀ => X₂ (a₀, i₁) t) (fun c₀ => X₁ (i₂, c₀) s) ∈ T := by
       intro i₁ i₂ t s
       have hsum := sum_star_smul_tensorOfHalves X₁ X₂ u hu.2 i₁ i₂ t s
       rw [← hsum]
       exact Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _ (hletter i₁ i₂ j)
     obtain ⟨w, hw⟩ := exists_mulVec_eq_single C hrankC a
     obtain ⟨w', hw'⟩ := exists_mulVec_eq_single Bᵀ hrankB b
-    have hunit : Matrix.single a b (1 : ℂ) = ∑ p : Fin d × Fin ℓ, ∑ q : Fin d × Fin r,
-        (w p * w' q) • Matrix.vecMulVec (fun α => X₂ (α, p.1) p.2) (fun γ => X₁ (q.1, γ) q.2) := by
-      ext α γ
-      have hsingle : Matrix.single a b (1 : ℂ) α γ =
-          (Pi.single a (1 : ℂ) : Fin K → ℂ) α * (Pi.single b (1 : ℂ) : Fin K → ℂ) γ := by
-        rcases eq_or_ne α a with rfl | h₁
-        · rcases eq_or_ne γ b with rfl | h₂
+    have hunit : Matrix.single a b (1 : ℂ) = ∑ p : α × Fin ℓ, ∑ q : α × Fin r,
+        (w p * w' q) • Matrix.vecMulVec (fun a₀ => X₂ (a₀, p.1) p.2)
+          (fun c₀ => X₁ (q.1, c₀) q.2) := by
+      ext a₀ c₀
+      have hsingle : Matrix.single a b (1 : ℂ) a₀ c₀ =
+          (Pi.single a (1 : ℂ) : Fin K → ℂ) a₀ * (Pi.single b (1 : ℂ) : Fin K → ℂ) c₀ := by
+        rcases eq_or_ne a₀ a with rfl | h₁
+        · rcases eq_or_ne c₀ b with rfl | h₂
           · simp
           · simp [h₂, h₂.symm]
         · simp [h₁, h₁.symm]
-      have h1 := congrFun hw α
-      have h2 := congrFun hw' γ
+      have h1 := congrFun hw a₀
+      have h2 := congrFun hw' c₀
       simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply] at h1 h2
       simp only [Matrix.sum_apply, Matrix.smul_apply, Matrix.vecMulVec_apply, smul_eq_mul,
         X₁, X₂]
-      calc Matrix.single a b (1 : ℂ) α γ
-          = (Pi.single a (1 : ℂ) : Fin K → ℂ) α * (Pi.single b (1 : ℂ) : Fin K → ℂ) γ := hsingle
-        _ = (∑ p, C α p * w p) * (∑ q, B q γ * w' q) := by rw [← h1, ← h2]
+      calc Matrix.single a b (1 : ℂ) a₀ c₀
+          = (Pi.single a (1 : ℂ) : Fin K → ℂ) a₀ * (Pi.single b (1 : ℂ) : Fin K → ℂ) c₀ := hsingle
+        _ = (∑ p, C a₀ p * w p) * (∑ q, B q c₀ * w' q) := by rw [← h1, ← h2]
         _ = _ := by
             rw [Finset.sum_mul_sum]
             exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring

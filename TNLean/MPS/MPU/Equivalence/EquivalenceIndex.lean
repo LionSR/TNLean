@@ -18,10 +18,10 @@ index.
 
 The argument is the source's. Adjoining unused bond directions does not change
 the index (`IsMPU.index_padBond`), and neither does reindexing the physical
-legs along the identity. By clause (iii) (`IsMPU.index_const_of_continuous`)
+legs. By clause (iii) (`IsMPU.index_const_of_continuous`)
 the index is constant along the path joining the two enlarged tensors, so
 strictly equivalent tensors have equal index. Attaching an identity ancilla
-(`IsMPU.index_tensorPhysicalId`) and blocking (`IsMPU.index_blockTensor`) do
+(`IsMPU.index_tensorPhysicalId`) and blocking (`IsMPU.index_blockOp`) do
 not change the index, which gives the statement for equivalence.
 
 The index used throughout is the representative index `IsMPU.index`; for a
@@ -39,43 +39,68 @@ tensor in canonical form it is the source index of Definition `def:index`
 
 namespace MPOTensor
 
-variable {d da db Da Db : ℕ}
+variable {α β : Type*} {da db Da Db : ℕ}
 
 /-- The representative index depends only on the tensor, not on the supplied
 proof that it generates matrix product unitaries. -/
-private theorem IsMPU.index_congr [NeZero d] [NeZero Da]
-    {U V : MPOTensor d Da} (hU : IsMPU U) (hV : IsMPU V) (h : U = V) :
+private theorem IsMPU.index_congr [Fintype α] [DecidableEq α] [Nonempty α] [NeZero Da]
+    {U V : MPTensor (α × α) (Fin Da)} (hU : IsMPU U) (hV : IsMPU V) (h : U = V) :
     hU.index = hV.index := by
   subst h
   rfl
 
-/-- Reindexing both physical legs along the identity equivalence `finCongr rfl`
-does not change a tensor. -/
-private theorem reindexPhysical_finCongr_refl (U : MPOTensor d Da) :
-    reindexPhysical (finCongr (rfl : d = d)).symm U = U := by
-  funext i j
-  simp [reindexPhysical, finCongr_refl]
+private theorem blockOp_reindexPhysical {D : ℕ} (e : α ≃ β)
+    (U : MPTensor (β × β) (Fin D)) (k : ℕ) :
+    (reindexPhysical e U).blockOp k =
+      reindexPhysical (Equiv.arrowCongr (Equiv.refl (Fin k)) e) (U.blockOp k) := by
+  funext ⟨I, J⟩
+  simp only [reindexPhysical, blockOp_apply_eq_evalWord, evalWord_reindexPhysical, List.map_ofFn]
+  rfl
+
+/-- Physical relabelling preserves the representative-defined MPU index. -/
+theorem IsMPU.index_reindexPhysical [Fintype α] [DecidableEq α] [Nonempty α]
+    [Fintype β] [DecidableEq β] [Nonempty β] {D : ℕ} [NeZero D]
+    {U : MPTensor (β × β) (Fin D)} (hU : IsMPU U) (e : α ≃ β) :
+    (hU.reindexPhysical e).index = hU.index := by
+  obtain ⟨Dred, hDred, Ured, hred, _, hMpo⟩ := hU.exists_reduced_cfii_representative
+  have : NeZero Dred := ⟨hDred.ne'⟩
+  have hMpo' : ∀ N : ℕ, 0 < N →
+      mpo (MPOTensor.reindexPhysical e Ured) N = mpo (MPOTensor.reindexPhysical e U) N := by
+    intro N hN
+    rw [mpo_reindexPhysical, mpo_reindexPhysical, hMpo N hN]
+  rw [(hU.reindexPhysical e).index_eq_canonical_representative (hred.reindexPhysical e) hMpo',
+    hU.index_eq_canonical_representative hred hMpo]
+  have hk : 0 < Dred * Dred := Nat.mul_pos hDred hDred
+  have hS : IsMPUSimple (Ured.blockOp (Dred * Dred)) := hred.isMPU.blockOp_sq_isMPUSimple
+  have hS' : IsMPUSimple ((MPOTensor.reindexPhysical e Ured).blockOp (Dred * Dred)) := by
+    rw [blockOp_reindexPhysical]
+    exact hS.reindexPhysical _
+  rw [(hred.reindexPhysical e).index_eq_logb_of_isMPUSimple_blockOp hk hS',
+    hred.index_eq_logb_of_isMPUSimple_blockOp hk hS,
+    blockOp_reindexPhysical, rightRank_reindexPhysical, leftRank_reindexPhysical]
 
 /-- **Strictly equivalent tensors have equal index.** If the canonical-form MPU
 tensors \(\mathcal U\) and \(\mathcal V\) are strictly equivalent, their indices
-coincide: the index is unchanged by adjoining unused bond directions and is
-constant along the path of MPU tensors joining the enlarged tensors.
+coincide: the index is unchanged by adjoining unused bond directions and by
+relabelling the physical alphabet, and is constant along the path of MPU tensors
+joining the enlarged tensors.
 
 Source: arXiv:1703.09188, Theorem `IndexTh` (iv), "only if", lines 852--857,
 using clause (iii) (Proposition `prop:continuity-index`, lines 739--818) and
 Definition `def:strictly-equivalent-tensors`, lines 708--714. -/
-theorem StrictlyEquivalent.index_eq [NeZero da] [NeZero db] [NeZero Da] [NeZero Db]
-    {U : MPOTensor da Da} {V : MPOTensor db Db} {hphys : da = db}
-    (hU : IsMPU U) (hV : IsMPU V) (h : StrictlyEquivalent U V hphys) :
+theorem StrictlyEquivalent.index_eq [Fintype α] [DecidableEq α] [Nonempty α]
+    [Fintype β] [DecidableEq β] [Nonempty β] [NeZero Da] [NeZero Db]
+    {U : MPTensor (α × α) (Fin Da)} {V : MPTensor (β × β) (Fin Db)} {e : α ≃ β}
+    (hU : IsMPU U) (hV : IsMPU V) (h : StrictlyEquivalent U V e) :
     hU.index = hV.index := by
   obtain ⟨-, -, D', ha, hb, hpath⟩ := h
-  subst hphys
   have : NeZero D' := ⟨by have := NeZero.pos Da; omega⟩
-  rw [reindexPhysical_finCongr_refl] at hpath
   let γ := hpath.somePath
   have hγ : ∀ t, IsMPU (γ t) := hpath.somePath_mem
   calc
     hU.index = (hU.padBond D' ha).index := (hU.index_padBond D' ha).symm
+    _ = ((hU.padBond D' ha).reindexPhysical e.symm).index :=
+      ((hU.padBond D' ha).index_reindexPhysical e.symm).symm
     _ = (hγ 0).index := IsMPU.index_congr _ _ γ.source.symm
     _ = (hγ 1).index := IsMPU.index_const_of_continuous γ.continuous hγ 0 1
     _ = (hV.padBond D' hb).index := IsMPU.index_congr _ _ γ.target
@@ -98,17 +123,14 @@ theorem Equivalent.index_eq [NeZero da] [NeZero db] [NeZero Da] [NeZero Db]
   obtain ⟨-, -, k, pa, pb, hk, hpa, hpb, -, hphys, hstrict⟩ := h
   have : NeZero pa := ⟨hpa.ne'⟩
   have : NeZero pb := ⟨hpb.ne'⟩
-  let : NeZero (Kraus.blockPhysDim (da * pa) k) := ⟨by
-    rw [Kraus.blockPhysDim_eq_pow]
-    exact pow_ne_zero k (NeZero.ne (da * pa))⟩
   calc
     hU.index = (hU.tensorPhysicalId pa hpa).index := (hU.index_tensorPhysicalId pa).symm
-    _ = ((hU.tensorPhysicalId pa hpa).blockTensor k hk).index :=
-      ((hU.tensorPhysicalId pa hpa).index_blockTensor k hk).symm
-    _ = ((hV.tensorPhysicalId pb hpb).blockTensor k hk).index :=
+    _ = ((hU.tensorPhysicalId pa hpa).blockOp k hk).index :=
+      ((hU.tensorPhysicalId pa hpa).index_blockOp k hk).symm
+    _ = ((hV.tensorPhysicalId pb hpb).blockOp k hk).index :=
       StrictlyEquivalent.index_eq _ _ hstrict
     _ = (hV.tensorPhysicalId pb hpb).index :=
-      (hV.tensorPhysicalId pb hpb).index_blockTensor k hk
+      (hV.tensorPhysicalId pb hpb).index_blockOp k hk
     _ = hV.index := hV.index_tensorPhysicalId pb
 
 /-- **Tensors with different indices are not equivalent.** This is the source's

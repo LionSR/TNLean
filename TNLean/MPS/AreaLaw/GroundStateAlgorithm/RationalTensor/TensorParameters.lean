@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.RationalMatrixMeshes
+import QICLean.Channel.BoundarySDP.RationalMatrixMeshes
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+import TNLean.MPS.AreaLaw.ViableSet.Span
+import TNLean.MPS.AreaLaw.ViableSet.LeftCoordinates
 
 /-!
 # Open-chain tensor parameters and bounded representations
@@ -12,7 +16,7 @@ This is part of the finite-precision analysis of the boundary optimization in
 Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 -/
 
-open Matrix
+open Matrix BoundarySDP
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw
@@ -113,7 +117,7 @@ theorem norm_coeff_ofParameters_sub_le_one {D n : ℕ}
       Fintype.card ((p : Fin (n + 1)) → Fin (A.bondDim p)) *
         ((1 + δ) ^ n - 1) := by
   classical
-  unfold OBCChainTensor.coeff
+  rw [OBCChainTensor.coeff_eq_sum_path, OBCChainTensor.coeff_eq_sum_path]
   change ‖(∑ α : (p : Fin (n + 1)) → Fin (A.bondDim p),
       ∏ p : Fin n, P ⟨p, σ p, α p.castSucc, α p.succ⟩) -
     ∑ α : (p : Fin (n + 1)) → Fin (A.bondDim p),
@@ -150,7 +154,7 @@ theorem norm_coeff_ofParameters_le_one_add {D n : ℕ}
     ‖(ofParameters A P).coeff σ‖ ≤
       Fintype.card ((p : Fin (n + 1)) → Fin (A.bondDim p)) * (1 + δ) ^ n := by
   classical
-  unfold OBCChainTensor.coeff
+  rw [OBCChainTensor.coeff_eq_sum_path]
   change ‖∑ α : (p : Fin (n + 1)) → Fin (A.bondDim p),
       ∏ p : Fin n, P ⟨p, σ p, α p.castSucc, α p.succ⟩‖ ≤ _
   calc
@@ -217,7 +221,7 @@ entries. -/
 theorem continuous_coeff_ofParameters {D n : ℕ} (A : OBCChainTensor q D n)
     (σ : Fin n → Fin q) :
     Continuous (fun P : Parameters A ↦ (ofParameters A P).coeff σ) := by
-  unfold OBCChainTensor.coeff
+  simp_rw [OBCChainTensor.coeff_eq_sum_path]
   change Continuous (fun P : Parameters A ↦
     ∑ α : (p : Fin (n + 1)) → Fin (A.bondDim p),
       ∏ p : Fin n, P ⟨p, σ p, α p.castSucc, α p.succ⟩)

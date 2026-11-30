@@ -220,18 +220,18 @@ namespace MPOTensor.GroupFamily
 variable {d : ℕ}
 
 /-- Bond reindexings of the tensors of two equal group elements agree. -/
-theorem reindex_tensor_congr {G : Type*} (F : GroupFamily G d) {x y : G} (hxy : x = y)
+theorem reindex_tensor_congr {G : Type*} (F : GroupFamily G (Fin d)) {x y : G} (hxy : x = y)
     {n : ℕ} (h₁ : F.bondDim x = n) (h₂ : F.bondDim y = n) :
     MPSTensor.reindex h₁ (F.tensor x) = MPSTensor.reindex h₂ (F.tensor y) := by
   subst hxy
   rfl
 
-variable {G : Type} [Group G] {F : GroupFamily G d}
+variable {G : Type} [Group G] {F : GroupFamily G (Fin d)}
 
 namespace IsRepresentation
 
 variable (hF : F.IsRepresentation)
-  (hc : ∀ g : G, MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+  (hc : ∀ g : G, MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
 
 /-- The bond dimension of the tensor of `g h` equals that of `h⁻¹ g⁻¹ = (g h)⁻¹`. -/
 theorem bondDim_mul_inv_rev (hF : F.IsRepresentation) (g h : G) :
@@ -326,7 +326,7 @@ end IsRepresentation
 namespace FusionData
 
 variable (fd : FusionData F) (hF : F.IsRepresentation)
-  (hc : ∀ g : G, MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+  (hc : ∀ g : G, MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
 
 /-- **The daggered left fusion tensor**
 $T_{(gh)^{-1}}\bigl(F^<_{h^{-1},g^{-1}}\bigr)^\dagger

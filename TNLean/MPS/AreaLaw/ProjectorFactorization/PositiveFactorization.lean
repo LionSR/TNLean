@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Analysis.Projection.HermitianFactorRepair
+import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.ManyBody.Entropy.SupportedMarginalTails
 import QICLean.Entropy.Surprisal.FilterMoment
 import QICLean.ManyBody.Sites.RegionState
@@ -73,18 +74,6 @@ theorem IsFactorizationAt.mono {Ω : EuclideanSpace ℂ (Fin L → Fin q)} {c l 
     IsFactorizationAt Ω c l ε' OB OL OR :=
   ⟨hF.1, hF.2.1, hF.2.2.1, hF.2.2.2.1, hF.2.2.2.2.1, hF.2.2.2.2.2.1, hF.2.2.2.2.2.2.1,
     hF.2.2.2.2.2.2.2.trans h⟩
-
-/-- The rank-one projection onto a unit vector. -/
-theorem isStarProjection_vecMulVec_of_norm_eq_one {n : Type*} [Fintype n]
-    {Ω : EuclideanSpace ℂ n} (hΩ : ‖Ω‖ = 1) :
-    IsStarProjection (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) := by
-  have hdot : WithLp.ofLp Ω ⬝ᵥ star (WithLp.ofLp Ω) = 1 := by
-    have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) Ω
-    rw [hΩ, EuclideanSpace.inner_eq_star_dotProduct] at h
-    simpa [dotProduct_comm] using h
-  refine ⟨?_, ?_⟩
-  · rw [IsIdempotentElem, vecMulVec_mul_vecMulVec, dotProduct_comm (star _), hdot, one_smul]
-  · rw [IsSelfAdjoint, star_eq_conjTranspose, conjTranspose_vecMulVec, star_star]
 
 /-- `√(1 − (1 − ε)²) + 3ε + ε² ≤ (√2 + 4) √ε` for `0 ≤ ε ≤ 1`. -/
 theorem sqrt_one_sub_sq_add_le {ε : ℝ} (h0 : 0 ≤ ε) (h1 : ε ≤ 1) :

@@ -30,20 +30,20 @@ open scoped Matrix Kronecker
 
 namespace SpinChain.PropagatesWithin
 
-variable {d : ℕ} [NeZero d]
-  {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
   (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (hcov : TranslationCovariant ω)
 
 private noncomputable def evenTranslationEquiv :
     embeddedEvenSupportAlgebra hω 0 ≃⋆ₐ[ℂ] embeddedEvenSupportAlgebra hω 1 :=
   ((embeddedEvenSupportAlgebra hω 0).equivMapOfInjective
-    (quasiLocalTranslation d 2).toStarAlgHom (quasiLocalTranslation d 2).injective).trans
+    (quasiLocalTranslation α 2).toStarAlgHom (quasiLocalTranslation α 2).injective).trans
       (StarSubalgebra.equivOfEq _ _
         (embeddedEvenSupportAlgebra_map_quasiLocalTranslation_two hω hcov 0))
 
 private theorem evenTranslationEquiv_coe (a : embeddedEvenSupportAlgebra hω 0) :
-    (evenTranslationEquiv hω hcov a : QuasiLocalAlgebra d) =
-      quasiLocalTranslation d 2 (a : QuasiLocalAlgebra d) := rfl
+    (evenTranslationEquiv hω hcov a : QuasiLocalAlgebra α) =
+      quasiLocalTranslation α 2 (a : QuasiLocalAlgebra α) := rfl
 
 /-- The next even factor uses the cut-zero coordinates transported
 through the actual two-site translation. It is not identified with an
@@ -64,10 +64,10 @@ translated-support calculation, lines 1218–1226. -/
 theorem coherentEvenOneMatrixEquiv_symm_embed
     (A : Matrix (Fin (supportAlgebraMatrixSize hω 0))
       (Fin (supportAlgebraMatrixSize hω 0)) ℂ) :
-    matrixToQuasiLocalObservable d (leftPair 1)
+    matrixToQuasiLocalObservable α (leftPair 1)
       ((coherentEvenOneMatrixEquiv hω hcov).symm A) =
-      quasiLocalTranslation d 2
-        (matrixToQuasiLocalObservable d (leftPair 0)
+      quasiLocalTranslation α 2
+        (matrixToQuasiLocalObservable α (leftPair 0)
           ((evenSupportMatrixEquiv hω 0).symm A)) := by
   let a := (evenSupportMatrixEquiv hω 0).symm A
   let z := evenTranslationEquiv hω hcov
@@ -75,15 +75,15 @@ theorem coherentEvenOneMatrixEquiv_symm_embed
   have hcoord : (coherentEvenOneMatrixEquiv hω hcov).symm A =
       (supportEmbeddingEquiv (leftPair 1) (evenSupportAlgebra hω 1)).symm z := rfl
   calc
-    matrixToQuasiLocalObservable d (leftPair 1)
+    matrixToQuasiLocalObservable α (leftPair 1)
         ((coherentEvenOneMatrixEquiv hω hcov).symm A) =
         ((supportEmbeddingEquiv (leftPair 1) (evenSupportAlgebra hω 1))
           ((supportEmbeddingEquiv (leftPair 1) (evenSupportAlgebra hω 1)).symm z) :
-            QuasiLocalAlgebra d) := by rw [hcoord]; rfl
-    _ = (z : QuasiLocalAlgebra d) := congrArg Subtype.val
+            QuasiLocalAlgebra α) := by rw [hcoord]; rfl
+    _ = (z : QuasiLocalAlgebra α) := congrArg Subtype.val
       ((supportEmbeddingEquiv (leftPair 1) (evenSupportAlgebra hω 1)).apply_symm_apply z)
-    _ = quasiLocalTranslation d 2
-        (matrixToQuasiLocalObservable d (leftPair 0)
+    _ = quasiLocalTranslation α 2
+        (matrixToQuasiLocalObservable α (leftPair 0)
           ((evenSupportMatrixEquiv hω 0).symm A)) := evenTranslationEquiv_coe hω hcov _
 
 /-- The shifted output rule in common cut-zero odd/even coordinates.
@@ -92,7 +92,7 @@ Source: Schumacher–Werner bruleV and defBBq, lines 980–1001 and 1199–1226.
 noncomputable def coherentMargolusOutputRule :
     Matrix (Fin (supportAlgebraMatrixSize hω 1) × Fin (supportAlgebraMatrixSize hω 0))
       (Fin (supportAlgebraMatrixSize hω 1) × Fin (supportAlgebraMatrixSize hω 0)) ℂ ≃⋆ₐ[ℂ]
-        Matrix (Config d (rightPair 0)) (Config d (rightPair 0)) ℂ :=
+        Matrix (Config α (rightPair 0)) (Config α (rightPair 0)) ℂ :=
   (Matrix.matrixReindexStarAlgEquiv finProdFinEquiv).trans <|
     (physicalPairSupportJoinMatrixEquiv hω 0
       (oddSupportMatrixEquiv hω 0) (coherentEvenOneMatrixEquiv hω hcov)).symm.trans <|
@@ -106,18 +106,18 @@ theorem coherentMargolusOutputRule_kronecker
       (Fin (supportAlgebraMatrixSize hω 1)) ℂ)
     (B : Matrix (Fin (supportAlgebraMatrixSize hω 0))
       (Fin (supportAlgebraMatrixSize hω 0)) ℂ) :
-    matrixToQuasiLocalObservable d (rightPair 0)
+    matrixToQuasiLocalObservable α (rightPair 0)
       (coherentMargolusOutputRule hω hcov (A ⊗ₖ B)) =
-      matrixToQuasiLocalObservable d (rightPair 0)
+      matrixToQuasiLocalObservable α (rightPair 0)
           ((oddSupportMatrixEquiv hω 0).symm A) *
-        quasiLocalTranslation d 2
-          (matrixToQuasiLocalObservable d (leftPair 0)
+        quasiLocalTranslation α 2
+          (matrixToQuasiLocalObservable α (leftPair 0)
             ((evenSupportMatrixEquiv hω 0).symm B)) := by
   let a := (oddSupportMatrixEquiv hω 0).symm A
   let b := (coherentEvenOneMatrixEquiv hω hcov).symm B
   let z : ↥(embeddedOddSupportAlgebra hω 0 ⊔ embeddedEvenSupportAlgebra hω 1) :=
-    ⟨matrixToQuasiLocalObservable d (rightPair 0) a *
-        matrixToQuasiLocalObservable d (leftPair 1) b,
+    ⟨matrixToQuasiLocalObservable α (rightPair 0) a *
+        matrixToQuasiLocalObservable α (leftPair 1) b,
       (embeddedOddSupportAlgebra hω 0 ⊔ embeddedEvenSupportAlgebra hω 1).mul_mem
         (StarSubalgebra.mem_sup_left (StarSubalgebra.mem_map.mpr ⟨a, a.2, rfl⟩))
         (StarSubalgebra.mem_sup_right (StarSubalgebra.mem_map.mpr ⟨b, b.2, rfl⟩))⟩
@@ -140,14 +140,14 @@ theorem coherentMargolusOutputRule_kronecker
       exact h
     rw [← hz', StarAlgEquiv.symm_apply_apply]
   rw [hcoord]
-  change quasiLocalObservable d (rightPair 0) ((outputPairEquiv hω 0).symm z) = _
+  change quasiLocalObservable α (rightPair 0) ((outputPairEquiv hω 0).symm z) = _
   calc
-    quasiLocalObservable d (rightPair 0) ((outputPairEquiv hω 0).symm z) =
-        (z : QuasiLocalAlgebra d) :=
+    quasiLocalObservable α (rightPair 0) ((outputPairEquiv hω 0).symm z) =
+        (z : QuasiLocalAlgebra α) :=
       (outputPairEquiv_coe hω 0 _).symm.trans
         (congrArg Subtype.val ((outputPairEquiv hω 0).apply_symm_apply z))
     _ = _ := congrArg
-      (fun w => matrixToQuasiLocalObservable d (rightPair 0) a * w)
+      (fun w => matrixToQuasiLocalObservable α (rightPair 0) a * w)
       (coherentEvenOneMatrixEquiv_symm_embed hω hcov B)
 
 end SpinChain.PropagatesWithin

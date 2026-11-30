@@ -53,10 +53,11 @@ open Matrix
 
 namespace MPOTensor.CompleteZipperFusionFamily
 
-universe u
+universe u v
 
-variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-variable (Fus : CompleteZipperFusionFamily Λ p)
+variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
+variable {α : Type v} [Fintype α] [DecidableEq α]
+variable (Fus : CompleteZipperFusionFamily Λ α)
 
 /-! ### Uniqueness of the printed F-matrix -/
 
@@ -171,7 +172,7 @@ again satisfies equation `gauge`); arXiv:2203.12563, lines 415--416.
 
 The definition is reducible so that the bond dimensions and multiplicities of the regauged
 family are syntactically those of the original family. -/
-@[reducible] noncomputable def regauge (Y : Fus.FusionGauge) : CompleteZipperFusionFamily Λ p where
+@[reducible] noncomputable def regauge (Y : Fus.FusionGauge) : CompleteZipperFusionFamily Λ α where
   bondDim := Fus.bondDim
   bondDim_pos := Fus.bondDim_pos
   tensor := Fus.tensor

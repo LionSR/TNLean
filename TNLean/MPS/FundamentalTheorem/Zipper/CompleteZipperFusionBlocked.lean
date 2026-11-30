@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.FundamentalTheorem.OperatorProduct.CompleteZipperFusionOfCompression
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.FundamentalTheorem.SectorBNT.PowerSumCoefficients
 import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
 import TNLean.MPS.Operator.Boundary.BoundaryBlockFusion
@@ -28,7 +28,7 @@ supplied left inverse.
 
 * `MPSTensor.MultiBlockCompression.ofWords`: a multi-block compression transported to tensors
   whose letters are fixed nonempty words of the original letters.
-* `MPOTensor.CompleteZipperFusionFamily.PairCompression.blockTensor`: the blocked split
+* `MPOTensor.CompleteZipperFusionFamily.PairCompression.blockOp`: the blocked split
   compression of a pairwise product.
 * `MPOTensor.CompleteZipperFusionFamily.jointBlockLength`: a positive blocking length at which
   the labelled blocks span the direct sum of their matrix algebras in one letter.
@@ -38,7 +38,7 @@ supplied left inverse.
 
 ## Main statements
 
-* `MPOTensor.exists_blockTensor_isMPOBlockLeftInverse`: normal, pairwise inequivalent MPO blocks
+* `MPOTensor.exists_blockOp_isMPOBlockLeftInverse`: normal, pairwise inequivalent MPO blocks
   have a simultaneous left inverse after one common positive blocking.
 * `MPOTensor.IsBoundaryClosed.exists_blockFusionDecomposition_of_isInjective`,
   `MPOTensor.IsBoundaryCompatible.exists_blockActionDecomposition_of_isInjective`: source-block
@@ -177,7 +177,7 @@ end MPSTensor
 
 namespace MPOTensor
 
-variable {p : ℕ}
+variable {α : Type*} [Fintype α]
 
 /-- **Simultaneous left inverse after blocking.** Let `T_1, …, T_g` be MPO tensors that are
 normal on the pair alphabet, of positive bond dimension, and pairwise not gauge
@@ -192,14 +192,13 @@ hypothesis is needed, since `T` and `-T` have no simultaneous left inverse at an
 
 Source: the joint span is `MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal`,
 arXiv:1606.00608, lines 317--345. -/
-theorem exists_blockTensor_isMPOBlockLeftInverse {g : ℕ} {D : Fin g → ℕ}
-    (T : ∀ c, MPOTensor p (D c)) (hT : ∀ c, Kraus.IsNormal (T c))
+theorem exists_blockOp_isMPOBlockLeftInverse {g : ℕ} {D : Fin g → ℕ}
+    (T : ∀ c, MPTensor (α × α) (Fin (D c))) (hT : ∀ c, Kraus.IsNormal (T c))
     (hD : ∀ c, 0 < D c)
     (hne : MPSTensor.BlocksNotGaugePhaseEquiv T) :
-    ∃ L : ℕ, 0 < L ∧ (∀ c, Kraus.IsInjective (blockTensor (T c) L)) ∧
-      ∃ K : Matrix (MPSTensor.BlockEntryIndex D) (Fin (Kraus.blockPhysDim p L) ×
-          Fin (Kraus.blockPhysDim p L)) ℂ,
-        MPSTensor.IsMPOBlockLeftInverse (fun c => blockTensor (T c) L) K := by
+    ∃ L : ℕ, 0 < L ∧ (∀ c, Kraus.IsInjective ((T c).blockOp L)) ∧
+      ∃ K : Matrix (MPSTensor.BlockEntryIndex D) ((Fin L → α) × (Fin L → α)) ℂ,
+        MPSTensor.IsMPOBlockLeftInverse (fun c => (T c).blockOp L) K := by
   have hScaled : ∀ c, ∃ ζ : ℂ, ζ ≠ 0 ∧ MPTensor.IsNormalTensor (ζ • T c) := by
     intro c
     have : NeZero (D c) := ⟨(hD c).ne'⟩
@@ -211,14 +210,15 @@ theorem exists_blockTensor_isMPOBlockLeftInverse {g : ℕ} {D : Fin g → ℕ}
     (fun j k hjk hdim hGPE => hne j k hjk hdim
       (MPSTensor.gaugePhaseEquiv_of_smul_smul_cast hdim (hscale j) (hscale k) hGPE))
   replace hSpan := MPSTensor.wordTupleSpanTop_of_smul hscale hSpan
-  have hSpanPair : MPSTensor.WordTupleSpanTop (fun c ↦ blockTensor (T c) L) 1 :=
-    (MPSTensor.wordTupleSpanTop_reindexPhysical_equiv (blockedPairIndexEquiv p L) _ 1).2
+  have hSpanPair : MPSTensor.WordTupleSpanTop (fun c ↦ (T c).blockOp L) 1 :=
+    (MPSTensor.wordTupleSpanTop_reindexPhysical_equiv
+      (Equiv.arrowProdEquivProdArrow (Fin L) (fun _ ↦ α) (fun _ ↦ α)).symm _ 1).2
       (MPSTensor.wordTupleSpanTop_block_one _ hSpan)
   exact ⟨L, hL, fun c ↦ hSpanPair.isInjective_one c, hSpanPair.exists_mpo_block_left_inverse⟩
 
 namespace CompleteZipperFusionFamily
 
-variable {g : ℕ} {D : Fin g → ℕ} {T : ∀ c, MPOTensor p (D c)}
+variable {g : ℕ} {D : Fin g → ℕ} {T : ∀ c, MPTensor (α × α) (Fin (D c))}
   {N : Fin g → Fin g → Fin g → ℕ}
 
 /-- **Blocking a split compression.** A multi-block compression of the product `O_a O_b` onto
@@ -227,32 +227,32 @@ the same compression maps.
 
 Source: arXiv:1511.08090, `AnyonsPEPS.tex`, lines 181--200 (the compression pairs are the
 fusion tensors, which are independent of the blocking) and lines 427--431 (common blocking). -/
-noncomputable def PairCompression.blockTensor {a b : Fin g} (P : PairCompression T N a b)
+noncomputable def PairCompression.blockOp {a b : Fin g} (P : PairCompression T N a b)
     {L : ℕ} (hL : 0 < L) :
-    PairCompression (fun c => MPOTensor.blockTensor (T c) L) N a b :=
-  P.ofWords (fun I => List.ofFn (blockedPairIndexEquiv p L I))
+    PairCompression (fun c => (T c).blockOp L) N a b :=
+  P.ofWords (fun I => List.ofFn fun k => (I.1 k, I.2 k))
     (fun _ => mt List.ofFn_eq_nil_iff.1 hL.ne')
     (fun I => by
-      rw [← blockTensor_mulTensor]
+      rw [← blockOp_mulTensor]
       rfl)
     (fun _ _ => rfl)
 
-theorem PairCompression.remainder_blockTensor_eq_zero {a b : Fin g}
+theorem PairCompression.remainder_blockOp_eq_zero {a b : Fin g}
     (P : PairCompression T N a b) (hP : P.remainder = 0) {L : ℕ} (hL : 0 < L) :
-    (P.blockTensor hL).remainder = 0 :=
+    (P.blockOp hL).remainder = 0 :=
   P.remainder_ofWords_eq_zero hP _ _ _ _
 
 /-- A positive blocking length at which the blocks are injective and have a simultaneous left
-inverse, chosen by `MPOTensor.exists_blockTensor_isMPOBlockLeftInverse`. -/
-noncomputable def jointBlockLength (T : ∀ c, MPOTensor p (D c))
+inverse, chosen by `MPOTensor.exists_blockOp_isMPOBlockLeftInverse`. -/
+noncomputable def jointBlockLength (T : ∀ c, MPTensor (α × α) (Fin (D c)))
     (hT : ∀ c, Kraus.IsNormal (T c)) (hD : ∀ c, 0 < D c)
     (hne : MPSTensor.BlocksNotGaugePhaseEquiv T) : ℕ :=
-  (exists_blockTensor_isMPOBlockLeftInverse T hT hD hne).choose
+  (exists_blockOp_isMPOBlockLeftInverse T hT hD hne).choose
 
-theorem jointBlockLength_pos (T : ∀ c, MPOTensor p (D c))
+theorem jointBlockLength_pos (T : ∀ c, MPTensor (α × α) (Fin (D c)))
     (hT : ∀ c, Kraus.IsNormal (T c)) (hD : ∀ c, 0 < D c) (hne) :
     0 < jointBlockLength T hT hD hne :=
-  (exists_blockTensor_isMPOBlockLeftInverse T hT hD hne).choose_spec.1
+  (exists_blockOp_isMPOBlockLeftInverse T hT hD hne).choose_spec.1
 
 /-- **Complete zipper fusion family of the blocked tensors from split compressions.** Let the
 MPO blocks `O_a` be normal, of positive bond dimension, and pairwise not gauge equivalent up to a
@@ -268,28 +268,28 @@ one-site statement of line 269 is false in general, and the pairwise inequivalen
 to a nonzero scalar.  Documented in `docs/paper-gaps/bmwshv17_joint_block_left_inverse.tex`.
 
 Source: arXiv:1511.08090, `AnyonsPEPS.tex`, lines 156--200 and 269--277. -/
-noncomputable def ofCompressionBlocked (hT : ∀ c, Kraus.IsNormal (T c))
+noncomputable def ofCompressionBlocked [DecidableEq α] (hT : ∀ c, Kraus.IsNormal (T c))
     (hD : ∀ c, 0 < D c)
     (hne : MPSTensor.BlocksNotGaugePhaseEquiv T)
     (P : ∀ a b, PairCompression T N a b) (hP : ∀ a b, (P a b).remainder = 0) :
     CompleteZipperFusionFamily (Fin g)
-      (Kraus.blockPhysDim p (jointBlockLength T hT hD hne)) :=
-  let hspec := (exists_blockTensor_isMPOBlockLeftInverse T hT hD hne).choose_spec
+      (Fin (jointBlockLength T hT hD hne) → α) :=
+  let hspec := (exists_blockOp_isMPOBlockLeftInverse T hT hD hne).choose_spec
   ofCompression hD hspec.2.1
-    (fun a b => (P a b).blockTensor hspec.1)
-    (fun a b => (P a b).remainder_blockTensor_eq_zero (hP a b) hspec.1)
+    (fun a b => (P a b).blockOp hspec.1)
+    (fun a b => (P a b).remainder_blockOp_eq_zero (hP a b) hspec.1)
     hspec.2.2.choose hspec.2.2.choose_spec
 
 /-- The tensors of `ofCompressionBlocked` are the blocked tensors. -/
-theorem ofCompressionBlocked_tensor (hT : ∀ c, Kraus.IsNormal (T c))
+theorem ofCompressionBlocked_tensor [DecidableEq α] (hT : ∀ c, Kraus.IsNormal (T c))
     (hD : ∀ c, 0 < D c) (hne) (P : ∀ a b, PairCompression T N a b)
     (hP : ∀ a b, (P a b).remainder = 0) (c : Fin g) :
     (ofCompressionBlocked hT hD hne P hP).tensor c =
-      MPOTensor.blockTensor (T c) (jointBlockLength T hT hD hne) := rfl
+      (T c).blockOp (jointBlockLength T hT hD hne) := rfl
 
 /-- The fusion tensor `X^c_{ab,μ}` of `ofCompressionBlocked` is the compression map `V_{(c,μ)}`
 of the unblocked compression of `O_a O_b`. -/
-theorem ofCompressionBlocked_fusionTensor (hT : ∀ c, Kraus.IsNormal (T c))
+theorem ofCompressionBlocked_fusionTensor [DecidableEq α] (hT : ∀ c, Kraus.IsNormal (T c))
     (hD : ∀ c, 0 < D c) (hne) (P : ∀ a b, PairCompression T N a b)
     (hP : ∀ a b, (P a b).remainder = 0) (a b c : Fin g) (μ : Fin (N a b c))
     (x : Fin (D a) × Fin (D b)) (z : Fin (D c)) :
@@ -298,7 +298,7 @@ theorem ofCompressionBlocked_fusionTensor (hT : ∀ c, Kraus.IsNormal (T c))
 
 /-- The left inverse `X^{c+}_{ab,μ}` of `ofCompressionBlocked` is the compression map
 `W_{(c,μ)}` of the unblocked compression of `O_a O_b`. -/
-theorem ofCompressionBlocked_fusionTensorLeftInverse
+theorem ofCompressionBlocked_fusionTensorLeftInverse [DecidableEq α]
     (hT : ∀ c, Kraus.IsNormal (T c)) (hD : ∀ c, 0 < D c) (hne)
     (P : ∀ a b, PairCompression T N a b) (hP : ∀ a b, (P a b).remainder = 0) (a b c : Fin g)
     (μ : Fin (N a b c)) (z : Fin (D c)) (x : Fin (D a) × Fin (D b)) :
@@ -317,17 +317,17 @@ built for the blocked tensors.  Documented in
 
 Source: arXiv:1511.08090, `AnyonsPEPS.tex`, lines 156--200 and 269--277; arXiv:2203.12563,
 `REsubmission.tex`, lines 361--362 (the fusion rules). -/
-noncomputable def ofStarBlocked (hT : ∀ c, Kraus.IsNormal (T c))
+noncomputable def ofStarBlocked [DecidableEq α] (hT : ∀ c, Kraus.IsNormal (T c))
     (hD : ∀ c, 0 < D c)
     (hne : MPSTensor.BlocksNotGaugePhaseEquiv T)
-    (htr : ∀ a b, ∀ w : List (Fin p × Fin p), w ≠ [] →
+    (htr : ∀ a b, ∀ w : List (α × α), w ≠ [] →
       Matrix.trace (Kraus.evalWord (mulTensor (T a) (T b)) w) =
         ∑ s : (c : Fin g) × Fin (N a b c),
           Matrix.trace (Kraus.evalWord (T s.1) w))
     (hstar : ∀ a b, ∀ i, (mulTensor (T a) (T b) i)ᴴ ∈
       Algebra.adjoin ℂ (Set.range (mulTensor (T a) (T b)))) :
     CompleteZipperFusionFamily (Fin g)
-      (Kraus.blockPhysDim p (jointBlockLength T hT hD hne)) :=
+      (Fin (jointBlockLength T hT hD hne) → α) :=
   let hsplit : ∀ a b, ∃ P : PairCompression T N a b, P.remainder = 0 := fun a b =>
     MPSTensor.exists_multiBlockCompression_remainder_eq_zero_of_star
       (D := fun s : (c : Fin g) × Fin (N a b c) => D s.1) Finset.univ
@@ -346,15 +346,16 @@ section
 
 namespace MPSTensor
 
-/-- Individually injective, pairwise gauge-phase-inequivalent blocks have a
-common positive simultaneous spanning length, without a spectral-radius-one
+/-- Individually injective, pairwise gauge-phase-inequivalent blocks over any finite physical
+alphabet have a common positive simultaneous spanning length, without a spectral-radius-one
 assumption on any original block. -/
-private theorem exists_positive_wordTupleSpanTop_of_isInjective_fin
-    {d g : ℕ} {dim : Fin g → ℕ}
-    {B : (j : Fin g) → MPSTensor d (dim j)}
+theorem exists_positive_wordTupleSpanTop_of_isInjective
+    {α : Type*} [Finite α] {g : ℕ} {dim : Fin g → ℕ}
+    {B : (j : Fin g) → MPTensor α (Fin (dim j))}
     (hInj : ∀ j, Kraus.IsInjective (B j)) (hdimPos : ∀ j, 0 < dim j)
-    (hDistinct : BlocksNotGaugePhaseEquiv (α := Fin d) B) :
+    (hDistinct : BlocksNotGaugePhaseEquiv B) :
     ∃ L : ℕ, 0 < L ∧ WordTupleSpanTop B L := by
+  have := Fintype.ofFinite α
   have hScaled : ∀ j, ∃ ζ : ℂ, ζ ≠ 0 ∧ IsNormalTensor (ζ • B j) := by
     intro j
     have : NeZero (dim j) := ⟨(hdimPos j).ne'⟩
@@ -366,23 +367,6 @@ private theorem exists_positive_wordTupleSpanTop_of_isInjective_fin
     (fun j k hjk hdim hGPE => hDistinct j k hjk hdim
       (gaugePhaseEquiv_of_smul_smul_cast hdim (hscale j) (hscale k) hGPE))
   exact ⟨L, hL, wordTupleSpanTop_of_smul hscale hSpan⟩
-
-/-- Individually injective, pairwise gauge-phase-inequivalent blocks over any finite physical
-alphabet have a common positive simultaneous spanning length, without a spectral-radius-one
-assumption on any original block. -/
-theorem exists_positive_wordTupleSpanTop_of_isInjective
-    {α : Type*} [Finite α] {g : ℕ} {dim : Fin g → ℕ}
-    {B : (j : Fin g) → MPTensor α (Fin (dim j))}
-    (hInj : ∀ j, Kraus.IsInjective (B j)) (hdimPos : ∀ j, 0 < dim j)
-    (hDistinct : BlocksNotGaugePhaseEquiv B) :
-    ∃ L : ℕ, 0 < L ∧ WordTupleSpanTop B L := by
-  have := Fintype.ofFinite α
-  let e := (Fintype.equivFin α).symm
-  obtain ⟨L, hL, hSpan⟩ := exists_positive_wordTupleSpanTop_of_isInjective_fin
-    (B := fun j ↦ Kraus.reindexPhysical e (B j))
-    (fun j ↦ (isInjective_reindexPhysical_equiv e (B j)).2 (hInj j)) hdimPos
-    (hDistinct.reindexPhysical e)
-  exact ⟨L, hL, (wordTupleSpanTop_reindexPhysical_equiv e B L).1 hSpan⟩
 
 end MPSTensor
 

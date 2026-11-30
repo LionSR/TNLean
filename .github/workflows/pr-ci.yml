@@ -60,7 +60,6 @@ jobs:
               - '.github/workflows/**'
             blueprint:
               - 'blueprint/**'
-              - 'docs/slides/**'
               - 'tenkz.toml'
               - 'scripts/**'
               - '.github/workflows/**'
@@ -380,8 +379,7 @@ jobs:
         run: |
           python3 .deps/tenkz/scripts/tenkz_lint.py \
             'blueprint/src/chapter/*.tex' \
-            'blueprint/src/figures/*.tex' \
-            'docs/slides/*.tex'
+            'blueprint/src/figures/*.tex'
 
       - name: Lint LaTeX (chktex)
         if: env.TEX_CHANGED == 'true'

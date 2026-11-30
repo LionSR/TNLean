@@ -22,7 +22,8 @@ open scoped Matrix BigOperators
 
 namespace MPOTensor
 
-variable {d D E : ℕ} {U : MPOTensor d D} {V : MPOTensor d E}
+variable {α : Type*} [Fintype α] {D E : ℕ}
+  {U : MPTensor (α × α) (Fin D)} {V : MPTensor (α × α) (Fin E)}
   {A : Matrix (Fin E) (Fin D) ℂ} {B : Matrix (Fin D) (Fin E) ℂ}
 
 /-- A rectangular reduction contracts doubled open words with the doubled
@@ -33,19 +34,16 @@ Sources: arXiv:1706.07329v2, Definition following Proposition 20;
 arXiv:1703.09188, the double-layer contractions of Definition III.2. -/
 theorem doubleLayer_evalWord_of_isReduction
     (h : MPTensor.IsReduction U V A B)
-    {N : ℕ} (σ τ : Fin N → Fin d) :
+    {N : ℕ} (σ τ : Fin N → α) :
     doubledBondMap A * evalWord (doubleLayerTensor U) (List.ofFn σ) (List.ofFn τ) *
         doubledBondMap B =
       evalWord (doubleLayerTensor V) (List.ofFn σ) (List.ofFn τ) := by
-  let I := (Kraus.decodeBlockEquiv d N).symm σ
-  let J := (Kraus.decodeBlockEquiv d N).symm τ
-  have hblock := eq_rectangularSandwich_of_isReduction (isReduction_blockTensor h N)
+  have hblock := eq_rectangularSandwich_of_isReduction (isReduction_blockOp h N)
   calc
-    _ = doubleLayerTensor (fun ij ↦ A * blockTensor U N ij * B) (I, J) := by
-      rw [doubleLayer_rectangularSandwich]
-      simp only [I, J, doubleLayerTensor_blockTensor_decodeBlockEquiv_symm]
-    _ = doubleLayerTensor (blockTensor V N) (I, J) := by rw [← hblock]
-    _ = _ := doubleLayerTensor_blockTensor_decodeBlockEquiv_symm V N σ τ
+    _ = doubleLayerTensor (fun ij ↦ A * U.blockOp N ij * B) (σ, τ) := by
+      rw [doubleLayer_rectangularSandwich, doubleLayerTensor_blockOp, blockOp_apply_eq_evalWord]
+    _ = doubleLayerTensor (V.blockOp N) (σ, τ) := by rw [← hblock]
+    _ = _ := by rw [doubleLayerTensor_blockOp, blockOp_apply_eq_evalWord]
 
 /-- The normalized-diagonal insertion identity of a simple tensor descends
 through a full-word rectangular reduction, without physically blocking the
@@ -54,19 +52,18 @@ target tensor.
 Source: arXiv:1703.09188, equations `simple1`, `simple2`, and `Erightleft`,
 lines 269--281 and 356--374. -/
 theorem IsMPUSimple.normalizedDiagonal_insertion_of_isReduction
-    [NeZero d] (hU : IsMPUSimple U)
+    [DecidableEq α] [Nonempty α] (hU : IsMPUSimple U)
     (h : MPTensor.IsReduction U V A B)
-    (i j k l : Fin d) :
+    (i j k l : α) :
     doubleLayerTensor V (i, j) * normalizedDiagonal (doubleLayerTensor V) *
         doubleLayerTensor V (k, l) =
       doubleLayerTensor V (i, j) * doubleLayerTensor V (k, l) := by
-  classical
   have htwo : doubledBondMap A *
       (doubleLayerTensor U (i, j) * doubleLayerTensor U (k, l)) * doubledBondMap B =
       doubleLayerTensor V (i, j) * doubleLayerTensor V (k, l) := by
     simpa [List.ofFn_succ, List.ofFn_zero, evalWord] using
       doubleLayer_evalWord_of_isReduction h ![i, k] ![j, l]
-  have hthree (q : Fin d) : doubledBondMap A *
+  have hthree (q : α) : doubledBondMap A *
       (doubleLayerTensor U (i, j) * doubleLayerTensor U (q, q) * doubleLayerTensor U (k, l)) *
         doubledBondMap B =
       doubleLayerTensor V (i, j) * doubleLayerTensor V (q, q) * doubleLayerTensor V (k, l) := by
@@ -74,7 +71,7 @@ theorem IsMPUSimple.normalizedDiagonal_insertion_of_isReduction
       doubleLayer_evalWord_of_isReduction h ![i, q, k] ![j, q, l]
   have hLHS : doubleLayerTensor V (i, j) * normalizedDiagonal (doubleLayerTensor V) *
         doubleLayerTensor V (k, l) =
-      (d : ℂ)⁻¹ • ∑ q : Fin d,
+      (Fintype.card α : ℂ)⁻¹ • ∑ q : α,
         doubleLayerTensor V (i, j) * doubleLayerTensor V (q, q) *
           doubleLayerTensor V (k, l) := by
     rw [normalizedDiagonal_eq_smul_sum_diagonal, Matrix.mul_smul, Matrix.smul_mul,
@@ -82,7 +79,7 @@ theorem IsMPUSimple.normalizedDiagonal_insertion_of_isReduction
   have hRHS : doubledBondMap A *
         (doubleLayerTensor U (i, j) * normalizedDiagonal (doubleLayerTensor U) *
           doubleLayerTensor U (k, l)) * doubledBondMap B =
-      (d : ℂ)⁻¹ • ∑ q : Fin d,
+      (Fintype.card α : ℂ)⁻¹ • ∑ q : α,
         doubledBondMap A *
           (doubleLayerTensor U (i, j) * doubleLayerTensor U (q, q) *
             doubleLayerTensor U (k, l)) * doubledBondMap B := by
@@ -91,10 +88,10 @@ theorem IsMPUSimple.normalizedDiagonal_insertion_of_isReduction
       Matrix.mul_sum, Matrix.sum_mul]
   calc doubleLayerTensor V (i, j) * normalizedDiagonal (doubleLayerTensor V) *
           doubleLayerTensor V (k, l)
-      = (d : ℂ)⁻¹ • ∑ q : Fin d,
+      = (Fintype.card α : ℂ)⁻¹ • ∑ q : α,
           doubleLayerTensor V (i, j) * doubleLayerTensor V (q, q) *
             doubleLayerTensor V (k, l) := hLHS
-    _ = (d : ℂ)⁻¹ • ∑ q : Fin d,
+    _ = (Fintype.card α : ℂ)⁻¹ • ∑ q : α,
           doubledBondMap A *
             (doubleLayerTensor U (i, j) * doubleLayerTensor U (q, q) *
               doubleLayerTensor U (k, l)) * doubledBondMap B := by
@@ -114,11 +111,11 @@ power supplies the rank-one insertion; no further physical blocking is used.
 
 Source: arXiv:1703.09188, canonical-form discussion and Definition III.2,
 lines 269--281 and 319--374. -/
-theorem IsMPUCanonicalFormII.isMPUSimple_of_isReduction
+theorem IsMPUCanonicalFormII.isMPUSimple_of_isReduction [DecidableEq α]
     (hV : IsMPUCanonicalFormII V) (hU : IsMPUSimple U)
     (h : MPTensor.IsReduction U V A B) :
     IsMPUSimple V := by
-  let : NeZero d := hV.neZero_phys
+  have := hV.nonempty_phys
   exact hV.isMPU.isMPUSimple_of_simple2 _ _
     (simple2_of_normalizedDiagonal_insertion
       (hU.normalizedDiagonal_insertion_of_isReduction h) _ _

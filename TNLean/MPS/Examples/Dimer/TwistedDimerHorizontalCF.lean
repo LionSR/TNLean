@@ -293,7 +293,7 @@ blocks, both with weight $5/8$, and the bond permutation `ambientCoisometry`.
 
 Source: arXiv:1606.00608, Section 2.3, lines 214--245 and eq. `II_CF1`
 (project example). -/
-def canonicalFormData : MPTensor.CPSVCanonicalFormData T where
+def canonicalFormData : MPTensor.CanonicalFormData T where
   r := 2
   dim := fun _ => 4
   dim_pos := fun _ => by norm_num
@@ -310,7 +310,7 @@ def canonicalFormData : MPTensor.CPSVCanonicalFormData T where
 
 Source: arXiv:1606.00608, Section 2.3, lines 214--245 and eq. `II_CF1`
 (project example). -/
-theorem T_isCPSVCanonicalForm : MPTensor.IsCPSVCanonicalForm T :=
+theorem T_isCanonicalForm : MPTensor.IsCanonicalForm T :=
   ⟨canonicalFormData⟩
 
 end MPOTensor.TwistedDimer

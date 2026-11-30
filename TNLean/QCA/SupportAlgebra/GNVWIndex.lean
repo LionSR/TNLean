@@ -28,8 +28,8 @@ The already supplied nearest-neighbour presentation is retained.
 namespace SpinChain
 namespace PropagatesWithin
 
-variable {d : ℕ} [NeZero d]
-  {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
 
 /-- One coherent positive matrix-size family of the actual support
 algebras, chosen from their derived presentations and size identities;
@@ -51,9 +51,9 @@ theorem supportAlgebraMatrixSize_spec
         Matrix (Fin (supportAlgebraMatrixSize hω (2 * x + 1)))
           (Fin (supportAlgebraMatrixSize hω (2 * x + 1))) ℂ)) ∧
       (∀ x, supportAlgebraMatrixSize hω (2 * x) *
-        supportAlgebraMatrixSize hω (2 * x + 1) = d * d) ∧
+        supportAlgebraMatrixSize hω (2 * x + 1) = Fintype.card α * Fintype.card α) ∧
       (∀ x, supportAlgebraMatrixSize hω (2 * x + 1) *
-        supportAlgebraMatrixSize hω (2 * x + 2) = d * d) :=
+        supportAlgebraMatrixSize hω (2 * x + 2) = Fintype.card α * Fintype.card α) :=
   Classical.choose_spec (exists_supportAlgebra_matrixSizes_mul hω)
 
 /-- Actual support matrix sizes are positive, rather than possibly zero
@@ -100,17 +100,17 @@ does not assert a composition law for automorphisms.
 Source: GNVW, arXiv:0910.3675v2, equation dimtransfer, lines 1317--1329. -/
 noncomputable def gnvwIndex (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) :
     {q : ℚ // 0 < q} :=
-  ⟨(supportAlgebraMatrixSize hω 0 : ℚ) / (d : ℚ), by
+  ⟨(supportAlgebraMatrixSize hω 0 : ℚ) / (Fintype.card α : ℚ), by
     exact div_pos
       (by exact_mod_cast (NeZero.pos (supportAlgebraMatrixSize hω 0)))
-      (by exact_mod_cast (NeZero.pos d))⟩
+      (by exact_mod_cast Fintype.card_pos (α := α))⟩
 
 /-- The fixed-cut index has the even ratio at every integer cut;
 GNVW, arXiv:0910.3675v2, equation dimtransfer, lines 1317--1324. -/
 theorem coe_gnvwIndex_eq_even
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
-    (gnvwIndex hω : ℚ) = (supportAlgebraMatrixSize hω (2 * x) : ℚ) / (d : ℚ) := by
-  change (supportAlgebraMatrixSize hω 0 : ℚ) / (d : ℚ) = _
+    (gnvwIndex hω : ℚ) = (supportAlgebraMatrixSize hω (2 * x) : ℚ) / (Fintype.card α : ℚ) := by
+  change (supportAlgebraMatrixSize hω 0 : ℚ) / (Fintype.card α : ℚ) = _
   rw [supportAlgebraMatrixSize_even_eq_zero]
 
 /-- The ratio is explicitly independent of any two integer cuts, as a
@@ -118,8 +118,8 @@ consequence of the single fixed-cut index. Source: GNVW,
 arXiv:0910.3675v2, equation dimtransfer, lines 1317--1324. -/
 theorem gnvwIndex_ratio_eq
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x y : ℤ) :
-    (supportAlgebraMatrixSize hω (2 * x) : ℚ) / (d : ℚ) =
-      (supportAlgebraMatrixSize hω (2 * y) : ℚ) / (d : ℚ) :=
+    (supportAlgebraMatrixSize hω (2 * x) : ℚ) / (Fintype.card α : ℚ) =
+      (supportAlgebraMatrixSize hω (2 * y) : ℚ) / (Fintype.card α : ℚ) :=
   (coe_gnvwIndex_eq_even hω x).symm.trans (coe_gnvwIndex_eq_even hω y)
 
 /-- The reciprocal odd-size presentation of the same index, using the
@@ -127,10 +127,10 @@ same ordered support family; it is not a reconstruction after changing
 cell pairing. GNVW equation dimtransfer, arXiv:0910.3675v2, lines 1317--1324. -/
 theorem coe_gnvwIndex_eq_odd
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
-    (gnvwIndex hω : ℚ) = (d : ℚ) / (supportAlgebraMatrixSize hω (2 * x + 1) : ℚ) := by
+    (gnvwIndex hω : ℚ) = (Fintype.card α : ℚ) / (supportAlgebraMatrixSize hω (2 * x + 1) : ℚ) := by
   rw [coe_gnvwIndex_eq_even hω x]
   apply (div_eq_div_iff
-    (by exact_mod_cast NeZero.ne d : (d : ℚ) ≠ 0)
+    (by exact_mod_cast Fintype.card_ne_zero (α := α) : (Fintype.card α : ℚ) ≠ 0)
     (by exact_mod_cast NeZero.ne (supportAlgebraMatrixSize hω (2 * x + 1)) :
       (supportAlgebraMatrixSize hω (2 * x + 1) : ℚ) ≠ 0)).mpr
   exact_mod_cast (supportAlgebraMatrixSize_spec hω).2.2.2.1 x
@@ -139,7 +139,8 @@ theorem coe_gnvwIndex_eq_odd
 is assumed; GNVW equation dimtransfer, arXiv:0910.3675v2, lines 1317--1324. -/
 theorem coe_gnvwIndex_eq_next_even
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
-    (gnvwIndex hω : ℚ) = (supportAlgebraMatrixSize hω (2 * x + 2) : ℚ) / (d : ℚ) := by
+    (gnvwIndex hω : ℚ) =
+      (supportAlgebraMatrixSize hω (2 * x + 2) : ℚ) / (Fintype.card α : ℚ) := by
   simpa only [show 2 * (x + 1) = 2 * x + 2 by ring]
     using coe_gnvwIndex_eq_even hω (x + 1)
 
@@ -167,7 +168,7 @@ choice of presentation; GNVW, arXiv:0910.3675v2, lines 1278--1324. -/
 theorem coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) {s : ℕ}
     (e : ↥(evenSupportAlgebra hω x) ≃⋆ₐ[ℂ] Matrix (Fin s) (Fin s) ℂ) :
-    (gnvwIndex hω : ℚ) = (s : ℚ) / (d : ℚ) := by
+    (gnvwIndex hω : ℚ) = (s : ℚ) / (Fintype.card α : ℚ) := by
   rw [coe_gnvwIndex_eq_even hω x, supportAlgebraMatrixSize_even_eq_of_equiv hω x e]
 
 end PropagatesWithin

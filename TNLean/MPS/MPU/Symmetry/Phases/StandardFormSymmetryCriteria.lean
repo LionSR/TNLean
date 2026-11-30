@@ -31,7 +31,7 @@ explicit "not necessarily in CF" qualifiers elsewhere (lines 710--747, 871,
 
 **Length convention.** From line 1209 on, the source places two spins on each
 site of the standard-form chain. The symmetry hypotheses are therefore stated
-for `mpo (blockTwo V) N` at even `N`, that is, at original chain lengths
+for `mpo (V.blockOp 2) N` at even `N`, that is, at original chain lengths
 divisible by four, exactly as in the source propositions. They say nothing
 about original lengths `2 mod 4`. For example, the one-site tensor `e^{iπ/4}·1`
 has gates `u = i·1`, `v = 1` satisfying `UUdaggertrick` with `σ = -1`, while its
@@ -96,11 +96,13 @@ physical dimension has index zero. Source: arXiv:1703.09188, Definition
 theorem index_eq_zero_of_rightRank_eq_phys (hV : IsMPUCanonicalFormII V)
     (hsimple : IsMPUSimple V) (hr : r[V] = d) : hV.index = 0 := by
   have hd : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hV.neZero_phys.out
-  have hS : IsMPUSimple (MPOTensor.blockTensor V 1) := by
-    rw [blockTensor_one_eq_reindexPhysical]
+  have hS : IsMPUSimple (V.blockOp 1) := by
+    rw [blockOp_one_eq_reindexPhysical]
     exact hsimple.reindexPhysical _
-  rw [hV.index_eq_logb_rightRank_div Nat.one_pos hS, blockTensor_one_eq_reindexPhysical,
-    rightRank_reindexPhysical, hr, pow_one, div_self hd, Real.logb_one]
+  have h := hV.index_eq_logb_rightRank_div Nat.one_pos hS
+  rw [blockOp_one_eq_reindexPhysical, rightRank_reindexPhysical, Fintype.card_fin,
+    hr, pow_one, div_self hd, Real.logb_one] at h
+  exact h
 
 /-- Time-reversal invariance of the standard form at every even length forces
 the index of the simple canonical tensor to vanish. Source: arXiv:1703.09188,
@@ -108,10 +110,11 @@ the discussion preceding Proposition `PropChiral`, lines 1199--1207. -/
 theorem index_eq_zero_of_standardForm_even_mpo_eq_adjoint
     (hV : IsMPUCanonicalFormII V) (hsimple : IsMPUSimple V)
     (hTR : ∀ N : ℕ, 1 < N → Even N →
-      mpo (MPOTensor.blockTwo V) N = (mpo (MPOTensor.blockTwo V) N)ᴴ) :
+      mpo (V.blockOp 2) N = (mpo (V.blockOp 2) N)ᴴ) :
     hV.index = 0 :=
   hV.index_eq_zero_of_rightRank_eq_phys hsimple
-    (hV.sourceRanks_eq_phys_of_standardForm_even_mpo_eq_adjoint hsimple hTR).1
+    (by simpa only [Fintype.card_fin] using
+      (hV.sourceRanks_eq_phys_of_standardForm_even_mpo_eq_adjoint hsimple hTR).1)
 
 /-- Transposition invariance of the standard form at every even length forces
 the index of the simple canonical tensor to vanish. Source: arXiv:1703.09188,
@@ -120,11 +123,12 @@ the discussion preceding Proposition `prop:local-char-transposition`, lines
 theorem index_eq_zero_of_standardForm_even_mpo_eq_transpose
     (hV : IsMPUCanonicalFormII V) (hsimple : IsMPUSimple V)
     (hTR : ∀ N : ℕ, 1 < N → Even N →
-      mpo (MPOTensor.blockTwo V) N = (mpo (MPOTensor.blockTwo V) N)ᵀ) :
+      mpo (V.blockOp 2) N = (mpo (V.blockOp 2) N)ᵀ) :
     hV.index = 0 :=
   hV.index_eq_zero_of_rightRank_eq_phys hsimple
-    ((hV.twoSiteStandardFormData hsimple).intermediateRanks_eq_phys_of_even_mpo_eq_transpose
-      hV.blockTwo hTR).1
+    (by simpa only [Fintype.card_fin] using
+      ((hV.twoSiteStandardFormData hsimple).intermediateRanks_eq_phys_of_even_mpo_eq_transpose
+        (hV.blockOp 2 (by decide)) hTR).1)
 
 /-- **Local characterization of time reversal.** Let `u, v` be the gates of a
 standard form of the two-site block of a tensor in canonical form II. The
@@ -140,9 +144,9 @@ theorem standardForm_even_timeReversal_iff
     {ℓ r : ℕ} (hV : IsMPUCanonicalFormII V)
     {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
     {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData (MPOTensor.blockTwo V) u v) :
+    (S : TwoSiteStandardFormData (V.blockOp 2) u v) :
     (∀ N : ℕ, 1 < N → Even N →
-        mpo (MPOTensor.blockTwo V) N = (mpo (MPOTensor.blockTwo V) N)ᴴ) ↔
+        mpo (V.blockOp 2) N = (mpo (V.blockOp 2) N)ᴴ) ↔
       ∃ (hr : r = d) (hl : ℓ = d) (σ : ℂ)
         (x : Matrix.unitaryGroup (Fin d × Fin d) ℂ),
         let u₀ := Matrix.reindex (Equiv.prodCongr (finCongr hl) (finCongr hr))
@@ -154,7 +158,7 @@ theorem standardForm_even_timeReversal_iff
           σ • ((x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) ⊗ₖ
               (x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)ᴴ) *
             (staircaseMiddle (A := Fin d) (E := Fin d) v₀)ᴴ :=
-  S.even_timeReversal_iff_exists_certificate hV.blockTwo
+  S.even_timeReversal_iff_exists_certificate (hV.blockOp 2 (by decide))
 
 /-- **Local characterization of transposition.** Let `u, v` be the gates of a
 standard form of the two-site block of a tensor in canonical form II. The
@@ -170,9 +174,9 @@ theorem standardForm_even_transposition_iff
     {ℓ r : ℕ} (hV : IsMPUCanonicalFormII V)
     {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
     {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData (MPOTensor.blockTwo V) u v) :
+    (S : TwoSiteStandardFormData (V.blockOp 2) u v) :
     (∀ N : ℕ, 1 < N → Even N →
-        mpo (MPOTensor.blockTwo V) N = (mpo (MPOTensor.blockTwo V) N)ᵀ) ↔
+        mpo (V.blockOp 2) N = (mpo (V.blockOp 2) N)ᵀ) ↔
       ∃ (hr : r = d) (hl : ℓ = d) (φ : ℝ)
         (x : Matrix.unitaryGroup (Fin d × Fin d) ℂ),
         let u₀ := Matrix.reindex (Equiv.prodCongr (finCongr hl) (finCongr hr))
@@ -184,9 +188,9 @@ theorem standardForm_even_transposition_iff
             ((x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) ⊗ₖ
               (x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)ᵀ) *
             (staircaseMiddle (A := Fin d) (E := Fin d) v₀)ᵀ := by
-  refine ⟨S.exists_transposition_exponential_certificate hV.blockTwo, ?_⟩
+  refine ⟨S.exists_transposition_exponential_certificate (hV.blockOp 2 (by decide)), ?_⟩
   rintro ⟨hr, hl, φ, x, hlocal⟩
-  refine (S.even_transposition_iff_exists_certificate hV.blockTwo).mpr
+  refine (S.even_transposition_iff_exists_certificate (hV.blockOp 2 (by decide))).mpr
     ⟨hr, hl, Complex.exp ((φ : ℂ) * Complex.I), x, ?_, hlocal⟩
   rw [Complex.norm_exp_ofReal_mul_I]
 
@@ -221,9 +225,9 @@ theorem standardForm_timeReversalSign
     {ℓ r : ℕ} (hV : IsMPUCanonicalFormII V)
     {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
     {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData (MPOTensor.blockTwo V) u v)
+    (S : TwoSiteStandardFormData (V.blockOp 2) u v)
     (hTR : ∀ N : ℕ, 1 < N → Even N →
-      mpo (MPOTensor.blockTwo V) N = (mpo (MPOTensor.blockTwo V) N)ᴴ) :
+      mpo (V.blockOp 2) N = (mpo (V.blockOp 2) N)ᴴ) :
     ∃ (hr : r = d) (hl : ℓ = d) (x : Matrix.unitaryGroup (Fin d × Fin d) ℂ),
       let u₀ := Matrix.reindex (Equiv.prodCongr (finCongr hl) (finCongr hr))
         (Equiv.refl _) u

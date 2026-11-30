@@ -127,7 +127,7 @@ theorem exists_wallConfig_wallSplit {u w L : ℕ} (u' v w' : ℕ)
 
 namespace GroupFamily
 
-variable {G X : Type*} [Group G] {F : GroupFamily G d} [MulAction G X] {D : X → ℕ}
+variable {G X : Type*} [Group G] {F : GroupFamily G (Fin d)} [MulAction G X] {D : X → ℕ}
   {A : (x : X) → MPSTensor d (D x)}
 
 namespace BlockActionData

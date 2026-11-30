@@ -65,7 +65,7 @@ canonical forms is separate and is not claimed here.
   Hausdorff topological monoid is idempotent.
 * `MPSTensor.AppearsAsRenormalizationFlowLimit`: appearance as a limit of a
   dyadic transfer-matrix orbit.
-* `MPSTensor.appearsAsRenormalizationFlowLimit_iff_hasPhysicalBlockingIsometry`:
+* `MPSTensor.appearsAsRenormalizationFlowLimit_iff_kraus_isometry`:
   the flow-limit form of CPSV16 Theorem 3.1.
 
 ### References
@@ -185,7 +185,7 @@ theorem IsTransferIdempotent.of_appearsAsRenormalizationFlowLimit
   change transferMatrix (Kraus.transferMap A) * transferMatrix (Kraus.transferMap A) =
     transferMatrix (Kraus.transferMap A) at hIdem
   apply transferMatrix_injective
-  simpa only [transferMatrix_comp] using hIdem
+  simpa only [Module.End.mul_eq_comp, transferMatrix_comp] using hIdem
 
 /-- An idempotent transfer map gives a constant dyadic renormalization orbit.
 
@@ -227,11 +227,14 @@ renormalization equation at lines 389--394, the source diagrams, and the
 Appendix argument give the well-formed equation used here. This correction
 changes no hypothesis or conclusion; see
 `docs/paper-gaps/cpsv16_renormalization_flow_index_typo.tex`. -/
-theorem appearsAsRenormalizationFlowLimit_iff_hasPhysicalBlockingIsometry
+theorem appearsAsRenormalizationFlowLimit_iff_kraus_isometry
     (A : MPSTensor d D) :
-    AppearsAsRenormalizationFlowLimit A ↔ HasPhysicalBlockingIsometry A := by
+    AppearsAsRenormalizationFlowLimit A ↔
+      ∃ V : Matrix (Fin d × Fin d) (Fin d) ℂ,
+        V.conjTranspose * V = 1 ∧
+        ∀ i₁ i₂ : Fin d, A i₁ * A i₂ = ∑ j : Fin d, V (i₁, i₂) j • A j := by
   rw [appearsAsRenormalizationFlowLimit_iff_isTransferIdempotent,
-    isTransferIdempotent_iff_hasPhysicalBlockingIsometry]
+    isTransferIdempotent_iff_kraus_isometry]
 
 end MPSTensor
 end

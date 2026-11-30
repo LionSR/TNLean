@@ -16,6 +16,8 @@ rational additions, subtractions, and multiplications, as in the counted
 single-chain contraction.
 -/
 
+open BoundarySDP
+
 namespace TNLean.MPS.AreaLaw.RationalGramContractionCost
 
 open RationalContractionCost

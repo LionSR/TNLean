@@ -27,16 +27,18 @@ open scoped Matrix Kronecker ComplexOrder BigOperators
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [Fintype α] [DecidableEq α] in
 /-- The first source cut conjugates coefficient by coefficient, in the
 comparison of `prop1conj` (arXiv:1703.09188, lines 1030–1033). -/
-theorem sourceCutM₁_mapStar (U : MPOTensor d D) :
+theorem sourceCutM₁_mapStar (U : MPTensor (α × α) (Fin D)) :
     sourceCutM₁ (mapStar U) = (sourceCutM₁ U).map (starRingEnd ℂ) := rfl
 
+omit [Fintype α] [DecidableEq α] in
 /-- The second source cut conjugates coefficient by coefficient, in the
 comparison of `prop1conj` (arXiv:1703.09188, lines 1030–1033). -/
-theorem sourceCutM₂_mapStar (U : MPOTensor d D) :
+theorem sourceCutM₂_mapStar (U : MPTensor (α × α) (Fin D)) :
     sourceCutM₂ (mapStar U) = (sourceCutM₂ U).map (starRingEnd ℂ) := rfl
 
 private theorem rank_map_star {a b : Type*} [Finite a] [Fintype b]
@@ -46,9 +48,10 @@ private theorem rank_map_star {a b : Type*} [Finite a] [Fintype b]
   have h : M.map (starRingEnd ℂ) = Mᴴᵀ := by ext i j; rfl
   rw [h, Matrix.rank_transpose, Matrix.rank_conjTranspose]
 
+omit [DecidableEq α] in
 /-- Both source ranks are unchanged under conjugation, as used before
 `prop1conj` in arXiv:1703.09188, lines 1008–1012. -/
-theorem source_ranks_mapStar (U : MPOTensor d D) :
+theorem source_ranks_mapStar (U : MPTensor (α × α) (Fin D)) :
     r[mapStar U] = r[U] ∧ ℓ[mapStar U] = ℓ[U] := by
   constructor
   · change ((sourceCutM₁ U).map (starRingEnd ℂ)).rank = _
@@ -56,12 +59,13 @@ theorem source_ranks_mapStar (U : MPOTensor d D) :
   · change ((sourceCutM₂ U).map (starRingEnd ℂ)).rank = _
     exact rank_map_star _
 
+omit [DecidableEq α] in
 /-- Normalized flattening commutes with entrywise conjugation, since the
 normalizing scalar is real. Source: arXiv:1703.09188, `eq:transfer-op`,
 lines 336–340, in the comparison of `prop1conj`, lines 1030–1033. -/
-theorem normalizedFlattening_mapStar (U : MPOTensor d D) :
-    (mapStar U).normalizedFlattening = MPSTensor.mapStar U.normalizedFlattening := by
-  ext i α β
+theorem normalizedFlattening_mapStar (U : MPTensor (α × α) (Fin D)) :
+    (normalizedFlattening (mapStar U)) = MPSTensor.mapStar (normalizedFlattening U) := by
+  ext i a b
   simp [normalizedFlattening, MPOTensor.mapStar, MPSTensor.mapStar,
     Matrix.smul_apply, Matrix.map_apply]
 
@@ -69,24 +73,24 @@ theorem normalizedFlattening_mapStar (U : MPOTensor d D) :
 fixed matrix transport to the coefficientwise conjugate tensor. This is the
 canonical-data comparison in arXiv:1703.09188, proof of `prop1conj`,
 lines 1030–1033, with `Erightleft`, lines 269–281. -/
-noncomputable def IsMPUCanonicalFormII.mapStar {U : MPOTensor d D}
+noncomputable def IsMPUCanonicalFormII.mapStar {U : MPTensor (α × α) (Fin D)}
     (hU : IsMPUCanonicalFormII U) : IsMPUCanonicalFormII (MPOTensor.mapStar U) := by
   let data := hU.cfii.physicalAdjointNormalizedFlattening.reindexPhysical
-    (Equiv.prodComm (Fin d) (Fin d))
-  have heq : (MPOTensor.mapStar U).normalizedFlattening =
-      Kraus.reindexPhysical (Equiv.prodComm (Fin d) (Fin d))
-        (physicalAdjointTensor U).normalizedFlattening := by
+    (Equiv.prodComm α α)
+  have heq : (normalizedFlattening (MPOTensor.mapStar U)) =
+      Kraus.reindexPhysical (Equiv.prodComm α α)
+        (normalizedFlattening (physicalAdjointTensor U)) := by
     funext ⟨i, j⟩
-    ext α β
+    ext a b
     simp [normalizedFlattening, MPOTensor.mapStar, physicalAdjointTensor,
       Kraus.reindexPhysical, Matrix.smul_apply, Matrix.map_apply]
-  have hfull : data.toCPSVCanonicalFormData.HasFullSupport := by
-    change ∑ k, hU.cfii.toCPSVCanonicalFormData.dim k = D
+  have hfull : data.toCanonicalFormData.HasFullSupport := by
+    change ∑ k, hU.cfii.toCanonicalFormData.dim k = D
     exact hU.fullSupport_eq
   refine {
     isMPU := ?_
     cfii := heq.symm ▸ data
-    fullSupport_eq := MPSTensor.CPSVCanonicalFormIIData.hasFullSupport_cast data hfull heq
+    fullSupport_eq := MPSTensor.CanonicalFormIIData.hasFullSupport_cast data hfull heq
     ρ := hU.ρ
     ρ_posDef := hU.ρ_posDef
     ρ_isDiag := hU.ρ_isDiag
@@ -143,12 +147,12 @@ Only the canonical equality of the source-rank dimensions changes their
 indices. This transports `eq:sf-svd`, `Y1Y1X1X1`, and `YZ=1` of
 arXiv:1703.09188, lines 479–506, for the comparison in `prop1conj`,
 lines 1030–1033. -/
-noncomputable def mapStar {U : MPOTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+noncomputable def mapStar {U : MPTensor (α × α) (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (S : SourceFactors U ρ) : SourceFactors (MPOTensor.mapStar U) (ρ.map (starRingEnd ℂ)) := by
   let er := finCongr (source_ranks_mapStar U).1.symm
   let el := finCongr (source_ranks_mapStar U).2.symm
-  have hweight : sourceWeight (d := d) (ρ.map (starRingEnd ℂ)) =
-      (sourceWeight (d := d) ρ).map (starRingEnd ℂ) := by
+  have hweight : sourceWeight (α := α) (ρ.map (starRingEnd ℂ)) =
+      (sourceWeight (α := α) ρ).map (starRingEnd ℂ) := by
     ext i j
     by_cases hij : i.1 = j.1 <;>
       simp [sourceWeight, Matrix.kroneckerMap_apply, Matrix.one_apply, hij]
@@ -174,7 +178,7 @@ noncomputable def mapStar {U : MPOTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
     change Matrix.reindexLinearEquiv ℂ ℂ er (Equiv.refl _)
         (S.X₁.map (starRingEnd ℂ))ᴴ *
       Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) (Equiv.refl _)
-        (sourceWeight (d := d) (ρ.map (starRingEnd ℂ))) *
+        (sourceWeight (α := α) (ρ.map (starRingEnd ℂ))) *
       Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) er
         (S.X₁.map (starRingEnd ℂ)) = 1
     rw [Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_mul]
@@ -187,15 +191,15 @@ noncomputable def mapStar {U : MPOTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
       simpa [Matrix.IsIsometry, Matrix.map_mul,
         Matrix.conjTranspose_map (starRingEnd ℂ) (by simp [Function.Semiconj])] using h)
       (Equiv.refl _) el)
-  · change Matrix.reindexLinearEquiv ℂ ℂ er (Equiv.refl (Fin D × Fin d))
+  · change Matrix.reindexLinearEquiv ℂ ℂ er (Equiv.refl (Fin D × α))
         (S.Y₁.map (starRingEnd ℂ)) *
-      Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl (Fin D × Fin d)) er
+      Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl (Fin D × α)) er
         (S.Z₁.map (starRingEnd ℂ)) = 1
     rw [Matrix.reindexLinearEquiv_mul, ← Matrix.map_mul, S.Y₁_mul_Z₁]
     simp
-  · change Matrix.reindexLinearEquiv ℂ ℂ el (Equiv.refl (Fin d × Fin D))
+  · change Matrix.reindexLinearEquiv ℂ ℂ el (Equiv.refl (α × Fin D))
         (S.Y₂.map (starRingEnd ℂ)) *
-      Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl (Fin d × Fin D)) el
+      Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl (α × Fin D)) el
         (S.Z₂.map (starRingEnd ℂ)) = 1
     rw [Matrix.reindexLinearEquiv_mul, ← Matrix.map_mul, S.Y₂_mul_Z₂]
     simp
@@ -203,7 +207,7 @@ noncomputable def mapStar {U : MPOTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
 /-- The unshifted gate of the transported factors is the conjugate of the
 actual supplied gate, in the canonical rank coordinates. Source:
 arXiv:1703.09188, `uconjugation` and its proof, lines 1021–1033. -/
-theorem sourceU_mapStar {U : MPOTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+theorem sourceU_mapStar {U : MPTensor (α × α) (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (S : SourceFactors U ρ) :
     sourceU (MPOTensor.mapStar U) S.mapStar =
       Matrix.reindex
@@ -216,7 +220,7 @@ theorem sourceU_mapStar {U : MPOTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
 /-- The shifted gate of the transported factors is the conjugate of the
 actual supplied gate, in the canonical rank coordinates. Source:
 arXiv:1703.09188, `vconjugation` and its proof, lines 1023–1033. -/
-theorem sourceV_mapStar {U : MPOTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+theorem sourceV_mapStar {U : MPTensor (α × α) (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (S : SourceFactors U ρ) :
     sourceV (MPOTensor.mapStar U) S.mapStar =
       Matrix.reindex (Equiv.refl _)
@@ -233,7 +237,7 @@ supplied normalized source factors. The rank identifications are canonical
 casts of equal dimensions. Source: arXiv:1703.09188, `FundamentalMPU`,
 lines 624–648; used for `prop1conj`, lines 1030–1033. -/
 theorem IsMPUCanonicalFormII.exists_supplied_source_gate_unitary_gauges_of_mpo_eq
-    {U V : MPOTensor d D} (hU : IsMPUCanonicalFormII U) (hV : IsMPUCanonicalFormII V)
+    {U V : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U) (hV : IsMPUCanonicalFormII V)
     {ρ ρ' : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ) (T : SourceFactors V ρ')
     (huS : (SourceFactors.sourceU U S).IsUnitaryBetween)
     (huT : (SourceFactors.sourceU V T).IsUnitaryBetween)
@@ -313,7 +317,7 @@ private theorem remove_source_rank_reindex_right
 /-- The conjugated supplied gate is unitary whenever the supplied gate is.
 Source: arXiv:1703.09188, `prop1conj`, lines 1030–1033. -/
 theorem SourceFactors.sourceU_mapStar_isUnitaryBetween
-    {U : MPOTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
+    {U : MPTensor (α × α) (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
     (huS : (SourceFactors.sourceU U S).IsUnitaryBetween) :
     (SourceFactors.sourceU (MPOTensor.mapStar U) S.mapStar).IsUnitaryBetween := by
   rw [S.sourceU_mapStar]
@@ -325,7 +329,7 @@ entrywise conjugates, in the form given by the Fundamental Theorem, are the
 literal local conjugation equations of `prop1conj` after the canonical rank
 identifications. Source: arXiv:1703.09188, `prop1conj`, lines 1030–1033. -/
 theorem SourceFactors.exists_local_conjugation_gauges_of_gate_gauges
-    {U : MPOTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
+    {U : MPTensor (α × α) (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
     (hr : r[MPOTensor.mapStar U] = r[U]) (hl : ℓ[MPOTensor.mapStar U] = ℓ[U])
     (x : Matrix.unitaryGroup (Fin ℓ[MPOTensor.mapStar U]) ℂ)
     (y : Matrix.unitaryGroup (Fin r[MPOTensor.mapStar U]) ℂ)
@@ -376,7 +380,7 @@ theorem SourceFactors.exists_local_conjugation_gauges_of_gate_gauges
           ((SourceFactors.sourceU U S).map (starRingEnd ℂ))) =
         (SourceFactors.sourceU U S).map (starRingEnd ℂ) := by
       let E := Matrix.reindexLinearEquiv ℂ ℂ (Equiv.prodCongr el er)
-        (Equiv.refl (Fin d × Fin d))
+        (Equiv.refl (α × α))
       change E.symm (E ((SourceFactors.sourceU U S).map (starRingEnd ℂ))) = _
       exact E.symm_apply_apply _
     rw [hcancel] at h
@@ -399,7 +403,7 @@ theorem SourceFactors.exists_local_conjugation_gauges_of_gate_gauges
         (Matrix.reindex (Equiv.refl _) (Equiv.prodCongr er el)
           ((SourceFactors.sourceV U S).map (starRingEnd ℂ))) =
         (SourceFactors.sourceV U S).map (starRingEnd ℂ) := by
-      let E := Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl (Fin d × Fin d))
+      let E := Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl (α × α))
         (Equiv.prodCongr er el)
       change E.symm (E ((SourceFactors.sourceV U S).map (starRingEnd ℂ))) = _
       exact E.symm_apply_apply _
@@ -416,7 +420,7 @@ Source: arXiv:1703.09188, `prop1conj`, lines 1030–1033.
 reduced canonical presentation, not an arbitrary nonminimal ambient tensor;
 see `docs/paper-gaps/mpu_canonical_form_full_support.tex`. -/
 theorem IsMPUCanonicalFormII.exists_local_conjugation_gauges
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
     (huS : (SourceFactors.sourceU U S).IsUnitaryBetween)
     (hconj : ∀ N : ℕ, 1 < N → mpo U N = (mpo U N).map (starRingEnd ℂ)) :
@@ -439,7 +443,7 @@ skew-symmetric case for the actual supplied source gates. This completes
 the algebraic forward argument of arXiv:1703.09188, `prop1conj`,
 lines 1030–1038, in the reduced canonical presentation specified above. -/
 theorem IsMPUCanonicalFormII.exists_local_conjugation_gauges_common_transpose_case
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
     (huS : (SourceFactors.sourceU U S).IsUnitaryBetween)
     (hconj : ∀ N : ℕ, 1 < N → mpo U N = (mpo U N).map (starRingEnd ℂ)) :
@@ -456,10 +460,9 @@ theorem IsMPUCanonicalFormII.exists_local_conjugation_gauges_common_transpose_ca
         (star (y : Matrix (Fin r[U]) (Fin r[U]) ℂ) ⊗ₖ
           star (x : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ)) := by
   classical
-  let : NeZero d := hU.neZero_phys
+  have := hU.nonempty_phys
   have hpos : 0 < Fintype.card (Fin ℓ[U] × Fin r[U]) :=
-    lt_of_lt_of_le (by simpa using Nat.mul_pos (NeZero.pos d) (NeZero.pos d))
-      (huS.1.card_le _)
+    lt_of_lt_of_le (by exact Fintype.card_pos) (huS.1.card_le _)
   obtain ⟨l, r⟩ := Fintype.card_pos_iff.mp hpos
   let : Nonempty (Fin ℓ[U]) := ⟨l⟩
   let : Nonempty (Fin r[U]) := ⟨r⟩

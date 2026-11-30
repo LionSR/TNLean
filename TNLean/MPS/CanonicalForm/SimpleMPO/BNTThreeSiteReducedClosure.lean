@@ -126,21 +126,21 @@ theorem sum_mpo_threeSite_prefix_diagonal_tail
     (∑ w : Fin L → Fin d,
       mpo K (3 + L) (Fin.append u w) (Fin.append v w)) =
       Matrix.trace
-        (K.evalWord (List.ofFn u) (List.ofFn v) * physTraceTransfer K ^ L) := by
+        (evalWord K (List.ofFn u) (List.ofFn v) * physTraceTransfer K ^ L) := by
   simp only [mpo_apply, mpoMatrixEntry]
   have hwords (a : Fin 3 → Fin d) (w : Fin L → Fin d) :
       List.ofFn (Fin.append a w) = List.ofFn a ++ List.ofFn w := by
     exact List.ofFn_fin_append a w
   simp_rw [hwords]
   have heval (w : Fin L → Fin d) :
-      K.evalWord (List.ofFn u ++ List.ofFn w) (List.ofFn v ++ List.ofFn w) =
-        K.evalWord (List.ofFn u) (List.ofFn v) *
-          K.evalWord (List.ofFn w) (List.ofFn w) := by
-    exact K.evalWord_append _ _ _ _ (by simp)
+      evalWord K (List.ofFn u ++ List.ofFn w) (List.ofFn v ++ List.ofFn w) =
+        evalWord K (List.ofFn u) (List.ofFn v) *
+          evalWord K (List.ofFn w) (List.ofFn w) := by
+    exact evalWord_append K _ _ _ _ (by simp)
   simp_rw [heval]
   rw [← Matrix.trace_sum]
   congr 1
-  rw [← Finset.mul_sum, K.sum_evalWord_diag_eq_physTraceTransfer_pow]
+  rw [← Finset.mul_sum, sum_evalWord_diag_eq_physTraceTransfer_pow K]
 
 /-- The normalized three-site reduced state of an MPO with a horizontal BNT
 representation is the family closure whose virtual boundaries are the
@@ -168,9 +168,9 @@ theorem reducedBlockState_reindex_isThreeSiteFamilyClosure_of_sameMPV₂Pos
   let v : Fin 3 → Fin d := ![j₁, j₂, j₃]
   have hReduced :
       M.reducedBlockState (L + 3) 3 (by omega) u v =
-        (Matrix.trace (M.mpo (L + 3)))⁻¹ *
+        (Matrix.trace (mpo M (L + 3)))⁻¹ *
           ∑ w : Fin L → Fin d,
-            M.mpo (3 + L) (Fin.append u w) (Fin.append v w) := by
+            mpo M (3 + L) (Fin.append u w) (Fin.append v w) := by
     rw [MPOTensor.reducedBlockState_eq_sum]
     simp only [normalizedMPO, Matrix.smul_apply, smul_eq_mul]
     rw [Finset.mul_sum]
@@ -202,19 +202,19 @@ theorem reducedBlockState_reindex_isThreeSiteFamilyClosure_of_sameMPV₂Pos
   apply Finset.sum_congr rfl
   intro j _
   calc
-    (∑ w, (Matrix.trace (M.mpo (L + 3)))⁻¹ *
+    (∑ w, (Matrix.trace (mpo M (L + 3)))⁻¹ *
           (S.coeff (3 + L) j *
             mpo (S.basis j) (3 + L) (Fin.append u w) (Fin.append v w))) =
-        ((Matrix.trace (M.mpo (L + 3)))⁻¹ * S.coeff (3 + L) j) *
+        ((Matrix.trace (mpo M (L + 3)))⁻¹ * S.coeff (3 + L) j) *
           ∑ w, mpo (S.basis j) (3 + L)
             (Fin.append u w) (Fin.append v w) := by
       simpa only [mul_comm, mul_left_comm, mul_assoc, mul_one, one_mul] using
         Fintype.sum_mul_mul_eq_mul_sum_mul
-          ((Matrix.trace (M.mpo (L + 3)))⁻¹ * S.coeff (3 + L) j)
+          ((Matrix.trace (mpo M (L + 3)))⁻¹ * S.coeff (3 + L) j)
           (fun w => mpo (S.basis j) (3 + L)
             (Fin.append u w) (Fin.append v w))
           (fun _ => 1)
-    _ = ((Matrix.trace (M.mpo (L + 3)))⁻¹ * S.coeff (3 + L) j) *
+    _ = ((Matrix.trace (mpo M (L + 3)))⁻¹ * S.coeff (3 + L) j) *
           Matrix.trace
             (MPOTensor.evalWord (S.basis j) (List.ofFn u) (List.ofFn v) *
               MPOTensor.physTraceTransfer (S.basis j) ^ L) := by

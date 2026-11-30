@@ -16,10 +16,12 @@ paths; its logarithm, rather than the path count itself, enters the binary bound
 
 open ManyBody (interval)
 
+open BoundarySDP
+
 namespace TNLean.MPS.AreaLaw
 
 /-- Bounded rational coordinate height bounds the complex norm. -/
-theorem HasRationalComplexCoordinatesOfHeight.norm_le_two_mul {H : ℕ} {z : ℂ}
+theorem _root_.BoundarySDP.HasRationalComplexCoordinatesOfHeight.norm_le_two_mul {H : ℕ} {z : ℂ}
     (hz : HasRationalComplexCoordinatesOfHeight H z) : ‖z‖ ≤ 2 * H := by
   obtain ⟨x, y, rfl, hx, hy⟩ := hz
   have hcoord (a : ℚ) (ha : rationalHeight a ≤ H) : |(a : ℝ)| ≤ H := by
@@ -41,7 +43,7 @@ theorem OBCChainTensor.norm_coeff_le_of_entry_norm_le {q D n : ℕ}
     (hA : ∀ p i a b, ‖A.tensor p i a b‖ ≤ C) (σ : Fin n → Fin q) :
     ‖A.coeff σ‖ ≤ (D : ℝ) ^ (n + 1) * C ^ n := by
   classical
-  rw [OBCChainTensor.coeff]
+  rw [OBCChainTensor.coeff_eq_sum_path]
   calc
     _ ≤ ∑ α : (p : Fin (n + 1)) → Fin (A.bondDim p),
         ‖∏ p : Fin n, A.tensor p (σ p) (α p.castSucc) (α p.succ)‖ := norm_sum_le _ _
@@ -99,7 +101,8 @@ theorem RationalLeftOpenMPSRepresentationOfHeight.coordinate_height_common_denom
       tensor := fun p _ ↦ R.data.tensor.tensor p (σ p) }
   have hA : ∀ p i a c, HasRationalComplexCoordinatesOfHeight H (A.tensor p i a c) :=
     fun p _i a c ↦ R.tensor_height p (σ p) a c
-  have hcoeff : A.coeff (fun _ ↦ 0) = R.data.tensor.coeff σ := rfl
+  have hcoeff : A.coeff (fun _ ↦ 0) = R.data.tensor.coeff σ := by
+    rw [OBCChainTensor.coeff_eq_sum_path, OBCChainTensor.coeff_eq_sum_path]
   have hvalue : v x = R.data.scalar * A.coeff (fun _ ↦ 0) := by
     rw [hcoeff, ← hσ, R.data.coeff_eq]
   have hH : 1 ≤ H := by

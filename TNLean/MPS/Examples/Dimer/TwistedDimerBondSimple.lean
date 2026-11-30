@@ -145,23 +145,22 @@ lemma sigmaDimerBasis_trace_physTransfer :
   rw [he, Matrix.trace_smul, ht, smul_eq_mul, mul_one]
 
 /-- The ket-bra alphabet of one-site blocking identified with the original pair alphabet. -/
-private noncomputable def singleBlockPairEquiv (d : ℕ) :
-    Fin (Kraus.blockPhysDim d 1) × Fin (Kraus.blockPhysDim d 1) ≃ Fin d × Fin d :=
-  Equiv.prodCongr (Kraus.singleBlockEquiv d) (Kraus.singleBlockEquiv d)
+private def singleBlockPairEquiv (d : ℕ) :
+    (Fin 1 → Fin d) × (Fin 1 → Fin d) ≃ Fin d × Fin d :=
+  Equiv.prodCongr (Equiv.funUnique (Fin 1) (Fin d)) (Equiv.funUnique (Fin 1) (Fin d))
 
 /-- One-site blocking is a physical relabelling of the tensor on the pair alphabet. -/
-private lemma blockTensor_one_eq_reindexPhysical_pair {d D : ℕ} (M : MPOTensor d D) :
-    blockTensor M 1 = Kraus.reindexPhysical (singleBlockPairEquiv d) M := by
+private lemma blockOp_one_eq_reindexPhysical_pair {d D : ℕ} (M : MPOTensor d D) :
+    M.blockOp 1 = Kraus.reindexPhysical (singleBlockPairEquiv d) M := by
   funext ⟨a, b⟩
-  change M (Kraus.singleBlockEquiv d a, Kraus.singleBlockEquiv d b) * 1 =
-    M (Kraus.singleBlockEquiv d a, Kraus.singleBlockEquiv d b)
-  rw [Matrix.mul_one]
+  simp [Kraus.reindexPhysical, singleBlockPairEquiv]
 
 private lemma physTraceTransfer_reindex_singleBlock {d D : ℕ} (A : MPOTensor d D) :
     physTraceTransfer (Kraus.reindexPhysical (singleBlockPairEquiv d) A) =
       physTraceTransfer A := by
-  simp only [physTraceTransfer, Kraus.reindexPhysical]
-  exact (Kraus.singleBlockEquiv d).sum_comp (fun i : Fin d => A (i, i))
+  simp only [physTraceTransfer, Kraus.reindexPhysical, singleBlockPairEquiv,
+    Equiv.prodCongr_apply, Prod.map]
+  exact (Equiv.funUnique (Fin 1) (Fin d)).sum_comp (fun i : Fin d => A (i, i))
 
 /-- The exact mixed-Bell bond factor is simple in the sense of CPSV16
 Definition 4.7, arXiv:1606.00608, lines 815–822.
@@ -172,8 +171,7 @@ theorem sigmaDimer_isSimple : IsSimple sigmaDimer := by
   classical
   let e := singleBlockPairEquiv 4
   let B := Kraus.reindexPhysical e sigmaDimerBasis
-  let P : MPSTensor.SectorDecomposition
-      (Fin (Kraus.blockPhysDim 4 1) × Fin (Kraus.blockPhysDim 4 1)) := {
+  let P : MPSTensor.SectorDecomposition ((Fin 1 → Fin 4) × (Fin 1 → Fin 4)) := {
     basisCount := 1
     basisDim := fun _ => 4
     basis := fun _ => B
@@ -183,7 +181,7 @@ theorem sigmaDimer_isSimple : IsSimple sigmaDimer := by
       weight := fun _ _ => sigmaDimerNormalizingScalar⁻¹
       weight_ne_zero := fun _ _ => inv_ne_zero sigmaDimerNormalizingScalar_ne_zero } }
   have hB : MPTensor.IsNormalTensor B := sigmaDimerBasis_isNormalTensor.reindexPhysical e
-  have hBlock := blockTensor_one_eq_reindexPhysical_pair sigmaDimer
+  have hBlock := blockOp_one_eq_reindexPhysical_pair sigmaDimer
   refine ⟨sigmaDimer_isMPDO, 1, Nat.one_pos, P, ?_, ?_⟩
   · refine ⟨Nat.one_pos, ?_, fun _ => hB, ?_⟩
     · intro N hN σ

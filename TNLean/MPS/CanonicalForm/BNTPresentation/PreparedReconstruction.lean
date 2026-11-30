@@ -22,8 +22,8 @@ block sum by an equivalence of flattened bond coordinates
 
 It also contains the following results.
 
-* `MPTensor.CPSVCanonicalFormData.exists_isLeftCanonicalBNTPresentation_exact`,
-  `MPTensor.CPSVCanonicalFormData.exists_isLeftCanonicalBNTPresentation`: CPSV canonical forms as
+* `MPTensor.CanonicalFormData.exists_isLeftCanonicalBNTPresentation_exact`,
+  `MPTensor.CanonicalFormData.exists_isLeftCanonicalBNTPresentation`: CPSV canonical forms as
   SectorBNT decompositions.
 -/
 
@@ -385,16 +385,16 @@ private theorem inv_mul_conjTranspose_equivalenceCoisometry_eq
       ext x y
       simp [Matrix.reindex_apply, Matrix.submatrix_apply]
 
-section CPSVCanonicalFormData
+section CanonicalFormData
 
-open MPTensor.CPSVCanonicalFormData
+open MPTensor.CanonicalFormData
 
 /-- A nonzero tensor in CPSV canonical form has at least one retained block: with no block,
 the reconstruction `A^i = C† (⊕_k μ_k A_k^i) C` is the zero matrix.
 
 Source: arXiv:1606.00608, eq. `II_CF1`, lines 237--244. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.r_pos_of_ne_zero
-    (data : CPSVCanonicalFormData A) (hA : A ≠ 0) : 0 < data.r := by
+theorem _root_.MPTensor.CanonicalFormData.r_pos_of_ne_zero
+    (data : CanonicalFormData A) (hA : A ≠ 0) : 0 < data.r := by
   refine Nat.pos_of_ne_zero fun hr0 => hA ?_
   have hsum : (∑ k : Fin data.r, data.dim k) = 0 := by
     have : IsEmpty (Fin data.r) := Fin.isEmpty_iff.mpr hr0
@@ -417,8 +417,8 @@ Unused ambient coordinates do not contribute to the retained bond dimension.
 
 Source: arXiv:1606.00608, lines 214--301 and 1080--1148; arXiv:2011.12127,
 lines 1831--1885. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.exists_isLeftCanonicalBNTPresentation_exact
-    (data : CPSVCanonicalFormData A)
+theorem _root_.MPTensor.CanonicalFormData.exists_isLeftCanonicalBNTPresentation_exact
+    (data : CanonicalFormData A)
     (hA : A ≠ 0) :
     ∃ P : SectorDecomposition (Fin d),
       IsLeftCanonicalBNTPresentation P ∧
@@ -536,8 +536,8 @@ Unused ambient coordinates do not contribute to this dimension.
 
 Source: arXiv:2011.12127, lines 1831--1885; arXiv:1606.00608, lines 237--301 and
 1135--1146. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.exists_isLeftCanonicalBNTPresentation
-    (data : CPSVCanonicalFormData A)
+theorem _root_.MPTensor.CanonicalFormData.exists_isLeftCanonicalBNTPresentation
+    (data : CanonicalFormData A)
     (hA : A ≠ 0) :
     ∃ P : SectorDecomposition (Fin d),
       IsLeftCanonicalBNTPresentation P ∧
@@ -554,7 +554,7 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.exists_isLeftCanonicalBNTPresentat
     fun N _hN w => GaugeEquiv.sameMPV hGauge N w
   exact ⟨P, hBNT, hCoisometry.trans hGaugeMPV.symm, hTotal⟩
 
-end CPSVCanonicalFormData
+end CanonicalFormData
 
 end CanonicalFormBridge
 

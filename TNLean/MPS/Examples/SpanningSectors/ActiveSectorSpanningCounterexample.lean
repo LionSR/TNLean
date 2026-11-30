@@ -146,7 +146,7 @@ lemma physTraceTransfer_tensor_idempotent :
 
 /-- Idempotence of the nonzero physical-trace transfer gives source zero
 correlation length. -/
-lemma tensor_isSourceZCL : tensor.IsSourceZCL := by
+lemma tensor_isSourceZCL : IsSourceZCL tensor := by
   apply isSourceZCL_of_physTraceTransfer_sq tensor
   · rw [physTraceTransfer_tensor, leftPairing_mul_rightPairing]
     intro h
@@ -561,7 +561,7 @@ source-selected inverse-map identification is proved separately in
 **Scope restriction (non-normal representative):** documented in
 <https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>. -/
 theorem virtual_spanning_does_not_force_rectangular_remainder_zero :
-    Kraus.IsInjective tensor ∧ tensor.IsSourceZCL ∧
+    Kraus.IsInjective tensor ∧ IsSourceZCL tensor ∧
       physTraceTransfer tensor * physTraceTransfer tensor = physTraceTransfer tensor ∧
       (∀ k, p k = 1 / 4) ∧ (∀ k, 0 ≤ p k) ∧ (∑ k, p k) = 1 ∧
       Submodule.span ℂ (Set.range factorization.sectorVirtualMatrixFamily) = ⊤ ∧

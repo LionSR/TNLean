@@ -143,11 +143,11 @@ closing a chain of $N$ copies of $\mathcal U$.
     \label{ex:mpu_controlled_z_tensor}
     \lean{MPOTensor.czTensor, MPOTensor.mpo_czTensor_apply, MPOTensor.mpo_czTensor_apply',
         MPOTensor.czTensor_isMPU, MPOTensor.not_isMPUSimple_czTensor,
-        MPOTensor.blockTensor_czTensor_two_simple_witnesses,
-        MPOTensor.blockTensor_czTensor_two_isMPUSimple,
+        MPOTensor.blockOp_czTensor_two_simple_witnesses,
+        MPOTensor.blockOp_czTensor_two_isMPUSimple,
         MPOTensor.rightRank_czTensor, MPOTensor.leftRank_czTensor,
-        MPOTensor.rightRank_blockTensor_czTensor_two,
-        MPOTensor.leftRank_blockTensor_czTensor_two,
+        MPOTensor.rightRank_blockOp_czTensor_two,
+        MPOTensor.leftRank_blockOp_czTensor_two,
         MPOTensor.isMPUSimple_of_rankOne_diagonal}
     \leanok
     \uses{def:mpu,def:mpu_simple,def:mpdo_physical_blocking,def:mpu_right_rank}
@@ -272,7 +272,7 @@ closing a chain of $N$ copies of $\mathcal U$.
 
 \begin{lemma}[Physical blocking preserves matrix product unitarity]
     \label{lem:mpu_blocking}
-    \lean{MPOTensor.IsMPU.blockTensor}
+    \lean{MPOTensor.IsMPU.blockOp}
     \leanok
     \uses{def:mpu}
     Suppose that $\mathcal U$ generates matrix product unitaries.  For every
@@ -581,8 +581,8 @@ closing a chain of $N$ copies of $\mathcal U$.
 
 \begin{lemma}[Physical adjoints and double layers commute with blocking]
     \label{thm:mpu_double_layer_blocking}
-    \lean{MPOTensor.physicalAdjointTensor_blockTensor,
-        MPOTensor.doubleLayerTensor_blockTensor}
+    \lean{MPOTensor.physicalAdjointTensor_blockOp,
+        MPOTensor.doubleLayerTensor_blockOp}
     \leanok
     \uses{def:mpu_double_layer,thm:mpdo_closed_chain_physical_blocking}
     For every blocking length $L$, physical adjunction commutes with blocking,
@@ -605,9 +605,9 @@ closing a chain of $N$ copies of $\mathcal U$.
 \begin{lemma}[Blocked double-layer diagonal is a transfer power]
     \label{thm:mpu_blocked_double_layer_diagonal}
     \lean{MPOTensor.normalizedDiagonal_doubleLayerTensor,
-        MPOTensor.normalizedDiagonal_blockTensor,
-        MPOTensor.normalizedDiagonal_doubleLayerTensor_blockTensor,
-        MPOTensor.IsMPU.normalizedDiagonal_doubleLayerTensor_blockTensor_eq_vecMulVec}
+        MPOTensor.normalizedDiagonal_blockOp,
+        MPOTensor.normalizedDiagonal_doubleLayerTensor_blockOp,
+        MPOTensor.IsMPU.normalizedDiagonal_doubleLayerTensor_blockOp_eq_vecMulVec}
     \leanok
     \uses{def:mpu_double_layer,def:mpu_normalized_flattening,thm:mpu_double_layer_blocking}
     Assume $d>0$, and let $E$ be the normalized transfer matrix of
@@ -771,7 +771,7 @@ closing a chain of $N$ copies of $\mathcal U$.
     \label{thm:mpu_controlled_mixed_residual_trace}
     \lean{MPOTensor.IsMPU.trace_prod_mixedResidualFactor_doubleLayerTensor_eq_zero,
         MPOTensor.IsMPU.normalizedDiagonal_mul_prod_residualSlice_mul_normalizedDiagonal_eq_zero,
-        MPOTensor.IsMPU.blocked_normalizedDiagonal_sandwich_residual_prod_eq_zero}
+        MPOTensor.IsMPU.blockOp_normalizedDiagonal_sandwich_residual_prod_eq_zero}
     \leanok
     \uses{def:mpu,def:mpu_double_layer,thm:mpu_blocked_double_layer_diagonal}
     Let $\mathcal U$ be an MPU with physical dimension $d>0$, and let
@@ -920,9 +920,9 @@ closing a chain of $N$ copies of $\mathcal U$.
 \begin{lemma}[Second-block residuals lie in the three-form subspace]
     \label{thm:mpu_second_block_residual_three_forms}
     \lean{MPOTensor.IsMPU.normalizedDiagonal_mul_mem_residualAlgebra_mul_normalizedDiagonal_eq_zero,
-        MPOTensor.IsMPU.residualSlice_doubleLayerTensor_blockTensor_single_mem_threeFormSubmodule,
-        MPOTensor.IsMPU.residualSlice_doubleLayerTensor_blockTensor_mem_threeFormSubmodule,
-        MPOTensor.diagonal_coeff_prod_eq}
+        MPOTensor.IsMPU.residualSlice_doubleLayerTensor_blockOp_single_mem_threeFormSubmodule,
+        MPOTensor.IsMPU.residualSlice_doubleLayerTensor_blockOp_mem_threeFormSubmodule,
+        MPOTensor.word_diagonal_coeff_prod_eq}
     \leanok
     \uses{def:mpu,def:mpu_residual_algebra,def:mpu_three_form_subspace}
     Let the first-block tensor be an MPU of bond dimension $D>0$.  Assume its
@@ -980,8 +980,8 @@ closing a chain of $N$ copies of $\mathcal U$.
 
 \begin{lemma}[Exact simplicity after the second blocking]
     \label{thm:mpu_second_block_simple}
-    \lean{MPOTensor.IsMPU.blockTensor_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec,
-        MPOTensor.IsMPU.blockTensor_sq_isMPUSimple_of_normalizedDiagonal_eq_vecMulVec}
+    \lean{MPOTensor.IsMPU.blockOp_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec,
+        MPOTensor.IsMPU.blockOp_sq_isMPUSimple_of_normalizedDiagonal_eq_vecMulVec}
     \leanok
     \uses{thm:mpu_second_block_residual_three_forms,thm:mpu_three_form_contractions}
     Let $\mathcal V$ be an MPU of positive physical and bond dimensions whose
@@ -1072,7 +1072,7 @@ closing a chain of $N$ copies of $\mathcal U$.
 
 \begin{lemma}[Iterated physical blocking]
     \label{lem:mpu_iterated_physical_blocking}
-    \lean{MPOTensor.reindexPhysical_blockTensor_blockTensor}
+    \lean{MPOTensor.reindexPhysical_nestedBlockEquiv_blockOp_blockOp}
     \leanok
     \uses{def:mpu_physical_reindexing,def:mpdo_physical_blocking}
     Let $e$ be the canonical bijection which groups a word of length $mn$ into
@@ -1140,9 +1140,9 @@ closing a chain of $N$ copies of $\mathcal U$.
 % \cite[Theorem~2]{Sahinoglu2018LocalityPreserving}.
 \begin{theorem}[Simplicity after blocking $D^2$ sites]
     \label{thm:mpu_bounded_simple_blocking}
-    \lean{MPOTensor.IsMPU.blockTensor_sq_isMPUSimple,
-        MPOTensor.IsMPU.blockTensor_isMPUSimple_of_sq_le,
-        MPOTensor.IsMPUSimple.blockTensor,
+    \lean{MPOTensor.IsMPU.blockOp_sq_isMPUSimple,
+        MPOTensor.IsMPU.blockOp_isMPUSimple_of_sq_le,
+        MPOTensor.IsMPUSimple.blockOp,
         MPOTensor.IsMPUSimple.reindexPhysical}
     \leanok
     \uses{thm:mpu_double_layer_trace_character,thm:mpu_nil_matrices,thm:mpu_ordered_second_block_expansion,thm:mpu_three_form_contractions,thm:mpu_all_later_simple_blockings}
@@ -1190,7 +1190,7 @@ closing a chain of $N$ copies of $\mathcal U$.
 
 \begin{lemma}[Matching contractions at the direct stabilized block]
     \label{thm:mpu_matching_direct_block_contractions}
-    \lean{MPOTensor.IsMPU.blockTensor_mul_sq_simple_contractions_of_transfer_power}
+    \lean{MPOTensor.IsMPU.blockOp_mul_sq_simple_contractions_of_transfer_power}
     \leanok
     Let $\mathcal U$ be an MPU of positive physical and bond dimensions.
     Suppose that $\rho$ has trace one and that, for some positive integer $J$,
@@ -1217,7 +1217,7 @@ closing a chain of $N$ copies of $\mathcal U$.
 
 \begin{lemma}[Rank-one transfer power after the second blocking]
     \label{thm:mpu_blocked_transfer_power_rank_one}
-    \lean{MPOTensor.normalizedDiagonal_blockTensor_mul_sq_eq_vecMulVec_of_transfer_power}
+    \lean{MPOTensor.normalizedDiagonal_blockOp_mul_sq_eq_vecMulVec_of_transfer_power}
     \leanok
     \uses{def:mpu_double_layer,def:mpu_normalized_flattening,def:mpdo_physical_blocking}
     Let $\mathcal U$ be an MPO tensor with $d,D>0$, let $E$ be the transfer
@@ -1272,9 +1272,9 @@ closing a chain of $N$ copies of $\mathcal U$.
 \begin{lemma}[Simplicity at every later direct blocking]
     \label{thm:mpu_all_later_simple_blockings}
     \lean{MPOTensor.IsMPU.isMPUSimple_of_simple2,
-        MPOTensor.IsMPU.blockTensor_succ_isMPUSimple,
-        MPOTensor.IsMPU.blockTensor_isMPUSimple_of_le,
-        MPOTensor.blockTensor_succ_simple2_of_supplied,
+        MPOTensor.IsMPU.blockOp_succ_isMPUSimple,
+        MPOTensor.IsMPU.blockOp_isMPUSimple_of_le,
+        MPOTensor.blockOp_succ_simple2_of_supplied,
         MPOTensor.IsMPU.simple1_of_simple2_supplied}
     \leanok
     \uses{def:mpu,def:mpu_simple}
@@ -1324,8 +1324,8 @@ closing a chain of $N$ copies of $\mathcal U$.
 
 \begin{lemma}[Common simple blocking for two or three MPU tensors]
     \label{lem:mpu_common_simple_blocking_finite}
-    \lean{MPOTensor.IsMPU.exists_common_blockTensor_isMPUSimple,
-        MPOTensor.IsMPU.exists_common_blockTensor_isMPUSimple_three}
+    \lean{MPOTensor.IsMPU.exists_common_blockOp_isMPUSimple,
+        MPOTensor.IsMPU.exists_common_blockOp_isMPUSimple_three}
     \leanok
     \uses{def:mpu,def:mpu_simple,def:mpdo_physical_blocking}
     Let $\mathcal U_1,\mathcal U_2$ be MPU tensors with positive physical and
@@ -2020,7 +2020,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{definition}[Canonical-form-II data under physical adjunction]
     \label{def:mpu_physical_adjoint_cfii_data}
-    \lean{MPSTensor.CPSVCanonicalFormIIData.physicalAdjointNormalizedFlattening}
+    \lean{MPSTensor.CanonicalFormIIData.physicalAdjointNormalizedFlattening}
     \leanok
     \uses{def:cpsv_cfii,def:mpu_physical_pair_swap,thm:mpu_physical_adjoint_normalized_flattening,thm:cpsv_map_star_preservation,thm:cpsv_physical_reindexing,thm:cpsv_map_star_transfer_fixed_point}
     Given canonical-form-II data for $\widetilde{\mathcal U}$, define the
@@ -2037,7 +2037,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[Canonical form II under physical adjunction]
     \label{thm:mpu_physical_adjoint_cfii}
-    \lean{MPSTensor.IsCPSVCanonicalFormII.physicalAdjointNormalizedFlattening}
+    \lean{MPSTensor.IsCanonicalFormII.physicalAdjointNormalizedFlattening}
     \leanok
     \uses{def:cpsv_cfii,def:mpdo_physical_adjoint,def:mpu_normalized_flattening}
     If $\widetilde{\mathcal U}$ is in canonical form II, then
@@ -2073,7 +2073,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[Full support under physical adjunction]
     \label{thm:mpu_physical_adjoint_full_support}
-    \lean{MPSTensor.CPSVCanonicalFormIIData.hasFullSupport_physicalAdjointNormalizedFlattening}
+    \lean{MPSTensor.CanonicalFormIIData.hasFullSupport_physicalAdjointNormalizedFlattening}
     \leanok
     \uses{def:mpu_full_support,def:mpu_physical_adjoint_cfii_data}
     If canonical-form-II data for $\widetilde{\mathcal U}$ have full
@@ -2346,38 +2346,35 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{definition}[Blocked product-alphabet equivalence]
     \label{def:mpu_tensor_product_block_equiv}
-    \lean{MPOTensor.tensorProductBlockEquiv}
+    \lean{finTupleProdEquiv}
     \leanok
     \uses{def:mpdo_physical_blocking}
     A blocked word of $L$ product letters separates canonically into two
     blocked words:
     \begin{align}
-        \Fin{(de)^L} & \simeq\Fin{d^L e^L}.
+        \Fin{de}^L & \simeq \Fin{d}^L \times \Fin{e}^L.
     \end{align}
-    The map decodes the length-$L$ word, splits every letter into its $d$ and
-    $e$ components, and re-encodes the two resulting words.
+    The map splits every letter of the length-$L$ word into its $d$ and
+    $e$ components.
 \end{definition}
 
-\begin{lemma}[Decoding the blocked product alphabet]
+\begin{lemma}[Pointwise projections of the blocked product equivalence]
     \label{thm:mpu_tensor_product_block_decoding}
-    \lean{MPOTensor.decodeBlock_tensorProductBlockEquiv_divNat,
-        MPOTensor.decodeBlock_tensorProductBlockEquiv_modNat}
+    \lean{finTupleProdEquiv_apply}
     \leanok
     \uses{def:mpu_tensor_product_block_equiv}
-    If $q$ denotes the blocked product-alphabet equivalence, then each site
-    $s$ satisfies
+    If $q$ denotes the blocked product-alphabet equivalence, then for every
+    word $I$ and every site $s$ the components of $q(I)$ satisfy
     \begin{align}
-        \operatorname{dec}_d(q(I)_{1},s)
-         & =\operatorname{dec}_{de}(I,s)_{1}, \\
-        \operatorname{dec}_e(q(I)_{2},s)
-         & =\operatorname{dec}_{de}(I,s)_{2}.
+        q(I)_{1}(s) & = I(s)_{1}, \\
+        q(I)_{2}(s) & = I(s)_{2}.
     \end{align}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpu_tensor_product_block_equiv}
-    Each equality follows by composing the inverse product encoding at every
-    site with the corresponding projection.
+    Each equality follows by evaluating the pointwise product splitting at
+    site $s$.
 \end{proof}
 
 \begin{lemma}[Finite-size operator of an independent tensor product]
@@ -2429,7 +2426,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[Blocking an independent tensor product]
     \label{thm:mpu_block_tensor_product}
-    \lean{MPOTensor.blockTensor_tensorProduct}
+    \lean{MPOTensor.blockOp_tensorProduct}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpu_physical_reindexing,def:mpu_independent_tensor_product,def:mpu_tensor_product_block_equiv}
     For every blocking length $L$, separating each blocked product letter by
@@ -2588,8 +2585,8 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[One-site blocking bounds for the source-cut ranks]
     \label{thm:mpu_source_cut_rank_blocking_succ}
-    \lean{MPOTensor.rightRank_blockTensor_succ_le,
-        MPOTensor.leftRank_blockTensor_succ_le}
+    \lean{MPOTensor.rightRank_blockOp_succ_le,
+        MPOTensor.leftRank_blockOp_succ_le}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpu_source_matrix_one,def:mpu_source_matrix_two,def:mpu_right_rank,def:mpu_left_rank}
     Let $\mathcal U^{[L]}$ denote the direct blocking of $L$ sites of a tensor
@@ -2633,8 +2630,8 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[Source-cut rank bounds between two blocking lengths]
     \label{thm:mpu_source_cut_rank_blocking}
-    \lean{MPOTensor.rightRank_blockTensor_le_pow_mul,
-        MPOTensor.leftRank_blockTensor_le_pow_mul}
+    \lean{MPOTensor.rightRank_blockOp_le_pow_mul,
+        MPOTensor.leftRank_blockOp_le_pow_mul}
     \leanok
     If $L_0\leq L$, then
     \begin{align}
@@ -2667,8 +2664,8 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 \begin{lemma}[Exact blocking growth from endpoint rank products]
     \label{thm:mpu_source_cut_rank_blocking_saturation}
     \lean{MPOTensor.blockingRanks_eq_pow_mul_of_products,
-        MPOTensor.rightRank_blockTensor_eq_pow_mul_of_products,
-        MPOTensor.leftRank_blockTensor_eq_pow_mul_of_products}
+        MPOTensor.rightRank_blockOp_eq_pow_mul_of_products,
+        MPOTensor.leftRank_blockOp_eq_pow_mul_of_products}
     \leanok
     Let $d>0$ and $L_0\leq L$. Suppose the endpoint source-cut ranks satisfy
     the product identities
@@ -3168,11 +3165,11 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \label{thm:mpu_source_v_open_two_site}
     \lean{MPOTensor.SourceFactors.sum_sourceV_mul_Y₁,
         MPOTensor.SourceFactors.mul_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂,
-        MPOTensor.SourceFactors.blockTwo_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂,
+        MPOTensor.SourceFactors.blockOp_two_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂,
         MPOTensor.sum_sourceV_mul_sourceY₁,
         MPOTensor.mul_apply_eq_sum_sourceV_mul_sourceY₁_mul_sourceY₂,
         MPOTensor.mul_apply_eq_sum_sourceV_mul_sourceY₁_mul_sourceY₂_pair,
-        MPOTensor.blockTwo_apply_eq_sum_sourceV_mul_sourceY₁_mul_sourceY₂}
+        MPOTensor.blockOp_two_apply_eq_sum_sourceV_mul_sourceY₁_mul_sourceY₂}
     \leanok
     \uses{def:mpu_source_uv,def:mpdo_two_site_blocking,thm:mpu_source_factorization_entries}
     For $q=(q_1,q_2)$ and $j=(j_1,j_2)$, the untraced two-site product is
@@ -3201,8 +3198,8 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 \begin{lemma}[Open two-site factorization through $u$]
     \label{thm:mpu_source_u_open_two_site}
     \lean{MPOTensor.SourceFactors.mul_apply_eq_sum_X₂_mul_sourceU_mul_X₁,
-        MPOTensor.SourceFactors.blockTwo_apply_eq_sum_X₂_mul_sourceU_mul_X₁,
-        MPOTensor.blockTwo_apply_eq_sum_sourceX₂_mul_sourceU_mul_sourceX₁}
+        MPOTensor.SourceFactors.blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁,
+        MPOTensor.blockOp_two_apply_eq_sum_sourceX₂_mul_sourceU_mul_sourceX₁}
     \leanok
     \uses{def:mpu_source_uv,def:mpdo_two_site_blocking,thm:mpu_source_factorization_entries}
     The same untraced two-site product also satisfies
@@ -3588,7 +3585,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{definition}[Full support]
     \label{def:mpu_full_support}
-    \lean{MPTensor.CPSVCanonicalFormData.HasFullSupport}
+    \lean{MPTensor.CanonicalFormData.HasFullSupport}
     \leanok
     \uses{def:cpsv_canonical_form}
     Let
@@ -3793,7 +3790,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[Full support under physical blocking]
     \label{thm:mpu_full_support_blocking}
-    \lean{MPTensor.CPSVCanonicalFormData.hasFullSupport_block}
+    \lean{MPTensor.CanonicalFormData.hasFullSupport_block}
     \leanok
     \uses{def:mpu_full_support,thm:cpsv_literal_canonical_form_positive_blocking}
     Suppose that canonical-form data have full support:
@@ -3812,7 +3809,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[Full support under physical relabeling]
     \label{thm:mpu_full_support_reindexing}
-    \lean{MPTensor.CPSVCanonicalFormData.hasFullSupport_reindexPhysical}
+    \lean{MPTensor.CanonicalFormData.hasFullSupport_reindexPhysical}
     \leanok
     \uses{def:mpu_full_support,thm:cpsv_physical_reindexing}
     A bijective relabeling of the physical alphabet preserves full
@@ -3827,7 +3824,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[An ambient-dimensional block is irreducible]
     \label{thm:mpu_block_ambient_irreducible}
-    \lean{MPTensor.CPSVCanonicalFormData.isIrreducibleFamily_of_dim_eq}
+    \lean{MPTensor.CanonicalFormData.isIrreducibleFamily_of_dim_eq}
     \leanok
     \uses{def:cpsv_canonical_form}
     If a block has bond dimension $D$, then the ambient tensor $A$ is
@@ -3853,7 +3850,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[Unique block with full support]
     \label{thm:mpu_unique_full_support_irreducible}
-    \lean{MPTensor.CPSVCanonicalFormData.isIrreducibleFamily_of_r_eq_one_of_fullSupport}
+    \lean{MPTensor.CanonicalFormData.isIrreducibleFamily_of_r_eq_one_of_fullSupport}
     \leanok
     \uses{def:mpu_full_support}
     Canonical-form data with one block and full support reconstruct
@@ -3873,7 +3870,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[Normality of a unique full-support block]
     \label{thm:mpu_unique_full_support_normal}
-    \lean{MPTensor.CPSVCanonicalFormData.isNormalTensor_of_r_eq_one_of_fullSupport}
+    \lean{MPTensor.CanonicalFormData.isNormalTensor_of_r_eq_one_of_fullSupport}
     \leanok
     \uses{def:mpu_full_support}
     Suppose that canonical-form data have one block and full
@@ -4021,9 +4018,9 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 \begin{lemma}[Canonical-form-II data under independent tensor products]
     \label{thm:mpu_tensor_product_cfii_data}
     \lean{MPSTensor.transferMap_tensorProduct_kronecker,
-        MPSTensor.CPSVCanonicalFormIIData.tensorProduct,
-        MPSTensor.CPSVCanonicalFormIIData.hasFullSupport_tensorProduct,
-        MPSTensor.CPSVCanonicalFormIIData.hasFullSupport_cast,
+        MPSTensor.CanonicalFormIIData.tensorProduct,
+        MPSTensor.CanonicalFormIIData.hasFullSupport_tensorProduct,
+        MPSTensor.CanonicalFormIIData.hasFullSupport_cast,
         MPOTensor.tensorProductCFIIData,
         MPOTensor.hasFullSupport_tensorProductCFIIData}
     \leanok
@@ -4218,7 +4215,7 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{lemma}[Normalized flattening under blocking]
     \label{thm:mpu_normalized_flattening_blocking}
-    \lean{MPOTensor.normalizedFlattening_blockTensor}
+    \lean{MPOTensor.normalizedFlattening_blockOp}
     \leanok
     \uses{def:mpu_normalized_flattening,thm:mpdo_blocking_doubled_index}
     Let $\mathcal U$ be an MPO tensor of physical dimension $d$, and let
@@ -4290,9 +4287,9 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{definition}[Canonical-form-II data under blocking and relabeling]
     \label{def:mpu_cfii_blocking_reindexing}
-    \lean{MPSTensor.CPSVCanonicalFormIIData.block,
-        MPSTensor.CPSVCanonicalFormIIData.reindexPhysical,
-        MPOTensor.blockTensorCFIIData}
+    \lean{MPSTensor.CanonicalFormIIData.block,
+        MPSTensor.CanonicalFormIIData.reindexPhysical,
+        MPOTensor.blockOpCFIIData}
     \leanok
     \uses{def:cpsv_cfii,def:mpu_normalized_flattening,thm:cpsv_literal_canonical_form_positive_blocking,thm:cpsv_physical_reindexing,lem:blocked_irreducibility_direct_support,thm:mpu_left_canonical_blocking_reindexing,thm:mpu_normalized_flattening_blocking}
     Let $A$ have canonical-form-II data with retained weights $\mu_k$, blocks
@@ -4332,8 +4329,8 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{lemma}[Canonical form II under positive physical blocking]
     \label{thm:mpu_canonical_form_ii_positive_blocking}
-    \lean{MPOTensor.hasFullSupport_blockTensorCFIIData,
-        MPOTensor.IsMPUCanonicalFormII.blockTensor}
+    \lean{MPOTensor.hasFullSupport_blockOpCFIIData,
+        MPOTensor.IsMPUCanonicalFormII.blockOp}
     \leanok
     \uses{def:mpu_canonical_form_ii,def:mpu_cfii_blocking_reindexing,thm:mpu_full_support_blocking,thm:mpu_normalized_flattening_blocking}
     Let $\mathcal U$ be an MPU in canonical form II, with recorded ambient
@@ -4481,7 +4478,7 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{definition}[Ambient inclusion of a canonical block]
     \label{def:mpu_ambient_block_inclusion}
-    \lean{MPTensor.CPSVCanonicalFormData.ambientBlockInclusion}
+    \lean{MPTensor.CanonicalFormData.ambientBlockInclusion}
     \leanok
     \uses{def:cpsv_canonical_form,def:mpu_dependent_block_inclusion}
     If $U$ is the reconstruction coisometry and $J_k$ is the inclusion of the
@@ -4493,8 +4490,8 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{lemma}[Ambient block isometry and intertwining]
     \label{thm:mpu_ambient_block_isometry_intertwining}
-    \lean{MPTensor.CPSVCanonicalFormData.ambientBlockInclusion_conjTranspose_mul_self,
-        MPTensor.CPSVCanonicalFormData.mul_ambientBlockInclusion}
+    \lean{MPTensor.CanonicalFormData.ambientBlockInclusion_conjTranspose_mul_self,
+        MPTensor.CanonicalFormData.mul_ambientBlockInclusion}
     \leanok
     \uses{def:cpsv_canonical_form,def:mpu_ambient_block_inclusion}
     For every retained block and physical index $i$,
@@ -4524,7 +4521,7 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{definition}[Weighted-block transfer eigenvalue]
     \label{def:mpu_transfer_eigenvalue}
-    \lean{MPTensor.CPSVCanonicalFormData.transferEigenvalue}
+    \lean{MPTensor.CanonicalFormData.transferEigenvalue}
     \leanok
     \uses{def:cpsv_canonical_form}
     For a block $k$, define its weighted transfer eigenvalue by
@@ -4535,7 +4532,7 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{lemma}[Shifted traces normalize every weight]
     \label{thm:mpu_transfer_eigenvalue_one}
-    \lean{MPTensor.CPSVCanonicalFormData.transferEigenvalue_eq_one}
+    \lean{MPTensor.CanonicalFormData.transferEigenvalue_eq_one}
     \leanok
     \uses{def:mpu_transfer_eigenvalue}
     If the ambient transfer matrix satisfies $\tr(E^N)=1$ for every integer
@@ -4560,8 +4557,8 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{lemma}[Unique full-support block geometry]
     \label{thm:mpu_unique_full_support_geometry}
-    \lean{MPTensor.CPSVCanonicalFormData.dim_eq_of_r_eq_one_of_fullSupport,
-        MPTensor.CPSVCanonicalFormData.ambientBlockInclusion_mul_conjTranspose_eq_one}
+    \lean{MPTensor.CanonicalFormData.dim_eq_of_r_eq_one_of_fullSupport,
+        MPTensor.CanonicalFormData.ambientBlockInclusion_mul_conjTranspose_eq_one}
     \leanok
     \uses{def:mpu_full_support,def:mpu_ambient_block_inclusion}
     If there is exactly one block $k$ and the blocks fill the
@@ -4584,7 +4581,7 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{lemma}[Shifted transfer traces determine one block]
     \label{thm:mpu_shifted_transfer_trace_single_block}
-    \lean{MPTensor.CPSVCanonicalFormData.r_eq_one_of_shifted_transfer_trace}
+    \lean{MPTensor.CanonicalFormData.r_eq_one_of_shifted_transfer_trace}
     \leanok
     \uses{def:cpsv_canonical_form}
     Let $A$ have CPSV canonical-form data with $r$ blocks.  If its

@@ -31,30 +31,22 @@ namespace Matrix
 
 variable {d : ℕ}
 
-/-- Prepending one physical letter prepends its rectangular site matrix, with the
-remaining bonds shifted by one.
-Source: PGVWC07, Theorem 9 proof, lines 1233–1237. -/
-private theorem rectangularEval_cons (b : ℕ → ℕ)
-    (A : ∀ k, Fin d → Matrix (Fin (b k)) (Fin (b (k + 1))) ℂ)
-    {n : ℕ} (x : Fin d) (s : Fin n → Fin d) :
-    Kraus.rectangularEval b (fun k : Fin (n + 1) ↦ A k.val) (Fin.cons x s) =
-      A 0 x * Kraus.rectangularEval (fun k ↦ b (k + 1)) (fun k : Fin n ↦ A (k.val + 1)) s :=
-  rfl
-
 /-- Appending one physical letter appends its rectangular site matrix.
 Source: PGVWC07, Theorem 9 proof, lines 1233–1237. -/
 theorem obc_rectangularEval_snoc (b : ℕ → ℕ)
     (A : ∀ k, Fin d → Matrix (Fin (b k)) (Fin (b (k + 1))) ℂ)
     {n : ℕ} (w : Fin n → Fin d) (i : Fin d) :
-    Kraus.rectangularEval b (fun k : Fin (n + 1) ↦ A k.val) (Fin.snoc w i) =
-      Kraus.rectangularEval b (fun k : Fin n ↦ A k.val) w * A n i := by
-  induction n generalizing b with
-  | zero => simp [Kraus.rectangularEval, Fin.snoc]
-  | succ n ih =>
-    have h := ih (fun k ↦ b (k + 1)) (fun k ↦ A (k + 1)) (Fin.tail w)
-    rw [← Fin.cons_self_tail w, ← Fin.cons_snoc_eq_snoc_cons, rectangularEval_cons,
-      rectangularEval_cons, Matrix.mul_assoc]
-    exact congrArg (A 0 (w 0) * ·) h
+    Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b k))
+        (fun k : Fin (n + 1) ↦ A k.val) (Fin.snoc w i) =
+      Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b k))
+        (fun k : Fin n ↦ A k.val) w * A n i := by
+  rw [Kraus.Chain.eval_succ']
+  have hcast : (fun k : Fin n ↦ Fin.snoc (α := fun _ ↦ Fin d) w i k.castSucc) = w :=
+    funext (Fin.snoc_castSucc (α := fun _ ↦ Fin d) i w)
+  have hlast : Fin.snoc (α := fun _ ↦ Fin d) w i ⟨n, Nat.lt_succ_self n⟩ = i :=
+    Fin.snoc_last (α := fun _ ↦ Fin d) i w
+  rw [hcast, hlast]
+  rfl
 
 /-- Every prefix of a row-isometric varying-bond chain is row-isometric.
 The identity is proved on the true endpoint spaces, without square padding.
@@ -63,23 +55,11 @@ theorem obc_rectangularEval_row_isometry (b : ℕ → ℕ)
     (A : ∀ k, Fin d → Matrix (Fin (b k)) (Fin (b (k + 1))) ℂ) (n : ℕ)
     (hA : ∀ k < n, ∑ i, A k i * (A k i)ᴴ = (1 : Matrix (Fin (b k)) _ ℂ)) :
     ∑ w : Fin n → Fin d,
-      Kraus.rectangularEval b (fun k : Fin n ↦ A k.val) w *
-        (Kraus.rectangularEval b (fun k : Fin n ↦ A k.val) w)ᴴ =
-      (1 : Matrix (Fin (b 0)) _ ℂ) := by
-  induction n generalizing b with
-  | zero => simp [Kraus.rectangularEval]
-  | succ n ih =>
-    have htail := ih (fun k ↦ b (k + 1)) (fun k ↦ A (k + 1))
-      (fun k hk ↦ hA (k + 1) (by omega))
-    have hprod := obc_block_row_isometry (A 0)
-      (fun w : Fin n → Fin d ↦
-        Kraus.rectangularEval (fun k ↦ b (k + 1))
-          (fun k : Fin n ↦ A (k.val + 1)) w)
-      (hA 0 (by omega)) htail
-    rw [← (Fin.consEquiv (fun _ : Fin (n + 1) ↦ Fin d)).sum_comp]
-    refine Eq.trans (Finset.sum_congr rfl fun x _ ↦ ?_) hprod
-    simp only [Fin.consEquiv_apply, Kraus.rectangularEval, Fin.cons_succ]
-    rfl
+      Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b k)) (fun k : Fin n ↦ A k.val) w *
+        (Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b k)) (fun k : Fin n ↦ A k.val) w)ᴴ =
+      (1 : Matrix (Fin (b 0)) _ ℂ) :=
+  Kraus.Chain.eval_row_isometry (fun _ ↦ Fin d) (fun k ↦ Fin (b k))
+    (fun k : Fin n ↦ A k.val) (fun k ↦ hA k.val k.isLt)
 
 /-- The source's overlap argument reconstructs one boundary matrix on the full chain
 from the adjacent-pair sections. Only sitewise C1 and canonical row-isometry
@@ -98,24 +78,29 @@ theorem obc_trace_reconstruction_of_adjacent_pair_sections (b : ℕ → ℕ)
     ∃ X : Matrix (Fin (b N)) (Fin (b 0)) ℂ,
       ∀ w : Fin N → Fin d,
         ψ (List.ofFn w) =
-          Matrix.trace (X * Kraus.rectangularEval b (fun k : Fin N ↦ A k.val) w) := by
+          Matrix.trace (X *
+            Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b k))
+              (fun k : Fin N ↦ A k.val) w) := by
   classical
   have hprefix : ∀ r : ℕ, r + 2 ≤ N → ∀ v : List (Fin d), r + 2 + v.length = N →
       ∃ X : Matrix (Fin (b (r + 2))) (Fin (b 0)) ℂ,
         ∀ w : Fin (r + 2) → Fin d,
           ψ (List.ofFn w ++ v) = Matrix.trace
-            (X * Kraus.rectangularEval b (fun k : Fin (r + 2) ↦ A k.val) w) := by
+            (X * Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b k))
+              (fun k : Fin (r + 2) ↦ A k.val) w) := by
     intro r
     induction r with
     | zero =>
       intro _ v hv
       obtain ⟨X, hX⟩ := hpair [] v (by simpa using hv)
       refine ⟨X, fun w ↦ ?_⟩
-      simpa [List.ofFn_succ, Kraus.rectangularEval, Matrix.mul_assoc] using hX (w 0) (w 1)
+      simpa [List.ofFn_succ, Kraus.Chain.eval_succ, Kraus.Chain.eval_zero, Matrix.mul_assoc]
+        using hX (w 0) (w 1)
     | succ r ih =>
       intro hr v hv
       let P : (Fin (r + 1) → Fin d) → Matrix (Fin (b 0)) (Fin (b (r + 1))) ℂ :=
-        fun u ↦ Kraus.rectangularEval b (fun k : Fin (r + 1) ↦ A k.val) u
+        fun u ↦ Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b k))
+          (fun k : Fin (r + 1) ↦ A k.val) u
       let φ : (Fin (r + 1) → Fin d) → Fin d → Fin d → ℂ :=
         fun u i j ↦ ψ (List.ofFn u ++ i :: j :: v)
       have hP : ∑ u, P u * (P u)ᴴ = (1 : Matrix (Fin (b 0)) _ ℂ) :=
@@ -149,7 +134,8 @@ theorem obc_trace_reconstruction_of_adjacent_pair_sections (b : ℕ → ℕ)
           (w (Fin.last (r + 2))) = w := by
         rw [Fin.snoc_init_self, Fin.snoc_init_self]
       have heval := congrArg
-        (fun s ↦ Kraus.rectangularEval b (fun k : Fin (r + 3) ↦ A k.val) s) hw
+        (fun s ↦ Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b k))
+          (fun k : Fin (r + 3) ↦ A k.val) s) hw
       rw [obc_rectangularEval_snoc, obc_rectangularEval_snoc] at heval
       have hlist := congrArg List.ofFn hw
       rw [List.ofFn_snoc, List.ofFn_snoc] at hlist
@@ -175,7 +161,7 @@ theorem obc_scalar_reconstruction_of_adjacent_pair_sections (b : ℕ → ℕ)
         ∀ i j, ψ (u ++ i :: j :: v) = Matrix.trace (X * A u.length i * A (u.length + 1) j)) :
     ∃ c : ℂ, ∀ w : Fin N → Fin d,
       ψ (List.ofFn w) = c *
-        Kraus.rectangularEval b (fun k : Fin N ↦ A k.val) w
+        Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b k)) (fun k : Fin N ↦ A k.val) w
           (Fin.cast hleft.symm 0) (Fin.cast hright.symm 0) := by
   classical
   let _ : Unique (Fin (b 0)) := Equiv.unique (finCongr hleft)

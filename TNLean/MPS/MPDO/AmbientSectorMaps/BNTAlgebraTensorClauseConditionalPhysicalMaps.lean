@@ -102,7 +102,7 @@ Source: arXiv:1606.00608, Appendix C.4, lines 2070--2079. -/
 def twoSiteRetainedProjection {H : BNTAlgebraTensorClause M}
     (S : TwoSiteMultiplicitySpectrum H) :
     Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
-  Matrix.equivReindexMap (blockedIndexEquiv d)
+  Matrix.equivReindexMap (finTwoArrowEquiv (Fin d))
     (S.relabeledTwoSiteCoisometryᴴ * S.relabeledTwoSiteCoisometry)
 
 /-- The relabelled two-site retained projection is Hermitian.
@@ -112,9 +112,9 @@ theorem twoSiteRetainedProjection_isHermitian
     {H : BNTAlgebraTensorClause M} (S : TwoSiteMultiplicitySpectrum H) :
     S.twoSiteRetainedProjection.IsHermitian := by
   rw [twoSiteRetainedProjection, Matrix.equivReindexMap]
-  exact (Matrix.isOrthogonalProjection_conjTranspose_mul_of_mul_conjTranspose_eq_one
-    S.relabeledTwoSiteCoisometry
-    S.relabeledTwoSiteCoisometry_coisometry).1.reindex _
+  have hH : (S.relabeledTwoSiteCoisometryᴴ * S.relabeledTwoSiteCoisometry).IsHermitian := by
+    simp [Matrix.IsHermitian, Matrix.conjTranspose_mul]
+  exact hH.reindex _
 
 /-- The relabelled two-site retained projection is idempotent.
 
@@ -125,16 +125,27 @@ theorem twoSiteRetainedProjection_mul_self
       S.twoSiteRetainedProjection := by
   rw [twoSiteRetainedProjection, Matrix.equivReindexMap]
   change
-    Matrix.reindexLinearEquiv ℂ ℂ (blockedIndexEquiv d) (blockedIndexEquiv d)
+    Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
         (S.relabeledTwoSiteCoisometryᴴ * S.relabeledTwoSiteCoisometry) *
-      Matrix.reindexLinearEquiv ℂ ℂ (blockedIndexEquiv d) (blockedIndexEquiv d)
+      Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
         (S.relabeledTwoSiteCoisometryᴴ * S.relabeledTwoSiteCoisometry) =
-    Matrix.reindexLinearEquiv ℂ ℂ (blockedIndexEquiv d) (blockedIndexEquiv d)
+    Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
       (S.relabeledTwoSiteCoisometryᴴ * S.relabeledTwoSiteCoisometry)
   rw [Matrix.reindexLinearEquiv_mul]
-  rw [(Matrix.isOrthogonalProjection_conjTranspose_mul_of_mul_conjTranspose_eq_one
-    S.relabeledTwoSiteCoisometry
-    S.relabeledTwoSiteCoisometry_coisometry).2]
+  have hIdem :
+      S.relabeledTwoSiteCoisometryᴴ * S.relabeledTwoSiteCoisometry *
+          (S.relabeledTwoSiteCoisometryᴴ * S.relabeledTwoSiteCoisometry) =
+        S.relabeledTwoSiteCoisometryᴴ * S.relabeledTwoSiteCoisometry := by
+    calc
+      S.relabeledTwoSiteCoisometryᴴ * S.relabeledTwoSiteCoisometry *
+          (S.relabeledTwoSiteCoisometryᴴ * S.relabeledTwoSiteCoisometry) =
+        S.relabeledTwoSiteCoisometryᴴ *
+          (S.relabeledTwoSiteCoisometry * S.relabeledTwoSiteCoisometryᴴ) *
+          S.relabeledTwoSiteCoisometry := by
+        simp only [Matrix.mul_assoc]
+      _ = S.relabeledTwoSiteCoisometryᴴ * S.relabeledTwoSiteCoisometry := by
+        rw [S.relabeledTwoSiteCoisometry_coisometry, Matrix.mul_one]
+  rw [hIdem]
 
 end TwoSiteMultiplicitySpectrum
 
@@ -255,29 +266,29 @@ theorem UnitarySectorConjugacy.trace_rawPhysicalS
   rw [TwoSiteMultiplicitySpectrum.twoSiteRetainedProjection]
   simp only [Matrix.equivReindexMap]
   let P := S.relabeledTwoSiteCoisometryᴴ * S.relabeledTwoSiteCoisometry
-  let Y := Matrix.reindex (blockedIndexEquiv d).symm
-    (blockedIndexEquiv d).symm X
+  let Y := Matrix.reindex (finTwoArrowEquiv (Fin d)).symm
+    (finTwoArrowEquiv (Fin d)).symm X
   change (P * Y).trace =
-    (Matrix.reindex (blockedIndexEquiv d) (blockedIndexEquiv d) P * X).trace
-  have hY : Matrix.reindex (blockedIndexEquiv d) (blockedIndexEquiv d) Y = X := by
+    (Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d)) P * X).trace
+  have hY : Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d)) Y = X := by
     simpa only [Y, Matrix.coe_reindexLinearEquiv,
       Matrix.symm_reindexLinearEquiv] using
-      (Matrix.reindexLinearEquiv ℂ ℂ (blockedIndexEquiv d)
-        (blockedIndexEquiv d)).apply_symm_apply X
+      (Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d))
+        (finTwoArrowEquiv (Fin d))).apply_symm_apply X
   have hmul :
-      Matrix.reindex (blockedIndexEquiv d) (blockedIndexEquiv d) P *
-          Matrix.reindex (blockedIndexEquiv d) (blockedIndexEquiv d) Y =
-        Matrix.reindex (blockedIndexEquiv d) (blockedIndexEquiv d) (P * Y) := by
+      Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d)) P *
+          Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d)) Y =
+        Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d)) (P * Y) := by
     exact Matrix.reindexLinearEquiv_mul ℂ ℂ
-      (blockedIndexEquiv d) (blockedIndexEquiv d) (blockedIndexEquiv d) P Y
+      (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d)) P Y
   calc
     (P * Y).trace =
-        (Matrix.reindex (blockedIndexEquiv d) (blockedIndexEquiv d)
-          (P * Y)).trace := (Matrix.trace_reindex (blockedIndexEquiv d) _).symm
-    _ = (Matrix.reindex (blockedIndexEquiv d) (blockedIndexEquiv d) P *
-          Matrix.reindex (blockedIndexEquiv d) (blockedIndexEquiv d) Y).trace := by
+        (Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
+          (P * Y)).trace := (Matrix.trace_reindex (finTwoArrowEquiv (Fin d)) _).symm
+    _ = (Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d)) P *
+          Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d)) Y).trace := by
       rw [hmul]
-    _ = (Matrix.reindex (blockedIndexEquiv d) (blockedIndexEquiv d) P * X).trace := by
+    _ = (Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d)) P * X).trace := by
       rw [hY]
 
 /-! ### Action on tensor letters and physical closures -/
@@ -328,8 +339,8 @@ Source: arXiv:1606.00608, Appendix C.4, lines 2065--2071. -/
 theorem UnitarySectorConjugacy.rawPhysicalT_verticalTensor
     (C : UnitarySectorConjugacy S) (v : Fin D × Fin D) :
     C.rawPhysicalT (verticalTensor M v) =
-      Matrix.equivReindexMap (blockedIndexEquiv d)
-        (verticalTensor (blockTwo M) v) := by
+      Matrix.equivReindexMap (finTwoArrowEquiv (Fin d))
+        (verticalTensor (M.blockOp 2) v) := by
   simp only [rawPhysicalT, LinearMap.comp_apply,
     oneSiteAmbientSectorRetractionExtension,
     verticalSectorAmbientRetractionExtension,
@@ -340,8 +351,8 @@ theorem UnitarySectorConjugacy.rawPhysicalT_verticalTensor
   change S.toTwoSiteMultiplicitySpectrum.twoSiteNormalizedAmbientSectorRestoration
       (C.directSumUnitaryT
         (H.oneSiteAmbientSectorRetraction (verticalTensor M v))) =
-    Matrix.equivReindexMap (blockedIndexEquiv d)
-      (verticalTensor (blockTwo M) v)
+    Matrix.equivReindexMap (finTwoArrowEquiv (Fin d))
+      (verticalTensor (M.blockOp 2) v)
   rw [H.oneSiteAmbientSectorRetraction_verticalTensor,
     C.directSumUnitaryT_smul_tensor
       (fun γ ↦ verticalMultiplicityTrace H.weight γ) v]
@@ -355,8 +366,8 @@ Source: arXiv:1606.00608, Appendix C.4, lines 2078--2083. -/
 theorem UnitarySectorConjugacy.rawPhysicalS_verticalTensor
     (C : UnitarySectorConjugacy S) (v : Fin D × Fin D) :
     C.rawPhysicalS
-        (Matrix.equivReindexMap (blockedIndexEquiv d)
-          (verticalTensor (blockTwo M) v)) =
+        (Matrix.equivReindexMap (finTwoArrowEquiv (Fin d))
+          (verticalTensor (M.blockOp 2) v)) =
       verticalTensor M v := by
   simp only [rawPhysicalS, LinearMap.comp_apply,
     TwoSiteMultiplicitySpectrum.twoSiteAmbientSectorRetractionExtension,
@@ -368,8 +379,8 @@ theorem UnitarySectorConjugacy.rawPhysicalS_verticalTensor
   change H.oneSiteNormalizedAmbientSectorRestoration
       (C.directSumUnitaryS
         (S.toTwoSiteMultiplicitySpectrum.twoSiteAmbientSectorRetraction
-          (Matrix.equivReindexMap (blockedIndexEquiv d)
-            (verticalTensor (blockTwo M) v)))) =
+          (Matrix.equivReindexMap (finTwoArrowEquiv (Fin d))
+            (verticalTensor (M.blockOp 2) v)))) =
     verticalTensor M v
   rw [S.toTwoSiteMultiplicitySpectrum
       |>.twoSiteAmbientSectorRetraction_verticalTensor,
@@ -389,17 +400,17 @@ theorem UnitarySectorConjugacy.rawPhysicalT_physClose1
   calc
     C.rawPhysicalT (MPSTensor.contractBondMatrix (verticalTensor M) X) =
         ∑ v : Fin D × Fin D, X v.2 v.1 •
-          Matrix.equivReindexMap (blockedIndexEquiv d)
-            (verticalTensor (blockTwo M) v) := by
+          Matrix.equivReindexMap (finTwoArrowEquiv (Fin d))
+            (verticalTensor (M.blockOp 2) v) := by
       simp only [MPSTensor.contractBondMatrix_apply, map_sum, map_smul,
         C.rawPhysicalT_verticalTensor]
-    _ = Matrix.equivReindexMap (blockedIndexEquiv d)
-        (MPSTensor.contractBondMatrix (verticalTensor (blockTwo M)) X) := by
+    _ = Matrix.equivReindexMap (finTwoArrowEquiv (Fin d))
+        (MPSTensor.contractBondMatrix (verticalTensor (M.blockOp 2)) X) := by
       simp only [MPSTensor.contractBondMatrix_apply, map_sum, map_smul]
-    _ = Matrix.equivReindexMap (blockedIndexEquiv d)
-        (physClose1 (blockTwo M) X) := by
+    _ = Matrix.equivReindexMap (finTwoArrowEquiv (Fin d))
+        (physClose1 (M.blockOp 2) X) := by
       rw [contractBondMatrix_verticalTensor_eq_physClose1]
-    _ = physClose2 M X := physClose1_blockTwo_eq_physClose2_apply M X
+    _ = physClose2 M X := physClose1_blockOp_two_eq_physClose2_apply M X
 
 /-- The raw coarse-graining map has the Definition 4.1 action on every
 two-site physical closure.
@@ -409,12 +420,12 @@ lines 2078--2083. -/
 theorem UnitarySectorConjugacy.rawPhysicalS_physClose2
     (C : UnitarySectorConjugacy S) (X : Matrix (Fin D) (Fin D) ℂ) :
     C.rawPhysicalS (physClose2 M X) = physClose1 M X := by
-  rw [← physClose1_blockTwo_eq_physClose2_apply M X,
+  rw [← physClose1_blockOp_two_eq_physClose2_apply M X,
     ← contractBondMatrix_verticalTensor_eq_physClose1]
   calc
     C.rawPhysicalS
-        (Matrix.equivReindexMap (blockedIndexEquiv d)
-          (MPSTensor.contractBondMatrix (verticalTensor (blockTwo M)) X)) =
+        (Matrix.equivReindexMap (finTwoArrowEquiv (Fin d))
+          (MPSTensor.contractBondMatrix (verticalTensor (M.blockOp 2)) X)) =
         ∑ v : Fin D × Fin D, X v.2 v.1 • verticalTensor M v := by
       simp only [MPSTensor.contractBondMatrix_apply, map_sum, map_smul,
         C.rawPhysicalS_verticalTensor]
@@ -430,7 +441,7 @@ the coisometry's initial projection.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 2065--2083. -/
 private theorem supported_of_eq_conjTranspose_mul_mul
-    {r n : ℕ} (U : Matrix (Fin r) (Fin n) ℂ) (hU : U * Uᴴ = 1)
+    {r : ℕ} {ι : Type*} [Fintype ι] (U : Matrix (Fin r) ι ℂ) (hU : U * Uᴴ = 1)
     (Z : Matrix (Fin r) (Fin r) ℂ) :
     (Uᴴ * U) * (Uᴴ * Z * U) * (Uᴴ * U) = Uᴴ * Z * U := by
   calc
@@ -467,9 +478,9 @@ theorem twoSiteRetainedProjection_physClose2
       physClose2 M X := by
   let U := S₀.relabeledTwoSiteCoisometry
   have hBlocked :
-      (Uᴴ * U) * physClose1 (blockTwo M) X * (Uᴴ * U) =
-        physClose1 (blockTwo M) X := by
-    rw [physClose1_eq_of_vertical_reconstruction (blockTwo M)
+      (Uᴴ * U) * physClose1 (M.blockOp 2) X * (Uᴴ * U) =
+        physClose1 (M.blockOp 2) X := by
+    rw [physClose1_eq_of_vertical_reconstruction (M.blockOp 2)
       (fun v ↦ verticalSectorBlockDiagonal S₀.relabeledTwoSiteBondDim
         S₀.relabeledTwoSiteMultiplicity (fun γ ↦
           Matrix.kroneckerMap (· * ·)
@@ -478,24 +489,24 @@ theorem twoSiteRetainedProjection_physClose2
       U S₀.relabeledTwoSiteCoisometry_reconstruction_verticalTensor X]
     exact supported_of_eq_conjTranspose_mul_mul U
       S₀.relabeledTwoSiteCoisometry_coisometry _
-  rw [← physClose1_blockTwo_eq_physClose2_apply M X,
+  rw [← physClose1_blockOp_two_eq_physClose2_apply M X,
     TwoSiteMultiplicitySpectrum.twoSiteRetainedProjection,
     Matrix.equivReindexMap]
   change
-    Matrix.reindexLinearEquiv ℂ ℂ (blockedIndexEquiv d) (blockedIndexEquiv d)
+    Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
           (S₀.relabeledTwoSiteCoisometryᴴ * S₀.relabeledTwoSiteCoisometry) *
-        Matrix.reindexLinearEquiv ℂ ℂ (blockedIndexEquiv d) (blockedIndexEquiv d)
-          (physClose1 (blockTwo M) X) *
-      Matrix.reindexLinearEquiv ℂ ℂ (blockedIndexEquiv d) (blockedIndexEquiv d)
+        Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
+          (physClose1 (M.blockOp 2) X) *
+      Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
         (S₀.relabeledTwoSiteCoisometryᴴ * S₀.relabeledTwoSiteCoisometry) =
-    Matrix.reindexLinearEquiv ℂ ℂ (blockedIndexEquiv d) (blockedIndexEquiv d)
-      (physClose1 (blockTwo M) X)
+    Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
+      (physClose1 (M.blockOp 2) X)
   rw [Matrix.reindexLinearEquiv_mul ℂ ℂ
-      (blockedIndexEquiv d) (blockedIndexEquiv d) (blockedIndexEquiv d),
+      (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d)),
     Matrix.reindexLinearEquiv_mul ℂ ℂ
-      (blockedIndexEquiv d) (blockedIndexEquiv d) (blockedIndexEquiv d)]
+      (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))]
   exact congrArg (Matrix.reindexLinearEquiv ℂ ℂ
-    (blockedIndexEquiv d) (blockedIndexEquiv d)) hBlocked
+    (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))) hBlocked
 
 /-! ### Trace-preserving physical completions -/
 

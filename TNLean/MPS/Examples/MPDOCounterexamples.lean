@@ -39,8 +39,8 @@ does not contradict.
 
 * `MPOTensor.HasBlockedAdjointFixedPointAlgebraTower` (the algebra tower of the converse of
   Theorem 4.14(ii), Appendix C.4, lines 2046–2085): the qubit phase-flip channel has the tower
-  without being `MPOTensor.IsZCL`, so the positive coefficient formula and the idempotent trace
-  identity of the converse cannot be dropped.
+  without being `MPSTensor.IsTransferIdempotent`, so the positive coefficient formula and the
+  idempotent trace identity of the converse cannot be dropped.
 * `MPOTensor.IsRFPViaTS` (Definition 4.1): the two-site blocking of the repeated-copy tensor,
   which meets the printed standing hypotheses and condition (iv) of Theorem 4.9, and Kato's
   tensor, which is in literal canonical form, are not fixed points.

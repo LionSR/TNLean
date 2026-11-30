@@ -45,7 +45,7 @@ not part of the generic canonical-form construction.
 
 open scoped Matrix Kronecker BigOperators ComplexOrder
 
-namespace MPSTensor.CPSVCanonicalFormIIData
+namespace MPSTensor.CanonicalFormIIData
 
 variable {α β : Type*} [Fintype α] [Fintype β] {D E : ℕ}
   {A : MPTensor α (Fin D)} {B : MPTensor β (Fin E)}
@@ -57,11 +57,11 @@ The dimension identity is
 `∑_(a,b) D_a E_b = (∑_a D_a)(∑_b E_b)`.  Full support is a supplied
 reduced-representative restriction, not a statement of CPSV16 or CPSV17; see
 `docs/paper-gaps/mpu_canonical_form_full_support.tex`. -/
-theorem hasFullSupport_tensorProduct (dataA : CPSVCanonicalFormIIData A)
-    (dataB : CPSVCanonicalFormIIData B)
-    (hA : dataA.toCPSVCanonicalFormData.HasFullSupport)
-    (hB : dataB.toCPSVCanonicalFormData.HasFullSupport) :
-    (dataA.tensorProduct dataB).toCPSVCanonicalFormData.HasFullSupport := by
+theorem hasFullSupport_tensorProduct (dataA : CanonicalFormIIData A)
+    (dataB : CanonicalFormIIData B)
+    (hA : dataA.toCanonicalFormData.HasFullSupport)
+    (hB : dataB.toCanonicalFormData.HasFullSupport) :
+    (dataA.tensorProduct dataB).toCanonicalFormData.HasFullSupport := by
   change
     (∑ ab : Fin (dataA.r * dataB.r),
       dataA.dim (finProdFinEquiv.symm ab).1 *
@@ -70,7 +70,7 @@ theorem hasFullSupport_tensorProduct (dataA : CPSVCanonicalFormIIData A)
   simp only [Equiv.symm_apply_apply]
   rw [← Fintype.sum_mul_sum, hA, hB]
 
-end MPSTensor.CPSVCanonicalFormIIData
+end MPSTensor.CanonicalFormIIData
 
 namespace MPOTensor
 
@@ -96,9 +96,9 @@ This identity makes explicit the normalized-flattening compatibility
 corresponding to the tensoring clause in arXiv:1703.09188, proof of Theorem
 `IndexTh` (ii), lines 824--845; the paper does not state it separately. -/
 theorem normalizedFlattening_tensorProduct (U : MPOTensor d D) (V : MPOTensor e E) :
-    (tensorProduct U V).normalizedFlattening =
+    (normalizedFlattening (tensorProduct U V)) =
       Kraus.reindexPhysical (tensorProductPairEquiv d e)
-        (MPSTensor.tensorProduct U.normalizedFlattening V.normalizedFlattening) := by
+        (MPSTensor.tensorProduct (normalizedFlattening U) (normalizedFlattening V)) := by
   have hsqrt :
       (Real.sqrt ((d * e : ℕ) : ℝ) : ℂ) =
         (Real.sqrt d : ℂ) * (Real.sqrt e : ℂ) := by
@@ -110,8 +110,8 @@ theorem normalizedFlattening_tensorProduct (U : MPOTensor d D) (V : MPOTensor e 
   rcases finProdFinEquiv.surjective ac with ⟨⟨a, c⟩, rfl⟩
   rcases finProdFinEquiv.surjective bd with ⟨⟨b, b'⟩, rfl⟩
   simp only [normalizedFlattening, Kraus.reindexPhysical, tensorProductPairEquiv,
-    Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_apply, Equiv.symm_apply_apply,
-    Equiv.prodProdProdComm_apply, MPSTensor.tensorProduct_apply,
+    Fintype.card_fin, Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_apply,
+    Equiv.symm_apply_apply, Equiv.prodProdProdComm_apply, MPSTensor.tensorProduct_apply,
     MPOTensor.tensorProduct_apply, Matrix.smul_apply, smul_eq_mul]
   rw [hsqrt, mul_inv]
   ring
@@ -129,9 +129,9 @@ uses `normalizedFlattening_tensorProduct`.  This is project infrastructure for
 the tensoring sentence in arXiv:1703.09188, proof of Theorem `IndexTh` (ii),
 lines 824--845, not a theorem separately stated there. -/
 noncomputable def tensorProductCFIIData (U : MPOTensor d D) (V : MPOTensor e E)
-    (dataU : MPSTensor.CPSVCanonicalFormIIData U.normalizedFlattening)
-    (dataV : MPSTensor.CPSVCanonicalFormIIData V.normalizedFlattening) :
-    MPSTensor.CPSVCanonicalFormIIData (tensorProduct U V).normalizedFlattening :=
+    (dataU : MPSTensor.CanonicalFormIIData (normalizedFlattening U))
+    (dataV : MPSTensor.CanonicalFormIIData (normalizedFlattening V)) :
+    MPSTensor.CanonicalFormIIData (normalizedFlattening (tensorProduct U V)) :=
   (normalizedFlattening_tensorProduct U V).symm ▸
     (dataU.tensorProduct dataV).reindexPhysical (tensorProductPairEquiv d e)
 
@@ -143,15 +143,15 @@ representatives and is not asserted by the tensoring sentence in CPSV17.
 Documented in `docs/paper-gaps/mpu_canonical_form_full_support.tex`. -/
 theorem hasFullSupport_tensorProductCFIIData (U : MPOTensor d D)
     (V : MPOTensor e E)
-    (dataU : MPSTensor.CPSVCanonicalFormIIData U.normalizedFlattening)
-    (dataV : MPSTensor.CPSVCanonicalFormIIData V.normalizedFlattening)
-    (hU : dataU.toCPSVCanonicalFormData.HasFullSupport)
-    (hV : dataV.toCPSVCanonicalFormData.HasFullSupport) :
-    (tensorProductCFIIData U V dataU dataV).toCPSVCanonicalFormData.HasFullSupport := by
+    (dataU : MPSTensor.CanonicalFormIIData (normalizedFlattening U))
+    (dataV : MPSTensor.CanonicalFormIIData (normalizedFlattening V))
+    (hU : dataU.toCanonicalFormData.HasFullSupport)
+    (hV : dataV.toCanonicalFormData.HasFullSupport) :
+    (tensorProductCFIIData U V dataU dataV).toCanonicalFormData.HasFullSupport := by
   have hprod := dataU.hasFullSupport_tensorProduct dataV hU hV
   have hreindex :=
-    MPTensor.CPSVCanonicalFormData.hasFullSupport_reindexPhysical
-      (dataU.tensorProduct dataV).toCPSVCanonicalFormData hprod (tensorProductPairEquiv d e)
+    MPTensor.CanonicalFormData.hasFullSupport_reindexPhysical
+      (dataU.tensorProduct dataV).toCanonicalFormData hprod (tensorProductPairEquiv d e)
   exact ((dataU.tensorProduct dataV).reindexPhysical
     (tensorProductPairEquiv d e)).hasFullSupport_cast hreindex
       (normalizedFlattening_tensorProduct U V)

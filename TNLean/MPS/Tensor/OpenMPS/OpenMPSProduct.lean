@@ -43,7 +43,7 @@ theorem isOpenMPS_prod {L q : ℕ} (f : Fin L → Fin q → ℂ) :
       tensor := fun v i _ _ ↦ f v i }
   refine ⟨A, 1, fun _ _ _ ↦ le_rfl, ?_⟩
   intro w
-  simp [OBCChainTensor.coeff, A]
+  simp [OBCChainTensor.coeff_eq_sum_path, A]
 
 /-- A product of one-site operator entries has bond dimension bound one.
 ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
@@ -139,7 +139,7 @@ theorem IsOpenMPS.exists_eq_mul_prod {L q : ℕ}
     let α₀ : (k : Fin (L + 1)) → Fin (A.bondDim k) := default
     refine ⟨c, fun v s ↦ A.tensor v s (α₀ v.castSucc) (α₀ v.succ), ?_⟩
     intro w
-    simpa only [OBCChainTensor.coeff, Fintype.sum_unique, α₀] using hcoeff w
+    simpa only [OBCChainTensor.coeff_eq_sum_path, Fintype.sum_unique, α₀] using hcoeff w
 
 end TNLean.MPS.AreaLaw
 

@@ -222,35 +222,108 @@ open scoped BigOperators InnerProductSpace
 namespace MPSPreparation
 
 open scoped Matrix ComplexOrder in
-/-- The blocked normal sectors of `exists_block_normal_sectors_fixedPoints`, read on the
-numbered blocked alphabet `Fin (blockPhysDim d p)` on which the grouped-site circuits act. -/
+/-- The blocked normal sectors of `exists_block_normal_sectors_fixedPoints`, pushed onto a
+`Fin`-indexed alphabet via an equivalence `e`. -/
 private theorem exists_numbered_block_normal_sectors_fixedPoints {d D : ℕ} (A : MPSTensor d D) :
-    ∃ p : ℕ, 0 < p ∧ ∃ b : ℕ, ∃ Dj : Fin b → ℕ,
-      ∃ Aj : (j : Fin b) → MPSTensor (Kraus.blockPhysDim d p) (Dj j),
+    ∃ p : ℕ, 0 < p ∧ ∃ n : ℕ, ∃ e : Fin n ≃ (Fin p → Fin d),
+      ∃ b : ℕ, ∃ Dj : Fin b → ℕ,
+      ∃ Aj : (j : Fin b) → MPSTensor n (Dj j),
       ∃ σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ, ∃ β : ℕ → Fin b → ℂ,
         (∀ j, Kraus.IsNormal (Aj j)) ∧ (∀ j, IsLeftCanonical (Aj j)) ∧ (∀ j, (σ j).PosDef) ∧
         (∀ j, (σ j).trace = 1) ∧ (∀ j, Kraus.transferMap (Aj j) (σ j) = σ j) ∧
         (∀ j j', j ≠ j' → ∀ μ,
           Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ → ‖μ‖ < 1) ∧
-        ∀ (N : ℕ) [NeZero N] (x : Fin N → Fin (Kraus.blockPhysDim d p)),
-          mpv (Kraus.reindexPhysical (Kraus.decodeBlockEquiv d p) (Kraus.block A p)) x =
-            ∑ j, β N j * mpv (Aj j) x := by
+        ∀ (N : ℕ) [NeZero N] (x : Fin N → Fin n),
+          mpv (fun i ↦ Kraus.block A p (e i)) x = ∑ j, β N j * mpv (Aj j) x := by
+  classical
   obtain ⟨p, hp, P, σ, heq, hnormal, hleft, hpos, htr, hfix, hmix⟩ :=
     exists_block_normal_sectors_fixedPoints A
-  let e := Kraus.decodeBlockEquiv d p
-  refine ⟨p, hp, P.basisCount, P.basisDim, fun j ↦ Kraus.reindexPhysical e (P.basis j), σ,
-    P.coeff, fun j ↦ (isNormal_reindexPhysical_equiv e _).2 (hnormal j),
-    fun j ↦ (Kraus.isTP_reindexPhysical_iff e _).2 (hleft j), hpos, htr,
-    fun j ↦ by rw [Kraus.transferMap_reindexPhysical_equiv]; exact hfix j,
-    fun j j' hjj' μ hμ ↦ hmix j j' hjj' μ ?_, fun N _ x ↦ ?_⟩
-  · have hmap : Kraus.mixedMapLM (Kraus.reindexPhysical e (P.basis j))
-        (Kraus.reindexPhysical e (P.basis j')) = Kraus.mixedMapLM (P.basis j) (P.basis j') :=
+  let n := Fintype.card (Fin p → Fin d)
+  let e : Fin n ≃ (Fin p → Fin d) := (Fintype.equivFin (Fin p → Fin d)).symm
+  have heval : ∀ {D' : ℕ} (B : MPTensor (Fin p → Fin d) (Fin D')) (w : List (Fin n)),
+      Kraus.evalWord (fun i ↦ B (e i)) w = Kraus.evalWord B (w.map e) := by
+    intro D' B w
+    induction w with
+    | nil => simp
+    | cons a ws ih => simp [Kraus.evalWord_cons, ih]
+  refine ⟨p, hp, n, e, P.basisCount, P.basisDim, fun j i ↦ P.basis j (e i), σ, P.coeff,
+    fun j ↦ ?_, fun j ↦ ?_, hpos, htr, fun j ↦ ?_, fun j j' hjj' μ hμ ↦ hmix j j' hjj' μ ?_,
+    fun N _ x ↦ ?_⟩
+  · obtain ⟨L, hL, hspan⟩ := hnormal j
+    refine ⟨L, hL, ?_⟩
+    have hrange : (Set.range fun σ : Fin L → Fin n ↦
+          Kraus.evalWord (fun i ↦ P.basis j (e i)) (List.ofFn σ)) =
+        Set.range fun σ : Fin L → Fin p → Fin d ↦ Kraus.evalWord (P.basis j) (List.ofFn σ) := by
+      ext M
+      constructor
+      · rintro ⟨σ, rfl⟩
+        exact ⟨fun k ↦ e (σ k), by dsimp only; rw [heval, List.map_ofFn]; rfl⟩
+      · rintro ⟨σ, rfl⟩
+        refine ⟨fun k ↦ e.symm (σ k), ?_⟩
+        dsimp only
+        rw [heval, List.map_ofFn]
+        congr 1
+        refine List.ofFn_inj.mpr (funext fun k ↦ by simp)
+    simpa only [Kraus.IsNBlkInjective, Kraus.wordSpan, hrange] using hspan
+  · simpa only [IsLeftCanonical, Kraus.IsTP] using
+      (e.sum_comp fun i ↦ (P.basis j i)ᴴ * P.basis j i).trans (hleft j)
+  · simpa only [Kraus.transferMap_apply] using
+      (e.sum_comp fun i ↦ P.basis j i * σ j * (P.basis j i)ᴴ).trans (hfix j)
+  · have hmap : Kraus.mixedMapLM (fun i ↦ P.basis j (e i)) (fun i ↦ P.basis j' (e i)) =
+        Kraus.mixedMapLM (P.basis j) (P.basis j') :=
       LinearMap.ext fun X ↦ by
-        simp only [Kraus.mixedMapLM_apply, Kraus.reindexPhysical]
+        simp only [Kraus.mixedMapLM_apply]
         exact e.sum_comp fun i ↦ P.basis j i * X * (P.basis j' i)ᴴ
     rwa [hmap] at hμ
-  · simp only [mpv_reindexPhysical]
+  · have hmpv : ∀ {D' : ℕ} (B : MPTensor (Fin p → Fin d) (Fin D')),
+        mpv (fun i ↦ B (e i)) x = mpv B (fun k ↦ e (x k)) := fun B ↦ by
+      simp only [mpv_eq, coeff_eq, heval, List.map_ofFn]
+      rfl
+    rw [hmpv (Kraus.block A p)]
+    simp_rw [hmpv]
     exact (heq N (Nat.pos_of_ne_zero (NeZero.ne N)) _).trans (P.mpv_toTensor_eq_sum_coeff _)
+
+/-- Transport a `Fin n`-indexed normalized MPV approximation along a site-alphabet equivalence
+`e : Fin n ≃ α`. -/
+private lemma mpvState_relabel_norm_inner {α : Type*} [Fintype α]
+    {n D M : ℕ} (e : Fin n ≃ α) (B : MPTensor α (Fin D))
+    (ψ₀ : MPVSpace (Fin n) M) :
+    let B' : MPSTensor n D := fun i ↦ B (e i)
+    let ψ : MPVSpace α M := WithLp.toLp 2 fun σ ↦ ψ₀ (fun k ↦ e.symm (σ k))
+    (mpvState B M ≠ 0 → mpvState B' M ≠ 0) ∧
+      ‖ψ‖ = ‖ψ₀‖ ∧
+      ⟪ψ, normalizedMPVState B M⟫_ℂ = ⟪ψ₀, normalizedMPVState B' M⟫_ℂ := by
+  classical
+  intro B' ψ
+  let E : (Fin M → Fin n) ≃ (Fin M → α) := Equiv.piCongrRight fun _ ↦ e
+  have hB' : ∀ x : Fin M → Fin n, mpv B' x = mpv B (E x) := fun x ↦ by
+    have heval : ∀ w : List (Fin n),
+        Kraus.evalWord B' w = Kraus.evalWord B (w.map e) := fun w ↦ by
+      induction w with
+      | nil => simp
+      | cons a ws ih => simp [Kraus.evalWord_cons, B', ih]
+    simp only [mpv_eq, coeff_eq, heval, List.map_ofFn]
+    rfl
+  have hnorm_eq : ∀ (u : MPVSpace (Fin n) M) (v : MPVSpace α M),
+      (∀ σ, v σ = u (E.symm σ)) → ‖v‖ = ‖u‖ := fun u v huv ↦ by
+    have hsq : ‖v‖ ^ 2 = ‖u‖ ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
+      simp_rw [huv]
+      exact E.symm.sum_comp fun x ↦ ‖u x‖ ^ 2
+    nlinarith [norm_nonneg v, norm_nonneg u]
+  have hmpv_pull : ∀ σ : Fin M → α, mpvState B M σ = mpvState B' M (E.symm σ) := fun σ ↦ by
+    rw [mpvState_apply, mpvState_apply, hB', Equiv.apply_symm_apply]
+  have hmpv_norm : ‖mpvState B M‖ = ‖mpvState B' M‖ :=
+    hnorm_eq (mpvState B' M) (mpvState B M) hmpv_pull
+  refine ⟨fun hne h0 ↦ hne ?_, hnorm_eq ψ₀ ψ (fun _ ↦ rfl), ?_⟩
+  · ext σ
+    rw [hmpv_pull σ, h0]
+    rfl
+  · rw [PiLp.inner_apply, PiLp.inner_apply]
+    refine Eq.trans (Finset.sum_congr rfl fun σ _ ↦ ?_)
+      (E.symm.sum_comp fun x ↦ ⟪ψ₀ x, normalizedMPVState B' M x⟫_ℂ)
+    simp only [ψ, normalizedMPVState, PiLp.smul_apply, hmpv_norm, hmpv_pull]
+    rfl
 
 /-- Every tensor admits a fixed positive blocking with logarithmic measurement preparation
 at every nonzero blocked length at least two. Only the tensor is supplied; the normal
@@ -261,17 +334,26 @@ theorem exists_isOneRoundConversion_block_le_log
     {d D : ℕ} (A : MPSTensor d D) :
     ∃ p : ℕ, 0 < p ∧ ∃ c : ℝ,
       ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (M : ℕ) [NeZero M], 2 ≤ M →
-        mpvState (Kraus.reindexPhysical (Kraus.decodeBlockEquiv d p) (Kraus.block A p)) M ≠ 0 →
-        ∃ (ψ : MPVSpace (Fin (Kraus.blockPhysDim d p)) M) (T : ℕ), ‖ψ‖ = 1 ∧
+        mpvState (Kraus.block A p) M ≠ 0 →
+        ∃ (ψ : MPVSpace (Fin p → Fin d) M) (T : ℕ), ‖ψ‖ = 1 ∧
           (T : ℝ) ≤ c * Real.log (M / ε) ∧
-          (∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ v : Fin M → Fin (Kraus.blockPhysDim d p) → ℂ,
+          (∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ v : Fin M → (Fin p → Fin d) → ℂ,
             IsOneRoundConversion (Geometry.ring M) T₁ T₂ (fun σ ↦ ∏ i, v i (σ i))
               (fun s => ψ s)) ∧
-          1 - ‖⟪ψ, normalizedMPVState
-            (Kraus.reindexPhysical (Kraus.decodeBlockEquiv d p) (Kraus.block A p)) M⟫_ℂ‖ ≤ ε := by
-  obtain ⟨p, hp, b, Dj, Aj, σ, β, hN, hA, hσ, htr, hfix, hmix, hφ⟩ :=
+          1 - ‖⟪ψ, normalizedMPVState (Kraus.block A p) M⟫_ℂ‖ ≤ ε := by
+  obtain ⟨p, hp, n, e, b, Dj, Aj, σ, β, hN, hA, hσ, htr, hfix, hmix, hφ⟩ :=
     exists_numbered_block_normal_sectors_fixedPoints A
-  exact ⟨p, hp, exists_isOneRoundConversion_le_log_of_mpv_eq_sum _ hN hA hσ htr hfix hmix β hφ⟩
+  obtain ⟨c, hc⟩ := exists_isOneRoundConversion_le_log_of_mpv_eq_sum
+    (fun i ↦ Kraus.block A p (e i)) hN hA hσ htr hfix hmix β hφ
+  refine ⟨p, hp, c, fun ε hε hε1 M _ hM hne ↦ ?_⟩
+  have hne' : mpvState (fun i ↦ Kraus.block A p (e i)) M ≠ 0 :=
+    (mpvState_relabel_norm_inner e (Kraus.block A p) 0).1 hne
+  obtain ⟨ψ₀, T, hnorm₀, hT, ⟨T₁, T₂, hsum, v₀, hconv₀⟩, herr₀⟩ := hc ε hε hε1 M hM hne'
+  let ψ : MPVSpace (Fin p → Fin d) M := WithLp.toLp 2 fun s ↦ ψ₀ (fun k ↦ e.symm (s k))
+  have ⟨_, hnorm, hinner⟩ := mpvState_relabel_norm_inner e (Kraus.block A p) ψ₀
+  refine ⟨ψ, T, hnorm.trans hnorm₀, hT,
+    ⟨T₁, T₂, hsum, fun k a ↦ v₀ k (e.symm a), ?_⟩, hinner.symm ▸ herr₀⟩
+  simpa only [ψ, PiLp.toLp_apply] using hconv₀.relabelBasis (fun _ ↦ e)
 
 /-- Every tensor admits a fixed positive blocking with double-logarithmic preparation
 using measurement rounds at every nonzero blocked length at least two. The constants
@@ -282,18 +364,26 @@ theorem exists_isMeasurementConversion_block_le_log_log
     {d D : ℕ} (A : MPSTensor d D) :
     ∃ p : ℕ, 0 < p ∧ ∃ c : ℝ,
       ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (M : ℕ) [NeZero M], 2 ≤ M →
-        mpvState (Kraus.reindexPhysical (Kraus.decodeBlockEquiv d p) (Kraus.block A p)) M ≠ 0 →
-        ∃ (ψ : MPVSpace (Fin (Kraus.blockPhysDim d p)) M) (T : ℕ), ‖ψ‖ = 1 ∧
+        mpvState (Kraus.block A p) M ≠ 0 →
+        ∃ (ψ : MPVSpace (Fin p → Fin d) M) (T : ℕ), ‖ψ‖ = 1 ∧
           (T : ℝ) ≤ c * Real.log (Real.log (M / ε) + 1) ∧
-          (∃ v : Fin M → Fin (Kraus.blockPhysDim d p) → ℂ,
+          (∃ v : Fin M → (Fin p → Fin d) → ℂ,
             IsMeasurementConversion (Geometry.ring M) T
             (fun σ ↦ ∏ i, v i (σ i)) (fun s => ψ s)) ∧
-          1 - ‖⟪ψ, normalizedMPVState
-            (Kraus.reindexPhysical (Kraus.decodeBlockEquiv d p) (Kraus.block A p)) M⟫_ℂ‖ ≤ ε := by
-  obtain ⟨p, hp, b, Dj, Aj, σ, β, hN, hA, hσ, htr, hfix, hmix, hφ⟩ :=
+          1 - ‖⟪ψ, normalizedMPVState (Kraus.block A p) M⟫_ℂ‖ ≤ ε := by
+  obtain ⟨p, hp, n, e, b, Dj, Aj, σ, β, hN, hA, hσ, htr, hfix, hmix, hφ⟩ :=
     exists_numbered_block_normal_sectors_fixedPoints A
-  exact ⟨p, hp,
-    exists_isMeasurementConversion_le_log_log_of_mpv_eq_sum _ hN hA hσ htr hfix hmix β hφ⟩
+  obtain ⟨c, hc⟩ := exists_isMeasurementConversion_le_log_log_of_mpv_eq_sum
+    (fun i ↦ Kraus.block A p (e i)) hN hA hσ htr hfix hmix β hφ
+  refine ⟨p, hp, c, fun ε hε hε1 M _ hM hne ↦ ?_⟩
+  have hne' : mpvState (fun i ↦ Kraus.block A p (e i)) M ≠ 0 :=
+    (mpvState_relabel_norm_inner e (Kraus.block A p) 0).1 hne
+  obtain ⟨ψ₀, T, hnorm₀, hT, ⟨v₀, hconv₀⟩, herr₀⟩ := hc ε hε hε1 M hM hne'
+  let ψ : MPVSpace (Fin p → Fin d) M := WithLp.toLp 2 fun s ↦ ψ₀ (fun k ↦ e.symm (s k))
+  have ⟨_, hnorm, hinner⟩ := mpvState_relabel_norm_inner e (Kraus.block A p) ψ₀
+  refine ⟨ψ, T, hnorm.trans hnorm₀, hT,
+    ⟨fun k a ↦ v₀ k (e.symm a), ?_⟩, hinner.symm ▸ herr₀⟩
+  simpa only [ψ, PiLp.toLp_apply] using hconv₀.relabelBasis (fun _ ↦ e) (fun _ ↦ e)
 
 end MPSPreparation
 

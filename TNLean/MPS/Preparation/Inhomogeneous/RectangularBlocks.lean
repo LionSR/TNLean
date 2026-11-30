@@ -33,17 +33,9 @@ theorem zeroPad_rectangularEval {d D n : ℕ} (b : ℕ → ℕ)
     (hb : ∀ i, b i ≤ D)
     (A : ∀ i : Fin n, Fin d → Matrix (Fin (b i.val)) (Fin (b (i.val + 1))) ℂ)
     (s : Fin n → Fin d) (hn : 0 < n) :
-    Matrix.zeroPad D (Kraus.rectangularEval b A s) =
-      eval (fun i k => Matrix.zeroPad D (A i k)) s := by
-  induction n generalizing b with
-  | zero => omega
-  | succ n ih =>
-    cases n with
-    | zero => simp [Kraus.rectangularEval, eval_succ]
-    | succ n =>
-      rw [Kraus.rectangularEval, eval_succ, Matrix.zeroPad_mul _ _ (hb 1),
-        ih (fun i => b (i + 1)) (fun i => hb (i + 1)) _ _ (Nat.succ_pos _)]
-      rfl
+    Matrix.zeroPad D (Kraus.Chain.eval (fun _ => Fin d) (fun i => Fin (b i)) A s) =
+      eval (fun i k => Matrix.zeroPad D (A i k)) s :=
+  Kraus.Chain.zeroPad_eval (fun _ => Fin d) b A s (fun i _ => hb i) hn
 
 end MPSChainTensor
 
@@ -92,8 +84,8 @@ def rectangularBlockSites (A : VaryingBondChain d D N) {ℓ : Fin M → ℕ}
 noncomputable def rectangularBlockTensor (A : VaryingBondChain d D N) {ℓ : Fin M → ℕ}
     (hN : ∑ j, ℓ j = N) (k : Fin M) (s : (Fin (ℓ k) → Fin d)) :
     Matrix (Fin (blockBondDim A ℓ k 0)) (Fin (rightBond A ℓ k)) ℂ :=
-  (Kraus.rectangularEval (blockBondDim A ℓ k) (rectangularBlockSites A hN k)
-    s).submatrix id (Fin.cast (blockBondDim_length A hN k).symm)
+  (Kraus.Chain.eval (fun _ => Fin d) (fun i => Fin (blockBondDim A ℓ k i))
+    (rectangularBlockSites A hN k) s).submatrix id (Fin.cast (blockBondDim_length A hN k).symm)
 
 /-- The rectangular blocked tensor pads to exactly the blocked padded tensor. -/
 theorem zeroPad_rectangularBlockTensor (A : VaryingBondChain d D N) {ℓ : Fin M → ℕ}

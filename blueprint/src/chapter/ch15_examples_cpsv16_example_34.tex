@@ -79,18 +79,16 @@ overlap between the two product-state blocks.
 
 \begin{lemma}[Failure of the renormalization fixed-point equation]
     \label{thm:cpsv16_example_34_not_rfp}
-    \lean{MPSTensor.cpsvExample34_not_isTransferIdempotent,
-        MPSTensor.cpsvExample34_not_hasPhysicalBlockingIsometry}
+    \lean{MPSTensor.cpsvExample34_not_isTransferIdempotent}
     \leanok
-    \uses{def:cpsv16_example_34_tensor,def:mps_transfer_idempotence,def:physical_blocking_isometry}
-    The transfer map is not idempotent, and the tensor has no physical blocking
-    isometry. Thus it does not satisfy the pure-state renormalization
-    fixed-point equation.
+    \uses{def:cpsv16_example_34_tensor,def:mps_transfer_idempotence}
+    The transfer map is not idempotent, so the tensor does not satisfy the
+    pure-state renormalization fixed-point equation.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:physical_blocking_isometry_iff_transfer_idempotence}
+    \uses{thm:kraus_isometry_iff_transfer_idempotence}
     On the matrix unit $E_{01}=\ketbra0{1}$, the transfer map satisfies
     \begin{align}
         \E_A(E_{01})   & =\frac{1}{\sqrt2}E_{01},
@@ -98,9 +96,8 @@ overlap between the two product-state blocks.
         \E_A^2(E_{01}) & =\frac12E_{01}.
         \notag
     \end{align}
-    Hence $\E_A^2\ne\E_A$, and the equivalence between transfer idempotence
-    and the existence of a physical blocking isometry rules out any such
-    isometry.
+    Hence $\E_A^2\ne\E_A$, and Lemma~\ref{thm:kraus_isometry_iff_transfer_idempotence}
+    rules out any physical blocking isometry.
 \end{proof}
 
 \begin{lemma}[Blocked product-state overlap]

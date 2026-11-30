@@ -53,66 +53,70 @@ attribute [local instance] CStarMatrix.instNorm CStarMatrix.instNormedAddCommGro
 algebra.
 
 Source: arXiv:1703.09188, Appendix, lines 2292--2300. -/
-abbrev QuasiLocalAlgebra (d : ℕ) [NeZero d] :=
-  UniformSpace.Completion (AlgebraicLocalAlgebra d)
+abbrev QuasiLocalAlgebra (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :=
+  UniformSpace.Completion (AlgebraicLocalAlgebra α)
 
 /-- The canonical star-algebra homomorphism from algebraic local observables to quasi-local
 observables.
 
 Source: arXiv:1703.09188, Appendix, lines 2296--2300. -/
-noncomputable def algebraicToQuasiLocal (d : ℕ) [NeZero d] :
-    AlgebraicLocalAlgebra d →⋆ₐ[ℂ] QuasiLocalAlgebra d :=
+noncomputable def algebraicToQuasiLocal (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :
+    AlgebraicLocalAlgebra α →⋆ₐ[ℂ] QuasiLocalAlgebra α :=
   UniformSpace.Completion.toComplStarAlgHom
 
 /-- The canonical map from the finite-region observable algebra into the quasi-local algebra.
 
 Source: arXiv:1703.09188, Appendix, lines 2285--2300. -/
-noncomputable def quasiLocalObservable (d : ℕ) [NeZero d] (Λ : Finset ℤ) :
-    LocalAlgebra d Λ →⋆ₐ[ℂ] QuasiLocalAlgebra d :=
-  (algebraicToQuasiLocal d).comp (localObservable d Λ)
+noncomputable def quasiLocalObservable (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
+    (Λ : Finset ℤ) :
+    LocalAlgebra α Λ →⋆ₐ[ℂ] QuasiLocalAlgebra α :=
+  (algebraicToQuasiLocal α).comp (localObservable α Λ)
 
 /-- The algebraic embedding into the quasi-local algebra preserves norm. -/
 @[simp]
-theorem norm_algebraicToQuasiLocal (d : ℕ) [NeZero d] (A : AlgebraicLocalAlgebra d) :
-    ‖algebraicToQuasiLocal d A‖ = ‖A‖ :=
+theorem norm_algebraicToQuasiLocal (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
+    (A : AlgebraicLocalAlgebra α) :
+    ‖algebraicToQuasiLocal α A‖ = ‖A‖ :=
   UniformSpace.Completion.norm_coe A
 
 /-- Every finite-region map into the quasi-local algebra preserves the operator norm.
 
 Source: arXiv:1703.09188, Appendix, lines 2292--2300. -/
 @[simp]
-theorem norm_quasiLocalObservable (d : ℕ) [NeZero d] (Λ : Finset ℤ)
-    (A : LocalAlgebra d Λ) :
-    ‖quasiLocalObservable d Λ A‖ = ‖A‖ := by
+theorem norm_quasiLocalObservable (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
+    (Λ : Finset ℤ) (A : LocalAlgebra α Λ) :
+    ‖quasiLocalObservable α Λ A‖ = ‖A‖ := by
   rw [quasiLocalObservable, StarAlgHom.comp_apply, norm_algebraicToQuasiLocal,
     norm_localObservable]
 
 /-- Every finite-region map into the quasi-local algebra is an isometry.
 
 Source: arXiv:1703.09188, Appendix, lines 2292--2300. -/
-theorem quasiLocalObservable_isometry (d : ℕ) [NeZero d] (Λ : Finset ℤ) :
-    Isometry (quasiLocalObservable d Λ) := by
-  exact AddMonoidHomClass.isometry_of_norm (quasiLocalObservable d Λ)
-    (norm_quasiLocalObservable d Λ)
+theorem quasiLocalObservable_isometry (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
+    (Λ : Finset ℤ) :
+    Isometry (quasiLocalObservable α Λ) := by
+  exact AddMonoidHomClass.isometry_of_norm (quasiLocalObservable α Λ)
+    (norm_quasiLocalObservable α Λ)
 
 /-- Every finite-region map into the quasi-local algebra is injective. -/
-theorem quasiLocalObservable_injective (d : ℕ) [NeZero d] (Λ : Finset ℤ) :
-    Function.Injective (quasiLocalObservable d Λ) :=
-  (quasiLocalObservable_isometry d Λ).injective
+theorem quasiLocalObservable_injective (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
+    (Λ : Finset ℤ) :
+    Function.Injective (quasiLocalObservable α Λ) :=
+  (quasiLocalObservable_isometry α Λ).injective
 
 /-- Enlarging a finite region does not change the associated quasi-local observable. -/
 @[simp]
-theorem quasiLocalObservable_localInclusion (d : ℕ) [NeZero d]
-    {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ) (A : LocalAlgebra d Λ) :
-    quasiLocalObservable d Γ (localInclusion h A) = quasiLocalObservable d Λ A := by
+theorem quasiLocalObservable_localInclusion (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
+    {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ) (A : LocalAlgebra α Λ) :
+    quasiLocalObservable α Γ (localInclusion h A) = quasiLocalObservable α Λ A := by
   simp only [quasiLocalObservable, StarAlgHom.comp_apply,
     localObservable_localInclusion]
 
 /-- Algebraic local observables have dense image in the quasi-local algebra.
 
 Source: arXiv:1703.09188, Appendix, lines 2296--2300. -/
-theorem denseRange_algebraicToQuasiLocal (d : ℕ) [NeZero d] :
-    DenseRange (algebraicToQuasiLocal d) :=
+theorem denseRange_algebraicToQuasiLocal (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :
+    DenseRange (algebraicToQuasiLocal α) :=
   UniformSpace.Completion.denseRange_toComplStarAlgHom
 
 /-- The union of the images of all finite-region observable algebras is dense in the quasi-local
@@ -120,9 +124,10 @@ algebra.
 
 The union ranges over every finite region; no fixed finite-region image is asserted to be dense.
 Source: arXiv:1703.09188, Appendix, lines 2285--2300. -/
-theorem dense_iUnion_range_quasiLocalObservable (d : ℕ) [NeZero d] :
-    Dense (⋃ Λ : Finset ℤ, Set.range (quasiLocalObservable d Λ)) := by
-  apply Dense.mono _ (denseRange_algebraicToQuasiLocal d)
+theorem dense_iUnion_range_quasiLocalObservable (α : Type*) [Fintype α] [DecidableEq α]
+    [Nonempty α] :
+    Dense (⋃ Λ : Finset ℤ, Set.range (quasiLocalObservable α Λ)) := by
+  apply Dense.mono _ (denseRange_algebraicToQuasiLocal α)
   rintro x ⟨A, rfl⟩
   obtain ⟨Λ, a, ha⟩ := exists_supportedIn A
   rw [← ha]
@@ -132,20 +137,21 @@ theorem dense_iUnion_range_quasiLocalObservable (d : ℕ) [NeZero d] :
 range of the canonical map from \(\mathcal A_\Lambda\).
 
 Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
-def QuasiLocalSupportedIn {d : ℕ} [NeZero d] (x : QuasiLocalAlgebra d)
-    (Λ : Finset ℤ) : Prop :=
-  x ∈ Set.range (quasiLocalObservable d Λ)
+def QuasiLocalSupportedIn {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    (x : QuasiLocalAlgebra α) (Λ : Finset ℤ) : Prop :=
+  x ∈ Set.range (quasiLocalObservable α Λ)
 
 namespace QuasiLocalSupportedIn
 
-variable {d : ℕ} [NeZero d] {x : QuasiLocalAlgebra d} {Λ Γ : Finset ℤ}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {x : QuasiLocalAlgebra α} {Λ Γ : Finset ℤ}
 
 /-- Every finite-region observable, embedded in the quasi-local algebra, is supported in its
 region.
 
 Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
-lemma quasiLocalObservable (A : LocalAlgebra d Λ) :
-    QuasiLocalSupportedIn (SpinChain.quasiLocalObservable d Λ A) Λ :=
+lemma quasiLocalObservable (A : LocalAlgebra α Λ) :
+    QuasiLocalSupportedIn (SpinChain.quasiLocalObservable α Λ A) Λ :=
   ⟨A, rfl⟩
 
 /-- A quasi-local observable is supported in a region exactly when it has a representative in
@@ -154,7 +160,7 @@ that region's finite observable algebra.
 Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 lemma iff_exists :
     QuasiLocalSupportedIn x Λ ↔
-      ∃ A : LocalAlgebra d Λ, SpinChain.quasiLocalObservable d Λ A = x :=
+      ∃ A : LocalAlgebra α Λ, SpinChain.quasiLocalObservable α Λ A = x :=
   Iff.rfl
 
 /-- Quasi-local support is monotone under enlargement of the finite region.
@@ -163,7 +169,7 @@ Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 lemma mono (hx : QuasiLocalSupportedIn x Λ) (hΛΓ : Λ ⊆ Γ) :
     QuasiLocalSupportedIn x Γ := by
   obtain ⟨A, rfl⟩ := hx
-  exact ⟨localInclusion hΛΓ A, quasiLocalObservable_localInclusion d hΛΓ A⟩
+  exact ⟨localInclusion hΛΓ A, quasiLocalObservable_localInclusion α hΛΓ A⟩
 
 end QuasiLocalSupportedIn
 
@@ -177,20 +183,21 @@ then applies the canonical quasi-local inclusion. Under this identification, it 
 finite-region inclusion used by Cirac et al., arXiv:1703.09188, lines 2292--2298. It also realizes
 the finite-cell inclusions surrounding GNVW equation `RR2x`, arXiv:0910.3675v2,
 lines 1251--1274; neither source names the composition separately. -/
-noncomputable def matrixToQuasiLocalObservable (d : ℕ) [NeZero d] (Λ : Finset ℤ) :
-    Matrix (Config d Λ) (Config d Λ) ℂ →⋆ₐ[ℂ] QuasiLocalAlgebra d :=
-  (quasiLocalObservable d Λ).comp CStarMatrix.ofMatrixStarAlgEquiv.toStarAlgHom
+noncomputable def matrixToQuasiLocalObservable (α : Type*) [Fintype α] [DecidableEq α]
+    [Nonempty α] (Λ : Finset ℤ) :
+    Matrix (Config α Λ) (Config α Λ) ℂ →⋆ₐ[ℂ] QuasiLocalAlgebra α :=
+  (quasiLocalObservable α Λ).comp CStarMatrix.ofMatrixStarAlgEquiv.toStarAlgHom
 
 /-- A matrix embedded by `matrixToQuasiLocalObservable` is supported in its defining finite
 region.
 
 This is the support property of the canonical finite-region inclusion used by Cirac et al.,
 arXiv:1703.09188, lines 2292--2298; it is not a separately stated source theorem. -/
-theorem matrixToQuasiLocalObservable_supportedIn (d : ℕ) [NeZero d] (Λ : Finset ℤ)
-    (a : Matrix (Config d Λ) (Config d Λ) ℂ) :
-    QuasiLocalSupportedIn (matrixToQuasiLocalObservable d Λ a) Λ := by
+theorem matrixToQuasiLocalObservable_supportedIn (α : Type*) [Fintype α] [DecidableEq α]
+    [Nonempty α] (Λ : Finset ℤ) (a : Matrix (Config α Λ) (Config α Λ) ℂ) :
+    QuasiLocalSupportedIn (matrixToQuasiLocalObservable α Λ a) Λ := by
   change QuasiLocalSupportedIn
-    (quasiLocalObservable d Λ (CStarMatrix.ofMatrixStarAlgEquiv a)) Λ
+    (quasiLocalObservable α Λ (CStarMatrix.ofMatrixStarAlgEquiv a)) Λ
   exact QuasiLocalSupportedIn.quasiLocalObservable _
 
 end SpinChain

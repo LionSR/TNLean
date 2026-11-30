@@ -168,11 +168,12 @@ comparison between chosen decompositions is assumed.
 Source: arXiv:1703.09188, `eq:defeq-sigma1` and
 `eq:unwind-dagger-trick`, lines 1657--1687. -/
 theorem TwoSiteStandardFormData.unwind_dagger_trick
-    {D : ℕ} {W : MPOTensor (d * d) D}
+    {D : ℕ} {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D)}
     {u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
     (S : TwoSiteStandardFormData W u v)
     (x : Matrix.unitaryGroup (Fin d × Fin d) ℂ)
-    (X : Matrix.unitaryGroup (Fin (d * d) × Fin (d * d)) ℂ)
+    (X : Matrix (Fin (d * d) × (Fin 2 → Fin d)) ((Fin 2 → Fin d) × Fin (d * d)) ℂ)
+    (hX_unit : X.IsUnitaryBetween)
     (σ₁ σ₂ : ℂ) (hσ₁ : σ₁ = 1 ∨ σ₁ = -1)
     (hlocal : staircaseMiddle (A := Fin d) (E := Fin d) v * (u ⊗ₖ u) =
       σ₁ • ((x : Matrix _ _ ℂ) ⊗ₖ (x : Matrix _ _ ℂ)ᴴ) *
@@ -180,65 +181,88 @@ theorem TwoSiteStandardFormData.unwind_dagger_trick
     (hblocked :
       staircaseMiddle (A := Fin (d * d)) (E := Fin (d * d)) (twoBlockOutputGate v) *
         (twoBlockInputGate u v ⊗ₖ twoBlockInputGate u v) =
-      σ₂ • ((X : Matrix _ _ ℂ) ⊗ₖ (X : Matrix _ _ ℂ)ᴴ) *
-        (staircaseMiddle (twoBlockOutputGate v))ᴴ) :
+      σ₂ • (X ⊗ₖ Xᴴ) *
+        (staircaseMiddle (A := Fin 2 → Fin d) (E := Fin 2 → Fin d)
+          (twoBlockOutputGate v))ᴴ) :
     (σ₁ * σ₂) •
         (staircaseMiddle (A := Fin d) (E := Fin d) v *
           (u ⊗ₖ (x : Matrix _ _ ℂ)))ᴴ =
       staircaseMiddle (A := Fin d) (E := Fin d) v *
         ((x : Matrix _ _ ℂ)ᴴ ⊗ₖ u) := by
-  let e : ((Fin d × Fin d) × (Fin d × Fin d)) ≃
-      (Fin (d * d) × Fin (d * d)) := finProdFinEquiv.prodCongr finProdFinEquiv
-  let f := e.prodCongr e
+  let eF : (Fin d × Fin d) ≃ Fin (d * d) := finProdFinEquiv
+  let eA : (Fin d × Fin d) ≃ (Fin 2 → Fin d) := (finTwoArrowEquiv (Fin d)).symm
+  let e₁ : ((Fin d × Fin d) × (Fin d × Fin d)) ≃ (Fin (d * d) × (Fin 2 → Fin d)) :=
+    eF.prodCongr eA
+  let e₂ : ((Fin d × Fin d) × (Fin d × Fin d)) ≃ ((Fin 2 → Fin d) × Fin (d * d)) :=
+    eA.prodCongr eF
+  let e₀ : ((Fin d × Fin d) × (Fin d × Fin d)) ≃ (Fin (d * d) × Fin (d * d)) :=
+    eF.prodCongr eF
+  let e₃ : ((Fin d × Fin d) × (Fin d × Fin d)) ≃ ((Fin 2 → Fin d) × (Fin 2 → Fin d)) :=
+    eA.prodCongr eA
+  let f₁ := e₁.prodCongr e₂
+  let f₂ := e₂.prodCongr e₁
+  let f₀ := e₀.prodCongr e₀
+  let f₃ := e₃.prodCongr e₃
   let X₀ : Matrix.unitaryGroup ((Fin d × Fin d) × (Fin d × Fin d)) ℂ :=
-    ⟨Matrix.reindex e.symm e.symm X,
-      Matrix.reindex_mem_unitaryGroup e.symm _ X.property⟩
-  have hmiddle : Matrix.reindex f.symm f.symm
+    ⟨Matrix.reindex e₁.symm e₂.symm X,
+      (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mp (hX_unit.reindex _ e₁.symm e₂.symm)⟩
+  have hmiddle₁ : Matrix.reindex f₁.symm f₀.symm
       (staircaseMiddle (A := Fin (d * d)) (E := Fin (d * d)) (twoBlockOutputGate v)) =
       staircaseMiddle (A := Fin d × Fin d) (E := Fin d × Fin d)
         (staircaseMiddle (A := Fin d) (E := Fin d) v) := by
-    change Matrix.reindex f.symm f.symm
+    change Matrix.reindex f₁.symm f₀.symm
       (staircaseMiddle (A := Fin (d * d)) (E := Fin (d * d))
-        (Matrix.reindex e e (staircaseMiddle (A := Fin d) (E := Fin d) v))) = _
+        (Matrix.reindex e₃ e₀ (staircaseMiddle (A := Fin d) (E := Fin d) v))) = _
     ext a b
-    simp [staircaseMiddle, Matrix.reindex_apply, f, e,
+    simp [staircaseMiddle, Matrix.reindex_apply, f₁, f₀, e₁, e₂, e₀, e₃, eF, eA,
       Matrix.kroneckerMap_apply, Matrix.one_apply]
-  have hinput : Matrix.reindex f.symm f.symm
+  have hmiddle₂ : Matrix.reindex f₃.symm f₂.symm
+      (staircaseMiddle (A := Fin 2 → Fin d) (E := Fin 2 → Fin d) (twoBlockOutputGate v)) =
+      staircaseMiddle (A := Fin d × Fin d) (E := Fin d × Fin d)
+        (staircaseMiddle (A := Fin d) (E := Fin d) v) := by
+    change Matrix.reindex f₃.symm f₂.symm
+      (staircaseMiddle (A := Fin 2 → Fin d) (E := Fin 2 → Fin d)
+        (Matrix.reindex e₃ e₀ (staircaseMiddle (A := Fin d) (E := Fin d) v))) = _
+    ext a b
+    simp [staircaseMiddle, Matrix.reindex_apply, f₃, f₂, e₁, e₂, e₀, e₃, eF, eA,
+      Matrix.kroneckerMap_apply, Matrix.one_apply, Prod.ext_iff]
+  have hinput : Matrix.reindex f₀.symm f₃.symm
       (twoBlockInputGate u v ⊗ₖ twoBlockInputGate u v) =
       ((staircaseMiddle (A := Fin d) (E := Fin d) v * (u ⊗ₖ u)) ⊗ₖ
         (staircaseMiddle (A := Fin d) (E := Fin d) v * (u ⊗ₖ u))) := by
     have hi (a b : (Fin d × Fin d) × (Fin d × Fin d)) :
-        twoBlockInputGate u v (e a) (e b) =
+        twoBlockInputGate u v (e₀ a) (e₃ b) =
           (staircaseMiddle (A := Fin d) (E := Fin d) v * (u ⊗ₖ u)) a b := by
       change (staircaseMiddle (A := Fin d) (E := Fin d) v * (u ⊗ₖ u))
-        (e.symm (e a)) (e.symm (e b)) = _
+        (e₀.symm (e₀ a)) (e₃.symm (e₃ b)) = _
       rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply]
     ext a b
-    change twoBlockInputGate u v (e a.1) (e b.1) *
-      twoBlockInputGate u v (e a.2) (e b.2) = _
+    change twoBlockInputGate u v (e₀ a.1) (e₃ b.1) *
+      twoBlockInputGate u v (e₀ a.2) (e₃ b.2) = _
     rw [hi, hi]
     rfl
-  have hX : Matrix.reindex f.symm f.symm
-      ((X : Matrix _ _ ℂ) ⊗ₖ (X : Matrix _ _ ℂ)ᴴ) =
+  have hX : Matrix.reindex f₁.symm f₂.symm (X ⊗ₖ Xᴴ) =
       ((X₀ : Matrix _ _ ℂ) ⊗ₖ (X₀ : Matrix _ _ ℂ)ᴴ) := by
     ext a b
     rfl
   have hfirst := congrArg (fun M ↦ M * staircaseMiddle (A := Fin d) (E := Fin d) v)
     hlocal
   have hlast := congrArg (fun M ↦ M *
-    staircaseMiddle (A := Fin (d * d)) (E := Fin (d * d)) (twoBlockOutputGate v))
+    staircaseMiddle (A := Fin 2 → Fin d) (E := Fin 2 → Fin d) (twoBlockOutputGate v))
       hblocked
   have hv := staircaseMiddle_isIsometry (A := Fin d) (E := Fin d) v S.v_unitary.1
-  have hv₂ := staircaseMiddle_isIsometry (A := Fin (d * d)) (E := Fin (d * d))
-    (twoBlockOutputGate v) S.blockTwo.v_unitary.1
+  have hv₂ := staircaseMiddle_isIsometry (A := Fin 2 → Fin d) (E := Fin 2 → Fin d)
+    (twoBlockOutputGate v) S.blockOp_two.v_unitary.1
   simp only [Matrix.mul_assoc, show (staircaseMiddle (A := Fin d) (E := Fin d) v)ᴴ *
     staircaseMiddle v = 1 from hv, Matrix.mul_one] at hfirst
   simp only [Matrix.mul_assoc, show
-    (staircaseMiddle (A := Fin (d * d)) (E := Fin (d * d)) (twoBlockOutputGate v))ᴴ *
-      staircaseMiddle (twoBlockOutputGate v) = 1 from hv₂, Matrix.mul_one] at hlast
-  have hlast₀ := congrArg (Matrix.reindexLinearEquiv ℂ ℂ f.symm f.symm) hlast
-  simp only [← Matrix.reindexLinearEquiv_mul ℂ ℂ f.symm f.symm f.symm,
-    map_smul, Matrix.coe_reindexLinearEquiv, hmiddle, hinput, hX] at hlast₀
+    (staircaseMiddle (A := Fin 2 → Fin d) (E := Fin 2 → Fin d) (twoBlockOutputGate v))ᴴ *
+      staircaseMiddle (A := Fin 2 → Fin d) (E := Fin 2 → Fin d) (twoBlockOutputGate v) = 1 from hv₂,
+    Matrix.mul_one] at hlast
+  have hlast₀ := congrArg (Matrix.reindexLinearEquiv ℂ ℂ f₁.symm f₂.symm) hlast
+  rw [map_smul, ← Matrix.reindexLinearEquiv_mul ℂ ℂ f₁.symm f₀.symm f₂.symm,
+    ← Matrix.reindexLinearEquiv_mul ℂ ℂ f₀.symm f₃.symm f₂.symm] at hlast₀
+  simp only [Matrix.coe_reindexLinearEquiv, hmiddle₁, hmiddle₂, hinput, hX] at hlast₀
   exact unwind_dagger_trick_of_local_relations u v S.u_unitary S.v_unitary x X₀
     σ₁ σ₂ (by rcases hσ₁ with rfl | rfl <;> norm_num)
     (by simpa only [Matrix.mul_assoc] using hfirst)
@@ -257,7 +281,7 @@ presentation of the supplied tensor. Removing this presentation is the
 separate problem in `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 This does not construct the printed gates at arbitrary blocking lengths. -/
 theorem TwoSiteStandardFormData.exists_unwind_dagger_trick
-    {D : ℕ} {W : MPOTensor (d * d) D}
+    {D : ℕ} {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D)}
     {u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
     (S : TwoSiteStandardFormData W u v) (hW : IsMPUCanonicalFormII W)
     (hTR : ∀ N : ℕ, 1 < N → Even N → mpo W N = (mpo W N)ᴴ) :
@@ -267,23 +291,24 @@ theorem TwoSiteStandardFormData.exists_unwind_dagger_trick
             (u ⊗ₖ (x : Matrix _ _ ℂ)))ᴴ =
         staircaseMiddle (A := Fin d) (E := Fin d) v *
           ((x : Matrix _ _ ℂ)ᴴ ⊗ₖ u) := by
-  have hW₂ : IsMPUCanonicalFormII (MPOTensor.blockTwo W) := by
-    rw [blockTwo_eq_blockTensor_reindex]
-    exact (hW.blockTensor 2 (by omega)).reindexPhysical (twoSiteBlockEquiv (d * d))
+  have hW₂ : IsMPUCanonicalFormII (W.blockOp 2) := hW.blockOp 2 (by decide)
   have hTR₂ : ∀ N : ℕ, 1 < N → Even N →
-      mpo (MPOTensor.blockTwo W) N = (mpo (MPOTensor.blockTwo W) N)ᴴ := by
+      mpo (W.blockOp 2) N = (mpo (W.blockOp 2) N)ᴴ := by
     intro N hN _
-    rw [mpo_blockTwo_eq_reindex_blockTensor, mpo_blockTensor_eq_reindex]
+    rw [mpo_blockOp]
     have h := hTR (N * 2) (by omega) ⟨N, by omega⟩
     simp only [Matrix.reindex_apply]
     have hh : (mpo W (N * 2)).IsHermitian := h.symm
-    exact ((hh.submatrix _).submatrix _).symm
+    exact (hh.submatrix _).symm
   obtain ⟨σ₁, x, hσ₁, hx⟩ := S.exists_timeReversal_certificate_of_square_ranks hW hTR
-  obtain ⟨σ₂, X, _, hX⟩ := S.blockTwo.exists_timeReversal_certificate_of_square_ranks hW₂ hTR₂
+  obtain ⟨σ₂, X, _, hX_unit, hX⟩ :=
+    S.blockOp_two.exists_timeReversal_certificate_of_card_ranks hW₂
+      (by simp [pow_two]) (by simp [pow_two]) hTR₂
   have hfirst := S.timeReversalSign_eq_of_local_relation x hx
-  have hsecond := S.blockTwo.timeReversalSign_eq_of_local_relation X hX
+  have hsecond := S.blockOp_two.timeReversalSign_eq_of_local_relation_isUnitaryBetween
+    (by simp [pow_two]) X hX_unit hX
   refine ⟨x, ?_⟩
   rw [hfirst, hsecond]
-  exact S.unwind_dagger_trick x X σ₁ σ₂ hσ₁ hx hX
+  exact S.unwind_dagger_trick x X hX_unit σ₁ σ₂ hσ₁ hx hX
 
 end MPOTensor

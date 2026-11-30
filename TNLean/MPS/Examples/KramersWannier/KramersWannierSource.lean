@@ -147,7 +147,7 @@ theorem sum_prod_bitSign (g : Fin N → Fin 2) :
 /-- The kernel as a product of bit signs, grouped by output site: the output bit `a j`
 couples to the two input bits `b j` and `b (j + 1)`. -/
 theorem kwTensor_mpo_eq_prod_bitSign [NeZero N] (a b : Fin N → Fin 2) :
-    kwTensor.mpo N a b = ∏ j, bitSign (a j) (b j + b (j + 1)) := by
+    MPOTensor.mpo kwTensor N a b = ∏ j, bitSign (a j) (b j + b (j + 1)) := by
   rw [kwTensor_mpo_eq_prod]
   refine Finset.prod_congr rfl fun j _ => ?_
   unfold bitSign
@@ -157,7 +157,7 @@ theorem kwTensor_mpo_eq_prod_bitSign [NeZero N] (a b : Fin N → Fin 2) :
 /-- The kernel grouped by input site: the input bit `b j` couples to the two output bits
 `a j` and `a (j - 1)`. -/
 theorem kwTensor_mpo_eq_prod_bitSign_dual [NeZero N] (a b : Fin N → Fin 2) :
-    kwTensor.mpo N a b = ∏ j, bitSign (b j) (a j + a (j - 1)) := by
+    MPOTensor.mpo kwTensor N a b = ∏ j, bitSign (b j) (a j + a (j - 1)) := by
   rw [kwTensor_mpo_eq_prod_bitSign]
   simp only [bitSign_add_right, Finset.prod_mul_distrib]
   have h : ∏ j, bitSign (a j) (b (j + 1)) = ∏ j, bitSign (a (j - 1)) (b j) :=
@@ -263,7 +263,7 @@ theorem shiftTensor_apply (a b u v : Fin 2) :
 
 /-- Bridge: the periodic operator of the translation tensor `shiftTensor` is `translate N`
 at every positive length. -/
-theorem shiftTensor_mpo_eq_translate [NeZero N] : shiftTensor.mpo N = translate N := by
+theorem shiftTensor_mpo_eq_translate [NeZero N] : MPOTensor.mpo shiftTensor N = translate N := by
   classical
   ext a b
   change Matrix.trace (MPOTensor.evalWord shiftTensor (List.ofFn a) (List.ofFn b)) = _
@@ -366,7 +366,7 @@ output bit `a j` stands for the dual site `j + 1/2`, the source relation
 Source: arXiv:1601.07185, `References/1601.07185/source/Ising-Defects.tex` lines 1004–1006,
 second relation. -/
 theorem kwTensor_mpo_mul_siteX [NeZero N] (j : Fin N) :
-    kwTensor.mpo N * siteX j = siteZZ (j - 1) * kwTensor.mpo N := by
+    MPOTensor.mpo kwTensor N * siteX j = siteZZ (j - 1) * MPOTensor.mpo kwTensor N := by
   ext a b
   rw [mul_siteX_apply, siteZZ_eq_diagonal, Matrix.diagonal_mul,
     kwTensor_mpo_eq_prod_bitSign_dual, kwTensor_mpo_eq_prod_bitSign_dual,
@@ -381,7 +381,7 @@ site `j + 1/2`, the source relation `D_σ σ^z_j σ^z_{j+1} = μ^x_{j+1/2} D_σ`
 Source: arXiv:1601.07185, `References/1601.07185/source/Ising-Defects.tex` lines 1004–1006,
 first relation. -/
 theorem kwTensor_mpo_mul_siteZZ [NeZero N] (j : Fin N) :
-    kwTensor.mpo N * siteZZ j = siteX j * kwTensor.mpo N := by
+    MPOTensor.mpo kwTensor N * siteZZ j = siteX j * MPOTensor.mpo kwTensor N := by
   ext a b
   rw [siteZZ_eq_diagonal, Matrix.mul_diagonal, siteX_mul_apply,
     kwTensor_mpo_eq_prod_bitSign, kwTensor_mpo_eq_prod_bitSign,
@@ -402,7 +402,7 @@ theorem translate_inv [NeZero N] : (translate N)⁻¹ = (translate N)ᵀ :=
 
 /-- The kernel is invariant under a simultaneous translation of input and output. -/
 theorem translate_mul_kwTensor_mpo [NeZero N] :
-    translate N * kwTensor.mpo N = kwTensor.mpo N * translate N := by
+    translate N * MPOTensor.mpo kwTensor N = MPOTensor.mpo kwTensor N * translate N := by
   ext c b
   rw [translate_mul_apply, mul_translate_apply, kwTensor_mpo_eq_prod_bitSign,
     kwTensor_mpo_eq_prod_bitSign]
@@ -415,7 +415,7 @@ translation**, `Kᵀ = K T⁻¹ = T⁻¹ K`, where `T` is the one-site translati
 `References/1601.07185/source/Ising-Defects.tex` lines 1001–1002), so that its return map
 from the dual lattice is `Kᵀ`; the comparison with `K` is computed here. -/
 theorem kwTensor_mpo_transpose [NeZero N] :
-    (kwTensor.mpo N)ᵀ = kwTensor.mpo N * (translate N)ᵀ := by
+    (MPOTensor.mpo kwTensor N)ᵀ = MPOTensor.mpo kwTensor N * (translate N)ᵀ := by
   ext b a
   rw [Matrix.transpose_apply, mul_transpose_translate_apply, kwTensor_mpo_eq_prod_bitSign_dual,
     kwTensor_mpo_eq_prod_bitSign]
@@ -423,23 +423,23 @@ theorem kwTensor_mpo_transpose [NeZero N] :
 
 /-- The transpose relation with the translation on the left, `Kᵀ = Tᵀ K`. -/
 theorem kwTensor_mpo_transpose_eq_transpose_translate_mul [NeZero N] :
-    (kwTensor.mpo N)ᵀ = (translate N)ᵀ * kwTensor.mpo N := by
+    (MPOTensor.mpo kwTensor N)ᵀ = (translate N)ᵀ * MPOTensor.mpo kwTensor N := by
   rw [kwTensor_mpo_transpose]
-  calc kwTensor.mpo N * (translate N)ᵀ
-      = (translate N)ᵀ * (translate N * kwTensor.mpo N) * (translate N)ᵀ := by
+  calc MPOTensor.mpo kwTensor N * (translate N)ᵀ
+      = (translate N)ᵀ * (translate N * MPOTensor.mpo kwTensor N) * (translate N)ᵀ := by
         rw [← Matrix.mul_assoc, transpose_translate_mul, Matrix.one_mul]
-    _ = (translate N)ᵀ * kwTensor.mpo N := by
+    _ = (translate N)ᵀ * MPOTensor.mpo kwTensor N := by
         rw [translate_mul_kwTensor_mpo, Matrix.mul_assoc, Matrix.mul_assoc,
           translate_mul_transpose, Matrix.mul_one]
 
 /-- The kernel is recovered from its transpose by one translation, `K = Kᵀ T`. -/
 theorem kwTensor_mpo_eq_transpose_mul [NeZero N] :
-    kwTensor.mpo N = (kwTensor.mpo N)ᵀ * translate N := by
+    MPOTensor.mpo kwTensor N = (MPOTensor.mpo kwTensor N)ᵀ * translate N := by
   rw [kwTensor_mpo_transpose, Matrix.mul_assoc, transpose_translate_mul, Matrix.mul_one]
 
 /-- The entries of the kernel are real. -/
 theorem star_kwTensor_mpo_apply [NeZero N] (a b : Fin N → Fin 2) :
-    star (kwTensor.mpo N a b) = kwTensor.mpo N a b := by
+    star (MPOTensor.mpo kwTensor N a b) = MPOTensor.mpo kwTensor N a b := by
   rw [kwTensor_mpo_eq_prod_bitSign, star_prod]
   exact Finset.prod_congr rfl fun j _ => star_bitSign _ _
 
@@ -449,7 +449,7 @@ variable imposes the constraint `h_j + h'_j + h_{j+1} + h'_{j+1} = 0` of the sou
 
 Source: arXiv:1601.07185, `References/1601.07185/source/Ising-Defects.tex` lines 1033–1039. -/
 theorem kwTensor_mpo_transpose_mul [NeZero N] :
-    (kwTensor.mpo N)ᵀ * kwTensor.mpo N = (2 : ℂ) ^ N • (1 + spinFlip N) := by
+    (MPOTensor.mpo kwTensor N)ᵀ * MPOTensor.mpo kwTensor N = (2 : ℂ) ^ N • (1 + spinFlip N) := by
   ext c x
   rw [Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply]
   simp_rw [Matrix.transpose_apply, kwTensor_mpo_eq_prod_bitSign, ← Finset.prod_mul_distrib,
@@ -465,7 +465,7 @@ says only that `D_σ` also maps the dual lattice back to the original
 (arXiv:1601.07185, `References/1601.07185/source/Ising-Defects.tex` line 990) and computes the
 fusion on the original lattice alone (lines 1033–1039); this dual-lattice form is not printed. -/
 theorem kwTensor_mpo_mul_transpose [NeZero N] :
-    kwTensor.mpo N * (kwTensor.mpo N)ᵀ = (2 : ℂ) ^ N • (1 + spinFlip N) := by
+    MPOTensor.mpo kwTensor N * (MPOTensor.mpo kwTensor N)ᵀ = (2 : ℂ) ^ N • (1 + spinFlip N) := by
   ext c x
   rw [Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply]
   simp_rw [Matrix.transpose_apply, kwTensor_mpo_eq_prod_bitSign_dual, ← Finset.prod_mul_distrib,
@@ -479,31 +479,32 @@ theorem kwTensor_mpo_mul_transpose [NeZero N] :
 
 /-- The kernel is real, so its adjoint is its transpose, `K† = Kᵀ`. -/
 theorem kwTensor_mpo_conjTranspose [NeZero N] :
-    (kwTensor.mpo N)ᴴ = (kwTensor.mpo N)ᵀ := by
+    (MPOTensor.mpo kwTensor N)ᴴ = (MPOTensor.mpo kwTensor N)ᵀ := by
   ext a b
   rw [Matrix.conjTranspose_apply, Matrix.transpose_apply, star_kwTensor_mpo_apply]
 
 /-- Project result: the adjoint of the kernel is the kernel followed by the inverse translation,
 `K† = T⁻¹ K`. -/
 theorem kwTensor_mpo_conjTranspose_eq_inv_translate_mul [NeZero N] :
-    (kwTensor.mpo N)ᴴ = (translate N)⁻¹ * kwTensor.mpo N := by
+    (MPOTensor.mpo kwTensor N)ᴴ = (translate N)⁻¹ * MPOTensor.mpo kwTensor N := by
   rw [kwTensor_mpo_conjTranspose, translate_inv, kwTensor_mpo_transpose_eq_transpose_translate_mul]
 
 /-- The Gram matrix `K† K = 2^N (1 + η)`, the adjoint form of `kwTensor_mpo_transpose_mul`. -/
 theorem kwTensor_mpo_conjTranspose_mul [NeZero N] :
-    (kwTensor.mpo N)ᴴ * kwTensor.mpo N = (2 : ℂ) ^ N • (1 + spinFlip N) := by
+    (MPOTensor.mpo kwTensor N)ᴴ * MPOTensor.mpo kwTensor N = (2 : ℂ) ^ N • (1 + spinFlip N) := by
   rw [kwTensor_mpo_conjTranspose, kwTensor_mpo_transpose_mul]
 
 /-- The Gram matrix `K K† = 2^N (1 + η)`, the adjoint form of `kwTensor_mpo_mul_transpose`. -/
 theorem kwTensor_mpo_mul_conjTranspose [NeZero N] :
-    kwTensor.mpo N * (kwTensor.mpo N)ᴴ = (2 : ℂ) ^ N • (1 + spinFlip N) := by
+    MPOTensor.mpo kwTensor N * (MPOTensor.mpo kwTensor N)ᴴ = (2 : ℂ) ^ N • (1 + spinFlip N) := by
   rw [kwTensor_mpo_conjTranspose, kwTensor_mpo_mul_transpose]
 
 /-- **`D_σ (D_σ² − 2) = 0`**, in the unnormalized form `K Kᵀ K = 2^{N+1} K`.
 
 Source: arXiv:1601.07185, `References/1601.07185/source/Ising-Defects.tex` line 1048. -/
 theorem kwTensor_mpo_mul_transpose_mul [NeZero N] :
-    kwTensor.mpo N * (kwTensor.mpo N)ᵀ * kwTensor.mpo N = (2 : ℂ) ^ (N + 1) • kwTensor.mpo N := by
+    MPOTensor.mpo kwTensor N * (MPOTensor.mpo kwTensor N)ᵀ * MPOTensor.mpo kwTensor N =
+      (2 : ℂ) ^ (N + 1) • MPOTensor.mpo kwTensor N := by
   rw [Matrix.mul_assoc, kwTensor_mpo_transpose_mul, Matrix.mul_smul, Matrix.mul_add,
     Matrix.mul_one, kwTensor_mpo_mul_spinFlip, pow_succ, mul_smul, two_smul]
 
@@ -512,9 +513,10 @@ obtained from `K = Kᵀ T` and `K Kᵀ = 2^N (1 + η)`. Here `T = translate N` m
 backward by one; the forward translation appears in the square of `Kᵀ`
 (`kwTranslation_mul_self`). -/
 theorem kwTensor_mpo_mul_self [NeZero N] :
-    kwTensor.mpo N * kwTensor.mpo N = (2 : ℂ) ^ N • ((1 + spinFlip N) * translate N) := by
-  calc kwTensor.mpo N * kwTensor.mpo N
-      = kwTensor.mpo N * ((kwTensor.mpo N)ᵀ * translate N) := by
+    MPOTensor.mpo kwTensor N * MPOTensor.mpo kwTensor N =
+      (2 : ℂ) ^ N • ((1 + spinFlip N) * translate N) := by
+  calc MPOTensor.mpo kwTensor N * MPOTensor.mpo kwTensor N
+      = MPOTensor.mpo kwTensor N * ((MPOTensor.mpo kwTensor N)ᵀ * translate N) := by
         rw [← kwTensor_mpo_eq_transpose_mul]
     _ = _ := by rw [← Matrix.mul_assoc, kwTensor_mpo_mul_transpose, Matrix.smul_mul]
 
@@ -524,7 +526,7 @@ theorem kwTensor_mpo_mul_self [NeZero N] :
 
 Source: arXiv:1601.07185, `References/1601.07185/source/Ising-Defects.tex` lines 996–999. -/
 def kwDefect (N : ℕ) : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=
-  invSqrtTwo ^ N • kwTensor.mpo N
+  invSqrtTwo ^ N • MPOTensor.mpo kwTensor N
 
 /-- **`D_σ² = 1 + D_ψ`**: the defect followed by its return to the primal lattice.
 
@@ -634,7 +636,7 @@ by a circuit, `References/2307.02534/source/Majoranadraft.tex` lines 2431–2437
 Hadamard change of basis the circuit is exactly this matrix
 (`hadamard_mul_ssCircuit_mul_hadamard`). -/
 def kwTranslation (N : ℕ) : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=
-  invSqrtTwo ^ (N + 1) • (kwTensor.mpo N)ᵀ
+  invSqrtTwo ^ (N + 1) • (MPOTensor.mpo kwTensor N)ᵀ
 
 theorem invSqrtTwo_pow_succ_mul_self (n : ℕ) :
     invSqrtTwo ^ (n + 1) * invSqrtTwo ^ (n + 1) * (2 : ℂ) ^ n = (2 : ℂ)⁻¹ := by
@@ -668,10 +670,10 @@ read as the transposed translation `(translate N)ᵀ`, which moves every site fo
 theorem kwTranslation_mul_self [NeZero N] :
     kwTranslation N * kwTranslation N =
       (2 : ℂ)⁻¹ • ((1 + spinFlip N) * (translate N)ᵀ) := by
-  have hsq : (kwTensor.mpo N)ᵀ * (kwTensor.mpo N)ᵀ =
+  have hsq : (MPOTensor.mpo kwTensor N)ᵀ * (MPOTensor.mpo kwTensor N)ᵀ =
       (2 : ℂ) ^ N • ((1 + spinFlip N) * (translate N)ᵀ) := by
-    calc (kwTensor.mpo N)ᵀ * (kwTensor.mpo N)ᵀ
-        = (kwTensor.mpo N)ᵀ * (kwTensor.mpo N * (translate N)ᵀ) := by
+    calc (MPOTensor.mpo kwTensor N)ᵀ * (MPOTensor.mpo kwTensor N)ᵀ
+        = (MPOTensor.mpo kwTensor N)ᵀ * (MPOTensor.mpo kwTensor N * (translate N)ᵀ) := by
           rw [← kwTensor_mpo_transpose]
       _ = _ := by rw [← Matrix.mul_assoc, kwTensor_mpo_transpose_mul, Matrix.smul_mul]
   rw [kwTranslation, Matrix.smul_mul, Matrix.mul_smul, hsq, smul_smul, smul_smul,
@@ -703,7 +705,7 @@ theorem transpose_translate_mul_kwTranslation [NeZero N] :
 
 /-- The transposed kernel is real, so its adjoint is the kernel itself. -/
 theorem kwTensor_mpo_transpose_conjTranspose [NeZero N] :
-    ((kwTensor.mpo N)ᵀ)ᴴ = kwTensor.mpo N := by
+    ((MPOTensor.mpo kwTensor N)ᵀ)ᴴ = MPOTensor.mpo kwTensor N := by
   ext a b
   rw [Matrix.conjTranspose_apply, Matrix.transpose_apply, star_kwTensor_mpo_apply]
 
@@ -766,7 +768,7 @@ illustrates the exchange of the disordered and the ordered phase described in wo
 arXiv:1601.07185, `References/1601.07185/source/Ising-Defects.tex` line 1026; the source
 prints no state action. -/
 theorem kwTensor_mpo_mulVec_plus [NeZero N] :
-    kwTensor.mpo N *ᵥ plusState N = (2 : ℂ) ^ N • ghzState N := by
+    MPOTensor.mpo kwTensor N *ᵥ plusState N = (2 : ℂ) ^ N • ghzState N := by
   ext a
   simp only [Matrix.mulVec, dotProduct, plusState, mul_one, Pi.smul_apply, smul_eq_mul]
   simp_rw [kwTensor_mpo_eq_prod_bitSign_dual]
@@ -782,7 +784,7 @@ theorem kwTensor_mpo_mulVec_plus [NeZero N] :
 /-- Project result: **duality maps the ferromagnet to twice the paramagnet**, `K G = 2 P`,
 the companion of `kwTensor_mpo_mulVec_plus`. -/
 theorem kwTensor_mpo_mulVec_ghz [NeZero N] :
-    kwTensor.mpo N *ᵥ ghzState N = (2 : ℂ) • plusState N := by
+    MPOTensor.mpo kwTensor N *ᵥ ghzState N = (2 : ℂ) • plusState N := by
   ext a
   simp only [Matrix.mulVec, dotProduct, ghzState, mul_add, Finset.sum_add_distrib, mul_ite,
     mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true, kwTensor_mpo_flip_input,
@@ -794,7 +796,7 @@ theorem kwTensor_mpo_mulVec_ghz [NeZero N] :
 /-- Project result: the all-zero configuration is mapped to the unnormalized paramagnetic
 state, `K |0…0⟩ = P`. -/
 theorem kwTensor_mpo_mulVec_single_zero [NeZero N] :
-    kwTensor.mpo N *ᵥ Pi.single (0 : Fin N → Fin 2) 1 = plusState N := by
+    MPOTensor.mpo kwTensor N *ᵥ Pi.single (0 : Fin N → Fin 2) 1 = plusState N := by
   ext a
   rw [Matrix.mulVec_single_one, Matrix.col_apply, kwTensor_mpo_eq_prod_bitSign]
   simp [bitSign, plusState]
@@ -802,7 +804,7 @@ theorem kwTensor_mpo_mulVec_single_zero [NeZero N] :
 /-- Project result: the all-one configuration is mapped to the unnormalized paramagnetic
 state, `K |1…1⟩ = P`. -/
 theorem kwTensor_mpo_mulVec_single_flipConfig_zero [NeZero N] :
-    kwTensor.mpo N *ᵥ Pi.single (flipConfig (0 : Fin N → Fin 2)) 1 = plusState N := by
+    MPOTensor.mpo kwTensor N *ᵥ Pi.single (flipConfig (0 : Fin N → Fin 2)) 1 = plusState N := by
   ext a
   rw [← congrFun (kwTensor_mpo_mulVec_single_zero (N := N)) a, Matrix.mulVec_single_one,
     Matrix.mulVec_single_one, Matrix.col_apply, Matrix.col_apply, kwTensor_mpo_flip_input]
@@ -810,7 +812,7 @@ theorem kwTensor_mpo_mulVec_single_flipConfig_zero [NeZero N] :
 /-- Project result: with `U = 2^{-(N+1)/2} K`, the normalized paramagnetic state
 `2^{-N/2} P` is mapped to the normalized ferromagnetic state `2^{-1/2} G`. -/
 theorem kwTensor_mpo_normalized_mulVec_plus [NeZero N] :
-    (invSqrtTwo ^ (N + 1) • kwTensor.mpo N) *ᵥ (invSqrtTwo ^ N • plusState N) =
+    (invSqrtTwo ^ (N + 1) • MPOTensor.mpo kwTensor N) *ᵥ (invSqrtTwo ^ N • plusState N) =
       invSqrtTwo • ghzState N := by
   rw [Matrix.smul_mulVec, Matrix.mulVec_smul, kwTensor_mpo_mulVec_plus, smul_smul,
     smul_smul]
@@ -820,7 +822,7 @@ theorem kwTensor_mpo_normalized_mulVec_plus [NeZero N] :
 /-- Project result: with `U = 2^{-(N+1)/2} K`, the normalized ferromagnetic state
 `2^{-1/2} G` is mapped to the normalized paramagnetic state `2^{-N/2} P`. -/
 theorem kwTensor_mpo_normalized_mulVec_ghz [NeZero N] :
-    (invSqrtTwo ^ (N + 1) • kwTensor.mpo N) *ᵥ (invSqrtTwo • ghzState N) =
+    (invSqrtTwo ^ (N + 1) • MPOTensor.mpo kwTensor N) *ᵥ (invSqrtTwo • ghzState N) =
       invSqrtTwo ^ N • plusState N := by
   rw [Matrix.smul_mulVec, Matrix.mulVec_smul, kwTensor_mpo_mulVec_ghz, smul_smul,
     smul_smul]

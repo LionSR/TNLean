@@ -43,9 +43,9 @@ theorem FlatBlockedBNTComparison.activeCoefficient_mul_phase_pos_of_sectorCompre
     {S : RetainedProductSpectralFamily dim mult weight B}
     (C : FlatBlockedBNTComparison S dim₂ A₂)
     (M : MPOTensor d D) (hM : IsMPDO M)
-    (hSeparate : ∀ P : Matrix (Fin (d * d)) (Fin (d * d)) ℂ,
-      (∃ v, P * verticalTensor (blockTwo M) v * P ≠ 0) →
-        ∃ N, sectorCompression (blockTwo M) P N ≠ 0)
+    (hSeparate : ∀ P : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ,
+      (∃ v, P * verticalTensor (M.blockOp 2) v * P ≠ 0) →
+        ∃ N, sectorCompression (M.blockOp 2) P N ≠ 0)
     (U₁ : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
       (Fin d) ℂ)
@@ -58,9 +58,9 @@ theorem FlatBlockedBNTComparison.activeCoefficient_mul_phase_pos_of_sectorCompre
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ γ : Fin g₂, mult₂ γ),
         verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU₂ : U₂ * U₂ᴴ = 1)
-    (hReconstruct₂ : ∀ ab, verticalTensor (blockTwo M) ab =
+    (hReconstruct₂ : ∀ ab, verticalTensor (M.blockOp 2) ab =
       U₂ᴴ * verticalAssembledTensor dim₂ mult₂ weight₂ A₂ ab * U₂)
     (hNormal₂ : ∀ γ, MPTensor.IsNormalTensor (A₂ γ))
     (j : Fin (Fintype.card S.ActiveLabel)) :
@@ -88,7 +88,7 @@ theorem FlatBlockedBNTComparison.activeCoefficient_mul_phase_pos_of_sectorCompre
           (Fin (S.flatDim j)) ℂ) * A ab *
         (↑((C.gauge j)⁻¹) : Matrix (Fin (S.flatDim j))
           (Fin (S.flatDim j)) ℂ)) =
-        Vactᴴ * verticalTensor (blockTwo M) ab * Vact := by
+        Vactᴴ * verticalTensor (M.blockOp 2) ab * Vact := by
     intro ab
     have hrewrite :
         c • ((C.gauge j : Matrix (Fin (S.flatDim j))
@@ -99,25 +99,25 @@ theorem FlatBlockedBNTComparison.activeCoefficient_mul_phase_pos_of_sectorCompre
       rw [C.block_eq j ab]
       simp only [c, A, smul_smul]
     have hambient : S.flatCoefficient j • S.flatBlock j ab =
-        Vactᴴ * verticalTensor (blockTwo M) ab * Vact := by
+        Vactᴴ * verticalTensor (M.blockOp 2) ab * Vact := by
       change S.coefficient x.1 x.2 • S.block x.1 x.2 ab = _
       exact S.ambient_compression M U₁ hU₁ hReconstruct₁ x ab
     exact hrewrite.trans hambient
   have hReferenceCorner : ∀ ab, c₀ • A ab =
-      Vrefᴴ * verticalTensor (blockTwo M) ab * Vref := by
+      Vrefᴴ * verticalTensor (M.blockOp 2) ab * Vref := by
     intro ab
     exact C.reference_compression M mult₂ hMult₂ weight₂ U₂ hU₂
       hReconstruct₂ j ab
   have hSectorAct := sectorProjectorData_of_gauge_corner
-    (blockTwo M) A Vact hVact (C.gauge j) c hActiveCorner
+    (M.blockOp 2) A Vact hVact (C.gauge j) c hActiveCorner
   have hSectorRef := sectorProjectorData_of_gauge_corner
-    (blockTwo M) A Vref hVref 1 c₀ (by
+    (M.blockOp 2) A Vref hVref 1 c₀ (by
       intro ab
       simpa using hReferenceCorner ab)
   have hRange := exists_rangeProjection_corner_ne_zero
-    (blockTwo M) A hA Vact hVact (C.gauge j) c hc hActiveCorner
+    (M.blockOp 2) A hA Vact hVact (C.gauge j) c hc hActiveCorner
   obtain ⟨N, hne⟩ := hSeparate (Vact * Vactᴴ) hRange
-  exact sector_weight_pos hM.blockTwo hSectorRef
+  exact sector_weight_pos (hM.blockOp 2 (by omega)) hSectorRef
     (hWeight₂ (C.label j) ⟨0, hMult₂ (C.label j)⟩)
     hSectorAct N hne
 
@@ -144,9 +144,9 @@ theorem FlatBlockedBNTComparison.activeCoefficient_mul_phase_pos
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ γ : Fin g₂, mult₂ γ),
         verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU₂ : U₂ * U₂ᴴ = 1)
-    (hReconstruct₂ : ∀ ab, verticalTensor (blockTwo M) ab =
+    (hReconstruct₂ : ∀ ab, verticalTensor (M.blockOp 2) ab =
       U₂ᴴ * verticalAssembledTensor dim₂ mult₂ weight₂ A₂ ab * U₂)
     (hNormal₂ : ∀ γ, MPTensor.IsNormalTensor (A₂ γ))
     (j : Fin (Fintype.card S.ActiveLabel)) :
@@ -180,9 +180,9 @@ theorem FlatBlockedBNTComparison.exists_unitaryNormalization
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ γ : Fin g₂, mult₂ γ),
         verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU₂ : U₂ * U₂ᴴ = 1)
-    (hReconstruct₂ : ∀ ab, verticalTensor (blockTwo M) ab =
+    (hReconstruct₂ : ∀ ab, verticalTensor (M.blockOp 2) ab =
       U₂ᴴ * verticalAssembledTensor dim₂ mult₂ weight₂ A₂ ab * U₂)
     (hNormal₂ : ∀ γ, MPTensor.IsNormalTensor (A₂ γ))
     (j : Fin (Fintype.card S.ActiveLabel)) :
@@ -210,7 +210,7 @@ theorem FlatBlockedBNTComparison.exists_unitaryNormalization
   have hc₀ : (0 : ℂ) < c₀ :=
     hWeight₂ (C.label j) ⟨0, hMult₂ (C.label j)⟩
   have hActiveCorner : ∀ ab,
-      Vactᴴ * verticalTensor (blockTwo M) ab * Vact =
+      Vactᴴ * verticalTensor (M.blockOp 2) ab * Vact =
         c • ((C.gauge j : Matrix (Fin (S.flatDim j))
             (Fin (S.flatDim j)) ℂ) * A ab *
           (↑((C.gauge j)⁻¹) : Matrix (Fin (S.flatDim j))
@@ -226,12 +226,12 @@ theorem FlatBlockedBNTComparison.exists_unitaryNormalization
       rw [C.block_eq j ab]
       simp only [c, A, smul_smul]
     have hambient : S.flatCoefficient j • S.flatBlock j ab =
-        Vactᴴ * verticalTensor (blockTwo M) ab * Vact := by
+        Vactᴴ * verticalTensor (M.blockOp 2) ab * Vact := by
       change S.coefficient x.1 x.2 • S.block x.1 x.2 ab = _
       exact S.ambient_compression M U₁ hU₁ hReconstruct₁ x ab
     exact hrewrite.trans hambient
   have hReferenceCorner : ∀ ab,
-      Vrefᴴ * verticalTensor (blockTwo M) ab * Vref = c₀ • A ab := by
+      Vrefᴴ * verticalTensor (M.blockOp 2) ab * Vref = c₀ • A ab := by
     intro ab
     exact (C.reference_compression M mult₂ hMult₂ weight₂ U₂ hU₂
       hReconstruct₂ j ab).symm

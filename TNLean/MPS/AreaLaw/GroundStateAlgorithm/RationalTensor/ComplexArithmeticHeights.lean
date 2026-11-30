@@ -16,6 +16,8 @@ addition and conjugation estimates concern exactly the rational operations in
 the existing counted evaluators.
 -/
 
+open BoundarySDP
+
 namespace TNLean.MPS.AreaLaw.RationalContractionCost
 
 /-- All six rational operation results inside counted complex multiplication

@@ -89,7 +89,7 @@ no periodic vectors. Empty active families are preserved.
 
 Source: CPSV16, Proposition 4.13, lines 1873--1893, and Appendix C.4,
 lines 2020--2029. -/
-theorem exists_retainedProductSpectralFamily_of_blockTwo
+theorem exists_retainedProductSpectralFamily_of_blockOp_two
     {g d D : ℕ} (dim mult : Fin g → ℕ)
     (weight : (α : Fin g) → Fin (mult α) → ℂ)
     (B : (α : Fin g) → MPOTensor D (dim α))
@@ -100,12 +100,12 @@ theorem exists_retainedProductSpectralFamily_of_blockTwo
     (hU : U * Uᴴ = 1)
     (hReconstruct : ∀ ab, verticalTensor M ab =
       Uᴴ * verticalAssembledTensor dim mult weight B ab * U)
-    (hClosure : MPSTensor.HasInvariantProjectorClosure (verticalTensor (blockTwo M)))
-    (hPer : MPSTensor.HasNoPeriodicVectors (verticalTensor (blockTwo M))) :
+    (hClosure : MPSTensor.HasInvariantProjectorClosure (verticalTensor (M.blockOp 2)))
+    (hPer : MPSTensor.HasNoPeriodicVectors (verticalTensor (M.blockOp 2))) :
     Nonempty (RetainedProductSpectralFamily dim mult weight B) := by
   classical
   have hExists := fun p ↦
-    exists_weightedVerticalProductBlock_normalDecomposition_of_blockTwo
+    exists_weightedVerticalProductBlock_normalDecomposition_of_blockOp_two
       dim mult weight B M U hU hReconstruct hClosure hPer p
   choose count localDim coefficient block localInclusion
     localDim_pos coefficient_pos block_normal localInclusion_isometry
@@ -145,7 +145,7 @@ theorem HasVerticalBNTProductInputs.exists_retainedProductSpectralFamily
       Uᴴ * verticalAssembledTensor dim mult weight B ab * U)
     (hInputs : HasVerticalBNTProductInputs M) :
     Nonempty (RetainedProductSpectralFamily dim mult weight B) := by
-  exact exists_retainedProductSpectralFamily_of_blockTwo
+  exact exists_retainedProductSpectralFamily_of_blockOp_two
     dim mult weight B M U hU hReconstruct
     hInputs.projectorClosure hInputs.noPeriodicVectors
 
@@ -185,7 +185,7 @@ noncomputable def ambientInclusion {d : ℕ}
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
       (Fin d) ℂ)
     (x : S.ActiveLabel) :
-    Matrix (Fin (d * d)) (Fin (S.localDim x.1 x.2)) ℂ :=
+    Matrix (Fin 2 → Fin d) (Fin (S.localDim x.1 x.2)) ℂ :=
   (verticalCoisometrySquare U)ᴴ * S.retainedInclusion x
 
 /-- Every flattened retained inclusion is an isometry. -/
@@ -450,8 +450,8 @@ theorem exists_blockedBNT_gaugePhase_of_flatBlock
     (dim₂ : Fin g₂ → ℕ)
     (A₂ : (γ : Fin g₂) → MPOTensor D (dim₂ γ))
     [∀ γ, NeZero (dim₂ γ)]
-    (hBNT₂ : MPSTensor.IsCPSVBasisOfNormalTensors
-      (verticalTensor (blockTwo M)) (fun γ ↦ ⟨dim₂ γ, A₂ γ⟩)) :
+    (hBNT₂ : MPSTensor.IsBasisOfNormalTensors
+      (verticalTensor (M.blockOp 2)) (fun γ ↦ ⟨dim₂ γ, A₂ γ⟩)) :
     ∀ j : Fin (Fintype.card S.ActiveLabel),
       ∃ γ : Fin g₂, ∃ hdim : dim₂ γ = S.flatDim j,
       ∃ X : GL (Fin (S.flatDim j)) ℂ, ∃ ζ : ℂ, ‖ζ‖ = 1 ∧
@@ -462,20 +462,20 @@ theorem exists_blockedBNT_gaugePhase_of_flatBlock
                 (Fin (S.flatDim j)) ℂ)) := by
   let : ∀ j, NeZero (S.flatDim j) := fun j ↦
     ⟨(S.flatDim_pos j).ne'⟩
-  have hsquare := verticalTensor_blockTwo_squared_coisometry_reconstruction
+  have hsquare := verticalTensor_blockOp_two_squared_coisometry_reconstruction
     M (verticalAssembledTensor dim mult weight B) U hU hReconstruct
-  have hSame : MPTensor.SameMPV₂Pos (verticalTensor (blockTwo M))
+  have hSame : MPTensor.SameMPV₂Pos (verticalTensor (M.blockOp 2))
       (retainedVerticalProductTensor dim mult weight B) :=
-    MPSTensor.sameMPV₂Pos_of_coisometry_reconstruction
-      (verticalTensor (blockTwo M))
+    sameMPV₂Pos_of_coisometry_reconstruction_bond
+      (verticalTensor (M.blockOp 2))
       (retainedVerticalProductTensor dim mult weight B)
       (verticalCoisometrySquare U) hsquare.1 hsquare.2
-  have hBNTProduct : MPSTensor.IsCPSVBasisOfNormalTensors
+  have hBNTProduct : MPSTensor.IsBasisOfNormalTensors
       (retainedVerticalProductTensor dim mult weight B)
       (fun γ ↦ ⟨dim₂ γ, A₂ γ⟩) :=
     hBNT₂.of_sameMPV₂Pos hSame
   have hCharacterization :=
-    (MPSTensor.isCPSVBasisOfNormalTensors_iff_canonicalForm_covered_and_minimal
+    (MPSTensor.isBasisOfNormalTensors_iff_canonicalForm_covered_and_minimal
       (retainedVerticalProductTensor dim mult weight B)
       S.flatCoefficient S.flatBlock A₂ S.flatBlock_normal S.flatCoefficient_ne
       S.flat_sameMPV₂Pos).mp hBNTProduct

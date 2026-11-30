@@ -153,11 +153,8 @@ block injectivity at `D_j^4`, which propagates to `D^4`.
 
 Source: arXiv:1606.00608, line 332. -/
 theorem basis_isNBlkInjective_totalDim_pow_four (h : IsLeftCanonicalBNTPresentation P) :
-    ∀ j : Fin P.basisCount, Kraus.IsNBlkInjective (P.basis j) (P.totalDim ^ 4) := fun j => by
-  let f : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
-  exact (isNBlkInjective_reindexPhysical_equiv f (P.basis j) _).1
-    (((h.basis_normal j).reindexPhysical f).isNBlkInjective_of_bondDim_le
-      (P.basisDim_le_totalDim j))
+    ∀ j : Fin P.basisCount, Kraus.IsNBlkInjective (P.basis j) (P.totalDim ^ 4) :=
+  fun j => (h.basis_normal j).isNBlkInjective_of_bondDim_le (P.basisDim_le_totalDim j)
 
 /-- The finitely many basis tensors have one common positive block-injectivity
 length.

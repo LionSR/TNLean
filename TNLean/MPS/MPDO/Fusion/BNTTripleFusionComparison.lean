@@ -49,8 +49,9 @@ namespace MPOTensor.BNTFusionIsometryFamily
 
 universe u
 
-variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-variable (Fam : BNTFusionIsometryFamily Λ p)
+variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+variable (Fam : BNTFusionIsometryFamily Λ ι)
 
 /-- The row index of the left-associated triple-fusion direct sum.
 
@@ -190,7 +191,7 @@ Source: arXiv:1606.00608, lines 995--1010; arXiv:1511.08090, equations
 theorem tripleFusionComparison_intertwines_of_lengthIndependent
     (c : BNTLabelCoefficientFamily Λ)
     (hχ : c.HasPositiveLengthChiTracePowerForm Fam.chi)
-    (hLI : c.LengthIndependent) (α β γ : Λ) (i k : Fin p) :
+    (hLI : c.LengthIndependent) (α β γ : Λ) (i k : ι) :
     (Matrix.blockDiagonal' fun δ => Matrix.blockDiagonal' fun ε =>
       (1 : Matrix (Fin (Fam.chi.dim α β δ)) (Fin (Fam.chi.dim α β δ)) ℂ) ⊗ₖ
         ((1 : Matrix (Fin (Fam.chi.dim δ γ ε))

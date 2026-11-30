@@ -35,9 +35,9 @@ by matrix-product-vector phase class.
 
 ### Main statement
 
-* `MPTensor.IsCPSVCanonicalForm.exists_sectorCompression_ne_zero_of_corner`:
+* `MPTensor.IsCanonicalForm.exists_sectorCompression_ne_zero_of_corner`:
   every nonzero vertical corner has a nonzero finite-chain compression.
-* `MPTensor.IsCPSVCanonicalForm.exists_verticalBNTGrouping_with_isometry`:
+* `MPTensor.IsCanonicalForm.exists_verticalBNTGrouping_with_isometry`:
   the literal vertical sectors grouped into BNT representatives with positive
   coefficients.
 
@@ -51,7 +51,7 @@ section
 
 open scoped Matrix BigOperators ComplexOrder
 
-namespace MPTensor.IsCPSVCanonicalForm
+namespace MPTensor.IsCanonicalForm
 
 open MPSTensor
 
@@ -73,17 +73,17 @@ proved here; see `docs/paper-gaps/cpgsv17_periodic_sector_projector.tex`.
 Source: arXiv:1606.00608, Proposition 4.13, lines 1888--1893. -/
 theorem exists_not_commute_of_displaced
     (M : MPOTensor d D)
-    (hCanonical : IsCPSVCanonicalForm M)
+    (hCanonical : IsCanonicalForm M)
     {Q : Matrix (Fin d) (Fin d) ℂ}
     (hQidem : IsIdempotentElem Q)
-    (hdisp : M.ketLeftMul Q ≠ (M.ketLeftMul Q).braRightMul Q) :
+    (hdisp : MPOTensor.ketLeftMul M Q ≠ MPOTensor.braRightMul (MPOTensor.ketLeftMul M Q) Q) :
     ∃ N : ℕ,
       ¬ Commute (MPOTensor.firstSiteMatrix Q N)
         (MPOTensor.mpo M (N + 1)) := by
   exact exists_not_commute_of_displaced_of_insertedTensor_eq M
     (hCanonical.insertedTensor_eq_of_firstSiteActionAgree M) hQidem hdisp
 
-end MPTensor.IsCPSVCanonicalForm
+end MPTensor.IsCanonicalForm
 
 namespace MPOTensor
 
@@ -103,17 +103,17 @@ sufficient at lines 1890--1893; see
 `docs/paper-gaps/cpgsv17_periodic_sector_projector.tex`.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1888--1893. -/
-theorem hasNoPeriodicVectors_verticalTensor_of_cpsvCanonicalForm
+theorem hasNoPeriodicVectors_verticalTensor_of_canonicalForm
     (M : MPOTensor d D)
-    (hM : M.IsMPDO)
-    (hCanonical : MPTensor.IsCPSVCanonicalForm M) :
+    (hM : IsMPDO M)
+    (hCanonical : MPTensor.IsCanonicalForm M) :
     MPSTensor.HasNoPeriodicVectors (verticalTensor M) := by
   exact hasNoPeriodicVectors_verticalTensor_of_exists_not_commute_of_displaced M hM
     fun hQidem hdisp => hCanonical.exists_not_commute_of_displaced M hQidem hdisp
 
 end MPOTensor
 
-namespace MPTensor.IsCPSVCanonicalForm
+namespace MPTensor.IsCanonicalForm
 
 open MPSTensor
 
@@ -136,8 +136,8 @@ statement; see
 `docs/paper-gaps/cpgsv17_vertical_cf_grouping.tex`. -/
 theorem exists_normal_verticalBlockDecomp_with_isometry
     (M : MPOTensor d D)
-    (hCanonical : IsCPSVCanonicalForm M)
-    (hM : M.IsMPDO) :
+    (hCanonical : IsCanonicalForm M)
+    (hM : MPOTensor.IsMPDO M) :
     ∃ (r : ℕ) (dim : Fin r → ℕ) (μ : Fin r → ℂ)
       (blocks : (k : Fin r) → MPOTensor D (dim k))
       (V : (k : Fin r) → Matrix (Fin d) (Fin (dim k)) ℂ),
@@ -156,12 +156,12 @@ theorem exists_normal_verticalBlockDecomp_with_isometry
     exists_normalTensor_blockDecomp_with_isometry_of_hasInvariantProjectorClosure
       (verticalTensor M)
       (hCanonical.hasInvariantProjectorClosure_verticalTensor M hM)
-      (MPOTensor.hasNoPeriodicVectors_verticalTensor_of_cpsvCanonicalForm
+      (MPOTensor.hasNoPeriodicVectors_verticalTensor_of_canonicalForm
         M hM hCanonical)
   exact ⟨r, dim, μ, blocks, V, hdim, hμ, hnormal, hiso, horth,
     hintertwine, hintertwineStar, hcorner, hreconstruct⟩
 
-end MPTensor.IsCPSVCanonicalForm
+end MPTensor.IsCanonicalForm
 
 end
 
@@ -169,7 +169,7 @@ section
 
 open scoped Matrix
 
-namespace MPTensor.IsCPSVCanonicalForm
+namespace MPTensor.IsCanonicalForm
 
 open MPSTensor
 
@@ -186,7 +186,7 @@ of Proposition 4.13 of arXiv:1606.00608, lines 1898--1902, using Appendix C.3,
 Lemma L, lines 1835--1858. -/
 theorem exists_sectorCompression_ne_zero_of_corner
     (M : MPOTensor d D)
-    (hCanonical : MPTensor.IsCPSVCanonicalForm M)
+    (hCanonical : MPTensor.IsCanonicalForm M)
     (P : Matrix (Fin d) (Fin d) ℂ)
     (hcorner : ∃ v, P * MPOTensor.verticalTensor M v * P ≠ 0) :
     ∃ N, MPOTensor.sectorCompression M P N ≠ 0 := by
@@ -205,16 +205,16 @@ grouped-sector maps, and final coisometry from lines 1903--1921 are proved
 without a canonical-form hypothesis in
 `MPOTensor.grouped_sector_gram_eq_pos_smul_one_of_dressing`,
 `MPOTensor.exists_normalized_grouped_sector_maps_of_dressing`, and
-`MPOTensor.verticalCF_of_cpsvCanonicalForm`. -/
+`MPOTensor.verticalCF_of_canonicalForm`. -/
 theorem exists_verticalBNTGrouping_with_isometry
     (M : MPOTensor d D)
-    (hCanonical : MPTensor.IsCPSVCanonicalForm M)
+    (hCanonical : MPTensor.IsCanonicalForm M)
     (hM : MPOTensor.IsMPDO M) :
     MPOTensor.HasVerticalBNTGroupingWithIsometry M := by
   exact MPOTensor.exists_verticalBNTGrouping_with_isometry_of_decomposition M hM
     (hCanonical.exists_normal_verticalBlockDecomp_with_isometry M hM)
     (hCanonical.exists_sectorCompression_ne_zero_of_corner M)
 
-end MPTensor.IsCPSVCanonicalForm
+end MPTensor.IsCanonicalForm
 
 end

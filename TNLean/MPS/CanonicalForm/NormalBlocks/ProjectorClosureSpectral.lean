@@ -72,13 +72,45 @@ spectral radius of `Kraus.transferMap B` — every eigenvalue of `Kraus.transfer
 modulus `r` equals `r`.  After rescaling by `r^{-1/2}` this says the corner
 transfer map has no peripheral eigenvalue besides `1`, which is the source's
 condition. -/
-def HasNoPeriodicVectors (A : MPTensor α (Fin D)) : Prop :=
-  ∀ ⦃n : ℕ⦄ (V : Matrix (Fin D) (Fin n) ℂ) (B : MPTensor α (Fin n))
+def HasNoPeriodicVectors {β : Type*} [Fintype β] [DecidableEq β]
+    (A : MPTensor α β) : Prop :=
+  ∀ ⦃n : ℕ⦄ (V : Matrix β (Fin n) ℂ) (B : MPTensor α (Fin n))
     (ρ : Matrix (Fin n) (Fin n) ℂ) (r : ℝ),
     Vᴴ * V = 1 → (∀ i : α, A i * V = V * B i) → Kraus.IsIrreducibleFamily B →
     ρ.PosDef → 0 < r → Kraus.transferMap (ι := α) (n := Fin n) B ρ = (r : ℂ) • ρ →
     ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.transferMap (ι := α) (n := Fin n) B) μ →
       ‖μ‖ = r → μ = (r : ℂ)
+
+/-- Relabelling the bond space preserves the absence of nontrivial periodic vectors. -/
+theorem HasNoPeriodicVectors.reindexBond {β β' : Type*}
+    [Fintype β] [DecidableEq β] [Fintype β'] [DecidableEq β']
+    {A : MPTensor α β} (hA : HasNoPeriodicVectors A) (e : β' ≃ β) :
+    HasNoPeriodicVectors (fun i ↦ (A i).submatrix e e) := by
+  intro n V B ρ r hV hint hirr hρ hr hfix μ hμ hnorm
+  apply hA (V.submatrix e.symm id) B ρ r
+  · rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv _ _ id e.symm id, hV]
+    rfl
+  · intro i
+    have hA_sub : A i = ((A i).submatrix e e).submatrix e.symm e.symm := by
+      ext r c; simp
+    calc
+      A i * V.submatrix e.symm id =
+          ((A i).submatrix e e).submatrix e.symm e.symm * V.submatrix e.symm id := by
+        rw [← hA_sub]
+      _ = ((A i).submatrix e e * V).submatrix e.symm id := by
+        rw [Matrix.submatrix_mul_equiv]
+      _ = (V * B i).submatrix e.symm id :=
+        congrArg (fun M ↦ M.submatrix e.symm id) (hint i)
+      _ = V.submatrix e.symm id * (B i).submatrix id id := by
+        rw [← Matrix.submatrix_mul_equiv _ _ e.symm (Equiv.refl (Fin n)) id]
+        rfl
+      _ = V.submatrix e.symm id * B i := rfl
+  · exact hirr
+  · exact hρ
+  · exact hr
+  · exact hfix
+  · exact hμ
+  · exact hnorm
 
 /-- Absence of nontrivial periodic vectors passes to an isometric corner.
 
@@ -89,9 +121,10 @@ conclusion for `C`.
 
 Source: arXiv:1606.00608, lines 220--230. -/
 theorem HasNoPeriodicVectors.of_isometry_intertwine
-    {n : ℕ} {A : MPTensor α (Fin D)} {C : MPTensor α (Fin n)}
+    {β : Type*} [Fintype β] [DecidableEq β] {n : ℕ}
+    {A : MPTensor α β} {C : MPTensor α (Fin n)}
     (hA : HasNoPeriodicVectors A)
-    (V : Matrix (Fin D) (Fin n) ℂ) (hV : Vᴴ * V = 1)
+    (V : Matrix β (Fin n) ℂ) (hV : Vᴴ * V = 1)
     (hint : ∀ i : α, A i * V = V * C i) :
     HasNoPeriodicVectors C := by
   intro m W B ρ r hW hintW hirr hρ hr hfix μ hμ hnorm

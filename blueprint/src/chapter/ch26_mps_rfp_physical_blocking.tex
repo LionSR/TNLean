@@ -1,21 +1,5 @@
 \section{Physical blocking and transfer idempotence}
 
-\begin{definition}[Physical blocking isometry]
-    \label{def:physical_blocking_isometry}
-    \lean{MPSTensor.HasPhysicalBlockingIsometry}
-    \leanok
-    Following \cite[Definition~3.2]{Cirac2016MPDO_arXiv}, an MPS tensor $A$ is a
-    \emph{renormalization fixed point} if there exists an isometry
-    $V\colon \C^d\to\C^{d^2}$ with coefficients $V_{(i_1,i_2),j}$ satisfying
-    $V^\dagger V=\Id$ that fuses every two-site product into a single-site
-    letter: for all physical indices $i_1,i_2\in\{0,\ldots,d-1\}$,
-    \begin{align}
-        A^{i_1}A^{i_2}
-         & =\sum_{j=0}^{d-1}V_{(i_1,i_2),j}A^j.
-        \label{eq:corr_physical_blocking_isometry}
-    \end{align}
-\end{definition}
-
 \begin{definition}[Idempotent transfer map]\label{def:mps_transfer_idempotence}
     \lean{MPSTensor.IsTransferIdempotent}
     \leanok
@@ -103,24 +87,6 @@
     relating the two Kraus families.
 \end{proof}
 
-\begin{theorem}[Physical and transfer-map fixed-point criteria]
-    \label{thm:physical_blocking_isometry_iff_transfer_idempotence}
-    \lean{MPSTensor.isTransferIdempotent_iff_hasPhysicalBlockingIsometry}
-    \leanok
-    \uses{def:physical_blocking_isometry,def:mps_transfer_idempotence}
-    The transfer map $\E_A$ of an MPS tensor $A$ is idempotent, $\E_A^2 = \E_A$, if and only if there exists an isometry $V \colon \C^d \to \C^d \otimes \C^d$ such that
-    \begin{align}
-        A^{i_1} A^{i_2} = \sum_j V_{(i_1, i_2), j} A^j.
-        \notag
-    \end{align}
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:kraus_isometry_iff_transfer_idempotence}
-    Lemma~\ref{thm:kraus_isometry_iff_transfer_idempotence} and
-    Definition~\ref{def:physical_blocking_isometry} yield the equivalence
-    directly.
-\end{proof}
-
 \begin{definition}[Limit of the renormalization flow]
     \label{def:appears_as_renormalization_flow_limit}
     \lean{MPSTensor.AppearsAsRenormalizationFlowLimit}
@@ -161,9 +127,9 @@
     \lean{MPSTensor.IsTransferIdempotent.of_appearsAsRenormalizationFlowLimit,
         MPSTensor.IsTransferIdempotent.appearsAsRenormalizationFlowLimit,
         MPSTensor.appearsAsRenormalizationFlowLimit_iff_isTransferIdempotent,
-        MPSTensor.appearsAsRenormalizationFlowLimit_iff_hasPhysicalBlockingIsometry}
+        MPSTensor.appearsAsRenormalizationFlowLimit_iff_kraus_isometry}
     \leanok
-    \uses{def:appears_as_renormalization_flow_limit,def:physical_blocking_isometry}
+    \uses{def:appears_as_renormalization_flow_limit,def:mps_transfer_idempotence}
     As in \cite[Theorem~3.1 and lines~1205--1209]{Cirac2016MPDO_arXiv}, a
     tensor class appears as a limit of the two-site renormalization flow if
     and only if it has a physical blocking isometry: an isometry
@@ -183,14 +149,14 @@
     % docs/paper-gaps/cpsv16_renormalization_flow_index_typo.tex.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:dyadic_power_limit_idempotent,thm:physical_blocking_isometry_iff_transfer_idempotence}
+    \uses{thm:dyadic_power_limit_idempotent,thm:kraus_isometry_iff_transfer_idempotence}
     If $\widehat{\E}_B^{\,2^n}\to\widehat{\E}_A$, then
     Lemma~\ref{thm:dyadic_power_limit_idempotent} gives
     $\widehat{\E}_A^2=\widehat{\E}_A$. Injectivity of the transfer-matrix
     representation then implies $\E_A^2=\E_A$, and
-    Theorem~\ref{thm:physical_blocking_isometry_iff_transfer_idempotence}
+    Lemma~\ref{thm:kraus_isometry_iff_transfer_idempotence}
     produces the physical blocking isometry. Conversely, if $A$ has such an
-    isometry, Theorem~\ref{thm:physical_blocking_isometry_iff_transfer_idempotence}
+    isometry, Lemma~\ref{thm:kraus_isometry_iff_transfer_idempotence}
     makes $\E_A$ idempotent, so setting $B=A$ gives the constant dyadic orbit
     $\widehat{\E}_A^{\,2^n}=\widehat{\E}_A\to\widehat{\E}_A$.
 \end{proof}

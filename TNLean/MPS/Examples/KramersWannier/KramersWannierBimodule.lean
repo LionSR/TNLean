@@ -96,7 +96,7 @@ variable {N : ℕ}
 def flipTensor : MPOTensor 2 1 := fun (i, j) => Matrix.of fun _ _ => if i = j.rev then 1 else 0
 
 /-- The flip tensor generates the global spin flip at every positive length. -/
-theorem mpo_flipTensor [NeZero N] : flipTensor.mpo N = spinFlip N := by
+theorem mpo_flipTensor [NeZero N] : mpo flipTensor N = spinFlip N := by
   ext σ τ
   rw [mpo_apply_of_bondOne]
   simp only [flipTensor, Matrix.of_apply, spinFlip]
@@ -120,10 +120,10 @@ theorem z2Tensor_isNormal (a : Fin 2) : Kraus.IsNormal (z2Tensor a) := by
   · exact isNormal_of_bondOne flipTensor 1 0 (by simp [flipTensor])
 
 /-- The block labelled `0` generates the identity. -/
-theorem mpo_z2Tensor_zero : (z2Tensor 0).mpo N = 1 := mpo_idTensor 2 N
+theorem mpo_z2Tensor_zero : mpo (z2Tensor 0) N = 1 := mpo_idTensor 2 N
 
 /-- The block labelled `1` generates the global spin flip at every positive length. -/
-theorem mpo_z2Tensor_one [NeZero N] : (z2Tensor 1).mpo N = spinFlip N := mpo_flipTensor
+theorem mpo_z2Tensor_one [NeZero N] : mpo (z2Tensor 1) N = spinFlip N := mpo_flipTensor
 
 /-- **The `ℤ₂` symmetry algebra of the Ising chain.** The periodic operators `1` and `η` obey
 the group fusion rule of `ℤ/2` at every positive length.
@@ -133,7 +133,7 @@ Source: arXiv:1601.07185, `References/1601.07185/source/Ising-Defects.tex` lines
 theorem isMPOFusionAlgebra_z2Tensor : IsMPOFusionAlgebra z2Tensor z2Fusion := by
   intro a b L hL
   have : NeZero L := NeZero.of_pos hL
-  have hsum : ∑ c, (z2Fusion a b c : ℂ) • (z2Tensor c).mpo L = (z2Tensor (a + b)).mpo L := by
+  have hsum : ∑ c, (z2Fusion a b c : ℂ) • mpo (z2Tensor c) L = mpo (z2Tensor (a + b)) L := by
     simp [z2Fusion, ite_smul]
   rw [hsum]
   fin_cases a <;> fin_cases b <;>
@@ -148,7 +148,7 @@ theorem isMPOFusionAlgebra_z2Tensor : IsMPOFusionAlgebra z2Tensor z2Fusion := by
 Source: arXiv:1601.07185, `References/1601.07185/source/Ising-Defects.tex` lines 1052–1056
 (`D_σ D_ψ = D_σ`). -/
 theorem kwTensor_mpo_mul_z2Tensor_mpo [NeZero N] (a : Fin 2) :
-    kwTensor.mpo N * (z2Tensor a).mpo N = kwTensor.mpo N := by
+    mpo kwTensor N * mpo (z2Tensor a) N = mpo kwTensor N := by
   fin_cases a
   · exact (congrArg _ mpo_z2Tensor_zero).trans (Matrix.mul_one _)
   · exact (congrArg _ mpo_z2Tensor_one).trans kwTensor_mpo_mul_spinFlip
@@ -158,7 +158,7 @@ theorem kwTensor_mpo_mul_z2Tensor_mpo [NeZero N] (a : Fin 2) :
 Source: arXiv:1601.07185, `References/1601.07185/source/Ising-Defects.tex` lines 1052–1056
 (`D_ψ D_σ = D_σ`). -/
 theorem z2Tensor_mpo_mul_kwTensor_mpo [NeZero N] (a : Fin 2) :
-    (z2Tensor a).mpo N * kwTensor.mpo N = kwTensor.mpo N := by
+    mpo (z2Tensor a) N * mpo kwTensor N = mpo kwTensor N := by
   fin_cases a
   · exact (congrArg (· * _) mpo_z2Tensor_zero).trans (Matrix.one_mul _)
   · exact (congrArg (· * _) mpo_z2Tensor_one).trans spinFlip_mul_kwTensor_mpo
@@ -178,7 +178,7 @@ private theorem evalWord_kwTransposeTensor :
       rfl
 
 /-- The exchanged tensor generates the transpose of the kernel at every length. -/
-theorem mpo_kwTransposeTensor : kwTransposeTensor.mpo N = (kwTensor.mpo N)ᵀ := by
+theorem mpo_kwTransposeTensor : mpo kwTransposeTensor N = (mpo kwTensor N)ᵀ := by
   ext σ τ
   simp only [mpo_apply, mpoMatrixEntry, Matrix.transpose_apply]
   rw [evalWord_kwTransposeTensor]
@@ -189,7 +189,7 @@ symmetry algebra.
 Project result: the dual-lattice companion of the source's fusion
 (`kwTensor_mpo_mul_transpose`). -/
 theorem kwTensor_mpo_mul_kwTransposeTensor_mpo [NeZero N] :
-    kwTensor.mpo N * kwTransposeTensor.mpo N = ∑ a, (2 : ℂ) ^ N • (z2Tensor a).mpo N := by
+    mpo kwTensor N * mpo kwTransposeTensor N = ∑ a, (2 : ℂ) ^ N • mpo (z2Tensor a) N := by
   rw [mpo_kwTransposeTensor, kwTensor_mpo_mul_transpose, Fin.sum_univ_two, mpo_z2Tensor_zero,
     mpo_z2Tensor_one, smul_add]
 
@@ -198,7 +198,7 @@ theorem kwTensor_mpo_mul_kwTransposeTensor_mpo [NeZero N] :
 Source: arXiv:1601.07185, `References/1601.07185/source/Ising-Defects.tex` lines 1033–1039
 (`D_σ² = 1 + D_ψ`, with `D_σ²` the defect followed by its return map). -/
 theorem kwTransposeTensor_mpo_mul_kwTensor_mpo [NeZero N] :
-    kwTransposeTensor.mpo N * kwTensor.mpo N = ∑ a, (2 : ℂ) ^ N • (z2Tensor a).mpo N := by
+    mpo kwTransposeTensor N * mpo kwTensor N = ∑ a, (2 : ℂ) ^ N • mpo (z2Tensor a) N := by
   rw [mpo_kwTransposeTensor, kwTensor_mpo_transpose_mul, Fin.sum_univ_two, mpo_z2Tensor_zero,
     mpo_z2Tensor_one, smul_add]
 
@@ -230,7 +230,7 @@ theorem kwTensor_isNormal : Kraus.IsNormal kwTensor := by
 conjugate to the kernel tensor letter by letter. This is the single-block compression theorem
 with no room for a zero slot. -/
 private theorem exists_gauge_of_mpo_eq (M : MPOTensor 2 (2 * 1))
-    (hM : ∀ L : ℕ, 0 < L → M.mpo L = kwTensor.mpo L) :
+    (hM : ∀ L : ℕ, 0 < L → mpo M L = mpo kwTensor L) :
     ∃ (V : Matrix (Fin 2) (Fin (2 * 1)) ℂ) (W : Matrix (Fin (2 * 1)) (Fin 2) ℂ),
       V * W = 1 ∧ W * V = 1 ∧ ∀ i j, M (i, j) = W * kwTensor (i, j) * V := by
   obtain ⟨V, W, hred, hnil⟩ :=

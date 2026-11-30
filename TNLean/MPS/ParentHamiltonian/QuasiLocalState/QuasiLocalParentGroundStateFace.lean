@@ -42,19 +42,19 @@ open scoped Matrix MatrixOrder Matrix.Norms.L2Operator ComplexOrder BigOperators
 open SpinChain
 
 namespace MPSTensor
-variable {d R : ℕ} [NeZero d]
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {R : ℕ}
 
 /-- The normalized positive states of zero expectation on every translate of
 one local interaction. Source: Nachtergaele, arXiv:cond-mat/9410110,
 lines 854--887, the zero-energy state face. -/
-def parentGroundStateFace (h : Matrix (Cfg d R) (Cfg d R) ℂ) :
-    Set (QuasiLocalAlgebra d →L[ℂ] ℂ) :=
-  {φ | φ ∈ quasiLocalStateSpace d ∧
-    ∀ a : ℤ, φ (quasiLocalIntervalObservable d a R h) = 0}
+def parentGroundStateFace (h : Matrix (Fin R → α) (Fin R → α) ℂ) :
+    Set (QuasiLocalAlgebra α →L[ℂ] ℂ) :=
+  {φ | φ ∈ quasiLocalStateSpace α ∧
+    ∀ a : ℤ, φ (quasiLocalIntervalObservable α a R h) = 0}
 
 /-- The zero-energy state set is convex over the real numbers.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 854--887. -/
-theorem convex_parentGroundStateFace (h : Matrix (Cfg d R) (Cfg d R) ℂ) :
+theorem convex_parentGroundStateFace (h : Matrix (Fin R → α) (Fin R → α) ℂ) :
     Convex ℝ (parentGroundStateFace h) := by
   intro φ hφ ψ hψ a b ha hb hab
   refine ⟨convex_quasiLocalStateSpace hφ.1 hψ.1 ha hb hab, fun x => ?_⟩
@@ -64,29 +64,29 @@ theorem convex_parentGroundStateFace (h : Matrix (Cfg d R) (Cfg d R) ℂ) :
 of the full state space. No translation invariance is imposed on the states.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 860--887. -/
 theorem isExtreme_parentGroundStateFace
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (hpos : h.PosSemidef) :
-    IsExtreme ℝ (quasiLocalStateSpace d) (parentGroundStateFace h) := by
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hpos : h.PosSemidef) :
+    IsExtreme ℝ (quasiLocalStateSpace α) (parentGroundStateFace h) := by
   obtain ⟨Y, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hpos.nonneg
   refine ⟨fun φ hφ => hφ.1, ?_⟩
   intro φ hφ ψ hψ ω hω hseg
   rw [openSegment_eq_image] at hseg
   obtain ⟨t, ht, hdecomp⟩ := hseg
   refine ⟨hφ, fun a => ?_⟩
-  have hzero : ω (star (quasiLocalIntervalObservable d a R Y) *
-      quasiLocalIntervalObservable d a R Y) = 0 := by
+  have hzero : ω (star (quasiLocalIntervalObservable α a R Y) *
+      quasiLocalIntervalObservable α a R Y) = 0 := by
     simpa only [map_mul, map_star] using hω.2 a
   simpa only [map_mul, map_star] using
     quasiLocalState_left_apply_eq_zero_of_convex_decomposition φ ψ ω hφ hψ
-      ht.1 ht.2 hdecomp (quasiLocalIntervalObservable d a R Y) hzero
+      ht.1 ht.2 hdecomp (quasiLocalIntervalObservable α a R Y) hzero
 /-- The constructed state has zero energy when the local interaction
 annihilates its finite-interval MPS space. Primitivity is unnecessary.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.1 and
 local support equations (3.1)--(3.2b). -/
 theorem quasiLocalExpectation_mem_parentGroundStateFace_of_map_groundSpace_le_ker
-    {D : ℕ} (A : MPSTensor d D) (hTP : ∑ i, (A i)ᴴ * A i = 1)
+    {D : ℕ} (A : MPTensor α (Fin D)) (hTP : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
     (hfix : Kraus.transferMap A ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ)
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ)
     (hX : ((groundSpace A R).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤ LinearMap.ker
         (Matrix.toEuclideanLin h)) :
     quasiLocalExpectation A hTP hρ hfix htr ∈ parentGroundStateFace h := by
@@ -100,18 +100,18 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.1;
 CPGSV21, arXiv:2011.12127, lines 1996--1999. -/
 theorem quasiLocalExpectation_mem_parentGroundStateFace_toTensorFromBlocks
     {b : ℕ} {dim : Fin b → ℕ} (μ : Fin b → ℂ)
-    (A : (j : Fin b) → MPSTensor d (dim j)) (hμ : ∀ j, μ j ≠ 0) (α : Fin b)
-    (hTP : ∑ i, (A α i)ᴴ * A α i = 1)
-    {ρ : Matrix (Fin (dim α)) (Fin (dim α)) ℂ} (hρ : ρ.PosSemidef)
-    (hfix : Kraus.transferMap (A α) ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
-    {h : Matrix (Cfg d R) (Cfg d R) ℂ}
+    (A : (j : Fin b) → MPTensor α (Fin (dim j))) (hμ : ∀ j, μ j ≠ 0) (j : Fin b)
+    (hTP : ∑ i, (A j i)ᴴ * A j i = 1)
+    {ρ : Matrix (Fin (dim j)) (Fin (dim j)) ℂ} (hρ : ρ.PosSemidef)
+    (hfix : Kraus.transferMap (A j) ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
+    {h : Matrix (Fin R → α) (Fin R → α) ℂ}
     (hParent : IsParentInteraction (toTensorFromBlocks (μ := μ) A) R
       (Matrix.toEuclideanLin h)) :
-    quasiLocalExpectation (A α) hTP hρ hfix htr ∈ parentGroundStateFace h := by
+    quasiLocalExpectation (A j) hTP hρ hfix htr ∈ parentGroundStateFace h := by
   apply quasiLocalExpectation_mem_parentGroundStateFace_of_map_groundSpace_le_ker
-    (A α) hTP hρ hfix htr h
+    (A j) hTP hρ hfix htr h
   rw [hParent.ker_eq]
-  exact map_groundSpace_block_le_toTensorFromBlocks μ A hμ α R
+  exact map_groundSpace_block_le_toTensorFromBlocks μ A hμ j R
 
 end MPSTensor
 
@@ -122,14 +122,14 @@ section
 open SpinChain
 open scoped Matrix ComplexOrder BigOperators
 namespace MPSTensor
-variable {d D : ℕ} [NeZero d]
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D : ℕ}
 
 /-- Stationary normalized generating data define a zero-energy state of the
 canonical parent interaction at every range. Source: Nachtergaele,
 arXiv:cond-mat/9410110, Theorem 1.1 and Lemma existenceinteraction,
 lines 2195--2230. -/
 theorem quasiLocalExpectation_mem_parentGroundStateFace_canonicalParentInteraction
-    (A : MPSTensor d D) (hTP : ∑ i, (A i)ᴴ * A i = 1)
+    (A : MPTensor α (Fin D)) (hTP : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
     (hFix : Kraus.transferMap A ρ = ρ) (htr : Matrix.trace ρ ≠ 0) (R : ℕ) :
     quasiLocalExpectation A hTP hρ hFix htr ∈

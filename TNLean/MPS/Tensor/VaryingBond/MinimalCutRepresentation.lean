@@ -99,7 +99,7 @@ Source: the minimal representation step in Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 noncomputable def cutPrefixChain {d N : ℕ} (ψ : (Fin N → Fin d) → ℂ)
     (B : ∀ k, Module.Basis (Fin (cutRank (interval N 0 k) ψ)) ℂ (cutColumnSpace ψ k))
-    (D k : ℕ) : MPSChainTensor d D k :=
+    (D k : ℕ) : MPSChainTensor (Fin d) (Fin D) k :=
   fun p i ↦ Matrix.zeroPad D (cutSiteMatrix ψ B p.val i)
 
 /-- The padded prefix evaluation matrix is its initial matrix multiplied

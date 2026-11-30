@@ -8,7 +8,7 @@ import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalRecovery
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Analysis.TraceNorm.TraceNormContractivity
 import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # The CPSV16 blocking-channel obstruction after physical embedding

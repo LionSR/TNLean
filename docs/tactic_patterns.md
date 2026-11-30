@@ -240,8 +240,8 @@ candidates are listed.
 
 - **Pattern:** Expand one-site blocking into singleton words and identify
   its decoded physical letter with the original alphabet.
-- **Defined in:** `MPS/Operator/Product/PhysicalBlocking.lean`,
-  `MPOTensor.blockTensor_one_eq_reindexPhysical`.
+- **Defined in:** `MPS/Operator/Product/BlockOp.lean`,
+  `MPOTensor.blockOp_one_eq_reindexPhysical`.
 
 ### Conjugating a rectangular unitary identity — promoted (2026-10-29)
 
@@ -642,7 +642,7 @@ candidates are listed.
   `isBoundedChange_liftTwo` in `QICLean/Circuit/Party/Sheet/StackChange.lean`
   (QICLean dependency), stated for the fixed
   lifted circuit over any type of sheets; all four results now use them, and the
-  encoded-frame forms in `PEPS/Approximation/Frames/SheetStackChange.lean` read them at the
+  encoded-frame `abbrev`s in `PEPS/Approximation/Frames/SheetStackEndpoints.lean` read them at the
   frames.
 
 ### Positive part of a polynomial constant — promoted (2026-10-16)
@@ -5549,3 +5549,16 @@ spectral split → block extraction → MPV calculation → strict bounds
 - **Abstraction:** a coordinate lemma for regrouping active direct sums with
   one-dimensional zero complements, if a second example requires the same
   construction.
+
+### Finite-domain `Equiv.ofBijective` obligations via `fin_cases k <;> decide` — candidate
+- **Pattern:** construct an equivalence between small `Fin`-indexed edge/index
+  sets on a concrete finite lattice via `Equiv.ofBijective` whose injectivity
+  and surjectivity obligations are each discharged by
+  `(by fin_cases k <;> decide : ...)`.
+- **Seen:** twelve occurrences in
+  `TNLean/PEPS/Examples/Cluster/HoneycombFacePartition.lean` (`internalIndex`,
+  `boundaryIndex`, `internalEquiv`, `boundaryEquiv`, `incidentIndex`,
+  `incidentEquiv`, `rowEquiv`, `rolePair`, `roleEquiv`, 2026-11-30).
+- **Abstraction (proposed):** a tiny finite-index `Equiv.ofBijective` wrapper or
+  `fin_cases`/`decide` helper once a second concrete lattice example file
+  repeats the same pattern.

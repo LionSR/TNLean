@@ -224,10 +224,11 @@ factors.
 
 Source: arXiv:1606.00608, lines 986--993 of
 `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
-theorem kraus_evalWord_mulTensor_ofFn (M : MPOTensor d D₁) (N : MPOTensor d D₂)
-    {L : ℕ} (u : Fin L → Fin d × Fin d) :
+theorem kraus_evalWord_mulTensor_ofFn {α : Type*} [Fintype α]
+    (M : MPTensor (α × α) (Fin D₁)) (N : MPTensor (α × α) (Fin D₂))
+    {L : ℕ} (u : Fin L → α × α) :
     Kraus.evalWord (mulTensor M N) (List.ofFn u) =
-      (∑ ρ : Fin L → Fin d,
+      (∑ ρ : Fin L → α,
         Kraus.evalWord M (List.ofFn fun k ↦ ((u k).1, ρ k)) ⊗ₖ
           Kraus.evalWord N (List.ofFn fun k ↦ (ρ k, (u k).2))).submatrix
         finProdFinEquiv.symm finProdFinEquiv.symm := by
@@ -244,7 +245,7 @@ open MPSTensor
 
 open MPOTensor
 
-variable {d D₁ D₂ D₃ : ℕ}
+variable {α : Type*} [Fintype α] {D₁ D₂ D₃ : ℕ}
 
 /-- **A factor that does not take part in a reduction, on the right.** If
 `(V, W)` reduces `X` onto `A`, then `(V ⊗ 1, W ⊗ 1)` reduces the product
@@ -252,8 +253,9 @@ variable {d D₁ D₂ D₃ : ℕ}
 
 Source: a fusion tensor with a parallel identity strand, arXiv:2502.20257,
 display preceding `eq:3-cocycle`, `main.tex` lines 1506--1535. -/
-theorem mulTensor_kronId {X : MPOTensor d D₂}
-    {A : MPOTensor d D₁} (P : MPOTensor d D₃) {V : Matrix (Fin D₁) (Fin D₂) ℂ}
+theorem mulTensor_kronId {X : MPTensor (α × α) (Fin D₂)}
+    {A : MPTensor (α × α) (Fin D₁)} (P : MPTensor (α × α) (Fin D₃))
+    {V : Matrix (Fin D₁) (Fin D₂) ℂ}
     {W : Matrix (Fin D₂) (Fin D₁) ℂ}
     (h : MPTensor.IsReduction X A V W) :
     MPTensor.IsReduction (mulTensor X P) (mulTensor A P)
@@ -271,8 +273,9 @@ theorem mulTensor_kronId {X : MPOTensor d D₂}
 
 Source: a fusion tensor with a parallel identity strand, arXiv:2502.20257,
 display preceding `eq:3-cocycle`, `main.tex` lines 1506--1535. -/
-theorem mulTensor_idKron {X : MPOTensor d D₂}
-    {A : MPOTensor d D₁} (P : MPOTensor d D₃) {V : Matrix (Fin D₁) (Fin D₂) ℂ}
+theorem mulTensor_idKron {X : MPTensor (α × α) (Fin D₂)}
+    {A : MPTensor (α × α) (Fin D₁)} (P : MPTensor (α × α) (Fin D₃))
+    {V : Matrix (Fin D₁) (Fin D₂) ℂ}
     {W : Matrix (Fin D₂) (Fin D₁) ℂ}
     (h : MPTensor.IsReduction X A V W) :
     MPTensor.IsReduction (mulTensor P X) (mulTensor P A)
@@ -288,7 +291,7 @@ end MPTensor.IsReduction
 
 namespace MPOTensor
 
-variable {d D₁ D₂ D₃ : ℕ}
+variable {α : Type*} [Fintype α] {D₁ D₂ D₃ : ℕ}
 
 /-! ### The bond associator -/
 
@@ -317,8 +320,8 @@ noncomputable def mulTensorAssocInvMatrix (D₁ D₂ D₃ : ℕ) :
 
 /-- The inverse associator intertwines the letters of the two
 parenthesizations of a triple product in the opposite direction. -/
-theorem assocInvMatrix_mul_mulTensor (M : MPOTensor d D₁) (N : MPOTensor d D₂)
-    (P : MPOTensor d D₃) (i l : Fin d) :
+theorem assocInvMatrix_mul_mulTensor (M : MPTensor (α × α) (Fin D₁))
+    (N : MPTensor (α × α) (Fin D₂)) (P : MPTensor (α × α) (Fin D₃)) (i l : α) :
     mulTensorAssocInvMatrix D₁ D₂ D₃ * mulTensor (mulTensor M N) P (i, l) =
       mulTensor M (mulTensor N P) (i, l) * mulTensorAssocInvMatrix D₁ D₂ D₃ := by
   have h := congrArg (fun X ↦ mulTensorAssocInvMatrix D₁ D₂ D₃ * X *
@@ -334,7 +337,7 @@ open MPSTensor
 
 open MPOTensor
 
-variable {d D₁ D₂ D₃ : ℕ}
+variable {α : Type*} [Fintype α] {D₁ D₂ D₃ : ℕ}
 
 /-- **Associativity transport, right to left.** A reduction `(V, W)` of the
 right-associated product `M · (N · P)` gives the reduction
@@ -343,8 +346,9 @@ bond associator.
 
 Source: arXiv:2502.20257, display preceding `eq:3-cocycle`, `main.tex` lines
 1506--1535; the associator is that of arXiv:1606.00608, lines 995--999. -/
-theorem mulTensor_assoc_left {M : MPOTensor d D₁}
-    {N : MPOTensor d D₂} {P : MPOTensor d D₃} {D : ℕ} {A : MPOTensor d D}
+theorem mulTensor_assoc_left {M : MPTensor (α × α) (Fin D₁)}
+    {N : MPTensor (α × α) (Fin D₂)} {P : MPTensor (α × α) (Fin D₃)}
+    {D : ℕ} {A : MPTensor (α × α) (Fin D)}
     {V : Matrix (Fin D) (Fin (D₁ * (D₂ * D₃))) ℂ}
     {W : Matrix (Fin (D₁ * (D₂ * D₃))) (Fin D) ℂ}
     (h : MPTensor.IsReduction (mulTensor M (mulTensor N P)) A V W) :
@@ -359,8 +363,9 @@ right-associated product `M · (N · P)`, where `a` is the bond associator.
 
 Source: arXiv:2502.20257, display preceding `eq:3-cocycle`, `main.tex` lines
 1506--1535; the associator is that of arXiv:1606.00608, lines 995--999. -/
-theorem mulTensor_assoc_right {M : MPOTensor d D₁}
-    {N : MPOTensor d D₂} {P : MPOTensor d D₃} {D : ℕ} {A : MPOTensor d D}
+theorem mulTensor_assoc_right {M : MPTensor (α × α) (Fin D₁)}
+    {N : MPTensor (α × α) (Fin D₂)} {P : MPTensor (α × α) (Fin D₃)}
+    {D : ℕ} {A : MPTensor (α × α) (Fin D)}
     {V : Matrix (Fin D) (Fin (D₁ * D₂ * D₃)) ℂ}
     {W : Matrix (Fin (D₁ * D₂ * D₃)) (Fin D) ℂ}
     (h : MPTensor.IsReduction (mulTensor (mulTensor M N) P) A V W) :
@@ -571,25 +576,25 @@ end MPSTensor
 
 namespace MPOTensor
 
-variable {d D₁ D₂ D₃ m : ℕ}
+variable {α : Type*} [Fintype α] {D₁ D₂ D₃ m : ℕ}
 
 /-- The left boundary `X ⊗ 1` against a word of a product tensor. -/
-theorem kronId_mul_kraus_evalWord_mulTensor_ofFn (M : MPOTensor d D₁)
-    (P : MPOTensor d D₂) (X : Matrix (Fin m) (Fin D₁) ℂ) {L : ℕ}
-    (u : Fin L → Fin d × Fin d) :
+theorem kronId_mul_kraus_evalWord_mulTensor_ofFn (M : MPTensor (α × α) (Fin D₁))
+    (P : MPTensor (α × α) (Fin D₂)) (X : Matrix (Fin m) (Fin D₁) ℂ) {L : ℕ}
+    (u : Fin L → α × α) :
     kronId X D₂ * Kraus.evalWord (mulTensor M P) (List.ofFn u) =
-      (∑ ρ : Fin L → Fin d,
+      (∑ ρ : Fin L → α,
         (X * Kraus.evalWord M (List.ofFn fun k ↦ ((u k).1, ρ k))) ⊗ₖ
           Kraus.evalWord P (List.ofFn fun k ↦ (ρ k, (u k).2))).submatrix
         finProdFinEquiv.symm finProdFinEquiv.symm := by
   rw [kraus_evalWord_mulTensor_ofFn, kronId_mul_submatrix_sum]
 
 /-- The left boundary `1 ⊗ X` against a word of a product tensor. -/
-theorem idKron_mul_kraus_evalWord_mulTensor_ofFn (P : MPOTensor d D₂)
-    (M : MPOTensor d D₁) (X : Matrix (Fin m) (Fin D₁) ℂ) {L : ℕ}
-    (u : Fin L → Fin d × Fin d) :
+theorem idKron_mul_kraus_evalWord_mulTensor_ofFn (P : MPTensor (α × α) (Fin D₂))
+    (M : MPTensor (α × α) (Fin D₁)) (X : Matrix (Fin m) (Fin D₁) ℂ) {L : ℕ}
+    (u : Fin L → α × α) :
     idKron D₂ X * Kraus.evalWord (mulTensor P M) (List.ofFn u) =
-      (∑ ρ : Fin L → Fin d,
+      (∑ ρ : Fin L → α,
         Kraus.evalWord P (List.ofFn fun k ↦ ((u k).1, ρ k)) ⊗ₖ
           (X * Kraus.evalWord M (List.ofFn fun k ↦ (ρ k, (u k).2)))).submatrix
         finProdFinEquiv.symm finProdFinEquiv.symm := by
@@ -597,8 +602,8 @@ theorem idKron_mul_kraus_evalWord_mulTensor_ofFn (P : MPOTensor d D₂)
 
 /-- Dressed proportionality on a factor extends to the product with a factor
 on the right, through `X ⊗ 1`. -/
-theorem _root_.MPTensor.IsDressedProportional.mulTensor_kronId {M : MPOTensor d D₁}
-    (P : MPOTensor d D₂) {X Y : Matrix (Fin m) (Fin D₁) ℂ} {z : ℂ}
+theorem _root_.MPTensor.IsDressedProportional.mulTensor_kronId {M : MPTensor (α × α) (Fin D₁)}
+    (P : MPTensor (α × α) (Fin D₂)) {X Y : Matrix (Fin m) (Fin D₁) ℂ} {z : ℂ}
     (h : MPTensor.IsDressedProportional M X Y z) :
     MPTensor.IsDressedProportional (mulTensor M P) (kronId X D₂)
       (kronId Y D₂) z := by
@@ -608,7 +613,7 @@ theorem _root_.MPTensor.IsDressedProportional.mulTensor_kronId {M : MPOTensor d 
   rw [List.length_ofFn] at hw
   rw [kronId_mul_kraus_evalWord_mulTensor_ofFn,
     kronId_mul_kraus_evalWord_mulTensor_ofFn]
-  have h' : ∀ σ : Fin L → Fin d × Fin d, X * Kraus.evalWord M (List.ofFn σ) =
+  have h' : ∀ σ : Fin L → α × α, X * Kraus.evalWord M (List.ofFn σ) =
       z • (Y * Kraus.evalWord M (List.ofFn σ)) := fun σ ↦
     h _ (by rw [List.length_ofFn]; exact hw)
   simp only [h', Matrix.smul_kronecker, ← Finset.smul_sum]
@@ -616,8 +621,8 @@ theorem _root_.MPTensor.IsDressedProportional.mulTensor_kronId {M : MPOTensor d 
 
 /-- Dressed proportionality on a factor extends to the product with a factor
 on the left, through `1 ⊗ X`. -/
-theorem _root_.MPTensor.IsDressedProportional.mulTensor_idKron {M : MPOTensor d D₁}
-    (P : MPOTensor d D₂) {X Y : Matrix (Fin m) (Fin D₁) ℂ} {z : ℂ}
+theorem _root_.MPTensor.IsDressedProportional.mulTensor_idKron {M : MPTensor (α × α) (Fin D₁)}
+    (P : MPTensor (α × α) (Fin D₂)) {X Y : Matrix (Fin m) (Fin D₁) ℂ} {z : ℂ}
     (h : MPTensor.IsDressedProportional M X Y z) :
     MPTensor.IsDressedProportional (mulTensor P M) (idKron D₂ X)
       (idKron D₂ Y) z := by
@@ -627,7 +632,7 @@ theorem _root_.MPTensor.IsDressedProportional.mulTensor_idKron {M : MPOTensor d 
   rw [List.length_ofFn] at hw
   rw [idKron_mul_kraus_evalWord_mulTensor_ofFn,
     idKron_mul_kraus_evalWord_mulTensor_ofFn]
-  have h' : ∀ σ : Fin L → Fin d × Fin d, X * Kraus.evalWord M (List.ofFn σ) =
+  have h' : ∀ σ : Fin L → α × α, X * Kraus.evalWord M (List.ofFn σ) =
       z • (Y * Kraus.evalWord M (List.ofFn σ)) := fun σ ↦
     h _ (by rw [List.length_ofFn]; exact hw)
   simp only [h', Matrix.kronecker_smul, ← Finset.smul_sum]
@@ -635,18 +640,20 @@ theorem _root_.MPTensor.IsDressedProportional.mulTensor_idKron {M : MPOTensor d 
 
 /-- An intertwiner of the letters of two tensors, tensored with the identity,
 intertwines the letters of their products with a common factor on the right. -/
-theorem mulTensor_mul_kronId_of_intertwine {X' : MPOTensor d D₁} {X : MPOTensor d D₂}
-    (R : MPOTensor d D₃) {P : Matrix (Fin D₁) (Fin D₂) ℂ}
-    (hX : ∀ i l, X' (i, l) * P = P * X (i, l)) (i l : Fin d) :
+theorem mulTensor_mul_kronId_of_intertwine {X' : MPTensor (α × α) (Fin D₁)}
+    {X : MPTensor (α × α) (Fin D₂)} (R : MPTensor (α × α) (Fin D₃))
+    {P : Matrix (Fin D₁) (Fin D₂) ℂ}
+    (hX : ∀ i l, X' (i, l) * P = P * X (i, l)) (i l : α) :
     mulTensor X' R (i, l) * kronId P D₃ = kronId P D₃ * mulTensor X R (i, l) := by
   rw [mulTensor_apply, mulTensor_apply, submatrix_sum_mul_kronId, kronId_mul_submatrix_sum]
   simp only [hX]
 
 /-- An intertwiner of the letters of two tensors, tensored with the identity on the left,
 intertwines the letters of their products with a common factor on the left. -/
-theorem mulTensor_mul_idKron_of_intertwine {X' : MPOTensor d D₁} {X : MPOTensor d D₂}
-    (R : MPOTensor d D₃) {P : Matrix (Fin D₁) (Fin D₂) ℂ}
-    (hX : ∀ i l, X' (i, l) * P = P * X (i, l)) (i l : Fin d) :
+theorem mulTensor_mul_idKron_of_intertwine {X' : MPTensor (α × α) (Fin D₁)}
+    {X : MPTensor (α × α) (Fin D₂)} (R : MPTensor (α × α) (Fin D₃))
+    {P : Matrix (Fin D₁) (Fin D₂) ℂ}
+    (hX : ∀ i l, X' (i, l) * P = P * X (i, l)) (i l : α) :
     mulTensor R X' (i, l) * idKron D₃ P = idKron D₃ P * mulTensor R X (i, l) := by
   rw [mulTensor_apply, mulTensor_apply, submatrix_sum_mul_idKron, idKron_mul_submatrix_sum]
   simp only [hX]

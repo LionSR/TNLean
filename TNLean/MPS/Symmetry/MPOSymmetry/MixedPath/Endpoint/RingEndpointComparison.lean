@@ -159,7 +159,7 @@ from the mixed tensor, rather than supplied as hypotheses.
 Source: arXiv:2203.12563, Section 5, lines 1690–1692. -/
 theorem mixedEndpoint_hamiltonian_translationInvariant_gap
     (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁)
-    (hN : 2 ≤ N) {δ : ℝ} (hδ : 0 < δ)
+    (hN : 2 ≤ N) {δ : ℝ} (_hδ : 0 < δ)
     (hGap : haveI : NeZero N := ⟨by omega⟩;
       ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
         (parentRingInteraction (mixedEndpointLeftTensor A₀ D₁) 2 N).hamiltonian) μ →
@@ -183,7 +183,7 @@ theorem mixedEndpoint_hamiltonian_translationInvariant_gap
     (posSemidef_hamiltonian_parentRingInteraction (mixedEndpointLeftTensor A₀ D₁) 2 N)
     (ManyBody.Interaction.posSemidef_hamiltonian_translationInvariant
       (posSemidef_mixedEndpointParentInteraction A₀ A₁ 0))
-    (κ := 1 / 3) (C := 1) (by norm_num) one_pos hδ hκ
+    (κ := 1 / 3) (C := 1) (by norm_num) one_pos hκ
     (by simpa only [Complex.ofReal_one, one_smul] using hLower) hGap
   intro μ hμ
   have hμ' := h μ hμ

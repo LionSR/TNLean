@@ -99,12 +99,10 @@ state tensor network with contracted vector $\Phi=\sigma|z\rangle$ satisfying
     \label{eq:polypeps_reference_column}
 \end{align}
 No Hermiticity or positivity of $\sigma$ is needed. When the operator network
-is already on the open $L\times L$ square grid, fixing the input preserves
-every bond dimension $D_e>0$.\footnote{Declarations:
-\leanid{TNLean.PEPS.Approximation.Pinned.exists_fixInput_contractPEPS_of_product_reference}
-and
-\leanid{TNLean.PEPS.Approximation.Pinned.exists_peps_of_product_reference} in
-\path{TNLean/PEPS/Approximation/Routing/SquareGridColumn.lean}.}
+is already on a finite simple graph, fixing the input preserves every bond
+dimension $D_e$.\footnote{Declaration:
+\leanid{TNLean.PEPS.Approximation.exists_fixInput_stateCoeff_of_traceNorm_sub_pure_le}
+in \path{TNLean/PEPS/Approximation/Routing/VectorColumn.lean}.}
 
 The paper's order of operations---extracting a column on the party network
 first and then routing it to the $L\times L$ grid---is also formalized. Given an

@@ -186,7 +186,7 @@ all unshifted gates and internal shifted gates, and the last supplied
 right half factor. Virtual endpoints remain free.
 Source: arXiv:1703.09188, StandardForm, lines 603--617 and 1689--1698. -/
 noncomputable def printedOpenGateContraction {d D k : ℕ}
-    {W : MPOTensor (d * d) D}
+    {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D)}
     {u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
     (S : TwoSiteStandardFormData W u v)
     (i j : Fin (k + 1) → Fin d × Fin d) : Matrix (Fin D) (Fin D) ℂ :=
@@ -198,16 +198,17 @@ noncomputable def printedOpenGateContraction {d D k : ℕ}
       S.X₁ ((i (Fin.last k)).2, γ) (h (Fin.last k)).2
 
 private theorem printedOpenGateContraction_succ {d D k : ℕ}
-    {W : MPOTensor (d * d) D}
+    {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D)}
     {u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
     (S : TwoSiteStandardFormData W u v)
     (i j : Fin (k + 1 + 1) → Fin d × Fin d) :
     printedOpenGateContraction S i j =
-      W (finProdFinEquiv (i 0), finProdFinEquiv (j 0)) *
+      W ((finTwoArrowEquiv (Fin d)).symm (i 0), (finTwoArrowEquiv (Fin d)).symm (j 0)) *
         printedOpenGateContraction S (i ∘ Fin.succ) (j ∘ Fin.succ) := by
   ext α γ
   symm
-  simp only [Matrix.mul_apply, S.W_apply, Equiv.symm_apply_apply,
+  simp only [Matrix.mul_apply, S.W_apply, finTwoArrowEquiv_symm_apply,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Prod.mk.eta,
     printedOpenGateContraction]
   conv_rhs =>
     rw [Matrix.sum_fin_cons]
@@ -232,50 +233,52 @@ letters is exactly the printed internal gate contraction. No periodic
 trace or canonical-presentation hypothesis is used.
 Source: arXiv:1703.09188, StandardForm, lines 603--617 and 1689--1698. -/
 theorem TwoSiteStandardFormData.evalWord_eq_printedOpenGateContraction {d D k : ℕ}
-    {W : MPOTensor (d * d) D}
+    {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D)}
     {u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
     (S : TwoSiteStandardFormData W u v)
     (i j : Fin (k + 1) → Fin d × Fin d) :
-    evalWord W (List.ofFn fun p ↦ finProdFinEquiv (i p))
-        (List.ofFn fun p ↦ finProdFinEquiv (j p)) = printedOpenGateContraction S i j := by
+    evalWord W (List.ofFn fun p ↦ (finTwoArrowEquiv (Fin d)).symm (i p))
+        (List.ofFn fun p ↦ (finTwoArrowEquiv (Fin d)).symm (j p)) =
+      printedOpenGateContraction S i j := by
   induction k with
   | zero =>
     ext α γ
     simp [printedOpenGateContraction, Matrix.sum_fin_cons, List.ofFn_succ,
-      evalWord_cons, evalWord_nil, Fintype.sum_prod_type, S.W_apply]
+      evalWord_cons, evalWord_nil, Fintype.sum_prod_type, S.W_apply,
+      finTwoArrowEquiv_symm_apply]
   | succ k ih =>
-    have hi : (List.ofFn fun p ↦ finProdFinEquiv (i p)) =
-        finProdFinEquiv (i 0) ::
-          List.ofFn (fun p : Fin (k + 1) ↦ finProdFinEquiv (i p.succ)) := List.ofFn_succ
-    have hj : (List.ofFn fun p ↦ finProdFinEquiv (j p)) =
-        finProdFinEquiv (j 0) ::
-          List.ofFn (fun p : Fin (k + 1) ↦ finProdFinEquiv (j p.succ)) := List.ofFn_succ
+    have hi : (List.ofFn fun p ↦ (finTwoArrowEquiv (Fin d)).symm (i p)) =
+        (finTwoArrowEquiv (Fin d)).symm (i 0) ::
+          List.ofFn (fun p : Fin (k + 1) ↦ (finTwoArrowEquiv (Fin d)).symm (i p.succ)) :=
+      List.ofFn_succ
+    have hj : (List.ofFn fun p ↦ (finTwoArrowEquiv (Fin d)).symm (j p)) =
+        (finTwoArrowEquiv (Fin d)).symm (j 0) ::
+          List.ofFn (fun p : Fin (k + 1) ↦ (finTwoArrowEquiv (Fin d)).symm (j p.succ)) :=
+      List.ofFn_succ
     rw [hi, hj, evalWord_cons]
-    exact (congrArg (W (finProdFinEquiv (i 0), finProdFinEquiv (j 0)) * ·)
+    exact (congrArg
+      (W ((finTwoArrowEquiv (Fin d)).symm (i 0), (finTwoArrowEquiv (Fin d)).symm (j 0)) * ·)
       (ih (i ∘ Fin.succ) (j ∘ Fin.succ))).trans (printedOpenGateContraction_succ S i j).symm
 
 /-- Actual arbitrary positive physical blocking is the open printed gate
-network with its original virtual endpoints. The physical blocked indices
-are decoded in their existing order.
+network with its original virtual endpoints.
 Source: arXiv:1703.09188, lines 1689--1698. -/
-theorem TwoSiteStandardFormData.blockTensor_eq_printedOpenGateContraction {d D k : ℕ}
-    {W : MPOTensor (d * d) D}
+theorem TwoSiteStandardFormData.blockOp_eq_printedOpenGateContraction {d D k : ℕ}
+    {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D)}
     {u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
     (S : TwoSiteStandardFormData W u v)
-    (I J : Fin (Kraus.blockPhysDim (d * d) (k + 1))) :
-    blockTensor W (k + 1) (I, J) = printedOpenGateContraction S
-      (fun p ↦ finProdFinEquiv.symm (Kraus.decodeBlock (d * d) (k + 1) I p))
-      (fun p ↦ finProdFinEquiv.symm (Kraus.decodeBlock (d * d) (k + 1) J p)) := by
-  rw [blockTensor_apply]
-  change evalWord W (List.ofFn (Kraus.decodeBlock (d * d) (k + 1) I))
-    (List.ofFn (Kraus.decodeBlock (d * d) (k + 1) J)) = _
-  simpa only [Equiv.apply_symm_apply] using S.evalWord_eq_printedOpenGateContraction
-    (fun p ↦ finProdFinEquiv.symm (Kraus.decodeBlock (d * d) (k + 1) I p))
-    (fun p ↦ finProdFinEquiv.symm (Kraus.decodeBlock (d * d) (k + 1) J p))
+    (I J : Fin (k + 1) → Fin 2 → Fin d) :
+    W.blockOp (k + 1) (I, J) = printedOpenGateContraction S
+      (fun p ↦ finTwoArrowEquiv (Fin d) (I p))
+      (fun p ↦ finTwoArrowEquiv (Fin d) (J p)) := by
+  rw [blockOp_apply_eq_evalWord]
+  simpa only [Equiv.symm_apply_apply] using S.evalWord_eq_printedOpenGateContraction
+    (fun p ↦ finTwoArrowEquiv (Fin d) (I p))
+    (fun p ↦ finTwoArrowEquiv (Fin d) (J p))
 
 private noncomputable abbrev spinPairEquiv (d k : ℕ) :
     (Fin k → Fin d × Fin d) ≃ (Fin (2 * k) → Fin d) :=
-  (twoSiteChainConfigEquiv d k).trans
+  (twoSiteChainConfigEquiv (Fin d) k).trans
     (Equiv.arrowCongr (finCongr (Nat.mul_comm k 2)) (Equiv.refl (Fin d)))
 
 private theorem spinPairEquiv_apply {d k : ℕ} (z : Fin k → Fin d × Fin d)
@@ -290,8 +293,7 @@ private theorem spinPairEquiv_apply {d k : ℕ} (z : Fin k → Fin d × Fin d)
     apply Fin.ext
     change 2 * a.val + b.val = b.val + 2 * a.val
     omega
-  simp [spinPairEquiv, twoSiteChainConfigEquiv, twoSitePairConfigEquiv,
-    Kraus.blockedConfigEquiv, twoSiteBlockEquiv, Equiv.arrowCongr,
+  simp [spinPairEquiv, twoSiteChainConfigEquiv, twoSitePairConfigEquiv, Equiv.arrowCongr,
     Kraus.blockConfigEquiv_apply, Function.comp_apply, hr]
 
 private theorem spinPairEquiv_even {d k : ℕ} (z : Fin k → Fin d × Fin d) (a : Fin k) :
@@ -368,7 +370,7 @@ private def boundaryPairConfig {d k : ℕ} (i : Fin (k + 1) → Fin d × Fin d)
   fun p ↦ (if p = 0 then a else (i p).1, if p = Fin.last k then b else (i p).2)
 
 private theorem boundary_input_contraction {d D k : ℕ}
-    {W : MPOTensor (d * d) D}
+    {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D)}
     {u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
     (S : TwoSiteStandardFormData W u v) (i j : Fin (k + 1) → Fin d × Fin d)
     (α γ : Fin D) :
@@ -444,14 +446,14 @@ keeps every original spin and changes only its two exterior output values
 inside this boundary contraction.
 Source: arXiv:1703.09188, StandardForm, lines 603--617 and 1689--1698. -/
 theorem TwoSiteStandardFormData.evalWord_eq_printedInputCircuit {d D k : ℕ}
-    {W : MPOTensor (d * d) D}
+    {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D)}
     {u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
     (S : TwoSiteStandardFormData W u v) (i j : Fin (k + 1) → Fin d × Fin d)
     (α γ : Fin D) :
-    let e := (twoSiteChainConfigEquiv d (k + 1)).trans
+    let e := (twoSiteChainConfigEquiv (Fin d) (k + 1)).trans
       (Equiv.arrowCongr (finCongr (Nat.mul_comm (k + 1) 2)) (Equiv.refl (Fin d)))
-    evalWord W (List.ofFn fun p ↦ finProdFinEquiv (i p))
-        (List.ofFn fun p ↦ finProdFinEquiv (j p)) α γ =
+    evalWord W (List.ofFn fun p ↦ (finTwoArrowEquiv (Fin d)).symm (i p))
+        (List.ofFn fun p ↦ (finTwoArrowEquiv (Fin d)).symm (j p)) α γ =
       ∑ a : Fin d, ∑ b : Fin d, S.X₂ (α, e i ⟨0, by omega⟩) a *
         printedInputCircuit (k + 1) (by omega) u v
           (fun p ↦ if p.val = 0 then a else if p.val = 2 * k + 1 then b else e i p)

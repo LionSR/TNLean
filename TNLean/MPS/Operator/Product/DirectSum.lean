@@ -33,19 +33,19 @@ open scoped Matrix
 
 namespace MPOTensor
 
-variable {d D₁ D₂ : ℕ}
+variable {α : Type*} {D₁ D₂ : ℕ}
 
 /-- The direct sum of two matrix product operator tensors: every letter is the block-diagonal
 sum of the two letters, the bond space `Fin (D₁ + D₂)` being identified with `Fin D₁ ⊕ Fin D₂`
 by `finSumFinEquiv`. -/
-noncomputable def directSum (M : MPOTensor d D₁) (N : MPOTensor d D₂) :
-    MPOTensor d (D₁ + D₂) :=
+noncomputable def directSum (M : MPTensor (α × α) (Fin D₁)) (N : MPTensor (α × α) (Fin D₂)) :
+    MPTensor (α × α) (Fin (D₁ + D₂)) :=
   fun ij => (Matrix.fromBlocks (M ij) 0 0 (N ij)).submatrix finSumFinEquiv.symm
     finSumFinEquiv.symm
 
 /-- Word evaluation of a direct sum is the block-diagonal sum of the word evaluations. -/
-theorem evalWord_directSum (M : MPOTensor d D₁) (N : MPOTensor d D₂) :
-    ∀ is js : List (Fin d), evalWord (directSum M N) is js =
+theorem evalWord_directSum (M : MPTensor (α × α) (Fin D₁)) (N : MPTensor (α × α) (Fin D₂)) :
+    ∀ is js : List α, evalWord (directSum M N) is js =
       (Matrix.fromBlocks (evalWord M is js) 0 0 (evalWord N is js)).submatrix
         finSumFinEquiv.symm finSumFinEquiv.symm
   | [], [] => by
@@ -61,7 +61,7 @@ theorem evalWord_directSum (M : MPOTensor d D₁) (N : MPOTensor d D₂) :
 
 /-- **Additivity of the operator family**: the operator of the direct sum is the sum of the two
 operators, at every system size. -/
-theorem mpo_directSum (M : MPOTensor d D₁) (N : MPOTensor d D₂) (L : ℕ) :
+theorem mpo_directSum (M : MPTensor (α × α) (Fin D₁)) (N : MPTensor (α × α) (Fin D₂)) (L : ℕ) :
     mpo (directSum M N) L = mpo M L + mpo N L := by
   ext σ τ
   simp only [mpo_apply, mpoMatrixEntry, Matrix.add_apply, evalWord_directSum,

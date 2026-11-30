@@ -76,7 +76,7 @@ theorem mpo_doubledTensor (A : MPSTensor d D) (N : ℕ) :
 
 /-- The normalized MPDO of the doubled tensor is the normalized pure state. -/
 theorem normalizedMPO_doubledTensor (A : MPSTensor d D) (N : ℕ) :
-    (doubledTensor A).normalizedMPO N = MPSTensor.normalizedPureState A N := by
+    MPOTensor.normalizedMPO (doubledTensor A) N = MPSTensor.normalizedPureState A N := by
   rw [MPOTensor.normalizedMPO, mpo_doubledTensor, MPSTensor.normalizedPureState]
 
 /-- The doubled tensor generates positive semidefinite operators. -/

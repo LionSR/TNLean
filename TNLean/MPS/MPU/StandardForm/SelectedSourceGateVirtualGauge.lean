@@ -31,16 +31,16 @@ open Matrix
 
 namespace MPOTensor
 
-private def rawU {d D a b : ℕ}
-    (Y₁ : Matrix (Fin a) (Fin D × Fin d) ℂ)
-    (Y₂ : Matrix (Fin b) (Fin d × Fin D) ℂ) :
-    Matrix (Fin b × Fin a) (Fin d × Fin d) ℂ :=
+private def rawU {α : Type*} [Fintype α] [DecidableEq α] {D a b : ℕ}
+    (Y₁ : Matrix (Fin a) (Fin D × α) ℂ)
+    (Y₂ : Matrix (Fin b) (α × Fin D) ℂ) :
+    Matrix (Fin b × Fin a) (α × α) ℂ :=
   fun (l, r) (p, q) ↦ ∑ β : Fin D, Y₂ l (p, β) * Y₁ r (β, q)
 
 private theorem source_u_left_rank_gauge
-    {d D a b : ℕ}
-    (Y₁ : Matrix (Fin a) (Fin D × Fin d) ℂ)
-    (Y₂ : Matrix (Fin b) (Fin d × Fin D) ℂ)
+    {α : Type*} [Fintype α] [DecidableEq α] {D a b : ℕ}
+    (Y₁ : Matrix (Fin a) (Fin D × α) ℂ)
+    (Y₂ : Matrix (Fin b) (α × Fin D) ℂ)
     (x : Matrix (Fin b) (Fin b) ℂ)
     (y : Matrix (Fin a) (Fin a) ℂ) :
     rawU (y * Y₁) (x * Y₂) = (x ⊗ₖ y) * rawU Y₁ Y₂ := by
@@ -52,16 +52,16 @@ private theorem source_u_left_rank_gauge
   conv_lhs => arg 2; ext r'; rw [Finset.sum_comm]
   conv_lhs => rw [Finset.sum_comm]
 
-private def rawV {d D a b : ℕ}
-    (X₁ : Matrix (Fin d × Fin D) (Fin a) ℂ)
-    (X₂ : Matrix (Fin D × Fin d) (Fin b) ℂ) :
-    Matrix (Fin d × Fin d) (Fin a × Fin b) ℂ :=
-  fun (p, q) (r, l) ↦ ∑ α : Fin D, X₁ (p, α) r * X₂ (α, q) l
+private def rawV {α : Type*} [Fintype α] [DecidableEq α] {D a b : ℕ}
+    (X₁ : Matrix (α × Fin D) (Fin a) ℂ)
+    (X₂ : Matrix (Fin D × α) (Fin b) ℂ) :
+    Matrix (α × α) (Fin a × Fin b) ℂ :=
+  fun (p, q) (r, l) ↦ ∑ a₀ : Fin D, X₁ (p, a₀) r * X₂ (a₀, q) l
 
 private theorem source_v_right_rank_gauge
-    {d D a b : ℕ}
-    (X₁ : Matrix (Fin d × Fin D) (Fin a) ℂ)
-    (X₂ : Matrix (Fin D × Fin d) (Fin b) ℂ)
+    {α : Type*} [Fintype α] [DecidableEq α] {D a b : ℕ}
+    (X₁ : Matrix (α × Fin D) (Fin a) ℂ)
+    (X₂ : Matrix (Fin D × α) (Fin b) ℂ)
     (w₁ : Matrix (Fin a) (Fin a) ℂ)
     (w₂ : Matrix (Fin b) (Fin b) ℂ) :
     rawV (X₁ * w₁) (X₂ * w₂) = rawV X₁ X₂ * (w₁ ⊗ₖ w₂) := by
@@ -74,32 +74,35 @@ private theorem source_v_right_rank_gauge
   conv_lhs => rw [Finset.sum_comm]
 
 private theorem rawU_reindex
-    {d D a b c e : ℕ} (er : Fin a ≃ Fin c) (el : Fin b ≃ Fin e)
-    (Y₁ : Matrix (Fin a) (Fin D × Fin d) ℂ)
-    (Y₂ : Matrix (Fin b) (Fin d × Fin D) ℂ) :
+    {α : Type*} [Fintype α] [DecidableEq α] {D a b c e : ℕ}
+    (er : Fin a ≃ Fin c) (el : Fin b ≃ Fin e)
+    (Y₁ : Matrix (Fin a) (Fin D × α) ℂ)
+    (Y₂ : Matrix (Fin b) (α × Fin D) ℂ) :
     rawU (Matrix.reindex er (Equiv.refl _) Y₁)
       (Matrix.reindex el (Equiv.refl _) Y₂) =
       Matrix.reindex (Equiv.prodCongr el er) (Equiv.refl _) (rawU Y₁ Y₂) := by
   rfl
 
 private theorem rawV_reindex
-    {d D a b c e : ℕ} (er : Fin a ≃ Fin c) (el : Fin b ≃ Fin e)
-    (X₁ : Matrix (Fin d × Fin D) (Fin a) ℂ)
-    (X₂ : Matrix (Fin D × Fin d) (Fin b) ℂ) :
+    {α : Type*} [Fintype α] [DecidableEq α] {D a b c e : ℕ}
+    (er : Fin a ≃ Fin c) (el : Fin b ≃ Fin e)
+    (X₁ : Matrix (α × Fin D) (Fin a) ℂ)
+    (X₂ : Matrix (Fin D × α) (Fin b) ℂ) :
     rawV (Matrix.reindex (Equiv.refl _) er X₁)
       (Matrix.reindex (Equiv.refl _) el X₂) =
       Matrix.reindex (Equiv.refl _) (Equiv.prodCongr er el) (rawV X₁ X₂) := by
   rfl
 
 private theorem rawV_virtual_cancel
-    {d D a b : ℕ} (z : Matrix.unitaryGroup (Fin D) ℂ)
-    (X₁ : Matrix (Fin d × Fin D) (Fin a) ℂ)
-    (X₂ : Matrix (Fin D × Fin d) (Fin b) ℂ) :
+    {α : Type*} [Fintype α] [DecidableEq α] {D a b : ℕ}
+    (z : Matrix.unitaryGroup (Fin D) ℂ)
+    (X₁ : Matrix (α × Fin D) (Fin a) ℂ)
+    (X₂ : Matrix (Fin D × α) (Fin b) ℂ) :
     rawV
-      (((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ
+      (((1 : Matrix α α ℂ) ⊗ₖ
         (star (z : Matrix (Fin D) (Fin D) ℂ)).transpose) * X₁)
       (((z : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ
-        (1 : Matrix (Fin d) (Fin d) ℂ)) * X₂) = rawV X₁ X₂ := by
+        (1 : Matrix α α ℂ)) * X₂) = rawV X₁ X₂ := by
   ext ⟨p, q⟩ ⟨r, l⟩
   let A : Matrix (Fin a) (Fin D) ℂ := fun r β => X₁ (p, β) r
   let B : Matrix (Fin D) (Fin b) ℂ := fun β l => X₂ (β, q) l
@@ -111,16 +114,17 @@ private theorem rawV_virtual_cancel
           simp only [Matrix.conjTranspose_apply, A, B]
           simp [star_apply, RCLike.star_def, ite_mul, mul_ite, mul_comm]
     _ = (A * B) r l := by rw [Matrix.mul_unitary_adjoint_mul_cancel]
-    _ = _ := by change (∑ α, X₁ (p, α) r * X₂ (α, q) l) = _; rfl
+    _ = _ := by change (∑ a₀, X₁ (p, a₀) r * X₂ (a₀, q) l) = _; rfl
 
 private theorem rawU_virtual_cancel
-    {d D a b : ℕ} (z : Matrix.unitaryGroup (Fin D) ℂ)
-    (Y₁ : Matrix (Fin a) (Fin D × Fin d) ℂ)
-    (Y₂ : Matrix (Fin b) (Fin d × Fin D) ℂ) :
+    {α : Type*} [Fintype α] [DecidableEq α] {D a b : ℕ}
+    (z : Matrix.unitaryGroup (Fin D) ℂ)
+    (Y₁ : Matrix (Fin a) (Fin D × α) ℂ)
+    (Y₂ : Matrix (Fin b) (α × Fin D) ℂ) :
     rawU
       (Y₁ * ((z : Matrix (Fin D) (Fin D) ℂ).transpose ⊗ₖ
-        (1 : Matrix (Fin d) (Fin d) ℂ)))
-      (Y₂ * ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ
+        (1 : Matrix α α ℂ)))
+      (Y₂ * ((1 : Matrix α α ℂ) ⊗ₖ
         star (z : Matrix (Fin D) (Fin D) ℂ))) = rawU Y₁ Y₂ := by
   ext ⟨l, r⟩ ⟨p, q⟩
   let A : Matrix (Fin b) (Fin D) ℂ := fun l β => Y₂ l (p, β)
@@ -136,22 +140,22 @@ private theorem rawU_virtual_cancel
     _ = _ := by change (∑ β, Y₂ l (p, β) * Y₁ r (β, q)) = _; rfl
 
 private theorem rawU_selected_factor_gauge
-    {d D a b c e : ℕ}
+    {α : Type*} [Fintype α] [DecidableEq α] {D a b c e : ℕ}
     (z : Matrix.unitaryGroup (Fin D) ℂ)
     (er : Fin a ≃ Fin c) (el : Fin b ≃ Fin e)
-    (Y₁ : Matrix (Fin a) (Fin D × Fin d) ℂ)
-    (Y₂ : Matrix (Fin b) (Fin d × Fin D) ℂ)
-    (TY₁ : Matrix (Fin c) (Fin D × Fin d) ℂ)
-    (TY₂ : Matrix (Fin e) (Fin d × Fin D) ℂ)
+    (Y₁ : Matrix (Fin a) (Fin D × α) ℂ)
+    (Y₂ : Matrix (Fin b) (α × Fin D) ℂ)
+    (TY₁ : Matrix (Fin c) (Fin D × α) ℂ)
+    (TY₂ : Matrix (Fin e) (α × Fin D) ℂ)
     (W₁ : Matrix (Fin c) (Fin c) ℂ)
     (W₂ : Matrix (Fin e) (Fin e) ℂ)
     (hY₁ : TY₁ = star W₁ *
       Matrix.reindex er (Equiv.refl _)
         (Y₁ * ((z : Matrix (Fin D) (Fin D) ℂ).transpose ⊗ₖ
-          (1 : Matrix (Fin d) (Fin d) ℂ))))
+          (1 : Matrix α α ℂ))))
     (hY₂ : TY₂ = star W₂ *
       Matrix.reindex el (Equiv.refl _)
-        (Y₂ * ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ
+        (Y₂ * ((1 : Matrix α α ℂ) ⊗ₖ
           star (z : Matrix (Fin D) (Fin D) ℂ)))) :
     rawU TY₁ TY₂ = (star W₂ ⊗ₖ star W₁) *
       Matrix.reindex (Equiv.prodCongr el er) (Equiv.refl _) (rawU Y₁ Y₂) := by
@@ -159,23 +163,23 @@ private theorem rawU_selected_factor_gauge
   rw [rawU_reindex, rawU_virtual_cancel]
 
 private theorem rawV_selected_factor_gauge
-    {d D a b c e : ℕ}
+    {α : Type*} [Fintype α] [DecidableEq α] {D a b c e : ℕ}
     (z : Matrix.unitaryGroup (Fin D) ℂ)
     (er : Fin a ≃ Fin c) (el : Fin b ≃ Fin e)
-    (X₁ : Matrix (Fin d × Fin D) (Fin a) ℂ)
-    (X₂ : Matrix (Fin D × Fin d) (Fin b) ℂ)
-    (TX₁ : Matrix (Fin d × Fin D) (Fin c) ℂ)
-    (TX₂ : Matrix (Fin D × Fin d) (Fin e) ℂ)
+    (X₁ : Matrix (α × Fin D) (Fin a) ℂ)
+    (X₂ : Matrix (Fin D × α) (Fin b) ℂ)
+    (TX₁ : Matrix (α × Fin D) (Fin c) ℂ)
+    (TX₂ : Matrix (Fin D × α) (Fin e) ℂ)
     (W₁ : Matrix (Fin c) (Fin c) ℂ)
     (W₂ : Matrix (Fin e) (Fin e) ℂ)
     (hX₁ : TX₁ =
       Matrix.reindex (Equiv.refl _) er
-        (((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ
+        (((1 : Matrix α α ℂ) ⊗ₖ
           (star (z : Matrix (Fin D) (Fin D) ℂ)).transpose) * X₁) * W₁)
     (hX₂ : TX₂ =
       Matrix.reindex (Equiv.refl _) el
         (((z : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ
-          (1 : Matrix (Fin d) (Fin d) ℂ)) * X₂) * W₂) :
+          (1 : Matrix α α ℂ)) * X₂) * W₂) :
     rawV TX₁ TX₂ =
       Matrix.reindex (Equiv.refl _) (Equiv.prodCongr er el) (rawV X₁ X₂) *
         (W₁ ⊗ₖ W₂) := by
@@ -183,34 +187,34 @@ private theorem rawV_selected_factor_gauge
   rw [rawV_reindex, rawV_virtual_cancel]
 
 private theorem raw_selected_factor_gate_relations
-    {d D a b c e : ℕ}
+    {α : Type*} [Fintype α] [DecidableEq α] {D a b c e : ℕ}
     (z : Matrix.unitaryGroup (Fin D) ℂ)
     (er : Fin a ≃ Fin c) (el : Fin b ≃ Fin e)
-    (X₁ : Matrix (Fin d × Fin D) (Fin a) ℂ)
-    (Y₁ : Matrix (Fin a) (Fin D × Fin d) ℂ)
-    (X₂ : Matrix (Fin D × Fin d) (Fin b) ℂ)
-    (Y₂ : Matrix (Fin b) (Fin d × Fin D) ℂ)
-    (TX₁ : Matrix (Fin d × Fin D) (Fin c) ℂ)
-    (TY₁ : Matrix (Fin c) (Fin D × Fin d) ℂ)
-    (TX₂ : Matrix (Fin D × Fin d) (Fin e) ℂ)
-    (TY₂ : Matrix (Fin e) (Fin d × Fin D) ℂ)
+    (X₁ : Matrix (α × Fin D) (Fin a) ℂ)
+    (Y₁ : Matrix (Fin a) (Fin D × α) ℂ)
+    (X₂ : Matrix (Fin D × α) (Fin b) ℂ)
+    (Y₂ : Matrix (Fin b) (α × Fin D) ℂ)
+    (TX₁ : Matrix (α × Fin D) (Fin c) ℂ)
+    (TY₁ : Matrix (Fin c) (Fin D × α) ℂ)
+    (TX₂ : Matrix (Fin D × α) (Fin e) ℂ)
+    (TY₂ : Matrix (Fin e) (α × Fin D) ℂ)
     (W₁ : Matrix.unitaryGroup (Fin c) ℂ)
     (W₂ : Matrix.unitaryGroup (Fin e) ℂ)
     (hX₁ : TX₁ = Matrix.reindex (Equiv.refl _) er
-      (((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ
+      (((1 : Matrix α α ℂ) ⊗ₖ
         (star (z : Matrix (Fin D) (Fin D) ℂ)).transpose) * X₁) *
           (W₁ : Matrix (Fin c) (Fin c) ℂ))
     (hY₁ : TY₁ = star (W₁ : Matrix (Fin c) (Fin c) ℂ) *
       Matrix.reindex er (Equiv.refl _)
         (Y₁ * ((z : Matrix (Fin D) (Fin D) ℂ).transpose ⊗ₖ
-          (1 : Matrix (Fin d) (Fin d) ℂ))))
+          (1 : Matrix α α ℂ))))
     (hX₂ : TX₂ = Matrix.reindex (Equiv.refl _) el
       (((z : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ
-        (1 : Matrix (Fin d) (Fin d) ℂ)) * X₂) *
+        (1 : Matrix α α ℂ)) * X₂) *
           (W₂ : Matrix (Fin e) (Fin e) ℂ))
     (hY₂ : TY₂ = star (W₂ : Matrix (Fin e) (Fin e) ℂ) *
       Matrix.reindex el (Equiv.refl _)
-        (Y₂ * ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ
+        (Y₂ * ((1 : Matrix α α ℂ) ⊗ₖ
           star (z : Matrix (Fin D) (Fin D) ℂ)))) :
     ∃ (x : Matrix.unitaryGroup (Fin e) ℂ)
       (y : Matrix.unitaryGroup (Fin c) ℂ),
@@ -235,7 +239,8 @@ The input and output factors need not be the library's selected decompositions.
 Source: arXiv:1703.09188, `FundamentalMPU`, equation `SFuu`, lines 624–648, with the factors of
 lines 479–502. -/
 theorem SourceFactors.sourceU_eq_of_factor_gauges
-    {d D : ℕ} {U V : MPOTensor d D}
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U V : MPTensor (α × α) (Fin D)}
     {ρU ρV : Matrix (Fin D) (Fin D) ℂ}
     (S : SourceFactors U ρU) (T : SourceFactors V ρV)
     (z : Matrix.unitaryGroup (Fin D) ℂ)
@@ -244,10 +249,10 @@ theorem SourceFactors.sourceU_eq_of_factor_gauges
     (hY₁ : T.Y₁ = star W₁ *
       Matrix.reindex er (Equiv.refl _)
         (S.Y₁ * ((z : Matrix (Fin D) (Fin D) ℂ).transpose ⊗ₖ
-          (1 : Matrix (Fin d) (Fin d) ℂ))))
+          (1 : Matrix α α ℂ))))
     (hY₂ : T.Y₂ = star W₂ *
       Matrix.reindex el (Equiv.refl _)
-        (S.Y₂ * ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ
+        (S.Y₂ * ((1 : Matrix α α ℂ) ⊗ₖ
           star (z : Matrix (Fin D) (Fin D) ℂ)))) :
     SourceFactors.sourceU V T = (star W₂ ⊗ₖ star W₁) *
       Matrix.reindex (Equiv.prodCongr el er) (Equiv.refl _) (SourceFactors.sourceU U S) :=
@@ -258,7 +263,8 @@ relations. The input and output factors need not be the library's selected
 decompositions. Source: arXiv:1703.09188, `FundamentalMPU`, equations
 `SFuu` and `SFvv`, lines 624–648. -/
 theorem supplied_source_factor_gate_relations
-    {d D : ℕ} {U V : MPOTensor d D}
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U V : MPTensor (α × α) (Fin D)}
     {ρU ρV : Matrix (Fin D) (Fin D) ℂ}
     (S : SourceFactors U ρU) (T : SourceFactors V ρV)
     (z : Matrix.unitaryGroup (Fin D) ℂ)
@@ -266,20 +272,20 @@ theorem supplied_source_factor_gate_relations
     (W₁ : Matrix.unitaryGroup (Fin r[V]) ℂ)
     (W₂ : Matrix.unitaryGroup (Fin ℓ[V]) ℂ)
     (hX₁ : T.X₁ = Matrix.reindex (Equiv.refl _) er
-      (((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ
+      (((1 : Matrix α α ℂ) ⊗ₖ
         (star (z : Matrix (Fin D) (Fin D) ℂ)).transpose) * S.X₁) *
           (W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ))
     (hY₁ : T.Y₁ = star (W₁ : Matrix (Fin r[V]) (Fin r[V]) ℂ) *
       Matrix.reindex er (Equiv.refl _)
         (S.Y₁ * ((z : Matrix (Fin D) (Fin D) ℂ).transpose ⊗ₖ
-          (1 : Matrix (Fin d) (Fin d) ℂ))))
+          (1 : Matrix α α ℂ))))
     (hX₂ : T.X₂ = Matrix.reindex (Equiv.refl _) el
       (((z : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ
-        (1 : Matrix (Fin d) (Fin d) ℂ)) * S.X₂) *
+        (1 : Matrix α α ℂ)) * S.X₂) *
           (W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ))
     (hY₂ : T.Y₂ = star (W₂ : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ) *
       Matrix.reindex el (Equiv.refl _)
-        (S.Y₂ * ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ
+        (S.Y₂ * ((1 : Matrix α α ℂ) ⊗ₖ
           star (z : Matrix (Fin D) (Fin D) ℂ)))) :
     ∃ (x : Matrix.unitaryGroup (Fin ℓ[V]) ℂ)
       (y : Matrix.unitaryGroup (Fin r[V]) ℂ),
@@ -313,7 +319,8 @@ open half-factor relations involving $z$; the second displayed equation here
 follows by contracting those relations. It asserts neither the converse nor
 equality of the original odd-length periodic families. -/
 theorem IsMPUCanonicalFormII.exists_selected_source_gate_unitary_gauges
-    {d D : ℕ} {U : MPOTensor d D}
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U : MPTensor (α × α) (Fin D)}
     (hU : IsMPUCanonicalFormII U) (hSimpleU : IsMPUSimple U)
     (z : Matrix.unitaryGroup (Fin D) ℂ)
     (hV : IsMPUCanonicalFormII

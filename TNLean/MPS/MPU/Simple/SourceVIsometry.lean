@@ -27,8 +27,9 @@ open Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ} (U : MPOTensor d D)
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (U : MPTensor (α × α) (Fin D))
 
+omit [DecidableEq α] in
 /-- Gram contraction of any right factor of the second source cut.  If
 $\mathcal M_2=X_2Y_2$ with $X_2^\dagger X_2=I$, then the Gram entries of $Y_2$
 are the physical/virtual Gram contraction of $\mathcal M_2$, rotated by
@@ -38,12 +39,12 @@ factor.
 Source: arXiv:1703.09188, equations `Y1Y1X1X1` and `uUnitary`
 (lines 479--557). -/
 theorem gram_eq_rotated_sourceCutM₂_gram_of_eq_mul
-    {X₂ : Matrix (Fin D × Fin d) (Fin ℓ[U]) ℂ}
-    {Y₂ : Matrix (Fin ℓ[U]) (Fin d × Fin D) ℂ}
+    {X₂ : Matrix (Fin D × α) (Fin ℓ[U]) ℂ}
+    {Y₂ : Matrix (Fin ℓ[U]) (α × Fin D) ℂ}
     (hX₂ : X₂.IsIsometry) (hcut : sourceCutM₂ U = X₂ * Y₂)
-    (p q : Fin d) (a b : Fin D) :
+    (p q : α) (a b : Fin D) :
     (∑ l : Fin ℓ[U], star (Y₂ l (p, a)) * Y₂ l (q, b)) =
-      ∑ β : Fin D, ∑ j : Fin d,
+      ∑ β : Fin D, ∑ j : α,
         star (U (j, p) β a) * U (j, q) β b := by
   have hgram : Y₂ᴴ * Y₂ = (sourceCutM₂ U)ᴴ * sourceCutM₂ U := by
     calc
@@ -67,7 +68,7 @@ Source: CPSV17 equations `uu` and `uUnitary` (lines 532--557). -/
 noncomputable def sourceYTensor {ρ : Matrix (Fin D) (Fin D) ℂ}
     (S : SourceFactors U ρ) :
     Matrix (Fin r[U] × Fin ℓ[U])
-      ((Fin D × Fin d) × (Fin d × Fin D)) ℂ :=
+      ((Fin D × α) × (α × Fin D)) ℂ :=
   S.Y₁ ⊗ₖ S.Y₂
 
 /-- Entry formula for the supplied \(Y_1\otimes Y_2\).
@@ -75,7 +76,7 @@ noncomputable def sourceYTensor {ρ : Matrix (Fin D) (Fin D) ℂ}
 Source: CPSV17 equations `uu` and `uUnitary` (lines 532--557). -/
 @[simp] theorem sourceYTensor_apply {ρ : Matrix (Fin D) (Fin D) ℂ}
     (S : SourceFactors U ρ) (r : Fin r[U]) (l : Fin ℓ[U])
-    (x₁ : Fin D × Fin d) (x₂ : Fin d × Fin D) :
+    (x₁ : Fin D × α) (x₂ : α × Fin D) :
     sourceYTensor U S (r, l) (x₁, x₂) = S.Y₁ r x₁ * S.Y₂ l x₂ := rfl
 
 /-- The weighted first source-cut Gram contraction for supplied source factors.
@@ -88,18 +89,18 @@ Source: CPSV17 equations `Y1Y1X1X1`, `X1X2b`, and `uUnitary`
 (lines 479--557). -/
 theorem Y₁_gram_eq_weighted_sourceCutM₁_gram
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
-    (p q : Fin d) (a b : Fin D) :
+    (p q : α) (a b : Fin D) :
     (∑ r : Fin r[U], star (S.Y₁ r (a, p)) * S.Y₁ r (b, q)) =
-      ∑ β : Fin D, ∑ β' : Fin D, ∑ i : Fin d,
+      ∑ β : Fin D, ∑ β' : Fin D, ∑ i : α,
         star (U (i, p) a β) * ρ β β' * U (i, q) b β' := by
   have hgram : S.Y₁ᴴ * S.Y₁ =
-      (sourceCutM₁ U)ᴴ * sourceWeight (d := d) ρ * sourceCutM₁ U := by
+      (sourceCutM₁ U)ᴴ * sourceWeight (α := α) ρ * sourceCutM₁ U := by
     calc
       S.Y₁ᴴ * S.Y₁ =
-          S.Y₁ᴴ * (S.X₁ᴴ * sourceWeight (d := d) ρ * S.X₁) * S.Y₁ := by
+          S.Y₁ᴴ * (S.X₁ᴴ * sourceWeight (α := α) ρ * S.X₁) * S.Y₁ := by
         rw [S.X₁_weighted_isometry]
         simp
-      _ = (S.X₁ * S.Y₁)ᴴ * sourceWeight (d := d) ρ *
+      _ = (S.X₁ * S.Y₁)ᴴ * sourceWeight (α := α) ρ *
           (S.X₁ * S.Y₁) := by
         simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
       _ = _ := by rw [← S.sourceCutM₁_eq]
@@ -115,9 +116,9 @@ theorem Y₁_gram_eq_weighted_sourceCutM₁_gram
     rw [Finset.sum_mul]
   calc
     (∑ r : Fin r[U], star (S.Y₁ r (a, p)) * S.Y₁ r (b, q)) =
-        ∑ i : Fin d, ∑ β' : Fin D, ∑ β : Fin D,
+        ∑ i : α, ∑ β' : Fin D, ∑ β : Fin D,
           star (U (i, p) a β) * ρ β β' * U (i, q) b β' := hentry
-    _ = ∑ β : Fin D, ∑ β' : Fin D, ∑ i : Fin d,
+    _ = ∑ β : Fin D, ∑ β' : Fin D, ∑ i : α,
           star (U (i, p) a β) * ρ β β' * U (i, q) b β' := by
       rw [Fintype.sum_reverse_three]
 
@@ -128,12 +129,12 @@ second cut uses only the column-isometry normalization of \(X_2\).
 Source: CPSV17 equations `X1X2b` and `uUnitary` (lines 487--557). -/
 theorem sourceYTensor_gram_eq_four_u_weighted
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
-    (p q : Fin d × Fin d) (a b : Fin D × Fin D) :
+    (p q : α × α) (a b : Fin D × Fin D) :
     (∑ t : Fin r[U] × Fin ℓ[U],
       star (sourceYTensor U S t ((a.1, p.1), (p.2, a.2))) *
         sourceYTensor U S t ((b.1, q.1), (q.2, b.2))) =
       ∑ β : Fin D, ∑ β' : Fin D, ∑ γ : Fin D,
-      ∑ j₁ : Fin d, ∑ j₂ : Fin d,
+      ∑ j₁ : α, ∑ j₂ : α,
         star (U (j₁, p.1) a.1 β) * ρ β β' * U (j₁, q.1) b.1 β' *
           (star (U (j₂, p.2) γ a.2) * U (j₂, q.2) γ b.2) := by
   rw [Fintype.sum_prod_type]
@@ -146,9 +147,9 @@ theorem sourceYTensor_gram_eq_four_u_weighted
       simp_rw [Finset.sum_mul_sum]
       refine Finset.sum_congr₂ fun r _ l _ ↦ ?_
       ring
-    _ = (∑ β : Fin D, ∑ β' : Fin D, ∑ j₁ : Fin d,
+    _ = (∑ β : Fin D, ∑ β' : Fin D, ∑ j₁ : α,
           star (U (j₁, p.1) a.1 β) * ρ β β' * U (j₁, q.1) b.1 β') *
-        (∑ γ : Fin D, ∑ j₂ : Fin d,
+        (∑ γ : Fin D, ∑ j₂ : α,
           star (U (j₂, p.2) γ a.2) * U (j₂, q.2) γ b.2) := by
       rw [Y₁_gram_eq_weighted_sourceCutM₁_gram,
         gram_eq_rotated_sourceCutM₂_gram_of_eq_mul U S.X₂_isometry S.sourceCutM₂_eq]
@@ -167,8 +168,8 @@ $q$ and $b$ occur in the unstarred factor.
 Source: arXiv:1703.09188, Theorem III.8, equations (31)--(32), Section III.B
 (lines 563--601). -/
 theorem sourceY₂_gram_eq_rotated_sourceCutM₂_gram
-    (p q : Fin d) (a b : Fin D) :
-    (∑ β : Fin D, ∑ z : Fin d,
+    (p q : α) (a b : Fin D) :
+    (∑ β : Fin D, ∑ z : α,
       star (U (z, p) β a) * U (z, q) β b) =
       ∑ l : Fin ℓ[U],
         star (sourceY₂ U l (p, a)) * sourceY₂ U l (q, b) :=
@@ -182,14 +183,15 @@ Source: arXiv:1703.09188, Theorem III.8, equations (31)--(32), Section III.B
 (lines 563--601). -/
 theorem sourceY₁_gram_eq_weighted_sourceCutM₁_gram
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (p q : Fin d) (a b : Fin D) :
+    (p q : α) (a b : Fin D) :
     (∑ r : Fin r[U],
       star (sourceY₁ U ρ hρ r (a, p)) * sourceY₁ U ρ hρ r (b, q)) =
-      ∑ i : Fin d, ∑ β' : Fin D, ∑ β : Fin D,
+      ∑ i : α, ∑ β' : Fin D, ∑ β : Fin D,
         star (U (i, p) a β) * ρ β β' * U (i, q) b β' :=
   ((sourceFactors U ρ hρ).Y₁_gram_eq_weighted_sourceCutM₁_gram U p q a b).trans
     (Fintype.sum_reverse_three _)
 
+omit [DecidableEq α] in
 /-- Entry expansion of two ordinary double-layer letters. The physical pair $p$
 is starred, $q$ is unstarred, and the doubled-bond row and column are
 `(a.1, b.1)` and `(a.2, b.2)`.
@@ -197,12 +199,12 @@ is starred, $q$ is unstarred, and the doubled-bond row and column are
 Source: arXiv:1703.09188, Theorem III.8, equations (31)--(32), Section III.B
 (lines 563--601). -/
 theorem doubleLayerTensor_mul_apply_four_u
-    (p q : Fin d × Fin d) (a b : Fin D × Fin D) :
+    (p q : α × α) (a b : Fin D × Fin D) :
     (doubleLayerTensor U (p.1, q.1) * doubleLayerTensor U (p.2, q.2))
         (finProdFinEquiv (a.1, b.1)) (finProdFinEquiv (a.2, b.2)) =
-      ∑ α : Fin D, ∑ β : Fin D, ∑ j₁ : Fin d, ∑ j₂ : Fin d,
-        star (U (j₁, p.1) a.1 α) * U (j₁, q.1) b.1 β *
-          (star (U (j₂, p.2) α a.2) * U (j₂, q.2) β b.2) := by
+      ∑ γ : Fin D, ∑ β : Fin D, ∑ j₁ : α, ∑ j₂ : α,
+        star (U (j₁, p.1) a.1 γ) * U (j₁, q.1) b.1 β *
+          (star (U (j₂, p.2) γ a.2) * U (j₂, q.2) β b.2) := by
   classical
   simp only [Matrix.mul_apply]
   rw [← Equiv.sum_comp finProdFinEquiv]
@@ -212,6 +214,7 @@ theorem doubleLayerTensor_mul_apply_four_u
   simp_rw [Finset.sum_mul_sum]
   rw [Fintype.sum_prod_type]
 
+omit [DecidableEq α] in
 /-- Entry expansion of two double-layer letters with the supplied rank-one
 matrix inserted between them. The vectors use the source order fixed by
 `Matrix.vec` and `finProdFinEquiv`.
@@ -219,7 +222,7 @@ matrix inserted between them. The vectors use the source order fixed by
 Source: arXiv:1703.09188, Theorem III.8, equations (31)--(32), Section III.B
 (lines 563--601). -/
 theorem doubleLayerTensor_rankOne_mul_apply_four_u
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (p q : Fin d × Fin d)
+    (ρ : Matrix (Fin D) (Fin D) ℂ) (p q : α × α)
     (a b : Fin D × Fin D) :
     (doubleLayerTensor U (p.1, q.1) *
         Matrix.vecMulVec
@@ -228,9 +231,9 @@ theorem doubleLayerTensor_rankOne_mul_apply_four_u
             (finProdFinEquiv.symm x)) *
         doubleLayerTensor U (p.2, q.2))
         (finProdFinEquiv (a.1, b.1)) (finProdFinEquiv (a.2, b.2)) =
-      ∑ α : Fin D, ∑ α' : Fin D, ∑ β : Fin D,
-      ∑ j₁ : Fin d, ∑ j₂ : Fin d,
-        star (U (j₁, p.1) a.1 α) * U (j₁, q.1) b.1 α' * ρ α' α *
+      ∑ γ : Fin D, ∑ γ' : Fin D, ∑ β : Fin D,
+      ∑ j₁ : α, ∑ j₂ : α,
+        star (U (j₁, p.1) a.1 γ) * U (j₁, q.1) b.1 γ' * ρ γ' γ *
           (star (U (j₂, p.2) β a.2) * U (j₂, q.2) β b.2) := by
   classical
   let ρ' : Fin (D * D) → ℂ := fun x ↦ ρ.vec (finProdFinEquiv.symm x)
@@ -238,8 +241,8 @@ theorem doubleLayerTensor_rankOne_mul_apply_four_u
     (1 : Matrix (Fin D) (Fin D) ℂ).vec (finProdFinEquiv.symm x)
   have hleft :
       (doubleLayerTensor U (p.1, q.1) *ᵥ ρ') (finProdFinEquiv (a.1, b.1)) =
-        ∑ α : Fin D, ∑ α' : Fin D, ∑ j₁ : Fin d,
-          star (U (j₁, p.1) a.1 α) * U (j₁, q.1) b.1 α' * ρ α' α := by
+        ∑ γ : Fin D, ∑ γ' : Fin D, ∑ j₁ : α,
+          star (U (j₁, p.1) a.1 γ) * U (j₁, q.1) b.1 γ' * ρ γ' γ := by
     simp only [Matrix.mulVec, dotProduct]
     rw [← Equiv.sum_comp finProdFinEquiv]
     simp only [ρ', Matrix.vec, doubleLayerTensor_apply, Matrix.submatrix_apply,
@@ -250,7 +253,7 @@ theorem doubleLayerTensor_rankOne_mul_apply_four_u
   have hright :
       Matrix.vecMul Φ' (doubleLayerTensor U (p.2, q.2))
           (finProdFinEquiv (a.2, b.2)) =
-        ∑ β : Fin D, ∑ j₂ : Fin d,
+        ∑ β : Fin D, ∑ j₂ : α,
           star (U (j₂, p.2) β a.2) * U (j₂, q.2) β b.2 := by
     simp only [Matrix.vecMul, dotProduct]
     rw [← Equiv.sum_comp finProdFinEquiv]
@@ -266,7 +269,7 @@ theorem doubleLayerTensor_rankOne_mul_apply_four_u
   rw [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, Matrix.vecMulVec_apply,
     hleft, hright]
   simp_rw [Finset.sum_mul, Finset.mul_sum]
-  conv_lhs => arg 2; ext α; arg 2; ext α'; rw [Finset.sum_comm]
+  conv_lhs => arg 2; ext γ; arg 2; ext γ'; rw [Finset.sum_comm]
 
 /-- The tensor product $Y_1\otimes Y_2$ in the source-bond order $(r,\ell)$.
 
@@ -274,7 +277,7 @@ Source: arXiv:1703.09188, equation `vUnitary`, lines 577--588. -/
 noncomputable def sourceYTensor
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
     Matrix (Fin r[U] × Fin ℓ[U])
-      ((Fin D × Fin d) × (Fin d × Fin D)) ℂ :=
+      ((Fin D × α) × (α × Fin D)) ℂ :=
   sourceY₁ U ρ hρ ⊗ₖ sourceY₂ U
 
 /-- The tensor product $Z_1\otimes Z_2$, the explicit right inverse of
@@ -284,7 +287,7 @@ Source: arXiv:1703.09188, equations `YZ=1` and `vUnitary`, lines 495--506 and
 577--588. -/
 noncomputable def sourceZTensor
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
-    Matrix ((Fin D × Fin d) × (Fin d × Fin D))
+    Matrix ((Fin D × α) × (α × Fin D))
       (Fin r[U] × Fin ℓ[U]) ℂ :=
   sourceZ₁ U ρ hρ ⊗ₖ sourceZ₂ U
 
@@ -294,7 +297,7 @@ Source: arXiv:1703.09188, equation `vUnitary`, lines 577--588. -/
 @[simp] theorem sourceYTensor_apply
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
     (r : Fin r[U]) (l : Fin ℓ[U])
-    (x₁ : Fin D × Fin d) (x₂ : Fin d × Fin D) :
+    (x₁ : Fin D × α) (x₂ : α × Fin D) :
     sourceYTensor U ρ hρ (r, l) (x₁, x₂) =
       sourceY₁ U ρ hρ r x₁ * sourceY₂ U l x₂ := rfl
 
@@ -306,12 +309,12 @@ Source: arXiv:1703.09188, Theorem III.8, equations (31)--(32), Section III.B
 (lines 563--601). -/
 theorem sourceYTensor_gram_eq_four_u_weighted
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (p q : Fin d × Fin d) (a b : Fin D × Fin D) :
+    (p q : α × α) (a b : Fin D × Fin D) :
     (∑ t : Fin r[U] × Fin ℓ[U],
       star (sourceYTensor U ρ hρ t ((a.1, p.1), (p.2, a.2))) *
         sourceYTensor U ρ hρ t ((b.1, q.1), (q.2, b.2))) =
-      ∑ i₁ : Fin d, ∑ β' : Fin D, ∑ β : Fin D,
-      ∑ δ : Fin D, ∑ i₂ : Fin d,
+      ∑ i₁ : α, ∑ β' : Fin D, ∑ β : Fin D,
+      ∑ δ : Fin D, ∑ i₂ : α,
         star (U (i₁, p.1) a.1 β) * ρ β β' * U (i₁, q.1) b.1 β' *
           (star (U (i₂, p.2) δ a.2) * U (i₂, q.2) δ b.2) :=
   ((sourceFactors U ρ hρ).sourceYTensor_gram_eq_four_u_weighted U p q a b).trans
@@ -325,7 +328,7 @@ Source: CPSV17 equations `SVDforms2` and `vdagger` (lines 526--543), and FBC25
 equation `eq:uv` (lines 704--760). -/
 theorem sourceV_mul_sourceYTensor_apply
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (z p : Fin d × Fin d) (a : Fin D × Fin D) :
+    (z p : α × α) (a : Fin D × Fin D) :
     (sourceV U ρ hρ * sourceYTensor U ρ hρ) z
         (((a.1, p.1), (p.2, a.2))) =
       ∑ γ : Fin D,
@@ -364,7 +367,7 @@ Source: arXiv:1703.09188, equations `YZ=1` and `vUnitary`, lines 495--506 and
 577--588. -/
 @[simp] theorem sourceZTensor_apply
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (x₁ : Fin D × Fin d) (x₂ : Fin d × Fin D)
+    (x₁ : Fin D × α) (x₂ : α × Fin D)
     (r : Fin r[U]) (l : Fin ℓ[U]) :
     sourceZTensor U ρ hρ (x₁, x₂) (r, l) =
       sourceZ₁ U ρ hρ x₁ r * sourceZ₂ U x₂ l := rfl
@@ -380,13 +383,14 @@ theorem sourceYTensor_mul_sourceZTensor
   rw [sourceYTensor, sourceZTensor, ← Matrix.mul_kronecker_mul,
     sourceY₁_mul_sourceZ₁, sourceY₂_mul_sourceZ₂, Matrix.one_kronecker_one]
 
+omit [Fintype α] [DecidableEq α] in
 /-- Regroup the two source-cut output indices into the two physical indices
 and the canonically flattened pair of virtual indices.
 
 Source: arXiv:1703.09188, equation `vUnitary`, lines 577--588. -/
 def sourceVRegroupEquiv :
-    ((Fin D × Fin d) × (Fin d × Fin D)) ≃
-      ((Fin d × Fin d) × Fin (D * D)) where
+    ((Fin D × α) × (α × Fin D)) ≃
+      ((α × α) × Fin (D * D)) where
   toFun x := ((x.1.2, x.2.1), finProdFinEquiv (x.1.1, x.2.2))
   invFun x := (((finProdFinEquiv.symm x.2).1, x.1.1),
     (x.1.2, (finProdFinEquiv.symm x.2).2))
@@ -398,22 +402,24 @@ def sourceVRegroupEquiv :
     change ((i, j), finProdFinEquiv (finProdFinEquiv.symm a)) = ((i, j), a)
     rw [finProdFinEquiv.apply_symm_apply]
 
+omit [Fintype α] [DecidableEq α] in
 /-- The regrouping equivalence sends two source-cut indices to their physical pair and
 flattened virtual pair.
 
 Source: arXiv:1703.09188, equation `vUnitary`, lines 577--588. -/
 @[simp] theorem sourceVRegroupEquiv_apply
-    (x₁ : Fin D × Fin d) (x₂ : Fin d × Fin D) :
-    sourceVRegroupEquiv (d := d) (D := D) (x₁, x₂) =
+    (x₁ : Fin D × α) (x₂ : α × Fin D) :
+    sourceVRegroupEquiv (α := α) (D := D) (x₁, x₂) =
       ((x₁.2, x₂.1), finProdFinEquiv (x₁.1, x₂.2)) := rfl
 
+omit [Fintype α] [DecidableEq α] in
 /-- The inverse regrouping equivalence separates a physical pair and flattened virtual pair
 into two source-cut indices.
 
 Source: arXiv:1703.09188, equation `vUnitary`, lines 577--588. -/
 @[simp] theorem sourceVRegroupEquiv_symm_apply
-    (p : Fin d × Fin d) (a : Fin (D * D)) :
-    (sourceVRegroupEquiv (d := d) (D := D)).symm (p, a) =
+    (p : α × α) (a : Fin (D * D)) :
+    (sourceVRegroupEquiv (α := α) (D := D)).symm (p, a) =
       (((finProdFinEquiv.symm a).1, p.1),
         (p.2, (finProdFinEquiv.symm a).2)) := rfl
 
@@ -434,9 +440,9 @@ Source: arXiv:1703.09188, equation `vUnitary`, lines 577--588. -/
 theorem sourceVDressedGram_iff_regrouped_entries
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
     SourceVDressedGram U ρ hρ ↔
-      ∀ p q : Fin d × Fin d, ∀ a b : Fin (D * D),
-        let x := (sourceVRegroupEquiv (d := d) (D := D)).symm (p, a)
-        let y := (sourceVRegroupEquiv (d := d) (D := D)).symm (q, b)
+      ∀ p q : α × α, ∀ a b : Fin (D * D),
+        let x := (sourceVRegroupEquiv (α := α) (D := D)).symm (p, a)
+        let y := (sourceVRegroupEquiv (α := α) (D := D)).symm (q, b)
         ∑ t,
             (∑ s, star (sourceYTensor U ρ hρ s x) *
               ∑ z, star (sourceV U ρ hρ z s) * sourceV U ρ hρ z t) *
@@ -445,21 +451,21 @@ theorem sourceVDressedGram_iff_regrouped_entries
   constructor
   · intro h p q a b
     have hentry := congrArg (fun M ↦ M
-      ((sourceVRegroupEquiv (d := d) (D := D)).symm (p, a))
-      ((sourceVRegroupEquiv (d := d) (D := D)).symm (q, b))) h
+      ((sourceVRegroupEquiv (α := α) (D := D)).symm (p, a))
+      ((sourceVRegroupEquiv (α := α) (D := D)).symm (q, b))) h
     simpa only [SourceVDressedGram, Matrix.mul_apply, Matrix.conjTranspose_apply]
       using hentry
   · intro h
     unfold SourceVDressedGram
     ext x y
-    let px := sourceVRegroupEquiv (d := d) (D := D) x
-    let py := sourceVRegroupEquiv (d := d) (D := D) y
+    let px := sourceVRegroupEquiv (α := α) (D := D) x
+    let py := sourceVRegroupEquiv (α := α) (D := D) y
     have hentry := h px.1 py.1 px.2 py.2
-    have hx : (sourceVRegroupEquiv (d := d) (D := D)).symm (px.1, px.2) = x := by
-      change (sourceVRegroupEquiv (d := d) (D := D)).symm px = x
+    have hx : (sourceVRegroupEquiv (α := α) (D := D)).symm (px.1, px.2) = x := by
+      change (sourceVRegroupEquiv (α := α) (D := D)).symm px = x
       exact Equiv.symm_apply_apply _ x
-    have hy : (sourceVRegroupEquiv (d := d) (D := D)).symm (py.1, py.2) = y := by
-      change (sourceVRegroupEquiv (d := d) (D := D)).symm py = y
+    have hy : (sourceVRegroupEquiv (α := α) (D := D)).symm (py.1, py.2) = y := by
+      change (sourceVRegroupEquiv (α := α) (D := D)).symm py = y
       exact Equiv.symm_apply_apply _ y
     rw [hx, hy] at hentry
     simpa only [Matrix.mul_apply, Matrix.conjTranspose_apply] using hentry

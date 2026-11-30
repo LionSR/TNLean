@@ -32,11 +32,6 @@ def torusBondGauge (q : TorusVertex width height → G)
   (fun v ↦ q (v.1 + 1, v.2) * p.1 v * (q v)⁻¹,
     fun v ↦ q v * p.2 v * (q (v.1, v.2 + 1))⁻¹)
 
-/-- Flatness of the four bonds surrounding every plaquette, in the native
-horizontal and vertical insertion conventions. -/
-def IsTorusBondFlat (p : TorusBondLabels width height G) : Prop :=
-  ∀ v, p.2 (v.1 + 1, v.2) * p.1 (v.1, v.2 + 1) = p.1 v * p.2 v
-
 /-- Two seam insertions, with horizontal label `h` and vertical label `g`. -/
 def torusBondClosureLabels (g h : G) : TorusBondLabels width height G :=
   (fun v ↦ if v.1 + 1 = 0 then h else 1,
@@ -61,40 +56,46 @@ theorem torusBondGauge_inv (q : TorusVertex width height → G)
     torusBondGauge q⁻¹ (torusBondGauge q p) = p := by
   rw [torusBondGauge_mul, inv_mul_cancel, torusBondGauge_one]
 
+/-- Inverting vertical labels converts parallel-transport flatness to native
+bond flatness around every plaquette. This identification uses no graph and
+retains all labelled bonds. -/
+theorem isTorusFlat_iff_bond (p : TorusBondLabels width height G) :
+    IsTorusFlat p.1 (fun v ↦ (p.2 v)⁻¹) ↔
+      ∀ v, p.2 (v.1 + 1, v.2) * p.1 (v.1, v.2 + 1) = p.1 v * p.2 v := by
+  constructor
+  · intro hp v
+    have h := congrArg (fun z ↦ p.2 (v.1 + 1, v.2) * z * p.2 v) (hp v)
+    simpa only [mul_assoc, mul_inv_cancel_left, inv_mul_cancel, mul_one] using h.symm
+  · intro hp v
+    have h := congrArg (fun z ↦ (p.2 (v.1 + 1, v.2))⁻¹ * z * (p.2 v)⁻¹) (hp v)
+    simpa only [mul_assoc, inv_mul_cancel_left, mul_inv_cancel, mul_one] using h.symm
+
 /-- Gauge changes preserve each plaquette's flatness equation. -/
-theorem IsTorusBondFlat.torusBondGauge {p : TorusBondLabels width height G}
-    (hp : IsTorusBondFlat p) (q : TorusVertex width height → G) :
-    IsTorusBondFlat (torusBondGauge q p) := by
+theorem IsTorusFlat.torusBondGauge {p : TorusBondLabels width height G}
+    (hp : IsTorusFlat p.1 (fun v ↦ (p.2 v)⁻¹)) (q : TorusVertex width height → G) :
+    IsTorusFlat (torusBondGauge q p).1 (fun v ↦ ((torusBondGauge q p).2 v)⁻¹) := by
+  rw [isTorusFlat_iff_bond] at hp ⊢
   intro v
   have h := congrArg (fun z ↦ q (v.1 + 1, v.2) * z * (q (v.1, v.2 + 1))⁻¹) (hp v)
   simpa only [TNLean.PEPS.torusBondGauge, mul_assoc, inv_mul_cancel_left] using h
 
 /-- Flatness is equivalent before and after a vertex gauge change. -/
 @[simp]
-theorem isTorusBondFlat_torusBondGauge_iff (q : TorusVertex width height → G)
+theorem isTorusFlat_torusBondGauge_iff (q : TorusVertex width height → G)
     (p : TorusBondLabels width height G) :
-    IsTorusBondFlat (torusBondGauge q p) ↔ IsTorusBondFlat p := by
+    IsTorusFlat (torusBondGauge q p).1 (fun v ↦ ((torusBondGauge q p).2 v)⁻¹) ↔
+      IsTorusFlat p.1 (fun v ↦ (p.2 v)⁻¹) := by
   constructor
   · intro hp
     simpa only [torusBondGauge_inv] using hp.torusBondGauge q⁻¹
   · exact fun hp ↦ hp.torusBondGauge q
 
-/-- Inverting vertical labels converts native flatness to parallel-transport
-flatness. This identification uses no graph and retains all labelled bonds. -/
-theorem isTorusBondFlat_iff_isTorusFlat (p : TorusBondLabels width height G) :
-    IsTorusBondFlat p ↔ IsTorusFlat p.1 (fun v ↦ (p.2 v)⁻¹) := by
-  constructor
-  · intro hp v
-    have h := congrArg (fun z ↦ (p.2 (v.1 + 1, v.2))⁻¹ * z * (p.2 v)⁻¹) (hp v)
-    simpa only [mul_assoc, inv_mul_cancel_left, mul_inv_cancel, mul_one] using h.symm
-  · intro hp v
-    have h := congrArg (fun z ↦ p.2 (v.1 + 1, v.2) * z * p.2 v) (hp v)
-    simpa only [mul_assoc, mul_inv_cancel_left, inv_mul_cancel, mul_one] using h.symm
-
 /-- Flatness of the standard two-seam closure is exactly commutation. -/
-theorem isTorusBondFlat_closure_iff (g h : G) :
-    IsTorusBondFlat (torusBondClosureLabels (width := width) (height := height) g h) ↔
+theorem isTorusFlat_closure_iff (g h : G) :
+    IsTorusFlat (torusBondClosureLabels (width := width) (height := height) g h).1
+        (fun v ↦ ((torusBondClosureLabels (width := width) (height := height) g h).2 v)⁻¹) ↔
       Commute g h := by
+  rw [isTorusFlat_iff_bond]
   constructor
   · intro hp
     change g * h = h * g
@@ -108,9 +109,10 @@ def torusBondRelativeLabels (q : TorusVertex width height → G) :
     TorusBondLabels width height G := torusBondGauge q 1
 
 /-- Relative labels satisfy every plaquette's compatibility relation. -/
-theorem isTorusBondFlat_relativeLabels (q : TorusVertex width height → G) :
-    IsTorusBondFlat (torusBondRelativeLabels q) := by
-  apply IsTorusBondFlat.torusBondGauge
+theorem isTorusFlat_relativeLabels (q : TorusVertex width height → G) :
+    IsTorusFlat (torusBondRelativeLabels q).1 (fun v ↦ ((torusBondRelativeLabels q).2 v)⁻¹) := by
+  apply IsTorusFlat.torusBondGauge
+  rw [isTorusFlat_iff_bond]
   intro v
   simp
 
@@ -122,19 +124,18 @@ def torusBondTreeGauge (p : TorusBondLabels width height G)
   (torusTreeGauge p.1 (fun w ↦ (p.2 w)⁻¹) v)⁻¹
 
 /-- The tree gauge leaves only the two based holonomies on the wrapping bonds. -/
-theorem IsTorusBondFlat.torusBondGauge_tree {p : TorusBondLabels width height G}
-    (hp : IsTorusBondFlat p) :
+theorem IsTorusFlat.torusBondGauge_tree {p : TorusBondLabels width height G}
+    (hp : IsTorusFlat p.1 (fun v ↦ (p.2 v)⁻¹)) :
     TNLean.PEPS.torusBondGauge (torusBondTreeGauge p) p =
       torusBondClosureLabels
         (zmodTransport (fun y ↦ (p.2 (0, y))⁻¹) height)⁻¹
         (zmodTransport (fun x ↦ p.1 (x, 0)) width) := by
-  have hf := (isTorusBondFlat_iff_isTorusFlat p).mp hp
   apply Prod.ext
   · funext v
     simpa only [TNLean.PEPS.torusBondGauge, torusBondTreeGauge, inv_inv, torusBondClosureLabels]
-      using hf.torusTreeGauge_right v
+      using hp.torusTreeGauge_right v
   · funext v
-    have h := congrArg Inv.inv (hf.torusTreeGauge_up v)
+    have h := congrArg Inv.inv (hp.torusTreeGauge_up v)
     simpa only [TNLean.PEPS.torusBondGauge, torusBondTreeGauge, torusBondClosureLabels,
       mul_inv_rev, inv_inv, apply_ite, inv_one, mul_assoc] using h
 
@@ -142,20 +143,19 @@ theorem IsTorusBondFlat.torusBondGauge_tree {p : TorusBondLabels width height G}
 to two commuting closure seams. This includes the two-by-two torus used in
 SCP10, Theorem 5.5, without identifying its parallel bonds. -/
 theorem exists_torusBondGauge_eq_closure (p : TorusBondLabels width height G)
-    (hp : IsTorusBondFlat p) :
+    (hp : IsTorusFlat p.1 (fun v ↦ (p.2 v)⁻¹)) :
     ∃ (q : TorusVertex width height → G) (g h : G),
-      Commute g h ∧ torusBondGauge q p = torusBondClosureLabels g h := by
-  have hf := (isTorusBondFlat_iff_isTorusFlat p).mp hp
-  exact ⟨torusBondTreeGauge p,
+      Commute g h ∧ torusBondGauge q p = torusBondClosureLabels g h :=
+  ⟨torusBondTreeGauge p,
     (zmodTransport (fun y ↦ (p.2 (0, y))⁻¹) height)⁻¹,
     zmodTransport (fun x ↦ p.1 (x, 0)) width,
-    hf.commute_holonomies.symm.inv_left, hp.torusBondGauge_tree⟩
+    hp.commute_holonomies.symm.inv_left, hp.torusBondGauge_tree⟩
 
 /-- The flat bond assignments are exactly the vertex-gauge orbits of commuting
 seam closures. The orientation also expresses a given flat assignment as a
 gauge transform of a closure, for use in the physical averaging argument. -/
-theorem isTorusBondFlat_iff_exists_eq_gauge_closure (p : TorusBondLabels width height G) :
-    IsTorusBondFlat p ↔
+theorem isTorusFlat_iff_exists_eq_gauge_closure (p : TorusBondLabels width height G) :
+    IsTorusFlat p.1 (fun v ↦ (p.2 v)⁻¹) ↔
       ∃ (q : TorusVertex width height → G) (g h : G),
         Commute g h ∧ p = torusBondGauge q (torusBondClosureLabels g h) := by
   constructor
@@ -164,7 +164,7 @@ theorem isTorusBondFlat_iff_exists_eq_gauge_closure (p : TorusBondLabels width h
     refine ⟨q⁻¹, g, h, hgh, ?_⟩
     rw [← heq, torusBondGauge_inv]
   · rintro ⟨q, g, h, hgh, rfl⟩
-    exact ((isTorusBondFlat_closure_iff g h).mpr hgh).torusBondGauge q
+    exact ((isTorusFlat_closure_iff g h).mpr hgh).torusBondGauge q
 
 /-- Averaging any function over all vertex gauges is unchanged by first applying
 a fixed gauge. This is the finite-sum reindexing behind closure-state equality. -/

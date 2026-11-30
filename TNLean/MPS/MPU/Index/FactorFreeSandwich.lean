@@ -34,21 +34,21 @@ open scoped Matrix BigOperators
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- Contract an MPO tensor with a matrix on its doubled virtual indices:
 $C(W,E)^{ij}_{ab}=\sum_{c,e}E_{(b,e),(c,a)}W^{ij}_{ce}$.
 
 Source: arXiv:1703.09188, Proposition IV.5, Figure `IV_index4.png`, lines
 807--812. -/
-noncomputable def doubledVirtualContraction (W : MPOTensor d D)
-    (E : Matrix (Fin (D * D)) (Fin (D * D)) ℂ) : MPOTensor d D :=
+noncomputable def doubledVirtualContraction (W : MPTensor (α × α) (Fin D))
+    (E : Matrix (Fin (D * D)) (Fin (D * D)) ℂ) : MPTensor (α × α) (Fin D) :=
   fun (i, j) a b ↦ ∑ c : Fin D, ∑ e : Fin D,
     E (finProdFinEquiv (b, e)) (finProdFinEquiv (c, a)) * W (i, j) c e
 
 /-- Entrywise expansion of the doubled-virtual contraction. -/
-@[simp] theorem doubledVirtualContraction_apply (W : MPOTensor d D)
-    (E : Matrix (Fin (D * D)) (Fin (D * D)) ℂ) (i j : Fin d) (a b : Fin D) :
+@[simp] theorem doubledVirtualContraction_apply (W : MPTensor (α × α) (Fin D))
+    (E : Matrix (Fin (D * D)) (Fin (D * D)) ℂ) (i j : α) (a b : Fin D) :
     doubledVirtualContraction W E (i, j) a b =
       ∑ c : Fin D, ∑ e : Fin D,
         E (finProdFinEquiv (b, e)) (finProdFinEquiv (c, a)) * W (i, j) c e :=
@@ -59,7 +59,7 @@ The left matrix unvectorizes `Phi`, while the right matrix unvectorizes `rho`.
 
 Source: arXiv:1703.09188, Proposition IV.5, Figure `IV_index4.png`, lines
 807--812. -/
-theorem doubledVirtualContraction_vecMulVec (W : MPOTensor d D)
+theorem doubledVirtualContraction_vecMulVec (W : MPTensor (α × α) (Fin D))
     (rho Phi : Fin (D * D) → ℂ) :
     doubledVirtualContraction W (Matrix.vecMulVec rho Phi) =
       virtualSandwich
@@ -85,7 +85,7 @@ matrix gives exactly the sandwich $L W^{ij}R$.
 
 Source: arXiv:1703.09188, Proposition IV.5, Figure `IV_index4.png`, lines
 807--812. -/
-theorem doubledVirtualContraction_vecMulVec_vec (W : MPOTensor d D)
+theorem doubledVirtualContraction_vecMulVec_vec (W : MPTensor (α × α) (Fin D))
     (L R : Matrix (Fin D) (Fin D) ℂ) :
     doubledVirtualContraction W
         (Matrix.vecMulVec
@@ -102,7 +102,7 @@ contracting matrix.
 Source: arXiv:1703.09188, Proposition IV.5, Figure `IV_index4.png`, lines
 807--812. -/
 theorem continuous_doubledVirtualContraction {X : Type*} [TopologicalSpace X]
-    {W : X → MPOTensor d D}
+    {W : X → MPTensor (α × α) (Fin D)}
     {E : X → Matrix (Fin (D * D)) (Fin (D * D)) ℂ}
     (hW : Continuous W) (hE : Continuous E) :
     Continuous (fun x ↦ doubledVirtualContraction (W x) (E x)) := by
@@ -110,8 +110,8 @@ theorem continuous_doubledVirtualContraction {X : Type*} [TopologicalSpace X]
   fun_prop
 
 /-- The physical-adjoint double layer depends continuously on the MPO tensor. -/
-theorem continuous_doubleLayerTensor :
-    Continuous (doubleLayerTensor : MPOTensor d D → MPOTensor d (D * D)) := by
+theorem continuous_doubleLayerTensor [Fintype α] :
+    Continuous (doubleLayerTensor : MPTensor (α × α) (Fin D) → MPTensor (α × α) (Fin (D * D))) := by
   refine continuous_pi fun ⟨i, j⟩ ↦
     continuous_pi fun p ↦ continuous_pi fun q ↦ ?_
   rcases finProdFinEquiv.surjective p with ⟨⟨p₁, p₂⟩, rfl⟩
@@ -122,8 +122,8 @@ theorem continuous_doubleLayerTensor :
   fun_prop
 
 /-- The normalized physical diagonal depends continuously on the MPO tensor. -/
-theorem continuous_normalizedDiagonal :
-    Continuous (normalizedDiagonal : MPOTensor d D → Matrix (Fin D) (Fin D) ℂ) := by
+theorem continuous_normalizedDiagonal [Fintype α] [DecidableEq α] :
+    Continuous (normalizedDiagonal : MPTensor (α × α) (Fin D) → Matrix (Fin D) (Fin D) ℂ) := by
   unfold normalizedDiagonal contractPhysical
   fun_prop
 
@@ -132,8 +132,8 @@ continuously on the MPO tensor.
 
 Source: arXiv:1703.09188, Proposition IV.5, Figure `IV_index4.png`, lines
 807--812. -/
-theorem continuous_normalizedDiagonal_doubleLayerTensor :
-    Continuous (fun W : MPOTensor d D ↦ normalizedDiagonal (doubleLayerTensor W)) :=
+theorem continuous_normalizedDiagonal_doubleLayerTensor [Fintype α] [DecidableEq α] :
+    Continuous (fun W : MPTensor (α × α) (Fin D) ↦ normalizedDiagonal (doubleLayerTensor W)) :=
   continuous_normalizedDiagonal.comp continuous_doubleLayerTensor
 
 /-- Contract the normalized double-layer diagonal into the original MPO tensor,
@@ -142,14 +142,15 @@ $L W^{ij}R$ whenever the normalized transfer map is $X\mapsto\operatorname{tr}(L
 
 Source: arXiv:1703.09188, Proposition IV.5, Figure `IV_index4.png`, lines
 807--812. -/
-noncomputable def factorFreeSandwich (W : MPOTensor d D) : MPOTensor d D :=
+noncomputable def factorFreeSandwich [Fintype α] [DecidableEq α]
+    (W : MPTensor (α × α) (Fin D)) : MPTensor (α × α) (Fin D) :=
   doubledVirtualContraction W
     ((normalizedDiagonal (doubleLayerTensor W)).submatrix id
       (fun k ↦ finProdFinEquiv (Prod.swap (finProdFinEquiv.symm k))))
 
 /-- Entrywise expansion of the factor-free sandwich. -/
-@[simp] theorem factorFreeSandwich_apply (W : MPOTensor d D)
-    (i j : Fin d) (a b : Fin D) :
+@[simp] theorem factorFreeSandwich_apply [Fintype α] [DecidableEq α]
+    (W : MPTensor (α × α) (Fin D)) (i j : α) (a b : Fin D) :
     factorFreeSandwich W (i, j) a b =
       ∑ c : Fin D, ∑ e : Fin D,
         normalizedDiagonal (doubleLayerTensor W)
@@ -161,9 +162,9 @@ transfer map has the trace-factor form $X\mapsto\operatorname{tr}(LX)R$.
 No positivity or normalization assumption on the factors is needed.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 807--812. -/
-theorem factorFreeSandwich_eq_of_trace_pair [NeZero d]
-    (W : MPOTensor d D) (L R : Matrix (Fin D) (Fin D) ℂ)
-    (hmap : ∀ X, Kraus.transferMap W.normalizedFlattening X =
+theorem factorFreeSandwich_eq_of_trace_pair [Fintype α] [DecidableEq α] [Nonempty α]
+    (W : MPTensor (α × α) (Fin D)) (L R : Matrix (Fin D) (Fin D) ℂ)
+    (hmap : ∀ X, Kraus.transferMap (normalizedFlattening W) X =
       Matrix.trace (L * X) • R) :
     factorFreeSandwich W = virtualSandwich L W R := by
   unfold factorFreeSandwich
@@ -177,8 +178,8 @@ theorem factorFreeSandwich_eq_of_trace_pair [NeZero d]
 
 Source: arXiv:1703.09188, Proposition IV.5, Figure `IV_index4.png`, lines
 807--812. -/
-theorem continuous_factorFreeSandwich :
-    Continuous (factorFreeSandwich : MPOTensor d D → MPOTensor d D) := by
+theorem continuous_factorFreeSandwich [Fintype α] [DecidableEq α] :
+    Continuous (factorFreeSandwich : MPTensor (α × α) (Fin D) → MPTensor (α × α) (Fin D)) := by
   apply continuous_doubledVirtualContraction continuous_id
   exact continuous_normalizedDiagonal_doubleLayerTensor.matrix_submatrix _ _
 
@@ -188,11 +189,12 @@ $L(x)W^{ij}(x)R(x)$ are continuous. The factors need not be chosen continuously.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 807--812. -/
 theorem continuous_virtualSandwich_of_trace_pair {X : Type*} [TopologicalSpace X]
-    [NeZero d] (W : X → MPOTensor d D)
+    [Fintype α] [Nonempty α] (W : X → MPTensor (α × α) (Fin D))
     (L R : X → Matrix (Fin D) (Fin D) ℂ) (hW : Continuous W)
-    (hmap : ∀ x A, Kraus.transferMap (W x).normalizedFlattening A =
+    (hmap : ∀ x A, Kraus.transferMap (normalizedFlattening (W x)) A =
       Matrix.trace (L x * A) • R x) :
     Continuous (fun x ↦ virtualSandwich (L x) (W x) (R x)) := by
+  classical
   simpa only [Function.comp_def, factorFreeSandwich_eq_of_trace_pair _ _ _ (hmap _)] using
     (continuous_factorFreeSandwich.comp hW)
 
@@ -204,8 +206,9 @@ namespace Continuous
 
 Source: arXiv:1703.09188, Proposition IV.5, Figure `IV_index4.png`, lines
 807--812. -/
-theorem factorFreeSandwich {X : Type*} [TopologicalSpace X] {d D : ℕ}
-    {W : X → MPOTensor d D} (hW : Continuous W) :
+theorem factorFreeSandwich {X : Type*} [TopologicalSpace X] {α : Type*}
+    [Fintype α] [DecidableEq α] {D : ℕ}
+    {W : X → MPTensor (α × α) (Fin D)} (hW : Continuous W) :
     Continuous (fun x ↦ MPOTensor.factorFreeSandwich (W x)) :=
   MPOTensor.continuous_factorFreeSandwich.comp hW
 

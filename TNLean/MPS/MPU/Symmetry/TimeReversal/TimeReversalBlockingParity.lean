@@ -49,36 +49,37 @@ exchange of the two sites commutes with the same relabelling on both.
 
 Source: arXiv:1703.09188, `eq:sigma-from-trace` and `prop:sigma-well-defined`,
 lines 1595--1631. -/
-theorem intrinsicTimeReversalSign_reindexPhysical {m m' D : ℕ} (e : Fin m' ≃ Fin m)
-    (W : MPOTensor m D) :
+theorem intrinsicTimeReversalSign_reindexPhysical
+    {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β] {D : ℕ}
+    (e : β ≃ α) (W : MPTensor (α × α) (Fin D)) :
     intrinsicTimeReversalSign (reindexPhysical e W) = intrinsicTimeReversalSign W := by
-  have hm : m' = m := by simpa using Fintype.card_congr e
-  subst hm
-  rw [intrinsicTimeReversalSign, intrinsicTimeReversalSign, timeReversalPeriodicTrace,
-    timeReversalPeriodicTrace, mpo_reindexPhysical]
-  let P : Fin m' × Fin m' ≃ Fin m' × Fin m' := Equiv.prodCongr e e
-  have hS : Matrix.swapMatrix m' = Matrix.reindex P.symm P.symm (Matrix.swapMatrix m') := by
+  have hcard : Fintype.card β = Fintype.card α := Fintype.card_congr e
+  rw [intrinsicTimeReversalSign, intrinsicTimeReversalSign, hcard,
+    timeReversalPeriodicTrace, timeReversalPeriodicTrace, mpo_reindexPhysical]
+  let P : β × β ≃ α × α := Equiv.prodCongr e e
+  have hS : (pairSwapMatrix : Matrix (β × β) (β × β) ℂ) =
+      Matrix.reindex P.symm P.symm (pairSwapMatrix : Matrix (α × α) (α × α) ℂ) := by
     ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.swapMatrix_apply, P,
+    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, pairSwapMatrix_apply, P,
       Equiv.symm_symm, Equiv.prodCongr_apply, Prod.map, EmbeddingLike.apply_eq_iff_eq]
-  have hM : Matrix.reindex (finTwoArrowEquiv (Fin m')) (finTwoArrowEquiv (Fin m'))
+  have hM : Matrix.reindex (finTwoArrowEquiv β) (finTwoArrowEquiv β)
       (Matrix.reindex (reindexPhysicalConfigEquiv 2 e).symm (reindexPhysicalConfigEquiv 2 e).symm
         (mpo W 2)) =
       Matrix.reindex P.symm P.symm
-        (Matrix.reindex (finTwoArrowEquiv (Fin m')) (finTwoArrowEquiv (Fin m')) (mpo W 2)) := by
+        (Matrix.reindex (finTwoArrowEquiv α) (finTwoArrowEquiv α) (mpo W 2)) := by
     ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
     simp only [Matrix.reindex_apply, Matrix.submatrix_apply, P, Equiv.prodCongr_symm,
       Equiv.symm_symm, Equiv.prodCongr_apply, Prod.map]
     congr 1 <;> funext t <;> fin_cases t <;> rfl
   rw [hM]
   congr 1
-  set X := Matrix.reindex (finTwoArrowEquiv (Fin m')) (finTwoArrowEquiv (Fin m')) (mpo W 2)
-  calc Matrix.trace (Matrix.swapMatrix m' * Matrix.reindex P.symm P.symm X)
-      = Matrix.trace (Matrix.reindex P.symm P.symm (Matrix.swapMatrix m') *
+  set X := Matrix.reindex (finTwoArrowEquiv α) (finTwoArrowEquiv α) (mpo W 2)
+  calc Matrix.trace (pairSwapMatrix * Matrix.reindex P.symm P.symm X)
+      = Matrix.trace (Matrix.reindex P.symm P.symm pairSwapMatrix *
           Matrix.reindex P.symm P.symm X) := by rw [← hS]
-    _ = Matrix.trace (Matrix.reindex P.symm P.symm (Matrix.swapMatrix m' * X)) := by
+    _ = Matrix.trace (Matrix.reindex P.symm P.symm (pairSwapMatrix * X)) := by
         simp only [Matrix.reindex_apply, Matrix.submatrix_mul_equiv]
-    _ = Matrix.trace (Matrix.swapMatrix m' * X) := Matrix.trace_reindex _ _
+    _ = Matrix.trace (pairSwapMatrix * X) := Matrix.trace_reindex _ _
 
 /-- **Blocking parity of the time-reversal sign.** Let `𝒰 = V` be a time-reversal-invariant MPU in
 standard form described by `u`, `v`: the two-site block `V₂` carries standard-form data with
@@ -99,54 +100,41 @@ The proof follows the route recorded in the module docstring.
 
 Source: arXiv:1703.09188, Proposition `prop:sigma1-and-sigma2-equal`, lines 1643--1655, with
 the free choice of the blocked gates at lines 1657--1658. -/
-theorem TwoSiteStandardFormData.timeReversalSign_blocking_parity {d D : ℕ} {V : MPOTensor d D}
-    {u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
-    (S : TwoSiteStandardFormData (blockTwo V) u v)
-    (hTR : ∀ N : ℕ, 1 < N → Even N → mpo (blockTwo V) N = (mpo (blockTwo V) N)ᴴ)
-    {u₂ v₂ : Matrix (Fin (Kraus.blockPhysDim d 2) × Fin (Kraus.blockPhysDim d 2))
-      (Fin (Kraus.blockPhysDim d 2) × Fin (Kraus.blockPhysDim d 2)) ℂ}
-    (S₂ : TwoSiteStandardFormData (blockTwo (MPOTensor.blockTensor V 2)) u₂ v₂)
+theorem TwoSiteStandardFormData.timeReversalSign_blocking_parity
+    {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r ℓ₂ r₂ ℓₖ rₖ : ℕ}
+    {V : MPTensor (α × α) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData (V.blockOp 2) u v)
+    (hTR : ∀ N : ℕ, 1 < N → Even N → mpo (V.blockOp 2) N = (mpo (V.blockOp 2) N)ᴴ)
+    {u₂ : Matrix (Fin ℓ₂ × Fin r₂) ((Fin 2 → α) × (Fin 2 → α)) ℂ}
+    {v₂ : Matrix ((Fin 2 → α) × (Fin 2 → α)) (Fin r₂ × Fin ℓ₂) ℂ}
+    (S₂ : TwoSiteStandardFormData ((V.blockOp 2).blockOp 2) u₂ v₂)
     (k : ℕ) (hk : 0 < k)
-    {uₖ vₖ : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    (Sₖ : TwoSiteStandardFormData (blockTwo (MPOTensor.blockTensor V k)) uₖ vₖ) :
+    {uₖ : Matrix (Fin ℓₖ × Fin rₖ) ((Fin k → α) × (Fin k → α)) ℂ}
+    {vₖ : Matrix ((Fin k → α) × (Fin k → α)) (Fin rₖ × Fin ℓₖ) ℂ}
+    (Sₖ : TwoSiteStandardFormData ((V.blockOp k).blockOp 2) uₖ vₖ) :
     (Odd k → timeReversalSign uₖ vₖ = timeReversalSign u v) ∧
       (Even k → timeReversalSign uₖ vₖ = timeReversalSign u₂ v₂) := by
+  have : Nonempty α := S.phys_nonempty
   have : NeZero D := ⟨S.bond_pos.ne'⟩
-  have : NeZero (Kraus.blockPhysDim d 2) := ⟨by
-    rw [Kraus.blockPhysDim_eq_pow]
-    exact pow_ne_zero _ S.phys_pos.ne'⟩
-  -- The two-site block is the length-two blocking after relabelling each physical index.
-  have hW : blockTwo V = reindexPhysical (twoSiteBlockEquiv d) (MPOTensor.blockTensor V 2) :=
-    blockTwo_eq_blockTensor_reindex V
-  have hU :
-      MPOTensor.blockTensor V 2 = reindexPhysical (twoSiteBlockEquiv d).symm (blockTwo V) := by
-    rw [hW]
-    funext i j
-    simp [reindexPhysical]
-  have hMPU : IsMPU (MPOTensor.blockTensor V 2) := by
-    rw [hU]
-    exact (TwoSiteStandardFormData.isMPU _ _ _ S).reindexPhysical _
-  have hTR₂ : ∀ N : ℕ, 1 < N → Even N →
-      mpo (MPOTensor.blockTensor V 2) N = (mpo (MPOTensor.blockTensor V 2) N)ᴴ := by
-    intro N hN heven
-    rw [hU, mpo_reindexPhysical, Matrix.conjTranspose_reindex, ← hTR N hN heven]
+  have hMPU : IsMPU (V.blockOp 2) := TwoSiteStandardFormData.isMPU _ _ _ S
   -- Every sign is an intrinsic trace of a direct blocking of `V`.
-  have hblock : ∀ n : ℕ, intrinsicTimeReversalSign
-      (MPOTensor.blockTensor (MPOTensor.blockTensor V 2) n) =
-        intrinsicTimeReversalSign (MPOTensor.blockTensor V (2 * n)) := fun n ↦ by
-    rw [← reindexPhysical_blockTensor_blockTensor V 2 n, intrinsicTimeReversalSign_reindexPhysical]
-  have hsign : ∀ (n : ℕ) {a b : Matrix (Fin (Kraus.blockPhysDim d n) ×
-      Fin (Kraus.blockPhysDim d n)) (Fin (Kraus.blockPhysDim d n) ×
-      Fin (Kraus.blockPhysDim d n)) ℂ},
-      TwoSiteStandardFormData (blockTwo (MPOTensor.blockTensor V n)) a b →
-        timeReversalSign a b = intrinsicTimeReversalSign (MPOTensor.blockTensor V (2 * n)) := by
-    intro n a b T
-    rw [T.timeReversalSign_eq_intrinsic, ← reindexPhysical_blockTwo_blockTensor_two_mul V n,
+  have hblock : ∀ n : ℕ, intrinsicTimeReversalSign ((V.blockOp 2).blockOp n) =
+      intrinsicTimeReversalSign (V.blockOp (2 * n)) := fun n ↦ by
+    rw [← reindexPhysical_nestedBlockEquiv_blockOp_blockOp V (p := 2 * n) (m := 2) (e := n) rfl,
       intrinsicTimeReversalSign_reindexPhysical]
-  have hfirst : timeReversalSign u v = intrinsicTimeReversalSign (MPOTensor.blockTensor V 2) := by
-    rw [S.timeReversalSign_eq_intrinsic, hW, intrinsicTimeReversalSign_reindexPhysical]
-  obtain ⟨hodd, heven⟩ := hMPU.intrinsic_blocking_trace_parity hTR₂ k hk
+  have hsign : ∀ (n : ℕ) {ℓn rn : ℕ}
+      {a : Matrix (Fin ℓn × Fin rn) ((Fin n → α) × (Fin n → α)) ℂ}
+      {b : Matrix ((Fin n → α) × (Fin n → α)) (Fin rn × Fin ℓn) ℂ},
+      TwoSiteStandardFormData ((V.blockOp n).blockOp 2) a b →
+        timeReversalSign a b = intrinsicTimeReversalSign (V.blockOp (2 * n)) := by
+    intro n _ _ a b T
+    rw [T.timeReversalSign_eq_intrinsic, ← reindexPhysical_blockOp_two_blockOp_two_mul V n,
+      intrinsicTimeReversalSign_reindexPhysical]
+  have hfirst : timeReversalSign u v = intrinsicTimeReversalSign (V.blockOp 2) :=
+    S.timeReversalSign_eq_intrinsic
+  obtain ⟨hodd, heven⟩ := hMPU.intrinsic_blocking_trace_parity hTR k hk
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · rw [hsign k Sₖ, ← hblock k, hodd h, hfirst]
   · rw [hsign k Sₖ, ← hblock k, heven h, hblock 2, hsign 2 S₂]

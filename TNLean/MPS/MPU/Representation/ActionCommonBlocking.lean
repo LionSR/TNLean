@@ -33,51 +33,30 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor
 
-variable {d D₁ D₂ : ℕ}
-
-/-- The state tensor `A` blocked at length `L`, with its words numbered by `decodeBlockEquiv` so
-that it shares the numbered alphabet of the blocked operator tensors. -/
-local notation "𝔅[" A ", " L "]" =>
-  Kraus.reindexPhysical (Kraus.decodeBlockEquiv _ L) (Kraus.block A L)
-
-/-- Blocking commutes with the action tensor. The blocked state tensors are numbered by
-`decodeBlockEquiv`, the numbering of the blocked operator alphabet, so the contracted input
-word and the output use the same blocked alphabet on both sides.
-
-Source: arXiv:2502.20257, `main.tex` lines 1789--1870. -/
-theorem blockTensor_actTensor (T : MPOTensor d D₁) (A : MPSTensor d D₂) (L : ℕ) :
-    𝔅[actTensor T A, L] =
-      actTensor (blockTensor T L) 𝔅[A, L] := by
-  funext I
-  change Kraus.evalWord (actTensor T A) (List.ofFn (Kraus.decodeBlock d L I)) = _
-  rw [evalWord_actTensor, actTensor_apply]
-  rw [← (Kraus.decodeBlockEquiv d L).sum_comp]
-  simp only [blockTensor_apply]
-  rfl
+variable {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
 
 namespace GroupFamily
 
 universe u v
 
-variable {G : Type u} [Group G] {F : GroupFamily G d}
-  {X : Type v} [MulAction G X] {D : X → ℕ} {A : (x : X) → MPSTensor d (D x)}
+variable {G : Type u} [Group G] {F : GroupFamily G α}
+  {X : Type v} [MulAction G X] {D : X → ℕ} {A : (x : X) → MPTensor α (Fin (D x))}
 
 omit [Group G] [MulAction G X] in
 /-- Positive blocking preserves the periodic action law.
 Source: arXiv:2502.20257, `main.tex` lines 1782--1870, with the explicit
 periodic action hypothesis of arXiv:2203.12563, line 1064. -/
-theorem CarriesMPV.blockTensor {D₃ : ℕ} {T : MPOTensor d D₁}
-    {B : MPSTensor d D₂} {C : MPSTensor d D₃} (h : CarriesMPV T B C)
+theorem CarriesMPV.blockOp {D₃ : ℕ} {T : MPTensor (α × α) (Fin D₁)}
+    {B : MPTensor α (Fin D₂)} {C : MPTensor α (Fin D₃)} (h : CarriesMPV T B C)
     {L : ℕ} (hL : 0 < L) :
-    CarriesMPV (blockTensor T L) 𝔅[B, L] 𝔅[C, L] := by
+    CarriesMPV (T.blockOp L) (Kraus.block B L) (Kraus.block C L) := by
   intro N hN
   rw [mpo_mulVec_mpv]
   funext σ
-  rw [← blockTensor_actTensor]
+  rw [← blockOp_actTensor]
   have hSame := h.sameMPV₂Pos_actTensor (MPTensor.SameMPV₂Pos.refl B)
-    (N * L) (Nat.mul_pos hN hL) (Kraus.blockedConfigEquiv d N L σ)
-  simpa only [MPTensor.mpv, MPTensor.coeff, Kraus.evalWord_reindexPhysical, Kraus.evalWord_block,
-    List.map_ofFn, Function.comp_def, Kraus.decodeBlockEquiv_apply, Kraus.blockedConfigEquiv_eq,
+    (N * L) (Nat.mul_pos hN hL) (Kraus.blockConfigEquiv α N L σ)
+  simpa only [MPTensor.mpv, MPTensor.coeff, Kraus.evalWord_block,
     Kraus.ofFn_blockConfigEquiv] using hSame
 
 namespace BlockActionData
@@ -97,20 +76,20 @@ def HasExteriorBufferLength (ad : BlockActionData F A) (m : ℕ) : Prop :=
 /-- Blocking preserves the selected action reductions, with unchanged matrices
 and block-dependent source and target bonds.
 Source: arXiv:2502.20257, `eq:action_interior`, lines 1840--1870. -/
-noncomputable def block (ad : BlockActionData F A) (L : ℕ) :
-    BlockActionData (F.block L) (fun x ↦ 𝔅[A x, L]) where
+def block (ad : BlockActionData F A) (L : ℕ) :
+    BlockActionData (F.block L) (fun x ↦ Kraus.block (A x) L) where
   V := ad.V
   W := ad.W
   isReduction g x := by
     change MPTensor.IsReduction
-      (actTensor (blockTensor (F.tensor g) L) 𝔅[A x, L])
-      𝔅[A (g • x), L] (ad.V g x) (ad.W g x)
-    rw [← blockTensor_actTensor]
-    exact ((ad.isReduction g x).block L).reindexPhysical _
+      (actTensor ((F.tensor g).blockOp L) (Kraus.block (A x) L))
+      (Kraus.block (A (g • x)) L) (ad.V g x) (ad.W g x)
+    rw [← blockOp_actTensor]
+    exact (ad.isReduction g x).block L
 
 /-- The interior action identity, including the empty word.
 Source: arXiv:2502.20257, `eq:action_interior`, lines 1840--1870 (`n ≥ 0`). -/
-theorem interior (ad : BlockActionData F A) (g : G) (x : X) (w : List (Fin d)) :
+theorem interior (ad : BlockActionData F A) (g : G) (x : X) (w : List α) :
     ad.V g x * Kraus.evalWord (actTensor (F.tensor g) (A x)) w * ad.W g x =
       Kraus.evalWord (A (g • x)) w :=
   (ad.isReduction g x).evalWord w
@@ -118,7 +97,7 @@ theorem interior (ad : BlockActionData F A) (g : G) (x : X) (w : List (Fin d)) :
 /-- Source-form exterior identity, with a nonempty center and independently
 sized buffers. Source: arXiv:2502.20257, `eq:action_exterior`, lines 1789--1870. -/
 theorem exterior (ad : BlockActionData F A) {m : ℕ} (h : ad.HasExteriorBufferLength m)
-    (g : G) (x : X) (p c q : List (Fin d)) (hc : c ≠ [])
+    (g : G) (x : X) (p c q : List α) (hc : c ≠ [])
     (hp : m ≤ p.length) (hq : m ≤ q.length) :
     Kraus.evalWord (actTensor (F.tensor g) (A x)) p * ad.W g x *
         Kraus.evalWord (A (g • x)) c * ad.V g x *
@@ -136,12 +115,12 @@ theorem block_hasExteriorBufferLength_one (ad : BlockActionData F A)
     (ad.block L).HasExteriorBufferLength 1 := by
   intro g x
   change MPSTensor.IsReductionExteriorBufferLength
-    (actTensor (blockTensor (F.tensor g) L) 𝔅[A x, L])
-    𝔅[A (g • x), L] (ad.V g x) (ad.W g x) 1
-  rw [← blockTensor_actTensor]
-  exact (((ad.isReduction g x).isReductionExteriorBufferLength_nilpotencyLength
+    (actTensor ((F.tensor g).blockOp L) (Kraus.block (A x) L))
+    (Kraus.block (A (g • x)) L) (ad.V g x) (ad.W g x) 1
+  rw [← blockOp_actTensor]
+  exact ((ad.isReduction g x).isReductionExteriorBufferLength_nilpotencyLength
     ((hperm g x).sameMPV₂Pos_actTensor (MPTensor.SameMPV₂Pos.refl _))).block hL
-      (by have := hN g x; change ad.nilpotencyLength g x - 1 ≤ 1 * L; omega)).reindexPhysical _
+      (by have := hN g x; change ad.nilpotencyLength g x - 1 ≤ 1 * L; omega)
 
 section Finite
 
@@ -215,7 +194,7 @@ theorem exists_block_blockActionData_one [Finite G] [Finite X]
     (hA : ∀ x, Kraus.IsNormal (A x)) (hD : ∀ x, 0 < D x)
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) :
     ∃ L : ℕ, 0 < L ∧ ∃ ad :
-      BlockActionData (F.block L) (fun x ↦ 𝔅[A x, L]),
+      BlockActionData (F.block L) (fun x ↦ Kraus.block (A x) L),
       ad.HasExteriorBufferLength 1 := by
   classical
   let := Fintype.ofFinite G
@@ -234,14 +213,15 @@ as an existence premise.
 The periodic action hypothesis is left implicit in the printed passage; it
 is stated explicitly here as in arXiv:2203.12563, line 1064. -/
 theorem exists_block_blockActionData_one_of_isPretransitive [Finite G]
+    [DecidableEq α]
     [MulAction.IsPretransitive G X] (hF : F.IsRepresentation)
     (hA : ∀ x, Kraus.IsInjective (A x)) (hD : ∀ x, 0 < D x)
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) :
     ∃ L : ℕ, 0 < L ∧ (F.block L).IsRepresentation ∧
-      (∀ x, Kraus.IsInjective 𝔅[A x, L]) ∧
-      (∀ g x, CarriesMPV ((F.block L).tensor g) 𝔅[A x, L]
-        𝔅[A (g • x), L]) ∧
-      ∃ ad : BlockActionData (F.block L) (fun x ↦ 𝔅[A x, L]),
+      (∀ x, Kraus.IsInjective (Kraus.block (A x) L)) ∧
+      (∀ g x, CarriesMPV ((F.block L).tensor g) (Kraus.block (A x) L)
+        (Kraus.block (A (g • x)) L)) ∧
+      ∃ ad : BlockActionData (F.block L) (fun x ↦ Kraus.block (A x) L),
         ad.HasExteriorBufferLength 1 := by
   classical
   have : Finite X := by
@@ -252,10 +232,9 @@ theorem exists_block_blockActionData_one_of_isPretransitive [Finite G]
         (fun x ↦ MulAction.exists_smul_eq G (Classical.choice hX) x)
   obtain ⟨L, hL, ad, had⟩ :=
     exists_block_blockActionData_one (fun x ↦ (hA x).isNormal) hD hperm
-  refine ⟨L, hL, hF.block F L hL, ?_, fun g x ↦ (hperm g x).blockTensor hL, ad, had⟩
+  refine ⟨L, hL, hF.block F L hL, ?_, fun g x ↦ (hperm g x).blockOp hL, ad, had⟩
   intro x
-  refine (MPSTensor.isInjective_reindexPhysical_equiv _ _).2
-    ((Kraus.isNBlkInjective_iff_isInjective_block (A x) L).1 ?_)
+  refine (Kraus.isNBlkInjective_iff_isInjective_block (A x) L).1 ?_
   simpa using MPTensor.isNBlkInjective_mul_of_isNBlkInjective (A x) hL
     (Kraus.isNBlkInjective_one_of_isInjective (hA x))
 

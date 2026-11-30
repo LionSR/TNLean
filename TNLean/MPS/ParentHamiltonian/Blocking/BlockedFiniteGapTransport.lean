@@ -53,7 +53,7 @@ arXiv:cond-mat/9410110, Section 3, equations (3.12)--(3.14). -/
 theorem hamiltonian_chainTranslates_gap_of_blocked_gap
     (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hh : h.PosSemidef)
     (hKN : K ≤ N) (hcover : R + L ≤ K * L + 1)
-    {γ : ℝ} (hγ : 0 < γ)
+    {γ : ℝ} (_hγ : 0 < γ)
     (hGap : ∀ z : ℂ, Module.End.HasEigenvalue
       (Matrix.toEuclideanLin
         ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)) z →
@@ -90,7 +90,7 @@ theorem hamiltonian_chainTranslates_gap_of_blocked_gap
     hGap μ ((Matrix.hasEigenvalue_toEuclideanLin_reindex_iff (Kraus.blockConfigEquiv α N L)
       ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian) μ).mp hμ)
   have hTransfer := hP.forall_hasEigenvalue_of_smul_le_of_le_smul hQ
-    zero_lt_one hM hM hγ
+    zero_lt_one hM hM
     (by simpa only [Complex.ofReal_one, one_smul, Complex.ofReal_natCast] using hUpper')
     (smul_le_smul_of_nonneg_left hLower'
       (show (0 : ℂ) ≤ ((K * L + 1 - R : ℕ) : ℝ) by exact_mod_cast hM.le)) hGap'

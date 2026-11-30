@@ -252,14 +252,14 @@ namespace GroupFamily
 
 universe u
 
-variable {G : Type u} [Group G] {F : GroupFamily G d}
+variable {G : Type u} [Group G] {F : GroupFamily G (Fin d)}
 
 /-- A group family is **on-site** when every periodic operator is a tensor power of a one-site
 matrix, `U_g = u_g^{⊗ N}` on every nonempty chain.
 
 Source: arXiv:2203.12563, `Papers/2203.12563/REsubmission.tex` line 658 ("the symmetry is
 on-site, `O_g = (u_g)^{⊗ n}`") and line 842 ("`U_g = u_g^{⊗ n}`"). -/
-def IsOnSite (F : GroupFamily G d) : Prop :=
+def IsOnSite (F : GroupFamily G (Fin d)) : Prop :=
   ∃ u : G → Matrix (Fin d) (Fin d) ℂ, ∀ g N, 0 < N → ∀ σ τ : Fin N → Fin d,
     mpo (F.tensor g) N σ τ = ∏ n, u g (σ n) (τ n)
 
@@ -329,7 +329,7 @@ Scalar three-cochains are indexed by groups in `Type`. -/
 
 namespace GroupFamily
 
-variable {G : Type} [Group G] {F : GroupFamily G d}
+variable {G : Type} [Group G] {F : GroupFamily G (Fin d)}
 
 /-- **Closed fusion forces a trivial three-cocycle.** For an injective matrix product operator
 representation of a group with `U_g U_h = U_{gh}`, `U_e = 1`, and closed fusion, the anomaly
@@ -399,7 +399,7 @@ vanishes. The group lives in `Type`, as Mathlib's group cohomology requires.
 
 Source: arXiv:2203.12563, Lemma, `Papers/2203.12563/REsubmission.tex` lines 1211--1213
 ("In particular, the MPO representation is characterized by a trivial `3`-cocycle"). -/
-theorem anomalyClass_eq_zero_of_closed_fusion {G : Type} [Group G] {F : GroupFamily G d}
+theorem anomalyClass_eq_zero_of_closed_fusion {G : Type} [Group G] {F : GroupFamily G (Fin d)}
     (hF : F.IsNormalRepresentation)
     (hinj : ∀ g, Kraus.IsInjective (F.tensor g))
     (hone : ∀ N, 0 < N → mpo (F.tensor 1) N = 1)

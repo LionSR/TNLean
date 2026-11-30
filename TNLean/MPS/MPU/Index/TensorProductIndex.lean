@@ -45,21 +45,18 @@ theorem IsMPUCanonicalFormII.index_tensorProduct
   let : NeZero (d * e) := ⟨mul_ne_zero (NeZero.ne d) (NeZero.ne e)⟩
   let : NeZero (D * E) := ⟨mul_ne_zero (NeZero.ne D) (NeZero.ne E)⟩
   obtain ⟨k, hk, hSU, hSV, hSW⟩ :=
-    hU.isMPU.exists_common_blockTensor_isMPUSimple_three hV.isMPU
+    hU.isMPU.exists_common_blockOp_isMPUSimple_three hV.isMPU
       (hU.tensorProduct hV).isMPU
-  exact let hu := hU.sourceRanks_blockTensor_pos hk hSU
-    let hv := hV.sourceRanks_blockTensor_pos hk hSV
-    let hw := (hU.tensorProduct hV).sourceRanks_blockTensor_pos hk hSW
+  exact let hu := hU.sourceRanks_blockOp_pos hk hSU
+    let hv := hV.sourceRanks_blockOp_pos hk hSV
+    let hw := (hU.tensorProduct hV).sourceRanks_blockOp_pos hk hSW
     ((hU.tensorProduct hV).sourceIndexValue_eq_index
       hk hSW hw.1 hw.2).symm.trans
       ((sourceIndexValue_eq_add_of_common_rank_product
-        (MPOTensor.blockTensor U k) (MPOTensor.blockTensor V k)
-        (MPOTensor.blockTensor (MPOTensor.tensorProduct U V) k)
+        (U.blockOp k) (V.blockOp k) ((MPOTensor.tensorProduct U V).blockOp k)
         1 Nat.one_pos hu.1 hu.2 hv.1 hv.2 hw.1 hw.2
-        (by simp only [blockTensor_tensorProduct, rightRank_reindexPhysical,
-          rightRank_tensorProduct, one_mul])
-        (by simp only [blockTensor_tensorProduct, leftRank_reindexPhysical,
-          leftRank_tensorProduct, one_mul])).trans
+        (by simp only [rightRank_blockOp_tensorProduct, one_mul])
+        (by simp only [leftRank_blockOp_tensorProduct, one_mul])).trans
         (congrArg₂ (· + ·)
           (hU.sourceIndexValue_eq_index hk hSU hu.1 hu.2)
           (hV.sourceIndexValue_eq_index hk hSV hv.1 hv.2)))

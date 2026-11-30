@@ -218,7 +218,7 @@ produce the dyadic powers $\E_B^{2^n}$.
     \lean{MPSTensor.scalarUnitTensor_isNormalTensor}
     \lean{MPSTensor.cube_phase_blocked_gauge_identity}
     \lean{MPSTensor.cubePhaseDoubledTensor_isMPDO}
-    \lean{MPSTensor.cubePhaseDoubledTensor_isCPSVCanonicalForm}
+    \lean{MPSTensor.cubePhaseDoubledTensor_isCanonicalForm}
     \lean{MPSTensor.cubePhaseDoubledTensor_exists_weightNormalized}
     \lean{MPSTensor.cubePhaseTensor_isPureOneLetterRFPViaTSUpToVirtualGauge}
     \lean{MPSTensor.cubePhaseTensor_not_isTransferIdempotent}
@@ -285,7 +285,7 @@ produce the dyadic powers $\E_B^{2^n}$.
 \end{remark}
 
 \begin{definition}[Virtual-insertion auxiliary condition]\label{def:is_cid}
-    \lean{MPSTensor.IsCID}
+    \lean{MPSTensor.IsVirtualCID}
     \leanok
     \uses{def:connected_correlator}
     An MPS tensor satisfies virtual-insertion distance independence if for every
@@ -467,18 +467,9 @@ produce the dyadic powers $\E_B^{2^n}$.
     \end{align}
 \end{proof}
 
-\begin{definition}[Virtual-insertion zero correlation length]\label{def:is_zcl}
-    \lean{MPSTensor.IsZCL}
-    \leanok
-    \uses{def:is_locally_orthogonal,def:is_bnt_zcl,def:is_cid,def:source_bnt_zcl}
-    A tensor $A$ satisfies the virtual-insertion zero-correlation-length
-    condition if its transfer map is idempotent ($\E_A^2=\E_A$) and it satisfies
-    virtual-insertion distance independence (Definition~\ref{def:is_cid}).
-\end{definition}
-
 \begin{lemma}[Virtual-insertion distance independence implies RFP]%
     \label{thm:isCID_implies_isTransferIdempotent}
-    \lean{MPSTensor.isCID_implies_isTransferIdempotent}
+    \lean{MPSTensor.isVirtualCID_implies_isTransferIdempotent}
     \leanok
     \uses{def:is_cid,def:mps_transfer_idempotence,def:transfer_map}
     If the virtual-insertion condition (Definition~\ref{def:is_cid}) holds for
@@ -501,22 +492,17 @@ produce the dyadic powers $\E_B^{2^n}$.
     for all $Z$, concluding $\E_A^2=\E_A$.
 \end{proof}
 
-\begin{theorem}[Redundancy of the one-block auxiliary condition]%
-    \label{thm:zcl_iff_idempotent_transfer}
-    \lean{MPSTensor.zcl_iff_idempotent_transfer}
+\begin{lemma}[Transfer idempotence implies virtual-insertion distance independence]%
+    \label{thm:isTransferIdempotent_isVirtualCID}
+    \lean{MPSTensor.IsTransferIdempotent.isVirtualCID}
     \leanok
-    \uses{def:mps_transfer_idempotence,def:is_cid,def:is_locally_orthogonal}
-    A tensor satisfies the virtual-insertion zero-correlation-length condition
-    (Definition~\ref{def:is_zcl}) if and only if its transfer map is
-    idempotent:
-    \begin{align}
-        \text{IsZCL}(A) \iff \E_A^2 = \E_A.
-        \notag
-    \end{align}
-\end{theorem}
+    \uses{def:mps_transfer_idempotence,def:is_cid}
+    If the transfer map of $A$ is idempotent, $\E_A^2 = \E_A$, then $A$
+    satisfies virtual-insertion distance independence
+    (Definition~\ref{def:is_cid}).
+\end{lemma}
 \begin{proof}\leanok
-    The forward direction is immediate from Definition~\ref{def:is_zcl}.
-    Conversely, idempotence gives $\E_A^n=\E_A$ for all $n\ge1$. For every
+    Idempotence gives $\E_A^n=\E_A$ for all $n\ge1$. For every
     positive-definite right fixed point $\rho^R$, all virtual matrices $X,Y$,
     and all $n\ge1$,
     \begin{align}

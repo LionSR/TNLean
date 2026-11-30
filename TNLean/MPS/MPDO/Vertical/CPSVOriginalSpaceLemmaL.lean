@@ -35,9 +35,9 @@ vanish only through their zero raw weights.
 
 ### Main results
 
-* `MPTensor.IsCPSVCanonicalForm.gramDressing_eq_of_two_grouped_corners`: the pairwise Figure 8
+* `MPTensor.IsCanonicalForm.gramDressing_eq_of_two_grouped_corners`: the pairwise Figure 8
   identity under literal CPSV canonical form.
-* `MPTensor.IsCPSVCanonicalForm.gram_eq_pos_smul_gram_of_two_grouped_corners`: the positive
+* `MPTensor.IsCanonicalForm.gram_eq_pos_smul_gram_of_two_grouped_corners`: the positive
   relative Gram scalar for a normal representative.
 
 ### References
@@ -125,11 +125,11 @@ private theorem cast_linearMarkedTensor
   subst n
   rfl
 
-section CPSVCanonicalFormData.BNTRefinement
+section CanonicalFormData.BNTRefinement
 
-open MPTensor.CPSVCanonicalFormData.BNTRefinement
+open MPTensor.CanonicalFormData.BNTRefinement
 
-variable {A : MPSTensor d D} {data : CPSVCanonicalFormData A}
+variable {A : MPSTensor d D} {data : CanonicalFormData A}
 
 set_option linter.style.longLine false in
 /-- Linear marking of the full grouped tensor is exactly the full grouped marked tensor formed
@@ -139,7 +139,7 @@ Every copy carries its raw weight and phase.
 
 Source: arXiv:1606.00608, Appendix C.3, lines 1848--1858. -/
 theorem
-    _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.linearMarkedTensor_groupedTensor_eq_groupedMarkedTensor
+    _root_.MPTensor.CanonicalFormData.BNTRefinement.linearMarkedTensor_groupedTensor_eq_groupedMarkedTensor
     (ref : data.BNTRefinement) (f : Fin e → Fin d → ℂ) :
     linearMarkedTensor f ref.groupedTensor =
       ref.groupedMarkedTensor
@@ -195,7 +195,7 @@ coisometry in the orientation `U * Uᴴ = 1`, the listed block gauge, and the fu
 grouped tensor.
 
 Source: arXiv:1606.00608, Appendix C.3, Lemma L, lines 1835--1858. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.linearMarkedTensor_eq_of_trace_agree
+theorem _root_.MPTensor.CanonicalFormData.BNTRefinement.linearMarkedTensor_eq_of_trace_agree
     (ref : data.BNTRefinement) (f g : Fin e → Fin d → ℂ)
     (hTrace : ∀ (L : ℕ), 0 < L → ∀ (u : Fin e) (w : Fin L → Fin d),
       Matrix.trace (linearMarkedTensor f A u * Kraus.evalWord A (List.ofFn w)) =
@@ -254,7 +254,7 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.linearMarkedTensor_e
 /-- Physical first-site Lemma L in the original bond coordinates of a literal CPSV canonical
 form. -/
 theorem
-    _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.insertedTensor_eq_of_firstSiteActionAgree
+    _root_.MPTensor.CanonicalFormData.BNTRefinement.insertedTensor_eq_of_firstSiteActionAgree
     (ref : data.BNTRefinement) {Y Z : Matrix (Fin d) (Fin d) ℂ}
     (hAct : FirstSiteActionAgree A Y Z) :
     insertedTensor Y A = insertedTensor Z A := by
@@ -263,16 +263,16 @@ theorem
   simpa [linearMarkedTensor, insertedTensor] using
     hAct.trace_evalWord u (List.ofFn w)
 
-end CPSVCanonicalFormData.BNTRefinement
+end CanonicalFormData.BNTRefinement
 
-section IsCPSVCanonicalForm
+section IsCanonicalForm
 
-open MPTensor.IsCPSVCanonicalForm
+open MPTensor.IsCanonicalForm
 
 /-- Predicate-level form of Lemma L in the original bond coordinates of a literal CPSV canonical
 form, on any finite physical alphabet. -/
-theorem _root_.MPTensor.IsCPSVCanonicalForm.linearMarkedTensor_eq_of_trace_agree
-    {α : Type*} [Fintype α] (A : MPTensor α (Fin D)) (hCanonical : IsCPSVCanonicalForm A)
+theorem _root_.MPTensor.IsCanonicalForm.linearMarkedTensor_eq_of_trace_agree
+    {α : Type*} [Fintype α] (A : MPTensor α (Fin D)) (hCanonical : IsCanonicalForm A)
     (f g : Fin e → α → ℂ)
     (hTrace : ∀ (L : ℕ), 0 < L → ∀ (u : Fin e) (w : Fin L → α),
       Matrix.trace (linearMarkedTensor f A u * Kraus.evalWord A (List.ofFn w)) =
@@ -294,8 +294,8 @@ theorem _root_.MPTensor.IsCPSVCanonicalForm.linearMarkedTensor_eq_of_trace_agree
 
 /-- Predicate-level physical first-site Lemma L in the original bond coordinates of a literal
 CPSV canonical form, on any finite physical alphabet. -/
-theorem _root_.MPTensor.IsCPSVCanonicalForm.insertedTensor_eq_of_firstSiteActionAgree
-    {α : Type*} [Fintype α] (A : MPTensor α (Fin D)) (hCanonical : IsCPSVCanonicalForm A)
+theorem _root_.MPTensor.IsCanonicalForm.insertedTensor_eq_of_firstSiteActionAgree
+    {α : Type*} [Fintype α] (A : MPTensor α (Fin D)) (hCanonical : IsCanonicalForm A)
     {Y Z : Matrix α α ℂ} (hAct : FirstSiteActionAgree A Y Z) :
     insertedTensor Y A = insertedTensor Z A := by
   classical
@@ -307,7 +307,7 @@ theorem _root_.MPTensor.IsCPSVCanonicalForm.insertedTensor_eq_of_firstSiteAction
   funext i
   simpa [Kraus.reindexPhysical] using congrFun h (eα i)
 
-end IsCPSVCanonicalForm
+end IsCanonicalForm
 
 end MPSTensor
 
@@ -318,7 +318,7 @@ section
 open scoped Matrix ComplexOrder
 open MPOTensor
 
-namespace MPTensor.IsCPSVCanonicalForm
+namespace MPTensor.IsCanonicalForm
 
 open MPSTensor
 
@@ -338,7 +338,7 @@ similarity equations; it does not construct the representative group or its corn
 
 Source: arXiv:1606.00608, proof of Proposition 4.13, Figures 7--8 and lines 1909--1919. -/
 theorem gramDressing_eq_of_two_grouped_corners
-    (M : MPOTensor d D) (hCanonical : IsCPSVCanonicalForm M) (hM : IsMPDO M)
+    (M : MPOTensor d D) (hCanonical : IsCanonicalForm M) (hM : IsMPDO M)
     (A : MPOTensor D n)
     (VX VY : Matrix (Fin d) (Fin n) ℂ) (X Y : GL (Fin n) ℂ)
     (cX cY : ℂ) (hcX : (0 : ℂ) < cX) (hcY : (0 : ℂ) < cY)
@@ -394,7 +394,7 @@ similarity equations; it does not construct the representative group or its corn
 Source: arXiv:1606.00608, proof of Proposition 4.13, equation `eq3:proof.IV.12` and lines
 1909--1921. -/
 theorem gram_eq_pos_smul_gram_of_two_grouped_corners
-    (M : MPOTensor d D) (hCanonical : IsCPSVCanonicalForm M) (hM : IsMPDO M)
+    (M : MPOTensor d D) (hCanonical : IsCanonicalForm M) (hM : IsMPDO M)
     (A : MPOTensor D n) (hA : Kraus.IsNormal A)
     (VX VY : Matrix (Fin d) (Fin n) ℂ) (X Y : GL (Fin n) ℂ)
     (cX cY : ℂ) (hcX : (0 : ℂ) < cX) (hcY : (0 : ℂ) < cY)
@@ -416,6 +416,6 @@ theorem gram_eq_pos_smul_gram_of_two_grouped_corners
   intro v
   simpa only [gramDressing] using congrFun hDress v
 
-end MPTensor.IsCPSVCanonicalForm
+end MPTensor.IsCanonicalForm
 
 end

@@ -40,8 +40,9 @@ noncomputable def obcScalarState (b : ℕ → ℕ)
     (A : ∀ k, Fin d → Matrix (Fin (b k)) (Fin (b (k + 1))) ℂ)
     (N : ℕ) (hleft : b 0 = 1) (hright : b N = 1) :
     EuclideanSpace ℂ (Fin N → Fin d) :=
-  WithLp.toLp 2 fun w ↦ Kraus.rectangularEval b (fun k : Fin N ↦ A k.val) w
-    (Fin.cast hleft.symm 0) (Fin.cast hright.symm 0)
+  WithLp.toLp 2 fun w ↦
+    Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b k)) (fun k : Fin N ↦ A k.val) w
+      (Fin.cast hleft.symm 0) (Fin.cast hright.symm 0)
 
 /-- The coefficients of the actual scalar-endpoint open chain.
 Source: PGVWC07, Theorem 9, lines 1195–1205. -/
@@ -49,7 +50,7 @@ Source: PGVWC07, Theorem 9, lines 1195–1205. -/
     (A : ∀ k, Fin d → Matrix (Fin (b k)) (Fin (b (k + 1))) ℂ)
     (N : ℕ) (hleft : b 0 = 1) (hright : b N = 1) (w : Fin N → Fin d) :
     obcScalarState b A N hleft hright w =
-      Kraus.rectangularEval b (fun k : Fin N ↦ A k.val) w
+      Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b k)) (fun k : Fin N ↦ A k.val) w
         (Fin.cast hleft.symm 0) (Fin.cast hright.symm 0) := rfl
 
 /-- Sitewise canonical row-isometry and singleton endpoint bonds normalize the
@@ -67,7 +68,8 @@ theorem norm_obcScalarState_eq_one (b : ℕ → ℕ)
   have hrow := obc_rectangularEval_row_isometry b A N hA
   have hd : (default : Fin (b N)) = r := Subsingleton.elim _ _
   have hentry : ∑ w : Fin N → Fin d,
-      ‖Kraus.rectangularEval b (fun k : Fin N ↦ A k.val) w l r‖ ^ 2 = 1 := by
+      ‖Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b k))
+        (fun k : Fin N ↦ A k.val) w l r‖ ^ 2 = 1 := by
     have h := congrArg (fun M : Matrix (Fin (b 0)) (Fin (b 0)) ℂ ↦ (M l l).re) hrow
     simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
       Fintype.sum_unique, hd, Complex.re_sum, Matrix.one_apply_eq, Complex.one_re] at h
@@ -113,7 +115,7 @@ theorem obcBoundaryState_one_eq_obcScalarState (b : ℕ → ℕ)
   let _ : Unique (Fin (b N)) := Equiv.unique (finCongr hright)
   ext w
   change Matrix.trace (Matrix.of (fun _ _ ↦ (1 : ℂ)) *
-    Kraus.rectangularEval b (fun k : Fin N ↦ A k.val) w) = _
+    Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b k)) (fun k : Fin N ↦ A k.val) w) = _
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.of_apply,
     Fintype.sum_unique, one_mul,
     obcScalarState_apply]

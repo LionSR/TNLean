@@ -10,6 +10,7 @@ import QICLean.ManyBody.Hamiltonian.Translation
 import QICLean.Algebra.Combinatorics.ZModDisplacement
 import QICLean.ManyBody.Sites.GraphBall
 import QICLean.Algebra.Hermitian.HermitianPartSum
+import QICLean.Spectral.Perturbation.GapPerturbation
 
 /-!
 # Periodic neighbouring-block operators from local Gaussian filters
@@ -227,26 +228,6 @@ private theorem periodic_local_filter_data {N ℓ d R S m : ℕ} [NeZero d]
   · exact_mod_cast hS i
   · exact hJ i
   · exact hJ i
-
-private theorem norm_error_gap_transfer {α : Type*} [Fintype α] [DecidableEq α]
-    {H M : Matrix α α ℂ} (hH : H.IsHermitian) (hM : M.IsHermitian)
-    {E₀ Δ ε : ℝ} {Ω : EuclideanSpace ℂ α}
-    (hgap : (H - (E₀ : ℂ) • 1 - (Δ : ℂ) •
-      (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef)
-    (herr : ‖M - H‖ ≤ ε) :
-    (M - ((E₀ - ε : ℝ) : ℂ) • 1 - (Δ : ℂ) •
-      (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef := by
-  have hlo : -((‖M - H‖ : ℝ) • (1 : Matrix α α ℂ)) ≤ M - H := by
-    simpa only [Algebra.algebraMap_eq_smul_one] using
-      (hM.sub hH).isSelfAdjoint.neg_algebraMap_norm_le_self
-  have hnorm : (M - H + ((‖M - H‖ : ℝ) : ℂ) • 1).PosSemidef := by
-    apply Matrix.nonneg_iff_posSemidef.mp
-    simpa only [Complex.coe_smul] using (neg_le_iff_add_nonneg.mp hlo)
-  have hscalar : (((ε - ‖M - H‖ : ℝ) : ℂ) • (1 : Matrix α α ℂ)).PosSemidef :=
-    Matrix.PosSemidef.one.smul (by exact_mod_cast sub_nonneg.mpr herr)
-  convert (hgap.add hnorm).add hscalar using 1
-  push_cast
-  module
 
 /-- Construct the periodic pair family from the original finite-range Hamiltonian.
 The pair at edge `j` acts only on blocks `j - 1` and `j`, including the closing

@@ -64,22 +64,22 @@ namespace SpinChain
 
 section Finite
 
-variable {d : ℕ} {Λ Γ : Finset ℤ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {Λ Γ : Finset ℤ}
 
-private lemma reindex_localInclusion (h : Λ ⊆ Γ) (A : LocalAlgebra d Λ) :
+private lemma reindex_localInclusion (h : Λ ⊆ Γ) (A : LocalAlgebra α Λ) :
     CStarMatrix.reindexₐ ℂ ℂ (Config.splitEquiv h) (localInclusion h A) =
-      CStarMatrix.leftKroneckerEmbed (n := Config d (Γ \ Λ)) A := by
+      CStarMatrix.leftKroneckerEmbed (n := Config α (Γ \ Λ)) A := by
   ext p q
   rw [CStarMatrix.reindexₐ_apply, CStarMatrix.leftKroneckerEmbed_apply_apply]
   change localInclusion h A ((Config.splitEquiv h).symm p) ((Config.splitEquiv h).symm q) = _
   simp
 
 private lemma reindex_localInclusion_sdiff (h : Λ ⊆ Γ)
-    (B : LocalAlgebra d (Γ \ Λ)) :
+    (B : LocalAlgebra α (Γ \ Λ)) :
     CStarMatrix.reindexₐ ℂ ℂ (Config.splitEquiv h)
         (localInclusion (Finset.sdiff_subset : Γ \ Λ ⊆ Γ) B) =
       CStarMatrix.ofMatrix
-        (Matrix.rightKroneckerEmbed (m := Config d Λ) (CStarMatrix.ofMatrix.symm B)) := by
+        (Matrix.rightKroneckerEmbed (m := Config α Λ) (CStarMatrix.ofMatrix.symm B)) := by
   ext p q
   rw [CStarMatrix.reindexₐ_apply]
   change localInclusion (Finset.sdiff_subset : Γ \ Λ ⊆ Γ) B
@@ -100,7 +100,7 @@ private lemma reindex_localInclusion_sdiff (h : Λ ⊆ Γ)
           ((Config.splitEquiv h).symm q)).2 ↔ p.1 = q.1 := by
     simpa only [Config.restrict_splitEquiv_symm] using
       (Config.splitEquiv_sdiff_snd_eq_iff_restrict
-        (d := d) h ((Config.splitEquiv h).symm p) ((Config.splitEquiv h).symm q))
+        (α := α) h ((Config.splitEquiv h).symm p) ((Config.splitEquiv h).symm q))
   by_cases hpq : p.1 = q.1
   · have hsnd := heq.mpr hpq
     simp [hpq, hsnd]
@@ -113,51 +113,51 @@ of a retained region is exactly the image of the retained-region inclusion.
 This is elementary finite tensor-factor infrastructure and is not a separately named theorem of
 arXiv:1703.09188 or Schumacher--Werner. -/
 theorem mem_range_localInclusion_iff_commute_complement (h : Λ ⊆ Γ)
-    (A : LocalAlgebra d Γ) :
-    A ∈ Set.range (localInclusion (d := d) h) ↔
-      ∀ B : LocalAlgebra d (Γ \ Λ),
+    (A : LocalAlgebra α Γ) :
+    A ∈ Set.range (localInclusion (α := α) h) ↔
+      ∀ B : LocalAlgebra α (Γ \ Λ),
         Commute A (localInclusion (Finset.sdiff_subset : Γ \ Λ ⊆ Γ) B) := by
   constructor
   · rintro ⟨AΛ, rfl⟩ B
     rw [commute_iff_eq]
-    let e := CStarMatrix.reindexₐ ℂ ℂ (Config.splitEquiv (d := d) h)
+    let e := CStarMatrix.reindexₐ ℂ ℂ (Config.splitEquiv (α := α) h)
     apply e.injective
     rw [map_mul, map_mul]
     have hleft : e.toRingEquiv (localInclusion h AΛ) =
-        CStarMatrix.leftKroneckerEmbed (n := Config d (Γ \ Λ)) AΛ :=
+        CStarMatrix.leftKroneckerEmbed (n := Config α (Γ \ Λ)) AΛ :=
       reindex_localInclusion h AΛ
     have hright : e.toRingEquiv
         (localInclusion (Finset.sdiff_subset : Γ \ Λ ⊆ Γ) B) =
         CStarMatrix.ofMatrix
-          (Matrix.rightKroneckerEmbed (m := Config d Λ) (CStarMatrix.ofMatrix.symm B)) :=
+          (Matrix.rightKroneckerEmbed (m := Config α Λ) (CStarMatrix.ofMatrix.symm B)) :=
       reindex_localInclusion_sdiff h B
     rw [hleft, hright]
     apply CStarMatrix.ext
     intro p q
     change ((CStarMatrix.ofMatrix.symm AΛ ⊗ₖ
-        (1 : Matrix (Config d (Γ \ Λ)) (Config d (Γ \ Λ)) ℂ)) *
-      ((1 : Matrix (Config d Λ) (Config d Λ) ℂ) ⊗ₖ
+        (1 : Matrix (Config α (Γ \ Λ)) (Config α (Γ \ Λ)) ℂ)) *
+      ((1 : Matrix (Config α Λ) (Config α Λ) ℂ) ⊗ₖ
         CStarMatrix.ofMatrix.symm B)) p q =
-      (((1 : Matrix (Config d Λ) (Config d Λ) ℂ) ⊗ₖ
+      (((1 : Matrix (Config α Λ) (Config α Λ) ℂ) ⊗ₖ
         CStarMatrix.ofMatrix.symm B) *
       (CStarMatrix.ofMatrix.symm AΛ ⊗ₖ
-        (1 : Matrix (Config d (Γ \ Λ)) (Config d (Γ \ Λ)) ℂ))) p q
+        (1 : Matrix (Config α (Γ \ Λ)) (Config α (Γ \ Λ)) ℂ))) p q
     rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
     simp
   · intro hcomm
-    let e := CStarMatrix.reindexₐ ℂ ℂ (Config.splitEquiv (d := d) h)
-    let C : Matrix (Config d Λ × Config d (Γ \ Λ))
-        (Config d Λ × Config d (Γ \ Λ)) ℂ := CStarMatrix.ofMatrix.symm (e A)
-    have hC (B : Matrix (Config d (Γ \ Λ)) (Config d (Γ \ Λ)) ℂ) :
-        ((1 : Matrix (Config d Λ) (Config d Λ) ℂ) ⊗ₖ B) * C =
-          C * ((1 : Matrix (Config d Λ) (Config d Λ) ℂ) ⊗ₖ B) := by
-      let B' : LocalAlgebra d (Γ \ Λ) := CStarMatrix.ofMatrix B
+    let e := CStarMatrix.reindexₐ ℂ ℂ (Config.splitEquiv (α := α) h)
+    let C : Matrix (Config α Λ × Config α (Γ \ Λ))
+        (Config α Λ × Config α (Γ \ Λ)) ℂ := CStarMatrix.ofMatrix.symm (e A)
+    have hC (B : Matrix (Config α (Γ \ Λ)) (Config α (Γ \ Λ)) ℂ) :
+        ((1 : Matrix (Config α Λ) (Config α Λ) ℂ) ⊗ₖ B) * C =
+          C * ((1 : Matrix (Config α Λ) (Config α Λ) ℂ) ⊗ₖ B) := by
+      let B' : LocalAlgebra α (Γ \ Λ) := CStarMatrix.ofMatrix B
       have hmapped := (hcomm B').map e
       rw [reindex_localInclusion_sdiff] at hmapped
       exact hmapped.eq.symm
     obtain ⟨AΛ, hAΛ⟩ :=
       Matrix.exists_eq_kronecker_one_of_intertwines_span_eq_top
-        (A := fun B : Matrix (Config d (Γ \ Λ)) (Config d (Γ \ Λ)) ℂ => B)
+        (A := fun B : Matrix (Config α (Γ \ Λ)) (Config α (Γ \ Λ)) ℂ => B)
         (C := C)
         (by rw [Set.range_id', Submodule.span_univ])
         hC
@@ -172,7 +172,8 @@ end Finite
 
 section Algebraic
 
-variable {d : ℕ} [NeZero d] {x : AlgebraicLocalAlgebra d} {Λ : Finset ℤ}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {x : AlgebraicLocalAlgebra α} {Λ : Finset ℤ}
 
 /-- An algebraic-local observable is supported in a finite region exactly when it commutes with
 every algebraic-local observable supported in a disjoint finite region.
@@ -189,16 +190,16 @@ theorem supportedIn_iff_commute_disjoint :
     exact hx.commute_of_disjoint hy hΓΛ.symm
   · intro hcomm
     obtain ⟨Δ, AΔ, rfl⟩ := exists_supportedIn x
-    let A := localInclusion (d := d) (Finset.subset_union_right : Δ ⊆ Λ ∪ Δ) AΔ
-    have hA : localObservable d (Λ ∪ Δ) A = localObservable d Δ AΔ :=
-      localObservable_localInclusion d Finset.subset_union_right AΔ
+    let A := localInclusion (α := α) (Finset.subset_union_right : Δ ⊆ Λ ∪ Δ) AΔ
+    have hA : localObservable α (Λ ∪ Δ) A = localObservable α Δ AΔ :=
+      localObservable_localInclusion α Finset.subset_union_right AΔ
     rw [← hA] at hcomm ⊢
     let hΛ : Λ ⊆ Λ ∪ Δ := Finset.subset_union_left
-    rw [show SupportedIn (localObservable d (Λ ∪ Δ) A) Λ ↔
-        A ∈ Set.range (localInclusion (d := d) hΛ) by
+    rw [show SupportedIn (localObservable α (Λ ∪ Δ) A) Λ ↔
+        A ∈ Set.range (localInclusion (α := α) hΛ) by
       constructor
       · rintro ⟨AΛ, hAΛ⟩
-        refine ⟨AΛ, (localObservable_injective d (Λ ∪ Δ)) ?_⟩
+        refine ⟨AΛ, (localObservable_injective α (Λ ∪ Δ)) ?_⟩
         rw [localObservable_localInclusion]
         exact hAΛ
       · rintro ⟨AΛ, hAΛ⟩
@@ -207,13 +208,13 @@ theorem supportedIn_iff_commute_disjoint :
     rw [mem_range_localInclusion_iff_commute_complement]
     intro B
     rw [commute_iff_eq]
-    apply localObservable_injective d (Λ ∪ Δ)
+    apply localObservable_injective α (Λ ∪ Δ)
     rw [map_mul, map_mul]
-    have hB := localObservable_localInclusion d
+    have hB := localObservable_localInclusion α
       (Finset.sdiff_subset : (Λ ∪ Δ) \ Λ ⊆ Λ ∪ Δ) B
     rw [hB]
     exact (hcomm ((Λ ∪ Δ) \ Λ) Finset.sdiff_disjoint
-      (localObservable d ((Λ ∪ Δ) \ Λ) B) ⟨B, rfl⟩).eq
+      (localObservable α ((Λ ∪ Δ) \ Λ) B) ⟨B, rfl⟩).eq
 
 end Algebraic
 
@@ -232,10 +233,11 @@ namespace SpinChain
 Source context: this is the identification of \(\mathcal A_{\Lambda_1}\) with a subalgebra of
 \(\mathcal A_{\Lambda_2}\) for \(\Lambda_1\subseteq\Lambda_2\) in GNVW, arXiv:0910.3675v2,
 lines 580--584, and in Schumacher--Werner, quant-ph/0405174, lines 270--276. -/
-theorem range_localObservable_mono (d : ℕ) {Λ Γ : Finset ℤ} (hΛΓ : Λ ⊆ Γ) :
-    (localObservable d Λ).range ≤ (localObservable d Γ).range := by
+theorem range_localObservable_mono (α : Type*) [Fintype α] [DecidableEq α]
+    {Λ Γ : Finset ℤ} (hΛΓ : Λ ⊆ Γ) :
+    (localObservable α Λ).range ≤ (localObservable α Γ).range := by
   rintro _ ⟨a, rfl⟩
-  exact ⟨localInclusion hΛΓ a, localObservable_localInclusion d hΛΓ a⟩
+  exact ⟨localInclusion hΛΓ a, localObservable_localInclusion α hΛΓ a⟩
 
 /-- The two Kronecker embeddings of the full matrix algebras of the two factors generate the full
 matrix algebra of the product index type.
@@ -267,44 +269,44 @@ products.
 This is the algebraic expansion of a local observable into products of observables on disjoint
 regions used in GNVW, arXiv:0910.3675v2, lines 592--596, and proved in Schumacher--Werner,
 quant-ph/0405174, Lemma `lem:localrule`, lines 341--364. -/
-theorem range_localObservable_union (d : ℕ) [NeZero d] {Λ Γ : Finset ℤ}
+theorem range_localObservable_union (α : Type*) [Fintype α] [DecidableEq α] {Λ Γ : Finset ℤ}
     (hΛΓ : Disjoint Λ Γ) :
-    (localObservable d (Λ ∪ Γ)).range =
-      (localObservable d Λ).range ⊔ (localObservable d Γ).range := by
+    (localObservable α (Λ ∪ Γ)).range =
+      (localObservable α Λ).range ⊔ (localObservable α Γ).range := by
   refine le_antisymm ?_
-    (sup_le (range_localObservable_mono d Finset.subset_union_left)
-      (range_localObservable_mono d Finset.subset_union_right))
+    (sup_le (range_localObservable_mono α Finset.subset_union_left)
+      (range_localObservable_mono α Finset.subset_union_right))
   rintro _ ⟨a, rfl⟩
-  set V : StarSubalgebra ℂ (LocalAlgebra d (Λ ∪ Γ)) :=
-    ((localObservable d Λ).range ⊔ (localObservable d Γ).range).comap
-      (localObservable d (Λ ∪ Γ)) with hV
-  have hleft : (⊤ : StarSubalgebra ℂ (Matrix (Config d Λ) (Config d Λ) ℂ)).map
-      (Matrix.leftKroneckerEmbed (n := Config d Γ)) ≤
+  set V : StarSubalgebra ℂ (LocalAlgebra α (Λ ∪ Γ)) :=
+    ((localObservable α Λ).range ⊔ (localObservable α Γ).range).comap
+      (localObservable α (Λ ∪ Γ)) with hV
+  have hleft : (⊤ : StarSubalgebra ℂ (Matrix (Config α Λ) (Config α Λ) ℂ)).map
+      (Matrix.leftKroneckerEmbed (n := Config α Γ)) ≤
       V.map (bipartiteLocalAlgebraEquiv hΛΓ).toStarAlgHom := by
     rw [StarSubalgebra.map_le_iff_le_comap]
     intro A _
     rw [StarSubalgebra.mem_comap]
     refine StarSubalgebra.mem_map.mpr
-      ⟨localInclusion (d := d) Finset.subset_union_left (CStarMatrix.ofMatrix A), ?_, ?_⟩
+      ⟨localInclusion (α := α) Finset.subset_union_left (CStarMatrix.ofMatrix A), ?_, ?_⟩
     · rw [hV, StarSubalgebra.mem_comap, localObservable_localInclusion]
       exact IsConcreteLE.le_iff.mp le_sup_left ⟨CStarMatrix.ofMatrix A, rfl⟩
     · exact bipartiteLocalAlgebraEquiv_localInclusion_left hΛΓ (CStarMatrix.ofMatrix A)
-  have hright : (⊤ : StarSubalgebra ℂ (Matrix (Config d Γ) (Config d Γ) ℂ)).map
-      (Matrix.rightKroneckerEmbed (m := Config d Λ)) ≤
+  have hright : (⊤ : StarSubalgebra ℂ (Matrix (Config α Γ) (Config α Γ) ℂ)).map
+      (Matrix.rightKroneckerEmbed (m := Config α Λ)) ≤
       V.map (bipartiteLocalAlgebraEquiv hΛΓ).toStarAlgHom := by
     rw [StarSubalgebra.map_le_iff_le_comap]
     intro B _
     rw [StarSubalgebra.mem_comap]
     refine StarSubalgebra.mem_map.mpr
-      ⟨localInclusion (d := d) Finset.subset_union_right (CStarMatrix.ofMatrix B), ?_, ?_⟩
+      ⟨localInclusion (α := α) Finset.subset_union_right (CStarMatrix.ofMatrix B), ?_, ?_⟩
     · rw [hV, StarSubalgebra.mem_comap, localObservable_localInclusion]
       exact IsConcreteLE.le_iff.mp le_sup_right ⟨CStarMatrix.ofMatrix B, rfl⟩
     · exact bipartiteLocalAlgebraEquiv_localInclusion_right hΛΓ (CStarMatrix.ofMatrix B)
   have hea : bipartiteLocalAlgebraEquiv hΛΓ a ∈
-      (⊤ : StarSubalgebra ℂ (Matrix (Config d Λ) (Config d Λ) ℂ)).map
-        (Matrix.leftKroneckerEmbed (n := Config d Γ)) ⊔
-      (⊤ : StarSubalgebra ℂ (Matrix (Config d Γ) (Config d Γ) ℂ)).map
-        (Matrix.rightKroneckerEmbed (m := Config d Λ)) := by
+      (⊤ : StarSubalgebra ℂ (Matrix (Config α Λ) (Config α Λ) ℂ)).map
+        (Matrix.leftKroneckerEmbed (n := Config α Γ)) ⊔
+      (⊤ : StarSubalgebra ℂ (Matrix (Config α Γ) (Config α Γ) ℂ)).map
+        (Matrix.rightKroneckerEmbed (m := Config α Λ)) := by
     rw [kroneckerEmbed_sup_eq_top]
     exact StarSubalgebra.mem_top
   obtain ⟨b, hbV, hb⟩ := StarSubalgebra.mem_map.mp (sup_le hleft hright hea)
@@ -317,31 +319,31 @@ theorem range_localObservable_union (d : ℕ) [NeZero d] {Λ Γ : Finset ℤ}
 /-- The empty-region algebra consists of scalars and belongs to every
 observable subalgebra. Source context: arXiv:1703.09188, Appendix,
 identity-tensor inclusions, lines 2292–2295. -/
-theorem range_localObservable_empty_le {d : ℕ}
-    (S : StarSubalgebra ℂ (AlgebraicLocalAlgebra d)) :
-    (localObservable d ∅).range ≤ S := by
+theorem range_localObservable_empty_le {α : Type*} [Fintype α] [DecidableEq α]
+    (S : StarSubalgebra ℂ (AlgebraicLocalAlgebra α)) :
+    (localObservable α ∅).range ≤ S := by
   classical
-  let : Subsingleton (Config d ∅) := ⟨fun f g => by
+  let : Subsingleton (Config α ∅) := ⟨fun f g => by
     funext x
     exact False.elim (Finset.notMem_empty x.val x.property)⟩
-  let x₀ : Config d ∅ := fun x => False.elim (Finset.notMem_empty x.val x.property)
+  let x₀ : Config α ∅ := fun x => False.elim (Finset.notMem_empty x.val x.property)
   rintro _ ⟨A, rfl⟩
-  have hA : A = algebraMap ℂ (LocalAlgebra d ∅) (A x₀ x₀) := by
+  have hA : A = algebraMap ℂ (LocalAlgebra α ∅) (A x₀ x₀) := by
     apply CStarMatrix.ext
     intro i j
     rw [Subsingleton.elim i x₀, Subsingleton.elim j x₀]
     simp [CStarMatrix.algebraMap_apply]
-  have h := (congrArg (localObservable d ∅) hA).trans
-    ((localObservable d ∅).commutes (A x₀ x₀))
+  have h := (congrArg (localObservable α ∅) hA).trans
+    ((localObservable α ∅).commutes (A x₀ x₀))
   exact h.symm ▸ S.algebraMap_mem (A x₀ x₀)
 
 /-- A finite local algebra is generated by the full single-site algebras
 at its sites. This is finite tensor generation underlying the QCA appendix
 of arXiv:1703.09188, lines 2292–2295. -/
-theorem range_localObservable_le_of_singletons {d : ℕ} [NeZero d]
-    (Λ : Finset ℤ) (S : StarSubalgebra ℂ (AlgebraicLocalAlgebra d))
-    (hS : ∀ x ∈ Λ, (localObservable d {x}).range ≤ S) :
-    (localObservable d Λ).range ≤ S := by
+theorem range_localObservable_le_of_singletons {α : Type*} [Fintype α] [DecidableEq α]
+    (Λ : Finset ℤ) (S : StarSubalgebra ℂ (AlgebraicLocalAlgebra α))
+    (hS : ∀ x ∈ Λ, (localObservable α {x}).range ≤ S) :
+    (localObservable α Λ).range ≤ S := by
   classical
   revert hS
   induction Λ using Finset.induction_on with
@@ -349,7 +351,7 @@ theorem range_localObservable_le_of_singletons {d : ℕ} [NeZero d]
   | @insert x Λ hx ih =>
       intro hS
       rw [show insert x Λ = {x} ∪ Λ by simp,
-        range_localObservable_union d (by simpa using hx)]
+        range_localObservable_union α (by simpa using hx)]
       exact sup_le (hS x (Finset.mem_insert_self x Λ))
         (ih (fun y hy => hS y (Finset.mem_insert_of_mem hy)))
 
@@ -358,18 +360,18 @@ implies commutation with the full finite local image. This is the same
 finite generation used in the QCA appendix of arXiv:1703.09188,
 lines 2292–2298. -/
 theorem commute_map_localObservable_of_singletons
-    {d : ℕ} [NeZero d] {A : Type*} [Ring A] [Algebra ℂ A]
+    {α : Type*} [Fintype α] [DecidableEq α] {A : Type*} [Ring A] [Algebra ℂ A]
     [StarRing A] [StarModule ℂ A]
-    (f : AlgebraicLocalAlgebra d →⋆ₐ[ℂ] A) (Λ : Finset ℤ) (z : A)
-    (hcomm : ∀ x ∈ Λ, ∀ C : LocalAlgebra d {x},
-      Commute z (f (localObservable d {x} C))) (B : LocalAlgebra d Λ) :
-    Commute z (f (localObservable d Λ B)) := by
+    (f : AlgebraicLocalAlgebra α →⋆ₐ[ℂ] A) (Λ : Finset ℤ) (z : A)
+    (hcomm : ∀ x ∈ Λ, ∀ C : LocalAlgebra α {x},
+      Commute z (f (localObservable α {x} C))) (B : LocalAlgebra α Λ) :
+    Commute z (f (localObservable α Λ B)) := by
   let T := StarSubalgebra.centralizer ℂ ({z} : Set A)
   let S := T.comap f
-  have hS : ∀ x ∈ Λ, (localObservable d {x}).range ≤ S := by
+  have hS : ∀ x ∈ Λ, (localObservable α {x}).range ≤ S := by
     intro x hx C hC
     obtain ⟨C, rfl⟩ := hC
-    change f (localObservable d {x} C) ∈ T
+    change f (localObservable α {x} C) ∈ T
     rw [StarSubalgebra.mem_centralizer_iff]
     intro y hy
     have hyz : y = z := Set.mem_singleton_iff.mp hy
@@ -377,17 +379,17 @@ theorem commute_map_localObservable_of_singletons
     refine ⟨(hcomm x hx C).eq, ?_⟩
     have hstar := (hcomm x hx (star C)).star_star
     simpa only [map_star, star_star] using! hstar.eq
-  have hB : f (localObservable d Λ B) ∈ T :=
+  have hB : f (localObservable α Λ B) ∈ T :=
     range_localObservable_le_of_singletons Λ S hS ⟨B, rfl⟩
   exact ((StarSubalgebra.mem_centralizer_iff ℂ).mp hB z (Set.mem_singleton z)).1
 
 /-- Commutation with every single-site algebra in a finite region implies
 commutation with its full observable algebra. Source context:
 arXiv:1703.09188, Appendix, local observable algebras, lines 2292–2298. -/
-theorem commute_localObservable_of_singletons {d : ℕ} [NeZero d]
-    (Λ : Finset ℤ) (z : AlgebraicLocalAlgebra d)
-    (hcomm : ∀ x ∈ Λ, ∀ C : LocalAlgebra d {x}, Commute z (localObservable d {x} C))
-    (B : LocalAlgebra d Λ) : Commute z (localObservable d Λ B) :=
+theorem commute_localObservable_of_singletons {α : Type*} [Fintype α] [DecidableEq α]
+    (Λ : Finset ℤ) (z : AlgebraicLocalAlgebra α)
+    (hcomm : ∀ x ∈ Λ, ∀ C : LocalAlgebra α {x}, Commute z (localObservable α {x} C))
+    (B : LocalAlgebra α Λ) : Commute z (localObservable α Λ B) :=
   commute_map_localObservable_of_singletons (StarAlgHom.id ℂ _) Λ z hcomm B
 
 /-- A finite observable is in the retained local algebra exactly when it
@@ -395,9 +397,10 @@ commutes with every outside single-site observable. This is the finite
 relative-commutant characterization used to reflect forward locality.
 Source context: arXiv:1703.09188, Appendix, lines 2292–2306. -/
 theorem mem_range_localInclusion_iff_commute_outside_singletons
-    {d : ℕ} [NeZero d] {K Γ : Finset ℤ} (hK : K ⊆ Γ) (A : LocalAlgebra d Γ) :
-    A ∈ Set.range (localInclusion (d := d) hK) ↔
-      ∀ (x : ℤ) (hx : x ∈ Γ \ K) (C : LocalAlgebra d {x}),
+    {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {K Γ : Finset ℤ}
+    (hK : K ⊆ Γ) (A : LocalAlgebra α Γ) :
+    A ∈ Set.range (localInclusion (α := α) hK) ↔
+      ∀ (x : ℤ) (hx : x ∈ Γ \ K) (C : LocalAlgebra α {x}),
         Commute A (localInclusion
           (Finset.singleton_subset_iff.mpr (Finset.mem_sdiff.mp hx).1) C) := by
   classical
@@ -411,11 +414,11 @@ theorem mem_range_localInclusion_iff_commute_outside_singletons
     apply (mem_range_localInclusion_iff_commute_complement hK A).mpr
     intro B
     rw [commute_iff_eq]
-    apply localObservable_injective d Γ
+    apply localObservable_injective α Γ
     rw [map_mul, map_mul]
-    have hAll := commute_localObservable_of_singletons (Γ \ K) (localObservable d Γ A)
+    have hAll := commute_localObservable_of_singletons (Γ \ K) (localObservable α Γ A)
       (fun x hx C => by
-        have hc := (hSites x hx C).map (localObservable d Γ)
+        have hc := (hSites x hx C).map (localObservable α Γ)
         simpa only [localObservable_localInclusion] using hc) B
     simpa only [localObservable_localInclusion] using hAll.eq
 

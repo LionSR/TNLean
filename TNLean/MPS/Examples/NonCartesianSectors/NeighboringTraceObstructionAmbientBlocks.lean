@@ -93,7 +93,7 @@ theorem embeddedObstruction_physicalSupportProj :
   simp [obstructionPhysicalSupport]
 
 /-- The embedded obstruction remains an MPDO tensor. -/
-theorem embeddedObstruction_isMPDO : embeddedObstruction.IsMPDO := by
+theorem embeddedObstruction_isMPDO : IsMPDO embeddedObstruction := by
   exact (isMPDO_changePhysicalBasis_iff
     physicalInclusion physicalInclusion_isometry tensor).2 tensor_isSAL.1
 
@@ -298,7 +298,7 @@ theorem terminalBlock_isNormalTensor : MPTensor.IsNormalTensor terminalBlock :=
       (MPSTensor.isNormalTensor_of_bondDim_one_of_transferMap_eq_id terminalSource
         terminalSource_transferMap_eq_id)
 
-private theorem terminalSource_isMPDO : terminalSource.IsMPDO := by
+private theorem terminalSource_isMPDO : IsMPDO terminalSource := by
   intro N _hN
   exact doubledTensor_posSemidef (MPSTensor.scalarUnitTensor (α := Fin 1)) N
 
@@ -327,8 +327,8 @@ private theorem scalarUnitTensor_pureState_trace_ne_zero (N : ℕ) :
 
 private theorem terminalSource_isSAL : terminalSource.IsSAL := by
   have hPureRFP : MPSTensor.IsTransferIdempotent (MPSTensor.scalarUnitTensor (α := Fin 1)) := by
-    rw [MPSTensor.IsTransferIdempotent, scalarUnitTensor_transferMap_eq_id,
-      LinearMap.comp_id]
+    rw [MPSTensor.IsTransferIdempotent, scalarUnitTensor_transferMap_eq_id]
+    exact IsIdempotentElem.one
   have hPureSAL := MPSTensor.isSAL_of_isTransferIdempotent
     (MPSTensor.scalarUnitTensor (α := Fin 1)) hPureRFP
   refine ⟨terminalSource_isMPDO, ?_, ?_⟩
@@ -346,7 +346,7 @@ private theorem terminalSource_isSAL : terminalSource.IsSAL := by
     exact hPureSAL N L hL hLN
 
 /-- The terminal block is an MPDO tensor. -/
-theorem terminalBlock_isMPDO : terminalBlock.IsMPDO := by
+theorem terminalBlock_isMPDO : IsMPDO terminalBlock := by
   exact (isMPDO_changePhysicalBasis_iff
     terminalPhysicalInclusion terminalPhysicalInclusion_isometry terminalSource).2
       terminalSource_isMPDO

@@ -48,25 +48,25 @@ are proved in `TNLean.MPS.MPU.Examples.ShiftPublicIndex`, resolving
 `docs/paper-gaps/mpu_shift_specified_tensor_index_scope.tex`.
 
 ## Main results
-* `evalWord_rightShiftTensor_ofFn`, `blockTensor_rightShiftTensor_apply`: the
+* `evalWord_rightShiftTensor_ofFn`, `blockOp_rightShiftTensor_apply`: the
   blocked right shift is a matrix unit or zero.
-* `rightRank_blockTensor_rightShiftTensor`, `leftRank_blockTensor_rightShiftTensor`:
+* `rightRank_blockOp_rightShiftTensor`, `leftRank_blockOp_rightShiftTensor`:
   the ranks $d^{k+2}$ and $d^k$.
-* `rightRank_mul_leftRank_blockTensor_rightShiftTensor`: $r\ell=d^{2(k+1)}$.
-* `sourceIndexValue_blockTensor_rightShiftTensor`,
-  `sourceIndexValue_blockTensor_leftShiftTensor`,
-  `sourceIndexValue_blockTensor_shiftExampleU₂`,
-  `sourceIndexValue_blockTensor_shiftExampleU₃`: values of the source-index
+* `rightRank_mul_leftRank_blockOp_rightShiftTensor`: $r\ell=d^{2(k+1)}$.
+* `sourceIndexValue_blockOp_rightShiftTensor`,
+  `sourceIndexValue_blockOp_leftShiftTensor`,
+  `sourceIndexValue_blockOp_shiftExampleU₂`,
+  `sourceIndexValue_blockOp_shiftExampleU₃`: values of the source-index
   expression at every blocking.
 * `rightShiftTensor_isMPUSimple`, `leftShiftTensor_isMPUSimple`,
-  `blockTensor_rightShiftTensor_isMPUSimple`,
-  `blockTensor_leftShiftTensor_isMPUSimple`: simplicity at every blocking.
+  `blockOp_rightShiftTensor_isMPUSimple`,
+  `blockOp_leftShiftTensor_isMPUSimple`: simplicity at every blocking.
 * `identityMPUTensor_isMPUSimple`, `shiftExampleU₁_isMPUSimple`,
   `shiftExampleU₂_isMPUSimple`, `shiftExampleU₃_isMPUSimple`,
-  `blockTensor_shiftExampleU₂_isMPUSimple`, `blockTensor_shiftExampleU₃_isMPUSimple`:
+  `blockOp_shiftExampleU₂_isMPUSimple`, `blockOp_shiftExampleU₃_isMPUSimple`:
   simplicity of $U_1$, and of $U_2$ and $U_3$ at every blocking.
-* `rightRank_blockTensor_rightShiftTensor_ne_leftRank`,
-  `sourceIndexValue_blockTensor_rightShiftTensor_ne_zero`: for $d>1$ the ranks
+* `rightRank_blockOp_rightShiftTensor_ne_leftRank`,
+  `sourceIndexValue_blockOp_rightShiftTensor_ne_zero`: for $d>1$ the ranks
   differ and the index value is nonzero.
 
 ## References
@@ -113,84 +113,70 @@ theorem evalWord_rightShiftTensor_ofFn (n : ℕ) (σ τ : Fin (n + 1) → Fin d)
           Fin.succ_zero_eq_one]
 
 /-- Entry formula for the right-shift tensor blocked over $k+1$ sites. Writing
-$\sigma$ and $\tau$ for the decoded ket and bra words of the blocked indices,
+$\sigma$ and $\tau$ for the ket and bra words of the blocked indices,
 the blocked letter is the matrix unit $|\sigma_0)(\tau_k|$ when
 $\tau_m=\sigma_{m+1}$ for every $m<k$, and zero otherwise.
 
 Source: arXiv:1703.09188, lines 1980--1987 (the shift $T^{(N)}$), blocked as in
 Proposition IV.2, lines 697--704. -/
-theorem blockTensor_rightShiftTensor_apply (k : ℕ)
-    (I J : Fin (Kraus.blockPhysDim d (k + 1))) :
-    blockTensor (rightShiftTensor d) (k + 1) (I, J) =
-      if Fin.init (Kraus.decodeBlock d (k + 1) J) = Fin.tail (Kraus.decodeBlock d (k + 1) I)
-      then Matrix.single (Kraus.decodeBlock d (k + 1) I 0)
-        (Kraus.decodeBlock d (k + 1) J (Fin.last k)) 1
+theorem blockOp_rightShiftTensor_apply (k : ℕ)
+    (I J : Fin (k + 1) → Fin d) :
+    (rightShiftTensor d).blockOp (k + 1) (I, J) =
+      if Fin.init J = Fin.tail I
+      then Matrix.single (I 0) (J (Fin.last k)) 1
       else 0 := by
-  rw [blockTensor_apply]
-  exact evalWord_rightShiftTensor_ofFn k _ _
+  rw [blockOp_apply_eq_evalWord]
+  exact evalWord_rightShiftTensor_ofFn k I J
 
 /-- The bijection of source-cut indices that carries the first source cut of the
 blocked right shift to the identity: a row $(\sigma,\beta)$ goes to the column
 $(\sigma_0,\ \sigma_1\cdots\sigma_k\beta)$. -/
-private noncomputable def rightShiftCutEquiv (d k : ℕ) :
-    Fin (Kraus.blockPhysDim d (k + 1)) × Fin d ≃
-      Fin d × Fin (Kraus.blockPhysDim d (k + 1)) where
-  toFun p := (Kraus.decodeBlock d (k + 1) p.1 0,
-    (Kraus.decodeBlockEquiv d (k + 1)).symm
-      (Fin.snoc (Fin.tail (Kraus.decodeBlock d (k + 1) p.1)) p.2))
-  invFun q := ((Kraus.decodeBlockEquiv d (k + 1)).symm
-      (Fin.cons q.1 (Fin.init (Kraus.decodeBlock d (k + 1) q.2))),
-    Kraus.decodeBlock d (k + 1) q.2 (Fin.last k))
+private def rightShiftCutEquiv (d k : ℕ) :
+    (Fin (k + 1) → Fin d) × Fin d ≃ Fin d × (Fin (k + 1) → Fin d) where
+  toFun p := (p.1 0, Fin.snoc (Fin.tail p.1) p.2)
+  invFun q := (Fin.cons q.1 (Fin.init q.2), q.2 (Fin.last k))
   left_inv p := by
     rcases p with ⟨I, β⟩
-    simp only [Kraus.decodeBlock_decodeBlockEquiv_symm, Fin.init_snoc, Fin.snoc_last,
-      Fin.cons_self_tail, Prod.mk.injEq, and_true]
-    rw [← Kraus.decodeBlockEquiv_apply, Equiv.symm_apply_apply]
+    simp only [Fin.init_snoc, Fin.snoc_last, Fin.cons_self_tail]
   right_inv q := by
     rcases q with ⟨α, J⟩
-    simp only [Kraus.decodeBlock_decodeBlockEquiv_symm, Fin.cons_zero, Fin.tail_cons,
-      Fin.snoc_init_self, Prod.mk.injEq, true_and]
-    rw [← Kraus.decodeBlockEquiv_apply, Equiv.symm_apply_apply]
+    simp only [Fin.cons_zero, Fin.tail_cons, Fin.snoc_init_self]
 
 /-- The first source cut of the blocked right shift is a permutation of the identity.
 
 Source: arXiv:1703.09188, definition `defnrl`, lines 450--477, applied to the
 blocked shift tensor. -/
-theorem sourceCutM₁_blockTensor_rightShiftTensor (k : ℕ) :
-    sourceCutM₁ (blockTensor (rightShiftTensor d) (k + 1)) =
-      (1 : Matrix (Fin d × Fin (Kraus.blockPhysDim d (k + 1)))
-        (Fin d × Fin (Kraus.blockPhysDim d (k + 1))) ℂ).submatrix
+theorem sourceCutM₁_blockOp_rightShiftTensor (k : ℕ) :
+    sourceCutM₁ ((rightShiftTensor d).blockOp (k + 1)) =
+      (1 : Matrix (Fin d × (Fin (k + 1) → Fin d))
+        (Fin d × (Fin (k + 1) → Fin d)) ℂ).submatrix
           (rightShiftCutEquiv d k) (Equiv.refl _) := by
   ext ⟨I, β⟩ ⟨α, J⟩
-  have hsnoc : (Kraus.decodeBlockEquiv d (k + 1)).symm
-        (Fin.snoc (Fin.tail (Kraus.decodeBlock d (k + 1) I)) β) = J ↔
-      Fin.init (Kraus.decodeBlock d (k + 1) J) = Fin.tail (Kraus.decodeBlock d (k + 1) I) ∧
-        Kraus.decodeBlock d (k + 1) J (Fin.last k) = β := by
-    rw [Equiv.symm_apply_eq, Kraus.decodeBlockEquiv_apply]
+  have hsnoc : Fin.snoc (Fin.tail I) β = J ↔
+      Fin.init J = Fin.tail I ∧ J (Fin.last k) = β := by
     constructor
     · rintro h
       rw [← h, Fin.init_snoc, Fin.snoc_last]
       exact ⟨rfl, rfl⟩
     · rintro ⟨h₁, h₂⟩
       rw [← h₁, ← h₂, Fin.snoc_init_self]
-  simp only [sourceCutM₁_apply, blockTensor_rightShiftTensor_apply, Matrix.submatrix_apply,
+  simp only [sourceCutM₁_apply, blockOp_rightShiftTensor_apply, Matrix.submatrix_apply,
     Equiv.refl_apply, Matrix.one_apply, rightShiftCutEquiv, Equiv.coe_fn_mk, Prod.mk.injEq,
     hsnoc]
-  by_cases h₁ : Fin.init (Kraus.decodeBlock d (k + 1) J) =
-      Fin.tail (Kraus.decodeBlock d (k + 1) I) <;>
-    by_cases h₂ : Kraus.decodeBlock d (k + 1) J (Fin.last k) = β <;>
-    by_cases h₃ : Kraus.decodeBlock d (k + 1) I 0 = α <;>
+  by_cases h₁ : Fin.init J = Fin.tail I <;>
+    by_cases h₂ : J (Fin.last k) = β <;>
+    by_cases h₃ : I 0 = α <;>
     simp [h₁, h₂, h₃]
 
 /-- The right source rank of the right shift blocked over $k+1$ sites is $d^{k+2}$.
 
 Source: arXiv:1703.09188, definition `defnrl`, lines 450--477, and the blocked
 ranks $r_k$ of Proposition IV.2, lines 697--704. -/
-theorem rightRank_blockTensor_rightShiftTensor (k : ℕ) :
-    r[blockTensor (rightShiftTensor d) (k + 1)] = d ^ (k + 2) := by
-  rw [rightRank, sourceCutM₁_blockTensor_rightShiftTensor, Matrix.rank_submatrix,
+theorem rightRank_blockOp_rightShiftTensor (k : ℕ) :
+    r[(rightShiftTensor d).blockOp (k + 1)] = d ^ (k + 2) := by
+  rw [rightRank, sourceCutM₁_blockOp_rightShiftTensor, Matrix.rank_submatrix,
     Matrix.rank_one]
-  simp [Kraus.blockPhysDim, pow_succ]
+  simp [pow_succ]
   ring
 
 /-- The second source cut of the blocked right shift factors through the
@@ -198,23 +184,20 @@ $d^k$ middle words $\sigma_1\cdots\sigma_k=\tau_0\cdots\tau_{k-1}$.
 
 Source: arXiv:1703.09188, definition `defnrl`, lines 450--477, applied to the
 blocked shift tensor. -/
-theorem sourceCutM₂_blockTensor_rightShiftTensor (k : ℕ) :
-    sourceCutM₂ (blockTensor (rightShiftTensor d) (k + 1)) =
-      (Matrix.of fun (p : Fin d × Fin (Kraus.blockPhysDim d (k + 1)))
+theorem sourceCutM₂_blockOp_rightShiftTensor (k : ℕ) :
+    sourceCutM₂ ((rightShiftTensor d).blockOp (k + 1)) =
+      (Matrix.of fun (p : Fin d × (Fin (k + 1) → Fin d))
           (y : Fin k → Fin d) ↦
-        if Kraus.decodeBlock d (k + 1) p.2 0 = p.1 ∧
-            Fin.tail (Kraus.decodeBlock d (k + 1) p.2) = y then (1 : ℂ) else 0) *
+        if p.2 0 = p.1 ∧ Fin.tail p.2 = y then (1 : ℂ) else 0) *
       Matrix.of fun (y : Fin k → Fin d)
-          (q : Fin (Kraus.blockPhysDim d (k + 1)) × Fin d) ↦
-        if Fin.init (Kraus.decodeBlock d (k + 1) q.1) = y ∧
-            Kraus.decodeBlock d (k + 1) q.1 (Fin.last k) = q.2 then (1 : ℂ) else 0 := by
+          (q : (Fin (k + 1) → Fin d) × Fin d) ↦
+        if Fin.init q.1 = y ∧ q.1 (Fin.last k) = q.2 then (1 : ℂ) else 0 := by
   ext ⟨α, I⟩ ⟨J, β⟩
-  rw [Matrix.mul_apply, Fintype.sum_eq_single (Fin.tail (Kraus.decodeBlock d (k + 1) I))]
-  · simp only [sourceCutM₂_apply, blockTensor_rightShiftTensor_apply, Matrix.of_apply, and_true]
-    by_cases h₁ : Fin.init (Kraus.decodeBlock d (k + 1) J) =
-        Fin.tail (Kraus.decodeBlock d (k + 1) I) <;>
-      by_cases h₂ : Kraus.decodeBlock d (k + 1) J (Fin.last k) = β <;>
-      by_cases h₃ : Kraus.decodeBlock d (k + 1) I 0 = α <;>
+  rw [Matrix.mul_apply, Fintype.sum_eq_single (Fin.tail I)]
+  · simp only [sourceCutM₂_apply, blockOp_rightShiftTensor_apply, Matrix.of_apply, and_true]
+    by_cases h₁ : Fin.init J = Fin.tail I <;>
+      by_cases h₂ : J (Fin.last k) = β <;>
+      by_cases h₃ : I 0 = α <;>
       simp [h₁, h₂, h₃]
   · intro y hy
     simp [Ne.symm hy]
@@ -223,36 +206,35 @@ theorem sourceCutM₂_blockTensor_rightShiftTensor (k : ℕ) :
 
 Source: arXiv:1703.09188, definition `defnrl`, lines 450--477, and the blocked
 ranks $\ell_k$ of Proposition IV.2, lines 697--704. -/
-theorem leftRank_blockTensor_rightShiftTensor [NeZero d] (k : ℕ) :
-    ℓ[blockTensor (rightShiftTensor d) (k + 1)] = d ^ k := by
+theorem leftRank_blockOp_rightShiftTensor [NeZero d] (k : ℕ) :
+    ℓ[(rightShiftTensor d).blockOp (k + 1)] = d ^ k := by
   classical
   apply le_antisymm
-  · rw [leftRank, sourceCutM₂_blockTensor_rightShiftTensor]
+  · rw [leftRank, sourceCutM₂_blockOp_rightShiftTensor]
     refine (Matrix.rank_mul_le_left _ _).trans ((Matrix.rank_le_card_width _).trans_eq ?_)
     simp
-  · let e := (Kraus.decodeBlockEquiv d (k + 1)).symm
-    let f : (Fin k → Fin d) → Fin d × Fin (Kraus.blockPhysDim d (k + 1)) :=
-      fun y ↦ (0, e (Fin.cons 0 y))
-    let g : (Fin k → Fin d) → Fin (Kraus.blockPhysDim d (k + 1)) × Fin d :=
-      fun y ↦ (e (Fin.snoc y 0), 0)
-    have hminor : (sourceCutM₂ (blockTensor (rightShiftTensor d) (k + 1))).submatrix f g = 1 := by
+  · let f : (Fin k → Fin d) → Fin d × (Fin (k + 1) → Fin d) :=
+      fun y ↦ (0, Fin.cons 0 y)
+    let g : (Fin k → Fin d) → (Fin (k + 1) → Fin d) × Fin d :=
+      fun y ↦ (Fin.snoc y 0, 0)
+    have hminor : (sourceCutM₂ ((rightShiftTensor d).blockOp (k + 1))).submatrix f g = 1 := by
       ext y y'
-      simp only [Matrix.submatrix_apply, f, g, e, sourceCutM₂_apply,
-        blockTensor_rightShiftTensor_apply, Kraus.decodeBlock_decodeBlockEquiv_symm,
+      simp only [Matrix.submatrix_apply, f, g, sourceCutM₂_apply,
+        blockOp_rightShiftTensor_apply,
         Fin.init_snoc, Fin.tail_cons, Fin.cons_zero, Fin.snoc_last, Matrix.one_apply]
       by_cases h : y' = y
       · subst h; simp
       · simp [h, Ne.symm h]
     have hlower := Matrix.rank_submatrix_le
-      (sourceCutM₂ (blockTensor (rightShiftTensor d) (k + 1))) f g
+      (sourceCutM₂ ((rightShiftTensor d).blockOp (k + 1))) f g
     rw [hminor, Matrix.rank_one] at hlower
     simpa [leftRank] using hlower
 
 /-- The source ranks of every nontrivial blocking of the right shift are positive. -/
-lemma sourceRanks_pos_blockTensor_rightShiftTensor [NeZero d] (k : ℕ) :
-    0 < r[blockTensor (rightShiftTensor d) (k + 1)] ∧
-      0 < ℓ[blockTensor (rightShiftTensor d) (k + 1)] := by
-  rw [rightRank_blockTensor_rightShiftTensor, leftRank_blockTensor_rightShiftTensor]
+lemma sourceRanks_pos_blockOp_rightShiftTensor [NeZero d] (k : ℕ) :
+    0 < r[(rightShiftTensor d).blockOp (k + 1)] ∧
+      0 < ℓ[(rightShiftTensor d).blockOp (k + 1)] := by
+  rw [rightRank_blockOp_rightShiftTensor, leftRank_blockOp_rightShiftTensor]
   exact ⟨pow_pos (NeZero.pos d) _, pow_pos (NeZero.pos d) _⟩
 
 /-- The source ranks of the right shift blocked over $k+1$ sites satisfy
@@ -265,10 +247,10 @@ Source: arXiv:1703.09188, Proposition IV.2, line 703.
 $k$-site block; the product is the square of the blocked physical dimension,
 $d^{2k}$, which for the $(k+1)$-site block here is $d^{2(k+1)}$. See
 `docs/paper-gaps/mpu_blocking_rank_product_exponent.tex`. -/
-theorem rightRank_mul_leftRank_blockTensor_rightShiftTensor [NeZero d] (k : ℕ) :
-    r[blockTensor (rightShiftTensor d) (k + 1)] *
-        ℓ[blockTensor (rightShiftTensor d) (k + 1)] = d ^ (2 * (k + 1)) := by
-  rw [rightRank_blockTensor_rightShiftTensor, leftRank_blockTensor_rightShiftTensor,
+theorem rightRank_mul_leftRank_blockOp_rightShiftTensor [NeZero d] (k : ℕ) :
+    r[(rightShiftTensor d).blockOp (k + 1)] *
+        ℓ[(rightShiftTensor d).blockOp (k + 1)] = d ^ (2 * (k + 1)) := by
+  rw [rightRank_blockOp_rightShiftTensor, leftRank_blockOp_rightShiftTensor,
     ← pow_add]
   congr 1
   ring
@@ -280,13 +262,13 @@ $$
 
 Source: arXiv:1703.09188, Definition IV.1 and Proposition IV.2, lines 681--704,
 and the value of $T^{(N)}$ at lines 2037--2041. -/
-theorem sourceIndexValue_blockTensor_rightShiftTensor [NeZero d] (k : ℕ) :
-    sourceIndexValue (blockTensor (rightShiftTensor d) (k + 1))
-        (sourceRanks_pos_blockTensor_rightShiftTensor k).1
-        (sourceRanks_pos_blockTensor_rightShiftTensor k).2 =
+theorem sourceIndexValue_blockOp_rightShiftTensor [NeZero d] (k : ℕ) :
+    sourceIndexValue ((rightShiftTensor d).blockOp (k + 1))
+        (sourceRanks_pos_blockOp_rightShiftTensor k).1
+        (sourceRanks_pos_blockOp_rightShiftTensor k).2 =
       Real.logb 2 d := by
-  rw [sourceIndexValue, rightRank_blockTensor_rightShiftTensor,
-    leftRank_blockTensor_rightShiftTensor, Nat.cast_pow, Nat.cast_pow, Real.logb_pow,
+  rw [sourceIndexValue, rightRank_blockOp_rightShiftTensor,
+    leftRank_blockOp_rightShiftTensor, Nat.cast_pow, Nat.cast_pow, Real.logb_pow,
     Real.logb_pow]
   push_cast
   ring
@@ -297,47 +279,47 @@ theorem sourceIndexValue_blockTensor_rightShiftTensor [NeZero d] (k : ℕ) :
 
 Bridge: arXiv:1703.09188, lines 1980--1987 (the shift $T^{(N)}$ and its adjoint,
 which shifts to the left). -/
-theorem blockTensor_leftShiftTensor (k : ℕ) :
-    blockTensor (leftShiftTensor d) k =
-      physicalAdjointTensor (blockTensor (rightShiftTensor d) k) := by
-  rw [leftShiftTensor, physicalAdjointTensor_blockTensor]
+theorem blockOp_leftShiftTensor (k : ℕ) :
+    (leftShiftTensor d).blockOp k =
+      physicalAdjointTensor ((rightShiftTensor d).blockOp k) := by
+  rw [leftShiftTensor, physicalAdjointTensor_blockOp]
 
 /-- The right source rank of the left shift blocked over $k+1$ sites is $d^k$.
 
 Source: arXiv:1703.09188, definition `defnrl`, lines 450--477, and lines
 1196--1207 (adjunction exchanges the two ranks). -/
-theorem rightRank_blockTensor_leftShiftTensor [NeZero d] (k : ℕ) :
-    r[blockTensor (leftShiftTensor d) (k + 1)] = d ^ k := by
-  rw [blockTensor_leftShiftTensor, rightRank_physicalAdjointTensor,
-    leftRank_blockTensor_rightShiftTensor]
+theorem rightRank_blockOp_leftShiftTensor [NeZero d] (k : ℕ) :
+    r[(leftShiftTensor d).blockOp (k + 1)] = d ^ k := by
+  rw [blockOp_leftShiftTensor, rightRank_physicalAdjointTensor,
+    leftRank_blockOp_rightShiftTensor]
 
 /-- The left source rank of the left shift blocked over $k+1$ sites is $d^{k+2}$.
 
 Source: arXiv:1703.09188, definition `defnrl`, lines 450--477, and lines
 1196--1207 (adjunction exchanges the two ranks). -/
-theorem leftRank_blockTensor_leftShiftTensor (k : ℕ) :
-    ℓ[blockTensor (leftShiftTensor d) (k + 1)] = d ^ (k + 2) := by
-  rw [blockTensor_leftShiftTensor, leftRank_physicalAdjointTensor,
-    rightRank_blockTensor_rightShiftTensor]
+theorem leftRank_blockOp_leftShiftTensor (k : ℕ) :
+    ℓ[(leftShiftTensor d).blockOp (k + 1)] = d ^ (k + 2) := by
+  rw [blockOp_leftShiftTensor, leftRank_physicalAdjointTensor,
+    rightRank_blockOp_rightShiftTensor]
 
 /-- The source ranks of every nontrivial blocking of the left shift are positive. -/
-lemma sourceRanks_pos_blockTensor_leftShiftTensor [NeZero d] (k : ℕ) :
-    0 < r[blockTensor (leftShiftTensor d) (k + 1)] ∧
-      0 < ℓ[blockTensor (leftShiftTensor d) (k + 1)] := by
-  rw [rightRank_blockTensor_leftShiftTensor, leftRank_blockTensor_leftShiftTensor]
+lemma sourceRanks_pos_blockOp_leftShiftTensor [NeZero d] (k : ℕ) :
+    0 < r[(leftShiftTensor d).blockOp (k + 1)] ∧
+      0 < ℓ[(leftShiftTensor d).blockOp (k + 1)] := by
+  rw [rightRank_blockOp_leftShiftTensor, leftRank_blockOp_leftShiftTensor]
   exact ⟨pow_pos (NeZero.pos d) _, pow_pos (NeZero.pos d) _⟩
 
 /-- Every nontrivial blocking of the left shift has source-index value $-\log_2 d$.
 
 Source: arXiv:1703.09188, Definition IV.1 and Proposition IV.2, lines 681--704,
 and the value of $T^{(N)\dagger}$ at lines 2037--2041. -/
-theorem sourceIndexValue_blockTensor_leftShiftTensor [NeZero d] (k : ℕ) :
-    sourceIndexValue (blockTensor (leftShiftTensor d) (k + 1))
-        (sourceRanks_pos_blockTensor_leftShiftTensor k).1
-        (sourceRanks_pos_blockTensor_leftShiftTensor k).2 =
+theorem sourceIndexValue_blockOp_leftShiftTensor [NeZero d] (k : ℕ) :
+    sourceIndexValue ((leftShiftTensor d).blockOp (k + 1))
+        (sourceRanks_pos_blockOp_leftShiftTensor k).1
+        (sourceRanks_pos_blockOp_leftShiftTensor k).2 =
       -Real.logb 2 d := by
-  rw [sourceIndexValue, rightRank_blockTensor_leftShiftTensor,
-    leftRank_blockTensor_leftShiftTensor, Nat.cast_pow, Nat.cast_pow, Real.logb_pow,
+  rw [sourceIndexValue, rightRank_blockOp_leftShiftTensor,
+    leftRank_blockOp_leftShiftTensor, Nat.cast_pow, Nat.cast_pow, Real.logb_pow,
     Real.logb_pow]
   push_cast
   ring
@@ -349,13 +331,12 @@ $d^{2k+2}$.
 
 Source: arXiv:1703.09188, lines 1980--2001 and the proof of Theorem `IndexTh`
 (ii), lines 824--847. -/
-theorem sourceRanks_blockTensor_shiftExampleU₂ [NeZero d] (k : ℕ) :
-    r[blockTensor (shiftExampleU₂ d) (k + 1)] = d ^ (2 * k + 2) ∧
-      ℓ[blockTensor (shiftExampleU₂ d) (k + 1)] = d ^ (2 * k + 2) := by
-  rw [shiftExampleU₂, blockTensor_tensorProduct, rightRank_reindexPhysical,
-    leftRank_reindexPhysical, rightRank_tensorProduct, leftRank_tensorProduct,
-    rightRank_blockTensor_leftShiftTensor, rightRank_blockTensor_rightShiftTensor,
-    leftRank_blockTensor_leftShiftTensor, leftRank_blockTensor_rightShiftTensor,
+theorem sourceRanks_blockOp_shiftExampleU₂ [NeZero d] (k : ℕ) :
+    r[(shiftExampleU₂ d).blockOp (k + 1)] = d ^ (2 * k + 2) ∧
+      ℓ[(shiftExampleU₂ d).blockOp (k + 1)] = d ^ (2 * k + 2) := by
+  rw [shiftExampleU₂, rightRank_blockOp_tensorProduct, leftRank_blockOp_tensorProduct,
+    rightRank_blockOp_leftShiftTensor, rightRank_blockOp_rightShiftTensor,
+    leftRank_blockOp_leftShiftTensor, leftRank_blockOp_rightShiftTensor,
     ← pow_add, ← pow_add]
   constructor <;> congr 1 <;> ring
 
@@ -364,51 +345,50 @@ $d^{2k+2}$.
 
 Source: arXiv:1703.09188, lines 1980--2001 and the proof of Theorem `IndexTh`
 (ii), lines 824--847. -/
-theorem sourceRanks_blockTensor_shiftExampleU₃ [NeZero d] (k : ℕ) :
-    r[blockTensor (shiftExampleU₃ d) (k + 1)] = d ^ (2 * k + 2) ∧
-      ℓ[blockTensor (shiftExampleU₃ d) (k + 1)] = d ^ (2 * k + 2) := by
-  rw [shiftExampleU₃, blockTensor_tensorProduct, rightRank_reindexPhysical,
-    leftRank_reindexPhysical, rightRank_tensorProduct, leftRank_tensorProduct,
-    rightRank_blockTensor_leftShiftTensor, rightRank_blockTensor_rightShiftTensor,
-    leftRank_blockTensor_leftShiftTensor, leftRank_blockTensor_rightShiftTensor,
+theorem sourceRanks_blockOp_shiftExampleU₃ [NeZero d] (k : ℕ) :
+    r[(shiftExampleU₃ d).blockOp (k + 1)] = d ^ (2 * k + 2) ∧
+      ℓ[(shiftExampleU₃ d).blockOp (k + 1)] = d ^ (2 * k + 2) := by
+  rw [shiftExampleU₃, rightRank_blockOp_tensorProduct, leftRank_blockOp_tensorProduct,
+    rightRank_blockOp_leftShiftTensor, rightRank_blockOp_rightShiftTensor,
+    leftRank_blockOp_leftShiftTensor, leftRank_blockOp_rightShiftTensor,
     ← pow_add, ← pow_add]
   constructor <;> congr 1 <;> ring
 
 /-- The source ranks of every nontrivial blocking of $U_2$ are positive. -/
-lemma sourceRanks_pos_blockTensor_shiftExampleU₂ [NeZero d] (k : ℕ) :
-    0 < r[blockTensor (shiftExampleU₂ d) (k + 1)] ∧
-      0 < ℓ[blockTensor (shiftExampleU₂ d) (k + 1)] := by
-  rw [(sourceRanks_blockTensor_shiftExampleU₂ k).1, (sourceRanks_blockTensor_shiftExampleU₂ k).2]
+lemma sourceRanks_pos_blockOp_shiftExampleU₂ [NeZero d] (k : ℕ) :
+    0 < r[(shiftExampleU₂ d).blockOp (k + 1)] ∧
+      0 < ℓ[(shiftExampleU₂ d).blockOp (k + 1)] := by
+  rw [(sourceRanks_blockOp_shiftExampleU₂ k).1, (sourceRanks_blockOp_shiftExampleU₂ k).2]
   exact ⟨pow_pos (NeZero.pos d) _, pow_pos (NeZero.pos d) _⟩
 
 /-- Every nontrivial blocking of $U_2$ has source-index value zero.
 
 Source: arXiv:1703.09188, lines 2037--2041. -/
-theorem sourceIndexValue_blockTensor_shiftExampleU₂ [NeZero d] (k : ℕ) :
-    sourceIndexValue (blockTensor (shiftExampleU₂ d) (k + 1))
-        (sourceRanks_pos_blockTensor_shiftExampleU₂ k).1
-        (sourceRanks_pos_blockTensor_shiftExampleU₂ k).2 = 0 :=
+theorem sourceIndexValue_blockOp_shiftExampleU₂ [NeZero d] (k : ℕ) :
+    sourceIndexValue ((shiftExampleU₂ d).blockOp (k + 1))
+        (sourceRanks_pos_blockOp_shiftExampleU₂ k).1
+        (sourceRanks_pos_blockOp_shiftExampleU₂ k).2 = 0 :=
   sourceIndexValue_eq_zero_of_rightRank_eq_leftRank _ _ _
-    ((sourceRanks_blockTensor_shiftExampleU₂ k).1.trans
-      (sourceRanks_blockTensor_shiftExampleU₂ k).2.symm)
+    ((sourceRanks_blockOp_shiftExampleU₂ k).1.trans
+      (sourceRanks_blockOp_shiftExampleU₂ k).2.symm)
 
 /-- The source ranks of every nontrivial blocking of $U_3$ are positive. -/
-lemma sourceRanks_pos_blockTensor_shiftExampleU₃ [NeZero d] (k : ℕ) :
-    0 < r[blockTensor (shiftExampleU₃ d) (k + 1)] ∧
-      0 < ℓ[blockTensor (shiftExampleU₃ d) (k + 1)] := by
-  rw [(sourceRanks_blockTensor_shiftExampleU₃ k).1, (sourceRanks_blockTensor_shiftExampleU₃ k).2]
+lemma sourceRanks_pos_blockOp_shiftExampleU₃ [NeZero d] (k : ℕ) :
+    0 < r[(shiftExampleU₃ d).blockOp (k + 1)] ∧
+      0 < ℓ[(shiftExampleU₃ d).blockOp (k + 1)] := by
+  rw [(sourceRanks_blockOp_shiftExampleU₃ k).1, (sourceRanks_blockOp_shiftExampleU₃ k).2]
   exact ⟨pow_pos (NeZero.pos d) _, pow_pos (NeZero.pos d) _⟩
 
 /-- Every nontrivial blocking of $U_3$ has source-index value zero.
 
 Source: arXiv:1703.09188, lines 2037--2041. -/
-theorem sourceIndexValue_blockTensor_shiftExampleU₃ [NeZero d] (k : ℕ) :
-    sourceIndexValue (blockTensor (shiftExampleU₃ d) (k + 1))
-        (sourceRanks_pos_blockTensor_shiftExampleU₃ k).1
-        (sourceRanks_pos_blockTensor_shiftExampleU₃ k).2 = 0 :=
+theorem sourceIndexValue_blockOp_shiftExampleU₃ [NeZero d] (k : ℕ) :
+    sourceIndexValue ((shiftExampleU₃ d).blockOp (k + 1))
+        (sourceRanks_pos_blockOp_shiftExampleU₃ k).1
+        (sourceRanks_pos_blockOp_shiftExampleU₃ k).2 = 0 :=
   sourceIndexValue_eq_zero_of_rightRank_eq_leftRank _ _ _
-    ((sourceRanks_blockTensor_shiftExampleU₃ k).1.trans
-      (sourceRanks_blockTensor_shiftExampleU₃ k).2.symm)
+    ((sourceRanks_blockOp_shiftExampleU₃ k).1.trans
+      (sourceRanks_blockOp_shiftExampleU₃ k).2.symm)
 
 /-! ### Simplicity of the shifts at every blocking -/
 
@@ -492,17 +472,17 @@ theorem leftShiftTensor_isMPUSimple (d : ℕ) [NeZero d] :
 
 Source: arXiv:1703.09188, Definition III.2, lines 363--374, and the blocked
 tensors ${\cal U}_k$ of Definition IV.1, lines 681--686. -/
-theorem blockTensor_rightShiftTensor_isMPUSimple (d : ℕ) [NeZero d] (k : ℕ) :
-    IsMPUSimple (blockTensor (rightShiftTensor d) (k + 1)) :=
-  (rightShiftTensor_isMPUSimple d).blockTensor (k + 1) k.succ_pos
+theorem blockOp_rightShiftTensor_isMPUSimple (d : ℕ) [NeZero d] (k : ℕ) :
+    IsMPUSimple ((rightShiftTensor d).blockOp (k + 1)) :=
+  (rightShiftTensor_isMPUSimple d).blockOp (k + 1) k.succ_pos
 
 /-- Every nontrivial blocking of the left shift is simple.
 
 Source: arXiv:1703.09188, Definition III.2, lines 363--374, and the blocked
 tensors ${\cal U}_k$ of Definition IV.1, lines 681--686. -/
-theorem blockTensor_leftShiftTensor_isMPUSimple (d : ℕ) [NeZero d] (k : ℕ) :
-    IsMPUSimple (blockTensor (leftShiftTensor d) (k + 1)) :=
-  (leftShiftTensor_isMPUSimple d).blockTensor (k + 1) k.succ_pos
+theorem blockOp_leftShiftTensor_isMPUSimple (d : ℕ) [NeZero d] (k : ℕ) :
+    IsMPUSimple ((leftShiftTensor d).blockOp (k + 1)) :=
+  (leftShiftTensor_isMPUSimple d).blockOp (k + 1) k.succ_pos
 
 /-! ### Simplicity of $U_1$, $U_2$, and $U_3$ -/
 
@@ -538,22 +518,22 @@ theorem shiftExampleU₃_isMPUSimple (d : ℕ) [NeZero d] : IsMPUSimple (shiftEx
   (rightShiftTensor_isMPUSimple d).tensorProduct (leftShiftTensor_isMPUSimple d)
 
 /-- Every nontrivial blocking of $U_2$ is simple, so
-`sourceIndexValue_blockTensor_shiftExampleU₂` gives values at simple blockings.
+`sourceIndexValue_blockOp_shiftExampleU₂` gives values at simple blockings.
 
 Source: arXiv:1703.09188, Definition III.2, lines 363--374, and the blocked
 tensors ${\cal U}_k$ of Definition IV.1, lines 681--686. -/
-theorem blockTensor_shiftExampleU₂_isMPUSimple (d : ℕ) [NeZero d] (k : ℕ) :
-    IsMPUSimple (blockTensor (shiftExampleU₂ d) (k + 1)) :=
-  (shiftExampleU₂_isMPUSimple d).blockTensor (k + 1) k.succ_pos
+theorem blockOp_shiftExampleU₂_isMPUSimple (d : ℕ) [NeZero d] (k : ℕ) :
+    IsMPUSimple ((shiftExampleU₂ d).blockOp (k + 1)) :=
+  (shiftExampleU₂_isMPUSimple d).blockOp (k + 1) k.succ_pos
 
 /-- Every nontrivial blocking of $U_3$ is simple, so
-`sourceIndexValue_blockTensor_shiftExampleU₃` gives values at simple blockings.
+`sourceIndexValue_blockOp_shiftExampleU₃` gives values at simple blockings.
 
 Source: arXiv:1703.09188, Definition III.2, lines 363--374, and the blocked
 tensors ${\cal U}_k$ of Definition IV.1, lines 681--686. -/
-theorem blockTensor_shiftExampleU₃_isMPUSimple (d : ℕ) [NeZero d] (k : ℕ) :
-    IsMPUSimple (blockTensor (shiftExampleU₃ d) (k + 1)) :=
-  (shiftExampleU₃_isMPUSimple d).blockTensor (k + 1) k.succ_pos
+theorem blockOp_shiftExampleU₃_isMPUSimple (d : ℕ) [NeZero d] (k : ℕ) :
+    IsMPUSimple ((shiftExampleU₃ d).blockOp (k + 1)) :=
+  (shiftExampleU₃_isMPUSimple d).blockOp (k + 1) k.succ_pos
 
 /-! ### Rank obstruction -/
 
@@ -561,11 +541,11 @@ theorem blockTensor_shiftExampleU₃_isMPUSimple (d : ℕ) [NeZero d] (k : ℕ) 
 $r=d^{k+2}\ne d^k=\ell$.
 
 Source: arXiv:1703.09188, lines 2037--2041 (the shift has nonzero index). -/
-theorem rightRank_blockTensor_rightShiftTensor_ne_leftRank (hd : 1 < d) (k : ℕ) :
-    r[blockTensor (rightShiftTensor d) (k + 1)] ≠
-      ℓ[blockTensor (rightShiftTensor d) (k + 1)] := by
+theorem rightRank_blockOp_rightShiftTensor_ne_leftRank (hd : 1 < d) (k : ℕ) :
+    r[(rightShiftTensor d).blockOp (k + 1)] ≠
+      ℓ[(rightShiftTensor d).blockOp (k + 1)] := by
   have : NeZero d := ⟨by omega⟩
-  rw [rightRank_blockTensor_rightShiftTensor, leftRank_blockTensor_rightShiftTensor]
+  rw [rightRank_blockOp_rightShiftTensor, leftRank_blockOp_rightShiftTensor]
   intro h
   have := Nat.pow_right_injective hd h
   omega
@@ -574,12 +554,12 @@ theorem rightRank_blockTensor_rightShiftTensor_ne_leftRank (hd : 1 < d) (k : ℕ
 shift is nonzero.
 
 Source: arXiv:1703.09188, lines 2037--2041. -/
-theorem sourceIndexValue_blockTensor_rightShiftTensor_ne_zero [NeZero d] (hd : 1 < d)
+theorem sourceIndexValue_blockOp_rightShiftTensor_ne_zero [NeZero d] (hd : 1 < d)
     (k : ℕ) :
-    sourceIndexValue (blockTensor (rightShiftTensor d) (k + 1))
-        (sourceRanks_pos_blockTensor_rightShiftTensor k).1
-        (sourceRanks_pos_blockTensor_rightShiftTensor k).2 ≠ 0 := by
-  rw [sourceIndexValue_blockTensor_rightShiftTensor]
+    sourceIndexValue ((rightShiftTensor d).blockOp (k + 1))
+        (sourceRanks_pos_blockOp_rightShiftTensor k).1
+        (sourceRanks_pos_blockOp_rightShiftTensor k).2 ≠ 0 := by
+  rw [sourceIndexValue_blockOp_rightShiftTensor]
   exact (Real.logb_pos (by norm_num) (by exact_mod_cast hd)).ne'
 
 end MPOTensor

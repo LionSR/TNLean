@@ -287,23 +287,23 @@ representative in the remainder of this section.
     non-decaying mode behind its long-range ferromagnetic correlations.
 \end{remark}
 
-\begin{lemma}[GHZ zero correlation length]\label{thm:ghz_zcl}
-    \lean{MPSTensor.ghz_isZCL}
+\begin{lemma}[GHZ virtual-insertion distance independence]\label{thm:ghz_zcl}
+    \lean{MPSTensor.ghz_isVirtualCID}
     \leanok
-    \uses{def:is_zcl,thm:ghz_is_rfp,thm:zcl_iff_idempotent_transfer}
-    The GHZ tensor has zero correlation length: its idempotent transfer map
-    (Lemma~\ref{thm:ghz_is_rfp}) gives correlations independent of the
-    separation. This contrasts with the AKLT state
+    \uses{def:is_cid,thm:ghz_is_rfp,thm:isTransferIdempotent_isVirtualCID}
+    The GHZ tensor satisfies virtual-insertion correlator independence of
+    distance, because its transfer map is idempotent
+    (Lemma~\ref{thm:ghz_is_rfp}). This contrasts with the AKLT state
     (Lemma~\ref{thm:aklt_correlation_length}), whose subleading eigenvalue
     $-\tfrac13$ produces a finite correlation length $1/\log 3$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:zcl_iff_idempotent_transfer,thm:ghz_is_rfp}
-    By Theorem~\ref{thm:zcl_iff_idempotent_transfer}, transfer-map idempotence
-    is equivalent to zero correlation length, so the idempotence of the GHZ
-    transfer map yields the claim.
+    \uses{thm:isTransferIdempotent_isVirtualCID,thm:ghz_is_rfp}
+    By Lemma~\ref{thm:isTransferIdempotent_isVirtualCID}, transfer-map
+    idempotence implies virtual-insertion correlator independence of distance,
+    so the idempotence of the GHZ transfer map yields the claim.
 \end{proof}
 
 

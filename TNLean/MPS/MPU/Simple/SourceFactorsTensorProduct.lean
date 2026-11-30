@@ -80,12 +80,12 @@ noncomputable def SourceFactors.independentTensorProductOfIdentityWeight
   let Z₂ := Matrix.reindex eCol eL (S.Z₂ ⊗ₖ T.Z₂)
   have hSX₁ : S.X₁.IsIsometry := by
     have h := S.X₁_weighted_isometry
-    rw [show sourceWeight (d := d) (1 : Matrix (Fin D) (Fin D) ℂ) = 1 by
+    rw [show sourceWeight (α := Fin d) (1 : Matrix (Fin D) (Fin D) ℂ) = 1 by
       simp [sourceWeight]] at h
     simpa [Matrix.IsIsometry] using h
   have hTX₁ : T.X₁.IsIsometry := by
     have h := T.X₁_weighted_isometry
-    rw [show sourceWeight (d := e) (1 : Matrix (Fin E) (Fin E) ℂ) = 1 by
+    rw [show sourceWeight (α := Fin e) (1 : Matrix (Fin E) (Fin E) ℂ) = 1 by
       simp [sourceWeight]] at h
     simpa [Matrix.IsIsometry] using h
   have hKX₁ : (S.X₁ ⊗ₖ T.X₁).IsIsometry :=
@@ -114,9 +114,9 @@ noncomputable def SourceFactors.independentTensorProductOfIdentityWeight
     rw [Matrix.mul_kronecker_mul]
     exact (Matrix.reindexLinearEquiv_mul ℂ ℂ eRow eL eCol
       (S.X₂ ⊗ₖ T.X₂) (S.Y₂ ⊗ₖ T.Y₂)).symm
-  have hweighted : X₁ᴴ * sourceWeight (d := d * e)
+  have hweighted : X₁ᴴ * sourceWeight (α := Fin (d * e))
       (1 : Matrix (Fin (D * E)) (Fin (D * E)) ℂ) * X₁ = 1 := by
-    rw [show sourceWeight (d := d * e)
+    rw [show sourceWeight (α := Fin (d * e))
         (1 : Matrix (Fin (D * E)) (Fin (D * E)) ℂ) = 1 by
       simp [sourceWeight]]
     simpa [Matrix.IsIsometry] using hX₁

@@ -100,7 +100,7 @@ def T_bntAlgebraTensorClause : BNTAlgebraTensorClause T where
   multiplicity_pos _ := Nat.one_pos
   weight_pos _ _ := Complex.zero_lt_real.mpr (by norm_num [mu])
   coisometry := verticalCoisometry_mul_conjTranspose
-  isCPSVBNT := flagMPO_isCPSVBasisOfNormalTensors
+  isBasisOfNormalTensors := flagMPO_isBasisOfNormalTensors
   forward := verticalCoisometry_conj_verticalTensor
   reconstruction := verticalTensor_T_eq_conjTranspose_mul
   coeffs := twoLabelCoeffs

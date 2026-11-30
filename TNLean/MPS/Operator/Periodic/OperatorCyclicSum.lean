@@ -108,7 +108,7 @@ matrices. This is the bond-one case of `MPOTensor.mpo_apply_eq_prod_of_forced_bo
 only one closed bond configuration, so no other configuration has to vanish. -/
 theorem mpo_apply_of_bondOne {N : ℕ} [NeZero N] {d : ℕ} (M : MPOTensor d 1)
     (σ τ : Fin N → Fin d) :
-    M.mpo N σ τ = ∏ k, M (σ k, τ k) 0 0 := by
+    mpo M N σ τ = ∏ k, M (σ k, τ k) 0 0 := by
   rw [mpo_apply_eq_prod_of_forced_bond M σ τ 0 fun g hg ↦ absurd (Subsingleton.elim g 0) hg]
   rfl
 

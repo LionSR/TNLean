@@ -19,7 +19,7 @@ and right rank `d r`. In the indices of arXiv:1703.09188, lines 1456--1458 and
 ## Main definitions
 
 * `MPOTensor.doubledU`, `MPOTensor.doubledV`: the doubled gates.
-* `MPOTensor.TwoSiteStandardFormData.doubled`: the standard form of `blockTwo W` with
+* `MPOTensor.TwoSiteStandardFormData.doubled`: the standard form of `W.blockOp 2` with
   these gates.
 -/
 
@@ -27,23 +27,28 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor
 
-variable {d D ℓ r : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r : ℕ}
 
-/-- The output coordinates `ℓ ⊗ (d ⊗ d) ⊗ r` of the doubled unshifted gate,
-grouped as the left rank `ℓ d` and the right rank `d r`. -/
-def doubledOutEquiv (ℓ d r : ℕ) :
-    Fin ℓ × ((Fin d × Fin d) × Fin r) ≃ Fin (ℓ * d) × Fin (d * r) where
-  toFun x := (finProdFinEquiv (x.1, x.2.1.1), finProdFinEquiv (x.2.1.2, x.2.2))
-  invFun y := ((finProdFinEquiv.symm y.1).1,
-    (((finProdFinEquiv.symm y.1).2, (finProdFinEquiv.symm y.2).1), (finProdFinEquiv.symm y.2).2))
+/-- The output coordinates `ℓ ⊗ (α ⊗ α) ⊗ r` of the doubled unshifted gate,
+grouped as the left rank `ℓ * card α` and the right rank `card α * r`. -/
+noncomputable def doubledOutEquiv (ℓ : ℕ) (α : Type*) [Fintype α] (r : ℕ) :
+    Fin ℓ × ((α × α) × Fin r) ≃ Fin (ℓ * Fintype.card α) × Fin (Fintype.card α * r) where
+  toFun x :=
+    (finProdFinEquiv (x.1, Fintype.equivFin α x.2.1.1),
+      finProdFinEquiv (Fintype.equivFin α x.2.1.2, x.2.2))
+  invFun y :=
+    ((finProdFinEquiv.symm y.1).1,
+      (((Fintype.equivFin α).symm (finProdFinEquiv.symm y.1).2,
+        (Fintype.equivFin α).symm (finProdFinEquiv.symm y.2).1),
+        (finProdFinEquiv.symm y.2).2))
   left_inv x := by simp
-  right_inv y := Prod.ext (finProdFinEquiv.apply_symm_apply y.1)
-    (finProdFinEquiv.apply_symm_apply y.2)
+  right_inv y := Prod.ext (by simp only [Equiv.apply_symm_apply, Prod.mk.eta])
+    (by simp only [Equiv.apply_symm_apply, Prod.mk.eta])
 
 /-- The input coordinates of the doubled gates: a pair of pairs of sites. -/
-def doubledInEquiv (d : ℕ) :
-    (Fin d × Fin d) × (Fin d × Fin d) ≃ Fin (d * d) × Fin (d * d) :=
-  Equiv.prodCongr finProdFinEquiv finProdFinEquiv
+def doubledInEquiv (α : Type*) :
+    (α × α) × (α × α) ≃ (Fin 2 → α) × (Fin 2 → α) :=
+  Equiv.prodCongr (finTwoArrowEquiv α).symm (finTwoArrowEquiv α).symm
 
 /-- Regrouping `(ℓ ⊗ r) ⊗ (ℓ ⊗ r)` as `ℓ ⊗ (r ⊗ ℓ) ⊗ r`, the middle factor
 being the input of the shifted gate. -/
@@ -54,65 +59,71 @@ def doubledMidEquiv (ℓ r : ℕ) :
   left_inv _ := rfl
   right_inv _ := rfl
 
-/-- The input coordinates `d ⊗ (r ⊗ ℓ) ⊗ d` of the doubled shifted gate, grouped
-as the right rank `d r` and the left rank `ℓ d`. -/
-def doubledShiftInEquiv (ℓ d r : ℕ) :
-    Fin d × ((Fin r × Fin ℓ) × Fin d) ≃ Fin (d * r) × Fin (ℓ * d) where
-  toFun x := (finProdFinEquiv (x.1, x.2.1.1), finProdFinEquiv (x.2.1.2, x.2.2))
-  invFun y := ((finProdFinEquiv.symm y.1).1,
-    (((finProdFinEquiv.symm y.1).2, (finProdFinEquiv.symm y.2).1), (finProdFinEquiv.symm y.2).2))
+/-- The input coordinates `α ⊗ (r ⊗ ℓ) ⊗ α` of the doubled shifted gate, grouped
+as the right rank `card α * r` and the left rank `ℓ * card α`. -/
+noncomputable def doubledShiftInEquiv (ℓ : ℕ) (α : Type*) [Fintype α] (r : ℕ) :
+    α × ((Fin r × Fin ℓ) × α) ≃ Fin (Fintype.card α * r) × Fin (ℓ * Fintype.card α) where
+  toFun x :=
+    (finProdFinEquiv (Fintype.equivFin α x.1, x.2.1.1),
+      finProdFinEquiv (x.2.1.2, Fintype.equivFin α x.2.2))
+  invFun y :=
+    ((Fintype.equivFin α).symm (finProdFinEquiv.symm y.1).1,
+      (((finProdFinEquiv.symm y.1).2, (finProdFinEquiv.symm y.2).1),
+        (Fintype.equivFin α).symm (finProdFinEquiv.symm y.2).2))
   left_inv x := by simp
-  right_inv y := Prod.ext (finProdFinEquiv.apply_symm_apply y.1)
-    (finProdFinEquiv.apply_symm_apply y.2)
+  right_inv y := Prod.ext (by simp only [Equiv.apply_symm_apply, Prod.mk.eta])
+    (by simp only [Equiv.apply_symm_apply, Prod.mk.eta])
 
-/-- The output coordinates `d ⊗ (d ⊗ d) ⊗ d` of the doubled shifted gate, a
+/-- The output coordinates `α ⊗ (α ⊗ α) ⊗ α` of the doubled shifted gate, a
 pair of pairs of sites. -/
-def doubledShiftOutEquiv (d : ℕ) :
-    Fin d × ((Fin d × Fin d) × Fin d) ≃ Fin (d * d) × Fin (d * d) where
-  toFun x := (finProdFinEquiv (x.1, x.2.1.1), finProdFinEquiv (x.2.1.2, x.2.2))
-  invFun y := ((finProdFinEquiv.symm y.1).1,
-    (((finProdFinEquiv.symm y.1).2, (finProdFinEquiv.symm y.2).1), (finProdFinEquiv.symm y.2).2))
-  left_inv x := by simp
-  right_inv y := Prod.ext (finProdFinEquiv.apply_symm_apply y.1)
-    (finProdFinEquiv.apply_symm_apply y.2)
+def doubledShiftOutEquiv (α : Type*) :
+    α × ((α × α) × α) ≃ (Fin 2 → α) × (Fin 2 → α) where
+  toFun x := ((finTwoArrowEquiv α).symm (x.1, x.2.1.1), (finTwoArrowEquiv α).symm (x.2.1.2, x.2.2))
+  invFun y := (y.1 0, ((y.1 1, y.2 0), y.2 1))
+  left_inv x := by simp [finTwoArrowEquiv_symm_apply]
+  right_inv y := Prod.ext (by ext k; fin_cases k <;> simp [finTwoArrowEquiv_symm_apply])
+    (by ext k; fin_cases k <;> simp [finTwoArrowEquiv_symm_apply])
 
 /-- The doubled unshifted gate `u⁽²⁾ = (1_ℓ ⊗ v ⊗ 1_r)(u ⊗ u)`.
 Source: arXiv:1703.09188, lines 1456--1458 and 1556--1558. -/
-noncomputable def doubledU (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) :
-    Matrix (Fin (ℓ * d) × Fin (d * r)) (Fin (d * d) × Fin (d * d)) ℂ :=
-  Matrix.reindex (doubledOutEquiv ℓ d r) (doubledInEquiv d)
+noncomputable def doubledU (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) :
+    Matrix (Fin (ℓ * Fintype.card α) × Fin (Fintype.card α * r))
+      ((Fin 2 → α) × (Fin 2 → α)) ℂ :=
+  Matrix.reindex (doubledOutEquiv ℓ α r) (doubledInEquiv α)
     (((1 : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (v ⊗ₖ (1 : Matrix (Fin r) (Fin r) ℂ))) *
       Matrix.reindex (doubledMidEquiv ℓ r) (Equiv.refl _) (u ⊗ₖ u))
 
-/-- The doubled shifted gate `v⁽²⁾ = 1_d ⊗ v ⊗ 1_d`.
+/-- The doubled shifted gate `v⁽²⁾ = 1_α ⊗ v ⊗ 1_α`.
 Source: arXiv:1703.09188, lines 1456--1458 and 1556--1558. -/
-noncomputable def doubledV (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) :
-    Matrix (Fin (d * d) × Fin (d * d)) (Fin (d * r) × Fin (ℓ * d)) ℂ :=
-  Matrix.reindex (doubledShiftOutEquiv d) (doubledShiftInEquiv ℓ d r)
-    ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ (v ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)))
+noncomputable def doubledV (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) :
+    Matrix ((Fin 2 → α) × (Fin 2 → α))
+      (Fin (Fintype.card α * r) × Fin (ℓ * Fintype.card α)) ℂ :=
+  Matrix.reindex (doubledShiftOutEquiv α) (doubledShiftInEquiv ℓ α r)
+    ((1 : Matrix α α ℂ) ⊗ₖ (v ⊗ₖ (1 : Matrix α α ℂ)))
 
-theorem doubledU_apply (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) (t : Fin ℓ) (a b : Fin d) (s : Fin r)
-    (i₁ i₁' i₂ i₂' : Fin d) :
-    doubledU u v (finProdFinEquiv (t, a), finProdFinEquiv (b, s))
-        (finProdFinEquiv (i₁, i₁'), finProdFinEquiv (i₂, i₂')) =
+omit [DecidableEq α] in
+theorem doubledU_apply (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (t : Fin ℓ) (a b : α) (s : Fin r)
+    (i₁ i₂ : Fin 2 → α) :
+    doubledU u v (finProdFinEquiv (t, Fintype.equivFin α a),
+        finProdFinEquiv (Fintype.equivFin α b, s)) (i₁, i₂) =
       ∑ s₁ : Fin r, ∑ t₂ : Fin ℓ,
-        v (a, b) (s₁, t₂) * (u (t, s₁) (i₁, i₁') * u (t₂, s) (i₂, i₂')) := by
+        v (a, b) (s₁, t₂) * (u (t, s₁) (i₁ 0, i₁ 1) * u (t₂, s) (i₂ 0, i₂ 1)) := by
   simp only [doubledU, Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.mul_apply,
     Fintype.sum_prod_type, Matrix.kroneckerMap_apply, Matrix.one_apply]
-  simp [doubledOutEquiv, doubledInEquiv, doubledMidEquiv, Finset.sum_ite_eq]
+  simp [doubledOutEquiv, doubledInEquiv, doubledMidEquiv, finTwoArrowEquiv, Finset.sum_ite_eq]
 
-theorem doubledV_apply (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) (j₁ j₁' j₂ j₂' b : Fin d)
-    (s : Fin r) (t : Fin ℓ) (a : Fin d) :
-    doubledV v (finProdFinEquiv (j₁, j₁'), finProdFinEquiv (j₂, j₂'))
-        (finProdFinEquiv (b, s), finProdFinEquiv (t, a)) =
-      (if j₁ = b then 1 else 0) * (v (j₁', j₂) (s, t) * (if j₂' = a then 1 else 0)) := by
+theorem doubledV_apply (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (j₁ j₂ : Fin 2 → α)
+    (b : α) (s : Fin r) (t : Fin ℓ) (a : α) :
+    doubledV v (j₁, j₂)
+        (finProdFinEquiv (Fintype.equivFin α b, s), finProdFinEquiv (t, Fintype.equivFin α a)) =
+      (if j₁ 0 = b then 1 else 0) * (v (j₁ 1, j₂ 0) (s, t) * (if j₂ 1 = a then 1 else 0)) := by
   simp [doubledV, doubledShiftOutEquiv, doubledShiftInEquiv, Matrix.reindex_apply,
     Matrix.kroneckerMap_apply, Matrix.one_apply]
 
-theorem isUnitaryBetween_doubledU {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ} (hu : u.IsUnitaryBetween)
+theorem isUnitaryBetween_doubledU {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ} (hu : u.IsUnitaryBetween)
     (hv : v.IsUnitaryBetween) : (doubledU u v).IsUnitaryBetween := by
   have h1 : ∀ n : ℕ, (1 : Matrix (Fin n) (Fin n) ℂ).IsUnitaryBetween := fun n ↦
     (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)
@@ -122,12 +133,12 @@ theorem isUnitaryBetween_doubledU {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d
     (Equiv.refl _)
   exact (hmid.mul _ _ huu).reindex _ _ _
 
-theorem isUnitaryBetween_doubledV {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+theorem isUnitaryBetween_doubledV {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (hv : v.IsUnitaryBetween) : (doubledV v).IsUnitaryBetween := by
-  have h1 : ∀ n : ℕ, (1 : Matrix (Fin n) (Fin n) ℂ).IsUnitaryBetween := fun n ↦
+  have h1 : (1 : Matrix α α ℂ).IsUnitaryBetween :=
     (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)
-  exact (Matrix.IsUnitaryBetween.kronecker _ _ (h1 d)
-    (Matrix.IsUnitaryBetween.kronecker _ _ hv (h1 d))).reindex _ _ _
+  exact (Matrix.IsUnitaryBetween.kronecker _ _ h1
+    (Matrix.IsUnitaryBetween.kronecker _ _ hv h1)).reindex _ _ _
 
 /-- Reordering five nested finite sums as `(a, b, c, p, q) ↦ (p, c, q, b, a)`. -/
 private theorem sum_reorder_five {A B C P Q R : Type*}
@@ -149,39 +160,39 @@ private theorem sum_reorder_five {A B C P Q R : Type*}
 /-! ### Determinants and reality of the doubled gates -/
 
 /-- The identification of the doubled ranks with the doubled physical pair
-induced by an identification `e` of `ℂ^ℓ ⊗ ℂ^r` with `ℂ^d ⊗ ℂ^d`. -/
-def doubledIdent (e : Fin ℓ × Fin r ≃ Fin d × Fin d) :
-    Fin (ℓ * d) × Fin (d * r) ≃ Fin (d * d) × Fin (d * d) :=
-  (doubledOutEquiv ℓ d r).symm.trans
+induced by an identification `e` of `ℂ^ℓ ⊗ ℂ^r` with `ℂ^α ⊗ ℂ^α`. -/
+noncomputable def doubledIdent (e : Fin ℓ × Fin r ≃ α × α) :
+    Fin (ℓ * Fintype.card α) × Fin (Fintype.card α * r) ≃ (Fin 2 → α) × (Fin 2 → α) :=
+  (doubledOutEquiv ℓ α r).symm.trans
     (((Equiv.prodCongr (Equiv.refl _)
         (Equiv.prodCongr (e.symm.trans (Equiv.prodComm _ _)) (Equiv.refl _))).trans
-      ((doubledMidEquiv ℓ r).symm.trans (Equiv.prodCongr e e))).trans (doubledInEquiv d))
+      ((doubledMidEquiv ℓ r).symm.trans (Equiv.prodCongr e e))).trans (doubledInEquiv α))
 
 /-- The identification of the doubled physical pair with the doubled ranks
-induced by an identification `f` of `ℂ^d ⊗ ℂ^d` with `ℂ^r ⊗ ℂ^ℓ`. -/
-def doubledShiftIdent (f : Fin d × Fin d ≃ Fin r × Fin ℓ) :
-    Fin (d * d) × Fin (d * d) ≃ Fin (d * r) × Fin (ℓ * d) :=
-  (doubledShiftOutEquiv d).symm.trans
+induced by an identification `f` of `ℂ^α ⊗ ℂ^α` with `ℂ^r ⊗ ℂ^ℓ`. -/
+noncomputable def doubledShiftIdent (f : α × α ≃ Fin r × Fin ℓ) :
+    (Fin 2 → α) × (Fin 2 → α) ≃ Fin (Fintype.card α * r) × Fin (ℓ * Fintype.card α) :=
+  (doubledShiftOutEquiv α).symm.trans
     ((Equiv.prodCongr (Equiv.refl _) (Equiv.prodCongr f (Equiv.refl _))).trans
-      (doubledShiftInEquiv ℓ d r))
+      (doubledShiftInEquiv ℓ α r))
 
 /-- The determinant of the doubled unshifted gate:
 `det u⁽²⁾ = det(v)^{rℓ} det(u)^{2ℓr}`, read through the induced identifications.
 Source: arXiv:1703.09188, lines 1556--1560. -/
-theorem det_doubledU_submatrix (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) (e : Fin ℓ × Fin r ≃ Fin d × Fin d) :
+theorem det_doubledU_submatrix (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (e : Fin ℓ × Fin r ≃ α × α) :
     ((doubledU u v).submatrix id (doubledIdent e)).det =
       (v.submatrix id (e.symm.trans (Equiv.prodComm _ _))).det ^ (r * ℓ) *
         (u.submatrix id e).det ^ (2 * (ℓ * r)) := by
   set f := e.symm.trans (Equiv.prodComm (Fin ℓ) (Fin r))
-  set H : Fin ℓ × ((Fin d × Fin d) × Fin r) ≃ Fin ℓ × ((Fin r × Fin ℓ) × Fin r) :=
+  set H : Fin ℓ × ((α × α) × Fin r) ≃ Fin ℓ × ((Fin r × Fin ℓ) × Fin r) :=
     Equiv.prodCongr (Equiv.refl _) (Equiv.prodCongr f (Equiv.refl _))
   set K := H.trans (doubledMidEquiv ℓ r).symm
   set M₁ := (1 : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (v ⊗ₖ (1 : Matrix (Fin r) (Fin r) ℂ))
   set N := Matrix.reindex (doubledMidEquiv ℓ r) (Equiv.refl _) (u ⊗ₖ u)
   have h₀ : (doubledU u v).submatrix id (doubledIdent e) =
       ((M₁ * N).submatrix id (K.trans (Equiv.prodCongr e e))).submatrix
-        (doubledOutEquiv ℓ d r).symm (doubledOutEquiv ℓ d r).symm := by
+        (doubledOutEquiv ℓ α r).symm (doubledOutEquiv ℓ α r).symm := by
     ext x y
     simp [doubledU, doubledIdent, Matrix.reindex_apply, M₁, N, K, H, f]
   have h₁ : M₁.submatrix id H = (1 : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ
@@ -199,35 +210,36 @@ theorem det_doubledU_submatrix (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) �
   rw [← pow_mul, ← pow_add]
   ring_nf
 
-/-- The determinant of the doubled shifted gate: `det v⁽²⁾ = det(v)^{d²}`, read
+/-- The determinant of the doubled shifted gate: `det v⁽²⁾ = det(v)^{|α|²}`, read
 through the induced identification. Source: arXiv:1703.09188, lines 1556--1561. -/
-theorem det_doubledV_submatrix (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ)
-    (f : Fin d × Fin d ≃ Fin r × Fin ℓ) :
+theorem det_doubledV_submatrix (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ)
+    (f : α × α ≃ Fin r × Fin ℓ) :
     ((doubledV v).submatrix id (doubledShiftIdent f)).det =
-      (v.submatrix id f).det ^ (d * d) := by
+      (v.submatrix id f).det ^ (Fintype.card α * Fintype.card α) := by
   have h₀ : (doubledV v).submatrix id (doubledShiftIdent f) =
-      ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ ((v.submatrix id f) ⊗ₖ
-        (1 : Matrix (Fin d) (Fin d) ℂ))).submatrix
-        (doubledShiftOutEquiv d).symm (doubledShiftOutEquiv d).symm := by
+      ((1 : Matrix α α ℂ) ⊗ₖ ((v.submatrix id f) ⊗ₖ
+        (1 : Matrix α α ℂ))).submatrix
+        (doubledShiftOutEquiv α).symm (doubledShiftOutEquiv α).symm := by
     ext x y
     simp only [doubledV, doubledShiftIdent, Matrix.reindex_apply, Matrix.submatrix_apply,
       Matrix.kroneckerMap_apply, Equiv.trans_apply, Equiv.symm_apply_apply, id_eq]
     rfl
   rw [h₀, Matrix.det_submatrix_equiv_self, Matrix.det_kronecker, Matrix.det_kronecker]
-  simp only [Matrix.det_one, one_pow, mul_one, one_mul, Fintype.card_prod, Fintype.card_fin]
+  simp only [Matrix.det_one, one_pow, mul_one, one_mul, Fintype.card_prod]
   rw [← pow_mul]
 
+omit [DecidableEq α] in
 /-- The doubled gates of real gates are real. Source: arXiv:1703.09188,
 line 1562 ("`u⁽²⁾` and `v⁽²⁾` still satisfy (ortuv)"). -/
-theorem doubledU_map_star (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) :
+theorem doubledU_map_star (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) :
     (doubledU u v).map (starRingEnd ℂ) =
       doubledU (u.map (starRingEnd ℂ)) (v.map (starRingEnd ℂ)) := by
   ext x y
   simp [doubledU, Matrix.reindex_apply, Matrix.mul_apply, Matrix.kroneckerMap_apply,
     Matrix.one_apply, map_sum, apply_ite]
 
-theorem doubledV_map_star (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) :
+theorem doubledV_map_star (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) :
     (doubledV v).map (starRingEnd ℂ) = doubledV (v.map (starRingEnd ℂ)) := by
   ext x y
   simp only [doubledV, Matrix.map_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
@@ -246,74 +258,72 @@ theorem det_submatrix_eq_sign_mul {m n : Type*} [Fintype m] [DecidableEq m]
 
 namespace TwoSiteStandardFormData
 
-variable {W : MPOTensor (d * d) D} {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-  {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+variable {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+  {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+  {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
 
 /-- The half factor of the doubled block joining the second output pair to the
 right virtual end: `X₁'((j, j'), γ)_{(b, s)} = δ_{j b} X₁(j', γ)_s`. -/
-def doubledX₁ (S : TwoSiteStandardFormData W u v) :
-    Matrix (Fin (d * d) × Fin D) (Fin (d * r)) ℂ :=
-  fun p q ↦ (if (finProdFinEquiv.symm p.1).1 = (finProdFinEquiv.symm q).1 then 1 else 0) *
-    S.X₁ ((finProdFinEquiv.symm p.1).2, p.2) (finProdFinEquiv.symm q).2
+noncomputable def doubledX₁ (S : TwoSiteStandardFormData W u v) :
+    Matrix ((Fin 2 → α) × Fin D) (Fin (Fintype.card α * r)) ℂ :=
+  fun p q ↦
+    (if p.1 0 = (Fintype.equivFin α).symm (finProdFinEquiv.symm q).1 then 1 else 0) *
+      S.X₁ (p.1 1, p.2) (finProdFinEquiv.symm q).2
 
 /-- The half factor of the doubled block joining the left virtual end to the
-first output pair: `X₂'(α, (i, i'))_{(t, a)} = X₂(α, i)_t δ_{i' a}`. -/
-def doubledX₂ (S : TwoSiteStandardFormData W u v) :
-    Matrix (Fin D × Fin (d * d)) (Fin (ℓ * d)) ℂ :=
-  fun p q ↦ S.X₂ (p.1, (finProdFinEquiv.symm p.2).1) (finProdFinEquiv.symm q).1 *
-    (if (finProdFinEquiv.symm p.2).2 = (finProdFinEquiv.symm q).2 then 1 else 0)
+first output pair: `X₂'(a, (i, i'))_{(t, b)} = X₂(a, i)_t δ_{i' b}`. -/
+noncomputable def doubledX₂ (S : TwoSiteStandardFormData W u v) :
+    Matrix (Fin D × (Fin 2 → α)) (Fin (ℓ * Fintype.card α)) ℂ :=
+  fun p q ↦
+    S.X₂ (p.1, p.2 0) (finProdFinEquiv.symm q).1 *
+      (if p.2 1 = (Fintype.equivFin α).symm (finProdFinEquiv.symm q).2 then 1 else 0)
 
-theorem doubled_v_apply (S : TwoSiteStandardFormData W u v) (i₁ i₂ : Fin (d * d))
-    (s : Fin (d * r)) (t : Fin (ℓ * d)) :
-    doubledV v (i₁, i₂) (s, t) = ∑ β : Fin D, S.doubledX₁ (i₁, β) s * S.doubledX₂ (β, i₂) t := by
-  obtain ⟨⟨j₁, j₁'⟩, rfl⟩ := finProdFinEquiv.surjective i₁
-  obtain ⟨⟨j₂, j₂'⟩, rfl⟩ := finProdFinEquiv.surjective i₂
-  obtain ⟨⟨b, s⟩, rfl⟩ := finProdFinEquiv.surjective s
-  obtain ⟨⟨t, a⟩, rfl⟩ := finProdFinEquiv.surjective t
+theorem doubled_v_apply (S : TwoSiteStandardFormData W u v) (i₁ i₂ : Fin 2 → α)
+    (s : Fin (Fintype.card α * r)) (t : Fin (ℓ * Fintype.card α)) :
+    doubledV v (i₁, i₂) (s, t) = ∑ c : Fin D, S.doubledX₁ (i₁, c) s * S.doubledX₂ (c, i₂) t := by
+  obtain ⟨⟨b', s⟩, rfl⟩ := finProdFinEquiv.surjective s
+  obtain ⟨⟨t, a'⟩, rfl⟩ := finProdFinEquiv.surjective t
+  obtain ⟨b, rfl⟩ := (Fintype.equivFin α).surjective b'
+  obtain ⟨a, rfl⟩ := (Fintype.equivFin α).surjective a'
   rw [doubledV_apply, S.v_apply]
   simp only [doubledX₁, doubledX₂, Equiv.symm_apply_apply, Finset.mul_sum, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun β _ ↦ ?_
+  refine Finset.sum_congr rfl fun c _ ↦ ?_
   ring
 
-theorem doubled_W_apply (S : TwoSiteStandardFormData W u v) (i j : Fin ((d * d) * (d * d)))
-    (α γ : Fin D) :
-    blockTwo W (i, j) α γ = ∑ t : Fin (ℓ * d), ∑ s : Fin (d * r),
-      S.doubledX₂ (α, (finProdFinEquiv.symm i).1) t *
-        doubledU u v (t, s) (finProdFinEquiv.symm j) *
-          S.doubledX₁ ((finProdFinEquiv.symm i).2, γ) s := by
-  obtain ⟨⟨I₁, I₂⟩, rfl⟩ := finProdFinEquiv.surjective i
-  obtain ⟨⟨J₁, J₂⟩, rfl⟩ := finProdFinEquiv.surjective j
-  obtain ⟨⟨i₁, i₁'⟩, rfl⟩ := finProdFinEquiv.surjective I₁
-  obtain ⟨⟨i₂, i₂'⟩, rfl⟩ := finProdFinEquiv.surjective I₂
-  obtain ⟨⟨j₁, j₁'⟩, rfl⟩ := finProdFinEquiv.surjective J₁
-  obtain ⟨⟨j₂, j₂'⟩, rfl⟩ := finProdFinEquiv.surjective J₂
-  simp only [Equiv.symm_apply_apply]
+theorem doubled_W_apply (S : TwoSiteStandardFormData W u v) (i j : Fin 2 → Fin 2 → α)
+    (a c : Fin D) :
+    W.blockOp 2 (i, j) a c =
+      ∑ t : Fin (ℓ * Fintype.card α), ∑ s : Fin (Fintype.card α * r),
+        S.doubledX₂ (a, i 0) t * doubledU u v (t, s) (j 0, j 1) * S.doubledX₁ (i 1, c) s := by
   rw [← finProdFinEquiv.sum_comp]
   simp_rw [← finProdFinEquiv.sum_comp (fun s ↦ _ * doubledU u v _ _ * S.doubledX₁ _ s)]
-  simp only [Fintype.sum_prod_type, doubledU_apply, doubledX₁, doubledX₂, Equiv.symm_apply_apply,
+  simp only [Fintype.sum_prod_type]
+  simp_rw [← (Fintype.equivFin α).sum_comp (fun a ↦ ∑ b : Fin (Fintype.card α), ∑ s : Fin r, _)]
+  simp_rw [← (Fintype.equivFin α).sum_comp (fun b ↦ ∑ s : Fin r, _)]
+  simp only [doubledU_apply, doubledX₁, doubledX₂, Equiv.symm_apply_apply,
     mul_ite, mul_one, mul_zero, ite_mul, zero_mul]
-  simp only [blockTwo_apply, Matrix.mul_apply, Equiv.symm_apply_apply, S.W_apply, S.v_apply]
+  simp only [MPTensor.blockOp_two_apply, Matrix.mul_apply, S.W_apply, S.v_apply]
   simp only [Finset.sum_mul, Finset.mul_sum, Finset.sum_ite_irrel, Finset.sum_const_zero,
     Finset.sum_ite_eq, Finset.mem_univ, ite_true, one_mul]
   rw [sum_reorder_five]
   refine Finset.sum_congr rfl fun t _ ↦ Finset.sum_congr rfl fun s₀ _ ↦ Finset.sum_congr rfl
-    fun s₁ _ ↦ Finset.sum_congr rfl fun t₂ _ ↦ Finset.sum_congr rfl fun β _ ↦ ?_
+    fun s₁ _ ↦ Finset.sum_congr rfl fun t₂ _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
   ring
 
 /-- **The standard form of the doubled block.** If `W` is in standard form with
 gates `u, v`, then its two-site block is in standard form with the gates
-`u⁽²⁾ = (1_ℓ ⊗ v ⊗ 1_r)(u ⊗ u)` and `v⁽²⁾ = 1_d ⊗ v ⊗ 1_d`.
+`u⁽²⁾ = (1_ℓ ⊗ v ⊗ 1_r)(u ⊗ u)` and `v⁽²⁾ = 1_α ⊗ v ⊗ 1_α`.
 
 Source: arXiv:1703.09188, proof of Corollary `cor:all-equivalent-under-conjugation`,
 lines 1456--1458 ("if we block once we will have that the new `u⁽²⁾, v⁽²⁾` can be
 written as `u⁽²⁾_{11',22'} = v_{1'2} u_{11'} u_{22'}` and `v⁽²⁾_{11',22'} = v_{1'2}`"),
 and of Corollary `cor:equiv-under-conjugation`, lines 1556--1558. -/
 noncomputable def doubled (S : TwoSiteStandardFormData W u v) :
-    TwoSiteStandardFormData (blockTwo W) (doubledU u v) (doubledV v) where
-  phys_pos := Nat.mul_pos S.phys_pos S.phys_pos
+    TwoSiteStandardFormData (W.blockOp 2) (doubledU u v) (doubledV v) where
+  phys_nonempty := ⟨fun _ ↦ Classical.choice S.phys_nonempty⟩
   bond_pos := S.bond_pos
-  left_pos := Nat.mul_pos S.left_pos S.phys_pos
-  right_pos := Nat.mul_pos S.phys_pos S.right_pos
+  left_pos := Nat.mul_pos S.left_pos (Fintype.card_pos_iff.mpr S.phys_nonempty)
+  right_pos := Nat.mul_pos (Fintype.card_pos_iff.mpr S.phys_nonempty) S.right_pos
   X₁ := S.doubledX₁
   X₂ := S.doubledX₂
   u_unitary := isUnitaryBetween_doubledU S.u_unitary S.v_unitary

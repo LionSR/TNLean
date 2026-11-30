@@ -170,7 +170,8 @@ private theorem coeff_eq_sum_left_mul_right {L q D : ℕ} (A : OBCChainTensor q 
     A.coeff ((ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 k)).symm (a, b)) =
       ∑ z, leftContraction A k a z * rightContraction A k b z := by
   classical
-  rw [OBCChainTensor.coeff, ← (bondPathEquiv (fun j ↦ Fin (A.bondDim j)) k).symm.sum_comp]
+  rw [OBCChainTensor.coeff_eq_sum_path,
+    ← (bondPathEquiv (fun j ↦ Fin (A.bondDim j)) k).symm.sum_comp]
   simp only [Fintype.sum_prod_type, bondPathEquiv, Equiv.coe_fn_symm_mk,
     leftContraction, rightContraction, Finset.sum_mul_sum]
   refine Finset.sum_congr rfl fun z _ ↦ Finset.sum_congr rfl fun l _ ↦

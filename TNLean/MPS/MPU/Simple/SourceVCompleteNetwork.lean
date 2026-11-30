@@ -66,7 +66,7 @@ open Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ} (U : MPOTensor d D)
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (U : MPTensor (α × α) (Fin D))
 
 /-- The dressed Gram entry of the paper gate $v=X_1\mathbin{-}X_2$ is the
 entry of two ordinary double-layer letters.  The physical pair `p` is starred
@@ -79,12 +79,11 @@ tensor coefficients by `XY`.  This is the first equality in arXiv:1703.09188,
 equation `vUnitary` (lines 577--588), before `simple2` is applied. -/
 theorem sourceYTensor_conjTranspose_sourceV_gram_apply
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (p q : Fin d × Fin d) (a b : Fin D × Fin D) :
+    (p q : α × α) (a b : Fin D × Fin D) :
     ((sourceYTensor U ρ hρ)ᴴ * ((sourceV U ρ hρ)ᴴ * sourceV U ρ hρ) *
         sourceYTensor U ρ hρ) ((a.1, p.1), (p.2, a.2)) ((b.1, q.1), (q.2, b.2)) =
       (doubleLayerTensor U (p.1, q.1) * doubleLayerTensor U (p.2, q.2))
         (finProdFinEquiv (a.1, b.1)) (finProdFinEquiv (a.2, b.2)) := by
-  classical
   have hY : (sourceYTensor U ρ hρ)ᴴ * ((sourceV U ρ hρ)ᴴ * sourceV U ρ hρ) *
       sourceYTensor U ρ hρ =
       (sourceV U ρ hρ * sourceYTensor U ρ hρ)ᴴ *
@@ -94,7 +93,7 @@ theorem sourceYTensor_conjTranspose_sourceV_gram_apply
   simp only [Matrix.conjTranspose_apply, sourceV_mul_sourceYTensor_apply,
     Fintype.sum_prod_type, star_sum, star_mul', Finset.sum_mul_sum]
   rw [Fintype.sum_last_two_first_four]
-  refine Finset.sum_congr rfl fun α _ ↦ Finset.sum_congr rfl fun β _ ↦
+  refine Finset.sum_congr rfl fun γ _ ↦ Finset.sum_congr rfl fun β _ ↦
     Finset.sum_congr rfl fun j₁ _ ↦ Finset.sum_congr rfl fun j₂ _ ↦ ?_
   ring
 
@@ -110,7 +109,7 @@ This is the last equality in arXiv:1703.09188, equation `vUnitary`
 described in the module docstring. -/
 theorem sourceYTensor_gram_apply_eq_doubleLayerTensor_rankOne_mul_apply
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (p q : Fin d × Fin d) (a b : Fin D × Fin D) :
+    (p q : α × α) (a b : Fin D × Fin D) :
     ((sourceYTensor U ρ hρ)ᴴ * sourceYTensor U ρ hρ)
         ((a.1, p.1), (p.2, a.2)) ((b.1, q.1), (q.2, b.2)) =
       (doubleLayerTensor U (p.1, q.1) *
@@ -118,7 +117,6 @@ theorem sourceYTensor_gram_apply_eq_doubleLayerTensor_rankOne_mul_apply
           (fun x ↦ (1 : Matrix (Fin D) (Fin D) ℂ).vec (finProdFinEquiv.symm x)) *
         doubleLayerTensor U (p.2, q.2))
         (finProdFinEquiv (a.1, b.1)) (finProdFinEquiv (a.2, b.2)) := by
-  classical
   have h := doubleLayerTensor_rankOne_mul_apply_four_u U ρᵀ p q a b
   simp only [Matrix.transpose_apply] at h
   rw [h, Matrix.mul_apply]
@@ -142,7 +140,7 @@ as in the proof of Theorem `ThmFund1`, $1\to2$ and $4\to1$ (lines 577--600). -/
 theorem sourceVDressedGram_iff_simple2_transpose_fixed_pair
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
     SourceVDressedGram U ρ hρ ↔
-      ∀ i j k l : Fin d,
+      ∀ i j k l : α,
         doubleLayerTensor U (i, j) * doubleLayerTensor U (k, l) =
           doubleLayerTensor U (i, j) *
             Matrix.vecMulVec (fun x ↦ ρᵀ.vec (finProdFinEquiv.symm x))
@@ -180,17 +178,17 @@ Diagonality of $\rho$ identifies the inserted vector $|\rho^{\mathsf T})$ with
 the stabilized vector $|\rho)$, after which the complete network and `YZ=1`
 give the isometry. Source: arXiv:1703.09188, lines 495 and 577--588. -/
 theorem IsMPUCanonicalFormII.sourceV_isIsometry
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U) (hS : IsMPUSimple U) :
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U) (hS : IsMPUSimple U) :
     (sourceV U hU.ρ hU.ρ_posDef).IsIsometry := by
   have := hU.neZero_bond
-  have := hU.neZero_phys
+  have := hU.nonempty_phys
   rw [← sourceVDressedGram_iff_isIsometry,
     sourceVDressedGram_iff_simple2_transpose_fixed_pair]
   simpa only [hU.ρ_isDiag.isSymm.eq] using hU.simple2_recorded_fixed_pair hS
 
 /-- Theorem `ThmFund1`, $1\to2$, rank consequence: a simple tensor in canonical
-form II satisfies $r\ell\le d^2$, since the isometry $v$ maps
-$\C^r\otimes\C^\ell$ into $\C^d\otimes\C^d$.
+form II satisfies $r\ell\le |\alpha|^2$, since the isometry $v$ maps
+$\C^r\otimes\C^\ell$ into $\C^\alpha\otimes\C^\alpha$.
 
 The isometry used here is the source gate built from the recorded weight
 $\rho$, so the bound is read off the printed network of the source rather than
@@ -199,8 +197,8 @@ off a reparametrized gate.
 Source: arXiv:1703.09188, proof of Theorem `ThmFund1`, $1\to2$
 (lines 577--588). -/
 theorem IsMPUCanonicalFormII.rightRank_mul_leftRank_le
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U) (hS : IsMPUSimple U) :
-    r[U] * ℓ[U] ≤ d * d := by
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U) (hS : IsMPUSimple U) :
+    r[U] * ℓ[U] ≤ Fintype.card α * Fintype.card α := by
   have h := Matrix.IsIsometry.card_le _ (hU.sourceV_isIsometry hS)
   simpa only [Fintype.card_prod, Fintype.card_fin] using h
 
@@ -216,7 +214,7 @@ turns it into `simple2` with the insertion $|\rho^{\mathsf T})(\Phi|$, and
 Source: arXiv:1703.09188, proof of Theorem `ThmFund1`, $4\to1$
 (lines 596--600). -/
 theorem IsMPU.isMPUSimple_of_sourceV_isIsometry
-    {U : MPOTensor d D} (hU : IsMPU U)
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
     (hv : (sourceV U ρ hρ).IsIsometry) : IsMPUSimple U := by
   have h₂ := (sourceVDressedGram_iff_simple2_transpose_fixed_pair U ρ hρ).mp
@@ -265,7 +263,7 @@ open Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- Theorem `ThmFund1` under the standing canonical-form-II convention: for an
 MPU tensor $\mathcal U$ in canonical form II, with the source-cut ranks $r$,
@@ -273,28 +271,29 @@ $\ell$ and the source gates $u$, $v$ computed from $\mathcal U$ using the
 recorded weight $\rho$, the following are equivalent:
 
 1. $\mathcal U$ is simple;
-2. $r\ell=d^2$;
+2. $r\ell=|\alpha|^2$;
 3. $u$ is unitary;
 4. $v$ is unitary.
 
 The proof is the source's cycle $1\to2\to3\to4\to1$:
 `IsMPUCanonicalFormII.mul_self_le_rightRank_mul_leftRank` and the same-weight
 `IsMPUCanonicalFormII.rightRank_mul_leftRank_le` give $1\to2$; the standing isometry
-$u$ with $\ell r=d^2$ is unitary ($2\to3$);
+$u$ with $\ell r=|\alpha|^2$ is unitary ($2\to3$);
 `mpo_two_reindex_eq_sourceV_mul_sourceU_swap` writes the unitary $U^{(2)}$ as
 $v$ times the reindexed $u$, so $v$ is unitary ($3\to4$); and
 `IsMPU.isMPUSimple_of_sourceV_isIsometry` gives $4\to1$.
 
 Source: arXiv:1703.09188, Theorem `ThmFund1` and its proof (lines 563--601),
 with the diagonal fixed point of line 495. -/
-theorem IsMPUCanonicalFormII.isMPUSimple_tfae {U : MPOTensor d D}
+theorem IsMPUCanonicalFormII.isMPUSimple_tfae {U : MPTensor (α × α) (Fin D)}
     (hU : IsMPUCanonicalFormII U) :
     List.TFAE [IsMPUSimple U,
-      r[U] * ℓ[U] = d * d,
+      r[U] * ℓ[U] = Fintype.card α * Fintype.card α,
       (sourceU U hU.ρ hU.ρ_posDef).IsUnitaryBetween,
       (sourceV U hU.ρ hU.ρ_posDef).IsUnitaryBetween] := by
   have hu : (sourceU U hU.ρ hU.ρ_posDef).IsIsometry := hU.sourceU_isIsometry
-  have hrankLower : d * d ≤ r[U] * ℓ[U] := hU.mul_self_le_rightRank_mul_leftRank
+  have hrankLower : Fintype.card α * Fintype.card α ≤ r[U] * ℓ[U] :=
+    hU.mul_self_le_rightRank_mul_leftRank
   tfae_have 1 → 2 := fun hS ↦
     le_antisymm (hU.rightRank_mul_leftRank_le hS) hrankLower
   tfae_have 2 → 3 := fun h ↦
@@ -305,7 +304,7 @@ theorem IsMPUCanonicalFormII.isMPUSimple_tfae {U : MPOTensor d D}
   tfae_have 3 → 4 := fun h ↦ by
     have hmpo := (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr
       (hU.isMPU.mpo_mem_unitaryGroup (N := 2) one_lt_two)
-    have hre := hmpo.reindex _ (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
+    have hre := hmpo.reindex _ (finTwoArrowEquiv α) (finTwoArrowEquiv α)
     rw [mpo_two_reindex_eq_sourceV_mul_sourceU_swap U hU.ρ hU.ρ_posDef] at hre
     exact Matrix.IsUnitaryBetween.of_mul_right _ _ (h.reindex _ _ _) hre
   tfae_have 4 → 1 := fun h ↦

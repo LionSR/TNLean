@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingMeasurable
 import QICLean.Probability.Sampling.RankUnitaryProductHaar
 import QICLean.Probability.Haar.VariableRankSampleProjection
+import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.Analysis.Subspace.ViableSubspaceTensorTransport
 
 /-!
@@ -147,31 +148,6 @@ theorem finrank_canonicalSampledIntervalWordTrim_le {L q p r N : ℕ}
   (finrank_intervalFamilyTrimStep_le (wordFamily F power) xi _).trans
     (Nat.mul_le_mul_left _ (finrank_canonicalIntervalRangeSample L q p r s W U))
 
-private theorem range_reindex_projectionMatrix {σ : Type*} [Fintype σ] [DecidableEq σ] {d : ℕ}
-    (e : Fin d ≃ σ) (W : Submodule ℂ (EuclideanSpace ℂ σ)) :
-    LinearMap.range (Matrix.toEuclideanLin
-      (((Matrix.toEuclideanCLM (n := σ) (𝕜 := ℂ)).symm W.starProjection).reindex
-        e.symm e.symm)) =
-      W.map (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).symm.toLinearMap := by
-  have hprojection := Submodule.projectionMatrix_map_piLpCongrLeft e.symm W
-  rw [← hprojection]
-  let Wfin := W.map (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e.symm).toLinearMap
-  let C := Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ)
-  change LinearMap.range (C (C.symm Wfin.starProjection)).toLinearMap = _
-  rw [StarAlgEquiv.apply_symm_apply, Submodule.range_starProjection,
-    LinearIsometryEquiv.piLpCongrLeft_symm]
-
-private theorem rank_reindex_projectionMatrix {σ : Type*} [Fintype σ] [DecidableEq σ] {d : ℕ}
-    (e : Fin d ≃ σ) (W : Submodule ℂ (EuclideanSpace ℂ σ)) :
-    (((Matrix.toEuclideanCLM (n := σ) (𝕜 := ℂ)).symm W.starProjection).reindex
-      e.symm e.symm).rank = Module.finrank ℂ W := by
-  have hdim := Module.finrank_eq_card_basis (Matrix.rangeOrthonormalBasis
-    ⟨((Matrix.toEuclideanCLM (n := σ) (𝕜 := ℂ)).symm W.starProjection).reindex
-      e.symm e.symm, rfl⟩).toBasis
-  rw [range_reindex_projectionMatrix e W,
-    (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).symm.toLinearEquiv.finrank_map_eq] at hdim
-  simpa only [Fintype.card_fin] using hdim.symm
-
 /-- When the sampled subspace has dimension at most `s`, the canonical range sample is the whole
 subspace, for every coordinate. -/
 theorem canonicalIntervalRangeSample_eq_self_of_finrank_le {L q p r s : ℕ}
@@ -182,8 +158,8 @@ theorem canonicalIntervalRangeSample_eq_self_of_finrank_le {L q p r s : ℕ}
   let e := (Fintype.equivFin (interval L p r → Fin q)).symm
   dsimp only [canonicalIntervalRangeSample]
   rw [Matrix.randomRangeSubspace_eq_range_of_rank_le _ s
-      ((rank_reindex_projectionMatrix e W).trans_le hW) U,
-    range_reindex_projectionMatrix e W, ← Submodule.map_comp]
+      ((Matrix.rank_reindex_projectionMatrix e W).trans_le hW) U,
+    Matrix.range_reindex_projectionMatrix e W, ← Submodule.map_comp]
   ext x
   simp only [Submodule.mem_map, LinearMap.coe_comp, Function.comp_apply]
   constructor
@@ -217,7 +193,7 @@ theorem rankUnitaryHaar_not_isViable_canonicalIntervalRangeSample_le (L q p r s 
   let P := ((Matrix.toEuclideanCLM (n := interval L p r → Fin q) (𝕜 := ℂ)).symm
     W.starProjection).reindex e.symm e.symm
   have hrange : LinearMap.range (Matrix.toEuclideanLin P) = W.map I.symm.toLinearMap :=
-    range_reindex_projectionMatrix e W
+    Matrix.range_reindex_projectionMatrix e W
   have hPrank : P.rank = Q := by
     have hdim := Module.finrank_eq_card_basis (Matrix.rangeOrthonormalBasis ⟨P, rfl⟩).toBasis
     rw [hrange, I.symm.toLinearEquiv.finrank_map_eq] at hdim

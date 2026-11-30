@@ -14,7 +14,7 @@ operator norms.
 
 \begin{lemma}[A nearly invariant projection next to the ground-state projector]
     \label{thm:hastings_ground_projector_mul}
-    \lean{TNLean.MPS.AreaLaw.Hastings.norm_groundProjector_mul_sub_le}
+    \lean{Matrix.norm_groundProjector_mul_sub_le}
     \leanok
     Let $O$ be a self-adjoint matrix and $\Omega$ a unit vector. Then
     \begin{align*}
@@ -31,8 +31,8 @@ operator norms.
 
 \begin{lemma}[The cut-offs next to the Gaussian time average]
     \label{thm:hastings_moved_estimate}
-    \lean{TNLean.MPS.AreaLaw.Hastings.norm_gaussianTimeAverage_mul_sub_groundProjector_le,
-        TNLean.MPS.AreaLaw.Hastings.norm_gaussianTimeAverage_mul_mul_sub_groundProjector_le}
+    \lean{Matrix.norm_gaussianTimeAverage_mul_sub_groundProjector_le,
+        Matrix.norm_gaussianTimeAverage_mul_mul_sub_groundProjector_le}
     \leanok
     \uses{def:hastings_gaussian_time_average,thm:hastings_gaussian_time_average_gap}
     Let $H$, $\Omega$ and $\Delta E>0$ satisfy the hypotheses of

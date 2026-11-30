@@ -37,7 +37,7 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 `N_{gh}^k = δ_{k, gh}`.
 
 Source: arXiv:2203.12563, line 660 (the fusion ring of a group). -/
-theorem isMPOFusionAlgebra (F : GroupFamily G d)
+theorem isMPOFusionAlgebra (F : GroupFamily G (Fin d))
     (hmul : ∀ g h N, 0 < N →
       mpo (F.tensor g) N * mpo (F.tensor h) N = mpo (F.tensor (g * h)) N) :
     IsMPOFusionAlgebra F.tensor fun a b c ↦ if c = a * b then 1 else 0 := by
@@ -48,7 +48,7 @@ theorem isMPOFusionAlgebra (F : GroupFamily G d)
 /-- A normal representation of a finite group satisfies the group fusion rules.
 
 Source: arXiv:2203.12563, line 660. -/
-theorem IsNormalRepresentation.isMPOFusionAlgebra {F : GroupFamily G d}
+theorem IsNormalRepresentation.isMPOFusionAlgebra {F : GroupFamily G (Fin d)}
     (hF : F.IsNormalRepresentation) :
     IsMPOFusionAlgebra F.tensor fun a b c ↦ if c = a * b then 1 else 0 :=
   F.isMPOFusionAlgebra hF.operator_mul

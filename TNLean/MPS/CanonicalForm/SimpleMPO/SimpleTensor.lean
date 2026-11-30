@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.SimpleMPO.HorizontalBNT
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Operator.DensityOperator.ZCL
 import Mathlib.RingTheory.Nilpotent.Basic
 
@@ -48,7 +48,7 @@ open scoped Matrix BigOperators
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] {D : ℕ}
 
 /-- Gauge-phase equivalence preserves nilpotency of the physical-trace transfer.
 
@@ -59,7 +59,7 @@ the simplicity definition.
 Source: arXiv:1606.00608, Definition 4.7, lines 815--822, and the normal-tensor gauge theorem,
 lines 1080--1117. -/
 theorem isNilpotent_physTraceTransfer_of_gaugePhaseEquiv
-    {A B : MPOTensor d D} (h : MPTensor.GaugePhaseEquiv A B)
+    {A B : MPTensor (α × α) (Fin D)} (h : MPTensor.GaugePhaseEquiv A B)
     (hNil : IsNilpotent (physTraceTransfer A)) :
     IsNilpotent (physTraceTransfer B) := by
   classical
@@ -70,13 +70,13 @@ theorem isNilpotent_physTraceTransfer_of_gaugePhaseEquiv
           (↑(X⁻¹) : Matrix (Fin D) (Fin D) ℂ)) := by
     calc
       physTraceTransfer B =
-          ∑ i : Fin d, ζ • ((X : Matrix (Fin D) (Fin D) ℂ) * A (i, i) *
+          ∑ i : α, ζ • ((X : Matrix (Fin D) (Fin D) ℂ) * A (i, i) *
               (↑(X⁻¹) : Matrix (Fin D) (Fin D) ℂ)) := by
         rw [physTraceTransfer]
         apply Finset.sum_congr rfl
         intro i _
         exact hrel (i, i)
-      _ = ζ • ∑ i : Fin d, ((X : Matrix (Fin D) (Fin D) ℂ) * A (i, i) *
+      _ = ζ • ∑ i : α, ((X : Matrix (Fin D) (Fin D) ℂ) * A (i, i) *
               (↑(X⁻¹) : Matrix (Fin D) (Fin D) ℂ)) := by
         rw [Finset.smul_sum]
       _ = ζ • ((X : Matrix (Fin D) (Fin D) ℂ) * physTraceTransfer A *
@@ -93,11 +93,11 @@ equivalence.
 Source: arXiv:1606.00608, Definition 4.7, lines 815--822, and the normal-tensor gauge theorem,
 lines 1080--1117. -/
 theorem isNilpotent_physTraceTransfer_iff_of_gaugePhaseEquiv
-    {A B : MPOTensor d D} (h : MPTensor.GaugePhaseEquiv A B) :
+    {A B : MPTensor (α × α) (Fin D)} (h : MPTensor.GaugePhaseEquiv A B) :
     IsNilpotent (physTraceTransfer A) ↔ IsNilpotent (physTraceTransfer B) :=
   ⟨isNilpotent_physTraceTransfer_of_gaugePhaseEquiv h,
     isNilpotent_physTraceTransfer_of_gaugePhaseEquiv (by
-      let e := (Fintype.equivFin (Fin d × Fin d)).symm
+      let e := (Fintype.equivFin (α × α)).symm
       exact (MPSTensor.gaugePhaseEquiv_reindexPhysical_equiv e B A).1
         (MPSTensor.gaugePhaseEquiv_symm_same_dim
           ((MPSTensor.gaugePhaseEquiv_reindexPhysical_equiv e A B).2 h)))⟩
@@ -107,9 +107,9 @@ physical-trace transfer.
 
 Source: arXiv:1606.00608, Definition 4.7, lines 815--822. -/
 theorem isNilpotent_physTraceTransfer_cast_iff
-    {D₁ D₂ : ℕ} (hdim : D₁ = D₂) (A : MPOTensor d D₁) :
+    {D₁ D₂ : ℕ} (hdim : D₁ = D₂) (A : MPTensor (α × α) (Fin D₁)) :
     IsNilpotent
-        (physTraceTransfer (cast (congr_arg (fun n ↦ MPTensor (Fin d × Fin d) (Fin n)) hdim) A)) ↔
+        (physTraceTransfer (cast (congr_arg (fun n ↦ MPTensor (α × α) (Fin n)) hdim) A)) ↔
       IsNilpotent (physTraceTransfer A) := by
   subst D₂
   rfl
@@ -121,7 +121,7 @@ transfer of the basis element $A_j$.  This is the block structure obtained by
 contracting the physical legs of the canonical-form display of
 arXiv:1606.00608, equation Eq19, lines 304--308, as in the proof of the
 copy-independence lemma at lines 1652--1661. -/
-theorem physTraceTransfer_toTensor (S : MPSTensor.SectorDecomposition (Fin d × Fin d)) :
+theorem physTraceTransfer_toTensor (S : MPSTensor.SectorDecomposition (α × α)) :
     physTraceTransfer S.toTensor =
       (Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv)
         (Matrix.blockDiagonal' fun s =>
@@ -160,14 +160,14 @@ The BNT witness imposes no normalization of the copy weights (in particular not
 the global unit-weight convention of line 246), so it does not conflict with the
 scale fixed by Definition 4.1; compare
 <https://sirui-lu.com/QICLean/paper-gaps/cpsv16_unit_weight_rfp_scale_tension.pdf>. -/
-def IsSimpleCanonicalForm (M : MPOTensor d D) : Prop :=
+def IsSimpleCanonicalForm [DecidableEq α] (M : MPTensor (α × α) (Fin D)) : Prop :=
   IsMPDO M ∧
-    ∃ S : MPSTensor.SectorDecomposition (Fin d × Fin d),
+    ∃ S : MPSTensor.SectorDecomposition (α × α),
       MPSTensor.IsLeftCanonicalBNTPresentation S ∧
         (∀ j, ¬ IsNilpotent (physTraceTransfer (S.basis j))) ∧
         ∃ hTotal : S.totalDim = D,
           ∃ X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ,
-          ∀ i : Fin d × Fin d,
+          ∀ i : α × α,
             M i =
               cast (by rw [hTotal] :
                   Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ =
@@ -182,8 +182,8 @@ def IsSimpleCanonicalForm (M : MPOTensor d D) : Prop :=
 /-- A simple canonical-form tensor is in horizontal canonical form:
 simplicity is the horizontal canonical form of arXiv:1606.00608, lines
 815--818, together with the nilpotency exclusion of lines 819--822. -/
-theorem IsSimpleCanonicalForm.isHorizontalCF {M : MPOTensor d D}
-    (hM : IsSimpleCanonicalForm M) :
+theorem IsSimpleCanonicalForm.isHorizontalCF [DecidableEq α]
+    {M : MPTensor (α × α) (Fin D)} (hM : IsSimpleCanonicalForm M) :
     IsHorizontalCF M := by
   obtain ⟨-, S, hCF, -, hTotal, X, hEq⟩ := hM
   exact ⟨S, hCF, hTotal, X, hEq⟩
@@ -200,10 +200,10 @@ This is the block equation used before the source compares two copy indices.
 
 Source: arXiv:1606.00608, Appendix C.2, equation in lines 1652--1657. -/
 theorem exists_weighted_basis_physTraceTransfer_sq_of_isSourceZCL
-    {M : MPOTensor d D}
-    (S : MPSTensor.SectorDecomposition (Fin d × Fin d)) (hTotal : S.totalDim = D)
+    {M : MPTensor (α × α) (Fin D)}
+    (S : MPSTensor.SectorDecomposition (α × α)) (hTotal : S.totalDim = D)
     (X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ)
-    (hEq : ∀ i : Fin d × Fin d,
+    (hEq : ∀ i : α × α,
       M i =
         cast (by rw [hTotal] :
             Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ =
@@ -222,7 +222,7 @@ theorem exists_weighted_basis_physTraceTransfer_sq_of_isSourceZCL
   classical
   subst hTotal
   obtain ⟨-, lam, hlam, hsq⟩ := hZCL
-  have hX' : ∀ i : Fin d × Fin d, M i =
+  have hX' : ∀ i : α × α, M i =
       (MPSTensor.globalGaugeOfBlocks X :
           Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
         S.toTensor i *
@@ -295,10 +295,10 @@ part of Case II. It neither gives spectral normality of the absorbed tensor nor 
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1745--1782. -/
 theorem weighted_basis_physTraceTransfer_sq_of_literal_ZCL
-    {M : MPOTensor d D}
-    (S : MPSTensor.SectorDecomposition (Fin d × Fin d)) (hTotal : S.totalDim = D)
+    {M : MPTensor (α × α) (Fin D)}
+    (S : MPSTensor.SectorDecomposition (α × α)) (hTotal : S.totalDim = D)
     (X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ)
-    (hEq : ∀ i : Fin d × Fin d,
+    (hEq : ∀ i : α × α,
       M i =
         cast (by rw [hTotal] :
             Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ =
@@ -316,7 +316,7 @@ theorem weighted_basis_physTraceTransfer_sq_of_literal_ZCL
         S.weight j q • physTraceTransfer (S.basis j) := by
   classical
   subst hTotal
-  have hX' : ∀ i : Fin d × Fin d, M i =
+  have hX' : ∀ i : α × α, M i =
       (MPSTensor.globalGaugeOfBlocks X :
           Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
         S.toTensor i *
@@ -380,10 +380,10 @@ The block equation gives
 $\mathcal B_j^2=\mu_{j,q}^{-1}\mathcal B_j$. Since $\mathcal B_j\ne0$, comparing
 two copy indices gives $\mu_{j,q}=\mu_{j,q'}$. The nonnilpotency and canonical-form
 data are the standing simplicity conditions of the source. -/
-theorem weight_copy_independent_of_isPhysicalTraceIdempotent {M : MPOTensor d D}
-    (S : MPSTensor.SectorDecomposition (Fin d × Fin d)) (hTotal : S.totalDim = D)
+theorem weight_copy_independent_of_isPhysicalTraceIdempotent {M : MPTensor (α × α) (Fin D)}
+    (S : MPSTensor.SectorDecomposition (α × α)) (hTotal : S.totalDim = D)
     (X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ)
-    (hEq : ∀ i : Fin d × Fin d,
+    (hEq : ∀ i : α × α,
       M i =
         cast (by rw [hTotal] :
             Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ =
@@ -439,10 +439,10 @@ $\mathcal T_M^2=\lambda\mathcal T_M$ for an arbitrary positive $\lambda$ and pro
 that $\mu_{j,q}$ does not depend on $q$. The exact fixed-representative statement
 of CPSV16, Lemma C.10, is
 `weight_copy_independent_of_isPhysicalTraceIdempotent`. -/
-theorem weight_copy_independent_of_isSourceZCL {M : MPOTensor d D}
-    (S : MPSTensor.SectorDecomposition (Fin d × Fin d)) (hTotal : S.totalDim = D)
+theorem weight_copy_independent_of_isSourceZCL {M : MPTensor (α × α) (Fin D)}
+    (S : MPSTensor.SectorDecomposition (α × α)) (hTotal : S.totalDim = D)
     (X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ)
-    (hEq : ∀ i : Fin d × Fin d,
+    (hEq : ∀ i : α × α,
       M i =
         cast (by rw [hTotal] :
             Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ =
@@ -499,13 +499,13 @@ witness supplies the canonical form and nonnilpotency conditions; literal
 physical-trace idempotence makes every sector weight independent of its copy
 index. -/
 theorem IsSimpleCanonicalForm.exists_weight_copy_independent_of_isPhysicalTraceIdempotent
-    {M : MPOTensor d D} (hM : IsSimpleCanonicalForm M)
+    [DecidableEq α] {M : MPTensor (α × α) (Fin D)} (hM : IsSimpleCanonicalForm M)
     (hZCL : IsPhysicalTraceIdempotent M) :
-    ∃ S : MPSTensor.SectorDecomposition (Fin d × Fin d),
+    ∃ S : MPSTensor.SectorDecomposition (α × α),
       MPSTensor.IsLeftCanonicalBNTPresentation S ∧
         (∃ hTotal : S.totalDim = D,
           ∃ X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ,
-          ∀ i : Fin d × Fin d,
+          ∀ i : α × α,
             M i =
               cast (by rw [hTotal] :
                   Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ =
@@ -530,13 +530,13 @@ the broader `IsSourceZCL` relation then makes the sector weights independent of
 the copy index. The exact CPSV16 Lemma C.10 specialization is
 `IsSimpleCanonicalForm.exists_weight_copy_independent_of_isPhysicalTraceIdempotent`. -/
 theorem IsSimpleCanonicalForm.exists_weight_copy_independent_of_isSourceZCL
-    {M : MPOTensor d D} (hM : IsSimpleCanonicalForm M)
+    [DecidableEq α] {M : MPTensor (α × α) (Fin D)} (hM : IsSimpleCanonicalForm M)
     (hZCL : IsSourceZCL M) :
-    ∃ S : MPSTensor.SectorDecomposition (Fin d × Fin d),
+    ∃ S : MPSTensor.SectorDecomposition (α × α),
       MPSTensor.IsLeftCanonicalBNTPresentation S ∧
         (∃ hTotal : S.totalDim = D,
           ∃ X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ,
-          ∀ i : Fin d × Fin d,
+          ∀ i : α × α,
             M i =
               cast (by rw [hTotal] :
                   Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ =

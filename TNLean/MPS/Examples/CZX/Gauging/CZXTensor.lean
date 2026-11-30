@@ -18,7 +18,8 @@ arXiv:2502.20257, `eq:MPU_CZX` (lines 4503–4547). The weight in `eq:CZ`
 and `eq:deltas` (lines 3795–3851) is the unnormalized Hadamard weight
 `W = √2 H`. Thus this is not the block of the normalized tensor printed in
 arXiv:1703.09188, lines 1906–1943: if that tensor is P, the present tensor is
-`(Z ⊗ Z) blockTwo (√2 • P)`. The output Z gates are part of the 2025 diagram.
+`(Z ⊗ Z)` acting on the two-site blocking of `√2 • P`. The output Z gates are
+part of the 2025 diagram.
 
 We use exactly the two-bit ordering of `CZX.siteBits`. No GHZ, fusion,
 defect, injectivity or classification assertion is made here.
@@ -55,7 +56,9 @@ def decoratedSiteTensor : MPOTensor 2 2 :=
 Uses the existing two-site physical blocking, in the ordering `2a+b`.
 Unlike the tensor printed in arXiv:1703.09188, lines 1906–1943, the
 constituent uses `√2 H` and an output Z gate. -/
-def tensor : MPOTensor 4 2 := blockTwo decoratedSiteTensor
+def tensor : MPOTensor 4 2 :=
+  reindexPhysical (finProdFinEquiv.symm.trans (finTwoArrowEquiv (Fin 2)).symm)
+    (decoratedSiteTensor.blockOp 2)
 
 /-- Both matter bits complemented, in the established site encoding. -/
 def complementSite : Equiv.Perm (Fin 4) :=
@@ -78,8 +81,8 @@ theorem tensor_apply_pair (i j : Fin 4) :
       decoratedSiteTensor (((finProdFinEquiv (m := 2) (n := 2)).symm i).1,
           ((finProdFinEquiv (m := 2) (n := 2)).symm j).1) *
         decoratedSiteTensor (((finProdFinEquiv (m := 2) (n := 2)).symm i).2,
-          ((finProdFinEquiv (m := 2) (n := 2)).symm j).2) :=
-  blockTwo_apply decoratedSiteTensor i j
+          ((finProdFinEquiv (m := 2) (n := 2)).symm j).2) := by
+  simp [tensor, reindexPhysical]
 
 /-- The displayed bond-two coordinates of FBC25 `eq:MPU_CZX`. -/
 theorem tensor_apply (i j : Fin 4) (l r : Fin 2) :

@@ -128,7 +128,7 @@ theorem mpo_tensor_mul_self {N : ℕ} [NeZero N] : mpo tensor N * mpo tensor N =
 tensor and the generator by the once-blocked CZX tensor.
 
 Source: arXiv:2502.20257, `eq:MPU_CZX`, `main.tex` lines 4503--4547. -/
-def family : GroupFamily (Multiplicative (ZMod 2)) 4 :=
+def family : GroupFamily (Multiplicative (ZMod 2)) (Fin 4) :=
   GroupFamily.orderTwoFamily (idTensor 4) tensor
 
 /-- **The CZX tensors form a normal representation of `ℤ₂`**: both tensors are normal, and the

@@ -411,10 +411,10 @@ fixed-point normal-form derivation, source lines 1293--1300. -/
 theorem normalizedMinimalLoopCoordinateTensor_isTransferIdempotent
     (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight) :
     IsTransferIdempotent (F.normalizedMinimalLoopCoordinateTensor l) := by
-  rw [IsTransferIdempotent]
+  rw [IsTransferIdempotent, IsIdempotentElem]
   apply LinearMap.ext
   intro Z
-  simp only [LinearMap.comp_apply]
+  simp only [Module.End.mul_apply]
   let Q := (F.loopSchmidtFactorization l).rightFactorᴴ *
     (F.loopSchmidtFactorization l).rightFactor
   let P := (F.loopSchmidtFactorization l).leftFactor *

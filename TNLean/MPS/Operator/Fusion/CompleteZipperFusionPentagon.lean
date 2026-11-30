@@ -34,10 +34,11 @@ open Matrix
 
 namespace MPOTensor.CompleteZipperFusionFamily
 
-universe u
+universe u v
 
-variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-variable (Fus : CompleteZipperFusionFamily Λ p)
+variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
+variable {α : Type v} [Fintype α] [DecidableEq α]
+variable (Fus : CompleteZipperFusionFamily Λ α)
 
 /-! ### Regroupings for the five printed `F`-moves -/
 

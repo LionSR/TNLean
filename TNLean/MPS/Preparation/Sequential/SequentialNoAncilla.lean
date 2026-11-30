@@ -163,7 +163,7 @@ theorem noAncillaState_eq_jointState :
   | 0, U, τ => by
     have hd : 0 < d := Nat.pos_of_neZero d
     rw [noAncillaState, jointState, mulVec_basisVecZero_apply hd]
-    simp only [eval, Fin.prod_succ, Fin.prod_zero, Matrix.mul_one]
+    simp only [eval_succ, MPSChainTensor.eval_zero, Matrix.mul_one]
     rfl
   | n + 1, U, τ => by
     rw [noAncillaState]

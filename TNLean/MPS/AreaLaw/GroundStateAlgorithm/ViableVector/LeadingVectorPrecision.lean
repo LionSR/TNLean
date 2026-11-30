@@ -6,24 +6,10 @@ Authors: TNLean contributors
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNet
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNetPolynomial
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.ApproximateCertificates
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.Basic
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.CanonicalSearch
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.CertificateRounding
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.CertificateSearch
+import QICLean.Channel.BoundarySDP
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.ErrorBudgets
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.GramMeshes
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.InputEncoding
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.OrthonormalInput
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.RationalCertificateTests
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.RationalCoordinates
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.RationalMatrixCodes
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.RationalMatrixHeights
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.RationalMatrixMeshes
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.SearchCompleteness
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.SearchCost
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.SearchSoundness
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.SemidefiniteRepair
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.SupportCoordinates
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.DyadicPrecision
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalOutput
@@ -58,7 +44,7 @@ The boundary nets use the corrected matrix-space exponent recorded in
 https://sirui-lu.com/QICLean/paper-gaps/lvv13_trace_norm_net.pdf.
 -/
 
-open Matrix
+open Matrix BoundarySDP
 open scoped InnerProductSpace ComplexOrder Kronecker MatrixOrder Matrix.Norms.L2Operator
 
 open ManyBody (IsGapped groundSpace ChainInteraction interval_mono)

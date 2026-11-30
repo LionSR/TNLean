@@ -62,10 +62,11 @@ namespace MPOTensor
 
 namespace CompleteZipperFusionFamily
 
-universe u
+universe u v
 
-variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-variable (Fus : CompleteZipperFusionFamily Λ p)
+variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
+variable {α : Type v} [Fintype α] [DecidableEq α]
+variable (Fus : CompleteZipperFusionFamily Λ α)
 
 /-- The block boundary matrices $\bigoplus_c M_{\chi_c}$.  Through the direct sum of the
 irreducible representations, this is the dual algebra $\mathcal A^*$ of arXiv:2204.05940,
@@ -80,7 +81,7 @@ abbrev PairSpace : Type u :=
     (Fin (Fus.bondDim a) × Fin (Fus.bondDim b)) ℂ
 
 /-- The boundary element $(T_c^{ik})_c$ formed by one letter of every block. -/
-def letter (i k : Fin p) : Fus.BoundarySpace := fun c => Fus.tensor c (i, k)
+def letter (i k : α) : Fus.BoundarySpace := fun c => Fus.tensor c (i, k)
 
 /-- The direct sum $\bigoplus_c 1_{N_{ab}^c}\otimes X_c$ on the fusion coordinates of the pair
 `(a, b)`. -/
@@ -171,7 +172,7 @@ $\Delta(T^{ik})_{ab}=\sum_jT_a^{ij}\otimes T_b^{jk}$.
 Source: arXiv:2204.05940, `mpo.tex`, lines 2003--2006: the identity
 $\sum_{x,y}xy\otimes\delta_x\otimes\delta_y=\sum_x x\otimes\Delta(\delta_x)$ and equation
 `eq:MPO_tensor_product`; arXiv:1511.08090, equation `inversegaugeone`, lines 184--186. -/
-theorem coproduct_letter (i k : Fin p) (a b : Λ) :
+theorem coproduct_letter (i k : α) (a b : Λ) :
     Fus.coproduct (Fus.letter i k) a b = ∑ j, Fus.tensor a (i, j) ⊗ₖ Fus.tensor b (j, k) :=
   (Fus.pairLetter_eq_synthesis_mul_directSum_mul_analysis a b i k).symm
 
@@ -190,7 +191,7 @@ block letters, and corresponds to injectivity of the physical representation
 
 Source: arXiv:1511.08090, `AnyonsPEPS.tex`, lines 269--277. -/
 theorem span_letter_eq_top :
-    Submodule.span ℂ (Set.range fun ik : Fin p × Fin p => Fus.letter ik.1 ik.2) = ⊤ := by
+    Submodule.span ℂ (Set.range fun ik : α × α => Fus.letter ik.1 ik.2) = ⊤ := by
   classical
   refine eq_top_iff.2 fun Z _ => ?_
   obtain ⟨E, hEdef⟩ : ∃ E : ∀ c : Λ, Fin (Fus.bondDim c) → Fin (Fus.bondDim c) →

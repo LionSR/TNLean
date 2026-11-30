@@ -54,26 +54,27 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor
 
-variable {d D ℓ r : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r : ℕ}
 
+omit [DecidableEq α] in
 /-- Contracting `P uⱼ Q` against the conjugate entries of a coisometric gate
 recovers the product of the outer entries. Source: arXiv:1703.09188, the
 relation `u u† = 1` of `eq:uu`, lines 532--543. -/
 theorem sum_mul_gate_mul_star_eq
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ} (hu : u.IsCoisometry)
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} (hu : u.IsCoisometry)
     (P : Matrix (Fin D) (Fin ℓ) ℂ) (Q : Matrix (Fin r) (Fin D) ℂ)
-    (α γ : Fin D) (t : Fin ℓ) (s : Fin r) :
-    ∑ j : Fin d × Fin d,
-        (∑ t' : Fin ℓ, ∑ s' : Fin r, P α t' * u (t', s') j * Q s' γ) *
+    (a c : Fin D) (t : Fin ℓ) (s : Fin r) :
+    ∑ j : α × α,
+        (∑ t' : Fin ℓ, ∑ s' : Fin r, P a t' * u (t', s') j * Q s' c) *
           starRingEnd ℂ (u (t, s) j) =
-      P α t * Q s γ := by
+      P a t * Q s c := by
   have hδ : ∀ t' s', ∑ j, u (t', s') j * starRingEnd ℂ (u (t, s) j) =
       if (t', s') = (t, s) then 1 else 0 := by
     intro t' s'
     have := congrFun (congrFun hu (t', s')) (t, s)
     simpa [Matrix.mul_apply, Matrix.one_apply] using this
   calc
-    _ = ∑ t' : Fin ℓ, ∑ s' : Fin r, P α t' * Q s' γ *
+    _ = ∑ t' : Fin ℓ, ∑ s' : Fin r, P a t' * Q s' c *
           ∑ j, u (t', s') j * starRingEnd ℂ (u (t, s) j) := by
         simp only [Finset.sum_mul, Finset.mul_sum]
         rw [Finset.sum_comm]
@@ -82,45 +83,48 @@ theorem sum_mul_gate_mul_star_eq
         refine Finset.sum_congr rfl fun s' _ => ?_
         refine Finset.sum_congr rfl fun j _ => ?_
         ring
-    _ = P α t * Q s γ := by
+    _ = P a t * Q s c := by
         simp only [hδ, mul_ite, mul_one, mul_zero, Prod.mk.injEq]
         simp [ite_and, Finset.sum_ite_eq']
 
 /-- The slice of a gate at one physical output pair, as an `ℓ × r` matrix. -/
-def gateSlice (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ) (j : Fin d × Fin d) :
+def gateSlice (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ) (j : α × α) :
     Matrix (Fin ℓ) (Fin r) ℂ :=
   fun t s => u (t, s) j
 
+omit [DecidableEq α] in
 /-- Matrix form of `sum_mul_gate_mul_star_eq`. -/
 theorem sum_mul_gateSlice_mul_star_eq
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ} (hu : u.IsCoisometry)
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} (hu : u.IsCoisometry)
     (P : Matrix (Fin D) (Fin ℓ) ℂ) (Q : Matrix (Fin r) (Fin D) ℂ)
-    (α γ : Fin D) (t : Fin ℓ) (s : Fin r) :
-    ∑ j : Fin d × Fin d, (P * gateSlice u j * Q) α γ * starRingEnd ℂ (u (t, s) j) =
-      P α t * Q s γ := by
-  rw [← sum_mul_gate_mul_star_eq hu P Q α γ t s]
+    (a c : Fin D) (t : Fin ℓ) (s : Fin r) :
+    ∑ j : α × α, (P * gateSlice u j * Q) a c * starRingEnd ℂ (u (t, s) j) =
+      P a t * Q s c := by
+  rw [← sum_mul_gate_mul_star_eq hu P Q a c t s]
   refine Finset.sum_congr rfl fun j _ => ?_
   congr 1
   simp only [Matrix.mul_apply, gateSlice, Finset.sum_mul]
   rw [Finset.sum_comm]
 
+omit [DecidableEq α] in
 /-- If `P uⱼ Q = P' uⱼ Q'` for every slice of a coisometric gate, then the
 outer factors agree as a tensor product. -/
 theorem mul_eq_mul_of_mul_gateSlice_mul_eq
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ} (hu : u.IsCoisometry)
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} (hu : u.IsCoisometry)
     {P P' : Matrix (Fin D) (Fin ℓ) ℂ} {Q Q' : Matrix (Fin r) (Fin D) ℂ}
     (h : ∀ j, P * gateSlice u j * Q = P' * gateSlice u j * Q')
-    (α γ : Fin D) (t : Fin ℓ) (s : Fin r) :
-    P α t * Q s γ = P' α t * Q' s γ := by
+    (a c : Fin D) (t : Fin ℓ) (s : Fin r) :
+    P a t * Q s c = P' a t * Q' s c := by
   rw [← sum_mul_gateSlice_mul_star_eq hu P Q, ← sum_mul_gateSlice_mul_star_eq hu P' Q']
   simp only [h]
 
+omit [Fintype α] [DecidableEq α] in
 /-- The conjugation relation `conj(u) = (x ⊗ y) u` of `prop1conj` on one
 slice of the gate. -/
 theorem gateSlice_map_star_of_conjugation
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
     {x : Matrix (Fin ℓ) (Fin ℓ) ℂ} {y : Matrix (Fin r) (Fin r) ℂ}
-    (hu : u.map (starRingEnd ℂ) = (x ⊗ₖ y) * u) (j : Fin d × Fin d) :
+    (hu : u.map (starRingEnd ℂ) = (x ⊗ₖ y) * u) (j : α × α) :
     (gateSlice u j).map (starRingEnd ℂ) = x * gateSlice u j * yᵀ := by
   ext t s
   have := congrFun (congrFun hu (t, s)) j
@@ -133,34 +137,34 @@ theorem gateSlice_map_star_of_conjugation
 
 namespace TwoSiteStandardFormData
 
-variable {W : MPOTensor (d * d) D}
-  {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-  {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+variable {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+  {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+  {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
 
 /-- The left half factor at one physical input, a `D × ℓ` matrix. -/
-def halfLeft (T : TwoSiteStandardFormData W u v) (i : Fin d) : Matrix (Fin D) (Fin ℓ) ℂ :=
-  fun α t => T.X₂ (α, i) t
+def halfLeft (T : TwoSiteStandardFormData W u v) (i : α) : Matrix (Fin D) (Fin ℓ) ℂ :=
+  fun a t => T.X₂ (a, i) t
 
 /-- The right half factor at one physical input, an `r × D` matrix. -/
-def halfRight (T : TwoSiteStandardFormData W u v) (i : Fin d) : Matrix (Fin r) (Fin D) ℂ :=
-  fun s γ => T.X₁ (i, γ) s
+def halfRight (T : TwoSiteStandardFormData W u v) (i : α) : Matrix (Fin r) (Fin D) ℂ :=
+  fun s c => T.X₁ (i, c) s
 
 /-- The standard-form tensor is the product `A u B` of the left half factor,
 a gate slice, and the right half factor. Source: arXiv:1703.09188,
 `StandardForm`, lines 603--617. -/
-theorem W_eq_halfLeft_mul (T : TwoSiteStandardFormData W u v) (i₁ i₂ : Fin d)
-    (j : Fin d × Fin d) :
-    W (finProdFinEquiv (i₁, i₂), finProdFinEquiv j) =
+theorem W_eq_halfLeft_mul (T : TwoSiteStandardFormData W u v) (i₁ i₂ : α)
+    (j : α × α) :
+    W ((finTwoArrowEquiv α).symm (i₁, i₂), (finTwoArrowEquiv α).symm j) =
       T.halfLeft i₁ * gateSlice u j * T.halfRight i₂ := by
-  ext α γ
+  ext a c
   rw [T.W_apply]
-  simp only [Equiv.symm_apply_apply, Matrix.mul_apply, halfLeft, halfRight, gateSlice,
-    Finset.sum_mul]
+  simp only [finTwoArrowEquiv_symm_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one, Matrix.mul_apply, halfLeft, halfRight, gateSlice, Finset.sum_mul]
   rw [Finset.sum_comm]
 
 /-- The shifted gate is the product `B A` of the half factors. Source:
 arXiv:1703.09188, `StandardForm`, lines 603--617. -/
-theorem v_apply_eq_halfRight_mul (T : TwoSiteStandardFormData W u v) (i₁ i₂ : Fin d)
+theorem v_apply_eq_halfRight_mul (T : TwoSiteStandardFormData W u v) (i₁ i₂ : α)
     (s : Fin r) (t : Fin ℓ) :
     v (i₁, i₂) (s, t) = (T.halfRight i₁ * T.halfLeft i₂) s t := by
   rw [T.v_apply]
@@ -213,9 +217,9 @@ Source: arXiv:1703.09188, the first half of Proposition
 `prop:mps-class-eq-mpu-class-for-conjugation`, lines 1791--1797. The proof is
 local; see the module docstring. -/
 theorem TwoSiteStandardFormData.sign_eq_of_conjugation_gauge
-    {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (T : TwoSiteStandardFormData W u v)
     {x : Matrix (Fin ℓ) (Fin ℓ) ℂ} (hx : x ∈ Matrix.unitaryGroup (Fin ℓ) ℂ)
     {y : Matrix (Fin r) (Fin r) ℂ} (hy : y ∈ Matrix.unitaryGroup (Fin r) ℂ)
@@ -232,7 +236,7 @@ theorem TwoSiteStandardFormData.sign_eq_of_conjugation_gauge
       (yᵀ * (B i₂).map (starRingEnd ℂ)) =
         Xᴴ * A i₁ * gateSlice u j * (ζ • (B i₂ * X)) := by
     intro i₁ i₂ j
-    have h1 := hgauge (finProdFinEquiv (i₁, i₂)) (finProdFinEquiv j)
+    have h1 := hgauge ((finTwoArrowEquiv α).symm (i₁, i₂)) ((finTwoArrowEquiv α).symm j)
     rw [T.W_eq_halfLeft_mul, Matrix.map_mul, Matrix.map_mul,
       gateSlice_map_star_of_conjugation hu] at h1
     calc _ = (A i₁).map (starRingEnd ℂ) * (x * gateSlice u j * yᵀ) *
@@ -240,7 +244,6 @@ theorem TwoSiteStandardFormData.sign_eq_of_conjugation_gauge
       _ = _ := h1
       _ = _ := by rw [Matrix.mul_smul]; simp only [Matrix.mul_assoc]; rfl
   have hent := fun i₁ i₂ => mul_eq_mul_of_mul_gateSlice_mul_eq huc (key i₁ i₂)
-  -- A nonzero entry of the right factor `yᵀ conj(B)`.
   obtain ⟨i₂, hB⟩ := T.exists_halfRight_ne_zero
   have hyy : y.map (starRingEnd ℂ) * yᵀ = 1 := by
     have h := Matrix.mem_unitaryGroup_iff.mp hy
@@ -262,13 +265,12 @@ theorem TwoSiteStandardFormData.sign_eq_of_conjugation_gauge
   set c : ℂ := (ζ • (B i₂ * X)) s₀ γ₀ / (yᵀ * (B i₂).map (starRingEnd ℂ)) s₀ γ₀
   have hP : ∀ i₁, (A i₁).map (starRingEnd ℂ) * x = c • (Xᴴ * A i₁) := by
     intro i₁
-    ext α t
-    have h := hent i₁ i₂ α γ₀ t s₀
+    ext a t
+    have h := hent i₁ i₂ a γ₀ t s₀
     rw [Matrix.smul_apply, smul_eq_mul]
     simp only [c]
     field_simp
     linear_combination h
-  -- Conjugating twice.
   have hxx : x * xᴴ = 1 := by
     simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp hx
   have hxx' : xᴴ * xᵀ = s • 1 := by
@@ -354,29 +356,28 @@ unitary choice of `G` (lines 1780--1782), and the reading of a tensor in standar
 identification of the two cases with the two phases under conjugation is
 Corollary `cor:equiv-under-conjugation` and is not asserted here. -/
 theorem IsMPUCanonicalFormII.mps_conjugation_sign_iff
-    {V : MPOTensor d D} (hV : IsMPUCanonicalFormII V) (hsimple : IsMPUSimple V)
+    {V : MPTensor (α × α) (Fin D)} (hV : IsMPUCanonicalFormII V) (hsimple : IsMPUSimple V)
     (S : SourceFactors V hV.ρ)
     (x : Matrix.unitaryGroup (Fin ℓ[V]) ℂ) (y : Matrix.unitaryGroup (Fin r[V]) ℂ)
     (hu : (SourceFactors.sourceU V S).map (starRingEnd ℂ) =
       ((x : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ) ⊗ₖ (y : Matrix (Fin r[V]) (Fin r[V]) ℂ)) *
         SourceFactors.sourceU V S)
     (G : Matrix.unitaryGroup (Fin D) ℂ) (ζ : ℂ)
-    (hgauge : ∀ i j, (MPOTensor.blockTwo V (i, j)).map (starRingEnd ℂ) =
-      ζ • ((G : Matrix (Fin D) (Fin D) ℂ)ᴴ * MPOTensor.blockTwo V (i, j) * G)) :
+    (hgauge : ∀ i j, (V.blockOp 2 (i, j)).map (starRingEnd ℂ) =
+      ζ • ((G : Matrix (Fin D) (Fin D) ℂ)ᴴ * V.blockOp 2 (i, j) * G)) :
     ((G : Matrix (Fin D) (Fin D) ℂ) * (G : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ) = 1 ↔
         (x : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)ᵀ = x) ∧
       ((G : Matrix (Fin D) (Fin D) ℂ) * (G : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ) = -1 ↔
         (x : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)ᵀ = -x) := by
-  let : NeZero d := hV.neZero_phys
   let : NeZero D := hV.neZero_bond
   have huS := hV.sourceFactors_sourceU_isUnitaryBetween hsimple S
   obtain ⟨hl, hr⟩ := hV.nonempty_source_ranks S huS
   have hcase := Matrix.transpose_eq_self_or_transpose_eq_neg_of_gate_conjugation
     x.property y.property huS.2 hu
   obtain ⟨T⟩ := hV.exists_twoSiteStandardFormData_sourceFactors hsimple S
-  -- The MPS sign of the normalized flattening.
-  have hN : Kraus.IsNormal (MPOTensor.blockTwo V).normalizedFlattening :=
-    hV.blockTwo.isNormalTensor_normalizedFlattening.isNormal
+  have : Nonempty (Fin 2 → α) := ⟨fun _ ↦ Classical.choice hV.nonempty_phys⟩
+  have hN : Kraus.IsNormal (normalizedFlattening (V.blockOp 2)) :=
+    (hV.blockOp 2 (by decide)).isNormalTensor_normalizedFlattening.isNormal
   have hG := MPSTensor.mul_map_star_eq_one_or_neg_one_of_timeReversal_gauge hN
     (P := 1) (by simp) G (ζ := ζ) (fun ⟨a, b⟩ => by
       simp only [Matrix.one_apply, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq,
@@ -385,7 +386,6 @@ theorem IsMPUCanonicalFormII.mps_conjugation_sign_iff
         Matrix.smul_mul, smul_comm ζ]
       congr 1
       simp)
-  -- The core comparison of the two signs.
   have hcore := fun {s s' : ℂ} hs hs' hxs hXs =>
     T.sign_eq_of_conjugation_gauge (s := s) (s' := s') x.property y.property hu G.property ζ
       hgauge hs hs' hxs hXs
@@ -416,14 +416,16 @@ theorem IsMPUCanonicalFormII.mps_conjugation_sign_iff
   · exact ⟨⟨fun h => absurd (h.symm.trans hG) hGne, fun h => absurd (h.symm.trans hx) hxne⟩,
       ⟨fun _ => hx, fun _ => hG⟩⟩
 
+omit [Fintype α] [DecidableEq α] in
 /-- A conjugation gauge of a tensor is a conjugation gauge of its two-site
 block, with the square of the phase. -/
-theorem blockTwo_map_star_eq_of_gauge {V : MPOTensor d D} (G : Matrix (Fin D) (Fin D) ℂ)
-    (hG : G * Gᴴ = 1) (ζ : ℂ)
-    (hgauge : ∀ i j, (V (i, j)).map (starRingEnd ℂ) = ζ • (Gᴴ * V (i, j) * G)) (i j : Fin (d * d)) :
-    (MPOTensor.blockTwo V (i, j)).map (starRingEnd ℂ) =
-      (ζ * ζ) • (Gᴴ * MPOTensor.blockTwo V (i, j) * G) := by
-  simp only [MPOTensor.blockTwo_apply, Matrix.map_mul, hgauge, Matrix.smul_mul, Matrix.mul_smul,
+theorem blockOp_two_map_star_eq_of_gauge {V : MPTensor (α × α) (Fin D)}
+    (G : Matrix (Fin D) (Fin D) ℂ) (hG : G * Gᴴ = 1) (ζ : ℂ)
+    (hgauge : ∀ i j, (V (i, j)).map (starRingEnd ℂ) = ζ • (Gᴴ * V (i, j) * G))
+    (i j : Fin 2 → α) :
+    (V.blockOp 2 (i, j)).map (starRingEnd ℂ) =
+      (ζ * ζ) • (Gᴴ * V.blockOp 2 (i, j) * G) := by
+  simp only [MPTensor.blockOp_two_apply, Matrix.map_mul, hgauge, Matrix.smul_mul, Matrix.mul_smul,
     smul_smul]
   congr 1
   simp only [Matrix.mul_assoc]
@@ -436,7 +438,7 @@ source notes that `G` is invariant under blocking (line 1774). Source:
 arXiv:1703.09188, the first half of Proposition
 `prop:mps-class-eq-mpu-class-for-conjugation`, lines 1791--1797. -/
 theorem IsMPUCanonicalFormII.mps_conjugation_sign_iff_of_gauge
-    {V : MPOTensor d D} (hV : IsMPUCanonicalFormII V) (hsimple : IsMPUSimple V)
+    {V : MPTensor (α × α) (Fin D)} (hV : IsMPUCanonicalFormII V) (hsimple : IsMPUSimple V)
     (S : SourceFactors V hV.ρ)
     (x : Matrix.unitaryGroup (Fin ℓ[V]) ℂ) (y : Matrix.unitaryGroup (Fin r[V]) ℂ)
     (hu : (SourceFactors.sourceU V S).map (starRingEnd ℂ) =
@@ -450,7 +452,7 @@ theorem IsMPUCanonicalFormII.mps_conjugation_sign_iff_of_gauge
       ((G : Matrix (Fin D) (Fin D) ℂ) * (G : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ) = -1 ↔
         (x : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)ᵀ = -x) :=
   hV.mps_conjugation_sign_iff hsimple S x y hu G (ζ * ζ)
-    (blockTwo_map_star_eq_of_gauge (G : Matrix (Fin D) (Fin D) ℂ)
+    (blockOp_two_map_star_eq_of_gauge (G : Matrix (Fin D) (Fin D) ℂ)
       (by simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp G.property)
       ζ hgauge)
 

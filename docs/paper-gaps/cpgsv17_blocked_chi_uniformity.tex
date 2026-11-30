@@ -308,7 +308,7 @@ but it does not imply
 \end{align}
 
 The failure is formalized by
-\leanid{MPOTensor.exists_hasBlockedAdjointFixedPointAlgebraTower_not_isZCL}.
+\leanid{MPOTensor.exists_hasBlockedAdjointFixedPointAlgebraTower_not_isTransferIdempotent}.
 The counterexample is the phase-flip channel with Kraus operators
 \begin{align}
     K_0 &= \frac35 I,
@@ -429,7 +429,7 @@ then use
 (\ref{eq:cpgsv17_blocked_chi_uniformity_two_site_trace_normalization}) to
 construct the retained-sector composites, and finally complete them on the
 discarded physical complements. The criterion
-\leanid{MPOTensor.transferRetractData_one_iff_isZCL} concerns the separate
+\leanid{MPOTensor.transferRetractData_one_iff_isTransferIdempotent} concerns the separate
 transfer-map idempotence predicate and cannot construct these physical maps.
 
 The scalar normalization is isolated from the still-missing unconditional
@@ -880,7 +880,7 @@ simultaneous-selector, present-blocking injectivity, and
 positive-bond-dimension hypotheses.
 
 For a general coefficient-form BNT,
-\leanid{MPSTensor.IsCPSVBasisOfNormalTensors.exists_blocked_wordTupleSpanTop_one}
+\leanid{MPSTensor.IsBasisOfNormalTensors.exists_blocked_wordTupleSpanTop_one}
 derives positive bond dimensions, a common positive blocking length, and the
 simultaneous one-letter span of the blocked representatives. The span contains
 every tuple that is the identity on one labelled block and zero on all others.
@@ -888,7 +888,7 @@ Hence one-letter injectivity and selector coefficients can be extracted after
 the same common blocking without adding either property to the BNT definition.
 
 The pre-blocking common word span is exposed by
-\leanid{MPSTensor.IsCPSVBasisOfNormalTensors.exists_positive_wordTupleSpanTop}.
+\leanid{MPSTensor.IsBasisOfNormalTensors.exists_positive_wordTupleSpanTop}.
 Its selector coefficients connect directly to the fusion-family formulation.
 Consequently,
 \leanid{MPOTensor.BNTFusionIsometryFamily.fusionIsometry_mul_conjTranspose_eq_one_of_bnt_of_lengthIndependent}

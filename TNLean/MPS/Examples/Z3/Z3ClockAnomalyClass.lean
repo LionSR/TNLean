@@ -166,7 +166,7 @@ def clockRepTensor (α : ℂ) : (a : Fin 3) → MPOTensor 3 (repBondDim a)
 
 /-- **The rescaled clock family `{1, α U, α² ω V}` over `ℤ₃`**: the residue `a` carries the
 tensor of `(α U)^a`. -/
-def clockFamily (α : ℂ) : GroupFamily (Multiplicative (ZMod 3)) 3 where
+def clockFamily (α : ℂ) : GroupFamily (Multiplicative (ZMod 3)) (Fin 3) where
   bondDim g := repBondDim (Multiplicative.toAdd g)
   bondDim_pos g := by
     generalize (Multiplicative.toAdd g : Fin 3) = a

@@ -174,13 +174,11 @@ singleton propagation radius on every sufficiently long periodic ring,
 including the seam. Source: arXiv:1703.09188, StandardForm/SF and
 Appendix eq:appendix-1, lines 603–622 and 2300–2306. -/
 theorem mpo_conjugation_mem_supportedOperators_singleton
-    {d D ℓ r N : ℕ} [NeZero N] {U : MPOTensor d D} (hU : U.IsMPU)
+    {d D ℓ r N : ℕ} [NeZero N] {U : MPOTensor d D} (hU : IsMPU U)
     (k : ℕ) (hk : 0 < k) (hN : 3 * (2 * k) ≤ N)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData (blockTwo (blockTensor U k)) u v)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     (x : Fin N) {A : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ}
     (hA : A ∈ ManyBody.supportedOperators (fun _ ↦ Fin d) ({x} : Finset (Fin N))) :
     mpo U N * A * (mpo U N)ᴴ ∈ ManyBody.supportedOperators (fun _ ↦ Fin d)

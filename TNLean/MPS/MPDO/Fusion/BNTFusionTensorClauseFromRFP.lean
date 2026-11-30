@@ -52,7 +52,7 @@ Source: CPSV16, lines 271--275, used in Appendix C.4, lines 2030--2042. -/
 theorem eventuallyLinearIndependent_verticalBNTOperatorFamily
     {g D d : ℕ} {dim : Fin g → ℕ}
     {M : MPOTensor d D} {A : (γ : Fin g) → MPOTensor D (dim γ)}
-    (hBNT : MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor M)
+    (hBNT : MPSTensor.IsBasisOfNormalTensors (verticalTensor M)
       (fun γ ↦ ⟨dim γ, A γ⟩)) :
     (verticalBNTOperatorFamily A).EventuallyLinearIndependent := by
   obtain ⟨N₀, hli⟩ := hBNT.eventually_li
@@ -88,7 +88,7 @@ lines 1155--1163. -/
 theorem hasIdempotentCoefficientForm_of_blockedRepresentations
     {d D : ℕ} {M : MPOTensor d D}
     (D₁ : CPSVVerticalDecomposition M)
-    (D₂ : CPSVVerticalDecomposition (blockTwo M))
+    (D₂ : CPSVVerticalDecomposition (M.blockOp 2))
     (sigma : Fin D₁.labelCount ≃ Fin D₂.labelCount)
     (chi : DiagonalChiFamily (Fin D₁.labelCount))
     (U : ∀ α β : Fin D₁.labelCount,
@@ -112,13 +112,13 @@ theorem hasIdempotentCoefficientForm_of_blockedRepresentations
             chi.matrix α β γ ⊗ₖ (D₁.tensor γ) (i, j)) *
           U α β)
     (hRepresentations : ∀ (L : ℕ), 0 < L →
-      mpo (verticalTensor (blockTwo M)) L =
+      mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
           ∑ γ,
             (((verticalMultiplicityTrace D₁.weight γ /
                 verticalMultiplicityTrace D₂.weight (sigma γ)) ^ L) *
               (∑ r, D₂.weight (sigma γ) r ^ L)) •
               mpo (D₁.tensor γ) L ∧
-      mpo (verticalTensor (blockTwo M)) L =
+      mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
         ∑ α, ∑ β,
           ((∑ q, D₁.weight α q ^ L) * (∑ r, D₁.weight β r ^ L)) •
             (mpo (D₁.tensor α) L *
@@ -139,7 +139,7 @@ theorem hasIdempotentCoefficientForm_of_blockedRepresentations
   let op := verticalBNTOperatorFamily D₁.tensor
   let m := verticalBNTTraceScalarFamily D₁.weight
   have hOpLI : op.EventuallyLinearIndependent :=
-    eventuallyLinearIndependent_verticalBNTOperatorFamily D₁.isCPSVBNT
+    eventuallyLinearIndependent_verticalBNTOperatorFamily D₁.isBasisOfNormalTensors
   obtain ⟨N₀, hN₀⟩ := hOpLI
   have hCoeff : ∀ (L : ℕ), N₀ < L → ∀ γ,
       ((verticalMultiplicityTrace D₁.weight γ /
@@ -159,7 +159,7 @@ theorem hasIdempotentCoefficientForm_of_blockedRepresentations
             mpo (D₁.tensor γ) L := by
       simpa only [Fam] using Fam.mpo_mul_mpo_eq_sum L hLpos α β
     have hExpanded :
-        mpo (verticalTensor (blockTwo M)) L =
+        mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
           ∑ γ, (∑ α, ∑ β,
             ((∑ q, D₁.weight α q ^ L) *
               (∑ r, D₁.weight β r ^ L)) *
@@ -314,7 +314,7 @@ lines 2001--2046 of `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
 theorem of_verticalDecompositions_of_unitaryBlockEquiv
     {d D : ℕ} {M : MPOTensor d D}
     (D₁ : CPSVVerticalDecomposition M)
-    (D₂ : CPSVVerticalDecomposition (blockTwo M))
+    (D₂ : CPSVVerticalDecomposition (M.blockOp 2))
     (sigma : Fin D₁.labelCount ≃ Fin D₂.labelCount)
     (hDim : ∀ i, D₁.bondDim i = D₂.bondDim (sigma i))
     (V : ∀ i, Matrix.unitaryGroup (Fin (D₂.bondDim (sigma i))) ℂ)
@@ -350,13 +350,13 @@ theorem of_verticalDecompositions_of_unitaryBlockEquiv
           U α β) :
     HasBNTFusionTensorClause M := by
   have hRepresentations : ∀ (L : ℕ), 0 < L →
-      mpo (verticalTensor (blockTwo M)) L =
+      mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
           ∑ γ,
             (((verticalMultiplicityTrace D₁.weight γ /
                 verticalMultiplicityTrace D₂.weight (sigma γ)) ^ L) *
               (∑ r, D₂.weight (sigma γ) r ^ L)) •
               mpo (D₁.tensor γ) L ∧
-      mpo (verticalTensor (blockTwo M)) L =
+      mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
         ∑ α, ∑ β,
           ((∑ q, D₁.weight α q ^ L) * (∑ r, D₁.weight β r ^ L)) •
             (mpo (D₁.tensor α) L *
@@ -414,7 +414,7 @@ theorem of_isRFPViaTS_of_productInputs (M : MPOTensor d D)
       D₂.bondDim D₂.multiplicity D₂.weight
       D₁.multiplicity_pos D₁.weight_pos
       D₂.multiplicity_pos D₂.weight_pos
-      M D₁.tensor D₂.tensor D₂.isCPSVBNT
+      M D₁.tensor D₂.tensor D₂.isBasisOfNormalTensors
       D₁.verticalCoisometry D₂.verticalCoisometry
       D₁.coisometry D₂.coisometry D₁.reconstruction D₂.reconstruction
       sigma hDim V hLetter hM
@@ -447,7 +447,7 @@ the exact reconstruction. Documented in
 Source: CPSV16, Theorem 4.14(i),(iii), lines 972--993, and Appendix C.4,
 lines 1929--2046. -/
 theorem of_isRFPViaTS (M : MPOTensor d D)
-    (hCanonical : MPTensor.IsCPSVCanonicalForm M)
+    (hCanonical : MPTensor.IsCanonicalForm M)
     (hM : IsMPDO M) (hRFP : IsRFPViaTS M) :
     HasBNTFusionTensorClause M :=
   of_isRFPViaTS_of_productInputs M

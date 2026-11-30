@@ -38,12 +38,10 @@ open scoped Topology
 namespace SpinChain
 
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
-  (hU : U.IsMPU) (k : ℕ) (hk : 0 < k)
-  {u : Matrix (Fin ℓ × Fin r)
-    (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-  {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-    (Fin r × Fin ℓ) ℂ}
-  (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
+  (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
+  {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+  {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+  (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
 
 /-- Actual algebraic-local MPU conjugation is isometric, by its proved
 operator-norm formula. Source: arXiv:1703.09188, Appendix lines 2292--2306. -/
@@ -58,19 +56,19 @@ of the actual ring homomorphism. The involution and scalar identities
 follow on the dense algebraic local algebra.
 Source: arXiv:1703.09188, Appendix lines 2292--2306. -/
 noncomputable def bufferedMPUQuasiLocalAction :
-    QuasiLocalAlgebra d →⋆ₐ[ℂ] QuasiLocalAlgebra d where
+    QuasiLocalAlgebra (Fin d) →⋆ₐ[ℂ] QuasiLocalAlgebra (Fin d) where
   __ := UniformSpace.Completion.mapRingHom
     (bufferedMPUAlgebraicAction hU k hk S).toRingHom
     (bufferedMPUAlgebraicAction_isometry hU k hk S).continuous
   commutes' c := by
     change UniformSpace.Completion.map (bufferedMPUAlgebraicAction hU k hk S)
-      ((algebraMap ℂ (AlgebraicLocalAlgebra d) c : AlgebraicLocalAlgebra d) :
-        QuasiLocalAlgebra d) =
-      ((algebraMap ℂ (AlgebraicLocalAlgebra d) c : AlgebraicLocalAlgebra d) :
-        QuasiLocalAlgebra d)
+      ((algebraMap ℂ (AlgebraicLocalAlgebra (Fin d)) c : AlgebraicLocalAlgebra (Fin d)) :
+        QuasiLocalAlgebra (Fin d)) =
+      ((algebraMap ℂ (AlgebraicLocalAlgebra (Fin d)) c : AlgebraicLocalAlgebra (Fin d)) :
+        QuasiLocalAlgebra (Fin d))
     rw [UniformSpace.Completion.map_coe
       (bufferedMPUAlgebraicAction_isometry hU k hk S).uniformContinuous]
-    exact congrArg (fun X : AlgebraicLocalAlgebra d => (X : QuasiLocalAlgebra d))
+    exact congrArg (fun X : AlgebraicLocalAlgebra (Fin d) => (X : QuasiLocalAlgebra (Fin d)))
       ((bufferedMPUAlgebraicAction hU k hk S).commutes c)
   map_star' X := by
     change UniformSpace.Completion.map (bufferedMPUAlgebraicAction hU k hk S) (star X) =
@@ -84,16 +82,16 @@ noncomputable def bufferedMPUQuasiLocalAction :
 
 /-- The completed forward action is the completion map of the actual
 algebraic-local action; arXiv:1703.09188, Appendix lines 2296--2306. -/
-theorem bufferedMPUQuasiLocalAction_apply (X : QuasiLocalAlgebra d) :
+theorem bufferedMPUQuasiLocalAction_apply (X : QuasiLocalAlgebra (Fin d)) :
     bufferedMPUQuasiLocalAction hU k hk S X =
       UniformSpace.Completion.map (bufferedMPUAlgebraicAction hU k hk S) X := rfl
 
 /-- The completed action agrees with the derived algebraic-local action
 on its dense canonical image; arXiv:1703.09188, Appendix lines 2296--2306. -/
 @[simp]
-theorem bufferedMPUQuasiLocalAction_algebraicToQuasiLocal (A : AlgebraicLocalAlgebra d) :
-    bufferedMPUQuasiLocalAction hU k hk S (algebraicToQuasiLocal d A) =
-      algebraicToQuasiLocal d (bufferedMPUAlgebraicAction hU k hk S A) :=
+theorem bufferedMPUQuasiLocalAction_algebraicToQuasiLocal (A : AlgebraicLocalAlgebra (Fin d)) :
+    bufferedMPUQuasiLocalAction hU k hk S (algebraicToQuasiLocal (Fin d) A) =
+      algebraicToQuasiLocal (Fin d) (bufferedMPUAlgebraicAction hU k hk S A) :=
   UniformSpace.Completion.map_coe
     (bufferedMPUAlgebraicAction_isometry hU k hk S).uniformContinuous A
 
@@ -102,9 +100,9 @@ by its actual finite MPU conjugation family.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 @[simp]
 theorem bufferedMPUQuasiLocalAction_quasiLocalObservable (Λ : Finset ℤ)
-    (A : LocalAlgebra d Λ) :
-    bufferedMPUQuasiLocalAction hU k hk S (quasiLocalObservable d Λ A) =
-      algebraicToQuasiLocal d (bufferedMPULocalAction hU k Λ A) := by
+    (A : LocalAlgebra (Fin d) Λ) :
+    bufferedMPUQuasiLocalAction hU k hk S (quasiLocalObservable (Fin d) Λ A) =
+      algebraicToQuasiLocal (Fin d) (bufferedMPULocalAction hU k Λ A) := by
   rw [quasiLocalObservable, StarAlgHom.comp_apply,
     bufferedMPUQuasiLocalAction_algebraicToQuasiLocal]
   rfl
@@ -117,9 +115,9 @@ Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem bufferedMPUQuasiLocalAction_finiteChainConjugation
     (Λ : Finset ℤ) (b : ℤ) (N : ℕ) (hN : 1 < N) (hΛ : Λ ⊆ finiteChainRegion b N)
     (hb : ∀ x ∈ Λ, b ≤ x - (2 * k : ℕ) ∧ x + (4 * k : ℕ) ≤ b + N)
-    (A : LocalAlgebra d Λ) :
-    bufferedMPUQuasiLocalAction hU k hk S (quasiLocalObservable d Λ A) =
-      quasiLocalObservable d (finiteChainRegion b N)
+    (A : LocalAlgebra (Fin d) Λ) :
+    bufferedMPUQuasiLocalAction hU k hk S (quasiLocalObservable (Fin d) Λ A) =
+      quasiLocalObservable (Fin d) (finiteChainRegion b N)
         (finiteChainConjugation hU hN b (localInclusion hΛ A)) := by
   rw [bufferedMPUQuasiLocalAction_quasiLocalObservable,
     bufferedMPULocalAction_eq_finiteChainLocalObservable hU k hk S Λ b N hN hΛ hb]
@@ -134,7 +132,7 @@ theorem bufferedMPUQuasiLocalAction_isometry :
 
 /-- The actual completed forward action preserves the physical operator
 norm; arXiv:1703.09188, Appendix lines 2296--2306. -/
-theorem norm_bufferedMPUQuasiLocalAction (X : QuasiLocalAlgebra d) :
+theorem norm_bufferedMPUQuasiLocalAction (X : QuasiLocalAlgebra (Fin d)) :
     ‖bufferedMPUQuasiLocalAction hU k hk S X‖ = ‖X‖ :=
   (bufferedMPUQuasiLocalAction_isometry hU k hk S).norm_map_of_map_zero
     (map_zero (bufferedMPUQuasiLocalAction hU k hk S)) X
@@ -177,26 +175,25 @@ private theorem singleton_window_subset_regionSumset (k : ℕ) (Λ : Finset ℤ)
   omega
 
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
-  (hU : U.IsMPU) (k : ℕ) (hk : 0 < k)
-  {u : Matrix (Fin ℓ × Fin r)
-    (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-  {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-    (Fin r × Fin ℓ) ℂ}
-  (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
+  (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
+  {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+  {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+  (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
 
+omit [NeZero d] in
 /-- Actual forward MPU conjugation propagates algebraic-local support by
 at most four supplied blocks. The proof derives the output support from
 actual one-site finite-chain formulas and finite generation.
 Source: arXiv:1703.09188, Appendix lines 2298--2306. -/
 theorem bufferedMPUAlgebraicAction_supportedIn {Λ : Finset ℤ}
-    {X : AlgebraicLocalAlgebra d} (hX : SupportedIn X Λ) :
+    {X : AlgebraicLocalAlgebra (Fin d)} (hX : SupportedIn X Λ) :
     SupportedIn (bufferedMPUAlgebraicAction hU k hk S X)
       (regionSumset Λ (Finset.Icc (-(4 * (k : ℤ))) (4 * (k : ℤ)))) := by
   classical
   obtain ⟨A, rfl⟩ := hX
   let K := regionSumset Λ (Finset.Icc (-(4 * (k : ℤ))) (4 * (k : ℤ)))
-  let T := (localObservable d K).range.comap (bufferedMPUAlgebraicAction hU k hk S)
-  have hsites : ∀ x ∈ Λ, (localObservable d {x}).range ≤ T := by
+  let T := (localObservable (Fin d) K).range.comap (bufferedMPUAlgebraicAction hU k hk S)
+  have hsites : ∀ x ∈ Λ, (localObservable (Fin d) {x}).range ≤ T := by
     intro x hx z hz
     obtain ⟨B, rfl⟩ := hz
     let b := x - (2 * k : ℕ)
@@ -215,12 +212,12 @@ theorem bufferedMPUAlgebraicAction_supportedIn {Λ : Finset ℤ}
       subst y
       dsimp [b]
       omega
-    change bufferedMPULocalAction hU k {x} B ∈ (localObservable d K).range
+    change bufferedMPULocalAction hU k {x} B ∈ (localObservable (Fin d) K).range
     rw [bufferedMPULocalAction_eq_finiteChainLocalObservable hU k hk S
       {x} b (3 * (2 * k)) hN hsite hb]
-    apply range_localObservable_mono d (singleton_window_subset_regionSumset k Λ x hx)
+    apply range_localObservable_mono (Fin d) (singleton_window_subset_regionSumset k Λ x hx)
     exact ⟨finiteChainConjugation hU hN b (localInclusion hsite B), rfl⟩
-  have hmem : localObservable d Λ A ∈ T :=
+  have hmem : localObservable (Fin d) Λ A ∈ T :=
     range_localObservable_le_of_singletons Λ T hsites ⟨A, rfl⟩
   exact hmem
 
@@ -229,15 +226,15 @@ propagation bound on every finite supported quasi-local observable.
 No inverse or propagation hypothesis is supplied.
 Source: arXiv:1703.09188, Appendix lines 2298--2306. -/
 theorem bufferedMPUQuasiLocalAction_supportedIn {Λ : Finset ℤ}
-    {X : QuasiLocalAlgebra d} (hX : QuasiLocalSupportedIn X Λ) :
+    {X : QuasiLocalAlgebra (Fin d)} (hX : QuasiLocalSupportedIn X Λ) :
     QuasiLocalSupportedIn (bufferedMPUQuasiLocalAction hU k hk S X)
       (regionSumset Λ (Finset.Icc (-(4 * (k : ℤ))) (4 * (k : ℤ)))) := by
   obtain ⟨A, rfl⟩ := hX
   obtain ⟨B, hB⟩ := bufferedMPUAlgebraicAction_supportedIn hU k hk S
-    (show SupportedIn (localObservable d Λ A) Λ from ⟨A, rfl⟩)
+    (show SupportedIn (localObservable (Fin d) Λ A) Λ from ⟨A, rfl⟩)
   refine ⟨B, ?_⟩
   rw [bufferedMPUQuasiLocalAction_quasiLocalObservable]
-  exact congrArg (algebraicToQuasiLocal d) hB
+  exact congrArg (algebraicToQuasiLocal (Fin d)) hB
 
 end SpinChain
 

@@ -105,7 +105,7 @@ tensors rather than reusing diagonal restrictions of the horizontal basis.
 The literal theorem now assumes the CPSV canonical form of Proposition~4.13
 together with the MPDO positivity hypothesis, and it concludes vertical
 canonical form.\footnote{Formal declaration:
-    \leanid{MPOTensor.verticalCF\_of\_cpsvCanonicalForm} in
+    \leanid{MPOTensor.verticalCF\_of\_canonicalForm} in
     \doclink{TNLean/MPS/MPDO/Vertical/VerticalCanonicalForm}.}
 A separate theorem retains the BNT-refined horizontal hypothesis
 \path{MPOTensor.IsHorizontalCF} for arguments that already use this stronger
@@ -300,7 +300,7 @@ canonical form implies the latter
 
 The corresponding constructions under the literal CPSV canonical form are
 summarized in \path{cpgsv17_vertical_cf_grouping.tex}. They establish
-\path{MPOTensor.verticalCF_of_cpsvCanonicalForm} without diagonal restriction.
+\path{MPOTensor.verticalCF_of_canonicalForm} without diagonal restriction.
 
 \paragraph{Verdict.}
 Literal Proposition~4.13 is complete, and the stronger theorem under

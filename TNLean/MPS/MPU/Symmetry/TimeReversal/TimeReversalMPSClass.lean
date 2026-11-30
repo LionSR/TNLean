@@ -53,7 +53,7 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α β : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- The rank-one projector `|ρ)(1|` on the doubled bond, in the encoding of
 `normalizedDiagonal`. -/
@@ -66,24 +66,24 @@ noncomputable def fixedPairProjector (ρ : Matrix (Fin D) (Fin D) ℂ) :
 squares to the rank-one projector `|ρ)(1|`. Source: arXiv:1703.09188,
 equations `Erightleft` and `simple2`, lines 269--281 and 356--374. -/
 theorem IsMPUCanonicalFormII.normalizedDiagonal_sq_eq_fixedPairProjector
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U) :
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U) :
     normalizedDiagonal (doubleLayerTensor U) * normalizedDiagonal (doubleLayerTensor U) =
       fixedPairProjector hU.ρ := by
-  have := hU.neZero_phys
+  have := hU.nonempty_phys
   set E := normalizedDiagonal (doubleLayerTensor U)
   set P := fixedPairProjector hU.ρ
   -- `E² = E P E` from `simple2`.
   have hEPE : E * E = E * P * E := by
     have h2 := hU.simple2_recorded_fixed_pair hsimple
-    have hE : E = (d : ℂ)⁻¹ • ∑ q : Fin d, doubleLayerTensor U (q, q) :=
-      normalizedDiagonal_eq_smul_sum_diagonal _
+    have hE : E = (Fintype.card α : ℂ)⁻¹ • ∑ q : α, doubleLayerTensor U (q, q) :=
+      normalizedDiagonal_eq_smul_sum_diagonal (doubleLayerTensor U)
     rw [hE]
     simp only [Matrix.smul_mul, Matrix.mul_smul, Finset.sum_mul, Finset.mul_sum, h2]
     rfl
   -- `E |ρ) = |ρ)`.
   have hEρ : E *ᵥ (fun x : Fin (D * D) ↦ hU.ρ.vec (finProdFinEquiv.symm x)) =
       fun x ↦ hU.ρ.vec (finProdFinEquiv.symm x) := by
-    have h := transferMatrix_mulVec_eq (Kraus.transferMap U.normalizedFlattening) hU.ρ
+    have h := transferMatrix_mulVec_eq (Kraus.transferMap (normalizedFlattening U)) hU.ρ
     rw [hU.ρ_fixed] at h
     simp only [E, normalizedDiagonal_doubleLayerTensor]
     ext x
@@ -107,34 +107,31 @@ theorem IsMPUCanonicalFormII.normalizedDiagonal_sq_eq_fixedPairProjector
   rw [hEPE, hEP, hPE]
 
 /-- Physical relabelling does not change the normalized double-layer diagonal. -/
-theorem normalizedDiagonal_doubleLayerTensor_reindexPhysical {d' : ℕ} (e : Fin d' ≃ Fin d)
-    (U : MPOTensor d D) :
+theorem normalizedDiagonal_doubleLayerTensor_reindexPhysical
+    [Fintype β] [DecidableEq β] (e : β ≃ α) (U : MPTensor (α × α) (Fin D)) :
     normalizedDiagonal (doubleLayerTensor (reindexPhysical e U)) =
       normalizedDiagonal (doubleLayerTensor U) := by
   rw [normalizedDiagonal_eq_smul_sum_diagonal, normalizedDiagonal_eq_smul_sum_diagonal]
-  simp only [doubleLayerTensor_reindexPhysical]
-  have hcard : d' = d := by simpa using Fintype.card_congr e
-  subst hcard
+  simp only [doubleLayerTensor_reindexPhysical, Fintype.card_congr e]
   congr 1
   exact Equiv.sum_comp e (fun q ↦ doubleLayerTensor U (q, q))
 
 /-- Two-site blocking squares the normalized double-layer diagonal. Source:
 arXiv:1703.09188, lines 397--405. -/
-theorem normalizedDiagonal_doubleLayerTensor_blockTwo [NeZero d] (U : MPOTensor d D) :
-    normalizedDiagonal (doubleLayerTensor (MPOTensor.blockTwo U)) =
+theorem normalizedDiagonal_doubleLayerTensor_blockOp_two [Nonempty α]
+    (U : MPTensor (α × α) (Fin D)) :
+    normalizedDiagonal (doubleLayerTensor (U.blockOp 2)) =
       normalizedDiagonal (doubleLayerTensor U) * normalizedDiagonal (doubleLayerTensor U) := by
-  have hb : MPOTensor.blockTwo U = reindexPhysical (twoSiteBlockEquiv d) (blockTensor U 2) :=
-    blockTwo_eq_blockTensor_reindex U
-  rw [hb, normalizedDiagonal_doubleLayerTensor_reindexPhysical,
-    normalizedDiagonal_doubleLayerTensor_blockTensor, normalizedDiagonal_doubleLayerTensor,
-    pow_two]
+  rw [normalizedDiagonal_doubleLayerTensor_blockOp, normalizedDiagonal_doubleLayerTensor, pow_two]
   exact (Matrix.submatrix_mul_equiv _ _ _ finProdFinEquiv.symm _).symm
 
 /-- Entries of the normalized double-layer diagonal. -/
-theorem normalizedDiagonal_doubleLayerTensor_apply (K : MPOTensor d D) (p₁ p₂ q₁ q₂ : Fin D) :
+theorem normalizedDiagonal_doubleLayerTensor_apply (K : MPTensor (α × α) (Fin D))
+    (p₁ p₂ q₁ q₂ : Fin D) :
     normalizedDiagonal (doubleLayerTensor K) (finProdFinEquiv (p₁, p₂))
         (finProdFinEquiv (q₁, q₂)) =
-      (d : ℂ)⁻¹ * ∑ a : Fin d, ∑ b : Fin d, starRingEnd ℂ (K (a, b) p₁ q₁) * K (a, b) p₂ q₂ := by
+      (Fintype.card α : ℂ)⁻¹ *
+        ∑ a : α, ∑ b : α, starRingEnd ℂ (K (a, b) p₁ q₁) * K (a, b) p₂ q₂ := by
   classical
   simp only [normalizedDiagonal, contractPhysical, doubleLayerTensor_apply,
     Matrix.submatrix_apply, Matrix.smul_apply, Matrix.sum_apply,
@@ -144,62 +141,62 @@ theorem normalizedDiagonal_doubleLayerTensor_apply (K : MPOTensor d D) (p₁ p�
   rw [Finset.sum_comm]
 
 /-- Under `E = |ρ)(1|`, the letters of `K` satisfy
-`∑_{a,b} conj(K^{ab}_{p q}) K^{ab}_{β α} = d ρ_{β p} δ_{α q}`. -/
-theorem sum_star_mul_eq_of_normalizedDiagonal_eq [NeZero d] {K : MPOTensor d D}
+`∑_{a,b} conj(K^{ab}_{p q}) K^{ab}_{β α} = card α * ρ_{β p} δ_{α q}`. -/
+theorem sum_star_mul_eq_of_normalizedDiagonal_eq [Nonempty α] {K : MPTensor (α × α) (Fin D)}
     {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hE : normalizedDiagonal (doubleLayerTensor K) = fixedPairProjector ρ)
-    (p q β α : Fin D) :
-    ∑ a : Fin d, ∑ b : Fin d, starRingEnd ℂ (K (a, b) p q) * K (a, b) β α =
-      (d : ℂ) * (ρ β p * (1 : Matrix (Fin D) (Fin D) ℂ) α q) := by
-  have h := normalizedDiagonal_doubleLayerTensor_apply K p β q α
-  have h2 : fixedPairProjector ρ (finProdFinEquiv (p, β)) (finProdFinEquiv (q, α)) =
-      ρ β p * (1 : Matrix (Fin D) (Fin D) ℂ) α q := by
+    (p q β α' : Fin D) :
+    ∑ a : α, ∑ b : α, starRingEnd ℂ (K (a, b) p q) * K (a, b) β α' =
+      (Fintype.card α : ℂ) * (ρ β p * (1 : Matrix (Fin D) (Fin D) ℂ) α' q) := by
+  have h := normalizedDiagonal_doubleLayerTensor_apply K p β q α'
+  have h2 : fixedPairProjector ρ (finProdFinEquiv (p, β)) (finProdFinEquiv (q, α')) =
+      ρ β p * (1 : Matrix (Fin D) (Fin D) ℂ) α' q := by
     rw [fixedPairProjector, Matrix.vecMulVec_apply, Equiv.symm_apply_apply,
       Equiv.symm_apply_apply]
     rfl
   rw [hE, h2] at h
-  have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
+  have hd : (Fintype.card α : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   rw [h, ← mul_assoc, mul_inv_cancel₀ hd, one_mul]
 
 /-- **The twisted trace under a rank-one double layer.** If the normalized
 double-layer diagonal of `K` is `|ρ)(1|`, then
-`∑_{a,b} tr(M conj(K^{ab}) M' K^{ab}) = d tr(Mᵀ M' ρ)`. -/
-theorem sum_trace_mul_map_star_mul_eq [NeZero d] {K : MPOTensor d D}
+`∑_{a,b} tr(M conj(K^{ab}) M' K^{ab}) = card α * tr(Mᵀ M' ρ)`. -/
+theorem sum_trace_mul_map_star_mul_eq [Nonempty α] {K : MPTensor (α × α) (Fin D)}
     {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hE : normalizedDiagonal (doubleLayerTensor K) = fixedPairProjector ρ)
     (M M' : Matrix (Fin D) (Fin D) ℂ) :
-    ∑ a : Fin d, ∑ b : Fin d,
+    ∑ a : α, ∑ b : α,
         Matrix.trace (M * (K (a, b)).map (starRingEnd ℂ) * M' * K (a, b)) =
-      (d : ℂ) * Matrix.trace (Mᵀ * M' * ρ) := by
+      (Fintype.card α : ℂ) * Matrix.trace (Mᵀ * M' * ρ) := by
   have hS := sum_star_mul_eq_of_normalizedDiagonal_eq hE
   calc
-    _ = ∑ α : Fin D, ∑ p : Fin D, ∑ q : Fin D, ∑ β : Fin D,
-          M α p * M' q β *
-            ∑ a : Fin d, ∑ b : Fin d, starRingEnd ℂ (K (a, b) p q) * K (a, b) β α := by
+    _ = ∑ α' : Fin D, ∑ p : Fin D, ∑ q : Fin D, ∑ β' : Fin D,
+          M α' p * M' q β' *
+            ∑ a : α, ∑ b : α, starRingEnd ℂ (K (a, b) p q) * K (a, b) β' α' := by
         simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.map_apply,
           Finset.sum_mul, Finset.mul_sum]
         conv_lhs => enter [2, a]; rw [Finset.sum_comm]
         conv_lhs => rw [Finset.sum_comm]
-        conv_lhs => enter [2, α, 2, a, 2, b, 2, β]; rw [Finset.sum_comm]
-        conv_lhs => enter [2, α, 2, a, 2, b]; rw [Finset.sum_comm]
-        conv_lhs => enter [2, α, 2, a]; rw [Finset.sum_comm]
-        conv_lhs => enter [2, α]; rw [Finset.sum_comm]
-        conv_lhs => enter [2, α, 2, p, 2, a, 2, b]; rw [Finset.sum_comm]
-        conv_lhs => enter [2, α, 2, p, 2, a]; rw [Finset.sum_comm]
-        conv_lhs => enter [2, α, 2, p]; rw [Finset.sum_comm]
-        conv_lhs => enter [2, α, 2, p, 2, q, 2, a]; rw [Finset.sum_comm]
-        conv_lhs => enter [2, α, 2, p, 2, q]; rw [Finset.sum_comm]
+        conv_lhs => enter [2, α', 2, a, 2, b, 2, β']; rw [Finset.sum_comm]
+        conv_lhs => enter [2, α', 2, a, 2, b]; rw [Finset.sum_comm]
+        conv_lhs => enter [2, α', 2, a]; rw [Finset.sum_comm]
+        conv_lhs => enter [2, α']; rw [Finset.sum_comm]
+        conv_lhs => enter [2, α', 2, p, 2, a, 2, b]; rw [Finset.sum_comm]
+        conv_lhs => enter [2, α', 2, p, 2, a]; rw [Finset.sum_comm]
+        conv_lhs => enter [2, α', 2, p]; rw [Finset.sum_comm]
+        conv_lhs => enter [2, α', 2, p, 2, q, 2, a]; rw [Finset.sum_comm]
+        conv_lhs => enter [2, α', 2, p, 2, q]; rw [Finset.sum_comm]
         simp only [mul_comm, mul_left_comm, mul_assoc]
     _ = _ := by
         simp only [hS, Matrix.one_apply, mul_ite, mul_one, mul_zero]
         simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
           Finset.mul_sum, Finset.sum_mul]
-        conv_lhs => enter [2, α, 2, p]; rw [Finset.sum_comm]
+        conv_lhs => enter [2, α', 2, p]; rw [Finset.sum_comm]
         simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun p _ => ?_
         rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun α _ => ?_
+        refine Finset.sum_congr rfl fun β' _ => Finset.sum_congr rfl fun α' _ => ?_
         ring
 
 /-- **The MPS sign of a time-reversal-invariant MPU is `σ⁽²⁾`.** Let `𝒱` be a
@@ -217,29 +214,29 @@ unitary choice of `G` (lines 1780--1782). Invariance is required at even
 lengths of the standard-form chain, as in
 `docs/paper-gaps/mpu_standard_form_parity_gap.tex`. -/
 theorem IsMPUCanonicalFormII.mps_timeReversal_sign_eq
-    {V : MPOTensor d D} (hV : IsMPUCanonicalFormII V) (hsimple : IsMPUSimple V)
+    {V : MPTensor (α × α) (Fin D)} (hV : IsMPUCanonicalFormII V) (hsimple : IsMPUSimple V)
     (hTR : ∀ N : ℕ, 1 < N → Even N →
-      mpo (MPOTensor.blockTwo V) N = (mpo (MPOTensor.blockTwo V) N)ᴴ)
+      mpo (V.blockOp 2) N = (mpo (V.blockOp 2) N)ᴴ)
     (G : Matrix.unitaryGroup (Fin D) ℂ) (ζ : ℂ)
-    (hgauge : ∀ a b, (MPOTensor.blockTwo (MPOTensor.blockTwo V) (b, a)).map (starRingEnd ℂ) =
+    (hgauge : ∀ a b, (((V.blockOp 2).blockOp 2) (b, a)).map (starRingEnd ℂ) =
       ζ • ((G : Matrix (Fin D) (Fin D) ℂ)ᴴ *
-        MPOTensor.blockTwo (MPOTensor.blockTwo V) (a, b) * G)) :
+        ((V.blockOp 2).blockOp 2) (a, b) * G)) :
     (G : Matrix (Fin D) (Fin D) ℂ) * (G : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ) =
-      intrinsicTimeReversalSign (MPOTensor.blockTwo (MPOTensor.blockTwo V)) • 1 := by
-  let : NeZero d := hV.neZero_phys
+      intrinsicTimeReversalSign ((V.blockOp 2).blockOp 2) • 1 := by
+  have hne : Nonempty α := hV.nonempty_phys
   let : NeZero D := hV.neZero_bond
-  set W := MPOTensor.blockTwo V
-  set W₂ := MPOTensor.blockTwo W
+  set W := V.blockOp 2
+  set W₂ := W.blockOp 2
   set Gm : Matrix (Fin D) (Fin D) ℂ := (G : Matrix (Fin D) (Fin D) ℂ)
-  have hW : IsMPUCanonicalFormII W := hV.blockTwo
-  have hWs : IsMPUSimple W := hV.isMPUSimple_blockTwo hsimple
+  have hW : IsMPUCanonicalFormII W := hV.blockOp 2 (by decide)
+  have hWs : IsMPUSimple W := hV.isMPUSimple_blockOp_two hsimple
   have hGG : Gm * Gmᴴ = 1 := by
     simpa [Gm, Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp G.property
   have hGG' : Gmᴴ * Gm = 1 := by
     simpa [Gm, Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp G.property
   -- The double layer of `𝒲₂` is the rank-one projector.
   have hE : normalizedDiagonal (doubleLayerTensor W₂) = fixedPairProjector hW.ρ := by
-    rw [normalizedDiagonal_doubleLayerTensor_blockTwo,
+    rw [normalizedDiagonal_doubleLayerTensor_blockOp_two,
       hW.normalizedDiagonal_sq_eq_fixedPairProjector hWs]
   -- Inverting the gauge relation.
   have hinv : ∀ a b, W₂ (b, a) = starRingEnd ℂ ζ • (Gmᵀ * (W₂ (a, b)).map (starRingEnd ℂ) *
@@ -260,19 +257,18 @@ theorem IsMPUCanonicalFormII.mps_timeReversal_sign_eq
     conv_lhs => rw [h]
     rw [Matrix.conjTranspose_mul, hconjT, Matrix.mul_smul, Matrix.smul_mul, smul_smul]
     simp only [Matrix.mul_assoc]
-  have hN : Kraus.IsNormal W₂.normalizedFlattening :=
-    hW.blockTwo.isNormalTensor_normalizedFlattening.isNormal
+  have hN : Kraus.IsNormal (normalizedFlattening W₂) :=
+    (hW.blockOp 2 (by decide)).isNormalTensor_normalizedFlattening.isNormal
   have hsign := MPSTensor.mul_map_star_eq_one_or_neg_one_of_twice hN G
     (c := starRingEnd ℂ ζ * ζ) (fun ⟨a, b⟩ => by
       simp only [normalizedFlattening, Matrix.mul_smul, Matrix.smul_mul]
       conv_lhs => rw [htwice]
       rw [smul_comm])
   -- The phase is one, from the length-two invariance.
-  have htrW₂ : ∀ σ τ : Fin 2 → Fin (d * d),
-      Matrix.trace (W₂ (finProdFinEquiv (σ 0, σ 1), finProdFinEquiv (τ 0, τ 1))) =
-        mpo W 2 σ τ := by
+  have htrW₂ : ∀ σ τ : Fin 2 → (Fin 2 → α),
+      Matrix.trace (W₂ (σ, τ)) = mpo W 2 σ τ := by
     intro σ τ
-    simp [W₂, mpo_apply, mpoMatrixEntry, List.ofFn_succ]
+    simp [W₂, MPTensor.blockOp_apply, mpo_apply, mpoMatrixEntry]
   have hζ : ζ = 1 := by
     have hU2 := hW.isMPU 2 (by norm_num)
     obtain ⟨σ, τ, hne⟩ : ∃ σ τ, mpo W 2 σ τ ≠ 0 := by
@@ -281,12 +277,12 @@ theorem IsMPUCanonicalFormII.mps_timeReversal_sign_eq
       have h0 : mpo W 2 = 0 := Matrix.ext h
       have := Matrix.mem_unitaryGroup_iff.mp hU2
       rw [h0, zero_mul] at this
-      have := congrFun (congrFun this (fun _ => 0)) (fun _ => 0)
+      let a₀ : Fin 2 → Fin 2 → α := fun _ _ ↦ Classical.arbitrary α
+      have := congrFun (congrFun this a₀) a₀
       simp at this
     have hherm := congrFun (congrFun (hTR 2 (by norm_num) even_two) σ) τ
     rw [Matrix.conjTranspose_apply] at hherm
-    have hg := congrArg Matrix.trace
-      (hgauge (finProdFinEquiv (σ 0, σ 1)) (finProdFinEquiv (τ 0, τ 1)))
+    have hg := congrArg Matrix.trace (hgauge σ τ)
     rw [Matrix.trace_smul, Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc, hGG,
       Matrix.mul_one, htrW₂] at hg
     have hmapTr : ∀ X : Matrix (Fin D) (Fin D) ℂ,
@@ -308,8 +304,10 @@ theorem IsMPUCanonicalFormII.mps_timeReversal_sign_eq
       refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
       rw [hinv a b]
       simp
+    have hcard_ne : (Fintype.card (Fin 2 → Fin 2 → α) : ℂ) ≠ 0 :=
+      Nat.cast_ne_zero.mpr Fintype.card_ne_zero
     rw [hsum, sum_trace_mul_map_star_mul_eq hE, Matrix.transpose_transpose, ← mul_assoc,
-      inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (NeZero.ne _)), one_mul]
+      inv_mul_cancel₀ hcard_ne, one_mul]
   have hρ := hW.ρ_trace
   rcases hsign with h | h
   · change Gm * Gm.map (starRingEnd ℂ) = 1 at h
@@ -317,15 +315,16 @@ theorem IsMPUCanonicalFormII.mps_timeReversal_sign_eq
   · change Gm * Gm.map (starRingEnd ℂ) = -1 at h
     rw [hT, h, Matrix.neg_mul, Matrix.one_mul, Matrix.trace_neg, hρ, neg_one_smul]
 
+omit [Fintype α] [DecidableEq α] in
 /-- A time-reversal gauge of a tensor is a time-reversal gauge of its two-site
 block, with the square of the phase. -/
-theorem blockTwo_timeReversal_gauge {W : MPOTensor d D} (G : Matrix (Fin D) (Fin D) ℂ)
-    (hG : G * Gᴴ = 1) (ζ : ℂ)
+theorem blockOp_two_timeReversal_gauge {W : MPTensor (α × α) (Fin D)}
+    (G : Matrix (Fin D) (Fin D) ℂ) (hG : G * Gᴴ = 1) (ζ : ℂ)
     (hgauge : ∀ a b, (W (b, a)).map (starRingEnd ℂ) = ζ • (Gᴴ * W (a, b) * G))
-    (a b : Fin (d * d)) :
-    (MPOTensor.blockTwo W (b, a)).map (starRingEnd ℂ) =
-      (ζ * ζ) • (Gᴴ * MPOTensor.blockTwo W (a, b) * G) := by
-  simp only [MPOTensor.blockTwo_apply, Matrix.map_mul, hgauge, Matrix.smul_mul, Matrix.mul_smul,
+    (a b : Fin 2 → α) :
+    (W.blockOp 2 (b, a)).map (starRingEnd ℂ) =
+      (ζ * ζ) • (Gᴴ * W.blockOp 2 (a, b) * G) := by
+  simp only [MPTensor.blockOp_two_apply, Matrix.map_mul, hgauge, Matrix.smul_mul, Matrix.mul_smul,
     smul_smul]
   congr 1
   simp only [Matrix.mul_assoc]
@@ -338,16 +337,16 @@ itself; the source notes that `G` is invariant under blocking (line 1774).
 Source: arXiv:1703.09188, Proposition
 `prop:dagger-mps-class-and-mpu-class-equal`, lines 1808--1815. -/
 theorem IsMPUCanonicalFormII.mps_timeReversal_sign_eq_of_gauge
-    {V : MPOTensor d D} (hV : IsMPUCanonicalFormII V) (hsimple : IsMPUSimple V)
+    {V : MPTensor (α × α) (Fin D)} (hV : IsMPUCanonicalFormII V) (hsimple : IsMPUSimple V)
     (hTR : ∀ N : ℕ, 1 < N → Even N →
-      mpo (MPOTensor.blockTwo V) N = (mpo (MPOTensor.blockTwo V) N)ᴴ)
+      mpo (V.blockOp 2) N = (mpo (V.blockOp 2) N)ᴴ)
     (G : Matrix.unitaryGroup (Fin D) ℂ) (ζ : ℂ)
-    (hgauge : ∀ a b, (MPOTensor.blockTwo V (b, a)).map (starRingEnd ℂ) =
-      ζ • ((G : Matrix (Fin D) (Fin D) ℂ)ᴴ * MPOTensor.blockTwo V (a, b) * G)) :
+    (hgauge : ∀ a b, (V.blockOp 2 (b, a)).map (starRingEnd ℂ) =
+      ζ • ((G : Matrix (Fin D) (Fin D) ℂ)ᴴ * V.blockOp 2 (a, b) * G)) :
     (G : Matrix (Fin D) (Fin D) ℂ) * (G : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ) =
-      intrinsicTimeReversalSign (MPOTensor.blockTwo (MPOTensor.blockTwo V)) • 1 :=
+      intrinsicTimeReversalSign ((V.blockOp 2).blockOp 2) • 1 :=
   hV.mps_timeReversal_sign_eq hsimple hTR G (ζ * ζ)
-    (blockTwo_timeReversal_gauge (G : Matrix (Fin D) (Fin D) ℂ)
+    (blockOp_two_timeReversal_gauge (G : Matrix (Fin D) (Fin D) ℂ)
       (by simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp G.property)
       ζ hgauge)
 

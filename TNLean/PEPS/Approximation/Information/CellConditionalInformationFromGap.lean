@@ -111,14 +111,14 @@ theorem cell_conditionalMutualInformation_le_square_closed
           (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
         ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
         groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        let G : Finset (Vertex L) :=
+        let G : Finset (SquareLatticeVertex L L) :=
           Finset.univ.filter (fun v ↦ sitePosition L v ∈ AngularGrid.cell o s m₀)
-        let B : Finset (Vertex L) := Finset.univ.filter
+        let B : Finset (SquareLatticeVertex L L) := Finset.univ.filter
           (fun v ↦ AngularGrid.owner o s (sitePosition L v) ∈ A)
-        ∀ E : Finset (Vertex L), E ⊆ (G ∪ B)ᶜ →
+        ∀ E : Finset (SquareLatticeVertex L L), E ⊆ (G ∪ B)ᶜ →
           (∀ x ∈ closure (AngularGrid.cell o s m₀),
             ∀ y ∈ E, c * s ≤ dist x (sitePosition L y)) →
-          ManyBody.conditionalMutualInformation (fun _ : Vertex L ↦ Fin q)
+          ManyBody.conditionalMutualInformation (fun _ : SquareLatticeVertex L L ↦ Fin q)
             Ω G E B ≤ cellInformationConstantClosed q 1 J Δ c *
               (1 + Real.log s) ^ cellInformationExponentClosed q 1 J Δ c :=
   cell_conditionalMutualInformation_le_square_of_sublinearCollarBoundAt_explicit hΔ
@@ -143,14 +143,14 @@ theorem exists_cell_conditionalMutualInformation_le_square
             (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
           ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
           groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          let G : Finset (Vertex L) :=
+          let G : Finset (SquareLatticeVertex L L) :=
             Finset.univ.filter (fun v ↦ sitePosition L v ∈ AngularGrid.cell o s m₀)
-          let B : Finset (Vertex L) := Finset.univ.filter
+          let B : Finset (SquareLatticeVertex L L) := Finset.univ.filter
             (fun v ↦ AngularGrid.owner o s (sitePosition L v) ∈ A)
-          ∀ E : Finset (Vertex L), E ⊆ (G ∪ B)ᶜ →
+          ∀ E : Finset (SquareLatticeVertex L L), E ⊆ (G ∪ B)ᶜ →
             (∀ x ∈ closure (AngularGrid.cell o s m₀),
               ∀ y ∈ E, c * s ≤ dist x (sitePosition L y)) →
-            ManyBody.conditionalMutualInformation (fun _ : Vertex L ↦ Fin q)
+            ManyBody.conditionalMutualInformation (fun _ : SquareLatticeVertex L L ↦ Fin q)
               Ω G E B ≤ C₁ * (1 + Real.log s) ^ K := by
   have hcol : AreaLaw.SublinearCollarBound q 1 J Δ 13 24 :=
     AreaLaw.sublinearCollarBound_real q 1 hq hJ hΔ (by norm_num) (by norm_num)

@@ -23,7 +23,6 @@ dimension zero, the unique zero maps give both channels.
 ## Main results
 
 * `MPSTensor.doubledTensor_isRFPViaTS_iff_isTransferIdempotent`
-* `MPSTensor.doubledTensor_isRFPViaTS_iff_hasPhysicalBlockingIsometry`
 
 ## References
 
@@ -119,8 +118,11 @@ private theorem singleKrausMap_physClose1_doubledTensor
   refine Finset.sum_congr₂ fun a _ b _ ↦ ?_
   ring
 
-private theorem doubledTensor_isRFPViaTS_of_hasPhysicalBlockingIsometry
-    (A : MPSTensor d D) (h : HasPhysicalBlockingIsometry A) :
+private theorem doubledTensor_isRFPViaTS_of_kraus_isometry
+    (A : MPSTensor d D)
+    (h : ∃ V : Matrix (Fin d × Fin d) (Fin d) ℂ,
+      V.conjTranspose * V = 1 ∧
+      ∀ i₁ i₂ : Fin d, A i₁ * A i₂ = ∑ j : Fin d, V (i₁, i₂) j • A j) :
     IsRFPViaTS (doubledTensor A) := by
   obtain ⟨V, hV, hprod⟩ := h
   by_cases hd : d = 0
@@ -210,7 +212,7 @@ private theorem isTransferIdempotent_of_doubledTensor_isRFPViaTS
     rw [map_mul]
     exact hreindex
   apply transferMatrix_injective
-  rw [transferMatrix_comp]
+  rw [Module.End.mul_eq_comp, transferMatrix_comp]
   exact htransfer
 
 /-- On a doubled pure-state tensor, the physical-channel renormalization
@@ -232,7 +234,7 @@ For the converse, trace preservation of \(\mathcal T\) makes the
 physical-trace transfer of the tensor `doubledTensor` associated with \(A\)
 idempotent. After simultaneous reindexing, this matrix is the transfer matrix
 of the map `transferMap` associated with \(A\). This
-argument does not concern `MPOTensor.IsZCL` or `MPOTensor.IsSourceZCL`.
+argument does not concern `MPSTensor.IsTransferIdempotent` or `MPOTensor.IsSourceZCL`.
 
 Source: arXiv:1606.00608, pure-state specialization at line 668, labels
 *Def-equiv-pure* and *T-and-S-mixed-equiv-pure*, lines 675--687, and the
@@ -242,26 +244,7 @@ theorem doubledTensor_isRFPViaTS_iff_isTransferIdempotent (A : MPSTensor d D) :
   constructor
   · exact isTransferIdempotent_of_doubledTensor_isRFPViaTS A
   · intro h
-    apply doubledTensor_isRFPViaTS_of_hasPhysicalBlockingIsometry A
-    exact (isTransferIdempotent_iff_hasPhysicalBlockingIsometry A).mp h
-
-/-- The doubled pure-state tensor satisfies the physical tpCP-map condition of
-Definition 4.1 exactly when the original MPS tensor has a physical blocking
-isometry.
-
-The isometry is oriented from one physical site to two and defines
-\(\mathcal T(X) = V X V^\dagger\). When \(d > 0\), compression by
-\(V^\dagger\), followed by trace-preserving completion on the orthogonal
-complement, defines \(\mathcal S\). When \(d = 0\), the unique zero maps define
-both channels.
-
-Source: arXiv:1606.00608, pure-state specialization at line 668, labels
-*Def-equiv-pure* and *T-and-S-mixed-equiv-pure*, lines 675--687, and the
-trace-preservation argument in Appendix C, lines 1333--1340. -/
-theorem doubledTensor_isRFPViaTS_iff_hasPhysicalBlockingIsometry
-    (A : MPSTensor d D) :
-    IsRFPViaTS (doubledTensor A) ↔ HasPhysicalBlockingIsometry A := by
-  rw [doubledTensor_isRFPViaTS_iff_isTransferIdempotent,
-    isTransferIdempotent_iff_hasPhysicalBlockingIsometry]
+    apply doubledTensor_isRFPViaTS_of_kraus_isometry A
+    exact (isTransferIdempotent_iff_kraus_isometry A).mp h
 
 end MPSTensor

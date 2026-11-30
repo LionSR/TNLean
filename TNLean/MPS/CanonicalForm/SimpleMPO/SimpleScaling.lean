@@ -22,8 +22,6 @@ chain length `N`, the closed operator is multiplied by `c ^ N`, not by
   closed MPO by `c ^ N`.
 * `MPOTensor.mpo_letterwise_smul`: scaling each letter `M^{ij}` by its own scalar `c i j`
   multiplies the `(σ, τ)` entry of the closed MPO by `∏_k c (σ k) (τ k)`.
-* `MPOTensor.blockTensor_smul`: length-`L` blocking turns a scalar `c` into
-  `c ^ L`.
 * `MPOTensor.normalizedMPO_smul`: the normalized density operator is unchanged
   by any nonzero complex rescaling of the tensor.
 * `MPOTensor.isMPDO_smul_ofReal_iff`: MPDO is invariant under strictly positive
@@ -41,13 +39,13 @@ open scoped Matrix ComplexOrder BigOperators
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- Scaling every MPO tensor letter by `c` scales a word by `c` to its length.
 
 Project-derived from the closed-word definition underlying the MPDO formula in
 arXiv:1606.00608, lines 623--630. -/
-theorem evalWord_smul (c : ℂ) (M : MPOTensor d D) (is js : List (Fin d))
+theorem evalWord_smul (c : ℂ) (M : MPTensor (α × α) (Fin D)) (is js : List α)
     (hlen : js.length = is.length) :
     evalWord (c • M) is js = c ^ is.length • evalWord M is js := by
   induction is generalizing js with
@@ -68,7 +66,7 @@ theorem evalWord_smul (c : ℂ) (M : MPOTensor d D) (is js : List (Fin d))
 
 Project-derived from the periodic MPDO formula in arXiv:1606.00608,
 lines 623--630. -/
-theorem mpo_smul (c : ℂ) (M : MPOTensor d D) (N : ℕ) :
+theorem mpo_smul (c : ℂ) (M : MPTensor (α × α) (Fin D)) (N : ℕ) :
     mpo (c • M) N = c ^ N • mpo M N := by
   ext σ τ
   simp only [mpo_apply, mpoMatrixEntry, Matrix.smul_apply]
@@ -77,8 +75,8 @@ theorem mpo_smul (c : ℂ) (M : MPOTensor d D) (N : ℕ) :
 
 /-- Scaling each letter `M^{ij}` by its own scalar `c i j` scales the word evaluation on a
 configuration by the product of the scalars along it. -/
-theorem evalWord_ofFn_letterwise_smul (c : Fin d → Fin d → ℂ) (M : MPOTensor d D) {N : ℕ}
-    (σ τ : Fin N → Fin d) :
+theorem evalWord_ofFn_letterwise_smul (c : α → α → ℂ) (M : MPTensor (α × α) (Fin D)) {N : ℕ}
+    (σ τ : Fin N → α) :
     evalWord (Function.uncurry fun i j => c i j • M (i, j)) (List.ofFn σ) (List.ofFn τ) =
       (∏ k, c (σ k) (τ k)) • evalWord M (List.ofFn σ) (List.ofFn τ) := by
   induction N with
@@ -91,23 +89,12 @@ theorem evalWord_ofFn_letterwise_smul (c : Fin d → Fin d → ℂ) (M : MPOTens
 /-- **Letterwise scalar law for closed MPOs.** If every letter is rescaled by its own scalar,
 `N^{ij} = c i j • M^{ij}`, the entry of the periodic operator at `(σ, τ)` is multiplied by the
 product `∏_k c (σ k) (τ k)` of the scalars along the configuration. -/
-theorem mpo_letterwise_smul (c : Fin d → Fin d → ℂ) (M : MPOTensor d D) (N : ℕ)
-    (σ τ : Fin N → Fin d) :
+theorem mpo_letterwise_smul (c : α → α → ℂ) (M : MPTensor (α × α) (Fin D)) (N : ℕ)
+    (σ τ : Fin N → α) :
     mpo (Function.uncurry fun i j => c i j • M (i, j)) N σ τ = (∏ k, c (σ k) (τ k)) *
         mpo M N σ τ := by
   simp only [mpo_apply, mpoMatrixEntry]
   rw [evalWord_ofFn_letterwise_smul, Matrix.trace_smul, smul_eq_mul]
-
-/-- Exact scalar law for physical blocking: an `L`-site block carries `c ^ L`.
-
-Project-derived from the positive physical blocking at arXiv:1606.00608,
-line 815, using the project's explicit block-word encoding. -/
-theorem blockTensor_smul (c : ℂ) (M : MPOTensor d D) (L : ℕ) :
-    blockTensor (c • M) L = c ^ L • blockTensor M L := by
-  funext ⟨i, j⟩
-  simp only [blockTensor_apply, Pi.smul_apply]
-  rw [evalWord_smul c M (Kraus.wordOfBlock d L i)
-    (Kraus.wordOfBlock d L j) (by simp), Kraus.length_wordOfBlock]
 
 /-- Rescaling the tensor by a nonzero complex scalar leaves every normalized
 density operator unchanged.  At chain length `N` the closed operator and its
@@ -117,7 +104,8 @@ inverse-of-zero convention, so no nonzero-trace hypothesis is needed.
 
 Project-derived from the normalization convention of arXiv:1606.00608,
 line 792, and the exact closed-MPO scaling law above. -/
-theorem normalizedMPO_smul {c : ℂ} (hc : c ≠ 0) (M : MPOTensor d D) (N : ℕ) :
+theorem normalizedMPO_smul [Fintype α] {c : ℂ} (hc : c ≠ 0)
+    (M : MPTensor (α × α) (Fin D)) (N : ℕ) :
     normalizedMPO (c • M) N = normalizedMPO M N := by
   have hcN : c ^ N ≠ 0 := pow_ne_zero N hc
   rw [normalizedMPO, normalizedMPO, mpo_smul, Matrix.trace_smul, smul_smul,
@@ -129,8 +117,8 @@ theorem normalizedMPO_smul {c : ℂ} (hc : c ≠ 0) (M : MPOTensor d D) (N : ℕ
 
 Project-derived from the MPDO positivity condition in arXiv:1606.00608,
 lines 623--630, and the exact closed-MPO scaling law above. -/
-theorem IsMPDO.smul_ofReal {M : MPOTensor d D} (hM : IsMPDO M) {r : ℝ}
-    (hr : 0 ≤ r) :
+theorem IsMPDO.smul_ofReal [Fintype α] {M : MPTensor (α × α) (Fin D)}
+    (hM : IsMPDO M) {r : ℝ} (hr : 0 ≤ r) :
     IsMPDO ((r : ℂ) • M) := by
   intro N hN
   rw [mpo_smul]
@@ -140,7 +128,8 @@ theorem IsMPDO.smul_ofReal {M : MPOTensor d D} (hM : IsMPDO M) {r : ℝ}
 
 Project-derived from the MPDO positivity condition in arXiv:1606.00608,
 lines 623--630, by applying nonnegative rescaling in both directions. -/
-theorem isMPDO_smul_ofReal_iff (M : MPOTensor d D) {r : ℝ} (hr : 0 < r) :
+theorem isMPDO_smul_ofReal_iff [Fintype α]
+    (M : MPTensor (α × α) (Fin D)) {r : ℝ} (hr : 0 < r) :
     IsMPDO ((r : ℂ) • M) ↔ IsMPDO M := by
   constructor
   · intro hscaled
@@ -156,7 +145,7 @@ end MPOTensor
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- Strictly positive real rescaling preserves simplicity.
 
@@ -166,7 +155,7 @@ is multiplied by that same nonzero scalar.
 
 Project-derived from simplicity in arXiv:1606.00608, Definition 4.7,
 lines 815--822. -/
-theorem IsSimple.smul_ofReal {M : MPOTensor d D} (hM : IsSimple M)
+theorem IsSimple.smul_ofReal {M : MPTensor (α × α) (Fin D)} (hM : IsSimple M)
     {r : ℝ} (hr : 0 < r) :
     IsSimple ((r : ℂ) • M) := by
   obtain ⟨hMPDO, L, hL, P, hPres, hNonNil⟩ := hM
@@ -174,7 +163,7 @@ theorem IsSimple.smul_ofReal {M : MPOTensor d D} (hM : IsSimple M)
     pow_ne_zero L (Complex.ofReal_ne_zero.mpr hr.ne')
   refine ⟨hMPDO.smul_ofReal (le_of_lt hr), L, hL,
     P.scaleWeights ((r : ℂ) ^ L) hScale, ?_, ?_⟩
-  · rw [blockTensor_smul]
+  · rw [MPTensor.blockOp_smul]
     exact hPres.smul_left ((r : ℂ) ^ L) hScale
   · intro j
     exact hNonNil j
@@ -183,7 +172,7 @@ theorem IsSimple.smul_ofReal {M : MPOTensor d D} (hM : IsSimple M)
 
 Project-derived from simplicity in arXiv:1606.00608, Definition 4.7,
 lines 815--822, by applying positive rescaling in both directions. -/
-theorem isSimple_smul_ofReal_iff (M : MPOTensor d D) {r : ℝ} (hr : 0 < r) :
+theorem isSimple_smul_ofReal_iff (M : MPTensor (α × α) (Fin D)) {r : ℝ} (hr : 0 < r) :
     IsSimple ((r : ℂ) • M) ↔ IsSimple M := by
   constructor
   · intro hscaled

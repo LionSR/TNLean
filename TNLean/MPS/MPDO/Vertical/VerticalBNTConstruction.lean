@@ -19,7 +19,7 @@ weighted sector sum.
 
 * `MPSTensor.sameMPV₂Pos_toTensorFromBlocks_of_reconstruction`: an exact
   isometric decomposition gives equality of positive-length closed chains.
-* `isCPSVBasisOfNormalTensors_verticalTensor_of_grouping`: the grouped sector
+* `isBasisOfNormalTensors_verticalTensor_of_grouping`: the grouped sector
   representatives are a basis of normal tensors of the vertical tensor.
 
 ## References
@@ -124,7 +124,7 @@ block dimensions follows from the spectral BNT hypothesis, so it is not an
 independent assumption.  The proof does not choose a second vertical grouping.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1863--1921. -/
-theorem isCPSVBasisOfNormalTensors_verticalTensor_of_grouping
+theorem isBasisOfNormalTensors_verticalTensor_of_grouping
     (M : MPOTensor d D)
     {r : ℕ} {dim : Fin r → ℕ} (μ : Fin r → ℂ)
     (blocks : (k : Fin r) → MPOTensor D (dim k))
@@ -135,11 +135,11 @@ theorem isCPSVBasisOfNormalTensors_verticalTensor_of_grouping
     (hreconstruct : ∀ v,
       verticalTensor M v = ∑ k, V k * (μ k • blocks k v) * (V k)ᴴ)
     (hBNT : let C := MPSTensor.mpvPhaseClassData blocks
-      MPSTensor.IsCPSVBasisOfNormalTensors
+      MPSTensor.IsBasisOfNormalTensors
         (MPTensor.toTensorFromBlocks (α := Fin D × Fin D) (μ := μ) blocks)
         (fun j => ⟨dim (C.repr j), blocks (C.repr j)⟩)) :
     let C := MPSTensor.mpvPhaseClassData blocks
-    MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor M)
+    MPSTensor.IsBasisOfNormalTensors (verticalTensor M)
       (fun j => ⟨dim (C.repr j), blocks (C.repr j)⟩) := by
   classical
   let C := MPSTensor.mpvPhaseClassData blocks

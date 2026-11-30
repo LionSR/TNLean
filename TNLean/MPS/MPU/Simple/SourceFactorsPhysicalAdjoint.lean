@@ -34,47 +34,16 @@ open scoped Matrix Kronecker BigOperators ComplexOrder
 
 namespace MPOTensor
 
-/-- Bijective physical relabeling preserves the actual reduced canonical
-presentation and its recorded boundary. Source: arXiv:1703.09188,
-canonical-form conventions, lines 269–305, and the coordinate regrouping
-in `eq:block-twosites`, lines 1237–1244. -/
-noncomputable def IsMPUCanonicalFormII.reindexPhysical
-    {d d' D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
-    (e : Fin d' ≃ Fin d) : IsMPUCanonicalFormII (MPOTensor.reindexPhysical e U) := by
-  let ep : Fin d' × Fin d' ≃ Fin d × Fin d := Equiv.prodCongr e e
-  have heq : (MPOTensor.reindexPhysical e U).normalizedFlattening =
-      Kraus.reindexPhysical ep U.normalizedFlattening := by
-    have hd : d' = d := by simpa only [Fintype.card_fin] using Fintype.card_congr e
-    subst d'
-    funext ⟨i, j⟩
-    simp [normalizedFlattening, MPOTensor.reindexPhysical, Kraus.reindexPhysical, ep]
-  let data := hU.cfii.reindexPhysical ep
-  have hfull : data.toCPSVCanonicalFormData.HasFullSupport := by
-    change ∑ k, hU.cfii.toCPSVCanonicalFormData.dim k = D
-    exact hU.fullSupport_eq
-  refine {
-    isMPU := ?_
-    cfii := heq.symm ▸ data
-    fullSupport_eq := MPSTensor.CPSVCanonicalFormIIData.hasFullSupport_cast data hfull heq
-    ρ := hU.ρ
-    ρ_posDef := hU.ρ_posDef
-    ρ_isDiag := hU.ρ_isDiag
-    ρ_trace := hU.ρ_trace
-    ρ_fixed := ?_ }
-  · intro N hN
-    rw [mpo_reindexPhysical]
-    exact Matrix.reindex_mem_unitaryGroup _ _ (hU.isMPU N hN)
-  · rw [heq, Kraus.transferMap_reindexPhysical_equiv]
-    exact hU.ρ_fixed
-
 /-- Physical adjunction preserves simplicity for the actual reduced
 canonical tensor: its two source ranks are exchanged, so their product
 is unchanged. Source: arXiv:1703.09188, `ThmFund1`, lines 563–601,
 and the cut exchange preceding `PropChiral`, lines 1196–1207. -/
 theorem IsMPUCanonicalFormII.isMPUSimple_physicalAdjointTensor
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U) : IsMPUSimple (MPOTensor.physicalAdjointTensor U) := by
-  have hrank : r[U] * ℓ[U] = d * d := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+  have hrank : r[U] * ℓ[U] = Fintype.card α * Fintype.card α :=
+    (hU.isMPUSimple_tfae.out 1 2).mp hsimple
   apply (hU.physicalAdjointTensor.isMPUSimple_tfae.out 1 2).mpr
   rw [rightRank_physicalAdjointTensor, leftRank_physicalAdjointTensor, mul_comm]
   exact hrank
@@ -84,13 +53,15 @@ has unitary unshifted gate. Its isometry is the standing source-gate theorem;
 simplicity makes the actual source and target dimensions equal. Source:
 arXiv:1703.09188, `lemuisometry` and `ThmFund1`, lines 545–601. -/
 theorem IsMPUCanonicalFormII.sourceFactors_sourceU_isUnitaryBetween
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U) (S : SourceFactors U hU.ρ) :
     (SourceFactors.sourceU U S).IsUnitaryBetween := by
-  let : NeZero d := hU.neZero_phys
+  have := hU.nonempty_phys
   have hu := SourceFactors.sourceU_isIsometry_of_isMPU U hU.isMPU S hU.ρ_isDiag _
     hU.normalizedDiagonal_pow_eq_vecMulVec
-  have hprod := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+  have hprod : r[U] * ℓ[U] = Fintype.card α * Fintype.card α :=
+    (hU.isMPUSimple_tfae.out 1 2).mp hsimple
   exact hu.isUnitaryBetween_of_card_eq _ (by
     simp only [Fintype.card_prod, Fintype.card_fin]
     exact (Nat.mul_comm _ _).trans hprod)
@@ -140,14 +111,15 @@ private theorem normalized_cut_gram_transport
 the actual canonical boundary. No change-of-gates witness is assumed.
 Source: arXiv:2502.20257, `eq:MPUnice3`, lines 1326–1398. -/
 theorem IsMPUCanonicalFormII.sourceFactors_Y₁_mul_conjTranspose
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U)
     (T : SourceFactors U hU.ρ) :
-    T.Y₁ * T.Y₁ᴴ = ((d : ℂ) / (r[U] : ℂ)) • 1 := by
+    T.Y₁ * T.Y₁ᴴ = ((Fintype.card α : ℂ) / (r[U] : ℂ)) • 1 := by
   let S := sourceFactors U hU.ρ hU.ρ_posDef
   have h := normalized_cut_gram_transport S.X₁ T.X₁ S.Y₁ T.Y₁ T.Z₁
-    (sourceWeight (d := d) hU.ρ) 1 ((d : ℂ) / (r[U] : ℂ))
-    (sourceWeight_posDef (d := d) hU.ρ_posDef).isHermitian
+    (sourceWeight (α := α) hU.ρ) 1 ((Fintype.card α : ℂ) / (r[U] : ℂ))
+    (sourceWeight_posDef (α := α) hU.ρ_posDef).isHermitian
     (S.sourceCutM₁_eq.symm.trans T.sourceCutM₁_eq)
     S.X₁_weighted_isometry T.X₁_weighted_isometry T.Y₁_mul_Z₁
     (by simpa only [Matrix.mul_one] using
@@ -159,14 +131,15 @@ theorem IsMPUCanonicalFormII.sourceFactors_Y₁_mul_conjTranspose
 at the actual canonical boundary. Source: arXiv:2502.20257,
 `eq:MPUnice3`, lines 1326–1398. -/
 theorem IsMPUCanonicalFormII.sourceFactors_Y₂_weighted_mul_conjTranspose
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U)
     (T : SourceFactors U hU.ρ) :
-    T.Y₂ * sourceWeight (d := d) hU.ρ * T.Y₂ᴴ =
-      ((d : ℂ) / (ℓ[U] : ℂ)) • 1 := by
+    T.Y₂ * sourceWeight (α := α) hU.ρ * T.Y₂ᴴ =
+      ((Fintype.card α : ℂ) / (ℓ[U] : ℂ)) • 1 := by
   let S := sourceFactors U hU.ρ hU.ρ_posDef
   exact normalized_cut_gram_transport S.X₂ T.X₂ S.Y₂ T.Y₂ T.Z₂
-    1 (sourceWeight (d := d) hU.ρ) ((d : ℂ) / (ℓ[U] : ℂ))
+    1 (sourceWeight (α := α) hU.ρ) ((Fintype.card α : ℂ) / (ℓ[U] : ℂ))
     Matrix.isHermitian_one
     (S.sourceCutM₂_eq.symm.trans T.sourceCutM₂_eq)
     (by simpa only [Matrix.IsIsometry, Matrix.mul_one] using S.X₂_isometry)
@@ -179,20 +152,23 @@ The zero-index Y normalizations supply the new left isometries; the old
 left isometries supply the new right inverses. Source: arXiv:1703.09188,
 proof of `PropChiral`, lines 1237–1252. -/
 noncomputable def SourceFactors.physicalAdjoint
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U)
-    (S : SourceFactors U hU.ρ) (hr : r[U] = d) (hl : ℓ[U] = d) :
+    (S : SourceFactors U hU.ρ) (hr : r[U] = Fintype.card α) (hl : ℓ[U] = Fintype.card α) :
     SourceFactors (MPOTensor.physicalAdjointTensor U) hU.ρ := by
   classical
   let er : Fin ℓ[U] ≃ Fin r[MPOTensor.physicalAdjointTensor U] :=
     finCongr (rightRank_physicalAdjointTensor U).symm
   let el : Fin r[U] ≃ Fin ℓ[MPOTensor.physicalAdjointTensor U] :=
     finCongr (leftRank_physicalAdjointTensor U).symm
-  have hd : (d : ℂ) ≠ 0 := by exact_mod_cast hU.neZero_phys.out
+  have hd : (Fintype.card α : ℂ) ≠ 0 := by
+    have := hU.nonempty_phys
+    exact_mod_cast Fintype.card_ne_zero (α := α)
   have hY₁ := hU.sourceFactors_Y₁_mul_conjTranspose hsimple S
   have hY₂ := hU.sourceFactors_Y₂_weighted_mul_conjTranspose hsimple S
-  have hscalar₁ : (d : ℂ) / (r[U] : ℂ) = 1 := by rw [hr, div_self hd]
-  have hscalar₂ : (d : ℂ) / (ℓ[U] : ℂ) = 1 := by rw [hl, div_self hd]
+  have hscalar₁ : (Fintype.card α : ℂ) / (r[U] : ℂ) = 1 := by rw [hr, div_self hd]
+  have hscalar₂ : (Fintype.card α : ℂ) / (ℓ[U] : ℂ) = 1 := by rw [hl, div_self hd]
   rw [hscalar₁, one_smul] at hY₁
   rw [hscalar₂, one_smul] at hY₂
   refine {
@@ -201,7 +177,7 @@ noncomputable def SourceFactors.physicalAdjoint
     Z₁ := Matrix.reindex (Equiv.refl _) er S.X₂
     X₂ := Matrix.reindex (Equiv.refl _) el S.Y₁ᴴ
     Y₂ := Matrix.reindex el (Equiv.refl _) S.X₁ᴴ
-    Z₂ := Matrix.reindex (Equiv.refl _) el (sourceWeight (d := d) hU.ρ * S.X₁)
+    Z₂ := Matrix.reindex (Equiv.refl _) el (sourceWeight (α := α) hU.ρ * S.X₁)
     sourceCutM₁_eq := ?_
     sourceCutM₂_eq := ?_
     X₁_weighted_isometry := ?_
@@ -215,7 +191,7 @@ noncomputable def SourceFactors.physicalAdjoint
   · rw [Matrix.conjTranspose_reindex, Matrix.conjTranspose_conjTranspose]
     change Matrix.reindexLinearEquiv ℂ ℂ er (Equiv.refl _) S.Y₂ *
         Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) (Equiv.refl _)
-          (sourceWeight (d := d) hU.ρ) *
+          (sourceWeight (α := α) hU.ρ) *
         Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) er S.Y₂ᴴ = 1
     rw [Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_mul, hY₂,
       Matrix.reindexLinearEquiv_one]
@@ -225,12 +201,12 @@ noncomputable def SourceFactors.physicalAdjoint
     change Matrix.reindexLinearEquiv ℂ ℂ el (Equiv.refl _) S.Y₁ *
       Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) el S.Y₁ᴴ = 1
     rw [Matrix.reindexLinearEquiv_mul, hY₁, Matrix.reindexLinearEquiv_one]
-  · change Matrix.reindexLinearEquiv ℂ ℂ er (Equiv.refl (Fin D × Fin d)) S.X₂ᴴ *
-      Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl (Fin D × Fin d)) er S.X₂ = 1
+  · change Matrix.reindexLinearEquiv ℂ ℂ er (Equiv.refl (Fin D × α)) S.X₂ᴴ *
+      Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl (Fin D × α)) er S.X₂ = 1
     rw [Matrix.reindexLinearEquiv_mul, S.X₂_isometry, Matrix.reindexLinearEquiv_one]
-  · change Matrix.reindexLinearEquiv ℂ ℂ el (Equiv.refl (Fin d × Fin D)) S.X₁ᴴ *
-      Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl (Fin d × Fin D)) el
-        (sourceWeight (d := d) hU.ρ * S.X₁) = 1
+  · change Matrix.reindexLinearEquiv ℂ ℂ el (Equiv.refl (α × Fin D)) S.X₁ᴴ *
+      Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl (α × Fin D)) el
+        (sourceWeight (α := α) hU.ρ * S.X₁) = 1
     rw [Matrix.reindexLinearEquiv_mul, ← Matrix.mul_assoc,
       S.X₁_weighted_isometry, Matrix.reindexLinearEquiv_one]
 
@@ -238,9 +214,10 @@ noncomputable def SourceFactors.physicalAdjoint
 supplied shifted gate, in the canonical swapped-rank coordinates. Source:
 arXiv:1703.09188, `eq:block-twosites`, lines 1237–1249. -/
 theorem SourceFactors.sourceU_physicalAdjoint
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U)
-    (S : SourceFactors U hU.ρ) (hr : r[U] = d) (hl : ℓ[U] = d) :
+    (S : SourceFactors U hU.ρ) (hr : r[U] = Fintype.card α) (hl : ℓ[U] = Fintype.card α) :
     let er := finCongr (rightRank_physicalAdjointTensor U).symm
     let el := finCongr (leftRank_physicalAdjointTensor U).symm
     SourceFactors.sourceU (MPOTensor.physicalAdjointTensor U)
@@ -255,9 +232,10 @@ theorem SourceFactors.sourceU_physicalAdjoint
 unshifted gate, in the canonical swapped-rank coordinates. Source:
 arXiv:1703.09188, `eq:block-twosites`, lines 1237–1249. -/
 theorem SourceFactors.sourceV_physicalAdjoint
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U)
-    (S : SourceFactors U hU.ρ) (hr : r[U] = d) (hl : ℓ[U] = d) :
+    (S : SourceFactors U hU.ρ) (hr : r[U] = Fintype.card α) (hl : ℓ[U] = Fintype.card α) :
     let er := finCongr (rightRank_physicalAdjointTensor U).symm
     let el := finCongr (leftRank_physicalAdjointTensor U).symm
     SourceFactors.sourceV (MPOTensor.physicalAdjointTensor U)

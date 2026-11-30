@@ -90,13 +90,13 @@ theorem angular_single_scale_reset_of_bounds {q : ℕ}
                 touches o (d * s) ((3 / 2) * a' * s) A i ∧
                 ¬ touches o (d * s) ((3 / 2) * a' * s) Aold i) →
               S.card ≤ M →
-              let Rold : Finset (Vertex L) := Finset.univ.filter
+              let Rold : Finset (SquareLatticeVertex L L) := Finset.univ.filter
                 (fun v ↦ sitePosition L v ∈ selectedRegion o (d * s) ((3 / 2) * a' * s) Aold)
-              let Cs : Finset (Vertex L) := Finset.univ.filter
+              let Cs : Finset (SquareLatticeVertex L L) := Finset.univ.filter
                 (fun v ↦ sitePosition L v ∈ near ((3 / 2) * a' * s) E)
-              let R₀ : Finset (Vertex L) := Finset.univ.filter
+              let R₀ : Finset (SquareLatticeVertex L L) := Finset.univ.filter
                 (fun v ↦ sitePosition L v ∈ near (a' * s) A)
-              let C₀ : Finset (Vertex L) := Finset.univ.filter
+              let C₀ : Finset (SquareLatticeVertex L L) := Finset.univ.filter
                 (fun v ↦ sitePosition L v ∈ near (a' * s) E)
               ManyBody.regionMutualInformation
                 Ω Rold Cs ≤ (L : ℝ) ^ (-p) →
@@ -121,7 +121,7 @@ theorem angular_single_scale_reset_of_bounds {q : ℕ}
   have hMI := mutualInformation_selectedRegion_le_of_cell_bound Ω Cs
     (zero_lt_one.trans_le hds) hc hA S hS hclear
     (fun i _ I hi ↦ hcell (d * s) hds o i I hi L Ω hΩ Cs) hold
-  let R : Finset (Vertex L) := Finset.univ.filter
+  let R : Finset (SquareLatticeVertex L L) := Finset.univ.filter
     (fun v ↦ sitePosition L v ∈ selectedRegion o (d * s) ((3 / 2) * a' * s) A)
   have hRC : Disjoint R Cs := by
     apply Finset.disjoint_left.mpr
@@ -175,14 +175,14 @@ theorem angular_single_scale_reset_of_sublinearCollarBoundAt
                 touches o (d * s) ((3 / 2) * a' * s) A i ∧
                 ¬ touches o (d * s) ((3 / 2) * a' * s) Aold i) →
               S.card ≤ M →
-              let Rold : Finset (Vertex L) := Finset.univ.filter
+              let Rold : Finset (SquareLatticeVertex L L) := Finset.univ.filter
                 (fun v ↦ sitePosition L v ∈
                   selectedRegion o (d * s) ((3 / 2) * a' * s) Aold)
-              let Cs : Finset (Vertex L) := Finset.univ.filter
+              let Cs : Finset (SquareLatticeVertex L L) := Finset.univ.filter
                 (fun v ↦ sitePosition L v ∈ near ((3 / 2) * a' * s) E)
-              let R₀ : Finset (Vertex L) := Finset.univ.filter
+              let R₀ : Finset (SquareLatticeVertex L L) := Finset.univ.filter
                 (fun v ↦ sitePosition L v ∈ near (a' * s) A)
-              let C₀ : Finset (Vertex L) := Finset.univ.filter
+              let C₀ : Finset (SquareLatticeVertex L L) := Finset.univ.filter
                 (fun v ↦ sitePosition L v ∈ near (a' * s) E)
               ManyBody.regionMutualInformation
                 Ω Rold Cs ≤ (L : ℝ) ^ (-p) →
@@ -233,14 +233,14 @@ theorem exists_angular_single_scale_reset_of_sublinearCollarBound
                   touches o (d * s) ((3 / 2) * a' * s) A i ∧
                   ¬ touches o (d * s) ((3 / 2) * a' * s) Aold i) →
                 S.card ≤ N →
-                let Rold : Finset (Vertex L) := Finset.univ.filter
+                let Rold : Finset (SquareLatticeVertex L L) := Finset.univ.filter
                   (fun v ↦ sitePosition L v ∈
                     selectedRegion o (d * s) ((3 / 2) * a' * s) Aold)
-                let C : Finset (Vertex L) := Finset.univ.filter
+                let C : Finset (SquareLatticeVertex L L) := Finset.univ.filter
                   (fun v ↦ sitePosition L v ∈ near ((3 / 2) * a' * s) E)
-                let R₀ : Finset (Vertex L) := Finset.univ.filter
+                let R₀ : Finset (SquareLatticeVertex L L) := Finset.univ.filter
                   (fun v ↦ sitePosition L v ∈ near (a' * s) A)
-                let C₀ : Finset (Vertex L) := Finset.univ.filter
+                let C₀ : Finset (SquareLatticeVertex L L) := Finset.univ.filter
                   (fun v ↦ sitePosition L v ∈ near (a' * s) E)
                 ManyBody.regionMutualInformation
                   Ω Rold C ≤ (L : ℝ) ^ (-p) →

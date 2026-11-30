@@ -55,7 +55,7 @@ and BNT-refined horizontal form supply these interfaces.
 * `IsHorizontalCF.exists_verticalBNTGrouping_with_isometry`: the normalized
   vertical corners grouped into BNT representatives, with the physical
   isometries and literal reconstruction retained.
-* `MPTensor.IsCPSVCanonicalForm.exists_verticalBNTGrouping_with_isometry`:
+* `MPTensor.IsCanonicalForm.exists_verticalBNTGrouping_with_isometry`:
   the same conclusion from literal CPSV canonical form.
 
 ### References
@@ -109,13 +109,13 @@ theorem exists_sectorCompression_ne_zero_of_corner_of_insertedTensor_eq
     simp only [Finset.sum_mul]
     exact Finset.sum_comm
   have hInserted := hLemmaL hAct
-  have hMzero : (M.ketLeftMul P).braRightMul P = 0 := by
+  have hMzero : braRightMul (ketLeftMul M P) P = 0 := by
     rw [← insertedTensor_ketLeftBraRightAction, hInserted]
     ext v a b
     simp [MPSTensor.insertedTensor]
   obtain ⟨v, hv⟩ := hcorner
   apply hv
-  have hv0 : verticalTensor ((M.ketLeftMul P).braRightMul P) v = 0 := by
+  have hv0 : verticalTensor (braRightMul (ketLeftMul M P) P) v = 0 := by
     rw [hMzero]
     rfl
   rw [verticalTensor_braRightMul, verticalTensor_ketLeftMul] at hv0
@@ -155,8 +155,9 @@ $P_{\alpha,k}$ selects a nonzero normal sector of the vertical direct sum.
 The present lemma isolates the algebraic nonvanishing implication from the
 exact gauge-corner identity. -/
 theorem exists_rangeProjection_corner_ne_zero
-    {n : ℕ} (M : MPOTensor d D) (A : MPOTensor D n)
-    (hA : A.IsNormalTensor) (V : Matrix (Fin d) (Fin n) ℂ)
+    {α : Type*} [Fintype α] {n : ℕ}
+    (M : MPTensor (α × α) (Fin D)) (A : MPOTensor D n)
+    (hA : A.IsNormalTensor) (V : Matrix α (Fin n) ℂ)
     (hV : Vᴴ * V = 1) (X : GL (Fin n) ℂ) (ω : ℂ) (hω : ω ≠ 0)
     (hcorner : ∀ v,
       ω • ((X : Matrix (Fin n) (Fin n) ℂ) * A v *
@@ -181,7 +182,7 @@ theorem exists_rangeProjection_corner_ne_zero
   intro hzero
   apply hsmall
   have hcancel := congrArg
-    (fun Z : Matrix (Fin d) (Fin d) ℂ => Vᴴ * Z * V) hzero
+    (fun Z : Matrix α α ℂ => Vᴴ * Z * V) hzero
   rw [show Vᴴ * ((V * Vᴴ) * verticalTensor M v * (V * Vᴴ)) * V =
       Vᴴ * verticalTensor M v * V by
     simp only [← Matrix.mul_assoc, hV, Matrix.one_mul]
@@ -245,7 +246,7 @@ def HasVerticalBNTGroupingWithIsometry (M : MPOTensor d D) : Prop :=
                   (blocks (classes.repr j))) v *
                 (↑((X j q)⁻¹) : Matrix (Fin (dim (classes.enum j q)))
                   (Fin (dim (classes.enum j q))) ℂ))) ∧
-        MPSTensor.IsCPSVBasisOfNormalTensors
+        MPSTensor.IsBasisOfNormalTensors
           (MPTensor.toTensorFromBlocks (α := Fin D × Fin D) (μ := μ) blocks)
           (fun j => ⟨dim (classes.repr j), blocks (classes.repr j)⟩) ∧
         MPSTensor.BlocksNotGaugePhaseEquiv
@@ -450,7 +451,7 @@ theorem exists_verticalBNTGrouping_with_isometry_of_decomposition
       exact hμPos (classes.repr j)
     obtain ⟨N, hne⟩ := hCompression j q
     exact sector_weight_pos hM (hSector j q₀) hRefPos (hSector j q) N hne
-  have hBNT : MPSTensor.IsCPSVBasisOfNormalTensors
+  have hBNT : MPSTensor.IsBasisOfNormalTensors
       (MPTensor.toTensorFromBlocks (α := Fin D × Fin D) (μ := μ) blocks)
       (fun j => ⟨dim (classes.repr j), blocks (classes.repr j)⟩) := by
     refine ⟨fun j => hNormal (classes.repr j), ?_, ?_⟩

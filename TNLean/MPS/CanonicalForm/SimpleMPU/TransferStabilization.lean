@@ -54,7 +54,7 @@ namespace MPOTensor
 
 /-! ### Normalized MPU transfer stabilization -/
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- For an MPU of bond dimension `D > 1`, the normalized transfer matrix
 stabilizes at the explicit positive exponent `J = D * D - 1`. Its stabilized
@@ -67,10 +67,10 @@ ambient normality or diagonalizability is asserted.
 
 Source: arXiv:1703.09188, lines 397--409. -/
 noncomputable def IsMPU.normalizedTransferStabilization
-    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U) (hD : 1 < D) :
+    [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (hD : 1 < D) :
     Matrix.StabilizedRankOneData
-      (transferMatrix (Kraus.transferMap U.normalizedFlattening)) (D * D - 1) := by
-  let E := transferMatrix (Kraus.transferMap U.normalizedFlattening)
+      (transferMatrix (Kraus.transferMap (normalizedFlattening U))) (D * D - 1) := by
+  let E := transferMatrix (Kraus.transferMap (normalizedFlattening U))
   have hDD : 4 ≤ D * D :=
     Nat.mul_le_mul (by omega : 2 ≤ D) (by omega : 2 ≤ D)
   have hchar : E.charpoly = X ^ (Fintype.card (Fin D × Fin D) - 1) * (X - 1) := by
@@ -94,18 +94,18 @@ infer ambient normality from bare `IsMPU`.
 
 Source: arXiv:1703.09188, lines 397--409. -/
 theorem IsMPU.exists_normalized_transfer_stabilizes_to_rank_one
-    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U) (hD : 1 < D) :
+    [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (hD : 1 < D) :
     ∃ J : ℕ, 0 < J ∧ J ≤ D * D - 1 ∧
       ∃ ρ Φ : Fin D × Fin D → ℂ,
         Φ ⬝ᵥ ρ = 1 ∧
-        transferMatrix (Kraus.transferMap U.normalizedFlattening) *ᵥ ρ = ρ ∧
+        transferMatrix (Kraus.transferMap (normalizedFlattening U)) *ᵥ ρ = ρ ∧
         Matrix.vecMul Φ
-          (transferMatrix (Kraus.transferMap U.normalizedFlattening)) = Φ ∧
-        transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ J =
+          (transferMatrix (Kraus.transferMap (normalizedFlattening U))) = Φ ∧
+        transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J =
           Matrix.vecMulVec ρ Φ ∧
         ∀ k, J ≤ k →
-          transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ k =
-            transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ J := by
+          transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ k =
+            transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J := by
   let data := hU.normalizedTransferStabilization hD
   refine ⟨data.exponent, data.exponent_pos, data.exponent_le,
     data.right, data.left, ?_, data.right_fixed, data.left_fixed,
@@ -125,9 +125,9 @@ The ambient matrix is positive definite, but is not asserted to be diagonal.
 route in arXiv:1703.09188, equation `Erightleft` (lines 269--280) and lines
 397--405. See `docs/paper-gaps/mpu_canonical_form_full_support.tex`. -/
 theorem IsMPU.normalized_transfer_power_eq_vecMulVec_of_reduced_cfii
-    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U) (hD : 1 < D)
-    (cfii : MPSTensor.CPSVCanonicalFormIIData U.normalizedFlattening)
-    (hfull : cfii.toCPSVCanonicalFormData.HasFullSupport) :
+    [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (hD : 1 < D)
+    (cfii : MPSTensor.CanonicalFormIIData (normalizedFlattening U))
+    (hfull : cfii.toCanonicalFormData.HasFullSupport) :
     ∃ (k : Fin cfii.r)
       (Λ : Matrix (Fin (cfii.dim k)) (Fin (cfii.dim k)) ℂ)
       (ρ : Matrix (Fin D) (Fin D) ℂ),
@@ -137,17 +137,17 @@ theorem IsMPU.normalized_transfer_power_eq_vecMulVec_of_reduced_cfii
       ρ = cfii.ambientBlockInclusion k * Λ *
         (cfii.ambientBlockInclusion k)ᴴ ∧
       ρ.PosDef ∧ Matrix.trace ρ = 1 ∧
-      Kraus.transferMap U.normalizedFlattening ρ = ρ ∧
+      Kraus.transferMap (normalizedFlattening U) ρ = ρ ∧
       Matrix.vecMul (1 : Matrix (Fin D) (Fin D) ℂ).vec
-        (transferMatrix (Kraus.transferMap U.normalizedFlattening)) =
+        (transferMatrix (Kraus.transferMap (normalizedFlattening U))) =
           (1 : Matrix (Fin D) (Fin D) ℂ).vec ∧
-      transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ (D * D - 1) =
+      transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ (D * D - 1) =
         Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec := by
   classical
-  let base := cfii.toCPSVCanonicalFormData
+  let base := cfii.toCanonicalFormData
   have htrace : ∀ N : ℕ, 1 < N →
       Matrix.trace
-        (transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ N) = 1 :=
+        (transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ N) = 1 :=
     fun N hN => hU.trace_transferMatrix_normalizedFlattening_pow_eq_one hN
   have hr : base.r = 1 :=
     base.r_eq_one_of_shifted_transfer_trace htrace
@@ -167,7 +167,7 @@ theorem IsMPU.normalized_transfer_power_eq_vecMulVec_of_reduced_cfii
   have hweight : base.transferEigenvalue k = 1 :=
     base.transferEigenvalue_eq_one htrace k
   have hweight' : cfii.weights k * starRingEnd ℂ (cfii.weights k) = 1 := by
-    simpa [base, MPTensor.CPSVCanonicalFormData.transferEigenvalue] using hweight
+    simpa [base, MPTensor.CanonicalFormData.transferEigenvalue] using hweight
   have hweightedFix :
       Kraus.transferMap (fun i => cfii.weights k • cfii.blocks k i) Λ = Λ := by
     rw [MPSTensor.transferMap_smul, hΛfix, hweight', one_smul]
@@ -183,9 +183,9 @@ theorem IsMPU.normalized_transfer_power_eq_vecMulVec_of_reduced_cfii
     change Matrix.trace (V * Λ * Vᴴ) = 1
     rw [Matrix.trace_mul_comm (V * Λ) Vᴴ, ← Matrix.mul_assoc, hVstarV,
       Matrix.one_mul, hΛtrace]
-  have hρfix : Kraus.transferMap U.normalizedFlattening ρ = ρ := by
-    change Kraus.transferMap U.normalizedFlattening (V * Λ * Vᴴ) = V * Λ * Vᴴ
-    rw [MPSTensor.transferMap_conj_of_intertwine U.normalizedFlattening
+  have hρfix : Kraus.transferMap (normalizedFlattening U) ρ = ρ := by
+    change Kraus.transferMap (normalizedFlattening U) (V * Λ * Vᴴ) = V * Λ * Vᴴ
+    rw [MPSTensor.transferMap_conj_of_intertwine (normalizedFlattening U)
       (fun i => cfii.weights k • cfii.blocks k i) V
       (base.mul_ambientBlockInclusion k) Λ, hweightedFix]
   have hweightedLeft :
@@ -206,19 +206,19 @@ theorem IsMPU.normalized_transfer_power_eq_vecMulVec_of_reduced_cfii
       _ = (star (cfii.weights k) * cfii.weights k) • 1 := by
         rw [← Finset.smul_sum, cfii.blocks_left_canonical k]
       _ = 1 := by rw [hweightStarComm, one_smul]
-  have hAeq : ∀ i, U.normalizedFlattening i =
+  have hAeq : ∀ i, (normalizedFlattening U) i =
       V * (cfii.weights k • cfii.blocks k i) * Vᴴ := by
     intro i
     calc
-      U.normalizedFlattening i = U.normalizedFlattening i * 1 := by rw [Matrix.mul_one]
-      _ = U.normalizedFlattening i * (V * Vᴴ) := by rw [hVVstar]
-      _ = (U.normalizedFlattening i * V) * Vᴴ := by rw [Matrix.mul_assoc]
+      (normalizedFlattening U) i = (normalizedFlattening U) i * 1 := by rw [Matrix.mul_one]
+      _ = (normalizedFlattening U) i * (V * Vᴴ) := by rw [hVVstar]
+      _ = ((normalizedFlattening U) i * V) * Vᴴ := by rw [Matrix.mul_assoc]
       _ = V * (cfii.weights k • cfii.blocks k i) * Vᴴ := by
         rw [base.mul_ambientBlockInclusion k]
-  have hAleft : MPTensor.IsLeftCanonical U.normalizedFlattening := by
+  have hAleft : MPTensor.IsLeftCanonical (normalizedFlattening U) := by
     unfold MPTensor.IsLeftCanonical at hweightedLeft ⊢
     calc
-      ∑ i, (U.normalizedFlattening i)ᴴ * U.normalizedFlattening i =
+      ∑ i, ((normalizedFlattening U) i)ᴴ * (normalizedFlattening U) i =
           ∑ i, V * ((cfii.weights k • cfii.blocks k i)ᴴ *
             (cfii.weights k • cfii.blocks k i)) * Vᴴ := by
         apply Finset.sum_congr rfl
@@ -231,18 +231,18 @@ theorem IsMPU.normalized_transfer_power_eq_vecMulVec_of_reduced_cfii
         rw [Matrix.mul_sum, Matrix.sum_mul]
       _ = 1 := by rw [hweightedLeft, Matrix.mul_one, hVVstar]
   have hleft : Matrix.vecMul (1 : Matrix (Fin D) (Fin D) ℂ).vec
-      (transferMatrix (Kraus.transferMap U.normalizedFlattening)) =
+      (transferMatrix (Kraus.transferMap (normalizedFlattening U))) =
         (1 : Matrix (Fin D) (Fin D) ℂ).vec :=
     vecMul_vec_one_transferMatrix_eq_of_trace_preserving _
-      (fun X => Kraus.isTracePreservingMap_mapLM_of_isTP U.normalizedFlattening hAleft X)
-  have hright : transferMatrix (Kraus.transferMap U.normalizedFlattening) *ᵥ ρ.vec =
+      (fun X => Kraus.isTracePreservingMap_mapLM_of_isTP (normalizedFlattening U) hAleft X)
+  have hright : transferMatrix (Kraus.transferMap (normalizedFlattening U)) *ᵥ ρ.vec =
       ρ.vec := by
     rw [transferMatrix_mulVec_eq, hρfix]
   have hpair : (1 : Matrix (Fin D) (Fin D) ℂ).vec ⬝ᵥ ρ.vec = 1 := by
     rw [Matrix.vec_one_dotProduct_vec_eq_trace, hρtrace]
   have hpower := (hU.normalizedTransferStabilization hD).power_eq_vec_mul_vec_of_fixed
     ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec hpair hright hleft
-  change transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ (D * D - 1) =
+  change transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ (D * D - 1) =
     Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec at hpower
   have huniq : ∀ l : Fin cfii.r, l = k := fun l => Fin.ext (by
     change (l : ℕ) = 0
@@ -268,9 +268,9 @@ private theorem transferMatrix_pow_mulVec_vec_of_fixed {D : ℕ}
 
 Source: arXiv:1703.09188, lines 397--409, specialized to `D = 1`. -/
 theorem IsMPU.normalized_transfer_matrix_eq_one_fin_one
-    [NeZero d] {U : MPOTensor d 1} (hU : IsMPU U) :
-    transferMatrix (Kraus.transferMap U.normalizedFlattening) = 1 := by
-  let E := transferMatrix (Kraus.transferMap U.normalizedFlattening)
+    [Nonempty α] {U : MPTensor (α × α) (Fin 1)} (hU : IsMPU U) :
+    transferMatrix (Kraus.transferMap (normalizedFlattening U)) = 1 := by
+  let E := transferMatrix (Kraus.transferMap (normalizedFlattening U))
   have hchar : E.charpoly = X ^ (Fintype.card (Fin 1 × Fin 1) - 1) * (X - 1) := by
     simpa [E, Fintype.card_prod, Fintype.card_fin] using hU.normalizedFlattening_charpoly
   have hpow :=
@@ -285,9 +285,9 @@ This separate definition is necessary because no positive exponent can satisfy
 
 Source: arXiv:1703.09188, lines 397--409, specialized to `D = 1`. -/
 noncomputable def IsMPU.normalizedTransferStabilization_fin_one
-    [NeZero d] {U : MPOTensor d 1} (hU : IsMPU U) :
+    [Nonempty α] {U : MPTensor (α × α) (Fin 1)} (hU : IsMPU U) :
     Matrix.StabilizedRankOneData
-      (transferMatrix (Kraus.transferMap U.normalizedFlattening)) 1 := by
+      (transferMatrix (Kraus.transferMap (normalizedFlattening U))) 1 := by
   have hE := hU.normalized_transfer_matrix_eq_one_fin_one
   apply Matrix.StabilizedRankOneData.of_power_succ_eq 1 1 Nat.zero_lt_one le_rfl
   · rw [hE]
@@ -297,7 +297,7 @@ noncomputable def IsMPU.normalizedTransferStabilization_fin_one
 
 namespace IsMPUCanonicalFormII
 
-variable {U : MPOTensor d D}
+variable {U : MPTensor (α × α) (Fin D)}
 
 /-- The vectorized identity is a left fixed vector of the normalized transfer
 matrix of an MPU in canonical form II: this is `(Φ|E = (Φ|`.
@@ -305,10 +305,10 @@ matrix of an MPU in canonical form II: this is `(Φ|E = (Φ|`.
 Source: arXiv:1703.09188, equation `Erightleft`, lines 269--281. -/
 theorem vecMul_one_vec_transferMatrix (hU : IsMPUCanonicalFormII U) :
     Matrix.vecMul (1 : Matrix (Fin D) (Fin D) ℂ).vec
-        (transferMatrix (Kraus.transferMap U.normalizedFlattening)) =
+        (transferMatrix (Kraus.transferMap (normalizedFlattening U))) =
       (1 : Matrix (Fin D) (Fin D) ℂ).vec := by
   have := hU.neZero_bond
-  have := hU.neZero_phys
+  have := hU.nonempty_phys
   rcases lt_or_ge 1 D with hD | hD
   · obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hΦ, -⟩ :=
       hU.isMPU.normalized_transfer_power_eq_vecMulVec_of_reduced_cfii hD hU.cfii
@@ -330,10 +330,10 @@ normalized transfer matrix is already the identity.
 Source: arXiv:1703.09188, equation `Erightleft` (lines 269--281) and the Jordan
 elimination of lines 397--405. -/
 theorem normalized_transfer_power_eq_vecMulVec (hU : IsMPUCanonicalFormII U) :
-    transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ max (D * D - 1) 1 =
+    transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ max (D * D - 1) 1 =
       Matrix.vecMulVec hU.ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec := by
   have := hU.neZero_bond
-  have := hU.neZero_phys
+  have := hU.nonempty_phys
   rcases lt_or_ge 1 D with hD | hD
   · obtain ⟨-, -, σ, -, -, -, -, -, -, -, -, -, -, hpower⟩ :=
       hU.isMPU.normalized_transfer_power_eq_vecMulVec_of_reduced_cfii hD hU.cfii
@@ -342,7 +342,7 @@ theorem normalized_transfer_power_eq_vecMulVec (hU : IsMPUCanonicalFormII U) :
       Nat.mul_le_mul (by omega : 2 ≤ D) (by omega : 2 ≤ D)
     have hmax : max (D * D - 1) 1 = D * D - 1 := max_eq_left (by omega)
     have hfix :
-        transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ (D * D - 1) *ᵥ
+        transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ (D * D - 1) *ᵥ
           hU.ρ.vec = hU.ρ.vec :=
       transferMatrix_pow_mulVec_vec_of_fixed _ hU.ρ_fixed _
     rw [hpower, Matrix.vecMulVec_mulVec, Matrix.vec_one_dotProduct_vec_eq_trace,

@@ -48,7 +48,7 @@ Source: arXiv:1606.00608, Definition 4.1 and Appendix C.4,
 lines 1955--1995. -/
 def VerticalSectorHypotheses.ofDecompositions {d D : ℕ} {M : MPOTensor d D}
     (D₁ : CPSVVerticalDecomposition M)
-    (D₂ : CPSVVerticalDecomposition (blockTwo M))
+    (D₂ : CPSVVerticalDecomposition (M.blockOp 2))
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
@@ -81,8 +81,8 @@ def VerticalSectorHypotheses.ofDecompositions {d D : ℕ} {M : MPOTensor d D}
     hReconstruct₂ := D₂.reconstruction
     hTphys := hTphys
     hSphys := hSphys
-    hBNT₁ := D₁.isCPSVBNT
-    hBNT₂ := D₂.isCPSVBNT
+    hBNT₁ := D₁.isBasisOfNormalTensors
+    hBNT₂ := D₂.isBasisOfNormalTensors
     hU₁ := D₁.coisometry
     hU₂ := D₂.coisometry
     hTCPTP := hTCPTP
@@ -98,7 +98,7 @@ theorem cpsvVerticalDecomposition_of_grouped_orthogonal_sectors
     (weight : (α : Fin g) → Fin (mult α) → ℂ)
     (hWeight : ∀ α q, (0 : ℂ) < weight α q)
     (A : (α : Fin g) → MPOTensor D (dim α))
-    (hBNT : MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor M)
+    (hBNT : MPSTensor.IsBasisOfNormalTensors (verticalTensor M)
       (fun α ↦ ⟨dim α, A α⟩))
     (W : (p : (α : Fin g) × Fin (mult α)) →
       Matrix (Fin d) (Fin (dim p.1)) ℂ)
@@ -161,11 +161,8 @@ theorem cpsvVerticalDecomposition_of_grouped_orthogonal_sectors
   have hForward : ∀ ab, U * verticalTensor M ab * Uᴴ =
       verticalAssembledTensor dim mult weight A ab := by
     intro ab
-    -- The block-row lemmas index letters by `Fin s`; apply them along `Fintype.equivFin`.
-    let e : Fin (Fintype.card (Fin D × Fin D)) ≃ Fin D × Fin D := (Fintype.equivFin _).symm
-    have hSigma := Matrix.sigmaBlockRow_conjugation (fun i ↦ verticalTensor M (e i))
-      (fun q i ↦ B q (e i)) Wflat hIsoFlat hOrthFlat (fun q i ↦ hInterFlat q (e i)) (e.symm ab)
-    simp only [e.apply_symm_apply] at hSigma
+    have hSigma := Matrix.sigmaBlockRow_conjugation (verticalTensor M) B Wflat
+      hIsoFlat hOrthFlat hInterFlat ab
     dsimp only [U]
     rw [Matrix.conjTranspose_reindex,
       show Matrix.reindex rowEquiv (Equiv.refl (Fin d))
@@ -186,10 +183,8 @@ theorem cpsvVerticalDecomposition_of_grouped_orthogonal_sectors
   have hReconstruction : ∀ ab, verticalTensor M ab = Uᴴ *
       verticalAssembledTensor dim mult weight A ab * U := by
     intro ab
-    let e : Fin (Fintype.card (Fin D × Fin D)) ≃ Fin D × Fin D := (Fintype.equivFin _).symm
-    have hSigma := Matrix.sigmaBlockRow_reconstruction (fun i ↦ verticalTensor M (e i))
-      (fun q i ↦ B q (e i)) Wflat (fun i ↦ hReconstructFlat (e i)) (e.symm ab)
-    simp only [e.apply_symm_apply] at hSigma
+    have hSigma := Matrix.sigmaBlockRow_reconstruction (verticalTensor M) B Wflat
+      hReconstructFlat ab
     rw [hSigma]
     dsimp only [U]
     rw [Matrix.conjTranspose_reindex]
@@ -213,7 +208,7 @@ theorem cpsvVerticalDecomposition_of_grouped_orthogonal_sectors
     verticalCoisometry := U
     multiplicity_pos := hMult
     weight_pos := hWeight
-    isCPSVBNT := hBNT
+    isBasisOfNormalTensors := hBNT
     coisometry := hU
     forward := hForward
     reconstruction := hReconstruction
@@ -227,28 +222,32 @@ these assumptions independently.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1863--1921. -/
 theorem HasVerticalBNTGroupingInputs.exists_cpsvVerticalDecomposition
-    {M : MPOTensor d D} (h : HasVerticalBNTGroupingInputs M) :
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {M : MPTensor (α × α) (Fin D)} (h : HasVerticalBNTGroupingInputs M) :
     Nonempty (CPSVVerticalDecomposition M) := by
   classical
+  obtain ⟨⟨n, e, hGrouping⟩, hDressing⟩ := h
+  let M' : MPOTensor n D := MPOTensor.reindexPhysical e.symm M
+  have hDressing' : HasGroupedCornerGramDressing M' := hDressing.reindexPhysical e.symm
   obtain ⟨r, dim, mu, blocks, V, hDimPos, _, hNormal, hIso, _, _, hInterStar,
     _, hReconstruct, hdim, X, zeta, _, _, hXDist, _, _, hSpectralBNT, _, _, _, _,
     hCoeffPos, hGroupedIso, hGroupedOrth, hGroupedInter, _, hGroupedCorner,
     hGroupedReconstruct⟩ :=
-      h.grouping
+      hGrouping
   let C := MPSTensor.mpvPhaseClassData blocks
-  have hSame : MPTensor.SameMPV₂Pos (verticalTensor M)
+  have hSame : MPTensor.SameMPV₂Pos (verticalTensor M')
       (MPTensor.toTensorFromBlocks (α := Fin D × Fin D) (μ := mu) blocks) :=
     MPSTensor.sameMPV₂Pos_toTensorFromBlocks_of_reconstruction
-      (verticalTensor M) mu blocks V hIso hInterStar hReconstruct
-  have hBNT : MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor M)
+      (verticalTensor M') mu blocks V hIso hInterStar hReconstruct
+  have hBNT : MPSTensor.IsBasisOfNormalTensors (verticalTensor M')
       (fun j ↦ ⟨dim (C.repr j), blocks (C.repr j)⟩) :=
     hSpectralBNT.of_sameMPV₂Pos hSame.symm
   obtain ⟨_, W, _, hWIso, hWOrth, hWInter, hWReconstruct⟩ :=
     exists_normalized_grouped_sector_maps_of_dressing blocks
-      h.gramDressing mu V hDimPos
+      hDressing' mu V hDimPos
       hNormal hdim X zeta hXDist hCoeffPos hGroupedIso hGroupedOrth
       hGroupedInter hGroupedCorner hGroupedReconstruct
-  have hWReconstructFlat : ∀ ab, verticalTensor M ab =
+  have hWReconstructFlat : ∀ ab, verticalTensor M' ab =
       ∑ q : Fin (∑ j, C.copies j),
         flattenGroupedSectorMap (fun j ↦ dim (C.repr j)) C.copies W q *
           ((verticalCopyWeights C.copies
@@ -260,17 +259,21 @@ theorem HasVerticalBNTGroupingInputs.exists_cpsvVerticalDecomposition
     intro ab
     rw [hWReconstruct ab]
     let f : ((j : Fin C.g) × Fin (C.copies j)) →
-        Matrix (Fin d) (Fin d) ℂ := fun p ↦
+        Matrix (Fin n) (Fin n) ℂ := fun p ↦
       W p * ((mu (C.enum p.1 p.2) * zeta p.1 p.2) •
         blocks (C.repr p.1) ab) * (W p)ᴴ
     change (∑ j, ∑ q, f ⟨j, q⟩) =
       ∑ q, f (finSigmaFinEquiv.symm q)
     exact (Fintype.sum_finSigmaFinEquiv f).symm
-  exact cpsvVerticalDecomposition_of_grouped_orthogonal_sectors M
+  obtain ⟨D'⟩ := cpsvVerticalDecomposition_of_grouped_orthogonal_sectors M'
     (fun j ↦ dim (C.repr j)) C.copies C.copies_pos
     (fun j q ↦ mu (C.enum j q) * zeta j q) hCoeffPos
     (fun j ↦ blocks (C.repr j)) hBNT W hWIso hWOrth hWInter
     hWReconstructFlat
+  have hM : MPOTensor.reindexPhysical e M' = M := by
+    funext ⟨i, j⟩
+    simp [M', MPOTensor.reindexPhysical]
+  exact ⟨hM ▸ D'.reindexPhysical e⟩
 
 /-- A matrix product density operator in BNT-refined horizontal form
 that satisfies the renormalization fixed-point condition has a positive fusion
@@ -296,7 +299,7 @@ theorem exists_positiveFusionDecomposition_of_isRFPViaTS
     (hRFP : IsRFPViaTS M) :
     ∃ (g : ℕ) (dim : Fin g → ℕ)
       (A : (α : Fin g) → MPOTensor D (dim α)),
-      MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor M)
+      MPSTensor.IsBasisOfNormalTensors (verticalTensor M)
           (fun α ↦ ⟨dim α, A α⟩) ∧
       ∃ (chi : DiagonalChiFamily (Fin g))
         (U : ∀ α β : Fin g,
@@ -320,10 +323,10 @@ theorem exists_positiveFusionDecomposition_of_isRFPViaTS
               U α β := by
   classical
   obtain ⟨D₁⟩ := (hHorizontal.hasVerticalBNTGroupingInputs M hM).exists_cpsvVerticalDecomposition
-  obtain ⟨D₂⟩ := (hHorizontal.blockTwo.hasVerticalBNTGroupingInputs
-    (blockTwo M) hM.blockTwo).exists_cpsvVerticalDecomposition
+  obtain ⟨D₂⟩ := ((hHorizontal.blockOp 2 (by omega)).hasVerticalBNTGroupingInputs
+    (M.blockOp 2) (hM.blockOp 2 (by omega))).exists_cpsvVerticalDecomposition
   obtain ⟨Smap, T, hSCPTP, hTCPTP, hSphys, hTphys⟩ := hRFP
-  refine ⟨D₁.labelCount, D₁.bondDim, D₁.tensor, D₁.isCPSVBNT, ?_⟩
+  refine ⟨D₁.labelCount, D₁.bondDim, D₁.tensor, D₁.isBasisOfNormalTensors, ?_⟩
   exact transportedVerticalSector_exists_positiveFusionDecomposition
     (VerticalSectorHypotheses.ofDecompositions D₁ D₂ T Smap hTCPTP hSCPTP
       hTphys hSphys) (hHorizontal.hasVerticalBNTProductInputs M hM) hM

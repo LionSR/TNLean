@@ -32,8 +32,8 @@ physical indices, as in
 
 \begin{definition}[Physical blocking of an MPO tensor]
     \label{def:mpdo_physical_blocking}
-    \lean{MPOTensor.blockTensor}
-    \lean{MPOTensor.blockTensor_apply}
+    \lean{MPTensor.blockOp}
+    \lean{MPTensor.blockOp_apply}
     \leanok
     For an integer $L\geq0$, group $L$ adjacent physical sites and denote
     the resulting local tensor by $M^{[L]}$. It has a length-$L$ ket word
@@ -55,9 +55,8 @@ physical indices, as in
 
 \begin{lemma}[Pair-alphabet form of MPO blocking]
     \label{thm:mpdo_blocking_doubled_index}
-    \lean{MPOTensor.blockedPairIndexEquiv}
-    \lean{MPOTensor.blockTensor_eq_reindexPhysical_block}
-    \lean{MPOTensor.isInjective_blockTensor_iff}
+    \lean{MPTensor.blockOp_eq_reindexPhysical_block}
+    \lean{MPTensor.isInjective_blockOp_iff}
     \leanok
     \uses{def:mpdo_physical_blocking,def:blocked_tensor}
     For every integer $L\geq0$, pairing the ket and bra letters site by site
@@ -83,7 +82,7 @@ physical indices, as in
 
 \begin{lemma}[Blocking commutes with the MPO product]
     \label{thm:mpdo_blocking_product}
-    \lean{MPOTensor.blockTensor_mulTensor}
+    \lean{MPOTensor.blockOp_mulTensor}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpdo_operator_product}
     For every integer $L\geq0$ and two MPO tensors $M,N$ with the same
@@ -103,7 +102,7 @@ physical indices, as in
 
 \begin{lemma}[Blocked word evaluation of an MPO tensor]
     \label{thm:mpo_eval_word_block}
-    \lean{MPOTensor.evalWord_blockTensor_ofFn}
+    \lean{MPOTensor.evalWord_blockOp_ofFn}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpo_eval_word}
     Let $L\geq0$, and let $\sigma=(\sigma_0,\ldots,\sigma_{m-1})$ and
@@ -138,8 +137,8 @@ physical indices, as in
 
 \begin{theorem}[Closed MPO chains under physical blocking]
     \label{thm:mpdo_closed_chain_physical_blocking}
-    \lean{MPOTensor.mpo_blockTensor_eq_reindex}
-    \lean{MPOTensor.IsMPDO.blockTensor}
+    \lean{MPOTensor.mpo_blockOp}
+    \lean{MPOTensor.IsMPDO.blockOp}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpo_family,def:mpdo}
     Let $L\in\N$, and let
@@ -184,7 +183,7 @@ physical indices, as in
 
 \begin{lemma}[Closed MPO entries with residual sites]
     \label{lem:mpdo_physical_blocking_residuals}
-    \lean{MPOTensor.mpo_apply_prefix_blockTensor_suffix}
+    \lean{MPOTensor.mpo_apply_prefix_blockOp_suffix}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpo_family,def:mpo_eval_word}
     Let a chain consist of a prefix of $p$ sites, $m$ complete blocks of
@@ -227,7 +226,8 @@ physical indices, as in
 
 \begin{definition}[Two-site blocking of an MPO tensor]
     \label{def:mpdo_two_site_blocking}
-    \lean{MPOTensor.blockTwo}
+    \lean{MPTensor.blockOp_two_apply}
+    \lean{MPTensor.blockOp_two_finTwoArrowEquiv_symm}
     \leanok
     For an MPO tensor $K$, its two-site blocking $K^{[2]}$ has physical
     indices $(i_0,i_1)$ and $(j_0,j_1)$ and matrices
@@ -240,11 +240,10 @@ physical indices, as in
     \cite[Theorem~4.9, lines~851--856]{Cirac2016MPDO_arXiv}.
 \end{definition}
 
-\begin{lemma}[Concrete two-site blocking as length-two blocking]
+\begin{lemma}[Two-site blocking as length-two word evaluation]
     \label{thm:mpdo_block_two_as_positive_blocking}
-    \lean{MPOTensor.blockTwo_eq_blockTensor_reindex}
-    \lean{MPOTensor.mpo_blockTwo_eq_reindex_blockTensor}
-    \lean{MPOTensor.IsMPDO.blockTwo}
+    \lean{MPOTensor.blockOp_apply_eq_evalWord}
+    \lean{MPOTensor.blockOpTwoPairEquiv}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpdo_two_site_blocking,def:mpdo}
     Let $\varphi:\{0,\ldots,d^2-1\}\to
@@ -267,8 +266,7 @@ physical indices, as in
 
 \begin{lemma}[MPO blocking preserves CPSV doubled-index form]
     \label{thm:mpdo_literal_cpsv_positive_blocking}
-    \lean{MPOTensor.isCPSVCanonicalForm_blockTensor}
-    \lean{MPOTensor.isCPSVCanonicalForm_blockTwo}
+    \lean{MPOTensor.isCanonicalForm_blockOp}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpdo_two_site_blocking,thm:mpdo_blocking_doubled_index,thm:mpdo_block_two_as_positive_blocking,thm:cpsv_physical_reindexing,thm:cpsv_literal_canonical_form_positive_blocking}
     Let $A_M$ be the doubled-index MPS tensor associated to an MPO tensor
@@ -348,7 +346,7 @@ decompositions simultaneously.
 
 \begin{lemma}[Two-site blocking preserves BNT-refined horizontal form]
     \label{lem:mpdo_horizontal_cf_block_two}
-    \lean{MPOTensor.IsHorizontalCF.blockTwo}
+    \lean{MPOTensor.IsHorizontalCF.blockOp}
     \leanok
     \uses{def:horizontal_cf_mpdo,def:mpdo_two_site_blocking,thm:sector_bnt_cf_block_tensor}
     If an MPO tensor $K$ is in BNT-refined horizontal form, then its
@@ -376,7 +374,7 @@ decompositions simultaneously.
 
 \begin{lemma}[One-site and two-site vertical canonical forms]
     \label{thm:mpdo_vertical_cf_before_after_block_two}
-    \lean{MPOTensor.verticalCF_and_blockTwo_of_horizontalCF}
+    \lean{MPOTensor.verticalCF_and_blockOp_two_of_horizontalCF}
     \leanok
     \uses{thm:vertical_cf_of_horizontal_cf,thm:mpdo_block_two_as_positive_blocking,lem:mpdo_horizontal_cf_block_two}
     Let $K$ be an MPO tensor in BNT-refined horizontal form that

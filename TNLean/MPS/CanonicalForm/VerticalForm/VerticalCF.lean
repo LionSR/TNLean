@@ -4,8 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Matrix.MatrixReindex
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.CanonicalForm.BNT.Basic
+import TNLean.MPS.CanonicalForm.BNT.Transport
 import TNLean.MPS.CanonicalForm.Definitions
 import TNLean.MPS.Operator.PairAlphabet
 import TNLean.MPS.Operator.Product.PhysicalAdjoint
@@ -135,7 +137,7 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- A "first-site insertion" on a tensor. The resulting local tensor is the
 one obtained by contracting the physical index with `Y` at a single site. -/
@@ -222,30 +224,30 @@ theorem insertedTensor_reindexPhysical {α α' β : Type*} [Fintype α] [Fintype
 For the horizontal MPO contraction this is the first-site form of
 $PH^{(N)}$.  It is the leftmost contraction in the displayed equation of
 the proof of Proposition 4.13 of arXiv:1606.00608, lines 1873--1887. -/
-noncomputable def ketLeftAction (P : Matrix (Fin d) (Fin d) ℂ) :
-    Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
+noncomputable def ketLeftAction [DecidableEq α] (P : Matrix α α ℂ) :
+    Matrix (α × α) (α × α) ℂ :=
   fun p q => if p.2 = q.2 then P p.1 q.1 else 0
 
 /-- The pair-alphabet action obtained by multiplying the bra index by `P` on
 the right.  For the horizontal MPO contraction this is the first-site form of
 $H^{(N)}P$ in the displayed equation of the proof of Proposition 4.13 of
 arXiv:1606.00608, lines 1873--1887. -/
-noncomputable def braRightAction (P : Matrix (Fin d) (Fin d) ℂ) :
-    Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
+noncomputable def braRightAction [DecidableEq α] (P : Matrix α α ℂ) :
+    Matrix (α × α) (α × α) ℂ :=
   fun p q => if p.1 = q.1 then P q.2 p.2 else 0
 
 /-- The pair-alphabet action obtained by multiplying the ket index by `P` and
 the bra index by `P` on the right.  For the horizontal MPO contraction this is
 the first-site form of $PH^{(N)}P$ in the displayed equation of the proof of
 Proposition 4.13 of arXiv:1606.00608, lines 1873--1887. -/
-noncomputable def ketLeftBraRightAction (P : Matrix (Fin d) (Fin d) ℂ) :
-    Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
+noncomputable def ketLeftBraRightAction (P : Matrix α α ℂ) :
+    Matrix (α × α) (α × α) ℂ :=
   fun p q => P p.1 q.1 * P q.2 p.2
 
 /-- The coefficient of an operator tensor with one pair letter separated from an arbitrary
 pair-alphabet tail is a matrix entry of the periodic operator. -/
-theorem mpv_cons_pair (M : MPOTensor d D) {N : ℕ}
-    (i j : Fin d) (ρ : Fin N → Fin d × Fin d) :
+theorem mpv_cons_pair (M : MPTensor (α × α) (Fin D)) {N : ℕ}
+    (i j : α) (ρ : Fin N → α × α) :
     MPTensor.mpv M (Fin.cons (i, j) ρ) =
       MPOTensor.mpo M (N + 1) (Fin.cons i (fun n => (ρ n).1))
         (Fin.cons j (fun n => (ρ n).2)) := by
@@ -254,11 +256,12 @@ theorem mpv_cons_pair (M : MPOTensor d D) {N : ℕ}
 
 /-- Coefficient identity identifying the first-site pair-alphabet ket action
 with the matrix entries of $PH^{(N)}$. -/
-theorem ketLeftAction_mpv (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ)
-    {N : ℕ} (ρ : Fin (N + 1) → Fin d × Fin d) :
-    ∑ q : Fin d × Fin d, ketLeftAction P (ρ 0) q *
+theorem ketLeftAction_mpv [Fintype α] [DecidableEq α]
+    (M : MPTensor (α × α) (Fin D)) (P : Matrix α α ℂ)
+    {N : ℕ} (ρ : Fin (N + 1) → α × α) :
+    ∑ q : α × α, ketLeftAction P (ρ 0) q *
         MPTensor.mpv M (Fin.cons q (ρ ∘ Fin.succ)) =
-      ∑ i : Fin d, P (ρ 0).1 i *
+      ∑ i : α, P (ρ 0).1 i *
         MPOTensor.mpo M (N + 1) (Fin.cons i (fun n => (ρ (Fin.succ n)).1))
           (Fin.cons (ρ 0).2 (fun n => (ρ (Fin.succ n)).2)) := by
   rw [Fintype.sum_prod_type]
@@ -274,11 +277,12 @@ theorem ketLeftAction_mpv (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ)
 
 /-- Coefficient identity identifying the first-site pair-alphabet bra action
 with the matrix entries of $H^{(N)}P$. -/
-theorem braRightAction_mpv (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ)
-    {N : ℕ} (ρ : Fin (N + 1) → Fin d × Fin d) :
-    ∑ q : Fin d × Fin d, braRightAction P (ρ 0) q *
+theorem braRightAction_mpv [Fintype α] [DecidableEq α]
+    (M : MPTensor (α × α) (Fin D)) (P : Matrix α α ℂ)
+    {N : ℕ} (ρ : Fin (N + 1) → α × α) :
+    ∑ q : α × α, braRightAction P (ρ 0) q *
         MPTensor.mpv M (Fin.cons q (ρ ∘ Fin.succ)) =
-      ∑ j : Fin d,
+      ∑ j : α,
         MPOTensor.mpo M (N + 1)
           (Fin.cons (ρ 0).1 (fun n => (ρ (Fin.succ n)).1))
           (Fin.cons j (fun n => (ρ (Fin.succ n)).2)) * P j (ρ 0).2 := by
@@ -295,11 +299,11 @@ theorem braRightAction_mpv (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ)
 
 /-- Coefficient identity identifying the two-sided first-site pair-alphabet
 action with the matrix entries of $PH^{(N)}P$. -/
-theorem ketLeftBraRightAction_mpv (M : MPOTensor d D)
-    (P : Matrix (Fin d) (Fin d) ℂ) {N : ℕ} (ρ : Fin (N + 1) → Fin d × Fin d) :
-    ∑ q : Fin d × Fin d, ketLeftBraRightAction P (ρ 0) q *
+theorem ketLeftBraRightAction_mpv [Fintype α] (M : MPTensor (α × α) (Fin D))
+    (P : Matrix α α ℂ) {N : ℕ} (ρ : Fin (N + 1) → α × α) :
+    ∑ q : α × α, ketLeftBraRightAction P (ρ 0) q *
         MPTensor.mpv M (Fin.cons q (ρ ∘ Fin.succ)) =
-      ∑ i : Fin d, ∑ j : Fin d, P (ρ 0).1 i *
+      ∑ i : α, ∑ j : α, P (ρ 0).1 i *
         MPOTensor.mpo M (N + 1) (Fin.cons i (fun n => (ρ (Fin.succ n)).1))
           (Fin.cons j (fun n => (ρ (Fin.succ n)).2)) * P j (ρ 0).2 := by
   rw [Fintype.sum_prod_type]
@@ -312,13 +316,13 @@ theorem ketLeftBraRightAction_mpv (M : MPOTensor d D)
 
 /-- Entrywise equality $PH^{(N)} = PH^{(N)}P$ gives the first of
 the two pair-alphabet first-site equalities used in Lemma L. -/
-theorem firstSiteActionAgree_ketLeft_ketLeftBraRight
-    (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ)
-    (hInv : ∀ (N : ℕ) (ρ : Fin (N + 1) → Fin d × Fin d),
-      (∑ i : Fin d, P (ρ 0).1 i *
+theorem firstSiteActionAgree_ketLeft_ketLeftBraRight [Fintype α] [DecidableEq α]
+    (M : MPTensor (α × α) (Fin D)) (P : Matrix α α ℂ)
+    (hInv : ∀ (N : ℕ) (ρ : Fin (N + 1) → α × α),
+      (∑ i : α, P (ρ 0).1 i *
         MPOTensor.mpo M (N + 1) (Fin.cons i (fun n => (ρ (Fin.succ n)).1))
           (Fin.cons (ρ 0).2 (fun n => (ρ (Fin.succ n)).2)) =
-      ∑ i : Fin d, ∑ j : Fin d, P (ρ 0).1 i *
+      ∑ i : α, ∑ j : α, P (ρ 0).1 i *
         MPOTensor.mpo M (N + 1) (Fin.cons i (fun n => (ρ (Fin.succ n)).1))
           (Fin.cons j (fun n => (ρ (Fin.succ n)).2)) * P j (ρ 0).2)) :
     MPSTensor.FirstSiteActionAgree M
@@ -329,13 +333,13 @@ theorem firstSiteActionAgree_ketLeft_ketLeftBraRight
 
 /-- Entrywise equality $PH^{(N)} = H^{(N)}P$ gives the second of the
 two pair-alphabet first-site equalities used in Lemma L. -/
-theorem firstSiteActionAgree_ketLeft_braRight
-    (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ)
-    (hComm : ∀ (N : ℕ) (ρ : Fin (N + 1) → Fin d × Fin d),
-      (∑ i : Fin d, P (ρ 0).1 i *
+theorem firstSiteActionAgree_ketLeft_braRight [Fintype α] [DecidableEq α]
+    (M : MPTensor (α × α) (Fin D)) (P : Matrix α α ℂ)
+    (hComm : ∀ (N : ℕ) (ρ : Fin (N + 1) → α × α),
+      (∑ i : α, P (ρ 0).1 i *
         MPOTensor.mpo M (N + 1) (Fin.cons i (fun n => (ρ (Fin.succ n)).1))
           (Fin.cons (ρ 0).2 (fun n => (ρ (Fin.succ n)).2)) =
-      ∑ j : Fin d,
+      ∑ j : α,
         MPOTensor.mpo M (N + 1)
           (Fin.cons (ρ 0).1 (fun n => (ρ (Fin.succ n)).1))
           (Fin.cons j (fun n => (ρ (Fin.succ n)).2)) * P j (ρ 0).2)) :
@@ -346,24 +350,24 @@ theorem firstSiteActionAgree_ketLeft_braRight
   exact hComm N ρ
 
 /-- The diagonal restriction of a pair-alphabet block: `diagBlock B i = B (i, i)`. -/
-def diagBlock {β : Type*} (B : MPTensor (Fin d × Fin d) β) : MPTensor (Fin d) β :=
+def diagBlock {β : Type*} (B : MPTensor (α × α) β) : MPTensor α β :=
   fun i => B (i, i)
 
 /-- Evaluating a block-diagonal assembly of pair-alphabet blocks on a diagonal-paired
 configuration equals evaluating the assembly of the diagonally-restricted blocks on the
 original configuration. -/
 theorem mpv_toTensorFromBlocks_diag {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor (Fin d × Fin d) (Fin (dim k)))
-    {N : ℕ} (σ : Fin N → Fin d) :
-    mpv (toTensorFromBlocks (α := Fin d × Fin d) (μ := μ) A) (fun k => (σ k, σ k))
-      = mpv (toTensorFromBlocks (α := Fin d) (μ := μ) (fun k => diagBlock (A k))) σ :=
+    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor (α × α) (Fin (dim k)))
+    {N : ℕ} (σ : Fin N → α) :
+    mpv (toTensorFromBlocks (α := α × α) (μ := μ) A) (fun k => (σ k, σ k))
+      = mpv (toTensorFromBlocks (α := α) (μ := μ) (fun k => diagBlock (A k))) σ :=
   (mpv_reindexPhysical (fun i => (i, i)) (toTensorFromBlocks (μ := μ) A) σ).symm
 
 end MPSTensor
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-! ### The vertically viewed tensor -/
 
@@ -375,12 +379,40 @@ physical space with matrix elements $(\widetilde M_{ab})_{ij} = M^{ij}_{ab}$.
 Concatenating this tensor vertically generates the matrix product vectors of
 the vertical direction, and the vertical canonical form of
 arXiv:1606.00608, Proposition 4.13, is a statement about this tensor. -/
-def verticalTensor (M : MPOTensor d D) : MPOTensor D d :=
+def verticalTensor (M : MPTensor (α × α) (Fin D)) : MPTensor (Fin D × Fin D) α :=
   fun ab i j => M (i, j) ab.1 ab.2
 
-@[simp] lemma verticalTensor_apply (M : MPOTensor d D) (ab : Fin D × Fin D)
-    (i j : Fin d) : verticalTensor M ab i j = M (i, j) ab.1 ab.2 :=
+@[simp] lemma verticalTensor_apply (M : MPTensor (α × α) (Fin D)) (ab : Fin D × Fin D)
+    (i j : α) : verticalTensor M ab i j = M (i, j) ab.1 ab.2 :=
   rfl
+
+/-- Relabelling both physical indices of an MPO tensor reindexes both matrix indices
+of every vertical letter. -/
+@[simp] theorem verticalTensor_reindexPhysical {α' : Type*} (e : α' ≃ α)
+    (M : MPTensor (α × α) (Fin D)) (ab : Fin D × Fin D) :
+    verticalTensor (reindexPhysical e M) ab = (verticalTensor M ab).submatrix e e :=
+  rfl
+
+/-- Relabelling both physical indices of an MPO tensor preserves the full matrix-product-vector
+family of its vertically viewed tensor. -/
+theorem sameMPV₂_verticalTensor_reindexPhysical {α' : Type*}
+    [Fintype α] [DecidableEq α] [Fintype α'] [DecidableEq α']
+    (e : α' ≃ α) (M : MPTensor (α × α) (Fin D)) :
+    MPTensor.SameMPV₂ (verticalTensor M) (verticalTensor (reindexPhysical e M)) := by
+  have heval : ∀ w : List (Fin D × Fin D),
+      Kraus.evalWord (verticalTensor (reindexPhysical e M)) w =
+        (Kraus.evalWord (verticalTensor M) w).submatrix e e := by
+    intro w
+    induction w with
+    | nil =>
+        simp [Kraus.evalWord, Matrix.submatrix_one_equiv]
+    | cons v vs ih =>
+        rw [Kraus.evalWord_cons, Kraus.evalWord_cons, ih, verticalTensor_reindexPhysical]
+        exact Matrix.submatrix_mul_equiv (verticalTensor M v)
+          (Kraus.evalWord (verticalTensor M) vs) e e e
+  intro N σ
+  rw [MPTensor.mpv_eq, MPTensor.coeff_eq, MPTensor.mpv_eq, MPTensor.coeff_eq, heval]
+  exact (Matrix.trace_reindex e.symm (Kraus.evalWord (verticalTensor M) (List.ofFn σ))).symm
 
 /-- The vertical view of the MPO adjoint exchanges the oriented horizontal
 bond indices and conjugate-transposes the resulting vertical letter:
@@ -388,7 +420,7 @@ $\widetilde{M^\dagger}_{a,b}=(\widetilde M_{b,a})^\dagger$.
 
 This is the indexed adjoint convention in the first displayed diagram of the
 proof of Proposition 4.13 of arXiv:1606.00608, lines 1909--1913. -/
-@[simp] theorem verticalTensor_adjointTensor (M : MPOTensor d D)
+@[simp] theorem verticalTensor_adjointTensor (M : MPTensor (α × α) (Fin D))
     (ab : Fin D × Fin D) :
     verticalTensor (adjointTensor M) ab =
       (verticalTensor M ab.swap)ᴴ := by
@@ -401,10 +433,10 @@ $\langle\sigma|\rho^{(N)}(M)|\sigma\rangle$ of the generated operator
 (`mpv_diagonalTensor_eq_mpo_diag`), the positivity input to the vertical
 canonical form.  The tensor generating the vertical direction itself is
 `verticalTensor`. -/
-def diagonalTensor (M : MPOTensor d D) : MPSTensor d D :=
+def diagonalTensor (M : MPTensor (α × α) (Fin D)) : MPTensor α (Fin D) :=
   fun i => M (i, i)
 
-@[simp] lemma diagonalTensor_apply (M : MPOTensor d D) (i : Fin d) :
+@[simp] lemma diagonalTensor_apply (M : MPTensor (α × α) (Fin D)) (i : α) :
     diagonalTensor M i = M (i, i) :=
   rfl
 
@@ -413,30 +445,30 @@ a configuration `σ` equals the MPV of `M` on the pair alphabet at the diagonal-
 configuration `k ↦ (σ k, σ k)`. This lets the horizontal canonical form of
 `M` (which constrains all pair-alphabet configurations) be specialized to the
 diagonal configurations seen by `diagonalTensor M`, the first step of Proposition 4.13. -/
-theorem mpv_diagonalTensor (M : MPOTensor d D) {N : ℕ} (σ : Fin N → Fin d) :
+theorem mpv_diagonalTensor (M : MPTensor (α × α) (Fin D)) {N : ℕ} (σ : Fin N → α) :
     MPTensor.mpv (diagonalTensor M) σ = MPTensor.mpv M (fun k => (σ k, σ k)) :=
   MPTensor.mpv_reindexPhysical (fun i => (i, i)) M σ
 
 /-- Under a horizontal canonical-form decomposition of `M`, the diagonal
 tensor of `M` generates the same MPV family as the block-diagonal assembly, on the
-physical index `Fin d`, of the diagonally-restricted blocks.  This is a preliminary
+physical index `α`, of the diagonally-restricted blocks.  This is a preliminary
 coefficient identity for arXiv:1606.00608, Proposition 4.13, not the vertical
 canonical decomposition: diagonal restriction need not preserve normality, and
 the horizontal weights need not be positive. -/
-theorem mpv_diagonalTensor_eq_blocks (M : MPOTensor d D)
+theorem mpv_diagonalTensor_eq_blocks (M : MPTensor (α × α) (Fin D))
     {r : ℕ} {dim : Fin r → ℕ} (μ : Fin r → ℂ)
-    (A : (k : Fin r) → MPTensor (Fin d × Fin d) (Fin (dim k)))
+    (A : (k : Fin r) → MPTensor (α × α) (Fin (dim k)))
     (hM : MPTensor.SameMPV₂Pos M
-      (MPTensor.toTensorFromBlocks (α := Fin d × Fin d) (μ := μ) A))
-    {N : ℕ} (hN : 0 < N) (σ : Fin N → Fin d) :
+      (MPTensor.toTensorFromBlocks (α := α × α) (μ := μ) A))
+    {N : ℕ} (hN : 0 < N) (σ : Fin N → α) :
     MPTensor.mpv (diagonalTensor M) σ
-      = MPTensor.mpv (MPTensor.toTensorFromBlocks (α := Fin d) (μ := μ)
+      = MPTensor.mpv (MPTensor.toTensorFromBlocks (α := α) (μ := μ)
           (fun k => MPSTensor.diagBlock (A k))) σ := by
   rw [mpv_diagonalTensor, hM N hN, MPSTensor.mpv_toTensorFromBlocks_diag]
 
 /-- Word evaluation of the diagonal MPS tensor equals the MPO word evaluation with equal
 ket and bra words. -/
-theorem evalWord_diagonalTensor (M : MPOTensor d D) (w : List (Fin d)) :
+theorem evalWord_diagonalTensor (M : MPTensor (α × α) (Fin D)) (w : List α) :
     Kraus.evalWord (diagonalTensor M) w = evalWord M w w := by
   induction w with
   | nil => rfl
@@ -447,15 +479,16 @@ theorem evalWord_diagonalTensor (M : MPOTensor d D) (w : List (Fin d)) :
 vector of the diagonal tensor at a configuration `σ` equals the diagonal entry
 ⟨σ|ρ^{(N)}(M)|σ⟩ of the generated operator. When `M` generates an MPDO this entry is a
 nonnegative real, which is the source of the positivity of the vertical weights. -/
-theorem mpv_diagonalTensor_eq_mpo_diag (M : MPOTensor d D) {N : ℕ} (σ : Fin N → Fin d) :
+theorem mpv_diagonalTensor_eq_mpo_diag (M : MPTensor (α × α) (Fin D)) {N : ℕ} (σ : Fin N → α) :
     MPTensor.mpv (diagonalTensor M) σ = mpo M N σ σ := by
   simp only [MPTensor.mpv, MPTensor.coeff, mpo_apply, mpoMatrixEntry, evalWord_diagonalTensor]
 
 /-- For a tensor generating a positive semidefinite operator, the diagonal-tensor matrix
 product vector is a nonnegative real. This is the positivity that the vertical
 canonical-form weights inherit from the MPDO. -/
-theorem mpv_diagonalTensor_nonneg (M : MPOTensor d D) {N : ℕ}
-    (hM : (mpo M N).PosSemidef) (σ : Fin N → Fin d) :
+theorem mpv_diagonalTensor_nonneg
+    (M : MPTensor (α × α) (Fin D)) {N : ℕ}
+    (hM : (mpo M N).PosSemidef) (σ : Fin N → α) :
     0 ≤ MPTensor.mpv (diagonalTensor M) σ := by
   rw [mpv_diagonalTensor_eq_mpo_diag]
   exact hM.diag_nonneg
@@ -470,9 +503,10 @@ arXiv:1606.00608, lines 1873--1887.  The subsequent use of Lemma L transfers
 this operator equality back to the tensor blocks. Positivity supplies the
 Hermiticity of the density operator; the algebraic corner argument then uses
 only that Hermiticity, one-sided invariance, and Hermiticity of `P`. -/
-theorem mpo_opposite_corner_eq_zero (M : MPOTensor d D) (hM : IsMPDO M) (N : ℕ)
+theorem mpo_opposite_corner_eq_zero [Fintype α] [DecidableEq α]
+    (M : MPTensor (α × α) (Fin D)) (hM : IsMPDO M) (N : ℕ)
     (hN : 0 < N)
-    (P : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ) (hP : P.IsHermitian)
+    (P : Matrix (Fin N → α) (Fin N → α) ℂ) (hP : P.IsHermitian)
     (hInv : P * mpo M N = P * mpo M N * P) :
     (1 - P) * mpo M N * P = 0 :=
   Matrix.IsHermitian.opposite_corner_eq_zero (hM N hN).isHermitian hP hInv
@@ -482,8 +516,9 @@ positive semidefinite.  Applied to the sector projectors $P_{\alpha,k}$ of the
 vertical decomposition, this is the operator inequality
 $P_{\alpha,k}H^{(N)}P_{\alpha,k} \ge 0$ in the proof of Proposition 4.13 of
 arXiv:1606.00608, lines 1899--1903. -/
-theorem mpo_compress_posSemidef (M : MPOTensor d D) (hM : IsMPDO M) (N : ℕ)
-    (hN : 0 < N) (P : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ)
+theorem mpo_compress_posSemidef [Fintype α]
+    (M : MPTensor (α × α) (Fin D)) (hM : IsMPDO M) (N : ℕ)
+    (hN : 0 < N) (P : Matrix (Fin N → α) (Fin N → α) ℂ)
     (hP : P.IsHermitian) :
     (P * mpo M N * P).PosSemidef := by
   have h := Matrix.PosSemidef.mul_mul_conjTranspose_same (hM N hN) P
@@ -496,8 +531,9 @@ Proposition 4.13 of arXiv:1606.00608, lines 1899--1903, deduces
 $\mu_{\alpha,k}d_\alpha > 0$; the identification of the trace with
 $\mu_{\alpha,k}d_\alpha$ uses the vertical decomposition and is a separate
 step. -/
-theorem mpo_compress_trace_pos (M : MPOTensor d D) (hM : IsMPDO M) (N : ℕ)
-    (hN : 0 < N) (P : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ)
+theorem mpo_compress_trace_pos [Fintype α]
+    (M : MPTensor (α × α) (Fin D)) (hM : IsMPDO M) (N : ℕ)
+    (hN : 0 < N) (P : Matrix (Fin N → α) (Fin N → α) ℂ)
     (hP : P.IsHermitian)
     (hne : P * mpo M N * P ≠ 0) :
     0 < Matrix.trace (P * mpo M N * P) :=
@@ -578,20 +614,48 @@ $U^\dagger U = 1$, which incorrectly excluded the zero sectors allowed at
 arXiv:1606.00608, lines 216--219. The correction and a two-dimensional example
 are recorded in
 `docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`. -/
-def IsVerticalCF (M : MPOTensor d D) : Prop :=
+def IsVerticalCF [Fintype α] [DecidableEq α] (M : MPTensor (α × α) (Fin D)) : Prop :=
   ∃ (g : ℕ) (dim : Fin g → ℕ) (mult : Fin g → ℕ)
-    (ω : (α : Fin g) → Fin (mult α) → ℂ)
-    (A : (α : Fin g) → MPOTensor D (dim α))
-    (U : Matrix (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ),
-    (∀ α, 0 < mult α) ∧
-      (∀ α k, (0 : ℂ) < ω α k) ∧
+    (ω : (k : Fin g) → Fin (mult k) → ℂ)
+    (A : (k : Fin g) → MPOTensor D (dim k))
+    (U : Matrix (Fin (∑ q : Fin (∑ k : Fin g, mult k), verticalCopyDim dim mult q)) α ℂ),
+    (∀ k, 0 < mult k) ∧
+      (∀ k j, (0 : ℂ) < ω k j) ∧
       U * Uᴴ = 1 ∧
-      MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor M) (fun α ↦ ⟨dim α, A α⟩) ∧
+      MPSTensor.IsBasisOfNormalTensors (verticalTensor M) (fun k ↦ ⟨dim k, A k⟩) ∧
       (∀ v : Fin D × Fin D,
         U * verticalTensor M v * Uᴴ = verticalAssembledTensor dim mult ω A v) ∧
       ∀ v : Fin D × Fin D,
         verticalTensor M v = Uᴴ * verticalAssembledTensor dim mult ω A v * U
+
+/-- Bijective relabelling of the physical alphabet transports vertical canonical form,
+reindexing the coisometry columns and keeping the vertical basis of normal tensors unchanged.
+
+Source: arXiv:1606.00608, Proposition 4.13, lines 1863--1870. -/
+theorem IsVerticalCF.reindexPhysical {α' : Type*} [Fintype α] [DecidableEq α]
+    [Fintype α'] [DecidableEq α'] {M : MPTensor (α × α) (Fin D)}
+    (hM : IsVerticalCF M) (e : α' ≃ α) :
+    IsVerticalCF (reindexPhysical e M) := by
+  obtain ⟨g, dim, mult, ω, A, U, hMult, hω, hU, hBNT, hFwd, hRec⟩ := hM
+  refine ⟨g, dim, mult, ω, A, U.submatrix (Equiv.refl _) e, hMult, hω, ?_,
+    hBNT.of_sameMPV₂Pos (sameMPV₂_verticalTensor_reindexPhysical e M).toSameMPV₂Pos, ?_, ?_⟩
+  · rw [Matrix.conjTranspose_submatrix,
+      Matrix.submatrix_mul_equiv U Uᴴ (Equiv.refl _) e (Equiv.refl _), hU]
+    rfl
+  · intro v
+    rw [Matrix.conjTranspose_submatrix, verticalTensor_reindexPhysical,
+      Matrix.submatrix_mul_equiv U (verticalTensor M v) (Equiv.refl _) e e,
+      Matrix.submatrix_mul_equiv (U * verticalTensor M v) Uᴴ (Equiv.refl _) e (Equiv.refl _),
+      hFwd v]
+    rfl
+  · intro v
+    rw [Matrix.conjTranspose_submatrix, verticalTensor_reindexPhysical,
+      show verticalAssembledTensor dim mult ω A v =
+        (verticalAssembledTensor dim mult ω A v).submatrix (Equiv.refl _) (Equiv.refl _) from rfl,
+      Matrix.submatrix_mul_equiv Uᴴ (verticalAssembledTensor dim mult ω A v) e (Equiv.refl _)
+        (Equiv.refl _),
+      Matrix.submatrix_mul_equiv (Uᴴ * verticalAssembledTensor dim mult ω A v) U e
+        (Equiv.refl _) e, ← hRec v]
 
 /-- The matrix product vector of the vertical-assembled tensor, as a sum over the
 flattened `(block, multiplicity)` index `(α, j)`:
@@ -636,6 +700,6 @@ theorem sameMPV₂Pos_toTensorFromBlocks_verticalAssembledTensor_of_equiv
 
 -- The BNT-refined implication `verticalCF_of_horizontalCF` is proved in
 -- `VerticalCanonicalForm.lean`; the literal CPSV implication is proved by
--- `verticalCF_of_cpsvCanonicalForm` in `CPSVVerticalCanonicalForm.lean`.
+-- `verticalCF_of_canonicalForm` in `CPSVVerticalCanonicalForm.lean`.
 
 end MPOTensor

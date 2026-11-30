@@ -436,7 +436,7 @@ def transportedVerticalSectorT
       (Fin d) ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     VerticalSectorAlgebra dim₁ →ₗ[ℂ] VerticalSectorAlgebra dim₂ :=
@@ -464,7 +464,7 @@ def transportedVerticalSectorS
       (Fin d) ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ) :
     VerticalSectorAlgebra dim₂ →ₗ[ℂ] VerticalSectorAlgebra dim₁ :=
@@ -544,7 +544,7 @@ structure VerticalSectorFixedGeneratorHypotheses {g₁ g₂ d D : ℕ} where
   Source: arXiv:1606.00608, Appendix C.4, lines 1955--1971. -/
   U₂ : Matrix
     (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-    (Fin (d * d)) ℂ
+    (Fin 2 → Fin d) ℂ
   /-- The physical refinement map.
 
   Source: arXiv:1606.00608, Appendix C.4, lines 1972--1979. -/
@@ -568,12 +568,12 @@ structure VerticalSectorFixedGeneratorHypotheses {g₁ g₂ d D : ℕ} where
   /-- The two-site vertical form is obtained by the retained coordinate map.
 
   Source: arXiv:1606.00608, Appendix C.4, lines 1955--1971. -/
-  hForward₂ : ∀ ab, U₂ * verticalTensor (blockTwo M) ab * U₂ᴴ =
+  hForward₂ : ∀ ab, U₂ * verticalTensor (M.blockOp 2) ab * U₂ᴴ =
     verticalAssembledTensor dim₂ mult₂ weight₂ A₂ ab
   /-- The retained two-site vertical form reconstructs the blocked tensor.
 
   Source: arXiv:1606.00608, Appendix C.4, lines 1955--1971. -/
-  hReconstruct₂ : ∀ ab, verticalTensor (blockTwo M) ab =
+  hReconstruct₂ : ∀ ab, verticalTensor (M.blockOp 2) ab =
     U₂ᴴ * verticalAssembledTensor dim₂ mult₂ weight₂ A₂ ab * U₂
   /-- Refinement sends every one-site physical bond closure to its two-site
   counterpart.
@@ -644,7 +644,7 @@ theorem transportedVerticalSectorT_trace_smul
       (Fin d) ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     (X₁ : VerticalSectorAlgebra dim₁) (X₂ : VerticalSectorAlgebra dim₂)
@@ -681,7 +681,7 @@ theorem transportedVerticalSectorS_trace_smul
       (Fin d) ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
     (X₁ : VerticalSectorAlgebra dim₁) (X₂ : VerticalSectorAlgebra dim₂)
@@ -721,12 +721,12 @@ theorem transportedVerticalSectorT_contractBondMatrix_trace_smul
       (Fin d) ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     (hReconstruct₁ : ∀ ab, verticalTensor M ab =
       U₁ᴴ * verticalAssembledTensor dim₁ mult₁ weight₁ A₁ ab * U₁)
-    (hForward₂ : ∀ ab, U₂ * verticalTensor (blockTwo M) ab * U₂ᴴ =
+    (hForward₂ : ∀ ab, U₂ * verticalTensor (M.blockOp 2) ab * U₂ᴴ =
       verticalAssembledTensor dim₂ mult₂ weight₂ A₂ ab)
     (X : Matrix (Fin D) (Fin D) ℂ)
     (hT : T (physClose1 M X) = physClose2 M X) :
@@ -765,12 +765,12 @@ theorem transportedVerticalSectorS_contractBondMatrix_trace_smul
       (Fin d) ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
     (hForward₁ : ∀ ab, U₁ * verticalTensor M ab * U₁ᴴ =
       verticalAssembledTensor dim₁ mult₁ weight₁ A₁ ab)
-    (hReconstruct₂ : ∀ ab, verticalTensor (blockTwo M) ab =
+    (hReconstruct₂ : ∀ ab, verticalTensor (M.blockOp 2) ab =
       U₂ᴴ * verticalAssembledTensor dim₂ mult₂ weight₂ A₂ ab * U₂)
     (X : Matrix (Fin D) (Fin D) ℂ)
     (hS : S (physClose2 M X) = physClose1 M X) :

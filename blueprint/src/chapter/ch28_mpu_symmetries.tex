@@ -69,7 +69,7 @@
 
 \begin{lemma}[Local sufficiency for conjugation symmetry in standard form]
     \label{lem:mpu_standard_form_conjugation_sufficiency}
-    \lean{MPOTensor.TwoSiteStandardFormData.blockTwo_mpo_conjugation_invariant_of_local}
+    \lean{MPOTensor.TwoSiteStandardFormData.blockOp_two_mpo_conjugation_invariant_of_local}
     \leanok
     \uses{lem:mpu_local_conjugation_contract}
     Let $u,v$ be the gates of a standard form of the two-site block
@@ -174,8 +174,8 @@
 
 \begin{lemma}[Forward conjugation equations from even chains]
     \label{lem:mpu_source_local_conjugation_forward_even}
-    \lean{MPOTensor.mpo_even_eq_of_blockTwo_mpo_eq, MPOTensor.blockTwo_mapStar,
-        MPOTensor.mpo_even_eq_map_star_of_blockTwo,
+    \lean{MPOTensor.mpo_even_eq_of_blockOp_two_mpo_eq, MPOTensor.blockOp_two_mapStar,
+        MPOTensor.mpo_even_eq_map_star_of_blockOp_two,
         MPOTensor.SourceFactors.sourceU_mapStar_isUnitaryBetween,
         MPOTensor.SourceFactors.exists_local_conjugation_gauges_of_gate_gauges,
         MPOTensor.IsMPUCanonicalFormII.exists_local_conjugation_gauges_of_even,
@@ -957,7 +957,7 @@
 
 \begin{lemma}[Source cuts of a supplied square standard form]
     \label{lem:mpu_supplied_standard_form_source_cuts}
-    \lean{MPOTensor.TwoSiteStandardFormData.cutX₁, MPOTensor.TwoSiteStandardFormData.cutY₁, MPOTensor.TwoSiteStandardFormData.cutX₂, MPOTensor.TwoSiteStandardFormData.cutY₂, MPOTensor.TwoSiteStandardFormData.sourceCutM₁_eq_cutX₁_mul_cutY₁, MPOTensor.TwoSiteStandardFormData.sourceCutM₂_eq_cutX₂_mul_cutY₂, MPOTensor.TwoSiteStandardFormData.cutY₂_cutY₁_eq_staircaseMiddle_mul_kronecker, MPOTensor.TwoSiteStandardFormData.cutX₁_cutX₂_eq_staircaseMiddle, MPOTensor.IsMPUCanonicalFormII.twoSite_cutX₁_weighted_isometry, MPOTensor.IsMPUCanonicalFormII.twoSite_cutX₂_isIsometry, MPOTensor.IsMPUCanonicalFormII.twoSite_sourceRanks, MPOTensor.IsMPUCanonicalFormII.twoSiteSourceFactors, MPOTensor.IsMPUCanonicalFormII.sourceRanks_eq_phys_of_standardForm_even_mpo_eq_adjoint, MPOTensor.IsMPUCanonicalFormII.blockTwo, MPOTensor.IsMPUCanonicalFormII.isMPUSimple_blockTwo, MPOTensor.IsMPUCanonicalFormII.twoSiteSourceFactors_sourceU, MPOTensor.IsMPUCanonicalFormII.twoSiteSourceFactors_sourceV, MPOTensor.blockTensor_one_eq_reindexPhysical}
+    \lean{MPOTensor.TwoSiteStandardFormData.cutX₁, MPOTensor.TwoSiteStandardFormData.cutY₁, MPOTensor.TwoSiteStandardFormData.cutX₂, MPOTensor.TwoSiteStandardFormData.cutY₂, MPOTensor.TwoSiteStandardFormData.sourceCutM₁_eq_cutX₁_mul_cutY₁, MPOTensor.TwoSiteStandardFormData.sourceCutM₂_eq_cutX₂_mul_cutY₂, MPOTensor.TwoSiteStandardFormData.cutY₂_cutY₁_eq_staircaseMiddle_mul_kronecker, MPOTensor.TwoSiteStandardFormData.cutX₁_cutX₂_eq_staircaseMiddle, MPOTensor.IsMPUCanonicalFormII.twoSite_cutX₁_weighted_isometry, MPOTensor.IsMPUCanonicalFormII.twoSite_cutX₂_isIsometry, MPOTensor.IsMPUCanonicalFormII.twoSite_sourceRanks, MPOTensor.IsMPUCanonicalFormII.twoSiteSourceFactors, MPOTensor.IsMPUCanonicalFormII.sourceRanks_eq_phys_of_standardForm_even_mpo_eq_adjoint, MPOTensor.IsMPUCanonicalFormII.isMPUSimple_blockOp_two, MPOTensor.IsMPUCanonicalFormII.twoSiteSourceFactors_sourceU, MPOTensor.IsMPUCanonicalFormII.twoSiteSourceFactors_sourceV, MPOTensor.blockOp_one_eq_reindexPhysical}
     \leanok
     Let $W$ have a supplied two-site standard form with unitary gates
     $u:\mathbb C^d\otimes\mathbb C^d\to\mathbb C^\ell\otimes\mathbb C^r$ and
@@ -1191,10 +1191,10 @@
 \begin{lemma}[Local certificate for time reversal without canonical form]
     \label{lem:mpu_local_time_reversal_certificate}
     \lean{MPOTensor.twoSiteCircuit_conjTranspose,
-        MPOTensor.mpo_blockTwo_submatrix_shifted,
+        MPOTensor.mpo_blockOp_two_submatrix_shifted,
         MPOTensor.adjoint_gate_gauges_of_local_sign,
-        MPOTensor.TwoSiteStandardFormData.mpo_blockTwo_eq_conjTranspose_of_local_sign,
-        MPOTensor.mpo_even_eq_conjTranspose_of_blockTwo,
+        MPOTensor.TwoSiteStandardFormData.mpo_blockOp_two_eq_conjTranspose_of_local_sign,
+        MPOTensor.mpo_even_eq_conjTranspose_of_blockOp_two,
         MPOTensor.doubledU_eq_reindex_staircase,
         MPOTensor.doubledV_eq_reindex_staircase,
         MPOTensor.mpo_standardFormTensorOfGates_even_eq_adjoint_of_timeReversal_certificate}
@@ -1644,8 +1644,8 @@
     \label{lem:mpu_local_transposition_certificate}
     \lean{MPOTensor.twoSiteCircuit_transpose,
         MPOTensor.transpose_gate_gauges_of_local_phase,
-        MPOTensor.TwoSiteStandardFormData.mpo_blockTwo_eq_transpose_of_local_phase,
-        MPOTensor.mpo_even_eq_transpose_of_blockTwo,
+        MPOTensor.TwoSiteStandardFormData.mpo_blockOp_two_eq_transpose_of_local_phase,
+        MPOTensor.mpo_even_eq_transpose_of_blockOp_two,
         MPOTensor.mpo_standardFormTensorOfGates_even_eq_transpose_of_transposition_certificate}
     \leanok
     \discussion{5714}
@@ -1863,7 +1863,7 @@
 
 \begin{lemma}[Preservation of symmetry invariance under blocking]
     \label{thm:mpu_symmetry_blocking_invariant}
-    \lean{MPOTensor.IsInvariantUnderSymmetry.blockTensor}
+    \lean{MPOTensor.IsInvariantUnderSymmetry.blockOp}
     \leanok
     \uses{def:mpu_blocked_finite_chain_symmetry,thm:mpdo_closed_chain_physical_blocking}
     If $\mathcal U$ is invariant under $\mathcal S$, then its $k$-site blocking
@@ -2002,8 +2002,8 @@
 
 \begin{lemma}[Standard-form path criterion, reverse direction]
     \label{lem:mpu_symmetry_path_criterion_reverse}
-    \lean{MPOTensor.strictlyEquivalentUnderSymmetry_blockTensor_of_gate_path,
-        MPOTensor.strictlyEquivalentUnderSymmetry_blockTwo_of_gate_path,
+    \lean{MPOTensor.strictlyEquivalentUnderSymmetry_blockOp_of_gate_path,
+        MPOTensor.strictlyEquivalentUnderSymmetry_blockOp_two_of_gate_path,
         MPOTensor.strictlyEquivalentUnderSymmetry_reindexPhysical_of_gate_path,
         MPOTensor.TwoSiteStandardFormData.joinedIn_sameMPOSet_padBond}
     \leanok
@@ -2192,9 +2192,7 @@
     \lean{MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_det_mul_eq,
         MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_of_det_mul_eq,
         Matrix.det_gauge_mul_swap,
-        MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_gate_path,
-        MPOTensor.reindexPhysical_twoSiteBlockEquiv_symm_blockTwo,
-        MPOTensor.IsMPUCanonicalFormII.isMPUCanonicalForm_reindexPhysical_blockTwo}
+        MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_gate_path}
     \leanok
     \discussion{5713}
     \uses{prop1conj,corconj,lem:mpu_symmetry_path_criterion_reverse,lem:mpu_orthogonal_gate_interpolation}
@@ -2232,7 +2230,7 @@
 \begin{corollary}[Equivalence of conjugation-symmetric MPUs after blocking]
     \label{cor:all-equivalent-under-conjugation}
     \lean{MPOTensor.equivalentUnderSymmetry_conjugation_of_odd,
-        MPOTensor.equivalentUnderSymmetry_conjugation_of_blockTensor_blockTwo,
+        MPOTensor.equivalentUnderSymmetry_conjugation_of_blockOp_two_blockOp_two,
         MPOTensor.conjugationSymmetryFamily,
         MPOTensor.TwoSiteStandardFormData.doubled,
         MPOTensor.det_doubledU_submatrix,
@@ -2431,7 +2429,7 @@
     \label{cor:equiv-under-conjugation}
     \lean{MPOTensor.equivalentUnderSymmetry_conjugation_iff_same_case,
         MPOTensor.same_case_of_equivalentUnderSymmetry_conjugation,
-        MPOTensor.isConjugationCaseI_iff_of_blockTensor,
+        MPOTensor.isConjugationCaseI_iff_of_blockOp,
         MPOTensor.isConjugationCase_const_of_path,
         MPOTensor.not_isConjugationCaseI_and_isConjugationCaseII}
     \leanok
@@ -2663,11 +2661,11 @@
 
 \begin{lemma}[Well-definedness of the time-reversal sign]
     \label{prop:sigma-well-defined}
-    \lean{MPOTensor.IsMPUSimple.intrinsicTimeReversalSign_blockTwo_eq_standardForm_sign,
-        MPOTensor.IsMPUSimple.intrinsicTimeReversalSign_blockTwo_eq_one_or_neg_one,
-        MPOTensor.intrinsicTimeReversalSign_blockTwo_eq_one_or_neg_one_of_representative,
-        MPOTensor.intrinsicTimeReversalSign_blockTwo_eq_on_path,
-        MPOTensor.continuous_blockTwo, MPOTensor.mpo_blockTwo_eq_of_mpo_eq}
+    \lean{MPOTensor.IsMPUSimple.intrinsicTimeReversalSign_blockOp_two_eq_standardForm_sign,
+        MPOTensor.IsMPUSimple.intrinsicTimeReversalSign_blockOp_two_eq_one_or_neg_one,
+        MPOTensor.intrinsicTimeReversalSign_blockOp_two_eq_one_or_neg_one_of_representative,
+        MPOTensor.intrinsicTimeReversalSign_blockOp_two_eq_on_path,
+        MPTensor.continuous_blockOp, MPOTensor.mpo_blockOp_eq_of_mpo_eq}
     \leanok
     \discussion{5714}
     \uses{eq:sigma-from-trace,lem:mpu_sigma_gauge_invariant}
@@ -2839,13 +2837,12 @@
         MPOTensor.timeReversalSymmetryFamily_block_selfAdjoint,
         MPOTensor.IsMPU.intrinsicTimeReversalSign_eq_one_or_neg_one,
         MPOTensor.intrinsicTimeReversalSign_eq_of_joinedIn,
-        MPOTensor.IsMPU.intrinsicTimeReversalSign_blockTensor_four_mul,
+        MPOTensor.IsMPU.intrinsicTimeReversalSign_blockOp_four_mul,
         MPOTensor.timeReversalPeriodicTrace_tensorProduct,
         MPOTensor.intrinsicTimeReversalSign_tensorProduct,
         MPOTensor.intrinsicTimeReversalSign_eq_one_of_mpo_two_eq_one,
-        MPOTensor.intrinsicTimeReversalSign_blockTensor_tensorPhysicalId,
-        MPOTensor.IsMPU.blockTwo, MPOTensor.mpo_blockTensor_selfAdjoint,
-        MPOTensor.mpo_blockTwo_selfAdjoint}
+        MPOTensor.intrinsicTimeReversalSign_blockOp_tensorPhysicalId,
+        MPOTensor.mpo_blockOp_selfAdjoint}
     \leanok
     \discussion{5714}
     \uses{prop:sigma1-and-sigma2-equal,def:strictly-equivalent-symmetry,def:equivalent-symmetry}
@@ -2961,7 +2958,7 @@
 \begin{lemma}[The double layer of a simple MPU squares to its fixed pair]
     \label{lem:mpu_double_layer_square_fixed_pair}
     \lean{MPOTensor.IsMPUCanonicalFormII.normalizedDiagonal_sq_eq_fixedPairProjector,
-        MPOTensor.normalizedDiagonal_doubleLayerTensor_blockTwo}
+        MPOTensor.normalizedDiagonal_doubleLayerTensor_blockOp_two}
     \leanok
     \uses{def:mpu_simple}
     Let $\mathcal U$ be a simple tensor in canonical form II with right fixed

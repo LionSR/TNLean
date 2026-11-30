@@ -29,24 +29,12 @@ bond. Source: PGVWC07, Theorem 9 proof, equation unique-OBC, lines 1213–1220. 
 theorem obc_rectangularEval_append (b : ℕ → ℕ)
     (A : ∀ k, Fin d → Matrix (Fin (b k)) (Fin (b (k + 1))) ℂ)
     {m n : ℕ} (u : Fin m → Fin d) (v : Fin n → Fin d) :
-    Kraus.rectangularEval b (fun k : Fin (m + n) ↦ A k.val) (Fin.append u v) =
-      Kraus.rectangularEval b (fun k : Fin m ↦ A k.val) u *
-        Kraus.rectangularEval (fun k ↦ b (m + k))
-          (fun k : Fin n ↦ A (m + k.val)) v := by
-  induction n with
-  | zero =>
-    rw [Fin.append_right_nil u v rfl]
-    simp only [Kraus.rectangularEval, Matrix.mul_one]
-    rfl
-  | succ n ih =>
-    have hleft := obc_rectangularEval_snoc b A
-      (Fin.append u (Fin.init v)) (v (Fin.last n))
-    have hright := obc_rectangularEval_snoc (fun k ↦ b (m + k))
-      (fun k ↦ A (m + k)) (Fin.init v) (v (Fin.last n))
-    rw [← Fin.append_snoc, Fin.snoc_init_self] at hleft
-    rw [Fin.snoc_init_self] at hright
-    rw [hright, ← Matrix.mul_assoc, ← ih]
-    exact hleft
+    Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b k))
+        (fun k : Fin (m + n) ↦ A k.val) (Fin.append u v) =
+      Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b k)) (fun k : Fin m ↦ A k.val) u *
+        Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b (m + k)))
+          (fun k : Fin n ↦ A (m + k.val)) v :=
+  Kraus.Chain.eval_append (fun k ↦ Fin (b k)) (fun k : Fin (m + n) ↦ A k.val) u v
 
 /-- The full physical vector associated with a rectangular chain and
 an arbitrary endpoint boundary matrix. Source: PGVWC07, equation unique-OBC
@@ -56,7 +44,8 @@ noncomputable def obcBoundaryState (b : ℕ → ℕ)
     (Z : Matrix (Fin (b N)) (Fin (b 0)) ℂ) :
     EuclideanSpace ℂ (Fin N → Fin d) :=
   (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm
-    (fun w ↦ Matrix.trace (Z * Kraus.rectangularEval b (fun k : Fin N ↦ A k.val) w))
+    (fun w ↦ Matrix.trace (Z *
+      Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b k)) (fun k : Fin N ↦ A k.val) w))
 
 /-- Fixing the outside configurations gives the explicit pair boundary
 \(X=P_{\mathrm{suffix}}ZP_{\mathrm{prefix}}\) on the virtual spaces.
@@ -71,16 +60,16 @@ theorem obcBoundaryState_pair_section (b : ℕ → ℕ)
         obcPairSection h u v (obcBoundaryState b A N Z) σ =
           Matrix.trace (X * A p (σ 0) * A (p + 1) (σ 1)) := by
   subst N
-  let P := Kraus.rectangularEval b (fun k : Fin p ↦ A k.val) u
-  let Q := Kraus.rectangularEval (fun k ↦ b (p + 2 + k))
+  let P := Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b k)) (fun k : Fin p ↦ A k.val) u
+  let Q := Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b (p + 2 + k)))
     (fun k : Fin q ↦ A (p + 2 + k.val)) v
   refine ⟨Q * Z * P, fun σ ↦ ?_⟩
-  change Matrix.trace (Z * Kraus.rectangularEval b
+  change Matrix.trace (Z * Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b k))
     (fun k : Fin (p + 2 + q) ↦ A k.val) (Fin.append (Fin.append u σ) v)) = _
   rw [obc_rectangularEval_append, obc_rectangularEval_append]
-  have hpair : Kraus.rectangularEval (fun k ↦ b (p + k))
+  have hpair : Kraus.Chain.eval (fun _ ↦ Fin d) (fun k ↦ Fin (b (p + k)))
       (fun k : Fin 2 ↦ A (p + k.val)) σ = A p (σ 0) * A (p + 1) (σ 1) := by
-    simp [Kraus.rectangularEval]
+    simp [Kraus.Chain.eval]
   rw [hpair]
   change Matrix.trace (Z * ((P * (A p (σ 0) * A (p + 1) (σ 1))) * Q)) = _
   rw [← Matrix.mul_assoc, Matrix.trace_mul_cycle]

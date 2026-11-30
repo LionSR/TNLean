@@ -262,7 +262,7 @@ private lemma reducedBlockState_apply_of_trace_one {d D : ℕ}
     (htrace : (mpo M N).trace = 1) (u v : Fin m → Fin d) :
     M.reducedBlockState N m hm u v =
       Matrix.trace
-        (M.evalWord (List.ofFn u) (List.ofFn v) * M.physTraceTransfer ^ (N - m)) := by
+        (evalWord M (List.ofFn u) (List.ofFn v) * physTraceTransfer M ^ (N - m)) := by
   rw [MPOTensor.reducedBlockState_eq_sum]
   simp only [normalizedMPO, htrace, inv_one, one_smul, mpo_apply, mpoMatrixEntry]
   have hwords (a : Fin m → Fin d) (w : Fin (N - m) → Fin d) :
@@ -273,14 +273,14 @@ private lemma reducedBlockState_apply_of_trace_one {d D : ℕ}
     exact (List.ofFn_congr (Nat.add_sub_of_le hm) (Fin.append a w)).symm
   simp_rw [hwords]
   have heval (w : Fin (N - m) → Fin d) :
-      M.evalWord (List.ofFn u ++ List.ofFn w) (List.ofFn v ++ List.ofFn w) =
-        M.evalWord (List.ofFn u) (List.ofFn v) *
-          M.evalWord (List.ofFn w) (List.ofFn w) := by
-    exact M.evalWord_append _ _ _ _ (by simp)
+      evalWord M (List.ofFn u ++ List.ofFn w) (List.ofFn v ++ List.ofFn w) =
+        evalWord M (List.ofFn u) (List.ofFn v) *
+          evalWord M (List.ofFn w) (List.ofFn w) := by
+    exact evalWord_append M _ _ _ _ (by simp)
   simp_rw [heval]
   rw [← Matrix.trace_sum]
   congr 1
-  rw [← Finset.mul_sum, M.sum_evalWord_diag_eq_physTraceTransfer_pow]
+  rw [← Finset.mul_sum, sum_evalWord_diag_eq_physTraceTransfer_pow M]
 
 private lemma reducedBlockState_pred_eq_diagonal
     {N m : ℕ} (hN : 2 ≤ N) (hm : m = N - 1) (hle : m ≤ N) :
@@ -505,7 +505,7 @@ standing hypotheses. Documented in
 Source: arXiv:1606.00608, Appendix C.2, Case I at lines 1374--1381 and Lemma
 `SALZCL` at lines 1473--1499. -/
 theorem tensor_has_sal_sourceZCL_and_non_rankOne_activeTraceMatrix :
-    Kraus.IsInjective tensor ∧ tensor.IsSAL ∧ tensor.IsSourceZCL ∧
+    Kraus.IsInjective tensor ∧ tensor.IsSAL ∧ IsSourceZCL tensor ∧
       (∀ k h, inverseMapFactorization.neighboringOperator k h =
         factorization.neighboringOperator k h) ∧
       (∀ k h, (inverseMapFactorization.neighboringOperator k h).PosSemidef) ∧

@@ -66,7 +66,7 @@ open Matrix
 
 namespace MPOTensor
 
-variable {d D D₁ D₂ D₃ : ℕ}
+variable {α : Type*} [Fintype α] {D D₁ D₂ D₃ : ℕ}
 
 /-! ### The product tensor -/
 
@@ -81,19 +81,20 @@ families (`mpo_mulTensor`).
 Source: arXiv:1606.00608, lines 986--993 of
 `Papers/1606.00608/MPDO-22-12-17-2.tex` (the tensor generating
 $O_L(M_\alpha)O_L(M_\beta)$). -/
-noncomputable def mulTensor (M : MPOTensor d D₁) (N : MPOTensor d D₂) :
-    MPOTensor d (D₁ * D₂) :=
-  fun (i, k) => (∑ j : Fin d, (M (i, j)) ⊗ₖ (N (j, k))).submatrix
+noncomputable def mulTensor (M : MPTensor (α × α) (Fin D₁)) (N : MPTensor (α × α) (Fin D₂)) :
+    MPTensor (α × α) (Fin (D₁ * D₂)) :=
+  fun (i, k) => (∑ j : α, (M (i, j)) ⊗ₖ (N (j, k))).submatrix
     finProdFinEquiv.symm finProdFinEquiv.symm
 
-@[simp] lemma mulTensor_apply (M : MPOTensor d D₁) (N : MPOTensor d D₂)
-    (i k : Fin d) :
-    mulTensor M N (i, k) = (∑ j : Fin d, (M (i, j)) ⊗ₖ (N (j, k))).submatrix
+@[simp] lemma mulTensor_apply (M : MPTensor (α × α) (Fin D₁)) (N : MPTensor (α × α) (Fin D₂))
+    (i k : α) :
+    mulTensor M N (i, k) = (∑ j : α, (M (i, j)) ⊗ₖ (N (j, k))).submatrix
       finProdFinEquiv.symm finProdFinEquiv.symm := rfl
 
 /-- The bond-space product of rescaled tensors is the rescaled product:
 `(a M)(b N) = (a b) (M N)`. -/
-theorem mulTensor_smul_smul (a b : ℂ) (M : MPOTensor d D₁) (N : MPOTensor d D₂) :
+theorem mulTensor_smul_smul (a b : ℂ)
+    (M : MPTensor (α × α) (Fin D₁)) (N : MPTensor (α × α) (Fin D₂)) :
     mulTensor (a • M) (b • N) = (a * b) • mulTensor M N := by
   funext ⟨i, k⟩
   ext r c
@@ -130,8 +131,8 @@ corresponding left-associated product letter.
 
 Source: arXiv:1511.08090, Section ``Associativity and the pentagon equation'',
 lines 237--251 of the source. -/
-theorem mulTensor_assoc (M : MPOTensor d D₁) (N : MPOTensor d D₂)
-    (P : MPOTensor d D₃) (i l : Fin d) :
+theorem mulTensor_assoc (M : MPTensor (α × α) (Fin D₁)) (N : MPTensor (α × α) (Fin D₂))
+    (P : MPTensor (α × α) (Fin D₃)) (i l : α) :
     mulTensor (mulTensor M N) P (i, l) =
       (mulTensor M (mulTensor N P) (i, l)).submatrix
         (mulTensorAssocEquiv D₁ D₂ D₃) (mulTensorAssocEquiv D₁ D₂ D₃) := by
@@ -157,8 +158,8 @@ parenthesizations of a triple product.
 
 Source: arXiv:1511.08090, Section ``Associativity and the pentagon equation'',
 lines 237--251 of the source. -/
-theorem mulTensor_mul_assocMatrix (M : MPOTensor d D₁) (N : MPOTensor d D₂)
-    (P : MPOTensor d D₃) (i l : Fin d) :
+theorem mulTensor_mul_assocMatrix (M : MPTensor (α × α) (Fin D₁)) (N : MPTensor (α × α) (Fin D₂))
+    (P : MPTensor (α × α) (Fin D₃)) (i l : α) :
     mulTensor (mulTensor M N) P (i, l) * mulTensorAssocMatrix D₁ D₂ D₃ =
       mulTensorAssocMatrix D₁ D₂ D₃ *
         mulTensor M (mulTensor N P) (i, l) := by
@@ -172,18 +173,18 @@ configurations of Kronecker products of word evaluations.
 
 Source: arXiv:1606.00608, lines 986--993 of
 `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
-theorem evalWord_mulTensor (M : MPOTensor d D₁) (N : MPOTensor d D₂)
-    {L : ℕ} (σ τ : Fin L → Fin d) :
+theorem evalWord_mulTensor (M : MPTensor (α × α) (Fin D₁)) (N : MPTensor (α × α) (Fin D₂))
+    {L : ℕ} (σ τ : Fin L → α) :
     evalWord (mulTensor M N) (List.ofFn σ) (List.ofFn τ) =
-      (∑ ρ : Fin L → Fin d,
+      (∑ ρ : Fin L → α,
         (evalWord M (List.ofFn σ) (List.ofFn ρ)) ⊗ₖ
           (evalWord N (List.ofFn ρ) (List.ofFn τ))).submatrix
         finProdFinEquiv.symm finProdFinEquiv.symm := by
+  classical
   induction L with
   | zero =>
     simp only [List.ofFn_zero, evalWord_nil, Fintype.sum_unique]
-    rw [Matrix.kroneckerMap_one_one (· * ·) (fun _ => zero_mul _)
-      (fun _ => mul_zero _) (one_mul 1), Matrix.submatrix_one_equiv]
+    rw [Matrix.one_kronecker_one, Matrix.submatrix_one_equiv]
   | succ n ih =>
     simp only [List.ofFn_succ, evalWord_cons]
     rw [mulTensor_apply]
@@ -193,12 +194,12 @@ theorem evalWord_mulTensor (M : MPOTensor d D₁) (N : MPOTensor d D₂)
     congr 1
     rw [Finset.sum_mul]
     simp_rw [Finset.mul_sum, ← Matrix.mul_kronecker_mul]
-    have reindex : ∀ (F : (Fin (n + 1) → Fin d) →
+    have reindex : ∀ (F : (Fin (n + 1) → α) →
         Matrix (Fin D₁ × Fin D₂) (Fin D₁ × Fin D₂) ℂ),
-        ∑ ρ, F ρ = ∑ j : Fin d, ∑ ρ' : Fin n → Fin d, F (Fin.cons j ρ') :=
+        ∑ ρ, F ρ = ∑ j : α, ∑ ρ' : Fin n → α, F (Fin.cons j ρ') :=
       fun F => by
         rw [← Fintype.sum_prod_type']
-        exact ((Fin.consEquiv (fun _ : Fin (n + 1) => Fin d)).sum_comp F).symm
+        exact ((Fin.consEquiv (fun _ : Fin (n + 1) => α)).sum_comp F).symm
     symm
     rw [reindex]
     refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun ρ' _ => ?_
@@ -210,7 +211,7 @@ $O_L(M \cdot N) = O_L(M)\,O_L(N)$.
 
 Source: arXiv:1606.00608, lines 962--993 of
 `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
-theorem mpo_mulTensor (M : MPOTensor d D₁) (N : MPOTensor d D₂) (L : ℕ) :
+theorem mpo_mulTensor (M : MPTensor (α × α) (Fin D₁)) (N : MPTensor (α × α) (Fin D₂)) (L : ℕ) :
     mpo (mulTensor M N) L = mpo M L * mpo N L := by
   ext σ τ
   rw [Matrix.mul_apply]
@@ -284,7 +285,7 @@ end MPOTensor
 namespace MPSTensor
 
 /-- The trace of a word of a rescaled tensor. -/
-theorem trace_evalWord_smul {d D : ℕ} (c : ℂ) (A : MPSTensor d D) (w : List (Fin d)) :
+theorem trace_evalWord_smul {α : Type*} {D : ℕ} (c : ℂ) (A : MPTensor α (Fin D)) (w : List α) :
     Matrix.trace (Kraus.evalWord (c • A) w) = c ^ w.length * Matrix.trace (Kraus.evalWord A w) := by
   rw [show c • A = fun i => c • A i from rfl, Kraus.evalWord_smul, Matrix.trace_smul, smul_eq_mul]
 
@@ -323,20 +324,20 @@ nonuniform trace-form operators. The closing matrix is the Kronecker product
 of their supplied closing matrices. All chain and bond dimensions may be zero.
 This is the site-dependent form of CPSV16, arXiv:1606.00608, Section 4.5,
 lines 986–993, supporting the stacked tensors in ALVV Proposition 5.7. -/
-theorem trace_prod_mulTensor {L q D₁ D₂ : ℕ}
-    (A : Fin L → MPOTensor q D₁) (B : Fin L → MPOTensor q D₂)
+theorem trace_prod_mulTensor {α : Type*} [Fintype α] {L D₁ D₂ : ℕ}
+    (A : Fin L → MPTensor (α × α) (Fin D₁)) (B : Fin L → MPTensor (α × α) (Fin D₂))
     (C₁ : Matrix (Fin D₁) (Fin D₁) ℂ) (C₂ : Matrix (Fin D₂) (Fin D₂) ℂ)
-    (σ τ : Fin L → Fin q) :
+    (σ τ : Fin L → α) :
     let e : Fin (D₁ * D₂) ≃ Fin D₁ × Fin D₂ := finProdFinEquiv.symm
     Matrix.trace ((C₁ ⊗ₖ C₂).submatrix e e *
       (List.ofFn (fun v ↦ mulTensor (A v) (B v) (σ v, τ v))).prod) =
-      ∑ ρ : Fin L → Fin q,
+      ∑ ρ : Fin L → α,
         Matrix.trace (C₁ * (List.ofFn (fun v ↦ A v (σ v, ρ v))).prod) *
           Matrix.trace (C₂ * (List.ofFn (fun v ↦ B v (ρ v, τ v))).prod) := by
   intro e
   simp only [mulTensor_apply]
   have hcoord := (map_list_prod (Matrix.reindexRingEquiv ℂ e.symm)
-    (List.ofFn (fun v ↦ ∑ j : Fin q, A v (σ v, j) ⊗ₖ B v (j, τ v)))).symm
+    (List.ofFn (fun v ↦ ∑ j : α, A v (σ v, j) ⊗ₖ B v (j, τ v)))).symm
   simp only [List.map_ofFn, Function.comp_def, Matrix.coe_reindexRingEquiv,
     Matrix.reindex_apply, Equiv.symm_symm] at hcoord
   rw [hcoord, Matrix.submatrix_mul_equiv _ _ e e e, Matrix.trace_submatrix_equiv]
@@ -352,11 +353,11 @@ theorem trace_prod_mulTensor {L q D₁ D₂ : ℕ}
 /-- With identity closing matrices, the site-dependent product tensor has the
 ordinary trace coefficients of the product operator. No translation-invariance
 assumption is imposed. CPSV16, arXiv:1606.00608, Section 4.5, lines 986–993. -/
-theorem trace_prod_mulTensor_one {L q D₁ D₂ : ℕ}
-    (A : Fin L → MPOTensor q D₁) (B : Fin L → MPOTensor q D₂)
-    (σ τ : Fin L → Fin q) :
+theorem trace_prod_mulTensor_one {α : Type*} [Fintype α] {L D₁ D₂ : ℕ}
+    (A : Fin L → MPTensor (α × α) (Fin D₁)) (B : Fin L → MPTensor (α × α) (Fin D₂))
+    (σ τ : Fin L → α) :
     Matrix.trace ((List.ofFn (fun v ↦ mulTensor (A v) (B v) (σ v, τ v))).prod) =
-      ∑ ρ : Fin L → Fin q,
+      ∑ ρ : Fin L → α,
         Matrix.trace ((List.ofFn (fun v ↦ A v (σ v, ρ v))).prod) *
           Matrix.trace ((List.ofFn (fun v ↦ B v (ρ v, τ v))).prod) := by
   simpa only [Matrix.one_kronecker_one, Matrix.submatrix_one_equiv, Matrix.one_mul] using

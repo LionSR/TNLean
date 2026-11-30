@@ -68,7 +68,7 @@ Theorem 4.14 (lines 995--1010); it is not a tensor stated in that source.
 * `flagMPO_isLeftCanonical`, `flagMPO_isNormalTensor` — each flag sector
   is left-canonical and a normal tensor in the sense of arXiv:1606.00608,
   lines 231--235;
-* `flagMPO_isCPSVBasisOfNormalTensors` — the flag sectors form a basis of
+* `flagMPO_isBasisOfNormalTensors` — the flag sectors form a basis of
   normal tensors of the vertically viewed tensor;
 * `T_isVerticalCF` — the twisted dimer is in vertical canonical form.
 
@@ -454,8 +454,8 @@ vertically viewed tensor** (arXiv:1606.00608, Proposition 4.13, lines
 945--959).
 
 Project example; not from CPSV16. -/
-theorem flagMPO_isCPSVBasisOfNormalTensors :
-    MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor T)
+theorem flagMPO_isBasisOfNormalTensors :
+    MPSTensor.IsBasisOfNormalTensors (verticalTensor T)
       (fun f : Fin 2 => ⟨sectorDim f, flagMPO f⟩) where
   blocks_normal := flagMPO_isNormalTensor
   spans_mpv N hN := ⟨fun _ => ((mu : ℝ) : ℂ) ^ N, mpv_verticalTensor_T hN⟩
@@ -473,7 +473,7 @@ example motivated by the length-dependence question after Theorem 4.14 (lines
 theorem T_isVerticalCF : IsVerticalCF T :=
   ⟨2, sectorDim, sectorMult, sectorWeight, flagMPO, verticalCoisometry,
     fun _ => Nat.one_pos, fun _ _ => Complex.zero_lt_real.mpr (by norm_num [mu]),
-    verticalCoisometry_mul_conjTranspose, flagMPO_isCPSVBasisOfNormalTensors,
+    verticalCoisometry_mul_conjTranspose, flagMPO_isBasisOfNormalTensors,
     verticalCoisometry_conj_verticalTensor, verticalTensor_T_eq_conjTranspose_mul⟩
 
 end MPOTensor.TwistedDimer

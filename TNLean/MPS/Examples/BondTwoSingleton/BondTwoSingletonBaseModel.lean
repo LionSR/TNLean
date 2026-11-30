@@ -209,13 +209,13 @@ theorem baseMPO_eq_symbolBlocks :
 
 /-- The ambient MPO, a tensor on the pair alphabet, is in literal CPSV canonical form via the
 four displayed bond-one symbol blocks. -/
-theorem baseMPO_isCPSVCanonicalForm :
-    MPTensor.IsCPSVCanonicalForm baseMPO := by
+theorem baseMPO_isCanonicalForm :
+    MPTensor.IsCanonicalForm baseMPO := by
   rw [baseMPO_eq_symbolBlocks]
-  exact MPTensor.IsCPSVCanonicalForm.reindexPhysical (MPTensor.CPSVCanonicalFormData.ofBlocks
+  exact MPTensor.IsCanonicalForm.reindexPhysical (MPTensor.CanonicalFormData.ofBlocks
     (fun _ : Fin 4 ↦ by simp)
     (fun _ : Fin 4 ↦ (1 : ℂ)) (fun _ ↦ one_ne_zero) baseSymbolBlocks
-    (fun a ↦ baseSymbolTensor_isNormalTensor a)).isCPSVCanonicalForm _
+    (fun a ↦ baseSymbolTensor_isNormalTensor a)).isCanonicalForm _
 
 /-! ### Raw retained cyclic-edge projections -/
 
@@ -497,8 +497,8 @@ private lemma normalizedSingletonTensor_mpv_zeroLoop
 
 /-- The unique normalized block is a CPSV basis of normal tensors for the raw
 vertical singleton. -/
-theorem normalizedSingleton_isCPSVBasis :
-    MPSTensor.IsCPSVBasisOfNormalTensors singletonTensor
+theorem normalizedSingleton_isBasisOfNormalTensors :
+    MPSTensor.IsBasisOfNormalTensors singletonTensor
       (fun _ : Fin 1 ↦ ⟨2, normalizedSingletonTensor⟩) := by
   refine {
     blocks_normal := fun _ ↦ normalizedSingletonTensor_isNormalTensor
@@ -740,12 +740,12 @@ private theorem normalizedSingletonWeight_pos
     Complex.zero_lt_real.mpr singletonScale_pos
   simpa [normalizedSingletonWeight] using inv_pos.mpr hs
 
-private theorem baseMPO_isCPSVBasis :
-    MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor baseMPO)
+private theorem baseMPO_isBasisOfNormalTensors :
+    MPSTensor.IsBasisOfNormalTensors (verticalTensor baseMPO)
       (fun alpha : Fin 1 ↦
         ⟨singletonBondDim alpha, normalizedSingletonFamily alpha⟩) := by
   rw [verticalTensor_baseMPO]
-  exact normalizedSingleton_isCPSVBasis
+  exact normalizedSingleton_isBasisOfNormalTensors
 
 private theorem baseMPO_vertical_forward (v : Fin 4 × Fin 4) :
     singletonVerticalCoisometry * verticalTensor baseMPO v *
@@ -785,7 +785,7 @@ noncomputable def baseMPOBNTAlgebraTensorClause :
   multiplicity_pos := singletonMultiplicity_pos
   weight_pos := normalizedSingletonWeight_pos
   coisometry := singletonVerticalCoisometry_coisometry
-  isCPSVBNT := baseMPO_isCPSVBasis
+  isBasisOfNormalTensors := baseMPO_isBasisOfNormalTensors
   forward := baseMPO_vertical_forward
   reconstruction := baseMPO_vertical_reconstruction
   coeffs := normalizedSingletonCoeffs

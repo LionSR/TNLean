@@ -47,7 +47,6 @@ section
 
 open SpinChain
 open scoped ComplexOrder MatrixOrder
-open Kraus (blockPhysDim)
 open ManyBody (placeAlong chainWindow)
 
 open ManyBody.Interaction (chainTranslates hamiltonian_chainTranslates_eq_sum_range)
@@ -148,21 +147,19 @@ theorem hamiltonian_chainTranslates_blocking_reindex {K : ℕ}
 
 end WordBlocking
 
-variable {d L : ℕ} [NeZero d] [NeZero L]
+variable {α : Type*} [Fintype α] [DecidableEq α] {L : ℕ} [NeZero L]
 
-
-omit [NeZero d] in
 /-- For a positive interaction, summing only windows aligned with the block
 partition is bounded by the open sum over all windows, with coefficient one.
-This holds at every volume and needs no positive physical-dimension hypothesis.
+This holds at every volume and needs no nonemptiness hypothesis on the alphabet.
 Source: a positive-term counting consequence of Nachtergaele,
 arXiv:cond-mat/9410110, equation (3.12). -/
 theorem sum_aligned_placeAlong_chainWindow_le_hamiltonian_chainTranslates {K : ℕ}
-    (h : Matrix (Cfg d (K * L)) (Cfg d (K * L)) ℂ)
+    (h : Matrix (Fin (K * L) → α) (Fin (K * L) → α) ℂ)
     (hh : h.PosSemidef) (N : ℕ) :
     (∑ i ∈ Finset.range (N + 1 - K),
       if hi : i * L + K * L ≤ N * L then
-        placeAlong (X := fun _ ↦ Fin d) (chainWindow (i * L) hi) h else 0) ≤
+        placeAlong (X := fun _ ↦ α) (chainWindow (i * L) hi) h else 0) ≤
       (chainTranslates _ (N * L) h).hamiltonian := by
   have hsub : (Finset.range (N + 1 - K)).image (fun i => i * L) ⊆
       Finset.range (N * L + 1 - K * L) := by
@@ -176,10 +173,10 @@ theorem sum_aligned_placeAlong_chainWindow_le_hamiltonian_chainTranslates {K : �
     exact Finset.mem_range.mpr (by omega)
   have hsum : (∑ j ∈ (Finset.range (N + 1 - K)).image (fun i => i * L),
       if hj : j + K * L ≤ N * L then
-        placeAlong (X := fun _ ↦ Fin d) (chainWindow j hj) h else 0) =
+        placeAlong (X := fun _ ↦ α) (chainWindow j hj) h else 0) =
       ∑ i ∈ Finset.range (N + 1 - K),
         if hi : i * L + K * L ≤ N * L then
-          placeAlong (X := fun _ ↦ Fin d) (chainWindow (i * L) hi) h else 0 :=
+          placeAlong (X := fun _ ↦ α) (chainWindow (i * L) hi) h else 0 :=
     Finset.sum_image (fun i _ j _ hij => mul_left_injective₀ (NeZero.ne L) hij)
   rw [← hsum, hamiltonian_chainTranslates_eq_sum_range]
   refine Finset.sum_le_sum_of_subset_of_nonneg hsub ?_
@@ -196,34 +193,33 @@ end
 section
 
 open SpinChain MPSTensor
-open Kraus (blockPhysDim)
 namespace SpinChain
-variable {d L : ℕ} [NeZero d] [NeZero L]
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {L : ℕ} [NeZero L]
 /-- An arbitrary positive-length original interval observable is the
 blocked image of a positive-length interval observable. Its blocked support
 may be larger than necessary. Source: Nachtergaele,
 arXiv:cond-mat/9410110, lines 825--836 and Section 3. -/
 theorem exists_blocked_quasiLocalIntervalObservable
-    (a : ℤ) {k : ℕ} (X : Matrix (Cfg d k) (Cfg d k) ℂ) (hk : 0 < k) :
+    (a : ℤ) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ) (hk : 0 < k) :
     ∃ (b : ℤ) (N : ℕ), 0 < N ∧
-      ∃ Y : Matrix (Cfg (blockPhysDim d L) N) (Cfg (blockPhysDim d L) N) ℂ,
-        quasiLocalBlocking d L (quasiLocalIntervalObservable (blockPhysDim d L) b N Y) =
-          quasiLocalIntervalObservable d a k X := by
+      ∃ Y : Matrix (Fin N → Fin L → α) (Fin N → Fin L → α) ℂ,
+        quasiLocalBlocking α L (quasiLocalIntervalObservable (Fin L → α) b N Y) =
+          quasiLocalIntervalObservable α a k X := by
   let c := (a % (L : ℤ)).toNat
   have hc : (c : ℤ) = a % (L : ℤ) :=
     Int.toNat_of_nonneg (Int.emod_nonneg a (by exact_mod_cast NeZero.ne L))
   have hcL : c + k ≤ (c + k) * L := Nat.le_mul_of_pos_right (c + k) (NeZero.pos L)
   refine ⟨a / (L : ℤ), c + k, by omega,
-    (Matrix.reindexLinearEquiv ℂ ℂ (Kraus.blockedConfigEquiv d (c + k) L)
-      (Kraus.blockedConfigEquiv d (c + k) L)).symm
-      (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow c hcL) X), ?_⟩
+    (Matrix.reindexLinearEquiv ℂ ℂ (Kraus.blockConfigEquiv α (c + k) L)
+      (Kraus.blockConfigEquiv α (c + k) L)).symm
+      (ManyBody.placeAlong (X := fun _ ↦ α) (ManyBody.chainWindow c hcL) X), ?_⟩
   rw [quasiLocalBlocking_quasiLocalIntervalObservable]
-  change quasiLocalIntervalObservable d ((a / (L : ℤ)) * L) ((c + k) * L)
-    ((Matrix.reindexLinearEquiv ℂ ℂ (Kraus.blockedConfigEquiv d (c + k) L)
-      (Kraus.blockedConfigEquiv d (c + k) L))
-      ((Matrix.reindexLinearEquiv ℂ ℂ (Kraus.blockedConfigEquiv d (c + k) L)
-        (Kraus.blockedConfigEquiv d (c + k) L)).symm
-          (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow c hcL) X))) = _
+  change quasiLocalIntervalObservable α ((a / (L : ℤ)) * L) ((c + k) * L)
+    ((Matrix.reindexLinearEquiv ℂ ℂ (Kraus.blockConfigEquiv α (c + k) L)
+      (Kraus.blockConfigEquiv α (c + k) L))
+      ((Matrix.reindexLinearEquiv ℂ ℂ (Kraus.blockConfigEquiv α (c + k) L)
+        (Kraus.blockConfigEquiv α (c + k) L)).symm
+          (ManyBody.placeAlong (X := fun _ ↦ α) (ManyBody.chainWindow c hcL) X))) = _
   rw [LinearEquiv.apply_symm_apply, quasiLocalIntervalObservable_placeAlong_chainWindow _ _ _ X hcL]
   simp only [hc, Int.ediv_mul_add_emod]
 

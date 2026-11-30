@@ -57,17 +57,17 @@ it sends observables supported in every finite region \(\Lambda\) to observables
 \(\Lambda + \mathcal N\).
 
 Source: arXiv:1703.09188, Appendix, line 2298. -/
-def PropagatesWithin {d : ℕ} [NeZero d]
-    (ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d) (𝓝 : Finset ℤ) : Prop :=
-  ∀ (Λ : Finset ℤ) (x : QuasiLocalAlgebra d), QuasiLocalSupportedIn x Λ →
+def PropagatesWithin {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) (𝓝 : Finset ℤ) : Prop :=
+  ∀ (Λ : Finset ℤ) (x : QuasiLocalAlgebra α), QuasiLocalSupportedIn x Λ →
     QuasiLocalSupportedIn (ω x) (regionSumset Λ 𝓝)
 
 /-- A quasi-local star-automorphism has finite forward propagation when it propagates within some
 finite neighborhood.
 
 Source: arXiv:1703.09188, Appendix, line 2298. -/
-def HasFinitePropagation {d : ℕ} [NeZero d]
-    (ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d) : Prop :=
+def HasFinitePropagation {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) : Prop :=
   ∃ 𝓝 : Finset ℤ, PropagatesWithin ω 𝓝
 
 /-- Every finite set of integers is contained in a symmetric interval
@@ -81,8 +81,8 @@ lemma exists_subset_symmetric_Icc (𝓝 : Finset ℤ) :
   rw [Finset.mem_Icc, ← abs_le, Int.abs_eq_natAbs]
   exact_mod_cast Finset.le_sup hn
 
-variable {d : ℕ} [NeZero d]
-  {ω η : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d} {𝓝 𝓜 : Finset ℤ}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {ω η : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α} {𝓝 𝓜 : Finset ℤ}
 
 namespace PropagatesWithin
 
@@ -155,8 +155,8 @@ finite-region observable algebra.
 Source: arXiv:1703.09188, Appendix, line 2298. -/
 lemma propagatesWithin_iff_quasiLocalObservable :
     PropagatesWithin ω 𝓝 ↔
-      ∀ (Λ : Finset ℤ) (A : LocalAlgebra d Λ),
-        QuasiLocalSupportedIn (ω (quasiLocalObservable d Λ A)) (regionSumset Λ 𝓝) := by
+      ∀ (Λ : Finset ℤ) (A : LocalAlgebra α Λ),
+        QuasiLocalSupportedIn (ω (quasiLocalObservable α Λ A)) (regionSumset Λ 𝓝) := by
   constructor
   · intro h Λ A
     exact h Λ _ (QuasiLocalSupportedIn.quasiLocalObservable A)
@@ -171,8 +171,8 @@ Source: arXiv:1703.09188, Appendix, line 2298. -/
 lemma propagatesWithin_iff_range_subset :
     PropagatesWithin ω 𝓝 ↔
       ∀ Λ : Finset ℤ,
-        Set.range (ω ∘ quasiLocalObservable d Λ) ⊆
-          Set.range (quasiLocalObservable d (regionSumset Λ 𝓝)) := by
+        Set.range (ω ∘ quasiLocalObservable α Λ) ⊆
+          Set.range (quasiLocalObservable α (regionSumset Λ 𝓝)) := by
   rw [propagatesWithin_iff_quasiLocalObservable]
   apply forall_congr'
   intro Λ
@@ -185,10 +185,10 @@ observable, of a representative on \(\Lambda + \mathcal N\) for its image.
 Source: arXiv:1703.09188, Appendix, line 2298. -/
 lemma propagatesWithin_iff_exists_local :
     PropagatesWithin ω 𝓝 ↔
-      ∀ (Λ : Finset ℤ) (A : LocalAlgebra d Λ),
-        ∃ B : LocalAlgebra d (regionSumset Λ 𝓝),
-          ω (quasiLocalObservable d Λ A) =
-            quasiLocalObservable d (regionSumset Λ 𝓝) B := by
+      ∀ (Λ : Finset ℤ) (A : LocalAlgebra α Λ),
+        ∃ B : LocalAlgebra α (regionSumset Λ 𝓝),
+          ω (quasiLocalObservable α Λ A) =
+            quasiLocalObservable α (regionSumset Λ 𝓝) B := by
   rw [propagatesWithin_iff_quasiLocalObservable]
   constructor
   · intro h Λ A

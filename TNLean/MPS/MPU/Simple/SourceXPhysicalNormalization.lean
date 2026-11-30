@@ -50,7 +50,7 @@ theorem IsMPUCanonicalFormII.sourceX₁_physical_contraction
     rw [S.sourceCutM₁_eq, Matrix.conjTranspose_mul]
     rw [Matrix.mul_assoc, ← Matrix.mul_assoc S.Y₁,
       hU.sourceY₁_mul_conjTranspose hsimple hadjoint]
-    simp only [Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul]
+    simp only [Fintype.card_fin, Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul]
   have hclosure : (∑ α : Fin D, ∑ β : Fin D,
       (sourceCutM₁ U * (sourceCutM₁ U)ᴴ) (i, α) (j, β) * hU.ρ β α) =
         if i = j then 1 else 0 := by
@@ -83,7 +83,7 @@ theorem IsMPUCanonicalFormII.sourceX₁_physical_contraction
 private theorem sourceCutM₂_output_contraction
     (hU : IsMPUCanonicalFormII U)
     (hadjoint : IsMPUSimple (MPOTensor.physicalAdjointTensor U)) (i j : Fin d) :
-    (∑ x : Fin D, (sourceCutM₂ U * sourceWeight (d := d) hU.ρ *
+    (∑ x : Fin D, (sourceCutM₂ U * sourceWeight (α := Fin d) hU.ρ *
       (sourceCutM₂ U)ᴴ) (x, i) (x, j)) = if i = j then 1 else 0 := by
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Fintype.sum_prod_type,
     sourceCutM₂_apply, sourceWeight, kroneckerMap_apply, Matrix.one_apply,
@@ -110,15 +110,15 @@ theorem IsMPUCanonicalFormII.sourceX₂_physical_contraction
       sourceX₂ U (x, i) l * star (sourceX₂ U (x, j) l)) =
       ((ℓ[U] : ℂ) / (d : ℂ)) * (if i = j then 1 else 0) := by
   let S := sourceFactors U hU.ρ hU.ρ_posDef
-  have hgram : sourceCutM₂ U * sourceWeight (d := d) hU.ρ * (sourceCutM₂ U)ᴴ =
+  have hgram : sourceCutM₂ U * sourceWeight (α := Fin d) hU.ρ * (sourceCutM₂ U)ᴴ =
       ((d : ℂ) / (ℓ[U] : ℂ)) • (S.X₂ * S.X₂ᴴ) := by
     rw [S.sourceCutM₂_eq, Matrix.conjTranspose_mul]
     calc
-      _ = S.X₂ * (S.Y₂ * sourceWeight (d := d) hU.ρ * S.Y₂ᴴ) * S.X₂ᴴ := by
+      _ = S.X₂ * (S.Y₂ * sourceWeight (α := Fin d) hU.ρ * S.Y₂ᴴ) * S.X₂ᴴ := by
         simp only [Matrix.mul_assoc]
       _ = _ := by
         rw [hU.sourceY₂_weighted_mul_conjTranspose hsimple hadjoint]
-        simp only [Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul]
+        simp only [Fintype.card_fin, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul]
   have hclosure := sourceCutM₂_output_contraction hU hadjoint i j
   rw [hgram] at hclosure
   simp only [Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply,

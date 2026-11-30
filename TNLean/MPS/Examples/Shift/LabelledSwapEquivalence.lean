@@ -36,7 +36,7 @@ namespace MPOTensor
 variable {d Da Db : ℕ}
 
 private theorem isMPU_ketLeftMul_swap_iff {D : ℕ} (U : MPOTensor (d * d) D) :
-    IsMPU U ↔ IsMPU (U.ketLeftMul (shiftPhysicalSwap d)) := by
+    IsMPU U ↔ IsMPU (ketLeftMul U (shiftPhysicalSwap d)) := by
   constructor
   · exact fun hU => hU.ketLeftMul (shiftPhysicalSwap_mem_unitaryGroup d)
   · intro hU
@@ -51,7 +51,7 @@ theorem equivalentUnderPhysicalMatrixSymmetry_swap_dagger_iff
     (U : MPOTensor (d * d) Da) (V : MPOTensor (d * d) Db) :
     EquivalentUnderPhysicalMatrixSymmetry .dagger (shiftPhysicalSwap d) U V ↔
       EquivalentUnderPhysicalMatrixSymmetry .dagger 1
-        (U.ketLeftMul (shiftPhysicalSwap d)) (V.ketLeftMul (shiftPhysicalSwap d)) := by
+        (ketLeftMul U (shiftPhysicalSwap d)) (ketLeftMul V (shiftPhysicalSwap d)) := by
   unfold EquivalentUnderPhysicalMatrixSymmetry
   refine and_congr (isMPU_ketLeftMul_swap_iff U)
     (and_congr (isMPU_ketLeftMul_swap_iff V) ?_)
@@ -66,7 +66,7 @@ theorem equivalentUnderPhysicalMatrixSymmetry_swap_dagger_iff
       exists_congr fun k => and_congr_right fun hk => by
         simp only [PhysicalSymmetryKind.withMatrix]
         rw [FiniteChainOperatorSymmetry.daggerWithPhysicalMatrix_block _ hk,
-          physicalIdMatrix_one, MPOTensor.numberedBlockKron_one,
+          physicalIdMatrix_one, MPSTensor.blockKron_one,
           FiniteChainOperatorSymmetry.daggerWithPhysicalMatrix_one]
 
 /-- The labelled-spin stabilized swap/transposition comparison is equivalent
@@ -76,7 +76,7 @@ theorem equivalentUnderPhysicalMatrixSymmetry_swap_transpose_iff
     (U : MPOTensor (d * d) Da) (V : MPOTensor (d * d) Db) :
     EquivalentUnderPhysicalMatrixSymmetry .transpose (shiftPhysicalSwap d) U V ↔
       EquivalentUnderPhysicalMatrixSymmetry .transpose 1
-        (U.ketLeftMul (shiftPhysicalSwap d)) (V.ketLeftMul (shiftPhysicalSwap d)) := by
+        (ketLeftMul U (shiftPhysicalSwap d)) (ketLeftMul V (shiftPhysicalSwap d)) := by
   unfold EquivalentUnderPhysicalMatrixSymmetry
   refine and_congr (isMPU_ketLeftMul_swap_iff U)
     (and_congr (isMPU_ketLeftMul_swap_iff V) ?_)
@@ -91,7 +91,7 @@ theorem equivalentUnderPhysicalMatrixSymmetry_swap_transpose_iff
       exists_congr fun k => and_congr_right fun hk => by
         simp only [PhysicalSymmetryKind.withMatrix]
         rw [FiniteChainOperatorSymmetry.transposeWithPhysicalMatrix_block _ hk,
-          physicalIdMatrix_one, MPOTensor.numberedBlockKron_one,
+          physicalIdMatrix_one, MPSTensor.blockKron_one,
           FiniteChainOperatorSymmetry.transposeWithPhysicalMatrix_one]
 
 /-- Swap multiplication preserves the labelled-spin stabilized conjugation
@@ -102,7 +102,7 @@ theorem equivalentUnderPhysicalMatrixSymmetry_swap_conjugation_iff
     (U : MPOTensor (d * d) Da) (V : MPOTensor (d * d) Db) :
     EquivalentUnderPhysicalMatrixSymmetry .conjugation (shiftPhysicalSwap d) U V ↔
       EquivalentUnderPhysicalMatrixSymmetry .conjugation 1
-        (U.ketLeftMul (shiftPhysicalSwap d)) (V.ketLeftMul (shiftPhysicalSwap d)) := by
+        (ketLeftMul U (shiftPhysicalSwap d)) (ketLeftMul V (shiftPhysicalSwap d)) := by
   unfold EquivalentUnderPhysicalMatrixSymmetry
   refine and_congr (isMPU_ketLeftMul_swap_iff U)
     (and_congr (isMPU_ketLeftMul_swap_iff V) ?_)
@@ -138,7 +138,7 @@ noncomputable def shiftExampleTildeFamily (d : ℕ) (i : Fin 3) :
 
 private theorem shiftExampleTildeFamily_eq (d : ℕ) (i : Fin 3) :
     shiftExampleTildeFamily d i =
-      (shiftExampleFamily d i).ketLeftMul (shiftPhysicalSwap d) := by
+      ketLeftMul (shiftExampleFamily d i) (shiftPhysicalSwap d) := by
   fin_cases i <;> rfl
 
 /-- For every pair of the three examples, labelled-spin equivalence

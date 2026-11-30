@@ -145,7 +145,7 @@ variable {G : Type*} [Group G]
 
 omit [Group G] in
 private theorem reindex_tensor_eq
-    (F : MPOTensor.GroupFamily G d) (x y : G) (hxy : x = y)
+    (F : MPOTensor.GroupFamily G (Fin d)) (x y : G) (hxy : x = y)
     (hD : F.bondDim x = F.bondDim y) :
     MPSTensor.reindex hD (F.tensor x) = F.tensor y := by
   subst y
@@ -156,9 +156,9 @@ the tensor to its own physical adjoint. Canonicality is stated explicitly as
 left-canonicality of every normalized flattening.
 Source: arXiv:2502.20257, `eq:defT`, lines 1552–1557, and lines 1933–1955. -/
 theorem IsRepresentation.physicalAdjointTensor_eq_daggerInverseGauge_of_inv_eq
-    (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ a : G,
-      MPTensor.IsLeftCanonical (F.tensor a).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor a)))
     (g : G) (hg : g⁻¹ = g) (i j : Fin d) :
     let T := hF.daggerInverseGauge F hcanonical g
     physicalAdjointTensor (F.tensor g) (i, j) =
@@ -174,9 +174,9 @@ to the chosen gauge of an involutive element in a canonical representation famil
 This is the construction at arXiv:2502.20257, lines 5390–5432, using `eq:defT`
 (lines 1552–1557); it does not assert the full proposition at lines 5342–5350. -/
 theorem IsRepresentation.inverseCompatibleFirstCut_of_inv_eq
-    (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ a : G,
-      MPTensor.IsLeftCanonical (F.tensor a).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor a)))
     (g : G) (hg : g⁻¹ = g) :
     let T := hF.daggerInverseGauge F hcanonical g
     let X := inverseCompatibleX₁ (F.tensor g) T

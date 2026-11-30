@@ -33,7 +33,7 @@ coincides with the fixed-point algebra of the adjoint blocked transfer map
 Under a trace-preserving normalization and a positive-definite fixed point of the
 MPO transfer map, doubled-index transfer-map idempotence yields a **stationary**
 algebra tower through
-`hasBlockedAdjointFixedPointAlgebraTower_of_isZCL_of_isTP_of_posDef_fixed`.
+`hasBlockedAdjointFixedPointAlgebraTower_of_isTransferIdempotent_of_isTP_of_posDef_fixed`.
 Without idempotence, the adjoint fixed-point algebras of the blocked transfer
 maps need not stabilize with the blocking length.
 
@@ -236,25 +236,25 @@ def stationaryOfFaithfulFixedPoint
     iota_apply := fun _ _ => rfl }
 
 /-- The stationary tower from a faithful fixed point is compatible with any MPO tensor
-satisfying doubled-index ZCL, because all positive blocked transfer maps agree with
-`transferMap M`. -/
+whose doubled-index transfer map is idempotent, because all positive blocked transfer
+maps agree with `transferMap M`. -/
 theorem stationaryOfFaithfulFixedPoint_compatible
     (M : MPOTensor d D) (h_tp : Kraus.IsTP M)
     {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : transferMap M ρ = ρ)
-    (hZCL : IsZCL M) :
+    (hIdem : MPSTensor.IsTransferIdempotent M) :
     (stationaryOfFaithfulFixedPoint M h_tp hρ hρ_fix).CompatibleWith M := by
   intro n hn X
   change X ∈ faithfulFixedPointSupportAlgebra M h_tp hρ hρ_fix ↔
     (blockedTransferMap M n).adjoint X = X
   rw [mem_faithfulFixedPointSupportAlgebra_iff (M := M) h_tp hρ hρ_fix X]
-  have hPow := blockedTransferMap_eq_transferMap_of_isZCL (M := M) hZCL hn
+  have hPow := blockedTransferMap_eq_transferMap_of_isTransferIdempotent (M := M) hIdem hn
   rw [blockedTransferMap_eq_pow] at hPow
   rw [blockedTransferMap_eq_pow, hPow]
 
 /-- The same stationary tower is compatible whenever the adjoint fixed points of
 all positive blocked transfer maps agree with the adjoint fixed points of the
-original transfer map. This criterion does not assume `IsZCL M`; it isolates
-exactly the stabilization property needed by the current compatibility
+original transfer map. This criterion does not assume `MPSTensor.IsTransferIdempotent M`;
+it isolates exactly the stabilization property needed by the current compatibility
 predicate. -/
 theorem stationaryOfFaithfulFixedPoint_compatible_of_adjointFixedPoints_eq
     (M : MPOTensor d D) (h_tp : Kraus.IsTP M)
@@ -287,22 +287,22 @@ def HasBlockedAdjointFixedPointAlgebraTower (M : MPOTensor d D) : Prop :=
 /-- A trace-preserving MPO with a positive-definite fixed point admits a
 stationary algebra tower as soon as its doubled-index transfer map is idempotent.
 
-**Scope restriction (ZCL premise, trace preservation, and faithful fixed
-point):** The premise `hZCL : IsZCL M` is doubled-index transfer-map
-idempotence, not the source MPDO RFP condition of arXiv:1606.00608,
+**Scope restriction (transfer-idempotence premise, trace preservation, and faithful
+fixed point):** The premise `hIdem : MPSTensor.IsTransferIdempotent M` is doubled-index
+transfer-map idempotence, not the source MPDO RFP condition of arXiv:1606.00608,
 Definition 4.1 (`IsRFPViaTS`). The hypotheses `h_tp`, `hρ`, and `hρ_fix`, used
 to invoke Wolf Theorem 6.12, are also absent from Theorem `thm:IV.13`
 (Theorem 4.14), which assumes only that $M$ is in canonical form and generates
 an MPDO. Moreover, the conclusion is the blocked fixed-point-algebra predicate
 above, not the full coefficient statement in part (ii). See
 `docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`. -/
-theorem hasBlockedAdjointFixedPointAlgebraTower_of_isZCL_of_isTP_of_posDef_fixed
-    {M : MPOTensor d D} (hZCL : IsZCL M) (h_tp : Kraus.IsTP M)
+theorem hasBlockedAdjointFixedPointAlgebraTower_of_isTransferIdempotent_of_isTP_of_posDef_fixed
+    {M : MPOTensor d D} (hIdem : MPSTensor.IsTransferIdempotent M) (h_tp : Kraus.IsTP M)
     {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : transferMap M ρ = ρ) :
     HasBlockedAdjointFixedPointAlgebraTower M :=
   ⟨AlgebraStructureData.stationaryOfFaithfulFixedPoint M h_tp hρ hρ_fix,
    AlgebraStructureData.stationaryOfFaithfulFixedPoint_compatible
-     (M := M) (h_tp := h_tp) hρ hρ_fix hZCL⟩
+     (M := M) (h_tp := h_tp) hρ hρ_fix hIdem⟩
 
 /-- The current algebra-side predicate also holds whenever the blocked adjoint
 fixed-point spaces stabilize across all positive powers. This extracts exactly

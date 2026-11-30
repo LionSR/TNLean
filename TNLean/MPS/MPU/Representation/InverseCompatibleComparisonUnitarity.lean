@@ -61,7 +61,7 @@ theorem inverseCompatibleComparisonK_isUnitaryBetween
   have := hU.neZero_bond
   have hrl : 0 < r[U] * ℓ[U] :=
     lt_of_lt_of_le (Nat.mul_pos (NeZero.pos d) (NeZero.pos d))
-      hU.mul_self_le_rightRank_mul_leftRank
+      (by simpa only [Fintype.card_fin] using hU.mul_self_le_rightRank_mul_leftRank)
   let : NeZero r[U] := ⟨Nat.ne_of_gt (Nat.pos_of_mul_pos_right hrl)⟩
   let : NeZero ℓ[U] := ⟨Nat.ne_of_gt (Nat.pos_of_mul_pos_left hrl)⟩
   have hphase : σ * star σ = 1 :=
@@ -119,7 +119,7 @@ theorem inverseCompatibleX₁_weighted_isometry
       (T : Matrix (Fin D) (Fin D) ℂ)ᴴ * U (i, j) * T)
     (σ : ℂ) (hσ : (T : Matrix (Fin D) (Fin D) ℂ) *
       (T : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ) = σ • 1) :
-    (inverseCompatibleX₁ U T)ᴴ * sourceWeight (d := d) hU.ρ *
+    (inverseCompatibleX₁ U T)ᴴ * sourceWeight (α := Fin d) hU.ρ *
       inverseCompatibleX₁ U T = 1 := by
   let K := inverseCompatibleComparisonK U T hU.ρ hU.ρ_posDef
   have hK : Kᴴ * K = 1 :=
@@ -127,7 +127,7 @@ theorem inverseCompatibleX₁_weighted_isometry
   have hX := (inverseCompatibleComparison U T hT hU.ρ hU.ρ_posDef).2.1
   rw [hX, Matrix.conjTranspose_mul]
   calc
-    _ = Kᴴ * ((sourceX₁ U hU.ρ hU.ρ_posDef)ᴴ * sourceWeight (d := d) hU.ρ *
+    _ = Kᴴ * ((sourceX₁ U hU.ρ hU.ρ_posDef)ᴴ * sourceWeight (α := Fin d) hU.ρ *
         sourceX₁ U hU.ρ hU.ρ_posDef) * K := by simp only [K, Matrix.mul_assoc]
     _ = 1 := by rw [sourceX₁_weighted_isometry U hU.ρ hU.ρ_posDef, Matrix.mul_one, hK]
 
@@ -140,15 +140,15 @@ and simplicity are supplied by the representation, rather than new premises.
 Source: arXiv:2502.20257, `eq:defT`, `eq:intro_sigma` (lines 1552–1562),
 and the inverse-compatible construction at lines 5444–5487. -/
 theorem IsRepresentation.inverseCompatibleComparison_unitary_of_inv_eq
-    {G : Type*} [Group G] (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    {G : Type*} [Group G] (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
-      MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) (hg : g⁻¹ = g) (hU : IsMPUCanonicalFormII (F.tensor g)) :
     let T := hF.daggerInverseGauge F hcanonical g
     let K := inverseCompatibleComparisonK (F.tensor g) T hU.ρ hU.ρ_posDef
     let J := inverseCompatibleComparisonJ (F.tensor g) T hU.ρ hU.ρ_posDef
     K.IsUnitaryBetween ∧ J = Kᴴ ∧
-      (inverseCompatibleX₁ (F.tensor g) T)ᴴ * sourceWeight (d := d) hU.ρ *
+      (inverseCompatibleX₁ (F.tensor g) T)ᴴ * sourceWeight (α := Fin d) hU.ρ *
         inverseCompatibleX₁ (F.tensor g) T = 1 := by
   let T := hF.daggerInverseGauge F hcanonical g
   let σ := hF.daggerInverseScalar F hcanonical g

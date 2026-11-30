@@ -42,10 +42,10 @@ open scoped Matrix
 
 namespace MPOTensor
 
-variable {d D D₁ D₂ D₃ : ℕ}
+variable {α : Type*} {D D₁ D₂ D₃ : ℕ}
 
 /-- A word over the pair alphabet evaluates as the ket word and the bra word of its letters. -/
-theorem kraus_evalWord_ofFn (M : MPOTensor d D) {N : ℕ} (w : Fin N → Fin d × Fin d) :
+theorem kraus_evalWord_ofFn (M : MPTensor (α × α) (Fin D)) {N : ℕ} (w : Fin N → α × α) :
     Kraus.evalWord M (List.ofFn w) =
       evalWord M (List.ofFn fun k ↦ (w k).1) (List.ofFn fun k ↦ (w k).2) :=
   kraus_evalWord_ofFn_pair M (fun k ↦ (w k).1) (fun k ↦ (w k).2)
@@ -53,13 +53,14 @@ theorem kraus_evalWord_ofFn (M : MPOTensor d D) {N : ℕ} (w : Fin N → Fin d �
 /-- The matrix element of a periodic operator is the trace of the word of paired letters.
 
 Source: arXiv:1606.00608, lines 962--967. -/
-theorem mpo_apply_eq_trace_kraus_evalWord (M : MPOTensor d D) {L : ℕ} (σ τ : Fin L → Fin d) :
+theorem mpo_apply_eq_trace_kraus_evalWord (M : MPTensor (α × α) (Fin D)) {L : ℕ}
+    (σ τ : Fin L → α) :
     mpo M L σ τ = Matrix.trace (Kraus.evalWord M (List.ofFn fun k ↦ (σ k, τ k))) := by
   rw [mpo_apply, mpoMatrixEntry, kraus_evalWord_ofFn_pair]
 
 /-- The trace of a word over the pair alphabet is a matrix element of the periodic operator of
 its length. -/
-theorem trace_kraus_evalWord (M : MPOTensor d D) (w : List (Fin d × Fin d)) :
+theorem trace_kraus_evalWord (M : MPTensor (α × α) (Fin D)) (w : List (α × α)) :
     Matrix.trace (Kraus.evalWord M w) =
       mpo M w.length (fun k ↦ (w.get k).1) (fun k ↦ (w.get k).2) := by
   conv_lhs => rw [← List.ofFn_get w]
@@ -68,18 +69,18 @@ theorem trace_kraus_evalWord (M : MPOTensor d D) (w : List (Fin d × Fin d)) :
 
 /-- The coefficient of an operator tensor on a configuration of the pair alphabet is the matrix
 element of its periodic operator between the ket and bra configurations. -/
-theorem mpv_eq_mpo (M : MPOTensor d D) {N : ℕ} (w : Fin N → Fin d × Fin d) :
+theorem mpv_eq_mpo (M : MPTensor (α × α) (Fin D)) {N : ℕ} (w : Fin N → α × α) :
     MPTensor.mpv M w = mpo M N (fun k ↦ (w k).1) (fun k ↦ (w k).2) := by
   rw [MPTensor.mpv_eq, MPTensor.coeff_eq, kraus_evalWord_ofFn, mpo_apply, mpoMatrixEntry]
 
 /-- The coefficient of an operator tensor on the paired configuration `k ↦ (σ k, τ k)` is the
 matrix element `⟨σ|O_N(M)|τ⟩`. -/
-@[simp] theorem mpv_pair (M : MPOTensor d D) {N : ℕ} (σ τ : Fin N → Fin d) :
+@[simp] theorem mpv_pair (M : MPTensor (α × α) (Fin D)) {N : ℕ} (σ τ : Fin N → α) :
     MPTensor.mpv M (fun k ↦ (σ k, τ k)) = mpo M N σ τ :=
   mpv_eq_mpo M _
 
 /-- The word of paired letters of two configurations of positive length is nonempty. -/
-theorem ofFn_pair_ne_nil {L : ℕ} (hL : 0 < L) (σ τ : Fin L → Fin d) :
+theorem ofFn_pair_ne_nil {L : ℕ} (hL : 0 < L) (σ τ : Fin L → α) :
     (List.ofFn fun k ↦ (σ k, τ k)) ≠ [] := by
   simp only [ne_eq, List.ofFn_eq_nil_iff]
   omega
@@ -87,8 +88,9 @@ theorem ofFn_pair_ne_nil {L : ℕ} (hL : 0 < L) (σ τ : Fin L → Fin d) :
 /-- **Equal word traces give equal periodic operators.** Two operator tensors with the same
 word traces on every nonempty word of the pair alphabet have the same periodic operator at every
 positive length. -/
-theorem mpo_eq_of_forall_trace_evalWord {M : MPOTensor d D₁} {N : MPOTensor d D₂}
-    (h : ∀ w : List (Fin d × Fin d), w ≠ [] →
+theorem mpo_eq_of_forall_trace_evalWord
+    {M : MPTensor (α × α) (Fin D₁)} {N : MPTensor (α × α) (Fin D₂)}
+    (h : ∀ w : List (α × α), w ≠ [] →
       Matrix.trace (Kraus.evalWord M w) = Matrix.trace (Kraus.evalWord N w))
     {L : ℕ} (hL : 0 < L) : mpo M L = mpo N L := by
   ext σ τ
@@ -97,8 +99,9 @@ theorem mpo_eq_of_forall_trace_evalWord {M : MPOTensor d D₁} {N : MPOTensor d 
 
 /-- An operator tensor whose nonempty word traces over the pair alphabet are those of a second
 tensor weighted by `c ^ L` has `c ^ L` times the periodic operator of the second tensor. -/
-theorem mpo_eq_pow_smul_of_forall_trace_evalWord {M : MPOTensor d D₁} {N : MPOTensor d D₂}
-    (c : ℂ) (h : ∀ w : List (Fin d × Fin d), w ≠ [] →
+theorem mpo_eq_pow_smul_of_forall_trace_evalWord
+    {M : MPTensor (α × α) (Fin D₁)} {N : MPTensor (α × α) (Fin D₂)}
+    (c : ℂ) (h : ∀ w : List (α × α), w ≠ [] →
       Matrix.trace (Kraus.evalWord M w) = c ^ w.length * Matrix.trace (Kraus.evalWord N w))
     {L : ℕ} (hL : 0 < L) : mpo M L = c ^ L • mpo N L := by
   ext σ τ
@@ -111,9 +114,10 @@ theorem mpo_eq_pow_smul_of_forall_trace_evalWord {M : MPOTensor d D₁} {N : MPO
 has the word traces of a third tensor on every nonempty word of the pair alphabet, then the
 product of the two periodic operators is the periodic operator of the third at every positive
 length. -/
-theorem mpo_mul_eq_of_forall_trace_evalWord {M : MPOTensor d D₁} {N : MPOTensor d D₂}
-    {P : MPOTensor d D₃}
-    (h : ∀ w : List (Fin d × Fin d), w ≠ [] →
+theorem mpo_mul_eq_of_forall_trace_evalWord [Fintype α]
+    {M : MPTensor (α × α) (Fin D₁)} {N : MPTensor (α × α) (Fin D₂)}
+    {P : MPTensor (α × α) (Fin D₃)}
+    (h : ∀ w : List (α × α), w ≠ [] →
       Matrix.trace (Kraus.evalWord (mulTensor M N) w) = Matrix.trace (Kraus.evalWord P w))
     {L : ℕ} (hL : 0 < L) : mpo M L * mpo N L = mpo P L := by
   rw [← mpo_mulTensor]
@@ -121,7 +125,8 @@ theorem mpo_mul_eq_of_forall_trace_evalWord {M : MPOTensor d D₁} {N : MPOTenso
 
 /-- Two operator tensors have the same positive-length coefficients on the pair alphabet
 exactly when they have the same periodic operators at every positive length. -/
-theorem sameMPV₂Pos_iff_mpo_eq {M : MPOTensor d D₁} {M' : MPOTensor d D₂} :
+theorem sameMPV₂Pos_iff_mpo_eq
+    {M : MPTensor (α × α) (Fin D₁)} {M' : MPTensor (α × α) (Fin D₂)} :
     MPTensor.SameMPV₂Pos M M' ↔ ∀ N, 0 < N → mpo M N = mpo M' N := by
   constructor
   · intro h N hN

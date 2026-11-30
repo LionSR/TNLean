@@ -37,7 +37,7 @@ since the printed fixed-point tensor is not normal.
 * `MPSTensor.hasStringOrder_of_symmetric_injective` (string order of symmetric injective
   tensors): virtual-boundary nondecay for every `Z₂ × Z₂` twist of the blocked tensor and of the
   blocked review tensor.
-* `MPSTensor.zcl_iff_idempotent_transfer` (zero correlation length): the blocked cluster tensor
+* `MPSTensor.IsTransferIdempotent.isVirtualCID`: the blocked cluster tensor
   and the GHZ tensor have zero correlation length because their transfer maps are idempotent;
   single-block scope restriction of arXiv:1606.00608, lines 498–502.
 * `MPSTensor.cohomologousTo_of_sptFixedPointTensor` (SPT fixed points): every virtual

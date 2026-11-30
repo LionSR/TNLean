@@ -211,7 +211,7 @@ family. -/
 noncomputable def toBNTFusionIsometryFamily_of_fullSupport
     (hfull : ∀ α β : Λ,
       (Fam.fusionCoisometry α β)ᴴ * Fam.fusionCoisometry α β = 1) :
-    BNTFusionIsometryFamily Λ p where
+    BNTFusionIsometryFamily Λ (Fin p) where
   bondDim := Fam.bondDim
   tensor := Fam.tensor
   chi := Fam.chi

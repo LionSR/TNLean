@@ -76,9 +76,10 @@ open scoped Matrix BigOperators
 
 namespace MPOTensor
 
-variable {p r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α]
+  {r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
   {N : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
-  {T : ∀ q : Fin r ⊕ Fin s, MPOTensor p (triangularBondDim χ D q)}
+  {T : ∀ q : Fin r ⊕ Fin s, MPTensor (α × α) (Fin (triangularBondDim χ D q))}
   (VF : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ c)) (Fin (χ a * χ b)) ℂ)
   (WF : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
   (VA : ∀ a x y, Fin (M a x y) → Matrix (Fin (D y)) (Fin (χ a * D x)) ℂ)
@@ -93,10 +94,10 @@ variable {p r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
       (fun q ↦ triangularFusionSynthesis WF WA a b q.1 q.2))
   (K : Matrix ((c : Fin r ⊕ Fin s) ×
     (Fin (triangularBondDim χ D c) × Fin (triangularBondDim χ D c)))
-      (Fin p × Fin p) ℂ)
+      (α × α) ℂ)
   (hK : ∀ (c d : Fin r ⊕ Fin s)
     (x y : Fin (triangularBondDim χ D c)) (x' y' : Fin (triangularBondDim χ D d)),
-    (∑ i : Fin p, ∑ k : Fin p, K ⟨c, x, y⟩ (i, k) * T d (i, k) x' y') =
+    (∑ i : α, ∑ k : α, K ⟨c, x, y⟩ (i, k) * T d (i, k) x' y') =
       if he : c = d then
         if _ : he ▸ x = x' then if _ : he ▸ y = y' then 1 else 0 else 0
       else 0)
@@ -154,9 +155,10 @@ open scoped Matrix BigOperators
 
 namespace MPOTensor
 
-variable {p r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
+variable {α : Type*} [Fintype α]
+  {r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
   {N : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
-  {T : ∀ q : Fin r ⊕ Fin s, MPOTensor p (triangularBondDim χ D q)}
+  {T : ∀ q : Fin r ⊕ Fin s, MPTensor (α × α) (Fin (triangularBondDim χ D q))}
   (VF : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ c)) (Fin (χ a * χ b)) ℂ)
   (WF : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
   (VA : ∀ a x y, Fin (M a x y) → Matrix (Fin (D y)) (Fin (χ a * D x)) ℂ)
@@ -171,10 +173,10 @@ variable {p r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
       (fun q ↦ triangularFusionSynthesis WF WA a b q.1 q.2))
   (K : Matrix ((c : Fin r ⊕ Fin s) ×
     (Fin (triangularBondDim χ D c) × Fin (triangularBondDim χ D c)))
-      (Fin p × Fin p) ℂ)
+      (α × α) ℂ)
   (hK : ∀ (c d : Fin r ⊕ Fin s)
     (x y : Fin (triangularBondDim χ D c)) (x' y' : Fin (triangularBondDim χ D d)),
-    (∑ i : Fin p, ∑ k : Fin p, K ⟨c, x, y⟩ (i, k) * T d (i, k) x' y') =
+    (∑ i : α, ∑ k : α, K ⟨c, x, y⟩ (i, k) * T d (i, k) x' y') =
       if he : c = d then
         if _ : he ▸ x = x' then if _ : he ▸ y = y' then 1 else 0 else 0
       else 0)
@@ -185,7 +187,7 @@ local notation "F" => CompleteZipperFusionFamily.ofBiorthogonal hD
 
 /-- The operator-only inverse comparison in the auxiliary family is the
 actual source-oriented fusion coefficient of the original V/W maps. -/
-theorem triangular_inversePrintedFMatrix_eq_fusionFMatrix
+theorem triangular_inversePrintedFMatrix_eq_fusionFMatrix [DecidableEq α]
     (a b c d e f : Fin r)
     (mu : Fin (N a b e)) (nu : Fin (N e c d))
     (lambda : Fin (N b c f)) (sigma : Fin (N a f d)) :
@@ -316,7 +318,7 @@ theorem actionLMatrix_mixed_pentagon
           actionLMatrix WF VA WA a f x y ⟨z, i, l⟩ ⟨e, m, nu⟩ := by
   classical
   obtain ⟨L, hL, hInj, K, hK⟩ :=
-    exists_triangular_blockTensor_leftInverse O A hInjO hInjA hχ hD hneO hneA
+    exists_triangular_blockOp_leftInverse O A hInjO hInjA hχ hD hneO hneA
   have hDim : ∀ q, 0 < triangularBondDim χ D q := by
     intro q
     cases q with

@@ -20,21 +20,18 @@ The following conditions are introduced:
 * `IsPhysicalCID A` — the source condition for all disjoint physical regions.
 * `IsPositiveGapPhysicalCID A` — physical block-observable correlations are
   independent of distance when both complementary gaps are positive.
-* `IsCID A` — the stronger virtual-insertion CID condition used by the current
+* `IsVirtualCID A` — the stronger virtual-insertion CID condition used by the current
   converse theorem.
-* `IsLocallyOrthogonal A` — the local single-block convention used here; it is
-  transfer-map idempotence.
 * `IsBNTLocallyOrthogonal blocks` — the source BNT-level mixed-sector
   equations.
 * `IsPhysicalBNTZCL A blocks` — the source BNT zero-correlation-length
   condition.
 * `IsBNTZCL A blocks` — the older virtual-insertion BNT surrogate.
 * `IsPositiveGapBNTZCL A blocks` — the physical positive-gap BNT condition.
-* `IsZCL A` — the conjunction of local orthogonality and CID.
 
-The proved local result identifies this single-block convention with an
-idempotent transfer map (`IsTransferIdempotent`). The source BNT predicate is now stated, but
-its equivalence with transfer idempotence remains open and is tracked in
+Transfer-map idempotence (`IsTransferIdempotent`) implies `IsVirtualCID` and
+`IsPositiveGapPhysicalCID`. The source BNT predicate is stated, but its
+equivalence with transfer idempotence remains open and is tracked in
 `docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`.
 -/
 
@@ -129,7 +126,7 @@ the same for all separations $n \geq 1$ and all bond matrices `X`, `Y`.
 exists.  It is retained for the existing virtual converse theorem; the
 positive-gap physical predicate is `IsPositiveGapPhysicalCID` above.  See
 `docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`. -/
-def IsCID (A : MPSTensor d D) : Prop :=
+def IsVirtualCID (A : MPSTensor d D) : Prop :=
   ∀ (ρR : Matrix (Fin D) (Fin D) ℂ),
     ρR.PosDef → Kraus.transferMap A ρR = ρR →
     ∀ (X Y : Matrix (Fin D) (Fin D) ℂ) (n m : ℕ),
@@ -162,18 +159,6 @@ theorem isPositiveGapPhysicalCID_of_isTransferIdempotent
     hIdem.pow_eq (Nat.ne_of_gt hm₂)
   simp only [physicalTwoPointExpectation, hpow_n₁, hpow_n₂, hpow_m₁, hpow_m₂]
 
-/-- Local orthogonality in the single-block convention used by this file:
-the self-transfer map is idempotent. Thus, for one tensor `A`, this is
-by definition `IsTransferIdempotent A`.
-
-**Scope restriction (arXiv:1606.00608, Definition 3.5):** in the source, local
-orthogonality is a BNT-level condition: for distinct BNT components `j ≠ k`, the
-mixed transfer maps vanish. This one-tensor predicate has no mixed sectors and
-does not formalize those equations. The missing BNT-level statement is recorded
-in `docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`. -/
-def IsLocallyOrthogonal (A : MPSTensor d D) : Prop :=
-  IsTransferIdempotent A
-
 /-- BNT-level local orthogonality (arXiv:1606.00608, Definition 3.5):
 for distinct BNT components `j ≠ j'`, the mixed-sector transfer matrix
 $\mathbb{E}_{j,j'} = \sum_i A_j^i \otimes \overline{A_{j'}^i}$ vanishes.
@@ -192,21 +177,21 @@ and distinct BNT components satisfy the local-orthogonality equations of
 Definition 3.5 (lines 467--474). -/
 def IsPhysicalBNTZCL (A : MPSTensor d D)
     (blocks : (j : Fin g) → MPSTensor d (dim j)) : Prop :=
-  IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, blocks j⟩) ∧
+  IsBasisOfNormalTensors A (fun j => ⟨dim j, blocks j⟩) ∧
     IsPhysicalCID A ∧ IsBNTLocallyOrthogonal blocks
 
 /-- BNT-level virtual-insertion zero correlation length: `blocks` is a basis of
 normal tensors for `A`, the virtual correlator is independent of distance, and
 the mixed-sector local-orthogonality equations hold.
 
-**Scope restriction (arXiv:1606.00608, Definition 3.6):** `IsCID` is the older
+**Scope restriction (arXiv:1606.00608, Definition 3.6):** `IsVirtualCID` is the
 virtual-insertion surrogate, rather than the source predicate on all disjoint
 physical regions.  Thus this definition is not the source ZCL definition.  See
 `docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`. -/
 def IsBNTZCL (A : MPSTensor d D)
     (blocks : (j : Fin g) → MPSTensor d (dim j)) : Prop :=
-  IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, blocks j⟩) ∧
-    IsCID A ∧ IsBNTLocallyOrthogonal blocks
+  IsBasisOfNormalTensors A (fun j => ⟨dim j, blocks j⟩) ∧
+    IsVirtualCID A ∧ IsBNTLocallyOrthogonal blocks
 
 /-- Positive-gap BNT zero correlation length: a BNT family satisfies the
 mixed-sector local-orthogonality equations, while physical block-observable
@@ -222,7 +207,7 @@ source ZCL predicate.  See
 `docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`. -/
 def IsPositiveGapBNTZCL (A : MPSTensor d D)
     (blocks : (j : Fin g) → MPSTensor d (dim j)) : Prop :=
-  IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, blocks j⟩) ∧
+  IsBasisOfNormalTensors A (fun j => ⟨dim j, blocks j⟩) ∧
     IsPositiveGapPhysicalCID A ∧ IsBNTLocallyOrthogonal blocks
 
 /-- Unfolding of positive-gap BNT zero correlation length into the BNT
@@ -230,7 +215,7 @@ relation, positive-gap physical CID, and BNT local orthogonality. -/
 lemma isPositiveGapBNTZCL_iff (A : MPSTensor d D)
     (blocks : (j : Fin g) → MPSTensor d (dim j)) :
     IsPositiveGapBNTZCL A blocks ↔
-      IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, blocks j⟩) ∧
+      IsBasisOfNormalTensors A (fun j => ⟨dim j, blocks j⟩) ∧
         IsPositiveGapPhysicalCID A ∧ IsBNTLocallyOrthogonal blocks :=
   Iff.rfl
 
@@ -243,25 +228,13 @@ theorem isPositiveGapBNTZCL_of_isPhysicalBNTZCL (A : MPSTensor d D)
     (hZCL : IsPhysicalBNTZCL A blocks) : IsPositiveGapBNTZCL A blocks :=
   ⟨hZCL.1, isPositiveGapPhysicalCID_of_isPhysicalCID A hZCL.2.1, hZCL.2.2⟩
 
-/-- Zero correlation length in the single-block convention: a tensor has ZCL
-when it satisfies the local idempotence convention above and has correlations
-independent of distance.
-
-**Scope restriction (arXiv:1606.00608, Definition 3.6):** the source definition
-combines CID with BNT-level local orthogonality. Since `IsLocallyOrthogonal`
-above is the single-block idempotence convention, this predicate should not be
-read as the full source definition for a multi-block BNT family. See
-`docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`. -/
-def IsZCL (A : MPSTensor d D) : Prop :=
-  IsLocallyOrthogonal A ∧ IsCID A
-
 /-- Correlator independence of distance forces the trace pairings of
 $\mathbb{E}^2(X\rho_R)$ and $\mathbb{E}(X\rho_R)$ against every observable to
 agree: this is the independence-of-separation step at gaps $2$ and $1$
 (arXiv:1606.00608, Definition 3.3). -/
-private lemma trace_mul_transferMap_sq_eq_of_isCID
+private lemma trace_mul_transferMap_sq_eq_of_isVirtualCID
     (A : MPSTensor d D) (ρR : Matrix (Fin D) (Fin D) ℂ)
-    (hρ_pd : ρR.PosDef) (hρ_fix : Kraus.transferMap A ρR = ρR) (hCID : IsCID A)
+    (hρ_pd : ρR.PosDef) (hρ_fix : Kraus.transferMap A ρR = ρR) (hCID : IsVirtualCID A)
     (X N : Matrix (Fin D) (Fin D) ℂ) :
     Matrix.trace (N * Kraus.transferMap A (Kraus.transferMap A (X * ρR))) =
       Matrix.trace (N * Kraus.transferMap A (X * ρR)) := by
@@ -275,22 +248,22 @@ private lemma trace_mul_transferMap_sq_eq_of_isCID
 For a tensor with a positive-definite fixed point, independence of the
 virtual-insertion correlator implies that the transfer map is idempotent.
 
-The proof uses trace nondegeneracy: IsCID forces
+The proof uses trace nondegeneracy: `IsVirtualCID` forces
 $\operatorname{tr}(Y\, E^n(X \rho_R))$ to be constant in $n$ for all $X,Y$,
 so $E^n(X \rho_R)$ is constant. Since $\rho_R$ is positive definite and hence
 invertible, $X \rho_R$ ranges over all matrices, giving $E^2 = E$.
 
-**Scope restriction (virtual insertions):** `IsCID` quantifies over arbitrary
+**Scope restriction (virtual insertions):** `IsVirtualCID` quantifies over arbitrary
 virtual bond matrices, rather than the physical block observables in
 arXiv:1606.00608, Definition 3.3 and the theorem at lines 498--502. The missing
 physical-realization step from lines 1250--1258 is recorded in
 `docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`. -/
-theorem isCID_implies_isTransferIdempotent
+theorem isVirtualCID_implies_isTransferIdempotent
     (A : MPSTensor d D)
     (ρR : Matrix (Fin D) (Fin D) ℂ)
     (hρ_pd : ρR.PosDef)
     (hρ_fix : Kraus.transferMap A ρR = ρR)
-    (hCID : IsCID A) : IsTransferIdempotent A := by
+    (hCID : IsVirtualCID A) : IsTransferIdempotent A := by
   change Kraus.transferMap A ∘ₗ Kraus.transferMap A = Kraus.transferMap A
   obtain ⟨u, rfl⟩ := hρ_pd.isUnit
   apply LinearMap.ext; intro Z
@@ -304,34 +277,20 @@ theorem isCID_implies_isTransferIdempotent
   refine eq_of_sub_eq_zero ((Matrix.ext_iff_trace_mul_right (B := 0)).2 fun N => ?_)
   rw [sub_mul, Matrix.trace_sub, Matrix.trace_mul_comm _ N, Matrix.trace_mul_comm _ N,
     Matrix.zero_mul, Matrix.trace_zero]
-  exact sub_eq_zero.mpr (trace_mul_transferMap_sq_eq_of_isCID A ↑u hρ_pd hρ_fix hCID X N)
+  exact sub_eq_zero.mpr (trace_mul_transferMap_sq_eq_of_isVirtualCID A ↑u hρ_pd hρ_fix hCID X N)
 
-/-- Single-block ZCL is equivalent to transfer-map idempotence (i.e. `IsTransferIdempotent`).
-
-Forward: `IsZCL → IsTransferIdempotent` is immediate since
-`IsLocallyOrthogonal = IsTransferIdempotent`.
-Reverse: $E^2 = E$ implies $E^n = E$ for $n \geq 1$ by
-`IsIdempotentElem.pow_eq`,
-so the connected correlator is independent of separation, giving CID.
-
-**Scope restriction (arXiv:1606.00608, lines 498--502):** the source theorem is
-stated for canonical-form tensors and includes the BNT-level local
-orthogonality equations for distinct components. This result proves the
-single-block idempotence/CID equivalence under the convention above; it is not
-the full BNT-level theorem. See
-`docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`. -/
-theorem zcl_iff_idempotent_transfer (A : MPSTensor d D) :
-    IsZCL A ↔ IsTransferIdempotent A := by
-  constructor
-  · exact fun ⟨hLO, _⟩ => hLO
-  · intro hRFP
-    refine ⟨hRFP, fun ρR _ _ X Y n m hn hm => ?_⟩
-    have hIdem : IsIdempotentElem (Kraus.transferMap A) := hRFP
-    have hpow_n : (Kraus.transferMap A) ^ n = Kraus.transferMap A :=
-      hIdem.pow_eq (Nat.ne_of_gt hn)
-    have hpow_m : (Kraus.transferMap A) ^ m = Kraus.transferMap A :=
-      hIdem.pow_eq (Nat.ne_of_gt hm)
-    simp only [connectedCorrelator_def, twoPointExpectation_transfer,
-      hpow_n, hpow_m]
+/-- Transfer-map idempotence implies virtual-insertion correlator independence
+of distance: $E^2 = E$ gives $E^n = E$ for every $n \ge 1$ by
+`IsIdempotentElem.pow_eq`, so the connected correlator is constant in the
+separation. -/
+theorem IsTransferIdempotent.isVirtualCID {A : MPSTensor d D}
+    (hRFP : IsTransferIdempotent A) : IsVirtualCID A := by
+  intro ρR _ _ X Y n m hn hm
+  have hpow_n : (Kraus.transferMap A) ^ n = Kraus.transferMap A :=
+    hRFP.pow_eq (Nat.ne_of_gt hn)
+  have hpow_m : (Kraus.transferMap A) ^ m = Kraus.transferMap A :=
+    hRFP.pow_eq (Nat.ne_of_gt hm)
+  simp only [connectedCorrelator_def, twoPointExpectation_transfer,
+    hpow_n, hpow_m]
 
 end MPSTensor

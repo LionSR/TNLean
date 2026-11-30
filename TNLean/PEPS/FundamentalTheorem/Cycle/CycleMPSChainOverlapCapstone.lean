@@ -108,7 +108,7 @@ private theorem isUnit_of_mul_span {ι : Type*} {X : Matrix (Fin D) (Fin D) ℂ}
   exact IsUnit.of_mul_eq_one M hM
 
 /-- Some arc product of a spanning arc family is nonzero. -/
-private theorem exists_arcEval_ne_zero [NeZero n] {A : MPSChainTensor d D n}
+private theorem exists_arcEval_ne_zero [NeZero n] {A : MPSChainTensor (Fin d) (Fin D) n}
     {m : ℕ} (hD : 0 < D) {s : ℕ}
     (hspan : Submodule.span ℂ (Set.range fun ρ : Fin m → Fin d =>
       arcEval A s (List.ofFn ρ)) = ⊤) :
@@ -138,7 +138,7 @@ near end intertwines the arc products of the two chains across the far
 bond, the bond-operator extraction produces the connecting matrix, and the
 conjugation at the far end pins it to a scalar multiple of the gauge there
 through the centralizer of the full matrix algebra. -/
-private theorem exists_window_covariance [NeZero n] {A B : MPSChainTensor d D n}
+private theorem exists_window_covariance [NeZero n] {A B : MPSChainTensor (Fin d) (Fin D) n}
     {L : ℕ} (hL : 0 < L) (hD : 0 < D)
     (hA : IsWindowInjective A L) (hB : IsWindowInjective B L)
     {Z : ℕ → GL (Fin D) ℂ}
@@ -399,7 +399,7 @@ private theorem exists_window_covariance [NeZero n] {A B : MPSChainTensor d D n}
 relation `B_p^i = μ_p • (Z_p ⬝ A_p^i ⬝ Z_{p+1}⁻¹)` propagates to every arc:
 the scalars multiply and the inner gauges cancel telescopically. -/
 private theorem arcEval_eq_smul_conj_of_letter [NeZero n]
-    {A B : MPSChainTensor d D n} {Z : ℕ → GL (Fin D) ℂ} {μ : ℕ → ℂ}
+    {A B : MPSChainTensor (Fin d) (Fin D) n} {Z : ℕ → GL (Fin D) ℂ} {μ : ℕ → ℂ}
     (hrel : ∀ (p : ℕ) (i : Fin d), B ((p : ℕ) : Fin n) i =
       μ p • ((Z p : Matrix (Fin D) (Fin D) ℂ) * A ((p : ℕ) : Fin n) i *
         (((Z (p + 1))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)))
@@ -466,7 +466,7 @@ one circuit of the chain forces `∏_v μ_v = 1`, and dressing the gauges with
 the partial products absorbs the scalars, including across the seam. -/
 theorem fundamentalTheorem_normalMPSChain_of_overlap {n L d D : ℕ} [NeZero n]
     (hL : 0 < L) (hn : 2 * L + 1 ≤ n) (hD : 0 < D)
-    (A B : MPSChainTensor d D n)
+    (A B : MPSChainTensor (Fin d) (Fin D) n)
     (hA : IsWindowInjective A L) (hB : IsWindowInjective B L)
     (hAB : SameState A B) : GaugeEquiv A B := by
   classical
@@ -484,7 +484,7 @@ theorem fundamentalTheorem_normalMPSChain_of_overlap {n L d D : ℕ} [NeZero n]
       arcEval B p w = (Z p : Matrix (Fin D) (Fin D) ℂ) * arcEval A p w *
         (((Z p)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) := by
     intro p w hw
-    have hmod : ∀ T : MPSChainTensor d D (m' + 1),
+    have hmod : ∀ T : MPSChainTensor (Fin d) (Fin D) (m' + 1),
         arcEval T (((p : ℕ) : Fin (m' + 1))).val w = arcEval T p w := by
       intro T
       rw [Fin.val_natCast, arcEval_mod]
@@ -674,7 +674,7 @@ same closed-chain state are cyclically gauge equivalent.  This is the
 `TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_overlap`; at length one,
 window injectivity is exactly sitewise algebraic injectivity. -/
 theorem fundamentalTheorem_injectiveMPSChain_of_sameState {n d D : ℕ} [NeZero n]
-    (hn : 3 ≤ n) (hD : 0 < D) (A B : MPSChainTensor d D n) (hA : IsInjective A)
+    (hn : 3 ≤ n) (hD : 0 < D) (A B : MPSChainTensor (Fin d) (Fin D) n) (hA : IsInjective A)
     (hB : IsInjective B) (hAB : SameState A B) : GaugeEquiv A B :=
   fundamentalTheorem_normalMPSChain_of_overlap (hL := Nat.zero_lt_one)
     (hn := by simpa using hn) hD A B
@@ -693,7 +693,7 @@ This is the first step in the source proof of the translation-invariant
 description corollary at line 1804.  The subsequent telescoping step, which
 constructs a single repeated tensor, is not part of this theorem. -/
 theorem fundamentalTheorem_injectiveMPSChain_cyclicShift {n d D : ℕ} [NeZero n]
-    (hn : 3 ≤ n) (hD : 0 < D) (A : MPSChainTensor d D n) (hA : IsInjective A)
+    (hn : 3 ≤ n) (hD : 0 < D) (A : MPSChainTensor (Fin d) (Fin D) n) (hA : IsInjective A)
     (hTI : IsCyclicShiftInvariantState A) : GaugeEquiv A (cyclicShift A) :=
   fundamentalTheorem_injectiveMPSChain_of_sameState hn hD A (cyclicShift A) hA
     (IsInjective.cyclicShift hA) hTI
@@ -709,7 +709,7 @@ source's displayed \(L_i,R_i\) step before the final repeated-tensor
 collapse. -/
 theorem exists_gauge_to_first_of_cyclicShiftInvariantState
     {n d D : ℕ} [NeZero n]
-    (hn : 3 ≤ n) (hD : 0 < D) (A : MPSChainTensor d D n) (hA : IsInjective A)
+    (hn : 3 ≤ n) (hD : 0 < D) (A : MPSChainTensor (Fin d) (Fin D) n) (hA : IsInjective A)
     (hTI : IsCyclicShiftInvariantState A) :
     ∀ k : Fin n, ∃ L R : GL (Fin D) ℂ, ∀ i : Fin d,
       A k i = (L : Matrix (Fin D) (Fin D) ℂ) * A 0 i *
@@ -723,7 +723,7 @@ of arXiv:1804.04964, Theorem `thm:inj_MPS`, line 724.
 If two cyclic gauge families relate the same injective chain `A` to `B`, then
 they differ by one nonzero scalar, independent of the bond. -/
 theorem fundamentalTheorem_injectiveMPSChain_gauge_unique {n d D : ℕ} [NeZero n]
-    (hD : 0 < D) (A B : MPSChainTensor d D n) (hA : IsInjective A)
+    (hD : 0 < D) (A B : MPSChainTensor (Fin d) (Fin D) n) (hA : IsInjective A)
     (Z Z' : Fin n → GL (Fin D) ℂ)
     (hZ : ∀ (k : Fin n) (i : Fin d),
       B k i = (Z k : Matrix (Fin D) (Fin D) ℂ) * A k i *

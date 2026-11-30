@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialRank
 import QICLean.ManyBody.Sites.PlacedConfiguration
 import QICLean.Algebra.OperatorSchmidt.Basic
+import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.ManyBody.Entropy.SupportedMarginalTails
 import QICLean.Entropy.Surprisal.FilterMoment
 import QICLean.ManyBody.Sites.RegionState
@@ -33,23 +34,6 @@ open Matrix
 open scoped BigOperators Kronecker
 
 /-! ### Cuts inside one bulk region -/
-
-namespace Matrix
-
-/-- Operator Schmidt rank is submultiplicative along powers, including the zeroth power.
-Supporting algebra for ALVV, arXiv:1602.08828v2, Theorem `thm:Cheby-AGSP`, item 4,
-lines 825–826 and 848. -/
-private theorem operatorSchmidtRank_pow_le
-    {l n : Type*} [Fintype l] [Fintype n] [DecidableEq l] [DecidableEq n]
-    (M : Matrix (l × n) (l × n) ℂ) (r : ℕ) :
-    operatorSchmidtRank (M ^ r) ≤ operatorSchmidtRank M ^ r := by
-  induction r with
-  | zero => simpa only [pow_zero] using operatorSchmidtRank_one_le
-  | succ r ih =>
-    rw [pow_succ, pow_succ]
-    exact (operatorSchmidtRank_mul_le _ _).trans (Nat.mul_le_mul_right _ ih)
-
-end Matrix
 
 noncomputable section
 namespace TNLean.MPS.AreaLaw

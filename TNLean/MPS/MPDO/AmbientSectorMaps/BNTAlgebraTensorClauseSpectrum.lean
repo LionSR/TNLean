@@ -79,7 +79,7 @@ structure TwoSiteMultiplicitySpectrum {M : MPOTensor d D}
     (H : BNTAlgebraTensorClause M) where
   /-- The vertical canonical decomposition of the two-site blocking from
   arXiv:1606.00608, Appendix C.4, lines 2046--2049. -/
-  decomposition : CPSVVerticalDecomposition (blockTwo M)
+  decomposition : CPSVVerticalDecomposition (M.blockOp 2)
   /-- The bijection matching the one-site product sectors with the two-site sectors from
   arXiv:1606.00608, Appendix C.4, lines 2050--2054. -/
   relabel : Fin H.labelCount ≃ Fin decomposition.labelCount
@@ -156,7 +156,7 @@ Source: arXiv:1606.00608, Theorem 4.14(ii) and Appendix C.4, lines 2046--2058
 of `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
 noncomputable def toTwoSiteExactSectorGauge
     {M : MPOTensor d D} (H : BNTAlgebraTensorClause M)
-    (hCanonical : MPTensor.IsCPSVCanonicalForm M)
+    (hCanonical : MPTensor.IsCanonicalForm M)
     (hM : IsMPDO M) :
     TwoSiteExactSectorGauge H := by
   classical
@@ -225,19 +225,19 @@ noncomputable def toTwoSiteExactSectorGauge
       weight_ne_zero := fun γ r ↦ (hProductPos γ r).ne' }
   }
   have hBlockedExpansion : ∀ (L : ℕ), 0 < L →
-      mpo (verticalTensor (blockTwo M)) L =
+      mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
         ∑ γ, P.coeff L γ • mpo (H.tensor γ) L := by
     intro L hL
     have hOne := mpo_eq_sum_of_coisometry_reconstruction
       H.weight H.tensor (verticalTensor M) H.verticalCoisometry
       H.coisometry H.reconstruction hL
     have hSecond :
-        mpo (verticalTensor (blockTwo M)) L =
+        mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
           ∑ α, ∑ β,
             ((∑ q, H.weight α q ^ L) * (∑ r, H.weight β r ^ L)) •
               (mpo (H.tensor α) L *
                 mpo (H.tensor β) L) := by
-      rw [verticalTensor_blockTwo, mpo_mulTensor, hOne]
+      rw [mpo_mulTensor, hOne]
       rw [Finset.sum_mul]
       apply Finset.sum_congr rfl
       intro α _
@@ -348,17 +348,18 @@ noncomputable def toTwoSiteExactSectorGauge
         rw [Finset.mul_sum]
         ring_nf
   have hPBlocked : MPTensor.SameMPV₂Pos
-      (verticalTensor (blockTwo M)) P.toTensor := by
+      (verticalTensor (M.blockOp 2)) P.toTensor := by
     intro L hL σ
     let ket : Fin L → Fin D := fun l ↦ (σ l).1
     let bra : Fin L → Fin D := fun l ↦ (σ l).2
     have hEntry := congrFun (congrFun (hBlockedExpansion L hL) ket) bra
-    rw [← mpv_pair (verticalTensor (blockTwo M)) ket bra] at hEntry
+    rw [← mpv_pair (mulTensor (verticalTensor M) (verticalTensor M)) ket bra] at hEntry
     simp only [Matrix.sum_apply, Matrix.smul_apply, ← mpv_pair, smul_eq_mul] at hEntry
-    exact hEntry.trans (P.mpv_toTensor_eq_sum_coeff σ).symm
-  let D₂ : CPSVVerticalDecomposition (blockTwo M) := Classical.choice
-    ((isCPSVCanonicalForm_blockTwo hCanonical).hasVerticalBNTGroupingInputs
-      (blockTwo M) hM.blockTwo).exists_cpsvVerticalDecomposition
+    exact (sameMPV₂_verticalTensor_blockOp_two_mulTensor M L σ).trans
+      (hEntry.trans (P.mpv_toTensor_eq_sum_coeff σ).symm)
+  let D₂ : CPSVVerticalDecomposition (M.blockOp 2) := Classical.choice
+    ((isCanonicalForm_blockOp hCanonical 2 (by omega)).hasVerticalBNTGroupingInputs
+      (M.blockOp 2) (hM.blockOp 2 (by omega))).exists_cpsvVerticalDecomposition
   let Q : MPSTensor.SectorDecomposition (Fin D × Fin D) := {
     basisCount := D₂.labelCount
     basisDim := D₂.bondDim
@@ -380,46 +381,46 @@ noncomputable def toTwoSiteExactSectorGauge
     · intro k N hN σ
       rfl
   have hQBlocked : MPTensor.SameMPV₂Pos
-      (verticalTensor (blockTwo M)) Q.toTensor :=
-    (MPSTensor.sameMPV₂Pos_of_coisometry_reconstruction
-      (verticalTensor (blockTwo M))
+      (verticalTensor (M.blockOp 2)) Q.toTensor :=
+    (sameMPV₂Pos_of_coisometry_reconstruction_bond
+      (verticalTensor (M.blockOp 2))
       (verticalAssembledTensor D₂.bondDim D₂.multiplicity
         D₂.weight D₂.tensor)
       D₂.verticalCoisometry D₂.coisometry D₂.reconstruction).trans
         hQAssembly.symm
-  have hPBNT : MPSTensor.IsCPSVBasisOfNormalTensors P.toTensor
+  have hPBNT : MPSTensor.IsBasisOfNormalTensors P.toTensor
       (fun γ ↦ ⟨H.bondDim γ, H.tensor γ⟩) := {
-    blocks_normal := H.isCPSVBNT.blocks_normal
+    blocks_normal := H.isBasisOfNormalTensors.blocks_normal
     spans_mpv := fun L _ ↦
       ⟨P.coeff L, fun σ ↦ P.mpv_toTensor_eq_sum_coeff σ⟩
-    eventually_li := H.isCPSVBNT.eventually_li
+    eventually_li := H.isBasisOfNormalTensors.eventually_li
   }
-  have hD₂BNTOnP : MPSTensor.IsCPSVBasisOfNormalTensors P.toTensor
+  have hD₂BNTOnP : MPSTensor.IsBasisOfNormalTensors P.toTensor
       (fun δ ↦ ⟨D₂.bondDim δ, D₂.tensor δ⟩) :=
-    D₂.isCPSVBNT.of_sameMPV₂Pos hPBlocked
-  have hHBNTOnQ : MPSTensor.IsCPSVBasisOfNormalTensors Q.toTensor
+    D₂.isBasisOfNormalTensors.of_sameMPV₂Pos hPBlocked
+  have hHBNTOnQ : MPSTensor.IsBasisOfNormalTensors Q.toTensor
       (fun γ ↦ ⟨H.bondDim γ, H.tensor γ⟩) :=
     hPBNT.of_sameMPV₂Pos (hPBlocked.symm.trans hQBlocked)
   letI : ∀ γ, NeZero (H.bondDim γ) := fun γ ↦
-    ⟨(H.isCPSVBNT.blocks_dim_pos γ).ne'⟩
+    ⟨(H.isBasisOfNormalTensors.blocks_dim_pos γ).ne'⟩
   letI : ∀ δ, NeZero (D₂.bondDim δ) := fun δ ↦
-    ⟨(D₂.isCPSVBNT.blocks_dim_pos δ).ne'⟩
+    ⟨(D₂.isBasisOfNormalTensors.blocks_dim_pos δ).ne'⟩
   have hForwardMatch : ∀ γ : Fin H.labelCount,
       ∃ δ : Fin D₂.labelCount,
         MPSTensor.MPVBlockPhaseEquiv (H.tensor γ) (D₂.tensor δ) := by
     intro γ
-    exact P.exists_phase_match_of_isCPSVBasisOfNormalTensors
-      D₂.tensor H.isCPSVBNT.blocks_normal
-      H.isCPSVBNT.blocks_not_gaugePhaseEquiv
-      D₂.isCPSVBNT.blocks_normal hD₂BNTOnP γ
+    exact P.exists_phase_match_of_isBasisOfNormalTensors
+      D₂.tensor H.isBasisOfNormalTensors.blocks_normal
+      H.isBasisOfNormalTensors.blocks_not_gaugePhaseEquiv
+      D₂.isBasisOfNormalTensors.blocks_normal hD₂BNTOnP γ
   have hReverseMatch : ∀ δ : Fin D₂.labelCount,
       ∃ γ : Fin H.labelCount,
         MPSTensor.MPVBlockPhaseEquiv (D₂.tensor δ) (H.tensor γ) := by
     intro δ
-    exact Q.exists_phase_match_of_isCPSVBasisOfNormalTensors
-      H.tensor D₂.isCPSVBNT.blocks_normal
-      D₂.isCPSVBNT.blocks_not_gaugePhaseEquiv
-      H.isCPSVBNT.blocks_normal hHBNTOnQ δ
+    exact Q.exists_phase_match_of_isBasisOfNormalTensors
+      H.tensor D₂.isBasisOfNormalTensors.blocks_normal
+      D₂.isBasisOfNormalTensors.blocks_not_gaugePhaseEquiv
+      H.isBasisOfNormalTensors.blocks_normal hHBNTOnQ δ
   choose f hfPhase using hForwardMatch
   choose q hqPhase using hReverseMatch
   have hfInjective : Function.Injective f := by
@@ -432,8 +433,8 @@ noncomputable def toTwoSiteExactSectorGauge
     have hPhase := (hfPhase γ₁).trans h₂.symm
     obtain ⟨hDim, hGauge⟩ :=
       hPhase.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
-        (H.isCPSVBNT.blocks_normal γ₁) (H.isCPSVBNT.blocks_normal γ₂)
-    exact H.isCPSVBNT.blocks_not_gaugePhaseEquiv γ₁ γ₂ hNe hDim hGauge
+        (H.isBasisOfNormalTensors.blocks_normal γ₁) (H.isBasisOfNormalTensors.blocks_normal γ₂)
+    exact H.isBasisOfNormalTensors.blocks_not_gaugePhaseEquiv γ₁ γ₂ hNe hDim hGauge
   have hqInjective : Function.Injective q := by
     intro δ₁ δ₂ hEq
     by_contra hNe
@@ -444,8 +445,8 @@ noncomputable def toTwoSiteExactSectorGauge
     have hPhase := (hqPhase δ₁).trans h₂.symm
     obtain ⟨hDim, hGauge⟩ :=
       hPhase.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
-        (D₂.isCPSVBNT.blocks_normal δ₁) (D₂.isCPSVBNT.blocks_normal δ₂)
-    exact D₂.isCPSVBNT.blocks_not_gaugePhaseEquiv δ₁ δ₂ hNe hDim hGauge
+        (D₂.isBasisOfNormalTensors.blocks_normal δ₁) (D₂.isBasisOfNormalTensors.blocks_normal δ₂)
+    exact D₂.isBasisOfNormalTensors.blocks_not_gaugePhaseEquiv δ₁ δ₂ hNe hDim hGauge
   have hCard : Fintype.card (Fin H.labelCount) =
       Fintype.card (Fin D₂.labelCount) :=
     Nat.le_antisymm (Fintype.card_le_of_injective f hfInjective)
@@ -461,8 +462,8 @@ noncomputable def toTwoSiteExactSectorGauge
           (D₂.tensor (sigma γ)) := by
     intro γ
     exact (hfPhase γ).dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
-      (H.isCPSVBNT.blocks_normal γ)
-      (D₂.isCPSVBNT.blocks_normal (sigma γ))
+      (H.isBasisOfNormalTensors.blocks_normal γ)
+      (D₂.isBasisOfNormalTensors.blocks_normal (sigma γ))
   choose hdim hGaugePhase using hGaugeExists
   choose gauge zeta hzetaNe hTensor using hGaugePhase
   have hzetaMPV : ∀ (γ : Fin H.labelCount) (N : ℕ), 0 < N →
@@ -479,13 +480,13 @@ noncomputable def toTwoSiteExactSectorGauge
     have hHH : Tendsto
         (fun N ↦ ‖MPTensor.mpvOverlap (α := Fin D × Fin D)
           (H.tensor γ) (H.tensor γ) N‖) atTop (nhds (1 : ℝ)) := by
-      simpa using (H.isCPSVBNT.blocks_normal γ).selfOverlap_tendsto_one.norm
+      simpa using (H.isBasisOfNormalTensors.blocks_normal γ).selfOverlap_tendsto_one.norm
     have hDD : Tendsto
         (fun N ↦ ‖MPTensor.mpvOverlap (α := Fin D × Fin D)
           (D₂.tensor (f γ)) (D₂.tensor (f γ)) N‖)
         atTop (nhds (1 : ℝ)) := by
       simpa using
-        (D₂.isCPSVBNT.blocks_normal (f γ)).selfOverlap_tendsto_one.norm
+        (D₂.isBasisOfNormalTensors.blocks_normal (f γ)).selfOverlap_tendsto_one.norm
     exact MPSTensor.norm_eq_one_of_selfOverlap_scale_pos hHH hDD
       (MPSTensor.mpvOverlap_self_scale_of_mpv_eq_pow_mul_pos
         (hzetaMPV γ))
@@ -496,7 +497,7 @@ noncomputable def toTwoSiteExactSectorGauge
       LinearIndependent ℂ
         (fun γ : Fin H.labelCount ↦
           MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L) := by
-    obtain ⟨L₀, hL₀⟩ := H.isCPSVBNT.eventually_li
+    obtain ⟨L₀, hL₀⟩ := H.isBasisOfNormalTensors.eventually_li
     exact Filter.eventually_atTop.mpr
       ⟨L₀ + 1, fun L hL ↦ hL₀ L (by omega)⟩
   have hStateExpansionEq : ∀ᶠ L in atTop,
@@ -691,7 +692,7 @@ Source: arXiv:1606.00608, Appendix C.4, lines 2046--2058 of
 `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
 noncomputable def toTwoSiteMultiplicitySpectrum
     {M : MPOTensor d D} (H : BNTAlgebraTensorClause M)
-    (hCanonical : MPTensor.IsCPSVCanonicalForm M)
+    (hCanonical : MPTensor.IsCanonicalForm M)
     (hM : IsMPDO M) :
     TwoSiteMultiplicitySpectrum H :=
   (H.toTwoSiteExactSectorGauge hCanonical hM).toTwoSiteMultiplicitySpectrum

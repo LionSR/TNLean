@@ -15,9 +15,9 @@ vectors, and the finite family of normal tensors may be relabelled.
 
 ## Main results
 
-* `MPSTensor.IsCPSVBasisOfNormalTensors.of_sameMPV₂Pos`: transport along equality of all
+* `MPSTensor.IsBasisOfNormalTensors.of_sameMPV₂Pos`: transport along equality of all
   positive-length matrix product vectors.
-* `MPSTensor.IsCPSVBasisOfNormalTensors.reindex`: relabel a basis along an equivalence of finite
+* `MPSTensor.IsBasisOfNormalTensors.reindex`: relabel a basis along an equivalence of finite
   label types.
 
 These invariances concern the definition in arXiv:1606.00608, lines 271--274.
@@ -29,18 +29,19 @@ open scoped BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] {D₁ D₂ g g₁ g₂ : ℕ}
+variable {α β₁ β₂ : Type*} [Fintype α] [Fintype β₁] [DecidableEq β₁]
+  [Fintype β₂] [DecidableEq β₂] {g g₁ g₂ : ℕ}
 
 /-- A basis of normal tensors remains such after replacing the represented tensor by one with
 the same matrix product vectors at every positive length.
 
 This transports the spanning clause in arXiv:1606.00608, lines 271--274; normality and eventual
 linear independence concern only the basis family and are unchanged. -/
-theorem IsCPSVBasisOfNormalTensors.of_sameMPV₂Pos
-    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
+theorem IsBasisOfNormalTensors.of_sameMPV₂Pos
+    {A : MPTensor α β₁} {B : MPTensor α β₂}
     {basis : (j : Fin g) → Σ Dj : ℕ, MPTensor α (Fin Dj)}
-    (hBNT : IsCPSVBasisOfNormalTensors A basis) (hAB : SameMPV₂Pos A B) :
-    IsCPSVBasisOfNormalTensors B basis := by
+    (hBNT : IsBasisOfNormalTensors A basis) (hAB : SameMPV₂Pos A B) :
+    IsBasisOfNormalTensors B basis := by
   refine ⟨hBNT.blocks_normal, ?_, hBNT.eventually_li⟩
   intro N hN
   obtain ⟨c, hc⟩ := hBNT.spans_mpv N hN
@@ -50,10 +51,10 @@ theorem IsCPSVBasisOfNormalTensors.of_sameMPV₂Pos
 linear-independence properties.
 
 This is the label-invariance of the definition in arXiv:1606.00608, lines 271--274. -/
-theorem IsCPSVBasisOfNormalTensors.reindex
-    {A : MPTensor α (Fin D₁)} {basis : (j : Fin g₂) → Σ Dj : ℕ, MPTensor α (Fin Dj)}
-    (hBNT : IsCPSVBasisOfNormalTensors A basis) (e : Fin g₁ ≃ Fin g₂) :
-    IsCPSVBasisOfNormalTensors A (fun j ↦ basis (e j)) := by
+theorem IsBasisOfNormalTensors.reindex
+    {A : MPTensor α β₁} {basis : (j : Fin g₂) → Σ Dj : ℕ, MPTensor α (Fin Dj)}
+    (hBNT : IsBasisOfNormalTensors A basis) (e : Fin g₁ ≃ Fin g₂) :
+    IsBasisOfNormalTensors A (fun j ↦ basis (e j)) := by
   refine ⟨fun j ↦ hBNT.blocks_normal (e j), ?_, ?_⟩
   · intro N hN
     obtain ⟨c, hc⟩ := hBNT.spans_mpv N hN
@@ -70,10 +71,10 @@ theorem IsCPSVBasisOfNormalTensors.reindex
 
 The three clauses of arXiv:1606.00608, lines 271--274, are invariant: normality, the spanning
 identities read at relabelled configurations, and linear independence of the relabelled states. -/
-theorem IsCPSVBasisOfNormalTensors.reindexPhysical {α' : Type*} [Fintype α']
-    {A : MPTensor α (Fin D₁)} {basis : (j : Fin g) → Σ Dj : ℕ, MPTensor α (Fin Dj)}
-    (hBNT : IsCPSVBasisOfNormalTensors A basis) (e : α' ≃ α) :
-    IsCPSVBasisOfNormalTensors (Kraus.reindexPhysical e A)
+theorem IsBasisOfNormalTensors.reindexPhysical {α' : Type*} [Fintype α']
+    {A : MPTensor α β₁} {basis : (j : Fin g) → Σ Dj : ℕ, MPTensor α (Fin Dj)}
+    (hBNT : IsBasisOfNormalTensors A basis) (e : α' ≃ α) :
+    IsBasisOfNormalTensors (Kraus.reindexPhysical e A)
       (fun j ↦ ⟨(basis j).1, Kraus.reindexPhysical e (basis j).2⟩) := by
   refine ⟨fun j ↦ (hBNT.blocks_normal j).reindexPhysical e, ?_, ?_⟩
   · intro N hN

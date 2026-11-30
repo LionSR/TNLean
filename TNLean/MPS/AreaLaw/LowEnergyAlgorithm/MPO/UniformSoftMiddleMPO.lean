@@ -9,6 +9,7 @@ import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
 import TNLean.MPS.Operator.Periodic.TraceChainHermitian
 import QICLean.ManyBody.Sites.Twirl
 import QICLean.Spectral.Filter.SoftTruncationHeatExpansion
+import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 import Mathlib.Tactic.Module
 
 /-!
@@ -35,21 +36,6 @@ open Matrix
 open scoped BigOperators Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
-
-private theorem heat_shift_to_fixed_center
-    {n : Type*} [Fintype n] [DecidableEq n]
-    (A : Matrix n n ℂ) (e p t : ℝ) (a : ℕ) :
-    NormedSpace.exp (-(((a : ℝ) / t) • (A - (p : ℂ) • 1))) =
-      (Real.exp ((p - e) / t)) ^ a •
-        NormedSpace.exp (-(((a : ℝ) / t) • (A - (e : ℂ) • 1))) := by
-  have harg : -(((a : ℝ) / t) • (A - (p : ℂ) • 1)) =
-      -(((a : ℝ) / t) • (A - (e : ℂ) • 1)) +
-        ((a : ℝ) / t * (p - e)) • (1 : Matrix n n ℂ) := by
-    simp only [smul_sub, neg_sub, ← Complex.coe_smul]
-    module
-  rw [harg, Matrix.exp_add_smul_one, ← Real.exp_nat_mul]
-  congr 2
-  ring
 
 /-- The native soft middle has one fixed family of site tensors and
 polynomial closing coefficients before every estimated lower energy. The
