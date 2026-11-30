@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
+import QICLean.Algebra.Matrix.ComplexOfRing
 import TNLean.MPS.Tensor.Defs
 import TNLean.Tactic.MatrixReciprocalSmul
 
@@ -132,4 +133,33 @@ theorem of_local_compression (hVW : V * W = 1)
 
 end IsReduction
 
+/-- Local reduction identities remain valid after applying a ring homomorphism to every
+entry. The conclusion includes all words, including the empty word. -/
+theorem isReduction_complexOfRing_of_local_compression {R : Type*} [CommRing R] (f : R →+* ℂ)
+    (B : α → Matrix β₂ β₂ R) (A : α → Matrix β₁ β₁ R)
+    (V : Matrix β₁ β₂ R) (W : Matrix β₂ β₁ R)
+    (hVW : V * W = 1) (hletter : ∀ i, V * B i * W = A i)
+    (hinsert : ∀ i j, B i * W * V * B j = B i * B j) :
+    IsReduction (fun i ↦ Matrix.complexOfRing f (B i)) (fun i ↦ Matrix.complexOfRing f (A i))
+      (Matrix.complexOfRing f V) (Matrix.complexOfRing f W) := by
+  apply IsReduction.of_local_compression
+  · rw [← Matrix.complexOfRing_mul, hVW, Matrix.complexOfRing_one]
+  · intro i
+    simp only [← Matrix.complexOfRing_mul, hletter]
+  · intro i j
+    simp only [← Matrix.complexOfRing_mul, hinsert]
+
 end MPTensor
+
+namespace Matrix
+
+open scoped Kronecker
+
+/-- Entrywise ring maps preserve the Kronecker products in fusion and action reductions. -/
+theorem complexOfRing_kronecker {R : Type*} [CommRing R] (f : R →+* ℂ) {m n p q : Type*}
+    (X : Matrix m n R) (Y : Matrix p q R) :
+    complexOfRing f (X ⊗ₖ Y) = complexOfRing f X ⊗ₖ complexOfRing f Y := by
+  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
+  simp only [complexOfRing_apply, Matrix.kronecker_apply, map_mul]
+
+end Matrix
