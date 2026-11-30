@@ -43,12 +43,14 @@ This is the algebraic consequence of `E² = E`: the product family `{AᵢAⱼ}` 
 combination of `{Aₖ}`, and a strong induction on the word length propagates this to all nonempty
 words. -/
 private theorem evalWord_mem_span_of_isTransferIdempotent
-    (A : MPSTensor d D) (hRFP : IsTransferIdempotent A) :
-    ∀ w : List (Fin d), w ≠ [] →
+    {α : Type*} [Fintype α]
+    (A : MPTensor α (Fin D)) (hRFP : IsTransferIdempotent A) :
+    ∀ w : List α, w ≠ [] →
       Kraus.evalWord A w ∈ Submodule.span ℂ (Set.range A) := by
+  classical
   obtain ⟨V, _, hprod⟩ := (isTransferIdempotent_iff_kraus_isometry A).1 hRFP
   have hmain :
-      ∀ n : ℕ, ∀ w : List (Fin d), w.length = n → w ≠ [] →
+      ∀ n : ℕ, ∀ w : List α, w.length = n → w ≠ [] →
         Kraus.evalWord A w ∈ Submodule.span ℂ (Set.range A) := by
     intro n
     refine Nat.strong_induction_on n ?_
@@ -63,19 +65,19 @@ private theorem evalWord_mem_span_of_isTransferIdempotent
         | cons j w =>
             have hword :
                 Kraus.evalWord A (i :: j :: w) =
-                  ∑ k : Fin d, V (i, j) k • Kraus.evalWord A (k :: w) := by
+                  ∑ k : α, V (i, j) k • Kraus.evalWord A (k :: w) := by
               calc
                 Kraus.evalWord A (i :: j :: w) = (A i * A j) * Kraus.evalWord A w := by
                   simp [Kraus.evalWord, Matrix.mul_assoc]
-                _ = (∑ k : Fin d, V (i, j) k • A k) * Kraus.evalWord A w := by
+                _ = (∑ k : α, V (i, j) k • A k) * Kraus.evalWord A w := by
                   rw [hprod]
-                _ = ∑ k : Fin d, V (i, j) k • Kraus.evalWord A (k :: w) := by
+                _ = ∑ k : α, V (i, j) k • Kraus.evalWord A (k :: w) := by
                   simp [Kraus.evalWord, Finset.sum_mul]
             rw [hword]
             simpa using
               (Submodule.sum_mem (Submodule.span ℂ (Set.range A))
                 (t := Finset.univ)
-                (f := fun k : Fin d => V (i, j) k • Kraus.evalWord A (k :: w))
+                (f := fun k : α => V (i, j) k • Kraus.evalWord A (k :: w))
                 (by
                   intro k hk
                   refine Submodule.smul_mem _ _ ?_
@@ -97,7 +99,7 @@ single-site injectivity.
 Source context: CPSV16, Appendix B, lines 1274--1300, proves a stronger structural
 decomposition for the paper's normal-tensor notion. The present implication is the
 project's span-collapse precursor and is not a formalization of that lemma. -/
-theorem rfp_nt_structural (A : MPSTensor d D)
+theorem rfp_nt_structural {α : Type*} [Fintype α] (A : MPTensor α (Fin D))
     (hNT : Kraus.IsNormal A) (hRFP : IsTransferIdempotent A) :
     Kraus.IsInjective A := by
   obtain ⟨N, hNpos, hNinj⟩ := hNT

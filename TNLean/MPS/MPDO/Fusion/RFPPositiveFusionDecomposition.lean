@@ -161,11 +161,8 @@ theorem cpsvVerticalDecomposition_of_grouped_orthogonal_sectors
   have hForward : ∀ ab, U * verticalTensor M ab * Uᴴ =
       verticalAssembledTensor dim mult weight A ab := by
     intro ab
-    -- The block-row lemmas index letters by `Fin s`; apply them along `Fintype.equivFin`.
-    let e : Fin (Fintype.card (Fin D × Fin D)) ≃ Fin D × Fin D := (Fintype.equivFin _).symm
-    have hSigma := Matrix.sigmaBlockRow_conjugation (fun i ↦ verticalTensor M (e i))
-      (fun q i ↦ B q (e i)) Wflat hIsoFlat hOrthFlat (fun q i ↦ hInterFlat q (e i)) (e.symm ab)
-    simp only [e.apply_symm_apply] at hSigma
+    have hSigma := Matrix.sigmaBlockRow_conjugation (verticalTensor M) B Wflat
+      hIsoFlat hOrthFlat hInterFlat ab
     dsimp only [U]
     rw [Matrix.conjTranspose_reindex,
       show Matrix.reindex rowEquiv (Equiv.refl (Fin d))
@@ -186,10 +183,8 @@ theorem cpsvVerticalDecomposition_of_grouped_orthogonal_sectors
   have hReconstruction : ∀ ab, verticalTensor M ab = Uᴴ *
       verticalAssembledTensor dim mult weight A ab * U := by
     intro ab
-    let e : Fin (Fintype.card (Fin D × Fin D)) ≃ Fin D × Fin D := (Fintype.equivFin _).symm
-    have hSigma := Matrix.sigmaBlockRow_reconstruction (fun i ↦ verticalTensor M (e i))
-      (fun q i ↦ B q (e i)) Wflat (fun i ↦ hReconstructFlat (e i)) (e.symm ab)
-    simp only [e.apply_symm_apply] at hSigma
+    have hSigma := Matrix.sigmaBlockRow_reconstruction (verticalTensor M) B Wflat
+      hReconstructFlat ab
     rw [hSigma]
     dsimp only [U]
     rw [Matrix.conjTranspose_reindex]

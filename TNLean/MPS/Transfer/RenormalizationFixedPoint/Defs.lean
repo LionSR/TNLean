@@ -42,15 +42,16 @@ rectangular isometry `V`, with `V†V = 1`, then the transfer map is idempotent.
 This is the Kraus-family implication used in arXiv:1606.00608, lines 1205--1209.
 
 See `isTransferIdempotent_iff_kraus_isometry` for the full equivalence (both directions). -/
-theorem isTransferIdempotent_of_kraus_isometry (A : MPSTensor d D)
-    (V : Matrix (Fin d × Fin d) (Fin d) ℂ)
+theorem isTransferIdempotent_of_kraus_isometry {α : Type*} [Fintype α] [DecidableEq α]
+    (A : MPTensor α (Fin D))
+    (V : Matrix (α × α) α ℂ)
     (hV : V.conjTranspose * V = 1)
-    (hprod : ∀ i₁ i₂ : Fin d,
-      A i₁ * A i₂ = ∑ j : Fin d, V (i₁, i₂) j • A j) :
+    (hprod : ∀ i₁ i₂ : α,
+      A i₁ * A i₂ = ∑ j : α, V (i₁, i₂) j • A j) :
     IsTransferIdempotent A := by
   -- Extract the orthogonality relation from V†V = 1.
-  have hV_entry : ∀ j k : Fin d,
-      ∑ x₁ : Fin d, ∑ x₂ : Fin d,
+  have hV_entry : ∀ j k : α,
+      ∑ x₁ : α, ∑ x₂ : α,
         V (x₁, x₂) j * star (V (x₁, x₂) k) =
         if k = j then 1 else 0 := by
     intro j k
@@ -61,15 +62,15 @@ theorem isTransferIdempotent_of_kraus_isometry (A : MPSTensor d D)
   simp only [LinearMap.comp_apply, Kraus.transferMap_apply]
   -- Step 1: Distribute the outer sum and rewrite products using conjTranspose_mul.
   -- LHS = ∑ i₁ i₂, (A i₁ * A i₂) * X * (A i₁ * A i₂)†
-  have step1 : ∀ (i₁ i₂ : Fin d),
+  have step1 : ∀ (i₁ i₂ : α),
       A i₁ * (A i₂ * X * (A i₂)ᴴ) * (A i₁)ᴴ =
       (A i₁ * A i₂) * X * (A i₁ * A i₂)ᴴ := by
     intro i₁ i₂; rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
   -- Step 2: Substitute hprod and show both Kraus families give the same sum.
   -- This follows the pattern of `kraus_same_map_of_unitary_combination`.
-  suffices h : ∑ i₁ : Fin d, ∑ i₂ : Fin d,
+  suffices h : ∑ i₁ : α, ∑ i₂ : α,
       (A i₁ * A i₂) * X * (A i₁ * A i₂)ᴴ =
-      ∑ j : Fin d, A j * X * (A j)ᴴ by
+      ∑ j : α, A j * X * (A j)ᴴ by
     simp_rw [Finset.mul_sum, Finset.sum_mul, step1]; exact h
   -- Substitute hprod into LHS
   simp_rw [hprod]
@@ -95,8 +96,8 @@ theorem isTransferIdempotent_of_kraus_isometry (A : MPSTensor d D)
   simp only [ite_smul, one_smul, zero_smul, sum_ite_eq', mem_univ, ↓reduceIte]
 
 /-- The RFP condition is equivalent to a Kraus-level condition: there exists
-an isometry `V : Fin d × Fin d → Fin d → ℂ` (i.e. a `(d²×d)` matrix) such
-that `A i₁ * A i₂ = ∑ j, V (i₁, i₂) j • A j` for all `i₁ i₂`.
+an isometry `V : Matrix (α × α) α ℂ` such that
+`A i₁ * A i₂ = ∑ j, V (i₁, i₂) j • A j` for all `i₁ i₂`.
 
 **Forward direction**: `E² = E` means the product Kraus family `{Aᵢ₁ Aᵢ₂}`
 and the single family `{Aⱼ}` define the same CPM. By rectangular Kraus freedom
@@ -107,12 +108,13 @@ rectangular isometry `V` with `V†V = 1`.
 
 See arXiv:1606.00608, Definition `defRFP`, lines 420--424, and its Kraus-family
 argument at lines 1205--1209; see also Wolf Theorem 2.1 item 4. -/
-theorem isTransferIdempotent_iff_kraus_isometry (A : MPSTensor d D) :
+theorem isTransferIdempotent_iff_kraus_isometry {α : Type*} [Fintype α] [DecidableEq α]
+    (A : MPTensor α (Fin D)) :
     IsTransferIdempotent A ↔
-      ∃ V : Matrix (Fin d × Fin d) (Fin d) ℂ,
+      ∃ V : Matrix (α × α) α ℂ,
         V.conjTranspose * V = 1 ∧
-        ∀ i₁ i₂ : Fin d,
-          A i₁ * A i₂ = ∑ j : Fin d, V (i₁, i₂) j • A j := by
+        ∀ i₁ i₂ : α,
+          A i₁ * A i₂ = ∑ j : α, V (i₁, i₂) j • A j := by
   constructor
   · -- Forward direction: E² = E ⟹ product Kraus family = single Kraus family,
     -- then rectangular Kraus freedom gives the isometry V.
@@ -121,14 +123,14 @@ theorem isTransferIdempotent_iff_kraus_isometry (A : MPSTensor d D) :
     -- LHS = ∑ i₁ i₂, (A i₁ * A i₂) * X * (A i₁ * A i₂)†
     -- RHS = ∑ j, A j * X * (A j)†
     have hmap : ∀ X : Matrix (Fin D) (Fin D) ℂ,
-        ∑ p : Fin d × Fin d, (A p.1 * A p.2) * X * (A p.1 * A p.2)ᴴ =
-        ∑ j : Fin d, A j * X * (A j)ᴴ := by
+        ∑ p : α × α, (A p.1 * A p.2) * X * (A p.1 * A p.2)ᴴ =
+        ∑ j : α, A j * X * (A j)ᴴ := by
       intro X
       have h := congr_fun (congr_arg DFunLike.coe hRFP) X
       simp only [Module.End.mul_apply, Kraus.transferMap_apply] at h
       rw [← h]
-      rw [show ∑ p : Fin d × Fin d, (A p.1 * A p.2) * X * (A p.1 * A p.2)ᴴ =
-          ∑ i₁ : Fin d, ∑ i₂ : Fin d,
+      rw [show ∑ p : α × α, (A p.1 * A p.2) * X * (A p.1 * A p.2)ᴴ =
+          ∑ i₁ : α, ∑ i₂ : α,
             (A i₁ * A i₂) * X * (A i₁ * A i₂)ᴴ from Fintype.sum_prod_type _]
       apply Finset.sum_congr rfl; intro i₁ _
       simp_rw [Finset.mul_sum, Finset.sum_mul]
@@ -136,8 +138,8 @@ theorem isTransferIdempotent_iff_kraus_isometry (A : MPSTensor d D) :
       rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
     -- Step 2: Apply rectangular Kraus freedom (Wolf Theorem 2.1 item 4).
     obtain ⟨V, hV_iso, hV_decomp⟩ := kraus_rectangular_freedom'
-      (fun p : Fin d × Fin d => A p.1 * A p.2) A hmap
-      (by simp only [Fintype.card_fin, Fintype.card_prod]; exact Nat.le_mul_self d)
+      (fun p : α × α => A p.1 * A p.2) A hmap
+      (by simp only [Fintype.card_prod]; exact Nat.le_mul_self _)
     exact ⟨V, hV_iso, fun i₁ i₂ => hV_decomp (i₁, i₂)⟩
   · -- Backward direction: proved as `isTransferIdempotent_of_kraus_isometry`
     rintro ⟨V, hV, hprod⟩

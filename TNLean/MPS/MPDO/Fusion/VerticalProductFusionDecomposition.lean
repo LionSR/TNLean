@@ -105,16 +105,13 @@ private theorem groupedFusionCoisometry_fusion
         (chi O hMult).matrix α β γ ⊗ₖ B γ ab := by
   let T := (mulTensor (B α)
     (B β))
-  -- The block-row lemmas index letters by `Fin s`; apply them along `Fintype.equivFin`.
-  let e : Fin (Fintype.card (Fin D × Fin D)) ≃ Fin D × Fin D := (Fintype.equivFin _).symm
-  have hsigma := Matrix.sigmaBlockRow_conjugation (fun i ↦ T (e i))
-    (fun k i ↦ O.coefficient (distinguishedPair hMult α β) k •
-      B (O.label (distinguishedPair hMult α β) k) (e i))
+  have hsigma := Matrix.sigmaBlockRow_conjugation T
+    (fun k v ↦ O.coefficient (distinguishedPair hMult α β) k •
+      B (O.label (distinguishedPair hMult α β) k) v)
     (O.inclusion (distinguishedPair hMult α β))
     (O.inclusion_isometry (distinguishedPair hMult α β))
     (O.inclusion_orthogonal (distinguishedPair hMult α β))
-    (fun k i ↦ O.intertwine (distinguishedPair hMult α β) k (e i)) (e.symm ab)
-  simp only [e.apply_symm_apply] at hsigma
+    (O.intertwine (distinguishedPair hMult α β)) ab
   have hgroup := Matrix.reindex_blockDiagonal'_sigmaFiberBlockEquiv
     (O.label (distinguishedPair hMult α β)) dim
     (O.coefficient (distinguishedPair hMult α β)) (fun γ ↦ B γ ab)
@@ -172,13 +169,11 @@ private theorem groupedFusionCoisometry_reconstruction
         groupedFusionCoisometry O hMult α β := by
   let T := (mulTensor (B α)
     (B β))
-  let e : Fin (Fintype.card (Fin D × Fin D)) ≃ Fin D × Fin D := (Fintype.equivFin _).symm
-  have hsigma := Matrix.sigmaBlockRow_reconstruction (fun i ↦ T (e i))
-    (fun k i ↦ O.coefficient (distinguishedPair hMult α β) k •
-      B (O.label (distinguishedPair hMult α β) k) (e i))
+  have hsigma := Matrix.sigmaBlockRow_reconstruction T
+    (fun k v ↦ O.coefficient (distinguishedPair hMult α β) k •
+      B (O.label (distinguishedPair hMult α β) k) v)
     (O.inclusion (distinguishedPair hMult α β))
-    (fun i ↦ O.reconstruction (distinguishedPair hMult α β) (e i)) (e.symm ab)
-  simp only [e.apply_symm_apply] at hsigma
+    (O.reconstruction (distinguishedPair hMult α β)) ab
   have hgroup := Matrix.reindex_blockDiagonal'_sigmaFiberBlockEquiv
     (O.label (distinguishedPair hMult α β)) dim
     (O.coefficient (distinguishedPair hMult α β)) (fun γ ↦ B γ ab)

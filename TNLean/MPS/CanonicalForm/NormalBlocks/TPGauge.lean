@@ -334,7 +334,7 @@ private theorem scalar_fixedPoints_unitaryConj
           simp [hVV]
 
 private theorem bond_dim_ne_zero_of_exists_nonzero
-    {D : ℕ} (A : MPSTensor d D) (hA : ∃ i, A i ≠ 0) :
+    {α : Type*} {D : ℕ} (A : MPTensor α (Fin D)) (hA : ∃ i, A i ≠ 0) :
     D ≠ 0 := by
   intro hD
   rcases hA with ⟨i, hi⟩
@@ -347,14 +347,15 @@ private theorem bond_dim_ne_zero_of_exists_nonzero
   exact hi hzero
 
 private theorem gauge_blockwise_shared
-    (A : MPSTensor d D)
+    {α : Type*}
+    (A : MPTensor α (Fin D))
     {r0 : ℕ} {dim0 : Fin r0 → ℕ}
-    (blocks0 : (k : Fin r0) → MPSTensor d (dim0 k))
+    (blocks0 : (k : Fin r0) → MPTensor α (Fin (dim0 k)))
     (hSame0 :
       SameMPV₂ A
-        (toTensorFromBlocks (α := Fin d) (μ := fun _ : Fin r0 => (1 : ℂ)) blocks0))
+        (toTensorFromBlocks (α := α) (μ := fun _ : Fin r0 => (1 : ℂ)) blocks0))
     (hNonzero0 : ∀ k, ∃ i, blocks0 k i ≠ 0)
-    (blocks1 : (k : Fin r0) → MPSTensor d (dim0 k))
+    (blocks1 : (k : Fin r0) → MPTensor α (Fin (dim0 k)))
     (r1 : Fin r0 → ℝ)
     (hr1_pos : ∀ k, 0 < r1 k)
     (hSameGauge :
@@ -364,7 +365,7 @@ private theorem gauge_blockwise_shared
           (blocks1 k)) :
     SameMPV₂ A
         (toTensorFromBlocks
-          (α := Fin d) (μ := fun k : Fin r0 => (↑(Real.sqrt (r1 k)) : ℂ)) blocks1) ∧
+          (α := α) (μ := fun k : Fin r0 => (↑(Real.sqrt (r1 k)) : ℂ)) blocks1) ∧
       (∀ k : Fin r0, (↑(Real.sqrt (r1 k)) : ℂ) ≠ 0) ∧
       (∀ k, 0 < dim0 k) := by
   classical
@@ -375,15 +376,15 @@ private theorem gauge_blockwise_shared
       (D := dim0 k) (blocks0 k) (hNonzero0 k)
   have hSameBlocks :
       SameMPV₂
-        (toTensorFromBlocks (α := Fin d) (μ := fun _ : Fin r0 => (1 : ℂ)) blocks0)
-        (toTensorFromBlocks (α := Fin d) (μ := μ1) blocks1) := by
+        (toTensorFromBlocks (α := α) (μ := fun _ : Fin r0 => (1 : ℂ)) blocks0)
+        (toTensorFromBlocks (α := α) (μ := μ1) blocks1) := by
     intro N σ
     calc
-      mpv (toTensorFromBlocks (α := Fin d) (μ := fun _ : Fin r0 => (1 : ℂ)) blocks0) σ
+      mpv (toTensorFromBlocks (α := α) (μ := fun _ : Fin r0 => (1 : ℂ)) blocks0) σ
           = ∑ k : Fin r0, (1 : ℂ) ^ N * mpv (blocks0 k) σ := by
               simpa [smul_eq_mul] using
                 (mpv_toTensorFromBlocks_eq_sum
-                  (α := Fin d) (μ := fun _ : Fin r0 => (1 : ℂ)) (A := blocks0) (σ := σ))
+                  (α := α) (μ := fun _ : Fin r0 => (1 : ℂ)) (A := blocks0) (σ := σ))
       _ = ∑ k : Fin r0, (μ1 k) ^ N * mpv (blocks1 k) σ := by
             refine Finset.sum_congr rfl ?_
             intro k _
@@ -412,18 +413,18 @@ private theorem gauge_blockwise_shared
               (1 : ℂ) ^ N * mpv (blocks0 k) σ = mpv (blocks0 k) σ := by simp
               _ = (μ1 k) ^ N * (c ^ N * mpv (blocks0 k) σ) := hmulpow_apply.symm
               _ = (μ1 k) ^ N * mpv (blocks1 k) σ := by rw [hscale]
-      _ = mpv (toTensorFromBlocks (α := Fin d) (μ := μ1) blocks1) σ := by
+      _ = mpv (toTensorFromBlocks (α := α) (μ := μ1) blocks1) σ := by
             symm
             simpa [smul_eq_mul] using
-              (mpv_toTensorFromBlocks_eq_sum (α := Fin d) (μ := μ1) (A := blocks1) (σ := σ))
+              (mpv_toTensorFromBlocks_eq_sum (α := α) (μ := μ1) (A := blocks1) (σ := σ))
   have hSame1 :
-      SameMPV₂ A (toTensorFromBlocks (α := Fin d) (μ := μ1) blocks1) := by
+      SameMPV₂ A (toTensorFromBlocks (α := α) (μ := μ1) blocks1) := by
     intro N σ
     calc
       mpv A σ
-          = mpv (toTensorFromBlocks (α := Fin d) (μ := fun _ : Fin r0 => (1 : ℂ)) blocks0) σ :=
+          = mpv (toTensorFromBlocks (α := α) (μ := fun _ : Fin r0 => (1 : ℂ)) blocks0) σ :=
               hSame0 N σ
-      _ = mpv (toTensorFromBlocks (α := Fin d) (μ := μ1) blocks1) σ := hSameBlocks N σ
+      _ = mpv (toTensorFromBlocks (α := α) (μ := μ1) blocks1) σ := hSameBlocks N σ
   have hμne1 : ∀ k : Fin r0, μ1 k ≠ 0 := by
     intro k
     dsimp [μ1]
@@ -571,32 +572,34 @@ Source: arXiv:1606.00608, lines 1058--1077, applied independently to each nonzer
 block. The relation to the PGVWC07 unital orientation is recorded in
 `docs/paper-gaps/pgvwc07_ti_canonical_form_scope.tex`. -/
 theorem exists_tp_gauge_blockwise
-    (A : MPSTensor d D)
+    {α : Type*} [Fintype α]
+    (A : MPTensor α (Fin D))
     {r0 : ℕ} {dim0 : Fin r0 → ℕ}
-    (blocks0 : (k : Fin r0) → MPSTensor d (dim0 k))
+    (blocks0 : (k : Fin r0) → MPTensor α (Fin (dim0 k)))
     (hIrr0 : ∀ k, Kraus.IsIrreducibleFamily (blocks0 k))
     (hSame0 :
       SameMPV₂ A
-        (toTensorFromBlocks (α := Fin d) (μ := fun _ : Fin r0 => (1 : ℂ)) blocks0))
+        (toTensorFromBlocks (α := α) (μ := fun _ : Fin r0 => (1 : ℂ)) blocks0))
     (hNonzero0 : ∀ k, ∃ i, blocks0 k i ≠ 0) :
     ∃ μ1 : Fin r0 → ℂ,
-      ∃ blocks1 : (k : Fin r0) → MPSTensor d (dim0 k),
+      ∃ blocks1 : (k : Fin r0) → MPTensor α (Fin (dim0 k)),
         SameMPV₂ A
-          (toTensorFromBlocks (α := Fin d) (μ := μ1) blocks1) ∧
+          (toTensorFromBlocks (α := α) (μ := μ1) blocks1) ∧
         (∀ k, Kraus.IsIrreducibleFamily (blocks1 k)) ∧
-        (∀ k, ∑ i : Fin d, (blocks1 k i)ᴴ * blocks1 k i = 1) ∧
+        (∀ k, ∑ i : α, (blocks1 k i)ᴴ * blocks1 k i = 1) ∧
         (∀ k, 0 < μ1 k) ∧
         (∀ k, 0 < dim0 k) := by
   classical
   have htp :
       ∀ k : Fin r0,
-        ∃ (B : MPSTensor d (dim0 k)) (r : ℝ) (σ : Matrix (Fin (dim0 k)) (Fin (dim0 k)) ℂ),
+        ∃ (B : MPTensor α (Fin (dim0 k))) (r : ℝ)
+          (σ : Matrix (Fin (dim0 k)) (Fin (dim0 k)) ℂ),
           σ.PosDef ∧ 0 < r ∧
-          (∀ i : Fin d,
+          (∀ i : α,
             B i = CFC.sqrt σ *
               ((↑((Real.sqrt r)⁻¹) : ℂ) • blocks0 k i) * (CFC.sqrt σ)⁻¹) ∧
-          (∑ i : Fin d, (B i)ᴴ * B i = 1) ∧
-          GaugeEquiv (α := Fin d) (β := Fin (dim0 k))
+          (∑ i : α, (B i)ᴴ * B i = 1) ∧
+          GaugeEquiv (α := α) (β := Fin (dim0 k))
             (fun i => (↑((Real.sqrt r)⁻¹) : ℂ) • blocks0 k i) B := by
     intro k
     let : NeZero (dim0 k) :=
@@ -628,15 +631,15 @@ theorem exists_tp_gauge_blockwise
       dsimp [c]
       simp [hroot_ne]
     have hIrr_scaled :
-        Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin (dim0 k)) (fun i => c • blocks0 k i) :=
+        Kraus.IsIrreducibleFamily (ι := α) (n := Fin (dim0 k)) (fun i => c • blocks0 k i) :=
       isIrreducibleFamily_smul (D := dim0 k) hc_ne (blocks0 k) (hIrr0 k)
     have hIrr_gauge :
-        Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin (dim0 k))
+        Kraus.IsIrreducibleFamily (ι := α) (n := Fin (dim0 k))
           (Kraus.tpGauge (fun i => c • blocks0 k i) (σ1 k)) :=
       (Kraus.isIrreducibleFamily_tpGauge_iff
         (fun i => c • blocks0 k i) (σ1 k) (hσpd1 k)).2 hIrr_scaled
     have hEq :
-        blocks1 k = Kraus.tpGauge (ι := Fin d) (D := dim0 k) (fun i => c • blocks0 k i) (σ1 k) := by
+        blocks1 k = Kraus.tpGauge (ι := α) (D := dim0 k) (fun i => c • blocks0 k i) (σ1 k) := by
       funext i
       simpa [Kraus.tpGauge, c] using hform1 k i
     simpa [hEq, Kraus.tpGauge] using hIrr_gauge
@@ -724,36 +727,13 @@ theorem exists_pgvwc07_positiveLengthWitness
       sameMPV_pos := hSame
       bondDim_le := hBound }⟩
 
-private theorem exists_tp_gauge_from_arbitrary_fin (A : MPSTensor d D) :
-    ∃ (r : ℕ) (dim : Fin r → ℕ)
-      (μ : Fin r → ℂ)
-      (blocks : (k : Fin r) → MPSTensor d (dim k)),
-      (∀ k, Kraus.IsIrreducibleFamily (blocks k)) ∧
-      (∀ k, ∑ i : Fin d, (blocks k i)ᴴ * blocks k i = 1) ∧
-      (∀ k, 0 < μ k) ∧
-      (∀ k, 0 < dim k) ∧
-      SameMPV₂Pos A (toTensorFromBlocks (α := Fin d) (μ := μ) blocks) ∧
-      ∑ k : Fin r, dim k ≤ D := by
-  classical
-  obtain ⟨r, dim, blocks₀, hIrr₀, hNonzero₀, _hDim₀, hPos₀, hBound₀⟩ :=
-    exists_irreducible_blockDecomp_nonzeroBlocks (D := D) A
-  let A_nonzero := toTensorFromBlocks (α := Fin d) (μ := fun _ : Fin r => (1 : ℂ)) blocks₀
-  have hSame_refl : SameMPV₂ A_nonzero
-      (toTensorFromBlocks (α := Fin d) (μ := fun _ : Fin r => (1 : ℂ)) blocks₀) :=
-    fun _ _ => rfl
-  obtain ⟨μ, blocks, hSame, hIrr, hLeft, hμPos, hDim⟩ :=
-    exists_tp_gauge_blockwise A_nonzero blocks₀ hIrr₀ hSame_refl hNonzero₀
-  exact ⟨r, dim, μ, blocks, hIrr, hLeft, hμPos, hDim,
-    hPos₀.trans hSame.toSameMPV₂Pos, hBound₀⟩
-
-
 /-- **Arbitrary-input trace-preserving gauge reduction.**
 
 This combines the invariant-subspace splitting of arXiv:1606.00608,
 lines 201--219, with the canonical-form-II gauge passage at lines 1058--1077
 for the nonzero irreducible blocks.
 
-From any `A : MPSTensor d D`, it produces TP-gauged irreducible blocks
+From any `A : MPTensor α (Fin D)`, it produces TP-gauged irreducible blocks
 `blocks k` with positive real weights `μ k`, the square roots of the original
 blocks' spectral radii.
 
@@ -786,17 +766,17 @@ theorem exists_tp_gauge_from_arbitrary {α : Type*} [Fintype α] (A : MPTensor �
       (∀ k, 0 < dim k) ∧
       SameMPV₂Pos A (toTensorFromBlocks (α := α) (μ := μ) blocks) ∧
       ∑ k : Fin r, dim k ≤ D := by
-  let f : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
-  obtain ⟨r, dim, μ, blocks, hIrr, hTP, hμ, hDim, hPos, hBound⟩ :=
-    exists_tp_gauge_from_arbitrary_fin (Kraus.reindexPhysical f A)
-  refine ⟨r, dim, μ, fun k ↦ Kraus.reindexPhysical f.symm (blocks k),
-    fun k ↦ (Kraus.isIrreducibleFamily_reindexPhysical_equiv f.symm _).2 (hIrr k),
-    fun k ↦ (Kraus.isTP_reindexPhysical_iff f.symm _).2 (hTP k), hμ, hDim, ?_, hBound⟩
-  intro N hN σ
-  have h := hPos N hN (fun n ↦ f.symm (σ n))
-  simp only [MPTensor.mpv_reindexPhysical, Equiv.apply_symm_apply,
-    mpv_toTensorFromBlocks_eq_sum] at h ⊢
-  exact h
+  classical
+  obtain ⟨r, dim, blocks₀, hIrr₀, hNonzero₀, _hDim₀, hPos₀, hBound₀⟩ :=
+    exists_irreducible_blockDecomp_nonzeroBlocks (D := D) A
+  let A_nonzero := toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocks₀
+  have hSame_refl : SameMPV₂ A_nonzero
+      (toTensorFromBlocks (α := α) (μ := fun _ : Fin r => (1 : ℂ)) blocks₀) :=
+    fun _ _ => rfl
+  obtain ⟨μ, blocks, hSame, hIrr, hLeft, hμPos, hDim⟩ :=
+    exists_tp_gauge_blockwise A_nonzero blocks₀ hIrr₀ hSame_refl hNonzero₀
+  exact ⟨r, dim, μ, blocks, hIrr, hLeft, hμPos, hDim,
+    hPos₀.trans hSame.toSameMPV₂Pos, hBound₀⟩
 
 end MPSTensor
 
