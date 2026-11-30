@@ -6,10 +6,10 @@
 \input{./command}
 \title{The Honeycomb Cluster State Is Not an Injective PEPS}
 \author{}
-\date{2026-11-18}
+\date{2026-11-30}
 \begin{document}
 \maketitle
-\gapnote{false-source}{open}
+\gapnote{false-source}{resolved}
 
 \section{The source claim}
 Section~IV of \cite{Cirac2021Matrix} introduces the cluster state as follows:
@@ -56,36 +56,88 @@ tensor and for the uniform two-site tensor to which the source applies the
 fundamental theorem.
 
 \section{The corrected claim}
-On the concrete $6\times4$ torus, four hexagonal faces $R_0,\dots,R_3$
-partition the sites. For each face $R_k$, let $T_{R_k}$ be the matrix whose
-entries evaluate the graph-state coefficient of each six-site physical
-configuration against each fixed assignment of the six crossing-bond labels
-(so $T_{R_k}$ represents the linear map from the $64$-dimensional virtual
-boundary space to the $64$-dimensional physical space of $R_k$). Then
+On any finite simple graph $G$ and any six-site cycle $R=\{v_0,\dots,v_5\}$
+in which each $v_i$ has exactly three neighbours---its two cyclic neighbours
+$v_{i\pm 1}$ in $R$ and one exterior neighbour $w_i\notin R$---let $T_R$ be
+the matrix whose entries evaluate the open-region contraction of the
+graph-state PEPS on $R$ for each six-qubit physical configuration against each
+assignment of the six crossing-bond labels. Because each internal bond
+contributes a normalized Hadamard entry $H_{ab}$ with
+$\overline{H_{ab}}\,H_{ab}=1/2$ and each crossing leg is an identity or
+Hadamard column,
 \begin{align}
-    T_{R_k}^\dagger T_{R_k} = \frac{1}{64} I_{64},
+    T_{R}^\dagger T_{R} = \frac{1}{64} I_{64},
     \label{eq:rmp_honeycomb_cluster_injectivity_concrete_gram}
 \end{align}
-so the blocked map on each face $R_k$ is injective.%
-\footnote{\leanid{TNLean.PEPS.HoneycombFace.Cell.actual_columnGram},
+so the open-region map and the blocked-region tensor family on $R$ are both
+injective.%
+\footnote{Graph-generic six-site face:
+    \leanid{TNLean.PEPS.HexFace.openRegionCoefficientMatrix_columnGram},
+    \leanid{TNLean.PEPS.HexFace.openRegionMap_injective},
+    \leanid{TNLean.PEPS.HexFace.regionBlockedTensorInjective}, in
+    \doclink{TNLean/PEPS/Examples/Cluster/HoneycombHexFace}; concrete
+    $6\times 4$ specialization:
+    \leanid{TNLean.PEPS.HoneycombFace.Cell.actual_columnGram},
     \leanid{TNLean.PEPS.HoneycombFace.Cell.injective_partition}, in
     \doclink{TNLean/PEPS/Examples/Cluster/HoneycombFacePartition}.}
-Each of these plaquettes has six sites, each with exactly one bond leaving the plaquette.
 With the boundary indices $\beta$ fixed, the blocked tensor sends $\beta$ to
 \begin{align}
-    \prod_{\text{inner bonds}}CZ\;\bigotimes_{u}M_u\ket{\beta_u},
+    \prod_{\text{inner bonds}}CZ\;\bigotimes_{u\in R}M_u\ket{\beta_u},
     \label{eq:rmp_honeycomb_cluster_injectivity_plaquette_block}
 \end{align}
 up to normalization, where each $M_u$ is the identity or $H$ according to the
 side on which the bond matrix of the leaving bond is placed. Both maps in
 (\ref{eq:rmp_honeycomb_cluster_injectivity_plaquette_block}) are invertible, so
-the blocked tensor is injective. The finite result establishes plaquette blocking on this torus.
+the blocked tensor is injective.
 
-\section{Elimination plan}
-For general torus sizes, characterize when the hexagonal blocking partitions
-the sites, prove injectivity of the blocked tensors and identify the blocked
-network. The rectangular blocking needed for normality as defined by the
-review, and the application of its fundamental theorem, remain open.
+On the brick-wall honeycomb torus of even width $w\ge 4$ and even height
+$h\ge 4$, every site $s=(x_0,y_0)$ with $x_0+y_0$ even anchors a $3\times 2$
+hexagonal face satisfying the hypotheses of
+(\ref{eq:rmp_honeycomb_cluster_injectivity_concrete_gram}). The torus admits a
+partition into disjoint hexagonal faces anchored at even-parity sites if and
+only if $6\mid w$ (equivalently $w=6m$ and $h=2n$ with $m\ge 1$ and $n\ge 2$):
+necessity follows by intersecting the partition with a single horizontal row
+(each intersecting face contributes three sites, so $3\mid w$ and hence
+$6\mid w$), and sufficiency is given explicitly by the $2mn$ anchors
+$(3a,\,2b+(a\bmod 2))$ indexed by $(a,b)\in\mathbb{Z}_{2m}\times\mathbb{Z}_n$.%
+\footnote{\leanid{TNLean.PEPS.exists_honeycombFacePartition_iff},
+    \leanid{TNLean.PEPS.honeycombPlaquetteSiteEquiv},
+    \leanid{TNLean.PEPS.honeycombPlaquette_injective_partition}, in
+    \doclink{TNLean/PEPS/Examples/Cluster/HoneycombPlaquettePartition}.}
+On the raw brick-wall torus, every parity-aligned $(2a+3)\times(2b+2)$
+contiguous brick anchored at an even-parity site is a finite union of
+overlapping hexagonal faces and is therefore blocked-region injective by union
+closure.%
+\footnote{\leanid{TNLean.PEPS.regionBlockedTensorInjective_honeycombBrick}, in
+    \doclink{TNLean/PEPS/Examples/Cluster/HoneycombPlaquettePartition}.}
+
+For $m\ge 2$ and $n\ge 3$ ($w=6m\ge 12$, $h=2n\ge 6$), the six neighbouring
+plaquettes of every cell are pairwise distinct and distinct from the cell
+itself, so contracting the six internal bonds of each hexagonal plaquette
+yields a PEPS on the connected six-regular quotient triangular torus
+$\mathbb{Z}_{2m}\times\mathbb{Z}_n$ with physical dimension $64$ and bond dimension $2$. This
+plaquette-blocked PEPS reproduces the exact state amplitudes of the honeycomb
+cluster PEPS, is vertex-injective with positive bond dimensions, and therefore
+satisfies the Fundamental Theorem for injective PEPS: any injective PEPS on
+the quotient triangular torus generating the same state is related to it by
+invertible edge gauge transformations.%
+\footnote{\leanid{TNLean.PEPS.honeycombPlaquetteGraph_connected},
+    \leanid{TNLean.PEPS.stateCoeff_honeycombPlaquettePEPS},
+    \leanid{TNLean.PEPS.isInjective_honeycombPlaquettePEPS},
+    \leanid{TNLean.PEPS.fundamentalTheorem_honeycombPlaquettePEPS}, in
+    \doclink{TNLean/PEPS/Examples/Cluster/HoneycombBlockedPEPS}.}
+
+\section{Resolution}
+The printed claim that the site tensor or two-site unit-cell tensor of the
+honeycomb cluster PEPS is injective is refuted by the nondegenerate
+counterexample above, while the corrected hexagonal-plaquette blocking---exact
+torus-dimension characterization, general face and brick injectivity, the
+injective plaquette-blocked PEPS on the quotient triangular torus, and the
+application of the Fundamental Theorem for injective PEPS---is formalized in
+full. (Note that raw brick-wall rectangles of arbitrary parity or dimension
+are not all injective because a corner site with two leaving bonds has only
+one qubit; injectivity and the Fundamental Theorem hold after blocking over
+hexagonal plaquettes.)
 
 \bibliographystyle{alpha}
 \bibliography{references}

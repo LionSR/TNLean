@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.PEPS.Injectivity.Region.UnionClosure
 import TNLean.PEPS.Tensor.Region.RegionTransport
 import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
 
@@ -247,8 +248,9 @@ theorem regionBlockedTensorInjective_transportBlockingDataAlong_red (A : Tensor 
 /-- **Orientation-free host injectivity of the transported datum.**
 
 On both endpoint-order branches the set complement of the transported datum's red block is the
-union of the other two image blocks, both injective for `A.transport φ`, so under union closure the
-host region `univ \ (transportBlockingDataAlong A φ D).red` is itself injective.  This is the second
+union of the other two image blocks, both injective for `A.transport φ`, so with positive bond
+dimensions `regionBlockedTensorInjective_union_overlap` makes the host region
+`univ \ (transportBlockingDataAlong A φ D).red` itself injective.  This is the second
 host injectivity the gauge interface consumes (alongside the red injectivity
 `regionBlockedTensorInjective_transportBlockingDataAlong_red`), available unconditionally on the
 branch: whichever image block plays the red role, the remaining two cover the host and are both
@@ -258,10 +260,9 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedTensorInjective_host_transportBlockingDataAlong (A : Tensor G d) (φ : G ≃g G')
     {e : Edge G} (D : NormalEdgeBlockingData (regionInjectivityDataOf (G := G) A) G e)
-    (hU : RegionInjectivityUnionClosure (regionInjectivityDataOf (G := G') (A.transport φ))) :
+    (hpos : ∀ g : Edge G, 0 < A.bondDim g) :
     (regionInjectivityDataOf (G := G') (A.transport φ)).IsInjective
       (Finset.univ \ (transportBlockingDataAlong A φ D).red) := by
-  classical
   set D' := transportBlockingDataAlong A φ D with hD'
   -- The host region of the red block is the union of the blue and complement blocks.
   have hsdiff : Finset.univ \ D'.red = D'.blue ∪ D'.complement := by
@@ -276,8 +277,9 @@ theorem regionBlockedTensorInjective_host_transportBlockingDataAlong (A : Tensor
     · rintro (hb | hc)
       · exact fun hr => Finset.disjoint_left.mp D'.red_disjoint_blue hr hb
       · exact fun hr => Finset.disjoint_left.mp D'.red_disjoint_complement hr hc
-  rw [hsdiff]
-  exact hU.union_injective D'.blue_injective D'.complement_injective
+  rw [hsdiff, regionInjectivityDataOf_isInjective]
+  convert regionBlockedTensorInjective_union_overlap (G := G') (A := A.transport φ)
+    D'.blue_injective D'.complement_injective (fun g' ↦ hpos (ManyBody.Edge.map φ.symm g'))
 
 /-- **Single-crossing transport.**
 

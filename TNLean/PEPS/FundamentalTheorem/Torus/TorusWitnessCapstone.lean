@@ -158,7 +158,7 @@ theorem exists_edgeCoeffIdentityWitness_horizontalFamily
       (by omega) (by omega)
   have hCB : RegionBlockedTensorInjective (G := torusGraph width height) B (Finset.univ \ R) :=
     regionBlockedTensorInjective_host
-      (torusHorizontalRectangleBlockingDatum hBh hUBh hx0 hy0 hxw hyh) hUBh
+      (torusHorizontalRectangleBlockingDatum hBh hUBh hx0 hy0 hxw hyh) hposB
   -- The bond-dimension equality at the translated boundary edge, derived from the reference
   -- equality and the two translation bond-dimension equalities.
   have hEX : A.bondDim (boundaryEdgeMap (translate a b) R f).1 =
@@ -221,7 +221,7 @@ theorem exists_edgeCoeffIdentityWitness_verticalFamily
       (by omega) (by omega)
   have hCB : RegionBlockedTensorInjective (G := torusGraph width height) B (Finset.univ \ R) :=
     regionBlockedTensorInjective_host
-      (torusVerticalRectangleBlockingDatum hBh hUBh hx0 hy0 hxw hyh) hUBh
+      (torusVerticalRectangleBlockingDatum hBh hUBh hx0 hy0 hxw hyh) hposB
   have hEX : A.bondDim (boundaryEdgeMap (translate a b) R f).1 =
       B.bondDim (boundaryEdgeMap (translate a b) R f).1 :=
     (bondDim_boundaryEdgeMap_translate hA a b R f).trans

@@ -126,11 +126,10 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem isCrossingEdge_torusHorizontalRectangleBlockingDatum
     (A : Tensor (torusGraph width height) d)
+    {κ : RegionInjectivityData (TorusVertex width height)}
     {xStart yStart : ℕ}
-    (h : NormalTorusRectangleInjectivityHypotheses
-      (regionInjectivityDataOf (G := torusGraph width height) A))
-    (hUnion : RegionInjectivityUnionClosure
-      (regionInjectivityDataOf (G := torusGraph width height) A))
+    (h : NormalTorusRectangleInjectivityHypotheses κ)
+    (hUnion : RegionInjectivityUnionClosure κ)
     (hx0 : 2 ≤ xStart) (hy0 : 1 ≤ yStart)
     (hxw : xStart + 5 = width ∨ xStart + 7 ≤ width)
     (hyh : yStart + 5 = height ∨ yStart + 7 ≤ height)
@@ -208,11 +207,10 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem isCrossingEdge_torusVerticalRectangleBlockingDatum
     (A : Tensor (torusGraph width height) d)
+    {κ : RegionInjectivityData (TorusVertex width height)}
     {xStart yStart : ℕ}
-    (h : NormalTorusRectangleInjectivityHypotheses
-      (regionInjectivityDataOf (G := torusGraph width height) A))
-    (hUnion : RegionInjectivityUnionClosure
-      (regionInjectivityDataOf (G := torusGraph width height) A))
+    (h : NormalTorusRectangleInjectivityHypotheses κ)
+    (hUnion : RegionInjectivityUnionClosure κ)
     (hx0 : 1 ≤ xStart) (hy0 : 2 ≤ yStart)
     (hxw : xStart + 5 = width ∨ xStart + 7 ≤ width)
     (hyh : yStart + 5 = height ∨ yStart + 7 ≤ height)
@@ -461,7 +459,7 @@ theorem exists_horizontalReferenceEdgeGauge_coeff
       (by omega) (by omega)
   have hCB : RegionBlockedTensorInjective (G := torusGraph width height) B
       (Finset.univ \ DA.red) :=
-    regionBlockedTensorInjective_host DB hUB
+    regionBlockedTensorInjective_host DB hposB
   exact exists_regionEdgeGauge_torus_coeff DA DB rfl rfl rfl hbond hAB hd hposA hposB hsingle
     hRB hCB
 
@@ -517,7 +515,7 @@ theorem exists_verticalReferenceEdgeGauge_coeff
       (by omega) (by omega)
   have hCB : RegionBlockedTensorInjective (G := torusGraph width height) B
       (Finset.univ \ DA.red) :=
-    regionBlockedTensorInjective_host DB hUB
+    regionBlockedTensorInjective_host DB hposB
   exact exists_regionEdgeGauge_torus_coeff DA DB rfl rfl rfl hbond hAB hd hposA hposB hsingle
     hRB hCB
 

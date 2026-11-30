@@ -241,8 +241,7 @@ Step 1. -/
 theorem horizontalUnion_insert_eq_of_deformedState_eq
     (h : NormalTorusArcWindowInjectivityHypotheses L K
       (regionInjectivityDataOf (G := torusGraph width height) B))
-    (hUB : RegionInjectivityUnionClosure
-      (regionInjectivityDataOf (G := torusGraph width height) B))
+    (hposB : ∀ e : ManyBody.Edge (torusGraph width height), 0 < B.bondDim e)
     (hL : 2 ≤ L) (hK : 2 ≤ K) (hxw : 2 * L + 1 ≤ width) (hyh : 2 * K + 1 ≤ height)
     (s : TorusVertex width height)
     (C₁ C₂ : RegionInsert (G := torusGraph width height) (d := d) B
@@ -254,7 +253,7 @@ theorem horizontalUnion_insert_eq_of_deformedState_eq
     C₁ = C₂ :=
   deformedRegionState_insert_eq_of_complementInjective (G := torusGraph width height) B
     (torusArcRectangle s (L + 1) K)
-    (h.regionBlockedTensorInjective_horizontalUnionComplement hUB (by omega) (by omega) hxw hyh s)
+    (h.regionBlockedTensorInjective_horizontalUnionComplement hposB (by omega) (by omega) hxw hyh s)
     C₁ C₂ hstate
 
 /-- **Consecutive-window comparison, vertical slide.**
@@ -271,8 +270,7 @@ Step 1. -/
 theorem verticalUnion_insert_eq_of_deformedState_eq
     (h : NormalTorusArcWindowInjectivityHypotheses L K
       (regionInjectivityDataOf (G := torusGraph width height) B))
-    (hUB : RegionInjectivityUnionClosure
-      (regionInjectivityDataOf (G := torusGraph width height) B))
+    (hposB : ∀ e : ManyBody.Edge (torusGraph width height), 0 < B.bondDim e)
     (hL : 2 ≤ L) (hK : 2 ≤ K) (hxw : 2 * L + 1 ≤ width) (hyh : 2 * K + 1 ≤ height)
     (s : TorusVertex width height)
     (C₁ C₂ : RegionInsert (G := torusGraph width height) (d := d) B
@@ -284,7 +282,7 @@ theorem verticalUnion_insert_eq_of_deformedState_eq
     C₁ = C₂ :=
   deformedRegionState_insert_eq_of_complementInjective (G := torusGraph width height) B
     (torusArcRectangle s L (K + 1))
-    (h.regionBlockedTensorInjective_verticalUnionComplement hUB (by omega) (by omega) hxw hyh s)
+    (h.regionBlockedTensorInjective_verticalUnionComplement hposB (by omega) (by omega) hxw hyh s)
     C₁ C₂ hstate
 
 end NormalTorusArcWindowInjectivityHypotheses

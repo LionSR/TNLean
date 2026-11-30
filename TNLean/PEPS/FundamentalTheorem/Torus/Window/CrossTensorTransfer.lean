@@ -270,8 +270,7 @@ theorem coeffTransferMap_eq_staircaseCrossTensorVirtualOperation :
     simpa only [regionInjectivityDataOf_isInjective] using
       hB.horizontalStaircaseLeftWindow_injective ((a : ZMod width), (b : ZMod height))
   apply regionInsertedCoeff_injective B _ hRB
-    (hB.regionBlockedTensorInjective_windowComplement
-      (regionInjectivityUnionClosure_of_overlap B hposB) hL hK hxw hyh _) hposB
+    (hB.regionBlockedTensorInjective_windowComplement hposB hL hK hxw hyh _) hposB
   intro σ τ
   have hChosen := coeffTransferMap_coeff A B
     (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)

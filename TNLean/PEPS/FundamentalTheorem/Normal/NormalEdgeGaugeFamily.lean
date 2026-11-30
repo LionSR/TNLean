@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.PEPS.Injectivity.Region.UnionClosure
 import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingInterior
 import TNLean.PEPS.FundamentalTheorem.Normal.SquareLatticeCoordinateSwap
 import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
@@ -251,7 +252,8 @@ theorem blockingData_univ_sdiff_red {V : Type*} [Fintype V] [DecidableEq V] [Lin
 
 /-- The host region `univ \ red` of a one-edge blocking datum over
 `regionInjectivityDataOf B` is blocked-tensor injective for `B`, derived from the blue
-and complementary injectivities through union closure.  This is the second host
+and complementary injectivities and positive bond dimensions via
+`regionBlockedTensorInjective_union_overlap`.  This is the second host
 injectivity the gauge interface consumes for the second tensor.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
@@ -259,11 +261,11 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
 theorem regionBlockedTensorInjective_host {V : Type*} [Fintype V] [DecidableEq V]
     [LinearOrder V] {G : SimpleGraph V} [DecidableRel G.Adj] {B : Tensor G d} {e : Edge G}
     (DB : NormalEdgeBlockingData (regionInjectivityDataOf (G := G) B) G e)
-    (hUB : RegionInjectivityUnionClosure (regionInjectivityDataOf (G := G) B)) :
+    (hposB : ∀ g : Edge G, 0 < B.bondDim g) :
     RegionBlockedTensorInjective (G := G) B (Finset.univ \ DB.red) := by
   rw [blockingData_univ_sdiff_red DB]
-  have hi := hUB.union_injective DB.blue_injective DB.complement_injective
-  rwa [regionInjectivityDataOf_isInjective] at hi
+  convert regionBlockedTensorInjective_union_overlap (G := G) (A := B)
+    DB.blue_injective DB.complement_injective hposB
 
 /-! ### Uniqueness of the per-edge gauge up to a scalar
 
@@ -438,7 +440,7 @@ theorem exists_regionEdgeGauge_normalSquareHorizontalTranslatedEdge
     rw [hred]; exact regionBlockedTensorInjective_red DB
   have hCB : RegionBlockedTensorInjective (G := squareLatticeGraph width height) B
       (Finset.univ \ DA.red) := by
-    rw [hred]; exact regionBlockedTensorInjective_host DB hUB
+    rw [hred]; exact regionBlockedTensorInjective_host DB hposB
   obtain ⟨_, _, _, hEdge, Z, hZ⟩ :=
     exists_regionEdgeGauge_of_blockingData (A := A) (B := B) (e := e) DA DB
       hred hblue hcompl hbond hAB hd hposA hposB hsingle hRB hCB

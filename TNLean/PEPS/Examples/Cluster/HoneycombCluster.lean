@@ -43,8 +43,9 @@ injectivity tensor by tensor (line 1929). The vertex tensor, read as a map from 
 legs to the qubit, has rank two, so a vertex with at least two bonds is not injective
 (`not_isVertexInjective_honeycombClusterPEPS`); the source's two-site blocking maps a space
 of dimension sixteen to one of dimension four. Injectivity holds after blocking over
-hexagonal plaquettes; this is not formalized, and no injectivity of the honeycomb PEPS is
-asserted. Documented in `docs/paper-gaps/rmp_honeycomb_cluster_injectivity.tex`.
+hexagonal plaquettes (formalized for general compatible tori in `HoneycombPlaquettePartition`
+and as a vertex-injective PEPS obeying the Fundamental Theorem in `HoneycombBlockedPEPS`).
+Documented in `docs/paper-gaps/rmp_honeycomb_cluster_injectivity.tex`.
 
 **Scope restriction (torus size):** the brick wall on a `width × height` torus is the
 honeycomb when both sides are even; the three neighbours are distinct for even height and

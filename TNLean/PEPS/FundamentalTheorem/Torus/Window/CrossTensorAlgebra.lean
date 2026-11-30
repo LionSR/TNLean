@@ -74,8 +74,7 @@ private theorem leftInsert_injective :
       ((a : ZMod width), (b : ZMod height))
   exact bondInsertedRegionInsert_injective B
     (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) hRB
-    (hB.regionBlockedTensorInjective_windowComplement
-      (regionInjectivityUnionClosure_of_overlap B hposB) hL hK hxw hyh _) hposB
+    (hB.regionBlockedTensorInjective_windowComplement hposB hL hK hxw hyh _) hposB
     ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge
         B (by omega) (by omega) ha0 haw hbh⟩
 
@@ -130,10 +129,8 @@ theorem staircaseCrossTensorVirtualOperation_one :
   funext μ
   rw [bondInsertedRegionInsert_one]
   exact physicalOps_eq_on_blocks_of_sameState A B _ hAB
-    (hA.regionBlockedTensorInjective_windowComplement
-      (regionInjectivityUnionClosure_of_overlap A hposA) hL hK hxw hyh _)
-    (hB.regionBlockedTensorInjective_windowComplement
-      (regionInjectivityUnionClosure_of_overlap B hposB) hL hK hxw hyh _)
+    (hA.regionBlockedTensorInjective_windowComplement hposA hL hK hxw hyh _)
+    (hB.regionBlockedTensorInjective_windowComplement hposB hL hK hxw hyh _)
     hposA hposB _ 1
     (fun ν ↦ by
       change regionInsertOfPhysicalOp A
@@ -173,10 +170,8 @@ theorem staircaseCrossTensorVirtualOperation_reverse (X) :
       ha0 haw hbh (by omega)]
   funext μ
   exact physicalOps_eq_on_blocks_of_sameState B A _ hAB.symm
-    (hB.regionBlockedTensorInjective_windowComplement
-      (regionInjectivityUnionClosure_of_overlap B hposB) hL hK hxw hyh _)
-    (hA.regionBlockedTensorInjective_windowComplement
-      (regionInjectivityUnionClosure_of_overlap A hposA) hL hK hxw hyh _)
+    (hB.regionBlockedTensorInjective_windowComplement hposB hL hK hxw hyh _)
+    (hA.regionBlockedTensorInjective_windowComplement hposA hL hK hxw hyh _)
     hposB hposA _ _ hO μ
 
 include hA hB hATI hBTI hAB hposA hposB hL hK ha0 haw hbh hxw hyh in

@@ -107,8 +107,7 @@ theorem windowCoeffTransferAB_of_bondLocal {A B : Tensor (torusGraph width heigh
       (by
         have hi := hB.horizontalStaircaseLeftWindow_injective ((a : ZMod width), (b : ZMod height))
         rwa [regionInjectivityDataOf_isInjective] at hi)
-      (hB.regionBlockedTensorInjective_windowComplement
-        (regionInjectivityUnionClosure_of_overlap B hposB) (by omega) (by omega) hxw hyh _)
+      (hB.regionBlockedTensorInjective_windowComplement hposB (by omega) (by omega) hxw hyh _)
       ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A (by omega) (by omega)
         ha0 haw hbh⟩) :
     ∀ M : Matrix (Fin (A.bondDim
@@ -132,8 +131,6 @@ theorem windowCoeffTransferAB_of_bondLocal {A B : Tensor (torusGraph width heigh
               (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
               ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A (by omega)
                 (by omega) ha0 haw hbh⟩ N σ τ := by
-  have hUA := regionInjectivityUnionClosure_of_overlap A hposA
-  have hUB := regionInjectivityUnionClosure_of_overlap B hposB
   have hRA : RegionBlockedTensorInjective (G := torusGraph width height) A
       (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) :=
     hA.horizontalStaircaseLeftWindow_injective ((a : ZMod width), (b : ZMod height))
@@ -142,8 +139,8 @@ theorem windowCoeffTransferAB_of_bondLocal {A B : Tensor (torusGraph width heigh
     hB.horizontalStaircaseLeftWindow_injective ((a : ZMod width), (b : ZMod height))
   exact coeffTransfer_of_bondLocal A B
     (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
-    hRA hRB (hA.regionBlockedTensorInjective_windowComplement hUA (by omega) (by omega) hxw hyh _)
-    (hB.regionBlockedTensorInjective_windowComplement hUB (by omega) (by omega) hxw hyh _)
+    hRA hRB (hA.regionBlockedTensorInjective_windowComplement hposA (by omega) (by omega) hxw hyh _)
+    (hB.regionBlockedTensorInjective_windowComplement hposB (by omega) (by omega) hxw hyh _)
     hAB hposA hposB
     ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A (by omega) (by omega)
       ha0 haw hbh⟩ hbondAB
@@ -171,8 +168,7 @@ theorem windowCoeffTransferBA_of_bondLocal {A B : Tensor (torusGraph width heigh
       (by
         have hi := hA.horizontalStaircaseLeftWindow_injective ((a : ZMod width), (b : ZMod height))
         rwa [regionInjectivityDataOf_isInjective] at hi)
-      (hA.regionBlockedTensorInjective_windowComplement
-        (regionInjectivityUnionClosure_of_overlap A hposA) (by omega) (by omega) hxw hyh _)
+      (hA.regionBlockedTensorInjective_windowComplement hposA (by omega) (by omega) hxw hyh _)
       ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A (by omega) (by omega)
         ha0 haw hbh⟩) :
     ∀ N : Matrix (Fin (B.bondDim
@@ -196,8 +192,6 @@ theorem windowCoeffTransferBA_of_bondLocal {A B : Tensor (torusGraph width heigh
               (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
               ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A (by omega)
                 (by omega) ha0 haw hbh⟩ M σ τ := by
-  have hUA := regionInjectivityUnionClosure_of_overlap A hposA
-  have hUB := regionInjectivityUnionClosure_of_overlap B hposB
   have hRA : RegionBlockedTensorInjective (G := torusGraph width height) A
       (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) :=
     hA.horizontalStaircaseLeftWindow_injective ((a : ZMod width), (b : ZMod height))
@@ -206,8 +200,8 @@ theorem windowCoeffTransferBA_of_bondLocal {A B : Tensor (torusGraph width heigh
     hB.horizontalStaircaseLeftWindow_injective ((a : ZMod width), (b : ZMod height))
   exact coeffTransfer_of_bondLocal B A
     (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
-    hRB hRA (hB.regionBlockedTensorInjective_windowComplement hUB (by omega) (by omega) hxw hyh _)
-    (hA.regionBlockedTensorInjective_windowComplement hUA (by omega) (by omega) hxw hyh _)
+    hRB hRA (hB.regionBlockedTensorInjective_windowComplement hposB (by omega) (by omega) hxw hyh _)
+    (hA.regionBlockedTensorInjective_windowComplement hposA (by omega) (by omega) hxw hyh _)
     hAB.symm hposB hposA
     ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A (by omega) (by omega)
       ha0 haw hbh⟩ hbondBA
@@ -259,8 +253,7 @@ theorem exists_windowEdgeCoeffIdentityWitness_of_bondLocal
       (by
         have hi := hB.horizontalStaircaseLeftWindow_injective ((a : ZMod width), (b : ZMod height))
         rwa [regionInjectivityDataOf_isInjective] at hi)
-      (hB.regionBlockedTensorInjective_windowComplement
-        (regionInjectivityUnionClosure_of_overlap B hposB) (by omega) (by omega) hxw hyh _)
+      (hB.regionBlockedTensorInjective_windowComplement hposB (by omega) (by omega) hxw hyh _)
       ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A (by omega) (by omega)
         ha0 haw hbh⟩)
     (hbondBA : IsBondLocalTransferKernel (G := torusGraph width height) B A
@@ -268,8 +261,7 @@ theorem exists_windowEdgeCoeffIdentityWitness_of_bondLocal
       (by
         have hi := hA.horizontalStaircaseLeftWindow_injective ((a : ZMod width), (b : ZMod height))
         rwa [regionInjectivityDataOf_isInjective] at hi)
-      (hA.regionBlockedTensorInjective_windowComplement
-        (regionInjectivityUnionClosure_of_overlap A hposA) (by omega) (by omega) hxw hyh _)
+      (hA.regionBlockedTensorInjective_windowComplement hposA (by omega) (by omega) hxw hyh _)
       ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A (by omega) (by omega)
         ha0 haw hbh⟩)
     (hmul : ∀ M M' : Matrix (Fin (A.bondDim

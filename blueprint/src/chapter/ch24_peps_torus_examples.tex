@@ -364,13 +364,19 @@ honeycomb lattice:
 The printed Hamiltonian has the wrong sign for this claim: its unique ground
 state is the common $-1$ eigenvector of the stabilizers, the product of $Z$
 over all sites applied to the cluster state. The parent Hamiltonian below is
-$-\sum_iX_iZ_jZ_kZ_l$ \cite{gap:rmp_honeycomb_cluster_peps}. The claim that
-the PEPS is injective is false as printed: the vertex tensor maps a virtual
-space of dimension eight to a qubit, and the tensor of two blocked sites maps
-a space of dimension sixteen to one of dimension four.
-Lemma~\ref{lem:peps_honeycomb_concrete_partition} proves injectivity after
-blocking the $6\times4$ torus over hexagonal plaquettes
-\cite{gap:rmp_honeycomb_cluster_injectivity}.
+$-\sum_iX_iZ_jZ_kZ_l$ \cite{gap:rmp_honeycomb_cluster_peps}. The claim that the PEPS is injective is false as printed: the vertex tensor
+maps a virtual space of dimension eight to a qubit, and the tensor of two
+blocked sites maps a space of dimension sixteen to one of dimension four.
+Lemma~\ref{lem:peps_honeycomb_concrete_partition} checks hexagonal-plaquette
+blocking on the $6\times4$ torus;
+Lemma~\ref{lem:peps_honeycomb_general_partition} characterizes all compatible
+torus dimensions ($6\mid w$, $2\mid h$, $w\ge 6$, $h\ge 4$) and proves
+open-region and blocked-region injectivity for every hexagonal face and every
+parity-aligned $(2a+3)\times(2b+2)$ brick; and
+Theorem~\ref{thm:peps_honeycomb_plaquette_fundamental} constructs the
+vertex-injective plaquette-blocked PEPS on the quotient triangular torus
+($w=6m\ge 12$, $h=2n\ge 6$) and applies the Fundamental Theorem for injective
+PEPS \cite{gap:rmp_honeycomb_cluster_injectivity}.
 The brick wall is the honeycomb on tori of even width and height
 \cite{gap:rmp_peps_examples_small_torus}.
 
@@ -494,6 +500,176 @@ The brick wall is the honeycomb on tori of even width and height
     $(T_{R_k}^\dagger T_{R_k})_{\mu,\nu}=2^{-6}\prod_{u\in R_k}\delta_{\mu_u,\nu_u}=2^{-6}\delta_{\mu,\nu}$,
     establishing (\ref{eq:peps_honeycomb_concrete_gram}) and hence injectivity
     of each open-region map.
+\end{proof}
+
+\begin{lemma}[General hexagonal-plaquette partition and brick injectivity]
+    \label{lem:peps_honeycomb_general_partition}
+    \lean{TNLean.PEPS.HexFace, TNLean.PEPS.HexFace.region,
+        TNLean.PEPS.HexFace.mem_region_iff,
+        TNLean.PEPS.HexFace.vertex_mem_region,
+        TNLean.PEPS.HexFace.inner, TNLean.PEPS.HexFace.outer,
+        TNLean.PEPS.HexFace.outer_endpoints,
+        TNLean.PEPS.HexFace.inner_mem_region,
+        TNLean.PEPS.HexFace.inner_injective,
+        TNLean.PEPS.HexFace.eq_inner_of_internal,
+        TNLean.PEPS.HexFace.eq_outer_of_boundary,
+        TNLean.PEPS.HexFace.boundaryEquiv,
+        TNLean.PEPS.HexFace.incidentEquiv,
+        TNLean.PEPS.HexFace.rowEquiv,
+        TNLean.PEPS.HexFace.configEquiv,
+        TNLean.PEPS.HexFace.openRegionWeight_eq_sum_internal,
+        TNLean.PEPS.HexFace.openRegionCoefficientMatrix_columnGram,
+        TNLean.PEPS.HexFace.openRegionMap_injective,
+        TNLean.PEPS.HexFace.regionBlockedTensorInjective,
+        TNLean.PEPS.zmod_natCast_ne_zero_of_lt,
+        TNLean.PEPS.honeycombFaceVertex, TNLean.PEPS.honeycombFaceExterior,
+        TNLean.PEPS.honeycombFaceRegion, TNLean.PEPS.honeycombFace,
+        TNLean.PEPS.honeycombFace_region,
+        TNLean.PEPS.honeycombFaceRegion_eq_torusArcRectangle,
+        TNLean.PEPS.openRegionCoefficientMatrix_honeycombFace_columnGram,
+        TNLean.PEPS.openRegionMap_honeycombFace_injective,
+        TNLean.PEPS.regionBlockedTensorInjective_honeycombFace,
+        TNLean.PEPS.honeycombPlaquetteAnchor,
+        TNLean.PEPS.honeycombUp_honeycombPlaquetteAnchor,
+        TNLean.PEPS.honeycombPlaquetteSite,
+        TNLean.PEPS.honeycombPlaquetteRegion,
+        TNLean.PEPS.honeycombPlaquetteSiteEquiv,
+        TNLean.PEPS.honeycombPlaquette_injective_partition,
+        TNLean.PEPS.exists_honeycombFacePartition_iff,
+        TNLean.PEPS.torusArcRectangle_eq_biUnion_honeycombFace,
+        TNLean.PEPS.regionBlockedTensorInjective_honeycombBrick}
+    \leanok
+    \uses{def:peps_honeycomb_cluster, def:peps_open_region_contraction}
+    Let $G$ be a finite simple graph and $R=\{v_0,\dots,v_5\}$ a six-site cycle
+    in which each $v_i$ is adjacent exactly to $v_{i-1}$, $v_{i+1}$, and one
+    exterior vertex $w_i\notin R$. Then the open-region matrix $T_R$ of the
+    graph-state PEPS on $R$ satisfies
+    \begin{align}
+        T_R^\dagger T_R & = 2^{-6}I_{64},
+        \label{eq:peps_honeycomb_general_gram}
+    \end{align}
+    so both the open-region map and the blocked-region tensor family on $R$
+    are injective. On an even-sided brick-wall torus of size $w\times h$ with
+    $w,h\ge 4$:
+    \begin{enumerate}
+        \item Every even-parity anchor $s=(x_0,y_0)$ ($x_0+y_0$ even) defines a
+              six-site hexagonal face $R(s)=\mathcal R(s;3,2)$ satisfying
+              (\ref{eq:peps_honeycomb_general_gram}).
+        \item The torus admits a partition into disjoint hexagonal faces
+              anchored at even-parity sites if and only if $6\mid w$
+              (equivalently $w=6m$, $h=2n$ with $m\ge 1$, $n\ge 2$), realized
+              bijectively by the $2mn$ anchors $(3a,\,2b+(a\bmod 2))$ for
+              $(a,b)\in\Z_{2m}\times\Z_n$.
+        \item For every even-parity anchor $s$ and all $a,b\ge 0$ with
+              $2a+3\le w$ and $2b+2\le h$, the contiguous
+              $(2a+3)\times(2b+2)$ brick $\mathcal R(s;2a+3,2b+2)$ is
+              blocked-region injective.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:peps_honeycomb_cluster_state, thm:peps_regionInjectivityUnionClosure_of_overlap}
+    For any six-site hexagonal face $R$, regrouping the eighteen vertex-edge
+    factors of $T_R(\mu;\sigma)$ into the six internal bonds and six crossing
+    legs gives $2^{-6}\delta_{\mu,\nu}$ for $(T_R^\dagger T_R)_{\mu,\nu}$
+    exactly as in Lemma~\ref{lem:peps_honeycomb_concrete_partition}; since
+    every bond dimension equals $2>0$, the exterior multiplicity relating
+    blocked-region weights to open-region weights is nonzero, yielding
+    blocked-region injectivity. On the brick wall with $w,h\ge 4$ even,
+    Lemma~\ref{thm:peps_honeycomb_cluster_state} verifies the six-site
+    incidence conditions for every even-parity anchor $s$, and
+    $R(s)=\mathcal R(s;3,2)$. Intersecting any face partition with the row
+    $y=0$ splits $w$ sites into disjoint pieces of size $0$ or $3$, forcing
+    $3\mid w$ and hence $6\mid w$; conversely, for $w=6m$ and $h=2n$,
+    Euclidean division $(x,y)\mapsto(\lfloor x/3\rfloor,\lfloor(y-(\lfloor
+        x/3\rfloor\bmod 2))/2\rfloor)$ inverts the cell-site map explicitly.
+    Finally, $\mathcal R(s;2a+3,2b+2)=\bigcup_{i=0}^a\bigcup_{j=0}^b
+        R(s+(2i,2j))$, so Lemma~\ref{thm:peps_regionInjectivityUnionClosure_of_overlap}
+    gives blocked-region injectivity on every parity-aligned brick.
+\end{proof}
+
+\begin{definition}[Plaquette-blocked honeycomb PEPS on the quotient triangular torus]
+    \label{def:peps_honeycomb_plaquette_blocked}
+    \lean{TNLean.PEPS.honeycombPlaquetteNeighbor,
+        TNLean.PEPS.honeycombPlaquetteNeighbor_inv,
+        TNLean.PEPS.honeycombPlaquetteNeighbor_ne_self,
+        TNLean.PEPS.honeycombPlaquetteNeighbor_injective,
+        TNLean.PEPS.honeycombPlaquetteGraph,
+        TNLean.PEPS.honeycombPlaquette_exterior_eq,
+        TNLean.PEPS.honeycombPlaquetteFace,
+        TNLean.PEPS.honeycombPlaquetteFace_vertex,
+        TNLean.PEPS.honeycombPlaquetteFace_exterior,
+        TNLean.PEPS.honeycombPlaquetteFace_region,
+        TNLean.PEPS.honeycombPlaquetteFace_outer_symm,
+        TNLean.PEPS.plaquetteIncidentDir,
+        TNLean.PEPS.plaquetteNeighbor_incidentDir,
+        TNLean.PEPS.plaquetteIncidentDirEquiv,
+        TNLean.PEPS.plaquetteIncidentToBoundaryEquiv,
+        TNLean.PEPS.interPlaquetteEdge,
+        TNLean.PEPS.interPlaquetteEdge_eq_outer_of_incident,
+        TNLean.PEPS.honeycombEdgeEquiv,
+        TNLean.PEPS.bits6EquivFin64,
+        TNLean.PEPS.unpackPlaquetteSpin,
+        TNLean.PEPS.honeycombPlaquettePEPS}
+    \leanok
+    \uses{lem:peps_honeycomb_general_partition, def:peps_tensor}
+    For $m\ge 2$ and $n\ge 3$, let $\Gamma_{m,n}$ be the six-regular
+    quotient triangular-torus simple graph on $\Z_{2m}\times\Z_n$ joining
+    each plaquette cell $c=(a,b)$ (writing $s=a\bmod 2\in\{0,1\}$) to the six
+    distinct neighbouring cells $(a-1,b+s-1)$, $(a,b-1)$, $(a+1,b+s-1)$,
+    $(a+1,b+s)$, $(a,b+1)$, and $(a-1,b+s)$ reached across the six exterior
+    bonds of $R(c)$ (so opposite boundary indices $i$ and $i+3\bmod 6$ pair
+    into a single edge). The plaquette-blocked honeycomb PEPS
+    $A^{\mathrm{blk}}_{m,n}$ on $\Gamma_{m,n}$ has physical dimension
+    $64=2^6$, uniform bond dimension $2$, and site tensor at each plaquette
+    $c$ given by the open-region contraction of the honeycomb cluster PEPS
+    over $R(c)$.
+\end{definition}
+
+\begin{theorem}[Injectivity and Fundamental Theorem for the plaquette-blocked honeycomb PEPS]
+    \label{thm:peps_honeycomb_plaquette_fundamental}
+    \lean{TNLean.PEPS.honeycombPlaquetteGraph_connected,
+        TNLean.PEPS.stateCoeff_honeycombPlaquettePEPS,
+        TNLean.PEPS.isInjective_honeycombPlaquettePEPS,
+        TNLean.PEPS.fundamentalTheorem_honeycombPlaquettePEPS}
+    \leanok
+    \uses{def:peps_honeycomb_plaquette_blocked}
+    For all $m\ge 2$ and $n\ge 3$:
+    \begin{enumerate}
+        \item The quotient triangular torus $\Gamma_{m,n}$ is connected.
+        \item For every grouped six-qubit configuration $\sigma$ on
+              $\Z_{2m}\times\Z_n$ and its unpacked spin configuration
+              $\tilde\sigma$ on $\Z_{6m}\times\Z_{2n}$,
+              \begin{align}
+                  \Coeff(A^{\mathrm{blk}}_{m,n})(\sigma)
+                   & = \Coeff(A^{\mathrm{hc}}_{6m,2n})(\tilde\sigma).
+                  \label{eq:peps_honeycomb_plaquette_state_eq}
+              \end{align}
+        \item The plaquette-blocked PEPS $A^{\mathrm{blk}}_{m,n}$ is
+              vertex-injective with positive bond dimensions.
+        \item Every injective PEPS $B$ on $\Gamma_{m,n}$ generating the same
+              state as $A^{\mathrm{blk}}_{m,n}$ is edge-gauge equivalent to
+              $A^{\mathrm{blk}}_{m,n}$
+              \cite[Section~IV]{Cirac2021Matrix},
+              \cite[Theorem~2]{Molnar2018NormalPEPS}.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_honeycomb_general_partition, thm:fundamentalTheorem_PEPS}
+    Stepping vertically by $(a,b)\mapsto(a,b+1)$ connects every column
+    $(a,\cdot)$ and stepping horizontally by
+    $(a,b)\mapsto(a+1,b+(a\bmod 2))$ advances $a\mapsto a+1$, proving
+    connectivity of $\Gamma_{m,n}$. Decomposing the edges of the brick wall
+    into the $6$ internal bonds of each plaquette $c$ together with the
+    inter-plaquette edges of $\Gamma_{m,n}$ factors the internal bond sums
+    site by site, giving (\ref{eq:peps_honeycomb_plaquette_state_eq}). Each
+    site tensor of $A^{\mathrm{blk}}_{m,n}$ is a reindexing of the
+    open-region contraction of $R(c)$, which is injective by
+    Lemma~\ref{lem:peps_honeycomb_general_partition}, and every bond has
+    dimension $2>0$. Applying Theorem~\ref{thm:fundamentalTheorem_PEPS} to
+    $A^{\mathrm{blk}}_{m,n}$ and $B$ on the connected graph $\Gamma_{m,n}$
+    yields gauge equivalence.
 \end{proof}
 
 \section{The CZX model}%

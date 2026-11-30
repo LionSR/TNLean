@@ -408,8 +408,6 @@ theorem exists_windowEdgeCoeffIdentityWitness_of_coeffTransfer
       Nonempty (EdgeCoeffIdentityWitness A B
         (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K)
         Z Zref hE) := by
-  have hUA := regionInjectivityUnionClosure_of_overlap A hposA
-  have hUB := regionInjectivityUnionClosure_of_overlap B hposB
   -- The window's region injectivity for `A` and `B`, from the arc-window hypotheses.
   have hRA : RegionBlockedTensorInjective (G := torusGraph width height) A
       (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) :=
@@ -420,9 +418,9 @@ theorem exists_windowEdgeCoeffIdentityWitness_of_coeffTransfer
   -- The gauge, the bond-dimension equality, and the conjugation coefficient identity from the
   -- coefficient transfer; the host injectivity is the single-window complement at the minimal size.
   obtain ⟨hE, Z, hid⟩ := exists_windowConjCoeffIdentity_of_coeffTransfer (by omega) (by omega)
-    ha0 haw hbh hRA (hA.regionBlockedTensorInjective_windowComplement hUA
+    ha0 haw hbh hRA (hA.regionBlockedTensorInjective_windowComplement hposA
       (by omega) (by omega) hxw hyh _)
-    hRB (hB.regionBlockedTensorInjective_windowComplement hUB (by omega) (by omega) hxw hyh _)
+    hRB (hB.regionBlockedTensorInjective_windowComplement hposB (by omega) (by omega) hxw hyh _)
     hAB hposA hposB hDim htransferAB htransferBA hmul
   refine ⟨Z, Z, hE, ⟨windowEdgeCoeffIdentityWitness_of_hypotheses hB
       (by omega) (by omega) ha0 haw hbh
@@ -470,8 +468,6 @@ theorem exists_windowEdgeCoeffIdentityWitness_of_transfer
       Nonempty (EdgeCoeffIdentityWitness A B
         (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K)
         Z Zref hE) := by
-  have hUA := regionInjectivityUnionClosure_of_overlap A hposA
-  have hUB := regionInjectivityUnionClosure_of_overlap B hposB
   -- The window's region injectivity for `A` and `B`, from the arc-window hypotheses.
   have hRA : RegionBlockedTensorInjective (G := torusGraph width height) A
       (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) :=
@@ -484,9 +480,9 @@ theorem exists_windowEdgeCoeffIdentityWitness_of_transfer
   obtain ⟨hE, Z, hid⟩ := exists_regionConjCoeffIdentity_of_transfer A B
     (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
     ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A (by omega) (by omega)
-      ha0 haw hbh⟩ T hRA (hA.regionBlockedTensorInjective_windowComplement hUA
+      ha0 haw hbh⟩ T hRA (hA.regionBlockedTensorInjective_windowComplement hposA
       (by omega) (by omega) hxw hyh _)
-    hRB (hB.regionBlockedTensorInjective_windowComplement hUB
+    hRB (hB.regionBlockedTensorInjective_windowComplement hposB
       (by omega) (by omega) hxw hyh _) hposA hposB
   refine ⟨Z, Z, hE, ⟨windowEdgeCoeffIdentityWitness_of_hypotheses hB
       (by omega) (by omega) ha0 haw hbh
@@ -611,13 +607,13 @@ theorem windowRegionInsertedCoeff_injective
             ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge B (by omega)
               (by omega) ha0 haw hbh⟩ M' σ τ) :
     M = M' := by
-  have hUB := regionInjectivityUnionClosure_of_overlap B hposB
   have hRB : RegionBlockedTensorInjective (G := torusGraph width height) B
       (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) :=
     hB.horizontalStaircaseLeftWindow_injective ((a : ZMod width), (b : ZMod height))
   exact regionInsertedCoeff_injective (G := torusGraph width height) B
     (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
-    hRB (hB.regionBlockedTensorInjective_windowComplement hUB (by omega) (by omega) hxw hyh _) hposB
+    hRB (hB.regionBlockedTensorInjective_windowComplement hposB (by omega) (by omega) hxw hyh _)
+    hposB
     ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge B (by omega) (by omega)
       ha0 haw hbh⟩ M M' hMM'
 
@@ -689,7 +685,6 @@ theorem exists_windowEdgeCoeffIdentityWitness_of_realizes
       Nonempty (EdgeCoeffIdentityWitness A B
         (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K)
         Z Zref hE) := by
-  have hUB := regionInjectivityUnionClosure_of_overlap B hposB
   have hRB : RegionBlockedTensorInjective (G := torusGraph width height) B
       (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) :=
     hB.horizontalStaircaseLeftWindow_injective ((a : ZMod width), (b : ZMod height))
@@ -699,7 +694,7 @@ theorem exists_windowEdgeCoeffIdentityWitness_of_realizes
       (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
       ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A (by omega) (by omega)
         ha0 haw hbh⟩ hvA hvB hAB hRB
-      (hB.regionBlockedTensorInjective_windowComplement hUB (by omega) (by omega) hxw hyh _)
+      (hB.regionBlockedTensorInjective_windowComplement hposB (by omega) (by omega) hxw hyh _)
       hposA hposB hDim hrealAB hrealBA)
 
 end PEPS

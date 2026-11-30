@@ -99,7 +99,6 @@ theorem exists_absorbingGauge_of_pairBlockingDatum
           edgeInsertedCoeff (G := G) A e σ N =
             edgeInsertedCoeff (G := G) (applyGauge B X) e σ
               (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbond e)) N) := by
-  have hUB := regionInjectivityUnionClosure_of_overlap B hposB
   classical
   let DA := D.pairLeft
   let DB := D.pairRight
@@ -109,7 +108,7 @@ theorem exists_absorbingGauge_of_pairBlockingDatum
   have hRB : RegionBlockedTensorInjective (G := G) B DA.red :=
     regionBlockedTensorInjective_red DB
   have hCB : RegionBlockedTensorInjective (G := G) B (Finset.univ \ DA.red) :=
-    regionBlockedTensorInjective_host DB hUB
+    regionBlockedTensorInjective_host DB hposB
   obtain ⟨htransferAB, htransferBA, hmul, hEdge, Z, hZ⟩ :=
     exists_regionEdgeGauge_of_blockingData (A := A) (B := B) (e := e) DA DB
       hred hblue hcompl hbond hAB hd hposA hposB hsingle hRB hCB

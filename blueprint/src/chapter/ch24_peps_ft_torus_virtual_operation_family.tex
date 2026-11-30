@@ -642,14 +642,19 @@ correspondence in the proof sketch of the two-dimensional corollary
     If $L,K>0$, $2L+1\leq\mathrm{width}$, $2K+1\leq\mathrm{height}$, every
     cyclic $L\times K$ window is injective, and injectivity is closed under
     binary unions, then $V\setminus W$ is injective for every cyclic $L\times K$
-    window $W$.
+    window $W$. In particular, for a torus tensor with positive bond
+    dimensions, union closure holds automatically, so $V\setminus W$ is
+    blocked-tensor injective whenever every cyclic $L\times K$ window is.
 \end{lemma}
 \begin{proof}
     \leanok
+    \uses{thm:peps_regionInjectivityUnionClosure_of_overlap}
     Decompose $V\setminus W$ as the union of a full-height band of width
     $\mathrm{width}-L\geq L+1$ and an $L$-column band of height
     $\mathrm{height}-K\geq K+1$, each covered by translates of $L\times K$
-    windows, and apply union closure.
+    windows, and apply union closure; for a PEPS tensor with positive bond
+    dimensions, discharge union closure by
+    Lemma~\ref{thm:peps_regionInjectivityUnionClosure_of_overlap}.
 \end{proof}
 
 \begin{lemma}[The cross-tensor algebraic laws and inverse]%
