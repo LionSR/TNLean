@@ -81,25 +81,43 @@ theorem merge_sample_overlap_lower {s Q M : ℕ} (hQ0 : 0 < Q) (hM : 1 ≤ M) (h
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
     nlinarith
 
-/-- With `k` rounds such that `s ≤ D^{2k}`, a merged space of dimension at most `(D^{2k} s)²`,
-and a family whose `k`-fold products improve by `Δ^k` with `D¹² Δ ≤ 10⁻⁵`, the error after
-sampling and filtering is at most `(1024/9) · 10⁻⁵`. Auxiliary to ALVV, arXiv:1602.08828v2,
-Lemmas `l:rs` and `l:er`, lines 530–558 and 597–622, and Theorem `t:alg1`, lines 1777–1817. -/
-theorem merge_power_error_le {D s k Q : ℕ} (hD : 2 ≤ D) (hk : 1 ≤ k) (hsk : s ≤ D ^ (2 * k))
-    (hQ0 : 0 < Q) (hQ : Q ≤ (D ^ (2 * k) * s) ^ 2) {Delta : ℝ} (hDelta : 0 ≤ Delta)
-    (hbase : (D : ℝ) ^ 12 * Delta ≤ 1 / 100000) :
+/-- With a family of at most `B` operators (`2 ≤ B`), `c = ⌈log_B s⌉` rounds satisfy `1 ≤ c` and
+`s ≤ B^c ≤ B s`, giving node bound `B^c s ≤ B s²` for every `s ≥ 2`. Auxiliary to ALVV,
+arXiv:1602.08828v2, Theorem `t:alg1`, lines 1777–1817, with a half-scale improving family of size
+`B = D`. -/
+theorem merge_single_base_rounds_bounds {B s : ℕ} (hB : 2 ≤ B) (hs : 2 ≤ s) :
+    let c := Nat.clog B s
+    1 ≤ c ∧ s ≤ B ^ c ∧ B ^ c ≤ B * s := by
+  intro c
+  have hB1 : 1 < B := hB
+  have hc : 0 < c := Nat.clog_pos hB1 hs
+  have hup : s ≤ B ^ c := Nat.le_pow_clog hB1 s
+  have hlow : B ^ (c - 1) < s := by
+    simpa only [Nat.pred_eq_sub_one] using Nat.pow_pred_clog_lt_self hB1 hs
+  refine ⟨hc, hup, ?_⟩
+  calc B ^ c = B * B ^ (c - 1) := by
+        rw [← pow_succ', Nat.sub_add_cancel hc]
+    _ ≤ B * s := Nat.mul_le_mul_left B hlow.le
+
+/-- With `k` rounds such that `s ≤ B^k`, a merged space of dimension at most `(B^k s)²`,
+and a family whose `k`-fold products improve by `Δ^k` with `B⁶ Δ ≤ 10⁻⁵`, the error after
+sampling and filtering is at most `(1024/9) · 10⁻⁵`. Taking `B = D²` recovers `merge_power_error_le`
+for a family of size `D²`; taking `B = D` applies to a half-scale family of size `≤ D`. Auxiliary
+to ALVV, arXiv:1602.08828v2, Lemmas `l:rs` and `l:er`, lines 530–558 and 597–622, and
+Theorem `t:alg1`, lines 1777–1817. -/
+theorem merge_single_base_power_error_le {B s k Q : ℕ} (hB : 2 ≤ B) (hk : 1 ≤ k) (hsk : s ≤ B ^ k)
+    (hQ0 : 0 < Q) (hQ : Q ≤ (B ^ k * s) ^ 2) {Delta : ℝ} (hDelta : 0 ≤ Delta)
+    (hbase : (B : ℝ) ^ 6 * Delta ≤ 1 / 100000) :
     let c := (1 - (1 / 4 : ℝ)) * (min s Q : ℕ) / (8 * Q)
     0 < c ∧ Delta ^ k / c ^ 2 ≤ (1024 / 9 : ℝ) * (1 / 100000) := by
   intro c
-  have hD1 : 1 ≤ D := by omega
-  have hP1 : 1 ≤ D ^ (2 * k) := Nat.one_le_pow _ _ (by omega)
   have hs0 : 0 < s := by
     by_contra h0
     have : s = 0 := by omega
     subst this
     simp at hQ
     omega
-  let M := D ^ (4 * k) * s
+  let M := B ^ (2 * k) * s
   have hM : 1 ≤ M := Nat.mul_le_mul (Nat.one_le_pow _ _ (by omega)) hs0
   have hQM : Q ≤ M * s := by
     refine hQ.trans (le_of_eq ?_)
@@ -110,22 +128,21 @@ theorem merge_power_error_le {D s k Q : ℕ} (hD : 2 ≤ D) (hk : 1 ≤ k) (hsk 
     have : (0 : ℝ) < M := by exact_mod_cast hM
     positivity
   refine ⟨hlow0.trans_le hlow, ?_⟩
-  have hMR : ((M : ℕ) : ℝ) = (D : ℝ) ^ (4 * k) * s := by simp only [M]; push_cast; ring
-  have hsR : (s : ℝ) ≤ (D : ℝ) ^ (2 * k) := by exact_mod_cast hsk
+  have hMR : ((M : ℕ) : ℝ) = (B : ℝ) ^ (2 * k) * s := by simp only [M]; push_cast; ring
+  have hsR : (s : ℝ) ≤ (B : ℝ) ^ k := by exact_mod_cast hsk
   have hs0R : (0 : ℝ) ≤ s := Nat.cast_nonneg s
-  have hDR : (0 : ℝ) ≤ D := Nat.cast_nonneg D
-  have hpowk : Delta ^ k * (D : ℝ) ^ (12 * k) ≤ (1 / 100000 : ℝ) := by
+  have hpowk : Delta ^ k * (B : ℝ) ^ (6 * k) ≤ (1 / 100000 : ℝ) := by
     rw [pow_mul, ← mul_pow, mul_comm]
-    calc ((D : ℝ) ^ 12 * Delta) ^ k ≤ (1 / 100000 : ℝ) ^ k :=
+    calc ((B : ℝ) ^ 6 * Delta) ^ k ≤ (1 / 100000 : ℝ) ^ k :=
           pow_le_pow_left₀ (by positivity) hbase k
       _ ≤ 1 / 100000 := pow_le_of_le_one (by norm_num) (by norm_num) (by omega)
-  have hM2 : ((M : ℕ) : ℝ) ^ 2 ≤ (D : ℝ) ^ (12 * k) := by
+  have hM2 : ((M : ℕ) : ℝ) ^ 2 ≤ (B : ℝ) ^ (6 * k) := by
     rw [hMR]
-    have h2 : (s : ℝ) ^ 2 ≤ ((D : ℝ) ^ (2 * k)) ^ 2 := pow_le_pow_left₀ hs0R hsR 2
-    calc ((D : ℝ) ^ (4 * k) * s) ^ 2 = ((D : ℝ) ^ (4 * k)) ^ 2 * (s : ℝ) ^ 2 := by ring
-      _ ≤ ((D : ℝ) ^ (4 * k)) ^ 2 * ((D : ℝ) ^ (2 * k)) ^ 2 :=
+    have h2 : (s : ℝ) ^ 2 ≤ ((B : ℝ) ^ k) ^ 2 := pow_le_pow_left₀ hs0R hsR 2
+    calc ((B : ℝ) ^ (2 * k) * s) ^ 2 = ((B : ℝ) ^ (2 * k)) ^ 2 * (s : ℝ) ^ 2 := by ring
+      _ ≤ ((B : ℝ) ^ (2 * k)) ^ 2 * ((B : ℝ) ^ k) ^ 2 :=
           mul_le_mul_of_nonneg_left h2 (by positivity)
-      _ = (D : ℝ) ^ (12 * k) := by rw [← pow_mul, ← pow_mul, ← pow_add]; ring_nf
+      _ = (B : ℝ) ^ (6 * k) := by rw [← pow_mul, ← pow_mul, ← pow_add]; ring_nf
   calc Delta ^ k / c ^ 2 ≤ Delta ^ k / (3 / (32 * M)) ^ 2 :=
         div_le_div_of_nonneg_left (pow_nonneg hDelta k) (by positivity)
           (pow_le_pow_left₀ hlow0.le hlow 2)
@@ -133,8 +150,24 @@ theorem merge_power_error_le {D s k Q : ℕ} (hD : 2 ≤ D) (hk : 1 ≤ k) (hsk 
         have : (0 : ℝ) < M := by exact_mod_cast hM
         field_simp
         ring
-    _ ≤ (1024 / 9 : ℝ) * (Delta ^ k * (D : ℝ) ^ (12 * k)) := by
+    _ ≤ (1024 / 9 : ℝ) * (Delta ^ k * (B : ℝ) ^ (6 * k)) := by
         gcongr
     _ ≤ (1024 / 9 : ℝ) * (1 / 100000) := by gcongr
+
+/-- With `k` rounds such that `s ≤ D^{2k}`, a merged space of dimension at most `(D^{2k} s)²`,
+and a family whose `k`-fold products improve by `Δ^k` with `D¹² Δ ≤ 10⁻⁵`, the error after
+sampling and filtering is at most `(1024/9) · 10⁻⁵`. Auxiliary to ALVV, arXiv:1602.08828v2,
+Lemmas `l:rs` and `l:er`, lines 530–558 and 597–622, and Theorem `t:alg1`, lines 1777–1817. -/
+theorem merge_power_error_le {D s k Q : ℕ} (hD : 2 ≤ D) (hk : 1 ≤ k) (hsk : s ≤ D ^ (2 * k))
+    (hQ0 : 0 < Q) (hQ : Q ≤ (D ^ (2 * k) * s) ^ 2) {Delta : ℝ} (hDelta : 0 ≤ Delta)
+    (hbase : (D : ℝ) ^ 12 * Delta ≤ 1 / 100000) :
+    let c := (1 - (1 / 4 : ℝ)) * (min s Q : ℕ) / (8 * Q)
+    0 < c ∧ Delta ^ k / c ^ 2 ≤ (1024 / 9 : ℝ) * (1 / 100000) := by
+  have hB : 2 ≤ D ^ 2 := by nlinarith only [hD]
+  have hsk' : s ≤ (D ^ 2) ^ k := by rwa [← pow_mul]
+  have hQ' : Q ≤ ((D ^ 2) ^ k * s) ^ 2 := by rwa [← pow_mul]
+  have hbase' : ((D ^ 2 : ℕ) : ℝ) ^ 6 * Delta ≤ 1 / 100000 := by
+    simpa [Nat.cast_pow, ← pow_mul] using hbase
+  exact merge_single_base_power_error_le hB hk hsk' hQ0 hQ' hDelta hbase'
 
 end TNLean.MPS.AreaLaw.ALVV

@@ -273,18 +273,36 @@ $w=\mu/(3\log n)$ with the natural logarithm, $\mu\le3w(\lceil\log_2L\rceil+1)$
 for $L\ge2$ and $\mu\ge0$, since
 $\log L\le\lceil\log_2L\rceil\log2\le\lceil\log_2L\rceil+1$. The
 bound~\eqref{eq:ld_scope_output_energy} is therefore at most the printed
-$E_0+\eta-\mu+\delta$. The orthonormality and the energy bound of the printed
-clause are thus recovered. The number of states is not: it is
-$r'=\dim G(x)$, whereas the printed count is $r=\dim G(\eta_{\rm LD})$. Since
-$x<\eta_{\rm LD}$, $r'\le r$, with equality only when $H$ has no eigenvalue in
-$(E_0+x,E_0+\eta_{\rm LD}]$. Whether $r$ orthonormal states of energy at most
-$E_0+\eta-\mu+\delta$ can be extracted is not established; the remark of
-line 1880 argues through the closest vectors to $G(\eta-\mu)$, a space of
-dimension at most $\dim G(\eta-\mu)\le r$. This
-is a \emph{scope restriction}, recorded in the output module. The states are
-an orthonormal basis of a Ritz space, not eigenstates. The running time is
-outside the formalization; the success
-probability is treated in the next paragraph.
+$E_0+\eta-\mu+\delta$. Choosing the exact-margin buffer
+$w=\mu/(3(\lceil\log_2L\rceil+1))$ (valid whenever
+$\mu(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}(\lceil\log_2L\rceil+1)$) gives
+$x=\eta_{\rm LD}-\mu$ identically and outputs $\dim G(\eta_{\rm LD}-\mu)$
+orthonormal matrix product states of energy at most
+$E_0+\eta_{\rm LD}-\mu+\delta$, matching the subspace
+$H_{[\varepsilon_0,\varepsilon_0+\eta-\mu]}$ cited in the remark of
+line~1880.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_low_density_tree_algorithm_output_exact_margin}.}
+
+By contrast, the printed state count $r=\dim G(\eta_{\rm LD})$ in the statement
+of Theorem~6.3 is \emph{false-source} for general local Hamiltonians satisfying
+$0\le h_i\le\Id$. On the two-qubit chain ($L=2,q=2$) with single bond term
+$h_0=\tfrac{9}{10}(\Id-\ket{00}\bra{00})$ and window width $\eta_{\rm LD}=1$,
+one has $E_0=0$ and $G(1)=\mathbb C^4$, so $r=\dim G(1)=4$; yet for
+$\mu=\tfrac12$ and $\delta=\tfrac{1}{100}$ any four orthonormal states in
+$\mathbb C^4$ form an orthonormal basis whose energies sum to
+$\operatorname{Tr}(H)=\tfrac{27}{10}>4\cdot\tfrac{51}{100}=\tfrac{51}{25}$,
+so no four orthonormal states can all have energy at most
+$E_0+\eta_{\rm LD}-\mu+\delta=\tfrac{51}{100}$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_chain_no_orthonormal_full_window_energy_le}.}
+Hence the printed full-window count $r=\dim G(\eta_{\rm LD})$ cannot hold in
+general, while $\dim G(\eta_{\rm LD}-\mu)$ is the guaranteed output count of
+the exact-margin Ritz extraction above (not necessarily the maximum possible
+number of orthonormal states meeting the energy cap on every instance: in the
+same two-qubit example $\dim G(\tfrac12)=1$, whereas the two orthonormal states
+$(\ket{00}\pm\ket{01})/\sqrt2$ each have energy $\tfrac{9}{20}<\tfrac{51}{100}$).
+The replacement of $r$ by $\dim G(\eta_{\rm LD}-\mu)$ is therefore a documented
+\emph{local fix} to a false-source count, rather than a missing proof of $r$
+states. The states are an orthonormal basis of a Ritz
+space, not eigenstates. The running time is outside the formalization; the
+success probability is treated in the next paragraph.
 
 \paragraph{Success probability of the sampled tree.}
 The sampled tree can be run with fresh samples: every interval receives one
@@ -371,9 +389,11 @@ and its randomly sampled version succeeds outside an event of probability
 at most $(L-1)\beta$; an explicit bound on its reference bond, the root
 output on that event, a running-time bound and identification with the
 printed algorithm remain separate. For the tree whose samples are asserted to
-exist, the output of orthonormal states of energy at most the printed bound
-is proved, with the number of states left as the scope restriction of the
-paragraph on the printed output clause. Closed spectral
+exist, the output of $\dim G(\eta_{\rm LD}-\mu)$ orthonormal states of energy at
+most the printed bound $E_0+\eta_{\rm LD}-\mu+\delta$ is proved, while the
+printed count $r=\dim G(\eta_{\rm LD})$ is refuted as false-source by the
+two-qubit obstruction recorded in the paragraph on the printed output clause.
+Closed spectral
 cutoffs and the absence of a positivity claim for the Chebyshev polynomial
 follow the companion spectral-projector and positivity notes.
 

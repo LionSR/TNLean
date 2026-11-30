@@ -34,14 +34,12 @@ open scoped ENNReal
 namespace TNLean.MPS.AreaLaw
 
 /-- Certified fixed-input node events and the actual word families construct
-one balanced tree, rather than assuming its final viable spaces. Each
-interval `[p, r)` carries its own global target `T p r`, as for the windows
-that shrink with the level in Theorem `t:alg2`, lines 1869–1878, for any
-word length `power` and node budget `count` with `count² ≤ D¹² s⁶` and
-`D^{2 power} s ≤ count`. Supporting
-ALVV, arXiv:1602.08828v2, merge analysis, lines 1777–1817. The event premise
-is an explicit hypothesis of this auxiliary composition. -/
-theorem exists_balanced_sampled_interval_tree_of_targets_power {L q width D rG : ℕ}
+one balanced tree for any family-size bound `B`, word length `power`, and node
+budget `count` with `count² ≤ D¹² s⁶` and `B^{power} s ≤ count`. Taking `B = D²`
+recovers `exists_balanced_sampled_interval_tree_of_targets_power`; taking `B = D`
+applies to a half-scale improving family. Supporting ALVV, arXiv:1602.08828v2,
+merge analysis, lines 1777–1817. -/
+theorem exists_balanced_sampled_interval_tree_of_family_bound {L q width D B rG : ℕ}
     (hwidth : 1 ≤ width) (hq : 1 ≤ q) (hD : 2 ≤ D) (hrG : 1 ≤ rG)
     (T : ℕ → ℕ → Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
     (cut : ℕ → ℕ → ℕ → Prop) (hcut : ∀ p r : ℕ, cut p (p + (r - p) / 2) r) {xi : ℝ}
@@ -50,14 +48,14 @@ theorem exists_balanced_sampled_interval_tree_of_targets_power {L q width D rG :
     (F : ∀ J : LongIntervalIndex L width,
       Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
         EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))
-    (hN : ∀ J, N J ≤ D ^ 2) {beta : ℝ} (hbeta : 0 < beta) (hbeta1 : beta < 1)
+    (hN : ∀ J, N J ≤ B) {beta : ℝ} (hbeta : 0 < beta) (hbeta1 : beta < 1)
     (power count : ℕ) :
     let A := 1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)
     let s := Nat.ceil (4096 * (rG : ℝ) * A)
     let failure : ℕ → ℝ := fun Q ↦ if Q ≤ s then 0 else
       (1 + 2 / Real.sqrt ((1 - (1 / 4 : ℝ)) * (s : ℝ) / (8 * Q))) ^ (2 * rG) * Q *
         Real.exp (-(s / 16 : ℝ))
-    count * count ≤ D ^ 12 * s ^ 6 → D ^ (2 * power) * s ≤ count →
+    count * count ≤ D ^ 12 * s ^ 6 → B ^ power * s ≤ count →
     q ^ width ≤ count →
     (∀ (J : LongIntervalIndex L width) (k : ℕ) (hpk : J.val.1 ≤ k) (hkr : k ≤ J.val.2)
       (_hcutk : cut J.val.1 k J.val.2)
@@ -151,10 +149,9 @@ theorem exists_balanced_sampled_interval_tree_of_targets_power {L q width D rG :
       calc
         _ ≤ Fintype.card (Fin (N J)) ^ power * min s (Module.finrank ℂ W) :=
           Submodule.finrank_sampledWordImage_le (F J) power s W U
-        _ ≤ (D ^ 2) ^ power * s := Nat.mul_le_mul
+        _ ≤ B ^ power * s := Nat.mul_le_mul
           (Nat.pow_le_pow_left (by simpa only [Fintype.card_fin] using hN J) power)
           (Nat.min_le_left _ _)
-        _ = D ^ (2 * power) * s := by rw [← pow_mul]
         _ ≤ count := hword
     have hspan : IsIntervalSpanWithRankBound L q J.val.1 J.val.2 count xi
         (sampledIntervalTrim L q J.val.1 J.val.2 (F J) power s xi W U) :=
@@ -220,6 +217,79 @@ theorem exists_balanced_sampled_interval_tree_of_targets_power {L q width D rG :
       obtain ⟨_U, _heq, hP⟩ := hoperation J _ hpk hkr (hcut p r) S1 S2
         hS1.1 hS2.1 hS1.2.1 hS2.2.1
       exact hP
+
+/-- Certified fixed-input node events and the actual word families construct
+one balanced tree, rather than assuming its final viable spaces. Each
+interval `[p, r)` carries its own global target `T p r`, as for the windows
+that shrink with the level in Theorem `t:alg2`, lines 1869–1878, for any
+word length `power` and node budget `count` with `count² ≤ D¹² s⁶` and
+`D^{2 power} s ≤ count`. Supporting
+ALVV, arXiv:1602.08828v2, merge analysis, lines 1777–1817. The event premise
+is an explicit hypothesis of this auxiliary composition. -/
+theorem exists_balanced_sampled_interval_tree_of_targets_power {L q width D rG : ℕ}
+    (hwidth : 1 ≤ width) (hq : 1 ≤ q) (hD : 2 ≤ D) (hrG : 1 ≤ rG)
+    (T : ℕ → ℕ → Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
+    (cut : ℕ → ℕ → ℕ → Prop) (hcut : ∀ p r : ℕ, cut p (p + (r - p) / 2) r) {xi : ℝ}
+    (hxi : 0 < xi) (hxi1 : xi ≤ 1)
+    (N : LongIntervalIndex L width → ℕ)
+    (F : ∀ J : LongIntervalIndex L width,
+      Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
+        EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))
+    (hN : ∀ J, N J ≤ D ^ 2) {beta : ℝ} (hbeta : 0 < beta) (hbeta1 : beta < 1)
+    (power count : ℕ) :
+    let A := 1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)
+    let s := Nat.ceil (4096 * (rG : ℝ) * A)
+    let failure : ℕ → ℝ := fun Q ↦ if Q ≤ s then 0 else
+      (1 + 2 / Real.sqrt ((1 - (1 / 4 : ℝ)) * (s : ℝ) / (8 * Q))) ^ (2 * rG) * Q *
+        Real.exp (-(s / 16 : ℝ))
+    count * count ≤ D ^ 12 * s ^ 6 → D ^ (2 * power) * s ≤ count →
+    q ^ width ≤ count →
+    (∀ (J : LongIntervalIndex L width) (k : ℕ) (hpk : J.val.1 ≤ k) (hkr : k ≤ J.val.2)
+      (_hcutk : cut J.val.1 k J.val.2)
+      (S1 : Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 k → Fin q)))
+      (S2 : Submodule ℂ (EuclideanSpace ℂ (interval L k J.val.2 → Fin q))),
+      Submodule.IsViable (3 / 200 : ℝ) S1
+        ((T J.val.1 k).map (Entropy.regionTensorCoordinates q
+          (interval L J.val.1 k)).toLinearEquiv.toLinearMap) →
+      Submodule.IsViable (3 / 200 : ℝ) S2
+        ((T k J.val.2).map (Entropy.regionTensorCoordinates q
+          (interval L k J.val.2)).toLinearEquiv.toLinearMap) →
+      Module.finrank ℂ S1 ≤ count → Module.finrank ℂ S2 ≤ count →
+      let W := adjacentIntervalMerge L q J.val.1 k J.val.2 hpk hkr S1 S2
+      ∃ Good : Set (Matrix.unitaryGroup (Fin (Module.finrank ℂ W)) ℂ),
+        Matrix.unitaryHaar (Fin (Module.finrank ℂ W)) Goodᶜ ≤
+          ENNReal.ofReal (failure (Module.finrank ℂ W)) ∧
+        ∀ U ∈ Good, Submodule.IsViable (3 / 200 : ℝ)
+          (sampledIntervalTrim L q J.val.1 J.val.2 (F J)
+            power s xi W U)
+          ((T J.val.1 J.val.2).map (Entropy.regionTensorCoordinates q
+            (interval L J.val.1 J.val.2)).toLinearEquiv.toLinearMap)) →
+    ∃ operation : IntervalMergeOperation L q,
+      (∀ (J : LongIntervalIndex L width) (k : ℕ) (hpk : J.val.1 ≤ k) (hkr : k ≤ J.val.2)
+      (_hcutk : cut J.val.1 k J.val.2)
+        (S1 : Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 k → Fin q)))
+        (S2 : Submodule ℂ (EuclideanSpace ℂ (interval L k J.val.2 → Fin q))),
+        Submodule.IsViable (3 / 200 : ℝ) S1
+          ((T J.val.1 k).map (Entropy.regionTensorCoordinates q
+            (interval L J.val.1 k)).toLinearEquiv.toLinearMap) →
+        Submodule.IsViable (3 / 200 : ℝ) S2
+          ((T k J.val.2).map (Entropy.regionTensorCoordinates q
+            (interval L k J.val.2)).toLinearEquiv.toLinearMap) →
+        Module.finrank ℂ S1 ≤ count → Module.finrank ℂ S2 ≤ count →
+        ∃ U : Matrix.unitaryGroup
+          (Fin (Module.finrank ℂ (adjacentIntervalMerge L q J.val.1 k J.val.2 hpk hkr S1 S2))) ℂ,
+          operation J.val.1 k J.val.2 hpk hkr S1 S2 =
+            sampledIntervalTrim L q J.val.1 J.val.2 (F J) power s xi
+              (adjacentIntervalMerge L q J.val.1 k J.val.2 hpk hkr S1 S2) U) ∧
+      ∀ (p r : ℕ), p ≤ r → r ≤ L →
+        let S := balancedIntervalSpace operation width hwidth p r
+        Submodule.IsViable (3 / 200 : ℝ) S
+          ((T p r).map
+            (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap) ∧
+        Module.finrank ℂ S ≤ count ∧ IsIntervalSpanWithRankBound L q p r count xi S :=
+  fun hcount hword hleaf hEvents ↦
+    exists_balanced_sampled_interval_tree_of_family_bound (B := D ^ 2) hwidth hq hD hrG T cut hcut
+      hxi hxi1 N F hN hbeta hbeta1 power count hcount (by rwa [← pow_mul]) hleaf hEvents
 
 
 /-- Certified fixed-input node events and the actual word families construct
@@ -296,6 +366,74 @@ theorem exists_balanced_sampled_interval_tree_of_targets {L q width D rG : ℕ}
     (by rw [pow_mul']; exact hpow) hleaf hEvents
 
 /-- Certified fixed-input node events and the actual word families construct
+one balanced tree for any family-size bound `B`, word length `power`, and node
+budget `count` with `count² ≤ D¹² s⁶` and `B^{power} s ≤ count`. Supporting ALVV,
+arXiv:1602.08828v2, merge analysis, lines 1662–1677 and 1777–1817. -/
+theorem exists_balanced_sampled_interval_tree_of_power_bound {L q width D B rG : ℕ}
+    (hwidth : 1 ≤ width) (hq : 1 ≤ q) (hD : 2 ≤ D) (hrG : 1 ≤ rG)
+    (G : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) {xi : ℝ}
+    (hxi : 0 < xi) (hxi1 : xi ≤ 1)
+    (N : LongIntervalIndex L width → ℕ)
+    (F : ∀ J : LongIntervalIndex L width,
+      Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
+        EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))
+    (hN : ∀ J, N J ≤ B) {beta : ℝ} (hbeta : 0 < beta) (hbeta1 : beta < 1)
+    (power count : ℕ) :
+    let A := 1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)
+    let s := Nat.ceil (4096 * (rG : ℝ) * A)
+    let failure : ℕ → ℝ := fun Q ↦ if Q ≤ s then 0 else
+      (1 + 2 / Real.sqrt ((1 - (1 / 4 : ℝ)) * (s : ℝ) / (8 * Q))) ^ (2 * rG) * Q *
+        Real.exp (-(s / 16 : ℝ))
+    count * count ≤ D ^ 12 * s ^ 6 → B ^ power * s ≤ count →
+    q ^ width ≤ count →
+    (∀ (J : LongIntervalIndex L width) (k : ℕ) (hpk : J.val.1 ≤ k) (hkr : k ≤ J.val.2)
+      (S1 : Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 k → Fin q)))
+      (S2 : Submodule ℂ (EuclideanSpace ℂ (interval L k J.val.2 → Fin q))),
+      Submodule.IsViable (3 / 200 : ℝ) S1
+        (G.map (Entropy.regionTensorCoordinates q
+          (interval L J.val.1 k)).toLinearEquiv.toLinearMap) →
+      Submodule.IsViable (3 / 200 : ℝ) S2
+        (G.map (Entropy.regionTensorCoordinates q
+          (interval L k J.val.2)).toLinearEquiv.toLinearMap) →
+      Module.finrank ℂ S1 ≤ count → Module.finrank ℂ S2 ≤ count →
+      let W := adjacentIntervalMerge L q J.val.1 k J.val.2 hpk hkr S1 S2
+      ∃ Good : Set (Matrix.unitaryGroup (Fin (Module.finrank ℂ W)) ℂ),
+        Matrix.unitaryHaar (Fin (Module.finrank ℂ W)) Goodᶜ ≤
+          ENNReal.ofReal (failure (Module.finrank ℂ W)) ∧
+        ∀ U ∈ Good, Submodule.IsViable (3 / 200 : ℝ)
+          (sampledIntervalTrim L q J.val.1 J.val.2 (F J)
+            power s xi W U)
+          (G.map (Entropy.regionTensorCoordinates q
+            (interval L J.val.1 J.val.2)).toLinearEquiv.toLinearMap)) →
+    ∃ operation : IntervalMergeOperation L q,
+      (∀ (J : LongIntervalIndex L width) (k : ℕ) (hpk : J.val.1 ≤ k) (hkr : k ≤ J.val.2)
+        (S1 : Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 k → Fin q)))
+        (S2 : Submodule ℂ (EuclideanSpace ℂ (interval L k J.val.2 → Fin q))),
+        Submodule.IsViable (3 / 200 : ℝ) S1
+          (G.map (Entropy.regionTensorCoordinates q
+            (interval L J.val.1 k)).toLinearEquiv.toLinearMap) →
+        Submodule.IsViable (3 / 200 : ℝ) S2
+          (G.map (Entropy.regionTensorCoordinates q
+            (interval L k J.val.2)).toLinearEquiv.toLinearMap) →
+        Module.finrank ℂ S1 ≤ count → Module.finrank ℂ S2 ≤ count →
+        ∃ U : Matrix.unitaryGroup
+          (Fin (Module.finrank ℂ (adjacentIntervalMerge L q J.val.1 k J.val.2 hpk hkr S1 S2))) ℂ,
+          operation J.val.1 k J.val.2 hpk hkr S1 S2 =
+            sampledIntervalTrim L q J.val.1 J.val.2 (F J) power s xi
+              (adjacentIntervalMerge L q J.val.1 k J.val.2 hpk hkr S1 S2) U) ∧
+      ∀ (p r : ℕ), p ≤ r → r ≤ L →
+        let S := balancedIntervalSpace operation width hwidth p r
+        Submodule.IsViable (3 / 200 : ℝ) S
+          (G.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap) ∧
+        Module.finrank ℂ S ≤ count ∧ IsIntervalSpanWithRankBound L q p r count xi S := by
+  intro A s failure hcount hword hleaf hEvents
+  obtain ⟨operation, hliteral, htree⟩ :=
+    exists_balanced_sampled_interval_tree_of_family_bound hwidth hq hD hrG (fun _ _ ↦ G)
+      (fun _ _ _ ↦ True) (fun _ _ ↦ trivial) hxi hxi1 N F hN hbeta hbeta1 power count
+      hcount hword hleaf (fun J k hpk hkr _ ↦ hEvents J k hpk hkr)
+  exact ⟨operation, fun J k hpk hkr ↦ hliteral J k hpk hkr trivial, htree⟩
+
+/-- Certified fixed-input node events and the actual word families construct
 one balanced tree for any word length `power` and node budget `count` with
 `count² ≤ D¹² s⁶` and `D^{2 power} s ≤ count`. Supporting ALVV,
 arXiv:1602.08828v2, merge analysis, lines 1662–1677 and 1777–1817. The event
@@ -356,13 +494,10 @@ theorem exists_balanced_sampled_interval_tree_of_power {L q width D rG : ℕ}
         let S := balancedIntervalSpace operation width hwidth p r
         Submodule.IsViable (3 / 200 : ℝ) S
           (G.map (Entropy.regionTensorCoordinates q (interval L p r)).toLinearEquiv.toLinearMap) ∧
-        Module.finrank ℂ S ≤ count ∧ IsIntervalSpanWithRankBound L q p r count xi S := by
-  intro A s failure hcount hword hleaf hEvents
-  obtain ⟨operation, hliteral, htree⟩ :=
-    exists_balanced_sampled_interval_tree_of_targets_power hwidth hq hD hrG (fun _ _ ↦ G)
-      (fun _ _ _ ↦ True) (fun _ _ ↦ trivial) hxi hxi1 N F hN hbeta hbeta1 power count
-      hcount hword hleaf (fun J k hpk hkr _ ↦ hEvents J k hpk hkr)
-  exact ⟨operation, fun J k hpk hkr ↦ hliteral J k hpk hkr trivial, htree⟩
+        Module.finrank ℂ S ≤ count ∧ IsIntervalSpanWithRankBound L q p r count xi S :=
+  fun hcount hword hleaf hEvents ↦
+    exists_balanced_sampled_interval_tree_of_power_bound (B := D ^ 2) hwidth hq hD hrG G hxi hxi1
+      N F hN hbeta hbeta1 power count hcount (by rwa [← pow_mul]) hleaf hEvents
 
 /-- Certified fixed-input node events and the actual word families construct
 one balanced tree, rather than assuming its final viable spaces. Supporting

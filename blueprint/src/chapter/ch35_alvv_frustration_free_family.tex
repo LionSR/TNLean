@@ -442,7 +442,8 @@ in~\cite{gap:alvv16_unique_ground_state_tree}.
 
 \begin{lemma}[The success probability of the frustration-free tree]
     \label{lem:alvv_unique_ground_state_tree_probability}
-    \lean{TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_canonical_tree_ritz_approximation}
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_canonical_tree_ritz_approximation,
+        TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_canonical_tree_ritz_approximation_inv_length}
     \leanok
     \uses{thm:alvv_unique_ground_state_tree,lem:canonical_word_trim_tree_failure}
     Retain the hypotheses, the families and the parameters of
@@ -464,8 +465,11 @@ in~\cite{gap:alvv16_unique_ground_state_tree}.
     success at least $1-1/n$, by a union bound from a per-merge failure at
     most $1/n^2$; the bound $(L-1)\beta$ is that union bound, and $\beta$
     with the sample size above is the formalization's own sufficient
-    parametrization. The node bound is independent of $L$ for fixed $\beta$
-    only: at a fixed overall failure probability $s$ grows like $\log L$.
+    parametrization. In particular, for $L\ge2$, specializing $\beta=1/L^2$
+    yields an explicit failure probability at most $(L-1)/L^2\le 1/L$ (success
+    probability at least $1-1/L$). The node bound is independent of $L$ for
+    fixed $\beta$ only: at a fixed overall failure probability $s$ grows like
+    $\log L$.
     The identification with the source's algorithm, output and running time
     is not proved, see~\cite{gap:alvv16_unique_ground_state_tree}.
 \end{lemma}
@@ -480,5 +484,6 @@ in~\cite{gap:alvv16_unique_ground_state_tree}.
     gives the event, and the refinement of
     Lemma~\ref{lem:physical_dg_automatic_refinement} applies to the root on it,
     since the root has dimension at most $\mathcal D^{2k}s$ for every choice of
-    coordinates.
+    coordinates. For $L\ge2$, setting $\beta=1/L^2\in(0,1)$ gives
+    $(L-1)\beta=(L-1)/L^2\le 1/L$.
 \end{proof}

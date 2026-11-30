@@ -3466,6 +3466,44 @@ completion from compatible forward and inverse finite-local actions.
     have standard forms with the gates $u,v$.
 \end{proof}
 
+\begin{lemma}[Canonical form II on pairs and one-site blocking obstruction]
+    \label{lem:mpu_standard_form_cfii_and_block_obstruction}
+    \lean{MPOTensor.TwoSiteStandardFormData.virtualSandwich,
+        MPOTensor.exists_isMPUCanonicalFormII_twoSiteStandardFormData,
+        MPOTensor.exists_standardFormGates_not_mpo_blockOp_two}
+    \leanok
+    \uses{def:mpu_tensor_from_two_gates,def:mpu_canonical_form_ii}
+    Let $d,\ell,r>0$ and let $u,v$ be unitary gates as in
+    Definition~\ref{def:mpu_tensor_from_two_gates}.
+    \begin{enumerate}
+        \item There is a tensor $W$ on ordered pairs of sites in canonical form
+              II with a standard form whose gates are $u$ and $v$, generating
+              the same periodic operators as the alternating circuit of $u$ and
+              $v$ at every positive length.
+        \item In general, no one-site tensor $\mathcal U$ of any bond dimension
+              realizes the same periodic operators via two-site blocking: for
+              $d=\ell=r=2$, $u=\Id$, and $v=\operatorname{diag}(-1,1,1,1)$, the
+              four-site circuit acts as $+1$ on $\ket{0011}$ and as $-1$ on its
+              one-site cyclic shift $\ket{1001}$, whereas every two-site
+              blocked one-site tensor is invariant under one-site cyclic
+              translation.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:mpu_standard_form_canonical_representative,thm:mpu_canonical_form_similar_cfii,lem:mpu_tensor_from_gates_periodic_circuit}
+    For the first part, apply Lemma~\ref{thm:mpu_canonical_form_similar_cfii} to
+    the canonical-form tensor $W$ of
+    Lemma~\ref{thm:mpu_standard_form_canonical_representative} to obtain an
+    invertible bond matrix $X$ putting $XWX^{-1}$ into canonical form II;
+    replacing the half factors by $X_1X^{-1}$ and $XX_2$ preserves the
+    standard-form gates $(u,v)$ and all periodic operators. For the second
+    part, cyclicity of the trace gives
+    $\tr(\mathcal U^{(0,0)}\mathcal U^{(0,0)}\mathcal U^{(1,1)}\mathcal U^{(1,1)})
+        =\tr(\mathcal U^{(1,1)}\mathcal U^{(0,0)}\mathcal U^{(0,0)}\mathcal U^{(1,1)})$,
+    contradicting $+1=-1$ on the alternating circuit of $(u,v)$ at $N=2$
+    (evaluated by Lemma~\ref{lem:mpu_tensor_from_gates_periodic_circuit}).
+\end{proof}
+
 \begin{lemma}[Changing the intermediate bases preserves the circuit]
     \label{lem:mpu_tensor_from_gates_basis_freedom}
     \lean{MPOTensor.mpo_standardFormTensorOfGates_eq_of_gate_gauges}

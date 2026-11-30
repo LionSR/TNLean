@@ -109,7 +109,8 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
 
 \begin{lemma}[A witness tree with a target on every interval]
     \label{lem:sampled_interval_witness_tree_targets}
-    \lean{TNLean.MPS.AreaLaw.exists_balanced_sampled_interval_tree_of_targets_power,
+    \lean{TNLean.MPS.AreaLaw.exists_balanced_sampled_interval_tree_of_family_bound,
+        TNLean.MPS.AreaLaw.exists_balanced_sampled_interval_tree_of_targets_power,
         TNLean.MPS.AreaLaw.exists_balanced_sampled_interval_tree_of_targets}
     \leanok
     \uses{thm:sampled_interval_witness_tree,lem:balanced_interval_invariant_midpoint}
@@ -118,11 +119,12 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
     node events are required only at cuts satisfying a prescribed condition
     that holds at the midpoint. Child spaces are then viable for the targets
     of the child intervals, and every recursive space is viable for the
-    target of its own interval. More generally, any word length $k$ and node
-    budget $M$ with $M^2\le D^{12}s^6$ and $D^{2k}s\le M$ may replace
-    $k=\lceil\log_D(D^2s)\rceil$ and $M=D^6s^3$; with a single target and no
-    condition on the cuts this is the corresponding statement for one global
-    target.
+    target of its own interval. More generally, any family-size bound $B\ge2$
+    (in particular $B=D^2$), word length $k$, and node budget $M$ with
+    $M^2\le D^{12}s^6$, $B^ks\le M$, and $q^w\le M$ may replace
+    $B=D^2$, $k=\lceil\log_D(D^2s)\rceil$, and $M=D^6s^3$; with a single target
+    and no condition on the cuts this is the corresponding statement for one
+    global target.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:balanced_interval_invariant_midpoint}
@@ -404,4 +406,43 @@ in~\cite{gap:alvv16_low_energy_family_scope}.
     Since $L\le2^{\lceil\log_2L\rceil}$ and $\log2\le1$,
     $\log L\le\lceil\log_2L\rceil\log2\le\lceil\log_2L\rceil+1$; multiply by
     $\mu/\log L\ge0$.
+\end{proof}
+
+\begin{lemma}[Exact-margin low-density output and count obstruction]
+    \label{lem:low_density_exact_margin_and_count_obstruction}
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_low_density_tree_algorithm_output_exact_margin,
+        TNLean.MPS.AreaLaw.ALVV.exists_chain_no_orthonormal_full_window_energy_le}
+    \leanok
+    \uses{lem:low_density_tree_algorithm_output}
+    In the setting of Lemma~\ref{lem:low_density_tree_algorithm_output}:
+    \begin{enumerate}
+        \item For every $\mu>0$ with
+              $\mu(\lceil\log_2L\rceil+2)\le\eta_{\rm LD}(\lceil\log_2L\rceil+1)$
+              and every $0<\delta<1$, choosing
+              $w=\mu/(3(\lceil\log_2L\rceil+1))$ aligns the shortened window
+              exactly with $\eta_{\rm LD}-\mu$, yielding
+              $\dim G(\eta_{\rm LD}-\mu)$ orthonormal matrix product states in
+              the Ritz space of the root refinement, each of energy at most
+              $E_0+\eta_{\rm LD}-\mu+\delta$.
+        \item In general, no algorithm can return $r=\dim G(\eta_{\rm LD})$
+              orthonormal states of energy at most
+              $E_0+\eta_{\rm LD}-\mu+\delta$: on a two-qubit chain ($L=2,q=2$)
+              with single bond term $h_0=\tfrac{9}{10}(\Id-\ket{00}\bra{00})$
+              ($0\le h_0\le\Id$) and window width $\eta_{\rm LD}=1$, one has
+              $E_0=0$, $\dim G(1)=4$, and for $\mu=\tfrac12$,
+              $\delta=\tfrac{1}{100}$, no four orthonormal states in
+              $\mathbb C^4$ can all have energy at most
+              $E_0+\eta_{\rm LD}-\mu+\delta=\tfrac{51}{100}$ since
+              $\tr(H)=\tfrac{27}{10}>4\cdot\tfrac{51}{100}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:low_density_tree_algorithm_output}
+    For the first claim, substitute $w=\mu/(3(\lceil\log_2L\rceil+1))$ into
+    Lemma~\ref{lem:low_density_tree_algorithm_output}; then
+    $3w(\lceil\log_2L\rceil+1)=\mu$, so $x=\eta_{\rm LD}-\mu$. For the second
+    claim, $0\le H\le\Id$ and $H\ket{00}=0$ imply $E_0=0$ and
+    $G(1)=\mathbb C^4$, while any four orthonormal states form an orthonormal
+    basis of $\mathbb C^4$, so their energies sum to
+    $\tr(H)=3\cdot\tfrac{9}{10}=\tfrac{27}{10}>\tfrac{51}{25}$.
 \end{proof}
