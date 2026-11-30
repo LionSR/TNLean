@@ -292,10 +292,15 @@ $\mathbb C^4$ form an orthonormal basis whose energies sum to
 $\operatorname{Tr}(H)=\tfrac{27}{10}>4\cdot\tfrac{51}{100}=\tfrac{51}{25}$,
 so no four orthonormal states can all have energy at most
 $E_0+\eta_{\rm LD}-\mu+\delta=\tfrac{51}{100}$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_chain_no_orthonormal_full_window_energy_le}.}
-Hence $\dim G(\eta_{\rm LD}-\mu)$ (not $r=\dim G(\eta_{\rm LD})$) is the sharp
-extractable state count in Theorem~6.3; the gap on the state count is
-therefore a documented \emph{local fix} to a false-source count, rather than a
-missing proof of $r$ states. The states are an orthonormal basis of a Ritz
+Hence the printed full-window count $r=\dim G(\eta_{\rm LD})$ cannot hold in
+general, while $\dim G(\eta_{\rm LD}-\mu)$ is the guaranteed output count of
+the exact-margin Ritz extraction above (not necessarily the maximum possible
+number of orthonormal states meeting the energy cap on every instance: in the
+same two-qubit example $\dim G(\tfrac12)=1$, whereas the two orthonormal states
+$(\ket{00}\pm\ket{01})/\sqrt2$ each have energy $\tfrac{9}{20}<\tfrac{51}{100}$).
+The replacement of $r$ by $\dim G(\eta_{\rm LD}-\mu)$ is therefore a documented
+\emph{local fix} to a false-source count, rather than a missing proof of $r$
+states. The states are an orthonormal basis of a Ritz
 space, not eigenstates. The running time is outside the formalization; the
 success probability is treated in the next paragraph.
 

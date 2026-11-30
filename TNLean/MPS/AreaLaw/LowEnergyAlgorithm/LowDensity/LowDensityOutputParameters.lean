@@ -698,9 +698,10 @@ On a two-qubit nearest-neighbour chain (`L = 2, q = 2`) with `0 ≤ h₀ ≤ 1` 
 `{0, 9/10, 9/10, 9/10}`, the window `[E₀, E₀ + 1]` is the entire 4-dimensional space (`r = 4`).
 For `μ = 1/2` and `δ = 1/100`, the energy cap `E₀ + η_LD - μ + δ = 51/100` cannot hold for 4
 orthonormal states: any orthonormal basis sums to `Tr(H) = 27/10 > 4 · (51/100) = 51/25`.
-Thus the printed count `r = dim G(η_LD)` of ALVV, arXiv:1602.08828v2, Theorem `t:alg2`,
-lines 1869–1870, is false-source; the sharp extractable count is `dim G(η_LD - μ)` as in
-`exists_low_density_tree_algorithm_output_exact_margin`. See
+Thus the printed full-window count `r = dim G(η_LD)` of ALVV, arXiv:1602.08828v2,
+Theorem `t:alg2`, lines 1869–1870, is false-source; the exact-margin specialization
+`exists_low_density_tree_algorithm_output_exact_margin` provides the guaranteed
+shortened-window count `dim G(η_LD - μ)`. See
 `docs/paper-gaps/alvv16_low_energy_family_scope.tex`. -/
 theorem exists_chain_no_orthonormal_full_window_energy_le :
     ∃ (Φ : ManyBody.BondInteraction 2 2) (h0 : ∀ i, 0 ≤ Φ.term i),
