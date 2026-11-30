@@ -44,7 +44,7 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor
 
-variable {d D₁ D₂ D₃ : ℕ}
+variable {α : Type*} [Fintype α] {D₁ D₂ D₃ : ℕ}
 
 /-! ### Reductions through one bond factor -/
 
@@ -53,8 +53,8 @@ variable {d D₁ D₂ D₃ : ℕ}
 
 Source: arXiv:2502.20257, `eq:defL`, `main.tex` lines 1875--1913 (the action tensor of `h`
 applied first, with an identity strand on the operator leg of `g`). -/
-theorem _root_.MPTensor.IsReduction.actTensor_idKron (T : MPOTensor d D₃)
-    {B : MPSTensor d D₂} {A : MPSTensor d D₁} {V : Matrix (Fin D₁) (Fin D₂) ℂ}
+theorem _root_.MPTensor.IsReduction.actTensor_idKron (T : MPTensor (α × α) (Fin D₃))
+    {B : MPTensor α (Fin D₂)} {A : MPTensor α (Fin D₁)} {V : Matrix (Fin D₁) (Fin D₂) ℂ}
     {W : Matrix (Fin D₂) (Fin D₁) ℂ} (h : MPTensor.IsReduction B A V W) :
     MPTensor.IsReduction (actTensor T B) (actTensor T A) (idKron D₃ V) (idKron D₃ W) := by
   rw [MPTensor.IsReduction.iff_forall_evalWord]
@@ -70,8 +70,8 @@ view of `X` onto that of `Y`, then `(V ⊗ 1, W ⊗ 1)` reduces the action tenso
 
 Source: arXiv:2502.20257, `eq:defL`, `main.tex` lines 1875--1913 (the fusion tensor of
 `(g, h)` applied to the operator legs, with an identity strand on the state leg). -/
-theorem _root_.MPTensor.IsReduction.actTensor_kronId {X : MPOTensor d D₂}
-    {Y : MPOTensor d D₁} (B : MPSTensor d D₃) {V : Matrix (Fin D₁) (Fin D₂) ℂ}
+theorem _root_.MPTensor.IsReduction.actTensor_kronId {X : MPTensor (α × α) (Fin D₂)}
+    {Y : MPTensor (α × α) (Fin D₁)} (B : MPTensor α (Fin D₃)) {V : Matrix (Fin D₁) (Fin D₂) ℂ}
     {W : Matrix (Fin D₂) (Fin D₁) ℂ}
     (h : MPTensor.IsReduction X Y V W) :
     MPTensor.IsReduction (actTensor X B) (actTensor Y B) (kronId V D₃) (kronId W D₃) := by
@@ -80,7 +80,7 @@ theorem _root_.MPTensor.IsReduction.actTensor_kronId {X : MPOTensor d D₂}
   obtain ⟨L, σ, rfl⟩ := List.exists_eq_ofFn w
   rw [evalWord_actTensor, evalWord_actTensor, kronId_mul_submatrix_sum,
     submatrix_sum_mul_kronId]
-  have hw (τ : Fin L → Fin d) := h.evalWord (List.ofFn fun k ↦ (σ k, τ k))
+  have hw (τ : Fin L → α) := h.evalWord (List.ofFn fun k ↦ (σ k, τ k))
   simp only [kraus_evalWord_ofFn_pair] at hw
   simp only [hw]
 
@@ -90,8 +90,8 @@ theorem _root_.MPTensor.IsReduction.actTensor_kronId {X : MPOTensor d D₂}
 the bond associator, is the action tensor of `M` on the action tensor of `N` on `A`.
 
 Source: arXiv:2203.12563, `sec:PBC`, line 1091 (the product `(g × h) · x = g · (h · x)`). -/
-theorem actTensor_mulTensor (M : MPOTensor d D₁) (N : MPOTensor d D₂) (A : MPSTensor d D₃)
-    (i : Fin d) :
+theorem actTensor_mulTensor (M : MPTensor (α × α) (Fin D₁)) (N : MPTensor (α × α) (Fin D₂))
+    (A : MPTensor α (Fin D₃)) (i : α) :
     actTensor (mulTensor M N) A i =
       (actTensor M (actTensor N A) i).submatrix
         (mulTensorAssocEquiv D₁ D₂ D₃) (mulTensorAssocEquiv D₁ D₂ D₃) := by
@@ -115,8 +115,8 @@ theorem actTensor_mulTensor (M : MPOTensor d D₁) (N : MPOTensor d D₂) (A : M
 /-- The bond associator intertwines the letters of `(M N) · A` and `M · (N · A)`.
 
 Source: arXiv:2203.12563, `sec:PBC`, line 1091 (the product `(g × h) · x = g · (h · x)`). -/
-theorem actTensor_mulTensor_mul_assocMatrix (M : MPOTensor d D₁) (N : MPOTensor d D₂)
-    (A : MPSTensor d D₃) (i : Fin d) :
+theorem actTensor_mulTensor_mul_assocMatrix (M : MPTensor (α × α) (Fin D₁))
+    (N : MPTensor (α × α) (Fin D₂)) (A : MPTensor α (Fin D₃)) (i : α) :
     actTensor (mulTensor M N) A i * mulTensorAssocMatrix D₁ D₂ D₃ =
       mulTensorAssocMatrix D₁ D₂ D₃ * actTensor M (actTensor N A) i := by
   rw [actTensor_mulTensor, mulTensorAssocMatrix, PEquiv.mul_toMatrix_toPEquiv,
@@ -128,8 +128,8 @@ theorem actTensor_mulTensor_mul_assocMatrix (M : MPOTensor d D₁) (N : MPOTenso
 opposite direction.
 
 Source: arXiv:2203.12563, `sec:PBC`, line 1091. -/
-theorem assocInvMatrix_mul_actTensor_mulTensor (M : MPOTensor d D₁) (N : MPOTensor d D₂)
-    (A : MPSTensor d D₃) (i : Fin d) :
+theorem assocInvMatrix_mul_actTensor_mulTensor (M : MPTensor (α × α) (Fin D₁))
+    (N : MPTensor (α × α) (Fin D₂)) (A : MPTensor α (Fin D₃)) (i : α) :
     mulTensorAssocInvMatrix D₁ D₂ D₃ * actTensor (mulTensor M N) A i =
       actTensor M (actTensor N A) i * mulTensorAssocInvMatrix D₁ D₂ D₃ := by
   have h := congrArg (fun X ↦ mulTensorAssocInvMatrix D₁ D₂ D₃ * X *
@@ -141,8 +141,8 @@ theorem assocInvMatrix_mul_actTensor_mulTensor (M : MPOTensor d D₁) (N : MPOTe
 gives the reduction `(V a⁻¹, a W)` of `(M N) · A`, where `a` is the bond associator.
 
 Source: arXiv:2502.20257, `eq:defL`, `main.tex` lines 1875--1913. -/
-theorem _root_.MPTensor.IsReduction.actTensor_assoc_left {M : MPOTensor d D₁}
-    {N : MPOTensor d D₂} {A : MPSTensor d D₃} {D : ℕ} {Z : MPSTensor d D}
+theorem _root_.MPTensor.IsReduction.actTensor_assoc_left {M : MPTensor (α × α) (Fin D₁)}
+    {N : MPTensor (α × α) (Fin D₂)} {A : MPTensor α (Fin D₃)} {D : ℕ} {Z : MPTensor α (Fin D)}
     {V : Matrix (Fin D) (Fin (D₁ * (D₂ * D₃))) ℂ}
     {W : Matrix (Fin (D₁ * (D₂ * D₃))) (Fin D) ℂ}
     (h : MPTensor.IsReduction (actTensor M (actTensor N A)) Z V W) :
@@ -155,8 +155,8 @@ theorem _root_.MPTensor.IsReduction.actTensor_assoc_left {M : MPOTensor d D₁}
 gives the reduction `(V a, a⁻¹ W)` of `M · (N · A)`, where `a` is the bond associator.
 
 Source: arXiv:2502.20257, `eq:defL`, `main.tex` lines 1875--1913. -/
-theorem _root_.MPTensor.IsReduction.actTensor_assoc_right {M : MPOTensor d D₁}
-    {N : MPOTensor d D₂} {A : MPSTensor d D₃} {D : ℕ} {Z : MPSTensor d D}
+theorem _root_.MPTensor.IsReduction.actTensor_assoc_right {M : MPTensor (α × α) (Fin D₁)}
+    {N : MPTensor (α × α) (Fin D₂)} {A : MPTensor α (Fin D₃)} {D : ℕ} {Z : MPTensor α (Fin D)}
     {V : Matrix (Fin D) (Fin (D₁ * D₂ * D₃)) ℂ}
     {W : Matrix (Fin (D₁ * D₂ * D₃)) (Fin D) ℂ}
     (h : MPTensor.IsReduction (actTensor (mulTensor M N) A) Z V W) :
@@ -173,9 +173,10 @@ the state bond, intertwines the letters of their action tensors on a common stat
 Source: arXiv:2502.20257, `eq:defL`, `main.tex` lines 1875--1913, and arXiv:2203.12563,
 `sec:PBC`, lines 1091--1129, where the bond associator of three stacked operators is carried
 through the action on a state. -/
-theorem actTensor_mul_kronId_of_intertwine {X' : MPOTensor d D₁} {X : MPOTensor d D₂}
-    (B : MPSTensor d D₃) {P : Matrix (Fin D₁) (Fin D₂) ℂ}
-    (hX : ∀ i l, X' (i, l) * P = P * X (i, l)) (i : Fin d) :
+theorem actTensor_mul_kronId_of_intertwine {X' : MPTensor (α × α) (Fin D₁)}
+    {X : MPTensor (α × α) (Fin D₂)} (B : MPTensor α (Fin D₃))
+    {P : Matrix (Fin D₁) (Fin D₂) ℂ}
+    (hX : ∀ i l, X' (i, l) * P = P * X (i, l)) (i : α) :
     actTensor X' B i * kronId P D₃ = kronId P D₃ * actTensor X B i := by
   rw [actTensor_apply, actTensor_apply, submatrix_sum_mul_kronId, kronId_mul_submatrix_sum]
   simp only [hX]
@@ -189,8 +190,8 @@ words of the same lengths.
 Source: arXiv:2203.12563, `sec:PBC`, lines 1091--1129: the L-symbols are phase factors
 between reductions on words longer than the nilpotency length, and they are compared inside
 further action tensors. -/
-theorem _root_.MPTensor.IsDressedProportional.actTensor_idKron (T : MPOTensor d D₃)
-    {B : MPSTensor d D₂} {m : ℕ} {V V' : Matrix (Fin m) (Fin D₂) ℂ} {z : ℂ}
+theorem _root_.MPTensor.IsDressedProportional.actTensor_idKron (T : MPTensor (α × α) (Fin D₃))
+    {B : MPTensor α (Fin D₂)} {m : ℕ} {V V' : Matrix (Fin m) (Fin D₂) ℂ} {z : ℂ}
     (h : MPTensor.IsDressedProportional B V V' z) :
     MPTensor.IsDressedProportional (actTensor T B) (idKron D₃ V) (idKron D₃ V') z := by
   obtain ⟨N, h⟩ := h
@@ -198,7 +199,7 @@ theorem _root_.MPTensor.IsDressedProportional.actTensor_idKron (T : MPOTensor d 
   obtain ⟨L, σ, rfl⟩ := List.exists_eq_ofFn w
   rw [List.length_ofFn] at hw
   rw [evalWord_actTensor, idKron_mul_submatrix_sum, idKron_mul_submatrix_sum]
-  have h' (τ : Fin L → Fin d) := h (List.ofFn τ) (by rw [List.length_ofFn]; exact hw)
+  have h' (τ : Fin L → α) := h (List.ofFn τ) (by rw [List.length_ofFn]; exact hw)
   simp only [h', Matrix.kronecker_smul, ← Finset.smul_sum]
   rfl
 
@@ -209,8 +210,8 @@ of `X` satisfies `V X^u = z V' X^u` for long pair words, then
 Source: arXiv:2203.12563, `sec:PBC`, lines 1028 and 1091--1129: the three-cocycle, defined
 by fusion tensors on long words, is compared with the L-symbols inside the action on the
 state. -/
-theorem _root_.MPTensor.IsDressedProportional.actTensor_kronId {X : MPOTensor d D₂}
-    (B : MPSTensor d D₃) {m : ℕ} {V V' : Matrix (Fin m) (Fin D₂) ℂ} {z : ℂ}
+theorem _root_.MPTensor.IsDressedProportional.actTensor_kronId {X : MPTensor (α × α) (Fin D₂)}
+    (B : MPTensor α (Fin D₃)) {m : ℕ} {V V' : Matrix (Fin m) (Fin D₂) ℂ} {z : ℂ}
     (h : MPTensor.IsDressedProportional X V V' z) :
     MPTensor.IsDressedProportional (actTensor X B) (kronId V D₃) (kronId V' D₃) z := by
   obtain ⟨N, h⟩ := h
@@ -218,7 +219,7 @@ theorem _root_.MPTensor.IsDressedProportional.actTensor_kronId {X : MPOTensor d 
   obtain ⟨L, σ, rfl⟩ := List.exists_eq_ofFn w
   rw [List.length_ofFn] at hw
   rw [evalWord_actTensor, kronId_mul_submatrix_sum, kronId_mul_submatrix_sum]
-  have hu (τ : Fin L → Fin d) := h (List.ofFn fun k ↦ (σ k, τ k))
+  have hu (τ : Fin L → α) := h (List.ofFn fun k ↦ (σ k, τ k))
     (by rw [List.length_ofFn]; exact hw)
   simp only [kraus_evalWord_ofFn_pair] at hu
   simp only [hu, Matrix.smul_kronecker, ← Finset.smul_sum]

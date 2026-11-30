@@ -139,7 +139,7 @@ simplicity, the gauge equation, and the phase equation.
 Source: arXiv:2502.20257, `eq:defT`, `eq:intro_sigma` (lines 1552–1562),
 and the new-gate step at lines 5440–5487. -/
 theorem IsRepresentation.inverseCompatibleGates_unitary_and_phase_of_inv_eq
-    {G : Type*} [Group G] (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    {G : Type*} [Group G] (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) (hg : g⁻¹ = g) (hU : IsMPUCanonicalFormII (F.tensor g)) :

@@ -269,7 +269,8 @@ theorem TwoSiteStandardFormData.exists_unwind_dagger_trick
           ((x : Matrix _ _ ℂ)ᴴ ⊗ₖ u) := by
   have hW₂ : IsMPUCanonicalFormII (MPOTensor.blockTwo W) := by
     rw [blockTwo_eq_blockTensor_reindex]
-    exact (hW.blockTensor 2 (by omega)).reindexPhysical (twoSiteBlockEquiv (d * d))
+    exact ((hW.blockOp 2 (by omega)).reindexPhysical
+      (Kraus.decodeBlockEquiv (d * d) 2)).reindexPhysical (twoSiteBlockEquiv (d * d))
   have hTR₂ : ∀ N : ℕ, 1 < N → Even N →
       mpo (MPOTensor.blockTwo W) N = (mpo (MPOTensor.blockTwo W) N)ᴴ := by
     intro N hN _

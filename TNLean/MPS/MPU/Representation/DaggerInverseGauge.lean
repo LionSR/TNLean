@@ -71,7 +71,7 @@ represented by `g⁻¹` on every nonempty chain.
 This is the operator-level assertion preceding the virtual-gauge construction
 in arXiv:2502.20257, line 1552. -/
 theorem IsRepresentation.mpo_physicalAdjointTensor_eq_inv [Group G]
-    (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (g : G) (N : ℕ) (hN : 0 < N) :
     MPOTensor.mpo (MPOTensor.physicalAdjointTensor (F.tensor g)) N =
       MPOTensor.mpo (F.tensor g⁻¹) N := by
@@ -93,7 +93,7 @@ same matrix product vectors at every positive length.
 
 Source: arXiv:2502.20257, line 1552. -/
 theorem IsRepresentation.sameMPV₂Pos_physicalAdjointTensor_inv [Group G]
-    (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation) (g : G) :
+    (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation) (g : G) :
     MPTensor.SameMPV₂Pos (MPOTensor.physicalAdjointTensor (F.tensor g)) (F.tensor g⁻¹) :=
   MPOTensor.sameMPV₂Pos_iff_mpo_eq.2 fun N hN ↦ hF.mpo_physicalAdjointTensor_eq_inv F g N hN
 
@@ -111,7 +111,7 @@ This is the dimension equality implicit in the gauge equation `eq:defT` of
 arXiv:2502.20257, lines 1552--1557. It follows from the two rectangular
 reductions supplied by injectivity, one for \(g\) and one for \(g^{-1}\). -/
 theorem IsRepresentation.bondDim_inv [Group G]
-    (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation) (g : G) :
+    (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation) (g : G) :
     F.bondDim g = F.bondDim g⁻¹ := by
   obtain ⟨V₁, W₁, h₁⟩ :=
     MPSTensor.exists_isReduction_of_isInjective_of_sameMPV₂Pos
@@ -129,7 +129,7 @@ gauge equation for \(g\).
 This is the bond-space identification implicit in equation `eq:defT` of
 arXiv:2502.20257, lines 1552--1557. -/
 noncomputable def inverseFlattening [Group G]
-    (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation) (g : G) :
+    (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation) (g : G) :
     MPOTensor d (F.bondDim g) :=
   MPSTensor.reindex (hF.bondDim_inv F g).symm (F.tensor g⁻¹)
 
@@ -139,7 +139,7 @@ tensor extends to all lengths after their bond dimensions have been identified.
 This is the Fundamental-Theorem step in equation `eq:defT` of
 arXiv:2502.20257, lines 1552--1557. -/
 private theorem IsRepresentation.sameMPV_physicalAdjointTensor_inverseFlattening
-    [Group G] (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation) (g : G) :
+    [Group G] (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation) (g : G) :
     MPTensor.SameMPV (MPOTensor.physicalAdjointTensor (F.tensor g))
       (inverseFlattening F hF g) := by
   intro N ρ
@@ -239,7 +239,7 @@ Canonicality is the explicit hypothesis that every normalized flattening is
 left-canonical. This is equation `eq:defT` of arXiv:2502.20257, lines
 1552--1557. -/
 theorem IsRepresentation.exists_daggerInverseGauge [Group G]
-    (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) :
@@ -298,7 +298,7 @@ theorem IsRepresentation.exists_daggerInverseGauge [Group G]
 /-- The chosen unitary virtual matrix \(T_g\) in equation `eq:defT` of
 arXiv:2502.20257, lines 1552--1557. -/
 noncomputable def IsRepresentation.daggerInverseGauge [Group G]
-    (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) : Matrix.unitaryGroup (Fin (F.bondDim g)) ℂ :=
@@ -307,7 +307,7 @@ noncomputable def IsRepresentation.daggerInverseGauge [Group G]
 /-- The chosen virtual gauge satisfies equation `eq:defT` of
 arXiv:2502.20257, lines 1552--1557. -/
 theorem IsRepresentation.physicalAdjointTensor_eq_daggerInverseGauge [Group G]
-    (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) (i : Fin d × Fin d) :
@@ -324,7 +324,7 @@ theorem IsRepresentation.physicalAdjointTensor_eq_daggerInverseGauge [Group G]
 This is the bond-space identification in equation `eq:intro_sigma` of
 arXiv:2502.20257, lines 1557--1562. -/
 noncomputable def IsRepresentation.inverseDaggerInverseGauge [Group G]
-    (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) : Matrix.unitaryGroup (Fin (F.bondDim g)) ℂ :=
@@ -430,7 +430,7 @@ private theorem physicalAdjointTensor_reindex_gauge {D₁ D₂ : ℕ}
 /-- The equation `eq:defT` at \(g^{-1}\), transported to the bond coordinates
 of \(g\) and physically adjointed as in arXiv:2502.20257, lines 1557--1562. -/
 private theorem IsRepresentation.physicalAdjointTensor_inverseFlattening
-    [Group G] (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    [Group G] (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) (i : Fin d × Fin d) :
@@ -459,7 +459,7 @@ conjugation.
 
 This is equation `eq:intro_sigma` of arXiv:2502.20257, lines 1557--1562. -/
 theorem IsRepresentation.exists_daggerInverseScalar [Group G]
-    (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) :
@@ -524,7 +524,7 @@ theorem IsRepresentation.exists_daggerInverseScalar [Group G]
 /-- The scalar \(\sigma_g\) in equation `eq:intro_sigma` of
 arXiv:2502.20257, lines 1557--1562. -/
 noncomputable def IsRepresentation.daggerInverseScalar [Group G]
-    (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) : ℂ :=
@@ -533,7 +533,7 @@ noncomputable def IsRepresentation.daggerInverseScalar [Group G]
 /-- The chosen scalar \(\sigma_g\) satisfies equation `eq:intro_sigma` of
 arXiv:2502.20257, lines 1557--1562. -/
 theorem IsRepresentation.daggerInverseGauge_mul_mapStar_inverse_eq_smul_one
-    [Group G] (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    [Group G] (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) :
@@ -561,7 +561,7 @@ private theorem unitaryReindex_mul_mapStar_of_mul_mapStar_reindex
 /-- Equation `eq:intro_sigma` at \(g^{-1}\), transported to the bond coordinates
 of \(g\), as in arXiv:2502.20257, lines 1559--1563. -/
 private theorem IsRepresentation.inverseDaggerInverseGauge_mul_mapStar_eq_smul_one
-    [Group G] (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    [Group G] (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) :
@@ -593,7 +593,7 @@ private theorem IsRepresentation.inverseDaggerInverseGauge_mul_mapStar_eq_smul_o
 This is the unit-circle assertion following equation `eq:intro_sigma` in
 arXiv:2502.20257, lines 1559--1562. -/
 theorem IsRepresentation.daggerInverseScalar_mul_star_eq_one [Group G]
-    (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) :
@@ -610,7 +610,7 @@ theorem IsRepresentation.daggerInverseScalar_mul_star_eq_one [Group G]
 This is the assertion \(\sigma_g\in U(1)\) following equation
 `eq:intro_sigma` in arXiv:2502.20257, lines 1559--1562. -/
 theorem IsRepresentation.norm_daggerInverseScalar [Group G]
-    (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) : ‖hF.daggerInverseScalar F hcanonical g‖ = 1 := by
@@ -628,7 +628,7 @@ theorem IsRepresentation.norm_daggerInverseScalar [Group G]
 This is the reciprocal relation following equation `eq:intro_sigma` in
 arXiv:2502.20257, lines 1559--1562. -/
 theorem IsRepresentation.daggerInverseScalar_mul_inverse_eq_one [Group G]
-    (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) :
@@ -647,7 +647,7 @@ bond coordinates equals the chosen gauge itself.
 Source: arXiv:2502.20257, `eq:intro_sigma`, lines 1557–1562, and the involutive
 conventions at lines 1933–1955. -/
 theorem IsRepresentation.inverseDaggerInverseGauge_eq_of_inv_eq
-    [Group G] (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    [Group G] (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) (hg : g⁻¹ = g) :
@@ -672,7 +672,7 @@ Source: arXiv:2502.20257, `eq:intro_sigma`, lines 1557–1562, specialized as in
 lines 1933–1955. This supplies the chosen phase used by the gate contraction
 at lines 5444–5487, without making another scalar choice. -/
 theorem IsRepresentation.daggerInverseGauge_mul_mapStar_self_eq_smul_one_of_inv_eq
-    [Group G] (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    [Group G] (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) (hg : g⁻¹ = g) :
@@ -689,7 +689,7 @@ theorem IsRepresentation.daggerInverseGauge_mul_mapStar_self_eq_smul_one_of_inv_
 This is the involution conclusion following equation `eq:intro_sigma` in
 arXiv:2502.20257, lines 1563--1567. -/
 theorem IsRepresentation.daggerInverseScalar_eq_one_or_neg_one_of_inv_eq
-    [Group G] (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    [Group G] (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) (hg : g⁻¹ = g) :

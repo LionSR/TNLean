@@ -214,7 +214,7 @@ private theorem shiftExampleU₂_swapTranspose_fixed (d N : ℕ) [NeZero N] :
 
 /-- Bond conjugation along the swap path joins the relabelled `U₂` to `U₃` without changing any
 periodic operator, so it stays in every set of tensors defined by their periodic operators. -/
-private theorem joinedIn_bond_step (d : ℕ) {S : FiniteChainOperatorSymmetry (d * d)}
+private theorem joinedIn_bond_step (d : ℕ) {S : FiniteChainOperatorSymmetry (Fin (d * d))}
     (hY : IsMPU (reindexPhysical (siteSwap d) (shiftExampleU₂ d)) ∧
       IsInvariantUnderSymmetry S (reindexPhysical (siteSwap d) (shiftExampleU₂ d))) :
     JoinedIn {W : MPOTensor (d * d) (d * d) | IsMPU W ∧ IsInvariantUnderSymmetry S W}
@@ -248,9 +248,9 @@ Source: arXiv:1703.09188, proof of Proposition `prop:U2-U3-trivial-tr-transpose`
 lines 2140--2151, read through Lemma `lemma:sym-trafo-swap`, lines 2065--2085. -/
 theorem shiftExampleU₂_strictlyEquivalentUnderSymmetry_shiftSwapDagger (d : ℕ) [NeZero d] :
     StrictlyEquivalentUnderSymmetry (shiftSwapDaggerSymmetry d) (shiftExampleU₂ d)
-      (shiftExampleU₃ d) rfl := by
-  refine StrictlyEquivalentUnderSymmetry.of_fixedBond rfl (shiftExampleU₂_isMPUCanonicalForm d)
-    (shiftExampleU₃_isMPUCanonicalForm d) ?_
+      (shiftExampleU₃ d) (Equiv.refl _) := by
+  refine StrictlyEquivalentUnderSymmetry.of_fixedBond (Equiv.refl _)
+    (shiftExampleU₂_isMPUCanonicalForm d) (shiftExampleU₃_isMPUCanonicalForm d) ?_
   have hQ₂ := shiftExampleU₂_isMPU d
   have hinv : ∀ x : ℝ, IsInvariantUnderSymmetry (shiftSwapDaggerSymmetry d)
       (conjugatePhysical (shiftExampleU₂ d) (swapPathFin d x)) := fun x N hN ↦ by
@@ -267,7 +267,7 @@ theorem shiftExampleU₂_strictlyEquivalentUnderSymmetry_shiftSwapDagger (d : �
       ((continuous_conjugatePhysical _).comp (continuous_swapPathFin d)).continuousOn
       ?_ rfl ?_
     · simp only [swapPathFin, Matrix.swapPath_zero, reindex_apply, submatrix_one_equiv,
-        conjugatePhysical_one, finCongr_refl, Equiv.refl_symm]
+        conjugatePhysical_one, Equiv.refl_symm]
       rfl
     · rintro _ ⟨x, -, rfl⟩
       exact ⟨hQ₂.conjugatePhysical _ (swapPathFin_mem_unitaryGroup d x), hinv x⟩
@@ -287,9 +287,9 @@ lines 2140--2154 ("a similar construction with `𝕊(x)^† → 𝕊(x)^T`"), re
 `lemma:sym-trafo-swap`, lines 2065--2085. -/
 theorem shiftExampleU₂_strictlyEquivalentUnderSymmetry_shiftSwapTranspose (d : ℕ) [NeZero d] :
     StrictlyEquivalentUnderSymmetry (shiftSwapTransposeSymmetry d) (shiftExampleU₂ d)
-      (shiftExampleU₃ d) rfl := by
-  refine StrictlyEquivalentUnderSymmetry.of_fixedBond rfl (shiftExampleU₂_isMPUCanonicalForm d)
-    (shiftExampleU₃_isMPUCanonicalForm d) ?_
+      (shiftExampleU₃ d) (Equiv.refl _) := by
+  refine StrictlyEquivalentUnderSymmetry.of_fixedBond (Equiv.refl _)
+    (shiftExampleU₂_isMPUCanonicalForm d) (shiftExampleU₃_isMPUCanonicalForm d) ?_
   set W : ℝ → MPOTensor (d * d) (d * d) := fun x =>
     braRightMul (ketLeftMul (shiftExampleU₂ d) (swapPathFin d x)) (swapPathFin d x) with hW
   have hmpo : ∀ (x : ℝ) (N : ℕ), mpo (W x) N =
@@ -321,7 +321,7 @@ theorem shiftExampleU₂_strictlyEquivalentUnderSymmetry_shiftSwapTranspose (d :
       ((continuous_ketLeftMul_braRightMul _).comp (continuous_swapPathFin d)).continuousOn
       ?_ rfl ?_
     · simp only [hW, swapPathFin, Matrix.swapPath_zero, reindex_apply, submatrix_one_equiv,
-        ketLeftMul_one, braRightMul_one, finCongr_refl, Equiv.refl_symm]
+        ketLeftMul_one, braRightMul_one, Equiv.refl_symm]
       rfl
     · rintro _ ⟨x, -, rfl⟩
       exact hmem x
@@ -337,8 +337,8 @@ length.
 
 Source: arXiv:1703.09188, Proposition `prop:U2-U3-trivial-tr-transpose`, lines 2136--2155. -/
 theorem shiftExampleTildeU₂_strictlyEquivalentUnderSymmetry_dagger (d : ℕ) [NeZero d] :
-    StrictlyEquivalentUnderSymmetry (daggerSymmetry (d * d)) (shiftExampleTildeU₂ d)
-      (shiftExampleTildeU₃ d) rfl :=
+    StrictlyEquivalentUnderSymmetry (daggerSymmetry (Fin (d * d))) (shiftExampleTildeU₂ d)
+      (shiftExampleTildeU₃ d) (Equiv.refl _) :=
   (strictlyEquivalentUnderSymmetry_shiftSwapDagger_iff _ _).mp
     (shiftExampleU₂_strictlyEquivalentUnderSymmetry_shiftSwapDagger d)
 
@@ -349,8 +349,8 @@ length.
 
 Source: arXiv:1703.09188, Proposition `prop:U2-U3-trivial-tr-transpose`, lines 2136--2155. -/
 theorem shiftExampleTildeU₂_strictlyEquivalentUnderSymmetry_transpose (d : ℕ) [NeZero d] :
-    StrictlyEquivalentUnderSymmetry (transposeSymmetry (d * d)) (shiftExampleTildeU₂ d)
-      (shiftExampleTildeU₃ d) rfl :=
+    StrictlyEquivalentUnderSymmetry (transposeSymmetry (Fin (d * d))) (shiftExampleTildeU₂ d)
+      (shiftExampleTildeU₃ d) (Equiv.refl _) :=
   (strictlyEquivalentUnderSymmetry_shiftSwapTranspose_iff _ _).mp
     (shiftExampleU₂_strictlyEquivalentUnderSymmetry_shiftSwapTranspose d)
 

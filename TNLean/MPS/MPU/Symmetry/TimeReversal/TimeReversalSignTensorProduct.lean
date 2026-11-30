@@ -91,9 +91,20 @@ theorem intrinsicTimeReversalSign_blockTensor_tensorPhysicalId (U : MPOTensor d 
   have : NeZero (Kraus.blockPhysDim x k) := ⟨by
     rw [Kraus.blockPhysDim_eq_pow]
     exact pow_ne_zero _ hx.ne'⟩
+  have hbt : MPOTensor.blockTensor (tensorProduct U (identityMPUTensor x)) k =
+      reindexPhysical
+        (((Kraus.decodeBlockEquiv (d * x) k).trans (finTupleProdEquiv k d x)).trans
+          ((Equiv.prodCongr (Kraus.decodeBlockEquiv d k).symm
+            (Kraus.decodeBlockEquiv x k).symm).trans finProdFinEquiv))
+        (tensorProduct (MPOTensor.blockTensor U k)
+          (MPOTensor.blockTensor (identityMPUTensor x) k)) := by
+    funext ⟨I, J⟩
+    have h := congrFun (blockOp_tensorProduct U (identityMPUTensor x) k)
+      (Kraus.decodeBlockEquiv (d * x) k I, Kraus.decodeBlockEquiv (d * x) k J)
+    simpa [blockTensor, reindexPhysical, tensorProduct, tensorProductProd] using h
   rw [← intrinsicTimeReversalSign_blockTensor_eq_of_mpo_eq
       (fun N _ ↦ mpo_tensorProduct_identityMPUTensor U x N) k hk,
-    blockTensor_tensorProduct, intrinsicTimeReversalSign_reindexPhysical,
+    hbt, intrinsicTimeReversalSign_reindexPhysical,
     intrinsicTimeReversalSign_tensorProduct,
     intrinsicTimeReversalSign_eq_one_of_mpo_two_eq_one
       (W := MPOTensor.blockTensor (identityMPUTensor x) k), mul_one]

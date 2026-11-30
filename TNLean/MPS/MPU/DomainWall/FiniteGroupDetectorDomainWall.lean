@@ -57,7 +57,7 @@ open scoped Matrix
 
 namespace MPOTensor.GroupFamily.BlockActionData
 
-variable {d : ℕ} {G : Type} {X : Type*} [Group G] {F : GroupFamily G d}
+variable {d : ℕ} {G : Type} {X : Type*} [Group G] {F : GroupFamily G (Fin d)}
   [MulAction G X] {D : X → ℕ} {A : (x : X) → MPSTensor d (D x)}
   {ad : BlockActionData F A}
   {e : (y z : X) → Fin d → Matrix (Fin (D y)) (Fin (D z)) ℂ}
@@ -198,7 +198,7 @@ open scoped Matrix
 
 namespace MPOTensor.GroupFamily.BlockActionData
 
-variable {d : ℕ} {G X : Type*} [Group G] {F : GroupFamily G d}
+variable {d : ℕ} {G X : Type*} [Group G] {F : GroupFamily G (Fin d)}
   [MulAction G X] {D : X → ℕ} {A : (x : X) → MPSTensor d (D x)} [Fintype X]
   (ad : BlockActionData F A) (g : G)
   (Â : (x : X) → Fin d → Matrix (Fin (D x)) (Fin (D x)) ℂ)

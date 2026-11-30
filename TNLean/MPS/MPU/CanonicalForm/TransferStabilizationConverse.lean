@@ -26,7 +26,7 @@ open scoped Matrix BigOperators ComplexOrder Kraus
 
 namespace MPOTensor
 
-variable {d D : ℕ} {U : MPOTensor d D}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
 
 /-- A normalized rank-one power is already stationary when the next trace
 moment is one. -/
@@ -88,15 +88,17 @@ private theorem trace_rankOne_pow_two_three
   · rw [hP3, Matrix.trace_smul, hPtrace]
     ring
 
+omit [DecidableEq α] in
 /-- With no physical letters, the normalized transfer matrix vanishes. -/
-private theorem normalizedTransferMatrix_phys_zero (U : MPOTensor 0 D) :
+private theorem normalizedTransferMatrix_phys_zero [IsEmpty α]
+    (U : MPTensor (α × α) (Fin D)) :
     transferMatrix (Kraus.transferMap (normalizedFlattening U)) = 0 := by
   ext ⟨i, j⟩ ⟨k, l⟩
   rw [transferMatrix_apply, Kraus.transferMap_apply]
   simp
 
 /-- An MPU on a nonempty physical alphabet has a nonempty bond space. -/
-theorem IsMPU.neZero_bond [NeZero d] (hU : IsMPU U) : NeZero D := ⟨by
+theorem IsMPU.neZero_bond [Nonempty α] (hU : IsMPU U) : NeZero D := ⟨by
   intro hD
   subst D
   have hzero : mpo U 2 = 0 := by
@@ -104,7 +106,7 @@ theorem IsMPU.neZero_bond [NeZero d] (hU : IsMPU U) : NeZero D := ⟨by
     simp [mpo_apply, mpoMatrixEntry, Matrix.trace]
   have hunit := hU.mpo_mul_conjTranspose_mpo (N := 2) (by omega)
   rw [hzero] at hunit
-  let c : Fin 2 → Fin d := fun _ => ⟨0, NeZero.pos d⟩
+  let c : Fin 2 → α := fun _ => Classical.arbitrary α
   have hentry := congrFun (congrFun hunit c) c
   simp at hentry⟩
 
@@ -126,9 +128,9 @@ private noncomputable def IsMPU.canonicalFormIIOfTransferPowerWithRho
     intro hD
     subst D
     simp [Matrix.trace] at hρtrace⟩
-  letI : NeZero d := ⟨by
-    intro hd
-    subst d
+  letI : Nonempty α := by
+    by_contra hα
+    have : IsEmpty α := not_nonempty_iff.mp hα
     have hzero := normalizedTransferMatrix_phys_zero U
     rw [hzero] at hpower
     have hPzero : Matrix.vecMulVec ρ.vec
@@ -140,7 +142,7 @@ private noncomputable def IsMPU.canonicalFormIIOfTransferPowerWithRho
         Matrix.vec_one_dotProduct_vec_eq_trace]
       exact hρtrace
     rw [hPzero, Matrix.trace_zero] at htrP
-    exact one_ne_zero htrP.symm⟩
+    exact one_ne_zero htrP.symm
   let A := normalizedFlattening U
   let T := Kraus.transferMap A
   let E := transferMatrix T
@@ -244,7 +246,7 @@ trace-one weight, including when the supplied exponent is zero or one.
 
 Source: arXiv:1703.09188, Proposition `prop:normal-tensor`, lines 349–354,
 and equations `Erightleft`, lines 269–281. -/
-theorem IsMPU.trace_eq_one_of_normalized_transfer_power [NeZero d]
+theorem IsMPU.trace_eq_one_of_normalized_transfer_power [Nonempty α]
     (hU : IsMPU U) (ρ : Matrix (Fin D) (Fin D) ℂ)
     (K : ℕ)
     (hpower : transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ K =
@@ -312,7 +314,7 @@ bond dimension one and is replaced by the first power.
 
 Source: arXiv:1703.09188, Proposition `prop:normal-tensor`, lines 344–355,
 and equations `Erightleft`, lines 269–281. -/
-private noncomputable def IsMPU.canonicalFormIIOfSuppliedTransferPowerWithRho [NeZero d]
+private noncomputable def IsMPU.canonicalFormIIOfSuppliedTransferPowerWithRho [Nonempty α]
     (hU : IsMPU U) (ρ : Matrix (Fin D) (Fin D) ℂ)
     (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag) (K : ℕ)
     (hpower : transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ K =
@@ -351,7 +353,7 @@ private noncomputable def IsMPU.canonicalFormIIOfSuppliedTransferPowerWithRho [N
 same MPU tensor.
 
 Source: arXiv:1703.09188, Proposition `prop:normal-tensor`, lines 344–355. -/
-noncomputable def IsMPU.canonicalFormIIOfSuppliedTransferPower [NeZero d]
+noncomputable def IsMPU.canonicalFormIIOfSuppliedTransferPower [Nonempty α]
     (hU : IsMPU U) (ρ : Matrix (Fin D) (Fin D) ℂ)
     (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag) (K : ℕ)
     (hpower : transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ K =
@@ -365,7 +367,7 @@ ambient fixed matrix.
 
 Source: arXiv:1703.09188, Proposition `prop:normal-tensor`, lines 344–355,
 and equation `Erightleft`, lines 269–281. -/
-theorem IsMPU.exists_canonicalFormII_of_supplied_transfer_power [NeZero d]
+theorem IsMPU.exists_canonicalFormII_of_supplied_transfer_power [Nonempty α]
     (hU : IsMPU U) (ρ : Matrix (Fin D) (Fin D) ℂ)
     (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag) (K : ℕ)
     (hpower : transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ K =

@@ -75,8 +75,9 @@ theorem IsMPUCanonicalFormII.normalizedDiagonal_sq_eq_fixedPairProjector
   -- `E² = E P E` from `simple2`.
   have hEPE : E * E = E * P * E := by
     have h2 := hU.simple2_recorded_fixed_pair hsimple
-    have hE : E = (d : ℂ)⁻¹ • ∑ q : Fin d, doubleLayerTensor U (q, q) :=
-      normalizedDiagonal_eq_smul_sum_diagonal _
+    have hE : E = (d : ℂ)⁻¹ • ∑ q : Fin d, doubleLayerTensor U (q, q) := by
+      simpa only [Fintype.card_fin] using
+        normalizedDiagonal_eq_smul_sum_diagonal (doubleLayerTensor U)
     rw [hE]
     simp only [Matrix.smul_mul, Matrix.mul_smul, Finset.sum_mul, Finset.mul_sum, h2]
     rfl

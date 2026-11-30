@@ -82,7 +82,7 @@ def printedTensor (g : Multiplicative (ZMod 2 × ZMod 2)) : MPOTensor 2 (printed
   · exact if g.toAdd.2 = 0 then tensorA else czxDecoratedTensor
 
 /-- The printed family as group-indexed tensors (arXiv:2203.12563, line 1884). -/
-def printedFamily : GroupFamily (Multiplicative (ZMod 2 × ZMod 2)) 2 where
+def printedFamily : GroupFamily (Multiplicative (ZMod 2 × ZMod 2)) (Fin 2) where
   bondDim := printedBond
   bondDim_pos g := by unfold printedBond; split <;> norm_num
   tensor := printedTensor

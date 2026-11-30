@@ -52,18 +52,19 @@ open scoped Matrix
 
 namespace MPOTensor
 
-variable {d : ℕ} {ι : Type*} [DecidableEq ι]
+variable {α : Type*} [Fintype α] {ι : Type*} [DecidableEq ι]
 
 /-! ### Compression of a product of matrix product operators -/
 
+omit [Fintype α] in
 /-- **The compression identity for matrix product operators** (P5 note, Theorem 7.12,
 `eq:p5-mpo-product-compression`). Compressing a length-`N` pair word of an MPO tensor `B` onto
 the slot `s` of a multi-block compression whose blocks are the weighted doubled-index views
 `λ s • (C s)` returns the corresponding pair word of `C s` scaled by `λ s ^ N`. -/
-theorem left_mul_evalWord_mul_right_smul {DB : ℕ} {Dγ : ι → ℕ} {B : MPOTensor d DB}
-    {S : Finset ι} {lam : ι → ℂ} {C : ∀ s, MPOTensor d (Dγ s)}
+theorem left_mul_evalWord_mul_right_smul {DB : ℕ} {Dγ : ι → ℕ} {B : MPTensor (α × α) (Fin DB)}
+    {S : Finset ι} {lam : ι → ℂ} {C : ∀ s, MPTensor (α × α) (Fin (Dγ s))}
     (P : MPSTensor.MultiBlockCompression B S fun s => lam s • C s)
-    (s : {s // s ∈ S}) {N : ℕ} (σ τ : Fin N → Fin d) :
+    (s : {s // s ∈ S}) {N : ℕ} (σ τ : Fin N → α) :
     P.left s * evalWord B (List.ofFn σ) (List.ofFn τ) * P.right s =
       lam s.1 ^ N • evalWord (C s.1) (List.ofFn σ) (List.ofFn τ) := by
   have h := P.left_mul_evalWord_mul_right_smul s (List.ofFn fun k => (σ k, τ k))
@@ -83,8 +84,9 @@ Reading the conclusions: `MPSTensor.MultiBlockCompression.left_mul_right_self` g
 distinct slots, and `MPSTensor.MultiBlockCompression.evalWord_remainder_eq_zero` gives the
 nilpotency of the remainder. -/
 theorem exists_multiBlockCompression_mulTensor_of_mpo_eq_sum {Dα Dβ : ℕ} {Dγ : ι → ℕ}
-    (Mα : MPOTensor d Dα) (Mβ : MPOTensor d Dβ) (S : Finset ι) (lam : ι → ℂ)
-    (Mγ : ∀ s, MPOTensor d (Dγ s)) (hlam : ∀ s ∈ S, lam s ≠ 0)
+    (Mα : MPTensor (α × α) (Fin Dα)) (Mβ : MPTensor (α × α) (Fin Dβ))
+    (S : Finset ι) (lam : ι → ℂ)
+    (Mγ : ∀ s, MPTensor (α × α) (Fin (Dγ s))) (hlam : ∀ s ∈ S, lam s ≠ 0)
     (hMγ : ∀ s ∈ S, Kraus.IsNormal (Mγ s)) (hD : ∀ s ∈ S, 0 < Dγ s)
     (hmpo : ∀ N : ℕ, 0 < N →
       mpo (mulTensor Mα Mβ) N = ∑ s ∈ S, lam s ^ N • mpo (Mγ s) N) :
@@ -117,7 +119,7 @@ unitarity nor the identity law `U_e = 1` is required: the lemma at line 1211 lis
 among its hypotheses, but the fusion-tensor statement it quotes from Molnár et al. assumes only
 `U_g U_h = U_{gh}` and injectivity (line 1001), and line 1216 remarks that `U_e = 1` can be
 weakened to `U_e` a projector. -/
-structure IsNormalRepresentation (F : GroupFamily G d) : Prop where
+structure IsNormalRepresentation (F : GroupFamily G α) : Prop where
   /-- Every tensor `T_g` is normal on the pair alphabet. This is weaker than the injectivity of
   arXiv:2203.12563, `REsubmission.tex` line 1211, which it replaces. -/
   isNormal : ∀ g, Kraus.IsNormal (F.tensor g)
@@ -131,7 +133,7 @@ are normal, and the representation law is shared.
 
 Source: arXiv:2203.12563, line 1211 (the injective representations the fusion-tensor lemma
 covers); arXiv:2502.20257, lines 1403--1407 (the representation law). -/
-theorem IsRepresentation.isNormalRepresentation {F : GroupFamily G d}
+theorem IsRepresentation.isNormalRepresentation [DecidableEq α] {F : GroupFamily G α}
     (hF : F.IsRepresentation) : F.IsNormalRepresentation :=
   ⟨fun g ↦ (hF.isInjective g).isNormal, hF.operator_mul⟩
 
@@ -139,7 +141,7 @@ theorem IsRepresentation.isNormalRepresentation {F : GroupFamily G d}
 vectors of the tensor of `g * h`.
 
 Source: arXiv:2502.20257, lines 1403--1407. -/
-theorem IsNormalRepresentation.sameMPV₂Pos_mulTensor {F : GroupFamily G d}
+theorem IsNormalRepresentation.sameMPV₂Pos_mulTensor {F : GroupFamily G α}
     (hF : F.IsNormalRepresentation) (g h : G) :
     MPTensor.SameMPV₂Pos (mulTensor (F.tensor g) (F.tensor h)) (F.tensor (g * h)) :=
   sameMPV₂Pos_iff_mpo_eq.2 fun N hN ↦ by
@@ -170,12 +172,12 @@ instance just outside this hypothesis: the CZX-type matrix product operator squa
 `(-1)^L` times the identity rather than to the identity, so it is covered by the weighted
 theorem `MPOTensor.exists_multiBlockCompression_mulTensor_of_mpo_eq_sum` with weight `-1`
 instead. -/
-theorem IsNormalRepresentation.exists_fusionTensors {F : GroupFamily G d}
+theorem IsNormalRepresentation.exists_fusionTensors {F : GroupFamily G α}
     (hF : F.IsNormalRepresentation) (g h : G) :
     ∃ (V : Matrix (Fin (F.bondDim (g * h))) (Fin (F.bondDim g * F.bondDim h)) ℂ)
       (W : Matrix (Fin (F.bondDim g * F.bondDim h)) (Fin (F.bondDim (g * h))) ℂ),
       MPTensor.IsReduction (mulTensor (F.tensor g) (F.tensor h)) (F.tensor (g * h)) V W ∧
-        ∀ w : List (Fin d × Fin d),
+        ∀ w : List (α × α),
           F.bondDim g * F.bondDim h - F.bondDim (g * h) + 1 ≤ w.length →
             Kraus.evalWord (fun i => mulTensor (F.tensor g) (F.tensor h) i -
               W * F.tensor (g * h) i * V) w = 0 := by
@@ -197,14 +199,14 @@ remainder.
 This is the single-block asymmetric compression theorem of Molnár--Ge--Schuch--Cirac,
 arXiv:1706.07329v2, Proposition 20, applied to the action tensor, which is the reference the
 paper cites at line 1078. -/
-theorem exists_isReduction_actTensor_of_isNormal {D Dx Dy : ℕ} (T : MPOTensor d D)
-    (Ax : MPSTensor d Dx) (Ay : MPSTensor d Dy) (hAy : Kraus.IsNormal Ay) (hDy : 0 < Dy)
+theorem exists_isReduction_actTensor_of_isNormal {D Dx Dy : ℕ} (T : MPTensor (α × α) (Fin D))
+    (Ax : MPTensor α (Fin Dx)) (Ay : MPTensor α (Fin Dy)) (hAy : Kraus.IsNormal Ay) (hDy : 0 < Dy)
     (hact : ∀ N : ℕ, 0 < N →
-      mpo T N *ᵥ (fun τ : Fin N → Fin d => MPTensor.mpv Ax τ) =
-        fun σ : Fin N → Fin d => MPTensor.mpv Ay σ) :
+      mpo T N *ᵥ (fun τ : Fin N → α => MPTensor.mpv Ax τ) =
+        fun σ : Fin N → α => MPTensor.mpv Ay σ) :
     ∃ (V : Matrix (Fin Dy) (Fin (D * Dx)) ℂ) (W : Matrix (Fin (D * Dx)) (Fin Dy) ℂ),
       MPTensor.IsReduction (actTensor T Ax) Ay V W ∧
-        ∀ w : List (Fin d), D * Dx - Dy + 1 ≤ w.length →
+        ∀ w : List α, D * Dx - Dy + 1 ≤ w.length →
           Kraus.evalWord (fun i => actTensor T Ax i - W * Ay i * V) w = 0 := by
   refine MPSTensor.exists_isReduction_and_nilpotent_of_isNormal Ay hAy hDy (actTensor T Ax)
     fun N hN σ => ?_
@@ -221,12 +223,12 @@ action tensor `T · Ax` admits a multi-block compression onto the weighted block
 This is the form needed when the acting operator is not invertible, so that the image of a
 block is a superposition of several blocks rather than a single one. -/
 theorem exists_multiBlockCompression_actTensor_of_isNormal {D Dx : ℕ} {Dy : ι → ℕ}
-    (T : MPOTensor d D) (Ax : MPSTensor d Dx) (S : Finset ι) (μ : ι → ℂ)
-    (Ay : ∀ s, MPSTensor d (Dy s)) (hμ : ∀ s ∈ S, μ s ≠ 0)
+    (T : MPTensor (α × α) (Fin D)) (Ax : MPTensor α (Fin Dx)) (S : Finset ι) (μ : ι → ℂ)
+    (Ay : ∀ s, MPTensor α (Fin (Dy s))) (hμ : ∀ s ∈ S, μ s ≠ 0)
     (hAy : ∀ s ∈ S, Kraus.IsNormal (Ay s)) (hD : ∀ s ∈ S, 0 < Dy s)
     (hact : ∀ N : ℕ, 0 < N →
-      mpo T N *ᵥ (fun τ : Fin N → Fin d => MPTensor.mpv Ax τ) =
-        fun σ : Fin N → Fin d => ∑ s ∈ S, μ s ^ N * MPTensor.mpv (Ay s) σ) :
+      mpo T N *ᵥ (fun τ : Fin N → α => MPTensor.mpv Ax τ) =
+        fun σ : Fin N → α => ∑ s ∈ S, μ s ^ N * MPTensor.mpv (Ay s) σ) :
     Nonempty (MPSTensor.MultiBlockCompression (actTensor T Ax) S fun s => μ s • Ay s) :=
   MPSTensor.exists_weightedMultiBlockCompression_of_isNormal S μ Ay hμ hAy hD
     (actTensor T Ax) fun N hN σ =>

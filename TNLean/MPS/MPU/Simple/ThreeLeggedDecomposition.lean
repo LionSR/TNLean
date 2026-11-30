@@ -126,8 +126,8 @@ theorem sourceFactors_isThreeLegged (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U) :
     (sourceFactors U hU.ρ hU.ρ_posDef).IsThreeLegged where
   leftRank_mul_rightRank := by
-    rw [mul_comm]
-    exact (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+    have h := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+    simpa only [Fintype.card_fin, mul_comm] using h
   sourceU_isUnitaryBetween := (hU.isMPUSimple_tfae.out 1 3).mp hsimple
   sourceV_isUnitaryBetween := (hU.isMPUSimple_tfae.out 1 4).mp hsimple
 

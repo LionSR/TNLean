@@ -40,13 +40,14 @@ index: `ind V = log₂ (r / d)`.
 Source: arXiv:1703.09188, the formulas following Definition `def:index`,
 lines 686--688. -/
 private theorem IsMPUCanonicalFormII.index_eq_logb_rightRank_div_of_isMPUSimple
-    {V : MPOTensor d D} (hV : IsMPUCanonicalFormII V) (hS : IsMPUSimple V) :
-    hV.index = Real.logb 2 ((r[V] : ℝ) / d) := by
-  have hS₁ : IsMPUSimple (MPOTensor.blockTensor V 1) := by
-    rw [blockTensor_one_eq_reindexPhysical]
-    exact hS.reindexPhysical (Kraus.singleBlockEquiv d)
-  rw [hV.index_eq_logb_rightRank_div (by omega) hS₁, blockTensor_one_eq_reindexPhysical,
-    rightRank_reindexPhysical, pow_one]
+    {α : Type*} [Fintype α] [DecidableEq α]
+    {V : MPTensor (α × α) (Fin D)} (hV : IsMPUCanonicalFormII V) (hS : IsMPUSimple V) :
+    hV.index = Real.logb 2 ((r[V] : ℝ) / Fintype.card α) := by
+  have hS₁ : IsMPUSimple (V.blockOp 1) := by
+    rw [blockOp_one_eq_reindexPhysical]
+    exact hS.reindexPhysical _
+  have h := hV.index_eq_logb_rightRank_div (by omega) hS₁
+  simpa only [blockOp_one_eq_reindexPhysical, rightRank_reindexPhysical, pow_one] using h
 
 /-- **Standard forms of fixed gate dimensions along a path.** Let `p ↦ 𝒰(p)` be a
 continuous path of tensors generating matrix product unitaries, with positive
@@ -89,17 +90,35 @@ theorem IsMPU.exists_standardForm_fixed_gateDims_of_path [NeZero d]
       I = Real.logb 2 ((r' : ℝ) / d') ∧ ℓ' * r' = d' * d' ∧ 0 < r' := by
     intro p
     obtain ⟨E, hE, V, hV, hsimple, -, hsame, ⟨S⟩⟩ :=
-      ((hMPU p).blockTensor_pow_four_isMPUSimple).exists_reduced_twoSiteStandardFormData
+      (((hMPU p).blockOp_pow_four_isMPUSimple).reindexPhysical
+        (Kraus.decodeBlockEquiv d (D ^ 4))).exists_reduced_twoSiteStandardFormData
     have : NeZero E := ⟨hE.ne'⟩
     have hind : I = hV.index := by
       change (hMPU 0).index = hV.index
-      rw [IsMPU.index_const_of_continuous hU hMPU 0 p, ← (hMPU p).index_blockTensor (D ^ 4) hk]
-      exact ((hMPU p).blockTensor (D ^ 4) hk).index_eq_canonical_representative hV hsame
+      rw [IsMPU.index_const_of_continuous hU hMPU 0 p, ← (hMPU p).index_blockOp (D ^ 4) hk]
+      let e := (Kraus.decodeBlockEquiv d (D ^ 4)).symm
+      have hVop := hV.reindexPhysical e
+      have hsameOp : ∀ N : ℕ, 0 < N →
+          mpo (MPOTensor.reindexPhysical e V) N = mpo ((U p).blockOp (D ^ 4)) N := by
+        intro N hN
+        rw [mpo_reindexPhysical, hsame N hN, mpo_reindexPhysical]
+        ext σ τ
+        simp only [Matrix.reindex_apply, Matrix.submatrix_apply, mpo_apply,
+          reindexPhysicalConfigEquiv, e]
+        congr 1 <;> funext i <;> simp [Equiv.arrowCongr]
+      have hidxEq : hVop.index = hV.index := by
+        rw [hVop.index_eq_logb_rightRank_div_of_isMPUSimple (hsimple.reindexPhysical e),
+          hV.index_eq_logb_rightRank_div_of_isMPUSimple hsimple,
+          rightRank_reindexPhysical, Fintype.card_congr e]
+      exact (((hMPU p).blockOp (D ^ 4) hk).index_eq_canonical_representative hVop hsameOp).trans
+        hidxEq
     refine ⟨ℓ[V], r[V], E, V, _, _, ⟨hsame, ⟨S⟩⟩, ?_, ?_, S.right_pos⟩
-    · rw [hind, hV.index_eq_logb_rightRank_div_of_isMPUSimple hsimple]
-    · have := (hV.isMPUSimple_tfae.out 1 2).mp hsimple
+    · rw [hind]
+      simpa only [Fintype.card_fin] using hV.index_eq_logb_rightRank_div_of_isMPUSimple hsimple
+    · have h := (hV.isMPUSimple_tfae.out 1 2).mp hsimple
+      simp only [Fintype.card_fin] at h
       rw [mul_comm]
-      exact this
+      exact h
   obtain ⟨L, R, -, -, -, -, -, hR₀, hLR₀, hR₀pos⟩ := hpt 0
   refine ⟨L, R, fun {_} ↦ hR₀, hLR₀, fun p ↦ ?_⟩
   obtain ⟨ℓ', r', D', V, u, v, hrep, hr', hℓr', hr'pos⟩ := hpt p

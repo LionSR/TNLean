@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import TNLean.MPS.Tensor.Reduction.ReductionBlocking
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Operator.Unitary.SourceCuts
 
 /-!
@@ -28,13 +28,13 @@ rank product.
   the two rectangular multiplication formulas.
 * `rightRank_rectangularSandwich_le`, `leftRank_rectangularSandwich_le`:
   monotonicity of the two source ranks.
-* `eq_rectangularSandwich_of_isReduction`, `isReduction_blockTensor`: a
+* `eq_rectangularSandwich_of_isReduction`, `isReduction_blockOp`: a
   rectangular reduction multiplies each letter by its reduction matrices, at
   every common blocking length.
 * `rightRank_le_of_isReduction`, `leftRank_le_of_isReduction`: the
   consequences for a rectangular reduction.
-* `rightRank_blockTensor_le_of_isReduction`,
-  `leftRank_blockTensor_le_of_isReduction`: the inequalities after common
+* `rightRank_blockOp_le_of_isReduction`,
+  `leftRank_blockOp_le_of_isReduction`: the inequalities after common
   blocking.
 
 ## References
@@ -49,40 +49,41 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor
 
-variable {d D E : ℕ}
+variable {α : Type*} {D E : ℕ}
 
 /-- The second source cut of a rectangular virtual multiplication is
-$(A\otimes I_d)M_2(U)(I_d\otimes B)$.
+$(A\otimes I_\alpha)M_2(U)(I_\alpha\otimes B)$.
 Source: CPSV17, arXiv:1703.09188, `defnrl`, lines 450--477. -/
-theorem sourceCutM₂_rectangularSandwich
-    (A : Matrix (Fin E) (Fin D) ℂ) (U : MPOTensor d D)
+theorem sourceCutM₂_rectangularSandwich [Fintype α] [DecidableEq α]
+    (A : Matrix (Fin E) (Fin D) ℂ) (U : MPTensor (α × α) (Fin D))
     (B : Matrix (Fin D) (Fin E) ℂ) :
     sourceCutM₂ (fun ij => A * U ij * B) =
-      (A ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) * sourceCutM₂ U *
-        ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ B) := by
-  ext ⟨α, i⟩ ⟨j, β⟩
+      (A ⊗ₖ (1 : Matrix α α ℂ)) * sourceCutM₂ U *
+        ((1 : Matrix α α ℂ) ⊗ₖ B) := by
+  ext ⟨a, i⟩ ⟨j, b⟩
   simp [sourceCutM₂, Matrix.mul_apply, Matrix.one_apply, Fintype.sum_prod_type]
 
 /-- Rectangular multiplication on the virtual legs cannot increase the left
 source rank. No inverse or one-sided inverse is required.
 Source: CPSV17, arXiv:1703.09188, `defnrl`, lines 450--477. -/
-theorem leftRank_rectangularSandwich_le
-    (A : Matrix (Fin E) (Fin D) ℂ) (U : MPOTensor d D)
+theorem leftRank_rectangularSandwich_le [Fintype α]
+    (A : Matrix (Fin E) (Fin D) ℂ) (U : MPTensor (α × α) (Fin D))
     (B : Matrix (Fin D) (Fin E) ℂ) :
     ℓ[fun ij => A * U ij * B] ≤ ℓ[U] := by
+  classical
   rw [leftRank, sourceCutM₂_rectangularSandwich]
   exact (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
 
 /-- The first source cut of a rectangular virtual multiplication is
-$(I_d\otimes B^{\mathsf T})M_1(U)(A^{\mathsf T}\otimes I_d)$.
+$(I_\alpha\otimes B^{\mathsf T})M_1(U)(A^{\mathsf T}\otimes I_\alpha)$.
 Source: CPSV17, arXiv:1703.09188, `defnrl`, lines 450--477. -/
-theorem sourceCutM₁_rectangularSandwich
-    (A : Matrix (Fin E) (Fin D) ℂ) (U : MPOTensor d D)
+theorem sourceCutM₁_rectangularSandwich [Fintype α] [DecidableEq α]
+    (A : Matrix (Fin E) (Fin D) ℂ) (U : MPTensor (α × α) (Fin D))
     (B : Matrix (Fin D) (Fin E) ℂ) :
     sourceCutM₁ (fun ij => A * U ij * B) =
-      ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ B.transpose) * sourceCutM₁ U *
-        (A.transpose ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) := by
-  ext ⟨i, β⟩ ⟨α, j⟩
+      ((1 : Matrix α α ℂ) ⊗ₖ B.transpose) * sourceCutM₁ U *
+        (A.transpose ⊗ₖ (1 : Matrix α α ℂ)) := by
+  ext ⟨i, b⟩ ⟨a, j⟩
   simp only [sourceCutM₁, Matrix.mul_apply, Matrix.kroneckerMap_apply,
     Matrix.one_apply, Matrix.transpose_apply, Fintype.sum_prod_type,
     ite_mul, one_mul, zero_mul, mul_ite, mul_one, mul_zero,
@@ -94,10 +95,11 @@ theorem sourceCutM₁_rectangularSandwich
 /-- Rectangular multiplication on the virtual legs cannot increase the right
 source rank. No inverse or one-sided inverse is required.
 Source: CPSV17, arXiv:1703.09188, `defnrl`, lines 450--477. -/
-theorem rightRank_rectangularSandwich_le
-    (A : Matrix (Fin E) (Fin D) ℂ) (U : MPOTensor d D)
+theorem rightRank_rectangularSandwich_le [Fintype α]
+    (A : Matrix (Fin E) (Fin D) ℂ) (U : MPTensor (α × α) (Fin D))
     (B : Matrix (Fin D) (Fin E) ℂ) :
     r[fun ij => A * U ij * B] ≤ r[U] := by
+  classical
   rw [rightRank, sourceCutM₁_rectangularSandwich]
   exact (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
 
@@ -106,7 +108,7 @@ $V^{ij}=AU^{ij}B$. Only the single-letter reduction identities are used.
 Source: MGSC18, arXiv:1706.07329v2, Definition following Proposition 20,
 `cornerproblem.tex` lines 3137--3139. -/
 theorem eq_rectangularSandwich_of_isReduction
-    {U : MPOTensor d D} {V : MPOTensor d E}
+    {U : MPTensor (α × α) (Fin D)} {V : MPTensor (α × α) (Fin E)}
     {A : Matrix (Fin E) (Fin D) ℂ} {B : Matrix (Fin D) (Fin E) ℂ}
     (h : MPTensor.IsReduction U V A B) :
     V = fun ij => A * U ij * B :=
@@ -116,8 +118,8 @@ theorem eq_rectangularSandwich_of_isReduction
 /-- A rectangular reduction cannot increase the right source rank.
 Sources: MGSC18, arXiv:1706.07329v2, Definition following Proposition 20;
 CPSV17, arXiv:1703.09188, `defnrl`, lines 450--477. -/
-theorem rightRank_le_of_isReduction
-    {U : MPOTensor d D} {V : MPOTensor d E}
+theorem rightRank_le_of_isReduction [Fintype α]
+    {U : MPTensor (α × α) (Fin D)} {V : MPTensor (α × α) (Fin E)}
     {A : Matrix (Fin E) (Fin D) ℂ} {B : Matrix (Fin D) (Fin E) ℂ}
     (h : MPTensor.IsReduction U V A B) :
     r[V] ≤ r[U] := by
@@ -127,8 +129,8 @@ theorem rightRank_le_of_isReduction
 /-- A rectangular reduction cannot increase the left source rank.
 Sources: MGSC18, arXiv:1706.07329v2, Definition following Proposition 20;
 CPSV17, arXiv:1703.09188, `defnrl`, lines 450--477. -/
-theorem leftRank_le_of_isReduction
-    {U : MPOTensor d D} {V : MPOTensor d E}
+theorem leftRank_le_of_isReduction [Fintype α]
+    {U : MPTensor (α × α) (Fin D)} {V : MPTensor (α × α) (Fin E)}
     {A : Matrix (Fin E) (Fin D) ℂ} {B : Matrix (Fin D) (Fin E) ℂ}
     (h : MPTensor.IsReduction U V A B) :
     ℓ[V] ≤ ℓ[U] := by
@@ -139,13 +141,13 @@ theorem leftRank_le_of_isReduction
 same reduction matrices.
 Source: MGSC18, arXiv:1706.07329v2, Definition following Proposition 20,
 `cornerproblem.tex` lines 3137--3139. -/
-theorem isReduction_blockTensor
-    {U : MPOTensor d D} {V : MPOTensor d E}
+theorem isReduction_blockOp
+    {U : MPTensor (α × α) (Fin D)} {V : MPTensor (α × α) (Fin E)}
     {A : Matrix (Fin E) (Fin D) ℂ} {B : Matrix (Fin D) (Fin E) ℂ}
     (h : MPTensor.IsReduction U V A B) (L : ℕ) :
-    MPTensor.IsReduction (blockTensor U L) (blockTensor V L) A B := by
+    MPTensor.IsReduction (U.blockOp L) (V.blockOp L) A B := by
   refine ⟨h.mul_eq_one, fun w ↦ ?_⟩
-  simp only [blockTensor_eq_reindexPhysical_block, Kraus.evalWord_reindexPhysical,
+  simp only [MPTensor.blockOp_eq_reindexPhysical_block, Kraus.evalWord_reindexPhysical,
     Kraus.evalWord_block]
   exact h.evalWord _
 
@@ -153,22 +155,22 @@ theorem isReduction_blockTensor
 common physical blocking.
 Sources: MGSC18, arXiv:1706.07329v2, Definition following Proposition 20;
 CPSV17, arXiv:1703.09188, `IndexTh` (ii), lines 837--845. -/
-theorem rightRank_blockTensor_le_of_isReduction
-    {U : MPOTensor d D} {V : MPOTensor d E}
+theorem rightRank_blockOp_le_of_isReduction [Fintype α]
+    {U : MPTensor (α × α) (Fin D)} {V : MPTensor (α × α) (Fin E)}
     {A : Matrix (Fin E) (Fin D) ℂ} {B : Matrix (Fin D) (Fin E) ℂ}
     (h : MPTensor.IsReduction U V A B) (L : ℕ) :
-    r[blockTensor V L] ≤ r[blockTensor U L] :=
-  rightRank_le_of_isReduction (isReduction_blockTensor h L)
+    r[V.blockOp L] ≤ r[U.blockOp L] :=
+  rightRank_le_of_isReduction (isReduction_blockOp h L)
 
 /-- A rectangular reduction cannot increase the left source rank after any
 common physical blocking.
 Sources: MGSC18, arXiv:1706.07329v2, Definition following Proposition 20;
 CPSV17, arXiv:1703.09188, `IndexTh` (ii), lines 837--845. -/
-theorem leftRank_blockTensor_le_of_isReduction
-    {U : MPOTensor d D} {V : MPOTensor d E}
+theorem leftRank_blockOp_le_of_isReduction [Fintype α]
+    {U : MPTensor (α × α) (Fin D)} {V : MPTensor (α × α) (Fin E)}
     {A : Matrix (Fin E) (Fin D) ℂ} {B : Matrix (Fin D) (Fin E) ℂ}
     (h : MPTensor.IsReduction U V A B) (L : ℕ) :
-    ℓ[blockTensor V L] ≤ ℓ[blockTensor U L] :=
-  leftRank_le_of_isReduction (isReduction_blockTensor h L)
+    ℓ[V.blockOp L] ≤ ℓ[U.blockOp L] :=
+  leftRank_le_of_isReduction (isReduction_blockOp h L)
 
 end MPOTensor

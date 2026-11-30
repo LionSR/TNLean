@@ -164,7 +164,7 @@ locally from the selected canonical form II, not imposed as a new premise.
 Source: arXiv:2502.20257, `eq:defT`, `eq:intro_sigma` (lines 1552–1562),
 `eq:MPUnice2`–`eq:MPUnice4`, and their transport at lines 5486–5487. -/
 theorem IsRepresentation.inverseCompatibleSourceProperties_of_inv_eq
-    {G : Type*} [Group G] {d : ℕ} (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    {G : Type*} [Group G] {d : ℕ} (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) (hg : g⁻¹ = g) (hU : IsMPUCanonicalFormII (F.tensor g)) :

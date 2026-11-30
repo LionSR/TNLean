@@ -367,7 +367,7 @@ from canonical form II.  **Local fix (complementary length):** as in
 `MPOTensor.exists_inverseCompatible_pleasantProperties`
 (`docs/paper-gaps/fbc25_complementary_truncation_shared_endpoints.tex`). -/
 theorem IsRepresentation.exists_inverseCompatible_pleasantProperties_of_inv_eq
-    {G : Type*} [Group G] {d : ℕ} (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    {G : Type*} [Group G] {d : ℕ} (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) (hg : g⁻¹ = g) (hU : IsMPUCanonicalFormII (F.tensor g)) :

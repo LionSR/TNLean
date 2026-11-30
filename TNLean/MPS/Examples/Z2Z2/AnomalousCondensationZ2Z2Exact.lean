@@ -121,7 +121,7 @@ theorem kleinTensor_isNormal (g : Multiplicative (ZMod 2 × ZMod 2)) :
 
 /-- The family `g ↦ M'_g` of dressed two-qubit tensors indexed by `ℤ₂ × ℤ₂`, with bond
 dimension one for `e, y` and two for `x, xy`. -/
-def kleinFamily : GroupFamily (Multiplicative (ZMod 2 × ZMod 2)) 4 where
+def kleinFamily : GroupFamily (Multiplicative (ZMod 2 × ZMod 2)) (Fin 4) where
   bondDim g := bondDim (kleinEquiv g)
   bondDim_pos g := by generalize_decide kleinEquiv g
   tensor := kleinTensor

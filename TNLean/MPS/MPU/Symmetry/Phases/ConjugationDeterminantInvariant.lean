@@ -178,10 +178,9 @@ physical dimensions are equal but need not be equal by definition.
 Source: arXiv:1703.09188, proof of Theorem `conjphs`, lines 1421--1424, with Definition
 `def:strictly-equivalent-symmetry`, lines 1345--1354. -/
 theorem StrictlyEquivalentUnderSymmetry.det_mpo_one_eq_of_conjugation {da db Da Db : ℕ}
-    {U : MPOTensor da Da} {V : MPOTensor db Db} {hphys : da = db}
-    (h : StrictlyEquivalentUnderSymmetry (conjugationSymmetry db) U V hphys) :
+    {U : MPOTensor da Da} {V : MPOTensor db Db} {e : Fin da ≃ Fin db}
+    (h : StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin db)) U V e) :
     (mpo U 1).det = (mpo V 1).det := by
-  subst hphys
   obtain ⟨-, -, D', ha, hb, hj⟩ := h
   have hmem := hj.somePath_mem
   have hcont : Continuous fun t ↦ (mpo (hj.somePath t) 1).det :=
@@ -191,7 +190,8 @@ theorem StrictlyEquivalentUnderSymmetry.det_mpo_one_eq_of_conjugation {da db Da 
     obtain ⟨hW, hS⟩ := hmem t
     change (mpo (hj.somePath t) 1).det ^ 2 = 1
     rcases hW.det_mpo_one_eq_one_or_neg_one_of_map_star_eq
-      (hS (show (1 : ℕ) ∈ (conjugationSymmetry da).applicable from Nat.one_pos)) with h' | h' <;>
+      (hS (show (1 : ℕ) ∈ (conjugationSymmetry (Fin db)).applicable from Nat.one_pos)) with
+        h' | h' <;>
       rw [h'] <;> norm_num
   have hends : (mpo (hj.somePath 0) 1).det = (mpo (hj.somePath 1) 1).det := by
     rcases isPreconnected_univ.eq_one_or_eq_neg_one_of_sq_eq hcont.continuousOn hsq with h' | h'
@@ -218,8 +218,8 @@ theorem StrictlyEquivalentUnderSymmetry.det_mul_eq_of_conjugation {d' : ℕ}
     {u₁ u₂ : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
     {v₁ v₂ : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
     (S₁ : TwoSiteStandardFormData W₁ u₁ v₁) (S₂ : TwoSiteStandardFormData W₂ u₂ v₂)
-    (h : StrictlyEquivalentUnderSymmetry (conjugationSymmetry d')
-      (reindexPhysical eP W₁) (reindexPhysical eP W₂) rfl) :
+    (h : StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin d'))
+      (MPOTensor.reindexPhysical eP W₁) (MPOTensor.reindexPhysical eP W₂) (Equiv.refl _)) :
     ((u₁ * v₁).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det =
       ((u₂ * v₂).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det := by
   have hdet := h.det_mpo_one_eq_of_conjugation
@@ -245,8 +245,8 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_iff_det_mul_
     {v₁ v₂ : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
     (S₁ : TwoSiteStandardFormData W₁ u₁ v₁) (S₂ : TwoSiteStandardFormData W₂ u₂ v₂)
     (hodd : Odd ℓ ∨ Odd r) :
-    StrictlyEquivalentUnderSymmetry (conjugationSymmetry d')
-        (reindexPhysical eP W₁) (reindexPhysical eP W₂) rfl ↔
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin d'))
+        (reindexPhysical eP W₁) (reindexPhysical eP W₂) (Equiv.refl _) ↔
       ((u₁ * v₁).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det =
         ((u₂ * v₂).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det :=
   ⟨StrictlyEquivalentUnderSymmetry.det_mul_eq_of_conjugation eP S₁ S₂,
@@ -271,7 +271,7 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_iff_det_mul_eq
     {v₁ v₂ : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
     (S₁ : TwoSiteStandardFormData W₁ u₁ v₁) (S₂ : TwoSiteStandardFormData W₂ u₂ v₂)
     (hodd : Odd ℓ ∨ Odd r) :
-    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (d * d)) W₁ W₂ rfl ↔
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin (d * d))) W₁ W₂ (Equiv.refl _) ↔
       ((u₁ * v₁).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det =
         ((u₂ * v₂).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det :=
   strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_iff_det_mul_eq (Equiv.refl _)

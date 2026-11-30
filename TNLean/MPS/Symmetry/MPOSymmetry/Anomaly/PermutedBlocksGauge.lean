@@ -72,7 +72,7 @@ namespace GroupFamily
 
 universe v
 
-variable {d : ℕ} {G : Type} [Group G] {F : GroupFamily G d}
+variable {d : ℕ} {G : Type} [Group G] {F : GroupFamily G (Fin d)}
   {X : Type v} [MulAction G X] {D : X → ℕ} {A : (x : X) → MPSTensor d (D x)}
 
 /-! ### Rescaling of fusion tensors -/

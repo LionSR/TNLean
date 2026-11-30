@@ -79,7 +79,7 @@ review's CZX tensor blocked over two sites for the generator.
 
 Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2584--2591 (the CZX
 MPU), with the two-site blocking of line 2508. -/
-def czxBoundaryFamily : GroupFamily (Multiplicative (ZMod 2)) 4 :=
+def czxBoundaryFamily : GroupFamily (Multiplicative (ZMod 2)) (Fin 4) :=
   orderTwoFamily (idTensor 4)
     (reindexPhysical (finProdFinEquiv.symm.trans (finTwoArrowEquiv (Fin 2)).symm)
       (CZXCompression.reviewCZXTensor.blockOp 2))
@@ -134,7 +134,7 @@ theorem czxSign_ne_zero (x : Multiplicative (ZMod 2)) : czxSign x ≠ 0 := by
   split_ifs <;> norm_num
 
 /-- The boundary family after the change of basis by `S ⊗ S`. -/
-private def twistedFamily : GroupFamily (Multiplicative (ZMod 2)) 4 :=
+private def twistedFamily : GroupFamily (Multiplicative (ZMod 2)) (Fin 4) :=
   czxBoundaryFamily.withTensor fun g ↦
     pairTwist czxPhaseGate (czxPhaseGate.map (starRingEnd ℂ)) (czxBoundaryFamily.tensor g)
 

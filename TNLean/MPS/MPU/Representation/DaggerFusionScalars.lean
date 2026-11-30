@@ -235,7 +235,7 @@ end MPOTensor
 
 namespace MPOTensor.GroupFamily
 
-variable {d : ℕ} {G : Type} [Group G] {F : GroupFamily G d}
+variable {d : ℕ} {G : Type} [Group G] {F : GroupFamily G (Fin d)}
 
 omit [Group G] in
 /-- The bond identification of two equal group elements is a permutation matrix of
@@ -423,7 +423,7 @@ end MPOTensor.GroupFamily
 
 namespace MPOTensor.GroupFamily.FusionData
 
-variable {d : ℕ} {G : Type} [Group G] {F : GroupFamily G d}
+variable {d : ℕ} {G : Type} [Group G] {F : GroupFamily G (Fin d)}
   (fd : FusionData F) (hF : F.IsRepresentation)
   (hc : ∀ g : G, MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
 

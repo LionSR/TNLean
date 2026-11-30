@@ -86,7 +86,8 @@ theorem IsMPU.intrinsicTimeReversalSign_eq_one_or_neg_one [NeZero d] [NeZero D]
   obtain ⟨η, C, hη, hfirst, hblock⟩ := hR.exists_intrinsic_blocking_phase_formula hTRR
   -- The blocking by `D⁴` sites is simple, so the trace at blocking `2 D⁴` is a sign.
   have hk : 0 < D ^ 4 := pow_pos (NeZero.pos D) 4
-  have hS := hX.blockTensor_pow_four_isMPUSimple
+  have hS : IsMPUSimple (MPOTensor.blockTensor X (D ^ 4)) :=
+    (hX.blockOp_pow_four_isMPUSimple).reindexPhysical (Kraus.decodeBlockEquiv d (D ^ 4))
   have hTRb : ∀ N : ℕ, 1 < N → Even N →
       mpo (blockTwo (MPOTensor.blockTensor X (D ^ 4))) N =
         (mpo (blockTwo (MPOTensor.blockTensor X (D ^ 4))) N)ᴴ := by
@@ -135,7 +136,8 @@ theorem intrinsicTimeReversalSign_eq_of_joinedIn [NeZero d] [NeZero D]
 Source: arXiv:1703.09188, physical blocking, lines 297--304. -/
 theorem IsMPU.blockTwo {X : MPOTensor d D} (hX : IsMPU X) : IsMPU (blockTwo X) := by
   rw [blockTwo_eq_blockTensor_reindex]
-  exact (hX.blockTensor 2 (by norm_num)).reindexPhysical (twoSiteBlockEquiv d)
+  exact ((hX.blockOp 2 (by norm_num)).reindexPhysical
+    (Kraus.decodeBlockEquiv d 2)).reindexPhysical (twoSiteBlockEquiv d)
 
 /-- **Strict equivalence under time reversal fixes both intrinsic signs.** If `U` and `V` are
 strictly equivalent under a symmetry that imposes self-adjointness on every ring whose length is a
@@ -146,16 +148,17 @@ equal by definition.
 Source: arXiv:1703.09188, corollary after Proposition `prop:sigma1-and-sigma2-equal`, lines
 1735--1740, with Definition `def:strictly-equivalent-symmetry`, lines 1345--1354. -/
 theorem StrictlyEquivalentUnderSymmetry.intrinsicTimeReversalSign_eq {da db Da Db : ℕ}
-    [NeZero db] [NeZero Da] {S : FiniteChainOperatorSymmetry db}
+    [NeZero db] [NeZero Da] {S : FiniteChainOperatorSymmetry (Fin db)}
     (hS : ∀ N : ℕ, 0 < N → 4 ∣ N → N ∈ S.applicable ∧
       ∀ X : Matrix (Fin N → Fin db) (Fin N → Fin db) ℂ, S.action X = X → X = Xᴴ)
-    {U : MPOTensor da Da} {V : MPOTensor db Db} {hphys : da = db}
-    (h : StrictlyEquivalentUnderSymmetry S U V hphys) :
+    {U : MPOTensor da Da} {V : MPOTensor db Db} {e : Fin da ≃ Fin db}
+    (h : StrictlyEquivalentUnderSymmetry S U V e) :
     intrinsicTimeReversalSign (MPOTensor.blockTwo U) =
         intrinsicTimeReversalSign (MPOTensor.blockTwo V) ∧
       intrinsicTimeReversalSign (MPOTensor.blockTwo (MPOTensor.blockTensor U 2)) =
         intrinsicTimeReversalSign (MPOTensor.blockTwo (MPOTensor.blockTensor V 2)) := by
-  subst hphys
+  have hcard : da = db := by simpa only [Fintype.card_fin] using Fintype.card_congr e
+  subst hcard
   obtain ⟨-, -, D', ha, hb, hpath⟩ := h
   have : NeZero D' := ⟨by have := NeZero.pos Da; omega⟩
   have : NeZero (da * da) := ⟨mul_ne_zero (NeZero.ne da) (NeZero.ne da)⟩
@@ -167,9 +170,6 @@ theorem StrictlyEquivalentUnderSymmetry.intrinsicTimeReversalSign_eq {da db Da D
     intro W hW N hN h4
     obtain ⟨happ, hsa⟩ := hS N hN h4
     exact hsa _ (hW.2 happ)
-  have hX : reindexPhysical (finCongr (rfl : da = da)).symm (padBond U D' ha) =
-      padBond U D' ha := rfl
-  rw [hX] at hpath
   have hpad : ∀ {E : ℕ} (W : MPOTensor da E) (hE : E ≤ D') (N : ℕ), 0 < N →
       mpo (padBond W D' hE) N = mpo W N := by
     intro E W hE N hN
@@ -180,10 +180,33 @@ theorem StrictlyEquivalentUnderSymmetry.intrinsicTimeReversalSign_eq {da db Da D
         mpo (MPOTensor.blockTensor W 2) N := by
     intro E W hE N hN
     rw [mpo_blockTensor_eq_reindex, mpo_blockTensor_eq_reindex, hpad W hE _ (by omega)]
+  have hbt_reindex : ∀ {E : ℕ} (W : MPOTensor da E),
+      blockTwo (MPOTensor.reindexPhysical e.symm W) =
+        MPOTensor.reindexPhysical (finProdFinEquiv.symm.trans
+          ((Equiv.prodCongr e.symm e.symm).trans finProdFinEquiv)) (blockTwo W) := fun W ↦ by
+    funext ⟨I, J⟩
+    simp [blockTwo_apply, MPOTensor.reindexPhysical]
+  let e₂ : Fin (Kraus.blockPhysDim da 2) ≃ Fin (Kraus.blockPhysDim da 2) :=
+    (Kraus.decodeBlockEquiv da 2).trans
+      ((Equiv.arrowCongr (Equiv.refl _) e.symm).trans (Kraus.decodeBlockEquiv da 2).symm)
+  have hbt2_reindex : ∀ {E : ℕ} (W : MPOTensor da E),
+      blockTwo (MPOTensor.blockTensor (MPOTensor.reindexPhysical e.symm W) 2) =
+        MPOTensor.reindexPhysical (finProdFinEquiv.symm.trans
+          ((Equiv.prodCongr e₂ e₂).trans finProdFinEquiv))
+          (blockTwo (MPOTensor.blockTensor W 2)) := fun W ↦ by
+    have hstep : ∀ a b, MPOTensor.blockTensor (MPOTensor.reindexPhysical e.symm W) 2 (a, b) =
+        MPOTensor.blockTensor W 2 (e₂ a, e₂ b) := fun a b ↦ by
+      simp only [blockTensor, MPOTensor.reindexPhysical, blockOp_apply_eq_evalWord, e₂,
+        Equiv.trans_apply, Equiv.apply_symm_apply, Equiv.arrowCongr_apply, Equiv.refl_symm,
+        List.ofFn_succ, List.ofFn_zero, evalWord_cons, evalWord_nil, Matrix.mul_one]
+      rfl
+    funext ⟨I, J⟩
+    simp [blockTwo_apply, MPOTensor.reindexPhysical, hstep]
   constructor
   · have hj := hpath.map (continuous_blockTwo (d := da) (D := D')).continuousOn
     have hconst := intrinsicTimeReversalSign_eq_of_joinedIn ?_ hj
-    · rw [← intrinsicTimeReversalSign_eq_of_mpo_two_eq
+    · rw [hbt_reindex, intrinsicTimeReversalSign_reindexPhysical] at hconst
+      rw [← intrinsicTimeReversalSign_eq_of_mpo_two_eq
           (mpo_blockTwo_eq_of_mpo_eq (hpad U ha) 2 (by norm_num)), hconst,
         intrinsicTimeReversalSign_eq_of_mpo_two_eq
           (mpo_blockTwo_eq_of_mpo_eq (hpad V hb) 2 (by norm_num))]
@@ -195,12 +218,15 @@ theorem StrictlyEquivalentUnderSymmetry.intrinsicTimeReversalSign_eq {da db Da D
   · have hj := hpath.map ((continuous_blockTwo (d := Kraus.blockPhysDim da 2)
       (D := D')).comp (continuous_blockTensor (d := da) (D := D') 2)).continuousOn
     have hconst := intrinsicTimeReversalSign_eq_of_joinedIn ?_ hj
-    · rw [← intrinsicTimeReversalSign_eq_of_mpo_two_eq
+    · simp only [Function.comp_apply] at hconst
+      rw [hbt2_reindex, intrinsicTimeReversalSign_reindexPhysical] at hconst
+      rw [← intrinsicTimeReversalSign_eq_of_mpo_two_eq
           (mpo_blockTwo_eq_of_mpo_eq (hpad₂ U ha) 2 (by norm_num))]
       exact hconst.trans (intrinsicTimeReversalSign_eq_of_mpo_two_eq
         (mpo_blockTwo_eq_of_mpo_eq (hpad₂ V hb) 2 (by norm_num)))
     · rintro _ ⟨W, hW, rfl⟩
-      refine ⟨(hW.1.blockTensor 2 (by norm_num)).blockTwo, fun N hN heven ↦
+      refine ⟨((hW.1.blockOp 2 (by norm_num)).reindexPhysical
+        (Kraus.decodeBlockEquiv da 2)).blockTwo, fun N hN heven ↦
         mpo_blockTwo_selfAdjoint (mpo_blockTensor_selfAdjoint (hTRs W hW _ ?_ ?_))⟩
       · omega
       · exact ⟨N, by ring⟩
@@ -222,11 +248,11 @@ Source: arXiv:1703.09188, corollary after Proposition `prop:sigma1-and-sigma2-eq
 lines 1735--1740 (first sentence), with Definition `def:strictly-equivalent-symmetry`,
 lines 1345--1354. -/
 theorem StrictlyEquivalentUnderSymmetry.timeReversalSign_eq {D₁ D₂ : ℕ}
-    {S : FiniteChainOperatorSymmetry d}
+    {S : FiniteChainOperatorSymmetry (Fin d)}
     (hS : ∀ N : ℕ, 0 < N → 4 ∣ N → N ∈ S.applicable ∧
       ∀ X : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ, S.action X = X → X = Xᴴ)
     {V₁ : MPOTensor d D₁} {V₂ : MPOTensor d D₂}
-    (h : StrictlyEquivalentUnderSymmetry S V₁ V₂ rfl)
+    (h : StrictlyEquivalentUnderSymmetry S V₁ V₂ (Equiv.refl _))
     {u₁ v₁ u₂ v₂ : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
     (S₁ : TwoSiteStandardFormData (MPOTensor.blockTwo V₁) u₁ v₁)
     (S₂ : TwoSiteStandardFormData (MPOTensor.blockTwo V₂) u₂ v₂)

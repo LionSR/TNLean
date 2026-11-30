@@ -41,88 +41,87 @@ open scoped Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- A tensor in canonical form with a simple positive blocking is similar to a tensor `V` in
 canonical form II whose blocking of the same length is simple. -/
-private theorem IsMPU.exists_gauge_isMPUSimple_blockTensor [NeZero d] [NeZero D]
-    {U : MPOTensor d D} (hU : IsMPU U) (hcf : MPTensor.IsMPUCanonicalForm U)
-    {L : ℕ} (hS : IsMPUSimple (MPOTensor.blockTensor U L)) :
+private theorem IsMPU.exists_gauge_isMPUSimple_blockOp [Nonempty α] [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (hcf : MPTensor.IsMPUCanonicalForm U)
+    {L : ℕ} (hS : IsMPUSimple (U.blockOp L)) :
     ∃ X : GL (Fin D) ℂ,
       ∃ _ : IsMPUCanonicalFormII (MPOTensor.virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ) U
         ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)),
-      IsMPUSimple (MPOTensor.blockTensor
-        (MPOTensor.virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ) U
-          ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) L) := by
+      IsMPUSimple ((MPOTensor.virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ) U
+        ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)).blockOp L) := by
   obtain ⟨X, ⟨hV⟩⟩ := hU.exists_gauge_isMPUCanonicalFormII_of_isMPUCanonicalForm hcf
   refine ⟨X, hV, ?_⟩
-  rw [blockTensor_virtualSandwich_gl]
+  rw [blockOp_virtualSandwich_gl]
   exact hS.virtualSandwich_gl X
 
 /-- **Rank product of a simple blocking in canonical form.** If `U` is an MPU tensor in
-canonical form and its blocking `U_L`, `L ≥ 1`, is simple, then `r_L ℓ_L = d^{2L}`.
+canonical form and its blocking `U_L`, `L ≥ 1`, is simple, then `r_L ℓ_L = |α|^{2L}`.
 
 Source: arXiv:1703.09188, Proposition IV.2, lines 690--704, with the exponent `2L` (the
 **Local fix** of the module docstring); the chapter's Lemma 7.1(b) restated for canonical form;
 MD.tex Theorem 1.3. -/
-theorem IsMPU.rightRank_mul_leftRank_blockTensor_of_isMPUCanonicalForm [NeZero d] [NeZero D]
-    {U : MPOTensor d D} (hU : IsMPU U) (hcf : MPTensor.IsMPUCanonicalForm U)
-    {L : ℕ} (hL : 0 < L) (hS : IsMPUSimple (MPOTensor.blockTensor U L)) :
-    r[MPOTensor.blockTensor U L] * ℓ[MPOTensor.blockTensor U L] = d ^ (2 * L) := by
-  obtain ⟨X, hV, hSV⟩ := hU.exists_gauge_isMPUSimple_blockTensor hcf hS
-  rw [← rightRank_blockTensor_virtualSandwich_gl X U L,
-    ← leftRank_blockTensor_virtualSandwich_gl X U L]
-  exact hV.rightRank_mul_leftRank_blockTensor hL hSV
+theorem IsMPU.rightRank_mul_leftRank_blockOp_of_isMPUCanonicalForm [Nonempty α] [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (hcf : MPTensor.IsMPUCanonicalForm U)
+    {L : ℕ} (hL : 0 < L) (hS : IsMPUSimple (U.blockOp L)) :
+    r[U.blockOp L] * ℓ[U.blockOp L] = Fintype.card α ^ (2 * L) := by
+  obtain ⟨X, hV, hSV⟩ := hU.exists_gauge_isMPUSimple_blockOp hcf hS
+  rw [← rightRank_blockOp_virtualSandwich_gl X U L,
+    ← leftRank_blockOp_virtualSandwich_gl X U L]
+  exact hV.rightRank_mul_leftRank_blockOp hL hSV
 
 /-- **The index from the tensor's own cuts.** If `U` is an MPU tensor in canonical form and its
 blocking `U_L`, `L ≥ 1`, is simple, then `ind U = ½ (log₂ r_L - log₂ ℓ_L)`.
 
 Source: arXiv:1703.09188, Definition IV.1 and Proposition IV.2, lines 681--704; the chapter's
 Definition 7.2 restated for canonical form; MD.tex Theorem 1.3. -/
-theorem IsMPU.index_eq_logb_of_isMPUCanonicalForm [NeZero d] [NeZero D]
-    {U : MPOTensor d D} (hU : IsMPU U) (hcf : MPTensor.IsMPUCanonicalForm U)
-    {L : ℕ} (hL : 0 < L) (hS : IsMPUSimple (MPOTensor.blockTensor U L)) :
+theorem IsMPU.index_eq_logb_of_isMPUCanonicalForm [Nonempty α] [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (hcf : MPTensor.IsMPUCanonicalForm U)
+    {L : ℕ} (hL : 0 < L) (hS : IsMPUSimple (U.blockOp L)) :
     hU.index = (1 / 2 : ℝ) *
-      (Real.logb 2 r[MPOTensor.blockTensor U L] - Real.logb 2 ℓ[MPOTensor.blockTensor U L]) := by
-  obtain ⟨X, hV, hSV⟩ := hU.exists_gauge_isMPUSimple_blockTensor hcf hS
+      (Real.logb 2 r[U.blockOp L] - Real.logb 2 ℓ[U.blockOp L]) := by
+  obtain ⟨X, hV, hSV⟩ := hU.exists_gauge_isMPUSimple_blockOp hcf hS
   rw [hU.index_eq_canonical_representative hV
       (fun N _ ↦ mpo_virtualSandwich _ U _ (Units.inv_mul X) N),
-    hV.index_eq_logb_of_isMPUSimple_blockTensor hL hSV,
-    rightRank_blockTensor_virtualSandwich_gl, leftRank_blockTensor_virtualSandwich_gl]
+    hV.index_eq_logb_of_isMPUSimple_blockOp hL hSV,
+    rightRank_blockOp_virtualSandwich_gl, leftRank_blockOp_virtualSandwich_gl]
 
 /-- **The index from the right cut.** If `U` is an MPU tensor in canonical form and its
-blocking `U_L`, `L ≥ 1`, is simple, then `ind U = log₂ (r_L / d^L)`.
+blocking `U_L`, `L ≥ 1`, is simple, then `ind U = log₂ (r_L / |α|^L)`.
 
 Source: arXiv:1703.09188, Definition IV.1, lines 681--688, and Proposition IV.2,
 lines 690--704; the chapter's Definition 7.2 restated for canonical form; MD.tex Theorem 1.3. -/
-theorem IsMPU.index_eq_logb_rightRank_div_of_isMPUCanonicalForm [NeZero d] [NeZero D]
-    {U : MPOTensor d D} (hU : IsMPU U) (hcf : MPTensor.IsMPUCanonicalForm U)
-    {L : ℕ} (hL : 0 < L) (hS : IsMPUSimple (MPOTensor.blockTensor U L)) :
-    hU.index = Real.logb 2 ((r[MPOTensor.blockTensor U L] : ℝ) / (d ^ L : ℕ)) := by
-  obtain ⟨X, hV, hSV⟩ := hU.exists_gauge_isMPUSimple_blockTensor hcf hS
+theorem IsMPU.index_eq_logb_rightRank_div_of_isMPUCanonicalForm [Nonempty α] [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (hcf : MPTensor.IsMPUCanonicalForm U)
+    {L : ℕ} (hL : 0 < L) (hS : IsMPUSimple (U.blockOp L)) :
+    hU.index = Real.logb 2 ((r[U.blockOp L] : ℝ) / (Fintype.card α ^ L : ℕ)) := by
+  obtain ⟨X, hV, hSV⟩ := hU.exists_gauge_isMPUSimple_blockOp hcf hS
   rw [hU.index_eq_canonical_representative hV
       (fun N _ ↦ mpo_virtualSandwich _ U _ (Units.inv_mul X) N),
-    hV.index_eq_logb_rightRank_div hL hSV, rightRank_blockTensor_virtualSandwich_gl]
+    hV.index_eq_logb_rightRank_div hL hSV, rightRank_blockOp_virtualSandwich_gl]
 
 /-- **Further blockings in canonical form.** If `U` is an MPU tensor in canonical form and its
 blocking `U_L`, `L ≥ 1`, is simple, then for every `s` the blocking `U_{L+s}` is simple with
-`r_{L+s} = d^s r_L` and `ℓ_{L+s} = d^s ℓ_L`.
+`r_{L+s} = |α|^s r_L` and `ℓ_{L+s} = |α|^s ℓ_L`.
 
 Source: arXiv:1703.09188, Proposition IV.2, lines 690--704, with the exponent `2L` (the
 **Local fix** of the module docstring); the chapter's Lemma 7.1(b) restated for canonical form;
 MD.tex Theorem 1.3. -/
-theorem IsMPU.blockTensor_add_of_isMPUCanonicalForm [NeZero d] [NeZero D]
-    {U : MPOTensor d D} (hU : IsMPU U) (hcf : MPTensor.IsMPUCanonicalForm U)
-    {L : ℕ} (hL : 0 < L) (hS : IsMPUSimple (MPOTensor.blockTensor U L)) (s : ℕ) :
-    IsMPUSimple (MPOTensor.blockTensor U (L + s)) ∧
-      r[MPOTensor.blockTensor U (L + s)] = d ^ s * r[MPOTensor.blockTensor U L] ∧
-      ℓ[MPOTensor.blockTensor U (L + s)] = d ^ s * ℓ[MPOTensor.blockTensor U L] := by
-  have hS' : IsMPUSimple (MPOTensor.blockTensor U (L + s)) :=
-    hU.blockTensor_isMPUSimple_of_le hL (Nat.le_add_right L s) hS
+theorem IsMPU.blockOp_add_of_isMPUCanonicalForm [Nonempty α] [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (hcf : MPTensor.IsMPUCanonicalForm U)
+    {L : ℕ} (hL : 0 < L) (hS : IsMPUSimple (U.blockOp L)) (s : ℕ) :
+    IsMPUSimple (U.blockOp (L + s)) ∧
+      r[U.blockOp (L + s)] = Fintype.card α ^ s * r[U.blockOp L] ∧
+      ℓ[U.blockOp (L + s)] = Fintype.card α ^ s * ℓ[U.blockOp L] := by
+  have hS' : IsMPUSimple (U.blockOp (L + s)) :=
+    hU.blockOp_isMPUSimple_of_le hL (Nat.le_add_right L s) hS
   have hranks := blockingRanks_eq_pow_mul_of_products U (Nat.le_add_right L s)
-    (Nat.pos_of_ne_zero (NeZero.ne d))
-    (hU.rightRank_mul_leftRank_blockTensor_of_isMPUCanonicalForm hcf hL hS)
-    (hU.rightRank_mul_leftRank_blockTensor_of_isMPUCanonicalForm hcf (by omega) hS')
+    (Fintype.card_pos (α := α))
+    (hU.rightRank_mul_leftRank_blockOp_of_isMPUCanonicalForm hcf hL hS)
+    (hU.rightRank_mul_leftRank_blockOp_of_isMPUCanonicalForm hcf (by omega) hS')
   rw [Nat.add_sub_cancel_left] at hranks
   exact ⟨hS', hranks⟩
 
@@ -131,22 +130,22 @@ form and its blocking `U_L`, `L ≥ 1`, is simple, then `U_{L+s}` is simple for 
 
 Source: arXiv:1703.09188, corollary following Proposition III.3, lines 442--446, used in
 Proposition IV.2, lines 690--704; MD.tex Theorem 1.3. -/
-theorem IsMPU.blockTensor_isMPUSimple_of_isMPUCanonicalForm [NeZero d] [NeZero D]
-    {U : MPOTensor d D} (hU : IsMPU U) (hcf : MPTensor.IsMPUCanonicalForm U)
-    {L : ℕ} (hL : 0 < L) (hS : IsMPUSimple (MPOTensor.blockTensor U L)) (s : ℕ) :
-    IsMPUSimple (MPOTensor.blockTensor U (L + s)) :=
-  (hU.blockTensor_add_of_isMPUCanonicalForm hcf hL hS s).1
+theorem IsMPU.blockOp_isMPUSimple_of_isMPUCanonicalForm [Nonempty α] [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (hcf : MPTensor.IsMPUCanonicalForm U)
+    {L : ℕ} (hL : 0 < L) (hS : IsMPUSimple (U.blockOp L)) (s : ℕ) :
+    IsMPUSimple (U.blockOp (L + s)) :=
+  (hU.blockOp_add_of_isMPUCanonicalForm hcf hL hS s).1
 
 /-- **Left ranks of further blockings in canonical form.** If `U` is an MPU tensor in canonical
-form and its blocking `U_L`, `L ≥ 1`, is simple, then `ℓ_{L+s} = d^s ℓ_L` for every `s`.
+form and its blocking `U_L`, `L ≥ 1`, is simple, then `ℓ_{L+s} = |α|^s ℓ_L` for every `s`.
 
 Source: arXiv:1703.09188, Proposition IV.2, lines 690--704, with the exponent `2L` (the
 **Local fix** of the module docstring); the chapter's Lemma 7.1(b) restated for canonical form;
 MD.tex Theorem 1.3. -/
-theorem IsMPU.leftRank_blockTensor_add_of_isMPUCanonicalForm [NeZero d] [NeZero D]
-    {U : MPOTensor d D} (hU : IsMPU U) (hcf : MPTensor.IsMPUCanonicalForm U)
-    {L : ℕ} (hL : 0 < L) (hS : IsMPUSimple (MPOTensor.blockTensor U L)) (s : ℕ) :
-    ℓ[MPOTensor.blockTensor U (L + s)] = d ^ s * ℓ[MPOTensor.blockTensor U L] :=
-  (hU.blockTensor_add_of_isMPUCanonicalForm hcf hL hS s).2.2
+theorem IsMPU.leftRank_blockOp_add_of_isMPUCanonicalForm [Nonempty α] [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (hcf : MPTensor.IsMPUCanonicalForm U)
+    {L : ℕ} (hL : 0 < L) (hS : IsMPUSimple (U.blockOp L)) (s : ℕ) :
+    ℓ[U.blockOp (L + s)] = Fintype.card α ^ s * ℓ[U.blockOp L] :=
+  (hU.blockOp_add_of_isMPUCanonicalForm hcf hL hS s).2.2
 
 end MPOTensor

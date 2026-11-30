@@ -102,7 +102,9 @@ noncomputable def IsMPUCanonicalFormII.twoSiteStandardFormData
       (sourceU U hU.ρ hU.ρ_posDef) (sourceV U hU.ρ hU.ρ_posDef) := by
   letI : NeZero d := hU.neZero_phys
   letI : NeZero D := hU.neZero_bond
-  have hprod : r[U] * ℓ[U] = d * d := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+  have hprod : r[U] * ℓ[U] = d * d := by
+    have h := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+    simpa only [Fintype.card_fin] using h
   have hrl : 0 < r[U] * ℓ[U] := by
     rw [hprod]
     exact Nat.mul_pos (NeZero.pos d) (NeZero.pos d)
@@ -221,6 +223,7 @@ theorem IsMPUCanonicalFormII.exists_twoSiteStandardFormData_blockTensor
   have hsimple := hU.isMPU.blockTensor_sq_isMPUSimple
   refine ⟨D * D, hk, le_rfl, hsimple, ?_,
     reindexPhysical_blockTwo_blockTensor_two_mul U (D * D)⟩
-  exact ⟨(hU.blockTensor (D * D) hk).twoSiteStandardFormData hsimple⟩
+  exact ⟨((hU.blockOp (D * D) hk).reindexPhysical
+    (Kraus.decodeBlockEquiv d (D * D))).twoSiteStandardFormData hsimple⟩
 
 end MPOTensor

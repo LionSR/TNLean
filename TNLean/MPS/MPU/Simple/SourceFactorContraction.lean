@@ -42,14 +42,16 @@ variable {d D : ℕ} (U : MPOTensor d D)
 
 /-- Physical adjoint is an involution. This is the local algebraic involution underlying the
 output-layer reflection used in arXiv:1703.09188, Lemma `lemuisometry` (lines 545--557). -/
-@[simp] theorem physicalAdjointTensor_physicalAdjointTensor (U : MPOTensor d D) :
+@[simp] theorem physicalAdjointTensor_physicalAdjointTensor {α : Type*}
+    (U : MPTensor (α × α) (Fin D)) :
     physicalAdjointTensor (physicalAdjointTensor U) = U := by
-  ext ⟨i, j⟩ α β
+  ext ⟨i, j⟩ a b
   simp only [physicalAdjointTensor_apply, star_star]
 
 /-- Passing to the physical adjoint preserves the MPU property. The proof transposes the
 periodic unitarity equation from arXiv:1703.09188, equation `UisUnitary` (lines 327--335). -/
-theorem IsMPU.physicalAdjointTensor {U : MPOTensor d D} (hU : IsMPU U) :
+theorem IsMPU.physicalAdjointTensor {α : Type*} [Fintype α] [DecidableEq α]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) :
     IsMPU (physicalAdjointTensor U) := by
   intro N hN
   rw [Matrix.mem_unitaryGroup_iff']

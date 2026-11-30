@@ -1190,7 +1190,7 @@ closing a chain of $N$ copies of $\mathcal U$.
 
 \begin{lemma}[Matching contractions at the direct stabilized block]
     \label{thm:mpu_matching_direct_block_contractions}
-    \lean{MPOTensor.IsMPU.blockTensor_mul_sq_simple_contractions_of_transfer_power}
+    \lean{MPOTensor.IsMPU.blockOp_mul_sq_simple_contractions_of_transfer_power}
     \leanok
     Let $\mathcal U$ be an MPU of positive physical and bond dimensions.
     Suppose that $\rho$ has trace one and that, for some positive integer $J$,
@@ -2346,38 +2346,35 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{definition}[Blocked product-alphabet equivalence]
     \label{def:mpu_tensor_product_block_equiv}
-    \lean{MPOTensor.tensorProductBlockEquiv}
+    \lean{finTupleProdEquiv}
     \leanok
     \uses{def:mpdo_physical_blocking}
     A blocked word of $L$ product letters separates canonically into two
     blocked words:
     \begin{align}
-        \Fin{(de)^L} & \simeq\Fin{d^L e^L}.
+        \Fin{de}^L & \simeq \Fin{d}^L \times \Fin{e}^L.
     \end{align}
-    The map decodes the length-$L$ word, splits every letter into its $d$ and
-    $e$ components, and re-encodes the two resulting words.
+    The map splits every letter of the length-$L$ word into its $d$ and
+    $e$ components.
 \end{definition}
 
-\begin{lemma}[Decoding the blocked product alphabet]
+\begin{lemma}[Pointwise projections of the blocked product equivalence]
     \label{thm:mpu_tensor_product_block_decoding}
-    \lean{MPOTensor.decodeBlock_tensorProductBlockEquiv_divNat,
-        MPOTensor.decodeBlock_tensorProductBlockEquiv_modNat}
+    \lean{finTupleProdEquiv_apply}
     \leanok
     \uses{def:mpu_tensor_product_block_equiv}
-    If $q$ denotes the blocked product-alphabet equivalence, then each site
-    $s$ satisfies
+    If $q$ denotes the blocked product-alphabet equivalence, then for every
+    word $I$ and every site $s$ the components of $q(I)$ satisfy
     \begin{align}
-        \operatorname{dec}_d(q(I)_{1},s)
-         & =\operatorname{dec}_{de}(I,s)_{1}, \\
-        \operatorname{dec}_e(q(I)_{2},s)
-         & =\operatorname{dec}_{de}(I,s)_{2}.
+        q(I)_{1}(s) & = I(s)_{1}, \\
+        q(I)_{2}(s) & = I(s)_{2}.
     \end{align}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpu_tensor_product_block_equiv}
-    Each equality follows by composing the inverse product encoding at every
-    site with the corresponding projection.
+    Each equality follows by evaluating the pointwise product splitting at
+    site $s$.
 \end{proof}
 
 \begin{lemma}[Finite-size operator of an independent tensor product]
@@ -2429,7 +2426,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[Blocking an independent tensor product]
     \label{thm:mpu_block_tensor_product}
-    \lean{MPOTensor.blockTensor_tensorProduct}
+    \lean{MPOTensor.blockOp_tensorProduct}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpu_physical_reindexing,def:mpu_independent_tensor_product,def:mpu_tensor_product_block_equiv}
     For every blocking length $L$, separating each blocked product letter by
@@ -2588,8 +2585,8 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[One-site blocking bounds for the source-cut ranks]
     \label{thm:mpu_source_cut_rank_blocking_succ}
-    \lean{MPOTensor.rightRank_blockTensor_succ_le,
-        MPOTensor.leftRank_blockTensor_succ_le}
+    \lean{MPOTensor.rightRank_blockOp_succ_le,
+        MPOTensor.leftRank_blockOp_succ_le}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpu_source_matrix_one,def:mpu_source_matrix_two,def:mpu_right_rank,def:mpu_left_rank}
     Let $\mathcal U^{[L]}$ denote the direct blocking of $L$ sites of a tensor
@@ -2633,8 +2630,8 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[Source-cut rank bounds between two blocking lengths]
     \label{thm:mpu_source_cut_rank_blocking}
-    \lean{MPOTensor.rightRank_blockTensor_le_pow_mul,
-        MPOTensor.leftRank_blockTensor_le_pow_mul}
+    \lean{MPOTensor.rightRank_blockOp_le_pow_mul,
+        MPOTensor.leftRank_blockOp_le_pow_mul}
     \leanok
     If $L_0\leq L$, then
     \begin{align}
@@ -2667,8 +2664,8 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 \begin{lemma}[Exact blocking growth from endpoint rank products]
     \label{thm:mpu_source_cut_rank_blocking_saturation}
     \lean{MPOTensor.blockingRanks_eq_pow_mul_of_products,
-        MPOTensor.rightRank_blockTensor_eq_pow_mul_of_products,
-        MPOTensor.leftRank_blockTensor_eq_pow_mul_of_products}
+        MPOTensor.rightRank_blockOp_eq_pow_mul_of_products,
+        MPOTensor.leftRank_blockOp_eq_pow_mul_of_products}
     \leanok
     Let $d>0$ and $L_0\leq L$. Suppose the endpoint source-cut ranks satisfy
     the product identities
@@ -4332,8 +4329,8 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{lemma}[Canonical form II under positive physical blocking]
     \label{thm:mpu_canonical_form_ii_positive_blocking}
-    \lean{MPOTensor.hasFullSupport_blockTensorCFIIData,
-        MPOTensor.IsMPUCanonicalFormII.blockTensor}
+    \lean{MPOTensor.hasFullSupport_blockOpCFIIData,
+        MPOTensor.IsMPUCanonicalFormII.blockOp}
     \leanok
     \uses{def:mpu_canonical_form_ii,def:mpu_cfii_blocking_reindexing,thm:mpu_full_support_blocking,thm:mpu_normalized_flattening_blocking}
     Let $\mathcal U$ be an MPU in canonical form II, with recorded ambient

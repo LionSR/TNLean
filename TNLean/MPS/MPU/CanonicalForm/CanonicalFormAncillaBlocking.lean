@@ -29,9 +29,9 @@ with one block filling the bond space.
 * `MPOTensor.IsMPU.isMPUCanonicalForm_tensorPhysicalId`: attaching a
   positive-dimensional identity ancilla preserves canonical form of an MPU
   tensor.
-* `MPOTensor.IsMPU.isMPUCanonicalForm_blockTensor`: blocking a positive number
+* `MPOTensor.IsMPU.isMPUCanonicalForm_blockOp`: blocking a positive number
   of sites preserves canonical form of an MPU tensor.
-* `MPOTensor.IsMPU.isMPUCanonicalForm_blockTensor_tensorPhysicalId`: attaching
+* `MPOTensor.IsMPU.isMPUCanonicalForm_blockOp_tensorPhysicalId`: attaching
   a positive-dimensional identity ancilla and then blocking a positive number of
   sites preserves canonical form of an MPU tensor.
 
@@ -108,22 +108,23 @@ end MPSTensor
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] {d D : ℕ}
 
 /-- If the normalized tensor of an MPO tensor is normal, the tensor itself is in
 canonical form: its letters are the normalized letters with weight \(d^{1/2}\).
 
 Source: arXiv:1703.09188, canonical form, lines 259--267. -/
-theorem isMPUCanonicalForm_of_isNormalTensor_normalizedFlattening [NeZero d]
-    {U : MPOTensor d D} (hU : MPTensor.IsNormalTensor (normalizedFlattening U)) :
+theorem isMPUCanonicalForm_of_isNormalTensor_normalizedFlattening [Nonempty α]
+    {U : MPTensor (α × α) (Fin D)}
+    (hU : MPTensor.IsNormalTensor (normalizedFlattening U)) :
     MPTensor.IsMPUCanonicalForm U := by
-  have hc : (Real.sqrt d : ℂ) ≠ 0 := by
-    have hd : (0 : ℝ) < d := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne d)
+  have hc : (Real.sqrt (Fintype.card α) : ℂ) ≠ 0 := by
+    have hd : (0 : ℝ) < Fintype.card α := by exact_mod_cast Fintype.card_pos (α := α)
     exact_mod_cast (Real.sqrt_pos.mpr hd).ne'
   obtain ⟨data⟩ := hU.isMPUCanonicalForm
   have h := data.smul _ hc
-  have hsqrt : (fun ij ↦ (Real.sqrt d : ℂ) • normalizedFlattening U ij) = U := by
-    simpa [Fintype.card_fin] using sqrt_smul_normalizedFlattening U
+  have hsqrt : (fun ij ↦ (Real.sqrt (Fintype.card α) : ℂ) • normalizedFlattening U ij) = U :=
+    sqrt_smul_normalizedFlattening U
   rw [hsqrt] at h
   exact ⟨h⟩
 
@@ -148,15 +149,12 @@ canonical form, then so is \(\mathcal U_k\) for every \(k>0\).
 
 Source: arXiv:1703.09188, blocking, lines 297--305, with Proposition
 `prop:normal-tensor`, lines 344--354. -/
-theorem IsMPU.isMPUCanonicalForm_blockTensor [NeZero d] [NeZero D]
-    {U : MPOTensor d D} (hU : IsMPU U)
+theorem IsMPU.isMPUCanonicalForm_blockOp [DecidableEq α] [Nonempty α] [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     (hcf : MPTensor.IsMPUCanonicalForm U) {k : ℕ} (hk : 0 < k) :
-    MPTensor.IsMPUCanonicalForm (MPOTensor.blockTensor U k) := by
-  have : NeZero (Kraus.blockPhysDim d k) := ⟨by
-    rw [Kraus.blockPhysDim_eq_pow]
-    exact pow_ne_zero k (NeZero.ne d)⟩
+    MPTensor.IsMPUCanonicalForm (U.blockOp k) := by
   apply isMPUCanonicalForm_of_isNormalTensor_normalizedFlattening
-  rw [normalizedFlattening_blockTensor, blockTensor_eq_reindexPhysical_block]
+  rw [normalizedFlattening_blockOp, MPTensor.blockOp_eq_reindexPhysical_block]
   exact ((hU.isNormalTensor_normalizedFlattening_of_mpuCanonicalForm hcf).block k
       hk).reindexPhysical _
 
@@ -167,14 +165,14 @@ MPU tensor \(\mathcal U\) is in canonical form, then so is
 Source: arXiv:1703.09188, Definitions `def:strictly-equivalent-tensors` and
 `def:equivalent-tensors`, lines 706--724, with Proposition
 `prop:normal-tensor`, lines 344--354. -/
-theorem IsMPU.isMPUCanonicalForm_blockTensor_tensorPhysicalId [NeZero d] [NeZero D]
+theorem IsMPU.isMPUCanonicalForm_blockOp_tensorPhysicalId [NeZero d] [NeZero D]
     {U : MPOTensor d D} (hU : IsMPU U)
     (hcf : MPTensor.IsMPUCanonicalForm U)
     {p k : ℕ} (hp : 0 < p) (hk : 0 < k) :
     MPTensor.IsMPUCanonicalForm
-      (MPOTensor.blockTensor (MPOTensor.tensorPhysicalId U p) k) := by
+      ((MPOTensor.tensorPhysicalId U p).blockOp k) := by
   have : NeZero p := ⟨hp.ne'⟩
-  exact (hU.tensorPhysicalId p hp).isMPUCanonicalForm_blockTensor
+  exact (hU.tensorPhysicalId p hp).isMPUCanonicalForm_blockOp
     (hU.isMPUCanonicalForm_tensorPhysicalId hcf hp) hk
 
 end MPOTensor

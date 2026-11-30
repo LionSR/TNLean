@@ -53,8 +53,8 @@ namespace MPOTensor
 
 namespace GroupFamily
 
-variable {d : ℕ} {G : Type u} [Group G] {F : GroupFamily G d}
-  {X : Type v} [MulAction G X] {D : X → ℕ} {A : (x : X) → MPSTensor d (D x)}
+variable {α : Type*} [Fintype α] {G : Type u} [Group G] {F : GroupFamily G α}
+  {X : Type v} [MulAction G X] {D : X → ℕ} {A : (x : X) → MPTensor α (Fin (D x))}
 
 /-! ### Carried vectors -/
 
@@ -62,27 +62,29 @@ variable {d : ℕ} {G : Type u} [Group G] {F : GroupFamily G d}
 positive length.
 
 Source: arXiv:2203.12563, `REsubmission.tex` line 1064: `U_g |ψ_{A_x}⟩ = |ψ_{A_y}⟩`. -/
-def CarriesMPV {D₁ D₂ D₃ : ℕ} (T : MPOTensor d D₁) (B : MPSTensor d D₂)
-    (B' : MPSTensor d D₃) : Prop :=
+def CarriesMPV {D₁ D₂ D₃ : ℕ} (T : MPTensor (α × α) (Fin D₁)) (B : MPTensor α (Fin D₂))
+    (B' : MPTensor α (Fin D₃)) : Prop :=
   ∀ N, 0 < N →
-    mpo T N *ᵥ (fun τ : Fin N → Fin d ↦ MPTensor.mpv B τ) = fun σ ↦ MPTensor.mpv B' σ
+    mpo T N *ᵥ (fun τ : Fin N → α ↦ MPTensor.mpv B τ) = fun σ ↦ MPTensor.mpv B' σ
 
 omit [Group G] [MulAction G X] in
 /-- An action tensor of an operator carrying `B` to `B'`, applied to a state with the
 positive-length vectors of `B`, has the positive-length vectors of `B'`. -/
-theorem CarriesMPV.sameMPV₂Pos_actTensor {D₁ D₂ D₃ D₄ : ℕ} {T : MPOTensor d D₁}
-    {B : MPSTensor d D₂} {B' : MPSTensor d D₃} {C : MPSTensor d D₄} (hT : CarriesMPV T B B')
+theorem CarriesMPV.sameMPV₂Pos_actTensor {D₁ D₂ D₃ D₄ : ℕ} {T : MPTensor (α × α) (Fin D₁)}
+    {B : MPTensor α (Fin D₂)} {B' : MPTensor α (Fin D₃)} {C : MPTensor α (Fin D₄)}
+    (hT : CarriesMPV T B B')
     (hC : MPTensor.SameMPV₂Pos C B) : MPTensor.SameMPV₂Pos (actTensor T C) B' := by
   intro N hN σ
-  have hC' : (fun τ : Fin N → Fin d ↦ MPTensor.mpv C τ) = fun τ ↦ MPTensor.mpv B τ :=
+  have hC' : (fun τ : Fin N → α ↦ MPTensor.mpv C τ) = fun τ ↦ MPTensor.mpv B τ :=
     funext (hC N hN)
   rw [← congrFun (mpo_mulVec_mpv T C N) σ, hC', hT N hN]
 
 omit [Group G] [MulAction G X] in
 /-- Operators carrying `B` to `B'` and `B'` to `B''` compose to an operator carrying `B` to
 `B''`. -/
-theorem CarriesMPV.mulTensor {D₁ D₂ D₃ D₄ D₅ : ℕ} {M : MPOTensor d D₁} {N : MPOTensor d D₂}
-    {B : MPSTensor d D₃} {B' : MPSTensor d D₄} {B'' : MPSTensor d D₅}
+theorem CarriesMPV.mulTensor {D₁ D₂ D₃ D₄ D₅ : ℕ} {M : MPTensor (α × α) (Fin D₁)}
+    {N : MPTensor (α × α) (Fin D₂)}
+    {B : MPTensor α (Fin D₃)} {B' : MPTensor α (Fin D₄)} {B'' : MPTensor α (Fin D₅)}
     (hM : CarriesMPV M B' B'') (hN : CarriesMPV N B B') : CarriesMPV (mulTensor M N) B B'' := by
   intro L hL
   rw [mpo_mulTensor, ← Matrix.mulVec_mulVec, hN L hL, hM L hL]
@@ -92,7 +94,7 @@ theorem CarriesMPV.mulTensor {D₁ D₂ D₃ D₄ D₅ : ℕ} {M : MPOTensor d D
 omit [Group G] [MulAction G X] in
 /-- The letters of the action tensor of the bond-one identity operator tensor are those of the
 state, after identifying `Fin (1 * D)` with `Fin D`. -/
-theorem actTensor_idTensor_apply {D₀ : ℕ} (B : MPSTensor d D₀) (i : Fin d)
+theorem actTensor_idTensor_apply {d D₀ : ℕ} (B : MPSTensor d D₀) (i : Fin d)
     (x y : Fin (1 * D₀)) :
     actTensor (MPOTensor.idTensor d) B i x y =
       B i (finCongr (one_mul D₀) x) (finCongr (one_mul D₀) y) := by
@@ -111,7 +113,7 @@ omit [Group G] [MulAction G X] in
 identity tensor reduces onto the state along the identification `Fin (1 * D) ≃ Fin D`.
 This is the trivial action tensor of the identity element in the convention of
 arXiv:2502.20257, lines 1936--1937. -/
-theorem isReduction_actTensor_idTensor {D₀ : ℕ} (B : MPSTensor d D₀) :
+theorem isReduction_actTensor_idTensor {d D₀ : ℕ} (B : MPSTensor d D₀) :
     MPTensor.IsReduction (actTensor (MPOTensor.idTensor d) B) B
       (finCongr (one_mul D₀)).symm.toPEquiv.toMatrix (finCongr (one_mul D₀)).toPEquiv.toMatrix := by
   have hB : ∀ i, actTensor (MPOTensor.idTensor d) B i =
@@ -138,7 +140,7 @@ theorem isReduction_actTensor_idTensor {D₀ : ℕ} (B : MPSTensor d D₀) :
 
 Source: arXiv:2203.12563, equation `mpoMPSsten`, lines 1066--1090; arXiv:2502.20257,
 `sec:MPUonMPS`, lines 1750--1800. -/
-structure BlockActionData (F : GroupFamily G d) (A : (x : X) → MPSTensor d (D x)) where
+structure BlockActionData (F : GroupFamily G α) (A : (x : X) → MPTensor α (Fin (D x))) where
   /-- The left action tensor of `g` on the block `x`. -/
   V : ∀ (g : G) (x : X), Matrix (Fin (D (g • x))) (Fin (F.bondDim g * D x)) ℂ
   /-- The right action tensor of `g` on the block `x`. -/
@@ -203,8 +205,8 @@ L-symbols are indexed by groups in `Type`, the universe of Mathlib's group cohom
 
 namespace GroupFamily
 
-variable {d : ℕ} {G : Type} [Group G] {F : GroupFamily G d}
-  {X : Type v} [MulAction G X] {D : X → ℕ} {A : (x : X) → MPSTensor d (D x)}
+variable {α : Type*} [Fintype α] {G : Type} [Group G] {F : GroupFamily G α}
+  {X : Type v} [MulAction G X] {D : X → ℕ} {A : (x : X) → MPTensor α (Fin (D x))}
 
 namespace BlockActionData
 
@@ -416,7 +418,7 @@ theorem isCompatible_lSymbol (hF : F.IsNormalRepresentation) (hA : ∀ x, Kraus.
   rw [fuseV_mul_left, castIndex_mul_castIndex_assoc] at H4
   have hleft := H1''.trans H2
   have hright := (H3.trans H4).trans H5
-  have hne : ∀ N : ℕ, ∃ w : List (Fin d), N ≤ w.length ∧
+  have hne : ∀ N : ℕ, ∃ w : List α, N ≤ w.length ∧
       ad.actV g h (k • x) * (idKron (F.bondDim g * F.bondDim h) (ad.V k x) *
         mulTensorAssocInvMatrix (F.bondDim g * F.bondDim h) (F.bondDim k) (D x)) *
           Kraus.evalWord B3 w ≠ 0 := by

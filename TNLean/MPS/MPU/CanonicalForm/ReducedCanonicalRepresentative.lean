@@ -51,7 +51,7 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 private theorem mpvOverlap_two_eq_zero_of_bondDim_eq_zero
     {e E : ℕ} (A : MPSTensor e E) (hE : E = 0) :
@@ -59,13 +59,14 @@ private theorem mpvOverlap_two_eq_zero_of_bondDim_eq_zero
   subst E
   simp [MPTensor.mpvOverlap, MPTensor.mpv, MPTensor.coeff, Matrix.trace]
 
-/-- The normalized tensor relabelled to the alphabet `Fin (d * d)`, on which the irreducible
-block decomposition used below is stated. -/
-private noncomputable abbrev flat (U : MPOTensor d D) : MPSTensor (d * d) D :=
-  Kraus.reindexPhysical finProdFinEquiv.symm (normalizedFlattening U)
+/-- The normalized tensor relabelled to the finite alphabet `Fin (card (α × α))`, on which the
+irreducible block decomposition used below is stated. -/
+private noncomputable abbrev flat (U : MPTensor (α × α) (Fin D)) :
+    MPSTensor (Fintype.card (α × α)) D :=
+  Kraus.reindexPhysical (Fintype.equivFin (α × α)).symm (normalizedFlattening U)
 
-private theorem trace_transferMatrix_flat_pow_eq_one [NeZero d] [NeZero D]
-    {U : MPOTensor d D} (hU : IsMPU U) {N : ℕ} (hN : 1 < N) :
+private theorem trace_transferMatrix_flat_pow_eq_one [Nonempty α] [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) {N : ℕ} (hN : 1 < N) :
     Matrix.trace (transferMatrix (Kraus.transferMap (flat U)) ^ N) = 1 := by
   rw [Kraus.transferMap_reindexPhysical_equiv]
   exact hU.trace_transferMatrix_normalizedFlattening_pow_eq_one hN
@@ -76,8 +77,8 @@ normalized flattening.
 
 Source: arXiv:1703.09188, lines 344--356. -/
 private theorem trace_transferMatrix_pow_eq_one_of_sameMPV₂Pos
-    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U)
-    {E : ℕ} [NeZero E] {A : MPSTensor (d * d) E}
+    [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
+    {E : ℕ} [NeZero E] {A : MPSTensor (Fintype.card (α × α)) E}
     (hSame : MPTensor.SameMPV₂Pos (flat U) A)
     (N : ℕ) (hN : 1 < N) :
     Matrix.trace (transferMatrix (Kraus.transferMap A) ^ N) = 1 := by
@@ -99,7 +100,7 @@ canonical data for a tensor equal to its normalized flattening.
 
 Source: arXiv:1703.09188, lines 269--281 and 344--356. -/
 private def mpuCanonicalFormIIOfNormalizedFlatteningEq
-    {E : ℕ} {V : MPOTensor d E} {A : MPOTensor d E}
+    {E : ℕ} {V : MPTensor (α × α) (Fin E)} {A : MPTensor (α × α) (Fin E)}
     (hA : (normalizedFlattening V) = A) (hV : IsMPU V)
     (cfii : MPSTensor.CanonicalFormIIData A)
     (hfull : cfii.toCanonicalFormData.HasFullSupport)
@@ -119,8 +120,8 @@ private def mpuCanonicalFormIIOfNormalizedFlatteningEq
 
 /-- The reduced canonical-form-II representative of the relabelled normalized tensor. -/
 private theorem IsMPU.exists_reduced_flat_cfii
-    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U) :
-    ∃ (Dred : ℕ) (_hDred : 0 < Dred) (Ared : MPSTensor (d * d) Dred)
+    [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) :
+    ∃ (Dred : ℕ) (_hDred : 0 < Dred) (Ared : MPSTensor (Fintype.card (α × α)) Dred)
       (cfii : MPSTensor.CanonicalFormIIData Ared)
       (ρ : Matrix (Fin Dred) (Fin Dred) ℂ),
       Dred ≤ D ∧
@@ -133,7 +134,7 @@ private theorem IsMPU.exists_reduced_flat_cfii
   obtain ⟨r, dim, blocks, hIrr, hNonzero, hDim, hSame, hDimLe⟩ :=
     MPSTensor.exists_irreducible_blockDecomp_nonzeroBlocks (flat U)
   let Dred : ℕ := ∑ k : Fin r, dim k
-  let Ared : MPSTensor (d * d) Dred :=
+  let Ared : MPSTensor (Fintype.card (α × α)) Dred :=
     MPTensor.toTensorFromBlocks (fun _ : Fin r => (1 : ℂ)) blocks
   have hOriginalOverlap :
       MPTensor.mpvOverlap (flat U) (flat U) 2 = 1 := by
@@ -264,7 +265,7 @@ private theorem IsMPU.exists_reduced_flat_cfii
     rw [hWconj, hWdef,
       Matrix.submatrix_mul_equiv Vᴴ V e (Equiv.refl (Fin Dred)) e,
       hVstarV, Matrix.submatrix_one_equiv]
-  let C : MPSTensor (d * d) Dred := fun i => Wᴴ * B i * W
+  let C : MPSTensor (Fintype.card (α × α)) Dred := fun i => Wᴴ * B i * W
   have hCdef : ∀ i, C i = Wᴴ * B i * W := fun _ => rfl
   let ρ : Matrix (Fin Dred) (Fin Dred) ℂ := Λ.submatrix e e
   have hρdef : ρ = Λ.submatrix e e := rfl
@@ -356,8 +357,8 @@ reduction and canonical-form-II gauge are those of arXiv:1606.00608, lines
 195--255 and 1058--1077. This theorem combines those steps; it is not a
 separately stated theorem of either paper. -/
 theorem IsMPU.exists_reduced_normalizedFlattening_cfii
-    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U) :
-    ∃ (Dred : ℕ) (_hDred : 0 < Dred) (Ared : MPOTensor d Dred)
+    [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) :
+    ∃ (Dred : ℕ) (_hDred : 0 < Dred) (Ared : MPTensor (α × α) (Fin Dred))
       (cfii : MPSTensor.CanonicalFormIIData Ared)
       (ρ : Matrix (Fin Dred) (Fin Dred) ℂ),
       Dred ≤ D ∧
@@ -368,8 +369,8 @@ theorem IsMPU.exists_reduced_normalizedFlattening_cfii
       Kraus.transferMap Ared ρ = ρ := by
   obtain ⟨Dred, hDred, A₀, cfii, ρ, hle, hSame, hNormal, hfull, hpd, hdiag, htr, hfix⟩ :=
     hU.exists_reduced_flat_cfii
-  refine ⟨Dred, hDred, Kraus.reindexPhysical finProdFinEquiv A₀,
-    cfii.reindexPhysical finProdFinEquiv, ρ, hle, ?_, hNormal.reindexPhysical _, hfull,
+  refine ⟨Dred, hDred, Kraus.reindexPhysical (Fintype.equivFin (α × α)) A₀,
+    cfii.reindexPhysical (Fintype.equivFin (α × α)), ρ, hle, ?_, hNormal.reindexPhysical _, hfull,
     hpd, hdiag, htr, ?_⟩
   · intro N hN σ
     rw [MPTensor.mpv_reindexPhysical, ← hSame N hN, MPTensor.mpv_reindexPhysical]
@@ -378,18 +379,19 @@ theorem IsMPU.exists_reduced_normalizedFlattening_cfii
     exact hfix
 
 private noncomputable def ofNormalizedFlattening
-    (A : MPOTensor d D) : MPOTensor d D :=
-  fun ij => (Real.sqrt d : ℂ) • A ij
+    (A : MPTensor (α × α) (Fin D)) : MPTensor (α × α) (Fin D) :=
+  fun ij => (Real.sqrt (Fintype.card α) : ℂ) • A ij
 
-private theorem normalizedFlattening_ofNormalizedFlattening [NeZero d]
-    (A : MPOTensor d D) :
+omit [DecidableEq α] in
+private theorem normalizedFlattening_ofNormalizedFlattening [Nonempty α]
+    (A : MPTensor (α × α) (Fin D)) :
     (normalizedFlattening (ofNormalizedFlattening A)) = A := by
-  have hd : (0 : ℝ) < d := by
-    exact_mod_cast NeZero.pos d
-  have hsqrt : (Real.sqrt d : ℂ) ≠ 0 :=
+  have hd : (0 : ℝ) < Fintype.card α := by
+    exact_mod_cast Fintype.card_pos (α := α)
+  have hsqrt : (Real.sqrt (Fintype.card α) : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hd).ne'
   funext ij
-  simp only [normalizedFlattening, ofNormalizedFlattening, Fintype.card_fin]
+  simp only [normalizedFlattening, ofNormalizedFlattening]
   rw [smul_smul, inv_mul_cancel₀ hsqrt, one_smul]
 
 /-- Every matrix product unitary has a positive-dimensional
@@ -406,26 +408,26 @@ arXiv:1606.00608, lines 195--255 and 1058--1077. This theorem does not identify
 a virtual gauge between the original and reduced bond spaces, whose dimensions
 may differ. -/
 theorem IsMPU.exists_reduced_cfii_representative
-    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U) :
-    ∃ (Dred : ℕ) (_hDred : 0 < Dred) (Ured : MPOTensor d Dred)
+    [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) :
+    ∃ (Dred : ℕ) (_hDred : 0 < Dred) (Ured : MPTensor (α × α) (Fin Dred))
       (_hcfii : IsMPUCanonicalFormII Ured),
       Dred ≤ D ∧
       (∀ N : ℕ, 0 < N → mpo Ured N = mpo U N) := by
   obtain ⟨Dred, hDred, Ared, cfii, ρ, hDimLe, hSame, _hNormal, hFull,
     hρpd, hρdiag, hρtrace, hρfix⟩ :=
     hU.exists_reduced_normalizedFlattening_cfii
-  let Ured : MPOTensor d Dred := ofNormalizedFlattening Ared
+  let Ured : MPTensor (α × α) (Fin Dred) := ofNormalizedFlattening Ared
   have hFlat : (normalizedFlattening Ured) = Ared :=
     normalizedFlattening_ofNormalizedFlattening Ared
   have hRaw : MPTensor.SameMPV₂Pos U Ured := by
     intro N hN σ
     have hU' : MPTensor.mpv U σ =
-        MPTensor.mpv (fun ij ↦ (Real.sqrt d : ℂ) • normalizedFlattening U ij) σ := by
-      have hsqrt : (fun ij ↦ (Real.sqrt d : ℂ) • normalizedFlattening U ij) = U := by
-        simpa [Fintype.card_fin] using sqrt_smul_normalizedFlattening U
+        MPTensor.mpv (fun ij ↦ (Real.sqrt (Fintype.card α) : ℂ) • normalizedFlattening U ij) σ := by
+      have hsqrt : (fun ij ↦ (Real.sqrt (Fintype.card α) : ℂ) • normalizedFlattening U ij) = U :=
+        sqrt_smul_normalizedFlattening U
       rw [hsqrt]
     rw [hU']
-    change _ = MPTensor.mpv (fun ij ↦ (Real.sqrt d : ℂ) • Ared ij) σ
+    change _ = MPTensor.mpv (fun ij ↦ (Real.sqrt (Fintype.card α) : ℂ) • Ared ij) σ
     simp only [MPTensor.mpv, MPTensor.coeff, Kraus.evalWord_smul, List.length_ofFn,
       Matrix.trace_smul, smul_eq_mul]
     congr 1
@@ -449,7 +451,7 @@ section
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- A one-site injective MPU admits a canonical-form-II representative at its original
 bond dimension, related by a pure invertible bond similarity and preserving every
@@ -458,9 +460,9 @@ original tensor.
 
 Sources: CPSV17, arXiv:1703.09188, lines 319–356; MGSC18, arXiv:1706.07329v2,
 Proposition 20, lines 3815–3938 of `cornerproblem.tex`. -/
-theorem IsMPU.exists_cfii_representative_of_isInjective [NeZero d]
-    {U : MPOTensor d D} (hU : IsMPU U) (hInj : Kraus.IsInjective U) :
-    ∃ (V : MPOTensor d D) (_hV : IsMPUCanonicalFormII V)
+theorem IsMPU.exists_cfii_representative_of_isInjective [Nonempty α]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (hInj : Kraus.IsInjective U) :
+    ∃ (V : MPTensor (α × α) (Fin D)) (_hV : IsMPUCanonicalFormII V)
       (X : GL (Fin D) ℂ),
       (∀ i j, V (i, j) = (X : Matrix (Fin D) (Fin D) ℂ) * U (i, j) *
         (↑X⁻¹ : Matrix (Fin D) (Fin D) ℂ)) ∧

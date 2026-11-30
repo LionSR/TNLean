@@ -7,6 +7,7 @@ import Mathlib.Topology.Connected.PathConnected
 import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
 import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
 import TNLean.MPS.MPU.Index.BondPadding
+import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # Equivalence of matrix product unitary tensors
@@ -50,9 +51,9 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor
 
-variable {d da db D Da Db : ℕ}
+variable {α β : Type*} {d da db D Da Db : ℕ}
 
-/-- A finite-chain operator symmetry at physical dimension \(d\) consists of an
+/-- A finite-chain operator symmetry on local physical alphabet \(\alpha\) consists of an
 action on every length-\(N\) operator space and a set of chain lengths on which
 that action is imposed.
 
@@ -61,11 +62,11 @@ assumed at this abstract level.
 
 Source: arXiv:1703.09188, Definition `def:strictly-equivalent-symmetry`,
 lines 1345--1354. -/
-structure FiniteChainOperatorSymmetry (d : ℕ) where
+structure FiniteChainOperatorSymmetry (α : Type*) where
   applicable : Set ℕ
   action : {N : ℕ} →
-    Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ →
-      Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ
+    Matrix (Fin N → α) (Fin N → α) ℂ →
+      Matrix (Fin N → α) (Fin N → α) ℂ
 
 /-- A matrix product operator tensor is invariant under a finite-chain symmetry
 when every applicable periodic operator satisfies
@@ -77,15 +78,15 @@ the original operator. See `docs/paper-gaps/mpu_canonical_form_full_support.tex`
 
 Source: arXiv:1703.09188, Definition `def:strictly-equivalent-symmetry`,
 lines 1345--1354. -/
-def IsInvariantUnderSymmetry (S : FiniteChainOperatorSymmetry d)
-    (W : MPOTensor d D) : Prop :=
+def IsInvariantUnderSymmetry (S : FiniteChainOperatorSymmetry α)
+    (W : MPTensor (α × α) (Fin D)) : Prop :=
   ∀ ⦃N : ℕ⦄, N ∈ S.applicable → S.action (mpo W N) = mpo W N
 
 /-- Pointwise equivalent invariance equations at the same applicable chain
 lengths give equivalent symmetry-invariance predicates.
 This is the pointwise step in arXiv:1703.09188, Lemma `lemma:sym-trafo-swap`. -/
 theorem isInvariantUnderSymmetry_iff_of_pointwise
-    (S T : FiniteChainOperatorSymmetry d) (U V : MPOTensor d D)
+    (S T : FiniteChainOperatorSymmetry α) (U V : MPTensor (α × α) (Fin D))
     (happlicable : S.applicable = T.applicable)
     (hST : ∀ N : ℕ, S.action (mpo U N) = mpo U N ↔ T.action (mpo V N) = mpo V N) :
     IsInvariantUnderSymmetry S U ↔ IsInvariantUnderSymmetry T V := by
@@ -94,19 +95,19 @@ theorem isInvariantUnderSymmetry_iff_of_pointwise
 
 /-- Adjunction on every positive-length periodic operator.
 Source: arXiv:1703.09188, time reversal, lines 965--973. -/
-def daggerSymmetry (d : ℕ) : FiniteChainOperatorSymmetry d where
+def daggerSymmetry (α : Type*) : FiniteChainOperatorSymmetry α where
   applicable := {N | 0 < N}
   action := fun X ↦ Xᴴ
 
 /-- Transposition on every positive-length periodic operator.
 Source: arXiv:1703.09188, transposition, lines 1258--1264. -/
-def transposeSymmetry (d : ℕ) : FiniteChainOperatorSymmetry d where
+def transposeSymmetry (α : Type*) : FiniteChainOperatorSymmetry α where
   applicable := {N | 0 < N}
   action := fun X ↦ Xᵀ
 
 /-- Entrywise conjugation on every positive-length periodic operator.
 Source: arXiv:1703.09188, conjugation, lines 1005--1010. -/
-def conjugationSymmetry (d : ℕ) : FiniteChainOperatorSymmetry d where
+def conjugationSymmetry (α : Type*) : FiniteChainOperatorSymmetry α where
   applicable := {N | 0 < N}
   action := fun X ↦ X.map (starRingEnd ℂ)
 
@@ -144,7 +145,7 @@ structure FiniteChainOperatorSymmetryFamily where
 /-- The component of a coherent symmetry family at physical dimension \(d\). -/
 def FiniteChainOperatorSymmetryFamily.at
     (S : FiniteChainOperatorSymmetryFamily) (d : ℕ) :
-    FiniteChainOperatorSymmetry d where
+    FiniteChainOperatorSymmetry (Fin d) where
   applicable := S.applicable
   action := S.action
 
@@ -154,11 +155,11 @@ length \(Nk\) is applicable.
 
 Source: arXiv:1703.09188, line 1366. -/
 noncomputable def FiniteChainOperatorSymmetry.block
-    (S : FiniteChainOperatorSymmetry d) (k : ℕ) :
-    FiniteChainOperatorSymmetry (Kraus.blockPhysDim d k) where
+    (S : FiniteChainOperatorSymmetry α) (k : ℕ) :
+    FiniteChainOperatorSymmetry (Fin k → α) where
   applicable := {N | N * k ∈ S.applicable}
   action := fun {N} X ↦
-    let e := Kraus.blockedConfigEquiv d N k
+    let e := Kraus.blockConfigEquiv α N k
     Matrix.reindex e.symm e.symm (S.action (Matrix.reindex e e X))
 
 /-- The blocked action is conjugation along the canonical blocked-configuration
@@ -166,14 +167,37 @@ equivalence.
 
 Source: arXiv:1703.09188, line 1366. -/
 theorem FiniteChainOperatorSymmetry.block_action
-    (S : FiniteChainOperatorSymmetry d) (k N : ℕ)
-    (X : Matrix (Fin N → Fin (Kraus.blockPhysDim d k))
-      (Fin N → Fin (Kraus.blockPhysDim d k)) ℂ) :
+    (S : FiniteChainOperatorSymmetry α) (k N : ℕ)
+    (X : Matrix (Fin N → Fin k → α) (Fin N → Fin k → α) ℂ) :
     (S.block k).action X =
-      Matrix.reindex (Kraus.blockedConfigEquiv d N k).symm
-        (Kraus.blockedConfigEquiv d N k).symm
-        (S.action (Matrix.reindex (Kraus.blockedConfigEquiv d N k)
-          (Kraus.blockedConfigEquiv d N k) X)) := rfl
+      Matrix.reindex (Kraus.blockConfigEquiv α N k).symm
+        (Kraus.blockConfigEquiv α N k).symm
+        (S.action (Matrix.reindex (Kraus.blockConfigEquiv α N k)
+          (Kraus.blockConfigEquiv α N k) X)) := rfl
+
+/-- Transport a finite-chain operator symmetry along a physical alphabet relabelling. -/
+def FiniteChainOperatorSymmetry.reindex
+    (S : FiniteChainOperatorSymmetry β) (e : α ≃ β) :
+    FiniteChainOperatorSymmetry α where
+  applicable := S.applicable
+  action := fun {N} X ↦
+    let eN := reindexPhysicalConfigEquiv N e
+    Matrix.reindex eN.symm eN.symm (S.action (Matrix.reindex eN eN X))
+
+/-- Invariance transports along a physical alphabet relabelling. -/
+theorem IsInvariantUnderSymmetry.reindex
+    {S : FiniteChainOperatorSymmetry β} {U : MPTensor (β × β) (Fin D)}
+    (hU : IsInvariantUnderSymmetry S U) (e : α ≃ β) :
+    IsInvariantUnderSymmetry (S.reindex e) (reindexPhysical e U) := by
+  intro N hN
+  rw [mpo_reindexPhysical]
+  simp only [FiniteChainOperatorSymmetry.reindex]
+  let eN := reindexPhysicalConfigEquiv N e
+  have hreindex : Matrix.reindex eN eN
+      (Matrix.reindex eN.symm eN.symm (mpo U N)) = mpo U N := by
+    ext σ τ
+    simp [Matrix.reindex_apply]
+  rw [hreindex, hU hN]
 
 /-- Invariance transports through the canonical identity-ancilla embedding for
 a coherent family of symmetries.
@@ -198,14 +222,14 @@ theorem IsInvariantUnderSymmetry.tensorPhysicalId
 applicable lengths pulled back along \(N\mapsto Nk\).
 
 Source: arXiv:1703.09188, line 1366. -/
-theorem IsInvariantUnderSymmetry.blockTensor
-    {S : FiniteChainOperatorSymmetry d} {U : MPOTensor d D}
+theorem IsInvariantUnderSymmetry.blockOp
+    {S : FiniteChainOperatorSymmetry α} {U : MPTensor (α × α) (Fin D)}
     (hU : IsInvariantUnderSymmetry S U) (k : ℕ) :
-    IsInvariantUnderSymmetry (S.block k) (blockTensor U k) := by
+    IsInvariantUnderSymmetry (S.block k) (U.blockOp k) := by
   intro N hN
-  rw [mpo_blockTensor_eq_reindex]
+  rw [mpo_blockOp]
   simp only [FiniteChainOperatorSymmetry.block_action]
-  let e := Kraus.blockedConfigEquiv d N k
+  let e := Kraus.blockConfigEquiv α N k
   have hreindex : Matrix.reindex e e
       (Matrix.reindex e.symm e.symm (mpo U (N * k))) = mpo U (N * k) := by
     ext σ τ
@@ -213,7 +237,7 @@ theorem IsInvariantUnderSymmetry.blockTensor
   rw [hreindex, hU hN]
 
 /-- Two MPU tensors in canonical form are strictly equivalent when, after
-explicitly identifying their physical dimensions and adjoining unused bond
+explicitly identifying their physical alphabets and adjoining unused bond
 directions to each up to a common bond dimension `D'`, they are joined by a
 continuous path of tensors of bond dimension `D'` all of whose points generate
 MPUs.
@@ -224,24 +248,26 @@ on bond dimensions.
 
 Source: arXiv:1703.09188, Definition `def:strictly-equivalent-tensors`,
 lines 708--714. -/
-def StrictlyEquivalent (U : MPOTensor da Da) (V : MPOTensor db Db)
-    (hphys : da = db) : Prop :=
+def StrictlyEquivalent [Fintype α] [Fintype β] [DecidableEq β]
+    (U : MPTensor (α × α) (Fin Da)) (V : MPTensor (β × β) (Fin Db))
+    (e : α ≃ β) : Prop :=
   MPTensor.IsMPUCanonicalForm U ∧
     MPTensor.IsMPUCanonicalForm V ∧
       ∃ (D' : ℕ) (ha : Da ≤ D') (hb : Db ≤ D'),
-        JoinedIn {W : MPOTensor db D' | IsMPU W}
-          (reindexPhysical (finCongr hphys).symm (padBond U D' ha)) (padBond V D' hb)
+        JoinedIn {W : MPTensor (β × β) (Fin D') | IsMPU W}
+          (reindexPhysical e.symm (padBond U D' ha)) (padBond V D' hb)
 
 /-- Two tensors of one bond dimension `D` in canonical form, joined by a path of
 MPU tensors of bond dimension `D`, are strictly equivalent: the case `D' = D` of
 the definition, which was the former fixed-bond definition. -/
-theorem StrictlyEquivalent.of_fixedBond {U : MPOTensor da D} {V : MPOTensor db D}
-    (hphys : da = db)
+theorem StrictlyEquivalent.of_fixedBond [Fintype α] [Fintype β] [DecidableEq β]
+    {U : MPTensor (α × α) (Fin D)} {V : MPTensor (β × β) (Fin D)}
+    (e : α ≃ β)
     (hU : MPTensor.IsMPUCanonicalForm U)
     (hV : MPTensor.IsMPUCanonicalForm V)
-    (hpath : JoinedIn {W : MPOTensor db D | IsMPU W}
-      (reindexPhysical (finCongr hphys).symm U) V) :
-    StrictlyEquivalent U V hphys :=
+    (hpath : JoinedIn {W : MPTensor (β × β) (Fin D) | IsMPU W}
+      (reindexPhysical e.symm U) V) :
+    StrictlyEquivalent U V e :=
   ⟨hU, hV, D, le_rfl, le_rfl, by simpa only [padBond_self] using hpath⟩
 
 /-- Two canonical-form MPU tensors are strictly equivalent under `S` when, after
@@ -251,7 +277,7 @@ length.
 
 Lines 1340--1343 introduce this definition in full analogy with
 `def:strictly-equivalent-tensors`, whose endpoints are in canonical form.
-Canonical form is required of the two tensors; the physical dimension is
+Canonical form is required of the two tensors; the physical alphabet is
 identified explicitly, and bond dimensions are compared as in
 `StrictlyEquivalent`. The invariance condition constrains the ring operators,
 which the adjoined directions do not change at positive lengths (`mpo_padBond`);
@@ -259,13 +285,15 @@ at length zero the ring operator is the bond dimension itself.
 
 Source: arXiv:1703.09188, Definition `def:strictly-equivalent-symmetry`,
 lines 1345--1354. -/
-def StrictlyEquivalentUnderSymmetry (S : FiniteChainOperatorSymmetry db)
-    (U : MPOTensor da Da) (V : MPOTensor db Db) (hphys : da = db) : Prop :=
+def StrictlyEquivalentUnderSymmetry [Fintype α] [Fintype β] [DecidableEq β]
+    (S : FiniteChainOperatorSymmetry β)
+    (U : MPTensor (α × α) (Fin Da)) (V : MPTensor (β × β) (Fin Db))
+    (e : α ≃ β) : Prop :=
   MPTensor.IsMPUCanonicalForm U ∧
     MPTensor.IsMPUCanonicalForm V ∧
       ∃ (D' : ℕ) (ha : Da ≤ D') (hb : Db ≤ D'),
-        JoinedIn {W : MPOTensor db D' | IsMPU W ∧ IsInvariantUnderSymmetry S W}
-          (reindexPhysical (finCongr hphys).symm (padBond U D' ha)) (padBond V D' hb)
+        JoinedIn {W : MPTensor (β × β) (Fin D') | IsMPU W ∧ IsInvariantUnderSymmetry S W}
+          (reindexPhysical e.symm (padBond U D' ha)) (padBond V D' hb)
 
 /-- Forgetting symmetry invariance from a strict symmetry-preserving path gives
 ordinary strict equivalence.
@@ -273,28 +301,58 @@ ordinary strict equivalence.
 Source: arXiv:1703.09188, Definitions `def:strictly-equivalent-tensors` and
 `def:strictly-equivalent-symmetry`, lines 708--714 and 1345--1354. -/
 theorem StrictlyEquivalentUnderSymmetry.toStrictlyEquivalent
-    {S : FiniteChainOperatorSymmetry db} {U : MPOTensor da Da} {V : MPOTensor db Db}
-    {hphys : da = db} (h : StrictlyEquivalentUnderSymmetry S U V hphys) :
-    StrictlyEquivalent U V hphys := by
+    [Fintype α] [Fintype β] [DecidableEq β]
+    {S : FiniteChainOperatorSymmetry β}
+    {U : MPTensor (α × α) (Fin Da)} {V : MPTensor (β × β) (Fin Db)}
+    {e : α ≃ β} (h : StrictlyEquivalentUnderSymmetry S U V e) :
+    StrictlyEquivalent U V e := by
   obtain ⟨hU, hV, D', ha, hb, hpath⟩ := h
   exact ⟨hU, hV, D', ha, hb, hpath.mono fun _ hW ↦ hW.1⟩
 
 /-- The case `D' = D` of strict equivalence under symmetry, the former
 fixed-bond definition. -/
-theorem StrictlyEquivalentUnderSymmetry.of_fixedBond {S : FiniteChainOperatorSymmetry db}
-    {U : MPOTensor da D} {V : MPOTensor db D} (hphys : da = db)
+theorem StrictlyEquivalentUnderSymmetry.of_fixedBond
+    [Fintype α] [Fintype β] [DecidableEq β]
+    {S : FiniteChainOperatorSymmetry β}
+    {U : MPTensor (α × α) (Fin D)} {V : MPTensor (β × β) (Fin D)} (e : α ≃ β)
     (hU : MPTensor.IsMPUCanonicalForm U)
     (hV : MPTensor.IsMPUCanonicalForm V)
-    (hpath : JoinedIn {W : MPOTensor db D | IsMPU W ∧ IsInvariantUnderSymmetry S W}
-      (reindexPhysical (finCongr hphys).symm U) V) :
-    StrictlyEquivalentUnderSymmetry S U V hphys :=
+    (hpath : JoinedIn {W : MPTensor (β × β) (Fin D) | IsMPU W ∧ IsInvariantUnderSymmetry S W}
+      (reindexPhysical e.symm U) V) :
+    StrictlyEquivalentUnderSymmetry S U V e :=
   ⟨hU, hV, D, le_rfl, le_rfl, by simpa only [padBond_self] using hpath⟩
 
-private theorem blockedAncillaPhysicalDim_eq (k : ℕ) {pa pb : ℕ}
+/-- Relabelling both physical alphabets transports strict equivalence under symmetry. -/
+theorem StrictlyEquivalentUnderSymmetry.reindexPhysical
+    {α' β' : Type*} [Fintype α] [Fintype β] [DecidableEq β]
+    [Fintype α'] [Fintype β'] [DecidableEq β']
+    {S : FiniteChainOperatorSymmetry β}
+    {U : MPTensor (α × α) (Fin Da)} {V : MPTensor (β × β) (Fin Db)}
+    {e : α ≃ β} (σ : α' ≃ α) (τ : β' ≃ β)
+    (h : StrictlyEquivalentUnderSymmetry S U V e) :
+    StrictlyEquivalentUnderSymmetry (S.reindex τ)
+      (MPOTensor.reindexPhysical σ U) (MPOTensor.reindexPhysical τ V)
+      ((σ.trans e).trans τ.symm) := by
+  obtain ⟨hU, hV, D', ha, hb, ⟨γ, hγ⟩⟩ := h
+  refine ⟨(MPTensor.isMPUCanonicalForm_reindexPhysical_iff (Equiv.prodCongr σ σ)).2 hU,
+    (MPTensor.isMPUCanonicalForm_reindexPhysical_iff (Equiv.prodCongr τ τ)).2 hV,
+    D', ha, hb, ?_⟩
+  have hc : Continuous fun W : MPTensor (β × β) (Fin D') ↦ MPOTensor.reindexPhysical τ W :=
+    continuous_pi fun ij ↦ continuous_apply (τ ij.1, τ ij.2)
+  have hstart : MPOTensor.reindexPhysical ((σ.trans e).trans τ.symm).symm
+        (padBond (MPOTensor.reindexPhysical σ U) D' ha) =
+      MPOTensor.reindexPhysical τ (MPOTensor.reindexPhysical e.symm (padBond U D' ha)) := by
+    funext ⟨i, j⟩
+    simp [MPOTensor.reindexPhysical, padBond]
+  exact ⟨(γ.map hc).cast hstart rfl, fun t ↦ ⟨(hγ t).1.reindexPhysical τ, (hγ t).2.reindex τ⟩⟩
+
+/-- Physical-alphabet equivalence between `k`-site blocks after adjoining identity ancillas
+satisfying `pa * da = pb * db`. -/
+def blockedAncillaEquiv (k : ℕ) {da db pa pb : ℕ}
     (hphys : pa * da = pb * db) :
-    Kraus.blockPhysDim (da * pa) k = Kraus.blockPhysDim (db * pb) k := by
-  simp only [Kraus.blockPhysDim_eq_pow]
-  rw [Nat.mul_comm da pa, Nat.mul_comm db pb, hphys]
+    (Fin k → Fin (da * pa)) ≃ (Fin k → Fin (db * pb)) :=
+  Equiv.arrowCongr (Equiv.refl (Fin k))
+    (finCongr (by rw [Nat.mul_comm da pa, Nat.mul_comm db pb, hphys]))
 
 /-- Two MPU tensors are equivalent when positive coprime ancilla sizes \(p_a\)
 and \(p_b\) make their enlarged physical dimensions equal and, after attaching
@@ -315,9 +373,9 @@ def Equivalent (U : MPOTensor da Da) (V : MPOTensor db Db) : Prop :=
       0 < k ∧ 0 < pa ∧ 0 < pb ∧ Nat.Coprime pa pb ∧
         ∃ hphys : pa * da = pb * db,
           StrictlyEquivalent
-            (blockTensor (tensorPhysicalId U pa) k)
-            (blockTensor (tensorPhysicalId V pb) k)
-            (blockedAncillaPhysicalDim_eq k hphys)
+            ((tensorPhysicalId U pa).blockOp k)
+            ((tensorPhysicalId V pb).blockOp k)
+            (blockedAncillaEquiv k hphys)
 
 /-- The case `D' = D` of equivalence: blocked tensors with ancilla of one bond
 dimension `D` in canonical form, joined by a path of MPU tensors of bond
@@ -326,12 +384,13 @@ theorem Equivalent.of_fixedBond {U : MPOTensor da D} {V : MPOTensor db D}
     (hU : IsMPU U) (hV : IsMPU V) {k pa pb : ℕ}
     (hk : 0 < k) (hpa : 0 < pa) (hpb : 0 < pb) (hcoprime : Nat.Coprime pa pb)
     (hphys : pa * da = pb * db)
-    (hUcf : MPTensor.IsMPUCanonicalForm (blockTensor (tensorPhysicalId U pa) k))
-    (hVcf : MPTensor.IsMPUCanonicalForm (blockTensor (tensorPhysicalId V pb) k))
-    (hpath : JoinedIn {W : MPOTensor (Kraus.blockPhysDim (db * pb) k) D | IsMPU W}
-      (reindexPhysical (finCongr (blockedAncillaPhysicalDim_eq k hphys)).symm
-        (blockTensor (tensorPhysicalId U pa) k))
-      (blockTensor (tensorPhysicalId V pb) k)) :
+    (hUcf : MPTensor.IsMPUCanonicalForm ((tensorPhysicalId U pa).blockOp k))
+    (hVcf : MPTensor.IsMPUCanonicalForm ((tensorPhysicalId V pb).blockOp k))
+    (hpath : JoinedIn {W : MPTensor ((Fin k → Fin (db * pb)) × (Fin k → Fin (db * pb))) (Fin D) |
+        IsMPU W}
+      (reindexPhysical (blockedAncillaEquiv k hphys).symm
+        ((tensorPhysicalId U pa).blockOp k))
+      ((tensorPhysicalId V pb).blockOp k)) :
     Equivalent U V :=
   ⟨hU, hV, k, pa, pb, hk, hpa, hpb, hcoprime, hphys,
     StrictlyEquivalent.of_fixedBond _ hUcf hVcf hpath⟩
@@ -361,9 +420,9 @@ def EquivalentUnderSymmetry (S : FiniteChainOperatorSymmetryFamily)
         ∃ hphys : pa * da = pb * db,
           StrictlyEquivalentUnderSymmetry
             ((S.at (db * pb)).block k)
-            (blockTensor (tensorPhysicalId U pa) k)
-            (blockTensor (tensorPhysicalId V pb) k)
-            (blockedAncillaPhysicalDim_eq k hphys)
+            ((tensorPhysicalId U pa).blockOp k)
+            ((tensorPhysicalId V pb).blockOp k)
+            (blockedAncillaEquiv k hphys)
 
 /-- The case `D' = D` of equivalence under a coherent symmetry family. -/
 theorem EquivalentUnderSymmetry.of_fixedBond {S : FiniteChainOperatorSymmetryFamily}
@@ -371,13 +430,13 @@ theorem EquivalentUnderSymmetry.of_fixedBond {S : FiniteChainOperatorSymmetryFam
     (hU : IsMPU U) (hV : IsMPU V) {k pa pb : ℕ}
     (hk : 0 < k) (hpa : 0 < pa) (hpb : 0 < pb) (hcoprime : Nat.Coprime pa pb)
     (hphys : pa * da = pb * db)
-    (hUcf : MPTensor.IsMPUCanonicalForm (blockTensor (tensorPhysicalId U pa) k))
-    (hVcf : MPTensor.IsMPUCanonicalForm (blockTensor (tensorPhysicalId V pb) k))
-    (hpath : JoinedIn {W : MPOTensor (Kraus.blockPhysDim (db * pb) k) D |
+    (hUcf : MPTensor.IsMPUCanonicalForm ((tensorPhysicalId U pa).blockOp k))
+    (hVcf : MPTensor.IsMPUCanonicalForm ((tensorPhysicalId V pb).blockOp k))
+    (hpath : JoinedIn {W : MPTensor ((Fin k → Fin (db * pb)) × (Fin k → Fin (db * pb))) (Fin D) |
         IsMPU W ∧ IsInvariantUnderSymmetry ((S.at (db * pb)).block k) W}
-      (reindexPhysical (finCongr (blockedAncillaPhysicalDim_eq k hphys)).symm
-        (blockTensor (tensorPhysicalId U pa) k))
-      (blockTensor (tensorPhysicalId V pb) k)) :
+      (reindexPhysical (blockedAncillaEquiv k hphys).symm
+        ((tensorPhysicalId U pa).blockOp k))
+      ((tensorPhysicalId V pb).blockOp k)) :
     EquivalentUnderSymmetry S U V :=
   ⟨hU, hV, k, pa, pb, hk, hpa, hpb, hcoprime, hphys,
     StrictlyEquivalentUnderSymmetry.of_fixedBond _ hUcf hVcf hpath⟩

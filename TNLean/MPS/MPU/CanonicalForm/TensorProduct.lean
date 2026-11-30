@@ -24,21 +24,22 @@ Theorem in arXiv:1703.09188, lines 824--847.
 
 * `MPOTensor.tensorProduct`: the local Kronecker product with standard finite-product
   coordinates.
-* `MPOTensor.tensorProductBlockEquiv`: the splitting of blocked product letters into
-  the two component blocked letters.
+* `MPOTensor.tensorProductProd`: the local Kronecker product on arbitrary product
+  physical alphabets.
 * `MPOTensor.tensorProductCutShuffle`: the shuffle relating a Kronecker product of
   source cuts to the source cut of a tensor product.
 
 ## Main results
 
-* `MPOTensor.blockTensor_tensorProduct`: blocking commutes with independent tensor
+* `MPOTensor.blockOp_tensorProduct`: blocking commutes with independent tensor
   products after the canonical physical reindexing.
 * `MPOTensor.mpo_tensorProduct`: the exact finite-size reindexed-Kronecker formula.
 * `MPOTensor.IsMPU.tensorProduct`: independent tensor products preserve the MPU property.
 * `MPOTensor.sourceCutM₁_tensorProduct`, `MPOTensor.sourceCutM₂_tensorProduct`: the two
   source-cut identities, with the right and left orientations unchanged.
-* `MPOTensor.rightRank_tensorProduct`, `MPOTensor.leftRank_tensorProduct`: multiplicativity
-  of the two source ranks.
+* `MPOTensor.rightRank_tensorProduct`, `MPOTensor.leftRank_tensorProduct`,
+  `MPOTensor.rightRank_blockOp_tensorProduct`, `MPOTensor.leftRank_blockOp_tensorProduct`:
+  multiplicativity of the two source ranks.
 -/
 
 open scoped Matrix Kronecker
@@ -46,6 +47,15 @@ open scoped Matrix Kronecker
 namespace MPOTensor
 
 variable {d D e E : ℕ}
+
+/-- The independent tensor product of two MPO tensors on arbitrary physical alphabets,
+using `finProdFinEquiv` on the virtual bond spaces.
+
+Source: arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--847. -/
+def tensorProductProd {α β : Type*} {D E : ℕ}
+    (U : MPTensor (α × α) (Fin D)) (V : MPTensor (β × β) (Fin E)) :
+    MPTensor ((α × β) × (α × β)) (Fin (D * E)) :=
+  fun ((i, k), (j, l)) ↦ Matrix.reindex finProdFinEquiv finProdFinEquiv (U (i, j) ⊗ₖ V (k, l))
 
 /-- The independent tensor product of two MPO tensors, using `finProdFinEquiv` on
 both physical and virtual indices.
@@ -63,35 +73,6 @@ def tensorProduct (U : MPOTensor d D) (V : MPOTensor e E) :
         (finProdFinEquiv (α, γ)) (finProdFinEquiv (β, δ)) =
       U (i, j) α β * V (k, l) γ δ := by
   simp [tensorProduct, Matrix.reindex_apply]
-
-/-- Split every letter of a blocked product alphabet and re-encode the two
-component words as a pair of blocked letters.
-
-Source: arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--847. -/
-noncomputable def tensorProductBlockEquiv (d e L : ℕ) :
-    Fin (Kraus.blockPhysDim (d * e) L) ≃
-      Fin (Kraus.blockPhysDim d L * Kraus.blockPhysDim e L) :=
-  (Kraus.decodeBlockEquiv (d * e) L).trans
-    (finTupleProdEquiv L d e) |>.trans
-    (Equiv.prodCongr (Kraus.decodeBlockEquiv d L).symm
-      (Kraus.decodeBlockEquiv e L).symm) |>.trans
-    finProdFinEquiv
-
-/-- Decoding the first blocked component gives the pointwise quotient of the
-blocked product letters. -/
-@[simp] theorem decodeBlock_tensorProductBlockEquiv_divNat (d e L : ℕ)
-    (I : Fin (Kraus.blockPhysDim (d * e) L)) (k : Fin L) :
-    Kraus.decodeBlock d L ((tensorProductBlockEquiv d e L I).divNat) k =
-      (Kraus.decodeBlock (d * e) L I k).divNat := by
-  simp [tensorProductBlockEquiv]
-
-/-- Decoding the second blocked component gives the pointwise remainder of the
-blocked product letters. -/
-@[simp] theorem decodeBlock_tensorProductBlockEquiv_modNat (d e L : ℕ)
-    (I : Fin (Kraus.blockPhysDim (d * e) L)) (k : Fin L) :
-    Kraus.decodeBlock e L ((tensorProductBlockEquiv d e L I).modNat) k =
-      (Kraus.decodeBlock (d * e) L I k).modNat := by
-  simp [tensorProductBlockEquiv]
 
 private theorem evalWord_tensorProduct (U : MPOTensor d D) (V : MPOTensor e E)
     (is js : List (Fin (d * e))) :
@@ -112,32 +93,19 @@ private theorem evalWord_tensorProduct (U : MPOTensor d D) (V : MPOTensor e E)
           rw [← map_mul, Matrix.mul_kronecker_mul]
 
 /-- Blocking commutes with independent tensor products after splitting each
-blocked product letter into its two component blocked letters.
+blocked product word into its two component blocked words.
 
 Source: arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--847. -/
-theorem blockTensor_tensorProduct (U : MPOTensor d D) (V : MPOTensor e E) (L : ℕ) :
-    blockTensor (tensorProduct U V) L =
-      reindexPhysical (tensorProductBlockEquiv d e L)
-        (tensorProduct (blockTensor U L) (blockTensor V L)) := by
+theorem blockOp_tensorProduct (U : MPOTensor d D) (V : MPOTensor e E) (L : ℕ) :
+    (tensorProduct U V).blockOp L =
+      reindexPhysical (finTupleProdEquiv L d e)
+        (tensorProductProd (U.blockOp L) (V.blockOp L)) := by
   funext ⟨I, J⟩
-  simp only [blockTensor_apply, reindexPhysical, tensorProduct]
-  rw [evalWord_tensorProduct]
-  simp only [Kraus.wordOfBlock, List.map_ofFn]
-  congr 2
-  · apply congrArg₂ (evalWord U)
-    · apply congrArg List.ofFn
-      funext k
-      exact (decodeBlock_tensorProductBlockEquiv_divNat d e L I k).symm
-    · apply congrArg List.ofFn
-      funext k
-      exact (decodeBlock_tensorProductBlockEquiv_divNat d e L J k).symm
-  · apply congrArg₂ (evalWord V)
-    · apply congrArg List.ofFn
-      funext k
-      exact (decodeBlock_tensorProductBlockEquiv_modNat d e L I k).symm
-    · apply congrArg List.ofFn
-      funext k
-      exact (decodeBlock_tensorProductBlockEquiv_modNat d e L J k).symm
+  rw [blockOp_apply_eq_evalWord, evalWord_tensorProduct]
+  simp only [reindexPhysical, tensorProductProd, blockOp_apply_eq_evalWord,
+    finTupleProdEquiv, Equiv.arrowCongr, Equiv.trans_apply, Equiv.arrowProdEquivProdArrow_apply,
+    Equiv.coe_fn_mk, List.map_ofFn]
+  rfl
 
 /-- The closed MPO of an independent tensor product is the Kronecker product of
 the two closed MPOs, in sitewise product coordinates.
@@ -231,5 +199,61 @@ theorem leftRank_tensorProduct (U : MPOTensor d D) (V : MPOTensor e E) :
   rw [leftRank, sourceCutM₂_tensorProduct, Matrix.rank_reindex,
     Matrix.rank_kronecker]
   rfl
+
+/-- The first source cut of `tensorProductProd` is the reindexed Kronecker product of the first
+source cuts. -/
+theorem sourceCutM₁_tensorProductProd {α β : Type*} {D E : ℕ}
+    (U : MPTensor (α × α) (Fin D)) (V : MPTensor (β × β) (Fin E)) :
+    sourceCutM₁ (tensorProductProd U V) =
+      Matrix.reindex
+        ((Equiv.prodProdProdComm α (Fin D) β (Fin E)).trans
+          (Equiv.prodCongr (Equiv.refl (α × β)) finProdFinEquiv))
+        ((Equiv.prodProdProdComm (Fin D) α (Fin E) β).trans
+          (Equiv.prodCongr finProdFinEquiv (Equiv.refl (α × β))))
+        (sourceCutM₁ U ⊗ₖ sourceCutM₁ V) := by
+  ext ⟨⟨i, k⟩, βδ⟩ ⟨αγ, ⟨j, l⟩⟩
+  simp [sourceCutM₁, tensorProductProd, Matrix.reindex_apply]
+
+/-- The second source cut of `tensorProductProd` is the reindexed Kronecker product of the second
+source cuts. -/
+theorem sourceCutM₂_tensorProductProd {α β : Type*} {D E : ℕ}
+    (U : MPTensor (α × α) (Fin D)) (V : MPTensor (β × β) (Fin E)) :
+    sourceCutM₂ (tensorProductProd U V) =
+      Matrix.reindex
+        ((Equiv.prodProdProdComm (Fin D) α (Fin E) β).trans
+          (Equiv.prodCongr finProdFinEquiv (Equiv.refl (α × β))))
+        ((Equiv.prodProdProdComm α (Fin D) β (Fin E)).trans
+          (Equiv.prodCongr (Equiv.refl (α × β)) finProdFinEquiv))
+        (sourceCutM₂ U ⊗ₖ sourceCutM₂ V) := by
+  ext ⟨αγ, ⟨i, k⟩⟩ ⟨⟨j, l⟩, βδ⟩
+  simp [sourceCutM₂, tensorProductProd, Matrix.reindex_apply]
+
+/-- The right source rank is multiplicative under `tensorProductProd`. -/
+theorem rightRank_tensorProductProd {α β : Type*} [Fintype α] [Fintype β] {D E : ℕ}
+    (U : MPTensor (α × α) (Fin D)) (V : MPTensor (β × β) (Fin E)) :
+    r[tensorProductProd U V] = r[U] * r[V] := by
+  rw [rightRank, sourceCutM₁_tensorProductProd, Matrix.rank_reindex, Matrix.rank_kronecker]
+  rfl
+
+/-- The left source rank is multiplicative under `tensorProductProd`. -/
+theorem leftRank_tensorProductProd {α β : Type*} [Fintype α] [Fintype β] {D E : ℕ}
+    (U : MPTensor (α × α) (Fin D)) (V : MPTensor (β × β) (Fin E)) :
+    ℓ[tensorProductProd U V] = ℓ[U] * ℓ[V] := by
+  rw [leftRank, sourceCutM₂_tensorProductProd, Matrix.rank_reindex, Matrix.rank_kronecker]
+  rfl
+
+/-- The right source rank of a blocked independent tensor product is multiplicative.
+
+Source: arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--847. -/
+theorem rightRank_blockOp_tensorProduct (U : MPOTensor d D) (V : MPOTensor e E) (L : ℕ) :
+    r[(tensorProduct U V).blockOp L] = r[U.blockOp L] * r[V.blockOp L] := by
+  rw [blockOp_tensorProduct, rightRank_reindexPhysical, rightRank_tensorProductProd]
+
+/-- The left source rank of a blocked independent tensor product is multiplicative.
+
+Source: arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--847. -/
+theorem leftRank_blockOp_tensorProduct (U : MPOTensor d D) (V : MPOTensor e E) (L : ℕ) :
+    ℓ[(tensorProduct U V).blockOp L] = ℓ[U.blockOp L] * ℓ[V.blockOp L] := by
+  rw [blockOp_tensorProduct, leftRank_reindexPhysical, leftRank_tensorProductProd]
 
 end MPOTensor

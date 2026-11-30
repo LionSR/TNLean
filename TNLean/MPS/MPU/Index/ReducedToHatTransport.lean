@@ -26,7 +26,7 @@ open scoped ComplexOrder
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- The exact comparison between the hatted tensor $\widehat W=LWR$ and the reduced
 representative $\widetilde W=\widetilde P W\widetilde P$:
@@ -37,7 +37,7 @@ All identities involving the fixed pair and its support absorptions are supplied
 
 Source: `Papers/1703.09188/paper_v2.tex:786-804`. -/
 theorem virtualSandwich_hat_eq_reducedProjection
-    (W : MPOTensor d D) (L R P Q X Z Y : Matrix (Fin D) (Fin D) ℂ)
+    (W : MPTensor (α × α) (Fin D)) (L R P Q X Z Y : Matrix (Fin D) (Fin D) ℂ)
     (hP : IsOrthogonalProjection P)
     (hXL : X * L = P) (hRZ : R * Z = Q)
     (hPQY : P * Q * Y = Matrix.reducedProjection P Q)
@@ -73,8 +73,8 @@ theorem virtualSandwich_hat_eq_reducedProjection
 representative equals that of the reduced representative.
 
 Source: `Papers/1703.09188/paper_v2.tex:786-804`. -/
-theorem rightRank_hat_eq_reducedProjection
-    (W : MPOTensor d D) (L R P Q X Z Y : Matrix (Fin D) (Fin D) ℂ)
+theorem rightRank_hat_eq_reducedProjection [Fintype α]
+    (W : MPTensor (α × α) (Fin D)) (L R P Q X Z Y : Matrix (Fin D) (Fin D) ℂ)
     (hP : IsOrthogonalProjection P)
     (hXL : X * L = P) (hRZ : R * Z = Q)
     (hPQY : P * Q * Y = Matrix.reducedProjection P Q)
@@ -93,8 +93,8 @@ theorem rightRank_hat_eq_reducedProjection
 representative equals that of the reduced representative.
 
 Source: `Papers/1703.09188/paper_v2.tex:786-804`. -/
-theorem leftRank_hat_eq_reducedProjection
-    (W : MPOTensor d D) (L R P Q X Z Y : Matrix (Fin D) (Fin D) ℂ)
+theorem leftRank_hat_eq_reducedProjection [Fintype α]
+    (W : MPTensor (α × α) (Fin D)) (L R P Q X Z Y : Matrix (Fin D) (Fin D) ℂ)
     (hP : IsOrthogonalProjection P)
     (hXL : X * L = P) (hRZ : R * Z = Q)
     (hPQY : P * Q * Y = Matrix.reducedProjection P Q)

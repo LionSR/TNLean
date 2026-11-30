@@ -209,8 +209,8 @@
 
 \begin{lemma}[Source-$v$ isometry after positive blocking]
     \label{thm:mpu_source_v_isometry_after_blocking}
-    \lean{MPOTensor.IsMPUCanonicalFormII.sourceV_blockTensor_isIsometry,
-        MPOTensor.IsMPUCanonicalFormII.exists_sourceV_blockTensor_isIsometry}
+    \lean{MPOTensor.IsMPUCanonicalFormII.sourceV_blockOp_isIsometry,
+        MPOTensor.IsMPUCanonicalFormII.exists_sourceV_blockOp_isIsometry}
     \leanok
     \uses{thm:mpu_canonical_form_ii_positive_blocking,thm:mpu_simple_source_v_isometry,thm:mpu_bounded_simple_blocking}
     Let $\mathcal U$ be an MPU in canonical form II, with recorded weight
@@ -1400,7 +1400,7 @@
 
 \begin{lemma}[Parity obstruction to an unblocked standard-form converse]
     \label{thm:mpu_standard_form_parity_obstruction}
-    \lean{MPOTensor.exists_simple_blockTwo_eq_mpo_three_ne}
+    \lean{MPOTensor.exists_simple_blockOp_two_eq_mpo_three_ne}
     \leanok
     \uses{def:mpu_simple,def:mpdo_physical_blocking,def:mpo_family}
     There are simple matrix product unitaries $\mathcal U,\mathcal V$ of
@@ -1564,7 +1564,7 @@
 
 \begin{lemma}[Conditional blocking invariance of the specified source-index value]
     \label{thm:mpu_specified_source_index_blocking_invariance}
-    \lean{MPOTensor.sourceIndexValue_blockTensor_eq_of_products}
+    \lean{MPOTensor.sourceIndexValue_blockOp_eq_of_products}
     \leanok
     \uses{def:mpu_specified_source_index_value}
     Let $d>0$ and $k_0\leq k$. Suppose that the endpoint source ranks satisfy
@@ -1600,7 +1600,7 @@
     \label{def:index}
     \lean{MPOTensor.IsMPU.index_eq_logb_of_isMPUCanonicalForm,
         MPOTensor.IsMPU.index_eq_logb_rightRank_div_of_isMPUCanonicalForm,
-        MPOTensor.IsMPU.rightRank_mul_leftRank_blockTensor_of_isMPUCanonicalForm}
+        MPOTensor.IsMPU.rightRank_mul_leftRank_blockOp_of_isMPUCanonicalForm}
     \leanok
     \discussion{6014}
     \uses{ThmFund1,thm:mpu_bounded_simple_blocking,def:mpu_canonical_form,thm:mpu_canonical_form_similar_cfii}
@@ -1728,7 +1728,7 @@
 
 \begin{lemma}[Blocking and adjunction of the representative index]
     \label{thm:mpu_representative_index_blocking_adjoint}
-    \lean{MPOTensor.IsMPU.index_blockTensor,
+    \lean{MPOTensor.IsMPU.index_blockOp,
         MPOTensor.IsMPU.index_physicalAdjointTensor}
     \leanok
     \uses{def:mpu_reduced_representative_index,def:mpdo_physical_blocking,def:mpdo_physical_adjoint}
@@ -1762,9 +1762,9 @@
 
 \begin{lemma}[Well-definedness of the index]
     \label{index-well-defined}
-    \lean{MPOTensor.IsMPU.blockTensor_add_of_isMPUCanonicalForm,
-        MPOTensor.IsMPU.leftRank_blockTensor_add_of_isMPUCanonicalForm,
-        MPOTensor.IsMPU.blockTensor_isMPUSimple_of_isMPUCanonicalForm}
+    \lean{MPOTensor.IsMPU.blockOp_add_of_isMPUCanonicalForm,
+        MPOTensor.IsMPU.leftRank_blockOp_add_of_isMPUCanonicalForm,
+        MPOTensor.IsMPU.blockOp_isMPUSimple_of_isMPUCanonicalForm}
     \leanok
     \discussion{6014}
     \uses{def:index,ThmFund1,thm:mpu_source_cut_rank_blocking,thm:mpu_source_cut_rank_blocking_saturation,thm:mpu_specified_source_index_blocking_invariance,thm:mpu_all_later_simple_blockings,thm:mpu_canonical_form_similar_cfii}
@@ -1793,13 +1793,13 @@
 
 \begin{lemma}[Well-definedness on a canonical-form-II representative]
     \label{prop:mpu_admissible_index_well_defined}
-    \lean{MPOTensor.IsMPUCanonicalFormII.index_eq_logb_of_isMPUSimple_blockTensor,
-        MPOTensor.IsMPUCanonicalFormII.sourceIndexValue_blockTensor_eq,
+    \lean{MPOTensor.IsMPUCanonicalFormII.index_eq_logb_of_isMPUSimple_blockOp,
+        MPOTensor.IsMPUCanonicalFormII.sourceIndexValue_blockOp_eq,
         MPOTensor.IsMPUCanonicalFormII.sourceIndexValue_eq_index,
-        MPOTensor.IsMPUCanonicalFormII.rightRank_mul_leftRank_blockTensor,
-        MPOTensor.IsMPUCanonicalFormII.sourceRanks_blockTensor_pos,
+        MPOTensor.IsMPUCanonicalFormII.rightRank_mul_leftRank_blockOp,
+        MPOTensor.IsMPUCanonicalFormII.sourceRanks_blockOp_pos,
         MPOTensor.IsMPUCanonicalFormII.index_eq,
-        MPOTensor.IsMPUCanonicalFormII.index_blockTensor}
+        MPOTensor.IsMPUCanonicalFormII.index_blockOp}
     \leanok
     % **Scope restriction (canonical-form-II representative):** this proves
     % blocking and presentation independence for one such tensor, not equality
@@ -2148,9 +2148,9 @@
         MPOTensor.eq_rectangularSandwich_of_isReduction,
         MPOTensor.rightRank_le_of_isReduction,
         MPOTensor.leftRank_le_of_isReduction,
-        MPOTensor.isReduction_blockTensor,
-        MPOTensor.rightRank_blockTensor_le_of_isReduction,
-        MPOTensor.leftRank_blockTensor_le_of_isReduction}
+        MPOTensor.isReduction_blockOp,
+        MPOTensor.rightRank_blockOp_le_of_isReduction,
+        MPOTensor.leftRank_blockOp_le_of_isReduction}
     \leanok
     \uses{def:mpu_source_matrix_one,def:mpu_source_matrix_two,def:mpu_right_rank,def:mpu_left_rank,def:mps_rectangular_reduction,def:mpdo_physical_blocking}
     Let $\mathcal U$ be a matrix product operator tensor of physical
@@ -2194,8 +2194,8 @@
 
 \begin{lemma}[Four-site composition source-rank bounds]
     \label{lem:mpu_four_site_composition_source_rank_bounds}
-    \lean{MPOTensor.rightRank_blockTensor_mulTensor_four_le,
-        MPOTensor.leftRank_blockTensor_mulTensor_four_le}
+    \lean{MPOTensor.rightRank_blockOp_mulTensor_four_le,
+        MPOTensor.leftRank_blockOp_mulTensor_four_le}
     \leanok
     \uses{def:mpdo_operator_product,def:mpdo_physical_blocking,def:mpu_right_rank,def:mpu_left_rank}
     Let $\mathcal U$ and $\mathcal V$ be arbitrary matrix product operator
@@ -2485,8 +2485,8 @@
     \lean{MPTensor.IsNormalTensor.isMPUCanonicalForm,
         MPOTensor.isMPUCanonicalForm_of_isNormalTensor_normalizedFlattening,
         MPOTensor.IsMPU.isMPUCanonicalForm_tensorPhysicalId,
-        MPOTensor.IsMPU.isMPUCanonicalForm_blockTensor,
-        MPOTensor.IsMPU.isMPUCanonicalForm_blockTensor_tensorPhysicalId}
+        MPOTensor.IsMPU.isMPUCanonicalForm_blockOp,
+        MPOTensor.IsMPU.isMPUCanonicalForm_blockOp_tensorPhysicalId}
     \leanok
     \uses{def:mpu_canonical_form,def:normal,thm:mpu_normalized_full_support_normal,thm:mpu_identity_ancilla_reduced_cfii}
     A normal tensor is in canonical form, with one block of weight one
@@ -3308,10 +3308,10 @@
 
 \begin{lemma}[Blocking, simplicity and ranks under a bond similarity]
     \label{thm:mpu_virtual_sandwich_blocking}
-    \lean{MPOTensor.blockTensor_virtualSandwich, MPOTensor.isMPUSimple_virtualSandwich_iff,
+    \lean{MPOTensor.blockOp_virtualSandwich, MPOTensor.isMPUSimple_virtualSandwich_iff,
         MPOTensor.mpo_virtualSandwich, MPOTensor.IsMPU.virtualSandwich,
-        MPOTensor.rightRank_blockTensor_virtualSandwich,
-        MPOTensor.leftRank_blockTensor_virtualSandwich}
+        MPOTensor.rightRank_blockOp_virtualSandwich,
+        MPOTensor.leftRank_blockOp_virtualSandwich}
     \leanok
     \uses{thm:mpu_virtual_sandwich_source_ranks,def:mpu_simple,def:mpdo_physical_blocking}
     Let $A,B$ be square matrices on the bond space with $BA=I$. The tensor with
@@ -3644,8 +3644,8 @@
 
 \begin{lemma}[Blocked transfer matrices of an MPU are rank one]
     \label{lem:mpu_blocked_transfer_rank_one}
-    \lean{MPOTensor.transferMatrix_normalizedFlattening_blockTensor,
-        MPOTensor.IsMPU.exists_transferMatrix_blockTensor_eq_vecMulVec}
+    \lean{MPOTensor.transferMatrix_normalizedFlattening_blockOp,
+        MPOTensor.IsMPU.exists_transferMatrix_blockOp_eq_vecMulVec}
     \leanok
     \uses{def:mpu,def:mpu_normalized_flattening}
     The normalized transfer matrix of the block of $k$ sites is the $k$-th
@@ -3673,8 +3673,8 @@
 \begin{lemma}[Canonical source ranks from the factor-free sandwich]
     \label{lem:mpu_canonical_ranks_factor_free}
     \lean{MPOTensor.IsMPUCanonicalFormII.bondDim_le_of_mpo_eq,
-        MPOTensor.IsMPUCanonicalFormII.rightRank_mul_leftRank_blockTensor_of_mpo_eq,
-        MPOTensor.IsMPU.sourceRanks_blockTensor_eq_factorFreeSandwich}
+        MPOTensor.IsMPUCanonicalFormII.rightRank_mul_leftRank_blockOp_of_mpo_eq,
+        MPOTensor.IsMPU.sourceRanks_blockOp_eq_factorFreeSandwich}
     \leanok
     \uses{def:mpu,def:mpu_canonical_form_ii,def:mpu_factor_free_sandwich,def:mpu_right_rank,def:mpu_left_rank,thm:mpu_bounded_simple_blocking}
     Let $\mathcal W$ generate MPU with $d>0$, let $k\geq D^2$, and let
@@ -3761,9 +3761,9 @@
 
 \begin{lemma}[Constancy of the source ranks]
     \label{prop:continuity-index}
-    \lean{MPOTensor.IsMPU.sourceRanks_canonicalFormII_blockTensor_pow_four_const,
-        MPOTensor.IsMPU.sourceRanks_canonicalFormII_blockTensor_const,
-        MPOTensor.IsMPU.sourceRanks_canonicalForm_blockTensor_const}
+    \lean{MPOTensor.IsMPU.sourceRanks_canonicalFormII_blockOp_pow_four_const,
+        MPOTensor.IsMPU.sourceRanks_canonicalFormII_blockOp_const,
+        MPOTensor.IsMPU.sourceRanks_canonicalForm_blockOp_const}
     \leanok
     \discussion{6022}
     \uses{def:mpu,def:mpu_canonical_form,def:mpu_canonical_form_ii,def:mpu_right_rank,def:mpu_left_rank}
@@ -3812,8 +3812,8 @@
 
 \begin{lemma}[Source ranks along a canonical-form-II path]
     \label{thm:mpu_cfii_path_source_ranks}
-    \lean{MPOTensor.IsMPUCanonicalFormII.sourceRanks_blockTensor_pow_four_const,
-        MPOTensor.sourceRanks_blockTensor_const_of_fixed_product}
+    \lean{MPOTensor.IsMPUCanonicalFormII.sourceRanks_blockOp_pow_four_const,
+        MPOTensor.sourceRanks_blockOp_const_of_fixed_product}
     \leanok
     % **Scope restriction (canonical-form-II path):** Proposition IV.5 permits
     % arbitrary MPU paths and uses ranks of reduced representatives. Here each
@@ -3950,7 +3950,7 @@
 
 \begin{lemma}[Tensors with the same index are equivalent]
     \label{thm:mpu_equivalent_of_index_eq}
-    \lean{MPOTensor.IsMPU.strictlyEquivalent_blockTensor_of_index_eq,
+    \lean{MPOTensor.IsMPU.strictlyEquivalent_blockOp_of_index_eq,
         MPOTensor.IsMPU.equivalent_of_index_eq,
         MPOTensor.IsMPU.equivalent_iff_index_eq}
     \leanok

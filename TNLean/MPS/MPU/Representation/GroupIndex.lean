@@ -45,7 +45,7 @@ variable {G : Type u} [Group G] {d : ℕ}
 /-- Injectivity and the positive bond dimension force a nonzero physical dimension.
 This is the nonzero-dimensional convention of arXiv:2502.20257, lines 198–209,
 derived here from its injective representation hypotheses. -/
-theorem IsRawRepresentation.neZero_phys (F : GroupFamily G d)
+theorem IsRawRepresentation.neZero_phys (F : GroupFamily G (Fin d))
     (hF : F.IsRawRepresentation) : NeZero d := by
   refine ⟨?_⟩
   rintro rfl
@@ -55,7 +55,7 @@ theorem IsRawRepresentation.neZero_phys (F : GroupFamily G d)
 
 /-- The identity element has public MPU index zero.
 Source: arXiv:2502.20257, finite-order remark at line 1547. -/
-theorem IsRawRepresentation.index_one (F : GroupFamily G d) (hF : F.IsRawRepresentation) :
+theorem IsRawRepresentation.index_one (F : GroupFamily G (Fin d)) (hF : F.IsRawRepresentation) :
     letI : NeZero d := hF.neZero_phys F
     ((hF.isMPUPos 1).isMPU).index = 0 := by
   let : NeZero d := hF.neZero_phys F
@@ -68,7 +68,7 @@ theorem IsRawRepresentation.index_one (F : GroupFamily G d) (hF : F.IsRawReprese
 /-- The public MPU index is additive on the represented group.
 Source: arXiv:2502.20257, operator multiplication at lines 1403–1407 and
 finite-order remark at line 1547; CPSV17, Theorem `IndexTh` (ii), lines 824–845. -/
-theorem IsRawRepresentation.index_mul (F : GroupFamily G d)
+theorem IsRawRepresentation.index_mul (F : GroupFamily G (Fin d))
     (hF : F.IsRawRepresentation) (g h : G) :
     letI : NeZero d := hF.neZero_phys F
     ((hF.isMPUPos (g * h)).isMPU).index =
@@ -84,7 +84,7 @@ theorem IsRawRepresentation.index_mul (F : GroupFamily G d)
 /-- Finite order forces the public representative-defined MPU index to vanish.
 Source: arXiv:2502.20257, line 1547. No simplicity or canonical-form datum is assumed. -/
 theorem IsRawRepresentation.index_eq_zero [Finite G]
-    (F : GroupFamily G d) (hF : F.IsRawRepresentation) (g : G) :
+    (F : GroupFamily G (Fin d)) (hF : F.IsRawRepresentation) (g : G) :
     letI : NeZero d := hF.neZero_phys F
     ((hF.isMPUPos g).isMPU).index = 0 := by
   let : NeZero d := hF.neZero_phys F
@@ -120,12 +120,14 @@ representation by simple injective MPUs equal the physical dimension.
 No canonical-form presentation or rank-product identity is supplied.
 Source: arXiv:2502.20257, lines 1403--1407 and 1547. -/
 theorem IsRepresentation.sourceRanks_eq_physDim
-    (F : GroupFamily G d) (hF : F.IsRepresentation) (g : G) :
+    (F : GroupFamily G (Fin d)) (hF : F.IsRepresentation) (g : G) :
     r[F.tensor g] = d ∧ ℓ[F.tensor g] = d := by
   let : NeZero d := hF.toIsRawRepresentation.neZero_phys F
   have hU := (hF.isMPUPos g).isMPU
-  have hprod := hU.rightRank_mul_leftRank_of_isInjective_of_isMPUSimple
-    (hF.isInjective g) (hF.isSimple g)
+  have hprod : r[F.tensor g] * ℓ[F.tensor g] = d ^ 2 := by
+    have h := hU.rightRank_mul_leftRank_of_isInjective_of_isMPUSimple
+      (hF.isInjective g) (hF.isSimple g)
+    simpa only [Fintype.card_fin] using h
   have hpos : 0 < r[F.tensor g] * ℓ[F.tensor g] := by
     rw [hprod]
     exact Nat.pow_pos (NeZero.pos d)

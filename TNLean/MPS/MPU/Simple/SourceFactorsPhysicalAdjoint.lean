@@ -39,9 +39,11 @@ canonical tensor: its two source ranks are exchanged, so their product
 is unchanged. Source: arXiv:1703.09188, `ThmFund1`, lines 563–601,
 and the cut exchange preceding `PropChiral`, lines 1196–1207. -/
 theorem IsMPUCanonicalFormII.isMPUSimple_physicalAdjointTensor
-    {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U) : IsMPUSimple (MPOTensor.physicalAdjointTensor U) := by
-  have hrank : r[U] * ℓ[U] = d * d := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+  have hrank : r[U] * ℓ[U] = Fintype.card α * Fintype.card α :=
+    (hU.isMPUSimple_tfae.out 1 2).mp hsimple
   apply (hU.physicalAdjointTensor.isMPUSimple_tfae.out 1 2).mpr
   rw [rightRank_physicalAdjointTensor, leftRank_physicalAdjointTensor, mul_comm]
   exact hrank
@@ -57,7 +59,9 @@ theorem IsMPUCanonicalFormII.sourceFactors_sourceU_isUnitaryBetween
   let : NeZero d := hU.neZero_phys
   have hu := SourceFactors.sourceU_isIsometry_of_isMPU U hU.isMPU S hU.ρ_isDiag _
     hU.normalizedDiagonal_pow_eq_vecMulVec
-  have hprod := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+  have hprod : r[U] * ℓ[U] = d * d := by
+    have h := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+    simpa only [Fintype.card_fin] using h
   exact hu.isUnitaryBetween_of_card_eq _ (by
     simp only [Fintype.card_prod, Fintype.card_fin]
     exact (Nat.mul_comm _ _).trans hprod)

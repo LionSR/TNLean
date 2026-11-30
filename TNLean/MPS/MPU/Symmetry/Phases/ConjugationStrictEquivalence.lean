@@ -114,7 +114,7 @@ theorem isInvariantUnderSymmetry_conjugation_standardFormTensorOfGates {d' : ℕ
       ((x : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (y : Matrix (Fin r) (Fin r) ℂ)) * u)
     (hcv : v.map (starRingEnd ℂ) =
       v * (star (y : Matrix (Fin r) (Fin r) ℂ) ⊗ₖ star (x : Matrix (Fin ℓ) (Fin ℓ) ℂ))) :
-    IsInvariantUnderSymmetry (conjugationSymmetry d')
+    IsInvariantUnderSymmetry (conjugationSymmetry (Fin d'))
       (reindexPhysical e (standardFormTensorOfGates u v)) := by
   intro N hN
   change (mpo _ N).map (starRingEnd ℂ) = _
@@ -149,8 +149,8 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_gate_path
           ((x : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (y : Matrix (Fin r) (Fin r) ℂ)) * u p ∧
         (v p).map (starRingEnd ℂ) =
           v p * (star (y : Matrix (Fin r) (Fin r) ℂ) ⊗ₖ star (x : Matrix (Fin ℓ) (Fin ℓ) ℂ))) :
-    StrictlyEquivalentUnderSymmetry (conjugationSymmetry d')
-      (reindexPhysical e W₁) (reindexPhysical e W₂) rfl := by
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin d'))
+      (reindexPhysical e W₁) (reindexPhysical e W₂) (Equiv.refl _) := by
   have : NeZero d := ⟨S₁.phys_pos.ne'⟩
   have : NeZero ℓ := ⟨S₁.left_pos.ne'⟩
   have : NeZero r := ⟨S₁.right_pos.ne'⟩
@@ -175,7 +175,7 @@ theorem IsMPUCanonicalFormII.isMPUCanonicalForm_reindexPhysical_blockTwo {E : �
       (MPOTensor.reindexPhysical (twoSiteBlockEquiv d).symm (MPOTensor.blockTwo W)) :=
   have : NeZero d := h.neZero_phys
   (reindexPhysical_twoSiteBlockEquiv_symm_blockTwo W).symm ▸
-    (h.blockTensor 2 (by omega)).isMPUCanonicalForm
+    ((h.blockOp 2 (by omega)).reindexPhysical (Kraus.decodeBlockEquiv d 2)).isMPUCanonicalForm
 
 /-- Real gates satisfy the local conjugation equations with `x = y = 1`. -/
 private theorem exists_local_conjugation_of_real
@@ -209,8 +209,8 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_det_mul_e
     (hodd : Odd ℓ ∨ Odd r)
     (hdet : ((u₁ * v₁).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det =
       ((u₂ * v₂).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det) :
-    StrictlyEquivalentUnderSymmetry (conjugationSymmetry d')
-      (reindexPhysical eP W₁) (reindexPhysical eP W₂) rfl := by
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin d'))
+      (reindexPhysical eP W₁) (reindexPhysical eP W₂) (Equiv.refl _) := by
   have : NeZero d := ⟨S₁.phys_pos.ne'⟩
   have : NeZero ℓ := ⟨S₁.left_pos.ne'⟩
   have : NeZero r := ⟨S₁.right_pos.ne'⟩
@@ -299,8 +299,8 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_of_det_mul_eq
     (hodd : Odd ℓ ∨ Odd r)
     (hdet : ((u₁ * v₁).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det =
       ((u₂ * v₂).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det) :
-    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Kraus.blockPhysDim d 2))
-      (blockTensor 𝒰₁ 2) (blockTensor 𝒰₂ 2) rfl := by
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin (Kraus.blockPhysDim d 2)))
+      (blockTensor 𝒰₁ 2) (blockTensor 𝒰₂ 2) (Equiv.refl _) := by
   have h := strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_det_mul_eq
     (twoSiteBlockEquiv d).symm h₁.isMPUCanonicalForm_reindexPhysical_blockTwo
     h₂.isMPUCanonicalForm_reindexPhysical_blockTwo hc₁ hc₂ S₁ S₂ hodd hdet
@@ -331,8 +331,8 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_det_eq_of
     (hu : (u₁.submatrix id e).det = (u₂.submatrix id e).det)
     (hv : (v₁.submatrix id (e.symm.trans (Equiv.prodComm (Fin ℓ) (Fin r)))).det =
       (v₂.submatrix id (e.symm.trans (Equiv.prodComm (Fin ℓ) (Fin r)))).det) :
-    StrictlyEquivalentUnderSymmetry (conjugationSymmetry d')
-      (reindexPhysical eP W₁) (reindexPhysical eP W₂) rfl := by
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin d'))
+      (reindexPhysical eP W₁) (reindexPhysical eP W₂) (Equiv.refl _) := by
   set f := e.symm.trans (Equiv.prodComm (Fin ℓ) (Fin r))
   rcases hcase with ⟨hu₁, hv₁, hu₂, hv₂⟩ | ⟨hu₁, hv₁, hu₂, hv₂⟩
   · -- Case I: real gates.
@@ -399,8 +399,8 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_of_det_eq_of_even
     (hu : (u₁.submatrix id e).det = (u₂.submatrix id e).det)
     (hv : (v₁.submatrix id (e.symm.trans (Equiv.prodComm (Fin ℓ) (Fin r)))).det =
       (v₂.submatrix id (e.symm.trans (Equiv.prodComm (Fin ℓ) (Fin r)))).det) :
-    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Kraus.blockPhysDim d 2))
-      (blockTensor 𝒰₁ 2) (blockTensor 𝒰₂ 2) rfl := by
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin (Kraus.blockPhysDim d 2)))
+      (blockTensor 𝒰₁ 2) (blockTensor 𝒰₂ 2) (Equiv.refl _) := by
   have h := strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_det_eq_of_even
     (twoSiteBlockEquiv d).symm h₁.isMPUCanonicalForm_reindexPhysical_blockTwo
     h₂.isMPUCanonicalForm_reindexPhysical_blockTwo S₁ S₂ hℓ hr hcase e hu hv

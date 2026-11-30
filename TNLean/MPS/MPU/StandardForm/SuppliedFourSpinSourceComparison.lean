@@ -75,6 +75,7 @@ theorem isMPUSimple (S : TwoSiteStandardFormData W u v) (hW : IsMPUCanonicalForm
     IsMPUSimple W := by
   have hcard : ℓ * r = d * d := S.left_mul_right
   apply (hW.isMPUSimple_tfae.out 1 2).mpr
+  simp only [Fintype.card_fin]
   rw [S.sourceRanks_eq.1, S.sourceRanks_eq.2]
   calc
     (d * r) * (ℓ * d) = (ℓ * r) * (d * d) := by ring

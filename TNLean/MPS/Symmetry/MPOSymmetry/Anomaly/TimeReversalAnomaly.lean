@@ -392,10 +392,11 @@ theorem mulTensorAssocInvMatrix_map_starRingEnd (a b c : ℕ) :
 
 namespace GroupFamily
 
-variable {G : Type} [Group G] {F : GroupFamily G d}
+variable {G : Type} [Group G] {F : GroupFamily G (Fin d)}
 
 /-- The family with the bond dimensions of `F` and the tensors `T`. -/
-abbrev withTensor (F : GroupFamily G d) (T : ∀ g, MPOTensor d (F.bondDim g)) : GroupFamily G d where
+abbrev withTensor (F : GroupFamily G (Fin d)) (T : ∀ g, MPOTensor d (F.bondDim g)) :
+    GroupFamily G (Fin d) where
   bondDim := F.bondDim
   bondDim_pos := F.bondDim_pos
   tensor := T
@@ -416,7 +417,7 @@ theorem castMat_mul_eq {P : ∀ g, Matrix (Fin (F.bondDim g)) (Fin (F.bondDim g)
 /-- **Exact bond gauges** from tensors `T g` to the tensors of `F`: mutually inverse matrices
 `P g`, `Q g` with `T_g^{il} Q_g = Q_g F_g^{il}`. These are the matrices `q_g` of
 arXiv:2203.12563, line 870. -/
-structure BondGauge (F : GroupFamily G d) (T : ∀ g, MPOTensor d (F.bondDim g)) where
+structure BondGauge (F : GroupFamily G (Fin d)) (T : ∀ g, MPOTensor d (F.bondDim g)) where
   /-- The inverse gauge. -/
   P : ∀ g, Matrix (Fin (F.bondDim g)) (Fin (F.bondDim g)) ℂ
   /-- The gauge. -/
@@ -518,12 +519,12 @@ end MPOTensor
 
 namespace MPOTensor.GroupFamily
 
-variable {d : ℕ} {G : Type} [Group G] {F : GroupFamily G d} {v : Matrix (Fin d) (Fin d) ℂ}
+variable {d : ℕ} {G : Type} [Group G] {F : GroupFamily G (Fin d)} {v : Matrix (Fin d) (Fin d) ℂ}
 
 /-- **Commutation with time reversal.** The antiunitary `𝒯 = v^{⊗N} K` commutes with every
 periodic operator of the family on every nonempty chain: `𝒯 O_g = O_g 𝒯`, that is,
 `v^{⊗N} O_g^* = O_g v^{⊗N}`. Source: arXiv:2203.12563, line 869. -/
-def CommutesWithTimeReversal (F : GroupFamily G d) (v : Matrix (Fin d) (Fin d) ℂ) : Prop :=
+def CommutesWithTimeReversal (F : GroupFamily G (Fin d)) (v : Matrix (Fin d) (Fin d) ℂ) : Prop :=
   ∀ g N, 0 < N → Matrix.piKronecker (fun _ : Fin N ↦ v) *
     (mpo (F.tensor g) N).map (starRingEnd ℂ) = mpo (F.tensor g) N * Matrix.piKronecker fun _ ↦ v
 

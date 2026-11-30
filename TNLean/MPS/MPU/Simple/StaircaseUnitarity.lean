@@ -153,7 +153,9 @@ theorem IsMPUCanonicalFormII.sourceWL_sourceWR_isUnitaryBetween
     (hU.isMPUSimple_tfae.out 1 3).mp hsimple
   have hv : (SourceFactors.sourceV U S).IsUnitaryBetween :=
     (hU.isMPUSimple_tfae.out 1 4).mp hsimple
-  have hrank : r[U] * ℓ[U] = d * d := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+  have hrank : r[U] * ℓ[U] = d * d := by
+    have h := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+    simpa only [Fintype.card_fin] using h
   have := hU.neZero_phys
   have hrl : 0 < r[U] * ℓ[U] := by
     rw [hrank]

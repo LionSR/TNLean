@@ -5,8 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
 import TNLean.MPS.MPU.Simple.SimpleSupportCompression
-import TNLean.MPS.Operator.Periodic.BondSimilarity
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # Bond similarities, blocking and simplicity
@@ -33,15 +32,15 @@ open scoped Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- Word evaluation of a bond similarity is the similarity of the word evaluation.
 The empty word uses `A * B = 1`, which follows from `B * A = 1` for square matrices.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem evalWord_virtualSandwich (A : Matrix (Fin D) (Fin D) ℂ) (U : MPOTensor d D)
+theorem evalWord_virtualSandwich (A : Matrix (Fin D) (Fin D) ℂ) (U : MPTensor (α × α) (Fin D))
     (B : Matrix (Fin D) (Fin D) ℂ) (hBA : B * A = 1) :
-    ∀ is js : List (Fin d),
+    ∀ is js : List α,
       evalWord (virtualSandwich A U B) is js = A * evalWord U is js * B
   | [], [] => by simp [mul_eq_one_comm.mp hBA]
   | [], _ :: _ => by simp [evalWord]
@@ -51,27 +50,28 @@ theorem evalWord_virtualSandwich (A : Matrix (Fin D) (Fin D) ℂ) (U : MPOTensor
 including `L = 0`.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem blockTensor_virtualSandwich (A : Matrix (Fin D) (Fin D) ℂ) (U : MPOTensor d D)
+theorem blockOp_virtualSandwich (A : Matrix (Fin D) (Fin D) ℂ) (U : MPTensor (α × α) (Fin D))
     (B : Matrix (Fin D) (Fin D) ℂ) (hBA : B * A = 1) (L : ℕ) :
-    blockTensor (virtualSandwich A U B) L = virtualSandwich A (blockTensor U L) B := by
+    (virtualSandwich A U B).blockOp L = virtualSandwich A (U.blockOp L) B := by
   funext ⟨i, j⟩
-  simp only [blockTensor_apply, virtualSandwich_apply]
+  simp only [blockOp_apply_eq_evalWord, virtualSandwich_apply]
   exact evalWord_virtualSandwich A U B hBA _ _
 
 /-- Blocking commutes with the similarity by an invertible matrix `X`.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem blockTensor_virtualSandwich_gl (X : GL (Fin D) ℂ) (U : MPOTensor d D) (L : ℕ) :
-    blockTensor (virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ) U
-        ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) L =
-      virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ) (blockTensor U L)
+theorem blockOp_virtualSandwich_gl (X : GL (Fin D) ℂ) (U : MPTensor (α × α) (Fin D)) (L : ℕ) :
+    (virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ) U
+        ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)).blockOp L =
+      virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ) (U.blockOp L)
         ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) :=
-  blockTensor_virtualSandwich _ U _ (Units.inv_mul X) L
+  blockOp_virtualSandwich _ U _ (Units.inv_mul X) L
 
 /-- A bond similarity preserves simplicity.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem IsMPUSimple.virtualSandwich {U : MPOTensor d D} (hU : IsMPUSimple U)
+theorem IsMPUSimple.virtualSandwich [Fintype α] [DecidableEq α]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUSimple U)
     (A B : Matrix (Fin D) (Fin D) ℂ) (hBA : B * A = 1) :
     IsMPUSimple (virtualSandwich A U B) :=
   hU.rectangularSandwich A B hBA
@@ -79,7 +79,8 @@ theorem IsMPUSimple.virtualSandwich {U : MPOTensor d D} (hU : IsMPUSimple U)
 /-- A bond similarity preserves and reflects simplicity.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem isMPUSimple_virtualSandwich_iff {U : MPOTensor d D}
+theorem isMPUSimple_virtualSandwich_iff [Fintype α] [DecidableEq α]
+    {U : MPTensor (α × α) (Fin D)}
     (A B : Matrix (Fin D) (Fin D) ℂ) (hBA : B * A = 1) :
     IsMPUSimple (virtualSandwich A U B) ↔ IsMPUSimple U :=
   ⟨isMPUSimple_of_rectangularSandwich U A B hBA, fun hU ↦ hU.virtualSandwich A B hBA⟩
@@ -87,7 +88,8 @@ theorem isMPUSimple_virtualSandwich_iff {U : MPOTensor d D}
 /-- The similarity by an invertible matrix `X` preserves simplicity.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem IsMPUSimple.virtualSandwich_gl {U : MPOTensor d D} (hU : IsMPUSimple U)
+theorem IsMPUSimple.virtualSandwich_gl [Fintype α] [DecidableEq α]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUSimple U)
     (X : GL (Fin D) ℂ) :
     IsMPUSimple (MPOTensor.virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ) U
       ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) :=
@@ -96,18 +98,18 @@ theorem IsMPUSimple.virtualSandwich_gl {U : MPOTensor d D} (hU : IsMPUSimple U)
 /-- A bond similarity leaves every periodic operator unchanged.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem mpo_virtualSandwich (A : Matrix (Fin D) (Fin D) ℂ) (U : MPOTensor d D)
+theorem mpo_virtualSandwich (A : Matrix (Fin D) (Fin D) ℂ) (U : MPTensor (α × α) (Fin D))
     (B : Matrix (Fin D) (Fin D) ℂ) (hBA : B * A = 1) (N : ℕ) :
     mpo (virtualSandwich A U B) N = mpo U N := by
-  refine mpo_eq_of_conj (G := B) (H := A) hBA (mul_eq_one_comm.mp hBA) ?_ N
-  intro i j
-  simp only [virtualSandwich_apply, ← Matrix.mul_assoc, hBA, Matrix.one_mul]
-  rw [Matrix.mul_assoc, hBA, Matrix.mul_one]
+  ext σ τ
+  simp only [mpo_apply, mpoMatrixEntry, evalWord_virtualSandwich A U B hBA]
+  rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hBA, Matrix.one_mul]
 
 /-- A bond similarity preserves the MPU property.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem IsMPU.virtualSandwich {U : MPOTensor d D} (hU : IsMPU U)
+theorem IsMPU.virtualSandwich [Fintype α] [DecidableEq α]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     (A B : Matrix (Fin D) (Fin D) ℂ) (hBA : B * A = 1) :
     IsMPU (virtualSandwich A U B) := fun N hN ↦ by
   rw [mpo_virtualSandwich A U B hBA N]
@@ -116,7 +118,8 @@ theorem IsMPU.virtualSandwich {U : MPOTensor d D} (hU : IsMPU U)
 /-- The similarity by an invertible matrix `X` preserves the MPU property.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem IsMPU.virtualSandwich_gl {U : MPOTensor d D} (hU : IsMPU U) (X : GL (Fin D) ℂ) :
+theorem IsMPU.virtualSandwich_gl [Fintype α] [DecidableEq α]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (X : GL (Fin D) ℂ) :
     IsMPU (MPOTensor.virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ) U
       ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) :=
   hU.virtualSandwich _ _ (Units.inv_mul X)
@@ -124,20 +127,20 @@ theorem IsMPU.virtualSandwich_gl {U : MPOTensor d D} (hU : IsMPU U) (X : GL (Fin
 /-- A bond similarity preserves the right source-cut rank of every blocking.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem rightRank_blockTensor_virtualSandwich (A : Matrix (Fin D) (Fin D) ℂ)
-    (U : MPOTensor d D) (B : Matrix (Fin D) (Fin D) ℂ) (hBA : B * A = 1) (L : ℕ) :
-    r[blockTensor (virtualSandwich A U B) L] = r[blockTensor U L] := by
-  rw [blockTensor_virtualSandwich A U B hBA L]
+theorem rightRank_blockOp_virtualSandwich [Fintype α] (A : Matrix (Fin D) (Fin D) ℂ)
+    (U : MPTensor (α × α) (Fin D)) (B : Matrix (Fin D) (Fin D) ℂ) (hBA : B * A = 1) (L : ℕ) :
+    r[(virtualSandwich A U B).blockOp L] = r[U.blockOp L] := by
+  rw [blockOp_virtualSandwich A U B hBA L]
   exact rightRank_virtualSandwich A _ B (Units.mk A B (mul_eq_one_comm.mp hBA) hBA).isUnit
     (Units.mk B A hBA (mul_eq_one_comm.mp hBA)).isUnit
 
 /-- A bond similarity preserves the left source-cut rank of every blocking.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem leftRank_blockTensor_virtualSandwich (A : Matrix (Fin D) (Fin D) ℂ)
-    (U : MPOTensor d D) (B : Matrix (Fin D) (Fin D) ℂ) (hBA : B * A = 1) (L : ℕ) :
-    ℓ[blockTensor (virtualSandwich A U B) L] = ℓ[blockTensor U L] := by
-  rw [blockTensor_virtualSandwich A U B hBA L]
+theorem leftRank_blockOp_virtualSandwich [Fintype α] (A : Matrix (Fin D) (Fin D) ℂ)
+    (U : MPTensor (α × α) (Fin D)) (B : Matrix (Fin D) (Fin D) ℂ) (hBA : B * A = 1) (L : ℕ) :
+    ℓ[(virtualSandwich A U B).blockOp L] = ℓ[U.blockOp L] := by
+  rw [blockOp_virtualSandwich A U B hBA L]
   exact leftRank_virtualSandwich A _ B (Units.mk A B (mul_eq_one_comm.mp hBA) hBA).isUnit
     (Units.mk B A hBA (mul_eq_one_comm.mp hBA)).isUnit
 
@@ -145,20 +148,20 @@ theorem leftRank_blockTensor_virtualSandwich (A : Matrix (Fin D) (Fin D) ℂ)
 blocking.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem rightRank_blockTensor_virtualSandwich_gl (X : GL (Fin D) ℂ) (U : MPOTensor d D)
-    (L : ℕ) :
-    r[blockTensor (virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ) U
-        ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) L] = r[blockTensor U L] :=
-  rightRank_blockTensor_virtualSandwich _ U _ (Units.inv_mul X) L
+theorem rightRank_blockOp_virtualSandwich_gl [Fintype α] (X : GL (Fin D) ℂ)
+    (U : MPTensor (α × α) (Fin D)) (L : ℕ) :
+    r[(virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ) U
+        ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)).blockOp L] = r[U.blockOp L] :=
+  rightRank_blockOp_virtualSandwich _ U _ (Units.inv_mul X) L
 
 /-- The similarity by an invertible matrix `X` preserves the left source-cut rank of every
 blocking.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem leftRank_blockTensor_virtualSandwich_gl (X : GL (Fin D) ℂ) (U : MPOTensor d D)
-    (L : ℕ) :
-    ℓ[blockTensor (virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ) U
-        ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) L] = ℓ[blockTensor U L] :=
-  leftRank_blockTensor_virtualSandwich _ U _ (Units.inv_mul X) L
+theorem leftRank_blockOp_virtualSandwich_gl [Fintype α] (X : GL (Fin D) ℂ)
+    (U : MPTensor (α × α) (Fin D)) (L : ℕ) :
+    ℓ[(virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ) U
+        ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)).blockOp L] = ℓ[U.blockOp L] :=
+  leftRank_blockOp_virtualSandwich _ U _ (Units.inv_mul X) L
 
 end MPOTensor

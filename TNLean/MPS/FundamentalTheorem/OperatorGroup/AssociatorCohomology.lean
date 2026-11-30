@@ -35,7 +35,7 @@ namespace GroupFamily
 
 open scoped ScalarCohomology
 
-variable {d : ℕ} {G : Type} [Group G] {F : GroupFamily G d}
+variable {α : Type*} [Fintype α] {G : Type} [Group G] {F : GroupFamily G α}
 
 namespace FusionData
 

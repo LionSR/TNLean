@@ -63,7 +63,7 @@ open Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ} (U : MPOTensor d D)
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (U : MPTensor (α × α) (Fin D))
 
 namespace SourceFactors
 
@@ -74,7 +74,7 @@ displayed explicitly.
 Source: CPSV17 equation `uu` and Figure `II_umatrix.png` (lines 532--543). -/
 private theorem sourceU_eq_diagonal_sourceYTensor
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
-    (l : Fin ℓ[U]) (r : Fin r[U]) (i₁ i₂ : Fin d) :
+    (l : Fin ℓ[U]) (r : Fin r[U]) (i₁ i₂ : α) :
     sourceU U S (l, r) (i₁, i₂) =
       ∑ β : Fin D, sourceYTensor U S (r, l) ((β, i₂), (i₁, β)) := by
   apply Finset.sum_congr rfl
@@ -94,42 +94,41 @@ Source: CPSV17 equation `uUnitary` and Lemma `lemuisometry` (lines 545--557).
 -/
 theorem sourceU_gram_eq_staggered_four_u
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
-    (p q : Fin d × Fin d) :
+    (p q : α × α) :
     (∑ lr, sourceU U S lr q * star (sourceU U S lr p)) =
-      ∑ α : Fin D, ∑ α' : Fin D, ∑ β : Fin D, ∑ β' : Fin D,
-      ∑ γ : Fin D, ∑ j₁ : Fin d, ∑ j₂ : Fin d,
-        star (U (j₁, p.2) α β) * ρ β β' * U (j₁, q.2) α' β' *
-          (star (U (j₂, p.1) γ α) * U (j₂, q.1) γ α') := by
-  classical
+      ∑ a : Fin D, ∑ a' : Fin D, ∑ β : Fin D, ∑ β' : Fin D,
+      ∑ γ : Fin D, ∑ j₁ : α, ∑ j₂ : α,
+        star (U (j₁, p.2) a β) * ρ β β' * U (j₁, q.2) a' β' *
+          (star (U (j₂, p.1) γ a) * U (j₂, q.1) γ a') := by
   rcases p with ⟨p₁, p₂⟩
   rcases q with ⟨q₁, q₂⟩
   rw [Fintype.sum_prod_type]
   simp_rw [sourceU_eq_diagonal_sourceYTensor, star_sum]
   simp_rw [Finset.sum_mul_sum]
-  let f := fun (l : Fin ℓ[U]) (r : Fin r[U]) (α' α : Fin D) ↦
-    sourceYTensor U S (r, l) ((α', q₂), (q₁, α')) *
-      star (sourceYTensor U S (r, l) ((α, p₂), (p₁, α)))
-  change (∑ l, ∑ r, ∑ α', ∑ α, f l r α' α) = _
+  let f := fun (l : Fin ℓ[U]) (r : Fin r[U]) (a' a : Fin D) ↦
+    sourceYTensor U S (r, l) ((a', q₂), (q₁, a')) *
+      star (sourceYTensor U S (r, l) ((a, p₂), (p₁, a)))
+  change (∑ l, ∑ r, ∑ a', ∑ a, f l r a' a) = _
   calc
-    _ = ∑ α, ∑ α', ∑ l, ∑ r,
-        star (sourceYTensor U S (r, l) ((α, p₂), (p₁, α))) *
-          sourceYTensor U S (r, l) ((α', q₂), (q₁, α')) := by
+    _ = ∑ a, ∑ a', ∑ l, ∑ r,
+        star (sourceYTensor U S (r, l) ((a, p₂), (p₁, a))) *
+          sourceYTensor U S (r, l) ((a', q₂), (q₁, a')) := by
       rw [Fintype.sum_last_first_four]
-      refine Finset.sum_congr₂ fun α _ α' _ ↦ ?_
+      refine Finset.sum_congr₂ fun a _ a' _ ↦ ?_
       refine Finset.sum_congr₂ fun l _ r _ ↦ ?_
       simp only [f]
       ring
-    _ = ∑ α, ∑ α', ∑ r, ∑ l,
-        star (sourceYTensor U S (r, l) ((α, p₂), (p₁, α))) *
-          sourceYTensor U S (r, l) ((α', q₂), (q₁, α')) := by
-      refine Finset.sum_congr₂ fun α _ α' _ ↦ ?_
+    _ = ∑ a, ∑ a', ∑ r, ∑ l,
+        star (sourceYTensor U S (r, l) ((a, p₂), (p₁, a))) *
+          sourceYTensor U S (r, l) ((a', q₂), (q₁, a')) := by
+      refine Finset.sum_congr₂ fun a _ a' _ ↦ ?_
       rw [Finset.sum_comm]
-    _ = ∑ α, ∑ α', ∑ β, ∑ β', ∑ γ, ∑ j₁, ∑ j₂,
-        star (U (j₁, p₂) α β) * ρ β β' * U (j₁, q₂) α' β' *
-          (star (U (j₂, p₁) γ α) * U (j₂, q₁) γ α') := by
-      refine Finset.sum_congr₂ fun α _ α' _ ↦ ?_
+    _ = ∑ a, ∑ a', ∑ β, ∑ β', ∑ γ, ∑ j₁, ∑ j₂,
+        star (U (j₁, p₂) a β) * ρ β β' * U (j₁, q₂) a' β' *
+          (star (U (j₂, p₁) γ a) * U (j₂, q₁) γ a') := by
+      refine Finset.sum_congr₂ fun a _ a' _ ↦ ?_
       rw [← sourceYTensor_gram_eq_four_u_weighted U S
-        (p₂, p₁) (q₂, q₁) (α, α) (α', α'),
+        (p₂, p₁) (q₂, q₁) (a, a) (a', a'),
         Fintype.sum_prod_type]
     _ = _ := rfl
 
@@ -142,7 +141,7 @@ Source: CPSV17 equation `uUnitary` and Lemma `lemuisometry` (lines 545--557).
 -/
 theorem sourceU_gram_eq_transpose_fixed_pair_trace
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
-    (p q : Fin d × Fin d) :
+    (p q : α × α) :
     (∑ lr, sourceU U S lr q * star (sourceU U S lr p)) =
       Matrix.trace
         (doubleLayerTensor U (p.2, q.2) *
@@ -151,7 +150,6 @@ theorem sourceU_gram_eq_transpose_fixed_pair_trace
             (fun x ↦ (1 : Matrix (Fin D) (Fin D) ℂ).vec
               (finProdFinEquiv.symm x)) *
           doubleLayerTensor U (p.1, q.1)) := by
-  classical
   rcases p with ⟨p₁, p₂⟩
   rcases q with ⟨q₁, q₂⟩
   have hentry (a b : Fin D) :
@@ -163,7 +161,7 @@ theorem sourceU_gram_eq_transpose_fixed_pair_trace
           doubleLayerTensor U (p₁, q₁))
           (finProdFinEquiv (a, b)) (finProdFinEquiv (a, b)) =
         ∑ β : Fin D, ∑ β' : Fin D, ∑ γ : Fin D,
-        ∑ j₁ : Fin d, ∑ j₂ : Fin d,
+        ∑ j₁ : α, ∑ j₂ : α,
           star (U (j₁, p₂) a β) * U (j₁, q₂) b β' * ρ β β' *
             (star (U (j₂, p₁) γ a) * U (j₂, q₁) γ b) := by
     simpa only [Matrix.transpose_apply] using
@@ -178,7 +176,7 @@ theorem sourceU_gram_eq_transpose_fixed_pair_trace
                 (finProdFinEquiv.symm x)) *
             doubleLayerTensor U (p₁, q₁)) =
         ∑ a : Fin D, ∑ b : Fin D, ∑ β : Fin D, ∑ β' : Fin D,
-        ∑ γ : Fin D, ∑ j₁ : Fin d, ∑ j₂ : Fin d,
+        ∑ γ : Fin D, ∑ j₁ : α, ∑ j₂ : α,
           star (U (j₁, p₂) a β) * U (j₁, q₂) b β' * ρ β β' *
             (star (U (j₂, p₁) γ a) * U (j₂, q₁) γ b) := by
     unfold Matrix.trace
@@ -202,29 +200,28 @@ The retained pair `p` is starred and `q` is unstarred.
 Source: CPSV17 equation `uUnitary` and Lemma `lemuisometry` (lines 545--557).
 -/
 theorem normalized_mpo_input_tail_eq_closed_doubleLayer_trace
-    [NeZero d] (U : MPOTensor d D) (K : ℕ) (p q : Fin d × Fin d) :
-    ((d : ℂ)⁻¹) ^ K *
-        ∑ τ : Fin K → Fin d, ∑ η : Fin (K + 2) → Fin d,
+    (U : MPTensor (α × α) (Fin D)) (K : ℕ) (p q : α × α) :
+    ((Fintype.card α : ℂ)⁻¹) ^ K *
+        ∑ τ : Fin K → α, ∑ η : Fin (K + 2) → α,
           star (mpo U (K + 2) η
-            ((finAddTwoArrowEquiv (Fin d) K).symm (p, τ))) *
+            ((finAddTwoArrowEquiv α K).symm (p, τ))) *
           mpo U (K + 2) η
-            ((finAddTwoArrowEquiv (Fin d) K).symm (q, τ)) =
+            ((finAddTwoArrowEquiv α K).symm (q, τ)) =
       Matrix.trace
         (doubleLayerTensor U (p.1, q.1) * doubleLayerTensor U (p.2, q.2) *
           normalizedDiagonal (doubleLayerTensor U) ^ K) := by
-  classical
   let W := doubleLayerTensor U
-  have hη (σ τ : Fin (K + 2) → Fin d) :
-      (∑ η : Fin (K + 2) → Fin d,
+  have hη (σ τ : Fin (K + 2) → α) :
+      (∑ η : Fin (K + 2) → α,
         star (mpo U (K + 2) η σ) * mpo U (K + 2) η τ) =
         mpo W (K + 2) σ τ := by
     have h := congrArg (fun M ↦ M σ τ) (mpo_doubleLayerTensor U (K + 2))
     simp only [Matrix.mul_apply, Matrix.conjTranspose_apply] at h
     exact h.symm
   simp_rw [hη]
-  have hword (τ : Fin K → Fin d) :
-      mpo W (K + 2) ((finAddTwoArrowEquiv (Fin d) K).symm (p, τ))
-          ((finAddTwoArrowEquiv (Fin d) K).symm (q, τ)) =
+  have hword (τ : Fin K → α) :
+      mpo W (K + 2) ((finAddTwoArrowEquiv α K).symm (p, τ))
+          ((finAddTwoArrowEquiv α K).symm (q, τ)) =
         Matrix.trace (W (p.1, q.1) * W (p.2, q.2) *
           evalWord W (List.ofFn τ) (List.ofFn τ)) := by
     rw [mpo_apply, mpoMatrixEntry]
@@ -232,14 +229,14 @@ theorem normalized_mpo_input_tail_eq_closed_doubleLayer_trace
       Fin.cons_zero, Fin.cons_succ]
     rw [← Matrix.mul_assoc]
   simp_rw [hword]
-  change ((d : ℂ)⁻¹) ^ K *
-      ∑ τ : Fin K → Fin d,
+  change ((Fintype.card α : ℂ)⁻¹) ^ K *
+      ∑ τ : Fin K → α,
         Matrix.trace (W (p.1, q.1) * W (p.2, q.2) *
           evalWord W (List.ofFn τ) (List.ofFn τ)) =
     Matrix.trace (W (p.1, q.1) * W (p.2, q.2) * normalizedDiagonal W ^ K)
   rw [normalizedDiagonal_pow_eq_sum_evalWord W K]
   simp only [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul,
-    Matrix.mul_sum, Matrix.trace_sum, Fintype.card_fin]
+    Matrix.mul_sum, Matrix.trace_sum]
 
 namespace SourceFactors
 
@@ -255,7 +252,7 @@ theorem sourceU_gram_eq_closed_doubleLayer_trace_of_isSymm
     (hK : normalizedDiagonal (doubleLayerTensor U) ^ K =
       Matrix.vecMulVec (fun x ↦ ρ.vec (finProdFinEquiv.symm x))
         (fun x ↦ (1 : Matrix (Fin D) (Fin D) ℂ).vec (finProdFinEquiv.symm x)))
-    (p q : Fin d × Fin d) :
+    (p q : α × α) :
     (∑ lr, sourceU U S lr q * star (sourceU U S lr p)) =
       Matrix.trace
         (doubleLayerTensor U (p.1, q.1) * doubleLayerTensor U (p.2, q.2) *
@@ -270,20 +267,20 @@ starred and `q` is unstarred.
 
 Source: CPSV17 equation `uUnitary` and Lemma `lemuisometry` (lines 545--557),
 with the fixed point in the diagonal coordinates of lines 269--280. -/
-theorem sourceU_gram_eq_normalized_input_tail [NeZero d]
+theorem sourceU_gram_eq_normalized_input_tail
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ) (hρdiag : ρ.IsDiag)
     (K : ℕ)
     (hK : normalizedDiagonal (doubleLayerTensor U) ^ K =
       Matrix.vecMulVec (fun x ↦ ρ.vec (finProdFinEquiv.symm x))
         (fun x ↦ (1 : Matrix (Fin D) (Fin D) ℂ).vec (finProdFinEquiv.symm x)))
-    (p q : Fin d × Fin d) :
+    (p q : α × α) :
     (∑ lr, sourceU U S lr q * star (sourceU U S lr p)) =
-      ((d : ℂ)⁻¹) ^ K *
-        ∑ τ : Fin K → Fin d, ∑ η : Fin (K + 2) → Fin d,
+      ((Fintype.card α : ℂ)⁻¹) ^ K *
+        ∑ τ : Fin K → α, ∑ η : Fin (K + 2) → α,
           star (mpo U (K + 2) η
-            ((finAddTwoArrowEquiv (Fin d) K).symm (p, τ))) *
+            ((finAddTwoArrowEquiv α K).symm (p, τ))) *
           mpo U (K + 2) η
-            ((finAddTwoArrowEquiv (Fin d) K).symm (q, τ)) := by
+            ((finAddTwoArrowEquiv α K).symm (q, τ)) := by
   rw [normalized_mpo_input_tail_eq_closed_doubleLayer_trace]
   exact sourceU_gram_eq_closed_doubleLayer_trace_of_isSymm U S hρdiag.isSymm K hK p q
 
@@ -292,7 +289,7 @@ theorem sourceU_gram_eq_normalized_input_tail [NeZero d]
 
 Source: CPSV17 Lemma `lemuisometry` (lines 545--557), with the fixed point in
 the diagonal coordinates of lines 269--280. -/
-theorem sourceU_isIsometry_of_isMPU [NeZero d] (hU : IsMPU U)
+theorem sourceU_isIsometry_of_isMPU [Nonempty α] (hU : IsMPU U)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ) (hρdiag : ρ.IsDiag)
     (K : ℕ)
     (hK : normalizedDiagonal (doubleLayerTensor U) ^ K =
@@ -308,16 +305,16 @@ theorem sourceU_isIsometry_of_isMPU [NeZero d] (hU : IsMPU U)
     rw [Matrix.conjTranspose_apply, mul_comm]
 
 /-- The rank consequence of the supplied-fixed-pair source-$u$ isometry:
-\(d^2\le r\ell\).
+\(|\alpha|^2\le r\ell\).
 
 Source: CPSV17 Lemma `lemuisometry` (lines 545--557). -/
-theorem mul_self_le_rightRank_mul_leftRank_of_isMPU [NeZero d] (hU : IsMPU U)
+theorem mul_self_le_rightRank_mul_leftRank_of_isMPU [Nonempty α] (hU : IsMPU U)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ) (hρdiag : ρ.IsDiag)
     (K : ℕ)
     (hK : normalizedDiagonal (doubleLayerTensor U) ^ K =
       Matrix.vecMulVec (fun x ↦ ρ.vec (finProdFinEquiv.symm x))
         (fun x ↦ (1 : Matrix (Fin D) (Fin D) ℂ).vec (finProdFinEquiv.symm x))) :
-    d * d ≤ r[U] * ℓ[U] := by
+    Fintype.card α * Fintype.card α ≤ r[U] * ℓ[U] := by
   have h := Matrix.IsIsometry.card_le _ (sourceU_isIsometry_of_isMPU U hU S hρdiag K hK)
   simpa only [Fintype.card_prod, Fintype.card_fin, Nat.mul_comm ℓ[U]] using h
 
@@ -336,19 +333,19 @@ the diagonal coordinates of `Erightleft` (lines 269--280). -/
 theorem IsMPUCanonicalFormII.sourceU_isIsometry
     (hU : IsMPUCanonicalFormII U) :
     (sourceU U hU.ρ hU.ρ_posDef).IsIsometry :=
-  have := hU.neZero_phys
+  have := hU.nonempty_phys
   SourceFactors.sourceU_isIsometry_of_isMPU U hU.isMPU
     (sourceFactors U hU.ρ hU.ρ_posDef) hU.ρ_isDiag _
     hU.normalizedDiagonal_pow_eq_vecMulVec
 
 variable {U} in
 /-- The rank consequence of Lemma `lemuisometry` under the standing
-canonical-form-II convention: $d^2\le r\ell$.
+canonical-form-II convention: $|\alpha|^2\le r\ell$.
 
 Source: CPSV17 Lemma `lemuisometry` (lines 545--557). -/
 theorem IsMPUCanonicalFormII.mul_self_le_rightRank_mul_leftRank
     (hU : IsMPUCanonicalFormII U) :
-    d * d ≤ r[U] * ℓ[U] := by
+    Fintype.card α * Fintype.card α ≤ r[U] * ℓ[U] := by
   have h := Matrix.IsIsometry.card_le _ hU.sourceU_isIsometry
   simpa only [Fintype.card_prod, Fintype.card_fin, Nat.mul_comm ℓ[U]] using h
 
@@ -363,7 +360,7 @@ open Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ} (U : MPOTensor d D)
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (U : MPTensor (α × α) (Fin D))
 
 namespace SourceFactors
 
@@ -374,7 +371,7 @@ retained one-site endpoints.
 Source: CPSV17 equation `uUnitary` and Lemma `lemuisometry` (lines 545--557),
 with the fixed point in the diagonal coordinates of lines 269--280. -/
 theorem sourceU_gram_eq_normalized_mpo_input_tail_of_isDiag
-    [NeZero d] [NeZero D]
+    [Nonempty α] [NeZero D]
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
     (hρdiag : ρ.IsDiag) (hρtrace : Matrix.trace ρ = 1)
     (J : ℕ)
@@ -382,15 +379,15 @@ theorem sourceU_gram_eq_normalized_mpo_input_tail_of_isDiag
       transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J =
         Matrix.vecMulVec ρ.vec
           (1 : Matrix (Fin D) (Fin D) ℂ).vec)
-    (p q : Fin d × Fin d) :
+    (p q : α × α) :
     let K := J * (D * D)
     (∑ lr, sourceU U S lr q * star (sourceU U S lr p)) =
-      ((d : ℂ)⁻¹) ^ K *
-        ∑ τ : Fin K → Fin d, ∑ η : Fin (K + 2) → Fin d,
+      ((Fintype.card α : ℂ)⁻¹) ^ K *
+        ∑ τ : Fin K → α, ∑ η : Fin (K + 2) → α,
           star (mpo U (K + 2) η
-            ((finAddTwoArrowEquiv (Fin d) K).symm (p, τ))) *
+            ((finAddTwoArrowEquiv α K).symm (p, τ))) *
           mpo U (K + 2) η
-            ((finAddTwoArrowEquiv (Fin d) K).symm (q, τ)) := by
+            ((finAddTwoArrowEquiv α K).symm (q, τ)) := by
   dsimp only
   let K := J * (D * D)
   let ρ' : Fin (D * D) → ℂ :=
@@ -398,12 +395,12 @@ theorem sourceU_gram_eq_normalized_mpo_input_tail_of_isDiag
   let Φ' : Fin (D * D) → ℂ :=
     fun x ↦ (1 : Matrix (Fin D) (Fin D) ℂ).vec
       (finProdFinEquiv.symm x)
-  have hfixed := normalizedDiagonal_blockTensor_mul_sq_eq_vecMulVec_of_transfer_power
+  have hfixed := normalizedDiagonal_blockOp_mul_sq_eq_vecMulVec_of_transfer_power
     U ρ hρtrace J hpower
   have hK : normalizedDiagonal (doubleLayerTensor U) ^ K =
       Matrix.vecMulVec ρ' Φ' := by
     dsimp only [K, ρ', Φ'] at hfixed ⊢
-    rw [doubleLayerTensor_blockTensor, normalizedDiagonal_blockTensor] at hfixed
+    rw [doubleLayerTensor_blockOp, normalizedDiagonal_blockOp] at hfixed
     exact hfixed
   exact sourceU_gram_eq_normalized_input_tail U S hρdiag K hK p q
 

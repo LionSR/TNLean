@@ -85,8 +85,8 @@ namespace FiniteChainOperatorSymmetry
 The local matrix is explicit physical data. In the source symmetry class it
 is a real symmetric unitary involution.
 Source: arXiv:1703.09188, equation `SSymmetries-dagger`, lines 1305--1311. -/
-noncomputable def daggerWithPhysicalMatrix (Q : Matrix (Fin d) (Fin d) ℂ) :
-    FiniteChainOperatorSymmetry d where
+noncomputable def daggerWithPhysicalMatrix {α : Type*} [Fintype α] (Q : Matrix α α ℂ) :
+    FiniteChainOperatorSymmetry α where
   applicable := {N | 0 < N}
   action := fun {N} X ↦ (Matrix.piKronecker fun _ : Fin N ↦ Q) * Xᴴ * (Matrix.piKronecker fun _ :
       Fin N ↦ Q)
@@ -94,8 +94,8 @@ noncomputable def daggerWithPhysicalMatrix (Q : Matrix (Fin d) (Fin d) ℂ) :
 /-- The full action \(X\mapsto Q_NX^{\mathsf T}Q_N\), retaining its local
 physical matrix. Source: arXiv:1703.09188, equation `SSymmetries-transpose`,
 lines 1305--1311. -/
-noncomputable def transposeWithPhysicalMatrix (Q : Matrix (Fin d) (Fin d) ℂ) :
-    FiniteChainOperatorSymmetry d where
+noncomputable def transposeWithPhysicalMatrix {α : Type*} [Fintype α] (Q : Matrix α α ℂ) :
+    FiniteChainOperatorSymmetry α where
   applicable := {N | 0 < N}
   action := fun {N} X ↦ (Matrix.piKronecker fun _ : Fin N ↦ Q) * Xᵀ * (Matrix.piKronecker fun _ :
       Fin N ↦ Q)
@@ -139,8 +139,8 @@ Source: arXiv:1703.09188, conjugation at lines 1005--1010 and
 theorem conjugationSymmetry_tensorPhysicalId_semiconj (d x N : ℕ) :
     Function.Semiconj
       (fun X : Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ => tensorPhysicalIdOperator X x)
-      (fun X => (conjugationSymmetry d).action X)
-      (fun X => (conjugationSymmetry (d * x)).action X) := by
+      (fun X => (conjugationSymmetry (Fin d)).action X)
+      (fun X => (conjugationSymmetry (Fin (d * x))).action X) := by
   intro X
   exact operatorId_map_star X x
 
