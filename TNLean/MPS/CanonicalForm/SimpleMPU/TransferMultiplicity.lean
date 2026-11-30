@@ -44,26 +44,26 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] {D : ℕ} {A : MPTensor α (Fin D)}
 
-section CPSVCanonicalFormData
+section CanonicalFormData
 
-open MPTensor.CPSVCanonicalFormData
+open MPTensor.CanonicalFormData
 
 /-- The inclusion of a retained canonical block into the ambient bond space. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.ambientBlockInclusion
-    (data : CPSVCanonicalFormData A) (k : Fin data.r) :
+noncomputable def _root_.MPTensor.CanonicalFormData.ambientBlockInclusion
+    (data : CanonicalFormData A) (k : Fin data.r) :
     Matrix (Fin D) (Fin (data.dim k)) ℂ :=
   data.toRetainedBlockReconstructionData.ambientBlockInclusion k
 
 /-- A retained block inclusion into the ambient bond space is an isometry. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.ambientBlockInclusion_conjTranspose_mul_self
-    (data : CPSVCanonicalFormData A) (k : Fin data.r) :
+theorem _root_.MPTensor.CanonicalFormData.ambientBlockInclusion_conjTranspose_mul_self
+    (data : CanonicalFormData A) (k : Fin data.r) :
     (data.ambientBlockInclusion k)ᴴ * data.ambientBlockInclusion k = 1 := by
   exact data.toRetainedBlockReconstructionData.ambientBlockInclusion_conjTranspose_mul_self k
 
 /-- Ambient inclusions of distinct retained blocks have orthogonal ranges. -/
 private theorem
-    _root_.MPTensor.CPSVCanonicalFormData.ambientBlockInclusion_conjTranspose_mul_eq_zero
-    (data : CPSVCanonicalFormData A) {k l : Fin data.r} (hkl : k ≠ l) :
+    _root_.MPTensor.CanonicalFormData.ambientBlockInclusion_conjTranspose_mul_eq_zero
+    (data : CanonicalFormData A) {k l : Fin data.r} (hkl : k ≠ l) :
     (data.ambientBlockInclusion k)ᴴ * data.ambientBlockInclusion l = 0 := by
   simp only [ambientBlockInclusion,
     RetainedBlockReconstructionData.ambientBlockInclusion, Matrix.conjTranspose_mul,
@@ -74,15 +74,15 @@ private theorem
 
 /-- The CPSV reconstruction intertwines an ambient block inclusion with the
 corresponding weighted canonical block. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.mul_ambientBlockInclusion
-    (data : CPSVCanonicalFormData A) (k : Fin data.r) (i : α) :
+theorem _root_.MPTensor.CanonicalFormData.mul_ambientBlockInclusion
+    (data : CanonicalFormData A) (k : Fin data.r) (i : α) :
     A i * data.ambientBlockInclusion k =
       data.ambientBlockInclusion k * (data.weights k • data.blocks k i) := by
   exact data.toRetainedBlockReconstructionData.mul_ambientBlockInclusion k i
 
 /-- Compressing a matrix supported in one ambient block corner recovers that matrix. -/
-private theorem _root_.MPTensor.CPSVCanonicalFormData.ambientBlockCompression_self
-    (data : CPSVCanonicalFormData A) (k : Fin data.r)
+private theorem _root_.MPTensor.CanonicalFormData.ambientBlockCompression_self
+    (data : CanonicalFormData A) (k : Fin data.r)
     (X : Matrix (Fin (data.dim k)) (Fin (data.dim k)) ℂ) :
     (data.ambientBlockInclusion k)ᴴ *
         (data.ambientBlockInclusion k * X * (data.ambientBlockInclusion k)ᴴ) *
@@ -93,8 +93,8 @@ private theorem _root_.MPTensor.CPSVCanonicalFormData.ambientBlockCompression_se
   rw [Matrix.mul_one]
 
 /-- Compressing a matrix supported in a different ambient block corner gives zero. -/
-private theorem _root_.MPTensor.CPSVCanonicalFormData.ambientBlockCompression_eq_zero_of_ne
-    (data : CPSVCanonicalFormData A) {k l : Fin data.r} (hkl : k ≠ l)
+private theorem _root_.MPTensor.CanonicalFormData.ambientBlockCompression_eq_zero_of_ne
+    (data : CanonicalFormData A) {k l : Fin data.r} (hkl : k ≠ l)
     (X : Matrix (Fin (data.dim l)) (Fin (data.dim l)) ℂ) :
     (data.ambientBlockInclusion k)ᴴ *
         (data.ambientBlockInclusion l * X * (data.ambientBlockInclusion l)ᴴ) *
@@ -106,8 +106,8 @@ private theorem _root_.MPTensor.CPSVCanonicalFormData.ambientBlockCompression_eq
 
 /-- Nonzero matrices placed in the distinct ambient canonical-block corners are
 linearly independent. -/
-private theorem _root_.MPTensor.CPSVCanonicalFormData.linearIndependent_ambientBlockCorners
-    (data : CPSVCanonicalFormData A)
+private theorem _root_.MPTensor.CanonicalFormData.linearIndependent_ambientBlockCorners
+    (data : CanonicalFormData A)
     (X : (k : Fin data.r) → Matrix (Fin (data.dim k)) (Fin (data.dim k)) ℂ)
     (hX : ∀ k, X k ≠ 0) :
     LinearIndependent ℂ (fun k : Fin data.r =>
@@ -139,7 +139,7 @@ private theorem _root_.MPTensor.CPSVCanonicalFormData.linearIndependent_ambientB
 
 /-- A normal MPS block has a nonzero fixed vector for its transfer map. -/
 private theorem
-    _root_.MPTensor.CPSVCanonicalFormData.exists_nonzero_transferMap_fixedVector_of_normal
+    _root_.MPTensor.CanonicalFormData.exists_nonzero_transferMap_fixedVector_of_normal
     {n : ℕ} {B : MPTensor α (Fin n)} (hB : IsNormalTensor B) :
     ∃ X : Matrix (Fin n) (Fin n) ℂ, X ≠ 0 ∧ Kraus.transferMap B X = X := by
   have hone : (1 : ℂ) ∈ peripheralEigenvalues (Kraus.transferMap B) := by
@@ -149,34 +149,34 @@ private theorem
   exact ⟨X, hX.2, by simpa using hX.apply_eq_smul⟩
 
 /-- A chosen nonzero transfer fixed vector for one retained normal block. -/
-private noncomputable def _root_.MPTensor.CPSVCanonicalFormData.blockFixedVector
-    (data : CPSVCanonicalFormData A) (k : Fin data.r) :
+private noncomputable def _root_.MPTensor.CanonicalFormData.blockFixedVector
+    (data : CanonicalFormData A) (k : Fin data.r) :
     Matrix (Fin (data.dim k)) (Fin (data.dim k)) ℂ :=
   Classical.choose (exists_nonzero_transferMap_fixedVector_of_normal (data.blocks_normal k))
 
 /-- The chosen normal-block fixed vector is nonzero. -/
-private theorem _root_.MPTensor.CPSVCanonicalFormData.blockFixedVector_ne
-    (data : CPSVCanonicalFormData A) (k : Fin data.r) :
+private theorem _root_.MPTensor.CanonicalFormData.blockFixedVector_ne
+    (data : CanonicalFormData A) (k : Fin data.r) :
     data.blockFixedVector k ≠ 0 :=
   (Classical.choose_spec
     (exists_nonzero_transferMap_fixedVector_of_normal (data.blocks_normal k))).1
 
 /-- The chosen normal-block vector is fixed by the unweighted block transfer map. -/
-private theorem _root_.MPTensor.CPSVCanonicalFormData.transferMap_blockFixedVector
-    (data : CPSVCanonicalFormData A) (k : Fin data.r) :
+private theorem _root_.MPTensor.CanonicalFormData.transferMap_blockFixedVector
+    (data : CanonicalFormData A) (k : Fin data.r) :
     Kraus.transferMap (data.blocks k) (data.blockFixedVector k) = data.blockFixedVector k :=
   (Classical.choose_spec
     (exists_nonzero_transferMap_fixedVector_of_normal (data.blocks_normal k))).2
 
 /-- The transfer eigenvalue contributed by a weighted block. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.transferEigenvalue
-    (data : CPSVCanonicalFormData A) (k : Fin data.r) : ℂ :=
+noncomputable def _root_.MPTensor.CanonicalFormData.transferEigenvalue
+    (data : CanonicalFormData A) (k : Fin data.r) : ℂ :=
   data.weights k * starRingEnd ℂ (data.weights k)
 
 /-- The weighted block acts on its unweighted fixed vector with eigenvalue
 `weight * star weight`. -/
-private theorem _root_.MPTensor.CPSVCanonicalFormData.transferMap_weightedBlock_blockFixedVector
-    (data : CPSVCanonicalFormData A) (k : Fin data.r) :
+private theorem _root_.MPTensor.CanonicalFormData.transferMap_weightedBlock_blockFixedVector
+    (data : CanonicalFormData A) (k : Fin data.r) :
     Kraus.transferMap (fun i => data.weights k • data.blocks k i)
         (data.blockFixedVector k) =
       data.transferEigenvalue k • data.blockFixedVector k := by
@@ -184,14 +184,14 @@ private theorem _root_.MPTensor.CPSVCanonicalFormData.transferMap_weightedBlock_
   simp [transferEigenvalue]
 
 /-- The ambient matrix obtained by transporting one block fixed vector. -/
-private noncomputable def _root_.MPTensor.CPSVCanonicalFormData.ambientFixedVector
-    (data : CPSVCanonicalFormData A) (k : Fin data.r) : Matrix (Fin D) (Fin D) ℂ :=
+private noncomputable def _root_.MPTensor.CanonicalFormData.ambientFixedVector
+    (data : CanonicalFormData A) (k : Fin data.r) : Matrix (Fin D) (Fin D) ℂ :=
   data.ambientBlockInclusion k * data.blockFixedVector k *
     (data.ambientBlockInclusion k)ᴴ
 
 /-- A block's transported ambient vector is nonzero. -/
-private theorem _root_.MPTensor.CPSVCanonicalFormData.ambientFixedVector_ne
-    (data : CPSVCanonicalFormData A) (k : Fin data.r) :
+private theorem _root_.MPTensor.CanonicalFormData.ambientFixedVector_ne
+    (data : CanonicalFormData A) (k : Fin data.r) :
     data.ambientFixedVector k ≠ 0 := by
   intro hzero
   apply data.blockFixedVector_ne k
@@ -204,8 +204,8 @@ private theorem _root_.MPTensor.CPSVCanonicalFormData.ambientFixedVector_ne
 
 /-- Before spectral normalization, the transported ambient vector has the weighted
 block eigenvalue `weight * star weight`. -/
-private theorem _root_.MPTensor.CPSVCanonicalFormData.transferMap_ambientFixedVector
-    (data : CPSVCanonicalFormData A) (k : Fin data.r) :
+private theorem _root_.MPTensor.CanonicalFormData.transferMap_ambientFixedVector
+    (data : CanonicalFormData A) (k : Fin data.r) :
     Kraus.transferMap A (data.ambientFixedVector k) =
       data.transferEigenvalue k • data.ambientFixedVector k := by
   rw [ambientFixedVector, transferMap_conj_of_intertwine A
@@ -216,14 +216,14 @@ private theorem _root_.MPTensor.CPSVCanonicalFormData.transferMap_ambientFixedVe
   simp [Matrix.mul_smul, Matrix.smul_mul]
 
 /-- A block's weighted transfer eigenvalue is nonzero. -/
-private theorem _root_.MPTensor.CPSVCanonicalFormData.transferEigenvalue_ne
-    (data : CPSVCanonicalFormData A) (k : Fin data.r) :
+private theorem _root_.MPTensor.CanonicalFormData.transferEigenvalue_ne
+    (data : CanonicalFormData A) (k : Fin data.r) :
     data.transferEigenvalue k ≠ 0 := by
   simp [transferEigenvalue, data.weights_ne_zero k]
 
 /-- Shifted ambient transfer traces normalize every weighted-block eigenvalue to one. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.transferEigenvalue_eq_one
-    (data : CPSVCanonicalFormData A)
+theorem _root_.MPTensor.CanonicalFormData.transferEigenvalue_eq_one
+    (data : CanonicalFormData A)
     (htrace : ∀ N, 1 < N →
       Matrix.trace (transferMatrix (Kraus.transferMap A) ^ N) = 1)
     (k : Fin data.r) :
@@ -245,8 +245,8 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.transferEigenvalue_eq_one
 
 /-- Under shifted ambient transfer traces, each transported block vector
 is fixed by the ambient transfer map. -/
-private theorem _root_.MPTensor.CPSVCanonicalFormData.transferMap_ambientFixedVector_eq_self
-    (data : CPSVCanonicalFormData A)
+private theorem _root_.MPTensor.CanonicalFormData.transferMap_ambientFixedVector_eq_self
+    (data : CanonicalFormData A)
     (htrace : ∀ N, 1 < N →
       Matrix.trace (transferMatrix (Kraus.transferMap A) ^ N) = 1)
     (k : Fin data.r) :
@@ -257,7 +257,7 @@ private theorem _root_.MPTensor.CPSVCanonicalFormData.transferMap_ambientFixedVe
 /-- The shifted trace hypothesis bounds the one-eigenspace of the squared
 transfer matrix by one dimension. -/
 private theorem
-    _root_.MPTensor.CPSVCanonicalFormData.finrank_eigenspace_one_transferMatrix_sq_le_one
+    _root_.MPTensor.CanonicalFormData.finrank_eigenspace_one_transferMatrix_sq_le_one
     (htrace : ∀ N, 1 < N →
       Matrix.trace (transferMatrix (Kraus.transferMap A) ^ N) = 1) :
     Module.finrank ℂ
@@ -285,8 +285,8 @@ private theorem
           (Polynomial.X_sub_C_ne_zero 1)
 
 /-- The canonical blocks give linearly independent ambient transfer fixed vectors. -/
-private theorem _root_.MPTensor.CPSVCanonicalFormData.linearIndependent_ambientFixedVector
-    (data : CPSVCanonicalFormData A) :
+private theorem _root_.MPTensor.CanonicalFormData.linearIndependent_ambientFixedVector
+    (data : CanonicalFormData A) :
     LinearIndependent ℂ data.ambientFixedVector := by
   change LinearIndependent ℂ (fun k : Fin data.r =>
     data.ambientBlockInclusion k * data.blockFixedVector k *
@@ -301,8 +301,8 @@ This is the algebraic-multiplicity step in arXiv:1703.09188, Proposition
 `prop:normal-tensor`, lines 349--354. No full-support, positivity,
 normality, diagonalizability, or first-moment hypothesis is required for the
 ambient tensor. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.r_eq_one_of_shifted_transfer_trace
-    (data : CPSVCanonicalFormData A)
+theorem _root_.MPTensor.CanonicalFormData.r_eq_one_of_shifted_transfer_trace
+    (data : CanonicalFormData A)
     (htrace : ∀ N, 1 < N →
       Matrix.trace (transferMatrix (Kraus.transferMap A) ^ N) = 1) :
     data.r = 1 := by
@@ -371,6 +371,6 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.r_eq_one_of_shifted_transfer_trace
   rw [Fintype.card_fin] at hcard_le_finrank
   omega
 
-end CPSVCanonicalFormData
+end CanonicalFormData
 
 end MPSTensor

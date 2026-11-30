@@ -144,7 +144,7 @@ theorem gInjTensor_isTransferIdempotent (e : G ≃ Fin n) :
   refine LinearMap.ext fun X => Matrix.ext fun a b => ?_
   obtain ⟨α, rfl⟩ := e.surjective a
   obtain ⟨β, rfl⟩ := e.surjective b
-  simp only [LinearMap.comp_apply, gInjTensor_transferMap_apply]
+  simp only [Module.End.mul_apply, gInjTensor_transferMap_apply]
   have hshift : ∀ m : G, ∑ l : G, X (e (α * m * l)) (e (β * m * l)) =
       ∑ l : G, X (e (α * l)) (e (β * l)) := fun m => by
     simpa [mul_assoc] using Equiv.sum_comp (Equiv.mulLeft m) fun l => X (e (α * l)) (e (β * l))

@@ -41,12 +41,12 @@ interaction range \(S+1\) is at most \(3D^5\).
 Source: arXiv:1606.00608, lines 317--345; the additional site is that of
 the intersection argument in arXiv:2011.12127, lines 2087--2094. -/
 theorem
-    _root_.MPTensor.CPSVCanonicalFormData.exists_positive_wordTupleSpanTop_succ_le_three_bondDim_pow_five
-    {A : MPTensor α (Fin D)} (data : CPSVCanonicalFormData A) :
+    _root_.MPTensor.CanonicalFormData.exists_positive_wordTupleSpanTop_succ_le_three_bondDim_pow_five
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) :
     ∃ S : ℕ, 0 < S ∧ S + 1 ≤ 3 * D ^ 5 ∧
       WordTupleSpanTop (fun j ↦ data.blocks (data.representativeIndex j)) S := by
   classical
-  exact IsCPSVBasisOfNormalTensors.exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five
+  exact IsBasisOfNormalTensors.exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five
     (NeZero.pos D) data.sum_representative_dim_le data.bntRefinement.representativesBNT
 
 variable [Nonempty α]
@@ -55,8 +55,8 @@ variable [Nonempty α]
 precisely the periodic BNT span as its kernel on every ring \(N\geq L\).
 This includes \(N=L=3D^5\). Source: arXiv:1606.00608, lines 317--345,
 and arXiv:2011.12127, Section IV.C, lines 2114--2129. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.ker_parentHamiltonian_eq_of_three_bondDim_pow_five_le
-    {A : MPTensor α (Fin D)} (data : CPSVCanonicalFormData A) {L N : ℕ}
+theorem _root_.MPTensor.CanonicalFormData.ker_parentHamiltonian_eq_of_three_bondDim_pow_five_le
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {L N : ℕ}
     (hL : 3 * D ^ 5 ≤ L) (hLN : L ≤ N) :
     haveI : NeZero N := ⟨by
       obtain ⟨S, hS, hBound, -⟩ :=
@@ -77,10 +77,10 @@ ring \(N=L=R\) is included.
 This combines the blocking estimate of arXiv:1606.00608, lines 317--345,
 with the block-injective ground-space theorem of arXiv:2011.12127,
 Section IV.C, lines 2114--2129. -/
-theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_ker_sum_eq_of_bounded_range
-    {A : MPTensor α (Fin D)} (hA : IsCPSVCanonicalForm A) :
+theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_ker_sum_eq_of_bounded_range
+    {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) :
     ∃ (g : ℕ) (dim : Fin g → ℕ) (B : (j : Fin g) → MPTensor α (Fin (dim j))) (R : ℕ),
-      IsCPSVBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩) ∧
+      IsBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩) ∧
       0 < R ∧ R ≤ 3 * D ^ 5 ∧
       ∀ {L N : ℕ} [NeZero N], R ≤ L → L ≤ N →
         ∀ H : Fin N → EuclideanSpace ℂ (Fin N → α) →ₗ[ℂ] EuclideanSpace ℂ (Fin N → α),

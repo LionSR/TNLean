@@ -39,9 +39,9 @@ reconstruction from full-support isometries.
 
 \begin{lemma}[Transfer-retract data imply transfer-map idempotence]%
     \label{thm:mpdo_transfer_retract_implies_zcl}
-    \lean{MPOTensor.TransferRetractData.isZCL}
+    \lean{MPOTensor.TransferRetractData.isTransferIdempotent}
     \leanok
-    \uses{def:mpdo_fusion_isometry,def:mpo_is_zcl}
+    \uses{def:mpdo_fusion_isometry,def:mps_transfer_idempotence}
     A one-site transfer-retract datum implies doubled-index transfer-map
     idempotence.
 \end{lemma}
@@ -59,9 +59,9 @@ reconstruction from full-support isometries.
 
 \begin{lemma}[One-site transfer-retract criterion]%
     \label{thm:mpdo_one_site_transfer_retract_iff_zcl}
-    \lean{MPOTensor.transferRetractData_one_iff_isZCL}
+    \lean{MPOTensor.transferRetractData_one_iff_isTransferIdempotent}
     \leanok
-    \uses{def:mpdo_fusion_isometry,def:mpo_is_zcl}
+    \uses{def:mpdo_fusion_isometry,def:mps_transfer_idempotence}
     A one-site transfer-retract datum exists if and only if the doubled-index
     MPO transfer map is idempotent.
 \end{lemma}
@@ -73,9 +73,9 @@ reconstruction from full-support isometries.
 
 \begin{lemma}[Transfer retracts at positive blocked sizes]%
     \label{thm:mpdo_transfer_retract_of_zcl}
-    \lean{MPOTensor.transferRetractData_of_isZCL}
+    \lean{MPOTensor.transferRetractData_of_isTransferIdempotent}
     \leanok
-    \uses{def:mpdo_fusion_isometry,def:mpo_is_zcl}
+    \uses{def:mpdo_fusion_isometry,def:mps_transfer_idempotence}
     If the doubled-index transfer map is idempotent, then transfer-retract data
     exist at every positive blocked size.
 \end{lemma}

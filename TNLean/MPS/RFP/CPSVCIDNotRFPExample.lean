@@ -254,7 +254,7 @@ theorem cpsvExample34_not_isTransferIdempotent :
     ¬ IsTransferIdempotent cpsvExample34Tensor := by
   intro hIdem
   have h := congr_fun (congr_arg DFunLike.coe hIdem) offDiagonalUnit
-  simp only [LinearMap.comp_apply, cpsvExample34_transferMap_offDiagonalUnit,
+  simp only [Module.End.mul_apply, cpsvExample34_transferMap_offDiagonalUnit,
     map_smul] at h
   have h01 := congrFun (congrFun h 0) 1
   have hscalar : invSqrtTwo * invSqrtTwo =
@@ -262,14 +262,6 @@ theorem cpsvExample34_not_isTransferIdempotent :
     simpa [offDiagonalUnit] using h01
   rw [← pow_two, invSqrtTwo_sq] at hscalar
   exact cpsvExample34_invSqrtTwo_ne_half hscalar.symm
-
-/-- The exact tensor in CPSV16, Example 3.4 has no physical blocking isometry,
-so it fails the source equation `AA=A` and is not a pure-state RFP. -/
-theorem cpsvExample34_not_hasPhysicalBlockingIsometry :
-    ¬ HasPhysicalBlockingIsometry cpsvExample34Tensor := by
-  intro hBlocking
-  exact cpsvExample34_not_isTransferIdempotent
-    ((isTransferIdempotent_iff_hasPhysicalBlockingIsometry _).mpr hBlocking)
 
 private theorem cpsvExample34_blocked_overlap_sum (n : ℕ) :
     ∑ σ : Fin n → Fin 2,

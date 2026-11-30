@@ -186,21 +186,17 @@ periodic state factors into a product of nearest-neighbor entangled pairs.
 \begin{lemma}[The fixed-point tensor is a renormalization fixed point]
     \label{thm:prep_fixed_point_tensor_rfp}
     \lean{MPSTensor.isTransferIdempotent_fixedPointTensor}
-    \lean{MPSTensor.hasPhysicalBlockingIsometry_fixedPointTensor}
     \leanok
-    \uses{def:prep_fixed_point_tensor,def:mps_transfer_idempotence,def:physical_blocking_isometry}
+    \uses{def:prep_fixed_point_tensor,def:mps_transfer_idempotence}
     Let $\sigma$ be positive semidefinite with $\tr\sigma=1$. Then
-    $\E_{P_\infty}^2=\E_{P_\infty}$, and $P_\infty$ has a physical blocking
-    isometry.
+    $\E_{P_\infty}^2=\E_{P_\infty}$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:prep_transfer_fixed_point_tensor,thm:physical_blocking_isometry_iff_transfer_idempotence}
+    \uses{thm:prep_transfer_fixed_point_tensor}
     By Lemma~\ref{thm:prep_transfer_fixed_point_tensor},
     $\E_{P_\infty}$ is the projection $X\mapsto\tr(X)\,\sigma$, which is
-    idempotent because $\tr\sigma=1$. The physical blocking isometry
-    follows from
-    Theorem~\ref{thm:physical_blocking_isometry_iff_transfer_idempotence}.
+    idempotent because $\tr\sigma=1$.
 \end{proof}
 
 \begin{lemma}[Normalization of the entangled pair]

@@ -23,9 +23,6 @@ networks, following arXiv:1606.00608, lines 736–741.
   space.
 * `MPOTensor.isSourceZCL_of_physTraceTransfer_sq`: literal idempotence of the
   physical-trace transfer gives the up-to-scalar relation.
-* `MPOTensor.IsZCL`: the MPO transfer map is idempotent.
-* `MPOTensor.isZCL_iff_isTransferIdempotent`: this condition is equivalent to the
-  pure-state RFP condition for the tensor on the pair alphabet.
 
 ## References
 
@@ -37,37 +34,6 @@ open scoped Matrix
 namespace MPOTensor
 
 variable {d D : ℕ}
-
-/-- An MPO tensor has **zero correlation length** when its transfer map is
-*literally* idempotent: `E_M ∘ E_M = E_M`.
-
-**Scope restriction (different transfer object):** The source's mixed-state ZCL
-diagram (arXiv:1606.00608, Definition 4.2, lines 735--739) is literal
-idempotence of the physical-trace transfer `physTraceTransfer M`. The condition
-here is instead literal idempotence of the doubled-index completely positive
-map `transferMap M`. These are different transfer objects. The deviation is
-witnessed by
-`MPOTensor.exists_isPRFP_not_isZCL`: the rescaled purification
-`d = dK = 2`, `D = 1`, `A = [1/√2, 0, 0, 1/√2]` is a purification
-renormalization fixed point, yet its transfer map is `½ • id`, so
-`E_M ∘ E_M = ¼ • id ≠ E_M`; the trace contraction in the purification has dropped
-the leading eigenvalue from `1` to `½`. The predicate
-`IsPhysicalTraceIdempotent` records the paper's literal fixed-tensor diagram.
-The separate predicate `IsSourceZCL` uses the same physical-trace object but
-allows a positive scalar, giving a broader scale-invariant relation. Recorded
-in <https://sirui-lu.com/QICLean/paper-gaps/cpsv16_zcl_canonical_form_normalization.pdf>.
-
-See arXiv:1606.00608, lines 735–739 (and the canonical-form characterization at
-line 1248), and arXiv:2011.12127, Section II.E.2, lines 937–939. -/
-def IsZCL (M : MPOTensor d D) : Prop :=
-  transferMap M ∘ₗ transferMap M = transferMap M
-
-/-- ZCL for an MPO tensor is equivalent to the pure-state RFP condition for
-the tensor `M` on the pair alphabet. Both statements assert idempotence of the
-same transfer map. -/
-theorem isZCL_iff_isTransferIdempotent (M : MPOTensor d D) :
-    IsZCL M ↔ MPSTensor.IsTransferIdempotent M := by
-  rw [IsZCL, MPSTensor.IsTransferIdempotent, transferMap_eq_kraus_transferMap]
 
 /-- The **physical-trace transfer** `𝒯_M = ∑_i M^{ii}` of an MPO tensor: the
 single bond matrix obtained by closing the ket and bra physical legs of one
@@ -86,7 +52,7 @@ zero-correlation-length diagram of arXiv:1606.00608, Definition 4.2,
 lines 735--739, when its physical-trace transfer is idempotent. This predicate
 records the fixed-tensor equation from the source and is distinct from both the
 scale-invariant relation `IsSourceZCL` and doubled-index transfer idempotence
-`IsZCL`. -/
+`MPSTensor.IsTransferIdempotent`. -/
 def IsPhysicalTraceIdempotent (M : MPOTensor d D) : Prop :=
   IsIdempotentElem (physTraceTransfer M)
 
@@ -114,7 +80,7 @@ be substituted unchanged into fixed-tensor implications such as Theorem 4.9.
 Documented in <https://sirui-lu.com/QICLean/paper-gaps/cpsv16_zcl_canonical_form_normalization.pdf>.
 
 The relation uses the paper's physical-trace transfer object `𝒯_M`, unlike
-`MPOTensor.IsZCL`, which records idempotence of the doubled-index map
+`MPSTensor.IsTransferIdempotent`, which records idempotence of the doubled-index map
 `transferMap`. -/
 def IsSourceZCL (M : MPOTensor d D) : Prop :=
   physTraceTransfer M ≠ 0 ∧

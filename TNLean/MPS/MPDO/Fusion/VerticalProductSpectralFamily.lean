@@ -450,7 +450,7 @@ theorem exists_blockedBNT_gaugePhase_of_flatBlock
     (dim₂ : Fin g₂ → ℕ)
     (A₂ : (γ : Fin g₂) → MPOTensor D (dim₂ γ))
     [∀ γ, NeZero (dim₂ γ)]
-    (hBNT₂ : MPSTensor.IsCPSVBasisOfNormalTensors
+    (hBNT₂ : MPSTensor.IsBasisOfNormalTensors
       (verticalTensor (blockTwo M)) (fun γ ↦ ⟨dim₂ γ, A₂ γ⟩)) :
     ∀ j : Fin (Fintype.card S.ActiveLabel),
       ∃ γ : Fin g₂, ∃ hdim : dim₂ γ = S.flatDim j,
@@ -470,12 +470,12 @@ theorem exists_blockedBNT_gaugePhase_of_flatBlock
       (verticalTensor (blockTwo M))
       (retainedVerticalProductTensor dim mult weight B)
       (verticalCoisometrySquare U) hsquare.1 hsquare.2
-  have hBNTProduct : MPSTensor.IsCPSVBasisOfNormalTensors
+  have hBNTProduct : MPSTensor.IsBasisOfNormalTensors
       (retainedVerticalProductTensor dim mult weight B)
       (fun γ ↦ ⟨dim₂ γ, A₂ γ⟩) :=
     hBNT₂.of_sameMPV₂Pos hSame
   have hCharacterization :=
-    (MPSTensor.isCPSVBasisOfNormalTensors_iff_canonicalForm_covered_and_minimal
+    (MPSTensor.isBasisOfNormalTensors_iff_canonicalForm_covered_and_minimal
       (retainedVerticalProductTensor dim mult weight B)
       S.flatCoefficient S.flatBlock A₂ S.flatBlock_normal S.flatCoefficient_ne
       S.flat_sameMPV₂Pos).mp hBNTProduct

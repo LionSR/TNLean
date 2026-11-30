@@ -12,5 +12,4 @@ import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
 import TNLean.PEPS.Approximation.Routing.GroundStateApproximation
 import TNLean.PEPS.Approximation.Routing.PartyColumnRouting
 import TNLean.PEPS.Approximation.Routing.RoutedContraction
-import TNLean.PEPS.Approximation.Routing.SquareGridColumn
 import TNLean.PEPS.Approximation.Routing.VectorColumn

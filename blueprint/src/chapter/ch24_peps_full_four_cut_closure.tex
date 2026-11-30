@@ -135,7 +135,7 @@ finite physical alphabet $Y_v$.
         TNLean.PEPS.DependentTorus.exists_canonicalProjector_bondProduct_eq_closure,
         TNLean.PEPS.DependentTorus.canonicalProjector_bondProduct_mem_closureSpan}
     \leanok
-    \uses{def:peps_full_four_cut_canonical,def:peps_dependent_bond_product,def:peps_bond_flat}
+    \uses{def:peps_full_four_cut_canonical,def:peps_dependent_bond_product,lem:peps_torus_parallel_section}
     For every bond assignment $p$,
     $\mathcal P b_p=\mathcal N_{A^0}((U_e(p_e))_e)$.
     If $p$ is flat, then $\mathcal P b_p=\zeta_{A^0}(g,h)\in\mathcal Z_{A^0}$
@@ -155,7 +155,7 @@ finite physical alphabet $Y_v$.
     \label{thm:peps_full_four_cut_nonflat_zero}
     \lean{TNLean.PEPS.DependentTorus.coefficient_eq_zero_of_mem_fourCutSpace_not_flat}
     \leanok
-    \uses{def:peps_full_four_cut_space,def:peps_dependent_bond_coefficient,def:peps_bond_flat}
+    \uses{def:peps_full_four_cut_space,def:peps_dependent_bond_coefficient,thm:peps_bond_flat_transport}
     If every $U_e$ is semi-regular, $\psi\in\mathcal I_{A^0}$, and $p$ is
     not flat, then $c_p(\psi)=0$.
 \end{lemma}

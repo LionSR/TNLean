@@ -40,8 +40,8 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 those of its distinct normal representatives, including all multiplicity
 copies and the ambient reconstruction in CPSV16, equations `II_CF1` and
 `decBSV`. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.hamiltonian_parentRingInteraction_eq_representatives
-    {A : MPTensor α (Fin D)} (data : CPSVCanonicalFormData A)
+theorem _root_.MPTensor.CanonicalFormData.hamiltonian_parentRingInteraction_eq_representatives
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A)
     {R : ℕ} (hR : 0 < R) (N : ℕ) [NeZero N] :
     (parentRingInteraction A R N).hamiltonian = (parentRingInteraction
       (toTensorFromBlocks (fun _ ↦ 1)
@@ -59,8 +59,8 @@ at least one more than a supplied simultaneous injectivity length of its normal
 representatives. Multiplicities and ambient reconstruction remain part of the
 original tensor. Source: CPGSV21, Section IV.C, lines 2114--2129 and 2183--2187. -/
 theorem
-    _root_.MPTensor.CPSVCanonicalFormData.exists_parentRingInteraction_uniform_gap_of_wordTupleSpanTop
-    {A : MPTensor α (Fin D)} (data : CPSVCanonicalFormData A) {S R : ℕ}
+    _root_.MPTensor.CanonicalFormData.exists_parentRingInteraction_uniform_gap_of_wordTupleSpanTop
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) {S R : ℕ}
     (hS : 0 < S)
     (hSpan : WordTupleSpanTop
       (fun j ↦ data.blocks (data.representativeIndex j)) S)
@@ -82,10 +82,10 @@ theorem
 every supplied simultaneous injectivity length yields the uniform gap at the
 corresponding interaction range. Source: CPGSV21, Section IV.C,
 lines 2114--2129 and 2183--2187. -/
-theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_uniform_gap_of_wordTupleSpanTop
-    {A : MPTensor α (Fin D)} (hA : IsCPSVCanonicalForm A) :
+theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_uniform_gap_of_wordTupleSpanTop
+    {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) :
     ∃ (g : ℕ) (dim : Fin g → ℕ) (B : (j : Fin g) → MPTensor α (Fin (dim j))),
-      IsCPSVBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩) ∧
+      IsBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩) ∧
       ∀ {S R : ℕ}, 0 < S → WordTupleSpanTop B S → S + 1 ≤ R →
         ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], ∀ μ : ℂ, Module.End.HasEigenvalue
           (Matrix.toEuclideanLin (parentRingInteraction A R N).hamiltonian) μ →

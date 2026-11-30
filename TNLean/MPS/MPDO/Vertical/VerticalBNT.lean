@@ -55,7 +55,7 @@ and BNT-refined horizontal form supply these interfaces.
 * `IsHorizontalCF.exists_verticalBNTGrouping_with_isometry`: the normalized
   vertical corners grouped into BNT representatives, with the physical
   isometries and literal reconstruction retained.
-* `MPTensor.IsCPSVCanonicalForm.exists_verticalBNTGrouping_with_isometry`:
+* `MPTensor.IsCanonicalForm.exists_verticalBNTGrouping_with_isometry`:
   the same conclusion from literal CPSV canonical form.
 
 ### References
@@ -245,7 +245,7 @@ def HasVerticalBNTGroupingWithIsometry (M : MPOTensor d D) : Prop :=
                   (blocks (classes.repr j))) v *
                 (↑((X j q)⁻¹) : Matrix (Fin (dim (classes.enum j q)))
                   (Fin (dim (classes.enum j q))) ℂ))) ∧
-        MPSTensor.IsCPSVBasisOfNormalTensors
+        MPSTensor.IsBasisOfNormalTensors
           (MPTensor.toTensorFromBlocks (α := Fin D × Fin D) (μ := μ) blocks)
           (fun j => ⟨dim (classes.repr j), blocks (classes.repr j)⟩) ∧
         MPSTensor.BlocksNotGaugePhaseEquiv
@@ -450,7 +450,7 @@ theorem exists_verticalBNTGrouping_with_isometry_of_decomposition
       exact hμPos (classes.repr j)
     obtain ⟨N, hne⟩ := hCompression j q
     exact sector_weight_pos hM (hSector j q₀) hRefPos (hSector j q) N hne
-  have hBNT : MPSTensor.IsCPSVBasisOfNormalTensors
+  have hBNT : MPSTensor.IsBasisOfNormalTensors
       (MPTensor.toTensorFromBlocks (α := Fin D × Fin D) (μ := μ) blocks)
       (fun j => ⟨dim (classes.repr j), blocks (classes.repr j)⟩) := by
     refine ⟨fun j => hNormal (classes.repr j), ?_, ?_⟩

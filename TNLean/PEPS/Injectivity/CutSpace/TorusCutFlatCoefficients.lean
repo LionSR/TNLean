@@ -131,11 +131,12 @@ of the derived bond-product expansion. -/
 theorem torusBondCoefficientExtraction_eq_zero_of_mem_fourTorusCutSpace_not_flat
     (Uh Uv : TorusVertex 2 2 → G →* Matrix V V ℂ)
     (hU : IsSemiRegularTorusBondFamily Uh Uv)
-    (p : TorusBondLabels 2 2 G) (hp : ¬IsTorusBondFlat p)
+    (p : TorusBondLabels 2 2 G) (hp : ¬IsTorusFlat p.1 (fun v ↦ (p.2 v)⁻¹))
     {ψ : (TorusVertex 2 2 → V × V × V × V) → ℂ}
     (hψ : ψ ∈ fourTorusCutSpace (torusMatchedAveragingSites Uh Uv)) :
     torusBondCoefficientExtraction Uh Uv p ψ = 0 := by
   classical
+  rw [isTorusFlat_iff_bond] at hp
   obtain ⟨v, hv⟩ := not_forall.mp hp
   exact torusBondCoefficientExtraction_eq_zero_of_mem_torusCutSpace Uh Uv hU v.1 v.2 p hv
     ((mem_torusCutSpace_iff _ _ _ _).mpr ((mem_fourTorusCutSpace_iff _ _).mp hψ v.1 v.2))

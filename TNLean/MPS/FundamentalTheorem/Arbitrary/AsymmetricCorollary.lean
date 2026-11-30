@@ -14,7 +14,7 @@ import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 /-!
 # The asymmetric fundamental theorem as a corollary
 
-Let `B'` be in the canonical form of arXiv:1606.00608 (`CPSVCanonicalFormData`), with normal blocks
+Let `B'` be in the canonical form of arXiv:1606.00608 (`CanonicalFormData`), with normal blocks
 `A_k` of positive bond dimensions `D_k` and nonzero weights `μ_k`. A tensor `B` has the same states
 as `B'` exactly when
 `B` has a multi-block reduction onto the weighted blocks `(μ_k A_k)_k`, and it then has
@@ -30,7 +30,7 @@ dimension are admissible.
 
 ## Main results
 
-* `MPTensor.CPSVCanonicalFormData.sameMPV₂Pos_iff_exists_multiBlockCompression_z_eq`.
+* `MPTensor.CanonicalFormData.sameMPV₂Pos_iff_exists_multiBlockCompression_z_eq`.
 * `MPSTensor.forall_trace_evalWord_eq_sum_iff_nonempty_multiBlockCompression_of_isNormal`.
 -/
 
@@ -43,7 +43,7 @@ variable {d DB : ℕ}
 /-- The word traces of a tensor in canonical form are the sums of the word traces of its
 weighted blocks (`mpv_eq_sum_weight_pow`). -/
 private theorem trace_evalWord_eq_sum_smul_blocks {D : ℕ} {B' : MPSTensor d D}
-    (data : CPSVCanonicalFormData B') {w : List (Fin d)} (hw : w ≠ []) :
+    (data : CanonicalFormData B') {w : List (Fin d)} (hw : w ≠ []) :
     Matrix.trace (Kraus.evalWord B' w) =
       ∑ k, Matrix.trace (Kraus.evalWord (data.weights k • data.blocks k) w) := by
   have h := data.mpv_eq_sum_weight_pow (List.length_pos_iff.2 hw) w.get
@@ -57,9 +57,9 @@ private theorem trace_evalWord_eq_sum_smul_blocks {D : ℕ} {B' : MPSTensor d D}
 arXiv:1606.00608 with normal blocks `A_k` and nonzero weights `μ_k`, a tensor `B` has the same
 states as `B'` if and only if `B` has a multi-block reduction onto `(μ_k A_k)_k`; it then has `D_B -
 ∑_k D_k` zero blocks. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.sameMPV₂Pos_iff_exists_multiBlockCompression_z_eq
+theorem _root_.MPTensor.CanonicalFormData.sameMPV₂Pos_iff_exists_multiBlockCompression_z_eq
     {D : ℕ}
-    {B' : MPSTensor d D} (data : CPSVCanonicalFormData B') (B : MPSTensor d DB) :
+    {B' : MPSTensor d D} (data : CanonicalFormData B') (B : MPSTensor d DB) :
     SameMPV₂Pos B B' ↔
       ∃ P : MultiBlockCompression (D := data.dim) B Finset.univ
           (fun k => data.weights k • data.blocks k),

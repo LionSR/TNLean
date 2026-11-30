@@ -17,7 +17,7 @@ specializations used in arXiv:1606.00608.
 Physical closure is an algebraic construction. It does not assert literal
 idempotence of the physical-trace transfer, source zero correlation length
 (`MPOTensor.IsSourceZCL`), or doubled-index zero correlation length
-(`MPOTensor.IsZCL`).
+(`MPSTensor.IsTransferIdempotent`).
 
 ## Main definitions
 

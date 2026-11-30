@@ -56,14 +56,14 @@ def SquareCellInformationBound (q : ℕ)
     Prop :=
   ∀ s : ℝ, 1 ≤ s → ∀ (o : ℝ × ℝ) (m₀ : ℤ × ℤ) (A : Set (ℤ × ℤ)), m₀ ∉ A →
     ∀ (L : ℕ) (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))), G L Ω →
-      let Gc : Finset (Vertex L) :=
+      let Gc : Finset (SquareLatticeVertex L L) :=
         Finset.univ.filter (fun v ↦ sitePosition L v ∈ AngularGrid.cell o s m₀)
-      let B : Finset (Vertex L) := Finset.univ.filter
+      let B : Finset (SquareLatticeVertex L L) := Finset.univ.filter
         (fun v ↦ AngularGrid.owner o s (sitePosition L v) ∈ A)
-      ∀ E : Finset (Vertex L), E ⊆ (Gc ∪ B)ᶜ →
+      ∀ E : Finset (SquareLatticeVertex L L), E ⊆ (Gc ∪ B)ᶜ →
         (∀ x ∈ closure (AngularGrid.cell o s m₀),
           ∀ y ∈ E, c * s ≤ dist x (sitePosition L y)) →
-        ManyBody.conditionalMutualInformation (fun _ : Vertex L ↦ Fin q)
+        ManyBody.conditionalMutualInformation (fun _ : SquareLatticeVertex L L ↦ Fin q)
           Ω Gc E B ≤ C₁ * (1 + Real.log s) ^ K
 
 open Classical in
@@ -89,19 +89,19 @@ theorem cell_conditionalMutualInformation_le_square_of_rectangle {q L : ℕ}
           x.val ∈ CellPartition.cellSample (o - (1, 1)) s m₀)) E
         (Finset.univ.filter (fun x : ↥(rectangularDomain L L) ↦
           CellPartition.cellIndex (o - (1, 1)) s (integerPoint x.val) ∈ A)) ≤ C₀) :
-    let G : Finset (Vertex L) :=
+    let G : Finset (SquareLatticeVertex L L) :=
       Finset.univ.filter (fun v ↦ sitePosition L v ∈ AngularGrid.cell o s m₀)
-    let B : Finset (Vertex L) := Finset.univ.filter
+    let B : Finset (SquareLatticeVertex L L) := Finset.univ.filter
       (fun v ↦ AngularGrid.owner o s (sitePosition L v) ∈ A)
-    ∀ E : Finset (Vertex L), E ⊆ (G ∪ B)ᶜ →
+    ∀ E : Finset (SquareLatticeVertex L L), E ⊆ (G ∪ B)ᶜ →
       (∀ x ∈ closure (AngularGrid.cell o s m₀),
         ∀ y ∈ E, c * s ≤ dist x (sitePosition L y)) →
-      ManyBody.conditionalMutualInformation (fun _ : Vertex L ↦ Fin q)
+      ManyBody.conditionalMutualInformation (fun _ : SquareLatticeVertex L L ↦ Fin q)
         Ω G E B ≤ C₀ := by
   intro G B E hE hclear
   let σ := rectangleSiteEquiv L L
   let o' : ℝ × ℝ := o - (1, 1)
-  have hpos (v : Vertex L) :
+  have hpos (v : SquareLatticeVertex L L) :
       integerPoint (σ v).val + (1, 1) = sitePosition L v := by
     simp [σ, integerPoint, sitePosition, rectangleSiteEquiv_val, rectangleEmbedding]
   have hindex (x : ℝ × ℝ) :
@@ -181,14 +181,14 @@ theorem cell_conditionalMutualInformation_le_square_of_sublinearCollarBoundAt
           (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
         ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
         groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        let G : Finset (Vertex L) :=
+        let G : Finset (SquareLatticeVertex L L) :=
           Finset.univ.filter (fun v ↦ sitePosition L v ∈ AngularGrid.cell o s m₀)
-        let B : Finset (Vertex L) := Finset.univ.filter
+        let B : Finset (SquareLatticeVertex L L) := Finset.univ.filter
           (fun v ↦ AngularGrid.owner o s (sitePosition L v) ∈ A)
-        ∀ E : Finset (Vertex L), E ⊆ (G ∪ B)ᶜ →
+        ∀ E : Finset (SquareLatticeVertex L L), E ⊆ (G ∪ B)ᶜ →
           (∀ x ∈ closure (AngularGrid.cell o s m₀),
             ∀ y ∈ E, c * s ≤ dist x (sitePosition L y)) →
-          ManyBody.conditionalMutualInformation (fun _ : Vertex L ↦ Fin q)
+          ManyBody.conditionalMutualInformation (fun _ : SquareLatticeVertex L L ↦ Fin q)
             Ω G E B ≤ cellInformationConstant q c Ctpl N Ca Na *
               (1 + Real.log s) ^ cellInformationExponent c Ctpl N Ca Na := by
   have hcell := cell_conditionalMutualInformation_le_of_sublinearCollarBoundAt hcol hamp hc
@@ -222,14 +222,14 @@ theorem cell_conditionalMutualInformation_le_square_of_sublinearCollarBoundAt_ex
           (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
         ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
         groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        let G : Finset (Vertex L) :=
+        let G : Finset (SquareLatticeVertex L L) :=
           Finset.univ.filter (fun v ↦ sitePosition L v ∈ AngularGrid.cell o s m₀)
-        let B : Finset (Vertex L) := Finset.univ.filter
+        let B : Finset (SquareLatticeVertex L L) := Finset.univ.filter
           (fun v ↦ AngularGrid.owner o s (sitePosition L v) ∈ A)
-        ∀ E : Finset (Vertex L), E ⊆ (G ∪ B)ᶜ →
+        ∀ E : Finset (SquareLatticeVertex L L), E ⊆ (G ∪ B)ᶜ →
           (∀ x ∈ closure (AngularGrid.cell o s m₀),
             ∀ y ∈ E, c * s ≤ dist x (sitePosition L y)) →
-          ManyBody.conditionalMutualInformation (fun _ : Vertex L ↦ Fin q)
+          ManyBody.conditionalMutualInformation (fun _ : SquareLatticeVertex L L ↦ Fin q)
             Ω G E B ≤ cellInformationConstant q c Ctpl N (collarAmplificationConstant q 1 J Δ C)
               (collarAmplificationThreshold q 1 J Δ C) *
               (1 + Real.log s) ^ cellInformationExponent c Ctpl N
@@ -261,14 +261,14 @@ theorem exists_cell_conditionalMutualInformation_le_square_of_sublinearCollarBou
             (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
           ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
           groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          let G : Finset (Vertex L) :=
+          let G : Finset (SquareLatticeVertex L L) :=
             Finset.univ.filter (fun v ↦ sitePosition L v ∈ AngularGrid.cell o s m₀)
-          let B : Finset (Vertex L) := Finset.univ.filter
+          let B : Finset (SquareLatticeVertex L L) := Finset.univ.filter
             (fun v ↦ AngularGrid.owner o s (sitePosition L v) ∈ A)
-          ∀ E : Finset (Vertex L), E ⊆ (G ∪ B)ᶜ →
+          ∀ E : Finset (SquareLatticeVertex L L), E ⊆ (G ∪ B)ᶜ →
             (∀ x ∈ closure (AngularGrid.cell o s m₀),
               ∀ y ∈ E, c * s ≤ dist x (sitePosition L y)) →
-            ManyBody.conditionalMutualInformation (fun _ : Vertex L ↦ Fin q)
+            ManyBody.conditionalMutualInformation (fun _ : SquareLatticeVertex L L ↦ Fin q)
               Ω G E B ≤ C₁ * (1 + Real.log s) ^ K := by
   obtain ⟨C, N, Ca, Na, hcol, hamp⟩ :=
     exists_sublinearCollarBoundAt_amplificationBoundAt hΔ hcol

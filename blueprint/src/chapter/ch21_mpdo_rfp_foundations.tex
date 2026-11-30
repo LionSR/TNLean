@@ -228,40 +228,6 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
     \end{align}
 \end{proof}
 
-\begin{definition}[Doubled-index transfer idempotence for MPO tensors]%
-    \label{def:mpo_is_zcl}
-    \lean{MPOTensor.IsZCL}
-    \leanok
-    \uses{def:mpo_transfer_map}
-    An MPO tensor $M$ satisfies the doubled-index transfer condition when its
-    completely positive transfer map is idempotent:
-    \begin{align}
-        \E_M\circ\E_M & =\E_M.
-        \notag
-    \end{align}
-    % Gap documented in docs/paper-gaps/cpsv16_zcl_canonical_form_normalization.tex.
-    This is the condition obtained from the doubled-index MPS view. It is not
-    the physical-trace condition of
-    Definition~\ref{def:mpo_physical_trace_idempotence}.
-\end{definition}
-
-\begin{lemma}[Doubled-index transfer idempotence iff MPS RFP]%
-    \label{thm:mpo_is_zcl_iff_to_mps_rfp}
-    \lean{MPOTensor.isZCL_iff_isTransferIdempotent}
-    \leanok
-    \uses{def:mpo_is_zcl,def:mpo_to_mps,def:mps_transfer_idempotence,lem:mpo_transfer_eq_mps}
-    An MPO tensor satisfies the doubled-index transfer condition if and only if
-    its doubled-index MPS view is a renormalization fixed point.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    By Lemma~\ref{lem:mpo_transfer_eq_mps}, the transfer map of $M$ agrees with
-    the transfer map of its doubled-index MPS view. Thus
-    $\E_M\circ\E_M=\E_M$ holds exactly when the transfer map of
-    that doubled-index MPS tensor is idempotent, which is the RFP condition.
-\end{proof}
-
 \begin{theorem}[Renormalization fixed points have idempotent physical-trace transfer]
     \label{thm:rfp_via_ts_physical_trace_idempotent}
     \lean{MPOTensor.isPhysicalTraceIdempotent_of_isRFPViaTS}
@@ -397,10 +363,10 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
         fixed-tensor renormalization maps]
     \label{thm:kato_deformed_mpdo_cf_sal_capstone}
     \lean{MPOTensor.KatoDeformedRFPObstruction.%
-        tensor_isCPSVCanonicalForm,
+        tensor_isCanonicalForm,
         MPOTensor.KatoDeformedRFPObstruction.tensor_isSAL,
         MPOTensor.KatoDeformedRFPObstruction.%
-        exists_isCPSVCanonicalForm_isMPDO_idempotent_isSAL_not_isRFPViaTS}
+        exists_isCanonicalForm_isMPDO_idempotent_isSAL_not_isRFPViaTS}
     \leanok
     \uses{thm:kato_deformed_mpdo_fixed_tensor_obstruction,def:mpdo,def:mpo_physical_trace_transfer,def:is_rfp_via_ts,def:is_sal,def:cpsv_canonical_form}
     Let $K$ be the bond-two MPO tensor of
@@ -663,9 +629,9 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
 
 \begin{lemma}[Purification RFP does not imply doubled-index idempotence]
     \label{thm:prfp_not_doubled_index_zcl}
-    \lean{MPOTensor.exists_isPRFP_not_isZCL}
+    \lean{MPOTensor.exists_isPRFP_not_isTransferIdempotent}
     \leanok
-    \uses{def:mpdo_is_prfp,def:mpo_is_zcl}
+    \uses{def:mpdo_is_prfp,def:mps_transfer_idempotence}
     There is a purification renormalization fixed point for which the
     doubled-index transfer-map equation $\E_M\circ\E_M=\E_M$ fails.
 \end{lemma}

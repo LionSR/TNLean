@@ -91,8 +91,8 @@ change this sum.
 This is derived from the literal direct-sum canonical form at
 arXiv:1606.00608, equation `II_CF1`, lines 237--244, and the phase-gauge BNT
 regrouping in equations `eq:II_ABasicTensors` and `decBSV`, lines 265--301. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_block_eq_iSup_representatives
-    {A : MPSTensor s d} (data : CPSVCanonicalFormData A)
+theorem _root_.MPTensor.CanonicalFormData.groundSpace_block_eq_iSup_representatives
+    {A : MPSTensor s d} (data : CanonicalFormData A)
     (ref : data.BNTRefinement) {p L : ℕ} (hp : 0 < p) (hL : 0 < L) :
     groundSpace (Kraus.block A p) L =
       ⨆ j : Fin data.phaseClasses.g,
@@ -165,7 +165,7 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.groundSpace_block_eq_iSup_represen
       groundSpace_eq_of_coisometry_reconstruction blocked.ambient_coisometry
         blocked.coisometric blocked.reconstruct hL
     _ = ⨆ k : Fin data.r, groundSpace (Kraus.block (data.blocks k) p) L := by
-      simpa [blocked, CPSVCanonicalFormData.block] using
+      simpa [blocked, CanonicalFormData.block] using
         groundSpace_toTensorFromBlocks_eq_iSup
           blocked.weights blocked.blocks blocked.weights_ne_zero L
     _ = _ := hCopies

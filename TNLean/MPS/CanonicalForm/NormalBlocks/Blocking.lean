@@ -21,16 +21,16 @@ letterwise reconstruction, not only equality of closed-chain coefficients.
 
 ## Main definitions
 
-* `MPTensor.CPSVCanonicalFormData.block`: literal canonical-form data
+* `MPTensor.CanonicalFormData.block`: literal canonical-form data
   block exactly.
-* `MPSTensor.CPSVCanonicalFormIIData.block`: blockwise canonical-form-II data block
+* `MPSTensor.CanonicalFormIIData.block`: blockwise canonical-form-II data block
   exactly.
 
 ## Main results
 
 * `MPTensor.IsNormalTensor.block`: positive blocking preserves normal
   tensors.
-* `MPTensor.IsCPSVCanonicalForm.block`: positive blocking preserves
+* `MPTensor.IsCanonicalForm.block`: positive blocking preserves
   literal CPSV canonical form.
 * `MPSTensor.exists_common_injective_blocking_of_tp_primitive_irr_family`: one positive
   blocking length makes every member of a finite trace-preserving, primitive,
@@ -143,9 +143,9 @@ theorem block_toTensorFromBlocks_apply {r : ℕ} {dim : Fin r → ℕ}
   simp [Kraus.block_apply, toTensorFromBlocks,
     evalWord_toTensorFromBlocks_eq_reindex_blockDiagonal]
 
-section CPSVCanonicalFormData
+section CanonicalFormData
 
-open MPTensor.CPSVCanonicalFormData
+open MPTensor.CanonicalFormData
 
 /-- Literal CPSV canonical-form data are preserved by positive physical
 blocking.
@@ -155,9 +155,9 @@ weights are raised to the blocking length and each retained normal tensor is
 blocked by that length.
 
 Source: arXiv:1606.00608, Section 2.3, lines 214--245 and eq. `II_CF1`. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.block {A : MPTensor α (Fin D)}
-    (data : CPSVCanonicalFormData A) (p : ℕ) (hp : 0 < p) :
-    CPSVCanonicalFormData (Kraus.block A p) where
+noncomputable def _root_.MPTensor.CanonicalFormData.block {A : MPTensor α (Fin D)}
+    (data : CanonicalFormData A) (p : ℕ) (hp : 0 < p) :
+    CanonicalFormData (Kraus.block A p) where
   r := data.r
   dim := data.dim
   dim_pos := data.dim_pos
@@ -195,9 +195,9 @@ noncomputable def _root_.MPTensor.CPSVCanonicalFormData.block {A : MPTensor α (
             rw [← hblock]
             rfl
 
-end CPSVCanonicalFormData
+end CanonicalFormData
 
-namespace CPSVCanonicalFormIIData
+namespace CanonicalFormIIData
 
 /-- Blockwise CPSV canonical-form-II data are preserved by positive physical blocking.
 
@@ -207,9 +207,9 @@ matrix is retained, so any separately supplied trace normalization is also uncha
 
 Source: arXiv:1703.09188, Section II, lines 297--305, and Section III, line 356. -/
 noncomputable def block {A : MPTensor α (Fin D)}
-    (data : CPSVCanonicalFormIIData A) (p : ℕ) (hp : 0 < p) :
-    CPSVCanonicalFormIIData (Kraus.block A p) where
-  toCPSVCanonicalFormData := data.toCPSVCanonicalFormData.block p hp
+    (data : CanonicalFormIIData A) (p : ℕ) (hp : 0 < p) :
+    CanonicalFormIIData (Kraus.block A p) where
+  toCanonicalFormData := data.toCanonicalFormData.block p hp
   blocks_left_canonical := fun k ↦
     (Kraus.IsTP.block (A := data.blocks k) (data.blocks_left_canonical k) p)
   blocks_fixed_point := by
@@ -219,24 +219,24 @@ noncomputable def block {A : MPTensor α (Fin D)}
       change Kraus.transferMap (Kraus.block (data.blocks k) p) Λ = Λ
       rw [Kraus.transferMap_block, Module.End.pow_apply, Function.iterate_fixed hΛfix]⟩
 
-end CPSVCanonicalFormIIData
+end CanonicalFormIIData
 
-section IsCPSVCanonicalForm
+section IsCanonicalForm
 
-open MPTensor.IsCPSVCanonicalForm
+open MPTensor.IsCanonicalForm
 
 /-- Positive physical blocking preserves literal CPSV canonical form.
 
 Source: arXiv:1606.00608, lines 227--244 define blocking, normal tensors, and
 canonical form; lines 259--301 give the weight-power expansion under products. -/
-theorem _root_.MPTensor.IsCPSVCanonicalForm.block {A : MPTensor α (Fin D)}
-    (hA : IsCPSVCanonicalForm A)
+theorem _root_.MPTensor.IsCanonicalForm.block {A : MPTensor α (Fin D)}
+    (hA : IsCanonicalForm A)
     (p : ℕ) (hp : 0 < p) :
-    IsCPSVCanonicalForm (Kraus.block A p) := by
+    IsCanonicalForm (Kraus.block A p) := by
   obtain ⟨data⟩ := hA
   exact ⟨data.block p hp⟩
 
-end IsCPSVCanonicalForm
+end IsCanonicalForm
 
 /-! ## Common injective reblocking for TP / primitive / irreducible families
 

@@ -2020,7 +2020,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{definition}[Canonical-form-II data under physical adjunction]
     \label{def:mpu_physical_adjoint_cfii_data}
-    \lean{MPSTensor.CPSVCanonicalFormIIData.physicalAdjointNormalizedFlattening}
+    \lean{MPSTensor.CanonicalFormIIData.physicalAdjointNormalizedFlattening}
     \leanok
     \uses{def:cpsv_cfii,def:mpu_physical_pair_swap,thm:mpu_physical_adjoint_normalized_flattening,thm:cpsv_map_star_preservation,thm:cpsv_physical_reindexing,thm:cpsv_map_star_transfer_fixed_point}
     Given canonical-form-II data for $\widetilde{\mathcal U}$, define the
@@ -2037,7 +2037,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[Canonical form II under physical adjunction]
     \label{thm:mpu_physical_adjoint_cfii}
-    \lean{MPSTensor.IsCPSVCanonicalFormII.physicalAdjointNormalizedFlattening}
+    \lean{MPSTensor.IsCanonicalFormII.physicalAdjointNormalizedFlattening}
     \leanok
     \uses{def:cpsv_cfii,def:mpdo_physical_adjoint,def:mpu_normalized_flattening}
     If $\widetilde{\mathcal U}$ is in canonical form II, then
@@ -2073,7 +2073,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[Full support under physical adjunction]
     \label{thm:mpu_physical_adjoint_full_support}
-    \lean{MPSTensor.CPSVCanonicalFormIIData.hasFullSupport_physicalAdjointNormalizedFlattening}
+    \lean{MPSTensor.CanonicalFormIIData.hasFullSupport_physicalAdjointNormalizedFlattening}
     \leanok
     \uses{def:mpu_full_support,def:mpu_physical_adjoint_cfii_data}
     If canonical-form-II data for $\widetilde{\mathcal U}$ have full
@@ -3588,7 +3588,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{definition}[Full support]
     \label{def:mpu_full_support}
-    \lean{MPTensor.CPSVCanonicalFormData.HasFullSupport}
+    \lean{MPTensor.CanonicalFormData.HasFullSupport}
     \leanok
     \uses{def:cpsv_canonical_form}
     Let
@@ -3793,7 +3793,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[Full support under physical blocking]
     \label{thm:mpu_full_support_blocking}
-    \lean{MPTensor.CPSVCanonicalFormData.hasFullSupport_block}
+    \lean{MPTensor.CanonicalFormData.hasFullSupport_block}
     \leanok
     \uses{def:mpu_full_support,thm:cpsv_literal_canonical_form_positive_blocking}
     Suppose that canonical-form data have full support:
@@ -3812,7 +3812,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[Full support under physical relabeling]
     \label{thm:mpu_full_support_reindexing}
-    \lean{MPTensor.CPSVCanonicalFormData.hasFullSupport_reindexPhysical}
+    \lean{MPTensor.CanonicalFormData.hasFullSupport_reindexPhysical}
     \leanok
     \uses{def:mpu_full_support,thm:cpsv_physical_reindexing}
     A bijective relabeling of the physical alphabet preserves full
@@ -3827,7 +3827,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[An ambient-dimensional block is irreducible]
     \label{thm:mpu_block_ambient_irreducible}
-    \lean{MPTensor.CPSVCanonicalFormData.isIrreducibleFamily_of_dim_eq}
+    \lean{MPTensor.CanonicalFormData.isIrreducibleFamily_of_dim_eq}
     \leanok
     \uses{def:cpsv_canonical_form}
     If a block has bond dimension $D$, then the ambient tensor $A$ is
@@ -3853,7 +3853,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[Unique block with full support]
     \label{thm:mpu_unique_full_support_irreducible}
-    \lean{MPTensor.CPSVCanonicalFormData.isIrreducibleFamily_of_r_eq_one_of_fullSupport}
+    \lean{MPTensor.CanonicalFormData.isIrreducibleFamily_of_r_eq_one_of_fullSupport}
     \leanok
     \uses{def:mpu_full_support}
     Canonical-form data with one block and full support reconstruct
@@ -3873,7 +3873,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{lemma}[Normality of a unique full-support block]
     \label{thm:mpu_unique_full_support_normal}
-    \lean{MPTensor.CPSVCanonicalFormData.isNormalTensor_of_r_eq_one_of_fullSupport}
+    \lean{MPTensor.CanonicalFormData.isNormalTensor_of_r_eq_one_of_fullSupport}
     \leanok
     \uses{def:mpu_full_support}
     Suppose that canonical-form data have one block and full
@@ -4021,9 +4021,9 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 \begin{lemma}[Canonical-form-II data under independent tensor products]
     \label{thm:mpu_tensor_product_cfii_data}
     \lean{MPSTensor.transferMap_tensorProduct_kronecker,
-        MPSTensor.CPSVCanonicalFormIIData.tensorProduct,
-        MPSTensor.CPSVCanonicalFormIIData.hasFullSupport_tensorProduct,
-        MPSTensor.CPSVCanonicalFormIIData.hasFullSupport_cast,
+        MPSTensor.CanonicalFormIIData.tensorProduct,
+        MPSTensor.CanonicalFormIIData.hasFullSupport_tensorProduct,
+        MPSTensor.CanonicalFormIIData.hasFullSupport_cast,
         MPOTensor.tensorProductCFIIData,
         MPOTensor.hasFullSupport_tensorProductCFIIData}
     \leanok
@@ -4290,8 +4290,8 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{definition}[Canonical-form-II data under blocking and relabeling]
     \label{def:mpu_cfii_blocking_reindexing}
-    \lean{MPSTensor.CPSVCanonicalFormIIData.block,
-        MPSTensor.CPSVCanonicalFormIIData.reindexPhysical,
+    \lean{MPSTensor.CanonicalFormIIData.block,
+        MPSTensor.CanonicalFormIIData.reindexPhysical,
         MPOTensor.blockTensorCFIIData}
     \leanok
     \uses{def:cpsv_cfii,def:mpu_normalized_flattening,thm:cpsv_literal_canonical_form_positive_blocking,thm:cpsv_physical_reindexing,lem:blocked_irreducibility_direct_support,thm:mpu_left_canonical_blocking_reindexing,thm:mpu_normalized_flattening_blocking}
@@ -4481,7 +4481,7 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{definition}[Ambient inclusion of a canonical block]
     \label{def:mpu_ambient_block_inclusion}
-    \lean{MPTensor.CPSVCanonicalFormData.ambientBlockInclusion}
+    \lean{MPTensor.CanonicalFormData.ambientBlockInclusion}
     \leanok
     \uses{def:cpsv_canonical_form,def:mpu_dependent_block_inclusion}
     If $U$ is the reconstruction coisometry and $J_k$ is the inclusion of the
@@ -4493,8 +4493,8 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{lemma}[Ambient block isometry and intertwining]
     \label{thm:mpu_ambient_block_isometry_intertwining}
-    \lean{MPTensor.CPSVCanonicalFormData.ambientBlockInclusion_conjTranspose_mul_self,
-        MPTensor.CPSVCanonicalFormData.mul_ambientBlockInclusion}
+    \lean{MPTensor.CanonicalFormData.ambientBlockInclusion_conjTranspose_mul_self,
+        MPTensor.CanonicalFormData.mul_ambientBlockInclusion}
     \leanok
     \uses{def:cpsv_canonical_form,def:mpu_ambient_block_inclusion}
     For every retained block and physical index $i$,
@@ -4524,7 +4524,7 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{definition}[Weighted-block transfer eigenvalue]
     \label{def:mpu_transfer_eigenvalue}
-    \lean{MPTensor.CPSVCanonicalFormData.transferEigenvalue}
+    \lean{MPTensor.CanonicalFormData.transferEigenvalue}
     \leanok
     \uses{def:cpsv_canonical_form}
     For a block $k$, define its weighted transfer eigenvalue by
@@ -4535,7 +4535,7 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{lemma}[Shifted traces normalize every weight]
     \label{thm:mpu_transfer_eigenvalue_one}
-    \lean{MPTensor.CPSVCanonicalFormData.transferEigenvalue_eq_one}
+    \lean{MPTensor.CanonicalFormData.transferEigenvalue_eq_one}
     \leanok
     \uses{def:mpu_transfer_eigenvalue}
     If the ambient transfer matrix satisfies $\tr(E^N)=1$ for every integer
@@ -4560,8 +4560,8 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{lemma}[Unique full-support block geometry]
     \label{thm:mpu_unique_full_support_geometry}
-    \lean{MPTensor.CPSVCanonicalFormData.dim_eq_of_r_eq_one_of_fullSupport,
-        MPTensor.CPSVCanonicalFormData.ambientBlockInclusion_mul_conjTranspose_eq_one}
+    \lean{MPTensor.CanonicalFormData.dim_eq_of_r_eq_one_of_fullSupport,
+        MPTensor.CanonicalFormData.ambientBlockInclusion_mul_conjTranspose_eq_one}
     \leanok
     \uses{def:mpu_full_support,def:mpu_ambient_block_inclusion}
     If there is exactly one block $k$ and the blocks fill the
@@ -4584,7 +4584,7 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{lemma}[Shifted transfer traces determine one block]
     \label{thm:mpu_shifted_transfer_trace_single_block}
-    \lean{MPTensor.CPSVCanonicalFormData.r_eq_one_of_shifted_transfer_trace}
+    \lean{MPTensor.CanonicalFormData.r_eq_one_of_shifted_transfer_trace}
     \leanok
     \uses{def:cpsv_canonical_form}
     Let $A$ have CPSV canonical-form data with $r$ blocks.  If its

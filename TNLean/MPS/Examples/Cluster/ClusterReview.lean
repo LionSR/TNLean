@@ -69,7 +69,7 @@ Pauli `Z`, and the vector is `|-⟩`. These are the values the trace formula giv
 * `clusterTensorRMP_isNormal`, `clusterBlockedRMP_isInjective`,
   `clusterBlockedRMP_isOnSiteSymmetric_Z2Z2`,
   `clusterBlockedRMP_twist_intertwine`, `clusterBlockedRMP_hasStringOrder`,
-  `clusterBlockedRMP_isZCL` : the transferred results
+  `clusterBlockedRMP_isTransferIdempotent` : the transferred results
 
 ## References
 - [arXiv:2011.12127](https://arxiv.org/abs/2011.12127) -- Cirac, Pérez-García,
@@ -486,11 +486,10 @@ theorem clusterBlockedRMP_hasStringOrder (g : Multiplicative (ZMod 2 × ZMod 2))
 
 end StringOrder
 
-/-- The blocked review tensor has zero correlation length. -/
-theorem clusterBlockedRMP_isZCL : IsZCL clusterBlockedRMP :=
-  (zcl_iff_idempotent_transfer _).mpr
-    (clusterBlocked_gaugeEquiv_clusterBlockedRMP.isTransferIdempotent_iff.mp
-      ((zcl_iff_idempotent_transfer _).mp clusterBlocked_isZCL))
+/-- The blocked review tensor has an idempotent transfer map. -/
+theorem clusterBlockedRMP_isTransferIdempotent : IsTransferIdempotent clusterBlockedRMP :=
+  clusterBlocked_gaugeEquiv_clusterBlockedRMP.isTransferIdempotent_iff.mp
+    clusterBlocked_transferMap_idempotent
 
 end MPSTensor
 

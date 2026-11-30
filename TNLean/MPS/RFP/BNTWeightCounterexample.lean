@@ -121,8 +121,8 @@ theorem halvedWeightTensor_sameMPV₂_halvedDecomp :
       (SectorBNT.Examples.halvedDecomp (scalarUnitTensor (α := Fin 1))).toTensor :=
   fun _ _ => rfl
 
-private theorem halvedWeightTensor_isCPSVBasisOfNormalTensors :
-    IsCPSVBasisOfNormalTensors halvedWeightTensor
+private theorem halvedWeightTensor_isBasisOfNormalTensors :
+    IsBasisOfNormalTensors halvedWeightTensor
       (fun _ : Fin 1 => ⟨1, scalarUnitTensor⟩) := by
   refine {
     blocks_normal := fun _ => scalarUnitTensor_isNormalTensor
@@ -140,7 +140,7 @@ premises of arXiv:1606.00608, Definitions 3.3, 3.5, and 3.6. -/
 theorem halvedWeightTensor_isPhysicalBNTZCL :
     IsPhysicalBNTZCL halvedWeightTensor (fun _ : Fin 1 => scalarUnitTensor) := by
   refine ⟨?_, ?_, ?_⟩
-  · simpa using halvedWeightTensor_isCPSVBasisOfNormalTensors
+  · simpa using halvedWeightTensor_isBasisOfNormalTensors
   · exact isPhysicalCID_one halvedWeightTensor
   · intro j k hjk
     exact absurd (Subsingleton.elim j k) hjk

@@ -10,7 +10,6 @@ import QICLean.Entropy.Surprisal.FilterMoment
 import QICLean.ManyBody.Sites.RegionState
 import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 import TNLean.PEPS.Tensor.SquareLattice.Basic
-import TNLean.PEPS.Tensor.SquareLattice.SquareGridContraction
 import QICLean.ManyBody.Sites.Template.AmbientBoundary
 import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
 import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
@@ -101,17 +100,18 @@ end Relabel
 edges of the transported cut in the integer rectangle. Source: polynomial-PEPS
 `01-preliminaries.tex`, lines 47–50, definition of `∂_Λ A`, and area-law
 Section 1. -/
-theorem card_edgeBoundary_rectangle {L : ℕ} (A : Finset (Vertex L)) :
+theorem card_edgeBoundary_rectangle {L : ℕ} (A : Finset (SquareLatticeVertex L L)) :
     (ManyBody.edgeBoundary (ManyBody.planeDomainGraph (ManyBody.rectangularDomain L L))
         (A.map (ManyBody.rectangleSiteEquiv L L).toEmbedding)).card =
       Fintype.card {e : Edge (squareLatticeGraph L L) // ManyBody.IsRegionBoundaryEdge A e} := by
   classical
   let σ := ManyBody.rectangleSiteEquiv L L
-  have hadj : ∀ a b : Vertex L,
+  have hadj : ∀ a b : SquareLatticeVertex L L,
       (ManyBody.planeDomainGraph (ManyBody.rectangularDomain L L)).Adj (σ a) (σ b) ↔
         (squareLatticeGraph L L).Adj a b :=
     fun a b ↦ (ManyBody.rectangleGraphIso L L).map_rel_iff
-  have hmem : ∀ a : Vertex L, σ a ∈ A.map σ.toEmbedding ↔ a ∈ A := fun a ↦ by simp [σ]
+  have hmem : ∀ a : SquareLatticeVertex L L, σ a ∈ A.map σ.toEmbedding ↔ a ∈ A :=
+    fun a ↦ by simp [σ]
   rw [Fintype.card_subtype]
   symm
   refine Finset.card_bij (fun e _ ↦ s(σ e.1.1, σ e.1.2)) ?_ ?_ ?_
@@ -166,7 +166,7 @@ def SquareEntropyAreaLawAt (q : ℕ)
     Prop :=
   0 ≤ C_A ∧
     ∀ L : ℕ, ∀ Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q)), G L Ω →
-      ∀ A : Finset (Vertex L),
+      ∀ A : Finset (SquareLatticeVertex L L),
         ManyBody.regionEntropy Ω A ≤
           C_A * Fintype.card {e : Edge (squareLatticeGraph L L) //
             ManyBody.IsRegionBoundaryEdge A e}
@@ -204,7 +204,8 @@ theorem finiteProductEntropy_le_of_areaLawBound {q : ℕ} {J Δ C : ℝ}
     {L : ℕ} (h : SquareInteraction L q) (hh : h.hamiltonian.IsHermitian) (hhJ : ∀ i, ‖h.term i‖ ≤ J)
         {E₀ : ℝ} {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))}
     (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
-    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) (A : Finset (Vertex L)) :
+    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
+    (A : Finset (SquareLatticeVertex L L)) :
     ManyBody.regionEntropy Ω A ≤
       C * Fintype.card {e : Edge (squareLatticeGraph L L) //
         ManyBody.IsRegionBoundaryEdge A e} := by

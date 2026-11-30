@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingStep
 import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentStep
 import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolOwners
-import TNLean.PEPS.Approximation.Frames.SheetStackChange
+import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 
 /-!
 # The changes of the dyadic protocol as bounded changes

@@ -35,7 +35,7 @@ Literal physical-trace idempotence is the source ZCL diagram of Definition 4.2.
 The separate predicate `IsSourceZCL` is its nonzero, scale-invariant extension.
 The nondegenerate PRFP predicate adds exactly the nonvanishing needed to pass
 from literal idempotence to that scale-invariant relation. The doubled-index
-predicate `IsZCL` concerns a different transfer object; the maximally mixed
+predicate `MPSTensor.IsTransferIdempotent` concerns a different transfer object; the maximally mixed
 witness below separates it from source PRFP.
 
 ## Main definitions
@@ -47,7 +47,7 @@ witness below separates it from source PRFP.
 
 * `MPOTensor.IsPRFP.isLPDO` and `MPOTensor.IsPRFP.isMPDO`: source PRFP gives
   locally purifiable density operators and matrix product density operators.
-* `MPOTensor.exists_isPRFP_not_isZCL`: source PRFP does not imply doubled-index
+* `MPOTensor.exists_isPRFP_not_isTransferIdempotent`: source PRFP does not imply doubled-index
   transfer-map idempotence.
 * `MPOTensor.purificationTensor_isTransferIdempotent_iff_physTraceTransfer_sq`:
   for fixed purifying data, pure-state RFP is equivalent to physical-trace
@@ -101,7 +101,7 @@ theorem IsPRFP.isMPDO {M : MPOTensor d D}
 /-! ## A purification RFP tensor that is not doubled-index ZCL
 
 The source purification-RFP condition does not imply the doubled-index
-zero-correlation-length condition `MPOTensor.IsZCL`
+transfer-map idempotence `MPSTensor.IsTransferIdempotent`
 (`E_M ∘ E_M = E_M`). The witness below is the
 diagonal purification at `d = d_K = 2`, `D = D' = 1`, `A = [1/√2, 0, 0, 1/√2]`:
 its purifying tensor is a pure-state renormalization fixed point, yet the ancilla
@@ -184,25 +184,27 @@ lemma witnessAcombined_isTransferIdempotent : MPSTensor.IsTransferIdempotent wit
       e0.2, e1.1, e1.2, e2.1, e2.2, e3.1, e3.2, witnessAmplitude, Fin.reduceEq, ↓reduceIte,
       zero_mul, add_zero, ← starRingEnd_apply, map_inv₀, Complex.conj_ofReal]
     linear_combination (2 * X 0 0) * sqrt2_inv_mul_self
-  rw [MPSTensor.IsTransferIdempotent, h, LinearMap.comp_id]
+  rw [MPSTensor.IsTransferIdempotent, h]
+  exact IsIdempotentElem.one
 
-/-- **Source PRFP does not imply doubled-index zero-correlation length.**
+/-- **Source PRFP does not imply doubled-index transfer-map idempotence.**
 There is an MPO tensor satisfying `IsPRFP` whose doubled-index transfer-map
 idempotence `E_M ∘ E_M = E_M` fails, because the purification's trace contraction
 drops the leading eigenvalue below `1`. CPSV16 Definition 4.2, lines 735--739,
 uses the physical-trace transfer, and its PRFP presentation is at lines 744--760;
-`IsZCL` here is the separate project doubled-index predicate, not the source's
-Definition 4.2. This distinction is documented in
+`MPSTensor.IsTransferIdempotent` here is doubled-index transfer-map idempotence, not
+the source's Definition 4.2. This distinction is documented in
 <https://sirui-lu.com/QICLean/paper-gaps/cpsv16_zcl_canonical_form_normalization.pdf>. -/
-theorem exists_isPRFP_not_isZCL :
-    ∃ M : MPOTensor 2 1, IsPRFP M ∧ ¬ IsZCL M := by
+theorem exists_isPRFP_not_isTransferIdempotent :
+    ∃ M : MPOTensor 2 1, IsPRFP M ∧ ¬ MPSTensor.IsTransferIdempotent M := by
   refine ⟨witnessM, ⟨2, 1, witnessA, (finProdFinEquiv (m := 1) (n := 1)).symm, fun _ _ => rfl,
     witnessAcombined_isTransferIdempotent⟩, ?_⟩
-  intro hZCL
-  rw [IsZCL, transferMap_witnessM] at hZCL
-  have hfun := LinearMap.congr_fun hZCL (1 : Matrix (Fin 1) (Fin 1) ℂ)
+  intro hIdem
+  rw [MPSTensor.IsTransferIdempotent, IsIdempotentElem,
+    ← transferMap_eq_kraus_transferMap, transferMap_witnessM] at hIdem
+  have hfun := LinearMap.congr_fun hIdem (1 : Matrix (Fin 1) (Fin 1) ℂ)
   have hc := congrFun (congrFun hfun 0) 0
-  simp only [LinearMap.comp_apply, LinearMap.smul_apply, LinearMap.id_apply, smul_smul,
+  simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.id_apply, smul_smul,
     Matrix.smul_apply, Matrix.one_apply, ↓reduceIte] at hc
   norm_num at hc
 
@@ -309,7 +311,7 @@ theorem purificationTensor_isTransferIdempotent_iff_physTraceTransfer_sq
   · intro hRFP
     have hidemK' : K' * K' = K' := by
       have h2 := congrArg transferMatrix hRFP
-      rw [transferMatrix_comp] at h2
+      rw [Module.End.mul_eq_comp, transferMatrix_comp] at h2
       rw [hK']
       exact h2
     have hidemK : K * K = K := by
@@ -321,7 +323,7 @@ theorem purificationTensor_isTransferIdempotent_iff_physTraceTransfer_sq
     rw [hKK', Matrix.submatrix_mul_equiv K' K' (⇑s) s (⇑s)] at hidemK
     have hidemK' : K' * K' = K' := (Matrix.reindex s.symm s.symm).injective hidemK
     apply transferMatrix_injective
-    rw [transferMatrix_comp, ← hK']
+    rw [Module.End.mul_eq_comp, transferMatrix_comp, ← hK']
     exact hidemK'
 
 /-- **Idempotence of the physical-trace transfer under PRFP.** If M is the

@@ -126,8 +126,8 @@ route in arXiv:1703.09188, equation `Erightleft` (lines 269--280) and lines
 397--405. See `docs/paper-gaps/mpu_canonical_form_full_support.tex`. -/
 theorem IsMPU.normalized_transfer_power_eq_vecMulVec_of_reduced_cfii
     [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U) (hD : 1 < D)
-    (cfii : MPSTensor.CPSVCanonicalFormIIData U.normalizedFlattening)
-    (hfull : cfii.toCPSVCanonicalFormData.HasFullSupport) :
+    (cfii : MPSTensor.CanonicalFormIIData U.normalizedFlattening)
+    (hfull : cfii.toCanonicalFormData.HasFullSupport) :
     ∃ (k : Fin cfii.r)
       (Λ : Matrix (Fin (cfii.dim k)) (Fin (cfii.dim k)) ℂ)
       (ρ : Matrix (Fin D) (Fin D) ℂ),
@@ -144,7 +144,7 @@ theorem IsMPU.normalized_transfer_power_eq_vecMulVec_of_reduced_cfii
       transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ (D * D - 1) =
         Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec := by
   classical
-  let base := cfii.toCPSVCanonicalFormData
+  let base := cfii.toCanonicalFormData
   have htrace : ∀ N : ℕ, 1 < N →
       Matrix.trace
         (transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ N) = 1 :=
@@ -167,7 +167,7 @@ theorem IsMPU.normalized_transfer_power_eq_vecMulVec_of_reduced_cfii
   have hweight : base.transferEigenvalue k = 1 :=
     base.transferEigenvalue_eq_one htrace k
   have hweight' : cfii.weights k * starRingEnd ℂ (cfii.weights k) = 1 := by
-    simpa [base, MPTensor.CPSVCanonicalFormData.transferEigenvalue] using hweight
+    simpa [base, MPTensor.CanonicalFormData.transferEigenvalue] using hweight
   have hweightedFix :
       Kraus.transferMap (fun i => cfii.weights k • cfii.blocks k i) Λ = Λ := by
     rw [MPSTensor.transferMap_smul, hΛfix, hweight', one_smul]

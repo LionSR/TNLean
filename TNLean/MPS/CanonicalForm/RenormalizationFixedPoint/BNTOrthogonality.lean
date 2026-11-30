@@ -550,7 +550,7 @@ and a possible bond gauge.  Both restrictions are recorded in
 theorem isPositiveGapBNTZCL_of_isTransferIdempotent_directSum
     (B : (k : Fin r) → MPSTensor d (dim k))
     [∀ k, NeZero (dim k)]
-    (hBNT : IsCPSVBasisOfNormalTensors (directSumTensor B)
+    (hBNT : IsBasisOfNormalTensors (directSumTensor B)
       (fun k => ⟨dim k, B k⟩))
     (hirr : ∀ k, Kraus.IsIrreducibleFamily (B k))
     (hleft : ∀ k, ∑ i : Fin d, (B k i)ᴴ * B k i = 1)

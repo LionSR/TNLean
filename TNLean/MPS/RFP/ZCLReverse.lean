@@ -506,7 +506,7 @@ theorem isPositiveGapBNTZCL_basisDirectSum_iff_isTransferIdempotent
     let : ∀ j : Fin P.basisCount, NeZero (P.basisDim j) :=
       fun j ↦ ⟨(hCF.basis_dim_pos j).ne'⟩
     exact isPositiveGapBNTZCL_of_isTransferIdempotent_directSum P.basis
-      hCF.isCPSVBasisOfNormalTensors_basisDirectSum hCF.basis_irreducible
+      hCF.isBasisOfNormalTensors_basisDirectSum hCF.basis_irreducible
       hCF.basis_left_canonical hCF.basis_distinct hRFP
 
 /-- Source physical BNT zero correlation length implies transfer idempotence

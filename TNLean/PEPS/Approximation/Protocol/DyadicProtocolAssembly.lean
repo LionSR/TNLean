@@ -5,8 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFinalReadout
 import TNLean.PEPS.Approximation.Protocol.DyadicProtocolInitialStep
-import TNLean.PEPS.Approximation.Frames.SheetStackChange
-import TNLean.PEPS.Approximation.Frames.SheetStackSourceBoundedChange
+import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 
 /-!
 # A dyadic protocol from a bounded trajectory of sheets
@@ -729,7 +728,7 @@ theorem exists_isDistributionProtocol_of_hasSourceBoundedChange {L k : ℕ} (hL 
     · have h1 : st' t = st n := by simp only [st', min_eq_right (not_lt.1 h)]
       have h2 : st' (t + 1) = st n := by simp only [st', min_eq_right (by omega : n ≤ t + 1)]
       rw [h1, h2]
-      exact hasSourceBoundedChange_refl _ _ _ _ _ _ (le_max_right _ _)
+      exact QuantumCircuit.Party.hasSourceBoundedChange_refl _ _ _ _ _ _ _ (le_max_right _ _)
   refine exists_isDistributionProtocol_of_frames hL hkL hk2 large hΩ st'
     (fun t ht => by rw [hst' t ht]; exact hne t ht)
     holder

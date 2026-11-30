@@ -81,8 +81,8 @@ def VerticalSectorHypotheses.ofDecompositions {d D : ℕ} {M : MPOTensor d D}
     hReconstruct₂ := D₂.reconstruction
     hTphys := hTphys
     hSphys := hSphys
-    hBNT₁ := D₁.isCPSVBNT
-    hBNT₂ := D₂.isCPSVBNT
+    hBNT₁ := D₁.isBasisOfNormalTensors
+    hBNT₂ := D₂.isBasisOfNormalTensors
     hU₁ := D₁.coisometry
     hU₂ := D₂.coisometry
     hTCPTP := hTCPTP
@@ -98,7 +98,7 @@ theorem cpsvVerticalDecomposition_of_grouped_orthogonal_sectors
     (weight : (α : Fin g) → Fin (mult α) → ℂ)
     (hWeight : ∀ α q, (0 : ℂ) < weight α q)
     (A : (α : Fin g) → MPOTensor D (dim α))
-    (hBNT : MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor M)
+    (hBNT : MPSTensor.IsBasisOfNormalTensors (verticalTensor M)
       (fun α ↦ ⟨dim α, A α⟩))
     (W : (p : (α : Fin g) × Fin (mult α)) →
       Matrix (Fin d) (Fin (dim p.1)) ℂ)
@@ -213,7 +213,7 @@ theorem cpsvVerticalDecomposition_of_grouped_orthogonal_sectors
     verticalCoisometry := U
     multiplicity_pos := hMult
     weight_pos := hWeight
-    isCPSVBNT := hBNT
+    isBasisOfNormalTensors := hBNT
     coisometry := hU
     forward := hForward
     reconstruction := hReconstruction
@@ -240,7 +240,7 @@ theorem HasVerticalBNTGroupingInputs.exists_cpsvVerticalDecomposition
       (MPTensor.toTensorFromBlocks (α := Fin D × Fin D) (μ := mu) blocks) :=
     MPSTensor.sameMPV₂Pos_toTensorFromBlocks_of_reconstruction
       (verticalTensor M) mu blocks V hIso hInterStar hReconstruct
-  have hBNT : MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor M)
+  have hBNT : MPSTensor.IsBasisOfNormalTensors (verticalTensor M)
       (fun j ↦ ⟨dim (C.repr j), blocks (C.repr j)⟩) :=
     hSpectralBNT.of_sameMPV₂Pos hSame.symm
   obtain ⟨_, W, _, hWIso, hWOrth, hWInter, hWReconstruct⟩ :=
@@ -296,7 +296,7 @@ theorem exists_positiveFusionDecomposition_of_isRFPViaTS
     (hRFP : IsRFPViaTS M) :
     ∃ (g : ℕ) (dim : Fin g → ℕ)
       (A : (α : Fin g) → MPOTensor D (dim α)),
-      MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor M)
+      MPSTensor.IsBasisOfNormalTensors (verticalTensor M)
           (fun α ↦ ⟨dim α, A α⟩) ∧
       ∃ (chi : DiagonalChiFamily (Fin g))
         (U : ∀ α β : Fin g,
@@ -323,7 +323,7 @@ theorem exists_positiveFusionDecomposition_of_isRFPViaTS
   obtain ⟨D₂⟩ := (hHorizontal.blockTwo.hasVerticalBNTGroupingInputs
     (blockTwo M) hM.blockTwo).exists_cpsvVerticalDecomposition
   obtain ⟨Smap, T, hSCPTP, hTCPTP, hSphys, hTphys⟩ := hRFP
-  refine ⟨D₁.labelCount, D₁.bondDim, D₁.tensor, D₁.isCPSVBNT, ?_⟩
+  refine ⟨D₁.labelCount, D₁.bondDim, D₁.tensor, D₁.isBasisOfNormalTensors, ?_⟩
   exact transportedVerticalSector_exists_positiveFusionDecomposition
     (VerticalSectorHypotheses.ofDecompositions D₁ D₂ T Smap hTCPTP hSCPTP
       hTphys hSphys) (hHorizontal.hasVerticalBNTProductInputs M hM) hM

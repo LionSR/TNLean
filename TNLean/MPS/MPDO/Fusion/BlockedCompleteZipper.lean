@@ -225,7 +225,7 @@ inverse at lines 269--277. -/
 theorem exists_blocked_completeZipperFusionFamily
     {g D : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) p)
     {A : MPOTensor p D}
-    (hBNT : MPSTensor.IsCPSVBasisOfNormalTensors A
+    (hBNT : MPSTensor.IsBasisOfNormalTensors A
       (fun γ : Fin g ↦ ⟨Fam.bondDim γ, Fam.tensor γ⟩))
     (c : BNTLabelCoefficientFamily (Fin g))
     (hχ : c.HasPositiveLengthChiTracePowerForm Fam.chi)

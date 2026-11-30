@@ -46,7 +46,7 @@ transports eventual injectivity back to the original tensor.
   whose transfer map has `1` as its only unit-modulus eigenvalue is a normal tensor.
 * `MPVBlockPhaseEquiv.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor`: exact MPV
   phase equivalence between normal tensors is realized by an invertible gauge.
-* `IsCPSVBasisOfNormalTensors.blocks_not_gaugePhaseEquiv`: distinct members of
+* `IsBasisOfNormalTensors.blocks_not_gaugePhaseEquiv`: distinct members of
   a basis of normal tensors are not gauge-phase equivalent.
 * `exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv`:
   a separated finite family of normal tensors is eventually linearly
@@ -332,10 +332,10 @@ members of a basis of normal tensors.
 
 This is condition (ii) in the characterization of arXiv:1606.00608,
 Proposition 2.7 (`prop:char-BNT`, lines 278--280 and 1137--1142). -/
-theorem IsCPSVBasisOfNormalTensors.blocks_not_gaugePhaseEquiv
+theorem IsBasisOfNormalTensors.blocks_not_gaugePhaseEquiv
     {α : Type*} [Fintype α] {g : ℕ} {dim : Fin g → ℕ}
     {A : MPTensor α (Fin D)} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
-    (hBNT : IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩)) :
+    (hBNT : IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩)) :
     BlocksNotGaugePhaseEquiv B := by
   intro j k hjk hdim hGPE
   obtain ⟨N₀, hLI⟩ := hBNT.eventually_li
@@ -426,10 +426,10 @@ The spanning clause is the block expansion `V^{(N)}(⊕_k μ_k A_k) = ∑_k μ_k
 eventual linear independence is equivalent to gauge-phase separation by the corollary to
 Lemma `equalMPS` and by condition (ii) of Proposition 2.7 of arXiv:1606.00608
 (`prop:char-BNT`, lines 271--280 and 1121--1142). -/
-theorem isCPSVBasisOfNormalTensors_toTensorFromBlocks_iff
+theorem isBasisOfNormalTensors_toTensorFromBlocks_iff
     {r : ℕ} {dim : Fin r → ℕ} (μ : Fin r → ℂ)
     {A : (k : Fin r) → MPSTensor d (dim k)} (hNormal : ∀ k, IsNormalTensor (A k)) :
-    IsCPSVBasisOfNormalTensors (toTensorFromBlocks μ A) (fun k => ⟨dim k, A k⟩) ↔
+    IsBasisOfNormalTensors (toTensorFromBlocks μ A) (fun k => ⟨dim k, A k⟩) ↔
       BlocksNotGaugePhaseEquiv (α := Fin d) A := by
   refine ⟨fun h => h.blocks_not_gaugePhaseEquiv, fun hDistinct => ?_⟩
   have : ∀ k, NeZero (dim k) := fun k => ⟨(hNormal k).bondDim_ne_zero⟩

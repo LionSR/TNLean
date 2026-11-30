@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 import TNLean.PEPS.Tensor.SquareLattice.Basic
-import TNLean.PEPS.Tensor.SquareLattice.SquareGridContraction
 import QICLean.ManyBody.Sites.Lattice.NearestNeighborCrossing
 import TNLean.PEPS.Tensor.Network.IsoTransport
+import QICLean.ManyBody.Entropy.Filter.ZeroFloorEnergy
+import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Original interaction supports in the integer rectangle
@@ -114,6 +115,133 @@ theorem _root_.ManyBody.SquareInteraction.exists_nearestNeighbor_terms {L q : �
       _ = Matrix.reindex cfg cfg h.hamiltonian :=
         congrArg (Matrix.reindex cfg cfg) (h.hamiltonian_hermitianPart hh)
       _ = _ := (h.hamiltonian_toPlaneInteraction_hermitianPart hh).symm
+
+end TNLean.PEPS.Approximation
+
+end
+
+section
+
+open ManyBody (Config Edge IsGapped Qudits SquareInteraction SquareLatticeVertex
+  edgeBoundary groundSpace planeDomainGraph)
+open Matrix
+open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator
+
+namespace TNLean.PEPS.Approximation
+
+/-- One zero-floor norm maximizer has the sharp physical energy and full-gap
+fidelity estimates, simultaneously with nonvanishing and unit normalization.
+Only the total original Hamiltonian must be Hermitian. The regions and the
+at-most-one-crossing condition are supplied; crossings count unordered edges once.
+
+**Scope restriction (canonical filter coordinates):** The theorem adds no
+hypothesis to the companion lemma `exists_maximizer_energy`. The filters here
+are QICLean's zero-floor feasible families in canonical integer-domain
+coordinates; this coordinate convention, including the empty-square case, is
+recorded in `docs/paper-gaps/polypeps_square_zero_floor_optimizer_scope.tex`.
+The comparison with the companion code's own filter types is recorded in
+https://sirui-lu.com/QICLean/paper-gaps/oai26_zero_floor_energy_scope.pdf.
+
+Source: OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*,
+September 24, 2026, `00-introduction.tex`, `eq:model`, `eq:global-gap`, and companion
+`lean/OAI/MathematicalPhysics/PEPSFilters/EnergyOptimizer.lean`,
+`exists_maximizer_energy`, lines 62–109, revision
+`adc7f1241b42e322a6451854ab7e4b4c146bf78a`. -/
+theorem _root_.ManyBody.SquareInteraction.exists_zero_floor_maximizer_energy_fidelity
+    {L q m : ℕ} {J E₀ Δ : ℝ} (h : SquareInteraction L q) (hh : h.hamiltonian.IsHermitian)
+        (hhJ : ∀ i, ‖h.term i‖ ≤ J)
+    [LinearOrder ↥(ManyBody.rectangularDomain L L)]
+    {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))} (hΩn : ‖Ω‖ = 1)
+    (hΩg : IsGapped h.hamiltonian E₀ Δ)
+    (hΩs : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
+    (D : ℕ → Finset ↥(ManyBody.rectangularDomain L L))
+    (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
+    (hsingle : ∀ e : Edge (ManyBody.planeDomainGraph (ManyBody.rectangularDomain L L)),
+      ∀ i j : Fin m,
+        s(e.1.1, e.1.2) ∈ edgeBoundary (planeDomainGraph (ManyBody.rectangularDomain L L)) (D i) →
+        s(e.1.1, e.1.2) ∈ edgeBoundary (planeDomainGraph (ManyBody.rectangularDomain L L)) (D j) →
+        i = j)
+    (a : Fin m → ℝ) (ha : ∀ j, 0 < a j) (ha1 : ∀ j, a j ≤ 1) :
+    ∃ K : (j : Fin m) → Matrix
+        (ManyBody.RegionConfig (fun _ ↦ Fin q) (D j))
+        (ManyBody.RegionConfig (fun _ ↦ Fin q) (D j)) ℂ,
+      (∀ j : Fin m, Entropy.IsFeasibleFilter 0 (a j) (K j)) ∧
+      (∀ K' : (j : Fin m) → Matrix
+          (ManyBody.RegionConfig (fun _ ↦ Fin q) (D j))
+          (ManyBody.RegionConfig (fun _ ↦ Fin q) (D j)) ℂ,
+        (∀ j : Fin m, Entropy.IsFeasibleFilter 0 (a j) (K' j)) →
+        ‖toEuclideanLin (Entropy.liftProd (Entropy.chainList D K' fun _ ↦ True))
+            (ManyBody.rectangleAreaLawState Ω)‖ ≤
+          ‖toEuclideanLin (Entropy.liftProd (Entropy.chainList D K fun _ ↦ True))
+            (ManyBody.rectangleAreaLawState Ω)‖) ∧
+      let ψ := toEuclideanLin (Entropy.liftProd (Entropy.chainList D K fun _ ↦ True))
+        (ManyBody.rectangleAreaLawState Ω)
+      let φ := ((‖ψ‖⁻¹ : ℝ) : ℂ) • ψ
+      0 < ‖ψ‖ ∧ ‖φ‖ = 1 ∧
+        |(⟪φ, toEuclideanLin
+            (ManyBody.RectangleInteraction.toPlaneInteraction h.hermitianPart).hamiltonian
+              φ⟫_ℂ).re - E₀| ≤
+          (q : ℝ) ^ 2 * J * ∑ j : Fin m,
+            a j ^ 2 *
+              (edgeBoundary (planeDomainGraph (ManyBody.rectangularDomain L L)) (D j)).card ∧
+        Δ * (1 - ‖⟪ManyBody.rectangleAreaLawState Ω, φ⟫_ℂ‖ ^ 2) ≤
+          (q : ℝ) ^ 2 * J * ∑ j : Fin m,
+            a j ^ 2 *
+              (edgeBoundary (planeDomainGraph (ManyBody.rectangularDomain L L)) (D j)).card := by
+  classical
+  obtain ⟨T, hT, hTH, hTJ, hsum⟩ := h.exists_nearestNeighbor_terms hh hhJ
+  obtain ⟨hΩ, hgs, hspan⟩ := h.isGapped_toPlaneInteraction_hermitianPart hh hΩn hΩg hΩs
+  have hΩ0 : ManyBody.rectangleAreaLawState Ω ≠ 0 := fun h0 ↦ by
+    have hnorm := hΩ
+    simp [h0] at hnorm
+  have hsplit : ∀ i : ↥(ManyBody.rectangularDomain L L) ⊕
+      Edge (ManyBody.planeDomainGraph (ManyBody.rectangularDomain L L)),
+      ∀ j ∈ Entropy.splitIndices (ManyBody.nearestNeighborSupport i) D m,
+      ∀ k ∈ Entropy.splitIndices (ManyBody.nearestNeighborSupport i) D m, j = k := by
+    intro i j hj k hk
+    have hc (l : Fin m)
+        (hl : l ∈ Entropy.splitIndices (ManyBody.nearestNeighborSupport i) D m) :
+        i ∈ ManyBody.crossingTerms ManyBody.nearestNeighborSupport (D l) :=
+      by
+        simp only [ManyBody.crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and]
+        exact Entropy.mem_splitIndices.mp hl
+    cases i with
+    | inl v => exact False.elim (ManyBody.inl_not_mem_crossingTerms (D j) v (hc j hj))
+    | inr e =>
+      exact hsingle e j k
+        ((ManyBody.inr_mem_crossingTerms_iff (D j) e).mp (hc j hj))
+        ((ManyBody.inr_mem_crossingTerms_iff (D k) e).mp (hc k hk))
+  have heig : toEuclideanLin (∑ i, T i) (ManyBody.rectangleAreaLawState Ω) =
+      (E₀ : ℂ) • ManyBody.rectangleAreaLawState Ω := by
+    rw [hsum]
+    exact ManyBody.mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self _)
+  obtain ⟨K, hK, hmax, hpos, hunit, henergy⟩ :=
+    Entropy.exists_max_feasible_chain_zero_floor_normalized_abs_energy_sharp
+      D hD a ha ha1 hΩ0 T ManyBody.nearestNeighborSupport hT hTH hTJ hsplit heig
+  have hbudget :
+      (∑ j : Fin m, a j ^ 2 *
+        ∑ i ∈ ManyBody.crossingTerms ManyBody.nearestNeighborSupport (D j),
+          (Fintype.card (ManyBody.InnerConfig
+            (fun _ : ↥(ManyBody.rectangularDomain L L) ↦ q)
+            (D j) (ManyBody.nearestNeighborSupport i)) : ℝ) ^ 2 * J) =
+        (q : ℝ) ^ 2 * J * ∑ j : Fin m,
+          a j ^ 2 *
+            (edgeBoundary (planeDomainGraph (ManyBody.rectangularDomain L L)) (D j)).card := by
+    simp_rw [ManyBody.card_innerConfig]
+    simpa only [Finset.prod_const, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe] using
+      ManyBody.nearestNeighbor_crossing_budget q J (fun j : Fin m ↦ D j) a
+  rw [hsum, hbudget] at henergy
+  refine ⟨K, hK, hmax, hpos, hunit, henergy, ?_⟩
+  have hgap := Matrix.PosSemidef.gap_le (Ω := ManyBody.rectangleAreaLawState Ω)
+    (hgs.posSemidef_sub_smul_one
+        (ManyBody.Interaction.isHermitian_hamiltonian
+        h.isHermitian_toPlaneInteraction_hermitianPart_term) hΩ hspan)
+    (((‖toEuclideanLin (Entropy.liftProd (Entropy.chainList D K fun _ ↦ True))
+      (ManyBody.rectangleAreaLawState Ω)‖⁻¹ : ℝ) : ℂ) •
+      toEuclideanLin (Entropy.liftProd (Entropy.chainList D K fun _ ↦ True))
+        (ManyBody.rectangleAreaLawState Ω))
+  rw [hunit, one_pow, mul_one] at hgap
+  exact hgap.trans ((le_abs_self _).trans henergy)
 
 end TNLean.PEPS.Approximation
 

@@ -29,8 +29,8 @@ row gives the required coisometry and exact reconstruction.
 
 * `MPOTensor.verticalCF_of_grouping_and_gramDressing`: grouped vertical BNT
   data and the pairwise Figure 8 hypothesis imply vertical canonical form.
-* `MPOTensor.isCPSVCanonicalForm_blockTensor`,
-  `MPOTensor.isCPSVCanonicalForm_blockTwo`: literal CPSV canonical form and MPO physical
+* `MPOTensor.isCanonicalForm_blockTensor`,
+  `MPOTensor.isCanonicalForm_blockTwo`: literal CPSV canonical form and MPO physical
   blocking.
 
 ## References
@@ -63,12 +63,12 @@ between them is used or asserted.
 ### Main results
 
 * `MPOTensor.IsHorizontalCF.hasVerticalBNTGroupingInputs` and
-  `MPTensor.IsCPSVCanonicalForm.hasVerticalBNTGroupingInputs`: each
+  `MPTensor.IsCanonicalForm.hasVerticalBNTGroupingInputs`: each
   canonical form supplies both inputs.
 * `MPOTensor.HasVerticalBNTGroupingInputs.verticalCF`: the two inputs give
   vertical canonical form.
 * `MPOTensor.IsHorizontalCF.hasVerticalBNTProductInputs` and
-  `MPTensor.IsCPSVCanonicalForm.hasVerticalBNTProductInputs`: each canonical
+  `MPTensor.IsCanonicalForm.hasVerticalBNTProductInputs`: each canonical
   form supplies the product inputs directly.
 
 ### References
@@ -111,7 +111,7 @@ maps assemble into the coisometry of the vertical canonical form.
 
 ### Main result
 
-* `MPOTensor.verticalCF_of_cpsvCanonicalForm`: every matrix product density
+* `MPOTensor.verticalCF_of_canonicalForm`: every matrix product density
   operator in literal CPSV canonical form is in vertical canonical form.
 
 ### References
@@ -189,7 +189,7 @@ theorem isVerticalCF_of_grouped_orthogonal_sectors
     (ω : (α : Fin g) → Fin (mult α) → ℂ)
     (hω : ∀ α q, (0 : ℂ) < ω α q)
     (A : (α : Fin g) → MPOTensor D (dim α))
-    (hBNT : MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor M) (fun α ↦ ⟨dim α, A α⟩))
+    (hBNT : MPSTensor.IsBasisOfNormalTensors (verticalTensor M) (fun α ↦ ⟨dim α, A α⟩))
     (W : (p : (α : Fin g) × Fin (mult α)) →
       Matrix (Fin d) (Fin (dim p.1)) ℂ)
     (hiso : ∀ p, (W p)ᴴ * W p = 1)
@@ -301,8 +301,8 @@ tensors on the pair alphabet.
 
 ### Main results
 
-* `MPOTensor.isCPSVCanonicalForm_blockTensor`
-* `MPOTensor.isCPSVCanonicalForm_blockTwo`
+* `MPOTensor.isCanonicalForm_blockTensor`
+* `MPOTensor.isCanonicalForm_blockTwo`
 
 ### References
 
@@ -322,9 +322,9 @@ blocking.
 Source: arXiv:1606.00608, lines 636--659 define MPDO coarse graining by
 physical blocking and its two-site tensor maps; arbitrary positive blocking is
 the iterated form of the same operation. -/
-theorem isCPSVCanonicalForm_blockTensor {M : MPOTensor d D}
-    (hM : MPTensor.IsCPSVCanonicalForm M) (p : ℕ) (hp : 0 < p) :
-    MPTensor.IsCPSVCanonicalForm (blockTensor M p) := by
+theorem isCanonicalForm_blockTensor {M : MPOTensor d D}
+    (hM : MPTensor.IsCanonicalForm M) (p : ℕ) (hp : 0 < p) :
+    MPTensor.IsCanonicalForm (blockTensor M p) := by
   rw [blockTensor_eq_reindexPhysical_block]
   exact (hM.block p hp).reindexPhysical (blockedPairIndexEquiv d p)
 
@@ -333,10 +333,10 @@ blocking.
 
 Source: arXiv:1606.00608, lines 636--659, especially the two-site maps
 `M_2(X)` and equations `eq:Smap`--`eq:Tmap`. -/
-theorem isCPSVCanonicalForm_blockTwo {M : MPOTensor d D}
-    (hM : MPTensor.IsCPSVCanonicalForm M) :
-    MPTensor.IsCPSVCanonicalForm (blockTwo M) := by
-  have h := (isCPSVCanonicalForm_blockTensor hM 2 (by norm_num)).reindexPhysical
+theorem isCanonicalForm_blockTwo {M : MPOTensor d D}
+    (hM : MPTensor.IsCanonicalForm M) :
+    MPTensor.IsCanonicalForm (blockTwo M) := by
+  have h := (isCanonicalForm_blockTensor hM 2 (by norm_num)).reindexPhysical
     (Equiv.prodCongr (twoSiteBlockEquiv d) (twoSiteBlockEquiv d))
   exact h
 
@@ -372,9 +372,9 @@ theorem verticalCF_of_grouping_and_gramDressing (M : MPOTensor d D)
     hCoeffPos, hGroupedIso, hGroupedOrth, hGroupedInter, _, hGroupedCorner,
     hGroupedReconstruct⟩ := hGrouping
   let C := MPSTensor.mpvPhaseClassData blocks
-  have hBNT : MPSTensor.IsCPSVBasisOfNormalTensors (verticalTensor M)
+  have hBNT : MPSTensor.IsBasisOfNormalTensors (verticalTensor M)
       (fun j ↦ ⟨dim (C.repr j), blocks (C.repr j)⟩) :=
-    isCPSVBasisOfNormalTensors_verticalTensor_of_grouping M mu blocks V hIso
+    isBasisOfNormalTensors_verticalTensor_of_grouping M mu blocks V hIso
       hInterStar hReconstruct hSpectralBNT
   have hGram : ∀ j q, ∃ omega : ℝ, 0 < omega ∧
       (X j q : Matrix (Fin (dim (C.enum j q))) (Fin (dim (C.enum j q))) ℂ)ᴴ *
@@ -463,7 +463,7 @@ theorem IsHorizontalCF.hasVerticalBNTGroupingInputs (M : MPOTensor d D)
 
 end MPOTensor
 
-namespace MPTensor.IsCPSVCanonicalForm
+namespace MPTensor.IsCanonicalForm
 
 open MPSTensor
 
@@ -475,7 +475,7 @@ vertical corners of a common representative.
 Source: arXiv:1606.00608, proof of Proposition 4.13, Figures 7--8 and lines
 1909--1919. -/
 theorem hasGroupedCornerGramDressing (M : MPOTensor d D)
-    (hCanonical : IsCPSVCanonicalForm M) (hM : MPOTensor.IsMPDO M) :
+    (hCanonical : IsCanonicalForm M) (hM : MPOTensor.IsMPDO M) :
     MPOTensor.HasGroupedCornerGramDressing M := by
   intro n A VX VY X Y cX cY hcX hcY hcornerX hcornerY
   exact hCanonical.gramDressing_eq_of_two_grouped_corners M hM
@@ -486,12 +486,12 @@ both inputs of the grouped vertical construction.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1895--1919. -/
 theorem hasVerticalBNTGroupingInputs (M : MPOTensor d D)
-    (hCanonical : IsCPSVCanonicalForm M) (hM : MPOTensor.IsMPDO M) :
+    (hCanonical : IsCanonicalForm M) (hM : MPOTensor.IsMPDO M) :
     MPOTensor.HasVerticalBNTGroupingInputs M :=
   ⟨hCanonical.exists_verticalBNTGrouping_with_isometry M hM,
     hCanonical.hasGroupedCornerGramDressing M hM⟩
 
-end MPTensor.IsCPSVCanonicalForm
+end MPTensor.IsCanonicalForm
 
 namespace MPOTensor
 
@@ -546,7 +546,7 @@ theorem IsHorizontalCF.hasVerticalBNTProductInputs (M : MPOTensor d D)
 
 end MPOTensor
 
-namespace MPTensor.IsCPSVCanonicalForm
+namespace MPTensor.IsCanonicalForm
 
 open MPSTensor
 
@@ -557,19 +557,19 @@ BNT-refined horizontal form.
 
 Source: CPSV16, Proposition 4.13, lines 1873--1921. -/
 theorem hasVerticalBNTProductInputs (M : MPOTensor d D)
-    (hCanonical : IsCPSVCanonicalForm M) (hM : MPOTensor.IsMPDO M) :
+    (hCanonical : IsCanonicalForm M) (hM : MPOTensor.IsMPDO M) :
     MPOTensor.HasVerticalBNTProductInputs M := by
-  let hTwo := MPOTensor.isCPSVCanonicalForm_blockTwo hCanonical
+  let hTwo := MPOTensor.isCanonicalForm_blockTwo hCanonical
   let hMTwo := hM.blockTwo
   exact ⟨hCanonical.hasVerticalBNTGroupingInputs M hM,
     hTwo.hasVerticalBNTGroupingInputs (MPOTensor.blockTwo M) hMTwo,
     hTwo.hasInvariantProjectorClosure_verticalTensor (MPOTensor.blockTwo M) hMTwo,
-    MPOTensor.hasNoPeriodicVectors_verticalTensor_of_cpsvCanonicalForm
+    MPOTensor.hasNoPeriodicVectors_verticalTensor_of_canonicalForm
       (MPOTensor.blockTwo M) hMTwo hTwo,
     fun P hP ↦ hTwo.exists_sectorCompression_ne_zero_of_corner
       (MPOTensor.blockTwo M) P hP⟩
 
-end MPTensor.IsCPSVCanonicalForm
+end MPTensor.IsCanonicalForm
 
 end
 
@@ -637,8 +637,8 @@ with orientation $U U^\dagger=I$, and the two direct-sum identities follow from
 the exact letterwise reconstruction.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1863--1921. -/
-theorem verticalCF_of_cpsvCanonicalForm (M : MPOTensor d D)
-    (hCanonical : MPTensor.IsCPSVCanonicalForm M)
+theorem verticalCF_of_canonicalForm (M : MPOTensor d D)
+    (hCanonical : MPTensor.IsCanonicalForm M)
     (hM : IsMPDO M) :
     IsVerticalCF M :=
   (hCanonical.hasVerticalBNTGroupingInputs M hM).verticalCF

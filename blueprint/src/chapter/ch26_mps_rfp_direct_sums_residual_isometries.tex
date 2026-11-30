@@ -670,7 +670,7 @@
 
 \begin{lemma}[Blocks of a CPSV fixed point]%
     \label{thm:cpsv_weight_norm_one_and_block_rfp}
-    \lean{MPTensor.CPSVCanonicalFormData.weight_norm_one_and_block_rfp}
+    \lean{MPTensor.CanonicalFormData.weight_norm_one_and_block_rfp}
     \leanok
     \uses{def:cpsv_canonical_form,def:mps_transfer_idempotence,thm:rfp_coisometry_reconstruction_iff,thm:normal_scaled_rfp,lem:isrfp_block_of_rfp_direct_sum}
     Suppose $A$ has CPSV canonical-form data
@@ -703,9 +703,9 @@
 % the corollary; the square-root diagonal is a local correction.
 \begin{lemma}[Phase-class residual isometries]%
     \label{thm:cpsv_phase_class_residual_isometries}
-    \lean{MPTensor.CPSVCanonicalFormData.BNTRefinement.%
+    \lean{MPTensor.CanonicalFormData.BNTRefinement.%
         exists_residualIsometryFamily_of_isTransferIdempotent}
-    \lean{MPTensor.IsCPSVCanonicalForm.%
+    \lean{MPTensor.IsCanonicalForm.%
         exists_bntRefinement_residualIsometryFamily_of_isTransferIdempotent}
     \leanok
     \uses{def:cpsv_canonical_form,def:is_residual_isometry_family}
@@ -757,11 +757,11 @@
 
 % CPSV16 Theorem 3.11 (`thm:charact-MPS`), lines 543--562.
 % No Lean theorem currently derives this repeated-copy statement from literal
-% `IsCPSVCanonicalForm`; the proved direct-sum result below the source level has
+% `IsCanonicalForm`; the proved direct-sum result below the source level has
 % one unit-weight copy of each distinct block.  The missing q-routing data are
 % the documented source obstruction in closed issue #2598 and
 % docs/paper-gaps/cpsv16_rfp_isometry_scope.tex.
-% Formalization note: `CPSVCanonicalFormData` permits an omitted zero ambient
+% Formalization note: `CanonicalFormData` permits an omitted zero ambient
 % bond complement, but this implementation detail is not added to the source
 % theorem as a new hypothesis.
 \begin{theorem}[Square-root characterization of fixed points]

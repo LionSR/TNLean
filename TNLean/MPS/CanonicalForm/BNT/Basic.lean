@@ -20,7 +20,7 @@ This module combines two natural units:
 
 The **basis of normal tensors** (BNT) of a tensor, Definition 4.2 of arXiv:2011.12127,
 lines 1846–1850, and arXiv:1606.00608, lines 271–274, is
-`MPSTensor.IsCPSVBasisOfNormalTensors` in `TNLean.MPS.CanonicalForm.Definitions`. Its last
+`MPSTensor.IsBasisOfNormalTensors` in `TNLean.MPS.CanonicalForm.Definitions`. Its last
 clause asks that the matrix product vectors of the basis tensors be eventually linearly
 independent.
 

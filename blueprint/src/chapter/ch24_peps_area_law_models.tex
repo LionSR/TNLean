@@ -462,7 +462,7 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
     \label{thm:square_interaction_support_relabel}
     \lean{TNLean.PEPS.Approximation.rectangleSupport_val_eq_nearestNeighborSupport}
     \leanok
-    \uses{thm:rectangular_domain_hamiltonian,thm:area_law_domain_identifications,def:peps_square_edge_correspondence}
+    \uses{thm:rectangular_domain_hamiltonian,thm:area_law_domain_identifications}
     With any total order on $\Lambda=\{0,\ldots,L-1\}^2$, let $e$ map $v\mapsto\sigma(v)$
     and $(v,w)\mapsto\{\sigma(v),\sigma(w)\}$, and let $D_j\subseteq\Lambda$ be
     the singleton or two-endpoint support of $j$
@@ -490,7 +490,7 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:square_interaction_support_relabel,thm:rectangular_domain_hamiltonian,thm:rectangular_hermitian_terms,thm:area_law_supported_identity,thm:area_law_domain_identifications,def:peps_square_edge_correspondence}
+    \uses{thm:square_interaction_support_relabel,thm:rectangular_domain_hamiltonian,thm:rectangular_hermitian_terms,thm:area_law_supported_identity,thm:area_law_domain_identifications}
     With the bijection $e:\mathcal I_L\to\mathcal I$, set
     $T_{e(i)}=U A_i^{\mathrm h}U^*$. By
     Lemma~\ref{thm:square_interaction_support_relabel}, $D_{e(i)}=X_i$; by

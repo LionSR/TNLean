@@ -261,9 +261,9 @@ physical letters are enlarged, so this does not identify source cuts or compact-
 
 Source: arXiv:1703.09188, lines 706--724; CFII is used as in lines 271--281. -/
 noncomputable def normalizedDiagonalLiftCFIIData {α : Type*} [Fintype α]
-    {A : MPTensor α (Fin D)} (data : MPSTensor.CPSVCanonicalFormIIData A)
+    {A : MPTensor α (Fin D)} (data : MPSTensor.CanonicalFormIIData A)
     (x : ℕ) (hx : 0 < x) :
-    MPSTensor.CPSVCanonicalFormIIData (normalizedDiagonalLift A x) where
+    MPSTensor.CanonicalFormIIData (normalizedDiagonalLift A x) where
   r := data.r
   dim := data.dim
   dim_pos := data.dim_pos
@@ -307,10 +307,10 @@ noncomputable def normalizedDiagonalLiftCFIIData {α : Type*} [Fintype α]
 
 /-- Full support is unchanged by the normalized diagonal lift. -/
 theorem hasFullSupport_normalizedDiagonalLiftCFIIData {α : Type*} [Fintype α]
-    {A : MPTensor α (Fin D)} (data : MPSTensor.CPSVCanonicalFormIIData A)
-    (hfull : data.toCPSVCanonicalFormData.HasFullSupport)
+    {A : MPTensor α (Fin D)} (data : MPSTensor.CanonicalFormIIData A)
+    (hfull : data.toCanonicalFormData.HasFullSupport)
     (x : ℕ) (hx : 0 < x) :
-    (normalizedDiagonalLiftCFIIData data x hx).toCPSVCanonicalFormData.HasFullSupport := by
+    (normalizedDiagonalLiftCFIIData data x hx).toCanonicalFormData.HasFullSupport := by
   change ∑ k, data.dim k = D
   exact hfull
 
@@ -323,9 +323,9 @@ chosen compact-SVD factors are unchanged.
 
 Source: arXiv:1703.09188, lines 706--724; CFII is used as in lines 271--281. -/
 noncomputable def tensorPhysicalIdCFIIData (U : MPOTensor d D)
-    (data : MPSTensor.CPSVCanonicalFormIIData U.normalizedFlattening)
+    (data : MPSTensor.CanonicalFormIIData U.normalizedFlattening)
     (x : ℕ) (hx : 0 < x) :
-    MPSTensor.CPSVCanonicalFormIIData (tensorPhysicalId U x).normalizedFlattening :=
+    MPSTensor.CanonicalFormIIData (tensorPhysicalId U x).normalizedFlattening :=
   (normalizedFlattening_tensorPhysicalId U x hx).symm ▸
     (normalizedDiagonalLiftCFIIData data x hx).reindexPhysical
       (pairProdEquiv d x)
@@ -336,17 +336,17 @@ The weights and virtual block dimensions are unchanged by the construction.
 
 Source: arXiv:1703.09188, lines 706--724. -/
 theorem hasFullSupport_tensorPhysicalIdCFIIData (U : MPOTensor d D)
-    (data : MPSTensor.CPSVCanonicalFormIIData U.normalizedFlattening)
-    (hfull : data.toCPSVCanonicalFormData.HasFullSupport)
+    (data : MPSTensor.CanonicalFormIIData U.normalizedFlattening)
+    (hfull : data.toCanonicalFormData.HasFullSupport)
     (x : ℕ) (hx : 0 < x) :
-    (tensorPhysicalIdCFIIData U data x hx).toCPSVCanonicalFormData.HasFullSupport := by
+    (tensorPhysicalIdCFIIData U data x hx).toCanonicalFormData.HasFullSupport := by
   let lifted := normalizedDiagonalLiftCFIIData data x hx
-  have hlift : lifted.toCPSVCanonicalFormData.HasFullSupport :=
+  have hlift : lifted.toCanonicalFormData.HasFullSupport :=
     hasFullSupport_normalizedDiagonalLiftCFIIData data hfull x hx
   let shuffled := lifted.reindexPhysical (pairProdEquiv d x)
-  have hshuffle : shuffled.toCPSVCanonicalFormData.HasFullSupport :=
-    MPTensor.CPSVCanonicalFormData.hasFullSupport_reindexPhysical
-      lifted.toCPSVCanonicalFormData hlift (pairProdEquiv d x)
+  have hshuffle : shuffled.toCanonicalFormData.HasFullSupport :=
+    MPTensor.CanonicalFormData.hasFullSupport_reindexPhysical
+      lifted.toCanonicalFormData hlift (pairProdEquiv d x)
   exact shuffled.hasFullSupport_cast hshuffle
     (normalizedFlattening_tensorPhysicalId U x hx)
 

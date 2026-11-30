@@ -642,7 +642,7 @@ candidates are listed.
   `isBoundedChange_liftTwo` in `QICLean/Circuit/Party/Sheet/StackChange.lean`
   (QICLean dependency), stated for the fixed
   lifted circuit over any type of sheets; all four results now use them, and the
-  encoded-frame forms in `PEPS/Approximation/Frames/SheetStackChange.lean` read them at the
+  encoded-frame `abbrev`s in `PEPS/Approximation/Frames/SheetStackEndpoints.lean` read them at the
   frames.
 
 ### Positive part of a polynomial constant — promoted (2026-10-16)

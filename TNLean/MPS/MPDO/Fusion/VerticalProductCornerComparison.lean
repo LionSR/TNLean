@@ -718,7 +718,7 @@ theorem exists_flatBlockedBNTComparison
     (dim₂ : Fin g₂ → ℕ)
     (A₂ : (γ : Fin g₂) → MPOTensor D (dim₂ γ))
     [∀ γ, NeZero (dim₂ γ)]
-    (hBNT₂ : MPSTensor.IsCPSVBasisOfNormalTensors
+    (hBNT₂ : MPSTensor.IsBasisOfNormalTensors
       (verticalTensor (blockTwo M)) (fun γ ↦ ⟨dim₂ γ, A₂ γ⟩)) :
     Nonempty (FlatBlockedBNTComparison S dim₂ A₂) := by
   classical

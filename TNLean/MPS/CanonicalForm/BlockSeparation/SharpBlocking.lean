@@ -19,9 +19,9 @@ proves Proposition `propblockinj` of arXiv:1606.00608.
 
 ## Main results
 
-* `IsCPSVBasisOfNormalTensors.exists_positive_wordTupleSpanTop_le_three_cap_pow_five`:
+* `IsBasisOfNormalTensors.exists_positive_wordTupleSpanTop_le_three_cap_pow_five`:
   the quantitative simultaneous spanning theorem for a source BNT.
-* `IsCPSVCanonicalForm.exists_bnt_biCF_after_blocking_le_three_bondDim_pow_five`:
+* `IsCanonicalForm.exists_bnt_biCF_after_blocking_le_three_bondDim_pow_five`:
   literal CPSV canonical form becomes block-injective canonical form after blocking at most
   `3 * D ^ 5` sites.
 
@@ -162,11 +162,11 @@ theorem exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five_of_isNormalT
 at most \(K\) has simultaneous product-algebra span at a positive length
 \(L\) with \(L+1\leq3K^5\). The additional site in the parent-interaction
 bound is included in this estimate. Source: arXiv:1606.00608, lines 317--345. -/
-theorem IsCPSVBasisOfNormalTensors.exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five
+theorem IsBasisOfNormalTensors.exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five
     {g K : ℕ} {dim : Fin g → ℕ}
     {A : MPTensor α (Fin D)} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
     (hK : 0 < K) (hDim : ∑ j, dim j ≤ K)
-    (hBNT : IsCPSVBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩)) :
+    (hBNT : IsBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩)) :
     ∃ L : ℕ, 0 < L ∧ L + 1 ≤ 3 * K ^ 5 ∧ WordTupleSpanTop B L :=
   exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five_of_isNormalTensor
     B hK hDim hBNT.blocks_normal hBNT.blocks_not_gaugePhaseEquiv
@@ -174,11 +174,11 @@ theorem IsCPSVBasisOfNormalTensors.exists_positive_wordTupleSpanTop_succ_le_thre
 /-- A CPSV basis of normal tensors with total representative bond dimension
 at most \(K\) has simultaneous product-algebra span at a positive length
 at most \(3K^5\). Source: arXiv:1606.00608, lines 317--345. -/
-theorem IsCPSVBasisOfNormalTensors.exists_positive_wordTupleSpanTop_le_three_cap_pow_five
+theorem IsBasisOfNormalTensors.exists_positive_wordTupleSpanTop_le_three_cap_pow_five
     {g K : ℕ} {dim : Fin g → ℕ}
     {A : MPTensor α (Fin D)} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
     (hK : 0 < K) (hDim : ∑ j, dim j ≤ K)
-    (hBNT : IsCPSVBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩)) :
+    (hBNT : IsBasisOfNormalTensors A (fun j ↦ ⟨dim j, B j⟩)) :
     ∃ L : ℕ, 0 < L ∧ L ≤ 3 * K ^ 5 ∧ WordTupleSpanTop B L := by
   obtain ⟨L, hL, hBound, hSpan⟩ :=
     hBNT.exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five hK hDim
@@ -186,8 +186,8 @@ theorem IsCPSVBasisOfNormalTensors.exists_positive_wordTupleSpanTop_le_three_cap
 
 /-- The representative dimensions in literal CPSV canonical-form data sum to at most
 the ambient bond dimension. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.sum_representative_dim_le
-    {A : MPTensor α (Fin D)} (data : CPSVCanonicalFormData A) :
+theorem _root_.MPTensor.CanonicalFormData.sum_representative_dim_le
+    {A : MPTensor α (Fin D)} (data : CanonicalFormData A) :
     ∑ j : Fin data.phaseClasses.g,
       data.dim (data.representativeIndex j) ≤ D := by
   classical
@@ -221,11 +221,11 @@ positive number `L ≤ 3 * D ^ 5` of sites.
 The conclusion is the one-letter span of the full product algebra of the chosen BNT.
 
 Source: arXiv:1606.00608, lines 317--345. -/
-theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_biCF_after_blocking_le_three_bondDim_pow_five
-    {A : MPTensor α (Fin D)} [NeZero D] (hA : IsCPSVCanonicalForm A) :
+theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_biCF_after_blocking_le_three_bondDim_pow_five
+    {A : MPTensor α (Fin D)} [NeZero D] (hA : IsCanonicalForm A) :
     ∃ g : ℕ, ∃ dim : Fin g → ℕ,
       ∃ B : (j : Fin g) → MPTensor α (Fin (dim j)),
-        IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) ∧
+        IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) ∧
         ∃ L : ℕ, 0 < L ∧ L ≤ 3 * D ^ 5 ∧
           WordTupleSpanTop (fun j => Kraus.block (B j) L) 1 := by
   let data := Classical.choice hA
@@ -234,7 +234,7 @@ theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_bnt_biCF_after_blocking_le_th
     data.dim (data.representativeIndex j)
   let B : (j : Fin data.phaseClasses.g) → MPTensor α (Fin (dim j)) := fun j =>
     data.blocks (data.representativeIndex j)
-  have hBNT : IsCPSVBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) := by
+  have hBNT : IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) := by
     simpa [dim, B] using ref.representativesBNT
   obtain ⟨L, hL, hLbound, hSpan⟩ :=
     hBNT.exists_positive_wordTupleSpanTop_le_three_cap_pow_five

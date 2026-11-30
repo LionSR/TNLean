@@ -68,9 +68,9 @@ nonsingular gauge. The returned witness records that the total retained block
 dimension is unchanged by the blockwise gauges.
 
 Source: arXiv:1606.00608, Appendix A, lines 1058--1077 and eq. `II_XAX`. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.exists_gaugeEquiv_canonicalFormIIData
-    {A : MPSTensor d D} (data : CPSVCanonicalFormData A) :
-    ∃ (B : MPSTensor d D) (dataB : CPSVCanonicalFormIIData B),
+theorem _root_.MPTensor.CanonicalFormData.exists_gaugeEquiv_canonicalFormIIData
+    {A : MPSTensor d D} (data : CanonicalFormData A) :
+    ∃ (B : MPSTensor d D) (dataB : CanonicalFormIIData B),
       GaugeEquiv A B ∧
         ∑ k : Fin dataB.r, dataB.dim k = ∑ k : Fin data.r, data.dim k := by
   classical
@@ -136,7 +136,7 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.exists_gaugeEquiv_canonicalFormIID
       _ = (Uᴴ * Xmat) * C * (Xinv * U) := by simp only [Matrix.mul_assoc]
       _ = (Gmat * Uᴴ) * C * (U * Ginv) := by rw [hGU', hUGinv']
       _ = Gmat * (Uᴴ * C * U) * Ginv := by simp only [Matrix.mul_assoc]
-  let dataB : CPSVCanonicalFormIIData B := {
+  let dataB : CanonicalFormIIData B := {
       r := data.r
       dim := data.dim
       dim_pos := data.dim_pos
@@ -157,19 +157,19 @@ representative in the same ambient bond dimension, related to the original
 tensor by a nonsingular gauge.
 
 Source: arXiv:1606.00608, Appendix A, lines 1058--1077 and eq. `II_XAX`. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.exists_gaugeEquiv_canonicalFormII
-    {A : MPSTensor d D} (data : CPSVCanonicalFormData A) :
-    ∃ B : MPSTensor d D, GaugeEquiv A B ∧ IsCPSVCanonicalFormII B := by
+theorem _root_.MPTensor.CanonicalFormData.exists_gaugeEquiv_canonicalFormII
+    {A : MPSTensor d D} (data : CanonicalFormData A) :
+    ∃ B : MPSTensor d D, GaugeEquiv A B ∧ IsCanonicalFormII B := by
   obtain ⟨B, dataB, hGauge, _⟩ := data.exists_gaugeEquiv_canonicalFormIIData
-  exact ⟨B, hGauge, dataB.isCPSVCanonicalFormII⟩
+  exact ⟨B, hGauge, dataB.isCanonicalFormII⟩
 
 /-- Every tensor in literal CPSV canonical form is gauge-equivalent, in the
 same ambient bond dimension, to a tensor in literal canonical form II.
 
 Source: arXiv:1606.00608, Appendix A, lines 1058--1077 and eq. `II_XAX`. -/
-theorem _root_.MPTensor.IsCPSVCanonicalForm.exists_gaugeEquiv_canonicalFormII
-    {A : MPSTensor d D} (hA : IsCPSVCanonicalForm A) :
-    ∃ B : MPSTensor d D, GaugeEquiv A B ∧ IsCPSVCanonicalFormII B := by
+theorem _root_.MPTensor.IsCanonicalForm.exists_gaugeEquiv_canonicalFormII
+    {A : MPSTensor d D} (hA : IsCanonicalForm A) :
+    ∃ B : MPSTensor d D, GaugeEquiv A B ∧ IsCanonicalFormII B := by
   obtain ⟨B, hGauge, dataB⟩ := hA.data.exists_gaugeEquiv_canonicalFormII
   exact ⟨B, hGauge, dataB⟩
 

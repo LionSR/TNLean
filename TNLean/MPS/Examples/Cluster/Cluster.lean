@@ -41,8 +41,8 @@ is injective and which lies in a non-trivial symmetry-protected topological
 * `cluster_hasStringOrder` : the blocked tensor has virtual-boundary nondecay under every
   element of its `Z₂ × Z₂` symmetry, with the maximally mixed boundary state
   as its stationary boundary
-* `MPSTensor.ghz_isZCL`, `MPSTensor.clusterBlocked_isZCL`: zero correlation length of the GHZ and
-  cluster states.
+* `MPSTensor.ghz_isVirtualCID`, `MPSTensor.clusterBlocked_isVirtualCID`: zero correlation
+  length of the GHZ and cluster states.
 
 ## References
 
@@ -666,10 +666,9 @@ Using the closed form `E(X) = ((X₀₀ + X₁₁)/2)·I` (`clusterBlocked_trans
 the diagonal entries of `E(X)` are each `(X₀₀ + X₁₁)/2`, so applying `E` again
 reproduces the same scalar. -/
 theorem clusterBlocked_transferMap_idempotent :
-    Kraus.transferMap clusterBlocked ∘ₗ Kraus.transferMap clusterBlocked =
-      Kraus.transferMap clusterBlocked := by
+    IsTransferIdempotent clusterBlocked := by
   ext X i j : 3
-  rw [LinearMap.comp_apply, clusterBlocked_transferMap_apply,
+  rw [Module.End.mul_apply, clusterBlocked_transferMap_apply,
     clusterBlocked_transferMap_apply]
   simp only [Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
   fin_cases i <;> fin_cases j <;> norm_num
@@ -692,15 +691,15 @@ correlation length `ξ = 1/log 3`.
 
 Both the GHZ tensor and the length-`2` blocked cluster tensor are renormalization
 fixed points: their transfer maps are idempotent.  By the single-block
-equivalence `zcl_iff_idempotent_transfer`, an idempotent transfer map has zero
+implication `IsTransferIdempotent.isVirtualCID`, an idempotent transfer map has zero
 correlation length, so the connected correlator is independent of the separation
 (here, constant beyond range, in contrast to the exponential `(1/3)ⁿ` decay of
 the AKLT state).
 
 ### Main results
 
-* `ghz_isZCL` — the GHZ tensor has zero correlation length
-* `clusterBlocked_isZCL` — the blocked cluster tensor has zero correlation length
+* `ghz_isVirtualCID` — the GHZ tensor has zero correlation length
+* `clusterBlocked_isVirtualCID` — the blocked cluster tensor has zero correlation length
 
 The supporting blocked-cluster transfer-map idempotence theorem is proved in
 `TNLean.MPS.Examples.Cluster`.
@@ -720,21 +719,17 @@ namespace MPSTensor
 
 /-! ### GHZ -/
 
-/-- The GHZ tensor has zero correlation length: its idempotent transfer map
-(`ghz_isTransferIdempotent`) yields correlations independent of the separation.  This is the
-contrast with the AKLT state, whose subleading eigenvalue `-1/3` gives a finite
-correlation length. -/
-theorem ghz_isZCL : IsZCL ghzTensor :=
-  (zcl_iff_idempotent_transfer ghzTensor).mpr ghz_isTransferIdempotent
+/-- The GHZ tensor has virtual-insertion correlator independence of distance,
+from its idempotent transfer map (`ghz_isTransferIdempotent`). -/
+theorem ghz_isVirtualCID : IsVirtualCID ghzTensor :=
+  ghz_isTransferIdempotent.isVirtualCID
 
 /-! ### Cluster -/
 
-/-- The blocked cluster tensor has zero correlation length: its idempotent
-transfer map yields correlations independent of the
-separation.  The single-site cluster transfer map is not idempotent; blocking
-two sites produces the renormalization fixed point. -/
-theorem clusterBlocked_isZCL : IsZCL clusterBlocked :=
-  (zcl_iff_idempotent_transfer clusterBlocked).mpr clusterBlocked_transferMap_idempotent
+/-- The blocked cluster tensor has virtual-insertion correlator independence of
+distance, from its idempotent transfer map. -/
+theorem clusterBlocked_isVirtualCID : IsVirtualCID clusterBlocked :=
+  clusterBlocked_transferMap_idempotent.isVirtualCID
 
 end MPSTensor
 

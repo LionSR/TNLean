@@ -150,7 +150,7 @@ theorem exists_torusLabelledClosureGauge (g h : G) (hgh : Commute g h)
 It is independent of the dimension of the representation on any edge. -/
 theorem exists_torusLabelledBondGauge_eq_closure
     (p : TorusLabelledBond width height → G)
-    (hp : IsTorusBondFlat (torusLabelledBondPair p)) :
+    (hp : IsTorusFlat (torusLabelledBondPair p).1 (fun v ↦ ((torusLabelledBondPair p).2 v)⁻¹)) :
     ∃ (q : TorusVertex width height → G) (g h : G), Commute g h ∧
       ∀ e, q (torusLabelledBondHead e) * p e * (q (torusLabelledBondTail e))⁻¹ =
         torusLabelledClosure g h e := by

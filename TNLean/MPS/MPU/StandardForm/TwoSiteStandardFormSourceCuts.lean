@@ -236,7 +236,7 @@ noncomputable def IsMPUCanonicalFormII.blockTwo
   refine {
     isMPU := ?_
     cfii := heqN.symm ▸ hV.cfii
-    fullSupport_eq := MPSTensor.CPSVCanonicalFormIIData.hasFullSupport_cast
+    fullSupport_eq := MPSTensor.CanonicalFormIIData.hasFullSupport_cast
       hV.cfii hV.hasFullSupport heqN
     ρ := hU.ρ
     ρ_posDef := hU.ρ_posDef

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideOwners
-import TNLean.PEPS.Approximation.Frames.SheetStackChange
+import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 
 /-!
 # Switching the party map between events
@@ -133,8 +133,8 @@ theorem exists_isBoundedChange_labelParty_switch [NeZero q] {Ω : EuclideanSpace
       c.IsBoundedChange S r K ε
         ((guideFrame pos q g (labelParty R) guidePlaceholder rank V patch hpV).regRef Ω)
         ((guideFrame pos q g (labelParty R') guidePlaceholder rank V patch hpV).regRef Ω) :=
-  exists_isBoundedChange_of_frame_eq (guideFrame_labelParty_eq R R' hg hsite rank hV patch hpV)
-    S r K hε
+  QuantumCircuit.Party.exists_isBoundedChange_of_eq (fun F : Frame pos q (ProtocolParty k) ↦
+    F.regRef Ω) (guideFrame_labelParty_eq R R' hg hsite rank hV patch hpV) S r K hε
 
 /-! ### No placeholder at the sites between repaintings -/
 
@@ -230,7 +230,8 @@ theorem exists_isBoundedChange_levelLabels_labelParty_switch [NeZero q] {L : ℕ
           hpV).regRef Ω)
         ((guideFrame (cellCenterPos L) q g (labelParty R') guidePlaceholder rank V patch
           hpV).regRef Ω) :=
-  exists_isBoundedChange_of_frame_eq
+  QuantumCircuit.Party.exists_isBoundedChange_of_eq
+    (fun F : Frame (cellCenterPos L) q (ProtocolParty k) ↦ F.regRef Ω)
     (guideFrame_levelLabels_labelParty_eq hk hj hg R R' rank hV patch hpV) S r K hε
 
 end TNLean.PEPS.Approximation

@@ -26,12 +26,12 @@ Proposition 4.13, lines 1874--1887 and 1909--1919.
 
 open scoped Matrix BigOperators
 
-namespace MPTensor.CPSVCanonicalFormData.BNTRefinement
+namespace MPTensor.CanonicalFormData.BNTRefinement
 
 open MPSTensor
 
 variable {d D e : ℕ} {A : MPSTensor d D}
-variable {data : CPSVCanonicalFormData A} (ref : data.BNTRefinement)
+variable {data : CanonicalFormData A} (ref : data.BNTRefinement)
 
 /-- The source-native BNT predicate supplies eventual simultaneous word span for the chosen
 representatives.
@@ -229,4 +229,4 @@ theorem insertedTensor_representative_eq_of_firstSiteActionAgree
     ref.eventuallyRepresentativeWordTupleSpan hAct
 
 
-end MPTensor.CPSVCanonicalFormData.BNTRefinement
+end MPTensor.CanonicalFormData.BNTRefinement

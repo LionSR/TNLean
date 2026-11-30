@@ -112,12 +112,12 @@ span after blocking.
 
 \begin{lemma}[Simultaneous one-letter span after blocking a BNT]
     \label{thm:cpsv_bnt_blocked_simultaneous_span}
-    \lean{MPSTensor.IsCPSVBasisOfNormalTensors.%
+    \lean{MPSTensor.IsBasisOfNormalTensors.%
         exists_positive_wordTupleSpanTop}
-    \lean{MPSTensor.IsCPSVBasisOfNormalTensors.%
+    \lean{MPSTensor.IsBasisOfNormalTensors.%
         eventually_wordTupleSpanTop}
     \lean{MPSTensor.wordTupleSpanTop_block_one}
-    \lean{MPSTensor.IsCPSVBasisOfNormalTensors.%
+    \lean{MPSTensor.IsBasisOfNormalTensors.%
         exists_blocked_wordTupleSpanTop_one}
     \leanok
     \uses{def:bnt_cpsv,def:blocked_tensor,def:blockwise_product_word_span}
@@ -174,9 +174,9 @@ span after blocking.
 % Source anchors: CPSV16 lines 317--345.
 \begin{lemma}[Sharp simultaneous span under a total-dimension bound]
     \label{thm:cpsv_bnt_sharp_span_ambient_cap}
-    \lean{MPSTensor.IsCPSVBasisOfNormalTensors.%
+    \lean{MPSTensor.IsBasisOfNormalTensors.%
         exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five,
-        MPSTensor.IsCPSVBasisOfNormalTensors.%
+        MPSTensor.IsBasisOfNormalTensors.%
         exists_positive_wordTupleSpanTop_le_three_cap_pow_five,
         MPSTensor.exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five_of_isNormalTensor}
     \leanok
@@ -218,7 +218,7 @@ span after blocking.
 % Source anchors: CPSV16 lines 219--225 and 265--301.
 \begin{lemma}[Total dimension of the BNT representatives]
     \label{thm:cpsv_bnt_dimension_bound}
-    \lean{MPTensor.CPSVCanonicalFormData.sum_representative_dim_le}
+    \lean{MPTensor.CanonicalFormData.sum_representative_dim_le}
     \leanok
     \uses{def:cpsv_canonical_form,thm:cpsv_canonical_form_bnt_refinement}
     Let canonical-form data of ambient bond dimension $D$ have
@@ -242,7 +242,7 @@ span after blocking.
 % Source anchor: CPSV16 Proposition propblockinj, lines 342--345.
 \begin{lemma}[Sharp block-injective form for CPSV canonical form]
     \label{thm:cpsv_literal_propblockinj}
-    \lean{MPTensor.IsCPSVCanonicalForm.%
+    \lean{MPTensor.IsCanonicalForm.%
         exists_bnt_biCF_after_blocking_le_three_bondDim_pow_five}
     \leanok
     \uses{def:cpsv_canonical_form,def:bnt_cpsv,def:blocked_tensor,def:blockwise_product_word_span}

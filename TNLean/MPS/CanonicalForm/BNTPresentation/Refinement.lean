@@ -71,8 +71,8 @@ variable {D' : ℕ} {P : SectorDecomposition (α)}
 /-- Forgetting the sector data gives the literal CPSV basis-of-normal-tensors predicate.
 
 Source: arXiv:1606.00608, lines 271--274. -/
-theorem isCPSVBasisOfNormalTensors (h : IsBNTSectorPresentation A P) :
-    IsCPSVBasisOfNormalTensors A (fun j => ⟨P.basisDim j, P.basis j⟩) := by
+theorem isBasisOfNormalTensors (h : IsBNTSectorPresentation A P) :
+    IsBasisOfNormalTensors A (fun j => ⟨P.basisDim j, P.basis j⟩) := by
   refine ⟨h.basis_normal, ?_, h.eventually_li⟩
   intro N hN
   refine ⟨P.coeff N, fun σ => ?_⟩
@@ -158,7 +158,7 @@ theorem equiv_of_sameMPV₂Pos
   have hQNeZero : ∀ j, NeZero (Q.basisDim j) := fun j =>
     ⟨(hQ.basis_normal j).bondDim_ne_zero⟩
   have hQBNTOnP :
-      IsCPSVBasisOfNormalTensors P.toTensor
+      IsBasisOfNormalTensors P.toTensor
         (fun j => ⟨Q.basisDim j, Q.basis j⟩) := by
     refine ⟨hQ.basis_normal, ?_, hQ.eventually_li⟩
     intro N hN
@@ -170,7 +170,7 @@ theorem equiv_of_sameMPV₂Pos
       _ = ∑ j : Fin Q.basisCount, Q.coeff N j * mpv (Q.basis j) σ :=
         Q.mpv_toTensor_eq_sum_coeff σ
   have hPBNTOnQ :
-      IsCPSVBasisOfNormalTensors Q.toTensor
+      IsBasisOfNormalTensors Q.toTensor
         (fun j => ⟨P.basisDim j, P.basis j⟩) := by
     refine ⟨hP.basis_normal, ?_, hP.eventually_li⟩
     intro N hN
@@ -184,12 +184,12 @@ theorem equiv_of_sameMPV₂Pos
   have hForwardMatch : ∀ j : Fin P.basisCount,
       ∃ k : Fin Q.basisCount, MPVBlockPhaseEquiv (P.basis j) (Q.basis k) := by
     intro j
-    exact P.exists_phase_match_of_isCPSVBasisOfNormalTensors Q.basis
+    exact P.exists_phase_match_of_isBasisOfNormalTensors Q.basis
       hP.basis_normal hP.blocks_not_gaugePhaseEquiv hQ.basis_normal hQBNTOnP j
   have hReverseMatch : ∀ k : Fin Q.basisCount,
       ∃ j : Fin P.basisCount, MPVBlockPhaseEquiv (Q.basis k) (P.basis j) := by
     intro k
-    exact Q.exists_phase_match_of_isCPSVBasisOfNormalTensors P.basis
+    exact Q.exists_phase_match_of_isBasisOfNormalTensors P.basis
       hQ.basis_normal hQ.blocks_not_gaugePhaseEquiv hP.basis_normal hPBNTOnQ k
   choose f hfPhase using hForwardMatch
   choose q hqPhase using hReverseMatch
@@ -236,13 +236,13 @@ theorem equiv_of_sameMPV₂Pos
 
 end IsBNTSectorPresentation
 
-section CPSVCanonicalFormData
+section CanonicalFormData
 
-open MPTensor.CPSVCanonicalFormData
+open MPTensor.CanonicalFormData
 
 /-- MPV phase classes of the canonical-form blocks. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.phaseClasses
-    (data : CPSVCanonicalFormData A) :
+noncomputable def _root_.MPTensor.CanonicalFormData.phaseClasses
+    (data : CanonicalFormData A) :
     MPVPhaseClassData data.blocks :=
   mpvPhaseClassData data.blocks
 
@@ -250,31 +250,31 @@ noncomputable def _root_.MPTensor.CPSVCanonicalFormData.phaseClasses
 
 This is the explicit retained-index identification used in the copy enumeration at
 arXiv:1606.00608, lines 265--301 and 1135--1146. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.classCopyEquiv
-    (data : CPSVCanonicalFormData A) :
+noncomputable def _root_.MPTensor.CanonicalFormData.classCopyEquiv
+    (data : CanonicalFormData A) :
     (Σ j : Fin data.phaseClasses.g, Fin (data.phaseClasses.copies j)) ≃ Fin data.r :=
   data.phaseClasses.enumEquiv
 
 @[simp]
-theorem _root_.MPTensor.CPSVCanonicalFormData.classCopyEquiv_apply (data : CPSVCanonicalFormData A)
+theorem _root_.MPTensor.CanonicalFormData.classCopyEquiv_apply (data : CanonicalFormData A)
     (j : Fin data.phaseClasses.g) (q : Fin (data.phaseClasses.copies j)) :
     data.classCopyEquiv ⟨j, q⟩ = data.phaseClasses.enum j q :=
   rfl
 
 /-- The original displayed index of the representative of a phase class. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.representativeIndex
-    (data : CPSVCanonicalFormData A)
+noncomputable def _root_.MPTensor.CanonicalFormData.representativeIndex
+    (data : CanonicalFormData A)
     (j : Fin data.phaseClasses.g) : Fin data.r :=
   data.phaseClasses.repr j
 
 /-- The phase-class copy coordinate of an original displayed index. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.classCopy (data : CPSVCanonicalFormData A)
+noncomputable def _root_.MPTensor.CanonicalFormData.classCopy (data : CanonicalFormData A)
     (k : Fin data.r) :
     Σ j : Fin data.phaseClasses.g, Fin (data.phaseClasses.copies j) :=
   data.classCopyEquiv.symm k
 
-theorem _root_.MPTensor.CPSVCanonicalFormData.classCopy_classCopyEquiv
-    (data : CPSVCanonicalFormData A)
+theorem _root_.MPTensor.CanonicalFormData.classCopy_classCopyEquiv
+    (data : CanonicalFormData A)
     (j : Fin data.phaseClasses.g) (q : Fin (data.phaseClasses.copies j)) :
     data.classCopy (data.classCopyEquiv ⟨j, q⟩) = ⟨j, q⟩ :=
   data.classCopyEquiv.symm_apply_apply ⟨j, q⟩
@@ -292,7 +292,7 @@ coisometry orientation `U * Uᴴ = 1`.
 
 Source: arXiv:1606.00608, lines 265--301, 1080--1117, and 1135--1146.
 Proposition 4.13, lines 1863--1921, uses this refinement downstream. -/
-structure _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement (data : CPSVCanonicalFormData A) where
+structure _root_.MPTensor.CanonicalFormData.BNTRefinement (data : CanonicalFormData A) where
   /-- Equality between the chosen representative's bond dimension and this copy's dimension.
 
   Source: arXiv:1606.00608, lines 265--301 and the normal-tensor gauge theorem at
@@ -330,7 +330,7 @@ structure _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement (data : CPSVCanoni
 
   Source: arXiv:1606.00608, lines 265--280 and 1135--1146. -/
   representativesBNT :
-    IsCPSVBasisOfNormalTensors A
+    IsBasisOfNormalTensors A
       (fun j => ⟨data.dim (data.representativeIndex j),
         data.blocks (data.representativeIndex j)⟩)
   /-- One same-dimensional representative copy at every displayed index.
@@ -386,54 +386,54 @@ structure _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement (data : CPSVCanoni
       ambientCoisometry
 
 /-- The grouped block order: phase class and copy for every block. -/
-abbrev _root_.MPTensor.CPSVCanonicalFormData.GroupedIndex (data : CPSVCanonicalFormData A) :=
+abbrev _root_.MPTensor.CanonicalFormData.GroupedIndex (data : CanonicalFormData A) :=
   Σ j : Fin data.phaseClasses.g, Fin (data.phaseClasses.copies j)
 
 /-- Number of blocks in the grouped order. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.groupedCount
-    (data : CPSVCanonicalFormData A) : ℕ :=
+noncomputable def _root_.MPTensor.CanonicalFormData.groupedCount
+    (data : CanonicalFormData A) : ℕ :=
   Fintype.card data.GroupedIndex
 
 /-- Enumeration of the grouped class/copy order. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.groupedEnum
-    (data : CPSVCanonicalFormData A) :
+noncomputable def _root_.MPTensor.CanonicalFormData.groupedEnum
+    (data : CanonicalFormData A) :
     Fin data.groupedCount ≃ data.GroupedIndex :=
   (Fintype.equivFin data.GroupedIndex).symm
 
 /-- Equivalence from the finite grouped enumeration to the original listed block indices. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.groupedListedEquiv
-    (data : CPSVCanonicalFormData A) :
+noncomputable def _root_.MPTensor.CanonicalFormData.groupedListedEquiv
+    (data : CanonicalFormData A) :
     Fin data.groupedCount ≃ Fin data.r :=
   data.groupedEnum.trans data.classCopyEquiv
 
 /-- Bond dimension at a grouped block position. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.groupedDim
-    (data : CPSVCanonicalFormData A) :
+noncomputable def _root_.MPTensor.CanonicalFormData.groupedDim
+    (data : CanonicalFormData A) :
     Fin data.groupedCount → ℕ :=
   fun l => data.dim (data.groupedListedEquiv l)
 
 /-- Original scalar weight at a grouped block position. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.groupedWeight
-    {data : CPSVCanonicalFormData A} (_ref : data.BNTRefinement) :
+noncomputable def _root_.MPTensor.CanonicalFormData.BNTRefinement.groupedWeight
+    {data : CanonicalFormData A} (_ref : data.BNTRefinement) :
     Fin data.groupedCount → ℂ :=
   fun l => data.weights (data.groupedListedEquiv l)
 
 /-- Representative copy at a grouped block position. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.groupedBlocks
-    {data : CPSVCanonicalFormData A} (ref : data.BNTRefinement) :
+noncomputable def _root_.MPTensor.CanonicalFormData.BNTRefinement.groupedBlocks
+    {data : CanonicalFormData A} (ref : data.BNTRefinement) :
     (l : Fin data.groupedCount) → MPTensor α (Fin (data.groupedDim l)) :=
   fun l => ref.regroupedBlocks (data.groupedListedEquiv l)
 
 /-- The flattened coordinate permutation from grouped block coordinates to the original
 listed direct-sum coordinates. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.groupedCoordinateEquiv
-    (data : CPSVCanonicalFormData A) :
+noncomputable def _root_.MPTensor.CanonicalFormData.groupedCoordinateEquiv
+    (data : CanonicalFormData A) :
     (Σ l : Fin data.groupedCount, Fin (data.groupedDim l)) ≃
       Fin (∑ k : Fin data.r, data.dim k) :=
   blockIndexCoordinateEquiv data.dim data.groupedListedEquiv
 
 /-- The grouped class/copy order has exactly the original retained dimension. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.groupedTotalDim_eq (data : CPSVCanonicalFormData A) :
+theorem _root_.MPTensor.CanonicalFormData.groupedTotalDim_eq (data : CanonicalFormData A) :
     (∑ l : Fin data.groupedCount, data.groupedDim l) =
       ∑ k : Fin data.r, data.dim k := by
   simpa only [Fintype.card_fin, Fintype.card_sigma] using
@@ -446,8 +446,8 @@ explicit permutation into the original retained coordinates.
 
 Source: arXiv:1606.00608, lines 265--301 and 1135--1146; this coordinate form is used
 in Proposition 4.13, lines 1863--1921. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.groupedTensor
-    {data : CPSVCanonicalFormData A} (ref : data.BNTRefinement) :
+noncomputable def _root_.MPTensor.CanonicalFormData.BNTRefinement.groupedTensor
+    {data : CanonicalFormData A} (ref : data.BNTRefinement) :
     MPTensor α (Fin (∑ k : Fin data.r, data.dim k)) := fun i =>
   Matrix.reindex data.groupedCoordinateEquiv data.groupedCoordinateEquiv
     (Matrix.blockDiagonal' fun l : Fin data.groupedCount =>
@@ -455,8 +455,8 @@ noncomputable def _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.groupedTen
 
 /-- Exact permutation identity between the in-place regrouped direct sum and the explicit
 class/copy grouped tensor. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.regroupedTensor_eq_groupedTensor
-    {data : CPSVCanonicalFormData A} (ref : data.BNTRefinement) (i : α) :
+theorem _root_.MPTensor.CanonicalFormData.BNTRefinement.regroupedTensor_eq_groupedTensor
+    {data : CanonicalFormData A} (ref : data.BNTRefinement) (i : α) :
     toTensorFromBlocks (α := α) data.weights ref.regroupedBlocks i = ref.groupedTensor i := by
   change toTensorFromBlocks (α := α) data.weights ref.regroupedBlocks i =
     Matrix.reindex (blockIndexCoordinateEquiv data.dim data.groupedListedEquiv)
@@ -472,8 +472,8 @@ coordinate permutation and the block-diagonal copy gauges.
 
 Source: arXiv:1606.00608, lines 265--301, 1080--1117, and 1135--1146. This is
 the structured input used downstream in Proposition 4.13, lines 1863--1921. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.groupedRegroupLetterwise
-    {data : CPSVCanonicalFormData A} (ref : data.BNTRefinement) (i : α) :
+theorem _root_.MPTensor.CanonicalFormData.BNTRefinement.groupedRegroupLetterwise
+    {data : CanonicalFormData A} (ref : data.BNTRefinement) (i : α) :
     toTensorFromBlocks (α := α) data.weights data.blocks i =
       (globalGaugeOfBlocks ref.listedGauge : Matrix _ _ ℂ) *
         Matrix.reindex data.groupedCoordinateEquiv data.groupedCoordinateEquiv
@@ -488,8 +488,8 @@ the original CPSV coisometry, with orientation `U * Uᴴ = 1`.
 
 Source: arXiv:1606.00608, eq. `II_CF1`, lines 237--244; the grouped coordinates follow
 lines 265--301, 1080--1117, and 1135--1146 and are used in Proposition 4.13. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.reconstructGrouped
-    {data : CPSVCanonicalFormData A} (ref : data.BNTRefinement) (i : α) :
+theorem _root_.MPTensor.CanonicalFormData.BNTRefinement.reconstructGrouped
+    {data : CanonicalFormData A} (ref : data.BNTRefinement) (i : α) :
     A i = ref.ambientCoisometryᴴ *
       ((globalGaugeOfBlocks ref.listedGauge : Matrix _ _ ℂ) * ref.groupedTensor i *
         (↑((globalGaugeOfBlocks ref.listedGauge)⁻¹) : Matrix _ _ ℂ)) *
@@ -504,8 +504,8 @@ exact at each physical letter.
 
 Source: arXiv:1606.00608, lines 265--301, 1080--1117, and 1135--1146;
 Proposition 4.13, lines 1863--1921, is the downstream application. -/
-theorem _root_.MPTensor.CPSVCanonicalFormData.exists_bntRefinement
-    (data : CPSVCanonicalFormData A) :
+theorem _root_.MPTensor.CanonicalFormData.exists_bntRefinement
+    (data : CanonicalFormData A) :
     Nonempty data.BNTRefinement := by
   classical
   let classes := data.phaseClasses
@@ -547,9 +547,9 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.exists_bntRefinement
       BlocksNotGaugePhaseEquiv (α := α) (fun j => data.blocks (repIndex j)) :=
     classes.blocks_not_equiv
   have hRepresentativesBNT :
-      IsCPSVBasisOfNormalTensors A
+      IsBasisOfNormalTensors A
         (fun j => ⟨data.dim (repIndex j), data.blocks (repIndex j)⟩) := by
-    apply (data.isCPSVBasisOfNormalTensors_iff_covered_and_minimal
+    apply (data.isBasisOfNormalTensors_iff_covered_and_minimal
       (fun j => data.blocks (repIndex j))).2
     refine ⟨hRepresentativeNormal, ?_, ?_⟩
     · intro k
@@ -597,21 +597,21 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.exists_bntRefinement
 
 Source: arXiv:1606.00608, lines 265--301, 1080--1117, and 1135--1146;
 Proposition 4.13, lines 1863--1921, is the downstream application. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.bntRefinement
-    (data : CPSVCanonicalFormData A) :
+noncomputable def _root_.MPTensor.CanonicalFormData.bntRefinement
+    (data : CanonicalFormData A) :
     data.BNTRefinement :=
   Classical.choice data.exists_bntRefinement
 
 section BNTRefinement
 
-open MPTensor.CPSVCanonicalFormData.BNTRefinement
+open MPTensor.CanonicalFormData.BNTRefinement
 
-variable {data : CPSVCanonicalFormData A} (ref : data.BNTRefinement)
+variable {data : CanonicalFormData A} (ref : data.BNTRefinement)
 
 /-- The original displayed block at a phase-class copy coordinate.
 
 Source: arXiv:1606.00608, lines 265--301 and 1135--1148. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.copy
+noncomputable def _root_.MPTensor.CanonicalFormData.BNTRefinement.copy
     (j : Fin data.phaseClasses.g)
     (q : Fin (data.phaseClasses.copies j)) : Fin data.r :=
   data.classCopyEquiv ⟨j, q⟩
@@ -623,7 +623,7 @@ that copy to its representative.
 
 Source: arXiv:1606.00608, lines 265--301 and Appendix C.3, lines 1843--1858. -/
 noncomputable def
-    _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.representativeSectorDecomposition
+    _root_.MPTensor.CanonicalFormData.BNTRefinement.representativeSectorDecomposition
     : SectorDecomposition (α) where
   basisCount := data.phaseClasses.g
   basisDim := fun j => data.dim (data.representativeIndex j)
@@ -647,7 +647,7 @@ noncomputable def
 Source: arXiv:1606.00608, lines 265--301 and Appendix C.3, lines 1843--1858. -/
 @[simp]
 theorem
-    _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.representativeSectorDecomposition_basisCount
+    _root_.MPTensor.CanonicalFormData.BNTRefinement.representativeSectorDecomposition_basisCount
     :
     ref.representativeSectorDecomposition.basisCount = data.phaseClasses.g :=
   rfl
@@ -657,7 +657,7 @@ theorem
 Source: arXiv:1606.00608, lines 265--301 and Appendix C.3, lines 1843--1858. -/
 @[simp]
 theorem
-    _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.representativeSectorDecomposition_basisDim
+    _root_.MPTensor.CanonicalFormData.BNTRefinement.representativeSectorDecomposition_basisDim
     (j : Fin data.phaseClasses.g) :
     ref.representativeSectorDecomposition.basisDim j =
       data.dim (data.representativeIndex j) :=
@@ -667,7 +667,7 @@ theorem
 
 Source: arXiv:1606.00608, lines 265--301 and Appendix C.3, lines 1843--1858. -/
 @[simp]
-theorem _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.representativeSectorDecomposition_basis
+theorem _root_.MPTensor.CanonicalFormData.BNTRefinement.representativeSectorDecomposition_basis
     (j : Fin data.phaseClasses.g) :
     ref.representativeSectorDecomposition.basis j =
       data.blocks (data.representativeIndex j) :=
@@ -677,7 +677,7 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.representativeSector
 
 Source: arXiv:1606.00608, lines 265--301 and Appendix C.3, lines 1843--1858. -/
 @[simp]
-theorem _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.representativeSectorDecomposition_copies
+theorem _root_.MPTensor.CanonicalFormData.BNTRefinement.representativeSectorDecomposition_copies
     (j : Fin data.phaseClasses.g) :
     ref.representativeSectorDecomposition.copies j =
       data.phaseClasses.copies j :=
@@ -687,7 +687,7 @@ theorem _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.representativeSector
 
 Source: arXiv:1606.00608, lines 265--301 and Appendix C.3, lines 1843--1858. -/
 @[simp]
-theorem _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.representativeSectorDecomposition_weight
+theorem _root_.MPTensor.CanonicalFormData.BNTRefinement.representativeSectorDecomposition_weight
     (j : Fin data.phaseClasses.g)
     (q : Fin (data.phaseClasses.copies j)) :
     ref.representativeSectorDecomposition.weight j q =
@@ -701,7 +701,7 @@ coefficients at every positive length.
 
 Source: arXiv:1606.00608, lines 265--301 and Appendix C.3, lines 1843--1858. -/
 theorem
-    _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.groupedTensor_sameMPV₂Pos_representativeSectorDecomposition :
+    _root_.MPTensor.CanonicalFormData.BNTRefinement.groupedTensor_sameMPV₂Pos_representativeSectorDecomposition :
     SameMPV₂Pos ref.groupedTensor ref.representativeSectorDecomposition.toTensor := by
   classical
   intro N hN σ
@@ -747,7 +747,7 @@ chosen normal representatives.
 
 Source: arXiv:1606.00608, lines 217--225, 265--301, and 1135--1148. -/
 theorem
-    _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.groupedTensor_isBNTSectorPresentation (hr
+    _root_.MPTensor.CanonicalFormData.BNTRefinement.groupedTensor_isBNTSectorPresentation (hr
     : 0 < data.r) :
     IsBNTSectorPresentation ref.groupedTensor
       ref.representativeSectorDecomposition := by
@@ -763,7 +763,7 @@ grouped tensor; cyclicity of trace then removes that gauge.
 
 Source: arXiv:1606.00608, eq. `II_CF1`, lines 237--244, and lines 1080--1117. -/
 theorem
-    _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.source_sameMPV₂Pos_groupedTensor
+    _root_.MPTensor.CanonicalFormData.BNTRefinement.source_sameMPV₂Pos_groupedTensor
     : SameMPV₂Pos A ref.groupedTensor := by
   let X := globalGaugeOfBlocks ref.listedGauge
   let B : MPTensor α (Fin (∑ k : Fin data.r, data.dim k)) := fun i ↦
@@ -780,13 +780,13 @@ theorem
 
 Source: arXiv:1606.00608, lines 217--246, 265--301, and 1135--1148. -/
 theorem
-    _root_.MPTensor.CPSVCanonicalFormData.BNTRefinement.isBNTSectorPresentation (hr : 0 < data.r) :
+    _root_.MPTensor.CanonicalFormData.BNTRefinement.isBNTSectorPresentation (hr : 0 < data.r) :
     IsBNTSectorPresentation A ref.representativeSectorDecomposition :=
   (ref.groupedTensor_isBNTSectorPresentation hr).of_sameMPV₂Pos
     ref.source_sameMPV₂Pos_groupedTensor
 
 end BNTRefinement
 
-end CPSVCanonicalFormData
+end CanonicalFormData
 
 end MPSTensor

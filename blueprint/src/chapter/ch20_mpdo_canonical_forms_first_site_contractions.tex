@@ -5,9 +5,9 @@
     \lean{MPSTensor.SectorDecomposition.insertedTensor_toTensor_eq_of_basis}
     \lean{MPSTensor.insertedTensor_eq_of_gauge}
     \lean{MPOTensor.IsHorizontalCF.insertedTensor_eq_of_firstSiteActionAgree}
-    \lean{MPTensor.CPSVCanonicalFormData.BNTRefinement.%
+    \lean{MPTensor.CanonicalFormData.BNTRefinement.%
         insertedTensor_eq_of_firstSiteActionAgree}
-    \lean{MPTensor.IsCPSVCanonicalForm.insertedTensor_eq_of_firstSiteActionAgree}
+    \lean{MPTensor.IsCanonicalForm.insertedTensor_eq_of_firstSiteActionAgree}
     \lean{MPOTensor.firstSiteActionAgree_braRight_ketLeftBraRight_of_invariant}
     \lean{MPOTensor.IsHorizontalCF.exists_representative_braRight_eq_ketLeftBraRight}
     \lean{MPOTensor.IsHorizontalCF.braRight_eq_ketLeftBraRight_of_invariant}
@@ -533,7 +533,7 @@ doubled-index tensor.
     \label{thm:blockwise_one_sub_mp_zero}
     \lean{MPOTensor.basis_braRight_eq_ketLeftBraRight_of_invariant}
     \leanok
-    \uses{def:mpdo,def:horizontal_cf_mpv_representation,def:mpdo_vertical_one_site_actions,thm:mpdo_first_site_invariant_comm,thm:blockwise_opposite_insert_rotated_mpo}
+    \uses{def:mpdo,def:sector_bnt_cf,def:same_mpv2_pos,def:mpdo_vertical_one_site_actions,thm:mpdo_first_site_invariant_comm,thm:blockwise_opposite_insert_rotated_mpo}
     Let $M$ generate an MPDO whose doubled-index tensor $\widehat M$ generates
     the same positive-length MPV family as a BNT canonical form
     $\bigoplus_{j,q}\mu_{j,q}A_j$, and let $P=P^\dagger$ satisfy $PM=PMP$ on

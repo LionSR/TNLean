@@ -107,7 +107,7 @@ The blocked pair-alphabet tensor is its relabelling along `blockedPairFinEquiv`
 Source: arXiv:1606.00608, Section 2.3, lines 214--245, blocked as in lines
 317--345 (project example). -/
 def blockedCanonicalFormData (L : ℕ) (hL : 0 < L) :
-    MPTensor.CPSVCanonicalFormData
+    MPTensor.CanonicalFormData
       (Kraus.reindexPhysical (Kraus.decodeBlockEquiv (8 * 8) L)
         (Kraus.block (Kraus.reindexPhysical finProdFinEquiv.symm T) L)) :=
   ((canonicalFormData.reindexPhysical finProdFinEquiv.symm).block L hL).reindexPhysical

@@ -237,7 +237,7 @@ arXiv:1511.08090, lines 269--277 and 427--431. -/
 theorem fusionIsometry_mul_conjTranspose_eq_one_of_bnt_of_lengthIndependent
     {g D : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) p)
     {A : MPOTensor p D}
-    (hBNT : MPSTensor.IsCPSVBasisOfNormalTensors A
+    (hBNT : MPSTensor.IsBasisOfNormalTensors A
       (fun γ : Fin g ↦ ⟨Fam.bondDim γ, Fam.tensor γ⟩))
     (c : BNTLabelCoefficientFamily (Fin g))
     (hχ : c.HasPositiveLengthChiTracePowerForm Fam.chi)

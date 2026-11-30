@@ -15,7 +15,7 @@ import QICLean.Kraus.BlockingTransfer
 /-!
 # The literal CPSV canonical form of `R`
 
-This file proves `MPTensor.IsCPSVCanonicalForm R` for the rescaling-stable
+This file proves `MPTensor.IsCanonicalForm R` for the rescaling-stable
 length-dependent example `R` of `TNLean.MPS.MPDO.RescalingStableLengthDependentRFP`
 (arXiv:1606.00608, Section 2.3, lines 214--245 and eq. `II_CF1`).
 
@@ -57,7 +57,7 @@ applied to its algebraic injectivity and idempotent transfer map), and
 `R = weight • retainedBlock` pointwise (`R_eq_weight_smul_retainedBlock`),
 giving the literal CPSV canonical-form data with a single retained block occupying the
 full ambient bond dimension `4` and a trivial (identity) coisometry
-(`canonicalFormData`, `R_isCPSVCanonicalForm`).
+(`canonicalFormData`, `R_isCanonicalForm`).
 
 ## Main results
 
@@ -66,7 +66,7 @@ full ambient bond dimension `4` and a trivial (identity) coisometry
   normal tensor.
 * `physTraceTransfer_retainedBlock_not_isNilpotent` : the retained block's
   ket-against-bra contraction is not nilpotent.
-* `R_isCPSVCanonicalForm` : `R` is in literal CPSV canonical form.
+* `R_isCanonicalForm` : `R` is in literal CPSV canonical form.
 
 ## References
 
@@ -271,7 +271,7 @@ lemma weight_sq_C : (weight : ℂ) ^ 2 = 337/512 := by
 
 /-- The retained normal block: `R` rescaled letterwise by `weight⁻¹`, the
 single retained block of the literal CPSV canonical form
-(`R_isCPSVCanonicalForm`). -/
+(`R_isCanonicalForm`). -/
 def retainedBlock : MPOTensor 4 4 := fun i => (weight⁻¹ : ℂ) • R i
 
 /-- The retained block's physical-trace transfer is the inverse-weight
@@ -325,11 +325,11 @@ lemma retainedBlock_transferMap (X : Matrix (Fin 4) (Fin 4) ℂ) :
 `weight^2 = 337/512` (`weight_sq_C`). -/
 lemma retainedBlock_isTransferIdempotent :
     MPSTensor.IsTransferIdempotent retainedBlock := by
-  unfold MPSTensor.IsTransferIdempotent
+  rw [MPSTensor.IsTransferIdempotent, IsIdempotentElem]
   apply LinearMap.ext
   intro X
-  rw [LinearMap.comp_apply]
-  show Kraus.transferMap retainedBlock (Kraus.transferMap retainedBlock X) =
+  rw [Module.End.mul_apply]
+  change Kraus.transferMap retainedBlock (Kraus.transferMap retainedBlock X) =
     Kraus.transferMap retainedBlock X
   rw [retainedBlock_transferMap, retainedBlock_transferMap, map_smul,
     transferMap_R_idem, smul_smul, smul_smul]
@@ -401,7 +401,7 @@ normal block (`retainedBlock`) occupying the full ambient bond dimension `4`, we
 `weight`, and the trivial (identity) coisometry.
 
 Source: arXiv:1606.00608, Section 2.3, lines 214--245 and eq. `II_CF1`. -/
-noncomputable def canonicalFormData : MPTensor.CPSVCanonicalFormData R where
+noncomputable def canonicalFormData : MPTensor.CanonicalFormData R where
   r := 1
   dim := fun _ => 4
   dim_pos := fun _ => by norm_num
@@ -429,8 +429,8 @@ weight `weight = √(337/512)` (the unique positive scalar making the retained b
 transfer map idempotent, hence spectral-radius one).
 
 Source: arXiv:1606.00608, Section 2.3, lines 214--245 and eq. `II_CF1`. -/
-theorem R_isCPSVCanonicalForm :
-    MPTensor.IsCPSVCanonicalForm R :=
+theorem R_isCanonicalForm :
+    MPTensor.IsCanonicalForm R :=
   ⟨canonicalFormData⟩
 
 end MPOTensor.RescalingStableLengthDependentRFP

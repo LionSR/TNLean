@@ -14,13 +14,13 @@ preserves normal tensors and the retained-block reconstruction of literal CPSV c
 
 ## Main definitions
 
-* `MPTensor.CPSVCanonicalFormData.reindexPhysical`: relabel literal canonical-form data.
-* `MPSTensor.CPSVCanonicalFormIIData.reindexPhysical`: relabel canonical-form-II data.
+* `MPTensor.CanonicalFormData.reindexPhysical`: relabel literal canonical-form data.
+* `MPSTensor.CanonicalFormIIData.reindexPhysical`: relabel canonical-form-II data.
 
 ## Main results
 
 * `MPTensor.IsNormalTensor.reindexPhysical`: physical relabeling preserves normal tensors.
-* `MPTensor.IsCPSVCanonicalForm.reindexPhysical`: physical relabeling preserves literal
+* `MPTensor.IsCanonicalForm.reindexPhysical`: physical relabeling preserves literal
   canonical form.
 
 ## References
@@ -56,9 +56,9 @@ theorem _root_.MPTensor.IsNormalTensor.reindexPhysical {β : Type*} [Fintype β]
 
 end IsNormalTensor
 
-section CPSVCanonicalFormData
+section CanonicalFormData
 
-open MPTensor.CPSVCanonicalFormData
+open MPTensor.CanonicalFormData
 
 /-- Relabel the physical alphabet in literal CPSV canonical-form data.
 
@@ -66,9 +66,9 @@ The retained dimensions, weights, and ambient coisometry are unchanged; only eac
 block is relabeled.
 
 Source: arXiv:1606.00608, eq. `II_CF1`, lines 237--245. -/
-noncomputable def _root_.MPTensor.CPSVCanonicalFormData.reindexPhysical {A : MPTensor α₂ (Fin D)}
-    (data : CPSVCanonicalFormData A) (e : α₁ ≃ α₂) :
-    CPSVCanonicalFormData (Kraus.reindexPhysical e A) where
+noncomputable def _root_.MPTensor.CanonicalFormData.reindexPhysical {A : MPTensor α₂ (Fin D)}
+    (data : CanonicalFormData A) (e : α₁ ≃ α₂) :
+    CanonicalFormData (Kraus.reindexPhysical e A) where
   r := data.r
   dim := data.dim
   dim_pos := data.dim_pos
@@ -83,9 +83,9 @@ noncomputable def _root_.MPTensor.CPSVCanonicalFormData.reindexPhysical {A : MPT
     intro i
     simpa [Kraus.reindexPhysical, toTensorFromBlocks] using data.reconstruct (e i)
 
-end CPSVCanonicalFormData
+end CanonicalFormData
 
-namespace CPSVCanonicalFormIIData
+namespace CanonicalFormIIData
 
 /-- Relabel the physical alphabet in blockwise CPSV canonical-form-II data.
 
@@ -95,9 +95,9 @@ transfer map unchanged. In particular, any separately supplied trace normalizati
 Source: arXiv:1606.00608, Appendix A, equations `TP` and `Lambda`,
 lines 1054--1077. -/
 noncomputable def reindexPhysical {A : MPTensor α₂ (Fin D)}
-    (data : CPSVCanonicalFormIIData A) (e : α₁ ≃ α₂) :
-    CPSVCanonicalFormIIData (Kraus.reindexPhysical e A) where
-  toCPSVCanonicalFormData := data.toCPSVCanonicalFormData.reindexPhysical e
+    (data : CanonicalFormIIData A) (e : α₁ ≃ α₂) :
+    CanonicalFormIIData (Kraus.reindexPhysical e A) where
+  toCanonicalFormData := data.toCanonicalFormData.reindexPhysical e
   blocks_left_canonical := fun k ↦
     (Kraus.isTP_reindexPhysical_iff e (data.blocks k)).2 (data.blocks_left_canonical k)
   blocks_fixed_point := by
@@ -108,21 +108,21 @@ noncomputable def reindexPhysical {A : MPTensor α₂ (Fin D)}
       rw [Kraus.transferMap_reindexPhysical_equiv]
       exact hΛfix⟩
 
-end CPSVCanonicalFormIIData
+end CanonicalFormIIData
 
-section IsCPSVCanonicalForm
+section IsCanonicalForm
 
-open MPTensor.IsCPSVCanonicalForm
+open MPTensor.IsCanonicalForm
 
 /-- A bijective relabeling of the physical alphabet preserves literal CPSV canonical form.
 
 Source: arXiv:1606.00608, eq. `II_CF1`, lines 237--245. -/
-theorem _root_.MPTensor.IsCPSVCanonicalForm.reindexPhysical {A : MPTensor α₂ (Fin D)}
-    (hA : IsCPSVCanonicalForm A) (e : α₁ ≃ α₂) :
-    IsCPSVCanonicalForm (Kraus.reindexPhysical e A) := by
+theorem _root_.MPTensor.IsCanonicalForm.reindexPhysical {A : MPTensor α₂ (Fin D)}
+    (hA : IsCanonicalForm A) (e : α₁ ≃ α₂) :
+    IsCanonicalForm (Kraus.reindexPhysical e A) := by
   obtain ⟨data⟩ := hA
   exact ⟨data.reindexPhysical e⟩
 
-end IsCPSVCanonicalForm
+end IsCanonicalForm
 
 end MPSTensor

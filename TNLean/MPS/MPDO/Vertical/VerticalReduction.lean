@@ -27,7 +27,7 @@ normalization or grouping into a basis of normal tensors is asserted here.
 * `MPOTensor.IsHorizontalCF.hasInvariantProjectorClosure_verticalTensor`:
   every one-sided invariant orthogonal projection of the vertically viewed
   tensor is reducing under BNT-refined horizontal form.
-* `MPTensor.IsCPSVCanonicalForm.hasInvariantProjectorClosure_verticalTensor`:
+* `MPTensor.IsCanonicalForm.hasInvariantProjectorClosure_verticalTensor`:
   the predicate-level literal-CF conclusion.
 * `MPOTensor.IsHorizontalCF.exists_irreducible_verticalBlockDecomp_with_isometry`:
   the physical space splits into complete orthogonal irreducible reducing
@@ -91,7 +91,7 @@ theorem IsHorizontalCF.hasInvariantProjectorClosure_verticalTensor
 
 end MPOTensor
 
-namespace MPTensor.IsCPSVCanonicalForm
+namespace MPTensor.IsCanonicalForm
 
 open MPSTensor
 
@@ -108,7 +108,7 @@ give right invariance.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1873--1887. -/
 theorem hasInvariantProjectorClosure_verticalTensor
-    (M : MPOTensor d D) (hCanonical : MPTensor.IsCPSVCanonicalForm M)
+    (M : MPOTensor d D) (hCanonical : MPTensor.IsCanonicalForm M)
     (hM : IsMPDO M) :
     MPSTensor.HasInvariantProjectorClosure (verticalTensor M) := by
   intro P hP hInv v
@@ -131,7 +131,7 @@ theorem hasInvariantProjectorClosure_verticalTensor
   rw [← verticalTensor_braRightMul, hRight, verticalTensor_braRightMul,
     verticalTensor_ketLeftMul]
 
-end MPTensor.IsCPSVCanonicalForm
+end MPTensor.IsCanonicalForm
 
 namespace MPOTensor
 
