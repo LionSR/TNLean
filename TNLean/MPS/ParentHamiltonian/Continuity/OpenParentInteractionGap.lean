@@ -119,7 +119,7 @@ theorem exists_uniform_hamiltonian_chainTranslates_gap_of_compact_canonical_gap
   have hLocal : (κ : ℂ) • LinearMap.toMatrix' (parentInteraction (A x) R) ≤ H x := by
     rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff, map_smul,
       toEuclideanLin_toMatrix'_parentInteraction, ← (hParent x).ker_eq]
-    exact (hParent x).isPositive.smul_orthogonal_ker_projection_le_of_norm_gap hκ.le
+    exact (hParent x).isPositive.smul_orthogonal_ker_projection_le_of_norm_gap
       (hUniform x hx)
   obtain ⟨_, C, _, hC, hComparison⟩ :=
     (hParent x).exists_pos_hamiltonian_chainTranslates_comparison

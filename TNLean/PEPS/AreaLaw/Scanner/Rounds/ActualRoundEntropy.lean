@@ -225,7 +225,7 @@ theorem actualRounds_entropy_integral_le_planeDomainGraph_of_finiteFamilyTranspo
           Real.log (Transport.filteredNormSq ((D j).rootPath n (a / 2) k 1) pre) + err := by
     have hint := (D j).intervalIntegrable_entropyGain
       (S.actualRoundData_isAdmissible hm hM j) ht
-      (S.actualRoundData_crossBandCommute hm hM j n ht k) hne
+      (S.actualRoundData_crossBandCommute hm hM j n ht k) pre
     have hbound := (hround j k pre hpre hne).2 0 1 le_rfl zero_le_one le_rfl
     rw [intervalIntegral.integral_sub ((hint.const_mul _).sub intervalIntegrable_const)
         intervalIntegrable_const,

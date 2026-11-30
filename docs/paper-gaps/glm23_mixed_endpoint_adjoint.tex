@@ -104,11 +104,18 @@ Compression back to that space takes each enlarged boundary operator
 to $B_Y$ and commutes with adjunction. Adjoint closure of the enlarged
 range would imply the closure refuted in (\ref{eq:mea_entries}).
 
-The Gram identity and the square-alphabet obstruction have explicit
-formal statements. The identification of this example's polar
-isometry and the final compression argument in this section are
-written mathematics; they are not claimed as a checked theorem about
-the arbitrary-alphabet counterexample.
+The Gram identity, $\det R=1$, the identity polar isometries, the
+active-subspace compression identity, and the resulting refutation of
+two-site boundary adjoint closure for the arbitrary-alphabet common
+operator are all formally checked.\footnote{%
+    \leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.endpointGramFactor_conjTranspose_mul_self},
+    \leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.det_endpointGramFactor},
+    \leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.polarIsoMatrix_endpoint},
+    \leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.polarIsoMatrix_scalarEndpoint},
+    \leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.arbitraryMixedMPO_eq_changePhysicalBasis},
+    \leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.mpoWithBoundary_arbitraryMixedMPO_activePhysicalIncl}
+    and \leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.not_arbitraryMixedMPO_adjoint_closed},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointAdjointObstruction}.}
 
 \section{A sufficient local adjoint criterion}
 For each endpoint $p$, action multiplicity $\mu$ and MPO bond index

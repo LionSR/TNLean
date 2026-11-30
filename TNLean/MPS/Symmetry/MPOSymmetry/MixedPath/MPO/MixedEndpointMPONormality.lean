@@ -4,11 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPO
+import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Dimension.OrzechProperty
+import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
-# Three-site injectivity of the mixed endpoint MPO
+# Injectivity of the mixed endpoint MPO
 
 The actual mixed MPO is injective after blocking three sites when both
 endpoint MPOs are injective and their action maps are biorthogonal with
@@ -18,13 +20,20 @@ coefficient in each cross corner. Sandwiching such a coefficient between
 diagonal matrix units supplies the cross matrix units in the three-letter
 span; diagonal units can be padded to the same length.
 
+When the common action multiplicity is one (`m = 1`), the mixed MPO is
+already one-site injective whenever both endpoint MPOs and both
+square-physical endpoint MPS tensors are one-site injective with exact
+actions: each crossed corner is spanned by outer products `w_{k,r} v_{s,l}ᵀ`
+of synthesis and analysis slices, and endpoint injectivity forces both vector
+families to span their respective bond spaces. In particular this holds for
+every group MPO symmetry family, where every action has multiplicity one.
+
 Source context: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3,
 `eq:orthoV` and the mixed-MPO discussion in `REsubmission.tex`, lines
-1687–1689. The source discusses one-site injectivity in the setting of
-aligned fusion and action data. The result here proves three-site
-injectivity from the isolated endpoint assumptions. It neither asserts
-one-site injectivity under those weaker assumptions nor requires
-reconstruction, common L-symbols, F-symbols, or ambient completeness.
+1687–1689, together with `docs/paper-gaps/glm23_mixed_operator_one_site_injectivity.tex`.
+The general one-site claim fails for `m ≥ 2`; three-site injectivity holds
+for arbitrary positive multiplicity, and one-site injectivity survives at
+`m = 1`.
 -/
 
 open scoped Matrix BigOperators
@@ -92,6 +101,82 @@ private theorem exists_cross_entry_ne_zero
   simpa [B, Matrix.sum_apply, Matrix.mul_apply, Matrix.single_apply,
     Finset.sum_mul, ite_and] using hab
 
+private theorem fromBlocks_left_mem_span_mixedEndpointMPO
+    (T₀ : MPOTensor (D₀ * D₀) χ₀) (T₁ : MPOTensor (D₁ * D₁) χ₁)
+    (V₀ : Fin m → Matrix (Fin D₀) (Fin (χ₀ * D₀)) ℂ)
+    (V₁ : Fin m → Matrix (Fin D₁) (Fin (χ₁ * D₁)) ℂ)
+    (W₀ : Fin m → Matrix (Fin (χ₀ * D₀)) (Fin D₀) ℂ)
+    (W₁ : Fin m → Matrix (Fin (χ₁ * D₁)) (Fin D₁) ℂ)
+    (hT₀ : Kraus.IsInjective T₀) (M : Matrix (Fin χ₀) (Fin χ₀) ℂ) :
+    (Matrix.fromBlocks M (0 : Matrix (Fin χ₀) (Fin χ₁) ℂ) 0 0).submatrix
+      finSumFinEquiv.symm finSumFinEquiv.symm ∈
+        Submodule.span ℂ (Set.range (mixedEndpointMPO T₀ T₁ V₀ V₁ W₀ W₁)) := by
+  classical
+  let T := mixedEndpointMPO T₀ T₁ V₀ V₁ W₀ W₁
+  let S := Submodule.span ℂ (Set.range T)
+  have hletter (i j) : T (i, j) ∈ S := Submodule.subset_span ⟨(i, j), rfl⟩
+  have hM : M ∈ Submodule.span ℂ (Set.range T₀) := hT₀ ▸ Submodule.mem_top
+  induction hM using Submodule.span_induction with
+  | mem M hM =>
+      obtain ⟨⟨i, j⟩, rfl⟩ := hM
+      obtain ⟨⟨r, s⟩, rfl⟩ := finProdFinEquiv.surjective i
+      obtain ⟨⟨k, l⟩, rfl⟩ := finProdFinEquiv.surjective j
+      convert hletter (mixedEndpointPhysicalEquiv D₀ D₁ (.inl r, .inl s))
+        (mixedEndpointPhysicalEquiv D₀ D₁ (.inl k, .inl l)) using 1
+      ext a b
+      obtain ⟨a, rfl⟩ := finSumFinEquiv.surjective a
+      obtain ⟨b, rfl⟩ := finSumFinEquiv.surjective b
+      cases a <;> cases b <;> simp [T, mixedEndpointMPOLetter]
+  | zero => simp
+  | add M N _ _ hM hN =>
+      have h := S.add_mem hM hN
+      change (Matrix.fromBlocks M (0 : Matrix (Fin χ₀) (Fin χ₁) ℂ) 0 0 +
+        Matrix.fromBlocks N 0 0 0).submatrix finSumFinEquiv.symm finSumFinEquiv.symm ∈ S at h
+      simpa only [Matrix.fromBlocks_add, add_zero] using h
+  | smul c M _ hM =>
+      have h := S.smul_mem c hM
+      change (c • Matrix.fromBlocks M (0 : Matrix (Fin χ₀) (Fin χ₁) ℂ) 0 0).submatrix
+        finSumFinEquiv.symm finSumFinEquiv.symm ∈ S at h
+      simpa only [Matrix.fromBlocks_smul, smul_zero] using h
+
+private theorem fromBlocks_right_mem_span_mixedEndpointMPO
+    (T₀ : MPOTensor (D₀ * D₀) χ₀) (T₁ : MPOTensor (D₁ * D₁) χ₁)
+    (V₀ : Fin m → Matrix (Fin D₀) (Fin (χ₀ * D₀)) ℂ)
+    (V₁ : Fin m → Matrix (Fin D₁) (Fin (χ₁ * D₁)) ℂ)
+    (W₀ : Fin m → Matrix (Fin (χ₀ * D₀)) (Fin D₀) ℂ)
+    (W₁ : Fin m → Matrix (Fin (χ₁ * D₁)) (Fin D₁) ℂ)
+    (hT₁ : Kraus.IsInjective T₁) (M : Matrix (Fin χ₁) (Fin χ₁) ℂ) :
+    (Matrix.fromBlocks (0 : Matrix (Fin χ₀) (Fin χ₀) ℂ) 0 0 M).submatrix
+      finSumFinEquiv.symm finSumFinEquiv.symm ∈
+        Submodule.span ℂ (Set.range (mixedEndpointMPO T₀ T₁ V₀ V₁ W₀ W₁)) := by
+  classical
+  let T := mixedEndpointMPO T₀ T₁ V₀ V₁ W₀ W₁
+  let S := Submodule.span ℂ (Set.range T)
+  have hletter (i j) : T (i, j) ∈ S := Submodule.subset_span ⟨(i, j), rfl⟩
+  have hM : M ∈ Submodule.span ℂ (Set.range T₁) := hT₁ ▸ Submodule.mem_top
+  induction hM using Submodule.span_induction with
+  | mem M hM =>
+      obtain ⟨⟨i, j⟩, rfl⟩ := hM
+      obtain ⟨⟨r, s⟩, rfl⟩ := finProdFinEquiv.surjective i
+      obtain ⟨⟨k, l⟩, rfl⟩ := finProdFinEquiv.surjective j
+      convert hletter (mixedEndpointPhysicalEquiv D₀ D₁ (.inr r, .inr s))
+        (mixedEndpointPhysicalEquiv D₀ D₁ (.inr k, .inr l)) using 1
+      ext a b
+      obtain ⟨a, rfl⟩ := finSumFinEquiv.surjective a
+      obtain ⟨b, rfl⟩ := finSumFinEquiv.surjective b
+      cases a <;> cases b <;> simp [T, mixedEndpointMPOLetter]
+  | zero => simp
+  | add M N _ _ hM hN =>
+      have h := S.add_mem hM hN
+      change (Matrix.fromBlocks (0 : Matrix (Fin χ₀) (Fin χ₀) ℂ) 0 0 M +
+        Matrix.fromBlocks 0 0 0 N).submatrix finSumFinEquiv.symm finSumFinEquiv.symm ∈ S at h
+      simpa only [Matrix.fromBlocks_add, add_zero] using h
+  | smul c M _ hM =>
+      have h := S.smul_mem c hM
+      change (c • Matrix.fromBlocks (0 : Matrix (Fin χ₀) (Fin χ₀) ℂ) 0 0 M).submatrix
+        finSumFinEquiv.symm finSumFinEquiv.symm ∈ S at h
+      simpa only [Matrix.fromBlocks_smul, smul_zero] using h
+
 /-- The constructed mixed MPO is injective after three-site blocking.
 The assumptions are endpoint MPO injectivity, positive state-bond
 sizes and multiplicity, and the two endpoint biorthogonality identities.
@@ -125,59 +210,15 @@ theorem isNBlkInjective_mixedEndpointMPO_three
   have hleft (M : Matrix (Fin χ₀) (Fin χ₀) ℂ) :
       (Matrix.fromBlocks M (0 : Matrix (Fin χ₀) (Fin χ₁) ℂ) 0 0).submatrix
         e.symm e.symm ∈ S := by
-    have hM : M ∈ Submodule.span ℂ (Set.range T₀) :=
-      hT₀ ▸ Submodule.mem_top
-    induction hM using Submodule.span_induction with
-    | mem M hM =>
-        obtain ⟨⟨i, j⟩, rfl⟩ := hM
-        obtain ⟨⟨r, s⟩, rfl⟩ := finProdFinEquiv.surjective i
-        obtain ⟨⟨k, l⟩, rfl⟩ := finProdFinEquiv.surjective j
-        convert hletter (mixedEndpointPhysicalEquiv D₀ D₁ (.inl r, .inl s))
-          (mixedEndpointPhysicalEquiv D₀ D₁ (.inl k, .inl l)) using 1
-        ext a b
-        obtain ⟨a, rfl⟩ := e.surjective a
-        obtain ⟨b, rfl⟩ := e.surjective b
-        cases a <;> cases b <;>
-          simp [T, e, mixedEndpointMPOLetter]
-    | zero => simp
-    | add M N _ _ hM hN =>
-        have h := S.add_mem hM hN
-        change (Matrix.fromBlocks M (0 : Matrix (Fin χ₀) (Fin χ₁) ℂ) 0 0 +
-          Matrix.fromBlocks N 0 0 0).submatrix e.symm e.symm ∈ S at h
-        simpa only [Matrix.fromBlocks_add, add_zero] using h
-    | smul c M _ hM =>
-        have h := S.smul_mem c hM
-        change (c • Matrix.fromBlocks M (0 : Matrix (Fin χ₀) (Fin χ₁) ℂ) 0 0).submatrix
-          e.symm e.symm ∈ S at h
-        simpa only [Matrix.fromBlocks_smul, smul_zero] using h
+    change _ ∈ Kraus.wordSpan T 1
+    rw [Kraus.wordSpan_one]
+    exact fromBlocks_left_mem_span_mixedEndpointMPO T₀ T₁ V₀ V₁ W₀ W₁ hT₀ M
   have hright (M : Matrix (Fin χ₁) (Fin χ₁) ℂ) :
       (Matrix.fromBlocks (0 : Matrix (Fin χ₀) (Fin χ₀) ℂ) 0 0 M).submatrix
         e.symm e.symm ∈ S := by
-    have hM : M ∈ Submodule.span ℂ (Set.range T₁) :=
-      hT₁ ▸ Submodule.mem_top
-    induction hM using Submodule.span_induction with
-    | mem M hM =>
-        obtain ⟨⟨i, j⟩, rfl⟩ := hM
-        obtain ⟨⟨r, s⟩, rfl⟩ := finProdFinEquiv.surjective i
-        obtain ⟨⟨k, l⟩, rfl⟩ := finProdFinEquiv.surjective j
-        convert hletter (mixedEndpointPhysicalEquiv D₀ D₁ (.inr r, .inr s))
-          (mixedEndpointPhysicalEquiv D₀ D₁ (.inr k, .inr l)) using 1
-        ext a b
-        obtain ⟨a, rfl⟩ := e.surjective a
-        obtain ⟨b, rfl⟩ := e.surjective b
-        cases a <;> cases b <;>
-          simp [T, e, mixedEndpointMPOLetter]
-    | zero => simp
-    | add M N _ _ hM hN =>
-        have h := S.add_mem hM hN
-        change (Matrix.fromBlocks (0 : Matrix (Fin χ₀) (Fin χ₀) ℂ) 0 0 M +
-          Matrix.fromBlocks 0 0 0 N).submatrix e.symm e.symm ∈ S at h
-        simpa only [Matrix.fromBlocks_add, add_zero] using h
-    | smul c M _ hM =>
-        have h := S.smul_mem c hM
-        change (c • Matrix.fromBlocks (0 : Matrix (Fin χ₀) (Fin χ₀) ℂ) 0 0 M).submatrix
-          e.symm e.symm ∈ S at h
-        simpa only [Matrix.fromBlocks_smul, smul_zero] using h
+    change _ ∈ Kraus.wordSpan T 1
+    rw [Kraus.wordSpan_one]
+    exact fromBlocks_right_mem_span_mixedEndpointMPO T₀ T₁ V₀ V₁ W₀ W₁ hT₁ M
   have h₀₀ (a b : Fin χ₀) : Matrix.single (e (.inl a)) (e (.inl b)) 1 ∈ S := by
     convert hleft (Matrix.single a b 1) using 1
     ext i j
@@ -316,5 +357,388 @@ theorem isNBlkInjective_mixedEndpointMPO_three_of_exact_action
   isNBlkInjective_mixedEndpointMPO_three T₀ T₁ V₀ V₁ W₀ W₁ hD₀ hD₁
     (multiplicity_pos_of_injective_endpoint_action T₀ A₀ V₀ W₀ hχ₀ hT₀ hA₀ h₀)
     hT₀ hT₁ h₀.retract h₁.retract h₀.orthogonal h₁.orthogonal
+
+/-! ### One-site injectivity at action multiplicity one -/
+
+private theorem span_synthesis_slice_eq_top {D χ : ℕ}
+    (T : MPOTensor (D * D) χ) (A : MPSTensor (D * D) D)
+    (V : Fin 1 → Matrix (Fin D) (Fin (χ * D)) ℂ)
+    (W : Fin 1 → Matrix (Fin (χ * D)) (Fin D) ℂ)
+    (hT : Kraus.IsInjective T) (hA : Kraus.IsInjective A)
+    (h : IsBiorthogonalDecomposition (MPOTensor.actTensor T A) (fun _ : Fin 1 => A) V W) :
+    Submodule.span ℂ
+      (Set.range fun p : Fin D × Fin D => fun α : Fin χ =>
+        W 0 (finProdFinEquiv (α, p.1)) p.2) = ⊤ := by
+  classical
+  set U : Submodule ℂ (Fin χ → ℂ) := Submodule.span ℂ
+    (Set.range fun p : Fin D × Fin D => fun α : Fin χ =>
+      W 0 (finProdFinEquiv (α, p.1)) p.2)
+  by_contra hne
+  obtain ⟨φ, hφ_ne, hφ_ker⟩ := U.exists_le_ker_of_lt_top (lt_top_iff_ne_top.mpr hne)
+  let c : Fin χ → ℂ := fun α => φ (Pi.single α 1)
+  have hφ_eval (v : Fin χ → ℂ) : φ v = ∑ α, c α * v α := by
+    have hv : v = ∑ α, v α • Pi.single α (1 : ℂ) := by
+      ext α
+      simp [Finset.sum_apply, Pi.single_apply]
+    conv_lhs => rw [hv]
+    simp only [map_sum, map_smul, smul_eq_mul, c, mul_comm]
+  have hW_zero (k r : Fin D) : ∑ α : Fin χ, c α * W 0 (finProdFinEquiv (α, k)) r = 0 := by
+    rw [← hφ_eval]
+    exact hφ_ker (Submodule.subset_span ⟨(k, r), rfl⟩)
+  have hlin : LinearIndependent ℂ A :=
+    linearIndependent_of_top_le_span_of_card_eq_finrank (by rw [hA])
+      (by simp [Module.finrank_matrix])
+  have hT_zero (i j : Fin (D * D)) (β : Fin χ) : ∑ α : Fin χ, c α * T (i, j) α β = 0 := by
+    apply Fintype.linearIndependent_iff.mp hlin (fun j => ∑ α : Fin χ, c α * T (i, j) α β) _ j
+    ext k l
+    have hact (α : Fin χ) :
+        ∑ j : Fin (D * D), T (i, j) α β * A j k l =
+          ∑ r : Fin D, ∑ s : Fin D,
+            W 0 (finProdFinEquiv (α, k)) r * A i r s * V 0 s (finProdFinEquiv (β, l)) := by
+      have he := congrArg (fun M => M (finProdFinEquiv (α, k)) (finProdFinEquiv (β, l)))
+        (h.letter i)
+      rw [Finset.sum_comm]
+      simpa only [MPOTensor.actTensor, Matrix.sum_apply, Matrix.submatrix_apply,
+        Matrix.kroneckerMap_apply, Fin.sum_univ_one, Matrix.mul_apply, Finset.sum_mul,
+        Equiv.symm_apply_apply] using he
+    calc
+      (∑ j : Fin (D * D), (∑ α : Fin χ, c α * T (i, j) α β) • A j) k l
+          = ∑ j : Fin (D * D), ∑ α : Fin χ, c α * (T (i, j) α β * A j k l) := by
+            simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Finset.sum_mul, mul_assoc]
+      _ = ∑ α : Fin χ, c α * (∑ j : Fin (D * D), T (i, j) α β * A j k l) := by
+            rw [Finset.sum_comm]
+            exact Finset.sum_congr rfl fun α _ => (Finset.mul_sum ..).symm
+      _ = ∑ α : Fin χ, c α * ∑ r : Fin D, ∑ s : Fin D,
+            W 0 (finProdFinEquiv (α, k)) r * A i r s * V 0 s (finProdFinEquiv (β, l)) := by
+            simp_rw [hact]
+      _ = ∑ r : Fin D, ∑ s : Fin D,
+            (∑ α : Fin χ, c α * W 0 (finProdFinEquiv (α, k)) r) *
+              A i r s * V 0 s (finProdFinEquiv (β, l)) := by
+            simp_rw [Finset.mul_sum]
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun r _ => ?_
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun s _ => ?_
+            simp only [Finset.sum_mul, mul_assoc]
+      _ = 0 := by simp [hW_zero]
+  have hc_zero : ∀ α₀ : Fin χ, c α₀ = 0 := by
+    intro α₀
+    let Ψ : Matrix (Fin χ) (Fin χ) ℂ →ₗ[ℂ] ℂ :=
+      { toFun := fun M => ∑ α : Fin χ, c α * M α α₀
+        map_add' := fun M N => by simp [Finset.sum_add_distrib, mul_add]
+        map_smul' := fun r M => by
+          simp only [Matrix.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun α _ => by ring }
+    have hΨ_zero : ∀ M ∈ Submodule.span ℂ (Set.range T), Ψ M = 0 := by
+      intro M hM
+      induction hM using Submodule.span_induction with
+      | mem M hM =>
+          obtain ⟨⟨i, j⟩, rfl⟩ := hM
+          exact hT_zero i j α₀
+      | zero => simp
+      | add M N _ _ hM hN => simp [hM, hN]
+      | smul r M _ hM => simp [hM]
+    have hmem : Matrix.single α₀ α₀ (1 : ℂ) ∈ Submodule.span ℂ (Set.range T) := by
+      rw [hT]; exact Submodule.mem_top
+    have hval := hΨ_zero _ hmem
+    simpa [Ψ, Matrix.single_apply] using hval
+  apply hφ_ne
+  ext v
+  simp [hφ_eval, hc_zero]
+
+private theorem span_analysis_slice_eq_top {D χ : ℕ}
+    (T : MPOTensor (D * D) χ) (A : MPSTensor (D * D) D)
+    (V : Fin 1 → Matrix (Fin D) (Fin (χ * D)) ℂ)
+    (W : Fin 1 → Matrix (Fin (χ * D)) (Fin D) ℂ)
+    (hT : Kraus.IsInjective T) (hA : Kraus.IsInjective A)
+    (h : IsBiorthogonalDecomposition (MPOTensor.actTensor T A) (fun _ : Fin 1 => A) V W) :
+    Submodule.span ℂ
+      (Set.range fun p : Fin D × Fin D => fun β : Fin χ =>
+        V 0 p.1 (finProdFinEquiv (β, p.2))) = ⊤ := by
+  classical
+  set U : Submodule ℂ (Fin χ → ℂ) := Submodule.span ℂ
+    (Set.range fun p : Fin D × Fin D => fun β : Fin χ =>
+      V 0 p.1 (finProdFinEquiv (β, p.2)))
+  by_contra hne
+  obtain ⟨φ, hφ_ne, hφ_ker⟩ := U.exists_le_ker_of_lt_top (lt_top_iff_ne_top.mpr hne)
+  let c : Fin χ → ℂ := fun β => φ (Pi.single β 1)
+  have hφ_eval (v : Fin χ → ℂ) : φ v = ∑ β, c β * v β := by
+    have hv : v = ∑ β, v β • Pi.single β (1 : ℂ) := by
+      ext β
+      simp [Finset.sum_apply, Pi.single_apply]
+    conv_lhs => rw [hv]
+    simp only [map_sum, map_smul, smul_eq_mul, c, mul_comm]
+  have hV_zero (s l : Fin D) : ∑ β : Fin χ, c β * V 0 s (finProdFinEquiv (β, l)) = 0 := by
+    rw [← hφ_eval]
+    exact hφ_ker (Submodule.subset_span ⟨(s, l), rfl⟩)
+  have hlin : LinearIndependent ℂ A :=
+    linearIndependent_of_top_le_span_of_card_eq_finrank (by rw [hA])
+      (by simp [Module.finrank_matrix])
+  have hT_zero (i j : Fin (D * D)) (α : Fin χ) : ∑ β : Fin χ, c β * T (i, j) α β = 0 := by
+    apply Fintype.linearIndependent_iff.mp hlin (fun j => ∑ β : Fin χ, c β * T (i, j) α β) _ j
+    ext k l
+    have hact (β : Fin χ) :
+        ∑ j : Fin (D * D), T (i, j) α β * A j k l =
+          ∑ r : Fin D, ∑ s : Fin D,
+            W 0 (finProdFinEquiv (α, k)) r * A i r s * V 0 s (finProdFinEquiv (β, l)) := by
+      have he := congrArg (fun M => M (finProdFinEquiv (α, k)) (finProdFinEquiv (β, l)))
+        (h.letter i)
+      rw [Finset.sum_comm]
+      simpa only [MPOTensor.actTensor, Matrix.sum_apply, Matrix.submatrix_apply,
+        Matrix.kroneckerMap_apply, Fin.sum_univ_one, Matrix.mul_apply, Finset.sum_mul,
+        Equiv.symm_apply_apply] using he
+    calc
+      (∑ j : Fin (D * D), (∑ β : Fin χ, c β * T (i, j) α β) • A j) k l
+          = ∑ j : Fin (D * D), ∑ β : Fin χ, c β * (T (i, j) α β * A j k l) := by
+            simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Finset.sum_mul, mul_assoc]
+      _ = ∑ β : Fin χ, c β * (∑ j : Fin (D * D), T (i, j) α β * A j k l) := by
+            rw [Finset.sum_comm]
+            exact Finset.sum_congr rfl fun β _ => (Finset.mul_sum ..).symm
+      _ = ∑ β : Fin χ, c β * ∑ r : Fin D, ∑ s : Fin D,
+            W 0 (finProdFinEquiv (α, k)) r * A i r s * V 0 s (finProdFinEquiv (β, l)) := by
+            simp_rw [hact]
+      _ = ∑ r : Fin D, ∑ s : Fin D,
+            W 0 (finProdFinEquiv (α, k)) r * A i r s *
+              (∑ β : Fin χ, c β * V 0 s (finProdFinEquiv (β, l))) := by
+            simp_rw [Finset.mul_sum]
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun r _ => ?_
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun s _ => ?_
+            exact Finset.sum_congr rfl fun β _ => by ring
+      _ = 0 := by simp [hV_zero]
+  have hc_zero : ∀ β₀ : Fin χ, c β₀ = 0 := by
+    intro β₀
+    let Ψ : Matrix (Fin χ) (Fin χ) ℂ →ₗ[ℂ] ℂ :=
+      { toFun := fun M => ∑ β : Fin χ, c β * M β₀ β
+        map_add' := fun M N => by simp [Finset.sum_add_distrib, mul_add]
+        map_smul' := fun r M => by
+          simp only [Matrix.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun β _ => by ring }
+    have hΨ_zero : ∀ M ∈ Submodule.span ℂ (Set.range T), Ψ M = 0 := by
+      intro M hM
+      induction hM using Submodule.span_induction with
+      | mem M hM =>
+          obtain ⟨⟨i, j⟩, rfl⟩ := hM
+          exact hT_zero i j β₀
+      | zero => simp
+      | add M N _ _ hM hN => simp [hM, hN]
+      | smul r M _ hM => simp [hM]
+    have hmem : Matrix.single β₀ β₀ (1 : ℂ) ∈ Submodule.span ℂ (Set.range T) := by
+      rw [hT]; exact Submodule.mem_top
+    have hval := hΨ_zero _ hmem
+    simpa [Ψ, Matrix.single_apply] using hval
+  apply hφ_ne
+  ext v
+  simp [hφ_eval, hc_zero]
+
+private theorem bilinear_mem_of_span_top {α β M : Type*}
+    [AddCommGroup α] [Module ℂ α] [AddCommGroup β] [Module ℂ β]
+    [AddCommGroup M] [Module ℂ M] {S : Submodule ℂ M}
+    {U : Set α} {V : Set β} (hU : Submodule.span ℂ U = ⊤) (hV : Submodule.span ℂ V = ⊤)
+    (B : α →ₗ[ℂ] β →ₗ[ℂ] M) (hgen : ∀ u ∈ U, ∀ v ∈ V, B u v ∈ S) (u : α) (v : β) :
+    B u v ∈ S := by
+  have hu : u ∈ Submodule.span ℂ U := hU ▸ Submodule.mem_top
+  have hv : v ∈ Submodule.span ℂ V := hV ▸ Submodule.mem_top
+  induction hu using Submodule.span_induction with
+  | mem u hu =>
+      induction hv using Submodule.span_induction with
+      | mem v hv => exact hgen u hu v hv
+      | zero => simp
+      | add _ _ _ _ h1 h2 => simpa using S.add_mem h1 h2
+      | smul _ _ _ h1 => simpa using S.smul_mem _ h1
+  | zero => simp
+  | add _ _ _ _ h1 h2 => simpa using S.add_mem h1 h2
+  | smul _ _ _ h1 => simpa using S.smul_mem _ h1
+
+/-- **One-site injectivity of the mixed endpoint MPO at action multiplicity one.**
+When the common action multiplicity is `m = 1` and both endpoint MPOs and square-physical
+endpoint MPS tensors are one-site injective with exact action decompositions, the mixed MPO
+is already one-site injective without blocking. Each crossed corner is spanned by the outer
+products `w_{k,r} v_{s,l}ᵀ` of synthesis and analysis slices, and endpoint injectivity forces
+each vector family to span its bond space.
+
+Source: `docs/paper-gaps/glm23_mixed_operator_one_site_injectivity.tex`, paragraph
+"Multiplicity one", analyzing Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5,
+lines 1687–1689. -/
+theorem isInjective_mixedEndpointMPO_of_multiplicity_one
+    (T₀ : MPOTensor (D₀ * D₀) χ₀) (T₁ : MPOTensor (D₁ * D₁) χ₁)
+    (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁)
+    (V₀ : Fin 1 → Matrix (Fin D₀) (Fin (χ₀ * D₀)) ℂ)
+    (V₁ : Fin 1 → Matrix (Fin D₁) (Fin (χ₁ * D₁)) ℂ)
+    (W₀ : Fin 1 → Matrix (Fin (χ₀ * D₀)) (Fin D₀) ℂ)
+    (W₁ : Fin 1 → Matrix (Fin (χ₁ * D₁)) (Fin D₁) ℂ)
+    (hT₀ : Kraus.IsInjective T₀) (hT₁ : Kraus.IsInjective T₁)
+    (hA₀ : Kraus.IsInjective A₀) (hA₁ : Kraus.IsInjective A₁)
+    (h₀ : IsBiorthogonalDecomposition (MPOTensor.actTensor T₀ A₀) (fun _ : Fin 1 => A₀) V₀ W₀)
+    (h₁ : IsBiorthogonalDecomposition (MPOTensor.actTensor T₁ A₁) (fun _ : Fin 1 => A₁) V₁ W₁) :
+    Kraus.IsInjective (mixedEndpointMPO T₀ T₁ V₀ V₁ W₀ W₁) := by
+  classical
+  let T := mixedEndpointMPO T₀ T₁ V₀ V₁ W₀ W₁
+  let S : Submodule ℂ (Matrix (Fin (χ₀ + χ₁)) (Fin (χ₀ + χ₁)) ℂ) := Submodule.span ℂ (Set.range T)
+  let e : (Fin χ₀ ⊕ Fin χ₁) ≃ Fin (χ₀ + χ₁) := finSumFinEquiv
+  have hletter (i j) : T (i, j) ∈ S := Submodule.subset_span ⟨(i, j), rfl⟩
+  have hleft (M : Matrix (Fin χ₀) (Fin χ₀) ℂ) :
+      (Matrix.fromBlocks M (0 : Matrix (Fin χ₀) (Fin χ₁) ℂ) 0 0).submatrix e.symm e.symm ∈ S :=
+    fromBlocks_left_mem_span_mixedEndpointMPO T₀ T₁ V₀ V₁ W₀ W₁ hT₀ M
+  have hright (M : Matrix (Fin χ₁) (Fin χ₁) ℂ) :
+      (Matrix.fromBlocks (0 : Matrix (Fin χ₀) (Fin χ₀) ℂ) 0 0 M).submatrix e.symm e.symm ∈ S :=
+    fromBlocks_right_mem_span_mixedEndpointMPO T₀ T₁ V₀ V₁ W₀ W₁ hT₁ M
+  have hW₀ := span_synthesis_slice_eq_top T₀ A₀ V₀ W₀ hT₀ hA₀ h₀
+  have hV₁ := span_analysis_slice_eq_top T₁ A₁ V₁ W₁ hT₁ hA₁ h₁
+  have hW₁ := span_synthesis_slice_eq_top T₁ A₁ V₁ W₁ hT₁ hA₁ h₁
+  have hV₀ := span_analysis_slice_eq_top T₀ A₀ V₀ W₀ hT₀ hA₀ h₀
+  let B01 : (Fin χ₀ → ℂ) →ₗ[ℂ] (Fin χ₁ → ℂ) →ₗ[ℂ] Matrix (Fin (χ₀ + χ₁)) (Fin (χ₀ + χ₁)) ℂ :=
+    LinearMap.mk₂ ℂ
+      (fun u v => (Matrix.fromBlocks (0 : Matrix (Fin χ₀) (Fin χ₀) ℂ)
+        (Matrix.vecMulVec u v) 0 0).submatrix e.symm e.symm)
+      (fun u₁ u₂ v => by
+        ext i j; simp only [Matrix.submatrix_apply, Matrix.add_apply]
+        cases e.symm i <;> cases e.symm j <;> simp [Matrix.add_vecMulVec])
+      (fun c u v => by
+        ext i j; simp only [Matrix.submatrix_apply, Matrix.smul_apply]
+        cases e.symm i <;> cases e.symm j <;> simp [Matrix.smul_vecMulVec])
+      (fun u v₁ v₂ => by
+        ext i j; simp only [Matrix.submatrix_apply, Matrix.add_apply]
+        cases e.symm i <;> cases e.symm j <;> simp [Matrix.vecMulVec_add])
+      (fun c u v => by
+        ext i j; simp only [Matrix.submatrix_apply, Matrix.smul_apply]
+        cases e.symm i <;> cases e.symm j <;> simp [Matrix.vecMulVec_smul])
+  let B10 : (Fin χ₁ → ℂ) →ₗ[ℂ] (Fin χ₀ → ℂ) →ₗ[ℂ] Matrix (Fin (χ₀ + χ₁)) (Fin (χ₀ + χ₁)) ℂ :=
+    LinearMap.mk₂ ℂ
+      (fun u v => (Matrix.fromBlocks (0 : Matrix (Fin χ₀) (Fin χ₀) ℂ) 0
+        (Matrix.vecMulVec u v) 0).submatrix e.symm e.symm)
+      (fun u₁ u₂ v => by
+        ext i j; simp only [Matrix.submatrix_apply, Matrix.add_apply]
+        cases e.symm i <;> cases e.symm j <;> simp [Matrix.add_vecMulVec])
+      (fun c u v => by
+        ext i j; simp only [Matrix.submatrix_apply, Matrix.smul_apply]
+        cases e.symm i <;> cases e.symm j <;> simp [Matrix.smul_vecMulVec])
+      (fun u v₁ v₂ => by
+        ext i j; simp only [Matrix.submatrix_apply, Matrix.add_apply]
+        cases e.symm i <;> cases e.symm j <;> simp [Matrix.vecMulVec_add])
+      (fun c u v => by
+        ext i j; simp only [Matrix.submatrix_apply, Matrix.smul_apply]
+        cases e.symm i <;> cases e.symm j <;> simp [Matrix.vecMulVec_smul])
+  have hcross01 (u : Fin χ₀ → ℂ) (v : Fin χ₁ → ℂ) : B01 u v ∈ S := by
+    refine bilinear_mem_of_span_top hW₀ hV₁ B01 ?_ u v
+    rintro _ ⟨⟨k, r⟩, rfl⟩ _ ⟨⟨s, l⟩, rfl⟩
+    convert hletter (mixedEndpointPhysicalEquiv D₀ D₁ (.inl r, .inr s))
+      (mixedEndpointPhysicalEquiv D₀ D₁ (.inl k, .inr l)) using 1
+    ext a b
+    obtain ⟨a, rfl⟩ := e.surjective a
+    obtain ⟨b, rfl⟩ := e.surjective b
+    cases a <;> cases b <;>
+      simp [T, B01, e, mixedEndpointMPOLetter, Matrix.vecMulVec_apply]
+  have hcross10 (u : Fin χ₁ → ℂ) (v : Fin χ₀ → ℂ) : B10 u v ∈ S := by
+    refine bilinear_mem_of_span_top hW₁ hV₀ B10 ?_ u v
+    rintro _ ⟨⟨k, r⟩, rfl⟩ _ ⟨⟨s, l⟩, rfl⟩
+    convert hletter (mixedEndpointPhysicalEquiv D₀ D₁ (.inr r, .inl s))
+      (mixedEndpointPhysicalEquiv D₀ D₁ (.inr k, .inl l)) using 1
+    ext a b
+    obtain ⟨a, rfl⟩ := e.surjective a
+    obtain ⟨b, rfl⟩ := e.surjective b
+    cases a <;> cases b <;>
+      simp [T, B10, e, mixedEndpointMPOLetter, Matrix.vecMulVec_apply]
+  apply Submodule.eq_top_of_forall_single_mem
+  intro a b
+  obtain ⟨a, rfl⟩ := e.surjective a
+  obtain ⟨b, rfl⟩ := e.surjective b
+  cases a with
+  | inl a =>
+      cases b with
+      | inl b =>
+          convert hleft (Matrix.single a b 1) using 1
+          ext i j
+          obtain ⟨i, rfl⟩ := e.surjective i
+          obtain ⟨j, rfl⟩ := e.surjective j
+          cases i <;> cases j <;> simp [Matrix.single_apply, Matrix.fromBlocks]
+      | inr b =>
+          convert hcross01 (Pi.single a 1) (Pi.single b 1) using 1
+          ext i j
+          obtain ⟨i, rfl⟩ := e.surjective i
+          obtain ⟨j, rfl⟩ := e.surjective j
+          cases i with
+          | inl i =>
+              cases j with
+              | inl j => simp [B01, Matrix.fromBlocks]
+              | inr j =>
+                  by_cases hi : a = i <;> by_cases hj : b = j <;>
+                    simp [B01, Matrix.fromBlocks, Matrix.vecMulVec_apply, hi, hj, eq_comm]
+          | inr i =>
+              cases j <;> simp [B01, Matrix.fromBlocks]
+  | inr a =>
+      cases b with
+      | inl b =>
+          convert hcross10 (Pi.single a 1) (Pi.single b 1) using 1
+          ext i j
+          obtain ⟨i, rfl⟩ := e.surjective i
+          obtain ⟨j, rfl⟩ := e.surjective j
+          cases i with
+          | inl i =>
+              cases j <;> simp [B10, Matrix.fromBlocks]
+          | inr i =>
+              cases j with
+              | inl j =>
+                  by_cases hi : a = i <;> by_cases hj : b = j <;>
+                    simp [B10, Matrix.fromBlocks, Matrix.vecMulVec_apply, hi, hj, eq_comm]
+              | inr j => simp [B10, Matrix.fromBlocks]
+      | inr b =>
+          convert hright (Matrix.single a b 1) using 1
+          ext i j
+          obtain ⟨i, rfl⟩ := e.surjective i
+          obtain ⟨j, rfl⟩ := e.surjective j
+          cases i <;> cases j <;> simp [Matrix.single_apply, Matrix.fromBlocks]
+
+/-- Equivalent `IsNBlkInjective … 1` phrasing of one-site injectivity of the mixed endpoint
+MPO at action multiplicity one.
+
+Source: `docs/paper-gaps/glm23_mixed_operator_one_site_injectivity.tex`, paragraph
+"Multiplicity one". -/
+theorem isNBlkInjective_mixedEndpointMPO_one_of_exact_action
+    (T₀ : MPOTensor (D₀ * D₀) χ₀) (T₁ : MPOTensor (D₁ * D₁) χ₁)
+    (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁)
+    (V₀ : Fin 1 → Matrix (Fin D₀) (Fin (χ₀ * D₀)) ℂ)
+    (V₁ : Fin 1 → Matrix (Fin D₁) (Fin (χ₁ * D₁)) ℂ)
+    (W₀ : Fin 1 → Matrix (Fin (χ₀ * D₀)) (Fin D₀) ℂ)
+    (W₁ : Fin 1 → Matrix (Fin (χ₁ * D₁)) (Fin D₁) ℂ)
+    (hT₀ : Kraus.IsInjective T₀) (hT₁ : Kraus.IsInjective T₁)
+    (hA₀ : Kraus.IsInjective A₀) (hA₁ : Kraus.IsInjective A₁)
+    (h₀ : IsBiorthogonalDecomposition (MPOTensor.actTensor T₀ A₀) (fun _ : Fin 1 => A₀) V₀ W₀)
+    (h₁ : IsBiorthogonalDecomposition (MPOTensor.actTensor T₁ A₁) (fun _ : Fin 1 => A₁) V₁ W₁) :
+    Kraus.IsNBlkInjective (mixedEndpointMPO T₀ T₁ V₀ V₁ W₀ W₁) 1 :=
+  Kraus.isNBlkInjective_one_of_isInjective
+    (isInjective_mixedEndpointMPO_of_multiplicity_one T₀ T₁ A₀ A₁ V₀ V₁ W₀ W₁
+      hT₀ hT₁ hA₀ hA₁ h₀ h₁)
+
+/-- **Group-indexed MPO families with single-copy actions.** For two group-indexed MPO
+families (`MPOTensor.GroupFamily`) of one-site injective operator tensors acting on one-site
+injective square-physical endpoint states with single-copy (`Fin 1`) exact actions, the mixed
+endpoint operator at every index `g` is one-site injective.
+
+Source: `docs/paper-gaps/glm23_mixed_operator_one_site_injectivity.tex`, paragraph
+"Multiplicity one". -/
+theorem isInjective_mixedEndpointMPO_groupFamily {G : Type*}
+    (F₀ : MPOTensor.GroupFamily G (Fin (D₀ * D₀)))
+    (F₁ : MPOTensor.GroupFamily G (Fin (D₁ * D₁)))
+    (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁)
+    (V₀ : ∀ g : G, Matrix (Fin D₀) (Fin (F₀.bondDim g * D₀)) ℂ)
+    (V₁ : ∀ g : G, Matrix (Fin D₁) (Fin (F₁.bondDim g * D₁)) ℂ)
+    (W₀ : ∀ g : G, Matrix (Fin (F₀.bondDim g * D₀)) (Fin D₀) ℂ)
+    (W₁ : ∀ g : G, Matrix (Fin (F₁.bondDim g * D₁)) (Fin D₁) ℂ)
+    (hF₀ : ∀ g : G, Kraus.IsInjective (F₀.tensor g))
+    (hF₁ : ∀ g : G, Kraus.IsInjective (F₁.tensor g))
+    (hA₀ : Kraus.IsInjective A₀) (hA₁ : Kraus.IsInjective A₁)
+    (h₀ : ∀ g : G, IsBiorthogonalDecomposition (MPOTensor.actTensor (F₀.tensor g) A₀)
+      (fun _ : Fin 1 => A₀) (fun _ => V₀ g) (fun _ => W₀ g))
+    (h₁ : ∀ g : G, IsBiorthogonalDecomposition (MPOTensor.actTensor (F₁.tensor g) A₁)
+      (fun _ : Fin 1 => A₁) (fun _ => V₁ g) (fun _ => W₁ g))
+    (g : G) :
+    Kraus.IsInjective (mixedEndpointMPO (F₀.tensor g) (F₁.tensor g)
+      (fun _ : Fin 1 => V₀ g) (fun _ : Fin 1 => V₁ g)
+      (fun _ : Fin 1 => W₀ g) (fun _ : Fin 1 => W₁ g)) :=
+  isInjective_mixedEndpointMPO_of_multiplicity_one (F₀.tensor g) (F₁.tensor g) A₀ A₁
+    (fun _ => V₀ g) (fun _ => V₁ g) (fun _ => W₀ g) (fun _ => W₁ g)
+    (hF₀ g) (hF₁ g) hA₀ hA₁ (h₀ g) (h₁ g)
 
 end MPSTensor.MPOSymmetry

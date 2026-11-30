@@ -53,7 +53,7 @@ theorem exists_uniform_pos_toMatrix'_parentInteraction_le_of_compact
   rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff, map_smul,
     toEuclideanLin_toMatrix'_parentInteraction]
   have h := (hParent' x).isPositive.smul_orthogonal_ker_projection_le_of_norm_gap
-    hκ.le (hGap x hx)
+    (hGap x hx)
   rw [(hParent' x).ker_eq] at h
   exact h
 

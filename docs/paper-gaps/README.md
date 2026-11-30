@@ -873,8 +873,8 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   three-dimensional object are not spanned, for every gauge of the action
   tensors preserving the L-symbols (checked in exact rational arithmetic);
   the claim
-  holds with multiplicity one, and three-site normality is the formalized
-  substitute.
+  holds with multiplicity one (now formalized alongside the three-site
+  normality substitute).
 - `glm23_block_injective_mixed_path.tex` (scope restriction, open) records
   that the block-injective interpolation of Section 5 uses no commutation of
   the path Hamiltonians, so its exact action and fusion are formalized without

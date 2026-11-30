@@ -121,7 +121,7 @@ theorem actualCharge_integral_bound_planeDomainGraph :
     exact Set.Icc_subset_Icc h0 h1
   have hQ := (S.intervalIntegrable_actualChargeEntropyDefect hm hM s n E ht r pre).mono_set hsub
   have hG := (D.intervalIntegrable_entropyGain (S.actualChargeData_isAdmissible hm hM s)
-    ht (S.chargeTransportData_crossBandCommute _ _ n ht r) hne).mono_set hsub
+    ht (S.chargeTransportData_crossBandCommute _ _ n ht r) pre).mono_set hsub
   apply mul_integral_le_of_integral_sub_le (mul_nonneg (Nat.cast_nonneg r) ha.le) h01 hQ hG
   · intro p _
     exact S.actualChargeEntropyDefect_le_entropyGain_planeDomainGraph hT hgraph hdepth hm hM
