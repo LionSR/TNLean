@@ -147,9 +147,21 @@ every three-cocycle $\omega$, and every compatible $L$-symbol $L$:
     $V^{\mathrm{act}}_{g,h,x}=(L^x_{g,h})^{-1}V^{\mathrm{fuse}}_{g,h,x}$,
     so the extracted $L$-symbol is $L^{-1}$.
     \item Specializing to $X=G/H$ for any subgroup $H\le G$ trivializing
-    $\omega$ yields a $|G/H|$-block injective family with unbroken
-    symmetry subgroup $H$ fixing the identity-coset block.
+    $\omega$ yields a $|G/H|$-block injective family whose block-index
+    stabilizer at the identity coset $eH$ is $H$, so every $h\in H$ leaves
+    $\ket{\psi_{eH}}$ invariant.
 \end{itemize}
+
+\paragraph{Block distinctness and physical stabilizer.}
+Neither~(\ref{eq:glm23_printed_mps}) nor~(\ref{eq:glm23_corrected_mps})
+guarantees that distinct coset labels give distinct periodic states: for
+$G=\mathbb{Z}_2$, $H=\{e\}$, $\omega=1$, and $L=1$, the weights do not
+depend on $x$, so both cosets in $G/H$ yield the same tensor (each letter
+$(k,l)$ is $E_{k,l}$) and the same periodic state, whose physical stabilizer
+is all of $G$ rather than $H$. The formal subgroup specialization therefore
+proves $O_h\ket{\psi_{eH}}=\ket{\psi_{eH}}$ for every $h\in H$ (the
+stabilizer of the block label $eH\in G/H$) without claiming physical block
+distinctness or that the physical stabilizer equals $H$.
 
 \paragraph{Relation to the printed tensor.}
 For normalized $\omega$ and every $N>0$, the printed and corrected states
@@ -184,12 +196,14 @@ and
 in
 \doclink{TNLean/MPS/MPU/Representation/GroupCocycleMPO/ArbitraryBoundaryCosetMPS}.}
 
-\textbf{Verdict: resolved local fix.}
+\textbf{Verdict: resolved local fix for the bond dimension.}
 The printed bond-$|G/H|$ tensor is valid verbatim for $H=\{e\}$ and
 projects under $O_e$ to the corrected bond-$|G|$ state for every subgroup
 $H\le G$; the group-bond tensor~(\ref{eq:glm23_corrected_mps}) repairs
-Eq.~(\ref{eq:glm23_printed_mposym}) and invariance on the physical
-subspace for all subgroups $H\le G$.
+Eq.~(\ref{eq:glm23_printed_mposym}) and covariance on the physical subspace
+for all subgroups $H\le G$, while distinctness of physical coset states
+(and exact equality of the physical stabilizer with $H$) is not asserted
+when $L$ does not separate the block labels.
 
 \bibliographystyle{alpha}
 \bibliography{references}

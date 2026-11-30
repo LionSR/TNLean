@@ -43,7 +43,7 @@ for a free action (`H = ⊥`) the two tensors are gauge-equivalent by a bond per
   `carriesMPV_boundaryTensor_cosetMPSTensor`, `cosetBlockActionData_lSymbol`: bond-`|G|` coset
   MPS blocks, exact Eq. `(MPOsymG)`, periodic invariance, and exact L-symbol `L⁻¹`.
 * `exists_isCompatible_lSymbol_quotient`, `exists_cosetMPS_of_isTrivialGaugeClass_comap`:
-  `G ⧸ H` specialization with unbroken stabilizer `H`.
+  `G ⧸ H` specialization whose identity-coset block label has stabilizer `H`.
 * `printedCosetMPSTensor`, `printedCosetActionV`, `printedCosetActionW`,
   `mpo_boundaryTensor_one_mulVec_printedCosetMPSTensor`,
   `gaugeEquiv_cosetMPSTensor_printedCosetMPSTensor`,
@@ -539,8 +539,10 @@ theorem carriesMPV_boundaryTensor_cosetMPSTensor_quotient_one {ω : ScalarThreeC
   simpa only [hfix] using carriesMPV_boundaryTensor_cosetMPSTensor e hL h ((1 : G) : G ⧸ H)
 
 /-- **Coset MPS family for a subgroup `H` trivializing `ω`** (arXiv:2203.12563, lines 2098–2100):
-yields a compatible `L` on `G ⧸ H` with injective blocks permuted by `O_g`, unbroken symmetry
-subgroup `H` at the identity coset, and L-symbol `L⁻¹`. -/
+yields a compatible `L` on `G ⧸ H` with injective blocks permuted by `O_g`, `H`-invariance of the
+identity-coset block (`h • 1H = 1H`), and L-symbol `L⁻¹`. Block distinctness is not claimed: when
+`L` is independent of the block label (e.g. `ω = 1`, `L = 1`), distinct cosets yield the same
+state, whose physical stabilizer is all of `G`. -/
 theorem exists_cosetMPS_of_isTrivialGaugeClass_comap {ω : ScalarThreeCochain G}
     (hω : ScalarThreeCochain.IsCocycle ω) (H : Subgroup G)
     (htriv : ScalarThreeCochain.IsTrivialGaugeClass (ScalarThreeCochain.comap H.subtype ω)) :
