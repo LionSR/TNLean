@@ -67,9 +67,10 @@ section AKLT
 open scoped ComplexOrder MatrixOrder
 
 /-- The length-`2` blocked AKLT tensor (physical dimension `9 = 3²`), its words numbered by
-`Kraus.decodeBlockEquiv`, since the string-order criterion is stated on a numbered alphabet. -/
-noncomputable def akltBlocked : MPSTensor (Kraus.blockPhysDim 3 2) 2 :=
-  Kraus.reindexPhysical (Kraus.decodeBlockEquiv 3 2) (Kraus.block akltTensor 2)
+`finFunctionFinEquiv.symm`, since the string-order criterion is stated on a numbered alphabet. -/
+noncomputable def akltBlocked : MPSTensor 9 2 :=
+  Kraus.reindexPhysical (finFunctionFinEquiv (m := 3) (n := 2)).symm
+    (Kraus.block akltTensor 2)
 
 /-- The length-`2` blocked AKLT tensor is injective: its matrices span `M₂(ℂ)`.
 This is the blocked-tensor form of `aklt_isNBlkInjective_two`. -/
@@ -80,23 +81,24 @@ theorem akltBlocked_isInjective : Kraus.IsInjective akltBlocked :=
 /-- The `Z₂ × Z₂` on-site representation on the blocked AKLT physical space, the
 Kronecker square of the two single-site spin-`1` `π`-rotations. -/
 noncomputable def akltBlockedZ2Z2Action :
-    Multiplicative (ZMod 2 × ZMod 2) →*
-      Matrix (Fin (Kraus.blockPhysDim 3 2)) (Fin (Kraus.blockPhysDim 3 2)) ℂ where
-  toFun g := (blockKronAction 2 akltZ2Z2Action g).submatrix (Kraus.decodeBlockEquiv 3 2)
-    (Kraus.decodeBlockEquiv 3 2)
+    Multiplicative (ZMod 2 × ZMod 2) →* Matrix (Fin 9) (Fin 9) ℂ where
+  toFun g := (blockKronAction 2 akltZ2Z2Action g).submatrix
+    (finFunctionFinEquiv (m := 3) (n := 2)).symm
+    (finFunctionFinEquiv (m := 3) (n := 2)).symm
   map_one' := by rw [map_one, Matrix.submatrix_one_equiv]
   map_mul' g h := by rw [map_mul, Matrix.submatrix_mul_equiv]
 
 /-- Twisting the numbered blocked tensor is twisting the blocked tensor, then numbering. -/
 private theorem twistedTensor_akltBlocked (g : Multiplicative (ZMod 2 × ZMod 2)) :
     twistedTensor akltBlocked akltBlockedZ2Z2Action g =
-      Kraus.reindexPhysical (Kraus.decodeBlockEquiv 3 2)
+      Kraus.reindexPhysical (finFunctionFinEquiv (m := 3) (n := 2)).symm
         (twistedTensor (Kraus.block akltTensor 2) (blockKronAction 2 akltZ2Z2Action) g) := by
   funext i
   simp only [twistedTensor, akltBlocked, akltBlockedZ2Z2Action, MonoidHom.coe_mk, OneHom.coe_mk,
     Kraus.reindexPhysical, Matrix.submatrix_apply]
-  exact (Kraus.decodeBlockEquiv 3 2).sum_comp fun j =>
-    blockKronAction 2 akltZ2Z2Action g (Kraus.decodeBlockEquiv 3 2 i) j • Kraus.block akltTensor 2 j
+  exact (finFunctionFinEquiv (m := 3) (n := 2)).symm.sum_comp fun j =>
+    blockKronAction 2 akltZ2Z2Action g ((finFunctionFinEquiv (m := 3) (n := 2)).symm i) j •
+      Kraus.block akltTensor 2 j
 
 /-- The blocked AKLT tensor is on-site symmetric under `Z₂ × Z₂`, with each group
 element acting by the Kronecker square of the corresponding spin-`1` `π`-rotation.
@@ -162,9 +164,9 @@ private theorem akltBlocked_adjoint_fixes_maximallyMixed :
     Kraus.transferMap (fun i => (akltBlocked i)ᴴ) ((1 / 2 : ℂ) • 1) = (1 / 2 : ℂ) • 1 := by
   classical
   have hleft : ∑ i, (akltBlocked i)ᴴ * akltBlocked i = 1 := by
-    simpa only [akltBlocked, Kraus.IsTP] using
-        (Kraus.isTP_reindexPhysical_iff (Kraus.decodeBlockEquiv _ _) _).2
-      (Kraus.IsTP.block (A := akltTensor) aklt_sum_conjTranspose_mul 2)
+    change Kraus.IsTP akltBlocked
+    rw [akltBlocked, Kraus.isTP_reindexPhysical_iff]
+    exact Kraus.IsTP.block (A := akltTensor) aklt_sum_conjTranspose_mul 2
   rw [Kraus.transferMap_apply]
   simp only [Matrix.conjTranspose_conjTranspose, Matrix.mul_smul, Matrix.smul_mul,
     Matrix.mul_one]
@@ -258,7 +260,7 @@ adjoint transfer map of the blocked AKLT tensor has even dimension. -/
 theorem akltBlocked_even_finrank_eigenspace {Λ : Matrix (Fin 2) (Fin 2) ℂ}
     (hΛpos : Λ.PosDef) (hΛfix : Kraus.transferMap (fun i => (akltBlocked i)ᴴ) Λ = Λ)
     (μ : ℂ) : Even (Module.finrank ℂ (Module.End.eigenspace (Matrix.toLin' Λ) μ)) := by
-  have hgauge (g : Multiplicative (ZMod 2 × ZMod 2)) (I : Fin (Kraus.blockPhysDim 3 2)) :
+  have hgauge (g : Multiplicative (ZMod 2 × ZMod 2)) (I : Fin 9) :
       ∑ j, akltBlockedZ2Z2Action g I j • akltBlocked j =
         (1 : ℂ) • ((akltProjRep.X g : Matrix (Fin 2) (Fin 2) ℂ) * akltBlocked I *
           (((akltProjRep.X g)⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ)) := by

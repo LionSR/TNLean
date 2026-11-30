@@ -28,7 +28,6 @@ This restriction is recorded in
 -/
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
-open Kraus (blockPhysDim blockPhysDim_eq_pow decodeBlock)
 
 noncomputable section
 
@@ -151,13 +150,12 @@ theorem clusterTensorRMP_not_hasPhysicalStringOrderWith
     rw [clusterTensorRMP_physicalStringOrderParam_eq_zero x y hN, norm_zero]
   exact (ne_of_gt hs) (tendsto_nhds_unique hlim hzero)
 
-private lemma clusterString_decodeBlock (h : blockPhysDim 2 2 = 4) (i : Fin 4) :
-    Kraus.decodeBlock 2 2 (Fin.cast h.symm i) =
+private lemma clusterString_finFunctionFinEquiv_symm (i : Fin 4) :
+    (finFunctionFinEquiv (m := 2) (n := 2)).symm i =
       ![Fin.modNat (m := 2) (n := 2) i, Fin.divNat (m := 2) (n := 2) i] := by
   funext j
   apply Fin.ext
-  simp only [Kraus.decodeBlock, Function.comp_apply,
-    finFunctionFinEquiv_symm_apply_val]
+  simp only [finFunctionFinEquiv_symm_apply_val]
   fin_cases i <;> fin_cases j <;> norm_num [Fin.divNat, Fin.modNat]
 
 /-- The blocked index `i` represents the ordered two-site word
@@ -166,8 +164,7 @@ Supporting calculation for arXiv:0802.0447, Example 2, lines 401–411. -/
 lemma clusterBlockedRMP_eq_mul (i : Fin 4) :
     clusterBlockedRMP i = clusterTensorRMP (Fin.modNat (m := 2) (n := 2) i) *
       clusterTensorRMP (Fin.divNat (m := 2) (n := 2) i) := by
-  simp only [clusterBlockedRMP, Kraus.block_apply]
-  rw [clusterString_decodeBlock (by simp [blockPhysDim_eq_pow]) i]
+  simp only [clusterBlockedRMP, Kraus.block_apply, clusterString_finFunctionFinEquiv_symm]
   simp [List.ofFn_succ, Kraus.evalWord]
 
 /-- The two-site physical endpoint `σz ⊗ σy`, with the first site in the
@@ -194,35 +191,36 @@ def clusterStringTwist : Matrix (Fin 4) (Fin 4) ℂ :=
 
 /-- The left endpoint acts on the decoded sites by `σz ⊗ σy`.
 Supporting calculation for arXiv:0802.0447, Example 2, lines 401–411. -/
-lemma clusterStringLeft_apply_decode (h : blockPhysDim 2 2 = 4) (i j : Fin 4) :
+lemma clusterStringLeft_apply_decode (i j : Fin 4) :
     clusterStringLeft i j =
-      pauliZ (decodeBlock 2 2 (Fin.cast h.symm i) 0)
-          (decodeBlock 2 2 (Fin.cast h.symm j) 0) *
-        SpinCover.pauli 1 (decodeBlock 2 2 (Fin.cast h.symm i) 1)
-          (decodeBlock 2 2 (Fin.cast h.symm j) 1) := by
-  simp [clusterString_decodeBlock h i, clusterString_decodeBlock h j,
+      pauliZ ((finFunctionFinEquiv (m := 2) (n := 2)).symm i 0)
+          ((finFunctionFinEquiv (m := 2) (n := 2)).symm j 0) *
+        SpinCover.pauli 1 ((finFunctionFinEquiv (m := 2) (n := 2)).symm i 1)
+          ((finFunctionFinEquiv (m := 2) (n := 2)).symm j 1) := by
+  simp [clusterString_finFunctionFinEquiv_symm i, clusterString_finFunctionFinEquiv_symm j,
     clusterStringLeft]
 
 /-- The right endpoint acts on the decoded sites by `σy ⊗ σz`.
 Supporting calculation for arXiv:0802.0447, Example 2, lines 401–411. -/
-lemma clusterStringRight_apply_decode (h : blockPhysDim 2 2 = 4) (i j : Fin 4) :
+lemma clusterStringRight_apply_decode (i j : Fin 4) :
     clusterStringRight i j =
-      SpinCover.pauli 1 (decodeBlock 2 2 (Fin.cast h.symm i) 0)
-          (decodeBlock 2 2 (Fin.cast h.symm j) 0) *
-        pauliZ (decodeBlock 2 2 (Fin.cast h.symm i) 1)
-          (decodeBlock 2 2 (Fin.cast h.symm j) 1) := by
-  simp [clusterString_decodeBlock h i, clusterString_decodeBlock h j,
+      SpinCover.pauli 1 ((finFunctionFinEquiv (m := 2) (n := 2)).symm i 0)
+          ((finFunctionFinEquiv (m := 2) (n := 2)).symm j 0) *
+        pauliZ ((finFunctionFinEquiv (m := 2) (n := 2)).symm i 1)
+          ((finFunctionFinEquiv (m := 2) (n := 2)).symm j 1) := by
+  simp [clusterString_finFunctionFinEquiv_symm i, clusterString_finFunctionFinEquiv_symm j,
     clusterStringRight]
 
 /-- The blocked physical twist is the tensor square of `-σx`.
 Supporting calculation for arXiv:0802.0447, Example 2, lines 401–411. -/
-lemma clusterStringTwist_eq_blockKron (h : blockPhysDim 2 2 = 4) :
+lemma clusterStringTwist_eq_blockKron :
     clusterStringTwist = (blockKron 2 (-pauliX)).submatrix
-      (fun i ↦ decodeBlock 2 2 (Fin.cast h.symm i)) (fun i ↦ decodeBlock 2 2 (Fin.cast h.symm i)) :=
-          by
+      (finFunctionFinEquiv (m := 2) (n := 2)).symm
+      (finFunctionFinEquiv (m := 2) (n := 2)).symm := by
   ext i j
   simp [blockKron, Matrix.submatrix_apply, Fin.prod_univ_two,
-    clusterString_decodeBlock h i, clusterString_decodeBlock h j, clusterStringTwist]
+    clusterString_finFunctionFinEquiv_symm i, clusterString_finFunctionFinEquiv_symm j,
+    clusterStringTwist]
 
 /-- The right two-site physical endpoint produces `-σy` on the bond space.
 Source: arXiv:0802.0447, Example 2. -/
