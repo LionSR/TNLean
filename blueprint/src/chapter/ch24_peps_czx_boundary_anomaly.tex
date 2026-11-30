@@ -97,3 +97,122 @@ identity at every blocked length and agrees with $O(A)$ on the boundary
     three-cocycle, whose class is nonzero by
     Lemma~\ref{thm:mpug_czx_anomaly_class}.
 \end{proof}
+
+\subsection{Simple dual-boundary regions and a nonrectangular witness}%
+\label{sec:czx_simple_regions}
+
+The rectangle boundary analysis extends to every region $R$ on the torus whose
+crossing bonds form a single closed dual cycle without repeated dual vertices.
+
+\begin{definition}[Simple dual-boundary region]%
+    \label{def:czx_simple_dual_boundary}
+    \lean{TNLean.PEPS.even_card_regionBoundaryEdges,
+        TNLean.PEPS.czxBoundaryNeedsSwap,
+        TNLean.PEPS.czxBoundaryTailPlaquette,
+        TNLean.PEPS.czxBoundaryHeadPlaquette,
+        TNLean.PEPS.czxOrientBoundaryBond,
+        TNLean.PEPS.czxBoundaryOrientedPlaquetteBond,
+        TNLean.PEPS.isRegionBoundaryEdge_torusRightEdge_iff,
+        TNLean.PEPS.isRegionBoundaryEdge_torusUpEdge_iff,
+        TNLean.PEPS.SimpleDualBoundary,
+        TNLean.PEPS.SimpleDualBoundary.even_perimeter,
+        TNLean.PEPS.SimpleDualBoundary.not_checkerboard}
+    \leanok
+    \uses{def:peps_czx_tensor,thm:czx_open_region_coefficients}
+    For any region $R$ of a torus of width and height at least three, every
+    torus vertex has even degree in the set of boundary edges crossing between
+    $R$ and its complement, so the number of boundary edges is even. Each
+    boundary edge separates two adjacent plaquettes (a tail plaquette and a
+    head plaquette) after reversing its two-qubit pair when the edge crosses
+    outward to the bottom or left. A \emph{simple dual-boundary region} of
+    perimeter $P>0$ is a region equipped with a cyclic bijection from
+    $\mathbb Z/P\mathbb Z$ onto its boundary edges such that the head
+    plaquette of edge $i$ is the tail plaquette of edge $i+1$ and the $P$ tail
+    plaquettes are pairwise distinct. In particular, $P$ is even and no
+    boundary plaquette exhibits an alternating checkerboard membership pattern.
+\end{definition}
+
+\begin{lemma}[Boundary support, reduced density, and anomaly for simple dual-boundary regions]%
+    \label{thm:czx_simple_region_boundary}
+    \lean{TNLean.PEPS.czx_plaquette_qubit_eq_of_not_checkerboard,
+        TNLean.PEPS.SimpleDualBoundary.boundaryLabels,
+        TNLean.PEPS.SimpleDualBoundary.coordinatesEquiv,
+        TNLean.PEPS.SimpleDualBoundary.effectiveBoundaryConfig,
+        TNLean.PEPS.SimpleDualBoundary.boundaryMatrix,
+        TNLean.PEPS.SimpleDualBoundary.effectiveBoundaryConfig_injective,
+        TNLean.PEPS.SimpleDualBoundary.boundaryLabels_mem_range_of_openRegionWeight_ne_zero,
+        TNLean.PEPS.SimpleDualBoundary.exists_plaquetteBoundary,
+        TNLean.PEPS.SimpleDualBoundary.exists_boundaryMatrix_selector,
+        TNLean.PEPS.SimpleDualBoundary.boundaryMatrix_mulVec_injective,
+        TNLean.PEPS.SimpleDualBoundary.range_openRegionMap,
+        TNLean.PEPS.SimpleDualBoundary.finrank_range_openRegionMap,
+        TNLean.PEPS.SimpleDualBoundary.regionPhysicalMap_boundaryMatrix_column,
+        TNLean.PEPS.SimpleDualBoundary.regionPhysicalProductMatrix_boundaryMatrix_monomial,
+        TNLean.PEPS.SimpleDualBoundary.range_regionReducedDensity,
+        TNLean.PEPS.SimpleDualBoundary.rank_regionReducedDensity,
+        TNLean.PEPS.SimpleDualBoundary.trace_regionReducedDensity_ne_zero,
+        TNLean.PEPS.SimpleDualBoundary.range_normalizedRegionReducedDensity,
+        TNLean.PEPS.SimpleDualBoundary.rank_normalizedRegionReducedDensity,
+        TNLean.PEPS.SimpleDualBoundary.regionPhysicalProductMatrix_boundaryMatrix_review,
+        TNLean.PEPS.SimpleDualBoundary.regionPhysicalProductMatrix_boundaryMatrix_czxBoundaryFamily}
+    \leanok
+    \uses{def:czx_simple_dual_boundary,thm:czx_region_physical_pullthrough,thm:czx_boundary_anomaly,def:czx_plaquette_witness}
+    Let $R$ be a simple dual-boundary region of even perimeter $P=2m>0$ on a
+    torus of width and height at least three, with faithful boundary map $F_R$
+    indexed by effective boundary spins $c\in\{0,1\}^P$. Then:
+    \begin{enumerate}
+        \item Every boundary configuration with nonzero open-region weight
+              lies in the image of the effective boundary map, and plaquette
+              selector witnesses prove that $F_R$ is injective and spans the
+              open-region image of dimension $2^P$.
+        \item The unnormalized and trace-normalized regional reduced density
+              operators have nonzero trace, range equal to the image of $F_R$,
+              and rank $2^P$.
+        \item The regional physical symmetry $U_R=\bigotimes_{v\in R}U_{CZX}$
+              satisfies $U_RF_R=F_RO_P(A)$ for the review's printed CZX
+              operator $O_P(A)$, and under two-site boundary blocking
+              $U_RF_R=F_RO_m(B)$ for the anomalous $\mathbb Z_2$ boundary
+              family of Lemma~\ref{thm:czx_boundary_anomaly}.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:czx_simple_dual_boundary,thm:czx_region_physical_pullthrough,thm:czx_boundary_anomaly}
+    Because no boundary plaquette is checkerboard, the four sites of each
+    boundary plaquette within $R$ are connected through interior edges of that
+    plaquette, forcing all of its qubits inside $R$ (and therefore the two
+    incident boundary legs) to carry the same bit. Distinctness of the $P$
+    boundary plaquettes allows arbitrary effective boundary bits $c$ to be
+    extended to a global torus plaquette assignment, whose copied physical
+    configurations on $R$ and on $R^c$ yield selector witnesses establishing
+    injectivity of $F_R$, the open-region range identity, and the reduced
+    density range and rank $2^P$. Regional pull-through cancels every internal
+    controlled phase twice and leaves the monomial operator on the $P$
+    oriented crossing bonds; since $P$ is even, this agrees with $O_P(A)$ and
+    with the two-site-blocked operator $O_{P/2}(B)$.
+\end{proof}
+
+\begin{lemma}[Nonrectangular L-shape witness]%
+    \label{lem:czx_l_shape_witness}
+    \lean{TNLean.PEPS.czxLShape,
+        TNLean.PEPS.czxLShape_ne_torusArcRectangle,
+        TNLean.PEPS.czxLShapeSimpleDualBoundary,
+        TNLean.PEPS.regionPhysicalProductMatrix_czxLShape_czxBoundaryFamily}
+    \leanok
+    \uses{thm:czx_simple_region_boundary,def:czx_wrapping_boundary}
+    On any torus of width and height at least four, the three-site L-shaped
+    region $L=\{(0,0),(1,0),(0,1)\}$ is not equal to any cyclic coordinate
+    rectangle, admits a simple dual boundary of perimeter $P=8$, and therefore
+    realizes the anomalous two-site-blocked boundary symmetry $O_4(B)$ through
+    its faithful boundary map $F_L$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:czx_simple_region_boundary}
+    Any cyclic coordinate rectangle containing $(0,0)$, $(1,0)$, and $(0,1)$
+    must also contain $(1,1)$, which lies outside $L$ when the torus has width
+    and height at least four. Enumerating the eight crossing bonds around $L$
+    exhibits eight distinct boundary plaquettes meeting head-to-tail, giving a
+    simple dual boundary of perimeter $8$, and
+    Lemma~\ref{thm:czx_simple_region_boundary} applies directly.
+\end{proof}

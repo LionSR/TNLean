@@ -263,8 +263,47 @@ periodic adjoint gauge existence; only the action-map slice-adjoint identities
     and
     \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_periodicAdjoint_gauge},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointGaugeAdjoint}.}
-Deriving the action-map slice-adjoint identities from raw endpoint fusion and
-star data without supplying them explicitly remains open.
+
+\paragraph{Constructive derivation from scalar physical Gram and fusion data.}
+When the endpoint tensors $A_0,A_1$ have scalar physical Gram matrices
+$M_{A_p}^\dagger M_{A_p}=\lambda_p\mathbb 1$ with $\lambda_p\neq 0$ (which
+holds automatically with $\lambda_p=1$ for every polar isometric tensor of a
+one-site injective tensor), the action-map slice-adjoint identities
+(\ref{eq:mea_gauge_slices}) need not be supplied: they are derived directly
+from the endpoint bond similarities $T_p^\dagger=G_p T'_p H_p$ and exact
+action decompositions, with explicit coupling matrices
+$M_p,N_p$ satisfying $N_p^{\mathsf T}M_p=\mathbb 1_m$ and
+$M_p^{\mathsf T}N_p=\mathbb 1_{m'}$. For multiplicity $m=1$ this gives
+$M_0=c M_1$ automatically, yielding periodic parent commutation on $[0,1]$ for
+all $N\ge 2$ and arbitrary bond dimensions (including group families with
+$\bar g=g^{-1}$) without any slice-adjoint hypothesis. For arbitrary action
+multiplicities, when the fusion synthesis tensor into the unit channel $e$
+realizes $H_p$ up to a nonzero scalar and the unit-channel action is scalar,
+each coupling matrix $M_p$ is proportional to the corresponding action
+$L$-matrix block; matching endpoint action $L$-matrices therefore enforce
+$M_0=c M_1$ automatically and discharge the entire dual-endpoint gauge data
+directly from fusion data.\footnote{%
+    \leanid{MPSTensor.MPOSymmetry.physicalMatrix_conjTranspose_mul_self_polarIsometricTensor},
+    \leanid{MPSTensor.MPOSymmetry.sliceAdjointM},
+    \leanid{MPSTensor.MPOSymmetry.sliceAdjointN},
+    \leanid{MPSTensor.MPOSymmetry.star_actionSynthesis_eq_sliceAdjointM},
+    \leanid{MPSTensor.MPOSymmetry.star_actionAnalysis_eq_sliceAdjointN},
+    \leanid{MPSTensor.MPOSymmetry.sliceAdjointN_mul_sliceAdjointM_transpose},
+    and
+    \leanid{MPSTensor.MPOSymmetry.sliceAdjointM_transpose_mul_sliceAdjointN},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointSliceAdjointDerivation};
+    \leanid{MPSTensor.MPOSymmetry.dualEndpointGaugeData_of_scalarGram_multOne},
+    \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_scalarGram},
+    \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_group_scalarGram},
+    \leanid{MPSTensor.MPOSymmetry.actionLMatrix_eq_smul_sliceAdjointM},
+    \leanid{MPSTensor.MPOSymmetry.dualEndpointGaugeData_of_actionLMatrix},
+    and
+    \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_fusion_lMatrix},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointFusionAdjoint}.}
+Notice that the obstruction of Sections~2--4 fails precisely because its
+non-canonical physical Gram matrix (\ref{eq:mea_polar}) is not scalar, showing
+that the scalar physical Gram hypothesis is sharp for arbitrary-bond mixed
+endpoint families.
 
 \bibliographystyle{alpha}
 \bibliography{references}

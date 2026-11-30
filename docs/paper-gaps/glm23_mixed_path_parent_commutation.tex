@@ -521,9 +521,25 @@ symmetric canonical path remains unformalized.
           gauge-covariant slice-adjoint criterion (closed under invertible MPO
           virtual similarities, compatible multiplicity changes, and
           unitary-up-to-scalar MPS virtual gauges) documented in
-          \texttt{glm23\_mixed\_endpoint\_adjoint.tex}. Deriving those
-          slice-adjoint identities automatically for non-on-site operators
-          remains unformalized.
+          \texttt{glm23\_mixed\_endpoint\_adjoint.tex}. Moreover, whenever the
+          endpoint tensors satisfy the scalar physical Gram identity
+          $M_{A_p}^\dagger M_{A_p}=\lambda_p\mathbb 1$ ($\lambda_p\ne 0$,
+          automatic with $\lambda_p=1$ for polar isometric tensors), the
+          slice-adjoint identities are derived constructively from the
+          endpoint bond similarities and exact action decompositions, yielding
+          periodic parent commutation automatically for multiplicity-one
+          families (including arbitrary groups with $\bar g=g^{-1}$) and, for
+          arbitrary multiplicities, directly from matching endpoint action
+          $L$-matrices when fusion synthesis into the unit channel represents
+          the bond similarity $H_{p,a}$ up to a nonzero scalar.\footnote{%
+              \leanid{MPSTensor.MPOSymmetry.star_actionSynthesis_eq_sliceAdjointM},
+              \leanid{MPSTensor.MPOSymmetry.star_actionAnalysis_eq_sliceAdjointN},
+              \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_scalarGram},
+              \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_group_scalarGram},
+              and
+              \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_fusion_lMatrix},
+              in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointSliceAdjointDerivation}
+              and \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointFusionAdjoint}.}
 \end{enumerate}
 
 \bibliographystyle{alpha}
