@@ -213,8 +213,8 @@ noncomputable def blockedReferenceInclusion
     {g d : ℕ} (dim mult : Fin g → ℕ) (hMult : ∀ γ, 0 < mult γ)
     (U : Matrix
       (Fin (∑ q : Fin (∑ γ : Fin g, mult γ), verticalCopyDim dim mult q))
-      (Fin (d * d)) ℂ)
-    (γ : Fin g) : Matrix (Fin (d * d)) (Fin (dim γ)) ℂ :=
+      (Fin 2 → Fin d) ℂ)
+    (γ : Fin g) : Matrix (Fin 2 → Fin d) (Fin (dim γ)) ℂ :=
   Uᴴ * verticalCopyBlockInclusion dim mult ⟨γ, ⟨0, hMult γ⟩⟩
 
 /-- The distinguished blocked reference inclusion is an isometry.
@@ -224,7 +224,7 @@ theorem blockedReferenceInclusion_isometry
     {g d : ℕ} (dim mult : Fin g → ℕ) (hMult : ∀ γ, 0 < mult γ)
     (U : Matrix
       (Fin (∑ q : Fin (∑ γ : Fin g, mult γ), verticalCopyDim dim mult q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU : U * Uᴴ = 1) (γ : Fin g) :
     (blockedReferenceInclusion dim mult hMult U γ)ᴴ *
         blockedReferenceInclusion dim mult hMult U γ = 1 := by
@@ -251,18 +251,18 @@ theorem blockedReference_intertwine
     (A : (γ : Fin g) → MPOTensor D (dim γ))
     (U : Matrix
       (Fin (∑ q : Fin (∑ γ : Fin g, mult γ), verticalCopyDim dim mult q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU : U * Uᴴ = 1)
-    (hReconstruct : ∀ ab, verticalTensor (blockTwo M) ab =
+    (hReconstruct : ∀ ab, verticalTensor (M.blockOp 2) ab =
       Uᴴ * verticalAssembledTensor dim mult weight A ab * U)
     (γ : Fin g) (ab : Fin D × Fin D) :
-    verticalTensor (blockTwo M) ab *
+    verticalTensor (M.blockOp 2) ab *
         blockedReferenceInclusion dim mult hMult U γ =
       blockedReferenceInclusion dim mult hMult U γ *
         (weight γ ⟨0, hMult γ⟩ • A γ ab) := by
   let E := verticalCopyBlockInclusion dim mult ⟨γ, ⟨0, hMult γ⟩⟩
   calc
-    verticalTensor (blockTwo M) ab *
+    verticalTensor (M.blockOp 2) ab *
         blockedReferenceInclusion dim mult hMult U γ =
       (Uᴴ * verticalAssembledTensor dim mult weight A ab * U) *
         (Uᴴ * E) := by rw [hReconstruct ab]; rfl
@@ -288,19 +288,19 @@ theorem blockedReference_intertwine_adjoint
     (A : (γ : Fin g) → MPOTensor D (dim γ))
     (U : Matrix
       (Fin (∑ q : Fin (∑ γ : Fin g, mult γ), verticalCopyDim dim mult q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU : U * Uᴴ = 1)
-    (hReconstruct : ∀ ab, verticalTensor (blockTwo M) ab =
+    (hReconstruct : ∀ ab, verticalTensor (M.blockOp 2) ab =
       Uᴴ * verticalAssembledTensor dim mult weight A ab * U)
     (γ : Fin g) (ab : Fin D × Fin D) :
     (blockedReferenceInclusion dim mult hMult U γ)ᴴ *
-        verticalTensor (blockTwo M) ab =
+        verticalTensor (M.blockOp 2) ab =
       (weight γ ⟨0, hMult γ⟩ • A γ ab) *
         (blockedReferenceInclusion dim mult hMult U γ)ᴴ := by
   let E := verticalCopyBlockInclusion dim mult ⟨γ, ⟨0, hMult γ⟩⟩
   calc
     (blockedReferenceInclusion dim mult hMult U γ)ᴴ *
-        verticalTensor (blockTwo M) ab =
+        verticalTensor (M.blockOp 2) ab =
       (Eᴴ * U) *
         (Uᴴ * verticalAssembledTensor dim mult weight A ab * U) := by
       rw [hReconstruct ab]
@@ -329,14 +329,14 @@ theorem blockedReference_compression
     (A : (γ : Fin g) → MPOTensor D (dim γ))
     (U : Matrix
       (Fin (∑ q : Fin (∑ γ : Fin g, mult γ), verticalCopyDim dim mult q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU : U * Uᴴ = 1)
-    (hReconstruct : ∀ ab, verticalTensor (blockTwo M) ab =
+    (hReconstruct : ∀ ab, verticalTensor (M.blockOp 2) ab =
       Uᴴ * verticalAssembledTensor dim mult weight A ab * U)
     (γ : Fin g) (ab : Fin D × Fin D) :
     weight γ ⟨0, hMult γ⟩ • A γ ab =
       (blockedReferenceInclusion dim mult hMult U γ)ᴴ *
-        verticalTensor (blockTwo M) ab *
+        verticalTensor (M.blockOp 2) ab *
           blockedReferenceInclusion dim mult hMult U γ := by
   rw [blockedReference_intertwine_adjoint M dim mult hMult weight A U hU
       hReconstruct γ ab,

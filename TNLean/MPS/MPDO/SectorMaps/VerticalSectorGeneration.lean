@@ -77,7 +77,7 @@ structure VerticalSectorHypotheses {g₁ g₂ d D : ℕ} : Type
   /-- The two-site vertical tensors form a basis of normal tensors.
 
   Source: arXiv:1606.00608, Appendix C.4, lines 1980--1995. -/
-  hBNT₂ : MPSTensor.IsBasisOfNormalTensors (verticalTensor (blockTwo M))
+  hBNT₂ : MPSTensor.IsBasisOfNormalTensors (verticalTensor (M.blockOp 2))
     (fun β ↦ ⟨dim₂ β, A₂ β⟩)
   /-- The one-site retained coordinate map is a coisometry.
 
@@ -354,8 +354,8 @@ full direct product of its matrix algebras.
 Source: arXiv:1606.00608, BNT definition at lines 271--274 and Appendix C.4,
 lines 1980--1990. -/
 theorem exists_positive_weightedVerticalBondContractionProductSpanTop_of_bnt
-    {g D E : ℕ} {dim : Fin g → ℕ}
-    {A₀ : MPOTensor D E}
+    {g D : ℕ} {β : Type*} [Fintype β] [DecidableEq β] {dim : Fin g → ℕ}
+    {A₀ : MPTensor (Fin D × Fin D) β}
     {A : (α : Fin g) → MPOTensor D (dim α)}
     (hBNT : MPSTensor.IsBasisOfNormalTensors A₀
       (fun α => ⟨dim α, A α⟩))
@@ -377,8 +377,8 @@ general MPDO renormalization fixed-point theorem.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 1955--1971 and 1980--1990. -/
 theorem exists_positive_verticalMultiplicityTraceBondContractionProductSpanTop_of_bnt
-    {g D E : ℕ} {dim mult : Fin g → ℕ}
-    {A₀ : MPOTensor D E}
+    {g D : ℕ} {β : Type*} [Fintype β] [DecidableEq β] {dim mult : Fin g → ℕ}
+    {A₀ : MPTensor (Fin D × Fin D) β}
     {A : (α : Fin g) → MPOTensor D (dim α)}
     (hBNT : MPSTensor.IsBasisOfNormalTensors A₀
       (fun α => ⟨dim α, A α⟩))

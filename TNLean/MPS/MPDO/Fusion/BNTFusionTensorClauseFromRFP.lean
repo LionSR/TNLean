@@ -88,7 +88,7 @@ lines 1155--1163. -/
 theorem hasIdempotentCoefficientForm_of_blockedRepresentations
     {d D : ℕ} {M : MPOTensor d D}
     (D₁ : CPSVVerticalDecomposition M)
-    (D₂ : CPSVVerticalDecomposition (blockTwo M))
+    (D₂ : CPSVVerticalDecomposition (M.blockOp 2))
     (sigma : Fin D₁.labelCount ≃ Fin D₂.labelCount)
     (chi : DiagonalChiFamily (Fin D₁.labelCount))
     (U : ∀ α β : Fin D₁.labelCount,
@@ -112,13 +112,13 @@ theorem hasIdempotentCoefficientForm_of_blockedRepresentations
             chi.matrix α β γ ⊗ₖ (D₁.tensor γ) (i, j)) *
           U α β)
     (hRepresentations : ∀ (L : ℕ), 0 < L →
-      mpo (verticalTensor (blockTwo M)) L =
+      mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
           ∑ γ,
             (((verticalMultiplicityTrace D₁.weight γ /
                 verticalMultiplicityTrace D₂.weight (sigma γ)) ^ L) *
               (∑ r, D₂.weight (sigma γ) r ^ L)) •
               mpo (D₁.tensor γ) L ∧
-      mpo (verticalTensor (blockTwo M)) L =
+      mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
         ∑ α, ∑ β,
           ((∑ q, D₁.weight α q ^ L) * (∑ r, D₁.weight β r ^ L)) •
             (mpo (D₁.tensor α) L *
@@ -159,7 +159,7 @@ theorem hasIdempotentCoefficientForm_of_blockedRepresentations
             mpo (D₁.tensor γ) L := by
       simpa only [Fam] using Fam.mpo_mul_mpo_eq_sum L hLpos α β
     have hExpanded :
-        mpo (verticalTensor (blockTwo M)) L =
+        mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
           ∑ γ, (∑ α, ∑ β,
             ((∑ q, D₁.weight α q ^ L) *
               (∑ r, D₁.weight β r ^ L)) *
@@ -314,7 +314,7 @@ lines 2001--2046 of `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
 theorem of_verticalDecompositions_of_unitaryBlockEquiv
     {d D : ℕ} {M : MPOTensor d D}
     (D₁ : CPSVVerticalDecomposition M)
-    (D₂ : CPSVVerticalDecomposition (blockTwo M))
+    (D₂ : CPSVVerticalDecomposition (M.blockOp 2))
     (sigma : Fin D₁.labelCount ≃ Fin D₂.labelCount)
     (hDim : ∀ i, D₁.bondDim i = D₂.bondDim (sigma i))
     (V : ∀ i, Matrix.unitaryGroup (Fin (D₂.bondDim (sigma i))) ℂ)
@@ -350,13 +350,13 @@ theorem of_verticalDecompositions_of_unitaryBlockEquiv
           U α β) :
     HasBNTFusionTensorClause M := by
   have hRepresentations : ∀ (L : ℕ), 0 < L →
-      mpo (verticalTensor (blockTwo M)) L =
+      mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
           ∑ γ,
             (((verticalMultiplicityTrace D₁.weight γ /
                 verticalMultiplicityTrace D₂.weight (sigma γ)) ^ L) *
               (∑ r, D₂.weight (sigma γ) r ^ L)) •
               mpo (D₁.tensor γ) L ∧
-      mpo (verticalTensor (blockTwo M)) L =
+      mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
         ∑ α, ∑ β,
           ((∑ q, D₁.weight α q ^ L) * (∑ r, D₁.weight β r ^ L)) •
             (mpo (D₁.tensor α) L *

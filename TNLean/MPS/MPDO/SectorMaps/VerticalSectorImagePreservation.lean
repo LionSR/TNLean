@@ -46,13 +46,13 @@ lemma precompressionVerticalSectorT_image_preservation
       (Fin d) ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU₂ : U₂ * U₂ᴴ = 1)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     (hReconstruct₁ : ∀ ab, verticalTensor M ab =
       U₁ᴴ * verticalAssembledTensor dim₁ mult₁ weight₁ A₁ ab * U₁)
-    (hReconstruct₂ : ∀ ab, verticalTensor (blockTwo M) ab =
+    (hReconstruct₂ : ∀ ab, verticalTensor (M.blockOp 2) ab =
       U₂ᴴ * verticalAssembledTensor dim₂ mult₂ weight₂ A₂ ab * U₂)
     (X : Matrix (Fin D) (Fin D) ℂ)
     (hT : T (physClose1 M X) = physClose2 M X) :
@@ -70,8 +70,8 @@ lemma precompressionVerticalSectorT_image_preservation
   rw [← physClose1_eq_of_vertical_reconstruction M
     (verticalAssembledTensor dim₁ mult₁ weight₁ A₁) U₁ hReconstruct₁ X]
   rw [hT]
-  rw [physClose2_eq_physClose1_blockTwo_apply]
-  rw [physClose1_eq_of_vertical_reconstruction (blockTwo M)
+  rw [physClose2_eq_physClose1_blockOp_two_apply]
+  rw [physClose1_eq_of_vertical_reconstruction (M.blockOp 2)
     (verticalAssembledTensor dim₂ mult₂ weight₂ A₂) U₂ hReconstruct₂ X]
   simp only [Matrix.mul_assoc]
   rw [← Matrix.mul_assoc U₂ U₂ᴴ]
@@ -99,12 +99,12 @@ lemma precompressionVerticalSectorS_image_preservation
     (hU₁ : U₁ * U₁ᴴ = 1)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
     (hReconstruct₁ : ∀ ab, verticalTensor M ab =
       U₁ᴴ * verticalAssembledTensor dim₁ mult₁ weight₁ A₁ ab * U₁)
-    (hReconstruct₂ : ∀ ab, verticalTensor (blockTwo M) ab =
+    (hReconstruct₂ : ∀ ab, verticalTensor (M.blockOp 2) ab =
       U₂ᴴ * verticalAssembledTensor dim₂ mult₂ weight₂ A₂ ab * U₂)
     (X : Matrix (Fin D) (Fin D) ℂ)
     (hS : S (physClose2 M X) = physClose1 M X) :
@@ -119,9 +119,9 @@ lemma precompressionVerticalSectorS_image_preservation
     dim₂ mult₂ weight₂ hMult₂ hWeight₂]
   rw [← contractBondMatrix_verticalAssembledTensor_eq_sectorBlockDiagonal]
   rw [singleKrausMap_apply, Matrix.conjTranspose_conjTranspose]
-  rw [← physClose1_eq_of_vertical_reconstruction (blockTwo M)
+  rw [← physClose1_eq_of_vertical_reconstruction (M.blockOp 2)
     (verticalAssembledTensor dim₂ mult₂ weight₂ A₂) U₂ hReconstruct₂ X]
-  rw [physClose1_blockTwo_eq_physClose2_apply]
+  rw [physClose1_blockOp_two_eq_physClose2_apply]
   rw [hS]
   rw [physClose1_eq_of_vertical_reconstruction M
     (verticalAssembledTensor dim₁ mult₁ weight₁ A₁) U₁ hReconstruct₁ X]
@@ -151,14 +151,14 @@ lemma transportedVerticalSectorT_trace_of_source_generated
     (hU₁ : U₁ * U₁ᴴ = 1)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU₂ : U₂ * U₂ᴴ = 1)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     (hTTP : IsKrausCPTP T)
     (hReconstruct₁ : ∀ ab, verticalTensor M ab =
       U₁ᴴ * verticalAssembledTensor dim₁ mult₁ weight₁ A₁ ab * U₁)
-    (hReconstruct₂ : ∀ ab, verticalTensor (blockTwo M) ab =
+    (hReconstruct₂ : ∀ ab, verticalTensor (M.blockOp 2) ab =
       U₂ᴴ * verticalAssembledTensor dim₂ mult₂ weight₂ A₂ ab * U₂)
     (X : Matrix (Fin D) (Fin D) ℂ)
     (hT : T (physClose1 M X) = physClose2 M X) :
@@ -198,14 +198,14 @@ lemma transportedVerticalSectorS_trace_of_source_generated
     (hU₁ : U₁ * U₁ᴴ = 1)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU₂ : U₂ * U₂ᴴ = 1)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
     (hSTP : IsKrausCPTP S)
     (hReconstruct₁ : ∀ ab, verticalTensor M ab =
       U₁ᴴ * verticalAssembledTensor dim₁ mult₁ weight₁ A₁ ab * U₁)
-    (hReconstruct₂ : ∀ ab, verticalTensor (blockTwo M) ab =
+    (hReconstruct₂ : ∀ ab, verticalTensor (M.blockOp 2) ab =
       U₂ᴴ * verticalAssembledTensor dim₂ mult₂ weight₂ A₂ ab * U₂)
     (X : Matrix (Fin D) (Fin D) ℂ)
     (hS : S (physClose2 M X) = physClose1 M X) :

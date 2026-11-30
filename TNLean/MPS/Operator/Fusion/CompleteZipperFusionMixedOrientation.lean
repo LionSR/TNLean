@@ -57,10 +57,11 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor.CompleteZipperFusionFamily
 
-universe u
+universe u v
 
-variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-  (Fus : CompleteZipperFusionFamily Λ p)
+variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
+  {α : Type v} [Fintype α] [DecidableEq α]
+  (Fus : CompleteZipperFusionFamily Λ α)
 
 /-- The first lifted forward comparison followed by its inverse is the
 identity on the left-inner fourfold multiplicity space. This is the inverse
@@ -103,10 +104,11 @@ open Matrix
 
 namespace MPOTensor.CompleteZipperFusionFamily
 
-universe u
+universe u v
 
-variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-  (Fus : CompleteZipperFusionFamily Λ p)
+variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
+  {α : Type v} [Fintype α] [DecidableEq α]
+  (Fus : CompleteZipperFusionFamily Λ α)
 
 /-- The indexed mixed pentagon for the actual complete-zipper comparisons.
 

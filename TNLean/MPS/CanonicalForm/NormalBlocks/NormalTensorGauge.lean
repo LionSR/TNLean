@@ -317,8 +317,8 @@ members of a basis of normal tensors.
 This is condition (ii) in the characterization of arXiv:1606.00608,
 Proposition 2.7 (`prop:char-BNT`, lines 278--280 and 1137--1142). -/
 theorem IsBasisOfNormalTensors.blocks_not_gaugePhaseEquiv
-    {α : Type*} [Fintype α] {g : ℕ} {dim : Fin g → ℕ}
-    {A : MPTensor α (Fin D)} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
+    {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β] {g : ℕ} {dim : Fin g → ℕ}
+    {A : MPTensor α β} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
     (hBNT : IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩)) :
     BlocksNotGaugePhaseEquiv B := by
   intro j k hjk hdim hGPE

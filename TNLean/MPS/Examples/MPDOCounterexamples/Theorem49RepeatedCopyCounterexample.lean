@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import QICLean.Algebra.Hermitian.MatrixScalarIdentity
 import TNLean.MPS.MPDO.PhysicalSector.BondOnePhysicalSectorFactorization
 import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 import TNLean.MPS.CanonicalForm.SimpleMPO.StackedLayers
 
@@ -292,12 +292,9 @@ theorem trace_repeatedCopyTensor_pow (N : ℕ) :
 /-- The physical-trace transfer after two-site blocking is the square of the
 sole local matrix. -/
 theorem physTraceTransfer_blockTwo_repeatedCopyTensor :
-    physTraceTransfer (blockTwo repeatedCopyTensor) =
+    physTraceTransfer (repeatedCopyTensor.blockOp 2) =
       (repeatedCopyTensor (0, 0)) ^ 2 := by
-  rw [physTraceTransfer, Fin.sum_univ_one, blockTwo_apply]
-  change repeatedCopyTensor (0, 0) * repeatedCopyTensor (0, 0) =
-    (repeatedCopyTensor (0, 0)) ^ 2
-  rw [pow_two]
+  rw [physTraceTransfer_blockOp, physTraceTransfer, Fin.sum_univ_one]
 
 /-- The two-site-blocked repeated-copy tensor cannot satisfy the tp-CP-map
 renormalization-fixed-point equations of Definition 4.1.
@@ -308,10 +305,10 @@ this example that would identify the traces $1+2^{-4}$ and $1+2^{-2}$.
 Source: arXiv:1606.00608, Definition 4.1, lines 638--660, and the claimed
 conclusion (v) of Theorem 4.9 at lines 890--892. -/
 theorem blockTwo_repeatedCopyTensor_not_isRFPViaTS :
-    ¬ IsRFPViaTS (blockTwo repeatedCopyTensor) := by
+    ¬ IsRFPViaTS (repeatedCopyTensor.blockOp 2) := by
   intro hRFP
   have hsq := physTraceTransfer_sq_of_isRFPViaTS
-    (blockTwo repeatedCopyTensor) hRFP
+    (repeatedCopyTensor.blockOp 2) hRFP
   rw [physTraceTransfer_blockTwo_repeatedCopyTensor] at hsq
   have hpowers : (repeatedCopyTensor (0, 0)) ^ 4 =
       (repeatedCopyTensor (0, 0)) ^ 2 := by
@@ -358,14 +355,14 @@ theorem printed_theorem49_iv_to_v_is_false :
           ((fun _ : Fin 1 ↦ scalarBNT) x) = 0) ∧
       Nonempty (PhysicalSectorFactorization.NeighboringTraceFactorization
         scalarFactorization) ∧
-      IsMPDO (blockTwo repeatedCopyTensor) ∧
-      ¬ IsRFPViaTS (blockTwo repeatedCopyTensor) := by
+      IsMPDO (repeatedCopyTensor.blockOp 2) ∧
+      ¬ IsRFPViaTS (repeatedCopyTensor.blockOp 2) := by
   exact ⟨rfl, rfl, repeatedCopyTensor_eq_toTensor,
     repeatedCopyDecomposition_isLeftCanonicalBNTPresentation, repeatedCopyTensor_isMPDO,
     scalarBNT_physTraceTransfer_not_nilpotent, scalarBNT_wordTupleSpanTop,
     scalarBNT_isMPDO, scalarBNT_layer_orthogonal,
     ⟨scalarNeighboringTraceFactorization⟩,
-    repeatedCopyTensor_isMPDO.blockTwo,
+    repeatedCopyTensor_isMPDO.blockOp 2 (by omega),
     blockTwo_repeatedCopyTensor_not_isRFPViaTS⟩
 
 end MPOTensor.CaseIIAbsorptionCounterexample

@@ -85,7 +85,7 @@ one physical alphabet.
 \begin{lemma}[Relabelling the simultaneous inverse]
     \leanok
     \label{thm:glm_triangular_boundary_inverse_relabel}
-    \lean{MPOTensor.exists_blockTensor_leftInverse_of_labelEquiv}
+    \lean{MPOTensor.exists_blockOp_leftInverse_of_labelEquiv}
     \uses{def:mpo_tensor,def:gauge_phase_equiv,def:injective,def:normal}
     Let $T_c$ be a finite family of algebraically normal operator tensors
     with positive dimensions $\Delta_c$. Suppose no two different labels
@@ -114,7 +114,7 @@ one physical alphabet.
 \begin{lemma}[The triangular family's simultaneous inverse]
     \leanok
     \label{thm:glm_triangular_boundary_inverse}
-    \lean{MPOTensor.exists_triangular_blockTensor_leftInverse}
+    \lean{MPOTensor.exists_triangular_blockOp_leftInverse}
     \uses{def:glm_triangular_boundary_family,def:injective,def:gauge_phase_equiv}
     Suppose every $O_a$ on its doubled physical alphabet and every $A_x$
     is injective, with $\chi_a,D_x>0$. Exclude scalar-gauge duplicates

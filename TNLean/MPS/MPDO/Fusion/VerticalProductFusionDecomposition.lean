@@ -328,19 +328,19 @@ theorem HasVerticalBNTProductInputs.exists_positiveFusionDecomposition_of_unitar
     (M : MPOTensor d D)
     (A₁ : (α : Fin g₁) → MPOTensor D (dim₁ α))
     (A₂ : (β : Fin g₂) → MPOTensor D (dim₂ β))
-    (hBNT₂ : MPSTensor.IsBasisOfNormalTensors (verticalTensor (blockTwo M))
+    (hBNT₂ : MPSTensor.IsBasisOfNormalTensors (verticalTensor (M.blockOp 2))
       (fun β ↦ ⟨dim₂ β, A₂ β⟩))
     (U₁ : Matrix
       (Fin (∑ q : Fin (∑ α : Fin g₁, mult₁ α), verticalCopyDim dim₁ mult₁ q))
       (Fin d) ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU₁ : U₁ * U₁ᴴ = 1)
     (hU₂ : U₂ * U₂ᴴ = 1)
     (hReconstruct₁ : ∀ ab, verticalTensor M ab =
       U₁ᴴ * verticalAssembledTensor dim₁ mult₁ weight₁ A₁ ab * U₁)
-    (hReconstruct₂ : ∀ ab, verticalTensor (blockTwo M) ab =
+    (hReconstruct₂ : ∀ ab, verticalTensor (M.blockOp 2) ab =
       U₂ᴴ * verticalAssembledTensor dim₂ mult₂ weight₂ A₂ ab * U₂)
     (sigma : Fin g₁ ≃ Fin g₂)
     (hDim : ∀ i, dim₁ i = dim₂ (sigma i))

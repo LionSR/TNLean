@@ -280,7 +280,7 @@ private lemma reducedBlockState_apply_of_trace_one {d D : ℕ}
   simp_rw [heval]
   rw [← Matrix.trace_sum]
   congr 1
-  rw [← Finset.mul_sum, M.sum_evalWord_diag_eq_physTraceTransfer_pow]
+  rw [← Finset.mul_sum, sum_evalWord_diag_eq_physTraceTransfer_pow M]
 
 private lemma reducedBlockState_pred_eq_diagonal
     {N m : ℕ} (hN : 2 ≤ N) (hm : m = N - 1) (hle : m ≤ N) :

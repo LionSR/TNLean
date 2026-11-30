@@ -155,8 +155,9 @@ $P_{\alpha,k}$ selects a nonzero normal sector of the vertical direct sum.
 The present lemma isolates the algebraic nonvanishing implication from the
 exact gauge-corner identity. -/
 theorem exists_rangeProjection_corner_ne_zero
-    {n : ℕ} (M : MPOTensor d D) (A : MPOTensor D n)
-    (hA : A.IsNormalTensor) (V : Matrix (Fin d) (Fin n) ℂ)
+    {α : Type*} [Fintype α] {n : ℕ}
+    (M : MPTensor (α × α) (Fin D)) (A : MPOTensor D n)
+    (hA : A.IsNormalTensor) (V : Matrix α (Fin n) ℂ)
     (hV : Vᴴ * V = 1) (X : GL (Fin n) ℂ) (ω : ℂ) (hω : ω ≠ 0)
     (hcorner : ∀ v,
       ω • ((X : Matrix (Fin n) (Fin n) ℂ) * A v *
@@ -181,7 +182,7 @@ theorem exists_rangeProjection_corner_ne_zero
   intro hzero
   apply hsmall
   have hcancel := congrArg
-    (fun Z : Matrix (Fin d) (Fin d) ℂ => Vᴴ * Z * V) hzero
+    (fun Z : Matrix α α ℂ => Vᴴ * Z * V) hzero
   rw [show Vᴴ * ((V * Vᴴ) * verticalTensor M v * (V * Vᴴ)) * V =
       Vᴴ * verticalTensor M v * V by
     simp only [← Matrix.mul_assoc, hV, Matrix.one_mul]

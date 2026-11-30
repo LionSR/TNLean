@@ -107,20 +107,20 @@ private noncomputable def originalCornerInclusion
   unitaryTransportMap (hDim γ) Wsigma (V γ)
 
 private theorem castBondColumns_isometry
-    {r m n : ℕ} (V : Matrix (Fin r) (Fin m) ℂ)
+    {ι : Type*} [Fintype ι] {m n : ℕ} (V : Matrix ι (Fin m) ℂ)
     (hV : Vᴴ * V = 1) (h : m = n) :
-    let V' := cast (congrArg (fun k ↦ Matrix (Fin r) (Fin k) ℂ) h) V
+    let V' := cast (congrArg (fun k ↦ Matrix ι (Fin k) ℂ) h) V
     V'ᴴ * V' = 1 := by
   cases h
   simpa using hV
 
 private theorem castBondColumns_compression
-    {κ : Type*} {r m n : ℕ} (T : MPTensor κ (Fin r)) (A : MPTensor κ (Fin m))
-    (V : Matrix (Fin r) (Fin m) ℂ) (c : ℂ)
+    {κ ι : Type*} [Fintype ι] {m n : ℕ} (T : MPTensor κ ι) (A : MPTensor κ (Fin m))
+    (V : Matrix ι (Fin m) ℂ) (c : ℂ)
     (hcorner : ∀ v, c • A v = Vᴴ * T v * V) (h : m = n)
     (v : κ) :
     let A' := cast (congrArg (fun k ↦ MPTensor κ (Fin k)) h) A
-    let V' := cast (congrArg (fun k ↦ Matrix (Fin r) (Fin k) ℂ) h) V
+    let V' := cast (congrArg (fun k ↦ Matrix ι (Fin k) ℂ) h) V
     c • A' v = V'ᴴ * T v * V' := by
   cases h
   simpa using hcorner v
@@ -640,10 +640,10 @@ noncomputable def FlatBlockedBNTComparison.referenceInclusion
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ γ : Fin g₂, mult₂ γ),
         verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (j : Fin (Fintype.card S.ActiveLabel)) :
-    Matrix (Fin (d * d)) (Fin (S.flatDim j)) ℂ :=
-  cast (congrArg (fun n ↦ Matrix (Fin (d * d)) (Fin n) ℂ) (C.dim_eq j))
+    Matrix (Fin 2 → Fin d) (Fin (S.flatDim j)) ℂ :=
+  cast (congrArg (fun n ↦ Matrix (Fin 2 → Fin d) (Fin n) ℂ) (C.dim_eq j))
     (blockedReferenceInclusion dim₂ mult₂ hMult₂ U₂ (C.label j))
 
 /-- Every transported distinguished reference inclusion is an isometry.
@@ -658,7 +658,7 @@ theorem FlatBlockedBNTComparison.referenceInclusion_isometry
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ γ : Fin g₂, mult₂ γ),
         verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU₂ : U₂ * U₂ᴴ = 1)
     (j : Fin (Fintype.card S.ActiveLabel)) :
     (C.referenceInclusion mult₂ hMult₂ U₂ j)ᴴ *
@@ -683,19 +683,19 @@ theorem FlatBlockedBNTComparison.reference_compression
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ γ : Fin g₂, mult₂ γ),
         verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU₂ : U₂ * U₂ᴴ = 1)
-    (hReconstruct₂ : ∀ ab, verticalTensor (blockTwo M) ab =
+    (hReconstruct₂ : ∀ ab, verticalTensor (M.blockOp 2) ab =
       U₂ᴴ * verticalAssembledTensor dim₂ mult₂ weight₂ A₂ ab * U₂)
     (j : Fin (Fintype.card S.ActiveLabel)) (ab : Fin D × Fin D) :
     weight₂ (C.label j) ⟨0, hMult₂ (C.label j)⟩ •
         (cast (congrArg (MPOTensor D) (C.dim_eq j))
           (A₂ (C.label j))) ab =
       (C.referenceInclusion mult₂ hMult₂ U₂ j)ᴴ *
-        verticalTensor (blockTwo M) ab *
+        verticalTensor (M.blockOp 2) ab *
           C.referenceInclusion mult₂ hMult₂ U₂ j := by
   exact castBondColumns_compression
-    (verticalTensor (blockTwo M)) (A₂ (C.label j))
+    (verticalTensor (M.blockOp 2)) (A₂ (C.label j))
     (blockedReferenceInclusion dim₂ mult₂ hMult₂ U₂ (C.label j))
     (weight₂ (C.label j) ⟨0, hMult₂ (C.label j)⟩)
     (blockedReference_compression M dim₂ mult₂ hMult₂ weight₂ A₂ U₂ hU₂
@@ -719,7 +719,7 @@ theorem exists_flatBlockedBNTComparison
     (A₂ : (γ : Fin g₂) → MPOTensor D (dim₂ γ))
     [∀ γ, NeZero (dim₂ γ)]
     (hBNT₂ : MPSTensor.IsBasisOfNormalTensors
-      (verticalTensor (blockTwo M)) (fun γ ↦ ⟨dim₂ γ, A₂ γ⟩)) :
+      (verticalTensor (M.blockOp 2)) (fun γ ↦ ⟨dim₂ γ, A₂ γ⟩)) :
     Nonempty (FlatBlockedBNTComparison S dim₂ A₂) := by
   classical
   have hExists := exists_blockedBNT_gaugePhase_of_flatBlock
@@ -770,16 +770,16 @@ theorem ambient_intertwine {d : ℕ}
     (hReconstruct : ∀ ab, verticalTensor M ab =
       Uᴴ * verticalAssembledTensor dim mult weight B ab * U)
     (x : S.ActiveLabel) (ab : Fin D × Fin D) :
-    verticalTensor (blockTwo M) ab * S.ambientInclusion U x =
+    verticalTensor (M.blockOp 2) ab * S.ambientInclusion U x =
       S.ambientInclusion U x *
         (S.coefficient x.1 x.2 • S.block x.1 x.2 ab) := by
-  have hsquare := verticalTensor_blockTwo_squared_coisometry_reconstruction
+  have hsquare := verticalTensor_blockOp_two_squared_coisometry_reconstruction
     M (verticalAssembledTensor dim mult weight B) U hU hReconstruct
   let W := verticalCoisometrySquare U
   let R := S.retainedInclusion x
   let C := retainedVerticalProductTensor dim mult weight B
   calc
-    verticalTensor (blockTwo M) ab * S.ambientInclusion U x =
+    verticalTensor (M.blockOp 2) ab * S.ambientInclusion U x =
         (Wᴴ * C ab * W) * (Wᴴ * R) := by
       rw [hsquare.2 ab]
       rfl
@@ -808,16 +808,16 @@ theorem ambient_intertwine_adjoint {d : ℕ}
     (hReconstruct : ∀ ab, verticalTensor M ab =
       Uᴴ * verticalAssembledTensor dim mult weight B ab * U)
     (x : S.ActiveLabel) (ab : Fin D × Fin D) :
-    (S.ambientInclusion U x)ᴴ * verticalTensor (blockTwo M) ab =
+    (S.ambientInclusion U x)ᴴ * verticalTensor (M.blockOp 2) ab =
       (S.coefficient x.1 x.2 • S.block x.1 x.2 ab) *
         (S.ambientInclusion U x)ᴴ := by
-  have hsquare := verticalTensor_blockTwo_squared_coisometry_reconstruction
+  have hsquare := verticalTensor_blockOp_two_squared_coisometry_reconstruction
     M (verticalAssembledTensor dim mult weight B) U hU hReconstruct
   let W := verticalCoisometrySquare U
   let R := S.retainedInclusion x
   let C := retainedVerticalProductTensor dim mult weight B
   calc
-    (S.ambientInclusion U x)ᴴ * verticalTensor (blockTwo M) ab =
+    (S.ambientInclusion U x)ᴴ * verticalTensor (M.blockOp 2) ab =
         (Rᴴ * W) * (Wᴴ * C ab * W) := by
       rw [hsquare.2 ab]
       simp only [ambientInclusion, Matrix.conjTranspose_mul,
@@ -850,7 +850,7 @@ theorem ambient_compression {d : ℕ}
       Uᴴ * verticalAssembledTensor dim mult weight B ab * U)
     (x : S.ActiveLabel) (ab : Fin D × Fin D) :
     S.coefficient x.1 x.2 • S.block x.1 x.2 ab =
-      (S.ambientInclusion U x)ᴴ * verticalTensor (blockTwo M) ab *
+      (S.ambientInclusion U x)ᴴ * verticalTensor (M.blockOp 2) ab *
         S.ambientInclusion U x := by
   rw [S.ambient_intertwine_adjoint M U hU hReconstruct x ab,
     Matrix.mul_assoc, S.ambientInclusion_isometry U hU x,

@@ -41,7 +41,7 @@ noncomputable section
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- The concrete operator family \(O_L(M_\alpha)\) of a chosen vertical BNT
 family.
@@ -86,7 +86,7 @@ identities.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 943--951 and
 lines 1863--1921. -/
-structure CPSVVerticalDecomposition (M : MPOTensor d D) where
+structure CPSVVerticalDecomposition (M : MPTensor (α × α) (Fin D)) where
   /-- Number of BNT labels in the chosen vertical decomposition. -/
   labelCount : ℕ
   /-- Bond dimension of each vertical BNT tensor. -/
@@ -94,28 +94,28 @@ structure CPSVVerticalDecomposition (M : MPOTensor d D) where
   /-- Dimension of the positive diagonal matrix \(\mu_\alpha\). -/
   multiplicity : Fin labelCount → ℕ
   /-- Positive diagonal entries of \(\mu_\alpha\). -/
-  weight : (α : Fin labelCount) → Fin (multiplicity α) → ℂ
+  weight : (k : Fin labelCount) → Fin (multiplicity k) → ℂ
   /-- The chosen vertical basis of normal tensors \(M_\alpha\). -/
-  tensor : (α : Fin labelCount) → MPOTensor D (bondDim α)
+  tensor : (k : Fin labelCount) → MPOTensor D (bondDim k)
   /-- The coisometry from the original physical space onto the retained
   vertical sectors. -/
   verticalCoisometry : Matrix
-    (Fin (∑ q : Fin (∑ α : Fin labelCount, multiplicity α),
-      verticalCopyDim bondDim multiplicity q)) (Fin d) ℂ
+    (Fin (∑ q : Fin (∑ k : Fin labelCount, multiplicity k),
+      verticalCopyDim bondDim multiplicity q)) α ℂ
   /-- Every BNT label occurs with a nonempty multiplicity space.
 
   Source: arXiv:1606.00608, Proposition 4.13, lines 948--951. -/
-  multiplicity_pos : ∀ α, 0 < multiplicity α
+  multiplicity_pos : ∀ k, 0 < multiplicity k
   /-- Every diagonal entry of \(\mu_\alpha\) is positive.
 
   Source: arXiv:1606.00608, Proposition 4.13, lines 948--951. -/
-  weight_pos : ∀ α q, (0 : ℂ) < weight α q
+  weight_pos : ∀ k q, (0 : ℂ) < weight k q
   /-- The chosen tensors form a CPSV16 basis of normal tensors of the vertical
   tensor.
 
   Source: arXiv:1606.00608, Proposition 4.13, lines 948--951. -/
   isBasisOfNormalTensors : MPSTensor.IsBasisOfNormalTensors (verticalTensor M)
-    (fun α ↦ ⟨bondDim α, tensor α⟩)
+    (fun k ↦ ⟨bondDim k, tensor k⟩)
   /-- The vertical change of basis is a coisometry onto the retained sectors.
 
   Source: arXiv:1606.00608, Proposition 4.13, lines 948--951. -/
@@ -131,6 +131,48 @@ structure CPSVVerticalDecomposition (M : MPOTensor d D) where
   Source: arXiv:1606.00608, Proposition 4.13, lines 948--951. -/
   reconstruction : ∀ ab, verticalTensor M ab = verticalCoisometryᴴ *
     verticalAssembledTensor bondDim multiplicity weight tensor ab * verticalCoisometry
+
+/-- Bijective relabelling of the physical alphabet transports a vertical canonical
+decomposition, reindexing only the columns of the coisometry.
+
+Source: arXiv:1606.00608, Proposition 4.13, lines 1863--1870. -/
+def CPSVVerticalDecomposition.reindexPhysical {α' : Type*} [Fintype α'] [DecidableEq α']
+    {M : MPTensor (α × α) (Fin D)} (dec : CPSVVerticalDecomposition M) (e : α' ≃ α) :
+    CPSVVerticalDecomposition (reindexPhysical e M) where
+  labelCount := dec.labelCount
+  bondDim := dec.bondDim
+  multiplicity := dec.multiplicity
+  weight := dec.weight
+  tensor := dec.tensor
+  verticalCoisometry := dec.verticalCoisometry.submatrix (Equiv.refl _) e
+  multiplicity_pos := dec.multiplicity_pos
+  weight_pos := dec.weight_pos
+  isBasisOfNormalTensors := dec.isBasisOfNormalTensors.of_sameMPV₂Pos
+    (sameMPV₂_verticalTensor_reindexPhysical e M).toSameMPV₂Pos
+  coisometry := by
+    rw [Matrix.conjTranspose_submatrix,
+      Matrix.submatrix_mul_equiv dec.verticalCoisometry dec.verticalCoisometryᴴ
+        (Equiv.refl _) e (Equiv.refl _), dec.coisometry]
+    rfl
+  forward ab := by
+    rw [Matrix.conjTranspose_submatrix, verticalTensor_reindexPhysical,
+      Matrix.submatrix_mul_equiv dec.verticalCoisometry (verticalTensor M ab)
+        (Equiv.refl _) e e,
+      Matrix.submatrix_mul_equiv (dec.verticalCoisometry * verticalTensor M ab)
+        dec.verticalCoisometryᴴ (Equiv.refl _) e (Equiv.refl _), dec.forward ab]
+    rfl
+  reconstruction ab := by
+    rw [Matrix.conjTranspose_submatrix, verticalTensor_reindexPhysical,
+      show verticalAssembledTensor dec.bondDim dec.multiplicity dec.weight dec.tensor ab =
+        (verticalAssembledTensor dec.bondDim dec.multiplicity dec.weight dec.tensor ab).submatrix
+          (Equiv.refl _) (Equiv.refl _) from rfl,
+      Matrix.submatrix_mul_equiv dec.verticalCoisometryᴴ
+        (verticalAssembledTensor dec.bondDim dec.multiplicity dec.weight dec.tensor ab)
+        e (Equiv.refl _) (Equiv.refl _),
+      Matrix.submatrix_mul_equiv
+        (dec.verticalCoisometryᴴ *
+          verticalAssembledTensor dec.bondDim dec.multiplicity dec.weight dec.tensor ab)
+        dec.verticalCoisometry e (Equiv.refl _) e, ← dec.reconstruction ab]
 
 /-- The algebra clause of Theorem 4.14(ii), attached to a chosen vertical
 canonical decomposition of the MPO tensor \(M\).
@@ -156,7 +198,7 @@ implication (ii) to (i), not part of statement (ii).
 Source: arXiv:1606.00608, Proposition 4.13, lines 943--951; Theorem 4.14(ii),
 lines 972--993; and Appendix C.4, lines 2046--2064 of
 `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
-structure BNTAlgebraTensorClause (M : MPOTensor d D)
+structure BNTAlgebraTensorClause (M : MPTensor (α × α) (Fin D))
     extends CPSVVerticalDecomposition M where
   /-- The coefficient family \(c^{(L)}_{\alpha,\beta,\gamma}\). -/
   coeffs : BNTLabelCoefficientFamily (Fin labelCount)
@@ -170,7 +212,7 @@ structure BNTAlgebraTensorClause (M : MPOTensor d D)
 
 namespace BNTAlgebraTensorClause
 
-variable {M : MPOTensor d D} (H : BNTAlgebraTensorClause M)
+variable {M : MPTensor (α × α) (Fin D)} (H : BNTAlgebraTensorClause M)
 
 /-- The concrete BNT-label operator family carried by the tensor-attached
 clause. -/
@@ -183,8 +225,8 @@ def traceScalars : BNTLabelTraceScalarFamily (Fin H.labelCount) :=
   verticalBNTTraceScalarFamily H.weight
 
 @[simp]
-theorem traceScalars_traceScalar (α : Fin H.labelCount) :
-    H.traceScalars.traceScalar α = ∑ q, H.weight α q :=
+theorem traceScalars_traceScalar (k : Fin H.labelCount) :
+    H.traceScalars.traceScalar k = ∑ q, H.weight k q :=
   rfl
 
 end BNTAlgebraTensorClause
@@ -198,7 +240,7 @@ duplicated in this predicate.
 
 Source: arXiv:1606.00608, Theorem 4.14(ii), lines 972--993, and Appendix C.4,
 lines 2046--2064. -/
-def HasBNTAlgebraTensorClause (M : MPOTensor d D) : Prop :=
+def HasBNTAlgebraTensorClause (M : MPTensor (α × α) (Fin D)) : Prop :=
   Nonempty (BNTAlgebraTensorClause M)
 
 end MPOTensor

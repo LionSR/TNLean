@@ -79,7 +79,7 @@ structure TwoSiteMultiplicitySpectrum {M : MPOTensor d D}
     (H : BNTAlgebraTensorClause M) where
   /-- The vertical canonical decomposition of the two-site blocking from
   arXiv:1606.00608, Appendix C.4, lines 2046--2049. -/
-  decomposition : CPSVVerticalDecomposition (blockTwo M)
+  decomposition : CPSVVerticalDecomposition (M.blockOp 2)
   /-- The bijection matching the one-site product sectors with the two-site sectors from
   arXiv:1606.00608, Appendix C.4, lines 2050--2054. -/
   relabel : Fin H.labelCount ≃ Fin decomposition.labelCount
@@ -225,19 +225,19 @@ noncomputable def toTwoSiteExactSectorGauge
       weight_ne_zero := fun γ r ↦ (hProductPos γ r).ne' }
   }
   have hBlockedExpansion : ∀ (L : ℕ), 0 < L →
-      mpo (verticalTensor (blockTwo M)) L =
+      mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
         ∑ γ, P.coeff L γ • mpo (H.tensor γ) L := by
     intro L hL
     have hOne := mpo_eq_sum_of_coisometry_reconstruction
       H.weight H.tensor (verticalTensor M) H.verticalCoisometry
       H.coisometry H.reconstruction hL
     have hSecond :
-        mpo (verticalTensor (blockTwo M)) L =
+        mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
           ∑ α, ∑ β,
             ((∑ q, H.weight α q ^ L) * (∑ r, H.weight β r ^ L)) •
               (mpo (H.tensor α) L *
                 mpo (H.tensor β) L) := by
-      rw [verticalTensor_blockTwo, mpo_mulTensor, hOne]
+      rw [mpo_mulTensor, hOne]
       rw [Finset.sum_mul]
       apply Finset.sum_congr rfl
       intro α _
@@ -348,17 +348,18 @@ noncomputable def toTwoSiteExactSectorGauge
         rw [Finset.mul_sum]
         ring_nf
   have hPBlocked : MPTensor.SameMPV₂Pos
-      (verticalTensor (blockTwo M)) P.toTensor := by
+      (verticalTensor (M.blockOp 2)) P.toTensor := by
     intro L hL σ
     let ket : Fin L → Fin D := fun l ↦ (σ l).1
     let bra : Fin L → Fin D := fun l ↦ (σ l).2
     have hEntry := congrFun (congrFun (hBlockedExpansion L hL) ket) bra
-    rw [← mpv_pair (verticalTensor (blockTwo M)) ket bra] at hEntry
+    rw [← mpv_pair (mulTensor (verticalTensor M) (verticalTensor M)) ket bra] at hEntry
     simp only [Matrix.sum_apply, Matrix.smul_apply, ← mpv_pair, smul_eq_mul] at hEntry
-    exact hEntry.trans (P.mpv_toTensor_eq_sum_coeff σ).symm
-  let D₂ : CPSVVerticalDecomposition (blockTwo M) := Classical.choice
-    ((isCanonicalForm_blockTwo hCanonical).hasVerticalBNTGroupingInputs
-      (blockTwo M) hM.blockTwo).exists_cpsvVerticalDecomposition
+    exact (sameMPV₂_verticalTensor_blockOp_two_mulTensor M L σ).trans
+      (hEntry.trans (P.mpv_toTensor_eq_sum_coeff σ).symm)
+  let D₂ : CPSVVerticalDecomposition (M.blockOp 2) := Classical.choice
+    ((isCanonicalForm_blockOp hCanonical 2 (by omega)).hasVerticalBNTGroupingInputs
+      (M.blockOp 2) (hM.blockOp 2 (by omega))).exists_cpsvVerticalDecomposition
   let Q : MPSTensor.SectorDecomposition (Fin D × Fin D) := {
     basisCount := D₂.labelCount
     basisDim := D₂.bondDim
@@ -380,9 +381,9 @@ noncomputable def toTwoSiteExactSectorGauge
     · intro k N hN σ
       rfl
   have hQBlocked : MPTensor.SameMPV₂Pos
-      (verticalTensor (blockTwo M)) Q.toTensor :=
-    (MPSTensor.sameMPV₂Pos_of_coisometry_reconstruction
-      (verticalTensor (blockTwo M))
+      (verticalTensor (M.blockOp 2)) Q.toTensor :=
+    (sameMPV₂Pos_of_coisometry_reconstruction_bond
+      (verticalTensor (M.blockOp 2))
       (verticalAssembledTensor D₂.bondDim D₂.multiplicity
         D₂.weight D₂.tensor)
       D₂.verticalCoisometry D₂.coisometry D₂.reconstruction).trans

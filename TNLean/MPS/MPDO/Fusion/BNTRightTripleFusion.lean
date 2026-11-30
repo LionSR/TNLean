@@ -43,14 +43,15 @@ the multiplicity and first bond factors.
 
 Source: bookkeeping for the right parenthesization in arXiv:1511.08090, source lines 237--251,
 and arXiv:1606.00608, lines 986--999. -/
-private theorem kronecker_sum_mulTensor_right {p a bd1 bd2 : ℕ}
-    (X : Matrix (Fin a) (Fin a) ℂ) (Y : MPOTensor p bd1) (Z : MPOTensor p bd2)
-    (i k : Fin p) (E : Fin a × Fin (bd1 * bd2) ≃ Fin bd1 × (Fin a × Fin bd2))
+private theorem kronecker_sum_mulTensor_right {ι : Type*} [Fintype ι] {a bd1 bd2 : ℕ}
+    (X : Matrix (Fin a) (Fin a) ℂ) (Y : MPTensor (ι × ι) (Fin bd1))
+    (Z : MPTensor (ι × ι) (Fin bd2))
+    (i k : ι) (E : Fin a × Fin (bd1 * bd2) ≃ Fin bd1 × (Fin a × Fin bd2))
     (hE : E = ((Equiv.prodCongr (Equiv.refl (Fin a)) finProdFinEquiv.symm).trans
         (Equiv.prodAssoc (Fin a) (Fin bd1) (Fin bd2)).symm).trans
       ((Equiv.prodCongr (Equiv.prodComm (Fin a) (Fin bd1)) (Equiv.refl (Fin bd2))).trans
         (Equiv.prodAssoc (Fin bd1) (Fin a) (Fin bd2)))) :
-    (∑ j : Fin p, Y (i, j) ⊗ₖ (X ⊗ₖ Z (j, k))) =
+    (∑ j : ι, Y (i, j) ⊗ₖ (X ⊗ₖ Z (j, k))) =
       (X ⊗ₖ mulTensor Y Z (i, k)).submatrix E.symm E.symm := by
   subst hE
   rw [mulTensor_apply]
@@ -66,8 +67,9 @@ private theorem kronecker_sum_mulTensor_right {p a bd1 bd2 : ℕ}
 
 namespace BNTFusionIsometryFamily
 
-variable {Λ : Type*} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-variable (Fam : BNTFusionIsometryFamily Λ p)
+variable {Λ : Type*} [Fintype Λ] [DecidableEq Λ]
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+variable (Fam : BNTFusionIsometryFamily Λ ι)
 
 /-- The row-space reindexing that distributes the bond space of `M_α` over the direct sum
 produced by fusing `M_β` with `M_γ`.
@@ -143,11 +145,11 @@ private theorem fuseLastTwoStep_isometry (α β γ : Λ) :
       (by simp [Matrix.IsIsometry]) (Fam.isometry β γ))
     (Fam.lastPairBondEquiv α β γ) finProdFinEquiv
 
-private theorem fuseLastTwoStep_apply (α β γ : Λ) (i k : Fin p) :
+private theorem fuseLastTwoStep_apply (α β γ : Λ) (i k : ι) :
     Fam.fuseLastTwoStep α β γ *
         (mulTensor (Fam.tensor α) (mulTensor (Fam.tensor β) (Fam.tensor γ))) (i, k) *
         (Fam.fuseLastTwoStep α β γ)ᴴ =
-      (∑ j : Fin p, Fam.tensor α (i, j) ⊗ₖ
+      (∑ j : ι, Fam.tensor α (i, j) ⊗ₖ
         (Matrix.blockDiagonal' fun δ =>
           Fam.chi.matrix β γ δ ⊗ₖ Fam.tensor δ (j, k))).submatrix
         (Fam.lastPairBondEquiv α β γ).symm (Fam.lastPairBondEquiv α β γ).symm := by
@@ -183,9 +185,9 @@ private theorem rightBlockPiece_isometry (α β γ δ : Λ) :
       (by simp [Matrix.IsIsometry]) (Fam.isometry α δ))
     (Equiv.refl _) (Fam.rightTripleMultEquiv α β γ δ)
 
-private theorem rightBlockPiece_apply (α β γ δ : Λ) (i k : Fin p) :
+private theorem rightBlockPiece_apply (α β γ δ : Λ) (i k : ι) :
     Fam.rightBlockPiece α β γ δ *
-        (∑ j : Fin p, Fam.tensor α (i, j) ⊗ₖ
+        (∑ j : ι, Fam.tensor α (i, j) ⊗ₖ
           (Fam.chi.matrix β γ δ ⊗ₖ Fam.tensor δ (j, k))) *
         (Fam.rightBlockPiece α β γ δ)ᴴ =
       Fam.chi.matrix β γ δ ⊗ₖ
@@ -200,13 +202,13 @@ private theorem rightBlockPiece_apply (α β γ δ : Λ) (i k : Fin p) :
     ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul, Matrix.one_mul,
     Matrix.conjTranspose_one, Matrix.mul_one, Fam.fusion]
 
-private theorem lastPair_sum_blockDiagonal (α β γ : Λ) (i k : Fin p) :
-    (∑ j : Fin p, Fam.tensor α (i, j) ⊗ₖ
+private theorem lastPair_sum_blockDiagonal (α β γ : Λ) (i k : ι) :
+    (∑ j : ι, Fam.tensor α (i, j) ⊗ₖ
         (Matrix.blockDiagonal' fun δ =>
           Fam.chi.matrix β γ δ ⊗ₖ Fam.tensor δ (j, k))).submatrix
         (Fam.lastPairBondEquiv α β γ).symm (Fam.lastPairBondEquiv α β γ).symm =
       Matrix.blockDiagonal' fun δ =>
-        ∑ j : Fin p, Fam.tensor α (i, j) ⊗ₖ
+        ∑ j : ι, Fam.tensor α (i, j) ⊗ₖ
           (Fam.chi.matrix β γ δ ⊗ₖ Fam.tensor δ (j, k)) := by
   ext ⟨δ, a, m, b⟩ ⟨δ', a', m', b'⟩
   simp only [Matrix.submatrix_apply, lastPairBondEquiv, Equiv.symm_trans_apply,
@@ -295,7 +297,7 @@ direct sums is asserted.
 
 Source: arXiv:1606.00608, Theorem IV.13(iii), lines 986--999 of
 `Papers/1606.00608/MPDO-22-12-17-2.tex`, and arXiv:1511.08090, source lines 237--251. -/
-theorem rightFusion_apply (α β γ : Λ) (i k : Fin p) :
+theorem rightFusion_apply (α β γ : Λ) (i k : ι) :
     Fam.rightFusionIsometry α β γ *
         (mulTensor (Fam.tensor α) (mulTensor (Fam.tensor β) (Fam.tensor γ))) (i, k) *
         (Fam.rightFusionIsometry α β γ)ᴴ =

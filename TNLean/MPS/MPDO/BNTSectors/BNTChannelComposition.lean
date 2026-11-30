@@ -12,7 +12,7 @@ import QICLean.Channel.KrausMap.SupportCompletion
 import QICLean.Channel.KrausMap.ProjectiveResolution
 import TNLean.MPS.MPDO.BNTSectors.BNTBoundaryDecomposition
 import TNLean.MPS.Operator.Periodic.FirstSite
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 
 /-!
@@ -107,16 +107,16 @@ variable {d D : ℕ}
 /-- Identify a two-site chain configuration with one blocked physical index.
 
 Source: arXiv:1606.00608, Theorem 4.9, lines 851--856. -/
-def blockedOneChainEquiv (d : ℕ) : (Fin 2 → Fin d) ≃ Fin (d * d) :=
-  (finTwoArrowEquiv (Fin d)).trans (blockedIndexEquiv d).symm
+def blockedOneChainEquiv (d : ℕ) : (Fin 2 → Fin d) ≃ (Fin 2 → Fin d) :=
+  Equiv.refl (Fin 2 → Fin d)
 
 /-- Identify a four-site chain configuration with two blocked physical
 indices.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1810--1825. -/
 def blockedTwoChainEquiv (d : ℕ) :
-    (Fin 4 → Fin d) ≃ Fin (d * d) × Fin (d * d) :=
-  (_root_.finFourArrowEquiv (Fin d)).trans (blockedPairEquiv d).symm
+    (Fin 4 → Fin d) ≃ (Fin 2 → Fin d) × (Fin 2 → Fin d) :=
+  (_root_.finFourArrowEquiv (Fin d)).trans (blockOpTwoPairEquiv (Fin d)).symm
 
 /-- The one-site closure of a two-site blocking is the two-site chain closure
 in blocked physical coordinates.
@@ -125,11 +125,9 @@ Source: arXiv:1606.00608, Theorem 4.9, lines 851--856. -/
 theorem equivReindexMap_physCloseN_two_eq_physClose1_blockTwo
     (K : MPOTensor d D) (X : Matrix (Fin D) (Fin D) ℂ) :
     Matrix.equivReindexMap (blockedOneChainEquiv d) (physCloseN K 2 X) =
-      physClose1 (blockTwo K) X := by
+      physClose1 (K.blockOp 2) X := by
   ext i j
-  simp [Matrix.equivReindexMap, Matrix.coe_reindexLinearEquiv,
-    blockedOneChainEquiv, blockedIndexEquiv, blockTwo_apply, physCloseN,
-    List.ofFn_succ, evalWord_cons, Matrix.mul_assoc]
+  simp [Matrix.equivReindexMap, blockedOneChainEquiv, physClose1_blockOp_eq_physCloseN]
 
 /-- The two-site closure of a two-site blocking is the four-site chain closure
 in blocked physical coordinates.
@@ -138,11 +136,12 @@ Source: arXiv:1606.00608, Appendix C.2, lines 1810--1825. -/
 theorem equivReindexMap_physCloseN_four_eq_physClose2_blockTwo
     (K : MPOTensor d D) (X : Matrix (Fin D) (Fin D) ℂ) :
     Matrix.equivReindexMap (blockedTwoChainEquiv d) (physCloseN K 4 X) =
-      physClose2 (blockTwo K) X := by
+      physClose2 (K.blockOp 2) X := by
   ext i j
   simp [Matrix.equivReindexMap, Matrix.coe_reindexLinearEquiv,
-    blockedTwoChainEquiv, blockedPairEquiv, blockedIndexEquiv, blockTwo_apply,
-    physCloseN, List.ofFn_succ, evalWord_cons, Matrix.mul_assoc]
+    blockedTwoChainEquiv, blockOpTwoPairEquiv, finTwoArrowEquiv,
+    MPTensor.blockOp_apply, physCloseN, List.ofFn_succ, evalWord_cons,
+    Matrix.mul_assoc]
 
 /-- The outer-sector measurement on one blocked site: the original one-site
 projection acts on the first constituent site and the identity acts on the
@@ -150,7 +149,7 @@ second.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1810--1817. -/
 def blockedFirstSiteProjection (P : Matrix (Fin d) (Fin d) ℂ) :
-    Matrix (Fin (d * d)) (Fin (d * d)) ℂ :=
+    Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ :=
   Matrix.equivReindexMap (blockedOneChainEquiv d) (firstSiteMatrix P 1)
 
 /-- In product coordinates the one-block measurement is exactly
@@ -160,12 +159,11 @@ Source: arXiv:1606.00608, Appendix C.2, lines 1810--1817. -/
 theorem blockedFirstSiteProjection_eq_reindex_kronecker_one
     (P : Matrix (Fin d) (Fin d) ℂ) :
     blockedFirstSiteProjection P =
-      Matrix.reindex (blockedIndexEquiv d).symm (blockedIndexEquiv d).symm
+      Matrix.reindex (finTwoArrowEquiv (Fin d)).symm (finTwoArrowEquiv (Fin d)).symm
         (P ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) := by
   ext i j
   have htail :
-      (![i.divNat, i.modNat] ∘ Fin.succ : Fin 1 → Fin d) =
-          ![j.divNat, j.modNat] ∘ Fin.succ ↔ i.modNat = j.modNat := by
+      (i ∘ Fin.succ : Fin 1 → Fin d) = (j ∘ Fin.succ : Fin 1 → Fin d) ↔ i 1 = j 1 := by
     constructor
     · intro h
       simpa using congrFun h 0
@@ -174,18 +172,14 @@ theorem blockedFirstSiteProjection_eq_reindex_kronecker_one
       fin_cases k
       simpa using h
   have hscalar :
-      (if (![i.divNat, i.modNat] ∘ Fin.succ : Fin 1 → Fin d) =
-          ![j.divNat, j.modNat] ∘ Fin.succ then P i.divNat j.divNat else 0) =
-        if i.modNat = j.modNat then P i.divNat j.divNat else 0 := by
-    by_cases h : i.modNat = j.modNat
-    · rw [ite_eq_left h, ite_eq_left]
-      funext k
-      fin_cases k
-      simpa using h
-    · rw [ite_eq_right h, ite_eq_right]
-      exact fun hEq ↦ h (htail.mp hEq)
+      (if (i ∘ Fin.succ : Fin 1 → Fin d) = (j ∘ Fin.succ : Fin 1 → Fin d)
+        then P (i 0) (j 0) else 0) =
+        if i 1 = j 1 then P (i 0) (j 0) else 0 := by
+    by_cases h : i 1 = j 1
+    · rw [ite_eq_left h, ite_eq_left (htail.mpr h)]
+    · rw [ite_eq_right h, ite_eq_right (fun hEq ↦ h (htail.mp hEq))]
   simpa [blockedFirstSiteProjection, Matrix.equivReindexMap,
-    Matrix.coe_reindexLinearEquiv, blockedOneChainEquiv, blockedIndexEquiv,
+    Matrix.coe_reindexLinearEquiv, blockedOneChainEquiv, finTwoArrowEquiv,
     firstSiteMatrix, Matrix.kroneckerMap_apply, Matrix.one_apply] using hscalar
 
 /-! ### First-site support of arbitrary-boundary closures -/
@@ -403,9 +397,9 @@ ordinary four-site and two-site chain coordinates.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1810--1825. -/
 def coarseningMapInChainCoordinates
-    (S : Matrix (Fin (d * d) × Fin (d * d))
-        (Fin (d * d) × Fin (d * d)) ℂ →ₗ[ℂ]
-      Matrix (Fin (d * d)) (Fin (d * d)) ℂ) :
+    (S : Matrix ((Fin 2 → Fin d) × (Fin 2 → Fin d))
+        ((Fin 2 → Fin d) × (Fin 2 → Fin d)) ℂ →ₗ[ℂ]
+      Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) :
     Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ :=
   Matrix.equivReindexMap (blockedOneChainEquiv d).symm ∘ₗ S ∘ₗ
@@ -416,9 +410,9 @@ ordinary two-site and four-site chain coordinates.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1810--1825. -/
 def refinementMapInChainCoordinates
-    (T : Matrix (Fin (d * d)) (Fin (d * d)) ℂ →ₗ[ℂ]
-      Matrix (Fin (d * d) × Fin (d * d))
-        (Fin (d * d) × Fin (d * d)) ℂ) :
+    (T : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ →ₗ[ℂ]
+      Matrix ((Fin 2 → Fin d) × (Fin 2 → Fin d))
+        ((Fin 2 → Fin d) × (Fin 2 → Fin d)) ℂ) :
     Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ :=
   Matrix.equivReindexMap (blockedTwoChainEquiv d).symm ∘ₗ T ∘ₗ
@@ -429,9 +423,9 @@ coarse-graining map.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1810--1825. -/
 theorem coarseningMapInChainCoordinates_isKrausCPTP
-    {S : Matrix (Fin (d * d) × Fin (d * d))
-        (Fin (d * d) × Fin (d * d)) ℂ →ₗ[ℂ]
-      Matrix (Fin (d * d)) (Fin (d * d)) ℂ}
+    {S : Matrix ((Fin 2 → Fin d) × (Fin 2 → Fin d))
+        ((Fin 2 → Fin d) × (Fin 2 → Fin d)) ℂ →ₗ[ℂ]
+      Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ}
     (hS : IsKrausCPTP S) : IsKrausCPTP (coarseningMapInChainCoordinates S) := by
   exact isKrausCPTP_comp
     (isKrausCPTP_comp
@@ -443,9 +437,9 @@ refinement map.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1810--1825. -/
 theorem refinementMapInChainCoordinates_isKrausCPTP
-    {T : Matrix (Fin (d * d)) (Fin (d * d)) ℂ →ₗ[ℂ]
-      Matrix (Fin (d * d) × Fin (d * d))
-        (Fin (d * d) × Fin (d * d)) ℂ}
+    {T : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ →ₗ[ℂ]
+      Matrix ((Fin 2 → Fin d) × (Fin 2 → Fin d))
+        ((Fin 2 → Fin d) × (Fin 2 → Fin d)) ℂ}
     (hT : IsKrausCPTP T) : IsKrausCPTP (refinementMapInChainCoordinates T) := by
   exact isKrausCPTP_comp
     (isKrausCPTP_comp
@@ -458,10 +452,10 @@ length-four to length-two closure equation.
 Source: arXiv:1606.00608, Appendix C.2, lines 1810--1825. -/
 theorem coarseningMapInChainCoordinates_physCloseN
     (K : MPOTensor d D)
-    (S : Matrix (Fin (d * d) × Fin (d * d))
-        (Fin (d * d) × Fin (d * d)) ℂ →ₗ[ℂ]
-      Matrix (Fin (d * d)) (Fin (d * d)) ℂ)
-    (hS : ∀ X, S (physClose2 (blockTwo K) X) = physClose1 (blockTwo K) X)
+    (S : Matrix ((Fin 2 → Fin d) × (Fin 2 → Fin d))
+        ((Fin 2 → Fin d) × (Fin 2 → Fin d)) ℂ →ₗ[ℂ]
+      Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ)
+    (hS : ∀ X, S (physClose2 (K.blockOp 2) X) = physClose1 (K.blockOp 2) X)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     coarseningMapInChainCoordinates S (physCloseN K 4 X) = physCloseN K 2 X := by
   simp only [coarseningMapInChainCoordinates, LinearMap.comp_apply]
@@ -476,10 +470,10 @@ length-four closure equation.
 Source: arXiv:1606.00608, Appendix C.2, lines 1810--1825. -/
 theorem refinementMapInChainCoordinates_physCloseN
     (K : MPOTensor d D)
-    (T : Matrix (Fin (d * d)) (Fin (d * d)) ℂ →ₗ[ℂ]
-      Matrix (Fin (d * d) × Fin (d * d))
-        (Fin (d * d) × Fin (d * d)) ℂ)
-    (hT : ∀ X, T (physClose1 (blockTwo K) X) = physClose2 (blockTwo K) X)
+    (T : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ →ₗ[ℂ]
+      Matrix ((Fin 2 → Fin d) × (Fin 2 → Fin d))
+        ((Fin 2 → Fin d) × (Fin 2 → Fin d)) ℂ)
+    (hT : ∀ X, T (physClose1 (K.blockOp 2) X) = physClose2 (K.blockOp 2) X)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     refinementMapInChainCoordinates T (physCloseN K 2 X) = physCloseN K 4 X := by
   simp only [refinementMapInChainCoordinates, LinearMap.comp_apply]
@@ -592,7 +586,7 @@ theorem exists_chainCoordinateRFP_of_projectiveSectorDecomposition
       ∑ s, physCloseN (K s) 2 (boundary X s))
     (hDecompFour : ∀ X, physCloseN M 4 X =
       ∑ s, physCloseN (K s) 4 (boundary X s))
-    (hRFP : ∀ s, IsRFPViaTS (blockTwo (K s))) :
+    (hRFP : ∀ s, IsRFPViaTS ((K s).blockOp 2)) :
     ∃ (S : Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ →ₗ[ℂ]
         Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ)
       (T : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ →ₗ[ℂ]
@@ -655,7 +649,7 @@ theorem exists_chainCoordinateRFP_of_orthogonalSectorDecomposition
       ∑ s, physCloseN (K s) 2 (boundary X s))
     (hDecompFour : ∀ X, physCloseN M 4 X =
       ∑ s, physCloseN (K s) 4 (boundary X s))
-    (hRFP : ∀ s, IsRFPViaTS (blockTwo (K s)))
+    (hRFP : ∀ s, IsRFPViaTS ((K s).blockOp 2))
     (ρTwo : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ)
     (hρTwo : ρTwo.PosSemidef) (hρTwoTrace : Matrix.trace ρTwo = 1)
     (ρFour : Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ)
@@ -734,7 +728,7 @@ theorem blockTwo_isRFPViaTS_of_chainCoordinateRFP
     (hS : IsKrausCPTP S) (hT : IsKrausCPTP T)
     (hSclose : ∀ X, S (physCloseN M 4 X) = physCloseN M 2 X)
     (hTclose : ∀ X, T (physCloseN M 2 X) = physCloseN M 4 X) :
-    IsRFPViaTS (blockTwo M) := by
+    IsRFPViaTS (M.blockOp 2) := by
   let Sblocked := Matrix.equivReindexMap (blockedOneChainEquiv d) ∘ₗ S ∘ₗ
     Matrix.equivReindexMap (blockedTwoChainEquiv d).symm
   let Tblocked := Matrix.equivReindexMap (blockedTwoChainEquiv d) ∘ₗ T ∘ₗ
@@ -803,8 +797,8 @@ theorem blockTwo_isRFPViaTS_of_commonWeightAbsorbedBNTChannels
         physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α * P s =
           physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α)
     (hRFP : ∀ s, IsRFPViaTS
-      (blockTwo (S.commonWeightAbsorbedBasis hWeight s))) :
-    IsRFPViaTS (blockTwo M) := by
+      ((S.commonWeightAbsorbedBasis hWeight s).blockOp 2)) :
+    IsRFPViaTS (M.blockOp 2) := by
   let K : (s : Fin S.basisCount) → MPOTensor d (S.basisDim s) :=
     fun s ↦ S.commonWeightAbsorbedBasis hWeight s
   let boundary : Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ →
@@ -854,8 +848,8 @@ theorem blockTwo_isRFPViaTS_of_commonWeightAbsorbedBNTChannels_of_orthogonalSupp
         physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α * P s =
           physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α)
     (hRFP : ∀ s, IsRFPViaTS
-      (blockTwo (S.commonWeightAbsorbedBasis hWeight s))) :
-    IsRFPViaTS (blockTwo M) := by
+      ((S.commonWeightAbsorbedBasis hWeight s).blockOp 2)) :
+    IsRFPViaTS (M.blockOp 2) := by
   classical
   by_cases hd : d = 0
   · subst d

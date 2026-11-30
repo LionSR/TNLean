@@ -212,8 +212,8 @@ end MPOTensor.BNTFusionCoisometryFamily
 
 namespace MPOTensor.BNTFusionIsometryFamily
 
-variable {g p : ℕ}
-variable (Fam : BNTFusionIsometryFamily (Fin g) p)
+variable {g : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
+variable (Fam : BNTFusionIsometryFamily (Fin g) ι)
 
 /-- The full-support specialization of a single fusion layer, with terminal
 matrices $P_\gamma$ on the bond spaces of the final sectors.
@@ -290,7 +290,7 @@ Source: arXiv:1606.00608, BNT separation at lines 317--345, the fusion map at
 lines 986--993, and the recursive projector at lines 999--1010 of
 `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
 theorem conjugatedProjectorQBlock_isOrthogonalProjection
-    {D : ℕ} {A : MPOTensor p D}
+    {D : ℕ} {A : MPTensor (ι × ι) (Fin D)}
     (hBNT : MPSTensor.IsBasisOfNormalTensors A
       (fun γ : Fin g => ⟨Fam.bondDim γ, Fam.tensor γ⟩))
     (c : BNTLabelCoefficientFamily (Fin g))

@@ -34,8 +34,8 @@ namespace MPSTensor.IsBiorthogonalDecomposition
 /-- Positive physical blocking preserves an exact pairwise decomposition
 over any finite label type, with its rectangular matrices unchanged.
 The blocked letters are the words `Kraus.block` reads off the paired blocked index. -/
-theorem blockMPO_fintype {Λ : Type*} [Fintype Λ] {p : ℕ} {D : Λ → ℕ}
-    {T : ∀ c, MPOTensor p (D c)} {N : Λ → ℕ} {a b : Λ}
+theorem blockMPO_fintype {Λ : Type*} [Fintype Λ] {α : Type*} [Fintype α] {D : Λ → ℕ}
+    {T : ∀ c, MPTensor (α × α) (Fin (D c))} {N : Λ → ℕ} {a b : Λ}
     {V : ∀ c, Fin (N c) → Matrix (Fin (D c)) (Fin (D a * D b)) ℂ}
     {W : ∀ c, Fin (N c) → Matrix (Fin (D a * D b)) (Fin (D c)) ℂ}
     (h : IsBiorthogonalDecomposition (MPOTensor.mulTensor (T a) (T b))
@@ -43,14 +43,13 @@ theorem blockMPO_fintype {Λ : Type*} [Fintype Λ] {p : ℕ} {D : Λ → ℕ}
       (fun q ↦ V q.1 q.2) (fun q ↦ W q.1 q.2))
     {L : ℕ} (hL : 0 < L) :
     IsBiorthogonalDecomposition
-      (MPOTensor.mulTensor (MPOTensor.blockTensor (T a) L)
-        (MPOTensor.blockTensor (T b) L))
-      (fun q : (c : Λ) × Fin (N c) ↦ MPOTensor.blockTensor (T q.1) L)
+      (MPOTensor.mulTensor ((T a).blockOp L) ((T b).blockOp L))
+      (fun q : (c : Λ) × Fin (N c) ↦ (T q.1).blockOp L)
       (fun q ↦ V q.1 q.2) (fun q ↦ W q.1 q.2) :=
-  h.ofWords (fun I ↦ List.ofFn (MPOTensor.blockedPairIndexEquiv p L I))
+  h.ofWords (fun I ↦ List.ofFn fun k ↦ (I.1 k, I.2 k))
     (fun _ ↦ mt List.ofFn_eq_nil_iff.1 hL.ne')
     (fun I ↦ by
-      rw [← MPOTensor.blockTensor_mulTensor]
+      rw [← MPOTensor.blockOp_mulTensor]
       rfl)
     (fun _ _ ↦ rfl)
 
@@ -60,29 +59,31 @@ namespace MPOTensor
 
 /-- The derived common-block inverse is independent of the finite label
 coordinates. Only its row label is transported by the given equivalence. -/
-theorem exists_blockTensor_leftInverse_of_labelEquiv
-    {Λ : Type*} [DecidableEq Λ] {p g : ℕ} {D : Λ → ℕ}
-    (e : Λ ≃ Fin g) (T : ∀ c, MPOTensor p (D c))
+theorem exists_blockOp_leftInverse_of_labelEquiv
+    {Λ : Type*} [DecidableEq Λ] {α : Type*} [Fintype α]
+    {g : ℕ} {D : Λ → ℕ}
+    (e : Λ ≃ Fin g) (T : ∀ c, MPTensor (α × α) (Fin (D c)))
     (hT : ∀ c, Kraus.IsNormal (T c)) (hD : ∀ c, 0 < D c)
     (hne : ∀ a b : Λ, a ≠ b → ∀ h : D a = D b,
-      ¬ MPTensor.GaugePhaseEquiv (cast (congrArg (MPOTensor p) h) (T a)) (T b)) :
-    ∃ L : ℕ, 0 < L ∧ (∀ c, Kraus.IsInjective (blockTensor (T c) L)) ∧
+      ¬ MPTensor.GaugePhaseEquiv (cast (congrArg (fun n ↦ MPTensor (α × α) (Fin n)) h) (T a))
+          (T b)) :
+    ∃ L : ℕ, 0 < L ∧ (∀ c, Kraus.IsInjective ((T c).blockOp L)) ∧
       ∃ K : Matrix ((c : Λ) × (Fin (D c) × Fin (D c)))
-          (Fin (Kraus.blockPhysDim p L) × Fin (Kraus.blockPhysDim p L)) ℂ,
+          ((Fin L → α) × (Fin L → α)) ℂ,
         ∀ (a b : Λ) (x y : Fin (D a)) (x' y' : Fin (D b)),
-          (∑ i, ∑ j, K ⟨a, x, y⟩ (i, j) * blockTensor (T b) L (i, j) x' y') =
+          (∑ i, ∑ j, K ⟨a, x, y⟩ (i, j) * (T b).blockOp L (i, j) x' y') =
             if he : a = b then
               if _ : he ▸ x = x' then if _ : he ▸ y = y' then 1 else 0 else 0
             else 0 := by
   classical
-  obtain ⟨L, hL, hInj, K, hK⟩ := exists_blockTensor_isMPOBlockLeftInverse
+  obtain ⟨L, hL, hInj, K, hK⟩ := exists_blockOp_isMPOBlockLeftInverse
     (fun c ↦ T (e.symm c)) (fun c ↦ (hT (e.symm c)))
     (fun c ↦ hD (e.symm c))
     (fun a b hab hdim ↦ hne (e.symm a) (e.symm b) (e.symm.injective.ne hab) hdim)
   let Krow : ∀ c : Λ, Matrix (Fin (D c) × Fin (D c))
-      (Fin (Kraus.blockPhysDim p L) × Fin (Kraus.blockPhysDim p L)) ℂ :=
+      ((Fin L → α) × (Fin L → α)) ℂ :=
     Equiv.piCongrLeft (fun c ↦ Matrix (Fin (D c) × Fin (D c))
-      (Fin (Kraus.blockPhysDim p L) × Fin (Kraus.blockPhysDim p L)) ℂ)
+      ((Fin L → α) × (Fin L → α)) ℂ)
       e.symm (fun c xy ij ↦ K ⟨c, xy⟩ ij)
   have hKrow (j : Fin g) : Krow (e.symm j) = (fun xy ij ↦ K ⟨j, xy⟩ ij) := by
     exact Equiv.piCongrLeft_apply_apply _ e.symm _ j
@@ -95,7 +96,7 @@ theorem exists_blockTensor_leftInverse_of_labelEquiv
     obtain ⟨k, rfl⟩ := e.symm.surjective b
     intro x y x' y'
     change (∑ i, ∑ l, Krow (e.symm j) (x, y) (i, l) *
-      blockTensor (T (e.symm k)) L (i, l) x' y') = _
+      (T (e.symm k)).blockOp L (i, l) x' y') = _
     rw [hKrow j]
     have hspec := hK j k x y x' y'
     by_cases hjk : j = k
@@ -179,21 +180,20 @@ include hInjO hInjA hχ hD hneO hneA in
 /-- Original individual injectivity and within-kind scalar-gauge separation
 derive one common positive blocking and a simultaneous inverse for the
 disjoint-union family. Cross-kind separation follows from physical support. -/
-theorem exists_triangular_blockTensor_leftInverse :
+theorem exists_triangular_blockOp_leftInverse :
     ∃ L : ℕ, 0 < L ∧
-      (∀ c, Kraus.IsInjective (blockTensor (triangularTensor O A c) L)) ∧
+      (∀ c, Kraus.IsInjective ((triangularTensor O A c).blockOp L)) ∧
       ∃ K : Matrix ((c : Fin r ⊕ Fin s) ×
           (Fin (triangularBondDim χ D c) × Fin (triangularBondDim χ D c)))
-          (Fin (Kraus.blockPhysDim (d + 1) L) ×
-            Fin (Kraus.blockPhysDim (d + 1) L)) ℂ,
+          ((Fin L → Fin (d + 1)) × (Fin L → Fin (d + 1))) ℂ,
         ∀ (a b : Fin r ⊕ Fin s) (x y : Fin (triangularBondDim χ D a))
           (x' y' : Fin (triangularBondDim χ D b)),
           (∑ i, ∑ j, K ⟨a, x, y⟩ (i, j) *
-            blockTensor (triangularTensor O A b) L (i, j) x' y') =
+            (triangularTensor O A b).blockOp L (i, j) x' y') =
             if he : a = b then
               if _ : he ▸ x = x' then if _ : he ▸ y = y' then 1 else 0 else 0
             else 0 := by
-  apply exists_blockTensor_leftInverse_of_labelEquiv finSumFinEquiv (triangularTensor O A)
+  apply exists_blockOp_leftInverse_of_labelEquiv finSumFinEquiv (triangularTensor O A)
   · intro c
     cases c with
     | inl a => exact (isInjective_operatorPhysicalPadding (hInjO a)).isNormal
@@ -207,12 +207,12 @@ theorem exists_triangular_blockTensor_leftInverse :
 /-- The common positive blocking length derived for the padded operator and
 state blocks, with no simultaneous inverse among the inputs. -/
 noncomputable def triangularBlockLength : ℕ :=
-  (exists_triangular_blockTensor_leftInverse O A hInjO hInjA hχ hD hneO hneA).choose
+  (exists_triangular_blockOp_leftInverse O A hInjO hInjA hχ hD hneO hneA).choose
 
 /-- The selected common physical blocking is positive. -/
 theorem triangularBlockLength_pos :
     0 < triangularBlockLength O A hInjO hInjA hχ hD hneO hneA :=
-  (exists_triangular_blockTensor_leftInverse O A hInjO hInjA hχ hD hneO hneA).choose_spec.1
+  (exists_triangular_blockOp_leftInverse O A hInjO hInjA hχ hD hneO hneA).choose_spec.1
 
 variable {N : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
   (VF : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ c)) (Fin (χ a * χ b)) ℂ)
@@ -235,11 +235,10 @@ family after a derived common positive physical blocking. Its labels remain
 the disjoint union, and its matrices are the original rectangular maps. -/
 @[reducible] noncomputable def ofTriangularBiorthogonalBlocked :
     CompleteZipperFusionFamily (Fin r ⊕ Fin s)
-      (Kraus.blockPhysDim (d + 1)
-        (triangularBlockLength O A hInjO hInjA hχ hD hneO hneA)) :=
+      (Fin (triangularBlockLength O A hInjO hInjA hχ hD hneO hneA) → Fin (d + 1)) :=
   let hspec :=
-    (exists_triangular_blockTensor_leftInverse O A hInjO hInjA hχ hD hneO hneA).choose_spec
-  ofBiorthogonal (T := fun c ↦ blockTensor (triangularTensor O A c)
+    (exists_triangular_blockOp_leftInverse O A hInjO hInjA hχ hD hneO hneA).choose_spec
+  ofBiorthogonal (T := fun c ↦ (triangularTensor O A c).blockOp
       (triangularBlockLength O A hInjO hInjA hχ hD hneO hneA))
     (fun c ↦ by
       cases c with
@@ -254,7 +253,7 @@ the disjoint union, and its matrices are the original rectangular maps. -/
 theorem ofTriangularBiorthogonalBlocked_tensor (c : Fin r ⊕ Fin s) :
     (ofTriangularBiorthogonalBlocked O A hInjO hInjA hχ hD hneO hneA
       VF WF VA WA hF hAct).tensor c =
-        blockTensor (triangularTensor O A c)
+        (triangularTensor O A c).blockOp
           (triangularBlockLength O A hInjO hInjA hχ hD hneO hneA) := rfl
 
 /-- Common blocking leaves the collected synthesis matrix unchanged. -/

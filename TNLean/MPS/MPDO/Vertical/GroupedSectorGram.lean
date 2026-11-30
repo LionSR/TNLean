@@ -192,9 +192,10 @@ horizontal form provide this statement independently.
 
 Source: arXiv:1606.00608, proof of Proposition 4.13, Figures 7--8 and lines
 1909--1919. -/
-def HasGroupedCornerGramDressing (M : MPOTensor d D) : Prop :=
+def HasGroupedCornerGramDressing {α : Type*} [Fintype α]
+    (M : MPTensor (α × α) (Fin D)) : Prop :=
   ∀ {n : ℕ} (A : MPOTensor D n)
-    (VX VY : Matrix (Fin d) (Fin n) ℂ) (X Y : GL (Fin n) ℂ)
+    (VX VY : Matrix α (Fin n) ℂ) (X Y : GL (Fin n) ℂ)
     (cX cY : ℂ), (0 : ℂ) < cX → (0 : ℂ) < cY →
     (∀ v, VXᴴ * verticalTensor M v * VX =
       cX • ((X : Matrix (Fin n) (Fin n) ℂ) * A v *
@@ -203,6 +204,49 @@ def HasGroupedCornerGramDressing (M : MPOTensor d D) : Prop :=
       cY • ((Y : Matrix (Fin n) (Fin n) ℂ) * A v *
         (↑(Y⁻¹) : Matrix (Fin n) (Fin n) ℂ))) →
     gramDressing X A = gramDressing Y A
+
+/-- Bijective relabelling of the physical alphabet transports the grouped-corner
+Gram-dressing property. -/
+theorem HasGroupedCornerGramDressing.reindexPhysical {α α' : Type*}
+    [Fintype α] [Fintype α'] {M : MPTensor (α × α) (Fin D)}
+    (h : HasGroupedCornerGramDressing M) (e : α' ≃ α) :
+    HasGroupedCornerGramDressing (reindexPhysical e M) := by
+  intro n A VX VY X Y cX cY hcX hcY hcornerX hcornerY
+  refine h A (VX.submatrix e.symm id) (VY.submatrix e.symm id) X Y cX cY hcX hcY ?_ ?_
+  · intro v
+    have h1 := hcornerX v
+    rw [verticalTensor_reindexPhysical] at h1
+    have hsub : verticalTensor M v =
+        ((verticalTensor M v).submatrix e e).submatrix e.symm e.symm := by
+      ext r c; simp
+    calc
+      (VX.submatrix e.symm id)ᴴ * verticalTensor M v * VX.submatrix e.symm id =
+          VXᴴ.submatrix id e.symm * ((verticalTensor M v).submatrix e e).submatrix e.symm e.symm *
+            VX.submatrix e.symm id := by
+        rw [Matrix.conjTranspose_submatrix, ← hsub]
+      _ = (VXᴴ * (verticalTensor M v).submatrix e e).submatrix id e.symm *
+            VX.submatrix e.symm id := by
+        rw [Matrix.submatrix_mul_equiv _ _ id e.symm e.symm]
+      _ = (VXᴴ * (verticalTensor M v).submatrix e e * VX).submatrix id id := by
+        rw [Matrix.submatrix_mul_equiv _ _ id e.symm id]
+      _ = _ := h1
+  · intro v
+    have h1 := hcornerY v
+    rw [verticalTensor_reindexPhysical] at h1
+    have hsub : verticalTensor M v =
+        ((verticalTensor M v).submatrix e e).submatrix e.symm e.symm := by
+      ext r c; simp
+    calc
+      (VY.submatrix e.symm id)ᴴ * verticalTensor M v * VY.submatrix e.symm id =
+          VYᴴ.submatrix id e.symm * ((verticalTensor M v).submatrix e e).submatrix e.symm e.symm *
+            VY.submatrix e.symm id := by
+        rw [Matrix.conjTranspose_submatrix, ← hsub]
+      _ = (VYᴴ * (verticalTensor M v).submatrix e e).submatrix id e.symm *
+            VY.submatrix e.symm id := by
+        rw [Matrix.submatrix_mul_equiv _ _ id e.symm e.symm]
+      _ = (VYᴴ * (verticalTensor M v).submatrix e e * VY).submatrix id id := by
+        rw [Matrix.submatrix_mul_equiv _ _ id e.symm id]
+      _ = _ := h1
 
 section GroupedSectors
 

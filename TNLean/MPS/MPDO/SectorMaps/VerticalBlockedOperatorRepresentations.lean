@@ -32,19 +32,71 @@ namespace MPOTensor
 variable {d D : ℕ}
 
 /-- The vertical reading of a two-site physical block is the product tensor
-of two copies of the one-site vertical reading.
+of two copies of the one-site vertical reading, up to the canonical two-site
+physical index equivalence.
 
 This is the local tensor identity underlying the second representation of
 the blocked closed-chain operator in CPSV16, Appendix C.4, lines 2011--2018.
 -/
-theorem verticalTensor_blockTwo (M : MPOTensor d D) :
-    (verticalTensor (blockTwo M)) =
-      mulTensor (verticalTensor M)
-        (verticalTensor M) := by
-  ext ⟨a, b⟩ x y
-  simp [verticalTensor, blockTwo_apply, mulTensor,
+theorem verticalTensor_blockOp_two (M : MPOTensor d D) (ab : Fin D × Fin D) :
+    verticalTensor (M.blockOp 2) ab =
+      (mulTensor (verticalTensor M) (verticalTensor M) ab).submatrix
+        (finProdFinEquiv ∘ finTwoArrowEquiv (Fin d))
+        (finProdFinEquiv ∘ finTwoArrowEquiv (Fin d)) := by
+  ext x y
+  simp [verticalTensor, MPTensor.blockOp_apply, mulTensor,
     Matrix.mul_apply, Matrix.sum_apply, Matrix.submatrix_apply,
-    Matrix.kroneckerMap_apply]
+    Matrix.kroneckerMap_apply, finTwoArrowEquiv]
+
+/-- The vertical reading of the two-site physical block has the same closed-chain
+matrix product vectors as the product of two copies of the one-site vertical
+reading. -/
+theorem sameMPV₂_verticalTensor_blockOp_two_mulTensor (M : MPOTensor d D) :
+    MPTensor.SameMPV₂ (verticalTensor (M.blockOp 2))
+      (mulTensor (verticalTensor M) (verticalTensor M)) := by
+  let e : (Fin 2 → Fin d) ≃ Fin (d * d) := (finTwoArrowEquiv (Fin d)).trans finProdFinEquiv
+  have hEval : ∀ w : List (Fin D × Fin D),
+      Kraus.evalWord (verticalTensor (M.blockOp 2)) w =
+        (Kraus.evalWord (mulTensor (verticalTensor M) (verticalTensor M)) w).submatrix e e := by
+    intro w
+    induction w with
+    | nil =>
+      ext x y
+      simp [Kraus.evalWord, Matrix.one_apply]
+    | cons a w ih =>
+      rw [Kraus.evalWord_cons, Kraus.evalWord_cons, ih, verticalTensor_blockOp_two M a]
+      exact Matrix.submatrix_mul_equiv _ _ e e e
+  intro N σ
+  simp only [MPTensor.mpv, MPTensor.coeff, hEval]
+  simpa [Matrix.reindex_apply] using
+    (Matrix.trace_reindex e.symm
+      (Kraus.evalWord (mulTensor (verticalTensor M) (verticalTensor M)) (List.ofFn σ)))
+
+/-- Bond-polymorphic positive-length MPV equality from a coisometric
+reconstruction. -/
+theorem sameMPV₂Pos_of_coisometry_reconstruction_bond
+    {α β : Type*} [Fintype β] [DecidableEq β] {r : ℕ}
+    (A : MPTensor α β) (B : MPTensor α (Fin r))
+    (U : Matrix (Fin r) β ℂ) (hU : U * Uᴴ = 1)
+    (hRec : ∀ a, A a = Uᴴ * B a * U) :
+    MPTensor.SameMPV₂Pos A B := by
+  intro N hN σ
+  have hEval : ∀ (w : List α), w ≠ [] →
+      Kraus.evalWord A w = Uᴴ * Kraus.evalWord B w * U := by
+    intro w hw
+    induction w with
+    | nil => exact absurd rfl hw
+    | cons a w ih =>
+      cases w with
+      | nil => simp [Kraus.evalWord, hRec a]
+      | cons b w' =>
+        rw [Kraus.evalWord_cons, ih (List.cons_ne_nil b w'), hRec a]
+        simp only [Matrix.mul_assoc]
+        rw [← Matrix.mul_assoc U Uᴴ, hU, Matrix.one_mul]
+        simp only [Kraus.evalWord_cons, Matrix.mul_assoc]
+  simp only [MPTensor.mpv, MPTensor.coeff]
+  rw [hEval (List.ofFn σ) (by simp [List.ofFn_eq_nil_iff, hN.ne']),
+    Matrix.trace_mul_cycle, hU, Matrix.one_mul]
 
 
 variable {D g : ℕ} {dim mult : Fin g → ℕ}
@@ -148,6 +200,36 @@ theorem mpo_eq_pow_smul_of_unitary_reindex
     _ = c ^ L * mpo (A₁) L σ τ := by
       rw [← mpv_pair]
 
+/-- A coisometric vertical canonical-form reconstruction of the two-site physical
+block gives the weighted sector expansion of every positive-length closed chain
+of the squared vertical tensor.
+
+Source: CPSV16, Appendix C.4, lines 2011--2018. -/
+theorem mpo_mulTensor_verticalTensor_eq_sum_of_blockOp_two_coisometry
+    (weight : (α : Fin g) → Fin (mult α) → ℂ)
+    (A : (α : Fin g) → MPOTensor D (dim α))
+    (M : MPOTensor d D)
+    (U₂ : Matrix
+      (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
+      (Fin 2 → Fin d) ℂ)
+    (hU₂ : U₂ * U₂ᴴ = 1)
+    (hReconstruct₂ : ∀ ab,
+      verticalTensor (M.blockOp 2) ab =
+        U₂ᴴ * verticalAssembledTensor dim mult weight A ab * U₂)
+    {L : ℕ} (hL : 0 < L) :
+    mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
+      ∑ α, (∑ q, weight α q ^ L) • mpo (A α) L := by
+  calc
+    mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
+        mpo (verticalAssembledTensor dim mult weight A) L := by
+      ext σ τ
+      rw [← mpv_pair, ← mpv_pair]
+      exact ((sameMPV₂_verticalTensor_blockOp_two_mulTensor M L _).symm).trans
+        (sameMPV₂Pos_of_coisometry_reconstruction_bond
+          (verticalTensor (M.blockOp 2)) (verticalAssembledTensor dim mult weight A)
+          U₂ hU₂ hReconstruct₂ L hL _)
+    _ = _ := mpo_verticalAssembledTensor_eq_sum weight A L
+
 /-- The two closed-chain representations, given the sector correspondence
 and its coefficient comparison.
 
@@ -166,12 +248,12 @@ theorem blockedVerticalOperatorRepresentations_of_unitaryBlockEquiv
       (Fin d) ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU₁ : U₁ * U₁ᴴ = 1)
     (hU₂ : U₂ * U₂ᴴ = 1)
     (hReconstruct₁ : ∀ ab, verticalTensor M ab =
       U₁ᴴ * verticalAssembledTensor dim₁ mult₁ weight₁ A₁ ab * U₁)
-    (hReconstruct₂ : ∀ ab, verticalTensor (blockTwo M) ab =
+    (hReconstruct₂ : ∀ ab, verticalTensor (M.blockOp 2) ab =
       U₂ᴴ * verticalAssembledTensor dim₂ mult₂ weight₂ A₂ ab * U₂)
     (sigma : Fin g₁ ≃ Fin g₂)
     (hDim : ∀ i, dim₁ i = dim₂ (sigma i))
@@ -184,21 +266,21 @@ theorem blockedVerticalOperatorRepresentations_of_unitaryBlockEquiv
           Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i)) (A₁ i ab) *
           (V i : Matrix (Fin (dim₂ (sigma i))) (Fin (dim₂ (sigma i))) ℂ)ᴴ))
     {L : ℕ} (hL : 0 < L) :
-    mpo (verticalTensor (blockTwo M)) L =
+    mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
         ∑ i,
           (((verticalMultiplicityTrace weight₁ i /
               verticalMultiplicityTrace weight₂ (sigma i)) ^ L) *
             (∑ q, weight₂ (sigma i) q ^ L)) •
             mpo (A₁ i) L ∧
-      mpo (verticalTensor (blockTwo M)) L =
+      mpo (mulTensor (verticalTensor M) (verticalTensor M)) L =
         ∑ i, ∑ j,
           ((∑ q, weight₁ i q ^ L) * (∑ r, weight₁ j r ^ L)) •
             (mpo (A₁ i) L *
               mpo (A₁ j) L) := by
   have hOne := mpo_eq_sum_of_coisometry_reconstruction
     weight₁ A₁ (verticalTensor M) U₁ hU₁ hReconstruct₁ hL
-  have hTwo := mpo_eq_sum_of_coisometry_reconstruction
-    weight₂ A₂ (verticalTensor (blockTwo M)) U₂ hU₂ hReconstruct₂ hL
+  have hTwo := mpo_mulTensor_verticalTensor_eq_sum_of_blockOp_two_coisometry
+    weight₂ A₂ M U₂ hU₂ hReconstruct₂ hL
   constructor
   · rw [hTwo]
     rw [← sigma.sum_comp]
@@ -210,7 +292,7 @@ theorem blockedVerticalOperatorRepresentations_of_unitaryBlockEquiv
         verticalMultiplicityTrace weight₂ (sigma i))
       (hDim i) (V i) (hLetter i) L]
     rw [smul_smul, mul_comm]
-  · rw [verticalTensor_blockTwo, mpo_mulTensor, hOne]
+  · rw [mpo_mulTensor, hOne]
     rw [Finset.sum_mul]
     apply Finset.sum_congr rfl
     intro i _
@@ -249,13 +331,13 @@ theorem transportedVerticalSector_exists_blockedOperatorRepresentations
                 Matrix.reindexAlgEquiv ℂ ℂ (finCongr (hDim i)) (h.A₁ i ab) *
                 (V i : Matrix (Fin (h.dim₂ (sigma i)))
                   (Fin (h.dim₂ (sigma i))) ℂ)ᴴ)) ∧
-          mpo (verticalTensor (blockTwo h.M)) L =
+          mpo (mulTensor (verticalTensor h.M) (verticalTensor h.M)) L =
               ∑ i,
                 (((verticalMultiplicityTrace h.weight₁ i /
                     verticalMultiplicityTrace h.weight₂ (sigma i)) ^ L) *
                   (∑ q, h.weight₂ (sigma i) q ^ L)) •
                   mpo (h.A₁ i) L ∧
-          mpo (verticalTensor (blockTwo h.M)) L =
+          mpo (mulTensor (verticalTensor h.M) (verticalTensor h.M)) L =
             ∑ i, ∑ j,
               ((∑ q, h.weight₁ i q ^ L) * (∑ r, h.weight₁ j r ^ L)) •
                 (mpo (h.A₁ i) L *

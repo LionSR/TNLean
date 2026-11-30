@@ -67,7 +67,7 @@ theorem reducedBlockState_apply_eq_trace_evalWord_mul_physTraceTransfer_pow
   simp_rw [heval]
   rw [← Matrix.trace_sum]
   congr 1
-  rw [← Finset.mul_sum, M.sum_evalWord_diag_eq_physTraceTransfer_pow]
+  rw [← Finset.mul_sum, sum_evalWord_diag_eq_physTraceTransfer_pow M]
 
 /-- Under source zero correlation length, tracing two sites from length
 `N + 2` gives the same normalized `N`-site marginal as tracing one site from

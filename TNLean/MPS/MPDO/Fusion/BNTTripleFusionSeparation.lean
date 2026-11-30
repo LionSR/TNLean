@@ -43,8 +43,9 @@ namespace MPOTensor.BNTFusionIsometryFamily
 
 universe u
 
-variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-variable (Fam : BNTFusionIsometryFamily Λ p)
+variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+variable (Fam : BNTFusionIsometryFamily Λ ι)
 
 @[simp] private theorem leftFinalIndexEquiv_symm_apply
     (α β γ ε δ : Λ) (μ : Fin (Fam.chi.dim α β δ))
@@ -127,18 +128,18 @@ theorem fusionIsometry_mul_conjTranspose_eq_one_of_lengthIndependent_of_selector
   obtain ⟨n, rfl⟩ : ∃ n, S = n + 1 := ⟨S - 1, (Nat.succ_pred_eq_of_pos hS).symm⟩
   let U := Fam.fusionIsometry α β
   let A := mulTensor (Fam.tensor α) (Fam.tensor β)
-  let D : Fin p × Fin p →
+  let D : ι × ι →
       Matrix ((γ : Λ) × (Fin (Fam.chi.dim α β γ) × Fin (Fam.bondDim γ)))
         ((γ : Λ) × (Fin (Fam.chi.dim α β γ) × Fin (Fam.bondDim γ))) ℂ :=
     fun ij => Matrix.blockDiagonal' fun γ =>
       (1 : Matrix (Fin (Fam.chi.dim α β γ)) (Fin (Fam.chi.dim α β γ)) ℂ) ⊗ₖ
         Fam.tensor γ ij
   have hU : Uᴴ * U = 1 := Fam.isometry α β
-  have hletter (ij : Fin p × Fin p) : D ij = U * A ij * Uᴴ := by
+  have hletter (ij : ι × ι) : D ij = U * A ij * Uᴴ := by
     obtain ⟨i, k⟩ := ij
     simpa [U, A, D, Fam.chi_matrix_eq_one_of_lengthIndependent c hχ hLI] using
       (Fam.fusion α β i k).symm
-  have hword (w : Fin (n + 1) → Fin p × Fin p) :
+  have hword (w : Fin (n + 1) → ι × ι) :
       Kraus.evalWord D (List.ofFn w) =
         U * Kraus.evalWord A (List.ofFn w) * Uᴴ := by
     rw [kraus_evalWord_ofFn_eq_prod, kraus_evalWord_ofFn_eq_prod]
@@ -152,7 +153,7 @@ theorem fusionIsometry_mul_conjTranspose_eq_one_of_lengthIndependent_of_selector
       fun _ => 1 := by
     funext γ
     exact Matrix.one_kronecker_one
-  have hDword : ∀ w : List (Fin p × Fin p),
+  have hDword : ∀ w : List (ι × ι),
       Kraus.evalWord D w = Matrix.blockDiagonal' fun γ =>
         (1 : Matrix (Fin (Fam.chi.dim α β γ))
           (Fin (Fam.chi.dim α β γ)) ℂ) ⊗ₖ
@@ -171,7 +172,7 @@ theorem fusionIsometry_mul_conjTranspose_eq_one_of_lengthIndependent_of_selector
         rw [← Matrix.mul_kronecker_mul, Matrix.one_mul]
   choose coeff hSelf hOther using hSel
   have hcoeffTotal (γ : Λ) :
-      (∑ ε : Λ, ∑ w : Fin (n + 1) → Fin p × Fin p,
+      (∑ ε : Λ, ∑ w : Fin (n + 1) → ι × ι,
         coeff ε w • Kraus.evalWord (Fam.tensor γ) (List.ofFn w)) = 1 := by
     rw [Finset.sum_eq_single γ]
     · exact hSelf γ
@@ -179,15 +180,15 @@ theorem fusionIsometry_mul_conjTranspose_eq_one_of_lengthIndependent_of_selector
       exact hOther ε γ hε.symm
     · simp
   have htotal :
-      (∑ ε : Λ, ∑ w : Fin (n + 1) → Fin p × Fin p,
+      (∑ ε : Λ, ∑ w : Fin (n + 1) → ι × ι,
         coeff ε w • Kraus.evalWord D (List.ofFn w)) = 1 := by
     calc
-      (∑ ε : Λ, ∑ w : Fin (n + 1) → Fin p × Fin p,
+      (∑ ε : Λ, ∑ w : Fin (n + 1) → ι × ι,
           coeff ε w • Kraus.evalWord D (List.ofFn w)) =
           Matrix.blockDiagonal' fun γ =>
             (1 : Matrix (Fin (Fam.chi.dim α β γ))
               (Fin (Fam.chi.dim α β γ)) ℂ) ⊗ₖ
-              (∑ ε : Λ, ∑ w : Fin (n + 1) → Fin p × Fin p,
+              (∑ ε : Λ, ∑ w : Fin (n + 1) → ι × ι,
                 coeff ε w •
                   Kraus.evalWord (Fam.tensor γ) (List.ofFn w)) := by
         simp_rw [hDword]
@@ -206,7 +207,7 @@ theorem fusionIsometry_mul_conjTranspose_eq_one_of_lengthIndependent_of_selector
         rw [hone]
         exact Matrix.blockDiagonal'_one
   let P := U * Uᴴ
-  have hPword (w : Fin (n + 1) → Fin p × Fin p) :
+  have hPword (w : Fin (n + 1) → ι × ι) :
       P * Kraus.evalWord D (List.ofFn w) =
         Kraus.evalWord D (List.ofFn w) := by
     rw [hword]
@@ -215,9 +216,9 @@ theorem fusionIsometry_mul_conjTranspose_eq_one_of_lengthIndependent_of_selector
   calc
     U * Uᴴ = P := rfl
     _ = P * 1 := by rw [Matrix.mul_one]
-    _ = P * (∑ ε : Λ, ∑ w : Fin (n + 1) → Fin p × Fin p,
+    _ = P * (∑ ε : Λ, ∑ w : Fin (n + 1) → ι × ι,
         coeff ε w • Kraus.evalWord D (List.ofFn w)) := by rw [htotal]
-    _ = ∑ ε : Λ, ∑ w : Fin (n + 1) → Fin p × Fin p,
+    _ = ∑ ε : Λ, ∑ w : Fin (n + 1) → ι × ι,
         coeff ε w • Kraus.evalWord D (List.ofFn w) := by
       simp_rw [Matrix.mul_sum, Matrix.mul_smul, hPword]
     _ = 1 := htotal
@@ -235,8 +236,8 @@ This is a derived argument from arXiv:1606.00608, BNT separation at lines
 lines 995--1010.  The simultaneous-inverse interpretation agrees with
 arXiv:1511.08090, lines 269--277 and 427--431. -/
 theorem fusionIsometry_mul_conjTranspose_eq_one_of_bnt_of_lengthIndependent
-    {g D : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) p)
-    {A : MPOTensor p D}
+    {g D : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) ι)
+    {A : MPTensor (ι × ι) (Fin D)}
     (hBNT : MPSTensor.IsBasisOfNormalTensors A
       (fun γ : Fin g ↦ ⟨Fam.bondDim γ, Fam.tensor γ⟩))
     (c : BNTLabelCoefficientFamily (Fin g))
@@ -438,7 +439,7 @@ private theorem tripleFusionComparison_final_entry_intertwines_of_lengthIndepend
     (μL : Fin (Fam.chi.dim α β δL)) (νL : Fin (Fam.chi.dim δL γ ε))
     (μR : Fin (Fam.chi.dim β γ δR)) (νR : Fin (Fam.chi.dim α δR ε'))
     (bL : Fin (Fam.bondDim ε)) (bR : Fin (Fam.bondDim ε'))
-    (ij : Fin p × Fin p) :
+    (ij : ι × ι) :
     (∑ b, Fam.tensor ε ij bL b *
         Fam.tripleFusionComparison α β γ
           (Fam.leftFinalRow α β γ ε ⟨δL, μL, νL, b⟩)
@@ -531,7 +532,7 @@ theorem tripleFusionComparison_finalSector_submatrix_eq_zero
   let Cblock : Matrix (Fin (Fam.bondDim ε)) (Fin (Fam.bondDim ε')) ℂ :=
     fun b b' => C (Fam.leftFinalRow α β γ ε ⟨δL, μL, νL, b⟩)
       (Fam.rightFinalRow α β γ ε' ⟨δR, μR, νR, b'⟩)
-  have hLetter : ∀ ij : Fin p × Fin p,
+  have hLetter : ∀ ij : ι × ι,
       Fam.tensor ε ij * Cblock = Cblock * Fam.tensor ε' ij := by
     intro ij
     ext b b'
@@ -584,7 +585,7 @@ theorem exists_tripleFusionComparison_finalSector_eq_kronecker_one_of_separation
             (Fam.leftFinalRow α β γ ε) (Fam.rightFinalRow α β γ ε') = 0 := by
   let C := (Fam.tripleFusionComparison α β γ).submatrix
     (Fam.leftFinalRow α β γ ε) (Fam.rightFinalRow α β γ ε)
-  have hC : ∀ ij : Fin p × Fin p,
+  have hC : ∀ ij : ι × ι,
       ((1 : Matrix (Fam.LeftFinalMultiplicity α β γ ε)
           (Fam.LeftFinalMultiplicity α β γ ε) ℂ) ⊗ₖ
           Fam.tensor ε ij) *

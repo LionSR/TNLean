@@ -65,7 +65,7 @@ def twoSiteAmbientSectorRetraction (S : TwoSiteMultiplicitySpectrum H) :
       S.RelabeledTwoSiteSectorAlgebra :=
   (verticalSectorAmbientRetraction S.relabeledTwoSiteBondDim
       S.relabeledTwoSiteMultiplicity S.relabeledTwoSiteCoisometry).comp
-    (Matrix.equivReindexMap (blockedIndexEquiv d).symm)
+    (Matrix.equivReindexMap (finTwoArrowEquiv (Fin d)).symm)
 
 /-- The two-site raw retraction is the generic ambient retraction after the
 canonical identification of a pair of physical indices with one blocked
@@ -79,7 +79,7 @@ theorem twoSiteAmbientSectorRetraction_apply
     S.twoSiteAmbientSectorRetraction X =
       verticalSectorAmbientRetraction S.relabeledTwoSiteBondDim
         S.relabeledTwoSiteMultiplicity S.relabeledTwoSiteCoisometry
-          (Matrix.equivReindexMap (blockedIndexEquiv d).symm X) := by
+          (Matrix.equivReindexMap (finTwoArrowEquiv (Fin d)).symm X) := by
   rfl
 
 /-- The canonical full-matrix representative of the two-site raw sector
@@ -93,7 +93,7 @@ def twoSiteAmbientSectorRetractionExtension
         (Σ γ, Fin (S.relabeledTwoSiteBondDim γ)) ℂ :=
   (verticalSectorAmbientRetractionExtension S.relabeledTwoSiteBondDim
       S.relabeledTwoSiteMultiplicity S.relabeledTwoSiteCoisometry).comp
-    (Matrix.equivReindexMap (blockedIndexEquiv d).symm)
+    (Matrix.equivReindexMap (finTwoArrowEquiv (Fin d)).symm)
 
 /-- The canonical full-matrix representative of the two-site raw retraction
 is completely positive.
@@ -104,7 +104,7 @@ theorem twoSiteAmbientSectorRetractionExtension_isKrausCP
     IsKrausCP S.twoSiteAmbientSectorRetractionExtension := by
   apply isKrausCP_comp
   · exact (Matrix.equivReindexMap_isKrausCPTP
-      (blockedIndexEquiv d).symm).isKrausCP
+      (finTwoArrowEquiv (Fin d)).symm).isKrausCP
   · exact verticalSectorAmbientRetractionExtension_isKrausCP
       S.relabeledTwoSiteBondDim S.relabeledTwoSiteMultiplicity
         S.relabeledTwoSiteCoisometry
@@ -119,7 +119,7 @@ theorem verticalSectorTrace_twoSiteAmbientSectorRetraction
     (X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     verticalSectorTrace (S.twoSiteAmbientSectorRetraction X) =
       Matrix.trace (S.relabeledTwoSiteCoisometry *
-        Matrix.equivReindexMap (blockedIndexEquiv d).symm X *
+        Matrix.equivReindexMap (finTwoArrowEquiv (Fin d)).symm X *
         S.relabeledTwoSiteCoisometryᴴ) := by
   rw [twoSiteAmbientSectorRetraction_apply,
     verticalSectorAmbientRetraction_apply,
@@ -142,16 +142,16 @@ theorem verticalSectorTrace_twoSiteAmbientSectorRetraction_le
       Matrix.trace X := by
   calc
     verticalSectorTrace (S.twoSiteAmbientSectorRetraction X) ≤
-        Matrix.trace (Matrix.equivReindexMap (blockedIndexEquiv d).symm X) :=
+        Matrix.trace (Matrix.equivReindexMap (finTwoArrowEquiv (Fin d)).symm X) :=
       verticalSectorTrace_verticalSectorAmbientRetraction_le
         S.relabeledTwoSiteBondDim S.relabeledTwoSiteMultiplicity
           S.relabeledTwoSiteCoisometry
           S.relabeledTwoSiteCoisometry_coisometry _
           ((Matrix.equivReindexMap_isKrausCPTP
-            (blockedIndexEquiv d).symm).map_posSemidef hX)
+            (finTwoArrowEquiv (Fin d)).symm).map_posSemidef hX)
     _ = Matrix.trace X :=
       (Matrix.equivReindexMap_isKrausCPTP
-        (blockedIndexEquiv d).symm).trace_map X
+        (finTwoArrowEquiv (Fin d)).symm).trace_map X
 
 /-- The normalized two-site restoration \(\widetilde R_2\) prepares each
 matched two-site multiplicity matrix with unit trace, returns to the blocked
@@ -162,7 +162,7 @@ def twoSiteNormalizedAmbientSectorRestoration
     (S : TwoSiteMultiplicitySpectrum H) :
     S.RelabeledTwoSiteSectorAlgebra →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
-  (Matrix.equivReindexMap (blockedIndexEquiv d)).comp
+  (Matrix.equivReindexMap (finTwoArrowEquiv (Fin d))).comp
     (normalizedVerticalSectorAmbientRestoration S.relabeledTwoSiteBondDim
       S.relabeledTwoSiteMultiplicity S.relabeledTwoSiteWeight
         S.relabeledTwoSiteCoisometry)
@@ -176,7 +176,7 @@ theorem twoSiteNormalizedAmbientSectorRestoration_apply
     (S : TwoSiteMultiplicitySpectrum H)
     (X : S.RelabeledTwoSiteSectorAlgebra) :
     S.twoSiteNormalizedAmbientSectorRestoration X =
-      Matrix.equivReindexMap (blockedIndexEquiv d)
+      Matrix.equivReindexMap (finTwoArrowEquiv (Fin d))
         (normalizedVerticalSectorAmbientRestoration
           S.relabeledTwoSiteBondDim S.relabeledTwoSiteMultiplicity
             S.relabeledTwoSiteWeight S.relabeledTwoSiteCoisometry X) := by
@@ -213,7 +213,7 @@ theorem twoSiteNormalizedAmbientSectorRestoration_apply_explicit
     (S : TwoSiteMultiplicitySpectrum H)
     (X : S.RelabeledTwoSiteSectorAlgebra) :
     S.twoSiteNormalizedAmbientSectorRestoration X =
-      Matrix.equivReindexMap (blockedIndexEquiv d)
+      Matrix.equivReindexMap (finTwoArrowEquiv (Fin d))
         (S.relabeledTwoSiteCoisometryᴴ *
           verticalSectorBlockDiagonal S.relabeledTwoSiteBondDim
             S.relabeledTwoSiteMultiplicity (fun γ ↦
@@ -249,7 +249,7 @@ def twoSiteNormalizedAmbientSectorRestorationExtension
     Matrix (Σ γ, Fin (S.relabeledTwoSiteBondDim γ))
         (Σ γ, Fin (S.relabeledTwoSiteBondDim γ)) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
-  (Matrix.equivReindexMap (blockedIndexEquiv d)).comp
+  (Matrix.equivReindexMap (finTwoArrowEquiv (Fin d))).comp
     (normalizedVerticalSectorAmbientRestorationExtension
       S.relabeledTwoSiteBondDim S.relabeledTwoSiteMultiplicity
         S.relabeledTwoSiteWeight S.relabeledTwoSiteCoisometry)
@@ -269,7 +269,7 @@ theorem twoSiteNormalizedAmbientSectorRestorationExtension_isKrausCP
         (fun γ q ↦ S.decomposition.weight_pos (S.relabel γ) q)
         S.relabeledTwoSiteCoisometry
   · exact (Matrix.equivReindexMap_isKrausCPTP
-      (blockedIndexEquiv d)).isKrausCP
+      (finTwoArrowEquiv (Fin d))).isKrausCP
 
 /-- Normalized two-site restoration preserves the total sector trace.
 
@@ -281,7 +281,7 @@ theorem trace_twoSiteNormalizedAmbientSectorRestoration
       verticalSectorTrace X := by
   rw [twoSiteNormalizedAmbientSectorRestoration_apply,
     (Matrix.equivReindexMap_isKrausCPTP
-      (blockedIndexEquiv d)).trace_map]
+      (finTwoArrowEquiv (Fin d))).trace_map]
   exact trace_normalizedVerticalSectorAmbientRestoration
     S.relabeledTwoSiteBondDim S.relabeledTwoSiteMultiplicity
       S.relabeledTwoSiteWeight
@@ -305,7 +305,7 @@ theorem twoSiteNormalizedAmbientSectorRestorationExtension_isKrausCPTP
         (fun γ q ↦ S.decomposition.weight_pos (S.relabel γ) q)
         S.relabeledTwoSiteCoisometry
         S.relabeledTwoSiteCoisometry_coisometry)
-    (Matrix.equivReindexMap_isKrausCPTP (blockedIndexEquiv d))
+    (Matrix.equivReindexMap_isKrausCPTP (finTwoArrowEquiv (Fin d)))
 
 /-- Two-site raw retraction after normalized restoration is the identity on
 the relabelled two-site sector algebra.
@@ -317,17 +317,24 @@ theorem twoSiteAmbientSectorRetraction_comp_normalizedRestoration
         S.twoSiteNormalizedAmbientSectorRestoration = LinearMap.id := by
   apply LinearMap.ext
   intro X
-  simpa [twoSiteAmbientSectorRetraction,
-    twoSiteNormalizedAmbientSectorRestoration,
-    Matrix.equivReindexMap, Matrix.coe_reindexLinearEquiv] using
-      LinearMap.congr_fun
-        (verticalSectorAmbientRetraction_comp_normalizedRestoration
-          S.relabeledTwoSiteBondDim S.relabeledTwoSiteMultiplicity
-            S.relabeledTwoSiteWeight
-            (fun γ ↦ S.decomposition.multiplicity_pos (S.relabel γ))
-            (fun γ q ↦ S.decomposition.weight_pos (S.relabel γ) q)
-            S.relabeledTwoSiteCoisometry
-            S.relabeledTwoSiteCoisometry_coisometry) X
+  simp only [LinearMap.comp_apply, LinearMap.id_apply,
+    twoSiteAmbientSectorRetraction, twoSiteNormalizedAmbientSectorRestoration]
+  have hcancel : ∀ A : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ,
+      Matrix.equivReindexMap (finTwoArrowEquiv (Fin d)).symm
+        (Matrix.equivReindexMap (finTwoArrowEquiv (Fin d)) A) = A := by
+    intro A
+    ext i j
+    simp only [Matrix.equivReindexMap, LinearEquiv.coe_coe, Matrix.coe_reindexLinearEquiv,
+      Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm, Equiv.symm_apply_apply]
+  rw [hcancel]
+  exact LinearMap.congr_fun
+    (verticalSectorAmbientRetraction_comp_normalizedRestoration
+      S.relabeledTwoSiteBondDim S.relabeledTwoSiteMultiplicity
+        S.relabeledTwoSiteWeight
+        (fun γ ↦ S.decomposition.multiplicity_pos (S.relabel γ))
+        (fun γ q ↦ S.decomposition.weight_pos (S.relabel γ) q)
+        S.relabeledTwoSiteCoisometry
+        S.relabeledTwoSiteCoisometry_coisometry) X
 
 /-- Each assembled two-site vertical tensor letter is the block diagonal of
 its native weighted sectors.
@@ -355,7 +362,7 @@ coisometry gives the matched weighted sector blocks.
 Source: arXiv:1606.00608, Appendix C.4, lines 2048--2064 and 2078--2079. -/
 theorem relabeledTwoSiteCoisometry_forward_verticalTensor
     (S : TwoSiteMultiplicitySpectrum H) (v : Fin D × Fin D) :
-    S.relabeledTwoSiteCoisometry * verticalTensor (blockTwo M) v *
+    S.relabeledTwoSiteCoisometry * verticalTensor (M.blockOp 2) v *
         S.relabeledTwoSiteCoisometryᴴ =
       verticalSectorBlockDiagonal S.relabeledTwoSiteBondDim
         S.relabeledTwoSiteMultiplicity (fun γ ↦
@@ -363,7 +370,7 @@ theorem relabeledTwoSiteCoisometry_forward_verticalTensor
             (Matrix.diagonal (S.relabeledTwoSiteWeight γ))
             (S.decomposition.tensor (S.relabel γ) v)) := by
   apply S.relabeledTwoSiteCoisometry_forward
-    (X := verticalTensor (blockTwo M) v)
+    (X := verticalTensor (M.blockOp 2) v)
     (Y := fun β ↦ Matrix.kroneckerMap (· * ·)
       (Matrix.diagonal (S.decomposition.weight β))
       (S.decomposition.tensor β v))
@@ -376,7 +383,7 @@ vertical tensor letter.
 Source: arXiv:1606.00608, Appendix C.4, lines 2048--2064 and 2070--2071. -/
 theorem relabeledTwoSiteCoisometry_reconstruction_verticalTensor
     (S : TwoSiteMultiplicitySpectrum H) (v : Fin D × Fin D) :
-    verticalTensor (blockTwo M) v = S.relabeledTwoSiteCoisometryᴴ *
+    verticalTensor (M.blockOp 2) v = S.relabeledTwoSiteCoisometryᴴ *
       verticalSectorBlockDiagonal S.relabeledTwoSiteBondDim
         S.relabeledTwoSiteMultiplicity (fun γ ↦
           Matrix.kroneckerMap (· * ·)
@@ -384,7 +391,7 @@ theorem relabeledTwoSiteCoisometry_reconstruction_verticalTensor
             (S.decomposition.tensor (S.relabel γ) v)) *
       S.relabeledTwoSiteCoisometry := by
   apply S.relabeledTwoSiteCoisometry_reconstruction
-    (X := verticalTensor (blockTwo M) v)
+    (X := verticalTensor (M.blockOp 2) v)
     (Y := fun β ↦ Matrix.kroneckerMap (· * ·)
       (Matrix.diagonal (S.decomposition.weight β))
       (S.decomposition.tensor β v))
@@ -399,17 +406,19 @@ Source: arXiv:1606.00608, Appendix C.4, lines 2048--2064 and 2078--2079. -/
 theorem twoSiteAmbientSectorRetraction_verticalTensor
     (S : TwoSiteMultiplicitySpectrum H) (v : Fin D × Fin D) :
     S.twoSiteAmbientSectorRetraction
-        (Matrix.equivReindexMap (blockedIndexEquiv d)
-          (verticalTensor (blockTwo M) v)) =
+        (Matrix.equivReindexMap (finTwoArrowEquiv (Fin d))
+          (verticalTensor (M.blockOp 2) v)) =
       fun γ ↦ verticalMultiplicityTrace H.weight γ •
         S.decomposition.tensor (S.relabel γ) v := by
   rw [twoSiteAmbientSectorRetraction_apply]
   have hReindex :
-      Matrix.equivReindexMap (blockedIndexEquiv d).symm
-          (Matrix.equivReindexMap (blockedIndexEquiv d)
-            (verticalTensor (blockTwo M) v)) =
-        verticalTensor (blockTwo M) v := by
-    simp [Matrix.equivReindexMap, Matrix.coe_reindexLinearEquiv]
+      Matrix.equivReindexMap (finTwoArrowEquiv (Fin d)).symm
+          (Matrix.equivReindexMap (finTwoArrowEquiv (Fin d))
+            (verticalTensor (M.blockOp 2) v)) =
+        verticalTensor (M.blockOp 2) v := by
+    ext i j
+    simp only [Matrix.equivReindexMap, LinearEquiv.coe_coe, Matrix.coe_reindexLinearEquiv,
+      Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm, Equiv.symm_apply_apply]
   rw [hReindex, verticalSectorAmbientRetraction_apply,
     S.relabeledTwoSiteCoisometry_forward_verticalTensor v,
     retainedVerticalSectorPartialTrace_weightedBlockDiagonal]
@@ -425,10 +434,10 @@ theorem twoSiteNormalizedAmbientSectorRestoration_trace_smul_verticalTensor
     S.twoSiteNormalizedAmbientSectorRestoration
         (fun γ ↦ verticalMultiplicityTrace H.weight γ •
           S.decomposition.tensor (S.relabel γ) v) =
-      Matrix.equivReindexMap (blockedIndexEquiv d)
-        (verticalTensor (blockTwo M) v) := by
+      Matrix.equivReindexMap (finTwoArrowEquiv (Fin d))
+        (verticalTensor (M.blockOp 2) v) := by
   rw [twoSiteNormalizedAmbientSectorRestoration_apply]
-  apply congrArg (Matrix.equivReindexMap (blockedIndexEquiv d))
+  apply congrArg (Matrix.equivReindexMap (finTwoArrowEquiv (Fin d)))
   have hScaled :
       (fun γ ↦ verticalMultiplicityTrace H.weight γ •
           S.decomposition.tensor (S.relabel γ) v) =

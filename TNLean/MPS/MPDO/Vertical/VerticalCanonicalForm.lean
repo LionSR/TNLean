@@ -10,7 +10,7 @@ import TNLean.MPS.MPDO.Vertical.VerticalBNTConstruction
 import TNLean.MPS.MPDO.Vertical.CPSVOriginalSpaceLemmaL
 import TNLean.MPS.MPDO.Vertical.CPSVPeriodicExclusion
 import TNLean.MPS.MPDO.Vertical.HorizontalBlocking
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 import TNLean.MPS.CanonicalForm.PhysicalReindex
 import QICLean.Algebra.Combinatorics.FinSum
@@ -29,8 +29,7 @@ row gives the required coisometry and exact reconstruction.
 
 * `MPOTensor.verticalCF_of_grouping_and_gramDressing`: grouped vertical BNT
   data and the pairwise Figure 8 hypothesis imply vertical canonical form.
-* `MPOTensor.isCanonicalForm_blockTensor`,
-  `MPOTensor.isCanonicalForm_blockTwo`: literal CPSV canonical form and MPO physical
+* `MPOTensor.isCanonicalForm_blockOp`: literal CPSV canonical form and MPO physical
   blocking.
 
 ## References
@@ -296,8 +295,7 @@ tensors on the pair alphabet.
 
 ### Main results
 
-* `MPOTensor.isCanonicalForm_blockTensor`
-* `MPOTensor.isCanonicalForm_blockTwo`
+* `MPOTensor.isCanonicalForm_blockOp`
 
 ### References
 
@@ -309,7 +307,7 @@ open scoped Matrix ComplexOrder
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] {D : ℕ}
 
 /-- Literal CPSV canonical form is preserved by arbitrary positive MPO physical
 blocking.
@@ -317,23 +315,19 @@ blocking.
 Source: arXiv:1606.00608, lines 636--659 define MPDO coarse graining by
 physical blocking and its two-site tensor maps; arbitrary positive blocking is
 the iterated form of the same operation. -/
-theorem isCanonicalForm_blockTensor {M : MPOTensor d D}
+theorem isCanonicalForm_blockOp {M : MPTensor (α × α) (Fin D)}
     (hM : MPTensor.IsCanonicalForm M) (p : ℕ) (hp : 0 < p) :
-    MPTensor.IsCanonicalForm (blockTensor M p) := by
-  rw [blockTensor_eq_reindexPhysical_block]
-  exact (hM.block p hp).reindexPhysical (blockedPairIndexEquiv d p)
+    MPTensor.IsCanonicalForm (M.blockOp p) := by
+  rw [MPTensor.blockOp_eq_reindexPhysical_block]
+  exact (hM.block p hp).reindexPhysical _
 
-/-- Literal CPSV canonical form is preserved by concrete two-site MPO
-blocking.
-
-Source: arXiv:1606.00608, lines 636--659, especially the two-site maps
-`M_2(X)` and equations `eq:Smap`--`eq:Tmap`. -/
-theorem isCanonicalForm_blockTwo {M : MPOTensor d D}
-    (hM : MPTensor.IsCanonicalForm M) :
-    MPTensor.IsCanonicalForm (blockTwo M) := by
-  have h := (isCanonicalForm_blockTensor hM 2 (by norm_num)).reindexPhysical
-    (Equiv.prodCongr (twoSiteBlockEquiv d) (twoSiteBlockEquiv d))
-  exact h
+/-- Bijective relabelling of the physical alphabet preserves the MPDO condition. -/
+theorem IsMPDO.reindexPhysical {α' : Type*} [Fintype α']
+    {M : MPTensor (α × α) (Fin D)} (hM : IsMPDO M) (e : α' ≃ α) :
+    IsMPDO (reindexPhysical e M) := by
+  intro N hN
+  rw [mpo_reindexPhysical]
+  exact (hM N hN).submatrix _
 
 end MPOTensor
 
@@ -409,51 +403,98 @@ open scoped Matrix ComplexOrder
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+private theorem reindexPhysical_symm_self {α α' : Type*} {D : ℕ} (e : α ≃ α')
+    (M : MPTensor (α × α) (Fin D)) :
+    reindexPhysical e (reindexPhysical e.symm M) = M := by
+  funext ⟨i, j⟩
+  simp [reindexPhysical]
+
+variable {α : Type*} [Fintype α] {D : ℕ}
 
 /-- The two canonical-form-specific inputs of the grouped vertical
 construction.
 
 The first field groups the normal vertical sectors by matrix-product-vector
-phase class while retaining their physical reducing isometries. The second
-field compares the Gram dressings of any two positive vertical corners of a
-common representative.
+phase class while retaining their physical reducing isometries (after
+identifying the physical alphabet with `Fin n`). The second field compares the
+Gram dressings of any two positive vertical corners of a common representative.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1863--1921. -/
-structure HasVerticalBNTGroupingInputs (M : MPOTensor d D) : Prop where
-  /-- The phase-class grouping with physical reducing isometries. -/
-  grouping : HasVerticalBNTGroupingWithIsometry M
+structure HasVerticalBNTGroupingInputs (M : MPTensor (α × α) (Fin D)) : Prop where
+  /-- The phase-class grouping with physical reducing isometries on an
+  equivalent finite alphabet. -/
+  grouping : ∃ (n : ℕ) (e : α ≃ Fin n),
+    HasVerticalBNTGroupingWithIsometry (reindexPhysical e.symm M)
   /-- The pairwise Figure 8 comparison of two positive vertical corners. -/
   gramDressing : HasGroupedCornerGramDressing M
+
+/-- Construct grouped vertical inputs directly on `Fin d`. -/
+theorem HasVerticalBNTGroupingInputs.of_fin {d : ℕ} {M : MPOTensor d D}
+    (hGrouping : HasVerticalBNTGroupingWithIsometry M)
+    (hDressing : HasGroupedCornerGramDressing M) :
+    HasVerticalBNTGroupingInputs M := by
+  refine ⟨⟨d, Equiv.refl (Fin d), ?_⟩, hDressing⟩
+  have hEq : reindexPhysical (Equiv.refl (Fin d)).symm M = M := by
+    funext ⟨i, j⟩; rfl
+  rwa [hEq]
+
+/-- Bijective relabelling of the physical alphabet preserves the grouped
+vertical inputs. -/
+theorem HasVerticalBNTGroupingInputs.reindexPhysical {α' : Type*}
+    [Fintype α'] {M : MPTensor (α × α) (Fin D)}
+    (h : HasVerticalBNTGroupingInputs M) (e : α' ≃ α) :
+    HasVerticalBNTGroupingInputs (MPOTensor.reindexPhysical e M) := by
+  obtain ⟨⟨n, e₀, hG⟩, hD⟩ := h
+  refine ⟨⟨n, e.trans e₀, ?_⟩, hD.reindexPhysical e⟩
+  have hEq : MPOTensor.reindexPhysical (e.trans e₀).symm (MPOTensor.reindexPhysical e M) =
+      MPOTensor.reindexPhysical e₀.symm M := by
+    funext ⟨i, j⟩
+    simp [MPOTensor.reindexPhysical]
+  rwa [hEq]
 
 /-- Both inputs of the grouped vertical construction give vertical canonical
 form.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1863--1921. -/
-theorem HasVerticalBNTGroupingInputs.verticalCF {M : MPOTensor d D}
-    (h : HasVerticalBNTGroupingInputs M) : IsVerticalCF M :=
-  verticalCF_of_grouping_and_gramDressing M h.grouping h.gramDressing
+theorem HasVerticalBNTGroupingInputs.verticalCF [DecidableEq α]
+    {M : MPTensor (α × α) (Fin D)}
+    (h : HasVerticalBNTGroupingInputs M) : IsVerticalCF M := by
+  obtain ⟨⟨n, e, hG⟩, hD⟩ := h
+  have hCF := verticalCF_of_grouping_and_gramDressing (MPOTensor.reindexPhysical e.symm M)
+    hG (hD.reindexPhysical e.symm)
+  simpa [reindexPhysical_symm_self] using hCF.reindexPhysical e
 
 /-- BNT-refined horizontal form compares the Gram dressings of two
 positive vertical corners of a common representative.
 
 Source: arXiv:1606.00608, proof of Proposition 4.13, Figures 7--8 and lines
 1909--1919. -/
-theorem IsHorizontalCF.hasGroupedCornerGramDressing (M : MPOTensor d D)
+theorem IsHorizontalCF.hasGroupedCornerGramDressing (M : MPTensor (α × α) (Fin D))
     (hHorizontal : IsHorizontalCF M) (hM : IsMPDO M) :
     HasGroupedCornerGramDressing M := by
-  intro n A VX VY X Y cX cY hcX hcY hcornerX hcornerY
-  exact hHorizontal.gramDressing_eq_of_two_grouped_corners M hM
-    A VX VY X Y cX cY hcX hcY hcornerX hcornerY
+  let e : α ≃ Fin (Fintype.card α) := Fintype.equivFin α
+  let M' : MPOTensor (Fintype.card α) D := MPOTensor.reindexPhysical e.symm M
+  have hH' : IsHorizontalCF M' := hHorizontal.reindexPhysical e.symm
+  have hM' : IsMPDO M' := hM.reindexPhysical e.symm
+  have hD' : HasGroupedCornerGramDressing M' := fun A VX VY X Y cX cY hcX hcY hX hY ↦
+    hH'.gramDressing_eq_of_two_grouped_corners M' hM' A VX VY X Y cX cY hcX hcY hX hY
+  have hEq : MPOTensor.reindexPhysical e M' = M := reindexPhysical_symm_self e M
+  intro n A VX VY X Y cX cY hcX hcY hX hY
+  exact hD'.reindexPhysical e A VX VY X Y cX cY hcX hcY
+    (by simpa [hEq] using hX) (by simpa [hEq] using hY)
 
 /-- A matrix product density operator in BNT-refined horizontal
 form supplies both inputs of the grouped vertical construction.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1895--1919. -/
-theorem IsHorizontalCF.hasVerticalBNTGroupingInputs (M : MPOTensor d D)
+theorem IsHorizontalCF.hasVerticalBNTGroupingInputs (M : MPTensor (α × α) (Fin D))
     (hHorizontal : IsHorizontalCF M) (hM : IsMPDO M) :
-    HasVerticalBNTGroupingInputs M :=
-  ⟨hHorizontal.exists_verticalBNTGrouping_with_isometry M hM,
+    HasVerticalBNTGroupingInputs M := by
+  let e : α ≃ Fin (Fintype.card α) := Fintype.equivFin α
+  let M' : MPOTensor (Fintype.card α) D := MPOTensor.reindexPhysical e.symm M
+  have hH' : IsHorizontalCF M' := hHorizontal.reindexPhysical e.symm
+  have hM' : IsMPDO M' := hM.reindexPhysical e.symm
+  exact ⟨⟨Fintype.card α, e, hH'.exists_verticalBNTGrouping_with_isometry M' hM'⟩,
     hHorizontal.hasGroupedCornerGramDressing M hM⟩
 
 end MPOTensor
@@ -462,35 +503,51 @@ namespace MPTensor.IsCanonicalForm
 
 open MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] {D : ℕ}
 
 /-- Literal CPSV canonical form compares the Gram dressings of two positive
 vertical corners of a common representative.
 
 Source: arXiv:1606.00608, proof of Proposition 4.13, Figures 7--8 and lines
 1909--1919. -/
-theorem hasGroupedCornerGramDressing (M : MPOTensor d D)
+theorem hasGroupedCornerGramDressing (M : MPTensor (α × α) (Fin D))
     (hCanonical : IsCanonicalForm M) (hM : MPOTensor.IsMPDO M) :
     MPOTensor.HasGroupedCornerGramDressing M := by
-  intro n A VX VY X Y cX cY hcX hcY hcornerX hcornerY
-  exact hCanonical.gramDressing_eq_of_two_grouped_corners M hM
-    A VX VY X Y cX cY hcX hcY hcornerX hcornerY
+  let e : α ≃ Fin (Fintype.card α) := Fintype.equivFin α
+  let M' : MPOTensor (Fintype.card α) D := MPOTensor.reindexPhysical e.symm M
+  have hC' : IsCanonicalForm M' :=
+    hCanonical.reindexPhysical (Equiv.prodCongr e.symm e.symm)
+  have hM' : MPOTensor.IsMPDO M' := hM.reindexPhysical e.symm
+  have hD' : MPOTensor.HasGroupedCornerGramDressing M' :=
+    fun A VX VY X Y cX cY hcX hcY hX hY ↦
+      hC'.gramDressing_eq_of_two_grouped_corners M' hM' A VX VY X Y cX cY hcX hcY hX hY
+  have hEq : MPOTensor.reindexPhysical e M' = M := by
+    funext ⟨i, j⟩
+    simp [M', MPOTensor.reindexPhysical]
+  intro n A VX VY X Y cX cY hcX hcY hX hY
+  exact hD'.reindexPhysical e A VX VY X Y cX cY hcX hcY
+    (by simpa [hEq] using hX) (by simpa [hEq] using hY)
 
 /-- A matrix product density operator in literal CPSV canonical form supplies
 both inputs of the grouped vertical construction.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1895--1919. -/
-theorem hasVerticalBNTGroupingInputs (M : MPOTensor d D)
+theorem hasVerticalBNTGroupingInputs (M : MPTensor (α × α) (Fin D))
     (hCanonical : IsCanonicalForm M) (hM : MPOTensor.IsMPDO M) :
-    MPOTensor.HasVerticalBNTGroupingInputs M :=
-  ⟨hCanonical.exists_verticalBNTGrouping_with_isometry M hM,
+    MPOTensor.HasVerticalBNTGroupingInputs M := by
+  let e : α ≃ Fin (Fintype.card α) := Fintype.equivFin α
+  let M' : MPOTensor (Fintype.card α) D := MPOTensor.reindexPhysical e.symm M
+  have hC' : IsCanonicalForm M' :=
+    hCanonical.reindexPhysical (Equiv.prodCongr e.symm e.symm)
+  have hM' : MPOTensor.IsMPDO M' := hM.reindexPhysical e.symm
+  exact ⟨⟨Fintype.card α, e, hC'.exists_verticalBNTGrouping_with_isometry M' hM'⟩,
     hCanonical.hasGroupedCornerGramDressing M hM⟩
 
 end MPTensor.IsCanonicalForm
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- The grouped vertical data together with the three properties of the
 two-site vertical tensor used in the product decomposition. The separate
@@ -498,7 +555,7 @@ fields keep the source hypotheses visible in each application.
 
 Source: CPSV16, Proposition 4.13, lines 1873--1921, and Appendix C.4,
 lines 2020--2029. -/
-structure HasVerticalBNTProductInputs (M : MPOTensor d D) : Prop where
+structure HasVerticalBNTProductInputs (M : MPTensor (α × α) (Fin D)) : Prop where
   /-- Grouping and comparison of positive vertical corners.
   Source: CPSV16, Proposition IV.12, equation `UMU-appendix` and the
   Gram comparison preceding equation `eq3:proof.IV.12`. -/
@@ -506,38 +563,70 @@ structure HasVerticalBNTProductInputs (M : MPOTensor d D) : Prop where
   /-- Grouping and pairwise Gram comparison for the two-site tensor, obtained
   by applying Proposition IV.12 after blocking. Source: CPSV16,
   Proposition IV.12, equation `UMU-appendix`. -/
-  blockedGroupingInputs : HasVerticalBNTGroupingInputs (blockTwo M)
+  blockedGroupingInputs : HasVerticalBNTGroupingInputs (M.blockOp 2)
   /-- Orthogonal invariant projectors of the two-site vertical tensor are
   reducing projectors. Source: CPSV16, proof of Proposition IV.12,
   first paragraph after equation `UMU-appendix`. -/
-  projectorClosure : MPSTensor.HasInvariantProjectorClosure (verticalTensor (blockTwo M))
+  projectorClosure : MPSTensor.HasInvariantProjectorClosure (verticalTensor (M.blockOp 2))
   /-- The two-site vertical tensor has no nontrivial periodic vectors.
   Source: CPSV16, proof of Proposition IV.12, equation `eq2:proof.IV.12`
   and the preceding paragraph. -/
-  noPeriodicVectors : MPSTensor.HasNoPeriodicVectors (verticalTensor (blockTwo M))
+  noPeriodicVectors : MPSTensor.HasNoPeriodicVectors (verticalTensor (M.blockOp 2))
   /-- A nonzero two-site corner has a nonzero sector compression at some
   length. Source: CPSV16, proof of Proposition IV.12, paragraph beginning
   "Since ... CF in the horizontal direction" before equation
   `eq3:proof.IV.12`. -/
   sectorCompressionSeparation :
-    ∀ P : Matrix (Fin (d * d)) (Fin (d * d)) ℂ,
-      (∃ v, P * verticalTensor (blockTwo M) v * P ≠ 0) →
-        ∃ N, sectorCompression (blockTwo M) P N ≠ 0
+    ∀ P : Matrix (Fin 2 → α) (Fin 2 → α) ℂ,
+      (∃ v, P * verticalTensor (M.blockOp 2) v * P ≠ 0) →
+        ∃ N, sectorCompression (M.blockOp 2) P N ≠ 0
+
+private theorem sectorCompressionSeparation_of_reindex {α' : Type*}
+    [Fintype α'] [DecidableEq α'] {M : MPTensor (α × α) (Fin D)} (e : α ≃ α')
+    (hSep : ∀ P : Matrix α' α' ℂ,
+      (∃ v, P * verticalTensor (MPOTensor.reindexPhysical e.symm M) v * P ≠ 0) →
+        ∃ N, sectorCompression (MPOTensor.reindexPhysical e.symm M) P N ≠ 0) :
+    ∀ P : Matrix α α ℂ,
+      (∃ v, P * verticalTensor M v * P ≠ 0) →
+        ∃ N, sectorCompression M P N ≠ 0 := by
+  intro P ⟨v, hv⟩
+  let Q : Matrix α' α' ℂ := P.submatrix e.symm e.symm
+  have hQ : ∃ v, Q * verticalTensor (MPOTensor.reindexPhysical e.symm M) v * Q ≠ 0 := by
+    refine ⟨v, fun h0 ↦ hv ?_⟩
+    have hsub : (P * verticalTensor M v * P).submatrix e.symm e.symm = 0 := by
+      simpa [Q, verticalTensor_reindexPhysical, Matrix.submatrix_mul_equiv] using h0
+    ext i j
+    have hij := congrArg (fun X ↦ X (e i) (e j)) hsub
+    simpa [Matrix.submatrix_apply] using hij
+  obtain ⟨N, hN⟩ := hSep Q hQ
+  refine ⟨N, fun h0 ↦ hN ?_⟩
+  rw [show Q = P.submatrix e.symm e.symm from rfl, sectorCompression_reindexPhysical, h0]
+  simp
 
 /-- BNT-refined horizontal form supplies the product inputs.
 
 Source: CPSV16, Proposition 4.13, lines 1873--1921. -/
-theorem IsHorizontalCF.hasVerticalBNTProductInputs (M : MPOTensor d D)
+theorem IsHorizontalCF.hasVerticalBNTProductInputs (M : MPTensor (α × α) (Fin D))
     (hHorizontal : IsHorizontalCF M) (hM : IsMPDO M) :
     HasVerticalBNTProductInputs M := by
-  let hTwo := hHorizontal.blockTwo
-  let hMTwo := hM.blockTwo
+  let hTwo := hHorizontal.blockOp 2 (by omega)
+  let hMTwo := hM.blockOp 2 (by omega)
+  let e : (Fin 2 → α) ≃ Fin (Fintype.card (Fin 2 → α)) := Fintype.equivFin (Fin 2 → α)
+  let M₂' : MPOTensor (Fintype.card (Fin 2 → α)) D :=
+    MPOTensor.reindexPhysical e.symm (M.blockOp 2)
+  have hTwo' : IsHorizontalCF M₂' := hTwo.reindexPhysical e.symm
+  have hMTwo' : IsMPDO M₂' := hMTwo.reindexPhysical e.symm
+  have hVert : (fun v ↦ (verticalTensor M₂' v).submatrix e e) =
+      verticalTensor (M.blockOp 2) := by
+    funext v
+    ext i j
+    simp [M₂', verticalTensor_reindexPhysical]
   exact ⟨hHorizontal.hasVerticalBNTGroupingInputs M hM,
-    hTwo.hasVerticalBNTGroupingInputs (MPOTensor.blockTwo M) hMTwo,
-    hTwo.hasInvariantProjectorClosure_verticalTensor (MPOTensor.blockTwo M) hMTwo,
-    hasNoPeriodicVectors_verticalTensor_of_horizontalCF (MPOTensor.blockTwo M) hMTwo hTwo,
-    fun P hP ↦ hTwo.exists_sectorCompression_ne_zero_of_corner
-      (MPOTensor.blockTwo M) P hP⟩
+    hTwo.hasVerticalBNTGroupingInputs (M.blockOp 2) hMTwo,
+    hVert ▸ (hTwo'.hasInvariantProjectorClosure_verticalTensor M₂' hMTwo').reindexBond e,
+    hVert ▸ (hasNoPeriodicVectors_verticalTensor_of_horizontalCF M₂' hMTwo' hTwo').reindexBond e,
+    sectorCompressionSeparation_of_reindex e (fun P hP ↦
+      hTwo'.exists_sectorCompression_ne_zero_of_corner M₂' P hP)⟩
 
 end MPOTensor
 
@@ -545,24 +634,35 @@ namespace MPTensor.IsCanonicalForm
 
 open MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- Literal CPSV canonical form supplies the product inputs independently of
 BNT-refined horizontal form.
 
 Source: CPSV16, Proposition 4.13, lines 1873--1921. -/
-theorem hasVerticalBNTProductInputs (M : MPOTensor d D)
+theorem hasVerticalBNTProductInputs (M : MPTensor (α × α) (Fin D))
     (hCanonical : IsCanonicalForm M) (hM : MPOTensor.IsMPDO M) :
     MPOTensor.HasVerticalBNTProductInputs M := by
-  let hTwo := MPOTensor.isCanonicalForm_blockTwo hCanonical
-  let hMTwo := hM.blockTwo
+  let hTwo := MPOTensor.isCanonicalForm_blockOp hCanonical 2 (by omega)
+  let hMTwo := hM.blockOp 2 (by omega)
+  let e : (Fin 2 → α) ≃ Fin (Fintype.card (Fin 2 → α)) := Fintype.equivFin (Fin 2 → α)
+  let M₂' : MPOTensor (Fintype.card (Fin 2 → α)) D :=
+    MPOTensor.reindexPhysical e.symm (M.blockOp 2)
+  have hTwo' : IsCanonicalForm M₂' :=
+    hTwo.reindexPhysical (Equiv.prodCongr e.symm e.symm)
+  have hMTwo' : MPOTensor.IsMPDO M₂' := hMTwo.reindexPhysical e.symm
+  have hVert : (fun v ↦ (MPOTensor.verticalTensor M₂' v).submatrix e e) =
+      MPOTensor.verticalTensor (M.blockOp 2) := by
+    funext v
+    ext i j
+    simp [M₂', MPOTensor.verticalTensor_reindexPhysical]
   exact ⟨hCanonical.hasVerticalBNTGroupingInputs M hM,
-    hTwo.hasVerticalBNTGroupingInputs (MPOTensor.blockTwo M) hMTwo,
-    hTwo.hasInvariantProjectorClosure_verticalTensor (MPOTensor.blockTwo M) hMTwo,
-    MPOTensor.hasNoPeriodicVectors_verticalTensor_of_canonicalForm
-      (MPOTensor.blockTwo M) hMTwo hTwo,
-    fun P hP ↦ hTwo.exists_sectorCompression_ne_zero_of_corner
-      (MPOTensor.blockTwo M) P hP⟩
+    hTwo.hasVerticalBNTGroupingInputs (M.blockOp 2) hMTwo,
+    hVert ▸ (hTwo'.hasInvariantProjectorClosure_verticalTensor M₂' hMTwo').reindexBond e,
+    hVert ▸ (MPOTensor.hasNoPeriodicVectors_verticalTensor_of_canonicalForm
+      M₂' hMTwo' hTwo').reindexBond e,
+    MPOTensor.sectorCompressionSeparation_of_reindex e (fun P hP ↦
+      hTwo'.exists_sectorCompression_ne_zero_of_corner M₂' P hP)⟩
 
 end MPTensor.IsCanonicalForm
 
@@ -574,7 +674,7 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- A matrix product density operator in BNT-refined horizontal form
 is also in vertical canonical form.
@@ -585,7 +685,7 @@ weights, orthogonal isometric ranges, intertwinings, and exact reconstruction
 then combine to give the vertical coisometry.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1863--1921. -/
-theorem verticalCF_of_horizontalCF (M : MPOTensor d D)
+theorem verticalCF_of_horizontalCF (M : MPTensor (α × α) (Fin D))
     (hHorizontal : IsHorizontalCF M) (hM : IsMPDO M) :
     IsVerticalCF M :=
   (hHorizontal.hasVerticalBNTGroupingInputs M hM).verticalCF
@@ -598,17 +698,18 @@ section
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- A matrix product density operator in BNT-refined horizontal form
 and its two-site blocking are both in vertical canonical form.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 1951--1956. -/
-theorem verticalCF_and_blockTwo_of_horizontalCF (M : MPOTensor d D)
+theorem verticalCF_and_blockOp_two_of_horizontalCF (M : MPTensor (α × α) (Fin D))
     (hHorizontal : IsHorizontalCF M) (hM : IsMPDO M) :
-    IsVerticalCF M ∧ IsVerticalCF (blockTwo M) :=
+    IsVerticalCF M ∧ IsVerticalCF (M.blockOp 2) :=
   ⟨verticalCF_of_horizontalCF M hHorizontal hM,
-    verticalCF_of_horizontalCF (blockTwo M) hHorizontal.blockTwo hM.blockTwo⟩
+    verticalCF_of_horizontalCF (M.blockOp 2)
+      (hHorizontal.blockOp 2 (by omega)) (hM.blockOp 2 (by omega))⟩
 
 end MPOTensor
 
@@ -620,7 +721,7 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- A matrix product density operator in literal CPSV canonical form is also
 in vertical canonical form.
@@ -632,7 +733,7 @@ with orientation $U U^\dagger=I$, and the two direct-sum identities follow from
 the exact letterwise reconstruction.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1863--1921. -/
-theorem verticalCF_of_canonicalForm (M : MPOTensor d D)
+theorem verticalCF_of_canonicalForm (M : MPTensor (α × α) (Fin D))
     (hCanonical : MPTensor.IsCanonicalForm M)
     (hM : IsMPDO M) :
     IsVerticalCF M :=

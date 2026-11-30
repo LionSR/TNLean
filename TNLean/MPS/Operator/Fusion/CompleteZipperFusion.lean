@@ -27,12 +27,13 @@ open Matrix
 
 namespace MPOTensor
 
-universe u
+universe u v
 
 namespace CompleteZipperFusionFamily
 
-variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-variable (Fus : CompleteZipperFusionFamily Λ p)
+variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
+variable {α : Type v} [Fintype α] [DecidableEq α]
+variable (Fus : CompleteZipperFusionFamily Λ α)
 
 /-- The source-oriented full change of triple-fusion basis.  It maps the
 left-associated fusion coordinates to the right-associated fusion coordinates.
@@ -51,7 +52,7 @@ final-block letters.
 Source: arXiv:1511.08090, equations `zippercondition2`, `pentagon3`, and the
 argument at lines 247--277. -/
 theorem rightTripleDirectSumLetter_mul_fullPrintedFMatrix
-    (a b c : Λ) (i l : Fin p) :
+    (a b c : Λ) (i l : α) :
     Fus.rightTripleDirectSumLetter a b c i l * Fus.fullPrintedFMatrix a b c =
       Fus.fullPrintedFMatrix a b c * Fus.leftTripleDirectSumLetter a b c i l := by
   unfold fullPrintedFMatrix
@@ -167,30 +168,30 @@ def leftFinalRow (a b c d : Λ) :
 
 private theorem rectangularIntertwiner_eq_zero (d e : Λ) (hde : d ≠ e)
     (C : Matrix (Fin (Fus.bondDim d)) (Fin (Fus.bondDim e)) ℂ)
-    (hC : ∀ (i k : Fin p), Fus.tensor d (i, k) * C = C * Fus.tensor e (i, k)) :
+    (hC : ∀ (i k : α), Fus.tensor d (i, k) * C = C * Fus.tensor e (i, k)) :
     C = 0 := by
   classical
   calc
     C = (1 : Matrix (Fin (Fus.bondDim d)) (Fin (Fus.bondDim d)) ℂ) * C := by
       rw [Matrix.one_mul]
-    _ = (∑ i : Fin p, ∑ k : Fin p,
+    _ = (∑ i : α, ∑ k : α,
           Fus.finalBlockSelector d (i, k) • Fus.tensor d (i, k)) * C := by
       rw [Fus.finalBlockSelector_sum d d]
       simp
-    _ = ∑ i : Fin p, ∑ k : Fin p,
+    _ = ∑ i : α, ∑ k : α,
           (Fus.finalBlockSelector d (i, k) • Fus.tensor d (i, k)) * C := by
       rw [Matrix.sum_mul]
       congr 1
       funext i
       rw [Matrix.sum_mul]
-    _ = ∑ i : Fin p, ∑ k : Fin p,
+    _ = ∑ i : α, ∑ k : α,
           C * (Fus.finalBlockSelector d (i, k) • Fus.tensor e (i, k)) := by
       apply Finset.sum_congr rfl
       intro i hi
       apply Finset.sum_congr rfl
       intro k hk
       rw [Matrix.smul_mul, Matrix.mul_smul, hC]
-    _ = C * (∑ i : Fin p, ∑ k : Fin p,
+    _ = C * (∑ i : α, ∑ k : α,
           Fus.finalBlockSelector d (i, k) • Fus.tensor e (i, k)) := by
       rw [Matrix.mul_sum]
       congr 1
@@ -229,7 +230,7 @@ theorem fullPrintedFMatrix_finalSector_eq_zero
     fun u v => Fus.fullPrintedFMatrix a b c
       (Fus.rightFinalRow a b c d ⟨mR, u⟩)
       (Fus.leftFinalRow a b c d' ⟨mL, v⟩)
-  have hC : ∀ (i k : Fin p), Fus.tensor d (i, k) * C = C * Fus.tensor d' (i, k) := by
+  have hC : ∀ (i k : α), Fus.tensor d (i, k) * C = C * Fus.tensor d' (i, k) := by
     intro i k
     funext u v
     have hFull := Fus.rightTripleDirectSumLetter_mul_fullPrintedFMatrix a b c i k
@@ -448,10 +449,11 @@ arXiv:2203.12563v3, `1Fsymbol` and `eq:F_symbol2`.
 
 namespace MPOTensor.CompleteZipperFusionFamily
 
-universe u
+universe u v
 
-variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-  (Fus : CompleteZipperFusionFamily Λ p)
+variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
+  {α : Type v} [Fintype α] [DecidableEq α]
+  (Fus : CompleteZipperFusionFamily Λ α)
 
 /-- A fixed pair of multiplicity indices in the actual triple-tree
 comparison leaves the printed coefficient times the identity final bond. -/

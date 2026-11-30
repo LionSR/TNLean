@@ -50,13 +50,14 @@ one of the ambient tensor.
 
 Source: CPSV16, canonical nonzero-sector decomposition at lines 214--230. -/
 theorem projectorClosure_and_noPeriodicVectors_of_coisometry_reconstruction
-    {α : Type*} [Fintype α] {D n : ℕ} (A : MPTensor α (Fin D)) (C : MPTensor α (Fin n))
-    (U : Matrix (Fin n) (Fin D) ℂ) (hU : U * Uᴴ = 1)
+    {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β] {n : ℕ}
+    (A : MPTensor α β) (C : MPTensor α (Fin n))
+    (U : Matrix (Fin n) β ℂ) (hU : U * Uᴴ = 1)
     (hreconstruct : ∀ i, A i = Uᴴ * C i * U)
     (hClosure : HasInvariantProjectorClosure A)
     (hPer : HasNoPeriodicVectors A) :
     HasInvariantProjectorClosure C ∧ HasNoPeriodicVectors C := by
-  let V : Matrix (Fin D) (Fin n) ℂ := Uᴴ
+  let V : Matrix β (Fin n) ℂ := Uᴴ
   have hV : Vᴴ * V = 1 := by
     simpa [V] using hU
   have hint : ∀ i, A i * V = V * C i := by
@@ -90,20 +91,47 @@ theorem projectorClosure_and_noPeriodicVectors_of_coisometry_reconstruction
         simp only [Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ V, hV,
           Matrix.one_mul, Matrix.mul_one]
   constructor
-  · rw [← hcompress]
-    exact hasInvariantProjectorClosure_compress_of_commutes A hClosure V hV hComm
+  · let e : β ≃ Fin (Fintype.card β) := Fintype.equivFin β
+    let A' : MPTensor α (Fin (Fintype.card β)) := fun i ↦ (A i).submatrix e.symm e.symm
+    let V' : Matrix (Fin (Fintype.card β)) (Fin n) ℂ := V.submatrix e.symm id
+    have hV' : V'ᴴ * V' = 1 := by
+      dsimp only [V']
+      rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv _ _ id e.symm id, hV]
+      rfl
+    have hComm' : ∀ i, A' i * (V' * V'ᴴ) = (V' * V'ᴴ) * A' i := by
+      intro i
+      have hVV' : V' * V'ᴴ = (V * Vᴴ).submatrix e.symm e.symm := by
+        dsimp only [V']
+        rw [Matrix.conjTranspose_submatrix]
+        exact Matrix.submatrix_mul_equiv V Vᴴ e.symm (Equiv.refl (Fin n)) e.symm
+      rw [hVV']
+      dsimp only [A']
+      rw [Matrix.submatrix_mul_equiv _ _ e.symm e.symm e.symm, hComm i,
+        ← Matrix.submatrix_mul_equiv _ _ e.symm e.symm e.symm]
+    have hcompress' : (fun i ↦ V'ᴴ * A' i * V') = C := by
+      funext i
+      rw [← hcompress]
+      dsimp only [A', V']
+      rw [Matrix.conjTranspose_submatrix,
+        Matrix.submatrix_mul_equiv _ _ id e.symm e.symm,
+        Matrix.submatrix_mul_equiv _ _ id e.symm id]
+      rfl
+    rw [← hcompress']
+    exact hasInvariantProjectorClosure_compress_of_commutes A' (hClosure.reindexBond e.symm)
+      V' hV' hComm'
   · exact hPer.of_isometry_intertwine V hV hint
 
 end MPSTensor
 
 namespace MPOTensor
 
-/-- The Kronecker square of a rectangular vertical coisometry, with both
-product index spaces encoded by the standard finite-product equivalence. -/
+/-- The Kronecker square of a rectangular vertical coisometry, with rows encoded
+by `finProdFinEquiv` and columns indexed by two-site configurations
+`Fin 2 → Fin d`. -/
 noncomputable def verticalCoisometrySquare {d n : ℕ}
     (U : Matrix (Fin n) (Fin d) ℂ) :
-    Matrix (Fin (n * n)) (Fin (d * d)) ℂ :=
-  (U ⊗ₖ U).submatrix finProdFinEquiv.symm finProdFinEquiv.symm
+    Matrix (Fin (n * n)) (Fin 2 → Fin d) ℂ :=
+  (U ⊗ₖ U).submatrix finProdFinEquiv.symm (finTwoArrowEquiv (Fin d))
 
 /-- The Kronecker square of a coisometry is again a coisometry. -/
 theorem verticalCoisometrySquare_isCoisometry {d n : ℕ}
@@ -111,7 +139,7 @@ theorem verticalCoisometrySquare_isCoisometry {d n : ℕ}
     verticalCoisometrySquare U * (verticalCoisometrySquare U)ᴴ = 1 := by
   unfold verticalCoisometrySquare
   rw [Matrix.conjTranspose_submatrix,
-    Matrix.submatrix_mul_equiv _ _ _ finProdFinEquiv.symm _,
+    Matrix.submatrix_mul_equiv _ _ _ (finTwoArrowEquiv (Fin d)) _,
     Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul, hU,
     Matrix.one_kronecker_one, Matrix.submatrix_one_equiv]
 

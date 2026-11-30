@@ -5,15 +5,15 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
 import TNLean.MPS.CanonicalForm.SimpleMPO.HorizontalBNT
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
-# BNT-refined horizontal form under two-site blocking
+# BNT-refined horizontal form under physical blocking
 
-Two-site physical blocking preserves BNT-refined horizontal form.
-The sector representatives and copy weights are blocked, the physical alphabet is
-relabeled by the canonical ket--bra equivalence, and every copy retains its
-original virtual gauge.
+Positive-length physical blocking and bijective physical relabelling preserve
+BNT-refined horizontal form. The sector representatives and copy weights are
+blocked, the physical alphabet is relabeled by the canonical ket--bra
+equivalence, and every copy retains its original virtual gauge.
 
 This is the blocking fact used when Proposition 4.13 is applied both to an MPO
 tensor and to its two-site blocked tensor in Appendix C.4 of
@@ -24,31 +24,44 @@ open scoped Matrix BigOperators
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] {D : ℕ}
 
-/-- Two-site physical blocking preserves BNT-refined horizontal
-form.
+/-- Bijective relabelling of the physical alphabet preserves BNT-refined horizontal form. -/
+theorem IsHorizontalCF.reindexPhysical {α' : Type*} [Fintype α']
+    {M : MPTensor (α × α) (Fin D)} (hHorizontal : IsHorizontalCF M) (e : α' ≃ α) :
+    IsHorizontalCF (reindexPhysical e M) := by
+  classical
+  obtain ⟨S, hCF, hTotal, Xcopy, hX⟩ := hHorizontal
+  subst D
+  let S' := S.reindexPhysical (Equiv.prodCongr e e)
+  have hCF' : MPSTensor.IsLeftCanonicalBNTPresentation S' :=
+    MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical hCF
+      (Equiv.prodCongr e e)
+  refine ⟨S', hCF', rfl, ?_⟩
+  simp only [S', MPSTensor.SectorDecomposition.reindexPhysical_totalCopies,
+    MPSTensor.SectorDecomposition.reindexPhysical_toTensor, Kraus.reindexPhysical]
+  exact ⟨Xcopy, fun i ↦ hX (e i.1, e i.2)⟩
+
+/-- Positive-length physical blocking preserves BNT-refined horizontal form.
 
 The proof blocks the BNT sector decomposition, transports it through the
 canonical ket--bra physical-index equivalence, and uses the same block-diagonal
 virtual gauge on every blocked word.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 1951--1956. -/
-theorem IsHorizontalCF.blockTwo {M : MPOTensor d D}
-    (hHorizontal : IsHorizontalCF M) :
-    IsHorizontalCF (MPOTensor.blockTwo M) := by
+theorem IsHorizontalCF.blockOp {M : MPTensor (α × α) (Fin D)}
+    (hHorizontal : IsHorizontalCF M) (L : ℕ) (hL : 0 < L) :
+    IsHorizontalCF (M.blockOp L) := by
   classical
   obtain ⟨S, hCF, hTotal, Xcopy, hX⟩ := hHorizontal
   subst D
-  let e : Fin (d * d) × Fin (d * d) ≃ (Fin 2 → Fin d × Fin d) :=
-    (Equiv.prodCongr (twoSiteBlockEquiv d) (twoSiteBlockEquiv d)).trans
-      (blockedPairIndexEquiv d 2)
-  let S' := (S.block 2).reindexPhysical e
+  let e : (Fin L → α) × (Fin L → α) ≃ (Fin L → α × α) :=
+    (Equiv.arrowProdEquivProdArrow (Fin L) (fun _ ↦ α) (fun _ ↦ α)).symm
+  let S' := (S.block L).reindexPhysical e
   have hCF' : MPSTensor.IsLeftCanonicalBNTPresentation S' :=
     MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical
-      (MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.block hCF (by omega)) e
-  refine ⟨S', hCF', ?_⟩
-  refine ⟨by rfl, ?_⟩
+      (MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.block hCF hL) e
+  refine ⟨S', hCF', rfl, ?_⟩
   simp only [S', MPSTensor.SectorDecomposition.reindexPhysical_totalCopies,
     MPSTensor.SectorDecomposition.block_totalCopies,
     MPSTensor.SectorDecomposition.reindexPhysical_toTensor,
