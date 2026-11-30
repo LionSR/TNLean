@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPO
 import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
 
@@ -14,9 +16,12 @@ The endpoint involution is diagonal and unitary. Its virtual implementation
 is a non-Hermitian involution. The two-site mixed boundary range remembers
 that virtual implementation through the cross sectors.
 
-This refutes inheritance from endpoint adjoint closure for the square-alphabet
-mixed construction. The accompanying written calculation identifies a positive
-polar tensor and explains the arbitrary-alphabet version; see
+This refutes inheritance from endpoint adjoint closure for both the
+square-alphabet mixed construction (`mixedMPO`) and the arbitrary-alphabet
+common operator (`arbitraryPhysicalMixedMPO`), because the endpoint coefficient
+matrix is positive definite (Gram factor `R` with `det R = 1`), so the polar
+isometry is the identity and the enlarged operator restricts on the
+nine-dimensional active physical subspace to `mixedMPO`; see
 `docs/paper-gaps/glm23_mixed_endpoint_adjoint.tex`.
 
 Source context: arXiv:2203.12563v3, Section 5, lines 1600–1631. This example
@@ -116,18 +121,30 @@ theorem scalarEndpoint_action :
     norm_num [MPOTensor.actTensor, scalarMPO, scalarEndpoint, Matrix.mul_apply,
         Fin.sum_univ_succ, finProdFinEquiv]
 
+/-- Explicit integer Gram factor `R = [[1, 0], [1, 1]] ⊗ [[1, -1], [0, 1]]` with
+`Rᴴ R = endpointCoefficients` and `det R = 1`. Source:
+`docs/paper-gaps/glm23_mixed_endpoint_adjoint.tex`, eq. `eq:mea_polar`. -/
+def endpointGramFactor : Matrix (Fin 4) (Fin 4) ℂ :=
+  !![1, -1, 0, 0; 0, 1, 0, 0; 1, -1, 1, -1; 0, 1, 0, 1]
+
+/-- The Gram identity `Rᴴ R = endpointCoefficients`. -/
+theorem endpointGramFactor_conjTranspose_mul_self :
+    endpointGramFactorᴴ * endpointGramFactor = endpointCoefficients := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [endpointGramFactor, endpointCoefficients, Matrix.mul_apply, Fin.sum_univ_succ,
+      Matrix.conjTranspose_apply]
+
+/-- The Gram factor `R` is unimodular: `det R = 1`. -/
+theorem det_endpointGramFactor : endpointGramFactor.det = 1 := by
+  rw [Matrix.det_succ_row_zero]
+  simp [endpointGramFactor, Fin.sum_univ_succ, Matrix.det_fin_three, Fin.succAbove]
+
 /-- The endpoint coefficient matrix is positive semidefinite, with an explicit
 integer Gram factor. Its invertibility is witnessed in `endpoint_isInjective`. -/
 theorem endpointCoefficients_posSemidef : endpointCoefficients.PosSemidef := by
-  let R : Matrix (Fin 4) (Fin 4) ℂ :=
-    !![1, -1, 0, 0; 0, 1, 0, 0; 1, -1, 1, -1; 0, 1, 0, 1]
-  have hR : Rᴴ * R = endpointCoefficients := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [R, endpointCoefficients, Matrix.mul_apply, Fin.sum_univ_succ,
-        Matrix.conjTranspose_apply]
-  rw [← hR]
-  exact Matrix.posSemidef_conjTranspose_mul_self R
+  rw [← endpointGramFactor_conjTranspose_mul_self]
+  exact Matrix.posSemidef_conjTranspose_mul_self endpointGramFactor
 
 /-- The first endpoint physical operator is unitary. -/
 theorem physicalInvolution_unitary : physicalInvolutionᴴ * physicalInvolution = 1 := by
@@ -217,5 +234,168 @@ theorem not_mixed_adjoint_closed :
   have ho' := congrArg Complex.re ho
   simp at hd' ho'
   linarith
+
+/-! ### Transport to the arbitrary-alphabet common operator -/
+
+/-- The polar isometry of a square-physical injective tensor whose reindexed coefficient
+matrix is positive semidefinite is the identity matrix. -/
+private theorem polarIsoMatrix_eq_one_of_posSemidef {D : ℕ}
+    {A : MPSTensor (D * D) D} (hA : Kraus.IsInjective A)
+    (hpos : ((physicalMatrix A).submatrix id (virtualPairEquiv D)).PosSemidef) :
+    polarIsoMatrix A = 1 := by
+  let W : Matrix (Fin (D * D)) (Fin D × Fin D) ℂ :=
+    (1 : Matrix (Fin (D * D)) (Fin (D * D)) ℂ).submatrix id finProdFinEquiv
+  let Q : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ :=
+    (physicalMatrix A).submatrix finProdFinEquiv id
+  have hM : physicalMatrix A = W * Q := by
+    ext i p
+    obtain ⟨q, rfl⟩ := finProdFinEquiv.surjective i
+    simp [W, Q, Matrix.mul_apply, Matrix.one_apply]
+  have hQ : Q.PosSemidef := by
+    convert hpos.submatrix finProdFinEquiv using 1
+    ext p q
+    simp [Q, virtualPairEquiv]
+  have hW : Wᴴ * W = 1 := by
+    ext p q
+    simp [W, Matrix.mul_apply, Matrix.one_apply]
+  have hQinj : Function.Injective Q.mulVec := by
+    intro x y hxy
+    apply injective_physicalMatrix_mulVec_of_isInjective hA
+    rw [hM, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hxy]
+  have hran : LinearMap.range (1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ).mulVecLin =
+      LinearMap.range Q.mulVecLin := by
+    have hsurj : Function.Surjective Q.mulVecLin :=
+      LinearMap.injective_iff_surjective.mp hQinj
+    rw [LinearMap.range_eq_top.mpr hsurj, LinearMap.range_eq_top.mpr]
+    intro v
+    exact ⟨v, by simp⟩
+  have hIso : Matrix.polarIso (physicalMatrix A) = W :=
+    Matrix.polarIso_eq_of_eq_mul hM hQ hW Matrix.isHermitian_one (Matrix.one_mul 1) hran
+  rw [polarIsoMatrix, hIso]
+  ext i j
+  obtain ⟨q, rfl⟩ := finProdFinEquiv.surjective j
+  simp [W, virtualPairEquiv, Matrix.one_apply]
+
+/-- Because `endpointCoefficients` is positive definite, the polar isometry of `endpoint`
+is the identity matrix.
+
+Source: `docs/paper-gaps/glm23_mixed_endpoint_adjoint.tex`, section "Polar compression does
+not remove this example". -/
+theorem polarIsoMatrix_endpoint : polarIsoMatrix endpoint = 1 := by
+  refine polarIsoMatrix_eq_one_of_posSemidef endpoint_isInjective ?_
+  convert endpointCoefficients_posSemidef using 1
+  ext i j
+  simp [physicalMatrix, endpoint, virtualPairEquiv]
+
+/-- The polar isometry of the one-dimensional `scalarEndpoint` is the identity matrix. -/
+theorem polarIsoMatrix_scalarEndpoint : polarIsoMatrix scalarEndpoint = 1 := by
+  refine polarIsoMatrix_eq_one_of_posSemidef scalarEndpoint_isInjective ?_
+  convert (Matrix.PosSemidef.one : (1 : Matrix (Fin 1) (Fin 1) ℂ).PosSemidef) using 1
+  ext i j
+  fin_cases i; fin_cases j
+  have h0 : (finProdFinEquiv.symm (0 : Fin (1 * 1))).1 =
+      (finProdFinEquiv.symm (0 : Fin (1 * 1))).2 := Subsingleton.elim _ _
+  simp [physicalMatrix, scalarEndpoint, virtualPairEquiv, Matrix.one_apply, h0]
+
+/-- Polar support compression leaves `endpointMPO` unchanged. -/
+theorem polarSupportMPO_endpoint :
+    polarSupportMPO endpoint endpointMPO = endpointMPO := by
+  rw [polarSupportMPO, polarIsoMatrix_endpoint, Matrix.conjTranspose_one]
+  ext ⟨i, j⟩ α β
+  rw [MPOTensor.PhysicalSectorFactorization.changePhysicalBasis_apply_eq_sum]
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Fintype.sum_prod_type,
+    Matrix.one_apply]
+  simp
+
+/-- Polar support compression leaves `scalarMPO` unchanged. -/
+theorem polarSupportMPO_scalarEndpoint :
+    polarSupportMPO scalarEndpoint scalarMPO = scalarMPO := by
+  rw [polarSupportMPO, polarIsoMatrix_scalarEndpoint, Matrix.conjTranspose_one]
+  ext ⟨i, j⟩ α β
+  rw [MPOTensor.PhysicalSectorFactorization.changePhysicalBasis_apply_eq_sum]
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Fintype.sum_prod_type,
+    Matrix.one_apply]
+  fin_cases i; fin_cases j
+  simp
+
+/-- The arbitrary-alphabet common MPO built from the obstruction endpoint data. -/
+noncomputable def arbitraryMixedMPO : MPOTensor ((((2 + 1) * (2 + 1)) + 4) + 1) (1 + 1) :=
+  arbitraryPhysicalMixedMPO endpoint scalarEndpoint endpointMPO scalarMPO
+    (fun _ : Fin 1 => virtualInvolution) (fun _ => 1)
+    (fun _ => virtualInvolution) (fun _ => 1)
+
+/-- The arbitrary-alphabet common MPO for the obstruction data is exactly `mixedMPO`
+included isometrically into the fourteen-dimensional common physical space.
+
+Source: `docs/paper-gaps/glm23_mixed_endpoint_adjoint.tex`, section "Polar compression does
+not remove this example". -/
+theorem arbitraryMixedMPO_eq_changePhysicalBasis :
+    arbitraryMixedMPO =
+      MPOTensor.PhysicalSectorFactorization.changePhysicalBasis
+        (commonFixedPointInclusion 9 4 1) mixedMPO := by
+  rw [arbitraryMixedMPO, arbitraryPhysicalMixedMPO, polarSupportMPO_endpoint,
+    polarSupportMPO_scalarEndpoint]
+  rfl
+
+/-- Inclusion of the nine-dimensional active physical space into the fourteen-dimensional
+common physical space of `arbitraryMixedMPO`. -/
+def activePhysicalIncl (i : Fin 9) : Fin ((((2 + 1) * (2 + 1)) + 4) + 1) :=
+  Fin.castAdd 1 (Fin.castAdd 4 i)
+
+private theorem commonFixedPointInclusion_activePhysicalIncl (i j : Fin 9) :
+    commonFixedPointInclusion 9 4 1 (activePhysicalIncl i) j = if i = j then 1 else 0 := by
+  simp only [commonFixedPointInclusion, physicalSumInclusion, activePhysicalIncl,
+    Matrix.mul_apply, Matrix.submatrix_apply, id_eq]
+  rw [Finset.sum_eq_single (Fin.castAdd 4 i)]
+  · rw [finSumFinEquiv_symm_apply_castAdd (m := 9 + 4) (n := 1),
+      finSumFinEquiv_symm_apply_castAdd (m := 9) (n := 4)]
+    simp [Matrix.one_apply]
+  · intro k _ hk
+    rw [finSumFinEquiv_symm_apply_castAdd (m := 9 + 4) (n := 1)]
+    simp [Ne.symm hk]
+  · intro h
+    exact (h (Finset.mem_univ _)).elim
+
+/-- On the nine-dimensional active physical subspace, `arbitraryMixedMPO` reproduces
+`mixedMPO` letter by letter. -/
+theorem arbitraryMixedMPO_apply_activePhysicalIncl (i j : Fin 9) :
+    arbitraryMixedMPO (activePhysicalIncl i, activePhysicalIncl j) = mixedMPO (i, j) := by
+  rw [arbitraryMixedMPO_eq_changePhysicalBasis]
+  ext α β
+  rw [MPOTensor.PhysicalSectorFactorization.changePhysicalBasis_apply_eq_sum]
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Fintype.sum_prod_type,
+    commonFixedPointInclusion_activePhysicalIncl]
+  simp
+
+/-- Compressing the arbitrary-alphabet boundary operator back to the nine-dimensional active
+physical subspace recovers `mpoWithBoundary mixedMPO` at every length `N`. -/
+theorem mpoWithBoundary_arbitraryMixedMPO_activePhysicalIncl
+    (Y : Matrix (Fin 2) (Fin 2) ℂ) (N : ℕ) (σ τ : Fin N → Fin 9) :
+    MPOTensor.mpoWithBoundary arbitraryMixedMPO Y N
+        (fun k => activePhysicalIncl (σ k)) (fun k => activePhysicalIncl (τ k)) =
+      MPOTensor.mpoWithBoundary mixedMPO Y N σ τ := by
+  simp only [MPOTensor.mpoWithBoundary, MPOTensor.evalWord_ofFn,
+    arbitraryMixedMPO_apply_activePhysicalIncl]
+
+/-- **Polar compression does not remove the mixed adjoint obstruction.** For the unitary,
+adjoint-closed endpoint symmetries of this module, the two-site boundary range of the
+arbitrary-alphabet common operator `arbitraryPhysicalMixedMPO` is not adjoint-closed.
+
+Source: `docs/paper-gaps/glm23_mixed_endpoint_adjoint.tex`, section "Polar compression does
+not remove this example". -/
+theorem not_arbitraryMixedMPO_adjoint_closed :
+    ¬ (∀ X : Matrix (Fin 2) (Fin 2) ℂ, ∃ Y,
+      (MPOTensor.mpoWithBoundary arbitraryMixedMPO X 2)ᴴ =
+        MPOTensor.mpoWithBoundary arbitraryMixedMPO Y 2) := by
+  intro h
+  apply not_mixed_adjoint_closed
+  intro X
+  obtain ⟨Y, hY⟩ := h X
+  refine ⟨Y, ?_⟩
+  ext σ τ
+  have hval := congrArg (fun M => M (fun k => activePhysicalIncl (σ k))
+    (fun k => activePhysicalIncl (τ k))) hY
+  simpa only [Matrix.conjTranspose_apply,
+    mpoWithBoundary_arbitraryMixedMPO_activePhysicalIncl] using hval
 
 end MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction

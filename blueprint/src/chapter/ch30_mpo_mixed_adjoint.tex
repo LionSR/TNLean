@@ -88,6 +88,8 @@ without reversing the virtual order.
         MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.virtualInvolution_mul_self,
         MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.endpoint_isInjective,
         MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.endpoint_action,
+        MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.endpointGramFactor,
+        MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.endpointGramFactor_conjTranspose_mul_self,
         MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.endpointCoefficients_posSemidef,
         MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.physicalInvolution_unitary,
         MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.physicalAdjointTensor_endpointMPO,
@@ -139,4 +141,55 @@ without reversing the virtual order.
     $3Y_{10}=3$ and $2Y_{10}=-4$, a contradiction. The mixed letters
     with equal output and input labels $0,2,6,8$ are respectively
     $E_{00},3E_{01},3E_{10},E_{11}$, which span the virtual matrix algebra.
+\end{proof}
+
+\begin{lemma}[Polar compression preserves the mixed adjoint obstruction]
+    \label{lem:mpo_arbitrary_mixed_endpoint_adjoint_obstruction}
+    \lean{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.det_endpointGramFactor,
+        MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.polarIsoMatrix_endpoint,
+        MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.polarIsoMatrix_scalarEndpoint,
+        MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.polarSupportMPO_endpoint,
+        MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.polarSupportMPO_scalarEndpoint,
+        MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.arbitraryMixedMPO,
+        MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.arbitraryMixedMPO_eq_changePhysicalBasis,
+        MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.activePhysicalIncl,
+        MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.arbitraryMixedMPO_apply_activePhysicalIncl,
+        MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.mpoWithBoundary_arbitraryMixedMPO_activePhysicalIncl,
+        MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.not_arbitraryMixedMPO_adjoint_closed}
+    \leanok
+    \uses{lem:mpo_mixed_endpoint_adjoint_obstruction,def:mpo_arbitrary_mixed_operator}
+    For the endpoint data of
+    Lemma~\ref{lem:mpo_mixed_endpoint_adjoint_obstruction}, the Gram factor
+    $R$ of (\ref{eq:mpo_endpoint_adjoint_gram}) satisfies $\det R=1$ and
+    $R^\dagger R=P$, so both endpoint polar isometries equal the identity
+    matrix and polar support compression leaves both endpoint operators
+    unchanged. Consequently the arbitrary-alphabet common operator
+    $\widetilde T$ on $\C^{14}$ equals the isometric inclusion of the
+    square-alphabet mixed operator $T_{\rm mix}$ on $\C^9$; compressing
+    $O^N_{\widetilde T,Y}$ back to $(\C^9)^{\otimes N}$ recovers
+    $O^N_{T_{\rm mix},Y}$ for every $N\ge 0$, and the two-site boundary
+    range of $\widetilde T$ is not adjoint-closed.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_mixed_endpoint_adjoint_obstruction,def:mpo_arbitrary_mixed_operator,thm:ldp_polar_uniqueness}
+    Direct determinant expansion gives $\det R=1$, and
+    $R^\dagger R=P$ together with injectivity of $A_0$ makes $P$ positive
+    definite. By uniqueness of the polar decomposition
+    (Lemma~\ref{thm:ldp_polar_uniqueness}), the polar isometry
+    of $A_0$ (and likewise of the scalar endpoint $A_1=1$) is $\Id$, so
+    $F_p^\dagger T_p F_p=T_p$ for $p=0,1$, and
+    $\widetilde T=J T_{\rm mix} J^\dagger$, where $J:\C^9\to\C^{14}$ is
+    the coordinate inclusion matrix induced by the index embedding
+    $\iota:\{0,\dots,8\}\hookrightarrow\{0,\dots,13\}$ onto the first
+    nine basis indices. Hence
+    $\widetilde T^{\iota(i),\iota(j)}=T_{\rm mix}^{i,j}$ for all
+    $i,j\in\{0,\dots,8\}$, and therefore
+    $(O^N_{\widetilde T,Y})_{\iota\circ\sigma,\iota\circ\tau}
+        =(O^N_{T_{\rm mix},Y})_{\sigma,\tau}$ for every boundary $Y$ and
+    length $N$. If for every $X$ there exists $Y$ with
+    $(O^2_{\widetilde T,X})^\dagger=O^2_{\widetilde T,Y}$, evaluating
+    both sides at $(\iota\circ\sigma,\iota\circ\tau)$ gives
+    $(O^2_{T_{\rm mix},X})^\dagger=O^2_{T_{\rm mix},Y}$, contradicting
+    Lemma~\ref{lem:mpo_mixed_endpoint_adjoint_obstruction}.
 \end{proof}

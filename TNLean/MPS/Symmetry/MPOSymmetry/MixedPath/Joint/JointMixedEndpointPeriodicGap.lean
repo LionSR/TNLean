@@ -162,7 +162,7 @@ penalty one half. Source: arXiv:2203.12563, Section 5, lines 1695–1777. -/
 theorem jointMixedEndpoint_periodic_gap
     (A₀ : (x : Fin r) → MPSTensor d₀ (D₀ x))
     (A₁ : (x : Fin r) → MPSTensor d₁ (D₁ x)) (hN : 2 ≤ N)
-    {δ : ℝ} (hδ : 0 ≤ δ)
+    {δ : ℝ}
     (hGap : haveI : NeZero N := ⟨by omega⟩;
       ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
         (parentRingInteraction (toTensorFromBlocks (μ := fun _ => 1)
@@ -183,7 +183,7 @@ theorem jointMixedEndpoint_periodic_gap
     (jointMixedPeriodicActiveProjection_commute A₀ A₁ hN)
     (jointMixedEndpoint_periodic_comparison A₀ A₁ hN).1
     (jointMixedEndpoint_periodic_mul_activeProjection A₀ A₁ hN)
-    (one_sub_jointMixedPeriodicActiveProjection_le_twice A₀ A₁ hN) hδ hGap
+    (one_sub_jointMixedPeriodicActiveProjection_le_twice A₀ A₁ hN) hGap
 
 private theorem jointMixed_chain_eq_zero_of_physicalDim_eq_zero
     (hd : jointMixedPhysicalDim d₀ d₁ D₀ D₁ = 0) (hN : 0 < N)
@@ -318,6 +318,6 @@ theorem exists_uniform_jointMixedEndpoint_periodic_gap
         (by decide : 1 + 1 ≤ 2)
     exact ⟨min δ (1 / 2), lt_min hδ (by norm_num), fun N hN =>
       haveI : NeZero N := ⟨by omega⟩
-      jointMixedEndpoint_periodic_gap A₀ A₁ hN hδ.le (hGap N)⟩
+      jointMixedEndpoint_periodic_gap A₀ A₁ hN (hGap N)⟩
 
 end MPSTensor.MPOSymmetry

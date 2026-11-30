@@ -3,7 +3,7 @@
 % This proves three-site injectivity from isolated biorthogonal maps.
 % The one-site source claim fails in the aligned categorical setting.
 
-\subsection{Three-site injectivity of the mixed operator}
+\subsection{Injectivity of the mixed operator}
 \label{sec:mpo_mixed_normality}
 
 Let $E_p=\C^{D_p}$ and $K_p=\C^{\chi_p}$ for $p\in\{0,1\}$,
@@ -175,6 +175,54 @@ matrix units force those indices to be $u$ and $v$, respectively.
     gives $m>0$. The biorthogonality hypotheses and the injectivity
     of $T_0,T_1$ now give the conclusion by
     Lemma~\ref{thm:mpo_mixed_normality}.
+\end{proof}
+
+\begin{lemma}[One-site injectivity at action multiplicity one]
+    \label{lem:mpo_mixed_normality_multiplicity_one}
+    \lean{MPSTensor.MPOSymmetry.isInjective_mixedEndpointMPO_of_multiplicity_one,
+        MPSTensor.MPOSymmetry.isNBlkInjective_mixedEndpointMPO_one_of_exact_action,
+        MPSTensor.MPOSymmetry.isInjective_mixedEndpointMPO_groupFamily}
+    \leanok
+    \uses{def:mpo_mixed_action_tensor,def:glm_boundary_decomposition,def:mpug_group_representation}
+    For $p\in\{0,1\}$, let $A_p$ be an injective tensor of physical
+    dimension $D_p^2$ and bond dimension $D_p$, and let $T_p$ be an
+    injective operator tensor of the same physical dimension and bond
+    dimension $\chi_p$. Suppose both exact actions have multiplicity
+    $m=1$ with biorthogonal maps $V_p:K_p\otimes E_p\to E_p$ and
+    $W_p:E_p\to K_p\otimes E_p$,
+    \begin{align*}
+        (T_p\cdot A_p)^x & =W_p A_p^x V_p, & V_p W_p & =\Id_{E_p}.
+    \end{align*}
+    Then the mixed operator $T$ on $K_0\oplus K_1$ is already one-site
+    injective, $\mathcal S_1=\End(K_0\oplus K_1)$. In particular, the
+    same holds at every element $g$ of two group-indexed MPO families
+    of injective operator tensors acting with single-copy exact
+    actions on $A_0$ and $A_1$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The diagonal corners $K_p\times K_p$ lie in $\mathcal S_1$ by
+    injectivity of $T_0$ and $T_1$. Write $w^{(p)}_{k,r}\in K_p$ and
+    $v^{(p)}_{s,l}\in K_p$ for the vectors
+    $\alpha\mapsto(W_p)_{(\alpha,k),r}$ and
+    $\beta\mapsto(V_p)_{s,(\beta,l)}$. If $c\in K_p^*$ satisfies
+    $\sum_\alpha c_\alpha(w^{(p)}_{k,r})_\alpha=0$ for all $k,r$, then
+    contracting the exact action identity with $c$ gives
+    $\sum_y\bigl(\sum_\alpha c_\alpha(T_p)^{xy}_{\alpha\beta}\bigr)A_p^y=0$
+    for every $x,\beta$; linear independence of $A_p$ forces
+    $\sum_\alpha c_\alpha(T_p)^{xy}_{\alpha\beta}=0$. For each
+    $\alpha_0\in K_p$, the linear functional
+    $M\mapsto\sum_\alpha c_\alpha M_{\alpha\alpha_0}$ therefore vanishes
+    on all letters of $T_p$, hence on $\End(K_p)$ by injectivity of
+    $T_p$; evaluating at $E_{\alpha_0\alpha_0}$ gives $c_{\alpha_0}=0$.
+    Hence $\spn\{w^{(p)}_{k,r}\}=K_p$, and the dual contraction on
+    $\beta$ gives $\spn\{v^{(p)}_{s,l}\}=K_p$. For $p\ne q$, the
+    crossed letters (\ref{eq:mpo_mix_normal_cross}) at $m=1$ are the
+    outer products $w^{(p)}_{k,r}(v^{(q)}_{s,l})^{\mathsf T}$, so their
+    span contains every matrix unit
+    $e_\alpha e_\beta^{\mathsf T}=E_{\alpha\beta}$ on $K_p\times K_q$.
+    Thus every matrix unit of $\End(K_0\oplus K_1)$ lies in
+    $\mathcal S_1$.
 \end{proof}
 
 The source asserts one-site injectivity of the mixed operator

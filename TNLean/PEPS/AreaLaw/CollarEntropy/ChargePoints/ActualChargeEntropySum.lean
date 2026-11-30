@@ -67,7 +67,7 @@ theorem sum_actualCharge_integral_le_sum_actualRounds_entropyGain_planeDomainGra
     (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
       ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
     {t : ℝ} (ht : 0 ≤ t) (k : ℕ)
-    (pre : Config k (fun v => Fin (n v)) → ℂ) (hne : pre ≠ 0)
+    (pre : Config k (fun v => Fin (n v)) → ℂ)
     {p₀ p₁ : ℝ} (h0 : 0 ≤ p₀) (h01 : p₀ ≤ p₁) (h1 : p₁ ≤ 1) :
     ((1 / (2 * (S.C₁ + 1))) / ((S.n : ℝ) * S.D)) *
         (∑ s : Fin (S.n * S.m),
@@ -96,7 +96,7 @@ theorem sum_actualCharge_integral_le_sum_actualRounds_entropyGain_planeDomainGra
       IntervalIntegrable ((S.actualRoundData hm0 hM j).entropyGain n t k pre) volume 0 1 :=
     (S.actualRoundData hm0 hM j).intervalIntegrable_entropyGain
       (S.actualRoundData_isAdmissible hm0 hM j) ht
-      (S.actualRoundData_crossBandCommute hm0 hM j n ht k) hne
+      (S.actualRoundData_crossBandCommute hm0 hM j n ht k) pre
   have hstep (s : Fin (S.n * S.m)) :
       α * (∫ p in p₀..p₁, S.actualChargeEntropyDefect hm0 hM s.val n E t k pre p) ≤
         ∫ p in (0 : ℝ)..1, (S.actualRoundData hm0 hM (e s)).entropyGain n t k pre p := by
@@ -193,7 +193,7 @@ theorem actualCharges_integral_bound_planeDomainGraph_of_finiteFamilyTransportBo
   intro k pre hpre hne p₀ p₁ h0 h01 h1
   have hcharge := S.sum_actualCharge_integral_le_sum_actualRounds_entropyGain_planeDomainGraph
     hT hgraph hdepth hm hM n E (fun _ => rfl) hn (by omega) hr hD hDpos hL hC
-    hrows hmult hclear (half_pos ha).le k pre hne h0 h01 h1
+    hrows hmult hclear (half_pos ha).le k pre h0 h01 h1
   have hscaled := mul_le_mul_of_nonneg_left hcharge (mul_nonneg (Nat.cast_nonneg k) ha.le)
   rw [← _root_.mul_assoc] at hscaled
   exact hscaled.trans (hround k pre hpre hne)

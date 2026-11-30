@@ -215,6 +215,149 @@
     exactly.
 \end{proof}
 
+\begin{lemma}[Virtual time-reversal gauge of the CZX tensor]
+    \label{lem:czx_time_reversal_gauge}
+    \lean{MPOTensor.TimeReversalExamples.reviewCZXTensor_isMPUSimple,
+        MPOTensor.TimeReversalExamples.reviewCZXTensorCanonicalFormII,
+        MPOTensor.TimeReversalExamples.reviewCZXTensorCanonicalFormII_ρ,
+        MPOTensor.TimeReversalExamples.reviewCZXBlockTwo_isInjective,
+        MPOTensor.TimeReversalExamples.reviewCZXBlockTwoStandardForm,
+        MPOTensor.TimeReversalExamples.mpo_blockOp_two_reviewCZXTensor_eq_standardForm,
+        MPOTensor.TimeReversalExamples.mpo_blockOp_two_reviewCZXTensor_eq_conjTranspose,
+        MPOTensor.TimeReversalExamples.reviewCZXTensor_timeReversal_gauge,
+        MPOTensor.TimeReversalExamples.blockOp_two_reviewCZXTensor_timeReversal_gauge,
+        MPOTensor.TimeReversalExamples.reviewCZXTensor_mps_timeReversal_sign_eq,
+        MPOTensor.TimeReversalExamples.intrinsicTimeReversalSign_blockOp_four_reviewCZXTensor}
+    \leanok
+    \discussion{10787}
+    \uses{example:czx,def:asymex_czx_review_tensor,thm:czx_printed_normalization_obstruction,prop:dagger-mps-class-and-mpu-class-equal}
+    Let $A$ be the one-site CZX tensor with nonzero matrices
+    \begin{align}
+        A^{01} & =\begin{pmatrix}1 & 1 \\ 0 & 0\end{pmatrix},  &
+        A^{10} & =\begin{pmatrix}0 & 0 \\ 1 & -1\end{pmatrix},
+    \end{align}
+    so that $A^{ud}_{\ell r}=\delta_{u,1-d}\delta_{u,\ell}(-1)^{ur}$ (which
+    equals $\sqrt2\,P$ for the printed tensor $P$ of
+    Lemma~\ref{thm:czx_printed_normalization_obstruction};
+    see~\cite{gap:mpu_czx_tensor_normalization}). Then $A$ is simple and in
+    canonical form II with fixed matrix $\rho=\tfrac12\Id_2$. Its two-site
+    block $A_2$ is injective and in standard form with the CZX gates
+    $u=CZ(\sigma_x\otimes\sigma_x)$ and $v=CZ$, generating the same periodic
+    operators as Lemma~\ref{example:czx} (in particular, self-adjoint on every
+    ring). Under time reversal, the unitary gauge $G=\sigma_y$ satisfies, for
+    all $u,d\in\{0,1\}$ and $a,b\in\{0,1\}^2$,
+    \begin{align}
+        \overline{A^{du}}   & =-\sigma_y^\dagger A^{ud}\sigma_y,  &
+        \overline{A_2^{ba}} & =\sigma_y^\dagger A_2^{ab}\sigma_y,
+    \end{align}
+    and Lemma~\ref{prop:dagger-mps-class-and-mpu-class-equal} gives
+    $\sigma_y\overline{\sigma_y}=\sigma^{(2)}\Id_2=-\Id_2$, matching
+    $\sigma^{(2)}=-1$.
+    % Source lines: paper_v2.tex 1933--1937.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{example:czx,thm:asymex_czx_review_unitarity,thm:mpu_canonical_form_ii_stabilization_converse,thm:mpu_supplied_two_site_periodic_circuit,lem:mpu_tensor_from_gates_periodic_circuit,prop:dagger-mps-class-and-mpu-class-equal}
+    The double-layer letters of $A$ are diagonal and rank one,
+    $W^{ik}=\delta_{ik}\,X_i Y_i^{\mathsf T}$, where
+    $(X_i)_{\ell_1\ell_2}=\delta_{\ell_1,1-i}\delta_{\ell_2,1-i}$ and
+    $(Y_i)_{r_1 r_2}=(-1)^{(1-i)(r_1+r_2)}$; taking
+    $a_{\ell_1\ell_2}=\delta_{\ell_1,\ell_2}$ and
+    $b_{r_1 r_2}=\tfrac12\delta_{r_1,r_2}$ gives
+    $(a^{\mathsf T}X_i)(Y_i^{\mathsf T}b)=1$ and
+    $Y_i^{\mathsf T}X_k=1=(Y_i^{\mathsf T}b)(a^{\mathsf T}X_k)$, so $A$ is
+    simple. The normalized transfer map $\mathcal E_A$ satisfies
+    $\mathcal E_A^2(X)=\tfrac12\tr(X)\Id_2$, placing $A$ in canonical form II
+    with $\rho=\tfrac12\Id_2$
+    (Lemma~\ref{thm:mpu_canonical_form_ii_stabilization_converse}). The four
+    nonzero blocked matrices
+    $w_{ab}=A_2^{(a,b),(1-a,1-b)}$ are
+    $\bigl(\begin{smallmatrix}1&1\\0&0\end{smallmatrix}\bigr)$,
+    $\bigl(\begin{smallmatrix}1&-1\\0&0\end{smallmatrix}\bigr)$,
+    $\bigl(\begin{smallmatrix}0&0\\1&1\end{smallmatrix}\bigr)$, and
+    $\bigl(\begin{smallmatrix}0&0\\-1&1\end{smallmatrix}\bigr)$, so
+    $M=\tfrac{M_{00}+M_{01}}{2}w_{00}+\tfrac{M_{00}-M_{01}}{2}w_{01}
+        +\tfrac{M_{10}+M_{11}}{2}w_{10}+\tfrac{M_{11}-M_{10}}{2}w_{11}$ for every
+    $M\in M_2(\mathbb C)$, proving injectivity of $A_2$. The half factors
+    $(X_1)_{(i_1,\beta),s}=\delta_{i_1,s}(-1)^{i_1\beta}$ and
+    $(X_2)_{(\beta,i_2),t}=\delta_{\beta,i_2}\delta_{i_2,t}$ satisfy
+    $\sum_\beta (X_1)_{(i_1,\beta),s}(X_2)_{(\beta,i_2),t}=CZ_{(i_1,i_2),(s,t)}$
+    and
+    $\sum_{t,s}(X_2)_{(a,i_0),t}u_{(t,s),(j_0,j_1)}(X_1)_{(i_1,c),s}
+        =(A_2^{(i_0,i_1),(j_0,j_1)})_{ac}$. By
+    Lemmas~\ref{thm:mpu_supplied_two_site_periodic_circuit}
+    and~\ref{lem:mpu_tensor_from_gates_periodic_circuit}, $A_2$ has the same
+    periodic operators as the standard-form tensor of Lemma~\ref{example:czx},
+    which are therefore self-adjoint on every ring. Direct evaluation on the
+    $2\times2$ matrices gives
+    $\overline{A^{du}}=-\sigma_y^\dagger A^{ud}\sigma_y$; blocking two sites
+    squares the phase $(-1)^2=1$ to
+    $\overline{A_2^{ba}}=\sigma_y^\dagger A_2^{ab}\sigma_y$. Applying
+    Lemma~\ref{prop:dagger-mps-class-and-mpu-class-equal} yields
+    $\sigma_y\overline{\sigma_y}=\sigma^{(2)}\Id_2$, and
+    $\sigma_y\overline{\sigma_y}=-\Id_2$ gives $\sigma^{(2)}=-1$.
+\end{proof}
+
+\begin{lemma}[Conjugation symmetry class of the CZX tensor]
+    \label{lem:czx_conjugation_class}
+    \lean{MPOTensor.TimeReversalExamples.czx_gates_real,
+        MPOTensor.TimeReversalExamples.det_czxGateU,
+        MPOTensor.TimeReversalExamples.det_czxGateV,
+        MPOTensor.TimeReversalExamples.czx_gates_conjugation_caseI,
+        MPOTensor.TimeReversalExamples.reviewCZXTensor_conjugation_gauge,
+        MPOTensor.TimeReversalExamples.blockOp_two_reviewCZXTensor_conjugation_gauge,
+        MPOTensor.TimeReversalExamples.mpo_blockOp_two_reviewCZXTensor_map_star,
+        MPOTensor.TimeReversalExamples.reviewCZXBlockTwo_strictlyEquivalent_conjugation_of_signFlip,
+        MPOTensor.TimeReversalExamples.exists_strictlyEquivalent_conjugation_reviewCZXBlockTwo_signFlip,
+        MPOTensor.TimeReversalExamples.reviewCZXTensor_equivalentUnderSymmetry_conjugation_identity}
+    \leanok
+    \discussion{10788}
+    \uses{lem:czx_time_reversal_gauge,corconj,thm:mpu_conjugation_even_rank_if,thm:mpu_conjugation_same_case_equiv_if}
+    Let $A$ be the one-site CZX tensor of
+    Lemma~\ref{lem:czx_time_reversal_gauge}, with two-site block $A_2$ and
+    standard-form gates $u=CZ(\sigma_x\otimes\sigma_x)$ and $v=CZ$. Both gates
+    are real (Case I of Lemma~\ref{corconj}) with $\det u=\det v=-1$. The
+    entries of $A$ and $A_2$ are real, so for all $a,b\in\{0,1\}^2$ the
+    virtual conjugation gauge on the injective blocked tensor $A_2$ is
+    $G=\Id_2$,
+    \begin{align}
+        \overline{A_2^{ab}} & =\Id_2^\dagger A_2^{ab}\Id_2,
+    \end{align}
+    and the periodic operators of $A_2$ are conjugation invariant at every
+    length. Under strict equivalence, $A_2$ lies in the Case I class with
+    $\det u=\det v=-1$ of Theorem~\ref{prop:conjsym-strict-equiv}, being
+    strictly equivalent under conjugation symmetry to any canonical-form
+    tensor (and such a tensor exists) with the square-matrix Case I gates
+    $u_-=v_-=\operatorname{diag}(-1,1,1,1)$ on $\mathbb C^2\otimes\mathbb C^2$.
+    Under blocking, $A$ is equivalent under conjugation symmetry to the
+    identity MPU.
+    % Source lines: paper_v2.tex 1939--1943.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:czx_time_reversal_gauge,thm:mpu_conjugation_even_rank_if,thm:mpu_conjugation_same_case_equiv_if,thm:mpu_standard_form_canonical_representative,thm:mpu_identity_index}
+    Both $CZ=\operatorname{diag}(1,1,1,-1)$ and $\sigma_x$ are real matrices,
+    so $u$ and $v$ are real (Case I with $x=y=\Id_2$), and
+    $\det v=\det CZ=-1$ while
+    $\det u=\det(CZ)\det(\sigma_x)^4=(-1)(-1)^4=-1$. The entries of $A$ are
+    real, so $\overline{A^{ab}}=A^{ab}$ and hence
+    $\overline{A_2^{ab}}=\Id_2^\dagger A_2^{ab}\Id_2$ with gauge $G=\Id_2$;
+    entrywise reality of $A_2$ directly yields conjugation invariance of its
+    periodic operators at every length. The bare square matrices
+    $u_-=v_-=\operatorname{diag}(-1,1,1,1)$ on $\mathbb C^2\otimes\mathbb C^2$
+    are likewise real and unitary with $\det u_-=\det v_-=-1$, so
+    Lemma~\ref{thm:mpu_standard_form_canonical_representative} provides a
+    canonical-form tensor with gates $(u_-,v_-)$, and
+    Lemma~\ref{thm:mpu_conjugation_even_rank_if} (comparing the shifted-gate
+    determinants through the same factor swap of $\mathbb C^2\otimes\mathbb C^2$,
+    whose sign $-1$ cancels on both $v=CZ$ and $v_-$) connects $A_2$ to it
+    under conjugation symmetry. Finally, since both $A$ and the identity MPU
+    (Lemma~\ref{thm:mpu_identity_index}) are in canonical form II and have
+    Case I standard forms with even ranks $\ell=r=2$,
+    Lemma~\ref{thm:mpu_conjugation_same_case_equiv_if} places $A$ in the
+    trivial conjugation class after blocking.
+\end{proof}
+
 \begin{lemma}[The other three time-reversal classes]
     \label{ex:dagger-all-but-czx}
     \lean{MPOTensor.TimeReversalExamples.timeReversalSigns_one,

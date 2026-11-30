@@ -225,9 +225,15 @@ follows from an exact action on an injective state.\footnote{%
     \leanid{MPSTensor.MPOSymmetry.isNormal_mixedEndpointMPO} and
     \leanid{MPSTensor.MPOSymmetry.isNBlkInjective_mixedEndpointMPO_three_of_exact_action},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointMPONormality}.}
-The one-site claim is not formalized,
+The one-site claim is not formalized for general multiplicity $m$,
 and should not be: it is false. The positive multiplicity-one statement
-above is not formalized either.
+above, together with its instantiation for group-indexed MPO families
+of injective tensors with single-copy exact actions, is now
+formalized.\footnote{%
+    \leanid{MPSTensor.MPOSymmetry.isInjective_mixedEndpointMPO_of_multiplicity_one},
+    \leanid{MPSTensor.MPOSymmetry.isNBlkInjective_mixedEndpointMPO_one_of_exact_action}
+    and \leanid{MPSTensor.MPOSymmetry.isInjective_mixedEndpointMPO_groupFamily},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointMPONormality}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}
