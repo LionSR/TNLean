@@ -12,11 +12,19 @@ import TNLean.MPS.MPU.Representation.GroupCocycleMPO.ArbitraryBoundaryCosetMPS
 boundary condition case", `Papers/2203.12563/REsubmission.tex` lines 2098–2201, and
 `docs/paper-gaps/glm23_arbitrary_boundary_coset_mps_bond_dim.tex`.
 
-For the group-bond coset MPS blocks `cosetMPSTensor e L x` (`x ∈ X`) of
-`ArbitraryBoundaryCosetMPS`, this file determines when two block labels `x, y ∈ X` yield the same
-or proportional periodic states, and constructs an explicit gauge in every compatible L-symbol
-class on `G ⧸ H` whose blocks are pairwise non-proportional at every positive chain length and
-whose identity-coset physical stabilizer is exactly `H`.
+**Local fix (bond dimension):** `Papers/2203.12563/REsubmission.tex` lines 2100–2200 assign each
+coset block virtual bond dimension `|G/H|` with virtual labels `k • x ∈ G ⧸ H`. Whenever `|H| > 1`,
+that printed bond-`|G/H|` tensor fails `V W = 1`, Eq. `(MPOsymG)`, and `O_e |ψ_x⟩ = |ψ_x⟩`. All
+distinctness, gauge-equivalence, and stabilizer results in this module are proved for the corrected
+bond-`|G|` tensor `cosetMPSTensor` (which agrees with the printed tensor up to bond permutation
+when `H = ⊥` and equals `O_e |ψ_x^{printed}⟩` for normalized `ω`); they should not be read as
+statements about the printed bond-`|G/H|` tensor when `|H| > 1`. See
+`docs/paper-gaps/glm23_arbitrary_boundary_coset_mps_bond_dim.tex`.
+
+For the group-bond coset MPS blocks `cosetMPSTensor e L x` (`x ∈ X`), this file determines when two
+block labels `x, y ∈ X` yield the same or proportional periodic states, and constructs an explicit
+gauge in every compatible L-symbol class on `G ⧸ H` whose blocks are pairwise non-proportional at
+every positive chain length and whose identity-coset physical stabilizer is exactly `H`.
 
 ## Main definitions and results
 
