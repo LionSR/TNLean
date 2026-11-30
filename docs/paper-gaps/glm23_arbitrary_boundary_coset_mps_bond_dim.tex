@@ -1,0 +1,197 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Bond Dimension of the Arbitrary-Boundary Group-Cocycle Coset MPS}
+\author{}
+\date{2026-11-30}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+Let $G$ be a finite group, $\omega\colon G^3\to\C^\times$ a three-cocycle,
+$X$ a finite left $G$-set (for instance $X=G/H$ for a subgroup $H\le G$
+trivializing $\omega$), and $L\colon X\times G^2\to\C^\times$ a compatible
+family of $L$-symbols:
+\begin{align}
+    L^x_{g,hk}\,L^x_{h,k}
+        &=\omega(g,h,k)\,L^{k\cdot x}_{g,h}\,L^x_{gh,k} .
+    \label{eq:glm23_coset_pentagon}
+\end{align}
+In the arbitrary-boundary construction of Ref.~\cite{GarreRubio2023MPOSym},
+every site carries $\C[G]\otimes\C[G]$ and the operator tensor $T_g$ has
+bond dimension $|G|$ with nonzero entries
+\begin{align}
+    \bigl(T_g^{(gk,gl),(k,l)}\bigr)_{k,l}
+        &=\omega(g,l,l^{-1}k) .
+    \label{eq:glm23_boundary_tensor}
+\end{align}
+For a normalized cocycle, the identity operator on a periodic ring of
+$N>0$ sites is the orthogonal projector
+$O_e=\bigotimes_i\mathcal{P}^{[i]_r,[i+1]_l}$ onto configurations
+satisfying $l_i=k_{i+1}$ in $G$ at every bond, where
+$\mathcal{P}=\sum_{g\in G}\ketbra{g,g}{g,g}$.
+
+To build invariant matrix product states with $|G/H|$ blocks indexed by
+$x\in X=G/H$, Ref.~\cite{GarreRubio2023MPOSym} assigns each block $x$
+virtual bond dimension $|G/H|$ (total bond dimension $D=|G/H|^2$), with
+nonzero tensor entries and action-tensor entries\footnote{Source
+traceability: \path{Papers/2203.12563/REsubmission.tex}, lines
+2098--2201.}
+\begin{align}
+    \bigl(A_{x}^{\mathrm{pr},(k,l)}\bigr)_{k^{-1}\cdot x,\,l^{-1}\cdot x}
+        &=\bigl(L^{k^{-1}\cdot x}_{l,\,l^{-1}k}\bigr)^{-1},
+    \label{eq:glm23_printed_mps} \\
+    \bigl(V_{g,x}^{\mathrm{pr}}\bigr)_{k^{-1}\cdot x,\,(k,\,k^{-1}\cdot x)}
+        &=\bigl(L^{k^{-1}\cdot x}_{g,k}\bigr)^{-1},
+    \qquad
+    \bigl(W_{g,x}^{\mathrm{pr}}\bigr)_{(k,\,k^{-1}\cdot x),\,k^{-1}\cdot x}
+        =L^{k^{-1}\cdot x}_{g,k} .
+    \label{eq:glm23_printed_action}
+\end{align}
+(Substituting $(k,l)\mapsto(k^{-1},l^{-1})$ in~(\ref{eq:glm23_printed_mps})
+gives $(L^{k\cdot x}_{l^{-1},lk^{-1}})^{-1}$ on physical $(k^{-1},l^{-1})$
+and virtual $(k\cdot x,l\cdot x)$, matching the printed diagram verbatim.)
+The source asserts that $T_g$, $A_x^{\mathrm{pr}}$, and the printed action
+tensors satisfy the local symmetry equation
+\begin{align}
+    (T_g\cdot A_x^{\mathrm{pr}})^{(r,s)}
+        &=W_{g,x}^{\mathrm{pr}}\,A_{g\cdot x}^{\mathrm{pr},(r,s)}\,
+            V_{g,x}^{\mathrm{pr}} .
+    \label{eq:glm23_printed_mposym}
+\end{align}
+
+\paragraph{Failure for $|H|>1$.}
+Whenever a block $x$ has nontrivial stabilizer $H=\mathrm{Stab}_G(x)$, all
+three structural equations fail on nondegenerate data:
+\begin{enumerate}
+    \item \emph{Normalization of the action tensors.} For every
+    $a\in G\cdot x$, summing over $k\in G$ with $k^{-1}\cdot x=a$ gives
+    $(V_{g,x}^{\mathrm{pr}}W_{g,x}^{\mathrm{pr}})_{a,a}=|H|\neq 1$.
+    \item \emph{Local symmetry~(\ref{eq:glm23_printed_mposym}).} On the
+    left-hand side, $T_g$ enforces exact group equalities $r=gk$ and
+    $s=gl$ between the physical half-sites $(r,s)$ and the operator bonds
+    $(k,l)$. On the right-hand side, $A_{g\cdot x}^{\mathrm{pr},(r,s)}$
+    enforces only the coset equalities
+    $r^{-1}\cdot(g\cdot x)=k^{-1}\cdot x$ and
+    $s^{-1}\cdot(g\cdot x)=l^{-1}\cdot x$, which admit every $r\in gkH$
+    and $s\in glH$.
+    \item \emph{Physical subspace $O_e(\C[G]\otimes\C[G])^{\otimes N}$.}
+    Contracting $A_x^{\mathrm{pr}}$ around a ring of length $N>0$ couples
+    site $i$ to site $i+1$ only through $l_i^{-1}\cdot x=k_{i+1}^{-1}\cdot x$
+    in $G/H$ instead of $l_i=k_{i+1}$ in $G$. Thus the periodic state
+    $\ket{\psi_x^{\mathrm{pr}}}$ has nonzero weight outside the range of
+    $O_e$, so $O_e\ket{\psi_x^{\mathrm{pr}}}\neq\ket{\psi_x^{\mathrm{pr}}}$.
+\end{enumerate}
+
+Concretely, take $G=\mathbb{Z}_2=\{0,1\}$, $X=\{\ast\}$ (corresponding to
+$H=G$), $\omega=1$, and $L=1$, so every printed weight equals $1\neq 0$.
+Then $V_{0,\ast}^{\mathrm{pr}}W_{0,\ast}^{\mathrm{pr}}=(2)\neq(1)$. At
+$g=0$ and physical index $p=(0,0)$, the bond entry $((1,0),(0,0))$ of
+$(T_0\cdot A_\ast^{\mathrm{pr}})^p$ is $0$ (because $0\neq 1$), whereas
+the same entry of
+$W_{0,\ast}^{\mathrm{pr}}A_\ast^{\mathrm{pr},p}V_{0,\ast}^{\mathrm{pr}}$
+is $1$. On every ring of length $N>0$, the configuration $\sigma$ with
+$\sigma_0=(1,0)$ and $\sigma_i=(0,0)$ for $i\neq 0$ violates
+$l_{N-1}=k_0$, so $(O_0\ket{\psi_\ast^{\mathrm{pr}}})_\sigma=0$ while
+$(\ket{\psi_\ast^{\mathrm{pr}}})_\sigma=1$.\footnote{Formal
+counterexamples:
+\leanid{MPOTensor.GroupCocycle.printedCosetActionV\_mul\_printedCosetActionW\_ne\_one\_of\_zmod2},
+\leanid{MPOTensor.GroupCocycle.printedCosetMPSTensor\_not\_mpoSymG\_of\_zmod2},
+and
+\leanid{MPOTensor.GroupCocycle.printedCosetMPSTensor\_not\_in\_range\_one\_of\_zmod2}
+in
+\doclink{TNLean/MPS/MPU/Representation/GroupCocycleMPO/ArbitraryBoundaryCosetMPS}.}
+
+\paragraph{Corrected bond-$|G|$ construction.}
+Assign each block $x\in X$ the full group bond space $\C[G]$ (bond
+dimension $|G|$ per block, total bond dimension $|X||G|$) while keeping
+the exact $L$-symbol weights of~(\ref{eq:glm23_printed_mps})
+and~(\ref{eq:glm23_printed_action}):
+\begin{align}
+    \bigl(A_x^{(k,l)}\bigr)_{k',l'}
+        &=\delta_{k,k'}\delta_{l,l'}\,
+            \bigl(L^{k^{-1}\cdot x}_{l,\,l^{-1}k}\bigr)^{-1},
+    \label{eq:glm23_corrected_mps} \\
+    (V_{g,x})_{a,(k_1,k_2)}
+        &=\delta_{k_1,k_2}\delta_{a,gk_1}\,
+            \bigl(L^{k_1^{-1}\cdot x}_{g,k_1}\bigr)^{-1},
+    \nonumber \\
+    (W_{g,x})_{(k_1,k_2),a}
+        &=\delta_{k_1,k_2}\delta_{a,gk_1}\,
+            L^{k_1^{-1}\cdot x}_{g,k_1} .
+    \label{eq:glm23_corrected_action}
+\end{align}
+With these definitions, for every finite group $G$, every left $G$-set $X$,
+every three-cocycle $\omega$, and every compatible $L$-symbol $L$:
+\begin{itemize}
+    \item Every block $A_x$ is injective (hence normal): each physical
+    letter $(k,l)$ is a nonzero multiple of the matrix unit $E_{k,l}$.
+    \item $V_{g,x}W_{g,x}=\Id_{|G|}$ and
+    $(T_g\cdot A_x)^p=W_{g,x}A_{g\cdot x}^pV_{g,x}$ hold identically for
+    all $g\in G$, $x\in X$, and $p\in G\times G$, by
+    (\ref{eq:glm23_coset_pentagon}) evaluated at
+    $(k^{-1}\cdot x,g,l,l^{-1}k)$.
+    \item On every periodic chain of length $N>0$,
+    $O_g\ket{\psi_x}=\ket{\psi_{g\cdot x}}$, and for normalized $\omega$,
+    $O_e\ket{\psi_x}=\ket{\psi_x}$.
+    \item Against the fusion tensors $F^<_{g,h},F^>_{g,h}$ of
+    Ref.~\cite{GarreRubio2023MPOSym} (which reduce $T_gT_h$ onto $T_{gh}$
+    with anomaly three-cochain $\omega^{-1}$), the action trees satisfy
+    the exact matrix identity
+    $V^{\mathrm{act}}_{g,h,x}=(L^x_{g,h})^{-1}V^{\mathrm{fuse}}_{g,h,x}$,
+    so the extracted $L$-symbol is $L^{-1}$.
+    \item Specializing to $X=G/H$ for any subgroup $H\le G$ trivializing
+    $\omega$ yields a $|G/H|$-block injective family with unbroken
+    symmetry subgroup $H$ fixing the identity-coset block.
+\end{itemize}
+
+\paragraph{Relation to the printed tensor.}
+For normalized $\omega$ and every $N>0$, the printed and corrected states
+have identical amplitudes on every configuration in the range of $O_e$, so
+projecting the printed state onto the physical subspace recovers the
+corrected state exactly:
+\begin{align}
+    O_e\ket{\psi_x^{\mathrm{pr}}}
+        &=\ket{\psi_x},
+    \qquad
+    O_g\ket{\psi_x^{\mathrm{pr}}}
+        =\ket{\psi_{g\cdot x}}
+        =O_e\ket{\psi_{g\cdot x}^{\mathrm{pr}}} .
+    \label{eq:glm23_projection_relation}
+\end{align}
+When $H=\{e\}$ (more generally, when $k\mapsto k^{-1}\cdot x$ is injective
+on a $G$-set $X$ of size $|G|$), the bond map $k\mapsto k^{-1}\cdot x$ is
+a permutation of bond indices, so $A_x^{\mathrm{pr}}$ is gauge-equivalent
+to $A_x$, and~(\ref{eq:glm23_printed_mposym}),
+$V_{g,x}^{\mathrm{pr}}W_{g,x}^{\mathrm{pr}}=\Id$,
+$O_g\ket{\psi_x^{\mathrm{pr}}}=\ket{\psi_{g\cdot x}^{\mathrm{pr}}}$, and
+extracted $L$-symbol $L^{-1}$ hold literally for the printed tensors
+without modification.\footnote{Formal declarations:
+\leanid{MPOTensor.GroupCocycle.cosetMPSTensor},
+\leanid{MPOTensor.GroupCocycle.actTensor\_boundaryTensor\_cosetMPSTensor},
+\leanid{MPOTensor.GroupCocycle.carriesMPV\_boundaryTensor\_cosetMPSTensor},
+\leanid{MPOTensor.GroupCocycle.cosetBlockActionData\_lSymbol},
+\leanid{MPOTensor.GroupCocycle.exists\_cosetMPS\_of\_isTrivialGaugeClass\_comap},
+\leanid{MPOTensor.GroupCocycle.mpo\_boundaryTensor\_one\_mulVec\_printedCosetMPSTensor},
+and
+\leanid{MPOTensor.GroupCocycle.gaugeEquiv\_cosetMPSTensor\_printedCosetMPSTensor}
+in
+\doclink{TNLean/MPS/MPU/Representation/GroupCocycleMPO/ArbitraryBoundaryCosetMPS}.}
+
+\textbf{Verdict: resolved local fix.}
+The printed bond-$|G/H|$ tensor is valid verbatim for $H=\{e\}$ and
+projects under $O_e$ to the corrected bond-$|G|$ state for every subgroup
+$H\le G$; the group-bond tensor~(\ref{eq:glm23_corrected_mps}) repairs
+Eq.~(\ref{eq:glm23_printed_mposym}) and invariance on the physical
+subspace for all subgroups $H\le G$.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

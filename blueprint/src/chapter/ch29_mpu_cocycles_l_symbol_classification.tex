@@ -449,6 +449,242 @@
     Lemma~\ref{thm:mpug_time_reversal_real_anomaly}.
 \end{proof}
 
+\begin{definition}[The time-reversed state tensor and state invariance]
+    \label{def:mpug_time_reversed_mps_tensor}
+    \lean{MPSTensor.timeReversal, MPSTensor.IsTimeReversalInvariant}
+    \leanok
+    \uses{def:mps_tensor}
+    Let $v$ be a $d\times d$ matrix and $A$ a matrix product state tensor.
+    The time-reversed state tensor $\mathcal TA$ has letters
+    $(\mathcal TA)^i=\sum_j v_{ij}\overline{A^j}$, where the bar is entrywise
+    complex conjugation of the virtual matrices. The state tensor $A$ is
+    time-reversal invariant under $\mathcal T=v^{\otimes N}K$ if
+    $v^{\otimes N}\overline{\ket{V^{(N)}(A)}}=\ket{V^{(N)}(A)}$ for every
+    $N\geq1$. This is the non-permuting block invariance of
+    \cite[Section~4.3]{GarreRubio2023MPOSym}.
+    % Source anchor: arXiv:2203.12563, line 867.
+\end{definition}
+
+\begin{lemma}[Periodic vectors, action tensors, and reductions of time-reversed states]
+    \label{lem:mpug_time_reversed_mps_properties}
+    \lean{MPSTensor.mpv_map_starRingEnd, MPSTensor.mpv_timeReversal,
+        MPSTensor.isTimeReversalInvariant_iff_sameMPV₂Pos,
+        MPOTensor.actTensor_timeReversal,
+        MPTensor.IsReduction.mpsTimeReversal,
+        MPTensor.IsDressedProportional.mpsTimeReversal}
+    \leanok
+    \uses{def:mpug_time_reversed_mps_tensor,def:mpug_time_reversed_tensor,def:mpug_action_tensor,lem:mpug_reduction_recombination}
+    Let $v$ be a $d\times d$ matrix, $T$ a matrix product operator tensor,
+    and $A$ a matrix product state tensor. For every $N$, entrywise
+    conjugation conjugates each coefficient of $\ket{V^{(N)}(A)}$, and
+    \begin{align}
+        \ket{V^{(N)}(\mathcal TA)}
+         & =v^{\otimes N}\overline{\ket{V^{(N)}(A)}}.
+        \notag
+    \end{align}
+    Consequently, $A$ is time-reversal invariant under $v^{\otimes N}K$
+    exactly when $\mathcal TA$ and $A$ generate the same positive-length
+    periodic vectors. If $v^\dagger v=1$, then time reversal commutes with
+    the action of an operator on a state,
+    $(\mathcal TT)\cdot(\mathcal TA)=\mathcal T(T\cdot A)$. Reductions and
+    dressed proportionalities of state tensors pass to their time-reversed
+    tensors with conjugated boundaries and scalars.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:mpug_reduction_recombination}
+    Entrywise conjugation commutes with matrix products and traces. Expanding
+    the product of recombined letters $\sum_j v_{ij}\overline{A^j}$ by
+    induction on $N$ produces the sum over configurations $\tau$ weighted by
+    $\prod_{k=0}^{N-1}v_{\sigma_k,\tau_k}=(v^{\otimes N})_{\sigma,\tau}$,
+    giving $\ket{V^{(N)}(\mathcal TA)}=v^{\otimes N}\overline{\ket{V^{(N)}(A)}}$
+    and hence the equivalence with positive-length equality of periodic
+    vectors. For $v^\dagger v=1$, contracting the shared physical index in
+    $(\mathcal TT)\cdot(\mathcal TA)$ inserts
+    $\sum_k\overline{v_{kb}}v_{kc}=\delta_{bc}$, giving
+    $\mathcal T(T\cdot A)$. The final claims follow from
+    Lemma~\ref{lem:mpug_reduction_recombination} applied to entrywise
+    conjugation followed by recombination with coefficients $v_{ij}$.
+\end{proof}
+
+\begin{lemma}[State bond gauges of a time-reversal symmetry]
+    \label{lem:mpug_time_reversal_state_bond_gauge}
+    \lean{MPOTensor.GroupFamily.StateBondGauge,
+        MPOTensor.GroupFamily.StateBondGauge.mul_P,
+        MPOTensor.GroupFamily.nonempty_stateBondGauge_timeReversal}
+    \leanok
+    \uses{def:mpug_time_reversed_mps_tensor,cor:asym_single_block}
+    Let $\{A_x\}_{x\in\mathsf X}$ be normal matrix product state tensors of
+    positive bond dimensions $D_x$ that are each time-reversal invariant
+    under $v^{\otimes N}K$. Then for every $x\in\mathsf X$ there are
+    mutually inverse $D_x\times D_x$ matrices $P_x,Q_x$ satisfying
+    $(\mathcal TA_x)^i Q_x=Q_x A_x^i$, and equivalently
+    $A_x^i P_x=P_x(\mathcal TA_x)^i$. With $P_x=S_x$ and $Q_x=S_x^{-1}$,
+    these are the matrices $S_x$ of
+    \cite[Section~4.3]{GarreRubio2023MPOSym}.
+    % Source anchor: arXiv:2203.12563, line 867.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:mpug_time_reversed_mps_properties,cor:asym_single_block}
+    By Lemma~\ref{lem:mpug_time_reversed_mps_properties}, $\mathcal TA_x$
+    and $A_x$ generate the same positive-length periodic vectors. Applying
+    Corollary~\ref{cor:asym_single_block} to the normal tensor $A_x$ yields a
+    reduction $(P_x,Q_x)$ of $\mathcal TA_x$ onto $A_x$. Because both tensors
+    have bond dimension $D_x$, $P_xQ_x=1$ implies $Q_xP_x=1$, and the
+    one-letter words give $(\mathcal TA_x)^i Q_x=Q_x A_x^i$.
+\end{proof}
+
+\begin{lemma}[Conjugation and gauge transport of action tensors]
+    \label{lem:mpug_action_tensor_time_reversal_transport}
+    \lean{MPOTensor.actTensor_mul_idKron_of_intertwine,
+        MPOTensor.actTensor_mul_bondKron_of_intertwine,
+        MPOTensor.GroupFamily.castIndex_map_starRingEnd,
+        MPOTensor.GroupFamily.castIndex_mul_eq,
+        MPOTensor.GroupFamily.FusionData.omega_gaugeTransport_timeReversal,
+        MPOTensor.GroupFamily.BlockActionData.timeReversal,
+        MPOTensor.GroupFamily.BlockActionData.timeReversal_actV,
+        MPOTensor.GroupFamily.BlockActionData.timeReversal_fuseV,
+        MPOTensor.GroupFamily.BlockActionData.gaugeTransport,
+        MPOTensor.GroupFamily.BlockActionData.gaugeTransport_actV,
+        MPOTensor.GroupFamily.BlockActionData.gaugeTransport_fuseV,
+        MPOTensor.GroupFamily.BlockActionData.lSymbol_gaugeTransport_timeReversal}
+    \leanok
+    \uses{def:mpug_permuted_block_l_symbol,lem:mpug_time_reversed_mps_properties,lem:mpug_fusion_tensor_gauge_transport,lem:mpug_conjugated_fusion_tensors,lem:mpug_time_reversal_state_bond_gauge}
+    Keep the setting of Definition~\ref{def:mpug_permuted_block_l_symbol},
+    let $v^\dagger v=1$, and let $(P_g,Q_g)$ and $(S_x,S_x^{-1})$ be exact
+    operator and state bond gauges satisfying
+    $(\mathcal TT_g)^{il}Q_g=Q_gT_g^{il}$ and
+    $(\mathcal TA_x)^i S_x^{-1}=S_x^{-1}A_x^i$. Given fusion tensors
+    $(F^<_{g,h},F^>_{g,h})$ and action tensors $(V_{g,x},W_{g,x})$ with
+    anomaly three-cochain $\omega$ and $L$-symbols $L$, conjugating both
+    families gives fusion and action tensors of the time-reversed data, and
+    transporting them by
+    \begin{align}
+        F'^<_{g,h}
+         & =P_{gh}\overline{F^<_{g,h}}(Q_g\otimes Q_h),   &
+        V'_{g,x}
+         & =S_{gx}\overline{V_{g,x}}(Q_g\otimes S_x^{-1})
+        \notag
+    \end{align}
+    (with the matching right maps) gives fusion and action tensors of the
+    original family and blocks whose anomaly three-cochain is
+    $\overline\omega$ and whose $L$-symbols are $\overline L$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:mpug_time_reversed_tensor_properties,lem:mpug_time_reversed_mps_properties,lem:mpug_reduction_recombination,lem:mpug_fusion_tensor_gauge_transport,lem:mpug_conjugated_fusion_tensors,thm:mpug_permuted_block_l_symbol_spec}
+    By Lemma~\ref{lem:mpug_time_reversed_mps_properties}, entrywise
+    conjugation of $(V_{g,x},W_{g,x})$ yields action tensors for
+    $\mathcal TT_g$ on $\mathcal TA_x$. Since $P_g\otimes S_x$ intertwines
+    the action-tensor letters of $T_g\cdot A_x$ and
+    $(\mathcal TT_g)\cdot(\mathcal TA_x)$,
+    Lemma~\ref{lem:mpug_reduction_recombination} shows that the transported
+    maps $(V'_{g,x},W'_{g,x})$ reduce $T_g\cdot A_x$ onto $A_{gx}$. The
+    identity strands, index identifications, and bond associator are real and
+    commute with the tensor products of the gauges, so the two composite
+    boundaries of the transported conjugated tensors equal
+    $S_{ghx}\,\overline{\alpha^x_{g,h}}\,(Q_g\otimes Q_h\otimes S_x^{-1})$
+    and
+    $S_{ghx}\,\overline{\varphi^x_{g,h}}\,(Q_g\otimes Q_h\otimes S_x^{-1})$.
+    Applying Lemma~\ref{lem:mpug_time_reversed_mps_properties} and
+    Lemma~\ref{lem:mpug_time_reversed_tensor_properties} to the dressed
+    proportionality of Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec}
+    conjugates the scalar to $\overline{L^x_{g,h}}$, and transporting along
+    the intertwiner $P_g\otimes P_h\otimes S_x$ followed by left
+    multiplication by $S_{ghx}$ preserves that scalar, so uniqueness in
+    Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec} identifies the new
+    $L$-symbols as $\overline L$. The identity for $\overline\omega$ follows
+    from Lemmas~\ref{lem:mpug_conjugated_fusion_tensors}
+    and~\ref{lem:mpug_fusion_tensor_gauge_transport}.
+\end{proof}
+
+\begin{lemma}[Time reversal constrains the L-symbols and makes the anomaly and L-symbols jointly real]
+    \label{lem:mpug_time_reversal_tensor_l_symbols}
+    \lean{MPOTensor.GroupFamily.BlockActionData.lSymbol_star_eq_gauge_of_bondGauge,
+        MPOTensor.GroupFamily.BlockActionData.exists_gauge_eq_star_of_timeReversal,
+        MPOTensor.GroupFamily.BlockActionData.exists_rescale_star_omega_and_lSymbol_eq_self_of_timeReversal,
+        MPOTensor.GroupFamily.BlockActionData.star_div_lSymbol_eq_of_timeReversal,
+        MPOTensor.GroupFamily.BlockActionData.lSymbol_phase_sq_eq_of_timeReversal,
+        MPOTensor.GroupFamily.BlockActionData.lSymbol_phase_sq_eq_of_timeReversal_of_fusionInvariant}
+    \leanok
+    \uses{lem:mpug_time_reversal_bond_gauge,lem:mpug_time_reversal_state_bond_gauge,lem:mpug_action_tensor_time_reversal_transport,lem:mpug_permuted_block_l_gauge,thm:mpug_anomaly_three_cocycle_gauge,thm:mpug_time_reversal_real_l_symbols,thm:mpug_time_reversal_l_symbol_relation}
+    Let $g\mapsto O_g$ be a group of matrix product operators with normal
+    tensors and let $\{A_x\}_{x\in\mathsf X}$ be normal state blocks of
+    positive bond dimensions permuted by $O_g$, with fusion tensors, action
+    tensors, anomaly three-cochain $\omega$, and $L$-symbols $L$. Let $v$ be
+    unitary, suppose $\mathcal TO_g=O_g\mathcal T$ for every $g\in G$, and
+    suppose every block $A_x$ is time-reversal invariant under
+    $\mathcal T=v^{\otimes N}K$.
+    \begin{enumerate}
+        \item Given exact time-reversal bond gauges $q=(P_g,Q_g)$ and
+              $s=(S_x,S_x^{-1})$, the relative scalars $\beta$ and $\gamma$
+              comparing the original fusion and action tensors with the
+              conjugated and gauge-transported tensors satisfy both
+              $\beta\mathbin{\triangleright}\omega=\overline\omega$ and
+              $(\beta,\gamma)\mathbin{\triangleright}L=\overline L$, with the
+              same two-cochain $\beta$. In particular, such $(\beta,\gamma)$
+              exist.
+        \item There is a single joint rescaling $(\beta',\gamma')$ of the
+              fusion and action tensors whose anomaly three-cochain and
+              $L$-symbols are both real-valued.
+        \item With $(\beta,\gamma)$ as in the first claim, every $x,g,h$
+              satisfies the corrected conjugate-ratio and squared-phase
+              identities
+              \begin{align}
+                  \frac{\overline{L^x_{g,h}}}{L^x_{g,h}}
+                   & =\frac{\gamma^x_{gh}\beta_{g,h}}{\gamma^{hx}_g\gamma^x_h},
+                  \label{eq:mpug_tr_l_ratio}                                    \\
+                  \left(\frac{L^x_{g,h}}{|L^x_{g,h}|}\right)^2
+                   & =\frac{\gamma^{hx}_g\gamma^x_h}{\gamma^x_{gh}\beta_{g,h}}.
+                  \label{eq:mpug_tr_l_phase}
+              \end{align}
+        \item If for a bond gauge $q$ the transported conjugated fusion
+              tensors agree with the original fusion tensors on long words
+              (so $\beta=1$), then there exists $\gamma$ such that
+              (\ref{eq:mpug_tr_l_ratio}) and (\ref{eq:mpug_tr_l_phase}) hold
+              with $\beta_{g,h}=1$.
+    \end{enumerate}
+    This is the tensor-level realization of
+    \cite[Section~4.3]{GarreRubio2023MPOSym}, with the local correction
+    of~\cite{gap:glm23_time_reversal_l_symbol} replacing the printed modulus
+    identity $|L^x_{g,h}|^2=\gamma^x_{gh}/(\gamma^x_h\gamma^{hx}_g)$ by the
+    conjugate-ratio and squared-phase relations (\ref{eq:mpug_tr_l_ratio})
+    and (\ref{eq:mpug_tr_l_phase}) and retaining the fusion-tensor phase
+    $\beta_{g,h}$.
+    % Source anchor: arXiv:2203.12563, lines 865--958 (TRSF1group at line 954).
+    % Local fix: docs/paper-gaps/glm23_time_reversal_l_symbol.tex.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:mpug_time_reversal_bond_gauge,lem:mpug_time_reversal_state_bond_gauge,lem:mpug_action_tensor_time_reversal_transport,lem:mpug_permuted_block_l_gauge,thm:mpug_anomaly_three_cocycle_gauge,thm:mpug_time_reversal_real_l_symbols,thm:mpug_time_reversal_l_symbol_relation}
+    Lemmas~\ref{lem:mpug_time_reversal_bond_gauge}
+    and~\ref{lem:mpug_time_reversal_state_bond_gauge} supply exact operator
+    and state bond gauges $q$ and $s$. By
+    Lemma~\ref{lem:mpug_action_tensor_time_reversal_transport}, the
+    conjugated and gauge-transported fusion and action tensors have anomaly
+    three-cochain $\overline\omega$ and $L$-symbols $\overline L$. Comparing
+    them with the original fusion and action tensors via
+    Lemmas~\ref{thm:mpug_anomaly_three_cocycle_gauge}
+    and~\ref{lem:mpug_permuted_block_l_gauge} gives
+    $\beta\mathbin{\triangleright}\omega=\overline\omega$ and
+    $(\beta,\gamma)\mathbin{\triangleright}L=\overline L$ with the same
+    relative fusion scalar $\beta$. Applying
+    Lemma~\ref{thm:mpug_time_reversal_real_l_symbols} and realizing the
+    resulting joint scalar gauge $(\beta',\gamma')$ on the tensors by
+    Lemma~\ref{lem:mpug_permuted_block_l_gauge} makes both $\omega$ and $L$
+    real. Dividing $(\beta,\gamma)\mathbin{\triangleright}L=\overline L$ by
+    $L$ yields (\ref{eq:mpug_tr_l_ratio}), and
+    Lemma~\ref{thm:mpug_time_reversal_l_symbol_relation} yields
+    (\ref{eq:mpug_tr_l_phase}). When the transported conjugated fusion
+    tensors agree with the original ones on long words, uniqueness of the
+    dressed comparison scalar gives $\beta=1$, yielding the final claim.
+\end{proof}
+
 \subsection{Pullback and extension of degree-two classes}
 
 \begin{definition}[Pullback of scalar cohomology]

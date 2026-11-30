@@ -980,6 +980,16 @@ For the group matrix product operators of arXiv:2203.12563:
   $U_g=\bigotimes_i (L_g^i\otimes L_g^{i+1})W_g^{i,i+1}$, read literally,
   shifts every site twice, and that the printed tensor and the printed
   $\mathbb Z_2$ example fix one left shift per site.
+- `glm23_arbitrary_boundary_coset_mps_bond_dim.tex` (local correction,
+  resolved) records that the printed arbitrary-boundary coset MPS tensor
+  assigns each block virtual bond dimension $|G/H|$, which fails
+  $V_{g,x}W_{g,x}=\mathbf{1}$, Eq. `(MPOsymG)`, and
+  $O_e\ket{\psi_x}=\ket{\psi_x}$ whenever $|H|>1$ (explicitly on
+  $G=\mathbb{Z}_2$, $X=\{\ast\}$, $\omega=1$, $L=1$), whereas giving each
+  block the group bond space $\mathbb{C}[G]$ with the same $L$-symbol weights
+  repairs every identity for all $H\le G$, equals $O_e\ket{\psi_x^{\mathrm{pr}}}$
+  for normalized $\omega$, and is gauge-equivalent to the printed tensor when
+  $H=\{e\}$.
 - `glm23_klein_printed_anomaly_scope.tex` records that the printed sentence
   on the one-qubit $\mathbb Z_2\times\mathbb Z_2$ symmetry, "the only
   non-trivial 3-cocycle element is $\omega(ab,ab,ab)=-1$", is read through the

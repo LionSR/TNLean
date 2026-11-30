@@ -440,6 +440,280 @@ $l$ of $\hat T_{gh}$ is $(hl,l)$.
     distinct rows.
 \end{proof}
 
+\subsection{Arbitrary-boundary coset matrix product states}
+
+For the arbitrary-boundary tensors $T_g$ of
+Definition~\ref{def:asymex_group_cocycle_boundary_tensor}, the fusion tensors
+$F^<_{g,h},F^>_{g,h}$ of
+Definition~\ref{def:asymex_group_cocycle_fusion_tensors} factor the stacked
+product identically, with no cut projector required, and realize the same
+anomaly three-cochain $\omega^{-1}$~\cite{GarreRubio2023MPOSym}.
+
+\begin{lemma}[Exact fusion and inverse cocycle on the arbitrary-boundary family]
+    \label{lem:asymex_group_cocycle_boundary_fusion}
+    \lean{MPOTensor.GroupCocycle.boundaryFamily,
+        MPOTensor.GroupCocycle.mulTensor_boundaryTensor,
+        MPOTensor.GroupCocycle.fusionV_mul_mulTensor_boundary,
+        MPOTensor.GroupCocycle.mulTensor_boundary_mul_fusionW,
+        MPOTensor.GroupCocycle.isReduction_boundaryFusion,
+        MPOTensor.GroupCocycle.boundaryFusionData,
+        MPOTensor.GroupCocycle.boundaryFusionData_leftV,
+        MPOTensor.GroupCocycle.exists_evalWord_boundaryTensor_ne_zero,
+        MPOTensor.GroupCocycle.boundaryFusionData_omega}
+    \leanok
+    \uses{def:asymex_group_cocycle_boundary_tensor,def:asymex_group_cocycle_fusion_tensors,def:mpo_family,def:mps_rectangular_reduction,def:mpdo_operator_product,def:mpug_anomaly_three_cochain,thm:asymex_group_cocycle_inverse_cocycle}
+    Let $\omega$ be a three-cocycle on $G$. For all $g,h\in G$ and all physical
+    pairs $(i,j)$,
+    \begin{align}
+        (T_gT_h)^{ij}
+         & =F^>_{g,h}\,T_{gh}^{ij}\,F^<_{g,h},
+        \label{eq:asymex_boundary_fusion_factorization}
+    \end{align}
+    so $F^<_{g,h}(T_gT_h)^{ij}=T_{gh}^{ij}F^<_{g,h}$,
+    $(T_gT_h)^{ij}F^>_{g,h}=F^>_{g,h}T_{gh}^{ij}$, and
+    $(F^<_{g,h},F^>_{g,h})$ reduces $T_gT_h$ onto $T_{gh}$. The two fusion
+    trees of $(g,h,k)$ satisfy $V^L=\omega(g,h,k)^{-1}V^R$, every $T_g$ has
+    nonvanishing words of every length, and the anomaly three-cochain of this
+    family is $\omega^{-1}$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The physical contraction in $(T_gT_h)^{ij}$ forces both incoming and
+    outgoing bond pairs to have the compatible form $(hb,b)$ and $(hd,d)$,
+    with the sitewise phase identity of
+    Lemma~\ref{thm:asymex_group_cocycle_mul} matching the entries of
+    $F^>_{g,h}T_{gh}^{ij}F^<_{g,h}$ identically. Multiplying on the left by
+    $F^<_{g,h}$ or on the right by $F^>_{g,h}$ with
+    $F^<_{g,h}F^>_{g,h}=\mathbf 1$ yields the zippers and word reduction. The
+    fusion-tree ratio is the same as in
+    Lemma~\ref{thm:asymex_group_cocycle_inverse_cocycle}, and powers of the
+    letter $((ge,ge),(e,e))$ are nonzero multiples of $E_{e,e}$, giving
+    uniqueness of $\omega^{-1}$.
+\end{proof}
+
+Given a finite left $G$-set $X$ and a family of compatible $L$-symbols
+$L\colon X\times G^2\to\C^\times$, Ref.~\cite{GarreRubio2023MPOSym} constructs
+an invariant family of matrix product states on $\C[G]\otimes\C[G]$ whose
+blocks are permuted by $O_g$. While the printed formula assigns each block
+virtual bond dimension $|G/H|$, that choice couples neighboring sites only at
+the coset level and fails local symmetry and invariance whenever $|H|>1$;
+assigning each block the group bond space $\C[G]$ while keeping the same
+$L$-symbol weights repairs every equation for every subgroup
+$H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
+
+\begin{definition}[Group-bond coset matrix product state and action tensors]
+    \label{def:asymex_group_cocycle_coset_mps}
+    \lean{MPOTensor.GroupCocycle.cosetMPSTensor,
+        MPOTensor.GroupCocycle.cosetMPSTensor_apply,
+        MPOTensor.GroupCocycle.cosetMPSTensor_inv_apply,
+        MPOTensor.GroupCocycle.cosetActionV,
+        MPOTensor.GroupCocycle.cosetActionW,
+        MPOTensor.GroupCocycle.cosetActionV_apply,
+        MPOTensor.GroupCocycle.cosetActionW_apply,
+        MPOTensor.GroupCocycle.cosetBlockActionData}
+    \leanok
+    \uses{def:asymex_group_cocycle_boundary_tensor,def:mpug_l_symbols,def:mpug_permuted_block_l_symbol}
+    Let $X$ be a left $G$-set and let $L$ be a family of $L$-symbols compatible
+    with a three-cocycle $\omega$. For each $x\in X$, the group-bond coset
+    matrix product state tensor $A_x$ has physical index $(k,l)\in G\times G$
+    and virtual bond space $\C[G]$, with entries
+    \begin{align}
+        \bigl(A_x^{(k,l)}\bigr)_{k',l'}
+         & =\delta_{k,k'}\delta_{l,l'}\,
+        \bigl(L^{k^{-1}\cdot x}_{l,\,l^{-1}k}\bigr)^{-1}.
+        \label{eq:asymex_coset_mps_tensor}
+    \end{align}
+    For each $g\in G$ and $x\in X$, the left and right action tensors
+    $V_{g,x}\colon\C[G]\otimes\C[G]\to\C[G]$ and
+    $W_{g,x}\colon\C[G]\to\C[G]\otimes\C[G]$ are given by
+    \begin{align}
+        (V_{g,x})_{a,(k_1,k_2)}
+         & =\delta_{k_1,k_2}\delta_{a,gk_1}\,
+        \bigl(L^{k_1^{-1}\cdot x}_{g,k_1}\bigr)^{-1},
+         &
+        (W_{g,x})_{(k_1,k_2),a}
+         & =\delta_{k_1,k_2}\delta_{a,gk_1}\,
+        L^{k_1^{-1}\cdot x}_{g,k_1}.
+        \label{eq:asymex_coset_action_tensors}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Local symmetry, periodic invariance and $L$-symbol of the coset blocks]
+    \label{lem:asymex_group_cocycle_coset_mps_symmetry}
+    \lean{MPOTensor.GroupCocycle.isInjective_cosetMPSTensor,
+        MPOTensor.GroupCocycle.isNormal_cosetMPSTensor,
+        MPOTensor.GroupCocycle.mpv_cosetMPSTensor_halfSiteConfig,
+        MPOTensor.GroupCocycle.mpv_cosetMPSTensor_eq_zero_of_not_exists_halfSiteConfig,
+        MPOTensor.GroupCocycle.cosetActionV_mul_cosetActionW,
+        MPOTensor.GroupCocycle.actTensor_boundaryTensor_cosetMPSTensor,
+        MPOTensor.GroupCocycle.cosetActionV_mul_actTensor_boundaryTensor,
+        MPOTensor.GroupCocycle.actTensor_boundaryTensor_mul_cosetActionW,
+        MPOTensor.GroupCocycle.isReduction_cosetAction,
+        MPOTensor.GroupCocycle.carriesMPV_boundaryTensor_cosetMPSTensor,
+        MPOTensor.GroupCocycle.mpo_boundaryTensor_one_mulVec_cosetMPSTensor,
+        MPOTensor.GroupCocycle.cosetBlockActionData_actV,
+        MPOTensor.GroupCocycle.cosetBlockActionData_lSymbol}
+    \leanok
+    \uses{def:asymex_group_cocycle_coset_mps,lem:asymex_group_cocycle_boundary_fusion,lem:asymex_group_cocycle_boundary_operators,def:injective,def:normal,def:mpug_action_tensor,def:mps_rectangular_reduction,thm:mpug_permuted_block_l_symbol_spec}
+    For every three-cocycle $\omega$, every left $G$-set $X$, and every
+    compatible $L$-symbol $L$:
+    \begin{enumerate}
+        \item every block $A_x$ is injective, hence normal, and its periodic
+              amplitudes vanish outside the image of $\Gamma^\dagger$;
+        \item $V_{g,x}W_{g,x}=\mathbf 1$ and
+              $(T_g\cdot A_x)^p=W_{g,x}A_{g\cdot x}^pV_{g,x}$ for all
+              $g\in G$, $x\in X$, and $p\in G\times G$, so $(V_{g,x},W_{g,x})$
+              reduces $T_g\cdot A_x$ onto $A_{g\cdot x}$;
+        \item on every periodic chain of length $N>0$,
+              $O_g\ket{\psi_{A_x}}=\ket{\psi_{A_{g\cdot x}}}$, and if $\omega$
+              is normalized then $O_e\ket{\psi_{A_x}}=\ket{\psi_{A_x}}$;
+        \item the two action trees satisfy
+              $V^{\mathrm{act}}_{g,h,x}=(L^x_{g,h})^{-1}V^{\mathrm{fuse}}_{g,h,x}$
+              identically, and the $L$-symbol of the block action is $L^{-1}$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Each letter $A_x^{(k,l)}$ is a nonzero multiple of the matrix unit
+    $E_{k,l}$, giving injectivity, normality, and support inside the half-site
+    configurations of $\Gamma^\dagger$. Direct matrix multiplication gives
+    $V_{g,x}W_{g,x}=\mathbf 1$, while the compatibility equation for $L$ at
+    $(k^{-1}\cdot x,g,l,l^{-1}k)$ gives
+    $(T_g\cdot A_x)^p=W_{g,x}A_{g\cdot x}^pV_{g,x}$, from which the left and
+    right zippers, word reduction, and periodic invariance
+    $O_g\ket{\psi_{A_x}}=\ket{\psi_{A_{g\cdot x}}}$ follow by cyclicity of
+    the trace. Since $O_e$ projects onto the image of $\Gamma^\dagger$ for
+    normalized $\omega$, $O_e\ket{\psi_{A_x}}=\ket{\psi_{A_x}}$. Evaluating
+    both action trees on bond triples $(a,b,c)$ restricts to $b=c$ and $a=hb$,
+    where compatibility of $L$ at $(b^{-1}\cdot x,g,h,b)$ yields the scalar
+    $(L^x_{g,h})^{-1}$; uniqueness of the $L$-symbol for normal blocks then
+    gives $L^{-1}$.
+\end{proof}
+
+\begin{lemma}[Coset blocks for a subgroup trivializing the cocycle]
+    \label{lem:asymex_group_cocycle_coset_subgroup}
+    \lean{MPOTensor.GroupCocycle.exists_isCompatible_lSymbol_quotient,
+        MPOTensor.GroupCocycle.carriesMPV_boundaryTensor_cosetMPSTensor_quotient_one,
+        MPOTensor.GroupCocycle.exists_cosetMPS_of_isTrivialGaugeClass_comap}
+    \leanok
+    \uses{lem:asymex_group_cocycle_coset_mps_symmetry,def:mpug_trivial_gauge_class,thm:mpug_stabilizer_reconstruction}
+    Let $\omega$ be a three-cocycle on $G$ and let $H\le G$ be a subgroup on
+    which the restriction of $\omega$ lies in the trivial gauge class. Then
+    there exists a family $L$ of compatible $L$-symbols on $X=G/H$ such that
+    the blocks $A_x$ ($x\in G/H$) are injective, satisfy
+    $O_g\ket{\psi_{A_x}}=\ket{\psi_{A_{g\cdot x}}}$ for all $g\in G$, leave
+    the identity-coset state $\ket{\psi_{A_{eH}}}$ invariant under every
+    $h\in H$, and realize the $L$-symbol $L^{-1}$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Since the stabilizer of the identity coset $eH\in G/H$ is $H$, choosing a
+    gauge on $G$ trivializing $\omega|_H$ and applying stabilizer
+    reconstruction (Lemma~\ref{thm:mpug_stabilizer_reconstruction}) yields a
+    compatible $L$-symbol $L$ on $G/H$ for any scalar two-cocycle on $H$.
+    Lemma~\ref{lem:asymex_group_cocycle_coset_mps_symmetry} then supplies all
+    four properties, with $h\cdot eH=eH$ for every $h\in H$.
+\end{proof}
+
+\begin{definition}[The printed bond-$|G/H|$ coset tensor]
+    \label{def:asymex_group_cocycle_printed_coset_mps}
+    \lean{MPOTensor.GroupCocycle.printedCosetMPSTensor,
+        MPOTensor.GroupCocycle.printedCosetMPSTensor_apply,
+        MPOTensor.GroupCocycle.printedCosetMPSTensor_inv_apply,
+        MPOTensor.GroupCocycle.printedCosetActionV,
+        MPOTensor.GroupCocycle.printedCosetActionW,
+        MPOTensor.GroupCocycle.printedCosetActionV_apply,
+        MPOTensor.GroupCocycle.printedCosetActionW_apply}
+    \leanok
+    \uses{def:asymex_group_cocycle_coset_mps}
+    For a finite left $G$-set $X$ of size $m$, the printed tensor
+    $A_x^{\mathrm{pr}}$ of~\cite{GarreRubio2023MPOSym} has virtual bond space
+    $\C[X]$ and entries
+    \begin{align}
+        \bigl(A_x^{\mathrm{pr},(k,l)}\bigr)_{a,b}
+         & =\delta_{a,k^{-1}\cdot x}\delta_{b,l^{-1}\cdot x}\,
+        \bigl(L^{k^{-1}\cdot x}_{l,\,l^{-1}k}\bigr)^{-1},
+        \label{eq:asymex_printed_coset_mps_tensor}
+    \end{align}
+    with printed left and right action tensors
+    \begin{align}
+        (V_{g,x}^{\mathrm{pr}})_{a,(k,a')}
+         & =\delta_{a,a'}\delta_{a,k^{-1}\cdot x}\,
+        \bigl(L^{k^{-1}\cdot x}_{g,k}\bigr)^{-1},
+         &
+        (W_{g,x}^{\mathrm{pr}})_{(k,a'),a}
+         & =\delta_{a,a'}\delta_{a,k^{-1}\cdot x}\,
+        L^{k^{-1}\cdot x}_{g,k}.
+        \label{eq:asymex_printed_coset_action_tensors}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Projection, free-action equivalence, and $|H|>1$ counterexample]
+    \label{lem:asymex_group_cocycle_printed_coset_mps}
+    \lean{MPOTensor.GroupCocycle.mpv_printedCosetMPSTensor_halfSiteConfig,
+        MPOTensor.GroupCocycle.mpo_boundaryTensor_one_mulVec_printedCosetMPSTensor,
+        MPOTensor.GroupCocycle.mpo_boundaryTensor_mulVec_printedCosetMPSTensor,
+        MPOTensor.GroupCocycle.freeActionBondEquiv,
+        MPOTensor.GroupCocycle.printedCosetMPSTensor_eq_conj_cosetMPSTensor,
+        MPOTensor.GroupCocycle.gaugeEquiv_cosetMPSTensor_printedCosetMPSTensor,
+        MPOTensor.GroupCocycle.printedCosetActionV_mul_printedCosetActionW_of_free,
+        MPOTensor.GroupCocycle.actTensor_boundaryTensor_printedCosetMPSTensor_of_free,
+        MPOTensor.GroupCocycle.isReduction_printedCosetAction_of_free,
+        MPOTensor.GroupCocycle.freePrintedCosetBlockActionData,
+        MPOTensor.GroupCocycle.carriesMPV_boundaryTensor_printedCosetMPSTensor_of_free,
+        MPOTensor.GroupCocycle.freePrintedCosetBlockActionData_lSymbol,
+        MPOTensor.GroupCocycle.printedCosetActionV_mul_printedCosetActionW_ne_one_of_zmod2,
+        MPOTensor.GroupCocycle.printedCosetMPSTensor_not_mpoSymG_of_zmod2,
+        MPOTensor.GroupCocycle.printedCosetMPSTensor_not_in_range_one_of_zmod2}
+    \leanok
+    \uses{def:asymex_group_cocycle_printed_coset_mps,lem:asymex_group_cocycle_coset_mps_symmetry,def:gauge_equiv}
+    Let $\omega$ be a three-cocycle and $L$ a compatible $L$-symbol on $X$.
+    \begin{enumerate}
+        \item For normalized $\omega$ and every $N>0$, the printed state
+              projects onto the group-bond state:
+              $O_e\ket{\psi_{A_x^{\mathrm{pr}}}}=\ket{\psi_{A_x}}$ and
+              $O_g\ket{\psi_{A_x^{\mathrm{pr}}}}=\ket{\psi_{A_{g\cdot x}}}$.
+        \item If $|X|=|G|$ and $k\mapsto k^{-1}\cdot y$ is injective for every
+              $y\in X$ (the free case $H=\{e\}$), then $A_x^{\mathrm{pr}}$ is
+              gauge-equivalent to $A_x$ by the bond permutation
+              $k\mapsto k^{-1}\cdot x$, and $V_{g,x}^{\mathrm{pr}}W_{g,x}^{\mathrm{pr}}=\mathbf 1$,
+              $(T_g\cdot A_x^{\mathrm{pr}})^p=W_{g,x}^{\mathrm{pr}}A_{g\cdot x}^{\mathrm{pr},p}V_{g,x}^{\mathrm{pr}}$,
+              $O_g\ket{\psi_{A_x^{\mathrm{pr}}}}=\ket{\psi_{A_{g\cdot x}^{\mathrm{pr}}}}$,
+              and $L$-symbol $L^{-1}$ hold directly for the printed tensors.
+        \item For $G=\Z_2$, $X=\{\ast\}$ ($H=G$), $\omega=1$, and $L=1$, the
+              printed construction fails all three identities:
+              $V_{e,\ast}^{\mathrm{pr}}W_{e,\ast}^{\mathrm{pr}}\neq\mathbf 1$,
+              there exists $p$ with
+              $(T_e\cdot A_\ast^{\mathrm{pr}})^p\neq W_{e,\ast}^{\mathrm{pr}}A_\ast^{\mathrm{pr},p}V_{e,\ast}^{\mathrm{pr}}$,
+              and $O_e\ket{\psi_{A_\ast^{\mathrm{pr}}}}\neq\ket{\psi_{A_\ast^{\mathrm{pr}}}}$
+              for every $N>0$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    On every half-site configuration $(b_i,b_{i+1})_i$, the surviving bond
+    sequence of $A_x^{\mathrm{pr}}$ is forced to $a_i=b_i^{-1}\cdot x$, giving
+    the exact same amplitude as $A_x$, so $O_e$ maps
+    $\ket{\psi_{A_x^{\mathrm{pr}}}}$ to $\ket{\psi_{A_x}}$ and
+    $O_g=O_gO_e$ maps it to $\ket{\psi_{A_{g\cdot x}}}$. When
+    $k\mapsto k^{-1}\cdot y$ is bijective, conjugating $A_x$, $V_{g,x}$, and
+    $W_{g,x}$ by the corresponding permutation matrices produces
+    $A_x^{\mathrm{pr}}$, $V_{g,x}^{\mathrm{pr}}$, and $W_{g,x}^{\mathrm{pr}}$,
+    transporting all identities of
+    Lemma~\ref{lem:asymex_group_cocycle_coset_mps_symmetry}. For $G=\Z_2$ and
+    $X=\{\ast\}$ with $\omega=1$ and $L=1$, direct evaluation gives
+    $(V_{e,\ast}^{\mathrm{pr}}W_{e,\ast}^{\mathrm{pr}})_{0,0}=2\neq 1$; at
+    $p=(0,0)$ and bond $((1,0),(0,0))$, the left-hand side of the local
+    symmetry equation is $0$ while the right-hand side is $1$; and on the
+    configuration with $(1,0)$ at site $0$ and $(0,0)$ elsewhere,
+    $O_e\ket{\psi_{A_\ast^{\mathrm{pr}}}}$ vanishes while
+    $\ket{\psi_{A_\ast^{\mathrm{pr}}}}$ equals $1$.
+\end{proof}
+
 \subsection{The group of order two and the decorated CZX operator}
 
 For $G=\Z_2=\{e,s\}$ with the nontrivial cocycle $\omega_1$ of

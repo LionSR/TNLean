@@ -442,8 +442,24 @@ the conjugate associator.\footnote{
     \leanid{MPOTensor.GroupFamily.nonempty_bondGauge_timeReversal} and
     \leanid{MPOTensor.GroupFamily.FusionData.exists_real_cohomologousTo_omega_of_timeReversal},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/TimeReversalAnomaly}.}
-Further independent work concerns the tensor-derived time-reversal
-constraint on the L-symbols;
+When every normal block $A_x$ permuted by the group is also invariant under
+$v^{\otimes N}K$, the single-block reduction theorem yields the state bond
+gauges $S_x$, and transporting the conjugated fusion and action tensors
+along $(q_g,S_x)$ derives the same-$\beta$ gauge relations
+$\beta\mathbin{\triangleright}\omega=\overline\omega$ and
+$(\beta,\gamma)\mathbin{\triangleright}L=\overline L$, a joint rescaling of
+the fusion and action tensors making both $\omega$ and $L$ real, and the
+corrected conjugate-ratio and squared-phase identities for the L-symbols
+(including the $\beta=1$ specialization when the transported conjugated
+fusion tensors agree with the original ones on long words).\footnote{
+    \leanid{MPOTensor.GroupFamily.nonempty_stateBondGauge_timeReversal},
+    \leanid{MPOTensor.GroupFamily.BlockActionData.exists_gauge_eq_star_of_timeReversal},
+    \leanid{MPOTensor.GroupFamily.BlockActionData.exists_rescale_star_omega_and_lSymbol_eq_self_of_timeReversal},
+    \leanid{MPOTensor.GroupFamily.BlockActionData.lSymbol_phase_sq_eq_of_timeReversal},
+    and
+    \leanid{MPOTensor.GroupFamily.BlockActionData.lSymbol_phase_sq_eq_of_timeReversal_of_fusionInvariant},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/TimeReversalLSymbol}.}
+Further independent work concerns
 the weak-Hopf realization, represented-unit support, and canonical-integral
 normalization used by the source's parent construction; the general physical
 phase classification of Section 5, beyond the constancy of the gauge class

@@ -99,35 +99,76 @@ $\overline L/L$ by $\overline LL$.
 For a general matrix product operator symmetry the fusion tensors also pick
 up time-reversal phases $\beta_{g,h}$, as at lines 873--889 of the source,
 which yield $\overline\omega=\beta\mathbin{\triangleright}\omega$. The
-source's relation for $L$ omits $\beta$: it is the case
-$\overline L=(1,\gamma)\mathbin{\triangleright}L$ of the joint gauge. The
-same-$\beta$ pair, $\overline\omega=\beta\mathbin{\triangleright}\omega$
-together with $\overline L=(\beta,\gamma)\mathbin{\triangleright}L$, is the
-gauge-consistent generalization, but it is not derived in the source and is
-not derived here from a time-reversal operator. The formalization treats it
-as a hypothesis: under these two relations a single joint gauge makes both
-$\omega$ and $L$ real, by taking unimodular square roots of the phases of
-$\beta$ and $\gamma$. This is a conditional statement beyond the source.
+source's relation for $L$ omits $\beta$: it is the specialization
+$\overline L=(1,\gamma)\mathbin{\triangleright}L$ obtained when the
+transported conjugated fusion tensors agree with the original ones (so
+$\beta=1$). In general, transporting both the conjugated fusion tensors and
+the conjugated action tensors back along the operator bond gauges $q_g$ and
+the state bond gauges $S_x$ produces the same-$\beta$ pair
+$\overline\omega=\beta\mathbin{\triangleright}\omega$ and
+$\overline L=(\beta,\gamma)\mathbin{\triangleright}L$. With $\beta$
+retained, the corrected conjugate-ratio and squared-phase identities read
+\begin{align}
+  \frac{\overline{L^x_{g,h}}}{L^x_{g,h}}
+   & =\frac{\gamma_{gh,x}\beta_{g,h}}{\gamma_{g,h\cdot x}\gamma_{h,x}},
+  \label{eq:glm23_time_reversal_l_symbol_corrected_general_ratio} \\
+  \left(\frac{L^x_{g,h}}{|L^x_{g,h}|}\right)^2
+   & =\frac{\gamma_{g,h\cdot x}\gamma_{h,x}}{\gamma_{gh,x}\beta_{g,h}},
+  \label{eq:glm23_time_reversal_l_symbol_corrected_general_phase}
+\end{align}
+and taking unimodular square roots of the phases of $\beta$ and $\gamma$
+yields a single joint rescaling of the fusion and action tensors that makes
+both $\omega$ and $L$ real-valued.
 
 \section{Formalized statement}
 
-The formalization proves, at the level of scalars, the cancellation step
-from (\ref{eq:glm23_time_reversal_l_symbol_time_reversal_display}) and the conjugate of (\ref{eq:glm23_time_reversal_l_symbol_defining_relation}) to
-(\ref{eq:glm23_time_reversal_l_symbol_corrected_ratio}); the statement that the squared phase of $L$ is the
-gauge ratio; the reality of the anomaly under lines 873--891; and, as a
-conditional statement under the same-$\beta$ hypothesis, the joint reality
-of $\omega$ and $L$.\footnote{Formal declarations:
-\leanid{LSymbol.star\_apply\_eq\_gauge\_one\_apply},
+At the scalar level, the formalization proves the cancellation step from
+(\ref{eq:glm23_time_reversal_l_symbol_time_reversal_display}) and the
+conjugate of (\ref{eq:glm23_time_reversal_l_symbol_defining_relation}) to
+(\ref{eq:glm23_time_reversal_l_symbol_corrected_ratio}); the squared-phase
+identity; the reality of the anomaly under lines 873--891; and the joint
+reality of $\omega$ and $L$ from the same-$\beta$ pair.\footnote{Scalar
+declarations: \leanid{LSymbol.star\_apply\_eq\_gauge\_one\_apply},
 \leanid{LSymbol.phase\_sq\_eq\_of\_gauge\_eq\_star},
-\leanid{ScalarThreeCochain.exists\_cohomologousTo\_star\_eq\_self}
-and \leanid{LSymbol.exists\_gauge\_star\_eq\_self} in
+\leanid{ScalarThreeCochain.exists\_cohomologousTo\_star\_eq\_self}, and
+\leanid{LSymbol.exists\_gauge\_star\_eq\_self} in
 \path{QICLean/Algebra/Cohomology/ScalarThreeCocycleTimeReversal.lean}.}
-The antiunitary symmetry itself, and the derivation of $\gamma$ and $\beta$
-from $\mathcal T$ commuting with $O_g$, are not formalized.
+
+At the tensor level, the antiunitary time-reversal symmetry
+$\mathcal T=v^{\otimes N}\mathcal K$ is formalized for both operator and
+state tensors. From $\mathcal TO_g=O_g\mathcal T$ and
+$\mathcal T\lvert\psi_{A_x}\rangle=\lvert\psi_{A_x}\rangle$ for normal
+operator and block tensors, the single-block reduction theorem yields the
+exact bond gauges $q_g$ and $S_x$. Conjugating and transporting the fusion
+and action tensors along $(q_g,S_x)$ derives the relative scalars
+$(\beta,\gamma)$ satisfying the same-$\beta$ pair
+$\overline\omega=\beta\mathbin{\triangleright}\omega$ and
+$\overline L=(\beta,\gamma)\mathbin{\triangleright}L$, a single rescaling
+of the fusion and action tensors making both $\omega$ and $L$ real, the
+corrected conjugate-ratio and squared-phase identities
+(\ref{eq:glm23_time_reversal_l_symbol_corrected_general_ratio}) and
+(\ref{eq:glm23_time_reversal_l_symbol_corrected_general_phase}),
+and the $\beta=1$ specialization
+(\ref{eq:glm23_time_reversal_l_symbol_corrected_ratio}) when the transported
+conjugated fusion tensors agree with the original ones on long
+words.\footnote{Tensor declarations:
+\leanid{MPOTensor.GroupFamily.nonempty\_bondGauge\_timeReversal} and
+\leanid{MPOTensor.GroupFamily.FusionData.exists\_real\_cohomologousTo\_omega\_of\_timeReversal}
+in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/TimeReversalAnomaly};
+and \leanid{MPSTensor.IsTimeReversalInvariant},
+\leanid{MPOTensor.GroupFamily.nonempty\_stateBondGauge\_timeReversal},
+\leanid{MPOTensor.GroupFamily.BlockActionData.lSymbol\_star\_eq\_gauge\_of\_bondGauge},
+\leanid{MPOTensor.GroupFamily.BlockActionData.exists\_gauge\_eq\_star\_of\_timeReversal},
+\leanid{MPOTensor.GroupFamily.BlockActionData.exists\_rescale\_star\_omega\_and\_lSymbol\_eq\_self\_of\_timeReversal},
+\leanid{MPOTensor.GroupFamily.BlockActionData.star\_div\_lSymbol\_eq\_of\_timeReversal},
+\leanid{MPOTensor.GroupFamily.BlockActionData.lSymbol\_phase\_sq\_eq\_of\_timeReversal},
+and
+\leanid{MPOTensor.GroupFamily.BlockActionData.lSymbol\_phase\_sq\_eq\_of\_timeReversal\_of\_fusionInvariant}
+in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/TimeReversalLSymbol}.}
 
 \textbf{Verdict: resolved local correction.} The printed
 relation (\ref{eq:glm23_time_reversal_l_symbol_printed_modulus}) is false; the source's own preceding display gives
-(\ref{eq:glm23_time_reversal_l_symbol_corrected_ratio}), which is the relation used in the formalization, and
+(\ref{eq:glm23_time_reversal_l_symbol_corrected_ratio}) (and (\ref{eq:glm23_time_reversal_l_symbol_corrected_general_ratio}) and (\ref{eq:glm23_time_reversal_l_symbol_corrected_general_phase}) with the fusion-tensor phase $\beta$ retained), which is the relation derived from time-reversal symmetry in the formalization, and
 the source's conclusion that the L-symbols squared are trivial holds in
 that corrected form.
 
