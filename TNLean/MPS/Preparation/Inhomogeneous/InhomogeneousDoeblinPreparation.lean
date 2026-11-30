@@ -31,7 +31,7 @@ open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Kronecker
 
 namespace MPSPreparation
 
-private theorem transferMap_chainBlockTensor_one {d D N : ℕ} (A : MPSChainTensor d D N)
+private theorem transferMap_chainBlockTensor_one {d D N : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N)
     (hN : ∑ _ : Fin N, 1 = N) (j : Fin N) :
     Kraus.transferMap (chainBlockTensor A hN j) = Kraus.transferMap (A j) := by
   have hi : blockSite hN j (0 : Fin 1) = j := by
@@ -48,7 +48,7 @@ This is the inverse Gram reshuffling of the actual-block Doeblin estimate, based
 Wolf, *Quantum Channels & Operations*, Theorem 8.17. -/
 theorem exists_norm_transferMatrix_block_sub_le_of_choi_domination
     {D : ℕ} {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1) :
-    ∃ K : ℝ, 0 < K ∧ ∀ {d N : ℕ} (A : MPSChainTensor d D N) {η : ℝ},
+    ∃ K : ℝ, 0 < K ∧ ∀ {d N : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N) {η : ℝ},
       0 ≤ η → η ≤ 1 →
       (∀ j, IsTracePreservingMap (Kraus.transferMap (A j))) →
       (∀ j, Kraus.transferMap (A j) σ = σ) →
@@ -79,7 +79,7 @@ trace, so `E₀ S = η Rσ + Q S`; the supertrace of a completely positive map i
 No nonzero-target hypothesis or stationary-state hypothesis is needed for this bound. -/
 theorem le_norm_chainState_sq_of_choi_domination
     {d D N : ℕ} [NeZero N] {σ : Matrix (Fin D) (Fin D) ℂ}
-    (hσ : σ.PosSemidef) (htr : σ.trace = 1) (A : MPSChainTensor d D N) {η : ℝ}
+    (hσ : σ.PosSemidef) (htr : σ.trace = 1) (A : MPSChainTensor (Fin d) (Fin D) N) {η : ℝ}
     (htp : ∀ j, IsTracePreservingMap (Kraus.transferMap (A j)))
     (hchoi : ∀ j, ChoiRectangular.choiMatrix (Kraus.transferMap (A j)) ≥
       ((η : ℂ) / D) • (σ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ))) :
@@ -88,7 +88,7 @@ theorem le_norm_chainState_sq_of_choi_domination
   have := Matrix.neZero_of_trace_eq_one htr
   obtain ⟨n, rfl⟩ : ∃ n, N = n + 1 :=
     ⟨N - 1, (Nat.succ_pred_eq_of_ne_zero (NeZero.ne N)).symm⟩
-  let B : MPSChainTensor d D n := fun j => A j.succ
+  let B : MPSChainTensor (Fin d) (Fin D) n := fun j => A j.succ
   let S := Kraus.transferMap (MPSChainTensor.eval B)
   let P := Matrix.tracePrepareMap (α := Fin D) σ
   let R := Kraus.transferMap (A 0) - (η : ℂ) • P
@@ -158,7 +158,7 @@ At the endpoint `η = 1`, weaken the domination to `η/2` so that the logarithmi
 parameter remains finite and positive. Qualitative finite correlation alone is not asserted
 to imply the hypotheses; see `docs/paper-gaps/mswc24_inhomogeneous_scope.tex`. -/
 theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_choi_domination
-    (d D : ℕ) (hd : 0 < d) (A : ∀ N, MPSChainTensor d D N)
+    (d D : ℕ) (hd : 0 < d) (A : ∀ N, MPSChainTensor (Fin d) (Fin D) N)
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
     {η : ℝ} (hη : 0 < η) (hη1 : η ≤ 1)
     (htp : ∀ (N : ℕ) [NeZero N] (j : Fin N),

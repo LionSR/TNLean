@@ -34,35 +34,29 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {d D : ℕ}
-
 /-! ### Combined tensor for a chain -/
 
-/-- The combined MPS tensor for a chain: packs site index `k : Fin n` and
-physical index `σ : Fin d` into a single index in `Fin (n * d)` via
-`finProdFinEquiv`. -/
-noncomputable def chainCombinedTensor {n : ℕ} (A : Fin n → MPSTensor d D) :
-    MPSTensor (n * d) D :=
-  fun i => A (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm i).2
+/-- The combined MPS tensor for a chain: pairs site index `k : Fin n` and
+physical index `σ : α` into `Fin n × α`. -/
+def chainCombinedTensor {α β : Type*} {n : ℕ} (A : MPSChainTensor α β n) :
+    MPTensor (Fin n × α) β :=
+  fun p => A p.1 p.2
 
 @[simp]
-lemma chainCombinedTensor_apply {n : ℕ} (A : Fin n → MPSTensor d D)
-    (k : Fin n) (σ : Fin d) :
-    chainCombinedTensor A (finProdFinEquiv (k, σ)) = A k σ := by
-  simp [chainCombinedTensor]
+lemma chainCombinedTensor_apply {α β : Type*} {n : ℕ} (A : MPSChainTensor α β n)
+    (k : Fin n) (σ : α) :
+    chainCombinedTensor A (k, σ) = A k σ := rfl
 
 /-- If any site tensor is injective, the combined tensor is injective. -/
-theorem chainCombinedTensor_isInjective {n : ℕ} (A : Fin n → MPSTensor d D)
+theorem chainCombinedTensor_isInjective {α β : Type*} {n : ℕ} (A : MPSChainTensor α β n)
     (k : Fin n) (hk : Kraus.IsInjective (A k)) :
     Kraus.IsInjective (chainCombinedTensor A) := by
   rw [Kraus.IsInjective, eq_top_iff]
   intro M _
   have hM := hk.span_eq_top ▸ Submodule.mem_top (x := M)
   refine Submodule.span_mono ?_ hM
-  intro x hx
-  obtain ⟨σ, rfl⟩ := hx
-  rw [← chainCombinedTensor_apply A k σ]
-  exact Set.mem_range_self (finProdFinEquiv (k, σ))
+  rintro x ⟨σ, rfl⟩
+  exact ⟨(k, σ), rfl⟩
 
 /-! ### The main theorem -/
 
@@ -71,7 +65,7 @@ theorem chainCombinedTensor_isInjective {n : ℕ} (A : Fin n → MPSTensor d D)
 For two 3-site injective periodic MPS chains `A = (A₀, A₁, A₂)` and
 `B = (B₀, B₁, B₂)` whose combined tensors generate the same MPV family,
 there exists `Z ∈ GL(D, ℂ)` such that for all `X ∈ M_D(ℂ)` and all
-physical configurations `σ : Fin 3 → Fin d`,
+physical configurations `σ : Fin 3 → α`,
 $$
   \operatorname{tr}(A_0^{\sigma_0} X A_1^{\sigma_1} A_2^{\sigma_2})
   =
@@ -79,11 +73,11 @@ $$
 $$
 where the hypothesis `SameMPV (chainCombinedTensor A) (chainCombinedTensor B)`
 is trace agreement for all mixed-site words of all lengths. -/
-theorem virtual_bond_gauge [NeZero D]
-    (A B : Fin 3 → MPSTensor d D)
+theorem virtual_bond_gauge {α : Type*} [Finite α] {D : ℕ} [NeZero D]
+    (A B : MPSChainTensor α (Fin D) 3)
     (hA : ∀ k, Kraus.IsInjective (A k)) (_hB : ∀ k, Kraus.IsInjective (B k))
     (hEq : SameMPV (chainCombinedTensor A) (chainCombinedTensor B)) :
-    ∃ Z : GL (Fin D) ℂ, ∀ (X : Matrix (Fin D) (Fin D) ℂ) (σ : Fin 3 → Fin d),
+    ∃ Z : GL (Fin D) ℂ, ∀ (X : Matrix (Fin D) (Fin D) ℂ) (σ : Fin 3 → α),
       virtualInsertCoeff (A 0) (A 1) (A 2) σ X =
       virtualInsertCoeff (B 0) (B 1) (B 2) σ
         ((↑Z⁻¹ : Matrix _ _ ℂ) * X * (↑Z : Matrix _ _ ℂ)) := by
@@ -94,10 +88,8 @@ theorem virtual_bond_gauge [NeZero D]
   -- Linear extension: unique T with T(CA i) = CB i for all combined indices i.
   obtain ⟨T, hT, _⟩ := linearExtension_exists_unique hCA hEq
   -- Extract the per-site form: T(Aₖ(σ)) = Bₖ(σ).
-  have hT_site : ∀ (k : Fin 3) (σ : Fin d), T (A k σ) = B k σ := by
-    intro k σ
-    have := hT (finProdFinEquiv (k, σ))
-    simpa [chainCombinedTensor] using this
+  have hT_site : ∀ (k : Fin 3) (σ : α), T (A k σ) = B k σ :=
+    fun k σ => hT (k, σ)
   -- T is multiplicative (from linearExtension_mul).
   have hMul : ∀ M N, T (M * N) = T M * T N :=
     linearExtension_mul hCA hEq hT

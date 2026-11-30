@@ -125,7 +125,7 @@ arc-spanning lemma, strips the equality to the letter level: on every
 window of `L + 1` sites, `C` contracted with the trailing letter at site
 `r + j + L` equals the leading letter at site `r + j` contracted with
 `C'`. -/
-private theorem window_letter_step [NeZero n] {A : MPSChainTensor d D n}
+private theorem window_letter_step [NeZero n] {A : MPSChainTensor (Fin d) (Fin D) n}
     {L : ℕ} (hL : 0 < L) (hn : 2 * L + 1 ≤ n) (hA : IsWindowInjective A L)
     {r j q : ℕ} (hq : j + (L + 1) + q = n)
     {C C' : (Fin L → Fin d) → Matrix (Fin D) (Fin D) ℂ}
@@ -254,7 +254,7 @@ Iterating the letter-level relation `L` times along the `2L` sites flanking
 the bond moves the deformed window from the left of the bond to the right:
 the leftmost deformed window contracted with the right block equals the
 left block contracted with the rightmost deformed window. -/
-private theorem chain_windows [NeZero n] {A : MPSChainTensor d D n} {L : ℕ}
+private theorem chain_windows [NeZero n] {A : MPSChainTensor (Fin d) (Fin D) n} {L : ℕ}
     (hL : 0 < L) (r : ℕ)
     (C : ℕ → (Fin L → Fin d) → Matrix (Fin D) (Fin D) ℂ)
     (hstep : ∀ k, k < L → ∀ u : Fin (L + 1) → Fin d,
@@ -352,7 +352,7 @@ spanning window starting at `r`; the algebra-homomorphism clause of the
 source lemma (its final sentence, the maps `O_1 ↦ X` and `O_3^T ↦ X`) is
 established with the site-dependent insertion correspondence in
 `TNLean/PEPS/CycleMPSChainOverlapInsertion.lean`. -/
-theorem overlapWindow_exists_bondOperator [NeZero n] {A : MPSChainTensor d D n}
+theorem overlapWindow_exists_bondOperator [NeZero n] {A : MPSChainTensor (Fin d) (Fin D) n}
     {L : ℕ} (hL : 0 < L) (hn : 2 * L + 1 ≤ n) (hA : IsWindowInjective A L)
     (r : ℕ) (C : ℕ → (Fin L → Fin d) → Matrix (Fin D) (Fin D) ℂ)
     (hstate : ∀ j, j < L → ∀ {q : ℕ}, j + (L + 1) + q = n →

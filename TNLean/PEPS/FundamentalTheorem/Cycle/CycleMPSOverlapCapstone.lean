@@ -464,8 +464,8 @@ theorem exists_conjugation_of_mpv_eq {n L d D : ℕ}
             (((Z⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) := by
   have : NeZero n := ⟨by omega⟩
   -- Build constant chains.
-  set A' : MPSChainTensor d D n := fun _ : Fin n => A with hA'
-  set B' : MPSChainTensor d D n := fun _ : Fin n => B with hB'
+  set A' : MPSChainTensor (Fin d) (Fin D) n := fun _ : Fin n => A with hA'
+  set B' : MPSChainTensor (Fin d) (Fin D) n := fun _ : Fin n => B with hB'
   have hAwin : MPSChainTensor.IsWindowInjective A' L :=
     MPSChainTensor.isWindowInjective_const hA
   have hBwin : MPSChainTensor.IsWindowInjective B' L :=

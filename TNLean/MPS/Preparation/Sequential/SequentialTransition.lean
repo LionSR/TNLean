@@ -251,8 +251,9 @@ theorem isDeterministicallyGenerated_iff_exists_transition [NeZero d]
     simp only [transitionStep_eq_mul]
     rw [Fin.prod_mul_mul_eq, ← Matrix.mulVec_mulVec]
     simp only [rowsAt_mul_tagZeroEmbed]
-    rw [show Fin.prod (fun p => stepMatrix (U (Fin.rev p)) (τ p)) *ᵥ φI =
-      jointState U φI τ from rfl, hJ, Matrix.mulVec_smul]
+    rw [← MPSChainTensor.eval_eq_finProd (fun p => stepMatrix (U (Fin.rev p))) τ,
+      show MPSChainTensor.eval (fun p => stepMatrix (U (Fin.rev p))) τ *ᵥ φI =
+        jointState U φI τ from rfl, hJ, Matrix.mulVec_smul]
   · rintro ⟨W, φI, φF, hW, hI, hF, hJ⟩
     have hD : 0 < D := by
       rcases Nat.eq_zero_or_pos D with h0 | h0
@@ -309,7 +310,8 @@ theorem isDeterministicallyGenerated_iff_exists_transition [NeZero d]
         rw [← Matrix.mul_assoc, Fin.prod_mul_mul_eq, Matrix.mul_assoc, ← Matrix.mulVec_mulVec,
           ← Matrix.mulVec_mulVec]
         simp only [rowsAt_mul_tagZeroEmbed]
-        rfl
+        rw [← MPSChainTensor.eval_eq_finProd
+          (fun p : Fin n => stepMatrix (W (Fin.rev p.castSucc))) (fun k => τ k.castSucc)]
       -- The `D`-dimensional joint state decouples onto the tag-zero part of `φ_F`.
       let φF' : Fin D → ℂ := fun α => φF (α, 0)
       have hJ' : ∀ τ, jointState U (basisVecZero hD) τ = ψ τ • φF' := fun τ => by

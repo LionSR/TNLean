@@ -86,7 +86,7 @@ namespace MPSChainTensor
 variable {d D n : ℕ}
 
 /-- The blocked chain has a trace-preserving transfer map when every site map does. -/
-theorem trace_transferMap_eval (A : MPSChainTensor d D n)
+theorem trace_transferMap_eval (A : MPSChainTensor (Fin d) (Fin D) n)
     (hA : ∀ i, IsTracePreservingMap (Kraus.transferMap (A i)))
     (X : Matrix (Fin D) (Fin D) ℂ) :
     (Kraus.transferMap (eval A) X).trace = X.trace := by
@@ -109,7 +109,7 @@ blocks, not on powers of the individual microscopic site maps. -/
 theorem traceNorm_transferMap_eval_sub_le_of_choi_domination
     {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε ≤ 1)
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosSemidef) (htr : σ.trace = 1)
-    (A : MPSChainTensor d D n)
+    (A : MPSChainTensor (Fin d) (Fin D) n)
     (hA : ∀ i, IsTracePreservingMap (Kraus.transferMap (A i)))
     (hchoi : ∀ i, ChoiRectangular.choiMatrix (Kraus.transferMap (A i)) ≥
       ((ε : ℂ) / D) • (σ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)))
@@ -121,7 +121,7 @@ theorem traceNorm_transferMap_eval_sub_le_of_choi_domination
   induction n with
   | zero => simp [transferMap_eval]
   | succ n ih =>
-    let B : MPSChainTensor d D n := fun i => A i.succ
+    let B : MPSChainTensor (Fin d) (Fin D) n := fun i => A i.succ
     have hB : ∀ i, IsTracePreservingMap (Kraus.transferMap (B i)) := fun i => hA i.succ
     have hhead : Kraus.transferMap (eval A) =
         Kraus.transferMap (A 0) * Kraus.transferMap (eval B) := by
@@ -176,7 +176,7 @@ input density. The factors `1-ε_j` multiply. Only trace one is required of the 
 for this algebraic bound; in particular density references may be singular and need not be
 stationary or equal to one another. All Choi matrices are normalized by `1/D`. -/
 theorem norm_gram_block_sub_transport_le_of_choi_domination
-    {d D N M : ℕ} (A : MPSChainTensor d D N)
+    {d D N M : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N)
     (ℓ : Fin M → ℕ) (hN : ∑ j, ℓ j = N)
     (ε : Fin M → ℝ)
     (τ : Fin M → Matrix (Fin D) (Fin D) ℂ)
@@ -346,7 +346,7 @@ The hypotheses concern actual ordered block maps; they are quantitative assumpti
 not consequences of separate spectral gaps of the individual microscopic tensors. -/
 theorem exists_norm_polarPos_chainBlockTensor_sub_le_of_choi_domination
     {D : ℕ} {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ {d N M : ℕ} (A : MPSChainTensor d D N)
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ {d N M : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N)
       (ℓ : Fin M → ℕ) (hN : ∑ k, ℓ k = N) (s : ℕ), 0 < s →
       (∀ k, ℓ k ≤ s) → ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ 1 →
       (∀ k, IsTracePreservingMap (Kraus.transferMap (chainBlockTensor A hN k))) →

@@ -61,10 +61,11 @@ theorem rectangularBlockSites_eq_siteTensorAt (A : VaryingBondChain d D N)
 /-- The actual recursive block transfer is the corresponding natural-cut interval. -/
 theorem rectangularTransfer_block_eq_channelInterval (A : VaryingBondChain d D N)
     {ℓ : Fin M → ℕ} (hN : ∑ j, ℓ j = N) (k : Fin M) :
-    Kraus.rectangularTransfer (blockBondDim A ℓ k) (rectangularBlockSites A hN k) =
+    Kraus.Chain.transfer (fun _ => Fin d) (fun i => Fin (blockBondDim A ℓ k i))
+        (rectangularBlockSites A hN k) =
       Matrix.channelInterval (siteTransferAt A) (blockOffset ℓ k.val)
         (blockOffset ℓ k.val + ℓ k) (Nat.le_add_right _ _) := by
-  rw [Kraus.rectangularTransfer_eq_channelInterval (blockBondDim A ℓ k)
+  rw [Kraus.Chain.transfer_eq_channelInterval (fun _ => Fin d) (blockBondDim A ℓ k)
     (rectangularBlockSites A hN k) (fun i => siteTransferAt A (blockOffset ℓ k.val + i))
       (fun i => by rw [rectangularBlockSites_eq_siteTensorAt]; rfl)]
   exact Matrix.channelInterval_shift (siteTransferAt A) (blockOffset ℓ k.val)
@@ -83,12 +84,13 @@ theorem rectangularKrausMap_block_cast_eq_channelInterval (A : VaryingBondChain 
   have ht (s : Fin (ℓ k) → Fin d) :
       (rectangularBlockTensor A hN k s).submatrix id
           (Fin.cast (blockBondDim_length A hN k)) =
-        Kraus.rectangularEval (blockBondDim A ℓ k) (rectangularBlockSites A hN k) s := by
+        Kraus.Chain.eval (fun _ => Fin d) (fun i => Fin (blockBondDim A ℓ k i))
+          (rectangularBlockSites A hN k) s := by
     ext x y
     rfl
   simp_rw [ht]
-  ext X : 1
-  exact (Kraus.rectangularTransfer_apply _ _ X).symm
+  exact Kraus.Chain.rectangularKrausMap_eval (fun _ => Fin d)
+    (fun i => Fin (blockBondDim A ℓ k i)) (rectangularBlockSites A hN k)
 
 end VaryingBondChain
 

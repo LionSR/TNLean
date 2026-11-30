@@ -75,7 +75,7 @@ theorem cutRank_le_pow_half [NeZero d] (ψ : (Fin N → Fin d) → ℂ) (k : ℕ
 /-- **Splitting an ordered matrix product at the cut after `k` sites.** At the configuration
 glued from `σ` on the left block and `τ` on the remaining sites, the product is the product of
 the first `k` factors, read from `σ`, times the product of the last `N - k`, read from `τ`. -/
-theorem eval_cutEquiv_symm {D : ℕ} (M : MPSChainTensor d D N) {k : ℕ} (hk : k ≤ N)
+theorem eval_cutEquiv_symm {D : ℕ} (M : MPSChainTensor (Fin d) (Fin D) N) {k : ℕ} (hk : k ≤ N)
     (σ : ManyBody.RegionConfig (fun _ : Fin N ↦ Fin d) (interval N 0 k))
     (τ : ManyBody.ComplConfig (fun _ : Fin N ↦ Fin d) (interval N 0 k)) :
     eval M ((ManyBody.cutEquiv _ (interval N 0 k)).symm (σ, τ)) =

@@ -16,7 +16,7 @@ PEPS (arXiv:1804.04964, Section `normal_alt`, lines 1915--2295 of
 two-site windows are injective; the previously landed development
 (`TNLean/PEPS/CycleMPSOverlapWindow.lean` and its consumers) specializes to
 one site-independent tensor.  Here the closed chain carries a family of
-tensors, one per site (`MPSChainTensor d D n`), and the basic objects are
+tensors, one per site (`MPSChainTensor (Fin d) (Fin D) n`), and the basic objects are
 
 * `MPSChainTensor.arcEval`: the ordered product of the letters of a word
   along an arc of consecutive sites, starting at a given site of the closed
@@ -68,21 +68,21 @@ site-dependent windows of Section `normal_alt`, lines 1915--2255 of
 consecutive sites starting at site `s` of the closed chain: the first letter
 is contracted with the tensor at site `s`, the second with the tensor at
 site `s + 1`, and so on, indices wrapping around the chain. -/
-def arcEval [NeZero n] (A : MPSChainTensor d D n) :
+def arcEval [NeZero n] (A : MPSChainTensor (Fin d) (Fin D) n) :
     ℕ → List (Fin d) → Matrix (Fin D) (Fin D) ℂ
   | _, [] => 1
   | s, i :: w => A (s : Fin n) i * arcEval A (s + 1) w
 
-@[simp] lemma arcEval_nil [NeZero n] (A : MPSChainTensor d D n) (s : ℕ) :
+@[simp] lemma arcEval_nil [NeZero n] (A : MPSChainTensor (Fin d) (Fin D) n) (s : ℕ) :
     arcEval A s [] = 1 := rfl
 
-@[simp] lemma arcEval_cons [NeZero n] (A : MPSChainTensor d D n) (s : ℕ)
+@[simp] lemma arcEval_cons [NeZero n] (A : MPSChainTensor (Fin d) (Fin D) n) (s : ℕ)
     (i : Fin d) (w : List (Fin d)) :
     arcEval A s (i :: w) = A (s : Fin n) i * arcEval A (s + 1) w := rfl
 
 /-- Concatenation splits the arc product at the matching intermediate
 site. -/
-lemma arcEval_append [NeZero n] (A : MPSChainTensor d D n) (s : ℕ)
+lemma arcEval_append [NeZero n] (A : MPSChainTensor (Fin d) (Fin D) n) (s : ℕ)
     (w₁ w₂ : List (Fin d)) :
     arcEval A s (w₁ ++ w₂) = arcEval A s w₁ * arcEval A (s + w₁.length) w₂ := by
   induction w₁ generalizing s with
@@ -94,7 +94,7 @@ lemma arcEval_append [NeZero n] (A : MPSChainTensor d D n) (s : ℕ)
 
 /-- The arc product depends on its starting site only through its residue on
 the closed chain. -/
-lemma arcEval_add_n [NeZero n] (A : MPSChainTensor d D n) (s : ℕ)
+lemma arcEval_add_n [NeZero n] (A : MPSChainTensor (Fin d) (Fin D) n) (s : ℕ)
     (w : List (Fin d)) : arcEval A (s + n) w = arcEval A s w := by
   induction w generalizing s with
   | nil => simp
@@ -104,7 +104,7 @@ lemma arcEval_add_n [NeZero n] (A : MPSChainTensor d D n) (s : ℕ)
 
 /-- The arc product depends on its starting site only modulo the chain
 length. -/
-lemma arcEval_mod [NeZero n] (A : MPSChainTensor d D n) (s : ℕ)
+lemma arcEval_mod [NeZero n] (A : MPSChainTensor (Fin d) (Fin D) n) (s : ℕ)
     (w : List (Fin d)) : arcEval A (s % n) w = arcEval A s w := by
   have hn : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
   induction s using Nat.strong_induction_on with
@@ -131,7 +131,7 @@ arc product of the second chain is the corresponding arc product of the first
 chain conjugated by the gauges at the two boundary bonds.  For a full closed
 chain this is the cancellation mechanism behind the source's substitution of
 the \(L_i,R_i\) expression into the trace. -/
-theorem arcEval_eq_gauge_conj [NeZero n] {A B : MPSChainTensor d D n}
+theorem arcEval_eq_gauge_conj [NeZero n] {A B : MPSChainTensor (Fin d) (Fin D) n}
     {Z : Fin n → GL (Fin D) ℂ}
     (hZ : ∀ (k : Fin n) (i : Fin d),
       B k i = (Z k : Matrix (Fin D) (Fin D) ℂ) * A k i *
@@ -158,7 +158,7 @@ theorem arcEval_eq_gauge_conj [NeZero n] {A B : MPSChainTensor d D n}
 
 /-- The arc product of the word of the first `k + 1` letters of a tuple
 peels its last letter at the matching site. -/
-lemma arcEval_take_succ [NeZero n] (A : MPSChainTensor d D n) (s : ℕ)
+lemma arcEval_take_succ [NeZero n] (A : MPSChainTensor (Fin d) (Fin D) n) (s : ℕ)
     {L k : ℕ} (hk : k + 1 ≤ L) (f : Fin L → Fin d) :
     arcEval A s (List.ofFn fun i : Fin (k + 1) => f (Fin.castLE hk i)) =
       arcEval A s (List.ofFn fun i : Fin k => f (Fin.castLE (by omega) i)) *
@@ -181,7 +181,7 @@ closed chain is injective: the arc products of the window span the full
 matrix algebra.  The starting site ranges over `ℕ`; by
 `MPSChainTensor.arcEval_mod` this quantifies exactly over the `n` windows of
 the chain. -/
-def IsWindowInjective [NeZero n] (A : MPSChainTensor d D n) (L : ℕ) : Prop :=
+def IsWindowInjective [NeZero n] (A : MPSChainTensor (Fin d) (Fin D) n) (L : ℕ) : Prop :=
   ∀ s : ℕ, Submodule.span ℂ (Set.range fun a : Fin L → Fin d =>
     arcEval A s (List.ofFn a)) = ⊤
 
@@ -204,7 +204,7 @@ theorem isWindowInjective_const [NeZero n] {B : MPSTensor d D} {L : ℕ}
 This is the `L = 1` specialization used for the injective closed-chain
 Fundamental Theorem in arXiv:1804.04964, Theorem `thm:inj_MPS`
 (lines 688--725). -/
-theorem isWindowInjective_one_of_isInjective [NeZero n] {A : MPSChainTensor d D n}
+theorem isWindowInjective_one_of_isInjective [NeZero n] {A : MPSChainTensor (Fin d) (Fin D) n}
     (hA : IsInjective A) : IsWindowInjective A 1 := by
   intro s
   have hrange : (Set.range fun a : Fin 1 → Fin d => arcEval A s (List.ofFn a)) =
@@ -225,7 +225,7 @@ theorem isWindowInjective_one_of_isInjective [NeZero n] {A : MPSChainTensor d D 
 /-- Left multiplication by the letter at the preceding site maps the full
 arc span one site downstream into the arc span one letter longer. -/
 private theorem mul_left_letter_mem_arc_span [NeZero n]
-    {A : MPSChainTensor d D n} {m s : ℕ}
+    {A : MPSChainTensor (Fin d) (Fin D) n} {m s : ℕ}
     (hm : Submodule.span ℂ (Set.range fun u : Fin m → Fin d =>
       arcEval A (s + 1) (List.ofFn u)) = ⊤)
     (i : Fin d) (Q : Matrix (Fin D) (Fin D) ℂ) :
@@ -262,7 +262,7 @@ site, span the full matrix algebra: write the identity as a combination of
 window products at the starting site, peel the leading letter of each, and
 absorb the remainder into the spanning arcs one site downstream and one
 letter shorter. -/
-theorem IsWindowInjective.arc_span [NeZero n] {A : MPSChainTensor d D n}
+theorem IsWindowInjective.arc_span [NeZero n] {A : MPSChainTensor (Fin d) (Fin D) n}
     {L : ℕ} (hL : 0 < L) (hA : IsWindowInjective A L) {m : ℕ} (hm : L ≤ m)
     (s : ℕ) :
     Submodule.span ℂ (Set.range fun ρ : Fin m → Fin d =>
@@ -299,7 +299,7 @@ theorem IsWindowInjective.arc_span [NeZero n] {A : MPSChainTensor d D n}
 
 /-- The arc product of a word of tuple letters is the ordered product of the
 matrices selected at the rebased sites. -/
-private theorem arcEval_ofFn_eq_prod [NeZero n] (A : MPSChainTensor d D n) :
+private theorem arcEval_ofFn_eq_prod [NeZero n] (A : MPSChainTensor (Fin d) (Fin D) n) :
     ∀ {m : ℕ} (g : Fin m → Fin n) (τ : Fin m → Fin d) (s : ℕ),
       (∀ k : Fin m, ((s + k.val : ℕ) : Fin n) = g k) →
       arcEval A s (List.ofFn τ) = Fin.prod fun k => A (g k) (τ k) := by
@@ -323,18 +323,18 @@ private theorem arcEval_ofFn_eq_prod [NeZero n] (A : MPSChainTensor d D n) :
 
 /-- The closed-chain coefficient is the trace of the arc product based at
 site `0`. -/
-lemma coeff_eq_trace_arcEval [NeZero n] (A : MPSChainTensor d D n)
+lemma coeff_eq_trace_arcEval [NeZero n] (A : MPSChainTensor (Fin d) (Fin D) n)
     (σ : Fin n → Fin d) :
     coeff A σ = Matrix.trace (arcEval A 0 (List.ofFn σ)) := by
   rw [coeff_eq]
   congr 1
   rw [arcEval_ofFn_eq_prod A (fun k => k) σ 0 fun k => by
     rw [Nat.zero_add, Fin.cast_val_eq_self]]
-  rfl
+  exact eval_eq_finProd A σ
 
 /-- A cyclic virtual gauge leaves the closed-chain state unchanged
 (arXiv:1804.04964, Applications section, lines 1863--1889). -/
-theorem GaugeEquiv.sameState [NeZero n] {A B : MPSChainTensor d D n}
+theorem GaugeEquiv.sameState [NeZero n] {A B : MPSChainTensor (Fin d) (Fin D) n}
     (hAB : GaugeEquiv A B) : SameState A B := by
   obtain ⟨Z, hZ⟩ := hAB
   intro σ
@@ -345,7 +345,7 @@ theorem GaugeEquiv.sameState [NeZero n] {A B : MPSChainTensor d D n}
 
 /-- Rotating the closed trace one site forward: the leading letter moves to
 the end of the word, and the arc rebases one site downstream. -/
-private theorem trace_arcEval_rotate_one [NeZero n] (A : MPSChainTensor d D n)
+private theorem trace_arcEval_rotate_one [NeZero n] (A : MPSChainTensor (Fin d) (Fin D) n)
     (s : ℕ) (i : Fin d) {w : List (Fin d)} (hw : (i :: w).length = n) :
     Matrix.trace (arcEval A s (i :: w)) =
       Matrix.trace (arcEval A (s + 1) (w ++ [i])) := by
@@ -363,7 +363,7 @@ based at every site, not only at site `0`: rotate the trace once around the
 chain (arXiv:1804.04964, the cyclic reading of the closed-chain state used
 throughout Section `normal_alt`, lines 1915--2295 of
 `Papers/1804.04964/paper_normal.tex`). -/
-theorem SameState.trace_arcEval_eq [NeZero n] {A B : MPSChainTensor d D n}
+theorem SameState.trace_arcEval_eq [NeZero n] {A B : MPSChainTensor (Fin d) (Fin D) n}
     (hAB : SameState A B) (s : ℕ) {w : List (Fin d)} (hw : w.length = n) :
     Matrix.trace (arcEval A s w) = Matrix.trace (arcEval B s w) := by
   induction s generalizing w with

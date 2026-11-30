@@ -67,7 +67,7 @@ variable {d D n : ℕ}
 
 /-- Concatenating a tuple word with a list splits the arc product at the
 declared intermediate site. -/
-private theorem arcEval_ofFn_mul [NeZero n] (A : MPSChainTensor d D n)
+private theorem arcEval_ofFn_mul [NeZero n] (A : MPSChainTensor (Fin d) (Fin D) n)
     {k : ℕ} (s : ℕ) (τ : Fin k → Fin d) (w : List (Fin d)) :
     arcEval A s (List.ofFn τ) * arcEval A (s + k) w =
       arcEval A s (List.ofFn τ ++ w) := by
@@ -85,7 +85,7 @@ length-`k` arc product of `A` at site `s` to the corresponding arc product
 of `B`.  The pairing against the complementary arc products is injective by
 spanning and trace nondegeneracy, and the rotated same-state reading
 matches the `A`- and `B`-pairings on the spanning arc family. -/
-theorem exists_arcTransport [NeZero n] {A B : MPSChainTensor d D n}
+theorem exists_arcTransport [NeZero n] {A B : MPSChainTensor (Fin d) (Fin D) n}
     {s k q : ℕ} (hkq : k + q = n)
     (hAk : Submodule.span ℂ (Set.range fun τ : Fin k → Fin d =>
       arcEval A s (List.ofFn τ)) = ⊤)
@@ -133,7 +133,7 @@ theorem exists_arcTransport [NeZero n] {A B : MPSChainTensor d D n}
 matrix `M` over the window products of `A` at the window start `s` and
 re-reading the expansion in the `B`-chain leaves every closed-chain
 coefficient of total length `n` unchanged. -/
-private theorem trace_transport_sandwich [NeZero n] {A B : MPSChainTensor d D n}
+private theorem trace_transport_sandwich [NeZero n] {A B : MPSChainTensor (Fin d) (Fin D) n}
     {L : ℕ} (hA : IsWindowInjective A L) (hAB : SameState A B) {s : ℕ}
     {Λ : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hΛ : ∀ τ : Fin L → Fin d,
@@ -149,7 +149,7 @@ private theorem trace_transport_sandwich [NeZero n] {A B : MPSChainTensor d D n}
   have hΛM : Λ M = ∑ τ : Fin L → Fin d, c τ • arcEval B s (List.ofFn τ) := by
     rw [← hc, map_sum]
     exact Finset.sum_congr rfl fun τ _ => by rw [map_smul, hΛ τ]
-  have decomp : ∀ (T : MPSChainTensor d D n) (N : Matrix (Fin D) (Fin D) ℂ),
+  have decomp : ∀ (T : MPSChainTensor (Fin d) (Fin D) n) (N : Matrix (Fin D) (Fin D) ℂ),
       N = (∑ τ : Fin L → Fin d, c τ • arcEval T s (List.ofFn τ)) →
       Matrix.trace (arcEval T s₀ pre * N * arcEval T (s + L) post) =
         ∑ τ : Fin L → Fin d,
@@ -171,18 +171,18 @@ private theorem trace_transport_sandwich [NeZero n] {A B : MPSChainTensor d D n}
 site-dependent form of the deformed window tensors of arXiv:1804.04964,
 `eq:X->O` (line 333) and the windows of `eq:normal_resonate` (lines
 1961--2043 of `Papers/1804.04964/paper_normal.tex`). -/
-private noncomputable def insertedArc [NeZero n] (A : MPSChainTensor d D n)
+private noncomputable def insertedArc [NeZero n] (A : MPSChainTensor (Fin d) (Fin D) n)
     (X : Matrix (Fin D) (Fin D) ℂ) (s p : ℕ) (w : List (Fin d)) :
     Matrix (Fin D) (Fin D) ℂ :=
   arcEval A s (w.take p) * X * arcEval A (s + p) (w.drop p)
 
-private theorem insertedArc_length [NeZero n] (A : MPSChainTensor d D n)
+private theorem insertedArc_length [NeZero n] (A : MPSChainTensor (Fin d) (Fin D) n)
     (X : Matrix (Fin D) (Fin D) ℂ) {s p : ℕ} {w : List (Fin d)}
     (hp : w.length ≤ p) : insertedArc A X s p w = arcEval A s w * X := by
   rw [insertedArc, List.take_of_length_le hp, List.drop_of_length_le hp,
     arcEval_nil, Matrix.mul_one]
 
-private theorem insertedArc_zero [NeZero n] (A : MPSChainTensor d D n)
+private theorem insertedArc_zero [NeZero n] (A : MPSChainTensor (Fin d) (Fin D) n)
     (X : Matrix (Fin D) (Fin D) ℂ) (s : ℕ) (w : List (Fin d)) :
     insertedArc A X s 0 w = X * arcEval A s w := by
   rw [insertedArc, List.take_zero, List.drop_zero, arcEval_nil,
@@ -190,7 +190,7 @@ private theorem insertedArc_zero [NeZero n] (A : MPSChainTensor d D n)
 
 /-- Appending a letter beyond the insertion point, at the site following the
 arc. -/
-private theorem insertedArc_append_letter [NeZero n] (A : MPSChainTensor d D n)
+private theorem insertedArc_append_letter [NeZero n] (A : MPSChainTensor (Fin d) (Fin D) n)
     (X : Matrix (Fin D) (Fin D) ℂ) {s p t : ℕ} {w : List (Fin d)}
     (hp : p ≤ w.length) (ht : t = s + w.length) (i : Fin d) :
     insertedArc A X s p w * A ((t : ℕ) : Fin n) i =
@@ -204,7 +204,7 @@ private theorem insertedArc_append_letter [NeZero n] (A : MPSChainTensor d D n)
 
 /-- Prepending a letter before the insertion point, at the site preceding
 the arc. -/
-private theorem insertedArc_cons_letter [NeZero n] (A : MPSChainTensor d D n)
+private theorem insertedArc_cons_letter [NeZero n] (A : MPSChainTensor (Fin d) (Fin D) n)
     (X : Matrix (Fin D) (Fin D) ℂ) (s p : ℕ) (w : List (Fin d)) (i : Fin d) :
     A ((s : ℕ) : Fin n) i * insertedArc A X (s + 1) p w =
       insertedArc A X s (p + 1) (i :: w) := by
@@ -222,7 +222,7 @@ insertion `X` on the bond `(r + L - 1, r + L)` of the `A`-chain there is a
 `Λ 0 (A`-window`⬝ X) = B`-window`⬝ Y` on the window ending at the bond and
 `Λ L (X ⬝ A`-window`) = Y ⬝ B`-window on the window starting at the bond,
 where `Λ j` is the arc transport at the window start `r + j`. -/
-private theorem exists_insertion_image [NeZero n] {A B : MPSChainTensor d D n}
+private theorem exists_insertion_image [NeZero n] {A B : MPSChainTensor (Fin d) (Fin D) n}
     {L : ℕ} (hL : 0 < L) (hn : 2 * L + 1 ≤ n)
     (hA : IsWindowInjective A L) (hB : IsWindowInjective B L)
     (hAB : SameState A B) (r : ℕ)
@@ -372,7 +372,7 @@ multiplicative map `Φ` of the matrix algebra; it pairs the two chains
 against every closed-chain word read from the bond.  Uniqueness is
 `MPSChainTensor.insertionHom_unique`. -/
 theorem exists_insertionHom [NeZero n] {L : ℕ} (hL : 0 < L)
-    (hn : 2 * L + 1 ≤ n) (A B : MPSChainTensor d D n)
+    (hn : 2 * L + 1 ≤ n) (A B : MPSChainTensor (Fin d) (Fin D) n)
     (hA : IsWindowInjective A L) (hB : IsWindowInjective B L)
     (hAB : SameState A B) (r : ℕ) :
     ∃ Φ : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ,
@@ -490,7 +490,7 @@ theorem exists_insertionHom [NeZero n] {L : ℕ} (hL : 0 < L)
       (by simp) (by simp [htake]; omega)
     simpa only [arcEval_nil, Matrix.one_mul] using hb
   -- Fold the rotated word on each chain.
-  have hfold : ∀ T : MPSChainTensor d D n,
+  have hfold : ∀ T : MPSChainTensor (Fin d) (Fin D) n,
       arcEval T (r + L) (w.take (n - L)) * arcEval T r (List.ofFn a) =
         arcEval T (r + L) w := by
     intro T
@@ -518,7 +518,7 @@ Lemma 5, line 2253 of `Papers/1804.04964/paper_normal.tex`: the maps
 "are uniquely defined", site-dependent form).  Two linear maps pairing
 identically against all closed-chain words of the window-injective `B`-chain
 are equal. -/
-theorem insertionHom_unique [NeZero n] {B : MPSChainTensor d D n} {L : ℕ}
+theorem insertionHom_unique [NeZero n] {B : MPSChainTensor (Fin d) (Fin D) n} {L : ℕ}
     (hL : 0 < L) (hn : L ≤ n) (hB : IsWindowInjective B L) (p : ℕ)
     {Φ Φ' : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (h : ∀ (X : Matrix (Fin D) (Fin D) ℂ) (w : List (Fin d)), w.length = n →
@@ -547,7 +547,7 @@ of the full matrix algebra, by Skolem--Noether inner; pairing insertions
 against all closed-chain words transfers the conjugation to the arc
 products. -/
 theorem exists_conjugation_of_sameState [NeZero n] {L : ℕ} (hL : 0 < L)
-    (hn : 2 * L + 1 ≤ n) (hD : 0 < D) (A B : MPSChainTensor d D n)
+    (hn : 2 * L + 1 ≤ n) (hD : 0 < D) (A B : MPSChainTensor (Fin d) (Fin D) n)
     (hA : IsWindowInjective A L) (hB : IsWindowInjective B L)
     (hAB : SameState A B) (p : ℕ) :
     ∃ Z : GL (Fin D) ℂ, ∀ w : List (Fin d), w.length = n →

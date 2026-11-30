@@ -385,7 +385,7 @@ arXiv:2307.01696, eqs. (10), (11), and (12), and the paragraph "Inhomogeneous sh
 correlated MPS". -/
 theorem chainBlockIsometryState_eq_mulVec (hd : 0 < d) (hN : ∑ k, ℓ k = N)
     (hr : ∀ k, r₁ + r₁ ≤ ℓ k) {dig : Fin D → Cfg d r₁} (hdig : Function.Injective dig)
-    (A : MPSChainTensor d D N) (ω : Fin M → Fin D × Fin D → ℂ)
+    (A : MPSChainTensor (Fin d) (Fin D) N) (ω : Fin M → Fin D × Fin D → ℂ)
     {U : ∀ k, Matrix (Cfg d (ℓ k)) (Cfg d (ℓ k)) ℂ}
     (hU : ∀ c : Fin M → Fin D × Fin D, pairFamilyState ω c ≠ 0 → ∀ k τ,
       U k τ (blockInputCfg hd (ℓ k) dig (c k).1 (c k).2) =
@@ -466,7 +466,7 @@ dimensions at most `D` padded with zeros, `S_k` is the rectangle of the bonds at
 block `k`. -/
 theorem exists_isPreparedInDepth_chainBlockIsometryState_of_isInjectiveOn (d D : ℕ) :
     ∃ C : ℕ, ∀ {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N] (hN : ∑ k, ℓ k = N)
-      (A : MPSChainTensor d D N) (S : Fin M → Finset (Fin D × Fin D))
+      (A : MPSChainTensor (Fin d) (Fin D) N) (S : Fin M → Finset (Fin D × Fin D))
       (ω : Fin M → Fin D × Fin D → ℂ), (∀ k, ∑ p, star (ω k p) * ω k p = 1) →
       (∀ c, pairFamilyState ω c ≠ 0 → ∀ k, c k ∈ S k) → ∀ L : ℕ,
         (∀ k, 3 * D ≤ ℓ k) → (∀ k, ℓ k ≤ L) →
@@ -551,7 +551,7 @@ pairs that depend on the site. This is
 `S_k` the set of all bond pairs. -/
 theorem exists_isPreparedInDepth_chainBlockIsometryState (d D : ℕ) :
     ∃ C : ℕ, ∀ {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N] (hN : ∑ k, ℓ k = N)
-      (A : MPSChainTensor d D N) (ω : Fin M → Fin D × Fin D → ℂ),
+      (A : MPSChainTensor (Fin d) (Fin D) N) (ω : Fin M → Fin D × Fin D → ℂ),
       (∀ k, ∑ p, star (ω k p) * ω k p = 1) → ∀ L : ℕ,
         (∀ k, 3 * D ≤ ℓ k) → (∀ k, ℓ k ≤ L) → (∀ k, Kraus.IsInjective (chainBlockTensor A hN k)) →
           IsPreparedInDepth (Geometry.ring N) (C * L)

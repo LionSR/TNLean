@@ -94,7 +94,7 @@ noncomputable def Tensor.reindexMPSChain
     {n d D : ℕ} [NeZero n] (hn : 3 ≤ n)
     (A : Tensor (SimpleGraph.cycleGraph n) d)
     (hDim : (fun _ : Edge (SimpleGraph.cycleGraph n) => D) = A.bondDim) :
-    MPSChainTensor d D n :=
+    MPSChainTensor (Fin d) (Fin D) n :=
   let A' := reindexTensor A hDim
   fun v i a b =>
     A'.component v ((cycleIncidentPairEquiv (D := D) hn v).symm (a, b)) i
@@ -219,7 +219,7 @@ product to a scalar; and an `n`-th root absorbs that scalar into the repeated
 tensor. -/
 theorem exists_constant_injectiveMPS_of_cyclicShiftInvariantState
     {n d D : ℕ} [NeZero n] (hn : 3 ≤ n) (hD : 0 < D)
-    (A : MPSChainTensor d D n)
+    (A : MPSChainTensor (Fin d) (Fin D) n)
     (hA : IsInjective A) (hTI : IsCyclicShiftInvariantState A) :
     ∃ B : MPSTensor d D, Kraus.IsInjective B ∧
       MPSChainTensor.SameState A (fun _ : Fin n => B) := by

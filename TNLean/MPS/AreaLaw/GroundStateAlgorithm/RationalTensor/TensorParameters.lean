@@ -117,7 +117,7 @@ theorem norm_coeff_ofParameters_sub_le_one {D n : ℕ}
       Fintype.card ((p : Fin (n + 1)) → Fin (A.bondDim p)) *
         ((1 + δ) ^ n - 1) := by
   classical
-  unfold OBCChainTensor.coeff
+  rw [OBCChainTensor.coeff_eq_sum_path, OBCChainTensor.coeff_eq_sum_path]
   change ‖(∑ α : (p : Fin (n + 1)) → Fin (A.bondDim p),
       ∏ p : Fin n, P ⟨p, σ p, α p.castSucc, α p.succ⟩) -
     ∑ α : (p : Fin (n + 1)) → Fin (A.bondDim p),
@@ -154,7 +154,7 @@ theorem norm_coeff_ofParameters_le_one_add {D n : ℕ}
     ‖(ofParameters A P).coeff σ‖ ≤
       Fintype.card ((p : Fin (n + 1)) → Fin (A.bondDim p)) * (1 + δ) ^ n := by
   classical
-  unfold OBCChainTensor.coeff
+  rw [OBCChainTensor.coeff_eq_sum_path]
   change ‖∑ α : (p : Fin (n + 1)) → Fin (A.bondDim p),
       ∏ p : Fin n, P ⟨p, σ p, α p.castSucc, α p.succ⟩‖ ≤ _
   calc
@@ -221,7 +221,7 @@ entries. -/
 theorem continuous_coeff_ofParameters {D n : ℕ} (A : OBCChainTensor q D n)
     (σ : Fin n → Fin q) :
     Continuous (fun P : Parameters A ↦ (ofParameters A P).coeff σ) := by
-  unfold OBCChainTensor.coeff
+  simp_rw [OBCChainTensor.coeff_eq_sum_path]
   change Continuous (fun P : Parameters A ↦
     ∑ α : (p : Fin (n + 1)) → Fin (A.bondDim p),
       ∏ p : Fin n, P ⟨p, σ p, α p.castSucc, α p.succ⟩)

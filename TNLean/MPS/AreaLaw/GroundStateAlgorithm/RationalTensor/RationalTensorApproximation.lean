@@ -109,7 +109,7 @@ theorem coordinate_rational {b k : ℕ} {v : LeftBlockVector L q k}
   rw [← hxy]
   rw [R.coeff_eq]
   apply R.scalar_rational.mul
-  unfold OBCChainTensor.coeff
+  rw [OBCChainTensor.coeff_eq_sum_path]
   apply HasRationalComplexCoordinates.fintype_sum
   intro path
   apply HasRationalComplexCoordinates.fintype_prod

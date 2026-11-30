@@ -57,15 +57,118 @@ open MPSTensor
 variable {d D N : ℕ}
 
 /-- Regard a chain with common bond dimension as a chain with that same bound. -/
-def ofChain (A : MPSChainTensor d D N) : VaryingBondChain d D N where
+def ofChain (A : MPSChainTensor (Fin d) (Fin D) N) : VaryingBondChain d D N where
   bondDim := fun _ => D
   bondDim_le := fun _ => le_rfl
   tensor := A
 
-/-- The coefficient `Tr(A_0^{s_0} ⋯ A_{N-1}^{s_{N-1}})` of the state of the chain, written as the
-sum over the cyclic bond configurations `α` of `∏ₖ (A_k^{s_k})_{α_k α_{k+1}}`. -/
+/-- The cyclic bond dimensions extended to `ℕ`, defaulting to `1` on an empty chain. -/
+def bondDimNat (A : VaryingBondChain d D N) (i : ℕ) : ℕ :=
+  if h : 0 < N then A.bondDim ⟨i % N, Nat.mod_lt i h⟩ else 1
+
+theorem bondDimNat_of_pos (A : VaryingBondChain d D N) (hN : 0 < N) (i : ℕ) :
+    A.bondDimNat i = A.bondDim ⟨i % N, Nat.mod_lt i hN⟩ :=
+  dite_eq_left hN
+
+@[simp] theorem bondDimNat_length (A : VaryingBondChain d D N) :
+    A.bondDimNat N = A.bondDimNat 0 := by
+  simp [bondDimNat]
+
+theorem bondDimNat_val (A : VaryingBondChain d D N) (k : Fin N) :
+    A.bondDimNat k.val = A.bondDim k := by
+  rw [bondDimNat_of_pos A (Nat.zero_lt_of_lt k.isLt)]
+  exact congrArg A.bondDim (Fin.ext (Nat.mod_eq_of_lt k.isLt))
+
+theorem bondDimNat_succ (A : VaryingBondChain d D N) (k : Fin N) :
+    A.bondDimNat (k.val + 1) = A.bondDim (finRotate N k) := by
+  have hN : 0 < N := Nat.zero_lt_of_lt k.isLt
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hN.ne'
+  rw [bondDimNat_of_pos A hN]
+  apply congrArg A.bondDim
+  apply Fin.ext
+  cases n with
+  | zero => simp [Fin.eq_zero]
+  | succ n =>
+    simp [finRotate_apply, Fin.val_add]
+
+theorem bondDimNat_le [NeZero N] (A : VaryingBondChain d D N) (i : ℕ) :
+    A.bondDimNat i ≤ D := by
+  rw [bondDimNat_of_pos A (NeZero.pos N)]
+  exact A.bondDim_le _
+
+/-- The rectangular site matrices viewed on the `ℕ`-indexed cyclic bond spaces. -/
+def siteTensorNat (A : VaryingBondChain d D N) (k : Fin N) (i : Fin d) :
+    Matrix (Fin (A.bondDimNat k.val)) (Fin (A.bondDimNat (k.val + 1))) ℂ :=
+  (A.tensor k i).submatrix
+    (Fin.cast (A.bondDimNat_val k))
+    (Fin.cast (A.bondDimNat_succ k))
+
+/-- Ordered rectangular matrix product along a varying-bond periodic chain, closed at
+the `0`/`N` bond identification. -/
+def eval (A : VaryingBondChain d D N) (s : Fin N → Fin d) :
+    Matrix (Fin (A.bondDimNat 0)) (Fin (A.bondDimNat 0)) ℂ :=
+  (Kraus.Chain.eval (fun _ => Fin d) (fun i => Fin (A.bondDimNat i)) A.siteTensorNat s).submatrix
+    id (Fin.cast A.bondDimNat_length.symm)
+
+/-- The coefficient `Tr(A_0^{s_0} ⋯ A_{N-1}^{s_{N-1}})` of the state of the chain. -/
 def coeff (A : VaryingBondChain d D N) (s : Fin N → Fin d) : ℂ :=
-  ∑ α : (k : Fin N) → Fin (A.bondDim k), ∏ k, A.tensor k (s k) (α k) (α (finRotate N k))
+  Matrix.trace (A.eval s)
+
+/-- The chain coefficient expands as the sum over cyclic virtual paths of the entry
+products around the ring. -/
+theorem coeff_eq_sum_cyclic (A : VaryingBondChain d D N) (s : Fin N → Fin d) :
+    A.coeff s =
+      ∑ α : (k : Fin N) → Fin (A.bondDim k), ∏ k, A.tensor k (s k) (α k) (α (finRotate N k)) := by
+  cases N with
+  | zero =>
+    rw [coeff, eval, Kraus.Chain.eval_zero]
+    have h1 : (1 : Matrix (Fin (A.bondDimNat 0)) (Fin (A.bondDimNat 0)) ℂ).submatrix
+        id (Fin.cast A.bondDimNat_length.symm) = 1 := by
+      ext i j; simp [Matrix.one_apply, Fin.ext_iff]
+    rw [h1, Matrix.trace_one]
+    simp [bondDimNat]
+  | succ n =>
+    have htr : A.coeff s =
+        ∑ a : Fin (A.bondDimNat 0),
+          Kraus.Chain.eval (fun _ => Fin d) (fun i => Fin (A.bondDimNat i))
+            A.siteTensorNat s a ((finCongr A.bondDimNat_length.symm) a) := rfl
+    rw [htr, Kraus.Chain.sum_diag_eval_eq_sum_cyclic (fun _ => Fin d)
+      (fun i => Fin (A.bondDimNat i)) A.siteTensorNat s (finCongr A.bondDimNat_length.symm)]
+    let e : ((k : Fin (n + 1)) → Fin (A.bondDimNat k.val)) ≃
+        ((k : Fin (n + 1)) → Fin (A.bondDim k)) :=
+      Equiv.piCongrRight fun k => finCongr (A.bondDimNat_val k)
+    refine Fintype.sum_equiv e _ _ fun g => Finset.prod_congr rfl fun k _ => ?_
+    simp only [siteTensorNat, Matrix.submatrix_apply]
+    congr 1
+    apply Fin.ext
+    simp only [Fin.val_cast, e, Equiv.piCongrRight_apply, finCongr_apply]
+    have hsnoc : ∀ (j : Fin (n + 2)),
+        (Fin.snoc (α := fun m : Fin (n + 2) => Fin (A.bondDimNat m.val)) g
+          (Fin.cast A.bondDimNat_length.symm (g ⟨0, Nat.succ_pos n⟩)) j).val =
+        if h : j.val < n + 1 then (g ⟨j.val, h⟩).val else (g ⟨0, Nat.succ_pos n⟩).val := by
+      intro j
+      refine Fin.lastCases ?_ (fun p => ?_) j
+      · simp [Fin.snoc_last]; rfl
+      · simp [Fin.snoc_castSucc, p.isLt]
+    rw [hsnoc k.succ]
+    simp only [Fin.val_succ]
+    by_cases hk : k.val + 1 < n + 1
+    · rw [dite_eq_left hk]
+      have hrot : finRotate (n + 1) k = ⟨k.val + 1, hk⟩ := by
+        apply Fin.ext
+        cases n with
+        | zero => omega
+        | succ m => simp [finRotate_apply, Fin.val_add, Nat.mod_eq_of_lt hk]
+      rw [hrot]; rfl
+    · rw [dite_eq_right hk]
+      have hrot : finRotate (n + 1) k = ⟨0, Nat.succ_pos n⟩ := by
+        apply Fin.ext
+        cases n with
+        | zero => simp [Fin.eq_zero]
+        | succ m =>
+          have hkv : k.val = m + 1 := by omega
+          simp [finRotate_apply, Fin.val_add, hkv]
+      rw [hrot]; rfl
 
 /-- The state `|φ_N⟩ = ∑_s Tr(A_0^{s_0} ⋯ A_{N-1}^{s_{N-1}}) |s⟩` of the chain. -/
 noncomputable def state (A : VaryingBondChain d D N) : MPVSpace (Fin d) N :=
@@ -77,10 +180,11 @@ noncomputable def state (A : VaryingBondChain d D N) : MPVSpace (Fin d) N :=
 
 /-- **Zero padding**: every matrix `A_k^i` of size `D_k × D_{k+1}` is extended by zeros to a
 `D × D` matrix (`Matrix.zeroPad`), giving a chain with the common bond dimension `D`. -/
-def zeroPad (A : VaryingBondChain d D N) : MPSChainTensor d D N :=
+def zeroPad (A : VaryingBondChain d D N) : MPSChainTensor (Fin d) (Fin D) N :=
   fun k i => Matrix.zeroPad D (A.tensor k i)
 
-@[simp] theorem zeroPad_ofChain (A : MPSChainTensor d D N) : zeroPad (ofChain A) = A := by
+@[simp] theorem zeroPad_ofChain (A : MPSChainTensor (Fin d) (Fin D) N) :
+    zeroPad (ofChain A) = A := by
   funext j i a b
   simp [ofChain, zeroPad, Matrix.zeroPad]
 
@@ -93,21 +197,35 @@ theorem zeroPad_eq_zero (A : VaryingBondChain d D N) {k : Fin N} {i : Fin d} {a 
 coefficients `Tr(A_0^{s_0} ⋯ A_{N-1}^{s_{N-1}})` of the chain. -/
 theorem coeff_zeroPad [NeZero N] (A : VaryingBondChain d D N) (s : Fin N → Fin d) :
     MPSChainTensor.coeff (zeroPad A) s = coeff A s := by
-  classical
-  rw [MPSChainTensor.coeff_eq_sum_cyclic, coeff, Fintype.sum_piFin_castLE_extend_zero A.bondDim
-    (fun _ => D) _ A.bondDim_le]
-  have hrot : ∀ k : Fin N, k + 1 = finRotate N k := fun k => by
-    obtain ⟨n, rfl⟩ : ∃ n, N = n + 1 := ⟨N - 1, (Nat.succ_pred_eq_of_ne_zero (NeZero.ne N)).symm⟩
-    exact (finRotate_apply k).symm
-  refine Finset.sum_congr rfl fun g _ => ?_
-  simp_rw [hrot]
-  by_cases hlt : ∀ k, (g k).val < A.bondDim k
-  · rw [dite_eq_left hlt]
-    exact Finset.prod_congr rfl fun k _ =>
-      Matrix.zeroPad_apply_of_lt _ (hlt k) (hlt (finRotate N k))
-  · rw [dite_eq_right hlt]
-    obtain ⟨k, hk⟩ := Classical.not_forall.mp hlt
-    exact Finset.prod_eq_zero (Finset.mem_univ k) (zeroPad_eq_zero A fun h => hk h.1)
+  have hpad : (fun k i => Matrix.zeroPad D (A.siteTensorNat k i)) = zeroPad A := by
+    funext k i a b
+    simp only [siteTensorNat, zeroPad, Matrix.zeroPad, Matrix.submatrix_apply,
+      A.bondDimNat_val k, A.bondDimNat_succ k]
+    split_ifs <;> rfl
+  rw [MPSChainTensor.coeff_eq, MPSChainTensor.eval, ← hpad,
+    ← Kraus.Chain.zeroPad_eval (fun _ => Fin d) A.bondDimNat A.siteTensorNat s
+      (fun i _ => A.bondDimNat_le i) (NeZero.pos N)]
+  have htrace : ∀ {a b : ℕ} (hab : a = b) (ha : a ≤ D) (M : Matrix (Fin a) (Fin b) ℂ),
+      Matrix.trace (Matrix.zeroPad D M) = Matrix.trace (M.submatrix id (Fin.cast hab)) := by
+    rintro a _ rfl ha M
+    simp only [Matrix.trace, Matrix.diag_apply, Matrix.submatrix_apply, id_eq, Fin.cast_refl,
+      Matrix.zeroPad]
+    rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Fin D => i.val < a)]
+    have hzero : ∑ x ∈ Finset.univ.filter (fun i : Fin D => ¬ i.val < a),
+        (if h₁ : x.val < a then if h₂ : x.val < a then M ⟨x.val, h₁⟩ ⟨x.val, h₂⟩ else 0 else 0) =
+        0 :=
+      Finset.sum_eq_zero fun x hx => by
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
+        rw [dite_eq_right hx]
+    rw [hzero, add_zero]
+    refine (Finset.sum_nbij (fun i : Fin a => Fin.castLE ha i) ?_ ?_ ?_ ?_).symm
+    · intro i _; simp
+    · intro i _ j _ h; exact Fin.ext (congrArg (Fin.val : Fin D → ℕ) h)
+    · intro x hx
+      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hx
+      exact ⟨⟨x.val, hx⟩, Finset.mem_coe.mpr (Finset.mem_univ _), Fin.ext rfl⟩
+    · intro i _; simp [i.isLt]
+  exact htrace A.bondDimNat_length.symm (A.bondDimNat_le 0) _
 
 /-- The state of the chain is the state of the padded chain. -/
 theorem state_eq_chainState_zeroPad [NeZero N] (A : VaryingBondChain d D N) (s : Cfg d N) :
@@ -122,7 +240,8 @@ variable {d D : ℕ}
 
 /-- A product of `n + 1` matrices whose factor `j` is supported on `[0, b_j) × [0, b_{j+1})` is
 supported on `[0, b_0) × [0, b_{n+1})`. -/
-theorem eval_eq_zero_of_support {n : ℕ} (C : MPSChainTensor d D (n + 1)) (b : Fin (n + 2) → ℕ)
+theorem eval_eq_zero_of_support {n : ℕ} (C : MPSChainTensor (Fin d) (Fin D) (n + 1))
+    (b : Fin (n + 2) → ℕ)
     (hC : ∀ j i (α β : Fin D), ¬(α.val < b j.castSucc ∧ β.val < b j.succ) → C j i α β = 0)
     (σ : Fin (n + 1) → Fin d) {α β : Fin D} (h : ¬(α.val < b 0 ∧ β.val < b (Fin.last (n + 1)))) :
     eval C σ α β = 0 := by
@@ -130,13 +249,13 @@ theorem eval_eq_zero_of_support {n : ℕ} (C : MPSChainTensor d D (n + 1)) (b : 
   · rw [eval_succ, Matrix.mul_apply]
     exact Finset.sum_eq_zero fun γ _ => by
       rw [hC 0 _ α γ fun h' => hα h'.1, zero_mul]
-  · rw [eval, Fin.prod_succ', Matrix.mul_apply]
+  · rw [eval_succ', Matrix.mul_apply]
     refine Finset.sum_eq_zero fun γ _ => ?_
     rw [hC (Fin.last n) _ γ β fun h' => hβ (by simpa using h'.2), mul_zero]
 
 /-- The blocked tensor of a chain of `q ≥ 1` sites whose site `j` is supported on
 `[0, b_j) × [0, b_{j+1})` is supported on `[0, b_0) × [0, b_q)`. -/
-theorem eval_eq_zero_of_support_of_pos {q : ℕ} (C : MPSChainTensor d D q) (hq : 0 < q)
+theorem eval_eq_zero_of_support_of_pos {q : ℕ} (C : MPSChainTensor (Fin d) (Fin D) q) (hq : 0 < q)
     (b : Fin (q + 1) → ℕ)
     (hC : ∀ j i (α β : Fin D), ¬(α.val < b j.castSucc ∧ β.val < b j.succ) → C j i α β = 0)
     (σ : Fin q → Fin d) {α β : Fin D}

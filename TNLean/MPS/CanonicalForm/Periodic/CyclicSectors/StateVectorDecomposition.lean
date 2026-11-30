@@ -7,6 +7,7 @@ import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecompositi
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.UnitalCanonicalSpectrum
+import TNLean.MPS.Tensor.Chain.Defs
 import QICLean.Channel.Peripheral.Irreducible.LetterShift
 
 /-!
@@ -49,13 +50,13 @@ variable {d D p N : ℕ}
 
 Site \(j\) uses the pattern entry represented additively by
 `j.val • (1 : Fin p)`. -/
-def repeatPeriodPattern [NeZero p] (B : MPSChainTensor d D p) (N : ℕ) :
-    MPSChainTensor d D N :=
+def repeatPeriodPattern [NeZero p] (B : MPSChainTensor (Fin d) (Fin D) p) (N : ℕ) :
+    MPSChainTensor (Fin d) (Fin D) N :=
   fun j => B (j.val • (1 : Fin p))
 
 @[simp]
 theorem repeatPeriodPattern_apply [NeZero p]
-    (B : MPSChainTensor d D p) (j : Fin N) :
+    (B : MPSChainTensor (Fin d) (Fin D) p) (j : Fin N) :
     repeatPeriodPattern B N j = B (j.val • (1 : Fin p)) :=
   rfl
 
@@ -74,12 +75,12 @@ variable [NeZero p]
 Its local matrix is the PGVWC07 component
 \(Q_{u+k} A^i Q_{u+k+1}\) and retains the original bond dimension \(D\). -/
 def projectorComponentPattern (Q : Fin p → MatrixAlg D) (A : MPSTensor d D)
-    (u : Fin p) : MPSChainTensor d D p :=
+    (u : Fin p) : MPSChainTensor (Fin d) (Fin D) p :=
   fun k i => cornerLetter Q A (u + k) i
 
 /-- Repeat one cyclic-projector component pattern around an \(N\)-site ring. -/
 def projectorComponentChain (Q : Fin p → MatrixAlg D) (A : MPSTensor d D)
-    (u : Fin p) (N : ℕ) : MPSChainTensor d D N :=
+    (u : Fin p) (N : ℕ) : MPSChainTensor (Fin d) (Fin D) N :=
   MPSChainTensor.repeatPeriodPattern (projectorComponentPattern Q A u) N
 
 @[simp]

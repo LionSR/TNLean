@@ -232,8 +232,7 @@ private theorem exists_obcChainTensor_of_square {L q D : ℕ} (hL : 2 ≤ L) (hD
           ⟨fun h ↦ hk (Fin.ext h), fun h ↦ hlast (Fin.ext h)⟩
         simp [OBCChainTensor.zeroPad, Matrix.zeroPad, B, r, hk, hlast, hkval.1, hkval.2,
           Nat.ne_of_lt k.isLt]
-  rw [MPSChainTensor.coeff, MPSChainTensor.eval, Fin.prod_eq_prod_map_finRange,
-    ← List.ofFn_eq_map]
+  rw [MPSChainTensor.coeff, MPSChainTensor.eval_eq_prod_ofFn]
   simp_rw [hpad]
   rw [prod_ofFn_boundaries]
   simp [U, V, vecMulVec_mul, trace_vecMulVec, dotProduct_mulVec,
@@ -264,7 +263,7 @@ theorem isOpenMPS_of_internal_cutMatrix_rank_le {L q D : ℕ}
         right_dim := rfl
         tensor := fun _ s _ _ ↦ ψ (fun _ ↦ s) }
     refine ⟨B, 1, fun k hk hkL ↦ by omega, fun x ↦ ?_⟩
-    simp only [Nat.reduceAdd, OBCChainTensor.coeff, Finset.univ_unique, Pi.default_def,
+    simp only [Nat.reduceAdd, OBCChainTensor.coeff_eq_sum_path, Finset.univ_unique, Pi.default_def,
       Fin.default_eq_zero, Fin.isValue, Finset.prod_singleton, Finset.sum_const,
       Finset.card_singleton, one_smul, one_mul, B]
     exact congrArg (fun y ↦ ψ y) (funext fun i ↦ congrArg x (Fin.eq_zero i))

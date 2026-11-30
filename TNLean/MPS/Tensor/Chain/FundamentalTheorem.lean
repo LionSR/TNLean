@@ -29,15 +29,11 @@ open scoped Matrix
 
 namespace MPSTensor
 
-variable {d D : ℕ}
-
 /-- Rescaling every site tensor in a chain rescales the combined tensor by the
 same scalar. -/
-theorem chainCombinedTensor_smul_chain {n : ℕ}
-    (A : Fin n → MPSTensor d D) (ζ : ℂ) :
-    chainCombinedTensor (fun k i => ζ • A k i) = ζ • chainCombinedTensor A := by
-  funext j
-  simp [chainCombinedTensor]
+theorem chainCombinedTensor_smul_chain {α β : Type*} {n : ℕ}
+    (A : MPSChainTensor α β n) (ζ : ℂ) :
+    chainCombinedTensor (fun k i => ζ • A k i) = ζ • chainCombinedTensor A := rfl
 
 end MPSTensor
 
@@ -45,7 +41,7 @@ namespace MPSChainTensor
 
 open MPSTensor
 
-variable {d D n : ℕ}
+variable {α : Type*} [Finite α] {D n : ℕ}
 
 /-- **Combined-tensor form of the injective chain Fundamental Theorem**
 (Theorem 1 of arXiv:1804.04964).
@@ -53,12 +49,11 @@ variable {d D n : ℕ}
 If `A` and `B` are nonempty chains of positive bond dimension, with `A`
 injective and `SameMPV (chainCombinedTensor A) (chainCombinedTensor B)`, then
 `A` and `B` are cyclically gauge equivalent. The hypothesis is stated for the combined
-tensors, whose physical index in `Fin (n * d)` is identified with a pair
-`(k, i)` by `finProdFinEquiv`. The proof produces a uniform gauge (the same
+tensors on `Fin n × α`. The proof produces a uniform gauge (the same
 `X ∈ GL(D, ℂ)` at every bond), which is a special case of cyclic gauge
 equivalence. -/
 theorem fundamentalTheorem_injective_chain
-    (A B : MPSChainTensor d D n)
+    (A B : MPSChainTensor α (Fin D) n)
     (hn : 0 < n) (_hD : 0 < D)
     (hA : IsInjective A)
     (hMPV : MPTensor.SameMPV (MPSTensor.chainCombinedTensor A)
@@ -70,10 +65,7 @@ theorem fundamentalTheorem_injective_chain
   have hCA : Kraus.IsInjective (MPSTensor.chainCombinedTensor A) :=
     MPSTensor.chainCombinedTensor_isInjective A ⟨0, hn⟩ (hA ⟨0, hn⟩)
   obtain ⟨X, hX⟩ := MPSTensor.fundamentalTheorem_singleBlock hCA hMPV
-  exact ⟨fun _ => X, fun k i => by
-    have := hX (finProdFinEquiv (k, i))
-    simp only [MPSTensor.chainCombinedTensor_apply] at this
-    exact this⟩
+  exact ⟨fun _ => X, fun k i => hX (k, i)⟩
 
 /-- **Injective-chain Fundamental Theorem up to a nonzero scalar.**
 
@@ -85,7 +77,7 @@ $$
 $$
 for all sites `k` and physical indices `i`. -/
 theorem fundamentalTheorem_injective_chain_gaugePhase
-    (A B : MPSChainTensor d D n)
+    (A B : MPSChainTensor α (Fin D) n)
     (hn : 0 < n) (hD : 0 < D)
     (hA : IsInjective A)
     (hGauge : MPTensor.GaugePhaseEquiv
@@ -93,13 +85,13 @@ theorem fundamentalTheorem_injective_chain_gaugePhase
       (MPSTensor.chainCombinedTensor B)) :
     ∃ Z : Fin n → GL (Fin D) ℂ,
       ∃ ζ : ℂ, ζ ≠ 0 ∧
-        ∀ k : Fin n, ∀ i : Fin d,
+        ∀ k : Fin n, ∀ i : α,
           B k i =
             ζ • ((Z k : Matrix (Fin D) (Fin D) ℂ) * A k i *
               (((Z (cyclicSucc k))⁻¹ : GL (Fin D) ℂ) :
                 Matrix (Fin D) (Fin D) ℂ)) := by
   rcases hGauge with ⟨X, ζ, hζ, hX⟩
-  let B' : MPSChainTensor d D n := fun k i => ζ⁻¹ • B k i
+  let B' : MPSChainTensor α (Fin D) n := fun k i => ζ⁻¹ • B k i
   have hCombinedGauge :
       MPTensor.GaugeEquiv
         (MPSTensor.chainCombinedTensor A)

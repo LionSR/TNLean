@@ -171,6 +171,7 @@ def reverse (B : OBCChainTensor d D N) : OBCChainTensor d D N where
 reversed configuration. -/
 theorem coeff_reverse (B : OBCChainTensor d D N) (σ : Fin N → Fin d) :
     B.reverse.coeff σ = B.coeff fun p => σ p.rev := by
+  rw [OBCChainTensor.coeff_eq_sum_path, OBCChainTensor.coeff_eq_sum_path]
   let e : ((k : Fin (N + 1)) → Fin (B.bondDim k)) ≃
       ((k : Fin (N + 1)) → Fin (B.bondDim k.rev)) :=
     { toFun := fun β k => β k.rev

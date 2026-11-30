@@ -47,7 +47,7 @@ namespace MPSPreparation
 /-- The normalization constant is uniform over every density-matrix reference, including
 singular ones. Only the fixed bond dimension enters it. -/
 theorem exists_abs_norm_chainState_sq_sub_one_le_corner_reference (D : ℕ) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ {d N : ℕ} (A : MPSChainTensor d D N)
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ {d N : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N)
       (σ : Matrix (Fin D) (Fin D) ℂ) (b : ℕ), σ.trace = 1 →
       cornerProjection D b * σ = σ →
       |‖chainState A‖ ^ 2 - 1| ≤ K *
@@ -74,7 +74,7 @@ leaving a block uses the following block's reference, and the whole-ring transfe
 controls normalization separately. -/
 theorem exists_one_sub_norm_inner_chainPosState_le_varying_reference (D : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {d N M : ℕ} [NeZero M]
-      (A : MPSChainTensor d D N) (ℓ : Fin M → ℕ) (hN : ∑ j, ℓ j = N)
+      (A : MPSChainTensor (Fin d) (Fin D) N) (ℓ : Fin M → ℕ) (hN : ∑ j, ℓ j = N)
       (σ : Fin M → Matrix (Fin D) (Fin D) ℂ) (τ : Matrix (Fin D) (Fin D) ℂ)
       (b : Fin M → ℕ) (c : ℕ),
       (∀ j, (σ j).PosSemidef) → (∀ j, (σ j).trace = 1) →
@@ -145,7 +145,7 @@ lengths. References need only be positive semidefinite and trace one; the unifor
 bound replaces the input exponent `r` by `r/2`. The cutoff and depth constant are selected
 before the ring length and accuracy, and no short-ring nonzero assumption is imposed. -/
 theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_varying_reference
-    (d D : ℕ) (hd : 0 < d) (A : ∀ N, MPSChainTensor d D N)
+    (d D : ℕ) (hd : 0 < d) (A : ∀ N, MPSChainTensor (Fin d) (Fin D) N)
     (σ : ∀ N, Fin N → Matrix (Fin D) (Fin D) ℂ)
     (hσ : ∀ (N : ℕ) [NeZero N] (j : Fin N), (σ N j).PosSemidef)
     (htr : ∀ (N : ℕ) [NeZero N] (j : Fin N), (σ N j).trace = 1)

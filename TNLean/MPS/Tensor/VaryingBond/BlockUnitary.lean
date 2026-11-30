@@ -159,7 +159,7 @@ the isometries of eq. (14), with SWAP gates bringing its two inputs together, of
 theorem exists_blockUnitary_of_equiv (hd : 0 < d) {r₁ : ℕ} (hr₁ : 1 ≤ r₁)
     {dig : Fin D → Cfg d r₁} (hdig : Function.Injective dig) (hD : 0 < D)
     (π : Fin (D * D) ≃ Fin D × Fin D) :
-    ∃ C : ℕ, ∀ q, 3 * r₁ ≤ q → ∀ (b : Fin (q + 1) → ℕ) (Q : MPSChainTensor d (D * D) q),
+    ∃ C : ℕ, ∀ q, 3 * r₁ ≤ q → ∀ (b : Fin (q + 1) → ℕ) (Q : MPSChainTensor (Fin d) (Fin (D * D)) q),
       b 0 = 1 → (∀ p i, IsRowSupportedBelow (b p.castSucc) (Q p i)) →
       (∀ p, IsIsometryOn (b p.succ) (Q p)) →
       ∃ U : Matrix (Cfg d q) (Cfg d q) ℂ,
@@ -210,7 +210,7 @@ arXiv:2307.01696, paragraph "The sequential-RG circuit": each block unitary is a
 the isometries of eq. (14), with SWAP gates bringing its two inputs together, of depth `O(q)`. -/
 theorem exists_blockUnitary (hd : 0 < d) {r₁ : ℕ} (hr₁ : 1 ≤ r₁) {dig : Fin D → Cfg d r₁}
     (hdig : Function.Injective dig) (hD : 0 < D) :
-    ∃ C : ℕ, ∀ q, 3 * r₁ ≤ q → ∀ (b : Fin (q + 1) → ℕ) (Q : MPSChainTensor d (D * D) q),
+    ∃ C : ℕ, ∀ q, 3 * r₁ ≤ q → ∀ (b : Fin (q + 1) → ℕ) (Q : MPSChainTensor (Fin d) (Fin (D * D)) q),
       b 0 = 1 → b (Fin.last q) = D * D →
       (∀ p i, IsRowSupportedBelow (b p.castSucc) (Q p i)) →
       (∀ p, IsIsometryOn (b p.succ) (Q p)) →
