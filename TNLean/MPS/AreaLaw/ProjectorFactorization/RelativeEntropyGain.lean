@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import Mathlib.Analysis.Complex.ExponentialBounds
 import TNLean.MPS.AreaLaw.ProjectorFactorization.IntervalMutualInformation
-import TNLean.MPS.AreaLaw.ProjectorFactorization.ProductStateExpectation
+import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductExpectation
 import QICLean.Analysis.TraceInequality.TraceMulBound
 import QICLean.Analysis.Norm.ApproximateProjector
 import QICLean.ManyBody.Entropy.RegionEntropyInequalities

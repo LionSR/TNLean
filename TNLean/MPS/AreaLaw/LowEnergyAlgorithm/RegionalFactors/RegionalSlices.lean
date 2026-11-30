@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 import QICLean.Algebra.OperatorSchmidt.Basic
+import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.ManyBody.Entropy.SupportedMarginalTails
 import QICLean.ManyBody.Sites.Placement.Basic
 import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
@@ -143,13 +144,5 @@ theorem operatorSchmidtRank_regionalSlice_le [Finite V] (J C : Finset V)
   rw [hX] at hentry
   simp only [reindex_apply, submatrix_apply, regionalSlice, of_apply, hentry,
     Matrix.sum_apply, kroneckerMap_apply]
-
-/-- Every bipartite operator has operator Schmidt rank at most the square of the dimension of
-its first factor. -/
-theorem operatorSchmidtRank_le_card_sq {m n : Type*} [Fintype m] [Finite n]
-    (ρ : Matrix (m × n) (m × n) ℂ) : operatorSchmidtRank ρ ≤ Fintype.card m ^ 2 := by
-  simpa only [Fintype.card_prod, sq] using operatorSchmidtRank_le_card_of_blocks_mem_span ρ
-    (fun ij : m × m ↦ operatorBlock ρ ij.1 ij.2)
-    (fun i j ↦ Submodule.subset_span ⟨(i, j), rfl⟩)
 
 end TNLean.MPS.AreaLaw

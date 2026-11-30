@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.ManyBody.Entropy.Cut.RegionalViability
+import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeImprovingFamily
 
 /-!
@@ -40,22 +41,6 @@ open Matrix
 namespace TNLean.MPS.AreaLaw.ALVV
 
 open TNLean.MPS.AreaLaw
-
-/-- For a positive chain whose kernel is the line spanned by `Γ`, the kernel of the Euclidean
-operator of `H` is that line. Auxiliary to ALVV, arXiv:1602.08828v2, Theorem `t:unique`,
-lines 1829–1855. -/
-theorem ker_toEuclideanCLM_eq_span_singleton {σ : Type*} [Fintype σ] [DecidableEq σ]
-    {H : Matrix σ σ ℂ} (Γ : EuclideanSpace ℂ σ) (hΓ : H *ᵥ Γ.ofLp = 0)
-    (huniq : ∀ x : EuclideanSpace ℂ σ, H *ᵥ x.ofLp = 0 → x ∈ ℂ ∙ Γ) :
-    LinearMap.ker (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) H).toLinearMap = ℂ ∙ Γ := by
-  have hzero (x : EuclideanSpace ℂ σ) :
-      Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) H x = 0 ↔ H *ᵥ x.ofLp = 0 := by
-    rw [← WithLp.ofLp_eq_zero, Matrix.ofLp_toEuclideanCLM]
-  apply le_antisymm
-  · intro x hx
-    exact huniq x ((hzero x).mp (LinearMap.mem_ker.mp hx))
-  · rw [Submodule.span_singleton_le_iff_mem]
-    exact LinearMap.mem_ker.mpr ((hzero Γ).mpr hΓ)
 
 /-- **The frustration-free improving family in region coordinates.** Let `H = ∑ hᵢ` be a
 nearest-neighbour chain of `L` sites of local dimension `q` with `0 ≤ hᵢ ≤ 1`, let `Γ` satisfy

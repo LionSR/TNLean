@@ -49,16 +49,16 @@ open ManyBody.Interaction (chainTranslates hamiltonian_chainTranslates_eq_sum_ra
 
 namespace SpinChain
 
-variable {d : ℕ} [NeZero d]
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
 
 /-- The quasi-local image of a finite open sum is the sum of the nonwrapping
 translated interaction observables. Source: Nachtergaele,
 arXiv:cond-mat/9410110, equation (3.12). -/
 theorem quasiLocalIntervalObservable_hamiltonian_chainTranslates (a : ℤ) {R : ℕ}
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (N : ℕ) :
-    quasiLocalIntervalObservable d a N ((chainTranslates R N h).hamiltonian) =
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (N : ℕ) :
+    quasiLocalIntervalObservable α a N ((chainTranslates R N h).hamiltonian) =
       ∑ i ∈ Finset.range (N + 1 - R),
-        quasiLocalIntervalObservable d (a + (i : ℤ)) R h := by
+        quasiLocalIntervalObservable α (a + (i : ℤ)) R h := by
   rw [hamiltonian_chainTranslates_eq_sum_range, map_sum]
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   have hi' : i + R ≤ N := by
@@ -73,11 +73,11 @@ be linear; in particular no translation invariance is imposed on a state.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equation (3.12) and the
 zero-energy face in Theorem 1.1. -/
 theorem apply_quasiLocalIntervalObservable_hamiltonian_chainTranslates_eq_zero
-    (φ : QuasiLocalAlgebra d →ₗ[ℂ] ℂ) {R : ℕ}
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ)
-    (hzero : ∀ a : ℤ, φ (quasiLocalIntervalObservable d a R h) = 0)
+    (φ : QuasiLocalAlgebra α →ₗ[ℂ] ℂ) {R : ℕ}
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ)
+    (hzero : ∀ a : ℤ, φ (quasiLocalIntervalObservable α a R h) = 0)
     (a : ℤ) (N : ℕ) :
-    φ (quasiLocalIntervalObservable d a N ((chainTranslates R N h).hamiltonian)) = 0 := by
+    φ (quasiLocalIntervalObservable α a N ((chainTranslates R N h).hamiltonian)) = 0 := by
   simp only [quasiLocalIntervalObservable_hamiltonian_chainTranslates a h N,
     map_sum, hzero, Finset.sum_const_zero]
 
@@ -94,7 +94,7 @@ open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
 
-variable {d : ℕ} [NeZero d]
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
 
 /-- If one open-chain interaction sum annihilates the joint MPS space, every
 constructed sector state has zero expectation of the local interaction.
@@ -103,22 +103,22 @@ arXiv:cond-mat/9410110, Theorem 1.2, the finite-volume kernel condition,
 and equation (3.12). -/
 theorem quasiLocalExpectation_interval_eq_zero_of_open_map_groundSpace_le_ker
     {b : ℕ} {dim : Fin b → ℕ}
-    (μ : Fin b → ℂ) (A : ∀ α, MPSTensor d (dim α)) (hμ : ∀ α, μ α ≠ 0)
-    (α : Fin b) (hTP : ∑ i, (A α i)ᴴ * A α i = 1)
-    {ρ : Matrix (Fin (dim α)) (Fin (dim α)) ℂ} (hρ : ρ.PosSemidef)
-    (hfix : Kraus.transferMap (A α) ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
-    {R N : ℕ} (h : Matrix (Cfg d R) (Cfg d R) ℂ) (hRN : R ≤ N)
-    (hker : ((groundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) N).map (WithLp.linearEquiv 2
+    (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (dim j))) (hμ : ∀ j, μ j ≠ 0)
+    (j : Fin b) (hTP : ∑ i, (A j i)ᴴ * A j i = 1)
+    {ρ : Matrix (Fin (dim j)) (Fin (dim j)) ℂ} (hρ : ρ.PosSemidef)
+    (hfix : Kraus.transferMap (A j) ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
+    {R N : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hRN : R ≤ N)
+    (hker : ((groundSpace (toTensorFromBlocks (μ := μ) A) N).map (WithLp.linearEquiv 2
         ℂ _).symm.toLinearMap) ≤
       LinearMap.ker (Matrix.toEuclideanLin ((chainTranslates R N h).hamiltonian))) (a : ℤ) :
-    quasiLocalExpectation (A α) hTP hρ hfix htr
-      (quasiLocalIntervalObservable d a R h) = 0 := by
-  have hkerα : ((groundSpace (A α) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤
+    quasiLocalExpectation (A j) hTP hρ hfix htr
+      (quasiLocalIntervalObservable α a R h) = 0 := by
+  have hkerj : ((groundSpace (A j) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤
       LinearMap.ker (Matrix.toEuclideanLin ((chainTranslates R N h).hamiltonian)) := by
     apply le_trans ?_ hker
-    exact map_groundSpace_block_le_toTensorFromBlocks μ A hμ α N
+    exact map_groundSpace_block_le_toTensorFromBlocks μ A hμ j N
   have hzero := quasiLocalExpectation_interval_eq_zero_of_map_groundSpace_le_ker
-    (A α) hTP hρ hfix htr a ((chainTranslates R N h).hamiltonian) hkerα
+    (A j) hTP hρ hfix htr a ((chainTranslates R N h).hamiltonian) hkerj
   rw [quasiLocalIntervalObservable_hamiltonian_chainTranslates a h N, map_sum] at hzero
   simp only [quasiLocalExpectation_quasiLocalIntervalObservable, Finset.sum_const,
     Finset.card_range, nsmul_eq_mul] at hzero ⊢
@@ -130,20 +130,20 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2, the eventual
 finite-volume kernel condition. -/
 theorem quasiLocalExpectation_interval_eq_zero_of_eventually_ker_hamiltonian_chainTranslates
     {b : ℕ} {dim : Fin b → ℕ}
-    (μ : Fin b → ℂ) (A : ∀ α, MPSTensor d (dim α)) (hμ : ∀ α, μ α ≠ 0)
-    (α : Fin b) (hTP : ∑ i, (A α i)ᴴ * A α i = 1)
-    {ρ : Matrix (Fin (dim α)) (Fin (dim α)) ℂ} (hρ : ρ.PosSemidef)
-    (hfix : Kraus.transferMap (A α) ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
-    {R : ℕ} (h : Matrix (Cfg d R) (Cfg d R) ℂ)
+    (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (dim j))) (hμ : ∀ j, μ j ≠ 0)
+    (j : Fin b) (hTP : ∑ i, (A j i)ᴴ * A j i = 1)
+    {ρ : Matrix (Fin (dim j)) (Fin (dim j)) ℂ} (hρ : ρ.PosSemidef)
+    (hfix : Kraus.transferMap (A j) ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
+    {R : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ)
     (hker : ∀ᶠ N in Filter.atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
         ((groundSpace (toTensorFromBlocks μ A) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) (a : ℤ) :
-    quasiLocalExpectation (A α) hTP hρ hfix htr
-      (quasiLocalIntervalObservable d a R h) = 0 := by
+    quasiLocalExpectation (A j) hTP hρ hfix htr
+      (quasiLocalIntervalObservable α a R h) = 0 := by
   obtain ⟨N, hN, hRN⟩ := (hker.and (Filter.eventually_ge_atTop R)).exists
   exact quasiLocalExpectation_interval_eq_zero_of_open_map_groundSpace_le_ker
-    μ A hμ α hTP hρ hfix htr h hRN hN.ge a
+    μ A hμ j hTP hρ hfix htr h hRN hN.ge a
 
 end MPSTensor
 

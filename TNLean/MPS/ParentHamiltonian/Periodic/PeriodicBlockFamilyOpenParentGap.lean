@@ -720,22 +720,22 @@ theorem exists_positive_parent_interaction_finite_quasiLocal_gap_of_periodic_fam
         (Matrix.toEuclideanLin ((chainTranslates R N h).hamiltonian)) z →
           z = 0 ∨ (δ : ℂ) ≤ z) ∧
     ∃ γ : ℝ, 0 < γ ∧
-      ∀ φ : QuasiLocalAlgebra d →L[ℂ] ℂ,
-        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState d φ →
+      ∀ φ : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ,
+        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState (Fin d) φ →
         ∀ (a : ℤ) {k : ℕ} (X : Matrix (Cfg d k) (Cfg d k) ℂ),
-          0 < k → φ (quasiLocalIntervalObservable d a k X) = 0 →
+          0 < k → φ (quasiLocalIntervalObservable (Fin d) a k X) = 0 →
           ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
             Tendsto ℓ f atTop → Tendsto r f atTop →
           ∃ e : ℂ, Tendsto (fun n => φ
-            (star (quasiLocalIntervalObservable d a k X) *
-              (quasiLocalIntervalObservable d (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+            (star (quasiLocalIntervalObservable (Fin d) a k X) *
+              (quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
                   ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
-                quasiLocalIntervalObservable d a k X -
-                quasiLocalIntervalObservable d a k X *
-                  quasiLocalIntervalObservable d (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+                quasiLocalIntervalObservable (Fin d) a k X -
+                quasiLocalIntervalObservable (Fin d) a k X *
+                  quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
                     ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-            (γ : ℂ) * φ (star (quasiLocalIntervalObservable d a k X) *
-              quasiLocalIntervalObservable d a k X) ≤ e := by
+            (γ : ℂ) * φ (star (quasiLocalIntervalObservable (Fin d) a k X) *
+              quasiLocalIntervalObservable (Fin d) a k X) ≤ e := by
   obtain ⟨R, hR, hAll⟩ := exists_hamiltonian_parentChainInteraction_gap_of_periodic_family
     μ A hμ m hPeriodic
   obtain ⟨hKernelCanonical, δ, hδ, hGapCanonical⟩ := hAll R le_rfl
@@ -806,22 +806,22 @@ theorem exists_finite_quasiLocal_gap_of_periodic_family_of_eventual_kernel
         (Matrix.toEuclideanLin ((chainTranslates R N h).hamiltonian)) z →
           z = 0 ∨ (δ : ℂ) ≤ z) ∧
     ∃ γ : ℝ, 0 < γ ∧
-      ∀ φ : QuasiLocalAlgebra d →L[ℂ] ℂ,
-        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState d φ →
+      ∀ φ : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ,
+        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState (Fin d) φ →
         ∀ (a : ℤ) {k : ℕ} (X : Matrix (Cfg d k) (Cfg d k) ℂ),
-          0 < k → φ (quasiLocalIntervalObservable d a k X) = 0 →
+          0 < k → φ (quasiLocalIntervalObservable (Fin d) a k X) = 0 →
           ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
             Tendsto ℓ f atTop → Tendsto r f atTop →
           ∃ e : ℂ, Tendsto (fun n => φ
-            (star (quasiLocalIntervalObservable d a k X) *
-              (quasiLocalIntervalObservable d (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+            (star (quasiLocalIntervalObservable (Fin d) a k X) *
+              (quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
                   ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
-                quasiLocalIntervalObservable d a k X -
-                quasiLocalIntervalObservable d a k X *
-                  quasiLocalIntervalObservable d (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+                quasiLocalIntervalObservable (Fin d) a k X -
+                quasiLocalIntervalObservable (Fin d) a k X *
+                  quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
                     ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-            (γ : ℂ) * φ (star (quasiLocalIntervalObservable d a k X) *
-              quasiLocalIntervalObservable d a k X) ≤ e := by
+            (γ : ℂ) * φ (star (quasiLocalIntervalObservable (Fin d) a k X) *
+              quasiLocalIntervalObservable (Fin d) a k X) ≤ e := by
   obtain ⟨δ, hδ, hFinite⟩ :=
     exists_hamiltonian_chainTranslates_gap_of_periodic_family_of_eventual_kernel
       μ A hμ m hPeriodic h hh hKernel

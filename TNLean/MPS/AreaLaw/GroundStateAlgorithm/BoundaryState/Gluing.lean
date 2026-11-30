@@ -122,24 +122,6 @@ namespace TNLean.MPS.AreaLaw
 
 variable {L q : ℕ}
 
-/-- Tensoring a square matrix with the identity on a nonempty finite space preserves its
-Euclidean operator norm. This is the left-factor counterpart of
-`Matrix.l2_opNorm_one_kronecker`. -/
-theorem Matrix.l2_opNorm_kronecker_one {X Y : Type*} [Fintype X] [Fintype Y]
-    [DecidableEq X] [DecidableEq Y] [Nonempty Y] (K : Matrix X X ℂ) :
-    ‖K ⊗ₖ (1 : Matrix Y Y ℂ)‖ = ‖K‖ := by
-  let e : X × Y ≃ Y × X := Equiv.prodComm X Y
-  calc
-    ‖K ⊗ₖ (1 : Matrix Y Y ℂ)‖ =
-        ‖reindex e e (K ⊗ₖ (1 : Matrix Y Y ℂ))‖ :=
-      (l2_opNorm_reindex_equiv e _).symm
-    _ = ‖(1 : Matrix Y Y ℂ) ⊗ₖ K‖ := by
-      congr 1
-      apply Matrix.ext
-      rintro ⟨y, x⟩ ⟨y', x'⟩
-      simp [e, reindex_apply, kroneckerMap_apply, mul_comm]
-    _ = ‖K‖ := l2_opNorm_one_kronecker K
-
 /-- The configurations of the first `k - 1` sites. -/
 abbrev CutLeft (L q k : ℕ) := (v : {v // v ∈ interval L 0 (k - 1)}) → Fin q
 
@@ -210,106 +192,6 @@ theorem reindex_gluingCut_eq [NeZero q] {k : ℕ} {HL K : Matrix (Fin L → Fin 
   rw [hHL.reindex_threeCutEquiv_eq_kronecker_one _ subset_rfl (fun _ ↦ 0),
     hK.reindex_threeCutEquiv_eq_one_kronecker _ hDA (fun _ ↦ 0)]
   rfl
-
-/-- Numerical form of the LVV leading-vector lemma. If the supplied density has left
-energy at most the comparison state plus `ξ`, the energy and overlap conclusions hold with
-`e` replaced by `e + ξ`. This is the stability statement needed when the boundary convex
-program is solved only to finite precision. -/
-theorem exists_leading_eigenvector_of_gluing_with_objective_slack
-    {a s r b : Type*} [Fintype a] [Fintype s] [Fintype r] [Fintype b]
-    [DecidableEq a] [DecidableEq s] [DecidableEq r] [DecidableEq b]
-    (W : Matrix r b ℂ) (hW : Wᴴ * W = 1)
-    (HL : Matrix (a × s) (a × s) ℂ) (K : Matrix (s × r) (s × r) ℂ)
-    {E₀ Δ e τ ξ : ℝ} {Γ : EuclideanSpace ℂ ((a × s) × r)}
-    (hgap : (HL ⊗ₖ (1 : Matrix r r ℂ) +
-        reindex (Equiv.prodAssoc a s r).symm (Equiv.prodAssoc a s r).symm
-          ((1 : Matrix a a ℂ) ⊗ₖ K) - (E₀ : ℂ) • 1 -
-      (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Γ) (star (WithLp.ofLp Γ)))).PosSemidef)
-    (hΓ : ‖Γ‖ = 1) (hΔ : 0 < Δ)
-    {σ : Matrix ((a × s) × b) ((a × s) × b) ℂ} (hσ : σ.PosSemidef) (htr : σ.trace = 1)
-    (x : (a × s) × b → ℂ)
-    (hopt : (σ * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re ≤
-      (vecMulVec x (star x) * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace.re + ξ)
-    (hτ : rectangularTraceNorm
-      (partialTraceFirst σ - partialTraceFirst (vecMulVec x (star x))) ≤ τ)
-    (hw : (vecMulVec (((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) *ᵥ x)
-        (star (((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) *ᵥ x)) *
-      (HL ⊗ₖ (1 : Matrix r r ℂ) +
-        reindex (Equiv.prodAssoc a s r).symm (Equiv.prodAssoc a s r).symm
-          ((1 : Matrix a a ℂ) ⊗ₖ K))).trace.re ≤ E₀ + e)
-    (h4 : 4 * (e + ξ + ‖K‖ * τ) < Δ) :
-    ∃ (u : EuclideanSpace ℂ ((a × s) × b)) (μ : ℝ), ‖u‖ = 1 ∧
-      σ *ᵥ WithLp.ofLp u = (μ : ℂ) • WithLp.ofLp u ∧ 1 / 2 < μ ∧
-      (⟪toEuclideanLin ((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) u,
-          toEuclideanLin (HL ⊗ₖ (1 : Matrix r r ℂ) +
-            reindex (Equiv.prodAssoc a s r).symm (Equiv.prodAssoc a s r).symm
-              ((1 : Matrix a a ℂ) ⊗ₖ K))
-            (toEuclideanLin ((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) u)⟫_ℂ).re ≤
-        E₀ + 2 * (e + ξ + ‖K‖ * τ) ∧
-      1 - 2 * (e + ξ + ‖K‖ * τ) / Δ ≤
-        ‖⟪Γ, toEuclideanLin ((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) u⟫_ℂ‖ := by
-  classical
-  set J := (1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W with hJdef
-  set Hf := HL ⊗ₖ (1 : Matrix r r ℂ) +
-    reindex (Equiv.prodAssoc a s r).symm (Equiv.prodAssoc a s r).symm
-      ((1 : Matrix a a ℂ) ⊗ₖ K) with hHf
-  set e' := e + ξ + ‖K‖ * τ
-  have hJJ : Jᴴ * J = 1 := by
-    rw [hJdef, conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul, Matrix.one_mul,
-      hW, one_kronecker_one]
-  set σ' := J * σ * Jᴴ
-  have hσ' : σ'.PosSemidef := hσ.mul_mul_conjTranspose_same J
-  have htr' : σ'.trace = 1 := by
-    rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hJJ, Matrix.one_mul, htr]
-  have hglue := re_trace_gluing_le W hW σ x HL K
-  have hK0 : 0 ≤ ‖K‖ := norm_nonneg K
-  have hxv : (vecMulVec x (star x) * (HL ⊗ₖ (1 : Matrix b b ℂ))).trace =
-      (vecMulVec (J *ᵥ x) (star (J *ᵥ x)) * (HL ⊗ₖ (1 : Matrix r r ℂ))).trace := by
-    have hv : vecMulVec (J *ᵥ x) (star (J *ᵥ x)) = J * vecMulVec x (star x) * Jᴴ := by
-      rw [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, Matrix.vecMul_conjTranspose, star_star]
-    rw [hv, trace_gluing_mul_kronecker_one W hW]
-  have henergy : (σ' * Hf).trace.re ≤ E₀ + e' := by
-    have hsplit : (vecMulVec (J *ᵥ x) (star (J *ᵥ x)) * Hf).trace.re =
-        (vecMulVec (J *ᵥ x) (star (J *ᵥ x)) * (HL ⊗ₖ (1 : Matrix r r ℂ))).trace.re +
-          (vecMulVec (J *ᵥ x) (star (J *ᵥ x)) *
-            reindex (Equiv.prodAssoc a s r).symm (Equiv.prodAssoc a s r).symm
-              ((1 : Matrix a a ℂ) ⊗ₖ K)).trace.re := by
-      rw [hHf, Matrix.mul_add, trace_add, Complex.add_re]
-    rw [← hxv] at hsplit
-    have := mul_le_mul_of_nonneg_left hτ hK0
-    simp only [σ', e'] at hglue ⊢
-    linarith
-  obtain ⟨v', μ, hv'1, hv'eig, hμ, hv'E, hv'ov⟩ :=
-    hσ'.exists_eigenvector_of_re_trace_mul_le htr' hgap hΓ hΔ henergy h4
-  have hμ0 : (μ : ℂ) ≠ 0 := by exact_mod_cast (by linarith : μ ≠ 0)
-  have heig : σ' *ᵥ WithLp.ofLp v' = (μ : ℂ) • WithLp.ofLp v' := by
-    have h := congrArg WithLp.ofLp hv'eig
-    simpa only [toLpLin_apply, WithLp.ofLp_toLp, WithLp.ofLp_smul] using h
-  set y := WithLp.ofLp v'
-  have hrange : J *ᵥ (Jᴴ *ᵥ y) = y := by
-    have hy : y = J *ᵥ ((μ : ℂ)⁻¹ • (σ *ᵥ (Jᴴ *ᵥ y))) := by
-      rw [mulVec_smul, mulVec_mulVec, mulVec_mulVec]
-      change y = (μ : ℂ)⁻¹ • (σ' *ᵥ y)
-      rw [heig, smul_smul, inv_mul_cancel₀ hμ0, one_smul]
-    conv_rhs => rw [hy]
-    conv_lhs => rw [hy]
-    rw [mulVec_mulVec, mulVec_mulVec, Matrix.mul_assoc, hJJ, Matrix.mul_one]
-  set u : EuclideanSpace ℂ ((a × s) × b) := WithLp.toLp 2 (Jᴴ *ᵥ y)
-  have hJu : toEuclideanLin J u = v' := by
-    rw [← (WithLp.ofLp_injective 2).eq_iff]
-    simp only [toLpLin_apply, WithLp.ofLp_toLp, u]
-    exact hrange
-  have hnorm : ‖toEuclideanLin J u‖ = ‖u‖ := by
-    simpa only [toLpLin_apply] using norm_toLp_mulVec_of_isometry J hJJ u
-  refine ⟨u, μ, ?_, ?_, hμ, ?_, ?_⟩
-  · rw [← hnorm, hJu, hv'1]
-  · have h : Jᴴ *ᵥ (σ' *ᵥ y) = σ *ᵥ (Jᴴ *ᵥ y) := by
-      rw [mulVec_mulVec, mulVec_mulVec, show σ' = J * σ * Jᴴ from rfl, ← Matrix.mul_assoc,
-        ← Matrix.mul_assoc, hJJ, Matrix.one_mul]
-    simp only [u]
-    rw [← h, heig, mulVec_smul]
-  · rwa [hJu]
-  · rwa [hJu]
 
 /-- Numerical form of Lemma `l:leading` on the chain. If the left-energy objective of the
 supplied density is within `ξ` of that of the comparison state, then the conclusion of the

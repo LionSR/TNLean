@@ -3,7 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.HierarchyEdgePartition
+import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyEdges
+import QICLean.Spectral.LowEnergy.HierarchyEnergy
 import Mathlib.Data.Nat.Dist
 import Mathlib.Topology.Instances.Nat
 import Mathlib.Topology.MetricSpace.Pseudo.Pi
@@ -23,6 +24,17 @@ open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator InnerProductSpace
 
 namespace TNLean.MPS.AreaLaw.LocalSolution
+
+/-- A coarse edge has the support shared by the terms assigned to it. -/
+theorem edgePartition_mem_supportedOperators
+    {α β ι : Type*} [Fintype α] [DecidableEq β] [Fintype ι] [DecidableEq ι] {d : ℕ}
+    (f : α → β)
+    (a : α → Matrix (ι → Fin d) (ι → Fin d) ℂ) (j : β) (S : Finset ι)
+    (ha : ∀ i, f i = j → a i ∈ ManyBody.supportedOperators (fun _ ↦ Fin d) S) :
+    edgePartition f a j ∈ ManyBody.supportedOperators (fun _ ↦ Fin d) S := by
+  apply sum_mem
+  intro i hi
+  exact ha i (Finset.mem_filter.mp hi).2
 
 /-- The coarse slice of a site at coordinate `z`.
 Hastings, arXiv:cond-mat/0508554v3, lines 609–628 and 745–756. -/

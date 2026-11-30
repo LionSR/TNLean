@@ -103,9 +103,9 @@ theorem finiteChainConjugation_symm_mem_range_ringNeighbourhood
       (Fin r × Fin ℓ) ℂ}
     (S : MPOTensor.TwoSiteStandardFormData
       (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
-    {J : Finset ℤ} (hJ : J ⊆ finiteChainRegion a N) (B : LocalAlgebra d J) :
+    {J : Finset ℤ} (hJ : J ⊆ finiteChainRegion a N) (B : LocalAlgebra (Fin d) J) :
     (finiteChainConjugation hU (by omega : 1 < N) a).symm (localInclusion hJ B) ∈
-      Set.range (localInclusion (d := d)
+      Set.range (localInclusion (α := Fin d)
         (finiteRingNeighbourhood_subset a N J (4 * k))) := by
   classical
   have hd : d ≠ 0 := by
@@ -124,7 +124,7 @@ theorem finiteChainConjugation_symm_mem_range_ringNeighbourhood
   let ix := E.symm ⟨x, hxΓ⟩
   have hsingle : ({x} : Finset ℤ) ⊆ finiteChainRegion a N :=
     Finset.singleton_subset_iff.mpr hxΓ
-  have hC : intervalCoordinates d a N (localInclusion hsingle C) ∈
+  have hC : intervalCoordinates (Fin d) a N (localInclusion hsingle C) ∈
       ManyBody.supportedOperators (fun _ ↦ Fin d) ({ix} : Finset (Fin N)) := by
     apply ManyBody.supportedOperators_mono ?_
       (intervalCoordinates_localInclusion_mem_supportedOperators hsingle C)
@@ -154,7 +154,7 @@ theorem finiteChainConjugation_symm_mem_range_ringNeighbourhood
     simp only [ix, E, Equiv.apply_symm_apply]
   have hCommute := ManyBody.commute_of_mem_supportedOperators_of_disjoint hB hF hDisjoint
   rw [commute_iff_eq]
-  apply EquivLike.injective (intervalCoordinates d a N)
+  apply EquivLike.injective (intervalCoordinates (Fin d) a N)
   simpa only [map_mul, intervalCoordinates_finiteChainConjugation] using hCommute.eq
 
 end SpinChain

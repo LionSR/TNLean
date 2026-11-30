@@ -51,18 +51,18 @@ open ManyBody.Interaction (chainTranslates)
 open SpinChain
 open scoped Matrix MatrixOrder Matrix.Norms.L2Operator ComplexOrder Topology
 namespace MPSTensor
-variable {d D : ℕ} [NeZero d]
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D : ℕ}
 /-- Zero expectation of a finite positive Hamiltonian with prescribed MPS
 kernel gives expectation one on the MPS support projection. No uniform gap is
 required. Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3. -/
 theorem quasiLocalState_groundSpaceProjection_eq_one_of_interval_eq_zero
-    (A : MPSTensor d D) (φ : QuasiLocalAlgebra d →L[ℂ] ℂ)
-    (hφ : φ ∈ quasiLocalStateSpace d) (a : ℤ) {N : ℕ}
-    (H : Matrix (Cfg d N) (Cfg d N) ℂ) (hH : H.PosSemidef)
+    (A : MPTensor α (Fin D)) (φ : QuasiLocalAlgebra α →L[ℂ] ℂ)
+    (hφ : φ ∈ quasiLocalStateSpace α) (a : ℤ) {N : ℕ}
+    (H : Matrix (Fin N → α) (Fin N → α) ℂ) (hH : H.PosSemidef)
     (hker : LinearMap.ker (Matrix.toEuclideanLin H) = ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap))
-    (hzero : φ (quasiLocalIntervalObservable d a N H) = 0) :
-    φ (quasiLocalIntervalObservable d a N (groundSpaceProjectionMatrix A N)) = 1 := by
+    (hzero : φ (quasiLocalIntervalObservable α a N H) = 0) :
+    φ (quasiLocalIntervalObservable α a N (groundSpaceProjectionMatrix A N)) = 1 := by
   obtain ⟨κ, hκ, hLower⟩ :=
     (Matrix.isPositive_toEuclideanLin_iff.mpr hH).exists_pos_smul_orthogonal_ker_projection_le
   rw [hker] at hLower
@@ -85,18 +85,18 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.1 and equation (3.12);
 CPGSV21, arXiv:2011.12127, lines 2114--2129. -/
 theorem quasiLocalState_groundSpaceProjection_eq_one_of_isParentInteraction_wordTupleSpanTop
     {b : ℕ} {dim : Fin b → ℕ} [∀ i, NeZero (dim i)]
-    (μ : Fin b → ℂ) (A : ∀ i, MPSTensor d (dim i)) (hμ : ∀ i, μ i ≠ 0)
+    (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (dim i))) (hμ : ∀ i, μ i ≠ 0)
     {S R : ℕ} (hS : 0 < S) (hSpan : WordTupleSpanTop A S) (hR : S + 1 ≤ R)
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ)
-    (hh : IsParentInteraction (toTensorFromBlocks (α := Fin d) (μ := μ) A) R
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ)
+    (hh : IsParentInteraction (toTensorFromBlocks (μ := μ) A) R
       (Matrix.toEuclideanLin h))
-    (φ : QuasiLocalAlgebra d →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace d)
-    (hzero : ∀ a : ℤ, φ (quasiLocalIntervalObservable d a R h) = 0)
+    (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace α)
+    (hzero : ∀ a : ℤ, φ (quasiLocalIntervalObservable α a R h) = 0)
     (a : ℤ) {N : ℕ} (hN : R ≤ N) :
-    φ (quasiLocalIntervalObservable d a N
-      (groundSpaceProjectionMatrix (toTensorFromBlocks (α := Fin d) (μ := μ) A) N)) = 1 := by
+    φ (quasiLocalIntervalObservable α a N
+      (groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N)) = 1 := by
   refine quasiLocalState_groundSpaceProjection_eq_one_of_interval_eq_zero
-    (toTensorFromBlocks (α := Fin d) (μ := μ) A) φ hφ a
+    (toTensorFromBlocks (μ := μ) A) φ hφ a
       ((chainTranslates R N h).hamiltonian) ?_ ?_ ?_
   · exact ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates
       (Matrix.isPositive_toEuclideanLin_iff.mp hh.isPositive) N
@@ -111,16 +111,16 @@ intervals with endpoints tending to both infinities. No invariance is assumed.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.1 and Section 3. -/
 theorem eventually_quasiLocalState_symmetric_groundSpaceProjection_eq_one
     {b : ℕ} {dim : Fin b → ℕ} [∀ i, NeZero (dim i)]
-    (μ : Fin b → ℂ) (A : ∀ i, MPSTensor d (dim i)) (hμ : ∀ i, μ i ≠ 0)
+    (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (dim i))) (hμ : ∀ i, μ i ≠ 0)
     {S R : ℕ} (hS : 0 < S) (hSpan : WordTupleSpanTop A S) (hR : S + 1 ≤ R)
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ)
-    (hh : IsParentInteraction (toTensorFromBlocks (α := Fin d) (μ := μ) A) R
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ)
+    (hh : IsParentInteraction (toTensorFromBlocks (μ := μ) A) R
       (Matrix.toEuclideanLin h))
-    (φ : QuasiLocalAlgebra d →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace d)
-    (hzero : ∀ a : ℤ, φ (quasiLocalIntervalObservable d a R h) = 0) :
+    (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace α)
+    (hzero : ∀ a : ℤ, φ (quasiLocalIntervalObservable α a R h) = 0) :
     ∀ᶠ n : ℕ in Filter.atTop,
-      φ (quasiLocalIntervalObservable d (-(n : ℤ)) (2 * n + 1)
-        (groundSpaceProjectionMatrix (toTensorFromBlocks (α := Fin d) (μ := μ) A)
+      φ (quasiLocalIntervalObservable α (-(n : ℤ)) (2 * n + 1)
+        (groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A)
           (2 * n + 1))) = 1 := by
   filter_upwards [Filter.eventually_ge_atTop R] with n hn
   exact quasiLocalState_groundSpaceProjection_eq_one_of_isParentInteraction_wordTupleSpanTop
@@ -131,14 +131,14 @@ requires no parent-kernel condition at the interaction range and no simultaneous
 injectivity bound on that range. Source: Nachtergaele,
 arXiv:cond-mat/9410110, Theorem 1.2, lines 933--947, and Section 3. -/
 theorem eventually_quasiLocalState_symmetric_groundSpaceProjection_eq_one_of_eventual_kernel
-    (A : MPSTensor d D) {R : ℕ} (h : Matrix (Cfg d R) (Cfg d R) ℂ) (hh : h.PosSemidef)
+    (A : MPTensor α (Fin D)) {R : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hh : h.PosSemidef)
     (hker : ∀ᶠ N : ℕ in Filter.atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
         ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
-    (φ : QuasiLocalAlgebra d →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace d)
-    (hzero : ∀ a : ℤ, φ (quasiLocalIntervalObservable d a R h) = 0) :
+    (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) (hφ : φ ∈ quasiLocalStateSpace α)
+    (hzero : ∀ a : ℤ, φ (quasiLocalIntervalObservable α a R h) = 0) :
     ∀ᶠ n : ℕ in Filter.atTop,
-      φ (quasiLocalIntervalObservable d (-(n : ℤ)) (2 * n + 1)
+      φ (quasiLocalIntervalObservable α (-(n : ℤ)) (2 * n + 1)
         (groundSpaceProjectionMatrix A (2 * n + 1))) = 1 := by
   have hlim : Filter.Tendsto (fun n : ℕ => 2 * n + 1) Filter.atTop Filter.atTop :=
     Filter.tendsto_atTop_mono (fun n => by dsimp only [id]; omega) Filter.tendsto_id
@@ -180,20 +180,20 @@ open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
 
-variable {d D : ℕ} [NeZero d]
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D : ℕ}
 
 /-- Eventual support on expanding symmetric intervals implies exact support
 on every contained positive-length interval. This is the finite-support
 restriction used in Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.1,
 lines 907--915, and Section 3. No translation invariance is assumed. -/
 theorem quasiLocalState_groundSpaceProjection_eq_one_of_eventual_symmetric_support
-    (A : MPSTensor d D) (φ : QuasiLocalAlgebra d →L[ℂ] ℂ)
-    (hφ : φ ∈ quasiLocalStateSpace d)
+    (A : MPTensor α (Fin D)) (φ : QuasiLocalAlgebra α →L[ℂ] ℂ)
+    (hφ : φ ∈ quasiLocalStateSpace α)
     (hSupport : ∀ᶠ n : ℕ in atTop,
-      φ (quasiLocalIntervalObservable d (-(n : ℤ)) (2 * n + 1)
+      φ (quasiLocalIntervalObservable α (-(n : ℤ)) (2 * n + 1)
         (groundSpaceProjectionMatrix A (2 * n + 1))) = 1)
     (a : ℤ) (N : ℕ) (hN : 0 < N) :
-    φ (quasiLocalIntervalObservable d a N (groundSpaceProjectionMatrix A N)) = 1 := by
+    φ (quasiLocalIntervalObservable α a N (groundSpaceProjectionMatrix A N)) = 1 := by
   obtain ⟨n, hn, hlarge⟩ :=
     (hSupport.and (eventually_ge_atTop (a.natAbs + N))).exists
   have ha : -(a.natAbs : ℤ) ≤ a := by
@@ -215,15 +215,15 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Theorems 1.1--1.2,
 lines 907--947, and Section 3, finite-interval support spaces. The tensor is
 arbitrary; there is no injectivity requirement on the interaction range. -/
 theorem mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel
-    (A : MPSTensor d D) {R : ℕ} (h : Matrix (Cfg d R) (Cfg d R) ℂ)
+    (A : MPTensor α (Fin D)) {R : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ)
     (hR : 0 < R) (hh : h.PosSemidef)
     (hker : ∀ᶠ N : ℕ in atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
         ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
-    (φ : QuasiLocalAlgebra d →L[ℂ] ℂ) :
+    (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) :
     φ ∈ parentGroundStateFace h ↔
-      φ ∈ quasiLocalStateSpace d ∧ ∀ (a : ℤ) (N : ℕ), 0 < N →
-        φ (quasiLocalIntervalObservable d a N (groundSpaceProjectionMatrix A N)) = 1 := by
+      φ ∈ quasiLocalStateSpace α ∧ ∀ (a : ℤ) (N : ℕ), 0 < N →
+        φ (quasiLocalIntervalObservable α a N (groundSpaceProjectionMatrix A N)) = 1 := by
   constructor
   · exact fun hφ => ⟨hφ.1, fun a N hN =>
       quasiLocalState_groundSpaceProjection_eq_one_of_eventual_symmetric_support
@@ -234,7 +234,7 @@ theorem mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel
     refine ⟨hφ, fun a => ?_⟩
     obtain ⟨N, hkerN, hRN⟩ := (hker.and (eventually_ge_atTop R)).exists
     have hHP : (chainTranslates R N h).hamiltonian * groundSpaceProjectionMatrix A N = 0 := by
-      apply EquivLike.injective (Matrix.toEuclideanCLM (n := Cfg d N) (𝕜 := ℂ))
+      apply EquivLike.injective (Matrix.toEuclideanCLM (n := Fin N → α) (𝕜 := ℂ))
       simp only [map_mul, map_zero, groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply]
       refine ContinuousLinearMap.ext fun v => ?_
       change Matrix.toEuclideanLin ((chainTranslates R N h).hamiltonian)
@@ -251,12 +251,12 @@ theorem mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel
       (isStarProjection_groundSpaceProjectionMatrix A N).isSelfAdjoint.star_eq
       (isStarProjection_groundSpaceProjectionMatrix A N).isIdempotentElem hf
     have hzero :
-        φ (quasiLocalIntervalObservable d a N ((chainTranslates R N h).hamiltonian)) = 0 := by
+        φ (quasiLocalIntervalObservable α a N ((chainTranslates R N h).hamiltonian)) = 0 := by
       simpa only [Matrix.mul_assoc, hHP, Matrix.mul_zero, map_zero,
         f, intervalStateFunctional_apply] using hcomp.symm
     rw [quasiLocalIntervalObservable_hamiltonian_chainTranslates a h N, map_sum] at hzero
     have hnonneg (i : ℕ) :
-        0 ≤ φ (quasiLocalIntervalObservable d (a + (i : ℤ)) R h) :=
+        0 ≤ φ (quasiLocalIntervalObservable α (a + (i : ℤ)) R h) :=
       (intervalStateFunctional φ hφ.2.2 (a + (i : ℤ)) R).map_nonneg hh.nonneg
     simpa only [Nat.cast_zero, add_zero] using
       (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => hnonneg i)).mp hzero

@@ -60,8 +60,8 @@ namespace SpinChain
 
 namespace PropagatesWithin
 
-variable {d : ℕ} [NeZero d]
-  {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
   {𝓝 : Finset ℤ}
 
 /-- The finite-region restriction of an automorphism with propagation neighborhood
@@ -80,15 +80,15 @@ Source context: arXiv:1703.09188, Appendix, line 2298; Schumacher--Werner,
 quant-ph/0405174, Definition 1, lines 309--318. This finite-region map is the canonical map
 determined by the cited locality inclusion, not a separately stated definition in either source. -/
 noncomputable def localRestriction (hω : PropagatesWithin ω 𝓝) (Λ : Finset ℤ) :
-    LocalAlgebra d Λ →⋆ₐ[ℂ] LocalAlgebra d (regionSumset Λ 𝓝) := by
-  let j := quasiLocalObservable d (regionSumset Λ 𝓝)
-  let f : LocalAlgebra d Λ →⋆ₐ[ℂ] QuasiLocalAlgebra d :=
-    ω.toStarAlgHom.comp (quasiLocalObservable d Λ)
-  let fRange : LocalAlgebra d Λ →⋆ₐ[ℂ] j.range :=
+    LocalAlgebra α Λ →⋆ₐ[ℂ] LocalAlgebra α (regionSumset Λ 𝓝) := by
+  let j := quasiLocalObservable α (regionSumset Λ 𝓝)
+  let f : LocalAlgebra α Λ →⋆ₐ[ℂ] QuasiLocalAlgebra α :=
+    ω.toStarAlgHom.comp (quasiLocalObservable α Λ)
+  let fRange : LocalAlgebra α Λ →⋆ₐ[ℂ] j.range :=
     f.codRestrict j.range fun A ↦ by
       exact (propagatesWithin_iff_range_subset.mp hω Λ) ⟨A, rfl⟩
   exact (StarAlgEquiv.ofInjective j
-    (quasiLocalObservable_injective d (regionSumset Λ 𝓝))).symm.toStarAlgHom.comp fRange
+    (quasiLocalObservable_injective α (regionSumset Λ 𝓝))).symm.toStarAlgHom.comp fRange
 
 /-- The defining equality for the finite-region restriction after the canonical quasi-local
 embeddings.
@@ -96,17 +96,17 @@ embeddings.
 Source context: arXiv:1703.09188, Appendix, line 2298. The displayed equality is the
 finite-dimensional form of the cited inclusion, rather than a separately stated source lemma. -/
 theorem quasiLocalObservable_localRestriction (hω : PropagatesWithin ω 𝓝)
-    (Λ : Finset ℤ) (A : LocalAlgebra d Λ) :
-    quasiLocalObservable d (regionSumset Λ 𝓝) (hω.localRestriction Λ A) =
-      ω (quasiLocalObservable d Λ A) := by
-  let j := quasiLocalObservable d (regionSumset Λ 𝓝)
-  let f : LocalAlgebra d Λ →⋆ₐ[ℂ] QuasiLocalAlgebra d :=
-    ω.toStarAlgHom.comp (quasiLocalObservable d Λ)
+    (Λ : Finset ℤ) (A : LocalAlgebra α Λ) :
+    quasiLocalObservable α (regionSumset Λ 𝓝) (hω.localRestriction Λ A) =
+      ω (quasiLocalObservable α Λ A) := by
+  let j := quasiLocalObservable α (regionSumset Λ 𝓝)
+  let f : LocalAlgebra α Λ →⋆ₐ[ℂ] QuasiLocalAlgebra α :=
+    ω.toStarAlgHom.comp (quasiLocalObservable α Λ)
   have hfA : f A ∈ j.range :=
     (propagatesWithin_iff_range_subset.mp hω Λ) ⟨A, rfl⟩
   let y : j.range := ⟨f A, hfA⟩
   let e := StarAlgEquiv.ofInjective j
-    (quasiLocalObservable_injective d (regionSumset Λ 𝓝))
+    (quasiLocalObservable_injective α (regionSumset Λ 𝓝))
   change j (e.symm y) = f A
   exact congrArg Subtype.val (e.apply_symm_apply y)
 
@@ -118,9 +118,9 @@ Definition 1, lines 309--318 supplies the corresponding finite local-rule settin
 theorem localRestriction_injective (hω : PropagatesWithin ω 𝓝) (Λ : Finset ℤ) :
     Function.Injective (hω.localRestriction Λ) := by
   intro A B hAB
-  apply quasiLocalObservable_injective d Λ
+  apply quasiLocalObservable_injective α Λ
   apply ω.injective
-  change ω (quasiLocalObservable d Λ A) = ω (quasiLocalObservable d Λ B)
+  change ω (quasiLocalObservable α Λ A) = ω (quasiLocalObservable α Λ B)
   rw [← hω.quasiLocalObservable_localRestriction Λ A,
     ← hω.quasiLocalObservable_localRestriction Λ B, hAB]
 
@@ -131,10 +131,10 @@ This is the coherent local-rule property underlying Schumacher--Werner, quant-ph
 Lemma `lem:localrule`, lines 331--365; the finite-region enlargement equality is not displayed
 separately there. -/
 theorem localRestriction_localInclusion (hω : PropagatesWithin ω 𝓝)
-    {Λ Γ : Finset ℤ} (hΛΓ : Λ ⊆ Γ) (A : LocalAlgebra d Λ) :
+    {Λ Γ : Finset ℤ} (hΛΓ : Λ ⊆ Γ) (A : LocalAlgebra α Λ) :
     hω.localRestriction Γ (localInclusion hΛΓ A) =
       localInclusion (regionSumset_mono_left 𝓝 hΛΓ) (hω.localRestriction Λ A) := by
-  apply quasiLocalObservable_injective d (regionSumset Γ 𝓝)
+  apply quasiLocalObservable_injective α (regionSumset Γ 𝓝)
   rw [hω.quasiLocalObservable_localRestriction,
     quasiLocalObservable_localInclusion,
     quasiLocalObservable_localInclusion,
@@ -150,7 +150,7 @@ Source context: arXiv:1703.09188, Appendix, line 2298; GNVW, arXiv:0910.3675v2,
 equation `RR2x`, lines 1249--1266. This finite-dimensional local image is determined by the cited
 locality inclusion; it is not a separately stated source definition. -/
 noncomputable def localRestrictionRange (hω : PropagatesWithin ω 𝓝) (Λ : Finset ℤ) :
-    StarSubalgebra ℂ (LocalAlgebra d (regionSumset Λ 𝓝)) :=
+    StarSubalgebra ℂ (LocalAlgebra α (regionSumset Λ 𝓝)) :=
   (hω.localRestriction Λ).range
 
 /-- The defining finite-restriction equality after rewriting the target region along an
@@ -161,9 +161,9 @@ Source context: arXiv:1703.09188, Appendix, line 2298. This is the same equality
 in another form; it is not a separately stated source lemma. -/
 lemma quasiLocalObservable_transport_localRestriction
     {Λ T : Finset ℤ} (hω : PropagatesWithin ω 𝓝)
-    (hT : regionSumset Λ 𝓝 = T) (A : LocalAlgebra d Λ) :
-    quasiLocalObservable d T (hT ▸ hω.localRestriction Λ A) =
-      ω (quasiLocalObservable d Λ A) := by
+    (hT : regionSumset Λ 𝓝 = T) (A : LocalAlgebra α Λ) :
+    quasiLocalObservable α T (hT ▸ hω.localRestriction Λ A) =
+      ω (quasiLocalObservable α Λ A) := by
   subst T
   exact hω.quasiLocalObservable_localRestriction Λ A
 
@@ -175,7 +175,7 @@ lines 1249--1266. This is bookkeeping for the local image, not a separately stat
 lemma. -/
 lemma mem_transport_localRestrictionRange_iff
     {Λ T : Finset ℤ} (hω : PropagatesWithin ω 𝓝)
-    (hT : regionSumset Λ 𝓝 = T) (A : LocalAlgebra d T) :
+    (hT : regionSumset Λ 𝓝 = T) (A : LocalAlgebra α T) :
     A ∈ hT ▸ hω.localRestrictionRange Λ ↔
       ∃ A₀, A = hT ▸ hω.localRestriction Λ A₀ := by
   subst T
@@ -194,13 +194,13 @@ This records that the local image in
 arXiv:1703.09188, Appendix, line 2298, rather than a separately stated theorem there. -/
 noncomputable def localRestrictionRangeEquiv (hω : PropagatesWithin ω 𝓝)
     (Λ : Finset ℤ) :
-    LocalAlgebra d Λ ≃⋆ₐ[ℂ] hω.localRestrictionRange Λ :=
+    LocalAlgebra α Λ ≃⋆ₐ[ℂ] hω.localRestrictionRange Λ :=
   StarAlgEquiv.ofInjective (hω.localRestriction Λ) (hω.localRestriction_injective Λ)
 
 /-- The finite local image written in fixed left/right matrix coordinates whenever its target
 region is presented as a disjoint union.
 
-The left matrix index is `Config d Γ` and the right matrix index is `Config d Δ`. The result is
+The left matrix index is `Config α Γ` and the right matrix index is `Config α Δ`. The result is
 therefore a star-subalgebra of the bipartite matrix algebra on which
 `Matrix.leftSupportAlgebra` and `Matrix.rightSupportAlgebra` are defined; neither support algebra
 is formed here.
@@ -211,7 +211,7 @@ noncomputable def bipartiteLocalRestrictionRange (hω : PropagatesWithin ω 𝓝
     (Λ Γ Δ : Finset ℤ) (hΓΔ : Disjoint Γ Δ)
     (htarget : regionSumset Λ 𝓝 = Γ ∪ Δ) :
     StarSubalgebra ℂ
-      (Matrix (Config d Γ × Config d Δ) (Config d Γ × Config d Δ) ℂ) :=
+      (Matrix (Config α Γ × Config α Δ) (Config α Γ × Config α Δ) ℂ) :=
   StarSubalgebra.bipartiteReindex hΓΔ (htarget ▸ hω.localRestrictionRange Λ)
 
 /-- Translation covariance makes the finite-region restrictions natural under lattice
@@ -226,16 +226,16 @@ Source context: arXiv:1703.09188, Appendix, line 2298; Schumacher--Werner,
 quant-ph/0405174, Lemma `lem:localrule`, lines 331--365. This finite-region formula is not stated
 separately in either source. -/
 theorem localRestriction_translation (hω : PropagatesWithin ω 𝓝)
-    (hcov : TranslationCovariant ω) (a : ℤ) (Λ : Finset ℤ) (A : LocalAlgebra d Λ) :
-    quasiLocalObservable d (regionSumset (translateRegion a Λ) 𝓝)
-        (hω.localRestriction (translateRegion a Λ) (localTranslation d a Λ A)) =
-      quasiLocalObservable d (translateRegion a (regionSumset Λ 𝓝))
-        (localTranslation d a (regionSumset Λ 𝓝) (hω.localRestriction Λ A)) := by
+    (hcov : TranslationCovariant ω) (a : ℤ) (Λ : Finset ℤ) (A : LocalAlgebra α Λ) :
+    quasiLocalObservable α (regionSumset (translateRegion a Λ) 𝓝)
+        (hω.localRestriction (translateRegion a Λ) (localTranslation α a Λ A)) =
+      quasiLocalObservable α (translateRegion a (regionSumset Λ 𝓝))
+        (localTranslation α a (regionSumset Λ 𝓝) (hω.localRestriction Λ A)) := by
   rw [hω.quasiLocalObservable_localRestriction]
   rw [← quasiLocalTranslation_quasiLocalObservable,
     ← quasiLocalTranslation_quasiLocalObservable,
     hω.quasiLocalObservable_localRestriction]
-  exact (translationCovariant_iff ω).mp hcov a (quasiLocalObservable d Λ A)
+  exact (translationCovariant_iff ω).mp hcov a (quasiLocalObservable α Λ A)
 
 end PropagatesWithin
 

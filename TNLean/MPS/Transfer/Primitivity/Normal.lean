@@ -39,17 +39,17 @@ open Matrix Filter
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-! ## Part 1: Transfer map fixed-point iteration -/
 
 /-- If `Kraus.transferMap A ρ = ρ`, then `(Kraus.transferMap A)^n ρ = ρ` for all `n`.
 
 This is the iteration of the fixed-point equation. -/
-theorem transferMap_pow_fixed {A : MPSTensor d D}
+theorem transferMap_pow_fixed [Fintype α] {A : MPTensor α (Fin D)}
     {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hfix : Kraus.transferMap (ι := Fin d) (n := Fin D) A ρ = ρ) (n : ℕ) :
-    ((Kraus.transferMap (ι := Fin d) (n := Fin D) A) ^ n) ρ = ρ := by
+    (hfix : Kraus.transferMap A ρ = ρ) (n : ℕ) :
+    ((Kraus.transferMap A) ^ n) ρ = ρ := by
   induction n with
   | zero => simp
   | succ n ih =>
@@ -60,21 +60,21 @@ theorem transferMap_pow_fixed {A : MPSTensor d D}
 /-- **Every word length has a nonzero word product under primitivity.**
 
 Given `Kraus.HasComplementaryFixedPointGap A ρ` (transfer map has a complementary gap with PSD
-fixed point `ρ`), for every `n : ℕ` there exists a word `σ : Fin n → Fin d`
+fixed point `ρ`), for every `n : ℕ` there exists a word `σ : Fin n → α`
 such that `Kraus.evalWord A (List.ofFn σ) ≠ 0`.
 
 *Proof*: Since `E^n(ρ) = ρ ≠ 0` and `E^n(ρ) = Σ_σ (Kraus.evalWord A σ) ρ (Kraus.evalWord A σ)†`,
 the sum is nonzero, so at least one summand is nonzero, hence some `Kraus.evalWord A σ ≠ 0`.
 
 Paper: implicit in arXiv:0909.5347, Section III. -/
-theorem exists_nonzero_evalWord_of_hasComplementaryFixedPointGap [NeZero D]
-    {A : MPSTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+theorem exists_nonzero_evalWord_of_hasComplementaryFixedPointGap [Fintype α] [NeZero D]
+    {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (n : ℕ) :
-    ∃ σ : Fin n → Fin d, Kraus.evalWord A (List.ofFn σ) ≠ 0 := by
+    ∃ σ : Fin n → α, Kraus.evalWord A (List.ofFn σ) ≠ 0 := by
   by_contra hall
   push Not at hall
-  have hzero : ∀ σ : Fin n → Fin d, Kraus.evalWord A (List.ofFn σ) = 0 := hall
-  have hsum : ((Kraus.transferMap (ι := Fin d) (n := Fin D) A) ^ n) ρ = 0 := by
+  have hzero : ∀ σ : Fin n → α, Kraus.evalWord A (List.ofFn σ) = 0 := hall
+  have hsum : ((Kraus.transferMap A) ^ n) ρ = 0 := by
     rw [Kraus.mapLM_pow_apply]
     refine Finset.sum_eq_zero ?_
     intro σ _
@@ -87,12 +87,12 @@ theorem exists_nonzero_evalWord_of_hasComplementaryFixedPointGap [NeZero D]
 
 This follows immediately from the existence of nonzero word products,
 since `E^n(ρ) = ρ ≠ 0`. -/
-theorem transferMap_pow_ne_zero_of_hasComplementaryFixedPointGap [NeZero D]
-    {A : MPSTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+theorem transferMap_pow_ne_zero_of_hasComplementaryFixedPointGap [Fintype α] [NeZero D]
+    {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (n : ℕ) :
-    (Kraus.transferMap (ι := Fin d) (n := Fin D) A) ^ n ≠ 0 := by
+    (Kraus.transferMap A) ^ n ≠ 0 := by
   intro h
-  have : ((Kraus.transferMap (ι := Fin d) (n := Fin D) A) ^ n) ρ = 0 := by
+  have : ((Kraus.transferMap A) ^ n) ρ = 0 := by
     rw [h]; simp [LinearMap.zero_apply]
   rw [transferMap_pow_fixed hP.fixedPoint_is_fixed n] at this
   exact hP.fixedPoint_ne_zero this

@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.ProjectorFactorization.CutoffPair
-import TNLean.MPS.AreaLaw.ProjectorFactorization.MovedEstimate
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Projection.MatrixStarProjection
+import QICLean.ManyBody.Hamiltonian.InteractionPicture
 import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainLocalizedParts
 import TNLean.MPS.AreaLaw.ProjectorFactorization.FactorizationBudget
 import QICLean.ManyBody.Hamiltonian.GroundSpace

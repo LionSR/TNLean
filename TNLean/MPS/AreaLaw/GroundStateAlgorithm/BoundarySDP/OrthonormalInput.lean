@@ -5,6 +5,8 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.InputEncoding
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.SupportCoordinates
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Structured rational input from orthonormal support coordinates
@@ -13,7 +15,7 @@ This is part of the finite-precision analysis of the boundary optimization in
 Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 -/
 
-open Matrix
+open Matrix BoundarySDP
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
 open ManyBody (interval_mono)
 
@@ -81,15 +83,6 @@ theorem boundarySupport_isometry_order_le
         (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
           (1 : Matrix (Fin m) (Fin m) ℂ)).rank := congrArg Matrix.rank hZZ
     _ ≤ S.card * m := rank_boundarySupportProjection_le S m
-
-/-- Every entry of an isometric compression is bounded by the operator norm of the
-uncompressed observable. -/
-theorem norm_isometricCompression_apply_le
-    {a : Type*} [Fintype a] [DecidableEq a] {n : ℕ}
-    (Z : Matrix a (Fin n) ℂ) (hZ : Zᴴ * Z = 1) (H : Matrix a a ℂ) (i j : Fin n) :
-    ‖(Zᴴ * H * Z) i j‖ ≤ ‖H‖ :=
-  (Matrix.norm_apply_le_l2_opNorm (Zᴴ * H * Z) i j).trans
-    (l2_opNorm_isometricCompression_le Z hZ H)
 
 /-- The physical LVV objective and a trace-norm-one boundary center have the common
 dyadic entry bound `4L ≤ 2^(L+2)`.  Thus the bounded structured-input theorem may use

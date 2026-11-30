@@ -80,7 +80,7 @@ namespace SpinChain
 
 /-! ### Generation by the even pairs -/
 
-variable {d : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α]
 
 /-- Distinct even pairs are disjoint.
 
@@ -109,22 +109,23 @@ algebras.
 
 Source context: this is the induction over finitely many disjoint groups behind the expansion into
 products of one-site observables in GNVW, arXiv:0910.3675v2, lines 592--596. -/
-theorem range_localObservable_biUnion_evenPair_le (d : ℕ) [NeZero d] (X : Finset ℤ) :
-    (localObservable d (X.biUnion evenPair)).range ≤
-      ⨆ x : ℤ, (localObservable d (evenPair x)).range := by
+theorem range_localObservable_biUnion_evenPair_le (α : Type*) [Fintype α] [DecidableEq α]
+    (X : Finset ℤ) :
+    (localObservable α (X.biUnion evenPair)).range ≤
+      ⨆ x : ℤ, (localObservable α (evenPair x)).range := by
   classical
   induction X using Finset.induction_on with
   | empty =>
       rw [Finset.biUnion_empty]
-      exact (range_localObservable_mono d (Finset.empty_subset (evenPair 0))).trans
-        (le_iSup (fun x : ℤ ↦ (localObservable d (evenPair x)).range) 0)
+      exact (range_localObservable_mono α (Finset.empty_subset (evenPair 0))).trans
+        (le_iSup (fun x : ℤ ↦ (localObservable α (evenPair x)).range) 0)
   | @insert x₀ X' hx₀ ih =>
       have hdisj : Disjoint (evenPair x₀) (X'.biUnion evenPair) := by
         rw [Finset.disjoint_biUnion_right]
         intro y hy
         exact disjoint_evenPair_of_ne (by rintro rfl; exact hx₀ hy)
-      rw [Finset.biUnion_insert, range_localObservable_union d hdisj]
-      exact sup_le (le_iSup (fun x : ℤ ↦ (localObservable d (evenPair x)).range) x₀) ih
+      rw [Finset.biUnion_insert, range_localObservable_union α hdisj]
+      exact sup_le (le_iSup (fun x : ℤ ↦ (localObservable α (evenPair x)).range) x₀) ih
 
 /-- Algebraic local-generation lemma: the pair algebras \(\mathcal A_{E_x}\) generate the whole
 algebraic local algebra.
@@ -136,32 +137,32 @@ Source context: GNVW, arXiv:0910.3675v2, lines 592--596, states that every obser
 many cells expands into products of one-site observables; Schumacher--Werner, quant-ph/0405174,
 Lemma `lem:localrule`, lines 341--364, gives the same expansion. The completion is not involved
 in this statement. -/
-theorem iSup_range_localObservable_evenPair (d : ℕ) [NeZero d] :
-    (⨆ x : ℤ, (localObservable d (evenPair x)).range) = ⊤ := by
+theorem iSup_range_localObservable_evenPair (α : Type*) [Fintype α] [DecidableEq α] :
+    (⨆ x : ℤ, (localObservable α (evenPair x)).range) = ⊤ := by
   refine eq_top_iff.mpr fun z _ ↦ ?_
   obtain ⟨Λ, a, rfl⟩ := exists_supportedIn z
-  exact range_localObservable_biUnion_evenPair_le d _
-    (range_localObservable_mono d (subset_biUnion_evenPair Λ) ⟨a, rfl⟩)
+  exact range_localObservable_biUnion_evenPair_le α _
+    (range_localObservable_mono α (subset_biUnion_evenPair Λ) ⟨a, rfl⟩)
 
 /-- Continuous star-algebra homomorphisms on the quasi-local algebra
 are determined by their values on every physical even pair. The existing
 algebraic even-pair generation and completion density supply the proof.
 Source: Schumacher–Werner, Lemma localrule, lines 341–365; GNVW,
 local tensor-product generation, lines 592–596. -/
-theorem quasiLocalStarAlgHom_ext_evenPair [NeZero d]
-    (f g : QuasiLocalAlgebra d →⋆ₐ[ℂ] QuasiLocalAlgebra d)
+theorem quasiLocalStarAlgHom_ext_evenPair [Nonempty α]
+    (f g : QuasiLocalAlgebra α →⋆ₐ[ℂ] QuasiLocalAlgebra α)
     (hf : Continuous f) (hg : Continuous g)
-    (h : ∀ (x : ℤ) (A : LocalAlgebra d (evenPair x)),
-      f (quasiLocalObservable d (evenPair x) A) =
-        g (quasiLocalObservable d (evenPair x) A)) : f = g := by
-  let S := StarAlgHom.equalizer (f.comp (algebraicToQuasiLocal d))
-    (g.comp (algebraicToQuasiLocal d))
-  have hle : (⨆ x : ℤ, (localObservable d (evenPair x)).range) ≤ S := by
+    (h : ∀ (x : ℤ) (A : LocalAlgebra α (evenPair x)),
+      f (quasiLocalObservable α (evenPair x) A) =
+        g (quasiLocalObservable α (evenPair x) A)) : f = g := by
+  let S := StarAlgHom.equalizer (f.comp (algebraicToQuasiLocal α))
+    (g.comp (algebraicToQuasiLocal α))
+  have hle : (⨆ x : ℤ, (localObservable α (evenPair x)).range) ≤ S := by
     refine iSup_le fun x => ?_
     rintro _ ⟨A, rfl⟩
     exact h x A
-  have hlocal (A : AlgebraicLocalAlgebra d) :
-      f (algebraicToQuasiLocal d A) = g (algebraicToQuasiLocal d A) :=
+  have hlocal (A : AlgebraicLocalAlgebra α) :
+      f (algebraicToQuasiLocal α A) = g (algebraicToQuasiLocal α A) :=
     hle (by rw [iSup_range_localObservable_evenPair]; exact StarSubalgebra.mem_top)
   exact DFunLike.coe_injective (UniformSpace.Completion.ext hf hg hlocal)
 
@@ -170,17 +171,17 @@ implies commutation with the full quasi-local algebra. This is the intermediate
 generation argument needed for the strict-inclusion step of GNVW,
 arXiv:0910.3675v2, Section 7.2, source lines 1276--1287. It does not assume
 commutation with the separate support factors. -/
-theorem commute_of_forall_commute_image_evenPair [NeZero d]
-    (ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d) {z : QuasiLocalAlgebra d}
-    (hz : ∀ x : ℤ, ∀ A : LocalAlgebra d (evenPair x),
-      Commute z (ω (quasiLocalObservable d (evenPair x) A)))
-    (a : QuasiLocalAlgebra d) : Commute z a := by
-  let C := StarSubalgebra.centralizer ℂ ({z} : Set (QuasiLocalAlgebra d))
-  have hle : (⨆ x : ℤ, (localObservable d (evenPair x)).range) ≤
-      C.comap (ω.toStarAlgHom.comp (algebraicToQuasiLocal d)) := by
+theorem commute_of_forall_commute_image_evenPair [Nonempty α]
+    (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) {z : QuasiLocalAlgebra α}
+    (hz : ∀ x : ℤ, ∀ A : LocalAlgebra α (evenPair x),
+      Commute z (ω (quasiLocalObservable α (evenPair x) A)))
+    (a : QuasiLocalAlgebra α) : Commute z a := by
+  let C := StarSubalgebra.centralizer ℂ ({z} : Set (QuasiLocalAlgebra α))
+  have hle : (⨆ x : ℤ, (localObservable α (evenPair x)).range) ≤
+      C.comap (ω.toStarAlgHom.comp (algebraicToQuasiLocal α)) := by
     refine iSup_le fun x ↦ ?_
     rintro _ ⟨A, rfl⟩
-    change ω (quasiLocalObservable d (evenPair x) A) ∈ C
+    change ω (quasiLocalObservable α (evenPair x) A) ∈ C
     rw [StarSubalgebra.mem_centralizer_iff]
     intro g hg
     rw [Set.mem_singleton_iff] at hg
@@ -188,17 +189,17 @@ theorem commute_of_forall_commute_image_evenPair [NeZero d]
     have hstar := congrArg star (hz x (star A)).eq
     simp only [map_star, star_mul, star_star] at hstar
     exact ⟨(hz x A).eq, hstar.symm⟩
-  have hlocal (A : AlgebraicLocalAlgebra d) : ω (algebraicToQuasiLocal d A) ∈ C :=
+  have hlocal (A : AlgebraicLocalAlgebra α) : ω (algebraicToQuasiLocal α A) ∈ C :=
     hle (by rw [iSup_range_localObservable_evenPair]; exact StarSubalgebra.mem_top)
-  have hclosedC : IsClosed (C : Set (QuasiLocalAlgebra d)) := by
-    rw [show C = StarSubalgebra.centralizer ℂ ({z} : Set (QuasiLocalAlgebra d)) from rfl,
+  have hclosedC : IsClosed (C : Set (QuasiLocalAlgebra α)) := by
+    rw [show C = StarSubalgebra.centralizer ℂ ({z} : Set (QuasiLocalAlgebra α)) from rfl,
       StarSubalgebra.coe_centralizer]
     exact Set.isClosed_centralizer _
-  have hcont : Continuous (ω : QuasiLocalAlgebra d → QuasiLocalAlgebra d) :=
+  have hcont : Continuous (ω : QuasiLocalAlgebra α → QuasiLocalAlgebra α) :=
     (NonUnitalStarAlgHom.isometry ω.toStarAlgHom ω.injective).continuous
   have ha : a ∈ C := by
     simpa only [StarAlgEquiv.apply_symm_apply] using
-      isClosed_property (denseRange_algebraicToQuasiLocal d)
+      isClosed_property (denseRange_algebraicToQuasiLocal α)
         (p := fun x => ω x ∈ C) (hclosedC.preimage hcont) hlocal (ω.symm a)
   exact ((StarSubalgebra.mem_centralizer_iff ℂ).mp ha z rfl).1
 
@@ -206,7 +207,7 @@ theorem commute_of_forall_commute_image_evenPair [NeZero d]
 
 namespace PropagatesWithin
 
-variable [NeZero d] {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
+variable [Nonempty α] {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
 
 /-- The algebraic join \(G=\bigvee_{y\in\mathbb Z}\widehat{\mathcal R}_y\) of the canonically
 embedded site-indexed support algebras.
@@ -217,7 +218,7 @@ whole quasi-local algebra, or separate claim about whether this join is norm clo
 Source context: GNVW, arXiv:0910.3675v2, lines 1276--1279, form the algebra generated by all
 \(\mathcal R_y\); see the homogeneous-chain scope statement in the module docstring. -/
 noncomputable def supportAlgebraJoin (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) :
-    StarSubalgebra ℂ (QuasiLocalAlgebra d) :=
+    StarSubalgebra ℂ (QuasiLocalAlgebra α) :=
   ⨆ y : ℤ, embeddedSupportAlgebra hω y
 
 /-- The canonical quasi-local copy of \(\mathcal R_{2x}\) lies in the join.
@@ -250,17 +251,17 @@ used in GNVW, arXiv:0910.3675v2, lines 1276--1278; see the homogeneous-chain sco
 the module docstring. -/
 theorem quasiLocalObservable_evenPair_mem_adjacentSupportJoin
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ)
-    (A : LocalAlgebra d (evenPair x)) :
-    ω (quasiLocalObservable d (evenPair x) A) ∈
+    (A : LocalAlgebra α (evenPair x)) :
+    ω (quasiLocalObservable α (evenPair x) A) ∈
       embeddedEvenSupportAlgebra hω x ⊔ embeddedOddSupportAlgebra hω x := by
   let J := embeddedEvenSupportAlgebra hω x ⊔ embeddedOddSupportAlgebra hω x
   have hΓΔ : Disjoint (leftPair x) (rightPair x) := disjoint_leftPair_rightPair x
   have htarget : regionSumset (evenPair x) (Finset.Icc (-1) 1) =
       leftPair x ∪ rightPair x := regionSumset_evenPair x
-  set b : LocalAlgebra d (leftPair x ∪ rightPair x) :=
+  set b : LocalAlgebra α (leftPair x ∪ rightPair x) :=
     htarget ▸ hω.localRestriction (evenPair x) A with hb
-  set X : Matrix (Config d (leftPair x) × Config d (rightPair x))
-      (Config d (leftPair x) × Config d (rightPair x)) ℂ :=
+  set X : Matrix (Config α (leftPair x) × Config α (rightPair x))
+      (Config α (leftPair x) × Config α (rightPair x)) ℂ :=
     bipartiteLocalAlgebraEquiv hΓΔ b with hX
   -- the finite image contains the bipartite representative of the local restriction
   have hXmem : X ∈ evenPairLocalImage hω x := by
@@ -269,38 +270,38 @@ theorem quasiLocalObservable_evenPair_mem_adjacentSupportJoin
       ⟨b, (mem_transport_localRestrictionRange_iff hω htarget b).mpr ⟨A, hb⟩, rfl⟩
   -- the two-sided support containment, read as membership in the join of the two factors
   have hXjoin : X ∈ (evenSupportAlgebra hω x).map
-        (Matrix.leftKroneckerEmbed (n := Config d (rightPair x))) ⊔
+        (Matrix.leftKroneckerEmbed (n := Config α (rightPair x))) ⊔
       (oddSupportAlgebra hω x).map
-        (Matrix.rightKroneckerEmbed (m := Config d (leftPair x))) := by
+        (Matrix.rightKroneckerEmbed (m := Config α (leftPair x))) := by
     have hcontain := evenPairLocalImage_le_support_kroneckerSubmodule hω x hXmem
     rwa [← Matrix.leftKroneckerEmbed_sup_rightKroneckerEmbed_toSubmodule] at hcontain
   -- the canonical quasi-local map in bipartite coordinates
-  set φ : Matrix (Config d (leftPair x) × Config d (rightPair x))
-      (Config d (leftPair x) × Config d (rightPair x)) ℂ →⋆ₐ[ℂ] QuasiLocalAlgebra d :=
+  set φ : Matrix (Config α (leftPair x) × Config α (rightPair x))
+      (Config α (leftPair x) × Config α (rightPair x)) ℂ →⋆ₐ[ℂ] QuasiLocalAlgebra α :=
     bipartiteMatrixToQuasiLocalObservable hΓΔ with hφ
-  have hφ_apply : ∀ Y, φ Y = quasiLocalObservable d (leftPair x ∪ rightPair x)
+  have hφ_apply : ∀ Y, φ Y = quasiLocalObservable α (leftPair x ∪ rightPair x)
       ((bipartiteLocalAlgebraEquiv hΓΔ).symm Y) := fun _ ↦ rfl
   have hleft : (evenSupportAlgebra hω x).map
-      (Matrix.leftKroneckerEmbed (n := Config d (rightPair x))) ≤
+      (Matrix.leftKroneckerEmbed (n := Config α (rightPair x))) ≤
       J.comap φ := by
     rw [StarSubalgebra.map_le_iff_le_comap]
     intro a ha
     rw [StarSubalgebra.mem_comap, StarSubalgebra.mem_comap]
-    change φ (Matrix.leftKroneckerEmbed (n := Config d (rightPair x)) a) ∈ J
+    change φ (Matrix.leftKroneckerEmbed (n := Config α (rightPair x)) a) ∈ J
     rw [hφ, bipartiteMatrixToQuasiLocalObservable_leftKroneckerEmbed]
     exact (show embeddedEvenSupportAlgebra hω x ≤ J from le_sup_left)
       (StarSubalgebra.mem_map.mpr ⟨a, ha, rfl⟩)
   have hright : (oddSupportAlgebra hω x).map
-      (Matrix.rightKroneckerEmbed (m := Config d (leftPair x))) ≤
+      (Matrix.rightKroneckerEmbed (m := Config α (leftPair x))) ≤
       J.comap φ := by
     rw [StarSubalgebra.map_le_iff_le_comap]
     intro a ha
     rw [StarSubalgebra.mem_comap, StarSubalgebra.mem_comap]
-    change φ (Matrix.rightKroneckerEmbed (m := Config d (leftPair x)) a) ∈ J
+    change φ (Matrix.rightKroneckerEmbed (m := Config α (leftPair x)) a) ∈ J
     rw [hφ, bipartiteMatrixToQuasiLocalObservable_rightKroneckerEmbed]
     exact (show embeddedOddSupportAlgebra hω x ≤ J from le_sup_right)
       (StarSubalgebra.mem_map.mpr ⟨a, ha, rfl⟩)
-  have hφX : φ X = ω (quasiLocalObservable d (evenPair x) A) := by
+  have hφX : φ X = ω (quasiLocalObservable α (evenPair x) A) := by
     rw [hφ_apply, hX, StarAlgEquiv.symm_apply_apply, hb]
     exact quasiLocalObservable_transport_localRestriction hω htarget A
   rw [← hφX]
@@ -311,8 +312,8 @@ family. This follows from containment in its two adjacent support factors;
 GNVW, arXiv:0910.3675v2, source lines 1276--1279. -/
 theorem quasiLocalObservable_evenPair_mem_supportAlgebraJoin
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ)
-    (A : LocalAlgebra d (evenPair x)) :
-    ω (quasiLocalObservable d (evenPair x) A) ∈ supportAlgebraJoin hω :=
+    (A : LocalAlgebra α (evenPair x)) :
+    ω (quasiLocalObservable α (evenPair x) A) ∈ supportAlgebraJoin hω :=
   (sup_le (embeddedEvenSupportAlgebra_le_supportAlgebraJoin hω x)
     (embeddedOddSupportAlgebra_le_supportAlgebraJoin hω x))
       (quasiLocalObservable_evenPair_mem_adjacentSupportJoin hω x A)
@@ -326,11 +327,11 @@ pair.
 Source context: GNVW, arXiv:0910.3675v2, lines 1276--1279: the support algebras together generate
 an algebra containing the image of every local observable. -/
 theorem algebraicToQuasiLocal_mem_supportAlgebraJoin
-    (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (A : AlgebraicLocalAlgebra d) :
-    ω (algebraicToQuasiLocal d A) ∈ supportAlgebraJoin hω := by
-  have hle : (⨆ x : ℤ, (localObservable d (evenPair x)).range) ≤
+    (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (A : AlgebraicLocalAlgebra α) :
+    ω (algebraicToQuasiLocal α A) ∈ supportAlgebraJoin hω := by
+  have hle : (⨆ x : ℤ, (localObservable α (evenPair x)).range) ≤
       (supportAlgebraJoin hω).comap
-        (ω.toStarAlgHom.comp (algebraicToQuasiLocal d)) := by
+        (ω.toStarAlgHom.comp (algebraicToQuasiLocal α)) := by
     refine iSup_le fun x ↦ ?_
     rintro _ ⟨a, rfl⟩
     exact quasiLocalObservable_evenPair_mem_supportAlgebraJoin hω x a
@@ -349,18 +350,18 @@ join itself. See the homogeneous-chain scope statement in the module docstring. 
 theorem supportAlgebraJoin_topologicalClosure_eq_top
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) :
     (supportAlgebraJoin hω).topologicalClosure = ⊤ := by
-  have hcont : Continuous (ω : QuasiLocalAlgebra d → QuasiLocalAlgebra d) :=
+  have hcont : Continuous (ω : QuasiLocalAlgebra α → QuasiLocalAlgebra α) :=
     (NonUnitalStarAlgHom.isometry ω.toStarAlgHom ω.injective).continuous
   have hclosed : IsClosed
-      ((ω : QuasiLocalAlgebra d → QuasiLocalAlgebra d) ⁻¹'
-        closure ((supportAlgebraJoin hω : Set (QuasiLocalAlgebra d)))) :=
+      ((ω : QuasiLocalAlgebra α → QuasiLocalAlgebra α) ⁻¹'
+        closure ((supportAlgebraJoin hω : Set (QuasiLocalAlgebra α)))) :=
     isClosed_closure.preimage hcont
   refine SetLike.coe_injective ?_
   rw [StarSubalgebra.topologicalClosure_coe, StarSubalgebra.coe_top]
   refine Set.eq_univ_of_univ_subset fun z _ ↦ ?_
   simpa only [StarAlgEquiv.apply_symm_apply] using
-    isClosed_property (denseRange_algebraicToQuasiLocal d)
-      (p := fun x => ω x ∈ closure (supportAlgebraJoin hω : Set (QuasiLocalAlgebra d)))
+    isClosed_property (denseRange_algebraicToQuasiLocal α)
+      (p := fun x => ω x ∈ closure (supportAlgebraJoin hω : Set (QuasiLocalAlgebra α)))
       hclosed
       (fun A => subset_closure (algebraicToQuasiLocal_mem_supportAlgebraJoin hω A))
       (ω.symm z)
@@ -375,11 +376,11 @@ Source context: GNVW, arXiv:0910.3675v2, lines 1279--1282, pass from commutation
 \(\mathcal R_y\) to commutation in the quasi-local algebra before invoking triviality of the
 center. See the homogeneous-chain scope statement in the module docstring. -/
 theorem commute_of_forall_commute_embeddedSupportAlgebra
-    (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) {z : QuasiLocalAlgebra d}
+    (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) {z : QuasiLocalAlgebra α}
     (hz : ∀ y : ℤ, ∀ r ∈ embeddedSupportAlgebra hω y, Commute z r)
-    (a : QuasiLocalAlgebra d) : Commute z a := by
+    (a : QuasiLocalAlgebra α) : Commute z a := by
   have hle : supportAlgebraJoin hω ≤
-      StarSubalgebra.centralizer ℂ ({z} : Set (QuasiLocalAlgebra d)) := by
+      StarSubalgebra.centralizer ℂ ({z} : Set (QuasiLocalAlgebra α)) := by
     rw [supportAlgebraJoin]
     refine iSup_le fun y r hr ↦ ?_
     rw [StarSubalgebra.mem_centralizer_iff]
@@ -391,8 +392,8 @@ theorem commute_of_forall_commute_embeddedSupportAlgebra
       simpa only [star_mul, star_star] using this
     exact ⟨(hz y r hr).eq, hstar.symm⟩
   have hclosed : IsClosed
-      ((StarSubalgebra.centralizer ℂ ({z} : Set (QuasiLocalAlgebra d)) :
-        Set (QuasiLocalAlgebra d))) := by
+      ((StarSubalgebra.centralizer ℂ ({z} : Set (QuasiLocalAlgebra α)) :
+        Set (QuasiLocalAlgebra α))) := by
     rw [StarSubalgebra.coe_centralizer]
     exact Set.isClosed_centralizer _
   have hall := StarSubalgebra.topologicalClosure_minimal hle hclosed

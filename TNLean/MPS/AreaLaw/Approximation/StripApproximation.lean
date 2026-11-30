@@ -10,6 +10,7 @@ import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 import QICLean.ManyBody.Sites.Relabel
 import QICLean.ManyBody.Entropy.SupportedMarginalTails
 import QICLean.Entropy.Surprisal.FilterMoment
+import QICLean.Channel.Schmidt.SurprisalMoment
 import QICLean.ManyBody.Sites.RegionState
 import QICLean.ManyBody.Hamiltonian.GroundSpace
 
@@ -126,23 +127,6 @@ theorem surprisalTail_stripSnakePrefix_le {L w q R : ℕ} {J Δ : ℝ}
   apply div_le_div_of_nonneg_left hu (mul_pos (by norm_num) hs)
   gcongr
 
-/-- Surprisal tails are invariant under a bijective matrix reindexing. -/
-private theorem surprisalTail_submatrix_equiv
-    {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-    {ρ : Matrix α α ℂ} (hρ : ρ.IsHermitian) (e : β ≃ α) (S u : ℝ) :
-    Entropy.surprisalTail (hρ.submatrix e).eigenvalues S u =
-      Entropy.surprisalTail hρ.eigenvalues S u := by
-  have hc : (ρ.submatrix e e).charpoly = ρ.charpoly :=
-    Matrix.charpoly_reindex e.symm ρ
-  have he : Multiset.map ((RCLike.ofReal : ℝ → ℂ) ∘ (hρ.submatrix e).eigenvalues) Finset.univ.val =
-      Multiset.map ((RCLike.ofReal : ℝ → ℂ) ∘ hρ.eigenvalues) Finset.univ.val := by
-    rw [← (hρ.submatrix e).roots_charpoly_eq_eigenvalues,
-      ← hρ.roots_charpoly_eq_eigenvalues, hc]
-  have hf := congrArg (fun t : Multiset ℂ ↦
-    (t.map fun z ↦ if u < |-Real.log z.re - S| then z.re else 0).sum) he
-  simpa only [Entropy.surprisalTail, Finset.sum, Multiset.map_map, Function.comp_def,
-    RCLike.ofReal_eq_complex_ofReal, Complex.ofReal_re] using hf
-
 /-- The physical ground vector, expressed on the `L*w` sites of the snake chain. -/
 noncomputable def stripSnakeState {L w : ℕ} (q : ℕ)
     (Ω : EuclideanSpace ℂ (↥(rectangularDomain L w) → Fin q)) :
@@ -190,7 +174,7 @@ theorem surprisalTail_stripSnakeState_le {L w q R : ℕ} {J Δ : ℝ}
       ((ManyBody.regionState_isHermitian A Ω).submatrix eA.symm).eigenvalues := by
     apply (Matrix.IsHermitian.eigenvalues_eq_eigenvalues_iff _ _).mpr
     exact congrArg Matrix.charpoly hrho
-  rw [he, surprisalTail_submatrix_equiv, regionEntropy_stripSnakeState]
+  rw [he, Entropy.surprisalTail_submatrix_equiv, regionEntropy_stripSnakeState]
   exact surprisalTail_stripSnakePrefix_le hq hw hJ hΔ h hh hhJ hΩ hgap hspan k u hu
 
 /-- Sequential truncation and normalization from uniform prefix entropy bounds and the

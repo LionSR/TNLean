@@ -21,6 +21,8 @@ These concrete arithmetic records support the finite-precision analysis of
 the contractions used in LVV, arXiv:1307.5143v1, Claim 2.7.
 -/
 
+open BoundarySDP
+
 namespace TNLean.MPS.AreaLaw
 
 namespace RationalArithmeticTrace

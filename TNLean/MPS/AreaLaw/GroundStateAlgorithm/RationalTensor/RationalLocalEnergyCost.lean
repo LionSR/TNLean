@@ -15,6 +15,8 @@ counted evaluation computes each overlap once and accumulates the resulting
 terms. Only rational additions, subtractions, and multiplications are charged.
 -/
 
+open BoundarySDP
+
 namespace TNLean.MPS.AreaLaw.RationalLocalEnergyCost
 
 open RationalContractionCost

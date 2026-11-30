@@ -35,7 +35,7 @@ namespace SpinChain
 
 section Local
 
-variable {d : ℕ} {Λ Γ : Finset ℤ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {Λ Γ : Finset ℤ}
 
 /-- Finite-region observables supported on disjoint regions commute after inclusion into the
 algebra on their union.
@@ -43,12 +43,12 @@ algebra on their union.
 This is elementary tensor-factor infrastructure underlying arXiv:1703.09188, Appendix,
 lines 2292--2300. -/
 theorem localInclusion_commute_of_disjoint (hΛΓ : Disjoint Λ Γ)
-    (A : LocalAlgebra d Λ) (B : LocalAlgebra d Γ) :
-    Commute (localInclusion (d := d) Finset.subset_union_left A)
+    (A : LocalAlgebra α Λ) (B : LocalAlgebra α Γ) :
+    Commute (localInclusion (α := α) Finset.subset_union_left A)
       (localInclusion Finset.subset_union_right B) := by
-  have hA := ManyBody.subregionPlace_mem_supportedOperators (X := fun _ : ℤ ↦ Fin d)
+  have hA := ManyBody.subregionPlace_mem_supportedOperators (X := fun _ : ℤ ↦ α)
     (Finset.subset_union_left : Λ ⊆ Λ ∪ Γ) A
-  have hB := ManyBody.subregionPlace_mem_supportedOperators (X := fun _ : ℤ ↦ Fin d)
+  have hB := ManyBody.subregionPlace_mem_supportedOperators (X := fun _ : ℤ ↦ α)
     (Finset.subset_union_right : Γ ⊆ Λ ∪ Γ) B
   exact ManyBody.commute_of_mem_supportedOperators_of_disjoint hA hB
     (Finset.disjoint_left.mpr fun _ hwΛ hwΓ ↦
@@ -59,17 +59,17 @@ theorem localInclusion_commute_of_disjoint (hΛΓ : Disjoint Λ Γ)
 This is elementary tensor-factor infrastructure underlying arXiv:1703.09188, Appendix,
 lines 2292--2300. -/
 theorem localObservable_commute_of_disjoint (hΛΓ : Disjoint Λ Γ)
-    (A : LocalAlgebra d Λ) (B : LocalAlgebra d Γ) :
-    Commute (localObservable d Λ A) (localObservable d Γ B) := by
-  rw [commute_iff_eq, ← localObservable_localInclusion d Finset.subset_union_left A,
-    ← localObservable_localInclusion d Finset.subset_union_right B,
+    (A : LocalAlgebra α Λ) (B : LocalAlgebra α Γ) :
+    Commute (localObservable α Λ A) (localObservable α Γ B) := by
+  rw [commute_iff_eq, ← localObservable_localInclusion α Finset.subset_union_left A,
+    ← localObservable_localInclusion α Finset.subset_union_right B,
     ← map_mul, (localInclusion_commute_of_disjoint hΛΓ A B).eq, map_mul]
 
 /-- Algebraic local observables with disjoint finite supports commute.
 
 This is elementary tensor-factor infrastructure underlying arXiv:1703.09188, Appendix,
 lines 2292--2300. -/
-theorem SupportedIn.commute_of_disjoint {X Y : AlgebraicLocalAlgebra d}
+theorem SupportedIn.commute_of_disjoint {X Y : AlgebraicLocalAlgebra α}
     (hX : SupportedIn X Λ) (hY : SupportedIn Y Γ) (hΛΓ : Disjoint Λ Γ) :
     Commute X Y := by
   obtain ⟨A, rfl⟩ := hX
@@ -80,22 +80,22 @@ theorem SupportedIn.commute_of_disjoint {X Y : AlgebraicLocalAlgebra d}
 
 This is elementary tensor-factor infrastructure underlying arXiv:1703.09188, Appendix,
 lines 2292--2300. -/
-theorem quasiLocalObservable_commute_of_disjoint [NeZero d] (hΛΓ : Disjoint Λ Γ)
-    (A : LocalAlgebra d Λ) (B : LocalAlgebra d Γ) :
-    Commute (quasiLocalObservable d Λ A) (quasiLocalObservable d Γ B) := by
+theorem quasiLocalObservable_commute_of_disjoint [Nonempty α] (hΛΓ : Disjoint Λ Γ)
+    (A : LocalAlgebra α Λ) (B : LocalAlgebra α Γ) :
+    Commute (quasiLocalObservable α Λ A) (quasiLocalObservable α Γ B) := by
   rw [commute_iff_eq]
-  change algebraicToQuasiLocal d (localObservable d Λ A) *
-      algebraicToQuasiLocal d (localObservable d Γ B) =
-    algebraicToQuasiLocal d (localObservable d Γ B) *
-      algebraicToQuasiLocal d (localObservable d Λ A)
+  change algebraicToQuasiLocal α (localObservable α Λ A) *
+      algebraicToQuasiLocal α (localObservable α Γ B) =
+    algebraicToQuasiLocal α (localObservable α Γ B) *
+      algebraicToQuasiLocal α (localObservable α Λ A)
   rw [← map_mul, (localObservable_commute_of_disjoint hΛΓ A B).eq, map_mul]
 
 /-- Quasi-local observables with disjoint finite supports commute.
 
 This is elementary tensor-factor infrastructure underlying arXiv:1703.09188, Appendix,
 lines 2292--2300. -/
-theorem QuasiLocalSupportedIn.commute_of_disjoint [NeZero d]
-    {X Y : QuasiLocalAlgebra d} (hX : QuasiLocalSupportedIn X Λ)
+theorem QuasiLocalSupportedIn.commute_of_disjoint [Nonempty α]
+    {X Y : QuasiLocalAlgebra α} (hX : QuasiLocalSupportedIn X Λ)
     (hY : QuasiLocalSupportedIn Y Γ) (hΛΓ : Disjoint Λ Γ) :
     Commute X Y := by
   obtain ⟨A, rfl⟩ := hX

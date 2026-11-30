@@ -156,22 +156,22 @@ theorem IsPeriodic.exists_positive_parent_interaction_finite_and_quasiLocal_gap
         (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) μ →
           μ = 0 ∨ (δ : ℂ) ≤ μ) ∧
     ∃ γ : ℝ, 0 < γ ∧
-      ∀ φ : QuasiLocalAlgebra d →L[ℂ] ℂ,
-        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState d φ →
+      ∀ φ : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ,
+        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState (Fin d) φ →
         ∀ (a : ℤ) {k : ℕ} (X : Matrix (Cfg d k) (Cfg d k) ℂ),
-          0 < k → φ (quasiLocalIntervalObservable d a k X) = 0 →
+          0 < k → φ (quasiLocalIntervalObservable (Fin d) a k X) = 0 →
           ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
             Tendsto ℓ f atTop → Tendsto r f atTop →
           ∃ e : ℂ, Tendsto (fun n => φ
-            (star (quasiLocalIntervalObservable d a k X) *
-              (quasiLocalIntervalObservable d (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+            (star (quasiLocalIntervalObservable (Fin d) a k X) *
+              (quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
                   ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
-                quasiLocalIntervalObservable d a k X -
-                quasiLocalIntervalObservable d a k X *
-                  quasiLocalIntervalObservable d (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+                quasiLocalIntervalObservable (Fin d) a k X -
+                quasiLocalIntervalObservable (Fin d) a k X *
+                  quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
                     ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-            (γ : ℂ) * φ (star (quasiLocalIntervalObservable d a k X) *
-              quasiLocalIntervalObservable d a k X) ≤ e := by
+            (γ : ℂ) * φ (star (quasiLocalIntervalObservable (Fin d) a k X) *
+              quasiLocalIntervalObservable (Fin d) a k X) ≤ e := by
   let : NeZero d := ⟨hA.physDim_ne_zero⟩
   obtain ⟨R, hR, h, hh, hKernel, δ, hδ, hFinite⟩ :=
     hA.exists_positive_parent_interaction_uniform_gap
@@ -211,22 +211,22 @@ theorem IsPeriodic.exists_positive_parent_interaction_quasiLocalCommutator_gap
         LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
           ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) ∧
     ∃ γ : ℝ, 0 < γ ∧
-      ∀ φ : QuasiLocalAlgebra d →L[ℂ] ℂ,
-        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState d φ →
+      ∀ φ : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ,
+        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState (Fin d) φ →
         ∀ (a : ℤ) {k : ℕ} (X : Matrix (Cfg d k) (Cfg d k) ℂ),
-          0 < k → φ (quasiLocalIntervalObservable d a k X) = 0 →
+          0 < k → φ (quasiLocalIntervalObservable (Fin d) a k X) = 0 →
           ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
             Tendsto ℓ f atTop → Tendsto r f atTop →
           ∃ e : ℂ, Tendsto (fun n => φ
-            (star (quasiLocalIntervalObservable d a k X) *
-              (quasiLocalIntervalObservable d (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+            (star (quasiLocalIntervalObservable (Fin d) a k X) *
+              (quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
                   ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
-                quasiLocalIntervalObservable d a k X -
-                quasiLocalIntervalObservable d a k X *
-                  quasiLocalIntervalObservable d (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+                quasiLocalIntervalObservable (Fin d) a k X -
+                quasiLocalIntervalObservable (Fin d) a k X *
+                  quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
                     ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-            (γ : ℂ) * φ (star (quasiLocalIntervalObservable d a k X) *
-              quasiLocalIntervalObservable d a k X) ≤ e := by
+            (γ : ℂ) * φ (star (quasiLocalIntervalObservable (Fin d) a k X) *
+              quasiLocalIntervalObservable (Fin d) a k X) ≤ e := by
   let : NeZero d := ⟨hA.physDim_ne_zero⟩
   obtain ⟨R, hR, h, hh, hKernel⟩ :=
     hA.exists_posSemidef_ker_hamiltonian_chainTranslates_eq_map_groundSpace

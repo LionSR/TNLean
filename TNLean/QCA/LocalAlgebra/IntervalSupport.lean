@@ -41,17 +41,18 @@ theorem finiteChainRegionEmbedding_apply {N : ℕ} {a : ℤ} {Λ : Finset ℤ}
 /-- Numbering an arbitrary finite local inclusion gives the placement along the numbering of
 the region. Source: arXiv:1703.09188, Appendix, lines 2285–2295. -/
 theorem intervalCoordinates_localInclusion_eq_placeAlong
-    {d N : ℕ} {a : ℤ} {Λ : Finset ℤ} (hΛ : Λ ⊆ finiteChainRegion a N)
-    (A : LocalAlgebra d Λ) :
-    intervalCoordinates d a N (localInclusion hΛ A) =
-      ManyBody.placeAlong (X := fun _ ↦ Fin d) (finiteChainRegionEmbedding hΛ)
+    {α : Type*} [Fintype α] [DecidableEq α] {N : ℕ} {a : ℤ} {Λ : Finset ℤ}
+    (hΛ : Λ ⊆ finiteChainRegion a N)
+    (A : LocalAlgebra α Λ) :
+    intervalCoordinates α a N (localInclusion hΛ A) =
+      ManyBody.placeAlong (X := fun _ ↦ α) (finiteChainRegionEmbedding hΛ)
         (CStarMatrix.ofMatrix.symm A) := by
   classical
   let E := finiteChainSiteEquiv a N
   let e := finiteChainRegionEmbedding hΛ
   ext σ τ
-  have hAgree : (Config.splitEquiv hΛ (finiteChainConfigEquiv d N a σ)).2 =
-      (Config.splitEquiv hΛ (finiteChainConfigEquiv d N a τ)).2 ↔
+  have hAgree : (Config.splitEquiv hΛ (finiteChainConfigEquiv α N a σ)).2 =
+      (Config.splitEquiv hΛ (finiteChainConfigEquiv α N a τ)).2 ↔
       ∀ i, (∀ x, e x ≠ i) → σ i = τ i := by
     constructor
     · intro h i hi
@@ -81,15 +82,16 @@ theorem intervalCoordinates_localInclusion_eq_placeAlong
 /-- Every actual local inclusion is supported on the same numbered sites.
 Source: arXiv:1703.09188, Appendix, lines 2285–2295. -/
 theorem intervalCoordinates_localInclusion_mem_supportedOperators
-    {d N : ℕ} {a : ℤ} {Λ : Finset ℤ} (hΛ : Λ ⊆ finiteChainRegion a N)
-    (A : LocalAlgebra d Λ) :
-    intervalCoordinates d a N (localInclusion hΛ A) ∈
-      ManyBody.supportedOperators (fun _ ↦ Fin d)
+    {α : Type*} [Fintype α] [DecidableEq α] {N : ℕ} {a : ℤ} {Λ : Finset ℤ}
+    (hΛ : Λ ⊆ finiteChainRegion a N)
+    (A : LocalAlgebra α Λ) :
+    intervalCoordinates α a N (localInclusion hΛ A) ∈
+      ManyBody.supportedOperators (fun _ ↦ α)
         (Finset.univ.filter fun (i : Fin N) ↦ (finiteChainSiteEquiv a N i).val ∈ Λ) := by
   classical
   rw [intervalCoordinates_localInclusion_eq_placeAlong]
   apply ManyBody.supportedOperators_mono ?_
-    (ManyBody.placeAlong_mem_supportedOperators (X := fun _ ↦ Fin d)
+    (ManyBody.placeAlong_mem_supportedOperators (X := fun _ ↦ α)
       (finiteChainRegionEmbedding hΛ) (CStarMatrix.ofMatrix.symm A))
   intro _ hx
   obtain ⟨x, -, rfl⟩ := Finset.mem_map.mp hx

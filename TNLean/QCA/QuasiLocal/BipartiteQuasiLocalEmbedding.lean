@@ -21,34 +21,34 @@ open scoped Kronecker
 
 namespace SpinChain
 
-variable {d : ℕ} [NeZero d] {Λ Γ : Finset ℤ}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {Λ Γ : Finset ℤ}
 
 /-- The canonical finite-to-quasi-local embedding after ordered
 bipartite coordinates; GNVW, arXiv:0910.3675v2, lines 1251--1278. -/
 noncomputable def bipartiteMatrixToQuasiLocalObservable (h : Disjoint Λ Γ) :
-    Matrix (Config d Λ × Config d Γ) (Config d Λ × Config d Γ) ℂ →⋆ₐ[ℂ]
-      QuasiLocalAlgebra d :=
-  (quasiLocalObservable d (Λ ∪ Γ)).comp
+    Matrix (Config α Λ × Config α Γ) (Config α Λ × Config α Γ) ℂ →⋆ₐ[ℂ]
+      QuasiLocalAlgebra α :=
+  (quasiLocalObservable α (Λ ∪ Γ)).comp
     (bipartiteLocalAlgebraEquiv h).symm.toStarAlgHom
 
 /-- Canonical bipartite matrix coordinates embed faithfully;
 GNVW, arXiv:0910.3675v2, finite local image in lines 1251--1258. -/
 theorem bipartiteMatrixToQuasiLocalObservable_injective (h : Disjoint Λ Γ) :
-    Function.Injective (bipartiteMatrixToQuasiLocalObservable (d := d) h) :=
-  (quasiLocalObservable_injective d (Λ ∪ Γ)).comp
+    Function.Injective (bipartiteMatrixToQuasiLocalObservable (α := α) h) :=
+  (quasiLocalObservable_injective α (Λ ∪ Γ)).comp
     (bipartiteLocalAlgebraEquiv h).symm.injective
 
 /-- The left tensor embedding becomes the canonical observable on the
 first region; GNVW, arXiv:0910.3675v2, lines 1251--1278. -/
 theorem bipartiteMatrixToQuasiLocalObservable_leftKroneckerEmbed
-    (h : Disjoint Λ Γ) (A : Matrix (Config d Λ) (Config d Λ) ℂ) :
+    (h : Disjoint Λ Γ) (A : Matrix (Config α Λ) (Config α Λ) ℂ) :
     bipartiteMatrixToQuasiLocalObservable h (Matrix.leftKroneckerEmbed A) =
-      matrixToQuasiLocalObservable d Λ A := by
+      matrixToQuasiLocalObservable α Λ A := by
   have hi := bipartiteLocalAlgebraEquiv_localInclusion_left h (CStarMatrix.ofMatrix A)
   change (bipartiteLocalAlgebraEquiv h)
     (localInclusion _ (CStarMatrix.ofMatrix A)) =
       Matrix.leftKroneckerEmbed A at hi
-  change quasiLocalObservable d (Λ ∪ Γ)
+  change quasiLocalObservable α (Λ ∪ Γ)
     ((bipartiteLocalAlgebraEquiv h).symm (Matrix.leftKroneckerEmbed A)) = _
   rw [← hi, StarAlgEquiv.symm_apply_apply, quasiLocalObservable_localInclusion]
   rfl
@@ -56,14 +56,14 @@ theorem bipartiteMatrixToQuasiLocalObservable_leftKroneckerEmbed
 /-- The right tensor embedding becomes the canonical observable on the
 second region; GNVW, arXiv:0910.3675v2, lines 1251--1278. -/
 theorem bipartiteMatrixToQuasiLocalObservable_rightKroneckerEmbed
-    (h : Disjoint Λ Γ) (A : Matrix (Config d Γ) (Config d Γ) ℂ) :
+    (h : Disjoint Λ Γ) (A : Matrix (Config α Γ) (Config α Γ) ℂ) :
     bipartiteMatrixToQuasiLocalObservable h (Matrix.rightKroneckerEmbed A) =
-      matrixToQuasiLocalObservable d Γ A := by
+      matrixToQuasiLocalObservable α Γ A := by
   have hi := bipartiteLocalAlgebraEquiv_localInclusion_right h (CStarMatrix.ofMatrix A)
   change (bipartiteLocalAlgebraEquiv h)
     (localInclusion _ (CStarMatrix.ofMatrix A)) =
       Matrix.rightKroneckerEmbed A at hi
-  change quasiLocalObservable d (Λ ∪ Γ)
+  change quasiLocalObservable α (Λ ∪ Γ)
     ((bipartiteLocalAlgebraEquiv h).symm (Matrix.rightKroneckerEmbed A)) = _
   rw [← hi, StarAlgEquiv.symm_apply_apply, quasiLocalObservable_localInclusion]
   rfl
@@ -73,10 +73,10 @@ of their Kronecker product in the existing ordered bipartite coordinates.
 Source: the local tensor-product convention in GNVW, arXiv:0910.3675v2,
 lines 1251--1278, and CPSV17, Appendix lines 2292--2300. -/
 theorem bipartiteMatrixToQuasiLocalObservable_kronecker
-    (h : Disjoint Λ Γ) (A : Matrix (Config d Λ) (Config d Λ) ℂ)
-    (B : Matrix (Config d Γ) (Config d Γ) ℂ) :
+    (h : Disjoint Λ Γ) (A : Matrix (Config α Λ) (Config α Λ) ℂ)
+    (B : Matrix (Config α Γ) (Config α Γ) ℂ) :
     bipartiteMatrixToQuasiLocalObservable h (A ⊗ₖ B) =
-      matrixToQuasiLocalObservable d Λ A * matrixToQuasiLocalObservable d Γ B := by
+      matrixToQuasiLocalObservable α Λ A * matrixToQuasiLocalObservable α Γ B := by
   have hprod : A ⊗ₖ B = Matrix.leftKroneckerEmbed A * Matrix.rightKroneckerEmbed B := by
     simp only [Matrix.leftKroneckerEmbed_apply, Matrix.rightKroneckerEmbed_apply,
       ← Matrix.mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
@@ -88,8 +88,8 @@ range after canonical embedding; GNVW, arXiv:0910.3675v2, shift example,
 lines 1251--1268. -/
 theorem map_range_leftKroneckerEmbed_bipartiteMatrixToQuasiLocalObservable
     (h : Disjoint Λ Γ) :
-    (Matrix.leftKroneckerEmbed (m := Config d Λ) (n := Config d Γ)).range.map
-      (bipartiteMatrixToQuasiLocalObservable h) = (quasiLocalObservable d Λ).range := by
+    (Matrix.leftKroneckerEmbed (m := Config α Λ) (n := Config α Γ)).range.map
+      (bipartiteMatrixToQuasiLocalObservable h) = (quasiLocalObservable α Λ).range := by
   ext z
   constructor
   · rintro ⟨X, ⟨A, rfl⟩, rfl⟩
@@ -100,9 +100,9 @@ theorem map_range_leftKroneckerEmbed_bipartiteMatrixToQuasiLocalObservable
       ⟨_, rfl⟩, ?_⟩
     change bipartiteMatrixToQuasiLocalObservable h
       (Matrix.leftKroneckerEmbed (CStarMatrix.ofMatrixStarAlgEquiv.symm A)) =
-        quasiLocalObservable d Λ A
+        quasiLocalObservable α Λ A
     rw [bipartiteMatrixToQuasiLocalObservable_leftKroneckerEmbed]
-    change quasiLocalObservable d Λ
+    change quasiLocalObservable α Λ
       (CStarMatrix.ofMatrixStarAlgEquiv (CStarMatrix.ofMatrixStarAlgEquiv.symm A)) = _
     rw [StarAlgEquiv.apply_symm_apply]
 
@@ -111,8 +111,8 @@ observable range; GNVW, arXiv:0910.3675v2, inverse shift orientation,
 lines 1251--1268. -/
 theorem map_range_rightKroneckerEmbed_bipartiteMatrixToQuasiLocalObservable
     (h : Disjoint Λ Γ) :
-    (Matrix.rightKroneckerEmbed (m := Config d Λ) (n := Config d Γ)).range.map
-      (bipartiteMatrixToQuasiLocalObservable h) = (quasiLocalObservable d Γ).range := by
+    (Matrix.rightKroneckerEmbed (m := Config α Λ) (n := Config α Γ)).range.map
+      (bipartiteMatrixToQuasiLocalObservable h) = (quasiLocalObservable α Γ).range := by
   ext z
   constructor
   · rintro ⟨X, ⟨A, rfl⟩, rfl⟩
@@ -123,9 +123,9 @@ theorem map_range_rightKroneckerEmbed_bipartiteMatrixToQuasiLocalObservable
       ⟨_, rfl⟩, ?_⟩
     change bipartiteMatrixToQuasiLocalObservable h
       (Matrix.rightKroneckerEmbed (CStarMatrix.ofMatrixStarAlgEquiv.symm A)) =
-        quasiLocalObservable d Γ A
+        quasiLocalObservable α Γ A
     rw [bipartiteMatrixToQuasiLocalObservable_rightKroneckerEmbed]
-    change quasiLocalObservable d Γ
+    change quasiLocalObservable α Γ
       (CStarMatrix.ofMatrixStarAlgEquiv (CStarMatrix.ofMatrixStarAlgEquiv.symm A)) = _
     rw [StarAlgEquiv.apply_symm_apply]
 

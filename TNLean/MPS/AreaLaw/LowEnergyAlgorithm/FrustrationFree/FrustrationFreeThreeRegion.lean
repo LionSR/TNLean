@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.ManyBody.Sites.PlacedConfiguration
 import QICLean.ManyBody.Sites.Product.ProductVector
 import QICLean.ManyBody.Entropy.Filter.Optimizer
+import QICLean.Spectral.Gap.RegionalReplacementGap
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeChain
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalSlices
 
@@ -35,70 +36,6 @@ open scoped InnerProductSpace Matrix.Norms.L2Operator
 open ContinuousLinearMap Matrix
 
 namespace TNLean.MPS.AreaLaw.ALVV
-
-section Abstract
-
-variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
-
-/-- The regional product over a disjoint union of commuting bond sets is the product of the two
-regional products. ALVV, arXiv:1602.08828v2, Definition 5.10, for several regions of one
-parity. -/
-theorem regionalProjection_union {h : ℕ → E →L[𝕜] E} {s t : Finset ℕ}
-    (hc : ∀ i ∈ s ∪ t, ∀ j ∈ s ∪ t, Commute (h i) (h j)) (hst : Disjoint s t) (m : ℕ) :
-    regionalProjection h (s ∪ t) m = regionalProjection h s m * regionalProjection h t m := by
-  classical
-  induction m with
-  | zero => simp [regionalProjection]
-  | succ m ih =>
-    simp only [regionalProjection, complementProd_succ] at ih ⊢
-    rw [ih]
-    by_cases hms : m ∈ s
-    · have hmt : m ∉ t := Finset.disjoint_left.mp hst hms
-      simp [restrictedTerm, hms, hmt, mul_assoc]
-    · by_cases hmt : m ∈ t
-      · have hcomm : Commute (1 - h m) (complementProd (restrictedTerm h s) m) := by
-          apply commute_complementProd
-          intro j _
-          unfold restrictedTerm
-          split
-          · exact (Commute.one_left _).sub_left
-              (hc m (Finset.mem_union_right s hmt) j (Finset.mem_union_left t ‹_›))
-          · exact Commute.zero_right _
-        simp only [restrictedTerm, Finset.mem_union, hms, hmt, or_true, ↓reduceIte,
-          sub_zero, one_mul]
-        rw [← mul_assoc, ← mul_assoc, hcomm.eq]
-      · simp [restrictedTerm, hms, hmt]
-
-variable [CompleteSpace E]
-
-/-- The union bound for two commuting projections: `1 - PQ ≤ (1 - P) + (1 - Q)`. -/
-theorem re_inner_one_sub_mul_le {P Q : E →L[𝕜] E} (hP : IsStarProjection P)
-    (hQ : IsStarProjection Q) (hPQ : Commute P Q) (x : E) :
-    RCLike.re ⟪x, (1 - P * Q) x⟫_𝕜 ≤
-      RCLike.re ⟪x, (1 - P) x⟫_𝕜 + RCLike.re ⟪x, (1 - Q) x⟫_𝕜 := by
-  have hsplit : (1 - P * Q) = (1 - P) + P * (1 - Q) := by noncomm_ring
-  have hR : IsStarProjection (P * (1 - Q)) :=
-    hP.mul hQ.one_sub ((Commute.one_right P).sub_right hPQ)
-  have key : RCLike.re ⟪x, (P * (1 - Q)) x⟫_𝕜 ≤ RCLike.re ⟪x, (1 - Q) x⟫_𝕜 := by
-    rw [hR.re_inner_apply_self, hQ.one_sub.re_inner_apply_self]
-    change ‖P ((1 - Q) x)‖ ^ 2 ≤ _
-    exact pow_le_pow_left₀ (norm_nonneg _) (hP.norm_apply_le _) 2
-  rw [hsplit, _root_.add_apply, inner_add_right, map_add]
-  linarith
-
-/-- The union bound for three pairwise commuting projections. -/
-theorem re_inner_one_sub_mul_mul_le {P Q R : E →L[𝕜] E} (hP : IsStarProjection P)
-    (hQ : IsStarProjection Q) (hR : IsStarProjection R) (hPQ : Commute P Q)
-    (hPR : Commute P R) (hQR : Commute Q R) (x : E) :
-    RCLike.re ⟪x, (1 - P * Q * R) x⟫_𝕜 ≤
-      RCLike.re ⟪x, (1 - P) x⟫_𝕜 + RCLike.re ⟪x, (1 - Q) x⟫_𝕜 +
-        RCLike.re ⟪x, (1 - R) x⟫_𝕜 := by
-  rw [mul_assoc]
-  have h1 := re_inner_one_sub_mul_le hP (hQ.mul hR hQR) (hPQ.mul_right hPR) x
-  have h2 := re_inner_one_sub_mul_le hQ hR hQR x
-  linarith
-
-end Abstract
 
 section Chain
 

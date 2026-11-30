@@ -26,20 +26,20 @@ open SpinChain
 open scoped Matrix MatrixOrder ComplexOrder
 open ManyBody (placeAlong chainWindow)
 namespace MPSTensor
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- The ground projection placed on a contained window of the open chain fixes
 the full open-boundary MPS ground projection. No injectivity is required.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equation (3.12), its
 frustration-free restriction direction. -/
 theorem placeAlong_chainWindow_groundSpaceProjection_mul
-    (A : MPSTensor d D) {k N b : ℕ} (hb : b + k ≤ N) :
-    placeAlong (X := fun _ ↦ Fin d) (chainWindow b hb) (groundSpaceProjectionMatrix A k) *
+    (A : MPTensor α (Fin D)) {k N b : ℕ} (hb : b + k ≤ N) :
+    placeAlong (X := fun _ ↦ α) (chainWindow b hb) (groundSpaceProjectionMatrix A k) *
       groundSpaceProjectionMatrix A N = groundSpaceProjectionMatrix A N := by
   have hP : 1 - groundSpaceProjectionMatrix A k = LinearMap.toMatrix' (parentInteraction A k) := by
     apply Matrix.toEuclideanLin.injective
     rw [toEuclideanLin_toMatrix'_parentInteraction]
-    change (Matrix.toEuclideanCLM (n := Cfg d k) (𝕜 := ℂ)
+    change (Matrix.toEuclideanCLM (n := Fin k → α) (𝕜 := ℂ)
       (1 - groundSpaceProjectionMatrix A k)).toLinearMap = _
     rw [map_sub, map_one, groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply,
       Submodule.starProjection_orthogonal]
@@ -51,7 +51,8 @@ theorem placeAlong_chainWindow_groundSpaceProjection_mul
     ext1 v
     have hmem : Matrix.toEuclideanLin (groundSpaceProjectionMatrix A N) v ∈ ((groundSpace A N).map
         (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-      change (Matrix.toEuclideanCLM (n := Cfg d N) (𝕜 := ℂ) (groundSpaceProjectionMatrix A N)) v ∈ _
+      change (Matrix.toEuclideanCLM (n := Fin N → α) (𝕜 := ℂ)
+        (groundSpaceProjectionMatrix A N)) v ∈ _
       rw [groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply]
       exact ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap).starProjection_apply_mem v
@@ -65,22 +66,22 @@ theorem placeAlong_chainWindow_groundSpaceProjection_mul
   rw [ManyBody.Interaction.ofPlaceAlong_term, ← hP, ManyBody.placeAlong_sub,
     ManyBody.placeAlong_one, Matrix.sub_mul, Matrix.one_mul, sub_eq_zero] at hkill
   exact hkill.symm
-variable [NeZero d]
+variable [Nonempty α]
 
 /-- Support in an MPS interval implies support in every contained
 interval. Positivity supplies the support-compression identity.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3, finite-interval
 support spaces and equation (3.12). -/
 theorem quasiLocalState_groundSpaceProjection_eq_one_of_contained_interval
-    (A : MPSTensor d D) (φ : QuasiLocalAlgebra d →L[ℂ] ℂ)
-    (hφ : φ ∈ quasiLocalStateSpace d) (a : ℤ) {k N b : ℕ}
+    (A : MPTensor α (Fin D)) (φ : QuasiLocalAlgebra α →L[ℂ] ℂ)
+    (hφ : φ ∈ quasiLocalStateSpace α) (a : ℤ) {k N b : ℕ}
     (hb : b + k ≤ N)
-    (hSupport : φ (quasiLocalIntervalObservable d a N
+    (hSupport : φ (quasiLocalIntervalObservable α a N
       (groundSpaceProjectionMatrix A N)) = 1) :
-    φ (quasiLocalIntervalObservable d (a + (b : ℤ)) k
+    φ (quasiLocalIntervalObservable α (a + (b : ℤ)) k
       (groundSpaceProjectionMatrix A k)) = 1 := by
   let p := groundSpaceProjectionMatrix A N
-  let q := placeAlong (X := fun _ ↦ Fin d) (chainWindow b hb) (groundSpaceProjectionMatrix A k)
+  let q := placeAlong (X := fun _ ↦ α) (chainWindow b hb) (groundSpaceProjectionMatrix A k)
   let f := intervalStateFunctional φ hφ.2.2 a N
   have hf : f p = f 1 := by
     simpa only [f, p, intervalStateFunctional_apply, map_one, hφ.2.1] using hSupport
@@ -100,12 +101,12 @@ primitivity or translation invariance is assumed.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3, the blocking
 convention and finite-interval support spaces. -/
 theorem quasiLocalState_groundSpaceProjection_eq_one_iff_aligned
-    (A : MPSTensor d D) (φ : QuasiLocalAlgebra d →L[ℂ] ℂ)
-    (hφ : φ ∈ quasiLocalStateSpace d) {L : ℕ} (hL : 0 < L) :
+    (A : MPTensor α (Fin D)) (φ : QuasiLocalAlgebra α →L[ℂ] ℂ)
+    (hφ : φ ∈ quasiLocalStateSpace α) {L : ℕ} (hL : 0 < L) :
     (∀ (a : ℤ) (N : ℕ), 0 < N →
-      φ (quasiLocalIntervalObservable d a N (groundSpaceProjectionMatrix A N)) = 1) ↔
+      φ (quasiLocalIntervalObservable α a N (groundSpaceProjectionMatrix A N)) = 1) ↔
     (∀ (a : ℤ) (N : ℕ), 0 < N →
-      φ (quasiLocalIntervalObservable d (a * (L : ℤ)) (N * L)
+      φ (quasiLocalIntervalObservable α (a * (L : ℤ)) (N * L)
         (groundSpaceProjectionMatrix A (N * L))) = 1) := by
   constructor
   · exact fun h a N hN => h (a * (L : ℤ)) (N * L) (Nat.mul_pos hN hL)

@@ -70,8 +70,8 @@ periodic chain \cite{gap:hastings05_hierarchical_energy}.
 
 \begin{lemma}[A vector kept by a window]
     \label{thm:hastings05_window_expectation}
-    \lean{TNLean.MPS.AreaLaw.LocalSolution.abs_re_inner_sub_le_of_windowProjection,
-        TNLean.MPS.AreaLaw.LocalSolution.abs_re_inner_sub_le_of_compressedWindowProjection}
+    \lean{Matrix.abs_re_inner_sub_le_of_windowProjection,
+        Matrix.abs_re_inner_sub_le_of_compressedWindowProjection}
     \leanok
     \uses{def:hastings05_compressed_window}
     Let $c\in\mathbb R$ and $x\ge0$. If $A=A^\dagger$ and
@@ -90,7 +90,7 @@ periodic chain \cite{gap:hastings05_hierarchical_energy}.
 
 \begin{definition}[Sums over the tree of blocks]
     \label{def:hastings05_hierarchy_sum}
-    \lean{TNLean.MPS.AreaLaw.LocalSolution.hierarchySum}
+    \lean{Matrix.hierarchySum}
     \leanok
     For a family $f_k^m$ indexed by level $m$ and block $k$, define
     $T_k^0(f)=0$ and $T_k^{m+1}(f)=f_k^m+T_{2k}^m(f)+T_{2k+1}^m(f)$.
@@ -98,7 +98,7 @@ periodic chain \cite{gap:hastings05_hierarchical_energy}.
 
 \begin{lemma}[The joining operators below a block]
     \label{thm:hastings05_hierarchy_sum_expectation}
-    \lean{TNLean.MPS.AreaLaw.LocalSolution.abs_re_inner_hierarchySum_sub_le}
+    \lean{Matrix.abs_re_inner_hierarchySum_sub_le}
     \leanok
     \uses{thm:hastings05_window_expectation,def:hastings05_hierarchy_sum,thm:hastings05_hierarchy_levels}
     In the setting of Theorem~\ref{thm:hastings05_hierarchy_levels} with radii
@@ -117,7 +117,7 @@ periodic chain \cite{gap:hastings05_hierarchical_energy}.
 
 \begin{theorem}[Eq.~(hchy) for every final state]
     \label{thm:hastings05_hchy_every_state}
-    \lean{TNLean.MPS.AreaLaw.LocalSolution.re_inner_hierarchySum_le_add}
+    \lean{Matrix.re_inner_hierarchySum_le_add}
     \leanok
     \uses{thm:hastings05_hierarchy_sum_expectation}
     In the setting of Lemma~\ref{thm:hastings05_hierarchy_sum_expectation}
@@ -138,7 +138,7 @@ periodic chain \cite{gap:hastings05_hierarchical_energy}.
 
 \begin{theorem}[At most $2n$ final states]
     \label{thm:hastings05_final_state_count_hierarchy}
-    \lean{TNLean.MPS.AreaLaw.LocalSolution.card_le_two_mul_re_trace_of_hierarchy}
+    \lean{Matrix.card_le_two_mul_re_trace_of_hierarchy}
     \leanok
     \uses{thm:hastings05_hchy_every_state,thm:hastings_final_state_count}
     In the setting of Theorem~\ref{thm:hastings05_hchy_every_state}, if
@@ -159,7 +159,7 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
 
 \begin{lemma}[The window of the closing link]
     \label{thm:hastings05_closing_link_window}
-    \lean{TNLean.MPS.AreaLaw.LocalSolution.norm_sub_closingLinkWindow_le}
+    \lean{Matrix.norm_sub_closingLinkWindow_le}
     \leanok
     \uses{thm:hastings05_hierarchy_levels,thm:hastings05_level_against_ground_state}
     In the setting of Theorem~\ref{thm:hastings05_hierarchy_levels}, if
@@ -174,7 +174,7 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
 
 \begin{lemma}[Eq.~(hchy) for the periodic chain]
     \label{thm:hastings05_hchy_periodic}
-    \lean{TNLean.MPS.AreaLaw.LocalSolution.re_inner_hierarchySum_add_le_add}
+    \lean{Matrix.re_inner_hierarchySum_add_le_add}
     \leanok
     \uses{thm:hastings05_hchy_every_state,thm:hastings05_window_expectation}
     In the setting of Theorem~\ref{thm:hastings05_hchy_every_state}, for
@@ -198,7 +198,7 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
 
 \begin{lemma}[At most $2n$ final states of the periodic chain]
     \label{thm:hastings05_final_state_count_periodic}
-    \lean{TNLean.MPS.AreaLaw.LocalSolution.card_le_two_mul_re_trace_of_closingLink}
+    \lean{Matrix.card_le_two_mul_re_trace_of_closingLink}
     \leanok
     \uses{thm:hastings05_hchy_periodic,thm:hastings_final_state_count}
     In the setting of Lemma~\ref{thm:hastings05_hchy_periodic}, if
@@ -344,9 +344,9 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
 
 \begin{lemma}[The physical Hamiltonian controls the count]
     \label{thm:hastings05_physical_gap_count}
-    \lean{TNLean.MPS.AreaLaw.LocalSolution.abs_re_inner_sub_le_norm_sub,
-        TNLean.MPS.AreaLaw.LocalSolution.abs_re_inner_sub_le_of_norm_sub_le,
-        TNLean.MPS.AreaLaw.LocalSolution.card_le_two_mul_re_trace_of_approximation}
+    \lean{Matrix.abs_re_inner_sub_le_norm_sub,
+        Matrix.abs_re_inner_sub_le_of_norm_sub_le,
+        Matrix.card_le_two_mul_re_trace_of_approximation}
     \leanok
     \uses{thm:hastings_final_state_count}
     Let $H-E_0\ge\Delta(1-P_0)$ with $\Delta>0$ and $P_0$ an orthogonal

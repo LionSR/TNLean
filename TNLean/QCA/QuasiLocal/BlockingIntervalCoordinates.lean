@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Kraus.BlockedConfiguration
 import TNLean.QCA.QuasiLocal.QuasiLocalBlocking
 import TNLean.QCA.QuasiLocal.QuasiLocalInterval
 
@@ -42,22 +43,15 @@ theorem expandedRegion_finiteChainRegion (L : ℕ) [NeZero L] (a : ℤ) (N : ℕ
   rw [Int.le_ediv_iff_mul_le hL, Int.ediv_lt_iff_lt_mul hL]
   simp [Nat.cast_mul, add_mul]
 
-private theorem finiteChainConfigEquiv_blocking_symm (d L : ℕ) [NeZero L]
+private theorem finiteChainConfigEquiv_blocking_symm (α : Type*) (L : ℕ) [NeZero L]
     (a : ℤ) (N : ℕ)
     (hs : expandedRegion L (finiteChainRegion a N) ⊆ finiteChainRegion (a * L) (N * L))
-    (σ : Fin (N * L) → Fin d) :
-    (finiteChainConfigEquiv (Kraus.blockPhysDim d L) N a).symm
-      ((Config.blocking d L (finiteChainRegion a N)).symm
-        (Config.restrict hs (finiteChainConfigEquiv d (N * L) (a * L) σ))) =
-      (Kraus.blockedConfigEquiv d N L).symm σ := by
-  funext i
-  change (Kraus.decodeBlockEquiv d L).symm
-      (fun r => Config.restrict hs (finiteChainConfigEquiv d (N * L) (a * L) σ)
-        ((blockSiteEquiv L (finiteChainRegion a N)).symm (finiteChainSiteEquiv a N i, r))) =
-    (Kraus.decodeBlockEquiv d L).symm
-      (fun r => σ (finProdFinEquiv (i, r)))
-  apply congrArg (Kraus.decodeBlockEquiv d L).symm
-  funext r
+    (σ : Fin (N * L) → α) :
+    (finiteChainConfigEquiv (Fin L → α) N a).symm
+      ((Config.blocking α L (finiteChainRegion a N)).symm
+        (Config.restrict hs (finiteChainConfigEquiv α (N * L) (a * L) σ))) =
+      (Kraus.blockConfigEquiv α N L).symm σ := by
+  funext i r
   change σ _ = σ _
   apply congrArg σ
   apply Fin.ext
@@ -72,52 +66,51 @@ private theorem finiteChainConfigEquiv_blocking_symm (d L : ℕ) [NeZero L]
 indices by the blocked-configuration equivalence. The local inclusion
 transports across the equality of the two interval regions.
 Source: CPGSV17, arXiv:1703.09188, Appendix, lines 2308 and 2313--2320. -/
-theorem intervalCoordinates_localBlocking (d L : ℕ) [NeZero L] (a : ℤ) (N : ℕ)
-    (X : Matrix (Fin N → Fin (Kraus.blockPhysDim d L))
-      (Fin N → Fin (Kraus.blockPhysDim d L)) ℂ) :
-    intervalCoordinates d (a * L) (N * L)
+theorem intervalCoordinates_localBlocking (α : Type*) [Fintype α] [DecidableEq α]
+    (L : ℕ) [NeZero L] (a : ℤ) (N : ℕ)
+    (X : Matrix (Fin N → Fin L → α) (Fin N → Fin L → α) ℂ) :
+    intervalCoordinates α (a * L) (N * L)
       (localInclusion (expandedRegion_finiteChainRegion L a N).le
-        (localBlocking d L (finiteChainRegion a N)
-          ((intervalCoordinates (Kraus.blockPhysDim d L) a N).symm X))) =
-      Matrix.reindex (Kraus.blockedConfigEquiv d N L)
-        (Kraus.blockedConfigEquiv d N L) X := by
+        (localBlocking α L (finiteChainRegion a N)
+          ((intervalCoordinates (Fin L → α) a N).symm X))) =
+      Matrix.reindex (Kraus.blockConfigEquiv α N L)
+        (Kraus.blockConfigEquiv α N L) X := by
   ext σ τ
   have hcomp :
       (Config.splitEquiv (expandedRegion_finiteChainRegion L a N).le
-        (finiteChainConfigEquiv d (N * L) (a * L) σ)).2 =
+        (finiteChainConfigEquiv α (N * L) (a * L) σ)).2 =
       (Config.splitEquiv (expandedRegion_finiteChainRegion L a N).le
-        (finiteChainConfigEquiv d (N * L) (a * L) τ)).2 := by
+        (finiteChainConfigEquiv α (N * L) (a * L) τ)).2 := by
     funext z
     have hz := Finset.mem_sdiff.mp z.2
     exact (hz.2 ((expandedRegion_finiteChainRegion L a N).ge hz.1)).elim
   simp only [intervalCoordinates_apply, localInclusion_apply, localBlocking_apply,
     hcomp, ite_true, mul_one]
-  change X ((finiteChainConfigEquiv (Kraus.blockPhysDim d L) N a).symm _)
-    ((finiteChainConfigEquiv (Kraus.blockPhysDim d L) N a).symm _) =
-      X ((Kraus.blockedConfigEquiv d N L).symm σ)
-        ((Kraus.blockedConfigEquiv d N L).symm τ)
+  change X ((finiteChainConfigEquiv (Fin L → α) N a).symm _)
+    ((finiteChainConfigEquiv (Fin L → α) N a).symm _) =
+      X ((Kraus.blockConfigEquiv α N L).symm σ)
+        ((Kraus.blockConfigEquiv α N L).symm τ)
   rw [finiteChainConfigEquiv_blocking_symm, finiteChainConfigEquiv_blocking_symm]
 
 /-- Quasi-local blocking sends an interval observable to its expanded
 interval observable, with both matrix indices reindexed in the consecutive
 block order. Source: CPGSV17, arXiv:1703.09188, Appendix,
 lines 2308 and 2313--2320. -/
-theorem quasiLocalBlocking_quasiLocalIntervalObservable (d L : ℕ)
-    [NeZero d] [NeZero L] (a : ℤ) (N : ℕ)
-    (X : Matrix (Fin N → Fin (Kraus.blockPhysDim d L))
-      (Fin N → Fin (Kraus.blockPhysDim d L)) ℂ) :
-    quasiLocalBlocking d L
-        (quasiLocalIntervalObservable (Kraus.blockPhysDim d L) a N X) =
-      quasiLocalIntervalObservable d (a * L) (N * L)
-        (Matrix.reindex (Kraus.blockedConfigEquiv d N L)
-          (Kraus.blockedConfigEquiv d N L) X) := by
+theorem quasiLocalBlocking_quasiLocalIntervalObservable (α : Type*) [Fintype α] [DecidableEq α]
+    [Nonempty α] (L : ℕ) [NeZero L] (a : ℤ) (N : ℕ)
+    (X : Matrix (Fin N → Fin L → α) (Fin N → Fin L → α) ℂ) :
+    quasiLocalBlocking α L
+        (quasiLocalIntervalObservable (Fin L → α) a N X) =
+      quasiLocalIntervalObservable α (a * L) (N * L)
+        (Matrix.reindex (Kraus.blockConfigEquiv α N L)
+          (Kraus.blockConfigEquiv α N L) X) := by
   rw [quasiLocalIntervalObservable_apply, quasiLocalBlocking_quasiLocalObservable,
-    ← quasiLocalObservable_localInclusion d (expandedRegion_finiteChainRegion L a N).le]
+    ← quasiLocalObservable_localInclusion α (expandedRegion_finiteChainRegion L a N).le]
   rw [quasiLocalIntervalObservable_apply]
-  apply congrArg (quasiLocalObservable d (finiteChainRegion (a * L) (N * L)))
-  apply (intervalCoordinates d (a * L) (N * L)).injective
-  change intervalCoordinates d (a * L) (N * L) _ =
-    intervalCoordinates d (a * L) (N * L) _
+  apply congrArg (quasiLocalObservable α (finiteChainRegion (a * L) (N * L)))
+  apply (intervalCoordinates α (a * L) (N * L)).injective
+  change intervalCoordinates α (a * L) (N * L) _ =
+    intervalCoordinates α (a * L) (N * L) _
   rw [intervalCoordinates_localBlocking, StarAlgEquiv.apply_symm_apply]
 
 end SpinChain

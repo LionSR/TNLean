@@ -73,12 +73,12 @@ open scoped Matrix
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-! ### Injectivity and normality -/
 
 /-- Normality implies fullness of a cumulative word span. -/
-theorem cumulativeSpan_eq_top_of_isNormal (A : MPSTensor d D)
+theorem cumulativeSpan_eq_top_of_isNormal (A : MPTensor α (Fin D))
     (hN : Kraus.IsNormal A) : ∃ N, Kraus.cumulativeSpan A N = ⊤ := by
   obtain ⟨N, _hNpos, hN⟩ := hN
   exact ⟨N, eq_top_iff.mpr (le_trans
@@ -87,7 +87,7 @@ theorem cumulativeSpan_eq_top_of_isNormal (A : MPSTensor d D)
 
 /-- Zero-block injectivity forces one-dimensional bond space. -/
 theorem bondDim_eq_one_of_isNBlkInjective_zero [NeZero D]
-    (A : MPSTensor d D) (hA : Kraus.IsNBlkInjective A 0) :
+    (A : MPTensor α (Fin D)) (hA : Kraus.IsNBlkInjective A 0) :
     D = 1 := by
   by_contra hD_ne
   have hD_pos : 0 < D := NeZero.pos D
@@ -106,7 +106,7 @@ open scoped Matrix
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- **Lemma 2(a)**: If the channel is normal and `A` has an eigenvector
 with nonzero eigenvalue, then `K_{D-1}(A, φ) = ℂ^D`.
@@ -121,8 +121,8 @@ The eigenvector data are kept in the statement to match the paper and downstream
 theorems. The current cumulative proof uses only `hφ` together with
 the normality witness. -/
 theorem eigenvector_spreading [NeZero D]
-    (A : MPSTensor d D) (φ : Fin D → ℂ) (hφ : φ ≠ 0)
-    (_i₀ : Fin d) (_μ : ℂ) (_hμ : _μ ≠ 0)
+    (A : MPTensor α (Fin D)) (φ : Fin D → ℂ) (hφ : φ ≠ 0)
+    (_i₀ : α) (_μ : ℂ) (_hμ : _μ ≠ 0)
     (_heig : A _i₀ *ᵥ φ = _μ • φ)
     (hNormal : Kraus.IsNormal A) :
     Kraus.cumulativeVectorSpan A φ (D - 1) = ⊤ := by
@@ -140,14 +140,14 @@ open MPSTensor
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-! ## MPS-specific consequences -/
 
 /-- If `Kraus.cumulativeSpan A N = ⊤` and the identity belongs to the one-letter span,
 then `A` is normal. -/
 theorem isNormal_of_cumulativeSpan_eq_top_of_aperiodic
-    (A : MPSTensor d D) {N : ℕ}
+    (A : MPTensor α (Fin D)) {N : ℕ}
     (hcs : Kraus.cumulativeSpan A N = ⊤)
     (hone : (1 : Matrix (Fin D) (Fin D) ℂ) ∈ Kraus.wordSpan A 1) :
     Kraus.IsNormal A := by
@@ -159,7 +159,7 @@ theorem isNormal_of_cumulativeSpan_eq_top_of_aperiodic
 /-- If the generated matrix algebra is full and the identity belongs to the
 one-letter span, then `A` is normal. -/
 theorem isNormal_of_algSpan_eq_top_of_aperiodic
-    (A : MPSTensor d D)
+    (A : MPTensor α (Fin D))
     (halg : Matrix.algSpan A = ⊤)
     (hone : (1 : Matrix (Fin D) (Fin D) ℂ) ∈ Kraus.wordSpan A 1) :
     Kraus.IsNormal A := by
@@ -176,13 +176,13 @@ open scoped Matrix
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- If `A` is normal, its cumulative word span equals the full matrix algebra by step `D²`.
 
 Paper: arXiv:0909.5347, Lemma 1, proof paragraphs 1–3. -/
 theorem cumulativeSpan_eq_top_of_isNormal_bound [NeZero D]
-    (A : MPSTensor d D) (hN : Kraus.IsNormal A) :
+    (A : MPTensor α (Fin D)) (hN : Kraus.IsNormal A) :
     Kraus.cumulativeSpan A (D ^ 2) = ⊤ := by
   obtain ⟨N, _, hN⟩ := hN
   exact Kraus.cumulativeSpan_eq_top_of_wordSpan_eq_top_bound A hN
@@ -190,7 +190,7 @@ theorem cumulativeSpan_eq_top_of_isNormal_bound [NeZero D]
 /-- **Lemma 1, sharp span form** (arXiv:0909.5347): if `A` is normal, its cumulative
 word span is full by step `D² − dim(S₁(A)) + 1`. -/
 theorem cumulativeSpan_eq_top_of_isNormal_sharp [NeZero D]
-    (A : MPSTensor d D) (hN : Kraus.IsNormal A) :
+    (A : MPTensor α (Fin D)) (hN : Kraus.IsNormal A) :
     Kraus.cumulativeSpan A (D ^ 2 - Module.finrank ℂ (Kraus.wordSpan A 1) + 1) = ⊤ := by
   obtain ⟨N, _, hN⟩ := hN
   exact Kraus.cumulativeSpan_eq_top_of_wordSpan_eq_top_sharp A hN

@@ -16,6 +16,8 @@ new row. Norm bounds for these partial sums also give bounds for their
 reduced rational coordinates.
 -/
 
+open BoundarySDP
+
 namespace TNLean.MPS.AreaLaw
 
 namespace RationalRectMatrixCode

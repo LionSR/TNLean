@@ -81,19 +81,19 @@ private theorem bufferedWindow_outside_eq_iff (d n p s : ℕ)
 canonical local-algebra inclusion on integer intervals.
 Source: arXiv:1703.09188, Appendix, lines 2292--2295. -/
 theorem intervalCoordinates_localInclusion_eq_bufferedWindowMatrix
-    (d n p s : ℕ) (a : ℤ) (A : LocalAlgebra d (finiteChainRegion a n)) :
-    intervalCoordinates d (a - p) (p + (n + s))
+    (d n p s : ℕ) (a : ℤ) (A : LocalAlgebra (Fin d) (finiteChainRegion a n)) :
+    intervalCoordinates (Fin d) (a - p) (p + (n + s))
       (localInclusion (show finiteChainRegion a n ⊆
         finiteChainRegion (a - p) (p + (n + s)) by
           simpa only [Nat.add_assoc] using finiteChainRegion_subset_expanded a n p s) A) =
-      MPOTensor.bufferedWindowMatrix d n p s (intervalCoordinates d a n A) := by
+      MPOTensor.bufferedWindowMatrix d n p s (intervalCoordinates (Fin d) a n A) := by
   classical
   ext row col
   obtain ⟨⟨⟨pre, suf⟩, mid⟩, rfl⟩ :=
     (MPOTensor.bufferedWindowConfigEquiv d n p s).surjective row
   obtain ⟨⟨⟨pre', suf'⟩, mid'⟩, rfl⟩ :=
     (MPOTensor.bufferedWindowConfigEquiv d n p s).surjective col
-  have h := intervalCoordinates_localInclusion_apply d a n p s A
+  have h := intervalCoordinates_localInclusion_apply (Fin d) a n p s A
   rw! (castMode := .all) [Nat.add_assoc] at h
   rw [h]
   simp only [bufferedWindow_middle, bufferedWindow_outside_eq_iff,
@@ -122,10 +122,10 @@ theorem finiteChainLocalObservable_originalSiteHeisenbergWindow
         finiteChainRegion (a - p) (p + (3 * (2 * k) + s)) by
           simpa only [Nat.add_assoc] using
             finiteChainRegion_subset_expanded a (3 * (2 * k)) p s)
-      ((intervalCoordinates d a (3 * (2 * k))).symm
+      ((intervalCoordinates (Fin d) a (3 * (2 * k))).symm
         (MPOTensor.originalSiteHeisenbergInputWindow d k A)) =
-      localObservable d (finiteChainRegion a (3 * (2 * k)))
-        ((intervalCoordinates d a (3 * (2 * k))).symm
+      localObservable (Fin d) (finiteChainRegion a (3 * (2 * k)))
+        ((intervalCoordinates (Fin d) a (3 * (2 * k))).symm
           (MPOTensor.originalSiteHeisenbergOutputWindow k u v A)) := by
   classical
   let hΛ : finiteChainRegion a (3 * (2 * k)) ⊆
@@ -133,16 +133,16 @@ theorem finiteChainLocalObservable_originalSiteHeisenbergWindow
     simpa only [Nat.add_assoc] using
       finiteChainRegion_subset_expanded a (3 * (2 * k)) p s
   have hconj : finiteChainConjugation hU hN (a - p)
-      (localInclusion hΛ ((intervalCoordinates d a (3 * (2 * k))).symm
+      (localInclusion hΛ ((intervalCoordinates (Fin d) a (3 * (2 * k))).symm
         (MPOTensor.originalSiteHeisenbergInputWindow d k A))) =
-      localInclusion hΛ ((intervalCoordinates d a (3 * (2 * k))).symm
+      localInclusion hΛ ((intervalCoordinates (Fin d) a (3 * (2 * k))).symm
         (MPOTensor.originalSiteHeisenbergOutputWindow k u v A)) := by
-    apply EquivLike.injective (intervalCoordinates d (a - p) (p + (3 * (2 * k) + s)))
+    apply EquivLike.injective (intervalCoordinates (Fin d) (a - p) (p + (3 * (2 * k) + s)))
     simp only [intervalCoordinates_finiteChainConjugation,
       intervalCoordinates_localInclusion_eq_bufferedWindowMatrix,
       StarAlgEquiv.apply_symm_apply]
     exact MPOTensor.mpo_bufferedWindow_conjugation hU k p s hN S A
-  change localObservable d _ (finiteChainConjugation hU hN (a - p)
+  change localObservable (Fin d) _ (finiteChainConjugation hU hN (a - p)
     (localInclusion hΛ _)) = _
   rw [hconj, localObservable_localInclusion]
 
@@ -155,13 +155,13 @@ theorem intervalCoordinates_centralInclusion_originalSiteHeisenbergInputWindow
     (d k : ℕ) (a : ℤ)
     (A : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
       (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ) :
-    intervalCoordinates d a (3 * (2 * k))
+    intervalCoordinates (Fin d) a (3 * (2 * k))
       (localInclusion (show finiteChainRegion (a + (2 * k : ℕ)) (2 * k) ⊆
         finiteChainRegion a (3 * (2 * k)) by
           intro x hx
           simp only [finiteChainRegion, Finset.mem_Ico] at *
           omega)
-        ((intervalCoordinates d (a + (2 * k : ℕ)) (2 * k)).symm
+        ((intervalCoordinates (Fin d) (a + (2 * k : ℕ)) (2 * k)).symm
           (Matrix.reindex (MPOTensor.originalSiteHeisenbergCentreEquiv d k)
             (MPOTensor.originalSiteHeisenbergCentreEquiv d k) A))) =
       MPOTensor.originalSiteHeisenbergInputWindow d k A := by
@@ -170,9 +170,9 @@ theorem intervalCoordinates_centralInclusion_originalSiteHeisenbergInputWindow
   ext row col
   obtain ⟨⟨ex, c⟩, rfl⟩ := e.surjective row
   obtain ⟨⟨ex', c'⟩, rfl⟩ := e.surjective col
-  have h := intervalCoordinates_localInclusion_apply d (a + (2 * k : ℕ))
+  have h := intervalCoordinates_localInclusion_apply (Fin d) (a + (2 * k : ℕ))
     (2 * k) (2 * k) (2 * k)
-    ((intervalCoordinates d (a + (2 * k : ℕ)) (2 * k)).symm
+    ((intervalCoordinates (Fin d) (a + (2 * k : ℕ)) (2 * k)).symm
       (Matrix.reindex (MPOTensor.originalSiteHeisenbergCentreEquiv d k)
         (MPOTensor.originalSiteHeisenbergCentreEquiv d k) A))
   have ha : a + (2 * k : ℕ) - (2 * k : ℕ) = a := by omega
@@ -200,21 +200,21 @@ theorem exists_finiteChainLocalObservable_central_interval
     {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
       (Fin r × Fin ℓ) ℂ}
     (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
-    (B : LocalAlgebra d (finiteChainRegion (a + (2 * k : ℕ)) (2 * k))) :
-    ∃ C : LocalAlgebra d (finiteChainRegion a (3 * (2 * k))),
+    (B : LocalAlgebra (Fin d) (finiteChainRegion (a + (2 * k : ℕ)) (2 * k))) :
+    ∃ C : LocalAlgebra (Fin d) (finiteChainRegion a (3 * (2 * k))),
       ∀ (p s : ℕ) (hN : 1 < p + (3 * (2 * k) + s)),
         finiteChainLocalObservable hU hN (a - p)
           (show finiteChainRegion (a + (2 * k : ℕ)) (2 * k) ⊆
             finiteChainRegion (a - p) (p + (3 * (2 * k) + s)) by
               intro x hx
               simp only [finiteChainRegion, Finset.mem_Ico] at *
-              omega) B = localObservable d (finiteChainRegion a (3 * (2 * k))) C := by
+              omega) B = localObservable (Fin d) (finiteChainRegion a (3 * (2 * k))) C := by
   classical
   let E := MPOTensor.originalSiteHeisenbergCentreEquiv d k
   let A := Matrix.reindex E.symm E.symm
-    (intervalCoordinates d (a + (2 * k : ℕ)) (2 * k) B)
+    (intervalCoordinates (Fin d) (a + (2 * k : ℕ)) (2 * k) B)
   have hA : Matrix.reindex E E A =
-      intervalCoordinates d (a + (2 * k : ℕ)) (2 * k) B := by
+      intervalCoordinates (Fin d) (a + (2 * k : ℕ)) (2 * k) B := by
     ext row col
     simp [A, Matrix.reindex_apply]
   let hcentral : finiteChainRegion (a + (2 * k : ℕ)) (2 * k) ⊆
@@ -222,17 +222,17 @@ theorem exists_finiteChainLocalObservable_central_interval
     intro x hx
     simp only [finiteChainRegion, Finset.mem_Ico] at *
     omega
-  have hinput : (intervalCoordinates d a (3 * (2 * k))).symm
+  have hinput : (intervalCoordinates (Fin d) a (3 * (2 * k))).symm
       (MPOTensor.originalSiteHeisenbergInputWindow d k A) = localInclusion hcentral B := by
-    apply EquivLike.injective (intervalCoordinates d a (3 * (2 * k)))
+    apply EquivLike.injective (intervalCoordinates (Fin d) a (3 * (2 * k)))
     rw [StarAlgEquiv.apply_symm_apply]
     have h := intervalCoordinates_centralInclusion_originalSiteHeisenbergInputWindow d k a A
-    change intervalCoordinates d a (3 * (2 * k))
-      (localInclusion hcentral ((intervalCoordinates d (a + (2 * k : ℕ)) (2 * k)).symm
+    change intervalCoordinates (Fin d) a (3 * (2 * k))
+      (localInclusion hcentral ((intervalCoordinates (Fin d) (a + (2 * k : ℕ)) (2 * k)).symm
         (Matrix.reindex E E A))) = _ at h
     rw [hA, StarAlgEquiv.symm_apply_apply] at h
     exact h.symm
-  refine ⟨(intervalCoordinates d a (3 * (2 * k))).symm
+  refine ⟨(intervalCoordinates (Fin d) a (3 * (2 * k))).symm
     (MPOTensor.originalSiteHeisenbergOutputWindow k u v A), ?_⟩
   intro p s hN
   let hwindow : finiteChainRegion a (3 * (2 * k)) ⊆
@@ -246,24 +246,24 @@ theorem exists_finiteChainLocalObservable_central_interval
 
 
 private theorem localAlgebraHom_ext_singletons {d : ℕ} [NeZero d] {Λ : Finset ℤ}
-    (f g : LocalAlgebra d Λ →⋆ₐ[ℂ] AlgebraicLocalAlgebra d)
-    (h : ∀ (x : ℤ) (hx : x ∈ Λ) (A : LocalAlgebra d {x}),
+    (f g : LocalAlgebra (Fin d) Λ →⋆ₐ[ℂ] AlgebraicLocalAlgebra (Fin d))
+    (h : ∀ (x : ℤ) (hx : x ∈ Λ) (A : LocalAlgebra (Fin d) {x}),
       f (localInclusion (Finset.singleton_subset_iff.mpr hx) A) =
         g (localInclusion (Finset.singleton_subset_iff.mpr hx) A)) : f = g := by
   classical
   let S := StarAlgHom.equalizer f g
-  have hsingle : ∀ (x : ℤ), x ∈ Λ → (localObservable d {x}).range ≤
-      S.map (localObservable d Λ) := by
+  have hsingle : ∀ (x : ℤ), x ∈ Λ → (localObservable (Fin d) {x}).range ≤
+      S.map (localObservable (Fin d) Λ) := by
     intro x hx z hz
     obtain ⟨A, rfl⟩ := hz
     refine StarSubalgebra.mem_map.mpr
       ⟨localInclusion (Finset.singleton_subset_iff.mpr hx) A, h x hx A, ?_⟩
-    exact localObservable_localInclusion d _ A
+    exact localObservable_localInclusion (Fin d) _ A
   ext A
-  have hmem : localObservable d Λ A ∈ S.map (localObservable d Λ) :=
-    range_localObservable_le_of_singletons Λ (S.map (localObservable d Λ)) hsingle ⟨A, rfl⟩
+  have hmem : localObservable (Fin d) Λ A ∈ S.map (localObservable (Fin d) Λ) :=
+    range_localObservable_le_of_singletons Λ (S.map (localObservable (Fin d) Λ)) hsingle ⟨A, rfl⟩
   obtain ⟨X, hX, hEq⟩ := hmem
-  have hXA : X = A := localObservable_injective d Λ hEq
+  have hXA : X = A := localObservable_injective (Fin d) Λ hEq
   exact StarAlgHom.mem_equalizer f g A |>.mp (hXA ▸ hX)
 
 
@@ -274,15 +274,15 @@ private theorem exists_central_interval_output_of_bounds
     {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
       (Fin r × Fin ℓ) ℂ}
     (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
-    (B : LocalAlgebra d (finiteChainRegion (a + (2 * k : ℕ)) (2 * k))) :
-    ∃ C : LocalAlgebra d (finiteChainRegion a (3 * (2 * k))),
+    (B : LocalAlgebra (Fin d) (finiteChainRegion (a + (2 * k : ℕ)) (2 * k))) :
+    ∃ C : LocalAlgebra (Fin d) (finiteChainRegion a (3 * (2 * k))),
       ∀ (b : ℤ) (N : ℕ) (hN : 1 < N) (hl : b ≤ a)
         (hr : a + (3 * (2 * k) : ℕ) ≤ b + N),
         finiteChainLocalObservable hU hN b
           (show finiteChainRegion (a + (2 * k : ℕ)) (2 * k) ⊆ finiteChainRegion b N by
             intro x hx
             simp only [finiteChainRegion, Finset.mem_Ico] at *
-            omega) B = localObservable d (finiteChainRegion a (3 * (2 * k))) C := by
+            omega) B = localObservable (Fin d) (finiteChainRegion a (3 * (2 * k))) C := by
   classical
   obtain ⟨C, hC⟩ := exists_finiteChainLocalObservable_central_interval hU k a S B
   refine ⟨C, ?_⟩

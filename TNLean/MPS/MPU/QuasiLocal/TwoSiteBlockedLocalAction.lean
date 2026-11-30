@@ -43,30 +43,30 @@ theorem bufferedMPUQuasiLocalAut_central_interval
     (A : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
       (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ) :
     bufferedMPUQuasiLocalAut hU k hk S
-      (quasiLocalIntervalObservable d (a + (2 * k : ℕ)) (2 * k)
+      (quasiLocalIntervalObservable (Fin d) (a + (2 * k : ℕ)) (2 * k)
         (Matrix.reindex (MPOTensor.originalSiteHeisenbergCentreEquiv d k)
           (MPOTensor.originalSiteHeisenbergCentreEquiv d k) A)) =
-      quasiLocalIntervalObservable d a (3 * (2 * k))
+      quasiLocalIntervalObservable (Fin d) a (3 * (2 * k))
         (MPOTensor.originalSiteHeisenbergOutputWindow k u v A) := by
   classical
   let J := finiteChainRegion (a + (2 * k : ℕ)) (2 * k)
-  let B : LocalAlgebra d J := (intervalCoordinates d (a + (2 * k : ℕ)) (2 * k)).symm
+  let B : LocalAlgebra (Fin d) J := (intervalCoordinates (Fin d) (a + (2 * k : ℕ)) (2 * k)).symm
     (Matrix.reindex (MPOTensor.originalSiteHeisenbergCentreEquiv d k)
       (MPOTensor.originalSiteHeisenbergCentreEquiv d k) A)
   let hcentral : J ⊆ finiteChainRegion a (3 * (2 * k)) := by
     intro x hx
     simp only [J, finiteChainRegion, Finset.mem_Ico] at *
     omega
-  have hinput : (intervalCoordinates d a (3 * (2 * k))).symm
+  have hinput : (intervalCoordinates (Fin d) a (3 * (2 * k))).symm
       (MPOTensor.originalSiteHeisenbergInputWindow d k A) = localInclusion hcentral B := by
-    apply EquivLike.injective (intervalCoordinates d a (3 * (2 * k)))
+    apply EquivLike.injective (intervalCoordinates (Fin d) a (3 * (2 * k)))
     rw [StarAlgEquiv.apply_symm_apply]
     exact (intervalCoordinates_centralInclusion_originalSiteHeisenbergInputWindow d k a A).symm
   have hN : 1 < 0 + (3 * (2 * k) + 2 * k) := by omega
   have hSource := finiteChainLocalObservable_originalSiteHeisenbergWindow
     hU k 0 (2 * k) hN a S A
   rw [hinput, finiteChainLocalObservable_localInclusion] at hSource
-  have hSourceQ := congrArg (algebraicToQuasiLocal d) hSource
+  have hSourceQ := congrArg (algebraicToQuasiLocal (Fin d)) hSource
   let hJ : J ⊆ finiteChainRegion (a - (0 : ℕ)) (0 + (3 * (2 * k) + 2 * k)) := by
     intro x hx
     simp only [J, finiteChainRegion, Finset.mem_Ico] at *
@@ -79,7 +79,7 @@ theorem bufferedMPUQuasiLocalAut_central_interval
   have hF := bufferedMPUQuasiLocalAction_finiteChainConjugation hU k hk S
     J (a - (0 : ℕ)) (0 + (3 * (2 * k) + 2 * k)) hN hJ hb B
   rw [bufferedMPUQuasiLocalAut_apply]
-  change bufferedMPUQuasiLocalAction hU k hk S (quasiLocalObservable d J B) = _
+  change bufferedMPUQuasiLocalAction hU k hk S (quasiLocalObservable (Fin d) J B) = _
   rw [hF]
   exact hSourceQ
 
@@ -92,10 +92,10 @@ theorem bufferedMPUQuasiLocalAut_central_interval_four_output
     (A : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
       (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ) :
     bufferedMPUQuasiLocalAut hU k hk S
-      (quasiLocalIntervalObservable d (a + (2 * k : ℕ)) (2 * k)
+      (quasiLocalIntervalObservable (Fin d) (a + (2 * k : ℕ)) (2 * k)
         (Matrix.reindex (MPOTensor.originalSiteHeisenbergCentreEquiv d k)
           (MPOTensor.originalSiteHeisenbergCentreEquiv d k) A)) =
-      quasiLocalIntervalObservable d (a + (k : ℕ)) (4 * k)
+      quasiLocalIntervalObservable (Fin d) (a + (k : ℕ)) (4 * k)
         (Matrix.reindex (MPOTensor.originalSiteHeisenbergOutputCentreEquiv d k)
           (MPOTensor.originalSiteHeisenbergOutputCentreEquiv d k)
             (MPOTensor.twoLinkOutputObservable u v A)) := by
@@ -114,33 +114,44 @@ theorem blocked_bufferedMPUQuasiLocalAut_pair_interval [NeZero k]
     (a : ℤ)
     (A : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
       (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ) :
-    blockedAutomorphism d k (bufferedMPUQuasiLocalAut hU k hk S)
-      (quasiLocalIntervalObservable (Kraus.blockPhysDim d k) a 2
-        (Matrix.reindex (finTwoArrowEquiv (Fin (Kraus.blockPhysDim d k))).symm
-          (finTwoArrowEquiv (Fin (Kraus.blockPhysDim d k))).symm A)) =
-      quasiLocalIntervalObservable (Kraus.blockPhysDim d k) (a - 1) 4
-        (Matrix.reindex (MPOTensor.originalSiteHeisenbergOutputBlockEquiv
-          (Kraus.blockPhysDim d k))
-          (MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Kraus.blockPhysDim d k))
+    blockedAutomorphism (Fin d) k (bufferedMPUQuasiLocalAut hU k hk S)
+      (quasiLocalIntervalObservable (Fin k → Fin d) a 2
+        (Matrix.reindex
+          ((finTwoArrowEquiv (Fin (Kraus.blockPhysDim d k))).symm.trans
+            (Equiv.arrowCongr (Equiv.refl (Fin 2)) (Kraus.decodeBlockEquiv d k)))
+          ((finTwoArrowEquiv (Fin (Kraus.blockPhysDim d k))).symm.trans
+            (Equiv.arrowCongr (Equiv.refl (Fin 2)) (Kraus.decodeBlockEquiv d k))) A)) =
+      quasiLocalIntervalObservable (Fin k → Fin d) (a - 1) 4
+        (Matrix.reindex
+          ((MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Kraus.blockPhysDim d k)).trans
+            (Equiv.arrowCongr (Equiv.refl (Fin 4)) (Kraus.decodeBlockEquiv d k)))
+          ((MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Kraus.blockPhysDim d k)).trans
+            (Equiv.arrowCongr (Equiv.refl (Fin 4)) (Kraus.decodeBlockEquiv d k)))
           (MPOTensor.twoLinkOutputObservable u v A)) := by
-  have hE₂ : (finTwoArrowEquiv (Fin (Kraus.blockPhysDim d k))).symm.trans
-      (Kraus.blockedConfigEquiv d 2 k) = MPOTensor.originalSiteHeisenbergCentreEquiv d k := by
+  have hE₂ : ((finTwoArrowEquiv (Fin (Kraus.blockPhysDim d k))).symm.trans
+      (Equiv.arrowCongr (Equiv.refl (Fin 2)) (Kraus.decodeBlockEquiv d k))).trans
+      (Kraus.blockConfigEquiv (Fin d) 2 k) = MPOTensor.originalSiteHeisenbergCentreEquiv d k := by
     apply Equiv.ext
     intro c
     exact (MPOTensor.originalSiteHeisenbergCentreEquiv_eq_blockedConfigEquiv d k c).symm
-  have hInput : Matrix.reindex (Kraus.blockedConfigEquiv d 2 k)
-      (Kraus.blockedConfigEquiv d 2 k)
-      (Matrix.reindex (finTwoArrowEquiv (Fin (Kraus.blockPhysDim d k))).symm
-        (finTwoArrowEquiv (Fin (Kraus.blockPhysDim d k))).symm A) =
+  have hInput : Matrix.reindex (Kraus.blockConfigEquiv (Fin d) 2 k)
+      (Kraus.blockConfigEquiv (Fin d) 2 k)
+      (Matrix.reindex
+        ((finTwoArrowEquiv (Fin (Kraus.blockPhysDim d k))).symm.trans
+          (Equiv.arrowCongr (Equiv.refl (Fin 2)) (Kraus.decodeBlockEquiv d k)))
+        ((finTwoArrowEquiv (Fin (Kraus.blockPhysDim d k))).symm.trans
+          (Equiv.arrowCongr (Equiv.refl (Fin 2)) (Kraus.decodeBlockEquiv d k))) A) =
       Matrix.reindex (MPOTensor.originalSiteHeisenbergCentreEquiv d k)
         (MPOTensor.originalSiteHeisenbergCentreEquiv d k) A := by
     rw [← hE₂]
     rfl
-  have hOutput : Matrix.reindex (Kraus.blockedConfigEquiv d 4 k)
-      (Kraus.blockedConfigEquiv d 4 k)
-      (Matrix.reindex (MPOTensor.originalSiteHeisenbergOutputBlockEquiv
-        (Kraus.blockPhysDim d k))
-        (MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Kraus.blockPhysDim d k))
+  have hOutput : Matrix.reindex (Kraus.blockConfigEquiv (Fin d) 4 k)
+      (Kraus.blockConfigEquiv (Fin d) 4 k)
+      (Matrix.reindex
+        ((MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Kraus.blockPhysDim d k)).trans
+          (Equiv.arrowCongr (Equiv.refl (Fin 4)) (Kraus.decodeBlockEquiv d k)))
+        ((MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Kraus.blockPhysDim d k)).trans
+          (Equiv.arrowCongr (Equiv.refl (Fin 4)) (Kraus.decodeBlockEquiv d k)))
         (MPOTensor.twoLinkOutputObservable u v A)) =
       Matrix.reindex (MPOTensor.originalSiteHeisenbergOutputCentreEquiv d k)
         (MPOTensor.originalSiteHeisenbergOutputCentreEquiv d k)
@@ -150,7 +161,7 @@ theorem blocked_bufferedMPUQuasiLocalAut_pair_interval [NeZero k]
   have hStart : (a - 2) * (k : ℤ) + (2 * k : ℕ) = a * k := by push_cast; ring
   have hEnd : (a - 2) * (k : ℤ) + (k : ℕ) = (a - 1) * k := by ring
   rw [hStart, hEnd] at hF
-  apply EquivLike.injective (quasiLocalBlocking d k)
+  apply EquivLike.injective (quasiLocalBlocking (Fin d) k)
   rw [blockedAutomorphism_apply, StarAlgEquiv.apply_symm_apply,
     quasiLocalBlocking_quasiLocalIntervalObservable,
     quasiLocalBlocking_quasiLocalIntervalObservable, hInput, hOutput]
@@ -160,26 +171,27 @@ theorem blocked_bufferedMPUQuasiLocalAut_pair_interval [NeZero k]
 sites, for every observable in the complete input-pair algebra.
 Source: arXiv:1703.09188, Appendix, lines 2313–2318. -/
 theorem blocked_bufferedMPUQuasiLocalAut_pair_supportedIn [NeZero k]
-    (a : ℤ) {X : QuasiLocalAlgebra (Kraus.blockPhysDim d k)}
+    (a : ℤ) {X : QuasiLocalAlgebra (Fin k → Fin d)}
     (hX : QuasiLocalSupportedIn X (finiteChainRegion a 2)) :
     QuasiLocalSupportedIn
-      (blockedAutomorphism d k (bufferedMPUQuasiLocalAut hU k hk S) X)
+      (blockedAutomorphism (Fin d) k (bufferedMPUQuasiLocalAut hU k hk S) X)
       (finiteChainRegion (a - 1) 4) := by
   classical
   obtain ⟨B, rfl⟩ := hX
-  let E := (finTwoArrowEquiv (Fin (Kraus.blockPhysDim d k))).symm
+  let E := (finTwoArrowEquiv (Fin (Kraus.blockPhysDim d k))).symm.trans
+    (Equiv.arrowCongr (Equiv.refl (Fin 2)) (Kraus.decodeBlockEquiv d k))
   let A := Matrix.reindex E.symm E.symm
-    (intervalCoordinates (Kraus.blockPhysDim d k) a 2 B)
+    (intervalCoordinates (Fin k → Fin d) a 2 B)
   have hA : Matrix.reindex E E A =
-      intervalCoordinates (Kraus.blockPhysDim d k) a 2 B := by
+      intervalCoordinates (Fin k → Fin d) a 2 B := by
     ext row col
     simp only [A, Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm,
       Equiv.apply_symm_apply]
-  have hinput : quasiLocalIntervalObservable (Kraus.blockPhysDim d k) a 2
+  have hinput : quasiLocalIntervalObservable (Fin k → Fin d) a 2
       (Matrix.reindex E E A) = quasiLocalObservable _ (finiteChainRegion a 2) B := by
     rw [hA, quasiLocalIntervalObservable_apply, StarAlgEquiv.symm_apply_apply]
   have h := blocked_bufferedMPUQuasiLocalAut_pair_interval hU k hk S a A
-  change blockedAutomorphism d k (bufferedMPUQuasiLocalAut hU k hk S)
+  change blockedAutomorphism (Fin d) k (bufferedMPUQuasiLocalAut hU k hk S)
     (quasiLocalIntervalObservable _ a 2 (Matrix.reindex E E A)) = _ at h
   rw [hinput] at h
   exact ⟨_, h.symm⟩
@@ -188,10 +200,10 @@ theorem blocked_bufferedMPUQuasiLocalAut_pair_supportedIn [NeZero k]
 nearest-neighbour support for every blocked singleton.
 Source: arXiv:1703.09188, Appendix, lines 2313–2318. -/
 theorem blocked_bufferedMPUQuasiLocalAut_singleton_supportedIn [NeZero k]
-    (x : ℤ) {X : QuasiLocalAlgebra (Kraus.blockPhysDim d k)}
+    (x : ℤ) {X : QuasiLocalAlgebra (Fin k → Fin d)}
     (hX : QuasiLocalSupportedIn X {x}) :
     QuasiLocalSupportedIn
-      (blockedAutomorphism d k (bufferedMPUQuasiLocalAut hU k hk S) X)
+      (blockedAutomorphism (Fin d) k (bufferedMPUQuasiLocalAut hU k hk S) X)
       (finiteChainRegion (x - 1) 3) := by
   have hleft : ({x} : Finset ℤ) ⊆ finiteChainRegion (x - 1) 2 := by
     simp only [Finset.singleton_subset_iff, finiteChainRegion, Finset.mem_Ico]
@@ -215,21 +227,21 @@ propagation needed by the GNVW support-factor construction. It is derived
 from the literal pair action, not supplied as a locality hypothesis.
 Source: arXiv:1703.09188, Appendix, lines 2313–2318. -/
 theorem blocked_bufferedMPUQuasiLocalAut_propagatesWithin [NeZero k] :
-    PropagatesWithin (blockedAutomorphism d k (bufferedMPUQuasiLocalAut hU k hk S))
+    PropagatesWithin (blockedAutomorphism (Fin d) k (bufferedMPUQuasiLocalAut hU k hk S))
       (Finset.Icc (-1) 1) := by
   classical
   intro Λ X hX
   obtain ⟨A, rfl⟩ := hX
-  let b := Kraus.blockPhysDim d k
-  let ω := blockedAutomorphism d k (bufferedMPUQuasiLocalAut hU k hk S)
+  let β := Fin k → Fin d
+  let ω := blockedAutomorphism (Fin d) k (bufferedMPUQuasiLocalAut hU k hk S)
   let K := regionSumset Λ (Finset.Icc (-1) 1)
-  let T := (quasiLocalObservable b K).range.comap
-    (ω.toStarAlgHom.comp (algebraicToQuasiLocal b))
-  have hsites : ∀ x ∈ Λ, (localObservable b {x}).range ≤ T := by
+  let T := (quasiLocalObservable β K).range.comap
+    (ω.toStarAlgHom.comp (algebraicToQuasiLocal β))
+  have hsites : ∀ x ∈ Λ, (localObservable β {x}).range ≤ T := by
     intro x hx z hz
     obtain ⟨B, rfl⟩ := hz
     have h := blocked_bufferedMPUQuasiLocalAut_singleton_supportedIn hU k hk S x
-      (show QuasiLocalSupportedIn (quasiLocalObservable b {x} B) {x} from ⟨B, rfl⟩)
+      (show QuasiLocalSupportedIn (quasiLocalObservable β {x} B) {x} from ⟨B, rfl⟩)
     have hsub : finiteChainRegion (x - 1) 3 ⊆ K := by
       intro y hy
       have hy' := Finset.mem_Ico.mp hy

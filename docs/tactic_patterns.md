@@ -5546,3 +5546,16 @@ spectral split → block extraction → MPV calculation → strict bounds
 - **Abstraction:** a coordinate lemma for regrouping active direct sums with
   one-dimensional zero complements, if a second example requires the same
   construction.
+
+### Finite-domain `Equiv.ofBijective` obligations via `fin_cases k <;> decide` — candidate
+- **Pattern:** construct an equivalence between small `Fin`-indexed edge/index
+  sets on a concrete finite lattice via `Equiv.ofBijective` whose injectivity
+  and surjectivity obligations are each discharged by
+  `(by fin_cases k <;> decide : ...)`.
+- **Seen:** twelve occurrences in
+  `TNLean/PEPS/Examples/Cluster/HoneycombFacePartition.lean` (`internalIndex`,
+  `boundaryIndex`, `internalEquiv`, `boundaryEquiv`, `incidentIndex`,
+  `incidentEquiv`, `rowEquiv`, `rolePair`, `roleEquiv`, 2026-11-30).
+- **Abstraction (proposed):** a tiny finite-index `Equiv.ofBijective` wrapper or
+  `fin_cases`/`decide` helper once a second concrete lattice example file
+  repeats the same pattern.

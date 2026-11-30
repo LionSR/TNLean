@@ -37,7 +37,7 @@ namespace SpinChain
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300–2306. -/
 @[simp] theorem finiteChainConjugation_symm_apply
     {d D : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U)
-    {N : ℕ} (hN : 1 < N) (a : ℤ) (B : LocalAlgebra d (finiteChainRegion a N)) :
+    {N : ℕ} (hN : 1 < N) (a : ℤ) (B : LocalAlgebra (Fin d) (finiteChainRegion a N)) :
     (finiteChainConjugation hU hN a).symm B =
       star (finiteChainMPOMatrix U N a) * B * finiteChainMPOMatrix U N a := rfl
 
@@ -61,9 +61,9 @@ theorem finiteChainConjugation_symm_mem_range_of_twoSiteStandardForm_buffers
     (hGeometry : ∀ x ∈ finiteChainRegion a N \ K,
       a ≤ x - (2 * k : ℕ) ∧ x + (4 * k : ℕ) ≤ a + N ∧
         Disjoint (finiteChainRegion (x - (2 * k : ℕ)) (3 * (2 * k))) J)
-    (B : LocalAlgebra d J) :
+    (B : LocalAlgebra (Fin d) J) :
     (finiteChainConjugation hU hN a).symm (localInclusion hJ B) ∈
-      Set.range (localInclusion (d := d) hK) := by
+      Set.range (localInclusion (α := Fin d) hK) := by
   classical
   have hd : d ≠ 0 := by
     intro hd
@@ -97,11 +97,11 @@ theorem finiteChainConjugation_symm_mem_range_of_twoSiteStandardForm_buffers
   have hlen : p + (3 * (2 * k) + s) = N := by dsimp [p, s, b]; omega
   have hActual : finiteChainLocalObservable hU hN a
       (Finset.singleton_subset_iff.mpr (Finset.mem_sdiff.mp hx).1) C =
-      localObservable d Δ A := by
+      localObservable (Fin d) Δ A := by
     simpa only [hb, hlen, finiteChainLocalObservable_localInclusion] using
       hA p s (show 1 < p + (3 * (2 * k) + s) by omega)
   refine ⟨Δ, hΔ, hdisjoint, A, ?_⟩
-  apply localObservable_injective d (finiteChainRegion a N)
+  apply localObservable_injective (Fin d) (finiteChainRegion a N)
   rw [localObservable_localInclusion]
   exact hActual.symm
 
@@ -130,9 +130,9 @@ theorem finiteChainConjugation_symm_mem_range_bufferedRegion
     (S : MPOTensor.TwoSiteStandardFormData
       (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
     (hJ : finiteChainRegion b L ⊆ finiteChainRegion a N)
-    (B : LocalAlgebra d (finiteChainRegion b L)) :
+    (B : LocalAlgebra (Fin d) (finiteChainRegion b L)) :
     (finiteChainConjugation hU hN a).symm (localInclusion hJ B) ∈
-      Set.range (localInclusion (d := d)
+      Set.range (localInclusion (α := Fin d)
         (show finiteInverseBufferedRegion k N a b L ⊆ finiteChainRegion a N from
           Finset.inter_subset_left)) := by
   apply finiteChainConjugation_symm_mem_range_of_twoSiteStandardForm_buffers

@@ -147,7 +147,7 @@ private abbrev InputExterior (d k p s : ℕ) :=
 half-blocks, followed by those four half-blocks. -/
 noncomputable def threeBlockOutputConfigEquiv (d k p s : ℕ) (a : ℤ) :
     (OutputExterior d k p s × Quad d k) ≃
-      SpinChain.Config d (SpinChain.finiteChainRegion a (p + (3 * (2 * k) + s))) := by
+      SpinChain.Config (Fin d) (SpinChain.finiteChainRegion a (p + (3 * (2 * k) + s))) := by
   let e₁ := outerShuffle (Fin p → Fin d) (Half d k × Half d k)
     (Fin s → Fin d) (Quad d k)
   let e₂ := (Equiv.refl (Fin p → Fin d)).prodCongr
@@ -161,7 +161,7 @@ noncomputable def threeBlockOutputConfigEquiv (d k p s : ℕ) (a : ℤ) :
 complete block, followed by the central input pair. -/
 noncomputable def threeBlockInputConfigEquiv (d k p s : ℕ) (a : ℤ) :
     (InputExterior d k p s × Pair d k) ≃
-      SpinChain.Config d (SpinChain.finiteChainRegion a (p + (3 * (2 * k) + s))) := by
+      SpinChain.Config (Fin d) (SpinChain.finiteChainRegion a (p + (3 * (2 * k) + s))) := by
   let e₁ := outerShuffle (Fin p → Fin d) (PairLabel d k × PairLabel d k)
     (Fin s → Fin d) (Pair d k)
   let e₂ := (Equiv.refl (Fin p → Fin d)).prodCongr

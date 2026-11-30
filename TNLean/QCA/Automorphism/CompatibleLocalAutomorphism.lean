@@ -62,56 +62,56 @@ the universal property then makes them inverse on the whole algebraic local alge
 
 Source context: arXiv:1703.09188, Appendix, lines 2292--2306, where compatible local actions are
 assembled on the local algebra and then extended to its norm completion. -/
-structure CompatibleLocalAutomorphism (d : ℕ) where
+structure CompatibleLocalAutomorphism (α : Type*) [Fintype α] [DecidableEq α] where
   /-- The forward finite-local family. -/
-  forward : (Λ : Finset ℤ) → LocalAlgebra d Λ →⋆ₐ[ℂ] AlgebraicLocalAlgebra d
+  forward : (Λ : Finset ℤ) → LocalAlgebra α Λ →⋆ₐ[ℂ] AlgebraicLocalAlgebra α
   /-- The inverse finite-local family. -/
-  inverse : (Λ : Finset ℤ) → LocalAlgebra d Λ →⋆ₐ[ℂ] AlgebraicLocalAlgebra d
+  inverse : (Λ : Finset ℤ) → LocalAlgebra α Λ →⋆ₐ[ℂ] AlgebraicLocalAlgebra α
   /-- The forward family is compatible with canonical inclusions. -/
-  forward_compatible : ∀ (Λ Γ : Finset ℤ) (h : Λ ⊆ Γ) (A : LocalAlgebra d Λ),
+  forward_compatible : ∀ (Λ Γ : Finset ℤ) (h : Λ ⊆ Γ) (A : LocalAlgebra α Λ),
     forward Γ (localInclusion h A) = forward Λ A
   /-- The inverse family is compatible with canonical inclusions. -/
-  inverse_compatible : ∀ (Λ Γ : Finset ℤ) (h : Λ ⊆ Γ) (A : LocalAlgebra d Λ),
+  inverse_compatible : ∀ (Λ Γ : Finset ℤ) (h : Λ ⊆ Γ) (A : LocalAlgebra α Λ),
     inverse Γ (localInclusion h A) = inverse Λ A
   /-- Applying the lifted inverse after the forward family fixes every finite representative. -/
-  inverse_forward : ∀ (Λ : Finset ℤ) (A : LocalAlgebra d Λ),
+  inverse_forward : ∀ (Λ : Finset ℤ) (A : LocalAlgebra α Λ),
     algebraicLocalAlgebraLift inverse inverse_compatible (forward Λ A) =
-      localObservable d Λ A
+      localObservable α Λ A
   /-- Applying the lifted forward map after the inverse family fixes every finite representative. -/
-  forward_inverse : ∀ (Λ : Finset ℤ) (A : LocalAlgebra d Λ),
+  forward_inverse : ∀ (Λ : Finset ℤ) (A : LocalAlgebra α Λ),
     algebraicLocalAlgebraLift forward forward_compatible (inverse Λ A) =
-      localObservable d Λ A
+      localObservable α Λ A
 
 namespace CompatibleLocalAutomorphism
 
-variable {d : ℕ} (F : CompatibleLocalAutomorphism d)
+variable {α : Type*} [Fintype α] [DecidableEq α] (F : CompatibleLocalAutomorphism α)
 
 /-- The star-algebra homomorphism induced by the compatible forward finite-local family. -/
 noncomputable def forwardHom :
-    AlgebraicLocalAlgebra d →⋆ₐ[ℂ] AlgebraicLocalAlgebra d :=
+    AlgebraicLocalAlgebra α →⋆ₐ[ℂ] AlgebraicLocalAlgebra α :=
   algebraicLocalAlgebraLift F.forward F.forward_compatible
 
 /-- The star-algebra homomorphism induced by the compatible inverse finite-local family. -/
 noncomputable def inverseHom :
-    AlgebraicLocalAlgebra d →⋆ₐ[ℂ] AlgebraicLocalAlgebra d :=
+    AlgebraicLocalAlgebra α →⋆ₐ[ℂ] AlgebraicLocalAlgebra α :=
   algebraicLocalAlgebraLift F.inverse F.inverse_compatible
 
 /-- The forward algebraic-local map agrees with the supplied finite-local family. -/
 @[simp]
-lemma forwardHom_localObservable (Λ : Finset ℤ) (A : LocalAlgebra d Λ) :
-    F.forwardHom (localObservable d Λ A) = F.forward Λ A :=
+lemma forwardHom_localObservable (Λ : Finset ℤ) (A : LocalAlgebra α Λ) :
+    F.forwardHom (localObservable α Λ A) = F.forward Λ A :=
   rfl
 
 /-- The inverse algebraic-local map agrees with the supplied finite-local family. -/
 @[simp]
-lemma inverseHom_localObservable (Λ : Finset ℤ) (A : LocalAlgebra d Λ) :
-    F.inverseHom (localObservable d Λ A) = F.inverse Λ A :=
+lemma inverseHom_localObservable (Λ : Finset ℤ) (A : LocalAlgebra α Λ) :
+    F.inverseHom (localObservable α Λ A) = F.inverse Λ A :=
   rfl
 
 /-- Compatible mutually inverse finite-local families induce a star-algebra equivalence of the
 algebraic local algebra. -/
 noncomputable def algebraicEquiv :
-    AlgebraicLocalAlgebra d ≃⋆ₐ[ℂ] AlgebraicLocalAlgebra d where
+    AlgebraicLocalAlgebra α ≃⋆ₐ[ℂ] AlgebraicLocalAlgebra α where
   toFun := F.forwardHom
   invFun := F.inverseHom
   left_inv A := by
@@ -127,28 +127,28 @@ noncomputable def algebraicEquiv :
 
 /-- The algebraic-local equivalence evaluates by the lifted forward homomorphism. -/
 @[simp]
-lemma algebraicEquiv_apply (A : AlgebraicLocalAlgebra d) :
+lemma algebraicEquiv_apply (A : AlgebraicLocalAlgebra α) :
     F.algebraicEquiv A = F.forwardHom A :=
   rfl
 
 /-- The inverse algebraic-local equivalence evaluates by the lifted inverse homomorphism. -/
 @[simp]
-lemma algebraicEquiv_symm_apply (A : AlgebraicLocalAlgebra d) :
+lemma algebraicEquiv_symm_apply (A : AlgebraicLocalAlgebra α) :
     F.algebraicEquiv.symm A = F.inverseHom A :=
   rfl
 
 /-- The forward finite-local family preserves the operator norm on every finite region. -/
-def ForwardNormPreserving [NeZero d] : Prop :=
-  ∀ (Λ : Finset ℤ) (A : LocalAlgebra d Λ), ‖F.forward Λ A‖ = ‖A‖
+def ForwardNormPreserving [Nonempty α] : Prop :=
+  ∀ (Λ : Finset ℤ) (A : LocalAlgebra α Λ), ‖F.forward Λ A‖ = ‖A‖
 
-variable [NeZero d]
+variable [Nonempty α]
 
 /-- A local forward norm formula extends to every algebraic-local observable. -/
 lemma norm_algebraicEquiv (hF : F.ForwardNormPreserving)
-    (A : AlgebraicLocalAlgebra d) : ‖F.algebraicEquiv A‖ = ‖A‖ := by
+    (A : AlgebraicLocalAlgebra α) : ‖F.algebraicEquiv A‖ = ‖A‖ := by
   induction A using DirectLimit.induction with
   | _ Λ A =>
-      change ‖F.forward Λ A‖ = ‖localObservable d Λ A‖
+      change ‖F.forward Λ A‖ = ‖localObservable α Λ A‖
       rw [hF, norm_localObservable]
 
 /-- The induced forward algebraic-local equivalence is an isometry when the forward finite-local
@@ -166,14 +166,14 @@ lemma algebraicEquiv_symm_isometry (hF : F.ForwardNormPreserving) :
 /-- The inverse algebraic-local equivalence preserves norm; no separate inverse norm hypothesis is
 needed. -/
 lemma norm_algebraicEquiv_symm (hF : F.ForwardNormPreserving)
-    (A : AlgebraicLocalAlgebra d) : ‖F.algebraicEquiv.symm A‖ = ‖A‖ :=
+    (A : AlgebraicLocalAlgebra α) : ‖F.algebraicEquiv.symm A‖ = ‖A‖ :=
   (F.algebraicEquiv_symm_isometry hF).norm_map_of_map_zero
     (map_zero F.algebraicEquiv.symm) A
 
 /-- The algebraic-local equivalence extends to a star-algebra equivalence of the quasi-local
 completion when its forward finite-local family preserves norm. -/
 noncomputable def quasiLocalEquiv (hF : F.ForwardNormPreserving) :
-    QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d :=
+    QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α :=
   UniformSpace.Completion.mapStarAlgEquiv F.algebraicEquiv
     (F.algebraicEquiv_isometry hF).continuous
     (F.algebraicEquiv_symm_isometry hF).continuous
@@ -182,18 +182,18 @@ noncomputable def quasiLocalEquiv (hF : F.ForwardNormPreserving) :
 subalgebra. -/
 @[simp]
 lemma quasiLocalEquiv_algebraicToQuasiLocal
-    (hF : F.ForwardNormPreserving) (A : AlgebraicLocalAlgebra d) :
-    F.quasiLocalEquiv hF (algebraicToQuasiLocal d A) =
-      algebraicToQuasiLocal d (F.algebraicEquiv A) :=
+    (hF : F.ForwardNormPreserving) (A : AlgebraicLocalAlgebra α) :
+    F.quasiLocalEquiv hF (algebraicToQuasiLocal α A) =
+      algebraicToQuasiLocal α (F.algebraicEquiv A) :=
   UniformSpace.Completion.mapStarAlgEquiv_coe _ _ _ A
 
 /-- The inverse completed equivalence agrees with the inverse algebraic-local equivalence on the
 dense canonical subalgebra. -/
 @[simp]
 lemma quasiLocalEquiv_symm_algebraicToQuasiLocal
-    (hF : F.ForwardNormPreserving) (A : AlgebraicLocalAlgebra d) :
-    (F.quasiLocalEquiv hF).symm (algebraicToQuasiLocal d A) =
-      algebraicToQuasiLocal d (F.algebraicEquiv.symm A) := by
+    (hF : F.ForwardNormPreserving) (A : AlgebraicLocalAlgebra α) :
+    (F.quasiLocalEquiv hF).symm (algebraicToQuasiLocal α A) =
+      algebraicToQuasiLocal α (F.algebraicEquiv.symm A) := by
   exact UniformSpace.Completion.mapStarAlgEquiv_coe
     F.algebraicEquiv.symm
     (F.algebraicEquiv_symm_isometry hF).continuous
@@ -202,9 +202,9 @@ lemma quasiLocalEquiv_symm_algebraicToQuasiLocal
 /-- The completed equivalence evaluates on a finite-region observable by the supplied forward
 finite-local family. -/
 lemma quasiLocalEquiv_quasiLocalObservable
-    (hF : F.ForwardNormPreserving) (Λ : Finset ℤ) (A : LocalAlgebra d Λ) :
-    F.quasiLocalEquiv hF (quasiLocalObservable d Λ A) =
-      algebraicToQuasiLocal d (F.forward Λ A) := by
+    (hF : F.ForwardNormPreserving) (Λ : Finset ℤ) (A : LocalAlgebra α Λ) :
+    F.quasiLocalEquiv hF (quasiLocalObservable α Λ A) =
+      algebraicToQuasiLocal α (F.forward Λ A) := by
   rw [quasiLocalObservable, StarAlgHom.comp_apply,
     quasiLocalEquiv_algebraicToQuasiLocal, algebraicEquiv_apply,
     forwardHom_localObservable]
@@ -212,9 +212,9 @@ lemma quasiLocalEquiv_quasiLocalObservable
 /-- The inverse completed equivalence evaluates on a finite-region observable by the supplied
 inverse finite-local family. -/
 lemma quasiLocalEquiv_symm_quasiLocalObservable
-    (hF : F.ForwardNormPreserving) (Λ : Finset ℤ) (A : LocalAlgebra d Λ) :
-    (F.quasiLocalEquiv hF).symm (quasiLocalObservable d Λ A) =
-      algebraicToQuasiLocal d (F.inverse Λ A) := by
+    (hF : F.ForwardNormPreserving) (Λ : Finset ℤ) (A : LocalAlgebra α Λ) :
+    (F.quasiLocalEquiv hF).symm (quasiLocalObservable α Λ A) =
+      algebraicToQuasiLocal α (F.inverse Λ A) := by
   rw [quasiLocalObservable, StarAlgHom.comp_apply,
     quasiLocalEquiv_symm_algebraicToQuasiLocal, algebraicEquiv_symm_apply,
     inverseHom_localObservable]
@@ -222,14 +222,14 @@ lemma quasiLocalEquiv_symm_quasiLocalObservable
 /-- A finite-local support bound for the forward family: an observable initially represented in
 `Λ` is sent to one represented in `Λ + 𝓝`. -/
 def MapsSupportWithin (𝓝 : Finset ℤ) : Prop :=
-  ∀ (Λ : Finset ℤ) (A : LocalAlgebra d Λ),
+  ∀ (Λ : Finset ℤ) (A : LocalAlgebra α Λ),
     SupportedIn (F.forward Λ A) (regionSumset Λ 𝓝)
 
 /-- The forward family commutes with unit translation on every finite-region representative. -/
 def CommutesWithUnitTranslation : Prop :=
-  ∀ (Λ : Finset ℤ) (A : LocalAlgebra d Λ),
-    F.forward (translateRegion 1 Λ) (localTranslation d 1 Λ A) =
-      algebraicLocalTranslation d 1 (F.forward Λ A)
+  ∀ (Λ : Finset ℤ) (A : LocalAlgebra α Λ),
+    F.forward (translateRegion 1 Λ) (localTranslation α 1 Λ A) =
+      algebraicLocalTranslation α 1 (F.forward Λ A)
 
 /-- A finite-local support bound gives the same propagation neighborhood for the completed
 automorphism. -/
@@ -242,18 +242,18 @@ theorem propagatesWithin_quasiLocalEquiv
   obtain ⟨B, hB⟩ := hsupp Λ A
   exact ⟨B, by rw [quasiLocalObservable, StarAlgHom.comp_apply, hB]⟩
 
-omit [NeZero d] in
+omit [Nonempty α] in
 /-- The finite-local unit-translation formula implies commutation of the induced algebraic-local
 map with unit translation. -/
 lemma algebraicEquiv_commutes_unitTranslation (htrans : F.CommutesWithUnitTranslation)
-    (A : AlgebraicLocalAlgebra d) :
-    F.algebraicEquiv (algebraicLocalTranslation d 1 A) =
-      algebraicLocalTranslation d 1 (F.algebraicEquiv A) := by
+    (A : AlgebraicLocalAlgebra α) :
+    F.algebraicEquiv (algebraicLocalTranslation α 1 A) =
+      algebraicLocalTranslation α 1 (F.algebraicEquiv A) := by
   induction A using DirectLimit.induction with
   | _ Λ A =>
       change F.algebraicEquiv
-          (algebraicLocalTranslation d 1 (localObservable d Λ A)) =
-        algebraicLocalTranslation d 1 (F.algebraicEquiv (localObservable d Λ A))
+          (algebraicLocalTranslation α 1 (localObservable α Λ A)) =
+        algebraicLocalTranslation α 1 (F.algebraicEquiv (localObservable α Λ A))
       rw [algebraicLocalTranslation_localObservable, algebraicEquiv_apply,
         forwardHom_localObservable, algebraicEquiv_apply, forwardHom_localObservable,
         htrans]
@@ -264,16 +264,16 @@ theorem translationCovariant_quasiLocalEquiv
     (hF : F.ForwardNormPreserving) (htrans : F.CommutesWithUnitTranslation) :
     TranslationCovariant (F.quasiLocalEquiv hF) := by
   rw [translationCovariant_iff_commute_one]
-  change F.quasiLocalEquiv hF * quasiLocalTranslation d 1 =
-    quasiLocalTranslation d 1 * F.quasiLocalEquiv hF
+  change F.quasiLocalEquiv hF * quasiLocalTranslation α 1 =
+    quasiLocalTranslation α 1 * F.quasiLocalEquiv hF
   apply DFunLike.coe_injective
   refine UniformSpace.Completion.ext
     (StarAlgEquiv.isometry _).continuous (StarAlgEquiv.isometry _).continuous ?_
   intro A
   change F.quasiLocalEquiv hF
-      (quasiLocalTranslation d 1 (algebraicToQuasiLocal d A)) =
-    quasiLocalTranslation d 1
-      (F.quasiLocalEquiv hF (algebraicToQuasiLocal d A))
+      (quasiLocalTranslation α 1 (algebraicToQuasiLocal α A)) =
+    quasiLocalTranslation α 1
+      (F.quasiLocalEquiv hF (algebraicToQuasiLocal α A))
   simp only [quasiLocalTranslation_algebraicToQuasiLocal,
     quasiLocalEquiv_algebraicToQuasiLocal]
   rw [F.algebraicEquiv_commutes_unitTranslation htrans]

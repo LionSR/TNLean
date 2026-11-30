@@ -229,7 +229,7 @@ theorem exists_faithful_quasiLocalExpectation_density_support_of_leftCanonical
         τ.PosSemidef ∧ Matrix.trace τ = 1 ∧
         (∀ (a : ℤ) (X : Matrix (Cfg d k) (Cfg d k) ℂ),
           quasiLocalExpectation A hA hρ hFix htr
-            (quasiLocalIntervalObservable d a k X) = Matrix.trace (τ * X)) ∧
+            (quasiLocalIntervalObservable (Fin d) a k X) = Matrix.trace (τ * X)) ∧
         LinearMap.range (Matrix.toEuclideanLin τ) = ((groundSpace B k).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap) := by
   obtain ⟨E, hE, V, B, σ, hV, hVrange, hCorner, hσEq, hσ, hB,

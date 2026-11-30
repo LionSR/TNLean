@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Channel.Schmidt.Trimming
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.SpanEncodings
 
 /-!
@@ -116,23 +117,6 @@ theorem norm_sub_assembleLeftColumns_le
     _ = (m : ℝ) * θ ^ 2 := by simp
     _ = (Real.sqrt m * θ) ^ 2 := by
       rw [mul_pow, Real.sq_sqrt (by positivity : (0 : ℝ) ≤ m)]
-
-/-- Applying an isometry on the auxiliary right factor preserves the Euclidean norm. -/
-theorem norm_rightApply_eq_of_isometry
-    {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ] [DecidableEq β]
-    (W : Matrix γ β ℂ) (hW : Wᴴ * W = 1) (u : EuclideanSpace ℂ (α × β)) :
-    ‖rightApply W u‖ = ‖u‖ := by
-  classical
-  let J := (1 : Matrix α α ℂ) ⊗ₖ W
-  have hJ : Jᴴ * J = 1 := by
-    simp only [J, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
-      ← Matrix.mul_kronecker_mul, Matrix.one_mul, hW, Matrix.one_kronecker_one]
-  have h : rightApply W u = WithLp.toLp 2 (J *ᵥ WithLp.ofLp u) := by
-    ext ⟨x, a⟩
-    simp [J, rightApply, Matrix.mul_apply, Matrix.mulVec, dotProduct,
-      Fintype.sum_prod_type, Matrix.one_apply, Matrix.kroneckerMap_apply, mul_comm]
-  rw [h]
-  exact norm_toLp_mulVec_of_isometry J hJ u
 
 /-- Transport a right-extended cut vector back to the physical chain coordinates. -/
 noncomputable def physicalRightApply

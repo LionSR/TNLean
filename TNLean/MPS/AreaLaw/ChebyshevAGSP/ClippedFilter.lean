@@ -7,6 +7,7 @@ import TNLean.MPS.AreaLaw.ChebyshevAGSP.ClippedHamiltonian
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.PhysicalRobustness
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.PolynomialRank
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.Gap.PositiveGapUniqueness
 import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.FavorableParameters
@@ -72,62 +73,6 @@ open Matrix Polynomial
 open scoped BigOperators InnerProductSpace Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw
-
-private theorem canonical_rankOne_gap {n : Type*} [Fintype n] [DecidableEq n]
-    {B : Matrix n n ℂ} (hB : B.IsHermitian) (j0 : n) (g : ℝ)
-    (hgap : ∀ j, j ≠ j0 → hB.eigenvalues j0 + g ≤ hB.eigenvalues j) :
-    (B - (hB.eigenvalues j0 : ℂ) • 1 - (g : ℂ) •
-      (1 - vecMulVec (WithLp.ofLp (hB.eigenvectorBasis j0))
-        (star (WithLp.ofLp (hB.eigenvectorBasis j0))))).PosSemidef := by
-  let b := hB.eigenvectorBasis
-  let D := B - (hB.eigenvalues j0 : ℂ) • 1 - (g : ℂ) •
-    (1 - vecMulVec (WithLp.ofLp (b j0)) (star (WithLp.ofLp (b j0))))
-  let d := fun j ↦ if j = j0 then 0 else hB.eigenvalues j - hB.eigenvalues j0 - g
-  have hd (j : n) : 0 ≤ d j := by
-    dsimp only [d]
-    split_ifs with hj
-    · exact le_rfl
-    · linarith [hgap j hj]
-  have hdiag (j : n) : toEuclideanLin D (b j) = (d j : ℂ) • b j := by
-    have heigen : toEuclideanLin B (b j) = (hB.eigenvalues j : ℂ) • b j :=
-      hB.toEuclideanCLM_eigenvectorBasis j
-    simp only [D, map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, toLpLin_one,
-      LinearMap.id_apply, toEuclideanLin_vecMulVec_star_self_apply, heigen]
-    by_cases hj : j = j0
-    · subst j
-      rw [b.inner_eq_one]
-      simp only [one_smul, sub_self, smul_zero, d, ite_true, Complex.ofReal_zero, zero_smul]
-    · rw [b.inner_eq_zero (Ne.symm hj)]
-      simp only [zero_smul, sub_zero, d, ite_eq_right hj]
-      push_cast
-      module
-  change D.PosSemidef
-  rw [← isPositive_toEuclideanLin_iff]
-  refine ⟨isSymmetric_toEuclideanLin_iff.mpr (hB.gap _ _ _), fun x ↦ ?_⟩
-  rw [inner_re_symm, RCLike.re_to_complex,
-    b.re_inner_apply_eq_sum_of_eigen d (toEuclideanLin D) hdiag x]
-  exact Finset.sum_nonneg fun j _ ↦ mul_nonneg (hd j) (sq_nonneg _)
-
-private theorem rankOne_gap_of_canonical_gap {n : Type*} [Fintype n] [DecidableEq n]
-    {B : Matrix n n ℂ} (hB : B.IsHermitian) (j0 : n) {g : ℝ} (hg : 0 < g)
-    (hgap : ∀ j, j ≠ j0 → hB.eigenvalues j0 + g ≤ hB.eigenvalues j)
-    (φ : EuclideanSpace ℂ n) (hφ : ‖φ‖ = 1)
-    (heigen : B *ᵥ WithLp.ofLp φ = (hB.eigenvalues j0 : ℂ) • WithLp.ofLp φ) :
-    (B - (hB.eigenvalues j0 : ℂ) • 1 - (g : ℂ) •
-      (1 - vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)))).PosSemidef := by
-  have hcan := canonical_rankOne_gap hB j0 g hgap
-  have hφeq := hcan.eq_inner_smul_of_gap hg
-    (hB.eigenvectorBasis.norm_eq_one j0) heigen
-  have hcoeff : ‖inner ℂ (hB.eigenvectorBasis j0) φ‖ = 1 := by
-    have hn := (congrArg norm hφeq.symm).trans hφ
-    simpa only [norm_smul, hB.eigenvectorBasis.norm_eq_one, mul_one] using hn
-  have hproj : vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)) =
-      vecMulVec (WithLp.ofLp (hB.eigenvectorBasis j0))
-        (star (WithLp.ofLp (hB.eigenvectorBasis j0))) := by
-    conv_lhs => rw [hφeq]
-    rw [vecMulVec_ofLp_smul_self, hcoeff, one_pow, one_smul]
-  rw [hproj]
-  exact hcan
 
 private theorem shorter_window_div_le {s ell : ℕ} (hs : 6 ≤ s) :
     ell / (s - 2) ≤ 2 * (ell / s) + 1 := by
@@ -210,7 +155,7 @@ theorem exists_aklv_logarithmic_clipped_chebyshev_filter {L q a s : ℕ}
       (hB.eigenvalues j0 : ℂ) • WithLp.ofLp φ := by
     simpa only [Matrix.ofLp_toEuclideanCLM, WithLp.ofLp_smul] using
       congrArg WithLp.ofLp heigen
-  have hprojector := rankOne_gap_of_canonical_gap hB j0 (by positivity : 0 < 9 * g / 10)
+  have hprojector := hB.rankOne_gap_of_canonical_gap j0 (by positivity : 0 < 9 * g / 10)
     hnewgap φ hφ heigenRaw
   have hE : 0 ≤ hB.eigenvalues j0 := hBpos.eigenvalues_nonneg j0
   have hupper (r : ℝ) (hr : r ∈ spectrum ℝ B) : r ≤ 2 * t + s :=

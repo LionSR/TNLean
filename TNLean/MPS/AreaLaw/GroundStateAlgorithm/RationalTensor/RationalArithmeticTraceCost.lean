@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalArithmeticTrace
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.SearchCost
+import QICLean.Channel.BoundarySDP.SearchCost
 import Mathlib.Algebra.Order.BigOperators.Group.List
 
 /-!
@@ -22,6 +22,8 @@ These bounds support the finite-precision analysis of contractions in Landau,
 Vazirani and Vidick, arXiv:1307.5143v1, Claim 2.7; they do not establish that
 claim or the running time of a machine implementation of rational arithmetic.
 -/
+
+open BoundarySDP
 
 namespace TNLean.MPS.AreaLaw.RationalArithmeticTrace
 

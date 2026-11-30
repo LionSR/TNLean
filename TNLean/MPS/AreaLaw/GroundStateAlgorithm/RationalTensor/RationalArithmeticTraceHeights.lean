@@ -22,6 +22,8 @@ lines 472–478. The statements concern the primitive evaluators themselves,
 without asserting a height bound for an entire tensor contraction.
 -/
 
+open BoundarySDP
+
 namespace TNLean.MPS.AreaLaw.RationalArithmeticTrace
 
 private theorem one_le_of_decode_height {S : ℕ} (x : ℚ × ℚ)

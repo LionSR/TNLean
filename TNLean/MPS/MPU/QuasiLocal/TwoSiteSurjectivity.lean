@@ -46,11 +46,11 @@ The preimage is the actual finite inverse on one sufficiently buffered
 chain. Source: arXiv:1703.09188, eq:appendix-1, lines 2300–2306,
 with supplied StandardForm/SF, lines 603–622. -/
 theorem exists_local_preimage_bufferedMPUQuasiLocalAction
-    (J : Finset ℤ) (B : LocalAlgebra d J) :
-    ∃ A : LocalAlgebra d
+    (J : Finset ℤ) (B : LocalAlgebra (Fin d) J) :
+    ∃ A : LocalAlgebra (Fin d)
         (regionSumset J (Finset.Icc (-(4 * (k : ℤ))) (4 * (k : ℤ)))),
       bufferedMPUQuasiLocalAction hU k hk S
-        (quasiLocalObservable d _ A) = quasiLocalObservable d J B := by
+        (quasiLocalObservable (Fin d) _ A) = quasiLocalObservable (Fin d) J B := by
   classical
   let K := regionSumset J (Finset.Icc (-(4 * (k : ℤ))) (4 * (k : ℤ)))
   obtain ⟨a, N, hN, hJ₀, hbuffer, _⟩ :=
@@ -105,21 +105,21 @@ theorem bufferedMPUQuasiLocalAction_surjective :
       induction A using DirectLimit.induction with
       | _ J B =>
           obtain ⟨C, hC⟩ := exists_local_preimage_bufferedMPUQuasiLocalAction hU k hk S J B
-          exact ⟨quasiLocalObservable d _ C, hC⟩
+          exact ⟨quasiLocalObservable (Fin d) _ C, hC⟩
 
 /-- The actual completed supplied-standard-form action as a star-automorphism.
 Its inverse is obtained from actual finite local preimages, without
 constructing or assuming a second standard form. Source: arXiv:1703.09188,
 StandardForm/SF and eq:appendix-1, lines 603–622 and 2300–2306. -/
 noncomputable def bufferedMPUQuasiLocalAut :
-    QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d :=
+    QuasiLocalAlgebra (Fin d) ≃⋆ₐ[ℂ] QuasiLocalAlgebra (Fin d) :=
   StarAlgEquiv.ofBijective (bufferedMPUQuasiLocalAction hU k hk S)
     ⟨(bufferedMPUQuasiLocalAction_isometry hU k hk S).injective,
       bufferedMPUQuasiLocalAction_surjective hU k hk S⟩
 
 /-- The actual automorphism evaluates as the already constructed completed
 forward action. Source: arXiv:1703.09188, eq:appendix-1, lines 2300–2306. -/
-@[simp] theorem bufferedMPUQuasiLocalAut_apply (X : QuasiLocalAlgebra d) :
+@[simp] theorem bufferedMPUQuasiLocalAut_apply (X : QuasiLocalAlgebra (Fin d)) :
     bufferedMPUQuasiLocalAut hU k hk S X = bufferedMPUQuasiLocalAction hU k hk S X := rfl
 
 /-- The actual automorphism has the derived four-block propagation bound.

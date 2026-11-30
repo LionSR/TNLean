@@ -36,7 +36,7 @@ open ManyBody.Interaction (translationInvariant)
 variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
 
 omit [DecidableEq α] [Fintype α] in
-private theorem blockedConfigEquiv_one_two (σ : (Fin 1 → Fin 2 → α)) :
+private theorem blockConfigEquiv_one_two (σ : (Fin 1 → Fin 2 → α)) :
     Kraus.blockConfigEquiv α 1 2 σ = σ 0 := by
   apply List.ofFn_injective
   rw [Kraus.ofFn_blockConfigEquiv]
@@ -60,7 +60,7 @@ theorem mem_uncleBoundarySpace_two_iff
         groundSpaceMap (uncleTensor A B R L) 1 X := by
     ext σ
     change uncleBoundaryMap A B R L 2 X (Kraus.blockConfigEquiv α 1 2 σ) = _
-    rw [uncleBoundaryMap_two, blockedConfigEquiv_one_two]
+    rw [uncleBoundaryMap_two, blockConfigEquiv_one_two]
     have hcfg : (fun _ : Fin 1 ↦ σ 0) = σ := by
       funext i
       obtain rfl : i = 0 := Subsingleton.elim _ _

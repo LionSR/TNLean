@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import Cslib.Algorithms.Lean.Query.Bounds
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledFactors
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveStep
 
@@ -45,53 +46,6 @@ open Matrix
 open scoped InnerProductSpace ComplexOrder MatrixOrder
 
 namespace TNLean.MPS.AreaLaw
-
-/-! ## The energy minimizer of the final convex program -/
-
-/-- A unit vector of least energy in a nonzero subspace exists.
-LVV13, `algo53.tex`, lines 672--677: the final convex program has an optimal solution. -/
-theorem exists_energy_minimizer {n : Type*} [Fintype n] [DecidableEq n]
-    (H : Matrix n n ℂ) (U : Submodule ℂ (EuclideanSpace ℂ n)) (hU : U ≠ ⊥) :
-    ∃ v ∈ U, ‖v‖ = 1 ∧ ∀ w ∈ U, ‖w‖ = 1 →
-      (⟪v, toEuclideanLin H v⟫_ℂ).re ≤ (⟪w, toEuclideanLin H w⟫_ℂ).re := by
-  obtain ⟨x, hxU, hx0⟩ := (Submodule.ne_bot_iff U).mp hU
-  have hK : IsCompact ((U : Set (EuclideanSpace ℂ n)) ∩ Metric.sphere 0 1) :=
-    (isCompact_sphere (0 : EuclideanSpace ℂ n) 1).inter_left U.closed_of_finiteDimensional
-  have hne : ((U : Set (EuclideanSpace ℂ n)) ∩ Metric.sphere 0 1).Nonempty :=
-    ⟨((‖x‖⁻¹ : ℝ) : ℂ) • x, U.smul_mem _ hxU, by
-      rw [mem_sphere_zero_iff_norm, norm_smul, Complex.norm_real, Real.norm_eq_abs,
-        abs_of_nonneg (inv_nonneg.mpr (norm_nonneg x)),
-        inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx0)]⟩
-  have hcont : Continuous fun w : EuclideanSpace ℂ n ↦ (⟪w, toEuclideanLin H w⟫_ℂ).re :=
-    Complex.continuous_re.comp
-      (continuous_id.inner (LinearMap.continuous_of_finiteDimensional (toEuclideanLin H)))
-  obtain ⟨v, ⟨hvU, hv1⟩, hmin⟩ := hK.exists_isMinOn hne hcont.continuousOn
-  exact ⟨v, hvU, mem_sphere_zero_iff_norm.mp hv1,
-    fun w hwU hw1 ↦ hmin ⟨hwU, mem_sphere_zero_iff_norm.mpr hw1⟩⟩
-
-open Classical in
-/-- **The solution of the final convex program.** A chosen unit vector of least energy in the
-span of the family `S`, and `0` when the span is trivial. This is the leading eigenvector of
-an optimal solution of the program of LVV13, `algo53.tex`, lines 672--677, whose optimal
-solutions include pure states. -/
-noncomputable def energyMinimizer {n : Type*} [Fintype n] [DecidableEq n]
-    (H : Matrix n n ℂ) (S : Finset (EuclideanSpace ℂ n)) : EuclideanSpace ℂ n :=
-  if hU : Submodule.span ℂ (S : Set (EuclideanSpace ℂ n)) ≠ ⊥ then
-    Classical.choose (exists_energy_minimizer H _ hU)
-  else 0
-
-/-- When the span of `S` is nonzero, the chosen vector is a unit vector of the span of least
-energy among the unit vectors of the span. LVV13, `algo53.tex`, lines 672--677. -/
-theorem energyMinimizer_spec {n : Type*} [Fintype n] [DecidableEq n]
-    (H : Matrix n n ℂ) (S : Finset (EuclideanSpace ℂ n))
-    (hU : Submodule.span ℂ (S : Set (EuclideanSpace ℂ n)) ≠ ⊥) :
-    energyMinimizer H S ∈ Submodule.span ℂ (S : Set (EuclideanSpace ℂ n)) ∧
-      ‖energyMinimizer H S‖ = 1 ∧
-      ∀ w ∈ Submodule.span ℂ (S : Set (EuclideanSpace ℂ n)), ‖w‖ = 1 →
-        (⟪energyMinimizer H S, toEuclideanLin H (energyMinimizer H S)⟫_ℂ).re ≤
-          (⟪w, toEuclideanLin H w⟫_ℂ).re := by
-  simp only [energyMinimizer, ne_eq, hU, not_false_eq_true, ↓reduceDIte]
-  exact Classical.choose_spec (exists_energy_minimizer H _ hU)
 
 /-! ## The query type -/
 
@@ -172,7 +126,7 @@ noncomputable def LinearAlgebraQuery.honestOracle : {ι : Type} → LinearAlgebr
       AreaLaw.gaussianFilterFactors h h0 c Delta i
   | _, .sampledFactors _ i h E₀ _ _ _ I => AreaLaw.sampledFactors h E₀ I i
   | _, .applyFactor _ _ _ _ A s => toEuclideanLin A s
-  | _, .energyMinimizer _ _ H S => AreaLaw.energyMinimizer H S
+  | _, .energyMinimizer _ _ H S => Matrix.energyMinimizer H S
 
 /-! ### The honest answers, one query at a time -/
 
@@ -230,7 +184,7 @@ theorem LinearAlgebraQuery.honestOracle_applyFactor (L i r b : ℕ) (A : LeftBlo
 theorem LinearAlgebraQuery.honestOracle_energyMinimizer (L b : ℕ)
     (H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
     (S : Finset (EuclideanSpace ℂ (Fin L → Fin q))) :
-    honestOracle (LinearAlgebraQuery.energyMinimizer L b H S) = AreaLaw.energyMinimizer H S :=
+    honestOracle (LinearAlgebraQuery.energyMinimizer L b H S) = Matrix.energyMinimizer H S :=
   rfl
 
 /-! ## The declared costs

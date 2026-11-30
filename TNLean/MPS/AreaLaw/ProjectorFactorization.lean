@@ -9,7 +9,6 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.AreaLaw.ProjectorFactorization
 
 import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
-import TNLean.MPS.AreaLaw.ProjectorFactorization.BoundaryLocalization
 import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainLocalizedParts
 import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductExpectation
 import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductState
@@ -20,13 +19,10 @@ import TNLean.MPS.AreaLaw.ProjectorFactorization.IntervalMutualInformation
 import TNLean.MPS.AreaLaw.ProjectorFactorization.LemmaOneConstant
 import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
 import TNLean.MPS.AreaLaw.ProjectorFactorization.MainTheorem
-import TNLean.MPS.AreaLaw.ProjectorFactorization.MovedEstimate
 import TNLean.MPS.AreaLaw.ProjectorFactorization.PositiveFactorization
 import TNLean.MPS.AreaLaw.ProjectorFactorization.PrintedAreaLawSource
-import TNLean.MPS.AreaLaw.ProjectorFactorization.ProductStateExpectation
 import TNLean.MPS.AreaLaw.ProjectorFactorization.ProjectorFactorization
 import TNLean.MPS.AreaLaw.ProjectorFactorization.RelativeEntropyGain
-import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtDiagonalChain
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SourceConsequences
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SourceLength
