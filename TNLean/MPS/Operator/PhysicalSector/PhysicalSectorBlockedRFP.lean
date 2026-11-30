@@ -19,11 +19,28 @@ The result concerns the tensor in the physical-sector coordinates selected by
 the isometry in Proposition C.7. Transport through that isometry to the original
 physical tensor is not asserted here.
 
+**Local fix (zero-weight quotient):** The refinement identity
+`NeighboringTraceFactorization.physicalTSquaredMap_twoSiteClosure_eq_fourSiteClosure`
+and the fixed-point theorem
+`NeighboringTraceFactorization.blockOp_two_sectorCoordinateTensor_isRFPViaTS`
+use the completed zero-weight preparation branch of the refinement channel.
+Documented in
+`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`.
+
+**Scope restriction (physical coordinates):** In
+`NeighboringTraceFactorization.blockOp_two_sectorCoordinateTensor_isRFPViaTS`,
+the source conclusion concerns the original blocked tensor, whereas the theorem
+here concerns its sector-coordinate form `F.sectorCoordinateTensor.blockOp 2`.
+Documented in
+`docs/paper-gaps/cpgsv17_mpdo_blocked_rfp_physical_transport.tex`. Elimination:
+transport the two channels through the two- and four-site physical unitaries.
+
 **Scope restriction (single supplied factorization):** Theorem 4.9(iv) supplies
-this data separately for every outer BNT element. This file assumes one
-`NeighboringTraceFactorization`; it neither assembles the resulting channel
-pairs along the outer physical supports nor proves the full implication to
-Theorem 4.9(v). Documented in
+this data separately for every outer BNT element. This file (in particular
+`NeighboringTraceFactorization.blockOp_two_sectorCoordinateTensor_isRFPViaTS`)
+assumes one `NeighboringTraceFactorization`; it neither assembles the resulting
+channel pairs along the outer physical supports nor proves the full implication
+to Theorem 4.9(v). Documented in
 <https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
 
 **Local fix (cyclic implication labels):** The concluding proof at source
@@ -82,10 +99,6 @@ theorem NeighboringTraceFactorization.physicalTSquaredMap_isKrausCPTP
 
 /-- The twice-applied physical refinement sends the two-site closure of the
 physical-sector tensor to its four-site closure.
-
-**Local fix (zero-weight quotient):** this identity uses the completed
-zero-weight preparation branch of the refinement channel. Documented in
-`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`.
 
 Source: arXiv:1606.00608, Proposition C.7, source lines 1510--1545, composed
 twice as at Appendix C.2, lines 1821--1825. -/
@@ -147,25 +160,6 @@ theorem NeighboringTraceFactorization.physicalSSquaredMap_fourSiteClosure_eq_two
 /-- The two-site blocked physical-sector tensor `F.sectorCoordinateTensor.blockOp 2` is a
 renormalization fixed point. The channels are the maps \(\mathcal S^2\) and \(\mathcal T^2\)
 of the source, transported only through the canonical word-to-pair equivalences.
-
-**Local fix (zero-weight quotient):** the refinement identity used here has
-the completed zero-weight preparation branch. Documented in
-`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`.
-
-This statement is restricted to the physical-sector tensor; it does not
-transport the channels through the physical isometry to the original tensor.
-
-**Scope restriction (physical coordinates):** the source conclusion concerns
-the original blocked tensor, whereas this theorem concerns its sector-coordinate
-form. Documented in
-`docs/paper-gaps/cpgsv17_mpdo_blocked_rfp_physical_transport.tex`. Elimination:
-transport the two channels through the two- and four-site physical unitaries.
-
-**Scope restriction (single supplied factorization):** this theorem assumes one
-`NeighboringTraceFactorization`. Theorem 4.9(iv) supplies such a factorization
-separately for every outer BNT element; their projector-controlled channel
-assembly is not proved here. Documented in
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
 
 Source: arXiv:1606.00608, Definition 4.1, lines 645--659; Proposition C.7,
 lines 1510--1563; and the twice-applied channel observation at Appendix C.2,
