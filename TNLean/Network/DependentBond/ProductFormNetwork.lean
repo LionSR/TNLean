@@ -18,7 +18,7 @@ operator tensor network (`operatorNetworkMatrix`) on the directed loopless graph
 edges `(i, j)` have `i ≠ j` and `near i j`, directed from the broadcast site `j` (tail)
 to the reading site `i` (head).
 
-On each directed edge `e = (i, j)` the virtual bond alphabet is simply `P.Index j`, so
+On each directed edge `e = (i, j)` the virtual bond alphabet is `P.Index j`, so
 the bond dimension is `Fintype.card (P.Index (nearTail e))` with identity bond matrices.
 Every site with outgoing edges acts as a copy tensor broadcasting its index along all
 outgoing edges and multiplying its local coefficient and single-site operator; every site
