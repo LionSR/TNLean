@@ -98,18 +98,18 @@ labels, with the block of label `γ` the Kronecker product of the diagonal matri
 Source: arXiv:1606.00608, Theorem IV.13(iii), lines 986--993 of
 `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
 structure BNTFusionIsometryFamily (Λ : Type*) [Fintype Λ] [DecidableEq Λ]
-    (p : ℕ) where
+    (ι : Type*) [Fintype ι] [DecidableEq ι] where
   /-- Bond dimension of the tensor of each label.
 
   Source: arXiv:1606.00608, Theorem IV.13(iii), lines 986--993 of
   `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
   bondDim : Λ → ℕ
-  /-- The labelled family of tensors, with common physical dimension `p`.
+  /-- The labelled family of tensors, with common physical alphabet `ι`.
 
   Source: arXiv:1606.00608, Theorem IV.13(iii), lines 986--993, and
   Proposition IV.12, lines 944--953 of
   `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
-  tensor : ∀ γ : Λ, MPOTensor p (bondDim γ)
+  tensor : ∀ γ : Λ, MPTensor (ι × ι) (Fin (bondDim γ))
   /-- The diagonal chi matrices `χ_{α,β,γ}`.
 
   Source: arXiv:1606.00608, Theorem IV.13(ii)--(iii), lines 976--993 of
@@ -136,15 +136,16 @@ structure BNTFusionIsometryFamily (Λ : Type*) [Fintype Λ] [DecidableEq Λ]
 
   Source: arXiv:1606.00608, Theorem IV.13(iii), label Ualphabeta,
   lines 986--993 of `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
-  fusion : ∀ (α β : Λ) (i j : Fin p),
+  fusion : ∀ (α β : Λ) (i j : ι),
     fusionIsometry α β * (mulTensor (tensor α) (tensor β)) (i, j) *
         (fusionIsometry α β)ᴴ =
       Matrix.blockDiagonal' fun γ => chi.matrix α β γ ⊗ₖ tensor γ (i, j)
 
 namespace BNTFusionIsometryFamily
 
-variable {Λ : Type*} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-variable (Fam : BNTFusionIsometryFamily Λ p)
+variable {Λ : Type*} [Fintype Λ] [DecidableEq Λ]
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+variable (Fam : BNTFusionIsometryFamily Λ ι)
 
 /-- Length independence makes every chi matrix in a fusion-isometry family
 the identity on its multiplicity space.
@@ -177,7 +178,7 @@ multiplicities is asserted here.
 
 Source: arXiv:1606.00608, Theorem IV.13(iii), equation `Ualphabeta`; arXiv:1511.08090,
 Section ``Fusion tensors'', equations `inversegaugeone` and `zippercondition2`. -/
-theorem fusionIsometry_mul_mulTensor (α β : Λ) (i j : Fin p) :
+theorem fusionIsometry_mul_mulTensor (α β : Λ) (i j : ι) :
     Fam.fusionIsometry α β * mulTensor (Fam.tensor α) (Fam.tensor β) (i, j) =
       (Matrix.blockDiagonal' fun γ =>
         Fam.chi.matrix α β γ ⊗ₖ Fam.tensor γ (i, j)) * Fam.fusionIsometry α β := by
@@ -210,7 +211,7 @@ separation remain necessary.
 
 Source: arXiv:1606.00608, Theorem IV.13(iii), equation `Ualphabeta`; arXiv:1511.08090,
 Section ``Fusion tensors'', equations `inversegaugeone` and `zippercondition2`. -/
-theorem mulTensor_mul_fusionIsometry_conjTranspose (α β : Λ) (i j : Fin p) :
+theorem mulTensor_mul_fusionIsometry_conjTranspose (α β : Λ) (i j : ι) :
     mulTensor (Fam.tensor α) (Fam.tensor β) (i, j) * (Fam.fusionIsometry α β)ᴴ =
       (Fam.fusionIsometry α β)ᴴ *
         Matrix.blockDiagonal' fun γ =>
@@ -242,7 +243,7 @@ Source: arXiv:1606.00608, lines 995--1010 of
 theorem fusionIsometry_mul_mulTensor_of_lengthIndependent
     (c : BNTLabelCoefficientFamily Λ)
     (hχ : c.HasPositiveLengthChiTracePowerForm Fam.chi)
-    (hLI : c.LengthIndependent) (α β : Λ) (i j : Fin p) :
+    (hLI : c.LengthIndependent) (α β : Λ) (i j : ι) :
     Fam.fusionIsometry α β * mulTensor (Fam.tensor α) (Fam.tensor β) (i, j) =
       (Matrix.blockDiagonal' fun γ =>
         (1 : Matrix (Fin (Fam.chi.dim α β γ))
@@ -268,7 +269,7 @@ Source: arXiv:1606.00608, lines 995--1010 of
 theorem mulTensor_mul_fusionIsometry_conjTranspose_of_lengthIndependent
     (c : BNTLabelCoefficientFamily Λ)
     (hχ : c.HasPositiveLengthChiTracePowerForm Fam.chi)
-    (hLI : c.LengthIndependent) (α β : Λ) (i j : Fin p) :
+    (hLI : c.LengthIndependent) (α β : Λ) (i j : ι) :
     mulTensor (Fam.tensor α) (Fam.tensor β) (i, j) * (Fam.fusionIsometry α β)ᴴ =
       (Fam.fusionIsometry α β)ᴴ *
         Matrix.blockDiagonal' fun γ =>
@@ -295,7 +296,7 @@ Source: arXiv:1606.00608, lines 995--1010 of
 theorem mulTensor_eq_conjTranspose_mul_unweightedDirectSum_mul_of_lengthIndependent
     (c : BNTLabelCoefficientFamily Λ)
     (hχ : c.HasPositiveLengthChiTracePowerForm Fam.chi)
-    (hLI : c.LengthIndependent) (α β : Λ) (i j : Fin p) :
+    (hLI : c.LengthIndependent) (α β : Λ) (i j : ι) :
     mulTensor (Fam.tensor α) (Fam.tensor β) (i, j) =
       (Fam.fusionIsometry α β)ᴴ *
         (Matrix.blockDiagonal' fun γ =>
@@ -364,7 +365,7 @@ Source: arXiv:1606.00608, lines 962--966 of
 `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
 noncomputable def toOperatorFamily :
     BNTLabelOperatorFamily Λ
-      (fun L => Matrix (Fin L → Fin p) (Fin L → Fin p) ℂ) :=
+      (fun L => Matrix (Fin L → ι) (Fin L → ι) ℂ) :=
   ⟨fun L γ => mpo (Fam.tensor γ) L⟩
 
 @[simp] lemma toOperatorFamily_operator (L : ℕ) (γ : Λ) :

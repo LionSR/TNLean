@@ -271,7 +271,7 @@ Source: arXiv:1606.00608, Definition 4.1 and Appendix C.4, lines 1955--1979. -/
 theorem transportTToVerticalCoordinates_isKrausCP
     {d R₁ R₂ : ℕ}
     (U₁ : Matrix (Fin R₁) (Fin d) ℂ)
-    (U₂ : Matrix (Fin R₂) (Fin (d * d)) ℂ)
+    (U₂ : Matrix (Fin R₂) (Fin 2 → Fin d) ℂ)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     (hT : IsKrausCP T) :
@@ -283,7 +283,7 @@ theorem transportTToVerticalCoordinates_isKrausCP
       · exact singleKrausMap_isKrausCP U₁ᴴ
       · exact hT
     · exact (Matrix.equivReindexMap_isKrausCPTP
-        (blockedIndexEquiv d).symm).isKrausCP
+        (finTwoArrowEquiv (Fin d)).symm).isKrausCP
   · exact singleKrausMap_isKrausCP U₂
 
 /-- Transporting a completely positive coarse-graining map through the
@@ -293,7 +293,7 @@ Source: arXiv:1606.00608, Definition 4.1 and Appendix C.4, lines 1955--1979. -/
 theorem transportSToVerticalCoordinates_isKrausCP
     {d R₁ R₂ : ℕ}
     (U₁ : Matrix (Fin R₁) (Fin d) ℂ)
-    (U₂ : Matrix (Fin R₂) (Fin (d * d)) ℂ)
+    (U₂ : Matrix (Fin R₂) (Fin 2 → Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
     (hS : IsKrausCP S) :
@@ -303,7 +303,7 @@ theorem transportSToVerticalCoordinates_isKrausCP
   · apply isKrausCP_comp
     · exact isKrausCP_comp (singleKrausMap_isKrausCP U₂ᴴ)
         (Matrix.equivReindexMap_isKrausCPTP
-          (blockedIndexEquiv d)).isKrausCP
+          (finTwoArrowEquiv (Fin d))).isKrausCP
     · exact hS
   · exact singleKrausMap_isKrausCP U₁
 
@@ -344,7 +344,7 @@ theorem directSumMapExtension_transportedVerticalSectorT
       (Fin d) ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     Matrix.directSumMapExtension
@@ -379,7 +379,7 @@ theorem directSumMapExtension_transportedVerticalSectorS
       (Fin d) ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ) :
     Matrix.directSumMapExtension
@@ -415,7 +415,7 @@ theorem transportedVerticalSectorT_isKrausDirectSumMap
       (Fin d) ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     (hT : IsKrausCP T) :
@@ -454,7 +454,7 @@ theorem transportedVerticalSectorS_isKrausDirectSumMap
       (Fin d) ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
     (hS : IsKrausCP S) :

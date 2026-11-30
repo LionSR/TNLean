@@ -276,8 +276,7 @@ physical indices, as in
 
 \begin{lemma}[MPO blocking preserves CPSV doubled-index form]
     \label{thm:mpdo_literal_cpsv_positive_blocking}
-    \lean{MPOTensor.isCanonicalForm_blockTensor}
-    \lean{MPOTensor.isCanonicalForm_blockTwo}
+    \lean{MPOTensor.isCanonicalForm_blockOp}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpdo_two_site_blocking,thm:mpdo_blocking_doubled_index,thm:mpdo_block_two_as_positive_blocking,thm:cpsv_physical_reindexing,thm:cpsv_literal_canonical_form_positive_blocking}
     Let $A_M$ be the doubled-index MPS tensor associated to an MPO tensor
@@ -357,7 +356,7 @@ decompositions simultaneously.
 
 \begin{lemma}[Two-site blocking preserves BNT-refined horizontal form]
     \label{lem:mpdo_horizontal_cf_block_two}
-    \lean{MPOTensor.IsHorizontalCF.blockTwo}
+    \lean{MPOTensor.IsHorizontalCF.blockOp}
     \leanok
     \uses{def:horizontal_cf_mpdo,def:mpdo_two_site_blocking,thm:sector_bnt_cf_block_tensor}
     If an MPO tensor $K$ is in BNT-refined horizontal form, then its
@@ -385,7 +384,7 @@ decompositions simultaneously.
 
 \begin{lemma}[One-site and two-site vertical canonical forms]
     \label{thm:mpdo_vertical_cf_before_after_block_two}
-    \lean{MPOTensor.verticalCF_and_blockTwo_of_horizontalCF}
+    \lean{MPOTensor.verticalCF_and_blockOp_two_of_horizontalCF}
     \leanok
     \uses{thm:vertical_cf_of_horizontal_cf,thm:mpdo_block_two_as_positive_blocking,lem:mpdo_horizontal_cf_block_two}
     Let $K$ be an MPO tensor in BNT-refined horizontal form that

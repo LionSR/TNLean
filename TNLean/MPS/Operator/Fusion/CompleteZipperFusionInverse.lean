@@ -41,12 +41,13 @@ open Matrix
 
 namespace MPOTensor.CompleteZipperFusionFamily
 
-universe u
+universe u v
 
-variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-variable (Fus : CompleteZipperFusionFamily Λ p)
+variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
+variable {α : Type v} [Fintype α] [DecidableEq α]
+variable (Fus : CompleteZipperFusionFamily Λ α)
 
-private theorem leftLetter_mul_fullInverse (a b c : Λ) (i k : Fin p) :
+private theorem leftLetter_mul_fullInverse (a b c : Λ) (i k : α) :
     Fus.leftTripleDirectSumLetter a b c i k * Fus.fullInversePrintedFMatrix a b c =
       Fus.fullInversePrintedFMatrix a b c * Fus.rightTripleDirectSumLetter a b c i k := by
   calc
@@ -275,10 +276,11 @@ open scoped Matrix BigOperators Kronecker
 
 namespace MPOTensor.CompleteZipperFusionFamily
 
-universe u
+universe u v
 
-variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-  (Fus : CompleteZipperFusionFamily Λ p)
+variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
+  {α : Type v} [Fintype α] [DecidableEq α]
+  (Fus : CompleteZipperFusionFamily Λ α)
 
 /-- A fixed left/right pair of multiplicities in the inverse tree
 comparison gives the inverse coefficient times the final bond identity. -/

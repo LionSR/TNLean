@@ -128,7 +128,7 @@ def relabeledTwoSiteCoisometry (S : TwoSiteMultiplicitySpectrum H) :
         S.relabeledTwoSiteMultiplicity γ),
           verticalCopyDim S.relabeledTwoSiteBondDim
             S.relabeledTwoSiteMultiplicity q))
-      (Fin (d * d)) ℂ :=
+      (Fin 2 → Fin d) ℂ :=
   Matrix.reindex S.relabeledTwoSiteRetainedEquiv.symm (Equiv.refl _)
     S.decomposition.verticalCoisometry
 
@@ -193,7 +193,7 @@ in the relabelled retained coordinates.
 Source: arXiv:1606.00608, Appendix C.4, lines 2048--2058. -/
 theorem relabeledTwoSiteCoisometry_forward
     (S : TwoSiteMultiplicitySpectrum H)
-    (X : Matrix (Fin (d * d)) (Fin (d * d)) ℂ)
+    (X : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ)
     (Y : VerticalWeightedSectorSpace S.decomposition.bondDim
       S.decomposition.multiplicity)
     (hForward : S.decomposition.verticalCoisometry * X *
@@ -221,7 +221,7 @@ identity in the relabelled retained coordinates.
 Source: arXiv:1606.00608, Appendix C.4, lines 2048--2058. -/
 theorem relabeledTwoSiteCoisometry_reconstruction
     (S : TwoSiteMultiplicitySpectrum H)
-    (X : Matrix (Fin (d * d)) (Fin (d * d)) ℂ)
+    (X : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ)
     (Y : VerticalWeightedSectorSpace S.decomposition.bondDim
       S.decomposition.multiplicity)
     (hReconstruct : X = S.decomposition.verticalCoisometryᴴ *

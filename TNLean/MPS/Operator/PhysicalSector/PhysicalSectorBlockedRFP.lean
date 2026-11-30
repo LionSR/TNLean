@@ -179,27 +179,4 @@ theorem NeighboringTraceFactorization.blockOp_two_sectorCoordinateTensor_isRFPVi
     H.physicalSSquaredMap_fourSiteClosure_eq_twoSiteClosure
     H.physicalTSquaredMap_twoSiteClosure_eq_fourSiteClosure
 
-/-- The concrete two-site blocked physical-sector tensor `blockTwo F.sectorCoordinateTensor`
-is a renormalization fixed point, obtained by relabelling
-`blockOp_two_sectorCoordinateTensor_isRFPViaTS`.
-
-**Local fix (zero-weight quotient):** the refinement identity used here has
-the completed zero-weight preparation branch. Documented in
-`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`.
-
-**Scope restriction (physical coordinates):** documented in
-`docs/paper-gaps/cpgsv17_mpdo_blocked_rfp_physical_transport.tex`.
-
-**Scope restriction (single supplied factorization):** documented in
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
-
-Source: arXiv:1606.00608, Definition 4.1, lines 645--659; Proposition C.7,
-lines 1510--1563; and the twice-applied channel observation at Appendix C.2,
-lines 1821--1825. -/
-theorem NeighboringTraceFactorization.blockTwo_sectorCoordinateTensor_isRFPViaTS
-    (H : NeighboringTraceFactorization F) :
-    IsRFPViaTS (blockTwo F.sectorCoordinateTensor) := by
-  rw [blockTwo_eq_reindexPhysical_blockOp]
-  exact H.blockOp_two_sectorCoordinateTensor_isRFPViaTS.reindexPhysical _
-
 end MPOTensor.PhysicalSectorFactorization

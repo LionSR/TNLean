@@ -38,7 +38,7 @@ noncomputable section
 
 namespace MPSTensor
 
-variable {d D R : ℕ}
+variable {α β : Type*} {D : ℕ}
 
 /-- Contract a matrix $X$ into the paired bond index of a tensor whose
 letters are indexed by the bond pairs $(a, b)$.  The order
@@ -47,8 +47,8 @@ $\operatorname{tr}(A_{ab}X)$.
 
 For a vertical BNT block $M_\alpha$, this is the operator denoted
 $M_\alpha(X)$ in arXiv:1606.00608, Appendix C.4, lines 1955--1979. -/
-def contractBondMatrix (A : MPOTensor D d) :
-    Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ where
+def contractBondMatrix (A : MPTensor (Fin D × Fin D) α) :
+    Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix α α ℂ where
   toFun X := ∑ ab : Fin D × Fin D, X ab.2 ab.1 • A ab
   map_add' X Y := by
     ext i j
@@ -58,7 +58,7 @@ def contractBondMatrix (A : MPOTensor D d) :
     simp [Matrix.sum_apply, Matrix.smul_apply, Finset.mul_sum, mul_assoc]
 
 @[simp]
-theorem contractBondMatrix_apply (A : MPOTensor D d)
+theorem contractBondMatrix_apply (A : MPTensor (Fin D × Fin D) α)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     contractBondMatrix A X =
       ∑ ab : Fin D × Fin D, X ab.2 ab.1 • A ab :=
@@ -68,9 +68,9 @@ theorem contractBondMatrix_apply (A : MPOTensor D d)
 right by fixed matrices.
 
 Equivalently, if $B_{ab}=L A_{ab}K$, then $B(X)=L A(X)K$. -/
-theorem contractBondMatrix_mul_mul
-    (A : MPOTensor D d) (L : Matrix (Fin R) (Fin d) ℂ)
-    (K : Matrix (Fin d) (Fin R) ℂ) (X : Matrix (Fin D) (Fin D) ℂ) :
+theorem contractBondMatrix_mul_mul [Fintype α]
+    (A : MPTensor (Fin D × Fin D) α) (L : Matrix β α ℂ)
+    (K : Matrix α β ℂ) (X : Matrix (Fin D) (Fin D) ℂ) :
     contractBondMatrix (fun ab ↦ L * A ab * K) X =
       L * contractBondMatrix A X * K := by
   simp only [contractBondMatrix_apply, Matrix.mul_sum, Matrix.sum_mul,
@@ -109,14 +109,14 @@ end MPSTensor
 
 namespace MPOTensor
 
-variable {d D R : ℕ}
+variable {α : Type*} {D R : ℕ}
 
 /-- Contracting a bond matrix into the vertically viewed MPO tensor gives the
 one-site physical closure.
 
 Source: arXiv:1606.00608, Definition 4.1, line 657, and Appendix C.4,
 lines 1955--1979. -/
-theorem contractBondMatrix_verticalTensor_eq_physClose1 (M : MPOTensor d D) :
+theorem contractBondMatrix_verticalTensor_eq_physClose1 (M : MPTensor (α × α) (Fin D)) :
     MPSTensor.contractBondMatrix (verticalTensor M) = physClose1 M := by
   apply LinearMap.ext
   intro X
@@ -129,8 +129,8 @@ weighted block diagonal of the contractions into its repeated BNT blocks.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 1955--1979. -/
 theorem contractBondMatrix_verticalAssembledTensor {g : ℕ}
-    (dim mult : Fin g → ℕ) (weight : (α : Fin g) → Fin (mult α) → ℂ)
-    (A : (α : Fin g) → MPOTensor D (dim α))
+    (dim mult : Fin g → ℕ) (weight : (k : Fin g) → Fin (mult k) → ℂ)
+    (A : (k : Fin g) → MPOTensor D (dim k))
     (X : Matrix (Fin D) (Fin D) ℂ) :
     MPSTensor.contractBondMatrix (verticalAssembledTensor dim mult weight A) X =
       Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv
@@ -146,9 +146,9 @@ viewed MPO tensor, the contraction on the left is the one-site physical
 closure $M(X)$; the contraction on the right is $B(X)$.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 1955--1979. -/
-theorem mul_physClose1_mul_conjTranspose_of_vertical_forward
-    (M : MPOTensor d D) (B : MPOTensor D R)
-    (U : Matrix (Fin R) (Fin d) ℂ)
+theorem mul_physClose1_mul_conjTranspose_of_vertical_forward [Fintype α]
+    (M : MPTensor (α × α) (Fin D)) (B : MPOTensor D R)
+    (U : Matrix (Fin R) α ℂ)
     (hForward : ∀ ab, U * verticalTensor M ab * Uᴴ = B ab)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     U * physClose1 M X * Uᴴ = MPSTensor.contractBondMatrix B X := by
@@ -164,13 +164,13 @@ written as the explicit weighted direct sum of the sector operators
 $M_\alpha(X)$.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 1955--1979. -/
-theorem mul_physClose1_mul_conjTranspose_of_verticalAssembledTensor
-    (M : MPOTensor d D) {g : ℕ} (dim mult : Fin g → ℕ)
-    (weight : (α : Fin g) → Fin (mult α) → ℂ)
-    (A : (α : Fin g) → MPOTensor D (dim α))
+theorem mul_physClose1_mul_conjTranspose_of_verticalAssembledTensor [Fintype α]
+    (M : MPTensor (α × α) (Fin D)) {g : ℕ} (dim mult : Fin g → ℕ)
+    (weight : (k : Fin g) → Fin (mult k) → ℂ)
+    (A : (k : Fin g) → MPOTensor D (dim k))
     (U : Matrix
-      (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ)
+      (Fin (∑ q : Fin (∑ k : Fin g, mult k), verticalCopyDim dim mult q))
+      α ℂ)
     (hForward : ∀ ab,
       U * verticalTensor M ab * Uᴴ = verticalAssembledTensor dim mult weight A ab)
     (X : Matrix (Fin D) (Fin D) ℂ) :
@@ -188,8 +188,8 @@ as $U^\dagger B(X)U$ after bond-matrix contraction.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 1955--1979. -/
 theorem physClose1_eq_of_vertical_reconstruction
-    (M : MPOTensor d D) (B : MPOTensor D R)
-    (U : Matrix (Fin R) (Fin d) ℂ)
+    (M : MPTensor (α × α) (Fin D)) (B : MPOTensor D R)
+    (U : Matrix (Fin R) α ℂ)
     (hReconstruct : ∀ ab, verticalTensor M ab = Uᴴ * B ab * U)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     physClose1 M X = Uᴴ * MPSTensor.contractBondMatrix B X * U := by
@@ -197,7 +197,7 @@ theorem physClose1_eq_of_vertical_reconstruction
   calc
     MPSTensor.contractBondMatrix (verticalTensor M) X =
         MPSTensor.contractBondMatrix (fun ab ↦ Uᴴ * B ab * U) X := by
-      apply congrArg (fun C : MPOTensor D d ↦
+      apply congrArg (fun C : MPTensor (Fin D × Fin D) α ↦
         MPSTensor.contractBondMatrix C X)
       funext ab
       exact hReconstruct ab
@@ -209,12 +209,12 @@ canonical form, with its weighted sector direct sum written explicitly.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 1955--1979. -/
 theorem physClose1_eq_of_verticalAssembledTensor_reconstruction
-    (M : MPOTensor d D) {g : ℕ} (dim mult : Fin g → ℕ)
-    (weight : (α : Fin g) → Fin (mult α) → ℂ)
-    (A : (α : Fin g) → MPOTensor D (dim α))
+    (M : MPTensor (α × α) (Fin D)) {g : ℕ} (dim mult : Fin g → ℕ)
+    (weight : (k : Fin g) → Fin (mult k) → ℂ)
+    (A : (k : Fin g) → MPOTensor D (dim k))
     (U : Matrix
-      (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
-      (Fin d) ℂ)
+      (Fin (∑ q : Fin (∑ k : Fin g, mult k), verticalCopyDim dim mult q))
+      α ℂ)
     (hReconstruct : ∀ ab,
       verticalTensor M ab = Uᴴ * verticalAssembledTensor dim mult weight A ab * U)
     (X : Matrix (Fin D) (Fin D) ℂ) :

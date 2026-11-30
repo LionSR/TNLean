@@ -39,8 +39,8 @@ namespace MPSTensor.IsBiorthogonalDecomposition
 biorthogonal decomposition with the same analysis and synthesis maps.
 Source: GLM23 Appendix A, `decompopen`, and physical blocking.
 The blocked letters are the words `Kraus.block` reads off the paired blocked index. -/
-theorem blockMPO {p g : ℕ} {D : Fin g → ℕ}
-    {T : ∀ c, MPOTensor p (D c)} {N : Fin g → ℕ} {a b : Fin g}
+theorem blockMPO {α : Type*} [Fintype α] {g : ℕ} {D : Fin g → ℕ}
+    {T : ∀ c, MPTensor (α × α) (Fin (D c))} {N : Fin g → ℕ} {a b : Fin g}
     {V : ∀ c, Fin (N c) → Matrix (Fin (D c)) (Fin (D a * D b)) ℂ}
     {W : ∀ c, Fin (N c) → Matrix (Fin (D a * D b)) (Fin (D c)) ℂ}
     (h : IsBiorthogonalDecomposition (MPOTensor.mulTensor (T a) (T b))
@@ -48,14 +48,13 @@ theorem blockMPO {p g : ℕ} {D : Fin g → ℕ}
       (fun q ↦ V q.1 q.2) (fun q ↦ W q.1 q.2))
     {L : ℕ} (hL : 0 < L) :
     IsBiorthogonalDecomposition
-      (MPOTensor.mulTensor (MPOTensor.blockTensor (T a) L)
-        (MPOTensor.blockTensor (T b) L))
-      (fun q : (c : Fin g) × Fin (N c) ↦ MPOTensor.blockTensor (T q.1) L)
+      (MPOTensor.mulTensor ((T a).blockOp L) ((T b).blockOp L))
+      (fun q : (c : Fin g) × Fin (N c) ↦ (T q.1).blockOp L)
       (fun q ↦ V q.1 q.2) (fun q ↦ W q.1 q.2) :=
-  h.ofWords (fun I ↦ List.ofFn (MPOTensor.blockedPairIndexEquiv p L I))
+  h.ofWords (fun I ↦ List.ofFn fun k ↦ (I.1 k, I.2 k))
     (fun _ ↦ mt List.ofFn_eq_nil_iff.1 hL.ne')
     (fun I ↦ by
-      rw [← MPOTensor.blockTensor_mulTensor]
+      rw [← MPOTensor.blockOp_mulTensor]
       rfl)
     (fun _ _ ↦ rfl)
 
@@ -63,8 +62,8 @@ end MPSTensor.IsBiorthogonalDecomposition
 
 namespace MPOTensor.CompleteZipperFusionFamily
 
-variable {p g : ℕ} {D : Fin g → ℕ} {T : ∀ c, MPOTensor p (D c)}
-  {N : Fin g → Fin g → Fin g → ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {g : ℕ} {D : Fin g → ℕ}
+  {T : ∀ c, MPTensor (α × α) (Fin (D c))} {N : Fin g → Fin g → Fin g → ℕ}
 
 variable (hT : ∀ c, Kraus.IsNormal (T c)) (hD : ∀ c, 0 < D c)
   (hne : MPSTensor.BlocksNotGaugePhaseEquiv T)
@@ -80,9 +79,8 @@ biorthogonal family. The multiplicities and both rectangular maps are
 unchanged. Source: GLM23 Appendix A and arXiv:1511.08090, lines 427--431. -/
 @[reducible] noncomputable def ofBiorthogonalBlocked :
     CompleteZipperFusionFamily (Fin g)
-      (Kraus.blockPhysDim p
-        (jointBlockLength T (fun c ↦ (hT c)) hD hne)) :=
-  let hspec := (exists_blockTensor_isMPOBlockLeftInverse T
+      (Fin (jointBlockLength T (fun c ↦ (hT c)) hD hne) → α) :=
+  let hspec := (exists_blockOp_isMPOBlockLeftInverse T
     (fun c ↦ (hT c)) hD hne).choose_spec
   ofBiorthogonal hD hspec.2.1 V W (fun a b ↦ (hVW a b).blockMPO hspec.1)
     hspec.2.2.choose hspec.2.2.choose_spec
@@ -90,7 +88,7 @@ unchanged. Source: GLM23 Appendix A and arXiv:1511.08090, lines 427--431. -/
 /-- The complete family has precisely the commonly blocked source tensors. -/
 theorem ofBiorthogonalBlocked_tensor (c : Fin g) :
     (ofBiorthogonalBlocked hT hD hne V W hVW).tensor c =
-      blockTensor (T c)
+      (T c).blockOp
         (jointBlockLength T (fun c ↦ (hT c)) hD hne) := rfl
 
 /-- Physical blocking preserves every synthesis entry, including its
@@ -128,9 +126,9 @@ theorem IsBoundaryClosed.exists_completeZipperFusionFamily
       (∀ a b, MPSTensor.IsBiorthogonalDecomposition (mulTensor (A a) (A b))
         (fun q : (c : Fin g) × Fin (N a b c) ↦ A q.1)
         (fun q ↦ V a b q.1 q.2) (fun q ↦ W a b q.1 q.2)) ∧
-      ∃ L : ℕ, 0 < L ∧ ∃ F : CompleteZipperFusionFamily (Fin g) (Kraus.blockPhysDim p L),
+      ∃ L : ℕ, 0 < L ∧ ∃ F : CompleteZipperFusionFamily (Fin g) (Fin L → Fin p),
         F.bondDim = D ∧ F.fusionMultiplicity = N ∧
-        HEq F.tensor (fun c ↦ blockTensor (A c) L) ∧
+        HEq F.tensor (fun c ↦ (A c).blockOp L) ∧
         HEq F.fusionSynthesis
           (fun a b ↦ CompleteZipperFusionFamily.biorthogonalSynthesis (W a b)) ∧
         HEq F.fusionAnalysis

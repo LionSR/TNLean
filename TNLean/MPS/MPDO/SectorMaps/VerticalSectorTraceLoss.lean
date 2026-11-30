@@ -47,6 +47,79 @@ noncomputable section
 
 namespace MPOTensor
 
+/-- Expansion by the adjoint of a coisometry preserves trace on any finite
+ambient index type. -/
+theorem trace_conjTranspose_mul_mul_of_coisometry
+    {r : ℕ} {ι : Type*} [Fintype ι]
+    (U : Matrix (Fin r) ι ℂ) (hU : U * Uᴴ = 1) (Z : Matrix (Fin r) (Fin r) ℂ) :
+    Matrix.trace (Uᴴ * Z * U) = Matrix.trace Z := by
+  rw [Matrix.trace_mul_cycle, hU, Matrix.one_mul]
+
+/-- Coisometric compression is trace-nonincreasing on positive semidefinite
+matrices over any finite ambient index type. -/
+theorem trace_mul_mul_conjTranspose_le_of_coisometry
+    {r : ℕ} {ι : Type*} [Fintype ι]
+    {Z : Matrix ι ι ℂ} (hZ : Z.PosSemidef)
+    (U : Matrix (Fin r) ι ℂ) (hU : U * Uᴴ = 1) :
+    Matrix.trace (U * Z * Uᴴ) ≤ Matrix.trace Z := by
+  classical
+  let e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι
+  let U' : Matrix (Fin r) (Fin (Fintype.card ι)) ℂ := U.submatrix id e.symm
+  let Z' : Matrix (Fin (Fintype.card ι)) (Fin (Fintype.card ι)) ℂ := Z.submatrix e.symm e.symm
+  have hU' : U' * U'ᴴ = 1 := by
+    rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv _ _ id e.symm id, hU]
+    rfl
+  have hEq : U * Z * Uᴴ = U' * Z' * U'ᴴ := by
+    have hUZ : U' * Z' = (U * Z).submatrix id e.symm :=
+      Matrix.submatrix_mul_equiv U Z id e.symm e.symm
+    rw [hUZ, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv _ _ id e.symm id]
+    rfl
+  rw [hEq]
+  calc
+    Matrix.trace (U' * Z' * U'ᴴ) ≤ Matrix.trace Z' :=
+      (hZ.submatrix e.symm).trace_mul_mul_conjTranspose_le_of_mul_conjTranspose_eq_one U' hU'
+    _ = Matrix.trace Z := by
+      simpa [Z', Matrix.reindex_apply] using Matrix.trace_reindex e Z
+
+/-- Coisometric compression preserves trace on a positive semidefinite matrix
+over any finite ambient index type exactly when it is supported on `Uᴴ * U`. -/
+theorem trace_mul_mul_conjTranspose_eq_iff_of_coisometry
+    {r : ℕ} {ι : Type*} [Fintype ι]
+    {Z : Matrix ι ι ℂ} (hZ : Z.PosSemidef)
+    (U : Matrix (Fin r) ι ℂ) (hU : U * Uᴴ = 1) :
+    Matrix.trace (U * Z * Uᴴ) = Matrix.trace Z ↔ Uᴴ * U * Z = Z := by
+  classical
+  let e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι
+  let U' : Matrix (Fin r) (Fin (Fintype.card ι)) ℂ := U.submatrix id e.symm
+  let Z' : Matrix (Fin (Fintype.card ι)) (Fin (Fintype.card ι)) ℂ := Z.submatrix e.symm e.symm
+  have hU' : U' * U'ᴴ = 1 := by
+    rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv _ _ id e.symm id, hU]
+    rfl
+  have hEq : U * Z * Uᴴ = U' * Z' * U'ᴴ := by
+    have hUZ : U' * Z' = (U * Z).submatrix id e.symm :=
+      Matrix.submatrix_mul_equiv U Z id e.symm e.symm
+    rw [hUZ, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv _ _ id e.symm id]
+    rfl
+  have hTr : Matrix.trace Z' = Matrix.trace Z := by
+    simpa [Z', Matrix.reindex_apply] using Matrix.trace_reindex e Z
+  have hSub : U'ᴴ * U' * Z' = (Uᴴ * U * Z).submatrix e.symm e.symm := by
+    have h1 : U'ᴴ * U' = (Uᴴ * U).submatrix e.symm e.symm := by
+      dsimp only [U']
+      rw [Matrix.conjTranspose_submatrix]
+      exact Matrix.submatrix_mul_equiv Uᴴ U e.symm (Equiv.refl (Fin r)) e.symm
+    rw [h1]
+    exact Matrix.submatrix_mul_equiv (Uᴴ * U) Z e.symm e.symm e.symm
+  rw [hEq, ← hTr,
+    (hZ.submatrix e.symm).trace_mul_mul_conjTranspose_eq_iff_of_mul_conjTranspose_eq_one U' hU',
+    hSub]
+  constructor
+  · intro h
+    ext i j
+    have hij := congrArg (fun M ↦ M (e i) (e j)) h
+    simpa [Z'] using hij
+  · intro h
+    rw [h]
+
 /-- Pointwise positive semidefiniteness in a finite product of matrix
 algebras. -/
 def IsVerticalSectorPosSemidef {g : ℕ} {dim : Fin g → ℕ}
@@ -202,8 +275,8 @@ def precompressionVerticalSectorT
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     (X : VerticalSectorAlgebra dim₁) :
-    Matrix (Fin (d * d)) (Fin (d * d)) ℂ :=
-  Matrix.equivReindexMap (blockedIndexEquiv d).symm
+    Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ :=
+  Matrix.equivReindexMap (finTwoArrowEquiv (Fin d)).symm
     (T (singleKrausMap U₁ᴴ
       (normalizedRetainedVerticalSectorEmbedding dim₁ mult₁ weight₁ X)))
 
@@ -215,11 +288,11 @@ def precompressionVerticalSectorS
     (weight₂ : (β : Fin g₂) → Fin (mult₂ β) → ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
     (X : VerticalSectorAlgebra dim₂) : Matrix (Fin d) (Fin d) ℂ :=
-  S (Matrix.equivReindexMap (blockedIndexEquiv d)
+  S (Matrix.equivReindexMap (finTwoArrowEquiv (Fin d))
     (singleKrausMap U₂ᴴ
       (normalizedRetainedVerticalSectorEmbedding dim₂ mult₂ weight₂ X)))
 
@@ -245,7 +318,7 @@ theorem precompressionVerticalSectorT_posSemidef
       (normalizedRetainedVerticalSectorEmbedding dim₁ mult₁ weight₁ X)).PosSemidef :=
     hEmbed.mul_mul_conjTranspose_same U₁ᴴ
   have hOutput := hT.map_posSemidef hInput
-  exact hOutput.submatrix (blockedIndexEquiv d)
+  exact hOutput.submatrix (finTwoArrowEquiv (Fin d))
 
 /-- The precompression coarse-graining output is positive on every pointwise
 positive sector family. -/
@@ -257,7 +330,7 @@ theorem precompressionVerticalSectorS_posSemidef
     (hWeight₂ : ∀ β q, (0 : ℂ) < weight₂ β q)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
     (hS : IsKrausCPTP S)
@@ -268,10 +341,10 @@ theorem precompressionVerticalSectorS_posSemidef
   have hInput : (singleKrausMap U₂ᴴ
       (normalizedRetainedVerticalSectorEmbedding dim₂ mult₂ weight₂ X)).PosSemidef :=
     hEmbed.mul_mul_conjTranspose_same U₂ᴴ
-  have hReindex : (Matrix.equivReindexMap (blockedIndexEquiv d)
+  have hReindex : (Matrix.equivReindexMap (finTwoArrowEquiv (Fin d))
       (singleKrausMap U₂ᴴ
         (normalizedRetainedVerticalSectorEmbedding dim₂ mult₂ weight₂ X))).PosSemidef :=
-    hInput.submatrix (blockedIndexEquiv d).symm
+    hInput.submatrix (finTwoArrowEquiv (Fin d)).symm
   exact hS.map_posSemidef hReindex
 
 /-- The transported refinement map preserves pointwise positive
@@ -288,7 +361,7 @@ theorem transportedVerticalSectorT_posSemidef
       (Fin d) ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     (hT : IsKrausCPTP T)
@@ -316,7 +389,7 @@ theorem transportedVerticalSectorS_posSemidef
       (Fin d) ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
     (hS : IsKrausCPTP S)
@@ -348,7 +421,7 @@ theorem trace_precompressionVerticalSectorT
     Matrix.trace (precompressionVerticalSectorT dim₁ mult₁ weight₁ U₁ T X) =
       verticalSectorTrace X := by
   rw [precompressionVerticalSectorT,
-    (Matrix.equivReindexMap_isKrausCPTP (blockedIndexEquiv d).symm).trace_map,
+    (Matrix.equivReindexMap_isKrausCPTP (finTwoArrowEquiv (Fin d)).symm).trace_map,
     hT.trace_map,
     singleKrausMap_apply, Matrix.conjTranspose_conjTranspose,
     Matrix.trace_conjTranspose_mul_mul_of_mul_conjTranspose_eq_one U₁ hU₁,
@@ -365,7 +438,7 @@ theorem trace_precompressionVerticalSectorS
     (hWeight₂ : ∀ β q, (0 : ℂ) < weight₂ β q)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU₂ : U₂ * U₂ᴴ = 1)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
@@ -373,9 +446,9 @@ theorem trace_precompressionVerticalSectorS
     Matrix.trace (precompressionVerticalSectorS dim₂ mult₂ weight₂ U₂ S X) =
       verticalSectorTrace X := by
   rw [precompressionVerticalSectorS, hS.trace_map,
-    (Matrix.equivReindexMap_isKrausCPTP (blockedIndexEquiv d)).trace_map,
+    (Matrix.equivReindexMap_isKrausCPTP (finTwoArrowEquiv (Fin d))).trace_map,
     singleKrausMap_apply, Matrix.conjTranspose_conjTranspose,
-    Matrix.trace_conjTranspose_mul_mul_of_mul_conjTranspose_eq_one U₂ hU₂,
+    trace_conjTranspose_mul_mul_of_coisometry U₂ hU₂,
     trace_normalizedRetainedVerticalSectorEmbedding dim₂ mult₂ weight₂
       hMult₂ hWeight₂ X]
 
@@ -391,7 +464,7 @@ theorem verticalSectorTrace_transportedVerticalSectorT
       (Fin d) ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
     (X : VerticalSectorAlgebra dim₁) :
@@ -415,7 +488,7 @@ theorem verticalSectorTrace_transportedVerticalSectorS
       (Fin d) ℂ)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
     (X : VerticalSectorAlgebra dim₂) :
@@ -445,7 +518,7 @@ theorem transportedVerticalSectorT_trace_le
     (hU₁ : U₁ * U₁ᴴ = 1)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU₂ : U₂ * U₂ᴴ = 1)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
@@ -459,9 +532,9 @@ theorem transportedVerticalSectorT_trace_le
     Matrix.trace
         (U₂ * precompressionVerticalSectorT dim₁ mult₁ weight₁ U₁ T X * U₂ᴴ) ≤
         Matrix.trace (precompressionVerticalSectorT dim₁ mult₁ weight₁ U₁ T X) :=
-      (precompressionVerticalSectorT_posSemidef dim₁ mult₁ weight₁ hMult₁
-        hWeight₁ U₁ T hT X hX).trace_mul_mul_conjTranspose_le_of_mul_conjTranspose_eq_one
-          U₂ hU₂
+      trace_mul_mul_conjTranspose_le_of_coisometry
+        (precompressionVerticalSectorT_posSemidef dim₁ mult₁ weight₁ hMult₁
+          hWeight₁ U₁ T hT X hX) U₂ hU₂
     _ = verticalSectorTrace X :=
       trace_precompressionVerticalSectorT dim₁ mult₁ weight₁ hMult₁ hWeight₁
         U₁ hU₁ T hT X
@@ -484,7 +557,7 @@ theorem transportedVerticalSectorT_trace_eq_iff
     (hU₁ : U₁ * U₁ᴴ = 1)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU₂ : U₂ * U₂ᴴ = 1)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
@@ -498,7 +571,7 @@ theorem transportedVerticalSectorT_trace_eq_iff
   rw [verticalSectorTrace_transportedVerticalSectorT,
     ← trace_precompressionVerticalSectorT dim₁ mult₁ weight₁ hMult₁ hWeight₁
       U₁ hU₁ T hT X]
-  exact Matrix.PosSemidef.trace_mul_mul_conjTranspose_eq_iff_of_mul_conjTranspose_eq_one
+  exact trace_mul_mul_conjTranspose_eq_iff_of_coisometry
     (precompressionVerticalSectorT_posSemidef dim₁ mult₁ weight₁ hMult₁
       hWeight₁ U₁ T hT X hX) U₂ hU₂
 
@@ -520,7 +593,7 @@ theorem transportedVerticalSectorS_trace_le
     (hU₁ : U₁ * U₁ᴴ = 1)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU₂ : U₂ * U₂ᴴ = 1)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
@@ -559,7 +632,7 @@ theorem transportedVerticalSectorS_trace_eq_iff
     (hU₁ : U₁ * U₁ᴴ = 1)
     (U₂ : Matrix
       (Fin (∑ q : Fin (∑ β : Fin g₂, mult₂ β), verticalCopyDim dim₂ mult₂ q))
-      (Fin (d * d)) ℂ)
+      (Fin 2 → Fin d) ℂ)
     (hU₂ : U₂ * U₂ᴴ = 1)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)

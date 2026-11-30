@@ -47,8 +47,9 @@ namespace MPOTensor.BNTFusionIsometryFamily
 
 universe u
 
-variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-variable (Fam : BNTFusionIsometryFamily Λ p)
+variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+variable (Fam : BNTFusionIsometryFamily Λ ι)
 
 /-- The multiplicity space for the left bracketing with final label `ε`.
 
@@ -222,7 +223,7 @@ uses identity multiplicity weights in the corresponding fixed-channel equation.
 
 Source: arXiv:1606.00608, Theorem IV.13(iii), lines 986--999, with the fixed-final-label
 decomposition pattern of arXiv:1511.08090, lines 237--251. -/
-theorem leftFinalFusion_apply (α β γ ε : Λ) (i k : Fin p) :
+theorem leftFinalFusion_apply (α β γ ε : Λ) (i k : ι) :
     Fam.leftFinalFusionMap α β γ ε *
         (mulTensor (mulTensor (Fam.tensor α) (Fam.tensor β)) (Fam.tensor γ)) (i, k) *
         (Fam.leftFinalFusionMap α β γ ε)ᴴ =
@@ -259,7 +260,7 @@ uses identity multiplicity weights in the corresponding fixed-channel equation.
 
 Source: arXiv:1606.00608, Theorem IV.13(iii), lines 986--999, with the fixed-final-label
 decomposition pattern of arXiv:1511.08090, lines 237--251. -/
-theorem rightFinalFusion_apply (α β γ ε : Λ) (i k : Fin p) :
+theorem rightFinalFusion_apply (α β γ ε : Λ) (i k : ι) :
     Fam.rightFinalFusionMap α β γ ε *
         (mulTensor (Fam.tensor α) (mulTensor (Fam.tensor β) (Fam.tensor γ))) (i, k) *
         (Fam.rightFinalFusionMap α β γ ε)ᴴ =
@@ -309,7 +310,7 @@ theorem exists_reindexed_intertwiner_eq_kronecker_one_of_isInjective
     (hε : Kraus.IsInjective (Fam.tensor ε))
     (C : Matrix (Fam.LeftFinalIndex α β γ ε)
       (Fam.RightFinalIndex α β γ ε) ℂ)
-    (hC : ∀ ij : Fin p × Fin p,
+    (hC : ∀ ij : ι × ι,
       ((1 : Matrix (Fam.LeftFinalMultiplicity α β γ ε)
           (Fam.LeftFinalMultiplicity α β γ ε) ℂ) ⊗ₖ
           Fam.tensor ε ij) *

@@ -106,7 +106,7 @@ lines 851--893 and 1821--1825. -/
 theorem ambient_blockTwo_not_isRFPViaTS
     (mu : ℂ) (B : MPOTensor 5 2) (hmu : mu ≠ 0)
     (hGauge : MPTensor.GaugeEquiv embeddedObstruction (mu • B)) :
-    ¬ IsRFPViaTS (blockTwo (ambient mu B hmu)) := by
+    ¬ IsRFPViaTS ((ambient mu B hmu).blockOp 2) := by
   intro hRFP
   obtain ⟨_S, T, _hS, hT, _hSclose, hTclose⟩ := hRFP
   apply not_exists_ambient_two_to_four_site_map mu B hmu hGauge
@@ -181,7 +181,7 @@ theorem printed_propositionC15_and_theorem49_ii_to_v_are_false :
         IsKrausCPTP T ∧
         ∀ Y : Matrix (Fin 3) (Fin 3) ℂ,
           T (physCloseN K 2 Y) = physCloseN K 4 Y) ∧
-      ¬ IsRFPViaTS (blockTwo K) := by
+      ¬ IsRFPViaTS (K.blockOp 2) := by
   obtain ⟨mu, B, hmu, hmuNormPos, hmuNorm, hBInj, hBLeft, hBNormal,
     hGauge, hStanding⟩ :=
     exists_ambient_simpleBiCF_neighboringTraceObstruction

@@ -35,7 +35,7 @@ open Matrix
 
 namespace MPOTensor.BNTFusionIsometryFamily
 
-variable {p : ℕ}
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- The blocked complete-zipper synthesis map, namely the adjoint of the
 source fusion map with the product bond index written as a pair.
@@ -43,7 +43,7 @@ source fusion map with the product bond index written as a pair.
 Source: arXiv:1511.08090, fusion tensor orientation at lines 161--163 and
 zipper equations at lines 193--200. -/
 noncomputable def blockedFusionSynthesis
-    {g : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) p)
+    {g : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) ι)
     (α β : Fin g) :
     Matrix (Fin (Fam.bondDim α) × Fin (Fam.bondDim β))
       ((γ : Fin g) ×
@@ -56,7 +56,7 @@ with the product bond index written as a pair.
 Source: arXiv:1511.08090, left inverses at line 161 and the second zipper
 equation at lines 198--200. -/
 noncomputable def blockedFusionAnalysis
-    {g : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) p)
+    {g : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) ι)
     (α β : Fin g) :
     Matrix ((γ : Fin g) ×
         (Fin (Fam.chi.dim α β γ) × Fin (Fam.bondDim γ)))
@@ -69,7 +69,7 @@ synthesis maps.
 Source: arXiv:1511.08090, the fusion-tensor left-inverse relation at line
 161. -/
 theorem blockedFusionAnalysis_mul_blockedFusionSynthesis
-    {g : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) p)
+    {g : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) ι)
     (hcoisometry : ∀ α β : Fin g,
       Fam.fusionIsometry α β * (Fam.fusionIsometry α β)ᴴ = 1)
     (α β : Fin g) :
@@ -100,17 +100,17 @@ coordinates of the complete zipper family.
 
 Source: arXiv:1511.08090, equation `zippercondition` at lines 198--200. -/
 theorem blockedFusionAnalysis_mul_pairLetter
-    {g L : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) p)
-    (α β : Fin g) (I J : Fin (Kraus.blockPhysDim p L))
+    {g L : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) ι)
+    (α β : Fin g) (I J : Fin L → ι)
     (hzipper : Fam.fusionIsometry α β *
-          mulTensor (blockTensor (Fam.tensor α) L)
-            (blockTensor (Fam.tensor β) L) (I, J) =
+          mulTensor ((Fam.tensor α).blockOp L)
+            ((Fam.tensor β).blockOp L) (I, J) =
         Fam.blockedUnweightedDirectSumLetter L α β I J *
           Fam.fusionIsometry α β) :
     Fam.blockedFusionAnalysis α β *
-        (∑ K : Fin (Kraus.blockPhysDim p L),
-          blockTensor (Fam.tensor α) L (I, K) ⊗ₖ
-            blockTensor (Fam.tensor β) L (K, J)) =
+        (∑ K : Fin L → ι,
+          (Fam.tensor α).blockOp L (I, K) ⊗ₖ
+            (Fam.tensor β).blockOp L (K, J)) =
       Fam.blockedUnweightedDirectSumLetter L α β I J *
         Fam.blockedFusionAnalysis α β := by
   ext x y
@@ -119,13 +119,13 @@ theorem blockedFusionAnalysis_mul_pairLetter
   calc
     (∑ xy : Fin (Fam.bondDim α) × Fin (Fam.bondDim β),
       Fam.fusionIsometry α β x (finProdFinEquiv xy) *
-        (∑ K : Fin (Kraus.blockPhysDim p L),
-          blockTensor (Fam.tensor α) L (I, K) ⊗ₖ
-            blockTensor (Fam.tensor β) L (K, J)) xy y) =
+        (∑ K : Fin L → ι,
+          (Fam.tensor α).blockOp L (I, K) ⊗ₖ
+            (Fam.tensor β).blockOp L (K, J)) xy y) =
         ∑ q : Fin (Fam.bondDim α * Fam.bondDim β),
           Fam.fusionIsometry α β x q *
-            mulTensor (blockTensor (Fam.tensor α) L)
-              (blockTensor (Fam.tensor β) L) (I, J) q
+            mulTensor ((Fam.tensor α).blockOp L)
+              ((Fam.tensor β).blockOp L) (I, J) q
                 (finProdFinEquiv y) := by
       simpa [mulTensor_apply] using
         Equiv.sum_comp
@@ -133,8 +133,8 @@ theorem blockedFusionAnalysis_mul_pairLetter
             (Fin (Fam.bondDim α) × Fin (Fam.bondDim β)) ≃
               Fin (Fam.bondDim α * Fam.bondDim β))
           (fun q ↦ Fam.fusionIsometry α β x q *
-            mulTensor (blockTensor (Fam.tensor α) L)
-              (blockTensor (Fam.tensor β) L) (I, J) q
+            mulTensor ((Fam.tensor α).blockOp L)
+              ((Fam.tensor β).blockOp L) (I, J) q
                 (finProdFinEquiv y))
     _ = ∑ z, Fam.blockedUnweightedDirectSumLetter L α β I J x z *
           Fam.fusionIsometry α β z (finProdFinEquiv y) := by
@@ -145,16 +145,16 @@ of the complete zipper family.
 
 Source: arXiv:1511.08090, equation `zippercondition` at lines 193--196. -/
 theorem pairLetter_mul_blockedFusionSynthesis
-    {g L : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) p)
-    (α β : Fin g) (I J : Fin (Kraus.blockPhysDim p L))
-    (hzipper : mulTensor (blockTensor (Fam.tensor α) L)
-          (blockTensor (Fam.tensor β) L) (I, J) *
+    {g L : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) ι)
+    (α β : Fin g) (I J : Fin L → ι)
+    (hzipper : mulTensor ((Fam.tensor α).blockOp L)
+          ((Fam.tensor β).blockOp L) (I, J) *
         (Fam.fusionIsometry α β)ᴴ =
       (Fam.fusionIsometry α β)ᴴ *
         Fam.blockedUnweightedDirectSumLetter L α β I J) :
-    (∑ K : Fin (Kraus.blockPhysDim p L),
-        blockTensor (Fam.tensor α) L (I, K) ⊗ₖ
-          blockTensor (Fam.tensor β) L (K, J)) *
+    (∑ K : Fin L → ι,
+        (Fam.tensor α).blockOp L (I, K) ⊗ₖ
+          (Fam.tensor β).blockOp L (K, J)) *
         Fam.blockedFusionSynthesis α β =
       Fam.blockedFusionSynthesis α β *
         Fam.blockedUnweightedDirectSumLetter L α β I J := by
@@ -163,13 +163,13 @@ theorem pairLetter_mul_blockedFusionSynthesis
   simp only [blockedFusionSynthesis, Matrix.mul_apply]
   calc
     (∑ xy : Fin (Fam.bondDim α) × Fin (Fam.bondDim β),
-      (∑ K : Fin (Kraus.blockPhysDim p L),
-        blockTensor (Fam.tensor α) L (I, K) ⊗ₖ
-          blockTensor (Fam.tensor β) L (K, J)) x xy *
+      (∑ K : Fin L → ι,
+        (Fam.tensor α).blockOp L (I, K) ⊗ₖ
+          (Fam.tensor β).blockOp L (K, J)) x xy *
         (Fam.fusionIsometry α β)ᴴ (finProdFinEquiv xy) y) =
       ∑ q : Fin (Fam.bondDim α * Fam.bondDim β),
-        mulTensor (blockTensor (Fam.tensor α) L)
-            (blockTensor (Fam.tensor β) L) (I, J)
+        mulTensor ((Fam.tensor α).blockOp L)
+            ((Fam.tensor β).blockOp L) (I, J)
               (finProdFinEquiv x) q *
           (Fam.fusionIsometry α β)ᴴ q y := by
       simpa [mulTensor_apply] using
@@ -177,8 +177,8 @@ theorem pairLetter_mul_blockedFusionSynthesis
           (finProdFinEquiv :
             (Fin (Fam.bondDim α) × Fin (Fam.bondDim β)) ≃
               Fin (Fam.bondDim α * Fam.bondDim β))
-          (fun q ↦ mulTensor (blockTensor (Fam.tensor α) L)
-              (blockTensor (Fam.tensor β) L) (I, J)
+          (fun q ↦ mulTensor ((Fam.tensor α).blockOp L)
+              ((Fam.tensor β).blockOp L) (I, J)
                 (finProdFinEquiv x) q *
             (Fam.fusionIsometry α β)ᴴ q y)
     _ = ∑ z, (Fam.fusionIsometry α β)ᴴ (finProdFinEquiv x) z *
@@ -190,16 +190,16 @@ the paired product-bond coordinates.
 
 Source: arXiv:1511.08090, equation `inversegaugeone` at lines 181--191. -/
 theorem pairLetter_eq_blockedFusionSynthesis_mul_directSum_mul_analysis
-    {g L : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) p)
-    (α β : Fin g) (I J : Fin (Kraus.blockPhysDim p L))
-    (hreconstruct : mulTensor (blockTensor (Fam.tensor α) L)
-          (blockTensor (Fam.tensor β) L) (I, J) =
+    {g L : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) ι)
+    (α β : Fin g) (I J : Fin L → ι)
+    (hreconstruct : mulTensor ((Fam.tensor α).blockOp L)
+          ((Fam.tensor β).blockOp L) (I, J) =
         (Fam.fusionIsometry α β)ᴴ *
           Fam.blockedUnweightedDirectSumLetter L α β I J *
             Fam.fusionIsometry α β) :
-    (∑ K : Fin (Kraus.blockPhysDim p L),
-      blockTensor (Fam.tensor α) L (I, K) ⊗ₖ
-        blockTensor (Fam.tensor β) L (K, J)) =
+    (∑ K : Fin L → ι,
+      (Fam.tensor α).blockOp L (I, K) ⊗ₖ
+        (Fam.tensor β).blockOp L (K, J)) =
       Fam.blockedFusionSynthesis α β *
         Fam.blockedUnweightedDirectSumLetter L α β I J *
           Fam.blockedFusionAnalysis α β := by
@@ -223,8 +223,8 @@ Source: arXiv:1606.00608, BNT separation at lines 317--345, equation
 arXiv:1511.08090, complete zipper data at lines 161--200 and simultaneous
 inverse at lines 269--277. -/
 theorem exists_blocked_completeZipperFusionFamily
-    {g D : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) p)
-    {A : MPOTensor p D}
+    {g D : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) ι)
+    {A : MPTensor (ι × ι) (Fin D)}
     (hBNT : MPSTensor.IsBasisOfNormalTensors A
       (fun γ : Fin g ↦ ⟨Fam.bondDim γ, Fam.tensor γ⟩))
     (c : BNTLabelCoefficientFamily (Fin g))
@@ -232,10 +232,10 @@ theorem exists_blocked_completeZipperFusionFamily
     (hLI : c.LengthIndependent) :
     ∃ L : ℕ, 0 < L ∧
       ∃ Fus : CompleteZipperFusionFamily
-          (Fin g) (Kraus.blockPhysDim p L),
+          (Fin g) (Fin L → ι),
         Fus.bondDim = Fam.bondDim ∧
         Fus.fusionMultiplicity = Fam.chi.dim ∧
-        (∀ γ, HEq (Fus.tensor γ) (blockTensor (Fam.tensor γ) L)) ∧
+        (∀ γ, HEq (Fus.tensor γ) ((Fam.tensor γ).blockOp L)) ∧
         (∀ α β, HEq (Fus.fusionSynthesis α β)
           (Fam.blockedFusionSynthesis α β)) ∧
         ∀ α β, HEq (Fus.fusionAnalysis α β)
@@ -250,10 +250,10 @@ theorem exists_blocked_completeZipperFusionFamily
       Fam.fusionIsometry_mul_conjTranspose_eq_one_of_bnt_of_lengthIndependent
         hBNT c hχ hLI α β
   let Fus : CompleteZipperFusionFamily
-      (Fin g) (Kraus.blockPhysDim p L) :=
+      (Fin g) (Fin L → ι) :=
     { bondDim := Fam.bondDim
       bondDim_pos := hBNT.blocks_dim_pos
-      tensor := fun γ ↦ blockTensor (Fam.tensor γ) L
+      tensor := fun γ ↦ (Fam.tensor γ).blockOp L
       tensor_injective := fun γ ↦ (hInjective γ)
       fusionMultiplicity := Fam.chi.dim
       fusionSynthesis := Fam.blockedFusionSynthesis
@@ -277,8 +277,8 @@ theorem exists_blocked_completeZipperFusionFamily
       blockLeftInverse_apply := hC }
   refine ⟨L, hL, Fus, rfl, rfl, ?_, ?_, ?_⟩
   · intro γ
-    change HEq (blockTensor (Fam.tensor γ) L)
-      (blockTensor (Fam.tensor γ) L)
+    change HEq ((Fam.tensor γ).blockOp L)
+      ((Fam.tensor γ).blockOp L)
     rfl
   · intro α β
     change HEq (Fam.blockedFusionSynthesis α β)

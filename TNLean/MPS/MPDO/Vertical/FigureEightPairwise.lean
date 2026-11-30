@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.MPDO.Vertical.LinearMarkedTensor
 import TNLean.MPS.MPDO.Vertical.ReflectedMarkedChain
 import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Operator.PairAlphabet
 
 /-!
@@ -45,7 +45,7 @@ section FigureEightPairwise
 
 namespace MPOTensor
 
-variable {d D n : ℕ}
+variable {D n : ℕ}
 
 /-- Multiply every vertical letter on its two virtual sides. -/
 def bondMul (P : Matrix (Fin n) (Fin n) ℂ) (A : MPOTensor D n)
@@ -86,9 +86,9 @@ theorem horizontalSlice_bondMul
 
 /-- Multiplication on the open virtual indices gives the corresponding
 finite linear combination of marked-chain coefficients. -/
-theorem markedChainCoefficient_bondMul
+theorem markedChainCoefficient_bondMul {α : Type*}
     (P Q : Matrix (Fin n) (Fin n) ℂ) (A : MPOTensor D n)
-    (M : MPOTensor d D) (r s : Fin n) (σs τs : List (Fin d)) :
+    (M : MPTensor (α × α) (Fin D)) (r s : Fin n) (σs τs : List α) :
     markedChainCoefficient (bondMul P A Q) M r s σs τs =
       ∑ p : Fin n, ∑ q : Fin n,
         P r p * markedChainCoefficient A M p q σs τs * Q q s := by
@@ -102,10 +102,10 @@ theorem markedChainCoefficient_bondMul
 
 /-- A pointwise equality of marked chains is preserved by common
 multiplication on their open virtual indices. -/
-theorem markedChainCoefficient_bondMul_eq_of_eq
+theorem markedChainCoefficient_bondMul_eq_of_eq {α : Type*}
     (P Q : Matrix (Fin n) (Fin n) ℂ)
-    (A B : MPOTensor D n) (M N : MPOTensor d D)
-    (r s : Fin n) (σs τs σs' τs' : List (Fin d))
+    (A B : MPOTensor D n) (M N : MPTensor (α × α) (Fin D))
+    (r s : Fin n) (σs τs σs' τs' : List α)
     (h : ∀ p q : Fin n,
       markedChainCoefficient A M p q σs τs =
         markedChainCoefficient B N p q σs' τs') :
@@ -122,9 +122,9 @@ This is the gauge cancellation shared by every Gram-dressed reflected chain:
 if the conjugated tensor \(X A X^{-1}\) satisfies the reflected identity at
 every pair of open indices, then `gramDressing X A` has the reflected chain of
 `A` itself. Source: arXiv:1606.00608, Proposition 4.13, lines 1914--1919. -/
-theorem markedChainCoefficient_gramDressing_eq_of_bondMul_reflected
-    (A : MPOTensor D n) (M : MPOTensor d D) (X : GL (Fin n) ℂ)
-    (N : ℕ) (r s : Fin n) (σ τ : Fin N → Fin d)
+theorem markedChainCoefficient_gramDressing_eq_of_bondMul_reflected {α : Type*}
+    (A : MPOTensor D n) (M : MPTensor (α × α) (Fin D)) (X : GL (Fin n) ℂ)
+    (N : ℕ) (r s : Fin n) (σ τ : Fin N → α)
     (hFigure : ∀ p q : Fin n,
       markedChainCoefficient
           (bondMul (X : Matrix (Fin n) (Fin n) ℂ) A
@@ -176,14 +176,15 @@ $X^\dagger X A^v (X^\dagger X)^{-1}$; on the reflected side the two gauge
 factors cancel.  This is the common right side used in Figure 8 of
 arXiv:1606.00608, Proposition 4.13, lines 1909--1919. -/
 theorem IsMPDO.markedChainCoefficient_gramDressing_eq_reflectedAdjoint
-    {M : MPOTensor d D} (hM : IsMPDO M)
-    (A : MPOTensor D n) (V : Matrix (Fin d) (Fin n) ℂ)
+    {α : Type*} [Fintype α]
+    {M : MPTensor (α × α) (Fin D)} (hM : IsMPDO M)
+    (A : MPOTensor D n) (V : Matrix α (Fin n) ℂ)
     (X : GL (Fin n) ℂ) (c : ℂ) (hc : (0 : ℂ) < c)
     (hcorner : ∀ v,
       Vᴴ * verticalTensor M v * V =
         c • ((X : Matrix (Fin n) (Fin n) ℂ) * A v *
           (((X)⁻¹ : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ)))
-    (N : ℕ) (r s : Fin n) (σ τ : Fin N → Fin d) :
+    (N : ℕ) (r s : Fin n) (σ τ : Fin N → α) :
     markedChainCoefficient (gramDressing X A) M r s
         (List.ofFn σ) (List.ofFn τ) =
       markedChainCoefficient (reflectedAdjoint A) (MPOTensor.adjointTensor M) r s
@@ -201,9 +202,10 @@ Both sides are identified with the reflected marked chain of the common
 representative.  This is the pairwise use of Figures 7--8 in
 arXiv:1606.00608, Proposition 4.13, lines 1909--1919. -/
 theorem IsMPDO.markedChainCoefficient_gramDressing_eq_of_two_corners
-    {M : MPOTensor d D} (hM : IsMPDO M)
+    {α : Type*} [Fintype α]
+    {M : MPTensor (α × α) (Fin D)} (hM : IsMPDO M)
     (A : MPOTensor D n)
-    (VX VY : Matrix (Fin d) (Fin n) ℂ) (X Y : GL (Fin n) ℂ)
+    (VX VY : Matrix α (Fin n) ℂ) (X Y : GL (Fin n) ℂ)
     (cX cY : ℂ) (hcX : (0 : ℂ) < cX) (hcY : (0 : ℂ) < cY)
     (hcornerX : ∀ v,
       VXᴴ * verticalTensor M v * VX =
@@ -213,7 +215,7 @@ theorem IsMPDO.markedChainCoefficient_gramDressing_eq_of_two_corners
       VYᴴ * verticalTensor M v * VY =
         cY • ((Y : Matrix (Fin n) (Fin n) ℂ) * A v *
           (((Y)⁻¹ : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ)))
-    (N : ℕ) (r s : Fin n) (σ τ : Fin N → Fin d) :
+    (N : ℕ) (r s : Fin n) (σ τ : Fin N → α) :
     markedChainCoefficient (gramDressing X A) M r s
         (List.ofFn σ) (List.ofFn τ) =
       markedChainCoefficient (gramDressing Y A) M r s
@@ -228,9 +230,9 @@ theorem IsMPDO.markedChainCoefficient_gramDressing_eq_of_two_corners
 
 Source comparison: arXiv:1606.00608, Proposition 4.13, Figures 7--8 and
 lines 1909--1919. -/
-noncomputable def twoSidedCompressionCoefficients
-    (L R : Matrix (Fin d) (Fin n) ℂ) (c : ℂ) :
-    Fin (n * n) → Fin d × Fin d → ℂ :=
+noncomputable def twoSidedCompressionCoefficients {α : Type*}
+    (L R : Matrix α (Fin n) ℂ) (c : ℂ) :
+    Fin (n * n) → α × α → ℂ :=
   fun u z ↦ c⁻¹ * star (L z.1 u.divNat) * R z.2 u.modNat
 
 /-- A two-sided compression by `L` and `R`, scaled by a nonzero scalar, has
@@ -240,8 +242,9 @@ horizontal slices in the span of the physical letters with coefficients
 Source comparison: arXiv:1606.00608, Proposition 4.13, Figures 7--8 and
 lines 1909--1919. -/
 theorem linearMarkedTensor_twoSidedCompressionCoefficients
-    {M : MPOTensor d D} (A : MPOTensor D n)
-    (L R : Matrix (Fin d) (Fin n) ℂ) (c : ℂ) (hc : c ≠ 0)
+    {α : Type*} [Fintype α]
+    {M : MPTensor (α × α) (Fin D)} (A : MPOTensor D n)
+    (L R : Matrix α (Fin n) ℂ) (c : ℂ) (hc : c ≠ 0)
     (hcompression : ∀ v, Lᴴ * verticalTensor M v * R = c • A v)
     (u : Fin (n * n)) :
     MPSTensor.linearMarkedTensor (twoSidedCompressionCoefficients L R c) M u =
@@ -266,18 +269,18 @@ theorem linearMarkedTensor_twoSidedCompressionCoefficients
 
 /-- Coefficients expressing a Gram-dressed corner in the physical-letter
 span of the horizontal tensor. -/
-noncomputable def cornerGramCoefficients
-    (V : Matrix (Fin d) (Fin n) ℂ) (X : GL (Fin n) ℂ) (c : ℂ) :
-    Fin (n * n) → Fin d × Fin d → ℂ :=
+noncomputable def cornerGramCoefficients {α : Type*}
+    (V : Matrix α (Fin n) ℂ) (X : GL (Fin n) ℂ) (c : ℂ) :
+    Fin (n * n) → α × α → ℂ :=
   twoSidedCompressionCoefficients
     (V * (X : Matrix (Fin n) (Fin n) ℂ))
     (V * (↑(X⁻¹) : Matrix (Fin n) (Fin n) ℂ)ᴴ) c
 
 /-- The coefficients of a grouped corner recover the horizontal slices of
 its Gram-dressed representative. -/
-theorem linearMarkedTensor_cornerGramCoefficients
-    {M : MPOTensor d D} (A : MPOTensor D n)
-    (V : Matrix (Fin d) (Fin n) ℂ) (X : GL (Fin n) ℂ)
+theorem linearMarkedTensor_cornerGramCoefficients {α : Type*} [Fintype α]
+    {M : MPTensor (α × α) (Fin D)} (A : MPOTensor D n)
+    (V : Matrix α (Fin n) ℂ) (X : GL (Fin n) ℂ)
     (c : ℂ) (hc : (0 : ℂ) < c)
     (hcorner : ∀ v,
       Vᴴ * verticalTensor M v * V =
@@ -422,36 +425,34 @@ namespace MPOTensor
 variable {d D n : ℕ}
 
 /-- Jointly compressing the first two physical sites gives the marked-chain
-coefficient of the corresponding corner of `blockTwo M`, followed by an
+coefficient of the corresponding corner of `M.blockOp 2`, followed by an
 unblocked tail of `M`.
 
 Source: arXiv:1606.00608, Proposition 4.13, Figure 7 and lines 1909--1913,
 together with Appendix C.4, lines 1951--1956. -/
 private theorem blockTwoPrefixCoordinateCompression_eq_markedChainCoefficient
-    (M : MPOTensor d D) (V : Matrix (Fin (d * d)) (Fin n) ℂ)
+    (M : MPOTensor d D) (V : Matrix (Fin 2 → Fin d) (Fin n) ℂ)
     (N : ℕ) (r s : Fin n) (σ τ : Fin N → Fin d) :
-    (∑ i : Fin (d * d), ∑ j : Fin (d * d),
+    (∑ i : Fin 2 → Fin d, ∑ j : Fin 2 → Fin d,
         star (V i r) *
           mpo M (N + 2)
-            (Fin.cons (finProdFinEquiv.symm i).1
-              (Fin.cons (finProdFinEquiv.symm i).2 σ))
-            (Fin.cons (finProdFinEquiv.symm j).1
-              (Fin.cons (finProdFinEquiv.symm j).2 τ)) *
+            (Fin.cons (i 0) (Fin.cons (i 1) σ))
+            (Fin.cons (j 0) (Fin.cons (j 1) τ)) *
           V j s) =
       markedChainCoefficient
-        (fun v ↦ Vᴴ * verticalTensor (blockTwo M) v * V) M r s
+        (fun v ↦ Vᴴ * verticalTensor (M.blockOp 2) v * V) M r s
         (List.ofFn σ) (List.ofFn τ) := by
   have hslice :
       horizontalSlice
-          (fun v ↦ Vᴴ * verticalTensor (blockTwo M) v * V) r s =
-        ∑ i : Fin (d * d), ∑ j : Fin (d * d),
-          (star (V i r) * V j s) • blockTwo M (i, j) :=
-    horizontalSlice_twoSidedCompression (blockTwo M) V V r s
+          (fun v ↦ Vᴴ * verticalTensor (M.blockOp 2) v * V) r s =
+        ∑ i : Fin 2 → Fin d, ∑ j : Fin 2 → Fin d,
+          (star (V i r) * V j s) • M.blockOp 2 (i, j) :=
+    horizontalSlice_twoSidedCompression (M.blockOp 2) V V r s
   rw [markedChainCoefficient, hslice, Finset.sum_mul, Matrix.trace_sum]
   simp_rw [Finset.sum_mul, Matrix.trace_sum, Matrix.smul_mul,
     Matrix.trace_smul, smul_eq_mul]
   simp only [mpo_apply, mpoMatrixEntry, List.ofFn_succ, Fin.cons_zero,
-    Fin.cons_succ, evalWord_cons, blockTwo_apply]
+    Fin.cons_succ, evalWord_cons, MPTensor.blockOp_two_apply]
   apply Finset.sum_congr₂
   intro i _ j _
   rw [Matrix.mul_assoc]
@@ -465,10 +466,10 @@ together with Appendix C.4, lines 1951--1956. -/
 private theorem IsMPDO.markedChainCoefficient_blockTwoPrefix_eq_reflectedAdjoint
     {M : MPOTensor d D} (hM : IsMPDO M)
     (A : MPOTensor D n)
-    (V : Matrix (Fin (d * d)) (Fin n) ℂ)
+    (V : Matrix (Fin 2 → Fin d) (Fin n) ℂ)
     (c : ℂ) (hc : (0 : ℂ) < c)
     (hcorner : ∀ v,
-      Vᴴ * verticalTensor (MPOTensor.blockTwo M) v * V = c • A v)
+      Vᴴ * verticalTensor (M.blockOp 2) v * V = c • A v)
     (N : ℕ) (r s : Fin n) (σ τ : Fin N → Fin d) :
     markedChainCoefficient A M r s (List.ofFn σ) (List.ofFn τ) =
       markedChainCoefficient (reflectedAdjoint A)
@@ -476,11 +477,11 @@ private theorem IsMPDO.markedChainCoefficient_blockTwoPrefix_eq_reflectedAdjoint
         (List.ofFn σ).reverse (List.ofFn τ).reverse := by
   have hscale : ∀ (r s : Fin n) (σs τs : List (Fin d)),
       markedChainCoefficient
-          (fun v ↦ Vᴴ * verticalTensor (MPOTensor.blockTwo M) v * V)
+          (fun v ↦ Vᴴ * verticalTensor (M.blockOp 2) v * V)
           M r s σs τs =
         c * markedChainCoefficient A M r s σs τs := by
     intro r s σs τs
-    rw [show (fun v ↦ Vᴴ * verticalTensor (MPOTensor.blockTwo M) v * V) =
+    rw [show (fun v ↦ Vᴴ * verticalTensor (M.blockOp 2) v * V) =
         fun v ↦ c • A v from funext hcorner]
     simp [markedChainCoefficient]
   apply markedChainCoefficient_eq_reflectedAdjoint_of_mul_eq_star A M hc
@@ -493,7 +494,7 @@ private theorem IsMPDO.markedChainCoefficient_blockTwoPrefix_eq_reflectedAdjoint
 form with an unblocked tail, independent of the corner gauge.
 
 The first two physical sites are compressed jointly through a corner of
-`blockTwo M`, while every remaining site is evaluated in `M`. Hermiticity of
+`M.blockOp 2`, while every remaining site is evaluated in `M`. Hermiticity of
 the length-`N + 2` density operator gives the reflected chain. Conjugating the
 two open indices by the adjoint of `X` produces `gramDressing X A` on the
 original side and cancels the gauge on the reflected side.
@@ -509,10 +510,10 @@ Source: arXiv:1606.00608, Proposition 4.13, Figures 7--8 and lines
 theorem IsMPDO.markedChainCoefficient_blockTwoPrefix_gramDressing_eq_reflectedAdjoint
     {M : MPOTensor d D} (hM : IsMPDO M)
     (A : MPOTensor D n)
-    (V : Matrix (Fin (d * d)) (Fin n) ℂ)
+    (V : Matrix (Fin 2 → Fin d) (Fin n) ℂ)
     (X : GL (Fin n) ℂ) (c : ℂ) (hc : (0 : ℂ) < c)
     (hcorner : ∀ v,
-      Vᴴ * verticalTensor (MPOTensor.blockTwo M) v * V =
+      Vᴴ * verticalTensor (M.blockOp 2) v * V =
         c • ((X : Matrix (Fin n) (Fin n) ℂ) * A v *
           (((X)⁻¹ : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ)))
     (N : ℕ) (r s : Fin n) (σ τ : Fin N → Fin d) :

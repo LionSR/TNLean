@@ -107,7 +107,7 @@ theorem blockTwo_isRFPViaTS_of_bntLayerOrthogonal_of_physicalSectorFactorization
       (S.commonWeightAbsorbedBasis hWeight s))
     (hTrace : ∀ s,
       PhysicalSectorFactorization.NeighboringTraceFactorization (F s)) :
-    IsRFPViaTS (blockTwo M) := by
+    IsRFPViaTS (M.blockOp 2) := by
   obtain ⟨P, hProj, hOrth, hSupport⟩ :=
     exists_pairwise_orthogonal_twoSided_physicalSupport_commonWeightAbsorbedBasis
       S hWeight hSpan F
@@ -157,7 +157,7 @@ theorem blockTwo_isRFPViaTS_of_bntLayerOrthogonal_of_oneSectorFactorization_of_c
     (hOne : ∀ s, (F s).sectorCount = 1)
     (hPos : ∀ s k h, ((F s).neighboringOperator k h).PosSemidef)
     (hUnit : ∀ s k h, ((F s).neighboringOperator k h).trace = 1) :
-    IsRFPViaTS (blockTwo M) :=
+    IsRFPViaTS (M.blockOp 2) :=
   blockTwo_isRFPViaTS_of_bntLayerOrthogonal_of_physicalSectorFactorization_of_commonWeight
     S hWeight M G hG hSpan hLayer F
     (fun s ↦ .ofOneSector (F s) (hOne s) (hPos s) (hUnit s))

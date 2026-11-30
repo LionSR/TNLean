@@ -107,30 +107,40 @@ one-site tensor. This is a tensor-level identity; it does not infer support
 of any fixed pair of BNT labels from the closed-chain sum.
 
 Source: CPSV16, Appendix C.4, lines 2015--2025. -/
-theorem verticalTensor_blockTwo_squared_coisometry_reconstruction
+theorem verticalTensor_blockOp_two_squared_coisometry_reconstruction
     {d D n : ℕ} (M : MPOTensor d D) (A : MPOTensor D n)
     (U : Matrix (Fin n) (Fin d) ℂ) (hU : U * Uᴴ = 1)
     (hReconstruct : ∀ ab, verticalTensor M ab = Uᴴ * A ab * U) :
     verticalCoisometrySquare U * (verticalCoisometrySquare U)ᴴ = 1 ∧
-      ∀ ab, verticalTensor (blockTwo M) ab =
+      ∀ ab, verticalTensor (M.blockOp 2) ab =
         (verticalCoisometrySquare U)ᴴ *
           (mulTensor A A) ab *
             verticalCoisometrySquare U := by
   constructor
   · exact verticalCoisometrySquare_isCoisometry U hU
   · intro ab
-    rw [verticalTensor_blockTwo]
+    rw [verticalTensor_blockOp_two]
     obtain ⟨i, k⟩ := ab
     unfold verticalCoisometrySquare
     simp only [mulTensor_apply]
     rw [Matrix.conjTranspose_submatrix,
       Matrix.submatrix_mul_equiv _ _ _ finProdFinEquiv.symm _,
       Matrix.submatrix_mul_equiv _ _ _ finProdFinEquiv.symm _]
+    have hterm : ∀ j : Fin D,
+        verticalTensor M (i, j) ⊗ₖ verticalTensor M (j, k) =
+          (U ⊗ₖ U)ᴴ * (A (i, j) ⊗ₖ A (j, k)) * (U ⊗ₖ U) := by
+      intro j
+      rw [hReconstruct, hReconstruct, Matrix.conjTranspose_kronecker,
+        ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
+    rw [Matrix.submatrix_submatrix]
+    have hcomp :
+        (⇑finProdFinEquiv.symm ∘ (⇑finProdFinEquiv ∘ ⇑(finTwoArrowEquiv (Fin d)))) =
+          ⇑(finTwoArrowEquiv (Fin d)) := by
+      funext x
+      simp
+    rw [hcomp]
     congr 1
-    rw [Matrix.mul_sum, Matrix.sum_mul]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [hReconstruct, hReconstruct, Matrix.conjTranspose_kronecker,
-      ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
+    simp_rw [hterm, ← Matrix.sum_mul, ← Matrix.mul_sum]
 
 /-- The squared retained product inherits projector closure and absence of
 periodic vectors from the blocked vertical tensor.
@@ -142,21 +152,21 @@ product bond space.
 
 Source: CPSV16, Proposition 4.13, lines 1873--1893, and Appendix C.4,
 lines 2015--2025. -/
-theorem retainedVerticalProduct_projectorClosure_and_noPeriodicVectors_of_blockTwo
+theorem retainedVerticalProduct_projectorClosure_and_noPeriodicVectors_of_blockOp_two
     {d D n : ℕ} (M : MPOTensor d D) (A : MPOTensor D n)
     (U : Matrix (Fin n) (Fin d) ℂ) (hU : U * Uᴴ = 1)
     (hReconstruct : ∀ ab, verticalTensor M ab = Uᴴ * A ab * U)
-    (hClosure : MPSTensor.HasInvariantProjectorClosure (verticalTensor (blockTwo M)))
-    (hPer : MPSTensor.HasNoPeriodicVectors (verticalTensor (blockTwo M))) :
+    (hClosure : MPSTensor.HasInvariantProjectorClosure (verticalTensor (M.blockOp 2)))
+    (hPer : MPSTensor.HasNoPeriodicVectors (verticalTensor (M.blockOp 2))) :
     let C :=
       (mulTensor A A)
     MPSTensor.HasInvariantProjectorClosure C ∧
       MPSTensor.HasNoPeriodicVectors C := by
   dsimp only
-  have hsquare := verticalTensor_blockTwo_squared_coisometry_reconstruction
+  have hsquare := verticalTensor_blockOp_two_squared_coisometry_reconstruction
     M A U hU hReconstruct
   exact MPSTensor.projectorClosure_and_noPeriodicVectors_of_coisometry_reconstruction
-    (verticalTensor (blockTwo M))
+    (verticalTensor (M.blockOp 2))
     (mulTensor A A)
     (verticalCoisometrySquare U) hsquare.1 hsquare.2
     hClosure hPer
@@ -175,13 +185,9 @@ theorem retainedVerticalProduct_projectorClosure_and_noPeriodicVectors
       (mulTensor A A)
     MPSTensor.HasInvariantProjectorClosure C ∧
       MPSTensor.HasNoPeriodicVectors C := by
-  have hHorizontalTwo := hHorizontal.blockTwo
-  have hMTwo := hM.blockTwo
-  exact retainedVerticalProduct_projectorClosure_and_noPeriodicVectors_of_blockTwo
-    M A U hU hReconstruct
-    (hHorizontalTwo.hasInvariantProjectorClosure_verticalTensor (blockTwo M) hMTwo)
-    (hasNoPeriodicVectors_verticalTensor_of_horizontalCF
-      (blockTwo M) hMTwo hHorizontalTwo)
+  let hInputs := hHorizontal.hasVerticalBNTProductInputs M hM
+  exact retainedVerticalProduct_projectorClosure_and_noPeriodicVectors_of_blockOp_two
+    M A U hU hReconstruct hInputs.projectorClosure hInputs.noPeriodicVectors
 
 /-- The retained tensor belonging to one ordered pair of vertical BNT copies.
 
@@ -442,7 +448,7 @@ summands.  Unused blocked labels are represented later by empty fibers.
 Documented in `docs/paper-gaps/cpsv16_figure11_per_pair_support.tex`.
 
 Source: CPSV16, Appendix C.4, lines 2020--2029. -/
-theorem weightedVerticalProductBlock_projectorClosure_and_noPeriodicVectors_of_blockTwo
+theorem weightedVerticalProductBlock_projectorClosure_and_noPeriodicVectors_of_blockOp_two
     {g d D : ℕ} (dim mult : Fin g → ℕ)
     (weight : (α : Fin g) → Fin (mult α) → ℂ)
     (B : (α : Fin g) → MPOTensor D (dim α))
@@ -453,8 +459,8 @@ theorem weightedVerticalProductBlock_projectorClosure_and_noPeriodicVectors_of_b
     (hU : U * Uᴴ = 1)
     (hReconstruct : ∀ ab, verticalTensor M ab =
       Uᴴ * verticalAssembledTensor dim mult weight B ab * U)
-    (hClosure : MPSTensor.HasInvariantProjectorClosure (verticalTensor (blockTwo M)))
-    (hPer : MPSTensor.HasNoPeriodicVectors (verticalTensor (blockTwo M)))
+    (hClosure : MPSTensor.HasInvariantProjectorClosure (verticalTensor (M.blockOp 2)))
+    (hPer : MPSTensor.HasNoPeriodicVectors (verticalTensor (M.blockOp 2)))
     (p : ((α : Fin g) × Fin (mult α)) ×
       ((α : Fin g) × Fin (mult α))) :
     MPSTensor.HasInvariantProjectorClosure
@@ -467,7 +473,7 @@ theorem weightedVerticalProductBlock_projectorClosure_and_noPeriodicVectors_of_b
   have hCanonical : MPSTensor.HasInvariantProjectorClosure C ∧
       MPSTensor.HasNoPeriodicVectors C := by
     simpa only [C] using
-      retainedVerticalProduct_projectorClosure_and_noPeriodicVectors_of_blockTwo M
+      retainedVerticalProduct_projectorClosure_and_noPeriodicVectors_of_blockOp_two M
         (verticalAssembledTensor dim mult weight B) U hU hReconstruct
         hClosure hPer
   exact MPSTensor.projectorClosure_and_noPeriodicVectors_block_of_reindex_eq_blockDiagonal
@@ -505,13 +511,10 @@ theorem weightedVerticalProductBlock_projectorClosure_and_noPeriodicVectors
         (weightedVerticalProductBlock dim mult weight B p) ∧
       MPSTensor.HasNoPeriodicVectors
         (weightedVerticalProductBlock dim mult weight B p) := by
-  have hHorizontalTwo := hHorizontal.blockTwo
-  have hMTwo := hM.blockTwo
-  exact weightedVerticalProductBlock_projectorClosure_and_noPeriodicVectors_of_blockTwo
+  let hInputs := hHorizontal.hasVerticalBNTProductInputs M hM
+  exact weightedVerticalProductBlock_projectorClosure_and_noPeriodicVectors_of_blockOp_two
     dim mult weight B M U hU hReconstruct
-    (hHorizontalTwo.hasInvariantProjectorClosure_verticalTensor (blockTwo M) hMTwo)
-    (hasNoPeriodicVectors_verticalTensor_of_horizontalCF
-      (blockTwo M) hMTwo hHorizontalTwo) p
+    hInputs.projectorClosure hInputs.noPeriodicVectors p
 
 /-- Every retained copy-pair tensor has an exact decomposition into its
 nonzero normal corners, with the corner isometries retained.
@@ -521,7 +524,7 @@ copy-pair tensor whose every letter vanishes, contributes no artificial
 normal sector.  No division by the outer copy weight occurs in this theorem.
 
 Source: CPSV16, Appendix C.4, lines 2020--2029. -/
-theorem exists_weightedVerticalProductBlock_normalDecomposition_of_blockTwo
+theorem exists_weightedVerticalProductBlock_normalDecomposition_of_blockOp_two
     {g d D : ℕ} (dim mult : Fin g → ℕ)
     (weight : (α : Fin g) → Fin (mult α) → ℂ)
     (B : (α : Fin g) → MPOTensor D (dim α))
@@ -532,8 +535,8 @@ theorem exists_weightedVerticalProductBlock_normalDecomposition_of_blockTwo
     (hU : U * Uᴴ = 1)
     (hReconstruct : ∀ ab, verticalTensor M ab =
       Uᴴ * verticalAssembledTensor dim mult weight B ab * U)
-    (hClosure : MPSTensor.HasInvariantProjectorClosure (verticalTensor (blockTwo M)))
-    (hPer : MPSTensor.HasNoPeriodicVectors (verticalTensor (blockTwo M)))
+    (hClosure : MPSTensor.HasInvariantProjectorClosure (verticalTensor (M.blockOp 2)))
+    (hPer : MPSTensor.HasNoPeriodicVectors (verticalTensor (M.blockOp 2)))
     (p : ((α : Fin g) × Fin (mult α)) ×
       ((α : Fin g) × Fin (mult α))) :
     ∃ (r : ℕ) (localDim : Fin r → ℕ) (coefficient : Fin r → ℂ)
@@ -563,7 +566,7 @@ theorem exists_weightedVerticalProductBlock_normalDecomposition_of_blockTwo
           (μ := coefficient) blocks) ∧
       (∑ k, localDim k) ≤ dim p.1.1 * dim p.2.1 := by
   have hCanonical :=
-    weightedVerticalProductBlock_projectorClosure_and_noPeriodicVectors_of_blockTwo
+    weightedVerticalProductBlock_projectorClosure_and_noPeriodicVectors_of_blockOp_two
       dim mult weight B M U hU hReconstruct hClosure hPer p
   exact MPSTensor.exists_normalTensor_blockDecomp_with_isometry_of_hasInvariantProjectorClosure
     (weightedVerticalProductBlock dim mult weight B p)
@@ -614,12 +617,9 @@ theorem exists_weightedVerticalProductBlock_normalDecomposition
         (MPTensor.toTensorFromBlocks (α := Fin D × Fin D)
           (μ := coefficient) blocks) ∧
       (∑ k, localDim k) ≤ dim p.1.1 * dim p.2.1 := by
-  have hHorizontalTwo := hHorizontal.blockTwo
-  have hMTwo := hM.blockTwo
-  exact exists_weightedVerticalProductBlock_normalDecomposition_of_blockTwo
+  let hInputs := hHorizontal.hasVerticalBNTProductInputs M hM
+  exact exists_weightedVerticalProductBlock_normalDecomposition_of_blockOp_two
     dim mult weight B M U hU hReconstruct
-    (hHorizontalTwo.hasInvariantProjectorClosure_verticalTensor (blockTwo M) hMTwo)
-    (hasNoPeriodicVectors_verticalTensor_of_horizontalCF
-      (blockTwo M) hMTwo hHorizontalTwo) p
+    hInputs.projectorClosure hInputs.noPeriodicVectors p
 
 end MPOTensor

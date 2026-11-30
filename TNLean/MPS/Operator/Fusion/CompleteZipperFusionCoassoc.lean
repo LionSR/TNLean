@@ -100,10 +100,11 @@ namespace MPOTensor
 
 namespace CompleteZipperFusionFamily
 
-universe u
+universe u v
 
-variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ] {p : ℕ}
-variable (Fus : CompleteZipperFusionFamily Λ p)
+variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
+variable {α : Type v} [Fintype α] [DecidableEq α]
+variable (Fus : CompleteZipperFusionFamily Λ α)
 
 /-- The tensor square of the boundary space is the pair space:
 $\big(\bigoplus_aM_{\chi_a}\big)\otimes\big(\bigoplus_bM_{\chi_b}\big)\cong
@@ -148,7 +149,7 @@ theorem tensorPairEquiv_comul (X : Fus.BoundarySpace) :
 $\mathcal B\otimes\mathcal B$.
 
 Source: arXiv:2204.05940, `mpo.tex`, lines 2003--2006 (equation `eq:MPO_tensor_product`). -/
-theorem comul_letter (i k : Fin p) :
+theorem comul_letter (i k : α) :
     Fus.comul (Fus.letter i k) = ∑ j, Fus.letter i j ⊗ₜ[ℂ] Fus.letter j k := by
   apply Fus.tensorPairEquiv.injective
   funext a b
@@ -187,7 +188,7 @@ Source: arXiv:2204.05940, `mpo.tex`, lines 866--875 (Definition 3.1), 880 and 14
 of $\mathcal A^*$ is evaluation at the unit), and 2003--2006 (equation
 `eq:MPO_tensor_product`). -/
 theorem rTensor_counit_comp_comul (ε : Fus.BoundarySpace →ₗ[ℂ] ℂ)
-    (hε : ∀ i k : Fin p, ε (Fus.letter i k) = if i = k then 1 else 0) :
+    (hε : ∀ i k : α, ε (Fus.letter i k) = if i = k then 1 else 0) :
     ε.rTensor Fus.BoundarySpace ∘ₗ
         (Fus.comul : Fus.BoundarySpace →ₗ[ℂ] Fus.BoundarySpace ⊗[ℂ] Fus.BoundarySpace) =
       TensorProduct.mk ℂ ℂ Fus.BoundarySpace 1 := by
@@ -201,7 +202,7 @@ $(\mathrm{id}\otimes\varepsilon)\circ\Delta=\mathrm{id}$.
 Source: arXiv:2204.05940, `mpo.tex`, lines 866--875 (Definition 3.1), 880 and 1419, and
 2003--2006 (equation `eq:MPO_tensor_product`). -/
 theorem lTensor_counit_comp_comul (ε : Fus.BoundarySpace →ₗ[ℂ] ℂ)
-    (hε : ∀ i k : Fin p, ε (Fus.letter i k) = if i = k then 1 else 0) :
+    (hε : ∀ i k : α, ε (Fus.letter i k) = if i = k then 1 else 0) :
     ε.lTensor Fus.BoundarySpace ∘ₗ
         (Fus.comul : Fus.BoundarySpace →ₗ[ℂ] Fus.BoundarySpace ⊗[ℂ] Fus.BoundarySpace) =
       (TensorProduct.mk ℂ Fus.BoundarySpace ℂ).flip 1 := by
@@ -215,8 +216,8 @@ $\varepsilon(T^{ik})=\delta_{ik}$.
 Source: arXiv:2204.05940, `mpo.tex`, lines 1182 (injectivity of the physical representation)
 and 1419. -/
 theorem counit_unique (ε ε' : Fus.BoundarySpace →ₗ[ℂ] ℂ)
-    (hε : ∀ i k : Fin p, ε (Fus.letter i k) = if i = k then 1 else 0)
-    (hε' : ∀ i k : Fin p, ε' (Fus.letter i k) = if i = k then 1 else 0) :
+    (hε : ∀ i k : α, ε (Fus.letter i k) = if i = k then 1 else 0)
+    (hε' : ∀ i k : α, ε' (Fus.letter i k) = if i = k then 1 else 0) :
     ε = ε' :=
   LinearMap.ext_on_range Fus.span_letter_eq_top fun ⟨i, k⟩ => by
     simp only [hε, hε']
@@ -237,7 +238,7 @@ representation of the dual algebra, and its block is such an identity block.
 
 Source: arXiv:2204.05940, `mpo.tex`, lines 880 and 1419. -/
 theorem identityBlockCounit_letter (c₀ : Λ)
-    (h : ∀ i k : Fin p, Fus.tensor c₀ (i, k) = if i = k then 1 else 0) (i k : Fin p) :
+    (h : ∀ i k : α, Fus.tensor c₀ (i, k) = if i = k then 1 else 0) (i k : α) :
     Fus.identityBlockCounit c₀ (Fus.letter i k) = if i = k then 1 else 0 := by
   have hD : (Fus.bondDim c₀ : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (Fus.bondDim_pos c₀).ne'
   change (Fus.bondDim c₀ : ℂ)⁻¹ * (Fus.tensor c₀ (i, k)).trace = _
@@ -256,7 +257,7 @@ evaluation at the unit of $\mathcal A$.
 Source: arXiv:2204.05940, `mpo.tex`, lines 866--875, 1409--1421, 1655 and 1708. -/
 @[instance_reducible]
 noncomputable def toPreBialgebra (ε : Fus.BoundarySpace →ₗ[ℂ] ℂ)
-    (hε : ∀ i k : Fin p, ε (Fus.letter i k) = if i = k then 1 else 0) :
+    (hε : ∀ i k : α, ε (Fus.letter i k) = if i = k then 1 else 0) :
     PreBialgebra ℂ Fus.BoundarySpace where
   comul := (Fus.comul : Fus.BoundarySpace →ₗ[ℂ] Fus.BoundarySpace ⊗[ℂ] Fus.BoundarySpace)
   counit := ε
@@ -301,8 +302,8 @@ $\mathcal A^*$, and the condition is $\phi(1)=\mathbb 1$ for the physical repres
 Source: arXiv:2204.05940, `mpo.tex`, lines 880, 1419 and 1421. -/
 theorem exists_counit_iff :
     (∃ ε : Fus.BoundarySpace →ₗ[ℂ] ℂ,
-        ∀ i k : Fin p, ε (Fus.letter i k) = if i = k then 1 else 0) ↔
-      ∃ Y : Fus.BoundarySpace, ∀ i k : Fin p,
+        ∀ i k : α, ε (Fus.letter i k) = if i = k then 1 else 0) ↔
+      ∃ Y : Fus.BoundarySpace, ∀ i k : α,
         ∑ c, (Y c * Fus.tensor c (i, k)).trace = if i = k then 1 else 0 := by
   constructor
   · rintro ⟨ε, hε⟩
@@ -319,7 +320,7 @@ of the fusion coproduct.
 Source: arXiv:2204.05940, `mpo.tex`, lines 866--875, 1409--1421 and 1655. -/
 @[instance_reducible]
 noncomputable def toPreBialgebraOfUnitWitness (Y : Fus.BoundarySpace)
-    (hY : ∀ i k : Fin p, ∑ c, (Y c * Fus.tensor c (i, k)).trace = if i = k then 1 else 0) :
+    (hY : ∀ i k : α, ∑ c, (Y c * Fus.tensor c (i, k)).trace = if i = k then 1 else 0) :
     PreBialgebra ℂ Fus.BoundarySpace :=
   Fus.toPreBialgebra (Fus.tracePairing Y) hY
 
@@ -330,7 +331,7 @@ variable {A : Type*} [Ring A] [Algebra ℂ A]
 /-- If the letters lie in the range of a linear map, that map is onto the boundary space, since
 the letters span. -/
 theorem surjective_of_forall_letter_mem_range {V : Type*} [AddCommGroup V] [Module ℂ V]
-    (ψ : V →ₗ[ℂ] Fus.BoundarySpace) (h : ∀ i k : Fin p, Fus.letter i k ∈ LinearMap.range ψ) :
+    (ψ : V →ₗ[ℂ] Fus.BoundarySpace) (h : ∀ i k : α, Fus.letter i k ∈ LinearMap.range ψ) :
     Function.Surjective ψ := by
   rw [← LinearMap.range_eq_top, eq_top_iff, ← Fus.span_letter_eq_top, Submodule.span_le]
   rintro _ ⟨⟨i, k⟩, rfl⟩
@@ -345,9 +346,9 @@ at the unit read through it, $\psi(f)\mapsto f(1)$.
 Source: arXiv:2204.05940, `mpo.tex`, lines 880 and 1419 (the counit of $\mathcal A^*$ is
 $f\mapsto f(1)$), 1070 and 1084 (the boundary algebra is $\mathcal A^*$ through the direct sum
 $\psi$ of its irreducible representations), and 1421 (representations are unital). -/
-noncomputable def dualRepresentationCounit (φ : A →ₐ[ℂ] Matrix (Fin p) (Fin p) ℂ)
+noncomputable def dualRepresentationCounit (φ : A →ₐ[ℂ] Matrix (α) (α) ℂ)
     (ψ : Module.Dual ℂ A →ₗ[ℂ] Fus.BoundarySpace) (hψ : Function.Injective ψ)
-    (hletter : ∀ i k : Fin p,
+    (hletter : ∀ i k : α,
       ψ (Matrix.entryLinearMap ℂ ℂ i k ∘ₗ φ.toLinearMap) = Fus.letter i k) :
     Fus.BoundarySpace →ₗ[ℂ] ℂ :=
   Module.Dual.eval ℂ A 1 ∘ₗ
@@ -357,9 +358,9 @@ noncomputable def dualRepresentationCounit (φ : A →ₐ[ℂ] Matrix (Fin p) (F
 /-- The counit of `dualRepresentationCounit` is evaluation at the unit: $\psi(f)\mapsto f(1)$.
 
 Source: arXiv:2204.05940, `mpo.tex`, lines 880 and 1419. -/
-theorem dualRepresentationCounit_apply (φ : A →ₐ[ℂ] Matrix (Fin p) (Fin p) ℂ)
+theorem dualRepresentationCounit_apply (φ : A →ₐ[ℂ] Matrix (α) (α) ℂ)
     (ψ : Module.Dual ℂ A →ₗ[ℂ] Fus.BoundarySpace) (hψ : Function.Injective ψ)
-    (hletter : ∀ i k : Fin p,
+    (hletter : ∀ i k : α,
       ψ (Matrix.entryLinearMap ℂ ℂ i k ∘ₗ φ.toLinearMap) = Fus.letter i k)
     (f : Module.Dual ℂ A) :
     Fus.dualRepresentationCounit φ ψ hψ hletter (ψ f) = f 1 :=
@@ -370,10 +371,10 @@ $\phi(1)_{ik}=\delta_{ik}$ on the letter $T^{ik}=\psi(\phi_{ik})$, because the p
 representation is unital.
 
 Source: arXiv:2204.05940, `mpo.tex`, lines 1419 and 1421. -/
-theorem dualRepresentationCounit_letter (φ : A →ₐ[ℂ] Matrix (Fin p) (Fin p) ℂ)
+theorem dualRepresentationCounit_letter (φ : A →ₐ[ℂ] Matrix (α) (α) ℂ)
     (ψ : Module.Dual ℂ A →ₗ[ℂ] Fus.BoundarySpace) (hψ : Function.Injective ψ)
-    (hletter : ∀ i k : Fin p,
-      ψ (Matrix.entryLinearMap ℂ ℂ i k ∘ₗ φ.toLinearMap) = Fus.letter i k) (i k : Fin p) :
+    (hletter : ∀ i k : α,
+      ψ (Matrix.entryLinearMap ℂ ℂ i k ∘ₗ φ.toLinearMap) = Fus.letter i k) (i k : α) :
     Fus.dualRepresentationCounit φ ψ hψ hletter (Fus.letter i k) =
       if i = k then 1 else 0 := by
   rw [← hletter i k, dualRepresentationCounit_apply]
@@ -388,9 +389,9 @@ coproduct and the counit $\psi(f)\mapsto f(1)$, with no further argument.
 Source: arXiv:2204.05940, `mpo.tex`, lines 866--875, 880, 1070, 1084, 1409--1421 and 1655. -/
 @[instance_reducible]
 noncomputable def toPreBialgebraOfDualRepresentation
-    (φ : A →ₐ[ℂ] Matrix (Fin p) (Fin p) ℂ)
+    (φ : A →ₐ[ℂ] Matrix (α) (α) ℂ)
     (ψ : Module.Dual ℂ A →ₗ[ℂ] Fus.BoundarySpace) (hψ : Function.Injective ψ)
-    (hletter : ∀ i k : Fin p,
+    (hletter : ∀ i k : α,
       ψ (Matrix.entryLinearMap ℂ ℂ i k ∘ₗ φ.toLinearMap) = Fus.letter i k) :
     PreBialgebra ℂ Fus.BoundarySpace :=
   Fus.toPreBialgebra (Fus.dualRepresentationCounit φ ψ hψ hletter)
