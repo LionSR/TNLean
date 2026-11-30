@@ -16,3 +16,4 @@ import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.PermutedBlocksGauge
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.PhysicalTwistAnomaly
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.TimeReversalAnomaly
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.TimeReversalLSymbol
