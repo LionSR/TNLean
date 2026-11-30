@@ -90,11 +90,9 @@ canonical inclusion, as a consequence of the derived buffered-chain
 identity. Source: arXiv:1703.09188, Appendix lines 2292--2306. -/
 theorem bufferedMPULocalAction_compatible {d D ℓ r : ℕ} {U : MPOTensor d D}
     (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     (Λ Γ : Finset ℤ) (hΛΓ : Λ ⊆ Γ) (A : LocalAlgebra (Fin d) Λ) :
     bufferedMPULocalAction hU k Γ (localInclusion hΛΓ A) =
       bufferedMPULocalAction hU k Λ A := by
@@ -113,11 +111,9 @@ buffered original-site finite chain, not just the canonical chain chosen
 in its definition. Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem bufferedMPULocalAction_eq_finiteChainLocalObservable
     {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     (Λ : Finset ℤ) (b : ℤ) (N : ℕ) (hN : 1 < N) (hΛ : Λ ⊆ finiteChainRegion b N)
     (hb : ∀ x ∈ Λ, b ≤ x - (2 * k : ℕ) ∧ x + (4 * k : ℕ) ≤ b + N) :
     bufferedMPULocalAction hU k Λ = finiteChainLocalObservable hU hN b hΛ :=
@@ -130,11 +126,9 @@ algebra. No inverse or completed automorphism is asserted here.
 Source: arXiv:1703.09188, Appendix lines 2292--2306. -/
 noncomputable def bufferedMPUAlgebraicAction {d D ℓ r : ℕ} {U : MPOTensor d D}
     (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v) :
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v) :
     AlgebraicLocalAlgebra (Fin d) →⋆ₐ[ℂ] AlgebraicLocalAlgebra (Fin d) :=
   algebraicLocalAlgebraLift (bufferedMPULocalAction hU k)
     (bufferedMPULocalAction_compatible hU k hk S)
@@ -156,11 +150,9 @@ operator norm on every representative. Source: arXiv:1703.09188,
 Appendix norm completion in lines 2292--2306. -/
 theorem norm_bufferedMPUAlgebraicAction {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
     (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     (X : AlgebraicLocalAlgebra (Fin d)) : ‖bufferedMPUAlgebraicAction hU k hk S X‖ = ‖X‖ := by
   induction X using DirectLimit.induction with
   | _ Λ A => exact norm_bufferedMPULocalAction hU k Λ A

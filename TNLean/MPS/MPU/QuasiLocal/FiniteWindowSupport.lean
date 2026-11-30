@@ -108,13 +108,10 @@ lines 603–622 and 2300–2306. -/
 theorem mpo_bufferedWindow_conjugation_mem_supportedOperators
     {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : IsMPU U)
     (k p s : ℕ) (hN : 1 < p + (3 * (2 * k) + s))
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData (blockTwo (blockTensor U k)) u v)
-    (A : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ) :
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
+    (A : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ) :
     mpo U (p + (3 * (2 * k) + s)) *
         bufferedWindowMatrix d (3 * (2 * k)) p s (originalSiteHeisenbergInputWindow d k A) *
         (mpo U (p + (3 * (2 * k) + s)))ᴴ ∈
@@ -130,8 +127,7 @@ interval of `2k` consecutive sites. Source: arXiv:1703.09188,
 StandardForm and eq:appendix-1, lines 603–622 and 2300–2306. -/
 theorem originalSiteHeisenbergInputWindow_eq_placeAlong_chainWindow
     (d k : ℕ)
-    (A : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ) :
+    (A : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ) :
     originalSiteHeisenbergInputWindow d k A =
       ManyBody.placeAlong (X := fun _ ↦ Fin d)
         (ManyBody.chainWindow (2 * k) (by omega : 2 * k + 2 * k ≤ 3 * (2 * k)))
@@ -160,11 +156,9 @@ and eq:appendix-1, lines 603–622 and 2300–2306. -/
 theorem mpo_chainWindow_conjugation_mem_supportedOperators
     {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : IsMPU U)
     (k p s : ℕ) (hk : 0 < k)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData (blockTwo (blockTensor U k)) u v)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     (C : Matrix (Fin (2 * k) → Fin d) (Fin (2 * k) → Fin d) ℂ) :
     mpo U (p + (3 * (2 * k) + s)) *
         ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (p + 2 * k)
@@ -199,11 +193,9 @@ lines 603–622 and 2300–2306. -/
 theorem mpo_conjugation_mem_supportedOperators_central
     {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : IsMPU U)
     (k p s : ℕ) (hk : 0 < k)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData (blockTwo (blockTensor U k)) u v)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     {A : Matrix (Fin (p + (3 * (2 * k) + s)) → Fin d)
       (Fin (p + (3 * (2 * k) + s)) → Fin d) ℂ}
     (hA : A ∈ ManyBody.supportedOperators (fun _ ↦ Fin d)
@@ -236,12 +228,9 @@ middle half blocks, with identity exterior half blocks.
 Source: CPSV17, StandardForm and Appendix, lines 603–622 and 2300–2334. -/
 theorem originalSiteHeisenbergOutputWindow_eq_placeAlong_chainWindow
     {d ℓ r : ℕ} (k : ℕ)
-    (u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ)
-    (v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ)
-    (A : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ) :
+    (u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ)
+    (v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ)
+    (A : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ) :
     originalSiteHeisenbergOutputWindow k u v A =
       ManyBody.placeAlong (X := fun _ ↦ Fin d)
         (ManyBody.chainWindow k (by omega : k + 4 * k ≤ 3 * (2 * k)))
@@ -263,12 +252,9 @@ namely the original-site interval from k through 5k−1. No support conclusion
 is supplied as a hypothesis. Source: CPSV17, Appendix, lines 2300–2334. -/
 theorem originalSiteHeisenbergOutputWindow_mem_supportedOperators
     {d ℓ r : ℕ} (k : ℕ)
-    (u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ)
-    (v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ)
-    (A : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ) :
+    (u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ)
+    (v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ)
+    (A : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ) :
     originalSiteHeisenbergOutputWindow k u v A ∈ ManyBody.supportedOperators (fun _ ↦ Fin d)
       (Finset.univ.filter fun (i : Fin (3 * (2 * k))) ↦ k ≤ i.val ∧ i.val < k + 4 * k) := by
   rw [originalSiteHeisenbergOutputWindow_eq_placeAlong_chainWindow k u v A]

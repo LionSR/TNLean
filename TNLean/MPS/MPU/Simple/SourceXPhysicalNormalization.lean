@@ -50,7 +50,7 @@ theorem IsMPUCanonicalFormII.sourceX₁_physical_contraction
     rw [S.sourceCutM₁_eq, Matrix.conjTranspose_mul]
     rw [Matrix.mul_assoc, ← Matrix.mul_assoc S.Y₁,
       hU.sourceY₁_mul_conjTranspose hsimple hadjoint]
-    simp only [Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul]
+    simp only [Fintype.card_fin, Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul]
   have hclosure : (∑ α : Fin D, ∑ β : Fin D,
       (sourceCutM₁ U * (sourceCutM₁ U)ᴴ) (i, α) (j, β) * hU.ρ β α) =
         if i = j then 1 else 0 := by
@@ -118,7 +118,7 @@ theorem IsMPUCanonicalFormII.sourceX₂_physical_contraction
         simp only [Matrix.mul_assoc]
       _ = _ := by
         rw [hU.sourceY₂_weighted_mul_conjTranspose hsimple hadjoint]
-        simp only [Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul]
+        simp only [Fintype.card_fin, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul]
   have hclosure := sourceCutM₂_output_contraction hU hadjoint i j
   rw [hgram] at hclosure
   simp only [Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply,

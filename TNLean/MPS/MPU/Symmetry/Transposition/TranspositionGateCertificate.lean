@@ -18,7 +18,7 @@ facts about the standard-form circuit:
 * its transpose is the circuit of the gates `(vᵀ, uᵀ)`, translated by one site
   (`MPOTensor.twoSiteCircuit_transpose`);
 * the periodic operator of a two-site block is invariant under that translation
-  (`MPOTensor.mpo_blockTwo_submatrix_shifted`).
+  (`MPOTensor.mpo_blockOp_two_submatrix_shifted`).
 
 The local equation `A = c (x ⊗ xᵀ) Bᵀ` with `|c| = 1` relates `(Bᵀ, Aᵀ)` to `(A, B)` by a gate
 gauge, so the operator equals its transpose. No canonical form or source factors of the tensor
@@ -26,9 +26,9 @@ are used.
 
 ## Main results
 
-* `MPOTensor.TwoSiteStandardFormData.mpo_blockTwo_eq_transpose_of_local_phase`: the
+* `MPOTensor.TwoSiteStandardFormData.mpo_blockOp_two_eq_transpose_of_local_phase`: the
   certificate for any standard form of a two-site block.
-* `MPOTensor.mpo_even_eq_transpose_of_blockTwo`: the passage to even rings of the original
+* `MPOTensor.mpo_even_eq_transpose_of_blockOp_two`: the passage to even rings of the original
   tensor.
 -/
 
@@ -37,7 +37,7 @@ open Matrix
 
 namespace MPOTensor
 
-variable {d ℓ r N : ℕ}
+variable {ℓ r N : ℕ}
 
 /-- A local phase `A = c (x ⊗ xᵀ) Bᵀ` with `|c| = 1` gives unitaries `X = x†` and
 `Y = conj(c) conj(x)` with `Bᵀ = (X ⊗ Y) A` and `Aᵀ = B (Y† ⊗ X†)`: the gate gauges relating the
@@ -45,46 +45,42 @@ standard form `(A, B)` to the transposed standard form `(Bᵀ, Aᵀ)`. Source: C
 "(if)" case of the proof of `PropChiral`, lines 1230–1237, which
 `prop:local-char-transposition` invokes by analogy at lines 1277–1282. -/
 theorem transpose_gate_gauges_of_local_phase
-    {q : ℕ} {P : Type*} (A : Matrix (Fin q × Fin q) P ℂ)
-    (B : Matrix P (Fin q × Fin q) ℂ)
-    (c : ℂ) (hc : ‖c‖ = 1) (x : Matrix.unitaryGroup (Fin q) ℂ)
-    (hlocal : A = c • ((x : Matrix (Fin q) (Fin q) ℂ) ⊗ₖ
-      (x : Matrix (Fin q) (Fin q) ℂ)ᵀ) * Bᵀ) :
-    ∃ X Y : Matrix.unitaryGroup (Fin q) ℂ,
-      Bᵀ = ((X : Matrix (Fin q) (Fin q) ℂ) ⊗ₖ
-        (Y : Matrix (Fin q) (Fin q) ℂ)) * A ∧
-      Aᵀ = B * ((Y : Matrix (Fin q) (Fin q) ℂ)ᴴ ⊗ₖ
-        (X : Matrix (Fin q) (Fin q) ℂ)ᴴ) := by
+    {ι : Type*} [Fintype ι] [DecidableEq ι] {P : Type*} (A : Matrix (ι × ι) P ℂ)
+    (B : Matrix P (ι × ι) ℂ)
+    (c : ℂ) (hc : ‖c‖ = 1) (x : Matrix.unitaryGroup ι ℂ)
+    (hlocal : A = c • ((x : Matrix ι ι ℂ) ⊗ₖ
+      (x : Matrix ι ι ℂ)ᵀ) * Bᵀ) :
+    ∃ X Y : Matrix.unitaryGroup ι ℂ,
+      Bᵀ = ((X : Matrix ι ι ℂ) ⊗ₖ (Y : Matrix ι ι ℂ)) * A ∧
+      Aᵀ = B * ((Y : Matrix ι ι ℂ)ᴴ ⊗ₖ (X : Matrix ι ι ℂ)ᴴ) := by
   have hcc : c * star c = 1 := Complex.mul_star_self_of_norm_eq_one hc
   have hcc' : star c * c = 1 := Complex.star_mul_self_of_norm_eq_one hc
-  let Xbar := (x : Matrix (Fin q) (Fin q) ℂ).map (starRingEnd ℂ)
+  let Xbar := (x : Matrix ι ι ℂ).map (starRingEnd ℂ)
   have hbar : Xbar.IsUnitaryBetween :=
     ((Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr x.property).map_star
-  have hxt : ((x : Matrix (Fin q) (Fin q) ℂ)ᵀ).IsUnitaryBetween :=
+  have hxt : ((x : Matrix ι ι ℂ)ᵀ).IsUnitaryBetween :=
     (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr
       (Matrix.transpose_mem_unitaryGroup_iff.mpr x.property)
-  have hxtdag : (x : Matrix (Fin q) (Fin q) ℂ)ᵀᴴ = Xbar := rfl
-  have hbardag : Xbarᴴ = (x : Matrix (Fin q) (Fin q) ℂ)ᵀ := by
+  have hxtdag : (x : Matrix ι ι ℂ)ᵀᴴ = Xbar := rfl
+  have hbardag : Xbarᴴ = (x : Matrix ι ι ℂ)ᵀ := by
     rw [← hxtdag, Matrix.conjTranspose_conjTranspose]
   let X := star x
-  let Y : Matrix.unitaryGroup (Fin q) ℂ := ⟨star c • Xbar, by
+  let Y : Matrix.unitaryGroup ι ℂ := ⟨star c • Xbar, by
     rw [Matrix.mem_unitaryGroup_iff']
     change (star c • Xbar)ᴴ * (star c • Xbar) = 1
     rw [Matrix.conjTranspose_smul, star_star, Matrix.smul_mul, Matrix.mul_smul,
       smul_smul, hcc, one_smul]
     exact hbar.1⟩
-  let K := (x : Matrix (Fin q) (Fin q) ℂ) ⊗ₖ (x : Matrix (Fin q) (Fin q) ℂ)ᵀ
+  let K := (x : Matrix ι ι ℂ) ⊗ₖ (x : Matrix ι ι ℂ)ᵀ
   have hK : Kᴴ * K = 1 :=
     ((Matrix.isUnitaryBetween_coe_unitaryGroup x).kronecker _ _ hxt).1
-  have hXY : ((X : Matrix (Fin q) (Fin q) ℂ) ⊗ₖ
-      (Y : Matrix (Fin q) (Fin q) ℂ)) = star c • Kᴴ := by
-    change (x : Matrix (Fin q) (Fin q) ℂ)ᴴ ⊗ₖ (star c • Xbar) = _
+  have hXY : ((X : Matrix ι ι ℂ) ⊗ₖ (Y : Matrix ι ι ℂ)) = star c • Kᴴ := by
+    change (x : Matrix ι ι ℂ)ᴴ ⊗ₖ (star c • Xbar) = _
     rw [Matrix.kronecker_smul]
     simp only [K, Matrix.conjTranspose_kronecker, hxtdag]
-  have hYX : ((Y : Matrix (Fin q) (Fin q) ℂ)ᴴ ⊗ₖ
-      (X : Matrix (Fin q) (Fin q) ℂ)ᴴ) =
-      c • ((x : Matrix (Fin q) (Fin q) ℂ)ᵀ ⊗ₖ (x : Matrix (Fin q) (Fin q) ℂ)) := by
-    change (star c • Xbar)ᴴ ⊗ₖ (x : Matrix (Fin q) (Fin q) ℂ)ᴴᴴ = _
+  have hYX : ((Y : Matrix ι ι ℂ)ᴴ ⊗ₖ (X : Matrix ι ι ℂ)ᴴ) =
+      c • ((x : Matrix ι ι ℂ)ᵀ ⊗ₖ (x : Matrix ι ι ℂ)) := by
+    change (star c • Xbar)ᴴ ⊗ₖ (x : Matrix ι ι ℂ)ᴴᴴ = _
     rw [Matrix.conjTranspose_smul, star_star, hbardag,
       Matrix.conjTranspose_conjTranspose, Matrix.smul_kronecker]
   refine ⟨X, Y, ?_, ?_⟩
@@ -102,16 +98,16 @@ gate `u` and shifted gate `v` is the circuit with unshifted gate `vᵀ` and shif
 on the pair configuration translated by one site. Source: arXiv:1703.09188,
 `prop:local-char-transposition`, lines 1277--1282, by analogy with `UUdaggertrick`,
 lines 1214--1226. -/
-theorem twoSiteCircuit_transpose [NeZero N]
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) :
+theorem twoSiteCircuit_transpose {α : Type*} [NeZero N]
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) :
     (twoSiteShiftedLayer (N := N) v * twoSiteUnshiftedLayer (N := N) u)ᵀ =
       (twoSiteShiftedLayer (N := N) uᵀ * twoSiteUnshiftedLayer (N := N) vᵀ).submatrix
-        (twoSiteShiftedPairEquiv (ℓ := d) (r := d))
-        (twoSiteShiftedPairEquiv (ℓ := d) (r := d)) := by
+        (twoSiteShiftedPairEquiv (β := α) (γ := α))
+        (twoSiteShiftedPairEquiv (β := α) (γ := α)) := by
   ext a b
   simp only [transpose_apply, mul_apply, submatrix_apply]
-  rw [← (twoSiteShiftedPairEquiv (N := N) (ℓ := ℓ) (r := r)).symm.sum_comp]
+  rw [← (twoSiteShiftedPairEquiv (N := N) (β := Fin ℓ) (γ := Fin r)).symm.sum_comp]
   refine Finset.sum_congr rfl fun g _ ↦ ?_
   rw [mul_comm]
   congr 1
@@ -132,33 +128,33 @@ a two-site block is invariant under that translation.
 
 Source: arXiv:1703.09188, `prop:local-char-transposition` and `UUtransposetrick`,
 lines 1266--1282. -/
-theorem TwoSiteStandardFormData.mpo_blockTwo_eq_transpose_of_local_phase {D q : ℕ}
-    {V : MPOTensor d D} {A : Matrix (Fin q × Fin q) (Fin d × Fin d) ℂ}
-    {B : Matrix (Fin d × Fin d) (Fin q × Fin q) ℂ} (S : TwoSiteStandardFormData (blockTwo V) A B)
+theorem TwoSiteStandardFormData.mpo_blockOp_two_eq_transpose_of_local_phase
+    {α : Type*} [Fintype α] [DecidableEq α] {D q : ℕ}
+    {V : MPTensor (α × α) (Fin D)} {A : Matrix (Fin q × Fin q) (α × α) ℂ}
+    {B : Matrix (α × α) (Fin q × Fin q) ℂ} (S : TwoSiteStandardFormData (V.blockOp 2) A B)
     (c : ℂ) (hc : ‖c‖ = 1) (x : Matrix.unitaryGroup (Fin q) ℂ)
     (hlocal : A = c • ((x : Matrix (Fin q) (Fin q) ℂ) ⊗ₖ (x : Matrix (Fin q) (Fin q) ℂ)ᵀ) * Bᵀ)
     (N : ℕ) [NeZero N] :
-    mpo (blockTwo V) N = (mpo (blockTwo V) N)ᵀ := by
+    mpo (V.blockOp 2) N = (mpo (V.blockOp 2) N)ᵀ := by
   have hS := S.mpo_eq_shifted_mul_unshifted (N := N) _ A B
   obtain ⟨X, Y, h₁, h₂⟩ := transpose_gate_gauges_of_local_phase A B c hc x hlocal
   have hC : (twoSiteShiftedLayer (N := N) B * twoSiteUnshiftedLayer (N := N) A)ᵀ =
       twoSiteShiftedLayer (N := N) B * twoSiteUnshiftedLayer (N := N) A := by
     rw [twoSiteCircuit_transpose, h₁, h₂, ← Matrix.star_eq_conjTranspose,
       ← Matrix.star_eq_conjTranspose, twoSiteCircuit_eq_of_gate_gauges, ← hS,
-      mpo_blockTwo_submatrix_shifted]
-  apply (Matrix.reindex (twoSitePairConfigEquiv d N).symm
-    (twoSitePairConfigEquiv d N).symm).injective
+      mpo_blockOp_two_submatrix_shifted]
+  apply (Matrix.reindex (twoSitePairConfigEquiv α N).symm
+    (twoSitePairConfigEquiv α N).symm).injective
   rw [← transpose_reindex, hS, hC]
 
 /-- Transpose symmetry of the two-site block's operator on `m` sites is transpose symmetry of the
 original operator on `2m` sites. -/
-theorem mpo_even_eq_transpose_of_blockTwo {D : ℕ} {V : MPOTensor d D}
-    {m : ℕ} (h : mpo (blockTwo V) m = (mpo (blockTwo V) m)ᵀ) :
+theorem mpo_even_eq_transpose_of_blockOp_two {α : Type*} {D : ℕ}
+    {V : MPTensor (α × α) (Fin D)}
+    {m : ℕ} (h : mpo (V.blockOp 2) m = (mpo (V.blockOp 2) m)ᵀ) :
     mpo V (m + m) = (mpo V (m + m))ᵀ := by
-  rw [mpo_blockTwo_eq_reindex_blockTensor, transpose_reindex] at h
+  rw [mpo_blockOp, transpose_reindex] at h
   have h' := (Matrix.reindex _ _).injective h
-  rw [mpo_blockTensor_eq_reindex, transpose_reindex] at h'
-  have h'' := (Matrix.reindex _ _).injective h'
-  rwa [Nat.mul_two] at h''
+  rwa [Nat.mul_two] at h'
 
 end MPOTensor

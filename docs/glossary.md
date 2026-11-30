@@ -37,9 +37,9 @@ so a renamed or deleted declaration must be updated here in the same change.
   Definition `SF`, `Papers/1703.09188/paper_v2.tex:532-543,603-622`.
 - **Sanctioned bridge:**
   `MPOTensor.IsMPUCanonicalFormII.twoSiteStandardFormData` constructs this
-  datum for `blockTwo U` when `U` is simple and carries the full-support
+  datum for `U.blockOp 2` when `U` is simple and carries the full-support
   canonical-form-II presentation.
-  `MPOTensor.IsMPUCanonicalFormII.exists_twoSiteStandardFormData_blockTensor`
+  `MPOTensor.IsMPUCanonicalFormII.exists_twoSiteStandardFormData_blockOp`
   chooses a positive simple block of length at most $D^4$ and relates its
   two-site block to direct blocking at length $2k$ by an explicit physical
   relabeling.

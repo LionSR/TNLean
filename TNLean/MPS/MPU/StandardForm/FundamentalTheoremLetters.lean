@@ -27,18 +27,50 @@ namespace MPOTensor
 
 /-- Letterwise unitary conjugation across an equality of bond dimensions leaves every periodic
 operator unchanged. -/
-theorem mpo_eq_of_unitary_conj {d D₁ D₂ : ℕ} {U : MPOTensor d D₁} {V : MPOTensor d D₂}
+theorem mpo_eq_of_unitary_conj {α : Type*} {D₁ D₂ : ℕ}
+    {U : MPTensor (α × α) (Fin D₁)} {V : MPTensor (α × α) (Fin D₂)}
     (hdim : D₁ = D₂) (z : Matrix.unitaryGroup (Fin D₂) ℂ)
-    (hV : ∀ i j : Fin d,
+    (hV : ∀ i j : α,
       V (i, j) = (z : Matrix (Fin D₂) (Fin D₂) ℂ) *
-        (cast (congrArg (MPOTensor d) hdim) U) (i, j) *
+        (cast (congrArg (fun D ↦ MPTensor (α × α) (Fin D)) hdim) U) (i, j) *
         (z : Matrix (Fin D₂) (Fin D₂) ℂ)ᴴ) (N : ℕ) :
     mpo U N = mpo V N := by
   subst hdim
-  exact mpo_eq_of_conj (M := U) (N := V)
-    (G := (z : Matrix (Fin D₁) (Fin D₁) ℂ)) (H := (z : Matrix (Fin D₁) (Fin D₁) ℂ)ᴴ)
-    (Matrix.mem_unitaryGroup_iff.mp z.2) (Matrix.mem_unitaryGroup_iff'.mp z.2)
-    (fun i j => (hV i j).symm) N
+  have hzz : (z : Matrix (Fin D₁) (Fin D₁) ℂ) * (z : Matrix (Fin D₁) (Fin D₁) ℂ)ᴴ = 1 :=
+    Matrix.mem_unitaryGroup_iff.mp z.2
+  have hzz' : (z : Matrix (Fin D₁) (Fin D₁) ℂ)ᴴ * (z : Matrix (Fin D₁) (Fin D₁) ℂ) = 1 :=
+    Matrix.mem_unitaryGroup_iff'.mp z.2
+  have heval : ∀ (w v : List α), w.length = v.length →
+      evalWord V w v = (z : Matrix (Fin D₁) (Fin D₁) ℂ) * evalWord U w v *
+        (z : Matrix (Fin D₁) (Fin D₁) ℂ)ᴴ := by
+    intro w
+    induction w with
+    | nil =>
+      intro v hv
+      cases v with
+      | nil => simp [evalWord_nil, hzz]
+      | cons _ _ => simp at hv
+    | cons a as ih =>
+      intro v hv
+      cases v with
+      | nil => simp at hv
+      | cons b bs =>
+        simp only [List.length_cons, Nat.succ.injEq] at hv
+        rw [evalWord_cons, evalWord_cons, ih bs hv, hV a b]
+        calc
+          ((z : Matrix _ _ ℂ) * U (a, b) * (z : Matrix _ _ ℂ)ᴴ) *
+              ((z : Matrix _ _ ℂ) * evalWord U as bs * (z : Matrix _ _ ℂ)ᴴ) =
+            (z : Matrix _ _ ℂ) * U (a, b) *
+              ((z : Matrix _ _ ℂ)ᴴ * (z : Matrix _ _ ℂ)) *
+              evalWord U as bs * (z : Matrix _ _ ℂ)ᴴ := by
+            simp only [Matrix.mul_assoc]
+          _ = (z : Matrix _ _ ℂ) * (U (a, b) * evalWord U as bs) *
+              (z : Matrix _ _ ℂ)ᴴ := by
+            rw [hzz', Matrix.mul_one]
+            simp only [Matrix.mul_assoc]
+  ext σ τ
+  simp only [mpo_apply, mpoMatrixEntry]
+  rw [heval (List.ofFn σ) (List.ofFn τ) (by simp), Matrix.trace_mul_cycle, hzz', Matrix.one_mul]
 
 /-- **Fundamental theorem of matrix product unitaries, letters.** Two tensors in canonical form II
 generate the same periodic operators at every length at least two if and only if they have the
@@ -49,13 +81,14 @@ remark (lines 647--648) that `z` is unitary because both tensors are in canonica
 source prints no letter-level equivalence; this statement is the design choice recorded in the
 milestone proposal (MA.tex, Remark on what the source states). -/
 theorem IsMPUCanonicalFormII.mpo_eq_iff_exists_unitary_conj
-    {d D₁ D₂ : ℕ} {U : MPOTensor d D₁} {V : MPOTensor d D₂}
+    {α : Type*} [Fintype α] [DecidableEq α] {D₁ D₂ : ℕ}
+    {U : MPTensor (α × α) (Fin D₁)} {V : MPTensor (α × α) (Fin D₂)}
     (hU : IsMPUCanonicalFormII U) (hV : IsMPUCanonicalFormII V) :
     (∀ N : ℕ, 1 < N → mpo U N = mpo V N) ↔
       ∃ hdim : D₁ = D₂, ∃ z : Matrix.unitaryGroup (Fin D₂) ℂ,
-        ∀ i j : Fin d,
+        ∀ i j : α,
           V (i, j) = (z : Matrix (Fin D₂) (Fin D₂) ℂ) *
-            (cast (congrArg (MPOTensor d) hdim) U) (i, j) *
+            (cast (congrArg (fun D ↦ MPTensor (α × α) (Fin D)) hdim) U) (i, j) *
             (z : Matrix (Fin D₂) (Fin D₂) ℂ)ᴴ := by
   constructor
   · exact fun hEq => hU.exists_unitary_virtual_gauge_of_mpo_eq hV hEq
@@ -68,16 +101,17 @@ second letter closed by `a`; symmetrically on the right.
 
 Source: Sahinoglu, Shukla, Bi, Chen, arXiv:1704.01943, Corollary 1 (pulling through), from the
 separation and isometry equations, which are the simplicity identities of CPSV17. -/
-theorem pulling_through_of_simple_witnesses {d D : ℕ} {U : MPOTensor d D}
+theorem pulling_through_of_simple_witnesses {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U : MPTensor (α × α) (Fin D)}
     {a b : Fin (D * D) → ℂ}
-    (h1 : ∀ i j : Fin d, a ⬝ᵥ (doubleLayerTensor U (i, j) *ᵥ b) = if i = j then 1 else 0)
-    (h2 : ∀ i j k l : Fin d,
+    (h1 : ∀ i j : α, a ⬝ᵥ (doubleLayerTensor U (i, j) *ᵥ b) = if i = j then 1 else 0)
+    (h2 : ∀ i j k l : α,
       doubleLayerTensor U (i, j) * doubleLayerTensor U (k, l) =
         doubleLayerTensor U (i, j) * vecMulVec b a * doubleLayerTensor U (k, l)) :
-    (∀ i j k l : Fin d,
+    (∀ i j k l : α,
       a ᵥ* (doubleLayerTensor U (i, j) * doubleLayerTensor U (k, l)) =
         if i = j then a ᵥ* doubleLayerTensor U (k, l) else 0) ∧
-    (∀ i j k l : Fin d,
+    (∀ i j k l : α,
       (doubleLayerTensor U (i, j) * doubleLayerTensor U (k, l)) *ᵥ b =
         if k = l then doubleLayerTensor U (i, j) *ᵥ b else 0) := by
   refine ⟨?_, ?_⟩
@@ -93,14 +127,14 @@ theorem pulling_through_of_simple_witnesses {d D : ℕ} {U : MPOTensor d D}
 /-- **Pulling through** for a simple tensor: there are witnesses `a, b` with the normalization
 identity and both pulling-through identities (`pulling_through_of_simple_witnesses` applied to
 any witnesses of simplicity). -/
-theorem IsMPUSimple.exists_pulling_through {d D : ℕ} {U : MPOTensor d D}
-    (h : IsMPUSimple U) :
+theorem IsMPUSimple.exists_pulling_through {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U : MPTensor (α × α) (Fin D)} (h : IsMPUSimple U) :
     ∃ a b : Fin (D * D) → ℂ,
-      (∀ i j : Fin d, a ⬝ᵥ (doubleLayerTensor U (i, j) *ᵥ b) = if i = j then 1 else 0) ∧
-      (∀ i j k l : Fin d,
+      (∀ i j : α, a ⬝ᵥ (doubleLayerTensor U (i, j) *ᵥ b) = if i = j then 1 else 0) ∧
+      (∀ i j k l : α,
         a ᵥ* (doubleLayerTensor U (i, j) * doubleLayerTensor U (k, l)) =
           if i = j then a ᵥ* doubleLayerTensor U (k, l) else 0) ∧
-      (∀ i j k l : Fin d,
+      (∀ i j k l : α,
         (doubleLayerTensor U (i, j) * doubleLayerTensor U (k, l)) *ᵥ b =
           if k = l then doubleLayerTensor U (i, j) *ᵥ b else 0) := by
   obtain ⟨a, b, h1, h2⟩ := h

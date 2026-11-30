@@ -111,7 +111,8 @@ theorem sourceY₂_eq_sourceX₂_conjTranspose_mul_sourceCutM₂ :
 /-- The periodic MPO of the physical adjoint is the matrix conjugate transpose. This is the
 matrix-level form of the output-layer identity used in arXiv:1703.09188, Lemma `lemuisometry`
 (lines 545--557). -/
-theorem mpo_physicalAdjointTensor_eq_conjTranspose (U : MPOTensor d D) (N : ℕ) :
+theorem mpo_physicalAdjointTensor_eq_conjTranspose {α : Type*}
+    (U : MPTensor (α × α) (Fin D)) (N : ℕ) :
     mpo (physicalAdjointTensor U) N = (mpo U N)ᴴ := by
   ext σ τ
   exact mpo_physicalAdjointTensor U N σ τ

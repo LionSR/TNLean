@@ -964,8 +964,8 @@
 \begin{lemma}[Bounded block with an open source standard form]
     \label{thm:mpu_bounded_source_open_standard_form}
     \lean{MPOTensor.twoSiteDirectBlockEquiv,
-        MPOTensor.reindexPhysical_blockTwo_blockTensor_two_mul,
-        MPOTensor.IsMPUCanonicalFormII.exists_twoSiteStandardFormData_blockTensor}
+        MPOTensor.reindexPhysical_blockOp_two_blockOp_two_mul,
+        MPOTensor.IsMPUCanonicalFormII.exists_twoSiteStandardFormData_blockOp}
     \leanok
     \uses{def:mpu_source_open_two_site_standard_form}
     Let $\mathcal U$ have a reduced full-support canonical-form-II
@@ -1213,7 +1213,7 @@
     \label{thm:mpu_fundamental_gates_sufficiency}
     \lean{MPOTensor.TwoSiteStandardFormData.mpo_eq_of_gate_gauges,
         MPOTensor.IsMPUCanonicalFormII.mpo_two_mul_eq_of_source_gate_gauges,
-        MPOTensor.IsMPUCanonicalFormII.mpo_blockTwo_eq_of_source_gate_gauges,
+        MPOTensor.IsMPUCanonicalFormII.mpo_blockOp_two_eq_of_source_gate_gauges,
         MPOTensor.TwoSiteStandardFormData.reindexRanks}
     \leanok
     \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpu_source_uv}

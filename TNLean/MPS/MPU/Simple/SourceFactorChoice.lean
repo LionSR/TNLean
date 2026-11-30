@@ -222,55 +222,55 @@ end SourceCutSVD
 
 section Factors
 
-variable {d D : ℕ} {U : MPOTensor d D}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
 
 /-- The normalization matrix $H=C_1(I_d\otimes\rho)C_1^\dagger$ of a supplied decomposition
 of the first cut, arXiv:1703.09188, `Y1Y1X1X1` (lines 487--494); ME.tex, Lemma 1.2. -/
 noncomputable def sourceGramOf (S₁ : SourceCutSVD (sourceCutM₁ U) r[U])
     (ρ : Matrix (Fin D) (Fin D) ℂ) : Matrix (Fin r[U]) (Fin r[U]) ℂ :=
-  S₁.V * sourceWeight (α := Fin d) ρ * S₁.Vᴴ
+  S₁.V * sourceWeight (α := α) ρ * S₁.Vᴴ
 
 /-- The normalization matrix of any decomposition is positive definite when $\rho$ is
 (ME.tex, proof of Lemma 1.2; arXiv:1703.09188, `Y1Y1X1X1`, lines 487--494). -/
 theorem sourceGramOf_posDef (S₁ : SourceCutSVD (sourceCutM₁ U) r[U])
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) : (sourceGramOf S₁ ρ).PosDef :=
-  (sourceWeight_posDef (α := Fin d) hρ).mul_mul_conjTranspose_same
+  (sourceWeight_posDef (α := α) hρ).mul_mul_conjTranspose_same
     (vecMul_injective_of_isCoisometry S₁.V_coisometry)
 
 /-- The weighted factor $X_1=C_1^\dagger H^{-1/2}$ of a supplied decomposition,
 arXiv:1703.09188, `Y1Y1X1X1` (lines 487--494); ME.tex, Lemma 1.2. -/
 noncomputable def sourceX₁Of (S₁ : SourceCutSVD (sourceCutM₁ U) r[U])
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) : Matrix (Fin d × Fin D) (Fin r[U]) ℂ :=
+    (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) : Matrix (α × Fin D) (Fin r[U]) ℂ :=
   S₁.Vᴴ * (sourceGramOf_posDef S₁ hρ).posSemidef.supportInvSqrt
 
 /-- The weighted factor $Y_1=H^{1/2}S_1G_1$ of a supplied decomposition,
 arXiv:1703.09188, `eq:sf-svd`--`Y1Y1X1X1` (lines 479--494); ME.tex, Lemma 1.2. -/
 noncomputable def sourceY₁Of (S₁ : SourceCutSVD (sourceCutM₁ U) r[U])
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) : Matrix (Fin r[U]) (Fin D × Fin d) ℂ :=
+    (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) : Matrix (Fin r[U]) (Fin D × α) ℂ :=
   (sourceGramOf_posDef S₁ hρ).isHermitian.cfc Real.sqrt * S₁.diagonal * S₁.U
 
 /-- The factor $Z_1=G_1^\dagger S_1^{-1}H^{-1/2}$ of a supplied decomposition,
 arXiv:1703.09188, `Z1Z2` (lines 495--502); ME.tex, Lemma 1.2. -/
 noncomputable def sourceZ₁Of (S₁ : SourceCutSVD (sourceCutM₁ U) r[U])
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) : Matrix (Fin D × Fin d) (Fin r[U]) ℂ :=
+    (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) : Matrix (Fin D × α) (Fin r[U]) ℂ :=
   S₁.Uᴴ * S₁.inverseDiagonal * (sourceGramOf_posDef S₁ hρ).posSemidef.supportInvSqrt
 
 /-- The factor $X_2=C_2^\dagger$ of a supplied decomposition,
 arXiv:1703.09188, `Y1Y1X1X1` (lines 487--494); ME.tex, Lemma 1.2. -/
 noncomputable def sourceX₂Of (S₂ : SourceCutSVD (sourceCutM₂ U) ℓ[U]) :
-    Matrix (Fin D × Fin d) (Fin ℓ[U]) ℂ :=
+    Matrix (Fin D × α) (Fin ℓ[U]) ℂ :=
   S₂.Vᴴ
 
 /-- The factor $Y_2=S_2G_2$ of a supplied decomposition,
 arXiv:1703.09188, `eq:sf-svd` (lines 479--494); ME.tex, Lemma 1.2. -/
 noncomputable def sourceY₂Of (S₂ : SourceCutSVD (sourceCutM₂ U) ℓ[U]) :
-    Matrix (Fin ℓ[U]) (Fin d × Fin D) ℂ :=
+    Matrix (Fin ℓ[U]) (α × Fin D) ℂ :=
   S₂.diagonal * S₂.U
 
 /-- The factor $Z_2=G_2^\dagger S_2^{-1}$ of a supplied decomposition,
 arXiv:1703.09188, `Z1Z2` (lines 495--502); ME.tex, Lemma 1.2. -/
 noncomputable def sourceZ₂Of (S₂ : SourceCutSVD (sourceCutM₂ U) ℓ[U]) :
-    Matrix (Fin d × Fin D) (Fin ℓ[U]) ℂ :=
+    Matrix (α × Fin D) (Fin ℓ[U]) ℂ :=
   S₂.Uᴴ * S₂.inverseDiagonal
 
 /-- The factor datum of supplied compact decompositions of the two cuts and a positive-definite
@@ -305,12 +305,12 @@ noncomputable def sourceFactorsOf (S₁ : SourceCutSVD (sourceCutM₁ U) r[U])
   have hcut₂ : sourceCutM₂ U = X₂ * Y₂ := by
     have h := S₂.factorization
     rwa [Matrix.mul_assoc] at h
-  have hX₁ : X₁ᴴ * sourceWeight (α := Fin d) ρ * X₁ = 1 := by
-    change (S₁.Vᴴ * AinvSqrt)ᴴ * sourceWeight (α := Fin d) ρ * (S₁.Vᴴ * AinvSqrt) = 1
+  have hX₁ : X₁ᴴ * sourceWeight (α := α) ρ * X₁ = 1 := by
+    change (S₁.Vᴴ * AinvSqrt)ᴴ * sourceWeight (α := α) ρ * (S₁.Vᴴ * AinvSqrt) = 1
     rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
       hA.posSemidef.supportInvSqrt_isHermitian.eq]
     calc
-      AinvSqrt * S₁.V * sourceWeight (α := Fin d) ρ * (S₁.Vᴴ * AinvSqrt) =
+      AinvSqrt * S₁.V * sourceWeight (α := α) ρ * (S₁.Vᴴ * AinvSqrt) =
           AinvSqrt * sourceGramOf S₁ ρ * AinvSqrt := by
         simp [sourceGramOf, Matrix.mul_assoc]
       _ = hA.posSemidef.supportProj :=
@@ -370,7 +370,7 @@ end Factors
 
 section Change
 
-variable {d D : ℕ} {U : MPOTensor d D}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
   {S₁ S₁' : SourceCutSVD (sourceCutM₁ U) r[U]} {S₂ S₂' : SourceCutSVD (sourceCutM₂ U) ℓ[U]}
   {x₁ : unitaryGroup (Fin r[U]) ℂ} {x₂ : unitaryGroup (Fin ℓ[U]) ℂ}
 
@@ -421,18 +421,21 @@ theorem sourceZ₁Of_eq_of_V_eq (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosD
   rw [← Matrix.mul_assoc _ (x₁ : Matrix (Fin r[U]) (Fin r[U]) ℂ),
     Matrix.conjTranspose_mul_unitary, Matrix.one_mul]
 
+omit [DecidableEq α] in
 /-- Change of decomposition for $X_2$: $X_2'=X_2x_2^\dagger$
 (ME.tex, Theorem 1.3; arXiv:1703.09188, `Y1Y1X1X1`, lines 487--494). -/
 theorem sourceX₂Of_eq_of_V_eq (hx₂ : S₂'.V = (x₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ) * S₂.V) :
     sourceX₂Of S₂' = sourceX₂Of S₂ * (x₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ)ᴴ := by
   rw [sourceX₂Of, sourceX₂Of, hx₂, Matrix.conjTranspose_mul]
 
+omit [DecidableEq α] in
 /-- Change of decomposition for $Y_2$: $Y_2'=x_2Y_2$
 (ME.tex, Theorem 1.3; arXiv:1703.09188, `eq:sf-svd`, lines 479--494). -/
 theorem sourceY₂Of_eq_of_V_eq (hx₂ : S₂'.V = (x₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ) * S₂.V) :
     sourceY₂Of S₂' = (x₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ) * sourceY₂Of S₂ :=
   SourceCutSVD.diagonal_mul_U_eq_of_V_eq hx₂
 
+omit [DecidableEq α] in
 /-- Change of decomposition for $Z_2$: $Z_2'=Z_2x_2^\dagger$
 (ME.tex, Theorem 1.3; arXiv:1703.09188, `Z1Z2`, lines 495--502). -/
 theorem sourceZ₂Of_eq_of_V_eq (hx₂ : S₂'.V = (x₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ) * S₂.V) :

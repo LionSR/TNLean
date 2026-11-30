@@ -51,11 +51,11 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 namespace SourceFactors
 
-variable {U : MPOTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
+variable {U : MPTensor (α × α) (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
 
 /-- Change supplied source factors by unitaries `a` on the left rank `ℓ` and
 `b` on the right rank `r`: `Y₂ ↦ a Y₂`, `X₂ ↦ X₂ a†`, `Z₂ ↦ Z₂ a†` and
@@ -81,8 +81,8 @@ noncomputable def rankGauge (S : SourceFactors U ρ)
       Matrix.mem_unitaryGroup_iff'.mp ha, Matrix.one_mul]
   X₁_weighted_isometry := by
     rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-    calc b * S.X₁ᴴ * sourceWeight (α := Fin d) ρ * (S.X₁ * bᴴ) =
-        b * (S.X₁ᴴ * sourceWeight (α := Fin d) ρ * S.X₁) * bᴴ := by
+    calc b * S.X₁ᴴ * sourceWeight (α := α) ρ * (S.X₁ * bᴴ) =
+        b * (S.X₁ᴴ * sourceWeight (α := α) ρ * S.X₁) * bᴴ := by
           simp only [Matrix.mul_assoc]
       _ = 1 := by
           rw [S.X₁_weighted_isometry, Matrix.mul_one, ← Matrix.star_eq_conjTranspose,
@@ -128,11 +128,11 @@ theorem sourceV_rankGauge (S : SourceFactors U ρ)
   ext ⟨j₁, j₂⟩ ⟨r, l⟩
   simp only [SourceFactors.sourceV_apply, rankGauge, Matrix.mul_apply, Matrix.kroneckerMap_apply,
     Fintype.sum_prod_type, Finset.sum_mul, Finset.mul_sum]
-  conv_lhs => enter [2, α]; rw [Finset.sum_comm]
+  conv_lhs => enter [2, c]; rw [Finset.sum_comm]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun r' _ ↦ ?_
   rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun l' _ ↦ Finset.sum_congr rfl fun α _ ↦ ?_
+  refine Finset.sum_congr rfl fun l' _ ↦ Finset.sum_congr rfl fun c _ ↦ ?_
   ring
 
 /-- **Case I of `corconj` from the local conjugation equations.** If the gates
@@ -200,10 +200,10 @@ satisfy `conj(u') = (Σ_ℓ ⊗ Σ_r) u'` and `conj(v') = v' (Σ_r ⊗ Σ_ℓ)` 
 Source: arXiv:1703.09188, `corconj`, lines 1098--1149, using `prop1conj`
 (lines 1008--1039). -/
 theorem IsMPUCanonicalFormII.exists_conjugation_standard_form
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U)
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U) (hsimple : IsMPUSimple U)
     (S : SourceFactors U hU.ρ)
     (hconj : ∀ N : ℕ, 0 < N →
-      mpo (MPOTensor.blockTwo U) N = (mpo (MPOTensor.blockTwo U) N).map (starRingEnd ℂ)) :
+      mpo (U.blockOp 2) N = (mpo (U.blockOp 2) N).map (starRingEnd ℂ)) :
     (∃ S' : SourceFactors U hU.ρ,
       (SourceFactors.sourceU U S').map (starRingEnd ℂ) = SourceFactors.sourceU U S' ∧
       (SourceFactors.sourceV U S').map (starRingEnd ℂ) = SourceFactors.sourceV U S') ∨
@@ -239,11 +239,11 @@ agree and there are real orthogonal `O_ℓ, O_r` with `u'' = (O_ℓ ⊗ O_r) u'`
 `v'' = v' (O_rᵀ ⊗ O_ℓᵀ)`. Source: arXiv:1703.09188, `corconj`, Case I
 (lines 1104--1112), proof at lines 1151--1157. -/
 theorem IsMPUCanonicalFormII.exists_orthogonal_gauge_of_mpo_eq
-    {U V : MPOTensor d D} (hU : IsMPUCanonicalFormII U) (hSU : IsMPUSimple U)
+    {U V : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U) (hSU : IsMPUSimple U)
     (hV : IsMPUCanonicalFormII V) (hSV : IsMPUSimple V)
     (S : SourceFactors U hU.ρ) (T : SourceFactors V hV.ρ)
     (hEq : ∀ N : ℕ, 0 < N →
-      mpo (MPOTensor.blockTwo U) N = mpo (MPOTensor.blockTwo V) N)
+      mpo (U.blockOp 2) N = mpo (V.blockOp 2) N)
     (hS : (SourceFactors.sourceU U S).map (starRingEnd ℂ) = SourceFactors.sourceU U S)
     (hT : (SourceFactors.sourceU V T).map (starRingEnd ℂ) = SourceFactors.sourceU V T) :
     ∃ (hr : r[V] = r[U]) (hl : ℓ[V] = ℓ[U])
@@ -261,7 +261,7 @@ theorem IsMPUCanonicalFormII.exists_orthogonal_gauge_of_mpo_eq
   have huT := hV.sourceFactors_sourceU_isUnitaryBetween hSV T
   obtain ⟨hr, hl, x, y, hu, hv⟩ :=
     hU.exists_supplied_source_gate_unitary_gauges_of_mpo_eq_even hV S T huS huT
-      (mpo_even_eq_of_blockTwo_mpo_eq hEq)
+      (mpo_even_eq_of_blockOp_two_mpo_eq hEq)
   obtain ⟨hnl, hnr⟩ := hV.nonempty_source_ranks T huT
   set u₀ := Matrix.reindex (Equiv.prodCongr (finCongr hl.symm) (finCongr hr.symm))
     (Equiv.refl _) (SourceFactors.sourceU U S)
@@ -284,11 +284,11 @@ agree and there are unitaries `S_ℓ, S_r` with `S_xᵀ Σ_x S_x = Σ_x`,
 Source: arXiv:1703.09188, `corconj`, Case II (lines 1113--1125), proof at
 lines 1151--1163. The local fix for the Case II relation of `v` applies. -/
 theorem IsMPUCanonicalFormII.exists_symplectic_gauge_of_mpo_eq
-    {U V : MPOTensor d D} (hU : IsMPUCanonicalFormII U) (hSU : IsMPUSimple U)
+    {U V : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U) (hSU : IsMPUSimple U)
     (hV : IsMPUCanonicalFormII V) (hSV : IsMPUSimple V)
     (S : SourceFactors U hU.ρ) (T : SourceFactors V hV.ρ)
     (hEq : ∀ N : ℕ, 0 < N →
-      mpo (MPOTensor.blockTwo U) N = mpo (MPOTensor.blockTwo V) N)
+      mpo (U.blockOp 2) N = mpo (V.blockOp 2) N)
     (hℓ : Even ℓ[U]) (hr : Even r[U]) (hℓ' : Even ℓ[V]) (hr' : Even r[V])
     (hS : (SourceFactors.sourceU U S).map (starRingEnd ℂ) =
       (Matrix.sourceSkewForm hℓ ⊗ₖ Matrix.sourceSkewForm hr) * SourceFactors.sourceU U S)
@@ -311,7 +311,7 @@ theorem IsMPUCanonicalFormII.exists_symplectic_gauge_of_mpo_eq
   have huT := hV.sourceFactors_sourceU_isUnitaryBetween hSV T
   obtain ⟨hrr, hll, x, y, hu, hv⟩ :=
     hU.exists_supplied_source_gate_unitary_gauges_of_mpo_eq_even hV S T huS huT
-      (mpo_even_eq_of_blockTwo_mpo_eq hEq)
+      (mpo_even_eq_of_blockOp_two_mpo_eq hEq)
   obtain ⟨hnl, hnr⟩ := hV.nonempty_source_ranks T huT
   set u₀ := Matrix.reindex (Equiv.prodCongr (finCongr hll.symm) (finCongr hrr.symm))
     (Equiv.refl _) (SourceFactors.sourceU U S)

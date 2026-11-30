@@ -36,7 +36,7 @@ open scoped Matrix BigOperators
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- Removal of a boundary letter in a pair of double-layer letters, with the
 canonical left boundary \(I\) and right boundary \(\rho\).
@@ -49,7 +49,6 @@ The witness alignment uses arXiv:1703.09188, equations `Erightleft`,
 `simple1`, and `simple2`.
 -/
 theorem IsMPUCanonicalFormII.doubleLayer_boundary_contractions
-    {α : Type*} [Fintype α] [DecidableEq α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U) :
     let Φ : Fin (D * D) → ℂ := fun x ↦
@@ -88,7 +87,6 @@ the reflected double layer in arXiv:2502.20257, lines 1164--1254. It makes
 no claim that physical adjunction preserves simplicity.
 -/
 noncomputable def IsMPUCanonicalFormII.physicalAdjointTensor
-    {α : Type*} [Fintype α] [DecidableEq α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U) :
     IsMPUCanonicalFormII (MPOTensor.physicalAdjointTensor U) where
   isMPU := hU.isMPU.physicalAdjointTensor
@@ -112,7 +110,6 @@ proposition establishing the normalized source-factor identities); the
 contraction is used in lines 1164--1254.
 -/
 theorem IsMPUCanonicalFormII.physicalAdjoint_doubleLayer_boundary_contractions
-    {α : Type*} [Fintype α] [DecidableEq α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hadjoint : IsMPUSimple (MPOTensor.physicalAdjointTensor U)) :
     let V := MPOTensor.physicalAdjointTensor U
@@ -131,14 +128,14 @@ private theorem sum_doubled_bond (f : Fin (D * D) → ℂ) :
   rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
 
 private theorem upper_boundary_entries
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hadjoint : IsMPUSimple (MPOTensor.physicalAdjointTensor U))
-    (i j k l : Fin d) (b r : Fin D) :
+    (i j k l : α) (b r : Fin D) :
     (∑ x : Fin D, ∑ m : Fin D, ∑ n : Fin D,
-      (∑ p : Fin d, U (i, p) x m * star (U (j, p) x n)) *
-        (∑ q : Fin d, U (k, q) m b * star (U (l, q) n r))) =
+      (∑ p : α, U (i, p) x m * star (U (j, p) x n)) *
+        (∑ q : α, U (k, q) m b * star (U (l, q) n r))) =
       (if i = j then (1 : ℂ) else 0) *
-        ∑ x : Fin D, ∑ q : Fin d, U (k, q) x b * star (U (l, q) x r) := by
+        ∑ x : Fin D, ∑ q : α, U (k, q) x b * star (U (l, q) x r) := by
   have h := congrArg (fun v ↦ v (finProdFinEquiv (b, r)))
     ((hU.physicalAdjoint_doubleLayer_boundary_contractions hadjoint i j k l).1)
   simpa [Matrix.vecMul, dotProduct, Matrix.mul_apply, sum_doubled_bond,
@@ -146,14 +143,14 @@ private theorem upper_boundary_entries
     Finset.mul_sum, Finset.sum_mul] using h
 
 private theorem lower_boundary_entries
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
-    (hsimple : IsMPUSimple U) (i j k l : Fin d) (x a : Fin D) :
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
+    (hsimple : IsMPUSimple U) (i j k l : α) (x a : Fin D) :
     (∑ r : Fin D, ∑ t : Fin D, ∑ n : Fin D, ∑ z : Fin D,
-      (∑ p : Fin d, star (U (p, i) x n) * U (p, j) a z) *
-        (∑ q : Fin d, star (U (q, k) n r) * U (q, l) z t) * hU.ρ t r) =
+      (∑ p : α, star (U (p, i) x n) * U (p, j) a z) *
+        (∑ q : α, star (U (q, k) n r) * U (q, l) z t) * hU.ρ t r) =
       (if k = l then (1 : ℂ) else 0) *
         ∑ r : Fin D, ∑ t : Fin D,
-          (∑ p : Fin d, star (U (p, i) x r) * U (p, j) a t) * hU.ρ t r := by
+          (∑ p : α, star (U (p, i) x r) * U (p, j) a t) * hU.ρ t r := by
   have h := congrArg (fun v ↦ v (finProdFinEquiv (x, a)))
     ((hU.doubleLayer_boundary_contractions hsimple i j k l).2)
   simpa [Matrix.mulVec, dotProduct, Matrix.mul_apply, sum_doubled_bond,
@@ -170,20 +167,20 @@ normalization factor: these are raw MPO letters. Explicitly,
 \]
 For diagonal \(\rho\), the only surviving terms have \(t=r\), as in the
 source diagram. -/
-noncomputable def adjointSimpleContraction (U : MPOTensor d D)
-    (ρ : Matrix (Fin D) (Fin D) ℂ) : MPOTensor d D :=
-  fun (i, j) a b ↦ ∑ p : Fin d, ∑ x : Fin D, ∑ r : Fin D, ∑ t : Fin D,
-    U (i, p) x b * (∑ q : Fin d, star (U (q, p) x r) * U (q, j) a t) * ρ t r
+noncomputable def adjointSimpleContraction (U : MPTensor (α × α) (Fin D))
+    (ρ : Matrix (Fin D) (Fin D) ℂ) : MPTensor (α × α) (Fin D) :=
+  fun (i, j) a b ↦ ∑ p : α, ∑ x : Fin D, ∑ r : Fin D, ∑ t : Fin D,
+    U (i, p) x b * (∑ q : α, star (U (q, p) x r) * U (q, j) a t) * ρ t r
 
 /-- The first source cut of the raw adjoint-simple contraction is the source
 cut Gram matrix dressed by the product-index boundary weight. The transpose
 records that `adjointSimpleContraction` uses the boundary entry `ρ t r`.
 
 Source: arXiv:2502.20257, proof of `eq:MPUnice3`, lines 1326--1398. -/
-theorem sourceCutM₁_adjointSimpleContraction_raw (T : MPOTensor d D)
+theorem sourceCutM₁_adjointSimpleContraction_raw (T : MPTensor (α × α) (Fin D))
     (ρ : Matrix (Fin D) (Fin D) ℂ) :
     sourceCutM₁ (adjointSimpleContraction T ρ) =
-      sourceCutM₁ T * (sourceCutM₁ T)ᴴ * (sourceWeight (α := Fin d) ρ)ᵀ *
+      sourceCutM₁ T * (sourceCutM₁ T)ᴴ * (sourceWeight (α := α) ρ)ᵀ *
         sourceCutM₁ T := by
   ext ⟨i, b⟩ ⟨a, j⟩
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.transpose_apply,
@@ -203,17 +200,17 @@ theorem sourceCutM₁_adjointSimpleContraction_raw (T : MPOTensor d D)
   refine Finset.sum_congr₂ fun t _ q _ ↦ ?_
   ring
 
-private noncomputable def sixTensorContraction (U : MPOTensor d D)
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (i j k l : Fin d) (a b : Fin D) : ℂ :=
-  ∑ p : Fin d, ∑ x : Fin D, ∑ q : Fin d, ∑ m : Fin D,
+private noncomputable def sixTensorContraction (U : MPTensor (α × α) (Fin D))
+    (ρ : Matrix (Fin D) (Fin D) ℂ) (i j k l : α) (a b : Fin D) : ℂ :=
+  ∑ p : α, ∑ x : Fin D, ∑ q : α, ∑ m : Fin D,
     (U (i, p) x m * U (k, q) m b) *
       (∑ r : Fin D, ∑ t : Fin D, ∑ n : Fin D, ∑ z : Fin D,
-        (∑ v : Fin d, star (U (v, p) x n) * U (v, j) a z) *
-          (∑ w : Fin d, star (U (w, q) n r) * U (w, l) z t) * ρ t r)
+        (∑ v : α, star (U (v, p) x n) * U (v, j) a z) *
+          (∑ w : α, star (U (w, q) n r) * U (w, l) z t) * ρ t r)
 
 private theorem sixTensorContraction_lower
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
-    (hsimple : IsMPUSimple U) (i j k l : Fin d) (a b : Fin D) :
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
+    (hsimple : IsMPUSimple U) (i j k l : α) (a b : Fin D) :
     sixTensorContraction U hU.ρ i j k l a b =
       (adjointSimpleContraction U hU.ρ (i, j) * U (k, l)) a b := by
   simp only [sixTensorContraction, lower_boundary_entries hU hsimple]
@@ -233,18 +230,19 @@ private theorem sixTensorContraction_lower
   intro v _
   ring
 
-private theorem sixTensorContraction_reorder (U : MPOTensor d D)
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (i j k l : Fin d) (a b : Fin D) :
+omit [DecidableEq α] in
+private theorem sixTensorContraction_reorder (U : MPTensor (α × α) (Fin D))
+    (ρ : Matrix (Fin D) (Fin D) ℂ) (i j k l : α) (a b : Fin D) :
     sixTensorContraction U ρ i j k l a b =
-      ∑ v : Fin d, ∑ w : Fin d, ∑ z : Fin D, ∑ t : Fin D, ∑ r : Fin D,
+      ∑ v : α, ∑ w : α, ∑ z : Fin D, ∑ t : Fin D, ∑ r : Fin D,
         (U (v, j) a z * U (w, l) z t * ρ t r) *
           (∑ x : Fin D, ∑ m : Fin D, ∑ n : Fin D,
-            (∑ p : Fin d, U (i, p) x m * star (U (v, p) x n)) *
-              (∑ q : Fin d, U (k, q) m b * star (U (w, q) n r))) := by
+            (∑ p : α, U (i, p) x m * star (U (v, p) x n)) *
+              (∑ q : α, U (k, q) m b * star (U (w, q) n r))) := by
   simp only [sixTensorContraction, Finset.mul_sum, Finset.sum_mul]
   let e :
-      (Fin d × Fin D × Fin d × Fin D × Fin D × Fin D × Fin D × Fin D × Fin d × Fin d) ≃
-      (Fin d × Fin d × Fin D × Fin D × Fin D × Fin D × Fin D × Fin D × Fin d × Fin d) :=
+      (α × Fin D × α × Fin D × Fin D × Fin D × Fin D × Fin D × α × α) ≃
+      (α × α × Fin D × Fin D × Fin D × Fin D × Fin D × Fin D × α × α) :=
     { toFun := fun ⟨p, x, q, m, r, t, n, z, w, v⟩ ↦ ⟨v, w, z, t, r, x, m, n, q, p⟩
       invFun := fun ⟨v, w, z, t, r, x, m, n, q, p⟩ ↦ ⟨p, x, q, m, r, t, n, z, w, v⟩
       left_inv := by rintro ⟨p, x, q, m, r, t, n, z, w, v⟩; rfl
@@ -261,9 +259,9 @@ private theorem sixTensorContraction_reorder (U : MPOTensor d D)
   simpa only [Fintype.sum_prod_type] using h
 
 private theorem sixTensorContraction_upper
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hadjoint : IsMPUSimple (MPOTensor.physicalAdjointTensor U))
-    (i j k l : Fin d) (a b : Fin D) :
+    (i j k l : α) (a b : Fin D) :
     sixTensorContraction U hU.ρ i j k l a b =
       (U (i, j) * adjointSimpleContraction U hU.ρ (k, l)) a b := by
   rw [sixTensorContraction_reorder]
@@ -273,8 +271,8 @@ private theorem sixTensorContraction_upper
     Finset.mem_univ, ite_true]
   simp only [Matrix.mul_apply, adjointSimpleContraction,
     Finset.mul_sum, Finset.sum_mul]
-  let e : (Fin d × Fin D × Fin D × Fin D × Fin D × Fin d) ≃
-      (Fin D × Fin d × Fin D × Fin D × Fin D × Fin d) :=
+  let e : (α × Fin D × Fin D × Fin D × Fin D × α) ≃
+      (Fin D × α × Fin D × Fin D × Fin D × α) :=
     { toFun := fun ⟨w, z, t, r, x, q⟩ ↦ ⟨z, q, x, r, t, w⟩
       invFun := fun ⟨z, q, x, r, t, w⟩ ↦ ⟨w, z, t, r, x, q⟩
       left_inv := by rintro ⟨w, z, t, r, x, q⟩; rfl
@@ -296,10 +294,10 @@ right-boundary identity for the original tensor.
 Source: arXiv:2502.20257, lines 1164--1254. Both simplicity hypotheses are
 retained, and no cross-product identity is assumed. -/
 theorem IsMPUCanonicalFormII.adjointSimpleContraction_cross_mul
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U)
     (hadjoint : IsMPUSimple (MPOTensor.physicalAdjointTensor U))
-    (i j k l : Fin d) :
+    (i j k l : α) :
     adjointSimpleContraction U hU.ρ (i, j) * U (k, l) =
       U (i, j) * adjointSimpleContraction U hU.ρ (k, l) := by
   ext a b
@@ -314,23 +312,23 @@ Source: arXiv:2502.20257, lines 1255--1325. This is only the proportionality
 step, not the subsequent determination of the normalized source-factor constants.
 -/
 theorem IsMPUCanonicalFormII.adjointSimpleContraction_eq_smul
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U)
     (hadjoint : IsMPUSimple (MPOTensor.physicalAdjointTensor U)) :
-    ∃ δ : ℂ, ∀ i j : Fin d, adjointSimpleContraction U hU.ρ (i, j) = δ • U (i, j) := by
-  have := hU.neZero_phys
+    ∃ δ : ℂ, ∀ i j : α, adjointSimpleContraction U hU.ρ (i, j) = δ • U (i, j) := by
+  have := hU.nonempty_phys
   have := hU.neZero_bond
   have hnormal : Kraus.IsNormal (normalizedFlattening U) :=
     hU.isNormalTensor_normalizedFlattening.isNormal
-  have hcross : ∀ i j : Fin d × Fin d,
+  have hcross : ∀ i j : α × α,
       adjointSimpleContraction U hU.ρ i * (normalizedFlattening U) j =
         (normalizedFlattening U) i * adjointSimpleContraction U hU.ρ j := by
     rintro ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
     simp only [normalizedFlattening, Matrix.mul_smul, Matrix.smul_mul]
     rw [hU.adjointSimpleContraction_cross_mul hsimple hadjoint]
   obtain ⟨δ, hδ⟩ := hnormal.eq_smul_of_cross_mul_eq hcross
-  refine ⟨δ * ((Real.sqrt d : ℂ)⁻¹), ?_⟩
+  refine ⟨δ * ((Real.sqrt (Fintype.card α) : ℂ)⁻¹), ?_⟩
   intro i j
-  simpa only [normalizedFlattening, Fintype.card_fin, smul_smul] using hδ (i, j)
+  simpa only [normalizedFlattening, smul_smul] using hδ (i, j)
 
 end MPOTensor

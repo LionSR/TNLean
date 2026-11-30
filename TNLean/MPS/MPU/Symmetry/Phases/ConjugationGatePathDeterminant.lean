@@ -34,7 +34,7 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor
 
-variable {d ℓ r : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
 
 /-- `det(x)^{r/2} det(y)^{ℓ/2}` for `x` on `ℂ^ℓ` and `y` on `ℂ^r`. -/
 noncomputable def kronFactorDet (x : Matrix (Fin ℓ) (Fin ℓ) ℂ) (y : Matrix (Fin r) (Fin r) ℂ) :
@@ -113,13 +113,13 @@ symmetric or both skew-symmetric and the ranks are even, then
 `det(x)^{r/2} det(y)^{ℓ/2} det(u) = ±1`: it is the determinant of the gate in the
 normal form of Proposition `corconj`. Source: arXiv:1703.09188, lines 1466--1480. -/
 theorem kronFactorDet_mul_det_eq_one_or_neg_one (hℓ : Even ℓ) (hr : Even r)
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ} {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (hu : u.IsUnitaryBetween) (hv : v.IsUnitaryBetween)
     {x : Matrix (Fin ℓ) (Fin ℓ) ℂ} {y : Matrix (Fin r) (Fin r) ℂ}
     (hx : x ∈ Matrix.unitaryGroup (Fin ℓ) ℂ) (hy : y ∈ Matrix.unitaryGroup (Fin r) ℂ)
     (hT : (xᵀ = x ∧ yᵀ = y) ∨ (xᵀ = -x ∧ yᵀ = -y))
     (hcu : u.map (starRingEnd ℂ) = (x ⊗ₖ y) * u) (hcv : v.map (starRingEnd ℂ) = v * (yᴴ ⊗ₖ xᴴ))
-    (e : Fin ℓ × Fin r ≃ Fin d × Fin d) (f : Fin d × Fin d ≃ Fin r × Fin ℓ) :
+    (e : Fin ℓ × Fin r ≃ α × α) (f : α × α ≃ Fin r × Fin ℓ) :
     (kronFactorDet x y * (u.submatrix id e).det = 1 ∨
         kronFactorDet x y * (u.submatrix id e).det = -1) ∧
       (starRingEnd ℂ (kronFactorDet x y) * (v.submatrix id f).det = 1 ∨
@@ -192,8 +192,8 @@ counterpart for `v` take the same values at both endpoints. No continuity of `x,
 is assumed. Source: arXiv:1703.09188, proof of Theorem `prop:conjsym-strict-equiv`,
 "only if", lines 1500--1534. -/
 theorem kronFactorDet_mul_det_eq_of_path (hℓ : Even ℓ) (hr : Even r) [NeZero ℓ] [NeZero r]
-    {u : unitInterval → Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : unitInterval → Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {u : unitInterval → Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : unitInterval → Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (hucont : Continuous u) (hvcont : Continuous v)
     (hu : ∀ p, (u p).IsUnitaryBetween) (hv : ∀ p, (v p).IsUnitaryBetween)
     (x : unitInterval → Matrix (Fin ℓ) (Fin ℓ) ℂ) (y : unitInterval → Matrix (Fin r) (Fin r) ℂ)
@@ -201,7 +201,7 @@ theorem kronFactorDet_mul_det_eq_of_path (hℓ : Even ℓ) (hr : Even r) [NeZero
     (hT : ∀ p, ((x p)ᵀ = x p ∧ (y p)ᵀ = y p) ∨ ((x p)ᵀ = -x p ∧ (y p)ᵀ = -y p))
     (hcu : ∀ p, (u p).map (starRingEnd ℂ) = (x p ⊗ₖ y p) * u p)
     (hcv : ∀ p, (v p).map (starRingEnd ℂ) = v p * ((y p)ᴴ ⊗ₖ (x p)ᴴ))
-    (e : Fin ℓ × Fin r ≃ Fin d × Fin d) (f : Fin d × Fin d ≃ Fin r × Fin ℓ) :
+    (e : Fin ℓ × Fin r ≃ α × α) (f : α × α ≃ Fin r × Fin ℓ) :
     kronFactorDet (x 0) (y 0) * ((u 0).submatrix id e).det =
         kronFactorDet (x 1) (y 1) * ((u 1).submatrix id e).det ∧
       starRingEnd ℂ (kronFactorDet (x 0) (y 0)) * ((v 0).submatrix id f).det =
@@ -248,7 +248,7 @@ theorem kronFactorDet_mul_det_eq_of_path (hℓ : Even ℓ) (hr : Even r) [NeZero
 /-- At an endpoint in the normal form of `corconj`, `det(x)^{r/2} det(y)^{ℓ/2} = 1`. -/
 private theorem kronFactorDet_eq_one_of_normalForm (hℓ : Even ℓ) (hr : Even r)
     [NeZero ℓ] [NeZero r]
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ} {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (hu : u.IsUnitaryBetween)
     {x : Matrix (Fin ℓ) (Fin ℓ) ℂ} {y : Matrix (Fin r) (Fin r) ℂ}
     (hx : x ∈ Matrix.unitaryGroup (Fin ℓ) ℂ) (hy : y ∈ Matrix.unitaryGroup (Fin r) ℂ)
@@ -284,9 +284,9 @@ Here the invariant `det(x)^{r/2} det(y)^{ℓ/2} det u` is read directly from
 
 Source: arXiv:1703.09188, proof of Theorem `prop:conjsym-strict-equiv`,
 lines 1500--1534. -/
-theorem det_eq_of_symmetric_gate_path (hℓ : Even ℓ) (hr : Even r) [NeZero d] [NeZero ℓ]
-    [NeZero r] {u : unitInterval → Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : unitInterval → Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+theorem det_eq_of_symmetric_gate_path (hℓ : Even ℓ) (hr : Even r) [Nonempty α] [NeZero ℓ]
+    [NeZero r] {u : unitInterval → Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : unitInterval → Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (hucont : Continuous u) (hvcont : Continuous v)
     (hu : ∀ p, (u p).IsUnitaryBetween) (hv : ∀ p, (v p).IsUnitaryBetween)
     (hinv : ∀ p, ∀ N : ℕ, 0 < N → mpo (standardFormTensorOfGates (u p) (v p)) N =
@@ -296,7 +296,7 @@ theorem det_eq_of_symmetric_gate_path (hℓ : Even ℓ) (hr : Even r) [NeZero d]
       ((u p).map (starRingEnd ℂ) = (Matrix.sourceSkewForm hℓ ⊗ₖ Matrix.sourceSkewForm hr) * u p ∧
         (v p).map (starRingEnd ℂ) =
           v p * (Matrix.sourceSkewForm hr ⊗ₖ Matrix.sourceSkewForm hℓ)))
-    (e : Fin ℓ × Fin r ≃ Fin d × Fin d) (f : Fin d × Fin d ≃ Fin r × Fin ℓ) :
+    (e : Fin ℓ × Fin r ≃ α × α) (f : α × α ≃ Fin r × Fin ℓ) :
     ((u 0).submatrix id e).det = ((u 1).submatrix id e).det ∧
       ((v 0).submatrix id f).det = ((v 1).submatrix id f).det := by
   have hcase : ∀ p, IsConjugationCaseI (u p) (v p) ∨ IsConjugationCaseII (u p) (v p) := fun p ↦

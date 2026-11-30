@@ -53,7 +53,8 @@ namespace MPOTensor
 
 /-- Equal operators at every length at least two express `V` as the unitary sandwich of `U`. -/
 theorem IsMPUCanonicalFormII.eq_virtualSandwich_of_mpo_eq
-    {d D : ℕ} {U V : MPOTensor d D}
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U V : MPTensor (α × α) (Fin D)}
     (hU : IsMPUCanonicalFormII U) (hV : IsMPUCanonicalFormII V)
     (hEq : ∀ N : ℕ, 1 < N → mpo U N = mpo V N) :
     ∃ z : Matrix.unitaryGroup (Fin D) ℂ,
@@ -77,7 +78,8 @@ not (35b) itself. The half-factor relations themselves are
 of `eq_virtualSandwich_of_mpo_eq`. Simplicity of both tensors is assumed because the gate
 comparison theorem is stated for simple tensors; the mathematical argument does not need it. -/
 theorem IsMPUCanonicalFormII.exists_source_gate_unitary_gauges_of_mpo_eq
-    {d D : ℕ} {U V : MPOTensor d D}
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U V : MPTensor (α × α) (Fin D)}
     (hU : IsMPUCanonicalFormII U) (hSU : IsMPUSimple U)
     (hV : IsMPUCanonicalFormII V) (hSV : IsMPUSimple V)
     (hEq : ∀ N : ℕ, 1 < N → mpo U N = mpo V N) :
@@ -112,13 +114,14 @@ factors are reindexed accordingly.
 Source: CPSV17, arXiv:1703.09188, Theorem `FundamentalMPU` (lines 624--648), 'if' direction read
 for the two-site standard forms; Milestone M-A, Theorem A3 first assertion. -/
 noncomputable def TwoSiteStandardFormData.reindexRanks
-    {d D ℓ r ℓ' r' : ℕ} {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ} {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r ℓ' r' : ℕ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) (el : Fin ℓ ≃ Fin ℓ') (er : Fin r ≃ Fin r') :
     TwoSiteStandardFormData W
       (Matrix.reindex (Equiv.prodCongr el er) (Equiv.refl _) u)
       (Matrix.reindex (Equiv.refl _) (Equiv.prodCongr er el) v) where
-  phys_pos := S.phys_pos
+  phys_nonempty := S.phys_nonempty
   bond_pos := S.bond_pos
   left_pos := by
     have h := Fintype.card_congr el
@@ -136,7 +139,7 @@ noncomputable def TwoSiteStandardFormData.reindexRanks
     simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.refl_symm, Equiv.refl_apply,
       Equiv.prodCongr_symm, Equiv.prodCongr_apply, Prod.map]
     exact S.v_apply i₁ i₂ (er.symm s) (el.symm t)
-  W_apply i j α γ := by
+  W_apply i j a c := by
     rw [S.W_apply]
     refine Fintype.sum_equiv el _ _ fun t => Fintype.sum_equiv er _ _ fun s => ?_
     simp [Matrix.reindex_apply, Matrix.submatrix_apply]
@@ -148,8 +151,9 @@ two-site blocks of `U` and `V` generate the same periodic operators at every pos
 
 Source: CPSV17, arXiv:1703.09188, Theorem `FundamentalMPU` (lines 624--648), 'if' direction read
 for the two-site standard forms; Milestone M-A, Theorem A3 first assertion. -/
-theorem IsMPUCanonicalFormII.mpo_blockTwo_eq_of_source_gate_gauges
-    {d D : ℕ} {U V : MPOTensor d D}
+theorem IsMPUCanonicalFormII.mpo_blockOp_two_eq_of_source_gate_gauges
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U V : MPTensor (α × α) (Fin D)}
     (hU : IsMPUCanonicalFormII U) (hSU : IsMPUSimple U)
     (hV : IsMPUCanonicalFormII V) (hSV : IsMPUSimple V)
     (er : Fin r[U] ≃ Fin r[V]) (el : Fin ℓ[U] ≃ Fin ℓ[V])
@@ -161,20 +165,21 @@ theorem IsMPUCanonicalFormII.mpo_blockTwo_eq_of_source_gate_gauges
       Matrix.reindex (Equiv.refl _) (Equiv.prodCongr er el) (sourceV U hU.ρ hU.ρ_posDef) *
         (star (y : Matrix (Fin r[V]) (Fin r[V]) ℂ) ⊗ₖ star (x : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)))
     (N : ℕ) [NeZero N] :
-    mpo (blockTwo U) N = mpo (blockTwo V) N := by
+    mpo (U.blockOp 2) N = mpo (V.blockOp 2) N := by
   have S := (hU.twoSiteStandardFormData hSU).reindexRanks el er
   have T := hV.twoSiteStandardFormData hSV
   rw [hu, hv] at T
   exact S.mpo_eq_of_gate_gauges x y T
 
 /-- **Fundamental theorem, source gates, sufficiency, on rings of even length.** Under the
-hypotheses of `IsMPUCanonicalFormII.mpo_blockTwo_eq_of_source_gate_gauges`, the tensors `U` and
+hypotheses of `IsMPUCanonicalFormII.mpo_blockOp_two_eq_of_source_gate_gauges`, the tensors `U` and
 `V` themselves generate the same periodic operators on every ring of positive even length.
 
 Source: CPSV17, arXiv:1703.09188, Theorem `FundamentalMPU` (lines 624--648), 'if' direction read
 for the two-site standard forms; Milestone M-A, Theorem A3 first assertion. -/
 theorem IsMPUCanonicalFormII.mpo_two_mul_eq_of_source_gate_gauges
-    {d D : ℕ} {U V : MPOTensor d D}
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U V : MPTensor (α × α) (Fin D)}
     (hU : IsMPUCanonicalFormII U) (hSU : IsMPUSimple U)
     (hV : IsMPUCanonicalFormII V) (hSV : IsMPUSimple V)
     (er : Fin r[U] ≃ Fin r[V]) (el : Fin ℓ[U] ≃ Fin ℓ[V])
@@ -187,11 +192,10 @@ theorem IsMPUCanonicalFormII.mpo_two_mul_eq_of_source_gate_gauges
         (star (y : Matrix (Fin r[V]) (Fin r[V]) ℂ) ⊗ₖ star (x : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)))
     (N : ℕ) [NeZero N] :
     mpo U (2 * N) = mpo V (2 * N) := by
-  have h := hU.mpo_blockTwo_eq_of_source_gate_gauges hSU hV hSV er el x y hu hv N
-  rw [mpo_blockTwo_eq_reindex_blockTensor, mpo_blockTwo_eq_reindex_blockTensor,
-    mpo_blockTensor_eq_reindex, mpo_blockTensor_eq_reindex] at h
+  have h := hU.mpo_blockOp_two_eq_of_source_gate_gauges hSU hV hSV er el x y hu hv N
+  rw [mpo_blockOp, mpo_blockOp] at h
   rw [Nat.mul_comm]
-  exact (Matrix.reindex _ _).injective ((Matrix.reindex _ _).injective h)
+  exact (Matrix.reindex _ _).injective h
 
 end MPOTensor
 
@@ -227,7 +231,8 @@ in canonical form II with the same bond dimension: equal periodic operators at e
 least two are equivalent to a unitary conjugation of the letters, and imply the gate relations
 `u_V = (x ⊗ y) u_U`, `v_V = v_U (y† ⊗ x†)` for unitaries `x, y` on the internal legs. -/
 theorem IsMPUCanonicalFormII.fundamentalTheorem
-    {d D : ℕ} {U V : MPOTensor d D}
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U V : MPTensor (α × α) (Fin D)}
     (hU : IsMPUCanonicalFormII U) (hSU : IsMPUSimple U)
     (hV : IsMPUCanonicalFormII V) (hSV : IsMPUSimple V) :
     ((∀ N : ℕ, 1 < N → mpo U N = mpo V N) ↔

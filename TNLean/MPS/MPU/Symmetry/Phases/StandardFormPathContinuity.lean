@@ -38,13 +38,14 @@ open Filter
 
 namespace MPOTensor
 
-variable {d ℓ r : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
 
+omit [Fintype α] [DecidableEq α] in
 /-- The circuit of a gate pair on a ring of `N` two-site blocks depends
 continuously on the gates. -/
 theorem continuous_twoSiteCircuit (N : ℕ) [NeZero N] :
-    Continuous fun g : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ ×
-        Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ ↦
+    Continuous fun g : Matrix (Fin ℓ × Fin r) (α × α) ℂ ×
+        Matrix (α × α) (Fin r × Fin ℓ) ℂ ↦
       twoSiteShiftedLayer (N := N) g.2 * twoSiteUnshiftedLayer (N := N) g.1 := by
   refine Continuous.matrix_mul ?_ ?_
   · refine continuous_matrix fun i h ↦ ?_
@@ -64,26 +65,26 @@ the proof; the argument is the one in the last paragraph of
 `docs/paper-gaps/mpu_standard_form_path_cross_section.tex`. -/
 theorem eventually_exists_gate_gauge_sub_mem {P : Type*} [TopologicalSpace P]
     [FirstCountableTopology P] [NeZero ℓ] [NeZero r]
-    (u : P → Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (v : P → Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ)
+    (u : P → Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (v : P → Matrix (α × α) (Fin r × Fin ℓ) ℂ)
     (hu : ∀ q, (u q).IsUnitaryBetween) (hv : ∀ q, (v q).IsUnitaryBetween) (p : P)
     (h₂ : ContinuousAt (fun q ↦
       twoSiteShiftedLayer (N := 2) (v q) * twoSiteUnshiftedLayer (N := 2) (u q)) p)
     (h₃ : ContinuousAt (fun q ↦
       twoSiteShiftedLayer (N := 3) (v q) * twoSiteUnshiftedLayer (N := 3) (u q)) p)
-    {W : Set (Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)} (hW : W ∈ 𝓝 0) :
+    {W : Set (Matrix (Fin ℓ × Fin r) (α × α) ℂ)} (hW : W ∈ 𝓝 0) :
     ∀ᶠ q in 𝓝 p, ∃ (x : Matrix.unitaryGroup (Fin ℓ) ℂ) (y : Matrix.unitaryGroup (Fin r) ℂ),
       u q - ((x : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (y : Matrix (Fin r) (Fin r) ℂ)) * u p ∈ W := by
   by_contra hcon
   rw [Filter.not_eventually] at hcon
   obtain ⟨qs, hqs, hbad⟩ := frequently_iff_seq_forall.mp hcon
-  have hK : IsCompact ({A : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ | A.IsUnitaryBetween} ×ˢ
-      {B : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ | B.IsUnitaryBetween}) :=
+  have hK : IsCompact ({A : Matrix (Fin ℓ × Fin r) (α × α) ℂ | A.IsUnitaryBetween} ×ˢ
+      {B : Matrix (α × α) (Fin r × Fin ℓ) ℂ | B.IsUnitaryBetween}) :=
     Matrix.isCompact_setOf_isUnitaryBetween.prod Matrix.isCompact_setOf_isUnitaryBetween
-  have : FirstCountableTopology (Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ) :=
-    inferInstanceAs (FirstCountableTopology (Fin ℓ × Fin r → Fin d × Fin d → ℂ))
-  have : FirstCountableTopology (Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) :=
-    inferInstanceAs (FirstCountableTopology (Fin d × Fin d → Fin r × Fin ℓ → ℂ))
+  have : FirstCountableTopology (Matrix (Fin ℓ × Fin r) (α × α) ℂ) :=
+    inferInstanceAs (FirstCountableTopology (Fin ℓ × Fin r → α × α → ℂ))
+  have : FirstCountableTopology (Matrix (α × α) (Fin r × Fin ℓ) ℂ) :=
+    inferInstanceAs (FirstCountableTopology (α × α → Fin r × Fin ℓ → ℂ))
   obtain ⟨⟨u', v'⟩, hmem, φ, hφ, hlim⟩ :=
     hK.tendsto_subseq (x := fun n ↦ (u (qs n), v (qs n))) (fun n ↦ ⟨hu _, hv _⟩)
   have hqφ : Tendsto (qs ∘ φ) atTop (𝓝 p) := hqs.comp hφ.tendsto_atTop
@@ -94,7 +95,7 @@ theorem eventually_exists_gate_gauge_sub_mem {P : Type*} [TopologicalSpace P]
       twoSiteShiftedLayer (N := N) v' * twoSiteUnshiftedLayer (N := N) u' =
         twoSiteShiftedLayer (N := N) (v p) * twoSiteUnshiftedLayer (N := N) (u p) := by
     intro N _ hc
-    have h1 := ((continuous_twoSiteCircuit (d := d) (ℓ := ℓ) (r := r) N).tendsto
+    have h1 := ((continuous_twoSiteCircuit (α := α) (ℓ := ℓ) (r := r) N).tendsto
       (u', v')).comp hlim
     have h2 := hc.tendsto.comp hqφ
     exact tendsto_nhds_unique h1 h2
@@ -113,8 +114,9 @@ theorem eventually_exists_gate_gauge_sub_mem {P : Type*} [TopologicalSpace P]
   obtain ⟨n, hn⟩ := (hconv.eventually hW).exists
   exact hbad (φ n) ⟨x, y, hn⟩
 
+omit [Fintype α] [DecidableEq α] in
 /-- The periodic operator of a fixed length depends continuously on the tensor. -/
-theorem continuous_mpo {D : ℕ} (N : ℕ) : Continuous fun W : MPOTensor d D ↦ mpo W N :=
+theorem continuous_mpo {D : ℕ} (N : ℕ) : Continuous fun W : MPTensor (α × α) (Fin D) ↦ mpo W N :=
   continuous_matrix fun σ τ ↦ by
     simp only [mpo_apply, mpoMatrixEntry]
     exact (continuous_evalWord (List.ofFn σ) (List.ofFn τ)).matrix_trace
@@ -133,16 +135,13 @@ necessarily in CF", lines 869--875), first step of the proof; see
 `docs/paper-gaps/mpu_standard_form_path_cross_section.tex`. -/
 theorem eventually_exists_gate_gauge_sub_mem_of_path {D : ℕ} {P : Type*}
     [TopologicalSpace P] [FirstCountableTopology P]
-    {U : P → MPOTensor d D} (hU : Continuous U) (k : ℕ)
-    (u : P → Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ)
-    (v : P → Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ)
-    (hrep : ∀ q, ∃ (D' : ℕ) (V : MPOTensor (Kraus.blockPhysDim d k) D'),
-      (∀ N : ℕ, 0 < N → mpo V N = mpo (blockTensor (U q) k) N) ∧
-        Nonempty (TwoSiteStandardFormData (MPOTensor.blockTwo V) (u q) (v q)))
-    (p : P) {W : Set (Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ)}
+    {U : P → MPTensor (α × α) (Fin D)} (hU : Continuous U) (k : ℕ)
+    (u : P → Matrix (Fin ℓ × Fin r) ((Fin k → α) × (Fin k → α)) ℂ)
+    (v : P → Matrix ((Fin k → α) × (Fin k → α)) (Fin r × Fin ℓ) ℂ)
+    (hrep : ∀ q, ∃ (D' : ℕ) (V : MPTensor ((Fin k → α) × (Fin k → α)) (Fin D')),
+      (∀ N : ℕ, 0 < N → mpo V N = mpo ((U q).blockOp k) N) ∧
+        Nonempty (TwoSiteStandardFormData (V.blockOp 2) (u q) (v q)))
+    (p : P) {W : Set (Matrix (Fin ℓ × Fin r) ((Fin k → α) × (Fin k → α)) ℂ)}
     (hW : W ∈ 𝓝 0) :
     ∀ᶠ q in 𝓝 p, ∃ (x : Matrix.unitaryGroup (Fin ℓ) ℂ) (y : Matrix.unitaryGroup (Fin r) ℂ),
       u q - ((x : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (y : Matrix (Fin r) (Fin r) ℂ)) * u p ∈ W := by
@@ -161,16 +160,16 @@ theorem eventually_exists_gate_gauge_sub_mem_of_path {D : ℕ} {P : Type*}
     intro N _
     have heq : (fun q ↦
         twoSiteShiftedLayer (N := N) (v q) * twoSiteUnshiftedLayer (N := N) (u q)) =
-        fun q ↦ Matrix.reindex (twoSitePairConfigEquiv _ N).symm
-          (twoSitePairConfigEquiv _ N).symm
-          (mpo (MPOTensor.blockTwo (blockTensor (U q) k)) N) := by
+        fun q ↦ Matrix.reindex (twoSitePairConfigEquiv (Fin k → α) N).symm
+          (twoSitePairConfigEquiv (Fin k → α) N).symm
+          (mpo (((U q).blockOp k).blockOp 2) N) := by
       funext q
       obtain ⟨_, V, hV, ⟨S⟩⟩ := hrep q
       rw [← S.mpo_eq_shifted_mul_unshifted,
-        mpo_blockTwo_eq_of_mpo_eq hV N (Nat.pos_of_ne_zero (NeZero.ne N))]
+        mpo_blockOp_eq_of_mpo_eq hV 2 (by norm_num) N (Nat.pos_of_ne_zero (NeZero.ne N))]
     rw [heq]
-    exact (((continuous_mpo N).comp (continuous_blockTwo.comp
-      ((continuous_blockTensor k).comp hU))).matrix_reindex _ _).continuousAt
+    exact (((continuous_mpo N).comp ((MPTensor.continuous_blockOp 2).comp
+      ((MPTensor.continuous_blockOp k).comp hU))).matrix_reindex _ _).continuousAt
   exact eventually_exists_gate_gauge_sub_mem u v hu hv p (hcont 2) (hcont 3) hW
 
 end MPOTensor

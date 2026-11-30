@@ -27,7 +27,8 @@ open scoped Matrix Kronecker
 namespace MPOTensor
 
 private theorem supplied_gate_gauges_of_eq_virtualSandwich
-    {d D : ℕ} {U V : MPOTensor d D} (z : Matrix.unitaryGroup (Fin D) ℂ)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U V : MPTensor (α × α) (Fin D)} (z : Matrix.unitaryGroup (Fin D) ℂ)
     (hV : V = virtualSandwich (z : Matrix (Fin D) (Fin D) ℂ) U
       (star (z : Matrix (Fin D) (Fin D) ℂ)))
     {ρ ρ' : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ) (T : SourceFactors V ρ')
@@ -57,7 +58,8 @@ private theorem supplied_gate_gauges_of_eq_virtualSandwich
 unitary virtual sandwich of the original tensor, without blocking. Source:
 CPSV17, the comparison in `PropChiral`, lines 1237–1252. -/
 theorem IsMPUCanonicalFormII.eq_sign_virtualSandwich_of_mpo_eq_even
-    {d D : ℕ} {U V : MPOTensor d D}
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U V : MPTensor (α × α) (Fin D)}
     (hU : IsMPUCanonicalFormII U) (hV : IsMPUCanonicalFormII V)
     (hEq : ∀ N : ℕ, 1 < N → Even N → mpo U N = mpo V N) :
     ∃ (η : ℂ) (z : Matrix.unitaryGroup (Fin D) ℂ), (η = 1 ∨ η = -1) ∧
@@ -78,7 +80,8 @@ theorem IsMPUCanonicalFormII.eq_sign_virtualSandwich_of_mpo_eq_even
 The possible scalar sign does not change either matrix rank. Source:
 CPSV17, the zero-index observation preceding `PropChiral`, lines 1201–1213. -/
 theorem IsMPUCanonicalFormII.source_ranks_eq_of_mpo_eq_even
-    {d D : ℕ} {U V : MPOTensor d D}
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U V : MPTensor (α × α) (Fin D)}
     (hU : IsMPUCanonicalFormII U) (hV : IsMPUCanonicalFormII V)
     (hEq : ∀ N : ℕ, 1 < N → Even N → mpo U N = mpo V N) :
     r[V] = r[U] ∧ ℓ[V] = ℓ[U] := by
@@ -94,7 +97,8 @@ from equality on even periodic chains: the possible unblocked sign has square
 one and disappears in their two-letter contraction. Source: CPSV17,
 `FundamentalMPU`, lines 624–648, as used in `PropChiral`, lines 1237–1252. -/
 theorem IsMPUCanonicalFormII.exists_supplied_source_gate_unitary_gauges_of_mpo_eq_even
-    {d D : ℕ} {U V : MPOTensor d D}
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U V : MPTensor (α × α) (Fin D)}
     (hU : IsMPUCanonicalFormII U) (hV : IsMPUCanonicalFormII V)
     {ρ ρ' : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ) (T : SourceFactors V ρ')
     (huS : (SourceFactors.sourceU U S).IsUnitaryBetween)
@@ -135,13 +139,13 @@ theorem IsMPUCanonicalFormII.exists_supplied_source_gate_unitary_gauges_of_mpo_e
       (SourceFactors.sourceU (η • V) (T.smul η hη0)) = SourceFactors.sourceU V T := by
     rw [SourceFactors.sourceU_smul, hηsq, one_smul]
     let E := Matrix.reindexLinearEquiv ℂ ℂ (Equiv.prodCongr el er)
-      (Equiv.refl (Fin d × Fin d))
+      (Equiv.refl (α × α))
     change E (E.symm (SourceFactors.sourceU V T)) = _
     exact E.apply_symm_apply _
   have hcancelV : Matrix.reindex (Equiv.refl _) (Equiv.prodCongr er el)
       (SourceFactors.sourceV (η • V) (T.smul η hη0)) = SourceFactors.sourceV V T := by
     rw [SourceFactors.sourceV_smul]
-    let E := Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl (Fin d × Fin d))
+    let E := Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl (α × α))
       (Equiv.prodCongr er el)
     change E (E.symm (SourceFactors.sourceV V T)) = _
     exact E.apply_symm_apply _

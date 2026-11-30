@@ -299,7 +299,7 @@ The canonical ambient restriction is the same as in
 `TwoSiteStandardFormData.exists_unwind_dagger_trick`; see
 `docs/paper-gaps/mpu_canonical_form_full_support.tex`. -/
 theorem TwoSiteStandardFormData.exists_printed_sequential_unwinding
-    {d D : ℕ} {W : MPOTensor (d * d) D}
+    {d D : ℕ} {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D)}
     {u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
     (S : TwoSiteStandardFormData W u v) (hW : IsMPUCanonicalFormII W)
     (hTR : ∀ N : ℕ, 1 < N → Even N → mpo W N = (mpo W N)ᴴ) :

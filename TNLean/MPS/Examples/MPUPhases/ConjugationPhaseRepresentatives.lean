@@ -271,7 +271,7 @@ Case I, and their determinants are the chosen signs.
 Source: arXiv:1703.09188, Example `ex:all-phases-under-conjugation`, item 1,
 lines 1851--1862, with the verification at lines 1871--1876. -/
 theorem conjugation_caseI_gates (s₁ s₂ : Bool) :
-    IsInvariantUnderSymmetry (conjugationSymmetry (Fin (d * d)))
+    IsInvariantUnderSymmetry (conjugationSymmetry (Fin 2 → Fin d))
         (reindexPhysical (Equiv.refl _)
           (standardFormTensorOfGates (gateU e (signGate s₁)) (gateV e (signGate s₂)))) ∧
       IsConjugationCaseI (gateU e (signGate s₁)) (gateV e (signGate s₂)) ∧
@@ -303,7 +303,7 @@ The side of `R` on `v'` follows Corollary `cor:sympl-to-orthogonal` (module docs
 Source: arXiv:1703.09188, Example `ex:all-phases-under-conjugation`, item 2,
 lines 1863--1869, with the verification at lines 1871--1876. -/
 theorem conjugation_caseII_gates (hℓ : Even ℓ) (hr : Even r) (s₁ s₂ : Bool) :
-    IsInvariantUnderSymmetry (conjugationSymmetry (Fin (d * d)))
+    IsInvariantUnderSymmetry (conjugationSymmetry (Fin 2 → Fin d))
         (reindexPhysical (Equiv.refl _)
           (standardFormTensorOfGates (regroupedR hℓ hr * gateU e (signGate s₁))
             (gateV e (signGate s₂) * regroupedR hr hℓ))) ∧
@@ -392,7 +392,7 @@ MPU is invariant under conjugation at every positive length.
 Source: arXiv:1703.09188, Example `ex:all-phases-under-conjugation`, lines 1845--1876. -/
 theorem exists_isMPUCanonicalForm_signGates [NeZero d] [NeZero ℓ] [NeZero r]
     (e : Fin ℓ × Fin r ≃ Fin d × Fin d) (s₁ s₂ : Bool) :
-    ∃ (K : ℕ) (W : MPOTensor (d * d) K),
+    ∃ (K : ℕ) (W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin K)),
       MPTensor.IsMPUCanonicalForm W ∧
         Nonempty (TwoSiteStandardFormData W (gateU e (signGate s₁)) (gateV e (signGate s₂))) ∧
           ∀ N : ℕ, 0 < N → mpo W N = (mpo W N).map (starRingEnd ℂ) := by
@@ -412,7 +412,8 @@ theorem exists_isMPUCanonicalForm_signGates [NeZero d] [NeZero ℓ] [NeZero r]
 
 /-- The determinant `det(u v)` of a standard form of a tensor whose MPU on one standard-form site
 is fixed by complex conjugation is `1` or `-1`. -/
-private theorem det_mul_eq_one_or_neg_one {D : ℕ} {W : MPOTensor (d * d) D}
+private theorem det_mul_eq_one_or_neg_one {D : ℕ}
+    {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D)}
     {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ} {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v)
     (hc : mpo W 1 = (mpo W 1).map (starRingEnd ℂ)) :
@@ -442,7 +443,8 @@ Source: arXiv:1703.09188, Example `ex:all-phases-under-conjugation`, lines 1845-
 Theorem `conjphs`, lines 1406--1446. -/
 theorem conjugation_oddRank_two_phases [NeZero d] [NeZero ℓ] [NeZero r]
     (e : Fin ℓ × Fin r ≃ Fin d × Fin d) (hodd : Odd ℓ ∨ Odd r) :
-    ∃ (Kp Km : ℕ) (Wp : MPOTensor (d * d) Kp) (Wm : MPOTensor (d * d) Km),
+    ∃ (Kp Km : ℕ) (Wp : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin Kp))
+      (Wm : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin Km)),
       MPTensor.IsMPUCanonicalForm Wp ∧ MPTensor.IsMPUCanonicalForm Wm ∧
       Nonempty (TwoSiteStandardFormData Wp (gateU e (signGate true))
         (gateV e (signGate true))) ∧
@@ -450,13 +452,15 @@ theorem conjugation_oddRank_two_phases [NeZero d] [NeZero ℓ] [NeZero r]
         (gateV e (signGate false))) ∧
       (∀ N : ℕ, 0 < N → mpo Wp N = (mpo Wp N).map (starRingEnd ℂ)) ∧
       (∀ N : ℕ, 0 < N → mpo Wm N = (mpo Wm N).map (starRingEnd ℂ)) ∧
-      ¬ StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin (d * d))) Wp Wm (Equiv.refl _) ∧
-      ∀ {D : ℕ} (W : MPOTensor (d * d) D) {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
+      ¬ StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin 2 → Fin d)) Wp Wm
+          (Equiv.refl _) ∧
+      ∀ {D : ℕ} (W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D))
+        {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
         {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}, TwoSiteStandardFormData W u v →
         MPTensor.IsMPUCanonicalForm W →
         (∀ N : ℕ, 0 < N → mpo W N = (mpo W N).map (starRingEnd ℂ)) →
-        StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin (d * d))) Wp W (Equiv.refl _) ∨
-          StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin (d * d))) Wm W
+        StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin 2 → Fin d)) Wp W (Equiv.refl _) ∨
+          StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin 2 → Fin d)) Wm W
             (Equiv.refl _) := by
   obtain ⟨Kp, Wp, hcfp, ⟨Sp⟩, hcp⟩ := exists_isMPUCanonicalForm_signGates e true true
   obtain ⟨Km, Wm, hcfm, ⟨Sm⟩, hcm⟩ := exists_isMPUCanonicalForm_signGates e true false

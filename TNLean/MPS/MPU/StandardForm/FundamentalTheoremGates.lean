@@ -17,12 +17,13 @@ open Matrix
 
 namespace MPOTensor
 
-variable {d D ℓ r N : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r N : ℕ}
 
+omit [Fintype α] [DecidableEq α] in
 /-- The unshifted layer of `G * u` is the sitewise product of `G` times the unshifted layer of
 `u`. -/
 theorem twoSiteUnshiftedLayer_mul_left (G : Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ)
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ) :
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ) :
     twoSiteUnshiftedLayer (N := N) (G * u) =
       (Matrix.piKronecker fun _ : Fin N ↦ G) * twoSiteUnshiftedLayer (N := N) u := by
   ext h j
@@ -30,18 +31,19 @@ theorem twoSiteUnshiftedLayer_mul_left (G : Matrix (Fin ℓ × Fin r) (Fin ℓ �
   rw [Fintype.prod_sum]
   simp only [Finset.prod_mul_distrib]
 
+omit [Fintype α] [DecidableEq α] in
 /-- The shifted layer of `v * (yᴴ ⊗ xᴴ)` is the shifted layer of `v` times the sitewise product
 of `(x ⊗ y)ᴴ`: the shifted pair relabelling moves the `xᴴ` factor from site `x + 1` back to site
 `x`, and a product over a cyclic shift of the sites is unchanged. -/
 theorem twoSiteShiftedLayer_mul_kron [NeZero N]
     (x : Matrix (Fin ℓ) (Fin ℓ) ℂ) (y : Matrix (Fin r) (Fin r) ℂ)
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) :
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) :
     twoSiteShiftedLayer (N := N) (v * (yᴴ ⊗ₖ xᴴ)) =
       twoSiteShiftedLayer (N := N) v * Matrix.piKronecker fun _ : Fin N ↦ (x ⊗ₖ y)ᴴ := by
   ext i h
   simp only [Matrix.mul_apply, twoSiteShiftedLayer, Matrix.piKronecker_apply]
   rw [Fintype.prod_sum]
-  refine Fintype.sum_equiv (twoSiteShiftedPairEquiv (N := N) (ℓ := ℓ) (r := r)).symm _ _ ?_
+  refine Fintype.sum_equiv (twoSiteShiftedPairEquiv (N := N) (β := Fin ℓ) (γ := Fin r)).symm _ _ ?_
   intro g
   simp only [twoSiteShiftedPairEquiv, Equiv.coe_fn_symm_mk, add_sub_cancel_right,
     Matrix.kroneckerMap_apply, Matrix.conjTranspose_apply, star_mul', Prod.mk.eta,
@@ -52,12 +54,13 @@ theorem twoSiteShiftedLayer_mul_kron [NeZero N]
   rw [hshift]
   ring
 
+omit [Fintype α] [DecidableEq α] in
 /-- Gates related by `(x ⊗ y)` and `(y† ⊗ x†)`, with `x, y` unitary, give the same two-layer
 circuit. -/
 theorem twoSiteCircuit_eq_of_gate_gauges [NeZero N]
     (x : Matrix.unitaryGroup (Fin ℓ) ℂ) (y : Matrix.unitaryGroup (Fin r) ℂ)
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) :
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) :
     twoSiteShiftedLayer (N := N)
         (v * (star (y : Matrix (Fin r) (Fin r) ℂ) ⊗ₖ star (x : Matrix (Fin ℓ) (Fin ℓ) ℂ))) *
       twoSiteUnshiftedLayer (N := N)
@@ -81,8 +84,8 @@ every positive length (of the blocked ring, that is on rings of even length of t
 Source: CPSV17, arXiv:1703.09188, Theorem `FundamentalMPU`, "if" direction for the standard
 forms; Milestone M-A, Theorem A3. -/
 theorem TwoSiteStandardFormData.mpo_eq_of_gate_gauges [NeZero N]
-    {W W' : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ} {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {W W' : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v)
     (x : Matrix.unitaryGroup (Fin ℓ) ℂ) (y : Matrix.unitaryGroup (Fin r) ℂ)
     (S' : TwoSiteStandardFormData W'

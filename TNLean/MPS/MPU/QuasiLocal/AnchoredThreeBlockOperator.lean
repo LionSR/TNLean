@@ -60,29 +60,30 @@ private def threeTupleEquiv (B : Type*) :
 four neighboring half-blocks and the two exposed exterior half-blocks.
 Source context: arXiv:1703.09188, `StandardForm`, lines 603--622. -/
 noncomputable def threeBlockOutputEquiv (d k : ℕ) :
-    ((Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ×
-      (((Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ×
-        (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))))) ≃
-      (Fin 3 → Fin (Kraus.blockPhysDim d (2 * k))) := by
-  let P := Fin (Kraus.blockPhysDim d k)
-  let Q := Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k)
+    (((Fin k → Fin d) × (Fin k → Fin d)) ×
+      ((((Fin k → Fin d) × (Fin k → Fin d)) ×
+        ((Fin k → Fin d) × (Fin k → Fin d))))) ≃
+      (Fin 3 → Fin (2 * k) → Fin d) := by
+  let P := Fin k → Fin d
+  let Q := Fin 2 → Fin k → Fin d
   let e₁ := sixCellShuffle P
   let e₂ := threeTupleEquiv (P × P)
   let e₃ : (Fin 3 → P × P) ≃ (Fin 3 → Q) :=
-    Equiv.arrowCongr (Equiv.refl _) finProdFinEquiv
-  let e₄ : (Fin 3 → Q) ≃ (Fin 3 → Fin (Kraus.blockPhysDim d (2 * k))) :=
-    Equiv.arrowCongr (Equiv.refl _) (twoSiteDirectBlockEquiv d k).symm
+    Equiv.arrowCongr (Equiv.refl _) (finTwoArrowEquiv P).symm
+  let e₄ : (Fin 3 → Q) ≃ (Fin 3 → Fin (2 * k) → Fin d) :=
+    Equiv.arrowCongr (Equiv.refl _) (twoSiteDirectBlockEquiv (Fin d) k).symm
   exact ((e₁.trans e₂).trans e₃).trans e₄
 
 /-- The output relabeling has the shifted order of the source three-block word. -/
 theorem threeBlockOutputEquiv_apply (d k : ℕ)
-    (eL eR : Fin (Kraus.blockPhysDim d k))
-    (x : ((Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ×
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)))) :
+    (eL eR : Fin k → Fin d)
+    (x : (((Fin k → Fin d) × (Fin k → Fin d)) ×
+      ((Fin k → Fin d) × (Fin k → Fin d)))) :
     threeBlockOutputEquiv d k ((eL, eR), x) =
-      fun t => (twoSiteDirectBlockEquiv d k).symm
-        (![finProdFinEquiv (eL, x.1.1), finProdFinEquiv (x.1.2, x.2.1),
-          finProdFinEquiv (x.2.2, eR)] t) := by
+      fun t => (twoSiteDirectBlockEquiv (Fin d) k).symm
+        (![(finTwoArrowEquiv (Fin k → Fin d)).symm (eL, x.1.1),
+          (finTwoArrowEquiv (Fin k → Fin d)).symm (x.1.2, x.2.1),
+          (finTwoArrowEquiv (Fin k → Fin d)).symm (x.2.2, eR)] t) := by
   funext t
   fin_cases t <;>
     simp [threeBlockOutputEquiv, sixCellShuffle, threeTupleEquiv,
@@ -92,31 +93,30 @@ theorem threeBlockOutputEquiv_apply (d k : ℕ)
 outer complete input blocks. Source context: arXiv:1703.09188,
 `StandardForm`, lines 603--622. -/
 noncomputable def threeBlockInputEquiv (d k : ℕ) :
-    ((Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k) ×
-      Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k)) ×
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))) ≃
-      (Fin 3 → Fin (Kraus.blockPhysDim d (2 * k))) := by
-  let P := Fin (Kraus.blockPhysDim d k)
-  let Q := Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k)
+    (((Fin 2 → Fin k → Fin d) × (Fin 2 → Fin k → Fin d)) ×
+      ((Fin k → Fin d) × (Fin k → Fin d))) ≃
+      (Fin 3 → Fin (2 * k) → Fin d) := by
+  let P := Fin k → Fin d
+  let Q := Fin 2 → Fin k → Fin d
   let e₁ : ((Q × Q) × (P × P)) ≃ ((Q × Q) × Q) :=
-    (Equiv.refl _).prodCongr finProdFinEquiv
+    (Equiv.refl _).prodCongr (finTwoArrowEquiv P).symm
   let e₁' : ((Q × Q) × Q) ≃ ((Q × Q) × Q) :=
     { toFun := fun t => ((t.1.1, t.2), t.1.2)
       invFun := fun t => ((t.1.1, t.2), t.1.2)
       left_inv := by intro ⟨⟨_, _⟩, _⟩; rfl
       right_inv := by intro ⟨⟨_, _⟩, _⟩; rfl }
   let e₂ := threeTupleEquiv Q
-  let e₃ : (Fin 3 → Q) ≃ (Fin 3 → Fin (Kraus.blockPhysDim d (2 * k))) :=
-    Equiv.arrowCongr (Equiv.refl _) (twoSiteDirectBlockEquiv d k).symm
+  let e₃ : (Fin 3 → Q) ≃ (Fin 3 → Fin (2 * k) → Fin d) :=
+    Equiv.arrowCongr (Equiv.refl _) (twoSiteDirectBlockEquiv (Fin d) k).symm
   exact ((e₁.trans e₁').trans e₂).trans e₃
 
 /-- The central input pair is the middle letter in the three-block word. -/
 theorem threeBlockInputEquiv_apply (d k : ℕ)
-    (j₀ j₂ : Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k))
-    (j : Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) :
+    (j₀ j₂ : Fin 2 → Fin k → Fin d)
+    (j : (Fin k → Fin d) × (Fin k → Fin d)) :
     threeBlockInputEquiv d k ((j₀, j₂), j) =
-      fun t => (twoSiteDirectBlockEquiv d k).symm
-        (![j₀, finProdFinEquiv j, j₂] t) := by
+      fun t => (twoSiteDirectBlockEquiv (Fin d) k).symm
+        (![j₀, (finTwoArrowEquiv (Fin k → Fin d)).symm j, j₂] t) := by
   funext t
   fin_cases t <;>
     simp [threeBlockInputEquiv, threeTupleEquiv,
@@ -133,11 +133,10 @@ end MPOTensor
 
 namespace MPOTensor
 
-private abbrev Half (d k : ℕ) := Fin (Kraus.blockPhysDim d k)
+private abbrev Half (d k : ℕ) := Fin k → Fin d
 private abbrev Pair (d k : ℕ) := Half d k × Half d k
 private abbrev Quad (d k : ℕ) := Pair d k × Pair d k
-private abbrev PairLabel (d k : ℕ) :=
-  Fin (Kraus.blockPhysDim d k * Kraus.blockPhysDim d k)
+private abbrev PairLabel (d k : ℕ) := Fin 2 → Fin k → Fin d
 private abbrev OutputExterior (d k p s : ℕ) :=
   (((Fin p → Fin d) × (Half d k × Half d k)) × (Fin s → Fin d))
 private abbrev InputExterior (d k p s : ℕ) :=
@@ -217,10 +216,9 @@ the original-site three-block window, including arbitrary prefix and suffix
 matrix products. Source context: arXiv:1703.09188, lines 603--622. -/
 theorem threeBlockFiniteChainMatrix_slice
     {d D ℓ r : ℕ} (U : MPOTensor d D) (k p s : ℕ) (a : ℤ)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Pair d k) ℂ}
+    {u : Matrix (Fin ℓ × Fin r) (Pair d k) ℂ}
     {v : Matrix (Pair d k) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData (blockTwo (blockTensor U k)) u v)
+    (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     (preI preJ : Fin p → Fin d) (sufI sufJ : Fin s → Fin d)
     (eL eR : Half d k) (j₀ j₂ : PairLabel d k) :
     (show Matrix (Quad d k) (Pair d k) ℂ from
@@ -232,16 +230,17 @@ theorem threeBlockFiniteChainMatrix_slice
         (evalWord U (List.ofFn sufI) (List.ofFn sufJ))
         eL eR j₀ j₂ := by
   ext x j
-  have hI : (fun t => twoSiteDirectBlockEquiv d k
+  have hI : (fun t => twoSiteDirectBlockEquiv (Fin d) k
       (threeBlockOutputEquiv d k ((eL, eR), x) t)) =
-      ![finProdFinEquiv (eL, x.1.1), finProdFinEquiv (x.1.2, x.2.1),
-        finProdFinEquiv (x.2.2, eR)] := by
+      ![(finTwoArrowEquiv (Half d k)).symm (eL, x.1.1),
+        (finTwoArrowEquiv (Half d k)).symm (x.1.2, x.2.1),
+        (finTwoArrowEquiv (Half d k)).symm (x.2.2, eR)] := by
     funext t
     rw [threeBlockOutputEquiv_apply]
     simp
-  have hJ : (fun t => twoSiteDirectBlockEquiv d k
+  have hJ : (fun t => twoSiteDirectBlockEquiv (Fin d) k
       (threeBlockInputEquiv d k ((j₀, j₂), j) t)) =
-      ![j₀, finProdFinEquiv j, j₂] := by
+      ![j₀, (finTwoArrowEquiv (Half d k)).symm j, j₂] := by
     funext t
     rw [threeBlockInputEquiv_apply]
     simp
@@ -269,7 +268,7 @@ theorem threeBlockFiniteChainMatrix_intertwiner
     {d D ℓ r : ℕ} (U : MPOTensor d D) (k p s : ℕ) (a : ℤ)
     {u : Matrix (Fin ℓ × Fin r) (Pair d k) ℂ}
     {v : Matrix (Pair d k) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData (blockTwo (blockTensor U k)) u v)
+    (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     (A : Matrix (Pair d k) (Pair d k) ℂ) :
     threeBlockFiniteChainMatrix U k p s a *
         Matrix.kronecker (1 : Matrix (InputExterior d k p s) (InputExterior d k p s) ℂ) A =
@@ -301,7 +300,7 @@ theorem threeBlockFiniteChainMatrix_conjugation
     (k p s : ℕ) (a : ℤ) (hN : 1 < p + (3 * (2 * k) + s))
     {u : Matrix (Fin ℓ × Fin r) (Pair d k) ℂ}
     {v : Matrix (Pair d k) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData (blockTwo (blockTensor U k)) u v)
+    (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     (A : Matrix (Pair d k) (Pair d k) ℂ) :
     let M := threeBlockFiniteChainMatrix U k p s a
     M * Matrix.kronecker

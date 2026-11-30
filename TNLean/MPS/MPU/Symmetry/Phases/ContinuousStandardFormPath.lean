@@ -44,17 +44,18 @@ open Filter Topology
 
 namespace MPOTensor
 
-variable {d ℓ r : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
 
+omit [DecidableEq α] in
 /-- The layer of a coisometric gate on a ring of blocks is a coisometry. -/
 private theorem twoSiteUnshiftedLayer_mul_conjTranspose {N : ℕ}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ} (hu : u * uᴴ = 1) :
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ} (hu : u * uᴴ = 1) :
     twoSiteUnshiftedLayer (N := N) u * (twoSiteUnshiftedLayer (N := N) u)ᴴ = 1 := by
   ext h h'
   have hentry : ∀ x : Fin N, ∑ k, u (h x) k * star (u (h' x) k) = (1 : Matrix _ _ ℂ) (h x) (h' x) :=
     fun x ↦ by rw [← hu, Matrix.mul_apply]; rfl
   simp only [Matrix.mul_apply, twoSiteUnshiftedLayer, Matrix.conjTranspose_apply, star_prod]
-  rw [show (∑ j : Fin N → Fin d × Fin d, (∏ x, u (h x) (j x)) * ∏ x, star (u (h' x) (j x))) =
+  rw [show (∑ j : Fin N → α × α, (∏ x, u (h x) (j x)) * ∏ x, star (u (h' x) (j x))) =
       ∏ x, ∑ k, u (h x) k * star (u (h' x) k) by
     rw [Fintype.prod_sum]
     exact Finset.sum_congr rfl fun j _ ↦ (Finset.prod_mul_distrib).symm]
@@ -64,25 +65,28 @@ private theorem twoSiteUnshiftedLayer_mul_conjTranspose {N : ℕ}
   · have hall : ¬ ∀ x, h x = h' x := fun hall ↦ hh (funext hall)
     simp only [hall, hh, ↓reduceIte]
 
+omit [Fintype α] [DecidableEq α] in
 /-- The entry of the shifted layer on two blocks at a configuration chosen to
 read off two given entries of the gate. -/
 private theorem twoSiteShiftedLayer_two_apply_pair
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) (a a' : Fin d × Fin d)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (a a' : α × α)
     (b b' : Fin r × Fin ℓ) :
     twoSiteShiftedLayer (N := 2) v ![(a'.2, a.1), (a.2, a'.1)] ![(b'.2, b.1), (b.2, b'.1)] =
       v a b * v a' b' := by
   simp [twoSiteShiftedLayer, Fin.prod_univ_two]
 
+omit [Fintype α] [DecidableEq α] in
 /-- The entry of the shifted layer on three blocks at a configuration chosen to
 read off three given entries of the gate. -/
 private theorem twoSiteShiftedLayer_three_apply_triple
-    (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ) (a a₀ : Fin d × Fin d)
+    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (a a₀ : α × α)
     (b b₀ : Fin r × Fin ℓ) :
     twoSiteShiftedLayer (N := 3) v ![(a₀.2, a.1), (a.2, a₀.1), (a₀.2, a₀.1)]
         ![(b₀.2, b.1), (b.2, b₀.1), (b₀.2, b₀.1)] =
       v a b * v a₀ b₀ * v a₀ b₀ := by
   simp [twoSiteShiftedLayer, Fin.prod_univ_three]
 
+omit [Fintype α] [DecidableEq α] in
 /-- **A gate is continuous where its shifted layers are.** If the shifted layers
 of `v` on rings of two and three blocks are continuous at `p` and `v p ≠ 0`, then
 `v` is continuous at `p`. Near `p` an entry `v_{a₀ b₀}` stays away from zero, and
@@ -93,7 +97,7 @@ Source: the continuity of `v̂(p)` at the end of the proof of Corollary `coruvSF
 arXiv:1703.09188, lines 947--950, by an argument recorded in
 `docs/paper-gaps/mpu_standard_form_path_cross_section.tex`. -/
 theorem continuousAt_of_twoSiteShiftedLayer {P : Type*} [TopologicalSpace P]
-    {v : P → Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ} {p : P} (hv : v p ≠ 0)
+    {v : P → Matrix (α × α) (Fin r × Fin ℓ) ℂ} {p : P} (hv : v p ≠ 0)
     (h₂ : ContinuousAt (fun q ↦ twoSiteShiftedLayer (N := 2) (v q)) p)
     (h₃ : ContinuousAt (fun q ↦ twoSiteShiftedLayer (N := 3) (v q)) p) :
     ContinuousAt v p := by
@@ -101,7 +105,7 @@ theorem continuousAt_of_twoSiteShiftedLayer {P : Type*} [TopologicalSpace P]
     by_contra hcon
     push Not at hcon
     exact hv (Matrix.ext hcon)
-  have hentry : ∀ {M : ℕ} [NeZero M] {i : Fin M → Fin d × Fin d} {h : Fin M → Fin ℓ × Fin r},
+  have hentry : ∀ {M : ℕ} [NeZero M] {i : Fin M → α × α} {h : Fin M → Fin ℓ × Fin r},
       ContinuousAt (fun q ↦ twoSiteShiftedLayer (N := M) (v q)) p →
       ContinuousAt (fun q ↦ twoSiteShiftedLayer (N := M) (v q) i h) p :=
     fun {_ _ i h} hc ↦ (continuous_apply_apply i h).continuousAt.comp hc
@@ -133,39 +137,37 @@ not necessarily in canonical form, with positive physical dimension. There are
 `u(p)` and `v(p)`: some tensor `V` generates the same periodic operators as the
 `k₀`-site blocking of `𝒰(p)` at every positive length, and its two-site block
 has standard-form data for `u(p)` and `v(p)`. The gate dimensions are fixed by the
-index, `ind 𝒰(0) = log₂ (r / d^{k₀})` and `ℓ r = d^{2 k₀}`.
+index, `ind 𝒰(0) = log₂ (r / |α|^{k₀})` and `ℓ r = |α|^{2 k₀}`.
 
 Source: arXiv:1703.09188, Corollary `coruvSF`, lines 867--875, with proof at
 lines 876--950. The slice theorem of Montgomery and Yang (lines 942--947) is
 replaced by the direct cross-section construction recorded in
 `docs/paper-gaps/mpu_standard_form_path_cross_section.tex`. -/
-theorem IsMPU.exists_continuous_standardForm_of_path [NeZero d] {D : ℕ}
-    {U : unitInterval → MPOTensor d D} (hU : Continuous U) (hMPU : ∀ p, IsMPU (U p)) :
+theorem IsMPU.exists_continuous_standardForm_of_path [Nonempty α] {D : ℕ}
+    {U : unitInterval → MPTensor (α × α) (Fin D)} (hU : Continuous U) (hMPU : ∀ p, IsMPU (U p)) :
     ∃ k₀, 0 < k₀ ∧ k₀ ≤ D ^ 4 ∧ ∃ (ℓ r : ℕ)
-      (u : unitInterval → Matrix (Fin ℓ × Fin r)
-        (Fin (Kraus.blockPhysDim d k₀) × Fin (Kraus.blockPhysDim d k₀)) ℂ)
-      (v : unitInterval → Matrix (Fin (Kraus.blockPhysDim d k₀) ×
-        Fin (Kraus.blockPhysDim d k₀)) (Fin r × Fin ℓ) ℂ),
+      (u : unitInterval → Matrix (Fin ℓ × Fin r) ((Fin k₀ → α) × (Fin k₀ → α)) ℂ)
+      (v : unitInterval → Matrix ((Fin k₀ → α) × (Fin k₀ → α)) (Fin r × Fin ℓ) ℂ),
       (∀ [NeZero D], (hMPU 0).index =
-        Real.logb 2 ((r : ℝ) / (Kraus.blockPhysDim d k₀ : ℕ))) ∧
-      ℓ * r = Kraus.blockPhysDim d k₀ * Kraus.blockPhysDim d k₀ ∧
+        Real.logb 2 ((r : ℝ) / (Fintype.card (Fin k₀ → α) : ℕ))) ∧
+      ℓ * r = Fintype.card (Fin k₀ → α) * Fintype.card (Fin k₀ → α) ∧
       Continuous u ∧ Continuous v ∧ ∀ p, ∃ (D' : ℕ)
-        (V : MPOTensor (Kraus.blockPhysDim d k₀) D'),
-        (∀ N : ℕ, 0 < N → mpo V N = mpo (MPOTensor.blockTensor (U p) k₀) N) ∧
-          Nonempty (TwoSiteStandardFormData (blockTwo V) (u p) (v p)) := by
+        (V : MPTensor ((Fin k₀ → α) × (Fin k₀ → α)) (Fin D')),
+        (∀ N : ℕ, 0 < N → mpo V N = mpo ((U p).blockOp k₀) N) ∧
+          Nonempty (TwoSiteStandardFormData (V.blockOp 2) (u p) (v p)) := by
   have : NeZero D := (hMPU 0).neZero_bond
   refine ⟨D ^ 4, pow_pos (NeZero.pos D) 4, le_rfl, ?_⟩
   obtain ⟨ℓ, r, hind, hℓr, hrep⟩ := IsMPU.exists_standardForm_fixed_gateDims_of_path hU hMPU
-  set d' := Kraus.blockPhysDim d (D ^ 4)
   choose D' V u v hV hS using hrep
   have S₀ := (hS 0).some
   have : NeZero ℓ := ⟨S₀.left_pos.ne'⟩
   have : NeZero r := ⟨S₀.right_pos.ne'⟩
   -- A fixed identification of the gate's input space with its output space.
-  have hcard : Fintype.card (Fin d' × Fin d') = Fintype.card (Fin ℓ × Fin r) :=
+  have hcard : Fintype.card ((Fin (D ^ 4) → α) × (Fin (D ^ 4) → α)) =
+      Fintype.card (Fin ℓ × Fin r) :=
     le_antisymm (S₀.u_unitary.1.card_le _) (S₀.u_unitary.2.card_le _)
-  let e : Fin d' × Fin d' ≃ Fin ℓ × Fin r := Fintype.equivOfCardEq hcard
-  let sq : Matrix (Fin ℓ × Fin r) (Fin d' × Fin d') ℂ →
+  let e : (Fin (D ^ 4) → α) × (Fin (D ^ 4) → α) ≃ Fin ℓ × Fin r := Fintype.equivOfCardEq hcard
+  let sq : Matrix (Fin ℓ × Fin r) ((Fin (D ^ 4) → α) × (Fin (D ^ 4) → α)) ℂ →
       Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ := Matrix.reindex (Equiv.refl _) e
   have hsq_cont : Continuous sq := continuous_id.matrix_reindex _ _
   have hsq_sub : ∀ A B, sq (A - B) = sq A - sq B := fun A B ↦ by
@@ -185,7 +187,8 @@ theorem IsMPU.exists_continuous_standardForm_of_path [NeZero d] {D : ℕ}
         ‖sq (u q) - ((x : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (y : Matrix (Fin r) (Fin r) ℂ)) *
           sq (u p)‖ < ε := by
     intro p ε hε
-    have hW : sq ⁻¹' Metric.ball 0 ε ∈ 𝓝 (0 : Matrix (Fin ℓ × Fin r) (Fin d' × Fin d') ℂ) :=
+    have hW : sq ⁻¹' Metric.ball 0 ε ∈
+        𝓝 (0 : Matrix (Fin ℓ × Fin r) ((Fin (D ^ 4) → α) × (Fin (D ^ 4) → α)) ℂ) :=
       hsq_cont.continuousAt.preimage_mem_nhds (by
         simpa [sq] using Metric.ball_mem_nhds (0 : Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ) hε)
     have hev := eventually_exists_gate_gauge_sub_mem_of_path hU (D ^ 4) u v
@@ -200,15 +203,16 @@ theorem IsMPU.exists_continuous_standardForm_of_path [NeZero d] {D : ℕ}
   obtain ⟨w, hw, hwu⟩ :=
     Matrix.exists_continuous_lift_of_continuous_mod_localUnitary (fun p ↦ sq (u p)) hunit hmod
   choose x y hxy using hwu
-  let uh : unitInterval → Matrix (Fin ℓ × Fin r) (Fin d' × Fin d') ℂ := fun p ↦
-    Matrix.reindex (Equiv.refl _) e.symm (w p)
+  let uh : unitInterval → Matrix (Fin ℓ × Fin r) ((Fin (D ^ 4) → α) × (Fin (D ^ 4) → α)) ℂ :=
+    fun p ↦ Matrix.reindex (Equiv.refl _) e.symm (w p)
   have huh : ∀ p, uh p = ((x p : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (y p : Matrix (Fin r) (Fin r) ℂ)) *
       u p := fun p ↦ by
     change Matrix.reindex (Equiv.refl _) e.symm (w p) = _
     rw [hxy p, ← hsq_mul, hsq_inj]
-  let vh : unitInterval → Matrix (Fin d' × Fin d') (Fin r × Fin ℓ) ℂ := fun p ↦
-    v p * (star (y p : Matrix (Fin r) (Fin r) ℂ) ⊗ₖ star (x p : Matrix (Fin ℓ) (Fin ℓ) ℂ))
-  have hSF : ∀ p, Nonempty (TwoSiteStandardFormData (blockTwo (V p)) (uh p) (vh p)) := fun p ↦ by
+  let vh : unitInterval → Matrix ((Fin (D ^ 4) → α) × (Fin (D ^ 4) → α)) (Fin r × Fin ℓ) ℂ :=
+    fun p ↦
+      v p * (star (y p : Matrix (Fin r) (Fin r) ℂ) ⊗ₖ star (x p : Matrix (Fin ℓ) (Fin ℓ) ℂ))
+  have hSF : ∀ p, Nonempty (TwoSiteStandardFormData ((V p).blockOp 2) (uh p) (vh p)) := fun p ↦ by
     rw [huh p]
     exact ⟨(hS p).some.ofGateGauges (x p) (y p)⟩
   have huhc : Continuous uh := hw.matrix_reindex _ _
@@ -217,19 +221,20 @@ theorem IsMPU.exists_continuous_standardForm_of_path [NeZero d] {D : ℕ}
   have hshift : ∀ (N : ℕ) [NeZero N], Continuous fun q ↦ twoSiteShiftedLayer (N := N) (vh q) := by
     intro N _
     have hcirc : (fun q ↦ twoSiteShiftedLayer (N := N) (vh q)) = fun q ↦
-        Matrix.reindex (twoSitePairConfigEquiv _ N).symm (twoSitePairConfigEquiv _ N).symm
-          (mpo (MPOTensor.blockTwo (MPOTensor.blockTensor (U q) (D ^ 4))) N) *
+        Matrix.reindex (twoSitePairConfigEquiv (Fin (D ^ 4) → α) N).symm
+          (twoSitePairConfigEquiv (Fin (D ^ 4) → α) N).symm
+          (mpo (((U q).blockOp (D ^ 4)).blockOp 2) N) *
           (twoSiteUnshiftedLayer (N := N) (uh q))ᴴ := by
       funext q
       obtain ⟨Sq⟩ := hSF q
-      rw [← mpo_blockTwo_eq_of_mpo_eq (hV q) N (Nat.pos_of_ne_zero (NeZero.ne N)),
+      rw [← mpo_blockOp_eq_of_mpo_eq (hV q) 2 (by norm_num) N (Nat.pos_of_ne_zero (NeZero.ne N)),
         Sq.mpo_eq_shifted_mul_unshifted]
       rw [Matrix.mul_assoc, twoSiteUnshiftedLayer_mul_conjTranspose Sq.u_unitary.2,
         Matrix.mul_one]
     rw [hcirc]
     refine Continuous.matrix_mul ?_ ?_
-    · exact ((continuous_mpo N).comp (continuous_blockTwo.comp
-        ((continuous_blockTensor _).comp hU))).matrix_reindex _ _
+    · exact ((continuous_mpo N).comp ((MPTensor.continuous_blockOp 2).comp
+        ((MPTensor.continuous_blockOp _).comp hU))).matrix_reindex _ _
     · refine Continuous.matrix_conjTranspose ?_
       refine continuous_matrix fun h j ↦ ?_
       exact continuous_finsetProd _ fun i _ ↦ (continuous_apply_apply _ _).comp huhc

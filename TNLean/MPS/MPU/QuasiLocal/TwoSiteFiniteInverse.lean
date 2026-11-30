@@ -50,12 +50,9 @@ with supplied StandardForm/SF, lines 603–622. -/
 theorem finiteChainConjugation_symm_mem_range_of_twoSiteStandardForm_buffers
     {d D ℓ r N : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U)
     (k : ℕ) (hk : 0 < k) (hN : 1 < N) (a : ℤ)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : MPOTensor.TwoSiteStandardFormData
-      (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     {J K : Finset ℤ} (hJ : J ⊆ finiteChainRegion a N)
     (hK : K ⊆ finiteChainRegion a N)
     (hGeometry : ∀ x ∈ finiteChainRegion a N \ K,
@@ -66,10 +63,8 @@ theorem finiteChainConjugation_symm_mem_range_of_twoSiteStandardForm_buffers
       Set.range (localInclusion (α := Fin d) hK) := by
   classical
   have hd : d ≠ 0 := by
-    intro hd
-    have hpos := S.phys_pos
-    simp only [Kraus.blockPhysDim_eq_pow, hd, zero_pow hk.ne'] at hpos
-    omega
+    obtain ⟨f⟩ := S.phys_nonempty
+    exact (Fin.pos (f ⟨0, hk⟩)).ne'
   let : NeZero d := ⟨hd⟩
   apply inverse_mem_range_localInclusion_of_forward_support hJ hK
     (finiteChainConjugation hU hN a) B
@@ -123,12 +118,9 @@ with supplied StandardForm/SF, lines 603–622. -/
 theorem finiteChainConjugation_symm_mem_range_bufferedRegion
     {d D ℓ r N : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U)
     (k : ℕ) (hk : 0 < k) (hN : 1 < N) (a b : ℤ) (L : ℕ)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : MPOTensor.TwoSiteStandardFormData
-      (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     (hJ : finiteChainRegion b L ⊆ finiteChainRegion a N)
     (B : LocalAlgebra (Fin d) (finiteChainRegion b L)) :
     (finiteChainConjugation hU hN a).symm (localInclusion hJ B) ∈

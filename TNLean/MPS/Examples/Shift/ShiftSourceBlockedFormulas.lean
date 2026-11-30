@@ -75,21 +75,18 @@ boundaries. The factor $d$ records the identity-weight normalization of the
 supplied factors.
 
 Source: arXiv:1703.09188, equation `eq:uv2_U2` (lines 2018--2026). -/
-theorem shiftExampleU₂_blockTwo_apply_eq_sum_X₂_mul_sourceU_mul_X₁
-    (d : ℕ) [NeZero d] (I J : Fin ((d * d) * (d * d)))
+theorem shiftExampleU₂_blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁
+    (d : ℕ) [NeZero d] (I J : Fin 2 → Fin (d * d))
     (α γ : Fin (d * d)) :
-    blockTwo (shiftExampleU₂ d) (I, J) α γ =
+    (shiftExampleU₂ d).blockOp 2 (I, J) α γ =
       ∑ l : Fin ℓ[shiftExampleU₂ d], ∑ r : Fin r[shiftExampleU₂ d],
-        (shiftExampleU₂SourceFactors d).X₂
-            (α, (finProdFinEquiv.symm I).1) l *
+        (shiftExampleU₂SourceFactors d).X₂ (α, I 0) l *
           ((d : ℂ) • identitySwapIdentityMatrix d
             ((shiftExampleU₂SourceURowEquiv d).symm (l, r))
-            ((shiftTwoSitePhysicalEquiv d).symm
-              (finProdFinEquiv.symm J))) *
-            (shiftExampleU₂SourceFactors d).X₁
-              ((finProdFinEquiv.symm I).2, γ) r := by
+            ((shiftTwoSitePhysicalEquiv d).symm (J 0, J 1))) *
+            (shiftExampleU₂SourceFactors d).X₁ (I 1, γ) r := by
   simpa only [shiftExampleU₂_sourceU_eq_scaled_identitySwapIdentity_apply] using
-    SourceFactors.blockTwo_apply_eq_sum_X₂_mul_sourceU_mul_X₁
+    SourceFactors.blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁
       (shiftExampleU₂ d) (shiftExampleU₂SourceFactors d) I J α γ
 
 /-- The reflected $U_2$ block factors through the balanced gate
@@ -97,22 +94,19 @@ $(\mathbb S\otimes\mathbb S)(\Id\otimes\mathbb S\otimes\Id)$ and the open
 $Y_1,Y_2$ boundaries.
 
 Source: arXiv:1703.09188, equation `eq:uv2_U2` (lines 2018--2026). -/
-theorem shiftExampleU₂_blockTwo_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂
-    (d : ℕ) [NeZero d] (I J : Fin ((d * d) * (d * d)))
+theorem shiftExampleU₂_blockOp_two_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂
+    (d : ℕ) [NeZero d] (I J : Fin 2 → Fin (d * d))
     (α γ : Fin (d * d)) :
-    blockTwo (shiftExampleU₂ d) (I, J) α γ =
+    (shiftExampleU₂ d).blockOp 2 (I, J) α γ =
       ∑ r : Fin r[shiftExampleU₂ d], ∑ l : Fin ℓ[shiftExampleU₂ d],
         ((d : ℂ)⁻¹ *
           (swapTensorSwapMatrix d * identitySwapIdentityMatrix d)
-            ((shiftTwoSitePhysicalEquiv d).symm
-              (finProdFinEquiv.symm I))
+            ((shiftTwoSitePhysicalEquiv d).symm (I 0, I 1))
             ((shiftExampleU₂SourceVColumnEquiv d).symm (r, l))) *
-          (shiftExampleU₂SourceFactors d).Y₁ r
-            (α, (finProdFinEquiv.symm J).1) *
-            (shiftExampleU₂SourceFactors d).Y₂ l
-              ((finProdFinEquiv.symm J).2, γ) := by
+          (shiftExampleU₂SourceFactors d).Y₁ r (α, J 0) *
+            (shiftExampleU₂SourceFactors d).Y₂ l (J 1, γ) := by
   simpa only [shiftExampleU₂_sourceV_eq_inv_scaled_gate_apply] using
-    SourceFactors.blockTwo_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂
+    SourceFactors.blockOp_two_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂
       (shiftExampleU₂ d) (shiftExampleU₂SourceFactors d) I J α γ
 
 /-- The supplied $U_3$ source-$u$ gate in the paper's four-spin coordinates.
@@ -170,43 +164,37 @@ $X_2,X_1$ boundaries. The factor $d$ records the identity-weight normalization
 of the supplied factors.
 
 Source: arXiv:1703.09188, equation `eq:uv2_U3` (lines 2028--2034). -/
-theorem shiftExampleU₃_blockTwo_apply_eq_sum_X₂_mul_sourceU_mul_X₁
-    (d : ℕ) [NeZero d] (I J : Fin ((d * d) * (d * d)))
+theorem shiftExampleU₃_blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁
+    (d : ℕ) [NeZero d] (I J : Fin 2 → Fin (d * d))
     (α γ : Fin (d * d)) :
-    blockTwo (shiftExampleU₃ d) (I, J) α γ =
+    (shiftExampleU₃ d).blockOp 2 (I, J) α γ =
       ∑ l : Fin ℓ[shiftExampleU₃ d], ∑ r : Fin r[shiftExampleU₃ d],
-        (shiftExampleU₃SourceFactors d).X₂
-            (α, (finProdFinEquiv.symm I).1) l *
+        (shiftExampleU₃SourceFactors d).X₂ (α, I 0) l *
           ((d : ℂ) •
             (identitySwapIdentityMatrix d * swapTensorSwapMatrix d)
               ((shiftExampleU₃SourceURowEquiv d).symm (l, r))
-              ((shiftTwoSitePhysicalEquiv d).symm
-                (finProdFinEquiv.symm J))) *
-            (shiftExampleU₃SourceFactors d).X₁
-              ((finProdFinEquiv.symm I).2, γ) r := by
+              ((shiftTwoSitePhysicalEquiv d).symm (J 0, J 1))) *
+            (shiftExampleU₃SourceFactors d).X₁ (I 1, γ) r := by
   simpa only [shiftExampleU₃_sourceU_eq_scaled_gate_apply] using
-    SourceFactors.blockTwo_apply_eq_sum_X₂_mul_sourceU_mul_X₁
+    SourceFactors.blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁
       (shiftExampleU₃ d) (shiftExampleU₃SourceFactors d) I J α γ
 
 /-- The reflected $U_3$ block factors through the balanced gate
 $\Id\otimes\mathbb S\otimes\Id$ and the open $Y_1,Y_2$ boundaries.
 
 Source: arXiv:1703.09188, equation `eq:uv2_U3` (lines 2028--2034). -/
-theorem shiftExampleU₃_blockTwo_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂
-    (d : ℕ) [NeZero d] (I J : Fin ((d * d) * (d * d)))
+theorem shiftExampleU₃_blockOp_two_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂
+    (d : ℕ) [NeZero d] (I J : Fin 2 → Fin (d * d))
     (α γ : Fin (d * d)) :
-    blockTwo (shiftExampleU₃ d) (I, J) α γ =
+    (shiftExampleU₃ d).blockOp 2 (I, J) α γ =
       ∑ r : Fin r[shiftExampleU₃ d], ∑ l : Fin ℓ[shiftExampleU₃ d],
         ((d : ℂ)⁻¹ * identitySwapIdentityMatrix d
-          ((shiftTwoSitePhysicalEquiv d).symm
-            (finProdFinEquiv.symm I))
+          ((shiftTwoSitePhysicalEquiv d).symm (I 0, I 1))
           ((shiftExampleU₃SourceVColumnEquiv d).symm (r, l))) *
-          (shiftExampleU₃SourceFactors d).Y₁ r
-            (α, (finProdFinEquiv.symm J).1) *
-            (shiftExampleU₃SourceFactors d).Y₂ l
-              ((finProdFinEquiv.symm J).2, γ) := by
+          (shiftExampleU₃SourceFactors d).Y₁ r (α, J 0) *
+            (shiftExampleU₃SourceFactors d).Y₂ l (J 1, γ) := by
   simpa only [shiftExampleU₃_sourceV_eq_inv_scaled_identitySwapIdentity_apply] using
-    SourceFactors.blockTwo_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂
+    SourceFactors.blockOp_two_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂
       (shiftExampleU₃ d) (shiftExampleU₃SourceFactors d) I J α γ
 
 end MPOTensor

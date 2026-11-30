@@ -26,7 +26,7 @@ reversal.
 
 The proof compares intrinsic traces. Strict equivalence of the blocked ancilla tensors fixes the
 second sign of the `k`-site blocking. An identity ancilla does not change any sign
-(`intrinsicTimeReversalSign_blockTensor_tensorPhysicalId`), and by the blocking parity of the sign
+(`intrinsicTimeReversalSign_blockOp_tensorPhysicalId`), and by the blocking parity of the sign
 the second sign of the `k`-site blocking is that of the original MPU.
 
 ## Main results
@@ -87,32 +87,20 @@ theorem timeReversalSymmetryFamily_block_selfAdjoint (m k : ℕ) (hk : 0 < k) (N
 by four sites: the even case of the blocking parity, for the two-site block.
 
 Source: arXiv:1703.09188, Proposition `prop:sigma1-and-sigma2-equal`, lines 1643--1655. -/
-theorem IsMPU.intrinsicTimeReversalSign_blockTensor_four_mul [NeZero d] [NeZero D]
-    {V : MPOTensor d D} (hV : IsMPU V)
+theorem IsMPU.intrinsicTimeReversalSign_blockOp_four_mul
+    {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
+    {V : MPTensor (α × α) (Fin D)} (hV : IsMPU V)
     (hTR : ∀ N : ℕ, 1 < N → Even N →
-      mpo (MPOTensor.blockTwo V) N = (mpo (MPOTensor.blockTwo V) N)ᴴ)
+      mpo (V.blockOp 2) N = (mpo (V.blockOp 2) N)ᴴ)
     (k : ℕ) (hk : 0 < k) :
-    intrinsicTimeReversalSign (MPOTensor.blockTensor V (2 * (2 * k))) =
-      intrinsicTimeReversalSign (MPOTensor.blockTensor V (2 * 2)) := by
-  have : NeZero (Kraus.blockPhysDim d 2) := ⟨by
-    rw [Kraus.blockPhysDim_eq_pow]
-    exact pow_ne_zero _ (NeZero.ne d)⟩
-  have hU : MPOTensor.blockTensor V 2 =
-      MPOTensor.reindexPhysical (twoSiteBlockEquiv d).symm (MPOTensor.blockTwo V) := by
-    rw [blockTwo_eq_blockTensor_reindex]
-    funext ⟨i, j⟩
-    simp [MPOTensor.reindexPhysical]
-  have hTR₂ : ∀ N : ℕ, 1 < N → Even N →
-      mpo (MPOTensor.blockTensor V 2) N = (mpo (MPOTensor.blockTensor V 2) N)ᴴ := by
-    intro N hN heven
-    rw [hU, mpo_reindexPhysical, Matrix.conjTranspose_reindex, ← hTR N hN heven]
-  have hblock : ∀ n : ℕ, intrinsicTimeReversalSign
-      (MPOTensor.blockTensor (MPOTensor.blockTensor V 2) n) =
-        intrinsicTimeReversalSign (MPOTensor.blockTensor V (2 * n)) := fun n ↦ by
-    rw [← reindexPhysical_blockTensor_blockTensor V 2 n, intrinsicTimeReversalSign_reindexPhysical]
-  have hV₂ : IsMPU (MPOTensor.blockTensor V 2) :=
-    (hV.blockOp 2 (by norm_num)).reindexPhysical (Kraus.decodeBlockEquiv d 2)
-  have heven := (hV₂.intrinsic_blocking_trace_parity hTR₂ (2 * k)
+    intrinsicTimeReversalSign (V.blockOp (2 * (2 * k))) =
+      intrinsicTimeReversalSign (V.blockOp (2 * 2)) := by
+  have hblock : ∀ n : ℕ, intrinsicTimeReversalSign ((V.blockOp 2).blockOp n) =
+      intrinsicTimeReversalSign (V.blockOp (2 * n)) := fun n ↦ by
+    rw [← reindexPhysical_nestedBlockEquiv_blockOp_blockOp V (rfl : 2 * n = 2 * n),
+      intrinsicTimeReversalSign_reindexPhysical]
+  have hV₂ : IsMPU (V.blockOp 2) := hV.blockOp 2 (by norm_num)
+  have heven := (hV₂.intrinsic_blocking_trace_parity hTR (2 * k)
     (by omega)).2 (even_two_mul k)
   rw [← hblock, ← hblock, heven]
 
@@ -120,17 +108,17 @@ theorem IsMPU.intrinsicTimeReversalSign_blockTensor_four_mul [NeZero d] [NeZero 
 of the blocking of `V` by `4 k` sites.
 
 Source: arXiv:1703.09188, Definition `def:equivalent-symmetry`, lines 1356--1366. -/
-private theorem intrinsicTimeReversalSign_blockTwo_blockTensor_ancilla {D : ℕ}
+private theorem intrinsicTimeReversalSign_blockOp_two_blockOp_ancilla {D : ℕ}
     (V : MPOTensor d D) {p k : ℕ} (hp : 0 < p) (hk : 0 < k) :
-    intrinsicTimeReversalSign (MPOTensor.blockTwo
-        (MPOTensor.blockTensor (MPOTensor.blockTensor (tensorPhysicalId V p) k) 2)) =
-      intrinsicTimeReversalSign (MPOTensor.blockTensor V (2 * (2 * k))) := by
+    intrinsicTimeReversalSign ((((tensorPhysicalId V p).blockOp k).blockOp 2).blockOp 2) =
+      intrinsicTimeReversalSign (V.blockOp (2 * (2 * k))) := by
+  have hmul : 2 * (2 * k) = k * (2 * 2) := by ring
   rw [← intrinsicTimeReversalSign_reindexPhysical (twoSiteDirectBlockEquiv _ 2),
-    reindexPhysical_blockTwo_blockTensor_two_mul,
-    ← intrinsicTimeReversalSign_reindexPhysical (MPSTensor.directIteratedBlockEquiv _ k (2 * 2)),
-    reindexPhysical_blockTensor_blockTensor,
-    intrinsicTimeReversalSign_blockTensor_tensorPhysicalId V hp (by positivity),
-    show k * (2 * 2) = 2 * (2 * k) by ring]
+    reindexPhysical_blockOp_two_blockOp_two_mul,
+    ← intrinsicTimeReversalSign_reindexPhysical
+      (MPSTensor.nestedBlockEquiv (Fin (d * p)) hmul),
+    reindexPhysical_nestedBlockEquiv_blockOp_blockOp,
+    intrinsicTimeReversalSign_blockOp_tensorPhysicalId V hp (by positivity)]
 
 /-- **The second time-reversal sign is an invariant of equivalence.** Let `𝒰₁ = V₁` and
 `𝒰₂ = V₂` be time-reversal-invariant MPUs, with standard-form gates `a₁, b₁` and `a₂, b₂` of the
@@ -147,7 +135,8 @@ invariance of `PropChiral`.
 
 Source: arXiv:1703.09188, corollary after Proposition `prop:sigma1-and-sigma2-equal`, lines
 1740--1743 (second sentence), with Definition `def:equivalent-symmetry`, lines 1356--1366. -/
-theorem timeReversalSign_eq_of_blocked_ancilla_strictlyEquivalent {da db Da Db : ℕ}
+theorem timeReversalSign_eq_of_blocked_ancilla_strictlyEquivalent
+    {da db Da Db ℓ₁ r₁ ℓ₂ r₂ : ℕ}
     {V₁ : MPOTensor da Da} {V₂ : MPOTensor db Db}
     (hV₁ : IsMPU V₁) (hV₂ : IsMPU V₂) {k pa pb : ℕ} (hk : 0 < k) (hpa : 0 < pa) (hpb : 0 < pb)
     {e : (Fin k → Fin (da * pa)) ≃ (Fin k → Fin (db * pb))}
@@ -155,63 +144,36 @@ theorem timeReversalSign_eq_of_blocked_ancilla_strictlyEquivalent {da db Da Db :
       ((tensorPhysicalId V₁ pa).blockOp k)
       ((tensorPhysicalId V₂ pb).blockOp k) e)
     (hTR₁ : ∀ N : ℕ, 1 < N → Even N →
-      mpo (MPOTensor.blockTwo V₁) N = (mpo (MPOTensor.blockTwo V₁) N)ᴴ)
+      mpo (V₁.blockOp 2) N = (mpo (V₁.blockOp 2) N)ᴴ)
     (hTR₂ : ∀ N : ℕ, 1 < N → Even N →
-      mpo (MPOTensor.blockTwo V₂) N = (mpo (MPOTensor.blockTwo V₂) N)ᴴ)
-    {a₁ b₁ : Matrix (Fin (Kraus.blockPhysDim da 2) × Fin (Kraus.blockPhysDim da 2))
-      (Fin (Kraus.blockPhysDim da 2) × Fin (Kraus.blockPhysDim da 2)) ℂ}
-    {a₂ b₂ : Matrix (Fin (Kraus.blockPhysDim db 2) × Fin (Kraus.blockPhysDim db 2))
-      (Fin (Kraus.blockPhysDim db 2) × Fin (Kraus.blockPhysDim db 2)) ℂ}
-    (T₁ : TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor V₁ 2)) a₁ b₁)
-    (T₂ : TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor V₂ 2)) a₂ b₂) :
+      mpo (V₂.blockOp 2) N = (mpo (V₂.blockOp 2) N)ᴴ)
+    {a₁ : Matrix (Fin ℓ₁ × Fin r₁) ((Fin 2 → Fin da) × (Fin 2 → Fin da)) ℂ}
+    {b₁ : Matrix ((Fin 2 → Fin da) × (Fin 2 → Fin da)) (Fin r₁ × Fin ℓ₁) ℂ}
+    {a₂ : Matrix (Fin ℓ₂ × Fin r₂) ((Fin 2 → Fin db) × (Fin 2 → Fin db)) ℂ}
+    {b₂ : Matrix ((Fin 2 → Fin db) × (Fin 2 → Fin db)) (Fin r₂ × Fin ℓ₂) ℂ}
+    (T₁ : TwoSiteStandardFormData ((V₁.blockOp 2).blockOp 2) a₁ b₁)
+    (T₂ : TwoSiteStandardFormData ((V₂.blockOp 2).blockOp 2) a₂ b₂) :
     timeReversalSign a₁ b₁ = timeReversalSign a₂ b₂ := by
-  have hd : ∀ {m : ℕ}, 0 < Kraus.blockPhysDim m 2 → NeZero m := fun hm ↦ ⟨by
-    rintro rfl
-    simp [Kraus.blockPhysDim_eq_pow] at hm⟩
-  have : NeZero da := hd T₁.phys_pos
-  have : NeZero db := hd T₂.phys_pos
+  have hd : ∀ {m : ℕ}, Nonempty (Fin 2 → Fin m) → Nonempty (Fin m) := fun hm ↦
+    ⟨Classical.choice hm 0⟩
+  have : Nonempty (Fin da) := hd T₁.phys_nonempty
+  have : Nonempty (Fin db) := hd T₂.phys_nonempty
+  have : Nonempty (Fin (db * pb)) :=
+    ⟨⟨0, Nat.mul_pos (by simpa using Fintype.card_pos_iff.mpr this) hpb⟩⟩
   have : NeZero Da := ⟨T₁.bond_pos.ne'⟩
   have : NeZero Db := ⟨T₂.bond_pos.ne'⟩
-  have : NeZero (Kraus.blockPhysDim (db * pb) k) := ⟨by
-    rw [Kraus.blockPhysDim_eq_pow]
-    exact pow_ne_zero _ (mul_ne_zero (NeZero.ne db) hpb.ne')⟩
-  have hstrict' := hstrict.reindexPhysical (Kraus.decodeBlockEquiv (da * pa) k)
-    (Kraus.decodeBlockEquiv (db * pb) k)
-  have hS : ∀ N : ℕ, 0 < N → 4 ∣ N →
-      N ∈ (((timeReversalSymmetryFamily.at (db * pb)).block k).reindex
-        (Kraus.decodeBlockEquiv (db * pb) k)).applicable ∧
-      ∀ X : Matrix (Fin N → Fin (Kraus.blockPhysDim (db * pb) k))
-        (Fin N → Fin (Kraus.blockPhysDim (db * pb) k)) ℂ,
-        (((timeReversalSymmetryFamily.at (db * pb)).block k).reindex
-          (Kraus.decodeBlockEquiv (db * pb) k)).action X = X → X = Xᴴ := by
-    intro N hN h4
-    obtain ⟨happ, hsa⟩ := timeReversalSymmetryFamily_block_selfAdjoint (db * pb) k hk N hN h4
-    refine ⟨happ, fun X hX ↦ ?_⟩
-    set σ := reindexPhysicalConfigEquiv N (Kraus.decodeBlockEquiv (db * pb) k)
-    have hX' : ((timeReversalSymmetryFamily.at (db * pb)).block k).action
-        (Matrix.reindex σ σ X) = Matrix.reindex σ σ X := by
-      have := congrArg (Matrix.reindex σ σ) hX
-      simpa [FiniteChainOperatorSymmetry.reindex, σ] using this
-    have hY := hsa _ hX'
-    have := congrArg (Matrix.reindex σ.symm σ.symm) hY
-    rw [Matrix.conjTranspose_reindex] at this
-    simpa [Matrix.reindex_apply, Matrix.submatrix_submatrix] using this
-  have hcore := (StrictlyEquivalentUnderSymmetry.intrinsicTimeReversalSign_eq hS hstrict').2
-  have hbt : ∀ {m E : ℕ} (W : MPOTensor m E),
-      reindexPhysical (Kraus.decodeBlockEquiv m k) (W.blockOp k) =
-        MPOTensor.blockTensor W k := fun W ↦ by
-    funext ⟨i, j⟩
-    rfl
-  rw [hbt, hbt] at hcore
-  rw [intrinsicTimeReversalSign_blockTwo_blockTensor_ancilla V₁ hpa hk,
-    intrinsicTimeReversalSign_blockTwo_blockTensor_ancilla V₂ hpb hk,
-    hV₁.intrinsicTimeReversalSign_blockTensor_four_mul hTR₁ k hk,
-    hV₂.intrinsicTimeReversalSign_blockTensor_four_mul hTR₂ k hk] at hcore
+  have hcore :=
+    (hstrict.intrinsicTimeReversalSign_eq
+      (timeReversalSymmetryFamily_block_selfAdjoint (db * pb) k hk)).2
+  rw [intrinsicTimeReversalSign_blockOp_two_blockOp_ancilla V₁ hpa hk,
+    intrinsicTimeReversalSign_blockOp_two_blockOp_ancilla V₂ hpb hk,
+    hV₁.intrinsicTimeReversalSign_blockOp_four_mul hTR₁ k hk,
+    hV₂.intrinsicTimeReversalSign_blockOp_four_mul hTR₂ k hk] at hcore
   rw [T₁.timeReversalSign_eq_intrinsic, T₂.timeReversalSign_eq_intrinsic,
-    ← intrinsicTimeReversalSign_reindexPhysical (twoSiteDirectBlockEquiv da 2),
-    reindexPhysical_blockTwo_blockTensor_two_mul,
-    ← intrinsicTimeReversalSign_reindexPhysical (twoSiteDirectBlockEquiv db 2),
-    reindexPhysical_blockTwo_blockTensor_two_mul]
+    ← intrinsicTimeReversalSign_reindexPhysical (twoSiteDirectBlockEquiv (Fin da) 2),
+    reindexPhysical_blockOp_two_blockOp_two_mul,
+    ← intrinsicTimeReversalSign_reindexPhysical (twoSiteDirectBlockEquiv (Fin db) 2),
+    reindexPhysical_blockOp_two_blockOp_two_mul]
   exact hcore
 
 /-- The second time-reversal sign is an invariant of coherent-family equivalence under time
@@ -220,19 +182,20 @@ coprime ancilla dimensions.
 
 Source: arXiv:1703.09188, corollary after Proposition `prop:sigma1-and-sigma2-equal`, lines
 1740--1743, with Definition `def:equivalent-symmetry`, lines 1356--1366. -/
-theorem EquivalentUnderSymmetry.timeReversalSign_eq {da db Da Db : ℕ}
+theorem EquivalentUnderSymmetry.timeReversalSign_eq
+    {da db Da Db ℓ₁ r₁ ℓ₂ r₂ : ℕ}
     {V₁ : MPOTensor da Da} {V₂ : MPOTensor db Db}
     (h : EquivalentUnderSymmetry timeReversalSymmetryFamily V₁ V₂)
     (hTR₁ : ∀ N : ℕ, 1 < N → Even N →
-      mpo (MPOTensor.blockTwo V₁) N = (mpo (MPOTensor.blockTwo V₁) N)ᴴ)
+      mpo (V₁.blockOp 2) N = (mpo (V₁.blockOp 2) N)ᴴ)
     (hTR₂ : ∀ N : ℕ, 1 < N → Even N →
-      mpo (MPOTensor.blockTwo V₂) N = (mpo (MPOTensor.blockTwo V₂) N)ᴴ)
-    {a₁ b₁ : Matrix (Fin (Kraus.blockPhysDim da 2) × Fin (Kraus.blockPhysDim da 2))
-      (Fin (Kraus.blockPhysDim da 2) × Fin (Kraus.blockPhysDim da 2)) ℂ}
-    {a₂ b₂ : Matrix (Fin (Kraus.blockPhysDim db 2) × Fin (Kraus.blockPhysDim db 2))
-      (Fin (Kraus.blockPhysDim db 2) × Fin (Kraus.blockPhysDim db 2)) ℂ}
-    (T₁ : TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor V₁ 2)) a₁ b₁)
-    (T₂ : TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor V₂ 2)) a₂ b₂) :
+      mpo (V₂.blockOp 2) N = (mpo (V₂.blockOp 2) N)ᴴ)
+    {a₁ : Matrix (Fin ℓ₁ × Fin r₁) ((Fin 2 → Fin da) × (Fin 2 → Fin da)) ℂ}
+    {b₁ : Matrix ((Fin 2 → Fin da) × (Fin 2 → Fin da)) (Fin r₁ × Fin ℓ₁) ℂ}
+    {a₂ : Matrix (Fin ℓ₂ × Fin r₂) ((Fin 2 → Fin db) × (Fin 2 → Fin db)) ℂ}
+    {b₂ : Matrix ((Fin 2 → Fin db) × (Fin 2 → Fin db)) (Fin r₂ × Fin ℓ₂) ℂ}
+    (T₁ : TwoSiteStandardFormData ((V₁.blockOp 2).blockOp 2) a₁ b₁)
+    (T₂ : TwoSiteStandardFormData ((V₂.blockOp 2).blockOp 2) a₂ b₂) :
     timeReversalSign a₁ b₁ = timeReversalSign a₂ b₂ := by
   obtain ⟨hV₁, hV₂, k, pa, pb, hk, hpa, hpb, -, _hphys, hstrict⟩ := h
   exact timeReversalSign_eq_of_blocked_ancilla_strictlyEquivalent hV₁ hV₂ hk hpa hpb hstrict

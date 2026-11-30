@@ -66,13 +66,14 @@ Source: CPSV17, lines 1285–1288. -/
 with the original half factors and shifted gate. Source: CPSV17,
 `paper_v2.tex` lines 1285–1288. -/
 noncomputable def TwoSiteStandardFormData.transpositionPhaseDeformation
-    {d D ℓ r : ℕ} {W : MPOTensor (d * d) D}
-    {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
-    {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    {α : Type*} [Fintype α] [DecidableEq α] {D ℓ r : ℕ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData W u v) (φ t : ℝ) :
     TwoSiteStandardFormData (transpositionPhaseScalar φ t • W)
       (transpositionPhaseScalar φ t • u) v where
-  phys_pos := S.phys_pos
+  phys_nonempty := S.phys_nonempty
   bond_pos := S.bond_pos
   left_pos := S.left_pos
   right_pos := S.right_pos
@@ -83,8 +84,8 @@ noncomputable def TwoSiteStandardFormData.transpositionPhaseDeformation
   v_unitary := S.v_unitary
   v_apply := S.v_apply
   W_apply := by
-    intro i j α γ
-    change transpositionPhaseScalar φ t * W (i, j) α γ = _
+    intro i j a c
+    change transpositionPhaseScalar φ t * W (i, j) a c = _
     rw [S.W_apply, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro l _
@@ -97,7 +98,7 @@ noncomputable def TwoSiteStandardFormData.transpositionPhaseDeformation
 /-- Removing the phase preserves exactly the lengths at which the actual
 periodic tensor was transpose invariant. Source: CPSV17, lines 1285–1288. -/
 theorem mpo_transpositionPhaseDeformation_eq_transpose
-    {d D : ℕ} (W : MPOTensor d D) (φ t : ℝ) (N : ℕ)
+    {α : Type*} {D : ℕ} (W : MPTensor (α × α) (Fin D)) (φ t : ℝ) (N : ℕ)
     (hW : mpo W N = (mpo W N)ᵀ) :
     mpo (transpositionPhaseScalar φ t • W) N =
       (mpo (transpositionPhaseScalar φ t • W) N)ᵀ := by
@@ -106,8 +107,8 @@ theorem mpo_transpositionPhaseDeformation_eq_transpose
 /-- Both the tensor and the unshifted gate vary continuously along the
 explicit scalar path. Source: CPSV17, lines 1285–1288. -/
 theorem continuous_transpositionPhaseDeformation
-    {d D ℓ r : ℕ} (W : MPOTensor (d * d) D)
-    (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ) (φ : ℝ) :
+    {α : Type*} {D ℓ r : ℕ} (W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D))
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ) (φ : ℝ) :
     Continuous (fun t : ℝ ↦ transpositionPhaseScalar φ t • W) ∧
       Continuous (fun t : ℝ ↦ transpositionPhaseScalar φ t • u) := by
   exact ⟨(continuous_transpositionPhaseScalar φ).smul continuous_const,

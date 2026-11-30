@@ -110,13 +110,10 @@ Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem finiteChainLocalObservable_originalSiteHeisenbergWindow
     {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) (k p s : ℕ)
     (hN : 1 < p + (3 * (2 * k) + s)) (a : ℤ)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
-    (A : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ) :
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
+    (A : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ) :
     finiteChainLocalObservable hU hN (a - p)
       (show finiteChainRegion a (3 * (2 * k)) ⊆
         finiteChainRegion (a - p) (p + (3 * (2 * k) + s)) by
@@ -153,8 +150,7 @@ formula applies to every observable there. Source: arXiv:1703.09188,
 StandardForm and eq:appendix-1, lines 603--622 and 2300--2306. -/
 theorem intervalCoordinates_centralInclusion_originalSiteHeisenbergInputWindow
     (d k : ℕ) (a : ℤ)
-    (A : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ) :
+    (A : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ) :
     intervalCoordinates (Fin d) a (3 * (2 * k))
       (localInclusion (show finiteChainRegion (a + (2 * k : ℕ)) (2 * k) ⊆
         finiteChainRegion a (3 * (2 * k)) by
@@ -195,11 +191,9 @@ Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306, restricted
 here to one complete central interval. -/
 theorem exists_finiteChainLocalObservable_central_interval
     {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) (k : ℕ) (a : ℤ)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     (B : LocalAlgebra (Fin d) (finiteChainRegion (a + (2 * k : ℕ)) (2 * k))) :
     ∃ C : LocalAlgebra (Fin d) (finiteChainRegion a (3 * (2 * k))),
       ∀ (p s : ℕ) (hN : 1 < p + (3 * (2 * k) + s)),
@@ -269,11 +263,9 @@ private theorem localAlgebraHom_ext_singletons {d : ℕ} [NeZero d] {Λ : Finset
 
 private theorem exists_central_interval_output_of_bounds
     {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) (k : ℕ) (a : ℤ)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     (B : LocalAlgebra (Fin d) (finiteChainRegion (a + (2 * k : ℕ)) (2 * k))) :
     ∃ C : LocalAlgebra (Fin d) (finiteChainRegion a (3 * (2 * k))),
       ∀ (b : ℤ) (N : ℕ) (hN : 1 < N) (hl : b ≤ a)
@@ -301,11 +293,9 @@ source bond-dimension radius and inverse/completion assembly remain
 separate. Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem finiteChainLocalObservable_eq_of_twoSiteStandardForm_buffers
     {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
-    {u : Matrix (Fin ℓ × Fin r)
-      (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
-    {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
-      (Fin r × Fin ℓ) ℂ}
-    (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
+    {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
+    {v : Matrix ((Fin k → Fin d) × (Fin k → Fin d)) (Fin r × Fin ℓ) ℂ}
+    (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     (Λ : Finset ℤ) (b₁ b₂ : ℤ) (N₁ N₂ : ℕ) (hN₁ : 1 < N₁) (hN₂ : 1 < N₂)
     (hΛ₁ : Λ ⊆ finiteChainRegion b₁ N₁) (hΛ₂ : Λ ⊆ finiteChainRegion b₂ N₂)
     (hb₁ : ∀ x ∈ Λ, b₁ ≤ x - (2 * k : ℕ) ∧ x + (4 * k : ℕ) ≤ b₁ + N₁)
@@ -314,9 +304,8 @@ theorem finiteChainLocalObservable_eq_of_twoSiteStandardForm_buffers
       finiteChainLocalObservable hU hN₂ b₂ hΛ₂ := by
   classical
   have hd : d ≠ 0 := by
-    intro hd
-    have hpos := S.phys_pos
-    simp [Kraus.blockPhysDim_eq_pow, hd, hk.ne'] at hpos
+    obtain ⟨f⟩ := S.phys_nonempty
+    exact (Fin.pos (f ⟨0, hk⟩)).ne'
   let : NeZero d := ⟨hd⟩
   apply localAlgebraHom_ext_singletons
   intro x hx A

@@ -110,8 +110,9 @@ theorem inverseCompatibleSourceFactors_Y_rank_normalizations
         simp only [C, Matrix.mul_assoc]
       _ = _ := by
         rw [hU.sourceY₁_mul_conjTranspose hsimple hadjoint]
-        simp only [Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hCC]
+        simp only [Fintype.card_fin, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hCC]
   · have h := hU.sourceY₂_weighted_mul_conjTranspose hsimple hadjoint
+    simp only [Fintype.card_fin] at h
     change sourceY₂ U * sourceWeight (α := Fin d) hU.ρ * (sourceY₂ U)ᴴ =
       ((d : ℂ) / (ℓ[U] : ℂ)) • 1 at h
     simpa only [inverseCompatibleSourceFactors_Y₂] using h

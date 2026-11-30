@@ -162,7 +162,7 @@
     \label{example:czx}
     \lean{MPOTensor.TimeReversalExamples.timeReversalSigns_czx,
         MPOTensor.TimeReversalExamples.mpo_czx_eq_conjTranspose,
-        MPOTensor.TimeReversalExamples.intrinsicTimeReversalSign_blockTwo_czx}
+        MPOTensor.TimeReversalExamples.intrinsicTimeReversalSign_blockOp_two_czx}
     \leanok
     \discussion{5715}
     \uses{def:mpu_tensor_from_two_gates,thm:mpu_supplied_two_site_periodic_circuit,lem:mpu_source_time_reversal_sign_independent,cor:all-equivalent-under-conjugation,thm:mpu_example_time_reversal_trace_signs,thm:czx_printed_normalization_obstruction}
@@ -223,9 +223,9 @@
         MPOTensor.TimeReversalExamples.mpo_one_eq_conjTranspose,
         MPOTensor.TimeReversalExamples.mpo_I_smul_one_eq_conjTranspose,
         MPOTensor.TimeReversalExamples.mpo_I_smul_czx_eq_conjTranspose,
-        MPOTensor.TimeReversalExamples.intrinsicTimeReversalSign_blockTwo_one,
-        MPOTensor.TimeReversalExamples.intrinsicTimeReversalSign_blockTwo_I_smul_one,
-        MPOTensor.TimeReversalExamples.intrinsicTimeReversalSign_blockTwo_I_smul_czx}
+        MPOTensor.TimeReversalExamples.intrinsicTimeReversalSign_blockOp_two_one,
+        MPOTensor.TimeReversalExamples.intrinsicTimeReversalSign_blockOp_two_I_smul_one,
+        MPOTensor.TimeReversalExamples.intrinsicTimeReversalSign_blockOp_two_I_smul_czx}
     \leanok
     \discussion{5715}
     \uses{example:czx}
@@ -843,8 +843,8 @@
         MPOTensor.shiftExampleU₂SourceVColumnEquiv,
         MPOTensor.shiftExampleU₂_sourceU_fourSpin_apply,
         MPOTensor.shiftExampleU₂_sourceV_fourSpin_apply,
-        MPOTensor.shiftExampleU₂_blockTwo_apply_eq_sum_X₂_mul_sourceU_mul_X₁,
-        MPOTensor.shiftExampleU₂_blockTwo_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂}
+        MPOTensor.shiftExampleU₂_blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁,
+        MPOTensor.shiftExampleU₂_blockOp_two_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂}
     \leanok
     \uses{def:threeMPU_supplied_source_factors,def:mpu_source_uv,thm:mpu_source_v_open_two_site,thm:mpu_source_u_open_two_site}
     Assume $d>0$. In the four-spin coordinates of the paper, the explicit
@@ -874,8 +874,8 @@
         MPOTensor.shiftExampleU₃SourceVColumnEquiv,
         MPOTensor.shiftExampleU₃_sourceU_fourSpin_apply,
         MPOTensor.shiftExampleU₃_sourceV_fourSpin_apply,
-        MPOTensor.shiftExampleU₃_blockTwo_apply_eq_sum_X₂_mul_sourceU_mul_X₁,
-        MPOTensor.shiftExampleU₃_blockTwo_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂}
+        MPOTensor.shiftExampleU₃_blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁,
+        MPOTensor.shiftExampleU₃_blockOp_two_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂}
     \leanok
     \uses{def:threeMPU_supplied_source_factors,def:mpu_source_uv,thm:mpu_source_v_open_two_site,thm:mpu_source_u_open_two_site}
     Assume $d>0$. In the four-spin coordinates of the paper, the explicit
@@ -1521,7 +1521,7 @@
 \begin{lemma}[Opposite-word expressions for blocked exchange traces]
     \label{lem:mpu_time_reversal_blocked_open_words}
     \lean{MPOTensor.timeReversalPeriodicTrace_eq_sum,
-        MPOTensor.timeReversalPeriodicTrace_blockTensor,
+        MPOTensor.timeReversalPeriodicTrace_blockOp,
         MPOTensor.timeReversalTwistedTransfer_pow_eq_sum_evalWord}
     \leanok
     \uses{def:mpu_time_reversal_twisted_transfer}
@@ -1546,7 +1546,7 @@
 \begin{lemma}[Intrinsic blocked trace as a twisted-transfer trace]
     \label{lem:mpu_intrinsic_blocked_twisted_trace}
     \lean{MPOTensor.swapMatrix_commute_timeReversalTwistedTransfer,
-        MPOTensor.intrinsicTimeReversalSign_blockTensor_eq_twistedTransfer_trace}
+        MPOTensor.intrinsicTimeReversalSign_blockOp_eq_twistedTransfer_trace}
     \leanok
     \uses{def:mpu_time_reversal_twisted_transfer,lem:mpu_time_reversal_blocked_open_words}
     Let $F_D$ exchange the two bond factors. Then $F_DT_W=T_WF_D$, and the
@@ -1652,7 +1652,7 @@
 \begin{lemma}[Intrinsic blocked traces depend only on the physical family]
     \label{lem:mpu_intrinsic_blocked_trace_representative}
     \lean{MPOTensor.intrinsicTimeReversalSign_eq_of_mpo_two_eq,
-        MPOTensor.intrinsicTimeReversalSign_blockTensor_eq_of_mpo_eq}
+        MPOTensor.intrinsicTimeReversalSign_blockOp_eq_of_mpo_eq}
     \leanok
     Let $U,V$ have the same physical dimension, with possibly different bond
     dimensions. Equality $U^{(2)}=V^{(2)}$ gives
@@ -1728,7 +1728,7 @@
 
 \begin{lemma}[Actual standard form with the printed two-block gates]
     \label{lem:mpu_supplied_printed_two_block_standard_form}
-    \lean{MPOTensor.TwoSiteStandardFormData.blockTwo}
+    \lean{MPOTensor.TwoSiteStandardFormData.blockOp_two}
     \leanok
     \uses{def:mpu_printed_two_block_gates,lem:mpu_raw_cut_two_letter_contraction,lem:mpu_supplied_standard_form_source_cuts,def:mpu_supplied_two_site_standard_form}
     Let $W$ have a supplied standard form with square gates $u,v$ and
