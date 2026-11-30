@@ -8,6 +8,7 @@ import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 import TNLean.MPS.Tensor.Physical.Blocking
 import TNLean.MPS.Examples.PVBS.PVBS
 import TNLean.MPS.Examples.PVBS.WStateCanonicalBound
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 
 /-!
 # Isometric blocking of the W vector
@@ -19,9 +20,11 @@ on the flattened physical chain.
 
 This is elementary single-excitation algebra for the blocking device in
 PGVWC07, arXiv:quant-ph/0608197, lines 2090–2097, applied to the W vector
-of the review arXiv:2011.12127, Appendix A, lines 2348–2362. It supplies a
-vector identity, not the period or quantitative injectivity estimate
-needed for the review's general bond-dimension bound.
+of the review arXiv:2011.12127, Appendix A, lines 2348–2362. Every positive-length
+W representation also supplies primitive sectors after blocking by `gcd N D!`, with
+common injectivity length `(D² + 1)²` in the blocked alphabet. The factorial blocking
+cost and the remaining phase-grouping and cut-rank arguments do not yield the review's
+polynomial bound; see `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
 -/
 
 open MPTensor
@@ -363,5 +366,40 @@ theorem prime_divisor_lt_of_mpv_eq_smul_wIndicator {D N : ℕ}
     p < 2 * max ((D ^ 2 + 1) ^ 2) (3 * (D - 1) * ((D ^ 2 + 1) ^ 2 + 1)) := by
   obtain ⟨B, c', hc', hB⟩ := exists_wBlockCompression_of_dvd A hN hc hW hpN
   exact lt_of_mpv_eq_smul_wIndicator_of_prime B hp hc' hB
+
+end MPSTensor
+
+namespace MPSTensor
+
+/-- An arbitrary single-length periodic W representation supplies primitive blocks of its
+blocked vector, with total bond dimension at most the original dimension. The equality uses
+the existing physical blocking equivalence and is derived from the original W equation.
+The statement is valid for every positive length, including powers of small primes. -/
+theorem exists_primitive_blocks_of_mpv_eq_smul_wIndicator {D N : ℕ}
+    (A : MPSTensor 2 D) (hN : 0 < N) {c : ℂ}
+    (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) :
+    let p := N.gcd D.factorial
+    let M := N / p
+    0 < p ∧ p ∣ N ∧ p ≤ D.factorial ∧
+    ∃ (r : ℕ) (dim : Fin r → ℕ)
+      (B : (j : Fin r) → MPTensor (Fin p → Fin 2) (Fin (dim j))) (coef : Fin r → ℂ),
+      (∀ j, 0 < dim j) ∧ (∑ j, dim j) ≤ D ∧
+      (∀ j, IsPeriodic 1 (B j)) ∧
+      (∀ j, Kraus.IsNBlkInjective (B j) ((D ^ 2 + 1) ^ 2)) ∧
+      (∀ j, coef j ≠ 0) ∧
+      ∀ σ : Fin M → Fin p → Fin 2,
+        (∑ j, coef j * mpv (B j) σ) =
+          c * wIndicator (M * p) (Kraus.blockConfigEquiv (Fin 2) M p σ) := by
+  let p := N.gcd D.factorial
+  let M := N / p
+  obtain ⟨hp, hpN, hpD, r, dim, B, coef, hdim, hsum, hper, hC1, hcoef, hdecomp⟩ :=
+    exists_primitive_blocks_at_gcd_factorial A hN
+  have hMp : M * p = N := Nat.div_mul_cancel hpN
+  have hWflat : ∀ σ : Cfg 2 (M * p), mpv A σ = c * wIndicator (M * p) σ := by
+    exact hMp.symm ▸ hW
+  refine ⟨hp, hpN, hpD, r, dim, B, coef, hdim, hsum, hper, hC1, hcoef, ?_⟩
+  intro σ
+  rw [← hdecomp σ, mpv_block_eq_mpv_blockConfig]
+  exact hWflat (Kraus.blockConfigEquiv (Fin 2) M p σ)
 
 end MPSTensor

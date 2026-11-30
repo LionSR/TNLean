@@ -107,6 +107,25 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ}
 
+/-- Prescribed positive blocking of a finite periodic family, retaining the sector dimensions
+and the unit-weight MPV comparison for each original block.
+Source: arXiv:1708.00029, `lem:blocking-arbitrary`, lines 432–456. -/
+theorem exists_periodic_family_blockDecomposition
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
+    (period : Fin r → ℕ) (hper : ∀ k, IsPeriodic (period k) (A k))
+    {p : ℕ} (hp : 0 < p) :
+    let n := fun k => (period k).gcd p
+    ∃ (sd : (k : Fin r) → Fin (n k) → ℕ)
+      (B : (k : Fin r) → (a : Fin (n k)) → MPTensor (Fin p → α) (Fin (sd k a))),
+      (∀ k a, 0 < sd k a) ∧ (∀ k, (∑ a, sd k a) = dim k) ∧
+      (∀ k a, IsPeriodic (period k / n k) (B k a)) ∧
+      ∀ k, SameMPV₂ (Kraus.block (A k) p) (toTensorFromBlocks (fun _ => 1) (B k)) := by
+  classical
+  have hex (k : Fin r) := (hper k).exists_stepOrbit_blockDecomposition p
+  choose P sd B V hproj hsum hne hshift hdim htotal hcan hSame hiso hV hcomp hperiod
+    using hex
+  exact ⟨sd, B, hdim, htotal, (fun k => hperiod k hp), hSame⟩
+
 omit [Fintype α] in
 /-- Refining each summand by a unit-weight block presentation commutes with taking
 a weighted block sum. Each refined block inherits its original summand's weight.
@@ -141,15 +160,11 @@ noncomputable def IsIrreducibleForm.block {D : ℕ} {A : MPTensor α (Fin D)}
     IsIrreducibleForm (Kraus.block A p) := by
   classical
   let n : Fin h.r → ℕ := fun k ↦ (h.period k).gcd p
-  have hex (k : Fin h.r) :
-      ∃ (sd : Fin (n k) → ℕ)
-        (B : (a : Fin (n k)) → MPTensor (Fin p → α) (Fin (sd a))),
-        (∀ a, IsPeriodic (h.period k / n k) (B a)) ∧
-        SameMPV₂ (Kraus.block (h.blocks k) p) (toTensorFromBlocks (fun _ ↦ 1) B) := by
-    obtain ⟨_, sd, B, _, _, _, _, _, _, _, _, hSame, _, _, _, hper⟩ :=
-      (h.periodic k).exists_stepOrbit_blockDecomposition p
-    exact ⟨sd, B, hper hp, hSame⟩
-  choose sd B hper hSame using hex
+  let decomp := exists_periodic_family_blockDecomposition h.blocks h.period h.periodic hp
+  let sd := decomp.choose
+  let B := decomp.choose_spec.choose
+  have hper := decomp.choose_spec.choose_spec.2.2.1
+  have hSame := decomp.choose_spec.choose_spec.2.2.2
   let e := (finSigmaFinEquiv (n := n)).symm
   refine {
     r := ∑ k, n k
