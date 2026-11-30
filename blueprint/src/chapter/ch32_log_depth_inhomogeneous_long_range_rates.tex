@@ -1,0 +1,192 @@
+\subsection{An explicit approximation class and a uniform scale}
+
+\begin{definition}[Coherent pair approximation on a partition]
+    \label{def:ldp_coherent_pair_approximable}
+    \lean{MPSPreparation.IsCoherentPairApproximable}
+    \leanok
+    \uses{def:ldp_chain_pos_state}
+    A nonzero inhomogeneous chain state $\phi_N$ is approximable on a given
+    partition by coherent pair products with $b$ labels and error $\delta$ if
+    there are pairs and amplitudes as in
+    (\ref{eq:ldp_inhomogeneous_long_range_pairs}) such that
+    $1-|\langle\Omega',\phi_{\rm pos}/\|\phi_{\rm pos}\|\rangle|\le\delta$.
+    This specifies a class of approximation hypotheses for the remark
+    after (19) in~\cite{Malz2024Preparation}; that remark does not give a
+    separate definition of the inhomogeneous long-range class.
+\end{definition}
+
+\begin{lemma}[Physical preparation under coherent pair approximation]
+    \label{lem:ldp_coherent_pair_approximation_preparation}
+    \lean{MPSPreparation.exists_isOneRoundConversion_of_isCoherentPairApproximable}
+    \leanok
+    \uses{def:ldp_coherent_pair_approximable,
+        lem:ldp_inhomogeneous_long_range_preparation}
+    Fix $d\ge2$, $D\ge1$ and $b$. There are $C,L_0$ such that a coherent
+    pair approximation with error $\delta$ on blocks of lengths
+    $L_0\le\ell_k\le L$ gives a unit physical state prepared by one measurement
+    round followed by a local unitary circuit of total depth at most $CL$ and
+    error at most $\delta$ against the normalized chain state.
+\end{lemma}
+\begin{proof}\leanok
+    Apply Lemma~\ref{lem:ldp_inhomogeneous_long_range_preparation} to the pairs
+    and amplitudes in the approximation. Its exact overlap identity transfers
+    the assumed error unchanged.
+\end{proof}
+
+\begin{lemma}[The label count is bounded by the pair dimension]
+    \label{lem:ldp_coherent_pair_label_bound}
+    \lean{MPSPreparation.IsCoherentPairApproximable.label_le}
+    \leanok
+    \uses{def:ldp_coherent_pair_approximable}
+    On a nonempty partition, every coherent pair approximation with
+    bond dimension $D$ has at most $D^2$ labels.
+\end{lemma}
+\begin{proof}\leanok
+    At window $0$ the label vectors are orthonormal in a space of
+    dimension $D^2$. The corresponding matrix is an isometry, so its
+    number of columns does not exceed its number of rows.
+\end{proof}
+
+\begin{lemma}[Uniform constants with varying label counts]
+    \label{lem:ldp_coherent_pair_varying_labels}
+    \lean{MPSPreparation.exists_coherentPairPreparation_uniform_labels,
+        MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate_varying_labels}
+    \leanok
+    \uses{lem:ldp_coherent_pair_label_bound,
+        lem:ldp_coherent_pair_approximation_preparation,
+        thm:ldp_inhomogeneous_exact,thm:ldp_polynomial_exponential_scale,
+        lem:qc_measurement_unitary_case}
+    For fixed $d\ge2$ and $D\ge1$, the constants $C,L_0$ for coherent
+    pair preparation can be chosen independently of the number of
+    labels. In the uniform exponential-rate hypothesis, the number
+    of labels may depend on the length and the chosen partition.
+    If for every $N\ge1$ and $1\le q\le N$ there is a partition into blocks
+    with $q\le\ell_j\le2q$ on which the chain has a coherent pair approximation
+    with error at most $KN^ke^{-rq}$, then for every $N\ge1$ and
+    $0<\varepsilon\le1$ a unit state of error at most $\varepsilon$ is prepared
+    by one measurement round followed by a local unitary circuit of total depth
+    at most $C'(1+\log(N/\varepsilon))$, with $C'\ge0$ independent of $N$,
+    $\varepsilon$, and all label counts.
+\end{lemma}
+\begin{proof}\leanok
+    Choose preparation constants for each of the finitely many label
+    counts from $0$ through $D^2$. Their sums give uniform constants
+    $C_b,L_0$. Set $a=\max(k,1)/r$,
+    $B=\max(\log K,0)/r+L_0+1$ and
+    $q=\lceil a\log(N/\varepsilon)+B\rceil$.
+    Lemma~\ref{thm:ldp_polynomial_exponential_scale} gives
+    $KN^ke^{-rq}\le\varepsilon$, and
+    $q\le(a+B+1)(1+\log(N/\varepsilon))$.
+    For $q\le N$, apply uniform coherent pair preparation on the supplied
+    partition. For $q>N$, use exact whole-chain preparation
+    (Lemma~\ref{thm:ldp_inhomogeneous_exact}) of depth at most $C_eN\le C_eq$,
+    viewed as a one-round conversion without measurements. Thus
+    $C'=(2C_b+C_e)(a+B+1)$ suffices.
+\end{proof}
+
+\begin{lemma}[Uniform exponential coherent-pair rate gives a logarithmic scale]
+    \label{lem:ldp_coherent_pair_uniform_rate}
+    \lean{MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate}
+    \leanok
+    \uses{lem:ldp_coherent_pair_varying_labels,thm:ldp_inhomogeneous_exact}
+    Fix $d\ge2$, $D\ge1$, $b$, $K,r>0$ and an integer $k\ge0$. Let $A_N$
+    be a family of inhomogeneous chains with bond dimension $D$. Suppose
+    that for every $N\ge1$ and $1\le q\le N$ there is a partition into blocks
+    with $q\le\ell_j\le2q$ on which the chain has a coherent pair
+    approximation with $b$ labels and error at most $KN^k e^{-rq}$.
+    There is $C\ge0$, independent of $N$ and $\varepsilon$, such that for
+    every $N\ge1$ and $0<\varepsilon\le1$ a unit state of error at most
+    $\varepsilon$ is prepared by one measurement round followed by a local
+    unitary circuit of total depth at most $C(1+\log(N/\varepsilon))$.
+\end{lemma}
+\begin{proof}\leanok
+    Apply Lemma~\ref{lem:ldp_coherent_pair_varying_labels} with the same
+    label count $b$ on every partition (relying on
+    Lemma~\ref{thm:ldp_inhomogeneous_exact} in the short-chain branch $q>N$).
+\end{proof}
+
+As proved by Theorem~\ref{thm:ldp_inhomogeneous_rate_obstruction}, qualitative
+convergence $\delta_N\to0$ of block-approximation errors does not by itself
+imply a uniform logarithmic depth bound $O(\log(N/\varepsilon))$; see
+also~\cite{gap:mswc24_inhomogeneous_long_range}.
+
+\subsection{Coordinate support in the tree construction}
+
+\begin{definition}[Rotated GHZ flags]
+    \label{def:ldp_rotated_ghz_flags}
+    \lean{MPSTensor.flagRotation, MPSTensor.rotatedGHZFlag}
+    \leanok
+    Let $R=\left(\begin{smallmatrix}3/5&-4/5\\4/5&3/5\end{smallmatrix}\right)$
+    and $B^j=R\ket j\bra j$ for $j=0,1$.
+\end{definition}
+
+\begin{lemma}[The rotation is unitary and its physical matrix is coisometric]
+    \label{lem:ldp_rotated_ghz_coisometry}
+    \lean{MPSTensor.conjTranspose_flagRotation_mul,
+        MPSTensor.physicalMatrix_rotatedGHZFlag_mul_conjTranspose}
+    \leanok
+    \uses{def:ldp_rotated_ghz_flags}
+    The matrix $R$ satisfies $R^\dagger R=I_2$. The physical matrix
+    $F_{j,(a,b)}=(B^j)_{ab}$ is a coisometry: $FF^\dagger=I_2$.
+\end{lemma}
+\begin{proof}\leanok
+    Multiply the displayed rational matrices.
+\end{proof}
+
+\begin{lemma}[The rotated flags have no injective coordinate support]
+    \label{lem:ldp_rotated_ghz_no_coordinate_support}
+    \lean{MPSTensor.not_exists_isInjectiveOn_rotatedGHZFlag}
+    \leanok
+    \uses{lem:ldp_rotated_ghz_coisometry}
+    There is no set $S$ of virtual coordinate pairs such that the matrices
+    $B^j$ vanish outside $S$ and span all matrix units indexed by $S$.
+\end{lemma}
+\begin{proof}\leanok
+    Since $(B^0)_{00}=3/5\ne0$, such a set would contain $(0,0)$, so its
+    matrix span would contain $E_{00}$. Every matrix in that span satisfies
+    $3X_{10}-4X_{00}=0$, whereas $E_{00}$ does not.
+\end{proof}
+
+Thus bounded rank and a coisometric physical matrix do not imply the
+coordinate-support hypothesis of
+Lemma~\ref{thm:ldp_coherent_supported_blocks}. A general inhomogeneous
+tree argument therefore uses virtual subspaces and vertex maps depending on
+their positions, constructed next.
+
+\begin{lemma}[Full-domain isometric polar completion]
+    \label{lem:ldp_isometric_polar_completion}
+    \lean{Matrix.exists_isometry_mul_polarPos_eq}
+    \leanok
+    Let $B\colon\C^p\to\C^m$ with $p\le m$, and let
+    $P=(B^\dagger B)^{1/2}$. There is an isometry $X$ with $XP=B$,
+    without an injectivity assumption on $B$.
+\end{lemma}
+\begin{proof}\leanok
+    Choose an isometric inclusion $E\colon\C^p\to\C^m$.
+    The matrices $B$ and $EP$ have the same Gram matrix $P^2$, so a unitary
+    $U$ on the output space satisfies $B=UEP$. Then $X=UE$ suffices.
+\end{proof}
+
+\begin{lemma}[Isometric completion inside the children of a binary node]
+    \label{lem:ldp_isometric_polar_merge}
+    \lean{Matrix.exists_isometry_polarMerge_of_range,
+        MPSPreparation.exists_isometry_binaryPolarMerge}
+    \leanok
+    \uses{lem:ldp_isometric_polar_completion}
+    Let $J\colon\C^n\to\C^m$ be an isometry, let
+    $B\colon\C^p\to\C^m$ satisfy $JJ^\dagger B=B$, and assume $p\le n$.
+    There is an isometry $W\colon\C^p\to\C^n$ such that $JW$ is an
+    isometry and $(JW)(B^\dagger B)^{1/2}=B$.
+    In particular, for two child isometries
+    $L\colon\C^\chi\to\mathcal H_1$ and
+    $R\colon\C^\chi\to\mathcal H_2$ with $\chi\ge1$, this applies to
+    $J=L\otimes R$ and every compressed parent matrix
+    $B=JC$, $C\colon\C^\chi\to\C^{\chi^2}$.
+\end{lemma}
+\begin{proof}\leanok
+    Put $C=J^\dagger B$. The range assumption gives
+    $C^\dagger C=B^\dagger B$. Complete the polar factor of $C$ by
+    Lemma~\ref{lem:ldp_isometric_polar_completion}; the equality of the
+    positive factors and $JC=B$ give the claim. The tensor product of the
+    child maps is an isometry and $\chi\le\chi^2$.
+\end{proof}

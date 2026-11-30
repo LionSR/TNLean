@@ -9,12 +9,18 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.Preparation.Inhomogeneous
 
 import TNLean.MPS.Preparation.Inhomogeneous.CornerReferenceOverlap
+import TNLean.MPS.Preparation.Inhomogeneous.ExponentialBlockingThreshold
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblinPreparation
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRange
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeRate
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeTree
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPolarTree
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousRateObstruction
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+import TNLean.MPS.Preparation.Inhomogeneous.NonCoordinateSupport
 import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
 import TNLean.MPS.Preparation.Inhomogeneous.RectangularBlocks
 import TNLean.MPS.Preparation.Inhomogeneous.RectangularIntervalBlocks

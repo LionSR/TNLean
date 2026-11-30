@@ -1,0 +1,390 @@
+\subsection{Exact thresholds for a supplied error certificate}
+
+\begin{lemma}[Exact exponential blocking threshold]
+    \label{lem:ldp_exact_exponential_blocking_threshold}
+    \lean{MPSPreparation.mul_pow_mul_exp_neg_le_iff,
+        MPSPreparation.mul_pow_mul_exp_neg_nat_le_iff,
+        MPSPreparation.mul_div_mul_exp_neg_le_iff}
+    \leanok
+    Let $K,N,\varepsilon,r>0$ and $k\ge0$ be an integer. Then
+    \begin{align*}
+        KN^k e^{-rq}\le\varepsilon
+        \quad\Longleftrightarrow\quad
+        q\ge\frac{\log K+k\log N-\log\varepsilon}{r}.
+    \end{align*}
+    The least nonnegative integer satisfying this certificate is the
+    nonnegative ceiling of the displayed threshold. If the certificate
+    retains the number-of-blocks factor and $q>0$, then
+    \begin{align*}
+        K\frac Nq e^{-rq}\le\varepsilon
+        \quad\Longleftrightarrow\quad
+        rq+\log q\ge\log K+\log N-\log\varepsilon.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Express the left sides as exponentials, use the strict monotonicity
+    of the exponential and rearrange. For integral scales, apply the
+    defining property of the nonnegative ceiling.
+\end{proof}
+
+These equivalences are exact for the stated numerical certificates.
+They do not establish such a certificate for an inhomogeneous sequence,
+nor an optimal exponent for its actual approximation errors.
+The sampled decay in (S42) of~\cite{Malz2024Preparation} does not supply
+a uniform sharp rate for the unspecified long-range sequence class.
+
+\subsection{An exact tree for the actual inhomogeneous chain}
+
+\begin{lemma}[Concatenation of ordered chain products]
+    \label{lem:ldp_chain_eval_append}
+    \lean{MPSChainTensor.eval_append}
+    \leanok
+    For two site-dependent chains $A,B$ and physical words $\sigma,\tau$,
+    the ordered matrix product along their concatenation satisfies
+    $F_{AB}(\sigma\tau)=F_A(\sigma)F_B(\tau)$.
+\end{lemma}
+\begin{proof}\leanok
+    Split the ordered product along the concatenation boundary.
+\end{proof}
+
+\begin{lemma}[Polar factors of the chain-pair matrix]
+    \label{lem:ldp_chain_pair_matrix_polar}
+    \lean{MPSPreparation.polarPos_chainPairMatrix,
+        MPSPreparation.polarSupport_chainPairMatrix,
+        MPSPreparation.polarIso_chainPairMatrix}
+    \leanok
+    \uses{thm:ldpolar_tensor_decomposition}
+    For every site-dependent chain $A$, the positive factor, support projector,
+    and canonical partial isometry of its chain-pair matrix coincide with those
+    of its blocked tensor.
+\end{lemma}
+\begin{proof}\leanok
+    Relabelling the virtual pair index by the fixed bijection between
+    $\{0,\dots,D^2-1\}$ and $\{0,\dots,D-1\}^2$ preserves positivity, the
+    partial-isometry relation, and range equality, so uniqueness of the polar
+    decomposition identifies all three factors.
+\end{proof}
+
+\begin{definition}[Contraction of child remainders]
+    \label{def:ldp_chain_pair_merge}
+    \lean{MPSPreparation.chainPairMerge}
+    \leanok
+    Identify the virtual space with pairs $(a,b)$ of indices in
+    $\{0,\dots,D-1\}$. For $D^2\times D^2$ matrices $P,Q$, set
+    \begin{align*}
+        C_{(u,v),(a,b)}
+        =\sum_{c=0}^{D-1} P_{u,(a,c)}Q_{v,(c,b)}.
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[The actual parent lies in the child ranges]
+    \label{lem:ldp_chain_pair_append_factorization}
+    \lean{MPSPreparation.chainPairMatrix_append_eq_joinMatrix_mul}
+    \leanok
+    \uses{lem:ldp_chain_eval_append,def:ldp_chain_pair_merge}
+    Let $F_A,F_B$ be the physical matrices of two site-dependent chains.
+    If $F_A=XP$ and $F_B=YQ$, then the physical matrix of their
+    concatenation satisfies $F_{AB}=(X\otimes Y)C$, where $C$ is the
+    contraction of $P,Q$ from Definition~\ref{def:ldp_chain_pair_merge}.
+    The rows of the tensor product are read in physical chain order.
+\end{lemma}
+\begin{proof}\leanok
+    At the column $(a,b)$ and word $\sigma\tau$, expand
+    $(F_A(\sigma)F_B(\tau))_{ab}$ over the common bond index.
+    Substitute the two child factorizations and exchange the finite sums.
+\end{proof}
+
+\begin{lemma}[An isometric merge for actual adjacent intervals]
+    \label{lem:ldp_chain_pair_actual_merge}
+    \lean{MPSPreparation.exists_isometry_chainPairMatrix_append}
+    \leanok
+    \uses{lem:ldp_chain_pair_append_factorization,
+        lem:ldp_isometric_polar_merge}
+    Let $D\ge1$. If $X,Y$ are isometries with
+    $XP_A=F_A$ and $YP_B=F_B$, where $P_A,P_B$ are the positive polar
+    factors of the child physical matrices, there is an isometry
+    $W\colon\C^{D^2}\to\C^{D^4}$ satisfying
+    $(X\otimes Y)WP_{AB}=F_{AB}$.
+\end{lemma}
+\begin{proof}\leanok
+    The preceding lemma establishes that $F_{AB}$ lies in the range of
+    $X\otimes Y$. Complete its polar factor within that range by
+    Lemma~\ref{lem:ldp_isometric_polar_merge}.
+\end{proof}
+
+\begin{lemma}[Agreement on the polar support]
+    \label{lem:ldp_factor_agrees_on_polar_support}
+    \lean{Matrix.mul_polarSupport_eq_polarIso_of_mul_polarPos_eq}
+    \leanok
+    If $M=VP$ is the canonical polar decomposition with support $\Pi$
+    and $XP=M$, then $X\Pi=V$. No injectivity or isometry of $X$ is needed.
+\end{lemma}
+\begin{proof}\leanok
+    Choose $R$ with $PR=\Pi$. Then
+    $X\Pi=XPR=MR=VPR=V\Pi=V$.
+\end{proof}
+
+\begin{lemma}[Exact polar tree on a feasible binary geometry]
+    \label{lem:ldp_inhomogeneous_exact_polar_tree}
+    \lean{MPSPreparation.exists_isometryTree_mul_polarPos_eq}
+    \leanok
+    \uses{lem:ldp_chain_pair_actual_merge,
+        lem:ldp_factor_agrees_on_polar_support,
+        lem:ldp_isometric_polar_completion}
+    Let $D\ge1$ and suppose a binary isometric tree of height $h$,
+    virtual dimension $D^2$ and leaves of at most $R$ physical sites exists
+    on a chain of length $n$. For every site-dependent chain on those
+    $n$ sites, there is such a tree with physical map $X$ satisfying
+    $XP=F$ and $X\Pi=V$ for the physical matrix $F$ and its canonical
+    polar factors. The maps may depend on their intervals.
+\end{lemma}
+\begin{proof}\leanok
+    Induct over the supplied binary geometry. At a leaf, its feasible
+    dimension permits an isometric polar completion of the actual leaf
+    matrix. At a parent, split the actual chain into its two intervals,
+    apply the induction hypotheses and merge by
+    Lemma~\ref{lem:ldp_chain_pair_actual_merge}. Agreement on the polar
+    support follows from Lemma~\ref{lem:ldp_factor_agrees_on_polar_support}.
+\end{proof}
+
+\begin{lemma}[Balanced geometry and exact inhomogeneous polar tree]
+    \label{lem:ldp_balanced_inhomogeneous_polar_tree}
+    \lean{MPSPreparation.IsometryTree.nonempty_of_leaf_dimension,
+        MPSPreparation.exists_isometryTree_chainPairMatrix}
+    \leanok
+    \uses{lem:ldp_inhomogeneous_exact_polar_tree}
+    For $s\ge1$ and $d^s\ge D^2\ge1$, every site-dependent chain of
+    length $s2^h$ has an exact polar tree of height $h$, virtual dimension
+    $D^2$, and leaves of at most $s$ sites.
+\end{lemma}
+\begin{proof}\leanok
+    Choose an isometric inclusion into each $s$-site leaf and an
+    isometry from $\C^{D^2}$ to $\C^{D^4}$ at every parent. This supplies
+    a balanced feasible geometry. Apply
+    Lemma~\ref{lem:ldp_inhomogeneous_exact_polar_tree}.
+\end{proof}
+
+\subsection{Position-dependent register trees and double-logarithmic depth}
+
+\begin{lemma}[Unitary product of position-dependent tree gates]
+    \label{lem:ldp_interval_tree_unitary_product}
+    \lean{MPSPreparation.treeLeafOp_mul_treeLevelsOp_mem_unitary}
+    \leanok
+    \uses{def:ldp_tree_layout}
+    If every node and leaf gate of a disjoint binary layout is unitary,
+    their placed product is unitary on the entire physical chain.
+\end{lemma}
+\begin{proof}\leanok
+    Embedded unitary gates are unitary. Apply closure under finite
+    products first within a level and then across the levels and leaves.
+\end{proof}
+
+\begin{definition}[Extensions of interval-dependent tree maps]
+    \label{def:ldp_interval_tree_extensions}
+    \lean{MPSPreparation.intervalTreeNodeGate,
+        MPSPreparation.intervalTreeNodeGate_mem_unitary,
+        MPSPreparation.intervalTreeLeafGate,
+        MPSPreparation.intervalTreeLeafGate_mem_unitary}
+    \leanok
+    \uses{def:ldp_tree_layout}
+    Let $W_{j,p}\colon\C^\chi\to\C^\chi\otimes\C^\chi$ be an
+    isometry at each binary vertex, and let
+    $V_p\colon\C^\chi\to\mathcal H_p$ be an isometry at each leaf.
+    Extend each map to a unitary between the encoded input and output
+    registers, with the other input sites zero. The node and leaf maps
+    may depend on their positions.
+\end{definition}
+
+\begin{lemma}[Coefficients of an interval-dependent tree]
+    \label{lem:ldp_interval_tree_coefficients}
+    \lean{MPSPreparation.intervalTreeLeafOp_apply_nodeCfg,
+        MPSPreparation.intervalTreeLevelsOp_apply_nodeCfg,
+        MPSPreparation.intervalTreeOp_apply}
+    \leanok
+    \uses{def:ldp_interval_tree_extensions}
+    For each complete output configuration $\tau$, let $F_{j,p}(\tau,x)$
+    be amplitudes satisfying
+    \begin{align*}
+        F_{h+1,p}(\tau,x) & =V_p(\tau|_p,x), \\
+        F_{j,p}(\tau,x)   & =\sum_{a,b}
+        F_{j+1,2p}(\tau,a)F_{j+1,2p+1}(\tau,b)W_{j,p}((a,b),x).
+    \end{align*}
+    The product of the extended node gates, followed by the leaf gates,
+    has coefficient $F_{0,0}(\tau,x)$ on the encoded root input $x$.
+    More generally, the remaining product below depth $j$ has coefficient
+    $\prod_{p=0}^{2^j-1}F_{j,p}(\tau,x_p)$ on the encoded inputs $x_p$ at that
+    depth. These equalities include every physical output site.
+\end{lemma}
+\begin{proof}\leanok
+    At the leaves, disjoint supports give the product of the leaf
+    coefficients. Induct upwards. At a node level, expand the unitary
+    extensions on the encoded inputs, sum over their virtual outputs,
+    and group each pair of children under its parent. Distributivity
+    gives the stated binary recursion. At the root the product has one
+    factor.
+\end{proof}
+
+\begin{lemma}[Coherent measurement rounds for position-dependent tree gates]
+    \label{lem:ldp_interval_tree_measurement_rounds}
+    \lean{MPSPreparation.exists_rounds_blockLayerOp_treeUnitaryOp}
+    \leanok
+    \uses{lem:ldp_interval_tree_unitary_product,thm:ldp_supported_tree_rounds}
+    Fix a physical dimension, a register width and a bound on the physical
+    leaf lengths. Arbitrary unitary node and leaf gates on disjoint binary
+    layouts have a measurement implementation of depth at most $C(h+1)$,
+    where $C$ is independent of the number of blocks, their lengths and
+    their gates. Each gate may depend on its block and vertex.
+    On inputs with zero scratch registers, every outcome history acts as
+    one scalar times the full tree gate product; that scalar is independent
+    of the input and hence shared by all coherent sectors.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:ldp_unequal_tree_rounds,thm:qc_bounded_unitary_two_site_gates}
+    Implement the register levels by coherent teleportation rounds and
+    the bounded leaves by one local circuit. Compose the circuits.
+    Their target product is unitary by
+    Lemma~\ref{lem:ldp_interval_tree_unitary_product}, so the scalar
+    property of Lemma~\ref{thm:ldp_supported_tree_rounds} applies on the
+    zero-scratch subspace.
+\end{proof}
+
+\begin{lemma}[Geometric polar tree on an arbitrary register layout]
+    \label{lem:ldp_inhomogeneous_layout_polar_tree}
+    \lean{MPSPreparation.layoutSubChain,
+        MPSPreparation.exists_intervalTree_polarExtension}
+    \leanok
+    \uses{lem:ldp_isometric_polar_completion,
+        lem:ldp_chain_pair_actual_merge,
+        lem:ldp_factor_agrees_on_polar_support,
+        lem:ldp_chain_pair_matrix_polar,
+        lem:ldp_interval_tree_coefficients}
+    Let a block of $n$ sites carry a binary tree layout of height $h$ with
+    register width $s\ge1$ satisfying $d^s\ge D^2\ge1$, and let $A$ be any
+    site-dependent chain of length $n$ and bond dimension $D$. There exist leaf
+    isometries $V_p$, vertex merge isometries $W_{j,p}$, and a root isometry
+    $X_{\mathrm{root}}\colon\C^{D^2}\to(\C^d)^{\otimes n}$ satisfying
+    $X_{\mathrm{root}}P=F$ and $X_{\mathrm{root}}\Pi=V$ for the blocked polar
+    decomposition of $A$, such that for every injective root and register
+    encodings the placed unitary product of
+    Definition~\ref{def:ldp_interval_tree_extensions} evaluates to
+    $X_{\mathrm{root}}$ on every encoded root input.
+\end{lemma}
+\begin{proof}\leanok
+    Induct upwards from depth $h+1$ to depth $0$ on the contiguous subchains
+    covered by the nodes of the layout. Every leaf has at least $2s\ge s$ sites,
+    so Lemma~\ref{lem:ldp_isometric_polar_completion} supplies leaf polar
+    completions. At depth $j\le h$, each parent subchain is the concatenation
+    of its two child subchains, so Lemma~\ref{lem:ldp_chain_pair_actual_merge}
+    supplies a merge isometry $W_{j,p}$ whose composite isometry reproduces the
+    parent chain-pair matrix. Agreement with the blocked polar partial isometry
+    follows from Lemmas~\ref{lem:ldp_factor_agrees_on_polar_support}
+    and~\ref{lem:ldp_chain_pair_matrix_polar}, and
+    Lemma~\ref{lem:ldp_interval_tree_coefficients} identifies the placed unitary
+    product with $X_{\mathrm{root}}$ on every encoded root input.
+\end{proof}
+
+\begin{lemma}[Measurement rounds for inhomogeneous polar trees]
+    \label{lem:ldp_inhomogeneous_polar_tree_rounds}
+    \lean{MPSPreparation.exists_rounds_blockLayerOp_inhomogeneousPolarTree}
+    \leanok
+    \uses{lem:ldp_inhomogeneous_layout_polar_tree,
+        lem:ldp_interval_tree_measurement_rounds}
+    Fix $d,s\ge1$ and a leaf bound $c$. There is $C$, depending only on $d,s,c$,
+    such that for every bond dimension $D\ge1$ with $D^2\le d^s$, every
+    partition of a ring into blocks carrying binary tree layouts of height $h$
+    with leaves of at most $c$ sites, and every site-dependent chain $A$, there
+    exist isometric extensions $X_k\Pi_k=V_k$ and a measurement circuit of depth
+    at most $C(h+1)$ coherently implementing block unitaries that evaluate to
+    $X_k$ on every encoded root input.
+\end{lemma}
+\begin{proof}\leanok
+    Apply Lemma~\ref{lem:ldp_inhomogeneous_layout_polar_tree} independently on
+    each block and compile the resulting position-dependent unitary gates by
+    Lemma~\ref{lem:ldp_interval_tree_measurement_rounds}.
+\end{proof}
+
+\begin{lemma}[Fixed-height tree preparation from coherent inhomogeneous pairs]
+    \label{lem:ldp_inhomogeneous_long_range_tree_preparation}
+    \lean{MPSPreparation.exists_isMeasurementConversion_inhomogeneousLongRange_tree}
+    \leanok
+    \uses{lem:ldp_inhomogeneous_polar_tree_rounds,
+        thm:ldp_sparse_window_ghz,
+        lem:ldp_balanced_widths,
+        lem:ldp_inhomogeneous_long_range_overlap,
+        lem:ldp_inhomogeneous_long_range_norm}
+    Fix $d\ge1$, $s\ge2$ and $c$. There is $C$, depending only on $d,s,c$, such
+    that for every $D\ge1$ with $D^2\le d^s$, every label count $b\le d^s$,
+    every height $h$, every partition of a ring of $N\ge1$ sites into $M\ge1$
+    blocks with $2^{h+2}s\le\ell_k\le 2^{h+1}c$, and every site-dependent chain
+    $A$, there exist isometric extensions $X_k$ with $X_k\Pi_k=V_k$ (chosen
+    independently of the pairs and amplitudes) such that every input
+    (\ref{eq:ldp_inhomogeneous_long_range_pairs}) yields the unit vector
+    $\ket\psi=(\bigotimes_{k=0}^{M-1}X_k)\ket{\Omega'}$ prepared from a product
+    state by a measurement circuit of depth at most $C(h+1)$ with exact
+    normalized overlap (\ref{eq:ldp_inhomogeneous_long_range_overlap}).
+\end{lemma}
+\begin{proof}\leanok
+    Encode each bond leg in $s-1$ sites padded by one trailing zero site and
+    each label in $s$ sites. Equip every block with its balanced binary layout
+    (Lemma~\ref{lem:ldp_balanced_widths}). Prepare the coherent label seed on
+    the sparse physical registers in constant depth using
+    Lemma~\ref{thm:ldp_sparse_window_ghz}, apply the site-dependent pair-window
+    unitaries in parallel in constant depth (leaving every interior scratch site
+    in $\ket0$), and apply the measurement circuit of
+    Lemma~\ref{lem:ldp_inhomogeneous_polar_tree_rounds} in depth at most
+    $C_T(h+1)$. Linearity and overlap preservation follow from
+    Lemmas~\ref{lem:ldp_inhomogeneous_long_range_overlap}
+    and~\ref{lem:ldp_inhomogeneous_long_range_norm}.
+\end{proof}
+
+\begin{theorem}[Double-logarithmic preparation under a uniform coherent-pair rate]
+    \label{thm:ldp_inhomogeneous_long_range_log_log}
+    \lean{MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_labels,
+        MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate}
+    \leanok
+    \uses{lem:ldp_inhomogeneous_long_range_tree_preparation,
+        lem:ldp_coherent_pair_label_bound,
+        thm:ldp_polynomial_exponential_scale,
+        thm:ldp_supported_loglog_compilation,
+        thm:ldp_short_chain_preparation,
+        thm:ldp_inhomogeneous_sequence}
+    Fix $d\ge2$, $D\ge1$, $K,r>0$ and an integer $k\ge0$. Let $A_N$ be a family
+    of inhomogeneous chains of bond dimension $D$ such that for every $N\ge1$
+    and $1\le q\le N$ there is a partition into blocks with $q\le\ell_j\le2q$
+    on which $A_N$ has a coherent pair approximation (with possibly varying
+    label count $b$) of error at most $KN^k e^{-rq}$. Then there is $c\ge0$,
+    independent of $N$, $\varepsilon$, and all label counts, such that for
+    every $N\ge1$ and $0<\varepsilon\le1$ a unit vector $\ket\psi$ with
+    $1-|\langle\psi,\phi_N/\|\phi_N\|\rangle|\le\varepsilon$ is prepared from
+    a product state by a measurement circuit of depth
+    \begin{align*}
+        T \le c \log\bigl(\log(N/\varepsilon) + 1\bigr).
+    \end{align*}
+    The fixed-label statement follows as a specialization. This result is
+    conditional on the explicit approximation class and uniform exponential
+    rate; see~\cite{gap:mswc24_inhomogeneous_long_range}.
+\end{theorem}
+\begin{proof}\leanok
+    Set $s=D^2+2$, so $s\ge2$ and $D^2\le d^s$, and choose $C$ from
+    Lemma~\ref{lem:ldp_inhomogeneous_long_range_tree_preparation} with
+    $c=8s$. For $N=1$, the normalized state is a product state and needs depth
+    $0$. For $N\ge2$, set $a=\max(k,1)/r$, $b_q=\max(\log K,0)/r+4s+1$,
+    $Q=a\log(N/\varepsilon)+b_q$, and $q=\lceil Q\rceil\ge4s$.
+    When $q\le N$, the supplied partition has block lengths in $[q,2q]$ and
+    label count $b\le D^2\le d^s$ by
+    Lemma~\ref{lem:ldp_coherent_pair_label_bound}; choosing $h$ with
+    $2^{h+2}s\le q<2^{h+1}(4s)$ makes every block lie in
+    $[2^{h+2}s, 2^{h+1}(8s)]$, so
+    Lemma~\ref{lem:ldp_inhomogeneous_long_range_tree_preparation} prepares a
+    unit state in depth $C(h+1)=O(\log(\log(N/\varepsilon)+1))$ with error at
+    most $KN^ke^{-rq}\le\varepsilon$ by
+    Lemma~\ref{thm:ldp_polynomial_exponential_scale}.
+    When $4s\le N<q$, apply
+    Lemma~\ref{lem:ldp_inhomogeneous_long_range_tree_preparation} to a single
+    block of length $N$ with $b=1$ and the normalized one-block positive-part
+    state as its single pair, preparing the target exactly in depth
+    $C(h+1)=O(\log(\log(N/\varepsilon)+1))$.
+    When $2\le N<4s$, bounded exact synthesis
+    (Lemma~\ref{thm:ldp_short_chain_preparation}) prepares the target exactly
+    in constant depth.
+\end{proof}

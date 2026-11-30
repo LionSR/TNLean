@@ -762,7 +762,8 @@ private theorem blockLayerOp_pairLayerOp_mulVec_windowGHZ_blockMatVector
     rw [blockMatVector_pairFamilyVector_eq_mulVec (NeZero.pos d) hN hr hdig X (fun _ ↦ ω j)
       (U := U) (fun c hc k τ ↦ hU k _ _ τ (hωS j c (by rwa [pairFamilyState_const] at hc) k))
       (W := fun _ ↦ W₀) (fun _ ↦ hW₀) s, ← mulVec_mulVec, ← mulVec_mulVec,
-      pairLayerOp_mulVec_registerCfg_eq hN hr dig (dig₀ j) (ω j) (fun u ↦ hW u j) hW₀]
+      pairLayerOp_mulVec_registerCfg_eq hN hr dig (dig₀ j) (fun _ ↦ ω j)
+        (fun _ u ↦ hW u j) (fun _ ↦ hW₀)]
   rw [windowGHZState_extend_eq_sum hN hr hdig₀, mulVec_sum]
   funext s; simp only [mulVec_smul, hj, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
 
@@ -865,7 +866,8 @@ theorem exists_isMeasurementConversion_group_sum_blockIsometryState
     exact Submodule.sum_mem _ fun j _ ↦ by
       rw [Matrix.mulVec_smul]; refine Submodule.smul_mem _ _ ?_
       obtain ⟨W₀, -, hW₀⟩ := exists_pairUnitary (NeZero.pos d) hdig (ω j) (by simpa using hω j j)
-      rw [pairLayerOp_mulVec_registerCfg_eq hN hr' dig (dig₀ j) (ω j) (fun u ↦ hW u j) hW₀]
+      rw [pairLayerOp_mulVec_registerCfg_eq hN hr' dig (dig₀ j) (fun _ ↦ ω j)
+        (fun _ u ↦ hW u j) (fun _ ↦ hW₀)]
       exact isZeroOn_pairLayerOp_mulVec_productVector hN hr' (fun _ ↦ W₀)
   have hall := (show u.toCircuit.IsImplementationOn KrausGate.ev
       {windowGHZState hN hr' (Function.extend dig₀ α 0)} (pairLayerOp hN hr' fun _ ↦ W) by

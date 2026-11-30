@@ -4,31 +4,44 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Preparation.BlockSum.RelativePolarCompression
+import TNLean.MPS.Preparation.BlockSum.SecondOrderBlockError
 
 /-!
 # Second-order approximation for repeated overlapping blocks
 
-For at least two blocks of sites, the corrected approximation to a direct sum of normal
-left-canonical tensors has error at most `C y exp(C y)`, where
-`y = M exp(-2γ q/ξ)`. The constant is independent of all nonzero complex copy weights,
-even when their power sums nearly cancel. Both overlap and target-norm errors are
-estimated relative to `∑ⱼ |βⱼ|²`; this positive quantity is never bounded below uniformly.
+For every number of blocks `M ≥ 1`, the corrected approximating state for a direct sum of
+normal left-canonical tensors with arbitrary nonzero complex copy weights has error at most
+`C y exp(C y)` and `C' y`, where `y = M exp(-2γ q/ξ)`
+(`exists_approximationError_le_repeatedOverlappingBlockSum_sq` and
+`exists_approximationError_le_mul_repeatedOverlappingBlockSum_sq`). The constants are
+independent of all nonzero complex copy weights, even when their power sums nearly cancel.
+Both overlap and target-norm errors are estimated relative to `∑ⱼ |βⱼ|²`; this positive
+quantity is never bounded below uniformly.
 
-The relative-row overlaps have the quadratic rate by
-`exists_norm_relative_row_overlap_sub_ite_le_exp_sq`. The target-norm error decays as
-`exp(-γ Mq/ξ)`, which is bounded by `exp(-2γ q/ξ)` for `M ≥ 2`. Short block lengths
-and the range `C y ≥ 1` use the trivial error bound.
+For `M ≥ 2`, the relative-row overlaps have the quadratic rate by
+`exists_norm_relative_row_overlap_sub_ite_le_exp_sq`, and the relative target-norm error
+decays as `exp(-γ Mq/ξ) ≤ exp(-2γ q/ξ)`. For `M = 1`, a quadratic projection estimate in
+pair coordinates (`norm_mpvState_sq_sub_norm_sum_mpvOverlap_sq_div_le`) bounds the error by
+`O(exp(-2γ q/ξ))` using `‖(P - P_∞) C⁻¹‖ ≤ K exp(-γ q/ξ)` directly
+(`exists_approximationError_le_repeatedOverlappingBlockSum_sq_one`). Short block lengths and
+the range `C y ≥ 1` use the trivial error bound.
 
 This is a project refinement of arXiv:2307.01696, Supplemental Material, Lemma 1′(ii),
-eq. `eq:fid_err_gen_non_normal`. The corrected multiplicity state replaces eq. (S7),
-and the rate includes the mixed transfer spectra. See
-`docs/paper-gaps/mswc24_repeated_block_corrected_state.tex` and
-`docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`. The one-block case `M = 1`
-requires a separate projection argument and is not asserted here.
+eq. `eq:fid_err_gen_non_normal`.
+
+**Local fix (corrected multiplicity state):** the approximating state uses the rank-one copy
+isometries `L_j` of the corrected block form in place of eq. (S7). Documented in
+`docs/paper-gaps/mswc24_repeated_block_corrected_state.tex`.
+
+**Local fix (mixed-transfer rate):** the correlation length `ξ` bounds both the subleading
+eigenvalues of the diagonal transfer maps and all eigenvalues of the mixed transfer maps of
+distinct blocks, in place of `ξ_diag`. Documented in
+`docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
 -/
 
 open MPTensor
 open scoped Matrix Kronecker ComplexOrder MatrixOrder BigOperators Matrix.Norms.L2Operator
+  InnerProductSpace
 
 namespace MPSTensor
 
@@ -117,15 +130,16 @@ eq. `eq:fid_err_gen_non_normal`, for the corrected state and mixed-transfer rate
 The statement is explicitly restricted to `M ≥ 2`; no one-block estimate is assumed. -/
 theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le
     (hι : ∀ j k, Function.Injective (ι j k))
-    (hdisj : ∀ p p' : (j : Fin b) × Fin (m j), p ≠ p' → ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
+    (hdisj : ∀ p p' : (j : Fin b) × Fin (m j), p ≠ p' →
+      ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
     (hN : ∀ j, Kraus.IsNormal (Aj j)) (hA : ∀ j, IsLeftCanonical (Aj j))
     {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosDef)
     (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.transferMap (Aj j) (σ j) = σ j)
     {lam₂ : ℂ}
     (hlam : ∀ j μ', Module.End.HasEigenvalue (Kraus.transferMap (Aj j)) μ' →
       μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
-    (hmix : ∀ j j', j ≠ j' → ∀ μ', Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' →
-      ‖μ'‖ ≤ ‖lam₂‖)
+    (hmix : ∀ j j', j ≠ j' → ∀ μ',
+      Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' → ‖μ'‖ ≤ ‖lam₂‖)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ μ : CopyWeights b m, ∀ (q M : ℕ) [NeZero M],
       2 ≤ M → bntWeight μ (M * q) ≠ 0 →
@@ -170,8 +184,8 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le
   have hQ : ∀ p : Fin b × Fin b, q₀ p.1 p.2 ≤ Q := fun p =>
     Finset.single_le_sum (f := fun p : Fin b × Fin b => q₀ p.1 p.2)
       (fun _ _ => Nat.zero_le _) (Finset.mem_univ p)
-  obtain ⟨Kt, hKt, hnorm⟩ := exists_abs_sum_norm_sq_sum_mpv_sub_le hN hA hσ htr hfix hl hlam hmix
-    hγ0 hγ
+  obtain ⟨Kt, hKt, hnorm⟩ :=
+    exists_abs_sum_norm_sq_sum_mpv_sub_le hN hA hσ htr hfix hl hlam hmix hγ0 hγ
   set Cz : Fin b × Fin b → ℝ := fun p => C₀ p.1 p.2
   have hCz : ∀ p, 0 < Cz p := fun p => hC₀ p.1 p.2
   set S := ∑ p, Cz p
@@ -216,8 +230,8 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le
   set P := Matrix.polarPos (physicalMatrix (Kraus.block A q))
   set w : Fin b → Fin b → ℂ := fun j j' =>
     mpvOverlap (ofPhysicalMatrixLM (relativeRow A ι μ q j j')) (fixedPointTensor (σ j)) M
-  set z : Fin b → ℂ := fun j => mpvOverlap (ofPhysicalMatrixLM ((copyIsometry ι μ q j)ᴴ * P))
-    (fixedPointTensor (σ j)) M
+  set z : Fin b → ℂ := fun j =>
+    mpvOverlap (ofPhysicalMatrixLM ((copyIsometry ι μ q j)ᴴ * P)) (fixedPointTensor (σ j)) M
   have hzw : ∀ j, z j = ∑ j', β j' * w j j' := fun j =>
     mpvOverlap_conjTranspose_copyIsometry_mul_polarPos hι hdisj μ hq0 j
       _ M
@@ -230,7 +244,8 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le
     simp only [ghzAmplitude, star_div₀, Complex.star_def, Complex.conj_ofReal, bb]
     ring
   set t := ‖mpvState A (M * q)‖
-  have hov : t⁻¹ * ‖num‖ ≤ ‖copyApproxOverlap A q M (ghzAmplitude β) (copyIsometry ι μ q) σ‖ := by
+  have hov : t⁻¹ * ‖num‖ ≤
+      ‖copyApproxOverlap A q M (ghzAmplitude β) (copyIsometry ι μ q) σ‖ := by
     rw [copyApproxOverlap_eq]
     exact inv_mul_norm_le_norm_of_sum_norm_sq_le_one v _
       (sum_norm_sq_copyApproxVector_le A q M hβ
@@ -338,15 +353,16 @@ state in arXiv:2307.01696, Supplemental Material, Lemma 1′(ii). The constant r
 independent of the nonzero complex copy weights. -/
 theorem exists_approximationError_le_mul_repeatedOverlappingBlockSum_sq_of_two_le
     (hι : ∀ j k, Function.Injective (ι j k))
-    (hdisj : ∀ p p' : (j : Fin b) × Fin (m j), p ≠ p' → ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
+    (hdisj : ∀ p p' : (j : Fin b) × Fin (m j), p ≠ p' →
+      ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
     (hN : ∀ j, Kraus.IsNormal (Aj j)) (hA : ∀ j, IsLeftCanonical (Aj j))
     {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosDef)
     (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.transferMap (Aj j) (σ j) = σ j)
     {lam₂ : ℂ}
     (hlam : ∀ j μ', Module.End.HasEigenvalue (Kraus.transferMap (Aj j)) μ' →
       μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
-    (hmix : ∀ j j', j ≠ j' → ∀ μ', Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' →
-      ‖μ'‖ ≤ ‖lam₂‖)
+    (hmix : ∀ j j', j ≠ j' → ∀ μ',
+      Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' → ‖μ'‖ ≤ ‖lam₂‖)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ μ : CopyWeights b m, ∀ (q M : ℕ) [NeZero M],
       2 ≤ M → bntWeight μ (M * q) ≠ 0 →
@@ -358,6 +374,530 @@ theorem exists_approximationError_le_mul_repeatedOverlappingBlockSum_sq_of_two_l
   refine ⟨C * Real.exp C + 1, by positivity, fun μ q M _ hM hβ => ?_⟩
   refine le_mul_of_le_mul_exp_of_le hC.le zero_le_one (by positivity)
     (h μ q M hM hβ) ?_
+  linarith [norm_nonneg (copyApproxOverlap (repeatedBlockSum Aj ι μ) q M
+    (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ)]
+
+/-! ### One block of sites -/
+
+/-- The unnormalized maximally entangled vector `∑_a |a, a⟩` in pair coordinates. -/
+private def tracePairVec (n : ℕ) : Fin n × Fin n → ℂ :=
+  fun p => if p.1 = p.2 then 1 else 0
+
+/-- Right-multiplying a pair-coordinate matrix by `∑_a |a, a⟩` gives the one-site periodic
+coefficients of the tensor read from its rows. -/
+private theorem mulVec_tracePairVec_eq_mpv {n' n : ℕ}
+    (M : Matrix (Fin n' × Fin n') (Fin n × Fin n) ℂ) (p : Fin n' × Fin n') :
+    (M *ᵥ tracePairVec n) p =
+      mpv (ofPhysicalMatrixLM M) (fun _ : Fin 1 => (virtualPairEquiv n').symm p) := by
+  simp only [Matrix.mulVec, dotProduct, tracePairVec, Fintype.sum_prod_type, mul_ite, mul_one,
+    mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, mpv_eq, coeff_eq, List.ofFn_succ,
+    List.ofFn_zero, Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.trace, Matrix.diag]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  change M p (a, a) = M (virtualPairEquiv n' ((virtualPairEquiv n').symm p)) (a, a)
+  rw [Equiv.apply_symm_apply]
+
+/-- Pulling back `∑_a |a, a⟩` along a single copy pair embedding recovers the block trace
+vector. -/
+private theorem conjTranspose_pairEmbedding_mulVec_tracePairVec {D' : ℕ} {ι' : Fin D' → Fin D}
+    (hι' : Function.Injective ι') :
+    (pairEmbedding ι')ᴴ *ᵥ tracePairVec D = tracePairVec D' := by
+  ext r
+  simp only [Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply, pairEmbedding_apply,
+    tracePairVec]
+  rw [Finset.sum_eq_single (ι' r.1, ι' r.2)]
+  · simp [hι'.eq_iff]
+  · intro p _ hp
+    simp [hp]
+  · simp
+
+/-- Pulling back `∑_a |a, a⟩` along a copy isometry scales the block trace vector by
+`β_j / c_j`. -/
+private theorem conjTranspose_copyIsometry_mulVec_tracePairVec
+    (hι : ∀ j k, Function.Injective (ι j k))
+    (μ : (j : Fin b) → Fin (m j) → ℂ) (q : ℕ) (j : Fin b) :
+    (copyIsometry ι μ q j)ᴴ *ᵥ tracePairVec D =
+      (bntWeight μ q j / (copyNorm μ q j : ℂ)) • tracePairVec (Dj j) := by
+  rw [conjTranspose_copyIsometry]
+  have hsum : (∑ k, (μ j k ^ q / (copyNorm μ q j : ℂ)) • (pairEmbedding (ι j k))ᴴ) *ᵥ
+      tracePairVec D =
+      ∑ k, (μ j k ^ q / (copyNorm μ q j : ℂ)) •
+        ((pairEmbedding (ι j k))ᴴ *ᵥ tracePairVec D) := by
+    ext p
+    simp only [Matrix.mulVec, dotProduct, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
+      Finset.sum_mul, Finset.sum_apply, Pi.smul_apply, Finset.mul_sum, mul_assoc]
+    exact Finset.sum_comm
+  rw [hsum]
+  simp_rw [conjTranspose_pairEmbedding_mulVec_tracePairVec (hι j _)]
+  rw [← Finset.sum_smul, ← Finset.sum_div, bntWeight]
+
+/-- Adjointness of `mulVec` in the first slot of the Euclidean inner product. -/
+private theorem inner_mulVec_left {n₁ n₂ : Type*} [Fintype n₁] [Fintype n₂]
+    (L : Matrix n₁ n₂ ℂ) (v : n₂ → ℂ) (u : n₁ → ℂ) :
+    ⟪WithLp.toLp 2 (L *ᵥ v), WithLp.toLp 2 u⟫_ℂ = star v ⬝ᵥ (Lᴴ *ᵥ u) := by
+  rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm, WithLp.ofLp_toLp,
+    WithLp.ofLp_toLp, Matrix.star_mulVec, ← Matrix.dotProduct_mulVec]
+
+/-- Squared Euclidean norm of an orthogonal sum along the copy isometries. -/
+private theorem norm_sq_sum_smul_copyIsometry_mulVec
+    (hι : ∀ j k, Function.Injective (ι j k))
+    (hdisj : ∀ p p' : (j : Fin b) × Fin (m j), p ≠ p' →
+      ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
+    (μ : CopyWeights b m) (q : ℕ) (c : Fin b → ℂ)
+    (v : (j : Fin b) → Fin (Dj j) × Fin (Dj j) → ℂ) :
+    ‖WithLp.toLp 2 (∑ j, c j • (copyIsometry ι μ q j *ᵥ v j))‖ ^ 2 =
+      ∑ j, ‖c j‖ ^ 2 * ∑ r, ‖v j r‖ ^ 2 := by
+  set s := WithLp.toLp 2 (∑ j, c j • (copyIsometry ι μ q j *ᵥ v j))
+  have hLp : s = ∑ j, c j • WithLp.toLp 2 (copyIsometry ι μ q j *ᵥ v j) := by
+    ext p
+    simp [s, Finset.sum_apply]
+  apply Complex.ofReal_injective
+  have hinner : ((‖s‖ ^ 2 : ℝ) : ℂ) = ⟪s, s⟫_ℂ := by
+    rw [inner_self_eq_norm_sq_to_K]; norm_cast
+  rw [hinner, hLp, sum_inner]
+  simp only [inner_sum, inner_smul_left, inner_smul_right, inner_mulVec_left, Matrix.mulVec_mulVec,
+    Complex.ofReal_sum, Complex.ofReal_mul]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Finset.sum_eq_single j]
+  · rw [conjTranspose_copyIsometry_mul_self hι hdisj (μ.weight_fun_ne_zero j) q,
+      Matrix.one_mulVec]
+    have hc : star (c j) * c j = ((‖c j‖ ^ 2 : ℝ) : ℂ) := by
+      rw [Complex.star_def, Complex.conj_mul']; push_cast; rfl
+    have hv : star (v j) ⬝ᵥ v j = ∑ r, ((‖v j r‖ ^ 2 : ℝ) : ℂ) := by
+      simp only [dotProduct, Pi.star_apply, Complex.star_def, Complex.conj_mul']
+      push_cast; rfl
+    rw [starRingEnd_apply, ← mul_assoc, mul_comm (c j), hc, hv]
+  · intro k _ hkj
+    rw [conjTranspose_copyIsometry_mul_eq_zero hdisj μ q (Ne.symm hkj), Matrix.zero_mulVec,
+      dotProduct_zero, mul_zero, mul_zero]
+  · simp
+
+/-- Applying `(P - P_∞) C⁻¹` to `η = ∑_j β_j L_j e_j` gives `P e - W`, where `W` is the
+unnormalized one-block corrected seed before the partial isometry. -/
+private theorem polarPos_sub_copyPosLimit_mul_copyScaleInv_mulVec
+    (hι : ∀ j k, Function.Injective (ι j k))
+    (hdisj : ∀ p p' : (j : Fin b) × Fin (m j), p ≠ p' →
+      ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
+    (μ : CopyWeights b m) {q : ℕ} (hq : q ≠ 0)
+    (σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) :
+    let P := Matrix.polarPos (physicalMatrix (Kraus.block (repeatedBlockSum Aj ι μ) q))
+    let β := bntWeight μ q
+    let η := ∑ j, β j • (copyIsometry ι μ q j *ᵥ tracePairVec (Dj j))
+    let W := ∑ j, β j • (copyIsometry ι μ q j *ᵥ
+      (((CFC.sqrt (σ j))ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)) *ᵥ
+        tracePairVec (Dj j)))
+    ((P - copyPosLimit ι μ q σ) * copyScaleInv ι μ q) *ᵥ η = P *ᵥ tracePairVec D - W := by
+  dsimp only
+  set P := Matrix.polarPos (physicalMatrix (Kraus.block (repeatedBlockSum Aj ι μ) q))
+  set β := bntWeight μ q
+  set η := ∑ j, β j • (copyIsometry ι μ q j *ᵥ tracePairVec (Dj j))
+  set F : (j : Fin b) → Matrix (Fin (Dj j) × Fin (Dj j)) (Fin (Dj j) × Fin (Dj j)) ℂ :=
+    fun j => (CFC.sqrt (σ j))ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)
+  set W := ∑ j, β j • (copyIsometry ι μ q j *ᵥ (F j *ᵥ tracePairVec (Dj j)))
+  have hCiη : copyScaleInv ι μ q *ᵥ η =
+      (∑ j, copyIsometry ι μ q j * (copyIsometry ι μ q j)ᴴ) *ᵥ tracePairVec D := by
+    have hL : copyScaleInv ι μ q *ᵥ η =
+        ∑ j, β j •
+          ((copyScaleInv ι μ q * copyIsometry ι μ q j) *ᵥ tracePairVec (Dj j)) := by
+      simp only [η, Matrix.mulVec_sum, Matrix.mulVec_smul, Matrix.mulVec_mulVec]
+    have hR : (∑ j, copyIsometry ι μ q j * (copyIsometry ι μ q j)ᴴ) *ᵥ tracePairVec D =
+        ∑ j, copyIsometry ι μ q j *ᵥ ((copyIsometry ι μ q j)ᴴ *ᵥ tracePairVec D) := by
+      ext p
+      simp only [Matrix.mulVec, dotProduct, Matrix.sum_apply, Finset.sum_mul, Finset.sum_apply]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      exact congrFun (Matrix.mulVec_mulVec (tracePairVec D) (copyIsometry ι μ q j)
+        (copyIsometry ι μ q j)ᴴ).symm p
+    rw [hL, hR]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [copyScaleInv_mul_copyIsometry hι hdisj μ q j,
+      conjTranspose_copyIsometry_mulVec_tracePairVec hι μ q j,
+      Matrix.smul_mulVec, Matrix.mulVec_smul, smul_smul, div_eq_mul_inv]
+  have hPη : (P * copyScaleInv ι μ q) *ᵥ η = P *ᵥ tracePairVec D := by
+    rw [← Matrix.mulVec_mulVec, hCiη, Matrix.mulVec_mulVec,
+      polarPos_mul_sum_copyIsometry hι hdisj μ hq]
+  have hPinfL : ∀ j, copyPosLimit ι μ q σ * (copyScaleInv ι μ q * copyIsometry ι μ q j) =
+      copyIsometry ι μ q j * F j := fun j => by
+    have hc0 : (copyNorm μ q j : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.2 (copyNorm_pos (μ.weight_fun_ne_zero j) q).ne'
+    rw [copyScaleInv_mul_copyIsometry hι hdisj μ q j, Matrix.mul_smul]
+    have hmul : copyPosLimit ι μ q σ * copyIsometry ι μ q j =
+        (copyNorm μ q j : ℂ) • (copyIsometry ι μ q j * F j) := by
+      rw [copyPosLimit, Matrix.sum_mul, Finset.sum_eq_single j]
+      · rw [Matrix.smul_mul, Matrix.mul_assoc,
+          conjTranspose_copyIsometry_mul_self hι hdisj (μ.weight_fun_ne_zero j) q, Matrix.mul_one]
+      · intro k _ hkj
+        rw [Matrix.smul_mul, Matrix.mul_assoc,
+          conjTranspose_copyIsometry_mul_eq_zero hdisj μ q hkj, Matrix.mul_zero, smul_zero]
+      · simp
+    rw [hmul, smul_smul, inv_mul_cancel₀ hc0, one_smul]
+  have hPinfη : (copyPosLimit ι μ q σ * copyScaleInv ι μ q) *ᵥ η = W := by
+    simp only [η, W, Matrix.mulVec_sum, Matrix.mulVec_smul, Matrix.mulVec_mulVec, Matrix.mul_assoc,
+      hPinfL]
+  rw [Matrix.sub_mul, Matrix.sub_mulVec, hPη, hPinfη]
+
+/-- **One-block quadratic projection inequality.** For a direct sum of blocks with arbitrary nonzero
+complex copy weights and `q ≥ 1`, let `P` be the positive part of the `q`-site blocked tensor,
+`β_j = ∑_k μ_{j,k}^q`, and `B = ∑_j |β_j|² > 0`. The squared distance of the one-site polar
+vector from the line spanned by the corrected seed satisfies
+
+  `‖φ_q(A)‖² - |∑_j conj(β_j) ⟨φ_1(F_j)|φ_1(L_jᴴ P)⟩|² / B`
+    `≤ ‖(P - P_∞) C⁻¹‖² (∑_j D_j) B`.
+
+No lower bound on the copy weights or on `B` is needed. -/
+theorem norm_mpvState_sq_sub_norm_sum_mpvOverlap_sq_div_le
+    (hι : ∀ j k, Function.Injective (ι j k))
+    (hdisj : ∀ p p' : (j : Fin b) × Fin (m j), p ≠ p' →
+      ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
+    (μ : CopyWeights b m) {q : ℕ} (hq : q ≠ 0)
+    {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ}
+    (hσ : ∀ j, (σ j).PosSemidef) (htr : ∀ j, (σ j).trace = 1)
+    (hβ : bntWeight μ q ≠ 0) :
+    let A := repeatedBlockSum Aj ι μ
+    let P := Matrix.polarPos (physicalMatrix (Kraus.block A q))
+    let β := bntWeight μ q
+    let B := ∑ j, ‖β j‖ ^ 2
+    ‖mpvState A q‖ ^ 2 -
+        ‖∑ j, star (β j) * mpvOverlap (ofPhysicalMatrixLM ((copyIsometry ι μ q j)ᴴ * P))
+          (fixedPointTensor (σ j)) 1‖ ^ 2 / B ≤
+      ‖(P - copyPosLimit ι μ q σ) * copyScaleInv ι μ q‖ ^ 2 *
+        ((∑ j, (Dj j : ℝ)) * B) := by
+  dsimp only
+  set A := repeatedBlockSum Aj ι μ
+  set P := Matrix.polarPos (physicalMatrix (Kraus.block A q))
+  set β := bntWeight μ q
+  set B : ℝ := ∑ j, ‖β j‖ ^ 2
+  have hB : 0 < B := sum_norm_sq_pos_of_ne_zero hβ
+  have : NeZero D := by
+    obtain ⟨j₀, _⟩ := Function.ne_iff.1 hβ
+    have : NeZero (Dj j₀) := Matrix.neZero_of_trace_eq_one (htr j₀)
+    exact ⟨fun h => by subst h; exact (ι j₀ ⟨0, μ.mult_pos j₀⟩ 0).elim0⟩
+  set f : (j : Fin b) → Fin (Dj j) × Fin (Dj j) → ℂ := fun j =>
+    ((CFC.sqrt (σ j))ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)) *ᵥ
+      tracePairVec (Dj j)
+  set u : EuclideanSpace ℂ (Fin D × Fin D) := WithLp.toLp 2 (P *ᵥ tracePairVec D)
+  set W : EuclideanSpace ℂ (Fin D × Fin D) :=
+    WithLp.toLp 2 (∑ j, β j • (copyIsometry ι μ q j *ᵥ f j))
+  set η : EuclideanSpace ℂ (Fin D × Fin D) :=
+    WithLp.toLp 2 (∑ j, β j • (copyIsometry ι μ q j *ᵥ tracePairVec (Dj j)))
+  have hfeq : ∀ j r, f j r =
+      mpv (fixedPointTensor (σ j)) (fun _ : Fin 1 => (virtualPairEquiv (Dj j)).symm r) :=
+    fun j r => by
+      have h := mulVec_tracePairVec_eq_mpv
+        ((CFC.sqrt (σ j))ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)) r
+      have hfp : ofPhysicalMatrixLM
+          ((CFC.sqrt (σ j))ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)) =
+          fixedPointTensor (σ j) := ofPhysicalMatrix_sqrt_transpose_kronecker_one (σ j)
+      rwa [hfp] at h
+  have hf : ∀ j, ∑ r, ‖f j r‖ ^ 2 = 1 := fun j => by
+    have : NeZero (Dj j) := Matrix.neZero_of_trace_eq_one (htr j)
+    let e : (Fin (Dj j) × Fin (Dj j)) ≃ (Fin 1 → Fin (Dj j * Dj j)) :=
+      (virtualPairEquiv (Dj j)).symm.trans (Equiv.funUnique (Fin 1) _).symm
+    have h1 : ∑ r, ‖f j r‖ ^ 2 = ‖mpvState (fixedPointTensor (σ j)) 1‖ ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq]
+      refine Fintype.sum_equiv e _ _ fun r => ?_
+      rw [hfeq j r, mpvState_apply]
+      rfl
+    rw [h1]
+    have h2 := ofReal_norm_mpvState_sq (fixedPointTensor (σ j)) 1
+    rw [mpvOverlap_fixedPointTensor_self (hσ j) (htr j) 1] at h2
+    exact Complex.ofReal_injective (by simpa using h2)
+  have hW2 : ‖W‖ ^ 2 = B := by
+    rw [norm_sq_sum_smul_copyIsometry_mulVec hι hdisj μ q β f]
+    simp only [hf, mul_one, B]
+  have hη2 : ‖η‖ ^ 2 ≤ (∑ j, (Dj j : ℝ)) * B := by
+    rw [norm_sq_sum_smul_copyIsometry_mulVec hι hdisj μ q β (fun j => tracePairVec (Dj j))]
+    have htrv : ∀ j, ∑ r, ‖tracePairVec (Dj j) r‖ ^ 2 = (Dj j : ℝ) := fun j => by
+      rw [Fintype.sum_prod_type]
+      simp [tracePairVec, apply_ite norm]
+    simp_rw [htrv]
+    rw [Finset.mul_sum]
+    refine Finset.sum_le_sum fun j _ => ?_
+    rw [mul_comm (‖β j‖ ^ 2)]
+    exact mul_le_mul_of_nonneg_right
+      (Finset.single_le_sum (f := fun j => (Dj j : ℝ)) (fun _ _ => Nat.cast_nonneg _)
+        (Finset.mem_univ j))
+      (sq_nonneg _)
+  have hu : ‖u‖ ^ 2 = ‖mpvState A q‖ ^ 2 := by
+    let e : (Fin D × Fin D) ≃ (Fin 1 → Fin (D * D)) :=
+      (virtualPairEquiv D).symm.trans (Equiv.funUnique (Fin 1) _).symm
+    have h1 : ‖u‖ ^ 2 = ‖mpvState (polarPosTensor (Kraus.block A q)) 1‖ ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
+      refine Fintype.sum_equiv e _ _ fun p => ?_
+      change ‖(P *ᵥ tracePairVec D) p‖ ^ 2 = _
+      rw [mulVec_tracePairVec_eq_mpv, mpvState_apply]
+      rfl
+    rw [h1, norm_mpvState_polarPosTensor_block, mul_one]
+  have hWu : ⟪W, u⟫_ℂ =
+      ∑ j, star (β j) * mpvOverlap (ofPhysicalMatrixLM ((copyIsometry ι μ q j)ᴴ * P))
+        (fixedPointTensor (σ j)) 1 := by
+    have hWLp : W = ∑ j, β j • WithLp.toLp 2 (copyIsometry ι μ q j *ᵥ f j) := by
+      ext p; simp [W, Finset.sum_apply]
+    rw [hWLp, sum_inner]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [inner_smul_left, starRingEnd_apply, inner_mulVec_left, Matrix.mulVec_mulVec]
+    congr 1
+    let e : (Fin (Dj j) × Fin (Dj j)) ≃ (Fin 1 → Fin (Dj j * Dj j)) :=
+      (virtualPairEquiv (Dj j)).symm.trans (Equiv.funUnique (Fin 1) _).symm
+    rw [mpvOverlap]
+    refine Fintype.sum_equiv e _ _ fun r => ?_
+    rw [Pi.star_apply, hfeq j r, mulVec_tracePairVec_eq_mpv, mul_comm]
+    rfl
+  set Δ := (P - copyPosLimit ι μ q σ) * copyScaleInv ι μ q
+  have hdiff : u - W = WithLp.toLp 2 (Δ *ᵥ η.ofLp) := by
+    ext p
+    have h := congrFun (polarPos_sub_copyPosLimit_mul_copyScaleInv_mulVec (Aj := Aj)
+      hι hdisj μ hq σ) p
+    simpa only [u, W, η, Δ, PiLp.sub_apply, WithLp.ofLp_toLp, Pi.sub_apply] using h.symm
+  have hdist : ‖u - W‖ ^ 2 ≤ ‖Δ‖ ^ 2 * ((∑ j, (Dj j : ℝ)) * B) := by
+    have h1 : ‖WithLp.toLp 2 (Δ *ᵥ η.ofLp)‖ ≤ ‖Δ‖ * ‖η‖ := Matrix.l2_opNorm_mulVec Δ η
+    rw [← hdiff] at h1
+    calc ‖u - W‖ ^ 2 ≤ (‖Δ‖ * ‖η‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
+      _ = ‖Δ‖ ^ 2 * ‖η‖ ^ 2 := mul_pow _ _ _
+      _ ≤ _ := mul_le_mul_of_nonneg_left hη2 (sq_nonneg _)
+  have hproj := norm_sq_sub_norm_inner_sq_div_le (u := u) hB hW2
+  rw [hu, hWu] at hproj
+  exact hproj.trans hdist
+
+/-- **Second-order normalized-state error for one block (`M = 1`).** Under the hypotheses of
+`exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le`, the corrected
+approximating state for a single block of `q` sites satisfies `ε ≤ C exp(-2γ q/ξ)` for every
+block length `q` and every choice of nonzero complex copy weights with `β_j = ∑_k μ_{j,k}^q` not
+all zero. The constant is independent of the copy weights. -/
+theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_one
+    (hι : ∀ j k, Function.Injective (ι j k))
+    (hdisj : ∀ p p' : (j : Fin b) × Fin (m j), p ≠ p' →
+      ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
+    (hN : ∀ j, Kraus.IsNormal (Aj j)) (hA : ∀ j, IsLeftCanonical (Aj j))
+    {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosDef)
+    (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.transferMap (Aj j) (σ j) = σ j)
+    {lam₂ : ℂ}
+    (hlam : ∀ j μ', Module.End.HasEigenvalue (Kraus.transferMap (Aj j)) μ' →
+      μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
+    (hmix : ∀ j j', j ≠ j' → ∀ μ',
+      Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' → ‖μ'‖ ≤ ‖lam₂‖)
+    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (μ : CopyWeights b m) (q : ℕ), bntWeight μ q ≠ 0 →
+      1 - ‖copyApproxOverlap (repeatedBlockSum Aj ι μ) q 1
+          (ghzAmplitude (bntWeight μ q)) (copyIsometry ι μ q) σ‖ ≤
+        C * Real.exp (-(2 * γ) * q / correlationLength lam₂) := by
+  set x := Real.exp (-γ / correlationLength lam₂) with hx_def
+  have hx0 : 0 < x := Real.exp_pos _
+  have hxq : ∀ q : ℕ, Real.exp (-(2 * γ) * q / correlationLength lam₂) =
+      (x ^ 2) ^ q := fun q => by
+    rw [Real.exp_neg_mul_div_eq_pow, exp_neg_two_mul_div_correlationLength]
+  simp_rw [hxq]
+  have htriv : ∀ (C : ℝ), ∀ (μ : CopyWeights b m) (q : ℕ), 1 ≤ C * (x ^ 2) ^ q →
+      1 - ‖copyApproxOverlap (repeatedBlockSum Aj ι μ) q 1
+          (ghzAmplitude (bntWeight μ q)) (copyIsometry ι μ q) σ‖ ≤ C * (x ^ 2) ^ q :=
+    fun C μ q hu => by
+      linarith [norm_nonneg (copyApproxOverlap (repeatedBlockSum Aj ι μ) q 1
+        (ghzAmplitude (bntWeight μ q)) (copyIsometry ι μ q) σ)]
+  rcases le_or_gt 1 x with hx1 | hx1
+  · refine ⟨1, one_pos, fun μ q _ => htriv 1 μ q ?_⟩
+    rw [one_mul]
+    exact one_le_pow₀ (one_le_pow₀ hx1 (n := 2)) (n := q)
+  have hl : ‖lam₂‖ < 1 := by
+    rw [hx_def, neg_div_correlationLength, Real.exp_lt_one_iff] at hx1
+    have hlog : Real.log ‖lam₂‖ < 0 := by
+      by_contra h
+      nlinarith [not_lt.1 h]
+    rcases (norm_nonneg lam₂).lt_or_eq with hpos | h0
+    · exact (Real.log_neg_iff hpos).1 hlog
+    · rw [← h0, Real.log_zero] at hlog; exact absurd hlog (lt_irrefl 0)
+  obtain ⟨K, hK, q₀, hrow⟩ := exists_norm_relativeRow_sub_le hι hdisj hN hA hσ htr hfix
+    hl hlam hmix hγ0 hγ hx1
+  obtain ⟨Kt, hKt, hnorm⟩ := exists_abs_sum_norm_sq_sum_mpv_sub_le hN hA hσ htr hfix
+    hl hlam hmix hγ0 hγ
+  set Dstar : ℝ := ∑ j, (Dj j : ℝ)
+  have hDstar : 0 ≤ Dstar := Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
+  have hx2 : 0 < x ^ 2 := pow_pos hx0 2
+  have hx21 : x ^ 2 ≤ 1 := pow_le_one₀ hx0.le hx1.le
+  have hxq₀ : 0 < (x ^ 2) ^ q₀ := pow_pos hx2 q₀
+  set Cf : ℝ := 2 * Dstar * K ^ 2 + 4 * Kt ^ 2 + 1 + ((x ^ 2) ^ q₀)⁻¹
+  refine ⟨Cf, by positivity, fun μ q hβ => ?_⟩
+  by_cases hshort : q = 0 ∨ q < q₀
+  · refine htriv Cf μ q ?_
+    have hxle : (x ^ 2) ^ q₀ ≤ (x ^ 2) ^ q := by
+      rcases hshort with h | h
+      · subst h; exact pow_le_one₀ hx2.le hx21
+      · exact pow_le_pow_of_le_one hx2.le hx21 h.le
+    have h1 : 1 ≤ ((x ^ 2) ^ q₀)⁻¹ * (x ^ 2) ^ q := by
+      rw [inv_mul_eq_div, le_div_iff₀ hxq₀, one_mul]; exact hxle
+    have hCf : ((x ^ 2) ^ q₀)⁻¹ ≤ Cf := by
+      have h0 : 0 ≤ 2 * Dstar * K ^ 2 + 4 * Kt ^ 2 := by positivity
+      simp only [Cf]; linarith
+    exact h1.trans (mul_le_mul_of_nonneg_right hCf (by positivity))
+  rw [not_or, not_lt] at hshort
+  obtain ⟨hq0, hq⟩ := hshort
+  by_cases hbig : 1 ≤ Cf * (x ^ 2) ^ q
+  · exact htriv Cf μ q hbig
+  have hsmall : Cf * (x ^ 2) ^ q < 1 := lt_of_not_ge hbig
+  -- Set up the unnormalized overlap and target norm at `M = 1`.
+  set A := repeatedBlockSum Aj ι μ
+  set β := bntWeight μ q
+  set bb : ℝ := ∑ l, ‖β l‖ ^ 2
+  have hbb : 0 < bb := sum_norm_sq_pos_of_ne_zero hβ
+  have hsb : 0 < Real.sqrt bb := Real.sqrt_pos.2 hbb
+  have hβle : ∀ j, ‖β j‖ ≤ Real.sqrt bb := fun j =>
+    Real.le_sqrt_of_sq_le (Finset.single_le_sum (f := fun j => ‖β j‖ ^ 2)
+      (fun _ _ => by positivity) (Finset.mem_univ j))
+  set P := Matrix.polarPos (physicalMatrix (Kraus.block A q))
+  set Sz := ∑ j, star (β j) * mpvOverlap (ofPhysicalMatrixLM ((copyIsometry ι μ q j)ᴴ * P))
+    (fixedPointTensor (σ j)) 1
+  set v := copyApproxVector A q 1 (ghzAmplitude β) (copyIsometry ι μ q) σ
+  set num := ∑ τ, star (v τ) * mpv A (Kraus.blockConfigEquiv (Fin d) 1 q τ)
+  have hnum : num = ((Real.sqrt bb : ℝ) : ℂ)⁻¹ * Sz := by
+    simp only [num, v, sum_star_copyApproxVector_mul_mpv, Sz, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    simp only [ghzAmplitude, star_div₀, Complex.star_def, Complex.conj_ofReal, bb]
+    ring
+  set t := ‖mpvState A q‖
+  have ht1 : ‖mpvState A (1 * q)‖ = t := by
+    change ‖mpvState A (1 * q)‖ = ‖mpvState A q‖
+    rw [one_mul]
+  have hov : t⁻¹ * ‖num‖ ≤
+      ‖copyApproxOverlap A q 1 (ghzAmplitude β) (copyIsometry ι μ q) σ‖ := by
+    rw [copyApproxOverlap_eq, ht1]
+    exact inv_mul_norm_le_norm_of_sum_norm_sq_le_one v _
+      (sum_norm_sq_copyApproxVector_le A q 1 hβ
+        (fun j => conjTranspose_copyIsometry_mul_self hι hdisj (μ.weight_fun_ne_zero j) q)
+        (fun j k h => conjTranspose_copyIsometry_mul_eq_zero hdisj μ q h)
+        (fun j => (hσ j).posSemidef) htr) (norm_nonneg _)
+  -- Relative target-norm lower bound `(t / √bb)² ≥ 1/2`.
+  have ht2_err : |(t / Real.sqrt bb) ^ 2 - 1| ≤ Kt * x ^ q := by
+    have h := hnorm (Real.sqrt bb) β hβle q
+    have hT : t ^ 2 = ∑ s : Fin q → Fin d, ‖∑ j, β j * mpv (Aj j) s‖ ^ 2 := by
+      simp only [t, EuclideanSpace.norm_sq_eq, mpvState_apply, A,
+        mpv_repeatedBlockSum hι hdisj μ hq0]
+      rfl
+    rw [← hT, Real.sq_sqrt hbb.le] at h
+    have he : (t / Real.sqrt bb) ^ 2 - 1 = (t ^ 2 - bb) / bb := by
+      rw [div_pow, Real.sq_sqrt hbb.le]; field_simp
+    rw [he, abs_div, abs_of_pos hbb, div_le_iff₀ hbb]
+    linarith [h]
+  have hKt_half : Kt * x ^ q ≤ 1 / 2 := by
+    have h4 : 4 * Kt ^ 2 * (x ^ 2) ^ q < 1 := by
+      have hle : 4 * Kt ^ 2 ≤ Cf := by
+        have h0 : 0 ≤ 2 * Dstar * K ^ 2 := by positivity
+        simp only [Cf]
+        linarith [inv_nonneg.2 hxq₀.le]
+      exact (mul_le_mul_of_nonneg_right hle (by positivity)).trans_lt hsmall
+    have hsq : (Kt * x ^ q) ^ 2 < (1 / 2) ^ 2 := by
+      rw [mul_pow, ← pow_mul, mul_comm q 2, pow_mul]; linarith
+    exact ((pow_lt_pow_iff_left₀ (by positivity) (by norm_num) two_ne_zero).1 hsq).le
+  have ht2 : 1 / 2 ≤ (t / Real.sqrt bb) ^ 2 := by linarith [(abs_le.1 ht2_err).1]
+  -- Relative quadratic projection bound after dividing by `bb`.
+  have hproj := norm_mpvState_sq_sub_norm_sum_mpvOverlap_sq_div_le (Aj := Aj) hι hdisj μ hq0
+    (fun j => (hσ j).posSemidef) htr hβ
+  have hPnorm := (hrow μ q hq hq0).1
+  have hnum_sq : ‖num‖ ^ 2 = ‖Sz‖ ^ 2 / bb := by
+    rw [hnum, norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hsb,
+      mul_pow, inv_pow, Real.sq_sqrt hbb.le, div_eq_inv_mul]
+  have hdiff_div : (t / Real.sqrt bb) ^ 2 - (‖num‖ / Real.sqrt bb) ^ 2 ≤
+      Dstar * K ^ 2 * (x ^ 2) ^ q := by
+    have hlhs : (t / Real.sqrt bb) ^ 2 - (‖num‖ / Real.sqrt bb) ^ 2 =
+        (t ^ 2 - ‖Sz‖ ^ 2 / bb) / bb := by
+      rw [div_pow, div_pow, Real.sq_sqrt hbb.le, hnum_sq, sub_div]
+    rw [hlhs, div_le_iff₀ hbb]
+    refine hproj.trans ?_
+    have hsq : ‖(P - copyPosLimit ι μ q σ) * copyScaleInv ι μ q‖ ^ 2 ≤
+        K ^ 2 * (x ^ 2) ^ q := by
+      calc _ ≤ (K * x ^ q) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hPnorm 2
+        _ = K ^ 2 * (x ^ 2) ^ q := by rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm q 2]
+    calc _ ≤ (K ^ 2 * (x ^ 2) ^ q) * (Dstar * bb) :=
+          mul_le_mul_of_nonneg_right hsq (by positivity)
+      _ = Dstar * K ^ 2 * (x ^ 2) ^ q * bb := by ring
+  have hmain := one_sub_div_le_two_mul_of_sq_sub_sq_le (by positivity) (by positivity) ht2
+    (by positivity) hdiff_div
+  have hratio : (‖num‖ / Real.sqrt bb) / (t / Real.sqrt bb) = t⁻¹ * ‖num‖ := by
+    rw [div_div_div_cancel_right₀ hsb.ne', div_eq_inv_mul]
+  rw [hratio] at hmain
+  have h2Cf : 2 * Dstar * K ^ 2 ≤ Cf := by
+    have h0 : 0 ≤ 4 * Kt ^ 2 := by positivity
+    simp only [Cf]
+    linarith [inv_nonneg.2 hxq₀.le]
+  calc 1 - ‖copyApproxOverlap A q 1 (ghzAmplitude β) (copyIsometry ι μ q) σ‖
+      ≤ 1 - t⁻¹ * ‖num‖ := by linarith
+    _ ≤ 2 * (Dstar * K ^ 2 * (x ^ 2) ^ q) := hmain
+    _ = (2 * Dstar * K ^ 2) * (x ^ 2) ^ q := by ring
+    _ ≤ Cf * (x ^ 2) ^ q := mul_le_mul_of_nonneg_right h2Cf (by positivity)
+
+/-! ### Unrestricted second-order error (`M ≥ 1`) -/
+
+/-- **Second-order normalized-state error for repeated overlapping blocks (`M ≥ 1`).** Under the
+hypotheses of `exists_approximationError_le_repeatedOverlappingBlockSum`, the corrected
+approximating state satisfies `ε ≤ C y exp(C y)`, `y = M exp(-2γ q/ξ)`, for every number of
+blocks `M ≥ 1`, every block length `q`, and every choice of nonzero complex copy weights with
+`β_j = ∑_k μ_{j,k}^{Mq}` not all zero. The constant is independent of the copy weights.
+
+Project refinement of arXiv:2307.01696, Supplemental Material, Lemma 1′(ii),
+eq. `eq:fid_err_gen_non_normal`, combining the `M = 1` quadratic projection bound
+(`exists_approximationError_le_repeatedOverlappingBlockSum_sq_one`) with the `M ≥ 2` bound
+(`exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le`). -/
+theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq
+    (hι : ∀ j k, Function.Injective (ι j k))
+    (hdisj : ∀ p p' : (j : Fin b) × Fin (m j), p ≠ p' →
+      ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
+    (hN : ∀ j, Kraus.IsNormal (Aj j)) (hA : ∀ j, IsLeftCanonical (Aj j))
+    {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosDef)
+    (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.transferMap (Aj j) (σ j) = σ j)
+    {lam₂ : ℂ}
+    (hlam : ∀ j μ', Module.End.HasEigenvalue (Kraus.transferMap (Aj j)) μ' →
+      μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
+    (hmix : ∀ j j', j ≠ j' → ∀ μ',
+      Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' → ‖μ'‖ ≤ ‖lam₂‖)
+    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ μ : CopyWeights b m, ∀ (q M : ℕ) [NeZero M],
+      bntWeight μ (M * q) ≠ 0 →
+      1 - ‖copyApproxOverlap (repeatedBlockSum Aj ι μ) q M
+          (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ‖ ≤
+        C * (M * Real.exp (-(2 * γ) * q / correlationLength lam₂)) *
+            Real.exp (C * (M * Real.exp (-(2 * γ) * q / correlationLength lam₂))) := by
+  obtain ⟨C₁, hC₁, h₁⟩ := exists_approximationError_le_repeatedOverlappingBlockSum_sq_one
+    hι hdisj hN hA hσ htr hfix hlam hmix hγ0 hγ
+  obtain ⟨C₂, hC₂, h₂⟩ :=
+    exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le
+      hι hdisj hN hA hσ htr hfix hlam hmix hγ0 hγ
+  set C := max C₁ C₂
+  have hC : 0 < C := lt_of_lt_of_le hC₁ (le_max_left _ _)
+  refine ⟨C, hC, fun μ q M _ hβ => ?_⟩
+  set y := (M : ℝ) * Real.exp (-(2 * γ) * q / correlationLength lam₂)
+  have hy0 : 0 ≤ y := by positivity
+  rcases Nat.lt_or_ge M 2 with hM | hM
+  · obtain rfl : M = 1 := by have := NeZero.ne M; omega
+    rw [one_mul] at hβ ⊢
+    have hy1 : y = Real.exp (-(2 * γ) * q / correlationLength lam₂) := by simp [y]
+    calc _ ≤ C₁ * y := by rw [hy1]; exact h₁ μ q hβ
+      _ ≤ C * y := mul_le_mul_of_nonneg_right (le_max_left _ _) hy0
+      _ ≤ C * y * Real.exp (C * y) :=
+          le_mul_of_one_le_right (by positivity) (Real.one_le_exp (by positivity))
+  · exact (h₂ μ q M hM hβ).trans (by gcongr <;> exact le_max_right _ _)
+
+/-- **Second-order normalized-state error for repeated overlapping blocks (`M ≥ 1`), `O`-form.**
+The linear-in-`y` consequence of `exists_approximationError_le_repeatedOverlappingBlockSum_sq`,
+with `y = M exp(-2γ q/ξ)` and a constant independent of the nonzero complex copy weights. -/
+theorem exists_approximationError_le_mul_repeatedOverlappingBlockSum_sq
+    (hι : ∀ j k, Function.Injective (ι j k))
+    (hdisj : ∀ p p' : (j : Fin b) × Fin (m j), p ≠ p' →
+      ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
+    (hN : ∀ j, Kraus.IsNormal (Aj j)) (hA : ∀ j, IsLeftCanonical (Aj j))
+    {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosDef)
+    (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.transferMap (Aj j) (σ j) = σ j)
+    {lam₂ : ℂ}
+    (hlam : ∀ j μ', Module.End.HasEigenvalue (Kraus.transferMap (Aj j)) μ' →
+      μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
+    (hmix : ∀ j j', j ≠ j' → ∀ μ',
+      Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' → ‖μ'‖ ≤ ‖lam₂‖)
+    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ μ : CopyWeights b m, ∀ (q M : ℕ) [NeZero M],
+      bntWeight μ (M * q) ≠ 0 →
+      1 - ‖copyApproxOverlap (repeatedBlockSum Aj ι μ) q M
+          (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ‖ ≤
+        C * (M * Real.exp (-(2 * γ) * q / correlationLength lam₂)) := by
+  obtain ⟨C, hC, h⟩ := exists_approximationError_le_repeatedOverlappingBlockSum_sq
+    hι hdisj hN hA hσ htr hfix hlam hmix hγ0 hγ
+  refine ⟨C * Real.exp C + 1, by positivity, fun μ q M _ hβ => ?_⟩
+  refine le_mul_of_le_mul_exp_of_le hC.le zero_le_one (by positivity) (h μ q M hβ) ?_
   linarith [norm_nonneg (copyApproxOverlap (repeatedBlockSum Aj ι μ) q M
     (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ)]
 
