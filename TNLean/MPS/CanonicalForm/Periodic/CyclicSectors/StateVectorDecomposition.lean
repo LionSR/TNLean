@@ -7,6 +7,7 @@ import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecompositi
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.UnitalCanonicalSpectrum
+import TNLean.MPS.Tensor.Chain.Defs
 import QICLean.Channel.Peripheral.Irreducible.LetterShift
 
 /-!

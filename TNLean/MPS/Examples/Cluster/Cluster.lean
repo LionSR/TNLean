@@ -65,7 +65,6 @@ section Cluster
 
 open scoped Matrix BigOperators ScalarCohomology
 open Matrix Finset MPSTensor
-open Kraus (blockPhysDim blockPhysDim_eq_pow decodeBlock)
 
 noncomputable section
 
@@ -209,41 +208,35 @@ theorem cluster_isNormal : Kraus.IsNormal clusterTensor :=
 
 `clusterBlocked` is the length-`2` physical blocking of `clusterTensor`, presented
 on the physical index `Fin 4 = Fin (2²)`.  Its four matrices are the products
-`A^{w₀}A^{w₁}` indexed in the little-endian order of `decodeBlock`. -/
-
-private lemma cluster_blockPhysDim : blockPhysDim 2 2 = 4 := by
-  simp [blockPhysDim_eq_pow]
+`A^{w₀}A^{w₁}` indexed in the little-endian order of `finFunctionFinEquiv.symm`. -/
 
 /-- The length-`2` blocked cluster tensor, presented on `Fin 4`. -/
 def clusterBlocked : MPSTensor 4 2 :=
-  fun i => Kraus.block clusterTensor 2
-      (Kraus.decodeBlock 2 2 <| Fin.cast cluster_blockPhysDim.symm i)
+  fun i => Kraus.block clusterTensor 2 (finFunctionFinEquiv.symm i)
 
 private lemma clusterBlocked_apply (i : Fin 4) :
     clusterBlocked i =
-      clusterTensor (decodeBlock 2 2 (Fin.cast cluster_blockPhysDim.symm i) 0) *
-        clusterTensor (decodeBlock 2 2 (Fin.cast cluster_blockPhysDim.symm i) 1) := by
+      clusterTensor ((finFunctionFinEquiv.symm i : Fin 2 → Fin 2) 0) *
+        clusterTensor ((finFunctionFinEquiv.symm i : Fin 2 → Fin 2) 1) := by
   simp only [clusterBlocked, Kraus.block_apply]
   simp [List.ofFn_succ, List.ofFn_zero, Kraus.evalWord]
 
-private lemma decodeBlock_cast_val (i : Fin 4) (j : Fin 2) :
-    ((decodeBlock 2 2 (Fin.cast cluster_blockPhysDim.symm i)) j : ℕ) =
+private lemma finFunctionFinEquiv_symm_val (i : Fin 4) (j : Fin 2) :
+    ((finFunctionFinEquiv.symm i : Fin 2 → Fin 2) j : ℕ) =
       i.val / 2 ^ (j : ℕ) % 2 := by
-  unfold Kraus.decodeBlock
-  simp only [Function.comp_apply, finFunctionFinEquiv_symm_apply_val]
-  rfl
+  simp only [finFunctionFinEquiv_symm_apply_val]
 
-private lemma decode_0 : decodeBlock 2 2 (Fin.cast cluster_blockPhysDim.symm 0) = ![0, 0] := by
-  funext j; apply Fin.ext; rw [decodeBlock_cast_val]; fin_cases j <;> decide
+private lemma decode_0 : (finFunctionFinEquiv.symm (0 : Fin 4) : Fin 2 → Fin 2) = ![0, 0] := by
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
 
-private lemma decode_1 : decodeBlock 2 2 (Fin.cast cluster_blockPhysDim.symm 1) = ![1, 0] := by
-  funext j; apply Fin.ext; rw [decodeBlock_cast_val]; fin_cases j <;> decide
+private lemma decode_1 : (finFunctionFinEquiv.symm (1 : Fin 4) : Fin 2 → Fin 2) = ![1, 0] := by
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
 
-private lemma decode_2 : decodeBlock 2 2 (Fin.cast cluster_blockPhysDim.symm 2) = ![0, 1] := by
-  funext j; apply Fin.ext; rw [decodeBlock_cast_val]; fin_cases j <;> decide
+private lemma decode_2 : (finFunctionFinEquiv.symm (2 : Fin 4) : Fin 2 → Fin 2) = ![0, 1] := by
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
 
-private lemma decode_3 : decodeBlock 2 2 (Fin.cast cluster_blockPhysDim.symm 3) = ![1, 1] := by
-  funext j; apply Fin.ext; rw [decodeBlock_cast_val]; fin_cases j <;> decide
+private lemma decode_3 : (finFunctionFinEquiv.symm (3 : Fin 4) : Fin 2 → Fin 2) = ![1, 1] := by
+  funext j; apply Fin.ext; rw [finFunctionFinEquiv_symm_val]; fin_cases j <;> decide
 
 /-- The blocked letter `A⁰A⁰ = (1/√2)|+⟩⟨0|`. -/
 @[simp] lemma clusterBlocked_zero :
@@ -269,14 +262,8 @@ private lemma decode_3 : decodeBlock 2 2 (Fin.cast cluster_blockPhysDim.symm 3) 
 `M₂(ℂ)`.  This is the blocked-tensor form of `cluster_isNBlkInjective_two`. -/
 theorem clusterBlocked_isInjective : Kraus.IsInjective clusterBlocked := by
   have hRange :
-      Set.range clusterBlocked = Set.range (Kraus.block clusterTensor 2) := by
-    ext M
-    constructor
-    · rintro ⟨i, rfl⟩
-      exact ⟨_, rfl⟩
-    · rintro ⟨w, rfl⟩
-      exact ⟨Fin.cast cluster_blockPhysDim ((Kraus.decodeBlockEquiv 2 2).symm w), by
-        simp [clusterBlocked, Fin.cast_cast]⟩
+      Set.range clusterBlocked = Set.range (Kraus.block clusterTensor 2) :=
+    (finFunctionFinEquiv (m := 2) (n := 2)).symm.surjective.range_comp _
   rw [Kraus.IsInjective, hRange]
   exact (Kraus.isNBlkInjective_iff_isInjective_block clusterTensor 2).1
     cluster_isNBlkInjective_two

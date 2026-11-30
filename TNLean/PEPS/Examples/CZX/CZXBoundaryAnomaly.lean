@@ -80,7 +80,9 @@ review's CZX tensor blocked over two sites for the generator.
 Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2584--2591 (the CZX
 MPU), with the two-site blocking of line 2508. -/
 def czxBoundaryFamily : GroupFamily (Multiplicative (ZMod 2)) 4 :=
-  orderTwoFamily (idTensor 4) (blockTwo CZXCompression.reviewCZXTensor)
+  orderTwoFamily (idTensor 4)
+    (reindexPhysical (finProdFinEquiv.symm.trans (finTwoArrowEquiv (Fin 2)).symm)
+      (CZXCompression.reviewCZXTensor.blockOp 2))
 
 /-- The phase gate `S ⊗ S = diag(1, i, i, -1)` on a blocked pair of qubits, `S = diag(1, i)`. -/
 def czxPhaseGate : Matrix (Fin 4) (Fin 4) ℂ :=
@@ -97,15 +99,19 @@ theorem czxPhaseGate_unitary : star czxPhaseGate * czxPhaseGate = 1 := by
 once-blocked decorated CZX tensor of arXiv:2502.20257, `eq:MPU_CZX`. -/
 theorem pairTwist_czxPhaseGate_blockTwo_reviewCZXTensor :
     pairTwist czxPhaseGate (czxPhaseGate.map (starRingEnd ℂ))
-        (blockTwo CZXCompression.reviewCZXTensor) = -CZX.tensor := by
+        (reindexPhysical (finProdFinEquiv.symm.trans (finTwoArrowEquiv (Fin 2)).symm)
+          (CZXCompression.reviewCZXTensor.blockOp 2)) = -CZX.tensor := by
   funext ⟨i, j⟩
   ext l r
-  have hb : ∀ p q : Fin 4, blockTwo CZXCompression.reviewCZXTensor (p, q) =
-      CZXCompression.reviewCZXTensor (((finProdFinEquiv (m := 2) (n := 2)).symm p).1,
-          ((finProdFinEquiv (m := 2) (n := 2)).symm q).1) *
-        CZXCompression.reviewCZXTensor (((finProdFinEquiv (m := 2) (n := 2)).symm p).2,
-          ((finProdFinEquiv (m := 2) (n := 2)).symm q).2) :=
-    fun p q ↦ blockTwo_apply CZXCompression.reviewCZXTensor p q
+  have hb : ∀ p q : Fin 4,
+      reindexPhysical (finProdFinEquiv.symm.trans (finTwoArrowEquiv (Fin 2)).symm)
+          (CZXCompression.reviewCZXTensor.blockOp 2) (p, q) =
+        CZXCompression.reviewCZXTensor (((finProdFinEquiv (m := 2) (n := 2)).symm p).1,
+            ((finProdFinEquiv (m := 2) (n := 2)).symm q).1) *
+          CZXCompression.reviewCZXTensor (((finProdFinEquiv (m := 2) (n := 2)).symm p).2,
+            ((finProdFinEquiv (m := 2) (n := 2)).symm q).2) := by
+    intro p q
+    simp [reindexPhysical]
   simp only [pairTwist, czxPhaseGate, Matrix.map_apply, Matrix.diagonal_apply, ite_smul,
     zero_smul, Finset.sum_ite_eq, Finset.mem_univ, ite_true, Matrix.smul_apply, Pi.neg_apply,
     Matrix.neg_apply, CZX.tensor_apply_pair, hb]
@@ -143,7 +149,8 @@ private theorem family_tensor_eq (g : Multiplicative (ZMod 2)) :
     simp [czxSign]
   · change CZX.tensor = czxSign (Multiplicative.ofAdd 1) •
       pairTwist czxPhaseGate (czxPhaseGate.map (starRingEnd ℂ))
-        (blockTwo CZXCompression.reviewCZXTensor)
+        (reindexPhysical (finProdFinEquiv.symm.trans (finTwoArrowEquiv (Fin 2)).symm)
+          (CZXCompression.reviewCZXTensor.blockOp 2))
     rw [pairTwist_czxPhaseGate_blockTwo_reviewCZXTensor]
     simp [czxSign]
 
@@ -156,7 +163,9 @@ private theorem twistedFamily_tensor_eq (g : Multiplicative (ZMod 2)) :
     rw [pairTwist_idTensor czxPhaseGate_unitary]
     simp [czxSign]
   · change pairTwist czxPhaseGate (czxPhaseGate.map (starRingEnd ℂ))
-        (blockTwo CZXCompression.reviewCZXTensor) = czxSign (Multiplicative.ofAdd 1) • CZX.tensor
+        (reindexPhysical (finProdFinEquiv.symm.trans (finTwoArrowEquiv (Fin 2)).symm)
+          (CZXCompression.reviewCZXTensor.blockOp 2)) =
+      czxSign (Multiplicative.ofAdd 1) • CZX.tensor
     rw [pairTwist_czxPhaseGate_blockTwo_reviewCZXTensor]
     simp [czxSign]
 
@@ -210,8 +219,9 @@ theorem czxBoundaryFamily_anomalyClass_ne_zero :
 /-- The pairing of `m = 2 n` consecutive boundary spins into `n` blocked sites, the pair
 `(c_{2k}, c_{2k+1})` being the blocked site `k` in the order `2 a + b`. -/
 def czxBoundaryPairing (n m : ℕ) (hm : n * 2 = m) : (Fin n → Fin 4) ≃ (Fin m → Fin 2) :=
-  ((Equiv.arrowCongr (Equiv.refl (Fin n)) (twoSiteBlockEquiv 2)).trans
-      (Kraus.blockedConfigEquiv 2 n 2)).trans
+  ((Equiv.arrowCongr (Equiv.refl (Fin n))
+      (finProdFinEquiv.symm.trans (finTwoArrowEquiv (Fin 2)).symm)).trans
+      (Kraus.blockConfigEquiv (Fin 2) n 2)).trans
     (Equiv.arrowCongr (finCongr hm) (Equiv.refl (Fin 2)))
 
 /-- The review's operator on `2 n` boundary spins is the operator of the generator of the
@@ -221,11 +231,14 @@ theorem mpo_reviewCZXTensor_eq_reindex (n m : ℕ) (hm : n * 2 = m) :
       Matrix.reindex (czxBoundaryPairing n m hm) (czxBoundaryPairing n m hm)
         (mpo (czxBoundaryFamily.tensor orderTwoGen) n) := by
   subst hm
-  change _ = Matrix.reindex _ _ (mpo (blockTwo CZXCompression.reviewCZXTensor) n)
-  rw [mpo_blockTwo_eq_reindex_blockTensor, mpo_blockTensor_eq_reindex]
+  change _ = Matrix.reindex _ _
+    (mpo (reindexPhysical (finProdFinEquiv.symm.trans (finTwoArrowEquiv (Fin 2)).symm)
+      (CZXCompression.reviewCZXTensor.blockOp 2)) n)
+  rw [mpo_reindexPhysical, mpo_blockOp]
   ext σ τ
   simp only [Matrix.reindex_apply, Matrix.submatrix_apply, czxBoundaryPairing,
-    Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.apply_symm_apply]
+    reindexPhysicalConfigEquiv, Equiv.symm_trans_apply, Equiv.symm_symm,
+    Equiv.apply_symm_apply]
   rfl
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
