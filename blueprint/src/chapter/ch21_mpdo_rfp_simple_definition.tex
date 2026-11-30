@@ -223,30 +223,9 @@
     convention on the inverse of zero.
 \end{proof}
 
-\begin{definition}[Word encoded by a physical-block index]
-    \label{def:mpdo_word_of_block}
-    \lean{Kraus.wordOfBlock}
-    \leanok
-    A physical index for an $L$-site block determines a word by decoding the
-    index into its $L$ original physical letters and listing them in site order.
-\end{definition}
-
-\begin{lemma}[Length of an encoded physical-block word]
-    \label{lem:mpdo_length_word_of_block}
-    \lean{Kraus.length_wordOfBlock}
-    \leanok
-    \uses{def:mpdo_word_of_block}
-    The word encoded by an $L$-site physical-block index has length $L$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpdo_word_of_block}
-    This follows from the fixed-length block-word encoding.
-\end{proof}
-
 \begin{lemma}[Scaling law for physically blocked MPO tensors]
     \label{thm:mpdo_block_tensor_scalar_scaling}
-    \lean{MPTensor.blockOp_smul, MPOTensor.blockTensor_smul}
+    \lean{MPTensor.blockOp_smul}
     \leanok
     \uses{def:mpdo_physical_blocking}
     Let $M$ be an MPO tensor and let $c\in\mathbb C$. For every blocking length
@@ -258,10 +237,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpdo_physical_blocking,lem:mpdo_eval_word_scalar_scaling,lem:mpdo_length_word_of_block}
+    \uses{def:mpdo_physical_blocking,lem:mpdo_eval_word_scalar_scaling}
     Unfolding physical blocking and applying
-    Lemma~\ref{lem:mpdo_eval_word_scalar_scaling} to the two encoded words of
-    length $L$ from Lemma~\ref{lem:mpdo_length_word_of_block} gives
+    Lemma~\ref{lem:mpdo_eval_word_scalar_scaling} to the length-$L$ paired word gives
     $(cM)^{[L]}=c^L M^{[L]}$.
 \end{proof}
 

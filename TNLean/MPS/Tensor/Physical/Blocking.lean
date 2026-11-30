@@ -80,31 +80,6 @@ theorem reindexPhysical_nestedBlockEquiv_block_block (A : MPTensor α (Fin D))
     Kraus.evalWord A (List.ofFn σ)
   exact congrArg (Kraus.evalWord A) (List.ofFn_congr (Nat.mul_comm e m).symm σ).symm
 
-/-- `nestedBlockEquiv` on numbered blocked alphabets: a blocked index of length `m * n` read as
-`n` blocked indices of length `m`, decoding with `Kraus.decodeBlockEquiv` at both levels. This is
-the identification used where the blocked alphabet stays numbered, as for matrix product
-operators; arXiv:1703.09188, Proposition III.3, lines 405--426. -/
-noncomputable def directIteratedBlockEquiv (d m n : ℕ) :
-    Fin (Kraus.blockPhysDim d (m * n)) ≃ Fin (Kraus.blockPhysDim (Kraus.blockPhysDim d m) n) :=
-  (Kraus.decodeBlockEquiv d (m * n)).trans <|
-    (nestedBlockEquiv (Fin d) (p := m * n) (m := m) (e := n) rfl).trans <|
-      (Equiv.arrowCongr (Equiv.refl (Fin n)) (Kraus.decodeBlockEquiv d m).symm).trans
-        (Kraus.decodeBlockEquiv _ n).symm
-
-/-- Flattening the `n` decoded blocks of `directIteratedBlockEquiv d m n i` recovers the
-decoded word of `i`. -/
-theorem flattenBlockedWord_wordOfBlock_directIteratedBlockEquiv (d m n : ℕ)
-    (i : Fin (Kraus.blockPhysDim d (m * n))) :
-    Kraus.flattenBlockedWord d m
-        (Kraus.wordOfBlock (Kraus.blockPhysDim d m) n (directIteratedBlockEquiv d m n i)) =
-      Kraus.wordOfBlock d (m * n) i := by
-  rw [Kraus.wordOfBlock, ← Kraus.ofFn_blockedConfigEquiv, Kraus.blockedConfigEquiv_eq]
-  simp only [directIteratedBlockEquiv, nestedBlockEquiv, Equiv.trans_apply,
-    Equiv.arrowCongr_apply, Function.comp_def, ← Kraus.decodeBlockEquiv_apply,
-    Equiv.apply_symm_apply, Equiv.refl_symm, Equiv.refl_apply]
-  simp only [Kraus.wordOfBlock, Kraus.decodeBlockEquiv_apply]
-  exact (List.ofFn_congr (Nat.mul_comm m n) (Kraus.decodeBlock d (m * n) i)).symm
-
 /-! ### The Kronecker-power lift of a physical-index operator through blocking
 
 For a physical-index operator `P` from `β` to `α`, the blocked operator `blockKron` acts on

@@ -68,8 +68,8 @@ theorem hamiltonian_parentChainInteraction_gap_of_overlapping_interval_gaps
   have hWU := hPL.ker_le_of_le hLL
   have hWV := hPR.ker_le_of_le hLR
   have hTwice := smul_le_smul_of_nonneg_left ((add_le_add
-      (hPL.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue hκ hLeft)
-      (hPR.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue hκ hRight)).trans
+      (hPL.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue hLeft)
+      (hPR.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue hRight)).trans
       ((add_le_add hLL hLR).trans_eq (two_smul ℂ _).symm))
     (Complex.zero_le_real.mpr (by norm_num : (0 : ℝ) ≤ 1 / 2))
   have hLower : ((κ / 2 : ℝ) : ℂ) •

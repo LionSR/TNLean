@@ -22,8 +22,6 @@ chain length `N`, the closed operator is multiplied by `c ^ N`, not by
   closed MPO by `c ^ N`.
 * `MPOTensor.mpo_letterwise_smul`: scaling each letter `M^{ij}` by its own scalar `c i j`
   multiplies the `(σ, τ)` entry of the closed MPO by `∏_k c (σ k) (τ k)`.
-* `MPOTensor.blockTensor_smul`: length-`L` blocking turns a scalar `c` into
-  `c ^ L`.
 * `MPOTensor.normalizedMPO_smul`: the normalized density operator is unchanged
   by any nonzero complex rescaling of the tensor.
 * `MPOTensor.isMPDO_smul_ofReal_iff`: MPDO is invariant under strictly positive
@@ -97,15 +95,6 @@ theorem mpo_letterwise_smul (c : α → α → ℂ) (M : MPTensor (α × α) (Fi
         mpo M N σ τ := by
   simp only [mpo_apply, mpoMatrixEntry]
   rw [evalWord_ofFn_letterwise_smul, Matrix.trace_smul, smul_eq_mul]
-
-/-- Exact scalar law for physical blocking: an `L`-site block carries `c ^ L`.
-
-Project-derived from the positive physical blocking at arXiv:1606.00608,
-line 815, using the project's explicit block-word encoding. -/
-theorem blockTensor_smul {d : ℕ} (c : ℂ) (M : MPOTensor d D) (L : ℕ) :
-    blockTensor (c • M) L = c ^ L • blockTensor M L := by
-  funext ⟨i, j⟩
-  exact congrFun (MPTensor.blockOp_smul c M L) _
 
 /-- Rescaling the tensor by a nonzero complex scalar leaves every normalized
 density operator unchanged.  At chain length `N` the closed operator and its

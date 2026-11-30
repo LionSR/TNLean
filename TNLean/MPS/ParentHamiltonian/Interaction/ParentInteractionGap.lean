@@ -118,7 +118,7 @@ theorem IsParentInteraction.exists_uniform_gap_of_canonical_gap
       (posSemidef_hamiltonian_parentRingInteraction A R N)
       (ManyBody.Interaction.posSemidef_hamiltonian_translationInvariant
         (Matrix.isPositive_toEuclideanLin_iff.mp hh.isPositive))
-      hκ hC hγ (hComp N).1 (hComp N).2 (hGap N)⟩
+      hκ hC (hComp N).1 (hComp N).2 (hGap N)⟩
 
 /-- Every fixed positive parent interaction of a canonical tensor has a uniform
 gap on the rings at the supplied simultaneous injectivity range plus one.

@@ -89,7 +89,7 @@ theorem exists_uniform_hamiltonian_translationInvariant_gap_of_compact_canonical
     (posSemidef_hamiltonian_parentRingInteraction (A x) R N)
     (ManyBody.Interaction.posSemidef_hamiltonian_translationInvariant
       (Matrix.isPositive_toEuclideanLin_iff.mp (hParent x).isPositive))
-    hκ hC hγ hLowerN (hComparison N).2 (hGap x hx N hN)
+    hκ hC hLowerN (hComparison N).2 (hGap x hx N hN)
 
 /-- The compact normal-family gap holds for continuous positive parent
 interactions at every fixed range \(R\ge D^4+1\), on all rings of \(N\ge R\) sites.

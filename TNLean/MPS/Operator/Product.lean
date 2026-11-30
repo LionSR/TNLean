@@ -15,4 +15,3 @@ import TNLean.MPS.Operator.Product.DirectSum
 import TNLean.MPS.Operator.Product.OperatorProduct
 import TNLean.MPS.Operator.Product.OperatorProductBlockDiagonal
 import TNLean.MPS.Operator.Product.PhysicalAdjoint
-import TNLean.MPS.Operator.Product.PhysicalBlocking

@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import TNLean.MPS.Operator.Defs
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # Matrix Product Unitaries — core definition and blocking preservation
@@ -25,7 +25,7 @@ Cirac--Perez-Garcia--Schuch--Verstraete:
 ## Main definitions
 
 * `IsMPU` — the all-`N>1` MPU predicate (Section III, eq. `UisUnitary`).
-* `IsMPU.blockTensor` — physical blocking preserves the MPU property
+* `IsMPU.blockOp` — physical blocking preserves the MPU property
   (Section II, Definition `blocking`).
 
 ## References
@@ -135,14 +135,5 @@ lemma IsMPU.blockOp {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (L : ℕ) (
       _ ≤ N * L := Nat.mul_le_mul_left N hL'
   exact Matrix.reindex_mem_unitaryGroup (Kraus.blockConfigEquiv α N L).symm (mpo U (N * L))
     (hU.mpo_mem_unitaryGroup hNL)
-
-/-- Physical blocking preserves the MPU property: if `U` generates MPU then
-`blockTensor U L` also generates MPU for every `L > 0`.
-
-Source: Cirac--Perez-Garcia--Schuch--Verstraete, Section II "Basics in Matrix
-Product Vectors", Definition `blocking`, lines 297--305. -/
-lemma IsMPU.blockTensor {d : ℕ} {U : MPOTensor d D} (hU : IsMPU U) (L : ℕ) (hL : 0 < L) :
-    IsMPU (blockTensor U L) :=
-  (hU.blockOp L hL).reindexPhysical (Kraus.decodeBlockEquiv d L)
 
 end MPOTensor

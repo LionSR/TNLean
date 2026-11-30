@@ -86,7 +86,7 @@ theorem IsParentInteraction.exists_hamiltonian_chainTranslates_uniform_gap_of_ca
       (posSemidef_hamiltonian_parentChainInteraction A R N)
       (posSemidef_hamiltonian_chainTranslates
         (Matrix.isPositive_toEuclideanLin_iff.mp hh.isPositive) N)
-      hκ hC hγ (hComp N).1 (hComp N).2 (hGap N hN)⟩
+      hκ hC (hComp N).1 (hComp N).2 (hGap N hN)⟩
 
 /-- A supplied uniform gap of the Hamiltonians of the canonical parent interactions on the open
 chain transfers to the open-chain translates of a compact continuous family of positive parent
@@ -126,7 +126,7 @@ theorem exists_uniform_hamiltonian_chainTranslates_gap_of_compact_canonical_gap
   exact ManyBody.forall_hasEigenvalue_of_smul_le_of_le_smul
     (posSemidef_hamiltonian_parentChainInteraction (A x) R N)
     (posSemidef_hamiltonian_chainTranslates
-      (Matrix.isPositive_toEuclideanLin_iff.mp (hParent x).isPositive) N) hκ hC hγ
+      (Matrix.isPositive_toEuclideanLin_iff.mp (hParent x).isPositive) N) hκ hC
     (by simpa only [hamiltonian_chainTranslates_smul] using
       hamiltonian_chainTranslates_mono hLocal N)
     (hComparison N).2 (hGap x hx N hN)

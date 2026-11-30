@@ -55,7 +55,7 @@ prefix Hamiltonian on the longer chain is `0` or at least the gap. This is the f
 interpretation of the local gap in Nachtergaele, arXiv:cond-mat/9410110, condition C2,
 lines 1045--1056. -/
 theorem hamiltonian_prefix_parentChainInteraction_gap_of_local_gap
-    (A : MPTensor α (Fin D)) {R n q : ℕ} {κ : ℝ} (hκ : 0 < κ)
+    (A : MPTensor α (Fin D)) {R n q : ℕ} {κ : ℝ} (_hκ : 0 < κ)
     (hGap : ∀ μ : ℂ, Module.End.HasEigenvalue
       (Matrix.toEuclideanLin (parentChainInteraction A R n).hamiltonian) μ →
         μ = 0 ∨ (κ : ℂ) ≤ μ) :
@@ -67,7 +67,7 @@ theorem hamiltonian_prefix_parentChainInteraction_gap_of_local_gap
       A (L := R) (n := n) (r := q) (p := n) le_rfl
   exact ContinuousLinearMap.forall_hasEigenvalue_of_conj_rightFiberwiseMap
     (rightSpectatorConfigLinearIsometryEquiv n q) _
-    (Matrix.toEuclideanLin (parentChainInteraction A R n).hamiltonian) hκ
+    (Matrix.toEuclideanLin (parentChainInteraction A R n).hamiltonian)
     (Matrix.isPositive_toEuclideanLin_iff.mpr (posSemidef_hamiltonian_parentChainInteraction A R n))
     (by simpa only [LinearEquiv.conj_apply, LinearMap.comp_assoc,
       hamiltonian_prefix_parentChainInteraction_self_eq_hamiltonian_parentChainInteraction] using!
@@ -81,7 +81,7 @@ is the fixed-ambient form of Nachtergaele's condition C2, arXiv:cond-mat/9410110
 lines 1045--1056. -/
 theorem hamiltonian_restrict_parentChainInteraction_gap_of_local_gap
     (A : MPTensor α (Fin D)) {R W N n : ℕ} (hR : 0 < R) (hRW : R ≤ W)
-    (hWn : W ≤ n) (hnN : n ≤ N) {κ : ℝ} (hκ : 0 < κ)
+    (hWn : W ≤ n) (hnN : n ≤ N) {κ : ℝ} (_hκ : 0 < κ)
     (hGap : ∀ μ : ℂ, Module.End.HasEigenvalue
       (Matrix.toEuclideanLin (parentChainInteraction A R W).hamiltonian) μ →
         μ = 0 ∨ (κ : ℂ) ≤ μ) :
@@ -92,7 +92,7 @@ theorem hamiltonian_restrict_parentChainInteraction_gap_of_local_gap
   have hConj := hamiltonian_restrict_parentChainInteraction_conj_cyclicActiveBlock A hR hRW hWn hnN
   exact ContinuousLinearMap.forall_hasEigenvalue_of_conj_rightFiberwiseMap
     (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W (hWn.trans hnN) ⟨n - W, by omega⟩) _
-    (Matrix.toEuclideanLin (parentChainInteraction A R W).hamiltonian) hκ
+    (Matrix.toEuclideanLin (parentChainInteraction A R W).hamiltonian)
     (Matrix.isPositive_toEuclideanLin_iff.mpr (posSemidef_hamiltonian_parentChainInteraction A R W))
     (by simpa only [LinearEquiv.conj_apply, LinearMap.comp_assoc] using! hConj)
     hGap

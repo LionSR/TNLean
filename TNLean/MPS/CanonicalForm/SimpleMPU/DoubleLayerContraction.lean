@@ -11,7 +11,7 @@ import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Algebra.Matrix.RankOneSandwich
 import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
 import TNLean.MPS.Tensor.Physical.BlockingTransfer
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Operator.Unitary.Simple
 import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
 
@@ -48,26 +48,6 @@ theorem doubleLayerTensor_reindexPhysical_eq {α' : Type*} [Fintype α] [Fintype
     doubleLayerTensor (reindexPhysical e U) = reindexPhysical e (doubleLayerTensor U) := by
   funext ⟨i, j⟩
   exact doubleLayerTensor_reindexPhysical e U i j
-
-/-- Physical blocking commutes with formation of the physical-adjoint double
-layer. This is the local compatibility used when applying `WIsom` after
-blocking.
-
-Source: arXiv:1703.09188, lines 390--405. -/
-theorem doubleLayerTensor_blockTensor {d : ℕ} (U : MPOTensor d D) (L : ℕ) :
-    doubleLayerTensor (blockTensor U L) = blockTensor (doubleLayerTensor U) L := by
-  rw [blockTensor, doubleLayerTensor_reindexPhysical_eq, doubleLayerTensor_blockOp]
-  rfl
-
-/-- A blocked double-layer letter encoded by two finite words is their
-unblocked double-layer word evaluation. -/
-@[simp] theorem doubleLayerTensor_blockTensor_decodeBlockEquiv_symm {d : ℕ}
-    (U : MPOTensor d D) (L : ℕ) (σ τ : Fin L → Fin d) :
-    doubleLayerTensor (blockTensor U L)
-        ((Kraus.decodeBlockEquiv d L).symm σ, (Kraus.decodeBlockEquiv d L).symm τ) =
-      evalWord (doubleLayerTensor U) (List.ofFn σ) (List.ofFn τ) := by
-  rw [doubleLayerTensor_blockTensor, blockTensor_apply]
-  simp [Kraus.wordOfBlock]
 
 /-- Contract the two physical legs of an MPO letter against a physical matrix.
 The transpose in the coefficient makes `contractPhysical W (single j i 1) = W (i, j)`.
@@ -142,12 +122,6 @@ theorem normalizedDiagonal_blockOp [Fintype α] [DecidableEq α] (L : ℕ)
   rw [← hprod, smul_pow]
   congr 1
   simp [List.ofFn_const]
-
-/-- The normalized diagonal turns physical blocking into matrix powers. -/
-theorem normalizedDiagonal_blockTensor {d : ℕ} [NeZero d] (L : ℕ)
-    (W : MPOTensor d D) :
-    normalizedDiagonal (blockTensor W L) = normalizedDiagonal W ^ L := by
-  rw [blockTensor, normalizedDiagonal_reindexPhysical, normalizedDiagonal_blockOp]
 
 /-- A normalized physical-diagonal power is the normalized sum of diagonal
 open words.
@@ -241,19 +215,6 @@ theorem normalizedDiagonal_doubleLayerTensor_blockOp [Fintype α] [DecidableEq �
       exact Matrix.submatrix_mul_equiv (E ^ L) E
         finProdFinEquiv.symm finProdFinEquiv.symm finProdFinEquiv.symm
 
-/-- The exact normalized diagonal after blocking is the corresponding power of
-the normalized transfer matrix. Both sides use the explicit encoding
-`Fin D × Fin D ≃ Fin (D * D)` in the same orientation.
-
-Source: arXiv:1703.09188, lines 397--405. -/
-theorem normalizedDiagonal_doubleLayerTensor_blockTensor {d : ℕ} [NeZero d]
-    (U : MPOTensor d D) (L : ℕ) :
-    normalizedDiagonal (doubleLayerTensor (blockTensor U L)) =
-      (transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ L).submatrix
-        finProdFinEquiv.symm finProdFinEquiv.symm := by
-  rw [blockTensor, doubleLayerTensor_reindexPhysical_eq, normalizedDiagonal_reindexPhysical,
-    normalizedDiagonal_doubleLayerTensor_blockOp]
-
 /-- At the MPU stabilization exponent, the normalized blocked double-layer
 diagonal is the explicitly reindexed rank-one transfer projector.
 
@@ -269,22 +230,6 @@ theorem IsMPU.normalizedDiagonal_doubleLayerTensor_blockOp_eq_vecMulVec
         (hU.normalizedTransferStabilization hD).left).submatrix
           finProdFinEquiv.symm finProdFinEquiv.symm := by
   rw [normalizedDiagonal_doubleLayerTensor_blockOp]
-  rw [(hU.normalizedTransferStabilization hD).power_eq]
-
-/-- At the MPU stabilization exponent, the normalized blocked double-layer
-diagonal is the explicitly reindexed rank-one transfer projector.
-
-Source: arXiv:1703.09188, lines 397--405. -/
-theorem IsMPU.normalizedDiagonal_doubleLayerTensor_blockTensor_eq_vecMulVec
-    {d : ℕ} [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U) (hD : 1 < D) :
-    normalizedDiagonal
-        (doubleLayerTensor (MPOTensor.blockTensor U
-          (hU.normalizedTransferStabilization hD).exponent)) =
-      (Matrix.vecMulVec
-        (hU.normalizedTransferStabilization hD).right
-        (hU.normalizedTransferStabilization hD).left).submatrix
-          finProdFinEquiv.symm finProdFinEquiv.symm := by
-  rw [normalizedDiagonal_doubleLayerTensor_blockTensor]
   rw [(hU.normalizedTransferStabilization hD).power_eq]
 
 /-- A supplied trace-one rank-one normalized transfer power at exponent \(J\)
@@ -323,26 +268,6 @@ theorem normalizedDiagonal_blockOp_mul_sq_eq_vecMulVec_of_transfer_power
       transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J = R := hpower
   rw [normalizedDiagonal_doubleLayerTensor_blockOp, pow_mul, hpowerR, hRpow]
   rfl
-
-/-- A supplied trace-one rank-one normalized transfer power at exponent \(J\)
-remains the same rank-one projector after the further positive \(D^2\)
-blocking, so the normalized diagonal of the direct length-\(JD^2\) block is the
-explicitly reindexed projector.
-
-Source: arXiv:1703.09188, lines 397--405. -/
-theorem normalizedDiagonal_blockTensor_mul_sq_eq_vecMulVec_of_transfer_power
-    {d : ℕ} [NeZero d] [NeZero D] (U : MPOTensor d D)
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (hρtrace : Matrix.trace ρ = 1)
-    (J : ℕ)
-    (hpower : transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J =
-      Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec) :
-    normalizedDiagonal (doubleLayerTensor (blockTensor U (J * (D * D)))) =
-      Matrix.vecMulVec
-        (fun x : Fin (D * D) ↦ ρ.vec (finProdFinEquiv.symm x))
-        (fun x : Fin (D * D) ↦
-          (1 : Matrix (Fin D) (Fin D) ℂ).vec (finProdFinEquiv.symm x)) := by
-  rw [blockTensor, doubleLayerTensor_reindexPhysical_eq, normalizedDiagonal_reindexPhysical]
-  exact normalizedDiagonal_blockOp_mul_sq_eq_vecMulVec_of_transfer_power U ρ hρtrace J hpower
 
 /-- The normalized double-layer diagonal of an MPU in canonical form II
 stabilizes at the positive exponent \(J=\max(D^2-1,1)\) to the vectorized
@@ -735,30 +660,5 @@ theorem IsMPU.blockOp_normalizedDiagonal_sandwich_residual_prod_eq_zero
     rfl
   exact hV.normalizedDiagonal_mul_prod_residualSlice_mul_normalizedDiagonal_eq_zero
     hm X ρ' Φ' hE
-
-/-- If a normalized transfer power is rank one, every nonempty residual word
-of the corresponding blocked double layer is annihilated by its normalized
-diagonal. This theorem performs the physical blocking, explicit product-index
-reindexing, mixed-trace extraction, trace rotation, and rank-one sandwich.
-
-Source: arXiv:1703.09188, equation `ESE=0`, lines 405--409. -/
-theorem IsMPU.blocked_normalizedDiagonal_sandwich_residual_prod_eq_zero
-    {d : ℕ} [NeZero d] {U : MPOTensor d D} (hU : IsMPU U)
-    (J : ℕ) (hJ : 0 < J) (ρ Φ : Fin D × Fin D → ℂ)
-    (hpower : transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J =
-      Matrix.vecMulVec ρ Φ)
-    {m : ℕ} (hm : 0 < m)
-    (X : Fin m → Matrix (Fin (Kraus.blockPhysDim d J))
-      (Fin (Kraus.blockPhysDim d J)) ℂ) :
-    let V := MPOTensor.blockTensor U J
-    normalizedDiagonal (doubleLayerTensor V) *
-        (List.ofFn (fun k ↦ residualSlice (doubleLayerTensor V) (X k))).prod *
-      normalizedDiagonal (doubleLayerTensor V) = 0 := by
-  dsimp only
-  rw [MPOTensor.blockTensor, doubleLayerTensor_reindexPhysical_eq,
-    normalizedDiagonal_reindexPhysical]
-  simp_rw [residualSlice_reindexPhysical]
-  exact hU.blockOp_normalizedDiagonal_sandwich_residual_prod_eq_zero J hJ ρ Φ hpower hm
-    (fun k ↦ Matrix.reindex (Kraus.decodeBlockEquiv d J) (Kraus.decodeBlockEquiv d J) (X k))
 
 end MPOTensor
