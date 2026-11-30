@@ -268,12 +268,13 @@ letter by letter: `(T_g T_h)^{ij} = W_{g,h} T_{gh}^{ij} V_{g,h}`.
 
 Source: arXiv:2203.12563, equation `fusiontensorG`, `Papers/2203.12563/REsubmission.tex`
 lines 641--656, with the fusion tensors of `fusiontensorG2` (lines 1002--1026). -/
-def FusionData.IsClosed (fd : FusionData F) : Prop :=
+def FusionData.IsClosed {α : Type*} [Fintype α] {F : GroupFamily G α}
+    (fd : FusionData F) : Prop :=
   ∀ g h i, mulTensor (F.tensor g) (F.tensor h) i = fd.W g h * F.tensor (g * h) i * fd.V g h
 
 /-- Closed fusion in terms of the two physical indices. -/
-theorem FusionData.IsClosed.mulTensor_apply {fd : FusionData F} (hfd : fd.IsClosed)
-    (g h : G) (i k : Fin d) :
+theorem FusionData.IsClosed.mulTensor_apply {α : Type*} [Fintype α] {F : GroupFamily G α}
+    {fd : FusionData F} (hfd : fd.IsClosed) (g h : G) (i k : α) :
     mulTensor (F.tensor g) (F.tensor h) (i, k) = fd.W g h * F.tensor (g * h) (i, k) * fd.V g h :=
   hfd g h (i, k)
 

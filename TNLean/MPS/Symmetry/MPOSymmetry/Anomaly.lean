@@ -8,7 +8,11 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.Symmetry.MPOSymmetry.Anomaly
 
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.DiagonalTwist
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.DomainWallDetector
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.PermutedBlocksGauge
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.PhysicalTwistAnomaly
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.TimeReversalAnomaly
