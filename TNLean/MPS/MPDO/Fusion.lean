@@ -21,6 +21,7 @@ import TNLean.MPS.MPDO.Fusion.BNTTripleFusionComparison
 import TNLean.MPS.MPDO.Fusion.BNTTripleFusionSeparation
 import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
 import TNLean.MPS.MPDO.Fusion.BlockedCompleteZipper
+import TNLean.MPS.MPDO.Fusion.DualRepresentationFusion
 import TNLean.MPS.MPDO.Fusion.RFPPositiveFusionDecomposition
 import TNLean.MPS.MPDO.Fusion.VerticalCopyBlocks
 import TNLean.MPS.MPDO.Fusion.VerticalProductCornerComparison
