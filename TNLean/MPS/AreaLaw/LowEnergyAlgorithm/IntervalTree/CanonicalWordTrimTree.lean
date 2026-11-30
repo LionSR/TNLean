@@ -65,15 +65,16 @@ def canonicalWordTrimTreeGood {L q width : ℕ} (hwidth : 1 ≤ width)
           (interval L J.1 J.2)).toLinearEquiv.toLinearMap)}
 
 /-- Every node of the canonical tree has dimension at most `count`, for every coordinate, when
-the leaves have dimension at most `count` and every family has at most `D²` operators with
-`D^{2k} s ≤ count`. -/
-theorem finrank_balancedIntervalSpace_canonicalWordTrimOperation_le {L q width D power s count : ℕ}
+the leaves have dimension at most `count` and every family has at most `B` operators with
+`B^k s ≤ count`. -/
+theorem finrank_balancedIntervalSpace_canonicalWordTrimOperation_le_of_bound
+    {L q width B power s count : ℕ}
     (hwidth : 1 ≤ width) (hq : 1 ≤ q) (N : LongIntervalIndex L width → ℕ)
     (F : ∀ J : LongIntervalIndex L width,
       Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
         EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))
-    (hN : ∀ J, N J ≤ D ^ 2) {xi : ℝ} (hxi0 : 0 ≤ xi) (hxi1 : xi ≤ 1)
-    (hleaf : q ^ width ≤ count) (hcount : D ^ (2 * power) * s ≤ count)
+    (hN : ∀ J, N J ≤ B) {xi : ℝ} (hxi0 : 0 ≤ xi) (hxi1 : xi ≤ 1)
+    (hleaf : q ^ width ≤ count) (hcount : B ^ power * s ≤ count)
     (U : IntervalSamplingChoices L q) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
     Module.finrank ℂ (balancedIntervalSpace (canonicalWordTrimOperation N F power s xi U)
       width hwidth p r) ≤ count := by
@@ -88,9 +89,23 @@ theorem finrank_balancedIntervalSpace_canonicalWordTrimOperation_le {L q width D
     rw [dite_eq_left hrL', dite_eq_left hlong]
     refine (finrank_canonicalSampledIntervalWordTrim_le _ power s xi _ _).trans
       (le_trans ?_ hcount)
-    calc N ⟨(p, r), hpj.trans hjr, hrL', hlong⟩ ^ power * s ≤ (D ^ 2) ^ power * s :=
-          Nat.mul_le_mul_right s (Nat.pow_le_pow_left (hN _) power)
-      _ = D ^ (2 * power) * s := by rw [← pow_mul]
+    exact Nat.mul_le_mul_right s (Nat.pow_le_pow_left (hN _) power)
+
+/-- Every node of the canonical tree has dimension at most `count`, for every coordinate, when
+the leaves have dimension at most `count` and every family has at most `D²` operators with
+`D^{2k} s ≤ count`. -/
+theorem finrank_balancedIntervalSpace_canonicalWordTrimOperation_le {L q width D power s count : ℕ}
+    (hwidth : 1 ≤ width) (hq : 1 ≤ q) (N : LongIntervalIndex L width → ℕ)
+    (F : ∀ J : LongIntervalIndex L width,
+      Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
+        EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))
+    (hN : ∀ J, N J ≤ D ^ 2) {xi : ℝ} (hxi0 : 0 ≤ xi) (hxi1 : xi ≤ 1)
+    (hleaf : q ^ width ≤ count) (hcount : D ^ (2 * power) * s ≤ count)
+    (U : IntervalSamplingChoices L q) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
+    Module.finrank ℂ (balancedIntervalSpace (canonicalWordTrimOperation N F power s xi U)
+      width hwidth p r) ≤ count :=
+  finrank_balancedIntervalSpace_canonicalWordTrimOperation_le_of_bound (B := D ^ 2)
+    hwidth hq N F hN hxi0 hxi1 hleaf (by rwa [← pow_mul]) U p r hpr hrL
 
 /-- The viability event of the root and its internal intervals in the canonical tree is Borel.
 Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg1`, lines 1777–1818. -/
@@ -125,6 +140,56 @@ theorem measurableSet_canonicalWordTrimTreeGood {L q width : ℕ} (hwidth : 1 �
   simp only [canonicalWordTrimTreeGood, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter,
     Subtype.forall]
 
+/-- **The joint failure of the canonical tree for a general family-size bound.** If every family
+has at most `B` operators with `B^k s ≤ count`, leaves have dimension at most `count`, and every
+canonical parent of `δ`-viable children of dimension at most `count` fails to be `δ`-viable on a
+set of coordinates of measure at most `β`, then the root `[0, L)` and its internal intervals are
+all `δ`-viable outside a set of measure at most `(L - 1) β`. Auxiliary to ALVV,
+arXiv:1602.08828v2, Theorem `t:alg1`, lines 1777–1818. -/
+theorem intervalSamplingMeasure_canonicalWordTrimTreeGood_compl_le_of_bound
+    {L q width B power s count : ℕ} (hwidth : 1 ≤ width) (hq : 1 ≤ q)
+    (N : LongIntervalIndex L width → ℕ)
+    (F : ∀ J : LongIntervalIndex L width,
+      Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
+        EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))
+    (hN : ∀ J, N J ≤ B) {xi : ℝ} (hxi0 : 0 ≤ xi) (hxi1 : xi ≤ 1)
+    (hleaf : q ^ width ≤ count) (hcount : B ^ power * s ≤ count)
+    (G : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) {delta : ℝ} (hdelta : 0 ≤ delta)
+    (beta : ℝ≥0∞)
+    (hnode : ∀ (J : LongIntervalIndex L width) (j : ℕ) (hpj : J.val.1 ≤ j) (hjr : j ≤ J.val.2)
+      (S1 : Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 j → Fin q)))
+      (S2 : Submodule ℂ (EuclideanSpace ℂ (interval L j J.val.2 → Fin q))),
+      Submodule.IsViable delta S1
+        (G.map (Entropy.regionTensorCoordinates q
+          (interval L J.val.1 j)).toLinearEquiv.toLinearMap) →
+      Submodule.IsViable delta S2
+        (G.map (Entropy.regionTensorCoordinates q
+          (interval L j J.val.2)).toLinearEquiv.toLinearMap) →
+      Module.finrank ℂ S1 ≤ count → Module.finrank ℂ S2 ≤ count →
+      Matrix.rankUnitaryHaar (Fintype.card (interval L J.val.1 J.val.2 → Fin q))
+        {v | ¬Submodule.IsViable delta
+          (canonicalSampledIntervalWordTrim L q J.val.1 J.val.2 (F J) power s xi
+            (adjacentIntervalMerge L q J.val.1 j J.val.2 hpj hjr S1 S2) v)
+          (G.map (Entropy.regionTensorCoordinates q
+            (interval L J.val.1 J.val.2)).toLinearEquiv.toLinearMap)} ≤ beta) :
+    intervalSamplingMeasure L q (canonicalWordTrimTreeGood hwidth N F power s xi G delta)ᶜ ≤
+      ((L - 1 : ℕ) : ℝ≥0∞) * beta := by
+  have hprofile := finrank_balancedIntervalSpace_canonicalWordTrimOperation_le_of_bound hwidth hq
+    N F hN hxi0 hxi1 hleaf hcount
+  have hroot := pi_independentIntervalTree_joint_failure_le
+    (Ω := fun J ↦ Matrix.rankUnitaryProduct
+      (Fintype.card (interval L J.1.val J.2.val → Fin q)))
+    (fun J W v ↦ canonicalSampledIntervalWordTrim L q J.val.1 J.val.2 (F J) power s xi W v)
+    (fun J W hW ↦ measurable_projectionMatrix_canonicalSampledIntervalWordTrim
+      (F J) power s xi W hW) hwidth
+    (fun J ↦ Matrix.rankUnitaryHaar (Fintype.card (interval L J.1.val J.2.val → Fin q)))
+    G delta hdelta beta 0 L (Nat.zero_le L) le_rfl (by
+      intro a b hab hbL hlong U j haj hjb J left right hleft hright
+      exact hnode J j haj hjb left right hleft hright
+        (hprofile U a j haj (hjb.trans hbL)) (hprofile U j b hjb hbL))
+  simpa only [canonicalWordTrimTreeGood, Set.compl_ofPred, Nat.sub_zero, intervalSamplingMeasure,
+    canonicalWordTrimOperation] using hroot
+
 /-- **The joint failure of the canonical tree.** If every canonical parent of `δ`-viable children
 of dimension at most `count` fails to be `δ`-viable on a set of coordinates of measure at most
 `β`, then the root `[0, L)` and its internal intervals are all `δ`-viable outside a set of
@@ -157,21 +222,8 @@ theorem intervalSamplingMeasure_canonicalWordTrimTreeGood_compl_le
           (G.map (Entropy.regionTensorCoordinates q
             (interval L J.val.1 J.val.2)).toLinearEquiv.toLinearMap)} ≤ beta) :
     intervalSamplingMeasure L q (canonicalWordTrimTreeGood hwidth N F power s xi G delta)ᶜ ≤
-      ((L - 1 : ℕ) : ℝ≥0∞) * beta := by
-  have hprofile := finrank_balancedIntervalSpace_canonicalWordTrimOperation_le hwidth hq N F hN
-    hxi0 hxi1 hleaf hcount
-  have hroot := pi_independentIntervalTree_joint_failure_le
-    (Ω := fun J ↦ Matrix.rankUnitaryProduct
-      (Fintype.card (interval L J.1.val J.2.val → Fin q)))
-    (fun J W v ↦ canonicalSampledIntervalWordTrim L q J.val.1 J.val.2 (F J) power s xi W v)
-    (fun J W hW ↦ measurable_projectionMatrix_canonicalSampledIntervalWordTrim
-      (F J) power s xi W hW) hwidth
-    (fun J ↦ Matrix.rankUnitaryHaar (Fintype.card (interval L J.1.val J.2.val → Fin q)))
-    G delta hdelta beta 0 L (Nat.zero_le L) le_rfl (by
-      intro a b hab hbL hlong U j haj hjb J left right hleft hright
-      exact hnode J j haj hjb left right hleft hright
-        (hprofile U a j haj (hjb.trans hbL)) (hprofile U j b hjb hbL))
-  simpa only [canonicalWordTrimTreeGood, Set.compl_ofPred, Nat.sub_zero, intervalSamplingMeasure,
-    canonicalWordTrimOperation] using hroot
+      ((L - 1 : ℕ) : ℝ≥0∞) * beta :=
+  intervalSamplingMeasure_canonicalWordTrimTreeGood_compl_le_of_bound (B := D ^ 2)
+    hwidth hq N F hN hxi0 hxi1 hleaf (by rwa [← pow_mul]) G hdelta beta hnode
 
 end TNLean.MPS.AreaLaw.ALVV

@@ -32,7 +32,10 @@ word form of the merge, lines 1662–1677, and in the coordinates of the tree. E
 most `D^{2k} s ≤ D² s²`, where `D = (d ℓ²)^{22ℓ}` is the parameter of Theorem `t:aisff` and `s`
 depends only on `D` and a sampling parameter `β`; neither depends on `L`. The literal
 raw-filter-and-trim iterates of its root give a line mutually `η/2`-close to `ℂ Γ` of matrix
-product states.
+product states. The probabilistic canonical-tree version achieves failure probability at most
+`(L - 1) β` for arbitrary `0 < β < 1`, and specializing `β = 1 / L²` for `L ≥ 2` yields the
+explicit failure bound `≤ 1 / L`
+(`exists_unique_ground_state_canonical_tree_ritz_approximation_inv_length`).
 
 **Local fix (rounding of the number of rounds):** the source takes `k = ⌈log_D s⌉ / 2` rounds,
 which need not be an integer, and obtains the node bound `D s²`. The formalization takes the least
@@ -671,6 +674,89 @@ theorem exists_unique_ground_state_canonical_tree_ritz_approximation :
       ((isViable_fullInterval_iff_isCloseTo _ G).mp hU.1)
     ⟨hroot.2.2.1, hroot.2.2.2.1, hroot.2.2.2.2.1, hroot.2.2.2.2.2.1, hroot.2.2.2.2.2.2.1,
       hroot.2.2.2.2.2.2.2⟩⟩
+
+/-- **Theorem 6.2 (`t:unique`) at the source's `1 - 1/L` success probability.** Specializes
+`exists_unique_ground_state_canonical_tree_ritz_approximation` to `β = 1 / L²` for `L ≥ 2`,
+yielding overall failure probability at most `(L - 1) / L² < 1 / L` (matching the `1 - 1/n`
+guarantee of ALVV, arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855). -/
+theorem exists_unique_ground_state_canonical_tree_ritz_approximation_inv_length :
+    ∃ A : ℝ, 1 ≤ A ∧ ∀ (L q : ℕ), 2 ≤ q → 2 ≤ L →
+    ∀ (Φ : ManyBody.BondInteraction L q)
+      (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1) (gamma : ℝ), 0 < gamma →
+    ∀ Γ : EuclideanSpace ℂ (Fin L → Fin q),
+    let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
+    let hH : H.IsHermitian :=
+      (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+    Γ ≠ 0 → H *ᵥ Γ.ofLp = 0 →
+    (∀ x : EuclideanSpace ℂ (Fin L → Fin q), H *ᵥ x.ofLp = 0 → x ∈ ℂ ∙ Γ) →
+    (∀ z ∈ spectrum ℝ H, z = 0 ∨ gamma ≤ z) →
+    let G := ℂ ∙ Γ
+    let g := min gamma 1
+    let Kraw := Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) (1 - ‖H‖⁻¹ • H)
+    let d := max q 2
+    let u : ℝ := 1 + Real.log (d : ℝ) + Real.log (1 / g)
+    let ℓ : ℕ := ⌈A * u ^ 2 / g⌉₊
+    let D : ℕ := (d * ℓ ^ 2) ^ (22 * ℓ)
+    let width := 4 * ℓ
+    ∃ hwidth : 1 ≤ width,
+    ∃ (Nfam : LongIntervalIndex L width → ℕ)
+      (W : ∀ J : LongIntervalIndex L width, Fin (Nfam J) →
+        Matrix (interval L J.val.1 J.val.2 → Fin q) (interval L J.val.1 J.val.2 → Fin q) ℂ),
+      (∀ J, Nfam J ≤ D ^ 2) ∧
+      (∀ J j c, operatorSchmidtRank ((W J j).reindex
+        (ManyBody.cutEquiv (fun _ ↦ Fin q)
+            (Finset.univ.filter fun v : ↥(interval L J.val.1 J.val.2) ↦
+          (v : Fin L) ∈ interval L 0 c))
+        (ManyBody.cutEquiv (fun _ ↦ Fin q)
+            (Finset.univ.filter fun v : ↥(interval L J.val.1 J.val.2) ↦
+          (v : Fin L) ∈ interval L 0 c))) ≤ (d ^ 2 + 4) ^ (ℓ ^ 2 + 1)) ∧
+      let F := fun (J : LongIntervalIndex L width) (j : Fin (Nfam J)) ↦
+        Matrix.toEuclideanCLM (𝕜 := ℂ) (n := interval L J.val.1 J.val.2 → Fin q) (W J j)
+      ∀ eta : ℝ, 0 < eta →
+      let s := Nat.ceil (4096 * (1 + Real.log (D : ℝ) + Real.log ((L : ℝ) ^ 2)))
+      let k := (Nat.clog D s + 1) / 2
+      let count := D ^ (2 * k) * s
+      count ≤ D ^ 2 * s ^ 2 ∧
+      ∃ (xi : ℝ) (n Bout : ℕ), 0 < xi ∧
+        (∀ (U : IntervalSamplingChoices L q) (p r : ℕ), p ≤ r → r ≤ L →
+          Module.finrank ℂ (balancedIntervalSpace (canonicalWordTrimOperation Nfam F k s xi U)
+            width hwidth p r) ≤ count) ∧
+        let Good := canonicalWordTrimTreeGood hwidth Nfam F k s xi G (3 / 200)
+        MeasurableSet Good ∧
+        intervalSamplingMeasure L q Goodᶜ ≤ ENNReal.ofReal (1 / (L : ℝ)) ∧
+        ∀ U ∈ Good,
+          let S0 := balancedIntervalSpace (canonicalWordTrimOperation Nfam F k s xi U)
+            width hwidth 0 L
+          let S := fullIntervalFilterTrimIterate L q Kraw xi S0 n
+          let W := nativeFullIntervalSpace L q S
+          let R := W.ritzSubspace (Matrix.isSymmetric_toEuclideanLin_iff.mpr hH) 1
+          Module.finrank ℂ S ≤ count ∧ R ≤ W ∧ Module.finrank ℂ R = 1 ∧
+            Submodule.IsCloseTo (eta / 2) G R ∧ Submodule.IsCloseTo (eta / 2) R G ∧
+            ∀ w ∈ R, IsOpenMPS L q Bout (fun x ↦ w x) := by
+  obtain ⟨A, hA, hall⟩ := exists_unique_ground_state_canonical_tree_ritz_approximation
+  refine ⟨A, hA, fun L q hq hL Φ h0 h1 gamma hgamma Γ hΓ0 hΓ huniq hgap ↦ ?_⟩
+  obtain ⟨hwidth, Nfam, W, hN, hrank, htree⟩ :=
+    hall L q hq (by omega) Φ h0 h1 gamma hgamma Γ hΓ0 hΓ huniq hgap
+  refine ⟨hwidth, Nfam, W, hN, hrank, fun eta heta ↦ ?_⟩
+  have hLR : (2 : ℝ) ≤ (L : ℝ) := by exact_mod_cast hL
+  have hbeta0 : (0 : ℝ) < 1 / (L : ℝ) ^ 2 := by positivity
+  have hbeta1 : (1 : ℝ) / (L : ℝ) ^ 2 < 1 := by
+    rw [div_lt_one (by positivity)]
+    nlinarith only [hLR]
+  have hinv : 1 / (1 / (L : ℝ) ^ 2) = (L : ℝ) ^ 2 := by field_simp
+  obtain ⟨hcount, xi, n, Bout, hxi, hprof, hmeas, hprob, hgood⟩ :=
+    htree eta heta (1 / (L : ℝ) ^ 2) hbeta0 hbeta1
+  dsimp only at hcount hprof hmeas hprob hgood ⊢
+  rw [hinv] at hcount hprof hmeas hprob hgood
+  refine ⟨hcount, xi, n, Bout, hxi, hprof, hmeas, hprob.trans ?_, hgood⟩
+  have hL1 : 1 ≤ L := by omega
+  have hcast : ((L - 1 : ℕ) : ℝ) = (L : ℝ) - 1 := by simpa using Nat.cast_sub hL1
+  rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _), hcast]
+  apply ENNReal.ofReal_le_ofReal
+  have hle : ((L : ℝ) - 1) * (1 / (L : ℝ) ^ 2) ≤ 1 / (L : ℝ) := by
+    rw [mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith only [hLR]
+  exact hle
 
 end TNLean.MPS.AreaLaw.ALVV
 

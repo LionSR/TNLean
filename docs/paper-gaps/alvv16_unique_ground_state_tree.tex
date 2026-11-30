@@ -101,7 +101,8 @@ $s=\lceil4096(1+\log D+\log(1/\beta))\rceil$ are a sufficient
 parametrization chosen by the formalization, not the source's formula.
 For $L\ge2$ and $0<\beta'<1$, a failure probability at most $\beta'$ for the
 whole tree follows with $\beta=\beta'/(L-1)$; the choice $\beta=1/L^2$ is
-the source's per-merge bound and gives overall failure $(L-1)/L^2<1/L$.
+the source's per-merge bound and gives overall failure $(L-1)/L^2<1/L$,
+now formalized explicitly.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_canonical_tree_ritz_approximation_inv_length}.}
 For $L\le1$ every interval is a single short leaf, the tree has no internal
 node, and it fails with probability $0$. At a fixed overall failure
 probability $s$ grows like $\log L$, so the node bound is uniform in $L$
@@ -205,12 +206,28 @@ rounding choice above; whether another argument recovers the printed
 node bound is not settled by this arithmetic obstruction.
 
 \paragraph{Elimination plan.}
-A reference space for collective trimming whose Schmidt ranks are bounded
-independently of $L$ would make the output bond dimension independent of $L$;
-it is not needed for the node bound. The probabilistic version of the third result is
-proved by the union bound above; comparing it with the success probability
-printed for Theorems~t:alg1 and t:unique requires the source text of those
-statements.
+An $L$-independent output bond dimension $B_{\rm out}$ cannot be obtained by
+replacing the collective-trimming reference space with an $L$-independent one,
+for three independent structural reasons: (i) approximating a global chain
+ground state across all $L-1$ cuts simultaneously to accuracy $\varepsilon$
+requires per-cut error $O(\varepsilon^2/L)$, so even the sharp AKLV
+frustration-free MPS bound grows with $L$ as
+$\exp(\tilde O((\log(L/\varepsilon))^{2/3}))$; (ii) collective trimming on an
+interval of length $L$ accumulates a $\sqrt{L}$ factor across cuts, forcing
+$\xi\le c/(D_{\rm ref}\sqrt{L})$ and trimmed bond $O(\mathrm{count}^2/\xi^2)=\Omega(L)$;
+and (iii) the final raw-filter refinement contracts $1-\|H\|^{-1}H$, where
+extensive chains have $\|H\|=\Theta(L)$ and worst-case spectral gap
+$\gamma/\|H\|=\Omega(\gamma/L)$, so its iteration count and output bond grow
+polynomially in $L$. Theorem~\texttt{t:unique} of \cite{Arad2016RigorousRG}
+achieves $L$-independent bond dimension for the \emph{improving family} of
+Theorem~\texttt{t:aisff} (formalized in item~2 and item~3 above), not an
+$L$-independent output MPS bond dimension. The probabilistic version of the
+third result is proved both for arbitrary per-merge failure $\beta$ and
+explicitly at $\beta=1/L^2$ (overall failure $\le 1/L$); the odd-round
+factor-$\mathcal D$ node-bound overhead ($\mathcal D^2s^2$ vs.\
+$\mathcal Ds^2$ for the frustration-free tree), the computational-complexity
+model (running time), and the block-leaf/single-trim scope restrictions remain
+open.
 
 \bibliographystyle{unsrt}
 \bibliography{references}

@@ -35,6 +35,14 @@ transfer map gives a canonical block.
 * `MPOTensor.exists_isMPUCanonicalForm_twoSiteStandardFormData`: for unitary gates `u, v`, a tensor
   in canonical form with standard form `(u, v)` and the periodic operators of
   `standardFormTensorOfGates u v`.
+* `MPOTensor.TwoSiteStandardFormData.virtualSandwich`: virtual similarity preserves two-site
+  standard-form data with the same gates `(u, v)`.
+* `MPOTensor.exists_isMPUCanonicalFormII_twoSiteStandardFormData`: upgrades the canonical
+  representative on pairs to canonical form II while preserving `(u, v)` and all periodic
+  operators.
+* `MPOTensor.exists_standardFormGates_not_mpo_blockOp_two`: one-site translation obstruction
+  showing that `standardFormTensorOfGates u v` cannot in general be presented as `𝒰.blockOp 2` for
+  any one-site tensor `𝒰`.
 -/
 
 open MPTensor
@@ -276,5 +284,231 @@ theorem exists_isMPUCanonicalForm_twoSiteStandardFormData [Nonempty α] [NeZero 
   exact MPSTensor.isMPUCanonicalForm_of_isIrreducibleFamily _
     (Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
       (Kraus.injective_implies_irreducibleCP _ hinj)) hne
+
+/-- Conjugating a tensor on pairs by an invertible bond matrix `X` preserves its two-site
+standard-form gates `(u, v)`, transforming the half factors as `X₁ ↦ X₁ · X⁻¹` and
+`X₂ ↦ X · X₂`. Auxiliary to arXiv:1703.09188, lines 294, 356, and 603–622. -/
+noncomputable def TwoSiteStandardFormData.virtualSandwich {K : ℕ}
+    {W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin K)}
+    {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    (S : TwoSiteStandardFormData W u v) (X : GL (Fin K) ℂ) :
+    TwoSiteStandardFormData
+      (MPOTensor.virtualSandwich (X : Matrix (Fin K) (Fin K) ℂ) W
+        ((X⁻¹ : GL (Fin K) ℂ) : Matrix (Fin K) (Fin K) ℂ)) u v where
+  phys_nonempty := S.phys_nonempty
+  bond_pos := S.bond_pos
+  left_pos := S.left_pos
+  right_pos := S.right_pos
+  X₁ := fun p s ↦ ∑ c' : Fin K, S.X₁ (p.1, c') s *
+    ((X⁻¹ : GL (Fin K) ℂ) : Matrix (Fin K) (Fin K) ℂ) c' p.2
+  X₂ := fun p t ↦ ∑ a' : Fin K, (X : Matrix (Fin K) (Fin K) ℂ) p.1 a' * S.X₂ (a', p.2) t
+  u_unitary := S.u_unitary
+  v_unitary := S.v_unitary
+  v_apply := fun i₁ i₂ s t ↦ by
+    have hinv : ((X⁻¹ : GL (Fin K) ℂ) : Matrix (Fin K) (Fin K) ℂ) *
+        (X : Matrix (Fin K) (Fin K) ℂ) = 1 := Units.inv_mul X
+    symm
+    calc ∑ β : Fin K, (∑ c' : Fin K, S.X₁ (i₁, c') s *
+              ((X⁻¹ : GL (Fin K) ℂ) : Matrix (Fin K) (Fin K) ℂ) c' β) *
+            (∑ a' : Fin K, (X : Matrix (Fin K) (Fin K) ℂ) β a' * S.X₂ (a', i₂) t)
+        = ∑ β : Fin K, ∑ c' : Fin K, ∑ a' : Fin K,
+            S.X₁ (i₁, c') s * ((X⁻¹ : GL (Fin K) ℂ) : Matrix (Fin K) (Fin K) ℂ) c' β *
+              ((X : Matrix (Fin K) (Fin K) ℂ) β a' * S.X₂ (a', i₂) t) := by
+            refine Finset.sum_congr rfl fun β _ ↦ ?_
+            rw [Finset.sum_mul]
+            refine Finset.sum_congr rfl fun c' _ ↦ ?_
+            rw [Finset.mul_sum]
+      _ = ∑ c' : Fin K, ∑ a' : Fin K, S.X₁ (i₁, c') s *
+            (∑ β : Fin K, ((X⁻¹ : GL (Fin K) ℂ) : Matrix (Fin K) (Fin K) ℂ) c' β *
+              (X : Matrix (Fin K) (Fin K) ℂ) β a') * S.X₂ (a', i₂) t := by
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun c' _ ↦ ?_
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun a' _ ↦ ?_
+            rw [Finset.mul_sum, Finset.sum_mul]
+            refine Finset.sum_congr rfl fun β _ ↦ ?_
+            ring
+      _ = ∑ c' : Fin K, ∑ a' : Fin K, S.X₁ (i₁, c') s *
+            (1 : Matrix (Fin K) (Fin K) ℂ) c' a' * S.X₂ (a', i₂) t := by
+            refine Finset.sum_congr rfl fun c' _ ↦ Finset.sum_congr rfl fun a' _ ↦ ?_
+            have h := congrFun (congrFun hinv c') a'
+            simp only [Matrix.mul_apply] at h
+            rw [h]
+      _ = ∑ c' : Fin K, S.X₁ (i₁, c') s * S.X₂ (c', i₂) t := by
+            refine Finset.sum_congr rfl fun c' _ ↦ ?_
+            simp only [Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul]
+            rw [Finset.sum_ite_eq]
+            simp
+      _ = v (i₁, i₂) (s, t) := (S.v_apply i₁ i₂ s t).symm
+  W_apply := fun i j a c ↦ by
+    simp only [MPOTensor.virtualSandwich_apply, Matrix.mul_apply]
+    calc ∑ c' : Fin K, (∑ a' : Fin K, (X : Matrix (Fin K) (Fin K) ℂ) a a' * W (i, j) a' c') *
+            ((X⁻¹ : GL (Fin K) ℂ) : Matrix (Fin K) (Fin K) ℂ) c' c
+        = ∑ c' : Fin K, ∑ a' : Fin K, ∑ t : Fin ℓ, ∑ s : Fin r,
+            (X : Matrix (Fin K) (Fin K) ℂ) a a' *
+              (S.X₂ (a', i 0) t * u (t, s) (j 0, j 1) * S.X₁ (i 1, c') s) *
+              ((X⁻¹ : GL (Fin K) ℂ) : Matrix (Fin K) (Fin K) ℂ) c' c := by
+            refine Finset.sum_congr rfl fun c' _ ↦ ?_
+            rw [Finset.sum_mul]
+            refine Finset.sum_congr rfl fun a' _ ↦ ?_
+            rw [S.W_apply]
+            simp_rw [Finset.mul_sum, Finset.sum_mul]
+      _ = ∑ a' : Fin K, ∑ c' : Fin K, ∑ t : Fin ℓ, ∑ s : Fin r,
+            (X : Matrix (Fin K) (Fin K) ℂ) a a' *
+              (S.X₂ (a', i 0) t * u (t, s) (j 0, j 1) * S.X₁ (i 1, c') s) *
+              ((X⁻¹ : GL (Fin K) ℂ) : Matrix (Fin K) (Fin K) ℂ) c' c := Finset.sum_comm
+      _ = ∑ a' : Fin K, ∑ t : Fin ℓ, ∑ c' : Fin K, ∑ s : Fin r,
+            (X : Matrix (Fin K) (Fin K) ℂ) a a' *
+              (S.X₂ (a', i 0) t * u (t, s) (j 0, j 1) * S.X₁ (i 1, c') s) *
+              ((X⁻¹ : GL (Fin K) ℂ) : Matrix (Fin K) (Fin K) ℂ) c' c :=
+            Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+      _ = ∑ t : Fin ℓ, ∑ a' : Fin K, ∑ c' : Fin K, ∑ s : Fin r,
+            (X : Matrix (Fin K) (Fin K) ℂ) a a' *
+              (S.X₂ (a', i 0) t * u (t, s) (j 0, j 1) * S.X₁ (i 1, c') s) *
+              ((X⁻¹ : GL (Fin K) ℂ) : Matrix (Fin K) (Fin K) ℂ) c' c := Finset.sum_comm
+      _ = ∑ t : Fin ℓ, ∑ a' : Fin K, ∑ s : Fin r, ∑ c' : Fin K,
+            (X : Matrix (Fin K) (Fin K) ℂ) a a' *
+              (S.X₂ (a', i 0) t * u (t, s) (j 0, j 1) * S.X₁ (i 1, c') s) *
+              ((X⁻¹ : GL (Fin K) ℂ) : Matrix (Fin K) (Fin K) ℂ) c' c :=
+            Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+      _ = ∑ t : Fin ℓ, ∑ s : Fin r, ∑ a' : Fin K, ∑ c' : Fin K,
+            (X : Matrix (Fin K) (Fin K) ℂ) a a' *
+              (S.X₂ (a', i 0) t * u (t, s) (j 0, j 1) * S.X₁ (i 1, c') s) *
+              ((X⁻¹ : GL (Fin K) ℂ) : Matrix (Fin K) (Fin K) ℂ) c' c :=
+            Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+      _ = ∑ t : Fin ℓ, ∑ s : Fin r,
+            (∑ a' : Fin K, (X : Matrix (Fin K) (Fin K) ℂ) a a' * S.X₂ (a', i 0) t) *
+              u (t, s) (j 0, j 1) *
+              (∑ c' : Fin K, S.X₁ (i 1, c') s *
+                ((X⁻¹ : GL (Fin K) ℂ) : Matrix (Fin K) (Fin K) ℂ) c' c) := by
+            refine Finset.sum_congr rfl fun t _ ↦ Finset.sum_congr rfl fun s _ ↦ ?_
+            symm
+            rw [Finset.sum_mul, Finset.sum_mul]
+            refine Finset.sum_congr rfl fun a' _ ↦ ?_
+            rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl fun c' _ ↦ ?_
+            ring
+
+/-- **A tensor on pairs in canonical form II with given standard-form gates.** Upgrades
+`exists_isMPUCanonicalForm_twoSiteStandardFormData` via virtual similarity to canonical form II,
+preserving both the standard-form gates `(u, v)` and all positive-length periodic operators of
+`standardFormTensorOfGates u v`.
+
+Source: arXiv:1703.09188, canonical form II (lines 294, 356) and equation `StandardForm` /
+Definition `SF` (lines 603–622). -/
+theorem exists_isMPUCanonicalFormII_twoSiteStandardFormData [Nonempty α] [NeZero ℓ] [NeZero r]
+    (u : Matrix (Fin ℓ × Fin r) (α × α) ℂ) (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ)
+    (hu : u.IsUnitaryBetween) (hv : v.IsUnitaryBetween) :
+    ∃ (K : ℕ) (W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin K)),
+      Nonempty (IsMPUCanonicalFormII W) ∧ Nonempty (TwoSiteStandardFormData W u v) ∧
+        ∀ N : ℕ, 0 < N → mpo W N = mpo (standardFormTensorOfGates u v) N := by
+  obtain ⟨K, W, hcf, ⟨S⟩, hmpo⟩ :=
+    exists_isMPUCanonicalForm_twoSiteStandardFormData u v hu hv
+  have : NeZero K := ⟨S.bond_pos.ne'⟩
+  have hMPU : IsMPU W := TwoSiteStandardFormData.isMPU W u v S
+  obtain ⟨X, hCFII⟩ := hMPU.exists_gauge_isMPUCanonicalFormII_of_isMPUCanonicalForm hcf
+  refine ⟨K, MPOTensor.virtualSandwich (X : Matrix (Fin K) (Fin K) ℂ) W
+    ((X⁻¹ : GL (Fin K) ℂ) : Matrix (Fin K) (Fin K) ℂ), hCFII, ⟨S.virtualSandwich X⟩, ?_⟩
+  intro N hN
+  exact (mpo_virtualSandwich _ W _ (Units.inv_mul X) N).trans (hmpo N hN)
+
+/-- **One-site translation obstruction to presenting `standardFormTensorOfGates u v` as `blockOp 2`
+of a one-site tensor.** For any one-site tensor `𝒰`, the periodic operator of `𝒰.blockOp 2` on
+two pairs (four sites) is invariant under cyclic translation by one site. With `u = 1` and the
+diagonal phase-flip gate `v = diag(-1, 1, 1, 1)` on two qubits, `standardFormTensorOfGates u v`
+acts as `+1` on `|0, 0, 1, 1⟩` and as `-1` on its one-site shift `|1, 0, 0, 1⟩`, so no one-site
+tensor `𝒰` of any bond dimension can realize the same periodic operators via `𝒰.blockOp 2`.
+Conversely, `exists_isMPUCanonicalFormII_twoSiteStandardFormData` realizes `(u, v)` directly by a
+canonical-form-II tensor on pairs. -/
+theorem exists_standardFormGates_not_mpo_blockOp_two :
+    ∃ (u : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)
+      (v : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ),
+      u.IsUnitaryBetween ∧ v.IsUnitaryBetween ∧
+      ¬ ∃ (D : ℕ) (𝒰 : MPTensor (Fin 2 × Fin 2) (Fin D)),
+        ∀ N : ℕ, 0 < N → mpo (𝒰.blockOp 2) N = mpo (standardFormTensorOfGates u v) N := by
+  let u : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ := 1
+  let phase : Fin 2 × Fin 2 → ℂ := fun p ↦ if p = (0, 0) then (-1 : ℂ) else 1
+  let v : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ := Matrix.diagonal phase
+  have hu : u.IsUnitaryBetween := by
+    refine ⟨?_, ?_⟩
+    · change uᴴ * u = 1; simp [u]
+    · change u * uᴴ = 1; simp [u]
+  have hv : v.IsUnitaryBetween := by
+    have hv_herm : vᴴ = v := by
+      ext p q
+      simp only [Matrix.conjTranspose_apply, v, Matrix.diagonal_apply, phase]
+      by_cases hpq : q = p
+      · subst hpq
+        split_ifs <;> norm_num
+      · simp [hpq, Ne.symm hpq]
+    have hmul : v * v = 1 := by
+      ext p q
+      simp only [v, Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply, Matrix.one_apply, phase]
+      by_cases hpq : p = q
+      · subst hpq
+        split_ifs <;> norm_num
+      · simp [hpq]
+    refine ⟨?_, ?_⟩
+    · change vᴴ * v = 1; rw [hv_herm, hmul]
+    · change v * vᴴ = 1; rw [hv_herm, hmul]
+  refine ⟨u, v, hu, hv, ?_⟩
+  rintro ⟨D, 𝒰, hmpo⟩
+  -- Two 4-site configurations related by a 1-site cyclic shift:
+  -- `σ₁ = [(0, 0), (1, 1)]` and `σ₂ = [(1, 0), (0, 1)]`.
+  let σ₁ : Fin 2 → Fin 2 → Fin 2 := fun k _ ↦ if k = 0 then 0 else 1
+  let σ₂ : Fin 2 → Fin 2 → Fin 2 := fun k j ↦ if k = j then 1 else 0
+  -- For any 1-site tensor `𝒰`, `mpo (𝒰.blockOp 2) 2 σ₁ σ₁ = mpo (𝒰.blockOp 2) 2 σ₂ σ₂`
+  -- by cyclicity of trace on the four single-site matrices.
+  have hshift : mpo (𝒰.blockOp 2) 2 σ₁ σ₁ = mpo (𝒰.blockOp 2) 2 σ₂ σ₂ := by
+    have hflat1 : List.ofFn (Kraus.blockConfigEquiv (Fin 2) 2 2 σ₁) = [0, 0, 1, 1] := by
+      decide
+    have hflat2 : List.ofFn (Kraus.blockConfigEquiv (Fin 2) 2 2 σ₂) = [1, 0, 0, 1] := by
+      decide
+    have h1 : mpo (𝒰.blockOp 2) 2 σ₁ σ₁ =
+        Matrix.trace (𝒰 (0, 0) * 𝒰 (0, 0) * 𝒰 (1, 1) * 𝒰 (1, 1)) := by
+      simp only [mpo_apply, mpoMatrixEntry, evalWord_blockOp_ofFn, hflat1]
+      simp [evalWord, Matrix.mul_assoc]
+    have h2 : mpo (𝒰.blockOp 2) 2 σ₂ σ₂ =
+        Matrix.trace (𝒰 (1, 1) * 𝒰 (0, 0) * 𝒰 (0, 0) * 𝒰 (1, 1)) := by
+      simp only [mpo_apply, mpoMatrixEntry, evalWord_blockOp_ofFn, hflat2]
+      simp [evalWord, Matrix.mul_assoc]
+    rw [h1, h2]
+    simpa only [Matrix.mul_assoc] using
+      Matrix.trace_mul_comm (𝒰 (0, 0) * 𝒰 (0, 0) * 𝒰 (1, 1)) (𝒰 (1, 1))
+  -- Compute `mpo (standardFormTensorOfGates u v) 2` on `σ₁` and `σ₂` via the alternating circuit.
+  have hcircuit := mpo_standardFormTensorOfGates u v hu hv 2
+  have heval : ∀ σ : Fin 2 → Fin 2 → Fin 2,
+      mpo (standardFormTensorOfGates u v) 2 σ σ =
+        phase (σ 0 1, σ 1 0) * phase (σ 1 1, σ 0 0) := by
+    intro σ
+    let a : Fin 2 → Fin 2 × Fin 2 := fun k ↦ (σ k 0, σ k 1)
+    have ha : (twoSitePairConfigEquiv (Fin 2) 2) a = σ := by
+      ext k j
+      fin_cases j <;> simp [twoSitePairConfigEquiv, a]
+    have hEntry := congrFun (congrFun hcircuit a) a
+    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm, ha] at hEntry
+    rw [hEntry]
+    have hunshift : twoSiteUnshiftedLayer (N := 2) u = 1 := by
+      ext x y
+      simp only [twoSiteUnshiftedLayer, Matrix.one_apply, u]
+      by_cases hxy : x = y
+      · subst hxy
+        simp
+      · simp only [hxy, ↓reduceIte]
+        obtain ⟨k, hk⟩ : ∃ k : Fin 2, x k ≠ y k := Function.ne_iff.mp hxy
+        exact Finset.prod_eq_zero (Finset.mem_univ k) (by simp [hk])
+    rw [hunshift, Matrix.mul_one]
+    simp only [twoSiteShiftedLayer, v, Matrix.diagonal_apply, Fin.prod_univ_two, a]
+    simp
+  have hEq2 := hmpo 2 (by omega)
+  have h1 : mpo (𝒰.blockOp 2) 2 σ₁ σ₁ = 1 := by
+    rw [hEq2, heval σ₁]
+    simp [σ₁, phase]
+  have h2 : mpo (𝒰.blockOp 2) 2 σ₂ σ₂ = -1 := by
+    rw [hEq2, heval σ₂]
+    simp [σ₂, phase]
+  rw [h1, h2] at hshift
+  norm_num at hshift
 
 end MPOTensor
