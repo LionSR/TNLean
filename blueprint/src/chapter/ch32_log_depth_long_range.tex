@@ -536,33 +536,221 @@ depth $O(q)$.
     fixed before $M$ and $\varepsilon$ are chosen.
 \end{proof}
 
+\begin{definition}[Contiguous grouping of ring configurations]
+    \label{def:ldp_group_cfg_equiv}
+    \lean{MPSPreparation.groupCfgEquiv, MPSPreparation.groupCfgEquiv_apply, MPSPreparation.groupCfgEquiv_symm_apply}
+    \leanok
+    Fix physical dimension $d$, grouping size $g\ge1$, and a local bijection
+    $e\colon\{0,\ldots,n-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}^g$. For every
+    $M$, the contiguous regrouping bijection identifies $M$-site
+    configurations over $\{0,\ldots,n-1\}$ with $Mg$-site physical
+    configurations over $\{0,\ldots,d-1\}$ by placing $e(x_k)_r$ at physical
+    site $kg+r$.
+\end{definition}
+
+\begin{lemma}[Unblocking unitary circuits on a ring]
+    \label{lem:ldp_unblock_ring_unitary}
+    \lean{MPSPreparation.exists_unblockRing_depth_factor}
+    \leanok
+    Fix physical dimension $d$ and grouping size $g\ge1$. There is a constant
+    $K\in\N$, depending only on $d$ and $g$, such that for every $M\ge1$ and
+    every depth-$T$ nearest-neighbour unitary circuit $U$ on the ring of $M$
+    grouped sites of dimension $d^g$, the same operator on the $Mg$-site
+    physical ring is realized by a nearest-neighbour unitary circuit of depth
+    at most $K(T+1)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Let $K_1$ and $K_2$ be the universal nearest-neighbour chain compilation
+    depths for $g$-site and $2g$-site unitaries of local dimension $d$, and
+    set $K=K_2+K_1$. For $M=1$, the operator acts on $g$ sites and compiles
+    in depth $K_1\le K(T+1)$. For $M\ge2$, proceed by induction on the layers
+    of a depth-$T$ circuit carrying a pending product of $g$-site on-site
+    unitaries. A depth-$0$ layer consists solely of on-site grouped gates and
+    fuses into the pending product with zero added depth. A depth-$1$ layer
+    factors into a product of pairwise-disjoint $2g$-site arc unitaries
+    followed by a product of $g$-site unitaries on the uncovered sites; the
+    latter fuses with the pending product, while the disjoint $2g$-site arcs
+    compile in parallel in depth $K_2$ and the fused $g$-site layer compiles
+    in depth $K_1$. Each depth-$1$ layer therefore contributes at most
+    $K_2+K_1=K$, plus one terminal $g$-site layer of depth $K_1\le K$.
+\end{proof}
+
+\begin{lemma}[One-round original-site preparation for grouped tensors]
+    \label{lem:ldp_one_round_group_original_sites}
+    \lean{MPSPreparation.exists_isOneRoundConversion_group_of_isInjectiveOn}
+    \leanok
+    \uses{def:ldp_group_cfg_equiv,lem:ldp_unblock_ring_unitary,thm:ldp_window_ghz_measurement,thm:ldp_coherent_sector_circuit}
+    Fix $d\ge2$, $g\ge1$, a local bijection $e$ as in
+    Definition~\ref{def:ldp_group_cfg_equiv} preserving the zero configuration,
+    a bond dimension $D$, and a label count $b$. There exist constants
+    $C,L_0\in\N$ such that for every grouped tensor $A$ on alphabet size $n$,
+    bond-pair support $S$, orthonormal pairs $\omega_1,\ldots,\omega_b$, unit
+    amplitudes $\alpha$, and partition of $M$ grouped sites into $K\ge1$
+    blocks of lengths $L_0\le\ell_k\le L$ whose $K$-block pair-product states
+    are supported on $S$ and at which each $\ell_k$-blocked map is injective
+    on $S$, the regrouped superposition
+    $\sum_j\alpha_j(\bigotimes_k V^{(\ell_k)})\bigotimes_k\ket{\omega_j}$ is
+    prepared on the $Mg$-site physical ring in one measurement round and total
+    depth at most $CL$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Encode the $D$ bond values and $b$ labels in $r_1=b+D+2$ grouped sites and
+    put $L_0=3r_1$. Since $e(0)=0$, the window GHZ state on the $Mg$-site
+    physical ring with block lengths $\ell_k g$ and register length $r_1 g$
+    coincides under Definition~\ref{def:ldp_group_cfg_equiv} with the grouped
+    window GHZ state on $M$ sites. Lemma~\ref{thm:ldp_window_ghz_measurement}
+    prepares this state directly on the physical ring in one round and depth
+    $O(Lg)$. Lemma~\ref{thm:ldp_coherent_sector_circuit} produces a grouped
+    unitary circuit of depth $O(L)$ mapping each encoded seed to its
+    block-isometry state, and Lemma~\ref{lem:ldp_unblock_ring_unitary}
+    compiles that unitary circuit to the physical ring in depth $O(L)$.
+    Composing the two stages yields a one-round preparation of depth at most
+    $CL$.
+\end{proof}
+
+\begin{lemma}[Multi-round original-site tree preparation for grouped tensors]
+    \label{lem:ldp_multi_round_group_original_sites}
+    \lean{MPSPreparation.exists_isMeasurementConversion_group_sum_blockIsometryState}
+    \leanok
+    \uses{def:ldp_group_cfg_equiv,thm:ldp_sparse_window_ghz,thm:ldp_supported_tree_rounds}
+    Fix $d\ge2$, $g\ge1$, a local bijection $e$, a grouped tensor $A$ of bond
+    dimension $D$, a support $S$ on which all $m$-blocked maps with $m\ge L$
+    are injective, and a label bound $B$. There exist $s\ge\max(2,L)$ and
+    $C\in\N$ such that for every $b\le B$, every tree height $h\ge0$, every
+    partition of $M$ grouped sites into $K\ge1$ blocks with
+    $2^{h+2}s\le\ell_k\le 2^{h+1}(8s)$, orthonormal pairs $\omega_j$ whose
+    $K$-block pair products stay in $S$, and unit amplitudes $\alpha$, the
+    regrouped coherent superposition is prepared on the $Mg$-site physical
+    ring with measurement rounds in depth at most $C(h+1)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Choose $s=L+B+D^2+D+2$ and encode the support $S$ and labels in $sg$
+    physical sites, with bond encodings supported on the first $(s-1)g$ sites
+    of each register so that any $g$-site remainder at the right end of an odd
+    grouped block remains in the zero state. Run
+    Lemma~\ref{thm:ldp_sparse_window_ghz} directly on the $Mg$-site physical
+    ring with block lengths $\ell_k g$ and register width $sg$, followed by
+    the constant-depth pair layer on $2sg$-site windows. Scaling balanced
+    binary tree widths of each $\ell_k$ by $g$ yields tree layouts on
+    $\ell_k g$ physical sites whose node lengths are all multiples of $g$ at
+    least $sg$. The supported polar isometries and merge isometries of $A$
+    therefore satisfy the tree recursion at every node, and
+    Lemma~\ref{thm:ldp_supported_tree_rounds} implements the parallel block
+    trees directly on the physical ring in depth $O(h+1)$.
+\end{proof}
+
+\begin{lemma}[Divisor-indexed normal-sector expansion]
+    \label{lem:ldp_divisor_normal_sectors}
+    \lean{MPSTensor.exists_divisor_normal_sectors_fixedPoints}
+    \leanok
+    \uses{def:ldp_group_cfg_equiv,thm:periodic_positive_decomposition,thm:cpsv_canonical_form_bnt_refinement,thm:ldp_inequivalent_mixed_gap}
+    For every tensor $A$ of physical dimension $d\ge1$ and bond dimension $D$,
+    and every $g>0$, there are a local bijection
+    $e\colon\{0,\ldots,n-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}^g$ preserving
+    $0$, a finite family of left-canonical normal tensors $B_j$ on alphabet
+    size $n$ with faithful trace-one stationary matrices $\sigma_j$ and strict
+    mixed-transfer eigenvalue bounds $|z|<1$ between distinct representatives,
+    and length-dependent coefficients $\beta_j(M)\in\C$, such that for every
+    $M\ge1$ with $\gcd(Mg,D!)=g$,
+    \begin{align}
+        \ket{\phi_{Mg}(A)}
+         & =\sum_j\beta_j(M)\ket{\phi_M(B_j)}
+        \label{eq:ldp_divisor_normal_sectors}
+    \end{align}
+    under the contiguous regrouping of Definition~\ref{def:ldp_group_cfg_equiv}.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Apply Lemma~\ref{thm:periodic_positive_decomposition} to obtain
+    left-canonical periodic blocks $A_k$ of dimensions $D_k$, positive weights
+    $\mu_k$, and periods $p_k\le D_k\le D$, so $p_k\mid D!$ for every $k$.
+    Whenever $\gcd(Mg,D!)=g$, a period $p_k$ divides $Mg$ if and only if
+    $p_k\mid g$; all blocks with $p_k\nmid g$ contribute zero at length $Mg$.
+    Blocking the surviving blocks ($p_k\mid g$) over $g$ sites yields
+    left-canonical period-$1$, hence primitive and normal, blocks. Relabelling
+    by $e$ and applying Lemma~\ref{thm:cpsv_canonical_form_bnt_refinement}
+    groups these blocks by gauge-phase equivalence into inequivalent
+    left-canonical normal representatives $B_j$ with exact power-sum
+    coefficients $\beta_j(M)$, proving (\ref{eq:ldp_divisor_normal_sectors}).
+    Irreducibility of the trace-preserving transfer maps yields faithful
+    trace-one stationary matrices $\sigma_j$, and
+    Lemma~\ref{thm:ldp_inequivalent_mixed_gap} gives $|z|<1$ for every
+    mixed-transfer eigenvalue between distinct representatives.
+\end{proof}
+
+\begin{lemma}[Per-divisor original-site preparation]
+    \label{lem:ldp_divisor_original_site_preparation}
+    \lean{MPSPreparation.exists_isOneRoundConversion_divisor_le_log, MPSPreparation.exists_isMeasurementConversion_divisor_le_log_log}
+    \leanok
+    \uses{lem:ldp_divisor_normal_sectors,lem:ldp_one_round_group_original_sites,lem:ldp_multi_round_group_original_sites,thm:ldp_overlapping_unequal_blocks_error,lem:ldp_overlapping_block_injectivity,lem:ldp_overlapping_one_block_chain,lem:ldp_common_mixed_gap,thm:ldp_short_chain_preparation,lem:ldp_log_threshold_error}
+    Fix $d\ge2$, an arbitrary tensor $A$ of bond dimension $D$, and $g\ge1$.
+    There exist constants $c_1,c_2\in\R$ such that for every
+    $0<\varepsilon\le1$ and every $M\ge2$ with $\gcd(Mg,D!)=g$ and
+    $\ket{\phi_{Mg}(A)}\neq0$, a unit vector within overlap error
+    $\varepsilon$ of $\widehat{\phi}_{Mg}(A)$ is prepared on the $Mg$-site
+    physical ring in one measurement round and depth at most
+    $c_1\log(M/\varepsilon)$, and also with measurement rounds in depth at
+    most $c_2\log(\log(M/\varepsilon)+1)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Invoke Lemma~\ref{lem:ldp_divisor_normal_sectors} at divisor $g$, form the
+    unweighted direct sum of the representatives $B_j$, and extract a common
+    decay rate $r>0$, support-injectivity threshold $L_0$, and error prefactor
+    $K$ from Lemmas~\ref{lem:ldp_common_mixed_gap},
+    \ref{lem:ldp_overlapping_block_injectivity}, and
+    \ref{thm:ldp_overlapping_unequal_blocks_error}. For long chains $M\ge q$
+    above the logarithmic threshold $q=\lceil\log(KM/\varepsilon)/r+L_{\min}\rceil$,
+    cut $M$ into blocks of length $q$ and one final block of length less than
+    $2q$; Lemma~\ref{thm:ldp_overlapping_unequal_blocks_error} and
+    Lemma~\ref{lem:ldp_log_threshold_error} bound the overlap error by
+    $\varepsilon$, while
+    Lemmas~\ref{lem:ldp_one_round_group_original_sites} and
+    \ref{lem:ldp_multi_round_group_original_sites} prepare the regrouped state
+    on the $Mg$-site physical ring in depths $O(q)=O(\log(M/\varepsilon))$ and
+    $O(\log(1+\log(M/\varepsilon)))$ respectively. For intermediate chains
+    $L_{\min}\le M<q$, Lemma~\ref{lem:ldp_overlapping_one_block_chain} writes
+    the exact normalized target as a single block-isometry state, which the
+    same two lemmas prepare at $b=1$ and $K=1$. For short chains $M<L_{\min}$,
+    Lemma~\ref{thm:ldp_short_chain_preparation} synthesizes the exact target
+    directly on the $Mg$-site physical ring in bounded depth.
+\end{proof}
+
 \begin{theorem}[All translation-invariant MPS with measurements]
     \label{thm:ldp_all_ti_measurement_source}
-    \uses{thm:ldp_long_range_measurement_depth,thm:ldp_overlapping_measurement_depth}
-    Every translation-invariant MPS of constant bond dimension, short- or
-    long-range correlated, is prepared with error $\varepsilon$ in depth
-    $O(\log(N/\varepsilon))$ by local circuits assisted by measurements, the
-    measurements being used only for the preparation of the GHZ-type state
-    \cite[paragraph ``Long-range MPS using measurements'']{Malz2024Preparation}.
-    Lemma~\ref{thm:ldp_long_range_measurement_depth} proves this for direct
-    sums of normal blocks whose $q$-site states are orthogonal and for block
-    lengths dividing $N$. Lemma~\ref{thm:ldp_overlapping_measurement_depth}
-    proves it for direct sums of normal blocks in the canonical form
-    \cite[eq.~(S2)]{Malz2024Preparation} whose $q$-site states may overlap,
-    with every multiplicity and every nonzero complex weight, and for every
-    chain length $N\geq2$ at which $\ket{\phi_N(A)}\neq0$, with the mixed
-    transfer maps of distinct blocks of spectral radius below one, the
-    isometries of the direct sum with weights one, and the GHZ-type state
-    prepared in depth $O(q)$ rather than in constant depth
-    \cite{gap:mswc24_measurement_preparation_scope}. The same paragraph claims
-    the depth $O(\log\log(N/\varepsilon))$ when the tree-RG circuit is also
-    assisted by measurements; for normal tensors and every chain length this is
-    Lemma~\ref{thm:ldp_loglog_depth_every_length}, and for direct sums of
-    inequivalent normal blocks in canonical form it is
-    Lemma~\ref{thm:ldp_nonnormal_loglog}.
-    Lemma~\ref{lem:ldp_arbitrary_blocked_measurement} derives the
-    preparation of an arbitrary tensor after one fixed blocking. Circuits on
-    the original physical sites and lengths outside the multiples of this
-    blocking length remain to be treated; the grouped-site result does not
-    establish the unrestricted assertion.
+    \lean{MPSPreparation.exists_isOneRoundConversion_le_log_arbitrary, MPSPreparation.exists_isMeasurementConversion_le_log_log_arbitrary}
+    \leanok
+    \uses{lem:ldp_divisor_original_site_preparation,thm:ldp_short_chain_preparation}
+    For every translation-invariant tensor $A$ of physical dimension $d$ and
+    bond dimension $D$, with no normality, canonical-form, injectivity, or
+    period hypothesis, there exist constants $c_1,c_2\in\R$ depending only on
+    $A$ such that for every accuracy $0<\varepsilon\le1$ and every chain
+    length $N\ge2$ with $\ket{\phi_N(A)}\neq0$, there is a unit vector
+    $\ket{\psi}$ on the original $N$-site ring satisfying
+    $1-|\braket{\psi}{\widehat{\phi}_N(A)}|\le\varepsilon$ that is prepared
+    from a product state on the original $N$-site ring in one round of
+    measurements and depth at most $c_1\log(N/\varepsilon)$, and also with
+    measurement rounds in depth at most $c_2\log(\log(N/\varepsilon)+1)$
+    \cite[paragraph ``Long-range MPS using measurements'']{Malz2024Preparation}
+    \cite{gap:mswc24_measurement_preparation_scope}.
 \end{theorem}
+\begin{proof}
+    \leanok
+    If $d\le1$, the Hilbert space is one-dimensional and the target is
+    prepared in depth $0$. Assume $d\ge2$. By
+    Lemma~\ref{thm:ldp_short_chain_preparation}, there is a constant $K_0$
+    such that every unit state on $2\le N<2D!$ sites is prepared exactly on
+    the physical ring in depth at most $K_0$. For each positive divisor
+    $g\mid D!$, Lemma~\ref{lem:ldp_divisor_original_site_preparation} yields
+    per-divisor constants $c_1(g)$ and $c_2(g)$. Set
+    $c_{\max,i}=\sum_{g\mid D!}\max(c_i(g),0)$ and add $K_0/\log 2$ (for one
+    round) or $K_0/\log(1+\log 2)$ (for multiple rounds). Given $N\ge2D!$,
+    put $g=\gcd(N,D!)\mid D!$ and $M=N/g$. Then $Mg=N$ and $2\le M\le N$, so
+    Lemma~\ref{lem:ldp_divisor_original_site_preparation} prepares the target
+    on the $N$-site physical ring within error $\varepsilon$, and monotonicity
+    of $\log$ gives $\log(M/\varepsilon)\le\log(N/\varepsilon)$ and
+    $\log(\log(M/\varepsilon)+1)\le\log(\log(N/\varepsilon)+1)$.
+\end{proof}

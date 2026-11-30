@@ -8,6 +8,7 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.Preparation.Measurement
 
+import TNLean.MPS.Preparation.Measurement.ArbitraryOriginalSitePreparation
 import TNLean.MPS.Preparation.Measurement.CoherentBlockTreePreparation
 import TNLean.MPS.Preparation.Measurement.NonNormalMeasurementPreparation
 import TNLean.MPS.Preparation.Measurement.OverlappingLogLogPreparation
