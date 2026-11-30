@@ -176,20 +176,38 @@
     $x=y=x_\tau$ have the gauge-invariant cross ratio $-\varphi^{-1}$.
 \end{proof}
 
-The channel gauges and their reciprocals are golden integers. Applying
-these factors to the exact maps, and then applying the ring homomorphism
-$\mathbb{Z}[\sigma]\to\mathbb{C}$ entrywise, defines the gauged fusion
-and action analysis and synthesis maps.
-\lean{FibonacciCompression.Boundary.channelGauge,
-    FibonacciCompression.Boundary.channelGaugeInv,
-    FibonacciCompression.Boundary.fusionAnalysisGolden,
-    FibonacciCompression.Boundary.fusionAnalysis,
-    FibonacciCompression.Boundary.fusionSynthesisGolden,
-    FibonacciCompression.Boundary.fusionSynthesis,
-    FibonacciCompression.Boundary.actionAnalysisGolden,
-    FibonacciCompression.Boundary.actionAnalysis,
-    FibonacciCompression.Boundary.actionSynthesisGolden,
-    FibonacciCompression.Boundary.actionSynthesis}
+\begin{definition}[Gauged fusion and action maps]%
+    \label{def:mpo_symmetry_fibonacci_gauged_maps}
+    \lean{FibonacciCompression.Boundary.channelGauge,
+        FibonacciCompression.Boundary.channelGaugeInv,
+        FibonacciCompression.Boundary.fusionAnalysisGolden,
+        FibonacciCompression.Boundary.fusionAnalysis,
+        FibonacciCompression.Boundary.fusionSynthesisGolden,
+        FibonacciCompression.Boundary.fusionSynthesis,
+        FibonacciCompression.Boundary.actionAnalysisGolden,
+        FibonacciCompression.Boundary.actionAnalysis,
+        FibonacciCompression.Boundary.actionSynthesisGolden,
+        FibonacciCompression.Boundary.actionSynthesis,
+        FibonacciCompression.Boundary.fusionActionAnalysisGolden,
+        FibonacciCompression.Boundary.fusionActionSynthesisGolden,
+        FibonacciCompression.Boundary.sequentialAnalysisGolden,
+        FibonacciCompression.Boundary.sequentialSynthesisGolden,
+        FibonacciCompression.Boundary.printedLGolden,
+        FibonacciCompression.Boundary.printedInverseLGolden,
+        FibonacciCompression.Boundary.fusionLeftAnalysisGolden,
+        FibonacciCompression.Boundary.fusionRightSynthesisGolden}
+    \leanok
+    \uses{lem:mpo_symmetry_fibonacci_exact_trees}
+    Define the channel gauges and their reciprocals in $\mathbb{Z}[\sigma]$ to
+    equal $\sigma$ and $\sigma^{-1}$ on $(\tau,\tau,1)$, $-\sigma^{-1}$ and
+    $-\sigma$ on $(\tau,\tau,\tau)$, and $1$ on all other triples. Multiplying
+    the exact fusion and action maps of
+    Lemma~\ref{lem:mpo_symmetry_fibonacci_exact_trees} by these factors and
+    applying $\mathbb{Z}[\sigma]\to\mathbb{C}$ entrywise defines the gauged
+    fusion and action analysis and synthesis maps, together with their
+    $\mathbb{Z}[\sigma]$-valued action-tree, fusion-tree, and printed
+    comparison matrices.
+\end{definition}
 
 \begin{lemma}[A standard gauge for every Fibonacci action sector]%
     \label{lem:mpo_symmetry_fibonacci_l_all_sectors}
@@ -207,7 +225,8 @@ and action analysis and synthesis maps.
         FibonacciCompression.Boundary.fusionFMatrix_eq_fSymbol,
         FibonacciCompression.Boundary.actionLMatrix_eq_fusionFMatrix}
     \leanok
-    \uses{lem:mpo_symmetry_fibonacci_exact_trees,
+    \uses{def:mpo_symmetry_fibonacci_gauged_maps,
+        lem:mpo_symmetry_fibonacci_exact_trees,
         def:glm_boundary_action_l_matrix, def:asymex_fib_fsymbols}
     For the two normal blocks and exact maps of
     Lemma~\ref{lem:mpo_symmetry_fibonacci_exact_trees}, multiply both fusion
@@ -236,22 +255,29 @@ and action analysis and synthesis maps.
 \end{lemma}
 \begin{proof}\leanok
     The reciprocal channel factors preserve retractions and letter
-    reconstruction. In common incoming bond coordinates, each sequential
-    analysis followed by fusion-then-action synthesis is the displayed
-    coefficient times the identity of the final state bond. The normalized
-    trace gives $L$. Left fusion analysis followed by right fusion
-    synthesis gives the same coefficient, with the opposite left and right
-    multiplicity index types. The reverse contractions and multiplication
-    of the displayed coefficient matrices give both inverse identities.
-    The four action-tree contractions, the forward and reverse coefficient
-    matrices, and the two fusion contractions are computed over
-    $\mathbb{Z}[\sigma]$ before this entrywise transport.
-    \lean{FibonacciCompression.Boundary.fusionActionAnalysisGolden,
-        FibonacciCompression.Boundary.fusionActionSynthesisGolden,
-        FibonacciCompression.Boundary.sequentialAnalysisGolden,
-        FibonacciCompression.Boundary.sequentialSynthesisGolden,
-        FibonacciCompression.Boundary.printedLGolden,
-        FibonacciCompression.Boundary.printedInverseLGolden,
-        FibonacciCompression.Boundary.fusionLeftAnalysisGolden,
-        FibonacciCompression.Boundary.fusionRightSynthesisGolden}
+    reconstruction. In common incoming bond coordinates, let
+    $H_{\rm seq}^{zj;yi}$ and $S_{\rm fus}^{c\mu;yk}$ be the sequential
+    analysis and fusion-then-action synthesis maps of
+    Definition~\ref{def:glm_boundary_action_l_matrix} (with reverse maps
+    $H_{\rm fus}^{c\mu;yk}$ and $S_{\rm seq}^{zj;yi}$), and let
+    $V_{L,abx}^{c\mu;yk}$ and $W_{R,abx}^{zj;yi}$ denote the left-associated
+    fusion analysis and right-associated fusion synthesis maps on the same
+    labels. Computing all products over $\mathbb{Z}[\sigma]$ and transporting
+    entrywise along $\mathbb{Z}[\sigma]\to\mathbb{C}$ yields
+    \begin{align}
+        H_{\rm seq}^{zj;yi}\,S_{\rm fus}^{c\mu;yk}
+         & =[F^{abx}_{y}]_{c,\mu k}^{z,ji}\,I_{D_y},
+         &
+        V_{L,abx}^{c\mu;yk}\,W_{R,abx}^{zj;yi}
+         & =[F^{abx}_{y}]_{c,\mu k}^{z,ji}\,I_{\chi_y},
+        \notag
+    \end{align}
+    together with the reverse action contraction
+    $H_{\rm fus}^{c\mu;yk}\,S_{\rm seq}^{zj;yi}
+            =[F^{abx}_{y}]_{c,\mu k}^{z,ji}\,I_{D_y}$,
+    while cross contractions between distinct final state blocks $y\neq y'$
+    vanish. Taking normalized traces gives $L_{abx}^{y}$ and $F^{abx}_{y}$,
+    showing that they agree under the opposite left and right multiplicity
+    index types, and multiplying the displayed coefficient matrices gives
+    both inverse identities.
 \end{proof}
