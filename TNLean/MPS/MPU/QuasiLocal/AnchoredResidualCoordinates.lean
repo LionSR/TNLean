@@ -274,7 +274,7 @@ configurations.
 Source context: arXiv:1703.09188, equation `eq:appendix-1`, lines
 2300--2306, and local inclusion, lines 2285--2292. -/
 theorem finiteChainConjugation_localInclusion_apply_entry
-    {d D : ℕ} {U : MPOTensor d D} (hU : U.IsMPU)
+    {d D : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U)
     {N : ℕ} (hN : 1 < N) (a : ℤ) {Λ : Finset ℤ}
     (hΛ : Λ ⊆ finiteChainRegion a N) (A : LocalAlgebra d Λ)
     (x y : Config d (finiteChainRegion a N)) :
@@ -298,7 +298,7 @@ Source context: arXiv:1703.09188, equation `eq:appendix-1`, lines
 2300--2306, with the finite-word blocking of arXiv:1606.00608,
 Appendix C.4, lines 1952--2017. -/
 theorem finiteChainConjugation_localInclusion_anchoredResidualTrace
-    {d D : ℕ} {U : MPOTensor d D} (hU : U.IsMPU)
+    {d D : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U)
     (a : ℤ) (L p m s : ℕ) (hN : 1 < p + (m * L + s))
     {Λ : Finset ℤ} (hΛ : Λ ⊆ finiteChainRegion a (p + (m * L + s)))
     (A : LocalAlgebra d Λ)

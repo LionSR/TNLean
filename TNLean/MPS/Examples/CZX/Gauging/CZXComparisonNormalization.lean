@@ -52,7 +52,7 @@ def displayedRawComparison : Matrix (Fin 4) (Fin 4) ℂ :=
 normalization, with `ρ = I₂/2`. Source: arXiv:2502.20257, lines 5432–5441,
 and the displayed CZX factors in lines 4559–4659. -/
 def displayedWeightedComparison : Matrix (Fin 4) (Fin 4) ℂ :=
-  displayedX₁ᴴ * sourceWeight (d := 4) (D := 2) ((1 / 2 : ℂ) • 1) * displayedReflectedX₁
+  displayedX₁ᴴ * sourceWeight (α := Fin 4) (D := 2) ((1 / 2 : ℂ) • 1) * displayedReflectedX₁
 
 /-- Both reflected candidates carry a minus sign for the chosen Pauli gauge.
 Source: arXiv:2502.20257, lines 4547–4659 and 5432–5441. -/

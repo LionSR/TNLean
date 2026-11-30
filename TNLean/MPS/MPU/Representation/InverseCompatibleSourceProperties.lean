@@ -95,7 +95,7 @@ theorem inverseCompatibleSourceFactors_Y_rank_normalizations
     (hadjoint : IsMPUSimple (physicalAdjointTensor U)) :
     let S := inverseCompatibleSourceFactors U T hU hsimple hT σ hσ
     S.Y₁ * S.Y₁ᴴ = ((d : ℂ) / (r[U] : ℂ)) • 1 ∧
-      S.Y₂ * sourceWeight (d := d) hU.ρ * S.Y₂ᴴ =
+      S.Y₂ * sourceWeight (α := Fin d) hU.ρ * S.Y₂ᴴ =
         ((d : ℂ) / (ℓ[U] : ℂ)) • 1 := by
   obtain ⟨hC, _, hY⟩ :=
     inverseCompatibleSourceFactors_unitary_transport U T hU hsimple hT σ hσ
@@ -112,7 +112,7 @@ theorem inverseCompatibleSourceFactors_Y_rank_normalizations
         rw [hU.sourceY₁_mul_conjTranspose hsimple hadjoint]
         simp only [Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hCC]
   · have h := hU.sourceY₂_weighted_mul_conjTranspose hsimple hadjoint
-    change sourceY₂ U * sourceWeight (d := d) hU.ρ * (sourceY₂ U)ᴴ =
+    change sourceY₂ U * sourceWeight (α := Fin d) hU.ρ * (sourceY₂ U)ᴴ =
       ((d : ℂ) / (ℓ[U] : ℂ)) • 1 at h
     simpa only [inverseCompatibleSourceFactors_Y₂] using h
 
@@ -180,7 +180,7 @@ theorem IsRepresentation.inverseCompatibleSourceProperties_of_inv_eq
         star (S.Y₂ l (p, α)) * S.Y₂ l (q, β) * hU.ρ β α) =
           (if p = q then 1 else 0)) ∧
     (S.Y₁ * S.Y₁ᴴ = ((d : ℂ) / (r[F.tensor g] : ℂ)) • 1 ∧
-      S.Y₂ * sourceWeight (d := d) hU.ρ * S.Y₂ᴴ =
+      S.Y₂ * sourceWeight (α := Fin d) hU.ρ * S.Y₂ᴴ =
         ((d : ℂ) / (ℓ[F.tensor g] : ℂ)) • 1) ∧
     (∀ i j : Fin d,
       (∑ r : Fin r[F.tensor g], ∑ α : Fin (F.bondDim g), ∑ β : Fin (F.bondDim g),

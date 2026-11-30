@@ -46,7 +46,7 @@ operator \(U^{(N)}\) is unitary.
 Source: arXiv:1703.09188, equations `UisUnitary` and `eq:appendix-1`,
 lines 327--335 and 2300--2306. -/
 noncomputable def finiteChainMPUUnitary {d D : ℕ} {U : MPOTensor d D}
-    (hU : U.IsMPU) {N : ℕ} (hN : 1 < N) (a : ℤ) :
+    (hU : MPOTensor.IsMPU U) {N : ℕ} (hN : 1 < N) (a : ℤ) :
     unitary (LocalAlgebra d (finiteChainRegion a N)) := by
   let e := finiteChainConfigEquiv d N a
   let M := Matrix.reindex e e (MPOTensor.mpo U N)
@@ -61,7 +61,7 @@ noncomputable def finiteChainMPUUnitary {d D : ℕ} {U : MPOTensor d D}
 
 Source: arXiv:1703.09188, equation `eq:appendix-1`, lines 2300--2306. -/
 noncomputable def finiteChainConjugation {d D : ℕ} {U : MPOTensor d D}
-    (hU : U.IsMPU) {N : ℕ} (hN : 1 < N) (a : ℤ) :
+    (hU : MPOTensor.IsMPU U) {N : ℕ} (hN : 1 < N) (a : ℤ) :
     LocalAlgebra d (finiteChainRegion a N) ≃⋆ₐ[ℂ]
       LocalAlgebra d (finiteChainRegion a N) :=
   Unitary.conjStarAlgAut ℂ _ (finiteChainMPUUnitary hU hN a)
@@ -73,7 +73,7 @@ noncomputable def finiteChainConjugation {d D : ℕ} {U : MPOTensor d D}
 Source: arXiv:1703.09188, equation `eq:appendix-1`, lines 2300--2306. -/
 @[simp]
 lemma finiteChainConjugation_apply {d D : ℕ} {U : MPOTensor d D}
-    (hU : U.IsMPU) {N : ℕ} (hN : 1 < N) (a : ℤ)
+    (hU : MPOTensor.IsMPU U) {N : ℕ} (hN : 1 < N) (a : ℤ)
     (A : LocalAlgebra d (finiteChainRegion a N)) :
     finiteChainConjugation hU hN a A =
       finiteChainMPOMatrix U N a * A * star (finiteChainMPOMatrix U N a) :=
@@ -85,7 +85,7 @@ result as an algebraic local observable.
 
 Source: arXiv:1703.09188, equation `eq:appendix-1`, lines 2300--2306. -/
 noncomputable def finiteChainLocalObservable {d D : ℕ} {U : MPOTensor d D}
-    (hU : U.IsMPU) {N : ℕ} (hN : 1 < N) (a : ℤ) {Λ : Finset ℤ}
+    (hU : MPOTensor.IsMPU U) {N : ℕ} (hN : 1 < N) (a : ℤ) {Λ : Finset ℤ}
     (hΛ : Λ ⊆ finiteChainRegion a N) :
     LocalAlgebra d Λ →⋆ₐ[ℂ] AlgebraicLocalAlgebra d :=
   (localObservable d (finiteChainRegion a N)).comp
@@ -97,7 +97,7 @@ noncomputable def finiteChainLocalObservable {d D : ℕ} {U : MPOTensor d D}
 Source: arXiv:1703.09188, equation `eq:appendix-1`, lines 2300--2306. -/
 @[simp]
 lemma finiteChainLocalObservable_apply {d D : ℕ} {U : MPOTensor d D}
-    (hU : U.IsMPU) {N : ℕ} (hN : 1 < N) (a : ℤ) {Λ : Finset ℤ}
+    (hU : MPOTensor.IsMPU U) {N : ℕ} (hN : 1 < N) (a : ℤ) {Λ : Finset ℤ}
     (hΛ : Λ ⊆ finiteChainRegion a N) (A : LocalAlgebra d Λ) :
     finiteChainLocalObservable hU hN a hΛ A =
       localObservable d (finiteChainRegion a N)
@@ -110,7 +110,7 @@ lemma finiteChainLocalObservable_apply {d D : ℕ} {U : MPOTensor d D}
 map as including directly into that chain. Source: arXiv:1703.09188,
 Appendix identity-tensor inclusions in lines 2292--2306. -/
 theorem finiteChainLocalObservable_localInclusion {d D : ℕ} {U : MPOTensor d D}
-    (hU : U.IsMPU) {N : ℕ} (hN : 1 < N) (a : ℤ) {Λ Γ : Finset ℤ}
+    (hU : MPOTensor.IsMPU U) {N : ℕ} (hN : 1 < N) (a : ℤ) {Λ Γ : Finset ℤ}
     (hΛΓ : Λ ⊆ Γ) (hΓ : Γ ⊆ finiteChainRegion a N) (A : LocalAlgebra d Λ) :
     finiteChainLocalObservable hU hN a hΓ (localInclusion hΛΓ A) =
       finiteChainLocalObservable hU hN a (hΛΓ.trans hΓ) A := by
@@ -136,7 +136,7 @@ theorem intervalCoordinates_finiteChainMPOMatrix {d D : ℕ}
 The periodic matrix and its ordering do not depend on the interval anchor.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem intervalCoordinates_finiteChainConjugation {d D : ℕ} {U : MPOTensor d D}
-    (hU : U.IsMPU) {N : ℕ} (hN : 1 < N) (a : ℤ)
+    (hU : MPOTensor.IsMPU U) {N : ℕ} (hN : 1 < N) (a : ℤ)
     (A : LocalAlgebra d (finiteChainRegion a N)) :
     intervalCoordinates d a N (finiteChainConjugation hU hN a A) =
       MPOTensor.mpo U N * intervalCoordinates d a N A * (MPOTensor.mpo U N)ᴴ := by

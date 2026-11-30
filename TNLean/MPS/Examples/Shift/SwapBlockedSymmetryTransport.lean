@@ -129,7 +129,7 @@ private theorem block_swap_dagger_invariance_iff (d k : ℕ) {E : ℕ}
     (W : MPOTensor (Kraus.blockPhysDim (d * d) k) E) :
     IsInvariantUnderSymmetry ((shiftSwapDaggerSymmetry d).block k) W ↔
       IsInvariantUnderSymmetry ((daggerSymmetry (d * d)).block k)
-        (W.ketLeftMul (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) := by
+        (ketLeftMul W (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) := by
   apply isInvariantUnderSymmetry_iff_of_pointwise
     ((shiftSwapDaggerSymmetry d).block k) ((daggerSymmetry (d * d)).block k) _ _ rfl
   intro N
@@ -141,7 +141,7 @@ private theorem block_swap_transpose_invariance_iff (d k : ℕ) {E : ℕ}
     (W : MPOTensor (Kraus.blockPhysDim (d * d) k) E) :
     IsInvariantUnderSymmetry ((shiftSwapTransposeSymmetry d).block k) W ↔
       IsInvariantUnderSymmetry ((transposeSymmetry (d * d)).block k)
-        (W.ketLeftMul (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) := by
+        (ketLeftMul W (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) := by
   apply isInvariantUnderSymmetry_iff_of_pointwise
     ((shiftSwapTransposeSymmetry d).block k) ((transposeSymmetry (d * d)).block k) _ _ rfl
   intro N
@@ -153,7 +153,7 @@ private theorem block_conjugation_invariance_iff (d k : ℕ) {E : ℕ}
     (W : MPOTensor (Kraus.blockPhysDim (d * d) k) E) :
     IsInvariantUnderSymmetry ((conjugationSymmetry (d * d)).block k) W ↔
       IsInvariantUnderSymmetry ((conjugationSymmetry (d * d)).block k)
-        (W.ketLeftMul (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) := by
+        (ketLeftMul W (MPOTensor.numberedBlockKron k (shiftPhysicalSwap d))) := by
   apply isInvariantUnderSymmetry_iff_of_pointwise _ _ _ _ rfl
   intro N
   rw [block_conjugation_action, block_conjugation_action, mpo_ketLeftMul,
@@ -177,8 +177,8 @@ theorem exists_strictlyEquivalentUnderSymmetry_blockTensor_shiftSwapDagger_iff
     (∃ k > 0, StrictlyEquivalentUnderSymmetry ((shiftSwapDaggerSymmetry d).block k)
       (blockTensor U k) (blockTensor V k) rfl) ↔
       (∃ k > 0, StrictlyEquivalentUnderSymmetry ((daggerSymmetry (d * d)).block k)
-        (blockTensor (U.ketLeftMul (shiftPhysicalSwap d)) k)
-        (blockTensor (V.ketLeftMul (shiftPhysicalSwap d)) k) rfl) :=
+        (blockTensor (ketLeftMul U (shiftPhysicalSwap d)) k)
+        (blockTensor (ketLeftMul V (shiftPhysicalSwap d)) k) rfl) :=
   exists_strictlyEquivalentUnderSymmetry_blockTensor_iff_ketLeftMul _ _ _
     (shiftPhysicalSwap_mem_unitaryGroup d) (shiftPhysicalSwap_mul_self d)
     (fun k _ ↦ block_swap_dagger_invariance_iff d k) U V
@@ -192,8 +192,8 @@ theorem exists_strictlyEquivalentUnderSymmetry_blockTensor_shiftSwapTranspose_if
     (∃ k > 0, StrictlyEquivalentUnderSymmetry ((shiftSwapTransposeSymmetry d).block k)
       (blockTensor U k) (blockTensor V k) rfl) ↔
       (∃ k > 0, StrictlyEquivalentUnderSymmetry ((transposeSymmetry (d * d)).block k)
-        (blockTensor (U.ketLeftMul (shiftPhysicalSwap d)) k)
-        (blockTensor (V.ketLeftMul (shiftPhysicalSwap d)) k) rfl) :=
+        (blockTensor (ketLeftMul U (shiftPhysicalSwap d)) k)
+        (blockTensor (ketLeftMul V (shiftPhysicalSwap d)) k) rfl) :=
   exists_strictlyEquivalentUnderSymmetry_blockTensor_iff_ketLeftMul _ _ _
     (shiftPhysicalSwap_mem_unitaryGroup d) (shiftPhysicalSwap_mul_self d)
     (fun k _ ↦ block_swap_transpose_invariance_iff d k) U V
@@ -207,8 +207,8 @@ theorem exists_strictlyEquivalentUnderSymmetry_blockTensor_conjugation_swap_iff
     (∃ k > 0, StrictlyEquivalentUnderSymmetry ((conjugationSymmetry (d * d)).block k)
       (blockTensor U k) (blockTensor V k) rfl) ↔
       (∃ k > 0, StrictlyEquivalentUnderSymmetry ((conjugationSymmetry (d * d)).block k)
-        (blockTensor (U.ketLeftMul (shiftPhysicalSwap d)) k)
-        (blockTensor (V.ketLeftMul (shiftPhysicalSwap d)) k) rfl) :=
+        (blockTensor (ketLeftMul U (shiftPhysicalSwap d)) k)
+        (blockTensor (ketLeftMul V (shiftPhysicalSwap d)) k) rfl) :=
   exists_strictlyEquivalentUnderSymmetry_blockTensor_iff_ketLeftMul _ _ _
     (shiftPhysicalSwap_mem_unitaryGroup d) (shiftPhysicalSwap_mul_self d)
     (fun k _ ↦ block_conjugation_invariance_iff d k) U V

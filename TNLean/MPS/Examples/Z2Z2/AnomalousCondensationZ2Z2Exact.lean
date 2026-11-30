@@ -100,7 +100,7 @@ theorem secondZDressing_mul_self (g : Multiplicative (ZMod 2 × ZMod 2)) (N : �
 multiplied by the sign `(−1)^{g₁ i₂}`, that is, `M_g` followed by the on-site dressing
 `(Z^{(2)})^{g₁}` on its input leg. -/
 def kleinTensor (g : Multiplicative (ZMod 2 × ZMod 2)) : MPOTensor 4 (bondDim (kleinEquiv g)) :=
-  (symTensor (kleinEquiv g)).mulDiagonal (secondZSign g)
+  mulDiagonal (symTensor (kleinEquiv g)) (secondZSign g)
 
 /-- **The dressed tensors realize the construction for `(−1)^{a₁ b₂ c₂}`**: on every nonempty
 periodic chain, the periodic operator of `M'_g` is the operator `U_g^{ω}` of the construction.

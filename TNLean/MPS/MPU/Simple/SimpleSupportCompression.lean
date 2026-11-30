@@ -109,7 +109,7 @@ private theorem isMPUSimple_of_doubleLayer_split_compression {d D E : ℕ}
 /-- A rectangular inclusion with a left inverse preserves simplicity.
 Source: CPSV17, Proposition IV.5, lines 773–804. -/
 theorem IsMPUSimple.rectangularSandwich {d D E : ℕ}
-    {W : MPOTensor d D} (hW : W.IsMPUSimple)
+    {W : MPOTensor d D} (hW : IsMPUSimple W)
     (A : Matrix (Fin E) (Fin D) ℂ) (B : Matrix (Fin D) (Fin E) ℂ)
     (hBA : B * A = 1) :
     IsMPUSimple (fun ij ↦ A * W ij * B) :=
@@ -125,7 +125,7 @@ theorem isMPUSimple_of_rectangularSandwich {d D E : ℕ}
     (A : Matrix (Fin E) (Fin D) ℂ) (B : Matrix (Fin D) (Fin E) ℂ)
     (hBA : B * A = 1)
     (hW : IsMPUSimple (fun ij ↦ A * W ij * B)) :
-    W.IsMPUSimple :=
+    IsMPUSimple W :=
   isMPUSimple_of_doubleLayer_split_compression hW
     (doubledBondMap A) (doubledBondMap B)
     (doubledBondMap_mul_eq_one A B hBA)
@@ -231,7 +231,7 @@ private theorem doubleLayer_reducedProjection_insertion {d D : ℕ}
 matrix has rank-one factors and the compressed tensor is an MPU.
 Source: CPSV17, Proposition IV.5, lines 773–804. -/
 private theorem isMPUSimple_reducedProjection_of_compressed_isMPU {d D : ℕ} [NeZero d]
-    (W : MPOTensor d D) (hW : W.IsMPUSimple)
+    (W : MPOTensor d D) (hW : IsMPUSimple W)
     (P Q : Matrix (Fin D) (Fin D) ℂ) (hP : IsOrthogonalProjection P)
     (hWP : ∀ i j, W (i, j) * P = W (i, j))
     (hQW : ∀ i j, Q * W (i, j) = W (i, j))
@@ -279,7 +279,7 @@ matrix is simple. The compressed tensor is an MPU because support compression
 preserves all periodic operators.
 Source: CPSV17, Proposition IV.5, lines 773–804. -/
 theorem IsMPUSimple.reducedProjection {d D : ℕ} [NeZero d]
-    {W : MPOTensor d D} (hW : W.IsMPUSimple)
+    {W : MPOTensor d D} (hW : IsMPUSimple W)
     (P Q : Matrix (Fin D) (Fin D) ℂ) (hP : IsOrthogonalProjection P)
     (hWP : ∀ i j, W (i, j) * P = W (i, j))
     (hQW : ∀ i j, Q * W (i, j) = W (i, j))

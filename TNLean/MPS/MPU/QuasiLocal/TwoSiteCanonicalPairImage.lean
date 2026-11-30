@@ -113,7 +113,7 @@ private theorem bipartite_output_eq_interval (b : ℕ) [NeZero b]
     Equiv.symm_apply_apply, Equiv.symm_apply_apply]
 
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
-  (hU : U.IsMPU) (k : ℕ) (hk : 0 < k) [NeZero k]
+  (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k) [NeZero k]
   {u : Matrix (Fin ℓ × Fin r)
     (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
   {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))

@@ -331,7 +331,7 @@ coordinate systems whenever its length is in the MPU convention.
 Source: arXiv:1703.09188, UisUnitary and eq:appendix-1, lines 327--335
 and 2300--2306. -/
 theorem originalSiteHeisenbergMatrix_isUnitaryBetween {d D : ℕ}
-    {U : MPOTensor d D} (hU : U.IsMPU) (k p s : ℕ)
+    {U : MPOTensor d D} (hU : IsMPU U) (k p s : ℕ)
     (hN : 1 < p + (3 * (2 * k) + s)) :
     (originalSiteHeisenbergMatrix U k p s).IsUnitaryBetween := by
   have h := (Matrix.isUnitaryBetween_iff_mem_unitaryGroup
@@ -345,7 +345,7 @@ without a chain-length divisibility premise. This is a finite local
 stabilization identity, not yet the arbitrary-region compatible action.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem originalSiteHeisenbergMatrix_conjugation {d D ℓ r : ℕ}
-    {U : MPOTensor d D} (hU : U.IsMPU) (k p s : ℕ)
+    {U : MPOTensor d D} (hU : IsMPU U) (k p s : ℕ)
     (hN : 1 < p + (3 * (2 * k) + s))
     {u : Matrix (Fin ℓ × Fin r) (HalfPair (Kraus.blockPhysDim d k)) ℂ}
     {v : Matrix (HalfPair (Kraus.blockPhysDim d k)) (Fin r × Fin ℓ) ℂ}
@@ -464,7 +464,7 @@ same fixed input window to inclusions of the same fixed output window,
 for every original-site prefix and suffix. No ambient-dependent output
 matrix is chosen. Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem mpo_bufferedWindow_conjugation {d D ℓ r : ℕ}
-    {U : MPOTensor d D} (hU : U.IsMPU) (k p s : ℕ)
+    {U : MPOTensor d D} (hU : IsMPU U) (k p s : ℕ)
     (hN : 1 < p + (3 * (2 * k) + s))
     {u : Matrix (Fin ℓ × Fin r) (HalfPair (Kraus.blockPhysDim d k)) ℂ}
     {v : Matrix (HalfPair (Kraus.blockPhysDim d k)) (Fin r × Fin ℓ) ℂ}

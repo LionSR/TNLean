@@ -95,8 +95,8 @@ theorem strictlyEquivalentUnderSymmetry_ancillaSwapDagger_iff
     StrictlyEquivalentUnderSymmetry (ancillaSwapDaggerSymmetry d x k)
       (blockTensor (tensorPhysicalId U x) k) (blockTensor (tensorPhysicalId V x) k) rfl ↔
       StrictlyEquivalentUnderSymmetry (daggerSymmetry _)
-        (blockTensor (tensorPhysicalId (U.ketLeftMul (shiftPhysicalSwap d)) x) k)
-        (blockTensor (tensorPhysicalId (V.ketLeftMul (shiftPhysicalSwap d)) x) k) rfl := by
+        (blockTensor (tensorPhysicalId (ketLeftMul U (shiftPhysicalSwap d)) x) k)
+        (blockTensor (tensorPhysicalId (ketLeftMul V (shiftPhysicalSwap d)) x) k) rfl := by
   simpa only [ancillaSwapDaggerSymmetry, ancillaSwapMatrix, ketLeftMul_tensorPhysicalId] using
     strictlyEquivalentUnderSymmetry_blockedDaggerWithPhysicalMatrix_iff
       (ancillaSwapMatrix d x) (ancillaSwapMatrix_unitary d x)
@@ -111,8 +111,8 @@ theorem strictlyEquivalentUnderSymmetry_ancillaSwapTranspose_iff
     StrictlyEquivalentUnderSymmetry (ancillaSwapTransposeSymmetry d x k)
       (blockTensor (tensorPhysicalId U x) k) (blockTensor (tensorPhysicalId V x) k) rfl ↔
       StrictlyEquivalentUnderSymmetry (transposeSymmetry _)
-        (blockTensor (tensorPhysicalId (U.ketLeftMul (shiftPhysicalSwap d)) x) k)
-        (blockTensor (tensorPhysicalId (V.ketLeftMul (shiftPhysicalSwap d)) x) k) rfl := by
+        (blockTensor (tensorPhysicalId (ketLeftMul U (shiftPhysicalSwap d)) x) k)
+        (blockTensor (tensorPhysicalId (ketLeftMul V (shiftPhysicalSwap d)) x) k) rfl := by
   simpa only [ancillaSwapTransposeSymmetry, ancillaSwapMatrix, ketLeftMul_tensorPhysicalId] using
     strictlyEquivalentUnderSymmetry_blockedTransposeWithPhysicalMatrix_iff
       (ancillaSwapMatrix d x) (ancillaSwapMatrix_unitary d x)
@@ -127,8 +127,8 @@ theorem strictlyEquivalentUnderSymmetry_ancillaSwapConjugation_iff
     StrictlyEquivalentUnderSymmetry (conjugationSymmetry _)
       (blockTensor (tensorPhysicalId U x) k) (blockTensor (tensorPhysicalId V x) k) rfl ↔
       StrictlyEquivalentUnderSymmetry (conjugationSymmetry _)
-        (blockTensor (tensorPhysicalId (U.ketLeftMul (shiftPhysicalSwap d)) x) k)
-        (blockTensor (tensorPhysicalId (V.ketLeftMul (shiftPhysicalSwap d)) x) k) rfl := by
+        (blockTensor (tensorPhysicalId (ketLeftMul U (shiftPhysicalSwap d)) x) k)
+        (blockTensor (tensorPhysicalId (ketLeftMul V (shiftPhysicalSwap d)) x) k) rfl := by
   simpa only [ancillaSwapMatrix, ketLeftMul_tensorPhysicalId] using
     strictlyEquivalentUnderSymmetry_blockedConjugationWithPhysicalMatrix_iff
       (ancillaSwapMatrix d x) (ancillaSwapMatrix_unitary d x)
@@ -143,8 +143,8 @@ theorem exists_strictlyEquivalentUnderSymmetry_ancillaSwapDagger_iff
     (∃ x > 0, ∃ k > 0, StrictlyEquivalentUnderSymmetry (ancillaSwapDaggerSymmetry d x k)
       (blockTensor (tensorPhysicalId U x) k) (blockTensor (tensorPhysicalId V x) k) rfl) ↔
       (∃ x > 0, ∃ k > 0, StrictlyEquivalentUnderSymmetry (daggerSymmetry _)
-        (blockTensor (tensorPhysicalId (U.ketLeftMul (shiftPhysicalSwap d)) x) k)
-        (blockTensor (tensorPhysicalId (V.ketLeftMul (shiftPhysicalSwap d)) x) k) rfl) := by
+        (blockTensor (tensorPhysicalId (ketLeftMul U (shiftPhysicalSwap d)) x) k)
+        (blockTensor (tensorPhysicalId (ketLeftMul V (shiftPhysicalSwap d)) x) k) rfl) := by
   exact exists_congr fun x => and_congr_right fun _ =>
     exists_congr fun k => and_congr_right fun _ =>
       strictlyEquivalentUnderSymmetry_ancillaSwapDagger_iff U V x k
@@ -157,8 +157,8 @@ theorem exists_strictlyEquivalentUnderSymmetry_ancillaSwapTranspose_iff
     (∃ x > 0, ∃ k > 0, StrictlyEquivalentUnderSymmetry (ancillaSwapTransposeSymmetry d x k)
       (blockTensor (tensorPhysicalId U x) k) (blockTensor (tensorPhysicalId V x) k) rfl) ↔
       (∃ x > 0, ∃ k > 0, StrictlyEquivalentUnderSymmetry (transposeSymmetry _)
-        (blockTensor (tensorPhysicalId (U.ketLeftMul (shiftPhysicalSwap d)) x) k)
-        (blockTensor (tensorPhysicalId (V.ketLeftMul (shiftPhysicalSwap d)) x) k) rfl) := by
+        (blockTensor (tensorPhysicalId (ketLeftMul U (shiftPhysicalSwap d)) x) k)
+        (blockTensor (tensorPhysicalId (ketLeftMul V (shiftPhysicalSwap d)) x) k) rfl) := by
   exact exists_congr fun x => and_congr_right fun _ =>
     exists_congr fun k => and_congr_right fun _ =>
       strictlyEquivalentUnderSymmetry_ancillaSwapTranspose_iff U V x k
@@ -171,8 +171,8 @@ theorem exists_strictlyEquivalentUnderSymmetry_ancillaSwapConjugation_iff
     (∃ x > 0, ∃ k > 0, StrictlyEquivalentUnderSymmetry (conjugationSymmetry _)
       (blockTensor (tensorPhysicalId U x) k) (blockTensor (tensorPhysicalId V x) k) rfl) ↔
       (∃ x > 0, ∃ k > 0, StrictlyEquivalentUnderSymmetry (conjugationSymmetry _)
-        (blockTensor (tensorPhysicalId (U.ketLeftMul (shiftPhysicalSwap d)) x) k)
-        (blockTensor (tensorPhysicalId (V.ketLeftMul (shiftPhysicalSwap d)) x) k) rfl) := by
+        (blockTensor (tensorPhysicalId (ketLeftMul U (shiftPhysicalSwap d)) x) k)
+        (blockTensor (tensorPhysicalId (ketLeftMul V (shiftPhysicalSwap d)) x) k) rfl) := by
   exact exists_congr fun x => and_congr_right fun _ =>
     exists_congr fun k => and_congr_right fun _ =>
       strictlyEquivalentUnderSymmetry_ancillaSwapConjugation_iff U V x k

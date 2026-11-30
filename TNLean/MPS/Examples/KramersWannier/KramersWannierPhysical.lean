@@ -44,7 +44,7 @@ theorem kwTensor_apply (a b u v : Fin 2) :
 /-- Contracting the positive-length periodic tensor gives the product of the
 nearest-neighbor phases, with cyclic successor `j + 1`. -/
 theorem kwTensor_mpo_eq_prod {L : ℕ} [NeZero L] (a b : Fin L → Fin 2) :
-    kwTensor.mpo L a b =
+    MPOTensor.mpo kwTensor L a b =
       ∏ j : Fin L, (-1 : ℂ) ^ ((a j).val * ((b j).val + (b (j + 1)).val)) := by
   classical
   change Matrix.trace (MPOTensor.evalWord kwTensor (List.ofFn a) (List.ofFn b)) = _
@@ -66,7 +66,7 @@ theorem kwTensor_mpo_eq_prod {L : ℕ} [NeZero L] (a b : Fin L → Fin 2) :
 /-- The positive-length periodic Kramers–Wannier kernel as a single phase.
 The sum and the arithmetic inside its exponent are in the natural numbers. -/
 theorem kwTensor_mpo_eq_pow_sum {L : ℕ} [NeZero L] (a b : Fin L → Fin 2) :
-    kwTensor.mpo L a b =
+    MPOTensor.mpo kwTensor L a b =
       (-1 : ℂ) ^ (∑ j : Fin L, (a j).val * ((b j).val + (b (j + 1)).val)) := by
   rw [kwTensor_mpo_eq_prod, Finset.prod_pow_eq_pow_sum]
 
@@ -86,7 +86,7 @@ def spinFlip (L : ℕ) : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ :=
 
 /-- Complementing the input configuration leaves the periodic kernel unchanged. -/
 theorem kwTensor_mpo_flip_input {L : ℕ} [NeZero L] (a b : Fin L → Fin 2) :
-    kwTensor.mpo L a (flipConfig b) = kwTensor.mpo L a b := by
+    MPOTensor.mpo kwTensor L a (flipConfig b) = MPOTensor.mpo kwTensor L a b := by
   rw [kwTensor_mpo_eq_prod, kwTensor_mpo_eq_prod]
   apply Finset.prod_congr rfl
   intro j _
@@ -96,7 +96,7 @@ theorem kwTensor_mpo_flip_input {L : ℕ} [NeZero L] (a b : Fin L → Fin 2) :
 
 /-- Complementing the output configuration leaves the periodic kernel unchanged. -/
 theorem kwTensor_mpo_flip_output {L : ℕ} [NeZero L] (a b : Fin L → Fin 2) :
-    kwTensor.mpo L (flipConfig a) b = kwTensor.mpo L a b := by
+    MPOTensor.mpo kwTensor L (flipConfig a) b = MPOTensor.mpo kwTensor L a b := by
   have hphase (x y z : Fin 2) :
       (-1 : ℂ) ^ (x.rev.val * (y.val + z.val)) =
         ((-1 : ℂ) ^ y.val * (-1 : ℂ) ^ z.val) *
@@ -112,7 +112,7 @@ theorem kwTensor_mpo_flip_output {L : ℕ} [NeZero L] (a b : Fin L → Fin 2) :
 
 /-- The raw periodic operator absorbs global spin flip on its input. -/
 theorem kwTensor_mpo_mul_spinFlip {L : ℕ} [NeZero L] :
-    kwTensor.mpo L * spinFlip L = kwTensor.mpo L := by
+    MPOTensor.mpo kwTensor L * spinFlip L = MPOTensor.mpo kwTensor L := by
   classical
   ext a b
   simp only [Matrix.mul_apply, spinFlip, mul_ite, mul_one, mul_zero]
@@ -120,7 +120,7 @@ theorem kwTensor_mpo_mul_spinFlip {L : ℕ} [NeZero L] :
 
 /-- The raw periodic operator absorbs global spin flip on its output. -/
 theorem spinFlip_mul_kwTensor_mpo {L : ℕ} [NeZero L] :
-    spinFlip L * kwTensor.mpo L = kwTensor.mpo L := by
+    spinFlip L * MPOTensor.mpo kwTensor L = MPOTensor.mpo kwTensor L := by
   classical
   have hiff (a c : Fin L → Fin 2) : a = flipConfig c ↔ c = flipConfig a := by
     constructor <;> intro h
@@ -138,27 +138,27 @@ theorem spinFlip_mul_kwTensor_mpo {L : ℕ} [NeZero L] :
 kernel, not an equality of subspaces or a rank formula. -/
 theorem kwTensor_mpo_mulVec_eq_zero_of_odd {L : ℕ} [NeZero L]
     (v : (Fin L → Fin 2) → ℂ) (hv : spinFlip L *ᵥ v = -v) :
-    kwTensor.mpo L *ᵥ v = 0 := by
-  have h : -(kwTensor.mpo L *ᵥ v) = kwTensor.mpo L *ᵥ v := by
+    MPOTensor.mpo kwTensor L *ᵥ v = 0 := by
+  have h : -(MPOTensor.mpo kwTensor L *ᵥ v) = MPOTensor.mpo kwTensor L *ᵥ v := by
     calc
-      -(kwTensor.mpo L *ᵥ v) = kwTensor.mpo L *ᵥ (spinFlip L *ᵥ v) := by
+      -(MPOTensor.mpo kwTensor L *ᵥ v) = MPOTensor.mpo kwTensor L *ᵥ (spinFlip L *ᵥ v) := by
         rw [hv, Matrix.mulVec_neg]
-      _ = (kwTensor.mpo L * spinFlip L) *ᵥ v := Matrix.mulVec_mulVec v _ _
-      _ = kwTensor.mpo L *ᵥ v := by rw [kwTensor_mpo_mul_spinFlip]
+      _ = (MPOTensor.mpo kwTensor L * spinFlip L) *ᵥ v := Matrix.mulVec_mulVec v _ _
+      _ = MPOTensor.mpo kwTensor L *ᵥ v := by rw [kwTensor_mpo_mul_spinFlip]
   ext a
   have ha := congrFun h a
-  change -(kwTensor.mpo L *ᵥ v) a = (kwTensor.mpo L *ᵥ v) a at ha
-  change (kwTensor.mpo L *ᵥ v) a = 0
+  change -(MPOTensor.mpo kwTensor L *ᵥ v) a = (MPOTensor.mpo kwTensor L *ᵥ v) a at ha
+  change (MPOTensor.mpo kwTensor L *ᵥ v) a = 0
   linear_combination -ha / 2
 
 /-- The periodic Kramers–Wannier matrix is not a unit at any positive length.
 The constant-zero and constant-one inputs have identical columns but are distinct. -/
 theorem kwTensor_mpo_not_isUnit {L : ℕ} [NeZero L] :
-    ¬ IsUnit (kwTensor.mpo L) := by
+    ¬ IsUnit (MPOTensor.mpo kwTensor L) := by
   classical
   intro hunit
-  have hcol : kwTensor.mpo L *ᵥ Pi.single (fun _ : Fin L => (0 : Fin 2)) 1 =
-      kwTensor.mpo L *ᵥ Pi.single (flipConfig (fun _ : Fin L => (0 : Fin 2))) 1 := by
+  have hcol : MPOTensor.mpo kwTensor L *ᵥ Pi.single (fun _ : Fin L => (0 : Fin 2)) 1 =
+      MPOTensor.mpo kwTensor L *ᵥ Pi.single (flipConfig (fun _ : Fin L => (0 : Fin 2))) 1 := by
     rw [Matrix.mulVec_single_one, Matrix.mulVec_single_one]
     funext a
     exact (kwTensor_mpo_flip_input a _).symm

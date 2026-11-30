@@ -42,7 +42,7 @@ This combines the raw composition tensor in arXiv:1703.09188, proof of Theorem
 paper. -/
 lemma normalizedFlattening_mulTensor_apply [NeZero d]
     (U : MPOTensor d D₁) (V : MPOTensor d D₂) (i k : Fin d) :
-    (mulTensor U V).normalizedFlattening (i, k) =
+    normalizedFlattening (mulTensor U V) (i, k) =
       (Real.sqrt d : ℂ) •
         (∑ j : Fin d,
           U.normalizedFlattening (i, j) ⊗ₖ V.normalizedFlattening (j, k)).submatrix

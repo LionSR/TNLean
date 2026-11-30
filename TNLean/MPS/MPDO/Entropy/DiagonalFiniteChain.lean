@@ -254,7 +254,7 @@ arbitrary MPDOs, whereas this theorem treats globally diagonal tensors.  The
 unrestricted quantum question is documented in
 <https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf>. -/
 theorem diagonalMPDO_classicalMutualInformation_le_two_log [NeZero D]
-    (M : MPOTensor d D) (hdiag : M.IsDiagonal) (hmpdo : M.IsMPDO)
+    (M : MPOTensor d D) (hdiag : M.IsDiagonal) (hmpdo : IsMPDO M)
     (L R : ℕ) (hN : 0 < L + R) (htrace : 0 < (mpo M (L + R)).trace.re) :
     Entropy.classicalMutualInformation (normalizedDiagonalCutDistribution M L R) ≤
       2 * Real.log D := by

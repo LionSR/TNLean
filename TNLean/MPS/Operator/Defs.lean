@@ -98,51 +98,51 @@ end MPSTensor
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- Reindex both physical legs of an MPO tensor by the same equivalence. -/
-def reindexPhysical {d' : ℕ} (e : Fin d' ≃ Fin d)
-    (U : MPOTensor d D) : MPOTensor d' D :=
+def reindexPhysical {α' : Type*} (e : α' ≃ α)
+    (U : MPTensor (α × α) (Fin D)) : MPTensor (α' × α') (Fin D) :=
   fun (i, j) ↦ U (e i, e j)
 
 /-- Apply a physical-index equivalence sitewise to a finite configuration.
 
 Source: arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--847. -/
-def reindexPhysicalConfigEquiv {d' : ℕ} (N : ℕ) (e : Fin d' ≃ Fin d) :
-    (Fin N → Fin d') ≃ (Fin N → Fin d) :=
+def reindexPhysicalConfigEquiv {α' : Type*} (N : ℕ) (e : α' ≃ α) :
+    (Fin N → α') ≃ (Fin N → α) :=
   Equiv.arrowCongr (Equiv.refl (Fin N)) e
 
 /-- The physical matrix obtained from a fixed pair of virtual indices of an
 MPO tensor.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1424--1438 and equation `formK`. -/
-def physicalSlice (K : MPOTensor d D) (β α : Fin D) :
-    Matrix (Fin d) (Fin d) ℂ :=
-  fun i j ↦ K (i, j) β α
+def physicalSlice (K : MPTensor (α × α) (Fin D)) (b a : Fin D) :
+    Matrix α α ℂ :=
+  fun i j ↦ K (i, j) b a
 
 /-! ### Word evaluation -/
 
 /-- Evaluate a pair of ket/bra words by multiplying the corresponding
 4-index matrices: `M^{i₁ j₁} * M^{i₂ j₂} * ⋯ * M^{iₙ jₙ}`.
 Returns `1` for the empty word pair, and `0` for mismatched lengths. -/
-noncomputable def evalWord (M : MPOTensor d D) :
-    List (Fin d) → List (Fin d) → Matrix (Fin D) (Fin D) ℂ
+noncomputable def evalWord (M : MPTensor (α × α) (Fin D)) :
+    List α → List α → Matrix (Fin D) (Fin D) ℂ
   | [], [] => 1
   | i :: is, j :: js => M (i, j) * evalWord M is js
   | _, _ => 0
 
-@[simp] lemma evalWord_nil (M : MPOTensor d D) : evalWord M [] [] = 1 := rfl
+@[simp] lemma evalWord_nil (M : MPTensor (α × α) (Fin D)) : evalWord M [] [] = 1 := rfl
 
-@[simp] lemma evalWord_cons (M : MPOTensor d D)
-    (i j : Fin d) (is js : List (Fin d)) :
+@[simp] lemma evalWord_cons (M : MPTensor (α × α) (Fin D))
+    (i j : α) (is js : List α) :
     evalWord M (i :: is) (j :: js) = M (i, j) * evalWord M is js := rfl
 
 /-- Word evaluation after physical reindexing is word evaluation on the two
 mapped words.
 
 Source: arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--847. -/
-theorem evalWord_reindexPhysical {d' : ℕ} (e : Fin d' ≃ Fin d)
-    (U : MPOTensor d D) (is js : List (Fin d')) :
+theorem evalWord_reindexPhysical {α' : Type*} (e : α' ≃ α)
+    (U : MPTensor (α × α) (Fin D)) (is js : List α') :
     evalWord (reindexPhysical e U) is js =
       evalWord U (is.map e) (js.map e) := by
   induction is generalizing js with
@@ -154,7 +154,7 @@ theorem evalWord_reindexPhysical {d' : ℕ} (e : Fin d' ≃ Fin d)
 
 /-- Word evaluation on `List.ofFn` equals a non-commutative product:
 `evalWord M (ofFn σ) (ofFn τ) = (ofFn (fun i => M (σ i) (τ i))).prod`. -/
-lemma evalWord_ofFn (M : MPOTensor d D) {N : ℕ} (σ τ : Fin N → Fin d) :
+lemma evalWord_ofFn (M : MPTensor (α × α) (Fin D)) {N : ℕ} (σ τ : Fin N → α) :
     evalWord M (List.ofFn σ) (List.ofFn τ) =
       (List.ofFn fun i : Fin N => M (σ i, τ i)).prod := by
   induction N with
@@ -167,8 +167,8 @@ lemma evalWord_ofFn (M : MPOTensor d D) {N : ℕ} (σ τ : Fin N → Fin d) :
 
 /-- If every off-diagonal physical entry of an MPO tensor vanishes, then its
 evaluation on two distinct physical configurations is zero. -/
-theorem evalWord_ofFn_eq_zero_of_ne (M : MPOTensor d D)
-    (hM : ∀ i j, i ≠ j → M (i, j) = 0) {N : ℕ} {σ τ : Fin N → Fin d}
+theorem evalWord_ofFn_eq_zero_of_ne (M : MPTensor (α × α) (Fin D))
+    (hM : ∀ i j, i ≠ j → M (i, j) = 0) {N : ℕ} {σ τ : Fin N → α}
     (hστ : σ ≠ τ) :
     evalWord M (List.ofFn σ) (List.ofFn τ) = 0 := by
   rw [evalWord_ofFn]
@@ -178,7 +178,7 @@ theorem evalWord_ofFn_eq_zero_of_ne (M : MPOTensor d D)
 
 /-- Word evaluation of an operator tensor, read as a tensor with the pair alphabet, on the word
 of paired letters is the evaluation on the ket and bra words. -/
-theorem kraus_evalWord_ofFn_pair (M : MPOTensor d D) {N : ℕ} (σ τ : Fin N → Fin d) :
+theorem kraus_evalWord_ofFn_pair (M : MPTensor (α × α) (Fin D)) {N : ℕ} (σ τ : Fin N → α) :
     Kraus.evalWord M (List.ofFn fun k ↦ (σ k, τ k)) =
       evalWord M (List.ofFn σ) (List.ofFn τ) := by
   induction N with
@@ -190,8 +190,8 @@ theorem kraus_evalWord_ofFn_pair (M : MPOTensor d D) {N : ℕ} (σ τ : Fin N �
 /-- `evalWord` is multiplicative under concatenation of equal-length bra/ket
 prefixes: splitting both words at the same position factors the matrix product.
 -/
-theorem evalWord_append (M : MPOTensor d D) :
-    ∀ (l₁ k₁ l₂ k₂ : List (Fin d)), l₁.length = k₁.length →
+theorem evalWord_append (M : MPTensor (α × α) (Fin D)) :
+    ∀ (l₁ k₁ l₂ k₂ : List α), l₁.length = k₁.length →
       evalWord M (l₁ ++ l₂) (k₁ ++ k₂) = evalWord M l₁ k₁ * evalWord M l₂ k₂ := by
   intro l₁
   induction l₁ with
@@ -210,8 +210,8 @@ theorem evalWord_append (M : MPOTensor d D) :
 
 /-- Evaluation of a word with one retained letter at each endpoint separates
 those letters from the interior word. -/
-theorem evalWord_ofFn_cons_snoc (M : MPOTensor d D) {K : ℕ}
-    (i₁ i₂ j₁ j₂ : Fin d) (σ τ : Fin K → Fin d) :
+theorem evalWord_ofFn_cons_snoc (M : MPTensor (α × α) (Fin D)) {K : ℕ}
+    (i₁ i₂ j₁ j₂ : α) (σ τ : Fin K → α) :
     evalWord M
         (List.ofFn (Fin.cons i₁ (Fin.snoc σ i₂)))
         (List.ofFn (Fin.cons j₁ (Fin.snoc τ j₂))) =
@@ -225,8 +225,8 @@ theorem evalWord_ofFn_cons_snoc (M : MPOTensor d D) {K : ℕ}
 to the end of both words leaves the trace of the matrix product unchanged, since
 `tr(M^{ab} \, P) = tr(P \, M^{ab})`. This is the translation invariance of the
 periodic MPDO at the level of a single shift. -/
-theorem trace_evalWord_cons_eq_append (M : MPOTensor d D)
-    (a b : Fin d) (l k : List (Fin d)) (h : l.length = k.length) :
+theorem trace_evalWord_cons_eq_append (M : MPTensor (α × α) (Fin D))
+    (a b : α) (l k : List α) (h : l.length = k.length) :
     Matrix.trace (evalWord M (a :: l) (b :: k))
       = Matrix.trace (evalWord M (l ++ [a]) (k ++ [b])) := by
   rw [evalWord_cons, evalWord_append M l k [a] [b] h, evalWord_cons, evalWord_nil,
@@ -236,29 +236,29 @@ theorem trace_evalWord_cons_eq_append (M : MPOTensor d D)
 
 /-- The `(σ, τ)` matrix entry of the MPO density operator for system size `N`:
 `tr(M^{σ₀ τ₀} * M^{σ₁ τ₁} * ⋯ * M^{σ_{N-1} τ_{N-1}})`. -/
-noncomputable def mpoMatrixEntry (M : MPOTensor d D) {N : ℕ}
-    (σ τ : Fin N → Fin d) : ℂ :=
+noncomputable def mpoMatrixEntry (M : MPTensor (α × α) (Fin D)) {N : ℕ}
+    (σ τ : Fin N → α) : ℂ :=
   Matrix.trace (evalWord M (List.ofFn σ) (List.ofFn τ))
 
 /-- The **MPO operator family** for system size `N`: the operator
-`ρ^{(N)}(M)` on `(ℂ^d)^{⊗N}` with matrix elements
+`ρ^{(N)}(M)` on `(ℂ^α)^{⊗N}` with matrix elements
 `⟨σ|ρ^{(N)}|τ⟩ = tr(M^{σ₀ τ₀} ⋯ M^{σ_{N-1} τ_{N-1}})`.
 
-This is the `d^N × d^N` matrix indexed by `Fin N → Fin d`. -/
-noncomputable def mpo (M : MPOTensor d D) (N : ℕ) :
-    Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ :=
+This is the matrix indexed by `Fin N → α`. -/
+noncomputable def mpo (M : MPTensor (α × α) (Fin D)) (N : ℕ) :
+    Matrix (Fin N → α) (Fin N → α) ℂ :=
   Matrix.of fun σ τ => mpoMatrixEntry M σ τ
 
-@[simp] lemma mpo_apply (M : MPOTensor d D) (N : ℕ)
-    (σ τ : Fin N → Fin d) :
+@[simp] lemma mpo_apply (M : MPTensor (α × α) (Fin D)) (N : ℕ)
+    (σ τ : Fin N → α) :
     mpo M N σ τ = mpoMatrixEntry M σ τ := rfl
 
 /-- Physical reindexing of a tensor simultaneously reindexes the row and column
 configurations of every finite-size MPO.
 
 Source: arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--847. -/
-theorem mpo_reindexPhysical {d' : ℕ} (e : Fin d' ≃ Fin d)
-    (U : MPOTensor d D) (N : ℕ) :
+theorem mpo_reindexPhysical {α' : Type*} (e : α' ≃ α)
+    (U : MPTensor (α × α) (Fin D)) (N : ℕ) :
     mpo (reindexPhysical e U) N =
       Matrix.reindex (reindexPhysicalConfigEquiv N e).symm
         (reindexPhysicalConfigEquiv N e).symm (mpo U N) := by
@@ -271,15 +271,15 @@ theorem mpo_reindexPhysical {d' : ℕ} (e : Fin d' ≃ Fin d)
   `σ^{(N)}(M) = ρ^{(N)}(M) / tr[ρ^{(N)}(M)]`.
 
 This is the convention of arXiv:1606.00608, line 792. -/
-noncomputable def normalizedMPO (M : MPOTensor d D) (N : ℕ) :
-    Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ :=
+noncomputable def normalizedMPO [Fintype α] (M : MPTensor (α × α) (Fin D)) (N : ℕ) :
+    Matrix (Fin N → α) (Fin N → α) ℂ :=
   (Matrix.trace (mpo M N))⁻¹ • mpo M N
 
 /-! ### Hermiticity -/
 
 /-- An MPO tensor is **Hermitian** if `M^{ij} = (M^{ji})†` for all `i, j`. -/
-def IsHermitian (M : MPOTensor d D) : Prop :=
-  ∀ i j : Fin d, M (i, j) = (M (j, i))ᴴ
+def IsHermitian (M : MPTensor (α × α) (Fin D)) : Prop :=
+  ∀ i j : α, M (i, j) = (M (j, i))ᴴ
 
 /-! ### The adjoint tensor -/
 
@@ -289,14 +289,14 @@ $(M^\dagger)^{ij} = (M^{ji})^\dagger$.  Site by site this is the dagger of
 the generated operator family; the $\dagger$-marked tensors in the first
 displayed diagram of the proof of Proposition 4.13 of arXiv:1606.00608,
 lines 1909--1913, are of this form. -/
-def adjointTensor (M : MPOTensor d D) : MPOTensor d D :=
+def adjointTensor (M : MPTensor (α × α) (Fin D)) : MPTensor (α × α) (Fin D) :=
   fun (i, j) => (M (j, i))ᴴ
 
-@[simp] lemma adjointTensor_apply (M : MPOTensor d D) (i j : Fin d) :
+@[simp] lemma adjointTensor_apply (M : MPTensor (α × α) (Fin D)) (i j : α) :
     adjointTensor M (i, j) = (M (j, i))ᴴ := rfl
 
 /-- A tensor equals its adjoint tensor precisely when it is Hermitian. -/
-lemma adjointTensor_eq_iff_isHermitian (M : MPOTensor d D) :
+lemma adjointTensor_eq_iff_isHermitian (M : MPTensor (α × α) (Fin D)) :
     adjointTensor M = M ↔ IsHermitian M := by
   constructor
   · intro h i j
@@ -308,8 +308,8 @@ lemma adjointTensor_eq_iff_isHermitian (M : MPOTensor d D) :
 /-- Word evaluation of the adjoint tensor: for equal-length words it is the
 conjugate transpose of the original word evaluation on the reversed words
 with ket and bra exchanged. -/
-theorem evalWord_adjointTensor (M : MPOTensor d D) :
-    ∀ σs τs : List (Fin d), σs.length = τs.length →
+theorem evalWord_adjointTensor (M : MPTensor (α × α) (Fin D)) :
+    ∀ σs τs : List α, σs.length = τs.length →
       evalWord (adjointTensor M) σs τs = (evalWord M τs.reverse σs.reverse)ᴴ := by
   intro σs
   induction σs with
@@ -337,7 +337,7 @@ $H^{(N)}(M^\dagger)_{\sigma\tau}
 where $\mathrm{rev}$ reverses the site order.  This identifies the
 $\dagger$-marked chain in the first displayed diagram of the proof of
 Proposition 4.13 of arXiv:1606.00608, lines 1909--1913. -/
-theorem mpo_adjointTensor (M : MPOTensor d D) {N : ℕ} (σ τ : Fin N → Fin d) :
+theorem mpo_adjointTensor (M : MPTensor (α × α) (Fin D)) {N : ℕ} (σ τ : Fin N → α) :
     mpo (adjointTensor M) N σ τ =
       star (mpo M N (fun k => τ (Fin.rev k)) (fun k => σ (Fin.rev k))) := by
   simp only [mpo_apply, mpoMatrixEntry]
@@ -349,26 +349,27 @@ theorem mpo_adjointTensor (M : MPOTensor d D) {N : ℕ} (σ τ : Fin N → Fin d
 
 /-- The **MPO transfer map** associated to an MPO tensor `M`:
 $$E_M(X) = \sum_{i,j} M^{ij} \, X \, (M^{ij})^\dagger.$$ -/
-noncomputable def transferMap (M : MPOTensor d D) :
+noncomputable def transferMap [Fintype α] (M : MPTensor (α × α) (Fin D)) :
     Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
-  ∑ i : Fin d, ∑ j : Fin d,
+  ∑ i : α, ∑ j : α,
     (LinearMap.mulLeft ℂ (M (i, j))).comp (LinearMap.mulRight ℂ (M (i, j))ᴴ)
 
-lemma transferMap_apply (M : MPOTensor d D) (X : Matrix (Fin D) (Fin D) ℂ) :
-    transferMap M X = ∑ i : Fin d, ∑ j : Fin d, M (i, j) * X * (M (i, j))ᴴ := by
+lemma transferMap_apply [Fintype α] (M : MPTensor (α × α) (Fin D))
+    (X : Matrix (Fin D) (Fin D) ℂ) :
+    transferMap M X = ∑ i : α, ∑ j : α, M (i, j) * X * (M (i, j))ᴴ := by
   simp only [transferMap, LinearMap.sum_apply, LinearMap.comp_apply,
     LinearMap.mulLeft_apply, LinearMap.mulRight_apply, Matrix.mul_assoc]
 
 /-- The transfer map of an operator tensor is the transfer map of the tensor on the pair
 alphabet. -/
-theorem transferMap_eq_kraus_transferMap (M : MPOTensor d D) :
+theorem transferMap_eq_kraus_transferMap [Fintype α] (M : MPTensor (α × α) (Fin D)) :
     transferMap M = Kraus.transferMap M := by
   refine LinearMap.ext fun X => ?_
   rw [transferMap_apply, Kraus.transferMap_apply]
   exact (Fintype.sum_prod_type' fun i j ↦ M (i, j) * X * (M (i, j))ᴴ).symm
 
 /-- The transfer map of an MPO preserves positive semidefiniteness. -/
-theorem transferMap_pos (M : MPOTensor d D)
+theorem transferMap_pos [Fintype α] (M : MPTensor (α × α) (Fin D))
     {X : Matrix (Fin D) (Fin D) ℂ} (hX : X.PosSemidef) :
     (transferMap M X).PosSemidef := by
   rw [transferMap_eq_kraus_transferMap]
@@ -381,13 +382,13 @@ it generates a positive semidefinite operator on every nonempty chain:
 `ρ^{(N)}(M) ≥ 0` for all `N > 0`.
 
 Source: arXiv:1606.00608, Section 4, equation `eq:III_MPDOform`, lines 623--630. -/
-def IsMPDO (M : MPOTensor d D) : Prop :=
+def IsMPDO [Fintype α] (M : MPTensor (α × α) (Fin D)) : Prop :=
   ∀ N : ℕ, 0 < N → (mpo M N).PosSemidef
 
 /-- For an MPDO, Hermiticity of the density operators removes the conjugation:
 the adjoint tensor generates the spatially reflected density operators. -/
-theorem IsMPDO.mpo_adjointTensor_eq {M : MPOTensor d D} (hM : IsMPDO M)
-    {N : ℕ} (hN : 0 < N) (σ τ : Fin N → Fin d) :
+theorem IsMPDO.mpo_adjointTensor_eq [Fintype α] {M : MPTensor (α × α) (Fin D)} (hM : IsMPDO M)
+    {N : ℕ} (hN : 0 < N) (σ τ : Fin N → α) :
     mpo (adjointTensor M) N σ τ =
       mpo M N (fun k => σ (Fin.rev k)) (fun k => τ (Fin.rev k)) := by
   rw [mpo_adjointTensor]
@@ -395,7 +396,7 @@ theorem IsMPDO.mpo_adjointTensor_eq {M : MPOTensor d D} (hM : IsMPDO M)
 
 /-- The adjoint tensor of an MPDO is again an MPDO: its density operators are
 spatial reflections of positive semidefinite operators. -/
-theorem IsMPDO.adjointTensor {M : MPOTensor d D} (hM : IsMPDO M) :
+theorem IsMPDO.adjointTensor [Fintype α] {M : MPTensor (α × α) (Fin D)} (hM : IsMPDO M) :
     IsMPDO (MPOTensor.adjointTensor M) := by
   intro N hN
   have href : mpo (MPOTensor.adjointTensor M) N =

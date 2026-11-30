@@ -88,7 +88,7 @@ theorem isMPU_standardFormTensorOfGates [NeZero d] [NeZero ℓ] [NeZero r]
     (u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
     (v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ)
     (hu : u.IsUnitaryBetween) (hv : v.IsUnitaryBetween) :
-    (standardFormTensorOfGates u v).IsMPU :=
+    IsMPU (standardFormTensorOfGates u v) :=
   TwoSiteStandardFormData.isMPU (standardFormTensorOfGates u v) u v
     (standardFormTensorOfGatesData u v hu hv)
 
@@ -118,7 +118,7 @@ theorem joinedIn_standardFormTensorOfGates [NeZero d] [NeZero ℓ] [NeZero r]
     {v₀ v₁ : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
     (hu₀ : u₀.IsUnitaryBetween) (hu₁ : u₁.IsUnitaryBetween)
     (hv₀ : v₀.IsUnitaryBetween) (hv₁ : v₁.IsUnitaryBetween) :
-    JoinedIn {W : MPOTensor (d * d) (d * r) | W.IsMPU}
+    JoinedIn {W : MPOTensor (d * d) (d * r) | IsMPU W}
       (standardFormTensorOfGates u₀ v₀) (standardFormTensorOfGates u₁ v₁) := by
   obtain ⟨γu, hγu⟩ := hu₀.joinedIn hu₁
   obtain ⟨γv, hγv⟩ := hv₀.joinedIn hv₁
@@ -194,7 +194,7 @@ theorem exists_standardFormTensor_of_margolus_gates [NeZero d] [NeZero ℓ] [NeZ
     (hU : U.IsUnitaryBetween) (hV : V.IsUnitaryBetween) :
     ∃ (D : ℕ) (_hD : 0 < D) (W : MPOTensor (d * d) D)
       (_S : TwoSiteStandardFormData W U (margolusShiftedGate V)),
-      W.IsMPU ∧ ∀ (N : ℕ) (_hN : 0 < N),
+      IsMPU W ∧ ∀ (N : ℕ) (_hN : 0 < N),
         letI : NeZero N := ⟨Nat.ne_of_gt _hN⟩
         Matrix.reindex (twoSitePairConfigEquiv d N).symm
             (twoSitePairConfigEquiv d N).symm (mpo W N) =

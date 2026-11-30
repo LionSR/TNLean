@@ -5,9 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Tensor.Words.CyclicTrace
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-import TNLean.MPS.Operator.Product.OperatorProduct
-import TNLean.MPS.Operator.Product.PhysicalAdjoint
-import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
+import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # Physical blocking of MPO tensors
@@ -85,8 +83,7 @@ It is the blocking `Kraus.block` of the tensor with the pair alphabet, with the 
 length `L` numbered by its ket and bra blocked indices. -/
 noncomputable def blockTensor (M : MPOTensor d D) (L : ℕ) :
     MPOTensor (Kraus.blockPhysDim d L) D :=
-  Kraus.reindexPhysical
-    (fun ij k ↦ (Kraus.decodeBlock d L ij.1 k, Kraus.decodeBlock d L ij.2 k)) (Kraus.block M L)
+  reindexPhysical (Kraus.decodeBlockEquiv d L) (M.blockOp L)
 
 /-- Evaluating a blocked tensor gives the corresponding pair of blocked words. -/
 @[simp]
@@ -94,7 +91,7 @@ lemma blockTensor_apply (M : MPOTensor d D) (L : ℕ)
     (i j : Fin (Kraus.blockPhysDim d L)) :
     blockTensor M L (i, j) =
       evalWord M (Kraus.wordOfBlock d L i) (Kraus.wordOfBlock d L j) :=
-  kraus_evalWord_ofFn_pair M _ _
+  blockOp_apply_eq_evalWord M L _ _
 
 /-- Blocking one site is the original tensor in the canonical identification
 of its one-letter physical alphabet. Source: arXiv:1703.09188, definition
@@ -112,19 +109,15 @@ theorem physicalAdjointTensor_blockTensor (U : MPOTensor d D) (L : ℕ) :
     physicalAdjointTensor (blockTensor U L) =
       blockTensor (physicalAdjointTensor U) L := by
   funext ⟨I, K⟩
-  ext β α
-  rw [physicalAdjointTensor_apply, blockTensor_apply, blockTensor_apply]
-  have h := evalWord_physicalAdjointTensor U
-    (Kraus.wordOfBlock d L I) (Kraus.wordOfBlock d L K) (by simp)
-  rw [h]
-  rfl
+  exact congrFun (physicalAdjointTensor_blockOp U L)
+    (Kraus.decodeBlockEquiv d L I, Kraus.decodeBlockEquiv d L K)
 
 /-- Word evaluation at fixed ket and bra words depends continuously on the MPO tensor.
 
 The recursive proof follows the ordered product in `evalWord`: the head matrix
 multiplies the continuously evaluated tail on the left. -/
-theorem continuous_evalWord (is js : List (Fin d)) :
-    Continuous (fun M : MPOTensor d D ↦ evalWord M is js) := by
+theorem continuous_evalWord {α : Type*} {D : ℕ} (is js : List α) :
+    Continuous (fun M : MPTensor (α × α) (Fin D) ↦ evalWord M is js) := by
   induction is generalizing js with
   | nil =>
       cases js <;> exact continuous_const
@@ -132,7 +125,7 @@ theorem continuous_evalWord (is js : List (Fin d)) :
       cases js with
       | nil => exact continuous_const
       | cons j js =>
-          have hhead : Continuous (fun M : MPOTensor d D ↦ M (i, j)) :=
+          have hhead : Continuous (fun M : MPTensor (α × α) (Fin D) ↦ M (i, j)) :=
             continuous_apply (i, j)
           exact hhead.matrix_mul (ih js)
 
@@ -178,8 +171,9 @@ theorem blockTensor_eq_reindexPhysical_block (M : MPOTensor d D) (L : ℕ) :
 alphabet is. -/
 theorem isInjective_blockTensor_iff (M : MPOTensor d D) {L : ℕ} :
     Kraus.IsInjective (blockTensor M L) ↔ Kraus.IsInjective (Kraus.block M L) := by
-  have h : Set.range (blockTensor M L) = Set.range (Kraus.block M L) :=
-    (blockedPairIndexEquiv d L).surjective.range_comp _
+  have h : Set.range (blockTensor M L) = Set.range (Kraus.block M L) := by
+    rw [blockTensor_eq_reindexPhysical_block]
+    exact (blockedPairIndexEquiv d L).surjective.range_comp _
   simp only [Kraus.IsInjective, h]
 
 /-- Physical blocking commutes with the product of MPO tensors.  The
@@ -262,8 +256,9 @@ noncomputable def twoSiteBlockEquiv (d : ℕ) :
 /-- The MPO tensor obtained by blocking two adjacent physical sites. The two
 ket indices, and separately the two bra indices, are encoded through the
 standard equivalence `Fin d × Fin d ≃ Fin (d * d)`. This is the blocking used
-in arXiv:1606.00608, Theorem 4.9, lines 851--856. It is the length-two blocking
-`blockTensor M 2`, with each blocked index renumbered by `twoSiteBlockEquiv`. -/
+in arXiv:1606.00608, Theorem 4.9, lines 851--856. It is the length-two operator
+blocking `M.blockOp 2`, with each blocked index renumbered to `Fin (d * d)` via
+`blockTensor M 2`. -/
 noncomputable def blockTwo (M : MPOTensor d D) : MPOTensor (d * d) D :=
   reindexPhysical (twoSiteBlockEquiv d) (blockTensor M 2)
 
@@ -281,9 +276,17 @@ the canonical relabeling of each physical index.
 Source: arXiv:1606.00608, Appendix C.4, lines 1951--1956. -/
 theorem blockTwo_eq_blockTensor_reindex (M : MPOTensor d D) :
     blockTwo M = Function.uncurry fun i j ↦
-      blockTensor M 2 (twoSiteBlockEquiv d i, twoSiteBlockEquiv d j) := by
-  funext ⟨i, j⟩
+      blockTensor M 2 (twoSiteBlockEquiv d i, twoSiteBlockEquiv d j) :=
   rfl
+
+/-- The concrete two-site blocking is `M.blockOp 2` after decoding `Fin (d * d)` into
+length-two words via `finProdFinEquiv.symm` and `finTwoArrowEquiv.symm`. -/
+theorem blockTwo_eq_reindexPhysical_blockOp (M : MPOTensor d D) :
+    blockTwo M =
+      reindexPhysical (finProdFinEquiv.symm.trans (finTwoArrowEquiv (Fin d)).symm)
+        (M.blockOp 2) := by
+  funext ⟨i, j⟩
+  simp [blockTwo_apply, reindexPhysical]
 
 /-- Closing a chain of concrete two-site blocks is the same as closing a
 chain of general length-two blocks, after relabeling every physical index.
@@ -309,47 +312,6 @@ theorem IsMPDO.blockTwo {M : MPOTensor d D} (hM : IsMPDO M) :
   intro N hN
   rw [mpo_blockTwo_eq_reindex_blockTensor, Matrix.reindex_apply]
   exact (hM.blockTensor 2 (by omega) N hN).submatrix _
-
-/-! ### The four-site physical closure -/
-
-/-- The four-site physical closure, with the physical indices associated as
-`Fin d × (Fin d × (Fin d × Fin d))`. Its coefficient is the virtual trace of
-four consecutive tensor matrices followed by the inserted virtual operator.
-This is the four-site instance of the open physical contraction used in
-arXiv:1606.00608, Definition 4.1, lines 638--657. -/
-noncomputable def physClose4 (M : MPOTensor d D) :
-    Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ]
-      Matrix (Fin d × (Fin d × (Fin d × Fin d)))
-        (Fin d × (Fin d × (Fin d × Fin d))) ℂ where
-  toFun X := Matrix.of fun i j =>
-    Matrix.trace
-      (M (i.1, j.1) * M (i.2.1, j.2.1) * M (i.2.2.1, j.2.2.1) *
-        M (i.2.2.2, j.2.2.2) * X)
-  map_add' X Y := by
-    ext i j
-    simp [Matrix.mul_add, Matrix.trace_add]
-  map_smul' c X := by
-    ext i j
-    simp [Matrix.trace_smul]
-
-@[simp] lemma physClose4_apply (M : MPOTensor d D)
-    (X : Matrix (Fin D) (Fin D) ℂ)
-    (i j : Fin d × (Fin d × (Fin d × Fin d))) :
-    physClose4 M X i j =
-      Matrix.trace
-        (M (i.1, j.1) * M (i.2.1, j.2.1) * M (i.2.2.1, j.2.2.1) *
-          M (i.2.2.2, j.2.2.2) * X) :=
-  rfl
-
-/-- Under the canonical right-associated identification of four-site
-configurations with quadruples of physical indices, the general length-four
-closure is `physClose4`. -/
-theorem physCloseN_four_eq_physClose4 (M : MPOTensor d D) :
-    (Matrix.reindexLinearEquiv ℂ ℂ (_root_.finFourArrowEquiv (Fin d))
-        (_root_.finFourArrowEquiv (Fin d))).toLinearMap ∘ₗ physCloseN M 4 =
-      physClose4 M := by
-  ext X i j
-  simp [Matrix.coe_reindexLinearEquiv, Matrix.mul_assoc]
 
 /-! ### Blocking identities -/
 

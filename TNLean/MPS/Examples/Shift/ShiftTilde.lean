@@ -44,17 +44,17 @@ theorem shiftPhysicalSwap_mem_unitaryGroup (d : ℕ) :
 /-- The transformed tensor generating
 $\widetilde U_1^{(N)} = \mathbb S^{\otimes N} U_1^{(N)}$. -/
 noncomputable def shiftExampleTildeU₁ (d : ℕ) : MPOTensor (d * d) 1 :=
-  (shiftExampleU₁ d).ketLeftMul (shiftPhysicalSwap d)
+  ketLeftMul (shiftExampleU₁ d) (shiftPhysicalSwap d)
 
 /-- The transformed tensor generating
 $\widetilde U_2^{(N)} = \mathbb S^{\otimes N} U_2^{(N)}$. -/
 noncomputable def shiftExampleTildeU₂ (d : ℕ) : MPOTensor (d * d) (d * d) :=
-  (shiftExampleU₂ d).ketLeftMul (shiftPhysicalSwap d)
+  ketLeftMul (shiftExampleU₂ d) (shiftPhysicalSwap d)
 
 /-- The transformed tensor generating
 $\widetilde U_3^{(N)} = \mathbb S^{\otimes N} U_3^{(N)}$. -/
 noncomputable def shiftExampleTildeU₃ (d : ℕ) : MPOTensor (d * d) (d * d) :=
-  (shiftExampleU₃ d).ketLeftMul (shiftPhysicalSwap d)
+  ketLeftMul (shiftExampleU₃ d) (shiftPhysicalSwap d)
 
 /-- Exact all-chain formula for $\widetilde U_1^{(N)}=\mathbb S^{\otimes N}$. -/
 theorem mpo_shiftExampleTildeU₁ (d N : ℕ) :

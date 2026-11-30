@@ -228,13 +228,13 @@ variable {d D : ℕ} {U : MPOTensor d D}
 of the first cut, arXiv:1703.09188, `Y1Y1X1X1` (lines 487--494); ME.tex, Lemma 1.2. -/
 noncomputable def sourceGramOf (S₁ : SourceCutSVD (sourceCutM₁ U) r[U])
     (ρ : Matrix (Fin D) (Fin D) ℂ) : Matrix (Fin r[U]) (Fin r[U]) ℂ :=
-  S₁.V * sourceWeight (d := d) ρ * S₁.Vᴴ
+  S₁.V * sourceWeight (α := Fin d) ρ * S₁.Vᴴ
 
 /-- The normalization matrix of any decomposition is positive definite when $\rho$ is
 (ME.tex, proof of Lemma 1.2; arXiv:1703.09188, `Y1Y1X1X1`, lines 487--494). -/
 theorem sourceGramOf_posDef (S₁ : SourceCutSVD (sourceCutM₁ U) r[U])
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) : (sourceGramOf S₁ ρ).PosDef :=
-  (sourceWeight_posDef (d := d) hρ).mul_mul_conjTranspose_same
+  (sourceWeight_posDef (α := Fin d) hρ).mul_mul_conjTranspose_same
     (vecMul_injective_of_isCoisometry S₁.V_coisometry)
 
 /-- The weighted factor $X_1=C_1^\dagger H^{-1/2}$ of a supplied decomposition,
@@ -305,12 +305,12 @@ noncomputable def sourceFactorsOf (S₁ : SourceCutSVD (sourceCutM₁ U) r[U])
   have hcut₂ : sourceCutM₂ U = X₂ * Y₂ := by
     have h := S₂.factorization
     rwa [Matrix.mul_assoc] at h
-  have hX₁ : X₁ᴴ * sourceWeight (d := d) ρ * X₁ = 1 := by
-    change (S₁.Vᴴ * AinvSqrt)ᴴ * sourceWeight (d := d) ρ * (S₁.Vᴴ * AinvSqrt) = 1
+  have hX₁ : X₁ᴴ * sourceWeight (α := Fin d) ρ * X₁ = 1 := by
+    change (S₁.Vᴴ * AinvSqrt)ᴴ * sourceWeight (α := Fin d) ρ * (S₁.Vᴴ * AinvSqrt) = 1
     rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
       hA.posSemidef.supportInvSqrt_isHermitian.eq]
     calc
-      AinvSqrt * S₁.V * sourceWeight (d := d) ρ * (S₁.Vᴴ * AinvSqrt) =
+      AinvSqrt * S₁.V * sourceWeight (α := Fin d) ρ * (S₁.Vᴴ * AinvSqrt) =
           AinvSqrt * sourceGramOf S₁ ρ * AinvSqrt := by
         simp [sourceGramOf, Matrix.mul_assoc]
       _ = hA.posSemidef.supportProj :=

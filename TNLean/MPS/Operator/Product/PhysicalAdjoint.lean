@@ -32,7 +32,7 @@ open scoped Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- Exchange the two oriented bond indices of a doubled virtual index.
 For `ab = (a, b)`, this is `bondPairSwap ab = (b, a)`.
@@ -90,12 +90,12 @@ def productBondSwapEquiv (D₁ D₂ : ℕ) : Fin (D₁ * D₂) ≃ Fin (D₂ * D
   simp
 
 /-- Transport both virtual indices of an MPO tensor along a bond-space equivalence. -/
-def reindexBond {D D' : ℕ} (e : Fin D' ≃ Fin D) (K : MPOTensor d D) :
-    MPOTensor d D' :=
+def reindexBond {D D' : ℕ} (e : Fin D' ≃ Fin D) (K : MPTensor (α × α) (Fin D)) :
+    MPTensor (α × α) (Fin D') :=
   fun (i, j) a b ↦ K (i, j) (e a) (e b)
 
 @[simp] theorem reindexBond_apply {D D' : ℕ} (e : Fin D' ≃ Fin D)
-    (K : MPOTensor d D) (i j : Fin d) (a b : Fin D') :
+    (K : MPTensor (α × α) (Fin D)) (i j : α) (a b : Fin D') :
     reindexBond e K (i, j) a b = K (i, j) (e a) (e b) := rfl
 
 /-- The physical adjoint of an MPO tensor swaps its ket and bra indices and conjugates each
@@ -107,16 +107,16 @@ This local adjoint relates layer annihilation to the two-sided support condition
 
 Source: arXiv:1606.00608, Appendix C.2, equations `AppKxKy=0`--`PjKiPj`,
 lines 1634--1689. -/
-def physicalAdjointTensor (K : MPOTensor d D) : MPOTensor d D :=
-  fun (i, j) β α ↦ star (K (j, i) β α)
+def physicalAdjointTensor (K : MPTensor (α × α) (Fin D)) : MPTensor (α × α) (Fin D) :=
+  fun (i, j) b a ↦ star (K (j, i) b a)
 
 /-- Evaluating the physical adjoint swaps the physical indices and conjugates the entry. -/
-@[simp] theorem physicalAdjointTensor_apply (K : MPOTensor d D)
-    (i j : Fin d) (β α : Fin D) :
-    physicalAdjointTensor K (i, j) β α = star (K (j, i) β α) := rfl
+@[simp] theorem physicalAdjointTensor_apply (K : MPTensor (α × α) (Fin D))
+    (i j : α) (b a : Fin D) :
+    physicalAdjointTensor K (i, j) b a = star (K (j, i) b a) := rfl
 
 /-- Scalar multiplication is conjugated by the physical adjoint. -/
-@[simp] theorem physicalAdjointTensor_smul (c : ℂ) (U : MPOTensor d D) :
+@[simp] theorem physicalAdjointTensor_smul (c : ℂ) (U : MPTensor (α × α) (Fin D)) :
     physicalAdjointTensor (c • U) = star c • physicalAdjointTensor U := by
   ext ⟨i, j⟩ a b
   simp [physicalAdjointTensor]
@@ -128,8 +128,8 @@ $$(U V)^\dagger = V^\dagger U^\dagger.$$
 
 This is the local product-adjoint identity used when taking the dagger of the fusion equations
 in the proof of Proposition `prop:zetas` of arXiv:2502.20257, lines 1662--1677. -/
-theorem physicalAdjointTensor_mulTensor {D₁ D₂ : ℕ}
-    (U : MPOTensor d D₁) (V : MPOTensor d D₂) :
+theorem physicalAdjointTensor_mulTensor [Fintype α] {D₁ D₂ : ℕ}
+    (U : MPTensor (α × α) (Fin D₁)) (V : MPTensor (α × α) (Fin D₂)) :
     physicalAdjointTensor (mulTensor U V) =
       reindexBond (productBondSwapEquiv D₁ D₂)
         (mulTensor (physicalAdjointTensor V) (physicalAdjointTensor U)) := by
@@ -152,15 +152,15 @@ theorem physicalAdjointTensor_mulTensor {D₁ D₂ : ℕ}
 physical slices.  Only physical indices are transposed.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1634--1689. -/
-theorem physicalSlice_physicalAdjointTensor (K : MPOTensor d D) (β α : Fin D) :
-    physicalSlice (physicalAdjointTensor K) β α = (physicalSlice K β α)ᴴ := by
+theorem physicalSlice_physicalAdjointTensor (K : MPTensor (α × α) (Fin D)) (b a : Fin D) :
+    physicalSlice (physicalAdjointTensor K) b a = (physicalSlice K b a)ᴴ := by
   ext i j
   rfl
 
 /-- Closed words of the physical adjoint are entrywise conjugates of the words with ket and
 bra configurations exchanged. -/
-theorem evalWord_physicalAdjointTensor (K : MPOTensor d D)
-    (is js : List (Fin d)) (hlen : is.length = js.length) :
+theorem evalWord_physicalAdjointTensor (K : MPTensor (α × α) (Fin D))
+    (is js : List α) (hlen : is.length = js.length) :
     evalWord (physicalAdjointTensor K) is js =
       (evalWord K js is).map (starRingEnd ℂ) := by
   induction is generalizing js with
@@ -180,8 +180,8 @@ theorem evalWord_physicalAdjointTensor (K : MPOTensor d D)
 spatial reflection.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1634--1689. -/
-theorem mpo_physicalAdjointTensor (K : MPOTensor d D) (N : ℕ)
-    (σ τ : Fin N → Fin d) :
+theorem mpo_physicalAdjointTensor (K : MPTensor (α × α) (Fin D)) (N : ℕ)
+    (σ τ : Fin N → α) :
     mpo (physicalAdjointTensor K) N σ τ = star (mpo K N τ σ) := by
   rw [mpo_apply, mpoMatrixEntry, evalWord_physicalAdjointTensor K _ _ (by simp),
     ← AddMonoidHom.map_trace (starRingEnd ℂ)]

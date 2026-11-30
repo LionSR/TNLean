@@ -180,7 +180,7 @@ Source: arXiv:2502.20257, proof of `eq:MPUnice3`, lines 1326--1398. -/
 theorem sourceCutM₁_adjointSimpleContraction_raw (T : MPOTensor d D)
     (ρ : Matrix (Fin D) (Fin D) ℂ) :
     sourceCutM₁ (adjointSimpleContraction T ρ) =
-      sourceCutM₁ T * (sourceCutM₁ T)ᴴ * (sourceWeight (d := d) ρ)ᵀ *
+      sourceCutM₁ T * (sourceCutM₁ T)ᴴ * (sourceWeight (α := Fin d) ρ)ᵀ *
         sourceCutM₁ T := by
   ext ⟨i, b⟩ ⟨a, j⟩
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.transpose_apply,

@@ -70,7 +70,7 @@ namespace SpinChain
 private theorem leftInverse_of_finiteChainConjugation
     {d D₁ D₂ ℓ₁ r₁ ℓ₂ r₂ : ℕ} [NeZero d]
     {U : MPOTensor d D₁} {V : MPOTensor d D₂}
-    (hU : U.IsMPU) (hV : V.IsMPU) (k l : ℕ) (hk : 0 < k) (hl : 0 < l)
+    (hU : MPOTensor.IsMPU U) (hV : MPOTensor.IsMPU V) (k l : ℕ) (hk : 0 < k) (hl : 0 < l)
     {u₁ : Matrix (Fin ℓ₁ × Fin r₁)
       (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
     {v₁ : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
@@ -226,7 +226,7 @@ is used only through equality of its positive-length periodic matrices.
 Source: arXiv:1703.09188, canonical replacement lines 257--294 and
 319--356; eq:appendix-1, lines 2292--2306. -/
 theorem exists_isQCA_of_isMPU {d D : ℕ} [NeZero d] {U : MPOTensor d D}
-    (hU : U.IsMPU) :
+    (hU : MPOTensor.IsMPU U) :
     ∃ ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d,
       IsQCA ω ∧
       PropagatesWithin ω (Finset.Icc (-(4 * (D : ℤ) ^ 4)) (4 * (D : ℤ) ^ 4)) ∧
@@ -263,21 +263,21 @@ Its existence is proved from the actual periodic family, rather than
 supplied as compatible-action data.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2292--2306. -/
 noncomputable def mpuQuasiLocalEquiv {d D : ℕ} [NeZero d] {U : MPOTensor d D}
-    (hU : U.IsMPU) : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d :=
+    (hU : MPOTensor.IsMPU U) : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d :=
   Classical.choose (exists_isQCA_of_isMPU hU)
 
 /-- The constructed quasi-local MPU action is a QCA, with covariance
 and finite propagation derived from the actual tensor.
 Source: arXiv:1703.09188, Appendix line 2298 and eq:appendix-1. -/
 theorem isQCA_mpuQuasiLocalEquiv {d D : ℕ} [NeZero d] {U : MPOTensor d D}
-    (hU : U.IsMPU) : IsQCA (mpuQuasiLocalEquiv hU) :=
+    (hU : MPOTensor.IsMPU U) : IsQCA (mpuQuasiLocalEquiv hU) :=
   (Classical.choose_spec (exists_isQCA_of_isMPU hU)).1
 
 /-- The actual induced MPU QCA has the original source bond-dimension
 neighbourhood, even if the representative has a smaller bond space.
 Source: arXiv:1703.09188, Appendix eq:appendix-1, lines 2300--2306. -/
 theorem mpuQuasiLocalEquiv_propagatesWithin {d D : ℕ} [NeZero d] {U : MPOTensor d D}
-    (hU : U.IsMPU) :
+    (hU : MPOTensor.IsMPU U) :
     PropagatesWithin (mpuQuasiLocalEquiv hU)
       (Finset.Icc (-(4 * (D : ℤ) ^ 4)) (4 * (D : ℤ) ^ 4)) :=
   (Classical.choose_spec (exists_isQCA_of_isMPU hU)).2.1
@@ -287,7 +287,7 @@ conjugation on every sufficiently buffered original-site interval.
 No chain-length divisibility, compatible-action or inverse premise is
 added. Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem mpuQuasiLocalEquiv_finiteChainConjugation {d D : ℕ} [NeZero d]
-    {U : MPOTensor d D} (hU : U.IsMPU)
+    {U : MPOTensor d D} (hU : MPOTensor.IsMPU U)
     (Λ : Finset ℤ) (b : ℤ) (N : ℕ) (hN : 1 < N)
     (hΛ : Λ ⊆ finiteChainRegion b N)
     (hbuffer : regionSumset Λ
@@ -306,7 +306,7 @@ Source: arXiv:1703.09188, uniqueness of the stabilized finite-chain
 expression in eq:appendix-1, lines 2300--2306. -/
 theorem mpuQuasiLocalEquiv_apply_eq_bufferedMPUQuasiLocalAction
     {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
-    (hU : U.IsMPU) (k : ℕ) (hk : 0 < k)
+    (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
     {u : Matrix (Fin ℓ × Fin r)
       (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
     {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
@@ -351,7 +351,7 @@ factor, rank, gauge or bond-space identification is required.
 Source: CPSV17, Appendix eq:appendix-1, lines 2292--2306. -/
 theorem mpuQuasiLocalEquiv_eq_of_mpo_eq
     {d D E : ℕ} [NeZero d] {U : MPOTensor d D} {V : MPOTensor d E}
-    (hU : U.IsMPU) (hV : V.IsMPU)
+    (hU : MPOTensor.IsMPU U) (hV : MPOTensor.IsMPU V)
     (hMpo : ∀ N : ℕ, 1 < N → MPOTensor.mpo U N = MPOTensor.mpo V N) :
     mpuQuasiLocalEquiv hU = mpuQuasiLocalEquiv hV := by
   classical
@@ -392,7 +392,7 @@ MPU automorphism, as an equality of star-algebra equivalences.
 Source: CPSV17, Appendix eq:appendix-1, lines 2300--2306. -/
 theorem mpuQuasiLocalEquiv_eq_bufferedMPUQuasiLocalAut
     {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
-    (hU : U.IsMPU) (k : ℕ) (hk : 0 < k)
+    (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
     {u : Matrix (Fin ℓ × Fin r)
       (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
     {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))

@@ -36,7 +36,7 @@ namespace SpinChain
 /-- The inverse finite automorphism is the actual adjoint-MPU conjugation.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300–2306. -/
 @[simp] theorem finiteChainConjugation_symm_apply
-    {d D : ℕ} {U : MPOTensor d D} (hU : U.IsMPU)
+    {d D : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U)
     {N : ℕ} (hN : 1 < N) (a : ℤ) (B : LocalAlgebra d (finiteChainRegion a N)) :
     (finiteChainConjugation hU hN a).symm B =
       star (finiteChainMPOMatrix U N a) * B * finiteChainMPOMatrix U N a := rfl
@@ -48,7 +48,7 @@ from the target; these are the only added conditions, and they are purely
 geometric. Source: arXiv:1703.09188, eq:appendix-1, lines 2300–2306,
 with supplied StandardForm/SF, lines 603–622. -/
 theorem finiteChainConjugation_symm_mem_range_of_twoSiteStandardForm_buffers
-    {d D ℓ r N : ℕ} {U : MPOTensor d D} (hU : U.IsMPU)
+    {d D ℓ r N : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U)
     (k : ℕ) (hk : 0 < k) (hN : 1 < N) (a : ℤ)
     {u : Matrix (Fin ℓ × Fin r)
       (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
@@ -121,7 +121,7 @@ periodic propagation statement is not asserted here.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300–2306,
 with supplied StandardForm/SF, lines 603–622. -/
 theorem finiteChainConjugation_symm_mem_range_bufferedRegion
-    {d D ℓ r N : ℕ} {U : MPOTensor d D} (hU : U.IsMPU)
+    {d D ℓ r N : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U)
     (k : ℕ) (hk : 0 < k) (hN : 1 < N) (a b : ℤ) (L : ℕ)
     {u : Matrix (Fin ℓ × Fin r)
       (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}

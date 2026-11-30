@@ -66,11 +66,11 @@ private theorem sitewise_map_star (Q : Matrix (Fin d) (Fin d) ℂ) (N : ℕ) :
 private theorem dagger_invariance_iff (Q : Matrix (Fin d) (Fin d) ℂ)
     (hQQ : Q * Q = 1) (hH : Qᴴ = Q) {E : ℕ} (W : MPOTensor d E) :
     IsInvariantUnderSymmetry (.daggerWithPhysicalMatrix Q) W ↔
-      IsInvariantUnderSymmetry (daggerSymmetry d) (W.ketLeftMul Q) := by
+      IsInvariantUnderSymmetry (daggerSymmetry d) (ketLeftMul W Q) := by
   apply isInvariantUnderSymmetry_iff_of_pointwise
     (.daggerWithPhysicalMatrix Q) (daggerSymmetry d) _ _ rfl
   intro N
-  change _ ↔ (mpo (W.ketLeftMul Q) N)ᴴ = _
+  change _ ↔ (mpo (ketLeftMul W Q) N)ᴴ = _
   rw [mpo_ketLeftMul]
   apply Matrix.swapCombined_fixed_iff_leftMul _ _
     (by rw [Matrix.piKronecker_mul, hQQ, Matrix.piKronecker_one])
@@ -79,11 +79,11 @@ private theorem dagger_invariance_iff (Q : Matrix (Fin d) (Fin d) ℂ)
 private theorem transpose_invariance_iff (Q : Matrix (Fin d) (Fin d) ℂ)
     (hQQ : Q * Q = 1) (hT : Qᵀ = Q) {E : ℕ} (W : MPOTensor d E) :
     IsInvariantUnderSymmetry (.transposeWithPhysicalMatrix Q) W ↔
-      IsInvariantUnderSymmetry (transposeSymmetry d) (W.ketLeftMul Q) := by
+      IsInvariantUnderSymmetry (transposeSymmetry d) (ketLeftMul W Q) := by
   apply isInvariantUnderSymmetry_iff_of_pointwise
     (.transposeWithPhysicalMatrix Q) (transposeSymmetry d) _ _ rfl
   intro N
-  change _ ↔ (mpo (W.ketLeftMul Q) N)ᵀ = _
+  change _ ↔ (mpo (ketLeftMul W Q) N)ᵀ = _
   rw [mpo_ketLeftMul]
   apply Matrix.swapCombined_fixed_iff_leftMul _ _
     (by rw [Matrix.piKronecker_mul, hQQ, Matrix.piKronecker_one])
@@ -93,11 +93,11 @@ private theorem conjugation_invariance_iff (Q : Matrix (Fin d) (Fin d) ℂ)
     (hQQ : Q * Q = 1) (hR : Q.map (starRingEnd ℂ) = Q)
     {E : ℕ} (W : MPOTensor d E) :
     IsInvariantUnderSymmetry (conjugationSymmetry d) W ↔
-      IsInvariantUnderSymmetry (conjugationSymmetry d) (W.ketLeftMul Q) := by
+      IsInvariantUnderSymmetry (conjugationSymmetry d) (ketLeftMul W Q) := by
   apply isInvariantUnderSymmetry_iff_of_pointwise _ _ _ _ rfl
   intro N
   change (mpo W N).map (starRingEnd ℂ) = _ ↔
-    (mpo (W.ketLeftMul Q) N).map (starRingEnd ℂ) = _
+    (mpo (ketLeftMul W Q) N).map (starRingEnd ℂ) = _
   rw [mpo_ketLeftMul, Matrix.map_mul, sitewise_map_star, hR]
   constructor
   · exact congrArg (fun X ↦ (Matrix.piKronecker fun _ : Fin N ↦ Q) * X)
@@ -119,7 +119,7 @@ theorem strictlyEquivalentUnderSymmetry_blockedDaggerWithPhysicalMatrix_iff
     StrictlyEquivalentUnderSymmetry (.blockedDaggerWithPhysicalMatrix Q k)
       (blockTensor U k) (blockTensor V k) rfl ↔
       StrictlyEquivalentUnderSymmetry (daggerSymmetry _)
-        (blockTensor (U.ketLeftMul Q) k) (blockTensor (V.ketLeftMul Q) k) rfl := by
+        (blockTensor (ketLeftMul U Q) k) (blockTensor (ketLeftMul V Q) k) rfl := by
   rw [FiniteChainOperatorSymmetry.blockedDaggerWithPhysicalMatrix_eq]
   simpa only [← blockTensor_ketLeftMul] using
     strictlyEquivalentUnderSymmetry_iff_ketLeftMul _ _ (MPOTensor.numberedBlockKron k Q)
@@ -137,7 +137,7 @@ theorem strictlyEquivalentUnderSymmetry_blockedTransposeWithPhysicalMatrix_iff
     StrictlyEquivalentUnderSymmetry (.blockedTransposeWithPhysicalMatrix Q k)
       (blockTensor U k) (blockTensor V k) rfl ↔
       StrictlyEquivalentUnderSymmetry (transposeSymmetry _)
-        (blockTensor (U.ketLeftMul Q) k) (blockTensor (V.ketLeftMul Q) k) rfl := by
+        (blockTensor (ketLeftMul U Q) k) (blockTensor (ketLeftMul V Q) k) rfl := by
   rw [FiniteChainOperatorSymmetry.blockedTransposeWithPhysicalMatrix_eq]
   simpa only [← blockTensor_ketLeftMul] using
     strictlyEquivalentUnderSymmetry_iff_ketLeftMul _ _ (MPOTensor.numberedBlockKron k Q)
@@ -155,7 +155,7 @@ theorem strictlyEquivalentUnderSymmetry_blockedConjugationWithPhysicalMatrix_iff
     StrictlyEquivalentUnderSymmetry (conjugationSymmetry _)
       (blockTensor U k) (blockTensor V k) rfl ↔
       StrictlyEquivalentUnderSymmetry (conjugationSymmetry _)
-        (blockTensor (U.ketLeftMul Q) k) (blockTensor (V.ketLeftMul Q) k) rfl := by
+        (blockTensor (ketLeftMul U Q) k) (blockTensor (ketLeftMul V Q) k) rfl := by
   simpa only [← blockTensor_ketLeftMul] using
     strictlyEquivalentUnderSymmetry_iff_ketLeftMul _ _ (MPOTensor.numberedBlockKron k Q)
       (blockKron_unitary Q hQ k) (blockKron_involution Q hQQ k)

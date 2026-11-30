@@ -470,7 +470,7 @@ private theorem unitary_conj_mpo_eq {d D : ℕ}
 has full-support canonical-form-II data in its given coordinates.
 Source: CPSV17, canonical form II, lines 269–281. -/
 private noncomputable def canonicalFormII_of_normal_leftCanonical
-    (U : MPOTensor d D) (hU : U.IsMPU)
+    (U : MPOTensor d D) (hU : IsMPU U)
     (hNormal : MPTensor.IsNormalTensor U.normalizedFlattening)
     (hLeft : MPTensor.IsLeftCanonical U.normalizedFlattening)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag)
@@ -559,7 +559,7 @@ This construction assumes normality and a positive definite adjoint fixed point.
 It is the canonical-gauge step of arXiv:1703.09188, Proposition IV.5,
 lines 798–804, with canonical form II as in lines 269–281. -/
 theorem exists_canonicalFormII_positiveGauge
-    (U : MPOTensor d D) (hU : U.IsMPU)
+    (U : MPOTensor d D) (hU : IsMPU U)
     (hNormal : MPTensor.IsNormalTensor U.normalizedFlattening)
     (L : Matrix (Fin D) (Fin D) ℂ) (hL : L.PosDef)
     (hfix : Kraus.mapLM (fun i ↦ (U.normalizedFlattening i)ᴴ) L = L) :

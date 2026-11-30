@@ -38,7 +38,7 @@ theorem finiteChainMPOMatrix_physicalAdjointTensor {d D : ℕ}
 MPU conjugation on the same finite chain.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem finiteChainConjugation_physicalAdjointTensor_apply_apply {d D : ℕ}
-    {U : MPOTensor d D} (hU : U.IsMPU) {N : ℕ} (hN : 1 < N) (b : ℤ)
+    {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) {N : ℕ} (hN : 1 < N) (b : ℤ)
     (A : LocalAlgebra d (finiteChainRegion b N)) :
     finiteChainConjugation hU.physicalAdjointTensor hN b
       (finiteChainConjugation hU hN b A) = A := by
@@ -52,7 +52,7 @@ theorem finiteChainConjugation_physicalAdjointTensor_apply_apply {d D : ℕ}
 conjugation on the same finite chain.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem finiteChainConjugation_apply_physicalAdjointTensor_apply {d D : ℕ}
-    {U : MPOTensor d D} (hU : U.IsMPU) {N : ℕ} (hN : 1 < N) (b : ℤ)
+    {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) {N : ℕ} (hN : 1 < N) (b : ℤ)
     (A : LocalAlgebra d (finiteChainRegion b N)) :
     finiteChainConjugation hU hN b
       (finiteChainConjugation hU.physicalAdjointTensor hN b A) = A := by
@@ -66,7 +66,7 @@ theorem finiteChainConjugation_apply_physicalAdjointTensor_apply {d D : ℕ}
 star-automorphism, rather than a supplied inverse-family assertion.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem finiteChainConjugation_physicalAdjointTensor {d D : ℕ}
-    {U : MPOTensor d D} (hU : U.IsMPU) {N : ℕ} (hN : 1 < N) (b : ℤ) :
+    {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) {N : ℕ} (hN : 1 < N) (b : ℤ) :
     finiteChainConjugation hU.physicalAdjointTensor hN b =
       (finiteChainConjugation hU hN b).symm := by
   apply StarAlgEquiv.ext

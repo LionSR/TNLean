@@ -75,7 +75,7 @@ noncomputable def IsMPUCanonicalFormII.mapStar {U : MPOTensor d D}
     (Equiv.prodComm (Fin d) (Fin d))
   have heq : (MPOTensor.mapStar U).normalizedFlattening =
       Kraus.reindexPhysical (Equiv.prodComm (Fin d) (Fin d))
-        (physicalAdjointTensor U).normalizedFlattening := by
+        (normalizedFlattening (physicalAdjointTensor U)) := by
     funext ⟨i, j⟩
     ext α β
     simp [normalizedFlattening, MPOTensor.mapStar, physicalAdjointTensor,
@@ -147,8 +147,8 @@ noncomputable def mapStar {U : MPOTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (S : SourceFactors U ρ) : SourceFactors (MPOTensor.mapStar U) (ρ.map (starRingEnd ℂ)) := by
   let er := finCongr (source_ranks_mapStar U).1.symm
   let el := finCongr (source_ranks_mapStar U).2.symm
-  have hweight : sourceWeight (d := d) (ρ.map (starRingEnd ℂ)) =
-      (sourceWeight (d := d) ρ).map (starRingEnd ℂ) := by
+  have hweight : sourceWeight (α := Fin d) (ρ.map (starRingEnd ℂ)) =
+      (sourceWeight (α := Fin d) ρ).map (starRingEnd ℂ) := by
     ext i j
     by_cases hij : i.1 = j.1 <;>
       simp [sourceWeight, Matrix.kroneckerMap_apply, Matrix.one_apply, hij]
@@ -174,7 +174,7 @@ noncomputable def mapStar {U : MPOTensor d D} {ρ : Matrix (Fin D) (Fin D) ℂ}
     change Matrix.reindexLinearEquiv ℂ ℂ er (Equiv.refl _)
         (S.X₁.map (starRingEnd ℂ))ᴴ *
       Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) (Equiv.refl _)
-        (sourceWeight (d := d) (ρ.map (starRingEnd ℂ))) *
+        (sourceWeight (α := Fin d) (ρ.map (starRingEnd ℂ))) *
       Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) er
         (S.X₁.map (starRingEnd ℂ)) = 1
     rw [Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_mul]

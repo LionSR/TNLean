@@ -148,9 +148,9 @@ noncomputable def physicalTranspose {d D : ℕ} {U : MPOTensor d D}
   let T := (SourceFactors.physicalAdjoint hU hsimple S hr hl).mapStar
   have hρ : hU.ρ.map (starRingEnd ℂ) = hU.ρ :=
     MPSTensor.map_star_eq_self_of_posDef_isDiag hU.ρ_posDef hU.ρ_isDiag
-  have hweight : sourceWeight (d := d) hU.ρ =
-      sourceWeight (d := d) (hU.ρ.map (starRingEnd ℂ)) :=
-    congrArg (sourceWeight (d := d)) hρ.symm
+  have hweight : sourceWeight (α := Fin d) hU.ρ =
+      sourceWeight (α := Fin d) (hU.ρ.map (starRingEnd ℂ)) :=
+    congrArg (sourceWeight (α := Fin d)) hρ.symm
   exact {
     X₁ := T.X₁
     Y₁ := T.Y₁

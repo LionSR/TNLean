@@ -100,7 +100,7 @@ source-facing physical-trace zero-correlation-length relation
 This conclusion concerns `IsSourceZCL`, not the separate legacy doubled-index
 predicate `MPSTensor.IsTransferIdempotent`. It follows because source ZCL would identify the
 two exact finite marginal entries above, but $14/41 \ne 5/14$. -/
-theorem M_not_isSourceZCL : ¬ M.IsSourceZCL := by
+theorem M_not_isSourceZCL : ¬ IsSourceZCL M := by
   intro hZCL
   have hstable := M.reducedBlockState_succ_succ_eq_succ_of_isSourceZCL hZCL 2
   have hentry := congr_fun (congr_fun hstable (fun _ ↦ (0 : Fin 2)))
@@ -182,7 +182,7 @@ the source-facing physical-trace zero-correlation-length relation
 This conclusion concerns `IsSourceZCL`, not the separate legacy doubled-index
 predicate `MPSTensor.IsTransferIdempotent`. It is witnessed by the two embedded supported
 finite-marginal entries, without using entropy or area-law failure. -/
-theorem ambientM_not_isSourceZCL : ¬ ambientM.IsSourceZCL := by
+theorem ambientM_not_isSourceZCL : ¬ IsSourceZCL ambientM := by
   intro hZCL
   have hstable := ambientM.reducedBlockState_succ_succ_eq_succ_of_isSourceZCL hZCL 2
   have hentry := congr_fun

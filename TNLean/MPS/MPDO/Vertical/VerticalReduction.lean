@@ -73,12 +73,12 @@ theorem IsHorizontalCF.hasInvariantProjectorClosure_verticalTensor
     (M : MPOTensor d D) (hHorizontal : IsHorizontalCF M) (hM : IsMPDO M) :
     MPSTensor.HasInvariantProjectorClosure (verticalTensor M) := by
   intro P hP hInv v
-  have hLeft : M.ketLeftMul P = (M.ketLeftMul P).braRightMul P := by
+  have hLeft : ketLeftMul M P = braRightMul (ketLeftMul M P) P := by
     funext ⟨i, j⟩
     ext a b
     let w : Fin D × Fin D := (a, b)
-    have hw : verticalTensor (M.ketLeftMul P) w =
-        verticalTensor ((M.ketLeftMul P).braRightMul P) w := by
+    have hw : verticalTensor (ketLeftMul M P) w =
+        verticalTensor (braRightMul (ketLeftMul M P) P) w := by
       rw [verticalTensor_ketLeftMul, verticalTensor_braRightMul,
         verticalTensor_ketLeftMul]
       exact hInv w
@@ -112,12 +112,12 @@ theorem hasInvariantProjectorClosure_verticalTensor
     (hM : IsMPDO M) :
     MPSTensor.HasInvariantProjectorClosure (verticalTensor M) := by
   intro P hP hInv v
-  have hLeft : M.ketLeftMul P = (M.ketLeftMul P).braRightMul P := by
+  have hLeft : MPOTensor.ketLeftMul M P = MPOTensor.braRightMul (MPOTensor.ketLeftMul M P) P := by
     funext ⟨i, j⟩
     ext a b
     let w : Fin D × Fin D := (a, b)
-    have hw : verticalTensor (M.ketLeftMul P) w =
-        verticalTensor ((M.ketLeftMul P).braRightMul P) w := by
+    have hw : verticalTensor (MPOTensor.ketLeftMul M P) w =
+        verticalTensor (MPOTensor.braRightMul (MPOTensor.ketLeftMul M P) P) w := by
       rw [verticalTensor_ketLeftMul, verticalTensor_braRightMul,
         verticalTensor_ketLeftMul]
       exact hInv w
@@ -125,7 +125,7 @@ theorem hasInvariantProjectorClosure_verticalTensor
     simpa [w] using hij
   have hAct := firstSiteActionAgree_braRight_ketLeftBraRight_of_invariant
     M hM hP.1 hLeft
-  have hRight : M.braRightMul P = (M.ketLeftMul P).braRightMul P := by
+  have hRight : MPOTensor.braRightMul M P = MPOTensor.braRightMul (MPOTensor.ketLeftMul M P) P := by
     rw [← insertedTensor_braRightAction, ← insertedTensor_ketLeftBraRightAction]
     exact hCanonical.insertedTensor_eq_of_firstSiteActionAgree M hAct
   rw [← verticalTensor_braRightMul, hRight, verticalTensor_braRightMul,

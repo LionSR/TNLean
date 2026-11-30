@@ -153,14 +153,14 @@ theorem verticalLoopWith_apply_eq_trace_mul_verticalTensor
 product $PM$. -/
 theorem physTraceTransfer_ketLeftMul (M : MPOTensor d D)
     (P : Matrix (Fin d) (Fin d) ℂ) :
-    physTraceTransfer (M.ketLeftMul P) = verticalLoopWith M P := by
+    physTraceTransfer (ketLeftMul M P) = verticalLoopWith M P := by
   simp only [physTraceTransfer, ketLeftMul, verticalLoopWith]
 
 /-- The inserted loop is also the closed vertical loop of $MP$: the insertion
 point inside the loop is immaterial, by cyclicity of the single-site trace. -/
 theorem physTraceTransfer_braRightMul (M : MPOTensor d D)
     (P : Matrix (Fin d) (Fin d) ℂ) :
-    physTraceTransfer (M.braRightMul P) = verticalLoopWith M P := by
+    physTraceTransfer (braRightMul M P) = verticalLoopWith M P := by
   simp only [physTraceTransfer, braRightMul, verticalLoopWith]
   exact Finset.sum_comm
 

@@ -298,7 +298,7 @@ theorem
         (c : ℂ) • ∑ s : Fin g, (multiplicity s : ℂ) • mpo (K s) N)
     (hMPDO : ∀ s, IsMPDO (K s))
     (hK : ∀ s, Kraus.IsInjective (K s))
-    (hZCL : ∀ s, (K s).IsSourceZCL) :
+    (hZCL : ∀ s, IsSourceZCL (K s)) :
     IsSAL M := by
   apply isSAL_of_proportionalOrthogonalCommutingSectorFamily M K multiplicity
     hmultiplicity F hM

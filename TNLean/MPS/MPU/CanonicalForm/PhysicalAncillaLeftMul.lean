@@ -61,7 +61,7 @@ variable {d D : ℕ}
 theorem IsMPU.ketLeftMul {M : MPOTensor d D} (hM : IsMPU M)
     {P : Matrix (Fin d) (Fin d) ℂ}
     (hP : P ∈ Matrix.unitaryGroup (Fin d) ℂ) :
-    IsMPU (M.ketLeftMul P) := by
+    IsMPU (ketLeftMul M P) := by
   intro N hN
   rw [mpo_ketLeftMul]
   apply (Matrix.unitaryGroup (Fin N → Fin d) ℂ).mul_mem
@@ -125,7 +125,7 @@ private theorem ketLeftPhysicalMatrix_mem_unitaryGroup
 
 private theorem ketLeftMul_eq_rotatePhysical (M : MPOTensor d D)
     (P : Matrix (Fin d) (Fin d) ℂ) :
-    M.ketLeftMul P = MPSTensor.rotatePhysical (ketLeftPhysicalMatrix P) M := by
+    ketLeftMul M P = MPSTensor.rotatePhysical (ketLeftPhysicalMatrix P) M := by
   classical
   funext ⟨i, j⟩
   symm
@@ -145,7 +145,7 @@ transformation in Section `othersymmetries`, lines 1295--1332. -/
 theorem isMPUCanonicalForm_ketLeftMul (M : MPOTensor d D)
     (hM : MPTensor.IsMPUCanonicalForm M)
     (P : Matrix (Fin d) (Fin d) ℂ) (hP : P ∈ Matrix.unitaryGroup (Fin d) ℂ) :
-    MPTensor.IsMPUCanonicalForm (M.ketLeftMul P) := by
+    MPTensor.IsMPUCanonicalForm (ketLeftMul M P) := by
   obtain ⟨data⟩ := hM
   rw [ketLeftMul_eq_rotatePhysical]
   exact ⟨MPSTensor.rotateMPUCanonicalFormData data _
@@ -230,8 +230,8 @@ identity-ancilla attachment of the original physical output action.
 Source: arXiv:1703.09188, lines 706--724 and Lemma `lemma:sym-trafo-swap`. -/
 theorem ketLeftMul_tensorPhysicalId (U : MPOTensor d D)
     (Q : Matrix (Fin d) (Fin d) ℂ) (x : ℕ) :
-    (tensorPhysicalId U x).ketLeftMul (physicalIdMatrix Q x) =
-      tensorPhysicalId (U.ketLeftMul Q) x := by
+    ketLeftMul (tensorPhysicalId U x) (physicalIdMatrix Q x) =
+      tensorPhysicalId (ketLeftMul U Q) x := by
   classical
   funext ⟨i, j⟩
   simp only [ketLeftMul]

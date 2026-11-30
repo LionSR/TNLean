@@ -9,6 +9,7 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.Operator.Product
 
 import TNLean.MPS.Operator.Product.ActionTensor
+import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Operator.Product.DiagonalDressing
 import TNLean.MPS.Operator.Product.DirectSum
 import TNLean.MPS.Operator.Product.OperatorProduct

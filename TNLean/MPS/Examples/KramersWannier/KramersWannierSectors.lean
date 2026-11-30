@@ -76,9 +76,9 @@ statement of arXiv:2307.02534, `References/2307.02534/source/Majoranadraft.tex` 
 in the Hadamard frame, where `η = ∏_j Z_j` becomes the spin flip `∏_j X_j`; the statement for the
 circuit itself is `ssCircuit_mulVec_eq_zero_iff`. -/
 theorem kwTensor_mpo_mulVec_eq_zero_iff [NeZero N] (v : (Fin N → Fin 2) → ℂ) :
-    kwTensor.mpo N *ᵥ v = 0 ↔ spinFlip N *ᵥ v = -v := by
+    MPOTensor.mpo kwTensor N *ᵥ v = 0 ↔ spinFlip N *ᵥ v = -v := by
   refine ⟨fun h => ?_, kwTensor_mpo_mulVec_eq_zero_of_odd v⟩
-  have h2 : ((kwTensor.mpo N)ᵀ * kwTensor.mpo N) *ᵥ v = 0 := by
+  have h2 : ((MPOTensor.mpo kwTensor N)ᵀ * MPOTensor.mpo kwTensor N) *ᵥ v = 0 := by
     rw [← Matrix.mulVec_mulVec, h, Matrix.mulVec_zero]
   rw [kwTensor_mpo_transpose_mul, Matrix.smul_mulVec, Matrix.add_mulVec,
     Matrix.one_mulVec] at h2
@@ -94,12 +94,12 @@ also the statement of arXiv:2307.02534, `References/2307.02534/source/Majoranadr
 line 2423, read in the Hadamard frame; the statement for the circuit itself is
 `exists_ssCircuit_mulVec_eq_iff`. -/
 theorem exists_kwTensor_mpo_mulVec_eq_iff [NeZero N] (y : (Fin N → Fin 2) → ℂ) :
-    (∃ v, kwTensor.mpo N *ᵥ v = y) ↔ spinFlip N *ᵥ y = y := by
+    (∃ v, MPOTensor.mpo kwTensor N *ᵥ v = y) ↔ spinFlip N *ᵥ y = y := by
   constructor
   · rintro ⟨v, rfl⟩
     rw [Matrix.mulVec_mulVec, spinFlip_mul_kwTensor_mpo]
   · intro hy
-    refine ⟨((2 : ℂ) ^ (N + 1))⁻¹ • ((kwTensor.mpo N)ᵀ *ᵥ y), ?_⟩
+    refine ⟨((2 : ℂ) ^ (N + 1))⁻¹ • ((MPOTensor.mpo kwTensor N)ᵀ *ᵥ y), ?_⟩
     rw [Matrix.mulVec_smul, Matrix.mulVec_mulVec, kwTensor_mpo_mul_transpose,
       Matrix.smul_mulVec, Matrix.add_mulVec, Matrix.one_mulVec, hy, ← two_smul ℂ y,
       smul_smul, smul_smul]
@@ -123,10 +123,10 @@ theorem trace_spinFlip [NeZero N] : (spinFlip N).trace = 0 := by
 /-- Project result: **the duality has rank `2^{N-1}`** at every positive length. The rank is
 the trace of the projection `½(1 + η)`, since `rank K = rank (K† K)` and
 `K† K = 2^N (1 + η)`. The sources state the kernel and the sectors but print no dimension. -/
-theorem kwTensor_mpo_rank [NeZero N] : (kwTensor.mpo N).rank = 2 ^ (N - 1) := by
+theorem kwTensor_mpo_rank [NeZero N] : (MPOTensor.mpo kwTensor N).rank = 2 ^ (N - 1) := by
   classical
   set P : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ := (2 : ℂ)⁻¹ • (1 + spinFlip N) with hP
-  have hK : (kwTensor.mpo N)ᴴ * kwTensor.mpo N = (2 : ℂ) ^ (N + 1) • P := by
+  have hK : (MPOTensor.mpo kwTensor N)ᴴ * MPOTensor.mpo kwTensor N = (2 : ℂ) ^ (N + 1) • P := by
     rw [kwTensor_mpo_conjTranspose_mul, hP, smul_smul, pow_succ,
       mul_assoc, mul_inv_cancel₀ two_ne_zero, mul_one]
   have hherm : P.IsHermitian := by
@@ -176,7 +176,8 @@ Source: arXiv:2307.02534, `References/2307.02534/source/Majoranadraft.tex` lines
 read in the Hadamard frame with `η` the spin flip; for the circuit itself this is
 `ssCircuit_conjTranspose_mul`. -/
 theorem kwTensor_mpo_normalized_conjTranspose_mul [NeZero N] :
-    (invSqrtTwo ^ (N + 1) • kwTensor.mpo N)ᴴ * (invSqrtTwo ^ (N + 1) • kwTensor.mpo N) =
+    (invSqrtTwo ^ (N + 1) • MPOTensor.mpo kwTensor N)ᴴ *
+        (invSqrtTwo ^ (N + 1) • MPOTensor.mpo kwTensor N) =
       (2 : ℂ)⁻¹ • (1 + spinFlip N) := by
   rw [Matrix.conjTranspose_smul, star_pow, star_invSqrtTwo, Matrix.smul_mul, Matrix.mul_smul,
     kwTensor_mpo_conjTranspose_mul, smul_smul, smul_smul, invSqrtTwo_pow_succ_mul_self]
@@ -187,7 +188,8 @@ Source: arXiv:2307.02534, `References/2307.02534/source/Majoranadraft.tex` lines
 read in the Hadamard frame with `η` the spin flip; for the circuit itself this is
 `ssCircuit_mul_conjTranspose`. -/
 theorem kwTensor_mpo_normalized_mul_conjTranspose [NeZero N] :
-    (invSqrtTwo ^ (N + 1) • kwTensor.mpo N) * (invSqrtTwo ^ (N + 1) • kwTensor.mpo N)ᴴ =
+    (invSqrtTwo ^ (N + 1) • MPOTensor.mpo kwTensor N) *
+        (invSqrtTwo ^ (N + 1) • MPOTensor.mpo kwTensor N)ᴴ =
       (2 : ℂ)⁻¹ • (1 + spinFlip N) := by
   rw [Matrix.conjTranspose_smul, star_pow, star_invSqrtTwo, Matrix.smul_mul, Matrix.mul_smul,
     kwTensor_mpo_mul_conjTranspose, smul_smul, smul_smul, invSqrtTwo_pow_succ_mul_self]
@@ -206,11 +208,16 @@ def isingHamiltonian (N : ℕ) [NeZero N] (J h : ℝ) :
 the transfer matrices (arXiv:1601.07185, `References/1601.07185/source/Ising-Defects.tex`
 lines 1008–1017). -/
 theorem kwTensor_mpo_mul_isingHamiltonian [NeZero N] (J h : ℝ) :
-    kwTensor.mpo N * isingHamiltonian N J h = isingHamiltonian N h J * kwTensor.mpo N := by
-  have hZZ : kwTensor.mpo N * ∑ j : Fin N, siteZZ j = (∑ j : Fin N, siteX j) * kwTensor.mpo N := by
+    MPOTensor.mpo kwTensor N * isingHamiltonian N J h =
+      isingHamiltonian N h J * MPOTensor.mpo kwTensor N := by
+  have hZZ :
+      MPOTensor.mpo kwTensor N * ∑ j : Fin N, siteZZ j =
+        (∑ j : Fin N, siteX j) * MPOTensor.mpo kwTensor N := by
     rw [Matrix.mul_sum, Matrix.sum_mul]
     exact Finset.sum_congr rfl fun j _ => kwTensor_mpo_mul_siteZZ j
-  have hX : kwTensor.mpo N * ∑ j : Fin N, siteX j = (∑ j : Fin N, siteZZ j) * kwTensor.mpo N := by
+  have hX :
+      MPOTensor.mpo kwTensor N * ∑ j : Fin N, siteX j =
+        (∑ j : Fin N, siteZZ j) * MPOTensor.mpo kwTensor N := by
     rw [Matrix.mul_sum, Matrix.sum_mul]
     simp_rw [kwTensor_mpo_mul_siteX]
     exact Fintype.sum_equiv (Equiv.subRight 1) _ _ (fun _ => rfl)
@@ -220,7 +227,8 @@ theorem kwTensor_mpo_mul_isingHamiltonian [NeZero N] (J h : ℝ) :
 
 /-- At the self-dual point the duality commutes with the Hamiltonian, `K H(J, J) = H(J, J) K`. -/
 theorem kwTensor_mpo_mul_isingHamiltonian_self [NeZero N] (J : ℝ) :
-    kwTensor.mpo N * isingHamiltonian N J J = isingHamiltonian N J J * kwTensor.mpo N :=
+    MPOTensor.mpo kwTensor N * isingHamiltonian N J J =
+      isingHamiltonian N J J * MPOTensor.mpo kwTensor N :=
   kwTensor_mpo_mul_isingHamiltonian J J
 
 end KWExample

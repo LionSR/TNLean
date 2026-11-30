@@ -93,13 +93,13 @@ theorem Y₁_gram_eq_weighted_sourceCutM₁_gram
       ∑ β : Fin D, ∑ β' : Fin D, ∑ i : Fin d,
         star (U (i, p) a β) * ρ β β' * U (i, q) b β' := by
   have hgram : S.Y₁ᴴ * S.Y₁ =
-      (sourceCutM₁ U)ᴴ * sourceWeight (d := d) ρ * sourceCutM₁ U := by
+      (sourceCutM₁ U)ᴴ * sourceWeight (α := Fin d) ρ * sourceCutM₁ U := by
     calc
       S.Y₁ᴴ * S.Y₁ =
-          S.Y₁ᴴ * (S.X₁ᴴ * sourceWeight (d := d) ρ * S.X₁) * S.Y₁ := by
+          S.Y₁ᴴ * (S.X₁ᴴ * sourceWeight (α := Fin d) ρ * S.X₁) * S.Y₁ := by
         rw [S.X₁_weighted_isometry]
         simp
-      _ = (S.X₁ * S.Y₁)ᴴ * sourceWeight (d := d) ρ *
+      _ = (S.X₁ * S.Y₁)ᴴ * sourceWeight (α := Fin d) ρ *
           (S.X₁ * S.Y₁) := by
         simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
       _ = _ := by rw [← S.sourceCutM₁_eq]

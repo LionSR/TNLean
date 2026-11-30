@@ -48,8 +48,8 @@ variable {d D : ℕ}
 
 /-- Right multiplication on the input leg is left multiplication of the physical transpose. -/
 private theorem braRightMul_eq (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ) :
-    M.braRightMul P =
-      physicalTransposeTensor ((physicalTransposeTensor M).ketLeftMul Pᵀ) := by
+    braRightMul M P =
+      physicalTransposeTensor (ketLeftMul (physicalTransposeTensor M) Pᵀ) := by
   funext ⟨i, j⟩
   ext β α
   simp [braRightMul, ketLeftMul, physicalTransposeTensor, physicalAdjointTensor, mapStar,
@@ -60,7 +60,7 @@ private theorem braRightMul_eq (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) �
 
 Source context: arXiv:1703.09188, lines 2138--2151 (the path `𝕊(x) 𝒰 𝕊(x)^T`). -/
 theorem mpo_braRightMul (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ) (N : ℕ) :
-    mpo (M.braRightMul P) N = mpo M N * (Matrix.piKronecker fun _ : Fin N ↦ P) := by
+    mpo (braRightMul M P) N = mpo M N * (Matrix.piKronecker fun _ : Fin N ↦ P) := by
   rw [braRightMul_eq, mpo_physicalTransposeTensor, mpo_ketLeftMul,
     mpo_physicalTransposeTensor, Matrix.transpose_mul, Matrix.transpose_transpose]
   congr 1
@@ -68,23 +68,23 @@ theorem mpo_braRightMul (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ) (N 
 /-- Physical conjugation multiplies the output leg by `U` and the input leg by `U†`. -/
 private theorem conjugatePhysical_eq_ketLeftMul_braRightMul (K : MPOTensor d D)
     (U : Matrix (Fin d) (Fin d) ℂ) :
-    conjugatePhysical K U = (K.ketLeftMul U).braRightMul Uᴴ := by
+    conjugatePhysical K U = braRightMul (ketLeftMul K U) Uᴴ := by
   funext ⟨i, j⟩
   ext β α
   simp only [conjugatePhysical, physicalSlice, ketLeftMul, braRightMul, Matrix.mul_apply,
     Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Finset.sum_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
-private theorem ketLeftMul_one (M : MPOTensor d D) : M.ketLeftMul 1 = M := by
+private theorem ketLeftMul_one (M : MPOTensor d D) : ketLeftMul M 1 = M := by
   funext i j
   simp [ketLeftMul, Matrix.one_apply]
 
-private theorem braRightMul_one (M : MPOTensor d D) : M.braRightMul 1 = M := by
+private theorem braRightMul_one (M : MPOTensor d D) : braRightMul M 1 = M := by
   funext i j
   simp [braRightMul, Matrix.one_apply]
 
 private theorem continuous_ketLeftMul_braRightMul (M : MPOTensor d D) :
-    Continuous fun P : Matrix (Fin d) (Fin d) ℂ => (M.ketLeftMul P).braRightMul P := by
+    Continuous fun P : Matrix (Fin d) (Fin d) ℂ => braRightMul (ketLeftMul M P) P := by
   unfold ketLeftMul braRightMul
   fun_prop
 
@@ -291,7 +291,7 @@ theorem shiftExampleU₂_strictlyEquivalentUnderSymmetry_shiftSwapTranspose (d :
   refine StrictlyEquivalentUnderSymmetry.of_fixedBond rfl (shiftExampleU₂_isMPUCanonicalForm d)
     (shiftExampleU₃_isMPUCanonicalForm d) ?_
   set W : ℝ → MPOTensor (d * d) (d * d) := fun x =>
-    ((shiftExampleU₂ d).ketLeftMul (swapPathFin d x)).braRightMul (swapPathFin d x) with hW
+    braRightMul (ketLeftMul (shiftExampleU₂ d) (swapPathFin d x)) (swapPathFin d x) with hW
   have hmpo : ∀ (x : ℝ) (N : ℕ), mpo (W x) N =
       (Matrix.piKronecker fun _ : Fin N ↦ (swapPathFin d x)) * mpo (shiftExampleU₂ d) N *
         (Matrix.piKronecker fun _ : Fin N ↦ (swapPathFin d x)) := fun x N ↦ by

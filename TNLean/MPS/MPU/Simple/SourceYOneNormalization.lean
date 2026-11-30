@@ -29,15 +29,15 @@ theorem IsMPUCanonicalFormII.sourceCutM₁_adjointSimpleContraction
     let S := sourceFactors U hU.ρ hU.ρ_posDef
     sourceCutM₁ (adjointSimpleContraction U hU.ρ) = S.X₁ * (S.Y₁ * S.Y₁ᴴ) * S.Y₁ := by
   let S := sourceFactors U hU.ρ hU.ρ_posDef
-  have hW : (sourceWeight (d := d) hU.ρ)ᵀ = sourceWeight (d := d) hU.ρ := by
+  have hW : (sourceWeight (α := Fin d) hU.ρ)ᵀ = sourceWeight (α := Fin d) hU.ρ := by
     rw [sourceWeight, ← Matrix.kroneckerMap_transpose, Matrix.transpose_one,
       hU.ρ_isDiag.isSymm.eq]
   rw [sourceCutM₁_adjointSimpleContraction_raw, S.sourceCutM₁_eq, hW]
   rw [Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc (sourceWeight (d := d) hU.ρ) S.X₁ S.Y₁,
-    ← Matrix.mul_assoc S.X₁ᴴ (sourceWeight (d := d) hU.ρ * S.X₁) S.Y₁]
-  have hX : S.X₁ᴴ * (sourceWeight (d := d) hU.ρ * S.X₁) = 1 := by
+  rw [← Matrix.mul_assoc (sourceWeight (α := Fin d) hU.ρ) S.X₁ S.Y₁,
+    ← Matrix.mul_assoc S.X₁ᴴ (sourceWeight (α := Fin d) hU.ρ * S.X₁) S.Y₁]
+  have hX : S.X₁ᴴ * (sourceWeight (α := Fin d) hU.ρ * S.X₁) = 1 := by
     simpa only [Matrix.mul_assoc] using S.X₁_weighted_isometry
   rw [hX]
   simp only [Matrix.one_mul]
@@ -62,7 +62,7 @@ theorem IsMPUCanonicalFormII.sourceY₁_mul_conjTranspose_eq_smul
   rw [hU.sourceCutM₁_adjointSimpleContraction, S.sourceCutM₁_eq] at hcut
   change S.X₁ * (S.Y₁ * S.Y₁ᴴ) * S.Y₁ = δ • (S.X₁ * S.Y₁) at hcut
   have hcancel := congrArg (fun M ↦
-    (S.X₁ᴴ * sourceWeight (d := d) hU.ρ) * M * S.Z₁) hcut
+    (S.X₁ᴴ * sourceWeight (α := Fin d) hU.ρ) * M * S.Z₁) hcut
   change S.Y₁ * S.Y₁ᴴ = δ • 1
   simp only [Matrix.mul_smul, Matrix.smul_mul, ← Matrix.mul_assoc,
     S.X₁_weighted_isometry, Matrix.one_mul] at hcancel

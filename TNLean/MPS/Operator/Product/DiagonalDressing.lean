@@ -36,24 +36,25 @@ open scoped Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- **Dressing by a diagonal on-site operator.** The letter `(i, j)` of `M` multiplied by the
 diagonal entry `c j` at the input index; the periodic operators are those of `M` followed by
 the on-site operator `diag(c)` applied first (`MPOTensor.mpo_mulDiagonal`). -/
-def mulDiagonal (M : MPOTensor d D) (c : Fin d → ℂ) : MPOTensor d D :=
+def mulDiagonal (M : MPTensor (α × α) (Fin D)) (c : α → ℂ) : MPTensor (α × α) (Fin D) :=
   fun (i, j) ↦ c j • M (i, j)
 
-@[simp] theorem mulDiagonal_apply (M : MPOTensor d D) (c : Fin d → ℂ) (i j : Fin d) :
-    M.mulDiagonal c (i, j) = c j • M (i, j) := rfl
+@[simp] theorem mulDiagonal_apply (M : MPTensor (α × α) (Fin D)) (c : α → ℂ) (i j : α) :
+    mulDiagonal M c (i, j) = c j • M (i, j) := rfl
 
 /-- **The periodic operators of a dressed tensor**: `O_N diag(c)^{⊗N}`, where `diag(c)^{⊗N}` is
 the diagonal matrix with entry `∏_k c (t k)` at the configuration `t`.
 
 Source: arXiv:1606.00608, lines 623--630 (the periodic operator), with the dressing on the input
 leg. -/
-theorem mpo_mulDiagonal (M : MPOTensor d D) (c : Fin d → ℂ) (N : ℕ) :
-    mpo (M.mulDiagonal c) N = mpo M N * Matrix.diagonal fun t ↦ ∏ k, c (t k) := by
+theorem mpo_mulDiagonal [Fintype α] [DecidableEq α]
+    (M : MPTensor (α × α) (Fin D)) (c : α → ℂ) (N : ℕ) :
+    mpo (mulDiagonal M c) N = mpo M N * Matrix.diagonal fun t ↦ ∏ k, c (t k) := by
   ext σ τ
   simp only [mpo_apply, mpoMatrixEntry, evalWord_ofFn, mulDiagonal_apply, List.prod_ofFn_smul,
     Matrix.trace_smul, Matrix.mul_diagonal, smul_eq_mul]
@@ -61,10 +62,10 @@ theorem mpo_mulDiagonal (M : MPOTensor d D) (c : Fin d → ℂ) (N : ℕ) :
 
 /-- **Dressing by an invertible diagonal on-site operator preserves normality**: every letter
 `(i, j)` is rescaled by the nonzero scalar `c j`. -/
-theorem isNormal_mulDiagonal_iff (M : MPOTensor d D) {c : Fin d → ℂ}
+theorem isNormal_mulDiagonal_iff (M : MPTensor (α × α) (Fin D)) {c : α → ℂ}
     (hc : ∀ j, c j ≠ 0) :
-    Kraus.IsNormal (M.mulDiagonal c) ↔ Kraus.IsNormal M := by
-  have h : M.mulDiagonal c = fun a ↦ c a.2 • M a := by
+    Kraus.IsNormal (mulDiagonal M c) ↔ Kraus.IsNormal M := by
+  have h : mulDiagonal M c = fun a ↦ c a.2 • M a := by
     funext ⟨i, j⟩
     rfl
   rw [h]

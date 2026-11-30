@@ -63,7 +63,7 @@ noncomputable def smul {d D : ℕ} {U : MPOTensor d D}
   · rw [Matrix.conjTranspose_reindex]
     change Matrix.reindexLinearEquiv ℂ ℂ er (Equiv.refl _) S.X₁ᴴ *
         Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) (Equiv.refl _)
-          (sourceWeight (d := d) ρ) *
+          (sourceWeight (α := Fin d) ρ) *
         Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) er S.X₁ = 1
     rw [Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_mul,
       S.X₁_weighted_isometry]

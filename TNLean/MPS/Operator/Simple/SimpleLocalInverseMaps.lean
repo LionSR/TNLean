@@ -93,7 +93,7 @@ theorem reducedBlockState_four_three_apply
     (K : MPOTensor d D) (u v : Fin 3 → Fin d) :
     K.reducedBlockState 4 3 (by omega) u v =
       Matrix.trace
-        (K.evalWord (List.ofFn u) (List.ofFn v) * normalizedFourSiteTail K) := by
+        (evalWord K (List.ofFn u) (List.ofFn v) * normalizedFourSiteTail K) := by
   rw [MPOTensor.reducedBlockState_eq_sum]
   rw [normalizedMPO, normalizedFourSiteTail, physTraceTransfer]
   simp only [Matrix.smul_apply, mpo_apply, mpoMatrixEntry]
@@ -104,21 +104,21 @@ theorem reducedBlockState_four_three_apply
     congr 1
   simp_rw [hwords]
   have heval (x : Fin 1 → Fin d) :
-      K.evalWord (List.ofFn u ++ List.ofFn x) (List.ofFn v ++ List.ofFn x) =
-        K.evalWord (List.ofFn u) (List.ofFn v) *
-          K.evalWord (List.ofFn x) (List.ofFn x) := by
+      evalWord K (List.ofFn u ++ List.ofFn x) (List.ofFn v ++ List.ofFn x) =
+        evalWord K (List.ofFn u) (List.ofFn v) *
+          evalWord K (List.ofFn x) (List.ofFn x) := by
     exact evalWord_append K _ _ _ _ (by simp)
   simp_rw [heval]
   let z : Fin 1 := 0
   have hone (x : Fin 1 → Fin d) :
-      K.evalWord (List.ofFn x) (List.ofFn x) = K (x z, x z) := by
+      evalWord K (List.ofFn x) (List.ofFn x) = K (x z, x z) := by
     simp [z]
   simp_rw [hone]
   rw [← Equiv.sum_comp (Equiv.funUnique (Fin 1) (Fin d)).symm
     (fun x : Fin 1 → Fin d ↦
-      (K.mpo 4).trace⁻¹ •
+      (mpo K 4).trace⁻¹ •
         Matrix.trace
-          (K.evalWord (List.ofFn u) (List.ofFn v) * K (x z, x z)))]
+          (evalWord K (List.ofFn u) (List.ofFn v) * K (x z, x z)))]
   simp only [Equiv.funUnique_symm_apply, uniqueElim_const]
   simp_rw [← Matrix.trace_smul]
   rw [← Matrix.trace_sum]

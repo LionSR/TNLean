@@ -44,7 +44,7 @@ open Matrix
 
 namespace MPOTensor
 
-variable {d D₁ D₂ : ℕ}
+variable {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
 
 /-! ### The action tensor -/
 
@@ -55,31 +55,31 @@ spaces, `(T · A)^i = ∑ j, T^{ij} ⊗ A^j`.  The bond space `Fin (D₁ * D₂)
 
 Source: arXiv:2203.12563, equation `mpoMPSsten`, lines 1070--1090 (the tensor whose local
 decomposition onto the image block is given by the action tensors). -/
-noncomputable def actTensor (T : MPOTensor d D₁) (A : MPSTensor d D₂) :
-    MPSTensor d (D₁ * D₂) :=
-  fun i => (∑ j : Fin d, (T (i, j)) ⊗ₖ (A j)).submatrix
+noncomputable def actTensor (T : MPTensor (α × α) (Fin D₁)) (A : MPTensor α (Fin D₂)) :
+    MPTensor α (Fin (D₁ * D₂)) :=
+  fun i => (∑ j : α, (T (i, j)) ⊗ₖ (A j)).submatrix
     finProdFinEquiv.symm finProdFinEquiv.symm
 
-@[simp] lemma actTensor_apply (T : MPOTensor d D₁) (A : MPSTensor d D₂) (i : Fin d) :
-    actTensor T A i = (∑ j : Fin d, (T (i, j)) ⊗ₖ (A j)).submatrix
+@[simp] lemma actTensor_apply (T : MPTensor (α × α) (Fin D₁)) (A : MPTensor α (Fin D₂)) (i : α) :
+    actTensor T A i = (∑ j : α, (T (i, j)) ⊗ₖ (A j)).submatrix
       finProdFinEquiv.symm finProdFinEquiv.symm := rfl
 
 /-- Word evaluation of the action tensor is a sum over the contracted bra configurations of
 Kronecker products of word evaluations.
 
 Source: arXiv:2203.12563, equation `mpoMPSsten`, lines 1070--1090. -/
-theorem evalWord_actTensor (T : MPOTensor d D₁) (A : MPSTensor d D₂) {L : ℕ}
-    (σ : Fin L → Fin d) :
+theorem evalWord_actTensor (T : MPTensor (α × α) (Fin D₁)) (A : MPTensor α (Fin D₂)) {L : ℕ}
+    (σ : Fin L → α) :
     Kraus.evalWord (actTensor T A) (List.ofFn σ) =
-      (∑ τ : Fin L → Fin d,
+      (∑ τ : Fin L → α,
         (evalWord T (List.ofFn σ) (List.ofFn τ)) ⊗ₖ
           Kraus.evalWord A (List.ofFn τ)).submatrix
         finProdFinEquiv.symm finProdFinEquiv.symm := by
+  classical
   induction L with
   | zero =>
     simp only [List.ofFn_zero, Kraus.evalWord_nil, evalWord_nil, Fintype.sum_unique]
-    rw [Matrix.kroneckerMap_one_one (· * ·) (fun _ => zero_mul _)
-      (fun _ => mul_zero _) (one_mul 1), Matrix.submatrix_one_equiv]
+    rw [Matrix.one_kronecker_one, Matrix.submatrix_one_equiv]
   | succ n ih =>
     simp only [List.ofFn_succ, Kraus.evalWord_cons]
     rw [actTensor_apply]
@@ -89,12 +89,12 @@ theorem evalWord_actTensor (T : MPOTensor d D₁) (A : MPSTensor d D₂) {L : �
     congr 1
     rw [Finset.sum_mul]
     simp_rw [Finset.mul_sum, ← Matrix.mul_kronecker_mul]
-    have reindex : ∀ (F : (Fin (n + 1) → Fin d) →
+    have reindex : ∀ (F : (Fin (n + 1) → α) →
         Matrix (Fin D₁ × Fin D₂) (Fin D₁ × Fin D₂) ℂ),
-        ∑ τ, F τ = ∑ j : Fin d, ∑ τ' : Fin n → Fin d, F (Fin.cons j τ') :=
+        ∑ τ, F τ = ∑ j : α, ∑ τ' : Fin n → α, F (Fin.cons j τ') :=
       fun F => by
         rw [← Fintype.sum_prod_type']
-        exact ((Fin.consEquiv (fun _ : Fin (n + 1) => Fin d)).sum_comp F).symm
+        exact ((Fin.consEquiv (fun _ : Fin (n + 1) => α)).sum_comp F).symm
     symm
     rw [reindex]
     refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun τ' _ => ?_
@@ -107,10 +107,10 @@ is the periodic operator of `T` applied to the periodic vector of `A`.
 
 Source: arXiv:2203.12563, Section "Periodic boundary condition case", lines 1070--1078
 (the relation `U_g |ψ_{A_x}⟩ = |ψ_{A_y}⟩` whose local form is `mpoMPSsten`). -/
-theorem mpv_actTensor (T : MPOTensor d D₁) (A : MPSTensor d D₂) {L : ℕ}
-    (σ : Fin L → Fin d) :
+theorem mpv_actTensor (T : MPTensor (α × α) (Fin D₁)) (A : MPTensor α (Fin D₂)) {L : ℕ}
+    (σ : Fin L → α) :
     MPTensor.mpv (actTensor T A) σ =
-      ∑ τ : Fin L → Fin d, mpo T L σ τ * MPTensor.mpv A τ := by
+      ∑ τ : Fin L → α, mpo T L σ τ * MPTensor.mpv A τ := by
   simp only [MPTensor.mpv, MPTensor.coeff, mpo_apply, mpoMatrixEntry]
   rw [evalWord_actTensor, Matrix.trace_submatrix_equiv, Matrix.trace_sum]
   simp_rw [Matrix.trace_kronecker]
@@ -120,9 +120,9 @@ operator of `T` applied to the periodic vector of `A` is the periodic vector of 
 tensor.
 
 Source: arXiv:2203.12563, Section "Periodic boundary condition case", lines 1070--1078. -/
-theorem mpo_mulVec_mpv (T : MPOTensor d D₁) (A : MPSTensor d D₂) (L : ℕ) :
-    mpo T L *ᵥ (fun τ : Fin L → Fin d => MPTensor.mpv A τ) =
-      fun σ : Fin L → Fin d => MPTensor.mpv (actTensor T A) σ := by
+theorem mpo_mulVec_mpv (T : MPTensor (α × α) (Fin D₁)) (A : MPTensor α (Fin D₂)) (L : ℕ) :
+    mpo T L *ᵥ (fun τ : Fin L → α => MPTensor.mpv A τ) =
+      fun σ : Fin L → α => MPTensor.mpv (actTensor T A) σ := by
   funext σ
   rw [mpv_actTensor]
   rfl

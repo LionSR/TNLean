@@ -37,7 +37,7 @@ variable {d D : ℕ}
 conjugation to every virtual matrix entry and exchanging the two physical indices of the pair
 alphabet. -/
 theorem normalizedFlattening_physicalAdjointTensor (U : MPOTensor d D) :
-    (physicalAdjointTensor U).normalizedFlattening =
+    normalizedFlattening (physicalAdjointTensor U) =
       Kraus.reindexPhysical (Equiv.prodComm (Fin d) (Fin d))
         (MPSTensor.mapStar U.normalizedFlattening) := by
   funext ⟨i, j⟩
@@ -63,7 +63,7 @@ arXiv:1703.09188, equation `Erightleft`, lines 271--281, and equation `eq:transf
 lines 336--340. -/
 noncomputable def physicalAdjointNormalizedFlattening
     (data : CanonicalFormIIData U.normalizedFlattening) :
-    CanonicalFormIIData (MPOTensor.physicalAdjointTensor U).normalizedFlattening where
+    CanonicalFormIIData (MPOTensor.normalizedFlattening (MPOTensor.physicalAdjointTensor U)) where
   r := data.r
   dim := data.dim
   dim_pos := data.dim_pos
@@ -172,7 +172,7 @@ lines 271--281, and equation `eq:transfer-op`, lines 336--340. -/
 theorem physicalAdjointNormalizedFlattening
     (h : MPSTensor.IsCanonicalFormII U.normalizedFlattening) :
     MPSTensor.IsCanonicalFormII
-      (MPOTensor.physicalAdjointTensor U).normalizedFlattening := by
+      (MPOTensor.normalizedFlattening (MPOTensor.physicalAdjointTensor U)) := by
   obtain ⟨data⟩ := h
   exact ⟨data.physicalAdjointNormalizedFlattening⟩
 

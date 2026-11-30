@@ -65,7 +65,7 @@ private noncomputable abbrev flat (U : MPOTensor d D) : MPSTensor (d * d) D :=
   Kraus.reindexPhysical finProdFinEquiv.symm U.normalizedFlattening
 
 private theorem trace_transferMatrix_flat_pow_eq_one [NeZero d] [NeZero D]
-    {U : MPOTensor d D} (hU : U.IsMPU) {N : ℕ} (hN : 1 < N) :
+    {U : MPOTensor d D} (hU : IsMPU U) {N : ℕ} (hN : 1 < N) :
     Matrix.trace (transferMatrix (Kraus.transferMap (flat U)) ^ N) = 1 := by
   rw [Kraus.transferMap_reindexPhysical_equiv]
   exact hU.trace_transferMatrix_normalizedFlattening_pow_eq_one hN
@@ -76,7 +76,7 @@ normalized flattening.
 
 Source: arXiv:1703.09188, lines 344--356. -/
 private theorem trace_transferMatrix_pow_eq_one_of_sameMPV₂Pos
-    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : U.IsMPU)
+    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U)
     {E : ℕ} [NeZero E] {A : MPSTensor (d * d) E}
     (hSame : MPTensor.SameMPV₂Pos (flat U) A)
     (N : ℕ) (hN : 1 < N) :
@@ -100,7 +100,7 @@ canonical data for a tensor equal to its normalized flattening.
 Source: arXiv:1703.09188, lines 269--281 and 344--356. -/
 private def mpuCanonicalFormIIOfNormalizedFlatteningEq
     {E : ℕ} {V : MPOTensor d E} {A : MPOTensor d E}
-    (hA : V.normalizedFlattening = A) (hV : V.IsMPU)
+    (hA : V.normalizedFlattening = A) (hV : IsMPU V)
     (cfii : MPSTensor.CanonicalFormIIData A)
     (hfull : cfii.toCanonicalFormData.HasFullSupport)
     (ρ : Matrix (Fin E) (Fin E) ℂ) (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag)
@@ -119,7 +119,7 @@ private def mpuCanonicalFormIIOfNormalizedFlatteningEq
 
 /-- The reduced canonical-form-II representative of the relabelled normalized tensor. -/
 private theorem IsMPU.exists_reduced_flat_cfii
-    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : U.IsMPU) :
+    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U) :
     ∃ (Dred : ℕ) (_hDred : 0 < Dred) (Ared : MPSTensor (d * d) Dred)
       (cfii : MPSTensor.CanonicalFormIIData Ared)
       (ρ : Matrix (Fin Dred) (Fin Dred) ℂ),
@@ -356,7 +356,7 @@ reduction and canonical-form-II gauge are those of arXiv:1606.00608, lines
 195--255 and 1058--1077. This theorem combines those steps; it is not a
 separately stated theorem of either paper. -/
 theorem IsMPU.exists_reduced_normalizedFlattening_cfii
-    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : U.IsMPU) :
+    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U) :
     ∃ (Dred : ℕ) (_hDred : 0 < Dred) (Ared : MPOTensor d Dred)
       (cfii : MPSTensor.CanonicalFormIIData Ared)
       (ρ : Matrix (Fin Dred) (Fin Dred) ℂ),
@@ -406,7 +406,7 @@ arXiv:1606.00608, lines 195--255 and 1058--1077. This theorem does not identify
 a virtual gauge between the original and reduced bond spaces, whose dimensions
 may differ. -/
 theorem IsMPU.exists_reduced_cfii_representative
-    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : U.IsMPU) :
+    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U) :
     ∃ (Dred : ℕ) (_hDred : 0 < Dred) (Ured : MPOTensor d Dred)
       (_hcfii : IsMPUCanonicalFormII Ured),
       Dred ≤ D ∧
@@ -430,7 +430,7 @@ theorem IsMPU.exists_reduced_cfii_representative
     exact hSame N hN σ
   have hMpo : ∀ N : ℕ, 0 < N → mpo Ured N = mpo U N := fun N hN ↦
     (sameMPV₂Pos_iff_mpo_eq.1 hRaw N hN).symm
-  have hUred : Ured.IsMPU := by
+  have hUred : IsMPU Ured := by
     intro N hN
     rw [hMpo N (Nat.zero_lt_of_lt hN)]
     exact hU N hN

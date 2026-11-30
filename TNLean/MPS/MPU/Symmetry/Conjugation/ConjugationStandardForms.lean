@@ -81,8 +81,8 @@ noncomputable def rankGauge (S : SourceFactors U ρ)
       Matrix.mem_unitaryGroup_iff'.mp ha, Matrix.one_mul]
   X₁_weighted_isometry := by
     rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-    calc b * S.X₁ᴴ * sourceWeight (d := d) ρ * (S.X₁ * bᴴ) =
-        b * (S.X₁ᴴ * sourceWeight (d := d) ρ * S.X₁) * bᴴ := by
+    calc b * S.X₁ᴴ * sourceWeight (α := Fin d) ρ * (S.X₁ * bᴴ) =
+        b * (S.X₁ᴴ * sourceWeight (α := Fin d) ρ * S.X₁) * bᴴ := by
           simp only [Matrix.mul_assoc]
       _ = 1 := by
           rw [S.X₁_weighted_isometry, Matrix.mul_one, ← Matrix.star_eq_conjTranspose,

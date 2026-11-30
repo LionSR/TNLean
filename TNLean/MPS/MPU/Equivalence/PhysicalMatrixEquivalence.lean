@@ -65,7 +65,7 @@ def EquivalentUnderPhysicalMatrixSymmetry (kind : PhysicalSymmetryKind)
 
 private theorem isMPU_ketLeftMul_iff (Q : Matrix (Fin d) (Fin d) ℂ)
     (hQ : Q ∈ Matrix.unitaryGroup (Fin d) ℂ) (hQQ : Q * Q = 1)
-    {D : ℕ} (U : MPOTensor d D) : IsMPU U ↔ IsMPU (U.ketLeftMul Q) := by
+    {D : ℕ} (U : MPOTensor d D) : IsMPU U ↔ IsMPU (ketLeftMul U Q) := by
   constructor
   · exact fun hU => hU.ketLeftMul hQ
   · intro hU
@@ -81,11 +81,11 @@ private theorem equivalent_of_strict_comparisons
       (StrictlyEquivalentUnderSymmetry ((kind.withMatrix (physicalIdMatrix Q_src x)).block k)
         (blockTensor (tensorPhysicalId U x) k) (blockTensor (tensorPhysicalId V x) k) rfl ↔
       StrictlyEquivalentUnderSymmetry ((kind.withMatrix (physicalIdMatrix Q_tgt x)).block k)
-        (blockTensor (tensorPhysicalId (U.ketLeftMul Q_transport) x) k)
-        (blockTensor (tensorPhysicalId (V.ketLeftMul Q_transport) x) k) rfl)) :
+        (blockTensor (tensorPhysicalId (ketLeftMul U Q_transport) x) k)
+        (blockTensor (tensorPhysicalId (ketLeftMul V Q_transport) x) k) rfl)) :
     EquivalentUnderPhysicalMatrixSymmetry kind Q_src U V ↔
       EquivalentUnderPhysicalMatrixSymmetry kind Q_tgt
-        (U.ketLeftMul Q_transport) (V.ketLeftMul Q_transport) := by
+        (ketLeftMul U Q_transport) (ketLeftMul V Q_transport) := by
   unfold EquivalentUnderPhysicalMatrixSymmetry
   refine and_congr (isMPU_ketLeftMul_iff Q_transport h_transport h_transport_sq U)
     (and_congr (isMPU_ketLeftMul_iff Q_transport h_transport h_transport_sq V) ?_)
@@ -105,7 +105,7 @@ theorem equivalentUnderPhysicalMatrixSymmetry_dagger_iff
     (hQQ : Q * Q = 1) (hS : Qᴴ = Q)
     (U : MPOTensor d Da) (V : MPOTensor d Db) :
     EquivalentUnderPhysicalMatrixSymmetry .dagger Q U V ↔
-      EquivalentUnderPhysicalMatrixSymmetry .dagger 1 (U.ketLeftMul Q) (V.ketLeftMul Q) := by
+      EquivalentUnderPhysicalMatrixSymmetry .dagger 1 (ketLeftMul U Q) (ketLeftMul V Q) := by
   apply equivalent_of_strict_comparisons _ _ _ Q hQ hQQ
   intro x k hk
   simp only [PhysicalSymmetryKind.withMatrix]
@@ -129,7 +129,7 @@ theorem equivalentUnderPhysicalMatrixSymmetry_transpose_iff
     (hQQ : Q * Q = 1) (hS : Qᵀ = Q)
     (U : MPOTensor d Da) (V : MPOTensor d Db) :
     EquivalentUnderPhysicalMatrixSymmetry .transpose Q U V ↔
-      EquivalentUnderPhysicalMatrixSymmetry .transpose 1 (U.ketLeftMul Q) (V.ketLeftMul Q) := by
+      EquivalentUnderPhysicalMatrixSymmetry .transpose 1 (ketLeftMul U Q) (ketLeftMul V Q) := by
   apply equivalent_of_strict_comparisons _ _ _ Q hQ hQQ
   intro x k hk
   simp only [PhysicalSymmetryKind.withMatrix]
@@ -153,7 +153,7 @@ theorem equivalentUnderPhysicalMatrixSymmetry_conjugation_iff
     (hQQ : Q * Q = 1) (hS : Q.map (starRingEnd ℂ) = Q)
     (U : MPOTensor d Da) (V : MPOTensor d Db) :
     EquivalentUnderPhysicalMatrixSymmetry .conjugation Q U V ↔
-      EquivalentUnderPhysicalMatrixSymmetry .conjugation 1 (U.ketLeftMul Q) (V.ketLeftMul Q) := by
+      EquivalentUnderPhysicalMatrixSymmetry .conjugation 1 (ketLeftMul U Q) (ketLeftMul V Q) := by
   apply equivalent_of_strict_comparisons _ _ _ Q hQ hQQ
   intro x k hk
   simp only [PhysicalSymmetryKind.withMatrix, conjugationSymmetry_block hk]

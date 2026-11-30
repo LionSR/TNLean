@@ -90,7 +90,7 @@ index. The canonical representative, simple block, support factors and
 nearest-neighbour propagation are all derived internally.
 Source: CPSV17, canonical replacement, lines 319--356; def:index,
 lines 681--688; Appendix eq:original-index, lines 2329--2334. -/
-theorem exists_blocked_mpu_index_comparison [NeZero D] (hU : U.IsMPU) :
+theorem exists_blocked_mpu_index_comparison [NeZero D] (hU : MPOTensor.IsMPU U) :
     ∃ (k : ℕ) (hk : 0 < k), k ≤ D * D ∧
       let : NeZero k := ⟨hk.ne'⟩
       ∃ hprop : PropagatesWithin (blockedAutomorphism d k (mpuQuasiLocalEquiv hU))
