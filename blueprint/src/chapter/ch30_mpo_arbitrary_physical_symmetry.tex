@@ -498,6 +498,74 @@ operator of the label $g$.
     $Y_{p,g}$ as a nonzero multiple of a unitary.
 \end{proof}
 
+\begin{lemma}[Sharp necessity of unitary action gauges and canonical non-unitary obstruction]
+    \label{lem:mpo_arbitrary_unitary_gauge_necessity}
+    \lean{MPSTensor.MPOSymmetry.exists_smul_bondOneActionGauge_mem_unitaryGroup_of_commute,
+        MPSTensor.MPOSymmetry.commute_arbitraryPhysicalMixedInteraction_iff_unitary_action_gauges,
+        MPSTensor.MPOSymmetry.not_union_adjoint_closed_of_not_unitary_action_gauge,
+        MPSTensor.MPOSymmetry.canonicalMatrixUnitTensor,
+        MPSTensor.MPOSymmetry.nonunitaryZ2PhysicalMatrix,
+        MPSTensor.MPOSymmetry.nonunitaryZ2MPO,
+        MPSTensor.MPOSymmetry.exists_canonical_nonunitary_z2_action_not_unitary_gauge}
+    \leanok
+    \uses{thm:mpo_arbitrary_mixed_action}
+    Let $A_0,A_1$ be one-site injective endpoint tensors with positive bond
+    dimensions $D_0,D_1>0$, and let $T_0,T_1$ be bond-one endpoint operators
+    with unitary on-site matrices $u_0,u_1$ acting on $A_0,A_1$ with action
+    multiplicity $m=1$ and action gauges $Y_0,Y_1$.
+    \begin{enumerate}
+        \item If the enlarged mixed interaction commutes with the periodic
+              two-site common operator $O^{(2)}_{\widetilde T}$ at even a
+              single interior parameter $\gamma\in(0,1)$, then both $Y_0$
+              and $Y_1$ must be nonzero scalar multiples of unitary matrices.
+        \item Consequently, for bond-one, multiplicity-one unitary on-site
+              group representations $u_{p,g}$ on injective positive-bond
+              endpoints, commutation of the enlarged mixed interaction at any
+              $\gamma\in(0,1)$ with all $O^{(2)}_{\widetilde T_g}$ is
+              equivalent to every action gauge $Y_{p,g}$ being a nonzero
+              scalar multiple of a unitary matrix.
+        \item For any family of $m=1$ bond-one actions on such endpoints, if
+              some label with unitary endpoint matrices has a
+              non-unitary-up-to-scalar action gauge at either endpoint, then
+              the union of the two-site boundary ranges of the common
+              operators cannot be closed under the adjoint.
+        \item Without unitarity of the physical representation, even
+              doubly-unital canonical form ($\E_A(\Id)=\Id$,
+              $\E_A^\dagger(\Id)=\Id$, $\Lambda=\Id>0$) does not force a
+              unitary-up-to-scalar action gauge: on the injective tensor
+              $A^{(a,b)}=\frac{1}{\sqrt 2}E_{ab}$ ($D=2$, $d=4$), the
+              non-unitary involutive $\mathbb Z_2$ representation
+              implementing conjugation by
+              $Q=\bigl(\begin{smallmatrix}3&-4\\2&-3\end{smallmatrix}\bigr)$
+              has no action gauge proportional to a unitary matrix.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_arbitrary_parent_commutation_unitary_group,thm:glm_boundary_parent_local_family,lem:mpo_mixed_endpoint_adjoint_obstruction,def:mpo_mixed_extended_support,thm:mpo_mixed_support_continuity}
+    Compressing the commutation relation by the isometric two-site physical
+    inclusion gives $[h_\gamma,O^{(2)}_{T_{\rm mix}}]=0$ for the active
+    support mixed operator $T_{\rm mix}$, so $(O^{(2)}_{T_{\rm mix}})^\dagger$
+    leaves the extended two-site support $S_\gamma$ invariant. Applying
+    $(O^{(2)}_{T_{\rm mix}})^\dagger$ to the support vector of a block
+    matrix $X\oplus 0$ and comparing its $(00,00)$ and $(01,10)$ sectors
+    (using injectivity of the positive polar factor $B_0$ and the identity
+    $Y_1V_1=\Id$) forces $Y_0XV_0=V_0^\dagger XY_0^\dagger$ for every
+    $X\in\MN{D_0}$. Hence $Y_0^\dagger Y_0$ commutes with every matrix and
+    is a positive real multiple of $\Id$, making $Y_0$ a nonzero multiple of
+    a unitary; the symmetric comparison on $(11,11)$ and $(10,01)$ gives
+    the same for $Y_1$. Combining this with
+    Lemma~\ref{thm:mpo_arbitrary_parent_commutation_unitary_group} yields
+    the equivalence, and contraposing
+    Lemma~\ref{thm:glm_boundary_parent_local_family} refutes union adjoint
+    closure whenever a gauge fails to be proportional to a unitary. For the
+    canonical-form counterexample, direct contraction verifies injectivity,
+    $\E_A(\Id)=\E_A^\dagger(\Id)=\Id$, $u^2=\Id$, and the exact action with
+    gauge $Q$; by injectivity every action gauge is a nonzero scalar
+    multiple of $Q$, and $(Q^\dagger Q)_{01}=-18\ne 0$ rules out
+    proportionality to any unitary.
+\end{proof}
+
 The source states its symmetrization of parent terms for operators that
 represent a weak Hopf algebra:
 \begin{quote}

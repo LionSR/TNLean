@@ -172,13 +172,99 @@ definite fixed point.\footnote{\leanid{MPSTensor.MPOSymmetry.exists_isHermitian_
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/ArbitraryPhysicalMixedHermitianGauge}.}
 The present criterion instead permits arbitrary endpoint MPO bond
 dimensions and multiplicities, with exact slice-adjoint identities,
-and also describes dual pairs. Deriving suitable identities after a
-general allowed virtual normalization, and treating non-self-dual labels
-by a common adjoint-closed family, remain separate obligations.
-Even for a unitary group representation a single label's
-boundary range need not be adjoint-closed: the adjoint may belong to the
-inverse label. The group family and each individual operator must be
-distinguished.
+and also describes dual pairs.
+
+\section{Gauge-covariant dual pairs, renormalizations, and non-self-dual families}
+The exact-equality criterion (\ref{eq:mea_dual}) extends to arbitrary
+invertible endpoint virtual-bond similarities and multiplicity couplings, as
+well as non-self-dual label families with dependent bond dimensions.
+
+\paragraph{Gauge-covariant dual pairs.}
+Suppose endpoint tensors $(T_0,T_1)$ of bond dimensions $(\chi_0,\chi_1)$ and
+primed endpoint tensors $(T'_0,T'_1)$ of bond dimensions $(\chi'_0,\chi'_1)$
+satisfy $T_p^\dagger=G_p T'_p H_p$ (physical adjoint without reversing virtual
+order) for invertible matrices $G_p H_p=\mathbb 1$, $H_p G_p=\mathbb 1$.
+Suppose their action maps of multiplicities $m$ and $m'$ obey the
+gauge-covariant slice-adjoint identities
+\begin{align}
+    \overline{(W_{p,\mu})_{(\alpha,r),k}}
+    &=\sum_{\nu,\alpha'}(M_p)_{\mu\nu}(G_p)_{\alpha\alpha'}
+      (W'_{p,\nu})_{(\alpha',k),r},\nonumber\\
+    \overline{(V_{p,\mu})_{l,(\beta,s)}}
+    &=\sum_{\nu,\beta'}(N_p)_{\mu\nu}
+      (V'_{p,\nu})_{s,(\beta',l)}(H_p)_{\beta'\beta},
+    \label{eq:mea_gauge_slices}
+\end{align}
+where the multiplicity coupling matrices satisfy $M_0^{\mathsf T}N_1=c^{-1}\mathbb 1$
+and $M_1^{\mathsf T}N_0=c\,\mathbb 1$ for some $c\neq0$. Putting
+$\widetilde G=G_0\oplus(c\,G_1)$ and $\widetilde H=H_0\oplus(c^{-1}H_1)$ yields
+$\widetilde G\widetilde H=\widetilde H\widetilde G=\mathbb 1$ and
+\begin{align}
+    \widetilde T(T_0,T_1,V_0,V_1,W_0,W_1)^\dagger
+    =\widetilde G\,\widetilde T(T'_0,T'_1,V'_0,V'_1,W'_0,W'_1)\,\widetilde H.
+    \label{eq:mea_gauge_dual}
+\end{align}
+Because physical coordinate changes commute with two-sided virtual-bond
+similarities, (\ref{eq:mea_gauge_dual}) transports through polar compression
+and common-space inclusion to yield
+\begin{align}
+    \bigl(O^N_{\widetilde T,X}\bigr)^\dagger
+    =O^N_{\widetilde T',\,\widetilde H\overline X\widetilde G}
+    \label{eq:mea_gauge_boundary}
+\end{align}
+at every chain length $N\ge0$ and every boundary matrix $X$.\footnote{%
+    \leanid{MPSTensor.MPOSymmetry.physicalAdjointTensor_mixedEndpointMPO_of_gauge},
+    \leanid{MPSTensor.MPOSymmetry.physicalAdjointTensor_arbitraryPhysicalMixedMPO_of_gauge},
+    and
+    \leanid{MPSTensor.MPOSymmetry.conjTranspose_mpoWithBoundary_arbitraryPhysicalMixedMPO_of_gauge},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointGaugeAdjoint}.}
+
+\paragraph{Allowed virtual renormalizations.}
+The gauge-covariant criterion (\ref{eq:mea_gauge_slices}) is closed under:
+(i) arbitrary invertible MPO virtual-bond similarities $T_p\mapsto P_p T_p Q_p$
+(updating $G_p\mapsto \overline P_p G_p Q'_p$, $H_p\mapsto P'_p H_p \overline Q_p$
+and leaving $M_p,N_p,c$ fixed);
+(ii) invertible action-multiplicity basis changes $(R_p,R_p^{-1})$ and
+$(R'_p,(R'_p)^{-1})$ whose endpoint changes match up to nonzero scalars
+($R_0^{-1}R_1=\kappa\mathbb 1$ and $R'_0(R'_1)^{-1}=\kappa'\mathbb 1$, which is
+automatic for matched endpoint changes or any $m=1$ rescalings); and
+(iii) unitary-up-to-scalar MPS virtual-bond gauges $A_p\mapsto S_p A_p S_p^{-1}$
+with $S_p=s_p U_p$ ($s_p\neq0$, $U_p$ unitary), which preserve
+(\ref{eq:mea_gauge_slices}) with the exact same $(G_p,H_p,M_p,N_p)$. Non-unitary
+MPS virtual-bond gauges need not preserve closure, as already shown by the
+two-site obstruction in Sections~2--4.\footnote{%
+    \leanid{MPSTensor.MPOSymmetry.mpoBondGauge_preserves_slice_adjoint},
+    \leanid{MPSTensor.MPOSymmetry.multGauge_preserves_slice_adjoint},
+    \leanid{MPSTensor.MPOSymmetry.multGauge_preserves_coupling},
+    and
+    \leanid{MPSTensor.MPOSymmetry.mpsVirtualGauge_unitary_preserves_slice_adjoint},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointGaugeRenormalization}.}
+
+\paragraph{Non-self-dual families, groups, and normal periodic adjoint families.}
+For any index family with a dual map $a\mapsto \bar a$ and dependent endpoint
+bond dimensions $\chi_0(a),\chi_1(a)$ and multiplicities $m(a)$, supplying
+gauge-covariant dual-pair data (\ref{eq:mea_gauge_slices}) for every pair
+$(a,\bar a)$ makes the union of the two-site boundary ranges closed under
+adjunction. Together with the dependent-bond-dimension family parent
+commutation theorem, this implies commutation of the continuous arbitrary-alphabet
+mixed parent interaction with every two-site boundary operator on $[0,1]$, and
+commutation of the periodic ring Hamiltonian with every commuting-boundary
+operator (in particular the periodic operator $X=\mathbb 1$) at all $N\ge2$ and
+all $\gamma\in[0,1]$, including arbitrary group actions with $\bar g=g^{-1}$.
+When both endpoint families are normal positive-dimensional periodic adjoint
+families, the MPO bond similarities $(G_p,H_p)$ are supplied automatically by
+periodic adjoint gauge existence; only the action-map slice-adjoint identities
+(\ref{eq:mea_gauge_slices}) remain explicit hypotheses.\footnote{%
+    \leanid{MPOTensor.parentInteraction_matrix_commute_mpoWithBoundary_of_forall_isBoundaryCompatible_dep},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/ParentHamiltonian/BoundaryParentHamiltonian};
+    \leanid{MPSTensor.MPOSymmetry.arbitraryPhysicalMixedInteraction_commute_mpoWithBoundary_of_dual_gauge},
+    \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_dual_gauge},
+    \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_group_gauge},
+    and
+    \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_periodicAdjoint_gauge},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointGaugeAdjoint}.}
+Deriving the action-map slice-adjoint identities from raw endpoint fusion and
+star data without supplying them explicitly remains open.
 
 \bibliographystyle{alpha}
 \bibliography{references}

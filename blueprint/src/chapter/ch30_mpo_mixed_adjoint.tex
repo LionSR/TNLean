@@ -193,3 +193,161 @@ without reversing the virtual order.
     $(O^2_{T_{\rm mix},X})^\dagger=O^2_{T_{\rm mix},Y}$, contradicting
     Lemma~\ref{lem:mpo_mixed_endpoint_adjoint_obstruction}.
 \end{proof}
+
+\begin{lemma}[Gauge-covariant dual-pair adjoint transport]
+    \label{lem:mpo_mixed_endpoint_gauge_adjoint}
+    \lean{MPOTensor.changePhysicalBasis_conj_bond,
+        MPSTensor.MPOSymmetry.mixedEndpointBondGauge,
+        MPSTensor.MPOSymmetry.mixedEndpointBondGauge_mul,
+        MPSTensor.MPOSymmetry.physicalAdjointTensor_mixedEndpointMPO_of_gauge,
+        MPSTensor.MPOSymmetry.physicalAdjointTensor_arbitraryPhysicalMixedMPO_of_gauge,
+        MPSTensor.MPOSymmetry.conjTranspose_mpoWithBoundary_arbitraryPhysicalMixedMPO_of_gauge}
+    \leanok
+    \uses{lem:mpo_mixed_endpoint_adjoint}
+    Let $(T_0,T_1,V_0,V_1,W_0,W_1)$ and $(T'_0,T'_1,V'_0,V'_1,W'_0,W'_1)$
+    be two endpoint data sets with arbitrary bond dimensions
+    $(\chi_0,\chi_1),(\chi'_0,\chi'_1)$ and action multiplicities $m,m'$.
+    Suppose there exist invertible bond maps $G_p,H_p$ with
+    $G_pH_p=\Id$, $H_pG_p=\Id$, and $T_p^\dagger=G_pT'_pH_p$, together with
+    multiplicity matrices $M_p,N_p\in\C^{m\times m'}$ and a nonzero scalar
+    $c\in\C$ satisfying $M_0^{\mathsf T}N_1=c^{-1}\Id$,
+    $M_1^{\mathsf T}N_0=c\Id$, and the gauge-covariant slice-adjoint
+    identities
+    \begin{align}
+        \overline{(W_{p,\mu})_{(\alpha,r),k}}
+         & =\sum_{\nu,\alpha'}(M_p)_{\mu\nu}(G_p)_{\alpha\alpha'}
+        (W'_{p,\nu})_{(\alpha',k),r},
+        \notag                                                    \\
+        \overline{(V_{p,\mu})_{l,(\beta,s)}}
+         & =\sum_{\nu,\beta'}(N_p)_{\mu\nu}
+        (V'_{p,\nu})_{s,(\beta',l)}(H_p)_{\beta'\beta}.
+        \label{eq:mpo_gauge_covariant_slice_adjoint}
+    \end{align}
+    Then with the block-diagonal bond similarity
+    $\Gamma=G_0\oplus c\,G_1$ and $\Gamma^{-1}=H_0\oplus c^{-1}H_1$,
+    the physical adjoint of the mixed operator satisfies
+    $T_{\rm mix}^\dagger=\Gamma\,T'_{\rm mix}\,\Gamma^{-1}$. The same bond
+    similarity holds for the arbitrary-alphabet common operators, so for
+    every boundary $X$ and every chain length $N\ge 0$,
+    \begin{align}
+        (O^N_{\widetilde T,X})^\dagger
+         & =O^N_{\widetilde T',\Gamma^{-1}\overline X\Gamma}.
+        \label{eq:mpo_gauge_covariant_boundary_transport}
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:glm_boundary_physical_adjoint,thm:glm_boundary_similarity}
+    In the diagonal sectors the factor $c$ cancels $c^{-1}$ on the second
+    summand and reduces to $T_p^\dagger=G_pT'_pH_p$. In the $(0,1)$ cross
+    sector, substituting (\ref{eq:mpo_gauge_covariant_slice_adjoint}) and
+    summing over $\mu$ contracts $M_0^{\mathsf T}N_1=c^{-1}\Id$, yielding
+    $G_0\cdot(\text{cross block})\cdot c^{-1}H_1$; the $(1,0)$ cross sector
+    contracts $M_1^{\mathsf T}N_0=c\Id$ symmetrically. Any physical change
+    of coordinates commutes with a two-sided virtual bond similarity, so
+    polar compression and the common physical inclusion preserve the
+    identity, and similarity transport of boundary operators gives
+    (\ref{eq:mpo_gauge_covariant_boundary_transport}).
+\end{proof}
+
+\begin{lemma}[Allowed virtual renormalizations of endpoint action data]
+    \label{lem:mpo_mixed_endpoint_gauge_renormalization}
+    \lean{MPSTensor.MPOSymmetry.mpoBondGaugeTensor,
+        MPSTensor.MPOSymmetry.mpoBondGaugeAnalysis,
+        MPSTensor.MPOSymmetry.mpoBondGaugeSynthesis,
+        MPSTensor.MPOSymmetry.IsBiorthogonalDecomposition.mpoBondGauge,
+        MPSTensor.MPOSymmetry.mpoBondGauge_preserves_slice_adjoint,
+        MPSTensor.MPOSymmetry.multGaugeAnalysis,
+        MPSTensor.MPOSymmetry.multGaugeSynthesis,
+        MPSTensor.MPOSymmetry.IsBiorthogonalDecomposition.multGauge,
+        MPSTensor.MPOSymmetry.multGauge_preserves_slice_adjoint,
+        MPSTensor.MPOSymmetry.multGauge_preserves_coupling,
+        MPSTensor.MPOSymmetry.mpsVirtualGaugeAnalysis,
+        MPSTensor.MPOSymmetry.mpsVirtualGaugeSynthesis,
+        MPSTensor.MPOSymmetry.IsBiorthogonalDecomposition.mpsVirtualGauge,
+        MPSTensor.MPOSymmetry.mpsVirtualGauge_unitary_preserves_slice_adjoint}
+    \leanok
+    \uses{lem:mpo_mixed_endpoint_gauge_adjoint,def:glm_boundary_decomposition}
+    The exact biorthogonal action decomposition and the gauge-covariant
+    slice-adjoint identities (\ref{eq:mpo_gauge_covariant_slice_adjoint})
+    are preserved under:
+    \begin{enumerate}
+        \item any invertible operator-bond similarity
+              $T\mapsto PTQ$, $W_\mu\mapsto(P\otimes\Id)W_\mu$,
+              $V_\mu\mapsto V_\mu(Q\otimes\Id)$ (and analogously by
+              $(P',Q')$ on the primed data, updating
+              $G\mapsto\overline PGQ'$ and $H\mapsto P'H\overline Q$ with
+              $M,N$ unchanged);
+        \item any invertible multiplicity-basis change
+              $V_\mu\mapsto\sum_\nu R_{\mu\nu}V_\nu$,
+              $W_\mu\mapsto\sum_\nu(R^{-1})_{\nu\mu}W_\nu$ (and analogously
+              by $R'$ on the primed data, updating
+              $M\mapsto\overline{R^{-1}}^{\mathsf T}M(R')^{\mathsf T}$ and
+              $N\mapsto\overline R N(R')^{-1}$, and preserving the
+              cross-coupling relations whenever $R_0^{-1}R_1=\kappa\Id$ and
+              $R'_0(R'_1)^{-1}=\kappa'\Id$ for nonzero scalars
+              $\kappa,\kappa'$);
+        \item any state-bond gauge $A^i\mapsto SA^iS^{-1}$ with
+              $W_\mu\mapsto(\Id\otimes S)W_\mu S^{-1}$ and
+              $V_\mu\mapsto SV_\mu(\Id\otimes S^{-1})$ for exactness, and
+              any unitary-up-to-scalar state-bond gauge $S=sU$ ($s\ne 0$,
+              $U$ unitary) for
+              (\ref{eq:mpo_gauge_covariant_slice_adjoint}) with unchanged
+              $(G,H,M,N)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_mixed_endpoint_gauge_adjoint,def:glm_boundary_decomposition}
+    Direct contraction verifies biorthogonality and the letter identity for
+    all three virtual transformations. Substituting the inverse relations
+    $Q'P'=\Id$, $(R')^{-1}R'=\Id$, and $U^\dagger U=\Id$ transports
+    (\ref{eq:mpo_gauge_covariant_slice_adjoint}) entrywise, and the scalar
+    commutation relations $R_0^{-1}R_1=\kappa\Id$ and
+    $R'_0(R'_1)^{-1}=\kappa'\Id$ rescale the coupling constant $c$ to
+    $(\bar\kappa\,\kappa')^{-1}c$.
+\end{proof}
+
+\begin{lemma}[Parent commutation for non-self-dual and periodic-adjoint families]
+    \label{lem:mpo_mixed_endpoint_gauge_family_commutation}
+    \lean{MPSTensor.MPOSymmetry.DualEndpointGaugeData,
+        MPSTensor.MPOSymmetry.exists_conjTranspose_mpoWithBoundary_arbitraryPhysicalMixedMPO_of_dual_gauge,
+        MPSTensor.MPOSymmetry.arbitraryPhysicalMixedInteraction_commute_mpoWithBoundary_of_dual_gauge,
+        MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpoWithBoundary_of_dual_gauge,
+        MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_dual_gauge,
+        MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_group_gauge,
+        MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_periodicAdjoint_gauge}
+    \leanok
+    \uses{lem:mpo_mixed_endpoint_gauge_adjoint,thm:glm_normal_adjoint_gauge}
+    Let $(T_{0,a},T_{1,a},V_{0,a},V_{1,a},W_{0,a},W_{1,a})_{a\in I}$ be a
+    family of exact endpoint actions on one-site injective positive-bond
+    endpoint tensors $A_0,A_1$, with possibly label-dependent bond
+    dimensions $\chi_{0,a},\chi_{1,a}$ and multiplicities $m_a$, equipped
+    with a label dual map $a\mapsto\bar a$ such that each pair
+    $(a,\bar a)$ satisfies the hypotheses of
+    Lemma~\ref{lem:mpo_mixed_endpoint_gauge_adjoint}. Then the union of the
+    common boundary ranges is closed under the adjoint at every length, the
+    enlarged mixed interaction commutes with every two-site boundary
+    operator of every label on $[0,1]$, and for every $N\ge 2$ the periodic
+    ring Hamiltonian commutes with every commuting-boundary operator and
+    every periodic common operator $O^{(N)}_{\widetilde T_a}$. In
+    particular, commutation with every periodic common operator holds for
+    any group family with $\bar g=g^{-1}$ and arbitrary bond dimensions and
+    multiplicities, and whenever both endpoint operator families are normal
+    positive-dimensional periodic adjoint families for an involutive dual,
+    the bond similarities $(G_{p,a},H_{p,a})$ are supplied automatically by
+    Lemma~\ref{thm:glm_normal_adjoint_gauge}.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_mixed_endpoint_gauge_adjoint,thm:glm_boundary_parent_local_family,thm:glm_boundary_embed_commutation,thm:glm_normal_adjoint_gauge,thm:mpo_arbitrary_parent_commutation_adjoint_closed}
+    Lemma~\ref{lem:mpo_mixed_endpoint_gauge_adjoint} maps the adjoint of
+    any boundary operator of label $a$ to a boundary operator of label
+    $\bar a$. For $\gamma\in(0,1)$, the dependent-bond family commutation
+    result of Lemma~\ref{thm:glm_boundary_parent_local_family} yields local
+    commutation, which extends to $[0,1]$ by continuity and to periodic
+    rings of length $N\ge 2$ by Lemma~\ref{thm:glm_boundary_embed_commutation}.
+    When both endpoint families are normal positive-dimensional periodic
+    adjoint families, Lemma~\ref{thm:glm_normal_adjoint_gauge} furnishes
+    the invertible endpoint bond gauges for every label.
+\end{proof}

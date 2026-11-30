@@ -494,8 +494,35 @@ symmetric canonical path remains unformalized.
               with the family form
               \leanid{MPOTensor.parentInteraction_matrix_commute_mpoWithBoundary_of_forall_isBoundaryCompatible}
               in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/ParentHamiltonian/BoundaryParentHamiltonian}.}
-          The source's unrestricted claim, for gauges that are not
-          multiples of unitaries and for symmetries that are not on-site,
+          For unitary on-site endpoint operators on positive-bond-dimension
+          injective tensors with $m=1$, this unitary-gauge condition is also
+          \emph{sharp}: commutation of the enlarged mixed parent interaction
+          with just the periodic two-site common operator at even a single
+          interior parameter $\gamma\in(0,1)$ forces both action gauges
+          $Y_0,Y_1$ to be nonzero multiples of unitary matrices, giving a
+          complete equivalence for unitary on-site group representations;
+          likewise, if even one unitary on-site label fails the unitary-gauge
+          condition, the union of two-site boundary ranges cannot be closed
+          under conjugate transposition. Unitarity of the physical
+          representation is load-bearing even in doubly-unital canonical form
+          ($E(\mathbb 1)=\mathbb 1$, $E^*(\mathbb 1)=\mathbb 1$, $\Lambda=\mathbb 1>0$):
+          the non-unitary involutive $\mathbb Z_2$ representation on the
+          $D=2,d=4$ matrix-unit tensor admits no action gauge proportional to a
+          unitary matrix.\footnote{\leanid{MPSTensor.MPOSymmetry.exists_smul_bondOneActionGauge_mem_unitaryGroup_of_commute},
+              \leanid{MPSTensor.MPOSymmetry.commute_arbitraryPhysicalMixedInteraction_iff_unitary_action_gauges},
+              and
+              \leanid{MPSTensor.MPOSymmetry.not_union_adjoint_closed_of_not_unitary_action_gauge},
+              in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/ArbitraryPhysicalMixedUnitaryGaugeNecessity};
+              \leanid{MPSTensor.MPOSymmetry.exists_canonical_nonunitary_z2_action_not_unitary_gauge},
+              in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/CanonicalNonunitaryGaugeCounterexample}.}
+          Beyond on-site bond-one operators, non-self-dual families and groups
+          with arbitrary dependent bond dimensions and action multiplicities
+          commute with the mixed parent Hamiltonian on $[0,1]$ under the
+          gauge-covariant slice-adjoint criterion (closed under invertible MPO
+          virtual similarities, compatible multiplicity changes, and
+          unitary-up-to-scalar MPS virtual gauges) documented in
+          \texttt{glm23\_mixed\_endpoint\_adjoint.tex}. Deriving those
+          slice-adjoint identities automatically for non-on-site operators
           remains unformalized.
 \end{enumerate}
 

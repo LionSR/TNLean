@@ -154,6 +154,7 @@ each local term $h_L^{(i)}$ acts on a cyclic window of length $L\leq N$.
 \begin{lemma}[Local commutation from an adjoint-closed family]
     \label{thm:glm_boundary_parent_local_family}
     \lean{MPSTensor.commute_toMatrix'_parentInteraction_of_conjTranspose_mem,
+        MPOTensor.parentInteraction_matrix_commute_mpoWithBoundary_of_forall_isBoundaryCompatible_dep,
         MPOTensor.parentInteraction_matrix_commute_mpoWithBoundary_of_forall_isBoundaryCompatible}
     \leanok
     \uses{def:glm_boundary_closedness,def:parent_interaction}
@@ -161,10 +162,11 @@ each local term $h_L^{(i)}$ acts on a cyclic window of length $L\leq N$.
     with $\mathcal F^*=\mathcal F$ and $B\,\mathcal S_A^L\subseteq\mathcal S_A^L$
     for every $B\in\mathcal F$. Then $[h_L,B]=0$ for every
     $B\in\mathcal F$. In particular, let $(T_i)_{i\in I}$ be a family of
-    operator tensors, each compatible with $A$, fix $L>0$, and suppose that
+    operator tensors with possibly label-dependent bond dimensions $\chi_i$,
+    each compatible with $A$, fix $L>0$, and suppose that
     the union $\bigcup_i\mathcal R_L(T_i)$ is closed under the adjoint.
     Then $[h_L,O^L_{T_i,Y}]=0$ for every $i$ and every virtual
-    boundary $Y$.
+    boundary $Y\in\MN{\chi_i}$.
 \end{lemma}
 \begin{proof}
     \leanok
