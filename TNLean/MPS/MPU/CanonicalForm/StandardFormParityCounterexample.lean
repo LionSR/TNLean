@@ -395,7 +395,7 @@ theorem sourceV_parity_eq (j₁ j₂ : Fin 2) (r : Fin r[parityIdentityTensor])
 /-- At bond dimension one, the normalized transfer matrix of a matrix product unitary is the
 rank-one matrix `|ρ)(1|` with `ρ = 1`. -/
 private theorem transferMatrix_pow_one_eq_of_fin_one {U : MPOTensor 2 1} (hU : IsMPU U) :
-    transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ 1 =
+    transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ 1 =
       Matrix.vecMulVec (1 : Matrix (Fin 1) (Fin 1) ℂ).vec
         (1 : Matrix (Fin 1) (Fin 1) ℂ).vec := by
   rw [pow_one, hU.normalized_transfer_matrix_eq_one_fin_one]

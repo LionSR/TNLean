@@ -145,7 +145,8 @@ theorem isReduction_blockTensor
     (h : MPTensor.IsReduction U V A B) (L : ℕ) :
     MPTensor.IsReduction (blockTensor U L) (blockTensor V L) A B := by
   refine ⟨h.mul_eq_one, fun w ↦ ?_⟩
-  simp only [blockTensor, Kraus.evalWord_reindexPhysical, Kraus.evalWord_block]
+  simp only [blockTensor_eq_reindexPhysical_block, Kraus.evalWord_reindexPhysical,
+    Kraus.evalWord_block]
   exact h.evalWord _
 
 /-- A rectangular reduction cannot increase the right source rank after any

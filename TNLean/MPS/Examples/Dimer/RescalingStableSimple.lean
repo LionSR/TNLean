@@ -18,7 +18,7 @@ ket-against-bra contraction.
 
 ## Main results
 
-* `blockTensor_R_one`: one-site blocking is the canonical physical relabeling of the
+* `blockOp_R_one`: one-site blocking is the canonical physical relabeling of the
   dimer tensor.
 * `R_isSimple`: the dimer satisfies Definition 4.7.
 
@@ -37,17 +37,15 @@ namespace MPOTensor.RescalingStableLengthDependentRFP
 /-- The canonical relabeling from the ket-bra alphabet after one-site blocking to the
 original ket-bra alphabet. -/
 def oneSitePairEquiv :
-    Fin (Kraus.blockPhysDim 4 1) × Fin (Kraus.blockPhysDim 4 1) ≃ Fin 4 × Fin 4 :=
-  Equiv.prodCongr (Kraus.singleBlockEquiv 4) (Kraus.singleBlockEquiv 4)
+    (Fin 1 → Fin 4) × (Fin 1 → Fin 4) ≃ Fin 4 × Fin 4 :=
+  Equiv.prodCongr (Equiv.funUnique (Fin 1) (Fin 4)) (Equiv.funUnique (Fin 1) (Fin 4))
 
 /-- One-site physical blocking of the dimer is the canonical physical relabeling of the
 dimer tensor. -/
-theorem blockTensor_R_one :
-    MPOTensor.blockTensor R 1 = Kraus.reindexPhysical oneSitePairEquiv R := by
+theorem blockOp_R_one :
+    R.blockOp 1 = Kraus.reindexPhysical oneSitePairEquiv R := by
   funext ⟨a, b⟩
-  change R (Kraus.singleBlockEquiv 4 a, Kraus.singleBlockEquiv 4 b) * 1 =
-    R (Kraus.singleBlockEquiv 4 a, Kraus.singleBlockEquiv 4 b)
-  rw [Matrix.mul_one]
+  simp [Kraus.reindexPhysical, oneSitePairEquiv]
 
 /-- The rescaling-stable dimer tensor is simple in the sense of Definition 4.7.
 
@@ -60,29 +58,20 @@ This theorem does not assert simplicity for every positive blocking.
 
 Source: arXiv:1606.00608, Definition 4.7, lines 815--822. -/
 theorem R_isSimple : MPOTensor.IsSimple R := by
-  -- The one-site blocking `blockTensor R 1` is numbered by `Fin (Kraus.blockPhysDim 4 1)` (T.3).
-  let e : Fin (Kraus.blockPhysDim 4 1 * Kraus.blockPhysDim 4 1) ≃ Fin 4 × Fin 4 :=
-    finProdFinEquiv.symm.trans oneSitePairEquiv
-  let data := canonicalFormData.reindexPhysical e
+  let data := canonicalFormData.reindexPhysical oneSitePairEquiv
   let ref := data.bntRefinement
-  have hBlock : MPOTensor.blockTensor R 1 =
-      Kraus.reindexPhysical finProdFinEquiv (Kraus.reindexPhysical e R) := by
-    rw [blockTensor_R_one]
-    funext x
-    simp [Kraus.reindexPhysical, e]
-  refine ⟨R_isMPDO, 1, by norm_num, ref.representativeSectorDecomposition.reindexPhysical
-    finProdFinEquiv, ?_, ?_⟩
-  · rw [hBlock]
-    exact (ref.isBNTSectorPresentation Nat.one_pos).reindexPhysical finProdFinEquiv
+  refine ⟨R_isMPDO, 1, by norm_num, ref.representativeSectorDecomposition, ?_, ?_⟩
+  · rw [blockOp_R_one]
+    exact ref.isBNTSectorPresentation Nat.one_pos
   · intro j
     change ¬ IsNilpotent (MPOTensor.physTraceTransfer
-      (Kraus.reindexPhysical finProdFinEquiv (Kraus.reindexPhysical e retainedBlock)))
+      (Kraus.reindexPhysical oneSitePairEquiv retainedBlock))
     have hTransfer : MPOTensor.physTraceTransfer
-        (Kraus.reindexPhysical finProdFinEquiv (Kraus.reindexPhysical e retainedBlock)) =
+        (Kraus.reindexPhysical oneSitePairEquiv retainedBlock) =
         MPOTensor.physTraceTransfer retainedBlock := by
-      simp only [MPOTensor.physTraceTransfer, Kraus.reindexPhysical, e, oneSitePairEquiv,
-        Equiv.trans_apply, Equiv.symm_apply_apply, Equiv.prodCongr_apply, Prod.map]
-      exact (Kraus.singleBlockEquiv 4).sum_comp (fun i : Fin 4 => retainedBlock (i, i))
+      simp only [MPOTensor.physTraceTransfer, Kraus.reindexPhysical, oneSitePairEquiv,
+        Equiv.prodCongr_apply, Prod.map]
+      exact (Equiv.funUnique (Fin 1) (Fin 4)).sum_comp (fun i : Fin 4 => retainedBlock (i, i))
     rw [hTransfer]
     exact physTraceTransfer_retainedBlock_not_isNilpotent
 

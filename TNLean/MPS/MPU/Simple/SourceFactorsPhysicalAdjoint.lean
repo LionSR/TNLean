@@ -34,39 +34,6 @@ open scoped Matrix Kronecker BigOperators ComplexOrder
 
 namespace MPOTensor
 
-/-- Bijective physical relabeling preserves the actual reduced canonical
-presentation and its recorded boundary. Source: arXiv:1703.09188,
-canonical-form conventions, lines 269–305, and the coordinate regrouping
-in `eq:block-twosites`, lines 1237–1244. -/
-noncomputable def IsMPUCanonicalFormII.reindexPhysical
-    {d d' D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
-    (e : Fin d' ≃ Fin d) : IsMPUCanonicalFormII (MPOTensor.reindexPhysical e U) := by
-  let ep : Fin d' × Fin d' ≃ Fin d × Fin d := Equiv.prodCongr e e
-  have heq : normalizedFlattening (MPOTensor.reindexPhysical e U) =
-      Kraus.reindexPhysical ep U.normalizedFlattening := by
-    have hd : d' = d := by simpa only [Fintype.card_fin] using Fintype.card_congr e
-    subst d'
-    funext ⟨i, j⟩
-    simp [normalizedFlattening, MPOTensor.reindexPhysical, Kraus.reindexPhysical, ep]
-  let data := hU.cfii.reindexPhysical ep
-  have hfull : data.toCanonicalFormData.HasFullSupport := by
-    change ∑ k, hU.cfii.toCanonicalFormData.dim k = D
-    exact hU.fullSupport_eq
-  refine {
-    isMPU := ?_
-    cfii := heq.symm ▸ data
-    fullSupport_eq := MPSTensor.CanonicalFormIIData.hasFullSupport_cast data hfull heq
-    ρ := hU.ρ
-    ρ_posDef := hU.ρ_posDef
-    ρ_isDiag := hU.ρ_isDiag
-    ρ_trace := hU.ρ_trace
-    ρ_fixed := ?_ }
-  · intro N hN
-    rw [mpo_reindexPhysical]
-    exact Matrix.reindex_mem_unitaryGroup _ _ (hU.isMPU N hN)
-  · rw [heq, Kraus.transferMap_reindexPhysical_equiv]
-    exact hU.ρ_fixed
-
 /-- Physical adjunction preserves simplicity for the actual reduced
 canonical tensor: its two source ranks are exchanged, so their product
 is unchanged. Source: arXiv:1703.09188, `ThmFund1`, lines 563–601,

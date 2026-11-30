@@ -375,7 +375,7 @@ theorem IsMPUCanonicalFormII.mps_conjugation_sign_iff
     x.property y.property huS.2 hu
   obtain ⟨T⟩ := hV.exists_twoSiteStandardFormData_sourceFactors hsimple S
   -- The MPS sign of the normalized flattening.
-  have hN : Kraus.IsNormal (MPOTensor.blockTwo V).normalizedFlattening :=
+  have hN : Kraus.IsNormal (normalizedFlattening (MPOTensor.blockTwo V)) :=
     hV.blockTwo.isNormalTensor_normalizedFlattening.isNormal
   have hG := MPSTensor.mul_map_star_eq_one_or_neg_one_of_timeReversal_gauge hN
     (P := 1) (by simp) G (ζ := ζ) (fun ⟨a, b⟩ => by

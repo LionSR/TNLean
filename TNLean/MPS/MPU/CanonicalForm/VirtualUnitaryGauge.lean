@@ -58,7 +58,7 @@ namespace MPOTensor
 /-- The normalized tensor relabelled to the alphabet `Fin (d * d)`, on which the normal-tensor
 gauge and overlap statements used below are stated. -/
 private noncomputable abbrev flat {d D : ℕ} (U : MPOTensor d D) : MPSTensor (d * d) D :=
-  Kraus.reindexPhysical finProdFinEquiv.symm U.normalizedFlattening
+  Kraus.reindexPhysical finProdFinEquiv.symm (normalizedFlattening U)
 
 private theorem isNormalTensor_flat {d D : ℕ} {U : MPOTensor d D}
     (hU : IsMPUCanonicalFormII U) : MPTensor.IsNormalTensor (flat U) := by
@@ -80,9 +80,11 @@ private theorem mpv_normalizedFlattening {d D : ℕ} (U : MPOTensor d D) {N : �
     (σ : Fin N → Fin (d * d)) :
     MPTensor.mpv (flat U) σ =
       ((Real.sqrt d : ℂ)⁻¹) ^ N * mpo U N (fun k ↦ (σ k).divNat) (fun k ↦ (σ k).modNat) := by
-  change MPTensor.mpv
-    (fun ij ↦ ((Real.sqrt d : ℂ)⁻¹) • Kraus.reindexPhysical finProdFinEquiv.symm U ij) σ = _
-  rw [MPSTensor.mpv_smul, MPTensor.mpv_reindexPhysical, mpv_eq_mpo]
+  have hflat : flat U =
+      fun ij ↦ ((Real.sqrt d : ℂ)⁻¹) • Kraus.reindexPhysical finProdFinEquiv.symm U ij := by
+    funext ij
+    simp [flat, normalizedFlattening, Kraus.reindexPhysical]
+  rw [hflat, MPSTensor.mpv_smul, MPTensor.mpv_reindexPhysical, mpv_eq_mpo]
   rfl
 
 /-- Equality of periodic operators beyond one site gives equality of the
@@ -222,12 +224,12 @@ block's weight has unit modulus, so the ambient normalized flattening is
 left-canonical. Source: CPSV17, lines 269–281 and 344–356. -/
 theorem IsMPUCanonicalFormII.isLeftCanonical_normalizedFlattening
     {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U) :
-    MPTensor.IsLeftCanonical U.normalizedFlattening := by
+    MPTensor.IsLeftCanonical (normalizedFlattening U) := by
   let : NeZero d := hU.neZero_phys
   let : NeZero D := hU.neZero_bond
   let data := hU.cfii.toCanonicalFormData
   have htrace : ∀ N : ℕ, 1 < N →
-      Matrix.trace (transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ N) = 1 :=
+      Matrix.trace (transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ N) = 1 :=
     fun _ hN => hU.isMPU.trace_transferMatrix_normalizedFlattening_pow_eq_one hN
   have hr : data.r = 1 := data.r_eq_one_of_shifted_transfer_trace htrace
   let k : Fin data.r := ⟨0, by omega⟩
@@ -257,7 +259,7 @@ theorem IsMPUCanonicalFormII.isLeftCanonical_normalizedFlattening
           rw [hws]
           simp only [one_smul]
           exact hU.cfii.blocks_left_canonical k
-  exact leftCanonical_of_unitary_block_intertwining U.normalizedFlattening
+  exact leftCanonical_of_unitary_block_intertwining (normalizedFlattening U)
     (fun i => data.weights k • data.blocks k i) W hWstarW hWWstar
     (data.mul_ambientBlockInclusion k) hB
 
@@ -306,7 +308,7 @@ theorem IsMPUCanonicalFormII.exists_unitary_virtual_gauge_of_mpo_eq
   have h := hRel (finProdFinEquiv (i, j))
   rw [normalizedFlattening_cast_dim hdim U] at h
   simp only [flat, Kraus.reindexPhysical, Equiv.symm_apply_apply, normalizedFlattening,
-    one_smul] at h
+    Fintype.card_fin, one_smul] at h
   simp only [Matrix.mul_smul, Matrix.smul_mul] at h
   have hc : ((Real.sqrt d : ℂ)⁻¹) ≠ 0 := by
     apply inv_ne_zero
@@ -408,7 +410,8 @@ theorem IsMPUCanonicalFormII.exists_unitary_virtual_sign_gauge_of_mpo_eq_even
       cases hdim
       rfl
     rw [hcast] at h
-    simp only [flat, Kraus.reindexPhysical, Equiv.symm_apply_apply, normalizedFlattening] at h
+    simp only [flat, Kraus.reindexPhysical, Equiv.symm_apply_apply, normalizedFlattening,
+      Fintype.card_fin] at h
     simp only [Matrix.mul_smul, Matrix.smul_mul, smul_smul] at h
     have hc : ((Real.sqrt d : ℂ)⁻¹) ≠ 0 := by
       apply inv_ne_zero

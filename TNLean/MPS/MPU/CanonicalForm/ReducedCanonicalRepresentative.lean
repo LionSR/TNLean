@@ -62,7 +62,7 @@ private theorem mpvOverlap_two_eq_zero_of_bondDim_eq_zero
 /-- The normalized tensor relabelled to the alphabet `Fin (d * d)`, on which the irreducible
 block decomposition used below is stated. -/
 private noncomputable abbrev flat (U : MPOTensor d D) : MPSTensor (d * d) D :=
-  Kraus.reindexPhysical finProdFinEquiv.symm U.normalizedFlattening
+  Kraus.reindexPhysical finProdFinEquiv.symm (normalizedFlattening U)
 
 private theorem trace_transferMatrix_flat_pow_eq_one [NeZero d] [NeZero D]
     {U : MPOTensor d D} (hU : IsMPU U) {N : ℕ} (hN : 1 < N) :
@@ -100,7 +100,7 @@ canonical data for a tensor equal to its normalized flattening.
 Source: arXiv:1703.09188, lines 269--281 and 344--356. -/
 private def mpuCanonicalFormIIOfNormalizedFlatteningEq
     {E : ℕ} {V : MPOTensor d E} {A : MPOTensor d E}
-    (hA : V.normalizedFlattening = A) (hV : IsMPU V)
+    (hA : (normalizedFlattening V) = A) (hV : IsMPU V)
     (cfii : MPSTensor.CanonicalFormIIData A)
     (hfull : cfii.toCanonicalFormData.HasFullSupport)
     (ρ : Matrix (Fin E) (Fin E) ℂ) (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag)
@@ -361,7 +361,7 @@ theorem IsMPU.exists_reduced_normalizedFlattening_cfii
       (cfii : MPSTensor.CanonicalFormIIData Ared)
       (ρ : Matrix (Fin Dred) (Fin Dred) ℂ),
       Dred ≤ D ∧
-      MPTensor.SameMPV₂Pos U.normalizedFlattening Ared ∧
+      MPTensor.SameMPV₂Pos (normalizedFlattening U) Ared ∧
       MPTensor.IsNormalTensor Ared ∧
       cfii.toCanonicalFormData.HasFullSupport ∧
       ρ.PosDef ∧ ρ.IsDiag ∧ Matrix.trace ρ = 1 ∧
@@ -383,13 +383,13 @@ private noncomputable def ofNormalizedFlattening
 
 private theorem normalizedFlattening_ofNormalizedFlattening [NeZero d]
     (A : MPOTensor d D) :
-    (ofNormalizedFlattening A).normalizedFlattening = A := by
+    (normalizedFlattening (ofNormalizedFlattening A)) = A := by
   have hd : (0 : ℝ) < d := by
     exact_mod_cast NeZero.pos d
   have hsqrt : (Real.sqrt d : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hd).ne'
   funext ij
-  change ((Real.sqrt d : ℂ)⁻¹) • ((Real.sqrt d : ℂ) • A ij) = A ij
+  simp only [normalizedFlattening, ofNormalizedFlattening, Fintype.card_fin]
   rw [smul_smul, inv_mul_cancel₀ hsqrt, one_smul]
 
 /-- Every matrix product unitary has a positive-dimensional
@@ -415,13 +415,15 @@ theorem IsMPU.exists_reduced_cfii_representative
     hρpd, hρdiag, hρtrace, hρfix⟩ :=
     hU.exists_reduced_normalizedFlattening_cfii
   let Ured : MPOTensor d Dred := ofNormalizedFlattening Ared
-  have hFlat : Ured.normalizedFlattening = Ared :=
+  have hFlat : (normalizedFlattening Ured) = Ared :=
     normalizedFlattening_ofNormalizedFlattening Ared
   have hRaw : MPTensor.SameMPV₂Pos U Ured := by
     intro N hN σ
     have hU' : MPTensor.mpv U σ =
-        MPTensor.mpv (fun ij ↦ (Real.sqrt d : ℂ) • U.normalizedFlattening ij) σ := by
-      rw [sqrt_smul_normalizedFlattening]
+        MPTensor.mpv (fun ij ↦ (Real.sqrt d : ℂ) • normalizedFlattening U ij) σ := by
+      have hsqrt : (fun ij ↦ (Real.sqrt d : ℂ) • normalizedFlattening U ij) = U := by
+        simpa [Fintype.card_fin] using sqrt_smul_normalizedFlattening U
+      rw [hsqrt]
     rw [hU']
     change _ = MPTensor.mpv (fun ij ↦ (Real.sqrt d : ℂ) • Ared ij) σ
     simp only [MPTensor.mpv, MPTensor.coeff, Kraus.evalWord_smul, List.length_ofFn,

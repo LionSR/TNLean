@@ -99,7 +99,7 @@ theorem timeReversalTwistedTransfer_pow_eq_sum_evalWord
     simp [R, Matrix.reindex_apply]
   change R (normalizedDiagonal (mulTensor U U)) ^ k = _
   rw [← map_pow, normalizedDiagonal_pow_eq_sum_evalWord]
-  simp only [map_smul, map_sum]
+  simp only [map_smul, map_sum, Fintype.card_fin]
   congr 1
   apply Finset.sum_congr rfl
   intro σ _

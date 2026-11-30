@@ -213,7 +213,7 @@ theorem IsMPUCanonicalFormII.exists_twoSiteStandardFormData_blockTensor
       Nonempty (TwoSiteStandardFormData (blockTwo (MPOTensor.blockTensor U k))
         (sourceU (MPOTensor.blockTensor U k) hU.ρ hU.ρ_posDef)
         (sourceV (MPOTensor.blockTensor U k) hU.ρ hU.ρ_posDef)) ∧
-      reindexPhysical (twoSiteDirectBlockEquiv d k)
+      MPOTensor.reindexPhysical (twoSiteDirectBlockEquiv d k)
         (blockTwo (MPOTensor.blockTensor U k)) = MPOTensor.blockTensor U (2 * k) := by
   have : NeZero d := hU.neZero_phys
   have : NeZero D := hU.neZero_bond

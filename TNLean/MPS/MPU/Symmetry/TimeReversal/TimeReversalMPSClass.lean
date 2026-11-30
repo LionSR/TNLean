@@ -83,7 +83,7 @@ theorem IsMPUCanonicalFormII.normalizedDiagonal_sq_eq_fixedPairProjector
   -- `E |ρ) = |ρ)`.
   have hEρ : E *ᵥ (fun x : Fin (D * D) ↦ hU.ρ.vec (finProdFinEquiv.symm x)) =
       fun x ↦ hU.ρ.vec (finProdFinEquiv.symm x) := by
-    have h := transferMatrix_mulVec_eq (Kraus.transferMap U.normalizedFlattening) hU.ρ
+    have h := transferMatrix_mulVec_eq (Kraus.transferMap (normalizedFlattening U)) hU.ρ
     rw [hU.ρ_fixed] at h
     simp only [E, normalizedDiagonal_doubleLayerTensor]
     ext x
@@ -137,7 +137,7 @@ theorem normalizedDiagonal_doubleLayerTensor_apply (K : MPOTensor d D) (p₁ p�
       (d : ℂ)⁻¹ * ∑ a : Fin d, ∑ b : Fin d, starRingEnd ℂ (K (a, b) p₁ q₁) * K (a, b) p₂ q₂ := by
   classical
   simp only [normalizedDiagonal, contractPhysical, doubleLayerTensor_apply,
-    Matrix.submatrix_apply, Matrix.smul_apply, Matrix.sum_apply,
+    Fintype.card_fin, Matrix.submatrix_apply, Matrix.smul_apply, Matrix.sum_apply,
     physicalAdjointTensor_apply, Matrix.kronecker_apply,
     Equiv.symm_apply_apply, Matrix.one_apply, smul_eq_mul, ite_smul, one_smul, zero_smul,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true, RCLike.star_def]
@@ -260,7 +260,7 @@ theorem IsMPUCanonicalFormII.mps_timeReversal_sign_eq
     conv_lhs => rw [h]
     rw [Matrix.conjTranspose_mul, hconjT, Matrix.mul_smul, Matrix.smul_mul, smul_smul]
     simp only [Matrix.mul_assoc]
-  have hN : Kraus.IsNormal W₂.normalizedFlattening :=
+  have hN : Kraus.IsNormal (normalizedFlattening W₂) :=
     hW.blockTwo.isNormalTensor_normalizedFlattening.isNormal
   have hsign := MPSTensor.mul_map_star_eq_one_or_neg_one_of_twice hN G
     (c := starRingEnd ℂ ζ * ζ) (fun ⟨a, b⟩ => by

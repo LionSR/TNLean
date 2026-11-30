@@ -7,7 +7,7 @@ import QICLean.Algebra.Matrix.MatrixRankOfFactor
 import TNLean.MPS.MPU.Simple.SimpleRankOne
 import TNLean.MPS.Operator.Unitary.SourceCuts
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # The next-nearest-neighbour controlled-Z tensor
@@ -41,9 +41,9 @@ The bond pair `(α₁, α₂)` is encoded in `Fin 4` as `2 α₁ + α₂` throug
   operator on every ring.
 * `MPOTensor.czTensor_isMPU`: the tensor generates matrix product unitaries.
 * `MPOTensor.not_isMPUSimple_czTensor`: the tensor is not simple.
-* `MPOTensor.blockTensor_czTensor_two_isMPUSimple`: its blocking of two sites is simple.
+* `MPOTensor.blockOp_czTensor_two_isMPUSimple`: its blocking of two sites is simple.
 * `MPOTensor.rightRank_czTensor`, `MPOTensor.leftRank_czTensor`,
-  `MPOTensor.rightRank_blockTensor_czTensor_two`, `MPOTensor.leftRank_blockTensor_czTensor_two`:
+  `MPOTensor.rightRank_blockOp_czTensor_two`, `MPOTensor.leftRank_blockOp_czTensor_two`:
   all four cut ranks equal `4`.
 
 ## References
@@ -263,25 +263,24 @@ theorem not_isMPUSimple_czTensor : ¬IsMPUSimple czTensor := by
 
 /-! ### The blocking of two sites is simple -/
 
-/-- A letter of the blocking of two sites is the product of the two letters of the decoded
-words. -/
-theorem blockTensor_czTensor_two_apply (I J : Fin (Kraus.blockPhysDim 2 2)) :
-    blockTensor czTensor 2 (I, J) =
-      czTensor (Kraus.decodeBlock 2 2 I 0, Kraus.decodeBlock 2 2 J 0) *
-        czTensor (Kraus.decodeBlock 2 2 I 1, Kraus.decodeBlock 2 2 J 1) := by
-  simp [blockTensor_apply, Kraus.wordOfBlock, List.ofFn_succ]
+/-- A letter of the blocking of two sites is the product of the two letters of the
+blocked words. -/
+theorem blockOp_czTensor_two_apply (I J : Fin 2 → Fin 2) :
+    czTensor.blockOp 2 (I, J) =
+      czTensor (I 0, J 0) * czTensor (I 1, J 1) :=
+  MPTensor.blockOp_two_apply czTensor I J
 
 /-- The bond basis vector \(|i_1 i_2\rangle\) of a blocked index \(\mathbf i = (i_1, i_2)\). -/
-noncomputable def czBlockBond (I : Fin (Kraus.blockPhysDim 2 2)) : Fin 4 :=
-  czBond (Kraus.decodeBlock 2 2 I 0, Kraus.decodeBlock 2 2 I 1)
+noncomputable def czBlockBond (I : Fin 2 → Fin 2) : Fin 4 :=
+  czBond (I 0, I 1)
 
 /-- The vector \(x_{\mathbf i} = f_{i_1} f_{i_2}\) of a blocked index
 \(\mathbf i = (i_1, i_2)\). -/
-noncomputable def czBlockVec (I : Fin (Kraus.blockPhysDim 2 2)) : Fin 4 → ℂ :=
-  czVec (Kraus.decodeBlock 2 2 I 0) (Kraus.decodeBlock 2 2 I 1)
+noncomputable def czBlockVec (I : Fin 2 → Fin 2) : Fin 4 → ℂ :=
+  czVec (I 0) (I 1)
 
 /-- The first entry of every `czBlockVec` is one. -/
-theorem czBlockVec_apply_zero (I : Fin (Kraus.blockPhysDim 2 2)) :
+theorem czBlockVec_apply_zero (I : Fin 2 → Fin 2) :
     czBlockVec I (czBond (0, 0)) = 1 := by
   simp [czBlockVec, czVec]
 
@@ -289,29 +288,26 @@ theorem czBlockVec_apply_zero (I : Fin (Kraus.blockPhysDim 2 2)) :
 \(\delta_{\mathbf i\mathbf j}|x_{\mathbf i}\rangle\langle y_{\mathbf i}|\) with
 \(x_{\mathbf i} = f_{i_1}f_{i_2}\) and \(y_{\mathbf i} = i_1 i_2\) (chapter Example 4.9, proof
 of (c)). -/
-theorem blockTensor_czTensor_two (I J : Fin (Kraus.blockPhysDim 2 2)) :
-    blockTensor czTensor 2 (I, J) =
+theorem blockOp_czTensor_two (I J : Fin 2 → Fin 2) :
+    czTensor.blockOp 2 (I, J) =
       if I = J then vecMulVec (czBlockVec I) (Pi.single (czBlockBond I) 1) else 0 := by
-  rw [blockTensor_czTensor_two_apply]
+  rw [blockOp_czTensor_two_apply]
   split_ifs with h
   · subst h
     exact czTensor_mul_czTensor _ _
-  · have hw : Kraus.decodeBlock 2 2 I ≠ Kraus.decodeBlock 2 2 J := fun e ↦
-      h ((Kraus.decodeBlockEquiv 2 2).injective (by simpa using e))
-    by_cases h0 : Kraus.decodeBlock 2 2 I 0 = Kraus.decodeBlock 2 2 J 0
-    · have h1 : Kraus.decodeBlock 2 2 I 1 ≠ Kraus.decodeBlock 2 2 J 1 := fun h1 ↦
-        hw (funext fun k ↦ by fin_cases k <;> assumption)
+  · by_cases h0 : I 0 = J 0
+    · have h1 : I 1 ≠ J 1 := fun h1 ↦ h (funext fun k ↦ by fin_cases k <;> assumption)
       rw [czTensor_of_ne h1, mul_zero]
     · rw [czTensor_of_ne h0, zero_mul]
 
 /-- The doubled vector \(X_{\mathbf i} = \bar x_{\mathbf i}\otimes x_{\mathbf i}\) on the doubled
 bond. -/
-noncomputable def czBlockX (I : Fin (Kraus.blockPhysDim 2 2)) : Fin (4 * 4) → ℂ :=
+noncomputable def czBlockX (I : Fin 2 → Fin 2) : Fin (4 * 4) → ℂ :=
   fun p ↦ czBlockVec I (finProdFinEquiv.symm p).1 * czBlockVec I (finProdFinEquiv.symm p).2
 
 /-- The doubled covector \(Y_{\mathbf i} = \bar y_{\mathbf i}\otimes y_{\mathbf i}\) on the
 doubled bond. -/
-noncomputable def czBlockY (I : Fin (Kraus.blockPhysDim 2 2)) : Fin (4 * 4) → ℂ :=
+noncomputable def czBlockY (I : Fin 2 → Fin 2) : Fin (4 * 4) → ℂ :=
   Pi.single (finProdFinEquiv (czBlockBond I, czBlockBond I)) 1
 
 /-- The vectorized identity \(\Omega = \sum_\alpha |\alpha\alpha)\) on the bond space of the
@@ -322,35 +318,35 @@ noncomputable def czOmega : Fin (4 * 4) → ℂ := fun p ↦
 /-- The double-layer letters of the blocking of two sites are
 \(W^{\mathbf i\mathbf j} = \delta_{\mathbf i\mathbf j}|X_{\mathbf i})(Y_{\mathbf i}|\)
 (chapter Example 4.9, proof of (c)). -/
-theorem doubleLayerTensor_blockTensor_czTensor_two (I J : Fin (Kraus.blockPhysDim 2 2)) :
-    doubleLayerTensor (blockTensor czTensor 2) (I, J) =
+theorem doubleLayerTensor_blockOp_czTensor_two (I J : Fin 2 → Fin 2) :
+    doubleLayerTensor (czTensor.blockOp 2) (I, J) =
       if I = J then vecMulVec (czBlockX I) (czBlockY I) else 0 := by
-  rw [doubleLayerTensor, physicalAdjointTensor_blockTensor, physicalAdjointTensor_czTensor,
+  rw [doubleLayerTensor, physicalAdjointTensor_blockOp, physicalAdjointTensor_czTensor,
     mulTensor_apply, Fintype.sum_eq_single I fun H hH ↦ by
-      rw [blockTensor_czTensor_two, ite_eq_right (Ne.symm hH), zero_kronecker]]
+      rw [blockOp_czTensor_two, ite_eq_right (Ne.symm hH), zero_kronecker]]
   split_ifs with h
   · subst h
     ext p q
     obtain ⟨⟨p₁, p₂⟩, rfl⟩ := finProdFinEquiv.surjective p
     obtain ⟨⟨q₁, q₂⟩, rfl⟩ := finProdFinEquiv.surjective q
-    simp only [blockTensor_czTensor_two, ↓reduceIte]
+    simp only [blockOp_czTensor_two, ↓reduceIte]
     simp [vecMulVec_apply, czBlockX, czBlockY, Pi.single_apply]
     by_cases h₁ : q₁ = czBlockBond I <;> by_cases h₂ : q₂ = czBlockBond I <;> simp [h₁, h₂]
-  · rw [blockTensor_czTensor_two I J, ite_eq_right h, kronecker_zero]
+  · rw [blockOp_czTensor_two I J, ite_eq_right h, kronecker_zero]
     rfl
 
 /-- Pairing with \(Y_{\mathbf i}\) reads off one coordinate. -/
-theorem czBlockY_dotProduct (I : Fin (Kraus.blockPhysDim 2 2)) (v : Fin (4 * 4) → ℂ) :
+theorem czBlockY_dotProduct (I : Fin 2 → Fin 2) (v : Fin (4 * 4) → ℂ) :
     czBlockY I ⬝ᵥ v = v (finProdFinEquiv (czBlockBond I, czBlockBond I)) := by
   rw [czBlockY, single_one_dotProduct]
 
 /-- The diagonal entries of \(X_{\mathbf i}\) are one. -/
-theorem czBlockX_apply_diag (I : Fin (Kraus.blockPhysDim 2 2)) (x : Fin 4) :
+theorem czBlockX_apply_diag (I : Fin 2 → Fin 2) (x : Fin 4) :
     czBlockX I (finProdFinEquiv (x, x)) = 1 := by
   rw [czBlockX, Equiv.symm_apply_apply, czBlockVec, czVec_mul_self]
 
 /-- \((\Omega|X_{\mathbf i}) = \|x_{\mathbf i}\|^2 = 4\). -/
-theorem czOmega_dotProduct_czBlockX (I : Fin (Kraus.blockPhysDim 2 2)) :
+theorem czOmega_dotProduct_czBlockX (I : Fin 2 → Fin 2) :
     czOmega ⬝ᵥ czBlockX I = 4 := by
   rw [dotProduct, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
   simp [czOmega, czBlockX, czBlockVec, czVec_mul_self]
@@ -361,17 +357,17 @@ blocking of two sites satisfy \((a|W^{\mathbf i\mathbf j}|b) = \delta_{\mathbf i
 and \(W^{\mathbf i\mathbf j}W^{\mathbf k\mathbf l}
   = W^{\mathbf i\mathbf j}|b)(a|W^{\mathbf k\mathbf l}\).
 The scalar inputs are \((Y_{\mathbf i}|X_{\mathbf k}) = 1\), \((\Omega|X_{\mathbf k}) = 4\) and
-\((Y_{\mathbf i}|\Omega) = 1\). `blockTensor_czTensor_two_isMPUSimple` is the existential form. -/
-theorem blockTensor_czTensor_two_simple_witnesses :
-    (∀ i j : Fin (Kraus.blockPhysDim 2 2),
-      czOmega ⬝ᵥ (doubleLayerTensor (blockTensor czTensor 2) (i, j) *ᵥ ((1 / 4 : ℂ) • czOmega)) =
+\((Y_{\mathbf i}|\Omega) = 1\). `blockOp_czTensor_two_isMPUSimple` is the existential form. -/
+theorem blockOp_czTensor_two_simple_witnesses :
+    (∀ i j : Fin 2 → Fin 2,
+      czOmega ⬝ᵥ (doubleLayerTensor (czTensor.blockOp 2) (i, j) *ᵥ ((1 / 4 : ℂ) • czOmega)) =
         if i = j then 1 else 0) ∧
-    (∀ i j k l : Fin (Kraus.blockPhysDim 2 2),
-      doubleLayerTensor (blockTensor czTensor 2) (i, j) *
-          doubleLayerTensor (blockTensor czTensor 2) (k, l) =
-        doubleLayerTensor (blockTensor czTensor 2) (i, j) *
+    (∀ i j k l : Fin 2 → Fin 2,
+      doubleLayerTensor (czTensor.blockOp 2) (i, j) *
+          doubleLayerTensor (czTensor.blockOp 2) (k, l) =
+        doubleLayerTensor (czTensor.blockOp 2) (i, j) *
           vecMulVec ((1 / 4 : ℂ) • czOmega) czOmega *
-            doubleLayerTensor (blockTensor czTensor 2) (k, l)) := by
+            doubleLayerTensor (czTensor.blockOp 2) (k, l)) := by
   have hYb : ∀ I, czBlockY I ⬝ᵥ ((1 / 4 : ℂ) • czOmega) = 1 / 4 := fun I ↦ by
     rw [czBlockY_dotProduct]
     simp [czOmega]
@@ -384,13 +380,13 @@ theorem blockTensor_czTensor_two_simple_witnesses :
       rw [hYb, czOmega_dotProduct_czBlockX]
       norm_num
   refine ⟨fun i j ↦ ?_, fun i j k l ↦ ?_⟩
-  · rw [doubleLayerTensor_blockTensor_czTensor_two]
+  · rw [doubleLayerTensor_blockOp_czTensor_two]
     split_ifs with hij
     · subst hij
       rw [vecMulVec_mulVec, op_smul_eq_smul, dotProduct_smul, smul_eq_mul, mul_comm, hab]
     · simp
-  · rw [doubleLayerTensor_blockTensor_czTensor_two i j,
-      doubleLayerTensor_blockTensor_czTensor_two k l]
+  · rw [doubleLayerTensor_blockOp_czTensor_two i j,
+      doubleLayerTensor_blockOp_czTensor_two k l]
     split_ifs with hij hkl hkl
     · subst hij hkl
       rw [vecMulVec_mul_vecMulVec, Matrix.mul_assoc, vecMulVec_mul_vecMulVec,
@@ -399,9 +395,9 @@ theorem blockTensor_czTensor_two_simple_witnesses :
 
 /-- **The blocking of two sites is simple** (chapter Example 4.9 (c)), with boundary vectors
 \(a = \Omega\) and \(b = \Omega/4\); the existential form of
-`blockTensor_czTensor_two_simple_witnesses`. -/
-theorem blockTensor_czTensor_two_isMPUSimple : IsMPUSimple (blockTensor czTensor 2) :=
-  ⟨czOmega, (1 / 4 : ℂ) • czOmega, blockTensor_czTensor_two_simple_witnesses⟩
+`blockOp_czTensor_two_simple_witnesses`. -/
+theorem blockOp_czTensor_two_isMPUSimple : IsMPUSimple (czTensor.blockOp 2) :=
+  ⟨czOmega, (1 / 4 : ℂ) • czOmega, blockOp_czTensor_two_simple_witnesses⟩
 
 /-! ### The cut ranks -/
 
@@ -445,45 +441,40 @@ theorem leftRank_czTensor : ℓ[czTensor] = 4 := by
     fin_cases i <;> fin_cases i' <;> fin_cases b <;> fin_cases b' <;>
       simp [sourceCutM₂, czTensor_apply_czBond, one_apply, Prod.ext_iff]
 
-/-- There are four blocked indices of two sites. -/
-theorem card_blockPhysDim_two_two : Fintype.card (Fin (Kraus.blockPhysDim 2 2)) = 4 := by
-  rw [Fintype.card_fin, Kraus.blockPhysDim_eq_pow]
-  norm_num
-
 /-- **The right cut rank of the blocking of two sites is `4`** (chapter Example 4.9 (d), not
 printed in the chapter). The first cut factors through the blocked index, and the rows
 \((\mathbf k, y_{\mathbf k})\) with the columns \(((0,0), \mathbf k)\) form an identity
 submatrix. -/
-theorem rightRank_blockTensor_czTensor_two : r[blockTensor czTensor 2] = 4 := by
+theorem rightRank_blockOp_czTensor_two : r[czTensor.blockOp 2] = 4 := by
   rw [rightRank]
   refine (rank_eq_card_of_eq_mul_of_submatrix_eq_one _
     (Matrix.of fun Iβ K ↦ if Iβ.1 = K ∧ Iβ.2 = czBlockBond K then 1 else 0)
     (Matrix.of fun K αJ ↦ if K = αJ.2 then czBlockVec K αJ.1 else 0) ?_
     (fun K ↦ (K, czBlockBond K)) (fun K ↦ (czBond (0, 0), K)) ?_).trans
-    card_blockPhysDim_two_two
+    (by simp)
   · ext ⟨I, β⟩ ⟨α, J⟩
-    simp only [sourceCutM₁, blockTensor_czTensor_two]
+    simp only [sourceCutM₁, blockOp_czTensor_two]
     by_cases h : I = J <;> simp [h, mul_apply, vecMulVec_apply, Pi.single_apply, ite_and]
   · ext K L
-    simp only [submatrix_apply, sourceCutM₁, blockTensor_czTensor_two]
+    simp only [submatrix_apply, sourceCutM₁, blockOp_czTensor_two]
     by_cases h : K = L <;> simp [h, one_apply, vecMulVec_apply, czBlockVec_apply_zero]
 
 /-- **The left cut rank of the blocking of two sites is `4`** (chapter Example 4.9 (d), not
 printed in the chapter). The second cut factors through the blocked index, and the rows
 \(((0,0), \mathbf k)\) with the columns \((\mathbf k, y_{\mathbf k})\) form an identity
 submatrix. -/
-theorem leftRank_blockTensor_czTensor_two : ℓ[blockTensor czTensor 2] = 4 := by
+theorem leftRank_blockOp_czTensor_two : ℓ[czTensor.blockOp 2] = 4 := by
   rw [leftRank]
   refine (rank_eq_card_of_eq_mul_of_submatrix_eq_one _
     (Matrix.of fun αI K ↦ if αI.2 = K then czBlockVec K αI.1 else 0)
     (Matrix.of fun K Jβ ↦ if K = Jβ.1 ∧ Jβ.2 = czBlockBond K then 1 else 0) ?_
     (fun K ↦ (czBond (0, 0), K)) (fun K ↦ (K, czBlockBond K)) ?_).trans
-    card_blockPhysDim_two_two
+    (by simp)
   · ext ⟨α, I⟩ ⟨J, β⟩
-    simp only [sourceCutM₂, blockTensor_czTensor_two]
+    simp only [sourceCutM₂, blockOp_czTensor_two]
     by_cases h : I = J <;> simp [h, mul_apply, vecMulVec_apply, Pi.single_apply, ite_and]
   · ext K L
-    simp only [submatrix_apply, sourceCutM₂, blockTensor_czTensor_two]
+    simp only [submatrix_apply, sourceCutM₂, blockOp_czTensor_two]
     by_cases h : K = L <;> simp [h, one_apply, vecMulVec_apply, czBlockVec_apply_zero]
 
 end MPOTensor

@@ -60,7 +60,7 @@ open scoped BigOperators Matrix ComplexOrder Matrix.Norms.Frobenius
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {d D : ℕ}
 
 /-- Reindexing equivalence between pairs of ket/bra configurations of a chain
 of length `N` and doubled-index configurations: the pair `(σ, τ)` corresponds
@@ -84,7 +84,7 @@ MPTensor.mpvOverlap K K N = Matrix.trace (mpo K N * (mpo K N)ᴴ).
 ```
 
 The proof is a finite reindexing: the left side sums over pair-alphabet words
-`Fin N → Fin d × Fin d`, the right side expands to the Frobenius inner product
+`Fin N → α × α`, the right side expands to the Frobenius inner product
 `∑_{σ,τ} mpo K N σ τ * star (mpo K N σ τ)` over pairs of ket/bra
 configurations, and `MPOTensor.mpv_pair` identifies the summands along the currying
 equivalence.
@@ -96,25 +96,25 @@ structure paper-gap note
 a claim from CPSV16.  Before trace normalization is established, the right
 side is the raw squared Hilbert--Schmidt norm of the MPO family, not a
 normalized-state purity. -/
-theorem mpvOverlap_self (K : MPOTensor d D) (N : ℕ) :
+theorem mpvOverlap_self [Fintype α] (K : MPTensor (α × α) (Fin D)) (N : ℕ) :
     MPTensor.mpvOverlap K K N = Matrix.trace (mpo K N * (mpo K N)ᴴ) := by
   have htrace : Matrix.trace (mpo K N * (mpo K N)ᴴ)
-      = ∑ σ : Fin N → Fin d, ∑ τ : Fin N → Fin d,
+      = ∑ σ : Fin N → α, ∑ τ : Fin N → α,
           mpo K N σ τ * star (mpo K N σ τ) := by
     simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply]
   rw [htrace]
   symm
-  calc ∑ σ : Fin N → Fin d, ∑ τ : Fin N → Fin d,
+  calc ∑ σ : Fin N → α, ∑ τ : Fin N → α,
           mpo K N σ τ * star (mpo K N σ τ)
-      = ∑ p : (Fin N → Fin d) × (Fin N → Fin d),
+      = ∑ p : (Fin N → α) × (Fin N → α),
           MPTensor.mpv K (fun n ↦ (p.1 n, p.2 n)) *
             star (MPTensor.mpv K (fun n ↦ (p.1 n, p.2 n))) := by
         rw [Fintype.sum_prod_type]
         simp only [mpv_pair]
-    _ = ∑ ρ : Fin N → Fin d × Fin d,
+    _ = ∑ ρ : Fin N → α × α,
           MPTensor.mpv K ρ * star (MPTensor.mpv K ρ) :=
         Fintype.sum_equiv
-          (Equiv.arrowProdEquivProdArrow (Fin N) (fun _ ↦ Fin d) (fun _ ↦ Fin d)).symm
+          (Equiv.arrowProdEquivProdArrow (Fin N) (fun _ ↦ α) (fun _ ↦ α)).symm
           _ _ fun _ ↦ rfl
     _ = MPTensor.mpvOverlap K K N := rfl
 
@@ -130,7 +130,8 @@ structure paper-gap note
 (<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>)
 (arXiv:1606.00608, Appendix C.2, Lemma `SALZCL`, lines 1473--1499); it is not
 a claim from CPSV16. -/
-theorem mpvOverlap_self_eq_trace_sq (K : MPOTensor d D) (hK : IsMPDO K)
+theorem mpvOverlap_self_eq_trace_sq [Fintype α]
+    (K : MPTensor (α × α) (Fin D)) (hK : IsMPDO K)
     {N : ℕ} (hN : 0 < N) :
     MPTensor.mpvOverlap K K N = Matrix.trace (mpo K N * mpo K N) := by
   rw [mpvOverlap_self K N, (hK N hN).isHermitian.eq]
@@ -143,7 +144,8 @@ This is a project derivation preparing the Lemma C.5 route of the eta-local
 structure paper-gap note
 (<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>); it
 is not a claim from CPSV16. -/
-theorem mpvOverlap_self_re_eq_frobenius_norm_sq (K : MPOTensor d D) (N : ℕ) :
+theorem mpvOverlap_self_re_eq_frobenius_norm_sq [Fintype α]
+    (K : MPTensor (α × α) (Fin D)) (N : ℕ) :
     (MPTensor.mpvOverlap K K N).re = ‖mpo K N‖ ^ 2 := by
   rw [mpvOverlap_self K N, Matrix.trace_mul_comm]
   exact Matrix.trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq (mpo K N)

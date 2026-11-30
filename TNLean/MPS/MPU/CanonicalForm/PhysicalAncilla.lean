@@ -232,19 +232,19 @@ Source: arXiv:1703.09188, lines 706--724, together with equation `eq:transfer-op
 lines 336--340. -/
 theorem normalizedFlattening_tensorPhysicalId (U : MPOTensor d D)
     (x : ℕ) (_hx : 0 < x) :
-    (tensorPhysicalId U x).normalizedFlattening =
+    (normalizedFlattening (tensorPhysicalId U x)) =
       Kraus.reindexPhysical (pairProdEquiv d x)
-        (normalizedDiagonalLift U.normalizedFlattening x) := by
+        (normalizedDiagonalLift (normalizedFlattening U) x) := by
   funext ⟨ia, jb⟩
   rcases finProdFinEquiv.surjective ia with ⟨⟨i, a⟩, rfl⟩
   rcases finProdFinEquiv.surjective jb with ⟨⟨j, b⟩, rfl⟩
   ext β α
   rw [show Kraus.reindexPhysical (pairProdEquiv d x)
-      (normalizedDiagonalLift U.normalizedFlattening x)
+      (normalizedDiagonalLift (normalizedFlattening U) x)
       (finProdFinEquiv (i, a), finProdFinEquiv (j, b)) =
-        normalizedDiagonalLift U.normalizedFlattening x ((i, j), (a, b)) by
+        normalizedDiagonalLift (normalizedFlattening U) x ((i, j), (a, b)) by
       simp [Kraus.reindexPhysical]]
-  simp only [normalizedFlattening, Matrix.smul_apply]
+  simp only [normalizedFlattening, Fintype.card_fin, Matrix.smul_apply]
   rw [tensorPhysicalId_apply, normalizedDiagonalLift_apply, Nat.cast_mul,
     Real.sqrt_mul (by positivity)]
   push_cast
@@ -323,9 +323,9 @@ chosen compact-SVD factors are unchanged.
 
 Source: arXiv:1703.09188, lines 706--724; CFII is used as in lines 271--281. -/
 noncomputable def tensorPhysicalIdCFIIData (U : MPOTensor d D)
-    (data : MPSTensor.CanonicalFormIIData U.normalizedFlattening)
+    (data : MPSTensor.CanonicalFormIIData (normalizedFlattening U))
     (x : ℕ) (hx : 0 < x) :
-    MPSTensor.CanonicalFormIIData (tensorPhysicalId U x).normalizedFlattening :=
+    MPSTensor.CanonicalFormIIData (normalizedFlattening (tensorPhysicalId U x)) :=
   (normalizedFlattening_tensorPhysicalId U x hx).symm ▸
     (normalizedDiagonalLiftCFIIData data x hx).reindexPhysical
       (pairProdEquiv d x)
@@ -336,7 +336,7 @@ The weights and virtual block dimensions are unchanged by the construction.
 
 Source: arXiv:1703.09188, lines 706--724. -/
 theorem hasFullSupport_tensorPhysicalIdCFIIData (U : MPOTensor d D)
-    (data : MPSTensor.CanonicalFormIIData U.normalizedFlattening)
+    (data : MPSTensor.CanonicalFormIIData (normalizedFlattening U))
     (hfull : data.toCanonicalFormData.HasFullSupport)
     (x : ℕ) (hx : 0 < x) :
     (tensorPhysicalIdCFIIData U data x hx).toCanonicalFormData.HasFullSupport := by
@@ -356,10 +356,10 @@ flattening unchanged.
 Source: arXiv:1703.09188, lines 706--724 and equation `eq:transfer-op`, lines 336--340. -/
 theorem transferMap_normalizedFlattening_tensorPhysicalId (U : MPOTensor d D)
     (x : ℕ) (hx : 0 < x) :
-    Kraus.transferMap (tensorPhysicalId U x).normalizedFlattening =
-      Kraus.transferMap U.normalizedFlattening := by
+    Kraus.transferMap (normalizedFlattening (tensorPhysicalId U x)) =
+      Kraus.transferMap (normalizedFlattening U) := by
   rw [normalizedFlattening_tensorPhysicalId U x hx,
     Kraus.transferMap_reindexPhysical_equiv,
-    transferMap_normalizedDiagonalLift U.normalizedFlattening x hx]
+    transferMap_normalizedDiagonalLift (normalizedFlattening U) x hx]
 
 end MPOTensor

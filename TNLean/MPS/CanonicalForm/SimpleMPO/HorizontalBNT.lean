@@ -121,7 +121,7 @@ end MPSTensor
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] {D : ℕ}
 
 /-- BNT-refined horizontal form for an MPO tensor.
 
@@ -141,12 +141,12 @@ canonical form where it suffices.
 
 Source: arXiv:1606.00608, canonical form at lines 237--244 and the BNT
 decomposition `eq:II_ABasicTensors` at lines 281--301. -/
-def IsHorizontalCF (M : MPOTensor d D) : Prop :=
-  ∃ S : MPSTensor.SectorDecomposition (Fin d × Fin d),
+def IsHorizontalCF (M : MPTensor (α × α) (Fin D)) : Prop :=
+  ∃ S : MPSTensor.SectorDecomposition (α × α),
     MPSTensor.IsLeftCanonicalBNTPresentation S ∧
       ∃ hTotal : S.totalDim = D,
         ∃ X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ,
-        ∀ i : Fin d × Fin d,
+        ∀ i : α × α,
           M i =
             cast (by rw [hTotal] :
                 Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ =
@@ -167,8 +167,8 @@ matrix-product trace invariant.
 Source: arXiv:1606.00608, `eq:II_ABasicTensors` and `decBSV`, lines
 281--301. -/
 theorem IsHorizontalCF.exists_isLeftCanonicalBNTPresentation
-    {M : MPOTensor d D} (hHorizontal : IsHorizontalCF M) :
-    ∃ P : MPSTensor.SectorDecomposition (Fin d × Fin d),
+    {M : MPTensor (α × α) (Fin D)} (hHorizontal : IsHorizontalCF M) :
+    ∃ P : MPSTensor.SectorDecomposition (α × α),
       MPSTensor.IsLeftCanonicalBNTPresentation P ∧ MPTensor.SameMPV₂Pos M P.toTensor := by
   obtain ⟨S, hCF, hTotal, Xcopy, hX⟩ := hHorizontal
   subst D
@@ -184,12 +184,12 @@ theorem IsHorizontalCF.exists_isLeftCanonicalBNTPresentation
 viewed MPO tensor.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 1873--1887. -/
-theorem insertedTensor_braRightAction
-    (M : MPOTensor d D) (Q : Matrix (Fin d) (Fin d) ℂ) :
+theorem insertedTensor_braRightAction [DecidableEq α]
+    (M : MPTensor (α × α) (Fin D)) (Q : Matrix α α ℂ) :
     MPSTensor.insertedTensor (MPSTensor.braRightAction Q) M = braRightMul M Q := by
   funext ⟨a, b⟩
-  change (∑ q : Fin d × Fin d, MPSTensor.braRightAction Q (a, b) q • M q) =
-    ∑ k : Fin d, Q k b • M (a, k)
+  change (∑ q : α × α, MPSTensor.braRightAction Q (a, b) q • M q) =
+    ∑ k : α, Q k b • M (a, k)
   rw [Fintype.sum_prod_type]
   simp only [MPSTensor.braRightAction, ite_smul, zero_smul]
   rw [Fintype.sum_eq_single a]
@@ -213,8 +213,8 @@ the block direct sum of the copy gauges transports it to `M`.
 Source: arXiv:1606.00608, Appendix C.3, Lemma L, lines 1835--1858, using the
 horizontal BNT decomposition at lines 281--301. -/
 theorem IsHorizontalCF.insertedTensor_eq_of_firstSiteActionAgree
-    (M : MPOTensor d D) (hHorizontal : IsHorizontalCF M)
-    {Y Z : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ}
+    (M : MPTensor (α × α) (Fin D)) (hHorizontal : IsHorizontalCF M)
+    {Y Z : Matrix (α × α) (α × α) ℂ}
     (hAct : MPSTensor.FirstSiteActionAgree M Y Z) :
     MPSTensor.insertedTensor Y M = MPSTensor.insertedTensor Z M := by
   obtain ⟨S, hCF, hTotal, Xcopy, hX⟩ := hHorizontal
@@ -251,9 +251,9 @@ of arXiv:1606.00608, Proposition 4.13, lines 1888--1893.
 length, but its contradiction is pointwise and only needs the length produced
 here.  Documented in
 `docs/paper-gaps/cpgsv17_periodic_sector_projector.tex`. -/
-theorem IsHorizontalCF.exists_not_commute_of_displaced
-    (M : MPOTensor d D) (hHorizontal : IsHorizontalCF M)
-    {Q : Matrix (Fin d) (Fin d) ℂ} (hQidem : IsIdempotentElem Q)
+theorem IsHorizontalCF.exists_not_commute_of_displaced [DecidableEq α]
+    (M : MPTensor (α × α) (Fin D)) (hHorizontal : IsHorizontalCF M)
+    {Q : Matrix α α ℂ} (hQidem : IsIdempotentElem Q)
     (hdisp : ketLeftMul M Q ≠ braRightMul (ketLeftMul M Q) Q) :
     ∃ N : ℕ, ¬ Commute (firstSiteMatrix Q N) (mpo M (N + 1)) := by
   exact exists_not_commute_of_displaced_of_insertedTensor_eq M
@@ -268,11 +268,11 @@ per-copy trace-separation hypothesis is introduced.
 
 Source: arXiv:1606.00608, lines 264--301 and Proposition 4.13,
 lines 1873--1887. -/
-theorem IsHorizontalCF.exists_representative_braRight_eq_ketLeftBraRight
-    (M : MPOTensor d D) (hHorizontal : IsHorizontalCF M) (hMpdo : IsMPDO M)
-    {Q : Matrix (Fin d) (Fin d) ℂ} (hQ : Q.IsHermitian)
+theorem IsHorizontalCF.exists_representative_braRight_eq_ketLeftBraRight [DecidableEq α]
+    (M : MPTensor (α × α) (Fin D)) (hHorizontal : IsHorizontalCF M) (hMpdo : IsMPDO M)
+    {Q : Matrix α α ℂ} (hQ : Q.IsHermitian)
     (hQM : ketLeftMul M Q = braRightMul (ketLeftMul M Q) Q) :
-    ∃ S : MPSTensor.SectorDecomposition (Fin d × Fin d),
+    ∃ S : MPSTensor.SectorDecomposition (α × α),
       MPSTensor.IsLeftCanonicalBNTPresentation S ∧
       MPTensor.SameMPV₂Pos M S.toTensor ∧
       ∀ j, MPSTensor.insertedTensor (MPSTensor.braRightAction Q) (S.basis j) =
@@ -305,10 +305,11 @@ This is the equation $\widetilde M Q=Q\widetilde M Q$ in the
 invariant-projection step of arXiv:1606.00608, Proposition 4.13, lines
 1873--1887. -/
 theorem IsHorizontalCF.braRight_eq_ketLeftBraRight_of_invariant
-    (M : MPOTensor d D) (hHorizontal : IsHorizontalCF M) (hMpdo : IsMPDO M)
-    {Q : Matrix (Fin d) (Fin d) ℂ} (hQ : Q.IsHermitian)
+    (M : MPTensor (α × α) (Fin D)) (hHorizontal : IsHorizontalCF M) (hMpdo : IsMPDO M)
+    {Q : Matrix α α ℂ} (hQ : Q.IsHermitian)
     (hQM : ketLeftMul M Q = braRightMul (ketLeftMul M Q) Q) :
     braRightMul M Q = braRightMul (ketLeftMul M Q) Q := by
+  classical
   obtain ⟨S, hCF, hTotal, Xcopy, hX⟩ := hHorizontal
   subst D
   let X := MPSTensor.globalGaugeOfBlocks Xcopy
