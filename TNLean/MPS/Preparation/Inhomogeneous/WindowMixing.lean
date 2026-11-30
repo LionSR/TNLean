@@ -56,7 +56,7 @@ namespace MPSPreparation
 at `N` equals the cut at zero, and each actual nonwrapping interval transports its right
 endpoint density to its left endpoint density. No faithful stationary state is required. -/
 theorem exists_compatible_density_family {d D N : ℕ} [NeZero D]
-    (A : MPSChainTensor d D N)
+    (A : MPSChainTensor (Fin d) (Fin D) N)
     (htp : ∀ i, IsTracePreservingMap (Kraus.transferMap (A i))) :
     ∃ σ : ℕ → Matrix (Fin D) (Fin D) ℂ,
       (∀ i, (σ i).PosSemidef ∧ (σ i).trace = 1) ∧ σ N = σ 0 ∧
@@ -108,7 +108,7 @@ theorem exists_compatible_density_family {d D N : ℕ} [NeZero D]
 chain Gram error by the number of complete windows. The final shorter block uses only
 trace preservation and complete positivity. Window-dependent minorizers are allowed. -/
 theorem norm_gram_block_sub_transport_le_of_window_domination
-    {d D N : ℕ} (A : MPSChainTensor d D N) (s : ℕ) (_hs : 0 < s) (δ : ℝ)
+    {d D N : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N) (s : ℕ) (_hs : 0 < s) (δ : ℝ)
     (htp : ∀ i, IsTracePreservingMap (Kraus.transferMap (A i)))
     (hwindow : ∀ a (ha : a + s ≤ N), ∃ τ : Matrix (Fin D) (Fin D) ℂ,
       τ.PosSemidef ∧ τ.trace = 1 ∧
@@ -192,7 +192,7 @@ transfer-matrix rate. The prefactor is fixed by `D` before the physical dimensio
 window width, minorization strength, and reference family are chosen. -/
 theorem exists_norm_transferMatrix_interval_sub_le_of_window_domination
     (D : ℕ) [NeZero D] :
-    ∃ K : ℝ, 0 < K ∧ ∀ {d N : ℕ} (A : MPSChainTensor d D N)
+    ∃ K : ℝ, 0 < K ∧ ∀ {d N : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N)
       (s : ℕ), 0 < s → ∀ δ : ℝ,
       (∀ i, IsTracePreservingMap (Kraus.transferMap (A i))) →
       (∀ a (ha : a + s ≤ N), ∃ τ : Matrix (Fin D) (Fin D) ℂ,
@@ -255,7 +255,7 @@ The cutoff is at least `s`. No cyclic-wrap window, supplied global rate, common 
 state, faithful reference, or short-ring nonzero premise is required. The endpoint `η = 1`
 is handled by weakening to `η/2` before taking a logarithm. -/
 theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_window_domination
-    (d D : ℕ) (hd : 0 < d) (A : ∀ N, MPSChainTensor d D N)
+    (d D : ℕ) (hd : 0 < d) (A : ∀ N, MPSChainTensor (Fin d) (Fin D) N)
     (s : ℕ) (hs : 0 < s) {η : ℝ} (hη : 0 < η)
     (htp : ∀ (N : ℕ) (i : Fin N), IsTracePreservingMap (Kraus.transferMap (A N i)))
     (hwindow : ∀ (N a : ℕ) (ha : a + s ≤ N), ∃ τ : Matrix (Fin D) (Fin D) ℂ,

@@ -45,8 +45,8 @@ theorem centralInputMatrix_mul {s t : ℕ} (A : MPSTensor d D)
 /-- A change of input coordinates does not alter either outer sweep.
 
 Auxiliary coordinate identity for arXiv:2307.01696, equations (13)–(15), footnotes 3–4. -/
-theorem mixedProductMap_mul {l r s t : ℕ} (L : MPSChainTensor d D l)
-    (A : MPSTensor d D) (R : MPSChainTensor d D r)
+theorem mixedProductMap_mul {l r s t : ℕ} (L : MPSChainTensor (Fin d) (Fin D) l)
+    (A : MPSTensor d D) (R : MPSChainTensor (Fin d) (Fin D) r)
     (G : Matrix (Fin (D * D)) (Fin s) ℂ) (J : Matrix (Fin s) (Fin t) ℂ) :
     mixedProductMap L A R (G * J) = mixedProductMap L A R G * J := by
   simp only [mixedProductMap, centralInputMatrix_mul, Matrix.mul_assoc]
@@ -55,7 +55,8 @@ theorem mixedProductMap_mul {l r s t : ℕ} (L : MPSChainTensor d D l)
 
 Source: arXiv:2307.01696, equation (13), footnotes 3–4. -/
 theorem exists_mixedPolarIsoMatrix_eq_mixedProductMap {l r : ℕ}
-    (L : MPSChainTensor d D l) (A : MPSTensor d D) (R : MPSChainTensor d D r) :
+    (L : MPSChainTensor (Fin d) (Fin D) l) (A : MPSTensor d D)
+    (R : MPSChainTensor (Fin d) (Fin D) r) :
     ∃ G : Matrix (Fin (D * D)) (Fin (D * D)) ℂ,
       mixedPolarIsoMatrix L A R = mixedProductMap L A R G := by
   obtain ⟨G, hG⟩ := MPSTensor.exists_polarIsoMatrix_eq_sum
@@ -72,7 +73,8 @@ theorem exists_mixedPolarIsoMatrix_eq_mixedProductMap {l r : ℕ}
 The support-projector identity corrects the full-input identity in
 arXiv:2307.01696, equation (15), under the pseudoinverse convention of footnote 3. -/
 theorem conjTranspose_mixedPolarIsoMatrix_mul {l r : ℕ}
-    (L : MPSChainTensor d D l) (A : MPSTensor d D) (R : MPSChainTensor d D r) :
+    (L : MPSChainTensor (Fin d) (Fin D) l) (A : MPSTensor d D)
+    (R : MPSChainTensor (Fin d) (Fin D) r) :
     (mixedPolarIsoMatrix L A R)ᴴ * mixedPolarIsoMatrix L A R =
       MPSTensor.polarSupportMatrix (MPSChainTensor.eval (mixedChain L A R)) := by
   simp only [mixedPolarIsoMatrix, Matrix.reindex_apply, Matrix.conjTranspose_submatrix]
@@ -85,7 +87,8 @@ central isometry and isometric inward chains, with every bond bounded by `D²`.
 
 Source: arXiv:2307.01696, footnotes 3–4 to equations (13)–(15). -/
 theorem exists_mixed_sequential_polarIsoMatrix_on_support {l r s : ℕ} (hD : 0 < D)
-    (L : MPSChainTensor d D l) (A : MPSTensor d D) (R : MPSChainTensor d D r)
+    (L : MPSChainTensor (Fin d) (Fin D) l) (A : MPSTensor d D)
+    (R : MPSChainTensor (Fin d) (Fin D) r)
     (J : Matrix (Fin (D * D)) (Fin s) ℂ) (hJ : J.IsIsometry)
     (hPJ : MPSTensor.polarSupportMatrix (MPSChainTensor.eval (mixedChain L A R)) *
       J = J) :
@@ -106,7 +109,8 @@ and multiplication by its adjoint reconstructs the full polar partial isometry.
 
 Source: arXiv:2307.01696, footnotes 3–4 to equations (13)–(15). -/
 theorem exists_mixed_sequential_polar_support_of_split {l r : ℕ} (hD : 0 < D)
-    (L : MPSChainTensor d D l) (A : MPSTensor d D) (R : MPSChainTensor d D r) :
+    (L : MPSChainTensor (Fin d) (Fin D) l) (A : MPSTensor d D)
+    (R : MPSChainTensor (Fin d) (Fin D) r) :
     ∃ (s : ℕ) (J : Matrix (Fin (D * D)) (Fin s) ℂ),
       s ≤ D * D ∧ J.IsIsometry ∧
       J * Jᴴ = MPSTensor.polarSupportMatrix
@@ -136,7 +140,7 @@ Both endpoint choices are included; no injectivity or nonzero-rank hypothesis is
 
 Source: arXiv:2307.01696, footnotes 3–4 to equations (13)–(15). -/
 theorem exists_mixed_sequential_polar_support {l r : ℕ} (hD : 0 < D)
-    (A : MPSChainTensor d D (l + (r + 1))) :
+    (A : MPSChainTensor (Fin d) (Fin D) (l + (r + 1))) :
     ∃ (s : ℕ) (J : Matrix (Fin (D * D)) (Fin s) ℂ),
       s ≤ D * D ∧ J.IsIsometry ∧
       J * Jᴴ = MPSTensor.polarSupportMatrix (MPSChainTensor.eval A) ∧

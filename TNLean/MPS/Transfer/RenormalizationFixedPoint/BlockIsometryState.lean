@@ -231,7 +231,7 @@ theorem inner_blockIsometryState_mpvState [NeZero M] [NeZero D] (A : MPSTensor d
 
 arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS": the tensors after
 "blocking `q`" sites of a matrix product state that is not translation invariant. -/
-noncomputable def chainBlockTensor {N : ℕ} {ℓ : Fin M → ℕ} (A : MPSChainTensor d D N)
+noncomputable def chainBlockTensor {N : ℕ} {ℓ : Fin M → ℕ} (A : MPSChainTensor (Fin d) (Fin D) N)
     (hN : ∑ k, ℓ k = N) (k : Fin M) : MPTensor (Fin (ℓ k) → Fin d) (Fin D) :=
   MPSChainTensor.eval fun j => A (blockSite hN k j)
 
@@ -243,7 +243,8 @@ theorem chainBlockTensor_const (A : MPSTensor d D) {N : ℕ} {ℓ : Fin M → �
 
 /-- **Blocking a site-dependent chain.** The periodic state of a chain of site-dependent
 tensors is the periodic state of the family of its blocked tensors. -/
-theorem coeff_eq_mpvFamily_chainBlockTensor {N : ℕ} {ℓ : Fin M → ℕ} (A : MPSChainTensor d D N)
+theorem coeff_eq_mpvFamily_chainBlockTensor {N : ℕ} {ℓ : Fin M → ℕ}
+    (A : MPSChainTensor (Fin d) (Fin D) N)
     (hN : ∑ k, ℓ k = N) (s : Cfg d N) :
     MPSChainTensor.coeff A s = mpvFamily (chainBlockTensor A hN) (blockCfgEquiv d hN s) := by
   rw [MPSChainTensor.coeff_eq, MPSChainTensor.eval_eq_prod_ofFn,
@@ -412,12 +413,13 @@ factor of the polar decomposition of the blocked tensor of block `k`.
 
 arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS": "preparing `|Ω⟩` and
 implementing the isometry". -/
-noncomputable def chainBlockIsometryState {N : ℕ} {ℓ : Fin M → ℕ} (A : MPSChainTensor d D N)
+noncomputable def chainBlockIsometryState {N : ℕ} {ℓ : Fin M → ℕ}
+    (A : MPSChainTensor (Fin d) (Fin D) N)
     (ω : Fin M → Fin D × Fin D → ℂ) (hN : ∑ k, ℓ k = N) : MPVSpace (Fin d) N :=
   blockIsoVector (chainBlockTensor A hN) hN (pairFamilyVector ω)
 
 @[simp] theorem chainBlockIsometryState_apply {N : ℕ} {ℓ : Fin M → ℕ}
-    (A : MPSChainTensor d D N) (ω : Fin M → Fin D × Fin D → ℂ) (hN : ∑ k, ℓ k = N)
+    (A : MPSChainTensor (Fin d) (Fin D) N) (ω : Fin M → Fin D × Fin D → ℂ) (hN : ∑ k, ℓ k = N)
     (s : Cfg d N) :
     chainBlockIsometryState A ω hN s = ∑ τ : Fin M → Fin (D * D),
       (∏ k, polarIsoMatrix (chainBlockTensor A hN k) (blockCfgEquiv d hN s k) (τ k)) *

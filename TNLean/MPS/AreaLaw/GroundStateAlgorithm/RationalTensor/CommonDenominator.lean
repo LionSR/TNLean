@@ -129,7 +129,7 @@ theorem OBCChainTensor.coeff_gaussianInteger_denominator {q D n M : ℕ}
     (hA : ∀ p i a c, HasGaussianIntegerDenominator M (A.tensor p i a c))
     (σ : Fin n → Fin q) :
     HasGaussianIntegerDenominator (M ^ n) (A.coeff σ) := by
-  rw [OBCChainTensor.coeff]
+  rw [OBCChainTensor.coeff_eq_sum_path]
   apply HasGaussianIntegerDenominator.finset_sum (pow_pos hM _)
   intro α _hα
   simpa only [Finset.card_univ, Fintype.card_fin] using

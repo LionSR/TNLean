@@ -98,7 +98,7 @@ noncomputable def pairEmbed (D : ℕ) :
 /-- The ordered product of the embedded letters along a chain is the embedding of the
 ordered product of the letters. -/
 theorem eval_pairEmbed :
-    ∀ {n : ℕ} (A : MPSChainTensor d D n) (σ : Fin n → Fin d),
+    ∀ {n : ℕ} (A : MPSChainTensor (Fin d) (Fin D) n) (σ : Fin n → Fin d),
       eval (fun p i => pairEmbed D (A p i)) σ = pairEmbed D (eval A σ)
   | 0, A, σ => by simp
   | n + 1, A, σ => by
@@ -141,14 +141,14 @@ site-dependent tensors as in the paragraph "Inhomogeneous short-range correlated
 inputs `x ≥ r` are discarded: the remainder of the sweep is applied only to the first `r`
 columns of `G`, which are orthonormal after the sweep because the columns of `V` are, so
 absorbing it into the last site keeps that site isometric on its first `r` levels. -/
-theorem exists_isometric_chain_of_eq_mul_of_le {n : ℕ} (A : MPSChainTensor d D (n + 1))
+theorem exists_isometric_chain_of_eq_mul_of_le {n : ℕ} (A : MPSChainTensor (Fin d) (Fin D) (n + 1))
     {r : ℕ} (hr : r ≤ D * D) (G : Matrix (Fin (D * D)) (Fin (D * D)) ℂ)
     (V : (Fin (n + 1) → Fin d) → Fin (D * D) → ℂ)
     (hV : ∀ σ x, x.val < r → V σ x = ∑ a, eval A σ
       (virtualPairEquiv D a).1 (virtualPairEquiv D a).2 * G a x)
     (hiso : ∀ x y, x.val < r → y.val < r →
       ∑ σ, star (V σ x) * V σ y = if x = y then 1 else 0) :
-    ∃ (b : Fin (n + 2) → ℕ) (Q : MPSChainTensor d (D * D) (n + 1)),
+    ∃ (b : Fin (n + 2) → ℕ) (Q : MPSChainTensor (Fin d) (Fin (D * D)) (n + 1)),
       b 0 = 1 ∧ b (Fin.last (n + 1)) = r ∧ (∀ p : Fin (n + 1), b p.succ ≤ D * D) ∧
       (∀ p i, IsRowSupportedBelow (b p.castSucc) (Q p i)) ∧
       (∀ p i α β, b p.succ ≤ β.val → Q p i α β = 0) ∧
@@ -199,7 +199,7 @@ theorem exists_isometric_chain_of_eq_mul_of_le {n : ℕ} (A : MPSChainTensor d D
     simp [col, Matrix.mul_apply, Matrix.mulVec, dotProduct]
   -- Absorb the remainder into the last site.
   let b' : Fin (n + 2) → ℕ := fun k => if k = Fin.last (n + 1) then r else b k
-  let Q' : MPSChainTensor d (D * D) (n + 1) := fun p i =>
+  let Q' : MPSChainTensor (Fin d) (Fin (D * D)) (n + 1) := fun p i =>
     if p = Fin.last n then Q p i * C else Q p i
   have hcs : ∀ p : Fin (n + 1), b' p.castSucc = b p.castSucc := fun p => by
     simp [b', Fin.castSucc_ne_last]
@@ -257,12 +257,12 @@ the right (eq. (13)), here with a tensor `A_p` depending on the site as in the p
 every site isometric (eq. (14)); and the remainder is an isometry because `V` is, so absorbing
 it into the last site keeps that site isometric (eq. (15)). Here `G` plays the role
 of `P⁻¹`. -/
-theorem exists_isometric_chain_of_eq_mul {n : ℕ} (A : MPSChainTensor d D (n + 1))
+theorem exists_isometric_chain_of_eq_mul {n : ℕ} (A : MPSChainTensor (Fin d) (Fin D) (n + 1))
     (G : Matrix (Fin (D * D)) (Fin (D * D)) ℂ) (V : (Fin (n + 1) → Fin d) → Fin (D * D) → ℂ)
     (hV : ∀ σ x, V σ x = ∑ a, eval A σ (virtualPairEquiv D a).1
       (virtualPairEquiv D a).2 * G a x)
     (hiso : ∀ x y, ∑ σ, star (V σ x) * V σ y = if x = y then 1 else 0) :
-    ∃ (b : Fin (n + 2) → ℕ) (Q : MPSChainTensor d (D * D) (n + 1)),
+    ∃ (b : Fin (n + 2) → ℕ) (Q : MPSChainTensor (Fin d) (Fin (D * D)) (n + 1)),
       b 0 = 1 ∧ b (Fin.last (n + 1)) = D * D ∧ (∀ p : Fin (n + 1), b p.succ ≤ D * D) ∧
       (∀ p i, IsRowSupportedBelow (b p.castSucc) (Q p i)) ∧
       (∀ p i α β, b p.succ ≤ β.val → Q p i α β = 0) ∧
@@ -277,7 +277,7 @@ tensors `A₀, …, A_{q-1}` is `V = B P⁻¹`, read as a matrix product map:
 `⟨σ|V|x⟩ = ∑_{α,β} (A_0^{σ₁} ⋯ A_{q-1}^{σ_q})_{αβ} (P⁻¹)_{(α,β),x}` (arXiv:2307.01696, eq. (13),
 and the paragraph "Inhomogeneous short-range correlated MPS" for tensors that depend on the
 site). -/
-theorem polarIsoMatrix_chainBlockTensor_eq_sum {q : ℕ} (A : MPSChainTensor d D q)
+theorem polarIsoMatrix_chainBlockTensor_eq_sum {q : ℕ} (A : MPSChainTensor (Fin d) (Fin D) q)
     (hB : Kraus.IsInjective (MPSChainTensor.eval A)) (σ : Fin q → Fin d)
     (x : Fin (D * D)) :
     MPSTensor.polarIsoMatrix (MPSChainTensor.eval A) (σ) x =
@@ -330,10 +330,10 @@ for tensors that depend on the site; here `V = B G` for a matrix `G` on the bond
 inputs in `S` are kept, as in `exists_isometric_chain_of_eq_mul_of_le`. For `S` the set of all
 pairs this is `exists_isometric_chain_polarIsoMatrix`. -/
 theorem exists_isometric_chain_polarIsoMatrix_of_isInjectiveOn {q : ℕ}
-    (A : MPSChainTensor d D q) (hq : 0 < q) {S : Finset (Fin D × Fin D)}
+    (A : MPSChainTensor (Fin d) (Fin D) q) (hq : 0 < q) {S : Finset (Fin D × Fin D)}
     (hB : MPSTensor.IsInjectiveOn (MPSChainTensor.eval A) (S : Set (Fin D × Fin D)))
     (π : Fin (D * D) ≃ Fin D × Fin D) (hπ : ∀ x, x.val < S.card ↔ π x ∈ S) :
-    ∃ (b : Fin (q + 1) → ℕ) (Q : MPSChainTensor d (D * D) q),
+    ∃ (b : Fin (q + 1) → ℕ) (Q : MPSChainTensor (Fin d) (Fin (D * D)) q),
       b 0 = 1 ∧ b (Fin.last q) = S.card ∧ (∀ p : Fin q, b p.succ ≤ D * D) ∧
       (∀ p i, IsRowSupportedBelow (b p.castSucc) (Q p i)) ∧
       (∀ p i α β, b p.succ ≤ β.val → Q p i α β = 0) ∧
@@ -379,9 +379,10 @@ arXiv:2307.01696, eqs. (13)–(15): `V = V_q ⋯ V_1` with isometries
 `C-tilde = V_1`, carrying the input `ℂ^{D²}`, is an isometry by eq. (15). In the notation
 here `Q_p = V_{q-p}` and `b_p = D'_{q+1-p}`. The paragraph "Inhomogeneous short-range
 correlated MPS" applies the same decomposition to tensors that depend on the site. -/
-theorem exists_isometric_chain_polarIsoMatrix {q : ℕ} (A : MPSChainTensor d D q) (hq : 0 < q)
+theorem exists_isometric_chain_polarIsoMatrix {q : ℕ}
+    (A : MPSChainTensor (Fin d) (Fin D) q) (hq : 0 < q)
     (hB : Kraus.IsInjective (MPSChainTensor.eval A)) :
-    ∃ (b : Fin (q + 1) → ℕ) (Q : MPSChainTensor d (D * D) q),
+    ∃ (b : Fin (q + 1) → ℕ) (Q : MPSChainTensor (Fin d) (Fin (D * D)) q),
       b 0 = 1 ∧ b (Fin.last q) = D * D ∧ (∀ p : Fin q, b p.succ ≤ D * D) ∧
       (∀ p i, IsRowSupportedBelow (b p.castSucc) (Q p i)) ∧
       (∀ p i α β, b p.succ ≤ β.val → Q p i α β = 0) ∧
@@ -413,12 +414,13 @@ eqs. (13)–(15) "remains valid also for non-injective tensors `B`. In that case
 understood as pseudo-inverse." Here `V = B G` for a matrix `G` on the bond pairs
 (`MPSTensor.exists_polarIsoMatrix_eq_sum`), and the first `r` columns of `V T` are orthonormal
 because `(V T)† (V T) = T† Π T` is the diagonal projector. -/
-theorem exists_isometric_chain_polarIsoMatrix_mul_unitary {q : ℕ} (A : MPSChainTensor d D q)
+theorem exists_isometric_chain_polarIsoMatrix_mul_unitary {q : ℕ}
+    (A : MPSChainTensor (Fin d) (Fin D) q)
     (hq : 0 < q) {r : ℕ} (hr : r ≤ D * D) {T : Matrix (Fin (D * D)) (Fin (D * D)) ℂ}
     (hT : T ∈ unitary (Matrix (Fin (D * D)) (Fin (D * D)) ℂ))
     (hET : MPSTensor.polarSupportMatrix (MPSChainTensor.eval A) * T =
       T * Matrix.diagonal fun y => if y.val < r then 1 else 0) :
-    ∃ (b : Fin (q + 1) → ℕ) (Q : MPSChainTensor d (D * D) q),
+    ∃ (b : Fin (q + 1) → ℕ) (Q : MPSChainTensor (Fin d) (Fin (D * D)) q),
       b 0 = 1 ∧ b (Fin.last q) = r ∧ (∀ p : Fin q, b p.succ ≤ D * D) ∧
       (∀ p i, IsRowSupportedBelow (b p.castSucc) (Q p i)) ∧
       (∀ p i α β, b p.succ ≤ β.val → Q p i α β = 0) ∧

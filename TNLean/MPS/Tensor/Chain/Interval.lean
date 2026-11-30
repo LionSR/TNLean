@@ -22,11 +22,11 @@ arXiv:2307.01696.
 namespace MPSChainTensor
 
 /-- The actual tensors on a nonwrapping interval `[a,a+n)`. -/
-def interval {d D N : ℕ} (A : MPSChainTensor d D N) (a n : ℕ) (h : a + n ≤ N) :
-    MPSChainTensor d D n := fun i => A ⟨a + i, by omega⟩
+def interval {α β : Type*} {N : ℕ} (A : MPSChainTensor α β N) (a n : ℕ) (h : a + n ≤ N) :
+    MPSChainTensor α β n := fun i => A ⟨a + i, by omega⟩
 
 /-- Restricting an interval again adds its starting offsets. -/
-theorem interval_interval {d D N a n b m : ℕ} (A : MPSChainTensor d D N)
+theorem interval_interval {α β : Type*} {N a n b m : ℕ} (A : MPSChainTensor α β N)
     (h : a + n ≤ N) (h' : b + m ≤ n) :
     interval (interval A a n h) b m h' = interval A (a + b) m (by omega) := by
   funext i
@@ -36,8 +36,8 @@ theorem interval_interval {d D N a n b m : ℕ} (A : MPSChainTensor d D N)
   simp [Nat.add_assoc]
 
 /-- The interval transfer map is the ordered product selected by list drop and take. -/
-theorem transferMap_interval {d D N : ℕ} (A : MPSChainTensor d D N)
-    (a n : ℕ) (h : a + n ≤ N) :
+theorem transferMap_interval {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
+    {N : ℕ} (A : MPSChainTensor α β N) (a n : ℕ) (h : a + n ≤ N) :
     Kraus.transferMap (eval (interval A a n h)) =
       (((List.ofFn fun i => Kraus.transferMap (A i)).drop a).take n).prod := by
   rw [transferMap_eval]

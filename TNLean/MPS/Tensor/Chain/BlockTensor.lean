@@ -39,29 +39,20 @@ open scoped Matrix
 
 namespace MPSChainTensor
 
-variable {d D n : ℕ}
-
-/-- The ordered product along a chain is the product of the list of its selected matrices. -/
-theorem eval_eq_prod_ofFn (A : MPSChainTensor d D n) (σ : Fin n → Fin d) :
-    eval A σ = (List.ofFn fun k => A k (σ k)).prod := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [eval_succ, ih, List.ofFn_succ, List.prod_cons]
+variable {α β : Type*} [Fintype β] [DecidableEq β] {n : ℕ}
 
 /-- On a constant chain, the ordered product is the evaluation of the word. -/
-theorem eval_const (A : MPSTensor d D) (σ : Fin n → Fin d) :
-    eval (fun _ => A) σ = Kraus.evalWord A (List.ofFn σ) := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [eval_succ, ih, List.ofFn_succ, Kraus.evalWord_cons]
+theorem eval_const (A : MPTensor α β) (σ : Fin n → α) :
+    eval (fun _ => A) σ = Kraus.evalWord A (List.ofFn σ) :=
+  Kraus.Chain.eval_const_eq_evalWord A σ
 
 /-- **The blocked tensor of a site-dependent chain.** Read as a family indexed by the words
-`σ : Fin n → Fin d`, the ordered product `eval A` is the blocked tensor of the chain; for a
+`σ : Fin n → α`, the ordered product `eval A` is the blocked tensor of the chain; for a
 constant chain it is `Kraus.block A n`.
 
 arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS": the tensor obtained
 "after blocking `q`" sites of a matrix product state that is not translation invariant. -/
-theorem eval_const_eq_block (A : MPSTensor d D) :
+theorem eval_const_eq_block (A : MPTensor α β) :
     eval (fun _ : Fin n => A) = Kraus.block A n :=
   funext (eval_const A)
 
@@ -95,32 +86,19 @@ open scoped BigOperators
 
 namespace MPSChainTensor
 
-variable {d D n : ℕ}
+variable {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β] {n : ℕ}
 
 /-- The ordered composition of site transfer maps sums over all words of the chain. -/
-theorem prod_transferMap_apply (A : MPSChainTensor d D n) (X : Matrix (Fin D) (Fin D) ℂ) :
+theorem prod_transferMap_apply (A : MPSChainTensor α β n) (X : Matrix β β ℂ) :
     ((List.ofFn fun i => Kraus.transferMap (A i)).prod) X =
       ∑ s, eval A s * X * (eval A s)ᴴ := by
-  induction n with
-  | zero => simp [Finset.univ_unique]
-  | succ n ih =>
-    rw [List.ofFn_succ, List.prod_cons]
-    change Kraus.transferMap (A 0)
-      (((List.ofFn fun i => Kraus.transferMap (A i.succ)).prod) X) = _
-    rw [ih]
-    simp only [map_sum, Kraus.transferMap_apply]
-    rw [Finset.sum_comm, ← (Fin.consEquiv (fun _ : Fin (n + 1) => Fin d)).sum_comp,
-      Fintype.sum_prod_type]
-    congr 1
-    funext i
-    apply Finset.sum_congr rfl
-    intro s _
-    simp [eval_succ, Matrix.conjTranspose_mul, Matrix.mul_assoc]
+  rw [← Kraus.Chain.transfer_constBond_eq_prod_ofFn (fun _ => α) A]
+  exact Kraus.Chain.transfer_apply (fun _ => α) (fun _ => β) A X
 
 /-- **Blocking an inhomogeneous chain composes its transfer maps in order.** This applies
 also to a contiguous block extracted from a longer ring; the first site's map is the outermost
 map in the composition. -/
-theorem transferMap_eval (A : MPSChainTensor d D n) :
+theorem transferMap_eval (A : MPSChainTensor α β n) :
     Kraus.transferMap (eval A) = (List.ofFn fun i => Kraus.transferMap (A i)).prod := by
   ext X : 1
   rw [prod_transferMap_apply, Kraus.transferMap_apply]

@@ -26,14 +26,14 @@ length-`N` coefficient.
 
 namespace MPSChainTensor
 
-variable {d D N : ℕ}
+variable {α β : Type*} {D N : ℕ}
 
 /-- The rotation of a chain by `k` sites. -/
-def cyclicRotation (A : MPSChainTensor d D N) (k : Fin N) : MPSChainTensor d D N :=
+def cyclicRotation (A : MPSChainTensor α β N) (k : Fin N) : MPSChainTensor α β N :=
   fun j => A (finCycle k j)
 
 /-- A cyclic rotation evaluates the chain at the shifted site. -/
-@[simp] theorem cyclicRotation_apply (A : MPSChainTensor d D N) (k j : Fin N) :
+@[simp] theorem cyclicRotation_apply (A : MPSChainTensor α β N) (k j : Fin N) :
     cyclicRotation A k j = A (j + k) := rfl
 
 /-- The permutation of block coordinates induced by cyclic successor. -/
@@ -49,7 +49,7 @@ def cyclicBlockFinEquiv : Fin D × Fin N ≃ Fin (N * D) :=
   (Equiv.prodComm (Fin D) (Fin N)).trans finProdFinEquiv
 
 /-- The unnormalized cyclic off-diagonal block matrix for one physical index. -/
-def cyclicBlockMatrix (A : MPSChainTensor d D N) (i : Fin d) :
+def cyclicBlockMatrix (A : MPSChainTensor α (Fin D) N) (i : α) :
     Matrix (Fin D × Fin N) (Fin D × Fin N) ℂ :=
   Matrix.blockDiagonal (fun k => A k i) * cyclicBlockPermMatrix
 
@@ -62,13 +62,13 @@ noncomputable def cyclicBlockNormalization (N : ℕ) : ℂ :=
 This is the block matrix in PGVWC07, Theorem 3 (arXiv:quant-ph/0608197,
 lines 635--647), reindexed to bond coordinates `Fin (N * D)` and multiplied by
 `N ^ (-1 / N)`. -/
-noncomputable def cyclicBlockTensor (A : MPSChainTensor d D N) : MPSTensor d (N * D) :=
+noncomputable def cyclicBlockTensor (A : MPSChainTensor α (Fin D) N) : MPTensor α (Fin (N * D)) :=
   fun i => cyclicBlockNormalization N •
     Matrix.reindex (cyclicBlockFinEquiv (D := D) (N := N))
       (cyclicBlockFinEquiv (D := D) (N := N)) (cyclicBlockMatrix A i)
 
-private def pathEval (A : MPSChainTensor d D N) (k : Fin N) :
-    List (Fin d) → Matrix (Fin D) (Fin D) ℂ
+private def pathEval (A : MPSChainTensor α (Fin D) N) (k : Fin N) :
+    List α → Matrix (Fin D) (Fin D) ℂ
   | [] => 1
   | i :: w => A k i * pathEval A (finRotate N k) w
 
@@ -85,13 +85,13 @@ private theorem cyclicBlockPermMatrix_mul_blockDiagonal
   rw [if_congr ((finRotate N).eq_symm_apply) rfl rfl]
 
 private def blockEvalWord
-    (A : Fin d → Matrix (Fin D × Fin N) (Fin D × Fin N) ℂ) :
-    List (Fin d) → Matrix (Fin D × Fin N) (Fin D × Fin N) ℂ
+    (A : α → Matrix (Fin D × Fin N) (Fin D × Fin N) ℂ) :
+    List α → Matrix (Fin D × Fin N) (Fin D × Fin N) ℂ
   | [] => 1
   | i :: w => A i * blockEvalWord A w
 
 private theorem blockEvalWord_cyclicBlockMatrix
-    (A : MPSChainTensor d D N) (w : List (Fin d)) :
+    (A : MPSChainTensor α (Fin D) N) (w : List α) :
     blockEvalWord (cyclicBlockMatrix A) w =
       Matrix.blockDiagonal (fun k => pathEval A k w) *
         cyclicBlockPermMatrix (D := D) (N := N) ^ w.length := by
@@ -119,10 +119,10 @@ private theorem blockEvalWord_cyclicBlockMatrix
         _ = (Matrix.blockDiagonal fun k => A k i * pathEval A (finRotate N k) w) *
               cyclicBlockPermMatrix ^ (w.length + 1) := by rw [← pow_succ']
 
-private theorem pathEval_ofFn (A : MPSChainTensor d D N) (σ : Fin N → Fin d)
+private theorem pathEval_ofFn (A : MPSChainTensor α (Fin D) N) (σ : Fin N → α)
     (k : Fin N) :
     pathEval A k (List.ofFn σ) = eval (cyclicRotation A k) σ := by
-  have haux : ∀ (m : ℕ) (τ : Fin m → Fin d) (l : Fin N),
+  have haux : ∀ (m : ℕ) (τ : Fin m → α) (l : Fin N),
       pathEval A l (List.ofFn τ) =
         Fin.prod fun j => A ((finRotate N)^[j.val] l) (τ j) := by
     intro m
@@ -132,8 +132,7 @@ private theorem pathEval_ofFn (A : MPSChainTensor d D N) (σ : Fin N → Fin d)
         intro τ l
         rw [List.ofFn_succ, pathEval, Fin.prod_succ, ih]
         congr 1
-  rw [haux]
-  unfold eval
+  rw [haux, eval_eq_finProd]
   congr 1
   funext j
   rw [← finCycle_eq_finRotate_iterate]
@@ -190,7 +189,7 @@ private theorem trace_reindex_cyclicBlockFinEquiv
     Equiv.sum_comp (cyclicBlockFinEquiv (D := D) (N := N)).symm (fun i => M i i)
 
 private theorem evalWord_reindex_cyclicBlockFinEquiv
-    (A : Fin d → Matrix (Fin D × Fin N) (Fin D × Fin N) ℂ) (w : List (Fin d)) :
+    (A : α → Matrix (Fin D × Fin N) (Fin D × Fin N) ℂ) (w : List α) :
     Kraus.evalWord
         (fun i => Matrix.reindex (cyclicBlockFinEquiv (D := D) (N := N))
           (cyclicBlockFinEquiv (D := D) (N := N)) (A i)) w =
@@ -218,7 +217,7 @@ Theorem 3 (arXiv:quant-ph/0608197, lines 643--648). It makes no translation
 invariance, injectivity, purity, or canonical-form assumption, and asserts no
 equality at lengths other than `N`. -/
 theorem mpv_cyclicBlockTensor_eq_average [NeZero N]
-    (A : MPSChainTensor d D N) (σ : Fin N → Fin d) :
+    (A : MPSChainTensor α (Fin D) N) (σ : Fin N → α) :
     MPTensor.mpv (cyclicBlockTensor A) σ =
       (N : ℂ)⁻¹ * ∑ k : Fin N, coeff (cyclicRotation A k) σ := by
   change Matrix.trace

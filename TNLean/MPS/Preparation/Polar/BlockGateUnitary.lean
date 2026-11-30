@@ -101,7 +101,7 @@ the gate `G` acts on the two inputs once they are adjacent. For `G = 1` this is
 theorem exists_blockUnitary_of_equiv_mul (hd : 0 < d) {r₁ : ℕ} (hr₁ : 1 ≤ r₁)
     {dig : Fin D → Cfg d r₁} (hdig : Function.Injective dig) (hD : 0 < D)
     (π : Fin (D * D) ≃ Fin D × Fin D) :
-    ∃ C : ℕ, ∀ q, 3 * r₁ ≤ q → ∀ (b : Fin (q + 1) → ℕ) (Q : MPSChainTensor d (D * D) q),
+    ∃ C : ℕ, ∀ q, 3 * r₁ ≤ q → ∀ (b : Fin (q + 1) → ℕ) (Q : MPSChainTensor (Fin d) (Fin (D * D)) q),
       b 0 = 1 → (∀ p i, IsRowSupportedBelow (b p.castSucc) (Q p i)) →
       (∀ p, IsIsometryOn (b p.succ) (Q p)) →
       ∀ G ∈ unitary (Matrix (Fin (D * D)) (Fin (D * D)) ℂ),

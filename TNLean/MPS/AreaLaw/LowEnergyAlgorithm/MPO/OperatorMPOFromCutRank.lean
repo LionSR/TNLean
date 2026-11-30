@@ -236,8 +236,8 @@ theorem exists_traceChainOperator_of_operatorSchmidtRank_le {L q D : ℕ}
     change M σ τ = Matrix.trace ((c • (1 : Matrix (Fin D) (Fin D) ℂ)) *
       (List.ofFn (fun v ↦ A v (σ v, τ v))).prod)
     rw [Matrix.smul_mul, Matrix.one_mul, Matrix.trace_smul]
-    simpa only [MPSChainTensor.coeff, MPSChainTensor.eval, pairCfgEquiv_apply,
-      Fin.prod_eq_prod_map_finRange, ← List.ofFn_eq_map, smul_eq_mul] using he
+    simpa only [MPSChainTensor.coeff, MPSChainTensor.eval_eq_prod_ofFn, pairCfgEquiv_apply,
+      smul_eq_mul] using he
   obtain ⟨A', hA'⟩ := exists_traceChainOperator_one hL A (c • 1)
   exact ⟨A', hM.trans hA'⟩
 

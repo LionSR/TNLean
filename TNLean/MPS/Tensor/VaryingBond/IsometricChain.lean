@@ -71,20 +71,6 @@ variable {d D : ℕ}
 
 end MPSPreparation
 
-namespace MPSChainTensor
-
-variable {d D : ℕ}
-
-/-- Peeling off the last site of the ordered matrix product of an open chain,
-`Q₀(τ₀) ⋯ Q_{n-1}(τ_{n-1}) Q_n(τ_n) = (Q₀(τ₀) ⋯ Q_{n-1}(τ_{n-1})) Q_n(τ_n)`, the
-companion of `MPSChainTensor.eval_succ`. -/
-theorem eval_succ' {n : ℕ} (Q : MPSChainTensor d D (n + 1)) (τ : Fin (n + 1) → Fin d) :
-    eval Q τ = eval (fun p => Q p.castSucc) (fun p => τ p.castSucc) *
-      Q (Fin.last n) (τ (Fin.last n)) :=
-  Fin.prod_succ' _
-
-end MPSChainTensor
-
 namespace MPSPreparation
 
 open MPSChainTensor (eval eval_succ eval_succ')
@@ -236,8 +222,8 @@ columns `γ ≥ c`, then `b_{p+1} ≤ c`. This is the bond-dimension part of the
 "simple rank considerations" after arXiv:quant-ph/0501096, eq. `induction`. -/
 theorem exists_isometric_chain_mul : ∀ (n a : ℕ), a ≤ D →
     ∀ (Rm : Matrix (Fin D) (Fin D) ℂ), IsRowSupportedBelow a Rm →
-    ∀ (P : MPSChainTensor d D n),
-    ∃ (b : Fin (n + 1) → ℕ) (Q : MPSChainTensor d D n) (R : Matrix (Fin D) (Fin D) ℂ),
+    ∀ (P : MPSChainTensor (Fin d) (Fin D) n),
+    ∃ (b : Fin (n + 1) → ℕ) (Q : MPSChainTensor (Fin d) (Fin D) n) (R : Matrix (Fin D) (Fin D) ℂ),
       b 0 = a ∧ (∀ k, b k ≤ D) ∧
       (∀ p c, (∀ i α γ, c ≤ γ.val → P p i α γ = 0) → b p.succ ≤ c) ∧
       (∀ p i, IsRowSupportedBelow (b p.castSucc) (Q p i)) ∧
@@ -298,8 +284,8 @@ site matrix that are not identically zero: if every `P_p(i)` vanishes on the
 columns `γ ≥ c`, then `b_{p+1} ≤ c`. This is the bond-dimension part of the
 "simple rank considerations" after arXiv:quant-ph/0501096, eq. `induction`. -/
 theorem exists_isometric_chain (n a : ℕ) (ha : a ≤ D) (Rm : Matrix (Fin D) (Fin D) ℂ)
-    (hRm : IsRowSupportedBelow a Rm) (P : MPSChainTensor d D n) (r : Fin D → ℂ) :
-    ∃ (b : Fin (n + 1) → ℕ) (Q : MPSChainTensor d D n) (r' : Fin D → ℂ),
+    (hRm : IsRowSupportedBelow a Rm) (P : MPSChainTensor (Fin d) (Fin D) n) (r : Fin D → ℂ) :
+    ∃ (b : Fin (n + 1) → ℕ) (Q : MPSChainTensor (Fin d) (Fin D) n) (r' : Fin D → ℂ),
       b 0 = a ∧ (∀ k, b k ≤ D) ∧
       (∀ p c, (∀ i α γ, c ≤ γ.val → P p i α γ = 0) → b p.succ ≤ c) ∧
       (∀ p i, IsRowSupportedBelow (b p.castSucc) (Q p i)) ∧
@@ -563,7 +549,7 @@ the zero-padded square site matrices. This holds at every length, including
 
 Source: arXiv:quant-ph/0608197, eq. `eq.vidal` (lines 419--429). -/
 theorem coeff_eq_eval_zeroPad (B : OBCChainTensor d D N) (σ : Fin N → Fin d) :
-    B.coeff σ = eval (zeroPad B) σ ⟨0, B.bondBound_pos⟩ ⟨0, B.bondBound_pos⟩ := by
+    B.coeff σ = MPSChainTensor.eval (zeroPad B) σ ⟨0, B.bondBound_pos⟩ ⟨0, B.bondBound_pos⟩ := by
   cases N with
   | zero => simp
   | succ n =>
@@ -581,7 +567,7 @@ theorem coeff_eq_eval_zeroPad (B : OBCChainTensor d D N) (σ : Fin N → Fin d) 
 /-- The open-boundary chain obtained by cutting square site matrices down to the
 blocks `b p × b (p + 1)`. -/
 def ofSupported (b : Fin (N + 1) → ℕ) (hb : ∀ k, b k ≤ D) (h0 : b 0 = 1)
-    (hN : b (Fin.last N) = 1) (Q : MPSChainTensor d D N) :
+    (hN : b (Fin.last N) = 1) (Q : MPSChainTensor (Fin d) (Fin D) N) :
     OBCChainTensor d D N where
   bondDim := b
   bondDim_le := hb
@@ -592,7 +578,7 @@ def ofSupported (b : Fin (N + 1) → ℕ) (hb : ∀ k, b k ≤ D) (h0 : b 0 = 1)
 /-- Zero-padding the cut-down chain returns the square site matrices, when they
 vanish outside their bond blocks. -/
 theorem zeroPad_ofSupported (b : Fin (N + 1) → ℕ) (hb : ∀ k, b k ≤ D) (h0 : b 0 = 1)
-    (hN : b (Fin.last N) = 1) (Q : MPSChainTensor d D N)
+    (hN : b (Fin.last N) = 1) (Q : MPSChainTensor (Fin d) (Fin D) N)
     (hrow : ∀ p i, IsRowSupportedBelow (b p.castSucc) (Q p i))
     (hcol : ∀ p i α β, b p.succ ≤ β.val → Q p i α β = 0) :
     zeroPad (ofSupported b hb h0 hN Q) = Q := by
@@ -608,7 +594,7 @@ theorem zeroPad_ofSupported (b : Fin (N + 1) → ℕ) (hb : ∀ k, b k ≤ D) (h
 /-- A site of `ofSupported` whose square matrices are isometric on the block
 satisfies `∑_i A_i^† A_i = 1`. -/
 theorem sum_conjTranspose_mul_ofSupported (b : Fin (N + 1) → ℕ) (hb : ∀ k, b k ≤ D)
-    (h0 : b 0 = 1) (hN : b (Fin.last N) = 1) (Q : MPSChainTensor d D N)
+    (h0 : b 0 = 1) (hN : b (Fin.last N) = 1) (Q : MPSChainTensor (Fin d) (Fin D) N)
     (p : Fin N) (hrow : ∀ i, IsRowSupportedBelow (b p.castSucc) (Q p i))
     (hiso : IsIsometryOn (b p.succ) (Q p)) :
     ∑ i, ((ofSupported b hb h0 hN Q).tensor p i)ᴴ * (ofSupported b hb h0 hN Q).tensor p i = 1 := by
@@ -635,12 +621,13 @@ theorem sum_conjTranspose_mul_ofSupported (b : Fin (N + 1) → ℕ) (hb : ∀ k,
 decompositions: the remainder vector `r'` is absorbed into the last site. The
 bond dimensions are those of the decomposition, except the last, which is one. -/
 theorem exists_of_isometric_chain {n : ℕ} (b : Fin (n + 2) → ℕ) (hbD : ∀ k, b k ≤ D)
-    (hb0 : b 0 = 1) (Q : MPSChainTensor d D (n + 1))
+    (hb0 : b 0 = 1) (Q : MPSChainTensor (Fin d) (Fin D) (n + 1))
     (hrow : ∀ p i, IsRowSupportedBelow (b p.castSucc) (Q p i))
     (hcol : ∀ p i α β, b p.succ ≤ β.val → Q p i α β = 0)
     (hiso : ∀ p, IsIsometryOn (b p.succ) (Q p)) (r' : Fin D → ℂ) :
     ∃ B : OBCChainTensor d D (n + 1),
-      (∀ τ, B.coeff τ = (eval Q τ *ᵥ r') ⟨0, lt_of_lt_of_le (by omega) (hbD 0)⟩) ∧
+      (∀ τ, B.coeff τ =
+        (MPSChainTensor.eval Q τ *ᵥ r') ⟨0, lt_of_lt_of_le (by omega) (hbD 0)⟩) ∧
       (∀ k, k ≠ Fin.last (n + 1) → B.bondDim k = b k) ∧
       (∀ p : Fin (n + 1), p ≠ Fin.last n → ∑ i, (B.tensor p i)ᴴ * B.tensor p i = 1) ∧
       (IsSupportedBelow (b (Fin.last (n + 1))) r' → star r' ⬝ᵥ r' = 1 →
@@ -648,7 +635,7 @@ theorem exists_of_isometric_chain {n : ℕ} (b : Fin (n + 2) → ℕ) (hbD : ∀
   classical
   have hD : 0 < D := lt_of_lt_of_le (by omega) (hbD 0)
   let b' : Fin (n + 2) → ℕ := fun k => if k = Fin.last (n + 1) then 1 else b k
-  let Q' : MPSChainTensor d D (n + 1) := fun p i =>
+  let Q' : MPSChainTensor (Fin d) (Fin D) (n + 1) := fun p i =>
     if p = Fin.last n then Q p i * colMat hD r' else Q p i
   have hb'D : ∀ k, b' k ≤ D := fun k => by
     simp only [b']; split_ifs
@@ -706,12 +693,12 @@ boundary `|0⟩`: an isometric chain `Q` and a remainder `r'` with
 dimensions of `Q` are bounded bond by bond by those of `B` (the rank bound after
 eq. `induction`), and `‖r'‖² = ‖c B‖²`. -/
 theorem exists_isometric_chain_coeff {n : ℕ} (B : OBCChainTensor d D (n + 1)) (c : ℂ) :
-    ∃ (b : Fin (n + 2) → ℕ) (Q : MPSChainTensor d D (n + 1)) (r' : Fin D → ℂ),
+    ∃ (b : Fin (n + 2) → ℕ) (Q : MPSChainTensor (Fin d) (Fin D) (n + 1)) (r' : Fin D → ℂ),
       b 0 = 1 ∧ (∀ k, b k ≤ B.bondDim k) ∧
       (∀ p i, IsRowSupportedBelow (b p.castSucc) (Q p i)) ∧
       (∀ p i α β, b p.succ ≤ β.val → Q p i α β = 0) ∧
       (∀ p, IsIsometryOn (b p.succ) (Q p)) ∧ IsSupportedBelow (b (Fin.last (n + 1))) r' ∧
-      (∀ τ, eval Q τ *ᵥ r' = (c * B.coeff τ) • basisVecZero B.bondBound_pos) ∧
+      (∀ τ, MPSChainTensor.eval Q τ *ᵥ r' = (c * B.coeff τ) • basisVecZero B.bondBound_pos) ∧
       star r' ⬝ᵥ r' = star (c • B.coeff) ⬝ᵥ (c • B.coeff) := by
   have hD := B.bondBound_pos
   obtain ⟨b, Q, r', hb0, -, hbc, hrow, hcol, hiso, hr', hprod⟩ :=
@@ -722,7 +709,7 @@ theorem exists_isometric_chain_coeff {n : ℕ} (B : OBCChainTensor d D (n + 1)) 
     · rw [hb0, B.left_dim]
     · refine hbc p _ fun i α γ hγ => ?_
       simp [zeroPad, Matrix.zeroPad, not_lt.mpr hγ]
-  have hout : ∀ τ, eval Q τ *ᵥ r' = (c * B.coeff τ) • basisVecZero hD := fun τ => by
+  have hout : ∀ τ, MPSChainTensor.eval Q τ *ᵥ r' = (c * B.coeff τ) • basisVecZero hD := fun τ => by
     have hsupp := isSupportedBelow_eval_mulVec b Q hrow r' hr' τ
     rw [hb0] at hsupp
     rw [eq_smul_basisVecZero_of_isSupportedBelow_one hD hsupp, ← hprod τ,

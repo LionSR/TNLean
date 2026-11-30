@@ -223,7 +223,7 @@ namespace MPSPreparation
 
 /-- The norm squared of the actual periodic chain is the trace of the transfer matrix of its
 whole blocked tensor. This identifies the normalization with an ordered transfer product. -/
-theorem ofReal_norm_chainState_sq {d D N : ℕ} [NeZero D] (A : MPSChainTensor d D N) :
+theorem ofReal_norm_chainState_sq {d D N : ℕ} [NeZero D] (A : MPSChainTensor (Fin d) (Fin D) N) :
     ((‖chainState A‖ ^ 2 : ℝ) : ℂ) =
       Matrix.trace (transferMatrix (Kraus.transferMap (MPSChainTensor.eval A))) := by
   classical
@@ -235,13 +235,13 @@ theorem ofReal_norm_chainState_sq {d D N : ℕ} [NeZero D] (A : MPSChainTensor d
   simp only [chainState_apply, ← Complex.mul_conj']
   have ht : mpv (MPSChainTensor.eval A) t = MPSChainTensor.coeff A (e t) := by
     simp [e, Equiv.funUnique, Equiv.piUnique, mpv, coeff, List.ofFn_succ,
-      List.ofFn_zero, MPSChainTensor.eval, MPSChainTensor.coeff]
+      List.ofFn_zero, MPSChainTensor.coeff]
   simp only [ht, starRingEnd_apply]
 
 /-- The overlap of the product of fixed-point pairs with the positive-part state is the
 trace of the ordered product of their mixed transfer matrices. -/
 theorem inner_pairFamilyVector_chainPosState {d D N M : ℕ} [NeZero M]
-    (A : MPSChainTensor d D N) {ℓ : Fin M → ℕ} (hN : ∑ j, ℓ j = N)
+    (A : MPSChainTensor (Fin d) (Fin D) N) {ℓ : Fin M → ℕ} (hN : ∑ j, ℓ j = N)
     (σ : Matrix (Fin D) (Fin D) ℂ) :
     ⟪pairFamilyVector (fun _ : Fin M => fixedPointPair σ), chainPosState A hN⟫_ℂ =
       Matrix.trace (List.ofFn fun j => transferMatrix
@@ -256,7 +256,7 @@ theorem inner_pairFamilyVector_chainPosState {d D N M : ℕ} [NeZero M]
 only on the bond dimension, not the chain length or physical dimension. -/
 theorem exists_abs_norm_chainState_sq_sub_one_le {D : ℕ}
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosSemidef) (htr : σ.trace = 1) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ {d N : ℕ} (A : MPSChainTensor d D N),
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ {d N : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N),
       |‖chainState A‖ ^ 2 - 1| ≤ K *
         ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval A)) -
           transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ := by
@@ -290,7 +290,7 @@ physical normalization requires the target to be nonzero. -/
 theorem exists_one_sub_norm_inner_chainPosState_le
     {D : ℕ} {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ {d N M : ℕ} [NeZero M]
-      (A : MPSChainTensor d D N) (ℓ : Fin M → ℕ) (hN : ∑ j, ℓ j = N) {δ : ℝ},
+      (A : MPSChainTensor (Fin d) (Fin D) N) (ℓ : Fin M → ℕ) (hN : ∑ j, ℓ j = N) {δ : ℝ},
       0 ≤ δ →
       (∀ j, ‖transferMatrix (Kraus.transferMap (chainBlockTensor A hN j)) -
         transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ ≤ δ) →
@@ -353,7 +353,7 @@ This extracts the quantitative hypothesis used by the physical preparation resul
 "Inhomogeneous short-range correlated MPS", under the additional ordered-mixing condition. -/
 theorem exists_isPairApproximable_of_ordered_mixing {D : ℕ}
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1) :
-    ∃ Cp : ℝ, 0 < Cp ∧ ∀ (d N : ℕ) [NeZero N] (A : MPSChainTensor d D N)
+    ∃ Cp : ℝ, 0 < Cp ∧ ∀ (d N : ℕ) [NeZero N] (A : MPSChainTensor (Fin d) (Fin D) N)
       (K r : ℝ), 0 < K → 0 < r → chainState A ≠ 0 →
       (∀ {M : ℕ} (ℓ : Fin M → ℕ) (hN : ∑ j, ℓ j = N) (j : Fin M), 0 < ℓ j →
         ‖transferMatrix ((List.ofFn fun i : Fin (ℓ j) =>
@@ -552,7 +552,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_min_of_ordered_mixing
     (d D : ℕ) (hd : 0 < d) :
     ∃ C : ℕ, ∀ (σ : Matrix (Fin D) (Fin D) ℂ), σ.PosDef → σ.trace = 1 →
       ∀ (K r : ℝ), 0 < K → 0 < r → ∃ b : ℝ, 1 ≤ b ∧
-        ∀ (N : ℕ) [NeZero N] (A : MPSChainTensor d D N), chainState A ≠ 0 →
+        ∀ (N : ℕ) [NeZero N] (A : MPSChainTensor (Fin d) (Fin D) N), chainState A ≠ 0 →
           (∀ {M : ℕ} (ℓ : Fin M → ℕ) (hN : ∑ j, ℓ j = N) (j : Fin M), 0 < ℓ j →
             ‖transferMatrix ((List.ofFn fun i : Fin (ℓ j) =>
                 Kraus.transferMap (A (blockSite hN j i))).prod) -
@@ -627,7 +627,7 @@ open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms
 namespace MPSPreparation
 
 private theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_ordered_mixing_from
-    (d D : ℕ) (hd : 0 < d) (A : ∀ N, MPSChainTensor d D N)
+    (d D : ℕ) (hd : 0 < d) (A : ∀ N, MPSChainTensor (Fin d) (Fin D) N)
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
     (K r : ℝ) (hK : 0 < K) (hr : 0 < r) (N₀ : ℕ)
     (hne : ∀ (N : ℕ) [NeZero N], N₀ ≤ N → chainState (A N) ≠ 0)
@@ -667,7 +667,7 @@ The finite-dimensional norm conversions and overlap estimates have constants dep
 on the fixed bond dimension and reference state. The pair-approximation rate is proved from
 the tensors, rather than supplied as a hypothesis. -/
 theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_ordered_mixing
-    (d D : ℕ) (hd : 0 < d) (A : ∀ N, MPSChainTensor d D N)
+    (d D : ℕ) (hd : 0 < d) (A : ∀ N, MPSChainTensor (Fin d) (Fin D) N)
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
     (K r : ℝ) (hK : 0 < K) (hr : 0 < r)
     (hne : ∀ (N : ℕ) [NeZero N], chainState (A N) ≠ 0)
@@ -695,7 +695,7 @@ This quantitative sufficient condition includes normal families with vanishing s
 periodic vectors; it does not derive ordered mixing from qualitative finite correlation.
 See `docs/paper-gaps/mswc24_inhomogeneous_scope.tex`. -/
 theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_ordered_mixing
-    (d D : ℕ) (hd : 0 < d) (A : ∀ N, MPSChainTensor d D N)
+    (d D : ℕ) (hd : 0 < d) (A : ∀ N, MPSChainTensor (Fin d) (Fin D) N)
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
     (K r : ℝ) (hK : 0 < K) (hr : 0 < r)
     (hmix : ∀ (N : ℕ) [NeZero N] {M : ℕ} (ℓ : Fin M → ℕ)

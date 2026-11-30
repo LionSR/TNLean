@@ -125,7 +125,7 @@ of the first `n` sites, the product of the placed staircase and `Z` is a product
 `max 1 (n - r)` gates on windows of `r + 1` consecutive sites. -/
 private theorem exists_staircase_window (hd : 0 < d) {r D' : ℕ} (hD' : 0 < D')
     {enc : Fin D' → Cfg d r} (henc : Function.Injective enc) :
-    ∀ n, r ≤ n → ∀ (b : Fin (n + 1) → ℕ) (Q : MPSChainTensor d D' n),
+    ∀ n, r ≤ n → ∀ (b : Fin (n + 1) → ℕ) (Q : MPSChainTensor (Fin d) (Fin D') n),
       b 0 = 1 → (∀ p i, IsRowSupportedBelow (b p.castSucc) (Q p i)) →
       (∀ p, IsIsometryOn (b p.succ) (Q p)) →
       ∃ U : Matrix (Cfg d n) (Cfg d n) ℂ,
@@ -347,7 +347,7 @@ eq. (14) applied in sequence, each acting on the bond register and one site; the
 isometries of arXiv:quant-ph/0501096, eq. `induction`. -/
 theorem exists_staircase_isWindowProduct (hd : 0 < d) {r D' : ℕ} (hD' : 0 < D')
     {enc : Fin D' → Cfg d r} (henc : Function.Injective enc) :
-    ∀ n, r ≤ n → 0 < n → ∀ (b : Fin (n + 1) → ℕ) (Q : MPSChainTensor d D' n),
+    ∀ n, r ≤ n → 0 < n → ∀ (b : Fin (n + 1) → ℕ) (Q : MPSChainTensor (Fin d) (Fin D') n),
       b 0 = 1 → (∀ p i, IsRowSupportedBelow (b p.castSucc) (Q p i)) →
       (∀ p, IsIsometryOn (b p.succ) (Q p)) →
       ∃ U : Matrix (Cfg d n) (Cfg d n) ℂ,
@@ -393,7 +393,7 @@ arXiv:2307.01696, paragraph "The sequential-RG circuit" and Fig. 1: the isometri
 eq. (14) applied in sequence, each acting on the bond register and one site. -/
 theorem exists_staircase (hd : 0 < d) {r D' : ℕ} (hr : 2 ≤ r) (hD' : 0 < D')
     {enc : Fin D' → Cfg d r} (henc : Function.Injective enc) :
-    ∃ K₀ K₁ : ℕ, ∀ n, r ≤ n → ∀ (b : Fin (n + 1) → ℕ) (Q : MPSChainTensor d D' n),
+    ∃ K₀ K₁ : ℕ, ∀ n, r ≤ n → ∀ (b : Fin (n + 1) → ℕ) (Q : MPSChainTensor (Fin d) (Fin D') n),
       b 0 = 1 → (∀ p i, IsRowSupportedBelow (b p.castSucc) (Q p i)) →
       (∀ p, IsIsometryOn (b p.succ) (Q p)) →
       ∃ U : Matrix (Cfg d n) (Cfg d n) ℂ,

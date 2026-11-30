@@ -165,6 +165,7 @@ theorem hasOBCRep_zero (hN : 0 < N) (hD : 0 < D) : HasOBCRep D (0 : (Fin N → F
       tensor := fun _ _ => 0 }
   refine ⟨B, funext fun σ => ?_⟩
   symm
+  rw [OBCChainTensor.coeff_eq_sum_path]
   exact Finset.sum_eq_zero fun α _ => Finset.prod_eq_zero (Finset.mem_univ ⟨0, hN⟩) rfl
 
 /-- The open-boundary chain of length zero with all bonds one-dimensional. -/

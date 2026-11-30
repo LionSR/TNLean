@@ -42,20 +42,20 @@ open MPSTensor (virtualPairEquiv)
 variable {d D n : ℕ}
 
 /-- The entries of a chain product, with its two virtual indices joined into one. -/
-def chainPairMatrix (A : MPSChainTensor d D n) :
+def chainPairMatrix (A : MPSChainTensor (Fin d) (Fin D) n) :
     Matrix (Fin n → Fin d) (Fin (D * D)) ℂ :=
   Matrix.of fun σ x => eval A σ (virtualPairEquiv D x).1 (virtualPairEquiv D x).2
 
 /-- Evaluation of an isometric chain on its final bond block and first boundary row. -/
 def sequentialEvaluation (hD : 0 < D) (b : Fin (n + 1) → ℕ)
-    (Q : MPSChainTensor d D n) (hb : b (Fin.last n) ≤ D) :
+    (Q : MPSChainTensor (Fin d) (Fin D) n) (hb : b (Fin.last n) ≤ D) :
     Matrix (Fin n → Fin d) (Fin (b (Fin.last n))) ℂ :=
   Matrix.of fun σ x => eval Q σ ⟨0, hD⟩ (Fin.castLE hb x)
 
 /-- The columns of an isometric chain, restricted to its final bond block,
 are orthonormal when its first bond is one-dimensional. -/
 theorem sequentialEvaluation_isIsometry (hD : 0 < D) (b : Fin (n + 1) → ℕ)
-    (Q : MPSChainTensor d D n) (hb : b (Fin.last n) ≤ D) (h0 : b 0 = 1)
+    (Q : MPSChainTensor (Fin d) (Fin D) n) (hb : b (Fin.last n) ≤ D) (h0 : b 0 = 1)
     (hrow : ∀ p i, IsRowSupportedBelow (b p.castSucc) (Q p i))
     (hiso : ∀ p, IsIsometryOn (b p.succ) (Q p)) :
     (sequentialEvaluation hD b Q hb).IsIsometry := by
@@ -89,8 +89,8 @@ theorem sequentialEvaluation_isIsometry (hD : 0 < D) (b : Fin (n + 1) → ℕ)
 /-- Successive decompositions of a chain factor its matrix of virtual-pair
 coefficients as an isometric sequential evaluation times one remainder matrix.
 Every intermediate bond is bounded by `D²`. -/
-theorem exists_chainPairMatrix_factorization (hD : 0 < D) (A : MPSChainTensor d D n) :
-    ∃ (b : Fin (n + 1) → ℕ) (Q : MPSChainTensor d (D * D) n)
+theorem exists_chainPairMatrix_factorization (hD : 0 < D) (A : MPSChainTensor (Fin d) (Fin D) n) :
+    ∃ (b : Fin (n + 1) → ℕ) (Q : MPSChainTensor (Fin d) (Fin (D * D)) n)
       (hb : ∀ k, b k ≤ D * D)
       (R : Matrix (Fin (b (Fin.last n))) (Fin (D * D)) ℂ),
       b 0 = 1 ∧
@@ -140,8 +140,8 @@ def centralInputMatrix {s : ℕ} (A : MPSTensor d D)
 are indexed from their outer boundary inward, so the right product is transposed.
 
 Source: arXiv:2307.01696, equations (13)–(15), footnotes 3–4. -/
-def mixedProductMap {l r s : ℕ} (L : MPSChainTensor d D l) (A : MPSTensor d D)
-    (R : MPSChainTensor d D r) (G : Matrix (Fin (D * D)) (Fin s) ℂ) :
+def mixedProductMap {l r s : ℕ} (L : MPSChainTensor (Fin d) (Fin D) l) (A : MPSTensor d D)
+    (R : MPSChainTensor (Fin d) (Fin D) r) (G : Matrix (Fin (D * D)) (Fin s) ℂ) :
     Matrix ((Fin l → Fin d) × Fin d × (Fin r → Fin d)) (Fin s) ℂ :=
   (chainPairMatrix L ⊗ₖ ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ chainPairMatrix R)) *
     centralInputMatrix A G
@@ -149,8 +149,8 @@ def mixedProductMap {l r s : ℕ} (L : MPSChainTensor d D l) (A : MPSTensor d D)
 /-- The central placement leaves the original matrix product coefficients unchanged.
 
 Source: arXiv:2307.01696, equations (13)–(15), footnotes 3–4. -/
-theorem mixedProductMap_apply {l r s : ℕ} (L : MPSChainTensor d D l) (A : MPSTensor d D)
-    (R : MPSChainTensor d D r) (G : Matrix (Fin (D * D)) (Fin s) ℂ)
+theorem mixedProductMap_apply {l r s : ℕ} (L : MPSChainTensor (Fin d) (Fin D) l) (A : MPSTensor d D)
+    (R : MPSChainTensor (Fin d) (Fin D) r) (G : Matrix (Fin (D * D)) (Fin s) ℂ)
     (σ : (Fin l → Fin d) × Fin d × (Fin r → Fin d)) (x : Fin s) :
     mixedProductMap L A R G σ x =
       ∑ a, (eval L σ.1 * A σ.2.1 * (eval R σ.2.2)ᵀ)
@@ -178,9 +178,9 @@ it may be the full virtual-pair space or the polar support.
 Source: arXiv:2307.01696, equations (13)–(15), footnotes 3–4. -/
 def HasMixedSequentialFactorization {l r s : ℕ} (hD : 0 < D)
     (V : Matrix ((Fin l → Fin d) × Fin d × (Fin r → Fin d)) (Fin s) ℂ) : Prop :=
-    ∃ (bL : Fin (l + 1) → ℕ) (QL : MPSChainTensor d (D * D) l)
+    ∃ (bL : Fin (l + 1) → ℕ) (QL : MPSChainTensor (Fin d) (Fin (D * D)) l)
       (hbL : ∀ k, bL k ≤ D * D)
-      (bR : Fin (r + 1) → ℕ) (QR : MPSChainTensor d (D * D) r)
+      (bR : Fin (r + 1) → ℕ) (QR : MPSChainTensor (Fin d) (Fin (D * D)) r)
       (hbR : ∀ k, bR k ≤ D * D)
       (C : Matrix (Fin (bL (Fin.last l)) × Fin d × Fin (bR (Fin.last r)))
         (Fin s) ℂ),
@@ -202,7 +202,8 @@ The local isometries on both sides have bond dimensions at most `D²`.
 
 Source: arXiv:2307.01696, footnote 4 to equations (13)–(15). -/
 theorem exists_mixed_isometric_factorization {l r s : ℕ} (hD : 0 < D)
-    (L : MPSChainTensor d D l) (A : MPSTensor d D) (R : MPSChainTensor d D r)
+    (L : MPSChainTensor (Fin d) (Fin D) l) (A : MPSTensor d D)
+    (R : MPSChainTensor (Fin d) (Fin D) r)
     (G : Matrix (Fin (D * D)) (Fin s) ℂ)
     (hV : (mixedProductMap L A R G).IsIsometry) :
     HasMixedSequentialFactorization hD (mixedProductMap L A R G) := by
@@ -232,18 +233,19 @@ theorem exists_mixed_isometric_factorization {l r s : ℕ} (hD : 0 < D)
     hRrow, hRcol, hRiso, hC, hfac⟩
 
 /-- A right-to-left chain expressed in the usual left-to-right matrix order. -/
-def reverseTransposeChain (A : MPSChainTensor d D n) : MPSChainTensor d D n :=
+def reverseTransposeChain (A : MPSChainTensor (Fin d) (Fin D) n) :
+    MPSChainTensor (Fin d) (Fin D) n :=
   fun p i => (A (Fin.rev p) i)ᵀ
 
 /-- Reversing both the sites and matrix orientation transposes the full product. -/
-theorem eval_reverseTransposeChain (A : MPSChainTensor d D n) (σ : Fin n → Fin d) :
+theorem eval_reverseTransposeChain (A : MPSChainTensor (Fin d) (Fin D) n) (σ : Fin n → Fin d) :
     eval (reverseTransposeChain A) σ = (eval A (fun p => σ (Fin.rev p)))ᵀ := by
   simp [MPSChainTensor.eval_eq_prod_ofFn, Matrix.transpose_list_prod, List.map_ofFn,
     List.ofFn_reverse, reverseTransposeChain, Function.comp_def]
 
 /-- Joining a left chain, one central site, and a chain indexed from the right boundary. -/
-def mixedChain {l r : ℕ} (L : MPSChainTensor d D l) (A : MPSTensor d D)
-    (R : MPSChainTensor d D r) : MPSChainTensor d D (l + (r + 1)) :=
+def mixedChain {l r : ℕ} (L : MPSChainTensor (Fin d) (Fin D) l) (A : MPSTensor d D)
+    (R : MPSChainTensor (Fin d) (Fin D) r) : MPSChainTensor (Fin d) (Fin D) (l + (r + 1)) :=
   Fin.append L (Fin.cons A (reverseTransposeChain R))
 
 /-- The physical configurations, with the right part read from its outer boundary. -/
@@ -260,8 +262,8 @@ theorem mixedConfigurationEquiv_apply {l r : ℕ}
       Fin.append σ.1 (Fin.cons σ.2.1 (fun p => σ.2.2 (Fin.rev p))) :=
   rfl
 
-private theorem eval_append {l r : ℕ} (L : MPSChainTensor d D l)
-    (R : MPSChainTensor d D r) (σ : Fin l → Fin d) (τ : Fin r → Fin d) :
+private theorem eval_append {l r : ℕ} (L : MPSChainTensor (Fin d) (Fin D) l)
+    (R : MPSChainTensor (Fin d) (Fin D) r) (σ : Fin l → Fin d) (τ : Fin r → Fin d) :
     eval (Fin.append L R) (Fin.append σ τ) = eval L σ * eval R τ := by
   have h : (fun k => Fin.append L R k (Fin.append σ τ k)) =
       Fin.append (fun k => L k (σ k)) (fun k => R k (τ k)) := by
@@ -270,8 +272,8 @@ private theorem eval_append {l r : ℕ} (L : MPSChainTensor d D l)
   simp only [MPSChainTensor.eval_eq_prod_ofFn, h, List.ofFn_fin_append, List.prod_append]
 
 /-- Evaluation of the split chain is the product of its left, central and right factors. -/
-theorem eval_mixedChain {l r : ℕ} (L : MPSChainTensor d D l) (A : MPSTensor d D)
-    (R : MPSChainTensor d D r) (σ : (Fin l → Fin d) × Fin d × (Fin r → Fin d)) :
+theorem eval_mixedChain {l r : ℕ} (L : MPSChainTensor (Fin d) (Fin D) l) (A : MPSTensor d D)
+    (R : MPSChainTensor (Fin d) (Fin D) r) (σ : (Fin l → Fin d) × Fin d × (Fin r → Fin d)) :
     eval (mixedChain L A R) (mixedConfigurationEquiv d l r σ) =
       eval L σ.1 * A σ.2.1 * (eval R σ.2.2)ᵀ := by
   rw [mixedChain, mixedConfigurationEquiv_apply, eval_append, MPSChainTensor.eval_succ]
@@ -279,8 +281,8 @@ theorem eval_mixedChain {l r : ℕ} (L : MPSChainTensor d D l) (A : MPSTensor d 
     Matrix.mul_assoc]
 
 /-- The polar isometry with physical configurations separated at a chosen central site. -/
-noncomputable def mixedPolarIsoMatrix {l r : ℕ} (L : MPSChainTensor d D l)
-    (A : MPSTensor d D) (R : MPSChainTensor d D r) :
+noncomputable def mixedPolarIsoMatrix {l r : ℕ} (L : MPSChainTensor (Fin d) (Fin D) l)
+    (A : MPSTensor d D) (R : MPSChainTensor (Fin d) (Fin D) r) :
     Matrix ((Fin l → Fin d) × Fin d × (Fin r → Fin d)) (Fin (D * D)) ℂ :=
   Matrix.reindex (mixedConfigurationEquiv d l r).symm (Equiv.refl _)
       (MPSTensor.polarIsoMatrix (MPSChainTensor.eval (mixedChain L A R)))
@@ -293,8 +295,8 @@ Source: arXiv:2307.01696, equation (13), footnotes 3–4.
 This is the ordinary-inverse specialization. The non-injective right-factor identity is
 `MPSPreparation.exists_mixedPolarIsoMatrix_eq_mixedProductMap`; see
 `docs/paper-gaps/mswc24_mixed_polar_injectivity_scope.tex`. -/
-theorem mixedPolarIsoMatrix_eq_mixedProductMap {l r : ℕ} (L : MPSChainTensor d D l)
-    (A : MPSTensor d D) (R : MPSChainTensor d D r)
+theorem mixedPolarIsoMatrix_eq_mixedProductMap {l r : ℕ} (L : MPSChainTensor (Fin d) (Fin D) l)
+    (A : MPSTensor d D) (R : MPSChainTensor (Fin d) (Fin D) r)
     (hB : Kraus.IsInjective (MPSChainTensor.eval (mixedChain L A R))) :
     mixedPolarIsoMatrix L A R = mixedProductMap L A R
       ((Matrix.polarPos (MPSTensor.physicalMatrix
@@ -320,7 +322,8 @@ The support-restricted version without injectivity is
 `MPSPreparation.exists_mixed_sequential_polar_support`; see
 `docs/paper-gaps/mswc24_mixed_polar_injectivity_scope.tex`. -/
 theorem exists_mixed_sequential_polarIsoMatrix_of_split {l r : ℕ} (hD : 0 < D)
-    (L : MPSChainTensor d D l) (A : MPSTensor d D) (R : MPSChainTensor d D r)
+    (L : MPSChainTensor (Fin d) (Fin D) l) (A : MPSTensor d D)
+    (R : MPSChainTensor (Fin d) (Fin D) r)
     (hB : Kraus.IsInjective (MPSChainTensor.eval (mixedChain L A R))) :
     HasMixedSequentialFactorization hD (mixedPolarIsoMatrix L A R) := by
   have hV : (mixedPolarIsoMatrix L A R).IsIsometry :=
@@ -333,12 +336,13 @@ theorem exists_mixed_sequential_polarIsoMatrix_of_split {l r : ℕ} (hD : 0 < D)
 indexed from the outer boundaries inward and one central tensor.
 
 Auxiliary chain decomposition for arXiv:2307.01696, footnote 4 to equations (13)–(15). -/
-theorem exists_eq_mixedChain {l r : ℕ} (A : MPSChainTensor d D (l + (r + 1))) :
-    ∃ (L : MPSChainTensor d D l) (M : MPSTensor d D) (R : MPSChainTensor d D r),
+theorem exists_eq_mixedChain {l r : ℕ} (A : MPSChainTensor (Fin d) (Fin D) (l + (r + 1))) :
+    ∃ (L : MPSChainTensor (Fin d) (Fin D) l) (M : MPSTensor d D)
+      (R : MPSChainTensor (Fin d) (Fin D) r),
       mixedChain L M R = A := by
-  let L : MPSChainTensor d D l := fun p => A (Fin.castAdd (r + 1) p)
+  let L : MPSChainTensor (Fin d) (Fin D) l := fun p => A (Fin.castAdd (r + 1) p)
   let M : MPSTensor d D := A (Fin.natAdd l 0)
-  let R : MPSChainTensor d D r := fun p i => (A (Fin.natAdd l (Fin.rev p).succ) i)ᵀ
+  let R : MPSChainTensor (Fin d) (Fin D) r := fun p i => (A (Fin.natAdd l (Fin.rev p).succ) i)ᵀ
   have hA : mixedChain L M R = A := by
     funext p i
     refine Fin.addCases (fun k => ?_) (fun k => ?_) p
@@ -358,7 +362,7 @@ The support-restricted version without injectivity is
 `MPSPreparation.exists_mixed_sequential_polar_support`; see
 `docs/paper-gaps/mswc24_mixed_polar_injectivity_scope.tex`. -/
 theorem exists_mixed_sequential_polarIsoMatrix {l r : ℕ} (hD : 0 < D)
-    (A : MPSChainTensor d D (l + (r + 1)))
+    (A : MPSChainTensor (Fin d) (Fin D) (l + (r + 1)))
     (hB : Kraus.IsInjective (MPSChainTensor.eval A)) :
     HasMixedSequentialFactorization hD
       (Matrix.reindex (mixedConfigurationEquiv d l r).symm (Equiv.refl _)

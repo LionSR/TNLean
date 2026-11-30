@@ -144,7 +144,7 @@ staircase "remains valid also for non-injective tensors `B`", with `P⁻¹` the 
 Supplemental Material, "Proof of Lemma 1 and extension to non-normal tensors", `V†V = Π`. -/
 theorem exists_blockUnitary_isometricExtension (hd : 0 < d) {dig : Fin D → Cfg d D}
     (hdig : Function.Injective dig) (hD : 0 < D) :
-    ∃ C : ℕ, ∀ q, 3 * D ≤ q → ∀ A : MPSChainTensor d D q,
+    ∃ C : ℕ, ∀ q, 3 * D ≤ q → ∀ A : MPSChainTensor (Fin d) (Fin D) q,
       ∃ (U : Matrix (Cfg d q) (Cfg d q) ℂ)
         (W : Matrix (Fin q → Fin d) (Fin (D * D)) ℂ),
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph q)) (C * q) U ∧ W.IsIsometry ∧
@@ -240,7 +240,7 @@ theorem blockMatVector_smul {W : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D *
 
 arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS" and Supplemental
 Material, "Proof of Lemma 1 and extension to non-normal tensors": `Π P = P`. -/
-theorem chainState_eq_blockMatVector {A : MPSChainTensor d D N} (hN : ∑ k, ℓ k = N)
+theorem chainState_eq_blockMatVector {A : MPSChainTensor (Fin d) (Fin D) N} (hN : ∑ k, ℓ k = N)
     {W : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ}
     (hW : ∀ k, W k * polarSupportMatrix (chainBlockTensor A hN k) =
       polarIsoMatrix (chainBlockTensor A hN k)) :
@@ -265,7 +265,7 @@ and `φ_pos` are the normalized states. The identity holds for every chain, with
 arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS": the scheme has "error
 `ε(Ω, φ_pos)`"; Supplemental Material, "Proof of Lemma 1 and extension to non-normal tensors",
 `V†V = Π`. -/
-theorem inner_blockMatVector_chainState_normalize {A : MPSChainTensor d D N}
+theorem inner_blockMatVector_chainState_normalize {A : MPSChainTensor (Fin d) (Fin D) N}
     (hN : ∑ k, ℓ k = N) {W : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ}
     (hWi : ∀ k, (W k).IsIsometry)
     (hW : ∀ k, W k * polarSupportMatrix (chainBlockTensor A hN k) =
@@ -311,7 +311,7 @@ for non-injective tensors `B`") and Fig. 1, and the paragraph "Inhomogeneous sho
 correlated MPS". -/
 theorem exists_isPreparedInDepth_blockMatVector (d D : ℕ) (hdD : D * D ≤ d ^ (3 * D)) :
     ∃ C : ℕ, ∀ {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N] (hN : ∑ k, ℓ k = N)
-      (A : MPSChainTensor d D N) (ω : Fin M → Fin D × Fin D → ℂ),
+      (A : MPSChainTensor (Fin d) (Fin D) N) (ω : Fin M → Fin D × Fin D → ℂ),
       (∀ k, ∑ p, star (ω k p) * ω k p = 1) → ∀ L : ℕ, (∀ k, 3 * D ≤ ℓ k) → (∀ k, ℓ k ≤ L) →
         ∃ W : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (D * D)) ℂ,
           (∀ k, (W k).IsIsometry) ∧

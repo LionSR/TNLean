@@ -227,7 +227,7 @@ of `N` sites has a normalized state prepared in depth at most `C N`. No injectiv
 The sequential circuit of arXiv:2307.01696 is applied to one block covering the ring, with
 its normalized positive-part state as the initial pair. -/
 theorem exists_isPreparedInDepth_normalizedChainState (d D : ℕ) (hd : 0 < d) :
-    ∃ C : ℕ, ∀ (N : ℕ) [NeZero N] (A : MPSChainTensor d D N), chainState A ≠ 0 →
+    ∃ C : ℕ, ∀ (N : ℕ) [NeZero N] (A : MPSChainTensor (Fin d) (Fin D) N), chainState A ≠ 0 →
       ∃ T : ℕ, T ≤ C * N ∧
         IsPreparedInDepth (Geometry.ring N) T
           (fun s => ((‖chainState A‖ : ℂ)⁻¹ • chainState A) s) := by
