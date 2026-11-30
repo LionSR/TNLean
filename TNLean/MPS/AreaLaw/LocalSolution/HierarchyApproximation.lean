@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LocalSolution.HierarchyRadius
 import TNLean.MPS.AreaLaw.LocalSolution.HierarchyEdges
-import TNLean.MPS.AreaLaw.LocalSolution.PhysicalEnergy
+import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
+import QICLean.Spectral.LowEnergy.HierarchyEnergy
 
 /-!
 # The quantitative periodic hierarchy

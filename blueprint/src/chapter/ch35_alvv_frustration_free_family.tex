@@ -19,9 +19,9 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
 
 \begin{lemma}[Products over disjoint regions and the union bound]
     \label{lem:alvv_ff_family_union_bound}
-    \lean{TNLean.MPS.AreaLaw.ALVV.regionalProjection_union,
-        TNLean.MPS.AreaLaw.ALVV.re_inner_one_sub_mul_le,
-        TNLean.MPS.AreaLaw.ALVV.re_inner_one_sub_mul_mul_le}
+    \lean{ContinuousLinearMap.regionalProjection_union,
+        ContinuousLinearMap.re_inner_one_sub_mul_le,
+        ContinuousLinearMap.re_inner_one_sub_mul_mul_le}
     \leanok
     \uses{def:alvv_ff_regional_replacement}
     If the projections $h_i$, $i\in S\cup T$, commute and $S\cap T=\emptyset$,
@@ -150,7 +150,7 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
     \label{lem:alvv_ff_family_slices}
     \lean{TNLean.MPS.AreaLaw.exists_regionalSlice_decomposition,
         TNLean.MPS.AreaLaw.operatorSchmidtRank_regionalSlice_le,
-        TNLean.MPS.AreaLaw.operatorSchmidtRank_le_card_sq}
+        Matrix.operatorSchmidtRank_le_card_sq}
     \leanok
     \uses{def:alvv_ff_family_slice}
     Let $N$ be the operator Schmidt rank of $X$ across $J$ and $J^c$. There are
@@ -321,7 +321,7 @@ in~\cite{gap:alvv16_unique_ground_state_tree}.
 
 \begin{lemma}[The improving family in the coordinates of the merge tree]
     \label{lem:alvv_ff_family_region_coordinates}
-    \lean{TNLean.MPS.AreaLaw.ALVV.ker_toEuclideanCLM_eq_span_singleton,
+    \lean{Matrix.ker_toEuclideanCLM_eq_span_singleton,
         TNLean.MPS.AreaLaw.ALVV.exists_frustrationFree_improving_family_words_regionTensorCoordinates}
     \leanok
     \uses{lem:alvv_ff_improving_family_words}

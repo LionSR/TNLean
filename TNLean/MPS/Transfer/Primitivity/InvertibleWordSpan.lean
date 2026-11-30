@@ -22,10 +22,10 @@ open Matrix
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- Normality is unchanged after adding a redundant one-step generator. -/
-theorem isNormal_oneStepAugment_of_mem_wordSpan_one (A : MPSTensor d D)
+theorem isNormal_oneStepAugment_of_mem_wordSpan_one (A : MPTensor α (Fin D))
     {X : Matrix (Fin D) (Fin D) ℂ} (hX : X ∈ Kraus.wordSpan A 1)
     (hN : Kraus.IsNormal A) :
     Kraus.IsNormal (Kraus.oneStepAugment A X) := by
@@ -33,7 +33,7 @@ theorem isNormal_oneStepAugment_of_mem_wordSpan_one (A : MPSTensor d D)
   exact ⟨N, hNpos, (Kraus.wordSpan_oneStepAugment_eq A hX N).trans hNtop⟩
 
 /-- The Kraus rank is unchanged after adding a redundant one-step generator. -/
-theorem krausRank_oneStepAugment (A : MPSTensor d D)
+theorem krausRank_oneStepAugment (A : MPTensor α (Fin D))
     {X : Matrix (Fin D) (Fin D) ℂ} (hX : X ∈ Kraus.wordSpan A 1) :
     krausRank (Kraus.oneStepAugment A X) = krausRank A := by
   unfold krausRank
@@ -43,8 +43,8 @@ theorem krausRank_oneStepAugment (A : MPSTensor d D)
 word span at level `D² - krausRank A + 1` is full.
 
 Paper: arXiv:0909.5347, Theorem 1 case (2); Wolf, Theorem 6.9. -/
-theorem wordSpan_eq_top_of_isNormal_of_isUnit (A : MPSTensor d D)
-    (i₀ : Fin d) (hU : IsUnit (A i₀)) (hN : Kraus.IsNormal A) :
+theorem wordSpan_eq_top_of_isNormal_of_isUnit (A : MPTensor α (Fin D))
+    (i₀ : α) (hU : IsUnit (A i₀)) (hN : Kraus.IsNormal A) :
     Kraus.wordSpan A (D ^ 2 - krausRank A + 1) = ⊤ := by
   unfold krausRank Kraus.wordSpan
   exact Kraus.wordSpan_eq_top_of_isNormal_of_isUnit A i₀ hU hN
@@ -52,8 +52,8 @@ theorem wordSpan_eq_top_of_isNormal_of_isUnit (A : MPSTensor d D)
 /-- The invertible-case numerical bound on the full-Kraus-rank index.
 
 Paper: arXiv:0909.5347, Theorem 1 case (2); Wolf, Theorem 6.9. -/
-theorem iIndex_le_of_isNormal_of_isUnit (A : MPSTensor d D)
-    (i₀ : Fin d) (hU : IsUnit (A i₀)) (hN : Kraus.IsNormal A) :
+theorem iIndex_le_of_isNormal_of_isUnit (A : MPTensor α (Fin D))
+    (i₀ : α) (hU : IsUnit (A i₀)) (hN : Kraus.IsNormal A) :
     iIndex A ≤ D ^ 2 - krausRank A + 1 := by
   rw [iIndex]
   exact Nat.sInf_le ⟨by omega,

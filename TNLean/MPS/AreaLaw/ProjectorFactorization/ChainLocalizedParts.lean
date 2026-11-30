@@ -10,7 +10,13 @@ import QICLean.ManyBody.Entropy.Filter.Optimizer
 import QICLean.ManyBody.Sites.Twirl
 import QICLean.Analysis.Real.ExplicitThresholds
 import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
-import TNLean.MPS.AreaLaw.ProjectorFactorization.BoundaryLocalization
+import QICLean.ManyBody.Hamiltonian.GaussianFilter
+import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+import QICLean.ManyBody.Hamiltonian.InteractionPicture
+import QICLean.ManyBody.Dynamics.GraphLocalization
+import QICLean.ManyBody.Hamiltonian.Models
+import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.ManyBody.Hamiltonian.Chain.ThreeWaySplitting
 
 /-!
@@ -109,8 +115,6 @@ open GaussianFilter Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw
-
-open Hastings
 
 /-! ### The constants of the chain Lieb–Robinson localization -/
 
@@ -352,9 +356,9 @@ end
 
 section
 
-open ManyBody (ChainInteraction)
+open ManyBody (ChainSupport ChainInteraction)
 
-open Matrix QuantumCircuit
+open Matrix MeasureTheory ProbabilityTheory QuantumCircuit
 open scoped Matrix.Norms.L2Operator NNReal
 
 namespace TNLean.MPS.AreaLaw.Hastings
@@ -363,19 +367,169 @@ open TNLean.MPS.AreaLaw
 
 variable {L q R : ℕ} {J : ℝ}
 
-section Shift
+/-- **Localization of `P_B`.** Hastings, arXiv:0705.2024v4, `law16.tex`, lines 898–901,
+and the norm and support requirements on `O_B` in Lemma 1 (lines 252 and 264).
 
-variable {n : Type*} [Fintype n] [DecidableEq n]
+Let `H` be a chain Hamiltonian of range `R` and term norm `J`, let `H₀` be Hermitian with
+`H - H₀` supported on `Z`, and let `A`, `B` be Hermitian. For every variance `η`, real
+radius `ℓ` and cutoff `T ≥ 0` there is an operator `O` supported on the path-graph
+neighborhood of radius `⌊ℓ⌋₊` of `Z` (the `ℓ`-neighborhood when `ℓ ≥ 0`) with `‖O‖ ≤ 1` and
+`‖P_B - O‖ ≤ √η (‖(A + B) - H‖ + ‖A - H₀‖ + a |Z|² ‖H - H₀‖ e^{vT - ℓ/2}) + 4 e^{-T²/2η}`,
+where `P_B = Matrix.interactionAverage η A B`, `b₀ = 2^{2R+1} J`,
+`a = 2 (2 + 4 |b₀| e^{2R}) e / (1 - e^{-1/2})` and `v = 2 (R+1) |b₀| e^{2R} + 1` are the
+Lieb–Robinson constants of `ManyBody.norm_heisenberg_sub_regionExpectation_pathGraph_le`.
 
-/-- The interaction-picture average is unchanged when `A` is shifted by a real scalar: the
-phases of `e^{i(A+B)t}` and `e^{-iAt}` cancel. -/
-theorem interactionAverage_add_smul_one (η : ℝ≥0) (A B : Matrix n n ℂ) (c : ℝ) :
-    Matrix.interactionAverage η (A + (c : ℂ) • 1) B = Matrix.interactionAverage η A B := by
-  unfold Matrix.interactionAverage
-  rw [show A + (c : ℂ) • 1 + B = A + B + (c : ℂ) • 1 by abel]
-  exact GaussianFilter.gaussianIntertwiner_add_smul_one η (A + B) A 1 c
+In the application `A = H₀ = M_L + M_R` and `B = M_B`, so `‖A - H₀‖ = 0`; `Z` is
+the window `X_{j-2l/3,j+1+2l/3}` carrying `H - (M_L + M_R)` (line 899), and
+`η = q/ΔE²`. The source's `O(ΔE⁻¹ J √q e^{-l/6ξ})` follows by taking `ℓ` of order `l/3`
+and `T` of order `ℓ/v`. -/
+theorem exists_supported_interactionAverage_approx (hq : 1 ≤ q)
+    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian) (hhJ : ∀ X, ‖h.term X‖ ≤ J)
+        {H₀ A B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    (hH₀ : H₀.IsHermitian) (hA : A.IsHermitian) (hB : B.IsHermitian) (Z : Finset (Fin L))
+    (hZ : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (h.hamiltonian - H₀) Z)
+    (η : ℝ≥0) {ℓ T : ℝ} (hT : 0 ≤ T) :
+    let b₀ : ℝ := ((2 ^ (2 * R + 1) : ℕ) : ℝ) * J
+    let a : ℝ := 2 * (2 + 4 * |b₀| * Real.exp (2 * R)) * Real.exp 1 /
+      (1 - Real.exp (-(1 / 2)))
+    let v : ℝ := 2 * (R + 1) * |b₀| * Real.exp (2 * R) + 1
+    ∃ O : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
+      O ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (ManyBody.graphNeighborhood
+          (SimpleGraph.pathGraph L) Z ⌊ℓ⌋₊) ∧
+          ‖O‖ ≤ 1 ∧
+      ‖Matrix.interactionAverage η A B - O‖ ≤
+        √(η : ℝ) * (‖A + B - h.hamiltonian‖ + ‖A - H₀‖ +
+          a * (Z.card : ℝ) ^ 2 * ‖h.hamiltonian - H₀‖ * Real.exp (v * T - ℓ / 2)) +
+          4 * Real.exp (-T ^ 2 / (2 * (η : ℝ))) := by
+  classical
+  intro b₀ a v
+  have : NeZero q := ⟨by omega⟩
+  set H := h.hamiltonian with hHdef
+  set N := ManyBody.graphNeighborhood (SimpleGraph.pathGraph L) Z ⌊ℓ⌋₊ with hNdef
+  have hH : H.IsHermitian := (ManyBody.Interaction.isHermitian_hamiltonian hh)
+  have hden : 0 < 1 - Real.exp (-(1 / 2 : ℝ)) :=
+    sub_pos.mpr (Real.exp_lt_one_iff.mpr (by norm_num))
+  have ha : 0 ≤ a := (div_pos (by positivity) hden).le
+  have hv : 0 ≤ v := by positivity
+  obtain ⟨U, hU0, hU, hunit, hsupport, _, hcompare⟩ :=
+    ManyBody.exists_supported_projected_relative_evolution N hH hH₀
+  -- the Lieb–Robinson localization error of the generator, uniform on `[-T, T]`
+  set E₃ : ℝ := a * (Z.card : ℝ) ^ 2 * ‖H - H₀‖ * Real.exp (v * T - ℓ / 2) with hE₃
+  have hE₃0 : 0 ≤ E₃ := by positivity
+  have hgen (s : ℝ) (hs : |s| ≤ T) :
+      ‖ManyBody.heisenbergEvolution H s (H - H₀) -
+        ManyBody.regionExpectation N (ManyBody.heisenbergEvolution H s (H - H₀))‖ ≤ E₃ := by
+    have hloc := ManyBody.norm_heisenberg_sub_regionExpectation_pathGraph_le
+      (fun X : ChainSupport L R ↦ X) h.term hh h.mem b₀
+      (h.sum_norm_terms_containing_le hhJ) Z hZ ℓ s
+    refine hloc.trans (mul_le_mul_of_nonneg_left
+      (Real.exp_mul_sub_le_exp_mul_sub hv hs)
+      (by positivity))
+  have hrel (t : ℝ) (ht : |t| ≤ T) :
+      ‖hermitianUnitaryPath H t * hermitianUnitaryPath H₀ (-t) - U t‖ ≤ E₃ * |t| :=
+    hcompare t E₃ (fun s hs ↦ by
+      exact hgen s ((show |s| ≤ |t| by
+        simpa only [sub_zero] using Set.abs_sub_left_of_mem_uIcc hs).trans ht))
+  -- the pointwise estimate, with the Gaussian tail beyond `T`
+  set ε : ℝ := ‖A + B - H‖ + ‖A - H₀‖ + E₃ with hε
+  have hε0 : 0 ≤ ε := by positivity
+  let g : ℝ → ℝ := fun t ↦ |t| * ε + (Set.Icc (-T) T)ᶜ.indicator (fun _ ↦ (2 : ℝ)) t
+  have hpoint (t : ℝ) : ‖Matrix.interactionPropagator A B t - U t‖ ≤ g t := by
+    have h1 := norm_interactionPropagator_sub_le hA hB hH hH₀ t
+    have h2 : ‖hermitianUnitaryPath H t * hermitianUnitaryPath H₀ (-t) - U t‖ ≤
+        |t| * E₃ + (Set.Icc (-T) T)ᶜ.indicator (fun _ ↦ (2 : ℝ)) t := by
+      by_cases htT : t ∈ Set.Icc (-T) T
+      · rw [Set.indicator_of_notMem (Set.notMem_compl_iff.mpr htT), add_zero, mul_comm]
+        exact hrel t (abs_le.mpr htT)
+      · rw [Set.indicator_of_mem (Set.mem_compl htT)]
+        have hV := Matrix.l2_opNorm_unitary_le_one (Submonoid.mul_mem _
+          (SpectralFilter.hermitianUnitaryPath_mem_unitary hH t)
+          (SpectralFilter.hermitianUnitaryPath_mem_unitary hH₀ (-t)))
+        have hUt := Matrix.l2_opNorm_unitary_le_one (hunit t)
+        have := norm_sub_le (hermitianUnitaryPath H t * hermitianUnitaryPath H₀ (-t)) (U t)
+        nlinarith [abs_nonneg t]
+    calc ‖Matrix.interactionPropagator A B t - U t‖
+        ≤ ‖Matrix.interactionPropagator A B t -
+            hermitianUnitaryPath H t * hermitianUnitaryPath H₀ (-t)‖ +
+          ‖hermitianUnitaryPath H t * hermitianUnitaryPath H₀ (-t) - U t‖ :=
+          norm_sub_le_norm_sub_add_norm_sub _ _ _
+      _ ≤ g t := by simp only [g, hε]; nlinarith [abs_nonneg t]
+  -- integrability
+  have hUcont : Continuous U :=
+    (show Differentiable ℝ U from fun t ↦ (hU t).differentiableAt).continuous
+  have hUint : Integrable U (gaussianReal 0 η) :=
+    (integrable_const (1 : ℝ)).mono' hUcont.aestronglyMeasurable
+      (Filter.Eventually.of_forall fun t ↦ Matrix.l2_opNorm_unitary_le_one (hunit t))
+  have hPint : Integrable (Matrix.interactionPropagator A B) (gaussianReal 0 η) := by
+    have := GaussianFilter.integrable_intertwinerIntegrand η (hA.add hB) hA 1
+    unfold Matrix.interactionPropagator
+    simpa using this
+  have habs : Integrable (fun t : ℝ ↦ |t|) (gaussianReal 0 η) :=
+    (memLp_one_iff_integrable.1 (memLp_id_gaussianReal (μ := 0) (v := η) 1)).abs
+  have hind : Integrable ((Set.Icc (-T) T)ᶜ.indicator (fun _ ↦ (2 : ℝ)))
+      (gaussianReal 0 η) :=
+    (integrable_const (2 : ℝ)).indicator measurableSet_Icc.compl
+  have hgint : Integrable g (gaussianReal 0 η) := (habs.mul_const ε).add hind
+  -- the operator `O_B`
+  refine ⟨∫ t, U t ∂gaussianReal 0 η, ?_, ?_, ?_⟩
+  · have hfix (t : ℝ) : ManyBody.regionExpectation N (U t) = U t :=
+      (ManyBody.regionExpectation_of_mem_supportedOperators (D := N)
+          (hsupport t))
+    have hMint : ManyBody.regionExpectation N (∫ t, U t ∂gaussianReal 0 η) =
+        ∫ t, U t ∂gaussianReal 0 η :=
+      ((ManyBody.regionExpectationLM N).toContinuousLinearMap.integral_comp_comm hUint).symm.trans
+        (integral_congr_ae (Filter.Eventually.of_forall hfix))
+    exact hMint ▸ (ManyBody.regionExpectation_mem_supportedOperators N _)
+  · simpa using norm_integral_le_of_norm_le_const (μ := gaussianReal 0 η)
+      (Filter.Eventually.of_forall fun t ↦ Matrix.l2_opNorm_unitary_le_one (hunit t))
+  · rw [Matrix.interactionAverage_eq_integral, ← integral_sub hPint hUint]
+    refine (norm_integral_le_of_norm_le hgint (Filter.Eventually.of_forall hpoint)).trans ?_
+    rw [integral_add (habs.mul_const ε) hind, integral_mul_const,
+      integral_indicator_const _ measurableSet_Icc.compl, smul_eq_mul]
+    have hm := GaussianFilter.integral_abs_gaussianReal_le η
+    have ht := GaussianFilter.measure_compl_Icc_le η hT
+    have hexp := Real.exp_pos (-T ^ 2 / (2 * (η : ℝ)))
+    nlinarith
 
-end Shift
+/-- **Localization of `P_B`, exponential form.** Hastings, arXiv:0705.2024v4, `law16.tex`,
+lines 898–901, with the norm and support requirements of Lemma 1 (lines 252 and 264).
+This is `exists_supported_interactionAverage_approx` with the time cutoff `T = ℓ/(4v)`:
+`‖P_B - O‖ ≤ √η (‖(A + B) - H‖ + ‖A - H₀‖ + a |Z|² ‖H - H₀‖ e^{-ℓ/4}) + 4 e^{-ℓ²/(32 v² η)}`.
+With `η = q/ΔE²`, `q` proportional to `l` (line 792) and `ℓ` proportional to `l`, the two
+terms depending on `ℓ` decay exponentially in `l`. The remaining term
+`√η (‖(A + B) - H‖ + ‖A - H₀‖)` does not depend on `ℓ`: it vanishes when `A = H₀` and
+`A + B = H`, as in `TNLean.MPS.AreaLaw.exists_boundaryOperator_factorization`, and in the
+source's application `A = M_L + M_R`, `B = M_B` it is exponentially small in `l`
+(lines 849–850). Together these give the source's `O(ΔE⁻¹ J √q e^{-l/6ξ})`. -/
+theorem exists_supported_interactionAverage_approx_exp (hq : 1 ≤ q)
+    (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian) (hhJ : ∀ X, ‖h.term X‖ ≤ J)
+        {H₀ A B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    (hH₀ : H₀.IsHermitian) (hA : A.IsHermitian) (hB : B.IsHermitian) (Z : Finset (Fin L))
+    (hZ : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (h.hamiltonian - H₀) Z)
+    (η : ℝ≥0) {ℓ : ℝ} (hℓ : 0 ≤ ℓ) :
+    let b₀ : ℝ := ((2 ^ (2 * R + 1) : ℕ) : ℝ) * J
+    let a : ℝ := 2 * (2 + 4 * |b₀| * Real.exp (2 * R)) * Real.exp 1 /
+      (1 - Real.exp (-(1 / 2)))
+    let v : ℝ := 2 * (R + 1) * |b₀| * Real.exp (2 * R) + 1
+    ∃ O : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
+      O ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (ManyBody.graphNeighborhood
+          (SimpleGraph.pathGraph L) Z ⌊ℓ⌋₊) ∧
+          ‖O‖ ≤ 1 ∧
+      ‖Matrix.interactionAverage η A B - O‖ ≤
+        √(η : ℝ) * (‖A + B - h.hamiltonian‖ + ‖A - H₀‖ +
+          a * (Z.card : ℝ) ^ 2 * ‖h.hamiltonian - H₀‖ * Real.exp (-(ℓ / 4))) +
+          4 * Real.exp (-ℓ ^ 2 / (32 * v ^ 2 * (η : ℝ))) := by
+  intro b₀ a v
+  have hv : 0 < v := by positivity
+  obtain ⟨O, hO, hOn, hOB⟩ := exists_supported_interactionAverage_approx hq h hh hhJ hH₀ hA hB Z hZ
+    η (ℓ := ℓ) (T := ℓ / (4 * v)) (by positivity)
+  refine ⟨O, hO, hOn, hOB.trans_eq ?_⟩
+  have h1 : v * (ℓ / (4 * v)) - ℓ / 2 = -(ℓ / 4) := by field_simp; ring
+  have h2 : -(ℓ / (4 * v)) ^ 2 / (2 * (η : ℝ)) = -ℓ ^ 2 / (32 * v ^ 2 * (η : ℝ)) := by
+    rw [div_pow, neg_div, neg_div, div_div]
+    ring_nf
+  simp only [v] at h1 h2 ⊢
+  rw [h1, h2]
 
 /-- **The boundary operator of Lemma 1.** Let `H` be a chain Hamiltonian of range `R` and term
 norm `J`, let `E₀` be real and `H' = H − E₀`, the Hamiltonian shifted so that its ground energy

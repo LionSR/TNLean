@@ -27,6 +27,8 @@ assumption on the tensor entries.
 - Nature Physics 11 (2015), 566–569, supplementary information.
 -/
 
+open BoundarySDP
+
 section
 
 namespace TNLean.MPS.AreaLaw

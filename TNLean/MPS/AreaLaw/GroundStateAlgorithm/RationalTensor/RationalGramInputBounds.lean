@@ -17,6 +17,8 @@ weights together. The denominator exponent depends on the stored input
 dimensions. It is independent of the number of physical configurations.
 -/
 
+open BoundarySDP
+
 namespace TNLean.MPS.AreaLaw
 
 /-- Height-bounded rational inputs to weighted contraction have one common

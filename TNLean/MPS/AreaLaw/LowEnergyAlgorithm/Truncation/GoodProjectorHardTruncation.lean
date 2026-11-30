@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
+import QICLean.Algebra.Hermitian.MatrixScalarIdentity
 import QICLean.ManyBody.Replica.Symbol.CoherentSymbolFunction
 import QICLean.ManyBody.Sites.Twirl
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
@@ -96,14 +97,6 @@ private theorem sum_window_bonds {L q ℓ c : ℕ} (hc : c + 2 * ℓ ≤ L - 1)
     omega
   · intro r _
     rfl
-
-/-- A matrix that is Hermitian after subtracting a real multiple of the identity is Hermitian.
-Auxiliary to ALVV, arXiv:1602.08828v2, `c:goodagsphardtrunc`, lines 979–1005. -/
-private theorem isHermitian_of_posSemidef_sub_smul {n : Type*} [DecidableEq n]
-    {M : Matrix n n ℂ} {c : ℝ} (hM : (M - (c : ℂ) • 1).PosSemidef) : M.IsHermitian := by
-  have hc : ((c : ℂ) • (1 : Matrix n n ℂ)).IsHermitian := by
-    simp [IsHermitian, conjTranspose_smul]
-  simpa using hM.isHermitian.add hc
 
 /-- The additive rearrangement of the five centred regional terms into two windows and three
 bulks. Auxiliary to ALVV, arXiv:1602.08828v2, `c:goodagsphardtrunc`, lines 979–1005. -/

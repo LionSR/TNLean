@@ -8,7 +8,6 @@ import QICLean.Kraus.PrimitiveFixedPoint.Blocking
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 import TNLean.MPS.Transfer.Primitivity.Definitions
 import TNLean.MPS.Tensor
-import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 /-!
 # Proposition 3 of the quantum Wielandt paper
@@ -56,33 +55,22 @@ open Matrix MPSTensor
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-! ## The complementary gap of a normal tensor -/
 
 /-- A normal left-canonical tensor has a complementary fixed-point gap at a
-positive-definite fixed matrix. The alphabet is numbered by `Fintype.equivFin`, where the
-vector-spreading argument applies; the normalization, normality and the transfer map do not
-depend on the numbering.
+positive-definite fixed matrix.
 
 Source: arXiv:0909.5347, Proposition 3, (b)⟹(c); Wolf, Chapter 6, Theorem 6.7. -/
-theorem exists_hasComplementaryFixedPointGap_posDef_of_isNormal {α : Type*} [Fintype α]
+theorem exists_hasComplementaryFixedPointGap_posDef_of_isNormal [Fintype α]
     [NeZero D] (A : MPTensor α (Fin D))
     (hNorm : ∑ i : α, (A i)ᴴ * A i = 1)
     (hA : Kraus.IsNormal A) :
-    ∃ ρ : Matrix (Fin D) (Fin D) ℂ, Kraus.HasComplementaryFixedPointGap A ρ ∧ ρ.PosDef := by
-  let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
-  let A' : MPSTensor (Fintype.card α) D := Kraus.reindexPhysical e A
-  have hNorm' : ∑ i, (A' i)ᴴ * A' i = 1 := (Kraus.isTP_reindexPhysical_iff e A).2 hNorm
-  have hA' : Kraus.IsNormal A' := (isNormal_reindexPhysical_equiv e A).2 hA
-  obtain ⟨ρ, hP, hρ⟩ :=
-    exists_hasComplementaryFixedPointGap_posDef_of_isIrreducibleMap_of_isPrimitive A' hNorm'
-      (isIrreducibleMap_transferMap_of_isNormal A' hA')
-      (isPrimitive_transferMap_of_isNormal A' hNorm' hA')
-  have hA'A : Kraus.reindexPhysical e.symm A' = A := by
-    funext i
-    simp [A', Kraus.reindexPhysical]
-  exact ⟨ρ, hA'A ▸ hP.reindexPhysical e.symm, hρ⟩
+    ∃ ρ : Matrix (Fin D) (Fin D) ℂ, Kraus.HasComplementaryFixedPointGap A ρ ∧ ρ.PosDef :=
+  exists_hasComplementaryFixedPointGap_posDef_of_isIrreducibleMap_of_isPrimitive A hNorm
+    (isIrreducibleMap_transferMap_of_isNormal A hA)
+    (isPrimitive_transferMap_of_isNormal A hNorm hA)
 
 /-! ## Proposition 3 -/
 
@@ -104,23 +92,23 @@ Source: arXiv:0909.5347, the three definitions at
 `Papers/0909.5347/main.tex`, lines 403–430, and Proposition 3 (`prop:equiv`),
 lines 501–509. The equivalence of (b) and (c) is also Wolf, *Quantum Channels &
 Operations*, Theorems 6.7 and 6.8. -/
-theorem primitivity_tfae [NeZero D]
-    (A : MPSTensor d D)
-    (hNorm : ∑ i : Fin d, (A i)ᴴ * A i = 1) :
+theorem primitivity_tfae [Fintype α] [NeZero D]
+    (A : MPTensor α (Fin D))
+    (hNorm : ∑ i : α, (A i)ᴴ * A i = 1) :
     List.TFAE [
       ∃ q : ℕ, 0 < q ∧ ∀ φ : Fin D → ℂ, φ ≠ 0 → Kraus.vectorSpreadSpan A φ q = ⊤,
       ∃ n : ℕ, 0 < n ∧ Kraus.wordSpan A n = ⊤,
       ∃ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosDef ∧
-        Kraus.transferMap (ι := Fin d) (n := Fin D) A ρ = ρ ∧
+        Kraus.transferMap A ρ = ρ ∧
         (∀ σ : Matrix (Fin D) (Fin D) ℂ,
-          Kraus.transferMap (ι := Fin d) (n := Fin D) A σ = σ → ∃ c : ℂ, σ = c • ρ) ∧
-        IsPrimitive (Kraus.transferMap (ι := Fin d) (n := Fin D) A)] := by
+          Kraus.transferMap A σ = σ → ∃ c : ℂ, σ = c • ρ) ∧
+        IsPrimitive (Kraus.transferMap A)] := by
   tfae_have 2 → 1 := exists_vectorSpreadSpan_eq_top_of_isNormal A
   tfae_have 1 → 3 := by
     rintro ⟨q, -, hq⟩
-    have hIrr : IsIrreducibleMap (Kraus.transferMap (ι := Fin d) (n := Fin D) A) := by
+    have hIrr : IsIrreducibleMap (Kraus.transferMap A) := by
       simpa only using Kraus.isIrreducibleMap_mapLM_of_vectorSpreadSpan_eq_top A hq
-    have hPrim : IsPrimitive (Kraus.transferMap (ι := Fin d) (n := Fin D) A) := by
+    have hPrim : IsPrimitive (Kraus.transferMap A) := by
       simpa only using
         Kraus.isPrimitive_mapLM_of_isTP_of_vectorSpreadSpan_eq_top A hNorm hq
     obtain ⟨ρ, hP, hρ⟩ :=
@@ -142,9 +130,9 @@ theorem primitivity_tfae [NeZero D]
 full-Kraus-rank index, including the nonprimitive case, where both indices
 use the zero convention. Source: arXiv:0909.5347, Proposition 1 (`prop:iq`),
 lines 447–449. -/
-theorem qIndex_le_iIndex_of_tracePreserving [NeZero D]
-    (A : MPSTensor d D)
-    (hNorm : ∑ i : Fin d, (A i)ᴴ * A i = 1) :
+theorem qIndex_le_iIndex_of_tracePreserving [Fintype α] [NeZero D]
+    (A : MPTensor α (Fin D))
+    (hNorm : ∑ i : α, (A i)ᴴ * A i = 1) :
     qIndex A ≤ iIndex A := by
   by_cases hA : Kraus.IsNormal A
   · exact qIndex_le_iIndex A hA
@@ -182,14 +170,14 @@ a scalar multiple of `ρ₀`; rescaling by the inverse trace gives the unique
 density-matrix representative. Both routes are Wolf's own Chapter 6 machinery;
 this one reuses the already-formalized Proposition 3 equivalence rather than
 repeating the `T^n` / Corollary 6.5 argument. -/
-theorem wolf_theorem_6_15 [NeZero D] (A : MPSTensor d D)
-    (hNorm : ∑ i : Fin d, (A i)ᴴ * A i = 1)
+theorem wolf_theorem_6_15 [Fintype α] [NeZero D] (A : MPTensor α (Fin D))
+    (hNorm : ∑ i : α, (A i)ᴴ * A i = 1)
     (hSpan : Kraus.IsNormal A) :
     ∃! ρ : Matrix (Fin D) (Fin D) ℂ,
       ρ ∈ densityMatrices D ∧ ρ.PosDef ∧
-      Kraus.transferMap (ι := Fin d) (n := Fin D) A ρ = ρ ∧
+      Kraus.transferMap A ρ = ρ ∧
       ∀ σ : Matrix (Fin D) (Fin D) ℂ,
-        Kraus.transferMap (ι := Fin d) (n := Fin D) A σ = σ → ∃ c : ℂ, σ = c • ρ := by
+        Kraus.transferMap A σ = σ → ∃ c : ℂ, σ = c • ρ := by
   obtain ⟨ρ₀, hPrim, hρ₀pd⟩ :=
     exists_hasComplementaryFixedPointGap_posDef_of_isNormal A hNorm hSpan
   have htr_pos : 0 < Matrix.trace ρ₀ := hρ₀pd.trace_pos
@@ -198,10 +186,10 @@ theorem wolf_theorem_6_15 [NeZero D] (A : MPSTensor d D)
   have hρpd : ρ.PosDef := hρ₀pd.smul (inv_pos.mpr htr_pos)
   have hρ_trace : Matrix.trace ρ = 1 := by
     rw [hρ_def, Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ htr_ne]
-  have hρ_fix : Kraus.transferMap (ι := Fin d) (n := Fin D) A ρ = ρ := by
+  have hρ_fix : Kraus.transferMap A ρ = ρ := by
     rw [hρ_def, LinearMap.map_smul, hPrim.fixedPoint_is_fixed]
   have hunique : ∀ σ : Matrix (Fin D) (Fin D) ℂ,
-      Kraus.transferMap (ι := Fin d) (n := Fin D) A σ = σ → ∃ c : ℂ, σ = c • ρ := by
+      Kraus.transferMap A σ = σ → ∃ c : ℂ, σ = c • ρ := by
     intro σ hσ
     refine ⟨Matrix.trace σ, ?_⟩
     calc σ = (Matrix.trace σ / Matrix.trace ρ₀) • ρ₀ := hPrim.fixedPoint_unique σ hσ

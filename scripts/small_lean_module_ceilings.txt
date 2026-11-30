@@ -6,7 +6,7 @@
 # small module moves to another directory, move its ceiling with it.
 Algebra                 1
 MPS                     1
-MPS/AreaLaw             63
+MPS/AreaLaw             62
 MPS/CanonicalForm       15
 MPS/Examples            4
 MPS/FundamentalTheorem  14

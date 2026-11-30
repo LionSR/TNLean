@@ -66,7 +66,7 @@ statement needs a normalization of the tensor.
 - Sanz, Pérez-García, Wolf, Cirac, arXiv:0909.5347, Propositions 1 and 3.
 -/
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-! ## (b)→(a): a full word span spreads every vector -/
 
@@ -78,7 +78,7 @@ definition; the conclusion is clause (a), written out.
 
 Paper: "(b) ⟹ (a)" in Proposition 3, arXiv:0909.5347. -/
 theorem exists_vectorSpreadSpan_eq_top_of_isNormal
-    (A : MPSTensor d D) (hA : Kraus.IsNormal A) :
+    (A : MPTensor α (Fin D)) (hA : Kraus.IsNormal A) :
     ∃ q : ℕ, 0 < q ∧ ∀ φ : Fin D → ℂ, φ ≠ 0 → Kraus.vectorSpreadSpan A φ q = ⊤ := by
   obtain ⟨N, hNpos, hN⟩ := hA
   exact ⟨N, hNpos, fun φ hφ => Kraus.vectorSpreadSpan_eq_top_of_wordSpan_eq_top A hN φ hφ⟩
@@ -94,7 +94,7 @@ the comparison for every channel is `qIndex_le_iIndex_of_tracePreserving`.
 The proof uses `Kraus.vectorSpreadSpan_eq_top_of_wordSpan_eq_top`: since
 `Kraus.wordSpan A (iIndex A) = ⊤`, we have `Kraus.vectorSpreadSpan A φ (iIndex A) = ⊤`
 for all nonzero φ, so `qIndex A ≤ iIndex A`. -/
-theorem qIndex_le_iIndex (A : MPSTensor d D)
+theorem qIndex_le_iIndex (A : MPTensor α (Fin D))
     (hA : Kraus.IsNormal A) :
     qIndex A ≤ iIndex A := by
   -- iIndex A lies in the positive full-span set since hA makes it nonempty.
@@ -114,43 +114,25 @@ end EasyDirections
 
 section ImpliesStronglyIrreducible
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- The transfer map of a normal tensor has no nontrivial invariant orthogonal
 projection. No normalization is needed.
 
 Source: arXiv:0909.5347, Proposition 3, proof of (a)⟹(c). -/
-theorem isIrreducibleMap_transferMap_of_isNormal
-    (A : MPSTensor d D) (hA : Kraus.IsNormal A) :
-    IsIrreducibleMap (Kraus.transferMap (ι := Fin d) (n := Fin D) A) := by
+theorem isIrreducibleMap_transferMap_of_isNormal [Fintype α]
+    (A : MPTensor α (Fin D)) (hA : Kraus.IsNormal A) :
+    IsIrreducibleMap (Kraus.transferMap A) := by
   obtain ⟨q, _, hq⟩ := exists_vectorSpreadSpan_eq_top_of_isNormal A hA
   simpa only using Kraus.isIrreducibleMap_mapLM_of_vectorSpreadSpan_eq_top A hq
 
-/-- A normal tensor has no nontrivial invariant orthogonal projection. The alphabet is
-numbered by `Fintype.equivFin`, where the vector-spreading argument applies; neither notion
-depends on the numbering. -/
-theorem isIrreducibleFamily_of_isNormal {α : Type*} [Finite α]
+/-- A normal tensor has no nontrivial invariant orthogonal projection. -/
+theorem isIrreducibleFamily_of_isNormal [Finite α]
     (A : MPTensor α (Fin D)) (hA : Kraus.IsNormal A) :
     Kraus.IsIrreducibleFamily A := by
   have : Fintype α := Fintype.ofFinite α
-  let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
-  have hr : ∀ N : ℕ, Set.range (fun σ : Fin N → Fin (Fintype.card α) ↦
-      Kraus.evalWord (Kraus.reindexPhysical e A) (List.ofFn σ)) =
-      Set.range (fun σ : Fin N → α ↦ Kraus.evalWord A (List.ofFn σ)) := by
-    intro N
-    ext X
-    constructor
-    · rintro ⟨σ, rfl⟩
-      exact ⟨fun i ↦ e (σ i), by
-        simp [Kraus.evalWord_reindexPhysical, List.map_ofFn, Function.comp_def]⟩
-    · rintro ⟨σ, rfl⟩
-      exact ⟨fun i ↦ e.symm (σ i), by
-        simp [Kraus.evalWord_reindexPhysical, List.map_ofFn, Function.comp_def]⟩
-  have hN : Kraus.IsNormal (Kraus.reindexPhysical e A) := by
-    simpa only [Kraus.IsNormal, Kraus.IsNBlkInjective, Kraus.wordSpan, hr] using hA
-  exact (Kraus.isIrreducibleFamily_reindexPhysical_equiv e A).1
-    (Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
-      (isIrreducibleMap_transferMap_of_isNormal _ hN))
+  exact Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM A
+    (isIrreducibleMap_transferMap_of_isNormal A hA)
 
 section SpectralPerturbation
 
@@ -158,15 +140,15 @@ section SpectralPerturbation
 
 /-- **From a nontrivial peripheral eigenvector, extract a nonzero Hermitian trace-zero
 fixed point of `E^p` that is not positive semidefinite.** -/
-theorem exists_hermitian_ne_zero_trace_zero_pow_fixedPoint
-    (A : MPSTensor d D)
-    (hNorm : ∑ i : Fin d, (A i)ᴴ * A i = 1)
+theorem exists_hermitian_ne_zero_trace_zero_pow_fixedPoint [Fintype α]
+    (A : MPTensor α (Fin D))
+    (hNorm : ∑ i : α, (A i)ᴴ * A i = 1)
     {X : Matrix (Fin D) (Fin D) ℂ} {μ : ℂ}
-    (hEig : Kraus.transferMap (ι := Fin d) (n := Fin D) A X = μ • X)
+    (hEig : Kraus.transferMap A X = μ • X)
     (hX_ne : X ≠ 0) (hμ_ne : μ ≠ 1) {p : ℕ} (hroot : μ ^ p = 1) :
     ∃ H : Matrix (Fin D) (Fin D) ℂ,
       H.IsHermitian ∧ H ≠ 0 ∧ H.trace = 0 ∧
-      ((Kraus.transferMap (ι := Fin d) (n := Fin D) A) ^ p) H = H ∧
+      ((Kraus.transferMap A) ^ p) H = H ∧
       ¬H.PosSemidef := by
   obtain ⟨H, hH, hH_ne, hH_tr, hH_fix⟩ :=
     Kraus.exists_hermitian_ne_zero_trace_zero_pow_fixedPoint
@@ -183,11 +165,11 @@ section Construction
 modulus one other than one.
 
 Source: arXiv:0909.5347, Proposition 3, (b)⟹(a)⟹(c); Wolf, Theorem 6.7. -/
-theorem isPrimitive_transferMap_of_isNormal [NeZero D]
-    (A : MPSTensor d D)
-    (hNorm : ∑ i : Fin d, (A i)ᴴ * A i = 1)
+theorem isPrimitive_transferMap_of_isNormal [Fintype α] [NeZero D]
+    (A : MPTensor α (Fin D))
+    (hNorm : ∑ i : α, (A i)ᴴ * A i = 1)
     (hA : Kraus.IsNormal A) :
-    IsPrimitive (Kraus.transferMap (ι := Fin d) (n := Fin D) A) := by
+    IsPrimitive (Kraus.transferMap A) := by
   obtain ⟨q, _, hq⟩ := exists_vectorSpreadSpan_eq_top_of_isNormal A hA
   simpa only using
     Kraus.isPrimitive_mapLM_of_isTP_of_vectorSpreadSpan_eq_top A hNorm hq
@@ -196,12 +178,12 @@ theorem isPrimitive_transferMap_of_isNormal [NeZero D]
 fixed matrix.
 
 Source: arXiv:0909.5347, Proposition 3, (b)⟹(a)⟹(c). -/
-theorem exists_posDef_fixedPoint_of_isNormal [NeZero D]
-    (A : MPSTensor d D)
-    (hNorm : ∑ i : Fin d, (A i)ᴴ * A i = 1)
+theorem exists_posDef_fixedPoint_of_isNormal [Fintype α] [NeZero D]
+    (A : MPTensor α (Fin D))
+    (hNorm : ∑ i : α, (A i)ᴴ * A i = 1)
     (hA : Kraus.IsNormal A) :
     ∃ ρ : Matrix (Fin D) (Fin D) ℂ,
-      ρ.PosDef ∧ Kraus.transferMap (ι := Fin d) (n := Fin D) A ρ = ρ := by
+      ρ.PosDef ∧ Kraus.transferMap A ρ = ρ := by
   obtain ⟨q, _, hq⟩ := exists_vectorSpreadSpan_eq_top_of_isNormal A hA
   obtain ⟨ρ, hρ_pd, hρ_fix⟩ :=
     Kraus.exists_posDef_fixedPoint_of_isTP_of_vectorSpreadSpan_eq_top A hNorm hq

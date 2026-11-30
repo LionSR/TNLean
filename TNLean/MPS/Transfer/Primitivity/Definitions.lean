@@ -46,7 +46,7 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- A left-canonical tensor whose transfer map is irreducible and has no
 eigenvalue of modulus one other than one has a complementary fixed-point gap
@@ -61,11 +61,12 @@ convergence theory. The proof chains:
 3. every nonzero positive semidefinite fixed point of an irreducible transfer
    map is positive definite, via
    `Kraus.HasComplementaryFixedPointGap.posDef_of_isIrreducibleMap`. -/
-theorem exists_hasComplementaryFixedPointGap_posDef_of_isIrreducibleMap_of_isPrimitive [NeZero D]
-    (A : MPSTensor d D)
-    (hNorm : ∑ i : Fin d, (A i)ᴴ * A i = 1)
-    (hIrr : IsIrreducibleMap (Kraus.transferMap (ι := Fin d) (n := Fin D) A))
-    (hPrim : IsPrimitive (Kraus.transferMap (ι := Fin d) (n := Fin D) A)) :
+theorem exists_hasComplementaryFixedPointGap_posDef_of_isIrreducibleMap_of_isPrimitive
+    [Fintype α] [NeZero D]
+    (A : MPTensor α (Fin D))
+    (hNorm : ∑ i : α, (A i)ᴴ * A i = 1)
+    (hIrr : IsIrreducibleMap (Kraus.transferMap A))
+    (hPrim : IsPrimitive (Kraus.transferMap A)) :
     ∃ ρ : Matrix (Fin D) (Fin D) ℂ,
       Kraus.HasComplementaryFixedPointGap A ρ ∧ ρ.PosDef := by
   have hIrrT : Kraus.IsIrreducibleFamily A :=
@@ -75,29 +76,13 @@ theorem exists_hasComplementaryFixedPointGap_posDef_of_isIrreducibleMap_of_isPri
   exact ⟨ρ, hP, hP.posDef_of_isIrreducibleMap hIrr⟩
 
 /-- `Kraus.HasComplementaryFixedPointGap` plus a positive-definite fixed point implies normality. -/
-theorem isNormal_of_hasComplementaryFixedPointGap_with_posDef {α : Type*} [Fintype α] [NeZero D]
+theorem isNormal_of_hasComplementaryFixedPointGap_with_posDef [Fintype α] [NeZero D]
     {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ)
     (hρ_pd : ρ.PosDef) :
-    Kraus.IsNormal A := by
-  -- The Wielandt normality criterion is stated on a numbered alphabet.
-  let e := (Fintype.equivFin α).symm
-  have hP' := hP.reindexPhysical e
-  obtain ⟨N, hN, hInj⟩ := Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive _ hP'.norm
-    (hP'.isIrreducibleMap_of_posDef hρ_pd) hP'.isPrimitive
-  have hr : Set.range (fun σ : Fin N → Fin (Fintype.card α) ↦
-      Kraus.evalWord (Kraus.reindexPhysical e A) (List.ofFn σ)) =
-      Set.range (fun σ : Fin N → α ↦ Kraus.evalWord A (List.ofFn σ)) := by
-    ext X
-    constructor
-    · rintro ⟨σ, rfl⟩
-      exact ⟨fun i ↦ e (σ i), by
-        simp [Kraus.evalWord_reindexPhysical, List.map_ofFn, Function.comp_def]⟩
-    · rintro ⟨σ, rfl⟩
-      exact ⟨fun i ↦ e.symm (σ i), by
-        simp [Kraus.evalWord_reindexPhysical, List.map_ofFn, Function.comp_def]⟩
-  refine ⟨N, hN, ?_⟩
-  simpa only [Kraus.IsNBlkInjective, Kraus.wordSpan, hr] using hInj
+    Kraus.IsNormal A :=
+  Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive A hP.norm
+    (hP.isIrreducibleMap_of_posDef hρ_pd) hP.isPrimitive
 
 end MPSTensor
 
@@ -142,7 +127,7 @@ open Matrix MPSTensor Module
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-! ## Kraus rank -/
 
@@ -151,7 +136,7 @@ variable {d D : ℕ}
 
 Paper notation: this is `dim(S₁(A))`.
 (arXiv:0909.5347, Section II) -/
-noncomputable def krausRank (A : MPSTensor d D) : ℕ :=
+noncomputable def krausRank (A : MPTensor α (Fin D)) : ℕ :=
   Module.finrank ℂ (Kraus.wordSpan A 1)
 
 /-! ## Index definitions -/
@@ -166,7 +151,7 @@ The paper takes its word lengths in `ℕ = {1, 2, …}`.  Accordingly this is
 defined as `sInf {n | 0 < n ∧ Kraus.wordSpan A n = ⊤}`, the least length
 witnessing `Kraus.IsNormal A`.  It returns 0 if no such `n` exists (as per
 `Nat.sInf ∅ = 0`). -/
-noncomputable def iIndex (A : MPSTensor d D) : ℕ :=
+noncomputable def iIndex (A : MPTensor α (Fin D)) : ℕ :=
   sInf {n : ℕ | 0 < n ∧ Kraus.wordSpan A n = ⊤}
 
 /-- **Primitivity index** `q(E_A)`: the smallest positive `q` such that for all nonzero φ,
@@ -178,7 +163,7 @@ Paper: "q(E_A) := min{q : ∀ |φ⟩ ≠ 0, H_q(A,φ) = ℂ^D}."
 The paper uses the same positive word-length convention as for `i(A)`.  Accordingly this
 is `sInf {q | 0 < q ∧ ∀ φ ≠ 0, Kraus.vectorSpreadSpan A φ q = ⊤}`. It returns 0 if no such
 `q` exists. -/
-noncomputable def qIndex (A : MPSTensor d D) : ℕ :=
+noncomputable def qIndex (A : MPTensor α (Fin D)) : ℕ :=
   sInf {q : ℕ | 0 < q ∧ ∀ φ : Fin D → ℂ, φ ≠ 0 →
     Kraus.vectorSpreadSpan A φ q = ⊤}
 

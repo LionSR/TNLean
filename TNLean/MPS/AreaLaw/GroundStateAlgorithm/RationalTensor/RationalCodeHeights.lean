@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.RationalMatrixCodes
+import QICLean.Channel.BoundarySDP.RationalMatrixCodes
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalStorage
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionHeights
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContraction
@@ -16,6 +16,8 @@ stored in its code. Thus common-denominator and norm estimates apply to the
 actual fractions returned by rational arithmetic, including intermediate
 values in a tensor contraction.
 -/
+
+open BoundarySDP
 
 namespace TNLean.MPS.AreaLaw
 

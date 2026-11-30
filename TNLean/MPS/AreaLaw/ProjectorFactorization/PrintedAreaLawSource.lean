@@ -6,6 +6,13 @@ Authors: TNLean contributors
 import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
 import QICLean.ManyBody.Hamiltonian.GroundSpace
 import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Channel.Schmidt.Decomposition
+import QICLean.Analysis.Norm.RootChannel
+import QICLean.Analysis.TraceInequality.TraceMulBound
+import QICLean.ManyBody.Entropy.Filter.Stationarity
+import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -345,3 +352,173 @@ end Hastings
 end TNLean.MPS.AreaLaw
 
 end PrintedAreaLawSource
+
+section SchmidtDiagonalChain
+
+open ManyBody (interval)
+
+open Matrix
+open scoped InnerProductSpace Matrix.Norms.L2Operator ComplexOrder Kronecker
+
+namespace TNLean.MPS.AreaLaw.Hastings
+
+open TNLean.MPS.AreaLaw
+
+variable {L q : ℕ}
+
+local notation "T" => toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
+
+/-- **Hastings' Lemma 3 on the chain, stage form** (arXiv:0705.2024v4, `law16.tex`
+lines 627–692, eq. `fwdback`). Let `Ω` be a unit vector with Schmidt decomposition
+`Ω = ∑ α, a α ψ_L(α) ⊗ ψ_R(α)` across the cut after `j` sites, with orthonormal families on
+both sides, and let `B_L = ∑ α, O α |ψ_L(α)⟩⟨ψ_L(α)| ⊗ 1` with `|O α| ≤ 1`; the source assumes
+`‖B_L‖ ≤ 1` and notes that this means `|O α| ≤ 1` (line 641). Let `A` be a
+contraction supported on a region disjoint from the buffer `[j - l, j + l)`, which is
+`X_{j-l+1, j+l}` in the source's one-based labels. Then
+`|⟨Ω, A B_L Ω⟩ − ⟨Ω, A Ω⟩⟨Ω, B_L Ω⟩| ≤ 3 √(2ε) + ε`.
+
+The hypothesis `hfact` is Lemma 1 (lines 246–267, eq. `prodapprox`) at the cut `j` and
+buffer length `l`: positive semidefinite contractions `O_B`, `O_L`, `O_R` supported in the
+buffer, on the first `j` sites and on the rest, whose product is `ε`-close to the projector
+onto `Ω`. The source's Lemma 1 asserts positive definite `O_B` with `ε = ε(l) = C₁ e^{-l/ξ'}`;
+by the note added (lines 912–943) its construction gives a positive `O_B` only after the
+replacement `O_B ↦ O_Bᴴ O_B`, which keeps `O_L` and `O_R` and makes the error of order
+`√ε(l)`, a rate `e^{-l/(2ξ')}`. Lemma 3 is applied here with that error. The commutations used
+in the source's proof (lines 670–682) are derived from the supports, and `B_L Ω = B_R Ω`
+(line 672) from the Schmidt decomposition.
+
+The source states eq. `fwdback` as an upper bound on a complex number; its proof bounds the
+absolute value, which is the form stated here. -/
+theorem norm_inner_mul_sub_le_of_factorization {j l : ℕ}
+    {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
+    {κ : Type*} [Fintype κ] (a : κ → ℂ)
+    {ψL : κ → EuclideanSpace ℂ (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 j))}
+    {ψR : κ → EuclideanSpace ℂ ((v : {v // v ∉ interval L 0 j}) → Fin q)}
+    (hψL : Orthonormal ℂ ψL) (hψR : Orthonormal ℂ ψR)
+    (hdec : WithLp.ofLp (ManyBody.cutVector (X := fun _ ↦ Fin q) (interval L 0 j) Ω) =
+      fun p ↦ ∑ α, a α * (WithLp.ofLp (ψL α) p.1 * WithLp.ofLp (ψR α) p.2))
+    {O : κ → ℂ} (hO : ∀ α, ‖O α‖ ≤ 1)
+    {A : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ} {SA : Finset (Fin L)}
+    (hA : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) A SA)
+    (hSA : Disjoint SA (interval L (j - l) (j + l))) (hA1 : ‖A‖ ≤ 1) {ε : ℝ}
+    (hfact : ∃ (OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
+      (SB SL SR : Finset (Fin L)),
+      OB.PosSemidef ∧ OL.PosSemidef ∧ OR.PosSemidef ∧ ‖OB‖ ≤ 1 ∧ ‖OL‖ ≤ 1 ∧ ‖OR‖ ≤ 1 ∧
+      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OB SB ∧
+      SB ⊆ interval L (j - l) (j + l) ∧
+      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OL SL ∧ SL ⊆ interval L 0 j ∧
+      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OR SR ∧ Disjoint SR (interval L 0 j) ∧
+      ‖OB * OL * OR - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))‖ ≤ ε) :
+    ‖⟪Ω, T (A * ManyBody.place (interval L 0 j) (schmidtDiagonal O ψL)) Ω⟫_ℂ -
+        ⟪Ω, T A Ω⟫_ℂ *
+          ⟪Ω, T (ManyBody.place (interval L 0 j) (schmidtDiagonal O ψL)) Ω⟫_ℂ‖ ≤
+      3 * Real.sqrt (2 * ε) + ε := by
+  obtain ⟨OB, OL, OR, SB, SL, SR, hOB, hOL, hOR, hOB1, hOL1, hOR1, hsB, hSB, hsL, hSL, hsR, hSR,
+    hprod⟩ := hfact
+  classical
+  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp
+    ((WithLp.ofLp_eq_zero (x := Ω)).not.mpr (norm_ne_zero_iff.mp (by simp [hΩ])))
+  have hBL1 : ‖ManyBody.place (X := fun _ ↦ Fin q) (interval L 0 j)
+      (schmidtDiagonal O ψL)‖ ≤ 1 :=
+    (l2_opNorm_reindex_le _ _ _).trans
+      ((l2_opNorm_kronecker_one_le _).trans (l2_opNorm_schmidtDiagonal_le_one hO hψL))
+  have hBR1 : ‖reindex (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 j)).symm
+      (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 j)).symm
+      ((1 : Matrix _ _ ℂ) ⊗ₖ schmidtDiagonal O ψR)‖ ≤ 1 :=
+    (l2_opNorm_reindex_le _ _ _).trans
+      ((l2_opNorm_one_kronecker_le _).trans (l2_opNorm_schmidtDiagonal_le_one hO hψR))
+  have hBA : Commute OB A :=
+    ManyBody.commute_of_mem_supportedOperators_of_disjoint hsB hA
+        (Finset.disjoint_of_subset_right hSB hSA).symm
+  have hRB : Commute OR (ManyBody.place (X := fun _ ↦ Fin q) (interval L 0 j)
+      (schmidtDiagonal O ψL)) :=
+    ManyBody.commute_of_mem_supportedOperators_of_disjoint hsR
+        (ManyBody.place_mem_supportedOperators _) hSR
+  have hBRL := (Entropy.commute_reindex_one_kronecker_of_isSupportedOn hsL hSL σ₀
+    (schmidtDiagonal O ψR)).symm
+  have hLR : Commute OL OR :=
+    ManyBody.commute_of_mem_supportedOperators_of_disjoint hsL hsR
+        (Finset.disjoint_of_subset_right hSL hSR).symm
+  have hL : ∀ α β, star (WithLp.ofLp (ψL α)) ⬝ᵥ WithLp.ofLp (ψL β) =
+      if α = β then 1 else 0 := fun α β ↦ by
+    rw [dotProduct_comm, ← EuclideanSpace.inner_eq_star_dotProduct]
+    exact orthonormal_iff_ite.mp hψL α β
+  have hR : ∀ α β, star (WithLp.ofLp (ψR α)) ⬝ᵥ WithLp.ofLp (ψR β) =
+      if α = β then 1 else 0 := fun α β ↦ by
+    rw [dotProduct_comm, ← EuclideanSpace.inner_eq_star_dotProduct]
+    exact orthonormal_iff_ite.mp hψR α β
+  have hB : T (ManyBody.place (X := fun _ ↦ Fin q) (interval L 0 j)
+      (schmidtDiagonal O ψL)) Ω = T (reindex (ManyBody.cutEquiv (fun _ ↦ Fin q)
+        (interval L 0 j)).symm (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 j)).symm
+      ((1 : Matrix _ _ ℂ) ⊗ₖ schmidtDiagonal O ψR)) Ω := by
+    rw [ManyBody.place, Entropy.toEuclideanCLM_reindex_cutEquiv_symm,
+      Entropy.toEuclideanCLM_reindex_cutEquiv_symm, hdec]
+    exact congrArg (fun f ↦ WithLp.toLp 2 (f ∘ ManyBody.cutEquiv _ _))
+      (Matrix.kronecker_one_mulVec_schmidt_eq_one_kronecker_mulVec a O
+        (fun α ↦ WithLp.ofLp (ψL α)) (fun α ↦ WithLp.ofLp (ψR α)) hL hR)
+  exact Matrix.norm_inner_sub_le_of_projector_factorization hΩ hOB hOL hOR hOB1 hOL1 hOR1 hprod hA1
+    hBL1 hBR1 hBA hRB hBRL hLR hB
+
+end TNLean.MPS.AreaLaw.Hastings
+
+end SchmidtDiagonalChain
+
+section CorrelationLemma
+
+open ManyBody (interval ChainInteraction)
+
+open Matrix
+
+open ManyBody (IsGapped groundSpace)
+open scoped InnerProductSpace Matrix.Norms.L2Operator ComplexOrder MatrixOrder
+
+namespace TNLean.MPS.AreaLaw
+
+open Hastings
+
+local notation "T" => toEuclideanCLM (𝕜 := ℂ)
+
+/-- **Hastings' correlation lemma.** With
+`s = max(2(40(chainLRVelocity R J - 1))/ΔE,80)` and `ξ' = 6s`, the correlation
+of a contraction away from the cut and a Schmidt-diagonal contraction is at most
+`3 √(2ε(l)) + ε(l)`, where `ε(l) = K s³ exp(-l/ξ')` and `K` depends only on `R`.
+Hastings, arXiv:0705.2024v4, Lemma 3, eq. `fwdback`, lines 627–692, with the
+positive-semidefinite and length conventions of the module docstring. -/
+theorem exists_norm_inner_mul_sub_le (R : ℕ) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ {J ΔE : ℝ}, 0 ≤ J → 0 < ΔE →
+      ∀ {L q : ℕ} [NeZero q] (h : ChainInteraction L q R) (_ : ∀ X, (h.term X).IsHermitian)
+          (_ : ∀ X, ‖h.term X‖ ≤ J) {E₀ : ℝ}
+      {Ω : EuclideanSpace ℂ (Fin L → Fin q)}, ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ ΔE →
+      groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
+      let s := max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80
+      ∀ (j l : ℕ) {ι : Type*} [Fintype ι] (a : ι → ℂ)
+        {ψL : ι → EuclideanSpace ℂ (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 j))}
+        {ψR : ι → EuclideanSpace ℂ ((v : {v // v ∉ interval L 0 j}) → Fin q)},
+        Orthonormal ℂ ψL → Orthonormal ℂ ψR →
+        WithLp.ofLp (ManyBody.cutVector (X := fun _ ↦ Fin q) (interval L 0 j) Ω) =
+          (fun p ↦ ∑ α, a α * (WithLp.ofLp (ψL α) p.1 * WithLp.ofLp (ψR α) p.2)) →
+        ∀ {O : ι → ℂ}, (∀ α, ‖O α‖ ≤ 1) →
+        ∀ {A : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ} {SA : Finset (Fin L)},
+        ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) A SA →
+        Disjoint SA (interval L (j - l) (j + l)) → ‖A‖ ≤ 1 →
+        ‖⟪Ω, T (A * ManyBody.place (interval L 0 j) (schmidtDiagonal O ψL)) Ω⟫_ℂ -
+            ⟪Ω, T A Ω⟫_ℂ *
+              ⟪Ω, T (ManyBody.place (interval L 0 j) (schmidtDiagonal O ψL)) Ω⟫_ℂ‖ ≤
+          3 * Real.sqrt (2 * (K * s ^ 3 *
+              Real.exp (-(l / (6 * s))))) +
+            K * s ^ 3 *
+              Real.exp (-(l / (6 * s))) := by
+  obtain ⟨K, hK, hF⟩ := exists_projectorFactorization_posSemidef_source R
+  refine ⟨K, hK, ?_⟩
+  intro J ΔE hJ hΔ L q _ h hh hhJ E₀ Ω hΩ hgap hspan s j l ι _ a ψL ψR hψL hψR hdec O hO
+      A SA hA hSA hA1
+  obtain ⟨OB, OL, OR, hOB, hOL, hOR, -, hOB1, hsB, hsL, hsR, herr⟩ := hF hJ hΔ h hh hhJ
+      hΩ hgap hspan j l
+  exact norm_inner_mul_sub_le_of_factorization hΩ a hψL hψR hdec hO hA hSA hA1
+    ⟨OB, OL, OR, _, _, _, hOB, nonneg_iff_posSemidef.mp hOL.nonneg,
+      nonneg_iff_posSemidef.mp hOR.nonneg, hOB1, hOL.norm_le, hOR.norm_le,
+      hsB, subset_rfl, hsL, subset_rfl, hsR, disjoint_compl_left, herr⟩
+
+end TNLean.MPS.AreaLaw
+
+end CorrelationLemma

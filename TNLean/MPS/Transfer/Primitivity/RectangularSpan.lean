@@ -61,7 +61,7 @@ open scoped Matrix
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-! ## Blocked fixed-length matrix spanning -/
 
@@ -74,14 +74,14 @@ word lengths of both the column and row eigenvectors.
 ### Conclusion:
 `Kraus.wordSpan A ((D - 1 + (m_blocked + (D - 1))) * L) = ⊤`. -/
 theorem wielandt_blocked_assembly [NeZero D]
-    (A : MPSTensor d D)
-    (hNormal : Kraus.IsNormal (ι := Fin d) (n := Fin D) A)
+    (A : MPTensor α (Fin D))
+    (hNormal : Kraus.IsNormal A)
     (L : ℕ) (hL : 0 < L)
-    (σ₀ : Fin L → Fin d)
+    (σ₀ : Fin L → α)
     (φ : Fin D → ℂ) (hφ : φ ≠ 0)
     (μ : ℂ) (hμ : μ ≠ 0)
     (heigφ : Kraus.evalWord A (List.ofFn σ₀) *ᵥ φ = μ • φ)
-    (τ₀ : Fin L → Fin d)
+    (τ₀ : Fin L → α)
     (ψ : Fin D → ℂ) (hψ : ψ ≠ 0)
     (ν : ℂ) (hν : ν ≠ 0)
     (heigψ : (Kraus.evalWord A (List.ofFn τ₀))ᵀ *ᵥ ψ = ν • ψ)
@@ -89,27 +89,11 @@ theorem wielandt_blocked_assembly [NeZero D]
     (hRankOne :
       Matrix.vecMulVec φ ψ ∈ Kraus.wordSpan (Kraus.block A L) m_blocked) :
     Kraus.wordSpan A ((D - 1 + (m_blocked + (D - 1))) * L) = ⊤ := by
-  -- The Wielandt step is stated for numbered letters: number the blocks of length `L`.
-  set e := Kraus.decodeBlockEquiv d L
-  set B := Kraus.reindexPhysical e (Kraus.block A L)
-  have hWS : ∀ k, Kraus.wordSpan B k = Kraus.wordSpan A (k * L) := fun k ↦ by
-    rw [Kraus.wordSpan_eq_of_range_eq (K := B) (e.surjective.range_comp _), Kraus.wordSpan_block]
-  have hB : ∀ σ : Fin L → Fin d, B (e.symm σ) = Kraus.evalWord A (List.ofFn σ) := fun σ ↦ by
-    simp [B, Kraus.reindexPhysical]
-  have heigφ_B : B (e.symm σ₀) *ᵥ φ = μ • φ := by rw [hB]; exact heigφ
-  have heigψ_B : (B (e.symm τ₀))ᵀ *ᵥ ψ = ν • ψ := by rw [hB]; exact heigψ
-  have hNormalB : Kraus.IsNormal B := by
-    obtain ⟨N, hNpos, hN⟩ := hNormal.block hL
-    refine ⟨N, hNpos, ?_⟩
-    change Kraus.wordSpan B N = ⊤
-    rw [hWS, ← Kraus.wordSpan_block]
-    exact hN
-  have hRankOneB : Matrix.vecMulVec φ ψ ∈ Kraus.wordSpan B m_blocked := by
-    rwa [hWS, ← Kraus.wordSpan_block]
-  have hBtop : Kraus.wordSpan B ((D - 1) + (m_blocked + (D - 1))) = ⊤ :=
-    Kraus.wielandt_lemma2b_conditional B hNormalB (e.symm σ₀) μ hμ φ hφ heigφ_B
-      (e.symm τ₀) ν hν ψ hψ heigψ_B hRankOneB
-  rwa [hWS] at hBtop
+  have hBtop : Kraus.wordSpan (Kraus.block A L) ((D - 1) + (m_blocked + (D - 1))) = ⊤ :=
+    Kraus.wielandt_lemma2b_conditional (Kraus.block A L) (hNormal.block hL)
+      σ₀ μ hμ φ hφ (by simpa [Kraus.block_apply] using heigφ)
+      τ₀ ν hν ψ hψ (by simpa [Kraus.block_apply] using heigψ) hRankOne
+  rwa [Kraus.wordSpan_block] at hBtop
 
 end MPSTensor
 
@@ -121,14 +105,14 @@ open scoped Matrix
 
 namespace MPSTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- **Wielandt Lemma 2(b), unconditional version.**
 
 For any normal MPS tensor `A` with positive bond dimension, some fixed-length
 word span is the full matrix algebra. -/
 theorem wielandt_lemma2b [NeZero D]
-    (A : MPSTensor d D) (hN : Kraus.IsNormal A) :
+    (A : MPTensor α (Fin D)) (hN : Kraus.IsNormal A) :
     ∃ N : ℕ, Kraus.wordSpan A N = ⊤ := by
   classical
   obtain ⟨N₀, hN₀pos, hN₀⟩ := hN
@@ -152,12 +136,12 @@ namespace MPSTensor
 
 open Module
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- Under normality, some rectangular span equals the full range of left
 multiplication. -/
 theorem exists_rectSpan_eq_range_of_isNormal
-    (P : Matrix (Fin D) (Fin D) ℂ) (A : MPSTensor d D)
+    (P : Matrix (Fin D) (Fin D) ℂ) (A : MPTensor α (Fin D))
     (hN : Kraus.IsNormal A) :
     ∃ n, Kraus.rectSpan P A n = LinearMap.range (LinearMap.mulLeft ℂ P) := by
   obtain ⟨N₀, _hN₀pos, hN₀⟩ := hN
@@ -172,11 +156,11 @@ section
 open scoped Matrix
 namespace MPSTensor
 open Module Matrix Wielandt
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- Under normality, the sharp rank-one conclusion holds at the exact word length. -/
 theorem vecMulVec_eigenvector_exact_wordSpan [NeZero D]
-    (A : MPSTensor d D) (i₀ : Fin d) (hN : Kraus.IsNormal A)
+    (A : MPTensor α (Fin D)) (i₀ : α) (hN : Kraus.IsNormal A)
     (hNotInv : ¬ IsUnit (toLin' (A i₀))) {φ : Fin D → ℂ} {μ : ℂ} (hμ : μ ≠ 0)
     (heig : A i₀ *ᵥ φ = μ • φ) :
     ∀ ψ : Fin D → ℂ, vecMulVec φ ψ ∈ Kraus.wordSpan A (D ^ 2 - D + 1) := by

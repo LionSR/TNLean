@@ -9,9 +9,9 @@ seven instead of the stated bound six, as shown in
 
 \begin{definition}[Regional parity projections and replacement]
     \label{def:alvv_ff_regional_replacement}
-    \lean{TNLean.MPS.AreaLaw.ALVV.restrictedTerm,
-        TNLean.MPS.AreaLaw.ALVV.regionalProjection,
-        TNLean.MPS.AreaLaw.ALVV.regionalReplacement}
+    \lean{ContinuousLinearMap.restrictedTerm,
+        ContinuousLinearMap.regionalProjection,
+        ContinuousLinearMap.regionalReplacement}
     \leanok
     Let $h_0,\ldots,h_{m-1}$ be orthogonal projections on a real or
     complex Hilbert space. Extend the family by zero when necessary.
@@ -29,10 +29,10 @@ seven instead of the stated bound six, as shown in
 
 \begin{lemma}[Projections of the common kernels]
     \label{lem:alvv_ff_common_kernel_layers}
-    \lean{TNLean.MPS.AreaLaw.ALVV.isStarProjection_restrictedTerm,
-        TNLean.MPS.AreaLaw.ALVV.commute_restrictedTerm,
-        TNLean.MPS.AreaLaw.ALVV.isStarProjection_regionalProjection,
-        TNLean.MPS.AreaLaw.ALVV.sub_regionalProjection_apply_eq_zero_iff}
+    \lean{ContinuousLinearMap.isStarProjection_restrictedTerm,
+        ContinuousLinearMap.commute_restrictedTerm,
+        ContinuousLinearMap.isStarProjection_regionalProjection,
+        ContinuousLinearMap.sub_regionalProjection_apply_eq_zero_iff}
     \leanok
     \uses{def:alvv_ff_regional_replacement}
     For a commuting selected family, $P_S$ is an orthogonal projection
@@ -51,10 +51,10 @@ seven instead of the stated bound six, as shown in
 
 \begin{lemma}[Preservation of the full ground space]
     \label{thm:alvv_ff_regional_kernel}
-    \lean{TNLean.MPS.AreaLaw.ALVV.regionalReplacement_apply_eq_zero_iff,
-        TNLean.MPS.AreaLaw.ALVV.ker_regionalReplacement,
-        TNLean.MPS.AreaLaw.ALVV.regionalReplacement_frustrationFree,
-        TNLean.MPS.AreaLaw.ALVV.isPositive_regionalReplacement}
+    \lean{ContinuousLinearMap.regionalReplacement_apply_eq_zero_iff,
+        ContinuousLinearMap.ker_regionalReplacement,
+        ContinuousLinearMap.regionalReplacement_frustrationFree,
+        ContinuousLinearMap.isPositive_regionalReplacement}
     \leanok
     \uses{def:alvv_ff_regional_replacement}
     The operator $\widetilde H$ in
@@ -79,7 +79,7 @@ seven instead of the stated bound six, as shown in
 
 \begin{lemma}[Splitting a commuting layer]
     \label{lem:alvv_ff_layer_split}
-    \lean{TNLean.MPS.AreaLaw.ALVV.regionalProjection_mul_complement}
+    \lean{ContinuousLinearMap.regionalProjection_mul_complement}
     \leanok
     \uses{def:alvv_ff_regional_replacement}
     If the full family commutes, then $P_SP_{S^c}=P_{\{0,\ldots,m-1\}}$,
@@ -93,8 +93,8 @@ seven instead of the stated bound six, as shown in
 
 \begin{definition}[Collapsed and ordered parity families]
     \label{def:alvv_ff_collapsed_layers}
-    \lean{TNLean.MPS.AreaLaw.ALVV.collapsedLayer,
-        TNLean.MPS.AreaLaw.ALVV.parityOrderedTerm}
+    \lean{ContinuousLinearMap.collapsedLayer,
+        ContinuousLinearMap.parityOrderedTerm}
     \leanok
     \uses{def:alvv_ff_regional_replacement}
     Let $e_i,o_i$ be two families, each commuting within itself.
@@ -108,13 +108,13 @@ seven instead of the stated bound six, as shown in
 
 \begin{lemma}[Equality of the detectability products]
     \label{lem:alvv_ff_detectability_identity}
-    \lean{TNLean.MPS.AreaLaw.ALVV.isStarProjection_collapsedLayer,
-        TNLean.MPS.AreaLaw.ALVV.commute_collapsedLayer,
-        TNLean.MPS.AreaLaw.ALVV.complementProd_collapsedLayer,
-        TNLean.MPS.AreaLaw.ALVV.sum_collapsedLayer,
-        TNLean.MPS.AreaLaw.ALVV.isStarProjection_parityOrderedTerm,
-        TNLean.MPS.AreaLaw.ALVV.complementProd_parityOrderedTerm,
-        TNLean.MPS.AreaLaw.ALVV.sum_parityOrderedTerm}
+    \lean{ContinuousLinearMap.isStarProjection_collapsedLayer,
+        ContinuousLinearMap.commute_collapsedLayer,
+        ContinuousLinearMap.complementProd_collapsedLayer,
+        ContinuousLinearMap.sum_collapsedLayer,
+        ContinuousLinearMap.isStarProjection_parityOrderedTerm,
+        ContinuousLinearMap.complementProd_parityOrderedTerm,
+        ContinuousLinearMap.sum_parityOrderedTerm}
     \leanok
     \uses{def:alvv_ff_collapsed_layers}
     Each collapsed parity family consists of commuting orthogonal
@@ -135,7 +135,7 @@ seven instead of the stated bound six, as shown in
 
 \begin{lemma}[Converse after regional collapse]
     \label{lem:alvv_ff_collapsed_converse}
-    \lean{TNLean.MPS.AreaLaw.ALVV.collapsedLayer_converse}
+    \lean{ContinuousLinearMap.collapsedLayer_converse}
     \leanok
     \uses{def:alvv_ff_collapsed_layers}
     Let $\widetilde H$ be the sum of the two collapsed parity families.
@@ -152,7 +152,7 @@ seven instead of the stated bound six, as shown in
 
 \begin{lemma}[Orthogonal-complement preservation]
     \label{lem:alvv_ff_orthogonal_preservation}
-    \lean{TNLean.MPS.AreaLaw.ALVV.complementProd_mem_orthogonal}
+    \lean{ContinuousLinearMap.complementProd_mem_orthogonal}
     \leanok
     The complementary product of finitely many orthogonal projections
     preserves the orthogonal complement of their common kernel.
@@ -166,7 +166,7 @@ seven instead of the stated bound six, as shown in
 
 \begin{lemma}[Gap comparison for two collapsed parity families]
     \label{thm:alvv_ff_collapsed_gap}
-    \lean{TNLean.MPS.AreaLaw.ALVV.collapsedLayer_gap}
+    \lean{ContinuousLinearMap.collapsedLayer_gap}
     \leanok
     \uses{def:alvv_ff_collapsed_layers}
     Suppose every projection among the first $2m$ members of the
@@ -196,7 +196,7 @@ seven instead of the stated bound six, as shown in
 
 \begin{lemma}[A linear lower bound in the normalized regime]
     \label{cor:alvv_ff_gap_ratio}
-    \lean{TNLean.MPS.AreaLaw.ALVV.gap_ratio_le}
+    \lean{ContinuousLinearMap.gap_ratio_le}
     \leanok
     For $0<\gamma\le1$,
     $\gamma/15\le\gamma/[3(\gamma+2^2)]$.

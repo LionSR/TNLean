@@ -18,12 +18,14 @@ site. Identity physical weights give the Gram inner product. The scalar
 caps and the zero-length case are included.
 -/
 
-open Matrix
+open Matrix BoundarySDP
 open scoped BigOperators Kronecker InnerProductSpace Matrix
 
 namespace TNLean.MPS.AreaLaw
 
 namespace RationalRectMatrixCode
+
+open BoundarySDP.RationalRectMatrixCode
 
 /-- A weighted mixed transfer matrix on paired virtual coordinates, with one
 finite physical-pair sum for each entry. -/

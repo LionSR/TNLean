@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Algebra.Combinatorics.FinsetEnumeration
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Query
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveConstruction
 
@@ -43,21 +44,6 @@ abbrev LVVProgram (q : ℕ) (α : Type) : Type 1 := FreeM (LinearAlgebraQuery q)
 open LinearAlgebraQuery
 
 /-! ## Finite-set bookkeeping -/
-
-/-- A finite union over the elements of a set satisfying a predicate, written as a union of
-conditional sets. -/
-theorem Finset.biUnion_ite_empty {α β : Type*} [DecidableEq β] (s : Finset α) (p : α → Prop)
-    [DecidablePred p] (g : α → Finset β) :
-    (s.biUnion fun x ↦ if p x then g x else ∅) = (s.filter p).biUnion g := by
-  ext v
-  simp only [Finset.mem_biUnion, Finset.mem_filter]
-  constructor
-  · rintro ⟨x, hx, hv⟩
-    split_ifs at hv with hp
-    · exact ⟨x, ⟨hx, hp⟩, hv⟩
-    · exact absurd hv (Finset.notMem_empty v)
-  · rintro ⟨x, ⟨hx, hp⟩, hv⟩
-    exact ⟨x, hx, by simpa only [hp, ↓reduceIte] using hv⟩
 
 /-- The left columns, in the gluing coordinates, of one vector on the left block and a bond
 of dimension `m`. LVV13, `algo53.tex`, lines 477--478. -/

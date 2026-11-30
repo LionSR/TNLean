@@ -17,12 +17,14 @@ rational local operator entries and the two rational MPS representations
 are used in this calculation.
 -/
 
-open Matrix
+open Matrix BoundarySDP
 open scoped BigOperators Kronecker InnerProductSpace Matrix
 
 namespace TNLean.MPS.AreaLaw
 
 namespace RationalRectMatrixCode
+
+open BoundarySDP.RationalRectMatrixCode
 
 /-- Rational coordinates of one physical matrix unit. -/
 def matrixUnit {q : ℕ} (a b : Fin q) : RationalRectMatrixCode (Fin q) (Fin q) :=

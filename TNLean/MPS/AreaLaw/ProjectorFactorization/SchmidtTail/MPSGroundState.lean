@@ -8,7 +8,6 @@ import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
 import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 import QICLean.ManyBody.Hamiltonian.GroundSpace
 import TNLean.MPS.AreaLaw.ProjectorFactorization.PositiveFactorization
-import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SchmidtTailConstraint
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SchmidtTailMPS
 
 /-!
