@@ -65,24 +65,31 @@ open scoped ComplexOrder Kronecker Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ} (U : MPOTensor d D)
+section SourceWeight
+
+variable {α : Type*} [DecidableEq α] {D : ℕ}
 
 /-- The first source-cut weight in product-index order.
 
 The row of `sourceCutM₁` is (up physical, right virtual), which is precisely
 the external-leg order of the paper's $X_1$.  Hence the graphical weight is
-represented literally as $I_d\otimes\rho$. This is arXiv:1703.09188,
+represented literally as $I_\alpha\otimes\rho$. This is arXiv:1703.09188,
 `Y1Y1X1X1` and Figure `II_X2bX1b.png` (lines 487--524). -/
 noncomputable def sourceWeight (ρ : Matrix (Fin D) (Fin D) ℂ) :
-    Matrix (Fin d × Fin D) (Fin d × Fin D) ℂ :=
-  (1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ ρ
+    Matrix (α × Fin D) (α × Fin D) ℂ :=
+  (1 : Matrix α α ℂ) ⊗ₖ ρ
 
 /-- A positive-definite virtual weight gives a positive-definite product-index source weight.
 This supplies the square root and inverse square root used in arXiv:1703.09188,
 `Y1Y1X1X1` and `Z1Z2` (lines 487--502). -/
-theorem sourceWeight_posDef {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) :
-    (sourceWeight (d := d) ρ).PosDef :=
-  Matrix.PosDef.one.kronecker hρ
+theorem sourceWeight_posDef [Finite α] {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) :
+    (sourceWeight (α := α) ρ).PosDef := by
+  have := Fintype.ofFinite α
+  exact Matrix.PosDef.one.kronecker hρ
+
+end SourceWeight
+
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} (U : MPTensor (α × α) (Fin D))
 
 /-- A compact SVD transported to a product-index source cut and its paper rank.
 This is the coordinate form of arXiv:1703.09188, `eq:sf-svd` (lines 479--486). -/
@@ -177,21 +184,23 @@ private noncomputable def productCompactSVD
 This is arXiv:1703.09188, `eq:sf-svd` for $\mathcal M_1$ (lines 479--486). -/
 noncomputable def sourceSVD₁ :
     SourceCutSVD (sourceCutM₁ U) r[U] :=
-  productCompactSVD (sourceCutM₁ U) (sourceCutM₁Fin U)
-    (finProdFinEquiv (m := d) (n := D)).symm
-    (finProdFinEquiv (m := D) (n := d)).symm
-    (by simp [sourceCutM₁Fin, Matrix.reindex_apply])
-    (sourceCutM₁_rank_eq_sourceCutM₁Fin_rank U).symm
+  let eRow := (Fintype.equivFin (α × Fin D)).symm
+  let eCol := (Fintype.equivFin (Fin D × α)).symm
+  let MFin := Matrix.reindex eRow.symm eCol.symm (sourceCutM₁ U)
+  productCompactSVD (sourceCutM₁ U) MFin eRow eCol
+    (by simp [MFin, Matrix.reindex_apply])
+    (by simp [MFin, rightRank])
 
 /-- The product-index compact SVD of the second source cut, with intermediate dimension $\ell$.
 This is arXiv:1703.09188, `eq:sf-svd` for $\mathcal M_2$ (lines 479--486). -/
 noncomputable def sourceSVD₂ :
     SourceCutSVD (sourceCutM₂ U) ℓ[U] :=
-  productCompactSVD (sourceCutM₂ U) (sourceCutM₂Fin U)
-    (finProdFinEquiv (m := D) (n := d)).symm
-    (finProdFinEquiv (m := d) (n := D)).symm
-    (by simp [sourceCutM₂Fin, Matrix.reindex_apply])
-    (sourceCutM₂_rank_eq_sourceCutM₂Fin_rank U).symm
+  let eRow := (Fintype.equivFin (Fin D × α)).symm
+  let eCol := (Fintype.equivFin (α × Fin D)).symm
+  let MFin := Matrix.reindex eRow.symm eCol.symm (sourceCutM₂ U)
+  productCompactSVD (sourceCutM₂ U) MFin eRow eCol
+    (by simp [MFin, Matrix.reindex_apply])
+    (by simp [MFin, leftRank])
 
 /-- The left multiplication by a row coisometry is injective on row vectors. -/
 theorem vecMul_injective_of_isCoisometry {m k : Type*} [Fintype m] [Fintype k]
@@ -204,59 +213,59 @@ theorem vecMul_injective_of_isCoisometry {m k : Type*} [Fintype m] [Fintype k]
     _ = y ᵥ* (V * Vᴴ) := Matrix.vecMul_vecMul _ _ _
     _ = y := by rw [hV, Matrix.vecMul_one]
 
-/-- The positive normalization matrix $A=V_1(I_d\otimes\rho)V_1^*$ from
+/-- The positive normalization matrix $A=V_1(I_\alpha\otimes\rho)V_1^*$ from
 arXiv:1703.09188, `Y1Y1X1X1` (lines 487--494). -/
 noncomputable def sourceGram₁ (ρ : Matrix (Fin D) (Fin D) ℂ) :
     Matrix (Fin r[U]) (Fin r[U]) ℂ :=
-  (sourceSVD₁ U).V * sourceWeight (d := d) ρ * (sourceSVD₁ U).Vᴴ
+  (sourceSVD₁ U).V * sourceWeight (α := α) ρ * (sourceSVD₁ U).Vᴴ
 
 /-- The first source normalization matrix is positive definite when $\rho$ is.
 This justifies the inverse square root in arXiv:1703.09188, `Y1Y1X1X1` (lines 487--494). -/
 theorem sourceGram₁_posDef {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hρ : ρ.PosDef) : (sourceGram₁ U ρ).PosDef :=
-  (sourceWeight_posDef (d := d) hρ).mul_mul_conjTranspose_same
+  (sourceWeight_posDef (α := α) hρ).mul_mul_conjTranspose_same
     (vecMul_injective_of_isCoisometry (sourceSVD₁ U).V_coisometry)
 
 /-- The weighted factor $X_1=V_1^*A^{-1/2}$ from arXiv:1703.09188,
 `Y1Y1X1X1` (lines 487--494). -/
 noncomputable def sourceX₁ (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
-    Matrix (Fin d × Fin D) (Fin r[U]) ℂ :=
+    Matrix (α × Fin D) (Fin r[U]) ℂ :=
   (sourceSVD₁ U).Vᴴ * (sourceGram₁_posDef U hρ).posSemidef.supportInvSqrt
 
 /-- The weighted factor $Y_1=A^{1/2}D_1U_1$ determined by
 $\mathcal M_1=X_1Y_1$, arXiv:1703.09188, `eq:sf-svd`--`Y1Y1X1X1` (lines 479--494). -/
 noncomputable def sourceY₁ (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
-    Matrix (Fin r[U]) (Fin D × Fin d) ℂ :=
+    Matrix (Fin r[U]) (Fin D × α) ℂ :=
   (sourceGram₁_posDef U hρ).isHermitian.cfc Real.sqrt *
     (sourceSVD₁ U).diagonal * (sourceSVD₁ U).U
 
 /-- The factor $Z_1=U_1^*D_1^{-1}A^{-1/2}$ from arXiv:1703.09188,
 `Z1Z2` (lines 495--502). -/
 noncomputable def sourceZ₁ (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
-    Matrix (Fin D × Fin d) (Fin r[U]) ℂ :=
+    Matrix (Fin D × α) (Fin r[U]) ℂ :=
   (sourceSVD₁ U).Uᴴ * (sourceSVD₁ U).inverseDiagonal *
     (sourceGram₁_posDef U hρ).posSemidef.supportInvSqrt
 
 /-- The ordinary factor $X_2=V_2^*$ from arXiv:1703.09188,
 `Y1Y1X1X1` (lines 487--494). -/
-noncomputable def sourceX₂ : Matrix (Fin D × Fin d) (Fin ℓ[U]) ℂ :=
+noncomputable def sourceX₂ : Matrix (Fin D × α) (Fin ℓ[U]) ℂ :=
   (sourceSVD₂ U).Vᴴ
 
 /-- The ordinary factor $Y_2=D_2U_2$ determined by
 $\mathcal M_2=X_2Y_2$, arXiv:1703.09188, `eq:sf-svd` (lines 479--494). -/
-noncomputable def sourceY₂ : Matrix (Fin ℓ[U]) (Fin d × Fin D) ℂ :=
+noncomputable def sourceY₂ : Matrix (Fin ℓ[U]) (α × Fin D) ℂ :=
   (sourceSVD₂ U).diagonal * (sourceSVD₂ U).U
 
 /-- The factor $Z_2=U_2^*D_2^{-1}$ from arXiv:1703.09188,
 `Z1Z2` (lines 495--502). -/
-noncomputable def sourceZ₂ : Matrix (Fin d × Fin D) (Fin ℓ[U]) ℂ :=
+noncomputable def sourceZ₂ : Matrix (α × Fin D) (Fin ℓ[U]) ℂ :=
   (sourceSVD₂ U).Uᴴ * (sourceSVD₂ U).inverseDiagonal
 
 /-- Entry formula for the weighted factor $X_1$ from arXiv:1703.09188,
 `Y1Y1X1X1` (lines 487--494). -/
 @[simp]
 theorem sourceX₁_apply (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (a : Fin d × Fin D) (q : Fin r[U]) :
+    (a : α × Fin D) (q : Fin r[U]) :
     sourceX₁ U ρ hρ a q = ∑ k,
       star ((sourceSVD₁ U).V k a) *
         (sourceGram₁_posDef U hρ).posSemidef.supportInvSqrt k q := by
@@ -266,7 +275,7 @@ theorem sourceX₁_apply (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
 `eq:sf-svd`--`Y1Y1X1X1` (lines 479--494). -/
 @[simp]
 theorem sourceY₁_apply (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (q : Fin r[U]) (b : Fin D × Fin d) :
+    (q : Fin r[U]) (b : Fin D × α) :
     sourceY₁ U ρ hρ q b = ∑ k,
       (∑ l, (sourceGram₁_posDef U hρ).isHermitian.cfc Real.sqrt q l *
         (sourceSVD₁ U).diagonal l k) * (sourceSVD₁ U).U k b := by
@@ -276,7 +285,7 @@ theorem sourceY₁_apply (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
 `Z1Z2` (lines 495--502). -/
 @[simp]
 theorem sourceZ₁_apply (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (b : Fin D × Fin d) (q : Fin r[U]) :
+    (b : Fin D × α) (q : Fin r[U]) :
     sourceZ₁ U ρ hρ b q = ∑ k,
       (∑ l, star ((sourceSVD₁ U).U l b) * (sourceSVD₁ U).inverseDiagonal l k) *
         (sourceGram₁_posDef U hρ).posSemidef.supportInvSqrt k q := by
@@ -285,20 +294,20 @@ theorem sourceZ₁_apply (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
 /-- Entry formula for the ordinary factor $X_2$ from arXiv:1703.09188,
 `Y1Y1X1X1` (lines 487--494). -/
 @[simp]
-theorem sourceX₂_apply (a : Fin D × Fin d) (q : Fin ℓ[U]) :
+theorem sourceX₂_apply (a : Fin D × α) (q : Fin ℓ[U]) :
     sourceX₂ U a q = star ((sourceSVD₂ U).V q a) := rfl
 
 /-- Entry formula for the ordinary factor $Y_2$ from arXiv:1703.09188,
 `eq:sf-svd` (lines 479--494). -/
 @[simp]
-theorem sourceY₂_apply (q : Fin ℓ[U]) (b : Fin d × Fin D) :
+theorem sourceY₂_apply (q : Fin ℓ[U]) (b : α × Fin D) :
     sourceY₂ U q b = ∑ k, (sourceSVD₂ U).diagonal q k * (sourceSVD₂ U).U k b := by
   simp [sourceY₂, Matrix.mul_apply]
 
 /-- Entry formula for the ordinary factor $Z_2$ from arXiv:1703.09188,
 `Z1Z2` (lines 495--502). -/
 @[simp]
-theorem sourceZ₂_apply (b : Fin d × Fin D) (q : Fin ℓ[U]) :
+theorem sourceZ₂_apply (b : α × Fin D) (q : Fin ℓ[U]) :
     sourceZ₂ U b q = ∑ k,
       star ((sourceSVD₂ U).U k b) * (sourceSVD₂ U).inverseDiagonal k q := by
   simp [sourceZ₂, Matrix.mul_apply]
@@ -306,28 +315,28 @@ theorem sourceZ₂_apply (b : Fin d × Fin D) (q : Fin ℓ[U]) :
 /-- The six source factors and their algebraic identities from arXiv:1703.09188,
 `eq:sf-svd`--`YZ=1` (lines 479--506).
 
-Here `X₁` has the paper's weighted normalization for $I_d\otimes\rho$ (represented as
+Here `X₁` has the paper's weighted normalization for $I_\alpha\otimes\rho$ (represented as
 `sourceWeight ρ`), while `X₂` has the ordinary isometry normalization. -/
 structure SourceFactors (ρ : Matrix (Fin D) (Fin D) ℂ) where
   /-- The weighted left factor of the first source cut. -/
-  X₁ : Matrix (Fin d × Fin D) (Fin r[U]) ℂ
+  X₁ : Matrix (α × Fin D) (Fin r[U]) ℂ
   /-- The right factor of the first source cut. -/
-  Y₁ : Matrix (Fin r[U]) (Fin D × Fin d) ℂ
+  Y₁ : Matrix (Fin r[U]) (Fin D × α) ℂ
   /-- The right inverse of `Y₁` defined by arXiv:1703.09188, `Z1Z2`. -/
-  Z₁ : Matrix (Fin D × Fin d) (Fin r[U]) ℂ
+  Z₁ : Matrix (Fin D × α) (Fin r[U]) ℂ
   /-- The isometric left factor of the second source cut. -/
-  X₂ : Matrix (Fin D × Fin d) (Fin ℓ[U]) ℂ
+  X₂ : Matrix (Fin D × α) (Fin ℓ[U]) ℂ
   /-- The right factor of the second source cut. -/
-  Y₂ : Matrix (Fin ℓ[U]) (Fin d × Fin D) ℂ
+  Y₂ : Matrix (Fin ℓ[U]) (α × Fin D) ℂ
   /-- The right inverse of `Y₂` defined by arXiv:1703.09188, `Z1Z2`. -/
-  Z₂ : Matrix (Fin d × Fin D) (Fin ℓ[U]) ℂ
+  Z₂ : Matrix (α × Fin D) (Fin ℓ[U]) ℂ
   /-- The exact first source-cut factorization, arXiv:1703.09188, `eq:sf-svd`. -/
   sourceCutM₁_eq : sourceCutM₁ U = X₁ * Y₁
   /-- The exact second source-cut factorization, arXiv:1703.09188, `eq:sf-svd`. -/
   sourceCutM₂_eq : sourceCutM₂ U = X₂ * Y₂
-  /-- The weighted normalization $X_1^*(I_d\otimes\rho)X_1=I$,
+  /-- The weighted normalization $X_1^*(I_\alpha\otimes\rho)X_1=I$,
   arXiv:1703.09188, `Y1Y1X1X1`. -/
-  X₁_weighted_isometry : X₁ᴴ * sourceWeight (d := d) ρ * X₁ = 1
+  X₁_weighted_isometry : X₁ᴴ * sourceWeight (α := α) ρ * X₁ = 1
   /-- The normalization $X_2^*X_2=I$, arXiv:1703.09188, `Y1Y1X1X1`. -/
   X₂_isometry : X₂.IsIsometry
   /-- The right-inverse identity $Y_1Z_1=I$, arXiv:1703.09188, `YZ=1`. -/
@@ -338,7 +347,7 @@ structure SourceFactors (ρ : Matrix (Fin D) (Fin D) ℂ) where
 /-- Construct the paper's source factors from compact SVD and a positive-definite virtual weight.
 
 For the first cut, if $V_1^*D_1U_1$ is the compact SVD and
-$A=V_1(I_d\otimes\rho)V_1^*$, then
+$A=V_1(I_\alpha\otimes\rho)V_1^*$, then
 $X_1=V_1^*A^{-1/2}$, $Y_1=A^{1/2}D_1U_1$, and
 $Z_1=U_1^*D_1^{-1}A^{-1/2}$. The second cut uses
 $X_2=V_2^*$, $Y_2=D_2U_2$, and $Z_2=U_2^*D_2^{-1}$.
@@ -371,13 +380,13 @@ noncomputable def sourceFactors (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosD
   have hcut₂ : sourceCutM₂ U = X₂ * Y₂ := by
     rw [S₂.factorization]
     simp only [X₂, Y₂, sourceX₂, sourceY₂, S₂, Matrix.mul_assoc]
-  have hX₁ : X₁ᴴ * sourceWeight (d := d) ρ * X₁ = 1 := by
-    change (S₁.Vᴴ * AinvSqrt)ᴴ * sourceWeight (d := d) ρ *
+  have hX₁ : X₁ᴴ * sourceWeight (α := α) ρ * X₁ = 1 := by
+    change (S₁.Vᴴ * AinvSqrt)ᴴ * sourceWeight (α := α) ρ *
       (S₁.Vᴴ * AinvSqrt) = 1
     rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
       hA.posSemidef.supportInvSqrt_isHermitian.eq]
     calc
-      AinvSqrt * S₁.V * sourceWeight (d := d) ρ * (S₁.Vᴴ * AinvSqrt) =
+      AinvSqrt * S₁.V * sourceWeight (α := α) ρ * (S₁.Vᴴ * AinvSqrt) =
           AinvSqrt * sourceGram₁ U ρ * AinvSqrt := by
         simp [sourceGram₁, S₁, AinvSqrt, Matrix.mul_assoc]
       _ = hA.posSemidef.supportProj :=
@@ -430,8 +439,8 @@ theorem sourceCutM₂_eq_sourceX₂_mul_sourceY₂ :
 @[simp]
 theorem sourceX₁_mul_sourceY₁_apply
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (i : Fin d) (β : Fin D) (α : Fin D) (j : Fin d) :
-    (sourceX₁ U ρ hρ * sourceY₁ U ρ hρ) (i, β) (α, j) = U (i, j) α β := by
+    (i : α) (b : Fin D) (a : Fin D) (j : α) :
+    (sourceX₁ U ρ hρ * sourceY₁ U ρ hρ) (i, b) (a, j) = U (i, j) a b := by
   rw [← sourceCutM₁_eq_sourceX₁_mul_sourceY₁ U ρ hρ]
   rfl
 
@@ -439,8 +448,8 @@ theorem sourceX₁_mul_sourceY₁_apply
 `X2Y2` and `SVDforms2` (lines 508--528). -/
 @[simp]
 theorem sourceX₂_mul_sourceY₂_apply
-    (α : Fin D) (i : Fin d) (j : Fin d) (β : Fin D) :
-    (sourceX₂ U * sourceY₂ U) (α, i) (j, β) = U (i, j) α β := by
+    (a : Fin D) (i : α) (j : α) (b : Fin D) :
+    (sourceX₂ U * sourceY₂ U) (a, i) (j, b) = U (i, j) a b := by
   rw [← sourceCutM₂_eq_sourceX₂_mul_sourceY₂ U]
   rfl
 
@@ -448,7 +457,7 @@ theorem sourceX₂_mul_sourceY₂_apply
 `Y1Y1X1X1` and its graphical form `X1X2b` (lines 487--524). -/
 theorem sourceX₁_weighted_isometry
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
-    (sourceX₁ U ρ hρ)ᴴ * sourceWeight (d := d) ρ * sourceX₁ U ρ hρ = 1 :=
+    (sourceX₁ U ρ hρ)ᴴ * sourceWeight (α := α) ρ * sourceX₁ U ρ hρ = 1 :=
   (sourceFactors U ρ hρ).X₁_weighted_isometry
 
 /-- Entrywise form of the weighted $X_1$ normalization
@@ -457,8 +466,8 @@ $X_1^\dagger W_\rho X_1=\Id_r$.
 Source: arXiv:1703.09188, equation `Y1Y1X1X1`, lines 479--494. -/
 theorem sourceX₁_weighted_isometry_apply
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) (r r' : Fin r[U]) :
-    (∑ y : Fin d × Fin D, ∑ x : Fin d × Fin D,
-      star (sourceX₁ U ρ hρ x r) * sourceWeight (d := d) ρ x y *
+    (∑ y : α × Fin D, ∑ x : α × Fin D,
+      star (sourceX₁ U ρ hρ x r) * sourceWeight (α := α) ρ x y *
         sourceX₁ U ρ hρ y r') = if r = r' then 1 else 0 := by
   have h := congrArg (fun M ↦ M r r') (sourceX₁_weighted_isometry U ρ hρ)
   simpa only [Matrix.mul_apply, Matrix.one_apply, Matrix.conjTranspose_apply,
@@ -473,8 +482,8 @@ theorem sourceX₂_isometry : (sourceX₂ U).IsIsometry := by
 
 Source: arXiv:1703.09188, equation `Y1Y1X1X1`, lines 479--494. -/
 theorem sourceX₂_isometry_apply (l l' : Fin ℓ[U]) :
-    (∑ β : Fin D, ∑ i : Fin d,
-      star (sourceX₂ U (β, i) l) * sourceX₂ U (β, i) l') =
+    (∑ b : Fin D, ∑ i : α,
+      star (sourceX₂ U (b, i) l) * sourceX₂ U (b, i) l') =
       if l = l' then 1 else 0 := by
   simpa only [Fintype.sum_prod_type] using
     Matrix.sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one

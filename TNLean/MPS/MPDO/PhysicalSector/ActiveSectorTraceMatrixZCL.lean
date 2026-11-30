@@ -84,7 +84,7 @@ theorem activeSectorTraceMatrix_normalized_relations_of_isSourceZCL
     (F : PhysicalSectorFactorization K) (p : Fin F.sectorCount → ℝ)
     (hinactive : ∀ k, p k = 0 → ∀ beta, F.leftTensor k beta = 0)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    (hZCL : K.IsSourceZCL) :
+    (hZCL : IsSourceZCL K) :
     ∃ lam : ℝ, 0 < lam ∧
       let T := F.activeSectorTraceMatrix p
       ((lam⁻¹ • T) ^ 2 = (lam⁻¹ • T) ^ 3) ∧

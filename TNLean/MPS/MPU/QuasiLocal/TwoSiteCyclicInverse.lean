@@ -95,7 +95,7 @@ ring has at least the supplied standard-form window length.
 Source: arXiv:1703.09188, StandardForm/SF and eq:appendix-1,
 lines 603–622 and 2300–2306. -/
 theorem finiteChainConjugation_symm_mem_range_ringNeighbourhood
-    {d D ℓ r N : ℕ} [NeZero N] {U : MPOTensor d D} (hU : U.IsMPU)
+    {d D ℓ r N : ℕ} [NeZero N] {U : MPOTensor d D} (hU : MPOTensor.IsMPU U)
     (k : ℕ) (hk : 0 < k) (hN : 3 * (2 * k) ≤ N) (a : ℤ)
     {u : Matrix (Fin ℓ × Fin r)
       (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}

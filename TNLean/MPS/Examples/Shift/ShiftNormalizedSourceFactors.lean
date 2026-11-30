@@ -21,9 +21,9 @@ private noncomputable def normalizeProductShiftSourceFactors {p d : ℕ} [NeZero
     {U : MPOTensor p (d * d)} (S : SourceFactors U 1) :
     SourceFactors U (shiftPaperWeightSquared d) := by
   have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
-  have hw : sourceWeight (d := p) (shiftPaperWeightSquared d) =
+  have hw : sourceWeight (α := Fin p) (shiftPaperWeightSquared d) =
       ((d : ℂ)⁻¹ * (d : ℂ)⁻¹) •
-        sourceWeight (d := p) (1 : Matrix (Fin (d * d)) (Fin (d * d)) ℂ) := by
+        sourceWeight (α := Fin p) (1 : Matrix (Fin (d * d)) (Fin (d * d)) ℂ) := by
     simp [shiftPaperWeightSquared, shiftPaperWeight, sourceWeight, Matrix.kronecker_smul]
   refine {
     X₁ := (d : ℂ) • S.X₁

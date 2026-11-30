@@ -456,7 +456,7 @@ theorem sum_terminalEigenvalue_smul_recursiveTerminalEigenProjectorQ
   let Ptot : (γ : Fin H.labelCount) →
       Matrix (Fin (H.toBNTFusionCoisometryFamily.bondDim γ))
         (Fin (H.toBNTFusionCoisometryFamily.bondDim γ)) ℂ :=
-    fun γ ↦ (H.tensor γ).physTraceTransfer
+    fun γ ↦ physTraceTransfer (H.tensor γ)
   change (∑ s : H.TerminalSpectralIndex, (H.terminalEigenvalue hM s : ℂ) •
       H.toBNTFusionCoisometryFamily.recursiveProjectorQ (P s) (p 0).1
         (H.reverseAppendedLabels p)) =

@@ -144,7 +144,7 @@ explicit factors, arXiv:2502.20257, lines 4559–4659 (`eq:modif_XY`). -/
 theorem displayed_normalizations :
     displayedY₁ * displayedZ₁ = 1 ∧
     displayedY₂ * displayedZ₂ = 1 ∧
-    displayedX₁ᴴ * sourceWeight (d := 4) (D := 2) ((1 / 2 : ℂ) • 1) * displayedX₁ = 1 := by
+    displayedX₁ᴴ * sourceWeight (α := Fin 4) (D := 2) ((1 / 2 : ℂ) • 1) * displayedX₁ = 1 := by
   refine ⟨displayed_grams.2.2.1, ?_, ?_⟩
   · rw [displayedZ₂, Matrix.mul_smul, displayed_grams.2.2.2, smul_smul]
     norm_num
@@ -212,7 +212,7 @@ def displayedSourceFactors : SourceFactors tensor ((1 / 2 : ℂ) • 1) := by
   case refine_3 =>
     rw [Matrix.conjTranspose_submatrix]
     change displayedX₁ᴴ.submatrix displayedRightEquiv (Equiv.refl _) *
-      (sourceWeight (d := 4) (D := 2) ((1 / 2 : ℂ) • 1)).submatrix
+      (sourceWeight (α := Fin 4) (D := 2) ((1 / 2 : ℂ) • 1)).submatrix
         (Equiv.refl _) (Equiv.refl _) *
       displayedX₁.submatrix (Equiv.refl _) displayedRightEquiv = 1
     rw [Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv,

@@ -30,7 +30,7 @@ namespace SpinChain
 its interval anchor and transports the input by consecutive coordinates.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem algebraicLocalTranslation_finiteChainConjugation {d D : ℕ}
-    {U : MPOTensor d D} (hU : U.IsMPU) {N : ℕ} (hN : 1 < N) (t b : ℤ)
+    {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) {N : ℕ} (hN : 1 < N) (t b : ℤ)
     (A : LocalAlgebra (Fin d) (finiteChainRegion b N)) :
     algebraicLocalTranslation (Fin d) t (localObservable (Fin d) (finiteChainRegion b N)
       (finiteChainConjugation hU hN b A)) =
@@ -46,7 +46,7 @@ theorem algebraicLocalTranslation_finiteChainConjugation {d D : ℕ}
 interval anchor, with the same ordered periodic matrix in coordinates.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem quasiLocalTranslation_finiteChainConjugation {d D : ℕ} [NeZero d]
-    {U : MPOTensor d D} (hU : U.IsMPU) {N : ℕ} (hN : 1 < N) (t b : ℤ)
+    {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) {N : ℕ} (hN : 1 < N) (t b : ℤ)
     (A : LocalAlgebra (Fin d) (finiteChainRegion b N)) :
     quasiLocalTranslation (Fin d) t (quasiLocalObservable (Fin d) (finiteChainRegion b N)
       (finiteChainConjugation hU hN b A)) =
@@ -60,7 +60,7 @@ theorem quasiLocalTranslation_finiteChainConjugation {d D : ℕ} [NeZero d]
 
 
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
-  (hU : U.IsMPU) (k : ℕ) (hk : 0 < k)
+  (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
   {u : Matrix (Fin ℓ × Fin r)
     (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
   {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))

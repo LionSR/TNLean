@@ -106,7 +106,7 @@ base finite support bound transported cyclically to address the seam.
 Source: arXiv:1703.09188, StandardForm/SF and eq:appendix-1,
 lines 603–622 and 2300–2306. -/
 theorem mpo_bufferedWindow_conjugation_mem_supportedOperators
-    {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : U.IsMPU)
+    {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : IsMPU U)
     (k p s : ℕ) (hN : 1 < p + (3 * (2 * k) + s))
     {u : Matrix (Fin ℓ × Fin r)
       (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
@@ -158,7 +158,7 @@ algebra. Its input is arbitrary; no source-coordinate restriction or
 support conclusion is assumed. Source: arXiv:1703.09188, StandardForm/SF
 and eq:appendix-1, lines 603–622 and 2300–2306. -/
 theorem mpo_chainWindow_conjugation_mem_supportedOperators
-    {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : U.IsMPU)
+    {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : IsMPU U)
     (k p s : ℕ) (hk : 0 < k)
     {u : Matrix (Fin ℓ × Fin r)
       (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
@@ -197,7 +197,7 @@ support membership rather than supplied as a separate premise.
 Source: arXiv:1703.09188, StandardForm/SF and eq:appendix-1,
 lines 603–622 and 2300–2306. -/
 theorem mpo_conjugation_mem_supportedOperators_central
-    {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : U.IsMPU)
+    {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : IsMPU U)
     (k p s : ℕ) (hk : 0 < k)
     {u : Matrix (Fin ℓ × Fin r)
       (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}

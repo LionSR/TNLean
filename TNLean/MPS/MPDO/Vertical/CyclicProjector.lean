@@ -242,7 +242,7 @@ theorem exists_displaced_invariant_projector_of_periodic_vector
       (∀ w : List (Fin D × Fin D), w.length = p →
         Q * Kraus.evalWord (verticalTensor M) w =
           Q * Kraus.evalWord (verticalTensor M) w * Q) ∧
-      M.ketLeftMul Q ≠ (M.ketLeftMul Q).braRightMul Q := by
+      ketLeftMul M Q ≠ braRightMul (ketLeftMul M Q) Q := by
   classical
   -- The corner space is nonzero: it carries an eigenvector.
   have hn : n ≠ 0 := by
@@ -440,8 +440,8 @@ theorem exists_displaced_invariant_projector_of_periodic_vector
     have hletter : ∀ v : Fin D × Fin D,
         (1 - π) * verticalTensor M v * π = 0 := by
       intro v
-      have h1 : verticalTensor (M.ketLeftMul (1 - π)) v =
-          verticalTensor ((M.ketLeftMul (1 - π)).braRightMul (1 - π)) v :=
+      have h1 : verticalTensor (ketLeftMul M (1 - π)) v =
+          verticalTensor (braRightMul (ketLeftMul M (1 - π)) (1 - π)) v :=
         congrFun (congrArg verticalTensor hEq) v
       rw [verticalTensor_braRightMul, verticalTensor_ketLeftMul] at h1
       calc (1 - π) * verticalTensor M v * π
@@ -586,7 +586,7 @@ Source: arXiv:1606.00608, Proposition 4.13, lines 1888--1893. -/
 theorem hasNoPeriodicVectors_verticalTensor_of_exists_not_commute_of_displaced
     (M : MPOTensor d D) (hM : IsMPDO M)
     (hNoncomm : ∀ {Q : Matrix (Fin d) (Fin d) ℂ}, IsIdempotentElem Q →
-      M.ketLeftMul Q ≠ (M.ketLeftMul Q).braRightMul Q →
+      ketLeftMul M Q ≠ braRightMul (ketLeftMul M Q) Q →
         ∃ N : ℕ, ¬ Commute (firstSiteMatrix Q N) (mpo M (N + 1))) :
     MPSTensor.HasNoPeriodicVectors (verticalTensor M) := by
   intro n V B ρ r hV hint hirr hρ hr hfix μ hμ hnorm

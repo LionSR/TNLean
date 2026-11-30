@@ -42,7 +42,7 @@ noncomputable def IsMPUCanonicalFormII.reindexPhysical
     {d d' D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
     (e : Fin d' ≃ Fin d) : IsMPUCanonicalFormII (MPOTensor.reindexPhysical e U) := by
   let ep : Fin d' × Fin d' ≃ Fin d × Fin d := Equiv.prodCongr e e
-  have heq : (MPOTensor.reindexPhysical e U).normalizedFlattening =
+  have heq : normalizedFlattening (MPOTensor.reindexPhysical e U) =
       Kraus.reindexPhysical ep U.normalizedFlattening := by
     have hd : d' = d := by simpa only [Fintype.card_fin] using Fintype.card_congr e
     subst d'
@@ -146,8 +146,8 @@ theorem IsMPUCanonicalFormII.sourceFactors_Y₁_mul_conjTranspose
     T.Y₁ * T.Y₁ᴴ = ((d : ℂ) / (r[U] : ℂ)) • 1 := by
   let S := sourceFactors U hU.ρ hU.ρ_posDef
   have h := normalized_cut_gram_transport S.X₁ T.X₁ S.Y₁ T.Y₁ T.Z₁
-    (sourceWeight (d := d) hU.ρ) 1 ((d : ℂ) / (r[U] : ℂ))
-    (sourceWeight_posDef (d := d) hU.ρ_posDef).isHermitian
+    (sourceWeight (α := Fin d) hU.ρ) 1 ((d : ℂ) / (r[U] : ℂ))
+    (sourceWeight_posDef (α := Fin d) hU.ρ_posDef).isHermitian
     (S.sourceCutM₁_eq.symm.trans T.sourceCutM₁_eq)
     S.X₁_weighted_isometry T.X₁_weighted_isometry T.Y₁_mul_Z₁
     (by simpa only [Matrix.mul_one] using
@@ -162,11 +162,11 @@ theorem IsMPUCanonicalFormII.sourceFactors_Y₂_weighted_mul_conjTranspose
     {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U)
     (T : SourceFactors U hU.ρ) :
-    T.Y₂ * sourceWeight (d := d) hU.ρ * T.Y₂ᴴ =
+    T.Y₂ * sourceWeight (α := Fin d) hU.ρ * T.Y₂ᴴ =
       ((d : ℂ) / (ℓ[U] : ℂ)) • 1 := by
   let S := sourceFactors U hU.ρ hU.ρ_posDef
   exact normalized_cut_gram_transport S.X₂ T.X₂ S.Y₂ T.Y₂ T.Z₂
-    1 (sourceWeight (d := d) hU.ρ) ((d : ℂ) / (ℓ[U] : ℂ))
+    1 (sourceWeight (α := Fin d) hU.ρ) ((d : ℂ) / (ℓ[U] : ℂ))
     Matrix.isHermitian_one
     (S.sourceCutM₂_eq.symm.trans T.sourceCutM₂_eq)
     (by simpa only [Matrix.IsIsometry, Matrix.mul_one] using S.X₂_isometry)
@@ -201,7 +201,7 @@ noncomputable def SourceFactors.physicalAdjoint
     Z₁ := Matrix.reindex (Equiv.refl _) er S.X₂
     X₂ := Matrix.reindex (Equiv.refl _) el S.Y₁ᴴ
     Y₂ := Matrix.reindex el (Equiv.refl _) S.X₁ᴴ
-    Z₂ := Matrix.reindex (Equiv.refl _) el (sourceWeight (d := d) hU.ρ * S.X₁)
+    Z₂ := Matrix.reindex (Equiv.refl _) el (sourceWeight (α := Fin d) hU.ρ * S.X₁)
     sourceCutM₁_eq := ?_
     sourceCutM₂_eq := ?_
     X₁_weighted_isometry := ?_
@@ -215,7 +215,7 @@ noncomputable def SourceFactors.physicalAdjoint
   · rw [Matrix.conjTranspose_reindex, Matrix.conjTranspose_conjTranspose]
     change Matrix.reindexLinearEquiv ℂ ℂ er (Equiv.refl _) S.Y₂ *
         Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) (Equiv.refl _)
-          (sourceWeight (d := d) hU.ρ) *
+          (sourceWeight (α := Fin d) hU.ρ) *
         Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) er S.Y₂ᴴ = 1
     rw [Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_mul, hY₂,
       Matrix.reindexLinearEquiv_one]
@@ -230,7 +230,7 @@ noncomputable def SourceFactors.physicalAdjoint
     rw [Matrix.reindexLinearEquiv_mul, S.X₂_isometry, Matrix.reindexLinearEquiv_one]
   · change Matrix.reindexLinearEquiv ℂ ℂ el (Equiv.refl (Fin d × Fin D)) S.X₁ᴴ *
       Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl (Fin d × Fin D)) el
-        (sourceWeight (d := d) hU.ρ * S.X₁) = 1
+        (sourceWeight (α := Fin d) hU.ρ * S.X₁) = 1
     rw [Matrix.reindexLinearEquiv_mul, ← Matrix.mul_assoc,
       S.X₁_weighted_isometry, Matrix.reindexLinearEquiv_one]
 

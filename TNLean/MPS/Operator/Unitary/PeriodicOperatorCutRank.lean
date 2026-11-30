@@ -109,7 +109,7 @@ exactly the periodic coefficient tensor of its doubled-letter MPS view.
 The identity retains the original scalar and global phase.
 Source: the periodic representation in arXiv:2508.08160v2, `eq:U_N_hom`. -/
 theorem operatorCoefficientTensor_mpo_eq_mpv {d D N : ℕ} (M : MPOTensor d D) :
-    operatorCoefficientTensor (M.mpo N) =
+    operatorCoefficientTensor (MPOTensor.mpo M N) =
       MPTensor.mpv (N := N)
         (Kraus.reindexPhysical finProdFinEquiv.symm M : MPSTensor (d * d) D) := by
   funext σ
@@ -124,7 +124,7 @@ Source: arXiv:2508.08160v2, lines 812--816 of the local source, and Section 5
 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem cutRank_operatorCoefficientTensor_mpo_le {d D N k : ℕ}
     (M : MPOTensor d D) (hk : k ≤ N) :
-    cutRank (interval N 0 k) (operatorCoefficientTensor (M.mpo N)) ≤ D * D := by
+    cutRank (interval N 0 k) (operatorCoefficientTensor (MPOTensor.mpo M N)) ≤ D * D := by
   rw [operatorCoefficientTensor_mpo_eq_mpv]
   exact cutRank_mpv_le
     (Kraus.reindexPhysical finProdFinEquiv.symm M : MPSTensor (d * d) D) hk
@@ -204,8 +204,8 @@ Source: arXiv:2508.08160v2, lines 812--816 of the local source, and Section 5
 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem cutRank_operatorCoefficientTensor_mpo_le_all {d D N : ℕ}
     (M : MPOTensor d D) :
-    ∀ k : Fin (N + 1), cutRank (interval N 0 k.val) (operatorCoefficientTensor (M.mpo N)) ≤ D *
-        D := by
+    ∀ k : Fin (N + 1),
+      cutRank (interval N 0 k.val) (operatorCoefficientTensor (MPOTensor.mpo M N)) ≤ D * D := by
   intro k
   exact cutRank_operatorCoefficientTensor_mpo_le M (by omega)
 

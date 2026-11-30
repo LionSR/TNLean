@@ -76,7 +76,7 @@ theorem exists_not_commute_of_displaced
     (hCanonical : IsCanonicalForm M)
     {Q : Matrix (Fin d) (Fin d) ℂ}
     (hQidem : IsIdempotentElem Q)
-    (hdisp : M.ketLeftMul Q ≠ (M.ketLeftMul Q).braRightMul Q) :
+    (hdisp : MPOTensor.ketLeftMul M Q ≠ MPOTensor.braRightMul (MPOTensor.ketLeftMul M Q) Q) :
     ∃ N : ℕ,
       ¬ Commute (MPOTensor.firstSiteMatrix Q N)
         (MPOTensor.mpo M (N + 1)) := by
@@ -105,7 +105,7 @@ sufficient at lines 1890--1893; see
 Source: arXiv:1606.00608, Proposition 4.13, lines 1888--1893. -/
 theorem hasNoPeriodicVectors_verticalTensor_of_canonicalForm
     (M : MPOTensor d D)
-    (hM : M.IsMPDO)
+    (hM : IsMPDO M)
     (hCanonical : MPTensor.IsCanonicalForm M) :
     MPSTensor.HasNoPeriodicVectors (verticalTensor M) := by
   exact hasNoPeriodicVectors_verticalTensor_of_exists_not_commute_of_displaced M hM
@@ -137,7 +137,7 @@ statement; see
 theorem exists_normal_verticalBlockDecomp_with_isometry
     (M : MPOTensor d D)
     (hCanonical : IsCanonicalForm M)
-    (hM : M.IsMPDO) :
+    (hM : MPOTensor.IsMPDO M) :
     ∃ (r : ℕ) (dim : Fin r → ℕ) (μ : Fin r → ℂ)
       (blocks : (k : Fin r) → MPOTensor D (dim k))
       (V : (k : Fin r) → Matrix (Fin d) (Fin (dim k)) ℂ),

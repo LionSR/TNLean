@@ -144,59 +144,9 @@ theorem NeighboringTraceFactorization.physicalSSquaredMap_fourSiteClosure_eq_two
     H.localizedPhysicalSMap_fourSiteClosure_eq_threeSiteClosure,
     H.physicalSMap_threeSiteClosure_eq_twoSiteClosure]
 
-/-- The refinement channel on two-site blocked physical indices, obtained from
-\(\mathcal T^2\) by the canonical decoding of one and two blocked sites.
-
-Source: arXiv:1606.00608, Appendix C.2, lines 1821--1825, using the refinement
-channel of Proposition C.7, lines 1510--1545. -/
-private noncomputable def NeighboringTraceFactorization.blockedPhysicalTMap
-    (H : NeighboringTraceFactorization F) :
-    Matrix (Fin (Fintype.card (SectorSiteIndex F) *
-        Fintype.card (SectorSiteIndex F)))
-      (Fin (Fintype.card (SectorSiteIndex F) *
-        Fintype.card (SectorSiteIndex F))) ℂ →ₗ[ℂ]
-    Matrix (Fin (Fintype.card (SectorSiteIndex F) *
-          Fintype.card (SectorSiteIndex F)) ×
-        Fin (Fintype.card (SectorSiteIndex F) *
-          Fintype.card (SectorSiteIndex F)))
-      (Fin (Fintype.card (SectorSiteIndex F) *
-          Fintype.card (SectorSiteIndex F)) ×
-        Fin (Fintype.card (SectorSiteIndex F) *
-          Fintype.card (SectorSiteIndex F))) ℂ :=
-  Matrix.equivReindexMap
-      (blockedPairEquiv (Fintype.card (SectorSiteIndex F))).symm ∘ₗ
-    H.physicalTSquaredMap ∘ₗ
-    Matrix.equivReindexMap
-      (blockedIndexEquiv (Fintype.card (SectorSiteIndex F)))
-
-/-- The coarse-graining channel on two-site blocked physical indices, obtained
-from \(\mathcal S^2\) by the canonical decoding of one and two blocked sites.
-
-Source: arXiv:1606.00608, Appendix C.2, lines 1821--1825, using the
-coarse-graining channel of Proposition C.7, lines 1547--1563. -/
-private noncomputable def NeighboringTraceFactorization.blockedPhysicalSMap
-    (H : NeighboringTraceFactorization F) :
-    Matrix (Fin (Fintype.card (SectorSiteIndex F) *
-          Fintype.card (SectorSiteIndex F)) ×
-        Fin (Fintype.card (SectorSiteIndex F) *
-          Fintype.card (SectorSiteIndex F)))
-      (Fin (Fintype.card (SectorSiteIndex F) *
-          Fintype.card (SectorSiteIndex F)) ×
-        Fin (Fintype.card (SectorSiteIndex F) *
-          Fintype.card (SectorSiteIndex F))) ℂ →ₗ[ℂ]
-    Matrix (Fin (Fintype.card (SectorSiteIndex F) *
-        Fintype.card (SectorSiteIndex F)))
-      (Fin (Fintype.card (SectorSiteIndex F) *
-        Fintype.card (SectorSiteIndex F))) ℂ :=
-  Matrix.equivReindexMap
-      (blockedIndexEquiv (Fintype.card (SectorSiteIndex F))).symm ∘ₗ
-    H.physicalSSquaredMap ∘ₗ
-    Matrix.equivReindexMap
-      (blockedPairEquiv (Fintype.card (SectorSiteIndex F)))
-
-/-- The two-site blocked physical-sector tensor is a renormalization fixed
-point. The channels are the maps \(\mathcal S^2\) and \(\mathcal T^2\) of the
-source, transported only through the canonical blocked-index equivalences.
+/-- The two-site blocked physical-sector tensor `F.sectorCoordinateTensor.blockOp 2` is a
+renormalization fixed point. The channels are the maps \(\mathcal S^2\) and \(\mathcal T^2\)
+of the source, transported only through the canonical word-to-pair equivalences.
 
 **Local fix (zero-weight quotient):** the refinement identity used here has
 the completed zero-weight preparation branch. Documented in
@@ -220,51 +170,36 @@ assembly is not proved here. Documented in
 Source: arXiv:1606.00608, Definition 4.1, lines 645--659; Proposition C.7,
 lines 1510--1563; and the twice-applied channel observation at Appendix C.2,
 lines 1821--1825. -/
+theorem NeighboringTraceFactorization.blockOp_two_sectorCoordinateTensor_isRFPViaTS
+    (H : NeighboringTraceFactorization F) :
+    IsRFPViaTS (F.sectorCoordinateTensor.blockOp 2) :=
+  blockOp_two_isRFPViaTS_of_two_four_maps F.sectorCoordinateTensor
+    H.physicalSSquaredMap H.physicalTSquaredMap
+    H.physicalSSquaredMap_isKrausCPTP H.physicalTSquaredMap_isKrausCPTP
+    H.physicalSSquaredMap_fourSiteClosure_eq_twoSiteClosure
+    H.physicalTSquaredMap_twoSiteClosure_eq_fourSiteClosure
+
+/-- The concrete two-site blocked physical-sector tensor `blockTwo F.sectorCoordinateTensor`
+is a renormalization fixed point, obtained by relabelling
+`blockOp_two_sectorCoordinateTensor_isRFPViaTS`.
+
+**Local fix (zero-weight quotient):** the refinement identity used here has
+the completed zero-weight preparation branch. Documented in
+`docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`.
+
+**Scope restriction (physical coordinates):** documented in
+`docs/paper-gaps/cpgsv17_mpdo_blocked_rfp_physical_transport.tex`.
+
+**Scope restriction (single supplied factorization):** documented in
+<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
+
+Source: arXiv:1606.00608, Definition 4.1, lines 645--659; Proposition C.7,
+lines 1510--1563; and the twice-applied channel observation at Appendix C.2,
+lines 1821--1825. -/
 theorem NeighboringTraceFactorization.blockTwo_sectorCoordinateTensor_isRFPViaTS
     (H : NeighboringTraceFactorization F) :
     IsRFPViaTS (blockTwo F.sectorCoordinateTensor) := by
-  refine ⟨H.blockedPhysicalSMap, H.blockedPhysicalTMap, ?_, ?_, ?_, ?_⟩
-  · exact isKrausCPTP_comp
-      (isKrausCPTP_comp
-        (Matrix.equivReindexMap_isKrausCPTP
-          (blockedPairEquiv (Fintype.card (SectorSiteIndex F))))
-        H.physicalSSquaredMap_isKrausCPTP)
-      (Matrix.equivReindexMap_isKrausCPTP
-        (blockedIndexEquiv (Fintype.card (SectorSiteIndex F))).symm)
-  · exact isKrausCPTP_comp
-      (isKrausCPTP_comp
-        (Matrix.equivReindexMap_isKrausCPTP
-          (blockedIndexEquiv (Fintype.card (SectorSiteIndex F))))
-        H.physicalTSquaredMap_isKrausCPTP)
-      (Matrix.equivReindexMap_isKrausCPTP
-        (blockedPairEquiv (Fintype.card (SectorSiteIndex F))).symm)
-  · intro X
-    change Matrix.reindex
-        (blockedIndexEquiv (Fintype.card (SectorSiteIndex F))).symm
-        (blockedIndexEquiv (Fintype.card (SectorSiteIndex F))).symm
-        (H.physicalSSquaredMap
-          (Matrix.reindex
-            (blockedPairEquiv (Fintype.card (SectorSiteIndex F)))
-            (blockedPairEquiv (Fintype.card (SectorSiteIndex F)))
-            (physClose2 (blockTwo F.sectorCoordinateTensor) X))) =
-      physClose1 (blockTwo F.sectorCoordinateTensor) X
-    rw [physClose2_blockTwo_reindex_eq_physClose4 F.sectorCoordinateTensor X]
-    rw [H.physicalSSquaredMap_fourSiteClosure_eq_twoSiteClosure]
-    rw [← physClose1_blockTwo_reindex_eq_physClose2 F.sectorCoordinateTensor X]
-    simp
-  · intro X
-    change Matrix.reindex
-        (blockedPairEquiv (Fintype.card (SectorSiteIndex F))).symm
-        (blockedPairEquiv (Fintype.card (SectorSiteIndex F))).symm
-        (H.physicalTSquaredMap
-          (Matrix.reindex
-            (blockedIndexEquiv (Fintype.card (SectorSiteIndex F)))
-            (blockedIndexEquiv (Fintype.card (SectorSiteIndex F)))
-            (physClose1 (blockTwo F.sectorCoordinateTensor) X))) =
-      physClose2 (blockTwo F.sectorCoordinateTensor) X
-    rw [physClose1_blockTwo_reindex_eq_physClose2 F.sectorCoordinateTensor X]
-    rw [H.physicalTSquaredMap_twoSiteClosure_eq_fourSiteClosure]
-    rw [← physClose2_blockTwo_reindex_eq_physClose4 F.sectorCoordinateTensor X]
-    simp
+  rw [blockTwo_eq_reindexPhysical_blockOp]
+  exact H.blockOp_two_sectorCoordinateTensor_isRFPViaTS.reindexPhysical _
 
 end MPOTensor.PhysicalSectorFactorization

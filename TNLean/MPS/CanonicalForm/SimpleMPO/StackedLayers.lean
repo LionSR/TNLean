@@ -254,8 +254,8 @@ theorem stackedTensor_ketLeftMul_invariant (M : MPOTensor d D) {p : ℕ}
     (hQ : ∀ w : List (Fin D × Fin D), w.length = p →
       Q * Kraus.evalWord (verticalTensor M) w =
         Q * Kraus.evalWord (verticalTensor M) w * Q) :
-    (stackedTensor M p).ketLeftMul Q =
-      ((stackedTensor M p).ketLeftMul Q).braRightMul Q := by
+    ketLeftMul (stackedTensor M p) Q =
+      braRightMul (ketLeftMul (stackedTensor M p) Q) Q := by
   refine ext_of_verticalTensor fun v => ?_
   rw [verticalTensor_braRightMul, verticalTensor_ketLeftMul]
   obtain ⟨w, hlen, hw⟩ := exists_word_verticalTensor_stackedTensor M p v

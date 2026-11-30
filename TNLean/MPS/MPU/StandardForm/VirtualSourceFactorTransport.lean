@@ -427,13 +427,13 @@ theorem IsMPUCanonicalFormII.exists_selected_source_factor_unitary_gauges
   have huU := selected_source_u_unitary_of_simple hU hSimpleU
   have huV := selected_source_u_unitary_of_simple hV hSimpleV
   have hp := transported_source_factor_premises_at_selected_ranks U z S huU
-  have hleft₁ : (T.X₁ᴴ * sourceWeight (d := d) hV.ρ) * T.X₁ = 1 :=
+  have hleft₁ : (T.X₁ᴴ * sourceWeight (α := Fin d) hV.ρ) * T.X₁ = 1 :=
     T.X₁_weighted_isometry
   have hleft₂ : T.X₂ᴴ * T.X₂ = 1 := T.X₂_isometry
   have hresult := exists_unitary_source_gauges_of_isometric_second_factors
     (U := V) (X₁ := X₁) (Xt₁ := T.X₁) (Y₁ := Y₁) (Yt₁ := T.Y₁)
     (X₂ := X₂) (Xt₂ := T.X₂) (Y₂ := Y₂) (Yt₂ := T.Y₂)
-    (Lt₁ := T.X₁ᴴ * sourceWeight (d := d) hV.ρ) (R₁ := Z₁)
+    (Lt₁ := T.X₁ᴴ * sourceWeight (α := Fin d) hV.ρ) (R₁ := Z₁)
     (Lt₂ := T.X₂ᴴ) (R₂ := Z₂)
     hp.1.symm T.sourceCutM₁_eq.symm hp.2.1.symm T.sourceCutM₂_eq.symm
     hleft₁ hp.2.2.1 hleft₂ hp.2.2.2.1 hp.2.2.2.2.2 huV

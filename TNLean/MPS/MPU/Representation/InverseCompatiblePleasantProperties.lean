@@ -134,7 +134,7 @@ structure PleasantProperties (S : SourceFactors U ρ) : Prop extends S.IsThreeLe
   /-- The thick-leg normalization $Y_2(I_d\otimes\rho)Y_2^\dagger=\frac d{d_l}\Id$
   (`eq:MPUnice3`). -/
   Y₂_weighted_mul_conjTranspose :
-    S.Y₂ * sourceWeight (d := d) ρ * S.Y₂ᴴ = ((d : ℂ) / (ℓ[U] : ℂ)) • 1
+    S.Y₂ * sourceWeight (α := Fin d) ρ * S.Y₂ᴴ = ((d : ℂ) / (ℓ[U] : ℂ)) • 1
   /-- The physical closure of $X_1$ weighted by $\rho$ is $\frac{d_r}{d}\Id$
   (`eq:MPUnice4`). -/
   X₁_physical_contraction : ∀ i j : Fin d,

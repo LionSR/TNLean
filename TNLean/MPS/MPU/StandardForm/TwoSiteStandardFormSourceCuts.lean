@@ -187,8 +187,8 @@ private theorem cutX₂_isIsometry_of_normalized_half_factor
 
 private theorem cutX₁_weighted_isometry_of_normalized_half_factor
     (S : TwoSiteStandardFormData W u v) (ρ : Matrix (Fin D) (Fin D) ℂ)
-    (hX : S.X₁ᴴ * sourceWeight (d := d) ρ * S.X₁ = 1) :
-    S.cutX₁ᴴ * sourceWeight (d := d * d) ρ * S.cutX₁ = 1 := by
+    (hX : S.X₁ᴴ * sourceWeight (α := Fin d) ρ * S.X₁ = 1) :
+    S.cutX₁ᴴ * sourceWeight (α := Fin (d * d)) ρ * S.cutX₁ = 1 := by
   classical
   let e : (Fin d × (Fin d × Fin D)) ≃ (Fin (d * d) × Fin D) :=
     (Equiv.prodAssoc _ _ _).symm.trans (Equiv.prodCongr finProdFinEquiv (Equiv.refl _))
@@ -196,24 +196,24 @@ private theorem cutX₁_weighted_isometry_of_normalized_half_factor
   have hfactor : S.cutX₁ = Matrix.reindex e (Equiv.refl _) (I ⊗ₖ S.X₁) := by
     ext ⟨i, γ⟩ ⟨a, s⟩
     simp [cutX₁, e, I, Matrix.reindex_apply, Matrix.kroneckerMap_apply, Matrix.one_apply]
-  have hweight : sourceWeight (d := d * d) ρ =
-      Matrix.reindex e e (I ⊗ₖ sourceWeight (d := d) ρ) := by
+  have hweight : sourceWeight (α := Fin (d * d)) ρ =
+      Matrix.reindex e e (I ⊗ₖ sourceWeight (α := Fin d) ρ) := by
     ext ⟨i, α⟩ ⟨j, β⟩
     obtain ⟨⟨a, b⟩, rfl⟩ := finProdFinEquiv.surjective i
     obtain ⟨⟨a', b'⟩, rfl⟩ := finProdFinEquiv.surjective j
     by_cases haa : a = a' <;> by_cases hbb : b = b' <;>
       simp [sourceWeight, e, I, Matrix.reindex_apply, Matrix.kroneckerMap_apply,
         Prod.mk.injEq, haa, hbb]
-  have hprod : (I ⊗ₖ S.X₁)ᴴ * (I ⊗ₖ sourceWeight (d := d) ρ) * (I ⊗ₖ S.X₁) = 1 := by
+  have hprod : (I ⊗ₖ S.X₁)ᴴ * (I ⊗ₖ sourceWeight (α := Fin d) ρ) * (I ⊗ₖ S.X₁) = 1 := by
     rw [Matrix.conjTranspose_kronecker]
     change ((1 : Matrix (Fin d) (Fin d) ℂ)ᴴ ⊗ₖ S.X₁ᴴ) *
-        (1 ⊗ₖ sourceWeight (d := d) ρ) * (1 ⊗ₖ S.X₁) = 1
+        (1 ⊗ₖ sourceWeight (α := Fin d) ρ) * (1 ⊗ₖ S.X₁) = 1
     rw [Matrix.conjTranspose_one, ← Matrix.mul_kronecker_mul,
       ← Matrix.mul_kronecker_mul]
     simp only [Matrix.one_mul, hX, Matrix.one_kronecker_one]
   rw [hfactor, hweight, Matrix.conjTranspose_reindex]
   change Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) e (I ⊗ₖ S.X₁)ᴴ *
-      Matrix.reindexLinearEquiv ℂ ℂ e e (I ⊗ₖ sourceWeight (d := d) ρ) *
+      Matrix.reindexLinearEquiv ℂ ℂ e e (I ⊗ₖ sourceWeight (α := Fin d) ρ) *
       Matrix.reindexLinearEquiv ℂ ℂ e (Equiv.refl _) (I ⊗ₖ S.X₁) = 1
   rw [Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_mul, hprod,
     Matrix.reindexLinearEquiv_one]
@@ -231,7 +231,7 @@ noncomputable def IsMPUCanonicalFormII.blockTwo
   let V := MPOTensor.reindexPhysical (twoSiteBlockEquiv d) (MPOTensor.blockTensor U 2)
   let hV := (hU.blockTensor 2 (by decide)).reindexPhysical (twoSiteBlockEquiv d)
   have heq : MPOTensor.blockTwo U = V := blockTwo_eq_blockTensor_reindex U
-  have heqN : (MPOTensor.blockTwo U).normalizedFlattening = V.normalizedFlattening :=
+  have heqN : (MPOTensor.blockTwo U).normalizedFlattening = normalizedFlattening V :=
     congrArg normalizedFlattening heq
   refine {
     isMPU := ?_
@@ -257,7 +257,7 @@ theorem IsMPUCanonicalFormII.twoSite_cutX₁_weighted_isometry
     {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U) :
     (hU.twoSiteStandardFormData hsimple).cutX₁ᴴ *
-        sourceWeight (d := d * d) hU.ρ * (hU.twoSiteStandardFormData hsimple).cutX₁ = 1 :=
+        sourceWeight (α := Fin (d * d)) hU.ρ * (hU.twoSiteStandardFormData hsimple).cutX₁ = 1 :=
   TwoSiteStandardFormData.cutX₁_weighted_isometry_of_normalized_half_factor
     (hU.twoSiteStandardFormData hsimple) hU.ρ
     (sourceFactors U hU.ρ hU.ρ_posDef).X₁_weighted_isometry
@@ -387,7 +387,7 @@ noncomputable def IsMPUCanonicalFormII.twoSiteSourceFactors
   · rw [Matrix.conjTranspose_reindex]
     change Matrix.reindexLinearEquiv ℂ ℂ er (Equiv.refl _) S.cutX₁ᴴ *
         Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) (Equiv.refl _)
-          (sourceWeight (d := d * d) hU.ρ) *
+          (sourceWeight (α := Fin (d * d)) hU.ρ) *
         Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) er S.cutX₁ = 1
     rw [Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_mul,
       hU.twoSite_cutX₁_weighted_isometry hsimple, Matrix.reindexLinearEquiv_one]

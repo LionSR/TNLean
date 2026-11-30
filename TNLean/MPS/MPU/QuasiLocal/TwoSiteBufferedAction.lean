@@ -108,7 +108,7 @@ The equality is in the existing algebraic local algebra, using canonical
 local inclusions, rather than an assumed compatible action.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem finiteChainLocalObservable_originalSiteHeisenbergWindow
-    {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : U.IsMPU) (k p s : ℕ)
+    {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) (k p s : ℕ)
     (hN : 1 < p + (3 * (2 * k) + s)) (a : ℤ)
     {u : Matrix (Fin ℓ × Fin r)
       (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
@@ -194,7 +194,7 @@ all original-site buffers. No compatibility assertion is supplied.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306, restricted
 here to one complete central interval. -/
 theorem exists_finiteChainLocalObservable_central_interval
-    {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : U.IsMPU) (k : ℕ) (a : ℤ)
+    {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) (k : ℕ) (a : ℤ)
     {u : Matrix (Fin ℓ × Fin r)
       (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
     {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
@@ -268,7 +268,7 @@ private theorem localAlgebraHom_ext_singletons {d : ℕ} [NeZero d] {Λ : Finset
 
 
 private theorem exists_central_interval_output_of_bounds
-    {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : U.IsMPU) (k : ℕ) (a : ℤ)
+    {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) (k : ℕ) (a : ℤ)
     {u : Matrix (Fin ℓ × Fin r)
       (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
     {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
@@ -300,7 +300,7 @@ The radius is expressed in terms of that supplied block length; the
 source bond-dimension radius and inverse/completion assembly remain
 separate. Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem finiteChainLocalObservable_eq_of_twoSiteStandardForm_buffers
-    {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : U.IsMPU) (k : ℕ) (hk : 0 < k)
+    {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
     {u : Matrix (Fin ℓ × Fin r)
       (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
     {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))

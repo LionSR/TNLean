@@ -43,13 +43,13 @@ variable {d D Da Db : ℕ}
 
 Source: arXiv:1703.09188, proof of Lemma `lemma:sym-trafo-swap`, lines 2076--2084. -/
 theorem continuous_ketLeftMul (Q : Matrix (Fin d) (Fin d) ℂ) :
-    Continuous (fun W : MPOTensor d D => W.ketLeftMul Q) := by
+    Continuous (fun W : MPOTensor d D => ketLeftMul W Q) := by
   unfold ketLeftMul
   fun_prop
 
 private theorem ketLeftMul_comp (W : MPOTensor d D)
     (P Q : Matrix (Fin d) (Fin d) ℂ) :
-    (W.ketLeftMul P).ketLeftMul Q = W.ketLeftMul (Q * P) := by
+    ketLeftMul (ketLeftMul W P) Q = ketLeftMul W (Q * P) := by
   ext ⟨i, j⟩ a b
   simp only [ketLeftMul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
   simp only [Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul, mul_assoc]
@@ -59,9 +59,9 @@ private theorem ketLeftMul_comp (W : MPOTensor d D)
 
 Source: arXiv:1703.09188, Lemma `lemma:sym-trafo-swap`, lines 2065--2085. -/
 theorem ketLeftMul_involutive (Q : Matrix (Fin d) (Fin d) ℂ) (hQ : Q * Q = 1) :
-    Function.Involutive (fun W : MPOTensor d D => W.ketLeftMul Q) := by
+    Function.Involutive (fun W : MPOTensor d D => ketLeftMul W Q) := by
   intro W
-  change (W.ketLeftMul Q).ketLeftMul Q = W
+  change ketLeftMul (ketLeftMul W Q) Q = W
   rw [ketLeftMul_comp, hQ]
   ext ⟨i, j⟩ a b
   simp [ketLeftMul, Matrix.one_apply]
@@ -70,11 +70,11 @@ private theorem joinedIn_ketLeftMul
     (S T : FiniteChainOperatorSymmetry d)
     (Q : Matrix (Fin d) (Fin d) ℂ) (hQ : Q ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hST : ∀ W : MPOTensor d D,
-      IsInvariantUnderSymmetry S W → IsInvariantUnderSymmetry T (W.ketLeftMul Q))
+      IsInvariantUnderSymmetry S W → IsInvariantUnderSymmetry T (ketLeftMul W Q))
     {U V : MPOTensor d D}
     (h : JoinedIn {W : MPOTensor d D | IsMPU W ∧ IsInvariantUnderSymmetry S W} U V) :
     JoinedIn {W : MPOTensor d D | IsMPU W ∧ IsInvariantUnderSymmetry T W}
-      (U.ketLeftMul Q) (V.ketLeftMul Q) := by
+      (ketLeftMul U Q) (ketLeftMul V Q) := by
   refine (h.map (continuous_ketLeftMul Q).continuousOn).mono ?_
   rintro _ ⟨W, hW, rfl⟩
   exact ⟨hW.1.ketLeftMul hQ, hST W hW.2⟩
@@ -88,18 +88,18 @@ theorem joinedIn_isMPU_isInvariantUnderSymmetry_iff_ketLeftMul
     (Q : Matrix (Fin d) (Fin d) ℂ) (hQ : Q ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hQQ : Q * Q = 1)
     (hST : ∀ {E : ℕ} (W : MPOTensor d E),
-      IsInvariantUnderSymmetry S W ↔ IsInvariantUnderSymmetry T (W.ketLeftMul Q))
+      IsInvariantUnderSymmetry S W ↔ IsInvariantUnderSymmetry T (ketLeftMul W Q))
     (U V : MPOTensor d D) :
     JoinedIn {W : MPOTensor d D | IsMPU W ∧ IsInvariantUnderSymmetry S W} U V ↔
       JoinedIn {W : MPOTensor d D | IsMPU W ∧ IsInvariantUnderSymmetry T W}
-        (U.ketLeftMul Q) (V.ketLeftMul Q) := by
+        (ketLeftMul U Q) (ketLeftMul V Q) := by
   constructor
   · exact joinedIn_ketLeftMul S T Q hQ (fun W => (hST W).mp)
   · intro h
     have hTS : ∀ W : MPOTensor d D,
-        IsInvariantUnderSymmetry T W → IsInvariantUnderSymmetry S (W.ketLeftMul Q) := by
+        IsInvariantUnderSymmetry T W → IsInvariantUnderSymmetry S (ketLeftMul W Q) := by
       intro W hW
-      apply (hST (W.ketLeftMul Q)).mpr
+      apply (hST (ketLeftMul W Q)).mpr
       simpa only [ketLeftMul_involutive Q hQQ W] using hW
     simpa only [ketLeftMul_involutive Q hQQ U, ketLeftMul_involutive Q hQQ V] using
       joinedIn_ketLeftMul T S Q hQ hTS h
@@ -109,7 +109,7 @@ both sides left-multiply every physical slice by `Q` inside the same bond
 block. -/
 private theorem ketLeftMul_padBond (U : MPOTensor d D)
     (Q : Matrix (Fin d) (Fin d) ℂ) (D' : ℕ) (h : D ≤ D') :
-    (padBond U D' h).ketLeftMul Q = padBond (U.ketLeftMul Q) D' h := by
+    ketLeftMul (padBond U D' h) Q = padBond (ketLeftMul U Q) D' h := by
   funext i j
   simp only [ketLeftMul, padBond]
   simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
@@ -132,10 +132,10 @@ theorem strictlyEquivalentUnderSymmetry_iff_ketLeftMul
     (Q : Matrix (Fin d) (Fin d) ℂ) (hQ : Q ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hQQ : Q * Q = 1)
     (hST : ∀ {E : ℕ} (W : MPOTensor d E),
-      IsInvariantUnderSymmetry S W ↔ IsInvariantUnderSymmetry T (W.ketLeftMul Q))
+      IsInvariantUnderSymmetry S W ↔ IsInvariantUnderSymmetry T (ketLeftMul W Q))
     (U : MPOTensor d Da) (V : MPOTensor d Db) :
     StrictlyEquivalentUnderSymmetry S U V rfl ↔
-      StrictlyEquivalentUnderSymmetry T (U.ketLeftMul Q) (V.ketLeftMul Q) rfl := by
+      StrictlyEquivalentUnderSymmetry T (ketLeftMul U Q) (ketLeftMul V Q) rfl := by
   unfold StrictlyEquivalentUnderSymmetry
   constructor
   · rintro ⟨hU, hV, D', ha, hb, hpath⟩
@@ -149,35 +149,12 @@ theorem strictlyEquivalentUnderSymmetry_iff_ketLeftMul
     rw [reindexPhysical_finCongr_rfl, ← ketLeftMul_padBond, ← ketLeftMul_padBond] at hpath
     refine ⟨?_, ?_, D', ha, hb, ?_⟩
     · simpa only [ketLeftMul_involutive Q hQQ U] using
-        isMPUCanonicalForm_ketLeftMul (U.ketLeftMul Q) hU' Q hQ
+        isMPUCanonicalForm_ketLeftMul (ketLeftMul U Q) hU' Q hQ
     · simpa only [ketLeftMul_involutive Q hQQ V] using
-        isMPUCanonicalForm_ketLeftMul (V.ketLeftMul Q) hV' Q hQ
+        isMPUCanonicalForm_ketLeftMul (ketLeftMul V Q) hV' Q hQ
     · rw [reindexPhysical_finCongr_rfl]
       exact (joinedIn_isMPU_isInvariantUnderSymmetry_iff_ketLeftMul S T Q hQ hQQ hST
         (padBond U D' ha) (padBond V D' hb)).mpr hpath
-
-private theorem evalWord_ketLeftMul_ofFn
-    (W : MPOTensor d D) (Q : Matrix (Fin d) (Fin d) ℂ) :
-    ∀ (N : ℕ) (s t : Fin N → Fin d),
-      evalWord (W.ketLeftMul Q) (List.ofFn s) (List.ofFn t) =
-        ∑ r : Fin N → Fin d,
-          (∏ n : Fin N, Q (s n) (r n)) • evalWord W (List.ofFn r) (List.ofFn t) := by
-  intro N
-  induction N with
-  | zero =>
-      intro s t
-      simp
-  | succ N ih =>
-      intro s t
-      rw [List.ofFn_succ, List.ofFn_succ, evalWord_cons, ketLeftMul,
-        ih (fun n => s n.succ) (fun n => t n.succ)]
-      rw [Finset.sum_mul_sum]
-      rw [← (Fin.consEquiv fun _ : Fin (N + 1) => Fin d).sum_comp
-        (fun r : Fin (N + 1) → Fin d =>
-          (∏ n : Fin (N + 1), Q (s n) (r n)) •
-            evalWord W (List.ofFn r) (t 0 :: List.ofFn fun n => t n.succ))]
-      simp [← Fintype.sum_prod_type', Fin.consEquiv, Fin.prod_univ_succ,
-        List.ofFn_succ, evalWord_cons, smul_smul, mul_comm]
 
 /-- The Kronecker power `MPSTensor.blockKron k Q` read on the numbered blocked
 physical alphabet `Fin (blockPhysDim d k)` of the operator blocking `blockTensor`. -/
@@ -218,11 +195,11 @@ Source: arXiv:1703.09188, Lemma `lemma:sym-trafo-swap`, lines 2065--2085,
 and Definition `def:equivalent-symmetry`, lines 1356--1366. -/
 theorem blockTensor_ketLeftMul (W : MPOTensor d D)
     (Q : Matrix (Fin d) (Fin d) ℂ) (k : ℕ) :
-    blockTensor (W.ketLeftMul Q) k = (blockTensor W k).ketLeftMul
+    blockTensor (ketLeftMul W Q) k = ketLeftMul (blockTensor W k)
         (MPOTensor.numberedBlockKron k Q) := by
   funext ⟨i, j⟩
   simp only [ketLeftMul, blockTensor_apply]
-  change evalWord (W.ketLeftMul Q)
+  change evalWord (ketLeftMul W Q)
     (List.ofFn (Kraus.decodeBlock d k i)) (List.ofFn (Kraus.decodeBlock d k j)) =
       ∑ l : Fin (Kraus.blockPhysDim d k),
         MPOTensor.numberedBlockKron k Q i l •
@@ -244,12 +221,12 @@ theorem exists_strictlyEquivalentUnderSymmetry_blockTensor_iff_ketLeftMul
     (hQQ : Q * Q = 1)
     (hST : ∀ k : ℕ, 0 < k → ∀ {E : ℕ} (W : MPOTensor (Kraus.blockPhysDim d k) E),
       IsInvariantUnderSymmetry (S.block k) W ↔
-        IsInvariantUnderSymmetry (T.block k) (W.ketLeftMul (MPOTensor.numberedBlockKron k Q)))
+        IsInvariantUnderSymmetry (T.block k) (ketLeftMul W (MPOTensor.numberedBlockKron k Q)))
     (U : MPOTensor d Da) (V : MPOTensor d Db) :
     (∃ k > 0, StrictlyEquivalentUnderSymmetry (S.block k)
       (blockTensor U k) (blockTensor V k) rfl) ↔
       (∃ k > 0, StrictlyEquivalentUnderSymmetry (T.block k)
-        (blockTensor (U.ketLeftMul Q) k) (blockTensor (V.ketLeftMul Q) k) rfl) := by
+        (blockTensor (ketLeftMul U Q) k) (blockTensor (ketLeftMul V Q) k) rfl) := by
   refine exists_congr fun k => and_congr_right fun hk => ?_
   have hQk : MPOTensor.numberedBlockKron k Q ∈
       Matrix.unitaryGroup (Fin (Kraus.blockPhysDim d k)) ℂ := by

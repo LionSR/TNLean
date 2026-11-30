@@ -37,7 +37,7 @@ multiplication by `X⁻¹`.
 This is the physical-similarity deformation used in the model-specific
 calculation motivated by arXiv:1606.00608, Appendix C.4, lines 2048--2057. -/
 def gaugeDeformedBaseMPO (X : GL I ℂ) : MPOTensor 2 4 :=
-  (baseMPO.ketLeftMul (X : Matrix I I ℂ)).braRightMul
+  braRightMul (ketLeftMul baseMPO (X : Matrix I I ℂ))
     ((X⁻¹ : GL I ℂ) : Matrix I I ℂ)
 
 /-- The vertical tensor of the physically deformed MPO is the corresponding

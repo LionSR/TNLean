@@ -101,7 +101,7 @@ theorem exists_standardFormTensor_actual_margolus_rule (hcov : TranslationCovari
       (v : Matrix (Fin d × Fin d) (Fin (supportAlgebraMatrixSize hω 1) ×
           Fin (supportAlgebraMatrixSize hω 0)) ℂ)
       (_S : MPOTensor.TwoSiteStandardFormData (MPOTensor.standardFormTensorOfGates u v) u v),
-      (MPOTensor.standardFormTensorOfGates u v).IsMPU ∧
+      MPOTensor.IsMPU (MPOTensor.standardFormTensorOfGates u v) ∧
       ∀ (t : ℤ) (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ),
         ω (quasiLocalTranslation (Fin d) t (matrixToQuasiLocalObservable (Fin d) (evenPair 0)
           (Matrix.reindex (consecutivePairConfigEquiv (Fin d) 0)

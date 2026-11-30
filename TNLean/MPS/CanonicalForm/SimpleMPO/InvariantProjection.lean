@@ -64,7 +64,7 @@ multiplied by `P` on the left.  This identifies the one-site action
 arXiv:1606.00608, line 943. -/
 theorem verticalTensor_ketLeftMul (M : MPOTensor d D)
     (P : Matrix (Fin d) (Fin d) ℂ) (v : Fin D × Fin D) :
-    verticalTensor (M.ketLeftMul P) v = P * verticalTensor M v := by
+    verticalTensor (ketLeftMul M P) v = P * verticalTensor M v := by
   ext i j
   simp [verticalTensor, ketLeftMul, Matrix.mul_apply, Matrix.sum_apply]
 
@@ -74,7 +74,7 @@ multiplied by `P` on the right.  This identifies the one-site action
 arXiv:1606.00608, line 943. -/
 theorem verticalTensor_braRightMul (M : MPOTensor d D)
     (P : Matrix (Fin d) (Fin d) ℂ) (v : Fin D × Fin D) :
-    verticalTensor (M.braRightMul P) v = verticalTensor M v * P := by
+    verticalTensor (braRightMul M P) v = verticalTensor M v * P := by
   ext i j
   simp [verticalTensor, braRightMul, Matrix.mul_apply, Matrix.sum_apply,
     mul_comm]
@@ -85,7 +85,7 @@ viewed MPO tensor.
 Source: arXiv:1606.00608, Proposition 4.13, lines 1873--1887. -/
 theorem insertedTensor_ketLeftAction
     (M : MPOTensor d D) (Q : Matrix (Fin d) (Fin d) ℂ) :
-    MPSTensor.insertedTensor (MPSTensor.ketLeftAction Q) M = M.ketLeftMul Q := by
+    MPSTensor.insertedTensor (MPSTensor.ketLeftAction Q) M = ketLeftMul M Q := by
   funext ⟨a, b⟩
   change (∑ q : Fin d × Fin d, MPSTensor.ketLeftAction Q (a, b) q • M q) =
     ∑ k : Fin d, Q a k • M (k, b)
@@ -104,7 +104,7 @@ Source: arXiv:1606.00608, Proposition 4.13, lines 1873--1887. -/
 theorem insertedTensor_ketLeftBraRightAction
     (M : MPOTensor d D) (Q : Matrix (Fin d) (Fin d) ℂ) :
     MPSTensor.insertedTensor (MPSTensor.ketLeftBraRightAction Q) M =
-      (M.ketLeftMul Q).braRightMul Q := by
+      braRightMul (ketLeftMul M Q) Q := by
   funext ⟨a, b⟩
   change (∑ q : Fin d × Fin d, MPSTensor.ketLeftBraRightAction Q (a, b) q • M q) =
     ∑ j : Fin d, Q j b • (∑ k : Fin d, Q a k • M (k, j))
@@ -124,7 +124,7 @@ This is the first equality of the displayed chain eq1:proof.IV.12 in the proof
 of Proposition 4.13 of arXiv:1606.00608, lines 1874--1887. -/
 theorem firstSiteMatrix_mul_mpo_of_ketLeftMul_invariant
     (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ)
-    (hPM : M.ketLeftMul P = (M.ketLeftMul P).braRightMul P) (N : ℕ) :
+    (hPM : ketLeftMul M P = braRightMul (ketLeftMul M P) P) (N : ℕ) :
     firstSiteMatrix P N * mpo M (N + 1) =
       firstSiteMatrix P N * mpo M (N + 1) * firstSiteMatrix P N := by
   refine Matrix.ext fun σ τ => ?_
@@ -167,7 +167,7 @@ projector; this implication uses only Hermiticity of $P$. -/
 theorem firstSiteMatrix_mul_mpo_comm
     (M : MPOTensor d D) (hMpdo : IsMPDO M)
     {P : Matrix (Fin d) (Fin d) ℂ} (hP : P.IsHermitian)
-    (hPM : M.ketLeftMul P = (M.ketLeftMul P).braRightMul P) (N : ℕ) :
+    (hPM : ketLeftMul M P = braRightMul (ketLeftMul M P) P) (N : ℕ) :
     firstSiteMatrix P N * mpo M (N + 1) = mpo M (N + 1) * firstSiteMatrix P N := by
   have hInv := firstSiteMatrix_mul_mpo_of_ketLeftMul_invariant M P hPM N
   have hcorner := mpo_opposite_corner_eq_zero M hMpdo (N + 1) (by omega)
@@ -187,7 +187,7 @@ Source: arXiv:1606.00608, Proposition 4.13, lines 1873--1887. -/
 theorem firstSiteActionAgree_braRight_ketLeftBraRight_of_invariant
     (M : MPOTensor d D) (hMpdo : IsMPDO M)
     {P : Matrix (Fin d) (Fin d) ℂ} (hP : P.IsHermitian)
-    (hPM : M.ketLeftMul P = (M.ketLeftMul P).braRightMul P) :
+    (hPM : ketLeftMul M P = braRightMul (ketLeftMul M P) P) :
     MPSTensor.FirstSiteActionAgree M
       (MPSTensor.braRightAction P) (MPSTensor.ketLeftBraRightAction P) := by
   have hInv : ∀ (N : ℕ) (ρ : Fin (N + 1) → Fin d × Fin d),
@@ -248,7 +248,7 @@ theorem exists_not_commute_of_displaced_of_insertedTensor_eq
       MPSTensor.FirstSiteActionAgree M Y Z →
         MPSTensor.insertedTensor Y M = MPSTensor.insertedTensor Z M)
     {Q : Matrix (Fin d) (Fin d) ℂ} (hQidem : IsIdempotentElem Q)
-    (hdisp : M.ketLeftMul Q ≠ (M.ketLeftMul Q).braRightMul Q) :
+    (hdisp : ketLeftMul M Q ≠ braRightMul (ketLeftMul M Q) Q) :
     ∃ N : ℕ, ¬ Commute (firstSiteMatrix Q N) (mpo M (N + 1)) := by
   classical
   by_contra hnone
@@ -306,7 +306,7 @@ theorem basis_braRight_eq_ketLeftBraRight_of_invariant
     (hCF : MPSTensor.IsLeftCanonicalBNTPresentation S)
     (hM : MPTensor.SameMPV₂Pos M S.toTensor)
     {P : Matrix (Fin d) (Fin d) ℂ} (hP : P.IsHermitian)
-    (hPM : M.ketLeftMul P = (M.ketLeftMul P).braRightMul P) :
+    (hPM : ketLeftMul M P = braRightMul (ketLeftMul M P) P) :
     ∀ k, MPSTensor.insertedTensor (MPSTensor.braRightAction P) (S.basis k) =
       MPSTensor.insertedTensor (MPSTensor.ketLeftBraRightAction P) (S.basis k) := by
   exact hCF.insertedTensor_basis_eq_of_sameMPV₂Pos_firstSiteActionAgree M hM
@@ -348,7 +348,7 @@ theorem ketLeftMul_eq_braRightMul_of_commute_of_isInjective
     (M : MPOTensor d D) (hInj : Kraus.IsInjective M)
     {Q : Matrix (Fin d) (Fin d) ℂ} (hQidem : IsIdempotentElem Q)
     (hComm : Commute (firstSiteMatrix Q 1) (mpo M 2)) :
-    M.ketLeftMul Q = (M.ketLeftMul Q).braRightMul Q := by
+    ketLeftMul M Q = braRightMul (ketLeftMul M Q) Q := by
   classical
   have hQ1idem : firstSiteMatrix Q 1 * firstSiteMatrix Q 1 = firstSiteMatrix Q 1 := by
     rw [firstSiteMatrix_mul_firstSiteMatrix, hQidem]
@@ -360,7 +360,7 @@ theorem ketLeftMul_eq_braRightMul_of_commute_of_isInjective
       _ = firstSiteMatrix Q 1 * (mpo M 2 * firstSiteMatrix Q 1) := by rw [hComm.eq]
       _ = firstSiteMatrix Q 1 * mpo M 2 * firstSiteMatrix Q 1 := by rw [Matrix.mul_assoc]
   funext ⟨a, b⟩
-  change (M.ketLeftMul Q) (a, b) = ((M.ketLeftMul Q).braRightMul Q) (a, b)
+  change (ketLeftMul M Q) (a, b) = (braRightMul (ketLeftMul M Q) Q) (a, b)
   apply sub_eq_zero.mp
   apply Kraus.IsInjective.eq_zero_of_forall_trace_mul_eq_zero hInj
   rintro ⟨c, c'⟩
@@ -372,18 +372,18 @@ theorem ketLeftMul_eq_braRightMul_of_commute_of_isInjective
   simp only [mpo_cons_cons, List.ofFn_succ, List.ofFn_zero, evalWord_cons,
     evalWord_nil, mul_one] at h2
   rw [Matrix.sub_mul, Matrix.trace_sub, sub_eq_zero]
-  calc Matrix.trace ((M.ketLeftMul Q) (a, b) * M (c, c'))
+  calc Matrix.trace ((ketLeftMul M Q) (a, b) * M (c, c'))
       = ∑ i : Fin d, Q a i * Matrix.trace (M (i, b) * M (c, c')) :=
         (sum_mul_trace_eq_trace_sum_smul (fun i => Q a i) (fun i => M (i, b)) (M (c, c'))).symm
     _ = ∑ j : Fin d, (∑ i : Fin d, Q a i * Matrix.trace (M (i, j) * M (c, c'))) * Q j b := h2
     _ = ∑ j : Fin d, Q j b * ∑ i : Fin d, Q a i * Matrix.trace (M (i, j) * M (c, c')) :=
         Finset.sum_congr rfl fun j _ => mul_comm _ _
-    _ = ∑ j : Fin d, Q j b * Matrix.trace ((M.ketLeftMul Q) (a, j) * M (c, c')) := by
+    _ = ∑ j : Fin d, Q j b * Matrix.trace ((ketLeftMul M Q) (a, j) * M (c, c')) := by
         refine Finset.sum_congr rfl fun j _ => ?_
         congr 1
         exact sum_mul_trace_eq_trace_sum_smul (fun i => Q a i) (fun i => M (i, j)) (M (c, c'))
-    _ = Matrix.trace (((M.ketLeftMul Q).braRightMul Q) (a, b) * M (c, c')) :=
-        sum_mul_trace_eq_trace_sum_smul (fun j => Q j b) (fun j => (M.ketLeftMul Q) (a,
+    _ = Matrix.trace ((braRightMul (ketLeftMul M Q) Q) (a, b) * M (c, c')) :=
+        sum_mul_trace_eq_trace_sum_smul (fun j => Q j b) (fun j => (ketLeftMul M Q) (a,
             j)) (M (c, c'))
 
 /-- For an MPDO, any matrix commuting with a nonzero power of the $N$-site

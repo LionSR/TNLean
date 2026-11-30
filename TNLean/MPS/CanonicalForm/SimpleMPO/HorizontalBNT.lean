@@ -186,7 +186,7 @@ viewed MPO tensor.
 Source: arXiv:1606.00608, Proposition 4.13, lines 1873--1887. -/
 theorem insertedTensor_braRightAction
     (M : MPOTensor d D) (Q : Matrix (Fin d) (Fin d) ℂ) :
-    MPSTensor.insertedTensor (MPSTensor.braRightAction Q) M = M.braRightMul Q := by
+    MPSTensor.insertedTensor (MPSTensor.braRightAction Q) M = braRightMul M Q := by
   funext ⟨a, b⟩
   change (∑ q : Fin d × Fin d, MPSTensor.braRightAction Q (a, b) q • M q) =
     ∑ k : Fin d, Q k b • M (a, k)
@@ -254,7 +254,7 @@ here.  Documented in
 theorem IsHorizontalCF.exists_not_commute_of_displaced
     (M : MPOTensor d D) (hHorizontal : IsHorizontalCF M)
     {Q : Matrix (Fin d) (Fin d) ℂ} (hQidem : IsIdempotentElem Q)
-    (hdisp : M.ketLeftMul Q ≠ (M.ketLeftMul Q).braRightMul Q) :
+    (hdisp : ketLeftMul M Q ≠ braRightMul (ketLeftMul M Q) Q) :
     ∃ N : ℕ, ¬ Commute (firstSiteMatrix Q N) (mpo M (N + 1)) := by
   exact exists_not_commute_of_displaced_of_insertedTensor_eq M
     (hHorizontal.insertedTensor_eq_of_firstSiteActionAgree M) hQidem hdisp
@@ -271,7 +271,7 @@ lines 1873--1887. -/
 theorem IsHorizontalCF.exists_representative_braRight_eq_ketLeftBraRight
     (M : MPOTensor d D) (hHorizontal : IsHorizontalCF M) (hMpdo : IsMPDO M)
     {Q : Matrix (Fin d) (Fin d) ℂ} (hQ : Q.IsHermitian)
-    (hQM : M.ketLeftMul Q = (M.ketLeftMul Q).braRightMul Q) :
+    (hQM : ketLeftMul M Q = braRightMul (ketLeftMul M Q) Q) :
     ∃ S : MPSTensor.SectorDecomposition (Fin d × Fin d),
       MPSTensor.IsLeftCanonicalBNTPresentation S ∧
       MPTensor.SameMPV₂Pos M S.toTensor ∧
@@ -307,8 +307,8 @@ invariant-projection step of arXiv:1606.00608, Proposition 4.13, lines
 theorem IsHorizontalCF.braRight_eq_ketLeftBraRight_of_invariant
     (M : MPOTensor d D) (hHorizontal : IsHorizontalCF M) (hMpdo : IsMPDO M)
     {Q : Matrix (Fin d) (Fin d) ℂ} (hQ : Q.IsHermitian)
-    (hQM : M.ketLeftMul Q = (M.ketLeftMul Q).braRightMul Q) :
-    M.braRightMul Q = (M.ketLeftMul Q).braRightMul Q := by
+    (hQM : ketLeftMul M Q = braRightMul (ketLeftMul M Q) Q) :
+    braRightMul M Q = braRightMul (ketLeftMul M Q) Q := by
   obtain ⟨S, hCF, hTotal, Xcopy, hX⟩ := hHorizontal
   subst D
   let X := MPSTensor.globalGaugeOfBlocks Xcopy

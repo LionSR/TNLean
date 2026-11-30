@@ -347,7 +347,7 @@ Source: CPSV17, `Papers/1703.09188/paper_v2.tex`, lines 269--281 (CFII),
 the positive diagonal ambient matrix). -/
 structure IsMPUCanonicalFormII (U : MPOTensor d D) where
   /-- The periodic MPO family is unitary (CPSV17, lines 344--356). -/
-  isMPU : U.IsMPU
+  isMPU : IsMPU U
   /-- Literal canonical-form-II data for the normalized flattening
   (CPSV17, lines 269--281 and 344--356). -/
   cfii : MPSTensor.CanonicalFormIIData U.normalizedFlattening
@@ -475,7 +475,7 @@ the intended reduced representative in arXiv:1703.09188, Proposition
 See `docs/paper-gaps/mpu_canonical_form_full_support.tex`. -/
 theorem IsMPU.isNormalTensor_normalizedFlattening_of_cpsv
     [NeZero d] [NeZero D] {U : MPOTensor d D}
-    (hU : U.IsMPU)
+    (hU : IsMPU U)
     (data : MPTensor.CanonicalFormData U.normalizedFlattening)
     (hfull : data.HasFullSupport) :
     MPTensor.IsNormalTensor U.normalizedFlattening := by

@@ -258,7 +258,7 @@ private theorem parityLegVP_transpose_mul {n : ℕ} (hn : n = 2) :
     simp [parityLegVP, Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two]
 
 private theorem parity_sourceWeight_one :
-    sourceWeight (d := 2) (1 : Matrix (Fin 1) (Fin 1) ℂ) = 1 :=
+    sourceWeight (α := Fin 2) (1 : Matrix (Fin 1) (Fin 1) ℂ) = 1 :=
   Matrix.one_kronecker_one
 
 /-- The displayed source factors of the identity tensor for the weight `ρ = 1`: all six factors

@@ -350,7 +350,7 @@ theorem exists_cyclicActiveFourthRegion_formula_of_isSourceZCL
     (F : PhysicalSectorFactorization K)
     (hK : Kraus.IsInjective K)
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
-    (hZCL : K.IsSourceZCL) (n : ℕ) :
+    (hZCL : IsSourceZCL K) (n : ℕ) :
     ∃ lam : ℝ, 0 < lam ∧
       ∃ a b : F.CyclicActiveSector → ℝ,
         (∀ q, 0 < a q) ∧ (∀ h, 0 < b h) ∧ a ⬝ᵥ b = 1 ∧

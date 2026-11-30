@@ -132,7 +132,7 @@ and the orthogonal-sector ambient assembly.
 Source: arXiv:1606.00608, Appendix C.2, lines 1733--1770. -/
 private theorem firstSiteMatrix_mul_normalizedMPO_of_ketLeftMul_eq
     (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ)
-    (hPM : M.ketLeftMul P = M) (N : ℕ) :
+    (hPM : ketLeftMul M P = M) (N : ℕ) :
     firstSiteMatrix P N * normalizedMPO M (N + 1) = normalizedMPO M (N + 1) := by
   ext σ τ
   obtain ⟨a, σ', rfl⟩ : ∃ a σ', σ = Fin.cons a σ' :=
@@ -170,7 +170,7 @@ BNT-sector and ambient local orthogonal-sum SAL arguments.
 Source: arXiv:1606.00608, Appendix C.2, lines 1733--1770. -/
 theorem firstSiteMatrix_mul_reducedBlockState_of_ketLeftMul_eq
     (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ)
-    (hPM : M.ketLeftMul P = M) {N L : ℕ} (hL : L + 1 ≤ N) :
+    (hPM : ketLeftMul M P = M) {N L : ℕ} (hL : L + 1 ≤ N) :
     firstSiteMatrix P L * reducedBlockState M N (L + 1) hL =
       reducedBlockState M N (L + 1) hL := by
   obtain ⟨N', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : N ≠ 0)

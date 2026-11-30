@@ -32,6 +32,8 @@ physical indices, as in
 
 \begin{definition}[Physical blocking of an MPO tensor]
     \label{def:mpdo_physical_blocking}
+    \lean{MPTensor.blockOp}
+    \lean{MPTensor.blockOp_apply}
     \lean{MPOTensor.blockTensor}
     \lean{MPOTensor.blockTensor_apply}
     \leanok
@@ -55,6 +57,8 @@ physical indices, as in
 
 \begin{lemma}[Pair-alphabet form of MPO blocking]
     \label{thm:mpdo_blocking_doubled_index}
+    \lean{MPTensor.blockOp_eq_reindexPhysical_block}
+    \lean{MPTensor.isInjective_blockOp_iff}
     \lean{MPOTensor.blockedPairIndexEquiv}
     \lean{MPOTensor.blockTensor_eq_reindexPhysical_block}
     \lean{MPOTensor.isInjective_blockTensor_iff}
@@ -83,6 +87,7 @@ physical indices, as in
 
 \begin{lemma}[Blocking commutes with the MPO product]
     \label{thm:mpdo_blocking_product}
+    \lean{MPOTensor.blockOp_mulTensor}
     \lean{MPOTensor.blockTensor_mulTensor}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpdo_operator_product}
@@ -103,6 +108,7 @@ physical indices, as in
 
 \begin{lemma}[Blocked word evaluation of an MPO tensor]
     \label{thm:mpo_eval_word_block}
+    \lean{MPOTensor.evalWord_blockOp_ofFn}
     \lean{MPOTensor.evalWord_blockTensor_ofFn}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpo_eval_word}
@@ -138,6 +144,8 @@ physical indices, as in
 
 \begin{theorem}[Closed MPO chains under physical blocking]
     \label{thm:mpdo_closed_chain_physical_blocking}
+    \lean{MPOTensor.mpo_blockOp}
+    \lean{MPOTensor.IsMPDO.blockOp}
     \lean{MPOTensor.mpo_blockTensor_eq_reindex}
     \lean{MPOTensor.IsMPDO.blockTensor}
     \leanok
@@ -184,6 +192,7 @@ physical indices, as in
 
 \begin{lemma}[Closed MPO entries with residual sites]
     \label{lem:mpdo_physical_blocking_residuals}
+    \lean{MPOTensor.mpo_apply_prefix_blockOp_suffix}
     \lean{MPOTensor.mpo_apply_prefix_blockTensor_suffix}
     \leanok
     \uses{def:mpdo_physical_blocking,def:mpo_family,def:mpo_eval_word}

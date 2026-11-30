@@ -297,7 +297,7 @@ suffix. This is a coordinate support statement, not yet the corresponding
 site-indexed local-algebra inclusion. Source context: arXiv:1703.09188,
 lines 603--622 and 2300--2306. -/
 theorem threeBlockFiniteChainMatrix_conjugation
-    {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : U.IsMPU)
+    {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : IsMPU U)
     (k p s : ℕ) (a : ℤ) (hN : 1 < p + (3 * (2 * k) + s))
     {u : Matrix (Fin ℓ × Fin r) (Pair d k) ℂ}
     {v : Matrix (Pair d k) (Fin r × Fin ℓ) ℂ}

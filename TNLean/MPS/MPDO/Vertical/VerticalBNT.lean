@@ -109,13 +109,13 @@ theorem exists_sectorCompression_ne_zero_of_corner_of_insertedTensor_eq
     simp only [Finset.sum_mul]
     exact Finset.sum_comm
   have hInserted := hLemmaL hAct
-  have hMzero : (M.ketLeftMul P).braRightMul P = 0 := by
+  have hMzero : braRightMul (ketLeftMul M P) P = 0 := by
     rw [← insertedTensor_ketLeftBraRightAction, hInserted]
     ext v a b
     simp [MPSTensor.insertedTensor]
   obtain ⟨v, hv⟩ := hcorner
   apply hv
-  have hv0 : verticalTensor ((M.ketLeftMul P).braRightMul P) v = 0 := by
+  have hv0 : verticalTensor (braRightMul (ketLeftMul M P) P) v = 0 := by
     rw [hMzero]
     rfl
   rw [verticalTensor_braRightMul, verticalTensor_ketLeftMul] at hv0

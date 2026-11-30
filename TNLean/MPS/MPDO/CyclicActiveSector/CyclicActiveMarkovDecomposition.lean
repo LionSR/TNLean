@@ -496,7 +496,7 @@ theorem exists_hayashiMarkovDecomposition_cyclicActiveCut_of_isSourceZCL
     (F : PhysicalSectorFactorization K)
     (hK : Kraus.IsInjective K)
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
-    (hZCL : K.IsSourceZCL) (A C : ℕ) :
+    (hZCL : IsSourceZCL K) (A C : ℕ) :
     let ρ_ABC :=
       (F.sectorCoordinateTensor.reducedBlockState
         (A + C + 2) (A + 1 + C) (by omega)).submatrix
@@ -541,7 +541,7 @@ zero-correlation-length property of the selected fixed-product tensor. See
 `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
 theorem exists_hayashiMarkovDecomposition_selectedPhysicalCut_of_isSourceZCL
     (hK : Kraus.IsInjective K) (data : CommutingForm K)
-    (hZCL : K.IsSourceZCL)
+    (hZCL : IsSourceZCL K)
     (A C : ℕ) :
     let F :=
       data.fixedProductTensorDataPhysicalSectorFactorization
@@ -704,7 +704,7 @@ translation-invariant commuting bond is
 theorem isSAL_of_isSourceZCL (F : PhysicalSectorFactorization K)
     (hK : Kraus.IsInjective K)
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
-    (hZCL : K.IsSourceZCL) : IsSAL K := by
+    (hZCL : IsSourceZCL K) : IsSAL K := by
   have : NeZero D := ⟨hZCL.bondDim_ne_zero⟩
   have hMpdo : IsMPDO F.sectorCoordinateTensor := by
     intro N hN
@@ -754,7 +754,7 @@ source tensor. See
 `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
 theorem isSAL_of_isSourceZCL
     (hMPDO : IsMPDO K) (hK : Kraus.IsInjective K)
-    (data : CommutingForm K) (hZCL : K.IsSourceZCL) :
+    (data : CommutingForm K) (hZCL : IsSourceZCL K) :
     IsSAL K := by
   let F :=
     data.fixedProductTensorDataPhysicalSectorFactorization
@@ -803,7 +803,7 @@ Proposition C.8 (`3to4`), lines 1569--1594, and Proposition `4to2`, lines
 1597--1619. The local fixes of the two directions are recorded in
 `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
 theorem isSAL_iff_nonempty_commutingForm (K : MPOTensor d D) (hMPDO : IsMPDO K)
-    (hK : Kraus.IsInjective K) (hZCL : K.IsSourceZCL) :
+    (hK : Kraus.IsInjective K) (hZCL : IsSourceZCL K) :
     IsSAL K ↔ Nonempty (CommutingForm K) :=
   ⟨nonempty_commutingForm_of_isSAL K hK, fun ⟨data⟩ ↦
     data.isSAL_of_isSourceZCL hMPDO hK hZCL⟩

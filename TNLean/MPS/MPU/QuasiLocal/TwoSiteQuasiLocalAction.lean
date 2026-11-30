@@ -38,7 +38,7 @@ open scoped Topology
 namespace SpinChain
 
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
-  (hU : U.IsMPU) (k : ℕ) (hk : 0 < k)
+  (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
   {u : Matrix (Fin ℓ × Fin r)
     (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
   {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
@@ -177,7 +177,7 @@ private theorem singleton_window_subset_regionSumset (k : ℕ) (Λ : Finset ℤ)
   omega
 
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
-  (hU : U.IsMPU) (k : ℕ) (hk : 0 < k)
+  (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
   {u : Matrix (Fin ℓ × Fin r)
     (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ}
   {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))

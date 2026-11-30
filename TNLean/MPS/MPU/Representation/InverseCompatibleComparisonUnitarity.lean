@@ -119,7 +119,7 @@ theorem inverseCompatibleX₁_weighted_isometry
       (T : Matrix (Fin D) (Fin D) ℂ)ᴴ * U (i, j) * T)
     (σ : ℂ) (hσ : (T : Matrix (Fin D) (Fin D) ℂ) *
       (T : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ) = σ • 1) :
-    (inverseCompatibleX₁ U T)ᴴ * sourceWeight (d := d) hU.ρ *
+    (inverseCompatibleX₁ U T)ᴴ * sourceWeight (α := Fin d) hU.ρ *
       inverseCompatibleX₁ U T = 1 := by
   let K := inverseCompatibleComparisonK U T hU.ρ hU.ρ_posDef
   have hK : Kᴴ * K = 1 :=
@@ -127,7 +127,7 @@ theorem inverseCompatibleX₁_weighted_isometry
   have hX := (inverseCompatibleComparison U T hT hU.ρ hU.ρ_posDef).2.1
   rw [hX, Matrix.conjTranspose_mul]
   calc
-    _ = Kᴴ * ((sourceX₁ U hU.ρ hU.ρ_posDef)ᴴ * sourceWeight (d := d) hU.ρ *
+    _ = Kᴴ * ((sourceX₁ U hU.ρ hU.ρ_posDef)ᴴ * sourceWeight (α := Fin d) hU.ρ *
         sourceX₁ U hU.ρ hU.ρ_posDef) * K := by simp only [K, Matrix.mul_assoc]
     _ = 1 := by rw [sourceX₁_weighted_isometry U hU.ρ hU.ρ_posDef, Matrix.mul_one, hK]
 
@@ -148,7 +148,7 @@ theorem IsRepresentation.inverseCompatibleComparison_unitary_of_inv_eq
     let K := inverseCompatibleComparisonK (F.tensor g) T hU.ρ hU.ρ_posDef
     let J := inverseCompatibleComparisonJ (F.tensor g) T hU.ρ hU.ρ_posDef
     K.IsUnitaryBetween ∧ J = Kᴴ ∧
-      (inverseCompatibleX₁ (F.tensor g) T)ᴴ * sourceWeight (d := d) hU.ρ *
+      (inverseCompatibleX₁ (F.tensor g) T)ᴴ * sourceWeight (α := Fin d) hU.ρ *
         inverseCompatibleX₁ (F.tensor g) T = 1 := by
   let T := hF.daggerInverseGauge F hcanonical g
   let σ := hF.daggerInverseScalar F hcanonical g

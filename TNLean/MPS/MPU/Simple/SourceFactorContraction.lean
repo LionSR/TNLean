@@ -80,14 +80,14 @@ arXiv:1703.09188, equations `Y1Y1X1X1`--`X1X2b` (lines 487--526). -/
 theorem sourceY₁_eq_sourceX₁_conjTranspose_mul_weight_mul_sourceCutM₁
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef) :
     sourceY₁ U ρ hρ =
-      (sourceX₁ U ρ hρ)ᴴ * sourceWeight (d := d) ρ * sourceCutM₁ U := by
+      (sourceX₁ U ρ hρ)ᴴ * sourceWeight (α := Fin d) ρ * sourceCutM₁ U := by
   calc
     sourceY₁ U ρ hρ =
         (1 : Matrix (Fin r[U]) (Fin r[U]) ℂ) * sourceY₁ U ρ hρ := by
       rw [Matrix.one_mul]
-    _ = ((sourceX₁ U ρ hρ)ᴴ * sourceWeight (d := d) ρ * sourceX₁ U ρ hρ) *
+    _ = ((sourceX₁ U ρ hρ)ᴴ * sourceWeight (α := Fin d) ρ * sourceX₁ U ρ hρ) *
           sourceY₁ U ρ hρ := by rw [sourceX₁_weighted_isometry]
-    _ = (sourceX₁ U ρ hρ)ᴴ * sourceWeight (d := d) ρ *
+    _ = (sourceX₁ U ρ hρ)ᴴ * sourceWeight (α := Fin d) ρ *
           (sourceX₁ U ρ hρ * sourceY₁ U ρ hρ) := by
       simp only [Matrix.mul_assoc]
     _ = _ := by rw [← sourceCutM₁_eq_sourceX₁_mul_sourceY₁]

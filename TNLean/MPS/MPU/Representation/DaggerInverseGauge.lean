@@ -277,7 +277,7 @@ theorem IsRepresentation.exists_daggerInverseGauge [Group G]
     exact leftCanonical_reindex (hF.bondDim_inv F g).symm
       (F.tensor g⁻¹).normalizedFlattening (hcanonical g⁻¹)
   have hBcanonical : MPTensor.IsLeftCanonical
-      (MPOTensor.physicalAdjointTensor (F.tensor g)).normalizedFlattening := by
+      (MPOTensor.normalizedFlattening (MPOTensor.physicalAdjointTensor (F.tensor g))) := by
     rw [MPOTensor.normalizedFlattening_physicalAdjointTensor]
     exact (Kraus.isTP_reindexPhysical_iff
       (Equiv.prodComm (Fin d) (Fin d)) _).2 ((hcanonical g).mapStar)

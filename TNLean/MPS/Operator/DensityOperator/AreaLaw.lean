@@ -482,7 +482,7 @@ theorem MPOTensor.reducedBlockState_eq_sum {d D : ℕ} (M : MPOTensor d D) {N L 
     (hL : L ≤ N) (u v : Fin L → Fin d) :
     M.reducedBlockState N L hL u v =
       ∑ w : Fin (N - L) → Fin d,
-        M.normalizedMPO N
+        MPOTensor.normalizedMPO M N
           (Fin.append u w ∘ Fin.cast (show N = L + (N - L) by omega))
           (Fin.append v w ∘ Fin.cast (show N = L + (N - L) by omega)) := by
   rw [MPOTensor.reducedBlockState]

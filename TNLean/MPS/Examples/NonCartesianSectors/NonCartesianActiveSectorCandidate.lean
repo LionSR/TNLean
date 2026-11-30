@@ -171,7 +171,7 @@ lemma physTraceTransfer_tensor_idempotent :
 
 /-- Literal idempotence and nonvanishing give source zero correlation
 length. -/
-lemma tensor_isSourceZCL : tensor.IsSourceZCL := by
+lemma tensor_isSourceZCL : IsSourceZCL tensor := by
   apply isSourceZCL_of_physTraceTransfer_sq tensor
   · rw [physTraceTransfer_tensor, leftPairing_mul_rightPairing]
     intro h

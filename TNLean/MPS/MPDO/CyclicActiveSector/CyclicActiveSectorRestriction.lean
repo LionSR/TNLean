@@ -401,7 +401,7 @@ with the full matrix of `propSN`.  See
 theorem cyclicActiveSectorTraceMatrix_normalized_relations_of_isSourceZCL
     (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    (hZCL : K.IsSourceZCL) :
+    (hZCL : IsSourceZCL K) :
     ∃ lam : ℝ, 0 < lam ∧
       let T := F.cyclicActiveSectorTraceMatrix
       ((lam⁻¹ • T) ^ 2 = (lam⁻¹ • T) ^ 3) ∧
@@ -676,7 +676,7 @@ matrix.  See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
 theorem exists_normalized_cyclicActiveSectorTraceMatrix_pos_factorization_of_isSourceZCL
     (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    (hZCL : K.IsSourceZCL) :
+    (hZCL : IsSourceZCL K) :
     ∃ lam : ℝ, 0 < lam ∧
       ∃ a b : F.CyclicActiveSector → ℝ,
         (∀ q, 0 < a q) ∧ (∀ h, 0 < b h) ∧
@@ -717,7 +717,7 @@ See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
 theorem exists_normalized_cyclicActiveSectorTraceMatrix_rank_pow_two_eq_one_of_isSourceZCL
     (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    (hZCL : K.IsSourceZCL) :
+    (hZCL : IsSourceZCL K) :
     ∃ lam : ℝ, 0 < lam ∧
       let T := F.cyclicActiveSectorTraceMatrix
       ((lam⁻¹ • T) ^ 2 = (lam⁻¹ • T) ^ 3) ∧

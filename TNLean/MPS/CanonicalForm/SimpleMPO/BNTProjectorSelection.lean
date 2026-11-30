@@ -371,7 +371,7 @@ theorem ketLeftMul_bntSectorProjection_basis
     (hC : MPSTensor.IsMPOBlockLeftInverse K C)
     (hρ : IsThreeSiteFamilyClosure K R ρ) (hη : EtaStructure ρ)
     (hR : ∀ s : Fin g, R s ≠ 0) (s : Fin g) :
-    (K s).ketLeftMul (bntSectorProjection hC hρ hη hR s) = K s := by
+    ketLeftMul (K s) (bntSectorProjection hC hρ hη hR s) = K s := by
   ext ⟨a, b⟩ β α
   simp only [ketLeftMul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
   have h := congrFun (congrFun

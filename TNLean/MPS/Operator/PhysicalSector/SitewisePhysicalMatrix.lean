@@ -37,7 +37,7 @@ open PhysicalSectorFactorization
 private theorem trace_mul_evalWord_ketLeftMul_ofFn
     (M : MPOTensor d D) (P : Matrix (Fin d) (Fin d) ℂ) {N : ℕ}
     (X : Matrix (Fin D) (Fin D) ℂ) (σ τ : Fin N → Fin d) :
-    Matrix.trace (X * evalWord (M.ketLeftMul P) (List.ofFn σ) (List.ofFn τ)) =
+    Matrix.trace (X * evalWord (ketLeftMul M P) (List.ofFn σ) (List.ofFn τ)) =
       ∑ ρ : Fin N → Fin d, (∏ n : Fin N, P (σ n) (ρ n)) *
         Matrix.trace (X * evalWord M (List.ofFn ρ) (List.ofFn τ)) := by
   induction N generalizing X with
@@ -65,7 +65,7 @@ private theorem trace_mul_evalWord_ketLeftMul_ofFn
 MPO by its sitewise tensor power. -/
 theorem mpo_ketLeftMul (M : MPOTensor d D)
     (P : Matrix (Fin d) (Fin d) ℂ) (N : ℕ) :
-    mpo (M.ketLeftMul P) N = (Matrix.piKronecker fun _ : Fin N ↦ P) * mpo M N := by
+    mpo (ketLeftMul M P) N = (Matrix.piKronecker fun _ : Fin N ↦ P) * mpo M N := by
   ext σ τ
   simp only [Matrix.mul_apply, mpo_apply, mpoMatrixEntry, Matrix.piKronecker_apply]
   simpa only [Matrix.one_mul] using

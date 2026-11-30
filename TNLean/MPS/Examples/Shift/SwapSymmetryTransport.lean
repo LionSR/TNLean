@@ -106,11 +106,11 @@ Source: arXiv:1703.09188, Lemma `lemma:sym-trafo-swap`, lines 2065--2085. -/
 theorem isInvariantUnderSymmetry_shiftSwapDagger_iff {E : ℕ} (U : MPOTensor (d * d) E) :
     IsInvariantUnderSymmetry (shiftSwapDaggerSymmetry d) U ↔
       IsInvariantUnderSymmetry (daggerSymmetry (d * d))
-        (U.ketLeftMul (shiftPhysicalSwap d)) := by
+        (ketLeftMul U (shiftPhysicalSwap d)) := by
   apply isInvariantUnderSymmetry_iff_of_pointwise
     (shiftSwapDaggerSymmetry d) (daggerSymmetry (d * d)) _ _ rfl
   intro N
-  change _ ↔ (mpo (U.ketLeftMul (shiftPhysicalSwap d)) N)ᴴ = _
+  change _ ↔ (mpo (ketLeftMul U (shiftPhysicalSwap d)) N)ᴴ = _
   rw [mpo_ketLeftMul]
   apply Matrix.swapCombined_fixed_iff_leftMul _ _ (chainSwap_mul_self d N)
   rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_piKronecker,
@@ -121,11 +121,11 @@ Source: arXiv:1703.09188, Lemma `lemma:sym-trafo-swap`, lines 2065--2085. -/
 theorem isInvariantUnderSymmetry_shiftSwapTranspose_iff {E : ℕ} (U : MPOTensor (d * d) E) :
     IsInvariantUnderSymmetry (shiftSwapTransposeSymmetry d) U ↔
       IsInvariantUnderSymmetry (transposeSymmetry (d * d))
-        (U.ketLeftMul (shiftPhysicalSwap d)) := by
+        (ketLeftMul U (shiftPhysicalSwap d)) := by
   apply isInvariantUnderSymmetry_iff_of_pointwise
     (shiftSwapTransposeSymmetry d) (transposeSymmetry (d * d)) _ _ rfl
   intro N
-  change _ ↔ (mpo (U.ketLeftMul (shiftPhysicalSwap d)) N)ᵀ = _
+  change _ ↔ (mpo (ketLeftMul U (shiftPhysicalSwap d)) N)ᵀ = _
   rw [mpo_ketLeftMul]
   apply Matrix.swapCombined_fixed_iff_leftMul _ _ (chainSwap_mul_self d N)
   rw [Matrix.transpose_mul, chainSwap_transpose]
@@ -136,11 +136,11 @@ theorem isInvariantUnderSymmetry_conjugation_ketLeftMul_swap_iff
     {E : ℕ} (U : MPOTensor (d * d) E) :
     IsInvariantUnderSymmetry (conjugationSymmetry (d * d)) U ↔
       IsInvariantUnderSymmetry (conjugationSymmetry (d * d))
-        (U.ketLeftMul (shiftPhysicalSwap d)) := by
+        (ketLeftMul U (shiftPhysicalSwap d)) := by
   apply isInvariantUnderSymmetry_iff_of_pointwise _ _ _ _ rfl
   intro N
   change (mpo U N).map (starRingEnd ℂ) = _ ↔
-    (mpo (U.ketLeftMul (shiftPhysicalSwap d)) N).map (starRingEnd ℂ) = _
+    (mpo (ketLeftMul U (shiftPhysicalSwap d)) N).map (starRingEnd ℂ) = _
   rw [mpo_ketLeftMul, Matrix.map_mul, chainSwap_map_star]
   constructor
   · exact congrArg (fun X ↦ (Matrix.piKronecker fun _ : Fin N ↦ (shiftPhysicalSwap d)) * X)
@@ -155,7 +155,7 @@ theorem strictlyEquivalentUnderSymmetry_shiftSwapDagger_iff
     (U : MPOTensor (d * d) Da) (V : MPOTensor (d * d) Db) :
     StrictlyEquivalentUnderSymmetry (shiftSwapDaggerSymmetry d) U V rfl ↔
       StrictlyEquivalentUnderSymmetry (daggerSymmetry (d * d))
-        (U.ketLeftMul (shiftPhysicalSwap d)) (V.ketLeftMul (shiftPhysicalSwap d)) rfl :=
+        (ketLeftMul U (shiftPhysicalSwap d)) (ketLeftMul V (shiftPhysicalSwap d)) rfl :=
   strictlyEquivalentUnderSymmetry_iff_ketLeftMul _ _ _
     (shiftPhysicalSwap_mem_unitaryGroup d) (shiftPhysicalSwap_mul_self d)
     isInvariantUnderSymmetry_shiftSwapDagger_iff U V
@@ -167,7 +167,7 @@ theorem strictlyEquivalentUnderSymmetry_shiftSwapTranspose_iff
     (U : MPOTensor (d * d) Da) (V : MPOTensor (d * d) Db) :
     StrictlyEquivalentUnderSymmetry (shiftSwapTransposeSymmetry d) U V rfl ↔
       StrictlyEquivalentUnderSymmetry (transposeSymmetry (d * d))
-        (U.ketLeftMul (shiftPhysicalSwap d)) (V.ketLeftMul (shiftPhysicalSwap d)) rfl :=
+        (ketLeftMul U (shiftPhysicalSwap d)) (ketLeftMul V (shiftPhysicalSwap d)) rfl :=
   strictlyEquivalentUnderSymmetry_iff_ketLeftMul _ _ _
     (shiftPhysicalSwap_mem_unitaryGroup d) (shiftPhysicalSwap_mul_self d)
     isInvariantUnderSymmetry_shiftSwapTranspose_iff U V
@@ -179,7 +179,7 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_ketLeftMul_swap_iff
     (U : MPOTensor (d * d) Da) (V : MPOTensor (d * d) Db) :
     StrictlyEquivalentUnderSymmetry (conjugationSymmetry (d * d)) U V rfl ↔
       StrictlyEquivalentUnderSymmetry (conjugationSymmetry (d * d))
-        (U.ketLeftMul (shiftPhysicalSwap d)) (V.ketLeftMul (shiftPhysicalSwap d)) rfl :=
+        (ketLeftMul U (shiftPhysicalSwap d)) (ketLeftMul V (shiftPhysicalSwap d)) rfl :=
   strictlyEquivalentUnderSymmetry_iff_ketLeftMul _ _ _
     (shiftPhysicalSwap_mem_unitaryGroup d) (shiftPhysicalSwap_mul_self d)
     isInvariantUnderSymmetry_conjugation_ketLeftMul_swap_iff U V

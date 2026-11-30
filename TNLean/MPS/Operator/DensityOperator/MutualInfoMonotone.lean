@@ -112,9 +112,9 @@ theorem reducedBlockState_prefix {d D : ℕ} (M : MPOTensor d D) {N a b c : ℕ}
 both configurations. -/
 theorem normalizedMPO_comp_finRotate_pow {d D : ℕ} (M : MPOTensor d D) (N p : ℕ)
     (C C' : Fin N → Fin d) :
-    M.normalizedMPO N (C ∘ (finRotate N : Fin N → Fin N)^[p])
+    MPOTensor.normalizedMPO M N (C ∘ (finRotate N : Fin N → Fin N)^[p])
         (C' ∘ (finRotate N : Fin N → Fin N)^[p])
-      = M.normalizedMPO N C C' := by
+      = MPOTensor.normalizedMPO M N C C' := by
   have h := MPOTensor.mpo_submatrix_finRotate_pow M N p
   simp only [MPOTensor.normalizedMPO, Matrix.smul_apply]
   congr 1
@@ -138,7 +138,7 @@ Prop 4.5 appendix: the entropy of a contiguous block depends only on its length)
 theorem window_block_entropy {d D : ℕ} (M : MPOTensor d D) {N p m s : ℕ} (hB : N = p + m + s)
     (u v : Fin m → Fin d) :
     ∑ x : Fin p → Fin d, ∑ z : Fin s → Fin d,
-        M.normalizedMPO N (Fin.append (Fin.append x u) z ∘ Fin.cast hB)
+        MPOTensor.normalizedMPO M N (Fin.append (Fin.append x u) z ∘ Fin.cast hB)
           (Fin.append (Fin.append x v) z ∘ Fin.cast hB)
       = M.reducedBlockState N m (by omega) u v := by
   rw [MPOTensor.reducedBlockState_eq_sum]
@@ -212,7 +212,7 @@ theorem bipartitionedNormalizedMPO_traceRight (M : MPOTensor d D) (N L : ℕ)
     Equiv.arrowCongr_symm, Equiv.refl_symm, finCongr_symm]
   rw [MPOTensor.reducedBlockState_eq_sum]
   let f : (Fin (N - L) → Fin d) → ℂ := fun w ↦
-    M.normalizedMPO N
+    normalizedMPO M N
       ((Fin.append (finFunctionFinEquiv.symm i) w) ∘
         Fin.cast (show N = L + (N - L) by omega))
       ((Fin.append (finFunctionFinEquiv.symm j) w) ∘
@@ -237,7 +237,7 @@ theorem bipartitionedNormalizedMPO_traceLeft (M : MPOTensor d D) (N L : ℕ)
     Equiv.prodCongr_symm, Equiv.prodCongr_apply, Prod.map, MPOTensor.blockSplitEquiv_symm_apply,
     Equiv.arrowCongr_symm, Equiv.refl_symm, finCongr_symm]
   let f : (Fin L → Fin d) → ℂ := fun x ↦
-    M.normalizedMPO N
+    normalizedMPO M N
       ((Fin.append x (finFunctionFinEquiv.symm i)) ∘
         Fin.cast (show N = L + (N - L) by omega))
       ((Fin.append x (finFunctionFinEquiv.symm j)) ∘

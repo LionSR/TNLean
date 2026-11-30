@@ -107,9 +107,9 @@ noncomputable def shiftExampleU₃StandardForm (d : ℕ) [NeZero d] :
 Source: CPSV17, `Y1Y1X1X1` and `eq:SF_u1_u3`. -/
 theorem shiftExampleU₃StandardForm_normalized (d : ℕ) [NeZero d] :
     let T := shiftExampleU₃StandardForm d
-    T.X₁ᴴ * sourceWeight (d := d) (shiftPaperWeightSquared d) * T.X₁ = 1 ∧
+    T.X₁ᴴ * sourceWeight (α := Fin d) (shiftPaperWeightSquared d) * T.X₁ = 1 ∧
       T.X₂.IsIsometry := by
-  have hw : sourceWeight (d := d) (shiftPaperWeightSquared d) =
+  have hw : sourceWeight (α := Fin d) (shiftPaperWeightSquared d) =
       ((d : ℂ)⁻¹ * (d : ℂ)⁻¹) • (1 : Matrix (Fin d × Fin (d * d)) _ ℂ) := by
     simp [sourceWeight, shiftPaperWeightSquared, shiftPaperWeight, Matrix.kronecker_smul]
   have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
@@ -239,7 +239,7 @@ noncomputable def shiftExampleU₃BlockedStandardForm (d : ℕ) [NeZero d] :
 Source: CPSV17, `Y1Y1X1X1` and `eq:uv2_U2`. -/
 theorem shiftExampleU₂BlockedStandardForm_normalized (d : ℕ) [NeZero d] :
     let T := shiftExampleU₂BlockedStandardForm d
-    T.X₁ᴴ * sourceWeight (d := d * d) (shiftPaperWeightSquared d) * T.X₁ = 1 ∧
+    T.X₁ᴴ * sourceWeight (α := Fin (d * d)) (shiftPaperWeightSquared d) * T.X₁ = 1 ∧
       T.X₂.IsIsometry := by
   let S := shiftExampleU₂PaperSourceFactors d
   let eR := finProdFinEquiv.symm.trans (shiftExampleU₂RightRankEquiv d)
@@ -247,9 +247,9 @@ theorem shiftExampleU₂BlockedStandardForm_normalized (d : ℕ) [NeZero d] :
   constructor
   · let X : Matrix (Fin (d * d) × Fin (d * d)) (Fin (d * d)) ℂ :=
       fun x r => S.X₁ x (eR r)
-    change Xᴴ * sourceWeight (d := d * d) (shiftPaperWeightSquared d) * X = 1
+    change Xᴴ * sourceWeight (α := Fin (d * d)) (shiftPaperWeightSquared d) * X = 1
     ext r t
-    change (S.X₁ᴴ * sourceWeight (d := d * d) (shiftPaperWeightSquared d) * S.X₁)
+    change (S.X₁ᴴ * sourceWeight (α := Fin (d * d)) (shiftPaperWeightSquared d) * S.X₁)
       (eR r) (eR t) = (1 : Matrix (Fin (d * d)) (Fin (d * d)) ℂ) r t
     rw [S.X₁_weighted_isometry]
     change (if eR r = eR t then (1 : ℂ) else 0) = if r = t then 1 else 0
@@ -260,7 +260,7 @@ theorem shiftExampleU₂BlockedStandardForm_normalized (d : ℕ) [NeZero d] :
 Source: CPSV17, `Y1Y1X1X1` and `eq:uv2_U3`. -/
 theorem shiftExampleU₃BlockedStandardForm_normalized (d : ℕ) [NeZero d] :
     let T := shiftExampleU₃BlockedStandardForm d
-    T.X₁ᴴ * sourceWeight (d := d * d) (shiftPaperWeightSquared d) * T.X₁ = 1 ∧
+    T.X₁ᴴ * sourceWeight (α := Fin (d * d)) (shiftPaperWeightSquared d) * T.X₁ = 1 ∧
       T.X₂.IsIsometry := by
   let S := shiftExampleU₃PaperSourceFactors d
   let eR := finProdFinEquiv.symm.trans (shiftExampleU₃RightRankEquiv d)
@@ -268,9 +268,9 @@ theorem shiftExampleU₃BlockedStandardForm_normalized (d : ℕ) [NeZero d] :
   constructor
   · let X : Matrix (Fin (d * d) × Fin (d * d)) (Fin (d * d)) ℂ :=
       fun x r => S.X₁ x (eR r)
-    change Xᴴ * sourceWeight (d := d * d) (shiftPaperWeightSquared d) * X = 1
+    change Xᴴ * sourceWeight (α := Fin (d * d)) (shiftPaperWeightSquared d) * X = 1
     ext r t
-    change (S.X₁ᴴ * sourceWeight (d := d * d) (shiftPaperWeightSquared d) * S.X₁)
+    change (S.X₁ᴴ * sourceWeight (α := Fin (d * d)) (shiftPaperWeightSquared d) * S.X₁)
       (eR r) (eR t) = (1 : Matrix (Fin (d * d)) (Fin (d * d)) ℂ) r t
     rw [S.X₁_weighted_isometry]
     change (if eR r = eR t then (1 : ℂ) else 0) = if r = t then 1 else 0
@@ -279,7 +279,7 @@ theorem shiftExampleU₃BlockedStandardForm_normalized (d : ℕ) [NeZero d] :
 
 private theorem ketLeftMul_shiftPhysicalSwap_apply {d D : ℕ}
     (U : MPOTensor (d * d) D) (i j : Fin (d * d)) (α β : Fin D) :
-    U.ketLeftMul (shiftPhysicalSwap d) (i, j) α β =
+    ketLeftMul U (shiftPhysicalSwap d) (i, j) α β =
       U (finProdFinEquiv (i.modNat, i.divNat), j) α β := by
   simp [ketLeftMul, shiftPhysicalSwap, Equiv.Perm.permMatrix, PEquiv.toMatrix,
     bondPairSwapEquiv, bondPairSwap, Matrix.sum_apply, Matrix.ite_apply]
@@ -355,9 +355,9 @@ theorem shiftExampleTildeU₁StandardForm_normalized (d : ℕ) [NeZero d] :
 Source: CPSV17, `Y1Y1X1X1` and `SFu1u3`, lines 2090–2099. -/
 theorem shiftExampleTildeU₂StandardForm_normalized (d : ℕ) [NeZero d] :
     let T := shiftExampleTildeU₂StandardForm d
-    T.X₁ᴴ * sourceWeight (d := d) (shiftPaperWeightSquared d) * T.X₁ = 1 ∧
+    T.X₁ᴴ * sourceWeight (α := Fin d) (shiftPaperWeightSquared d) * T.X₁ = 1 ∧
       T.X₂.IsIsometry := by
-  have hw : sourceWeight (d := d) (shiftPaperWeightSquared d) =
+  have hw : sourceWeight (α := Fin d) (shiftPaperWeightSquared d) =
       ((d : ℂ)⁻¹ * (d : ℂ)⁻¹) • (1 : Matrix (Fin d × Fin (d * d)) _ ℂ) := by
     simp [sourceWeight, shiftPaperWeightSquared, shiftPaperWeight, Matrix.kronecker_smul]
   have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
