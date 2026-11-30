@@ -44,7 +44,7 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor.GroupFamily
 
-variable {d : ℕ}
+variable {α : Type*} [Fintype α]
 
 /-- The generator of `ℤ₂`, written multiplicatively. Naming it keeps rewriting by the lemmas
 below independent of the instance path through which a numeral of `ZMod 2` is elaborated. -/
@@ -58,16 +58,16 @@ generator. -/
 def orderTwoBondDim (a : Fin 2) : ℕ := if a = 0 then 1 else 2
 
 /-- The tensor attached to a label of `ℤ₂`: `E` for the identity and `A` for the generator. -/
-def orderTwoLabelTensor (E : MPOTensor d 1) (A : MPOTensor d 2) :
-    (a : Fin 2) → MPOTensor d (orderTwoBondDim a)
+def orderTwoLabelTensor (E : MPTensor (α × α) (Fin 1)) (A : MPTensor (α × α) (Fin 2)) :
+    (a : Fin 2) → MPTensor (α × α) (Fin (orderTwoBondDim a))
   | ⟨0, _⟩ => E
   | ⟨1, _⟩ => A
   | ⟨n + 2, h⟩ => absurd h (by omega)
 
 /-- The `ℤ₂`-indexed family `1 ↦ E`, `g ↦ A`, with a bond-one tensor for the identity and a
 bond-two tensor for the generator. -/
-def orderTwoFamily (E : MPOTensor d 1) (A : MPOTensor d 2) :
-    GroupFamily (Multiplicative (ZMod 2)) d where
+def orderTwoFamily (E : MPTensor (α × α) (Fin 1)) (A : MPTensor (α × α) (Fin 2)) :
+    GroupFamily (Multiplicative (ZMod 2)) α where
   bondDim x := orderTwoBondDim x.toAdd
   bondDim_pos x := by unfold orderTwoBondDim; split <;> norm_num
   tensor x := orderTwoLabelTensor E A x.toAdd
@@ -101,7 +101,7 @@ of `A` onto `E` for two generators.
 
 Source: arXiv:2502.20257, equations `eq:fusion_1` and `eq:fusion_2`, `main.tex`
 lines 1403--1497. -/
-def FusionData.orderTwo (E : MPOTensor d 1) (A : MPOTensor d 2)
+def FusionData.orderTwo (E : MPTensor (α × α) (Fin 1)) (A : MPTensor (α × α) (Fin 2))
     (V : Matrix (Fin 1) (Fin (2 * 2)) ℂ) (W : Matrix (Fin (2 * 2)) (Fin 1) ℂ)
     (hEE : mulTensor E E = E)
     (hEA : mulTensor E A = A)
@@ -120,7 +120,8 @@ def FusionData.orderTwo (E : MPOTensor d 1) (A : MPOTensor d 2)
 
 namespace FusionData
 
-variable {E : MPOTensor d 1} {A : MPOTensor d 2} {V : Matrix (Fin 1) (Fin (2 * 2)) ℂ}
+variable {E : MPTensor (α × α) (Fin 1)} {A : MPTensor (α × α) (Fin 2)}
+  {V : Matrix (Fin 1) (Fin (2 * 2)) ℂ}
   {W : Matrix (Fin (2 * 2)) (Fin 1) ℂ}
   {hEE : mulTensor E E = E}
   {hEA : mulTensor E A = A}
@@ -137,14 +138,16 @@ private theorem assocInv_two_one_two :
   rw [mulTensorAssocInvMatrix_eq_finCongr]
   exact finCongr_toMatrix_eq_one _
 
-private theorem castMat_gen_gen_gen (E : MPOTensor d 1) (A : MPOTensor d 2) :
+omit [Fintype α] in
+private theorem castMat_gen_gen_gen (E : MPTensor (α × α) (Fin 1)) (A : MPTensor (α × α) (Fin 2)) :
     (orderTwoFamily E A).castMat
         (mul_assoc orderTwoGen orderTwoGen orderTwoGen).symm =
       (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   rw [GroupFamily.castMat_eq_finCongr]
   exact finCongr_toMatrix_eq_one _
 
-private theorem castMat_gen_one_gen (E : MPOTensor d 1) (A : MPOTensor d 2) :
+omit [Fintype α] in
+private theorem castMat_gen_one_gen (E : MPTensor (α × α) (Fin 1)) (A : MPTensor (α × α) (Fin 2)) :
     (orderTwoFamily E A).castMat
         (mul_assoc orderTwoGen 1 orderTwoGen).symm =
       (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
@@ -205,7 +208,7 @@ which the two fusion trees of three generators of `FusionData.orderTwo` differ.
 Source: arXiv:2502.20257, `eq:omegagauge` and the sentence following it, `main.tex`
 lines 1541--1546, with the display preceding `eq:3-cocycle`, lines 1506--1535. -/
 theorem cyclicInvariant_omega_map_of_comap_eq_orderTwo {G : Type} [Group G]
-    {F : GroupFamily G d} (fd : F.FusionData) (hF : F.IsNormalRepresentation)
+    {F : GroupFamily G α} (fd : F.FusionData) (hF : F.IsNormalRepresentation)
     (f : Multiplicative (ZMod 2) →* G) (hc : F.comap f = orderTwoFamily E A) {z : ℂ}
     (h : (orderTwo E A V W hEE hEA hAE hAA).IsAssociator orderTwoGen orderTwoGen orderTwoGen
       z) :

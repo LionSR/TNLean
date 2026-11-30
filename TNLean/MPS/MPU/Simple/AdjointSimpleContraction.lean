@@ -49,22 +49,23 @@ The witness alignment uses arXiv:1703.09188, equations `Erightleft`,
 `simple1`, and `simple2`.
 -/
 theorem IsMPUCanonicalFormII.doubleLayer_boundary_contractions
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {α : Type*} [Fintype α] [DecidableEq α]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U) :
     let Φ : Fin (D * D) → ℂ := fun x ↦
       (1 : Matrix (Fin D) (Fin D) ℂ).vec (finProdFinEquiv.symm x)
     let ρ : Fin (D * D) → ℂ := fun x ↦ hU.ρ.vec (finProdFinEquiv.symm x)
-    ∀ i j k l : Fin d,
+    ∀ i j k l : α,
       Matrix.vecMul Φ (doubleLayerTensor U (i, j) * doubleLayerTensor U (k, l)) =
         (if i = j then (1 : ℂ) else 0) • Matrix.vecMul Φ (doubleLayerTensor U (k, l)) ∧
       (doubleLayerTensor U (i, j) * doubleLayerTensor U (k, l)) *ᵥ ρ =
         (if k = l then (1 : ℂ) else 0) • (doubleLayerTensor U (i, j) *ᵥ ρ) := by
-  have := hU.neZero_phys
+  have := hU.nonempty_phys
   dsimp only
   let Φ : Fin (D * D) → ℂ := fun x ↦
     (1 : Matrix (Fin D) (Fin D) ℂ).vec (finProdFinEquiv.symm x)
   let ρ : Fin (D * D) → ℂ := fun x ↦ hU.ρ.vec (finProdFinEquiv.symm x)
-  have h₂ : ∀ i j k l : Fin d,
+  have h₂ : ∀ i j k l : α,
       doubleLayerTensor U (i, j) * doubleLayerTensor U (k, l) =
         doubleLayerTensor U (i, j) * Matrix.vecMulVec ρ Φ * doubleLayerTensor U (k, l) :=
     hU.simple2_recorded_fixed_pair hsimple
@@ -87,7 +88,8 @@ the reflected double layer in arXiv:2502.20257, lines 1164--1254. It makes
 no claim that physical adjunction preserves simplicity.
 -/
 noncomputable def IsMPUCanonicalFormII.physicalAdjointTensor
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U) :
+    {α : Type*} [Fintype α] [DecidableEq α]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U) :
     IsMPUCanonicalFormII (MPOTensor.physicalAdjointTensor U) where
   isMPU := hU.isMPU.physicalAdjointTensor
   cfii := hU.cfii.physicalAdjointNormalizedFlattening
@@ -110,13 +112,14 @@ proposition establishing the normalized source-factor identities); the
 contraction is used in lines 1164--1254.
 -/
 theorem IsMPUCanonicalFormII.physicalAdjoint_doubleLayer_boundary_contractions
-    {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
+    {α : Type*} [Fintype α] [DecidableEq α]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hadjoint : IsMPUSimple (MPOTensor.physicalAdjointTensor U)) :
     let V := MPOTensor.physicalAdjointTensor U
     let Φ : Fin (D * D) → ℂ := fun x ↦
       (1 : Matrix (Fin D) (Fin D) ℂ).vec (finProdFinEquiv.symm x)
     let ρ : Fin (D * D) → ℂ := fun x ↦ hU.ρ.vec (finProdFinEquiv.symm x)
-    ∀ i j k l : Fin d,
+    ∀ i j k l : α,
       Matrix.vecMul Φ (doubleLayerTensor V (i, j) * doubleLayerTensor V (k, l)) =
         (if i = j then (1 : ℂ) else 0) • Matrix.vecMul Φ (doubleLayerTensor V (k, l)) ∧
       (doubleLayerTensor V (i, j) * doubleLayerTensor V (k, l)) *ᵥ ρ =

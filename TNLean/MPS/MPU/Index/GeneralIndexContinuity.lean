@@ -43,15 +43,15 @@ continuous path of tensors generating matrix product unitaries.
 
 ## Main results
 
-* `MPOTensor.IsMPU.sourceRanks_canonicalFormII_blockTensor_const` and
-  `MPOTensor.IsMPU.sourceRanks_canonicalFormII_blockTensor_pow_four_const`:
+* `MPOTensor.IsMPU.sourceRanks_canonicalFormII_blockOp_const` and
+  `MPOTensor.IsMPU.sourceRanks_canonicalFormII_blockOp_pow_four_const`:
   the source ranks of the canonical-form-II representatives along the path,
   blocked at any length `k ≥ D²` or at `D⁴`, are constant.
-* `MPOTensor.IsMPU.sourceRanks_canonicalForm_blockTensor_const`: the same for
+* `MPOTensor.IsMPU.sourceRanks_canonicalForm_blockOp_const`: the same for
   representatives in canonical form.
 * `MPOTensor.IsMPU.index_const_of_continuous`: the index is constant along the
   path.
-* `MPOTensor.IsMPU.sourceRanks_blockTensor_eq_factorFreeSandwich`: the
+* `MPOTensor.IsMPU.sourceRanks_blockOp_eq_factorFreeSandwich`: the
   pointwise identification of the canonical source ranks with the ranks of
   `L W R`.
 
@@ -65,8 +65,9 @@ open scoped Matrix ComplexOrder BigOperators MatrixOrder
 
 namespace MPOTensor
 
-variable {n d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
+omit [Fintype α] [DecidableEq α] in
 /-- A rectangular compression `Lf Mᵢⱼ Rt` has the periodic operators of `M` at
 every positive length when every letter absorbs the corner `Rt Lf` on the
 right.
@@ -74,7 +75,7 @@ right.
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--783 (restriction of the
 reduced tensor to the range of the reduced projection). -/
 theorem mpo_rectangularSandwich_of_absorb {m : ℕ}
-    (M : MPOTensor n D) (Lf : Matrix (Fin m) (Fin D) ℂ) (Rt : Matrix (Fin D) (Fin m) ℂ)
+    (M : MPTensor (α × α) (Fin D)) (Lf : Matrix (Fin m) (Fin D) ℂ) (Rt : Matrix (Fin D) (Fin m) ℂ)
     (hright : ∀ i j, M (i, j) * (Rt * Lf) = M (i, j)) {N : ℕ} (hN : 0 < N) :
     mpo (fun ij => Lf * M ij * Rt) N = mpo M N := by
   exact mpo_eq_of_forall_trace_evalWord (fun w hw ↦
@@ -89,38 +90,39 @@ canonical form II with the same periodic operators at every positive length.
 Both of its source ranks are those of the sandwich `L V R`.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 756--804. -/
-theorem exists_isMPUCanonicalFormII_of_transferMap_eq_trace_smul [NeZero n]
-    {V : MPOTensor n D} (hV : IsMPU V) {L R : Matrix (Fin D) (Fin D) ℂ}
+theorem exists_isMPUCanonicalFormII_of_transferMap_eq_trace_smul [Nonempty α]
+    {V : MPTensor (α × α) (Fin D)} (hV : IsMPU V) {L R : Matrix (Fin D) (Fin D) ℂ}
     (hL : L.PosSemidef) (hR : R.PosSemidef)
     (hT : ∀ X, Kraus.transferMap (normalizedFlattening V) X = Matrix.trace (L * X) • R) :
-    ∃ (m : ℕ) (B : MPOTensor n m), Nonempty (IsMPUCanonicalFormII B) ∧
+    ∃ (m : ℕ) (B : MPTensor (α × α) (Fin m)), Nonempty (IsMPUCanonicalFormII B) ∧
       (∀ N, 0 < N → mpo B N = mpo V N) ∧
       r[B] = r[virtualSandwich L V R] ∧ ℓ[B] = ℓ[virtualSandwich L V R] := by
-  classical
   set P := hL.supportProj with hPdef
   set Q := hR.supportProj with hQdef
   have hP : IsOrthogonalProjection P := hL.isOrthogonalProjection_supportProj
-  have hc : ((Real.sqrt n : ℂ)⁻¹) ≠ 0 :=
+  have hc : ((Real.sqrt (Fintype.card α) : ℂ)⁻¹) ≠ 0 :=
     inv_ne_zero (Complex.ofReal_ne_zero.mpr
-      (Real.sqrt_pos.mpr (by exact_mod_cast NeZero.pos n)).ne')
-  have hflat : ∀ i j, normalizedFlattening V (i, j) = ((Real.sqrt n : ℂ)⁻¹) • V (i, j) :=
+      (Real.sqrt_pos.mpr (by exact_mod_cast Fintype.card_pos (α := α))).ne')
+  have hflat : ∀ i j,
+      normalizedFlattening V (i, j) = ((Real.sqrt (Fintype.card α) : ℂ)⁻¹) • V (i, j) :=
     fun _ _ ↦ by simp [normalizedFlattening]
   -- The support-absorption lemmas are stated on a `Fin` alphabet: relabel along
-  -- `finProdFinEquiv`.
+  -- `Fintype.equivFin (α × α)`.
+  let e := Fintype.equivFin (α × α)
   have hT' : ∀ X,
-      Kraus.map (Kraus.reindexPhysical finProdFinEquiv.symm (normalizedFlattening V)) X =
+      Kraus.map (Kraus.reindexPhysical e.symm (normalizedFlattening V)) X =
         Matrix.trace (L * X) • R := fun X ↦
-    (congrArg (fun f ↦ f X) (Kraus.transferMap_reindexPhysical_equiv finProdFinEquiv.symm
+    (congrArg (fun f ↦ f X) (Kraus.transferMap_reindexPhysical_equiv e.symm
       (normalizedFlattening V))).trans (hT X)
   have hVP : ∀ i j, V (i, j) * P = V (i, j) := by
     intro i j
-    have h := Kraus.mul_supportProj_of_map_eq_trace_smul _ hL hT' (finProdFinEquiv (i, j))
+    have h := Kraus.mul_supportProj_of_map_eq_trace_smul _ hL hT' (e (i, j))
     simp only [Kraus.reindexPhysical, Equiv.symm_apply_apply] at h
     rw [hflat, Matrix.smul_mul] at h
     exact smul_right_injective _ hc h
   have hQV : ∀ i j, Q * V (i, j) = V (i, j) := by
     intro i j
-    have h := Kraus.supportProj_mul_of_map_eq_trace_smul _ hR hT' (finProdFinEquiv (i, j))
+    have h := Kraus.supportProj_mul_of_map_eq_trace_smul _ hR hT' (e (i, j))
     simp only [Kraus.reindexPhysical, Equiv.symm_apply_apply] at h
     rw [hflat, Matrix.mul_smul] at h
     exact smul_right_injective _ hc h
@@ -146,7 +148,7 @@ theorem exists_isMPUCanonicalFormII_of_transferMap_eq_trace_smul [NeZero n]
   have hMr : ∀ i j, M (i, j) * (Rt * Lf) = M (i, j) := by
     intro i j
     rw [hRtLf, hMdef, virtualSandwich_apply, Matrix.mul_assoc, hTT]
-  set B : MPOTensor n m := fun ij => Lf * V ij * Rt with hBdef
+  set B : MPTensor (α × α) (Fin m) := fun ij => Lf * V ij * Rt with hBdef
   have hBM : B = fun ij => Lf * M ij * Rt := by
     funext ⟨i, j⟩
     rw [hMdef, virtualSandwich_apply]
@@ -224,16 +226,18 @@ theorem exists_isMPUCanonicalFormII_of_transferMap_eq_trace_smul [NeZero n]
 
 /-! ### Blocking to a rank-one transfer map -/
 
+omit [DecidableEq α] in
 /-- The normalized transfer matrix of a physical blocking of length `k` is the
 `k`-th power of the normalized transfer matrix.
 
 Source: arXiv:1703.09188, lines 397--405. -/
-theorem transferMatrix_normalizedFlattening_blockTensor [NeZero d]
-    (W : MPOTensor d D) (k : ℕ) :
-    transferMatrix (Kraus.transferMap (normalizedFlattening (MPOTensor.blockTensor W k))) =
+theorem transferMatrix_normalizedFlattening_blockOp [Nonempty α]
+    (W : MPTensor (α × α) (Fin D)) (k : ℕ) :
+    transferMatrix (Kraus.transferMap (normalizedFlattening (W.blockOp k))) =
       transferMatrix (Kraus.transferMap (normalizedFlattening W)) ^ k := by
-  have h := (normalizedDiagonal_doubleLayerTensor (MPOTensor.blockTensor W k)).symm.trans
-    (normalizedDiagonal_doubleLayerTensor_blockTensor W k)
+  classical
+  have h := (normalizedDiagonal_doubleLayerTensor (W.blockOp k)).symm.trans
+    (normalizedDiagonal_doubleLayerTensor_blockOp W k)
   simpa [Matrix.submatrix_submatrix] using
     congrArg (fun A => A.submatrix finProdFinEquiv finProdFinEquiv) h
 
@@ -242,13 +246,13 @@ MPU is a rank-one matrix `|ρ)(Φ|` with `(Φ|ρ) = 1`.
 
 Source: arXiv:1703.09188, lines 397--409, and Proposition IV.5,
 lines 747--752. -/
-theorem IsMPU.exists_transferMatrix_blockTensor_eq_vecMulVec [NeZero d]
-    {W : MPOTensor d D} (hW : IsMPU W) {k : ℕ} (hk : D * D ≤ k) :
+theorem IsMPU.exists_transferMatrix_blockOp_eq_vecMulVec [Nonempty α]
+    {W : MPTensor (α × α) (Fin D)} (hW : IsMPU W) {k : ℕ} (hk : D * D ≤ k) :
     ∃ ρ Φ : Fin D × Fin D → ℂ, Φ ⬝ᵥ ρ = 1 ∧
-      transferMatrix (Kraus.transferMap (normalizedFlattening (MPOTensor.blockTensor W k))) =
+      transferMatrix (Kraus.transferMap (normalizedFlattening (W.blockOp k))) =
         Matrix.vecMulVec ρ Φ := by
   have : NeZero D := hW.neZero_bond
-  rw [transferMatrix_normalizedFlattening_blockTensor]
+  rw [transferMatrix_normalizedFlattening_blockOp]
   rcases lt_or_ge 1 D with hD | hD
   · obtain ⟨J, -, hJ, ρ, Φ, hpair, -, -, hpow, hstab⟩ :=
       hW.exists_normalized_transfer_stabilizes_to_rank_one hD
@@ -267,8 +271,8 @@ theorem IsMPU.exists_transferMatrix_blockTensor_eq_vecMulVec [NeZero d]
 
 Source: arXiv:1703.09188, lines 319--356, and Theorem `FundamentalMPU`,
 lines 624--652. -/
-theorem IsMPUCanonicalFormII.bondDim_le_of_mpo_eq [NeZero d]
-    {W : MPOTensor d D} (hW : IsMPU W) {D' : ℕ} {U : MPOTensor d D'}
+theorem IsMPUCanonicalFormII.bondDim_le_of_mpo_eq [Nonempty α]
+    {W : MPTensor (α × α) (Fin D)} (hW : IsMPU W) {D' : ℕ} {U : MPTensor (α × α) (Fin D')}
     (hU : IsMPUCanonicalFormII U) (hmpo : ∀ N, 0 < N → mpo U N = mpo W N) :
     D' ≤ D := by
   have : NeZero D := hW.neZero_bond
@@ -278,21 +282,21 @@ theorem IsMPUCanonicalFormII.bondDim_le_of_mpo_eq [NeZero d]
   exact hle
 
 /-- If a canonical-form-II tensor `U` generates the same MPU as `W`, then its
-blocking of any length `k ≥ D²` is simple, with `r ℓ = d^{2k}`.
+blocking of any length `k ≥ D²` is simple, with `r ℓ = |α|^{2k}`.
 
 Source: arXiv:1703.09188, Proposition IV.2, lines 690--704, and the
 `D⁴` blocking of Proposition IV.5, lines 747--752. -/
-theorem IsMPUCanonicalFormII.rightRank_mul_leftRank_blockTensor_of_mpo_eq [NeZero d]
-    {W : MPOTensor d D} (hW : IsMPU W) {D' : ℕ} {U : MPOTensor d D'}
+theorem IsMPUCanonicalFormII.rightRank_mul_leftRank_blockOp_of_mpo_eq [Nonempty α]
+    {W : MPTensor (α × α) (Fin D)} (hW : IsMPU W) {D' : ℕ} {U : MPTensor (α × α) (Fin D')}
     (hU : IsMPUCanonicalFormII U) (hmpo : ∀ N, 0 < N → mpo U N = mpo W N)
     {k : ℕ} (hk : D * D ≤ k) :
-    r[MPOTensor.blockTensor U k] * ℓ[MPOTensor.blockTensor U k] = d ^ (2 * k) := by
+    r[U.blockOp k] * ℓ[U.blockOp k] = Fintype.card α ^ (2 * k) := by
   have : NeZero D := hW.neZero_bond
   have : NeZero D' := hU.neZero_bond
   have hle := hU.bondDim_le_of_mpo_eq hW hmpo
-  exact hU.rightRank_mul_leftRank_blockTensor
+  exact hU.rightRank_mul_leftRank_blockOp
     (lt_of_lt_of_le (Nat.mul_pos (NeZero.pos D) (NeZero.pos D)) hk)
-    (hU.isMPU.blockTensor_isMPUSimple_of_sq_le ((Nat.mul_le_mul hle hle).trans hk))
+    (hU.isMPU.blockOp_isMPUSimple_of_sq_le ((Nat.mul_le_mul hle hle).trans hk))
 
 /-- **The source ranks of the canonical form are those of `L W R`.** Let `W`
 generate MPU and block `k ≥ D²` sites, so that the normalized transfer map of
@@ -302,28 +306,28 @@ the factor-free contraction of `W_k` with its own transfer matrix, which is
 `L W_k R`. No choice of `L` and `R` enters the statement.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 747--812. -/
-theorem IsMPU.sourceRanks_blockTensor_eq_factorFreeSandwich [NeZero d]
-    {W : MPOTensor d D} (hW : IsMPU W) {k : ℕ} (hk : D * D ≤ k)
-    {D' : ℕ} {U : MPOTensor d D'} (hU : IsMPUCanonicalFormII U)
+theorem IsMPU.sourceRanks_blockOp_eq_factorFreeSandwich [Nonempty α]
+    {W : MPTensor (α × α) (Fin D)} (hW : IsMPU W) {k : ℕ} (hk : D * D ≤ k)
+    {D' : ℕ} {U : MPTensor (α × α) (Fin D')} (hU : IsMPUCanonicalFormII U)
     (hmpo : ∀ N, 0 < N → mpo U N = mpo W N) :
-    r[MPOTensor.blockTensor U k] = r[factorFreeSandwich (MPOTensor.blockTensor W k)] ∧
-      ℓ[MPOTensor.blockTensor U k] = ℓ[factorFreeSandwich (MPOTensor.blockTensor W k)] := by
+    r[U.blockOp k] = r[factorFreeSandwich (W.blockOp k)] ∧
+      ℓ[U.blockOp k] = ℓ[factorFreeSandwich (W.blockOp k)] := by
   have : NeZero D := hW.neZero_bond
   have hk0 : 0 < k := lt_of_lt_of_le (Nat.mul_pos (NeZero.pos D) (NeZero.pos D)) hk
-  obtain ⟨ρ, Φ, hpair, hE⟩ := hW.exists_transferMatrix_blockTensor_eq_vecMulVec hk
+  obtain ⟨ρ, Φ, hpair, hE⟩ := hW.exists_transferMatrix_blockOp_eq_vecMulVec hk
+  let e := Fintype.equivFin ((Fin k → α) × (Fin k → α))
   obtain ⟨L, R, hL, hR, hT⟩ :=
     Kraus.exists_posSemidef_trace_pair_of_transferMatrix_eq_vecMulVec
-      (Kraus.reindexPhysical finProdFinEquiv.symm
-        (normalizedFlattening (MPOTensor.blockTensor W k)))
+      (Kraus.reindexPhysical e.symm (normalizedFlattening (W.blockOp k)))
       ρ Φ (by rwa [Kraus.transferMap_reindexPhysical_equiv]) hpair
   rw [Kraus.transferMap_reindexPhysical_equiv] at hT
   obtain ⟨m, B, ⟨hB⟩, hmpoB, hr, hℓ⟩ :=
-    exists_isMPUCanonicalFormII_of_transferMap_eq_trace_smul (hW.blockTensor k hk0) hL hR hT
-  have hEq : ∀ N, 1 < N → mpo (MPOTensor.blockTensor U k) N = mpo B N := by
+    exists_isMPUCanonicalFormII_of_transferMap_eq_trace_smul (hW.blockOp k hk0) hL hR hT
+  have hEq : ∀ N, 1 < N → mpo (U.blockOp k) N = mpo B N := by
     intro N hN
-    rw [hmpoB N (by omega), mpo_blockTensor_eq_reindex, mpo_blockTensor_eq_reindex,
+    rw [hmpoB N (by omega), mpo_blockOp, mpo_blockOp,
       hmpo (N * k) (Nat.mul_pos (by omega) hk0)]
-  obtain ⟨hr', hℓ'⟩ := (hU.blockTensor k hk0).sourceRanks_eq_of_mpo_eq hB hEq
+  obtain ⟨hr', hℓ'⟩ := (hU.blockOp k hk0).sourceRanks_eq_of_mpo_eq hB hEq
   rw [factorFreeSandwich_eq_of_trace_pair _ L R hT]
   exact ⟨hr'.symm.trans hr, hℓ'.symm.trans hℓ⟩
 
@@ -337,28 +341,28 @@ canonical-form-II tensors `Uₓ`, `U_y` generating the same MPU as `W(x)` and
 equal left ranks.
 
 Source: arXiv:1703.09188, Proposition `prop:continuity-index`, lines 733--818. -/
-theorem IsMPU.sourceRanks_canonicalFormII_blockTensor_const [NeZero d]
-    {W : unitInterval → MPOTensor d D} (hW : Continuous W) (hMPU : ∀ x, IsMPU (W x))
+theorem IsMPU.sourceRanks_canonicalFormII_blockOp_const [Nonempty α]
+    {W : unitInterval → MPTensor (α × α) (Fin D)} (hW : Continuous W) (hMPU : ∀ x, IsMPU (W x))
     {k : ℕ} (hk : D * D ≤ k) {x y : unitInterval} {Dx Dy : ℕ}
-    {Ux : MPOTensor d Dx} {Uy : MPOTensor d Dy}
+    {Ux : MPTensor (α × α) (Fin Dx)} {Uy : MPTensor (α × α) (Fin Dy)}
     (hUx : IsMPUCanonicalFormII Ux) (hUy : IsMPUCanonicalFormII Uy)
     (hx : ∀ N, 0 < N → mpo Ux N = mpo (W x) N)
     (hy : ∀ N, 0 < N → mpo Uy N = mpo (W y) N) :
-    r[MPOTensor.blockTensor Ux k] = r[MPOTensor.blockTensor Uy k] ∧
-      ℓ[MPOTensor.blockTensor Ux k] = ℓ[MPOTensor.blockTensor Uy k] := by
+    r[Ux.blockOp k] = r[Uy.blockOp k] ∧
+      ℓ[Ux.blockOp k] = ℓ[Uy.blockOp k] := by
   have : NeZero D := (hMPU x).neZero_bond
-  have hprod : ∀ z, r[factorFreeSandwich (MPOTensor.blockTensor (W z) k)] *
-      ℓ[factorFreeSandwich (MPOTensor.blockTensor (W z) k)] = d ^ (2 * k) := by
+  have hprod : ∀ z, r[factorFreeSandwich ((W z).blockOp k)] *
+      ℓ[factorFreeSandwich ((W z).blockOp k)] = Fintype.card α ^ (2 * k) := by
     intro z
     obtain ⟨Dr, -, Ur, hUr, -, hmpoR⟩ := (hMPU z).exists_reduced_cfii_representative
-    obtain ⟨hr, hℓ⟩ := (hMPU z).sourceRanks_blockTensor_eq_factorFreeSandwich hk hUr hmpoR
+    obtain ⟨hr, hℓ⟩ := (hMPU z).sourceRanks_blockOp_eq_factorFreeSandwich hk hUr hmpoR
     rw [← hr, ← hℓ]
-    exact hUr.rightRank_mul_leftRank_blockTensor_of_mpo_eq (hMPU z) hmpoR hk
+    exact hUr.rightRank_mul_leftRank_blockOp_of_mpo_eq (hMPU z) hmpoR hk
   obtain ⟨hr, hℓ⟩ := sourceRanks_const_of_fixed_product
-    (hW.blockTensor k).factorFreeSandwich (d ^ (2 * k)) (Nat.pow_pos (NeZero.pos d))
-    hprod x y
-  obtain ⟨hrx, hℓx⟩ := (hMPU x).sourceRanks_blockTensor_eq_factorFreeSandwich hk hUx hx
-  obtain ⟨hry, hℓy⟩ := (hMPU y).sourceRanks_blockTensor_eq_factorFreeSandwich hk hUy hy
+    (hW.blockOp k).factorFreeSandwich (Fintype.card α ^ (2 * k))
+    (Nat.pow_pos (Fintype.card_pos (α := α))) hprod x y
+  obtain ⟨hrx, hℓx⟩ := (hMPU x).sourceRanks_blockOp_eq_factorFreeSandwich hk hUx hx
+  obtain ⟨hry, hℓy⟩ := (hMPU y).sourceRanks_blockOp_eq_factorFreeSandwich hk hUy hy
   exact ⟨hrx.trans (hr.trans hry.symm), hℓx.trans (hℓ.trans hℓy.symm)⟩
 
 /-- **Constancy of the source ranks at the `D⁴` blocking** (CPSV17,
@@ -367,17 +371,17 @@ source ranks of the `D⁴`-site blocks of the canonical-form-II tensors
 generating the same MPUs are constant.
 
 Source: arXiv:1703.09188, Proposition `prop:continuity-index`, lines 733--818. -/
-theorem IsMPU.sourceRanks_canonicalFormII_blockTensor_pow_four_const [NeZero d]
-    {W : unitInterval → MPOTensor d D} (hW : Continuous W) (hMPU : ∀ x, IsMPU (W x))
+theorem IsMPU.sourceRanks_canonicalFormII_blockOp_pow_four_const [Nonempty α]
+    {W : unitInterval → MPTensor (α × α) (Fin D)} (hW : Continuous W) (hMPU : ∀ x, IsMPU (W x))
     {x y : unitInterval} {Dx Dy : ℕ}
-    {Ux : MPOTensor d Dx} {Uy : MPOTensor d Dy}
+    {Ux : MPTensor (α × α) (Fin Dx)} {Uy : MPTensor (α × α) (Fin Dy)}
     (hUx : IsMPUCanonicalFormII Ux) (hUy : IsMPUCanonicalFormII Uy)
     (hx : ∀ N, 0 < N → mpo Ux N = mpo (W x) N)
     (hy : ∀ N, 0 < N → mpo Uy N = mpo (W y) N) :
-    r[MPOTensor.blockTensor Ux (D ^ 4)] = r[MPOTensor.blockTensor Uy (D ^ 4)] ∧
-      ℓ[MPOTensor.blockTensor Ux (D ^ 4)] = ℓ[MPOTensor.blockTensor Uy (D ^ 4)] := by
+    r[Ux.blockOp (D ^ 4)] = r[Uy.blockOp (D ^ 4)] ∧
+      ℓ[Ux.blockOp (D ^ 4)] = ℓ[Uy.blockOp (D ^ 4)] := by
   have : NeZero D := (hMPU x).neZero_bond
-  refine IsMPU.sourceRanks_canonicalFormII_blockTensor_const hW hMPU ?_ hUx hUy hx hy
+  refine IsMPU.sourceRanks_canonicalFormII_blockOp_const hW hMPU ?_ hUx hUy hx hy
   rw [show D ^ 4 = (D * D) * (D * D) by ring]
   exact Nat.le_mul_of_pos_right _ (Nat.mul_pos (NeZero.pos D) (NeZero.pos D))
 
@@ -388,25 +392,25 @@ form is similar to one in canonical form II.
 
 Source: arXiv:1703.09188, Proposition `prop:continuity-index`, lines 733--818,
 and the gauge to canonical form II, lines 294 and 356. -/
-theorem IsMPU.sourceRanks_canonicalForm_blockTensor_const [NeZero d]
-    {W : unitInterval → MPOTensor d D} (hW : Continuous W) (hMPU : ∀ x, IsMPU (W x))
+theorem IsMPU.sourceRanks_canonicalForm_blockOp_const [Nonempty α]
+    {W : unitInterval → MPTensor (α × α) (Fin D)} (hW : Continuous W) (hMPU : ∀ x, IsMPU (W x))
     {k : ℕ} (hk : D * D ≤ k) {x y : unitInterval} {Dx Dy : ℕ}
-    {Ux : MPOTensor d Dx} {Uy : MPOTensor d Dy}
+    {Ux : MPTensor (α × α) (Fin Dx)} {Uy : MPTensor (α × α) (Fin Dy)}
     (hUx : IsMPU Ux) (hcfx : MPTensor.IsMPUCanonicalForm Ux)
     (hUy : IsMPU Uy) (hcfy : MPTensor.IsMPUCanonicalForm Uy)
     (hx : ∀ N, 0 < N → mpo Ux N = mpo (W x) N)
     (hy : ∀ N, 0 < N → mpo Uy N = mpo (W y) N) :
-    r[MPOTensor.blockTensor Ux k] = r[MPOTensor.blockTensor Uy k] ∧
-      ℓ[MPOTensor.blockTensor Ux k] = ℓ[MPOTensor.blockTensor Uy k] := by
+    r[Ux.blockOp k] = r[Uy.blockOp k] ∧
+      ℓ[Ux.blockOp k] = ℓ[Uy.blockOp k] := by
   have : NeZero Dx := hUx.neZero_bond
   have : NeZero Dy := hUy.neZero_bond
   obtain ⟨X, ⟨hVx⟩⟩ := hUx.exists_gauge_isMPUCanonicalFormII_of_isMPUCanonicalForm hcfx
   obtain ⟨Y, ⟨hVy⟩⟩ := hUy.exists_gauge_isMPUCanonicalFormII_of_isMPUCanonicalForm hcfy
-  rw [← rightRank_blockTensor_virtualSandwich_gl X Ux k,
-    ← leftRank_blockTensor_virtualSandwich_gl X Ux k,
-    ← rightRank_blockTensor_virtualSandwich_gl Y Uy k,
-    ← leftRank_blockTensor_virtualSandwich_gl Y Uy k]
-  exact IsMPU.sourceRanks_canonicalFormII_blockTensor_const hW hMPU hk hVx hVy
+  rw [← rightRank_blockOp_virtualSandwich_gl X Ux k,
+    ← leftRank_blockOp_virtualSandwich_gl X Ux k,
+    ← rightRank_blockOp_virtualSandwich_gl Y Uy k,
+    ← leftRank_blockOp_virtualSandwich_gl Y Uy k]
+  exact IsMPU.sourceRanks_canonicalFormII_blockOp_const hW hMPU hk hVx hVy
     (fun N hN => (mpo_virtualSandwich _ Ux _ (Units.inv_mul X) N).trans (hx N hN))
     (fun N hN => (mpo_virtualSandwich _ Uy _ (Units.inv_mul Y) N).trans (hy N hN))
 
@@ -417,8 +421,8 @@ is constant.
 
 Source: arXiv:1703.09188, Proposition `prop:continuity-index`, lines 733--818,
 and Definition `def:index`, lines 681--688. -/
-theorem IsMPU.index_const_of_continuous [NeZero d] [NeZero D]
-    {W : unitInterval → MPOTensor d D} (hW : Continuous W) (hMPU : ∀ x, IsMPU (W x))
+theorem IsMPU.index_const_of_continuous [Nonempty α] [NeZero D]
+    {W : unitInterval → MPTensor (α × α) (Fin D)} (hW : Continuous W) (hMPU : ∀ x, IsMPU (W x))
     (x y : unitInterval) : (hMPU x).index = (hMPU y).index := by
   obtain ⟨Dx, -, Ux, hUx, hlex, hx⟩ := (hMPU x).exists_reduced_cfii_representative
   obtain ⟨Dy, -, Uy, hUy, hley, hy⟩ := (hMPU y).exists_reduced_cfii_representative
@@ -427,12 +431,12 @@ theorem IsMPU.index_const_of_continuous [NeZero d] [NeZero D]
   have hk0 : 0 < D * D := Nat.mul_pos (NeZero.pos D) (NeZero.pos D)
   rw [(hMPU x).index_eq_canonical_representative hUx hx,
     (hMPU y).index_eq_canonical_representative hUy hy,
-    hUx.index_eq_logb_of_isMPUSimple_blockTensor hk0
-      (hUx.isMPU.blockTensor_isMPUSimple_of_sq_le (Nat.mul_le_mul hlex hlex)),
-    hUy.index_eq_logb_of_isMPUSimple_blockTensor hk0
-      (hUy.isMPU.blockTensor_isMPUSimple_of_sq_le (Nat.mul_le_mul hley hley))]
+    hUx.index_eq_logb_of_isMPUSimple_blockOp hk0
+      (hUx.isMPU.blockOp_isMPUSimple_of_sq_le (Nat.mul_le_mul hlex hlex)),
+    hUy.index_eq_logb_of_isMPUSimple_blockOp hk0
+      (hUy.isMPU.blockOp_isMPUSimple_of_sq_le (Nat.mul_le_mul hley hley))]
   obtain ⟨hr, hℓ⟩ :=
-    IsMPU.sourceRanks_canonicalFormII_blockTensor_const hW hMPU le_rfl hUx hUy hx hy
+    IsMPU.sourceRanks_canonicalFormII_blockOp_const hW hMPU le_rfl hUx hUy hx hy
   rw [hr, hℓ]
 
 end MPOTensor

@@ -242,8 +242,8 @@ private theorem strictlyEquivalent_conjugation_shiftExampleU₁_of_blocked [NeZe
       (reindex (shiftTwoSitePhysicalEquiv d) (shiftTwoSitePhysicalEquiv d) B))
     (hA : A.map (starRingEnd ℂ) = A) (hB : B.map (starRingEnd ℂ) = B)
     (hAB : A.det * B.det = 1) (hAe : Even d → A.det = 1) (hBe : Even d → B.det = 1) :
-    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Kraus.blockPhysDim (d * d) 2))
-      (blockTensor U 2) (blockTensor (shiftExampleU₁ d) 2) rfl := by
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin (Kraus.blockPhysDim (d * d) 2)))
+      (blockTensor U 2) (blockTensor (shiftExampleU₁ d) 2) (Equiv.refl _) := by
   set P := shiftTwoSitePhysicalEquiv d
   have h₁ := shiftExampleU₁CanonicalFormII d
   have S₁ := shiftExampleU₁BlockedStandardForm d
@@ -273,8 +273,8 @@ private theorem strictlyEquivalent_conjugation_shiftExampleU₁_of_blocked [NeZe
 
 Source: arXiv:1703.09188, Proposition `prop:U2-U3-trivial-conjugation`, lines 2110--2134. -/
 theorem shiftExampleU₂_strictlyEquivalentUnderSymmetry_conjugation (d : ℕ) [NeZero d] :
-    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Kraus.blockPhysDim (d * d) 2))
-      (blockTensor (shiftExampleU₂ d) 2) (blockTensor (shiftExampleU₁ d) 2) rfl := by
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin (Kraus.blockPhysDim (d * d) 2)))
+      (blockTensor (shiftExampleU₂ d) 2) (blockTensor (shiftExampleU₁ d) 2) (Equiv.refl _) := by
   obtain ⟨h⟩ := shiftExampleU₂_canonicalFormII d
   refine strictlyEquivalent_conjugation_shiftExampleU₁_of_blocked h shiftExampleU₂_mapStar
     (shiftExampleU₂BlockedStandardForm d) map_star_identitySwapIdentityMatrix
@@ -287,8 +287,8 @@ theorem shiftExampleU₂_strictlyEquivalentUnderSymmetry_conjugation (d : ℕ) [
 
 Source: arXiv:1703.09188, Proposition `prop:U2-U3-trivial-conjugation`, lines 2110--2134. -/
 theorem shiftExampleU₃_strictlyEquivalentUnderSymmetry_conjugation (d : ℕ) [NeZero d] :
-    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Kraus.blockPhysDim (d * d) 2))
-      (blockTensor (shiftExampleU₃ d) 2) (blockTensor (shiftExampleU₁ d) 2) rfl := by
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin (Kraus.blockPhysDim (d * d) 2)))
+      (blockTensor (shiftExampleU₃ d) 2) (blockTensor (shiftExampleU₁ d) 2) (Equiv.refl _) := by
   obtain ⟨h⟩ := shiftExampleU₃_canonicalFormII d
   refine strictlyEquivalent_conjugation_shiftExampleU₁_of_blocked h shiftExampleU₃_mapStar
     (shiftExampleU₃BlockedStandardForm d)

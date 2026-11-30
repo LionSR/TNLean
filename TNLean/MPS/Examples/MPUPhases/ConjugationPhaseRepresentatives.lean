@@ -271,7 +271,7 @@ Case I, and their determinants are the chosen signs.
 Source: arXiv:1703.09188, Example `ex:all-phases-under-conjugation`, item 1,
 lines 1851--1862, with the verification at lines 1871--1876. -/
 theorem conjugation_caseI_gates (s₁ s₂ : Bool) :
-    IsInvariantUnderSymmetry (conjugationSymmetry (d * d))
+    IsInvariantUnderSymmetry (conjugationSymmetry (Fin (d * d)))
         (reindexPhysical (Equiv.refl _)
           (standardFormTensorOfGates (gateU e (signGate s₁)) (gateV e (signGate s₂)))) ∧
       IsConjugationCaseI (gateU e (signGate s₁)) (gateV e (signGate s₂)) ∧
@@ -303,7 +303,7 @@ The side of `R` on `v'` follows Corollary `cor:sympl-to-orthogonal` (module docs
 Source: arXiv:1703.09188, Example `ex:all-phases-under-conjugation`, item 2,
 lines 1863--1869, with the verification at lines 1871--1876. -/
 theorem conjugation_caseII_gates (hℓ : Even ℓ) (hr : Even r) (s₁ s₂ : Bool) :
-    IsInvariantUnderSymmetry (conjugationSymmetry (d * d))
+    IsInvariantUnderSymmetry (conjugationSymmetry (Fin (d * d)))
         (reindexPhysical (Equiv.refl _)
           (standardFormTensorOfGates (regroupedR hℓ hr * gateU e (signGate s₁))
             (gateV e (signGate s₂) * regroupedR hr hℓ))) ∧
@@ -450,13 +450,14 @@ theorem conjugation_oddRank_two_phases [NeZero d] [NeZero ℓ] [NeZero r]
         (gateV e (signGate false))) ∧
       (∀ N : ℕ, 0 < N → mpo Wp N = (mpo Wp N).map (starRingEnd ℂ)) ∧
       (∀ N : ℕ, 0 < N → mpo Wm N = (mpo Wm N).map (starRingEnd ℂ)) ∧
-      ¬ StrictlyEquivalentUnderSymmetry (conjugationSymmetry (d * d)) Wp Wm rfl ∧
+      ¬ StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin (d * d))) Wp Wm (Equiv.refl _) ∧
       ∀ {D : ℕ} (W : MPOTensor (d * d) D) {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
         {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}, TwoSiteStandardFormData W u v →
         MPTensor.IsMPUCanonicalForm W →
         (∀ N : ℕ, 0 < N → mpo W N = (mpo W N).map (starRingEnd ℂ)) →
-        StrictlyEquivalentUnderSymmetry (conjugationSymmetry (d * d)) Wp W rfl ∨
-          StrictlyEquivalentUnderSymmetry (conjugationSymmetry (d * d)) Wm W rfl := by
+        StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin (d * d))) Wp W (Equiv.refl _) ∨
+          StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin (d * d))) Wm W
+            (Equiv.refl _) := by
   obtain ⟨Kp, Wp, hcfp, ⟨Sp⟩, hcp⟩ := exists_isMPUCanonicalForm_signGates e true true
   obtain ⟨Km, Wm, hcfm, ⟨Sm⟩, hcm⟩ := exists_isMPUCanonicalForm_signGates e true false
   have hdetp := (conjugation_caseI_gates (e := e) true true).2.2.2.2

@@ -55,21 +55,18 @@ open scoped Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- Left multiplication by a one-site unitary preserves the MPU property. -/
-theorem IsMPU.ketLeftMul {M : MPOTensor d D} (hM : IsMPU M)
-    {P : Matrix (Fin d) (Fin d) ℂ}
-    (hP : P ∈ Matrix.unitaryGroup (Fin d) ℂ) :
+theorem IsMPU.ketLeftMul {M : MPTensor (α × α) (Fin D)} (hM : IsMPU M)
+    {P : Matrix α α ℂ}
+    (hP : P ∈ Matrix.unitaryGroup α ℂ) :
     IsMPU (ketLeftMul M P) := by
   intro N hN
   rw [mpo_ketLeftMul]
-  apply (Matrix.unitaryGroup (Fin N → Fin d) ℂ).mul_mem
-  · rw [Matrix.mem_unitaryGroup_iff']
-    rw [Matrix.star_eq_conjTranspose, Matrix.piKronecker_const_isometry P]
-    rw [Matrix.mem_unitaryGroup_iff'] at hP
-    simpa only [Matrix.star_eq_conjTranspose] using hP
-  · exact hM.mpo_mem_unitaryGroup hN
+  exact (Matrix.unitaryGroup (Fin N → α) ℂ).mul_mem
+    (Matrix.piKronecker_mem_unitaryGroup fun _ : Fin N ↦ hP)
+    (hM.mpo_mem_unitaryGroup hN)
 
 end MPOTensor
 
@@ -112,25 +109,24 @@ private noncomputable def rotateMPUCanonicalFormData {α : Type*} [Fintype α] [
 end MPSTensor
 
 namespace MPOTensor
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 private noncomputable def ketLeftPhysicalMatrix
-    (P : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
-  P ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)
+    (P : Matrix α α ℂ) : Matrix (α × α) (α × α) ℂ :=
+  P ⊗ₖ (1 : Matrix α α ℂ)
 
 private theorem ketLeftPhysicalMatrix_mem_unitaryGroup
-    (P : Matrix (Fin d) (Fin d) ℂ) (hP : P ∈ Matrix.unitaryGroup (Fin d) ℂ) :
-    ketLeftPhysicalMatrix P ∈ Matrix.unitaryGroup (Fin d × Fin d) ℂ :=
+    (P : Matrix α α ℂ) (hP : P ∈ Matrix.unitaryGroup α ℂ) :
+    ketLeftPhysicalMatrix P ∈ Matrix.unitaryGroup (α × α) ℂ :=
   Matrix.kronecker_mem_unitary hP (one_mem _)
 
-private theorem ketLeftMul_eq_rotatePhysical (M : MPOTensor d D)
-    (P : Matrix (Fin d) (Fin d) ℂ) :
+private theorem ketLeftMul_eq_rotatePhysical (M : MPTensor (α × α) (Fin D))
+    (P : Matrix α α ℂ) :
     ketLeftMul M P = MPSTensor.rotatePhysical (ketLeftPhysicalMatrix P) M := by
-  classical
   funext ⟨i, j⟩
   symm
-  change (∑ q : Fin d × Fin d, ketLeftPhysicalMatrix P (i, j) q • M q) =
-    ∑ k : Fin d, P i k • M (k, j)
+  change (∑ q : α × α, ketLeftPhysicalMatrix P (i, j) q • M q) =
+    ∑ k : α, P i k • M (k, j)
   rw [Fintype.sum_prod_type]
   simp [ketLeftPhysicalMatrix, Matrix.kroneckerMap_apply, Matrix.one_apply]
 
@@ -142,9 +138,9 @@ preserves irreducibility and the transfer map.
 
 Source: arXiv:1703.09188, canonical form at lines 259--267 and the symmetry
 transformation in Section `othersymmetries`, lines 1295--1332. -/
-theorem isMPUCanonicalForm_ketLeftMul (M : MPOTensor d D)
+theorem isMPUCanonicalForm_ketLeftMul (M : MPTensor (α × α) (Fin D))
     (hM : MPTensor.IsMPUCanonicalForm M)
-    (P : Matrix (Fin d) (Fin d) ℂ) (hP : P ∈ Matrix.unitaryGroup (Fin d) ℂ) :
+    (P : Matrix α α ℂ) (hP : P ∈ Matrix.unitaryGroup α ℂ) :
     MPTensor.IsMPUCanonicalForm (ketLeftMul M P) := by
   obtain ⟨data⟩ := hM
   rw [ketLeftMul_eq_rotatePhysical]

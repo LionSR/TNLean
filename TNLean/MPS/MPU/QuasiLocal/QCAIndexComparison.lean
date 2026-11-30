@@ -47,7 +47,8 @@ theorem canonicalMPU_blocked_propagatesWithin
     (hS : MPOTensor.IsMPUSimple (MPOTensor.blockTensor U k)) :
     PropagatesWithin (blockedAutomorphism (Fin d) k (mpuQuasiLocalEquiv hU.isMPU))
       (Finset.Icc (-1) 1) := by
-  let S := (hU.blockTensor k hk).twoSiteStandardFormData hS
+  let S := ((hU.blockOp k hk).reindexPhysical (Kraus.decodeBlockEquiv d k)).twoSiteStandardFormData
+    hS
   rw [mpuQuasiLocalEquiv_eq_bufferedMPUQuasiLocalAut hU.isMPU k hk S]
   exact blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU.isMPU k hk S
 
@@ -61,7 +62,8 @@ theorem canonicalMPU_index_eq_neg_logb_gnvwIndex
     hU.index = -Real.logb 2
       ((PropagatesWithin.gnvwIndex
         (canonicalMPU_blocked_propagatesWithin hU k hk hS) : ℚ) : ℝ) := by
-  let S := (hU.blockTensor k hk).twoSiteStandardFormData hS
+  let S := ((hU.blockOp k hk).reindexPhysical (Kraus.decodeBlockEquiv d k)).twoSiteStandardFormData
+    hS
   have hEq := mpuQuasiLocalEquiv_eq_bufferedMPUQuasiLocalAut hU.isMPU k hk S
   have hratio : ((PropagatesWithin.gnvwIndex
       (canonicalMPU_blocked_propagatesWithin hU k hk hS) : ℚ) : ℝ) =
@@ -82,7 +84,16 @@ theorem canonicalMPU_index_eq_neg_logb_gnvwIndex
       exact_mod_cast Kraus.blockPhysDim_eq_pow d k
     simpa only [hdim] using hrReal
   rw [hratio]
-  exact hU.index_eq_neg_logb_leftRank_div hk hS
+  have hSop : MPOTensor.IsMPUSimple (U.blockOp k) := by
+    have h := hS.reindexPhysical (Kraus.decodeBlockEquiv d k).symm
+    have heq : MPOTensor.reindexPhysical (Kraus.decodeBlockEquiv d k).symm
+        (MPOTensor.blockTensor U k) = U.blockOp k := by
+      funext ⟨I, J⟩
+      simp [MPOTensor.blockTensor, MPOTensor.reindexPhysical]
+    rwa [heq] at h
+  have hidx := hU.index_eq_neg_logb_leftRank_div hk hSop
+  simpa only [MPOTensor.blockTensor, MPOTensor.leftRank_reindexPhysical,
+    Fintype.card_fin] using hidx
 
 /-- Every positive-dimensional MPU has an actual bounded blocking of its
 named QCA whose GNVW index computes the public representative-defined MPU

@@ -96,11 +96,13 @@ physical dimension has index zero. Source: arXiv:1703.09188, Definition
 theorem index_eq_zero_of_rightRank_eq_phys (hV : IsMPUCanonicalFormII V)
     (hsimple : IsMPUSimple V) (hr : r[V] = d) : hV.index = 0 := by
   have hd : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hV.neZero_phys.out
-  have hS : IsMPUSimple (MPOTensor.blockTensor V 1) := by
-    rw [blockTensor_one_eq_reindexPhysical]
+  have hS : IsMPUSimple (V.blockOp 1) := by
+    rw [blockOp_one_eq_reindexPhysical]
     exact hsimple.reindexPhysical _
-  rw [hV.index_eq_logb_rightRank_div Nat.one_pos hS, blockTensor_one_eq_reindexPhysical,
-    rightRank_reindexPhysical, hr, pow_one, div_self hd, Real.logb_one]
+  have h := hV.index_eq_logb_rightRank_div Nat.one_pos hS
+  rw [blockOp_one_eq_reindexPhysical, rightRank_reindexPhysical, Fintype.card_fin,
+    hr, pow_one, div_self hd, Real.logb_one] at h
+  exact h
 
 /-- Time-reversal invariance of the standard form at every even length forces
 the index of the simple canonical tensor to vanish. Source: arXiv:1703.09188,

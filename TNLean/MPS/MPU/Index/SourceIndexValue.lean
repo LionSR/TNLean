@@ -42,7 +42,7 @@ of the chosen simple blocking, is not asserted here.
   ranks give value zero.
 * `MPOTensor.sourceIndexValue_eq_of_common_rank_scale`: cancellation of a
   supplied common positive rank scale.
-* `MPOTensor.sourceIndexValue_blockTensor_eq_of_products`: blocking invariance
+* `MPOTensor.sourceIndexValue_blockOp_eq_of_products`: blocking invariance
   under supplied endpoint rank-product identities.
 * `MPOTensor.sourceIndexValue_eq_add_of_common_rank_product`: additivity from
   supplied source-rank product identities with a common positive factor.
@@ -56,7 +56,7 @@ of the chosen simple blocking, is not asserted here.
 
 namespace MPOTensor
 
-variable {d D e E f F : ℕ}
+variable {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ] {D E F : ℕ}
 
 /-- The source-index value of a specified tensor with positive right and left
 source-cut ranks:
@@ -66,7 +66,7 @@ $$
 
 This is the numerical expression in arXiv:1703.09188, Definition IV.1, lines
 681--686. It makes no choice of a simple blocking. -/
-noncomputable def sourceIndexValue (U : MPOTensor d D)
+noncomputable def sourceIndexValue (U : MPTensor (α × α) (Fin D))
     (_hr : 0 < r[U]) (_hℓ : 0 < ℓ[U]) : ℝ :=
   (1 / 2 : ℝ) * (Real.logb 2 r[U] - Real.logb 2 ℓ[U])
 
@@ -75,7 +75,7 @@ noncomputable def sourceIndexValue (U : MPOTensor d D)
 This is the arithmetic of arXiv:1703.09188, Definition IV.1, lines 681--686, at
 $r=\ell$. -/
 theorem sourceIndexValue_eq_zero_of_rightRank_eq_leftRank
-    (U : MPOTensor d D) (hr : 0 < r[U]) (hℓ : 0 < ℓ[U])
+    (U : MPTensor (α × α) (Fin D)) (hr : 0 < r[U]) (hℓ : 0 < ℓ[U])
     (h : r[U] = ℓ[U]) :
     sourceIndexValue U hr hℓ = 0 := by
   simp only [sourceIndexValue, h, sub_self, mul_zero]
@@ -87,7 +87,7 @@ This is the logarithmic cancellation used in the proof of arXiv:1703.09188,
 Proposition IV.2, lines 697--704, stated only for two specified tensors and
 supplied rank equalities. -/
 theorem sourceIndexValue_eq_of_common_rank_scale
-    (U : MPOTensor d D) (V : MPOTensor e E) (c : ℕ) (hc : 0 < c)
+    (U : MPTensor (α × α) (Fin D)) (V : MPTensor (β × β) (Fin E)) (c : ℕ) (hc : 0 < c)
     (hrU : 0 < r[U]) (hℓU : 0 < ℓ[U])
     (hr : r[V] = c * r[U]) (hℓ : ℓ[V] = c * ℓ[U]) :
     sourceIndexValue V (hr.symm ▸ Nat.mul_pos hc hrU) (hℓ.symm ▸ Nat.mul_pos hc hℓU) =
@@ -99,10 +99,10 @@ theorem sourceIndexValue_eq_of_common_rank_scale
   rw [Real.logb_mul hcReal hrReal, Real.logb_mul hcReal hℓReal]
   ring
 
-/-- Suppose $k₀ \le k$, the physical dimension $d$ is positive, and the
+/-- Suppose $k₀ \le k$, the physical cardinality $|\alpha|$ is positive, and the
 endpoint source ranks satisfy
 $$
-r_{k₀}\ell_{k₀}=d^{2k₀}, \qquad r_k\ell_k=d^{2k}.
+r_{k₀}\ell_{k₀}=|\alpha|^{2k₀}, \qquad r_k\ell_k=|\alpha|^{2k}.
 $$
 Then the specified source-index values of the two blocked tensors agree.
 
@@ -117,30 +117,30 @@ index.
 with Theorem III.8 and the blocked physical dimension $d^k$, the endpoint
 product is $d^{2k}$. See
 `docs/paper-gaps/mpu_blocking_rank_product_exponent.tex`. -/
-theorem sourceIndexValue_blockTensor_eq_of_products (U : MPOTensor d D) {k₀ k : ℕ}
-    (h : k₀ ≤ k) (hd : 0 < d)
-    (hprod₀ : r[blockTensor U k₀] * ℓ[blockTensor U k₀] = d ^ (2 * k₀))
-    (hprod : r[blockTensor U k] * ℓ[blockTensor U k] = d ^ (2 * k)) :
-    sourceIndexValue (blockTensor U k)
+theorem sourceIndexValue_blockOp_eq_of_products (U : MPTensor (α × α) (Fin D)) {k₀ k : ℕ}
+    (h : k₀ ≤ k) (hd : 0 < Fintype.card α)
+    (hprod₀ : r[U.blockOp k₀] * ℓ[U.blockOp k₀] = Fintype.card α ^ (2 * k₀))
+    (hprod : r[U.blockOp k] * ℓ[U.blockOp k] = Fintype.card α ^ (2 * k)) :
+    sourceIndexValue (U.blockOp k)
         (Nat.pos_of_mul_pos_right (hprod.symm ▸ Nat.pow_pos hd))
         (Nat.pos_of_mul_pos_left (hprod.symm ▸ Nat.pow_pos hd)) =
-      sourceIndexValue (blockTensor U k₀)
+      sourceIndexValue (U.blockOp k₀)
         (Nat.pos_of_mul_pos_right (hprod₀.symm ▸ Nat.pow_pos hd))
         (Nat.pos_of_mul_pos_left (hprod₀.symm ▸ Nat.pow_pos hd)) := by
-  have hr : 0 < r[blockTensor U k] :=
+  have hr : 0 < r[U.blockOp k] :=
     Nat.pos_of_mul_pos_right (hprod.symm ▸ Nat.pow_pos hd)
-  have hℓ : 0 < ℓ[blockTensor U k] :=
+  have hℓ : 0 < ℓ[U.blockOp k] :=
     Nat.pos_of_mul_pos_left (hprod.symm ▸ Nat.pow_pos hd)
-  have hr₀ : 0 < r[blockTensor U k₀] :=
+  have hr₀ : 0 < r[U.blockOp k₀] :=
     Nat.pos_of_mul_pos_right (hprod₀.symm ▸ Nat.pow_pos hd)
-  have hℓ₀ : 0 < ℓ[blockTensor U k₀] :=
+  have hℓ₀ : 0 < ℓ[U.blockOp k₀] :=
     Nat.pos_of_mul_pos_left (hprod₀.symm ▸ Nat.pow_pos hd)
-  change sourceIndexValue (blockTensor U k) hr hℓ =
-    sourceIndexValue (blockTensor U k₀) hr₀ hℓ₀
+  change sourceIndexValue (U.blockOp k) hr hℓ =
+    sourceIndexValue (U.blockOp k₀) hr₀ hℓ₀
   obtain ⟨hrScale, hℓScale⟩ :=
     blockingRanks_eq_pow_mul_of_products U h hd hprod₀ hprod
   exact sourceIndexValue_eq_of_common_rank_scale
-    (blockTensor U k₀) (blockTensor U k) (d ^ (k - k₀)) (Nat.pow_pos hd)
+    (U.blockOp k₀) (U.blockOp k) (Fintype.card α ^ (k - k₀)) (Nat.pow_pos hd)
     hr₀ hℓ₀ hrScale hℓScale
 
 /-- Suppose the right and left source ranks of specified tensors $U$, $V$, and
@@ -155,7 +155,8 @@ This is the logarithmic cancellation in arXiv:1703.09188, Theorem `IndexTh`
 (ii), lines 837--845. It is a specified-tensor logarithmic cancellation lemma,
 not the public blocking-independent MPU index. -/
 theorem sourceIndexValue_eq_add_of_common_rank_product
-    (U : MPOTensor d D) (V : MPOTensor e E) (W : MPOTensor f F)
+    (U : MPTensor (α × α) (Fin D)) (V : MPTensor (β × β) (Fin E))
+    (W : MPTensor (γ × γ) (Fin F))
     (c : ℕ) (hc : 0 < c)
     (hrU : 0 < r[U]) (hℓU : 0 < ℓ[U])
     (hrV : 0 < r[V]) (hℓV : 0 < ℓ[V])
@@ -181,8 +182,8 @@ its source-index value is $\log_2(r/d)$.
 
 This is the first equivalent formula following arXiv:1703.09188, Definition
 IV.1, lines 686--688. -/
-theorem sourceIndexValue_eq_logb_rightRank_div (U : MPOTensor d D)
-    (hr : 0 < r[U]) (hℓ : 0 < ℓ[U]) (hd : 0 < d)
+theorem sourceIndexValue_eq_logb_rightRank_div (U : MPTensor (α × α) (Fin D))
+    (hr : 0 < r[U]) (hℓ : 0 < ℓ[U]) {d : ℕ} (hd : 0 < d)
     (hprod : r[U] * ℓ[U] = d ^ 2) :
     sourceIndexValue U hr hℓ = Real.logb 2 ((r[U] : ℝ) / d) := by
   have hdReal : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
@@ -200,8 +201,8 @@ its source-index value is $-\log_2(\ell/d)$.
 
 This is the second equivalent formula following arXiv:1703.09188, Definition
 IV.1, lines 686--688. -/
-theorem sourceIndexValue_eq_neg_logb_leftRank_div (U : MPOTensor d D)
-    (hr : 0 < r[U]) (hℓ : 0 < ℓ[U]) (hd : 0 < d)
+theorem sourceIndexValue_eq_neg_logb_leftRank_div (U : MPTensor (α × α) (Fin D))
+    (hr : 0 < r[U]) (hℓ : 0 < ℓ[U]) {d : ℕ} (hd : 0 < d)
     (hprod : r[U] * ℓ[U] = d ^ 2) :
     sourceIndexValue U hr hℓ = -Real.logb 2 ((ℓ[U] : ℝ) / d) := by
   have hdReal : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
@@ -224,7 +225,7 @@ This is the final arithmetic implication in arXiv:2502.20257, line 1547. The
 rank-product identity and vanishing of the source-index value are explicit
 hypotheses; no finite-order or blocking-independent index statement is asserted. -/
 theorem sourceRanks_eq_physDim_of_sourceIndexValue_eq_zero
-    (U : MPOTensor d D) (hr : 0 < r[U]) (hℓ : 0 < ℓ[U]) (hd : 0 < d)
+    (U : MPTensor (α × α) (Fin D)) (hr : 0 < r[U]) (hℓ : 0 < ℓ[U]) {d : ℕ} (hd : 0 < d)
     (hprod : r[U] * ℓ[U] = d ^ 2) (hindex : sourceIndexValue U hr hℓ = 0) :
     r[U] = d ∧ ℓ[U] = d := by
   have hlog : Real.logb 2 ((r[U] : ℝ) / d) = 0 := by

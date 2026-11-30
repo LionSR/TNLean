@@ -109,10 +109,12 @@ in the transposition comparison, lines 1258–1288. -/
 theorem IsMPUCanonicalFormII.isMPUSimple_physicalTransposeTensor
     {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U) : IsMPUSimple (MPOTensor.physicalTransposeTensor U) := by
-  have hprod : r[U] * ℓ[U] = d * d := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+  have hprod : r[U] * ℓ[U] = d * d := by
+    have h := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+    simpa only [Fintype.card_fin] using h
   apply (hU.physicalTransposeTensor.isMPUSimple_tfae.out 1 2).mpr
   simpa only [(source_ranks_physicalTransposeTensor U).1,
-    (source_ranks_physicalTransposeTensor U).2, mul_comm] using hprod
+    (source_ranks_physicalTransposeTensor U).2, Fintype.card_fin, mul_comm] using hprod
 
 /-- Actual even-chain transpose symmetry forces both source ranks to equal
 the physical dimension. The possible virtual sign does not change cut rank.
@@ -131,7 +133,9 @@ theorem IsMPUCanonicalFormII.sourceRanks_eq_phys_of_even_mpo_eq_transpose
   have hranks := hU.source_ranks_eq_of_mpo_eq_even hU.physicalTransposeTensor hEq
   have hbalanced : ℓ[U] = r[U] := by
     simpa only [(source_ranks_physicalTransposeTensor U).1] using hranks.1
-  have hprod := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+  have hprod : r[U] * ℓ[U] = d * d := by
+    have h := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+    simpa only [Fintype.card_fin] using h
   rw [← hbalanced] at hprod
   have hℓ : ℓ[U] = d := (mul_self_inj (Nat.zero_le _) (Nat.zero_le _)).mp hprod
   exact ⟨hbalanced.symm.trans hℓ, hℓ⟩

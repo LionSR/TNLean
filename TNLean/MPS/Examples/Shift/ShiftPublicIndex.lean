@@ -68,10 +68,10 @@ theorem rightShiftTensor_exists_canonicalFormII (d : ℕ) [NeZero d] :
 private theorem canonical_index_rightShiftTensor (d : ℕ) [NeZero d]
     (h : IsMPUCanonicalFormII (rightShiftTensor d)) : h.index = Real.logb 2 d := by
   exact (h.sourceIndexValue_eq_index (by decide : 0 < 0 + 1)
-    (blockTensor_rightShiftTensor_isMPUSimple d 0)
-    (sourceRanks_pos_blockTensor_rightShiftTensor (d := d) 0).1
-    (sourceRanks_pos_blockTensor_rightShiftTensor (d := d) 0).2).symm.trans
-      (sourceIndexValue_blockTensor_rightShiftTensor (d := d) 0)
+    (blockOp_rightShiftTensor_isMPUSimple d 0)
+    (sourceRanks_pos_blockOp_rightShiftTensor (d := d) 0).1
+    (sourceRanks_pos_blockOp_rightShiftTensor (d := d) 0).2).symm.trans
+      (sourceIndexValue_blockOp_rightShiftTensor (d := d) 0)
 
 /-- The right shift has public index `log₂ d` (CPSV17, lines 2037–2041). -/
 theorem rightShiftTensor_index (d : ℕ) [NeZero d] :

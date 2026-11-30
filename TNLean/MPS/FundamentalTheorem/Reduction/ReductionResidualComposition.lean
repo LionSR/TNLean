@@ -259,7 +259,7 @@ end MPSTensor
 
 namespace MPOTensor
 
-variable {d D₁ D₂ D₃ : ℕ}
+variable {α : Type*} [Fintype α] {D₁ D₂ D₃ : ℕ}
 
 private theorem sub_kronecker' {l m n p : Type*} (X Y : Matrix l m ℂ) (Z : Matrix n p ℂ) :
     (X - Y) ⊗ₖ Z = X ⊗ₖ Z - Y ⊗ₖ Z := by
@@ -277,8 +277,9 @@ to `A · P`: the latter are sums of Kronecker products of the former with words 
 
 Source: arXiv:1706.07329v2, Definition 8, `cornerproblem.tex` lines 3147--3152; the identity
 strand beside a fusion tensor is that of arXiv:2502.20257, `main.tex` lines 1506--1535. -/
-theorem isReductionResidualNilpotencyBound_mulTensor_kronId {X : MPOTensor d D₂}
-    {A : MPOTensor d D₁} (P : MPOTensor d D₃) {V : Matrix (Fin D₁) (Fin D₂) ℂ}
+theorem isReductionResidualNilpotencyBound_mulTensor_kronId {X : MPTensor (α × α) (Fin D₂)}
+    {A : MPTensor (α × α) (Fin D₁)} (P : MPTensor (α × α) (Fin D₃))
+    {V : Matrix (Fin D₁) (Fin D₂) ℂ}
     {W : Matrix (Fin D₂) (Fin D₁) ℂ} {N : ℕ}
     (hN : MPTensor.IsReductionResidualNilpotencyBound X A V W N) :
     MPTensor.IsReductionResidualNilpotencyBound (mulTensor X P) (mulTensor A P)
@@ -292,7 +293,7 @@ theorem isReductionResidualNilpotencyBound_mulTensor_kronId {X : MPOTensor d D�
   intro w hw
   obtain ⟨L, u, rfl⟩ := List.exists_eq_ofFn w
   rw [hres, kraus_evalWord_mulTensor_ofFn]
-  have hzero : ∀ ρ : Fin L → Fin d, Kraus.evalWord (MPTensor.reductionResidual X A V W)
+  have hzero : ∀ ρ : Fin L → α, Kraus.evalWord (MPTensor.reductionResidual X A V W)
       (List.ofFn fun k ↦ ((u k).1, ρ k)) = 0 := fun ρ ↦ hN _ (by simpa using hw)
   simp [hzero]
 
@@ -302,8 +303,9 @@ to `P · A`.
 
 Source: arXiv:1706.07329v2, Definition 8, `cornerproblem.tex` lines 3147--3152; the identity
 strand beside a fusion tensor is that of arXiv:2502.20257, `main.tex` lines 1506--1535. -/
-theorem isReductionResidualNilpotencyBound_mulTensor_idKron {X : MPOTensor d D₂}
-    {A : MPOTensor d D₁} (P : MPOTensor d D₃) {V : Matrix (Fin D₁) (Fin D₂) ℂ}
+theorem isReductionResidualNilpotencyBound_mulTensor_idKron {X : MPTensor (α × α) (Fin D₂)}
+    {A : MPTensor (α × α) (Fin D₁)} (P : MPTensor (α × α) (Fin D₃))
+    {V : Matrix (Fin D₁) (Fin D₂) ℂ}
     {W : Matrix (Fin D₂) (Fin D₁) ℂ} {N : ℕ}
     (hN : MPTensor.IsReductionResidualNilpotencyBound X A V W N) :
     MPTensor.IsReductionResidualNilpotencyBound (mulTensor P X) (mulTensor P A)
@@ -317,7 +319,7 @@ theorem isReductionResidualNilpotencyBound_mulTensor_idKron {X : MPOTensor d D�
   intro w hw
   obtain ⟨L, u, rfl⟩ := List.exists_eq_ofFn w
   rw [hres, kraus_evalWord_mulTensor_ofFn]
-  have hzero : ∀ ρ : Fin L → Fin d, Kraus.evalWord (MPTensor.reductionResidual X A V W)
+  have hzero : ∀ ρ : Fin L → α, Kraus.evalWord (MPTensor.reductionResidual X A V W)
       (List.ofFn fun k ↦ (ρ k, (u k).2)) = 0 := fun ρ ↦ hN _ (by simpa using hw)
   simp [hzero]
 
@@ -327,8 +329,9 @@ reduction of `M · (N · P)` carries over to the reduction of `(M · N) · P` ob
 
 Source: arXiv:1706.07329v2, Definition 8, `cornerproblem.tex` lines 3147--3152; the associator
 is that of arXiv:1606.00608, lines 995--999. -/
-theorem isReductionResidualNilpotencyBound_mulTensor_assoc_left {M : MPOTensor d D₁}
-    {N : MPOTensor d D₂} {P : MPOTensor d D₃} {D : ℕ} {A : MPOTensor d D}
+theorem isReductionResidualNilpotencyBound_mulTensor_assoc_left {M : MPTensor (α × α) (Fin D₁)}
+    {N : MPTensor (α × α) (Fin D₂)} {P : MPTensor (α × α) (Fin D₃)}
+    {D : ℕ} {A : MPTensor (α × α) (Fin D)}
     {V : Matrix (Fin D) (Fin (D₁ * (D₂ * D₃))) ℂ}
     {W : Matrix (Fin (D₁ * (D₂ * D₃))) (Fin D) ℂ} {K : ℕ}
     (hK : MPTensor.IsReductionResidualNilpotencyBound
@@ -346,8 +349,9 @@ reduction of `(M · N) · P` carries over to the reduction of `M · (N · P)` ob
 
 Source: arXiv:1706.07329v2, Definition 8, `cornerproblem.tex` lines 3147--3152; the associator
 is that of arXiv:1606.00608, lines 995--999. -/
-theorem isReductionResidualNilpotencyBound_mulTensor_assoc_right {M : MPOTensor d D₁}
-    {N : MPOTensor d D₂} {P : MPOTensor d D₃} {D : ℕ} {A : MPOTensor d D}
+theorem isReductionResidualNilpotencyBound_mulTensor_assoc_right {M : MPTensor (α × α) (Fin D₁)}
+    {N : MPTensor (α × α) (Fin D₂)} {P : MPTensor (α × α) (Fin D₃)}
+    {D : ℕ} {A : MPTensor (α × α) (Fin D)}
     {V : Matrix (Fin D) (Fin (D₁ * D₂ * D₃)) ℂ}
     {W : Matrix (Fin (D₁ * D₂ * D₃)) (Fin D) ℂ} {K : ℕ}
     (hK : MPTensor.IsReductionResidualNilpotencyBound
@@ -365,8 +369,8 @@ residual words of `(V, W)` from `B` to `A` vanish at length `N`, so do those of
 
 Source: arXiv:1706.07329v2, Definition 8, `cornerproblem.tex` lines 3147--3152; the action
 tensors are those of arXiv:2203.12563, `sec:PBC`, lines 1062--1129. -/
-theorem isReductionResidualNilpotencyBound_actTensor_idKron (T : MPOTensor d D₃)
-    {B : MPSTensor d D₂} {A : MPSTensor d D₁} {V : Matrix (Fin D₁) (Fin D₂) ℂ}
+theorem isReductionResidualNilpotencyBound_actTensor_idKron (T : MPTensor (α × α) (Fin D₃))
+    {B : MPTensor α (Fin D₂)} {A : MPTensor α (Fin D₁)} {V : Matrix (Fin D₁) (Fin D₂) ℂ}
     {W : Matrix (Fin D₂) (Fin D₁) ℂ} {N : ℕ}
     (hN : MPTensor.IsReductionResidualNilpotencyBound B A V W N) :
     MPTensor.IsReductionResidualNilpotencyBound (actTensor T B) (actTensor T A)
@@ -380,7 +384,7 @@ theorem isReductionResidualNilpotencyBound_actTensor_idKron (T : MPOTensor d D�
   intro w hw
   obtain ⟨L, σ, rfl⟩ := List.exists_eq_ofFn w
   rw [hres, evalWord_actTensor]
-  have hzero : ∀ τ : Fin L → Fin d,
+  have hzero : ∀ τ : Fin L → α,
       Kraus.evalWord (MPTensor.reductionResidual B A V W) (List.ofFn τ) = 0 :=
     fun τ ↦ hN _ (by simpa using hw)
   simp [hzero]
@@ -391,8 +395,8 @@ those of `(V ⊗ 1, W ⊗ 1)` from `X · B` to `Y · B`.
 
 Source: arXiv:1706.07329v2, Definition 8, `cornerproblem.tex` lines 3147--3152; the action
 tensors are those of arXiv:2203.12563, `sec:PBC`, lines 1062--1129. -/
-theorem isReductionResidualNilpotencyBound_actTensor_kronId {X : MPOTensor d D₂}
-    {Y : MPOTensor d D₁} (B : MPSTensor d D₃) {V : Matrix (Fin D₁) (Fin D₂) ℂ}
+theorem isReductionResidualNilpotencyBound_actTensor_kronId {X : MPTensor (α × α) (Fin D₂)}
+    {Y : MPTensor (α × α) (Fin D₁)} (B : MPTensor α (Fin D₃)) {V : Matrix (Fin D₁) (Fin D₂) ℂ}
     {W : Matrix (Fin D₂) (Fin D₁) ℂ} {N : ℕ}
     (hN : MPTensor.IsReductionResidualNilpotencyBound X Y V W N) :
     MPTensor.IsReductionResidualNilpotencyBound (actTensor X B) (actTensor Y B)
@@ -406,7 +410,7 @@ theorem isReductionResidualNilpotencyBound_actTensor_kronId {X : MPOTensor d D�
   intro w hw
   obtain ⟨L, σ, rfl⟩ := List.exists_eq_ofFn w
   rw [hres, evalWord_actTensor]
-  have hzero : ∀ τ : Fin L → Fin d,
+  have hzero : ∀ τ : Fin L → α,
       evalWord (MPTensor.reductionResidual X Y V W) (List.ofFn σ) (List.ofFn τ) = 0 :=
     fun τ ↦ by
       have h := hN (List.ofFn fun k ↦ (σ k, τ k)) (by simpa using hw)

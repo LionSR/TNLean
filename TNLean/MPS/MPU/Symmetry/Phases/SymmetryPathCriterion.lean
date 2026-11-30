@@ -74,7 +74,7 @@ theorem continuous_reindexPhysical {d' : ℕ} (e : Fin d' ≃ Fin d) :
 
 /-- Being an MPU and being invariant under a symmetry acting at positive lengths
 depend only on the periodic operators at positive lengths. -/
-theorem isMPU_and_isInvariant_of_mpo_eq {T : FiniteChainOperatorSymmetry d}
+theorem isMPU_and_isInvariant_of_mpo_eq {T : FiniteChainOperatorSymmetry (Fin d)}
     (hpos : ∀ N ∈ T.applicable, 0 < N) {D' : ℕ} {X : MPOTensor d D} {Y : MPOTensor d D'}
     (h : ∀ N : ℕ, 0 < N → mpo X N = mpo Y N) (hY : IsMPU Y)
     (hYi : IsInvariantUnderSymmetry T Y) :
@@ -89,7 +89,7 @@ theorem isMPU_and_isInvariant_of_mpo_eq {T : FiniteChainOperatorSymmetry d}
 is a path of symmetric MPU tensors when the relabelled `W` has the operators of
 a symmetric MPU `Y`. -/
 theorem joinedIn_symmetric_of_sameMPOSet {d' : ℕ} (e : Fin d' ≃ Fin d)
-    {T : FiniteChainOperatorSymmetry d'} (hpos : ∀ N ∈ T.applicable, 0 < N)
+    {T : FiniteChainOperatorSymmetry (Fin d')} (hpos : ∀ N ∈ T.applicable, 0 < N)
     {D' E : ℕ} (hD : D ≤ D') {W a b : MPOTensor d D} (hab : JoinedIn (SameMPOSet W) a b)
     {Y : MPOTensor d' E} (hWY : ∀ N : ℕ, 0 < N → mpo (reindexPhysical e W) N = mpo Y N)
     (hY : IsMPU Y) (hYi : IsInvariantUnderSymmetry T Y) :
@@ -116,7 +116,7 @@ Source: arXiv:1703.09188, Lemma `lem:equivalent-symmetry`, lines 1369--1376,
 (lines 1345--1354). The symmetry is imposed at positive lengths only. -/
 theorem strictlyEquivalentUnderSymmetry_reindexPhysical_of_gate_path {b d' : ℕ}
     (e : Fin d' ≃ Fin (b * b))
-    {S : FiniteChainOperatorSymmetry d'} (hpos : ∀ N ∈ S.applicable, 0 < N)
+    {S : FiniteChainOperatorSymmetry (Fin d')} (hpos : ∀ N ∈ S.applicable, 0 < N)
     {W₁ : MPOTensor (b * b) D₁} {W₂ : MPOTensor (b * b) D₂}
     (hcf₁ : MPTensor.IsMPUCanonicalForm (reindexPhysical e W₁))
     (hcf₂ : MPTensor.IsMPUCanonicalForm (reindexPhysical e W₂))
@@ -128,7 +128,8 @@ theorem strictlyEquivalentUnderSymmetry_reindexPhysical_of_gate_path {b d' : ℕ
     (S₂ : TwoSiteStandardFormData W₂ (u 1) (v 1))
     (hinv : ∀ p, IsInvariantUnderSymmetry S
       (reindexPhysical e (standardFormTensorOfGates (u p) (v p)))) :
-    StrictlyEquivalentUnderSymmetry S (reindexPhysical e W₁) (reindexPhysical e W₂) rfl := by
+    StrictlyEquivalentUnderSymmetry S (reindexPhysical e W₁) (reindexPhysical e W₂)
+      (Equiv.refl _) := by
   have : NeZero b := ⟨S₁.phys_pos.ne'⟩
   have : NeZero ℓ := ⟨S₁.left_pos.ne'⟩
   have : NeZero r := ⟨S₁.right_pos.ne'⟩
@@ -174,12 +175,6 @@ theorem strictlyEquivalentUnderSymmetry_reindexPhysical_of_gate_path {b d' : ℕ
   rw [hpad] at hA
   rw [hpad W₂] at hC
   refine ⟨hcf₁, hcf₂, D', by omega, by omega, ?_⟩
-  have hrefl : reindexPhysical (finCongr (rfl : d' = d')).symm
-      (padBond (reindexPhysical e W₁) D' (by omega)) =
-      padBond (reindexPhysical e W₁) D' (by omega) := by
-    funext i j
-    simp [reindexPhysical]
-  rw [hrefl]
   exact hA.trans (hB.trans hC)
 
 /-- **Reverse direction of the symmetry path criterion.** Let `𝒰₁, 𝒰₂` be
@@ -200,7 +195,7 @@ Source: arXiv:1703.09188, Lemma `lem:equivalent-symmetry`, lines 1369--1376,
 `docs/paper-gaps/mpu_standard_form_canonical_convention.tex`. The symmetry is
 imposed at positive lengths only. -/
 theorem strictlyEquivalentUnderSymmetry_blockTensor_of_gate_path
-    {S : FiniteChainOperatorSymmetry d} (hpos : ∀ N ∈ S.applicable, 0 < N)
+    {S : FiniteChainOperatorSymmetry (Fin d)} (hpos : ∀ N ∈ S.applicable, 0 < N)
     {𝒰₁ : MPOTensor d D₁} {𝒰₂ : MPOTensor d D₂}
     (h₁ : IsMPUCanonicalFormII 𝒰₁) (h₂ : IsMPUCanonicalFormII 𝒰₂) {k : ℕ} (hk : 0 < k)
     (u : unitInterval → Matrix (Fin ℓ × Fin r)
@@ -211,10 +206,11 @@ theorem strictlyEquivalentUnderSymmetry_blockTensor_of_gate_path
     (hu' : ∀ p, (u p).IsUnitaryBetween) (hv' : ∀ p, (v p).IsUnitaryBetween)
     (S₁ : TwoSiteStandardFormData (blockTwo (blockTensor 𝒰₁ k)) (u 0) (v 0))
     (S₂ : TwoSiteStandardFormData (blockTwo (blockTensor 𝒰₂ k)) (u 1) (v 1))
-    (hinv : ∀ p, IsInvariantUnderSymmetry (S.block (2 * k))
+    (hinv : ∀ p, IsInvariantUnderSymmetry
+      ((S.block (2 * k)).reindex (Kraus.decodeBlockEquiv d (2 * k)))
       (reindexPhysical (twoSiteDirectBlockEquiv d k) (standardFormTensorOfGates (u p) (v p)))) :
-    StrictlyEquivalentUnderSymmetry (S.block (2 * k))
-      (blockTensor 𝒰₁ (2 * k)) (blockTensor 𝒰₂ (2 * k)) rfl := by
+    StrictlyEquivalentUnderSymmetry ((S.block (2 * k)).reindex (Kraus.decodeBlockEquiv d (2 * k)))
+      (blockTensor 𝒰₁ (2 * k)) (blockTensor 𝒰₂ (2 * k)) (Equiv.refl _) := by
   have : NeZero d := h₁.neZero_phys
   have : NeZero (Kraus.blockPhysDim d (2 * k)) := ⟨by
     rw [Kraus.blockPhysDim_eq_pow]
@@ -223,8 +219,10 @@ theorem strictlyEquivalentUnderSymmetry_blockTensor_of_gate_path
   have hB₂ := reindexPhysical_blockTwo_blockTensor_two_mul 𝒰₂ k
   have h := strictlyEquivalentUnderSymmetry_reindexPhysical_of_gate_path
     (twoSiteDirectBlockEquiv d k) (fun N hN ↦ Nat.pos_of_mul_pos_right (hpos _ hN))
-    (hB₁ ▸ (h₁.blockTensor (2 * k) (by omega)).isMPUCanonicalForm)
-    (hB₂ ▸ (h₂.blockTensor (2 * k) (by omega)).isMPUCanonicalForm)
+    (hB₁ ▸ ((h₁.blockOp (2 * k) (by omega)).reindexPhysical
+      (Kraus.decodeBlockEquiv d (2 * k))).isMPUCanonicalForm)
+    (hB₂ ▸ ((h₂.blockOp (2 * k) (by omega)).reindexPhysical
+      (Kraus.decodeBlockEquiv d (2 * k))).isMPUCanonicalForm)
     u v hu hv hu' hv' S₁ S₂ hinv
   rwa [hB₁, hB₂] at h
 
@@ -241,7 +239,7 @@ of the source lemma.
 Source: arXiv:1703.09188, Lemma `lem:equivalent-symmetry`, lines 1369--1376,
 "if" direction. -/
 theorem strictlyEquivalentUnderSymmetry_blockTwo_of_gate_path
-    {S : FiniteChainOperatorSymmetry d} (hpos : ∀ N ∈ S.applicable, 0 < N)
+    {S : FiniteChainOperatorSymmetry (Fin d)} (hpos : ∀ N ∈ S.applicable, 0 < N)
     {𝒰₁ : MPOTensor d D₁} {𝒰₂ : MPOTensor d D₂}
     (h₁ : IsMPUCanonicalFormII 𝒰₁) (h₂ : IsMPUCanonicalFormII 𝒰₂)
     (u : unitInterval → Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ)
@@ -250,9 +248,10 @@ theorem strictlyEquivalentUnderSymmetry_blockTwo_of_gate_path
     (hu' : ∀ p, (u p).IsUnitaryBetween) (hv' : ∀ p, (v p).IsUnitaryBetween)
     (S₁ : TwoSiteStandardFormData (blockTwo 𝒰₁) (u 0) (v 0))
     (S₂ : TwoSiteStandardFormData (blockTwo 𝒰₂) (u 1) (v 1))
-    (hinv : ∀ p, IsInvariantUnderSymmetry (S.block 2)
+    (hinv : ∀ p, IsInvariantUnderSymmetry ((S.block 2).reindex (Kraus.decodeBlockEquiv d 2))
       (reindexPhysical (twoSiteBlockEquiv d).symm (standardFormTensorOfGates (u p) (v p)))) :
-    StrictlyEquivalentUnderSymmetry (S.block 2) (blockTensor 𝒰₁ 2) (blockTensor 𝒰₂ 2) rfl := by
+    StrictlyEquivalentUnderSymmetry ((S.block 2).reindex (Kraus.decodeBlockEquiv d 2))
+      (blockTensor 𝒰₁ 2) (blockTensor 𝒰₂ 2) (Equiv.refl _) := by
   have hB : ∀ {D₀ : ℕ} (W : MPOTensor d D₀),
       reindexPhysical (twoSiteBlockEquiv d).symm (blockTwo W) = blockTensor W 2 := by
     intro D₀ W
@@ -265,8 +264,10 @@ theorem strictlyEquivalentUnderSymmetry_blockTwo_of_gate_path
     exact pow_ne_zero _ (NeZero.ne d)⟩
   have h := strictlyEquivalentUnderSymmetry_reindexPhysical_of_gate_path
     (twoSiteBlockEquiv d).symm (fun N hN ↦ Nat.pos_of_mul_pos_right (hpos _ hN))
-    ((hB 𝒰₁).symm ▸ (h₁.blockTensor 2 (by omega)).isMPUCanonicalForm)
-    ((hB 𝒰₂).symm ▸ (h₂.blockTensor 2 (by omega)).isMPUCanonicalForm)
+    ((hB 𝒰₁).symm ▸ ((h₁.blockOp 2 (by omega)).reindexPhysical
+      (Kraus.decodeBlockEquiv d 2)).isMPUCanonicalForm)
+    ((hB 𝒰₂).symm ▸ ((h₂.blockOp 2 (by omega)).reindexPhysical
+      (Kraus.decodeBlockEquiv d 2)).isMPUCanonicalForm)
     u v hu hv hu' hv' S₁ S₂ hinv
   rwa [hB, hB] at h
 
@@ -290,14 +291,18 @@ theorem IsMPUCanonicalFormII.nonempty_twoSiteStandardFormData_blockTensor_of_ind
     (T : TwoSiteStandardFormData (MPOTensor.blockTwo V) u v)
     (hidx : hU.index = Real.logb 2 ((r : ℝ) / (d ^ k : ℕ))) :
     Nonempty (TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v) := by
-  have hK := hU.blockTensor k hk
-  have hKs : IsMPUSimple (MPOTensor.blockTensor U k) := hs.blockTensor k hk
+  have hK := (hU.blockOp k hk).reindexPhysical (Kraus.decodeBlockEquiv d k)
+  have hKs : IsMPUSimple (MPOTensor.blockTensor U k) :=
+    (hs.blockOp k hk).reindexPhysical (Kraus.decodeBlockEquiv d k)
   let TK := hK.twoSiteStandardFormData hKs
   have : NeZero d := hU.neZero_phys
   have hdk : (0 : ℝ) < ((d ^ k : ℕ) : ℝ) := by
     exact_mod_cast pow_pos (NeZero.pos d) k
   have hr : r = r[MPOTensor.blockTensor U k] := by
-    have h := hidx.symm.trans (hU.index_eq_logb_rightRank_div hk hKs)
+    have hidx' : hU.index = Real.logb 2 ((r[MPOTensor.blockTensor U k] : ℝ) / (d ^ k : ℕ)) := by
+      simpa only [MPOTensor.blockTensor, rightRank_reindexPhysical, Fintype.card_fin] using
+        hU.index_eq_logb_rightRank_div hk (hs.blockOp k hk)
+    have h := hidx.symm.trans hidx'
     have h' := Real.logb_injOn_pos (b := 2) (by norm_num)
       (div_pos (by exact_mod_cast T.right_pos) hdk)
       (div_pos (by exact_mod_cast TK.right_pos) hdk) h
@@ -341,7 +346,7 @@ Source: arXiv:1703.09188, Lemma `lem:equivalent-symmetry`, lines 1369--1376,
 "only if" direction, with the proof of Corollary `coruvSF` (lines 877--884)
 supplying the gates. The symmetry is imposed at positive lengths only. -/
 theorem gatePath_of_symmetricPath
-    {S : FiniteChainOperatorSymmetry d} (hpos : ∀ N ∈ S.applicable, 0 < N)
+    {S : FiniteChainOperatorSymmetry (Fin d)} (hpos : ∀ N ∈ S.applicable, 0 < N)
     {𝒰₁ : MPOTensor d D₁} {𝒰₂ : MPOTensor d D₂}
     (h₁ : IsMPUCanonicalFormII 𝒰₁) (h₂ : IsMPUCanonicalFormII 𝒰₂)
     (hs₁ : IsMPUSimple 𝒰₁) (hs₂ : IsMPUSimple 𝒰₂)
@@ -362,7 +367,7 @@ theorem gatePath_of_symmetricPath
     Nonempty (TwoSiteStandardFormData (blockTwo (blockTensor 𝒰₁ k)) (u 0) (v 0)) ∧
       Nonempty (TwoSiteStandardFormData (blockTwo (blockTensor 𝒰₂ k)) (u 1) (v 1)) ∧
       (∀ p, (u p).IsUnitaryBetween) ∧ (∀ p, (v p).IsUnitaryBetween) ∧
-      ∀ p, IsInvariantUnderSymmetry (S.block (2 * k))
+      ∀ p, IsInvariantUnderSymmetry ((S.block (2 * k)).reindex (Kraus.decodeBlockEquiv d (2 * k)))
         (reindexPhysical (twoSiteDirectBlockEquiv d k)
           (standardFormTensorOfGates (u p) (v p))) := by
   have : NeZero d := h₁.neZero_phys
@@ -390,12 +395,14 @@ theorem gatePath_of_symmetricPath
   · rw [← (hMPU 0).index_eq_canonical_representative h₁ fun N hN ↦ (hγ₀ N hN).symm, hidx]
   · rw [← (hMPU 1).index_eq_canonical_representative h₂ fun N hN ↦ (hγ₁ N hN).symm,
       ← IsMPU.index_const_of_continuous hγ hMPU 0 1, hidx]
-  · have hposB : ∀ N ∈ (S.block (2 * k)).applicable, 0 < N := fun N hN ↦
-      Nat.pos_of_mul_pos_right (hpos _ hN)
+  · have hposB : ∀ N ∈ ((S.block (2 * k)).reindex (Kraus.decodeBlockEquiv d (2 * k))).applicable,
+        0 < N := fun N hN ↦ Nat.pos_of_mul_pos_right (hpos _ hN)
     let T := (hS p).some
     let G := standardFormTensorOfGatesData (u p) (v p) T.u_unitary T.v_unitary
     refine (isMPU_and_isInvariant_of_mpo_eq hposB (fun N hN ↦ ?_)
-      ((hMPU p).blockTensor (2 * k) (by omega)) ((hinvγ p).blockTensor (2 * k))).2
+      (((hMPU p).blockOp (2 * k) (by omega)).reindexPhysical (Kraus.decodeBlockEquiv d (2 * k)))
+      (((hinvγ p).blockOp (2 * k)).reindex (Kraus.decodeBlockEquiv d (2 * k)))).2
+    change _ = mpo (blockTensor (γ p) (2 * k)) N
     rw [← reindexPhysical_blockTwo_blockTensor_two_mul, mpo_reindexPhysical,
       mpo_reindexPhysical, G.mpo_eq_of_same_gates T N hN,
       mpo_blockTwo_eq_of_mpo_eq (hV p) N hN]
@@ -413,11 +420,11 @@ printed forward direction asks for this with `k = 1`; see
 Source: arXiv:1703.09188, Lemma `lem:equivalent-symmetry`, lines 1369--1379,
 "only if" direction, through Corollary `coruvSF` (lines 869--875). -/
 theorem exists_gate_path_of_strictlyEquivalentUnderSymmetry
-    {S : FiniteChainOperatorSymmetry d} (hpos : ∀ N ∈ S.applicable, 0 < N)
+    {S : FiniteChainOperatorSymmetry (Fin d)} (hpos : ∀ N ∈ S.applicable, 0 < N)
     {𝒰₁ : MPOTensor d D₁} {𝒰₂ : MPOTensor d D₂}
     (h₁ : IsMPUCanonicalFormII 𝒰₁) (h₂ : IsMPUCanonicalFormII 𝒰₂)
     (hs₁ : IsMPUSimple 𝒰₁) (hs₂ : IsMPUSimple 𝒰₂)
-    (h : StrictlyEquivalentUnderSymmetry S 𝒰₁ 𝒰₂ rfl) :
+    (h : StrictlyEquivalentUnderSymmetry S 𝒰₁ 𝒰₂ (Equiv.refl _)) :
     ∃ k : ℕ, 0 < k ∧ ∃ (ℓ r : ℕ)
       (u : unitInterval → Matrix (Fin ℓ × Fin r)
         (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k)) ℂ)
@@ -427,7 +434,7 @@ theorem exists_gate_path_of_strictlyEquivalentUnderSymmetry
       (∀ p, (u p).IsUnitaryBetween) ∧ (∀ p, (v p).IsUnitaryBetween) ∧
       Nonempty (TwoSiteStandardFormData (blockTwo (blockTensor 𝒰₁ k)) (u 0) (v 0)) ∧
       Nonempty (TwoSiteStandardFormData (blockTwo (blockTensor 𝒰₂ k)) (u 1) (v 1)) ∧
-      ∀ p, IsInvariantUnderSymmetry (S.block (2 * k))
+      ∀ p, IsInvariantUnderSymmetry ((S.block (2 * k)).reindex (Kraus.decodeBlockEquiv d (2 * k)))
         (reindexPhysical (twoSiteDirectBlockEquiv d k)
           (standardFormTensorOfGates (u p) (v p))) := by
   have : NeZero d := h₁.neZero_phys
@@ -437,13 +444,10 @@ theorem exists_gate_path_of_strictlyEquivalentUnderSymmetry
   have hMPU : ∀ p, IsMPU (γ p) := fun p ↦ (hγmem p).1
   obtain ⟨k, hk, -, ℓ, r, u, v, hind, -, hu, hv, hsf⟩ :=
     IsMPU.exists_continuous_standardForm_of_path γ.continuous hMPU
-  have hrefl : reindexPhysical (finCongr (rfl : d = d)).symm (padBond 𝒰₁ D' ha) =
-      padBond 𝒰₁ D' ha := by
-    funext i j
-    simp [reindexPhysical]
   have hγ₀ : ∀ N : ℕ, 0 < N → mpo (γ 0) N = mpo 𝒰₁ N := fun N hN ↦ by
     have : NeZero N := ⟨hN.ne'⟩
-    rw [γ.source, hrefl, mpo_padBond]
+    rw [γ.source, mpo_reindexPhysical, mpo_padBond]
+    rfl
   have hγ₁ : ∀ N : ℕ, 0 < N → mpo (γ 1) N = mpo 𝒰₂ N := fun N hN ↦ by
     have : NeZero N := ⟨hN.ne'⟩
     rw [γ.target, mpo_padBond]

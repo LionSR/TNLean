@@ -5,6 +5,8 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
 import TNLean.MPS.MPU.StandardForm.VirtualGaugePath
+import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+import TNLean.MPS.MPU.Index.Index
 
 /-!
 # Interpolating two standard-form presentations with the same gates
@@ -397,5 +399,91 @@ theorem TwoSiteStandardFormData.joinedIn_padBond {W₁ : MPOTensor (d * d) D₁}
   refine (S₁.joinedIn_sameMPOSet_padBond S₂).mono fun X hX N hN ↦ ?_
   rw [hX N (by omega)]
   exact hW₁ N hN
+
+/-- Identification between `(2 * m)`-site block words and the two-site gate alphabet
+`Fin (c ^ m * c ^ m)`. -/
+noncomputable def twoSiteBlockOpEquiv (c m : ℕ) :
+    (Fin (2 * m) → Fin c) ≃ Fin (c ^ m * c ^ m) :=
+  (Kraus.decodeBlockEquiv c (2 * m)).symm.trans
+    ((twoSiteDirectBlockEquiv c m).trans
+      (finCongr (by rw [Kraus.blockPhysDim_eq_pow])))
+
+private theorem blockTwo_reindexPhysical_finCongr {a b D : ℕ} (h : a = b) (W : MPOTensor a D) :
+    reindexPhysical (finCongr (by rw [h])) (blockTwo (reindexPhysical (finCongr h.symm) W)) =
+      blockTwo W := by
+  subst h
+  have hW : MPOTensor.reindexPhysical (finCongr (rfl : a = a)) W = W := by
+    funext ⟨i, j⟩
+    rfl
+  change MPOTensor.reindexPhysical (finCongr rfl)
+    (blockTwo (MPOTensor.reindexPhysical (finCongr rfl) W)) = blockTwo W
+  rw [hW]
+  funext ⟨i, j⟩
+  rfl
+
+/-- **A canonical-form-II tensor's `2m`-site block is joined to its standard-form gate tensor.**
+For `Y` in canonical form II of bond dimension `D` and `m ≥ D²`, `Y.blockOp (2 * m)` and the
+relabelled tensor built from the standard-form gates `u, v` of `Y.blockOp m` are joined by a path
+of MPU tensors after adjoining unused bond directions up to `D + c ^ m * r`.
+
+Source: arXiv:1703.09188, proof of Theorem `IndexTh` (iv), "if", lines 857--865. -/
+theorem IsMPUCanonicalFormII.exists_joinedIn_standardFormTensorOfGates_blockOp {c : ℕ}
+    [NeZero c] [NeZero D] {Y : MPOTensor c D} (hY : IsMPUCanonicalFormII Y)
+    {m : ℕ} (hm : D * D ≤ m) :
+    ∃ (ℓ r : ℕ) (_ : NeZero ℓ) (_ : NeZero r)
+      (u : Matrix (Fin ℓ × Fin r) (Fin (c ^ m) × Fin (c ^ m)) ℂ)
+      (v : Matrix (Fin (c ^ m) × Fin (c ^ m)) (Fin r × Fin ℓ) ℂ),
+      u.IsUnitaryBetween ∧ v.IsUnitaryBetween ∧ r * ℓ = c ^ (2 * m) ∧
+        hY.index = (1 / 2 : ℝ) * (Real.logb 2 r - Real.logb 2 ℓ) ∧
+        JoinedIn {X | IsMPU X}
+          (MPOTensor.padBond (Y.blockOp (2 * m)) (D + c ^ m * r) (Nat.le_add_right _ _))
+          (MPOTensor.reindexPhysical (twoSiteBlockOpEquiv c m)
+            (MPOTensor.padBond (standardFormTensorOfGates u v)
+              (D + c ^ m * r) (Nat.le_add_left _ _))) := by
+  have hm0 : 0 < m := lt_of_lt_of_le (Nat.mul_pos (NeZero.pos D) (NeZero.pos D)) hm
+  have : NeZero (c ^ m) := ⟨pow_ne_zero m (NeZero.ne c)⟩
+  let e : Fin (c ^ m) ≃ (Fin m → Fin c) :=
+    (finCongr (Kraus.blockPhysDim_eq_pow c m).symm).trans (Kraus.decodeBlockEquiv c m)
+  set Z : MPOTensor (c ^ m) D := MPOTensor.reindexPhysical e (Y.blockOp m)
+  have hZ : IsMPUCanonicalFormII Z := (hY.blockOp m hm0).reindexPhysical e
+  have hsimpleOp : IsMPUSimple (Y.blockOp m) := hY.isMPU.blockOp_isMPUSimple_of_sq_le hm
+  have hsimple : IsMPUSimple Z := hsimpleOp.reindexPhysical e
+  let S := hZ.twoSiteStandardFormData hsimple
+  have : NeZero ℓ[Z] := ⟨S.left_pos.ne'⟩
+  have : NeZero r[Z] := ⟨S.right_pos.ne'⟩
+  let S' := standardFormTensorOfGatesData _ _ S.u_unitary S.v_unitary
+  have hrZ : r[Z] = r[Y.blockOp m] := rightRank_reindexPhysical (Y.blockOp m) e
+  have hℓZ : ℓ[Z] = ℓ[Y.blockOp m] := leftRank_reindexPhysical (Y.blockOp m) e
+  refine ⟨ℓ[Z], r[Z], inferInstance, inferInstance, _, _, S.u_unitary, S.v_unitary, ?_, ?_, ?_⟩
+  · rw [hrZ, hℓZ]
+    simpa only [Fintype.card_fin] using
+      hY.rightRank_mul_leftRank_blockOp hm0 hsimpleOp
+  · rw [hrZ, hℓZ]
+    exact hY.index_eq_logb_of_isMPUSimple_blockOp hm0 hsimpleOp
+  · have hC := JoinedIn.reindexPhysical (twoSiteBlockOpEquiv c m) (S.joinedIn_padBond S')
+    have hZeq : MPOTensor.reindexPhysical (twoSiteBlockOpEquiv c m) (blockTwo Z) =
+        Y.blockOp (2 * m) := by
+      have h1 : Z = MPOTensor.reindexPhysical (finCongr (Kraus.blockPhysDim_eq_pow c m).symm)
+          (blockTensor Y m) := by
+        funext ⟨i, j⟩
+        simp [Z, e, blockTensor, MPOTensor.reindexPhysical]
+      have h2 := congrArg (MPOTensor.reindexPhysical (twoSiteDirectBlockEquiv c m))
+        (blockTwo_reindexPhysical_finCongr (Kraus.blockPhysDim_eq_pow c m) (blockTensor Y m))
+      rw [reindexPhysical_blockTwo_blockTensor_two_mul] at h2
+      have h3 := congrArg (MPOTensor.reindexPhysical (Kraus.decodeBlockEquiv c (2 * m)).symm) h2
+      have h4 : MPOTensor.reindexPhysical (Kraus.decodeBlockEquiv c (2 * m)).symm
+          (blockTensor Y (2 * m)) = Y.blockOp (2 * m) := by
+        funext ⟨I, J⟩
+        simp [blockTensor, MPOTensor.reindexPhysical]
+      rw [h4] at h3
+      rw [h1]
+      exact h3
+    have hleft : MPOTensor.reindexPhysical (twoSiteBlockOpEquiv c m)
+        (MPOTensor.padBond (blockTwo Z) (D + c ^ m * r[Z]) (Nat.le_add_right _ _)) =
+        MPOTensor.padBond (Y.blockOp (2 * m)) (D + c ^ m * r[Z]) (Nat.le_add_right _ _) := by
+      rw [← hZeq]
+      funext ⟨I, J⟩
+      rfl
+    rwa [hleft] at hC
 
 end MPOTensor

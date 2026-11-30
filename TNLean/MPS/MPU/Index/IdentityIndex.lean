@@ -62,12 +62,12 @@ theorem IsMPUCanonicalFormII.index_identityMPUTensor (d : ℕ) [NeZero d]
     (hI : IsMPUCanonicalFormII (identityMPUTensor d)) : hI.index = 0 := by
   have hS : IsMPUSimple (identityMPUTensor d) :=
     (hI.isMPUSimple_tfae.out 2 1).mp (by
-      rw [rightRank_identityMPUTensor, leftRank_identityMPUTensor])
-  have hS₁ : IsMPUSimple (MPOTensor.blockTensor (identityMPUTensor d) 1) := by
-    rw [blockTensor_one_eq_reindexPhysical]
-    exact hS.reindexPhysical (Kraus.singleBlockEquiv d)
-  rw [hI.index_eq_logb_of_isMPUSimple_blockTensor (by omega) hS₁,
-    blockTensor_one_eq_reindexPhysical, rightRank_reindexPhysical,
+      rw [rightRank_identityMPUTensor, leftRank_identityMPUTensor, Fintype.card_fin])
+  have hS₁ : IsMPUSimple ((identityMPUTensor d).blockOp 1) := by
+    rw [blockOp_one_eq_reindexPhysical]
+    exact hS.reindexPhysical (Equiv.funUnique (Fin 1) (Fin d))
+  rw [hI.index_eq_logb_of_isMPUSimple_blockOp (by omega) hS₁,
+    blockOp_one_eq_reindexPhysical, rightRank_reindexPhysical,
     leftRank_reindexPhysical, rightRank_identityMPUTensor,
     leftRank_identityMPUTensor, sub_self, mul_zero]
 

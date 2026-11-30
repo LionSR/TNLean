@@ -59,7 +59,7 @@ again `k'` times. Source: arXiv:1703.09188, line 1774 (the conjugation gauge is
 invariant under blocking) and Proposition
 `prop:mps-class-eq-mpu-class-for-conjugation`, lines 1791--1797. -/
 theorem isConjugationCaseI_iff_of_blockTensor {D : ℕ} {𝒰 : MPOTensor d D}
-    (h : IsMPUCanonicalFormII 𝒰) (hc : IsInvariantUnderSymmetry (conjugationSymmetry d) 𝒰)
+    (h : IsMPUCanonicalFormII 𝒰) (hc : IsInvariantUnderSymmetry (conjugationSymmetry (Fin d)) 𝒰)
     {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ} {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData (blockTwo 𝒰) u v) (k k' : ℕ) {ℓ' r' : ℕ}
     {u' : Matrix (Fin ℓ' × Fin r') (Fin (Kraus.blockPhysDim (Kraus.blockPhysDim d k) k') ×
@@ -95,8 +95,8 @@ theorem same_case_of_equivalentUnderSymmetry_conjugation
     {𝒰₁ : MPOTensor d D₁} {𝒰₂ : MPOTensor d D₂}
     (h₁ : IsMPUCanonicalFormII 𝒰₁) (h₂ : IsMPUCanonicalFormII 𝒰₂)
     (hs₁ : IsMPUSimple 𝒰₁) (hs₂ : IsMPUSimple 𝒰₂)
-    (hc₁ : IsInvariantUnderSymmetry (conjugationSymmetry d) 𝒰₁)
-    (hc₂ : IsInvariantUnderSymmetry (conjugationSymmetry d) 𝒰₂)
+    (hc₁ : IsInvariantUnderSymmetry (conjugationSymmetry (Fin d)) 𝒰₁)
+    (hc₂ : IsInvariantUnderSymmetry (conjugationSymmetry (Fin d)) 𝒰₂)
     {u₁ u₂ : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
     {v₁ v₂ : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
     (S₁ : TwoSiteStandardFormData (blockTwo 𝒰₁) u₁ v₁)
@@ -109,20 +109,25 @@ theorem same_case_of_equivalentUnderSymmetry_conjugation
   -- Equal physical dimensions force trivial ancillas.
   obtain rfl : pa = pb := Nat.eq_of_mul_eq_mul_right (NeZero.pos d) hphys
   obtain rfl : pa = 1 := by simpa [Nat.Coprime] using hcop
+  have hba : blockedAncillaEquiv k hphys = Equiv.refl _ :=
+    Equiv.ext fun _ ↦ funext fun _ ↦ rfl
   rw [conjugationSymmetryFamily_at, conjugationSymmetry_block hk, tensorPhysicalId_one,
-    tensorPhysicalId_one] at H
+    tensorPhysicalId_one, hba] at H
   have H' := (strictlyEquivalentUnderSymmetry_conjugation_finCongr_iff (Nat.mul_one d) k).mp H
   -- The forward direction of the symmetry path criterion.
   obtain ⟨k', hk', ℓ', r', u, v, hu, hv, hu', hv', ⟨T₁⟩, ⟨T₂⟩, hinv⟩ :=
     exists_gate_path_of_strictlyEquivalentUnderSymmetry (fun N hN ↦ hN)
-      (h₁.blockTensor k hk) (h₂.blockTensor k hk) (hs₁.blockTensor k hk) (hs₂.blockTensor k hk) H'
+      ((h₁.blockOp k hk).reindexPhysical (Kraus.decodeBlockEquiv d k))
+      ((h₂.blockOp k hk).reindexPhysical (Kraus.decodeBlockEquiv d k))
+      ((hs₁.blockOp k hk).reindexPhysical (Kraus.decodeBlockEquiv d k))
+      ((hs₂.blockOp k hk).reindexPhysical (Kraus.decodeBlockEquiv d k)) H'
   have : NeZero ℓ' := ⟨T₁.left_pos.ne'⟩
   have : NeZero r' := ⟨T₁.right_pos.ne'⟩
   -- Every point of the path is in some case.
   have hcase : ∀ p, IsConjugationCaseI (u p) (v p) ∨ IsConjugationCaseII (u p) (v p) := by
     intro p
     have hp := hinv p
-    rw [conjugationSymmetry_block (by omega)] at hp
+    rw [conjugationSymmetry_block (by omega), conjugationSymmetry_reindex] at hp
     have hG := isInvariantUnderSymmetry_conjugation_reindexPhysical
       (twoSiteDirectBlockEquiv (Kraus.blockPhysDim d k) k').symm hp
     rw [reindexPhysical_symm_reindexPhysical] at hG
@@ -158,8 +163,8 @@ theorem equivalentUnderSymmetry_conjugation_iff_same_case
     {𝒰₁ : MPOTensor d D₁} {𝒰₂ : MPOTensor d D₂}
     (h₁ : IsMPUCanonicalFormII 𝒰₁) (h₂ : IsMPUCanonicalFormII 𝒰₂)
     (hs₁ : IsMPUSimple 𝒰₁) (hs₂ : IsMPUSimple 𝒰₂)
-    (hc₁ : IsInvariantUnderSymmetry (conjugationSymmetry d) 𝒰₁)
-    (hc₂ : IsInvariantUnderSymmetry (conjugationSymmetry d) 𝒰₂)
+    (hc₁ : IsInvariantUnderSymmetry (conjugationSymmetry (Fin d)) 𝒰₁)
+    (hc₂ : IsInvariantUnderSymmetry (conjugationSymmetry (Fin d)) 𝒰₂)
     {u₁ u₂ : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
     {v₁ v₂ : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
     (S₁ : TwoSiteStandardFormData (blockTwo 𝒰₁) u₁ v₁)
@@ -184,7 +189,7 @@ namespace MPOTensor
 variable {d D₁ D₂ ℓ r : ℕ}
 
 private theorem sign_iff_case {D : ℕ} {𝒰 : MPOTensor d D} (h : IsMPUCanonicalFormII 𝒰)
-    (hc : IsInvariantUnderSymmetry (conjugationSymmetry d) 𝒰)
+    (hc : IsInvariantUnderSymmetry (conjugationSymmetry (Fin d)) 𝒰)
     {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ} {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData (blockTwo 𝒰) u v) (G : Matrix.unitaryGroup (Fin D) ℂ) (ζ : ℂ)
     (hg : ∀ i j, (𝒰 (i, j)).map (starRingEnd ℂ) =
@@ -227,8 +232,8 @@ theorem equivalentUnderSymmetry_conjugation_iff_mps_sign
     {𝒰₁ : MPOTensor d D₁} {𝒰₂ : MPOTensor d D₂}
     (h₁ : IsMPUCanonicalFormII 𝒰₁) (h₂ : IsMPUCanonicalFormII 𝒰₂)
     (hs₁ : IsMPUSimple 𝒰₁) (hs₂ : IsMPUSimple 𝒰₂)
-    (hc₁ : IsInvariantUnderSymmetry (conjugationSymmetry d) 𝒰₁)
-    (hc₂ : IsInvariantUnderSymmetry (conjugationSymmetry d) 𝒰₂)
+    (hc₁ : IsInvariantUnderSymmetry (conjugationSymmetry (Fin d)) 𝒰₁)
+    (hc₂ : IsInvariantUnderSymmetry (conjugationSymmetry (Fin d)) 𝒰₂)
     {u₁ u₂ : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
     {v₁ v₂ : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
     (S₁ : TwoSiteStandardFormData (blockTwo 𝒰₁) u₁ v₁)

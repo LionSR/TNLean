@@ -185,7 +185,7 @@ end MPOTensor
 
 namespace MPOTensor.GroupFamily
 
-variable {d : ℕ} {G : Type} [Group G] {F : GroupFamily G d}
+variable {d : ℕ} {G : Type} [Group G] {F : GroupFamily G (Fin d)}
 
 section PhysicalTwist
 

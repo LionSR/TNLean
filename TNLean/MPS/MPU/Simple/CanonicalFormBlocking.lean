@@ -25,25 +25,24 @@ open scoped Matrix
 
 namespace MPOTensor
 
-variable {d D : ℕ} {U : MPOTensor d D}
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
 
 /-- A positive block of an MPU in canonical form II retains canonical form II
 in the same ambient bond coordinates and with the same recorded fixed matrix.
 
 Source: arXiv:1703.09188, lines 269--281 and 297--305; line 356. -/
-noncomputable def IsMPUCanonicalFormII.blockTensor
+noncomputable def IsMPUCanonicalFormII.blockOp
     (hU : IsMPUCanonicalFormII U) (p : ℕ) (hp : 0 < p) :
-    IsMPUCanonicalFormII (MPOTensor.blockTensor U p) where
-  isMPU := hU.isMPU.blockTensor p hp
-  cfii := blockTensorCFIIData U hU.cfii p hp
-  fullSupport_eq := hasFullSupport_blockTensorCFIIData hU.cfii hU.hasFullSupport p hp
+    IsMPUCanonicalFormII (U.blockOp p) where
+  isMPU := hU.isMPU.blockOp p hp
+  cfii := blockOpCFIIData U hU.cfii p hp
+  fullSupport_eq := hasFullSupport_blockOpCFIIData hU.cfii hU.hasFullSupport p hp
   ρ := hU.ρ
   ρ_posDef := hU.ρ_posDef
   ρ_isDiag := hU.ρ_isDiag
   ρ_trace := hU.ρ_trace
   ρ_fixed := by
-    rw [normalizedFlattening_blockTensor, blockTensor_eq_reindexPhysical_block,
-      Kraus.transferMap_reindexPhysical_equiv, Kraus.transferMap_block, Module.End.pow_apply,
+    rw [normalizedFlattening_blockOp, MPTensor.transferMap_blockOp, Module.End.pow_apply,
       Function.iterate_fixed hU.ρ_fixed]
 
 /-- If a positive block is simple, its source gate is an isometry for the
@@ -51,11 +50,11 @@ original canonical-form-II weight. All source-cut factors here belong to the
 blocked tensor, not the unblocked tensor.
 
 Source: arXiv:1703.09188, Theorem `ThmFund1`, lines 577--588. -/
-theorem IsMPUCanonicalFormII.sourceV_blockTensor_isIsometry
+theorem IsMPUCanonicalFormII.sourceV_blockOp_isIsometry
     (hU : IsMPUCanonicalFormII U) (p : ℕ) (hp : 0 < p)
-    (hS : IsMPUSimple (MPOTensor.blockTensor U p)) :
-    (sourceV (MPOTensor.blockTensor U p) hU.ρ hU.ρ_posDef).IsIsometry := by
-  exact (hU.blockTensor p hp).sourceV_isIsometry hS
+    (hS : IsMPUSimple (U.blockOp p)) :
+    (sourceV (U.blockOp p) hU.ρ hU.ρ_posDef).IsIsometry := by
+  exact (hU.blockOp p hp).sourceV_isIsometry hS
 
 /-- An MPU in canonical form II has a simple positive block of length at
 most `D²` whose source gate is isometric for the same ambient fixed matrix.
@@ -64,15 +63,15 @@ This includes bond dimension one.
 Source: arXiv:1703.09188, Proposition III.3(ii), lines 378--427, and
 Theorem `ThmFund1`, lines 577--588; the blocking length `D²` sharpens the
 source bound. -/
-theorem IsMPUCanonicalFormII.exists_sourceV_blockTensor_isIsometry
+theorem IsMPUCanonicalFormII.exists_sourceV_blockOp_isIsometry
     (hU : IsMPUCanonicalFormII U) :
     ∃ p : ℕ, 0 < p ∧ p ≤ D * D ∧
-      IsMPUSimple (MPOTensor.blockTensor U p) ∧
-      (sourceV (MPOTensor.blockTensor U p) hU.ρ hU.ρ_posDef).IsIsometry := by
-  let _ : NeZero d := hU.neZero_phys
-  let _ : NeZero D := hU.neZero_bond
+      IsMPUSimple (U.blockOp p) ∧
+      (sourceV (U.blockOp p) hU.ρ hU.ρ_posDef).IsIsometry := by
+  have := hU.nonempty_phys
+  have := hU.neZero_bond
   have hp : 0 < D * D := Nat.mul_pos (NeZero.pos D) (NeZero.pos D)
-  have hS := hU.isMPU.blockTensor_sq_isMPUSimple
-  exact ⟨D * D, hp, le_rfl, hS, hU.sourceV_blockTensor_isIsometry (D * D) hp hS⟩
+  have hS := hU.isMPU.blockOp_sq_isMPUSimple
+  exact ⟨D * D, hp, le_rfl, hS, hU.sourceV_blockOp_isIsometry (D * D) hp hS⟩
 
 end MPOTensor

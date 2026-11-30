@@ -61,7 +61,7 @@ theorem inverseCompatibleComparisonK_isUnitaryBetween
   have := hU.neZero_bond
   have hrl : 0 < r[U] * ℓ[U] :=
     lt_of_lt_of_le (Nat.mul_pos (NeZero.pos d) (NeZero.pos d))
-      hU.mul_self_le_rightRank_mul_leftRank
+      (by simpa only [Fintype.card_fin] using hU.mul_self_le_rightRank_mul_leftRank)
   let : NeZero r[U] := ⟨Nat.ne_of_gt (Nat.pos_of_mul_pos_right hrl)⟩
   let : NeZero ℓ[U] := ⟨Nat.ne_of_gt (Nat.pos_of_mul_pos_left hrl)⟩
   have hphase : σ * star σ = 1 :=
@@ -140,7 +140,7 @@ and simplicity are supplied by the representation, rather than new premises.
 Source: arXiv:2502.20257, `eq:defT`, `eq:intro_sigma` (lines 1552–1562),
 and the inverse-compatible construction at lines 5444–5487. -/
 theorem IsRepresentation.inverseCompatibleComparison_unitary_of_inv_eq
-    {G : Type*} [Group G] (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
+    {G : Type*} [Group G] (F : MPOTensor.GroupFamily G (Fin d)) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
       MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) (hg : g⁻¹ = g) (hU : IsMPUCanonicalFormII (F.tensor g)) :

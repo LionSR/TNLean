@@ -62,30 +62,33 @@ namespace GroupFamily
 
 universe u
 
-variable {d : ℕ} {G : Type u} [Group G] {F : GroupFamily G d} {D : ℕ} {A : MPSTensor d D}
+variable {α : Type*} [Fintype α] {G : Type u} [Group G] {F : GroupFamily G α}
+  {D : ℕ} {A : MPTensor α (Fin D)}
 
 /-! ### Invariance -/
 
 /-- The periodic operators of `T` fix the periodic vector of `A` at every positive length.
 
 Source: arXiv:2203.12563, line 1064, with `y = x`. -/
-def FixesMPV {D₁ : ℕ} (T : MPOTensor d D₁) (A : MPSTensor d D) : Prop :=
+def FixesMPV {D₁ : ℕ} (T : MPTensor (α × α) (Fin D₁)) (A : MPTensor α (Fin D)) : Prop :=
   ∀ N, 0 < N →
-    mpo T N *ᵥ (fun τ : Fin N → Fin d ↦ MPTensor.mpv A τ) = fun σ ↦ MPTensor.mpv A σ
+    mpo T N *ᵥ (fun τ : Fin N → α ↦ MPTensor.mpv A τ) = fun σ ↦ MPTensor.mpv A σ
 
 /-- A product of two operators fixing a vector fixes it. -/
-theorem FixesMPV.mulTensor {D₁ D₂ : ℕ} {M : MPOTensor d D₁} {N : MPOTensor d D₂}
+theorem FixesMPV.mulTensor {D₁ D₂ : ℕ} {M : MPTensor (α × α) (Fin D₁)}
+    {N : MPTensor (α × α) (Fin D₂)}
     (hM : FixesMPV M A) (hN : FixesMPV N A) : FixesMPV (mulTensor M N) A := by
   intro L hL
   rw [mpo_mulTensor, ← Matrix.mulVec_mulVec, hN L hL, hM L hL]
 
 /-- An action tensor of an operator fixing `A`, applied to a state with the positive-length
 vectors of `A`, again has the positive-length vectors of `A`. -/
-theorem FixesMPV.sameMPV₂Pos_actTensor {D₁ D₂ : ℕ} {T : MPOTensor d D₁} {B : MPSTensor d D₂}
+theorem FixesMPV.sameMPV₂Pos_actTensor {D₁ D₂ : ℕ} {T : MPTensor (α × α) (Fin D₁)}
+    {B : MPTensor α (Fin D₂)}
     (hT : FixesMPV T A) (hB : MPTensor.SameMPV₂Pos B A) :
     MPTensor.SameMPV₂Pos (actTensor T B) A := by
   intro N hN σ
-  have hB' : (fun τ : Fin N → Fin d ↦ MPTensor.mpv B τ) = fun τ ↦ MPTensor.mpv A τ :=
+  have hB' : (fun τ : Fin N → α ↦ MPTensor.mpv B τ) = fun τ ↦ MPTensor.mpv A τ :=
     funext (hB N hN)
   rw [← congrFun (mpo_mulVec_mpv T B N) σ, hB', hT N hN]
 
@@ -96,7 +99,7 @@ action tensor `O_g · A` onto `A`.
 
 Source: arXiv:2203.12563, equation `mpoMPSsten`, lines 1066--1090; arXiv:2502.20257,
 `eq:action_exterior` and `eq:action_interior`. -/
-structure ActionData (F : GroupFamily G d) (A : MPSTensor d D) where
+structure ActionData (F : GroupFamily G α) (A : MPTensor α (Fin D)) where
   /-- The left action tensor of `g`. -/
   V : ∀ g : G, Matrix (Fin D) (Fin (F.bondDim g * D)) ℂ
   /-- The right action tensor of `g`. -/
@@ -158,7 +161,8 @@ L-symbols are indexed by groups in `Type`, the universe of Mathlib's group cohom
 
 namespace GroupFamily
 
-variable {d : ℕ} {G : Type} [Group G] {F : GroupFamily G d} {D : ℕ} {A : MPSTensor d D}
+variable {α : Type*} [Fintype α] {G : Type} [Group G] {F : GroupFamily G α}
+  {D : ℕ} {A : MPTensor α (Fin D)}
 
 namespace ActionData
 
@@ -333,7 +337,7 @@ theorem isCompatible_lSymbol (hF : F.IsNormalRepresentation) (hA : Kraus.IsNorma
   have hleft := H1''.trans H2
   have hright := (H3.trans H4).trans H5
   -- uniqueness against a nonvanishing word
-  have hne : ∀ N : ℕ, ∃ w : List (Fin d), N ≤ w.length ∧
+  have hne : ∀ N : ℕ, ∃ w : List α, N ≤ w.length ∧
       ad.actV g h * (idKron (F.bondDim g * F.bondDim h) (ad.V k) *
         mulTensorAssocInvMatrix (F.bondDim g * F.bondDim h) (F.bondDim k) D) *
           Kraus.evalWord B3 w ≠ 0 := by
@@ -373,7 +377,7 @@ line 738. -/
 theorem IsNormalRepresentation.not_exists_invariant_of_not_isTrivialGaugeClass
     (hF : F.IsNormalRepresentation) (fd : FusionData F)
     (hω : ¬ ScalarThreeCochain.IsTrivialGaugeClass fd.omega) :
-    ¬ ∃ (D : ℕ) (A : MPSTensor d D), 0 < D ∧ Kraus.IsNormal A ∧
+    ¬ ∃ (D : ℕ) (A : MPTensor α (Fin D)), 0 < D ∧ Kraus.IsNormal A ∧
       ∀ g, FixesMPV (F.tensor g) A :=
   fun ⟨_, _, hD, hA, hinv⟩ ↦ hω (hF.isTrivialGaugeClass_omega_of_invariant fd hA hD hinv)
 

@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 import TNLean.MPS.Tensor.Reduction.ReductionBlocking
 import TNLean.MPS.Examples.Z2Z2.Z2Z2AnomalyClass
-import TNLean.MPS.Operator.Product.PhysicalBlocking
+import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Transfer.Primitivity.RectangularSpan
 
 /-!
@@ -48,12 +48,12 @@ namespace Z2Z2Condensation
 
 /-- Two original physical sites per blocked site, with the original bond dimension. -/
 def blockedTensor (g : Multiplicative (ZMod 2 × ZMod 2)) :
-    MPOTensor (Kraus.blockPhysDim 4 2) (bondDim (MPOTensor.GroupCocycle.kleinEquiv g)) :=
-  MPOTensor.blockTensor (symTensor (MPOTensor.GroupCocycle.kleinEquiv g)) 2
+    MPTensor ((Fin 2 → Fin 4) × (Fin 2 → Fin 4))
+      (Fin (bondDim (MPOTensor.GroupCocycle.kleinEquiv g))) :=
+  (symTensor (MPOTensor.GroupCocycle.kleinEquiv g)).blockOp 2
 
 /-- The two-site-blocked original family. -/
-def blockedFamily : GroupFamily (Multiplicative (ZMod 2 × ZMod 2))
-    (Kraus.blockPhysDim 4 2) where
+def blockedFamily : GroupFamily (Multiplicative (ZMod 2 × ZMod 2)) (Fin 2 → Fin 4) where
   bondDim g := bondDim (MPOTensor.GroupCocycle.kleinEquiv g)
   bondDim_pos g := kleinFamily.bondDim_pos g
   tensor := blockedTensor
@@ -62,10 +62,10 @@ def blockedFamily : GroupFamily (Multiplicative (ZMod 2 × ZMod 2))
 its physical configurations regrouped in pairs. -/
 theorem mpo_blockedTensor (g : Multiplicative (ZMod 2 × ZMod 2)) (N : ℕ) :
     mpo (blockedTensor g) N =
-      Matrix.reindex (Kraus.blockedConfigEquiv 4 N 2).symm
-        (Kraus.blockedConfigEquiv 4 N 2).symm
+      Matrix.reindex (Kraus.blockConfigEquiv (Fin 4) N 2).symm
+        (Kraus.blockConfigEquiv (Fin 4) N 2).symm
         (mpo (symTensor (MPOTensor.GroupCocycle.kleinEquiv g)) (N * 2)) :=
-  mpo_blockTensor_eq_reindex _ 2 N
+  mpo_blockOp _ 2 N
 
 /-- The projective factor, in group coordinates. -/
 theorem fusionSign_kleinEquiv (g h : Multiplicative (ZMod 2 × ZMod 2)) :
@@ -88,7 +88,7 @@ theorem mpo_symTensor_mul_even (g h : Fin 4) (N : ℕ) (hN : 0 < N) :
 /-- The blocked tensors are normal. -/
 theorem blockedTensor_isNormal (g : Multiplicative (ZMod 2 × ZMod 2)) :
     Kraus.IsNormal (blockedTensor g) := by
-  rw [blockedTensor, blockTensor_eq_reindexPhysical_block]
+  rw [blockedTensor, MPTensor.blockOp_eq_reindexPhysical_block]
   refine (isNormal_reindexPhysical_equiv _ _).2 ?_
   exact (symMPS_isNormal _).block (by omega)
 
@@ -99,9 +99,9 @@ theorem blockedFamily_isNormalRepresentation : blockedFamily.IsNormalRepresentat
   operator_mul g h N hN := by
     change mpo (blockedTensor g) N * mpo (blockedTensor h) N = mpo (blockedTensor (g * h)) N
     simp only [mpo_blockedTensor]
-    change (Matrix.reindexAlgEquiv ℂ ℂ (Kraus.blockedConfigEquiv 4 N 2).symm) _ *
-        (Matrix.reindexAlgEquiv ℂ ℂ (Kraus.blockedConfigEquiv 4 N 2).symm) _ =
-      (Matrix.reindexAlgEquiv ℂ ℂ (Kraus.blockedConfigEquiv 4 N 2).symm) _
+    change (Matrix.reindexAlgEquiv ℂ ℂ (Kraus.blockConfigEquiv (Fin 4) N 2).symm) _ *
+        (Matrix.reindexAlgEquiv ℂ ℂ (Kraus.blockConfigEquiv (Fin 4) N 2).symm) _ =
+      (Matrix.reindexAlgEquiv ℂ ℂ (Kraus.blockConfigEquiv (Fin 4) N 2).symm) _
     rw [← map_mul, mpo_symTensor_mul_even _ _ N hN, gmul_kleinEquiv,
       Equiv.symm_apply_apply]
 
@@ -135,31 +135,26 @@ theorem raw_odd_square_ne_identity {N : ℕ} (hN : Odd N) :
 
 private theorem block_pair_eq {D₁ D₂ : ℕ} (A : MPOTensor 4 D₁) (B : MPOTensor 4 D₂)
     (C : MPOTensor 4 (D₁ * D₂)) (h : mulTensor A B = C) :
-    mulTensor (MPOTensor.blockTensor A 2) (MPOTensor.blockTensor B 2) =
-      MPOTensor.blockTensor C 2 := by
-  rw [← blockTensor_mulTensor, h]
+    mulTensor (A.blockOp 2) (B.blockOp 2) = C.blockOp 2 := by
+  rw [← blockOp_mulTensor, h]
 
 private theorem block_reduction {D₁ D₂ D₃ : ℕ} (A : MPOTensor 4 D₁)
     (B : MPOTensor 4 D₂) (C : MPOTensor 4 D₃)
     {V : Matrix (Fin D₃) (Fin (D₁ * D₂)) ℂ}
     {W : Matrix (Fin (D₁ * D₂)) (Fin D₃) ℂ}
     (h : IsReduction (mulTensor A B) C V W) :
-    IsReduction (mulTensor (MPOTensor.blockTensor A 2) (MPOTensor.blockTensor B 2))
-      (MPOTensor.blockTensor C 2) V W := by
-  rw [← blockTensor_mulTensor]
+    IsReduction (mulTensor (A.blockOp 2) (B.blockOp 2)) (C.blockOp 2) V W := by
+  rw [← blockOp_mulTensor]
   exact (h.block 2).reindexPhysical _
 
 private theorem block_neg (A : MPOTensor 4 1) :
-    MPOTensor.blockTensor ((-1 : ℂ) • A) 2 = MPOTensor.blockTensor A 2 := by
-  funext i
-  simp only [blockTensor_eq_reindexPhysical_block, Kraus.reindexPhysical, Kraus.block_apply]
-  rw [show (-1 : ℂ) • A = fun j ↦ (-1 : ℂ) • A j from rfl, Kraus.evalWord_smul, List.length_ofFn]
+    ((-1 : ℂ) • A).blockOp 2 = A.blockOp 2 := by
+  rw [MPTensor.blockOp_smul]
   norm_num
 
 /-- Explicit fusion witnesses for the blocked restriction to `{e,x}`. -/
 def blockedXFusionData :
-    (GroupFamily.orderTwoFamily (MPOTensor.blockTensor eTensor 2)
-      (MPOTensor.blockTensor xTensor 2)).FusionData :=
+    (GroupFamily.orderTwoFamily (eTensor.blockOp 2) (xTensor.blockOp 2)).FusionData :=
   GroupFamily.FusionData.orderTwo _ _ xXLeft xXRight
     (block_pair_eq _ _ _ mulTensor_eTensor_eTensor)
     (block_pair_eq _ _ _ (funext eXStacked_eq))
@@ -169,8 +164,7 @@ def blockedXFusionData :
 /-- Explicit fusion witnesses for the blocked restriction to `{e,xy}`.
 The original square reduces to `−M_e`; its two-site block reduces to `M_e`. -/
 def blockedXyFusionData :
-    (GroupFamily.orderTwoFamily (MPOTensor.blockTensor eTensor 2)
-      (MPOTensor.blockTensor xyTensor 2)).FusionData :=
+    (GroupFamily.orderTwoFamily (eTensor.blockOp 2) (xyTensor.blockOp 2)).FusionData :=
   GroupFamily.FusionData.orderTwo _ _ xyXyLeft xyXyRight
     (block_pair_eq _ _ _ mulTensor_eTensor_eTensor)
     (block_pair_eq _ _ _ (funext eXyStacked_eq))
@@ -201,7 +195,7 @@ private theorem raw_xy_tree_letter (a : Fin 4 × Fin 4) :
 private theorem block_tree {D m : ℕ} (T : MPOTensor 4 D)
     (L R : Matrix (Fin m) (Fin D) ℂ) (z : ℂ)
     (h : ∀ a, L * T a = z • (R * T a)) :
-    IsDressedProportional (MPOTensor.blockTensor T 2) L R z := by
+    IsDressedProportional (T.blockOp 2) L R z := by
   have hw : ∀ w : List (Fin 4 × Fin 4), w ≠ [] →
       L * Kraus.evalWord T w = z • (R * Kraus.evalWord T w) := by
     intro w hne
@@ -210,7 +204,8 @@ private theorem block_tree {D m : ℕ} (T : MPOTensor 4 D)
     | cons a w => rw [Kraus.evalWord_cons, ← Matrix.mul_assoc, h,
         Matrix.smul_mul, Matrix.mul_assoc]
   refine ⟨1, fun w hlen ↦ ?_⟩
-  rw [blockTensor_eq_reindexPhysical_block, Kraus.evalWord_reindexPhysical, Kraus.evalWord_block]
+  rw [MPTensor.blockOp_eq_reindexPhysical_block, Kraus.evalWord_reindexPhysical,
+    Kraus.evalWord_block]
   apply hw
   obtain ⟨a, w, rfl⟩ := List.exists_cons_of_length_pos hlen
   simp
@@ -224,9 +219,8 @@ theorem blockedXFusionData_isAssociator :
   rw [blockedXFusionData, GroupFamily.FusionData.orderTwo_leftV_gen_gen_gen,
     GroupFamily.FusionData.orderTwo_rightV_gen_gen_gen]
   change IsDressedProportional
-    (mulTensor (mulTensor (MPOTensor.blockTensor xTensor 2)
-      (MPOTensor.blockTensor xTensor 2)) (MPOTensor.blockTensor xTensor 2)) _ _ _
-  rw [← blockTensor_mulTensor, ← blockTensor_mulTensor]
+    (mulTensor (mulTensor (xTensor.blockOp 2) (xTensor.blockOp 2)) (xTensor.blockOp 2)) _ _ _
+  rw [← blockOp_mulTensor, ← blockOp_mulTensor]
   exact block_tree _ _ _ _ raw_x_tree_letter
 
 /-- The blocked `xy` fusion trees have associator `−1`.
@@ -238,13 +232,12 @@ theorem blockedXyFusionData_isAssociator :
   rw [blockedXyFusionData, GroupFamily.FusionData.orderTwo_leftV_gen_gen_gen,
     GroupFamily.FusionData.orderTwo_rightV_gen_gen_gen]
   change IsDressedProportional
-    (mulTensor (mulTensor (MPOTensor.blockTensor xyTensor 2)
-      (MPOTensor.blockTensor xyTensor 2)) (MPOTensor.blockTensor xyTensor 2)) _ _ _
-  rw [← blockTensor_mulTensor, ← blockTensor_mulTensor]
+    (mulTensor (mulTensor (xyTensor.blockOp 2) (xyTensor.blockOp 2)) (xyTensor.blockOp 2)) _ _ _
+  rw [← blockOp_mulTensor, ← blockOp_mulTensor]
   exact block_tree _ _ _ _ raw_xy_tree_letter
 
-private theorem twoFamily_ext {d : ℕ}
-    {F F' : GroupFamily (Multiplicative (ZMod 2)) d}
+private theorem twoFamily_ext {α : Type*}
+    {F F' : GroupFamily (Multiplicative (ZMod 2)) α}
     (hb0 : F.bondDim 1 = F'.bondDim 1)
     (hb1 : F.bondDim GroupFamily.orderTwoGen = F'.bondDim GroupFamily.orderTwoGen)
     (ht0 : HEq (F.tensor 1) (F'.tensor 1))
@@ -257,18 +250,18 @@ private theorem twoFamily_ext {d : ℕ}
 /-- Restriction of the blocked family to `{e,x}`. -/
 theorem blockedFamily_comap_xHom :
     blockedFamily.comap xHom = GroupFamily.orderTwoFamily
-      (MPOTensor.blockTensor eTensor 2) (MPOTensor.blockTensor xTensor 2) :=
+      (eTensor.blockOp 2) (xTensor.blockOp 2) :=
   twoFamily_ext rfl rfl HEq.rfl HEq.rfl
 
 /-- Restriction of the blocked family to `{e,xy}`. -/
 theorem blockedFamily_comap_xyHom :
     blockedFamily.comap xyHom = GroupFamily.orderTwoFamily
-      (MPOTensor.blockTensor eTensor 2) (MPOTensor.blockTensor xyTensor 2) :=
+      (eTensor.blockOp 2) (xyTensor.blockOp 2) :=
   twoFamily_ext rfl rfl HEq.rfl HEq.rfl
 
 /-- The blocked restriction to `{e,y}` has bond dimension one. -/
-def blockedYFamily : GroupFamily (Multiplicative (ZMod 2)) (Kraus.blockPhysDim 4 2) :=
-  GroupFamily.ofBondOne fun a ↦ MPOTensor.blockTensor (yLabelTensor a.toAdd) 2
+def blockedYFamily : GroupFamily (Multiplicative (ZMod 2)) (Fin 2 → Fin 4) :=
+  GroupFamily.ofBondOne fun a ↦ (yLabelTensor a.toAdd).blockOp 2
 
 /-- The bond-one restriction has identity fusion matrices. -/
 def blockedYFusionData : blockedYFamily.FusionData :=

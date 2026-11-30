@@ -170,7 +170,7 @@ theorem tensor_apply (ω : ScalarThreeCochain G) (g : G) (i j l r : Fin n) :
 
 /-- Bridge: the tensors `T̂_g` of arXiv:2203.12563, lines 2206–2222, packaged as a
 `MPOTensor.GroupFamily` with bond dimension `|G|`. -/
-def family (ω : ScalarThreeCochain G) : GroupFamily G n where
+def family (ω : ScalarThreeCochain G) : GroupFamily G (Fin n) where
   bondDim _ := n
   bondDim_pos _ := (e 1).pos
   tensor := tensor e ω

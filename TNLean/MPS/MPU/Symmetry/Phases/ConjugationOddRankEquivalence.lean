@@ -48,12 +48,12 @@ def conjugationSymmetryFamily : FiniteChainOperatorSymmetryFamily where
   tensorPhysicalId_semiconj d x N := conjugationSymmetry_tensorPhysicalId_semiconj d x N
 
 theorem conjugationSymmetryFamily_at (d : ℕ) :
-    conjugationSymmetryFamily.at d = conjugationSymmetry d := rfl
+    conjugationSymmetryFamily.at d = conjugationSymmetry (Fin d) := rfl
 
 /-- Physical relabelling preserves invariance under conjugation. -/
 theorem isInvariantUnderSymmetry_conjugation_reindexPhysical {d' D : ℕ} (e : Fin d' ≃ Fin d)
-    {U : MPOTensor d D} (hU : IsInvariantUnderSymmetry (conjugationSymmetry d) U) :
-    IsInvariantUnderSymmetry (conjugationSymmetry d') (reindexPhysical e U) := by
+    {U : MPOTensor d D} (hU : IsInvariantUnderSymmetry (conjugationSymmetry (Fin d)) U) :
+    IsInvariantUnderSymmetry (conjugationSymmetry (Fin d')) (reindexPhysical e U) := by
   intro N hN
   change (mpo (reindexPhysical e U) N).map (starRingEnd ℂ) = mpo (reindexPhysical e U) N
   rw [mpo_reindexPhysical]
@@ -64,23 +64,12 @@ theorem isInvariantUnderSymmetry_conjugation_reindexPhysical {d' D : ℕ} (e : F
 of both endpoints, whenever the relabelled endpoints are in canonical form. -/
 theorem StrictlyEquivalentUnderSymmetry.reindexPhysical_conjugation {d' D₁ D₂ : ℕ}
     (e : Fin d' ≃ Fin d) {U : MPOTensor d D₁} {V : MPOTensor d D₂}
-    (hU : MPTensor.IsMPUCanonicalForm (reindexPhysical e U))
-    (hV : MPTensor.IsMPUCanonicalForm (reindexPhysical e V))
-    (h : StrictlyEquivalentUnderSymmetry (conjugationSymmetry d) U V rfl) :
-    StrictlyEquivalentUnderSymmetry (conjugationSymmetry d')
-      (reindexPhysical e U) (reindexPhysical e V) rfl := by
-  obtain ⟨-, -, D', ha, hb, hJ⟩ := h
-  have hrefl : ∀ {n E : ℕ} (W : MPOTensor n E),
-      reindexPhysical (finCongr (rfl : n = n)).symm W = W := fun W ↦ by
-    funext ⟨i, j⟩
-    simp [reindexPhysical]
-  rw [hrefl] at hJ
-  obtain ⟨γ, hγ⟩ := hJ
-  refine ⟨hU, hV, D', ha, hb, ?_⟩
-  rw [hrefl]
-  exact ⟨γ.map (continuous_reindexPhysical e), fun t ↦
-    ⟨(hγ t).1.reindexPhysical e,
-      isInvariantUnderSymmetry_conjugation_reindexPhysical e (hγ t).2⟩⟩
+    (h : StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin d)) U V (Equiv.refl _)) :
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin d'))
+      (MPOTensor.reindexPhysical e U) (MPOTensor.reindexPhysical e V) (Equiv.refl _) := by
+  have h' := h.reindexPhysical e e
+  rw [conjugationSymmetry_reindex] at h'
+  simpa only [Equiv.trans_refl, Equiv.self_trans_symm] using h'
 
 /-- The physical identification of the twice-blocked two-site block with the block
 of four sites. -/
@@ -154,24 +143,45 @@ theorem tensorPhysicalId_one {D : ℕ} (U : MPOTensor d D) :
 physical index along an equality of dimensions. -/
 theorem strictlyEquivalentUnderSymmetry_conjugation_finCongr_iff {n : ℕ} (h : n = d) (k : ℕ)
     {U₁ : MPOTensor d D₁} {U₂ : MPOTensor d D₂} :
-    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Kraus.blockPhysDim n k))
-        (blockTensor (reindexPhysical (finCongr h) U₁) k)
-        (blockTensor (reindexPhysical (finCongr h) U₂) k) rfl ↔
-      StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Kraus.blockPhysDim d k))
-        (blockTensor U₁ k) (blockTensor U₂ k) rfl := by
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin k → Fin n))
+        ((reindexPhysical (finCongr h) U₁).blockOp k)
+        ((reindexPhysical (finCongr h) U₂).blockOp k) (Equiv.refl _) ↔
+      StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin (Kraus.blockPhysDim d k)))
+        (blockTensor U₁ k) (blockTensor U₂ k) (Equiv.refl _) := by
   subst h
   have hrefl : ∀ {E : ℕ} (W : MPOTensor n E), reindexPhysical (finCongr rfl) W = W :=
     fun W ↦ by funext i j; simp [reindexPhysical]
   simp only [hrefl]
+  constructor
+  · intro H
+    have H' := H.reindexPhysical (Kraus.decodeBlockEquiv n k) (Kraus.decodeBlockEquiv n k)
+    rw [conjugationSymmetry_reindex] at H'
+    have hbt : ∀ {E : ℕ} (W : MPOTensor n E),
+        reindexPhysical (Kraus.decodeBlockEquiv n k) (W.blockOp k) = blockTensor W k :=
+      fun W ↦ by funext ⟨i, j⟩; rfl
+    rw [hbt, hbt] at H'
+    simpa only [Equiv.trans_refl, Equiv.self_trans_symm] using H'
+  · intro H
+    have H' := H.reindexPhysical (Kraus.decodeBlockEquiv n k).symm
+      (Kraus.decodeBlockEquiv n k).symm
+    rw [conjugationSymmetry_reindex] at H'
+    have hbd : ∀ {E : ℕ} (W : MPOTensor n E),
+        reindexPhysical (Kraus.decodeBlockEquiv n k).symm (blockTensor W k) = W.blockOp k :=
+      fun W ↦ by
+        funext ⟨I, J⟩
+        simp [blockTensor, reindexPhysical]
+    rw [hbd, hbd] at H'
+    simpa only [Equiv.trans_refl, Equiv.self_trans_symm] using H'
 
 /-- Invariance under conjugation passes to the two-site block. -/
 theorem IsInvariantUnderSymmetry.blockTwo_conjugation {n E : ℕ} {W : MPOTensor n E}
-    (hW : IsInvariantUnderSymmetry (conjugationSymmetry n) W) :
-    IsInvariantUnderSymmetry (conjugationSymmetry (n * n)) (blockTwo W) := by
+    (hW : IsInvariantUnderSymmetry (conjugationSymmetry (Fin n)) W) :
+    IsInvariantUnderSymmetry (conjugationSymmetry (Fin (n * n))) (blockTwo W) := by
   rw [blockTwo_eq_reindexPhysical]
   apply isInvariantUnderSymmetry_conjugation_reindexPhysical
-  rw [← conjugationSymmetry_block (by norm_num)]
-  exact hW.blockTensor 2
+  have h2 := (hW.blockOp 2).reindex (Kraus.decodeBlockEquiv n 2)
+  rw [conjugationSymmetry_block (by norm_num), conjugationSymmetry_reindex] at h2
+  exact h2
 
 /-- **Equivalence from the doubled blocks.** If the blocks of two sites of the
 two-site blocks of `𝒰₁, 𝒰₂` are strictly equivalent under conjugation, then
@@ -184,22 +194,20 @@ theorem equivalentUnderSymmetry_conjugation_of_blockTensor_blockTwo
     {𝒰₁ : MPOTensor d D₁} {𝒰₂ : MPOTensor d D₂}
     (h₁ : IsMPUCanonicalFormII 𝒰₁) (h₂ : IsMPUCanonicalFormII 𝒰₂)
     (H : StrictlyEquivalentUnderSymmetry
-      (conjugationSymmetry (Kraus.blockPhysDim (d * d) 2))
-      (blockTensor (blockTwo 𝒰₁) 2) (blockTensor (blockTwo 𝒰₂) 2) rfl) :
+      (conjugationSymmetry (Fin (Kraus.blockPhysDim (d * d) 2)))
+      (blockTensor (blockTwo 𝒰₁) 2) (blockTensor (blockTwo 𝒰₂) 2) (Equiv.refl _)) :
     EquivalentUnderSymmetry conjugationSymmetryFamily 𝒰₁ 𝒰₂ := by
   have : NeZero d := h₁.neZero_phys
-  have hcf : ∀ {E : ℕ} {W : MPOTensor d E}, IsMPUCanonicalFormII W →
-      MPTensor.IsMPUCanonicalForm (reindexPhysical (fourSiteEquiv d).symm
-        (blockTensor (blockTwo W) 2)) := fun {E W} hW ↦ by
-    rw [blockTensor_blockTwo_two, reindexPhysical_symm_reindexPhysical]
-    exact (hW.blockTensor 4 (by norm_num)).isMPUCanonicalForm
-  have H4 := H.reindexPhysical_conjugation (fourSiteEquiv d).symm (hcf h₁) (hcf h₂)
+  have H4 := H.reindexPhysical_conjugation (fourSiteEquiv d).symm
   rw [blockTensor_blockTwo_two, blockTensor_blockTwo_two, reindexPhysical_symm_reindexPhysical,
     reindexPhysical_symm_reindexPhysical] at H4
   refine ⟨h₁.isMPU, h₂.isMPU, 4, 1, 1, by norm_num, by norm_num, by norm_num,
     Nat.coprime_one_left 1, rfl, ?_⟩
   rw [conjugationSymmetryFamily_at, conjugationSymmetry_block (by norm_num),
     tensorPhysicalId_one, tensorPhysicalId_one]
+  have hba : blockedAncillaEquiv 4 (rfl : 1 * d = 1 * d) = Equiv.refl _ :=
+    Equiv.ext fun _ ↦ funext fun _ ↦ rfl
+  rw [hba]
   exact (strictlyEquivalentUnderSymmetry_conjugation_finCongr_iff (Nat.mul_one d) 4).mpr H4
 
 /-- **Conjugation-invariant MPUs with an odd source rank are equivalent.** Let
@@ -224,8 +232,8 @@ lines 1450--1460, with the doubled gates of lines 1456--1458. -/
 theorem equivalentUnderSymmetry_conjugation_of_odd
     {𝒰₁ : MPOTensor d D₁} {𝒰₂ : MPOTensor d D₂}
     (h₁ : IsMPUCanonicalFormII 𝒰₁) (h₂ : IsMPUCanonicalFormII 𝒰₂)
-    (hc₁ : IsInvariantUnderSymmetry (conjugationSymmetry d) 𝒰₁)
-    (hc₂ : IsInvariantUnderSymmetry (conjugationSymmetry d) 𝒰₂)
+    (hc₁ : IsInvariantUnderSymmetry (conjugationSymmetry (Fin d)) 𝒰₁)
+    (hc₂ : IsInvariantUnderSymmetry (conjugationSymmetry (Fin d)) 𝒰₂)
     {u₁ u₂ : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
     {v₁ v₂ : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
     (S₁ : TwoSiteStandardFormData (blockTwo 𝒰₁) u₁ v₁)
@@ -235,7 +243,7 @@ theorem equivalentUnderSymmetry_conjugation_of_odd
   have : NeZero d := h₁.neZero_phys
   -- Invariance and canonical form II of two-site blocks.
   have hcc : ∀ {n E : ℕ} {W : MPOTensor n E},
-      IsInvariantUnderSymmetry (conjugationSymmetry n) W →
+      IsInvariantUnderSymmetry (conjugationSymmetry (Fin n)) W →
         ∀ N : ℕ, 0 < N → mpo (blockTwo W) N = (mpo (blockTwo W) N).map (starRingEnd ℂ) :=
     fun hW _ hN ↦ (hW.blockTwo_conjugation hN).symm
   -- Real standard forms (Case I of `corconj`).
@@ -271,8 +279,8 @@ theorem equivalentUnderSymmetry_conjugation_of_odd
     ⟨by rw [doubledU_map_star, hU, hV], by rw [doubledV_map_star, hV]⟩
   -- Strict equivalence of the blocks of four sites, in doubled coordinates.
   have H : StrictlyEquivalentUnderSymmetry
-      (conjugationSymmetry (Kraus.blockPhysDim (d * d) 2))
-      (blockTensor (blockTwo 𝒰₁) 2) (blockTensor (blockTwo 𝒰₂) 2) rfl := by
+      (conjugationSymmetry (Fin (Kraus.blockPhysDim (d * d) 2)))
+      (blockTensor (blockTwo 𝒰₁) 2) (blockTensor (blockTwo 𝒰₂) 2) (Equiv.refl _) := by
     rcases Nat.even_or_odd d with hd | hd
     · -- `d` even: Theorem `prop:conjsym-strict-equiv`, Case I.
       have hev : ∀ s : ℂ, s = 1 ∨ s = -1 → s ^ (d * d) = 1 := by

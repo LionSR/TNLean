@@ -400,7 +400,7 @@ end TwoWalls
 
 namespace GroupFamily
 
-variable {G X : Type*} [Group G] {F : GroupFamily G d} [MulAction G X] {D : X → ℕ}
+variable {G X : Type*} [Group G] {F : GroupFamily G (Fin d)} [MulAction G X] {D : X → ℕ}
   {A : (x : X) → MPSTensor d (D x)}
 
 namespace BlockActionData
@@ -614,7 +614,7 @@ L-symbols are indexed by groups in `Type`, the universe of Mathlib's group cohom
 
 namespace GroupFamily
 
-variable {G : Type} {X : Type*} [Group G] {F : GroupFamily G d} [MulAction G X] {D : X → ℕ}
+variable {G : Type} {X : Type*} [Group G] {F : GroupFamily G (Fin d)} [MulAction G X] {D : X → ℕ}
   {A : (x : X) → MPSTensor d (D x)}
 
 namespace BlockActionData

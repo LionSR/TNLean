@@ -198,7 +198,7 @@ def czRepTensor : (a : Fin 2) → MPOTensor 2 (czBondDim a)
   | 1 => czMPUTensor
 
 /-- **The group family `{1, U}` over `ℤ₂`** of arXiv:2502.20257, line 3873. -/
-def czFamily : GroupFamily (Multiplicative (ZMod 2)) 2 where
+def czFamily : GroupFamily (Multiplicative (ZMod 2)) (Fin 2) where
   bondDim g := czBondDim (Multiplicative.toAdd g)
   bondDim_pos g := by
     generalize (Multiplicative.toAdd g : Fin 2) = a

@@ -229,7 +229,8 @@ noncomputable def IsMPUCanonicalFormII.blockTwo
     {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U) :
     IsMPUCanonicalFormII (MPOTensor.blockTwo U) := by
   let V := MPOTensor.reindexPhysical (twoSiteBlockEquiv d) (MPOTensor.blockTensor U 2)
-  let hV := (hU.blockTensor 2 (by decide)).reindexPhysical (twoSiteBlockEquiv d)
+  let hV := ((hU.blockOp 2 (by decide)).reindexPhysical
+    (Kraus.decodeBlockEquiv d 2)).reindexPhysical (twoSiteBlockEquiv d)
   have heq : MPOTensor.blockTwo U = V := blockTwo_eq_blockTensor_reindex U
   have heqN : (normalizedFlattening (MPOTensor.blockTwo U)) = normalizedFlattening V :=
     congrArg normalizedFlattening heq
@@ -283,23 +284,19 @@ theorem IsMPUCanonicalFormII.twoSite_sourceRanks
     {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U) :
     r[MPOTensor.blockTwo U] = d * r[U] ∧ ℓ[MPOTensor.blockTwo U] = ℓ[U] * d := by
-  have hone := MPOTensor.blockTensor_one_eq_reindexPhysical U
-  have hSone : IsMPUSimple (MPOTensor.blockTensor U 1) := by
+  have hone := MPOTensor.blockOp_one_eq_reindexPhysical U
+  have hSone : IsMPUSimple (U.blockOp 1) := by
     rw [hone]
     exact hsimple.reindexPhysical _
-  have hStwo : IsMPUSimple (MPOTensor.blockTensor U 2) :=
-    hU.isMPU.blockTensor_isMPUSimple_of_le (by decide) (by decide) hSone
+  have hStwo : IsMPUSimple (U.blockOp 2) :=
+    hU.isMPU.blockOp_isMPUSimple_of_le (by decide) (by decide) hSone
   have hranks := blockingRanks_eq_pow_mul_of_products U (by decide : 1 ≤ 2)
-    (Nat.pos_of_ne_zero hU.neZero_phys.out)
-    (hU.rightRank_mul_leftRank_blockTensor (by decide) hSone)
-    (hU.rightRank_mul_leftRank_blockTensor (by decide) hStwo)
-  simp only [hone, rightRank_reindexPhysical, leftRank_reindexPhysical] at hranks
-  simp only [Nat.reduceSub, pow_one] at hranks
-  simp only [blockTwo_eq_blockTensor_reindex]
-  change r[MPOTensor.reindexPhysical (twoSiteBlockEquiv d) (MPOTensor.blockTensor U 2)] =
-      d * r[U] ∧
-    ℓ[MPOTensor.reindexPhysical (twoSiteBlockEquiv d) (MPOTensor.blockTensor U 2)] = ℓ[U] * d
-  rw [rightRank_reindexPhysical, leftRank_reindexPhysical]
+    (by simpa only [Fintype.card_fin] using Nat.pos_of_ne_zero hU.neZero_phys.out)
+    (hU.rightRank_mul_leftRank_blockOp (by decide) hSone)
+    (hU.rightRank_mul_leftRank_blockOp (by decide) hStwo)
+  simp only [hone, rightRank_reindexPhysical, leftRank_reindexPhysical,
+    Fintype.card_fin, Nat.reduceSub, pow_one] at hranks
+  rw [blockTwo_eq_reindexPhysical_blockOp, rightRank_reindexPhysical, leftRank_reindexPhysical]
   exact ⟨hranks.1, hranks.2.trans (Nat.mul_comm _ _)⟩
 
 /-- Simplicity of the actual two-site block follows from the derived
@@ -309,8 +306,11 @@ theorem IsMPUCanonicalFormII.isMPUSimple_blockTwo
     {d D : ℕ} {U : MPOTensor d D} (hU : IsMPUCanonicalFormII U)
     (hsimple : IsMPUSimple U) : IsMPUSimple (MPOTensor.blockTwo U) := by
   obtain ⟨hr, hl⟩ := hU.twoSite_sourceRanks hsimple
-  have hprod := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+  have hprod : r[U] * ℓ[U] = d * d := by
+    have h := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+    simpa only [Fintype.card_fin] using h
   apply (hU.blockTwo.isMPUSimple_tfae.out 1 2).mpr
+  simp only [Fintype.card_fin]
   rw [hr, hl]
   calc
     d * r[U] * (ℓ[U] * d) = (d * d) * (r[U] * ℓ[U]) := by ring
@@ -482,6 +482,7 @@ theorem IsMPUCanonicalFormII.sourceRanks_eq_phys_of_standardForm_even_mpo_eq_adj
       _ = ℓ[W] := hbalanced.symm
       _ = d * ℓ[U] := hl.trans (Nat.mul_comm _ _)
   have hprod := (hU.isMPUSimple_tfae.out 1 2).mp hsimple
+  simp only [Fintype.card_fin] at hprod
   rw [hrℓ] at hprod
   have hℓ : ℓ[U] = d :=
     (mul_self_inj (Nat.zero_le _) (Nat.zero_le _)).mp hprod

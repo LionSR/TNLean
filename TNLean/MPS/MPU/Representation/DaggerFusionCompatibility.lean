@@ -220,13 +220,13 @@ namespace MPOTensor.GroupFamily
 variable {d : ℕ}
 
 /-- Bond reindexings of the tensors of two equal group elements agree. -/
-theorem reindex_tensor_congr {G : Type*} (F : GroupFamily G d) {x y : G} (hxy : x = y)
+theorem reindex_tensor_congr {G : Type*} (F : GroupFamily G (Fin d)) {x y : G} (hxy : x = y)
     {n : ℕ} (h₁ : F.bondDim x = n) (h₂ : F.bondDim y = n) :
     MPSTensor.reindex h₁ (F.tensor x) = MPSTensor.reindex h₂ (F.tensor y) := by
   subst hxy
   rfl
 
-variable {G : Type} [Group G] {F : GroupFamily G d}
+variable {G : Type} [Group G] {F : GroupFamily G (Fin d)}
 
 namespace IsRepresentation
 

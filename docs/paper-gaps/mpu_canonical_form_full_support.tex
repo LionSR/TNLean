@@ -328,7 +328,7 @@ chosen reduction and of the ambient bond dimension
 \leanid{MPOTensor.IsMPU.index_eq_of_mpo_eq}). Positive physical blocking
 preserves this representative index for every positive-dimensional MPU, and
 physical adjunction reverses its sign
-(\leanid{MPOTensor.IsMPU.index_blockTensor},
+(\leanid{MPOTensor.IsMPU.index_blockOp},
 \leanid{MPOTensor.IsMPU.index_physicalAdjointTensor}). This does not assert that
 rectangular reduction preserves the two source-cut ranks of the unreduced
 tensor itself, or identify this representative definition with the printed
@@ -808,7 +808,7 @@ source asserts exactly that, writing that the blocked tensor is again normal
 and in canonical form II \cite[line~356]{Cirac2017MPU}. Positive blocking now
 preserves the bundled canonical-form-II presentation, including the same
 ambient fixed matrix:
-\leanid{MPOTensor.IsMPUCanonicalFormII.blockTensor}. Physical adjunction
+\leanid{MPOTensor.IsMPUCanonicalFormII.blockOp}. Physical adjunction
 and independent tensor products preserve the bundled presentation by
 \leanid{MPOTensor.IsMPUCanonicalFormII.physicalAdjointTensor} and
 \leanid{MPOTensor.IsMPUCanonicalFormII.tensorProduct}, respectively. Their
@@ -947,7 +947,7 @@ other operations remain open.
           twelve use: positive physical blocking, physical adjunction,
           transposition, complex conjugation, independent tensor products,
           and composition. Positive blocking is now proved by
-          \leanid{MPOTensor.IsMPUCanonicalFormII.blockTensor}, and physical
+          \leanid{MPOTensor.IsMPUCanonicalFormII.blockOp}, and physical
           adjunction by
           \leanid{MPOTensor.IsMPUCanonicalFormII.physicalAdjointTensor}.
           Independent tensor products are covered by
@@ -968,9 +968,9 @@ for positive blocking: unitarity, canonical-form-II data for the blocked
 normalized flattening, full support, and preservation of the recorded
 positive diagonal fixed matrix. In particular, whenever the blocked tensor is
 simple, its source-$v$ gate is isometric for that same matrix by
-\leanid{MPOTensor.IsMPUCanonicalFormII.sourceV_blockTensor_isIsometry}; a
+\leanid{MPOTensor.IsMPUCanonicalFormII.sourceV_blockOp_isIsometry}; a
 simple block occurs at a positive length at most $D^4$ by
-\leanid{MPOTensor.IsMPUCanonicalFormII.exists_sourceV_blockTensor_isIsometry}.
+\leanid{MPOTensor.IsMPUCanonicalFormII.exists_sourceV_blockOp_isIsometry}.
 Neither result transports source-cut factors back to the unblocked tensor.
 Physical adjunction is also assembled: it preserves unitarity, transports the
 data together with their full support, and uses diagonality to identify the
@@ -1032,8 +1032,8 @@ statement about the product tensor. The public index theorem applies
 Equality of positive-length periodic operators supplies a rectangular
 reduction from the product to that representative
 (\leanid{MPOTensor.exists_isReduction_of_mpo_eq_cfii}). The inequalities
-\leanid{MPOTensor.rightRank_blockTensor_le_of_isReduction} and
-\leanid{MPOTensor.leftRank_blockTensor_le_of_isReduction} carry the
+\leanid{MPOTensor.rightRank_blockOp_le_of_isReduction} and
+\leanid{MPOTensor.leftRank_blockOp_le_of_isReduction} carry the
 four-site composition bounds to the representative. Because its simple
 four-site block has the maximal possible rank product, both bounds are
 saturated (\leanid{MPOTensor.IsMPUCanonicalFormII.compositionRanks_of_isReduction}).
