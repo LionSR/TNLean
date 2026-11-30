@@ -115,14 +115,16 @@ canonical form: its letters are the normalized letters with weight \(d^{1/2}\).
 
 Source: arXiv:1703.09188, canonical form, lines 259--267. -/
 theorem isMPUCanonicalForm_of_isNormalTensor_normalizedFlattening [NeZero d]
-    {U : MPOTensor d D} (hU : MPTensor.IsNormalTensor U.normalizedFlattening) :
+    {U : MPOTensor d D} (hU : MPTensor.IsNormalTensor (normalizedFlattening U)) :
     MPTensor.IsMPUCanonicalForm U := by
   have hc : (Real.sqrt d : ℂ) ≠ 0 := by
     have hd : (0 : ℝ) < d := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne d)
     exact_mod_cast (Real.sqrt_pos.mpr hd).ne'
   obtain ⟨data⟩ := hU.isMPUCanonicalForm
   have h := data.smul _ hc
-  rw [sqrt_smul_normalizedFlattening] at h
+  have hsqrt : (fun ij ↦ (Real.sqrt d : ℂ) • normalizedFlattening U ij) = U := by
+    simpa [Fintype.card_fin] using sqrt_smul_normalizedFlattening U
+  rw [hsqrt] at h
   exact ⟨h⟩
 
 /-- **Canonical form survives attaching an identity ancilla.** If an MPU tensor

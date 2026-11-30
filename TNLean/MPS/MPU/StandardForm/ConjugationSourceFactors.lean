@@ -60,7 +60,7 @@ theorem source_ranks_mapStar (U : MPOTensor d D) :
 normalizing scalar is real. Source: arXiv:1703.09188, `eq:transfer-op`,
 lines 336–340, in the comparison of `prop1conj`, lines 1030–1033. -/
 theorem normalizedFlattening_mapStar (U : MPOTensor d D) :
-    (mapStar U).normalizedFlattening = MPSTensor.mapStar U.normalizedFlattening := by
+    (normalizedFlattening (mapStar U)) = MPSTensor.mapStar (normalizedFlattening U) := by
   ext i α β
   simp [normalizedFlattening, MPOTensor.mapStar, MPSTensor.mapStar,
     Matrix.smul_apply, Matrix.map_apply]
@@ -73,7 +73,7 @@ noncomputable def IsMPUCanonicalFormII.mapStar {U : MPOTensor d D}
     (hU : IsMPUCanonicalFormII U) : IsMPUCanonicalFormII (MPOTensor.mapStar U) := by
   let data := hU.cfii.physicalAdjointNormalizedFlattening.reindexPhysical
     (Equiv.prodComm (Fin d) (Fin d))
-  have heq : (MPOTensor.mapStar U).normalizedFlattening =
+  have heq : (normalizedFlattening (MPOTensor.mapStar U)) =
       Kraus.reindexPhysical (Equiv.prodComm (Fin d) (Fin d))
         (normalizedFlattening (physicalAdjointTensor U)) := by
     funext ⟨i, j⟩

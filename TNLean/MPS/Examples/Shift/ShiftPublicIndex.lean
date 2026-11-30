@@ -39,16 +39,18 @@ private theorem transferMap_rightShiftTensor (d : ℕ) (X : Matrix (Fin d) (Fin 
 
 private theorem transferMap_normalized_rightShiftTensor (d : ℕ)
     (X : Matrix (Fin d) (Fin d) ℂ) :
-    Kraus.transferMap (rightShiftTensor d).normalizedFlattening X =
+    Kraus.transferMap (normalizedFlattening (rightShiftTensor d)) X =
       X.trace • shiftPaperWeight d := by
-  change Kraus.transferMap
-    (fun i => (Real.sqrt d : ℂ)⁻¹ • rightShiftTensor d i) X = _
-  rw [MPSTensor.transferMap_smul, transferMap_rightShiftTensor]
+  have hflat : normalizedFlattening (rightShiftTensor d) =
+      fun i => (Real.sqrt d : ℂ)⁻¹ • rightShiftTensor d i := by
+    funext i
+    simp [normalizedFlattening]
+  rw [hflat, MPSTensor.transferMap_smul, transferMap_rightShiftTensor]
   simp only [map_inv₀, Complex.conj_ofReal, smul_smul, shiftPaperWeight]
   simp [Complex.ofReal_sqrt_inv_mul_self _ (Nat.cast_nonneg d), mul_comm]
 
 private theorem transferMatrix_normalized_rightShiftTensor (d : ℕ) :
-    transferMatrix (Kraus.transferMap (rightShiftTensor d).normalizedFlattening) =
+    transferMatrix (Kraus.transferMap (normalizedFlattening (rightShiftTensor d))) =
       Matrix.vecMulVec (shiftPaperWeight d).vec (1 : Matrix (Fin d) (Fin d) ℂ).vec := by
   ext ⟨i, j⟩ ⟨k, l⟩
   rw [transferMatrix_apply, transferMap_normalized_rightShiftTensor]

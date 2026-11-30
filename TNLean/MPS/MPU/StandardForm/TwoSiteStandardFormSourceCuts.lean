@@ -231,7 +231,7 @@ noncomputable def IsMPUCanonicalFormII.blockTwo
   let V := MPOTensor.reindexPhysical (twoSiteBlockEquiv d) (MPOTensor.blockTensor U 2)
   let hV := (hU.blockTensor 2 (by decide)).reindexPhysical (twoSiteBlockEquiv d)
   have heq : MPOTensor.blockTwo U = V := blockTwo_eq_blockTensor_reindex U
-  have heqN : (MPOTensor.blockTwo U).normalizedFlattening = normalizedFlattening V :=
+  have heqN : (normalizedFlattening (MPOTensor.blockTwo U)) = normalizedFlattening V :=
     congrArg normalizedFlattening heq
   refine {
     isMPU := ?_

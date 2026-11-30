@@ -163,7 +163,7 @@ No positivity or normalization assumption on the factors is needed.
 Source: arXiv:1703.09188, Proposition IV.5, lines 807--812. -/
 theorem factorFreeSandwich_eq_of_trace_pair [NeZero d]
     (W : MPOTensor d D) (L R : Matrix (Fin D) (Fin D) ℂ)
-    (hmap : ∀ X, Kraus.transferMap W.normalizedFlattening X =
+    (hmap : ∀ X, Kraus.transferMap (normalizedFlattening W) X =
       Matrix.trace (L * X) • R) :
     factorFreeSandwich W = virtualSandwich L W R := by
   unfold factorFreeSandwich
@@ -190,7 +190,7 @@ Source: arXiv:1703.09188, Proposition IV.5, lines 807--812. -/
 theorem continuous_virtualSandwich_of_trace_pair {X : Type*} [TopologicalSpace X]
     [NeZero d] (W : X → MPOTensor d D)
     (L R : X → Matrix (Fin D) (Fin D) ℂ) (hW : Continuous W)
-    (hmap : ∀ x A, Kraus.transferMap (W x).normalizedFlattening A =
+    (hmap : ∀ x A, Kraus.transferMap (normalizedFlattening (W x)) A =
       Matrix.trace (L x * A) • R x) :
     Continuous (fun x ↦ virtualSandwich (L x) (W x) (R x)) := by
   simpa only [Function.comp_def, factorFreeSandwich_eq_of_trace_pair _ _ _ (hmap _)] using

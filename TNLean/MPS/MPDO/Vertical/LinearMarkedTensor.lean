@@ -202,7 +202,7 @@ It does not provide the retained-coordinate separation from literal CPSV
 canonical form needed by Proposition 4.13; see
 `docs/paper-gaps/cpgsv17_vertical_cf_grouping.tex`. -/
 theorem linearMarkedTensor_eq_of_trace_agree
-    (M : MPOTensor d D) (hHorizontal : M.IsHorizontalCF)
+    (M : MPOTensor d D) (hHorizontal : IsHorizontalCF M)
     (f g : Fin e → Fin d × Fin d → ℂ)
     (hTrace : ∀ (L : ℕ), 0 < L → ∀ (u : Fin e) (w : Fin L → Fin d × Fin d),
       Matrix.trace

@@ -112,7 +112,7 @@ theorem IsMPUCanonicalFormII.mul_map_star_eq_one_or_neg_one_of_conjugation_gauge
         -1 := by
   let : NeZero d := hV.neZero_phys
   let : NeZero D := hV.neZero_bond
-  have hN : Kraus.IsNormal (MPOTensor.blockTwo V).normalizedFlattening :=
+  have hN : Kraus.IsNormal (normalizedFlattening (MPOTensor.blockTwo V)) :=
     hV.blockTwo.isNormalTensor_normalizedFlattening.isNormal
   exact MPSTensor.mul_map_star_eq_one_or_neg_one_of_timeReversal_gauge hN
     (P := 1) (by simp) X (ζ := ζ) (fun ⟨a, b⟩ => by

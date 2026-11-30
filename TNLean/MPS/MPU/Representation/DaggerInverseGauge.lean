@@ -241,7 +241,7 @@ left-canonical. This is equation `eq:defT` of arXiv:2502.20257, lines
 theorem IsRepresentation.exists_daggerInverseGauge [Group G]
     (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
-      MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) :
     ∃ T : Matrix.unitaryGroup (Fin (F.bondDim g)) ℂ,
       ∀ i,
@@ -268,14 +268,18 @@ theorem IsRepresentation.exists_daggerInverseGauge [Group G]
     apply Complex.ofReal_ne_zero.mpr
     exact (Real.sqrt_pos.2 (by exact_mod_cast Nat.pos_of_ne_zero hd)).ne'
   have hc : ((Real.sqrt d : ℂ)⁻¹) ≠ 0 := inv_ne_zero hsqrt
+  have hnorm : ∀ {E : ℕ} (T : MPOTensor d E),
+      normalizedFlattening T = fun i ↦ ((Real.sqrt d : ℂ)⁻¹) • T i := fun T ↦ by
+    funext i
+    simp [normalizedFlattening]
   have hAleft : MPTensor.IsLeftCanonical
       (fun i ↦ ((Real.sqrt d : ℂ)⁻¹) • A i) := by
     change MPTensor.IsLeftCanonical
       (fun i ↦ ((Real.sqrt d : ℂ)⁻¹) •
         MPSTensor.reindex (hF.bondDim_inv F g).symm (F.tensor g⁻¹) i)
-    rw [← reindex_smul]
+    rw [← reindex_smul, ← hnorm]
     exact leftCanonical_reindex (hF.bondDim_inv F g).symm
-      (F.tensor g⁻¹).normalizedFlattening (hcanonical g⁻¹)
+      (normalizedFlattening (F.tensor g⁻¹)) (hcanonical g⁻¹)
   have hBcanonical : MPTensor.IsLeftCanonical
       (MPOTensor.normalizedFlattening (MPOTensor.physicalAdjointTensor (F.tensor g))) := by
     rw [MPOTensor.normalizedFlattening_physicalAdjointTensor]
@@ -283,6 +287,7 @@ theorem IsRepresentation.exists_daggerInverseGauge [Group G]
       (Equiv.prodComm (Fin d) (Fin d)) _).2 ((hcanonical g).mapStar)
   have hBleft : MPTensor.IsLeftCanonical
       (fun i ↦ ((Real.sqrt d : ℂ)⁻¹) • B i) := by
+    rw [← hnorm]
     exact hBcanonical
   obtain ⟨U, hU⟩ :=
     exists_unitaryConj_of_gaugeEquiv_of_smul_leftCanonical
@@ -295,7 +300,7 @@ arXiv:2502.20257, lines 1552--1557. -/
 noncomputable def IsRepresentation.daggerInverseGauge [Group G]
     (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
-      MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) : Matrix.unitaryGroup (Fin (F.bondDim g)) ℂ :=
   Classical.choose (hF.exists_daggerInverseGauge F hcanonical g)
 
@@ -304,7 +309,7 @@ arXiv:2502.20257, lines 1552--1557. -/
 theorem IsRepresentation.physicalAdjointTensor_eq_daggerInverseGauge [Group G]
     (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
-      MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) (i : Fin d × Fin d) :
     MPOTensor.physicalAdjointTensor (F.tensor g) i =
       (hF.daggerInverseGauge F hcanonical g :
@@ -321,7 +326,7 @@ arXiv:2502.20257, lines 1557--1562. -/
 noncomputable def IsRepresentation.inverseDaggerInverseGauge [Group G]
     (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
-      MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) : Matrix.unitaryGroup (Fin (F.bondDim g)) ℂ :=
   unitaryReindex (hF.bondDim_inv F g).symm
     (hF.daggerInverseGauge F hcanonical g⁻¹)
@@ -427,7 +432,7 @@ of \(g\) and physically adjointed as in arXiv:2502.20257, lines 1557--1562. -/
 private theorem IsRepresentation.physicalAdjointTensor_inverseFlattening
     [Group G] (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
-      MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) (i : Fin d × Fin d) :
     MPOTensor.physicalAdjointTensor (inverseFlattening F hF g) i =
       (hF.inverseDaggerInverseGauge F hcanonical g :
@@ -456,7 +461,7 @@ This is equation `eq:intro_sigma` of arXiv:2502.20257, lines 1557--1562. -/
 theorem IsRepresentation.exists_daggerInverseScalar [Group G]
     (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
-      MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) :
     ∃ σ : ℂ,
       (hF.daggerInverseGauge F hcanonical g :
@@ -521,7 +526,7 @@ arXiv:2502.20257, lines 1557--1562. -/
 noncomputable def IsRepresentation.daggerInverseScalar [Group G]
     (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
-      MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) : ℂ :=
   Classical.choose (hF.exists_daggerInverseScalar F hcanonical g)
 
@@ -530,7 +535,7 @@ arXiv:2502.20257, lines 1557--1562. -/
 theorem IsRepresentation.daggerInverseGauge_mul_mapStar_inverse_eq_smul_one
     [Group G] (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
-      MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) :
     (hF.daggerInverseGauge F hcanonical g :
         Matrix (Fin (F.bondDim g)) (Fin (F.bondDim g)) ℂ) *
@@ -558,7 +563,7 @@ of \(g\), as in arXiv:2502.20257, lines 1559--1563. -/
 private theorem IsRepresentation.inverseDaggerInverseGauge_mul_mapStar_eq_smul_one
     [Group G] (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
-      MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) :
     (hF.inverseDaggerInverseGauge F hcanonical g :
         Matrix (Fin (F.bondDim g)) (Fin (F.bondDim g)) ℂ) *
@@ -590,7 +595,7 @@ arXiv:2502.20257, lines 1559--1562. -/
 theorem IsRepresentation.daggerInverseScalar_mul_star_eq_one [Group G]
     (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
-      MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) :
     hF.daggerInverseScalar F hcanonical g *
       starRingEnd ℂ (hF.daggerInverseScalar F hcanonical g) = 1 :=
@@ -607,7 +612,7 @@ This is the assertion \(\sigma_g\in U(1)\) following equation
 theorem IsRepresentation.norm_daggerInverseScalar [Group G]
     (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
-      MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) : ‖hF.daggerInverseScalar F hcanonical g‖ = 1 := by
   let σ := hF.daggerInverseScalar F hcanonical g
   have h := hF.daggerInverseScalar_mul_star_eq_one F hcanonical g
@@ -625,7 +630,7 @@ arXiv:2502.20257, lines 1559--1562. -/
 theorem IsRepresentation.daggerInverseScalar_mul_inverse_eq_one [Group G]
     (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
-      MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) :
     hF.daggerInverseScalar F hcanonical g *
       hF.daggerInverseScalar F hcanonical g⁻¹ = 1 :=
@@ -644,7 +649,7 @@ conventions at lines 1933–1955. -/
 theorem IsRepresentation.inverseDaggerInverseGauge_eq_of_inv_eq
     [Group G] (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
-      MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) (hg : g⁻¹ = g) :
     hF.inverseDaggerInverseGauge F hcanonical g =
       hF.daggerInverseGauge F hcanonical g := by
@@ -669,7 +674,7 @@ at lines 5444–5487, without making another scalar choice. -/
 theorem IsRepresentation.daggerInverseGauge_mul_mapStar_self_eq_smul_one_of_inv_eq
     [Group G] (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
-      MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) (hg : g⁻¹ = g) :
     (hF.daggerInverseGauge F hcanonical g :
         Matrix (Fin (F.bondDim g)) (Fin (F.bondDim g)) ℂ) *
@@ -686,7 +691,7 @@ arXiv:2502.20257, lines 1563--1567. -/
 theorem IsRepresentation.daggerInverseScalar_eq_one_or_neg_one_of_inv_eq
     [Group G] (F : MPOTensor.GroupFamily G d) (hF : F.IsRepresentation)
     (hcanonical : ∀ g : G,
-      MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+      MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
     (g : G) (hg : g⁻¹ = g) :
     hF.daggerInverseScalar F hcanonical g = 1 ∨
       hF.daggerInverseScalar F hcanonical g = -1 := by

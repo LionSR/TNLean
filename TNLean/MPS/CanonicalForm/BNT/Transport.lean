@@ -29,7 +29,8 @@ open scoped BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] {D₁ D₂ g g₁ g₂ : ℕ}
+variable {α β₁ β₂ : Type*} [Fintype α] [Fintype β₁] [DecidableEq β₁]
+  [Fintype β₂] [DecidableEq β₂] {g g₁ g₂ : ℕ}
 
 /-- A basis of normal tensors remains such after replacing the represented tensor by one with
 the same matrix product vectors at every positive length.
@@ -37,7 +38,7 @@ the same matrix product vectors at every positive length.
 This transports the spanning clause in arXiv:1606.00608, lines 271--274; normality and eventual
 linear independence concern only the basis family and are unchanged. -/
 theorem IsBasisOfNormalTensors.of_sameMPV₂Pos
-    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
+    {A : MPTensor α β₁} {B : MPTensor α β₂}
     {basis : (j : Fin g) → Σ Dj : ℕ, MPTensor α (Fin Dj)}
     (hBNT : IsBasisOfNormalTensors A basis) (hAB : SameMPV₂Pos A B) :
     IsBasisOfNormalTensors B basis := by
@@ -51,7 +52,7 @@ linear-independence properties.
 
 This is the label-invariance of the definition in arXiv:1606.00608, lines 271--274. -/
 theorem IsBasisOfNormalTensors.reindex
-    {A : MPTensor α (Fin D₁)} {basis : (j : Fin g₂) → Σ Dj : ℕ, MPTensor α (Fin Dj)}
+    {A : MPTensor α β₁} {basis : (j : Fin g₂) → Σ Dj : ℕ, MPTensor α (Fin Dj)}
     (hBNT : IsBasisOfNormalTensors A basis) (e : Fin g₁ ≃ Fin g₂) :
     IsBasisOfNormalTensors A (fun j ↦ basis (e j)) := by
   refine ⟨fun j ↦ hBNT.blocks_normal (e j), ?_, ?_⟩
@@ -71,7 +72,7 @@ theorem IsBasisOfNormalTensors.reindex
 The three clauses of arXiv:1606.00608, lines 271--274, are invariant: normality, the spanning
 identities read at relabelled configurations, and linear independence of the relabelled states. -/
 theorem IsBasisOfNormalTensors.reindexPhysical {α' : Type*} [Fintype α']
-    {A : MPTensor α (Fin D₁)} {basis : (j : Fin g) → Σ Dj : ℕ, MPTensor α (Fin Dj)}
+    {A : MPTensor α β₁} {basis : (j : Fin g) → Σ Dj : ℕ, MPTensor α (Fin Dj)}
     (hBNT : IsBasisOfNormalTensors A basis) (e : α' ≃ α) :
     IsBasisOfNormalTensors (Kraus.reindexPhysical e A)
       (fun j ↦ ⟨(basis j).1, Kraus.reindexPhysical e (basis j).2⟩) := by

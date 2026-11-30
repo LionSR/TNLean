@@ -563,8 +563,12 @@ theorem exists_isReduction_of_mpo_eq_cfii
   have hsqrt : (Real.sqrt d : ℂ) ≠ 0 := by
     exact_mod_cast Real.sqrt_ne_zero'.mpr (by exact_mod_cast NeZero.pos d)
   have hζ : ((Real.sqrt d : ℂ)⁻¹) ≠ 0 := inv_ne_zero hsqrt
-  have hNormalNorm : Kraus.IsNormal V.normalizedFlattening :=
-    hV.isNormalTensor_normalizedFlattening.isNormal
+  have hNormalNorm : Kraus.IsNormal (((Real.sqrt d : ℂ)⁻¹) • V) := by
+    have hflat : normalizedFlattening V = ((Real.sqrt d : ℂ)⁻¹) • V := by
+      funext i
+      simp [normalizedFlattening]
+    rw [← hflat]
+    exact hV.isNormalTensor_normalizedFlattening.isNormal
   have hNormalRaw : Kraus.IsNormal V := (MPSTensor.isNormal_smul_iff hζ V).mp hNormalNorm
   exact MPSTensor.exists_isReduction_of_isNormal_of_sameMPV₂Pos V U hNormalRaw
     (sameMPV₂Pos_iff_mpo_eq.2 hEq)

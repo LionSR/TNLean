@@ -338,7 +338,7 @@ form separates them.
 Source: arXiv:1606.00608, proof of Proposition 4.13, Figures 7--8 and lines
 1909--1919. -/
 theorem gramDressing_eq_of_two_grouped_corners
-    (M : MPOTensor d D) (hHorizontal : M.IsHorizontalCF) (hM : IsMPDO M)
+    (M : MPOTensor d D) (hHorizontal : IsHorizontalCF M) (hM : IsMPDO M)
     (A : MPOTensor D n)
     (VX VY : Matrix (Fin d) (Fin n) ℂ) (X Y : GL (Fin n) ℂ)
     (cX cY : ℂ) (hcX : (0 : ℂ) < cX) (hcY : (0 : ℂ) < cY)

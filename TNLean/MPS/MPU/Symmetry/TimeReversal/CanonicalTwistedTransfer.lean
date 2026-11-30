@@ -47,9 +47,8 @@ private theorem normalizedDiagonal_mulTensor_productCoordinates
   have hdiag : contractPhysical (mulTensor A B) 1 = ∑ i : Fin d, mulTensor A B (i, i) := by
     simp only [contractPhysical, Matrix.one_apply, ite_smul, one_smul, zero_smul,
       Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  change R ((d : ℂ)⁻¹ • contractPhysical (mulTensor A B) 1) = _
-  rw [hdiag]
-  simp only [map_smul, map_sum, mulTensor_apply, hR]
+  change R (normalizedDiagonal (mulTensor A B)) = _
+  simp only [normalizedDiagonal, Fintype.card_fin, hdiag, map_smul, map_sum, mulTensor_apply, hR]
 
 /-- Actual even-chain adjoint symmetry gives a signed unitary comparison of
 the twisted transfer with the normalized completely positive transfer.
@@ -65,7 +64,7 @@ theorem IsMPUCanonicalFormII.exists_twistedTransfer_signed_unitary_comparison
       (η = 1 ∨ η = -1) ∧
       timeReversalTwistedTransfer U = η •
         (((z : Matrix (Fin D) (Fin D) ℂ)ᴴ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) *
-          transferMatrix (Kraus.transferMap U.normalizedFlattening) *
+          transferMatrix (Kraus.transferMap (normalizedFlattening U)) *
           ((z : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ))) := by
   classical
   let : NeZero d := hU.neZero_phys
@@ -94,7 +93,7 @@ theorem IsMPUCanonicalFormII.exists_twistedTransfer_signed_unitary_comparison
     have hh := congrArg (fun M ↦ η • M) h
     rw [smul_smul, hηsq, one_smul] at hh
     simpa only [Matrix.mul_assoc] using hh.symm
-  let E := transferMatrix (Kraus.transferMap U.normalizedFlattening)
+  let E := transferMatrix (Kraus.transferMap (normalizedFlattening U))
   let G := Z ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)
   have hE : E = (d : ℂ)⁻¹ • ∑ i : Fin d, ∑ j : Fin d,
       MPOTensor.physicalAdjointTensor U (i, j) ⊗ₖ U (j, i) := by
@@ -187,7 +186,7 @@ theorem IsMPUCanonicalFormII.exists_intrinsic_blocking_phase_formula
   let : NeZero d := hU.neZero_phys
   let : NeZero D := hU.neZero_bond
   obtain ⟨η, z, hη, hcomp⟩ := hU.exists_twistedTransfer_signed_unitary_comparison hTR
-  let E := transferMatrix (Kraus.transferMap U.normalizedFlattening)
+  let E := transferMatrix (Kraus.transferMap (normalizedFlattening U))
   have hz : (z : Matrix (Fin D) (Fin D) ℂ).IsUnitaryBetween :=
     (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr z.property
   have hI : (1 : Matrix (Fin D) (Fin D) ℂ).IsUnitaryBetween := by

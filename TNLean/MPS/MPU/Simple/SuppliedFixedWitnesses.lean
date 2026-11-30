@@ -31,7 +31,7 @@ theorem normalizedDiagonal_eq_smul_sum_diagonal
     normalizedDiagonal W = ((d : ℂ)⁻¹) • ∑ q : Fin d, W (q, q) := by
   classical
   simp only [normalizedDiagonal, contractPhysical, Matrix.one_apply, ite_smul,
-    one_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    one_smul, zero_smul, Finset.sum_ite_eq', Finset.mem_univ, ite_true, Fintype.card_fin]
 
 /-- Simplicity permits inserting the normalized diagonal between any two
 double-layer letters. Source: arXiv:1703.09188, equations `simple1` and
@@ -217,7 +217,7 @@ theorem doubleLayerTensor_rankOne_mul_eq_normalizedDiagonal_tail
             evalWord (doubleLayerTensor W) (List.ofFn τ) (List.ofFn τ) *
               doubleLayerTensor W (k, l) := by
   rw [← hpower, normalizedDiagonal_pow_eq_sum_evalWord]
-  simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_sum, Finset.sum_mul]
+  simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_sum, Finset.sum_mul, Fintype.card_fin]
 
 /-- Aligned supplied `simple2` and the supplied normalized-diagonal power
 identify the ordinary two-letter double-layer product with the exact normalized

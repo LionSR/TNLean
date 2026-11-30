@@ -23,7 +23,7 @@ open scoped Matrix BigOperators
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 section ThreeFormSubmodules
 
@@ -259,7 +259,7 @@ algebra when placed on both sides.
 
 Source: arXiv:1703.09188, equation `ESE=0`, lines 405--410. -/
 theorem IsMPU.normalizedDiagonal_mul_mem_residualAlgebra_mul_normalizedDiagonal_eq_zero
-    [NeZero d] {U : MPOTensor d D} (hU : IsMPU U)
+    [Fintype α] [DecidableEq α] [Nonempty α] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     (ρ Φ : Fin (D * D) → ℂ)
     (hE : normalizedDiagonal (doubleLayerTensor U) = Matrix.vecMulVec ρ Φ)
     (A : residualAlgebra U) :
@@ -283,7 +283,7 @@ theorem IsMPU.normalizedDiagonal_mul_mem_residualAlgebra_mul_normalizedDiagonal_
           intro a ha
           obtain ⟨X, hX⟩ := hl a ha
           exact ⟨X, hX.symm⟩
-        let X' : Fin l.length → Matrix (Fin d) (Fin d) ℂ := fun k ↦
+        let X' : Fin l.length → Matrix α α ℂ := fun k ↦
           Classical.choose (hX l[k] (List.get_mem l k))
         have hlword : l = List.ofFn
             (fun k ↦ residualSlice (doubleLayerTensor U) (X' k)) := by
@@ -302,6 +302,19 @@ theorem IsMPU.normalizedDiagonal_mul_mem_residualAlgebra_mul_normalizedDiagonal_
     | smul c x _ hx => simp [hx]
   exact hspan _ hA
 
+/-- The product of the sitewise Kronecker deltas of two words is the Kronecker delta
+of the words.
+
+Source: arXiv:1703.09188, equation `sprimeforms`, lines 415--424. -/
+theorem word_diagonal_coeff_prod_eq {N : ℕ} [DecidableEq α] (σ τ : Fin N → α) :
+    (∏ k : Fin N, if σ k = τ k then (1 : ℂ) else 0) = if σ = τ then 1 else 0 := by
+  by_cases hστ : σ = τ
+  · subst τ
+    simp
+  · rw [ite_eq_right hστ]
+    obtain ⟨k, hk⟩ := Function.ne_iff.mp hστ
+    exact Finset.prod_eq_zero (Finset.mem_univ k) (ite_eq_right hk)
+
 /-- The product of the sitewise Kronecker deltas of two blocked physical indices
 is the Kronecker delta of the blocked indices.
 
@@ -310,39 +323,30 @@ theorem diagonal_coeff_prod_eq
     {N d : ℕ} (I J : Fin (Kraus.blockPhysDim d N)) :
     (∏ k : Fin N, if Kraus.decodeBlock d N I k = Kraus.decodeBlock d N J k
       then (1 : ℂ) else 0) = if I = J then 1 else 0 := by
-  classical
-  by_cases hIJ : I = J
-  · subst J
-    simp
-  · rw [ite_eq_right hIJ]
-    have hdiff : ∃ k : Fin N,
-        Kraus.decodeBlock d N I k ≠ Kraus.decodeBlock d N J k := by
-      by_contra h
-      push Not at h
-      apply hIJ
-      exact (Kraus.decodeBlockEquiv d N).injective (funext h)
-    obtain ⟨k, hk⟩ := hdiff
-    exact Finset.prod_eq_zero (Finset.mem_univ k) (ite_eq_right hk)
+  rw [word_diagonal_coeff_prod_eq]
+  by_cases h : I = J
+  · simp [h]
+  · have h' : Kraus.decodeBlock d N I ≠ Kraus.decodeBlock d N J :=
+      fun heq ↦ h ((Kraus.decodeBlockEquiv d N).injective heq)
+    simp [h, h']
 
 /-- Every matrix-unit residual coefficient after the second, length-`D²`
-blocking belongs to the basis-invariant sum of the forms `E A`, `A E`, and
+operator blocking belongs to the basis-invariant sum of the forms `E A`, `A E`, and
 `A E A`.
 
 Source: arXiv:1703.09188, equation `sprimeforms`, lines 415--424. -/
-theorem IsMPU.residualSlice_doubleLayerTensor_blockTensor_single_mem_threeFormSubmodule
-    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U)
+theorem IsMPU.residualSlice_doubleLayerTensor_blockOp_single_mem_threeFormSubmodule
+    [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     (ρ Φ : Fin (D * D) → ℂ)
     (hE : normalizedDiagonal (doubleLayerTensor U) = Matrix.vecMulVec ρ Φ)
     (hEidem : normalizedDiagonal (doubleLayerTensor U) *
       normalizedDiagonal (doubleLayerTensor U) = normalizedDiagonal (doubleLayerTensor U))
-    (I J : Fin (Kraus.blockPhysDim d (D * D))) :
-    residualSlice
-        (doubleLayerTensor (MPOTensor.blockTensor U (D * D))) (Matrix.single J I 1) ∈
+    (σ τ : Fin (D * D) → α) :
+    residualSlice (doubleLayerTensor (U.blockOp (D * D))) (Matrix.single τ σ 1) ∈
       threeFormSubmodule (normalizedDiagonal (doubleLayerTensor U)) (residualAlgebra U) := by
   classical
   let E := normalizedDiagonal (doubleLayerTensor U)
-  let σ := Kraus.decodeBlock d (D * D) I
-  let τ := Kraus.decodeBlock d (D * D) J
   let c : Fin (D * D) → ℂ := fun k ↦ if σ k = τ k then 1 else 0
   let S : Fin (D * D) → residualAlgebra U := fun k ↦
     ⟨residualSlice (doubleLayerTensor U) (Matrix.single (τ k) (σ k) 1),
@@ -352,25 +356,25 @@ theorem IsMPU.residualSlice_doubleLayerTensor_blockTensor_single_mem_threeFormSu
     E (residualAlgebra U) hEidem
     (hU.normalizedDiagonal_mul_mem_residualAlgebra_mul_normalizedDiagonal_eq_zero ρ Φ hE)
     hN (fun l hl hlen ↦ hU.residualAlgebra_list_prod_eq_zero l hl hlen) c S
-  have hentry : MPOTensor.blockTensor (doubleLayerTensor U) (D * D) (I, J) =
+  have hentry : (doubleLayerTensor U).blockOp (D * D) (σ, τ) =
       (List.ofFn (fun k ↦ c k • E + (S k : Matrix (Fin (D * D)) (Fin (D * D)) ℂ))).prod := by
-    simp only [blockTensor_apply, Kraus.wordOfBlock, MPOTensor.evalWord_ofFn]
+    simp only [blockOp_apply_eq_evalWord, MPOTensor.evalWord_ofFn]
     apply congrArg List.prod
     apply congrArg List.ofFn
     funext k
-    simpa [E, c, S, σ, τ] using
+    simpa [E, c, S] using
       entry_eq_diagonal_add_residual (doubleLayerTensor U) (σ k) (τ k)
-  have hc : (∏ k, c k) = if I = J then 1 else 0 :=
-    diagonal_coeff_prod_eq I J
-  have htrace : Matrix.trace (Matrix.single J I (1 : ℂ)) =
-      if I = J then 1 else 0 := by
-    by_cases hIJ : I = J
-    · subst J
+  have hc : (∏ k, c k) = if σ = τ then 1 else 0 :=
+    word_diagonal_coeff_prod_eq σ τ
+  have htrace : Matrix.trace (Matrix.single τ σ (1 : ℂ)) =
+      if σ = τ then 1 else 0 := by
+    by_cases hστ : σ = τ
+    · subst τ
       rw [ite_eq_left rfl, Matrix.trace_single_eq_same]
-    · rw [ite_eq_right hIJ,
-        Matrix.trace_single_eq_of_ne J I (1 : ℂ) (Ne.symm hIJ)]
-  rw [doubleLayerTensor_blockTensor, residualSlice, contractPhysical_single,
-    normalizedDiagonal_blockTensor, hentry, htrace, ← hc]
+    · rw [ite_eq_right hστ,
+        Matrix.trace_single_eq_of_ne τ σ (1 : ℂ) (Ne.symm hστ)]
+  rw [doubleLayerTensor_blockOp, residualSlice, contractPhysical_single,
+    normalizedDiagonal_blockOp, hentry, htrace, ← hc]
   change _ - (∏ k, c k) • E ^ (D * D) ∈ _
   rw [IsIdempotentElem.pow_eq hEidem hN.ne']
   exact hword
@@ -378,8 +382,9 @@ theorem IsMPU.residualSlice_doubleLayerTensor_blockTensor_single_mem_threeFormSu
 /-- Residual slicing is linear in the physical argument.
 
 Source: arXiv:1703.09188, equation `WIsom`, lines 390--395. -/
-private noncomputable def residualSliceLinear (W : MPOTensor d D) :
-    Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ where
+private noncomputable def residualSliceLinear [Fintype α] [DecidableEq α]
+    (W : MPTensor (α × α) (Fin D)) :
+    Matrix α α ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ where
   toFun := residualSlice W
   map_add' X Y := by
     simp only [residualSlice, ← contractPhysicalLinear_apply, map_add, Matrix.trace_add,
@@ -393,29 +398,29 @@ private noncomputable def residualSliceLinear (W : MPOTensor d D) :
 /-- Evaluation of the residual-slice linear map.
 
 Source: arXiv:1703.09188, equation `WIsom`, lines 390--395. -/
-@[simp] private theorem residualSliceLinear_apply (W : MPOTensor d D)
-    (X : Matrix (Fin d) (Fin d) ℂ) :
+@[simp] private theorem residualSliceLinear_apply [Fintype α] [DecidableEq α]
+    (W : MPTensor (α × α) (Fin D)) (X : Matrix α α ℂ) :
     residualSliceLinear W X = residualSlice W X := rfl
 
-/-- Every residual coefficient after the second, length-`D²` blocking belongs
+/-- Every residual coefficient after the second, length-`D²` operator blocking belongs
 to the basis-invariant sum of the forms `E A`, `A E`, and `A E A`.
 
 This is a span statement, not an exclusive type assignment to coefficients in
 an arbitrary physical basis.
 
 Source: arXiv:1703.09188, equation `sprimeforms`, lines 415--424. -/
-theorem IsMPU.residualSlice_doubleLayerTensor_blockTensor_mem_threeFormSubmodule
-    [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U)
+theorem IsMPU.residualSlice_doubleLayerTensor_blockOp_mem_threeFormSubmodule
+    [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     (ρ Φ : Fin (D * D) → ℂ)
     (hE : normalizedDiagonal (doubleLayerTensor U) = Matrix.vecMulVec ρ Φ)
     (hEidem : normalizedDiagonal (doubleLayerTensor U) *
       normalizedDiagonal (doubleLayerTensor U) = normalizedDiagonal (doubleLayerTensor U))
-    (X : Matrix (Fin (Kraus.blockPhysDim d (D * D)))
-      (Fin (Kraus.blockPhysDim d (D * D))) ℂ) :
-    residualSlice (doubleLayerTensor (MPOTensor.blockTensor U (D * D))) X ∈
+    (X : Matrix (Fin (D * D) → α) (Fin (D * D) → α) ℂ) :
+    residualSlice (doubleLayerTensor (U.blockOp (D * D))) X ∈
       threeFormSubmodule (normalizedDiagonal (doubleLayerTensor U)) (residualAlgebra U) := by
   classical
-  let W := doubleLayerTensor (MPOTensor.blockTensor U (D * D))
+  let W := doubleLayerTensor (U.blockOp (D * D))
   change residualSliceLinear W X ∈ _
   rw [Matrix.matrix_eq_sum_single X]
   simp only [map_sum, residualSliceLinear_apply]
@@ -429,8 +434,42 @@ theorem IsMPU.residualSlice_doubleLayerTensor_blockTensor_mem_threeFormSubmodule
     simp [Matrix.single]
   rw [hsingle, ← residualSliceLinear_apply, map_smul, residualSliceLinear_apply]
   apply Submodule.smul_mem
-  exact hU.residualSlice_doubleLayerTensor_blockTensor_single_mem_threeFormSubmodule
+  exact hU.residualSlice_doubleLayerTensor_blockOp_single_mem_threeFormSubmodule
     ρ Φ hE hEidem j i
+
+/-- Every residual coefficient after the second, length-`D²` blocking belongs
+to the basis-invariant sum of the forms `E A`, `A E`, and `A E A`.
+
+Source: arXiv:1703.09188, equation `sprimeforms`, lines 415--424. -/
+theorem IsMPU.residualSlice_doubleLayerTensor_blockTensor_mem_threeFormSubmodule
+    {d : ℕ} [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U)
+    (ρ Φ : Fin (D * D) → ℂ)
+    (hE : normalizedDiagonal (doubleLayerTensor U) = Matrix.vecMulVec ρ Φ)
+    (hEidem : normalizedDiagonal (doubleLayerTensor U) *
+      normalizedDiagonal (doubleLayerTensor U) = normalizedDiagonal (doubleLayerTensor U))
+    (X : Matrix (Fin (Kraus.blockPhysDim d (D * D)))
+      (Fin (Kraus.blockPhysDim d (D * D))) ℂ) :
+    residualSlice (doubleLayerTensor (MPOTensor.blockTensor U (D * D))) X ∈
+      threeFormSubmodule (normalizedDiagonal (doubleLayerTensor U)) (residualAlgebra U) := by
+  rw [MPOTensor.blockTensor, doubleLayerTensor_reindexPhysical_eq, residualSlice_reindexPhysical]
+  exact hU.residualSlice_doubleLayerTensor_blockOp_mem_threeFormSubmodule ρ Φ hE hEidem _
+
+/-- Every matrix-unit residual coefficient after the second, length-`D²`
+blocking belongs to the basis-invariant sum of the forms `E A`, `A E`, and
+`A E A`.
+
+Source: arXiv:1703.09188, equation `sprimeforms`, lines 415--424. -/
+theorem IsMPU.residualSlice_doubleLayerTensor_blockTensor_single_mem_threeFormSubmodule
+    {d : ℕ} [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U)
+    (ρ Φ : Fin (D * D) → ℂ)
+    (hE : normalizedDiagonal (doubleLayerTensor U) = Matrix.vecMulVec ρ Φ)
+    (hEidem : normalizedDiagonal (doubleLayerTensor U) *
+      normalizedDiagonal (doubleLayerTensor U) = normalizedDiagonal (doubleLayerTensor U))
+    (I J : Fin (Kraus.blockPhysDim d (D * D))) :
+    residualSlice
+        (doubleLayerTensor (MPOTensor.blockTensor U (D * D))) (Matrix.single J I 1) ∈
+      threeFormSubmodule (normalizedDiagonal (doubleLayerTensor U)) (residualAlgebra U) :=
+  hU.residualSlice_doubleLayerTensor_blockTensor_mem_threeFormSubmodule ρ Φ hE hEidem _
 
 end ResidualThreeForms
 

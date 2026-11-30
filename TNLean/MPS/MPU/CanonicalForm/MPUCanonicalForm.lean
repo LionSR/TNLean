@@ -316,10 +316,10 @@ coordinates, as intended in the source argument.
 Source: arXiv:1703.09188, Proposition `prop:normal-tensor`, lines 344--354. -/
 theorem IsMPU.isNormalTensor_normalizedFlattening_of_normalized_mpuCanonicalForm
     [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U)
-    (hcf : MPTensor.IsMPUCanonicalForm U.normalizedFlattening) :
-    MPTensor.IsNormalTensor U.normalizedFlattening := by
+    (hcf : MPTensor.IsMPUCanonicalForm (normalizedFlattening U)) :
+    MPTensor.IsNormalTensor (normalizedFlattening U) := by
   have hcf' := (MPTensor.isMPUCanonicalForm_reindexPhysical_iff
-    (A := U.normalizedFlattening) finProdFinEquiv.symm).2 hcf
+    (A := (normalizedFlattening U)) finProdFinEquiv.symm).2 hcf
   have hA := ((Classical.choice hcf').isNormalTensor_of_shifted_transfer_trace fun N hN => by
     rw [Kraus.transferMap_reindexPhysical_equiv]
     exact hU.trace_transferMatrix_normalizedFlattening_pow_eq_one hN).reindexPhysical
@@ -334,12 +334,12 @@ Source: arXiv:1703.09188, Proposition `prop:normal-tensor`, lines 344--354. -/
 theorem IsMPU.isNormalTensor_normalizedFlattening_of_mpuCanonicalForm
     [NeZero d] [NeZero D] {U : MPOTensor d D} (hU : IsMPU U)
     (hcf : MPTensor.IsMPUCanonicalForm U) :
-    MPTensor.IsNormalTensor U.normalizedFlattening := by
+    MPTensor.IsNormalTensor (normalizedFlattening U) := by
   have hd : (0 : ℝ) < d := by exact_mod_cast NeZero.pos d
   have hscale : ((Real.sqrt d : ℂ)⁻¹) ≠ 0 :=
     inv_ne_zero (Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hd).ne')
-  have hcfNormalized : MPTensor.IsMPUCanonicalForm U.normalizedFlattening :=
-    ⟨(Classical.choice hcf).smul _ hscale⟩
+  have hcfNormalized : MPTensor.IsMPUCanonicalForm (normalizedFlattening U) :=
+    ⟨(Classical.choice hcf).smul _ (by simpa [Fintype.card_fin] using hscale)⟩
   exact hU.isNormalTensor_normalizedFlattening_of_normalized_mpuCanonicalForm
     hcfNormalized
 
@@ -364,7 +364,7 @@ one, and the retained blocks fill the bond space.
 Source: arXiv:1703.09188, lines 259--267 and 269--281. -/
 noncomputable def normalizedFlatteningCanonicalFormData {U : MPOTensor d D}
     (hU : IsMPUCanonicalFormII U) :
-    MPTensor.MPUCanonicalFormData U.normalizedFlattening where
+    MPTensor.MPUCanonicalFormData (normalizedFlattening U) where
   toRetainedBlockReconstructionData :=
     hU.cfii.toCanonicalFormData.toRetainedBlockReconstructionData
   blocks_canonical k :=
@@ -384,7 +384,9 @@ theorem isMPUCanonicalForm [NeZero d] {U : MPOTensor d D}
     have hd : (0 : ℝ) < d := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne d)
     exact_mod_cast (Real.sqrt_pos.mpr hd).ne'
   have h := hU.normalizedFlatteningCanonicalFormData.smul _ hc
-  rw [sqrt_smul_normalizedFlattening] at h
+  have hsqrt : (fun ij ↦ (Real.sqrt d : ℂ) • normalizedFlattening U ij) = U := by
+    simpa [Fintype.card_fin] using sqrt_smul_normalizedFlattening U
+  rw [hsqrt] at h
   exact ⟨h⟩
 
 end IsMPUCanonicalFormII
@@ -451,7 +453,7 @@ bond matrices. -/
 private theorem normalizedFlattening_conj {d D : ℕ}
     (U : MPOTensor d D) (X Y : Matrix (Fin D) (Fin D) ℂ) :
     MPOTensor.normalizedFlattening (fun ij ↦ X * U ij * Y : MPOTensor d D) =
-      fun ij ↦ X * U.normalizedFlattening ij * Y := by
+      fun ij ↦ X * (normalizedFlattening U) ij * Y := by
   funext ij
   simp only [MPOTensor.normalizedFlattening, Matrix.mul_smul, Matrix.smul_mul]
 
@@ -471,11 +473,11 @@ has full-support canonical-form-II data in its given coordinates.
 Source: CPSV17, canonical form II, lines 269–281. -/
 private noncomputable def canonicalFormII_of_normal_leftCanonical
     (U : MPOTensor d D) (hU : IsMPU U)
-    (hNormal : MPTensor.IsNormalTensor U.normalizedFlattening)
-    (hLeft : MPTensor.IsLeftCanonical U.normalizedFlattening)
+    (hNormal : MPTensor.IsNormalTensor (normalizedFlattening U))
+    (hLeft : MPTensor.IsLeftCanonical (normalizedFlattening U))
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag)
     (hρtrace : Matrix.trace ρ = 1)
-    (hρfix : Kraus.transferMap U.normalizedFlattening ρ = ρ) :
+    (hρfix : Kraus.transferMap (normalizedFlattening U) ρ = ρ) :
     MPOTensor.IsMPUCanonicalFormII U := by
   let : NeZero D := ⟨hNormal.bondDim_ne_zero⟩
   refine {
@@ -560,9 +562,9 @@ It is the canonical-gauge step of arXiv:1703.09188, Proposition IV.5,
 lines 798–804, with canonical form II as in lines 269–281. -/
 theorem exists_canonicalFormII_positiveGauge
     (U : MPOTensor d D) (hU : IsMPU U)
-    (hNormal : MPTensor.IsNormalTensor U.normalizedFlattening)
+    (hNormal : MPTensor.IsNormalTensor (normalizedFlattening U))
     (L : Matrix (Fin D) (Fin D) ℂ) (hL : L.PosDef)
-    (hfix : Kraus.mapLM (fun i ↦ (U.normalizedFlattening i)ᴴ) L = L) :
+    (hfix : Kraus.mapLM (fun i ↦ ((normalizedFlattening U) i)ᴴ) L = L) :
     ∃ V : Matrix.unitaryGroup (Fin D) ℂ,
       let B : MPOTensor d D := fun ij ↦
         (V : Matrix (Fin D) (Fin D) ℂ)ᴴ *
@@ -572,11 +574,11 @@ theorem exists_canonicalFormII_positiveGauge
         MPOTensor.rightRank B = MPOTensor.rightRank U ∧
         MPOTensor.leftRank B = MPOTensor.leftRank U := by
   let e : Fin (d * d) ≃ Fin d × Fin d := finProdFinEquiv.symm
-  let A₀ : MPSTensor (d * d) D := Kraus.reindexPhysical e U.normalizedFlattening
+  let A₀ : MPSTensor (d * d) D := Kraus.reindexPhysical e (normalizedFlattening U)
   have hNormal₀ : MPTensor.IsNormalTensor A₀ := hNormal.reindexPhysical e
   have hfix₀ : Kraus.mapLM (fun i ↦ (A₀ i)ᴴ) L = L :=
     (congrArg (· L) (Kraus.transferMap_reindexPhysical_equiv e
-      (fun ij ↦ (U.normalizedFlattening ij)ᴴ))).trans hfix
+      (fun ij ↦ ((normalizedFlattening U) ij)ᴴ))).trans hfix
   obtain ⟨V, ρ, -, hρ, hdiag, hρtr, hLeft, hfixρ⟩ :=
     positive_gauge_exists_diagonal_fixedPoint A₀ hNormal₀ L hL hfix₀
   have hnorm : MPOTensor.normalizedFlattening
@@ -584,7 +586,7 @@ theorem exists_canonicalFormII_positiveGauge
         (CFC.sqrt L * U ij * (CFC.sqrt L)⁻¹) * (V : Matrix (Fin D) (Fin D) ℂ) :
           MPOTensor d D) =
       fun ij ↦ (V : Matrix (Fin D) (Fin D) ℂ)ᴴ *
-        Kraus.tpGauge U.normalizedFlattening L ij * (V : Matrix (Fin D) (Fin D) ℂ) :=
+        Kraus.tpGauge (normalizedFlattening U) L ij * (V : Matrix (Fin D) (Fin D) ℂ) :=
     (normalizedFlattening_conj _ _ _).trans
       (congrArg (fun A : MPOTensor d D ↦ fun ij ↦
         (V : Matrix (Fin D) (Fin D) ℂ)ᴴ * A ij * (V : Matrix (Fin D) (Fin D) ℂ))
@@ -657,9 +659,9 @@ theorem IsMPU.exists_gauge_isMPUCanonicalFormII_of_isMPUCanonicalForm [NeZero d]
       (X : Matrix (Fin D) (Fin D) ℂ) U ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) := by
   have hNormal := hU.isNormalTensor_normalizedFlattening_of_mpuCanonicalForm hcf
   obtain ⟨σ, hσ, hσfix, -⟩ := (hNormal.reindexPhysical finProdFinEquiv.symm).exists_tpGauge
-  have hσfix' : Kraus.mapLM (fun i ↦ (U.normalizedFlattening i)ᴴ) σ = σ :=
+  have hσfix' : Kraus.mapLM (fun i ↦ ((normalizedFlattening U) i)ᴴ) σ = σ :=
     (congrArg (· σ) (Kraus.transferMap_reindexPhysical_equiv finProdFinEquiv.symm
-      (fun ij ↦ (U.normalizedFlattening ij)ᴴ))).symm.trans hσfix
+      (fun ij ↦ ((normalizedFlattening U) ij)ᴴ))).symm.trans hσfix
   obtain ⟨V, hV, -⟩ := exists_canonicalFormII_positiveGauge U hU hNormal σ hσ hσfix'
   let S : GL (Fin D) ℂ := Matrix.nonsingInvUnit (CFC.sqrt σ) hσ.isUnit_det_cfc_sqrt
   have hX : (((MPSTensor.unitaryGL V)⁻¹ * S : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) =

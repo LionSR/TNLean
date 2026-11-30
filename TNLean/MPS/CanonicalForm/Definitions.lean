@@ -384,7 +384,8 @@ from arXiv:1606.00608 (`Papers/1606.00608/MPDO-22-12-17-2.tex:271-274`):
 Here `blocks` is a family `(j : Fin g) → Σ Dj, MPTensor α (Fin Dj)`, allowing
 different bond dimensions for different blocks, over any finite physical alphabet `α`.
 -/
-structure IsBasisOfNormalTensors {α : Type*} [Fintype α] {g : ℕ} (A : MPTensor α (Fin D))
+structure IsBasisOfNormalTensors {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β] {g : ℕ}
+    (A : MPTensor α β)
     (blocks : (j : Fin g) → Σ Dj : ℕ, MPTensor α (Fin Dj)) : Prop where
   /-- (i) each basis tensor `A_j` is a CPSV16 normal tensor. -/
   blocks_normal : ∀ j, IsNormalTensor (blocks j).2
@@ -401,8 +402,8 @@ has transfer spectral radius one.
 
 Source: arXiv:1606.00608, lines 233--235 and 271--274. -/
 theorem IsBasisOfNormalTensors.blocks_dim_pos
-    {α : Type*} [Fintype α] {g : ℕ} {dim : Fin g → ℕ}
-    {A : MPTensor α (Fin D)} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
+    {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β] {g : ℕ} {dim : Fin g → ℕ}
+    {A : MPTensor α β} {B : (j : Fin g) → MPTensor α (Fin (dim j))}
     (hBNT : IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩)) :
     ∀ j, 0 < dim j :=
   fun j => Nat.pos_of_ne_zero (hBNT.blocks_normal j).bondDim_ne_zero

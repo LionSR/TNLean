@@ -247,7 +247,7 @@ theorem castMat_eq_reindexBondMatrix {a b : G} (e : a = b) :
 namespace IsRepresentation
 
 variable (hF : F.IsRepresentation)
-  (hc : ∀ g : G, MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+  (hc : ∀ g : G, MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
 
 /-- The dagger-inverse gauges of two equal group elements agree after the bond
 identification. -/
@@ -425,7 +425,7 @@ namespace MPOTensor.GroupFamily.FusionData
 
 variable {d : ℕ} {G : Type} [Group G] {F : GroupFamily G d}
   (fd : FusionData F) (hF : F.IsRepresentation)
-  (hc : ∀ g : G, MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+  (hc : ∀ g : G, MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
 
 /-- The daggered left fusion tensor is the dagger of $F^<_{h^{-1},g^{-1}}$. -/
 theorem daggerFusionV_eq_daggerBoundary (g h : G) :

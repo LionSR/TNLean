@@ -317,17 +317,17 @@ theorem IsMPUCanonicalFormII.adjointSimpleContraction_eq_smul
     ∃ δ : ℂ, ∀ i j : Fin d, adjointSimpleContraction U hU.ρ (i, j) = δ • U (i, j) := by
   have := hU.neZero_phys
   have := hU.neZero_bond
-  have hnormal : Kraus.IsNormal U.normalizedFlattening :=
+  have hnormal : Kraus.IsNormal (normalizedFlattening U) :=
     hU.isNormalTensor_normalizedFlattening.isNormal
   have hcross : ∀ i j : Fin d × Fin d,
-      adjointSimpleContraction U hU.ρ i * U.normalizedFlattening j =
-        U.normalizedFlattening i * adjointSimpleContraction U hU.ρ j := by
+      adjointSimpleContraction U hU.ρ i * (normalizedFlattening U) j =
+        (normalizedFlattening U) i * adjointSimpleContraction U hU.ρ j := by
     rintro ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
     simp only [normalizedFlattening, Matrix.mul_smul, Matrix.smul_mul]
     rw [hU.adjointSimpleContraction_cross_mul hsimple hadjoint]
   obtain ⟨δ, hδ⟩ := hnormal.eq_smul_of_cross_mul_eq hcross
   refine ⟨δ * ((Real.sqrt d : ℂ)⁻¹), ?_⟩
   intro i j
-  simpa only [normalizedFlattening, smul_smul] using hδ (i, j)
+  simpa only [normalizedFlattening, Fintype.card_fin, smul_smul] using hδ (i, j)
 
 end MPOTensor

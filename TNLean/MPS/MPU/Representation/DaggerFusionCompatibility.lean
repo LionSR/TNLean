@@ -231,7 +231,7 @@ variable {G : Type} [Group G] {F : GroupFamily G d}
 namespace IsRepresentation
 
 variable (hF : F.IsRepresentation)
-  (hc : ∀ g : G, MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+  (hc : ∀ g : G, MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
 
 /-- The bond dimension of the tensor of `g h` equals that of `h⁻¹ g⁻¹ = (g h)⁻¹`. -/
 theorem bondDim_mul_inv_rev (hF : F.IsRepresentation) (g h : G) :
@@ -326,7 +326,7 @@ end IsRepresentation
 namespace FusionData
 
 variable (fd : FusionData F) (hF : F.IsRepresentation)
-  (hc : ∀ g : G, MPTensor.IsLeftCanonical (F.tensor g).normalizedFlattening)
+  (hc : ∀ g : G, MPTensor.IsLeftCanonical (normalizedFlattening (F.tensor g)))
 
 /-- **The daggered left fusion tensor**
 $T_{(gh)^{-1}}\bigl(F^<_{h^{-1},g^{-1}}\bigr)^\dagger

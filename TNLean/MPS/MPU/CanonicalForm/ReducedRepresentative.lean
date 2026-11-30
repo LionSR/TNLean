@@ -364,10 +364,10 @@ and Proposition IV.5, lines 778--781. -/
 theorem transferMap_normalizedFlattening_virtualSandwich
     (A B : Matrix (Fin D) (Fin D) ℂ) (W : MPOTensor d D)
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.transferMap (virtualSandwich A W B).normalizedFlattening X =
-      A * Kraus.transferMap W.normalizedFlattening (B * X * Bᴴ) * Aᴴ := by
-  have h : (virtualSandwich A W B).normalizedFlattening =
-      fun ij ↦ A * W.normalizedFlattening ij * B := by
+    Kraus.transferMap (normalizedFlattening (virtualSandwich A W B)) X =
+      A * Kraus.transferMap (normalizedFlattening W) (B * X * Bᴴ) * Aᴴ := by
+  have h : (normalizedFlattening (virtualSandwich A W B)) =
+      fun ij ↦ A * (normalizedFlattening W) ij * B := by
     funext ⟨i, j⟩
     simp only [normalizedFlattening,
       virtualSandwich_apply, Matrix.mul_smul, Matrix.smul_mul]
@@ -381,10 +381,10 @@ the conclusion, and the fixed pair is supplied explicitly.
 Source: arXiv:1703.09188, Proposition IV.5, lines 747--752 and 778--781. -/
 theorem transferMap_normalizedFlattening_reducedProjection
     (W : MPOTensor d D) (L R P Q : Matrix (Fin D) (Fin D) ℂ)
-    (hTransfer : ∀ X, Kraus.transferMap W.normalizedFlattening X =
+    (hTransfer : ∀ X, Kraus.transferMap (normalizedFlattening W) X =
       Matrix.trace (L * X) • R) (X : Matrix (Fin D) (Fin D) ℂ) :
     let T := Matrix.reducedProjection P Q
-    Kraus.transferMap (virtualSandwich T W T).normalizedFlattening X =
+    Kraus.transferMap (normalizedFlattening (virtualSandwich T W T)) X =
       Matrix.trace ((T * L * T) * X) • (T * R * T) := by
   let T := Matrix.reducedProjection P Q
   have hT := (Matrix.reducedProjection_isOrthogonalProjection P Q).1

@@ -61,7 +61,7 @@ end MPSTensor
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {α : Type*} [Fintype α] {D : ℕ}
 
 /-- Two BNT presentations of tensors with the same positive-length matrix product vectors have
 gauge-phase equivalent representatives, matched by a bijection.
@@ -101,8 +101,8 @@ dimension identification preserve nilpotency of the physical-trace transfer.
 Source: arXiv:1606.00608, Definition 4.7, lines 815--822, and Proposition 2.7,
 lines 1135--1148. -/
 theorem bnt_basis_not_isNilpotent_iff
-    {D' p : ℕ} {A : MPOTensor p D'}
-    {P Q : MPSTensor.SectorDecomposition (Fin p × Fin p)}
+    {D' : ℕ} {A : MPTensor (α × α) (Fin D')}
+    {P Q : MPSTensor.SectorDecomposition (α × α)}
     (hP : MPSTensor.IsBNTSectorPresentation A P)
     (hQ : MPSTensor.IsBNTSectorPresentation A Q) :
     (∀ j, ¬ IsNilpotent (physTraceTransfer (P.basis j))) ↔
@@ -118,7 +118,7 @@ theorem bnt_basis_not_isNilpotent_iff
       exact hQNil
     have hCastNil : IsNilpotent
         (physTraceTransfer
-          (cast (congr_arg (fun n ↦ MPTensor (Fin p × Fin p) (Fin n)) hdim) (P.basis j))) :=
+          (cast (congr_arg (fun n ↦ MPTensor (α × α) (Fin n)) hdim) (P.basis j))) :=
       (isNilpotent_physTraceTransfer_iff_of_gaugePhaseEquiv hGauge).mpr hQNil'
     exact hPNonNil j
       ((isNilpotent_physTraceTransfer_cast_iff hdim (P.basis j)).mp hCastNil)
@@ -126,7 +126,7 @@ theorem bnt_basis_not_isNilpotent_iff
     obtain ⟨hdim, hGauge⟩ := hEquiv j
     have hCastNil : IsNilpotent
         (physTraceTransfer
-          (cast (congr_arg (fun n ↦ MPTensor (Fin p × Fin p) (Fin n)) hdim) (P.basis j))) :=
+          (cast (congr_arg (fun n ↦ MPTensor (α × α) (Fin n)) hdim) (P.basis j))) :=
       (isNilpotent_physTraceTransfer_cast_iff hdim (P.basis j)).mpr hPNil
     exact hQNonNil (e j)
       ((isNilpotent_physTraceTransfer_iff_of_gaugePhaseEquiv hGauge).mp hCastNil)
@@ -144,12 +144,11 @@ a witness.
 
 Source: arXiv:1606.00608, canonical-block convention at lines 217--246 and
 Definition 4.7, lines 815--822. -/
-def IsSimple (M : MPOTensor d D) : Prop :=
+def IsSimple [DecidableEq α] (M : MPTensor (α × α) (Fin D)) : Prop :=
   IsMPDO M ∧
     ∃ L : ℕ, 0 < L ∧
-      ∃ P : MPSTensor.SectorDecomposition
-          (Fin (Kraus.blockPhysDim d L) × Fin (Kraus.blockPhysDim d L)),
-        MPSTensor.IsBNTSectorPresentation (blockTensor M L) P ∧
+      ∃ P : MPSTensor.SectorDecomposition ((Fin L → α) × (Fin L → α)),
+        MPSTensor.IsBNTSectorPresentation (M.blockOp L) P ∧
           ∀ j, ¬ IsNilpotent (physTraceTransfer (P.basis j))
 
 /-- A simple canonical-form tensor is simple in the source-facing sense of
@@ -164,12 +163,12 @@ nonnilpotency certificates give the required BNT presentation after blocking.
 
 Source: arXiv:1606.00608, canonical form at lines 217--246 and Definition 4.7
 at lines 815--822. -/
-theorem IsSimpleCanonicalForm.isSimple {M : MPOTensor d D}
+theorem IsSimpleCanonicalForm.isSimple [DecidableEq α] {M : MPTensor (α × α) (Fin D)}
     (hM : IsSimpleCanonicalForm M) : IsSimple M := by
   obtain ⟨hMPDO, S, hCF, hNonNil, hTotal, X, hEq⟩ := hM
   subst D
-  let e : Fin (Kraus.blockPhysDim d 1) × Fin (Kraus.blockPhysDim d 1) ≃ Fin d × Fin d :=
-    Equiv.prodCongr (Kraus.singleBlockEquiv d) (Kraus.singleBlockEquiv d)
+  let e : (Fin 1 → α) × (Fin 1 → α) ≃ α × α :=
+    Equiv.prodCongr (Equiv.funUnique (Fin 1) α) (Equiv.funUnique (Fin 1) α)
   let P := S.reindexPhysical e
   have hGauge : MPTensor.GaugeEquiv S.toTensor M := by
     refine ⟨MPSTensor.globalGaugeOfBlocks X, ?_⟩
@@ -177,11 +176,9 @@ theorem IsSimpleCanonicalForm.isSimple {M : MPOTensor d D}
     simpa using hEq i
   have hSame : MPTensor.SameMPV₂Pos M S.toTensor :=
     MPTensor.SameMPV₂.toSameMPV₂Pos (fun N σ => (hGauge.sameMPV N σ).symm)
-  have hBlock : blockTensor M 1 = Kraus.reindexPhysical e M := by
+  have hBlock : M.blockOp 1 = Kraus.reindexPhysical e M := by
     funext ⟨a, b⟩
-    change M (Kraus.singleBlockEquiv d a, Kraus.singleBlockEquiv d b) * 1 =
-      M (Kraus.singleBlockEquiv d a, Kraus.singleBlockEquiv d b)
-    rw [Matrix.mul_one]
+    simp [e, Kraus.reindexPhysical]
   refine ⟨hMPDO, 1, Nat.one_pos, P, ?_, ?_⟩
   · have hCF' :=
       MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical hCF e
@@ -200,7 +197,7 @@ theorem IsSimpleCanonicalForm.isSimple {M : MPOTensor d D}
         physTraceTransfer (Kraus.reindexPhysical e (S.basis j)) =
           physTraceTransfer (S.basis j) := by
       simp only [physTraceTransfer, Kraus.reindexPhysical]
-      exact (Kraus.singleBlockEquiv d).sum_comp (fun i : Fin d => S.basis j (i, i))
+      exact (Equiv.funUnique (Fin 1) α).sum_comp (fun i : α => S.basis j (i, i))
     rw [hTransfer]
     exact hNonNil j
 
@@ -209,13 +206,13 @@ theorem IsSimpleCanonicalForm.isSimple {M : MPOTensor d D}
 This is derived from the canonical-block convention preceding Definition 4.7.
 
 Source: arXiv:1606.00608, lines 217--246 and Definition 4.7, lines 815--822. -/
-theorem IsSimple.exists_mpo_ne_zero {M : MPOTensor d D}
+theorem IsSimple.exists_mpo_ne_zero [DecidableEq α] {M : MPTensor (α × α) (Fin D)}
     (hM : IsSimple M) : ∃ N : ℕ, 0 < N ∧ mpo M N ≠ 0 := by
   classical
   obtain ⟨_, L, hL, P, hPres, _⟩ := hM
-  let f := (Fintype.equivFin (Fin (Kraus.blockPhysDim d L) × Fin (Kraus.blockPhysDim d L))).symm
+  let f := (Fintype.equivFin ((Fin L → α) × (Fin L → α))).symm
   obtain ⟨N, hN, hStateNe⟩ := (hPres.reindexPhysical f).exists_pos_mpvState_ne_zero
-  have hBlockedMpoNe : mpo (blockTensor M L) N ≠ 0 := by
+  have hBlockedMpoNe : mpo (M.blockOp L) N ≠ 0 := by
     intro hZero
     apply hStateNe
     apply PiLp.ext
@@ -225,7 +222,7 @@ theorem IsSimple.exists_mpo_ne_zero {M : MPOTensor d D}
   refine ⟨N * L, Nat.mul_pos hN hL, ?_⟩
   intro hZero
   apply hBlockedMpoNe
-  rw [mpo_blockTensor_eq_reindex, hZero]
+  rw [mpo_blockOp, hZero]
   simp
 
 end MPOTensor

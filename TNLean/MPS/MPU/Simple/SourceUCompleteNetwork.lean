@@ -239,7 +239,7 @@ theorem normalized_mpo_input_tail_eq_closed_doubleLayer_trace
     Matrix.trace (W (p.1, q.1) * W (p.2, q.2) * normalizedDiagonal W ^ K)
   rw [normalizedDiagonal_pow_eq_sum_evalWord W K]
   simp only [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul,
-    Matrix.mul_sum, Matrix.trace_sum]
+    Matrix.mul_sum, Matrix.trace_sum, Fintype.card_fin]
 
 namespace SourceFactors
 
@@ -379,7 +379,7 @@ theorem sourceU_gram_eq_normalized_mpo_input_tail_of_isDiag
     (hρdiag : ρ.IsDiag) (hρtrace : Matrix.trace ρ = 1)
     (J : ℕ)
     (hpower :
-      transferMatrix (Kraus.transferMap U.normalizedFlattening) ^ J =
+      transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J =
         Matrix.vecMulVec ρ.vec
           (1 : Matrix (Fin D) (Fin D) ℂ).vec)
     (p q : Fin d × Fin d) :
