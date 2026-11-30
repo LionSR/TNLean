@@ -446,6 +446,16 @@ private theorem span_synthesis_slice_eq_top {D χ : ℕ}
   ext v
   simp [hφ_eval, hc_zero]
 
+private theorem isInjective_transpose {ι : Type*} {D : ℕ}
+    {M : ι → Matrix (Fin D) (Fin D) ℂ} (hM : Submodule.span ℂ (Set.range M) = ⊤) :
+    Submodule.span ℂ (Set.range fun i => (M i)ᵀ) = ⊤ := by
+  let e : Matrix (Fin D) (Fin D) ℂ ≃ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
+    Matrix.transposeLinearEquiv (Fin D) (Fin D) ℂ ℂ
+  have hmap : Submodule.map e.toLinearMap (Submodule.span ℂ (Set.range M)) = ⊤ := by
+    rw [hM, Submodule.map_top, LinearEquiv.range]
+  rw [Submodule.map_span, ← Set.range_comp] at hmap
+  exact hmap
+
 private theorem span_analysis_slice_eq_top {D χ : ℕ}
     (T : MPOTensor (D * D) χ) (A : MPSTensor (D * D) D)
     (V : Fin 1 → Matrix (Fin D) (Fin (χ * D)) ℂ)
@@ -455,82 +465,33 @@ private theorem span_analysis_slice_eq_top {D χ : ℕ}
     Submodule.span ℂ
       (Set.range fun p : Fin D × Fin D => fun β : Fin χ =>
         V 0 p.1 (finProdFinEquiv (β, p.2))) = ⊤ := by
-  classical
-  set U : Submodule ℂ (Fin χ → ℂ) := Submodule.span ℂ
-    (Set.range fun p : Fin D × Fin D => fun β : Fin χ =>
-      V 0 p.1 (finProdFinEquiv (β, p.2)))
-  by_contra hne
-  obtain ⟨φ, hφ_ne, hφ_ker⟩ := U.exists_le_ker_of_lt_top (lt_top_iff_ne_top.mpr hne)
-  let c : Fin χ → ℂ := fun β => φ (Pi.single β 1)
-  have hφ_eval (v : Fin χ → ℂ) : φ v = ∑ β, c β * v β := by
-    have hv : v = ∑ β, v β • Pi.single β (1 : ℂ) := by
-      ext β
-      simp [Finset.sum_apply, Pi.single_apply]
-    conv_lhs => rw [hv]
-    simp only [map_sum, map_smul, smul_eq_mul, c, mul_comm]
-  have hV_zero (s l : Fin D) : ∑ β : Fin χ, c β * V 0 s (finProdFinEquiv (β, l)) = 0 := by
-    rw [← hφ_eval]
-    exact hφ_ker (Submodule.subset_span ⟨(s, l), rfl⟩)
-  have hlin : LinearIndependent ℂ A :=
-    linearIndependent_of_top_le_span_of_card_eq_finrank (by rw [hA])
-      (by simp [Module.finrank_matrix])
-  have hT_zero (i j : Fin (D * D)) (α : Fin χ) : ∑ β : Fin χ, c β * T (i, j) α β = 0 := by
-    apply Fintype.linearIndependent_iff.mp hlin (fun j => ∑ β : Fin χ, c β * T (i, j) α β) _ j
-    ext k l
-    have hact (β : Fin χ) :
-        ∑ j : Fin (D * D), T (i, j) α β * A j k l =
-          ∑ r : Fin D, ∑ s : Fin D,
-            W 0 (finProdFinEquiv (α, k)) r * A i r s * V 0 s (finProdFinEquiv (β, l)) := by
-      have he := congrArg (fun M => M (finProdFinEquiv (α, k)) (finProdFinEquiv (β, l)))
-        (h.letter i)
-      rw [Finset.sum_comm]
-      simpa only [MPOTensor.actTensor, Matrix.sum_apply, Matrix.submatrix_apply,
-        Matrix.kroneckerMap_apply, Fin.sum_univ_one, Matrix.mul_apply, Finset.sum_mul,
-        Equiv.symm_apply_apply] using he
-    calc
-      (∑ j : Fin (D * D), (∑ β : Fin χ, c β * T (i, j) α β) • A j) k l
-          = ∑ j : Fin (D * D), ∑ β : Fin χ, c β * (T (i, j) α β * A j k l) := by
-            simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Finset.sum_mul, mul_assoc]
-      _ = ∑ β : Fin χ, c β * (∑ j : Fin (D * D), T (i, j) α β * A j k l) := by
-            rw [Finset.sum_comm]
-            exact Finset.sum_congr rfl fun β _ => (Finset.mul_sum ..).symm
-      _ = ∑ β : Fin χ, c β * ∑ r : Fin D, ∑ s : Fin D,
-            W 0 (finProdFinEquiv (α, k)) r * A i r s * V 0 s (finProdFinEquiv (β, l)) := by
-            simp_rw [hact]
-      _ = ∑ r : Fin D, ∑ s : Fin D,
-            W 0 (finProdFinEquiv (α, k)) r * A i r s *
-              (∑ β : Fin χ, c β * V 0 s (finProdFinEquiv (β, l))) := by
-            simp_rw [Finset.mul_sum]
-            rw [Finset.sum_comm]
-            refine Finset.sum_congr rfl fun r _ => ?_
-            rw [Finset.sum_comm]
-            refine Finset.sum_congr rfl fun s _ => ?_
-            exact Finset.sum_congr rfl fun β _ => by ring
-      _ = 0 := by simp [hV_zero]
-  have hc_zero : ∀ β₀ : Fin χ, c β₀ = 0 := by
-    intro β₀
-    let Ψ : Matrix (Fin χ) (Fin χ) ℂ →ₗ[ℂ] ℂ :=
-      { toFun := fun M => ∑ β : Fin χ, c β * M β₀ β
-        map_add' := fun M N => by simp [Finset.sum_add_distrib, mul_add]
-        map_smul' := fun r M => by
-          simp only [Matrix.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
-          exact Finset.sum_congr rfl fun β _ => by ring }
-    have hΨ_zero : ∀ M ∈ Submodule.span ℂ (Set.range T), Ψ M = 0 := by
-      intro M hM
-      induction hM using Submodule.span_induction with
-      | mem M hM =>
-          obtain ⟨⟨i, j⟩, rfl⟩ := hM
-          exact hT_zero i j β₀
-      | zero => simp
-      | add M N _ _ hM hN => simp [hM, hN]
-      | smul r M _ hM => simp [hM]
-    have hmem : Matrix.single β₀ β₀ (1 : ℂ) ∈ Submodule.span ℂ (Set.range T) := by
-      rw [hT]; exact Submodule.mem_top
-    have hval := hΨ_zero _ hmem
-    simpa [Ψ, Matrix.single_apply] using hval
-  apply hφ_ne
-  ext v
-  simp [hφ_eval, hc_zero]
+  let T' : MPOTensor (D * D) χ := fun p => (T p)ᵀ
+  let A' : MPSTensor (D * D) D := fun i => (A i)ᵀ
+  let V' : Fin 1 → Matrix (Fin D) (Fin (χ * D)) ℂ := fun _ => (W 0)ᵀ
+  let W' : Fin 1 → Matrix (Fin (χ * D)) (Fin D) ℂ := fun _ => (V 0)ᵀ
+  have h' : IsBiorthogonalDecomposition (MPOTensor.actTensor T' A') (fun _ : Fin 1 => A') V' W' :=
+    { retract := fun a => by
+        rw [Fin.eq_zero a]
+        change (W 0)ᵀ * (V 0)ᵀ = 1
+        rw [← Matrix.transpose_mul, h.retract 0, Matrix.transpose_one]
+      orthogonal := fun a b hab => absurd (Subsingleton.elim a b) hab
+      letter := fun i => by
+        have htr : MPOTensor.actTensor T' A' i = (MPOTensor.actTensor T A i)ᵀ := by
+          ext p q
+          simp [MPOTensor.actTensor, Matrix.sum_apply, T', A']
+        rw [htr, h.letter i]
+        simp only [Fin.sum_univ_one, Matrix.transpose_mul, Matrix.mul_assoc, V', W', A'] }
+  have hspan := span_synthesis_slice_eq_top T' A' V' W'
+    (isInjective_transpose hT) (isInjective_transpose hA) h'
+  have hrange : (Set.range fun p : Fin D × Fin D => fun β : Fin χ =>
+        V 0 p.1 (finProdFinEquiv (β, p.2))) =
+      Set.range fun p : Fin D × Fin D => fun α : Fin χ =>
+        W' 0 (finProdFinEquiv (α, p.1)) p.2 := by
+    ext v
+    simp only [Set.mem_range, Prod.exists, W', Matrix.transpose_apply]
+    exact ⟨fun ⟨a, b, hab⟩ => ⟨b, a, hab⟩, fun ⟨a, b, hab⟩ => ⟨b, a, hab⟩⟩
+  rw [hrange]
+  exact hspan
 
 private theorem bilinear_mem_of_span_top {α β M : Type*}
     [AddCommGroup α] [Module ℂ α] [AddCommGroup β] [Module ℂ β]

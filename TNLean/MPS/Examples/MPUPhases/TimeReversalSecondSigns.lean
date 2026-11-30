@@ -274,11 +274,13 @@ private theorem isUnitaryBetween_monomial {ι : Type*} [Fintype ι] [DecidableEq
     (monomial σ φ).IsUnitaryBetween :=
   (isUnitaryBetween_iff_mem_unitaryGroup _).mpr (monomial_mem_unitaryGroup σ φ h)
 
-private theorem isUnitaryBetween_controlledZ : controlledZ.IsUnitaryBetween := by
+/-- The two-qubit controlled-Z gate `CZ` is unitary. -/
+theorem isUnitaryBetween_controlledZ : controlledZ.IsUnitaryBetween := by
   rw [controlledZ_eq_monomial]
   exact isUnitaryBetween_monomial _ _ fun s ↦ by split_ifs <;> simp
 
-private theorem isUnitaryBetween_czx : (controlledZ * (pauliX ⊗ₖ pauliX)).IsUnitaryBetween := by
+/-- The unshifted CZX two-qubit gate `CZ (X ⊗ X)` is unitary. -/
+theorem isUnitaryBetween_czx : (controlledZ * (pauliX ⊗ₖ pauliX)).IsUnitaryBetween := by
   rw [controlledZ_eq_monomial, pauliXX_eq_monomial, monomial_mul_monomial_intCast]
   exact isUnitaryBetween_monomial _ _ fun s ↦ by split_ifs <;> simp
 

@@ -105,24 +105,6 @@ private theorem czxGateU_apply (p q : Fin 2 × Fin 2) :
   · simp [h1, h2]
   · simp [h1, h2]
 
-/-- The shifted CZX gate `CZ` is unitary. -/
-theorem czxGateV_isUnitaryBetween : czxGateV.IsUnitaryBetween := by
-  rw [isUnitaryBetween_iff_mem_unitaryGroup, mem_unitaryGroup_iff, star_eq_conjTranspose,
-    czxGateV, controlledZ, diagonal_conjTranspose, diagonal_mul_diagonal, ← diagonal_one]
-  congr 1
-  funext p
-  by_cases h : p = (1, 1) <;> simp [h]
-
-private theorem pauliX_isUnitaryBetween : pauliX.IsUnitaryBetween := by
-  rw [isUnitaryBetween_iff_mem_unitaryGroup, mem_unitaryGroup_iff, star_eq_conjTranspose]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [pauliX, Matrix.mul_apply, Fin.sum_univ_two]
-
-/-- The unshifted CZX gate `CZ (X ⊗ X)` is unitary. -/
-theorem czxGateU_isUnitaryBetween : czxGateU.IsUnitaryBetween :=
-  czxGateV_isUnitaryBetween.mul _ _ (pauliX_isUnitaryBetween.kronecker _ _ pauliX_isUnitaryBetween)
-
 /-- The one-site CZX tensor `CZXCompression.reviewCZXTensor` is simple in the sense of
 arXiv:1703.09188, Definition III.2: its double-layer letters are diagonal and rank one,
 with boundary vectors `a = |00⟩ + |11⟩` and `b = 1/2 (|00⟩ + |11⟩)`. -/
@@ -259,8 +241,8 @@ def reviewCZXBlockTwoStandardForm :
   right_pos := by decide
   X₁ p s := if p.1 = s then (-1 : ℂ) ^ (p.1.val * p.2.val) else 0
   X₂ p t := if p.1 = p.2 ∧ p.2 = t then 1 else 0
-  u_unitary := czxGateU_isUnitaryBetween
-  v_unitary := czxGateV_isUnitaryBetween
+  u_unitary := isUnitaryBetween_czx
+  v_unitary := isUnitaryBetween_controlledZ
   v_apply i₁ i₂ s t := by
     rw [czxGateV_apply, Finset.sum_eq_single i₂]
     · by_cases h1 : i₁ = s <;> by_cases h2 : i₂ = t <;> simp [h1, h2]
@@ -285,7 +267,7 @@ theorem mpo_blockOp_two_reviewCZXTensor_eq_standardForm (N : ℕ) [NeZero N] :
   apply (Matrix.reindex (twoSitePairConfigEquiv (Fin 2) N).symm
     (twoSitePairConfigEquiv (Fin 2) N).symm).injective
   rw [reviewCZXBlockTwoStandardForm.mpo_eq_shifted_mul_unshifted,
-    mpo_standardFormTensorOfGates _ _ czxGateU_isUnitaryBetween czxGateV_isUnitaryBetween]
+    mpo_standardFormTensorOfGates _ _ isUnitaryBetween_czx isUnitaryBetween_controlledZ]
 
 /-- The periodic operators of the two-site-blocked CZX tensor are self-adjoint on every ring.
 
