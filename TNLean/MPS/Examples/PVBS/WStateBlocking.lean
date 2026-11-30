@@ -339,6 +339,24 @@ theorem mpv_wBlockCompression_of_eq_wIndicator {D k m : ℕ} (hk : 0 < k)
   rw [Matrix.mulVec_smul, hpull]
   simp only [Pi.smul_apply, smul_eq_mul, mul_assoc]
 
+/-- Any divisor of a positive W-represented length admits a periodic W representation
+with the same bond dimension and nonzero scalar coefficient, obtained by isometric
+W-block compression of the quotient blocks. Source context: PGVWC07, lines 2090--2097. -/
+theorem exists_wBlockCompression_of_dvd {D N : ℕ}
+    (A : MPSTensor 2 D) (hN : 0 < N) {c : ℂ} (hc : c ≠ 0)
+    (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ)
+    {m : ℕ} (hmN : m ∣ N) :
+    ∃ (B : MPSTensor 2 D) (c' : ℂ), c' ≠ 0 ∧
+      ∀ τ : Cfg 2 m, mpv B τ = c' * wIndicator m τ := by
+  obtain ⟨k, rfl⟩ := hmN
+  have hk : 0 < k := Nat.pos_of_ne_zero (by rintro rfl; simp at hN)
+  have hroot : (Real.sqrt k : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (by exact_mod_cast hk))
+  exact ⟨rotatePhysical (wBlockEncoding k)ᴴ
+    (Kraus.reindexPhysical (decodeBlockEquiv 2 k) (Kraus.block A k)),
+    c * (Real.sqrt k : ℂ), mul_ne_zero hc hroot,
+    mpv_wBlockCompression_of_eq_wIndicator hk A hW⟩
+
 /-- Every prime divisor of a positive chain length obeys the existing fifth-degree
 W bound for any periodic W representation. The tensor may depend on the
 original length. Compression retains its bond dimension and derives the shorter
@@ -349,13 +367,7 @@ theorem prime_divisor_lt_of_mpv_eq_smul_wIndicator {D N : ℕ}
     (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ)
     {p : ℕ} (hp : p.Prime) (hpN : p ∣ N) :
     p < 2 * max ((D ^ 2 + 1) ^ 2) (3 * (D - 1) * ((D ^ 2 + 1) ^ 2 + 1)) := by
-  obtain ⟨k, rfl⟩ := hpN
-  have hk : 0 < k := Nat.pos_of_ne_zero (by rintro rfl; simp at hN)
-  have hroot : (Real.sqrt k : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (by exact_mod_cast hk))
-  exact lt_of_mpv_eq_smul_wIndicator_of_prime
-    (rotatePhysical (wBlockEncoding k)ᴴ
-      (Kraus.reindexPhysical (decodeBlockEquiv 2 k) (Kraus.block A k))) hp (mul_ne_zero hc hroot)
-    (mpv_wBlockCompression_of_eq_wIndicator hk A hW)
+  obtain ⟨B, c', hc', hB⟩ := exists_wBlockCompression_of_dvd A hN hc hW hpN
+  exact lt_of_mpv_eq_smul_wIndicator_of_prime B hp hc' hB
 
 end MPSTensor
