@@ -17,6 +17,7 @@ import TNLean.MPS.Preparation.Circuit.PairLayer
 import TNLean.MPS.Preparation.Circuit.RegisterTree
 import TNLean.MPS.Preparation.Circuit.RegisterTreeState
 import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+import TNLean.MPS.Preparation.Circuit.RingUnblock
 import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
 import TNLean.MPS.Preparation.Circuit.SparseRegisterPadding
 import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ

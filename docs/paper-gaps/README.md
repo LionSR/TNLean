@@ -1150,32 +1150,26 @@ For the log-depth preparation of matrix product states in arXiv:2307.01696:
   bound `c log N ≤ ℓ_k`, `c > 0`, finite exceptional rings are now prepared
   exactly and their depths absorbed into one constant: `T_N ≤ C L_N` for
   every positive ring length. If `L_N = O(log N)` and `δ_N → 0`, the prepared
-  states have logarithmic depth and vanishing error. Open: removing the
-  additional positive lower-growth hypothesis and deriving the
-  uniform accuracy rate needed for `O(log(N/ε))`. The conditional theorem
-  assuming `K N^k exp(-r q)` at every scale `1 ≤ q ≤ N` for some partition
-  with lengths between `q` and `2q` is proved separately, including exact linear-depth preparation
-  when the selected block length exceeds the ring length.
-- `mswc24_measurement_preparation_scope.tex` (scope restriction, open) records
-  the remaining original-site and all-length obligations for arbitrary tensors.
-  A fixed positive blocking now gives normal sectors and both measurement depth
-  bounds without supplied canonical data, on grouped sites. The note also records
-  the scope of the
-  preparation with measurements of a tensor that is not normal (paragraph
-  "Long-range MPS using measurements"). The first formal statement takes
-  orthogonal `q`-site states of distinct blocks, block lengths dividing `N`, and
-  the corrected approximating state. The second removes these restrictions: it
-  prepares every direct sum of normal blocks in the canonical form (S2), with
-  overlapping `q`-site states, every multiplicity and every nonzero complex
-  weight, for every `N ≥ 2` at which the periodic state is nonzero, with blocks
-  of equal length except a larger last one, using the isometries of the direct
-  sum with weights one, so that its error bound has no factor
-  `min(1, ∑ⱼ |βⱼ|²)^{-1/2}`. The note also records two readings of the
-  construction and the original one-round GHZ depth `O(q)`. The sparse-register
-  measurement-round construction resolves the remaining depth restriction:
-  it prepares the same GHZ state in constant depth for arbitrary block lengths
-  at least `3r`, every parity pattern, and a singleton ring. All physical
-  scratch sites are restored, with input-independent fixed-history scalars.
+  states have logarithmic depth and vanishing error. The skewed GHZ
+  obstruction in `InhomogeneousRateObstruction.lean` resolves the
+  qualitative-vs-uniform-rate question negatively: a bond-dimension-2
+  inhomogeneous sequence achieves `δ_N = O(1/N²) → 0` on every positive-block
+  partition yet requires linear depth at `ε = O(1/N⁴)`, so qualitative
+  convergence alone cannot yield `O(log(N/ε))` depth and the uniform rate
+  `K N^k exp(-r q)` in the conditional theorem is genuinely needed. Open:
+  removing the `3D` block-length constant and the explicit positive
+  lower-growth hypothesis on qualitative sequences.
+- `mswc24_measurement_preparation_scope.tex` (scope restriction, resolved)
+  records that the original-site and all-length obligations for arbitrary
+  translation-invariant tensors are now resolved in `RingUnblock.lean` and
+  `ArbitraryOriginalSitePreparation.lean`, yielding both `O(log(N/ε))`
+  one-round and `O(log(log(N/ε) + 1))` multi-round preparation on the original
+  physical ring `Geometry.ring N` for every arbitrary tensor and every `N ≥ 2`
+  with nonzero periodic state (via the finite divisor family `g = gcd(N, D!)`),
+  while keeping the three local corrections in force (unweighted direct-sum
+  polar factors, common mixed-transfer rate, and explicit nonvanishing
+  periodic state). The note also records the history of the canonical-form
+  layers and the sparse-register constant-depth GHZ construction.
 - `mswc24_tree_mera_scope.tex` records that the reading of the tree circuit
   of eq. (16) as a finite-range MERA with `O(log log(N/ε))` layers
   (paragraph "Connection to MERA") was first formalized for tensors whose

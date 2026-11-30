@@ -13,6 +13,7 @@ import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblinPreparation
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousRateObstruction
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
 import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
 import TNLean.MPS.Preparation.Inhomogeneous.RectangularBlocks

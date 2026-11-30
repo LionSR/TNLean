@@ -5,10 +5,10 @@
 \input{command}
 \title{Long-Range Matrix Product States with Measurements: Scope of the Formal Statement}
 \author{}
-\date{2026-10-05}
+\date{2026-10-05; original-site arbitrary-length restriction resolved 2026-11-30}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{What the source states}
 The paragraph ``Long-range MPS using measurements'' of~\cite{Malz2024Preparation}
@@ -175,19 +175,59 @@ The empty family and vanishing individual power sums are allowed.\footnote{
     and
     \leanid{MPSPreparation.exists_isMeasurementConversion_block_le_log_log}.}
 
-\paragraph{Remaining scope restriction.}
-The circuits act on $M$ grouped sites of dimension $d^p$. To obtain the source
-statement on the original chain, one must compile those protocols into
-nearest-neighbour circuits on $pM$ physical sites, preserving deterministic
-measurement branches and bounding depth by a constant depending on $p$ and $d$.
-One must also cover original lengths not divisible by $p$ with constants uniform
-in the length. An arbitrary positive blocking theorem alone supplies neither
-step. Periodic sectors can vanish at some lengths, but this does not imply that
-the entire tensor vanishes outside multiples of a single common period: a
-normal sector can coexist with a sector of period two. A length-dependent
-primitive decomposition needs a finite common choice of normal families and
-uniform estimates before the preparation theorem can be applied. The
-unrestricted all-translation-invariant source assertion therefore remains open.
+\section{Resolution on original physical sites for every chain length}
+The former grouped-site and divisibility restrictions are now resolved.\footnote{Formal
+    declarations:
+    \leanid{MPSPreparation.groupCfgEquiv},
+    \leanid{MPSPreparation.exists_unblockRing_depth_factor},
+    \leanid{MPSPreparation.exists_isOneRoundConversion_group_of_isInjectiveOn},
+    and
+    \leanid{MPSPreparation.exists_isMeasurementConversion_group_sum_blockIsometryState}
+    in \doclink{TNLean/MPS/Preparation/Circuit/RingUnblock};
+    \leanid{MPSTensor.exists_divisor_normal_sectors_fixedPoints},
+    \leanid{MPSPreparation.exists_isOneRoundConversion_divisor_le_log},
+    \leanid{MPSPreparation.exists_isMeasurementConversion_divisor_le_log_log},
+    \leanid{MPSPreparation.exists_isOneRoundConversion_le_log_arbitrary},
+    and
+    \leanid{MPSPreparation.exists_isMeasurementConversion_le_log_log_arbitrary}
+    in \doclink{TNLean/MPS/Preparation/Measurement/ArbitraryOriginalSitePreparation}.}
+First, any ring of $M$ grouped sites of dimension $d^g$ identifies contiguously with the
+physical ring of $Mg$ qudits of dimension $d$. Every depth-$T$ nearest-neighbour unitary
+circuit on the $M$-site grouped ring compiles to a nearest-neighbour unitary circuit of
+depth at most $K(T+1)$ on the $Mg$-site physical ring, with $K$ depending only on $d$ and
+$g$: consecutive depth-$0$ on-site layers are fused into a single layer of $g$-site
+unitaries, and each two-site grouped layer factors into disjoint $2g$-site arc unitaries
+followed by $g$-site block unitaries. For one-round preparation of grouped block-isometry
+states, the window GHZ stage runs directly on the $Mg$-site physical ring with register
+length $r_1 g$, and the coherent unitary stage is unblocked to the physical ring. For
+multi-round preparation, the sparse GHZ seed, pair layer, and supported polar trees with
+leaf widths divisible by $g$ are compiled directly on the $Mg$-site physical ring in depth
+$O(h+1)$, preserving every deterministic measurement branch without postselection or
+ancillary physical sites.
+
+Second, every chain length $N\geq2$ is covered with constants depending only on $A$.
+In the periodic block decomposition of an arbitrary tensor $A$ of bond dimension $D$, each
+periodic block has period $p_k\leq D$, hence $p_k\mid D!$. For any length $N>0$ with
+$g=\gcd(N,D!)$, a block period divides $N$ if and only if it divides $g$, so the surviving
+blocks depend only on $g$. Blocking those surviving blocks by $g$ yields primitive
+left-canonical blocks whose gauge-phase quotient supplies, for each divisor $g\mid D!$, a
+single finite family of inequivalent left-canonical normal sectors with faithful trace-one
+stationary matrices and strict mixed-transfer gaps matching $\ket{\phi_N(A)}$ along every
+length $N=Mg$ with $\gcd(N,D!)=g$. Each divisor class admits original-site preparation in
+depth $O(\log(M/\varepsilon))$ with one measurement round and
+$O(\log(1+\log(M/\varepsilon)))$ with measurement rounds on the $Mg$-site physical ring.
+The finitely many short chains $2\leq N<2D!$ are prepared exactly in bounded depth, while
+for every $N\geq2D!$ we have $g=\gcd(N,D!)\mid D!$ and $M=N/g\geq2$ with $M\leq N$.
+Combining the bounded short-chain depth with the finite sum of the nonnegative divisor
+constants over $g\mid D!$ gives both unrestricted original-site depth bounds,
+$O(\log(N/\varepsilon))$ with one measurement round and
+$O(\log(1+\log(N/\varepsilon)))$ with measurement rounds, for every translation-invariant
+tensor $A$, every $0<\varepsilon\leq1$, and every $N\geq2$ with $\ket{\phi_N(A)}\neq0$.
+
+The three local corrections recorded in Section~2 remain in force throughout the
+construction: block isometries belong to the unweighted direct sum of the normal
+representatives, the exponential decay rate bounds both self-transfer and mixed-transfer
+maps, and $\ket{\phi_N(A)}\neq0$ is retained explicitly so the target state is normalized.
 
 \bibliographystyle{alpha}
 \bibliography{references}

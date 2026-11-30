@@ -188,9 +188,11 @@ $\delta\ge1$. This is a local fix of the intended reading, not a restriction.
           $\delta(N,q)\le C\,N^{k}e^{-cq}$ with $C$, $c>0$ and $k$ independent of
           $N$. The source states no such uniform bound and does not derive one
           from $\delta_N\to0$. A formal statement with this uniform rate as a
-          hypothesis would be a further scope-restricted theorem, not the
-          source's; with $\delta_N\to0$ alone the sequence-level depth
-          $O(\log(N/\varepsilon))$ remains open.
+          hypothesis is a further scope-restricted theorem, not the source's;
+          as proved in Section~\ref{sec:mswc24_inhomogeneous_obstruction},
+          qualitative convergence $\delta_N\to0$ alone---even at rate
+          $O(1/N^2)$ across every positive-block partition---is strictly
+          insufficient for accuracy-dependent depth $O(\log(N/\varepsilon))$.
 
           A conditional variant is now formalized in
           \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate}
@@ -325,7 +327,6 @@ No finite short-ring replacement is made in this proof. This is an
 application under uniform quantitative ordered mixing, not a derivation
 of that assumption from qualitative finite correlation.
 
-\bibliographystyle{alpha}
 \section{Varying positive semidefinite references on a square bond space}
 A separate sufficient-condition result permits density matrices
 $\sigma_{N,i}$ that vary with the ring and site and may be singular, while
@@ -397,8 +398,7 @@ converts it to the required transfer operator norm. The shorter final
 window uses only complete positivity and trace preservation.
 
 Weakening to $\eta/2$ before the logarithm covers the original
-$\eta=1$ endpoint with a finite positive rate. The resulting theorem
-\footnote{Formal declaration:
+$\eta=1$ endpoint with a finite positive rate. The resulting theorem\footnote{Formal declaration:
     \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_window_domination}.}
 gives physical logarithmic-depth preparation of the original family above
 a uniform cutoff $N_0\ge s$. Global mixing, a compatible reference family,
@@ -477,5 +477,91 @@ are included. This local condition remains additional quantitative input;
 the paper's qualitative finite-correlation discussion does not provide its uniform
 window length and strength.
 
+\section{Obstruction: qualitative convergence and logarithmic depth}
+\label{sec:mswc24_inhomogeneous_obstruction}
+The uniform exponential decay rate in the block length assumed by the
+accuracy-dependent preparation theorem is not an artifact of the proof:
+qualitative convergence $\delta_N\to0$ alone---even at polynomial rate
+$O(1/N^2)$ uniformly across every blocking scale---cannot yield preparation
+depth $O(\log(N/\varepsilon))$.\footnote{Formal declarations:
+    \leanid{MPSPreparation.skewedGHZChain},
+    \leanid{MPSPreparation.isPairApproximable_skewedGHZChain},
+    \leanid{MPSPreparation.isPairApproximable_skewedGHZChain_sq},
+    \leanid{MPSPreparation.skewedGHZChain_infidelity_lower_bound},
+    \leanid{MPSPreparation.le_depth_of_skewedGHZChain_infidelity_le}, and
+    \leanid{MPSPreparation.exists_inhomogeneous_tendsto_zero_not_log_depth} in
+    \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousRateObstruction}.}
+
+For each $N\ge1$ and $s\in[0,1]$ with $c=\sqrt{1-s^2}$, define an inhomogeneous
+qubit chain of constant bond dimension $D=2$ by setting, for every site
+$k\neq0$,
+\begin{align}
+    A_0^0 & =\operatorname{diag}(c,0), & A_0^1 & =\operatorname{diag}(0,s), &
+    A_k^0 & =\operatorname{diag}(1,0), & A_k^1 & =\operatorname{diag}(0,1).
+    \label{eq:mswc24_inhomogeneous_skewed_ghz_tensors}
+\end{align}
+The periodic state of~(\ref{eq:mswc24_inhomogeneous_skewed_ghz_tensors}) is the
+unit vector
+\begin{align}
+    \ket{\phi_N(s)} & =c\ket{0^N}+s\ket{1^N}.
+    \label{eq:mswc24_inhomogeneous_skewed_ghz_state}
+\end{align}
+Cut the ring into any $M\ge1$ blocks of positive lengths $\ell_k>0$. Each
+blocked tensor $B_k$ vanishes outside the two constant block configurations
+$0^{\ell_k}$ and $1^{\ell_k}$, where it equals $\alpha_{k,0}\ket0\bra0$ and
+$\alpha_{k,1}\ket1\bra1$ with $\alpha_{k,0}=c$ on the unique block containing
+site~$0$ and $\alpha_{k,0}=1$ elsewhere. Its Gram matrix $B_k^\dagger B_k$ is
+therefore diagonal with entries $\alpha_{k,0}^2$ at $(0,0)$, $\alpha_{k,1}^2$
+at $(1,1)$, and $0$ elsewhere, so the positive factor $P_k=(B_k^\dagger B_k)^{1/2}$
+has matrix $\alpha_{k,0}\ket0\bra0$ at physical index $(0,0)$. Since
+$\lVert\phi_{\mathrm{pos}}\rVert=\lVert\phi_N(s)\rVert=1$, the product of
+computational-basis pairs $\ket\Omega=\ket{00}^{\otimes M}$ satisfies
+\begin{align}
+    1-\lvert\braket{\Omega}{\phi_{\mathrm{pos}}}\rvert
+     & =1-\prod_{k=1}^M\alpha_{k,0}
+    =1-\sqrt{1-s^2}\le s^2,
+    \label{eq:mswc24_inhomogeneous_skewed_ghz_pair_error}
+\end{align}
+independent of the partition.
+
+On the other hand, let $\ket\psi$ be any unit state prepared by a local circuit
+of depth $T$ on the ring with $N>4T+4$. Then there exist two sites $i,j$ at ring
+distance greater than $2T$, so the connected correlation of the single-site
+Pauli-$Z$ observables $Z_i,Z_j$ vanishes in $\ket\psi$, whereas in
+$\ket{\phi_N(s)}$ one has $\langle Z_i\rangle=c^2-s^2$ and
+$\langle Z_iZ_j\rangle=1$, giving connected correlation
+$1-(c^2-s^2)^2=4(1-s^2)s^2$. Choosing a unit scalar $u$ with
+$\eta^2=\lVert\psi-u\phi_N(s)\rVert^2=2(1-\lvert\braket{\psi}{\phi_N(s)}\rvert)$,
+the $6$-Lipschitz stability of connected correlations for unitary observables
+yields $4(1-s^2)s^2\le6\eta$, and hence
+\begin{align}
+    1-\lvert\braket{\psi}{\phi_N(s)}\rvert
+     & \ge\frac{2}{9}(1-s^2)^2s^4.
+    \label{eq:mswc24_inhomogeneous_skewed_ghz_infidelity}
+\end{align}
+By contraposition, preparing $\ket{\phi_N(s)}$ to overlap error at most
+$\varepsilon<\frac{2}{9}(1-s^2)^2s^4$ forces $N\le4T+4$, so $T\ge(N-4)/4$.
+
+Taking $s_N=1/(N+2)$ for $N=n+1\ge1$ gives pair-approximation error
+$\delta_N=1/(N+2)^2\to0$ on every positive-block partition
+by~(\ref{eq:mswc24_inhomogeneous_skewed_ghz_pair_error}), including every
+logarithmic blocking schedule $c\log N\le\ell_k\le L_N$. Yet $1-s_N^2\ge8/9$
+for every $N\ge1$, so requesting accuracy $\varepsilon_N=1/(16(N+2)^4)\in(0,1]$
+satisfies $\varepsilon_N<\frac{2}{9}(1-s_N^2)^2s_N^4$ and forces linear depth
+$T\ge(N-4)/4$ by~(\ref{eq:mswc24_inhomogeneous_skewed_ghz_infidelity}). Since
+$\log(N/\varepsilon_N)=\log(16N(N+2)^4)=O(\log N)$, no constants $C$ and $N_0$
+satisfy $T\le C\log(N/\varepsilon)$ for all $N\ge N_0$ and $\varepsilon\in(0,1]$.
+
+This resolves the rate-sufficiency question in item~4 of Section~6:
+qualitative convergence $\delta_N\to0$ supports only the sequence-level
+vanishing-error bound $T_N=O(L_N)$ with error at most $\delta_N$, while
+accuracy-dependent depth $O(\log(N/\varepsilon))$ genuinely requires a uniform
+quantitative decay rate in the block length. The remaining open scope
+restrictions recorded by this note are solely those of item~3: the single-ring
+block-length threshold $3D$ versus $2\lceil\log_d D\rceil$ and the explicit
+positive lower-growth hypothesis $c\log N\le\ell_k$ in the qualitative sequence
+statement.
+
+\bibliographystyle{alpha}
 \bibliography{references}
 \end{document}
