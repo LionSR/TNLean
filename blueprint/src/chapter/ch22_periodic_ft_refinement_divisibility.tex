@@ -26,10 +26,8 @@
 \begin{lemma}[Primitive sectors at a fixed chain length]
     \label{lem:finite_length_primitive_blocks}
     \lean{MPSTensor.exists_primitive_blocks_at_gcd_factorial}
-    \notready
-    \discussion{2947}
-    \uses{thm:periodic_positive_decomposition, thm:periodic_period_le_bondDim,
-        lem:periodic_family_blocking, thm:wielandt_general}
+    \leanok
+    \uses{def:periodic_tensor, def:blocked_tensor, def:mpv}
     Let $A$ have physical dimension $d$ and bond dimension $D$, and let
     $N>0$. Put $p=\gcd(N,D!)$ and $M=N/p$. Then $p>0$, $p\mid N$,
     $p\le D!$, and there are period-one left-canonical tensors $B_j$ of
@@ -43,7 +41,7 @@
     Every $B_j$ is injective after $(D^2+1)^2$ blocked sites. The equality
     is asserted at the specified length $M$.
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:periodic_positive_decomposition, thm:periodic_period_le_bondDim,
         thm:pgvwc07_normalized_periodic_state_vector_decomposition,
         lem:periodic_family_blocking, thm:periodic_weighted_block_refinement,
@@ -64,8 +62,7 @@
 \begin{lemma}[Primitive expansion of a blocked W vector at arbitrary length]
     \label{lem:w_state_finite_length_primitive_blocks}
     \lean{MPSTensor.exists_primitive_blocks_of_mpv_eq_smul_wIndicator}
-    \notready
-    \discussion{2947}
+    \leanok
     \uses{lem:finite_length_primitive_blocks, lem:eval_word_block}
     Suppose the periodic vector of a qubit tensor $A$ on $N>0$ sites is
     $cW_N$, for any $c\in\C$. Put $p=\gcd(N,D!)$ and $M=N/p$.
@@ -79,7 +76,7 @@
         \label{eq:w_state_finite_length_primitive_blocks}
     \end{align}
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     \uses{lem:finite_length_primitive_blocks, lem:eval_word_block}
     Apply Lemma~\ref{lem:finite_length_primitive_blocks}. By
     Lemma~\ref{lem:eval_word_block}, the blocked coefficient is the
@@ -216,8 +213,8 @@
 \begin{lemma}[Prescribed blocking of a finite periodic family]
     \label{lem:periodic_family_blocking}
     \lean{MPSTensor.exists_periodic_family_blockDecomposition}
-    \notready
-    \uses{thm:periodic_prescribed_blocking_compression}
+    \leanok
+    \uses{def:periodic_tensor, def:blocked_tensor, def:mpv}
     Let $A_k$ be a finite family of period-$m_k$ tensors of bond
     dimensions $D_k$, and let $p>0$. Set $n_k=\gcd(m_k,p)$.
     For every $k$, there are $n_k$ period-$(m_k/n_k)$ tensors $B_{k,a}$ of
@@ -230,7 +227,7 @@
     \end{align}
     at every length $L\ge0$.
 \end{lemma}
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:periodic_prescribed_blocking_compression}
     Apply Lemma~\ref{thm:periodic_prescribed_blocking_compression} to each
     $A_k$ at the prescribed length $p$, retaining the sector dimensions
