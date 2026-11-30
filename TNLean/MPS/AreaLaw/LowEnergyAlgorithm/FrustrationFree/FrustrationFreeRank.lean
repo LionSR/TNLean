@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFree
+import QICLean.Spectral.Gap.RegionalReplacementGap
 import QICLean.ManyBody.Sites.Lattice.ChainCut
 import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords
 
@@ -21,7 +21,7 @@ See `docs/paper-gaps/alvv16_ff_rank.tex` for the endpoint convention and example
 
 open ManyBody (interval mem_interval)
 
-open Matrix
+open Matrix ContinuousLinearMap
 open scoped Kronecker
 
 namespace TNLean.MPS.AreaLaw.ALVV

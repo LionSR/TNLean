@@ -20,6 +20,8 @@ in `docs/paper-gaps/hastings05_hierarchical_projection.tex`.
 Source: Hastings, arXiv:cond-mat/0508554v3, Section II, lines 676–720.
 -/
 
+open Matrix
+
 namespace TNLean.MPS.AreaLaw.LocalSolution
 
 /-- The scalar deficiency majorant increases with the level.

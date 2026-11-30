@@ -8,7 +8,7 @@ import Mathlib.Topology.Instances.Matrix
 import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 import QICLean.Kraus.IrreducibleAction
 import QICLean.Algebra.Module.Subquotient
-import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+import QICLean.Algebra.Matrix.MatrixReindex
 import TNLean.MPS.FundamentalTheorem.WordModule.FlagData
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
 import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks

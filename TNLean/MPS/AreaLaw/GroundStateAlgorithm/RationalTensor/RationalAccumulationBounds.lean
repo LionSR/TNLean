@@ -20,6 +20,8 @@ at every prefix, independently of the arithmetic counts of the individual terms.
 - LVV, arXiv:1307.5143, Claim 2.7: matrix elements for boundary minimization.
 -/
 
+open BoundarySDP
+
 namespace TNLean.MPS.AreaLaw.RationalGramContractionCost
 
 open RationalContractionCost

@@ -18,6 +18,8 @@ full before the next matrix is applied, so previously computed entries are
 shared by all subsequent scalar products.
 -/
 
+open BoundarySDP
+
 namespace TNLean.MPS.AreaLaw.RationalContractionCost
 
 /-- Rational computations together with their accumulated arithmetic count. -/

@@ -15,6 +15,8 @@ products have denominators of degrees two and three. Every actual prefix of
 the physical-pair accumulation retains the degree-three common denominator.
 -/
 
+open BoundarySDP
+
 namespace TNLean.MPS.AreaLaw.RationalGramContractionCost
 
 open RationalContractionCost

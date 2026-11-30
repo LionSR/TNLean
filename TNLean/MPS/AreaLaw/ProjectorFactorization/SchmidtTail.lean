@@ -11,5 +11,4 @@ Authors: TNLean contributors
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.ChainBootstrap
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.MPSGroundState
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.RenyiBootstrapLemma
-import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SchmidtTailConstraint
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SchmidtTailMPS

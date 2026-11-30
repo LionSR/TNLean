@@ -4,7 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductState
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+import QICLean.ManyBody.Entropy.Filter.Optimizer
 import QICLean.ManyBody.Entropy.Filter.Stationarity
 
 /-!
@@ -29,7 +32,7 @@ factorizes as `⟨O_L⟩ ⟨O_R⟩`.
 -/
 
 open Matrix
-open scoped InnerProductSpace Kronecker
+open scoped ComplexOrder InnerProductSpace Kronecker Matrix.Norms.L2Operator MatrixOrder
 open ManyBody (interval)
 
 namespace TNLean.MPS.AreaLaw.Hastings
@@ -104,5 +107,45 @@ theorem trace_cutProductState_mul_of_isSupportedOn_right (c : ℕ)
   rw [Matrix.one_mul] at h
   rw [h, Entropy.inner_toEuclideanLin_eq_trace 1 Ω, Matrix.mul_one, trace_vecMulVec_self_star,
     hΩ, Complex.ofReal_one, one_pow, one_mul]
+
+/-- **The expectation in the product of the marginals.** Let `O_L` and `O_R` be
+orthogonal projections, `O_L` supported on the sites to the left of the cut after `c` sites and
+`O_R` on the remaining sites, with `‖O_B O_L O_R - |Ω⟩⟨Ω|‖ ≤ ε`. Then the expectation `y` of
+`O_L O_R` in the product `σ = ρ_{<c} ⊗ ρ_{≥c}` of the two marginals of `Ω` satisfies
+`1 - 2ε² ≤ y`: `y = ⟨Ω, O_L Ω⟩ ⟨Ω, O_R Ω⟩` and both factors are at least `1 - ε²`.
+The support conditions imply that the projections commute.
+Hastings, arXiv:0705.2024v4, `law16.tex` lines 440–446. -/
+theorem one_sub_two_mul_sq_le_re_trace_cutProductState_mul {L q c : ℕ}
+    {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
+    {OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    (hOL : IsStarProjection OL) (hOR : IsStarProjection OR)
+    (hL : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OL (interval L 0 c))
+    (hR : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OR (interval L 0 c)ᶜ) {ε : ℝ}
+    (hprod : ‖OB * OL * OR - vecMulVec Ω.ofLp (star Ω.ofLp)‖ ≤ ε) :
+    1 - 2 * ε ^ 2 ≤ (cutProductState L q c Ω * (OL * OR)).trace.re := by
+  have hcomm : Commute OL OR :=
+    ManyBody.commute_of_mem_supportedOperators_of_disjoint (hL) (hR) disjoint_compl_right
+  rw [trace_cutProductState_mul_mul c Ω hL hR]
+  change 1 - 2 * ε ^ 2 ≤ (⟪Ω, toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) OL Ω⟫_ℂ *
+    ⟪Ω, toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) OR Ω⟫_ℂ).re
+  have hreal : ∀ {A : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}, IsStarProjection A →
+      0 ≤ ⟪Ω, toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) A Ω⟫_ℂ := fun hA ↦ by
+    rw [inner_toEuclideanCLM_eq_dotProduct]
+    exact (Matrix.nonneg_iff_posSemidef.mp hA.nonneg).dotProduct_mulVec_nonneg _
+  have hLp := hreal hOL
+  have hRp := hreal hOR
+  set a := ⟪Ω, toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) OL Ω⟫_ℂ
+  set b := ⟪Ω, toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) OR Ω⟫_ℂ
+  have hre : (a * b).re = a.re * b.re := by
+    rw [Complex.mul_re, ← (Complex.nonneg_iff.mp hLp).2, ← (Complex.nonneg_iff.mp hRp).2,
+      mul_zero, sub_zero]
+  have ha0 : 0 ≤ a.re := (Complex.nonneg_iff.mp hLp).1
+  have hb0 : 0 ≤ b.re := (Complex.nonneg_iff.mp hRp).1
+  rw [hre]
+  have ha := one_sub_sq_le_re_inner_left hΩ hOL hOR hcomm hprod
+  have hb := one_sub_sq_le_re_inner_right hΩ hOL hOR hcomm hprod
+  rcases le_or_gt (ε ^ 2) 1 with hε | hε
+  · nlinarith [mul_le_mul ha hb (by linarith) ha0, sq_nonneg (ε ^ 2)]
+  · nlinarith [mul_nonneg ha0 hb0]
 
 end TNLean.MPS.AreaLaw.Hastings

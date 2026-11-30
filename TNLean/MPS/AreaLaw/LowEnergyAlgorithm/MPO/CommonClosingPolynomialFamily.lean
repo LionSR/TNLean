@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
 import TNLean.MPS.Operator.Periodic.TraceChainLinearCombination
 import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 import QICLean.Algebra.Polynomial.MatrixPolynomialDegree
 
 /-!
@@ -33,31 +34,6 @@ open Matrix QuantumCircuit
 open scoped BigOperators Kronecker Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw
-
-/-- Enumerating a finite union of matrix families does not change its members.
-Weights in a linear combination can be absorbed into the exterior factors.
-Auxiliary to ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
-private theorem exists_flattened_kronecker_family
-    {alpha mu nu : Type*} [Fintype alpha]
-    (n : alpha → ℕ) (Wnode : (a : alpha) → Fin (n a) → Matrix nu nu ℂ) :
-    ∃ (N : ℕ) (W : Fin N → Matrix nu nu ℂ),
-      N = ∑ a, n a ∧
-      (∀ j, ∃ a i, W j = Wnode a i) ∧
-      ∀ (Mnode : (a : alpha) → Fin (n a) → Matrix mu mu ℂ) (c : alpha → ℂ),
-        ∃ M : Fin N → Matrix mu mu ℂ,
-          (∑ a, c a • (∑ i, Mnode a i ⊗ₖ Wnode a i)) = ∑ j, M j ⊗ₖ W j := by
-  classical
-  let N := ∑ a, n a
-  let e : (Σ a : alpha, Fin (n a)) ≃ Fin N := Fintype.equivFinOfCardEq (by simp [N])
-  let W := fun j : Fin N ↦ Wnode (e.symm j).1 (e.symm j).2
-  refine ⟨N, W, rfl, fun j ↦ ⟨(e.symm j).1, (e.symm j).2, rfl⟩, ?_⟩
-  intro Mnode c
-  refine ⟨fun j ↦ c (e.symm j).1 • Mnode (e.symm j).1 (e.symm j).2, ?_⟩
-  calc
-    (∑ a, c a • (∑ i, Mnode a i ⊗ₖ Wnode a i)) =
-        ∑ s : Σ a : alpha, Fin (n a), (c s.1 • Mnode s.1 s.2) ⊗ₖ Wnode s.1 s.2 := by
-      simp only [Fintype.sum_sigma, Matrix.smul_kronecker, Finset.smul_sum]
-    _ = _ := (Fintype.sum_equiv e.symm _ _ (fun _ ↦ rfl)).symm
 
 /-- The union of common families at fixed closing matrices represents every
 weighted sum of their polynomial evaluations. The union is chosen before
@@ -107,7 +83,7 @@ private theorem exists_common_physical_closing_nodes_family_fin
     WL WR hleft hright hab hb hell hq hk Acore (C r)
   choose n Wnode hn hbond _hTrace hnodePoly using hnodes
   obtain ⟨N, W, hN, hmember, hflatten⟩ :=
-    exists_flattened_kronecker_family (mu := ManyBody.ComplConfig beta J) n Wnode
+    exists_flattened_kronecker_family (μ := ManyBody.ComplConfig beta J) n Wnode
   have hcount : N ≤ Fintype.card alpha * D ^ 2 := by
     calc
       N = ∑ r, n r := hN

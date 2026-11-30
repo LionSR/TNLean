@@ -16,10 +16,12 @@ paths; its logarithm, rather than the path count itself, enters the binary bound
 
 open ManyBody (interval)
 
+open BoundarySDP
+
 namespace TNLean.MPS.AreaLaw
 
 /-- Bounded rational coordinate height bounds the complex norm. -/
-theorem HasRationalComplexCoordinatesOfHeight.norm_le_two_mul {H : ℕ} {z : ℂ}
+theorem _root_.BoundarySDP.HasRationalComplexCoordinatesOfHeight.norm_le_two_mul {H : ℕ} {z : ℂ}
     (hz : HasRationalComplexCoordinatesOfHeight H z) : ‖z‖ ≤ 2 * H := by
   obtain ⟨x, y, rfl, hx, hy⟩ := hz
   have hcoord (a : ℚ) (ha : rationalHeight a ≤ H) : |(a : ℝ)| ≤ H := by

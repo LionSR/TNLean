@@ -134,37 +134,6 @@ theorem bondDimension_qutritCopies_ge_of_scalar_error_lt_one {N D : ℕ} (hN : 2
   exact bond_bound_of_amplification (by omega)
     (qutritFamily_scalar_error_lower_bound hN θ hn hm) ha
 
-/-- The optimized scalar error is bounded by the actual full density error,
-with only the target vector assumed to be a unit vector. -/
-private theorem optimizedError_le_actualError
-    {n : Type*} [Fintype n] [DecidableEq n] (η ψ : EuclideanSpace ℂ n)
-    (hη : ‖η‖ = 1) (hψ : ψ ≠ 0) :
-    Real.optimizedPureTraceError (‖inner ℂ η ((‖ψ‖⁻¹ : ℂ) • ψ)‖ ^ 2) ≤
-      Matrix.rectangularTraceNorm
-        (Matrix.euclideanOuterProduct η η - Matrix.euclideanOuterProduct ψ ψ) := by
-  have hη0 : η ≠ 0 := norm_ne_zero_iff.mp (by
-    simpa only [hη] using (one_ne_zero : (1 : ℝ) ≠ 0))
-  have hmin := (Matrix.isLeast_optimizedPureTraceError η ψ hη0 hψ).2 ⟨1, rfl⟩
-  simp only [one_smul, Matrix.rectangularTraceNorm_euclideanOuterProduct_self,
-    hη, one_pow, one_mul, div_one] at hmin
-  simpa only [inner_smul_right, norm_mul, norm_inv, Complex.norm_real,
-    Real.norm_eq_abs, abs_of_nonneg (norm_nonneg ψ), mul_pow, inv_pow,
-    div_eq_mul_inv, mul_comm] using hmin
-
-/-- An error below one from a unit target excludes the zero approximant. -/
-private theorem approximant_ne_zero_of_actualError_lt_one
-    {n : Type*} [Fintype n] [DecidableEq n] (η ψ : EuclideanSpace ℂ n)
-    (hη : ‖η‖ = 1)
-    (herror : Matrix.rectangularTraceNorm
-      (Matrix.euclideanOuterProduct η η - Matrix.euclideanOuterProduct ψ ψ) < 1) :
-    ψ ≠ 0 := by
-  intro hψ
-  have hzero : Matrix.euclideanOuterProduct ψ ψ = 0 := by
-    simp [hψ, Matrix.euclideanOuterProduct]
-  have hone : Matrix.rectangularTraceNorm (Matrix.euclideanOuterProduct η η) = 1 := by
-    simp only [Matrix.rectangularTraceNorm_euclideanOuterProduct_self, hη, one_pow]
-  simp only [hzero, sub_zero, hone, lt_self_iff_false] at herror
-
 /-- The full trace error of an arbitrary MPS approximation forces exponential
 bond dimension. Source: arXiv:0705.0292v2, lines 421–479. The constant two
 strengthens the printed constant eight, and the approximant need not be normalized. -/

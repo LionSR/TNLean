@@ -17,6 +17,8 @@ Materializing a row concatenates the arithmetic records of its coordinates.
 A scalar product at each coordinate adds one complex product to its preceding prefix.
 -/
 
+open BoundarySDP
+
 namespace TNLean.MPS.AreaLaw.RationalArithmeticTrace
 
 /-- Each operation recorded when storing a row belongs to one coordinate evaluation. -/

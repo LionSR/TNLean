@@ -81,7 +81,7 @@ estimate recorded in~\cite{gap:lvv13_error_reduction_witness_norm}.
 
 \begin{lemma}[Overlap under a perturbation]
     \label{lem:lvv_overlap_perturbation}
-    \lean{TNLean.MPS.AreaLaw.mul_norm_le_norm_inner_of_norm_sub_le}
+    \lean{mul_norm_le_norm_inner_of_norm_sub_le}
     \leanok
     Let $\Gamma$ be a unit vector, let $\varepsilon,\eta\ge0$ and $c>0$,
     and suppose that $\|x\|\ge c$, $\|y-x\|\le\eta$ and
@@ -105,7 +105,7 @@ estimate recorded in~\cite{gap:lvv13_error_reduction_witness_norm}.
 \begin{lemma}[A viable witness from an approximate filter]
     \label{lem:lvv_filter_witness}
     \lean{TNLean.MPS.AreaLaw.isViable_errorReductionSet_of_witness,
-        TNLean.MPS.AreaLaw.norm_inner_le_norm_toEuclideanLin_of_fixed,
+        Matrix.norm_inner_le_norm_toEuclideanLin_of_fixed,
         TNLean.MPS.AreaLaw.IsViable.errorReduction,
         TNLean.MPS.AreaLaw.IsViableMPS.errorReduction}
     \leanok

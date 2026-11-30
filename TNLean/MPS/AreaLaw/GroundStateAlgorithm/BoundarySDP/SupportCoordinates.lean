@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.RationalMatrixMeshes
+import QICLean.Channel.BoundarySDP.RationalMatrixMeshes
+import QICLean.Channel.BoundarySDP.SemidefiniteRepair
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
+import TNLean.MPS.AreaLaw.ViableSet.Span
+import TNLean.MPS.AreaLaw.ViableSet.LeftCoordinates
+import TNLean.MPS.AreaLaw.ViableSet.Endpoints
+import TNLean.MPS.Tensor.VaryingBond.IsometricChain
 
 /-!
 # Rational coordinates for the retained support
@@ -12,7 +18,7 @@ This is part of the finite-precision analysis of the boundary optimization in
 Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 -/
 
-open Matrix
+open Matrix BoundarySDP
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
 open ManyBody (interval_mono)
 
@@ -209,5 +215,25 @@ theorem norm_boundarySupportMatrixOfCoordinates_sub_apply_le
         Matrix.sub_apply, Matrix.col, Finset.sum_apply]
     _ ≤ ‖e‖ := PiLp.norm_apply_le e x
     _ ≤ θ := h j p.2
+
+/-- For the LVV support compression at a chain cut, the semidefinite program has at most
+`(|S| m)² + 2 (q m)²` real scalar coordinates and total cone order at most
+`|S| m + 2 q m`.  Thus its matrix dimensions are polynomial in the retained support size,
+the local dimension, and the actual bond dimension. -/
+theorem chain_compressedBoundarySDP_size_le
+    {L q k m n : ℕ} (S : Finset (LeftBlockVector L q k)) (hq : 1 ≤ q)
+    (hn : n ≤ S.card * m) :
+    let r := Fintype.card (CutSite L q k × Fin m)
+    compressedBoundarySDPRealCoordinateCount n r ≤
+        compressedBoundarySDPRealCoordinateCount (S.card * m) (q * m) ∧
+      compressedBoundarySDPTotalConeOrder n r ≤
+        compressedBoundarySDPTotalConeOrder (S.card * m) (q * m) := by
+  classical
+  intro r
+  have hr : r ≤ q * m := by
+    simpa only [r, Fintype.card_prod, Fintype.card_fin] using
+      Nat.mul_le_mul (card_cutSite_le (L := L) (k := k) hq) (Nat.le_refl m)
+  exact ⟨compressedBoundarySDPRealCoordinateCount_le hn hr,
+    compressedBoundarySDPTotalConeOrder_le hn hr⟩
 
 end TNLean.MPS.AreaLaw

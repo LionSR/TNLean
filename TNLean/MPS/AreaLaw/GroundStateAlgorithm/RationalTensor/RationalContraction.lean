@@ -21,12 +21,14 @@ and multiplying by the scalar cap gives the physical coefficient,
 including at length zero.
 -/
 
-open Matrix
+open Matrix BoundarySDP
 open scoped BigOperators Matrix
 
 namespace TNLean.MPS.AreaLaw
 
 namespace RationalRectMatrixCode
+
+open BoundarySDP.RationalRectMatrixCode
 
 /-- Multiply a rational row by a rectangular rational matrix. -/
 def rowMul {m n : Type*} [Fintype m] (v : m → ℚ × ℚ)

@@ -18,6 +18,8 @@ This is the grouping of Hastings, arXiv:cond-mat/0508554v3, Section II,
 lines 609–628 and 668–720.
 -/
 
+open Matrix
+
 namespace TNLean.MPS.AreaLaw.LocalSolution
 
 /-- The edge joining the two halves of block `k` at level `m+1`.
