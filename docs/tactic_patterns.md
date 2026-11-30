@@ -5546,7 +5546,6 @@ spectral split → block extraction → MPV calculation → strict bounds
 - **Abstraction:** a coordinate lemma for regrouping active direct sums with
   one-dimensional zero complements, if a second example requires the same
   construction.
-
 ### Finite-domain `Equiv.ofBijective` obligations via `fin_cases k <;> decide` — candidate
 - **Pattern:** construct an equivalence between small `Fin`-indexed edge/index
   sets on a concrete finite lattice via `Equiv.ofBijective` whose injectivity
@@ -5559,3 +5558,17 @@ spectral split → block extraction → MPV calculation → strict bounds
 - **Abstraction (proposed):** a tiny finite-index `Equiv.ofBijective` wrapper or
   `fin_cases`/`decide` helper once a second concrete lattice example file
   repeats the same pattern.
+
+### Weight-relative overlap normalization — candidate (2026-11-16)
+
+- **Seen:** `MPS/Preparation/BlockSum/RepeatedOverlappingBlockWeights.lean` and
+  `MPS/Preparation/BlockSum/RepeatedSecondOrderBlockError.lean` (issue #10571).
+- **Pattern:** Expand `z_j = ∑ k, β_k w_jk`, subtract `∑ j, ‖β_j‖²`, and bound
+  the quadratic-form error divided by that positive sum by
+  `∑ j k, ‖w_jk - δ_jk‖`. The estimate is uniform when the power sums nearly cancel.
+- **Proposed abstraction:** A norm estimate for the normalized quadratic form
+  can replace the two local `hSz` proofs if a third consumer occurs.
+- **Notes:** The polar-state transport already uses
+  `sum_star_copyApproxVector_mul_mpv` and
+  `inv_mul_norm_le_norm_of_sum_norm_sq_le_one`.
+- **Decision:** Two occurrences; leave as a candidate. No new tactic is needed.
