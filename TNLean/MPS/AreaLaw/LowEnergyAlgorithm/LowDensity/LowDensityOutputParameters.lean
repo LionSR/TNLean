@@ -370,8 +370,9 @@ bound below).
 `r = dim G(η_LD)` in Theorem `t:alg2` cannot hold in general for local Hamiltonians with
 `0 ≤ h_i ≤ 1`, as proved by `exists_chain_no_orthonormal_full_window_energy_le` on a two-qubit
 chain (`L = 2, q = 2`, `η_LD = 1`, `μ = 1/2`, `δ = 1/100`). Setting
-`w = μ / (3 (⌈log₂ L⌉ + 1))` aligns the shortened window exactly with `η_LD - μ`, giving the sharp
-extractable count `dim G(η_LD - μ)` (`exists_low_density_tree_algorithm_output_exact_margin`),
+`w = μ / (3 (⌈log₂ L⌉ + 1))` aligns the shortened window exactly with `η_LD - μ`, giving the
+guaranteed extractable count `dim G(η_LD - μ)`
+(`exists_low_density_tree_algorithm_output_exact_margin`),
 matching the subspace `H_{[ε₀, ε₀ + η - μ]}` cited in the remark after the theorem (line 1880).
 The states are an orthonormal basis of the Ritz space of the refinement, not eigenstates, as that
 remark also says. **Scope restriction (sampling and tree structure):** as in

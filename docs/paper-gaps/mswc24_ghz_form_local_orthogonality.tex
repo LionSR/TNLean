@@ -5,10 +5,10 @@
 \input{command}
 \title{GHZ Form of the Fixed-Point State: Canonical Pairs and the Finite-Block Obstruction}
 \author{}
-\date{2026-11-29}
+\date{2026-11-30}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{What the source states}
 Let $A^i=\bigoplus_{j=1}^b\operatorname{diag}(\mu_{j,1},\dots,\mu_{j,m_j})
@@ -129,7 +129,7 @@ see \cite{gap:mswc24_block_form_mixed_overlap}.\footnote{Formal declarations:
 This is a nondegenerate obstruction to the proposed finite block form,
 not a counterexample to local orthogonality of the limiting canonical pairs.
 
-\section{Corrected limiting scope and remaining identification}
+\section{Corrected limiting identification}
 For multiplicity one and unit weights, let
 \begin{align}
     P_\infty&=\sum_jK_j\bigl((\sqrt{\sigma_j})^T\otimes I\bigr)K_j^\dagger.
@@ -152,24 +152,45 @@ The estimate (\ref{eq:mswc24_ghz_polar_limit_rate}) concerns matrices. It does
 not assert equality at finite $q$ or convergence of states uniformly over an
 increasing number of sites.
 
-A separate explicit identification remains to be formalized: read
-$P_\infty$ from (\ref{eq:mswc24_ghz_limiting_positive_part}) as a tensor with
-physical index in $\mathbb C^D\otimes\mathbb C^D$
-and show that its unnormalized periodic vector on $M\geq1$ sites is
-$\sum_j\bigotimes_{k=1}^M\ket{\omega_j}_{R_kL_{k+1}}$, with the same pair
-embeddings and cyclic regrouping. Its normalized GHZ coefficients in the
-unit-weight case would be $b^{-1/2}$ for $b\geq1$. This is an identification
-of the limiting positive-part tensor; the already proved canonical-pair
-GHZ identity does not itself establish it. Weighted or repeated blocks
-require their weight-dependent construction and the corrected coefficients
-(\ref{eq:mswc24_ghz_normalized_weight}), rather than this unit-weight limit.
+The limiting tensor identification is now formalized. Read $P_\infty$ from
+(\ref{eq:mswc24_ghz_limiting_positive_part}) as a matrix product tensor with
+physical index in $\mathbb C^D\otimes\mathbb C^D$: its letter at $(p_L,p_R)$
+has $(l,r)$ entry
+$\sum_j(E_j\sqrt{\sigma_j}E_j^\dagger)_{l,p_L}(E_jE_j^\dagger)_{p_R,r}$, so
+every nonzero entry lies inside a single block $j$ with $r=p_R$. On every ring
+of $M\geq1$ sites, its unnormalized periodic vector is literally
+$\sum_{j=1}^b\bigotimes_{k=1}^M\ket{\omega_j}_{R_kL_{k+1}}$, with the same pair
+embeddings and cyclic bond regrouping, both on physical pairs and on the
+flattened physical alphabet. When each $\sigma_j\geq0$ has trace one, the
+embedded pairs are orthonormal, $W\colon\ket j\mapsto\ket{\omega_j}$ is an
+isometry, and the unnormalized periodic vector has squared norm $b$. For
+$b\geq1$, dividing by $b^{1/2}$ yields a unit vector equal in bond coordinates
+to $W^{\otimes M}\ket{\chi_M}$ with uniform GHZ coefficients $b^{-1/2}$.
+Combining this identification with (\ref{eq:mswc24_ghz_polar_limit_rate}) gives
+both the unit-weight direct-sum statement and the canonical basis-of-normal-tensors
+specialization for $m_j=1$ and $\mu_{j,1}=1$, in which the faithful stationary
+matrices $\sigma_j$ and the mixed-transfer spectral bound are discharged from
+the left-canonical presentation.\footnote{Formal declarations:
+    \leanid{MPSTensor.limitingPosTensor},
+    \leanid{MPSTensor.limitingPosTensor_apply},
+    \leanid{MPSTensor.mpv_ofPhysicalMatrixLM_blockSumPosLimit},
+    \leanid{MPSTensor.mpv_limitingPosTensor},
+    \leanid{MPSTensor.limitingPosTensor_norm_sq},
+    \leanid{MPSTensor.normalized_mpv_limitingPosTensor_norm_sq},
+    \leanid{MPSTensor.normalized_mpv_limitingPosTensor_eq_piKronecker_mulVec_ghzState},
+    \leanid{MPSTensor.exists_norm_polarPos_block_blockSum_ghz}, and
+    \leanid{MPSTensor.IsLeftCanonicalBNTPresentation.exists_norm_polarPos_block_toTensor_ghz}
+    in \doclink{TNLean/MPS/Preparation/BlockSum/LimitingPositivePartGHZ}.}
 
-Issue \#10575 therefore remains open for reconciliation of the source and
-this corrected limiting statement. Its proposed finite positive-part block
-form must not be an acceptance criterion. Local orthogonality of the actual
-canonical pairs and the corrected one-copy GHZ identity are already proved;
-neither the false finite block form nor the uncorrected coefficients of
-(S7) are established by those results.
+Weighted or repeated blocks require their weight-dependent construction and the
+corrected coefficients (\ref{eq:mswc24_ghz_normalized_weight}), rather than this
+unit-weight limit. Issue \#10575 is thus resolved in the corrected limiting
+scope: local orthogonality of the actual canonical pairs, the corrected
+one-copy GHZ identity, the exponential convergence
+(\ref{eq:mswc24_ghz_polar_limit_rate}), and the exact periodic-vector and
+normalized GHZ identification of $P_\infty$ are all proved, while neither the
+false finite-$q$ block form nor the uncorrected coefficients of (S7) are
+established by those results.
 
 \bibliographystyle{alpha}
 \bibliography{references}
