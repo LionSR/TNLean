@@ -206,28 +206,34 @@ rounding choice above; whether another argument recovers the printed
 node bound is not settled by this arithmetic obstruction.
 
 \paragraph{Elimination plan.}
-An $L$-independent output bond dimension $B_{\rm out}$ cannot be obtained by
-replacing the collective-trimming reference space with an $L$-independent one,
-for three independent structural reasons: (i) approximating a global chain
-ground state across all $L-1$ cuts simultaneously to accuracy $\varepsilon$
-requires per-cut error $O(\varepsilon^2/L)$, so even the sharp AKLV
-frustration-free MPS bound grows with $L$ as
-$\exp(\tilde O((\log(L/\varepsilon))^{2/3}))$; (ii) collective trimming on an
-interval of length $L$ accumulates a $\sqrt{L}$ factor across cuts, forcing
-$\xi\le c/(D_{\rm ref}\sqrt{L})$ and trimmed bond $O(\mathrm{count}^2/\xi^2)=\Omega(L)$;
-and (iii) the final raw-filter refinement contracts $1-\|H\|^{-1}H$, where
-extensive chains have $\|H\|=\Theta(L)$ and worst-case spectral gap
-$\gamma/\|H\|=\Omega(\gamma/L)$, so its iteration count and output bond grow
-polynomially in $L$. Theorem~\texttt{t:unique} of \cite{Arad2016RigorousRG}
-achieves $L$-independent bond dimension for the \emph{improving family} of
-Theorem~\texttt{t:aisff} (formalized in item~2 and item~3 above), not an
-$L$-independent output MPS bond dimension. The probabilistic version of the
-third result is proved both for arbitrary per-merge failure $\beta$ and
-explicitly at $\beta=1/L^2$ (overall failure $\le 1/L$); the odd-round
-factor-$\mathcal D$ node-bound overhead ($\mathcal D^2s^2$ vs.\
-$\mathcal Ds^2$ for the frustration-free tree), the computational-complexity
-model (running time), and the block-leaf/single-trim scope restrictions remain
-open.
+Replacing the collective-trimming reference space with an $L$-independent one
+does not by itself remove the $L$-dependence from the current sufficient upper
+bound $B_{\rm out}$ on the output MPS bond dimension, because three sufficient
+estimates in the present argument still depend on $L$: (i) the general AKLV
+frustration-free global MPS approximation upper bound scales with $L$ as
+$\exp(\tilde O((\log(L/\varepsilon))^{2/3}))$ through the per-cut accuracy
+budget $O(\varepsilon^2/L)$ across $L-1$ cuts; (ii) the collective-trimming
+rank upper bound on an interval of length $L$ chooses a truncation tolerance
+$\xi=O(1/(D_{\rm ref}\sqrt{L}))$ to control the $\sqrt{L}$ accumulation across
+cuts, so its sufficient bound $O(\mathrm{count}^2/\xi^2)$ grows at least
+linearly in $L$; and (iii) the final raw-filter refinement contracts
+$1-\|H\|^{-1}H$, where extensive chains have $\|H\|=\Theta(L)$ and normalized
+gap $\gamma/\|H\|=O(\gamma/L)$, so its sufficient iteration-count and output
+bond upper bounds grow polynomially in $L$. These are length dependencies of
+the current sufficient upper-bound arguments rather than necessary lower bounds
+on the true minimal bond dimension of every unique frustration-free ground
+state (for example, a unique frustration-free product ground state has exact
+bond dimension $1$ at every length $L$), so they do not rule out sharper
+instance-specific or global analyses; Theorem~\texttt{t:unique} of
+\cite{Arad2016RigorousRG} itself obtains an $L$-independent bond bound for the
+\emph{improving family} of Theorem~\texttt{t:aisff} (formalized in item~2 and
+item~3 above), rather than an $L$-independent output MPS bond bound. The
+probabilistic version of the third result is proved both for arbitrary
+per-merge failure $\beta$ and explicitly at $\beta=1/L^2$ (overall failure
+$\le 1/L$); the odd-round factor-$\mathcal D$ node-bound overhead
+($\mathcal D^2s^2$ vs.\ $\mathcal Ds^2$ for the frustration-free tree), the
+computational-complexity model (running time), and the block-leaf/single-trim
+scope restrictions remain open.
 
 \bibliographystyle{unsrt}
 \bibliography{references}
