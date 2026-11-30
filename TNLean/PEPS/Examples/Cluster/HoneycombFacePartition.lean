@@ -66,15 +66,6 @@ theorem translatedIncidence : ∀ (k : Fin 4) (i : Fin 6) (w : Site),
     graph.Adj (cellSite (k, i)) w ↔ w = cellSite (k, i - 1) ∨ w = cellSite (k, i + 1) ∨
       w = shift k (exterior i) := by decide
 
-/-- Every translated exterior endpoint lies outside its cell `k`. -/
-theorem exteriorOffCell : ∀ (k : Fin 4) (i j : Fin 6),
-    shift k (exterior i) ≠ cellSite (k, j) := by decide
-
-set_option maxRecDepth 20000 in
-/-- Shifting by any cell offset is a graph automorphism of the `6 × 4` honeycomb torus. -/
-theorem shiftAdj : ∀ (k : Fin 4) (v w : Site),
-    graph.Adj (shift k v) (shift k w) ↔ graph.Adj v w := by decide
-
 open ManyBody (Edge IsRegionBoundaryEdge IsRegionIncidentEdge isRegionBoundaryEdge_touches)
 open scoped BigOperators
 
