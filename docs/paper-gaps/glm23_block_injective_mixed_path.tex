@@ -117,30 +117,103 @@ block states at that point.\footnote{%
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/BlockMixedGroundSpace}.}
 All of these statements carry the separated-sector restriction.
 
+\paragraph{Closed-interval endpoint kernels and uniform gap.}
+Under the same separated-sector hypothesis, the continuous extended two-site
+interaction obtained by placing each block's continuous extended interaction
+$h_x(\gamma)$ on its own two-site diagonal sector and the identity penalty on
+all off-diagonal sectors is continuous on all of $\mathbb R$, coincides with
+the canonical two-site parent interaction on $(0,1)$, and on every ring of
+length $N\ge2$ and every $\gamma\in[0,1]$ has exact kernel equal to the span of
+the block states $\ket{\psi_{A_x(\gamma)}}$ together with one positive spectral
+gap bound uniform over $\gamma\in[0,1]$ and all $N\ge2$. The literal
+canonical parent Hamiltonian of $A(\gamma)$ dominates this continuous extended
+Hamiltonian on $[0,1]$ (with equality on $(0,1)$ and the same kernel at both
+endpoints $\gamma=0,1$), so the literal canonical parent Hamiltonian itself has
+exact kernel $\operatorname{span}\{\ket{\psi_{A_x(\gamma)}}\}$ and a uniform
+positive spectral gap on the entire closed interval $[0,1]$ and all $N\ge2$.%
+\footnote{%
+    \leanid{MPSTensor.MPOSymmetry.continuous_blockMixedParentInteraction},
+    \leanid{MPSTensor.MPOSymmetry.ker_hamiltonian_translationInvariant_blockMixedParentInteraction},
+    \leanid{MPSTensor.MPOSymmetry.ker_hamiltonian_parentRingInteraction_blockMixedTensor_unitInterval},
+    \leanid{MPSTensor.MPOSymmetry.continuous_blockMixed_parentRingInteraction_groundSpace_starProjection_unitInterval},
+    \leanid{MPSTensor.MPOSymmetry.tendsto_blockMixed_groundSpace_starProjection_eq_ker},
+    \leanid{MPSTensor.MPOSymmetry.exists_uniform_blockMixedParentInteraction_gap},
+    and
+    \leanid{MPSTensor.MPOSymmetry.exists_uniform_blockMixed_hamiltonian_parentRingInteraction_unitInterval_gap},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/BlockMixedEndpointGap},
+    built on \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/SectorBlockInteraction}.}
+
+\paragraph{Arbitrary alphabets and joint polar compression.}
+Without any physical sector-separation hypothesis, let the two endpoint block
+families have arbitrary local alphabets $d_0,d_1$ and satisfy simultaneous
+one-site spanning (the one-site letter tuples span $\bigoplus_x\mathcal M_{D^p_x}$).
+The joint polar decomposition $M_p=F_pQ_p$ of the full block-diagonal tensor
+$A_p$ furnishes an isometry $F_p:\mathbb C^{\sum_x (D^p_x)^2}\to\mathbb C^{d_p}$
+($F_p^\dagger F_p=\mathrm{Id}$) whose co-isometric compression
+$F_p^\dagger:\mathbb C^{d_p}\to\mathbb C^{\sum_x (D^p_x)^2}$ maps
+$\operatorname{span}(A_p)=\operatorname{ran}F_p$ isometrically onto the positive
+polar tensor in $\mathbb C^{\sum_x (D^p_x)^2}$ while preserving simultaneous
+one-site spanning, all block action decompositions, and all raw $L$ matrices.
+Constructing the joint mixed tensor and common operators directly on the
+disjoint union of the two endpoint alphabets and the cross-block alphabets
+$\bigoplus_x(\mathbb C^{D^0_x}\otimes\mathbb C^{D^1_x})\oplus
+\bigoplus_x(\mathbb C^{D^1_x}\otimes\mathbb C^{D^0_x})$ yields exact block
+action at every real $\gamma$ and exact MPO fusion (with the original fusion
+multiplicities and fusion rules at every length) whenever the chosen raw $L$
+matrices agree, together with exact periodic endpoint ground spaces and a
+uniform positive periodic endpoint gap at $\gamma=0,1$ for the extended
+two-site joint interaction, with no separated-sector assumption. By contrast,
+an isometry $F:\mathbb C^{\sum_x (D^p_x)^2}\to\mathbb C^{d_p}$ separating the
+blocks into disjoint physical sectors exists (equivalently, joint polar
+compression itself separates the compressed blocks into disjoint coordinate
+sectors) if and only if the original endpoint blocks already have pairwise
+orthogonal physical supports in $\mathbb C^{d_p}$; for generic simultaneously
+spanning non-orthogonal block families, separated sectors cannot be produced by
+any physical isometry.\footnote{%
+    \leanid{MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_actTensor_jointPolarSupportMPO},
+    \leanid{MPSTensor.MPOSymmetry.exists_sectorTensor_eq_jointPolarPosTensor_iff_orthogonal},
+    \leanid{MPSTensor.MPOSymmetry.exists_isometry_sectorSeparated_iff_orthogonal},
+    and
+    \leanid{MPSTensor.MPOSymmetry.exists_wordTupleSpanTop_not_isometrically_sectorSeparated},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarSupport};
+    \leanid{MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_jointMixedMPO_action},
+    \leanid{MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_jointMixedMPO_fusion},
+    \leanid{MPSTensor.MPOSymmetry.isMPOFusionAlgebra_jointMixedMPO},
+    and
+    \leanid{MPSTensor.MPOSymmetry.jointPolar_mixedPath_action_fusion_and_endpoint_gap},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedMPO}.}
+
 The one-site injectivity of the operators $T_a$ on the enlarged space is
 false already for one block, by the counterexample of
-\texttt{glm23\_mixed\_operator\_one\_site\_injectivity.tex}. Open are the
-identification of the limiting projections with the kernels of the
-endpoint Hamiltonians, and a gap there, which the injective case proves
-separately; and the restriction of
-an arbitrary physical alphabet to the span of a block-injective tensor,
-derived for one block in the arbitrary-alphabet construction but not for
-several blocks. The source gives no argument for the ground-space claims
-beyond the injective case.
+\texttt{glm23\_mixed\_operator\_one\_site\_injectivity.tex}. The source gives
+no argument for the ground-space claims beyond the injective case; extending
+the interior $(0,1)$ ground-space and closed-interval uniform-gap theorems to
+arbitrary non-orthogonal block alphabets (without separated physical sectors)
+remains open.
 
 \section{Elimination plan}
 \begin{enumerate}
-    \item The interior ground space, continuity, and compact gaps are
-          proved. Identify the limiting projections at $\gamma=0,1$ with the
-          kernels of the endpoint Hamiltonians, and prove an endpoint gap,
-          as in the injective case.
+    \item \emph{Resolved (separated sectors):} the endpoint kernel
+          identification and uniform closed-interval spectral gap for both the
+          continuous extended parent Hamiltonian and the literal canonical
+          parent Hamiltonian on $[0,1]$ and all $N\ge2$ are formalized in
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/BlockMixedEndpointGap}.
     \item State any commutation of $H(\gamma)$ with the common operators
           under the adjoint-closure restriction of
           \texttt{glm23\_mixed\_path\_parent\_commutation.tex}, or replace
           the canonical parent by the symmetrized parent.
-    \item Derive the restriction to the span of the tensor for several
-          blocks with arbitrary alphabets, from a simultaneous span of the
-          blocks, as in the one-block polar construction.
+    \item \emph{Resolved (polar compression, action, and fusion):} joint polar
+          compression for arbitrary alphabets under simultaneous one-site
+          spanning, exact block action, and exact MPO fusion without sector
+          separation are formalized in
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarSupport}
+          and
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedMPO},
+          together with exact periodic endpoint ground spaces and gaps at
+          $\gamma=0,1$ and the exact orthogonal-support characterization of
+          when polar compression produces separated sectors. Extending the
+          interior $(0,1)$ ground-space and closed-interval uniform-gap
+          theorems to that non-separated joint path remains open.
 \end{enumerate}
 
 \bibliographystyle{alpha}

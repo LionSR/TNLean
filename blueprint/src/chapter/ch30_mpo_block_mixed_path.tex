@@ -52,8 +52,9 @@ $E^p_x\otimes E^p_x$; it is extended by zero on the other summands of
 $\mathcal H_p$. This is a restriction beyond the source: line 1584
 restricts the local space only to the span of the whole tensor $A_p$, and
 for several blocks the separation of that span into block sectors is not
-derived here \cite{gap:glm23_block_injective_mixed_path}. Every statement
-of this section is made under this restriction. Put $F_x=E^0_x\oplus E^1_x$ and
+derived here \cite{gap:glm23_block_injective_mixed_path}. The first part of
+this section works under this restriction; the final two lemmas remove it for
+arbitrary shared alphabets. Put $F_x=E^0_x\oplus E^1_x$ and
 $\mathcal H=\bigoplus_xF_x\otimes F_x$. The endpoint operators
 $T_{p,a}$ act on $\mathcal H_p$ and have bond spaces
 $K_{p,a}=\C^{\chi_{p,a}}$; write $T^{yx}_{p,a}$ for the part of $T_{p,a}$
@@ -342,8 +343,221 @@ case.
 \end{proof}
 
 The claim that the operators $T_a$ are injective is not treated in this
-section, nor are the kernels and gaps of the endpoint Hamiltonians. The
-source does not show that $H(\gamma)$ commutes with the periodic operators
-of $T_a$, and the one-block case of this construction is the injective
-interpolation, for which the canonical parent need not commute with a
-non-unitary symmetry; see \cite{gap:glm23_block_injective_mixed_path}.
+section. The endpoint kernels, uniform closed-interval spectral gaps, and
+elimination of the sector-separation restriction are proved next; the
+commutation of $H(\gamma)$ with the periodic operators of $T_a$ inherits
+the adjoint-closure restriction of the single-block case
+\cite{gap:glm23_block_injective_mixed_path}.
+
+\begin{lemma}[Sector-decomposed interactions and closed-interval block-mixed gap]
+    \label{lem:mpo_block_mixed_endpoint_gap}
+    \lean{MPSTensor.MPOSymmetry.sectorEmbedCfgEmb,
+        MPSTensor.MPOSymmetry.sectorEmbedMatrix,
+        MPSTensor.MPOSymmetry.cfgSector,
+        MPSTensor.MPOSymmetry.sectorOffDiagProj,
+        MPSTensor.MPOSymmetry.sectorBlockInteraction,
+        MPSTensor.MPOSymmetry.posSemidef_sectorBlockInteraction,
+        MPSTensor.MPOSymmetry.sectorBlockInteraction_mono,
+        MPSTensor.MPOSymmetry.toMatrix'_parentInteraction_toTensorFromBlocks_sectorTensor,
+        MPSTensor.MPOSymmetry.ker_hamiltonian_translationInvariant_sectorBlockInteraction,
+        MPSTensor.MPOSymmetry.forall_hasEigenvalue_hamiltonian_translationInvariant_sectorBlockInteraction,
+        MPSTensor.MPOSymmetry.mixedEndpointParentInteraction_zero_le_canonical_le_left,
+        MPSTensor.MPOSymmetry.mixedEndpointParentInteraction_one_le_canonical_le_right,
+        MPSTensor.MPOSymmetry.mixedEndpoint_canonical_ker_and_ge_extended,
+        MPSTensor.MPOSymmetry.blockMixedParentInteraction,
+        MPSTensor.MPOSymmetry.continuous_blockMixedParentInteraction,
+        MPSTensor.MPOSymmetry.blockMixedParentInteraction_eq_toMatrix'_parentInteraction,
+        MPSTensor.MPOSymmetry.ker_hamiltonian_translationInvariant_blockMixedParentInteraction,
+        MPSTensor.MPOSymmetry.ker_hamiltonian_parentRingInteraction_blockMixedTensor_unitInterval,
+        MPSTensor.MPOSymmetry.continuous_blockMixedParentInteraction_groundSpace_starProjection,
+        MPSTensor.MPOSymmetry.continuous_blockMixed_parentRingInteraction_groundSpace_starProjection_unitInterval,
+        MPSTensor.MPOSymmetry.tendsto_blockMixed_groundSpace_starProjection_eq_ker,
+        MPSTensor.MPOSymmetry.exists_uniform_blockMixedParentInteraction_gap,
+        MPSTensor.MPOSymmetry.exists_uniform_blockMixed_hamiltonian_parentRingInteraction_unitInterval_gap}
+    \leanok
+    \uses{thm:mpo_block_mixed_ground_space}
+    Assume the separated-sector hypotheses of
+    Lemma~\ref{thm:mpo_block_mixed_ground_space}. Given positive semidefinite
+    two-site sector interactions $h_x$ on $(F_x\otimes F_x)^{\otimes 2}$,
+    define the assembled two-site interaction
+    \begin{align}
+        h_{\rm blk}
+         & =\Id-\sum_x E_x(\Id-h_x)E_x^\dagger,
+        \label{eq:mpo_sector_block_interaction}
+    \end{align}
+    where $E_x$ is the isometric two-site embedding of sector $x$. Then
+    $h_{\rm blk}\ge 0$ is monotone in $(h_x)$, equals the canonical two-site
+    parent of a sector-separated block sum when each $h_x$ is the canonical
+    two-site parent of its block, has periodic kernel equal to the direct sum
+    of the embedded per-sector periodic kernels, and inherits a periodic gap
+    $\min(1,\min_x\delta_x)$ from per-sector gaps $\delta_x$ (with unit
+    penalty on mixed-sector configurations). Taking $h_x$ to be the
+    continuous extended single-block interaction of block $x$ yields a
+    continuous family $h_{\rm blk}(\gamma)$ on $[0,1]$ agreeing with the
+    canonical parent of $A(\gamma)$ on $(0,1)$ and lying below the literal
+    canonical parent at $\gamma\in\{0,1\}$. Consequently, for every
+    $\gamma\in[0,1]$ and every ring length $N\ge 2$:
+    \begin{enumerate}
+        \item the kernel of the literal canonical parent Hamiltonian
+              $H(\gamma)$ equals the span of the block states
+              $\{\ket{V^{(N)}(A_x(\gamma))}\}$, identifying the limiting
+              ground projections of
+              Lemma~\ref{thm:mpo_block_mixed_ground_space} at
+              $\gamma_0\in\{0,1\}$ with the actual endpoint ground-space
+              projections of $H(0)$ and $H(1)$;
+        \item the ground projection of $H(\gamma)$ is continuous on the
+              entire closed interval $[0,1]$;
+        \item there exists one $\delta>0$ such that for all $\gamma\in[0,1]$
+              and all $N\ge 2$, every nonzero eigenvalue of both the
+              extended Hamiltonian and the canonical parent Hamiltonian
+              $H(\gamma)$ is at least $\delta$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_mixed_uniform_periodic_path_gap,thm:mpo_mixed_periodic_endpoint_gaps,thm:mpo_mixed_first_support,thm:mpo_mixed_second_endpoint_comparison,def:mpo_mixed_extended_support,thm:mpo_mixed_support_continuity}
+    Decomposing any ring configuration by its sector word $f:\{0,\dots,N-1\}\to X$
+    splits the periodic Hamiltonian of (\ref{eq:mpo_sector_block_interaction})
+    into orthogonal blocks: constant sector words restrict to the single-block
+    periodic Hamiltonian of sector $x$, while every non-constant sector word
+    has at least one cyclic boundary pair in distinct sectors and therefore
+    receives a penalty of at least $1$. At the single-block endpoints
+    $\gamma\in\{0,1\}$, the canonical two-site support lies between the
+    embedded endpoint support and the continuous extended support, sandwiching
+    the literal canonical two-site interaction between the extended
+    interaction and the embedded endpoint parent. Monotonicity of
+    (\ref{eq:mpo_sector_block_interaction}) lifts both kernel equality and
+    the operator lower bound to the periodic block-sum Hamiltonian on the
+    entire closed interval $[0,1]$, transferring the uniform single-block
+    closed-interval gap across all blocks and all ring lengths $N\ge 2$.
+\end{proof}
+
+To eliminate the separated-sector restriction for arbitrary shared physical
+alphabets $\C^{d_0},\C^{d_1}$, consider simultaneously spanning families
+$(A^p_x)_{x\in X}$ satisfying $\operatorname{span}_i\bigoplus_x(A^p_x)^i
+    =\bigoplus_x\MN{D^p_x}$.
+
+\begin{lemma}[Joint polar support compression and sector-separation characterization]
+    \label{lem:mpo_joint_polar_support}
+    \lean{MPSTensor.MPOSymmetry.jointPhysicalMatrix,
+        MPSTensor.MPOSymmetry.jointPolarIsoMatrix,
+        MPSTensor.MPOSymmetry.jointPolarPosTensor,
+        MPSTensor.MPOSymmetry.jointPolarSupportMPO,
+        MPSTensor.MPOSymmetry.jointPhysicalMatrix_apply,
+        MPSTensor.MPOSymmetry.rotatePhysical_jointPolarIsoMatrix_jointPolarPosTensor,
+        MPSTensor.MPOSymmetry.injective_mulVec_jointPhysicalMatrix_of_wordTupleSpanTop,
+        MPSTensor.MPOSymmetry.isIsometry_jointPolarIsoMatrix_of_wordTupleSpanTop,
+        MPSTensor.MPOSymmetry.rotatePhysical_conjTranspose_jointPolarIsoMatrix,
+        MPSTensor.MPOSymmetry.rotatePhysical_jointPolarIsoMatrix_mul_conjTranspose,
+        MPSTensor.MPOSymmetry.wordTupleSpanTop_jointPolarPosTensor,
+        MPSTensor.MPOSymmetry.linearIndependent_jointPolarPosTensor,
+        MPSTensor.MPOSymmetry.jointPolarIsoMatrix_mul_physicalSlice_of_isBiorthogonalDecomposition,
+        MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_actTensor_jointPolarSupportMPO,
+        MPSTensor.MPOSymmetry.IsBiorthogonalDecomposition.mulTensor_jointPolarSupportMPO,
+        MPSTensor.MPOSymmetry.exists_sectorTensor_eq_jointPolarPosTensor_iff_orthogonal,
+        MPSTensor.MPOSymmetry.exists_isometry_sectorSeparated_iff_orthogonal,
+        MPSTensor.MPOSymmetry.exists_wordTupleSpanTop_not_isometrically_sectorSeparated}
+    \leanok
+    \uses{thm:ldpolar_tensor_decomposition}
+    Let $A_x$ ($x\in X$) be tensors on a shared physical space $\C^d$ with
+    bond dimensions $D_x$ whose one-site letters simultaneously span
+    $\bigoplus_x\MN{D_x}$. Write $M:\C^{\sum_x D_x^2}\to\C^d$ for the
+    joint physical coefficient matrix and $M=FQ$ for its polar
+    decomposition, defining compressed blocks $B_x=F^\dagger A_x$ on
+    $\C^{\sum_x D_x^2}$ and compressed operators $S=F^\dagger TF$. Then:
+    \begin{enumerate}
+        \item $F^\dagger F=\Id$, $FB_x=A_x$, and the $\sum_x D_x^2$ joint
+              letters of $(B_x)$ are linearly independent and simultaneously
+              span $\bigoplus_x\MN{D_x}$;
+        \item every operator $T$ admitting exact block action decompositions
+              on $(A_x)$ preserves the joint physical support
+              ($FF^\dagger sF=sF$ on every physical slice $s$), so both exact
+              action decompositions and exact fusion decompositions compress
+              to $(B_x)$ and $(S_a)$ with the exact same action and fusion
+              maps;
+        \item there exists an isometry $F':\C^{\sum_x D_x^2}\to\C^d$
+              separating $(A_x)$ into disjoint physical sectors (equivalently,
+              the joint polar-compressed family $(B_x)$ itself occupies
+              disjoint coordinate sectors) if and only if the per-block
+              physical supports in $\C^d$ are pairwise orthogonal
+              ($\sum_i\overline{(A_x)^i_{ab}}(A_y)^i_{cd}=0$ for $x\ne y$);
+              in particular, simultaneous spanning alone does not force
+              isometric sector separation, as witnessed by an explicit
+              two-block counterexample with $d=2$ and $D_0=D_1=1$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_support_invariance,thm:mpo_physical_basis_action,thm:ldpolar_tensor_decomposition,thm:ldp_polar_uniqueness}
+    Simultaneous one-site spanning implies that the rows of $M$ span the
+    dual space, hence $M$ is injective and its polar factor $F$ is an
+    isometry with $Q>0$. Because $FF^\dagger A_x=A_x$, linear independence
+    of the joint letters of $(B_x)$ forces every physical slice $s$ of an
+    exactly acting operator to satisfy $FF^\dagger sF=sF$, which transfers
+    action and fusion decompositions through
+    Lemma~\ref{thm:mpo_physical_basis_action}. Isometric sector separation
+    forces block-diagonality of the Gram matrix $M^\dagger M$, while
+    conversely block-diagonality of $M^\dagger M$ makes the positive polar
+    factor $Q$ block-diagonal so that $F$ separates $(A_x)$ into disjoint
+    coordinate sectors. Taking $A_0=(1,1)$ and $A_1=(0,1)$ on $\C^2$ gives
+    simultaneous spanning with inner product $1\ne 0$.
+\end{proof}
+
+\begin{lemma}[Common operator action and fusion without sector separation]
+    \label{lem:mpo_joint_mixed_mpo}
+    \lean{MPSTensor.MPOSymmetry.jointMixedMPOLetter,
+        MPSTensor.MPOSymmetry.jointMixedMPO,
+        MPSTensor.MPOSymmetry.jointMixedMPO_equivFin,
+        MPSTensor.MPOSymmetry.jointMixedMPOLetter_action,
+        MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_jointMixedMPO_action,
+        MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_jointMixedMPO_fusion,
+        MPSTensor.MPOSymmetry.isMPOFusionAlgebra_jointMixedMPO,
+        MPSTensor.MPOSymmetry.jointPolar_mixedPath_action_fusion_and_endpoint_gap}
+    \leanok
+    \uses{lem:mpo_joint_polar_support,def:mpo_joint_mixed_family,def:mpo_joint_mixed_support}
+    For arbitrary shared endpoint alphabets $\C^{d_0},\C^{d_1}$ with no
+    physical sector-separation hypothesis, define the common operator
+    $T^{\rm joint}_a$ on the four-summand physical space
+    $\C^{d_0}\oplus\bigl(\bigoplus_x\C^{D^0_x}\otimes\C^{D^1_x}\bigr)
+        \oplus\bigl(\bigoplus_x\C^{D^1_x}\otimes\C^{D^0_x}\bigr)\oplus\C^{d_1}$
+    by keeping $T_{0,a}$ and $T_{1,a}$ on the diagonal summands and placing
+    the endpoint action contractions on the two cross summands. Then:
+    \begin{enumerate}
+        \item $T^{\rm joint}_a$ acts on every block of the joint mixed
+              interpolation of Definition~\ref{def:mpo_joint_mixed_family}
+              at every real $\gamma\in\R$ by an exact biorthogonal
+              decomposition with the same direct-sum analysis and synthesis
+              maps;
+        \item under simultaneous one-site spanning of both arbitrary-alphabet
+              endpoint families, positive block dimensions, and equal raw
+              action $L$ matrices, $(T^{\rm joint}_a)$ satisfies exact fusion
+              and realizes the original periodic fusion algebra at every
+              length;
+        \item applying joint polar compression from
+              Lemma~\ref{lem:mpo_joint_polar_support} preserves exact block
+              action and exact periodic fusion algebra on the compressed
+              shared-alphabet path, and yields exact periodic endpoint ground
+              spaces and a uniform positive periodic gap at both endpoints
+              $\gamma=0,1$ for the extended two-site joint interaction of
+              Definition~\ref{def:mpo_joint_mixed_support}, without any
+              sector-separation assumption.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_joint_polar_support,thm:mpo_block_mixed_action,thm:mpo_block_mixed_fusion,thm:mpo_block_mixed_fusion_cross,thm:mpo_joint_both_periodic_endpoints}
+    On each of the four physical summands, the action computation reduces
+    to the endpoint action decomposition on the diagonal summands and to
+    the direct contraction of the cross-sector definitions on the off-diagonal
+    summands, with the diagonal interpolation weight pulled through the
+    block-diagonal analysis maps. Simultaneous one-site spanning supplies
+    the per-block injectivity and comparison relations of
+    Lemma~\ref{thm:mpo_block_mixed_fusion_cross} directly on the shared
+    alphabets, giving exact fusion of the cross blocks while the diagonal
+    blocks inherit endpoint fusion. Compressing the arbitrary-alphabet
+    inputs by Lemma~\ref{lem:mpo_joint_polar_support} preserves simultaneous
+    spanning, exact actions, and exact fusion, and combines with
+    Lemma~\ref{thm:mpo_joint_both_periodic_endpoints} to give the periodic
+    endpoint kernels and uniform endpoint gap of the extended two-site joint
+    interaction.
+\end{proof}
