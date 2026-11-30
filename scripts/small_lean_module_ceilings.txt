@@ -19,7 +19,7 @@ MPS/Symmetry            15
 MPS/Tensor              8
 MPS/Transfer            4
 Network                 3
-PEPS/Approximation      16
+PEPS/Approximation      15
 PEPS/AreaLaw            38
 PEPS/FundamentalTheorem 7
 PEPS/Graph              1
