@@ -97,10 +97,11 @@ original displacement.
 
 Source context: Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix,
 line 2308, before the Schumacher--Werner structure theorem. -/
-lemma blocked_nearest_neighbor {d L : ℕ} [NeZero d] [NeZero L]
-    {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d} {𝓝 : Finset ℤ}
+lemma blocked_nearest_neighbor {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    {L : ℕ} [NeZero L]
+    {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α} {𝓝 : Finset ℤ}
     (hω : PropagatesWithin ω 𝓝) (h𝓝 : ∀ n ∈ 𝓝, Int.natAbs n < L) :
-    PropagatesWithin (blockedAutomorphism d L ω) (Finset.Icc (-1) 1) :=
+    PropagatesWithin (blockedAutomorphism α L ω) (Finset.Icc (-1) 1) :=
   hω.blocked.mono (blockedNeighborhood_subset_Icc_one L 𝓝 h𝓝)
 
 end PropagatesWithin
@@ -112,11 +113,11 @@ blocking.  The witness is one more than the supremum of the absolute displacemen
 
 Source context: Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix,
 line 2308, before the Schumacher--Werner structure theorem. -/
-theorem exists_blocked_nearest_neighbor {d : ℕ} [NeZero d]
-    {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
+theorem exists_blocked_nearest_neighbor {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
     (hω : HasFinitePropagation ω) :
     ∃ (L : ℕ) (_ : NeZero L),
-      PropagatesWithin (blockedAutomorphism d L ω) (Finset.Icc (-1) 1) := by
+      PropagatesWithin (blockedAutomorphism α L ω) (Finset.Icc (-1) 1) := by
   obtain ⟨𝓝, h𝓝⟩ := hω
   let L := 𝓝.sup Int.natAbs + 1
   let _ : NeZero L := ⟨Nat.succ_ne_zero _⟩
@@ -134,12 +135,12 @@ construct the Schumacher--Werner support algebras or circuit, nor an MPU standar
 
 Source context: Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix,
 line 2308, before the Schumacher--Werner structure theorem. -/
-theorem exists_blocked_nearest_neighbor {d : ℕ} [NeZero d]
-    {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
+theorem exists_blocked_nearest_neighbor {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
     (hω : IsQCA ω) :
     ∃ (L : ℕ) (_ : NeZero L),
-      IsQCA (blockedAutomorphism d L ω) ∧
-        PropagatesWithin (blockedAutomorphism d L ω) (Finset.Icc (-1) 1) := by
+      IsQCA (blockedAutomorphism α L ω) ∧
+        PropagatesWithin (blockedAutomorphism α L ω) (Finset.Icc (-1) 1) := by
   obtain ⟨L, hL, hprop⟩ := hω.hasFinitePropagation.exists_blocked_nearest_neighbor
   exact ⟨L, hL, hω.blocked, hprop⟩
 

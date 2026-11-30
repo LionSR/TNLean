@@ -44,26 +44,26 @@ namespace SpinChain
 /-! ### Canonical tripartite coordinates -/
 
 /-- Configurations on three pairwise disjoint regions, in left--middle--right order. -/
-def Config.disjointTripleEquiv {d : ℕ} {Λ Γ Δ : Finset ℤ}
+def Config.disjointTripleEquiv {α : Type*} {Λ Γ Δ : Finset ℤ}
     (hΛΓ : Disjoint Λ Γ) (hΛΓΔ : Disjoint (Λ ∪ Γ) Δ) :
-    Config d ((Λ ∪ Γ) ∪ Δ) ≃ (Config d Λ × Config d Γ) × Config d Δ :=
+    Config α ((Λ ∪ Γ) ∪ Δ) ≃ (Config α Λ × Config α Γ) × Config α Δ :=
   (Config.disjointUnionEquiv hΛΓΔ).trans
-    ((Config.disjointUnionEquiv hΛΓ).prodCongr (Equiv.refl (Config d Δ)))
+    ((Config.disjointUnionEquiv hΛΓ).prodCongr (Equiv.refl (Config α Δ)))
 
 /-- Local observables on three pairwise disjoint regions, in left--middle--right matrix
 coordinates. -/
-noncomputable def tripartiteLocalAlgebraEquiv {d : ℕ} {Λ Γ Δ : Finset ℤ}
-    (hΛΓ : Disjoint Λ Γ) (hΛΓΔ : Disjoint (Λ ∪ Γ) Δ) :
-    LocalAlgebra d ((Λ ∪ Γ) ∪ Δ) ≃⋆ₐ[ℂ]
-      Matrix ((Config d Λ × Config d Γ) × Config d Δ)
-        ((Config d Λ × Config d Γ) × Config d Δ) ℂ :=
+noncomputable def tripartiteLocalAlgebraEquiv {α : Type*} [Fintype α] [DecidableEq α]
+    {Λ Γ Δ : Finset ℤ} (hΛΓ : Disjoint Λ Γ) (hΛΓΔ : Disjoint (Λ ∪ Γ) Δ) :
+    LocalAlgebra α ((Λ ∪ Γ) ∪ Δ) ≃⋆ₐ[ℂ]
+      Matrix ((Config α Λ × Config α Γ) × Config α Δ)
+        ((Config α Λ × Config α Γ) × Config α Δ) ℂ :=
   (CStarMatrix.reindexₐ ℂ ℂ (Config.disjointTripleEquiv hΛΓ hΛΓΔ)).trans
     CStarMatrix.ofMatrixStarAlgEquiv.symm
 
 /-- Equality on the complement of the last two regions is equality on the first region. -/
-private lemma Config.restrict_sdiff_union_right_eq_iff {d : ℕ} {Λ Γ Δ : Finset ℤ}
+private lemma Config.restrict_sdiff_union_right_eq_iff {α : Type*} {Λ Γ Δ : Finset ℤ}
     (hΛΓ : Disjoint Λ Γ) (hΛΓΔ : Disjoint (Λ ∪ Γ) Δ)
-    (u v : Config d ((Λ ∪ Γ) ∪ Δ)) :
+    (u v : Config α ((Λ ∪ Γ) ∪ Δ)) :
     restrict (Finset.sdiff_subset : ((Λ ∪ Γ) ∪ Δ) \ (Γ ∪ Δ) ⊆ (Λ ∪ Γ) ∪ Δ) u =
         restrict Finset.sdiff_subset v ↔
       restrict (show Λ ⊆ (Λ ∪ Γ) ∪ Δ by simp) u =
@@ -89,9 +89,9 @@ private lemma Config.restrict_sdiff_union_right_eq_iff {d : ℕ} {Λ Γ Δ : Fin
 /-- Restriction of reconstructed tripartite coordinates to the first region recovers the left
 coordinate. -/
 @[simp]
-private lemma Config.restrict_disjointTripleEquiv_symm_left {d : ℕ} {Λ Γ Δ : Finset ℤ}
+private lemma Config.restrict_disjointTripleEquiv_symm_left {α : Type*} {Λ Γ Δ : Finset ℤ}
     (hΛΓ : Disjoint Λ Γ) (hΛΓΔ : Disjoint (Λ ∪ Γ) Δ)
-    (x : (Config d Λ × Config d Γ) × Config d Δ) :
+    (x : (Config α Λ × Config α Γ) × Config α Δ) :
     restrict (show Λ ⊆ (Λ ∪ Γ) ∪ Δ by simp)
         ((disjointTripleEquiv hΛΓ hΛΓΔ).symm x) = x.1.1 := by
   calc
@@ -106,9 +106,9 @@ private lemma Config.restrict_disjointTripleEquiv_symm_left {d : ℕ} {Λ Γ Δ 
 
 /-- Restriction of reconstructed tripartite coordinates to the last two regions recovers the
 middle--right pair. -/
-private lemma Config.restrict_disjointTripleEquiv_symm_right {d : ℕ} {Λ Γ Δ : Finset ℤ}
+private lemma Config.restrict_disjointTripleEquiv_symm_right {α : Type*} {Λ Γ Δ : Finset ℤ}
     (hΛΓ : Disjoint Λ Γ) (hΛΓΔ : Disjoint (Λ ∪ Γ) Δ)
-    (x : (Config d Λ × Config d Γ) × Config d Δ) :
+    (x : (Config α Λ × Config α Γ) × Config α Δ) :
     restrict (show Γ ∪ Δ ⊆ (Λ ∪ Γ) ∪ Δ by simp)
         ((disjointTripleEquiv hΛΓ hΛΓΔ).symm x) =
       (disjointUnionEquiv
@@ -131,14 +131,14 @@ private lemma Config.restrict_disjointTripleEquiv_symm_right {d : ℕ} {Λ Γ Δ
 
 /-- In canonical tripartite coordinates, inclusion from the first two regions is the natural
 left overlapping lift. -/
-theorem tripartiteLocalAlgebraEquiv_localInclusion_left {d : ℕ}
+theorem tripartiteLocalAlgebraEquiv_localInclusion_left {α : Type*} [Fintype α] [DecidableEq α]
     {Λ Γ Δ : Finset ℤ} (hΛΓ : Disjoint Λ Γ) (hΛΓΔ : Disjoint (Λ ∪ Γ) Δ)
-    (A : LocalAlgebra d (Λ ∪ Γ)) :
+    (A : LocalAlgebra α (Λ ∪ Γ)) :
     tripartiteLocalAlgebraEquiv hΛΓ hΛΓΔ
-        (localInclusion (d := d) Finset.subset_union_left A) =
+        (localInclusion (α := α) Finset.subset_union_left A) =
       Matrix.leftOverlappingLift (bipartiteLocalAlgebraEquiv hΛΓ A) := by
   ext x y
-  change localInclusion (d := d) Finset.subset_union_left A
+  change localInclusion (α := α) Finset.subset_union_left A
       ((Config.disjointTripleEquiv hΛΓ hΛΓΔ).symm x)
       ((Config.disjointTripleEquiv hΛΓ hΛΓΔ).symm y) = _
   rw [localInclusion_apply]
@@ -148,15 +148,15 @@ theorem tripartiteLocalAlgebraEquiv_localInclusion_left {d : ℕ}
 
 /-- In canonical tripartite coordinates, inclusion from the last two regions is the natural
 right overlapping lift. -/
-theorem tripartiteLocalAlgebraEquiv_localInclusion_right {d : ℕ}
+theorem tripartiteLocalAlgebraEquiv_localInclusion_right {α : Type*} [Fintype α] [DecidableEq α]
     {Λ Γ Δ : Finset ℤ} (hΛΓ : Disjoint Λ Γ) (hΛΓΔ : Disjoint (Λ ∪ Γ) Δ)
-    (A : LocalAlgebra d (Γ ∪ Δ)) :
+    (A : LocalAlgebra α (Γ ∪ Δ)) :
     tripartiteLocalAlgebraEquiv hΛΓ hΛΓΔ
-        (localInclusion (d := d) (by intro i hi; simp only [Finset.mem_union] at hi ⊢; aesop) A) =
+        (localInclusion (α := α) (by intro i hi; simp only [Finset.mem_union] at hi ⊢; aesop) A) =
       Matrix.rightOverlappingLift (bipartiteLocalAlgebraEquiv
         (hΛΓΔ.mono Finset.subset_union_right (fun _ h ↦ h)) A) := by
   ext x y
-  change localInclusion (d := d) _ A
+  change localInclusion (α := α) _ A
       ((Config.disjointTripleEquiv hΛΓ hΛΓΔ).symm x)
       ((Config.disjointTripleEquiv hΛΓ hΛΓΔ).symm y) = _
   rw [localInclusion_apply]
@@ -200,8 +200,8 @@ lemma leftPair_union_rightPair_union_rightPair_add_one (x : ℤ) :
 
 namespace PropagatesWithin
 
-variable {d : ℕ} [NeZero d]
-  {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
 
 /-- Bipartite finite-image coordinates respect equality of the left finite region. -/
 private lemma transport_bipartiteLocalRestrictionRange_left
@@ -218,8 +218,8 @@ private lemma transport_bipartiteLocalRestrictionRange_left
 private noncomputable def consecutiveEvenPairLocalImage
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
     StarSubalgebra ℂ
-      (Matrix (Config d (rightPair x) × Config d (rightPair (x + 1)))
-        (Config d (rightPair x) × Config d (rightPair (x + 1))) ℂ) :=
+      (Matrix (Config α (rightPair x) × Config α (rightPair (x + 1)))
+        (Config α (rightPair x) × Config α (rightPair (x + 1))) ℂ) :=
   hω.bipartiteLocalRestrictionRange (evenPair (x + 1)) (rightPair x)
     (rightPair (x + 1))
     (by rw [rightPair_eq_leftPair_add_one]; exact disjoint_leftPair_rightPair (x + 1))
@@ -281,7 +281,7 @@ private theorem evenPairLocalImages_overlappingLifts_commute
   rw [← hLeft, ← hRight]
   rw [← map_mul, ← map_mul]
   congr 1
-  apply quasiLocalObservable_injective d ((leftPair x ∪ rightPair x) ∪ rightPair (x + 1))
+  apply quasiLocalObservable_injective α ((leftPair x ∪ rightPair x) ∪ rightPair (x + 1))
   rw [map_mul, map_mul, quasiLocalObservable_localInclusion,
     quasiLocalObservable_localInclusion,
     quasiLocalObservable_transport_localRestriction hω (regionSumset_evenPair x),
@@ -290,28 +290,30 @@ private theorem evenPairLocalImages_overlappingLifts_commute
     (disjoint_evenPair_evenPair_add_one x) A₀ B₀).eq, map_mul]
 
 /-- Left support algebras respect equality of their left finite region. -/
-private lemma transport_leftSupportAlgebra {d : ℕ} {Λ Γ Δ : Finset ℤ} (h : Λ = Γ)
+private lemma transport_leftSupportAlgebra {α : Type*} [Fintype α] [DecidableEq α]
+    {Λ Γ Δ : Finset ℤ} (h : Λ = Γ)
     (S : StarSubalgebra ℂ
-      (Matrix (Config d Γ × Config d Δ) (Config d Γ × Config d Δ) ℂ)) :
+      (Matrix (Config α Γ × Config α Δ) (Config α Γ × Config α Δ) ℂ)) :
     h.symm ▸ Matrix.leftSupportAlgebra S =
       Matrix.leftSupportAlgebra (h.symm ▸ S) := by
   subst Γ
   rfl
 
 /-- Membership in a matrix star-subalgebra transports along equality of the finite region. -/
-private lemma matrix_mem_transport {d : ℕ} {Λ Γ : Finset ℤ} (h : Λ = Γ)
-    (S : StarSubalgebra ℂ (Matrix (Config d Γ) (Config d Γ) ℂ))
-    {A : Matrix (Config d Γ) (Config d Γ) ℂ} (hA : A ∈ S) :
+private lemma matrix_mem_transport {α : Type*} [Fintype α] [DecidableEq α]
+    {Λ Γ : Finset ℤ} (h : Λ = Γ)
+    (S : StarSubalgebra ℂ (Matrix (Config α Γ) (Config α Γ) ℂ))
+    {A : Matrix (Config α Γ) (Config α Γ) ℂ} (hA : A ∈ S) :
     h.symm ▸ A ∈ h.symm ▸ S := by
   subst Γ
   exact hA
 
 /-- Canonical quasi-local matrix embeddings respect equality of their finite regions. -/
-private lemma matrixToQuasiLocalObservable_transport {d : ℕ} [NeZero d]
-    {Λ Γ : Finset ℤ} (h : Λ = Γ)
-    (A : Matrix (Config d Γ) (Config d Γ) ℂ) :
-    matrixToQuasiLocalObservable d Λ (h.symm ▸ A) =
-      matrixToQuasiLocalObservable d Γ A := by
+private lemma matrixToQuasiLocalObservable_transport {α : Type*} [Fintype α] [DecidableEq α]
+    [Nonempty α] {Λ Γ : Finset ℤ} (h : Λ = Γ)
+    (A : Matrix (Config α Γ) (Config α Γ) ℂ) :
+    matrixToQuasiLocalObservable α Λ (h.symm ▸ A) =
+      matrixToQuasiLocalObservable α Γ A := by
   subst Γ
   rfl
 
@@ -341,7 +343,7 @@ theorem embeddedOddSupport_commute_embeddedEvenSupport_add_one
   rw [embeddedEvenSupportAlgebra, StarSubalgebra.mem_map] at hY
   rcases hX with ⟨R, hR, rfl⟩
   rcases hY with ⟨L, hL, rfl⟩
-  let L' : Matrix (Config d (rightPair x)) (Config d (rightPair x)) ℂ :=
+  let L' : Matrix (Config α (rightPair x)) (Config α (rightPair x)) ℂ :=
     (rightPair_eq_leftPair_add_one x).symm ▸ L
   have hLcast : (rightPair_eq_leftPair_add_one x).symm ▸ L ∈
       (rightPair_eq_leftPair_add_one x).symm ▸ evenSupportAlgebra hω (x + 1) :=
@@ -356,7 +358,7 @@ theorem embeddedOddSupport_commute_embeddedEvenSupport_add_one
   have hComm := oddSupportAlgebra_commute_consecutiveLeftSupportAlgebra hω x R hR L' hL'
   rw [← matrixToQuasiLocalObservable_transport
     (rightPair_eq_leftPair_add_one x) L]
-  exact hComm.map (matrixToQuasiLocalObservable d (rightPair x))
+  exact hComm.map (matrixToQuasiLocalObservable α (rightPair x))
 
 end PropagatesWithin
 
@@ -405,14 +407,14 @@ private lemma disjoint_rightPair_leftPair_of_ne_add_one {x z : ℤ} (h : z ≠ x
 
 namespace PropagatesWithin
 
-variable {d : ℕ} [NeZero d]
-  {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
 
 /-- Every element of the site-indexed family is supported in its parity-selected physical
 region. -/
 theorem embeddedSupportAlgebra_supportedIn
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (y : ℤ)
-    {R : QuasiLocalAlgebra d} (hR : R ∈ embeddedSupportAlgebra hω y) :
+    {R : QuasiLocalAlgebra α} (hR : R ∈ embeddedSupportAlgebra hω y) :
     QuasiLocalSupportedIn R (supportRegion y) := by
   by_cases hy : y % 2 = 0
   · have hrepl : y = 2 * (y / 2) := by

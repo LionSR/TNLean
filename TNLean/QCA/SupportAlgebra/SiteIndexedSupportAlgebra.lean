@@ -135,16 +135,16 @@ lemma rightPair_eq_leftPair_add_one (x : ℤ) : rightPair x = leftPair (x + 1) :
 
 namespace PropagatesWithin
 
-variable {d : ℕ} [NeZero d]
-  {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
 
 /-- The finite image \(S_x=\omega(\mathcal A_{E_x})\) in the canonical ordered
 \(L_x\times P_x\) matrix coordinates.
 
-The first matrix coordinate is `Config d (leftPair x)` and the second is
-`Config d (rightPair x)`.
+The first matrix coordinate is `Config α (leftPair x)` and the second is
+`Config α (rightPair x)`.
 
-This is the fixed-\(d\) specialization of the site-dependent local image in GNVW,
+This is the homogeneous-chain specialization of the site-dependent local image in GNVW,
 arXiv:0910.3675v2, lines 1251--1266, under the homogeneous-chain scope stated in the module
 docstring. Cirac et al. use the homogeneous image at arXiv:1703.09188, lines 2313--2318.
 See the
@@ -152,31 +152,31 @@ See the
 noncomputable def evenPairLocalImage
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
     StarSubalgebra ℂ
-      (Matrix (Config d (leftPair x) × Config d (rightPair x))
-        (Config d (leftPair x) × Config d (rightPair x)) ℂ) :=
+      (Matrix (Config α (leftPair x) × Config α (rightPair x))
+        (Config α (leftPair x) × Config α (rightPair x)) ℂ) :=
   hω.bipartiteLocalRestrictionRange (evenPair x) (leftPair x) (rightPair x)
     (disjoint_leftPair_rightPair x) (regionSumset_evenPair x)
 
 /-- The even support algebra
 \(\mathcal R_{2x}=\operatorname{Spp}_{\mathrm L}(S_x)\) on \(L_x\).
 
-This is the fixed-\(d\) instance of GNVW equation `RR2x`, arXiv:0910.3675v2,
+This is the homogeneous-chain instance of GNVW equation `RR2x`, arXiv:0910.3675v2,
 lines 1261--1266, under the homogeneous-chain scope stated in the module docstring. See the
 [homogeneous-chain scope note](https://sirui-lu.com/TNLean/paper-gaps/gnvw12_site_dependent_adjacent_generation_scope.pdf). -/
 noncomputable def evenSupportAlgebra
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
-    StarSubalgebra ℂ (Matrix (Config d (leftPair x)) (Config d (leftPair x)) ℂ) :=
+    StarSubalgebra ℂ (Matrix (Config α (leftPair x)) (Config α (leftPair x)) ℂ) :=
   Matrix.leftSupportAlgebra (evenPairLocalImage hω x)
 
 /-- The odd support algebra
 \(\mathcal R_{2x+1}=\operatorname{Spp}_{\mathrm R}(S_x)\) on \(P_x\).
 
-This is the fixed-\(d\) instance of GNVW equation `RR2x`, arXiv:0910.3675v2,
+This is the homogeneous-chain instance of GNVW equation `RR2x`, arXiv:0910.3675v2,
 lines 1261--1266, under the homogeneous-chain scope stated in the module docstring. See the
 [homogeneous-chain scope note](https://sirui-lu.com/TNLean/paper-gaps/gnvw12_site_dependent_adjacent_generation_scope.pdf). -/
 noncomputable def oddSupportAlgebra
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
-    StarSubalgebra ℂ (Matrix (Config d (rightPair x)) (Config d (rightPair x)) ℂ) :=
+    StarSubalgebra ℂ (Matrix (Config α (rightPair x)) (Config α (rightPair x)) ℂ) :=
   Matrix.rightSupportAlgebra (evenPairLocalImage hω x)
 
 /-- The site-specific two-sided support containment
@@ -189,7 +189,7 @@ noncomputable def oddSupportAlgebra
 This is obtained from the general full-matrix support containment after inserting the canonical
 \(L_x\times P_x\) coordinates.
 
-This is the fixed-\(d\) instance of GNVW equation `a2Supp`, arXiv:0910.3675v2,
+This is the homogeneous-chain instance of GNVW equation `a2Supp`, arXiv:0910.3675v2,
 lines 1211--1219, used for the adjacent pair at lines 1276--1278. Cirac et al.,
 arXiv:1703.09188, lines 2322--2328, state only the weaker containment in the left support
 algebra tensored with the unrestricted right physical factor. See the
@@ -212,8 +212,8 @@ arXiv:1703.09188, lines 2292--2298. See the
 [homogeneous-chain scope note](https://sirui-lu.com/TNLean/paper-gaps/gnvw12_site_dependent_adjacent_generation_scope.pdf). -/
 noncomputable def embeddedEvenSupportAlgebra
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
-    StarSubalgebra ℂ (QuasiLocalAlgebra d) :=
-  (evenSupportAlgebra hω x).map (matrixToQuasiLocalObservable d (leftPair x))
+    StarSubalgebra ℂ (QuasiLocalAlgebra α) :=
+  (evenSupportAlgebra hω x).map (matrixToQuasiLocalObservable α (leftPair x))
 
 /-- The canonical quasi-local copy of \(\mathcal R_{2x+1}\subseteq\mathcal A_{P_x}\).
 
@@ -223,25 +223,25 @@ arXiv:1703.09188, lines 2292--2298. See the
 [homogeneous-chain scope note](https://sirui-lu.com/TNLean/paper-gaps/gnvw12_site_dependent_adjacent_generation_scope.pdf). -/
 noncomputable def embeddedOddSupportAlgebra
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
-    StarSubalgebra ℂ (QuasiLocalAlgebra d) :=
-  (oddSupportAlgebra hω x).map (matrixToQuasiLocalObservable d (rightPair x))
+    StarSubalgebra ℂ (QuasiLocalAlgebra α) :=
+  (oddSupportAlgebra hω x).map (matrixToQuasiLocalObservable α (rightPair x))
 
 /-- The unified embedded support-algebra family \((\mathcal R_y)_{y\in\mathbb Z}\).
 
 Even indices select the left support of \(S_x\), and odd indices select its right support.
 
-This family is the fixed-\(d\) specialization of GNVW equation `RR2x`, arXiv:0910.3675v2,
+This family is the homogeneous-chain specialization of GNVW equation `RR2x`, arXiv:0910.3675v2,
 lines 1261--1266, under the homogeneous-chain scope stated in the module docstring. See the
 [homogeneous-chain scope note](https://sirui-lu.com/TNLean/paper-gaps/gnvw12_site_dependent_adjacent_generation_scope.pdf). -/
 noncomputable def embeddedSupportAlgebra
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (y : ℤ) :
-    StarSubalgebra ℂ (QuasiLocalAlgebra d) :=
+    StarSubalgebra ℂ (QuasiLocalAlgebra α) :=
   if y % 2 = 0 then embeddedEvenSupportAlgebra hω (y / 2)
   else embeddedOddSupportAlgebra hω (y / 2)
 
 /-- At an even index, the unified family is the embedded left support algebra.
 
-This is the even parity formula in the fixed-\(d\) specialization of GNVW equation `RR2x`,
+This is the even parity formula in the homogeneous-chain specialization of GNVW equation `RR2x`,
 arXiv:0910.3675v2, lines 1261--1266. See the homogeneous-chain scope statement in the module
 docstring. -/
 @[simp]
@@ -253,7 +253,7 @@ theorem embeddedSupportAlgebra_even
 
 /-- At an odd index, the unified family is the embedded right support algebra.
 
-This is the odd parity formula in the fixed-\(d\) specialization of GNVW equation `RR2x`,
+This is the odd parity formula in the homogeneous-chain specialization of GNVW equation `RR2x`,
 arXiv:0910.3675v2, lines 1261--1266. See the homogeneous-chain scope statement in the module
 docstring. -/
 @[simp]
@@ -273,12 +273,12 @@ arXiv:0910.3675v2, lines 1261--1274. See the
 [homogeneous-chain scope note](https://sirui-lu.com/TNLean/paper-gaps/gnvw12_site_dependent_adjacent_generation_scope.pdf). -/
 theorem embeddedSupportAlgebra_even_supportedIn
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ)
-    {r : QuasiLocalAlgebra d} (hr : r ∈ embeddedSupportAlgebra hω (2 * x)) :
+    {r : QuasiLocalAlgebra α} (hr : r ∈ embeddedSupportAlgebra hω (2 * x)) :
     QuasiLocalSupportedIn r (leftPair x) := by
   rw [embeddedSupportAlgebra_even] at hr
   rw [embeddedEvenSupportAlgebra, StarSubalgebra.mem_map] at hr
   rcases hr with ⟨a, _ha, rfl⟩
-  exact matrixToQuasiLocalObservable_supportedIn d (leftPair x) a
+  exact matrixToQuasiLocalObservable_supportedIn α (leftPair x) a
 
 /-- Every element of the unified family at an odd index is supported in \(P_x\).
 
@@ -287,12 +287,12 @@ arXiv:0910.3675v2, lines 1261--1274. See the
 [homogeneous-chain scope note](https://sirui-lu.com/TNLean/paper-gaps/gnvw12_site_dependent_adjacent_generation_scope.pdf). -/
 theorem embeddedSupportAlgebra_odd_supportedIn
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ)
-    {r : QuasiLocalAlgebra d} (hr : r ∈ embeddedSupportAlgebra hω (2 * x + 1)) :
+    {r : QuasiLocalAlgebra α} (hr : r ∈ embeddedSupportAlgebra hω (2 * x + 1)) :
     QuasiLocalSupportedIn r (rightPair x) := by
   rw [embeddedSupportAlgebra_odd] at hr
   rw [embeddedOddSupportAlgebra, StarSubalgebra.mem_map] at hr
   rcases hr with ⟨a, _ha, rfl⟩
-  exact matrixToQuasiLocalObservable_supportedIn d (rightPair x) a
+  exact matrixToQuasiLocalObservable_supportedIn α (rightPair x) a
 
 end PropagatesWithin
 

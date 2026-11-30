@@ -24,13 +24,13 @@ positive. The site-dependent GNVW setting is separate; see
 namespace SpinChain
 namespace PropagatesWithin
 
-variable {d : ℕ} [NeZero d]
-  {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
 
 private theorem map_transport_matrixSubalgebra {Λ Γ : Finset ℤ} (h : Λ = Γ)
-    (S : StarSubalgebra ℂ (Matrix (Config d Γ) (Config d Γ) ℂ)) :
-    (h.symm ▸ S).map (matrixToQuasiLocalObservable d Λ) =
-      S.map (matrixToQuasiLocalObservable d Γ) := by
+    (S : StarSubalgebra ℂ (Matrix (Config α Γ) (Config α Γ) ℂ)) :
+    (h.symm ▸ S).map (matrixToQuasiLocalObservable α Λ) =
+      S.map (matrixToQuasiLocalObservable α Γ) := by
   subst Γ
   rfl
 
@@ -42,21 +42,21 @@ theorem oddSupportAlgebra_sup_evenSupportAlgebra_eq_top
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
     oddSupportAlgebra hω x ⊔
       ((rightPair_eq_leftPair_add_one x).symm ▸ evenSupportAlgebra hω (x + 1)) = ⊤ := by
-  let f := matrixToQuasiLocalObservable d (rightPair x)
+  let f := matrixToQuasiLocalObservable α (rightPair x)
   have hf : Function.Injective f :=
-    (quasiLocalObservable_injective d (rightPair x)).comp
+    (quasiLocalObservable_injective α (rightPair x)).comp
       CStarMatrix.ofMatrixStarAlgEquiv.injective
   apply StarSubalgebra.map_injective hf
   rw [StarSubalgebra.map_sup,
     map_transport_matrixSubalgebra (rightPair_eq_leftPair_add_one x)]
   change embeddedOddSupportAlgebra hω x ⊔ embeddedEvenSupportAlgebra hω (x + 1) =
-    (⊤ : StarSubalgebra ℂ (Matrix (Config d (rightPair x)) (Config d (rightPair x)) ℂ)).map f
+    (⊤ : StarSubalgebra ℂ (Matrix (Config α (rightPair x)) (Config α (rightPair x)) ℂ)).map f
   rw [adjacentSupportJoin_eq_range_rightPair hω x, ← StarAlgHom.range_eq_map_top]
   ext z
   constructor
   · rintro ⟨A, rfl⟩
     exact ⟨CStarMatrix.ofMatrixStarAlgEquiv.symm A, by
-      change quasiLocalObservable d (rightPair x)
+      change quasiLocalObservable α (rightPair x)
         (CStarMatrix.ofMatrixStarAlgEquiv (CStarMatrix.ofMatrixStarAlgEquiv.symm A)) = _
       rw [StarAlgEquiv.apply_symm_apply]
       rfl⟩
@@ -70,10 +70,10 @@ theorem evenPairLocalImage_map_bipartiteMatrixToQuasiLocalObservable
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
     (evenPairLocalImage hω x).map
       (bipartiteMatrixToQuasiLocalObservable (disjoint_leftPair_rightPair x)) =
-        (ω.toStarAlgHom.comp (quasiLocalObservable d (evenPair x))).range := by
+        (ω.toStarAlgHom.comp (quasiLocalObservable α (evenPair x))).range := by
   let hdisj := disjoint_leftPair_rightPair x
   let htarget := regionSumset_evenPair x
-  let e := bipartiteLocalAlgebraEquiv (d := d) hdisj
+  let e := bipartiteLocalAlgebraEquiv (α := α) hdisj
   ext z
   constructor
   · rintro ⟨X, hX, rfl⟩
@@ -82,8 +82,8 @@ theorem evenPairLocalImage_map_bipartiteMatrixToQuasiLocalObservable
     obtain ⟨b, hb, rfl⟩ := StarSubalgebra.mem_map.mp hX
     obtain ⟨A, hA⟩ := (mem_transport_localRestrictionRange_iff hω htarget b).mp hb
     refine ⟨A, ?_⟩
-    change ω (quasiLocalObservable d (evenPair x) A) =
-      quasiLocalObservable d (leftPair x ∪ rightPair x)
+    change ω (quasiLocalObservable α (evenPair x) A) =
+      quasiLocalObservable α (leftPair x ∪ rightPair x)
         (e.symm (bipartiteLocalAlgebraEquiv hdisj b))
     rw [StarAlgEquiv.symm_apply_apply, hA]
     exact (quasiLocalObservable_transport_localRestriction hω htarget A).symm
@@ -95,8 +95,8 @@ theorem evenPairLocalImage_map_bipartiteMatrixToQuasiLocalObservable
       apply StarSubalgebra.mem_map.mpr
       refine ⟨b, ?_, rfl⟩
       exact (mem_transport_localRestrictionRange_iff hω htarget b).mpr ⟨A, rfl⟩
-    · change quasiLocalObservable d (leftPair x ∪ rightPair x) (e.symm (e b)) =
-        ω (quasiLocalObservable d (evenPair x) A)
+    · change quasiLocalObservable α (leftPair x ∪ rightPair x) (e.symm (e b)) =
+        ω (quasiLocalObservable α (evenPair x) A)
       rw [StarAlgEquiv.symm_apply_apply]
       exact quasiLocalObservable_transport_localRestriction hω htarget A
 
@@ -108,18 +108,18 @@ theorem evenPairLocalImage_eq_sup_supportAlgebra
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
     evenPairLocalImage hω x =
       (evenSupportAlgebra hω x).map
-        (Matrix.leftKroneckerEmbed (n := Config d (rightPair x))) ⊔
+        (Matrix.leftKroneckerEmbed (n := Config α (rightPair x))) ⊔
       (oddSupportAlgebra hω x).map
-        (Matrix.rightKroneckerEmbed (m := Config d (leftPair x))) := by
+        (Matrix.rightKroneckerEmbed (m := Config α (leftPair x))) := by
   classical
   let hdisj := disjoint_leftPair_rightPair x
-  let φ := bipartiteMatrixToQuasiLocalObservable (d := d) hdisj
+  let φ := bipartiteMatrixToQuasiLocalObservable (α := α) hdisj
   have hφ : Function.Injective φ := bipartiteMatrixToQuasiLocalObservable_injective hdisj
-  have hleft : φ.comp (Matrix.leftKroneckerEmbed (n := Config d (rightPair x))) =
-      matrixToQuasiLocalObservable d (leftPair x) :=
+  have hleft : φ.comp (Matrix.leftKroneckerEmbed (n := Config α (rightPair x))) =
+      matrixToQuasiLocalObservable α (leftPair x) :=
     StarAlgHom.ext (bipartiteMatrixToQuasiLocalObservable_leftKroneckerEmbed hdisj)
-  have hright : φ.comp (Matrix.rightKroneckerEmbed (m := Config d (leftPair x))) =
-      matrixToQuasiLocalObservable d (rightPair x) :=
+  have hright : φ.comp (Matrix.rightKroneckerEmbed (m := Config α (leftPair x))) =
+      matrixToQuasiLocalObservable α (rightPair x) :=
     StarAlgHom.ext (bipartiteMatrixToQuasiLocalObservable_rightKroneckerEmbed hdisj)
   have himage := evenPairLocalImage_map_bipartiteMatrixToQuasiLocalObservable hω x
   apply StarSubalgebra.map_injective hφ

@@ -35,15 +35,16 @@ open scoped ComplexOrder
 
 namespace SpinChain
 
-variable {d₁ d₂ : ℕ} [NeZero d₁] [NeZero d₂]
+variable {α₁ α₂ : Type*} [Fintype α₁] [DecidableEq α₁] [Nonempty α₁]
+  [Fintype α₂] [DecidableEq α₂] [Nonempty α₂]
 
 /-- A star-algebra equivalence transports continuous state functionals by
 inverse precomposition. This is the abstract state transport for the grouping
 of sites in Nachtergaele, arXiv:cond-mat/9410110, lines 825--836. -/
 noncomputable def quasiLocalFunctionalCongr
-    (e : QuasiLocalAlgebra d₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra d₂) :
-    (QuasiLocalAlgebra d₁ →L[ℂ] ℂ) ≃L[ℂ] (QuasiLocalAlgebra d₂ →L[ℂ] ℂ) :=
-  let E : QuasiLocalAlgebra d₁ ≃L[ℂ] QuasiLocalAlgebra d₂ :=
+    (e : QuasiLocalAlgebra α₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra α₂) :
+    (QuasiLocalAlgebra α₁ →L[ℂ] ℂ) ≃L[ℂ] (QuasiLocalAlgebra α₂ →L[ℂ] ℂ) :=
+  let E : QuasiLocalAlgebra α₁ ≃L[ℂ] QuasiLocalAlgebra α₂ :=
     { toFun := e
       invFun := e.symm
       left_inv := e.left_inv
@@ -57,15 +58,15 @@ noncomputable def quasiLocalFunctionalCongr
 /-- Evaluation of inverse precomposition.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 825--836. -/
 @[simp] theorem quasiLocalFunctionalCongr_apply
-    (e : QuasiLocalAlgebra d₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra d₂)
-    (ω : QuasiLocalAlgebra d₁ →L[ℂ] ℂ) (X : QuasiLocalAlgebra d₂) :
+    (e : QuasiLocalAlgebra α₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra α₂)
+    (ω : QuasiLocalAlgebra α₁ →L[ℂ] ℂ) (X : QuasiLocalAlgebra α₂) :
     quasiLocalFunctionalCongr e ω X = ω (e.symm X) := rfl
 
 /-- Inverse precomposition by a star-algebra equivalence preserves the
 functional norm. Source: Nachtergaele, arXiv:cond-mat/9410110, lines 825--836. -/
 theorem norm_quasiLocalFunctionalCongr
-    (e : QuasiLocalAlgebra d₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra d₂)
-    (ω : QuasiLocalAlgebra d₁ →L[ℂ] ℂ) :
+    (e : QuasiLocalAlgebra α₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra α₂)
+    (ω : QuasiLocalAlgebra α₁ →L[ℂ] ℂ) :
     ‖quasiLocalFunctionalCongr e ω‖ = ‖ω‖ := by
   apply le_antisymm
   · exact (quasiLocalFunctionalCongr e ω).opNorm_le_bound (norm_nonneg ω)
@@ -79,10 +80,10 @@ theorem norm_quasiLocalFunctionalCongr
 /-- A star-algebra equivalence preserves normalization and positivity of states.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 825--836 and 854--887. -/
 @[simp] theorem quasiLocalFunctionalCongr_mem_stateSpace_iff
-    (e : QuasiLocalAlgebra d₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra d₂)
-    (ω : QuasiLocalAlgebra d₁ →L[ℂ] ℂ) :
-    quasiLocalFunctionalCongr e ω ∈ quasiLocalStateSpace d₂ ↔
-      ω ∈ quasiLocalStateSpace d₁ := by
+    (e : QuasiLocalAlgebra α₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra α₂)
+    (ω : QuasiLocalAlgebra α₁ →L[ℂ] ℂ) :
+    quasiLocalFunctionalCongr e ω ∈ quasiLocalStateSpace α₂ ↔
+      ω ∈ quasiLocalStateSpace α₁ := by
   simp only [quasiLocalStateSpace, Set.mem_ofPred_eq, norm_quasiLocalFunctionalCongr,
     quasiLocalFunctionalCongr_apply, map_one, map_mul, map_star]
   rw [(EquivLike.surjective e.symm).forall]
@@ -91,8 +92,8 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, lines 825--836 and 854--887. -/
 the entire state space. Source: Nachtergaele, arXiv:cond-mat/9410110,
 lines 825--836 and 854--887. -/
 theorem quasiLocalFunctionalCongr_image_stateSpace
-    (e : QuasiLocalAlgebra d₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra d₂) :
-    quasiLocalFunctionalCongr e '' quasiLocalStateSpace d₁ = quasiLocalStateSpace d₂ := by
+    (e : QuasiLocalAlgebra α₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra α₂) :
+    quasiLocalFunctionalCongr e '' quasiLocalStateSpace α₁ = quasiLocalStateSpace α₂ := by
   ext ω
   obtain ⟨ω, rfl⟩ := EquivLike.surjective (quasiLocalFunctionalCongr e) ω
   simp only [(EquivLike.injective (quasiLocalFunctionalCongr e)).mem_set_image,
@@ -102,15 +103,15 @@ theorem quasiLocalFunctionalCongr_image_stateSpace
 star-algebra equivalence. No translation invariance is assumed.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 825--836 and 1469--1482. -/
 @[simp] theorem isPureQuasiLocalState_quasiLocalFunctionalCongr_iff
-    (e : QuasiLocalAlgebra d₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra d₂)
-    (ω : QuasiLocalAlgebra d₁ →L[ℂ] ℂ) :
-    IsPureQuasiLocalState d₂ (quasiLocalFunctionalCongr e ω) ↔
-      IsPureQuasiLocalState d₁ ω := by
+    (e : QuasiLocalAlgebra α₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra α₂)
+    (ω : QuasiLocalAlgebra α₁ →L[ℂ] ℂ) :
+    IsPureQuasiLocalState α₂ (quasiLocalFunctionalCongr e ω) ↔
+      IsPureQuasiLocalState α₁ ω := by
   have hImage := image_extremePoints
     ((quasiLocalFunctionalCongr e).toLinearEquiv.restrictScalars ℝ)
-    (quasiLocalStateSpace d₁)
-  change quasiLocalFunctionalCongr e '' (quasiLocalStateSpace d₁).extremePoints ℝ =
-    (quasiLocalFunctionalCongr e '' quasiLocalStateSpace d₁).extremePoints ℝ at hImage
+    (quasiLocalStateSpace α₁)
+  change quasiLocalFunctionalCongr e '' (quasiLocalStateSpace α₁).extremePoints ℝ =
+    (quasiLocalFunctionalCongr e '' quasiLocalStateSpace α₁).extremePoints ℝ at hImage
   simpa only [IsPureQuasiLocalState, quasiLocalFunctionalCongr_image_stateSpace,
     (EquivLike.injective (quasiLocalFunctionalCongr e)).mem_set_image] using
     (Iff.of_eq (congrArg (fun S => quasiLocalFunctionalCongr e ω ∈ S) hImage)).symm
@@ -119,42 +120,42 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, lines 825--836 and 1469--1482. -/
 chain by inverse blocking of observables. Source: Nachtergaele,
 arXiv:cond-mat/9410110, lines 825--836; the completed observable identification
 is the one in arXiv:1703.09188, Appendix, lines 2308 and 2313--2320. -/
-noncomputable def quasiLocalBlockingFunctional (d L : ℕ) [NeZero d] [NeZero L] :
-    (QuasiLocalAlgebra (Kraus.blockPhysDim d L) →L[ℂ] ℂ) ≃L[ℂ]
-      (QuasiLocalAlgebra d →L[ℂ] ℂ) :=
-  quasiLocalFunctionalCongr (quasiLocalBlocking d L)
+noncomputable def quasiLocalBlockingFunctional (α : Type*) [Fintype α] [DecidableEq α]
+    [Nonempty α] (L : ℕ) [NeZero L] :
+    (QuasiLocalAlgebra (Fin L → α) →L[ℂ] ℂ) ≃L[ℂ] (QuasiLocalAlgebra α →L[ℂ] ℂ) :=
+  quasiLocalFunctionalCongr (quasiLocalBlocking α L)
 
 /-- Evaluation of the transported functional on an original observable.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 825--836. -/
-@[simp] theorem quasiLocalBlockingFunctional_apply (d L : ℕ) [NeZero d] [NeZero L]
-    (ω : QuasiLocalAlgebra (Kraus.blockPhysDim d L) →L[ℂ] ℂ)
-    (X : QuasiLocalAlgebra d) :
-    quasiLocalBlockingFunctional d L ω X = ω ((quasiLocalBlocking d L).symm X) := rfl
+@[simp] theorem quasiLocalBlockingFunctional_apply (α : Type*) [Fintype α] [DecidableEq α]
+    [Nonempty α] (L : ℕ) [NeZero L]
+    (ω : QuasiLocalAlgebra (Fin L → α) →L[ℂ] ℂ) (X : QuasiLocalAlgebra α) :
+    quasiLocalBlockingFunctional α L ω X = ω ((quasiLocalBlocking α L).symm X) := rfl
 
 /-- Site grouping preserves the norm of a continuous functional.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 825--836. -/
-theorem norm_quasiLocalBlockingFunctional (d L : ℕ) [NeZero d] [NeZero L]
-    (ω : QuasiLocalAlgebra (Kraus.blockPhysDim d L) →L[ℂ] ℂ) :
-    ‖quasiLocalBlockingFunctional d L ω‖ = ‖ω‖ :=
-  norm_quasiLocalFunctionalCongr (quasiLocalBlocking d L) ω
+theorem norm_quasiLocalBlockingFunctional (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
+    (L : ℕ) [NeZero L] (ω : QuasiLocalAlgebra (Fin L → α) →L[ℂ] ℂ) :
+    ‖quasiLocalBlockingFunctional α L ω‖ = ‖ω‖ :=
+  norm_quasiLocalFunctionalCongr (quasiLocalBlocking α L) ω
 
 /-- States on the blocked chain correspond to states on the original chain.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 825--836 and 854--887. -/
 @[simp] theorem quasiLocalBlockingFunctional_mem_stateSpace_iff
-    (d L : ℕ) [NeZero d] [NeZero L]
-    (ω : QuasiLocalAlgebra (Kraus.blockPhysDim d L) →L[ℂ] ℂ) :
-    quasiLocalBlockingFunctional d L ω ∈ quasiLocalStateSpace d ↔
-      ω ∈ quasiLocalStateSpace (Kraus.blockPhysDim d L) :=
-  quasiLocalFunctionalCongr_mem_stateSpace_iff (quasiLocalBlocking d L) ω
+    (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] (L : ℕ) [NeZero L]
+    (ω : QuasiLocalAlgebra (Fin L → α) →L[ℂ] ℂ) :
+    quasiLocalBlockingFunctional α L ω ∈ quasiLocalStateSpace α ↔
+      ω ∈ quasiLocalStateSpace (Fin L → α) :=
+  quasiLocalFunctionalCongr_mem_stateSpace_iff (quasiLocalBlocking α L) ω
 
 /-- A pure state on the blocked chain is pure on the original lattice, and
 conversely. Purity is tested against all state decompositions. Source:
 Nachtergaele, arXiv:cond-mat/9410110, lines 825--836 and 1469--1482. -/
 @[simp] theorem isPureQuasiLocalState_quasiLocalBlockingFunctional_iff
-    (d L : ℕ) [NeZero d] [NeZero L]
-    (ω : QuasiLocalAlgebra (Kraus.blockPhysDim d L) →L[ℂ] ℂ) :
-    IsPureQuasiLocalState d (quasiLocalBlockingFunctional d L ω) ↔
-      IsPureQuasiLocalState (Kraus.blockPhysDim d L) ω :=
-  isPureQuasiLocalState_quasiLocalFunctionalCongr_iff (quasiLocalBlocking d L) ω
+    (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] (L : ℕ) [NeZero L]
+    (ω : QuasiLocalAlgebra (Fin L → α) →L[ℂ] ℂ) :
+    IsPureQuasiLocalState α (quasiLocalBlockingFunctional α L ω) ↔
+      IsPureQuasiLocalState (Fin L → α) ω :=
+  isPureQuasiLocalState_quasiLocalFunctionalCongr_iff (quasiLocalBlocking α L) ω
 
 end SpinChain

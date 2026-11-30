@@ -40,30 +40,32 @@ namespace SpinChain
 
 /-- Conjugate an original-chain star-automorphism by the quasi-local blocking equivalence.
 
-If `B` denotes `quasiLocalBlocking d L`, then this is the blocked-chain automorphism
+If `B` denotes `quasiLocalBlocking α L`, then this is the blocked-chain automorphism
 `B⁻¹ ω B`.
 
 Source: arXiv:1703.09188, Appendix, line 2308. -/
-noncomputable def blockedAutomorphism (d L : ℕ) [NeZero d] [NeZero L]
-    (ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d) :
-    QuasiLocalAlgebra (Kraus.blockPhysDim d L) ≃⋆ₐ[ℂ]
-      QuasiLocalAlgebra (Kraus.blockPhysDim d L) :=
-  ((quasiLocalBlocking d L).trans ω).trans (quasiLocalBlocking d L).symm
+noncomputable def blockedAutomorphism (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
+    (L : ℕ) [NeZero L]
+    (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) :
+    QuasiLocalAlgebra (Fin L → α) ≃⋆ₐ[ℂ] QuasiLocalAlgebra (Fin L → α) :=
+  ((quasiLocalBlocking α L).trans ω).trans (quasiLocalBlocking α L).symm
 
 /-- Evaluation of the blocked automorphism displays the conjugation orientation explicitly. -/
 @[simp]
-lemma blockedAutomorphism_apply (d L : ℕ) [NeZero d] [NeZero L]
-    (ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d)
-    (A : QuasiLocalAlgebra (Kraus.blockPhysDim d L)) :
-    blockedAutomorphism d L ω A =
-      (quasiLocalBlocking d L).symm (ω (quasiLocalBlocking d L A)) :=
+lemma blockedAutomorphism_apply (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
+    (L : ℕ) [NeZero L]
+    (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α)
+    (A : QuasiLocalAlgebra (Fin L → α)) :
+    blockedAutomorphism α L ω A =
+      (quasiLocalBlocking α L).symm (ω (quasiLocalBlocking α L A)) :=
   rfl
 
 /-- Blocking commutes with taking the inverse automorphism. -/
 @[simp]
-lemma blockedAutomorphism_symm (d L : ℕ) [NeZero d] [NeZero L]
-    (ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d) :
-    (blockedAutomorphism d L ω).symm = blockedAutomorphism d L ω.symm := by
+lemma blockedAutomorphism_symm (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
+    (L : ℕ) [NeZero L]
+    (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) :
+    (blockedAutomorphism α L ω).symm = blockedAutomorphism α L ω.symm := by
   ext A
   rw [StarAlgEquiv.symm_apply_eq]
   simp only [blockedAutomorphism_apply, StarAlgEquiv.apply_symm_apply,
@@ -75,14 +77,14 @@ namespace PropagatesWithin
 neighborhood.
 
 Source context: arXiv:1703.09188, Appendix, line 2308. -/
-lemma blocked {d L : ℕ} [NeZero d] [NeZero L]
-    {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d} {𝓝 : Finset ℤ}
+lemma blocked {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {L : ℕ} [NeZero L]
+    {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α} {𝓝 : Finset ℤ}
     (hω : PropagatesWithin ω 𝓝) :
-    PropagatesWithin (blockedAutomorphism d L ω) (blockedNeighborhood L 𝓝) := by
+    PropagatesWithin (blockedAutomorphism α L ω) (blockedNeighborhood L 𝓝) := by
   intro Λ A hA
-  have hblocked := quasiLocalBlocking_supportedIn d L hA
-  have himage := hω (expandedRegion L Λ) (quasiLocalBlocking d L A) hblocked
-  have hreverse := quasiLocalBlocking_symm_supportedIn d L himage
+  have hblocked := quasiLocalBlocking_supportedIn α L hA
+  have himage := hω (expandedRegion L Λ) (quasiLocalBlocking α L A) hblocked
+  have hreverse := quasiLocalBlocking_symm_supportedIn α L himage
   rw [blockHull_regionSumset_expandedRegion] at hreverse
   simpa only [blockedAutomorphism_apply] using hreverse
 
@@ -91,9 +93,9 @@ end PropagatesWithin
 namespace HasFinitePropagation
 
 /-- Finite forward propagation is preserved by site blocking. -/
-lemma blocked {d L : ℕ} [NeZero d] [NeZero L]
-    {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
-    (hω : HasFinitePropagation ω) : HasFinitePropagation (blockedAutomorphism d L ω) := by
+lemma blocked {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {L : ℕ} [NeZero L]
+    {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
+    (hω : HasFinitePropagation ω) : HasFinitePropagation (blockedAutomorphism α L ω) := by
   obtain ⟨𝓝, h𝓝⟩ := hω
   exact ⟨blockedNeighborhood L 𝓝, h𝓝.blocked⟩
 
@@ -105,31 +107,31 @@ original automorphism with translation by one whole block.
 This does not characterize covariance under original unit translation when `L ≠ 1`.
 Source context: arXiv:1703.09188, Appendix, line 2308. -/
 theorem translationCovariant_blockedAutomorphism_iff
-    (d L : ℕ) [NeZero d] [NeZero L]
-    (ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d) :
-    TranslationCovariant (blockedAutomorphism d L ω) ↔
-      Commute ω (quasiLocalTranslation d (L : ℤ)) := by
+    (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] (L : ℕ) [NeZero L]
+    (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) :
+    TranslationCovariant (blockedAutomorphism α L ω) ↔
+      Commute ω (quasiLocalTranslation α (L : ℤ)) := by
   rw [translationCovariant_iff_commute_one]
   constructor
   · intro h
-    change ω * quasiLocalTranslation d (L : ℤ) = quasiLocalTranslation d (L : ℤ) * ω
+    change ω * quasiLocalTranslation α (L : ℤ) = quasiLocalTranslation α (L : ℤ) * ω
     ext A
-    let X := (quasiLocalBlocking d L).symm A
+    let X := (quasiLocalBlocking α L).symm A
     have hX := DFunLike.congr_fun h.eq X
-    have hBX := congrArg (quasiLocalBlocking d L) hX
+    have hBX := congrArg (quasiLocalBlocking α L) hX
     simpa only [StarAlgEquiv.mul_apply, blockedAutomorphism_apply, X,
       StarAlgEquiv.apply_symm_apply, StarAlgEquiv.symm_apply_apply,
       quasiLocalBlocking_translation, one_mul] using hBX
   · intro h
-    change blockedAutomorphism d L ω * quasiLocalTranslation _ 1 =
-      quasiLocalTranslation _ 1 * blockedAutomorphism d L ω
+    change blockedAutomorphism α L ω * quasiLocalTranslation _ 1 =
+      quasiLocalTranslation _ 1 * blockedAutomorphism α L ω
     ext A
-    change blockedAutomorphism d L ω (quasiLocalTranslation _ 1 A) =
-      quasiLocalTranslation _ 1 (blockedAutomorphism d L ω A)
-    have hA : ω (quasiLocalTranslation d (L : ℤ) (quasiLocalBlocking d L A)) =
-        quasiLocalTranslation d (L : ℤ) (ω (quasiLocalBlocking d L A)) := by
+    change blockedAutomorphism α L ω (quasiLocalTranslation _ 1 A) =
+      quasiLocalTranslation _ 1 (blockedAutomorphism α L ω A)
+    have hA : ω (quasiLocalTranslation α (L : ℤ) (quasiLocalBlocking α L A)) =
+        quasiLocalTranslation α (L : ℤ) (ω (quasiLocalBlocking α L A)) := by
       simpa only [StarAlgEquiv.mul_apply] using
-        DFunLike.congr_fun h.eq (quasiLocalBlocking d L A)
+        DFunLike.congr_fun h.eq (quasiLocalBlocking α L A)
     rw [blockedAutomorphism_apply, quasiLocalBlocking_translation, one_mul, hA,
       blockedAutomorphism_apply]
     rw [StarAlgEquiv.symm_apply_eq, quasiLocalBlocking_translation, one_mul,
@@ -142,10 +144,10 @@ namespace TranslationCovariant
 Only this forward implication is valid in general: blocked unit covariance records commutation of
 the original automorphism with translation by `L`, not necessarily by one site.
 Source context: arXiv:1703.09188, Appendix, line 2308. -/
-lemma blocked {d L : ℕ} [NeZero d] [NeZero L]
-    {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
-    (hω : TranslationCovariant ω) : TranslationCovariant (blockedAutomorphism d L ω) :=
-  (translationCovariant_blockedAutomorphism_iff d L ω).2 (hω (L : ℤ))
+lemma blocked {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {L : ℕ} [NeZero L]
+    {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
+    (hω : TranslationCovariant ω) : TranslationCovariant (blockedAutomorphism α L ω) :=
+  (translationCovariant_blockedAutomorphism_iff α L ω).2 (hω (L : ℤ))
 
 end TranslationCovariant
 
@@ -155,9 +157,9 @@ namespace IsQCA
 site.
 
 Source: arXiv:1703.09188, Appendix, line 2308. -/
-lemma blocked {d L : ℕ} [NeZero d] [NeZero L]
-    {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
-    (hω : IsQCA ω) : IsQCA (blockedAutomorphism d L ω) :=
+lemma blocked {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {L : ℕ} [NeZero L]
+    {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
+    (hω : IsQCA ω) : IsQCA (blockedAutomorphism α L ω) :=
   ⟨hω.translationCovariant.blocked, hω.hasFinitePropagation.blocked⟩
 
 end IsQCA

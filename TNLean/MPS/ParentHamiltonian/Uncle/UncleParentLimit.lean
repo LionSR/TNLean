@@ -74,7 +74,7 @@ noncomputable def uncleInteraction {α : Type*} [Fintype α] [DecidableEq α] {a
   (LinearMap.toMatrix' (parentInteraction (uncleTensor A B R L) 1)).submatrix
     (Kraus.blockConfigEquiv α 1 2).symm (Kraus.blockConfigEquiv α 1 2).symm
 
-private theorem toEuclideanLin_submatrix_blockedConfigEquiv_apply {α : Type*} [Fintype α]
+private theorem toEuclideanLin_submatrix_blockConfigEquiv_apply {α : Type*} [Fintype α]
     [DecidableEq α] {D : ℕ}
     (T : MPTensor (Fin 2 → α) (Fin D)) (v : EuclideanSpace ℂ (Fin 2 → α)) :
     Matrix.toEuclideanLin ((LinearMap.toMatrix' (parentInteraction T 1)).submatrix
@@ -106,7 +106,7 @@ theorem toEuclideanLin_uncleInteraction_apply {α : Type*} [Fintype α] [Decidab
         (((groundSpace (uncleTensor A B R L) 1).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)ᗮ.starProjection
           ((blockedConfigLinearIsometryEquiv 1 2).symm v)) :=
-  toEuclideanLin_submatrix_blockedConfigEquiv_apply (uncleTensor A B R L) v
+  toEuclideanLin_submatrix_blockConfigEquiv_apply (uncleTensor A B R L) v
 
 private theorem toMatrix'_parentInteraction_eq_uncleInterpolant_submatrix {α : Type*} [Fintype α]
     [DecidableEq α] {a b : ℕ}
@@ -122,7 +122,7 @@ private theorem toMatrix'_parentInteraction_eq_uncleInterpolant_submatrix {α : 
     exact groundSpace_twoBlockVirtualScale_one (inv_ne_zero hε) _
   apply Matrix.toEuclideanLin.injective
   ext v : 1
-  rw [toEuclideanLin_submatrix_blockedConfigEquiv_apply, toEuclideanLin_toMatrix'_parentInteraction,
+  rw [toEuclideanLin_submatrix_blockConfigEquiv_apply, toEuclideanLin_toMatrix'_parentInteraction,
     hG]
   change ((groundSpace (twoBlockPerturbation A P B Q R L ε) 2).map (WithLp.linearEquiv 2 ℂ
       _).symm.toLinearMap)ᗮ.starProjection v = _

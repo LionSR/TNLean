@@ -90,7 +90,7 @@ theorem exists_anchored_interval_decomposition
 /-- The finite-chain configuration equivalence reads a site in its ordered position. -/
 theorem finiteChainConfigEquiv_apply_site
     (d N : ℕ) (a : ℤ) (σ : Fin N → Fin d) (k : Fin N) :
-    finiteChainConfigEquiv d N a σ (finiteChainSiteEquiv a N k) = σ k := by
+    finiteChainConfigEquiv (Fin d) N a σ (finiteChainSiteEquiv a N k) = σ k := by
   change σ ((finiteChainSiteEquiv a N).symm ((finiteChainSiteEquiv a N) k)) = σ k
   rw [Equiv.symm_apply_apply]
 
@@ -117,8 +117,8 @@ noncomputable def anchoredResidualConfig (d N L p m s : ℕ) (a : ℤ)
     (hN : N = p + (m * L + s))
     (i₀ : Fin p → Fin d)
     (i₁ : Fin m → Fin (Kraus.blockPhysDim d L))
-    (i₂ : Fin s → Fin d) : Config d (finiteChainRegion a N) :=
-  finiteChainConfigEquiv d N a
+    (i₂ : Fin s → Fin d) : Config (Fin d) (finiteChainRegion a N) :=
+  finiteChainConfigEquiv (Fin d) N a
     (fun k =>
       Fin.append i₀ (Fin.append (Kraus.blockedConfigEquiv d m L i₁) i₂)
         (Fin.cast hN k))
@@ -128,7 +128,7 @@ give all configurations on the anchored interval, without repetition. -/
 noncomputable def anchoredResidualConfigEquiv
     (d N L p m s : ℕ) (a : ℤ) (hN : N = p + (m * L + s)) :
     (((Fin p → Fin d) × (Fin m → Fin (Kraus.blockPhysDim d L))) ×
-      (Fin s → Fin d)) ≃ Config d (finiteChainRegion a N) :=
+      (Fin s → Fin d)) ≃ Config (Fin d) (finiteChainRegion a N) :=
   ((Equiv.prodCongr
       (Equiv.prodCongr (Equiv.refl _) (Kraus.blockedConfigEquiv d m L))
       (Equiv.refl _)).trans
@@ -136,7 +136,7 @@ noncomputable def anchoredResidualConfigEquiv
     (Fin.appendEquiv (p + m * L) s) |>.trans
     (Equiv.arrowCongr (finCongr (Nat.add_assoc p (m * L) s)) (Equiv.refl _)) |>.trans
     (Equiv.arrowCongr (finCongr hN.symm) (Equiv.refl _)) |>.trans
-    (finiteChainConfigEquiv d N a)
+    (finiteChainConfigEquiv (Fin d) N a)
 
 /-- The configuration equivalence acts by the stated three-word concatenation. -/
 theorem anchoredResidualConfigEquiv_apply
@@ -187,11 +187,11 @@ theorem aligned_middle_site_coord {a b : ℤ} {N L p m s : ℕ}
 /-- Entrywise evaluation of the finite-chain MPO under its configuration reindexing. -/
 theorem finiteChainMPOMatrix_apply_config
     {d D : ℕ} (U : MPOTensor d D) (N : ℕ) (a : ℤ)
-    (x y : Config d (finiteChainRegion a N)) :
+    (x y : Config (Fin d) (finiteChainRegion a N)) :
     finiteChainMPOMatrix U N a x y =
       MPOTensor.mpo U N
-        ((finiteChainConfigEquiv d N a).symm x)
-        ((finiteChainConfigEquiv d N a).symm y) := by
+        ((finiteChainConfigEquiv (Fin d) N a).symm x)
+        ((finiteChainConfigEquiv (Fin d) N a).symm y) := by
   rfl
 
 /-- The finite-chain MPO entry at anchored residual configurations is the
@@ -276,11 +276,11 @@ Source context: arXiv:1703.09188, equation `eq:appendix-1`, lines
 theorem finiteChainConjugation_localInclusion_apply_entry
     {d D : ℕ} {U : MPOTensor d D} (hU : U.IsMPU)
     {N : ℕ} (hN : 1 < N) (a : ℤ) {Λ : Finset ℤ}
-    (hΛ : Λ ⊆ finiteChainRegion a N) (A : LocalAlgebra d Λ)
-    (x y : Config d (finiteChainRegion a N)) :
+    (hΛ : Λ ⊆ finiteChainRegion a N) (A : LocalAlgebra (Fin d) Λ)
+    (x y : Config (Fin d) (finiteChainRegion a N)) :
     (finiteChainConjugation hU hN a (localInclusion hΛ A)) x y =
-      ∑ w : Config d (finiteChainRegion a N),
-        (∑ z : Config d (finiteChainRegion a N),
+      ∑ w : Config (Fin d) (finiteChainRegion a N),
+        (∑ z : Config (Fin d) (finiteChainRegion a N),
           finiteChainMPOMatrix U N a x z *
             (A (Config.restrict hΛ z) (Config.restrict hΛ w) *
               if (Config.splitEquiv hΛ z).2 = (Config.splitEquiv hΛ w).2
@@ -301,7 +301,7 @@ theorem finiteChainConjugation_localInclusion_anchoredResidualTrace
     {d D : ℕ} {U : MPOTensor d D} (hU : U.IsMPU)
     (a : ℤ) (L p m s : ℕ) (hN : 1 < p + (m * L + s))
     {Λ : Finset ℤ} (hΛ : Λ ⊆ finiteChainRegion a (p + (m * L + s)))
-    (A : LocalAlgebra d Λ)
+    (A : LocalAlgebra (Fin d) Λ)
     (i j : ((Fin p → Fin d) × (Fin m → Fin (Kraus.blockPhysDim d L))) ×
       (Fin s → Fin d)) :
     let e := anchoredResidualConfigEquiv d (p + (m * L + s)) L p m s a rfl

@@ -175,12 +175,13 @@ private lemma expandedRegion_translateRegion_subset (L : ℕ) [NeZero L]
       translateRegion (a * L) (expandedRegion L Λ) := by
   rw [expandedRegion_translateRegion]
 
-private lemma localBlocking_translation (d L : ℕ) [NeZero L] (a : ℤ)
-    (Λ : Finset ℤ) (A : LocalAlgebra (Kraus.blockPhysDim d L) Λ) :
+private lemma localBlocking_translation (α : Type*) [Fintype α] [DecidableEq α]
+    (L : ℕ) [NeZero L] (a : ℤ)
+    (Λ : Finset ℤ) (A : LocalAlgebra (Fin L → α) Λ) :
     localInclusion (expandedRegion_translateRegion_subset L a Λ)
-        (localBlocking d L (translateRegion a Λ)
-          (localTranslation (Kraus.blockPhysDim d L) a Λ A)) =
-      localTranslation d (a * L) (expandedRegion L Λ) (localBlocking d L Λ A) := by
+        (localBlocking α L (translateRegion a Λ)
+          (localTranslation (Fin L → α) a Λ A)) =
+      localTranslation α (a * L) (expandedRegion L Λ) (localBlocking α L Λ A) := by
   ext x y
   rw [localInclusion_apply]
   have hreverse : translateRegion (a * L) (expandedRegion L Λ) ⊆
@@ -194,19 +195,15 @@ private lemma localBlocking_translation (d L : ℕ) [NeZero L] (a : ℤ)
       (hreverse (Finset.mem_sdiff.mp i.2).1))
   rw [ite_eq_left hcomp, mul_one, localBlocking_apply, localTranslation_apply,
     localTranslation_apply, localBlocking_apply]
-  have hconfig (w : Config d (translateRegion (a * L) (expandedRegion L Λ))) :
-      (Config.translation (Kraus.blockPhysDim d L) a Λ).symm
-          ((Config.blocking d L (translateRegion a Λ)).symm
+  have hconfig (w : Config α (translateRegion (a * L) (expandedRegion L Λ))) :
+      (Config.translation (Fin L → α) a Λ).symm
+          ((Config.blocking α L (translateRegion a Λ)).symm
             (Config.restrict (expandedRegion_translateRegion_subset L a Λ) w)) =
-        (Config.blocking d L Λ).symm
-          ((Config.translation d (a * L) (expandedRegion L Λ)).symm w) := by
-    funext i
-    apply (Kraus.decodeBlockEquiv d L).injective
-    funext r
+        (Config.blocking α L Λ).symm
+          ((Config.translation α (a * L) (expandedRegion L Λ)).symm w) := by
+    funext i r
     rw [Config.translation_symm_apply, Config.blocking_symm_apply,
-      Config.blocking_symm_apply]
-    simp only [Equiv.apply_symm_apply]
-    rw [Config.translation_symm_apply]
+      Config.blocking_symm_apply, Config.translation_symm_apply]
     change w _ = w _
     congr 1
     apply Subtype.ext
@@ -218,43 +215,45 @@ private lemma localBlocking_translation (d L : ℕ) [NeZero L] (a : ℤ)
 `a * L`.
 
 Source: arXiv:1703.09188, Appendix, lines 2308 and 2313--2320. -/
-lemma algebraicLocalBlocking_translation (d L : ℕ) [NeZero d] [NeZero L] (a : ℤ)
-    (A : AlgebraicLocalAlgebra (Kraus.blockPhysDim d L)) :
-    algebraicLocalBlocking d L (algebraicLocalTranslation _ a A) =
-      algebraicLocalTranslation d (a * L) (algebraicLocalBlocking d L A) := by
+lemma algebraicLocalBlocking_translation (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
+    (L : ℕ) [NeZero L] (a : ℤ)
+    (A : AlgebraicLocalAlgebra (Fin L → α)) :
+    algebraicLocalBlocking α L (algebraicLocalTranslation _ a A) =
+      algebraicLocalTranslation α (a * L) (algebraicLocalBlocking α L A) := by
   induction A using DirectLimit.induction with
   | _ Λ A =>
-      change algebraicLocalBlocking d L
+      change algebraicLocalBlocking α L
           (algebraicLocalTranslation _ a (localObservable _ Λ A)) =
-        algebraicLocalTranslation d (a * L)
-          (algebraicLocalBlocking d L (localObservable _ Λ A))
+        algebraicLocalTranslation α (a * L)
+          (algebraicLocalBlocking α L (localObservable _ Λ A))
       rw [algebraicLocalTranslation_localObservable,
         algebraicLocalBlocking_localObservable,
         algebraicLocalBlocking_localObservable,
         algebraicLocalTranslation_localObservable]
-      rw [← localObservable_localInclusion d
+      rw [← localObservable_localInclusion α
         (expandedRegion_translateRegion_subset L a Λ)]
-      exact congrArg (localObservable d (translateRegion (a * L) (expandedRegion L Λ)))
-        (localBlocking_translation d L a Λ A)
+      exact congrArg (localObservable α (translateRegion (a * L) (expandedRegion L Λ)))
+        (localBlocking_translation α L a Λ A)
 
 /-- Quasi-local blocking intertwines blocked translation by `a` with original translation by
 `a * L`.
 
 Source: arXiv:1703.09188, Appendix, lines 2308 and 2313--2320. -/
-lemma quasiLocalBlocking_translation (d L : ℕ) [NeZero d] [NeZero L] (a : ℤ)
-    (A : QuasiLocalAlgebra (Kraus.blockPhysDim d L)) :
-    quasiLocalBlocking d L (quasiLocalTranslation _ a A) =
-      quasiLocalTranslation d (a * L) (quasiLocalBlocking d L A) := by
+lemma quasiLocalBlocking_translation (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
+    (L : ℕ) [NeZero L] (a : ℤ)
+    (A : QuasiLocalAlgebra (Fin L → α)) :
+    quasiLocalBlocking α L (quasiLocalTranslation _ a A) =
+      quasiLocalTranslation α (a * L) (quasiLocalBlocking α L A) := by
   refine UniformSpace.Completion.ext'
-    ((quasiLocalBlocking_isometry d L).continuous.comp
+    ((quasiLocalBlocking_isometry α L).continuous.comp
       (quasiLocalTranslation_isometry _ a).continuous)
-    ((quasiLocalTranslation_isometry d (a * L)).continuous.comp
-      (quasiLocalBlocking_isometry d L).continuous) ?_ A
+    ((quasiLocalTranslation_isometry α (a * L)).continuous.comp
+      (quasiLocalBlocking_isometry α L).continuous) ?_ A
   intro B
-  change quasiLocalBlocking d L
+  change quasiLocalBlocking α L
       (quasiLocalTranslation _ a (algebraicToQuasiLocal _ B)) =
-    quasiLocalTranslation d (a * L)
-      (quasiLocalBlocking d L (algebraicToQuasiLocal _ B))
+    quasiLocalTranslation α (a * L)
+      (quasiLocalBlocking α L (algebraicToQuasiLocal _ B))
   rw [quasiLocalTranslation_algebraicToQuasiLocal,
     quasiLocalBlocking_algebraicToQuasiLocal,
     quasiLocalBlocking_algebraicToQuasiLocal,

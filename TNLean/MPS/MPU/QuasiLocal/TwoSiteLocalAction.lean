@@ -69,7 +69,7 @@ supplied standard form; it is not part of this definition.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 noncomputable def bufferedMPULocalAction {d D : ℕ} {U : MPOTensor d D}
     (hU : U.IsMPU) (k : ℕ) (Λ : Finset ℤ) :
-    LocalAlgebra d Λ →⋆ₐ[ℂ] AlgebraicLocalAlgebra d :=
+    LocalAlgebra (Fin d) Λ →⋆ₐ[ℂ] AlgebraicLocalAlgebra (Fin d) :=
   finiteChainLocalObservable hU (actionBuffer_spec k Λ).1 (actionBufferAnchor k Λ)
     (actionBuffer_spec k Λ).2.1
 
@@ -95,7 +95,7 @@ theorem bufferedMPULocalAction_compatible {d D ℓ r : ℕ} {U : MPOTensor d D}
     {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
       (Fin r × Fin ℓ) ℂ}
     (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
-    (Λ Γ : Finset ℤ) (hΛΓ : Λ ⊆ Γ) (A : LocalAlgebra d Λ) :
+    (Λ Γ : Finset ℤ) (hΛΓ : Λ ⊆ Γ) (A : LocalAlgebra (Fin d) Λ) :
     bufferedMPULocalAction hU k Γ (localInclusion hΛΓ A) =
       bufferedMPULocalAction hU k Λ A := by
   have h := finiteChainLocalObservable_eq_of_twoSiteStandardForm_buffers hU k hk S Λ
@@ -135,16 +135,16 @@ noncomputable def bufferedMPUAlgebraicAction {d D ℓ r : ℕ} {U : MPOTensor d 
     {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
       (Fin r × Fin ℓ) ℂ}
     (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v) :
-    AlgebraicLocalAlgebra d →⋆ₐ[ℂ] AlgebraicLocalAlgebra d :=
+    AlgebraicLocalAlgebra (Fin d) →⋆ₐ[ℂ] AlgebraicLocalAlgebra (Fin d) :=
   algebraicLocalAlgebraLift (bufferedMPULocalAction hU k)
     (bufferedMPULocalAction_compatible hU k hk S)
 
 /-- The actual finite-local action preserves the physical operator norm.
 Source: arXiv:1703.09188, finite unitary conjugation in lines 2300--2306. -/
 theorem norm_bufferedMPULocalAction {d D : ℕ} [NeZero d] {U : MPOTensor d D}
-    (hU : U.IsMPU) (k : ℕ) (Λ : Finset ℤ) (A : LocalAlgebra d Λ) :
+    (hU : U.IsMPU) (k : ℕ) (Λ : Finset ℤ) (A : LocalAlgebra (Fin d) Λ) :
     ‖bufferedMPULocalAction hU k Λ A‖ = ‖A‖ := by
-  change ‖localObservable d _ (finiteChainConjugation hU (actionBuffer_spec k Λ).1
+  change ‖localObservable (Fin d) _ (finiteChainConjugation hU (actionBuffer_spec k Λ).1
     (actionBufferAnchor k Λ) (localInclusion (actionBuffer_spec k Λ).2.1 A))‖ = _
   rw [norm_localObservable, NonUnitalStarAlgHom.norm_map
     (finiteChainConjugation hU (actionBuffer_spec k Λ).1 (actionBufferAnchor k Λ))
@@ -161,7 +161,7 @@ theorem norm_bufferedMPUAlgebraicAction {d D ℓ r : ℕ} [NeZero d] {U : MPOTen
     {v : Matrix (Fin (Kraus.blockPhysDim d k) × Fin (Kraus.blockPhysDim d k))
       (Fin r × Fin ℓ) ℂ}
     (S : MPOTensor.TwoSiteStandardFormData (MPOTensor.blockTwo (MPOTensor.blockTensor U k)) u v)
-    (X : AlgebraicLocalAlgebra d) : ‖bufferedMPUAlgebraicAction hU k hk S X‖ = ‖X‖ := by
+    (X : AlgebraicLocalAlgebra (Fin d)) : ‖bufferedMPUAlgebraicAction hU k hk S X‖ = ‖X‖ := by
   induction X using DirectLimit.induction with
   | _ Λ A => exact norm_bufferedMPULocalAction hU k Λ A
 

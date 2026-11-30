@@ -86,7 +86,8 @@ open SpinChain
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {d b R : ℕ} [NeZero d] {D : Fin b → ℕ} [∀ j, NeZero (D j)]
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {b R : ℕ} {D : Fin b → ℕ} [∀ j, NeZero (D j)]
 
 /-- For finitely many inequivalent primitive sectors, the eventual open-chain
 kernel identity classifies all locally zero-energy states as convex combinations
@@ -94,17 +95,17 @@ of the constructed sector states. The coefficients are derived, and translation
 invariance of the state is unnecessary. Source: Nachtergaele,
 arXiv:cond-mat/9410110, Theorems 1.1--1.2, lines 854--947, and Section 3. -/
 theorem mem_parentGroundStateFace_iff_convex_combination_of_eventually_open_kernel
-    (μ : Fin b → ℂ) (A : ∀ j, MPSTensor d (D j)) (hμ : ∀ j, μ j ≠ 0)
+    (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (D j))) (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (A j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
     (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
       ¬ GaugePhaseEquiv (h ▸ A j) (A i))
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (hh : h.PosSemidef)
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hh : h.PosSemidef)
     (hker : ∀ᶠ N : ℕ in Filter.atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
         ((groundSpace (toTensorFromBlocks (μ := μ) A) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap))
-    (φ : QuasiLocalAlgebra d →L[ℂ] ℂ) :
+    (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) :
     φ ∈ parentGroundStateFace h ↔
       ∃ w : Fin b → ℝ, (∀ j, 0 ≤ w j) ∧ (∑ j, w j = 1) ∧
         φ = ∑ j, w j • quasiLocalExpectation (A j) (hP j).norm
@@ -127,18 +128,18 @@ sector states. Purity means extremality among all normalized positive states.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorems 1.1--1.2,
 lines 854--947, and the purity discussion at lines 1469--1482. -/
 theorem isPure_mem_parentGroundStateFace_iff_sector_of_eventually_open_kernel
-    (μ : Fin b → ℂ) (A : ∀ j, MPSTensor d (D j)) (hμ : ∀ j, μ j ≠ 0)
+    (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (D j))) (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (A j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
     (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
       ¬ GaugePhaseEquiv (h ▸ A j) (A i))
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (hh : h.PosSemidef)
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hh : h.PosSemidef)
     (hker : ∀ᶠ N : ℕ in Filter.atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
         ((groundSpace (toTensorFromBlocks (μ := μ) A) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap))
-    (φ : QuasiLocalAlgebra d →L[ℂ] ℂ) :
-    (φ ∈ parentGroundStateFace h ∧ IsPureQuasiLocalState d φ) ↔
+    (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) :
+    (φ ∈ parentGroundStateFace h ∧ IsPureQuasiLocalState α φ) ↔
       ∃ j, φ = quasiLocalExpectation (A j) (hP j).norm
         (hP j).fixedPoint_psd (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero := by
   constructor
@@ -170,21 +171,22 @@ open SpinChain
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {d b R : ℕ} [NeZero d] {D : Fin b → ℕ} [∀ j, NeZero (D j)]
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {b R : ℕ} {D : Fin b → ℕ} [∀ j, NeZero (D j)]
 /-- Primitive normalization of an original simultaneously spanning family
 preserves its finite-volume supports and classifies the whole zero-energy
 state face under an eventual kernel identity. Source: CPGSV21,
 arXiv:2011.12127, Section IV.C, lines 2114--2129; Nachtergaele,
 arXiv:cond-mat/9410110, Theorems 1.1--1.2, lines 854--947. -/
 theorem exists_normalized_parentGroundStateFace_classification_of_eventually_open_kernel
-    (μ : Fin b → ℂ) (A : ∀ j, MPSTensor d (D j)) (hμ : ∀ j, μ j ≠ 0)
+    (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (D j))) (hμ : ∀ j, μ j ≠ 0)
     {S : ℕ} (hS : 0 < S) (hSpan : WordTupleSpanTop A S)
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (hh : h.PosSemidef)
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hh : h.PosSemidef)
     (hker : ∀ᶠ N : ℕ in Filter.atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
         ((groundSpace (toTensorFromBlocks (μ := μ) A) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) :
-    ∃ (B : ∀ j, MPSTensor d (D j))
+    ∃ (B : ∀ j, MPTensor α (Fin (D j)))
       (ρ : ∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ)
       (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)),
       (∀ j, (ρ j).PosDef) ∧ WordTupleSpanTop B S ∧
@@ -195,11 +197,11 @@ theorem exists_normalized_parentGroundStateFace_classification_of_eventually_ope
             _).symm.toLinearMap)) ∧
       let ω := fun j => quasiLocalExpectation (B j) (hP j).norm
         (hP j).fixedPoint_psd (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero
-      (∀ φ : QuasiLocalAlgebra d →L[ℂ] ℂ,
+      (∀ φ : QuasiLocalAlgebra α →L[ℂ] ℂ,
         φ ∈ parentGroundStateFace h ↔ ∃ w : Fin b → ℝ,
           (∀ j, 0 ≤ w j) ∧ (∑ j, w j = 1) ∧ φ = ∑ j, w j • ω j) ∧
-      (∀ φ : QuasiLocalAlgebra d →L[ℂ] ℂ,
-        (φ ∈ parentGroundStateFace h ∧ IsPureQuasiLocalState d φ) ↔
+      (∀ φ : QuasiLocalAlgebra α →L[ℂ] ℂ,
+        (φ ∈ parentGroundStateFace h ∧ IsPureQuasiLocalState α φ) ↔
           ∃ j, φ = ω j) := by
   obtain ⟨B, ρ, hP, hρ, hSpanB, hGS, _⟩ :=
     exists_hasComplementaryFixedPointGap_family_of_wordTupleSpanTop A hS hSpan
@@ -235,28 +237,29 @@ open scoped Matrix ComplexOrder BigOperators Topology
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {d b : ℕ} {D : Fin b → ℕ} [NeZero d] [∀ i, NeZero (D i)]
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {b : ℕ} {D : Fin b → ℕ} [∀ i, NeZero (D i)]
 /-- A finite inequivalent primitive family admits a positive canonical
 parent interaction of a derived range \(R>0\), with exact joint open kernel
 for every volume \(N\geq R\). Source: Nachtergaele,
 arXiv:cond-mat/9410110, Theorem 1.1, lines 906--917; PGVWC07,
 arXiv:quant-ph/0608197, Theorem 12, lines 1430--1454. -/
 theorem exists_positive_parent_interaction_of_hasComplementaryFixedPointGap
-    (μ : Fin b → ℂ) (A : ∀ i, MPSTensor d (D i)) (hμ : ∀ i, μ i ≠ 0)
+    (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (D i))) (hμ : ∀ i, μ i ≠ 0)
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
     (hDistinct : ∀ i j, i ≠ j → ∀ e : D j = D i,
       ¬ GaugePhaseEquiv (e ▸ A j) (A i)) :
-    ∃ R : ℕ, 0 < R ∧ ∃ h : Matrix (Cfg d R) (Cfg d R) ℂ,
+    ∃ R : ℕ, 0 < R ∧ ∃ h : Matrix (Fin R → α) (Fin R → α) ℂ,
       h.PosSemidef ∧ ∀ N : ℕ, R ≤ N →
         LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
-          ((groundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) N).map (WithLp.linearEquiv 2 ℂ
+          ((groundSpace (toTensorFromBlocks (μ := μ) A) N).map (WithLp.linearEquiv 2 ℂ
               _).symm.toLinearMap) := by
   obtain ⟨R, hR, hKernel⟩ :=
     exists_ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_map_groundSpace
       μ A hμ ρ hP hρ hDistinct
   exact ⟨R, hR,
-    LinearMap.toMatrix' (parentInteraction (toTensorFromBlocks (α := Fin d) (μ := μ) A) R),
+    LinearMap.toMatrix' (parentInteraction (toTensorFromBlocks (μ := μ) A) R),
     posSemidef_toMatrix'_parentInteraction _ R, fun N hN => hKernel R N le_rfl hN⟩
 
 /-- One positive interaction realizes both the exact joint open kernels
@@ -266,33 +269,33 @@ the sectors, with no translation-invariance assumption on the state.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.1,
 lines 906--917, and the finite-family consequence, lines 919--924. -/
 theorem exists_positive_parent_interaction_groundStateFace_of_hasComplementaryFixedPointGap
-    (μ : Fin b → ℂ) (A : ∀ i, MPSTensor d (D i)) (hμ : ∀ i, μ i ≠ 0)
+    (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (D i))) (hμ : ∀ i, μ i ≠ 0)
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
     (hDistinct : ∀ i j, i ≠ j → ∀ e : D j = D i,
       ¬ GaugePhaseEquiv (e ▸ A j) (A i)) :
-    ∃ R : ℕ, 0 < R ∧ ∃ h : Matrix (Cfg d R) (Cfg d R) ℂ,
+    ∃ R : ℕ, 0 < R ∧ ∃ h : Matrix (Fin R → α) (Fin R → α) ℂ,
       h.PosSemidef ∧
       (∀ N : ℕ, R ≤ N →
         LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
-          ((groundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) N).map (WithLp.linearEquiv 2 ℂ
+          ((groundSpace (toTensorFromBlocks (μ := μ) A) N).map (WithLp.linearEquiv 2 ℂ
               _).symm.toLinearMap)) ∧
       (∀ᶠ N : ℕ in atTop,
         LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
-          ((groundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) N).map (WithLp.linearEquiv 2 ℂ
+          ((groundSpace (toTensorFromBlocks (μ := μ) A) N).map (WithLp.linearEquiv 2 ℂ
               _).symm.toLinearMap)) ∧
       let ω := fun j => quasiLocalExpectation (A j) (hP j).norm
         (hP j).fixedPoint_psd (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero
-      (∀ φ : QuasiLocalAlgebra d →L[ℂ] ℂ,
+      (∀ φ : QuasiLocalAlgebra α →L[ℂ] ℂ,
         φ ∈ parentGroundStateFace h ↔
           ∃ w : Fin b → ℝ, (∀ j, 0 ≤ w j) ∧ (∑ j, w j = 1) ∧ φ = ∑ j, w j • ω j) ∧
-      (∀ φ : QuasiLocalAlgebra d →L[ℂ] ℂ,
-        (φ ∈ parentGroundStateFace h ∧ IsPureQuasiLocalState d φ) ↔ ∃ j, φ = ω j) := by
+      (∀ φ : QuasiLocalAlgebra α →L[ℂ] ℂ,
+        (φ ∈ parentGroundStateFace h ∧ IsPureQuasiLocalState α φ) ↔ ∃ j, φ = ω j) := by
   obtain ⟨R, hR, h, hh, hKernel⟩ :=
     exists_positive_parent_interaction_of_hasComplementaryFixedPointGap μ A hμ ρ hP hρ hDistinct
   have hEventual : ∀ᶠ N : ℕ in atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
-        ((groundSpace (toTensorFromBlocks (α := Fin d) (μ := μ) A) N).map (WithLp.linearEquiv 2 ℂ
+        ((groundSpace (toTensorFromBlocks (μ := μ) A) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap) :=
     (eventually_ge_atTop R).mono fun N hN => hKernel N hN
   refine ⟨R, hR, h, hh, hKernel, hEventual, ?_, ?_⟩

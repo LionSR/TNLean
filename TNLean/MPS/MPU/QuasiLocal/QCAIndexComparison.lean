@@ -30,8 +30,8 @@ namespace SpinChain
 
 variable {d D : ℕ} [NeZero d] {U : MPOTensor d D}
 
-private theorem gnvwIndex_congr {b : ℕ} [NeZero b]
-    {ω ω' : QuasiLocalAlgebra b ≃⋆ₐ[ℂ] QuasiLocalAlgebra b}
+private theorem gnvwIndex_congr {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    {ω ω' : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
     (heq : ω = ω')
     (h : PropagatesWithin ω (Finset.Icc (-1) 1))
     (h' : PropagatesWithin ω' (Finset.Icc (-1) 1)) :
@@ -45,7 +45,7 @@ Source: CPSV17, Appendix, lines 2313--2334. -/
 theorem canonicalMPU_blocked_propagatesWithin
     (hU : MPOTensor.IsMPUCanonicalFormII U) (k : ℕ) (hk : 0 < k) [NeZero k]
     (hS : MPOTensor.IsMPUSimple (MPOTensor.blockTensor U k)) :
-    PropagatesWithin (blockedAutomorphism d k (mpuQuasiLocalEquiv hU.isMPU))
+    PropagatesWithin (blockedAutomorphism (Fin d) k (mpuQuasiLocalEquiv hU.isMPU))
       (Finset.Icc (-1) 1) := by
   let S := (hU.blockTensor k hk).twoSiteStandardFormData hS
   rw [mpuQuasiLocalEquiv_eq_bufferedMPUQuasiLocalAut hU.isMPU k hk S]
@@ -66,7 +66,7 @@ theorem canonicalMPU_index_eq_neg_logb_gnvwIndex
   have hratio : ((PropagatesWithin.gnvwIndex
       (canonicalMPU_blocked_propagatesWithin hU k hk hS) : ℚ) : ℝ) =
       (MPOTensor.leftRank (MPOTensor.blockTensor U k) : ℝ) / (d ^ k : ℕ) := by
-    have hidx := gnvwIndex_congr (congrArg (blockedAutomorphism d k) hEq)
+    have hidx := gnvwIndex_congr (congrArg (blockedAutomorphism (Fin d) k) hEq)
       (canonicalMPU_blocked_propagatesWithin hU k hk hS)
       (blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU.isMPU k hk S)
     rw [hidx]
@@ -93,7 +93,7 @@ lines 681--688; Appendix eq:original-index, lines 2329--2334. -/
 theorem exists_blocked_mpu_index_comparison [NeZero D] (hU : U.IsMPU) :
     ∃ (k : ℕ) (hk : 0 < k), k ≤ D * D ∧
       let : NeZero k := ⟨hk.ne'⟩
-      ∃ hprop : PropagatesWithin (blockedAutomorphism d k (mpuQuasiLocalEquiv hU))
+      ∃ hprop : PropagatesWithin (blockedAutomorphism (Fin d) k (mpuQuasiLocalEquiv hU))
           (Finset.Icc (-1) 1),
         hU.index = -Real.logb 2 ((PropagatesWithin.gnvwIndex hprop : ℚ) : ℝ) := by
   classical
@@ -103,8 +103,8 @@ theorem exists_blocked_mpu_index_comparison [NeZero D] (hU : U.IsMPU) :
   have heq : mpuQuasiLocalEquiv hU = mpuQuasiLocalEquiv hV.isMPU :=
     mpuQuasiLocalEquiv_eq_of_mpo_eq hU hV.isMPU
       (fun N hN => (hMpo N (Nat.zero_lt_of_lt hN)).symm)
-  have hblocked := congrArg (blockedAutomorphism d k) heq
-  have hprop : PropagatesWithin (blockedAutomorphism d k (mpuQuasiLocalEquiv hU))
+  have hblocked := congrArg (blockedAutomorphism (Fin d) k) heq
+  have hprop : PropagatesWithin (blockedAutomorphism (Fin d) k (mpuQuasiLocalEquiv hU))
       (Finset.Icc (-1) 1) := by
     rw [hblocked]
     exact canonicalMPU_blocked_propagatesWithin hV k hk hS

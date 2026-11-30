@@ -102,17 +102,11 @@ section
 
 open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
 open SpinChain
-open Kraus (blockPhysDim)
-
-/-- The tensor `A` blocked at length `L`, with its words numbered by `decodeBlockEquiv`, the
-numbering of the blocked quasi-local algebra. -/
-local notation "𝔅[" A ", " L "]" =>
-  Kraus.reindexPhysical (Kraus.decodeBlockEquiv _ L) (Kraus.block A L)
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
 
-variable {d r R : ℕ} [NeZero d] {dim : Fin r → ℕ}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {r R : ℕ} {dim : Fin r → ℕ}
 
 /-- A finite periodic family determines, after positive blocking, primitive
 faithful inequivalent sectors that classify the whole zero-energy state face
@@ -125,9 +119,9 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Theorems 1.1--1.2,
 lines 907--947, the site grouping at lines 825--836, and Section 3;
 DCCSP17, arXiv:1708.00029, Lemma lem:blocking-arbitrary, lines 434--451. -/
 theorem exists_parentGroundStateFace_classification_of_periodic_family
-    (μ : Fin r → ℂ) (A : ∀ j, MPSTensor d (dim j)) (hμ : ∀ j, μ j ≠ 0)
+    (μ : Fin r → ℂ) (A : ∀ j, MPTensor α (Fin (dim j))) (hμ : ∀ j, μ j ≠ 0)
     (m : Fin r → ℕ) (hPeriodic : ∀ j, IsPeriodic (m j) (A j))
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (hR : 0 < R) (hh : h.PosSemidef)
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hR : 0 < R) (hh : h.PosSemidef)
     (hker : ∀ᶠ N : ℕ in Filter.atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
         ((groundSpace (toTensorFromBlocks μ A) N).map (WithLp.linearEquiv 2 ℂ
@@ -136,36 +130,32 @@ theorem exists_parentGroundStateFace_classification_of_periodic_family
       let _ : NeZero L := ⟨Nat.ne_of_gt hL⟩
       ∃ (g : ℕ) (bdim : Fin g → ℕ) (hdim : ∀ j, 0 < bdim j),
         let _ : ∀ j, NeZero (bdim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
-        ∃ (B : ∀ j, MPSTensor (blockPhysDim d L) (bdim j))
+        ∃ (B : ∀ j, MPTensor (Fin L → α) (Fin (bdim j)))
           (ρ : ∀ j, Matrix (Fin (bdim j)) (Fin (bdim j)) ℂ)
           (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)),
           (∀ j, (ρ j).PosDef) ∧ BlocksNotGaugePhaseEquiv B ∧
-          (∀ N, ((groundSpace (𝔅[(toTensorFromBlocks μ A), L]) N).map (WithLp.linearEquiv 2
-              ℂ _).symm.toLinearMap) =
+          (∀ N, ((groundSpace (Kraus.block (toTensorFromBlocks μ A) L) N).map
+              (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
             ((groundSpace (toTensorFromBlocks (fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
                 _).symm.toLinearMap)) ∧
-          let ω := fun j => quasiLocalBlockingFunctional d L
+          let ω := fun j => quasiLocalBlockingFunctional α L
             (quasiLocalExpectation (B j) (hP j).norm (hP j).fixedPoint_psd
               (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero)
-          (∀ φ : QuasiLocalAlgebra d →L[ℂ] ℂ,
+          (∀ φ : QuasiLocalAlgebra α →L[ℂ] ℂ,
             φ ∈ parentGroundStateFace h ↔ ∃ w : Fin g → ℝ,
               (∀ j, 0 ≤ w j) ∧ (∑ j, w j = 1) ∧ φ = ∑ j, w j • ω j) ∧
-          (∀ φ : QuasiLocalAlgebra d →L[ℂ] ℂ,
-            (φ ∈ parentGroundStateFace h ∧ IsPureQuasiLocalState d φ) ↔
+          (∀ φ : QuasiLocalAlgebra α →L[ℂ] ℂ,
+            (φ ∈ parentGroundStateFace h ∧ IsPureQuasiLocalState α φ) ↔
               ∃ j, φ = ω j) := by
-  obtain ⟨L, hL, g, bdim, hdim, B₀, ρ, hP₀, hρ, hDistinct₀, hJoint₀⟩ :=
+  obtain ⟨L, hL, g, bdim, hdim, B, ρ, hP, hρ, hDistinct, hJoint⟩ :=
     exists_primitive_blockFamilyPresentation_of_isPeriodic μ A hμ m hPeriodic
   let : NeZero L := ⟨Nat.ne_of_gt hL⟩
   let : ∀ j, NeZero (bdim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
-  obtain ⟨hP, hDistinct, hJoint⟩ :=
-    blockFamilyPresentation_reindexPhysical (Kraus.decodeBlockEquiv d L)
-      (toTensorFromBlocks μ A) B₀ ρ hP₀ hDistinct₀ hJoint₀
-  let B := fun j => Kraus.reindexPhysical (Kraus.decodeBlockEquiv d L) (B₀ j)
-  let ω := fun j => quasiLocalBlockingFunctional d L
+  let ω := fun j => quasiLocalBlockingFunctional α L
     (quasiLocalExpectation (B j) (hP j).norm (hP j).fixedPoint_psd
       (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero)
-  have hState : ∀ j, ω j ∈ quasiLocalStateSpace d := fun j =>
-    (quasiLocalBlockingFunctional_mem_stateSpace_iff d L _).mpr
+  have hState : ∀ j, ω j ∈ quasiLocalStateSpace α := fun j =>
+    (quasiLocalBlockingFunctional_mem_stateSpace_iff α L _).mpr
       (quasiLocalExpectation_isState (B j) (hP j).norm (hP j).fixedPoint_psd
         (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero)
   refine ⟨L, hL, g, bdim, hdim, B, ρ, hP, hρ, hDistinct, hJoint, ?_, ?_⟩
@@ -177,7 +167,7 @@ theorem exists_parentGroundStateFace_classification_of_periodic_family
             ((mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel
               (toTensorFromBlocks μ A) h hR hh hker φ).mp hφ).2
     · rintro ⟨w, hw, hsum, hdecomp⟩
-      have hφ : φ ∈ quasiLocalStateSpace d := hdecomp.symm ▸
+      have hφ : φ ∈ quasiLocalStateSpace α := hdecomp.symm ▸
         convex_quasiLocalStateSpace.sum_mem (fun j _ => hw j) hsum (fun j _ => hState j)
       exact (mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel
         (toTensorFromBlocks μ A) h hR hh hker φ).mpr ⟨hφ,
@@ -206,16 +196,10 @@ section
 
 open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
 open SpinChain
-open Kraus (blockPhysDim)
-
-/-- The tensor `A` blocked at length `L`, with its words numbered by `decodeBlockEquiv`, the
-numbering of the blocked quasi-local algebra. -/
-local notation "𝔅[" A ", " L "]" =>
-  Kraus.reindexPhysical (Kraus.decodeBlockEquiv _ L) (Kraus.block A L)
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {d D m R : ℕ} [NeZero d]
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D m R : ℕ}
 
 /-- Periodicity derives a finite primitive sector family whose transported
 states classify both the entire zero-energy face and its pure states under
@@ -227,8 +211,8 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Theorems 1.1--1.2,
 lines 907--947, site grouping at lines 825--836, and Section 3;
 DCCSP17, arXiv:1708.00029, Lemma lem:blocking-arbitrary, lines 434--451. -/
 theorem IsPeriodic.exists_parentGroundStateFace_classification_of_eventually_open_kernel
-    {A : MPSTensor d D} (hA : IsPeriodic m A)
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (hR : 0 < R) (hh : h.PosSemidef)
+    {A : MPTensor α (Fin D)} (hA : IsPeriodic m A)
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hR : 0 < R) (hh : h.PosSemidef)
     (hker : ∀ᶠ N : ℕ in Filter.atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
         ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
@@ -236,38 +220,34 @@ theorem IsPeriodic.exists_parentGroundStateFace_classification_of_eventually_ope
     ∃ (g : ℕ), 0 < g ∧
       ∃ (dim : Fin g → ℕ) (hdim : ∀ j, 0 < dim j),
         let _ : ∀ j, NeZero (dim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
-        ∃ (B : ∀ j, MPSTensor (blockPhysDim d m) (dim j))
+        ∃ (B : ∀ j, MPTensor (Fin m → α) (Fin (dim j)))
           (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
           (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)),
           (∀ j, (ρ j).PosDef) ∧ BlocksNotGaugePhaseEquiv B ∧
-          (∀ N, ((groundSpace (𝔅[A, m]) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
+          (∀ N, ((groundSpace (Kraus.block A m) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
               =
             ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
                 _).symm.toLinearMap)) ∧
-          let ω := fun j => quasiLocalBlockingFunctional d m
+          let ω := fun j => quasiLocalBlockingFunctional α m
             (quasiLocalExpectation (B j) (hP j).norm (hP j).fixedPoint_psd
               (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero)
-          (∀ φ : QuasiLocalAlgebra d →L[ℂ] ℂ,
+          (∀ φ : QuasiLocalAlgebra α →L[ℂ] ℂ,
             φ ∈ parentGroundStateFace h ↔ ∃ w : Fin g → ℝ,
               (∀ j, 0 ≤ w j) ∧ (∑ j, w j = 1) ∧ φ = ∑ j, w j • ω j) ∧
-          (∀ φ : QuasiLocalAlgebra d →L[ℂ] ℂ,
-            (φ ∈ parentGroundStateFace h ∧ IsPureQuasiLocalState d φ) ↔
+          (∀ φ : QuasiLocalAlgebra α →L[ℂ] ℂ,
+            (φ ∈ parentGroundStateFace h ∧ IsPureQuasiLocalState α φ) ↔
               ∃ j, φ = ω j) := by
   let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
-  obtain ⟨g, hg, dim, hdim, B₀, ρ, hP₀, hρ, hDistinct₀, hJoint₀⟩ :=
+  obtain ⟨g, hg, dim, hdim, B, ρ, hP, hρ, hDistinct, hJoint⟩ :=
     hA.exists_inequivalent_primitive_groundStatePresentation
   let : ∀ j, NeZero (dim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
-  obtain ⟨hP, hDistinct, hJoint⟩ :=
-    blockFamilyPresentation_reindexPhysical (Kraus.decodeBlockEquiv d m) A B₀ ρ hP₀ hDistinct₀
-      hJoint₀
-  let B := fun j => Kraus.reindexPhysical (Kraus.decodeBlockEquiv d m) (B₀ j)
   have hDistinct' : ∀ i j, i ≠ j → ∀ e : dim j = dim i,
       ¬ GaugePhaseEquiv (e ▸ B j) (B i) := hDistinct.forall_ne_transport
-  let ω := fun j => quasiLocalBlockingFunctional d m
+  let ω := fun j => quasiLocalBlockingFunctional α m
     (quasiLocalExpectation (B j) (hP j).norm (hP j).fixedPoint_psd
       (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero)
-  have hState : ∀ j, ω j ∈ quasiLocalStateSpace d := fun j =>
-    (quasiLocalBlockingFunctional_mem_stateSpace_iff d m _).mpr
+  have hState : ∀ j, ω j ∈ quasiLocalStateSpace α := fun j =>
+    (quasiLocalBlockingFunctional_mem_stateSpace_iff α m _).mpr
       (quasiLocalExpectation_isState (B j) (hP j).norm (hP j).fixedPoint_psd
         (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero)
   refine ⟨g, hg, dim, hdim, B, ρ, hP, hρ, hDistinct, hJoint, ?_, ?_⟩
@@ -278,7 +258,7 @@ theorem IsPeriodic.exists_parentGroundStateFace_classification_of_eventually_ope
             ((mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel
               A h hR hh hker φ).mp hφ).2
     · rintro ⟨w, hw, hsum, hdecomp⟩
-      have hφ : φ ∈ quasiLocalStateSpace d := hdecomp.symm ▸
+      have hφ : φ ∈ quasiLocalStateSpace α := hdecomp.symm ▸
         convex_quasiLocalStateSpace.sum_mem (fun j _ => hw j) hsum (fun j _ => hState j)
       exact (mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel
         A h hR hh hker φ).mpr ⟨hφ,
@@ -308,26 +288,25 @@ section PeriodicSectorExpectations
 
 open scoped Matrix MatrixOrder ComplexOrder BigOperators
 open SpinChain
-open Kraus (blockPhysDim)
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {d D L : ℕ} [NeZero d] [NeZero L]
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D L : ℕ} [NeZero L]
 
 /-- A blocked stationary expectation is invariant under translations by
 integer multiples of the block length. Source: Nachtergaele,
 arXiv:cond-mat/9410110, lines 825--836. -/
 theorem blockedQuasiLocalExpectation_quasiLocalTranslation
-    (B : MPSTensor (blockPhysDim d L) D)
+    (B : MPTensor (Fin L → α) (Fin D))
     (hTP : ∑ i, (B i)ᴴ * B i = 1) {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hρ : ρ.PosSemidef) (hfix : Kraus.transferMap B ρ = ρ)
-    (htr : Matrix.trace ρ ≠ 0) (b : ℤ) (X : QuasiLocalAlgebra d) :
-    quasiLocalBlockingFunctional d L (quasiLocalExpectation B hTP hρ hfix htr)
-        (quasiLocalTranslation d (b * L) X) =
-      quasiLocalBlockingFunctional d L (quasiLocalExpectation B hTP hρ hfix htr) X := by
+    (htr : Matrix.trace ρ ≠ 0) (b : ℤ) (X : QuasiLocalAlgebra α) :
+    quasiLocalBlockingFunctional α L (quasiLocalExpectation B hTP hρ hfix htr)
+        (quasiLocalTranslation α (b * L) X) =
+      quasiLocalBlockingFunctional α L (quasiLocalExpectation B hTP hρ hfix htr) X := by
   simp only [quasiLocalBlockingFunctional_apply]
-  have h := congrArg (quasiLocalBlocking d L).symm
-    (quasiLocalBlocking_translation d L b ((quasiLocalBlocking d L).symm X))
+  have h := congrArg (quasiLocalBlocking α L).symm
+    (quasiLocalBlocking_translation α L b ((quasiLocalBlocking α L).symm X))
   simp only [StarAlgEquiv.symm_apply_apply, StarAlgEquiv.apply_symm_apply] at h
   rw [← h]
   exact quasiLocalExpectation_quasiLocalTranslation B hTP hρ hfix htr b _
@@ -337,14 +316,14 @@ expectation after the exact configuration reindexing. Length zero is included.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 825--836 and
 Section 3, equations (3.1)--(3.2b). -/
 theorem blockedQuasiLocalExpectation_interval
-    (B : MPSTensor (blockPhysDim d L) D)
+    (B : MPTensor (Fin L → α) (Fin D))
     (hTP : ∑ i, (B i)ᴴ * B i = 1) {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hρ : ρ.PosSemidef) (hfix : Kraus.transferMap B ρ = ρ)
     (htr : Matrix.trace ρ ≠ 0) (a : ℤ) (N : ℕ)
-    (X : Matrix (Cfg (blockPhysDim d L) N) (Cfg (blockPhysDim d L) N) ℂ) :
-    quasiLocalBlockingFunctional d L (quasiLocalExpectation B hTP hρ hfix htr)
-      (quasiLocalIntervalObservable d (a * L) (N * L)
-        (Matrix.reindex (Kraus.blockedConfigEquiv d N L) (Kraus.blockedConfigEquiv d N L) X)) =
+    (X : Matrix (Fin N → Fin L → α) (Fin N → Fin L → α) ℂ) :
+    quasiLocalBlockingFunctional α L (quasiLocalExpectation B hTP hρ hfix htr)
+      (quasiLocalIntervalObservable α (a * L) (N * L)
+        (Matrix.reindex (Kraus.blockConfigEquiv α N L) (Kraus.blockConfigEquiv α N L) X)) =
       observableInsertionExpectation B ρ X := by
   rw [← quasiLocalBlocking_quasiLocalIntervalObservable,
     quasiLocalBlockingFunctional_apply, StarAlgEquiv.symm_apply_apply,
@@ -356,24 +335,24 @@ block coordinates. The position inside a block remains explicit.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 825--836 and
 Section 3, equations (3.1)--(3.2b). -/
 theorem blockedQuasiLocalExpectation_window
-    (B : MPSTensor (blockPhysDim d L) D)
+    (B : MPTensor (Fin L → α) (Fin D))
     (hTP : ∑ i, (B i)ᴴ * B i = 1) {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hρ : ρ.PosSemidef) (hfix : Kraus.transferMap B ρ = ρ)
     (htr : Matrix.trace ρ ≠ 0) (a : ℤ) (N b : ℕ) {k : ℕ}
-    (X : Matrix (Cfg d k) (Cfg d k) ℂ) (hb : b + k ≤ N * L) :
-    quasiLocalBlockingFunctional d L (quasiLocalExpectation B hTP hρ hfix htr)
-      (quasiLocalIntervalObservable d (a * L + (b : ℤ)) k X) =
+    (X : Matrix (Fin k → α) (Fin k → α) ℂ) (hb : b + k ≤ N * L) :
+    quasiLocalBlockingFunctional α L (quasiLocalExpectation B hTP hρ hfix htr)
+      (quasiLocalIntervalObservable α (a * L + (b : ℤ)) k X) =
       observableInsertionExpectation B ρ
-        (Matrix.reindex (Kraus.blockedConfigEquiv d N L).symm (Kraus.blockedConfigEquiv d N L).symm
-          (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow b hb) X)) := by
+        (Matrix.reindex (Kraus.blockConfigEquiv α N L).symm (Kraus.blockConfigEquiv α N L).symm
+          (ManyBody.placeAlong (X := fun _ ↦ α) (ManyBody.chainWindow b hb) X)) := by
   rw [← quasiLocalIntervalObservable_placeAlong_chainWindow (a * L) (N * L) b X hb]
   have h := blockedQuasiLocalExpectation_interval B hTP hρ hfix htr a N
-    (Matrix.reindex (Kraus.blockedConfigEquiv d N L).symm (Kraus.blockedConfigEquiv d N L).symm
-      (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow b hb) X))
-  have hidx : Matrix.reindex (Kraus.blockedConfigEquiv d N L) (Kraus.blockedConfigEquiv d N L)
-      (Matrix.reindex (Kraus.blockedConfigEquiv d N L).symm (Kraus.blockedConfigEquiv d N L).symm
-        (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow b hb) X)) =
-        ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow b hb) X := by
+    (Matrix.reindex (Kraus.blockConfigEquiv α N L).symm (Kraus.blockConfigEquiv α N L).symm
+      (ManyBody.placeAlong (X := fun _ ↦ α) (ManyBody.chainWindow b hb) X))
+  have hidx : Matrix.reindex (Kraus.blockConfigEquiv α N L) (Kraus.blockConfigEquiv α N L)
+      (Matrix.reindex (Kraus.blockConfigEquiv α N L).symm (Kraus.blockConfigEquiv α N L).symm
+        (ManyBody.placeAlong (X := fun _ ↦ α) (ManyBody.chainWindow b hb) X)) =
+        ManyBody.placeAlong (X := fun _ ↦ α) (ManyBody.chainWindow b hb) X := by
     ext σ τ
     simp only [Matrix.reindex_apply, Matrix.submatrix_apply,
       Equiv.symm_symm, Equiv.apply_symm_apply]
@@ -387,16 +366,16 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.1,
 lines 907--930, and the grouping convention at lines 825--836. -/
 theorem exists_common_translation_period_of_pure_parentGroundStates_of_periodic_family
     {r R : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : ∀ j, MPSTensor d (dim j)) (hμ : ∀ j, μ j ≠ 0)
+    (μ : Fin r → ℂ) (A : ∀ j, MPTensor α (Fin (dim j))) (hμ : ∀ j, μ j ≠ 0)
     (m : Fin r → ℕ) (hPeriodic : ∀ j, IsPeriodic (m j) (A j))
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (hR : 0 < R) (hh : h.PosSemidef)
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hR : 0 < R) (hh : h.PosSemidef)
     (hker : ∀ᶠ N : ℕ in Filter.atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
         ((groundSpace (toTensorFromBlocks μ A) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) :
-    ∃ L : ℕ, 0 < L ∧ ∀ φ : QuasiLocalAlgebra d →L[ℂ] ℂ,
-      φ ∈ parentGroundStateFace h → IsPureQuasiLocalState d φ →
-      ∀ (b : ℤ) (X : QuasiLocalAlgebra d), φ (quasiLocalTranslation d (b * L) X) = φ X := by
+    ∃ L : ℕ, 0 < L ∧ ∀ φ : QuasiLocalAlgebra α →L[ℂ] ℂ,
+      φ ∈ parentGroundStateFace h → IsPureQuasiLocalState α φ →
+      ∀ (b : ℤ) (X : QuasiLocalAlgebra α), φ (quasiLocalTranslation α (b * L) X) = φ X := by
   obtain ⟨L, hL, g, bdim, hdim, B, ρ, hP, hρ, hDistinct, hJoint, hConvex, hPure⟩ :=
     exists_parentGroundStateFace_classification_of_periodic_family μ A hμ m hPeriodic h hR hh hker
   let : NeZero L := ⟨Nat.ne_of_gt hL⟩

@@ -38,18 +38,18 @@ open scoped Matrix
 
 namespace SpinChain
 
-variable {d : ℕ} [NeZero d]
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
 
 /-- Identity extensions of an interval observable have the same quasi-local
 image, including empty intervals. Source: Nachtergaele,
 arXiv:cond-mat/9410110, Section 3, the local observable convention. -/
 theorem quasiLocalIntervalObservable_bulkObservable (a : ℤ) {k : ℕ}
-    (X : Matrix (Cfg d k) (Cfg d k) ℂ) (ℓ r : ℕ) :
-    quasiLocalIntervalObservable d (a - (ℓ : ℤ)) ((ℓ + k) + r)
-      (bulkObservable X ℓ r) = quasiLocalIntervalObservable d a k X := by
-  have h := congrArg (quasiLocalIntervalObservable d (a - (ℓ : ℤ)) ((ℓ + k) + r))
-    (intervalCoordinates_localInclusion_eq_bulkObservable d a k ℓ r
-      ((intervalCoordinates d a k).symm X))
+    (X : Matrix (Fin k → α) (Fin k → α) ℂ) (ℓ r : ℕ) :
+    quasiLocalIntervalObservable α (a - (ℓ : ℤ)) ((ℓ + k) + r)
+      (bulkObservable X ℓ r) = quasiLocalIntervalObservable α a k X := by
+  have h := congrArg (quasiLocalIntervalObservable α (a - (ℓ : ℤ)) ((ℓ + k) + r))
+    (intervalCoordinates_localInclusion_eq_bulkObservable α a k ℓ r
+      ((intervalCoordinates α a k).symm X))
   simpa only [quasiLocalIntervalObservable_apply, StarAlgEquiv.apply_symm_apply,
     StarAlgEquiv.symm_apply_apply, quasiLocalObservable_localInclusion] using h.symm
 
@@ -57,10 +57,10 @@ theorem quasiLocalIntervalObservable_bulkObservable (a : ℤ) {k : ℕ}
 has its ordinary translated interval image in the quasi-local algebra.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3. -/
 theorem quasiLocalIntervalObservable_placeAlong_chainWindow (a : ℤ) (N b : ℕ) {k : ℕ}
-    (X : Matrix (Cfg d k) (Cfg d k) ℂ) (hb : b + k ≤ N) :
-    quasiLocalIntervalObservable d a N
-        (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow b hb) X) =
-      quasiLocalIntervalObservable d (a + (b : ℤ)) k X := by
+    (X : Matrix (Fin k → α) (Fin k → α) ℂ) (hb : b + k ≤ N) :
+    quasiLocalIntervalObservable α a N
+        (ManyBody.placeAlong (X := fun _ ↦ α) (ManyBody.chainWindow b hb) X) =
+      quasiLocalIntervalObservable α (a + (b : ℤ)) k X := by
   obtain ⟨r, rfl⟩ : ∃ r, N = (b + k) + r := ⟨N - (b + k), (Nat.add_sub_of_le hb).symm⟩
   have h := quasiLocalIntervalObservable_bulkObservable (a + (b : ℤ)) X b r
   rw [bulkObservable_eq_placeAlong_chainWindow, add_sub_cancel_right] at h
@@ -79,19 +79,19 @@ open ManyBody.Interaction (chainTranslates)
 
 namespace SpinChain
 
-variable {d : ℕ} [NeZero d]
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
 
 /-- The finite-volume commutator energy has a fixed quasi-local support once
 both interaction margins are present. Source: Nachtergaele,
 arXiv:cond-mat/9410110, lines 2649--2675. -/
 theorem quasiLocalIntervalObservable_bulkObservable_commutator (a : ℤ) {R k ℓ r : ℕ}
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (X : Matrix (Cfg d k) (Cfg d k) ℂ)
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (X : Matrix (Fin k → α) (Fin k → α) ℂ)
     (hR : 0 < R) (hℓ : R - 1 ≤ ℓ) (hr : R - 1 ≤ r) :
-    quasiLocalIntervalObservable d (a - (ℓ : ℤ)) ((ℓ + k) + r)
+    quasiLocalIntervalObservable α (a - (ℓ : ℤ)) ((ℓ + k) + r)
       ((bulkObservable X ℓ r)ᴴ *
         ((chainTranslates R ((ℓ + k) + r) h).hamiltonian * bulkObservable X ℓ r -
           bulkObservable X ℓ r * (chainTranslates R ((ℓ + k) + r) h).hamiltonian)) =
-      quasiLocalIntervalObservable d (a - ((R - 1 : ℕ) : ℤ))
+      quasiLocalIntervalObservable α (a - ((R - 1 : ℕ) : ℤ))
         ((R - 1 + k) + (R - 1)) (localCommutatorObservable h X) := by
   rw [bulkObservable_adjoint_mul_hamiltonian_chainTranslates_commutator h X hR hℓ hr]
   rw [quasiLocalIntervalObservable_placeAlong_chainWindow (a - (ℓ : ℤ)) ((ℓ + k) + r)
@@ -103,16 +103,16 @@ theorem quasiLocalIntervalObservable_bulkObservable_commutator (a : ℤ) {R k �
 eventually equal to one fixed local observable. Source: Nachtergaele,
 arXiv:cond-mat/9410110, lines 2649--2675. -/
 theorem eventually_quasiLocalIntervalObservable_bulkObservable_commutator_eq
-    (a : ℤ) {R k : ℕ} (h : Matrix (Cfg d R) (Cfg d R) ℂ)
-    (X : Matrix (Cfg d k) (Cfg d k) ℂ) (hR : 0 < R)
+    (a : ℤ) {R k : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ)
+    (X : Matrix (Fin k → α) (Fin k → α) ℂ) (hR : 0 < R)
     {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ}
     (hℓ : Tendsto ℓ f atTop) (hr : Tendsto r f atTop) :
     ∀ᶠ n in f,
-      quasiLocalIntervalObservable d (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+      quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
         ((bulkObservable X (ℓ n) (r n))ᴴ *
           ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian * bulkObservable X (ℓ n) (r n) -
             bulkObservable X (ℓ n) (r n) * (chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)) =
-        quasiLocalIntervalObservable d (a - ((R - 1 : ℕ) : ℤ))
+        quasiLocalIntervalObservable α (a - ((R - 1 : ℕ) : ℤ))
           ((R - 1 + k) + (R - 1)) (localCommutatorObservable h X) := by
   filter_upwards [hℓ.eventually (eventually_ge_atTop (R - 1)),
     hr.eventually (eventually_ge_atTop (R - 1))] with n hln hrn
@@ -122,16 +122,16 @@ theorem eventually_quasiLocalIntervalObservable_bulkObservable_commutator_eq
 algebra to their fixed local representative. Source: Nachtergaele,
 arXiv:cond-mat/9410110, lines 2649--2675. -/
 theorem tendsto_quasiLocalIntervalObservable_bulkObservable_commutator
-    (a : ℤ) {R k : ℕ} (h : Matrix (Cfg d R) (Cfg d R) ℂ)
-    (X : Matrix (Cfg d k) (Cfg d k) ℂ) (hR : 0 < R)
+    (a : ℤ) {R k : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ)
+    (X : Matrix (Fin k → α) (Fin k → α) ℂ) (hR : 0 < R)
     {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ}
     (hℓ : Tendsto ℓ f atTop) (hr : Tendsto r f atTop) :
     Tendsto (fun n ↦
-      quasiLocalIntervalObservable d (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+      quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
         ((bulkObservable X (ℓ n) (r n))ᴴ *
           ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian * bulkObservable X (ℓ n) (r n) -
             bulkObservable X (ℓ n) (r n) * (chainTranslates R ((ℓ n + k) + r n) h).hamiltonian))) f
-      (nhds (quasiLocalIntervalObservable d (a - ((R - 1 : ℕ) : ℤ))
+      (nhds (quasiLocalIntervalObservable α (a - ((R - 1 : ℕ) : ℤ))
         ((R - 1 + k) + (R - 1)) (localCommutatorObservable h X))) :=
   tendsto_const_nhds.congr'
     (Filter.EventuallyEq.symm
@@ -142,17 +142,17 @@ its fixed local representative. Because the quasi-local observable is
 eventually constant, continuity or positivity of the functional is not needed.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 2649--2675. -/
 theorem tendsto_apply_quasiLocalIntervalObservable_bulkObservable_commutator
-    (ω : QuasiLocalAlgebra d → ℂ) (a : ℤ) {R k : ℕ}
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (X : Matrix (Cfg d k) (Cfg d k) ℂ)
+    (ω : QuasiLocalAlgebra α → ℂ) (a : ℤ) {R k : ℕ}
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (X : Matrix (Fin k → α) (Fin k → α) ℂ)
     (hR : 0 < R)
     {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ}
     (hℓ : Tendsto ℓ f atTop) (hr : Tendsto r f atTop) :
     Tendsto (fun n ↦ ω
-      (quasiLocalIntervalObservable d (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+      (quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
         ((bulkObservable X (ℓ n) (r n))ᴴ *
           ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian * bulkObservable X (ℓ n) (r n) -
             bulkObservable X (ℓ n) (r n) * (chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f
-      (nhds (ω (quasiLocalIntervalObservable d (a - ((R - 1 : ℕ) : ℤ))
+      (nhds (ω (quasiLocalIntervalObservable α (a - ((R - 1 : ℕ) : ℤ))
         ((R - 1 + k) + (R - 1)) (localCommutatorObservable h X)))) :=
   tendsto_const_nhds.congr'
     (Filter.EventuallyEq.fun_comp (Filter.EventuallyEq.symm
@@ -162,16 +162,16 @@ theorem tendsto_apply_quasiLocalIntervalObservable_bulkObservable_commutator
 commutator observable once the finite volume contains both interaction
 margins. Source: Nachtergaele, arXiv:cond-mat/9410110, lines 2649--2675. -/
 theorem quasiLocalIntervalObservable_commutator_locality (a : ℤ) {R k ℓ r : ℕ}
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (X : Matrix (Cfg d k) (Cfg d k) ℂ)
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (X : Matrix (Fin k → α) (Fin k → α) ℂ)
     (hR : 0 < R) (hℓ : R - 1 ≤ ℓ) (hr : R - 1 ≤ r) :
-    star (quasiLocalIntervalObservable d a k X) *
-        (quasiLocalIntervalObservable d (a - (ℓ : ℤ)) ((ℓ + k) + r)
+    star (quasiLocalIntervalObservable α a k X) *
+        (quasiLocalIntervalObservable α (a - (ℓ : ℤ)) ((ℓ + k) + r)
             ((chainTranslates R ((ℓ + k) + r) h).hamiltonian) *
-          quasiLocalIntervalObservable d a k X -
-          quasiLocalIntervalObservable d a k X *
-            quasiLocalIntervalObservable d (a - (ℓ : ℤ)) ((ℓ + k) + r)
+          quasiLocalIntervalObservable α a k X -
+          quasiLocalIntervalObservable α a k X *
+            quasiLocalIntervalObservable α (a - (ℓ : ℤ)) ((ℓ + k) + r)
               ((chainTranslates R ((ℓ + k) + r) h).hamiltonian)) =
-      quasiLocalIntervalObservable d (a - ((R - 1 : ℕ) : ℤ))
+      quasiLocalIntervalObservable α (a - ((R - 1 : ℕ) : ℤ))
         ((R - 1 + k) + (R - 1)) (localCommutatorObservable h X) := by
   simpa only [← Matrix.star_eq_conjTranspose, map_mul, map_sub, map_star,
     quasiLocalIntervalObservable_bulkObservable] using
@@ -182,19 +182,19 @@ converges to evaluation of the fixed local commutator observable. This holds
 for every functional, since the energy observable is eventually constant.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 2649--2675. -/
 theorem tendsto_apply_quasiLocalIntervalObservable_commutator
-    (ω : QuasiLocalAlgebra d → ℂ) (a : ℤ) {R k : ℕ}
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (X : Matrix (Cfg d k) (Cfg d k) ℂ)
+    (ω : QuasiLocalAlgebra α → ℂ) (a : ℤ) {R k : ℕ}
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (X : Matrix (Fin k → α) (Fin k → α) ℂ)
     (hR : 0 < R)
     {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ}
     (hℓ : Tendsto ℓ f atTop) (hr : Tendsto r f atTop) :
-    Tendsto (fun n ↦ ω (star (quasiLocalIntervalObservable d a k X) *
-      (quasiLocalIntervalObservable d (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+    Tendsto (fun n ↦ ω (star (quasiLocalIntervalObservable α a k X) *
+      (quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
           ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
-        quasiLocalIntervalObservable d a k X -
-        quasiLocalIntervalObservable d a k X *
-          quasiLocalIntervalObservable d (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+        quasiLocalIntervalObservable α a k X -
+        quasiLocalIntervalObservable α a k X *
+          quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
             ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f
-      (nhds (ω (quasiLocalIntervalObservable d (a - ((R - 1 : ℕ) : ℤ))
+      (nhds (ω (quasiLocalIntervalObservable α (a - ((R - 1 : ℕ) : ℤ))
         ((R - 1 + k) + (R - 1)) (localCommutatorObservable h X)))) := by
   simpa only [← Matrix.star_eq_conjTranspose, map_mul, map_sub, map_star,
     quasiLocalIntervalObservable_bulkObservable] using

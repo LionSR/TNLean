@@ -65,9 +65,9 @@ private def leftComplementSiteEquiv {Λ Γ : Finset ℤ} (hΛΓ : Disjoint Λ Γ
 
 Source context: this is the configuration identification underlying GNVW,
 arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266. -/
-private def leftComplementEquiv (d : ℕ) {Λ Γ : Finset ℤ} (hΛΓ : Disjoint Λ Γ) :
-    Config d ((Λ ∪ Γ) \ Λ) ≃ Config d Γ :=
-  (leftComplementSiteEquiv hΛΓ).arrowCongr (Equiv.refl (Fin d))
+private def leftComplementEquiv (α : Type*) {Λ Γ : Finset ℤ} (hΛΓ : Disjoint Λ Γ) :
+    Config α ((Λ ∪ Γ) \ Λ) ≃ Config α Γ :=
+  (leftComplementSiteEquiv hΛΓ).arrowCongr (Equiv.refl α)
 
 /-- The complementary sites of the right region in a disjoint union are the sites of the left
 region.
@@ -87,17 +87,17 @@ private def rightComplementSiteEquiv {Λ Γ : Finset ℤ} (hΛΓ : Disjoint Λ �
 
 Source context: this is the configuration identification underlying GNVW,
 arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266. -/
-private def rightComplementEquiv (d : ℕ) {Λ Γ : Finset ℤ} (hΛΓ : Disjoint Λ Γ) :
-    Config d ((Λ ∪ Γ) \ Γ) ≃ Config d Λ :=
-  (rightComplementSiteEquiv hΛΓ).arrowCongr (Equiv.refl (Fin d))
+private def rightComplementEquiv (α : Type*) {Λ Γ : Finset ℤ} (hΛΓ : Disjoint Λ Γ) :
+    Config α ((Λ ∪ Γ) \ Γ) ≃ Config α Λ :=
+  (rightComplementSiteEquiv hΛΓ).arrowCongr (Equiv.refl α)
 
 /-- Reindexing restriction to the left complement agrees with restriction to the right region.
 
 Source context: GNVW, arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266. -/
 @[simp]
-private lemma leftComplementEquiv_restrict {d : ℕ} {Λ Γ : Finset ℤ}
-    (hΛΓ : Disjoint Λ Γ) (x : Config d (Λ ∪ Γ)) :
-    leftComplementEquiv d hΛΓ
+private lemma leftComplementEquiv_restrict {α : Type*} {Λ Γ : Finset ℤ}
+    (hΛΓ : Disjoint Λ Γ) (x : Config α (Λ ∪ Γ)) :
+    leftComplementEquiv α hΛΓ
         (restrict (Finset.sdiff_subset : (Λ ∪ Γ) \ Λ ⊆ Λ ∪ Γ) x) =
       restrict Finset.subset_union_right x := by
   funext i
@@ -107,9 +107,9 @@ private lemma leftComplementEquiv_restrict {d : ℕ} {Λ Γ : Finset ℤ}
 
 Source context: GNVW, arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266. -/
 @[simp]
-private lemma rightComplementEquiv_restrict {d : ℕ} {Λ Γ : Finset ℤ}
-    (hΛΓ : Disjoint Λ Γ) (x : Config d (Λ ∪ Γ)) :
-    rightComplementEquiv d hΛΓ
+private lemma rightComplementEquiv_restrict {α : Type*} {Λ Γ : Finset ℤ}
+    (hΛΓ : Disjoint Λ Γ) (x : Config α (Λ ∪ Γ)) :
+    rightComplementEquiv α hΛΓ
         (restrict (Finset.sdiff_subset : (Λ ∪ Γ) \ Γ ⊆ Λ ∪ Γ) x) =
       restrict Finset.subset_union_left x := by
   funext i
@@ -119,17 +119,17 @@ private lemma rightComplementEquiv_restrict {d : ℕ} {Λ Γ : Finset ℤ}
 
 The first component is the configuration on `Λ` and the second is the configuration on `Γ`.
 Source context: GNVW, arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266. -/
-def disjointUnionEquiv {d : ℕ} {Λ Γ : Finset ℤ} (hΛΓ : Disjoint Λ Γ) :
-    Config d (Λ ∪ Γ) ≃ Config d Λ × Config d Γ :=
-  (splitEquiv (d := d) (Finset.subset_union_left : Λ ⊆ Λ ∪ Γ)).trans
-    ((Equiv.refl (Config d Λ)).prodCongr (leftComplementEquiv d hΛΓ))
+def disjointUnionEquiv {α : Type*} {Λ Γ : Finset ℤ} (hΛΓ : Disjoint Λ Γ) :
+    Config α (Λ ∪ Γ) ≃ Config α Λ × Config α Γ :=
+  (splitEquiv (α := α) (Finset.subset_union_left : Λ ⊆ Λ ∪ Γ)).trans
+    ((Equiv.refl (Config α Λ)).prodCongr (leftComplementEquiv α hΛΓ))
 
 /-- The first component of the disjoint-union equivalence is restriction to the left region.
 
 Source context: GNVW, arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266. -/
 @[simp]
-lemma disjointUnionEquiv_apply_fst {d : ℕ} {Λ Γ : Finset ℤ} (hΛΓ : Disjoint Λ Γ)
-    (x : Config d (Λ ∪ Γ)) :
+lemma disjointUnionEquiv_apply_fst {α : Type*} {Λ Γ : Finset ℤ} (hΛΓ : Disjoint Λ Γ)
+    (x : Config α (Λ ∪ Γ)) :
     (disjointUnionEquiv hΛΓ x).1 = restrict Finset.subset_union_left x :=
   rfl
 
@@ -137,8 +137,8 @@ lemma disjointUnionEquiv_apply_fst {d : ℕ} {Λ Γ : Finset ℤ} (hΛΓ : Disjo
 
 Source context: GNVW, arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266. -/
 @[simp]
-lemma disjointUnionEquiv_apply_snd {d : ℕ} {Λ Γ : Finset ℤ} (hΛΓ : Disjoint Λ Γ)
-    (x : Config d (Λ ∪ Γ)) :
+lemma disjointUnionEquiv_apply_snd {α : Type*} {Λ Γ : Finset ℤ} (hΛΓ : Disjoint Λ Γ)
+    (x : Config α (Λ ∪ Γ)) :
     (disjointUnionEquiv hΛΓ x).2 = restrict Finset.subset_union_right x := by
   exact leftComplementEquiv_restrict hΛΓ x
 
@@ -146,8 +146,8 @@ lemma disjointUnionEquiv_apply_snd {d : ℕ} {Λ Γ : Finset ℤ} (hΛΓ : Disjo
 
 Source context: GNVW, arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266. -/
 @[simp]
-lemma restrict_disjointUnionEquiv_symm_left {d : ℕ} {Λ Γ : Finset ℤ}
-    (hΛΓ : Disjoint Λ Γ) (x : Config d Λ × Config d Γ) :
+lemma restrict_disjointUnionEquiv_symm_left {α : Type*} {Λ Γ : Finset ℤ}
+    (hΛΓ : Disjoint Λ Γ) (x : Config α Λ × Config α Γ) :
     restrict Finset.subset_union_left ((disjointUnionEquiv hΛΓ).symm x) = x.1 :=
   by simpa only [disjointUnionEquiv_apply_fst] using
     congrArg Prod.fst ((disjointUnionEquiv hΛΓ).apply_symm_apply x)
@@ -156,8 +156,8 @@ lemma restrict_disjointUnionEquiv_symm_left {d : ℕ} {Λ Γ : Finset ℤ}
 
 Source context: GNVW, arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266. -/
 @[simp]
-lemma restrict_disjointUnionEquiv_symm_right {d : ℕ} {Λ Γ : Finset ℤ}
-    (hΛΓ : Disjoint Λ Γ) (x : Config d Λ × Config d Γ) :
+lemma restrict_disjointUnionEquiv_symm_right {α : Type*} {Λ Γ : Finset ℤ}
+    (hΛΓ : Disjoint Λ Γ) (x : Config α Λ × Config α Γ) :
     restrict Finset.subset_union_right ((disjointUnionEquiv hΛΓ).symm x) = x.2 :=
   by simpa only [disjointUnionEquiv_apply_snd] using
     congrArg Prod.snd ((disjointUnionEquiv hΛΓ).apply_symm_apply x)
@@ -167,8 +167,8 @@ the right region.
 
 Source context: this coordinate identity underlies the left tensor factor in GNVW,
 arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266; it is not stated separately there. -/
-lemma splitEquiv_snd_eq_iff_restrict_right {d : ℕ} {Λ Γ : Finset ℤ}
-    (hΛΓ : Disjoint Λ Γ) (x y : Config d (Λ ∪ Γ)) :
+lemma splitEquiv_snd_eq_iff_restrict_right {α : Type*} {Λ Γ : Finset ℤ}
+    (hΛΓ : Disjoint Λ Γ) (x y : Config α (Λ ∪ Γ)) :
     (splitEquiv Finset.subset_union_left x).2 =
         (splitEquiv Finset.subset_union_left y).2 ↔
       restrict Finset.subset_union_right x = restrict Finset.subset_union_right y := by
@@ -176,9 +176,9 @@ lemma splitEquiv_snd_eq_iff_restrict_right {d : ℕ} {Λ Γ : Finset ℤ}
   constructor
   · intro h
     simpa only [leftComplementEquiv_restrict] using
-      congrArg (leftComplementEquiv d hΛΓ) h
+      congrArg (leftComplementEquiv α hΛΓ) h
   · intro h
-    apply (leftComplementEquiv d hΛΓ).injective
+    apply (leftComplementEquiv α hΛΓ).injective
     simpa only [leftComplementEquiv_restrict] using h
 
 /-- Equality of the complementary coordinates for the right split is equality after restriction
@@ -186,8 +186,8 @@ to the left region.
 
 Source context: this coordinate identity underlies the right tensor factor in GNVW,
 arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266; it is not stated separately there. -/
-lemma splitEquiv_snd_eq_iff_restrict_left {d : ℕ} {Λ Γ : Finset ℤ}
-    (hΛΓ : Disjoint Λ Γ) (x y : Config d (Λ ∪ Γ)) :
+lemma splitEquiv_snd_eq_iff_restrict_left {α : Type*} {Λ Γ : Finset ℤ}
+    (hΛΓ : Disjoint Λ Γ) (x y : Config α (Λ ∪ Γ)) :
     (splitEquiv Finset.subset_union_right x).2 =
         (splitEquiv Finset.subset_union_right y).2 ↔
       restrict Finset.subset_union_left x = restrict Finset.subset_union_left y := by
@@ -195,32 +195,33 @@ lemma splitEquiv_snd_eq_iff_restrict_left {d : ℕ} {Λ Γ : Finset ℤ}
   constructor
   · intro h
     simpa only [rightComplementEquiv_restrict] using
-      congrArg (rightComplementEquiv d hΛΓ) h
+      congrArg (rightComplementEquiv α hΛΓ) h
   · intro h
-    apply (rightComplementEquiv d hΛΓ).injective
+    apply (rightComplementEquiv α hΛΓ).injective
     simpa only [rightComplementEquiv_restrict] using h
 
 end Config
 
-variable {d : ℕ} {Λ Γ : Finset ℤ}
+variable {α : Type*} [Fintype α] [DecidableEq α] {Λ Γ : Finset ℤ}
 
 /-- Bipartite matrix coordinates for the observable algebra on a disjoint union.
 
 The left matrix factor corresponds to `Λ` and the right matrix factor corresponds to `Γ`.
 Source context: GNVW, arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266. -/
 noncomputable def bipartiteLocalAlgebraEquiv (hΛΓ : Disjoint Λ Γ) :
-    LocalAlgebra d (Λ ∪ Γ) ≃⋆ₐ[ℂ]
-      Matrix (Config d Λ × Config d Γ) (Config d Λ × Config d Γ) ℂ :=
+    LocalAlgebra α (Λ ∪ Γ) ≃⋆ₐ[ℂ]
+      Matrix (Config α Λ × Config α Γ) (Config α Λ × Config α Γ) ℂ :=
   (CStarMatrix.reindexₐ ℂ ℂ (Config.disjointUnionEquiv hΛΓ)).trans
     CStarMatrix.ofMatrixStarAlgEquiv.symm
 
+omit [DecidableEq α] in
 /-- Evaluation of the bipartite equivalence is simultaneous reindexing by the reconstructed left
 and right configurations.
 
 Source context: GNVW, arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266. -/
 @[simp]
 lemma bipartiteLocalAlgebraEquiv_apply (hΛΓ : Disjoint Λ Γ)
-    (A : LocalAlgebra d (Λ ∪ Γ)) (x y : Config d Λ × Config d Γ) :
+    (A : LocalAlgebra α (Λ ∪ Γ)) (x y : Config α Λ × Config α Γ) :
     bipartiteLocalAlgebraEquiv hΛΓ A x y =
       A ((Config.disjointUnionEquiv hΛΓ).symm x)
         ((Config.disjointUnionEquiv hΛΓ).symm y) :=
@@ -232,10 +233,10 @@ identity matrix.
 This fixes the tensor-factor orientation used by the support algebra in GNVW,
 arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266. -/
 theorem bipartiteLocalAlgebraEquiv_localInclusion_left (hΛΓ : Disjoint Λ Γ)
-    (A : LocalAlgebra d Λ) :
+    (A : LocalAlgebra α Λ) :
     bipartiteLocalAlgebraEquiv hΛΓ
-        (localInclusion (d := d) Finset.subset_union_left A) =
-      Matrix.leftKroneckerEmbed (n := Config d Γ) (CStarMatrix.ofMatrix.symm A) := by
+        (localInclusion (α := α) Finset.subset_union_left A) =
+      Matrix.leftKroneckerEmbed (n := Config α Γ) (CStarMatrix.ofMatrix.symm A) := by
   ext x y
   rw [bipartiteLocalAlgebraEquiv_apply, localInclusion_apply]
   simp only [Config.splitEquiv_snd_eq_iff_restrict_right hΛΓ]
@@ -249,10 +250,10 @@ identity matrix.
 This fixes the tensor-factor orientation used by the support algebra in GNVW,
 arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266. -/
 theorem bipartiteLocalAlgebraEquiv_localInclusion_right (hΛΓ : Disjoint Λ Γ)
-    (B : LocalAlgebra d Γ) :
+    (B : LocalAlgebra α Γ) :
     bipartiteLocalAlgebraEquiv hΛΓ
-        (localInclusion (d := d) Finset.subset_union_right B) =
-      Matrix.rightKroneckerEmbed (m := Config d Λ) (CStarMatrix.ofMatrix.symm B) := by
+        (localInclusion (α := α) Finset.subset_union_right B) =
+      Matrix.rightKroneckerEmbed (m := Config α Λ) (CStarMatrix.ofMatrix.symm B) := by
   ext x y
   rw [bipartiteLocalAlgebraEquiv_apply, localInclusion_apply]
   simp only [Config.splitEquiv_snd_eq_iff_restrict_left hΛΓ]
@@ -271,9 +272,9 @@ Source context: GNVW, arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266. This
 finite-dimensional coordinate construction determined by that decomposition, not a separately
 stated source definition. -/
 noncomputable def StarSubalgebra.bipartiteReindex (hΛΓ : Disjoint Λ Γ)
-    (S : StarSubalgebra ℂ (LocalAlgebra d (Λ ∪ Γ))) :
+    (S : StarSubalgebra ℂ (LocalAlgebra α (Λ ∪ Γ))) :
     StarSubalgebra ℂ
-      (Matrix (Config d Λ × Config d Γ) (Config d Λ × Config d Γ) ℂ) :=
+      (Matrix (Config α Λ × Config α Γ) (Config α Λ × Config α Γ) ℂ) :=
   S.map (bipartiteLocalAlgebraEquiv hΛΓ).toStarAlgHom
 
 end SpinChain

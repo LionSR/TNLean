@@ -31,8 +31,8 @@ open scoped Matrix Kronecker BigOperators
 
 namespace SpinChain.PropagatesWithin
 
-variable {d : ℕ} [NeZero d]
-  {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
 
 /-- The even and odd factors of one input pair are recovered from the
 two neighbouring shifted output gates. This is the actual alternating
@@ -43,11 +43,11 @@ theorem margolus_alternating_kronecker
       (Fin (supportAlgebraMatrixSize hω (2 * (x + 1)))) ℂ)
     (B : Matrix (Fin (supportAlgebraMatrixSize hω (2 * (x + 1) + 1)))
       (Fin (supportAlgebraMatrixSize hω (2 * (x + 1) + 1))) ℂ) :
-    ω (matrixToQuasiLocalObservable d (evenPair (x + 1))
+    ω (matrixToQuasiLocalObservable α (evenPair (x + 1))
       ((margolusInputRule hω (x + 1)).symm (A ⊗ₖ B))) =
-      matrixToQuasiLocalObservable d (rightPair x)
+      matrixToQuasiLocalObservable α (rightPair x)
           (margolusOutputRule hω x (1 ⊗ₖ A)) *
-        matrixToQuasiLocalObservable d (rightPair (x + 1))
+        matrixToQuasiLocalObservable α (rightPair (x + 1))
           (margolusOutputRule hω (x + 1) (B ⊗ₖ 1)) := by
   have hInput := margolusInputRule_symm_kronecker hω (x + 1)
     ((evenSupportMatrixEquiv hω (x + 1)).symm A) ((oddSupportMatrixEquiv hω (x + 1)).symm B)
@@ -70,11 +70,11 @@ noncomputable def margolusAlternatingPairRule
         Fin (supportAlgebraMatrixSize hω (2 * (x + 1) + 1)))
       (Fin (supportAlgebraMatrixSize hω (2 * (x + 1))) ×
         Fin (supportAlgebraMatrixSize hω (2 * (x + 1) + 1))) ℂ) :
-    QuasiLocalAlgebra d :=
+    QuasiLocalAlgebra α :=
   ∑ i, ∑ j, K i j •
-    (matrixToQuasiLocalObservable d (rightPair x)
+    (matrixToQuasiLocalObservable α (rightPair x)
         (margolusOutputRule hω x (1 ⊗ₖ Matrix.single i.1 j.1 (1 : ℂ))) *
-      matrixToQuasiLocalObservable d (rightPair (x + 1))
+      matrixToQuasiLocalObservable α (rightPair (x + 1))
         (margolusOutputRule hω (x + 1) (Matrix.single i.2 j.2 (1 : ℂ) ⊗ₖ 1)))
 
 private theorem single_prod_eq_smul_kronecker
@@ -94,7 +94,7 @@ theorem margolusAlternatingPairRule_eq
         Fin (supportAlgebraMatrixSize hω (2 * (x + 1) + 1)))
       (Fin (supportAlgebraMatrixSize hω (2 * (x + 1))) ×
         Fin (supportAlgebraMatrixSize hω (2 * (x + 1) + 1))) ℂ) :
-    ω (matrixToQuasiLocalObservable d (evenPair (x + 1))
+    ω (matrixToQuasiLocalObservable α (evenPair (x + 1))
       ((margolusInputRule hω (x + 1)).symm K)) =
       margolusAlternatingPairRule hω x K := by
   classical
@@ -110,8 +110,8 @@ output formula. Source: Schumacher–Werner locMarg, bruleU and bruleV,
 lines 980–1008. -/
 theorem margolusAlternatingPairRule_input
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ)
-    (A : Matrix (Config d (evenPair (x + 1))) (Config d (evenPair (x + 1))) ℂ) :
-    ω (matrixToQuasiLocalObservable d (evenPair (x + 1)) A) =
+    (A : Matrix (Config α (evenPair (x + 1))) (Config α (evenPair (x + 1))) ℂ) :
+    ω (matrixToQuasiLocalObservable α (evenPair (x + 1)) A) =
       margolusAlternatingPairRule hω x (margolusInputRule hω (x + 1) A) := by
   simpa only [StarAlgEquiv.symm_apply_apply] using
     margolusAlternatingPairRule_eq hω x (margolusInputRule hω (x + 1) A)
@@ -125,10 +125,10 @@ Source: Schumacher–Werner locMarg and Lemma localrule, lines 341–365
 and 980–1008. -/
 theorem existsUnique_margolus_local_extension
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) :
-    ∃! F : QuasiLocalAlgebra d →⋆ₐ[ℂ] QuasiLocalAlgebra d,
+    ∃! F : QuasiLocalAlgebra α →⋆ₐ[ℂ] QuasiLocalAlgebra α,
       Continuous F ∧ ∀ (x : ℤ)
-        (A : Matrix (Config d (evenPair (x + 1))) (Config d (evenPair (x + 1))) ℂ),
-        F (matrixToQuasiLocalObservable d (evenPair (x + 1)) A) =
+        (A : Matrix (Config α (evenPair (x + 1))) (Config α (evenPair (x + 1))) ℂ),
+        F (matrixToQuasiLocalObservable α (evenPair (x + 1)) A) =
           margolusAlternatingPairRule hω x (margolusInputRule hω (x + 1) A) := by
   refine ⟨ω.toStarAlgHom, ⟨(StarAlgEquiv.isometry ω).continuous, ?_⟩, ?_⟩
   · exact margolusAlternatingPairRule_input hω
@@ -138,9 +138,9 @@ theorem existsUnique_margolus_local_extension
     intro x A
     obtain ⟨x, rfl⟩ : ∃ y : ℤ, x = y + 1 := ⟨x - 1, by omega⟩
     have hpair (y : ℤ)
-        (B : Matrix (Config d (evenPair (y + 1))) (Config d (evenPair (y + 1))) ℂ) :
-        F (matrixToQuasiLocalObservable d (evenPair (y + 1)) B) =
-          ω (matrixToQuasiLocalObservable d (evenPair (y + 1)) B) :=
+        (B : Matrix (Config α (evenPair (y + 1))) (Config α (evenPair (y + 1))) ℂ) :
+        F (matrixToQuasiLocalObservable α (evenPair (y + 1)) B) =
+          ω (matrixToQuasiLocalObservable α (evenPair (y + 1)) B) :=
       (hF.2 y B).trans (margolusAlternatingPairRule_input hω y B).symm
     simpa only [matrixToQuasiLocalObservable, StarAlgHom.comp_apply,
       StarAlgEquiv.toStarAlgHom_apply, StarAlgEquiv.apply_symm_apply] using
@@ -153,10 +153,10 @@ Source: Schumacher–Werner, lines 1033–1041. -/
 theorem margolusAlternatingPairRule_translation
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1))
     (hcov : TranslationCovariant ω) (t x : ℤ)
-    (A : Matrix (Config d (evenPair (x + 1))) (Config d (evenPair (x + 1))) ℂ) :
-    ω (quasiLocalTranslation d t
-      (matrixToQuasiLocalObservable d (evenPair (x + 1)) A)) =
-      quasiLocalTranslation d t
+    (A : Matrix (Config α (evenPair (x + 1))) (Config α (evenPair (x + 1))) ℂ) :
+    ω (quasiLocalTranslation α t
+      (matrixToQuasiLocalObservable α (evenPair (x + 1)) A)) =
+      quasiLocalTranslation α t
         (margolusAlternatingPairRule hω x (margolusInputRule hω (x + 1) A)) := by
   rw [(translationCovariant_iff ω).mp hcov t,
     margolusAlternatingPairRule_input]

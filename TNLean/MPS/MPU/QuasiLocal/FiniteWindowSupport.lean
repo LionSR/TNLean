@@ -53,16 +53,16 @@ namespace MPOTensor
 
 private theorem intervalCoordinates_localInclusion_eq_placeAlong_chainWindow
     (d n p s : ℕ) (a : ℤ)
-    (A : SpinChain.LocalAlgebra d (SpinChain.finiteChainRegion a n)) :
-    SpinChain.intervalCoordinates d (a - p) ((p + n) + s)
+    (A : SpinChain.LocalAlgebra (Fin d) (SpinChain.finiteChainRegion a n)) :
+    SpinChain.intervalCoordinates (Fin d) (a - p) ((p + n) + s)
       (SpinChain.localInclusion (SpinChain.finiteChainRegion_subset_expanded a n p s) A) =
       ManyBody.placeAlong (X := fun _ ↦ Fin d)
         (ManyBody.chainWindow p (by omega : p + n ≤ (p + n) + s))
-        (SpinChain.intervalCoordinates d a n A) := by
+        (SpinChain.intervalCoordinates (Fin d) a n A) := by
   classical
   ext row col
   rw [MPSTensor.placeAlong_chainWindow_apply]
-  have h := SpinChain.intervalCoordinates_localInclusion_apply d a n p s A row col
+  have h := SpinChain.intervalCoordinates_localInclusion_apply (Fin d) a n p s A row col
   by_cases hOutside : ∀ i : Fin ((p + n) + s),
       ¬ (p ≤ i.val ∧ i.val < p + n) → row i = col i
   · simpa only [eq_true hOutside, ite_true, mul_one] using h
@@ -76,8 +76,8 @@ theorem bufferedWindowMatrix_eq_placeAlong_chainWindow
     bufferedWindowMatrix d n p s A =
       ManyBody.placeAlong (X := fun _ ↦ Fin d)
         (ManyBody.chainWindow p (by omega : p + n ≤ p + (n + s))) A := by
-  let B := (SpinChain.intervalCoordinates d 0 n).symm A
-  have hA : SpinChain.intervalCoordinates d 0 n B = A := by
+  let B := (SpinChain.intervalCoordinates (Fin d) 0 n).symm A
+  have hA : SpinChain.intervalCoordinates (Fin d) 0 n B = A := by
     exact StarAlgEquiv.apply_symm_apply _ A
   have hBuffer := SpinChain.intervalCoordinates_localInclusion_eq_bufferedWindowMatrix
     d n p s 0 B
@@ -139,10 +139,10 @@ theorem originalSiteHeisenbergInputWindow_eq_placeAlong_chainWindow
           (originalSiteHeisenbergCentreEquiv d k) A) := by
   let C := Matrix.reindex (originalSiteHeisenbergCentreEquiv d k)
     (originalSiteHeisenbergCentreEquiv d k) A
-  let B := (SpinChain.intervalCoordinates d (2 * k : ℕ) (2 * k)).symm C
+  let B := (SpinChain.intervalCoordinates (Fin d) (2 * k : ℕ) (2 * k)).symm C
   have hWindow := intervalCoordinates_localInclusion_eq_placeAlong_chainWindow
     d (2 * k) (2 * k) (2 * k) (2 * k : ℕ) B
-  have hB : SpinChain.intervalCoordinates d (2 * k : ℕ) (2 * k) B = C :=
+  have hB : SpinChain.intervalCoordinates (Fin d) (2 * k : ℕ) (2 * k) B = C :=
     StarAlgEquiv.apply_symm_apply _ C
   rw [hB] at hWindow
   rw! (castMode := .all) [sub_self,
