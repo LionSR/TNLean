@@ -3,9 +3,9 @@
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \input{command}
-\title{Quantum-double Hamiltonian terms: normalization and local scope}
+\title{Quantum-double Hamiltonian terms: normalization and full-torus formalization}
 \author{}
-\date{2026-10-05}
+\date{2026-12-01}
 \begin{document}
 \maketitle
 \gapnote{local-correction}{resolved}
@@ -61,7 +61,7 @@ $(NW.b,SW.a,SE.d,NE.c)$. Shared colors give these four spins as
 $(xy^{-1},yz^{-1},zw^{-1},wx^{-1})$, whose product is one.
 Neither identity assumes an abelian group.
 
-\section{Local assertions and remaining obligations}
+\section{Local assertions and full-torus resolution}
 The local tensor image is the entire span of product-one computational
 basis vectors. When $abcd=1$, an explicit preimage is
 \begin{align}
@@ -99,26 +99,68 @@ The hole holonomy is conjugated by $u$, so the product-one condition
 is preserved even on the full ambient physical space.
 
 Source lines 2918--2923 describe the three families of blocked Hamiltonian
-terms. The present assertions are a local part of that description. The
-following statements require further arguments:
+terms. All four global obligations formerly listed here are now formalized
+on the periodic torus (for every finite group $G$, without commutativity):
 \begin{enumerate}
-    \item a placement of all three families on a specified full lattice,
-          with every bond orientation and boundary convention accounted for;
-    \item commutation of all placed terms and a full common-kernel
-          identification, including the appropriate topological sectors;
-    \item a comparison of that explicit common kernel with the existing
-          PEPS parent Hamiltonian, rather than merely local annihilation;
-    \item a globally compatible tiling of the local arbitrary-group
-          $T$-to-$K$ physical renormalization described below.
+    \item \emph{Full-lattice placement:} on the native simple torus of periods
+          $w,h\ge 3$ (the small-torus restriction $w,h\ge 3$ ensures four
+          distinct incident bonds per site and is tracked in
+          \path{rmp_peps_examples_small_torus.tex}), all three families---the
+          single-site diagonal terms $h_v^{\mathrm{loc}}$, four-site hole
+          terms $h_v^{\mathrm{hole}}$, and normalized two-site bond terms
+          $h_e^{\mathrm{bond}}=I-|G|^{-1}\sum_{s\in G}\widehat V_e(s)$ across
+          all horizontal and vertical bonds including seams---are placed as a
+          positive-semidefinite commuting interaction
+          (\leanid{TNLean.PEPS.quantumDoubleKInteraction},
+          \leanid{TNLean.PEPS.quantumDoubleKHamiltonian}), matching the
+          regional placements of the local operators
+          (\leanid{TNLean.PEPS.quantumDoubleKLatticeLocalTerm_eq_place},
+          \leanid{TNLean.PEPS.quantumDoubleKLatticePlaquetteTerm_eq_place},
+          \leanid{TNLean.PEPS.quantumDoubleKLatticeBondTerm_right_eq_place}).
+    \item \emph{Pairwise commutation and full common kernel:} all placed terms
+          commute pairwise on the full ambient four-spin space
+          (\leanid{TNLean.PEPS.quantumDoubleKInteraction_commute}), the model
+          is frustration-free
+          (\leanid{TNLean.PEPS.isFrustrationFree_quantumDoubleKInteraction}),
+          the bond gauge group $G^E$ acts transitively on each flat holonomy
+          sector
+          (\leanid{TNLean.PEPS.exists_quantumDoubleKLatticeGauge_eq_of_holonomyClass_eq}),
+          every commuting torus closure satisfies
+          $\ket{K_R;(g,h)}=|Z_G(\{g,h\})|\psi_{[(g,h)]}$ for all $w,h\ge 1$
+          (\leanid{TNLean.PEPS.torusGClosure_quantumDoubleKTensor_eq}), and the
+          common kernel equals the span of the orthogonal sector basis and of
+          all commuting closures, with dimension
+          $|\mathcal K_G|$ ($|G|^2$ for abelian $G$)
+          (\leanid{TNLean.PEPS.ker_quantumDoubleKHamiltonian_eq_span_commutingClosure},
+          \leanid{TNLean.PEPS.finrank_ker_quantumDoubleKHamiltonian},
+          \leanid{TNLean.PEPS.finrank_ker_quantumDoubleKHamiltonian_of_commGroup}).
+    \item \emph{Exact PEPS parent-Hamiltonian equality:} $G$-isometry and
+          $G$-injectivity are transported to $K$ (with the semi-regular
+          right-regular representation $R$) and to its virtual-color inverse
+          $K^{\mathrm L}$ (with the left-regular representation $L$), and the
+          explicit three-family common kernel equals both the generic
+          plaquette parent Hamiltonian kernel and the regional parent ground
+          space
+          (\leanid{TNLean.PEPS.ker_quantumDoubleKHamiltonianFin_eq_torusParentKernel},
+          \leanid{TNLean.PEPS.ker_quantumDoubleKHamiltonianFin_eq_regionParentGroundSpace},
+          \leanid{TNLean.PEPS.ker_quantumDoubleKHamiltonianFin_eq_leftRegularParentKernel}),
+          inheriting stripe local equivalence and the simply connected
+          topological entropy formula
+          (\leanid{TNLean.PEPS.quantumDoubleKHamiltonianFin_stripe_local_equivalence},
+          \leanid{TNLean.PEPS.exists_quantumDoubleKHamiltonianFin_common_density_of_isSimplyConnected}).
+    \item \emph{Global torus $T$-to-$K$ physical renormalization:} for
+          arbitrary positive coarse periods $w,h\ge 1$ and arbitrary finite
+          groups $G$, tiling the four cyclic $90^\circ$ rotations of $T$ across
+          the $(2w)\times(2h)$ fine torus reproduces every coarse $K$-tensor
+          closure under an explicit global physical unitary, as detailed in
+          Section~4.
 \end{enumerate}
-The local physical relabelling between the review's dual tensor and the
-clockwise tensor alone does not construct an elementary-tensor renormalization. Generic parent
-classification results do not establish the second or third item unless
-their local kernels are identified with the explicit Hamiltonian here.
 
-\section{Local elementary-tensor renormalization}
-The new local construction contracts four elementary tensors
-$T(r,r';s,s';x)=\delta_{r,r'}\delta_{s,s'}\delta_{x,sr^{-1}}$
+\section{Local and global elementary-tensor renormalization}
+The local construction contracts four elementary tensors
+\begin{align}
+    T(r,r';s,s';x) & =\delta_{r,r'}\delta_{s,s'}\delta_{x,sr^{-1}}
+\end{align}
 from source lines 2886--2894, retaining eight boundary labels and all four
 physical spins. The available \path{tc-lattice.pdf} and
 \path{tc-2x2-renorm.pdf} were inspected. With boundary colors N,E,S,W and
@@ -152,7 +194,30 @@ beside a full four-spin $K$: the retained physical tensor has three spins,
 with one identity spin retained and reconstructible. The block identity
 has coefficient one. Counting the common-color orbit gives
 $RR^\dagger=|G|I$, and $|G|^{-1/2}R$ is a coisometry.
-The entire assertion is local; it proves no torus tiling, full-lattice
-common kernel or topological degeneracy.
+
+Globally on the $(2w)\times(2h)$ fine torus for every $w,h\ge 1$ and every
+finite group $G$, placing the four cyclic rotations
+(\leanid{TNLean.PEPS.quantumDoubleElementaryCorner}) on the checkerboard
+tiling (\leanid{TNLean.PEPS.quantumDoublePeriodicElementarySite}) yields
+compatible alternating corner orientations across every fine bond including
+both periodic seams. Reindexing the $2wh$ coarse crossing bond pairs by
+$D^{-1}$ pins all $2wh$ surplus virtual difference registers to $1$
+(\leanid{TNLean.PEPS.quantumDoublePeriodicBlockedCoeff_renormBonds}).
+Applying the global physical unitary $U_{\mathrm{RG}}$
+(\leanid{TNLean.PEPS.quantumDoubleGlobalRenormMatrix}) separates all $wh$
+fourth physical spins into $\ket 1^{\otimes wh}$ alongside the coarse
+$R$-contraction with scalar $1$ (or $|G|^{wh/2}$ in terms of the coisometry
+$N=|G|^{-1/2}R$;
+\leanid{TNLean.PEPS.quantumDoubleGlobalRenormMatrix_mulVec_elementaryClosure},
+\leanid{TNLean.PEPS.quantumDoubleGlobalRenormMatrix_mulVec_elementaryClosure_normalized}).
+Composing with $Q$ at every block gives the global physical unitary
+$U_{T\to K}$ (\leanid{TNLean.PEPS.quantumDoubleGlobalToKMatrix}, block
+regrouping plus componentwise spin inversion $x\mapsto x^{-1}$), which sends
+every fine elementary closure identically to $\ket{K_R;(g,h)}$
+(\leanid{TNLean.PEPS.quantumDoubleGlobalToKMatrix_mulVec_elementaryClosure},
+\leanid{TNLean.PEPS.quantumDoubleGlobalToKMatrix_mulVec_elementaryPEPS}),
+and for $w,h\ge 3$ the images of the commuting elementary closures span the
+entire common kernel of $H_{\mathrm{QD}}$
+(\leanid{TNLean.PEPS.ker_quantumDoubleKHamiltonian_eq_span_renormalizedElementary}).
 
 \end{document}
