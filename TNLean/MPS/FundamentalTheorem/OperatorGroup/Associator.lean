@@ -43,12 +43,12 @@ arXiv:2502.20257, `main.tex` lines 1506--1535, with `F^> = W` and `F^< = V`.
 * `MPOTensor.GroupFamily.FusionData.isAssociator_omega` and
   `MPOTensor.GroupFamily.FusionData.eq_omega_of_isAssociator`: `ω(g,h,k)` is the
   unique scalar with the dressed identity.
-* `MPOTensor.GroupFamily.FusionData.isCocycle_omega`: the three-cocycle equation
-  `eq:3-cocycle`.
-* `MPOTensor.GroupFamily.FusionData.omega_eq_fusionGauge`: changing the fusion
+* `MPOTensor.GroupFamily.FusionData.isMulCocycle₃_omega`: the three-cocycle
+  equation `eq:3-cocycle`.
+* `MPOTensor.GroupFamily.FusionData.omega_eq_d₂₃_mul`: changing the fusion
   tensors changes `ω` by the coboundary of `eq:omegagauge`, so the cohomology
   class is independent of the choice
-  (`MPOTensor.GroupFamily.FusionData.omega_cohomologousTo`).
+  (`MPOTensor.GroupFamily.FusionData.isMulCoboundary₃_omega_div`).
 
 The three-cochain is not normalized here.
 -/
@@ -321,6 +321,8 @@ group cohomology, so the declarations below restrict `G` accordingly. -/
 
 namespace GroupFamily
 
+open scoped ScalarCohomology
+
 variable {G : Type} [Group G] {F : GroupFamily G α}
 
 namespace FusionData
@@ -335,8 +337,9 @@ happen for a normal representation.
 
 Source: arXiv:2502.20257, display preceding `eq:3-cocycle`, `main.tex` lines
 1506--1535. -/
-noncomputable def omega : ScalarThreeCochain G := fun g h k ↦
-  MPSTensor.dressedScalar (F.tripleTensor g h k) (fd.leftV g h k) (fd.rightV g h k)
+noncomputable def omega : G × G × G → ℂˣ := fun p ↦
+  MPSTensor.dressedScalar (F.tripleTensor p.1 p.2.1 p.2.2)
+    (fd.leftV p.1 p.2.1 p.2.2) (fd.rightV p.1 p.2.1 p.2.2)
 
 variable {fd}
 
@@ -345,7 +348,7 @@ variable {fd}
 Source: arXiv:2502.20257, display preceding `eq:3-cocycle`, `main.tex` lines
 1506--1535. -/
 theorem isAssociator_omega (hF : F.IsNormalRepresentation) (g h k : G) :
-    fd.IsAssociator g h k (fd.omega g h k) := by
+    fd.IsAssociator g h k (fd.omega (g, h, k)) := by
   have hex : ∃ z : ℂ, z ≠ 0 ∧ fd.IsAssociator g h k z :=
     (fd.isReduction_left g h k).exists_isDressedProportional (fd.isReduction_right g h k)
       (hF.isNormal _) (hF.sameMPV₂Pos_tripleTensor g h k)
@@ -354,7 +357,7 @@ theorem isAssociator_omega (hF : F.IsNormalRepresentation) (g h k : G) :
 /-- **Uniqueness of `ω(g,h,k)`**: any scalar satisfying the characterizing dressed
 identity is `ω(g,h,k)`. -/
 theorem eq_omega_of_isAssociator (hF : F.IsNormalRepresentation) {g h k : G} {z : ℂ}
-    (hz : fd.IsAssociator g h k z) : z = fd.omega g h k :=
+    (hz : fd.IsAssociator g h k z) : z = fd.omega (g, h, k) :=
   MPTensor.IsDressedProportional.eq_of_forall_exists_ne_zero hz
     (isAssociator_omega hF g h k) (exists_leftV_mul_evalWord_ne_zero hF g h k)
 
@@ -366,8 +369,9 @@ The five fusion trees of the fourfold product are reductions onto the tensor of
 `g h k l`; adjacent trees differ by one value of `ω` against long words, and
 comparing the two paths around the pentagon on a nonvanishing word gives the
 identity. -/
-theorem isCocycle_omega (hF : F.IsNormalRepresentation) :
-    ScalarThreeCochain.IsCocycle fd.omega := by
+theorem isMulCocycle₃_omega (hF : F.IsNormalRepresentation) :
+    groupCohomology.IsMulCocycle₃ fd.omega := by
+  rw [ScalarCohomology.isMulCocycle₃_iff]
   intro g h k l
   have hS : ∀ N, 0 < N → ∀ a b : G,
       mpo (F.tensor a) N * mpo (F.tensor b) N = mpo (F.tensor (a * b)) N :=
@@ -506,9 +510,13 @@ theorem isDressedProportional_relativeScalar (hF : F.IsNormalRepresentation)
 /-- **Change of fusion tensors changes `ω` by a coboundary** (arXiv:2502.20257,
 `eq:omegagauge`, `main.tex` lines 1541--1545): if `β` compares two choices of
 fusion tensors, then `ω'(g,h,k) = β(g,hk) β(h,k) / (β(g,h) β(gh,k)) ω(g,h,k)`. -/
-theorem omega_eq_fusionGauge (hF : F.IsNormalRepresentation) (fd fd' : FusionData F) :
-    fd'.omega = ScalarThreeCochain.fusionGauge (fd.relativeScalar fd') fd.omega := by
-  funext g h k
+theorem omega_eq_d₂₃_mul (hF : F.IsNormalRepresentation) (fd fd' : FusionData F) :
+    fd'.omega =
+      (fun p ↦ ((ScalarCohomology.scalarRepresentationEquiv G).symm
+        (groupCohomology.d₂₃ (Rep.ofMulDistribMulAction G ℂˣ)
+          (fun q ↦ ScalarCohomology.scalarRepresentationEquiv G
+            (Additive.ofMul (fd.relativeScalar fd' q))) p)).toMul) * fd.omega := by
+  funext ⟨g, h, k⟩
   have hβ := isDressedProportional_relativeScalar hF fd fd'
   have hS : ∀ N, 0 < N → ∀ a b : G,
       mpo (F.tensor a) N * mpo (F.tensor b) N = mpo (F.tensor (a * b)) N :=
@@ -535,23 +543,27 @@ theorem omega_eq_fusionGauge (hF : F.IsNormalRepresentation) (fd fd' : FusionDat
   have key := eq_omega_of_isAssociator (fd := fd) hF
     ((hleft.trans (isAssociator_omega (fd := fd') hF g h k)).trans (hright.symm (by
       simpa only [Units.val_mul] using hne)))
+  rw [Pi.mul_apply, ScalarCohomology.d₂₃_toMul_apply]
   apply Units.ext
-  simp only [ScalarThreeCochain.fusionGauge, ScalarThreeCochain.coboundary, Units.val_mul,
-    Units.val_div_eq_div_val, ← key]
+  simp only [Units.val_mul, Units.val_div_eq_div_val, ← key]
   field_simp
 
 /-- **The cohomology class of `ω` does not depend on the fusion tensors**
 (arXiv:2502.20257, `eq:omegagauge` and the sentence following it, `main.tex`
 lines 1541--1546). -/
-theorem omega_cohomologousTo (hF : F.IsNormalRepresentation) (fd fd' : FusionData F) :
-    ScalarThreeCochain.CohomologousTo fd'.omega fd.omega :=
-  ⟨fd.relativeScalar fd', (omega_eq_fusionGauge hF fd fd').symm⟩
+theorem isMulCoboundary₃_omega_div (hF : F.IsNormalRepresentation) (fd fd' : FusionData F) :
+    groupCohomology.IsMulCoboundary₃ (fd'.omega / fd.omega) := by
+  rw [ScalarCohomology.isMulCoboundary₃_div_iff]
+  refine ⟨fd.relativeScalar fd', fun g h k ↦ ?_⟩
+  have h := congrFun (omega_eq_d₂₃_mul hF fd fd') (g, h, k)
+  rw [Pi.mul_apply, ScalarCohomology.d₂₃_toMul_apply] at h
+  exact h.symm
 
 /-- For an exact representation by simple injective tensors, `ω` is a
 three-cocycle (arXiv:2502.20257, `eq:3-cocycle`). -/
-theorem isCocycle_omega_of_isRepresentation [DecidableEq α] (hF : F.IsRepresentation) :
-    ScalarThreeCochain.IsCocycle fd.omega :=
-  isCocycle_omega hF.isNormalRepresentation
+theorem isMulCocycle₃_omega_of_isRepresentation [DecidableEq α] (hF : F.IsRepresentation) :
+    groupCohomology.IsMulCocycle₃ fd.omega :=
+  isMulCocycle₃_omega hF.isNormalRepresentation
 
 end FusionData
 

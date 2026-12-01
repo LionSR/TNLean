@@ -132,7 +132,7 @@ theorem star_dotProduct_groupCommutator_mulVec_mpv_eq_omega {fd : FusionData F}
             (fun σ ↦ MPTensor.mpv (A x) σ) →
       star (fun σ ↦ MPTensor.mpv (A x) σ) ⬝ᵥ
           (Matrix.groupCommutator U₁ U₂ *ᵥ (fun σ ↦ MPTensor.mpv (A x) σ)) =
-        ((fd.omega g g g * fd.omega g 1 g : ℂˣ) : ℂ) *
+        ((fd.omega (g, g, g) * fd.omega (g, 1, g) : ℂˣ) : ℂ) *
           (star (fun σ : Fin L → Fin d ↦ MPTensor.mpv (A x) σ) ⬝ᵥ
             (fun σ : Fin L → Fin d ↦ MPTensor.mpv (A x) σ)) := by
   rw [← IsDomainWallAction.mul_eq_omega_of_mul_self_eq_one (fd := fd) hF hA hD hperm hg hAB hBA]

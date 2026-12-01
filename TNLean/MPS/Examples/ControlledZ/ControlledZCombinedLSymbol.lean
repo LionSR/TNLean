@@ -139,7 +139,8 @@ private theorem combinedZero_tree_local : ∀ g h : Multiplicative (ZMod 2 × ZM
 
 /-- The actual action L-symbol of the bond-three state, for the displayed reductions. -/
 theorem combinedStateActionData_lSymbol (g h : Multiplicative (ZMod 2 × ZMod 2)) :
-    (combinedStateActionData.lSymbol combinedFusionData () g h : ℂ) =
+    ((PermutationCochains.twoCochainEquiv.symm
+      (combinedStateActionData.lSymbol combinedFusionData) () g h : ℂˣ) : ℂ) =
       (combinedStateLValue g h : ℂ) := by
   symm
   apply ActionData.eq_lSymbol_of_isDressedProportional combinedFusionData
@@ -160,7 +161,8 @@ theorem combinedStateActionData_lSymbol (g h : Multiplicative (ZMod 2 × ZMod 2)
 
 /-- The same fusion data give L-symbol one for the invariant reference product state. -/
 theorem combinedZeroActionData_lSymbol (g h : Multiplicative (ZMod 2 × ZMod 2)) :
-    (combinedZeroActionData.lSymbol combinedFusionData () g h : ℂ) = 1 := by
+    ((PermutationCochains.twoCochainEquiv.symm
+      (combinedZeroActionData.lSymbol combinedFusionData) () g h : ℂˣ) : ℂ) = 1 := by
   symm
   apply ActionData.eq_lSymbol_of_isDressedProportional combinedFusionData
     combinedZeroActionData zeroState_isNormal one_pos fixesMPV_combinedFamily_zeroState g h
@@ -193,8 +195,10 @@ private theorem combinedRelativeCocycle_val (g h : Multiplicative (ZMod 2 × ZMo
 /-- The computed factor system is the ratio of the actual two action L-symbols. -/
 theorem combinedRelativeCocycle_eq_lSymbol_div (g h : Multiplicative (ZMod 2 × ZMod 2)) :
     combinedRelativeCocycle (g, h) =
-      combinedStateActionData.lSymbol combinedFusionData () g h /
-        combinedZeroActionData.lSymbol combinedFusionData () g h := by
+      PermutationCochains.twoCochainEquiv.symm
+          (combinedStateActionData.lSymbol combinedFusionData) () g h /
+        PermutationCochains.twoCochainEquiv.symm
+          (combinedZeroActionData.lSymbol combinedFusionData) () g h := by
   apply Units.ext
   rw [Units.val_div_eq_div_val, combinedStateActionData_lSymbol,
     combinedZeroActionData_lSymbol, div_one, combinedRelativeCocycle_val]
@@ -244,7 +248,9 @@ common fusion reductions of their combined symmetry. -/
 def combinedRelativeLSymbol (fd : FusionData combinedFamily)
     (ad : ActionData combinedFamily stateTensor) (bd : ActionData combinedFamily zeroState) :
     ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2)) :=
-  fun p ↦ ad.lSymbol fd () p.1 p.2 / bd.lSymbol fd () p.1 p.2
+  fun p ↦
+    PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) () p.1 p.2 /
+      PermutationCochains.twoCochainEquiv.symm (bd.lSymbol fd) () p.1 p.2
 
 /-- Every choice of the actual reduction data gives the computed relative class. -/
 theorem combinedRelativeLSymbol_div_computed_isMulCoboundary

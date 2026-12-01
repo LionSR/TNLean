@@ -84,10 +84,10 @@ theorem detectorTransportWord_mulVec_eq_inv_cyclicInvariant_of_phased_states
     (hundo : ∀ r < m + 1, (U r)ᴴ *ᵥ w r = q r • w (r + 1))
     (hfinish : w (m + 1) = ψ) :
     FiniteGroupDetector.detectorTransportWord T U m *ᵥ ψ =
-      ((((ScalarThreeCochain.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) *
+      ((((ScalarCohomology.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) *
         ((List.range (m + 1)).map q).prod) • ψ := by
   have hprod : ((List.range m).map fun r ↦ B g (g ^ r • g • x) (g ^ r • x)).prod =
-      (((ScalarThreeCochain.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) := by
+      (((ScalarCohomology.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) := by
     rw [← List.prod_toFinset _ (List.nodup_range : (List.range m).Nodup)]
     have hrange : (List.range m).toFinset = Finset.range m := by
       ext k
@@ -114,7 +114,7 @@ theorem detectorTransportWord_mulVec_eq_inv_cyclicInvariant_of_intermediate_stat
     (hundo : ∀ r < m + 1, U r *ᵥ w (r + 1) = w r)
     (hfinish : w (m + 1) = ψ) :
     FiniteGroupDetector.detectorTransportWord T U m *ᵥ ψ =
-      (((ScalarThreeCochain.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) • ψ := by
+      (((ScalarCohomology.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) • ψ := by
   simpa using detectorTransportWord_mulVec_eq_inv_cyclicInvariant_of_phased_states
     fd hB hF hA hD hperm hg x T U v w (fun _ ↦ 1) ψ hstart hforward hjoin
     (fun r hr ↦ by
@@ -138,7 +138,7 @@ theorem star_dotProduct_detectorTransportWord_eq_inv_cyclicInvariant
     (hundo : ∀ r < m + 1, U r *ᵥ w (r + 1) = w r)
     (hfinish : w (m + 1) = ψ) :
     star ψ ⬝ᵥ (FiniteGroupDetector.detectorTransportWord T U m *ᵥ ψ) =
-      (((ScalarThreeCochain.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) *
+      (((ScalarCohomology.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) *
         (star ψ ⬝ᵥ ψ) := by
   rw [detectorTransportWord_mulVec_eq_inv_cyclicInvariant_of_intermediate_states
     fd hB hF hA hD hperm hg x T U v w ψ hstart hforward hjoin hunitary hundo hfinish,

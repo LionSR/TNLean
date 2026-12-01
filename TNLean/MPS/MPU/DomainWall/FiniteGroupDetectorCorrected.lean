@@ -465,7 +465,7 @@ theorem exists_correctedDetector_mulVec_eq_inv_cyclicInvariant
         detectorTransportWord (correctedForwardOp (F.tensor g) EL ER geom)
             (correctedUndoOp (F.tensor g) EL ER geom) m *ᵥ
             MPTensor.mpv (N := geom.chainLen) (A x) =
-          (((ScalarThreeCochain.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) •
+          (((ScalarCohomology.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) •
             MPTensor.mpv (N := geom.chainLen) (A x) := by
   obtain ⟨ad⟩ := nonempty_blockActionData (F := F) hA hD hperm
   let K₀ : ℕ := (Finset.range (m + 1)).sup fun t ↦
@@ -499,7 +499,7 @@ theorem exists_correctedDetector_mulVec_eq_inv_cyclicInvariant
     exact ad.correctedForwardOp_succ_mulVec hperm hd g x EL ER geom r hr
       (fun t ht ↦ hK_orb t (ht.trans (Nat.le_of_lt hr)))
       ((Nat.mul_le_mul_right geom.K (show r + 1 ≤ m by omega)).trans (by omega))
-  have hjoin : v m = (((ScalarThreeCochain.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) • w 0 := by
+  have hjoin : v m = (((ScalarCohomology.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) • w 0 := by
     simp only [v, w, dite_eq_left le_rfl, dite_eq_left rfl]
     exact hB₀ geom (by omega) EL ER
   have hsub_u : ∀ {a b : ℕ} (ha : a ≤ m) (hb : b ≤ m), a = b →
@@ -554,7 +554,7 @@ theorem exists_correctedDetector_expectation_eq_inv_cyclicInvariant
             (detectorTransportWord (correctedForwardOp (F.tensor g) EL ER geom)
               (correctedUndoOp (F.tensor g) EL ER geom) m *ᵥ
               MPTensor.mpv (N := geom.chainLen) (A x)) =
-          (((ScalarThreeCochain.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) *
+          (((ScalarCohomology.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) *
             (star (MPTensor.mpv (N := geom.chainLen) (A x)) ⬝ᵥ
               MPTensor.mpv (N := geom.chainLen) (A x)) := by
   obtain ⟨K₀, B₀, hdet⟩ :=
@@ -582,7 +582,7 @@ theorem exists_correctedZ2Detector_mulVec_eq_inv_cyclicInvariant
         detectorTransportWord (correctedForwardOp (F.tensor g) EL ER geom)
             (correctedUndoOp (F.tensor g) EL ER geom) 2 *ᵥ
             MPTensor.mpv (N := geom.chainLen) (A x) =
-          (((ScalarThreeCochain.cyclicInvariant fd.omega g 2)⁻¹ : ℂˣ) : ℂ) •
+          (((ScalarCohomology.cyclicInvariant fd.omega g 2)⁻¹ : ℂˣ) : ℂ) •
             MPTensor.mpv (N := geom.chainLen) (A x) :=
   exists_correctedDetector_mulVec_eq_inv_cyclicInvariant fd hF hd hone hA hD hperm
     (by simpa [sq] using hg) x

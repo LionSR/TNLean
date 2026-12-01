@@ -33,7 +33,7 @@ The argument is formalized at the level of the tensors.
   `β_{g,h}` the relative scalar of the two choices.
 
 The scalar conclusion, that a three-cochain cohomologous to its conjugate is cohomologous to a
-real one, is `ScalarThreeCochain.exists_cohomologousTo_star_eq_self`.
+real one, is `ScalarCohomology.exists_isMulCoboundary₃_div_star_eq_self`.
 
 The gauge transport of fusion tensors along exact bond gauges is stated for an arbitrary
 family with the same bond dimensions; it shows that the associator is unchanged.
@@ -55,10 +55,10 @@ family with the same bond dimensions; it shows that the associator is unchanged.
   by a gauge transport.
 * `MPOTensor.GroupFamily.FusionData.isAssociator_timeReversal`: the conjugated fusion tensors
   have associator `ω^*`.
-* `MPOTensor.GroupFamily.FusionData.omega_cohomologousTo_star_of_timeReversal`: commutation
-  with time reversal makes `ω` cohomologous to `ω^*`.
-* `MPOTensor.GroupFamily.FusionData.exists_real_cohomologousTo_omega_of_timeReversal`: `ω`
-  is cohomologous to a real three-cochain.
+* `MPOTensor.GroupFamily.FusionData.isMulCoboundary₃_omega_div_star_of_timeReversal`:
+  commutation with time reversal makes `ω / ω^*` a three-coboundary.
+* `MPOTensor.GroupFamily.FusionData.exists_isMulCoboundary₃_div_omega_star_eq_self_of_timeReversal`:
+  `ω` differs by a three-coboundary from a real three-cochain.
 
 ## References
 
@@ -617,43 +617,45 @@ theorem nonempty_bondGauge_timeReversal (hF : F.IsNormalRepresentation)
 
 namespace FusionData
 
+open scoped ScalarCohomology
+
 /-- **Time reversal makes the anomaly cohomologous to its conjugate.** Let `g ↦ O_g` be a
 group of matrix product operators with normal tensors, and let the antiunitary time reversal
 `𝒯 = v^{⊗N} K`, with `v` unitary, commute with every `O_g` on every nonempty chain. Then the
-anomaly three-cochain of any choice of fusion tensors is cohomologous to its complex conjugate.
+ratio of the anomaly three-cochain of any choice of fusion tensors to its complex conjugate is
+a multiplicative three-coboundary.
 
 Source: arXiv:2203.12563, lines 869--890: from `𝒯 O_g = O_g 𝒯` the source obtains the gauges
 `q_g`, compares the conjugated fusion tensors with the original ones by scalars `β_{g,h}`,
 and concludes `ω = ω^* β_{g,h} β_{gh,k} / (β_{h,k} β_{g,hk})`. -/
-theorem omega_cohomologousTo_star_of_timeReversal (hF : F.IsNormalRepresentation)
+theorem isMulCoboundary₃_omega_div_star_of_timeReversal (hF : F.IsNormalRepresentation)
     (fd : FusionData F) (hv : v ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hT : F.CommutesWithTimeReversal v) :
-    ScalarThreeCochain.CohomologousTo fd.omega (star fd.omega) := by
+    groupCohomology.IsMulCoboundary₃ (fd.omega / star fd.omega) := by
   obtain ⟨q⟩ := nonempty_bondGauge_timeReversal hF hv hT
   have hv' : star v * v = 1 := Matrix.mem_unitaryGroup_iff'.mp hv
   have hω : ((fd.timeReversal hv').gaugeTransport q).omega = star fd.omega := by
-    funext g h k
+    funext ⟨g, h, k⟩
     apply Units.ext
     simp only [Pi.star_apply, Units.coe_star]
     exact (eq_omega_of_isAssociator hF (isAssociator_gaugeTransport _ q
       (isAssociator_timeReversal hv' (isAssociator_omega hF g h k)))).symm
-  have h := omega_cohomologousTo hF fd ((fd.timeReversal hv').gaugeTransport q)
-  rw [hω] at h
-  exact h.symm
+  have h := isMulCoboundary₃_omega_div hF ((fd.timeReversal hv').gaugeTransport q) fd
+  rwa [hω] at h
 
 /-- **Time reversal makes the anomaly real.** Under the hypotheses of
-`MPOTensor.GroupFamily.FusionData.omega_cohomologousTo_star_of_timeReversal`, the anomaly
-three-cochain is cohomologous to a real-valued three-cochain.
+`MPOTensor.GroupFamily.FusionData.isMulCoboundary₃_omega_div_star_of_timeReversal`, the anomaly
+three-cochain differs by a three-coboundary from a real-valued three-cochain.
 
 Source: arXiv:2203.12563, line 891: "which means that `ω` can be gauge transformed to a real
 number". -/
-theorem exists_real_cohomologousTo_omega_of_timeReversal (hF : F.IsNormalRepresentation)
-    (fd : FusionData F) (hv : v ∈ Matrix.unitaryGroup (Fin d) ℂ)
-    (hT : F.CommutesWithTimeReversal v) :
-    ∃ ω' : ScalarThreeCochain G,
-      ScalarThreeCochain.CohomologousTo ω' fd.omega ∧ star ω' = ω' :=
-  ScalarThreeCochain.exists_cohomologousTo_star_eq_self
-    (omega_cohomologousTo_star_of_timeReversal hF fd hv hT)
+theorem exists_isMulCoboundary₃_div_omega_star_eq_self_of_timeReversal
+    (hF : F.IsNormalRepresentation) (fd : FusionData F)
+    (hv : v ∈ Matrix.unitaryGroup (Fin d) ℂ) (hT : F.CommutesWithTimeReversal v) :
+    ∃ ω' : G × G × G → ℂˣ,
+      groupCohomology.IsMulCoboundary₃ (ω' / fd.omega) ∧ star ω' = ω' :=
+  ScalarCohomology.exists_isMulCoboundary₃_div_star_eq_self
+    (isMulCoboundary₃_omega_div_star_of_timeReversal hF fd hv hT)
 
 end FusionData
 

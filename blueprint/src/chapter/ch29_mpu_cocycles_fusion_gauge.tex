@@ -347,9 +347,8 @@ Definition~\ref{def:mpug_group_representation}.
 
 \begin{definition}[Scalar cochains and normalization]
     \label{def:mpug_scalar_cochains}
-    \lean{ScalarThreeCochain,
-        ScalarCocycle.IsNormalized,
-        ScalarThreeCochain.IsNormalized}
+    \lean{ScalarCohomology.IsNormalized₂,
+        ScalarCohomology.IsNormalized₃}
     \leanok
     \uses{def:scalar_cocycle}
     By Definition~\ref{def:scalar_cocycle}, a scalar $2$-cochain
@@ -374,31 +373,42 @@ Definition~\ref{def:mpug_group_representation}.
     % Local fix: https://sirui-lu.com/QICLean/paper-gaps/fbc25_three_cocycle_normalization_typo.pdf.
     The scalar $2$-cochain $\beta$ is normalized when
     $\beta(e,g)=\beta(g,e)=1$ for every $g\in G$.
+    This is~\cite[``Normalized scalar cochains'']{QICLean2026Blueprint}.
 \end{definition}
 
 \begin{definition}[Scalar three-cocycle]
     \label{def:mpug_three_cocycle}
-    \lean{ScalarThreeCochain.IsCocycle}
+    \lean{groupCohomology.d₃₄,
+        groupCohomology.cocycles₃,
+        groupCohomology.IsMulCocycle₃,
+        groupCohomology.cocyclesOfIsMulCocycle₃,
+        groupCohomology.isMulCocycle₃_of_mem_cocycles₃,
+        ScalarCohomology.isMulCocycle₃_iff}
     \leanok
     \uses{def:mpug_scalar_cochains}
-    As in~\cite{FrancoRubio2025MPUGauging}, a scalar $3$-cochain is a
-    $3$-cocycle when, for all $g,h,k,l\in G$,
+    As in~\cite{FrancoRubio2025MPUGauging}, for the trivial action of $G$ on
+    $\C^\times$, a scalar $3$-cochain is a multiplicative $3$-cocycle (an
+    element of the kernel $Z^3=\ker d^3$ of the third inhomogeneous
+    differential) when, for all $g,h,k,l\in G$,
     \begin{align}
         \omega(gh,k,l)\omega(g,h,kl)
          & =\omega(g,h,k)\omega(g,hk,l)\omega(h,k,l).
         \label{eq:mpug_three_cocycle}
     \end{align}
     % Source anchor: arXiv:2502.20257, eq:3-cocycle.
-    This is~\cite[``Scalar three-cocycle'']{QICLean2026Blueprint}.
+    This is~\cite[``Scalar three-cocycle and coboundary
+        formulas'']{QICLean2026Blueprint}.
 \end{definition}
 
 \begin{definition}[Three-coboundary and fusion-tensor gauge action]
     \label{def:mpug_fusion_gauge}
-    \lean{ScalarThreeCochain.coboundary,
-        ScalarThreeCochain.fusionGauge}
+    \lean{groupCohomology.d₂₃_toMul,
+        ScalarCohomology.d₂₃_toMul_apply}
     \leanok
     \uses{def:mpug_scalar_cochains}
-    For a scalar $2$-cochain $\beta$, define
+    For a scalar $2$-cochain $\beta$, the second differential (written
+    multiplicatively for the trivial action on $\C^\times$) and the
+    corresponding fusion-tensor gauge shift are
     \begin{align}
         (d\beta)(g,h,k)
          & =\frac{\beta(g,hk)\beta(h,k)}
@@ -413,47 +423,24 @@ Definition~\ref{def:mpug_group_representation}.
     is the change of $\omega$ induced by (\ref{eq:mpug_fusion_gauge}).
 \end{definition}
 
-\begin{lemma}[Identity and composition of fusion gauges]
-    \label{thm:mpug_gauge_action}
-    \lean{ScalarThreeCochain.fusionGauge_one,
-        ScalarThreeCochain.fusionGauge_comp}
-    \leanok
-    \uses{def:mpug_fusion_gauge}
-    Let $1$ denote the constant scalar $2$-cochain and let
-    $(\beta\gamma)(g,h)=\beta(g,h)\gamma(g,h)$. Then
-    \begin{align}
-        1\mathbin{\triangleright}\omega & =\omega,
-        \label{eq:mpug_gauge_identity}                                                  \\
-        \gamma\mathbin{\triangleright}
-        (\beta\mathbin{\triangleright}\omega)
-                                        & =(\beta\gamma)\mathbin{\triangleright}\omega.
-        \label{eq:mpug_gauge_composition}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_fusion_gauge}
-    This is~\cite[``Identity and composition of gauges'']{QICLean2026Blueprint}.
-    The constant cochain has $d1=1$. Commutativity of $\C^\times$ gives
-    $d(\beta\gamma)=(d\beta)(d\gamma)$, and substitution into
-    (\ref{eq:mpug_gauge_action}) gives
-    (\ref{eq:mpug_gauge_identity}) and
-    (\ref{eq:mpug_gauge_composition}).
-\end{proof}
-
 \begin{lemma}[A three-coboundary is a three-cocycle]
     \label{thm:mpug_coboundary_cocycle}
-    \lean{ScalarThreeCochain.isCocycle_coboundary}
+    \lean{groupCohomology.d₂₃_comp_d₃₄,
+        groupCohomology.d₂₃_apply_mem_cocycles₃,
+        groupCohomology.coboundaries₃_le_cocycles₃,
+        ScalarCohomology.isMulCocycle₃_d₂₃}
     \leanok
     \uses{def:mpug_three_cocycle,def:mpug_fusion_gauge}
-    For every scalar $2$-cochain $\beta$, the cochain $d\beta$ satisfies
+    The composition of the second and third differentials vanishes,
+    $d^3\circ d^2=0$, so $B^3\subseteq Z^3$. In particular, for every scalar
+    $2$-cochain $\beta$, the coboundary $d\beta$ satisfies
     (\ref{eq:mpug_three_cocycle}).
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpug_three_cocycle,def:mpug_fusion_gauge}
-    This is~\cite[``A three-coboundary is a
-        three-cocycle'']{QICLean2026Blueprint}.
+    This is~\cite[``Products, inverses, and coboundaries preserve
+        three-cocycles'']{QICLean2026Blueprint}.
     Expanding the two sides gives the same product after cancellation:
     \begin{align}
          & (d\beta)(gh,k,l)(d\beta)(g,h,kl) \\
@@ -465,35 +452,34 @@ Definition~\ref{def:mpug_group_representation}.
     \end{align}
 \end{proof}
 
-\begin{lemma}[Products and fusion gauges preserve three-cocycles]
+\begin{lemma}[Products, inverses, and coboundaries preserve three-cocycles]
     \label{thm:mpug_gauge_preserves_cocycle}
-    \lean{ScalarThreeCochain.IsCocycle.mul,
-        ScalarThreeCochain.IsCocycle.fusionGauge}
+    \lean{ScalarCohomology.isMulCocycle₃_mul,
+        ScalarCohomology.isMulCocycle₃_inv,
+        ScalarCohomology.isMulCocycle₃_of_isMulCoboundary₃_div}
     \leanok
     \uses{def:mpug_three_cocycle,def:mpug_fusion_gauge}
-    The pointwise product of two scalar $3$-cocycles is a scalar
-    $3$-cocycle. Consequently, if $\omega$ satisfies
-    (\ref{eq:mpug_three_cocycle}), then so does
-    $\beta\mathbin{\triangleright}\omega$.
+    The pointwise product and pointwise inverse of scalar $3$-cocycles are
+    scalar $3$-cocycles. Consequently, if $\omega_2$ satisfies
+    (\ref{eq:mpug_three_cocycle}) and $\omega_1/\omega_2$ is a $3$-coboundary
+    (in particular, if $\omega_1=(d\beta)\omega_2$), then $\omega_1$ also
+    satisfies (\ref{eq:mpug_three_cocycle}).
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpug_three_cocycle,thm:mpug_coboundary_cocycle}
-    This is~\cite[``Products and gauges preserve
+    This is~\cite[``Products, inverses, and coboundaries preserve
         three-cocycles'']{QICLean2026Blueprint}.
-    Multiplying the two instances of (\ref{eq:mpug_three_cocycle}) and
-    reordering their factors in $\C^\times$ shows that the pointwise product of
-    two $3$-cocycles is a $3$-cocycle. Applying this product identity to
-    $(d\beta)\omega$, together with Lemma~\ref{thm:mpug_coboundary_cocycle}
-    for $d\beta$, yields the second claim.
+    The cocycles $Z^3$ form a subgroup of all scalar $3$-cochains containing
+    the coboundaries $B^3$ by Lemma~\ref{thm:mpug_coboundary_cocycle}.
 \end{proof}
 
-\begin{lemma}[Normalization under a fusion gauge]
+\begin{lemma}[Normalization under a coboundary]
     \label{thm:mpug_gauge_preserves_normalization}
-    \lean{ScalarThreeCochain.isNormalized_coboundary_iff,
-        ScalarThreeCochain.isNormalized_coboundary,
-        ScalarThreeCochain.IsNormalized.mul,
-        ScalarThreeCochain.IsNormalized.fusionGauge}
+    \lean{ScalarCohomology.isNormalized₃_d₂₃_iff,
+        ScalarCohomology.isNormalized₃_d₂₃,
+        ScalarCohomology.IsNormalized₃.mul,
+        ScalarCohomology.IsNormalized₃.inv}
     \leanok
     \uses{def:mpug_scalar_cochains,def:mpug_fusion_gauge}
     The $3$-coboundary $d\beta$ is normalized if and only if there is a
@@ -503,13 +489,14 @@ Definition~\ref{def:mpug_group_representation}.
         \label{eq:mpug_coboundary_normalized_iff}
     \end{align}
     In particular, a normalized scalar $2$-cochain has normalized
-    $3$-coboundary. Hence $\beta\mathbin{\triangleright}\omega$ is normalized
-    whenever both $\beta$ and $\omega$ are normalized.
+    $3$-coboundary, and pointwise multiplication and inversion preserve
+    normalized $3$-cochains. Hence $(d\beta)\omega$ is normalized whenever both
+    $\beta$ and $\omega$ are normalized.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpug_scalar_cochains,def:mpug_fusion_gauge}
-    This is~\cite[``Normalization under a gauge'']{QICLean2026Blueprint}.
+    This is~\cite[``Normalization under a coboundary'']{QICLean2026Blueprint}.
     Setting one argument at a time equal to $e$ in
     (\ref{eq:mpug_coboundary}), if $d\beta$ is normalized, then
     (\ref{eq:mpug_three_normalized}) for $d\beta$ at $(e,e,g)$ and at
@@ -522,57 +509,63 @@ Definition~\ref{def:mpug_group_representation}.
         \label{eq:mpug_coboundary_normalized_converse}
     \end{align}
     Taking the common constant to be $1$ proves the normalized-$\beta$
-    corollary. Since pointwise products preserve
-    (\ref{eq:mpug_coboundary_normalized_converse}), the gauged cochain
-    $\beta\mathbin{\triangleright}\omega$ of (\ref{eq:mpug_gauge_action}) is
-    normalized whenever both $\beta$ and $\omega$ are normalized.
+    corollary. Since pointwise multiplication and inversion preserve
+    (\ref{eq:mpug_three_normalized}), the shifted cochain
+    $(d\beta)\omega$ of (\ref{eq:mpug_gauge_action}) is normalized whenever
+    both $\beta$ and $\omega$ are normalized.
 \end{proof}
 
 \begin{definition}[Cohomologous scalar three-cochains]
     \label{def:mpug_cohomologous_to}
-    \lean{ScalarThreeCochain.CohomologousTo}
+    \lean{ScalarCohomology.isMulCoboundary₃_div_iff,
+        ScalarCohomology.isMulCoboundary₃_div_iff_quotient_mk_eq}
     \leanok
     \uses{def:mpug_fusion_gauge}
-    Two scalar $3$-cochains $\omega$ and $\eta$ are cohomologous when
-    $\omega=\beta\mathbin{\triangleright}\eta$ for some scalar
-    $2$-cochain $\beta$.
-    This is~\cite[``Cohomologous scalar three-cochains'']{QICLean2026Blueprint}.
+    Two scalar $3$-cochains $\omega_1$ and $\omega_2$ are cohomologous when
+    their ratio $\omega_1/\omega_2$ is a multiplicative $3$-coboundary,
+    equivalently when $\omega_1=(d\beta)\omega_2$ for some scalar $2$-cochain
+    $\beta$, or equivalently when $\omega_1$ and $\omega_2$ have the same image
+    in the quotient of all scalar $3$-cochains by the subgroup $B^3$ of
+    $3$-coboundaries.
+    This is~\cite[``Coboundary-ratio equivalence and classes in
+        $H^3(G,\C^\times)$'']{QICLean2026Blueprint}.
 \end{definition}
 
-\begin{lemma}[Cohomologous-to is an equivalence relation]
+\begin{lemma}[Coboundary-ratio equivalence]
     \label{thm:mpug_cohomologous_to_equivalence}
-    \lean{ScalarThreeCochain.CohomologousTo.refl,
-        ScalarThreeCochain.CohomologousTo.symm,
-        ScalarThreeCochain.CohomologousTo.trans,
-        ScalarThreeCochain.CohomologousTo.equivalence}
+    \lean{ScalarCohomology.isMulCoboundary₃_div_self,
+        ScalarCohomology.isMulCoboundary₃_div_symm,
+        ScalarCohomology.isMulCoboundary₃_div_trans}
     \leanok
-    \uses{def:mpug_cohomologous_to,thm:mpug_gauge_action}
-    Cohomologous-to is reflexive, symmetric, and transitive.
+    \uses{def:mpug_cohomologous_to}
+    The relation that $\omega_1/\omega_2$ is a $3$-coboundary is reflexive,
+    symmetric, and transitive on arbitrary scalar $3$-cochains.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_gauge_action}
-    This is~\cite[``Cohomologous-to is an equivalence
-        relation'']{QICLean2026Blueprint}.
-    Reflexivity uses the constant cochain $1$. If $\omega=
-        \beta\mathbin{\triangleright}\eta$, then
-    \begin{align}
-        \beta^{-1}\mathbin{\triangleright}\omega
-         & =(\beta\beta^{-1})\mathbin{\triangleright}\eta
-        =\eta,
-    \end{align}
-    which proves symmetry. Composition formula
-    (\ref{eq:mpug_gauge_composition}) proves transitivity.
+    \uses{def:mpug_cohomologous_to}
+    This is~\cite[``Coboundary-ratio equivalence and classes in
+        $H^3(G,\C^\times)$'']{QICLean2026Blueprint}.
+    By Definition~\ref{def:mpug_cohomologous_to}, the relation holds if and
+    only if $\omega_1$ and $\omega_2$ define the same coset in the quotient of
+    all $3$-cochains by $B^3$, which is immediately reflexive, symmetric, and
+    transitive.
 \end{proof}
 
-\begin{definition}[Trivial scalar gauge class]
+\begin{definition}[Three-coboundaries]
     \label{def:mpug_trivial_gauge_class}
-    \lean{ScalarThreeCochain.IsTrivialGaugeClass}
+    \lean{groupCohomology.coboundaries₃,
+        groupCohomology.IsMulCoboundary₃,
+        groupCohomology.coboundariesOfIsMulCoboundary₃,
+        groupCohomology.isMulCoboundary₃_of_mem_coboundaries₃}
     \leanok
-    \uses{def:mpug_cohomologous_to}
-    A scalar $3$-cochain has trivial gauge class when it is cohomologous to
-    the constant cochain $1$.
-    This is~\cite[``Trivial scalar gauge class'']{QICLean2026Blueprint}.
+    \uses{def:mpug_fusion_gauge}
+    A scalar $3$-cochain $\omega$ is a multiplicative $3$-coboundary (and
+    hence has trivial gauge class, being cohomologous to the constant cochain
+    $1$) when $\omega=d\beta$ for some scalar $2$-cochain $\beta$, i.e., when
+    it lies in the image $B^3=\operatorname{im}d^2$.
+    This is~\cite[``Third group cohomology with a coefficient
+        action'']{QICLean2026Blueprint}.
 \end{definition}
 
 \begin{lemma}[Cocycles and classes for trivial coefficients]
@@ -644,46 +637,41 @@ Definition~\ref{def:mpug_group_representation}.
 \begin{definition}[Scalar three-cocycles in degree-three group cohomology]
     \label{def:mpug_h3_group_cohomology}
     \lean{ScalarCohomology.scalarRepresentationEquiv,
-        ScalarCocycle.toInhomogeneousCochain,
-        ScalarCocycle.ofInhomogeneousCochain,
-        ScalarThreeCochain.toInhomogeneousCochain,
-        ScalarThreeCochain.ofInhomogeneousCochain,
-        ScalarThreeCochain.toCocycles,
-        ScalarThreeCochain.ofCocycles,
-        ScalarThreeCochain.cocyclesEquiv,
-        ScalarThreeCochain.anomalyClass}
+        groupCohomology.cochainsIso₄,
+        groupCohomology.shortComplexH3,
+        groupCohomology.isoShortComplexH3,
+        groupCohomology.isoCocycles₃,
+        groupCohomology.H3,
+        groupCohomology.H3π}
     \leanok
     \uses{def:mpug_three_cocycle,thm:mpug_h2_group_cohomology_comparison}
     Giving $\C^\times$ the trivial $G$-action and writing it additively as in
-    Lemma~\ref{thm:mpug_h2_group_cohomology_comparison}, a scalar
-    $n$-cochain for $n=2,3$ is an inhomogeneous $n$-cochain
-    $G^n\to\C^\times$ of this representation, and conversely. Under this
-    identification a scalar $3$-cocycle is an inhomogeneous $3$-cocycle, and
-    every inhomogeneous $3$-cocycle arises this way. The class of a scalar
-    $3$-cocycle $\omega$ is its image
+    Lemma~\ref{thm:mpug_h2_group_cohomology_comparison}, the short complex
+    $(d^2,d^3)$ in tuple coordinates is isomorphic to the degree-three short
+    complex of the inhomogeneous cochain complex, identifying tuple
+    $3$-cocycles with inhomogeneous $3$-cocycles. The class of a scalar
+    $3$-cocycle $\omega$ is its image under the projection $\pi_3$,
     \begin{align}
-        [\omega] & \in H^3\bigl(G,\C^\times_{\mathrm{triv}}\bigr)
+        [\omega] & \in H^3\bigl(G,\C^\times_{\mathrm{triv}}\bigr),
         \label{eq:mpug_h3_class}
     \end{align}
     in the degree-three cohomology of the inhomogeneous cochain complex.
-    This is~\cite[``Scalar three-cocycles in degree-three group
-        cohomology'']{QICLean2026Blueprint}.
+    This is~\cite[``Third group cohomology with a coefficient
+        action'']{QICLean2026Blueprint}.
 \end{definition}
 
 \begin{theorem}[Fusion-gauge classes are degree-three cohomology classes]
     \label{thm:mpug_h3_group_cohomology}
-    \lean{groupCohomology.π_eq_zero_iff,
-        ScalarCohomology.scalarRepresentationEquiv_ofMul_eq_zero_iff,
+    \lean{ScalarCohomology.scalarRepresentationEquiv_ofMul_eq_zero_iff,
         ScalarCohomology.ofMulDistribMulAction_ρ_apply,
-        ScalarThreeCochain.d_toInhomogeneousCochain,
-        ScalarThreeCochain.isCocycle_iff_d_eq_zero,
-        ScalarCocycle.d_toInhomogeneousCochain_apply,
-        ScalarCocycle.d_toInhomogeneousCochain,
-        ScalarThreeCochain.fusionGauge_eq_iff,
-        ScalarThreeCochain.cohomologousTo_iff_exists_d_eq,
-        ScalarThreeCochain.cohomologousTo_iff_anomalyClass_eq,
-        ScalarThreeCochain.isTrivialGaugeClass_iff_anomalyClass_eq_zero,
-        ScalarThreeCochain.anomalyClass_surjective}
+        groupCohomology.H3π_eq_zero_iff,
+        groupCohomology.H3π_eq_iff,
+        groupCohomology.H3_induction_on,
+        ScalarCohomology.H3π_eq_iff_isMulCoboundary₃_div,
+        ScalarCohomology.H3π_eq_zero_iff_isMulCoboundary₃,
+        ScalarCohomology.H3π_one,
+        ScalarCohomology.H3π_mul,
+        ScalarCohomology.exists_H3π_eq}
     \leanok
     \uses{def:mpug_h3_group_cohomology,def:mpug_fusion_gauge,def:mpug_cohomologous_to,def:mpug_trivial_gauge_class}
     With the trivial action, the differentials of the inhomogeneous cochain
@@ -702,15 +690,16 @@ Definition~\ref{def:mpug_group_representation}.
     (\ref{eq:mpug_three_cocycle}). For scalar $3$-cocycles $\omega$ and
     $\eta$,
     \begin{align}
-        \omega\text{ and }\eta\text{ are cohomologous}
+        \omega/\eta\text{ is a $3$-coboundary}
          & \iff [\omega]=[\eta],
         \label{eq:mpug_h3_cohomologous} \\
-        \omega\text{ has trivial gauge class}
+        \omega\text{ is a $3$-coboundary}
          & \iff [\omega]=0,
         \label{eq:mpug_h3_trivial}
     \end{align}
-    and every class in $H^3(G,\C^\times_{\mathrm{triv}})$ is the class of a
-    scalar $3$-cocycle. No normalization of the cochains is assumed.
+    with $[1]=0$ and $[\omega\eta]=[\omega]+[\eta]$. Every class in
+    $H^3(G,\C^\times_{\mathrm{triv}})$ is the class of a scalar $3$-cocycle.
+    No normalization of the cochains is assumed.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -720,19 +709,19 @@ Definition~\ref{def:mpug_group_representation}.
     obtained by dropping the first argument, multiplying two adjacent
     arguments, or dropping the last argument. For $n=2,3$ this is
     (\ref{eq:mpug_h3_d2}) and (\ref{eq:mpug_h3_d3}) written multiplicatively.
-    A cocycle has zero class exactly when it lies in the image of the
-    preceding differential, since the cohomology is the cokernel of that
-    differential into the cocycles. By (\ref{eq:mpug_gauge_action}),
-    $\beta\mathbin{\triangleright}\eta=\omega$ holds exactly when
-    $d\beta=\omega\eta^{-1}$, whose additive form is the difference of the
-    two cochains. This gives (\ref{eq:mpug_h3_cohomologous}), and taking
-    $\eta=1$ gives (\ref{eq:mpug_h3_trivial}). Surjectivity holds because
-    every inhomogeneous $3$-cocycle is a scalar $3$-cocycle.
+    The isomorphism with the tuple short complex transfers $\pi_3$ to the
+    quotient projection $Z^3\to Z^3/B^3$, so a cocycle has zero class exactly
+    when it is a coboundary, and two cocycles have equal classes exactly when
+    their difference (multiplicatively, their ratio) is a coboundary. This
+    gives (\ref{eq:mpug_h3_cohomologous}) and (\ref{eq:mpug_h3_trivial}),
+    while additivity of $\pi_3$ gives $[1]=0$ and
+    $[\omega\eta]=[\omega]+[\eta]$. Surjectivity holds because $\pi_3$ is
+    surjective onto $H^3(G,\C^\times_{\mathrm{triv}})$.
 \end{proof}
 
 \begin{definition}[Cyclic invariant of a scalar three-cochain]
     \label{def:mpug_cyclic_invariant}
-    \lean{ScalarThreeCochain.cyclicInvariant}
+    \lean{ScalarCohomology.cyclicInvariant}
     \leanok
     \uses{def:mpug_scalar_cochains}
     For a scalar $3$-cochain $\omega$, an element $g\in G$, and a natural
@@ -746,30 +735,32 @@ Definition~\ref{def:mpug_group_representation}.
         three-cochain'']{QICLean2026Blueprint}.
 \end{definition}
 
-\begin{lemma}[Gauge invariance of the cyclic invariant]
+\begin{lemma}[Cohomology invariance of the cyclic invariant]
     \label{thm:mpug_cyclic_invariant_gauge}
-    \lean{ScalarThreeCochain.cyclicInvariant_coboundary,
-        ScalarThreeCochain.cyclicInvariant_fusionGauge,
-        ScalarThreeCochain.CohomologousTo.cyclicInvariant_eq,
-        ScalarThreeCochain.cyclicInvariant_eq_one_of_isTrivialGaugeClass,
-        ScalarThreeCochain.not_isTrivialGaugeClass_of_cyclicInvariant_ne_one}
+    \lean{ScalarCohomology.cyclicInvariant_d₂₃,
+        ScalarCohomology.cyclicInvariant_eq_one_of_isMulCoboundary₃,
+        ScalarCohomology.cyclicInvariant_eq_of_isMulCoboundary₃_div,
+        ScalarCohomology.cyclicInvariant_eq_of_H3π_eq,
+        ScalarCohomology.not_isMulCoboundary₃_of_cyclicInvariant_ne_one,
+        ScalarCohomology.H3π_ne_zero_of_cyclicInvariant_ne_one}
     \leanok
-    \uses{def:mpug_cyclic_invariant,def:mpug_fusion_gauge,def:mpug_cohomologous_to,def:mpug_trivial_gauge_class}
+    \uses{def:mpug_cyclic_invariant,def:mpug_fusion_gauge,def:mpug_cohomologous_to,def:mpug_trivial_gauge_class,thm:mpug_h3_group_cohomology}
     Let $g^n=e$. For every scalar $2$-cochain $\beta$,
     \begin{align}
-        I_{g,n}(d\beta)                              & =1,               \\
-        I_{g,n}(\beta\mathbin{\triangleright}\omega) & =I_{g,n}(\omega).
+        I_{g,n}(d\beta) & =1.
     \end{align}
-    Consequently cohomologous $3$-cochains have the same cyclic invariant,
-    every $3$-cochain with trivial gauge class has $I_{g,n}(\omega)=1$, and a
-    cyclic invariant different from $1$ shows that the gauge class of
-    $\omega$ is nontrivial. No normalization of $\beta$ or $\omega$ is
-    assumed.
+    Consequently, $3$-cochains differing by a $3$-coboundary---and in
+    particular $3$-cocycles representing the same class in
+    $H^3(G,\C^\times_{\mathrm{triv}})$---have the same cyclic invariant, every
+    $3$-coboundary has $I_{g,n}(\omega)=1$, and $I_{g,n}(\omega)\neq 1$
+    certifies that $\omega$ is not a coboundary (and defines a nonzero class
+    in $H^3(G,\C^\times_{\mathrm{triv}})$ when $\omega$ is a cocycle). No
+    normalization of $\beta$ or $\omega$ is assumed.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_cyclic_invariant,def:mpug_fusion_gauge,def:mpug_cohomologous_to,def:mpug_trivial_gauge_class}
-    This is~\cite[``Gauge invariance of the cyclic
+    \uses{def:mpug_cyclic_invariant,def:mpug_fusion_gauge,def:mpug_cohomologous_to,def:mpug_trivial_gauge_class,thm:mpug_h3_group_cohomology}
+    This is~\cite[``Cohomology invariance of the cyclic
         invariant'']{QICLean2026Blueprint}.
     By (\ref{eq:mpug_coboundary}),
     \begin{align}
@@ -779,44 +770,49 @@ Definition~\ref{def:mpug_group_representation}.
     \end{align}
     Both quotients telescope over $k=0,\dots,n-1$, giving
     $\beta(g,g^n)/\beta(g,e)$ and $\beta(e,g)/\beta(g^n,g)$, which equal $1$
-    because $g^n=e$. Multiplying by $\omega$ pointwise proves the second
-    identity, and the remaining statements follow from
-    Definitions~\ref{def:mpug_cohomologous_to}
-    and~\ref{def:mpug_trivial_gauge_class}.
+    because $g^n=e$. Multiplicativity of $I_{g,n}$ then yields invariance
+    under $3$-coboundaries and on $H^3(G,\C^\times_{\mathrm{triv}})$.
 \end{proof}
 
 \begin{definition}[Restriction of scalar three-cochains]
     \label{def:mpug_cochain_restriction}
-    \lean{ScalarThreeCochain.comap,
-        ScalarThreeCochain.comap_apply}
+    \lean{groupCohomology.cochainsMap₄,
+        groupCohomology.mapShortComplexH3,
+        groupCohomology.mapCocycles₃,
+        groupCohomology.coe_mapCocycles₃}
     \leanok
-    \uses{def:mpug_scalar_cochains}
-    For a group homomorphism $f\colon H\to G$, the restriction of a scalar
-    $3$-cochain $\omega$ on $G$ is
+    \uses{def:mpug_scalar_cochains,def:mpug_h3_group_cohomology}
+    For a group homomorphism $f\colon H\to G$ and an equivariant coefficient
+    morphism $\varphi\colon \operatorname{Res}_f A\to B$, precomposition with
+    $f$ followed by $\varphi$ induces a morphism of degree-three short
+    complexes and a restriction map $Z^3(G,A)\to Z^3(H,B)$ on tuple
+    $3$-cocycles. For trivial $\C^\times$ coefficients, the pullback of a
+    scalar $3$-cochain $\omega$ on $G$ is
     $(f^*\omega)(a,b,c)=\omega(f(a),f(b),f(c))$.
-    This is~\cite[``Restriction of scalar
-        three-cochains'']{QICLean2026Blueprint}.
+    This is~\cite[``Functoriality and restriction in degree
+        three'']{QICLean2026Blueprint}.
 \end{definition}
 
-\begin{lemma}[Restriction preserves cocycles and gauge classes]
+\begin{lemma}[Restriction preserves cocycles, coboundaries, and classes]
     \label{thm:mpug_cochain_restriction}
-    \lean{ScalarThreeCochain.IsCocycle.comap,
-        ScalarThreeCochain.comap_fusionGauge,
-        ScalarThreeCochain.CohomologousTo.comap}
+    \lean{groupCohomology.H3π_comp_map,
+        ScalarCohomology.isMulCocycle₃_comap,
+        ScalarCohomology.isMulCoboundary₃_comap,
+        ScalarCohomology.mapCocycles₃_cocyclesOfIsMulCocycle₃,
+        ScalarCohomology.map_H3π}
     \leanok
-    \uses{def:mpug_cochain_restriction,def:mpug_three_cocycle,def:mpug_fusion_gauge,def:mpug_cohomologous_to,def:mpug_trivial_gauge_class}
-    Restriction along $f$ sends $3$-cocycles to $3$-cocycles and satisfies
-    $f^*(\beta\mathbin{\triangleright}\omega)
-        =(f^*\beta)\mathbin{\triangleright}f^*\omega$, where
-    $(f^*\beta)(a,b)=\beta(f(a),f(b))$. Hence it preserves the relation of
-    being cohomologous and sends cochains with trivial gauge class to
-    cochains with trivial gauge class.
+    \uses{def:mpug_cochain_restriction,def:mpug_three_cocycle,def:mpug_fusion_gauge,def:mpug_trivial_gauge_class,thm:mpug_h3_group_cohomology}
+    For any homomorphism $f\colon H\to G$, pullback along $f$ sends
+    $3$-cocycles to $3$-cocycles and $3$-coboundaries to $3$-coboundaries,
+    and intertwines the tuple-cocycle projection with the restriction map on
+    cohomology: for every scalar $3$-cocycle $\omega$ on $G$,
+    $f^*[\omega]=[f^*\omega]$ in $H^3(H,\C^\times_{\mathrm{triv}})$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_cochain_restriction,def:mpug_three_cocycle,def:mpug_fusion_gauge,def:mpug_cohomologous_to,def:mpug_trivial_gauge_class}
-    This is~\cite[``Restriction preserves cocycles and gauge
-        classes'']{QICLean2026Blueprint}.
+    \uses{def:mpug_cochain_restriction,def:mpug_three_cocycle,def:mpug_fusion_gauge,def:mpug_trivial_gauge_class,thm:mpug_h3_group_cohomology}
+    This is~\cite[``Functoriality and restriction in degree
+        three'']{QICLean2026Blueprint}.
     Since $f(ab)=f(a)f(b)$, for all $a,b,c,d\in H$
     \begin{align}
         (f^*\omega)(ab,c,d)\,(f^*\omega)(a,b,cd)
@@ -832,12 +828,9 @@ Definition~\ref{def:mpug_group_representation}.
     The first line and the corresponding expansion of the right-hand side
     of (\ref{eq:mpug_three_cocycle}) turn the cocycle relation for $f^*\omega$
     into (\ref{eq:mpug_three_cocycle}) at $f(a),f(b),f(c),f(d)$. The second
-    line, which is (\ref{eq:mpug_coboundary}) evaluated at $f(a),f(b),f(c)$,
-    gives $d(f^*\beta)=f^*(d\beta)$, hence
-    $f^*(\beta\mathbin{\triangleright}\omega)
-        =(f^*\beta)\mathbin{\triangleright}f^*\omega$. The last two claims
-    follow from Definitions~\ref{def:mpug_cohomologous_to}
-    and~\ref{def:mpug_trivial_gauge_class}.
+    line gives $d(f^*\beta)=f^*(d\beta)$, so $f^*$ preserves $3$-coboundaries.
+    Naturality of the degree-three short-complex morphism gives
+    $f^*[\omega]=[f^*\omega]$.
 \end{proof}
 
 \subsection{The anomaly three-cocycle from fusion tensors}
@@ -1048,8 +1041,8 @@ space of $(MN)P$.
 
 \begin{theorem}[The anomaly three-cocycle]
     \label{thm:mpug_anomaly_three_cocycle}
-    \lean{MPOTensor.GroupFamily.FusionData.isCocycle_omega,
-        MPOTensor.GroupFamily.FusionData.isCocycle_omega_of_isRepresentation}
+    \lean{MPOTensor.GroupFamily.FusionData.isMulCocycle₃_omega,
+        MPOTensor.GroupFamily.FusionData.isMulCocycle₃_omega_of_isRepresentation}
     \leanok
     \uses{thm:mpug_anomaly_three_cochain_spec,thm:mpug_reduction_composition,thm:mpug_dressed_proportionality}
     For every $g,h,k,l\in G$,
@@ -1098,8 +1091,8 @@ space of $(MN)P$.
     \label{thm:mpug_anomaly_three_cocycle_gauge}
     \lean{MPOTensor.GroupFamily.FusionData.relativeScalar,
         MPOTensor.GroupFamily.FusionData.isDressedProportional_relativeScalar,
-        MPOTensor.GroupFamily.FusionData.omega_eq_fusionGauge,
-        MPOTensor.GroupFamily.FusionData.omega_cohomologousTo}
+        MPOTensor.GroupFamily.FusionData.omega_eq_d₂₃_mul,
+        MPOTensor.GroupFamily.FusionData.isMulCoboundary₃_omega_div}
     \leanok
     \uses{thm:mpug_anomaly_three_cochain_spec,thm:mpug_dressed_proportionality}
     Let $\omega$ and $\omega'$ come from two choices of fusion tensors, and
@@ -1137,14 +1130,14 @@ space of $(MN)P$.
 
 \begin{corollary}[The anomaly class is independent of the fusion tensors]
     \label{cor:mpug_anomaly_class}
-    \lean{MPOTensor.GroupFamily.FusionData.anomalyClass_omega_eq,
-        MPOTensor.GroupFamily.FusionData.anomalyClass_omega,
-        MPOTensor.GroupFamily.FusionData.isTrivialGaugeClass_omega_iff}
+    \lean{MPOTensor.GroupFamily.FusionData.H3π_omega_eq,
+        MPOTensor.GroupFamily.FusionData.H3π_omega,
+        MPOTensor.GroupFamily.FusionData.isMulCoboundary₃_omega_iff}
     \leanok
     \uses{def:mpug_anomaly_class,thm:mpug_anomaly_three_cocycle,thm:mpug_anomaly_three_cocycle_gauge,thm:mpug_h3_group_cohomology}
     The class $[\omega]\in H^3(G,\C^\times_{\mathrm{triv}})$ of the anomaly
     three-cocycle is the same for every choice of fusion tensors. It vanishes
-    exactly when $\omega$ has trivial gauge class.
+    exactly when $\omega$ is a $3$-coboundary.
 \end{corollary}
 
 \begin{proof}\leanok
@@ -1410,7 +1403,7 @@ space of $(MN)P$.
     \label{thm:mpug_dagger_omega_gauge}
     \lean{MPOTensor.GroupFamily.FusionData.dagger,
         MPOTensor.GroupFamily.FusionData.daggerZeta_eq_relativeScalar,
-        MPOTensor.GroupFamily.FusionData.omega_eq_fusionGauge_daggerZeta}
+        MPOTensor.GroupFamily.FusionData.omega_eq_d₂₃_mul_daggerZeta}
     \leanok
     \uses{thm:mpug_dagger_fusion_reduction,thm:mpug_dagger_zeta,thm:mpug_anomaly_three_cocycle_gauge}
     The daggered fusion tensors are a choice of fusion tensors, and if

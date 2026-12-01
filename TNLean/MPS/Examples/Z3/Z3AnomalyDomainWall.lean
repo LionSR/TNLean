@@ -29,9 +29,9 @@ on the same side.
 
 * `Z3Anomalous.eisensteinOmega_eq_rootOfUnity`: `ω₃ = exp(2πi/3)`.
 * `Z3Anomalous.cyclicInvariant_omega_z3_eq_cyclicCocycle_two`.
-* `Z3Anomalous.not_cohomologousTo_cyclicCocycle_omega_z3`.
+* `Z3Anomalous.H3π_omega_z3_ne_cyclicCocycle`.
 * `Z3Anomalous.domainWallPhase_omega_z3`.
-* `Z3Anomalous.cohomologousTo_cyclicCocycle_two_omega_z3`,
+* `Z3Anomalous.H3π_omega_z3_eq_cyclicCocycle_two`,
   `Z3Anomalous.anomalyClass_family_eq_cyclicCocycle_two`: the class is that of `ω₂`.
 
 ## References
@@ -41,16 +41,18 @@ on the same side.
 
 noncomputable section
 
+open scoped ScalarCohomology
+
 namespace Z3Anomalous
 
 /-- Bridge: the primitive cube root `ω₃ = (−1 + i√3)/2` of the Eisenstein ring is
 `exp(2πi/3)`. -/
 theorem eisensteinOmega_eq_rootOfUnity :
-    eisensteinOmega = ScalarThreeCochain.rootOfUnity 3 := by
+    eisensteinOmega = ScalarCohomology.rootOfUnity 3 := by
   have harg : (2 * Real.pi * Complex.I / ((3 : ℕ) : ℂ)) =
       ((Real.pi - Real.pi / 3 : ℝ) : ℂ) * Complex.I := by
     push_cast; ring
-  rw [ScalarThreeCochain.rootOfUnity, harg, Complex.exp_mul_I, ← Complex.ofReal_cos,
+  rw [ScalarCohomology.rootOfUnity, harg, Complex.exp_mul_I, ← Complex.ofReal_cos,
     ← Complex.ofReal_sin, Real.cos_pi_sub, Real.sin_pi_sub, Real.cos_pi_div_three,
     Real.sin_pi_div_three, eisensteinOmega]
   push_cast
@@ -63,25 +65,33 @@ theorem orderOf_z3Gen : orderOf z3Gen = 3 :=
 /-- Bridge: **for every choice of fusion tensors, the anomaly three-cochain of `{1, U, U†}`
 has the cyclic invariant of `ω₂`** at the generator. -/
 theorem cyclicInvariant_omega_z3_eq_cyclicCocycle_two (fd : family.FusionData) :
-    ScalarThreeCochain.cyclicInvariant fd.omega z3Gen 3 =
-      ScalarThreeCochain.cyclicInvariant (ScalarThreeCochain.cyclicCocycle 3 2) z3Gen 3 := by
+    ScalarCohomology.cyclicInvariant fd.omega z3Gen 3 =
+      ScalarCohomology.cyclicInvariant (ScalarCohomology.cyclicCocycle 3 2) z3Gen 3 := by
   apply Units.ext
   rw [cyclicInvariant_omega_z3, z3Gen,
-    ScalarThreeCochain.cyclicInvariant_cyclicCocycle_one (by norm_num),
+    ScalarCohomology.cyclicInvariant_cyclicCocycle_one (by norm_num),
     eisensteinOmega_eq_rootOfUnity]
 
-/-- Bridge: for every choice of fusion tensors, the anomaly three-cochain of `{1, U, U†}` is
-not cohomologous to `ω_j` unless `j ≡ 2 mod 3`. -/
-theorem not_cohomologousTo_cyclicCocycle_omega_z3 (fd : family.FusionData) {j : ℕ}
+/-- Bridge: for every choice of fusion tensors, the anomaly three-cocycle of `{1, U, U†}` does
+not have the same `H³` class as `ω_j` unless `j ≡ 2 mod 3`. -/
+theorem H3π_omega_z3_ne_cyclicCocycle (fd : family.FusionData) {j : ℕ}
     (hj : ¬ j ≡ 2 [MOD 3]) :
-    ¬ ScalarThreeCochain.CohomologousTo fd.omega (ScalarThreeCochain.cyclicCocycle 3 j) := by
+    groupCohomology.H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 3)) ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃
+          (MPOTensor.GroupFamily.FusionData.isMulCocycle₃_omega (fd := fd)
+            family_isNormalRepresentation)) ≠
+      groupCohomology.H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 3)) ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃
+          (ScalarCohomology.cyclicCocycle_isMulCocycle₃ 3 j)) := by
   intro h
-  have hj' := h.cyclicInvariant_eq z3Gen_pow_three
+  have hj' := ScalarCohomology.cyclicInvariant_eq_of_H3π_eq
+    (MPOTensor.GroupFamily.FusionData.isMulCocycle₃_omega family_isNormalRepresentation)
+    (ScalarCohomology.cyclicCocycle_isMulCocycle₃ 3 j) h z3Gen_pow_three
   rw [cyclicInvariant_omega_z3_eq_cyclicCocycle_two] at hj'
   have heq := congrArg Units.val hj'
-  simp only [z3Gen, ScalarThreeCochain.cyclicInvariant_cyclicCocycle_one (show 1 < 3 by norm_num)]
-    at heq
-  have hprim : IsPrimitiveRoot (ScalarThreeCochain.rootOfUnity 3) 3 :=
+  simp only [z3Gen,
+    ScalarCohomology.cyclicInvariant_cyclicCocycle_one (show 1 < 3 by norm_num)] at heq
+  have hprim : IsPrimitiveRoot (ScalarCohomology.rootOfUnity 3) 3 :=
     Complex.isPrimitiveRoot_exp 3 (by norm_num)
   rw [pow_eq_pow_mod j hprim.pow_eq_one] at heq
   exact hj (hprim.pow_inj (by norm_num) (Nat.mod_lt _ (by norm_num)) heq).symm
@@ -90,34 +100,41 @@ theorem not_cohomologousTo_cyclicCocycle_omega_z3 (fd : family.FusionData) {j : 
 **for every choice of fusion tensors, the domain-wall phase of `{1, U, U†}` at the generator is
 `exp(2πi/3)`**, the `j = 2`, `a = 1` entry of the printed `n = 3` table. -/
 theorem domainWallPhase_omega_z3 (fd : family.FusionData) :
-    (ScalarThreeCochain.domainWallPhase fd.omega z3Gen : ℂ) =
+    (ScalarCohomology.domainWallPhase fd.omega z3Gen : ℂ) =
       Complex.exp ((2 * Real.pi / 3) * Complex.I) := by
-  rw [← ScalarThreeCochain.domainWallPhase_cyclicCocycle_three.2.2.1,
-    ScalarThreeCochain.domainWallPhase_eq_inv_cyclicInvariant,
-    ScalarThreeCochain.domainWallPhase_eq_inv_cyclicInvariant, orderOf_z3Gen,
+  rw [← ScalarCohomology.domainWallPhase_cyclicCocycle_three.2.2.1,
+    ScalarCohomology.domainWallPhase_eq_inv_cyclicInvariant,
+    ScalarCohomology.domainWallPhase_eq_inv_cyclicInvariant, orderOf_z3Gen,
     cyclicInvariant_omega_z3_eq_cyclicCocycle_two]
-  change _ = ((ScalarThreeCochain.cyclicInvariant _ z3Gen (orderOf z3Gen))⁻¹ : ℂˣ).val
+  change _ = ((ScalarCohomology.cyclicInvariant _ z3Gen (orderOf z3Gen))⁻¹ : ℂˣ).val
   rw [orderOf_z3Gen]
 
-/-- Project result: **for every choice of fusion tensors, the anomaly three-cochain of
-`{1, U, U†}` is cohomologous to `ω₂`**, the cocycle of arXiv:2405.00439,
+/-- Project result: **for every choice of fusion tensors, the anomaly three-cocycle of
+`{1, U, U†}` has the same `H³` class as `ω₂`**, the cocycle of arXiv:2405.00439,
 `Papers/2405.00439/MPU-DW.tex` line 2040. It follows from the equality of cyclic invariants and
 the classification of the three-cocycles of `ℤ₃` stated there. -/
-theorem cohomologousTo_cyclicCocycle_two_omega_z3 (fd : family.FusionData) :
-    ScalarThreeCochain.CohomologousTo fd.omega (ScalarThreeCochain.cyclicCocycle 3 2) :=
-  ScalarThreeCochain.cohomologousTo_of_cyclicInvariant_eq (by norm_num)
-    (MPOTensor.GroupFamily.FusionData.isCocycle_omega family_isNormalRepresentation)
-    (ScalarThreeCochain.cyclicCocycle_isCocycle 3 2)
+theorem H3π_omega_z3_eq_cyclicCocycle_two (fd : family.FusionData) :
+    groupCohomology.H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 3)) ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃
+          (MPOTensor.GroupFamily.FusionData.isMulCocycle₃_omega (fd := fd)
+            family_isNormalRepresentation)) =
+      groupCohomology.H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 3)) ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃
+          (ScalarCohomology.cyclicCocycle_isMulCocycle₃ 3 2)) :=
+  ScalarCohomology.H3π_eq_of_cyclicInvariant_eq (by norm_num)
+    (MPOTensor.GroupFamily.FusionData.isMulCocycle₃_omega family_isNormalRepresentation)
+    (ScalarCohomology.cyclicCocycle_isMulCocycle₃ 3 2)
     (cyclicInvariant_omega_z3_eq_cyclicCocycle_two fd)
 
 /-- Project result: **the anomaly class of `{1, U, U†}` in `H³(ℤ₃, ℂˣ)` is the class of `ω₂`**,
 the cocycle of arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` line 2040. -/
 theorem anomalyClass_family_eq_cyclicCocycle_two :
     family_isNormalRepresentation.anomalyClass =
-      ScalarThreeCochain.anomalyClass (ScalarThreeCochain.cyclicCocycleSubtype 3 2) := by
-  rw [← MPOTensor.GroupFamily.FusionData.anomalyClass_omega family_isNormalRepresentation
+      groupCohomology.H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 3)) ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃
+          (ScalarCohomology.cyclicCocycle_isMulCocycle₃ 3 2)) := by
+  rw [← MPOTensor.GroupFamily.FusionData.H3π_omega family_isNormalRepresentation
     z3FusionData]
-  exact (ScalarThreeCochain.cohomologousTo_iff_anomalyClass_eq _ _).1
-    (cohomologousTo_cyclicCocycle_two_omega_z3 z3FusionData)
+  exact H3π_omega_z3_eq_cyclicCocycle_two z3FusionData
 
 end Z3Anomalous

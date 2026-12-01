@@ -37,7 +37,7 @@ of fusion tensors.
 * `CZXCompression.czxFusionData_omega_gen_gen_gen`: `ω(g,g,g) = -1`.
 * `CZXCompression.cyclicInvariant_omega_czx`: `ω(g,1,g) ω(g,g,g) = -1` for every
   choice of fusion tensors.
-* `CZXCompression.not_isTrivialGaugeClass_omega_czx`: the anomaly class is
+* `CZXCompression.not_isMulCoboundary₃_omega_czx`: the anomaly class is
   nontrivial for every choice of fusion tensors.
 * `CZXCompression.czxFamily_anomalyClass_ne_zero`: the anomaly class is nonzero
   in the degree-three group cohomology `H³(ℤ₂, ℂˣ)`.
@@ -45,8 +45,8 @@ of fusion tensors.
 ## No normal matrix product state is invariant under the decorated CZX operator
 
 The decorated CZX representation of `ℤ₂` has nontrivial anomaly class
-(`CZXCompression.not_isTrivialGaugeClass_omega_czx`), so by the anomaly obstruction
-(`MPOTensor.GroupFamily.IsNormalRepresentation.not_exists_invariant_of_not_isTrivialGaugeClass`)
+(`CZXCompression.not_isMulCoboundary₃_omega_czx`), so by the anomaly obstruction
+(`MPOTensor.GroupFamily.IsNormalRepresentation.not_exists_invariant_of_not_isMulCoboundary₃`)
 no normal matrix product state of positive bond dimension is invariant under it.
 
 Source: arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` line 570 (an anomalous
@@ -58,7 +58,7 @@ section
 
 noncomputable section
 
-open scoped Matrix Kronecker
+open scoped Matrix Kronecker ScalarCohomology
 open MPOTensor MPSTensor
 
 namespace CZXCompression
@@ -298,7 +298,8 @@ theorem czxFusionData_isAssociator_gen_gen_gen :
 
 Source: arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` lines 481--499 and
 1128--1136. -/
-theorem czxFusionData_omega_gen_gen_gen : czxFusionData.omega czxGen czxGen czxGen = -1 := by
+theorem czxFusionData_omega_gen_gen_gen :
+    czxFusionData.omega (czxGen, czxGen, czxGen) = -1 := by
   apply Units.ext
   rw [← GroupFamily.FusionData.eq_omega_of_isAssociator czxFamily_isNormalRepresentation
     czxFusionData_isAssociator_gen_gen_gen]
@@ -306,7 +307,7 @@ theorem czxFusionData_omega_gen_gen_gen : czxFusionData.omega czxGen czxGen czxG
 
 /-- `ω(g,1,g) = 1` for the fusion tensors of `czxFusionData`, which are trivial
 whenever a factor is the identity: both fusion trees are `V̂`. -/
-theorem czxFusionData_omega_gen_one_gen : czxFusionData.omega czxGen 1 czxGen = 1 := by
+theorem czxFusionData_omega_gen_one_gen : czxFusionData.omega (czxGen, 1, czxGen) = 1 := by
   have hL : czxFusionData.leftV czxGen 1 czxGen = czxFusionVHat := by
     change czxFusionVHat * kronId (1 : Matrix (Fin 2) (Fin 2) ℂ) 2 = czxFusionVHat
     rw [kronId_one, Matrix.mul_one]
@@ -328,8 +329,8 @@ theorem czxFusionData_omega_gen_one_gen : czxFusionData.omega czxGen 1 czxGen = 
 /-- The gauge-invariant product `ω(g,1,g) ω(g,g,g)` of the fusion tensors of
 `czxFusionData` is `-1`. -/
 theorem cyclicInvariant_czxFusionData :
-    ScalarThreeCochain.cyclicInvariant czxFusionData.omega czxGen 2 = -1 := by
-  simp only [ScalarThreeCochain.cyclicInvariant, Finset.prod_range_succ, Finset.prod_range_zero,
+    ScalarCohomology.cyclicInvariant czxFusionData.omega czxGen 2 = -1 := by
+  simp only [ScalarCohomology.cyclicInvariant, Finset.prod_range_succ, Finset.prod_range_zero,
     one_mul, pow_zero, pow_one, czxFusionData_omega_gen_one_gen, czxFusionData_omega_gen_gen_gen]
 
 /-- **For every choice of fusion tensors of the decorated CZX representation**, the
@@ -338,19 +339,21 @@ gauge-invariant product `ω(g,1,g) ω(g,g,g)` is `-1`.
 Source: arXiv:2502.20257, `eq:omegagauge`; arXiv:2405.00439,
 `Papers/2405.00439/MPU-DW.tex` lines 1128--1136. -/
 theorem cyclicInvariant_omega_czx (fd : czxFamily.FusionData) :
-    ScalarThreeCochain.cyclicInvariant fd.omega czxGen 2 = -1 := by
-  rw [(GroupFamily.FusionData.omega_cohomologousTo czxFamily_isNormalRepresentation
-    czxFusionData fd).cyclicInvariant_eq czxGen_pow_two, cyclicInvariant_czxFusionData]
+    ScalarCohomology.cyclicInvariant fd.omega czxGen 2 = -1 := by
+  rw [ScalarCohomology.cyclicInvariant_eq_of_isMulCoboundary₃_div
+      (GroupFamily.FusionData.isMulCoboundary₃_omega_div czxFamily_isNormalRepresentation
+        czxFusionData fd) czxGen_pow_two,
+    cyclicInvariant_czxFusionData]
 
 /-- **The decorated CZX representation is anomalous**: for every choice of fusion
-tensors, the anomaly three-cocycle is not cohomologous to the trivial one.
+tensors, the anomaly three-cocycle is not a three-coboundary.
 
 Source: arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` lines 1128--1136 ("the CZX
 symmetry ..., which has an anomaly, i.e., `ω = -1`"); arXiv:2502.20257,
 `eq:omegagauge` and the sentence following it. -/
-theorem not_isTrivialGaugeClass_omega_czx (fd : czxFamily.FusionData) :
-    ¬ ScalarThreeCochain.IsTrivialGaugeClass fd.omega := by
-  refine ScalarThreeCochain.not_isTrivialGaugeClass_of_cyclicInvariant_ne_one czxGen_pow_two ?_
+theorem not_isMulCoboundary₃_omega_czx (fd : czxFamily.FusionData) :
+    ¬ groupCohomology.IsMulCoboundary₃ fd.omega := by
+  refine ScalarCohomology.not_isMulCoboundary₃_of_cyclicInvariant_ne_one czxGen_pow_two ?_
   rw [cyclicInvariant_omega_czx]
   intro h
   have := congrArg Units.val h
@@ -363,8 +366,8 @@ Source: arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` lines 1128--1136;
 arXiv:2502.20257, `eq:omegagauge` and the sentence following it. -/
 theorem czxFamily_anomalyClass_ne_zero :
     czxFamily_isNormalRepresentation.anomalyClass ≠ 0 := fun h ↦
-  not_isTrivialGaugeClass_omega_czx czxFamily_isNormalRepresentation.nonempty_fusionData.some
-    ((GroupFamily.FusionData.isTrivialGaugeClass_omega_iff _ _).2 h)
+  not_isMulCoboundary₃_omega_czx czxFamily_isNormalRepresentation.nonempty_fusionData.some
+    ((GroupFamily.FusionData.isMulCoboundary₃_omega_iff _ _).2 h)
 
 end CZXCompression
 end
@@ -375,7 +378,7 @@ section
 
 noncomputable section
 
-open scoped Matrix
+open scoped Matrix ScalarCohomology
 open MPOTensor
 
 namespace CZXCompression
@@ -390,8 +393,8 @@ theorem not_exists_normal_fixesMPV_czxDecoratedTensor :
     ¬ ∃ (D : ℕ) (A : MPSTensor 2 D), 0 < D ∧ Kraus.IsNormal A ∧
       GroupFamily.FixesMPV czxDecoratedTensor A := by
   rintro ⟨D, A, hD, hA, hU⟩
-  refine czxFamily_isNormalRepresentation.not_exists_invariant_of_not_isTrivialGaugeClass
-    czxFusionData (not_isTrivialGaugeClass_omega_czx czxFusionData) ⟨D, A, hD, hA, ?_⟩
+  refine czxFamily_isNormalRepresentation.not_exists_invariant_of_not_isMulCoboundary₃
+    czxFusionData (not_isMulCoboundary₃_omega_czx czxFusionData) ⟨D, A, hD, hA, ?_⟩
   refine Multiplicative.forall_zmod_two (fun N _ ↦ ?_) hU
   change mpo (MPOTensor.idTensor 2) N *ᵥ _ = _
   rw [mpo_idTensor, Matrix.one_mulVec]

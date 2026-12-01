@@ -28,9 +28,9 @@ the tensors `α U` and `α² ω V` is an exact representation of `ℤ₃` by nor
 rescaled family; it is trivial for each of the three cube roots `α` of `ω`.
 
 The class is computed through the obstruction theorem of arXiv:2502.20257, `main.tex`
-line 1545 (`IsNormalRepresentation.isTrivialGaugeClass_omega_of_invariant`): a normal matrix
-product state fixed by every operator of the family forces the anomaly three-cocycle to have
-trivial gauge class. The fixed state is the bond-three state
+line 1545 (`IsNormalRepresentation.isMulCoboundary₃_omega_of_invariant`): a normal matrix
+product state fixed by every operator of the family forces the anomaly three-cocycle to be
+a multiplicative three-coboundary. The fixed state is the bond-three state
 `|ψ⟩ = ∑_s ∏_k α^{s_{k+1}} ω^{p(s_k, s_{k+1})} |s⟩` for an explicit exponent table `p`
 (`clockState`): the controlled phase of `U` is absorbed by the shift of `p` up to a term
 `k(s_k) − k(s_{k+1})` that telescopes around the ring, and the carry of the shift `s ↦ s + 1`
@@ -57,8 +57,8 @@ The clock tensors themselves are a construction of this development (`Z3ClockTen
 * `Z3Clock.clockFamily_isNormalRepresentation`: the rescaled family is an exact
   representation of `ℤ₃` with normal tensors.
 * `Z3Clock.fixesMPV_clockState`: every operator of the family fixes the state.
-* `Z3Clock.isTrivialGaugeClass_omega_clockFamily`: for every choice of fusion tensors the
-  anomaly three-cocycle has trivial gauge class.
+* `Z3Clock.isMulCoboundary₃_omega_clockFamily`: for every choice of fusion tensors the
+  anomaly three-cocycle is a multiplicative three-coboundary.
 * `Z3Clock.clockFamily_anomalyClass_eq_zero`: the anomaly class vanishes in `H³(ℤ₃, ℂˣ)`.
 * `Z3Clock.cyclicInvariant_omega_clockFamily`: the gauge-invariant product is one.
 -/
@@ -67,7 +67,7 @@ open MPTensor
 
 noncomputable section
 
-open scoped BigOperators Matrix
+open scoped BigOperators Matrix ScalarCohomology
 
 namespace Z3Clock
 
@@ -80,7 +80,7 @@ def clockAlpha : ℂ := Complex.exp (2 * Real.pi * Complex.I / 9)
 
 theorem clockAlpha_pow_three : clockAlpha ^ 3 = omega := by
   rw [clockAlpha, ← Complex.exp_nat_mul]
-  simp only [omega, ScalarThreeCochain.rootOfUnity]
+  simp only [omega, ScalarCohomology.rootOfUnity]
   congr 1
   push_cast
   ring
@@ -380,13 +380,14 @@ theorem fixesMPV_clockState (hα : α ^ 3 = omega) :
 /-! ### The anomaly class -/
 
 /-- **The clock symmetry is not anomalous**: for every cube root `α` of `ω` and every choice of
-fusion tensors of the rescaled clock family, the anomaly three-cocycle has trivial gauge class.
+fusion tensors of the rescaled clock family, the anomaly three-cocycle is a multiplicative
+three-coboundary.
 
 Source: arXiv:2502.20257, `main.tex` line 1545 (an invariant normal state forces a trivial
 anomaly); arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` line 2040 (the class `ω_0`). -/
-theorem isTrivialGaugeClass_omega_clockFamily (hα : α ^ 3 = omega)
-    (fd : (clockFamily α).FusionData) : ScalarThreeCochain.IsTrivialGaugeClass fd.omega :=
-  (clockFamily_isNormalRepresentation hα).isTrivialGaugeClass_omega_of_invariant fd
+theorem isMulCoboundary₃_omega_clockFamily (hα : α ^ 3 = omega)
+    (fd : (clockFamily α).FusionData) : groupCohomology.IsMulCoboundary₃ fd.omega :=
+  (clockFamily_isNormalRepresentation hα).isMulCoboundary₃_omega_of_invariant fd
     (clockState_isNormal hα) (by norm_num) (fixesMPV_clockState hα)
 
 /-- **The Else–Nayak class of the clock symmetry vanishes**: the anomaly class of the rescaled
@@ -397,8 +398,8 @@ Source: arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` line 2040 (`j = 0`); ar
 theorem clockFamily_anomalyClass_eq_zero (hα : α ^ 3 = omega) :
     (clockFamily_isNormalRepresentation hα).anomalyClass = 0 := by
   obtain ⟨fd⟩ := (clockFamily_isNormalRepresentation hα).nonempty_fusionData
-  exact (GroupFamily.FusionData.isTrivialGaugeClass_omega_iff _ fd).1
-    (isTrivialGaugeClass_omega_clockFamily hα fd)
+  exact (GroupFamily.FusionData.isMulCoboundary₃_omega_iff _ fd).1
+    (isMulCoboundary₃_omega_clockFamily hα fd)
 
 /-- **The gauge-invariant product of the clock symmetry is one**: for every choice of fusion
 tensors, `ω(g,1,g) ω(g,g,g) ω(g,g²,g) = 1` at the generator `g`, against the value `ω₃²` of
@@ -407,9 +408,9 @@ the anomalous representation `{1, U, U†}`.
 Source: arXiv:2502.20257, `eq:omegagauge`; arXiv:2405.00439, line 2040. -/
 theorem cyclicInvariant_omega_clockFamily (hα : α ^ 3 = omega)
     (fd : (clockFamily α).FusionData) :
-    ScalarThreeCochain.cyclicInvariant fd.omega (Multiplicative.ofAdd 1) 3 = 1 :=
-  ScalarThreeCochain.cyclicInvariant_eq_one_of_isTrivialGaugeClass
-    (isTrivialGaugeClass_omega_clockFamily hα fd) (by decide)
+    ScalarCohomology.cyclicInvariant fd.omega (Multiplicative.ofAdd 1) 3 = 1 :=
+  ScalarCohomology.cyclicInvariant_eq_one_of_isMulCoboundary₃
+    (isMulCoboundary₃_omega_clockFamily hα fd) (by decide)
 
 /-- The cube root `exp(2πi/9)` of `ω` gives an exact representation whose anomaly class
 vanishes. -/

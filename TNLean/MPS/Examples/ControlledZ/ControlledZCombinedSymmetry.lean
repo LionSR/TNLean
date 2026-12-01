@@ -219,8 +219,8 @@ This does not identify the relative two-cocycle class of its two invariant state
 theorem combinedFamily_anomalyClass_eq_zero :
     combinedFamily_isNormalRepresentation.anomalyClass = 0 := by
   obtain ⟨fd⟩ := combinedFamily_isNormalRepresentation.nonempty_fusionData
-  exact (GroupFamily.FusionData.isTrivialGaugeClass_omega_iff _ fd).1
-    (combinedFamily_isNormalRepresentation.isTrivialGaugeClass_omega_of_invariant fd
+  exact (GroupFamily.FusionData.isMulCoboundary₃_omega_iff _ fd).1
+    (combinedFamily_isNormalRepresentation.isMulCoboundary₃_omega_of_invariant fd
       zeroState_isNormal one_pos fixesMPV_combinedFamily_zeroState)
 
 end ControlledZGauging

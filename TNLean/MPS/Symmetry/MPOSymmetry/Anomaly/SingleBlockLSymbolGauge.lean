@@ -32,21 +32,26 @@ def toBlockActionData (ad : ActionData F A) : BlockActionData F (fun _ : Unit �
 /-- The one-block and single-state constructions give the same selected L-symbol. -/
 theorem toBlockActionData_lSymbol (ad : ActionData F A) (fd : FusionData F) :
     ad.toBlockActionData.lSymbol fd = ad.lSymbol fd := by
+  apply PermutationCochains.twoCochainEquiv.symm.injective
   funext x g h
   have hc : castIndex (fun _ : Unit ↦ D) (mul_smul g h x) =
       (1 : Matrix (Fin D) (Fin D) ℂ) := by
     rw [castIndex]
     exact finCongr_toMatrix_eq_one _
-  simp only [BlockActionData.lSymbol, BlockActionData.actV, BlockActionData.fuseV, hc,
-    Matrix.one_mul, toBlockActionData, ActionData.lSymbol, ActionData.actV, ActionData.fuseV]
+  simp only [BlockActionData.twoCochainEquiv_symm_lSymbol, ActionData.twoCochainEquiv_symm_lSymbol,
+    BlockActionData.actV, BlockActionData.fuseV, hc, Matrix.one_mul, toBlockActionData,
+    ActionData.actV, ActionData.fuseV]
 
 /-- A joint change of fusion and action reductions changes a single state's L-symbol by
 the already established permuted-block gauge law. -/
 theorem lSymbol_eq_blockGauge (hF : F.IsNormalRepresentation) (hA : Kraus.IsNormal A)
     (hD : 0 < D) (hinv : ∀ g, FixesMPV (F.tensor g) A)
     (fd fd' : FusionData F) (ad ad' : ActionData F A) :
-    ad'.lSymbol fd' = LSymbol.gauge (fd.relativeScalar fd')
-      (ad.toBlockActionData.relativeScalar ad'.toBlockActionData) (ad.lSymbol fd) := by
+    ad'.lSymbol fd' =
+      ad.lSymbol fd +
+        PermutationCochains.constCochain (G := G) (X := Unit) (fd.relativeScalar fd') -
+        groupCohomology.d₁₂ (PermutationCochains.representation G Unit ℂˣ)
+          (ad.toBlockActionData.relativeScalar ad'.toBlockActionData) := by
   have h := BlockActionData.lSymbol_eq_gauge hF (fun _ ↦ hA) (fun _ ↦ hD)
     (fun g _ ↦ hinv g) fd fd' ad.toBlockActionData ad'.toBlockActionData
   simpa only [toBlockActionData_lSymbol] using h
@@ -58,31 +63,25 @@ theorem relative_lSymbol_isMulCoboundary₂_div (hF : F.IsNormalRepresentation)
     (hinvA : ∀ g, FixesMPV (F.tensor g) A) (hinvB : ∀ g, FixesMPV (F.tensor g) B)
     (fd fd' : FusionData F) (ad ad' : ActionData F A) (bd bd' : ActionData F B) :
     groupCohomology.IsMulCoboundary₂
-      ((fun p : G × G ↦ ad'.lSymbol fd' () p.1 p.2 / bd'.lSymbol fd' () p.1 p.2) /
-        (fun p : G × G ↦ ad.lSymbol fd () p.1 p.2 / bd.lSymbol fd () p.1 p.2)) := by
+      ((fun p : G × G ↦
+          PermutationCochains.twoCochainEquiv.symm (ad'.lSymbol fd') () p.1 p.2 /
+            PermutationCochains.twoCochainEquiv.symm (bd'.lSymbol fd') () p.1 p.2) /
+        (fun p : G × G ↦
+          PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) () p.1 p.2 /
+            PermutationCochains.twoCochainEquiv.symm (bd.lSymbol fd) () p.1 p.2)) := by
   rw [lSymbol_eq_blockGauge hF hA hD hinvA fd fd' ad ad',
     lSymbol_eq_blockGauge hF hB hE hinvB fd fd' bd bd']
   apply (isMulCoboundary₂_div_iff _ _).2
-  let γ := ad.toBlockActionData.relativeScalar ad'.toBlockActionData
-  let η := bd.toBlockActionData.relativeScalar bd'.toBlockActionData
-  refine ⟨fun g ↦ η g () / γ g (), ?_⟩
+  set c := ad.toBlockActionData.relativeScalar ad'.toBlockActionData
+  set e := bd.toBlockActionData.relativeScalar bd'.toBlockActionData
+  refine ⟨fun g ↦ PermutationCochains.oneCochainEquiv.symm e g () /
+    PermutationCochains.oneCochainEquiv.symm c g (), ?_⟩
   intro g h
   have hu : h • () = () := Subsingleton.elim _ _
-  simp only [LSymbol.gauge, hu]
-  change (γ (g * h) () * fd.relativeScalar fd' (g, h) / (γ g () * γ h ())) *
-      ad.lSymbol fd () g h /
-      ((η (g * h) () * fd.relativeScalar fd' (g, h) / (η g () * η h ())) *
-        bd.lSymbol fd () g h) = _
+  rw [PermutationCochains.twoCochainEquiv_symm_gauge,
+    PermutationCochains.twoCochainEquiv_symm_gauge, hu]
   apply Units.ext
   simp only [Units.val_mul, Units.val_div_eq_div_val, Units.val_inv_eq_inv_val]
-  have hβ := (fd.relativeScalar fd' (g, h)).ne_zero
-  have hγg := (γ g ()).ne_zero
-  have hγh := (γ h ()).ne_zero
-  have hγgh := (γ (g * h) ()).ne_zero
-  have hηg := (η g ()).ne_zero
-  have hηh := (η h ()).ne_zero
-  have hηgh := (η (g * h) ()).ne_zero
-  have hL := (bd.lSymbol fd () g h).ne_zero
   field_simp
 
 end MPOTensor.GroupFamily.ActionData

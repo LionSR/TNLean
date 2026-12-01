@@ -244,33 +244,33 @@ class, and specializes the coefficients to scalar symbols for groups.
 \begin{corollary}[Group specialization of the multiplicity symbols]
     \leanok
     \label{cor:glm_group_specialization}
-    \lean{MPOTensor.exists_lSymbol_isCompatible_of_group}
+    \lean{MPOTensor.exists_d₂₃_eq_constCochain_of_group}
     \uses{lem:glm_group_coupled_pentagon,def:mpug_l_symbols}
     If the state has at least one block, the scalars $L^x_{g,h}$ and
-    $\omega(g,h,k)$ are nonzero, and $(L,\omega)$ is an $L$-symbol compatible
-    with a scalar three-cochain:
+    $\omega(g,h,k)$ are nonzero, and the permutation two-cochain $F$ with
+    label coordinates $L^x_{g,h}$ satisfies $d^2F=\operatorname{const}(\omega)$:
     $L^x_{g,hk}L^x_{h,k}=\omega(g,h,k)L^{k\cdot x}_{g,h}L^x_{gh,k}$.
 \end{corollary}
 \begin{proof}
     \leanok
     Equation (\ref{eq:glm_group_coupled_pentagon}) at any block, together
     with the nonvanishing of the $L$ entries, shows that $\omega$ does not
-    vanish; rearranging it gives the compatibility.
+    vanish; rearranging it gives $d^2F=\operatorname{const}(\omega)$.
 \end{proof}
 
-\begin{corollary}[A fixed block forces a trivial gauge class]
+\begin{corollary}[A fixed block forces a three-coboundary]
     \leanok
     \label{cor:glm_group_single_block_trivial}
-    \lean{MPOTensor.isTrivialGaugeClass_of_group_of_forall_smul_eq}
+    \lean{MPOTensor.isMulCoboundary₃_of_group_of_forall_smul_eq}
     \uses{cor:glm_group_specialization,thm:mpug_fixed_block_trivializes}
     If some state block $x$ is fixed by every element of $G$, in particular if
-    the state has a single block, then $\omega$ is cohomologous to the
-    constant cochain one.
+    the state has a single block, then $\omega$ is a multiplicative
+    three-coboundary.
 \end{corollary}
 \begin{proof}
     \leanok
     With $k\cdot x=x$, the compatibility of
     Corollary~\ref{cor:glm_group_specialization} reads
     $\omega(g,h,k)=L^x_{g,hk}L^x_{h,k}/(L^x_{g,h}L^x_{gh,k})$, the
-    coboundary of $(g,h)\mapsto L^x_{g,h}$.
+    three-coboundary of $(g,h)\mapsto L^x_{g,h}$.
 \end{proof}

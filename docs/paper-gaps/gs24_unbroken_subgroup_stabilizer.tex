@@ -3,6 +3,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
 
 \input{command}
 
@@ -145,7 +146,7 @@ so does the example above, whose operator and block tensors have bond
 dimension one. Given these, the theorem takes an arbitrary homomorphism
 $f:H\to G$ and one block $x$ with $f(a)\cdot x=x$ for all $a\in H$, that is,
 the stabilizer reading.\footnote{Formal declaration:
-    \leanid{MPOTensor.GroupFamily.IsNormalRepresentation.isTrivialGaugeClass_comap_omega_of_fixed}
+    \leanid{MPOTensor.GroupFamily.IsNormalRepresentation.isMulCoboundary₃_comap_omega_of_fixed}
     in \doclink{TNLean/MPS/FundamentalTheorem/OperatorGroup/PermutedBlocks}.} It applies in
 particular to the kernel, which fixes every block.
 
@@ -154,7 +155,7 @@ defined as the kernel of the action, the printed degeneracy $|G/H|$ fails for
 $S_3$ acting transitively on three blocks. The correct statement, available in
 arXiv:2203.12563~\cite{GarreRubio2023MPOSym}, reads $H$ as the stabilizer of one block; the kernel agrees
 with it whenever the stabilizer is normal, in particular for every abelian
-group, so the cyclic examples of arXiv:2405.00439~\cite{GarreRubioSchuch2024DomainWall} are unaffected.
+group, so the cyclic examples of arXiv:2405.00439 \cite{GarreRubioSchuch2024DomainWall} are unaffected.
 
 \bibliographystyle{alpha}
 \bibliography{references}

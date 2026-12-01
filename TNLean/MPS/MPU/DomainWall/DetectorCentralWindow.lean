@@ -36,7 +36,7 @@ In particular:
 * arXiv:1706.07329v2, Theorem 22 (two-sided uniqueness of reductions).
 -/
 
-open Matrix
+open Matrix PermutationCochains
 open scoped Matrix Kronecker BigOperators
 
 namespace MPOTensor.GroupFamily
@@ -272,7 +272,8 @@ theorem exists_centralAct_comp_bufferedWindow
       ∀ (P : (Fin L → Fin d) → Matrix (Fin (D y)) (Fin (D z)) ℂ)
         (τ : Fin (bL + L + bR) → Fin d),
         ad.centralAct g (h • y) (h • z) (ad.centralAct h y z (bufferedWindow A y z P)) τ =
-          (((ad.lSymbol fd y g h / ad.lSymbol fd z g h : ℂˣ) : ℂ)) •
+          (((twoCochainEquiv.symm (ad.lSymbol fd) y g h /
+            twoCochainEquiv.symm (ad.lSymbol fd) z g h : ℂˣ) : ℂ)) •
             (castIndex D (mul_smul g h y) *
               ad.centralAct (g * h) y z (bufferedWindow A y z P) τ *
               castIndex D (mul_smul g h z).symm) := by
@@ -322,8 +323,10 @@ theorem exists_centralAct_comp_bufferedWindow
     simp only [Matrix.mul_assoc]
   rw [hassoc, hLy, hLz]
   simp only [Units.smul_def, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-  have hcoef : (((ad.lSymbol fd z g h)⁻¹ : ℂˣ) : ℂ) * ((ad.lSymbol fd y g h : ℂˣ) : ℂ) =
-      (((ad.lSymbol fd y g h / ad.lSymbol fd z g h : ℂˣ) : ℂ)) := by
+  have hcoef : (((twoCochainEquiv.symm (ad.lSymbol fd) z g h)⁻¹ : ℂˣ) : ℂ) *
+        ((twoCochainEquiv.symm (ad.lSymbol fd) y g h : ℂˣ) : ℂ) =
+      (((twoCochainEquiv.symm (ad.lSymbol fd) y g h /
+        twoCochainEquiv.symm (ad.lSymbol fd) z g h : ℂˣ) : ℂ)) := by
     rw [mul_comm, ← Units.val_mul, div_eq_mul_inv]
   rw [hcoef]
   congr 1
@@ -522,7 +525,8 @@ private theorem exists_centralActIter_eq_centralAct_pow
         ad.centralActIter g ((1 : G) • y) ((1 : G) • z)
             (ad.centralAct 1 y z (bufferedWindow A y z P)) r τ =
           ((∏ k ∈ Finset.range r,
-            ad.lSymbol fd y g (g ^ k) / ad.lSymbol fd z g (g ^ k) : ℂˣ) : ℂ) •
+            twoCochainEquiv.symm (ad.lSymbol fd) y g (g ^ k) /
+              twoCochainEquiv.symm (ad.lSymbol fd) z g (g ^ k) : ℂˣ) : ℂ) •
             (castIndex D (pow_one_smul_eq g r y).symm *
               ad.centralAct (g ^ r) y z (bufferedWindow A y z P) τ *
               castIndex D (pow_one_smul_eq g r z)) := by
@@ -544,7 +548,8 @@ private theorem exists_centralActIter_eq_centralAct_pow
       have hfun : ad.centralActIter g ((1 : G) • y) ((1 : G) • z)
           (ad.centralAct 1 y z (bufferedWindow A y z P)) r =
           fun σ ↦ ((∏ k ∈ Finset.range r,
-            ad.lSymbol fd y g (g ^ k) / ad.lSymbol fd z g (g ^ k) : ℂˣ) : ℂ) •
+            twoCochainEquiv.symm (ad.lSymbol fd) y g (g ^ k) /
+              twoCochainEquiv.symm (ad.lSymbol fd) z g (g ^ k) : ℂˣ) : ℂ) •
             (castIndex D (pow_one_smul_eq g r y).symm *
               ad.centralAct (g ^ r) y z (bufferedWindow A y z P) σ *
               castIndex D (pow_one_smul_eq g r z)) :=
@@ -576,14 +581,19 @@ private theorem exists_centralActIter_eq_centralAct_pow
       simp only [Matrix.mul_smul, Matrix.smul_mul]
       rw [smul_smul
         ((∏ k ∈ Finset.range r,
-          ad.lSymbol fd y g (g ^ k) / ad.lSymbol fd z g (g ^ k) : ℂˣ) : ℂ)
-        ((ad.lSymbol fd y g (g ^ r) / ad.lSymbol fd z g (g ^ r) : ℂˣ) : ℂ)]
+          twoCochainEquiv.symm (ad.lSymbol fd) y g (g ^ k) /
+            twoCochainEquiv.symm (ad.lSymbol fd) z g (g ^ k) : ℂˣ) : ℂ)
+        ((twoCochainEquiv.symm (ad.lSymbol fd) y g (g ^ r) /
+          twoCochainEquiv.symm (ad.lSymbol fd) z g (g ^ r) : ℂˣ) : ℂ)]
       have hprod :
           ((∏ k ∈ Finset.range r,
-            ad.lSymbol fd y g (g ^ k) / ad.lSymbol fd z g (g ^ k) : ℂˣ) : ℂ) *
-          ((ad.lSymbol fd y g (g ^ r) / ad.lSymbol fd z g (g ^ r) : ℂˣ) : ℂ) =
+            twoCochainEquiv.symm (ad.lSymbol fd) y g (g ^ k) /
+              twoCochainEquiv.symm (ad.lSymbol fd) z g (g ^ k) : ℂˣ) : ℂ) *
+          ((twoCochainEquiv.symm (ad.lSymbol fd) y g (g ^ r) /
+            twoCochainEquiv.symm (ad.lSymbol fd) z g (g ^ r) : ℂˣ) : ℂ) =
           ((∏ k ∈ Finset.range (r + 1),
-            ad.lSymbol fd y g (g ^ k) / ad.lSymbol fd z g (g ^ k) : ℂˣ) : ℂ) := by
+            twoCochainEquiv.symm (ad.lSymbol fd) y g (g ^ k) /
+              twoCochainEquiv.symm (ad.lSymbol fd) z g (g ^ k) : ℂˣ) : ℂ) := by
         rw [Finset.prod_range_succ, Units.val_mul]
       rw [hprod]
       congr 1
@@ -607,7 +617,7 @@ theorem exists_centralActIter_eq_inv_cyclicInvariant
       ∀ (P : (Fin L → Fin d) → Matrix (Fin (D (g • x))) (Fin (D x)) ℂ)
         (τ : Fin (bL + L + bR) → Fin d),
         ad.centralActIter g (g • x) x (bufferedWindow A (g • x) x P) m τ =
-          (((ScalarThreeCochain.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) •
+          (((ScalarCohomology.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) •
             (castIndex D (pow_m_smul_eq hg (g • x)).symm *
               bufferedWindow A (g • x) x P τ *
               castIndex D (pow_m_smul_eq hg x)) := by
@@ -690,22 +700,25 @@ theorem exists_centralActIter_eq_inv_cyclicInvariant
   rw [hLHS, hgm] at hRHS
   rw [smul_comm
     ((∏ k ∈ Finset.range m,
-      ad.lSymbol fd (g • x) g (g ^ k) / ad.lSymbol fd x g (g ^ k) : ℂˣ) : ℂ)
+      twoCochainEquiv.symm (ad.lSymbol fd) (g • x) g (g ^ k) /
+        twoCochainEquiv.symm (ad.lSymbol fd) x g (g ^ k) : ℂˣ) : ℂ)
     (c₁ : ℂ)] at hRHS
   have hcancel :
       castIndex D (pow_one_smul_eq g m (g • x)).symm *
           ad.centralActIter g (g • x) x (bufferedWindow A (g • x) x P) m τ *
           castIndex D (pow_one_smul_eq g m x) =
         ((∏ k ∈ Finset.range m,
-          ad.lSymbol fd (g • x) g (g ^ k) / ad.lSymbol fd x g (g ^ k) : ℂˣ) : ℂ) •
+          twoCochainEquiv.symm (ad.lSymbol fd) (g • x) g (g ^ k) /
+            twoCochainEquiv.symm (ad.lSymbol fd) x g (g ^ k) : ℂˣ) : ℂ) •
           (castIndex D (pow_m_one_smul_eq hg (g • x)).symm *
             bufferedWindow A (g • x) x P τ *
             castIndex D (pow_m_one_smul_eq hg x)) :=
     smul_right_injective _ c₁.ne_zero hRHS
   have hcyc : ∏ k ∈ Finset.range m,
-      ad.lSymbol fd (g • x) g (g ^ k) / ad.lSymbol fd x g (g ^ k) =
-      (ScalarThreeCochain.cyclicInvariant fd.omega g m)⁻¹ :=
-    LSymbol.prod_div_eq_inv_cyclicInvariant (ad.isCompatible_lSymbol hF hA hD hperm) x hg
+      twoCochainEquiv.symm (ad.lSymbol fd) (g • x) g (g ^ k) /
+        twoCochainEquiv.symm (ad.lSymbol fd) x g (g ^ k) =
+      (ScalarCohomology.cyclicInvariant fd.omega g m)⁻¹ :=
+    PermutationCochains.prod_div_eq_inv_cyclicInvariant (ad.d₂₃_lSymbol hF hA hD hperm) x hg
   rw [hcyc] at hcancel
   have hstrip := congrArg
     (fun M ↦ castIndex D (pow_one_smul_eq g m (g • x)) * M *

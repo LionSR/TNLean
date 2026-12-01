@@ -242,7 +242,7 @@ definition of `ω`). -/
 theorem omega_physicalTwist (hF : F.IsNormalRepresentation) (fd : FusionData F)
     (hu : star u * u = 1) (hT : ∀ g, T g = pairTwist u (u.map (starRingEnd ℂ)) (F.tensor g)) :
     (fd.physicalTwist hu hT).omega = fd.omega := by
-  funext g h k
+  funext ⟨g, h, k⟩
   exact Units.ext (eq_omega_of_isAssociator (hF.withTensor_pairTwist hu hT)
     (isAssociator_physicalTwist hu hT (isAssociator_omega hF g h k))).symm
 
@@ -307,7 +307,7 @@ theorem omega_smulTensor (hF : F.IsNormalRepresentation) (fd : FusionData F)
     (hχ : ∀ g h, χ g * χ h = χ (g * h)) (hχ0 : ∀ g, χ g ≠ 0)
     (hT : ∀ g, T g = χ g • F.tensor g) :
     (fd.smulTensor hχ hT).omega = fd.omega := by
-  funext g h k
+  funext ⟨g, h, k⟩
   exact Units.ext (eq_omega_of_isAssociator (hF.withTensor_smul hχ hχ0 hT)
     (isAssociator_smulTensor hχ hT (isAssociator_omega hF g h k))).symm
 

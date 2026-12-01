@@ -20,9 +20,9 @@ these L-symbols are compatible with the anomaly three-cocycle:
 `Lˣ_{g,hk} Lˣ_{h,k} = ω(g,h,k) L^{k • x}_{g,h} Lˣ_{gh,k}` (arXiv:2502.20257, `eq:omega_and_Ls`;
 arXiv:2203.12563, `pentagongroups` and line 1129).
 
-As a consequence, the restriction of `ω` to any subgroup fixing one block has trivial gauge
-class (arXiv:2203.12563, lines 740--745). The single-block theorem
-`MPOTensor.GroupFamily.IsNormalRepresentation.isTrivialGaugeClass_omega_of_invariant` is the
+As a consequence, the restriction of `ω` to any subgroup fixing one block is a
+three-coboundary (arXiv:2203.12563, lines 740--745). The single-block theorem
+`MPOTensor.GroupFamily.IsNormalRepresentation.isMulCoboundary₃_omega_of_invariant` is the
 case of a one-point set.
 
 ## Main definitions
@@ -30,14 +30,14 @@ case of a one-point set.
 * `MPOTensor.GroupFamily.CarriesMPV`: `O` carries the periodic vector of one state to that of
   another at every positive length.
 * `MPOTensor.GroupFamily.BlockActionData`: a choice of action tensors for permuted blocks.
-* `MPOTensor.GroupFamily.BlockActionData.lSymbol`: the L-symbols.
+* `MPOTensor.GroupFamily.BlockActionData.lSymbol`: the L-symbols as a permutation two-cochain.
 
 ## Main results
 
 * `MPOTensor.GroupFamily.isReduction_actTensor_idTensor`: the bond-one identity operator acts
   trivially on every state.
-* `MPOTensor.GroupFamily.BlockActionData.isCompatible_lSymbol`: `eq:omega_and_Ls`.
-* `MPOTensor.GroupFamily.IsNormalRepresentation.isTrivialGaugeClass_comap_omega_of_fixed`:
+* `MPOTensor.GroupFamily.BlockActionData.d₂₃_lSymbol`: `eq:omega_and_Ls`.
+* `MPOTensor.GroupFamily.IsNormalRepresentation.isMulCoboundary₃_comap_omega_of_fixed`:
   a subgroup fixing a block trivializes the restricted three-cocycle.
 
 The bond dimensions of the blocks may depend on the block. The hypotheses are weaker than the
@@ -205,6 +205,8 @@ L-symbols are indexed by groups in `Type`, the universe of Mathlib's group cohom
 
 namespace GroupFamily
 
+open scoped ScalarCohomology
+
 variable {α : Type*} [Fintype α] {G : Type} [Group G] {F : GroupFamily G α}
   {X : Type v} [MulAction G X] {D : X → ℕ} {A : (x : X) → MPTensor α (Fin (D x))}
 
@@ -212,23 +214,35 @@ namespace BlockActionData
 
 variable (fd : FusionData F) (ad : BlockActionData F A)
 
-/-- **The L-symbols of permuted blocks**: `Lˣ_{g,h}` is the nonzero scalar with
-`actV g h x ~ Lˣ_{g,h} · fuseV g h x` against long words of `(O_g O_h) · A_x`
-(`MPOTensor.GroupFamily.BlockActionData.isDressedProportional_lSymbol`), set to one if no such
-scalar exists.
+/-- **The L-symbols of permuted blocks**: the permutation two-cochain whose label
+value `Lˣ_{g,h}` is the nonzero scalar with `actV g h x ~ Lˣ_{g,h} · fuseV g h x`
+against long words of `(O_g O_h) · A_x`
+(`MPOTensor.GroupFamily.BlockActionData.isDressedProportional_lSymbol`), set to
+one if no such scalar exists.
 
 Source: arXiv:2502.20257, `eq:defL`, `main.tex` lines 1905--1913; arXiv:2203.12563,
 `sec:PBC`, line 1091. -/
-noncomputable def lSymbol : LSymbol G X := fun x g h ↦
-  MPSTensor.dressedScalar (actTensor (mulTensor (F.tensor g) (F.tensor h)) (A x))
-    (ad.actV g h x) (ad.fuseV fd g h x)
+noncomputable def lSymbol : G × G → PermutationCochains.representation G X ℂˣ :=
+  PermutationCochains.twoCochainEquiv (fun x g h ↦
+    MPSTensor.dressedScalar (actTensor (mulTensor (F.tensor g) (F.tensor h)) (A x))
+      (ad.actV g h x) (ad.fuseV fd g h x))
+
+/-- Label-coordinate evaluation of the permuted-block L-symbols. -/
+@[simp]
+theorem twoCochainEquiv_symm_lSymbol (x : X) (g h : G) :
+    PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h =
+      MPSTensor.dressedScalar (actTensor (mulTensor (F.tensor g) (F.tensor h)) (A x))
+        (ad.actV g h x) (ad.fuseV fd g h x) := by
+  rw [lSymbol, Equiv.symm_apply_apply]
 
 variable {fd ad}
 
 theorem isDressedProportional_lSymbol (hA : ∀ x, Kraus.IsNormal (A x))
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) (x : X) (g h : G) :
     MPTensor.IsDressedProportional (actTensor (mulTensor (F.tensor g) (F.tensor h)) (A x))
-      (ad.actV g h x) (ad.fuseV fd g h x) (ad.lSymbol fd x g h) := by
+      (ad.actV g h x) (ad.fuseV fd g h x)
+      ((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h : ℂˣ) : ℂ) := by
+  rw [twoCochainEquiv_symm_lSymbol]
   have hex : ∃ z : ℂ, z ≠ 0 ∧ MPTensor.IsDressedProportional
       (actTensor (mulTensor (F.tensor g) (F.tensor h)) (A x)) (ad.actV g h x)
         (ad.fuseV fd g h x) z := by
@@ -249,7 +263,7 @@ theorem eq_lSymbol_of_isDressedProportional (hA : ∀ x, Kraus.IsNormal (A x))
     {x : X} {g h : G} {z : ℂ}
     (hz : MPTensor.IsDressedProportional (actTensor (mulTensor (F.tensor g) (F.tensor h)) (A x))
       (ad.actV g h x) (ad.fuseV fd g h x) z) :
-    z = ad.lSymbol fd x g h := by
+    z = ((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h : ℂˣ) : ℂ) := by
   obtain ⟨W, hW⟩ := ad.exists_isReduction_actV g h x
   exact hz.eq_of_forall_exists_ne_zero (isDressedProportional_lSymbol hA hperm x g h)
     (hW.exists_mul_evalWord_ne_zero (hA _) (hD _))
@@ -341,14 +355,16 @@ end Triple
 set_option maxHeartbeats 800000 in
 -- The permuted-block reductions carry extra target-block identifications `castIndex D …`
 -- throughout, so the pullback bookkeeping is heavier than the invariant-block analogue
--- `MPOTensor.GroupFamily.ActionData.isCompatible_lSymbol` in `AnomalyObstruction`.
+-- `MPOTensor.GroupFamily.ActionData.d₂₃_lSymbol` in `AnomalyObstruction`.
 /-- **Compatibility of the L-symbols of permuted blocks with the anomaly three-cocycle**
 (arXiv:2502.20257, `eq:omega_and_Ls`, `main.tex` lines 1920--1923; arXiv:2203.12563,
-`pentagongroups` and line 1129):
+`pentagongroups` and line 1129): `d₂₃ L = constCochain ω`, that is,
 `Lˣ_{g,hk} Lˣ_{h,k} = ω(g,h,k) L^{k • x}_{g,h} Lˣ_{gh,k}`. -/
-theorem isCompatible_lSymbol (hF : F.IsNormalRepresentation) (hA : ∀ x, Kraus.IsNormal (A x))
+theorem d₂₃_lSymbol (hF : F.IsNormalRepresentation) (hA : ∀ x, Kraus.IsNormal (A x))
     (hD : ∀ x, 0 < D x) (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) :
-    LSymbol.IsCompatible (ad.lSymbol fd) fd.omega := by
+    groupCohomology.d₂₃ (PermutationCochains.representation G X ℂˣ) (ad.lSymbol fd) =
+      PermutationCochains.constCochain (G := G) (X := X) fd.omega := by
+  rw [PermutationCochains.d₂₃_eq_constCochain_iff]
   intro x g h k
   set B3 := actTensor (F.tripleTensor g h k) (A x)
   have hcar3 : CarriesMPV (F.tripleTensor g h k) (A x) (A (g • h • k • x)) :=
@@ -410,7 +426,7 @@ theorem isCompatible_lSymbol (hF : F.IsNormalRepresentation) (hA : ∀ x, Kraus.
       (castIndex D (congrArg (g • ·) (mul_smul h k x)) *
         (ad.actV g (h * k) x * kronId (idKron (F.bondDim g) (fd.V h k) *
           mulTensorAssocInvMatrix (F.bondDim g) (F.bondDim h) (F.bondDim k)) (D x)))
-      (ad.lSymbol fd x h k) := by
+      ((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x h k : ℂˣ) : ℂ) := by
     rw [actV_mul_reduce_k, ← fuseV_inner_eq]
     simpa only [Matrix.mul_assoc] using H1'
   rw [fuseV_mul_right, castIndex_mul_castIndex_assoc] at H2
@@ -433,20 +449,20 @@ end BlockActionData
 
 /-- **A subgroup fixing a block trivializes the anomaly.** For normal blocks of positive bond
 dimension permuted by a group of matrix product operators with normal tensors, the
-restriction of the anomaly three-cocycle to any subgroup that fixes one block has trivial gauge
-class.
+restriction of the anomaly three-cocycle to any subgroup that fixes one block is a
+multiplicative three-coboundary.
 
 Source: arXiv:2203.12563, `REsubmission.tex` lines 740--745 (a subgroup leaving a block
 invariant trivializes the three-cocycle), in the periodic setting of `sec:PBC`, lines
 1064--1129. -/
-theorem IsNormalRepresentation.isTrivialGaugeClass_comap_omega_of_fixed
+theorem IsNormalRepresentation.isMulCoboundary₃_comap_omega_of_fixed
     (hF : F.IsNormalRepresentation) (fd : FusionData F) (hA : ∀ x, Kraus.IsNormal (A x))
     (hD : ∀ x, 0 < D x) (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x)))
     {H : Type} [Group H] (f : H →* G) (x : X) (hfix : ∀ a, f a • x = x) :
-    ScalarThreeCochain.IsTrivialGaugeClass (ScalarThreeCochain.comap f fd.omega) := by
+    groupCohomology.IsMulCoboundary₃ (fd.omega ∘ Prod.map f (Prod.map f f)) := by
   obtain ⟨ad⟩ := nonempty_blockActionData (F := F) hA hD hperm
-  exact LSymbol.isTrivialGaugeClass_comap_of_isCompatible
-    (ad.isCompatible_lSymbol hF hA hD hperm) x f hfix
+  exact PermutationCochains.isMulCoboundary₃_comap_of_d₂₃_eq_const
+    (ad.d₂₃_lSymbol hF hA hD hperm) x f hfix
 
 end GroupFamily
 

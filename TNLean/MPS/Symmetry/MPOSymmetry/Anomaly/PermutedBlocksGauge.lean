@@ -53,8 +53,8 @@ correction is recorded in
 * `MPOTensor.GroupFamily.BlockActionData.lSymbol_eq_gauge`: the gauge law `eq:Lsymbgauge`.
 * `MPOTensor.GroupFamily.BlockActionData.lSymbol_rescale`: rescaled tensors realize every
   joint scalar gauge.
-* `MPOTensor.GroupFamily.BlockActionData.exists_rescale_omega_eq_one_lSymbol_eq_one`: for a
-  single block, some gauge has `ω = 1` and `L = 1` (arXiv:2502.20257, lines 1925--1926).
+* `MPOTensor.GroupFamily.BlockActionData.exists_rescale_omega_eq_one_lSymbol_eq_zero`: for a
+  single block, some gauge has `ω = 1` and `L = 0` (arXiv:2502.20257, lines 1925--1926).
 * `MPOTensor.GroupFamily.BlockActionData.exists_rescale_lSymbol_eq_inducedLSymbol`:
   `lemma:h1h2`, with `exists_rescale_lSymbol_eq_inducedLSymbol_of_finite` for `U(1)`-valued
   cocycles.
@@ -105,8 +105,12 @@ theorem relativeScalar_rescale (hF : F.IsNormalRepresentation) (fd : FusionData 
 (arXiv:2502.20257, `eq:omegagauge`, `main.tex` lines 1541--1545). -/
 theorem omega_rescale (hF : F.IsNormalRepresentation) (fd : FusionData F)
     (β : ScalarCocycle G) :
-    (fd.rescale β).omega = ScalarThreeCochain.fusionGauge β fd.omega := by
-  rw [omega_eq_fusionGauge hF fd (fd.rescale β), relativeScalar_rescale hF]
+    (fd.rescale β).omega =
+      (fun p ↦ ((scalarRepresentationEquiv G).symm
+        (groupCohomology.d₂₃ (Rep.ofMulDistribMulAction G ℂˣ)
+          (fun q ↦ scalarRepresentationEquiv G (Additive.ofMul (β q))) p)).toMul) *
+        fd.omega := by
+  rw [omega_eq_d₂₃_mul hF fd (fd.rescale β), relativeScalar_rescale hF]
 
 end FusionData
 
@@ -114,23 +118,34 @@ end FusionData
 
 namespace BlockActionData
 
-/-- The scalars comparing two choices of action tensors: `γ_{g,x}` is the nonzero scalar with
-`V_{g,x} B^w = γ_{g,x} V'_{g,x} B^w` for all long words `w` of `B = O_g · A_x`
+/-- The permutation one-cochain comparing two choices of action tensors: its label value
+`γ_{g,x}` is the nonzero scalar with `V_{g,x} B^w = γ_{g,x} V'_{g,x} B^w` for all long words
+`w` of `B = O_g · A_x`
 (`MPOTensor.GroupFamily.BlockActionData.isDressedProportional_relativeScalar`), set to one if no
 such scalar exists.
 
 Source: the scalar gauge freedom of the action tensors, arXiv:2502.20257, `eq:scalar_act_ten`,
 `main.tex` lines 1871--1873, under which `A^{refΓ}_{g,x} ↦ γ_{g,x} A^{refΓ}_{g,x}` and
 `A^Γ_{g,x} ↦ γ_{g,x}⁻¹ A^Γ_{g,x}`. -/
-noncomputable def relativeScalar (ad ad' : BlockActionData F A) : ActionTensorGauge G X :=
-  fun g x ↦ MPSTensor.dressedScalar (actTensor (F.tensor g) (A x)) (ad.V g x) (ad'.V g x)
+noncomputable def relativeScalar (ad ad' : BlockActionData F A) :
+    G → PermutationCochains.representation G X ℂˣ :=
+  PermutationCochains.oneCochainEquiv (fun g x ↦
+    MPSTensor.dressedScalar (actTensor (F.tensor g) (A x)) (ad.V g x) (ad'.V g x))
+
+/-- Label-coordinate evaluation of `relativeScalar`. -/
+@[simp]
+theorem oneCochainEquiv_symm_relativeScalar (ad ad' : BlockActionData F A) (g : G) (x : X) :
+    PermutationCochains.oneCochainEquiv.symm (ad.relativeScalar ad') g x =
+      MPSTensor.dressedScalar (actTensor (F.tensor g) (A x)) (ad.V g x) (ad'.V g x) := by
+  rw [relativeScalar, Equiv.symm_apply_apply]
 
 /-- Two choices of action tensors differ, against long words, by `relativeScalar`. -/
 theorem isDressedProportional_relativeScalar (hA : ∀ x, Kraus.IsNormal (A x))
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) (ad ad' : BlockActionData F A)
     (g : G) (x : X) :
     MPTensor.IsDressedProportional (actTensor (F.tensor g) (A x)) (ad.V g x) (ad'.V g x)
-      (ad.relativeScalar ad' g x) := by
+      ((PermutationCochains.oneCochainEquiv.symm (ad.relativeScalar ad') g x : ℂˣ) : ℂ) := by
+  rw [oneCochainEquiv_symm_relativeScalar]
   have hex : ∃ z : ℂ, z ≠ 0 ∧ MPTensor.IsDressedProportional
       (actTensor (F.tensor g) (A x)) (ad.V g x) (ad'.V g x) z :=
     (ad.isReduction g x).exists_isDressedProportional (ad'.isReduction g x) (hA _)
@@ -139,34 +154,47 @@ theorem isDressedProportional_relativeScalar (hA : ∀ x, Kraus.IsNormal (A x))
 
 /-- **Reciprocal rescaling of action tensors** (arXiv:2502.20257, `eq:scalar_act_ten`,
 `main.tex` lines 1871--1873): `A^{refΓ}_{g,x} ↦ γ_{g,x} A^{refΓ}_{g,x}` and
-`A^Γ_{g,x} ↦ γ_{g,x}⁻¹ A^Γ_{g,x}`.
+`A^Γ_{g,x} ↦ γ_{g,x}⁻¹ A^Γ_{g,x}`, parameterized by a permutation one-cochain `c`.
 
 `BlockActionData.smul` in `TNLean/MPS/MPU/ActionCommonBlocking.lean` performs the same
 rescaling with a complex scalar and a separate nonvanishing hypothesis. It is not reused here
 because that module belongs to the matrix product unitary layer, which imports this symmetry
-layer rather than the reverse; the unit-valued gauge here is the form the gauge law uses. -/
-noncomputable def rescale (ad : BlockActionData F A) (γ : ActionTensorGauge G X) :
+layer rather than the reverse; the permutation one-cochain here is the form the gauge law uses. -/
+noncomputable def rescale (ad : BlockActionData F A)
+    (c : G → PermutationCochains.representation G X ℂˣ) :
     BlockActionData F A where
-  V g x := ((γ g x : ℂ))⁻¹ • ad.V g x
-  W g x := (γ g x : ℂ) • ad.W g x
-  isReduction g x := (ad.isReduction g x).reciprocal_smul (γ g x).ne_zero
+  V g x := ((PermutationCochains.oneCochainEquiv.symm c g x : ℂˣ) : ℂ)⁻¹ • ad.V g x
+  W g x := ((PermutationCochains.oneCochainEquiv.symm c g x : ℂˣ) : ℂ) • ad.W g x
+  isReduction g x :=
+    (ad.isReduction g x).reciprocal_smul (PermutationCochains.oneCochainEquiv.symm c g x).ne_zero
 
-/-- Rescaling the action tensors by `γ` is compared to the original choice by `γ`. -/
+/-- Rescaling action tensors by the zero permutation one-cochain leaves them unchanged. -/
+@[simp]
+theorem rescale_zero (ad : BlockActionData F A) : ad.rescale 0 = ad := by
+  cases ad
+  simp [rescale]
+
+/-- Rescaling the action tensors by `c` is compared to the original choice by `c`. -/
 theorem relativeScalar_rescale (hA : ∀ x, Kraus.IsNormal (A x)) (hD : ∀ x, 0 < D x)
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) (ad : BlockActionData F A)
-    (γ : ActionTensorGauge G X) : ad.relativeScalar (ad.rescale γ) = γ := by
+    (c : G → PermutationCochains.representation G X ℂˣ) :
+    ad.relativeScalar (ad.rescale c) = c := by
+  apply PermutationCochains.oneCochainEquiv.symm.injective
   funext g x
   apply Units.ext
-  exact (isDressedProportional_relativeScalar hA hperm ad (ad.rescale γ) g x)
+  exact (isDressedProportional_relativeScalar hA hperm ad (ad.rescale c) g x)
     |>.eq_of_forall_exists_ne_zero
-      ⟨0, fun w _ ↦ by simp [rescale, Matrix.smul_mul, smul_smul, (γ g x).ne_zero]⟩
+      ⟨0, fun w _ ↦ by
+        simp [rescale, Matrix.smul_mul, smul_smul,
+          (PermutationCochains.oneCochainEquiv.symm c g x).ne_zero]⟩
     ((ad.isReduction g x).exists_mul_evalWord_ne_zero (hA _) (hD _))
 
 /-! ### The gauge law -/
 
 /-- **The gauge law of the L-symbols of permuted blocks** (arXiv:2502.20257, `eq:Lsymbgauge`,
-`main.tex` lines 1915--1918): if `β` compares two choices of fusion tensors and `γ` two choices
+`main.tex` lines 1915--1918): if `β` compares two choices of fusion tensors and `c` two choices
 of action tensors, the L-symbols of the two choices are related by
+`L' = L + constCochain β - d₁₂ c`, that is,
 `L'ˣ_{g,h} = γ_{gh,x} β_{g,h} / (γ_{g,hx} γ_{h,x}) Lˣ_{g,h}`.
 
 All three scalars are boundary-dressed, as recorded in the module docstring. -/
@@ -174,7 +202,11 @@ theorem lSymbol_eq_gauge (hF : F.IsNormalRepresentation) (hA : ∀ x, Kraus.IsNo
     (hD : ∀ x, 0 < D x) (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x)))
     (fd fd' : FusionData F) (ad ad' : BlockActionData F A) :
     ad'.lSymbol fd' =
-      LSymbol.gauge (fd.relativeScalar fd') (ad.relativeScalar ad') (ad.lSymbol fd) := by
+      ad.lSymbol fd +
+        PermutationCochains.constCochain (G := G) (X := X) (fd.relativeScalar fd') -
+        groupCohomology.d₁₂ (PermutationCochains.representation G X ℂˣ)
+          (ad.relativeScalar ad') := by
+  apply PermutationCochains.twoCochainEquiv.symm.injective
   funext x g h
   have hγ := isDressedProportional_relativeScalar hA hperm ad ad'
   have hSame : ∀ (a : G) {n : ℕ} (C : MPSTensor d n) (y : X),
@@ -184,8 +216,10 @@ theorem lSymbol_eq_gauge (hF : F.IsNormalRepresentation) (hA : ∀ x, Kraus.IsNo
   -- the tree acting with `h` and then `g`
   have hact : MPTensor.IsDressedProportional
       (actTensor (mulTensor (F.tensor g) (F.tensor h)) (A x))
-      (ad.actV g h x) (ad'.actV g h x) (ad.relativeScalar ad' h x *
-        ad.relativeScalar ad' g (h • x)) := by
+      (ad.actV g h x) (ad'.actV g h x)
+      (((PermutationCochains.oneCochainEquiv.symm (ad.relativeScalar ad') h x : ℂˣ) : ℂ) *
+        ((PermutationCochains.oneCochainEquiv.symm (ad.relativeScalar ad') g (h • x) : ℂˣ) : ℂ)) :=
+    by
     have h₁ := ((hγ h x).actTensor_idKron (F.tensor g)).mul_left (ad.V g (h • x))
     have h₂ := (hγ g (h • x)).pullback ((ad'.isReduction h x).actTensor_idKron (F.tensor g))
       ((hSame g _ (h • x) (hSame h _ x (MPTensor.SameMPV₂Pos.refl (A x)))).trans
@@ -196,8 +230,10 @@ theorem lSymbol_eq_gauge (hF : F.IsNormalRepresentation) (hA : ∀ x, Kraus.IsNo
   -- the tree fusing `g` with `h` and then acting
   have hfuse : MPTensor.IsDressedProportional
       (actTensor (mulTensor (F.tensor g) (F.tensor h)) (A x))
-      (ad.fuseV fd g h x) (ad'.fuseV fd' g h x) (fd.relativeScalar fd' (g, h) *
-        ad.relativeScalar ad' (g * h) x) := by
+      (ad.fuseV fd g h x) (ad'.fuseV fd' g h x)
+      ((fd.relativeScalar fd' (g, h) : ℂ) *
+        ((PermutationCochains.oneCochainEquiv.symm (ad.relativeScalar ad') (g * h) x : ℂˣ) : ℂ)) :=
+    by
     have hSameB : MPTensor.SameMPV₂Pos
         (actTensor (mulTensor (F.tensor g) (F.tensor h)) (A x))
         (actTensor (F.tensor (g * h)) (A x)) := by
@@ -216,51 +252,58 @@ theorem lSymbol_eq_gauge (hF : F.IsNormalRepresentation) (hA : ∀ x, Kraus.IsNo
       (by
         obtain ⟨W, hW⟩ := ad.exists_isReduction_actV g h x
         exact hW.exists_mul_evalWord_ne_zero (hA _) (hD _))
+  rw [PermutationCochains.twoCochainEquiv_symm_gauge]
   apply Units.ext
-  simp only [LSymbol.gauge, Units.val_mul, Units.val_div_eq_div_val] at key ⊢
-  have h₁ := (ad.relativeScalar ad' g (h • x)).ne_zero
-  have h₂ := (ad.relativeScalar ad' h x).ne_zero
+  simp only [Units.val_mul, Units.val_div_eq_div_val]
+  have h₁ := (PermutationCochains.oneCochainEquiv.symm (ad.relativeScalar ad') g (h • x)).ne_zero
+  have h₂ := (PermutationCochains.oneCochainEquiv.symm (ad.relativeScalar ad') h x).ne_zero
   field_simp
   linear_combination key
 
 /-- **Rescaled tensors realize every joint scalar gauge.** Rescaling the fusion tensors by `β`
-and the action tensors by `γ` changes the L-symbols by the joint scalar gauge of
+and the action tensors by `c` changes the L-symbols by the joint scalar gauge of
 arXiv:2502.20257, `eq:Lsymbgauge`. -/
 theorem lSymbol_rescale (hF : F.IsNormalRepresentation) (hA : ∀ x, Kraus.IsNormal (A x))
     (hD : ∀ x, 0 < D x) (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x)))
     (fd : FusionData F) (ad : BlockActionData F A) (β : ScalarCocycle G)
-    (γ : ActionTensorGauge G X) :
-    (ad.rescale γ).lSymbol (fd.rescale β) = LSymbol.gauge β γ (ad.lSymbol fd) := by
-  rw [lSymbol_eq_gauge hF hA hD hperm fd (fd.rescale β) ad (ad.rescale γ),
+    (c : G → PermutationCochains.representation G X ℂˣ) :
+    (ad.rescale c).lSymbol (fd.rescale β) =
+      ad.lSymbol fd + PermutationCochains.constCochain (G := G) (X := X) β -
+        groupCohomology.d₁₂ (PermutationCochains.representation G X ℂˣ) c := by
+  rw [lSymbol_eq_gauge hF hA hD hperm fd (fd.rescale β) ad (ad.rescale c),
     FusionData.relativeScalar_rescale hF, relativeScalar_rescale hA hD hperm]
 
 /-! ### A single block -/
 
-/-- **A single block: `ω = 1` and `L = 1` in some gauge.** If there is exactly one block, some
-rescaling of the fusion and action tensors makes both the anomaly three-cochain and the
-L-symbols identically one.
+/-- **A single block: `ω = 1` and `L = 0` in some gauge.** If there is exactly one block, some
+rescaling of the fusion and action tensors makes the anomaly three-cochain identically one and
+the L-symbol permutation two-cochain zero.
 
 Source: arXiv:2502.20257, `main.tex` lines 1925--1926 ("whenever `|X| = 1` ... there is a choice
 of gauge such that `ω(g,h,k) = L_{g,h} = 1`"). The gauge rescales the fusion tensors by the
 inverse L-symbols and leaves the action tensors unchanged. -/
-theorem exists_rescale_omega_eq_one_lSymbol_eq_one [Unique X] (hF : F.IsNormalRepresentation)
+theorem exists_rescale_omega_eq_one_lSymbol_eq_zero [Unique X] (hF : F.IsNormalRepresentation)
     (hA : ∀ x, Kraus.IsNormal (A x)) (hD : ∀ x, 0 < D x)
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) (fd : FusionData F)
     (ad : BlockActionData F A) :
-    ∃ (β : ScalarCocycle G) (γ : ActionTensorGauge G X),
-      (fd.rescale β).omega = 1 ∧ (ad.rescale γ).lSymbol (fd.rescale β) = 1 := by
-  refine ⟨fun p ↦ (ad.lSymbol fd default p.1 p.2)⁻¹, 1, ?_⟩
-  have hL : (ad.rescale 1).lSymbol (fd.rescale fun p ↦ (ad.lSymbol fd default p.1 p.2)⁻¹) = 1 := by
+    ∃ (β : ScalarCocycle G) (c : G → PermutationCochains.representation G X ℂˣ),
+      (fd.rescale β).omega = 1 ∧ (ad.rescale c).lSymbol (fd.rescale β) = 0 := by
+  let β : ScalarCocycle G :=
+    fun p ↦ (PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) default p.1 p.2)⁻¹
+  refine ⟨β, 0, ?_⟩
+  have hL : (ad.rescale 0).lSymbol (fd.rescale β) = 0 := by
     rw [lSymbol_rescale hF hA hD hperm]
+    apply PermutationCochains.twoCochainEquiv.symm.injective
     funext x g h
-    rw [Subsingleton.elim x default]
-    simp [LSymbol.gauge]
+    rw [PermutationCochains.twoCochainEquiv_symm_gauge, Subsingleton.elim x default]
+    simp [β]
   refine ⟨?_, hL⟩
-  have hc := isCompatible_lSymbol (fd := fd.rescale fun p ↦ (ad.lSymbol fd default p.1 p.2)⁻¹)
-    (ad := ad.rescale 1) hF hA hD hperm
+  have hc := d₂₃_lSymbol (fd := fd.rescale β) (ad := ad.rescale 0) hF hA hD hperm
   rw [hL] at hc
-  funext g h k
-  simpa using (hc default g h k).symm
+  have hpt := (PermutationCochains.d₂₃_eq_constCochain_iff
+    (0 : G × G → PermutationCochains.representation G X ℂˣ) (fd.rescale β).omega).1 hc
+  funext ⟨g, h, k⟩
+  simpa using (hpt default g h k).symm
 
 /-! ### The stabilizer form of nonanomalous L-symbols -/
 
@@ -282,33 +325,33 @@ theorem exists_rescale_lSymbol_eq_inducedLSymbol (hF : F.IsNormalRepresentation)
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x)))
     (hω : hF.anomalyClass = 0) (K : StabilizerRepresentatives G X x₀) (fd : FusionData F)
     (ad : BlockActionData F A) :
-    ∃ (β : ScalarCocycle G) (γ : ActionTensorGauge G X),
+    ∃ (β : ScalarCocycle G) (c : G → PermutationCochains.representation G X ℂˣ),
       (fd.rescale β).omega = 1 ∧
         ∃ ψ : ScalarCocycle (MulAction.stabilizer G x₀), groupCohomology.IsMulCocycle₂ ψ ∧
-          (ad.rescale γ).lSymbol (fd.rescale β) = K.inducedLSymbol ψ := by
-  obtain ⟨β, hβ⟩ := ((FusionData.isTrivialGaugeClass_omega_iff hF fd).2 hω).symm
+          (ad.rescale c).lSymbol (fd.rescale β) = K.inducedLSymbol ψ := by
+  have hcob : groupCohomology.IsMulCoboundary₃ (1 / fd.omega) := by
+    have h := (FusionData.isMulCoboundary₃_omega_iff hF fd).2 hω
+    rw [← div_one fd.omega] at h
+    exact isMulCoboundary₃_div_symm h
+  obtain ⟨β, hβ⟩ := (isMulCoboundary₃_div_iff 1 fd.omega).1 hcob
   have hω₁ : (fd.rescale β).omega = 1 := by
-    rw [FusionData.omega_rescale hF, hβ]
-    rfl
-  have hR : LSymbol.IsCompatible (LSymbol.gauge β (fun _ _ ↦ 1) (ad.lSymbol fd))
-      (fun _ _ _ ↦ 1) := by
-    simpa only [hβ] using (isCompatible_lSymbol (fd := fd) (ad := ad) hF hA hD hperm).gauge β
-      (fun _ _ ↦ 1)
-  obtain ⟨γ, hγ⟩ := K.exists_actionGauge_eq_inducedLSymbol hR
-  refine ⟨β, γ⁻¹, hω₁, _, hR.isCocycle_restrict x₀, ?_⟩
-  rw [lSymbol_rescale hF hA hD hperm]
-  calc LSymbol.gauge β γ⁻¹ (ad.lSymbol fd)
-      = LSymbol.gauge (fun _ ↦ 1) γ⁻¹ (LSymbol.gauge β (fun _ _ ↦ 1) (ad.lSymbol fd)) := by
-        rw [LSymbol.gauge_comp]
-        congr 1
-        exacts [(mul_one β).symm, (one_mul γ⁻¹).symm]
-    _ = LSymbol.gauge (fun _ ↦ 1) γ⁻¹ (LSymbol.gauge (fun _ ↦ 1) γ (K.inducedLSymbol _)) :=
-        congrArg _ hγ
-    _ = _ := by
-        rw [LSymbol.gauge_comp]
-        conv_rhs => rw [← LSymbol.gauge_one (K.inducedLSymbol _)]
-        congr 1
-        exacts [mul_one _, mul_inv_cancel γ]
+    rw [FusionData.omega_rescale hF]
+    funext ⟨g, h, k⟩
+    rw [Pi.mul_apply, d₂₃_toMul_apply]
+    exact hβ g h k
+  have hR : ad.lSymbol (fd.rescale β) ∈
+      groupCohomology.cocycles₂ (PermutationCochains.representation G X ℂˣ) := by
+    change groupCohomology.d₂₃ (PermutationCochains.representation G X ℂˣ)
+      (ad.lSymbol (fd.rescale β)) = 0
+    rw [d₂₃_lSymbol hF hA hD hperm, hω₁, PermutationCochains.constCochain_one]
+  obtain ⟨c, hc⟩ := K.sub_inducedLSymbol_mem_coboundaries₂ hR
+  refine ⟨β, c, hω₁, _, PermutationCochains.isMulCocycle₂_restrict hR x₀, ?_⟩
+  have h0 : ad.lSymbol (fd.rescale β) =
+      ad.lSymbol fd + PermutationCochains.constCochain (G := G) (X := X) β := by
+    have h := lSymbol_rescale hF hA hD hperm fd ad β 0
+    simpa only [rescale_zero, map_zero, sub_zero] using h
+  rw [lSymbol_rescale hF hA hD hperm, ← h0, hc]
+  abel
 
 /-- **Nonanomalous L-symbols in stabilizer-cocycle form with `U(1)` values.** For a finite
 group, the two-cocycle of `exists_rescale_lSymbol_eq_inducedLSymbol` can be chosen with values
@@ -322,30 +365,22 @@ theorem exists_rescale_lSymbol_eq_inducedLSymbol_of_finite [Finite G]
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x)))
     (hω : hF.anomalyClass = 0) (K : StabilizerRepresentatives G X x₀) (fd : FusionData F)
     (ad : BlockActionData F A) :
-    ∃ (β : ScalarCocycle G) (γ : ActionTensorGauge G X),
+    ∃ (β : ScalarCocycle G) (c : G → PermutationCochains.representation G X ℂˣ),
       (fd.rescale β).omega = 1 ∧
         ∃ ψ : ScalarCocycle (MulAction.stabilizer G x₀), groupCohomology.IsMulCocycle₂ ψ ∧
           (∀ p, ‖(ψ p : ℂ)‖ = 1) ∧
-          (ad.rescale γ).lSymbol (fd.rescale β) = K.inducedLSymbol ψ := by
-  obtain ⟨β, γ, hω₁, ψ, hψ, hL⟩ :=
+          (ad.rescale c).lSymbol (fd.rescale β) = K.inducedLSymbol ψ := by
+  obtain ⟨β, c, hω₁, ψ, hψ, hL⟩ :=
     exists_rescale_lSymbol_eq_inducedLSymbol hF hA hD hperm hω K fd ad
   have hψ₁ := ScalarCocycle.circlePhaseInclusion_isMulCocycle₂ hψ
-  obtain ⟨γ', hγ'⟩ := (K.isMulCoboundary₂_div_iff_exists_actionGauge_inducedLSymbol_eq ψ
-    ψ.circlePhaseInclusion).1
-    ((H2π_eq_iff_isMulCoboundary₂_div hψ hψ₁).1 (ScalarCocycle.H2π_circlePhaseInclusion hψ))
-  refine ⟨β, γ * γ'⁻¹, hω₁, _, hψ₁, fun p ↦ by
+  obtain ⟨c', hc'⟩ :=
+    (K.isMulCoboundary₂_div_iff_inducedLSymbol_sub_mem_coboundaries₂ ψ ψ.circlePhaseInclusion).1
+      ((H2π_eq_iff_isMulCoboundary₂_div hψ hψ₁).1 (ScalarCocycle.H2π_circlePhaseInclusion hψ))
+  refine ⟨β, c + c', hω₁, _, hψ₁, fun p ↦ by
     simp [ScalarCocycle.circlePhaseInclusion], ?_⟩
   rw [lSymbol_rescale hF hA hD hperm] at hL ⊢
-  calc LSymbol.gauge β (γ * γ'⁻¹) (ad.lSymbol fd)
-      = LSymbol.gauge (fun _ ↦ 1) γ'⁻¹ (LSymbol.gauge β γ (ad.lSymbol fd)) := by
-        rw [LSymbol.gauge_comp]
-        congr 1
-        exact (mul_one β).symm
-    _ = _ := by
-        rw [hL, hγ', LSymbol.gauge_comp]
-        conv_rhs => rw [← LSymbol.gauge_one (K.inducedLSymbol _)]
-        congr 1
-        exacts [mul_one _, mul_inv_cancel γ']
+  rw [map_add, ← sub_sub, hL, hc']
+  abel
 
 /-! ### Block independence and extension of the stabilizer class -/
 
@@ -360,14 +395,15 @@ theorem isBlockIndependent_lSymbol_iff (hF : F.IsNormalRepresentation)
     (hA : ∀ x, Kraus.IsNormal (A x)) (hD : ∀ x, 0 < D x)
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x)))
     (K : StabilizerRepresentatives G X x₀) (fd : FusionData F) (ad : BlockActionData F A)
-    {β : ScalarCocycle G} {γ : ActionTensorGauge G X}
+    {β : ScalarCocycle G} {c : G → PermutationCochains.representation G X ℂˣ}
     {ψ : ScalarCocycle (MulAction.stabilizer G x₀)} (hψ : groupCohomology.IsMulCocycle₂ ψ)
-    (hL : (ad.rescale γ).lSymbol (fd.rescale β) = K.inducedLSymbol ψ) :
-    LSymbol.IsBlockIndependent (ad.lSymbol fd) ↔
+    (hL : (ad.rescale c).lSymbol (fd.rescale β) = K.inducedLSymbol ψ) :
+    PermutationCochains.IsBlockIndependent (ad.lSymbol fd) ↔
       groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂ hψ) ∈
         Set.range (groupCohomology.map (MulAction.stabilizer G x₀).subtype
           (scalarRepresentationRes (MulAction.stabilizer G x₀).subtype) 2) := by
-  rw [← LSymbol.isBlockIndependent_gauge_iff β γ, ← lSymbol_rescale hF hA hD hperm, hL]
+  rw [← PermutationCochains.isBlockIndependent_gauge_iff β c, ← lSymbol_rescale hF hA hD hperm,
+    hL]
   exact K.inducedLSymbol_isBlockIndependent_iff_H2π_mem_range_map_subtype hψ
 
 /-- **Block independence and extension of the stabilizer class** (arXiv:2502.20257,
@@ -386,16 +422,17 @@ theorem isBlockIndependent_lSymbol_iff_circle [Finite G] (hF : F.IsNormalReprese
     (hA : ∀ x, Kraus.IsNormal (A x)) (hD : ∀ x, 0 < D x)
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x)))
     (K : StabilizerRepresentatives G X x₀) (fd : FusionData F) (ad : BlockActionData F A)
-    {β : ScalarCocycle G} {γ : ActionTensorGauge G X}
+    {β : ScalarCocycle G} {c : G → PermutationCochains.representation G X ℂˣ}
     {ψ : ScalarCocycle (MulAction.stabilizer G x₀)} (hψ : groupCohomology.IsMulCocycle₂ ψ)
-    (hL : (ad.rescale γ).lSymbol (fd.rescale β) = K.inducedLSymbol ψ) :
-    LSymbol.IsBlockIndependent (ad.lSymbol fd) ↔
+    (hL : (ad.rescale c).lSymbol (fd.rescale β) = K.inducedLSymbol ψ) :
+    PermutationCochains.IsBlockIndependent (ad.lSymbol fd) ↔
       groupCohomology.H2π _
           (ScalarCocycle.circlePhaseMathlibCocycle
             (groupCohomology.cocyclesOfIsMulCocycle₂ hψ)) ∈
         Set.range (groupCohomology.map (MulAction.stabilizer G x₀).subtype
           (circleRepresentationRes (MulAction.stabilizer G x₀).subtype) 2) := by
-  rw [← LSymbol.isBlockIndependent_gauge_iff β γ, ← lSymbol_rescale hF hA hD hperm, hL]
+  rw [← PermutationCochains.isBlockIndependent_gauge_iff β c, ← lSymbol_rescale hF hA hD hperm,
+    hL]
   exact K.inducedLSymbol_isBlockIndependent_iff_circle hψ
 
 end BlockActionData

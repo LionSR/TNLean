@@ -153,21 +153,23 @@
 
 \begin{lemma}[L-symbols of matrix action tensors]
     \label{thm:mpug_l_symbols_action_matrices}
-    \lean{LSymbol.isCompatible_one_of_mul_eq_smul,
-        LSymbol.isNormalized_of_mul_eq_smul}
+    \lean{PermutationCochains.mem_cocycles₂_of_mul_eq_smul,
+        PermutationCochains.isNormalized₂_of_mul_eq_smul}
     \leanok
     \uses{def:mpug_l_symbols,def:mpug_l_normalized}
     Let $G$ act on $\mathsf X$, and let $S_{g,x}$ be nonzero square matrices
-    and $L^x_{g,h}$ nonzero scalars with
+    and $F$ be a permutation two-cochain with label coordinates $L^x_{g,h}$
+    satisfying
     \begin{align}
         S_{g,hx}S_{h,x} & =L^x_{g,h}S_{gh,x}
         \label{eq:mpug_action_matrix_l_symbols}
     \end{align}
     for all $g,h\in G$ and $x\in\mathsf X$, as for an onsite symmetry moved to
     the virtual level of each block
-    \cite[lines~4363--4368]{FrancoRubio2025MPUGauging}. Then $L$ is compatible
-    with the trivial three-cochain. If in addition $S_{e,x}=\Id$ for every $x$,
-    then $L$ is normalized.
+    \cite[lines~4363--4368]{FrancoRubio2025MPUGauging}. Then $F$ is a
+    two-cocycle in the permutation-coefficient cochain complex (equivalently,
+    $L$ is compatible with the trivial three-cochain). If in addition
+    $S_{e,x}=\Id$ for every $x$, then $F$ is normalized.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -199,8 +201,8 @@
         MPSTensor.z4z2LSymbol,
         MPSTensor.coe_z4z2LSymbol,
         MPSTensor.z4z2ActionMatrix_mul,
-        MPSTensor.z4z2LSymbol_isCompatible,
-        MPSTensor.z4z2LSymbol_isNormalized,
+        MPSTensor.z4z2LSymbol_mem_cocycles₂,
+        MPSTensor.z4z2LSymbol_isNormalized₂,
         MPSTensor.z4z2LSymbol_pow_four,
         MPSTensor.z4z2U,
         MPSTensor.z4z2V,
@@ -374,7 +376,7 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
         ControlledZGauging.zeroState_isNormal,
         ControlledZGauging.mpv_zeroState,
         ControlledZGauging.fixesMPV_zeroState,
-        ControlledZGauging.isTrivialGaugeClass_omega_czFamily,
+        ControlledZGauging.isMulCoboundary₃_omega_czFamily,
         ControlledZGauging.czFamily_anomalyClass_eq_zero}
     \leanok
     \uses{def:mpug_controlled_z_tensor,thm:mpug_anomaly_obstruction,def:mpug_anomaly_class,thm:mps_forced_column_normality}
@@ -383,7 +385,7 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
     $U=\prod_j\mathrm{CZ}_{j,j+1}$, and $U^2=\Id$. The tensor $M$ is normal, so
     $\{\Id,M\}$ represents $\Z_2$ exactly by normal tensors. The product state
     $\ket{0\cdots0}$ is normal and fixed by $U$. Hence, for every choice of
-    fusion tensors, the anomaly three-cocycle has trivial gauge class and the
+    fusion tensors, the anomaly three-cocycle is a three-coboundary and the
     anomaly class in $H^3(\Z_2,\C^\times)$ vanishes, as stated at
     \cite[line~3873]{FrancoRubio2025MPUGauging}.
 \end{lemma}
@@ -2361,24 +2363,24 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
 \begin{lemma}[The CZX anomaly class is nonzero]
     \label{thm:mpug_czx_anomaly_class}
     \lean{MPOTensor.CZX.cyclicInvariant_omega,
-        MPOTensor.CZX.not_isTrivialGaugeClass_omega,
+        MPOTensor.CZX.not_isMulCoboundary₃_omega,
         MPOTensor.CZX.family_anomalyClass_ne_zero}
     \leanok
     \discussion{7354}
     \uses{thm:mpug_czx_anomaly,def:mpug_anomaly_class,cor:mpug_anomaly_class}
     For every choice of fusion tensors of the CZX representation,
-    $\omega(g,e,g)\,\omega(g,g,g)=-1$. Hence the anomaly three-cocycle is not
-    cohomologous to the constant cochain one, and the anomaly class in
-    $H^3(\Z_2,\C^\times)$ is nonzero.
+    $\omega(g,e,g)\,\omega(g,g,g)=-1$. Hence the anomaly three-cocycle is not a
+    three-coboundary, and the anomaly class in $H^3(\Z_2,\C^\times)$ is
+    nonzero.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpug_czx_anomaly,cor:mpug_anomaly_class}
-    The product $\omega(g,e,g)\,\omega(g,g,g)$ is invariant under the scalar
-    gauge action of the fusion tensors because $g^2=e$, and every two choices
-    of fusion tensors differ by that action. For the fusion tensors of
-    Lemma~\ref{thm:mpug_czx_anomaly} it equals $1\cdot(-1)$. A trivial gauge
-    class would make it one.
+    The product $\omega(g,e,g)\,\omega(g,g,g)$ is invariant under
+    multiplication by three-coboundaries because $g^2=e$, and every two choices
+    of fusion tensors yield three-cocycles whose ratio is a coboundary. For the
+    fusion tensors of Lemma~\ref{thm:mpug_czx_anomaly} it equals $1\cdot(-1)$.
+    A three-coboundary would make it one.
 \end{proof}
 
 \begin{lemma}[The two blocked GHZ sectors are permuted]
@@ -2436,7 +2438,7 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
         MPOTensor.CZX.fuseV_gen_gen,
         MPOTensor.CZX.isDressedProportional_actV_fuseV_gen_gen,
         MPOTensor.CZX.lSymbol_one_one,
-        MPOTensor.CZX.blockActionData_isCompatible,
+        MPOTensor.CZX.blockActionData_d₂₃_lSymbol,
         MPOTensor.CZX.blockActionData_lSymbol}
     \leanok
     \discussion{7354}

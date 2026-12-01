@@ -36,8 +36,8 @@ three-cocycle is the coboundary of `v⁻¹`.
 
 * `MPOTensor.GroupFamily.bondDim_eq_one_of_closed_fusion`: every bond dimension is one.
 * `MPOTensor.GroupFamily.isOnSite_of_closed_fusion`: the representation is on-site.
-* `MPOTensor.GroupFamily.FusionData.isTrivialGaugeClass_omega_of_closed_fusion`: the
-  three-cocycle has trivial class.
+* `MPOTensor.GroupFamily.FusionData.isMulCoboundary₃_omega_of_closed_fusion`: the
+  three-cocycle is a multiplicative three-coboundary.
 * `MPOTensor.GroupFamily.anomalyClass_eq_zero_of_closed_fusion`: the anomaly class in
   `H³(G, ℂˣ)` vanishes.
 
@@ -330,23 +330,26 @@ Scalar three-cochains are indexed by groups in `Type`. -/
 
 namespace GroupFamily
 
+open scoped ScalarCohomology
+
 variable {G : Type} [Group G] {F : GroupFamily G (Fin d)}
 
 /-- **Closed fusion forces a trivial three-cocycle.** For an injective matrix product operator
 representation of a group with `U_g U_h = U_{gh}`, `U_e = 1`, and closed fusion, the anomaly
-three-cocycle `ω` of the fusion tensors has trivial class: with every bond dimension one, the
-fusion tensors are nonzero scalars `v(g,h)` and `ω` is the coboundary of `v⁻¹`.
+three-cocycle `ω` of the fusion tensors is a multiplicative three-coboundary: with every bond
+dimension one, the fusion tensors are nonzero scalars `v(g,h)` and `ω` is the coboundary of
+`v⁻¹`.
 
 Source: arXiv:2203.12563, Lemma, `Papers/2203.12563/REsubmission.tex` lines 1211--1213 ("In
 particular, the MPO representation is characterized by a trivial `3`-cocycle"), with the
 three-cocycle of the fusion tensors of arXiv:2502.20257, `main.tex` lines 1506--1545. -/
-theorem FusionData.isTrivialGaugeClass_omega_of_closed_fusion
+theorem FusionData.isMulCoboundary₃_omega_of_closed_fusion
     (hinj : ∀ g, Kraus.IsInjective (F.tensor g))
     (hone : ∀ N, 0 < N → mpo (F.tensor 1) N = 1)
     (hmul : ∀ g h N, 0 < N →
       mpo (F.tensor g) N * mpo (F.tensor h) N = mpo (F.tensor (g * h)) N)
     {fd : FusionData F} (hfd : fd.IsClosed) :
-    ScalarThreeCochain.IsTrivialGaugeClass fd.omega := by
+    groupCohomology.IsMulCoboundary₃ fd.omega := by
   have hχ := bondDim_eq_one_of_closed_fusion hinj hone hfd
   have hF : F.IsNormalRepresentation := ⟨fun g ↦ (hinj g).isNormal, hmul⟩
   have hc : ∀ g, (F.bondDim g : ℂ) = 1 := fun g ↦ by rw [hχ]; norm_num
@@ -360,7 +363,8 @@ theorem FusionData.isTrivialGaugeClass_omega_of_closed_fusion
     have : entrySum (fd.V g h) = 0 := h0
     rw [this, zero_mul] at key
     exact one_ne_zero key
-  have hω : ∀ g h k, (fd.omega g h k : ℂ) = v (g * h) k * v g h / (v g (h * k) * v h k) := by
+  have hω : ∀ g h k, (fd.omega (g, h, k) : ℂ) =
+      v (g * h) k * v g h / (v g (h * k) * v h k) := by
     intro g h k
     have := sub (F.bondDim (g * h * k)) (hχ _)
     have := sub (F.bondDim g * F.bondDim h * F.bondDim k) (by rw [hχ, hχ, hχ])
@@ -385,11 +389,10 @@ theorem FusionData.isTrivialGaugeClass_omega_of_closed_fusion
         apply_eq_entrySum (fd.rightV g h k), hL, hR, smul_eq_mul,
         div_mul_cancel₀ _ (mul_ne_zero (hv _ _) (hv _ _))]
     rw [hLR, Matrix.smul_mul]
-  refine ⟨fun p ↦ (Units.mk0 (v p.1 p.2) (hv p.1 p.2))⁻¹, funext fun g ↦ funext fun h ↦
-    funext fun k ↦ Units.ext ?_⟩
-  simp only [ScalarThreeCochain.fusionGauge, ScalarThreeCochain.coboundary, Units.val_mul,
-    Units.val_div_eq_div_val, Units.val_inv_eq_inv_val, Units.val_mk0, mul_one,
-    hω]
+  rw [← div_one fd.omega, ScalarCohomology.isMulCoboundary₃_div_iff]
+  refine ⟨fun p ↦ (Units.mk0 (v p.1 p.2) (hv p.1 p.2))⁻¹, fun g h k ↦ Units.ext ?_⟩
+  simp only [Pi.one_apply, mul_one, Units.val_mul, Units.val_div_eq_div_val,
+    Units.val_inv_eq_inv_val, Units.val_mk0, hω]
   have := hv g h; have := hv (g * h) k; have := hv g (h * k); have := hv h k
   field_simp
 
@@ -406,8 +409,8 @@ theorem anomalyClass_eq_zero_of_closed_fusion {G : Type} [Group G] {F : GroupFam
     (hone : ∀ N, 0 < N → mpo (F.tensor 1) N = 1)
     {fd : FusionData F} (hfd : fd.IsClosed) :
     hF.anomalyClass = 0 :=
-  (FusionData.isTrivialGaugeClass_omega_iff hF fd).1
-    (FusionData.isTrivialGaugeClass_omega_of_closed_fusion hinj hone hF.operator_mul hfd)
+  (FusionData.isMulCoboundary₃_omega_iff hF fd).1
+    (FusionData.isMulCoboundary₃_omega_of_closed_fusion hinj hone hF.operator_mul hfd)
 
 end GroupFamily
 

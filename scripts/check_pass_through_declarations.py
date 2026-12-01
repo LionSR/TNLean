@@ -262,8 +262,6 @@ def pass_throughs(sources: Mapping[str, str]) -> dict[str, str]:
 PASS_THROUGH: frozenset[str] = frozenset(
     {
         "MPSTensor.HasNNCPHGroundSpaces.hasParentHamiltonianGroundSpaceSpanning",
-        "TNLean.Algebra.RestrictedFusionGauge.fusionGauge_one",
-        "TNLean.Algebra.RestrictedScalarGauge.gauge_one",
         "TNLean.PEPS.EncodedFrame.PairwiseDisjointOuter.of_cons",
     }
 )

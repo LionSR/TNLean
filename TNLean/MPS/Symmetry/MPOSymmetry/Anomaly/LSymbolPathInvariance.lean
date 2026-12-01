@@ -52,28 +52,34 @@ theorem isMulCoboundary₂_div_of_continuous_cocyclePath
     groupCohomology.IsMulCoboundary₂ (ω 1 / ω 0) := by
   classical
   let _ : Fintype G := Fintype.ofFinite G
-  let Ω : unitInterval → LSymbol G Unit := fun t _ g h ↦ ω t (g, h)
-  have hΩ (t : unitInterval) : LSymbol.IsGeneralizedCocycle (Ω t) := by
+  let F : unitInterval → G × G → PermutationCochains.representation G Unit ℂˣ :=
+    fun t ↦ PermutationCochains.constCochain (G := G) (X := Unit) (ω t)
+  have hF (t : unitInterval) :
+      F t ∈ groupCohomology.cocycles₂ (PermutationCochains.representation G Unit ℂˣ) := by
+    rw [PermutationCochains.mem_cocycles₂_iff_label]
     intro x g h k
-    simpa only [Ω, one_mul] using ((isMulCocycle₂_iff (ω t)).1 (hω t) g h k).symm
-  have hmatrix (g : G) : Continuous fun t ↦ LSymbol.regularMatrix (Ω t) g () := by
+    simpa only [F, PermutationCochains.twoCochainEquiv_symm_constCochain] using
+      ((isMulCocycle₂_iff (ω t)).1 (hω t) g h k).symm
+  have hmatrix (g : G) : Continuous fun t ↦ PermutationCochains.regularMatrix (F t) g () := by
     apply continuous_pi
     intro i
     apply continuous_pi
     intro k
     by_cases hik : i = g * k
-    · simpa only [LSymbol.regularMatrix, hik, ↓reduceIte, Ω] using hc g k
-    · simpa only [LSymbol.regularMatrix, hik, ↓reduceIte] using
+    · simpa only [PermutationCochains.regularMatrix_apply_of_eq _ _ _ _ _ hik, F,
+        PermutationCochains.twoCochainEquiv_symm_constCochain] using hc g k
+    · simpa only [PermutationCochains.regularMatrix_apply_of_ne _ _ _ _ _ hik] using
         (continuous_const : Continuous fun _ : unitInterval ↦ (0 : ℂ))
   apply MPSTensor.projectiveFactor_endpoints_cohomologous_of_det_path (D := Fintype.card G)
-    Fintype.card_pos ω (fun t g ↦ LSymbol.regularDeterminant (Ω t) g ()) hc
+    Fintype.card_pos ω (fun t g ↦ PermutationCochains.regularDeterminant (F t) g ()) hc
   · intro g
     exact (hmatrix g).matrix_det
   · intro t g
-    exact LSymbol.regularDeterminant_ne_zero (Ω t) g ()
+    exact PermutationCochains.regularDeterminant_ne_zero (F t) g ()
   · intro t g h
-    have heq := congrArg Matrix.det (LSymbol.regularMatrix_mul (hΩ t) () g h)
-    simpa only [Matrix.det_mul, Matrix.det_smul, LSymbol.regularDeterminant, Ω] using heq
+    have heq := congrArg Matrix.det (PermutationCochains.regularMatrix_mul (hF t) () g h)
+    simpa only [Matrix.det_mul, Matrix.det_smul, PermutationCochains.regularDeterminant, F,
+      PermutationCochains.twoCochainEquiv_symm_constCochain] using heq
 
 /-- The native degree-two classes at the ends of a continuous finite-group cocycle path
 are equal. This concerns cocycles; existence of a continuous cocycle along a physical
@@ -199,16 +205,18 @@ theorem continuous_lSymbol
     (hc : Continuous A) (hV : ∀ g, Continuous fun x ↦ (ad x).V g)
     (hA : ∀ x, Kraus.IsNormal (A x)) (hD : 0 < D)
     (hinv : ∀ x g, FixesMPV (F.tensor g) (A x)) (g h : G) :
-    Continuous fun x ↦ ((ad x).lSymbol fd () g h : ℂ) := by
+    Continuous fun x ↦
+      ((PermutationCochains.twoCochainEquiv.symm ((ad x).lSymbol fd) () g h : ℂˣ) : ℂ) := by
   choose W hW using fun x ↦ (ad x).exists_isReduction_actV g h
   choose W' hW' using fun x ↦ (ad x).exists_isReduction_fuseV fd g h
-  exact MPTensor.continuous_dressedScalar_of_reductions
-    (fun x ↦ actTensor (mulTensor (F.tensor g) (F.tensor h)) (A x)) A
-    (fun x ↦ (ad x).actV g h) (fun x ↦ (ad x).fuseV fd g h) W W'
-    (continuous_actTensor_family _ A hc) (continuous_actV ad hV g h)
-    (continuous_fuseV fd ad hV g h) hW hW' hA hD
-    (fun x ↦ ((hinv x g).mulTensor (hinv x h)).sameMPV₂Pos_actTensor
-      (MPTensor.SameMPV₂Pos.refl (A x)))
+  simpa only [twoCochainEquiv_symm_lSymbol] using
+    MPTensor.continuous_dressedScalar_of_reductions
+      (fun x ↦ actTensor (mulTensor (F.tensor g) (F.tensor h)) (A x)) A
+      (fun x ↦ (ad x).actV g h) (fun x ↦ (ad x).fuseV fd g h) W W'
+      (continuous_actTensor_family _ A hc) (continuous_actV ad hV g h)
+      (continuous_fuseV fd ad hV g h) hW hW' hA hD
+      (fun x ↦ ((hinv x g).mulTensor (hinv x h)).sameMPV₂Pos_actTensor
+        (MPTensor.SameMPV₂Pos.refl (A x)))
 
 /-- The common associator cancels between the actual L-symbols of two invariant states,
 so their ratio satisfies Mathlib's scalar two-cocycle condition. This requires neither
@@ -219,12 +227,20 @@ theorem relative_lSymbol_isMulCocycle₂
     (hinvA : ∀ g, FixesMPV (F.tensor g) A) (hinvB : ∀ g, FixesMPV (F.tensor g) B)
     (fd : FusionData F) (ad : ActionData F A) (bd : ActionData F B) :
     groupCohomology.IsMulCocycle₂
-      (fun p : G × G ↦ ad.lSymbol fd () p.1 p.2 / bd.lSymbol fd () p.1 p.2) := by
+      (fun p : G × G ↦
+        PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) () p.1 p.2 /
+          PermutationCochains.twoCochainEquiv.symm (bd.lSymbol fd) () p.1 p.2) := by
+  have hd : groupCohomology.d₂₃ (PermutationCochains.representation G Unit ℂˣ)
+      (ad.lSymbol fd - bd.lSymbol fd) = 0 := by
+    rw [map_sub, ad.d₂₃_lSymbol hF hA hD hinvA, bd.d₂₃_lSymbol hF hB hE hinvB, sub_self]
+  have hmem : ad.lSymbol fd - bd.lSymbol fd ∈
+      groupCohomology.cocycles₂ (PermutationCochains.representation G Unit ℂˣ) := hd
   apply (isMulCocycle₂_iff _).2
   intro g h k
-  have hr := (ad.isCompatible_lSymbol (fd := fd) hF hA hD hinvA).mul_inv_one
-    (bd.isCompatible_lSymbol (fd := fd) hF hB hE hinvB) () g h k
-  simpa only [Pi.mul_apply, Pi.inv_apply, one_mul, div_eq_mul_inv] using hr.symm
+  have hr := (PermutationCochains.mem_cocycles₂_iff_label _).1 hmem () g h k
+  have hk : k • () = () := Subsingleton.elim _ _
+  rw [hk] at hr
+  simpa only [PermutationCochains.twoCochainEquiv_symm_sub] using hr.symm
 
 /-- Actual relative action classes are constant along continuous normal invariant tensor
 paths of fixed positive dimensions, when their left action caps are continuous. The
@@ -249,13 +265,16 @@ theorem relative_lSymbol_endpoints_H2π_eq [Finite G]
         (relative_lSymbol_isMulCocycle₂ hF (hA 0) (hB 0) hD hE
           (hinvA 0) (hinvB 0) fd (ad 0) (bd 0))) := by
   apply TNLean.Algebra.H2π_eq_of_continuous_cocyclePath
-    (fun t p ↦ (ad t).lSymbol fd () p.1 p.2 / (bd t).lSymbol fd () p.1 p.2)
+    (fun t p ↦
+      PermutationCochains.twoCochainEquiv.symm ((ad t).lSymbol fd) () p.1 p.2 /
+        PermutationCochains.twoCochainEquiv.symm ((bd t).lSymbol fd) () p.1 p.2)
     (fun t ↦ relative_lSymbol_isMulCocycle₂ hF (hA t) (hB t) hD hE
       (hinvA t) (hinvB t) fd (ad t) (bd t))
   intro g h
   convert (continuous_lSymbol fd A ad hcA hV hA hD hinvA g h).div
       (continuous_lSymbol fd B bd hcB hV' hB hE hinvB g h)
-      (fun t ↦ ((bd t).lSymbol fd () g h).ne_zero) using 1
+      (fun t ↦ (PermutationCochains.twoCochainEquiv.symm ((bd t).lSymbol fd) () g h).ne_zero)
+      using 1
   funext t
   exact Units.val_div_eq_div_val _ _
 

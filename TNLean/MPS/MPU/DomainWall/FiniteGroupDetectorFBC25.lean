@@ -265,7 +265,7 @@ theorem exists_fbc25Detector_mulVec_eq_inv_cyclicInvariant
       detectorTransportWord (fbc25ForwardOp (F.tensor g) el er S.Y₂ S.Y₁ geom)
           (fbc25UndoOp (F.tensor g) el er S.Y₂ S.Y₁ geom) m *ᵥ
           MPTensor.mpv (N := geom.chainLen) (A x) =
-        (((ScalarThreeCochain.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) •
+        (((ScalarCohomology.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) •
           MPTensor.mpv (N := geom.chainLen) (A x) := by
   intro hrank el er S
   have : NeZero d := hF.toIsRawRepresentation.neZero_phys F
@@ -303,7 +303,7 @@ theorem exists_fbc25Detector_expectation_eq_inv_cyclicInvariant
           (detectorTransportWord (fbc25ForwardOp (F.tensor g) el er S.Y₂ S.Y₁ geom)
             (fbc25UndoOp (F.tensor g) el er S.Y₂ S.Y₁ geom) m *ᵥ
             MPTensor.mpv (N := geom.chainLen) (A x)) =
-        (((ScalarThreeCochain.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) *
+        (((ScalarCohomology.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) *
           (star (MPTensor.mpv (N := geom.chainLen) (A x)) ⬝ᵥ
             MPTensor.mpv (N := geom.chainLen) (A x)) := by
   intro hrank el er S
@@ -327,7 +327,7 @@ theorem exists_fbc25Z2Detector_mulVec_eq_inv_cyclicInvariant
       detectorTransportWord (fbc25ForwardOp (F.tensor g) el er S.Y₂ S.Y₁ geom)
           (fbc25UndoOp (F.tensor g) el er S.Y₂ S.Y₁ geom) 2 *ᵥ
           MPTensor.mpv (N := geom.chainLen) (A x) =
-        (((ScalarThreeCochain.cyclicInvariant fd.omega g 2)⁻¹ : ℂˣ) : ℂ) •
+        (((ScalarCohomology.cyclicInvariant fd.omega g 2)⁻¹ : ℂˣ) : ℂ) •
           MPTensor.mpv (N := geom.chainLen) (A x) :=
   exists_fbc25Detector_mulVec_eq_inv_cyclicInvariant hF hCF fd hA hD hperm
     (by simpa [sq] using hg) x

@@ -37,10 +37,10 @@ fusion and action multiplicities of the group case (GLM23, lines 640--683).
 * `MPOTensor.groupLScalar_ne_zero`: the scalar L entries do not vanish.
 * `MPOTensor.groupFScalar_mul_groupLScalar`: the coupled pentagon in the
   group case.
-* `MPOTensor.exists_lSymbol_isCompatible_of_group`: the scalar L-symbols are
-  compatible with the scalar F-symbols.
-* `MPOTensor.isTrivialGaugeClass_of_group_of_forall_smul_eq`: a block fixed
-  by the whole group forces a trivial gauge class.
+* `MPOTensor.exists_d₂₃_eq_constCochain_of_group`: the permutation two-cochain
+  of scalar L-symbols has differential equal to the constant scalar F-symbol.
+* `MPOTensor.isMulCoboundary₃_of_group_of_forall_smul_eq`: a block fixed by
+  the whole group forces the scalar F-symbol to be a three-coboundary.
 
 ## References
 
@@ -50,7 +50,7 @@ fusion and action multiplicities of the group case (GLM23, lines 640--683).
 * arXiv:2502.20257, `eq:omega_and_Ls`, for the scalar compatibility.
 -/
 
-open scoped Matrix BigOperators
+open scoped Matrix BigOperators ScalarCohomology
 
 namespace MPOTensor
 
@@ -226,20 +226,22 @@ theorem groupFScalar_mul_groupLScalar
 variable (O A) in
 include hF hA hInjA hD hneA in
 /-- **The group specialization of the L- and F-symbols.** For the group
-fusion and action multiplicities, the scalar L entries form a scalar
-L-symbol and the scalar F entries a scalar three-cochain, and the
-multiplicity coupled pentagon is the scalar compatibility
-`Lˣ_{g,hk} Lˣ_{h,k} = ω(g,h,k) L^{k·x}_{g,h} Lˣ_{gh,k}`
-(arXiv:2502.20257, `eq:omega_and_Ls`). The state has at least one block;
-its nonvanishing L entries make the F entries nonzero. Source: GLM23,
-`coupledpent`, lines 554--562, and the group case, lines 640--720. -/
-theorem exists_lSymbol_isCompatible_of_group [Nonempty X]
+fusion and action multiplicities, the scalar L entries form a permutation
+two-cochain `F` and the scalar F entries a scalar three-cochain `ω`, and the
+multiplicity coupled pentagon is the differential identity
+`d₂₃ F = constCochain ω` (arXiv:2502.20257, `eq:omega_and_Ls`). The state has
+at least one block; its nonvanishing L entries make the F entries nonzero.
+Source: GLM23, `coupledpent`, lines 554--562, and the group case, lines
+640--720. -/
+theorem exists_d₂₃_eq_constCochain_of_group [Nonempty X]
     (hInjO : ∀ a, Kraus.IsInjective (O a)) (hχ : ∀ a, 0 < χ a)
     (hneO : MPSTensor.BlocksNotGaugePhaseEquiv O) :
-    ∃ (L : LSymbol G X) (ω : ScalarThreeCochain G),
-      (∀ x g h, (L x g h : ℂ) = groupLScalar eG eX hN hM WF VA WA x g h) ∧
-      (∀ g h k, (ω g h k : ℂ) = groupFScalar eG hN VF WF g h k) ∧
-      L.IsCompatible ω := by
+    ∃ (F : G × G → PermutationCochains.representation G X ℂˣ) (ω : G × G × G → ℂˣ),
+      (∀ x g h, ((PermutationCochains.twoCochainEquiv.symm F x g h : ℂˣ) : ℂ) =
+        groupLScalar eG eX hN hM WF VA WA x g h) ∧
+      (∀ g h k, (ω (g, h, k) : ℂ) = groupFScalar eG hN VF WF g h k) ∧
+      groupCohomology.d₂₃ (PermutationCochains.representation G X ℂˣ) F =
+        PermutationCochains.constCochain (G := G) (X := X) ω := by
   have hL := groupLScalar_ne_zero eG eX hN hM VF WF VA WA hF hA hInjA hD hneA
   have hP := groupFScalar_mul_groupLScalar eG eX hN hM VF WF VA WA O A hF hA hInjA hD hneA
     hInjO hχ hneO
@@ -249,8 +251,13 @@ theorem exists_lSymbol_isCompatible_of_group [Nonempty X]
     have := hP x g h k
     rw [hzero, mul_zero] at this
     exact mul_ne_zero (hL _ _ _) (hL _ _ _) this.symm
-  refine ⟨fun x g h ↦ Units.mk0 _ (hL x g h), fun g h k ↦ Units.mk0 _ (hω g h k),
-    fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl, fun x g h k ↦ ?_⟩
+  refine ⟨PermutationCochains.twoCochainEquiv (fun x g h ↦ Units.mk0 _ (hL x g h)),
+    fun p ↦ Units.mk0 _ (hω p.1 p.2.1 p.2.2),
+    fun x g h ↦ by rw [Equiv.symm_apply_apply]; rfl,
+    fun _ _ _ ↦ rfl, ?_⟩
+  rw [PermutationCochains.d₂₃_eq_constCochain_iff]
+  intro x g h k
+  simp only [Equiv.symm_apply_apply]
   apply Units.ext
   simp only [Units.val_mul, Units.val_mk0]
   rw [mul_comm (groupLScalar eG eX hN hM WF VA WA x g (h * k)), ← hP x g h k]
@@ -263,17 +270,17 @@ block is fixed by the whole group, in particular if the state has a single
 injective block acted on without multiplicity, then the scalar F-symbol of
 the exact fusion maps is a three-coboundary: the MPO symmetry is
 non-anomalous. Source: GLM23, lines 607--636; arXiv:2502.20257, line 1925. -/
-theorem isTrivialGaugeClass_of_group_of_forall_smul_eq
+theorem isMulCoboundary₃_of_group_of_forall_smul_eq
     (hInjO : ∀ a, Kraus.IsInjective (O a)) (hχ : ∀ a, 0 < χ a)
     (hneO : MPSTensor.BlocksNotGaugePhaseEquiv O)
     (x : X) (hfix : ∀ g : G, g • x = x) :
-    ∃ ω : ScalarThreeCochain G,
-      (∀ g h k, (ω g h k : ℂ) = groupFScalar eG hN VF WF g h k) ∧
-      ScalarThreeCochain.IsTrivialGaugeClass ω := by
+    ∃ ω : G × G × G → ℂˣ,
+      (∀ g h k, (ω (g, h, k) : ℂ) = groupFScalar eG hN VF WF g h k) ∧
+      groupCohomology.IsMulCoboundary₃ ω := by
   have : Nonempty X := ⟨x⟩
-  obtain ⟨L, ω, -, hω, hLω⟩ := exists_lSymbol_isCompatible_of_group eG eX hN hM VF WF VA WA
+  obtain ⟨F, ω, -, hω, hFω⟩ := exists_d₂₃_eq_constCochain_of_group eG eX hN hM VF WF VA WA
     O A hF hA hInjA hD hneA hInjO hχ hneO
-  exact ⟨ω, hω, LSymbol.isTrivialGaugeClass_of_isCompatible_of_forall_smul_eq
-    hLω x hfix⟩
+  exact ⟨ω, hω, PermutationCochains.isMulCoboundary₃_of_d₂₃_eq_const_of_forall_smul_eq
+    hFω x hfix⟩
 
 end MPOTensor

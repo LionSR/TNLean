@@ -652,7 +652,7 @@ proved here.
         Z3Anomalous.z3FusionData_omega_gen_gen_gen,
         Z3Anomalous.z3FusionData_omega_gen_sq_gen,
         Z3Anomalous.cyclicInvariant_omega_z3,
-        Z3Anomalous.not_isTrivialGaugeClass_omega_z3,
+        Z3Anomalous.not_isMulCoboundary₃_omega_z3,
         Z3Anomalous.family_anomalyClass_ne_zero}
     \leanok
     \uses{thm:asymex_z3anomalous_family,thm:asymex_z3anomalous_normal,thm:asymex_z3anomalous_uu_compression,thm:asymex_z3anomalous_ud_compression,thm:mpug_anomaly_three_cochain_spec,thm:mpug_anomaly_three_cocycle_gauge,thm:mpug_cyclic_invariant_gauge,def:mpug_anomaly_class}
@@ -674,7 +674,7 @@ proved here.
     \end{align}
     where $\omega_{\mathrm{an}}$ is the anomaly three-cochain. The same
     product equals $\omega^2$ for every choice of fusion tensors, and the
-    anomaly three-cocycle is not cohomologous to the constant cochain one:
+    anomaly three-cocycle is not a three-coboundary:
     the anomaly class in $H^3(\Z_3,\C^\times_{\mathrm{triv}})$ is nonzero.
 \end{lemma}
 
@@ -687,9 +687,9 @@ proved here.
     differ by $\omega^2$, respectively agree. These are identities over
     $\Z[\omega]$ checked letter by letter, and induction on the word gives
     the dressed identities. For $(g,e,g)$ both trees are the fusion tensor
-    of $M\otimes M$. The product is invariant under the fusion-tensor gauge
-    action because $g^3=e$, and $\omega^2\neq1$. Since the anomaly
-    three-cocycle is not cohomologous to the constant cochain one,
+    of $M\otimes M$. The product is invariant under multiplication by a
+    three-coboundary because $g^3=e$, and $\omega^2\neq1$. Since the anomaly
+    three-cocycle is not a three-coboundary,
     Corollary~\ref{cor:mpug_anomaly_class} shows that its class is nonzero.
 \end{proof}
 
@@ -730,7 +730,7 @@ not a discrepancy between the two definitions of the anomaly.
         \texorpdfstring{$\omega_2$}{omega2}]
     \label{thm:asymex_z3anomalous_cocycle_family_class}
     \lean{Z3Anomalous.cocycleFusionData, Z3Anomalous.cocycleFusionData_omega,
-        ScalarThreeCochain.cyclicCocycle_inv,
+        ScalarCohomology.cyclicCocycle_inv,
         Z3Anomalous.cyclicInvariant_cocycleFusionData,
         Z3Anomalous.domainWallPhase_cocycleFusionData,
         Z3Anomalous.cocycleFamily_not_isNormalRepresentation}
@@ -764,23 +764,24 @@ not a discrepancy between the two definitions of the anomaly.
     \lean{Z3Anomalous.eisensteinOmega_eq_rootOfUnity,
         Z3Anomalous.orderOf_z3Gen,
         Z3Anomalous.cyclicInvariant_omega_z3_eq_cyclicCocycle_two,
-        Z3Anomalous.not_cohomologousTo_cyclicCocycle_omega_z3,
+        Z3Anomalous.H3π_omega_z3_ne_cyclicCocycle,
         Z3Anomalous.domainWallPhase_omega_z3,
-        Z3Anomalous.cohomologousTo_cyclicCocycle_two_omega_z3,
+        Z3Anomalous.H3π_omega_z3_eq_cyclicCocycle_two,
         Z3Anomalous.anomalyClass_family_eq_cyclicCocycle_two}
     \leanok
     \uses{thm:asymex_z3anomalous_anomaly_class,thm:asymex_group_cocycle_cyclic_domain_wall,thm:asymex_group_cocycle_cyclic_classes}
     For every choice of fusion tensors, the anomaly three-cochain
     $\omega_{\mathrm{an}}$ of the family has, at the generator $g$, the same
     cyclic invariant as the cocycle $\omega_2$ of
-    Definition~\ref{def:asymex_group_cocycle_cyclic} for $n=3$, and it is not
-    cohomologous to $\omega_j$ for $j\not\equiv2\pmod3$. Its domain-wall phase
-    is $P_g(\omega_{\mathrm{an}})=e^{2\pi\mathrm{i}/3}$, the entry $j=2$,
-    $a=1$ of the table of
-    Lemma~\ref{thm:asymex_group_cocycle_cyclic_domain_wall}. The
-    three-cochain $\omega_{\mathrm{an}}$ is cohomologous to $\omega_2$, so the
-    anomaly class of the family in $H^3(\Z_3,\C^\times_{\mathrm{triv}})$ is
-    $[\omega_2]$.
+    Definition~\ref{def:asymex_group_cocycle_cyclic} for $n=3$, and its class
+    in $H^3(\Z_3,\C^\times_{\mathrm{triv}})$ differs from $[\omega_j]$ for
+    every $j\not\equiv2\pmod3$. Its domain-wall phase is
+    $P_g(\omega_{\mathrm{an}})=e^{2\pi\mathrm{i}/3}$, the entry $j=2$, $a=1$
+    of the table of
+    Lemma~\ref{thm:asymex_group_cocycle_cyclic_domain_wall}. For every choice
+    of fusion tensors, $[\omega_{\mathrm{an}}]=[\omega_2]$ in
+    $H^3(\Z_3,\C^\times_{\mathrm{triv}})$, so the anomaly class of the family
+    is $[\omega_2]$.
 \end{corollary}
 
 \begin{proof}
@@ -789,12 +790,12 @@ not a discrepancy between the two definitions of the anomaly.
     The primitive cube root $\omega$ equals $e^{2\pi\mathrm{i}/3}=\zeta$, so
     the invariant $\omega^2$ of
     Lemma~\ref{thm:asymex_z3anomalous_anomaly_class} is $\zeta^2$, the
-    cyclic invariant of $\omega_2$ at $g$. The classes $\omega_j$ are
+    cyclic invariant of $\omega_2$ at $g$. The classes $[\omega_j]$ are
     separated by this invariant, and $P_g=I_{g,3}^{-1}=\zeta^{-2}=\zeta$
     because $g$ has order three. The cyclic invariant at the generator
-    determines the class by
+    determines the class in $H^3(\Z_3,\C^\times_{\mathrm{triv}})$ by
     Lemma~\ref{thm:asymex_group_cocycle_cyclic_classes}, so
-    $\omega_{\mathrm{an}}$ is cohomologous to $\omega_2$.
+    $[\omega_{\mathrm{an}}]=[\omega_2]$.
 \end{proof}
 
 \subsection{The condensation defect}%

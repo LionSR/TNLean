@@ -22,7 +22,7 @@ This file proves the operator and subspace statements; the anomaly class of the
 representation is identified in `TNLean.MPS.Examples.KleinSymmetryAnomaly`.
 
 The generic construction `MPOTensor.GroupCocycle.kleinEquiv` realizes the type-II
-cocycle `ScalarThreeCochain.kleinCocycle` on four-level sites. The operators here act on
+cocycle `ScalarCohomology.kleinCocycle` on four-level sites. The operators here act on
 qubits, so they are a different realization, and this file does not compare the two.
 -/
 

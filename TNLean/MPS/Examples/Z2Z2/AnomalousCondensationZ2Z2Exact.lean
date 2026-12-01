@@ -67,7 +67,7 @@ open scoped BigOperators Matrix
 
 namespace Z2Z2Condensation
 
-open MPOTensor MPOTensor.GroupCocycle ScalarThreeCochain
+open MPOTensor MPOTensor.GroupCocycle ScalarCohomology
 
 /-- The diagonal of the on-site dressing `(Z^{(2)})^{g₁}` on one two-qubit site: the sign
 `(−1)^{g₁ a₂}` at the site label `a`, whose second qubit is `a₂ = a.val % 2`. -/

@@ -19,7 +19,7 @@ every group element permutes them: `g` carries `e_{yz}` to `e_{gy,gz}` with a ph
   `∏_{k<n} B^g_{g^k(gx), g^k x} = ∏_{k<n} L^{gx}_{g,g^k} / L^x_{g,g^k} = (∏_{k<n} ω(g,g^k,g))⁻¹`,
   which is `∏_{i=1}^{n} ω⁻¹(g,g^i,g)` of the source. The middle product includes the factor
   `k = 0`, `L^{gx}_{g,1} / L^x_{g,1}`, which is one for the source's normalized L-symbols; the
-  source's range `1 ≤ k < n` is `LSymbol.prod_Ico_div_eq_inv_cyclicInvariant`.
+  source's range `1 ≤ k < n` is `PermutationCochains.prod_Ico_div_eq_inv_cyclicInvariant`.
   The interchange phase depends only on `ω`, so it is independent of the action tensors, the
   domain walls and the ground state `x`.
 * **The unbroken subgroup acts projectively** (lines 2028--2036). For `h₁, h₂` fixing both
@@ -48,7 +48,7 @@ regions; documented in `docs/paper-gaps/gs24_domain_wall_nondegenerate.tex`.
   `Intequiv`.
 * `MPOTensor.GroupFamily.BlockActionData.IsDomainWallFamily.mul_eq_of_fixed`: the projective
   action of the subgroup fixing the two blocks (Mathlib's `fixingSubgroup`), with the two-cocycle
-  of `LSymbol.ratioCocycle_isMulCocycle₂` (`TNLean/Algebra/LSymbolDomainWall.lean`).
+  of `PermutationCochains.ratioCocycle_isMulCocycle₂`.
 
 ## References
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
@@ -121,7 +121,9 @@ variable {ad : BlockActionData F A} {e : (y z : X) → Fin d → Matrix (Fin (D 
 theorem mul_eq (hB : ad.IsDomainWallFamily e B) (hA : ∀ x, Kraus.IsNormal (A x))
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) (g h : G) (y z : X) :
     B g (h • y) (h • z) * B h y z =
-      ((ad.lSymbol fd y g h / ad.lSymbol fd z g h : ℂˣ) : ℂ) * B (g * h) y z :=
+      ((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) y g h /
+        PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) z g h : ℂˣ) : ℂ) *
+        B (g * h) y z :=
   IsDomainWallAction.mul_eq (fd := fd) hA hperm (hB h y z) (hB g (h • y) (h • z))
     ((hB (g * h) y z).congr_target (mul_smul g h y) (mul_smul g h z))
 
@@ -135,10 +137,13 @@ theorem prod_eq_prod_lSymbol (hB : ad.IsDomainWallFamily e B) (hA : ∀ x, Kraus
     (x : X) :
     ∏ k ∈ Finset.range n, B g (g ^ k • g • x) (g ^ k • x) =
       ∏ k ∈ Finset.range n,
-        ((ad.lSymbol fd (g • x) g (g ^ k) / ad.lSymbol fd x g (g ^ k) : ℂˣ) : ℂ) := by
+        ((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) (g • x) g (g ^ k) /
+          PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g (g ^ k) : ℂˣ) : ℂ) := by
   set β : ℕ → ℂ := fun k ↦ B (g ^ k) (g • x) x
   have hstep : ∀ k, B g (g ^ k • g • x) (g ^ k • x) * β k =
-      ((ad.lSymbol fd (g • x) g (g ^ k) / ad.lSymbol fd x g (g ^ k) : ℂˣ) : ℂ) * β (k + 1) := by
+      ((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) (g • x) g (g ^ k) /
+        PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g (g ^ k) : ℂˣ) : ℂ) *
+        β (k + 1) := by
     intro k
     simp only [β, pow_succ']
     exact hB.mul_eq fd hA hperm g (g ^ k) (g • x) x
@@ -163,33 +168,34 @@ theorem prod_eq_inv_cyclicInvariant (hB : ad.IsDomainWallFamily e B)
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) {g : G} {n : ℕ} (hg : g ^ n = 1)
     (x : X) :
     ∏ k ∈ Finset.range n, B g (g ^ k • g • x) (g ^ k • x) =
-      (((ScalarThreeCochain.cyclicInvariant fd.omega g n)⁻¹ : ℂˣ) : ℂ) := by
-  rw [hB.prod_eq_prod_lSymbol fd hA hperm hg x, ← LSymbol.prod_div_eq_inv_cyclicInvariant
-    (isCompatible_lSymbol (fd := fd) (ad := ad) hF hA hD hperm) x hg, Units.coe_prod]
+      (((ScalarCohomology.cyclicInvariant fd.omega g n)⁻¹ : ℂˣ) : ℂ) := by
+  rw [hB.prod_eq_prod_lSymbol fd hA hperm hg x,
+    ← PermutationCochains.prod_div_eq_inv_cyclicInvariant
+      (d₂₃_lSymbol (fd := fd) (ad := ad) hF hA hD hperm) x hg, Units.coe_prod]
 
 /-- **The interchange phase is the domain-wall phase of the anomaly** (arXiv:2405.00439,
 `Intequiv`, `Papers/2405.00439/MPU-DW.tex` lines 2013--2023): for `g` of finite order,
 `∏_{k<o(g)} B^g_{g^k(gx), g^k x} = ∏_{i=1}^{o(g)} ω⁻¹(g,g^i,g)`, the phase
-`ScalarThreeCochain.domainWallPhase` of the anomaly three-cochain. -/
+`ScalarCohomology.domainWallPhase` of the anomaly three-cochain. -/
 theorem prod_eq_domainWallPhase (hB : ad.IsDomainWallFamily e B)
     (hF : F.IsNormalRepresentation) (hA : ∀ x, Kraus.IsNormal (A x)) (hD : ∀ x, 0 < D x)
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) (g : G) (x : X) :
     ∏ k ∈ Finset.range (orderOf g), B g (g ^ k • g • x) (g ^ k • x) =
-      (ScalarThreeCochain.domainWallPhase fd.omega g : ℂ) := by
+      (ScalarCohomology.domainWallPhase fd.omega g : ℂ) := by
   rw [hB.prod_eq_inv_cyclicInvariant fd hF hA hD hperm (pow_orderOf_eq_one g) x,
-    ScalarThreeCochain.domainWallPhase_eq_inv_cyclicInvariant]
+    ScalarCohomology.domainWallPhase_eq_inv_cyclicInvariant]
 
 /-- **The subgroup fixing two blocks acts projectively on the domain walls between them**
 (arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` lines 2028--2036): for `a, b` fixing `y` and
 `z`, `B^a_{y,z} B^b_{y,z} = α(a, b) B^{ab}_{y,z}` with the two-cocycle
-`α(a, b) = L^y_{a,b} / L^z_{a,b}` of `LSymbol.ratioCocycle_isMulCocycle₂`. The source
-states this on the subgroup fixing every block, which is contained in the subgroup here; see
-`docs/paper-gaps/gs24_unbroken_subgroup_stabilizer.tex` for the stabilizer reading. -/
+`α(a, b) = L^y_{a,b} / L^z_{a,b}` of `PermutationCochains.ratioCocycle_isMulCocycle₂`. The
+source states this on the subgroup fixing every block, which is contained in the subgroup here;
+see `docs/paper-gaps/gs24_unbroken_subgroup_stabilizer.tex` for the stabilizer reading. -/
 theorem mul_eq_of_fixed (hB : ad.IsDomainWallFamily e B) (hA : ∀ x, Kraus.IsNormal (A x))
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) {y z : X}
     (a b : fixingSubgroup G ({y, z} : Set X)) :
     B a y z * B b y z =
-      (LSymbol.ratioCocycle (ad.lSymbol fd) y z (a, b) : ℂ) * B (a * b : G) y z := by
+      (PermutationCochains.ratioCocycle (ad.lSymbol fd) y z (a, b) : ℂ) * B (a * b : G) y z := by
   have h := hB.mul_eq fd hA hperm a b y z
   rw [((mem_fixingSubgroup_iff G).mp b.2) y (by simp),
     ((mem_fixingSubgroup_iff G).mp b.2) z (by simp)] at h
@@ -203,7 +209,7 @@ theorem mul_eq_of_fixed_self (hB : ad.IsDomainWallFamily e B) (hA : ∀ x, Kraus
     (a b : fixingSubgroup G ({y, y} : Set X)) :
     B a y y * B b y y = B (a * b : G) y y := by
   rw [hB.mul_eq_of_fixed fd hA hperm a b]
-  simp [LSymbol.ratioCocycle]
+  simp [PermutationCochains.ratioCocycle]
 
 end IsDomainWallFamily
 

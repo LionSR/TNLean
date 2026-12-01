@@ -4,14 +4,23 @@
 
 \begin{definition}[L-symbols and compatibility]
     \label{def:mpug_l_symbols}
-    \lean{LSymbol,
-        LSymbol.IsCompatible}
+    \lean{PermutationCochains.permutationMulDistribMulAction,
+        PermutationCochains.representation,
+        PermutationCochains.representation_ρ_apply,
+        PermutationCochains.oneCochainEquiv,
+        PermutationCochains.twoCochainEquiv,
+        PermutationCochains.threeCochainEquiv,
+        PermutationCochains.constCochain,
+        PermutationCochains.d₂₃_eq_constCochain_iff}
     \leanok
     \uses{def:mpug_scalar_cochains}
-    Let $G$ act on a set $\mathsf X$. An $L$-symbol is a function
-    $L\colon \mathsf X\times G^2\to\C^\times$, written $L^x_{g,h}$.
-    It is compatible with a scalar $3$-cochain $\omega$ when, for every
-    $x\in\mathsf X$ and $g,h,k\in G$,
+    Let $G$ act on a set $\mathsf X$, and endow
+    $A=\operatorname{Fun}(\mathsf X,\C^\times)$ with the left permutation
+    action $(g\cdot f)(x)=f(g^{-1}x)$. An $L$-symbol is a permutation
+    $2$-cochain $F\colon G^2\to A$, written in label coordinates
+    $L^x_{g,h}=F(g,h)(ghx)\in\C^\times$. It is compatible with a scalar
+    $3$-cochain $\omega$ when $d^2F=\operatorname{const}(\omega)$, equivalently
+    when, for every $x\in\mathsf X$ and $g,h,k\in G$,
     \begin{align}
         L^x_{g,hk}L^x_{h,k}
          & =\omega(g,h,k)L^{k x}_{g,h}L^x_{gh,k}.
@@ -22,19 +31,22 @@
     \cite{FrancoRubio2025MPUGauging}. No transitivity or finiteness assumption
     is imposed on the action.
     % Source anchor: arXiv:2502.20257, eq:omega_and_Ls.
-    This is~\cite[``L-symbols and compatibility'']{QICLean2026Blueprint}.
+    This is~\cite[``Permutation coefficients and label
+        coordinates'']{QICLean2026Blueprint} and~\cite[``Coboundaries and
+        compatibility with permutation coefficients'']{QICLean2026Blueprint}.
 \end{definition}
 
 \begin{definition}[Joint scalar gauge of L-symbols]
     \label{def:mpug_l_gauge}
-    \lean{ActionTensorGauge,
-        LSymbol.gauge}
+    \lean{PermutationCochains.twoCochainEquiv_symm_gauge}
     \leanok
     \uses{def:mpug_l_symbols,def:mpug_fusion_gauge}
-    An action-tensor scalar gauge is a function
-    $\gamma\colon G\times\mathsf X\to\C^\times$, written $\gamma^x_g$.
-    Together with a fusion-tensor scalar gauge $\beta\colon G^2\to\C^\times$,
-    it changes an $L$-symbol by
+    An action-tensor scalar gauge is a permutation $1$-cochain
+    $c\colon G\to A$, written in label coordinates as
+    $\gamma^x_g=c(g)(gx)\in\C^\times$. Together with a fusion-tensor scalar
+    gauge $\beta\colon G^2\to\C^\times$, it acts additively on a permutation
+    $2$-cochain $F$ by $F\mapsto F+\operatorname{const}(\beta)-d^1c$; in label
+    coordinates this reads
     \begin{align}
         (\beta,\gamma)\mathbin{\triangleright}L^x_{g,h}
          & =\frac{\gamma^x_{gh}\beta_{g,h}}
@@ -52,11 +64,18 @@
 
 \begin{lemma}[Identity and composition of joint scalar gauges]
     \label{thm:mpug_l_gauge_composition}
-    \lean{LSymbol.gauge_one,
-        LSymbol.gauge_comp}
+    \lean{PermutationCochains.constCochain_one,
+        PermutationCochains.constCochain_mul,
+        PermutationCochains.constCochain_inv,
+        PermutationCochains.constCochain_div,
+        PermutationCochains.oneCochainEquiv_one,
+        PermutationCochains.oneCochainEquiv_mul,
+        PermutationCochains.oneCochainEquiv_inv,
+        PermutationCochains.oneCochainEquiv_div}
     \leanok
     \uses{def:mpug_l_gauge}
-    The constant fusion and action gauges leave every $L$-symbol unchanged.
+    The constant fusion and action gauges correspond to
+    $\operatorname{const}(1)=0$ and $c=0$ and leave every $L$-symbol unchanged.
     Successive joint gauges compose by pointwise multiplication:
     \begin{align}
         (\delta,\varepsilon)\mathbin{\triangleright}
@@ -69,30 +88,33 @@
 
 \begin{proof}\leanok
     \uses{def:mpug_l_gauge}
-    Substituting (\ref{eq:mpug_l_gauge}) twice and cancelling the intermediate
-    factors yields the composition law, and the identity case
-    follows by taking all four cochains equal to $1$.
+    Pointwise multiplication of scalar cochains and of label-indexed
+    $1$-cochains corresponds to addition of $\operatorname{const}(\beta)$ and
+    of permutation $1$-cochains, and $d^1$ is additive. Adding two shifts
+    $F+\operatorname{const}(\beta)-d^1c$ yields
+    (\ref{eq:mpug_l_gauge_composition}), and taking $\beta=1$ and $\gamma=1$
+    yields the identity action.
 \end{proof}
 
 \begin{definition}[Normalized L-symbols and action-tensor gauges]
     \label{def:mpug_l_normalized}
-    \lean{LSymbol.IsNormalized,
-        ActionTensorGauge.IsNormalized}
+    \lean{PermutationCochains.IsNormalized₂,
+        PermutationCochains.isNormalized₂_iff_label}
     \leanok
     \uses{def:mpug_l_symbols,def:mpug_l_gauge}
-    As in \cite{FrancoRubio2025MPUGauging}, the $L$-symbol is normalized when,
-    for every $x\in\mathsf X$ and $g\in G$,
+    As in \cite{FrancoRubio2025MPUGauging}, a permutation $2$-cochain $F$ is
+    normalized when $F(g,e)=0$ and $F(e,g)=0$ for every $g\in G$; in label
+    coordinates $L^x_{g,h}=F(g,h)(ghx)$, this means that for every
+    $x\in\mathsf X$ and $g\in G$,
     \begin{align}
-        L^x_{g,e} & =1.
-        \label{eq:mpug_l_normalized_right}
-    \end{align}
-    \begin{align}
+        L^x_{g,e} & =1,
+        \label{eq:mpug_l_normalized_right} \\
         L^x_{e,g} & =1.
         \label{eq:mpug_l_normalized_left}
     \end{align}
     Alongside (\ref{eq:mpug_l_normalized_right}) and
-    (\ref{eq:mpug_l_normalized_left}), the action-tensor gauge is normalized
-    when
+    (\ref{eq:mpug_l_normalized_left}), an action-tensor gauge $c$ is
+    normalized when $c(e)=0$, i.e., when
     \begin{align}
         \gamma^x_e & =1
         \label{eq:mpug_action_gauge_normalized}
@@ -105,6 +127,8 @@
     %   convention at lines 1936--1937 that any fusion or action tensor
     %   involving e is trivial, applied to the action-tensor gauge scalar of
     %   eq:scalar_act_ten.
+    This is~\cite[``Normalized permutation
+        two-cochains'']{QICLean2026Blueprint}.
 \end{definition}
 
 \begin{definition}[Restricted scalar gauges]
@@ -137,23 +161,23 @@
 
 \begin{lemma}[Joint scalar gauges preserve L-symbol compatibility]
     \label{thm:mpug_l_gauge_preservation}
-    \lean{LSymbol.IsCompatible.gauge,
-        LSymbol.gauge_apply_right_one,
-        LSymbol.gauge_apply_left_one,
-        LSymbol.isNormalized_gauge_iff,
-        LSymbol.IsNormalized.gauge}
+    \lean{PermutationCochains.d₂₃_add_constCochain_sub_d₁₂,
+        PermutationCochains.d₂₃_sub_d₁₂,
+        PermutationCochains.twoCochainEquiv_symm_gauge_right_one,
+        PermutationCochains.twoCochainEquiv_symm_gauge_left_one,
+        PermutationCochains.isNormalized₂_gauge_iff,
+        PermutationCochains.IsNormalized₂.gauge}
     \leanok
     \uses{def:mpug_fusion_gauge,def:mpug_l_symbols,def:mpug_l_gauge,def:mpug_l_normalized}
-    If $L$ is compatible with $\omega$, then
-    $(\beta,\gamma)\mathbin{\triangleright}L$ is compatible with
-    $\beta\mathbin{\triangleright}\omega$. On the identity axes, the gauge
-    formula is
+    If $d^2F=\operatorname{const}(\omega)$, then
+    $F'=F+\operatorname{const}(\beta)-d^1c$ satisfies
+    $d^2F'=\operatorname{const}((d\beta)\omega)$, and in particular a pure
+    action gauge $F-d^1c$ preserves $d^2F=\operatorname{const}(\omega)$. On
+    the identity axes, the gauge formula is
     \begin{align}
         ((\beta,\gamma)\mathbin{\triangleright}L)^x_{g,e}
-         & =\frac{\beta_{g,e}}{\gamma^x_e}L^x_{g,e}.
-        \label{eq:mpug_l_gauge_right}
-    \end{align}
-    \begin{align}
+         & =\frac{\beta_{g,e}}{\gamma^x_e}L^x_{g,e},
+        \label{eq:mpug_l_gauge_right}                    \\
         ((\beta,\gamma)\mathbin{\triangleright}L)^x_{e,g}
          & =\frac{\beta_{e,g}}{\gamma^{g x}_e}L^x_{e,g}.
         \label{eq:mpug_l_gauge_left}
@@ -161,75 +185,46 @@
     Thus the gauged $L$-symbol is normalized exactly when
     $\beta_{g,e}L^x_{g,e}=\gamma^x_e$ and
     $\beta_{e,g}L^x_{e,g}=\gamma^{g x}_e$ for all $x$ and $g$. In particular,
-    normalized $\beta$, $\gamma$, and $L$ give a normalized gauged $L$-symbol.
+    normalized $\beta$, $c$, and $F$ give a normalized gauged $L$-symbol.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpug_fusion_gauge,def:mpug_l_symbols,def:mpug_l_gauge,def:mpug_l_normalized}
-    This is~\cite[``Joint scalar gauges preserve L-symbol
-        compatibility'']{QICLean2026Blueprint}.
-    With $L'=(\beta,\gamma)\mathbin{\triangleright}L$, substituting
-    (\ref{eq:mpug_l_gauge}) into the left side of
-    (\ref{eq:mpug_l_compatibility}) for $L'$ cancels the factor
-    $\gamma^x_{hk}$ and leaves
-    \begin{align}
-        {L'}^x_{g,hk}{L'}^x_{h,k}
-         & =\frac{\gamma^x_{ghk}}
-        {\gamma^{(hk)x}_g\gamma^{k x}_h\gamma^x_k}\,
-        \beta_{g,hk}\beta_{h,k}\,L^x_{g,hk}L^x_{h,k}.
-        \label{eq:mpug_l_gauge_left_side}
-    \end{align}
-    The same substitution on the right side cancels
-    $\gamma^{k x}_{gh}$ and leaves
-    \begin{align}
-        {L'}^{k x}_{g,h}{L'}^x_{gh,k}
-         & =\frac{\gamma^x_{ghk}}
-        {\gamma^{h(k x)}_g\gamma^{k x}_h\gamma^x_k}\,
-        \beta_{g,h}\beta_{gh,k}\,L^{k x}_{g,h}L^x_{gh,k}.
-        \label{eq:mpug_l_gauge_right_side}
-    \end{align}
-    The action law $h(k x)=(hk)x$ makes the two action-tensor prefactors of
-    (\ref{eq:mpug_l_gauge_left_side}) and
-    (\ref{eq:mpug_l_gauge_right_side}) equal. Applying
-    (\ref{eq:mpug_l_compatibility}) for $L$ and $\omega$ to the right of
-    (\ref{eq:mpug_l_gauge_left_side}) therefore gives
-    \begin{align}
-        {L'}^x_{g,hk}{L'}^x_{h,k}
-         & =\frac{\beta_{g,hk}\beta_{h,k}}
-        {\beta_{g,h}\beta_{gh,k}}\,\omega(g,h,k)\,
-        {L'}^{k x}_{g,h}{L'}^x_{gh,k},
-        \label{eq:mpug_l_gauge_compatibility}
-    \end{align}
-    whose scalar factor is
-    $(\beta\mathbin{\triangleright}\omega)(g,h,k)$ by
-    (\ref{eq:mpug_coboundary}) and
-    (\ref{eq:mpug_gauge_action}). Setting either group argument equal
-    to $e$ in (\ref{eq:mpug_l_gauge}) gives
-    (\ref{eq:mpug_l_gauge_right}) and
-    (\ref{eq:mpug_l_gauge_left}), from which the normalization statements
-    follow.
+    This is~\cite[``Joint scalar gauges preserve compatibility and
+        identity-axis formulas'']{QICLean2026Blueprint}.
+    By linearity of $d^2$ and $d^2\circ d^1=0$,
+    $d^2(F+\operatorname{const}(\beta)-d^1c)
+        =d^2F+d^2(\operatorname{const}(\beta))
+        =\operatorname{const}((d\beta)\omega)$, and setting $\beta=1$ gives
+    $d^2(F-d^1c)=\operatorname{const}(\omega)$. Setting either group argument
+    equal to $e$ in (\ref{eq:mpug_l_gauge}) gives
+    (\ref{eq:mpug_l_gauge_right}) and (\ref{eq:mpug_l_gauge_left}), from which
+    the normalization statements follow.
 \end{proof}
 
 \begin{lemma}[A block fixed by a subgroup trivializes the restricted three-cocycle]
     \label{thm:mpug_fixed_block_trivializes}
-    \lean{LSymbol.isTrivialGaugeClass_comap_of_isCompatible,
-        LSymbol.isTrivialGaugeClass_of_isCompatible_of_forall_smul_eq}
+    \lean{PermutationCochains.isMulCoboundary₃_comap_of_d₂₃_eq_const,
+        PermutationCochains.isMulCoboundary₃_of_d₂₃_eq_const_of_forall_smul_eq,
+        PermutationCochains.H3π_eq_zero_of_d₂₃_eq_const_of_forall_smul_eq}
     \leanok
-    \uses{def:mpug_l_symbols,def:mpug_cochain_restriction,def:mpug_fusion_gauge,def:mpug_trivial_gauge_class}
-    Let $L$ be compatible with $\omega$, let $f\colon H\to G$ be a group
+    \uses{def:mpug_l_symbols,def:mpug_cochain_restriction,def:mpug_fusion_gauge,def:mpug_trivial_gauge_class,thm:mpug_h3_group_cohomology}
+    Let $d^2F=\operatorname{const}(\omega)$, let $f\colon H\to G$ be a group
     homomorphism, and let $x\in\mathsf X$ satisfy $f(a)x=x$ for every
-    $a\in H$. Then $f^*\omega$ has trivial gauge class; explicitly,
+    $a\in H$. Then $f^*\omega$ is a $3$-coboundary; explicitly,
     $f^*\omega=d\lambda$ with $\lambda(a,b)=L^x_{f(a),f(b)}$. In particular,
-    if some $x$ is fixed by all of $G$, then $\omega$ has trivial gauge class.
-    This provides the scalar step both for the statement of
-    \cite[lines~740--745]{GarreRubio2023MPOSym} that a subgroup leaving a block
-    invariant trivializes the three-cocycle and for the statement of
-    \cite[line~1925]{FrancoRubio2025MPUGauging} that a single invariant block
-    reduces (\ref{eq:mpug_l_compatibility}) to the three-coboundary condition.
+    if some $x$ is fixed by all of $G$, then $\omega$ is a $3$-coboundary,
+    and if $\omega$ is a $3$-cocycle then $[\omega]=0$ in
+    $H^3(G,\C^\times_{\mathrm{triv}})$. This provides the scalar step both for
+    the statement of \cite[lines~740--745]{GarreRubio2023MPOSym} that a
+    subgroup leaving a block invariant trivializes the three-cocycle and for
+    the statement of \cite[line~1925]{FrancoRubio2025MPUGauging} that a single
+    invariant block reduces (\ref{eq:mpug_l_compatibility}) to the
+    three-coboundary condition.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_l_symbols,def:mpug_fusion_gauge,def:mpug_cochain_restriction,def:mpug_trivial_gauge_class}
+    \uses{def:mpug_l_symbols,def:mpug_fusion_gauge,def:mpug_cochain_restriction,def:mpug_trivial_gauge_class,thm:mpug_h3_group_cohomology}
     For $a,b,c\in H$, with $g=f(a)$, $h=f(b)$, and $k=f(c)$, the invariance
     $kx=x$ turns (\ref{eq:mpug_l_compatibility}) into
     \begin{align}
@@ -237,9 +232,10 @@
          & =\frac{L^x_{g,hk}L^x_{h,k}}{L^x_{g,h}L^x_{gh,k}},
     \end{align}
     which is $(d\lambda)(a,b,c)$ by (\ref{eq:mpug_coboundary}) and the
-    multiplicativity of $f$. Thus
-    $f^*\omega=\lambda\mathbin{\triangleright}1$. For a block fixed by all
-    of $G$, taking $f$ to be the identity completes the proof.
+    multiplicativity of $f$. For a block fixed by all of $G$, taking $f$ to be
+    the identity gives that $\omega$ is a $3$-coboundary, and hence
+    $[\omega]=0$ in $H^3(G,\C^\times_{\mathrm{triv}})$ by
+    Theorem~\ref{thm:mpug_h3_group_cohomology}.
 \end{proof}
 
 \begin{lemma}[Action of the restricted scalar gauge group]
@@ -247,23 +243,20 @@
     \lean{TNLean.Algebra.ScalarCocycle.isInverseNormalized_one,
         TNLean.Algebra.ScalarCocycle.IsInverseNormalized.mul,
         TNLean.Algebra.ScalarCocycle.IsInverseNormalized.inv,
-        TNLean.Algebra.ActionTensorGauge.isNormalized_one,
-        TNLean.Algebra.ActionTensorGauge.IsNormalized.mul,
-        TNLean.Algebra.ActionTensorGauge.IsNormalized.inv,
         TNLean.Algebra.RestrictedFusionGauge.one,
         TNLean.Algebra.RestrictedFusionGauge.mul,
         TNLean.Algebra.RestrictedFusionGauge.inv,
         TNLean.Algebra.RestrictedScalarGauge.one,
         TNLean.Algebra.RestrictedScalarGauge.mul,
         TNLean.Algebra.RestrictedScalarGauge.inv,
-        TNLean.Algebra.RestrictedFusionGauge.fusionGauge_one,
-        TNLean.Algebra.RestrictedFusionGauge.isNormalized_fusionGauge,
-        TNLean.Algebra.RestrictedFusionGauge.isCocycle_fusionGauge,
-        TNLean.Algebra.RestrictedFusionGauge.fusionGauge_mul,
-        TNLean.Algebra.RestrictedFusionGauge.fusionGauge_inv,
+        TNLean.Algebra.RestrictedFusionGauge.d₂₃_one_mul,
+        TNLean.Algebra.RestrictedFusionGauge.isNormalized₃_d₂₃_mul,
+        TNLean.Algebra.RestrictedFusionGauge.isMulCocycle₃_d₂₃_mul,
+        TNLean.Algebra.RestrictedFusionGauge.d₂₃_mul_mul,
+        TNLean.Algebra.RestrictedFusionGauge.d₂₃_inv_mul,
         TNLean.Algebra.RestrictedScalarGauge.gauge_one,
-        TNLean.Algebra.RestrictedScalarGauge.isNormalized_gauge,
-        TNLean.Algebra.RestrictedScalarGauge.isCompatible_gauge,
+        TNLean.Algebra.RestrictedScalarGauge.isNormalized₂_gauge,
+        TNLean.Algebra.RestrictedScalarGauge.d₂₃_gauge,
         TNLean.Algebra.RestrictedScalarGauge.gauge_mul,
         TNLean.Algebra.RestrictedScalarGauge.gauge_inv}
     \leanok
@@ -273,8 +266,8 @@
     a normalized scalar $3$-cocycle and $L$ is a normalized $L$-symbol
     compatible with $\omega$, then
     \begin{align}
-        \omega' & =\beta\mathbin{\triangleright}\omega,     \\
-        L'      & =(\beta,\gamma)\mathbin{\triangleright}L.
+        \omega' & =(d\beta)\omega,                         \\
+        L'      & =(\beta,\gamma)\mathbin{\triangleright}L
         \label{eq:mpug_restricted_gauge_action}
     \end{align}
     are again normalized, $\omega'$ is a scalar $3$-cocycle, and $L'$ is
@@ -409,7 +402,7 @@
 
 \begin{lemma}[Compatibility of the L-symbol with the anomaly]
     \label{thm:mpug_single_block_l_compatibility}
-    \lean{MPOTensor.GroupFamily.ActionData.isCompatible_lSymbol}
+    \lean{MPOTensor.GroupFamily.ActionData.d₂₃_lSymbol}
     \leanok
     \uses{def:mpug_single_block_l_symbol,thm:mpug_single_block_l_symbol_spec,def:mpug_anomaly_three_cochain,def:mpug_l_symbols}
     In the setting of Lemma~\ref{thm:mpug_single_block_l_symbol_spec},
@@ -475,15 +468,15 @@
 
 \begin{theorem}[An anomaly obstructs invariant normal states]
     \label{thm:mpug_anomaly_obstruction}
-    \lean{MPOTensor.GroupFamily.IsNormalRepresentation.isTrivialGaugeClass_omega_of_invariant,
-        MPOTensor.GroupFamily.IsNormalRepresentation.not_exists_invariant_of_not_isTrivialGaugeClass}
+    \lean{MPOTensor.GroupFamily.IsNormalRepresentation.isMulCoboundary₃_omega_of_invariant,
+        MPOTensor.GroupFamily.IsNormalRepresentation.not_exists_invariant_of_not_isMulCoboundary₃}
     \leanok
     \uses{def:mpug_anomaly_three_cochain,def:mpug_trivial_gauge_class,def:mpv_state}
     Let $\{O_g\}$ be matrix product operator tensors with normal
     doubled-index tensors and $O_gO_h=O_{gh}$ on every nonempty chain. If a
     normal matrix product state tensor of positive bond dimension satisfies
     $O_g\ket{V^{(N)}(A)}=\ket{V^{(N)}(A)}$ for every $g$ and every $N\geq1$, then
-    the anomaly three-cocycle has trivial gauge class. Equivalently, as in
+    the anomaly three-cocycle is a $3$-coboundary. Equivalently, as in
     \cite[line~1545]{FrancoRubio2025MPUGauging} and
     \cite[line~738]{GarreRubio2023MPOSym} with normal in place of injective
     and without unitarity or simplicity of the operators, a group with
@@ -568,8 +561,8 @@ $N\geq1$.
 
 \begin{lemma}[Compatibility for permuted blocks]
     \label{thm:mpug_permuted_block_l_compatibility}
-    \lean{MPOTensor.GroupFamily.BlockActionData.isCompatible_lSymbol,
-        MPOTensor.GroupFamily.IsNormalRepresentation.isTrivialGaugeClass_comap_omega_of_fixed}
+    \lean{MPOTensor.GroupFamily.BlockActionData.d₂₃_lSymbol,
+        MPOTensor.GroupFamily.IsNormalRepresentation.isMulCoboundary₃_comap_omega_of_fixed}
     \leanok
     \uses{def:mpug_permuted_block_l_symbol,thm:mpug_anomaly_three_cochain_spec,thm:mpug_permuted_block_l_symbol_spec,thm:mpug_dressed_proportionality,thm:mpug_fixed_block_trivializes}
     For all $x\in\mathsf X$ and $g,h,k\in G$,
@@ -579,7 +572,7 @@ $N\geq1$.
     \end{align}
     which is (\ref{eq:mpug_l_compatibility}). Consequently, as in
     \cite[lines~740--745]{GarreRubio2023MPOSym}, the restriction of
-    $\omega$ to any subgroup fixing one block has trivial gauge class.
+    $\omega$ to any subgroup fixing one block is a $3$-coboundary.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -643,7 +636,7 @@ $N\geq1$.
 
 \begin{lemma}[The anomaly at an involution]
     \label{thm:mpug_involution_anomaly_ratio}
-    \lean{LSymbol.eq_div_of_isCompatible_of_mul_self_eq_one}
+    \lean{PermutationCochains.eq_div_of_d₂₃_eq_const_of_mul_self_eq_one}
     \leanok
     \uses{def:mpug_l_symbols}
     If $L$ is compatible with $\omega$ and $g^2=e$, then for every
@@ -663,7 +656,7 @@ $N\geq1$.
 
 \begin{lemma}[The involution ratio from the self-pair and identity L-symbols]
     \label{thm:mpug_involution_anomaly_identity_ratio}
-    \lean{LSymbol.div_eq_mul_of_isCompatible_of_mul_self_eq_one}
+    \lean{PermutationCochains.div_eq_mul_of_d₂₃_eq_const_of_mul_self_eq_one}
     \leanok
     \uses{def:mpug_l_symbols}
     If $L$ is compatible with $\omega$ and $g^2=e$, then for every
@@ -768,14 +761,14 @@ $N\geq1$.
 
 \begin{lemma}[A single block is trivial in some gauge]
     \label{lem:mpug_single_block_gauge_trivial}
-    \lean{MPOTensor.GroupFamily.BlockActionData.exists_rescale_omega_eq_one_lSymbol_eq_one}
+    \lean{MPOTensor.GroupFamily.BlockActionData.exists_rescale_omega_eq_one_lSymbol_eq_zero}
     \leanok
     \uses{lem:mpug_permuted_block_l_gauge,thm:mpug_permuted_block_l_compatibility}
     In the setting of Lemma~\ref{lem:mpug_permuted_block_l_gauge}, if the set
     $\mathsf X$ has exactly one element, some rescaling of the fusion and
-    action tensors gives $\omega(g,h,k)=1$ and $L_{g,h}=1$ for all
-    $g,h,k\in G$, as stated in
-    \cite[lines~1925--1926]{FrancoRubio2025MPUGauging}.
+    action tensors gives $\omega(g,h,k)=1$ and a zero permutation $2$-cochain
+    (i.e., $L_{g,h}=1$ in label coordinates) for all $g,h,k\in G$, as stated
+    in \cite[lines~1925--1926]{FrancoRubio2025MPUGauging}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1191,8 +1184,8 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
         MPOTensor.GroupFamily.BlockActionData.IsDomainWallFamily.prod_eq_prod_lSymbol,
         MPOTensor.GroupFamily.BlockActionData.IsDomainWallFamily.prod_eq_inv_cyclicInvariant,
         MPOTensor.GroupFamily.BlockActionData.IsDomainWallFamily.prod_eq_domainWallPhase,
-        LSymbol.prod_div_eq_inv_cyclicInvariant,
-        LSymbol.prod_Ico_div_eq_inv_cyclicInvariant}
+        PermutationCochains.prod_div_eq_inv_cyclicInvariant,
+        PermutationCochains.prod_Ico_div_eq_inv_cyclicInvariant}
     \leanok
     \uses{def:mpug_domain_wall_family,def:mpug_permuted_block_l_symbol,def:mpug_anomaly_three_cochain}
     As in \cite[Section~IV.C]{GarreRubioSchuch2024DomainWall}, for a family
@@ -1224,8 +1217,8 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
 
 \begin{lemma}[The stabilizer of two blocks acts projectively]
     \label{thm:mpug_domain_wall_projective}
-    \lean{LSymbol.ratioCocycle,
-        LSymbol.ratioCocycle_isMulCocycle₂,
+    \lean{PermutationCochains.ratioCocycle,
+        PermutationCochains.ratioCocycle_isMulCocycle₂,
         MPOTensor.GroupFamily.BlockActionData.IsDomainWallFamily.mul_eq_of_fixed,
         MPOTensor.GroupFamily.BlockActionData.IsDomainWallFamily.mul_eq_of_fixed_self}
     \leanok

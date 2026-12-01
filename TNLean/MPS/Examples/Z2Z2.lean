@@ -60,12 +60,12 @@ split.
 * `MPOTensor.GroupFamily.FusionData.cyclicInvariant_omega_map_of_comap_eq` (restriction to
   subgroups): the cyclic invariants `ω(g,e,g) ω(g,g,g)` at each element of order two are computed
   on `ℤ₂`-subfamilies.
-* `ScalarThreeCochain.cohomologousTo_iff_klein_cyclicInvariant_eq`,
-  `ScalarThreeCochain.cohomologousTo_iff_klein_three_cyclicInvariants` and
-  `ScalarThreeCochain.not_isTrivialGaugeClass_of_cyclicInvariant_ne_one` (Klein classification):
-  every choice of fusion tensors gives the class of `ScalarThreeCochain.kleinCocycle`, which is
+* `ScalarCohomology.H3π_eq_iff_klein_cyclicInvariant_eq`,
+  `ScalarCohomology.H3π_eq_iff_klein_three_cyclicInvariants` and
+  `ScalarCohomology.not_isMulCoboundary₃_of_cyclicInvariant_ne_one` (Klein classification):
+  every choice of fusion tensors gives the class of `ScalarCohomology.kleinCocycle`, which is
   nontrivial; arXiv:2203.12563, lines 1850–1852.
-* `LSymbol.IsCompatible.apply_involution` (L-symbol sign relations): normalized compatible
-  L-symbols of the printed symmetry satisfy `Lˣ_{g,g} = ω_g L^{g·x}_{g,g}`; arXiv:2203.12563,
-  lines 1830–1839 and 1886.
+* `PermutationCochains.apply_involution_of_d₂₃_eq_const` (L-symbol sign relations): normalized
+  compatible L-symbols of the printed symmetry satisfy `Lˣ_{g,g} = ω_g L^{g·x}_{g,g}`;
+  arXiv:2203.12563, lines 1830–1839 and 1886.
 -/

@@ -189,7 +189,7 @@ Source: arXiv:2203.12563, line 2224. -/
 theorem mpo_czxDecoratedTensor_eq_groupCocycle :
     MPOTensor.mpo czxDecoratedTensor N =
       MPOTensor.mpo (MPOTensor.GroupCocycle.tensor MPOTensor.GroupCocycle.bitEquiv
-        (ScalarThreeCochain.cyclicTwoCocycle 1)
+        (ScalarCohomology.cyclicTwoCocycle 1)
         (Multiplicative.ofAdd 1 : Multiplicative (ZMod 2))) N := by
   rw [MPOTensor.GroupCocycle.mpo_tensor_cyclicTwo, mpo_czxDecoratedTensor]
   rfl
@@ -201,18 +201,18 @@ two) and lines 1128–1136 (the CZX symmetry is a `ℤ_2` symmetry). -/
 theorem mpo_czxDecoratedTensor_mul_self :
     MPOTensor.mpo czxDecoratedTensor N * MPOTensor.mpo czxDecoratedTensor N = 1 := by
   rw [mpo_czxDecoratedTensor_eq_groupCocycle, MPOTensor.GroupCocycle.mpo_tensor_mul _
-    (ScalarThreeCochain.cyclicTwoCocycle_isCocycle 1),
+    (ScalarCohomology.cyclicTwoCocycle_isMulCocycle₃ 1),
     show (Multiplicative.ofAdd 1 * Multiplicative.ofAdd 1 : Multiplicative (ZMod 2)) = 1 by
       decide,
     MPOTensor.GroupCocycle.mpo_tensor_one _
-      (ScalarThreeCochain.cyclicTwoCocycle_isNormalized 1)]
+      (ScalarCohomology.cyclicTwoCocycle_isNormalized₃ 1)]
 
 /-- The periodic operator of the decorated tensor is unitary at every positive length. -/
 theorem mpo_czxDecoratedTensor_mem_unitaryGroup :
     MPOTensor.mpo czxDecoratedTensor N ∈ Matrix.unitaryGroup (Fin N → Fin 2) ℂ := by
   rw [mpo_czxDecoratedTensor_eq_groupCocycle]
   exact MPOTensor.GroupCocycle.mpo_tensor_mem_unitaryGroup _
-    (ScalarThreeCochain.cyclicTwoCocycle_norm 1) _
+    (ScalarCohomology.cyclicTwoCocycle_norm 1) _
 
 omit [NeZero N] in
 /-- **The decorated CZX tensor is a matrix product unitary** on every periodic chain of

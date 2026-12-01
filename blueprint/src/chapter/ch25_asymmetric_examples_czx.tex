@@ -798,7 +798,7 @@ the case $k=0$ is the identity $S^aS^b=S^aV\hat VS^b$.
         CZXCompression.czxFusionData_omega_gen_gen_gen,
         CZXCompression.czxFusionData_omega_gen_one_gen,
         CZXCompression.cyclicInvariant_omega_czx,
-        CZXCompression.not_isTrivialGaugeClass_omega_czx,
+        CZXCompression.not_isMulCoboundary₃_omega_czx,
         CZXCompression.czxFamily_anomalyClass_ne_zero}
     \leanok
     \uses{thm:asymex_czx_decorated_operator,thm:asymex_czx_decorated_normal,thm:asymex_czx_decorated_reduction,def:asymex_czx_decorated_fusion,thm:mpug_anomaly_three_cochain_spec,thm:mpug_anomaly_three_cocycle_gauge,thm:mpug_cyclic_invariant_gauge,def:mpug_anomaly_class}
@@ -817,7 +817,7 @@ the case $k=0$ is the identity $S^aS^b=S^aV\hat VS^b$.
     for every nonempty word $\mathbf w$, so $\omega(s,s,s)=-1$, while
     $\omega(s,e,s)=1$. For every choice of fusion tensors,
     $\omega(s,e,s)\,\omega(s,s,s)=-1$, and the anomaly three-cocycle is not
-    cohomologous to the constant cochain one: the anomaly class in
+    a three-coboundary: the anomaly class in
     $H^3(\Z_2,\C^\times_{\mathrm{triv}})$ is nonzero.
 \end{lemma}
 
@@ -831,10 +831,10 @@ the case $k=0$ is the identity $S^aS^b=S^aV\hat VS^b$.
     identity checked letter by letter. Induction on the word gives the
     displayed identity, and the characterization of $\omega$ gives
     $\omega(s,s,s)=-1$. For $(s,e,s)$ both trees reduce to $\hat V$. The
-    product $\omega(s,e,s)\,\omega(s,s,s)$ is invariant under the
-    fusion-tensor gauge action because $s^2=e$, and changing the fusion
-    tensors acts by that gauge action. Since the anomaly three-cocycle is not
-    cohomologous to the constant cochain one, its class is nonzero by
+    product $\omega(s,e,s)\,\omega(s,s,s)$ is invariant under multiplication
+    by a three-coboundary because $s^2=e$, and changing the fusion tensors
+    multiplies $\omega$ by a three-coboundary. Since the anomaly
+    three-cocycle is not a three-coboundary, its class is nonzero by
     Corollary~\ref{cor:mpug_anomaly_class}.
 \end{proof}
 
@@ -1512,9 +1512,9 @@ the three-cocycle and fusion-gauge conventions follow
 
 \begin{definition}[Two scalar three-cochains]
     \label{def:asymex_z2_cocycles}
-    \lean{ScalarThreeCochain.cyclicTwoCocycle,
-        ScalarThreeCochain.cyclicTwoCocycle_generator,
-        ScalarThreeCochain.cyclicTwoCocycle_zero}
+    \lean{ScalarCohomology.cyclicTwoCocycle,
+        ScalarCohomology.cyclicTwoCocycle_generator,
+        ScalarCohomology.cyclicTwoCocycle_zero}
     \leanok
     \uses{def:mpug_three_cocycle}
     Write $\Z_2=\{e,s\}$ multiplicatively, with $s^2=e$.
@@ -1530,9 +1530,9 @@ the three-cocycle and fusion-gauge conventions follow
 
 \begin{lemma}[Normalization, cocycle equation, and unit modulus]
     \label{thm:asymex_z2_properties}
-    \lean{ScalarThreeCochain.cyclicTwoCocycle_isNormalized,
-        ScalarThreeCochain.cyclicTwoCocycle_isCocycle,
-        ScalarThreeCochain.cyclicTwoCocycle_norm}
+    \lean{ScalarCohomology.cyclicTwoCocycle_isNormalized₃,
+        ScalarCohomology.cyclicTwoCocycle_isMulCocycle₃,
+        ScalarCohomology.cyclicTwoCocycle_norm}
     \leanok
     \uses{def:asymex_z2_cocycles}
     Each $\omega_p$ is normalized, has unit modulus, and satisfies,
@@ -1554,42 +1554,34 @@ the three-cocycle and fusion-gauge conventions follow
     Every value is either one or a power of $-1$, so its modulus is one.
 \end{proof}
 
-\begin{lemma}[Distinct scalar gauge classes]
+\begin{lemma}[Distinct classes in $H^3(\Z_2,\C^\times)$]
     \label{thm:asymex_z2_classes}
-    \lean{ScalarThreeCochain.cyclicTwoCocycle_cohomologousTo_iff,
-        ScalarThreeCochain.cyclicTwoCocycle_one_not_isTrivialGaugeClass,
-        ScalarThreeCochain.cyclicTwoCocycle_sigma_generator,
-        ScalarThreeCochain.cyclicTwoCocycle_fusionGauge_generator}
+    \lean{ScalarCohomology.H3π_cyclicTwoCocycle_eq_iff,
+        ScalarCohomology.cyclicTwoCocycle_one_H3π_ne_zero,
+        ScalarCohomology.cyclicTwoCocycle_sigma_generator,
+        ScalarCohomology.cyclicTwoCocycle_d₂₃_mul_generator}
     \leanok
-    \uses{def:asymex_z2_cocycles,def:mpug_cohomologous_to,def:mpug_inversion_cochains}
-    The cochains $\omega_p$ and $\omega_q$ are cohomologous if and
-    only if $p=q$, even when the scalar two-cochain implementing the
-    gauge change is not required to be normalized.
-    The inversion scalar $\sigma_\omega(g)=\omega(g,g^{-1},g)$
-    therefore satisfies $\sigma_{\omega_p}(s)=(-1)^p$.
-    For a normalized scalar two-cochain $\beta$, the fusion-gauge
-    transform satisfies
+    \uses{def:asymex_z2_cocycles,thm:mpug_h3_group_cohomology,def:mpug_inversion_cochains}
+    The cocycles $\omega_p$ and $\omega_q$ have equal classes in
+    $H^3(\Z_2,\C^\times_{\mathrm{triv}})$ if and only if $p=q$, even when the
+    scalar two-cochain implementing the coboundary is not required to be
+    normalized. The inversion scalar $\sigma_\omega(g)=\omega(g,g^{-1},g)$
+    satisfies $\sigma_{\omega_p}(s)=(-1)^p$. For any normalized scalar
+    two-cochain $\beta$, $((d\beta)\omega_p)(s,s,s)=(-1)^p$, where
     \begin{align}
-        (\beta\cdot\omega_p)(s,s,s) & =(-1)^p,
-    \end{align}
-    where the convention is
-    \begin{align}
-        (\beta\cdot\omega)(a,b,c)
+        (d\beta)(a,b,c)
          & =\frac{\beta(b,c)\beta(a,bc)}
-        {\beta(a,b)\beta(ab,c)}\omega(a,b,c).
+        {\beta(a,b)\beta(ab,c)}.
     \end{align}
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:asymex_z2_cocycles,thm:asymex_z2_properties,def:mpug_cohomologous_to,thm:mpug_z2_trivial_scalar_class}
-    Since $s^{-1}=s$, the inversion scalar equals
-    $\omega_p(s,s,s)$. The criterion in Lemma~\ref{thm:mpug_z2_trivial_scalar_class}
-    identifies triviality of the scalar gauge
-    class with $\sigma_\omega(s)=1$. Hence $\omega_1$ is not
-    gauge trivial. If $p\neq q$, one representative is $\omega_0=1$
-    and the other is $\omega_1$, so cohomology (using symmetry when
-    needed) would contradict this nontriviality, whereas for $p=q$
-    reflexivity applies. Finally, substituting $s^2=e$ into the
-    fusion-gauge coboundary factor and using $\beta(e,s)=\beta(s,e)=1$
-    gives $(\beta\cdot\omega_p)(s,s,s)=(-1)^p$.
+    \uses{def:asymex_z2_cocycles,thm:asymex_z2_properties,thm:mpug_z2_nontrivial_scalar_class}
+    This is~\cite[``Distinct classes in $H^3(\Z_2,\C^\times)$'']{QICLean2026Blueprint}.
+    Since $s^{-1}=s$, the inversion scalar equals $\omega_p(s,s,s)$. By
+    Lemma~\ref{thm:mpug_z2_nontrivial_scalar_class}, $[\omega_1]\neq 0$. If
+    $p\neq q$, one representative is $\omega_0=1$ and the other is $\omega_1$,
+    so $[\omega_p]=[\omega_q]$ contradicts $[\omega_1]\neq 0$. Finally,
+    substituting $s^2=e$ into the coboundary formula and using
+    $\beta(e,s)=\beta(s,e)=1$ gives $((d\beta)\omega_p)(s,s,s)=(-1)^p$.
 \end{proof}

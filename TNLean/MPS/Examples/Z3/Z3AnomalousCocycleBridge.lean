@@ -86,11 +86,11 @@ record, not the source.
 
 noncomputable section
 
-open scoped BigOperators Matrix
+open scoped BigOperators Matrix ScalarCohomology
 
 namespace Z3Anomalous
 
-open MPOTensor MPOTensor.GroupCocycle ScalarThreeCochain
+open MPOTensor MPOTensor.GroupCocycle ScalarCohomology
 
 /-- The exponent of the gauge on a neighboring pair `(a, b)`: `[b = 2] + [a = 1][b = 2]`. The
 first term is the on-site gate `diag(1, 1, ω)` of the right site, the second the two-site gate
@@ -222,7 +222,7 @@ of the cyclic invariant of `ω_1`, `ω₃² = ω₃⁻¹`. -/
 theorem cyclicInvariant_omega_z3_mul_cyclicCocycle_one (fd : family.FusionData) :
     (cyclicInvariant fd.omega z3Gen 3 : ℂ) *
       (cyclicInvariant (cyclicCocycle 3 1) z3Gen 3 : ℂ) = 1 := by
-  rw [cyclicInvariant_omega_z3, cyclicInvariant_cyclicCocycle_one, ← pow_succ]
+  rw [cyclicInvariant_omega_z3, Z3Anomalous.cyclicInvariant_cyclicCocycle_one, ← pow_succ]
   have h := eisensteinOmega_quadratic
   linear_combination (eisensteinOmega - 1) * h
 
@@ -234,7 +234,7 @@ arXiv:2203.12563, read on the periodic tensors `T̂_g`.
 Source: arXiv:2203.12563, `Papers/2203.12563/REsubmission.tex` lines 2025–2043 and
 2224–2225. -/
 def cocycleFusionData : cocycleFamily.FusionData :=
-  GroupCocycle.fusionData (GroupCocycle.residueEquiv 2) (cyclicCocycle_isCocycle 3 1)
+  GroupCocycle.fusionData (GroupCocycle.residueEquiv 2) (cyclicCocycle_isMulCocycle₃ 3 1)
 
 /-- **The construction for `ω_1` carries `ω_2`**: with the fusion tensors of `ftexam`, the
 anomaly three-cochain of the representation built from `ω_1` is `ω_1⁻¹`, which is the cocycle
@@ -281,6 +281,6 @@ Its anomaly three-cochain is therefore read with the fusion tensors of the sourc
 (`cocycleFusionData_omega`), not through the class-independence results for normal
 representations. -/
 theorem cocycleFamily_not_isNormalRepresentation : ¬ cocycleFamily.IsNormalRepresentation :=
-  GroupCocycle.not_isNormalRepresentation _ (cyclicCocycle_isNormalized 3 1)
+  GroupCocycle.not_isNormalRepresentation _ (cyclicCocycle_isNormalized₃ 3 1)
 
 end Z3Anomalous

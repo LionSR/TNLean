@@ -333,11 +333,11 @@ hypotheses are those of the coupled pentagon.\footnote{
     \leanid{MPOTensor.exists_fusionFMatrix_eq_one_of_singleBlock}, in
     \doclink{TNLean/MPS/MPDO/MPOAction/BoundarySingleBlockObstruction}.}
 For group fusion and action multiplicities, every multiplicity space has
-one element; the scalar L and F entries form a scalar L-symbol compatible
-with a scalar three-cochain, and a block fixed by the whole group makes
-that cochain a coboundary.\footnote{
-    \leanid{MPOTensor.exists_lSymbol_isCompatible_of_group} and
-    \leanid{MPOTensor.isTrivialGaugeClass_of_group_of_forall_smul_eq}, in
+one element; the scalar L and F entries form a permutation two-cochain
+whose second differential equals the constant scalar three-cochain, and a
+block fixed by the whole group makes that cochain a coboundary.\footnote{
+    \leanid{MPOTensor.exists_d₂₃_eq_constCochain_of_group} and
+    \leanid{MPOTensor.isMulCoboundary₃_of_group_of_forall_smul_eq}, in
     \doclink{TNLean/MPS/MPDO/MPOAction/BoundaryGroupSpecialization}.}
 This scalar cochain is built from the exact maps; its identification with
 the boundary-dressed associator of the periodic group reductions is the
@@ -349,8 +349,8 @@ nonzero boundary-dressed associator scalar. It is a three-cocycle; changing
 the fusion tensors changes it by a coboundary. Its class is expressed in
 Mathlib's third group cohomology.\footnote{
     \leanid{MPOTensor.GroupFamily.FusionData.omega},
-    \leanid{MPOTensor.GroupFamily.FusionData.isCocycle_omega},
-    \leanid{MPOTensor.GroupFamily.FusionData.omega_eq_fusionGauge}, and
+    \leanid{MPOTensor.GroupFamily.FusionData.isMulCocycle₃_omega},
+    \leanid{MPOTensor.GroupFamily.FusionData.omega_eq_d₂₃_mul}, and
     \leanid{MPOTensor.GroupFamily.IsNormalRepresentation.anomalyClass}, in
     \doclink{TNLean/MPS/FundamentalTheorem/OperatorGroup/Associator} and
     \doclink{TNLean/MPS/FundamentalTheorem/OperatorGroup/AssociatorCohomology}.}
@@ -362,10 +362,10 @@ excludes an invariant normal single-block state with action multiplicity
 one. This group cohomological obstruction is already formalized; it must
 not be described as absent.\footnote{
     \leanid{MPOTensor.GroupFamily.BlockActionData.lSymbol},
-    \leanid{MPOTensor.GroupFamily.BlockActionData.isCompatible_lSymbol},
-    \leanid{MPOTensor.GroupFamily.IsNormalRepresentation.isTrivialGaugeClass_comap_omega_of_fixed},
+    \leanid{MPOTensor.GroupFamily.BlockActionData.d₂₃_lSymbol},
+    \leanid{MPOTensor.GroupFamily.IsNormalRepresentation.isMulCoboundary₃_comap_omega_of_fixed},
     and
-    \leanid{MPOTensor.GroupFamily.IsNormalRepresentation.not_exists_invariant_of_not_isTrivialGaugeClass},
+    \leanid{MPOTensor.GroupFamily.IsNormalRepresentation.not_exists_invariant_of_not_isMulCoboundary₃},
     in \doclink{TNLean/MPS/FundamentalTheorem/OperatorGroup/PermutedBlocks} and
     \doclink{TNLean/MPS/FundamentalTheorem/OperatorGroup/AnomalyObstruction}.}
 The scalar gauge operation and its preservation of compatibility are
@@ -440,7 +440,7 @@ the source's gauges $q_g$ are derived from the single-block reduction
 theorem, and the conjugated fusion tensors, transported along them, have
 the conjugate associator.\footnote{
     \leanid{MPOTensor.GroupFamily.nonempty_bondGauge_timeReversal} and
-    \leanid{MPOTensor.GroupFamily.FusionData.exists_real_cohomologousTo_omega_of_timeReversal},
+    \leanid{MPOTensor.GroupFamily.FusionData.exists_isMulCoboundary₃_div_omega_star_eq_self_of_timeReversal},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/TimeReversalAnomaly}.}
 When every normal block $A_x$ permuted by the group is also invariant under
 $v^{\otimes N}K$, the single-block reduction theorem yields the state bond

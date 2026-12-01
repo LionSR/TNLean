@@ -313,7 +313,7 @@ follows on a ring of $N$ sites.
         Z3Clock.normUTensor_isNormal, Z3Clock.normVTensor_isNormal,
         Z3Clock.clockFamily_isNormalRepresentation, Z3Clock.clockState_isNormal,
         Z3Clock.clockAmplitude_add_one, Z3Clock.fixesMPV_clockState,
-        Z3Clock.isTrivialGaugeClass_omega_clockFamily,
+        Z3Clock.isMulCoboundary₃_omega_clockFamily,
         Z3Clock.clockFamily_anomalyClass_eq_zero,
         Z3Clock.cyclicInvariant_omega_clockFamily,
         Z3Clock.clockFamily_clockAlpha_anomalyClass_eq_zero,
@@ -334,7 +334,7 @@ follows on a ring of $N$ sites.
     rescaled representation are normal. The invariant state of
     Definition~\ref{def:asymex_z3clock_rescaled} is normal and fixed by
     every operator of the representation. Hence, for every choice of fusion
-    tensors, the anomaly three-cocycle has trivial gauge class, the anomaly
+    tensors, the anomaly three-cocycle is a three-coboundary, the anomaly
     class in $H^3(\Z_3,\C^\times)$ vanishes, and
     $\omega(g,e,g)\,\omega(g,g,g)\,\omega(g,g^2,g)=1$ at the generator $g$.
     The class is the trivial class $\omega_0$ of the classification
@@ -364,6 +364,6 @@ follows on a ring of $N$ sites.
     around the ring, the terms $k(s_k)-k(s_{k+1})$ cancel, so the shifted
     amplitude is $\alpha^N\omega^{\sum_ks_ks_{k+1}}$ times the amplitude,
     which is the invariance under $U'_N$. Theorem~\ref{thm:mpug_anomaly_obstruction}
-    then gives the trivial gauge class, which is the vanishing of the class
-    and forces the cyclic invariant to be one.
+    then shows that the anomaly three-cocycle is a three-coboundary, so its
+    class vanishes and the cyclic invariant is one.
 \end{proof}

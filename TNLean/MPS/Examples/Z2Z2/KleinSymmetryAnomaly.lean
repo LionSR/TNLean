@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
 import QICLean.Algebra.Cohomology.LSymbol
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleGroupCohomology
 import TNLean.MPS.Examples.CZX.CZXAnomalyClass
 import TNLean.MPS.Examples.Z2Z2.KleinSymmetry
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
@@ -47,6 +46,7 @@ by the generator. Documented in `docs/paper-gaps/glm23_klein_printed_anomaly_sco
 
 noncomputable section
 
+open scoped ScalarCohomology
 open CZXCompression MPOTensor MPSTensor
 
 namespace KleinSymmetry
@@ -130,17 +130,17 @@ theorem printedFamily_comap_diagonal : printedFamily.comap diagonalHom = czxFami
 /-- The printed symmetry has cyclic anomaly invariant `-1` at `ab`,
 as in arXiv:2203.12563, line 1884. -/
 theorem cyclicInvariant_omega_printedFamily (fd : printedFamily.FusionData) :
-    ScalarThreeCochain.cyclicInvariant fd.omega (Multiplicative.ofAdd (1, 1)) 2 = -1 := by
-  change ScalarThreeCochain.cyclicInvariant fd.omega (diagonalHom czxGen) 2 = -1
+    ScalarCohomology.cyclicInvariant fd.omega (Multiplicative.ofAdd (1, 1)) 2 = -1 := by
+  change ScalarCohomology.cyclicInvariant fd.omega (diagonalHom czxGen) 2 = -1
   rw [GroupFamily.FusionData.cyclicInvariant_omega_map_of_comap_eq fd diagonalHom
     printedFamily_isNormalRepresentation printedFamily_comap_diagonal czxFusionData
     czxGen_pow_two]
   exact cyclicInvariant_czxFusionData
 
 /-- The printed symmetry has a nontrivial anomaly (arXiv:2203.12563, line 1884). -/
-theorem not_isTrivialGaugeClass_omega_printedFamily (fd : printedFamily.FusionData) :
-    ¬ ScalarThreeCochain.IsTrivialGaugeClass fd.omega := by
-  apply ScalarThreeCochain.not_isTrivialGaugeClass_of_cyclicInvariant_ne_one
+theorem not_isMulCoboundary₃_omega_printedFamily (fd : printedFamily.FusionData) :
+    ¬ groupCohomology.IsMulCoboundary₃ fd.omega := by
+  apply ScalarCohomology.not_isMulCoboundary₃_of_cyclicInvariant_ne_one
     (g := Multiplicative.ofAdd ((1, 1) : ZMod 2 × ZMod 2)) (n := 2) (by decide)
   rw [cyclicInvariant_omega_printedFamily]
   intro h
@@ -150,26 +150,29 @@ theorem not_isTrivialGaugeClass_omega_printedFamily (fd : printedFamily.FusionDa
 /-- Every fusion choice admits a normalized representative with the printed diagonal sign
 `ω(ab,ab,ab) = -1` (arXiv:2203.12563, line 1884). -/
 theorem exists_normalized_omega_printedFamily (fd : printedFamily.FusionData) :
-    ∃ ν : ScalarThreeCochain (Multiplicative (ZMod 2 × ZMod 2)),
-      ScalarThreeCochain.IsCocycle ν ∧ ScalarThreeCochain.IsNormalized ν ∧
-      ScalarThreeCochain.CohomologousTo ν fd.omega ∧
-      ν (Multiplicative.ofAdd (1, 1)) (Multiplicative.ofAdd (1, 1))
-        (Multiplicative.ofAdd (1, 1)) = -1 := by
-  obtain ⟨ν, hv, hn, he⟩ := ScalarThreeCochain.exists_isNormalized_cohomologousTo
-    (fd.isCocycle_omega printedFamily_isNormalRepresentation)
-  refine ⟨ν, hv, hn, he, ?_⟩
-  have hc := he.cyclicInvariant_eq
+    ∃ ν : Multiplicative (ZMod 2 × ZMod 2) × Multiplicative (ZMod 2 × ZMod 2) ×
+        Multiplicative (ZMod 2 × ZMod 2) → ℂˣ,
+      groupCohomology.IsMulCocycle₃ ν ∧ ScalarCohomology.IsNormalized₃ ν ∧
+      groupCohomology.IsMulCoboundary₃ (ν / fd.omega) ∧
+      ν (Multiplicative.ofAdd (1, 1), Multiplicative.ofAdd (1, 1),
+        Multiplicative.ofAdd (1, 1)) = -1 := by
+  obtain ⟨ν, hv, hn, he⟩ := ScalarCohomology.exists_isNormalized₃_H3π_eq
+    (fd.isMulCocycle₃_omega printedFamily_isNormalRepresentation)
+  have hd := (ScalarCohomology.H3π_eq_iff_isMulCoboundary₃_div hv _).1 he
+  refine ⟨ν, hv, hn, hd, ?_⟩
+  have hc := ScalarCohomology.cyclicInvariant_eq_of_isMulCoboundary₃_div hd
     (g := Multiplicative.ofAdd ((1, 1) : ZMod 2 × ZMod 2)) (n := 2) (by decide)
   rw [cyclicInvariant_omega_printedFamily] at hc
-  simpa [ScalarThreeCochain.cyclicInvariant, Finset.prod_range_succ, hn.2.1] using hc
+  simpa [ScalarCohomology.cyclicInvariant, Finset.prod_range_succ, hn.2.1] using hc
 
 /-- The anomaly class of the printed symmetry in Mathlib's `H³(ℤ₂ × ℤ₂, ℂˣ)` is nonzero
 for every choice of fusion tensors (arXiv:2203.12563, line 1884). -/
-theorem anomalyClass_omega_printedFamily_ne_zero (fd : printedFamily.FusionData) :
-    ScalarThreeCochain.anomalyClass
-      ⟨fd.omega, fd.isCocycle_omega printedFamily_isNormalRepresentation⟩ ≠ 0 := fun h ↦
-  not_isTrivialGaugeClass_omega_printedFamily fd
-    ((ScalarThreeCochain.isTrivialGaugeClass_iff_anomalyClass_eq_zero _).2 h)
+theorem H3π_omega_printedFamily_ne_zero (fd : printedFamily.FusionData) :
+    groupCohomology.H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) ℂˣ)
+      (groupCohomology.cocyclesOfIsMulCocycle₃
+        (fd.isMulCocycle₃_omega printedFamily_isNormalRepresentation)) ≠ 0 := fun h ↦
+  not_isMulCoboundary₃_omega_printedFamily fd
+    ((ScalarCohomology.H3π_eq_zero_iff_isMulCoboundary₃ _).1 h)
 
 /-! ### The restriction to `{e, a}` -/
 
@@ -341,8 +344,8 @@ theorem printedFamily_comap_bHom :
 /-- The printed symmetry has cyclic anomaly invariant `+1` at `a`,
 as in arXiv:2203.12563, lines 1865 and 1884. -/
 theorem cyclicInvariant_omega_printedFamily_a (fd : printedFamily.FusionData) :
-    ScalarThreeCochain.cyclicInvariant fd.omega (Multiplicative.ofAdd (1, 0)) 2 = 1 := by
-  change ScalarThreeCochain.cyclicInvariant fd.omega (aHom GroupFamily.orderTwoGen) 2 = 1
+    ScalarCohomology.cyclicInvariant fd.omega (Multiplicative.ofAdd (1, 0)) 2 = 1 := by
+  change ScalarCohomology.cyclicInvariant fd.omega (aHom GroupFamily.orderTwoGen) 2 = 1
   apply Units.ext
   rw [GroupFamily.FusionData.cyclicInvariant_omega_map_of_comap_eq_orderTwo fd
     printedFamily_isNormalRepresentation aHom printedFamily_comap_aHom aFusionData_isAssociator]
@@ -351,98 +354,120 @@ theorem cyclicInvariant_omega_printedFamily_a (fd : printedFamily.FusionData) :
 /-- The printed symmetry has cyclic anomaly invariant `+1` at `b`,
 as in arXiv:2203.12563, lines 1865 and 1884. -/
 theorem cyclicInvariant_omega_printedFamily_b (fd : printedFamily.FusionData) :
-    ScalarThreeCochain.cyclicInvariant fd.omega (Multiplicative.ofAdd (0, 1)) 2 = 1 := by
+    ScalarCohomology.cyclicInvariant fd.omega (Multiplicative.ofAdd (0, 1)) 2 = 1 := by
   have h1 : bFusionData.omega = 1 := GroupFamily.FusionData.omega_ofBondOne
     (printedFamily_comap_bHom ▸ printedFamily_isNormalRepresentation.comap bHom)
-  change ScalarThreeCochain.cyclicInvariant fd.omega (bHom GroupFamily.orderTwoGen) 2 = 1
+  change ScalarCohomology.cyclicInvariant fd.omega (bHom GroupFamily.orderTwoGen) 2 = 1
   rw [GroupFamily.FusionData.cyclicInvariant_omega_map_of_comap_eq fd bHom
     printedFamily_isNormalRepresentation printedFamily_comap_bHom bFusionData
     GroupFamily.orderTwoGen_pow_two, h1]
-  simp [ScalarThreeCochain.cyclicInvariant]
+  simp [ScalarCohomology.cyclicInvariant]
 
 /-- **The anomaly class of the printed symmetry is the class `(0,0,1)` of the source table**:
-for every choice of fusion tensors, `ω` is cohomologous to
+for every choice of fusion tensors, `ω` has the same `H³` class as
 `(ω_I^{(1)})^0 (ω_I^{(2)})^0 (ω_II)^1`.
 
 Source: arXiv:2203.12563, `Papers/2203.12563/REsubmission.tex` lines 1845--1872 (the classes
 and the table) and line 1884 (the printed realization). -/
-theorem omega_printedFamily_cohomologousTo (fd : printedFamily.FusionData) :
-    ScalarThreeCochain.CohomologousTo fd.omega
-      (ScalarThreeCochain.kleinCocycleFamily 0 0 1) := by
-  refine (ScalarThreeCochain.cohomologousTo_iff_klein_three_cyclicInvariants
-    (fd.isCocycle_omega printedFamily_isNormalRepresentation)
-    (ScalarThreeCochain.kleinCocycleFamily_isCocycle 0 0 1)).2
+theorem H3π_omega_printedFamily_eq_kleinCocycleFamily (fd : printedFamily.FusionData) :
+    groupCohomology.H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃
+          (fd.isMulCocycle₃_omega printedFamily_isNormalRepresentation)) =
+      groupCohomology.H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃
+          (ScalarCohomology.kleinCocycleFamily_isMulCocycle₃ 0 0 1)) := by
+  refine (ScalarCohomology.H3π_eq_iff_klein_three_cyclicInvariants
+    (fd.isMulCocycle₃_omega printedFamily_isNormalRepresentation)
+    (ScalarCohomology.kleinCocycleFamily_isMulCocycle₃ 0 0 1)).2
     ⟨?_, ?_, ?_⟩
   · rw [cyclicInvariant_omega_printedFamily_a]
-    simp [ScalarThreeCochain.cyclicInvariant, ScalarThreeCochain.kleinCocycleFamily]
+    simp [ScalarCohomology.cyclicInvariant, ScalarCohomology.kleinCocycleFamily]
   · rw [cyclicInvariant_omega_printedFamily_b]
-    simp [ScalarThreeCochain.cyclicInvariant, ScalarThreeCochain.kleinCocycleFamily]
+    simp [ScalarCohomology.cyclicInvariant, ScalarCohomology.kleinCocycleFamily]
   · rw [cyclicInvariant_omega_printedFamily]
-    simp [ScalarThreeCochain.cyclicInvariant, Finset.prod_range_succ,
-      ScalarThreeCochain.kleinCocycleFamily]
+    simp [ScalarCohomology.cyclicInvariant, Finset.prod_range_succ,
+      ScalarCohomology.kleinCocycleFamily]
 
-/-- **The printed diagonal values**: every normalized cocycle `ν` cohomologous to the anomaly
-three-cochain of the printed symmetry has `(ν(a,a,a), ν(b,b,b), ν(ab,ab,ab)) = (+1, +1, -1)`,
-the row `(0,0,1)` of the source table. This is the reading of the sentence "the only
-non-trivial 3-cocycle element is `ω(ab,ab,ab) = -1`" through the diagonal values
-`ω_g = ω(g,g,g)` that the source uses to label classes; a normalized cochain whose only
-nontrivial value is at `(ab,ab,ab)` is not a cocycle.
+/-- **The printed diagonal values**: every normalized cochain `ν` differing from the anomaly
+three-cochain of the printed symmetry by a coboundary has
+`(ν(a,a,a), ν(b,b,b), ν(ab,ab,ab)) = (+1, +1, -1)`, the row `(0,0,1)` of the source table. This is
+the reading of the sentence "the only non-trivial 3-cocycle element is `ω(ab,ab,ab) = -1`" through
+the diagonal values `ω_g = ω(g,g,g)` that the source uses to label classes; a normalized cochain
+whose only nontrivial value is at `(ab,ab,ab)` is not a cocycle.
 
 Source: arXiv:2203.12563, `Papers/2203.12563/REsubmission.tex` lines 1852, 1865 and 1884. -/
-theorem diagonal_of_cohomologousTo_omega_printedFamily (fd : printedFamily.FusionData)
-    {ν : ScalarThreeCochain (Multiplicative (ZMod 2 × ZMod 2))}
-    (hn : ScalarThreeCochain.IsNormalized ν) (he : ScalarThreeCochain.CohomologousTo ν fd.omega) :
-    ν (Multiplicative.ofAdd (1, 0)) (Multiplicative.ofAdd (1, 0)) (Multiplicative.ofAdd (1, 0)) =
-        1 ∧
-      ν (Multiplicative.ofAdd (0, 1)) (Multiplicative.ofAdd (0, 1))
-        (Multiplicative.ofAdd (0, 1)) = 1 ∧
-      ν (Multiplicative.ofAdd (1, 1)) (Multiplicative.ofAdd (1, 1))
-        (Multiplicative.ofAdd (1, 1)) = -1 := by
+theorem diagonal_of_isMulCoboundary₃_div_omega_printedFamily (fd : printedFamily.FusionData)
+    {ν : Multiplicative (ZMod 2 × ZMod 2) × Multiplicative (ZMod 2 × ZMod 2) ×
+      Multiplicative (ZMod 2 × ZMod 2) → ℂˣ}
+    (hn : ScalarCohomology.IsNormalized₃ ν)
+    (he : groupCohomology.IsMulCoboundary₃ (ν / fd.omega)) :
+    ν (Multiplicative.ofAdd (1, 0), Multiplicative.ofAdd (1, 0),
+          Multiplicative.ofAdd (1, 0)) = 1 ∧
+      ν (Multiplicative.ofAdd (0, 1), Multiplicative.ofAdd (0, 1),
+          Multiplicative.ofAdd (0, 1)) = 1 ∧
+      ν (Multiplicative.ofAdd (1, 1), Multiplicative.ofAdd (1, 1),
+          Multiplicative.ofAdd (1, 1)) = -1 := by
   have hd (g : Multiplicative (ZMod 2 × ZMod 2)) :
-      ScalarThreeCochain.cyclicInvariant ν g 2 = ν g g g := by
-    simp [ScalarThreeCochain.cyclicInvariant, Finset.prod_range_succ, hn.2.1]
+      ScalarCohomology.cyclicInvariant ν g 2 = ν (g, g, g) := by
+    simp [ScalarCohomology.cyclicInvariant, Finset.prod_range_succ, hn.2.1]
   refine ⟨?_, ?_, ?_⟩
-  · rw [← hd, he.cyclicInvariant_eq (by decide), cyclicInvariant_omega_printedFamily_a]
-  · rw [← hd, he.cyclicInvariant_eq (by decide), cyclicInvariant_omega_printedFamily_b]
-  · rw [← hd, he.cyclicInvariant_eq (by decide), cyclicInvariant_omega_printedFamily]
+  · rw [← hd, ScalarCohomology.cyclicInvariant_eq_of_isMulCoboundary₃_div he (by decide),
+      cyclicInvariant_omega_printedFamily_a]
+  · rw [← hd, ScalarCohomology.cyclicInvariant_eq_of_isMulCoboundary₃_div he (by decide),
+      cyclicInvariant_omega_printedFamily_b]
+  · rw [← hd, ScalarCohomology.cyclicInvariant_eq_of_isMulCoboundary₃_div he (by decide),
+      cyclicInvariant_omega_printedFamily]
 
 /-- The anomaly class of the printed symmetry in Mathlib's `H³(ℤ₂ × ℤ₂, ℂˣ)` corresponds to
 the parameter triple `(0,0,1)` under the isomorphism `H³(ℤ₂ × ℤ₂, ℂˣ) ≃ ℤ₂³`, for every
 choice of fusion tensors (arXiv:2203.12563, lines 1845--1872 and 1884). -/
-theorem kleinH3Equiv_anomalyClass_omega_printedFamily (fd : printedFamily.FusionData) :
-    ScalarThreeCochain.kleinH3Equiv (ScalarThreeCochain.anomalyClass
-      ⟨fd.omega, fd.isCocycle_omega printedFamily_isNormalRepresentation⟩) = (0, 0, 1) := by
-  rw [ScalarThreeCochain.kleinH3Equiv, AddEquiv.symm_apply_eq]
-  exact (ScalarThreeCochain.cohomologousTo_iff_anomalyClass_eq _
-    ⟨_, ScalarThreeCochain.kleinCocycleFamily_isCocycle 0 0 1⟩).1
-    (omega_printedFamily_cohomologousTo fd)
+theorem kleinH3Equiv_H3π_omega_printedFamily (fd : printedFamily.FusionData) :
+    ScalarCohomology.kleinH3Equiv
+      (groupCohomology.H3π (Rep.ofMulDistribMulAction (Multiplicative (ZMod 2 × ZMod 2)) ℂˣ)
+        (groupCohomology.cocyclesOfIsMulCocycle₃
+          (fd.isMulCocycle₃_omega printedFamily_isNormalRepresentation))) = (0, 0, 1) := by
+  rw [ScalarCohomology.kleinH3Equiv, AddEquiv.symm_apply_eq]
+  exact H3π_omega_printedFamily_eq_kleinCocycleFamily fd
 
-/-- **The L-symbol sign relations of the printed symmetry**: for normalized L-symbols
-compatible with a normalized cocycle `ν` cohomologous to the anomaly three-cochain of the
-printed symmetry, `Lˣ_{ab,ab} = -L^{ab·x}_{ab,ab}`, `Lˣ_{a,a} = L^{a·x}_{a,a}` and
-`Lˣ_{b,b} = L^{b·x}_{b,b}` for every block `x`.
+/-- **The L-symbol sign relations of the printed symmetry**: for normalized permutation
+two-cochains compatible with a normalized three-cochain `ν` differing from the anomaly
+three-cochain of the printed symmetry by a coboundary, `Lˣ_{ab,ab} = -L^{ab·x}_{ab,ab}`,
+`Lˣ_{a,a} = L^{a·x}_{a,a}` and `Lˣ_{b,b} = L^{b·x}_{b,b}` for every block `x`.
 
 Source: arXiv:2203.12563, `Papers/2203.12563/REsubmission.tex` line 1886, with the
 compatibility relation of arXiv:2502.20257, `eq:omega_and_Ls`. -/
 theorem lSymbol_signs_printedFamily (fd : printedFamily.FusionData)
-    {ν : ScalarThreeCochain (Multiplicative (ZMod 2 × ZMod 2))}
-    (hn : ScalarThreeCochain.IsNormalized ν) (he : ScalarThreeCochain.CohomologousTo ν fd.omega)
+    {ν : Multiplicative (ZMod 2 × ZMod 2) × Multiplicative (ZMod 2 × ZMod 2) ×
+      Multiplicative (ZMod 2 × ZMod 2) → ℂˣ}
+    (hn : ScalarCohomology.IsNormalized₃ ν)
+    (he : groupCohomology.IsMulCoboundary₃ (ν / fd.omega))
     {X : Type*} [MulAction (Multiplicative (ZMod 2 × ZMod 2)) X]
-    {L : LSymbol (Multiplicative (ZMod 2 × ZMod 2)) X} (hL : LSymbol.IsCompatible L ν)
-    (hLn : LSymbol.IsNormalized L) (x : X) :
-    L x (Multiplicative.ofAdd (1, 1)) (Multiplicative.ofAdd (1, 1)) =
-        -L (Multiplicative.ofAdd ((1, 1) : ZMod 2 × ZMod 2) • x) (Multiplicative.ofAdd (1, 1))
-          (Multiplicative.ofAdd (1, 1)) ∧
-      L x (Multiplicative.ofAdd (1, 0)) (Multiplicative.ofAdd (1, 0)) =
-        L (Multiplicative.ofAdd ((1, 0) : ZMod 2 × ZMod 2) • x) (Multiplicative.ofAdd (1, 0))
-          (Multiplicative.ofAdd (1, 0)) ∧
-      L x (Multiplicative.ofAdd (0, 1)) (Multiplicative.ofAdd (0, 1)) =
-        L (Multiplicative.ofAdd ((0, 1) : ZMod 2 × ZMod 2) • x) (Multiplicative.ofAdd (0, 1))
-          (Multiplicative.ofAdd (0, 1)) := by
-  obtain ⟨ha, hb, hab⟩ := diagonal_of_cohomologousTo_omega_printedFamily fd hn he
+    {F : Multiplicative (ZMod 2 × ZMod 2) × Multiplicative (ZMod 2 × ZMod 2) →
+      PermutationCochains.representation (Multiplicative (ZMod 2 × ZMod 2)) X ℂˣ}
+    (hF : groupCohomology.d₂₃
+        (PermutationCochains.representation (Multiplicative (ZMod 2 × ZMod 2)) X ℂˣ) F =
+      PermutationCochains.constCochain (G := Multiplicative (ZMod 2 × ZMod 2)) (X := X) ν)
+    (hFn : PermutationCochains.IsNormalized₂ F) (x : X) :
+    PermutationCochains.twoCochainEquiv.symm F x (Multiplicative.ofAdd (1, 1))
+          (Multiplicative.ofAdd (1, 1)) =
+        -PermutationCochains.twoCochainEquiv.symm F
+          (Multiplicative.ofAdd ((1, 1) : ZMod 2 × ZMod 2) • x)
+          (Multiplicative.ofAdd (1, 1)) (Multiplicative.ofAdd (1, 1)) ∧
+      PermutationCochains.twoCochainEquiv.symm F x (Multiplicative.ofAdd (1, 0))
+          (Multiplicative.ofAdd (1, 0)) =
+        PermutationCochains.twoCochainEquiv.symm F
+          (Multiplicative.ofAdd ((1, 0) : ZMod 2 × ZMod 2) • x)
+          (Multiplicative.ofAdd (1, 0)) (Multiplicative.ofAdd (1, 0)) ∧
+      PermutationCochains.twoCochainEquiv.symm F x (Multiplicative.ofAdd (0, 1))
+          (Multiplicative.ofAdd (0, 1)) =
+        PermutationCochains.twoCochainEquiv.symm F
+          (Multiplicative.ofAdd ((0, 1) : ZMod 2 × ZMod 2) • x)
+          (Multiplicative.ofAdd (0, 1)) (Multiplicative.ofAdd (0, 1)) := by
+  obtain ⟨ha, hb, hab⟩ := diagonal_of_isMulCoboundary₃_div_omega_printedFamily fd hn he
   refine ⟨?_, ?_, ?_⟩
-  · rw [hL.apply_involution hLn x (by decide), hab, neg_one_mul]
-  · rw [hL.apply_involution hLn x (by decide), ha, one_mul]
-  · rw [hL.apply_involution hLn x (by decide), hb, one_mul]
+  · rw [PermutationCochains.apply_involution_of_d₂₃_eq_const hF hFn x (by decide), hab,
+      neg_one_mul]
+  · rw [PermutationCochains.apply_involution_of_d₂₃_eq_const hF hFn x (by decide), ha, one_mul]
+  · rw [PermutationCochains.apply_involution_of_d₂₃_eq_const hF hFn x (by decide), hb, one_mul]
 
 end KleinSymmetry

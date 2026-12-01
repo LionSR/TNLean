@@ -57,11 +57,11 @@ print them.
 
 noncomputable section
 
-open scoped BigOperators Matrix
+open scoped BigOperators Matrix ScalarCohomology
 
 namespace MPOTensor.GroupCocycle
 
-open ScalarThreeCochain
+open ScalarCohomology
 
 /-! ### The group `ℤ₂` -/
 
@@ -74,9 +74,9 @@ def bitEquiv : Multiplicative (ZMod 2) ≃ Fin 2 := Multiplicative.toAdd
 /-- The gate value of the generator on the bit pair `(k,l)` is the sign of `CZ (1 ⊗ Z)`,
 `(−1)^{kl + l}`. -/
 private theorem cyclicTwo_site (k l : Fin 2) :
-    (cyclicTwoCocycle 1 s₂ (bitEquiv.symm l) ((bitEquiv.symm l)⁻¹ * bitEquiv.symm k) : ℂ) =
+    (cyclicTwoCocycle 1 (s₂, bitEquiv.symm l, (bitEquiv.symm l)⁻¹ * bitEquiv.symm k) : ℂ) =
       (-1) ^ (k.val * l.val) * (-1) ^ l.val := by
-  unfold cyclicTwoCocycle
+  dsimp only [cyclicTwoCocycle]
   fin_cases k <;> fin_cases l <;> split_ifs with h <;>
     first | (exfalso; revert h; decide) | simp
 
@@ -172,8 +172,8 @@ theorem cyclic_operator_laws (m j : ℕ) :
           mpo ((family (residueEquiv m) (cyclicCocycle (m + 1) j)).tensor (g * h)) N) ∧
       (∀ g N, 0 < N → (mpo ((family (residueEquiv m) (cyclicCocycle (m + 1) j)).tensor g) N)ᴴ =
           mpo ((family (residueEquiv m) (cyclicCocycle (m + 1) j)).tensor g⁻¹) N) :=
-  family_operator_laws (residueEquiv m) (cyclicCocycle_isCocycle (m + 1) j)
-    (cyclicCocycle_isNormalized (m + 1) j) (cyclicCocycle_norm (m + 1) j)
+  family_operator_laws (residueEquiv m) (cyclicCocycle_isMulCocycle₃ (m + 1) j)
+    (cyclicCocycle_isNormalized₃ (m + 1) j) (cyclicCocycle_norm (m + 1) j)
 
 /-- Project result: the identification of `ℤ₂ × ℤ₂` with `Fin 4`. -/
 def kleinEquiv : Multiplicative (ZMod 2 × ZMod 2) ≃ Fin 4 :=
@@ -211,7 +211,7 @@ theorem klein_operator_laws :
           mpo ((family kleinEquiv kleinCocycle).tensor (g * h)) N) ∧
       (∀ g N, 0 < N → (mpo ((family kleinEquiv kleinCocycle).tensor g) N)ᴴ =
           mpo ((family kleinEquiv kleinCocycle).tensor g⁻¹) N) :=
-  family_operator_laws kleinEquiv kleinCocycle_isCocycle kleinCocycle_isNormalized
+  family_operator_laws kleinEquiv kleinCocycle_isMulCocycle₃ kleinCocycle_isNormalized₃
     kleinCocycle_norm
 
 end MPOTensor.GroupCocycle
