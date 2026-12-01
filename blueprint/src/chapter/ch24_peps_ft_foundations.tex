@@ -454,10 +454,17 @@ injectivity condition together with the local inverse it provides.
 \end{theorem}
 \begin{proof}
     \leanok
-    The data marginal of each marked product is the partial trace of its
-    chosen purification. It gives the exact target marginal whenever the
-    test is contained in one data region. Apply the physical-record bound
-    to the resulting family of branches.
+    For the marked branch $u_t$ and a tile $k$ with purification $p_{t,k}$,
+    \begin{align}
+        \rho_{B_k}(u_t) & = \operatorname{Tr}_{P_k}|p_{t,k}\rangle\langle p_{t,k}|. \notag
+    \end{align}
+    Thus $\rho_R(u_t)=\rho_R(\Omega)$ whenever the window test $R$ lies in $B_k$.
+    With $u=m^{-1/2}\sum_t u_t$ the physical records give
+    \begin{align}
+        \|\rho_R(u)-\rho_R(\Omega)\|_1
+         & \leq 2|B_R|/m\leq 6w/m, \notag
+    \end{align}
+    where $B_R$ denotes the excluded shifts for the test window.
 \end{proof}
 
 \begin{lemma}[Finite-square choice of scale]
