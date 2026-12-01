@@ -19,6 +19,7 @@ import TNLean.PEPS.ParentHamiltonian.Regular.RegularIsometricRegionProjector
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularIsometricSiteImages
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularLiftedRegionRange
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularLocalRegionIntersection
+import TNLean.PEPS.ParentHamiltonian.Regular.RegularMultigraphParentCommutation
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularOverlappingConstraints
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionBondRightInvariance
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionCommutingConstraints
