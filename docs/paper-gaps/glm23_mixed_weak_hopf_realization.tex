@@ -292,12 +292,13 @@ questions on the active space:
           unitary with $\overline{e_0}=e_0$. Across all blocks $c$, Hopf
           left Haar invariance with $\chi_{e_0}=1$ forces $r\le 1$. Sharp
           finite witnesses realize a pair-groupoid dual pre-bialgebra model
-          satisfying all of the above antipode, convolution, and two-sided
-          weak-Hopf Haar identities (while the weak-unit/weak-counit laws,
-          the third antipode axiom
-          $m_H^{(3)}((T\otimes\mathrm{id}\otimes T)\Delta_H^{(2)})=T$, and
-          non-unitality of $\Delta_H(1_H)$ remain outside the checked
-          conjunction), alongside explicit counterexamples for non-unitary
+          satisfying all of the B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf
+          algebra axioms---both weak-unit comultiplication laws, both
+          weak-counit multiplication laws, all three antipode axioms
+          including $m_H^{(3)}((T\otimes\mathrm{id}\otimes T)\Delta_H^{(2)})=T$,
+          genuine non-unitality $\Delta_H(1_H)\neq 1_H\otimes 1_H$, both
+          integral convolution identities, and two-sided weak-Hopf Haar
+          invariance---alongside explicit counterexamples for non-unitary
           gauge,
           non-isometric fusion, $\mathbb C[\mathbb Z_2]$ failing multi-block
           Haar invariance on $c\neq e_0$, and a row-orthonormal tensor failing
@@ -305,6 +306,7 @@ questions on the active space:
               Formalized in
               \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualAntipode},
               \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualHaar},
+              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualWeakHopfAxioms},
               \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualPairGroupoid},
               and
               \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualAntipodeModels}:
@@ -317,6 +319,12 @@ questions on the active space:
               \leanid{MPOTensor.CompleteZipperFusionFamily.mul'_map_dualAntipode_left_eq_one_of_bondDim_eq_one},
               \leanid{MPOTensor.CompleteZipperFusionFamily.mul'_map_dualAntipode_left_eq_one_of_unitaryGauge},
               \leanid{MPOTensor.CompleteZipperFusionFamily.card_le_one_of_hopfLeftHaar_of_bondDim_eq_one},
+              \leanid{MPOTensor.PreBialgebraDual.weakUnit_comul_left_iff},
+              \leanid{MPOTensor.PreBialgebraDual.weakUnit_comul_right_iff},
+              \leanid{MPOTensor.PreBialgebraDual.weakCounit_mul_left_of_weakUnit_comul},
+              \leanid{MPOTensor.PreBialgebraDual.weakCounit_mul_right_of_weakUnit_comul},
+              \leanid{MPOTensor.PreBialgebraDual.thirdAntipode_dualMapOfEnd_iff},
+              \leanid{MPOTensor.PreBialgebraDual.comul_one_ne_tmul_of_counit_mul_ne},
               \leanid{MPOTensor.CompleteZipperFusionFamily.pairGroupoid_canonical_weakHopf_and_haar},
               \leanid{MPOTensor.CompleteZipperFusionFamily.pairGroupoid_nonunitary_counterexample},
               \leanid{MPOTensor.CompleteZipperFusionFamily.pairGroupoid_unitary_nonisometric_counterexample},

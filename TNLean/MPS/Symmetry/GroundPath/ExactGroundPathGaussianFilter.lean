@@ -105,8 +105,8 @@ structure GappedMPSGroundLinePath (d : ℕ) where
   bondDimension : ℕ
   /-- Tensors representing the ground-state rays along the path. -/
   tensor : ℝ → MPSTensor d bondDimension
-  /-- Nonvanishing of the periodic MPS vectors at every positive ring length. -/
-  nonzero : ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ N : ℕ, 0 < N →
+  /-- Nonvanishing of the periodic MPS vectors at every ring length at least two. -/
+  nonzero : ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ N : ℕ, 2 ≤ N →
     (MPTensor.mpv (tensor γ) : (Fin N → Fin d) → ℂ) ≠ 0
   /-- At every ring length at least two, the least-energy eigenspace is the MPS line. -/
   ground_line : ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ (N : ℕ) (_hN : 2 ≤ N),
@@ -122,6 +122,84 @@ structure GappedMPSGroundLinePath (d : ℕ) where
         Submodule.span ℂ
           {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (MPTensor.mpv (tensor γ))}
 
+/-- Zero-pad an `MPSTensor d D` to bond dimension `M` (`D ≤ M`) in the top-left `D × D` block.
+Preserves `mpv` verbatim at every positive chain length `N ≥ 1`. -/
+def padZeroTensor {d D M : ℕ} (A : MPSTensor d D) : MPSTensor d M :=
+  fun i a b ↦
+    if ha : a.val < D then if hb : b.val < D then A i ⟨a.val, ha⟩ ⟨b.val, hb⟩ else 0 else 0
+
+private def padZeroMatrix {D M : ℕ} (X : Matrix (Fin D) (Fin D) ℂ) : Matrix (Fin M) (Fin M) ℂ :=
+  fun a b ↦ if ha : a.val < D then if hb : b.val < D then X ⟨a.val, ha⟩ ⟨b.val, hb⟩ else 0 else 0
+
+private theorem padZeroMatrix_mul {D M : ℕ} (hDM : D ≤ M) (X Y : Matrix (Fin D) (Fin D) ℂ) :
+    padZeroMatrix (M := M) X * padZeroMatrix (M := M) Y = padZeroMatrix (M := M) (X * Y) := by
+  ext a b
+  rw [Matrix.mul_apply]
+  by_cases ha : a.val < D
+  · by_cases hb : b.val < D
+    · simp only [padZeroMatrix, dite_eq_left ha, dite_eq_left hb, Matrix.mul_apply]
+      rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.image (Fin.castLE hDM)))]
+      · rw [Finset.sum_image (fun x _ y _ h ↦ Fin.castLE_injective hDM h)]
+        refine Finset.sum_congr rfl fun c _ ↦ ?_
+        simp [Fin.castLE]
+      · intro c _ hc
+        have hnot : ¬ c.val < D := by
+          intro hlt
+          apply hc
+          exact Finset.mem_image.mpr ⟨⟨c.val, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩
+        simp [hnot]
+    · simp only [padZeroMatrix, dite_eq_left ha, dite_eq_right hb]
+      exact Finset.sum_eq_zero fun c _ ↦ by split_ifs <;> simp
+  · simp only [padZeroMatrix, dite_eq_right ha]
+    exact Finset.sum_eq_zero fun c _ ↦ by simp
+
+private theorem padZeroMatrix_trace {D M : ℕ} (hDM : D ≤ M) (X : Matrix (Fin D) (Fin D) ℂ) :
+    (padZeroMatrix (M := M) X).trace = X.trace := by
+  rw [Matrix.trace, Matrix.trace]
+  rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.image (Fin.castLE hDM)))]
+  · rw [Finset.sum_image (fun x _ y _ h ↦ Fin.castLE_injective hDM h)]
+    refine Finset.sum_congr rfl fun c _ ↦ ?_
+    simp [Matrix.diag, padZeroMatrix, Fin.castLE]
+  · intro c _ hc
+    have hnot : ¬ c.val < D := by
+      intro hlt
+      apply hc
+      exact Finset.mem_image.mpr ⟨⟨c.val, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩
+    simp [Matrix.diag, padZeroMatrix, hnot]
+
+/-- Zero-padding preserves `MPTensor.mpv` at every positive chain length `N ≥ 1`. -/
+theorem mpv_padZeroTensor {d D M N : ℕ} (hDM : D ≤ M) (A : MPSTensor d D) (hN : 0 < N) :
+    (MPTensor.mpv (padZeroTensor (M := M) A) : (Fin N → Fin d) → ℂ) = MPTensor.mpv A := by
+  have heval : ∀ (l : List (Fin d)), l ≠ [] →
+      Kraus.evalWord (padZeroTensor (M := M) A) l =
+        padZeroMatrix (M := M) (Kraus.evalWord A l) := by
+    intro l
+    induction l with
+    | nil => intro h; exact absurd rfl h
+    | cons i tl ih =>
+      intro _
+      cases tl with
+      | nil =>
+        simp only [Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one]
+        rfl
+      | cons j tl' =>
+        rw [Kraus.evalWord_cons, ih (List.cons_ne_nil j tl'), Kraus.evalWord_cons]
+        exact padZeroMatrix_mul hDM (A i) (Kraus.evalWord A (j :: tl'))
+  funext σ
+  change (Kraus.evalWord (padZeroTensor (M := M) A) (List.ofFn σ)).trace =
+    (Kraus.evalWord A (List.ofFn σ)).trace
+  have hne : List.ofFn σ ≠ [] := by
+    intro h
+    have hlen := congrArg List.length h
+    simp only [List.length_ofFn, List.length_nil] at hlen
+    omega
+  rw [heval (List.ofFn σ) hne, padZeroMatrix_trace hDM]
+
+/-- Zero-padding preserves all positive-length periodic MPS rays. -/
+theorem samePositiveMpvRay_padZeroTensor {d D M : ℕ} (hDM : D ≤ M) (A : MPSTensor d D) :
+    SamePositiveMpvRay (padZeroTensor (M := M) A) A := fun _ hN ↦ by
+  rw [mpv_padZeroTensor hDM A hN]
+
 /-- Forget the on-site symmetry and continuity data of an `ExactMPSGroundPath`
 to retain the physical-gap and ground-line data used by Gaussian filtering and
 exponential clustering. -/
@@ -136,7 +214,7 @@ def ExactMPSGroundPath.toGappedMPSGroundLinePath {G : Type} [Group G] {d : ℕ}
   gap := P.gap
   bondDimension := Q.bondDimension
   tensor := Q.tensor
-  nonzero := Q.nonzero
+  nonzero γ hγ N hN := Q.nonzero γ hγ N (by omega)
   ground_line := Q.ground_line
 
 variable {G : Type} [Group G] {d : ℕ}
@@ -307,7 +385,7 @@ theorem GappedMPSGroundLinePath.exists_uniform_centered_correlation_gaussian_bou
       (Interaction.translationInvariant N (Q.interaction γ)).hamiltonian E₀ ≠ ⊥ := by
     rw [hline, Ne, Submodule.span_singleton_eq_bot]
     exact ((EuclideanSpace.equiv (ι := Cfg d N) (𝕜 := ℂ)).symm.map_eq_zero_iff).not.mpr
-      (Q.nonzero γ hγ N (by omega))
+      (Q.nonzero γ hγ N hN)
   apply ManyBody.norm_centered_ground_correlation_le_gaussian hq hΔ hT (by positivity)
     (by positivity) hH ((ManyBody.isGapped_iff_eigenvalues hH).mpr ⟨hne, hgap⟩) hline A B hcenter
   intro t
@@ -376,7 +454,7 @@ theorem GappedMPSGroundLinePath.exists_uniform_connected_correlation_gaussian_bo
   let ψ := mpvState (Q.tensor γ) N
   have hψne : ψ ≠ 0 := by
     exact ((EuclideanSpace.equiv (ι := Cfg d N) (𝕜 := ℂ)).symm.map_eq_zero_iff).not.mpr
-      (Q.nonzero γ hγ N (by omega))
+      (Q.nonzero γ hγ N hN)
   let A₀ := ManyBody.centeredObservable ψ A
   have hA₀ : A₀ ∈ ManyBody.supportedOperators (fun _ ↦ Fin d) X :=
     ManyBody.centeredObservable_mem ψ

@@ -41,9 +41,10 @@ identity, whereas Lemma~\ref{thm:w_state_periodic_closure} shows that
 closing the same matrices by a trace gives the vacuum term instead. As
 summarized in Remark~\ref{rem:w_state_ti_bound} and
 \cite{gap:rmp_w_state_ti_bound}, the single-length periodic bond-dimension
-question is distinct, and the review's general bound $D^3\log D=\Omega(N)$
-remains open.
-% The unrestricted lower bound is tracked in #2947.
+question is distinct, and Theorem~\ref{thm:w_state_polynomial_all_lengths_bound}
+establishes the unconditional cubic lower bound $N<36D^3$
+($D=\Omega(N^{1/3})$) for every positive length $N$, strictly sharpening
+the review's $D^3\log D=\Omega(N)$.
 
 \begin{definition}[Open-boundary contraction]\label{def:open_coeff}
     \lean{MPSTensor.openCoeff}
@@ -378,11 +379,13 @@ trace illustrates this failure.
     block states. By Shitov's quadratic quantum Wielandt
     bound~\cite{Shitov2026Growth}, item~(3) achieves $D=\Omega(N^{1/3})$,
     strictly sharper than the review's $D^3\log D=\Omega(N)$, and
-    Lemma~\ref{thm:w_state_no_small_divisor_bound} achieves the same cubic bound
-    for an arbitrary tensor when $N\geq2$ has no divisor between $2$ and $D$;
-    tightening the unconditional all-length bound at arbitrary composite lengths
-    from $O(D^5)$ to $O(D^3)$ or $O(D^3\log D)$ remains
-    open~\cite{gap:rmp_w_state_ti_bound}.
+    Lemma~\ref{thm:w_state_no_small_divisor_bound} achieves the same
+    sharper-constant cubic bound for an arbitrary tensor when $N\geq2$ has no
+    divisor between $2$ and $D$. For arbitrary positive lengths $N\ge1$
+    (including smooth composite lengths with small divisors),
+    Theorem~\ref{thm:w_state_polynomial_all_lengths_bound} establishes the
+    unconditional cubic bound $N<36D^3$ ($D=\Omega(N^{1/3})$), resolving
+    \cite{gap:rmp_w_state_ti_bound}.
 \end{lemma}
 
 \begin{proof}
@@ -487,8 +490,6 @@ trace illustrates this failure.
     so $D=\Omega(N^{1/3})$, strictly sharper than the review's
     $D^3\log D=\Omega(N)$. The admissible lengths include every $N$ whose prime
     divisors exceed $D$, such as $N=p^2$ for a prime $p>D$.
-    % Arbitrary smooth composite lengths with small divisors currently obey
-    % D = Omega(N^{1/5}); tightening to O(D^3) remains in gap:rmp_w_state_ti_bound.
 \end{lemma}
 
 \begin{proof}
@@ -558,10 +559,10 @@ trace illustrates this failure.
     $D=\Omega(N^{1/4})$ at prime-power lengths $N=p^e$) for every
     prime-power divisor $p^e\mid N$; and
     Theorem~\ref{thm:w_state_polynomial_all_lengths_bound} establishes the
-    unconditional quintic bound $N<18D^5$ ($D=\Omega(N^{1/5})$) across every
-    positive length $N\ge1$. Closing the remaining exponent gap from $O(D^5)$
-    to $O(D^3)$ or $O(D^3\log D)$ at arbitrary smooth composite lengths with
-    small divisors remains open~\cite{gap:rmp_w_state_ti_bound}.
+    unconditional cubic bound $N<36D^3$ ($D=\Omega(N^{1/3})$) across every
+    positive length $N\ge1$, strictly sharpening the review's
+    $D^3\log D=\Omega(N)$ at all composite lengths and resolving
+    \cite{gap:rmp_w_state_ti_bound}.
 \end{remark}
 
 %% ===================================================================
@@ -652,8 +653,9 @@ trace illustrates this failure.
         \label{eq:w_state_prime_divisor_bound}
     \end{align}
     This includes, for example, $N=2p$. It does not bound $N$ in terms
-    of $D$ when all prime factors of $N$ are small; the review's general
-    $D^3\log D=\Omega(N)$ bound at arbitrary composite lengths remains separate
+    of $D$ when all prime factors of $N$ are small; arbitrary composite lengths
+    are bounded unconditionally at cubic rate $N<36D^3$ by
+    Theorem~\ref{thm:w_state_polynomial_all_lengths_bound}
     \cite{gap:rmp_w_state_ti_bound}.
 \end{lemma}
 \begin{proof}
@@ -794,9 +796,6 @@ trace illustrates this failure.
     $N<D!\,B_D$, and for every $D_0\in\N$ there exists $N_0\in\N$ such that
     every periodic representation of $\ket{W_N}$ for $N\ge N_0$ has bond
     dimension $D>D_0$.
-    % The factorial blocking factor does not match the review's
-    % D^3 log D = Omega(N) bound at arbitrary composite lengths, which remains
-    % deferred in gap:rmp_w_state_ti_bound.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -888,6 +887,49 @@ trace illustrates this failure.
     of $\ket{W_{p^e}}$, reducing to the prime-power case.
 \end{proof}
 
+\begin{lemma}[Smallest-sector propagation of cyclic block injectivity]
+    \label{lem:periodic_smallest_sector_propagation}
+    \lean{MPSTensor.isNBlkInjective_succ_of_cyclicSector_ne}
+    \leanok
+    \discussion{2947}
+    \uses{def:periodic_tensor,def:l_blk_injective}
+    Let $A$ be an irreducible tensor of bond dimension $d$ admitting a cyclic
+    orthogonal projection family $(P_u)_{u\in\Z/m\Z}$ with $P_{u+1}A^i=A^iP_u$,
+    sector isometries $V_u:\C^{d_u}\to\C^d$ ($d_u>0$, $V_u^\dagger V_u=\Id_{d_u}$,
+    $V_u V_u^\dagger=P_u$), and blocked sector tensors $B_u$ satisfying
+    $A^{[m]}_w V_u=V_u B_{u,w}$. If a sector $u_0\in\Z/m\Z$ has full word span at
+    blocked length $k$, then every other sector $u\neq u_0$ has full word span at
+    blocked length $k+1$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Write $r\in\{1,\ldots,m-1\}$ for the residue of $u-u_0$ modulo $m$, and put
+    $r'=m-r\in\{1,\ldots,m-1\}$, so that $u_0+r=u$ and $u+r'=u_0$ in $\Z/m\Z$.
+    Concatenating any words $w_1$ of length $r$, $w_2$ of length $km$ (flattening a
+    length-$k$ blocked word $\sigma$), and $w_3$ of length $r'$ produces a word
+    $w=w_1 w_2 w_3$ of length $(k+1)m$. Because $P_{u_0}A_{w_3}=A_{w_3}P_u$ and
+    $P_{u_0}=V_{u_0}V_{u_0}^\dagger$, the $(u,u)$ compression of $A_w$ factors as
+    \begin{align}
+        V_u^\dagger A_{w_1 w_2 w_3} V_u
+         & = \bigl(V_u^\dagger A_{w_1} V_{u_0}\bigr)\,
+        B_{u_0,\sigma}\,
+        \bigl(V_{u_0}^\dagger A_{w_3} V_u\bigr).
+        \notag
+    \end{align}
+    For each $t\in\{0,\ldots,m-1\}$, let $W_t$ be the span of
+    $A_w P_{u_0}\C^d$ over words $w$ of length $t$, so $W_t\subseteq\operatorname{im}P_{u_0+t}$
+    and $W_0=\operatorname{im}P_{u_0}\neq0$. Since $A^i W_{m-1}\subseteq\operatorname{im}P_{u_0}=W_0$,
+    the sum $\sum_{t=0}^{m-1}W_t$ is a nonzero $A$-invariant subspace and therefore
+    equals $\C^d$ by irreducibility. Projecting onto $\operatorname{im}P_u$ gives
+    $W_r=\operatorname{im}P_u$, so the vectors $(V_u^\dagger A_{w_1}V_{u_0})x$ span
+    $\C^{d_u}$. Applying the same argument to the irreducible adjoint family
+    $(A^i)^\dagger$ with projections $P_{-v}$ and length $r'$ shows that the vectors
+    $(V_{u_0}^\dagger A_{w_3}V_u)^\dagger z$ also span $\C^{d_u}$. Since the
+    length-$k$ word span of $B_{u_0}$ contains every rank-one matrix
+    $\ketbra{x}{z}$ on $\C^{d_{u_0}}$, the length-$(k+1)$ word span of $B_u$
+    contains every rank-one matrix on $\C^{d_u}$ and hence all of $\MN{d_u}$.
+\end{proof}
+
 \begin{lemma}[Cyclic word-span saturation for periodic blocks]
     \label{lem:periodic_cyclic_word_span}
     \lean{MPSTensor.periodicWordSpanBound,
@@ -904,12 +946,12 @@ trace illustrates this failure.
         MPSTensor.groundSpace_le_of_groundSpace_le_succ}
     \leanok
     \discussion{2947}
-    \uses{def:periodic_tensor,thm:periodic_period_le_bondDim,cor:shitov_quadratic_block_injectivity}
+    \uses{def:periodic_tensor,thm:periodic_period_le_bondDim,cor:shitov_quadratic_block_injectivity,lem:periodic_smallest_sector_propagation}
     Let $A$ be a left-canonical periodic tensor of period $m>0$ and bond
     dimension $d\le D$. Then $m\le d$, and $A$ admits orthogonal
     cyclic-sector projections $Q_0,\ldots,Q_{m-1}$ satisfying
     $\sum_{u\in\Z/m\Z}Q_u=\Id$ and $Q_u A^i=A^i Q_{u+1}$ such that for every
-    length $L\ge L_{\mathrm{cyc}}(D):=3D^4$ the word span of $A$ at length
+    length $L\ge L_{\mathrm{cyc}}(D):=6D^2$ the word span of $A$ at length
     $L$ equals the cyclic-shift matrix subspace
     \begin{align}
         \mathcal C(Q,L)
@@ -929,19 +971,23 @@ trace illustrates this failure.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:periodic_period_le_bondDim,cor:shitov_quadratic_block_injectivity}
+    \uses{thm:periodic_period_le_bondDim,cor:shitov_quadratic_block_injectivity,lem:periodic_smallest_sector_propagation}
     Blocking $A$ by its period $m$ splits the tensor into $m$ pairwise
     inequivalent primitive left-canonical blocks supported on the orthogonal
-    ranges of the constructed sector projections $Q_u$, with positive bond
-    dimensions $d_u\ge1$ summing to $d\le D$. Hence each sector satisfies
-    $d_u\le s:=D+1-m$ with $s\ge1$, and
-    Corollary~\ref{cor:shitov_quadratic_block_injectivity} gives common
-    block injectivity at $L_s=\max\{1,s^2+2s-3\}\le 2s^2$. For $m=1$ one has
-    $s=D$ and $qm=L_D\le 2D^2\le 3D^4$. For $m\ge2$, setting $a=m-1\ge1$ so
-    that $a+s=D$, simultaneous $m$-block separation saturates at block length
-    $q=3a(L_s+1)\le 3a(2s^2+1)$, hence at site length
-    $qm\le 3(a+1)a(2s^2+1)\le 3(a+s)^4=3D^4$. Left-canonicality then
-    propagates saturation to all lengths $L\ge 3D^4$ while shifting the sector
+    ranges of the constructed sector projections, with positive bond dimensions
+    $d_u\ge1$ summing to $d\le D$. For $m=1$, Shitov's bound gives injectivity at
+    $L_D=\max\{1,D^2+2D-3\}\le 6D^2$. For $m\ge2$, pick a smallest sector
+    $j_*$ minimizing $d_u$ and set $s_*=d_{j_*}\ge1$, so that
+    $m s_*\le\sum_u d_u=d\le D$. Applying Shitov's quadratic quantum Wielandt
+    bound (Corollary~\ref{cor:shitov_quadratic_block_injectivity}) solely to
+    $B_{j_*}$ gives full word span at $k_*=s_*^2+2s_*-3$ (where $k_*=0$ for
+    $s_*=1$) and at $L_0=k_*+1$. By
+    Lemma~\ref{lem:periodic_smallest_sector_propagation}, every other sector
+    $B_u$ also has full word span at $L_0=k_*+1\ge1$. Since $L_0+1\le 2s_*^2$
+    for every $s_*\ge1$, simultaneous $m$-block separation saturates at block
+    length $q=3(m-1)(L_0+1)$, hence at site length
+    $qm=3m(m-1)(L_0+1)\le 6(ms_*)^2\le 6D^2$. Left-canonicality then
+    propagates saturation to all lengths $L\ge 6D^2$ while shifting the sector
     label by $L\pmod m$. The trace pairing is nondegenerate on
     $\mathcal C^*(Q,L)\times\mathcal C(Q,L)$ because $Y\mapsto Y^\dagger$ maps
     $\mathcal C^*(Q,L)$ isomorphically onto $\mathcal C(Q,L)$, and open-chain
@@ -961,8 +1007,8 @@ trace illustrates this failure.
     \uses{lem:periodic_cyclic_word_span,def:blocks_not_gauge_phase_equiv}
     Let $B_1,\ldots,B_b$ ($b\le D$) be left-canonical periodic tensors of
     periods $m_j\le d_j\le D$ that are pairwise not related by a gauge
-    transformation and a phase. Put $L_0=3D^4$,
-    $L_{\mathrm{pair}}(D)=3L_0+D+1=9D^4+D+1$, and
+    transformation and a phase. Put $L_0=6D^2$,
+    $L_{\mathrm{pair}}(D)=3L_0+D+1=18D^2+D+1$, and
     $L_{\mathrm{sep}}(D,b)=L_0+(b-1)L_{\mathrm{pair}}(D)$. Then for every
     length $L\ge L_{\mathrm{sep}}(D,b)$, the word tuples
     $(B_{1,w},\ldots,B_{b,w})$ over words $w$ of length $L$ span the full
@@ -978,7 +1024,7 @@ trace illustrates this failure.
     \uses{lem:periodic_cyclic_word_span}
     For a pair of distinct blocks $(B_j,B_k)$ of periods $m_j,m_k\le D$, the
     common-length cyclic word spans $\mathcal C(Q^{(j)},L)$ and
-    $\mathcal C(Q^{(k)},L)$ saturate at $L_0=3D^4$. Suppose a nonzero pair
+    $\mathcal C(Q^{(k)},L)$ saturate at $L_0=6D^2$. Suppose a nonzero pair
     $(X,Y)\in\mathcal C^*(Q^{(j)},S)\times\mathcal C^*(Q^{(k)},S)$ annihilates
     all length-$S$ word tuples at $S=3L_0+D+1$. Factoring words as
     $w=w_1 w_2 w_3$ of lengths $(L_0, L_0+D+1, L_0)$ extracts an inclusion of
@@ -1000,11 +1046,12 @@ trace illustrates this failure.
     $\operatorname{lcm}(m_1,\ldots,m_b)$ blocking factor.
 \end{proof}
 
-\begin{theorem}[Unconditional all-length polynomial W-state bound]
+\begin{theorem}[Unconditional all-length cubic W-state bound]
     \label{thm:w_state_polynomial_all_lengths_bound}
     \lean{MPSTensor.sum_mul_finrank_projRange_le_dualCyclic,
         MPSTensor.lt_periodic_wState_poly_bound,
-        MPSTensor.lt_eighteen_mul_pow_five_of_mpv_eq_smul_wIndicator}
+        MPSTensor.lt_thirtySix_mul_pow_three_of_mpv_eq_smul_wIndicator,
+        MPSTensor.lt_thirtySix_mul_pow_three_of_isPeriodicWState}
     \leanok
     \discussion{2947}
     \uses{lem:periodic_block_separation,lem:w_state_cut_rank,thm:w_state_two_product_states}
@@ -1013,17 +1060,12 @@ trace illustrates this failure.
     $c\ne0$. Then without any primality, divisor, or squarefreeness
     assumption,
     \begin{align}
-        N & < 2\bigl(3D^4+(D-1)(9D^4+D+1)\bigr) \le 18D^5.
+        N & < 2\bigl(6D^2+(D-1)(18D^2+D+1)\bigr) \le 36D^3.
         \label{eq:w_state_polynomial_all_lengths_bound}
     \end{align}
-    In particular, $D=\Omega(N^{1/5})$ holds unconditionally across every
-    positive chain length $N$, eliminating the exponential
-    $\operatorname{lcm}(1,\ldots,D)$ and $D!$ blocking factors of
-    Theorem~\ref{thm:w_state_unconditional_bound} and
-    Lemma~\ref{lem:w_state_period_divisor_bound}. Closing the remaining
-    exponent gap from $O(D^5)$ to $O(D^3)$ or $O(D^3\log D)$ at arbitrary
-    smooth composite lengths with small divisors remains open
-    \cite{gap:rmp_w_state_ti_bound}.
+    In particular, $D=\Omega(N^{1/3})$ holds unconditionally across every
+    positive chain length $N$, strictly sharpening the review's
+    $D^3\log D=\Omega(N)$ bound and resolving \cite{gap:rmp_w_state_ti_bound}.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -1058,5 +1100,5 @@ trace illustrates this failure.
     evaluating the two-site blocked words $(10)^m(00)^{k-m}$ for $m=1,2,3$
     (namely $10^{N-1}$, $(10)^20^{N-4}$, and $(10)^30^{N-6}$) contradicts
     Lemma~\ref{thm:w_state_two_product_states}. Thus
-    $N<2L_{\mathrm{sep}}(D,D)\le 18D^5$.
+    $N<2L_{\mathrm{sep}}(D,D)\le 36D^3$.
 \end{proof}

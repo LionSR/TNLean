@@ -396,7 +396,8 @@ injectivity condition together with the local inverse it provides.
     \leanok
     \uses{thm:peps_open_square_two_region_clustering}
     Under the same interaction range, strength and ground-gap hypotheses, choose
-    $C,\kappa>0$ before the open square and its unit ground state. Let the pieces
+    $C,\kappa>0$ before the open square, the local dimension $q>0$ and the
+    unit ground state. Let the pieces
     $S\in\mathcal P$ be disjoint nonempty site sets with every pair separated
     by at least $n\geq1$ graph steps. Set $R=\bigcup\mathcal P$ and $k=|R|$.
     Writing the tensor product in the physical basis of $R$, we have
@@ -437,7 +438,7 @@ injectivity condition together with the local inverse it provides.
     For any surviving shift, every test site is data. The nonempty intersections
     $S$ of $R$ with its tiles partition $R$, and distinct pieces are separated
     by at least $n$ graph steps. Under the preceding range, strength and gap
-    assumptions, the target therefore satisfies
+    assumptions, for $q>0$ the unit target ground state therefore satisfies
     \begin{align}
         \Bigl\|\rho_R(\Omega)-\bigotimes_{S}\rho_S(\Omega)\Bigr\|_1
          & \leq 2C |R| q^{2|R|} e^{-\kappa n}. \notag
@@ -502,7 +503,7 @@ injectivity condition together with the local inverse it provides.
     Let $m>0$, $L\geq3m$, $w<m$ and $q\geq2$. Complete any unit vector on the unmarked sites by fixing shift-$t$
     columns to $\lvert0\rangle$ and the remaining shift-$t$ rows to
     $\lvert1\rangle$. These completions form an orthonormal family.
-    Suppose each branch matches the target on every tested subset of its
+    Suppose each branch matches a unit target vector $\Omega$ on every tested subset of its
     tile data. The equal superposition has norm one and full trace-norm
     error at most $6w/m$ on every subset of every width-$w$ window.
 \end{theorem}
@@ -592,8 +593,8 @@ injectivity condition together with the local inverse it provides.
     \label{lem:peps_tile_product_marginal}
     \lean{TNLean.PEPS.Approximation.trace_regionMatrix_mul,TNLean.PEPS.Approximation.trace_regionState_subregion_mul,TNLean.PEPS.Approximation.regionState_eq_of_data_marginal,TNLean.PEPS.Approximation.ShiftedTiling.tileProduct,TNLean.PEPS.Approximation.ShiftedTiling.norm_tileProduct,TNLean.PEPS.Approximation.ShiftedTiling.regionState_tileProduct_data}
     \leanok
-    \uses{lem:peps_shifted_partition_register}
-    Multiply the unit vectors on the tiles' data and register coordinates,
+    \uses{lem:peps_shifted_partition_register,lem:peps_shifted_window_data,thm:peps_shifted_marker_window_error}
+    Fix $m>0$, $L\geq3m$, $w<m$ and $q\geq2$. Multiply the unit vectors on the tiles' data and register coordinates,
     and insert the shift's physical record. The product on the free sites
     has norm equal to the product of the tile norms. For each tile $k$ its
     data marginal after marker insertion is
@@ -607,9 +608,14 @@ injectivity condition together with the local inverse it provides.
     In coordinates $(a,p,z)$ for the chosen data, its register, and the
     rest of the square, the marked product is $u_k(a,p)g(z)$ with
     $\sum_z|g(z)|^2=1$. The sum defining the partial trace contracts $g$
-    to one. For $R\subseteq B_k$, placing an observable on $R$ directly
-    agrees with placing it first in $B_k$ and then on the square. Trace
-    duality identifies the two restrictions.
+    to one. For $R\subseteq B_k$ and a test observable $K$ on $R$, write
+    $K_{B_k}$ for its placement on the tile data. Nested placement gives
+    \begin{align}
+        \operatorname{tr}(\rho_R K)
+         & = \operatorname{tr}(\rho_{B_k} K_{B_k})
+        =\operatorname{tr}\bigl((\rho_{B_k})_R K\bigr). \notag
+    \end{align}
+    Testing against all $K$ identifies $\rho_R=(\rho_{B_k})_R$.
 \end{proof}
 
 \begin{theorem}[Single assembled vector for all window tests]
@@ -617,8 +623,8 @@ injectivity condition together with the local inverse it provides.
     \lean{TNLean.PEPS.Approximation.ShiftedTiling.purifiedTile,TNLean.PEPS.Approximation.ShiftedTiling.norm_purifiedTile,TNLean.PEPS.Approximation.ShiftedTiling.regionState_purified_branch,TNLean.PEPS.Approximation.ShiftedTiling.windowState,TNLean.PEPS.Approximation.ShiftedTiling.windowState_marginals}
     \leanok
     \uses{thm:peps_purified_tile,lem:peps_tile_product_marginal,thm:peps_shifted_marker_window_error}
-    For $w\geq1$, $q\geq2$ and $m\geq8w$, fix one physical purification
-    on each tile of each shift. On $L\geq3m$, the equal superposition of
+    For a unit target $\Omega$, $w\geq1$, $q\geq2$ and $m\geq8w$, fix one
+    physical purification of its measured data on each tile of each shift. On $L\geq3m$, the equal superposition of
     the marked tile products has norm one. Its marginal on every subset of
     every width-$w$ window differs from the target by at most $6w/m$ in
     full trace norm.
@@ -643,7 +649,7 @@ injectivity condition together with the local inverse it provides.
     \lean{TNLean.PEPS.Approximation.ShiftedTiling.windowScale,TNLean.PEPS.Approximation.ShiftedTiling.windowScale_bounds,TNLean.PEPS.Approximation.ShiftedTiling.finiteWindowState,TNLean.PEPS.Approximation.ShiftedTiling.finiteWindowState_marginals,TNLean.PEPS.Approximation.ShiftedTiling.logb_window_bond_budget}
     \leanok
     \uses{thm:peps_assembled_window_vector}
-    For $0<\varepsilon\leq1$, take
+    For a unit target $\Omega$, $w\geq1$, $q\geq2$ and $0<\varepsilon\leq1$, take
     $m=\lceil\max(8w,6w/\varepsilon)\rceil$.
     The assembled vector on $L\geq3m$ and the exact target on $L<3m$
     give a single unit vector whose tested marginal errors are all at most

@@ -23,9 +23,9 @@ arXiv:quant-ph/0608197, lines 2090–2097, and the W-block isometry.
 
 **Scope restriction (squarefree lengths and factorial bound):** these consequences do not
 bound arbitrary lengths with repeated small prime factors, and the factorial dependence is
-weaker than the unconditional `O(D⁵)` bound in `WStatePolynomialBound` and the review's
-`D³ log D = Ω(N)` bound at arbitrary composite lengths. The source-labelled claim at smooth
-composite lengths remains open in `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
+weaker than the unconditional cubic bound `N < 36 D³` (`D = Ω(N^{1/3})`) in
+`WStatePolynomialBound`, which strictly sharpens the review's `D³ log D = Ω(N)` bound and
+resolves `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
 -/
 
 open MPTensor
