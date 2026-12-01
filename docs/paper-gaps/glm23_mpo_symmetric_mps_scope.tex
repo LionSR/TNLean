@@ -7,7 +7,7 @@
 \input{./command}
 \title{Matrix Product Operator Symmetric States:\newline Formalized Layers and Remaining Scope}
 \author{}
-\date{2026-10-30}
+\date{2026-12-01}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -339,9 +339,13 @@ block fixed by the whole group makes that cochain a coboundary.\footnote{
     \leanid{MPOTensor.exists_d₂₃_eq_constCochain_of_group} and
     \leanid{MPOTensor.isMulCoboundary₃_of_group_of_forall_smul_eq}, in
     \doclink{TNLean/MPS/MPDO/MPOAction/BoundaryGroupSpecialization}.}
-This scalar cochain is built from the exact maps; its identification with
-the boundary-dressed associator of the periodic group reductions is the
-adapter of item 3 below.
+This scalar cochain is built from the exact maps; its verbatim
+identification with the boundary-dressed associator and permuted-block
+$L$-symbols of the periodic group reductions is established by the exact
+group adapter recorded below.\footnote{
+    \leanid{MPOTensor.GroupFamily.fusionFMatrix_eq_fusionData_omega} and
+    \leanid{MPOTensor.GroupFamily.actionLMatrix_eq_blockActionData_lSymbol}, in
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Fusion/ExactGroupAdapter}.}
 
 \paragraph{Group cocycles, L-symbols, and the group obstruction.}
 For a normal periodic group representation, the two fusion trees define a
@@ -384,13 +388,29 @@ Hamiltonian-path classification.
 
 The source's lemma that exact closed fusion and $U_e=\mathbb 1$ force an
 injective group representation to be on-site, with trivial anomaly, is
-also proved from the exact fusion identities. The general exact reconstruction above does not yet specialize its
-maps to the one-channel closed-group data required by these declarations;
-that adapter is distinct from both the completed reconstruction and the
-periodic, boundary-dressed group reductions.\footnote{
+proved from the exact fusion identities and is now connected directly to the
+arbitrary-boundary reconstruction. Given exact biorthogonal group fusion and
+action decompositions, or directly from arbitrary-boundary closedness and
+compatibility of unweighted block sums with the periodic group product and
+permutation laws, the exact group adapter constructs closed one-channel
+fusion and action data, proves bond dimension one, on-site realization, and
+vanishing anomaly class in $H^3(G,\mathbb C^\times)$ when $U_e=\mathbb 1$,
+identifies the group-indexed exact $F$- and $L$-matrix entries verbatim with
+the boundary-dressed associator $\omega$ and permuted-block $L$-symbols, and
+links transitive exact group actions into the $H^2(H,\mathbb C^\times)$-torsor
+bijection.\footnote{
     \leanid{MPOTensor.GroupFamily.isOnSite_of_closed_fusion} and
     \leanid{MPOTensor.GroupFamily.anomalyClass_eq_zero_of_closed_fusion}, in
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Fusion/ClosedFusion}.}
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Fusion/ClosedFusion};
+    \leanid{MPOTensor.GroupFamily.fusionDataOfGroupBiorthogonal},
+    \leanid{MPOTensor.GroupFamily.isClosed_fusionDataOfGroupBiorthogonal},
+    \leanid{MPOTensor.GroupFamily.exists_closed_fusionData_of_isBoundaryClosed_group},
+    \leanid{MPOTensor.GroupFamily.isOnSite_and_anomalyClass_eq_zero_of_isBoundaryClosed_group},
+    \leanid{MPOTensor.GroupFamily.fusionFMatrix_eq_fusionData_omega},
+    \leanid{MPOTensor.GroupFamily.actionLMatrix_eq_blockActionData_lSymbol},
+    \leanid{MPOTensor.GroupFamily.exists_closed_fusion_and_exact_lSymbol_of_isBoundaryCompatible_group},
+    and \leanid{MPOTensor.GroupFamily.exactGroup_h2EquivSolutionClasses}, in
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Fusion/ExactGroupAdapter}.}
 
 \paragraph{Other periodic consequences.}
 The fusion-ring obstruction to a single normal symmetric block is also
@@ -417,21 +437,20 @@ matrix-unit splitting retains the possibly nonunital support instead of
 adding a star-closure, vanishing-remainder, or ambient-completeness premise.
 The multiplicity L construction and the corrected coupled pentagon are
 also formalized, as are the joint multiplicity gauge law of the L and F
-coefficients and the general single-block, multiplicity-one obstruction
-that trivializes the F-symbols.
+coefficients, the general single-block, multiplicity-one obstruction
+that trivializes the F-symbols, and the exact one-channel closed-group
+adapter linking arbitrary-boundary closedness and compatibility directly to
+the on-site theorem, the boundary-dressed associator and $L$-symbols, and the
+stabilizer $H^2(H,\mathbb C^\times)$ torsor. (The arbitrary-boundary coset
+matrix product state constructions live in the sibling operator-unitary layer,
+separate from the symmetry layer's import hierarchy.)
 
-The following algebraic obligation remains distinct:
-\begin{enumerate}
-    \setcounter{enumi}{2}
-    \item Connect the exact source maps to the one-channel closed-group and
-          coset constructions where an exact adapter is still required;
-          periodic or boundary-dressed reductions alone are not that adapter.
-\end{enumerate}
-The original tracking issues are \ghissue{7968} and \ghissue{8045}; the
-completed reconstruction and coherence components above must be
-distinguished from these remaining questions. The periodic predicates
-remain useful as explicitly weaker hypotheses and need not be renamed as
-the arbitrary-boundary ones.
+The original tracking issues are \ghissue{7968}, \ghissue{8045}, and
+\ghissue{8050}; the completed reconstruction, coherence, exact-group, and
+scoped phase-classification components above must be distinguished from the
+remaining open obligations below. The periodic predicates remain useful as
+explicitly weaker hypotheses and need not be renamed as the
+arbitrary-boundary ones.
 
 For a group with normal tensors, commutation of every operator with an
 antiunitary time reversal $v^{\otimes N}K$ is proved to make the anomaly
@@ -534,31 +553,70 @@ at each endpoint.\footnote{\leanid{MPSTensor.MPOSymmetry.arbitraryPhysicalMixedM
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Gap/ArbitraryPhysicalMixedGroundProjection}.}
 The canonical path Hamiltonians commute with the common operators along
 the closed interval once the two-site boundary range of the common
-operator is closed under the adjoint. Section~5 does not supply this
-closure, and an explicit non-unitary involutive symmetry satisfying all
-of its other data shows that the canonical parent need not commute; see
-\texttt{glm23\_mixed\_path\_parent\_commutation.tex}.\footnote{\leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/ArbitraryPhysicalMixedParentCommutation}.}
-The source-faithful symmetric path remains open. For the block-injective
-construction for degenerate ground spaces (lines 1695 onwards), the exact
-action and fusion of the common operators are formalized, the one-site
-injectivity of these operators fails already for one block, and the
-ground space of the path Hamiltonians remains open; see
-\texttt{glm23\_block\_injective\_mixed\_path.tex}.
+operator is closed under the adjoint, and the same union adjoint closure
+implies commutation with the embedded canonical endpoint parents and their
+affine attachments. Concatenating the reversed left attachment, the enlarged
+mixed path, and the right attachment yields a single continuous, uniformly
+gapped, unique-ground-state, MPO-symmetric path on $[0,1]$ joining the actual
+embedded canonical endpoint parents; under the multiplicity-one scalar-Gram
+criterion or the arbitrary-multiplicity unit-channel $L$-matrix criterion,
+together with one-site injectivity of the polar-compressed endpoint operators,
+the common fusing operators are respectively one-site or three-site injective
+(hence normal). Combined with fixed-bond differentiable necessity for
+single-block action $L$-matrices, this establishes a scoped injective phase
+classification.\footnote{
+    \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/ArbitraryPhysicalMixedParentCommutation};
+    \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalEndpointAttachment_commute_mpo_of_union},
+    \leanid{MPSTensor.MPOSymmetry.isNBlkInjective_arbitraryPhysicalMixedMPO_three},
+    and \leanid{MPSTensor.MPOSymmetry.isInjective_arbitraryPhysicalMixedMPO_of_multiplicity_one},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/EndpointAttachmentCommutation};
+    \leanid{MPSTensor.MPOSymmetry.arbitraryPhysicalMixedCanonicalParentPath},
+    \leanid{MPSTensor.MPOSymmetry.exists_singleBlock_actionLMatrix_regauge_of_hasDerivAt},
+    \leanid{MPSTensor.MPOSymmetry.injective_mpo_phase_sufficiency_of_scalarGram},
+    \leanid{MPSTensor.MPOSymmetry.injective_mpo_phase_sufficiency_of_fusion_lMatrix},
+    and \leanid{MPSTensor.MPOSymmetry.injective_mpo_phase_classification_scoped_capstone},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/InjectivePhaseCapstone}.}
+Section~5 does not supply the adjoint closure of the mixed two-site boundary
+range, and an explicit non-unitary involutive symmetry satisfying all of its
+other data shows that the canonical parent need not commute; see
+\texttt{glm23\_mixed\_path\_parent\_commutation.tex}. The unrestricted
+source-faithful symmetric path and continuous or varying-bond necessity
+remain open.
+
+For the block-injective construction for degenerate ground spaces
+(lines 1695 onwards), the exact action and fusion of the common operators,
+exact periodic ground space, continuous ground-space projection, and uniform
+closed-interval periodic spectral gap are formalized without physical
+sector separation, and periodic commutation of both the literal canonical
+parent Hamiltonian and the continuous extended periodic Hamiltonian with the
+common operators is proved under union adjoint closure or multi-block
+gauge-covariant slice-adjoint data (both before and after joint polar
+compression); see
+\texttt{glm23\_block\_injective\_mixed\_path.tex}.\footnote{
+    \leanid{MPSTensor.MPOSymmetry.jointPolar_mixedPath_action_fusion_groundSpace_and_uniform_gap},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedPathGap};
+    \leanid{MPSTensor.MPOSymmetry.hamiltonian_jointMixedEndpointParentInteraction_commute_mpo_of_union},
+    \leanid{MPSTensor.MPOSymmetry.DualBlockEndpointGaugeData},
+    and \leanid{MPSTensor.MPOSymmetry.jointPolar_mixedPath_commute_mpo_of_dual_gauge},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedParentCommutation}.}
 
 \section{Elimination plan}
 
-Use the completed exact arbitrary-boundary reconstruction, the actual
-multiplicity F/L comparisons, their joint gauge law, and the exact
-single-block obstruction as the starting point.
-Complete the exact one-channel group and coset adapters without replacing
-exact identities by long-word, boundary-dressed ones. Keep the already
-proved scalar group and fusion-ring results as separate reusable inputs.
+The completed exact arbitrary-boundary reconstruction, multiplicity F/L
+comparisons, joint gauge law, single-block obstruction, exact one-channel
+group adapter, scoped injective phase classification, and block-injective
+path gap and conditional commutation results provide the formalized core of
+Sections~2--5. Keep the already proved scalar group and fusion-ring results
+as separate reusable inputs.
 
-The remaining tasks concerning tensor-derived time reversal, weak-Hopf
-realization, physical phase classification, and example completeness retain
-their own source hypotheses and correction notes. Completing the algebraic reconstruction and coupled
-pentagon does not remove those independent proof obligations.
+The remaining open obligations concern weak-Hopf realization,
+represented-unit support, and canonical-integral symmetrization
+(\path{docs/paper-gaps/glm23_wha_parent_completion.tex},
+\path{docs/paper-gaps/glm23_mixed_path_parent_commutation.tex}),
+unrestricted phase necessity along continuous or varying-bond Hamiltonian
+paths, and remaining exact examples and completeness claims in Section~6.
+Each retains its own source hypotheses and correction notes.
 
 \bibliographystyle{alpha}
 \bibliography{references}

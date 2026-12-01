@@ -12,3 +12,4 @@ import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath
 import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification

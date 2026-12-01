@@ -15,6 +15,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Basic
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ClosedFusion
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Dimension
+import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ExactGroupAdapter
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionTensors
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.GroupAction

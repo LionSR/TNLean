@@ -5,13 +5,13 @@
 \input{./command}
 \title{Weak-Hopf Averaging of the Mixed Path on its Active Physical Space}
 \author{}
-\date{2026-11-16}
+\date{2026-12-01}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
 
 \section{The source assertion}
-Garre-Rubio, Lootens and Moln\'ar symmetrize parent interactions using a
+Garre-Rubio, Lootens and Moln\'ar symmetrize parent interactions via a
 canonical weak-Hopf integral in Section 5, lines 1276--1320, of
 arXiv:2203.12563v3 \cite[Section~5]{GarreRubio2023MPOSym}.
 Appendix B, lines 2463--2466, averages the support projection $P$, with
@@ -21,7 +21,8 @@ The distinction and the Bell-pair example with $Q=P$ are explained in
 \href{https://sirui-lu.com/TNLean/paper-gaps/glm23_wha_parent_completion.pdf}
 {Weak-Hopf Parent Terms: Support Averaging and Ambient Completion}.
 The mixed interpolation of Section 5, lines 1584--1692, requires applying
-this construction to its common symmetry.
+this construction to its common symmetry, built on the pre-bialgebra
+backbone of \cite{Molnar2022MPOAlgebrasI}.
 
 \section{A unital realization cannot equal the enlarged tensor}
 Write $a=(D_0+D_1)^2$ and let
@@ -42,8 +43,8 @@ adjoint closure while destroying physical unitality.\footnote{
     \leanid{MPSTensor.MPOSymmetry.arbitraryPhysicalMixedMPO_ne_weakHopfTensor},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedWeakHopfRealizationObstruction}.
     The literal enlarged realization requested by \ghissue{10762} must therefore
-    be changed. The independent adjoint-closure question \ghissue{10763} is not
-    settled here.}
+    be replaced by an active-space realization. The independent adjoint-closure
+    question \ghissue{10763} is treated separately.}
 
 The conditional enlarged-space theorems in
 \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/ArbitraryPhysicalMixedWeakHopf}
@@ -56,7 +57,7 @@ boundary-closure and support-average statements are excluded by this
 obstruction whenever either physical dimension is positive; the case
 $d_0=d_1=0$ is not decided by this obstruction alone.
 
-\section{The conditional construction on the active space}
+\section{Conditional construction on the active space}
 Assume the two endpoint tensors are injective, their bond dimensions are
 positive, and their actions have exact biorthogonal decompositions into
 the same number of copies. Compress the endpoints to their polar support
@@ -71,8 +72,9 @@ representation, and integral data normalized by
 \end{align}
 Here $T_\Omega$ denotes the specified linear pulling-through map; full
 antipode axioms are not needed. No independent adjoint-closure hypothesis
-is imposed. Neither existence of these data nor their construction from
-F-symbols is asserted.
+is imposed. Section~\ref{sec:active_fusion_realization} below constructs
+these data from fusion and periodic adjoint duality within an explicit
+multiplicity-one regime.
 
 Let $h_\gamma$ be the continuous extended two-site interaction on the
 active space, including its limiting values at $0$ and $1$. In the
@@ -120,16 +122,155 @@ periodic sum with the periodic common MPO at every $N\ge2$.\footnote{
     The gap is transferred by exact equality with the previously proved path,
     not by claiming that averaging preserves a spectral gap.}
 
-\section{Remaining reconstruction problem}
-The enlarged-space unital realization is impossible as specified, not
-merely unproved. A corrected program must construct the normalized
-realization on the active space from suitably admissible fusion and
-star data, or formulate and justify a nonunital physical representation
-on the enlarged space. The former realization is still an additional
-hypothesis here. General exact action and fusion decompositions alone
-do not supply physical star data. This note does not assert a
-counterexample to the source's phase-classification theorem, nor close
-the reconstruction issue.
+\section{Constructive active-space realization from fusion data}
+\label{sec:active_fusion_realization}
+To discharge the active-space realization hypothesis of Section~3 from fusion
+data, we first build a general bridge from any complete zipper fusion family
+to a weak-Hopf representation, and then instantiate it on the active mixed
+common operator.
+
+\subsection{Dual pre-bialgebra bridge for a complete zipper fusion family}
+Let $\{T_c\}_{c\in\mathcal I}$ be a complete zipper fusion family on a finite
+alphabet of size $d$ whose boundary algebra
+$B=\bigoplus_{c\in\mathcal I}M_{\chi_c}(\mathbb C)$ carries a counit
+$\varepsilon_B$ satisfying $\varepsilon_B(T^{ik})=\delta_{ik}$, making $B$ a
+finite-dimensional pre-bialgebra with coproduct
+$\Delta_B(T^{ik})=\sum_j T^{ij}\otimes T^{jk}$. Given a conjugate-linear
+multiplicative involution $\sigma:B\to B$ swapping letters
+$\sigma(T^{ik})=T^{ki}$ (induced, in particular, by blockwise bond
+similarities $(T_c^{ki})^*=G_c T_{\bar c}^{ik}H_c$ with $H_c G_c=I$), the
+linear dual $H=B^*$ equipped with the convolution product, involution
+$f^*(x)=\overline{f(\sigma(x))}$, and dual coproduct $\Delta_H=m_B^*$ is a
+finite-dimensional complex $*$-algebra with a multiplicative, star-preserving
+coproduct. The physical map $\phi(f)_{ik}=f(T^{ik})$ is a faithful unital
+$*$-homomorphism $H\to M_d(\mathbb C)$, and composing double duality
+$H^*\simeq B$ with any bond bijection
+$e:\bigl(\bigsqcup_c\{0,\dots,\chi_c-1\}\bigr)\xrightarrow{\sim}\{0,\dots,D-1\}$
+gives a faithful representation $\psi_e:H^*\to M_D(\mathbb C)$ whose
+operator tensor is $\operatorname{reindex}_{e,e}(\bigoplus_c T_c)$.
+
+Whenever a unit block $e_0\in\mathcal I$ satisfies the row-orthonormality
+identity
+\begin{align}
+    \tr\Bigl(\sum_{j=0}^{d-1}T_{e_0}^{ij}(T_{e_0}^{kj})^*\Bigr) & =\delta_{ik}
+    \label{eq:mixed_wha_unit_row_ortho}
+\end{align}
+for all $i,k$, the trace functional $\Omega(X)=\tr(X_{e_0})$ and the
+$\mathbb C$-linear map $S(X)=\sigma(X)^*$ satisfy
+$\Omega(\sum_j T^{ij}S(T^{jk}))=\delta_{ik}$, which dualizes to
+$\sum\Omega_{(1)}S^*(\Omega_{(2)})=1_H$ and hence implies the normalized
+integral identity~(\ref{eq:mixed_wha_normalization}) for
+$T_\Omega=S^*$.\footnote{
+    The dual pre-bialgebra construction and unit-block weak-Hopf bridge are
+    formalized in \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualWeakHopf},
+    centered on \leanid{MPOTensor.PreBialgebraDual} and
+    \leanid{MPOTensor.CompleteZipperFusionFamily.toWeakHopfRepresentationOfUnitBlock}.}
+
+\subsection{Instantiation on the active mixed common operator}
+Let $A_0,A_1$ be injective endpoint MPS tensors of positive bond dimensions
+$D_0,D_1$ with scalar physical Gram matrices
+$M(A_s)^*M(A_s)=\lambda_s I$ ($\lambda_s\neq 0$), and let
+$\{O_0^{(a)}\}_{a=0}^{r-1}$, $\{O_1^{(a)}\}_{a=0}^{r-1}$ be normal endpoint
+MPO families of positive bond dimensions equipped with:
+(i)~exact biorthogonal fusion with common multiplicities $N_{ab}^c$;
+(ii)~exact multiplicity-one ($m=1$) actions on $A_0,A_1$ with equal raw
+action $L$-matrices;
+(iii)~periodic physical adjoint duality under a label involution
+$a\mapsto\bar a$ at both endpoints;
+(iv)~a unit label $e_0$ with $\chi_0(e_0)=\chi_1(e_0)=1$ acting as the
+identity operator with identity action maps at both endpoints; and
+(v)~simultaneous one-site spanning of the active mixed letters $\{M_a\}$ on
+the square alphabet of size $(D_0+D_1)^2$.
+
+Under these hypotheses:
+\begin{enumerate}
+    \item Exact mixed fusion and simultaneous one-site spanning assemble
+          $\{M_a\}$ into a complete zipper fusion family on the active space.
+          At $r=1$, simultaneous one-site spanning is automatic from endpoint
+          injectivity at $m=1$; for general $r$, it follows whenever the
+          compressed endpoint operators and the four action-slice families
+          span simultaneously.
+    \item On the unit block $e_0$, polar compression preserves the identity
+          endpoint operators, so each active mixed letter is a diagonal
+          $2\times 2$ sector matrix unit
+          $M_{e_0}^{((r',s),(k,l))}=\delta_{(r',s),(k,l)}E_{\mathrm{side}(r'),\mathrm{side}(s)}$.
+          The rank-one $2\times 2$ all-ones matrix supported on $e_0$
+          therefore satisfies $\tr(Y_{e_0}M_{e_0}^{ik})=\delta_{ik}$ across
+          all four physical sectors (supplying the counit $\varepsilon_B$),
+          and $M_{e_0}$ satisfies~(\ref{eq:mixed_wha_unit_row_ortho})
+          unconditionally.
+    \item Periodic adjoint duality and the scalar physical Gram identities
+          derive the cross-sector slice-adjoint gauge data at $m=1$, which
+          induces the boundary star involution $\sigma$ without extra
+          slice-adjoint hypotheses.
+    \item Applying the unit-block bridge along the bond permutation
+          $\bigoplus_a(\mathbb C^{\chi_0(a)}\oplus\mathbb C^{\chi_1(a)})
+          \simeq(\bigoplus_a\mathbb C^{\chi_0(a)})\oplus(\bigoplus_a\mathbb C^{\chi_1(a)})$
+          produces a weak-Hopf representation whose operator tensor equals
+          the active mixed operator of the block-sum endpoint family
+          $(\bigoplus_a O_0^{(a)},\bigoplus_a O_1^{(a)})$, and central
+          virtual selectors recover each individual label $a$ as a boundary
+          operator.
+    \item Substituting this representation into Section~3 discharges
+          equality with the enlarged mixed parent interaction, continuity,
+          positive semidefiniteness, periodic commutation at every $N\ge 2$
+          (with both the total block-sum common MPO and every individual
+          label $a$), and the uniform $[0,1]$ spectral gap, all from fusion
+          data alone.\footnote{
+              Formalized in
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedActiveWeakHopfRealization}:
+              the bundled realization is
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveFusionData.weakHopfRepresentation}
+              with tensor identification
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveFusionData.weakHopfRepresentation_tensor};
+              simultaneous spanning criteria are
+              \leanid{MPSTensor.MPOSymmetry.wordTupleSpanTop_mixedEndpointMPO_singleton}
+              and
+              \leanid{MPSTensor.MPOSymmetry.wordTupleSpanTop_mixedEndpointMPO_of_sliceSpan};
+              and the discharged parent-path results are
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveFusionData.completedParent_eq},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveFusionData.continuousOn_completedParent},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveFusionData.completedParent_posSemidef},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveFusionData.hamiltonian_completedParent_commute_total},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveFusionData.hamiltonian_completedParent_commute_label},
+              and
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveFusionData.exists_uniform_completedParent_gap}.}
+\end{enumerate}
+
+\section{Remaining scope restrictions}
+The enlarged-space unital realization remains impossible whenever $d_0+d_1>0$
+(Section~2). On the active space, Section~\ref{sec:active_fusion_realization}
+constructs the normalized weak-Hopf realization from fusion data inside an
+explicit scope; five restrictions remain open beyond it:
+\begin{enumerate}
+    \item \emph{Higher action multiplicity ($m\ge 2$).} One-site injectivity
+          of the active mixed operator holds for $m=1$ and fails in general
+          for $m\ge 2$; see
+          \href{https://sirui-lu.com/TNLean/paper-gaps/glm23_mixed_operator_one_site_injectivity.pdf}
+          {One-Site Injectivity of the Mixed-Path Common Operator}.
+    \item \emph{Non-scalar endpoint physical Gram matrices.} Deriving
+          cross-sector slice adjoints from periodic endpoint adjoint duality
+          uses the scalar physical Gram identity; see
+          \href{https://sirui-lu.com/TNLean/paper-gaps/glm23_mixed_endpoint_adjoint.pdf}
+          {Adjoint Closure of the Mixed-Path Common Operator}.
+    \item \emph{Multi-block spanning without one-site simultaneous span.}
+          For $r>1$, endpoint simultaneous spanning does not automatically
+          imply simultaneous spanning of the crossed off-diagonal corners, so
+          one-site simultaneous spanning is an explicit hypothesis unless
+          replaced by a blocked fusion family or a direct $F$-symbol weak-Hopf
+          construction.
+    \item \emph{Full $C^*$-weak-Hopf antipode and Haar invariance.} The
+          unit-block functional $\Omega(X)=\tr(X_{e_0})$ with
+          $T_\Omega(f)(X)=f(\sigma(X)^*)$ verifies the exact integral
+          normalization~(\ref{eq:mixed_wha_normalization}) required by the
+          parent average, but does not formalize full $C^*$-weak-Hopf
+          antipode axioms or Haar invariance across blocks $c\neq e_0$.
+    \item \emph{Nonunital enlarged-space formulation.} Any direct realization
+          on $\mathbb C^{a+d_0+d_1}$ without passing through the active
+          summand would require relaxing physical unitality.
+\end{enumerate}
+This note does not assert a counterexample to the source's
+phase-classification theorem.
 \bibliographystyle{alpha}
 \bibliography{references}
 \end{document}

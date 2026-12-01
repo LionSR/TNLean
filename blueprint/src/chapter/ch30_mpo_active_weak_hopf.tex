@@ -1,0 +1,445 @@
+\section{Active-space weak-Hopf realization from fusion data}
+\label{sec:mpo_active_weak_hopf}
+
+By Lemma~\ref{lem:mpo_mixed_wha_obstruction}, a unital weak-Hopf representation
+cannot realize the zero-padded enlarged mixed operator when $d_0+d_1>0$. This
+section constructs a weak-Hopf realization directly on the active square
+alphabet of dimension $(D_0+D_1)^2$ from fusion data alone, following the
+pre-bialgebra backbone of~\cite{Molnar2022MPOAlgebrasI} and the mixed
+interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym} within
+the multiplicity-one, scalar-Gram, simultaneous-spanning, and unit-block
+integral regime recorded in~\cite{gap:glm23_mixed_weak_hopf_realization}
+and~\cite{gap:glm23_mixed_operator_one_site_injectivity}. Theorem~\ref{thm:mpo_fusion_weak_hopf_realization}
+builds the general bridge from a complete zipper fusion family to a weak-Hopf
+representation, Theorem~\ref{thm:mpo_mixed_active_weak_hopf} instantiates it on
+the active mixed common operator, and
+Corollary~\ref{cor:mpo_mixed_active_weak_hopf_parent} feeds the resulting
+representation into Lemmas~\ref{lem:mpo_mixed_wha_completion}
+and~\ref{lem:mpo_mixed_wha_symmetry_gap}.
+
+\begin{definition}[Boundary star involution and dual convolution pre-bialgebra]
+    \label{def:mpo_prebialgebra_dual}
+    \leanok
+    \lean{MPOTensor.PreBialgebraBoundaryStar,
+        MPOTensor.PreBialgebraDual,
+        MPOTensor.PreBialgebraDual.ext,
+        MPOTensor.PreBialgebraDual.ringEquiv,
+        MPOTensor.PreBialgebraDual.toConv_zero,
+        MPOTensor.PreBialgebraDual.toConv_one,
+        MPOTensor.PreBialgebraDual.toConv_add,
+        MPOTensor.PreBialgebraDual.toConv_mul,
+        MPOTensor.PreBialgebraDual.toConv_smul,
+        MPOTensor.PreBialgebraDual.dualEquiv,
+        MPOTensor.PreBialgebraDual.dualEquiv_apply,
+        MPOTensor.PreBialgebraDual.star_apply,
+        MPOTensor.PreBialgebraDual.dualMapOfEnd,
+        MPOTensor.PreBialgebraDual.dualMapOfEnd_apply,
+        MPOTensor.PreBialgebraDual.pairTensorEquiv,
+        MPOTensor.PreBialgebraDual.pairTensorEquiv_tmul,
+        MPOTensor.PreBialgebraDual.pairTensorEquiv_injective_ext,
+        MPOTensor.PreBialgebraDual.pairTensorEquiv_comul,
+        MPOTensor.PreBialgebraDual.counit_apply,
+        MPOTensor.PreBialgebraDual.evalAlgEquiv,
+        MPOTensor.PreBialgebraDual.evalAlgEquiv_apply}
+    \uses{def:mpoalg_pre_bialgebra}
+    Let $B$ be a finite-dimensional complex pre-bialgebra with coproduct
+    $\Delta_B$ and counit $\varepsilon_B$. A \emph{boundary star involution} on
+    $B$ is a conjugate-linear bijection $\sigma:B\to B$ such that
+    $\sigma(\sigma(x))=x$, $\sigma(1)=1$, $\sigma(xy)=\sigma(x)\sigma(y)$, and
+    \begin{align}
+        \Delta_B(\sigma(x)) & =\tau\bigl((\sigma\otimes\sigma)(\Delta_B(x))\bigr)
+        \label{eq:mpo_active_star_coprod}
+    \end{align}
+    for all $x,y\in B$, where $\tau(u\otimes v)=v\otimes u$. The \emph{dual
+        convolution pre-bialgebra} $H=B^*$ carries the convolution product
+    $(fg)(x)=(f\otimes g)(\Delta_B(x))$, unit $1_H=\varepsilon_B$, involution
+    \begin{align}
+        f^*(x) & =\overline{f(\sigma(x))},
+        \label{eq:mpo_active_dual_star}
+    \end{align}
+    dual coproduct $\Delta_H:H\to H\otimes H$ characterized under the canonical
+    isomorphism $H\otimes H\simeq(B\otimes B)^*$ by
+    $\Delta_H(f)(x\otimes y)=f(xy)$, and counit $\varepsilon_H(f)=f(1_B)$.
+    Double duality gives the unital algebra isomorphism
+    $B\xrightarrow{\sim}H^*$, $x\mapsto(f\mapsto f(x))$.
+\end{definition}
+
+\begin{lemma}[Dual star-multiplicativity and dual integral normalization]
+    \label{lem:mpo_prebialgebra_dual_props}
+    \leanok
+    \lean{MPOTensor.PreBialgebraDual.comul_mul,
+        MPOTensor.PreBialgebraDual.comul_star,
+        MPOTensor.PreBialgebraDual.mul'_map_comul_eq_of_mul'_map_eq,
+        MPOTensor.PreBialgebraDual.mul'_map_dualMapOfEnd_apply}
+    \uses{def:mpo_prebialgebra_dual}
+    On the dual convolution pre-bialgebra $H=B^*$ of
+    Definition~\ref{def:mpo_prebialgebra_dual}, the involution
+    (\ref{eq:mpo_active_dual_star}) makes $H$ a complex $*$-algebra, and
+    $\Delta_H$ is multiplicative and star-preserving:
+    $\Delta_H(fg)=\Delta_H(f)\Delta_H(g)$ and
+    $\Delta_H(f^*)=\Delta_H(f)^*$. If $\Omega\in H$ and
+    $S\in\End_{\C}(B)$ with dual linear map $T=S^*\in\End_{\C}(H)$ satisfy
+    \begin{align}
+        \Omega\bigl(m_B((\id\otimes S)(\Delta_B(x)))\bigr) & =\varepsilon_B(x)
+        \label{eq:mpo_active_boundary_integral}
+    \end{align}
+    for all $x\in B$, then
+    $m_H((\id\otimes T)(\Delta_H(\Omega)))=1_H$ and consequently
+    \begin{align}
+        \sum\Delta_H(\Omega_{(1)})\,\Delta_H(T(\Omega_{(2)})) & =\Delta_H(1_H).
+        \label{eq:mpo_active_dual_integral}
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_prebialgebra_dual}
+    Reversing factors in (\ref{eq:mpo_active_star_coprod}) gives
+    $(fg)^*=g^*f^*$. Evaluating both sides of
+    $\Delta_H(fg)=\Delta_H(f)\Delta_H(g)$ on $x\otimes y\in B\otimes B$ uses
+    multiplicativity of $\Delta_B$, and evaluating $\Delta_H(f^*)=\Delta_H(f)^*$
+    uses multiplicativity of $\sigma$. Under the evaluation isomorphism
+    $H\otimes H\simeq(B\otimes B)^*$, pairing
+    $m_H((\id\otimes S^*)(\Delta_H(\Omega)))$ with $x\in B$ yields the left-hand
+    side of (\ref{eq:mpo_active_boundary_integral}), so
+    (\ref{eq:mpo_active_boundary_integral}) implies
+    $m_H((\id\otimes T)(\Delta_H(\Omega)))=1_H$. Applying the multiplicative
+    map $\Delta_H$ gives (\ref{eq:mpo_active_dual_integral}).
+\end{proof}
+
+\begin{lemma}[Boundary star involutions and dual representations of a fusion family]
+    \label{lem:mpo_fusion_dual_reps}
+    \leanok
+    \lean{MPOTensor.CompleteZipperFusionFamily.BoundaryPreBialgebra,
+        MPOTensor.CompleteZipperFusionFamily.BoundaryPreBialgebra.toBoundarySpaceAlgEquiv,
+        MPOTensor.CompleteZipperFusionFamily.BoundaryPreBialgebra.letter,
+        MPOTensor.CompleteZipperFusionFamily.BoundaryPreBialgebra.toBoundarySpaceAlgEquiv_letter,
+        MPOTensor.CompleteZipperFusionFamily.BoundaryPreBialgebra.span_letter_eq_top,
+        MPOTensor.CompleteZipperFusionFamily.BoundaryPreBialgebra.comul_letter,
+        MPOTensor.CompleteZipperFusionFamily.BoundaryPreBialgebra.counit_letter,
+        MPOTensor.CompleteZipperFusionFamily.boundaryStarOfLetter,
+        MPOTensor.CompleteZipperFusionFamily.boundaryStarOfGauge,
+        MPOTensor.CompleteZipperFusionFamily.boundaryStarOfGauge_letter,
+        MPOTensor.CompleteZipperFusionFamily.dualPhysAlgHom,
+        MPOTensor.CompleteZipperFusionFamily.dualPhysAlgHom_apply,
+        MPOTensor.CompleteZipperFusionFamily.dualPhysAlgHom_injective,
+        MPOTensor.CompleteZipperFusionFamily.dualPhysAlgHom_star,
+        MPOTensor.CompleteZipperFusionFamily.boundaryBlockAlgHom,
+        MPOTensor.CompleteZipperFusionFamily.dualVirtAlgHomOfEquiv,
+        MPOTensor.CompleteZipperFusionFamily.dualVirtAlgHomOfEquiv_injective,
+        MPOTensor.CompleteZipperFusionFamily.ofDualRepresentation_dualPhysAlgHom_dualVirtAlgHomOfEquiv,
+        MPOTensor.CompleteZipperFusionFamily.dualVirtAlgHom,
+        MPOTensor.CompleteZipperFusionFamily.ofDualRepresentation_dualPhysAlgHom_dualVirtAlgHom}
+    \uses{def:mpdo_complete_zipper_fusion_family,lem:mpoalg_fusion_coproduct_counit,lem:mpo_prebialgebra_dual_props}
+    Let $\{T_c\}_{c\in\mathcal{I}}$ be a complete zipper fusion family on a
+    finite alphabet of size $d$ with boundary algebra
+    $B=\bigoplus_{c\in\mathcal{I}}M_{\chi_c}(\C)$ equipped with a counit
+    $\varepsilon_B$ satisfying $\varepsilon_B(T^{ik})=\delta_{ik}$.
+    \begin{enumerate}
+        \item Any conjugate-linear multiplicative map $\sigma:B\to B$ obeying
+              $\sigma(T^{ik})=T^{ki}$ for all $i,k$ is a boundary star
+              involution on $B$. In particular, if a label map
+              $c\mapsto\bar c$ and matrices $G_c,H_c$ satisfy
+              $H_c G_c=I_{\chi_{\bar c}}$ and
+              $(T_c^{ki})^\dagger=G_c T_{\bar c}^{ik} H_c$ for all $c,i,k$,
+              then $(\sigma X)_c=H_c X_{\bar c}^\dagger G_c$ defines such a
+              boundary star involution.
+        \item For $H=B^*$, the map $\phi:H\to M_d(\C)$ given by
+              $\phi(f)_{ik}=f(T^{ik})$ is a faithful unital $*$-algebra
+              homomorphism.
+        \item For any bijection
+              $e:\bigl(\bigsqcup_{c\in\mathcal{I}}\Fin{\chi_c}\bigr)\xrightarrow{\sim}\Fin{D}$,
+              composing the inverse evaluation isomorphism $H^*\xrightarrow{\sim}B$
+              with the reindexed block-diagonal embedding
+              $B\hookrightarrow M_D(\C)$ gives a faithful unital algebra
+              homomorphism $\psi_e:H^*\to M_D(\C)$ whose reconstructed
+              operator tensor satisfies
+              \begin{align}
+                  \psi_e(f_{ik}) & =\reindex_{e,e}\Bigl(\bigoplus_{c\in\mathcal{I}}T_c^{ik}\Bigr),
+                  \label{eq:mpo_active_reconstructed_tensor}
+              \end{align}
+              where $f_{ik}(x)=\phi(x)_{ik}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpoalg_fusion_coproduct_counit,lem:mpo_prebialgebra_dual_props}
+    Because the letters $\{T^{ik}\}$ span $B$ linearly, both
+    $\sigma^2=\id_B$ and (\ref{eq:mpo_active_star_coprod}) follow by verifying
+    them on letters, where $\Delta_B(T^{ik})=\sum_j T^{ij}\otimes T^{jk}$ and
+    $\sigma(T^{ik})=T^{ki}$. Under the gauge relation
+    $(T_c^{ki})^\dagger=G_c T_{\bar c}^{ik} H_c$ with $H_c G_c=I$, the
+    conjugate-linear map $(\sigma X)_c=H_c X_{\bar c}^\dagger G_c$ is
+    multiplicative because $G_c H_c=I$ on finite-dimensional square blocks
+    and maps $T^{ik}$ to $T^{ki}$. Unitality and multiplicativity of $\phi$
+    follow from $\varepsilon_B(T^{ik})=\delta_{ik}$ and
+    $\Delta_B(T^{ik})=\sum_j T^{ij}\otimes T^{jk}$; faithfulness follows from
+    spanning of $\{T^{ik}\}$; and $\phi(f^*)=\phi(f)^\dagger$ follows from
+    $\sigma(T^{ik})=T^{ki}$. Since $f_{ik}$ evaluates $x\in H$ at $T^{ik}$,
+    double duality identifies $f_{ik}\in H^*$ with $T^{ik}\in B$, yielding
+    (\ref{eq:mpo_active_reconstructed_tensor}).
+\end{proof}
+
+\begin{theorem}[Weak-Hopf realization from a complete zipper fusion family]
+    \label{thm:mpo_fusion_weak_hopf_realization}
+    \leanok
+    \lean{MPOTensor.CompleteZipperFusionFamily.toWeakHopfRepresentationOfEquiv,
+        MPOTensor.CompleteZipperFusionFamily.toWeakHopfRepresentationOfBoundaryIntegral,
+        MPOTensor.CompleteZipperFusionFamily.boundaryAntipodeLike,
+        MPOTensor.CompleteZipperFusionFamily.boundaryAntipodeLike_apply,
+        MPOTensor.CompleteZipperFusionFamily.toWeakHopfRepresentationOfUnitBlock,
+        MPOTensor.CompleteZipperFusionFamily.toWeakHopfRepresentationOfUnitBlock_tensor,
+        MPOTensor.CompleteZipperFusionFamily.toWeakHopfRepresentation,
+        MPOTensor.CompleteZipperFusionFamily.toWeakHopfRepresentation_tensor}
+    \uses{def:glm_wha_representation,lem:mpo_fusion_dual_reps}
+    Let $\{T_c\}_{c\in\mathcal{I}}$ be a complete zipper fusion family with
+    boundary pre-bialgebra $B$, counit $\varepsilon_B$, boundary star
+    involution $\sigma$ obeying $\sigma(T^{ik})=T^{ki}$, and bond bijection
+    $e:\bigl(\bigsqcup_c\Fin{\chi_c}\bigr)\xrightarrow{\sim}\Fin{D}$.
+    \begin{enumerate}
+        \item Given any $\Omega\in B^*$ and $S\in\End_{\C}(B)$ satisfying
+              $\Omega\bigl(\sum_j T^{ij} S(T^{jk})\bigr)=\delta_{ik}$ for all
+              $i,k$, the data $(H=B^*,\phi,\psi_e,\Omega,S^*)$ form a weak-Hopf
+              representation whose operator tensor is
+              (\ref{eq:mpo_active_reconstructed_tensor}).
+        \item In particular, if there is a unit block $e_0\in\mathcal{I}$ whose
+              letters satisfy the row-orthonormality identity
+              \begin{align}
+                  \tr\Bigl(\sum_{j=0}^{d-1}T_{e_0}^{ij}(T_{e_0}^{kj})^\dagger\Bigr) & =\delta_{ik}
+                  \label{eq:mpo_active_unit_row_ortho}
+              \end{align}
+              for all $i,k$, then $\Omega(X)=\tr(X_{e_0})$ and the
+              complex-linear map $S(X)=\sigma(X)^\dagger$ satisfy
+              (\ref{eq:mpo_active_boundary_integral}), yielding a weak-Hopf
+              representation with tensor (\ref{eq:mpo_active_reconstructed_tensor}).
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_prebialgebra_dual_props,lem:mpo_fusion_dual_reps}
+    Since $\{T^{ik}\}$ spans $B$, the letter identity
+    $\Omega\bigl(\sum_j T^{ij} S(T^{jk})\bigr)=\delta_{ik}$ implies
+    (\ref{eq:mpo_active_boundary_integral}) on all of $B$. Combining
+    Lemmas~\ref{lem:mpo_prebialgebra_dual_props} and~\ref{lem:mpo_fusion_dual_reps}
+    supplies all fields of Definition~\ref{def:glm_wha_representation}. For
+    the unit-block specialization, $S(X)=\sigma(X)^\dagger$ is complex-linear
+    because both $\sigma$ and the matrix adjoint are conjugate-linear, and
+    $S(T^{jk})=(T^{kj})^\dagger$, so evaluating $\Omega$ on
+    $\sum_j T^{ij}S(T^{jk})$ reduces directly to
+    (\ref{eq:mpo_active_unit_row_ortho}).
+\end{proof}
+
+\begin{lemma}[Block-sum mixed operator assembly and label selectors]
+    \label{lem:mpo_mixed_block_sum_assembly}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.mixedBlockSumEquiv,
+        MPSTensor.MPOSymmetry.mixedBlockSumEquiv_symm_inl,
+        MPSTensor.MPOSymmetry.mixedBlockSumEquiv_symm_inr,
+        MPSTensor.MPOSymmetry.blockSumActionAnalysis,
+        MPSTensor.MPOSymmetry.blockSumActionSynthesis,
+        MPSTensor.MPOSymmetry.blockSumActionAnalysis_apply,
+        MPSTensor.MPOSymmetry.blockSumActionSynthesis_apply,
+        MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_actTensor_blockSum,
+        MPSTensor.MPOSymmetry.polarSupportMPO_blockSum,
+        MPSTensor.MPOSymmetry.reindex_blockDiagonal_mixedEndpointMPO,
+        MPSTensor.MPOSymmetry.mixedBlockSelector,
+        MPSTensor.MPOSymmetry.mpoWithBoundary_mixedBlockSelector}
+    \uses{def:glm_boundary_block_sum,thm:glm_boundary_block_selector}
+    Let $\{O_0^{(a)}\}_{a=0}^{r-1}$ and $\{O_1^{(a)}\}_{a=0}^{r-1}$ be finite
+    families of endpoint operator tensors with bond dimensions
+    $\chi_0(a),\chi_1(a)$ acting on $A_0,A_1$ via exact multiplicity-one
+    biorthogonal decompositions $(V_0^{(a)},W_0^{(a)})$ and
+    $(V_1^{(a)},W_1^{(a)})$.
+    \begin{enumerate}
+        \item Embedding $V_s^{(a)},W_s^{(a)}$ into the $a$-th virtual summand
+              produces an exact multiplicity-$r$ biorthogonal decomposition of
+              the action of the block sum $\bigoplus_a O_s^{(a)}$ on $A_s$ for
+              $s\in\{0,1\}$.
+        \item Polar support compression commutes with unweighted block sums:
+              $T^{\mathrm{pol}}(\bigoplus_a O_s^{(a)})=\bigoplus_a T^{\mathrm{pol}}(O_s^{(a)})$.
+        \item Reindexing the block diagonal $\bigoplus_a M_a$ of the active
+              mixed operators along the canonical bijection
+              \begin{align}
+                  \pi:\bigoplus_{a=0}^{r-1}\bigl(\C^{\chi_0(a)}\oplus\C^{\chi_1(a)}\bigr)
+                  \xrightarrow{\;\sim\;}
+                  \Bigl(\bigoplus_{a=0}^{r-1}\C^{\chi_0(a)}\Bigr)
+                  \oplus
+                  \Bigl(\bigoplus_{a=0}^{r-1}\C^{\chi_1(a)}\Bigr)
+                  \label{eq:mpo_active_bond_perm}
+              \end{align}
+              equals the active mixed operator built from
+              $\bigoplus_a O_0^{(a)}$, $\bigoplus_a O_1^{(a)}$, and their
+              block-sum action maps.
+        \item For each $a$, closing the reindexed block-sum operator with the
+              central virtual selector $P_a=\reindex_{\pi,\pi}(E_a E_a^\dagger)$
+              recovers the periodic operator of block $a$ at every length $N$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:glm_boundary_block_sum,thm:glm_boundary_block_selector}
+    Block-diagonality of the action tensor $\bigoplus_a O_s^{(a)}$ and disjoint
+    supports of the embedded maps $(V_s^{(a)},W_s^{(a)})$ verify retraction,
+    orthogonality, and letter reconstruction block by block. Polar compression
+    acts only on physical indices and therefore preserves virtual block
+    diagonality. Checking entries of the four physical sectors under $\pi$
+    identifies the reindexed block diagonal with the mixed operator of the
+    total block sums, and cyclicity of the trace with $E_a^\dagger B E_a=B_a$
+    gives the boundary-selector identity at every $N$.
+\end{proof}
+
+\begin{lemma}[Unit-block sector structure and simultaneous one-site spanning]
+    \label{lem:mpo_mixed_unit_and_span}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.polarSupportMPO_identity,
+        MPSTensor.MPOSymmetry.unitSectorSide,
+        MPSTensor.MPOSymmetry.mixedEndpointMPO_unitBlock_apply,
+        MPSTensor.MPOSymmetry.wordTupleSpanTop_mixedEndpointMPO_singleton,
+        MPSTensor.MPOSymmetry.wordTupleSpanTop_mixedEndpointMPO_of_sliceSpan}
+    \uses{lem:mpo_mixed_normality_multiplicity_one}
+    Let $A_0,A_1$ be injective endpoint tensors of bond dimensions $D_0,D_1>0$.
+    \begin{enumerate}
+        \item Polar support compression preserves any identity operator tensor
+              $T^{ij}=\delta_{ij}I$ because the polar encoding matrix is an
+              isometry.
+        \item For a unit block ($\chi_0=\chi_1=1$, identity endpoint operators,
+              and identity multiplicity-one action maps), the active mixed
+              operator satisfies
+              \begin{align}
+                  M_{\mathrm{unit}}^{((r,s),(k,l))}
+                   & =\delta_{(r,s),(k,l)}\,E_{\mathrm{side}(r),\mathrm{side}(s)}
+                  \in M_2(\C)
+                  \label{eq:mpo_active_unit_matrix_unit}
+              \end{align}
+              for all $r,s,k,l\in\Fin{D_0}\sqcup\Fin{D_1}$, where
+              $\mathrm{side}$ maps the first summand to $0$ and the second to
+              $1$.
+        \item When $r=1$, simultaneous one-site spanning of the active mixed
+              operator follows automatically from injectivity of the endpoint
+              operator tensors and Lemma~\ref{lem:mpo_mixed_normality_multiplicity_one}.
+              For general $r$, simultaneous one-site spanning holds whenever
+              the compressed endpoint families $\{T_0^{(a)}\}$ and
+              $\{T_1^{(a)}\}$ span simultaneously at length $1$ and each of the
+              four action-slice families $\{W_0^{(a)}\}$, $\{V_1^{(a)}\}$,
+              $\{W_1^{(a)}\}$, $\{V_0^{(a)}\}$ spans its direct-sum vector
+              space simultaneously.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_mixed_normality_multiplicity_one}
+    Isometry of the polar encoding matrix $U^\dagger U=I$ gives
+    $U^\dagger(\delta_{ij}I)U=\delta_{ij}I$, and evaluating the four sectors of
+    the mixed operator at $\chi_0=\chi_1=1$ yields
+    (\ref{eq:mpo_active_unit_matrix_unit}). At $r=1$, simultaneous spanning at
+    length $1$ is identical to one-site injectivity
+    (Lemma~\ref{lem:mpo_mixed_normality_multiplicity_one}). For general $r$,
+    any tuple $\Delta=(\Delta_a)$ trace-orthogonal to all active mixed letters
+    vanishes on its diagonal blocks by simultaneous spanning of $T_0,T_1$ and
+    on its off-diagonal blocks by bilinear trace-orthogonality against the four
+    spanning slice families.
+\end{proof}
+
+\begin{theorem}[Active-space weak-Hopf realization of the mixed common operator]
+    \label{thm:mpo_mixed_active_weak_hopf}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.MixedActiveFusionData,
+        MPSTensor.MPOSymmetry.MixedActiveFusionData.activeMixedMPO,
+        MPSTensor.MPOSymmetry.MixedActiveFusionData.fusionFamily,
+        MPSTensor.MPOSymmetry.MixedActiveFusionData.counitWitness,
+        MPSTensor.MPOSymmetry.MixedActiveFusionData.activeMixedMPO_unit_apply,
+        MPSTensor.MPOSymmetry.MixedActiveFusionData.counitWitness_letter,
+        MPSTensor.MPOSymmetry.MixedActiveFusionData.unitBlock_rowOrthonormal,
+        MPSTensor.MPOSymmetry.MixedActiveFusionData.dualGauge,
+        MPSTensor.MPOSymmetry.MixedActiveFusionData.boundaryStar,
+        MPSTensor.MPOSymmetry.MixedActiveFusionData.weakHopfRepresentation,
+        MPSTensor.MPOSymmetry.MixedActiveFusionData.weakHopfRepresentation_tensor,
+        MPSTensor.MPOSymmetry.MixedActiveFusionData.mpoWithBoundary_total_mixedBlockSelector}
+    \uses{thm:mpo_fusion_weak_hopf_realization,lem:mpo_mixed_block_sum_assembly,lem:mpo_mixed_unit_and_span,thm:mpo_mixed_fusion_exact,lem:mpo_mixed_endpoint_slice_adjoint_derivation}
+    Suppose $A_0,A_1$ are injective endpoint tensors with positive bond
+    dimensions $D_0,D_1$ and scalar physical Gram matrices
+    $M(A_s)^\dagger M(A_s)=\lambda_s I$ ($\lambda_s\neq 0$), and
+    $\{O_0^{(a)}\}_{a=0}^{r-1}$, $\{O_1^{(a)}\}_{a=0}^{r-1}$ are normal
+    endpoint operator families of positive bond dimensions with:
+    \begin{enumerate}
+        \item exact biorthogonal fusion decompositions with common
+              multiplicities $N_{ab}^c$;
+        \item exact multiplicity-one ($m=1$) biorthogonal actions on $A_0,A_1$
+              having equal raw action $L$-matrices;
+        \item periodic physical adjoint duality under a label involution
+              $a\mapsto\bar a$ at both endpoints;
+        \item a unit label $e_0$ with $\chi_0(e_0)=\chi_1(e_0)=1$ acting as the
+              identity operator with identity action maps at both endpoints;
+        \item simultaneous one-site spanning of the active mixed letters
+              $\{M_a\}$.
+    \end{enumerate}
+    Then the active mixed operators $\{M_a\}$ form a complete zipper fusion
+    family whose dual convolution pre-bialgebra carries a constructive
+    weak-Hopf representation on the active physical space of dimension
+    $(D_0+D_1)^2$ and total bond dimension
+    $(\sum_a\chi_0(a))+(\sum_a\chi_1(a))$. Its operator tensor equals the
+    active mixed operator of the total block-sum endpoint family
+    $(\bigoplus_a O_0^{(a)},\bigoplus_a O_1^{(a)})$, and closing the enlarged
+    total common operator with the central virtual selector $P_a$ recovers the
+    periodic enlarged common operator of label $a$ at every length $N$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_fusion_weak_hopf_realization,lem:mpo_mixed_block_sum_assembly,lem:mpo_mixed_unit_and_span,thm:mpo_mixed_fusion_exact,lem:mpo_mixed_endpoint_slice_adjoint_derivation}
+    Exact mixed fusion (Theorem~\ref{thm:mpo_mixed_fusion_exact}) and
+    simultaneous one-site spanning assemble $\{M_a\}$ into a complete zipper
+    fusion family. Setting $Y_{e_0}$ to the $2\times 2$ all-ones matrix and
+    $Y_c=0$ for $c\neq e_0$, equation (\ref{eq:mpo_active_unit_matrix_unit})
+    gives $\tr(Y_{e_0}M_{e_0}^{ik})=\delta_{ik}$ across all four physical
+    sectors, supplying the counit $\varepsilon_B$. The same matrix-unit formula
+    (\ref{eq:mpo_active_unit_matrix_unit}) yields
+    \begin{align}
+        \tr\Bigl(\sum_j M_{e_0}^{ij}(M_{e_0}^{kj})^\dagger\Bigr) & =\delta_{ik},
+        \notag
+    \end{align}
+    verifying (\ref{eq:mpo_active_unit_row_ortho}). Periodic adjoint duality
+    with scalar physical Gram matrices yields dual-endpoint gauge data at $m=1$
+    (Lemma~\ref{lem:mpo_mixed_endpoint_slice_adjoint_derivation}), which induces
+    the boundary star involution $\sigma$ via
+    Lemma~\ref{lem:mpo_fusion_dual_reps}. Applying
+    Theorem~\ref{thm:mpo_fusion_weak_hopf_realization} along the bond
+    permutation (\ref{eq:mpo_active_bond_perm}) constructs the weak-Hopf
+    representation, and Lemma~\ref{lem:mpo_mixed_block_sum_assembly} identifies
+    its tensor with the active mixed operator of the block-sum endpoint family
+    as well as the selector projections onto individual labels.
+\end{proof}
+
+\begin{corollary}[Completed enlarged parent path from fusion data]
+    \label{cor:mpo_mixed_active_weak_hopf_parent}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.MixedActiveFusionData.completedParent_eq,
+        MPSTensor.MPOSymmetry.MixedActiveFusionData.continuousOn_completedParent,
+        MPSTensor.MPOSymmetry.MixedActiveFusionData.completedParent_posSemidef,
+        MPSTensor.MPOSymmetry.MixedActiveFusionData.hamiltonian_completedParent_commute_total,
+        MPSTensor.MPOSymmetry.MixedActiveFusionData.hamiltonian_completedParent_commute_label,
+        MPSTensor.MPOSymmetry.MixedActiveFusionData.exists_uniform_completedParent_gap}
+    \uses{thm:mpo_mixed_active_weak_hopf,lem:mpo_mixed_wha_completion,lem:mpo_mixed_wha_symmetry_gap,lem:mpo_mixed_endpoint_fusion_adjoint_commutation}
+    Under the hypotheses of Theorem~\ref{thm:mpo_mixed_active_weak_hopf}, the
+    completed enlarged weak-Hopf parent interaction
+    $\widetilde h_\gamma$ (Definition~\ref{def:mpo_mixed_wha_completion}) built
+    from the fusion-constructed active-space weak-Hopf representation equals
+    the enlarged mixed parent interaction on $[0,1]$, is continuous and
+    positive semidefinite on $[0,1]$, commutes on every periodic chain of
+    length $N\ge 2$ with both the total block-sum common operator and every
+    individual label common operator, and admits a uniform spectral gap
+    $0<\delta\le 1$ above ground energy $0$ independent of $\gamma\in[0,1]$
+    and $N\ge 2$.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_mixed_active_weak_hopf,lem:mpo_mixed_wha_completion,lem:mpo_mixed_wha_symmetry_gap,lem:mpo_mixed_endpoint_fusion_adjoint_commutation}
+    Substituting the representation of
+    Theorem~\ref{thm:mpo_mixed_active_weak_hopf} and the block-sum exact action
+    decompositions of Lemma~\ref{lem:mpo_mixed_block_sum_assembly} into
+    Lemmas~\ref{lem:mpo_mixed_wha_completion}
+    and~\ref{lem:mpo_mixed_wha_symmetry_gap} establishes equality with the
+    enlarged mixed interaction, continuity, positive semidefiniteness, periodic
+    commutation with the total block-sum common operator, and the uniform
+    spectral gap. Commutation with each individual label $a$ follows from
+    equality with the enlarged mixed interaction together with
+    Lemma~\ref{lem:mpo_mixed_endpoint_fusion_adjoint_commutation}.
+\end{proof}
