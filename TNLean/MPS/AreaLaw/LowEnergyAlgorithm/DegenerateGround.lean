@@ -12,6 +12,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGConstantNodePare
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGConstantNodeTreeApproximation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGHalfScaleParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGPrintedNodeTree
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.InterleavedFilterParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.InterleavedFilterSuppression

@@ -204,26 +204,76 @@ $\gamma(1/\gamma)^{1/4}\ge1$ for $\gamma\ge1$,
     \label{eq:alvv_approximation_capped_comparison}
 \end{align}
 By (\ref{eq:alvv_approximation_capped_comparison}),
-(\ref{eq:alvv_approximation_explicit_rank}) and
-(\ref{eq:alvv_approximation_global_bond}) hold with the uncapped printed
-exponent multiplied by $\max\{\gamma,1\}$, which is at most the right side
-of (\ref{eq:alvv_approximation_gap_log_bound}); the logarithms
-$u$ and $a$ keep $\log(1/g)=\max\{0,\log(1/\gamma)\}$. The formal statements
-are
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_normalized_approximation_uncapped}
+(\ref{eq:alvv_approximation_explicit_rank}),
+(\ref{eq:alvv_approximation_global_bond}), the simultaneous designated-cut
+and global witness bound of Section~\ref{sec:global_mps}, and the regional
+von Neumann entropy bound $S(\rho_J)\le\log r+(C/g)u^3$ all hold with the
+uncapped printed gap multiplied by $\max\{\gamma,1\}$, which is at most the
+right side of (\ref{eq:alvv_approximation_gap_log_bound}); the logarithms
+$u$, $a$, and $b$ keep $\log(1/g)=\max\{0,\log(1/\gamma)\}$. The formal
+statements are
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_normalized_approximation_uncapped},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_normalized_isOpenMPS_approximation_uncapped},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_designated_isOpenMPS_approximation_uncapped},
 and
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_normalized_isOpenMPS_approximation_uncapped}.
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_entropy_bound_uncapped}.
 
-When $r<q$, in particular for a unique ground state, the factor is one and
-the capped estimates are the printed ones. When $r\ge q$ and $\gamma>1$, the
-remaining factor is at most $1+\log r/\log q$, which is $O(\log n)$ under the
-source's standing assumption $r=\mathrm{poly}(n)$. The printed bound with a
-single factor $r$ and the uncapped gap is not proved in this regime: it would
-need either an improvement of the polynomial-filter construction for gaps
-above one, or a better gap bound. Whether a nontrivial nearest-neighbour gap
-is bounded by a universal constant is not settled here.
+\paragraph{Sharp gap bound and uncapped estimates for frustration-free chains.}
+When the interaction is frustration free (in particular whenever
+$0\in\operatorname{spec}(H)$ under $0\le h_i\le\Id$), the gap satisfies the
+rank-independent sharp upper bound
+\begin{align}
+    \gamma\le2,
+    \label{eq:alvv_approximation_ff_gap_bound}
+\end{align}
+regardless of $L$, $q$, or $r=\dim G$. Indeed, writing $e_i\ge0$ for the
+local minima with $\sum_i e_i=\mu$ and
+$G=\ker(H-\mu\Id)=\bigcap_i\ker(h_i-e_i\Id)$, set
+$S_j=\bigcap_{j\notin\{i,i+1\}}\ker(h_i-e_i\Id)$ for each site $j$. Every
+single-site operator on $\{j\}$ commutes with all bonds disjoint from $j$
+and thus maps $G$ into $S_j$. If $S_j\subseteq G$ held for every site $j$,
+then $G$ would be invariant under all single-site operators; since $G\ne0$,
+applying single-site coordinate projections and basis-flip matrix units
+across all $L$ sites would force $G=(\mathbb{C}^q)^{\otimes L}$,
+contradicting the existence of a second spectral value $\nu>\mu$. Hence
+some site $j$ admits a nonzero vector $w\in S_j\cap G^\perp$. All bonds not
+touching $j$ contribute zero to $\langle w,(H-\mu\Id)w\rangle$, and each of
+the at most two bonds touching $j$ satisfies
+$\langle w,(h_i-e_i\Id)w\rangle\le\|w\|^2$ because $h_i\le\Id$ and $e_i\ge0$,
+giving $\gamma\|w\|^2\le2\|w\|^2$ and hence
+(\ref{eq:alvv_approximation_ff_gap_bound}). The three-qubit example above
+with $h_0=h_1=\Id\otimes\ketbra{1}{1}\otimes\Id$ is frustration free with
+spectrum $\{0,2\}$, $r=4$, and exact gap $2$, showing that
+(\ref{eq:alvv_approximation_ff_gap_bound}) is sharp.
+
+Consequently $\max\{\gamma,1\}\le2$ for every frustration-free chain, so
+doubling the universal constants removes $\max\{\gamma,1\}$ completely and
+gives the rank-independent uncapped fixed-cut, global matrix product state,
+simultaneous designated-cut and global witness, and regional von Neumann
+entropy conclusions of Theorem~4.9 for all frustration-free chains. The
+formal statements are
+\leanid{TNLean.MPS.AreaLaw.ALVV.eq_top_of_invariant_singleSite_place},
+\leanid{TNLean.MPS.AreaLaw.ALVV.isFrustrationFree_of_zero_mem_spectrum},
+\leanid{TNLean.MPS.AreaLaw.ALVV.gap_le_two_of_isFrustrationFree},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_frustrationFree_bondInteraction_gap_two},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_normalized_approximation_of_isFrustrationFree},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_normalized_isOpenMPS_approximation_of_isFrustrationFree},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_designated_isOpenMPS_approximation_of_isFrustrationFree},
+and
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_entropy_bound_of_isFrustrationFree}.
+
+When $r<q$, in particular for a unique ground state, $\max\{\gamma,1\}=1$
+and the capped estimates are the printed ones even for frustrated chains.
+For frustrated chains with $r\ge q$ and $\gamma>1$, the remaining factor is
+at most $1+\log r/\log q$, which is $O(\log n)$ under the source's standing
+assumption $r=\mathrm{poly}(n)$. The printed bound with a single factor $r$
+and the uncapped gap remains open in this frustrated regime: settling it
+would need either an improvement of the polynomial-filter construction for
+gaps above one, or a universal constant upper bound on the gap of a
+frustrated nearest-neighbour chain.
 
 \section{One global matrix product state}
+\label{sec:global_mps}
 
 Put $b=16+\log(1/g)+\log(16(n+1)/\delta)$.
 The simultaneous-cut construction chooses an integer $B\ge1$ before
@@ -235,6 +285,19 @@ any ground vector, with one universal $K>0$ such that
 Every original unit $\psi\in G$ has a unit open-boundary matrix product
 approximant $\Phi$ of bond dimension at most $rB$, absolute overlap at least
 $1-\delta$, and squared norm error at most $\delta/2$.
+
+Applying the variable-rank sequential truncation at accuracy $\delta^2$
+with a constant budget $\delta^2/64$ at a designated cut $k_0$ and
+length-dependent budget $\delta^2/(64(n+1))$ at every other internal cut
+yields one single normalized open-boundary matrix product state $\Phi$
+simultaneously attaining cut-$k_0$ rank at most $rB_s$, global bond
+dimension at most $rB_g$, strict overlap $|\langle\Phi,\psi\rangle|>1-\delta$,
+squared distance $\|\Phi-\psi\|^2\le\delta/2$, and pure-state trace distance
+$\tfrac12\|\ketbra{\Phi}{\Phi}-\ketbra{\psi}{\psi}\|_1\le\delta$, where
+$\log B_s$ and $\log B_g$ satisfy (\ref{eq:alvv_approximation_global_bond})
+with $a=16+\log(1/g)+\log(64/\delta)$ and
+$b=16+\log(1/g)+\log(64(n+1)/\delta)$ respectively. The formal statement is
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_designated_isOpenMPS_approximation}.
 
 The final vector is not assembled from the separate fixed-cut approximants.
 Those vectors are used only to bound the original marginal's discarded mass
