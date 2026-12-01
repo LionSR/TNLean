@@ -565,9 +565,10 @@ plugged into every W-state regime:
           unconditionally and strictly sharpening the review's
           $D^3\log D=\Omega(N)$ in these regimes.
 
-    \item Prime-power lengths and prime-power divisors $p^e\mid N$ now satisfy
-          the quartic bound (\ref{eq:rmp_w_state_ti_bound_prime_pow}), giving
-          $D=\Omega(N^{1/4})$.
+    \item Every prime-power divisor $p^e\mid N$ now satisfies the quartic bound
+          (\ref{eq:rmp_w_state_ti_bound_prime_pow}), giving
+          $D=\Omega((p^e)^{1/4})$ (and $D=\Omega(N^{1/4})$ at prime-power
+          lengths $N=p^e$).
 
     \item Every positive length $N\ge1$ now satisfies the unconditional quintic
           bound (\ref{eq:rmp_w_state_ti_bound_all_lengths_poly})
@@ -663,10 +664,11 @@ normal MPS tensors in TNLean) into every W-state regime yields:
           and all lengths $N\ge2$ with no divisor between $2$ and $D$
           (\ref{eq:rmp_w_state_ti_bound_prime}), strictly sharper than the
           review's $D^3\log D=\Omega(N)$;
-    \item $D=\Omega(N^{1/4})$ ($O(D^4)$) for every prime-power length and
-          every prime-power divisor $p^e\mid N$
-          (\ref{eq:rmp_w_state_ti_bound_prime_pow}), as well as the cubic
-          prime-divisor bound (\ref{eq:rmp_w_state_ti_bound_prime_divisor});
+    \item $D=\Omega((p^e)^{1/4})$ ($O(D^4)$) for every prime-power divisor
+          $p^e\mid N$ (\ref{eq:rmp_w_state_ti_bound_prime_pow}) (hence
+          $D=\Omega(N^{1/4})$ at prime-power lengths $N=p^e$), as well as the
+          cubic prime-divisor bound
+          (\ref{eq:rmp_w_state_ti_bound_prime_divisor});
     \item $N<18D^5$ ($D=\Omega(N^{1/5})$) unconditionally at every positive
           length $N\ge1$ (\ref{eq:rmp_w_state_ti_bound_all_lengths_poly}),
           closing the primorial/least-common-multiple polynomial gap left by
