@@ -118,3 +118,45 @@ the four-leg simple-graph convention of the PEPS examples. The small
 periods are algebraic extensions, as in the general closure construction.
 The four-dimensional span here is not identified with a parent-Hamiltonian
 kernel; that additional ground-space assertion remains separate.
+
+\begin{definition}[Flux sectors of the primal tensor]
+    \label{def:toric_code_primal_flux_basis}
+    \lean{TNLean.PEPS.toricCodeSeamCharacter,TNLean.PEPS.toricCodeSeamFlux,
+        TNLean.PEPS.toricCodeFluxState}
+    \leanok
+    \uses{def:toric_code_torus_states,def:toric_code_physical_seam_signs}
+    Let $k(s)=(k_1(s),k_2(s))$ be the two seam parities, in the order of
+    the vertical and horizontal closures. With $\chi_g(a)=(-1)^{ga}$, set
+    \begin{align}
+        \Phi_p=\tfrac14\sum_{g,h\in\mathbb Z_2}
+            \chi_g(p_1)\chi_h(p_2)\Psi_{g,h}.
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Fourier inversion and diagonal weights]
+    \label{lem:toric_code_primal_flux_weights}
+    \lean{TNLean.PEPS.toricCodeSeamPhase_eq_character,
+        TNLean.PEPS.toricCodeFluxState_apply,
+        TNLean.PEPS.toricCodeTorusState_eq_sum_flux,
+        TNLean.PEPS.toricCodeFluxState_ne_zero,
+        TNLean.PEPS.sum_conj_weighted_toricCodeFluxState_mul}
+    \leanok
+    \uses{def:toric_code_primal_flux_basis,thm:toric_code_torus_amplitudes}
+    Write $S_p$ for the compatible physical configurations of flux $p$.
+    Then $\langle s\mid\Phi_p\rangle=\mathbf1_{S_p}(s)$, each $S_p$ is
+    nonempty, and $\Psi_{g,h}=\sum_p\chi_g(p_1)\chi_h(p_2)\Phi_p$.
+    For any diagonal weight $W\ket{s}=w(s)\ket{s}$,
+    \begin{align}
+        \langle W\Phi_p,W\Phi_q\rangle
+          =\delta_{pq}\sum_{s\in S_p}|w(s)|^2.
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    The seam sign factors as $\chi_g(k_1(s))\chi_h(k_2(s))$.
+    Orthogonality of the two binary characters selects $k(s)=p$.
+    Substituting the resulting indicators gives the inverse transform.
+    If $\Phi_p$ vanished, its defining sum would give a linear
+    dependence of the four closures with nonzero coefficient at
+    $(g,h)=(0,0)$. The inner product is the sum of the squared weights
+    on $S_p\cap S_q$.
+\end{proof}

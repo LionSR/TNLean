@@ -14,6 +14,7 @@ import TNLean.PEPS.Examples.ToricCode.KitaevNativeBoundaryCNOT
 import TNLean.PEPS.Examples.ToricCode.KitaevNativeCheckerboardBlocking
 import TNLean.PEPS.Examples.ToricCode.KitaevNativeGlobalBlocking
 import TNLean.PEPS.Examples.ToricCode.KitaevPhysicalSupportReduction
+import TNLean.PEPS.Examples.ToricCode.ToricCodeFluxBasis
 import TNLean.PEPS.Examples.ToricCode.ToricCodePrimal
 import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusAmplitudes
 import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusSectors
