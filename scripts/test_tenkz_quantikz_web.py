@@ -52,7 +52,7 @@ sys.path.insert(0, str(SRC / "Packages"))
 from blueprint_tex_tree import in_comment, read_tex_tree  # noqa: E402
 
 MIN_CIRCUITS = 5
-CIRCUIT_RE = re.compile(r"\\begin\{quantikz\}.*?\\end\{quantikz\}", re.S)
+CIRCUIT_DELIM_RE = re.compile(r"\\(begin|end)\{quantikz\}")
 CONTAINER_RE = re.compile(r"\\(begin|end)\{(center|tenkzequation)\}")
 CIRCUIT_CLASS = "tenkz-pic-circuit"
 # standalone's varwidth box is the article line width (345pt); a wider
@@ -93,11 +93,33 @@ def blueprint_circuits(src_root: Path = SRC) -> list[Circuit]:
     """Every live quantikz circuit of the content tree, with adjacent comments."""
     text = read_tex_tree(src_root / "content.tex", src_root)
     circuits: list[Circuit] = []
-    for match in CIRCUIT_RE.finditer(text):
-        if in_comment(text, match.start()):
+    circuit_spans: list[tuple[int, int]] = []
+    open_start: int | None = None
+    for token in CIRCUIT_DELIM_RE.finditer(text):
+        if in_comment(text, token.start()):
             continue
+        if token.group(1) == "begin":
+            assert open_start is None, (
+                "nested quantikz environment",
+                text[token.start():token.start() + 200],
+            )
+            open_start = token.start()
+        else:
+            assert open_start is not None, (
+                "unmatched \\end{quantikz}",
+                text[max(0, token.start() - 100):token.end()],
+            )
+            circuit_spans.append((open_start, token.end()))
+            open_start = None
+    assert open_start is None, (
+        "unterminated \\begin{quantikz}",
+        text[open_start:open_start + 200],
+    )
+
+    for span_start, span_end in circuit_spans:
+        source = text[span_start:span_end]
         stack: list[re.Match[str]] = []
-        for token in CONTAINER_RE.finditer(text, 0, match.start()):
+        for token in CONTAINER_RE.finditer(text, 0, span_start):
             if in_comment(text, token.start()):
                 continue
             if token.group(1) == "begin":
@@ -106,18 +128,18 @@ def blueprint_circuits(src_root: Path = SRC) -> list[Circuit]:
                 stack.pop()
         assert stack, (
             "a quantikz circuit must sit in a center or tenkzequation environment",
-            match.group(0)[:200],
+            source[:200],
         )
         opener = stack[-1]
         env = opener.group(2)
-        end = text.find(f"\\end{{{env}}}", match.end())
-        assert end >= 0, match.group(0)[:200]
+        end = text.find(f"\\end{{{env}}}", span_end)
+        assert end >= 0, source[:200]
         inner_comments = [
             line.strip() for line in text[opener.end():end].splitlines()
             if line.strip().startswith("%")
         ]
         all_comments = "\n".join(_preceding_comments(text, opener.start()) + inner_comments)
-        circuits.append(Circuit(match.group(0), all_comments))
+        circuits.append(Circuit(source, all_comments))
     return circuits
 
 
