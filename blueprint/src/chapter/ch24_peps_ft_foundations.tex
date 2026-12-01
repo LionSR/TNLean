@@ -750,6 +750,7 @@ injectivity condition together with the local inverse it provides.
     Here a subscript denotes a reduced density matrix in the physical basis.
 \end{lemma}
 \begin{proof}
+    \leanok
     Regroup the physical indices by their tile $i$. The amplitudes have the
     form $\phi_t(z)=\prod_i f_i(z_i)$, including the marker conditions.
     Write $M_i=|f_i\rangle\langle f_i|$ and $p_i=\operatorname{tr} M_i$.
@@ -778,6 +779,7 @@ injectivity condition together with the local inverse it provides.
     $B=8C/(1-e^{-\kappa})+8c+4$.
 \end{lemma}
 \begin{proof}
+    \leanok
     For $b=ck$, $a=|R|$ and $j\geq0$ the dimension factor satisfies
     \begin{align}
         q^{2a}e^{-\kappa(b+j)} & \leq e^{-\kappa j}. \notag
@@ -789,7 +791,7 @@ injectivity condition together with the local inverse it provides.
     The empty test contributes zero. Thus
     \begin{align}
         \sum_{t\notin E_b(R)}\| (\phi_t)_R-\Omega_R\|_1
-        & \leq 8Ca^2\sum_{j=0}^{m-1}e^{-\kappa j}
+         & \leq 8Ca^2\sum_{j=0}^{m-1}e^{-\kappa j}
         \leq \frac{8Ca^2}{1-e^{-\kappa}}. \notag
     \end{align}
     The remaining shifts contribute at most $2|E_b(R)|/m$ through the
@@ -812,11 +814,12 @@ injectivity condition together with the local inverse it provides.
     bond dimension between $1$ and $D$, such that
     \begin{align}
         \sup_{|R|\leq k}\|\psi_R-\Omega_R\|_1
-        & \leq\varepsilon, &
+                 & \leq\varepsilon,                 &
         \log_q D & \leq K k^4/\varepsilon^2. \notag
     \end{align}
 \end{theorem}
 \begin{proof}
+    \leanok
     Choose the uniform clustering constants $C,\kappa$ and an integer
     $c\geq1$ with $q^2\leq e^{\kappa c}$. Choose an integer $a\geq1$
     with $B\leq a$ for the preceding averaging bound. Set $w=ak^2$ and
