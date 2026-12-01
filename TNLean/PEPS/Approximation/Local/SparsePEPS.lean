@@ -15,6 +15,7 @@ Small squares use the exact whole-square snake.
 -/
 
 open ManyBody Matrix
+open scoped Matrix.Norms.L2Operator
 
 namespace TNLean.PEPS.Approximation.ShiftedTiling
 
@@ -139,5 +140,29 @@ theorem exists_open_square_sparse_peps_sup (r q : ℕ) (hq : 2 ≤ q) (J Δ : �
   · exact ⟨_, ∅, by simp, rfl⟩
   · rintro _ ⟨R,hR,rfl⟩
     exact hall R hR
+
+/-- Uniform termwise strength version for a Hamiltonian indexed by distinct physical
+supports. Finite interaction range supplies a uniform bound on their local multiplicity. -/
+theorem exists_open_square_sparse_peps_sup_of_distinct_supports (r q : ℕ) (hq : 2 ≤ q) (J Δ : ℝ)
+    (hJ : 0 < J) (hΔ : 0 < Δ) :
+    ∃ K : ℝ, 0 < K ∧ ∀ (L : ℕ), 2 ≤ L → ∀ {I : Type} [Fintype I]
+      {T : I → Finset (SquareLatticeVertex L L)} (Φ : Interaction (Qudits _ q) T),
+      (∀ i, (Φ.term i).IsHermitian) →
+      (∀ i, ∀ x ∈ T i, ∀ y ∈ T i, (squareLatticeGraph L L).edist x y ≤ r) →
+      Function.Injective T → (∀ i, ‖Φ.term i‖ ≤ J) → ∀ {E : ℝ}, IsGapped Φ.hamiltonian E Δ →
+      ∀ (Ω : EuclideanSpace ℂ (SquareLatticeVertex L L → Fin q)), ‖Ω‖ = 1 →
+      groundSpace Φ.hamiltonian E = Submodule.span ℂ {Ω} →
+      ∀ (k : ℕ), 1 ≤ k → ∀ {ε : ℝ}, 0 < ε → ε ≤ 1 →
+      ∃ (D : ℕ) (A : Tensor (squareLatticeGraph L L) q), 1 ≤ D ∧
+        Real.logb q D ≤ K * (k : ℝ) ^ 4 / ε ^ 2 ∧ (∀ e, 0 < A.bondDim e ∧ A.bondDim e ≤ D) ∧
+        ‖pepsVector A‖ = 1 ∧ sSup {d : ℝ | ∃ R : Finset (SquareLatticeVertex L L), R.card ≤ k ∧
+          d = rectangularTraceNorm (regionState (pepsVector A) R - regionState Ω R)} ≤ ε := by
+  let J' := (5 : ℝ) ^ r * (2 ^ (5 ^ r : ℕ) * J)
+  have hJ' : 0 < J' := by dsimp only [J']; positivity
+  obtain ⟨K, hK, h⟩ := exists_open_square_sparse_peps_sup r q hq J' Δ hJ' hΔ
+  refine ⟨K, hK, ?_⟩
+  intro L hL I _ T Φ hHerm hdiam hinj hb
+  exact h L hL Φ hHerm hdiam
+    (SquareInteractionStrengthLE.of_distinct_supports Φ hJ.le hdiam hinj hb)
 
 end TNLean.PEPS.Approximation.ShiftedTiling

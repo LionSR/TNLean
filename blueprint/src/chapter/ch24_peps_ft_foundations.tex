@@ -734,6 +734,29 @@ injectivity condition together with the local inverse it provides.
     of the last expression by $320w^2/\varepsilon^2$.
 \end{proof}
 
+\begin{lemma}[Finite-range strength on the open square]
+    \label{lem:peps_sparse_square_strength}
+    \lean{TNLean.PEPS.Approximation.SquareInteractionStrengthLE.of_site_sum,TNLean.PEPS.Approximation.SquareInteractionStrengthLE.of_distinct_supports}
+    \leanok
+    For a finite interaction of graph range $r$ on an open square
+    of any side length, put $N=5^r$. If the sum of incident operator norms
+    at every site is at most $J$, then the sum weighted by support size is
+    at most $NJ$. If the supports are distinct and each term has norm at
+    most $J\geq0$, the weighted sum is at most $N2^NJ$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    An open-square vertex has at most four neighbors. The radius-$r$
+    graph ball has at most $(4+1)^r=N$ sites. If $x\in T_i$ then
+    $T_i\subseteq B_r(x)$, so $|T_i|\leq N$. Thus
+    \begin{align}
+        \sum_{i:x\in T_i}|T_i|\|h_i\|
+         & \leq N\sum_{i:x\in T_i}\|h_i\|. \notag
+    \end{align}
+    For distinct supports the map $i\mapsto T_i$ injects the incident
+    terms into the power set of $B_r(x)$, yielding at most $2^N$ terms.
+\end{proof}
+
 \begin{lemma}[Marginal of a physical sparse branch]
     \label{lem:peps_physical_sparse_branch}
     \lean{TNLean.PEPS.Approximation.covariance_eq_zero_of_block_product,TNLean.PEPS.Approximation.ShiftedTiling.exists_marked_tile_factors,TNLean.PEPS.Approximation.ShiftedTiling.regionState_marked_tile_pieces,TNLean.PEPS.Approximation.ShiftedTiling.sparsePurifiedTile,TNLean.PEPS.Approximation.ShiftedTiling.norm_sparsePurifiedTile,TNLean.PEPS.Approximation.ShiftedTiling.regionState_sparse_branch_data,TNLean.PEPS.Approximation.ShiftedTiling.regionState_good_shift_product,TNLean.PEPS.Approximation.ShiftedTiling.sparseBranch_error_of_tile_clustering}
@@ -801,13 +824,14 @@ injectivity condition together with the local inverse it provides.
 
 \begin{theorem}[Simultaneous sparse PEPS approximation on an open square]
     \label{thm:peps_open_square_sparse_approximation}
-    \lean{TNLean.PEPS.Approximation.ShiftedTiling.exists_markedSum_tensor,TNLean.PEPS.Approximation.ShiftedTiling.exists_sparse_peps_at_scale,TNLean.PEPS.Approximation.ShiftedTiling.exists_open_square_sparse_peps,TNLean.PEPS.Approximation.ShiftedTiling.exists_open_square_sparse_peps_sup}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.exists_markedSum_tensor,TNLean.PEPS.Approximation.ShiftedTiling.exists_sparse_peps_at_scale,TNLean.PEPS.Approximation.ShiftedTiling.exists_open_square_sparse_peps,TNLean.PEPS.Approximation.ShiftedTiling.exists_open_square_sparse_peps_sup,TNLean.PEPS.Approximation.ShiftedTiling.exists_open_square_sparse_peps_sup_of_distinct_supports}
     \leanok
-    \uses{thm:peps_sparse_good_tile_product,lem:peps_physical_sparse_branch,lem:peps_sparse_geometric_average,lem:peps_finite_window_scale,lem:peps_path_product_bond,thm:peps_coherent_sum_connected,thm:peps_open_square_window_approximation}
+    \uses{lem:peps_sparse_square_strength,thm:peps_sparse_good_tile_product,lem:peps_physical_sparse_branch,lem:peps_sparse_geometric_average,lem:peps_finite_window_scale,lem:peps_path_product_bond,thm:peps_coherent_sum_connected,thm:peps_open_square_window_approximation}
     Fix $q\geq2$, interaction range $r$, strength $J>0$ and gap $\Delta>0$.
     There is $K>0$ uniform over all open squares $L\geq2$. Assume a finite
     Hermitian interaction whose supports $T_i$ have graph diameter at most $r$
     and $\sum_{i:x\in T_i}|T_i|\|h_i\|\leq J$ at every site $x$.
+    Alternatively, assume the supports are distinct and $\|h_i\|\leq J$ for every term.
     Let $\Omega$ be its unit unique ground vector with gap at least $\Delta$.
     For $k\geq1$ and $0<\varepsilon\leq1$ there is one normalized pure
     PEPS $\psi$ on the square, with physical dimension $q$ and every
@@ -820,6 +844,7 @@ injectivity condition together with the local inverse it provides.
 \end{theorem}
 \begin{proof}
     \leanok
+    In the termwise version use the preceding strength bound $5^r 2^{5^r}J$.
     Choose the uniform clustering constants $C,\kappa$ and an integer
     $c\geq1$ with $q^2\leq e^{\kappa c}$. Choose an integer $a\geq1$
     with $B\leq a$ for the preceding averaging bound. Set $w=ak^2$ and
