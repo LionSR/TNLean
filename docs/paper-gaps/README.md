@@ -1393,9 +1393,16 @@ For the periodic decomposition in PGVWC07 Theorem 5:
 
 For SCP10, arXiv:1001.3807:
 
-- `scp10_general_group_physical_blocking.tex` records the proved physical
-  support-isometry and normalized Bell separation, and the remaining geometric
-  reblocking and original-coarse-tensor identification.
+- `scp10_general_group_physical_blocking.tex` (scope restriction, resolved)
+  records the proved physical support-isometry and normalized Bell separation
+  of Observations 6.4--6.5 for arbitrary finite groups, arbitrary finite
+  directed multigraphs (allowing parallel edges and self-loops),
+  edge-dependent finite surplus sets, arbitrary edge-dependent simultaneous
+  regular closures, and coherent superpositions
+  (`RegularMultigraphPhysicalBlocking.lean`), distinguishing it from the
+  separate geometric $2\times 2$ lattice fixed-point step of Observation 6.6
+  tracked in `scp10_two_by_two_regular_fixed_point.tex` and
+  `scp10_twisted_two_by_two_regular_fixed_point.tex`.
 
 ### SCP10: two-by-two regular fixed point
 

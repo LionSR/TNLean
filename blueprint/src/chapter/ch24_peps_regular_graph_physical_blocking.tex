@@ -158,7 +158,264 @@
     from the contraction and is not an additional assumption.
 \end{proof}
 
-This separates physical bond bundles on the given graph. The geometric
-$2\times2$ lattice reblocking and identification with the original coarse
-tensor remain separate, as recorded in
-\cite{gap:scp10_general_group_physical_blocking}.
+\begin{definition}[Relative coordinates and surplus Bell states on directed multigraphs]%
+    \label{def:peps_regular_multigraph_blocking}
+    \lean{TNLean.PEPS.regularMultigraphLocalBlockingEquiv,
+        TNLean.PEPS.regularMultigraphLocalBlockingMatrix,
+        TNLean.PEPS.regularMultigraphBlockingEquiv,
+        TNLean.PEPS.regularMultigraphBlocking,
+        TNLean.PEPS.regularMultigraphBlockingIsometry,
+        TNLean.PEPS.regularMultigraphResidualBell,
+        TNLean.PEPS.regularMultigraphNormalizedBell}
+    \leanok
+    \uses{def:peps_dependent_incidence,def:peps_regular_graph_bond_blocking}
+    Let $G$ be a finite group and let $(\mathcal V,\mathcal E,t,h)$ be a finite
+    directed multigraph, allowing parallel edges, self-loops, isolated vertices,
+    disconnected components, and empty vertex or edge sets. Assign to each edge
+    $e\in\mathcal E$ an independently chosen finite surplus index set $K(e)$,
+    possibly empty, and edge alphabet $X_e=G\times G^{K(e)}$ carrying the
+    simultaneous left-regular matrices $M^{(e)}_g$.
+
+    At each vertex $v\in\mathcal V$, apply the relative-coordinate bijection
+    $(a,b)\mapsto(a,a^{-1}b)$ to every incident half-edge $p\in I_v$, and let
+    $U_v$ denote the induced basis-permutation matrix from $\C^{\mathcal X_v}$
+    to $\C^{\mathcal X_{v,0}}\otimes\C^{\mathcal X_{v,\mathrm{res}}}$, where
+    $\mathcal X_{v,0}$ and $\mathcal X_{v,\mathrm{res}}$ carry the distinguished
+    $G$-coordinates and the surplus $G^{K(e)}$-coordinates, respectively.
+    Applying these local bijections at all vertices and regrouping the two
+    output registers defines the global physical bijection and induced
+    Hilbert-space map $U:\mathcal H_{\mathrm{phys}}\to\mathcal H_0\otimes
+        \mathcal H_{\mathrm{res}}$. On $\mathcal H_{\mathrm{res}}$, define the
+    unnormalized and normalized surplus Bell states by
+    \begin{align}
+        B_K(\tau)
+         & =\prod_{e\in\mathcal E}\delta_{\tau_{e,+},\tau_{e,-}},
+         & \Omega_K(\tau)
+         & =\left(\prod_{e\in\mathcal E}|G|^{-|K(e)|/2}\right)B_K(\tau).
+        \notag
+    \end{align}
+    Here $\tau_{e,+}$ and $\tau_{e,-}$ denote the head and tail coordinates of
+    $\tau$ on edge $e$, which remain distinct even when $t(e)=h(e)$.
+\end{definition}
+
+\begin{lemma}[Unitarity and canonical Bell separation with edge closures]%
+    \label{lem:peps_regular_multigraph_canonical_blocking}
+    \lean{TNLean.PEPS.regularMultigraphLocalBlockingMatrix_isUnitaryBetween,
+        TNLean.PEPS.regularMultigraphBlockingIsometry_apply,
+        TNLean.PEPS.regularMultigraphBlocking_eq_piKronecker,
+        TNLean.PEPS.regularMultigraphBlocking_dotProduct,
+        TNLean.PEPS.regularMultigraphResidualBell_eq_prod,
+        TNLean.PEPS.regularMultigraphResidualBell_dotProduct,
+        TNLean.PEPS.regularMultigraphNormalizedBell_eq_prod_omegaVec,
+        TNLean.PEPS.regularMultigraphNormalizedBell_dotProduct,
+        TNLean.PEPS.norm_regularMultigraphNormalizedBell,
+        TNLean.PEPS.regularMultigraphBlocking_averagingSite,
+        TNLean.PEPS.regularMultigraphBlocking_averagingSite_normalized,
+        TNLean.PEPS.regularMultigraphBlockingIsometry_averagingSite}
+    \leanok
+    \uses{def:peps_regular_multigraph_blocking,def:peps_dependent_network,def:peps_dependent_averaging_site,def:peps_dependent_physical_product,def:peps_physical_state_product}
+    Each vertex-local matrix $U_v$ is unitary, the global map $U$ acts as
+    $\bigotimes_v U_v$ followed by regrouping of output registers, and $U$ is
+    a full-space physical unitary preserving every inner product. The surplus
+    Bell product satisfies
+    $\langle B_K,B_K\rangle=\prod_{e\in\mathcal E}|G|^{|K(e)|}$ and
+    $\langle\Omega_K,\Omega_K\rangle=\|\Omega_K\|^2=1$, and factors over all
+    individual surplus bonds $(e,k)$ ($e\in\mathcal E$, $k\in K(e)$) as
+    \begin{align}
+        B_K(\tau)
+         & =\prod_{e\in\mathcal E}\prod_{k\in K(e)}
+        \delta_{\tau_{e,+,k},\tau_{e,-,k}},
+         & \Omega_K(\tau)
+         & =\prod_{e\in\mathcal E}\prod_{k\in K(e)}
+        \Omega_{|G|}\bigl(\tau_{e,+,k},\tau_{e,-,k}\bigr).
+        \notag
+    \end{align}
+    For any edge-dependent closure family $h:\mathcal E\to G$, let
+    $\Psi_{K,h}$ be the canonical averaging network with simultaneous regular
+    edge insertions $M^{(e)}_{h_e}$ and let $\Psi_{0,h}$ be the
+    single-regular-bond averaging network with insertions $L_{h_e}$. Then
+    \begin{align}
+        U\Psi_{K,h}
+         & =\Psi_{0,h}\otimes B_K
+        =\left(\prod_{e\in\mathcal E}\sqrt{|G|^{|K(e)|}}\right)
+        \Psi_{0,h}\otimes\Omega_K,
+        \label{eq:peps_multigraph_canonical_sep}
+    \end{align}
+    with $\Omega_K$ independent of $h$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:peps_dependent_projector_expansion,thm:peps_dependent_incidence_sums,thm:peps_regular_graph_bond_blocking}
+    Bijectivity of each vertex-local coordinate permutation gives
+    $U_v^*U_v=I$ and $U_vU_v^*=I$, identifies $U$ with $\bigotimes_v U_v$ up to
+    regrouping, and implies inner-product preservation on the full space.
+    Changing variables via the incidence bijection and applying
+    Lemma~\ref{thm:peps_dependent_incidence_sums} evaluates
+    $\langle B_K,B_K\rangle=\prod_e|G|^{|K(e)|}$, so $\|\Omega_K\|=1$;
+    splitting each edge factor over $k\in K(e)$ gives the product of unit
+    maximally entangled vectors $\Omega_{|G|}$. Expanding $\Psi_{K,h}$ and
+    $\Psi_{0,h}$ by Lemma~\ref{thm:peps_dependent_projector_expansion} places
+    the matrix $M^{(e)}_{q_{h(e)}h_eq_{t(e)}^{-1}}$ on each edge $e$.
+    Substituting the relative-coordinate matrix identity
+    (\ref{eq:peps_bundle_entry}) on every edge extracts the $q$- and
+    $h$-independent factor $\delta_{\tau_{e,+},\tau_{e,-}}$ outside the
+    vertex-label sum, yielding (\ref{eq:peps_multigraph_canonical_sep}).
+\end{proof}
+
+\begin{lemma}[Unitary incident action and multigraph support transport]%
+    \label{lem:peps_regular_multigraph_support_tools}
+    \lean{TNLean.PEPS.incidentMatrix_regularBundle_apply,
+        TNLean.PEPS.incidentRepresentation_regularBundle_apply,
+        TNLean.PEPS.incidentRepresentation_regularBundle_unitary,
+        TNLean.PEPS.network_mem_range_piKronecker_siteMap,
+        TNLean.PEPS.network_mem_euclideanRange_piKronecker_siteMap,
+        TNLean.PEPS.piKronecker_dotProduct_on_range}
+    \leanok
+    \uses{def:peps_dependent_incident_action,def:peps_dependent_network,def:peps_dependent_physical_product,def:peps_regular_graph_bond_blocking}
+    For edge alphabets $X_e=G\times G^{K(e)}$ with simultaneous regular
+    matrices $M^{(e)}_g$, the incident matrix at each vertex $v$ satisfies
+    $W_v(g)_{\sigma,\eta}=\delta_{\sigma,g\eta}$; the incident representation
+    acts by $f(\sigma)\mapsto f(g^{-1}\sigma)$ and is unitary at every vertex,
+    including isolated vertices, self-loops, and parallel edges.
+
+    For arbitrary finite edge alphabets $X_e$, site tensors $A_v$ with local
+    coefficient maps $T_v$, and inserted bond matrices $B_e$, the contracted
+    state $\mathcal N_A(B)$ belongs to the product range
+    $S=\operatorname{ran}(\bigotimes_vT_v)$ in both the coordinate and Hilbert
+    spaces. If local maps $F_v$ satisfy $(F_vT_v)^*(F_vT_v)=T_v^*T_v$ at every
+    vertex, then $\bigotimes_vF_v$ preserves every inner product on $S$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:peps_regular_bundle_incident_action,thm:peps_dependent_product_calculus}
+    On both head and tail incidences, simultaneous left translation yields the
+    indicator $\delta_{\sigma_p,g\eta_p}$, so multiplying over $p\in I_v$
+    permutes the local virtual basis and preserves inner products. Writing
+    $\mathcal N_A(B)=(\bigotimes_vT_v)\bigl(\sum_\beta w_B(\beta)\delta_{R\beta}\bigr)$
+    exhibits membership in $S$. By multiplicativity and adjoint compatibility
+    of the finite Kronecker product, the local Gram identities imply
+    $(\mathcal F\mathcal T)^*(\mathcal F\mathcal T)=\mathcal T^*\mathcal T$,
+    preserving all inner products on $S$.
+\end{proof}
+
+\begin{definition}[Multigraph physical disentangler for $G$-isometric sites]%
+    \label{def:peps_regular_multigraph_disentangler}
+    \lean{TNLean.PEPS.regularMultigraphSupportMatrix,
+        TNLean.PEPS.regularMultigraphPhysicalDisentangler}
+    \leanok
+    \uses{def:peps_regular_multigraph_blocking,def:peps_dependent_physical_product}
+    For site tensors $A_v$ on virtual alphabets $G\times G^{K(e)}$ with
+    arbitrary vertex-dependent finite physical alphabets $P_v$ and positive
+    constants $c_v>0$, define the local normalized adjoints and global physical
+    disentangler by
+    \begin{align}
+        (J_v)_{\alpha,s}
+         & =c_v^{-1/2}\overline{A_v(\alpha,s)},
+         & \mathcal D
+         & =U\left(\bigotimes_{v\in\mathcal V}J_v\right).
+        \notag
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Physical Bell separation on directed multigraphs with edge closures]%
+    \label{thm:peps_regular_multigraph_physical_blocking}
+    \lean{TNLean.PEPS.regularMultigraphSupportMatrix_apply,
+        TNLean.PEPS.regularMultigraphPhysicalDisentangler_apply_eq_piKronecker,
+        TNLean.PEPS.exists_regularMultigraphPhysicalDisentangler,
+        TNLean.PEPS.exists_regularMultigraphPhysicalSupportIsometry}
+    \leanok
+    \uses{def:peps_regular_multigraph_disentangler,def:peps_dependent_incident_action,def:peps_dependent_averaging_site,def:peps_dependent_network,def:peps_g_injective,def:peps_physical_state_product}
+    The map $\mathcal D$ acts as the vertexwise Kronecker product
+    $\bigotimes_v(U_vJ_v)$ followed by regrouping of the distinguished and
+    surplus registers. Let $G$ be any finite group, $(\mathcal V,\mathcal E,t,h)$
+    any finite directed multigraph, $K(e)$ independently chosen finite surplus
+    sets (each possibly empty), and $A_v$ site tensors with arbitrary
+    vertex-dependent finite physical alphabets $P_v$ whose local maps $T_v$ are
+    $G$-isometric for the incident regular multi-bond representation.
+
+    There exist positive constants $c_v>0$ and a single Hilbert-space isometry
+    $I:S\to\mathcal H_0\otimes\mathcal H_{\mathrm{res}}$ on
+    $S=\operatorname{ran}(\bigotimes_vT_v)$, agreeing with $\mathcal D$ on $S$
+    and with each $J_v$ isometric on $\operatorname{ran}T_v$, such that for
+    every edge-closure assignment $h:\mathcal E\to G$, the contracted state
+    $\Psi_{A,h}=\mathcal N_A\bigl((M^{(e)}_{h_e})_{e\in\mathcal E}\bigr)$
+    belongs to $S$ and satisfies
+    \begin{align}
+        I\Psi_{A,h}
+        =\left(\prod_{v\in\mathcal V}\sqrt{c_v}\right)
+        \left(\prod_{e\in\mathcal E}\sqrt{|G|^{|K(e)|}}\right)
+        \Psi_{0,h}\otimes\Omega_K.
+        \label{eq:peps_multigraph_physical_sep}
+    \end{align}
+    Neither $c_v$, $I$, nor the unit Bell product $\Omega_K$ depends on $h$,
+    and no ambient surjectivity, uniformity, or graph-simplicity hypothesis is
+    required. This formalizes \cite[Observations~6.4--6.5]{Schuch2010PEPS} for
+    arbitrary finite directed multigraphs, edge-dependent surplus families, and
+    simultaneous edge closures.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_g_isometric_support_coordinates,lem:peps_regular_multigraph_support_tools,thm:peps_dependent_physical_contraction,thm:peps_dependent_projector_expansion,lem:peps_regular_multigraph_canonical_blocking}
+    Composing the Kronecker product $\bigotimes_vJ_v$ with the factorization of
+    $U$ in Lemma~\ref{lem:peps_regular_multigraph_canonical_blocking} expresses
+    $\mathcal D$ as $\bigotimes_v(U_vJ_v)$ up to regrouping. At each vertex,
+    Lemma~\ref{thm:peps_g_isometric_support_coordinates} applied with the
+    unitarity from Lemma~\ref{lem:peps_regular_multigraph_support_tools} yields
+    $c_v>0$ such that $J_vT_v=\sqrt{c_v}\,\Pi_v$ (where $\Pi_v$ is the
+    averaging projector of the incident representation) and $J_v$ preserves
+    inner products on $\operatorname{ran}T_v$. Evaluating on columns of $T_v$ gives
+    $(J_vT_v)^*(J_vT_v)=T_v^*T_v$, so
+    Lemma~\ref{lem:peps_regular_multigraph_support_tools} and unitarity of $U$
+    show that $\mathcal D$ preserves all inner products on $S$ and restricts to
+    the Hilbert-space isometry $I$. For every $h:\mathcal E\to G$,
+    Lemma~\ref{lem:peps_regular_multigraph_support_tools} places
+    $\Psi_{A,h}\in S$; commuting $\bigotimes_vJ_v$ through the multigraph
+    contraction via Lemma~\ref{thm:peps_dependent_physical_contraction} and
+    pulling out $\prod_v\sqrt{c_v}$ via
+    Lemma~\ref{thm:peps_dependent_projector_expansion} maps $\Psi_{A,h}$ to
+    $(\prod_v\sqrt{c_v})\Psi_{K,h}$, after which
+    Lemma~\ref{lem:peps_regular_multigraph_canonical_blocking} gives
+    (\ref{eq:peps_multigraph_physical_sep}).
+\end{proof}
+
+\begin{corollary}[Coherent superpositions of multigraph edge closures]%
+    \label{cor:peps_regular_multigraph_coherent}
+    \lean{TNLean.PEPS.exists_regularMultigraphPhysicalSupportIsometry_coherent}
+    \leanok
+    \uses{thm:peps_regular_multigraph_physical_blocking}
+    Under the hypotheses of
+    Theorem~\ref{thm:peps_regular_multigraph_physical_blocking}, let
+    $(h^{(i)})_{i\in\Lambda}$ be any finite family of edge-closure assignments
+    and put
+    $R=\bigl(\prod_{v\in\mathcal V}\sqrt{c_v}\bigr)
+        \bigl(\prod_{e\in\mathcal E}\sqrt{|G|^{|K(e)|}}\bigr)>0$.
+    For every coefficient family $(z_i)_{i\in\Lambda}$ in $\C$, the vectors
+    $x=\sum_i z_i\Psi_{A,h^{(i)}}\in S$ and
+    $y=\sum_i z_i\Psi_{0,h^{(i)}}$ satisfy $Ix=R\,y\otimes\Omega_K$ and
+    $x\neq0\iff y\neq0$; whenever $x\neq0$ (equivalently $y\neq0$), the
+    normalized vectors also satisfy
+    \begin{align}
+        I\left(\frac{x}{\|x\|}\right)
+        =\frac{y}{\|y\|}\otimes\Omega_K.
+        \notag
+    \end{align}
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_regular_multigraph_physical_blocking,lem:peps_regular_multigraph_canonical_blocking,thm:peps_twisted_two_by_two_fixed_point}
+    Apply the coherent-superposition lemma for a uniform tensor-product
+    isometry with the positive scalar $R$, the unit-norm identity
+    $\|\Omega_K\|=1$ from
+    Lemma~\ref{lem:peps_regular_multigraph_canonical_blocking}, and the
+    closure-independent isometry $I$ of
+    Theorem~\ref{thm:peps_regular_multigraph_physical_blocking}.
+\end{proof}
+
+Theorem~\ref{thm:peps_regular_multigraph_physical_blocking} and
+Corollary~\ref{cor:peps_regular_multigraph_coherent} lift the uniform-surplus,
+simple-graph, and untwisted restrictions of the regular physical bond-separation
+step in \cite[Observations~6.4--6.5]{Schuch2010PEPS}, resolving the scope
+restrictions recorded in \cite{gap:scp10_general_group_physical_blocking}. The
+separate geometric $2\times2$ lattice reblocking and identification with the
+original coarse tensor of \cite[Observation~6.6]{Schuch2010PEPS} are treated in
+the sections that follow.
