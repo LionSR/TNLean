@@ -664,6 +664,10 @@ out.
   `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`. No bridge yet
   connects `IsGInjective` of a site map to `IsVertexInjective` of the torus PEPS
   `torusSiteTensor`.
+- **Related scope note:** `docs/formalization/g-injective-mixed-projector-area-law.md`
+  records the paper-proof mixed ground-projector max-information/area-law bounds
+  and exact projector PEPO derived from the torus `IsGInjective` ground-space
+  classifications.
 
 #### `Representation.IsSemiRegular`
 
