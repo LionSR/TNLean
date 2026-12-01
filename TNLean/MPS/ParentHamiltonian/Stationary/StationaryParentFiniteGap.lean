@@ -20,12 +20,16 @@ zero-energy face. The same interaction has one uniform finite-volume norm
 gap at every length and one positive literal commutator gap in every pure
 state in that face. No purity of the original generated state is asserted.
 
-**Scope restriction (supplied stationary generators):** The tensor and its
-nonzero positive stationary matrix are supplied. Constructing them from an
-arbitrary GVBS boundary-limit presentation remains separate; see
+**Scope restriction (supplied stationary generators and compressed kernels):**
+The theorems in this module take a normalized tensor with a nonzero positive
+stationary matrix (or a supplied physical isometry) as input; the finite
+open-chain kernels are the boundary spaces of the faithful compressed
+generators, and no equality with the uncompressed tensor's full boundary spaces
+is asserted. Constructing minimal faithful generators and parent gaps directly
+from an arbitrary raw GVBS boundary-limit presentation is formalized in
+`BoundaryLimitNormalization`, `MinimalAuxiliaryAlgebra`, and
+`GVBSMinimalGenerators`; see
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
-The finite kernels are the compressed boundary spaces; no equality with the
-original tensor's full boundary spaces is asserted.
 
 Source context: Nachtergaele, arXiv:cond-mat/9410110, Theorems 1.1--1.2,
 Section 3, lines 1394--1483, Lemma existenceinteraction, lines 2195--2230,
@@ -40,13 +44,6 @@ kernels are their boundary spaces. The original generated state belongs to its
 zero-energy face, and one positive literal commutator gap holds in every pure
 state in that face. No purity of the original generated state is asserted.
 
-**Scope restriction (supplied stationary generators):** The tensor and its
-nonzero positive stationary matrix are supplied. Constructing them from an
-arbitrary GVBS boundary-limit presentation remains separate; see
-docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
-The finite kernels are the compressed boundary spaces; no equality with the
-original tensor's full boundary spaces is asserted.
-
 Source context: Nachtergaele, arXiv:cond-mat/9410110, Theorems 1.1--1.2,
 Section 3, lines 1394--1483, Lemma existenceinteraction, lines 2195--2230,
 and Section 6, lines 2649--2675.
@@ -57,12 +54,6 @@ A supplied physical-first isometry gives trace-preserving tensor generators.
 Their channel has a stationary density matrix. Compressing its support gives
 faithful generators for the same state, and a positive parent interaction
 with finite and infinite gaps.
-
-**Scope restriction (supplied physical isometry):** The isometry is supplied.
-No construction from an arbitrary GVBS boundary-limit presentation is asserted;
-see docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
-The finite kernels belong to the faithful compressed generators, and need not
-be the full boundary spaces of the original slices.
 
 Source context: Nachtergaele, arXiv:cond-mat/9410110, equations (3.5)--(3.6),
 lines 1436--1450, Theorems 1.1--1.2, and Section 6. Stationary-density existence

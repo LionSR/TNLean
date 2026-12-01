@@ -30,11 +30,14 @@ generating data,
 and Section 4, lines 1724--1738, where the local support spaces are spanned
 by boundary vectors of faithful generating data.
 
-**Scope restriction (normalized stationary generating data):** The tensor
-and stationary matrix are supplied. The passage from an arbitrary boundary
-limit (1.1) to normalized stationary data, which the source takes from
-Fannes--Nachtergaele--Werner (lines 1411--1414), and the minimality
-condition of lines 1457--1467 are not formalized here; see
+**Scope restriction (normalized stationary generating data and corner range):**
+The declarations in this module take a tensor and a (possibly non-faithful)
+nonzero positive stationary matrix as input and identify the local density
+range with the compressed support-corner space `cornerGroundSpaceES` rather
+than the full `groundSpace` of the uncompressed tensor. The passage from an
+arbitrary raw GVBS boundary limit (1.1) to normalized minimal faithful
+generators is formalized in `BoundaryLimitNormalization`,
+`MinimalAuxiliaryAlgebra`, and `GVBSMinimalGenerators`; see
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 -/
 

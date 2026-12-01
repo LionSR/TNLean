@@ -12,7 +12,7 @@
 \date{2026-10-02}
 \begin{document}
 \maketitle
-\gapnote{open-gap}{wip}
+\gapnote{open-gap}{resolved}
 
 \section{The source conclusion}
 Nachtergaele's gap theorem \cite{Nachtergaele1996Spectral} includes an
@@ -142,20 +142,21 @@ image, and when $A$ is left canonical the density $\sigma_k$ has this
 corner image as its range. These statements are proved in
 \path{TNLean/MPS/ParentHamiltonian/Stationary/StationaryLocalSupport.lean}.
 
-The remaining step is the passage from an arbitrary GVBS boundary limit,
-Equation~(1.1) of Ref.~\cite{Nachtergaele1996Spectral}, to normalized
-stationary data. Nachtergaele takes it from
-Fannes--Nachtergaele--Werner \cite{Nachtergaele1996Spectral}, local source
-lines 1411--1414, and the faithful minimal data used at lines 1724--1738
-also rely on the minimality condition of lines 1457--1467. That passage is
-not formalized here; the support results therefore start from normalized
-stationary generating data. Removing this restriction requires formalizing
-the cited normalization and minimality results from a general presentation.
-Likewise, results stated for a primitive tensor with canonical data, for a
-normalized periodic tensor, or for a finite periodic family take that tensor
-presentation as given. Deriving such a presentation from a general GVBS
-boundary-limit presentation is part of the same unformalized passage, and the
-same elimination plan applies.
+The final step in this chain is the passage from an arbitrary raw GVBS
+boundary limit, Equation~(1.1) of Ref.~\cite{Nachtergaele1996Spectral}, to
+normalized minimal faithful stationary data (Equations~(3.1)--(3.5),
+lines 1387--1484, and Section~4, lines 1703--1738, which Nachtergaele draws
+from Fannes--Nachtergaele--Werner \cite{Fannes1992Finitely}, Lemma~3.5,
+Proposition~3.7, and Proposition~5.9). This passage---together with the
+minimal auxiliary-algebra reduction, exact purity characterization, and
+end-to-end discharge of the local density-support and parent-Hamiltonian
+gap theorems directly from a general raw GVBS boundary limit---is now
+formalized and documented in Section~\ref{sec:gvbs_boundary_minimal_reduction}.
+For modules stated directly for a supplied non-faithful stationary triple
+$(A,\rho)$, the range distinction above remains exact: the finite density
+range is the compressed support-corner space $G_B(k)$ (equivalently
+\leanid{MPSTensor.cornerGroundSpaceES}), not the full uncompressed boundary
+space $G_A(k)$.
 
 \section{The primitive-sector quasi-local inequality}
 For one normalized primitive tensor with a positive-definite invariant
@@ -834,12 +835,16 @@ and the product rule for inserted transfers, and is proved in
 source-written product has precisely the reversed physical order in the
 present convention.
 
-These results identify finite supports and periodic sectors once stationary
-generating data are supplied. They do not construct those data from an
-arbitrary GVBS presentation.
+These results identify finite supports and periodic sectors directly for
+supplied stationary generating data; the construction of minimal faithful
+generating data from an arbitrary raw GVBS boundary-limit presentation is
+carried out in Section~\ref{sec:gvbs_boundary_minimal_reduction}.
 The source discussion of minimum auxiliary dimension is not the assertion
-that the observable-generated algebra is the whole matrix algebra. The preceding multi-site identity records the required physical reversal
-for a supplied isometric representation.
+that the observable-generated algebra is the whole matrix algebra (that
+stronger identity holds precisely in the pure case, as proved in
+Section~\ref{sec:gvbs_boundary_minimal_reduction}). The preceding multi-site
+identity records the required physical reversal for a supplied isometric
+representation.
 
 
 \section{Original-length periodic overlaps and joint intersections}
@@ -906,8 +911,9 @@ independence, interaction, or kernel identity is supplied. The result is
 proved in
 \path{TNLean/MPS/ParentHamiltonian/Periodic/PeriodicBlockFamilyParentInteractionGap.lean}.
 It concerns an explicitly supplied finite periodic generating family; the
-identification with an arbitrary source GVBS boundary-limit presentation
-remains separate.
+derivation of such a faithful periodic generating family from an arbitrary
+raw GVBS boundary-limit presentation is established in
+Section~\ref{sec:gvbs_boundary_minimal_reduction}.
 
 
 The common blocking can also be resolved into literal primitive cyclic
@@ -930,6 +936,115 @@ lengths; the infinite-volume bound concerns the identical supplied
 interaction. No interaction-range lower threshold or local-kernel equality
 is required. This given-interaction form is proved in
 \path{TNLean/MPS/ParentHamiltonian/Periodic/PeriodicBlockFamilyOpenParentGap.lean}.
+
+\section{Boundary-limit normalization and minimal auxiliary-algebra reduction}
+\label{sec:gvbs_boundary_minimal_reduction}
+
+The passage from a general raw GVBS boundary-limit presentation
+\cite[Equation~(1.1) and Section~3, Equations~(3.1)--(3.5)]{Nachtergaele1996Spectral}
+(following \cite[Lemma~3.5, Proposition~3.7, and Proposition~5.9]{Fannes1992Finitely})
+to minimal faithful normalized stationary generating data is now formalized
+in full, closing \ghissue{8885}.
+
+\paragraph{Raw GVBS boundary-limit presentations.}
+In \path{TNLean/MPS/ParentHamiltonian/Stationary/GVBSBoundaryPresentation.lean},
+\leanid{MPSTensor.GVBSData} encodes raw GVBS data $(W,\phi)$ of bond
+dimension $k$ with no normalization, stationarity, irreducibility, or
+faithfulness assumptions. The module defines the bond functional
+\leanid{MPSTensor.GVBSData.bondFunctional}, one-site Heisenberg map
+\leanid{MPSTensor.GVBSData.heisenbergSiteMap}, dual normalization matrix
+\leanid{MPSTensor.GVBSData.dualNormalizationMatrix}, Heisenberg and forward
+tensors \leanid{MPSTensor.GVBSData.heisenbergTensor} and
+\leanid{MPSTensor.GVBSData.forwardTensor}, and finite-chain boundary
+expectations \leanid{MPSTensor.GVBSData.finiteChainExpectation}. The
+predicate \leanid{MPSTensor.IsGVBSBoundaryLimit} captures translation-invariant
+quasi-local states $\omega$ obtained as boundary limits of positive
+semidefinite boundary matrices $(P_{M,N},Q_{M,N})$ with positive denominators,
+and \leanid{MPSTensor.IsGVBSBoundaryLimit.groundSpaceProjection_eq_one}
+proves that every such limit assigns expectation one to every finite-interval
+support projection of the raw forward tensor. Conversely,
+\leanid{MPSTensor.gvbsDataOfFaithfulStationary_normalized_and_expectations}
+constructs literal normalized GVBS data $(W',\phi')$ satisfying (3.2a),
+(3.2b), unit bond functional, and (3.5) from any faithful left-canonical
+stationary triple $(A',\rho')$.
+
+\paragraph{Boundary-limit normalization (FNW92 Lemma~3.5 / Proposition~3.7).}
+An arbitrary raw bond tensor $T$ can contain transient blocks and Jordan
+chains. In
+\path{TNLean/MPS/ParentHamiltonian/Stationary/UpperTriangularDecomp.lean},
+\leanid{MPSTensor.exists_upperTriangular_irreducible_decomp} constructs an
+orthonormal block-upper-triangular decomposition of $T$ into irreducible
+diagonal blocks. Using a pigeonhole bound for commuting block projections
+combined with translation invariance,
+\leanid{MPSTensor.exists_periodic_diagonal_support_of_translationInvariant_groundSpace_support}
+in \path{TNLean/MPS/ParentHamiltonian/Stationary/UpperTriangularSupport.lean}
+eliminates all transient and off-diagonal blocks, showing that $\omega$ is
+supported on every positive-length interval in the ground space of a direct
+sum of left-canonical periodic diagonal blocks of total dimension at most $k$.
+In \path{TNLean/MPS/ParentHamiltonian/Stationary/PeriodicTranslationAverage.lean},
+\leanid{MPSTensor.periodic_cyclic_sector_shift_and_average} proves that the
+$m$ cyclic primitive sectors of a period-$m$ left-canonical tensor permute
+cyclically under one-site lattice translation and average over any common
+multiple $L$ of the periods to the original stationary MPS state. Combining
+the blocked convex decomposition with translation averaging and dropping
+zero-weight sectors,
+\leanid{MPSTensor.exists_periodic_faithful_stationary_generators_of_isGVBSBoundaryLimit}
+and \leanid{MPSTensor.exists_normalized_gvbsData_of_isGVBSBoundaryLimit} in
+\path{TNLean/MPS/ParentHamiltonian/Stationary/BoundaryLimitNormalization.lean}
+produce pairwise gauge-phase inequivalent left-canonical periodic blocks
+$E_a$ whose direct sum $A'=\bigoplus_a E_a$ (dimension $0<D'\leq k$) with a
+faithful trace-one stationary density $\rho'>0$ reproduces $\omega$ and
+yields literal normalized GVBS data satisfying (3.2a), (3.2b), and (3.5).
+
+\paragraph{Minimal auxiliary-algebra representation and purity.}
+Even faithful normalized stationary generators $(D,A,\rho)$ can carry
+redundant multiplicity blocks. In
+\path{TNLean/MPS/ParentHamiltonian/Stationary/MinimalAuxiliaryAlgebra.lean},
+\leanid{MPSTensor.observableGeneratedAlgebra} defines the auxiliary
+$C^*$-subalgebra $\mathcal{A}\subseteq M_D(\mathbb{C})$ generated by iterated
+Heisenberg insertions $\mathbb{E}_{X_1}\circ\cdots\circ\mathbb{E}_{X_n}(I)$,
+\leanid{MPSTensor.observableGeneratedAlgebra_eq_adjoin_word_products}
+identifies it with the $C^*$-subalgebra generated by equal-length word
+products $A_w^*A_{w'}$, and \leanid{MPSTensor.IsMinimalAuxiliaryDim} states
+that $\mathcal{A}$ admits no injective $\mathbb{C}$-algebra representation
+into $M_m(\mathbb{C})$ with $m<D$. Using simultaneous blocked word-tuple
+spans to construct $D'$ pairwise orthogonal nonzero idempotents in
+$\mathcal{A}$,
+\leanid{MPSTensor.isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum}
+proves that every direct sum of pairwise gauge-phase inequivalent periodic
+blocks has minimal auxiliary dimension, and
+\leanid{MPSTensor.exists_minimal_faithful_stationary_generators_of_leftCanonical}
+reduces any left-canonical stationary triple $(D,A,\rho)$ to a minimal
+faithful triple $(D',A',\rho')$ with $0<D'\leq D$ preserving $\omega$.
+In \path{TNLean/MPS/ParentHamiltonian/Stationary/GVBSMinimalGenerators.lean},
+\leanid{MPSTensor.isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxiliaryDim}
+establishes the exact purity equivalence under
+\leanid{MPSTensor.IsMinimalAuxiliaryDim}: $\omega_{A,\rho}$ is pure if and
+only if $(A,\rho)$ is primitive
+(\leanid{Kraus.HasComplementaryFixedPointGap}), in which case
+$\mathcal{A}=M_D(\mathbb{C})$
+(\leanid{MPSTensor.observableGeneratedAlgebra_eq_top_of_hasComplementaryFixedPointGap})
+and $\rho$ is the unique trace-one stationary density. Arbitrary mixed GVBS
+states remain multi-sector direct sums and are never upgraded to primitive
+single-sector data.
+
+\paragraph{End-to-end discharge of downstream hypotheses.}
+Finally, \path{TNLean/MPS/ParentHamiltonian/Stationary/GVBSMinimalGenerators.lean}
+discharges the supplied-generator hypotheses directly from
+\leanid{MPSTensor.IsGVBSBoundaryLimit}:
+\leanid{MPSTensor.exists_minimal_faithful_generators_of_isGVBSBoundaryLimit}
+produces minimal faithful stationary and normalized GVBS generators;
+\leanid{MPSTensor.exists_local_support_and_density_of_isGVBSBoundaryLimit}
+discharges the local density-support identification of
+\path{TNLean/MPS/ParentHamiltonian/LocalExpectation/LocalFaithfulSupport.lean};
+\leanid{MPSTensor.exists_primitive_minimal_generators_of_isPure_isGVBSBoundaryLimit}
+yields primitive minimal generators with $\mathcal{A}=M_{D'}(\mathbb{C})$ for
+pure GVBS boundary limits; and
+\leanid{MPSTensor.exists_parent_interaction_and_gaps_of_isGVBSBoundaryLimit}
+directly produces the parent interaction, exact all-length open kernels,
+zero-energy ground-state face membership, uniform finite-volume spectral
+gap, and infinite-volume commutator gap of
+\path{TNLean/MPS/ParentHamiltonian/Stationary/FaithfulParentFiniteGap.lean}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

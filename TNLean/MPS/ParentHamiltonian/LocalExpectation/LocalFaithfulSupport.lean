@@ -23,13 +23,16 @@ MPS boundary space. Thus the support of the finite positive functional is
 exactly this boundary space. Tensor normalization, transfer invariance,
 injectivity, and primitivity are unnecessary; the interval may have length zero.
 
-**Scope restriction (supplied faithful generators):** This finite-dimensional
-support characterization applies to the faithful minimal generators in
-Nachtergaele, arXiv:cond-mat/9410110, lines 1724--1738, when they are
-supplied. Nonzero positive stationary data that are not faithful reduce to
-this case by compression to the support of the stationary matrix. The
-passage from an arbitrary GVBS boundary limit to normalized stationary data
-is not formalized; it is recorded in
+**Scope restriction (supplied faithful generators):** The declarations in this
+module take faithful generating data $(A, \rho)$ as input (and without transfer
+invariance, the finite-interval densities are not asserted to be compatible
+across intervals). Nonzero positive stationary data reduce to this setting by
+support compression (`StationarySupportCompression`), and the full derivation of
+minimal faithful generators and local density supports from an arbitrary raw
+GVBS boundary-limit presentation (Nachtergaele, arXiv:cond-mat/9410110, eq. 1.1,
+§3 eqs. 3.1--3.5, and §4 lines 1724--1738) is formalized in
+`BoundaryLimitNormalization`, `MinimalAuxiliaryAlgebra`, and
+`GVBSMinimalGenerators`; see
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 
 It also contains the following results.
@@ -175,15 +178,8 @@ length zero are included.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b) and
 lines 1724--1738, where faithful generating data identify the local supports.
-
-**Scope restriction (faithful generating data):** This module constructs
-finite densities from a supplied faithful virtual matrix. Nonzero positive
-stationary data that are not faithful reduce to this case by compression to
-the support of the stationary matrix. The module does not derive normalized
-stationary data from an arbitrary GVBS boundary limit, nor assert
-compatibility of these densities without transfer invariance. That separate
-source passage is recorded in
-docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
+See the module docstring for the supplied-generator scope and the end-to-end
+derivation from raw GVBS boundary limits in `GVBSMinimalGenerators`.
 
 ### Finite restrictions of faithful MPS states
 
@@ -191,11 +187,6 @@ The quasi-local state defined by a trace-preserving tensor and a faithful
 stationary matrix has the same finite density on every translated interval.
 The range of that density is exactly the MPS boundary space, including on
 the empty interval. The physical dimension is derived from normalization.
-
-**Scope restriction (supplied faithful generators):** The generating tensor
-and faithful stationary matrix are supplied. Their construction from an
-arbitrary GVBS presentation is separate; see
-docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b),
 and the local density support identification at lines 1724--1738.
