@@ -144,3 +144,411 @@ one-species specialization by an explicit operator decomposition.
 \end{proof}
 
 \input{chapter/ch15_examples_pvbs_critical_gap}
+
+\subsection{Complex-Phase Periodic Gap and Exact One-Particle Dispersion}
+\label{sec:pvbs_complex_phase_gap}
+
+Allowing an arbitrary complex parameter $q=\mu e^{\mathrm{i}\theta}$ removes the
+zero-phase restriction in the one-species periodic model of
+\cite[Section~II, equations~(4)--(8)]{BachmannNachtergaele2012PVBS}. As
+recorded in~\cite{gap:bn12_pvbs_periodic_gap}, the finite-ring decomposition
+extends verbatim to all complex phases, and the one-particle Fourier dispersion
+establishes exact finite-ring attainment at phase resonance as well as
+asymptotic tightness for every phase.
+
+\begin{lemma}[Complex-phase two-site PVBS projector]
+    \label{lem:pvbs_complex_local_projector}
+    \lean{MPSTensor.parentInteraction_pvbs_complex_two_apply,
+        MPSTensor.toEuclideanLin_parentRingInteraction_term_pvbs_complex_apply}
+    \leanok
+    \uses{def:pvbs_tensor,def:parent_interaction,def:parent_hamiltonian_es}
+    For every complex parameter $q\in\mathbb C$, the canonical two-site PVBS
+    parent projector acts by
+    \begin{align}
+        h_q & =|11\rangle\langle11|+
+        \frac{(|01\rangle-\bar q|10\rangle)
+            (\langle01|-q\langle10|)}{1+|q|^2}.
+        \label{eq:pvbs_complex_local_projector}
+    \end{align}
+    Equivalently, on each cyclic bond $(i,i+1)$ of a ring of length $N\ge2$,
+    the translated local term $h_{q,i}$ acts on a vector $v$ at configuration
+    $\sigma$ by
+    \begin{align}
+        (h_{q,i}v)(\sigma) & =\frac{(|q|^2\sigma_i+\sigma_{i+1})v(\sigma)
+            -\mathbf{1}_{\sigma_i\ne\sigma_{i+1}}\,
+            c_q(\sigma_i)\,v(\sigma\circ\tau_{i,i+1})}{1+|q|^2},
+        \label{eq:pvbs_complex_ring_term}
+    \end{align}
+    where $c_q(0)=q$, $c_q(1)=\bar q$, and $\tau_{i,i+1}$ transposes sites $i$
+    and $i+1$ modulo $N$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:pvbs_open_parent,lem:pvbs_cyclic_geometry}
+    Write $w$ for the image of $v$ under the right-hand side of
+    (\ref{eq:pvbs_complex_local_projector}). Direct evaluation against the two
+    basis vectors $|00\rangle$ and $|10\rangle+q|01\rangle$ of the two-site
+    ground space shows $w\perp\mathcal G_2(q)$, while the identity
+    $q\bar q=|q|^2$ verifies $(v-w)(0,1)=q(v-w)(1,0)$ and $(v-w)(1,1)=0$, so
+    $v-w\in\mathcal G_2(q)$. Uniqueness of orthogonal projection identifies $w$
+    with $h_qv$. Evaluating $h_q$ on the extracted cyclic window at site $i$
+    and applying the window-swap identity yields (\ref{eq:pvbs_complex_ring_term}).
+\end{proof}
+
+\begin{lemma}[Complex-phase periodic occupation decomposition]
+    \label{lem:pvbs_complex_periodic_decomposition}
+    \lean{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_complex_decomposition}
+    \leanok
+    \uses{def:pvbs_tensor,def:parent_hamiltonian_es}
+    For every nonzero complex parameter $q\in\mathbb C$ with modulus
+    $\mu=|q|>0$ and unit-modulus phase $q_0=q/|q|$, and every ring of length
+    $N\ge2$, the periodic PVBS parent Hamiltonian satisfies
+    \begin{align}
+        H_q & =\frac{2\mu}{1+\mu^2}H_{q_0}+
+        \frac{(\mu-1)^2}{1+\mu^2}\mathcal N,
+        \label{eq:pvbs_complex_periodic_decomp}
+    \end{align}
+    where $\mathcal N|\sigma\rangle=(\sum_{i=0}^{N-1}\sigma_i)|\sigma\rangle$
+    is the particle-number operator.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_complex_local_projector,lem:pvbs_cyclic_geometry}
+    At every bond $i$, (\ref{eq:pvbs_complex_ring_term}) gives identical
+    off-diagonal hopping terms in $h_{q,i}$ and
+    $\frac{2\mu}{1+\mu^2}h_{q_0,i}$ since
+    $q/(1+\mu^2)=\frac{2\mu}{1+\mu^2}\frac{q_0}{2}$ and
+    $\bar q/(1+\mu^2)=\frac{2\mu}{1+\mu^2}\frac{\bar q_0}{2}$. The diagonal
+    difference is
+    \begin{align}
+        (h_{q,i}-\tfrac{2\mu}{1+\mu^2}h_{q_0,i})v(\sigma)
+         & =\left(\frac{\mu^2-\mu}{1+\mu^2}\sigma_i
+        +\frac{1-\mu}{1+\mu^2}\sigma_{i+1}\right)v(\sigma).
+        \label{eq:pvbs_complex_bond_diff}
+    \end{align}
+    Summing (\ref{eq:pvbs_complex_bond_diff}) over $i\in\{0,\ldots,N-1\}$ and
+    reindexing $\sum_i\sigma_{i+1}=\sum_i\sigma_i$ by cyclic shift yields
+    (\ref{eq:pvbs_complex_periodic_decomp}).
+\end{proof}
+
+\begin{theorem}[Uniform complex-phase periodic PVBS gap bound]
+    \label{thm:pvbs_complex_uniform_gap}
+    \lean{MPSTensor.isGapped_hamiltonian_parentRingInteraction_pvbs_complex}
+    \leanok
+    \uses{def:pvbs_tensor,def:parent_hamiltonian_es}
+    For every complex parameter $q\in\mathbb C$ and every ring length $N\ge2$,
+    zero is an eigenvalue of $H_q$ and every nonzero eigenvalue of $H_q$ is at
+    least
+    \begin{align}
+        c(|q|) & =\frac{(|q|-1)^2}{1+|q|^2}.
+        \label{eq:pvbs_complex_gap_bound}
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_complex_periodic_decomposition,lem:pvbs_complex_local_projector,thm:pvbs_uniform_lower_gap,lem:pvbs_cyclic_geometry}
+    Because the vacuum lies in $\ker H_q$, zero is an eigenvalue and every
+    vector $v\perp\ker H_q$ has zero vacuum amplitude, so
+    $\langle v,\mathcal N v\rangle\ge\|v\|^2$. At $q=0$, summing
+    (\ref{eq:pvbs_complex_ring_term}) gives $H_0=\mathcal N$ and
+    $c(0)=1$, establishing the bound. For $q\ne0$, the unit-modulus parent
+    Hamiltonian $H_{q_0}$ is positive semidefinite and
+    (\ref{eq:pvbs_complex_periodic_decomp}) gives
+    \begin{align}
+        \langle v,H_qv\rangle
+         & =\frac{2|q|}{1+|q|^2}\langle v,H_{q_0}v\rangle
+        +c(|q|)\langle v,\mathcal Nv\rangle
+        \ge c(|q|)\|v\|^2
+        \label{eq:pvbs_complex_quadratic_lower}
+    \end{align}
+    for all $v\perp\ker H_q$, yielding (\ref{eq:pvbs_complex_gap_bound}).
+\end{proof}
+
+\begin{definition}[Periodic one-particle dispersion and Fourier modes]
+    \label{def:pvbs_periodic_fourier_dispersion}
+    \lean{MPSTensor.pvbsPeriodicDispersion,
+        MPSTensor.pvbsFourierMode,
+        MPSTensor.pvbsPeriodicMinDispersion}
+    \leanok
+    For $\mu,\theta\in\mathbb R$, $N\ge1$, and $m\in\{0,\ldots,N-1\}$, define
+    the periodic one-particle dispersion and Fourier mode by
+    \begin{align}
+        \varepsilon_N(\mu,\theta;m) & =1-\frac{2\mu}{1+\mu^2}
+        \cos\!\left(\frac{2\pi m}{N}+\theta\right),
+        \label{eq:pvbs_periodic_dispersion}                   \\
+        \psi_{N,m}                  & =\sum_{j=0}^{N-1}
+        e^{-\mathrm{i}(2\pi m/N)j}|0\cdots1_j\cdots0\rangle,
+        \label{eq:pvbs_periodic_fourier_mode}
+    \end{align}
+    and set $\varepsilon_N^{\min}(\mu,\theta)=\min_{0\le m<N}\varepsilon_N(\mu,\theta;m)$
+    for $N\ge1$ (with $\varepsilon_0^{\min}(\mu,\theta)=0$).
+\end{definition}
+
+\begin{lemma}[Exact complex-phase periodic one-particle dispersion]
+    \label{lem:pvbs_complex_one_particle_fourier}
+    \lean{MPSTensor.pvbsFourierMode_ne_zero,
+        MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_oneMagnon,
+        MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_fourierMode}
+    \leanok
+    \uses{def:pvbs_tensor,def:parent_hamiltonian_es,def:pvbs_periodic_fourier_dispersion}
+    Let $N\ge2$ and $q\in\mathbb C$. On the one-particle sector
+    $W(f)=\sum_{j=0}^{N-1}f_j|0\cdots1_j\cdots0\rangle$, the periodic PVBS
+    parent Hamiltonian acts by
+    \begin{align}
+        (H_qW(f))_j & =f_j-\frac{\bar q f_{j+1}+q f_{j-1}}{1+|q|^2},
+        \label{eq:pvbs_complex_one_particle_action}
+    \end{align}
+    with cyclic site indices modulo $N$. For $q=\mu e^{\mathrm{i}\theta}$ and
+    every $m\in\{0,\ldots,N-1\}$, the mode $\psi_{N,m}$ is nonzero and
+    satisfies
+    \begin{align}
+        H_q\psi_{N,m} & =\varepsilon_N(\mu,\theta;m)\,\psi_{N,m}.
+        \label{eq:pvbs_complex_fourier_eigen}
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_complex_local_projector,lem:pvbs_cyclic_geometry}
+    On a configuration with a single particle at site $j$, only the bonds
+    $(j,j+1)$ and $(j-1,j)$ are nonzero in (\ref{eq:pvbs_complex_ring_term}),
+    giving $(|q|^2f_j-\bar q f_{j+1})/(1+|q|^2)+(f_j-qf_{j-1})/(1+|q|^2)$,
+    which simplifies to (\ref{eq:pvbs_complex_one_particle_action}). On
+    configurations outside the one-particle sector every swapped configuration
+    also lies outside that sector, so all terms vanish. The mode $\psi_{N,m}$
+    has amplitude $1$ at site $0$ and is therefore nonzero. With
+    $f_j=e^{-\mathrm{i}(2\pi m/N)j}$, periodicity of the exponential gives
+    $f_{j\pm1}=e^{\mp\mathrm{i}2\pi m/N}f_j$, whence
+    \begin{align}
+        \bar q e^{-\mathrm{i}2\pi m/N}+q e^{\mathrm{i}2\pi m/N}
+         & =\mu\left(e^{-\mathrm{i}(2\pi m/N+\theta)}
+        +e^{\mathrm{i}(2\pi m/N+\theta)}\right)
+        =2\mu\cos\!\left(\frac{2\pi m}{N}+\theta\right),
+        \label{eq:pvbs_complex_fourier_cos}
+    \end{align}
+    yielding (\ref{eq:pvbs_complex_fourier_eigen}).
+\end{proof}
+
+\begin{theorem}[Phase-resonance sharpness and asymptotic tightness]
+    \label{thm:pvbs_complex_periodic_exactness}
+    \lean{MPSTensor.exists_pvbsPeriodicDispersion_eq_gap_of_exp_eq_one,
+        MPSTensor.hamiltonian_parentRingInteraction_pvbs_complex_gap_exact_of_phase_pow_eq_one,
+        MPSTensor.pvbsPeriodicMinDispersion_bounds,
+        MPSTensor.tendsto_pvbsPeriodicMinDispersion,
+        MPSTensor.hamiltonian_parentRingInteraction_pvbs_complex_eventual_gap_le}
+    \leanok
+    \uses{def:pvbs_tensor,def:parent_hamiltonian_es,def:pvbs_periodic_fourier_dispersion}
+    Let $\mu\ge0$ and $\theta\in\mathbb R$.
+    \begin{enumerate}
+        \item If $N\ge1$ and $e^{\mathrm{i}N\theta}=1$, then some
+              $m\in\{0,\ldots,N-1\}$ attains $\varepsilon_N(\mu,\theta;m)=c(\mu)$.
+              Consequently, for every nonzero $q\in\mathbb C$ with $|q|\ne1$,
+              $N\ge2$, and $(q/|q|)^N=1$, the constant $c(|q|)$ is the exact
+              finite-ring spectral gap of $H_q$.
+        \item For every $N\ge1$,
+              \begin{align}
+                  c(\mu) & \le\varepsilon_N^{\min}(\mu,\theta)
+                  \le1-\frac{2\mu}{1+\mu^2}\cos\!\left(\frac{\pi}{N}\right),
+                  \label{eq:pvbs_periodic_min_sandwich}
+              \end{align}
+              and therefore $\lim_{N\to\infty}\varepsilon_N^{\min}(\mu,\theta)=c(\mu)$.
+        \item For every $q\in\mathbb C$ with $|q|\ne1$, any constant $\gamma$
+              bounding the finite-ring spectral gap of $H_q$ from below for all
+              sufficiently large rings satisfies $\gamma\le c(|q|)$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:pvbs_complex_uniform_gap,lem:pvbs_complex_one_particle_fourier}
+    When $e^{\mathrm{i}N\theta}=1$, we have $N\theta=2\pi k$ for some
+    $k\in\mathbb Z$. Choosing $m\in\{0,\ldots,N-1\}$ with $m\equiv-k\pmod N$
+    makes $2\pi m/N+\theta$ an integer multiple of $2\pi$, so
+    $\varepsilon_N(\mu,\theta;m)=1-2\mu/(1+\mu^2)=c(\mu)$. When
+    $q\ne0$, $|q|\ne1$, and $(q/|q|)^N=1$, this supplies a positive eigenvalue
+    $c(|q|)$ by Lemma~\ref{lem:pvbs_complex_one_particle_fourier}, matching
+    Theorem~\ref{thm:pvbs_complex_uniform_gap}.
+
+    For arbitrary $\theta\in\mathbb R$ and $N\ge1$, the lower bound in
+    (\ref{eq:pvbs_periodic_min_sandwich}) follows from $\cos\le1$. For the
+    upper bound, set $k=\operatorname{round}(-N\theta/(2\pi))$ and pick
+    $m\in\{0,\ldots,N-1\}$ with $m\equiv k\pmod N$; then
+    $|2\pi k/N+\theta|\le\pi/N$, so
+    $\cos(2\pi m/N+\theta)=\cos(|2\pi k/N+\theta|)\ge\cos(\pi/N)$, proving
+    (\ref{eq:pvbs_periodic_min_sandwich}). As $N\to\infty$,
+    $\cos(\pi/N)\to1$, so the squeeze theorem gives
+    $\varepsilon_N^{\min}(\mu,\theta)\to c(\mu)$. Finally, for $|q|\ne1$ we
+    have $c(|q|)>0$, so every periodic Fourier mode has positive energy and
+    bounds any eventual uniform gap constant $\gamma$ by
+    $\gamma\le\varepsilon_N^{\min}(|q|,\arg q)$; taking $N\to\infty$ yields
+    $\gamma\le c(|q|)$.
+\end{proof}
+
+\subsection{Open-Chain One-Particle Exact Spectrum}
+\label{sec:pvbs_open_one_particle_spectrum}
+
+On the open chain of $N\ge2$ sites, the one-particle restriction of the
+canonical parent Hamiltonian is completely solvable by an explicit bidiagonal
+factorization and a diagonal phase gauge that removes $\arg q$. As recorded
+in~\cite{gap:bn12_pvbs_periodic_gap}, this yields the exact one-particle
+Dirichlet spectrum and gap, while the multi-particle ($k\ge2$) open-chain gap
+remains open.
+
+\begin{definition}[Open-chain factor, phase gauge, and Dirichlet Toeplitz matrix]
+    \label{def:pvbs_open_one_particle_operators}
+    \lean{MPSTensor.pvbsOpenOneParticleFactor,
+        MPSTensor.pvbsPhaseGauge,
+        MPSTensor.pvbsDirichletToeplitz,
+        MPSTensor.pvbsOpenDispersion,
+        MPSTensor.pvbsDirichletSine}
+    \leanok
+    For $q\in\mathbb C$, $\mu,\theta\in\mathbb R$, and $N\ge2$, define the
+    $(N-1)\times N$ bidiagonal matrix $B_q$, the $M\times M$ diagonal phase
+    gauge $U_\theta$, and the $M\times M$ real symmetric Dirichlet tridiagonal
+    Toeplitz matrix $T_{\mathrm{Dir}}(\mu)$ by
+    \begin{align}
+        (B_q)_{i,j} & =\frac{\delta_{j,i+1}-q\delta_{j,i}}
+        {\sqrt{1+|q|^2}},
+        \label{eq:pvbs_open_factor}                        \\
+        U_\theta    & =\operatorname{diag}
+        \bigl(e^{\mathrm{i}j\theta}\bigr)_{0\le j<M},
+        \label{eq:pvbs_phase_gauge}                        \\
+        (T_{\mathrm{Dir}}(\mu))_{i,k}
+                    & =\delta_{i,k}
+        -\frac{\mu}{1+\mu^2}(\delta_{k,i+1}+\delta_{i,k+1}).
+        \label{eq:pvbs_dirichlet_toeplitz}
+    \end{align}
+    For $m,i\in\{0,\ldots,N-2\}$, define the Dirichlet dispersion and
+    standing-wave sine vector by
+    \begin{align}
+        \varepsilon_N^{\mathrm{open}}(\mu;m)
+                  & =1-\frac{2\mu}{1+\mu^2}
+        \cos\!\left(\frac{\pi(m+1)}{N}\right),
+        \label{eq:pvbs_open_dispersion}                          \\
+        s^{(m)}_i & =\sin\!\left(\frac{\pi(m+1)(i+1)}{N}\right).
+        \label{eq:pvbs_dirichlet_sine}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Open-chain one-particle factorization and gauge equivalence]
+    \label{lem:pvbs_open_one_particle_factorization}
+    \lean{MPSTensor.pvbsPhaseGauge_mem_unitaryGroup,
+        MPSTensor.toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_oneMagnon,
+        MPSTensor.pvbsPhaseGauge_conj_pvbsOpenOneParticleFactor_mul_conjTranspose,
+        MPSTensor.pvbsDirichletToeplitz_mulVec_sine}
+    \leanok
+    \uses{def:pvbs_tensor,def:open_parent_hamiltonian_es,def:pvbs_open_one_particle_operators}
+    Let $N\ge2$, $q\in\mathbb C$, and $\mu,\theta\in\mathbb R$.
+    \begin{enumerate}
+        \item For every $M\in\mathbb N$, the phase gauge $U_\theta$ is unitary.
+        \item For every $f\in\mathbb C^N$, the open-chain PVBS parent
+              Hamiltonian $H^{\mathrm{open}}_{q,N}$ restricts on the
+              one-particle sector to
+              \begin{align}
+                  H^{\mathrm{open}}_{q,N}W(f) & =W\bigl((B_q^\dagger B_q)f\bigr).
+                  \label{eq:pvbs_open_one_particle_factorization}
+              \end{align}
+        \item For $q=\mu e^{\mathrm{i}\theta}$, conjugation by $U_\theta$
+              eliminates the phase from $B_qB_q^\dagger$:
+              \begin{align}
+                  U_\theta^\dagger(B_qB_q^\dagger)U_\theta
+                   & =T_{\mathrm{Dir}}(\mu).
+                  \label{eq:pvbs_open_gauge_equiv}
+              \end{align}
+        \item For every $m\in\{0,\ldots,N-2\}$,
+              $T_{\mathrm{Dir}}(\mu)s^{(m)}=\varepsilon_N^{\mathrm{open}}(\mu;m)s^{(m)}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_complex_local_projector}
+    Unitarity of $U_\theta$ follows directly from
+    $e^{-\mathrm{i}j\theta}e^{\mathrm{i}j\theta}=1$. Each nonwrapping bond
+    $(i,i+1)$ of $H^{\mathrm{open}}_{q,N}$ coincides with the periodic bond
+    term (\ref{eq:pvbs_complex_ring_term}) at $i$ and matches the $(j,k)$ entry
+    of $(B_q^\dagger)_{j,i}(B_q)_{i,k}$ on one-particle states while vanishing
+    outside the one-particle sector, giving
+    (\ref{eq:pvbs_open_one_particle_factorization}). Computing
+    $(B_qB_q^\dagger)_{i,k}$ yields $1$ for $i=k$, $-\bar q/(1+\mu^2)$ for
+    $k=i+1$, $-q/(1+\mu^2)$ for $i=k+1$, and $0$ otherwise; multiplying on the
+    left by $e^{-\mathrm{i}i\theta}$ and on the right by $e^{\mathrm{i}k\theta}$
+    cancels the off-diagonal phases, proving (\ref{eq:pvbs_open_gauge_equiv}).
+    Finally, at every row $i\in\{0,\ldots,N-2\}$, the boundary values
+    $\sin 0=\sin(\pi(m+1))=0$ supply the missing endpoint terms so that
+    \begin{align}
+        s^{(m)}_{i+1}+s^{(m)}_{i-1}
+         & =2\cos\!\left(\frac{\pi(m+1)}{N}\right)s^{(m)}_i
+        \label{eq:pvbs_dirichlet_sine_recurrence}
+    \end{align}
+    by the sine addition formulas, giving the eigenvalue
+    $\varepsilon_N^{\mathrm{open}}(\mu;m)$.
+\end{proof}
+
+\begin{theorem}[Complete open-chain one-particle spectrum and exact gap]
+    \label{thm:pvbs_open_one_particle_spectrum}
+    \lean{MPSTensor.hasEigenvalue_pvbsOpenOneParticleFactor_mul_conjTranspose_iff,
+        MPSTensor.hasEigenvalue_pvbsOpenOneParticle_iff,
+        MPSTensor.toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_openMode,
+        MPSTensor.isGapped_pvbsOpenOneParticle_exact,
+        MPSTensor.hamiltonian_parentChainInteraction_pvbs_gap_le_open_oneParticle,
+        MPSTensor.pvbs_bulk_gap_lt_open_oneParticle_gap,
+        MPSTensor.tendsto_pvbsOpenOneParticleGap}
+    \leanok
+    \uses{def:pvbs_tensor,def:open_parent_hamiltonian_es,def:pvbs_open_one_particle_operators}
+    For every complex parameter $q\in\mathbb C$ and every chain length $N\ge2$:
+    \begin{enumerate}
+        \item The spectrum of $B_qB_q^\dagger$ is
+              $\{\varepsilon_N^{\mathrm{open}}(|q|;m):0\le m<N-1\}$,
+              independent of $\arg q$.
+        \item The spectrum of $B_q^\dagger B_q$ is
+              $\{0\}\cup\{\varepsilon_N^{\mathrm{open}}(|q|;m):0\le m<N-1\}$.
+              For each $m\in\{0,\ldots,N-2\}$, the lifted one-particle state
+              $\psi^{\mathrm{open}}_{q,N,m}=W(B_q^\dagger U_{\arg q}s^{(m)})$
+              is nonzero and satisfies
+              \begin{align}
+                  H^{\mathrm{open}}_{q,N}\psi^{\mathrm{open}}_{q,N,m}
+                   & =\varepsilon_N^{\mathrm{open}}(|q|;m)\,
+                  \psi^{\mathrm{open}}_{q,N,m}.
+                  \label{eq:pvbs_open_mode_eigen}
+              \end{align}
+        \item The exact spectral gap of $B_q^\dagger B_q$ above $0$ is
+              \begin{align}
+                  \Delta_N^{\mathrm{open},1}(q)
+                   & =1-\frac{2|q|}{1+|q|^2}\cos\!\left(\frac{\pi}{N}\right),
+                  \label{eq:pvbs_open_one_particle_gap}
+              \end{align}
+              and every finite-volume spectral gap $\gamma$ of the full open-chain
+              Hamiltonian $H^{\mathrm{open}}_{q,N}$ satisfies
+              $\gamma\le\Delta_N^{\mathrm{open},1}(q)$.
+        \item For every $q\ne0$, $c(|q|)<\Delta_N^{\mathrm{open},1}(q)$ at all
+              $N\ge2$, and for every $q\in\mathbb C$,
+              $\lim_{N\to\infty}\Delta_N^{\mathrm{open},1}(q)=c(|q|)$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:pvbs_open_one_particle_factorization}
+    For $m\in\{0,\ldots,N-2\}$, $0<\pi(m+1)/N<\pi$, so
+    $s^{(m)}_0=\sin(\pi(m+1)/N)>0$ and the eigenvalues
+    $\varepsilon_N^{\mathrm{open}}(1;m)=1-\cos(\pi(m+1)/N)$ of the Hermitian
+    matrix $T_{\mathrm{Dir}}(1)$ are strictly increasing in $m$. Hence the
+    vectors $s^{(m)}$ are nonzero and pairwise orthogonal. By unitarity of
+    $U_{\arg q}$ and (\ref{eq:pvbs_open_gauge_equiv}), the $N-1$ vectors
+    $u_m=U_{\arg q}s^{(m)}$ form a nonzero orthogonal eigenbasis of the
+    Hermitian matrix $B_qB_q^\dagger$ with eigenvalues
+    $\varepsilon_N^{\mathrm{open}}(|q|;m)>0$, establishing the first claim.
+
+    Setting $v_m=B_q^\dagger u_m$ yields
+    $(B_q^\dagger B_q)v_m=\varepsilon_N^{\mathrm{open}}(|q|;m)v_m$ and
+    $\langle v_{m_1},v_{m_2}\rangle=\varepsilon_N^{\mathrm{open}}(|q|;m_1)\langle u_{m_1},u_{m_2}\rangle$,
+    so the $N-1$ vectors $v_m$ are nonzero and pairwise orthogonal. The
+    geometric boundary vector $g_j=q^j$ satisfies $g_0=1$, $B_qg=0$, and
+    $\langle g,v_m\rangle=\langle B_qg,u_m\rangle=0$. Together,
+    $\{g,v_0,\ldots,v_{N-2}\}$ is an orthogonal eigenbasis of the $N\times N$
+    Hermitian matrix $B_q^\dagger B_q$, characterizing its spectrum, and
+    (\ref{eq:pvbs_open_one_particle_factorization}) gives
+    (\ref{eq:pvbs_open_mode_eigen}). Because $\cos$ decreases on $[0,\pi]$, the
+    smallest positive eigenvalue is attained at $m=0$, giving
+    (\ref{eq:pvbs_open_one_particle_gap}) and the upper bound on any gap of
+    $H^{\mathrm{open}}_{q,N}$. Since $\cos(\pi/N)<1$ for $N\ge2$ and
+    $c(|q|)=1-2|q|/(1+|q|^2)$, we have $c(|q|)<\Delta_N^{\mathrm{open},1}(q)$
+    whenever $q\ne0$, and $\cos(\pi/N)\to1$ gives the limit as $N\to\infty$.
+\end{proof}
