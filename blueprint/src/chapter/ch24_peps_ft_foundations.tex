@@ -509,8 +509,16 @@ injectivity condition together with the local inverse it provides.
 \end{lemma}
 \begin{proof}
     \leanok
-    Route each physical index along its path to the middle vertex, where
-    the local tensor evaluates $f_j$. Across an edge of an $n$-site path,
+    Route the index at position $a$ of path $P_j$ to its middle vertex.
+    Its copy tensor is $C_{j,a}(z,\sigma)=\mathbf{1}[z=\sigma(P_j(a))]$.
+    The middle vertex evaluates $f_j$ on the delivered indices. Contracting
+    the copy tensors fixes every routed index and gives
+    \begin{align}
+        \Coeff_A(\sigma)
+         & =\sum_z\prod_j\Bigl(f_j(z_j)\prod_a C_{j,a}(z_{j,a},\sigma)\Bigr)
+        =\prod_j f_j(\sigma|_{P_j}). \notag
+    \end{align}
+    Across an edge of an $n$-site path,
     the indices come from one side of the midpoint, so at most
     $\lfloor n/2\rfloor$ indices cross. The virtual dimension is the
     product of their alphabet sizes. An unused edge carries dimension one. In a rectangle the snake traverses
