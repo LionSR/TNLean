@@ -3260,7 +3260,10 @@ involve no boundary.
   `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`, and
   `MPSTensor.MPOSymmetry.jointPolar_mixedPath_of_actionLMatrixGaugeEquiv`.
 - **Caveat:** `MPOExactMPSGroundPath` assumes a continuous ambient exact MPS
-  realization of the ground lines along the path (documented in
+  realization of the ground lines ($N \ge 2$) along the path with nonvanishing
+  periodic vectors at every positive ring length ($N \ge 1$, including $N = 1$)
+  and a pointwise normal representative of bounded bond dimension at every
+  parameter $t \in [0, 1]$ (documented in
   `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`).
 
 ## Exact circuits with initialized auxiliaries

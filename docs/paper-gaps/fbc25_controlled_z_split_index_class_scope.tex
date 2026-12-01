@@ -169,21 +169,26 @@ swapping $\ket{0,1,0,0}\leftrightarrow\ket{0,0,1,0}$
 On the Hamiltonian-path side, path invariance of the relative $L$-symbol
 cohomology class is now formalized beyond fixed-bond continuous action
 reductions along any uniformly gapped MPO-symmetric nearest-neighbour
-Hamiltonian path whose unique ground lines are realized continuously by
-ambient matrix product tensors, allowing arbitrary changes of minimal bond
-dimension along the path without supplying continuous action caps. Uniform
-exponential clustering along the gapped path gives a single strictly sub-unit
-spectral bound on the normal unital transfer operators; mixed transfer
-spectrum comparison constructs spectral action reductions directly from the
-simple peripheral eigenspaces without assuming one-site injectivity; support
-compression stabilizes the relative $L$-symbol class across sequences where
-the minimal bond dimension drops; and physical blocking preserves the relative
-cohomology class verbatim. Consequently, under the combined
-$\mathbb{Z}_2\times\mathbb{Z}_2$ controlled-$Z$ and on-site $Z$-parity
-symmetry, no MPO-symmetric uniformly gapped exact MPS ground path connects
-the split-index tensor and the trivial product state $\ket{0\cdots0}$ in
-either direction, even after blocking any positive number $L>0$ of consecutive
-physical sites.\footnote{Formal declarations:
+Hamiltonian path whose unique ground lines (for $N\ge 2$) are realized by a
+continuous family of ambient matrix product tensors of fixed finite ambient
+bond dimension $D_{\mathrm{amb}}>0$, with nonzero periodic vectors at every
+positive ring length $N\ge 1$ (including $N=1$) and a pointwise normal
+representative of bounded bond dimension $D_t\le D_{\mathrm{amb}}$ generating
+the same positive-length periodic ray at every parameter $t\in[0,1]$ (allowing
+the minimal bond dimension $D_t$ to vary along the path without supplying
+continuous action caps). Uniform exponential clustering along the gapped path
+gives a single strictly sub-unit spectral bound on the normal unital transfer
+operators; mixed transfer spectrum comparison constructs spectral action
+reductions directly from the simple peripheral eigenspaces without assuming
+one-site injectivity; support compression stabilizes the relative $L$-symbol
+class across sequences where the minimal bond dimension drops; and physical
+blocking preserves the relative cohomology class verbatim. Consequently,
+under the combined $\mathbb{Z}_2\times\mathbb{Z}_2$ controlled-$Z$ and
+on-site $Z$-parity symmetry, no MPO-symmetric uniformly gapped exact MPS
+ground path in this pointwise-normal, positive-length-nonvanishing path class
+connects the split-index tensor and the trivial product state
+$\ket{0\cdots0}$ in either direction, even after blocking any positive number
+$L>0$ of consecutive physical sites.\footnote{Formal declarations:
     \leanid{MPSTensor.GappedMPSGroundLinePath},
     \leanid{TNLean.MPS.MixedTransferSpectrum.mixedMapLM_actTensor_charpoly_rootMultiplicity_eq},
     \leanid{TNLean.MPS.LSymbolSpectralReduction.exists_spectral_actionData},
