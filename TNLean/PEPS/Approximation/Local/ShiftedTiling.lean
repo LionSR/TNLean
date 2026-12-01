@@ -3,8 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Exact.SquareLatticeConnectivity
-import QICLean.Algebra.Combinatorics.ZModDisplacement
+import QICLean.ManyBody.Sites.Lattice.Square
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # Shifted rectangular tiles in an open square
@@ -135,6 +135,7 @@ def registerSite (hw : w < m) (t : ZMod m) (i j : AxisIndex L t)
 def register (hw : w < m) (t : ZMod m) (i j : AxisIndex L t) :=
   Finset.univ.image (registerSite hw t i j)
 
+/-- The selected purification sites are all physical sites of their own tile. -/
 theorem register_subset_tile (hw : w < m) (t : ZMod m) (i j : AxisIndex L t) :
     register hw t i j ⊆ tile t i j := by
   intro v hv

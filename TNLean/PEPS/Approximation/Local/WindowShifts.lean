@@ -31,6 +31,7 @@ def badShifts (m w x y : ℕ) : Finset (ZMod m) :=
   (Finset.range w).image (fun k ↦ ((x + k : ℕ) : ZMod m)) ∪
     (Finset.range (2 * w)).image (fun k : ℕ ↦ (y : ZMod m) + k - w)
 
+/-- A window excludes at most one column interval and one double-width row interval. -/
 theorem card_badShifts_le (m w x y : ℕ) : (badShifts m w x y).card ≤ 3 * w := by
   exact (Finset.card_union_le ..).trans <| (Nat.add_le_add
     (Finset.card_image_le.trans_eq (Finset.card_range w))

@@ -310,7 +310,7 @@ injectivity condition together with the local inverse it provides.
     \lean{TNLean.PEPS.Approximation.ShiftedTiling.window,TNLean.PEPS.Approximation.ShiftedTiling.badShifts,TNLean.PEPS.Approximation.ShiftedTiling.card_badShifts_le,TNLean.PEPS.Approximation.ShiftedTiling.avoid_residues,TNLean.PEPS.Approximation.ShiftedTiling.unmarked,TNLean.PEPS.Approximation.ShiftedTiling.dataSites,TNLean.PEPS.Approximation.ShiftedTiling.window_subset_dataSites}
     \leanok
     \uses{lem:peps_shifted_partition_register}
-    Fix a width-$w$ window on the open square. At most $3w$ shifts are
+    Fix $m>0$, $L\geq3m$, $w<m$, and a width-$w$ window on the open square. At most $3w$ shifts are
     bad. For every other shift the entire window belongs to the data sites
     of a single tile, including at the boundary.
 \end{lemma}
@@ -320,7 +320,7 @@ injectivity condition together with the local inverse it provides.
     $\{0,\ldots,w\}$ from the consecutive row coordinates gives at most $2w$
     row residues. Outside their union the window avoids the markers and
     register rows. Crossing an interior cut would include its first marked
-    coordinate, so the window lies in a single tile.
+    coordinate $x=\operatorname{anchor}_t(i)+m\equiv t\pmod m$, so the window lies in a single tile.
 \end{proof}
 
 \begin{theorem}[Physical records and the window error]
@@ -328,7 +328,7 @@ injectivity condition together with the local inverse it provides.
     \lean{TNLean.PEPS.Approximation.ShiftedTiling.markerBasis,TNLean.PEPS.Approximation.ShiftedTiling.markedState,TNLean.PEPS.Approximation.ShiftedTiling.norm_markedState,TNLean.PEPS.Approximation.ShiftedTiling.exists_crossing_outside,TNLean.PEPS.Approximation.ShiftedTiling.markedState_hasExteriorRecord,TNLean.PEPS.Approximation.ShiftedTiling.orthonormal_markedState,TNLean.PEPS.Approximation.ShiftedTiling.markedSum_window_error}
     \leanok
     \uses{lem:peps_shifted_window_data,thm:peps_coherent_marginal_error}
-    Complete any unit vector on the unmarked sites by fixing shift-$t$
+    Let $m>0$, $L\geq3m$, $w<m$ and $q\geq2$. Complete any unit vector on the unmarked sites by fixing shift-$t$
     columns to $\lvert0\rangle$ and the remaining shift-$t$ rows to
     $\lvert1\rangle$. These completions form an orthonormal family.
     Suppose each branch matches the target on every tested subset of its
@@ -341,7 +341,11 @@ injectivity condition together with the local inverse it provides.
     $t\ne s$ the sites $(t,s)$ and $(t+m,s)$ carry opposite symbols in the
     two completions. At least one lies outside the window, so tracing out
     its complement kills the mixed term. The empty test gives global
-    orthogonality. The trace-norm estimate charges each bad shift at most $2/m$.
+    orthogonality. Writing $C_t$ for the branch coefficient matrix across the cut at $R$, the bounds are
+    \[
+        C_t C_s^*=0\quad(t\ne s),\qquad
+        \|\rho_R(u)-\rho_R(\Omega)\|_1\leq 2|\mathrm{bad}|/m\leq 6w/m.
+    \]
 \end{proof}
 
 \subsection{Gauge transformations on the bonds}
