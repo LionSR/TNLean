@@ -13,6 +13,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.PhysicalDGTreeEnergy
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.PhysicalSoftSamplingData
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.PhysicalSoftTreeRefinement
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.RegionalEnergyEstimate
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.RestrictedRegionalEnergyCounterexample
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftParentEnergy
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftTerminalEnergyEstimate
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftTerminalNodeEnergy

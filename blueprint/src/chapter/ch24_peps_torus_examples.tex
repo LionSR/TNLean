@@ -1488,6 +1488,8 @@ $w\ge 2$)
     \lean{TNLean.PEPS.multigraphGraphStateCoeff_eq_circuitSign,
         TNLean.PEPS.not_linearIndependent_multigraphCopyTensor,
         TNLean.PEPS.card_honeycombIncidentEndpoint,
+        TNLean.PEPS.honeycombIncidentEndpoint_bond_injective,
+        TNLean.PEPS.card_honeycombIncidentBond,
         TNLean.PEPS.two_mul_card_honeycombLabelledBond,
         TNLean.PEPS.honeycombLabelledBond_bipartite,
         TNLean.PEPS.honeycombLabelledBond_tail_ne_head,
@@ -1513,7 +1515,8 @@ $w\ge 2$)
               incidences.
         \item On the labelled brick-wall honeycomb (\ref{eq:peps_mg_honeycomb_edges})
               with $w\ge 1$ and $h\ge 2$ even (including $w=2$ and $h=2$), every
-              site has exactly three incident labelled bond endpoints,
+              site has exactly three incident labelled bond endpoints (lying on
+              three pairwise distinct bonds for $w\ge 2$),
               $2|E_{\mathrm{hc}}|=3wh$, $\psi^{\mathrm{hc}}_{w,h}\neq 0$, and
               the vertex copy tensor is not injective at any site. When $w$ is
               also even, every bond joins opposite parity classes.
@@ -1550,8 +1553,10 @@ $w\ge 2$)
     alternate parity along each column, so the right horizontal, left
     horizontal, and unique vertical incidence at $v$ biject with $\{0,1,2\}$,
     and the vertical shift bijects even- and odd-parity vertices, giving
-    $2|E_{\mathrm{hc}}|=3wh$; for even $w$, horizontal shifts also alternate
-    parity. For $w\ge 2$ and even $h\ge 2$, unit shifts are nontrivial in both
+    $2|E_{\mathrm{hc}}|=3wh$; for $w\ge 2$, $x_v\neq x_v-1$ in $\Z_w$, so the
+    two horizontal incidences belong to distinct bonds and both differ from the
+    vertical bond, giving three distinct incident bonds at every site; for even
+    $w$, horizontal shifts also alternate parity. For $w\ge 2$ and even $h\ge 2$, unit shifts are nontrivial in both
     coordinates, so $E_{\mathrm{hc}}$ is loop-free, yielding
     (\ref{eq:peps_mg_honeycomb_stab}) and allowing
     Lemmas~\ref{thm:peps_graph_stabilizer_line}

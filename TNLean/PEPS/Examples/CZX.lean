@@ -9,8 +9,10 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.PEPS.Examples.CZX
 
 import TNLean.PEPS.Examples.CZX.CZX
+import TNLean.PEPS.Examples.CZX.CZXArbitraryRegionDensity
 import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
 import TNLean.PEPS.Examples.CZX.CZXBoundaryChain
+import TNLean.PEPS.Examples.CZX.CZXCylinderBoundary
 import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
 import TNLean.PEPS.Examples.CZX.CZXOpenRegion
 import TNLean.PEPS.Examples.CZX.CZXRectangleDensity
