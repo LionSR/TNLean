@@ -124,9 +124,26 @@ translation-invariant specialization and its periodic closure.
     two-spin product has coefficient $(1,z)_i(1,w)_j$ at $(i,j)$.
 \end{definition}
 
+\begin{lemma}[Removing the first pinned spin]\label{lem:affine_qubit_pinned_tail}
+    \lean{AffineQubitChain.IsPinned.tail}
+    \leanok
+    \uses{def:affine_qubit_constraints}
+    If $\psi$ obeys the input pin and all bond constraints, its
+    first-spin-zero slice is pinned at the new input to
+    $\ket{0}+(s_0+r_0z_0)\ket{1}$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    For every spectator word $w$, the first bond and then the original pin give
+    \[
+        \psi(0,1,w)
+        = s_0\psi(0,0,w)+r_0\psi(1,0,w)
+        = (s_0+r_0z_0)\psi(0,0,w).
+    \]
+\end{proof}
+
 \begin{theorem}[Ground line of a pinned affine chain]\label{thm:affine_qubit_ground_line}
-    \lean{AffineQubitChain.IsPinned.tail,
-        AffineQubitChain.pinned_bonds_iff_mem_span_productState}
+    \lean{AffineQubitChain.pinned_bonds_iff_mem_span_productState}
     \leanok
     \uses{def:affine_qubit_constraints}
     The joint kernel of the pin and the bond constraints is the line
@@ -134,12 +151,17 @@ translation-invariant specialization and its periodic closure.
 \end{theorem}
 \begin{proof}
     \leanok
-    The pin fixes the ratio of the first-spin amplitudes for each spectator
-    word. Inserting this relation into the first bond gives
-    $\psi(0,1,w)=(s_0+r_0z_0)\psi(0,0,w)$. The slice with first spin zero
-    therefore satisfies the remaining chain with its input pinned to $z_1$.
-    Induction gives $\psi(\sigma)=\psi(0,\ldots,0)v(\sigma)$.
-    Conversely the stated product satisfies every local constraint.
+    \uses{lem:affine_qubit_pinned_tail}
+    The first-spin-zero slice inherits the remaining bond constraints and
+    its input is pinned to $z_1$. Induction, followed by restoring the
+    first spin using its pin, gives $\psi(\sigma)=\psi(0,\ldots,0)v(\sigma)$.
+    Conversely, the first factor of $v$ gives the input pin. For bond $i$
+    and spectator word $w$, its three tested coefficients obey
+    \[
+        v(01,w)-s_i v(00,w)-r_i v(10,w)
+        = (z_{i+1}-s_i-r_i z_i)v(00,w)=0,
+    \]
+    where the two displayed bits occupy sites $i,i+1$.
 \end{proof}
 
 \begin{corollary}[Comparing two output spins]\label{cor:affine_qubit_output_comparison}
@@ -154,11 +176,15 @@ translation-invariant specialization and its periodic closure.
     \leanok
     Holding the configuration of either chain fixed shows by
     Theorem~\ref{thm:affine_qubit_ground_line} that the joint amplitudes
-    factor into a common scalar times the two product vectors. Their
-    antisymmetric output coefficient, with all other spins zero, is the
-    scalar times the difference of the final parameters. Equality of
-    those parameters makes the same coefficient vanish for every
-    configuration of the other spins.
+    factor into the two product vectors times a scalar $c\ne 0$.
+    Let $z,w$ be their final parameters, and let $f(\sigma,\tau)$ be the
+    product of the amplitudes on the spectator spins. The tested difference is
+    \[
+        \psi(01;\sigma,\tau)-\psi(10;\sigma,\tau)
+        = c(w-z)f(\sigma,\tau).
+    \]
+    Taking both spectator words all zero gives $f=1$, so passing the
+    comparison forces $z=w$. The same identity proves the converse.
 \end{proof}
 
 \begin{lemma}[Energy of the output comparison]\label{lem:affine_qubit_comparison_energy}
