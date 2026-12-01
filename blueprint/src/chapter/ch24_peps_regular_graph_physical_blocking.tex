@@ -99,65 +99,6 @@
     hence preserves all inner products.
 \end{proof}
 
-\begin{definition}[Physical disentangling of G-isometric bundled sites]%
-    \label{def:peps_regular_graph_physical_disentangler}
-    \lean{TNLean.PEPS.regularGraphSupportMatrix,
-        TNLean.PEPS.regularGraphSupportMatrix_apply,
-        TNLean.PEPS.regularGraphPhysicalDisentangler}
-    \leanok
-    \uses{def:peps_graph_physical_product_map,def:peps_regular_graph_bond_blocking}
-    Let $a_v$ be a site tensor on the bundled virtual alphabet $G\times G^K$
-    with arbitrary finite physical alphabet $P_v$. For positive numbers $c_v$,
-    define the local physical map and its global composition with the relative
-    coordinate unitary by
-    \begin{align}
-        (J_v)_{\alpha,s}
-                   & =c_v^{-1/2}\overline{a_v(\alpha,s)}, &
-        \mathcal D & =U\left(\bigotimes_vJ_v\right).
-    \end{align}
-    Every map $J_v$ acts only on the original physical system at $v$.
-\end{definition}
-
-\begin{lemma}[Physical Bell separation for arbitrary G-isometric bundled sites]%
-    \label{thm:peps_regular_graph_physical_blocking}
-    \lean{TNLean.PEPS.exists_regularGraphPhysicalDisentangler,
-        TNLean.PEPS.exists_regularGraphPhysicalSupportIsometry}
-    \leanok
-    \uses{thm:peps_g_isometric_support_coordinates,thm:peps_graph_physical_support_transport,thm:peps_regular_bundle_incident_action,def:peps_regular_graph_physical_disentangler,thm:peps_regular_graph_bond_blocking}
-    Let $G$ and $K$ be finite and let $\Gamma$ be any finite simple graph.
-    Suppose every $a_v$ is $G$-isometric for the incident action of the bundled
-    representation $M_g$, with no uniformity requirement on the physical
-    alphabets or site tensors. There exist positive $c_v$ for which each
-    $J_v$ is isometric on $\operatorname{ran}T_v$, where $T_v$ is the
-    original site map. The state belongs to
-    $S=\operatorname{ran}(\bigotimes_vT_v)$, and $\mathcal D$ restricts to a
-    Hilbert-space isometry $I:S\to\mathcal H_0\otimes\mathcal H_{\mathrm{res}}$.
-    With $D=|G^K|$, its exact action on that state is
-    \begin{align}
-        I\Psi_a
-        =\left(\prod_v\sqrt{c_v}\right)(\sqrt D)^{|E(\Gamma)|}
-        \Psi_0\otimes\Omega_K.
-    \end{align}
-    Here $\Psi_0$ and the unit-normalized Bell product $\Omega_K$ are those
-    of Lemma~\ref{thm:peps_regular_graph_bond_blocking}. All physical
-    overlaps on $S$, and in particular the norm of the state, are
-    preserved. No ambient-surjectivity, state-support, or global-factorization
-    hypothesis is imposed.
-\end{lemma}
-
-\begin{proof}\leanok
-    Applying the normalized-adjoint construction at each vertex with the
-    derived unitarity of the bundled incident action gives
-    $J_vT_v=\sqrt{c_v}P_v$, where $P_v$ is the canonical averaging tensor,
-    and preserves inner products on the local range. Testing on site columns
-    gives $(J_vT_v)^*(J_vT_v)=T_v^*T_v$, so the product operation is isometric
-    on $S$. Graph contraction maps it to
-    $(\prod_v\sqrt{c_v})\Psi_K$. Physical bond separation then gives the
-    asserted normalized Bell product and its scalar. Restricting this same
-    explicit map to $S$ gives $I$; membership of $\Psi_a$ in $S$ was derived
-    from the contraction and is not an additional assumption.
-\end{proof}
-
 \begin{definition}[Relative coordinates and surplus Bell states on directed multigraphs]%
     \label{def:peps_regular_multigraph_blocking}
     \lean{TNLean.PEPS.regularMultigraphLocalBlockingEquiv,

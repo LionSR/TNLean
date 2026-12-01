@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularGraphPhysicalBlocking
+import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
+import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphAveragingGInjective
+import TNLean.PEPS.Injectivity.CutSpace.GraphPhysicalPadding
 
 /-!
 # Original regular sites with explicit surplus Bell registers
@@ -60,6 +62,102 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {P : V → Type*}
 variable [Fintype G] [DecidableEq G] [Fintype K] [DecidableEq K]
+
+private def graphIncidentEndpointEquiv (v : V) :
+    IncidentEdge Γ v ≃
+      TNLean.Network.DependentBondNetwork.IncidentEndpoint
+        (graphEdgeTail (Γ := Γ)) graphEdgeHead v where
+  toFun := graphIncidentEndpoint v
+  invFun := graphEndpointIncident v
+  left_inv _ := Subtype.ext rfl
+  right_inv := graphIncidentEndpoint_endpointIncident v
+
+/-- Both orientations of a regular bundled leg have the same simultaneous
+translation action on their coordinate labels, derived from the directed-multigraph
+incident matrix. Source: SCP10, lines 1830–1864. -/
+theorem graphIncidentMatrix_regularBundle_apply (v : V) (g : G)
+    (σ η : IncidentEdge Γ v → G × (K → G)) :
+    graphIncidentMatrix (regularBundleMatrix K) v g σ η =
+      if σ = g • η then 1 else 0 := by
+  let e := graphIncidentEndpointEquiv (Γ := Γ) v
+  let σ' : TNLean.Network.DependentBondNetwork.LocalConfig
+      (graphEdgeTail (Γ := Γ)) graphEdgeHead (fun _ => G × (K → G)) v :=
+    fun p => σ (e.symm p)
+  let η' : TNLean.Network.DependentBondNetwork.LocalConfig
+      (graphEdgeTail (Γ := Γ)) graphEdgeHead (fun _ => G × (K → G)) v :=
+    fun p => η (e.symm p)
+  have hmat : graphIncidentMatrix (regularBundleMatrix K) v g σ η =
+      DependentBondNetwork.incidentMatrix (graphEdgeTail (Γ := Γ)) graphEdgeHead
+        (fun _ => G × (K → G)) (fun _ => regularBundleMatrix K) v g σ' η' := by
+    unfold graphIncidentMatrix DependentBondNetwork.incidentMatrix
+    rw [← e.prod_comp]
+    refine Finset.prod_congr rfl fun f _ => ?_
+    change (if f.1.1.1 = v then regularBundleMatrix K g⁻¹ (η f) (σ f)
+        else regularBundleMatrix K g (σ f) (η f)) =
+      if (if f.1.1.1 = v then false else true) then
+        regularBundleMatrix K g (σ (e.symm (e f))) (η (e.symm (e f)))
+      else regularBundleMatrix K g⁻¹ (η (e.symm (e f))) (σ (e.symm (e f)))
+    simp only [Equiv.symm_apply_apply]
+    by_cases hf : f.1.1.1 = v <;> simp [hf]
+  rw [hmat, incidentMatrix_regularBundle_apply]
+  have hiff : σ' = g • η' ↔ σ = g • η := by
+    constructor
+    · intro h; funext f
+      simpa [σ', η', e] using congrFun h (e f)
+    · intro h; funext p
+      simpa [σ', η'] using congrFun h (e.symm p)
+  simp only [hiff]
+
+/-- The incident bundled action permutes the full virtual basis, derived from the
+directed-multigraph incident representation. Source: SCP10, lines 1830–1864. -/
+theorem graphIncidentRepresentation_regularBundle_apply (v : V) (g : G)
+    (x : (IncidentEdge Γ v → G × (K → G)) → ℂ)
+    (σ : IncidentEdge Γ v → G × (K → G)) :
+    graphIncidentRepresentation (regularBundleMatrix K) v g x σ = x (g⁻¹ • σ) := by
+  let e := graphIncidentEndpointEquiv (Γ := Γ) v
+  let E : (IncidentEdge Γ v → G × (K → G)) ≃
+      TNLean.Network.DependentBondNetwork.LocalConfig
+        (graphEdgeTail (Γ := Γ)) graphEdgeHead (fun _ => G × (K → G)) v :=
+    e.arrowCongr (Equiv.refl _)
+  have hrep : graphIncidentRepresentation (regularBundleMatrix K) v g x σ =
+      DependentBondNetwork.incidentRepresentation (graphEdgeTail (Γ := Γ)) graphEdgeHead
+        (fun _ => G × (K → G)) (fun _ => regularBundleMatrix K) v g (x ∘ E.symm) (E σ) := by
+    simp only [graphIncidentRepresentation_apply,
+      DependentBondNetwork.incidentRepresentation_apply, Matrix.mulVec, dotProduct]
+    rw [← E.sum_comp]
+    refine Finset.sum_congr rfl fun η _ => ?_
+    simp only [Function.comp_apply, Equiv.symm_apply_apply,
+      graphIncidentMatrix_regularBundle_apply, incidentMatrix_regularBundle_apply]
+    have hiff : σ = g • η ↔ E σ = g • E η := by
+      constructor
+      · intro h; subst h; rfl
+      · intro h; exact E.injective h
+    simp only [hiff]
+  rw [hrep, incidentRepresentation_regularBundle_apply]
+  exact congrArg x (E.injective (by simp [E]; rfl))
+
+/-- Unitarity of the bundled incident symmetry on a simple graph, derived from the
+directed-multigraph unitarity lemma. Source: SCP10, lines 1830–1864. -/
+theorem graphIncidentRepresentation_regularBundle_unitary (v : V) (g : G)
+    (x y : (IncidentEdge Γ v → G × (K → G)) → ℂ) :
+    star (graphIncidentRepresentation (regularBundleMatrix K) v g x) ⬝ᵥ
+        graphIncidentRepresentation (regularBundleMatrix K) v g y = star x ⬝ᵥ y := by
+  let E : (IncidentEdge Γ v → G × (K → G)) ≃
+      TNLean.Network.DependentBondNetwork.LocalConfig
+        (graphEdgeTail (Γ := Γ)) graphEdgeHead (fun _ => G × (K → G)) v :=
+    (graphIncidentEndpointEquiv (Γ := Γ) v).arrowCongr (Equiv.refl _)
+  have hdot (u w : (IncidentEdge Γ v → G × (K → G)) → ℂ) :
+      star u ⬝ᵥ w = star (u ∘ E.symm) ⬝ᵥ (w ∘ E.symm) :=
+    (E.symm.sum_comp fun σ => star (u σ) * w σ).symm
+  have hact (u : (IncidentEdge Γ v → G × (K → G)) → ℂ) :
+      (graphIncidentRepresentation (regularBundleMatrix K) v g u) ∘ E.symm =
+        DependentBondNetwork.incidentRepresentation (graphEdgeTail (Γ := Γ)) graphEdgeHead
+          (fun _ => G × (K → G)) (fun _ => regularBundleMatrix K) v g (u ∘ E.symm) := by
+    funext σ
+    rw [Function.comp_apply, graphIncidentRepresentation_regularBundle_apply,
+      incidentRepresentation_regularBundle_apply]
+    rfl
+  rw [hdot, hact, hact, incidentRepresentation_regularBundle_unitary, ← hdot]
 
 /-- Keep the original physical tensor on the reference regular labels and
 copy the relative surplus labels into additional physical registers.

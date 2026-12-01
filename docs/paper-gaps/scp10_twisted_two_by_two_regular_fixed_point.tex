@@ -3,87 +3,142 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
 \input{command}
 \title{Uniform native-closure regular PEPS renormalization}
 \author{}
-\date{2026-10-05}
+\date{2026-12-01}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
 
 \section{Source and proved specialization}
-The source is Schuch, Cirac, and P\'erez-Garc\'ia,
-\href{https://arxiv.org/abs/1001.3807v3}{arXiv:1001.3807v3},
-Definition 5.6, Theorem 5.9 and Observation 6.6, local source lines
-1515--1525, 1582--1621 and 1888--1909.
+The source is Schuch, Cirac, and P\'erez-Garc\'ia~\cite{Schuch2010PEPS},
+Definition~5.6, Theorem~5.9, and Observation~6.6.\footnote{Source
+    traceability: \path{Papers/1001.3807/paper_v3.tex}, local source lines
+    1515--1525, 1582--1621, and 1888--1909.}
 
-Let $G$ be an arbitrary finite group and $A$ a homogeneous regular
-G-isometric four-leg tensor with an arbitrary finite physical alphabet.
-For coarse periods $w,h\geq3$, one isometry $I$ on the full product block
-physical support satisfies, for every native closure pair $(g_0,h_0)$,
-\[
- I\Psi_f(g_0,h_0)=R\Psi_c(g_0,h_0)\otimes\Omega,\qquad
- I\widehat\Psi_f(g_0,h_0)=\widehat\Psi_c(g_0,h_0)\otimes\Omega.
-\]
-Here the fine periods are $2w,2h$, the coarse tensor is literally $A$,
-$\Omega$ is a fixed unit Bell product, and
-\[
- R=\left(\prod_v\frac{\sqrt{c_{B,v}}}{\sqrt{c_{C,v}}}\right)
-    (\sqrt{|G|})^{|E(\Gamma)|}>0.
-\]
-Neither $I$, its local physical matrices, nor $R$ depends on the closure.
-The factors are derived from the G-isometry of the actual four-site block
-and of the original tensor with surplus identity registers. The previous
-four-site Gram result retains its internal-cycle group-order factor.
-Each native closure is proved nonzero rather than assumed nonzero.
+Let $G$ be an arbitrary finite group (not necessarily abelian) and let $A$ be
+a homogeneous regular $G$-isometric four-leg tensor with an arbitrary finite
+physical alphabet $P$. For \emph{all positive coarse periods} $w,h\ge 1$
+(including self-loop periods $w=1$ or $h=1$ and parallel-bond periods $w=2$ or
+$h=2$), one Hilbert-space isometry $I$ on the full product block physical
+support $S^{\mathrm{mg}}_A$ satisfies, for every native closure pair
+$(g_0,h_0)\in G\times G$,
+\begin{align}
+    I\Psi_f(g_0,h_0)
+        & = R_{w,h}\,\Psi_c(g_0,h_0)\otimes\Omega_{\mathcal T_{w,h}},
+        \label{eq:scp10_twisted_unnorm}\\
+    I\widehat\Psi_f(g_0,h_0)
+        & = \widehat\Psi_c(g_0,h_0)\otimes\Omega_{\mathcal T_{w,h}},
+        \qquad \|\Omega_{\mathcal T_{w,h}}\|=1.
+        \label{eq:scp10_twisted_norm}
+\end{align}
+Here the fine periods are $2w,2h$, the coarse tensor is literally $A$ on the
+$w\times h$ labelled torus multigraph $\mathcal T_{w,h}$ (which retains all
+$2wh$ coarse bonds), $\Omega_{\mathcal T_{w,h}}$ is a fixed unit Bell product
+with one maximally entangled pair on $G$ per coarse bond, and
+\begin{align}
+    R_{w,h}
+        = \left(\prod_{v\in\mathbb Z_w\times\mathbb Z_h}
+          \frac{\sqrt{c_{B,v}}}{\sqrt{c_{C,v}}}\right)
+          \bigl(\sqrt{|G|}\bigr)^{2wh} > 0.
+        \label{eq:scp10_twisted_scale}
+\end{align}
+Neither $I$, its local physical matrices, $R_{w,h}$, nor
+$\Omega_{\mathcal T_{w,h}}$ depends on the closure $(g_0,h_0)$. The positive
+local factors are derived from the $G$-isometry of the actual four-site block
+and of the original tensor with surplus identity registers; the four-site Gram
+result retains its internal-cycle group-order factor. Every fine and coarse
+native closure is proved nonzero for all $w,h\ge 1$ rather than assumed
+nonzero.
 
-The horizontal seam carries $h_0$ on the receiving left legs; the
-vertical seam carries $g_0$ in the native downward orientation. Reversing
-an arrow to express it as an ordered graph edge transposes its inserted
-matrix and therefore inverts the regular group label. Both paired bond
-labels receive the same insertion before the relative-coordinate change.
-The identity $(ua)^{-1}(ub)=a^{-1}b$ leaves the surplus label unchanged.
+The horizontal seam carries $h_0$ on the receiving left legs, and the vertical
+seam carries $g_0$ in the native downward orientation. Because every edge of
+the labelled torus multigraph $\mathcal T_{w,h}$ is already oriented in this
+native convention (retaining distinct incidences even on self-loops at
+period~$1$ and distinct parallel edges at period~$2$), no orientation reversal
+or transpose is required. Both paired bond labels receive the same insertion
+before the relative-coordinate change $(a,b)\mapsto(a,a^{-1}b)$, and the
+identity $(ua)^{-1}(ub)=a^{-1}b$ leaves every surplus label untwisted and
+independent of $(g_0,h_0)$.\footnote{All-period declarations ($w,h\ge 1$):
+    scalar-one native geometric identity
+    \leanid{TNLean.PEPS.torusGClosure_leftRegular_eq_twoByTwoBlocked};
+    native-to-labelled bundled contraction comparison
+    \leanid{TNLean.PEPS.torusGClosure_leftRegular_eq_twoByTwoBundledLabelledSite};
+    uniform directed-multigraph physical-support transport
+    \leanid{TNLean.PEPS.exists_multigraphGIsometricPhysicalSupportTransport};
+    directed-multigraph surplus-site factorization and original-tensor
+    transport \leanid{TNLean.PEPS.network_regularMultigraphSurplusSite} and
+    \leanid{TNLean.PEPS.exists_regularMultigraphInsertedOriginalTensorIsometry};
+    and the all-period uniform twisted and coherent capstone
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoMultigraphTwistedTensorIsometry}.
+    The earlier $w,h\ge 3$ simple-graph specialization remains in
+    \leanid{TNLean.PEPS.torusGClosure_leftRegular_eq_twoByTwoBundledGraphSite},
+    \leanid{TNLean.PEPS.exists_graphGIsometricInsertedPhysicalSupportTransport},
+    \leanid{TNLean.PEPS.graphInsertedBondNetwork_regularGraphSurplusSite}, and
+    \leanid{TNLean.PEPS.exists_regularTwoByTwoTwistedTensorIsometry}.}
 
 \section{Coherent vectors and ground-state scope}
-For arbitrary complex coefficients $z_{g_0,h_0}$, the same map gives
-\[
- I\sum_{g_0,h_0}z_{g_0,h_0}\Psi_f(g_0,h_0)
- =R\left(\sum_{g_0,h_0}z_{g_0,h_0}\Psi_c(g_0,h_0)\right)\otimes\Omega.
-\]
-Fine and coarse sums vanish simultaneously, and their nonzero normalized
-vectors satisfy the corresponding exact identity. Thus relative
-coefficients and phases are preserved. Restricting the coefficients to
-commuting pairs proves this assertion for arbitrary coherent vectors in
-the commuting-closure span. The algebraic result also covers noncommuting
-pairs but makes no parent-ground-space claim for them. Identification with
-a particular parent kernel uses the separate parent-ground-space theorem;
-it is not inferred from noncommuting closure nonvanishing.
+For arbitrary complex coefficients $z_{g_0,h_0}\in\mathbb C$, the same
+closure-independent isometry $I$ and positive scale $R_{w,h}$ give
+\begin{align}
+    I\left(\sum_{g_0,h_0\in G} z_{g_0,h_0}\Psi_f(g_0,h_0)\right)
+        = R_{w,h}\left(\sum_{g_0,h_0\in G} z_{g_0,h_0}\Psi_c(g_0,h_0)\right)
+          \otimes\Omega_{\mathcal T_{w,h}}.
+        \label{eq:scp10_twisted_coherent}
+\end{align}
+Fine and coarse sums vanish simultaneously, and whenever the sum is nonzero
+their normalized vectors satisfy the corresponding exact identity
+\begin{align}
+    I\left(\frac{\sum_{g_0,h_0} z_{g_0,h_0}\Psi_f(g_0,h_0)}
+        {\left\|\sum_{g_0,h_0} z_{g_0,h_0}\Psi_f(g_0,h_0)\right\|}\right)
+        = \frac{\sum_{g_0,h_0} z_{g_0,h_0}\Psi_c(g_0,h_0)}
+          {\left\|\sum_{g_0,h_0} z_{g_0,h_0}\Psi_c(g_0,h_0)\right\|}
+          \otimes\Omega_{\mathcal T_{w,h}}.
+        \label{eq:scp10_twisted_coherent_norm}
+\end{align}
+Thus all relative coefficients and phases are preserved across all coarse
+periods $w,h\ge 1$. Restricting the coefficients to commuting pairs
+$g_0h_0=h_0g_0$ establishes~(\ref{eq:scp10_twisted_coherent}) and
+(\ref{eq:scp10_twisted_coherent_norm}) for arbitrary coherent vectors in the
+commuting-closure span. For all coarse periods $w,h\ge 2$ (including
+parallel-bond tori $2\times 2$, $2\times h$, and $w\times 2$), a separate
+labelled-bond parent-Hamiltonian theorem identifies that commuting-closure
+span with the full kernel of any complete positive four-spin labelled
+plaquette parent Hamiltonian.\footnote{Parent-ground-space identification for
+    all $w,h\ge 2$:
+    \leanid{TNLean.PEPS.IsGInjective.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan}.}
+The algebraic identities~(\ref{eq:scp10_twisted_unnorm}),
+(\ref{eq:scp10_twisted_norm}), and~(\ref{eq:scp10_twisted_coherent}) also
+cover noncommuting pairs and period $1$, without making any parent-kernel
+claim for noncommuting pairs or self-loop tori where four-spin plaquettes are
+degenerate.
 
 \section{Remaining restrictions}
-This result removes the identity-closure restriction of the earlier
-periodic original-tensor fixed-point specialization. It preserves its
-homogeneous, finite regular, physical-support scope. The native geometric
-regrouping includes all positive coarse periods, but the physical-support
-and Bell-separation argument requires the simple coarse graph and therefore
-periods at least three. Extending it to bond-indexed loops and parallel
-bonds is still required for periods one and two.
+This note's earlier coarse-period restriction ($w,h\ge 3$) has now been
+\emph{completely eliminated}: the uniform twisted and coherent-superposition
+original-tensor renormalization holds for all positive coarse periods
+$w,h\ge 1$, including self-loop periods ($w=1$ or $h=1$) and parallel-bond
+periods ($w=2$ or $h=2$). Together with the removal of the identity-closure
+restriction from \path{scp10_two_by_two_regular_fixed_point.tex}, the full
+periodic regular-representation fixed point is proved across every torus size.
 
-All original physical registers are retained. An ambient-space unitary
-extension is not asserted; unused physical directions are permitted.
-Open or other boundary conditions, nonregular representations, approximate
-schemes, and a general parent-Hamiltonian renormalization identity remain
-outside the theorem. These are the remaining qualifications to the source's
-unrestricted fixed-point formulation.
+The following qualifications to the unrestricted formulation of
+\cite[Observation~6.6]{Schuch2010PEPS} remain outside this theorem and keep
+this note open:
+\begin{itemize}
+    \item all original physical registers are retained on the derived block
+          physical support $S^{\mathrm{mg}}_A$, and an ambient-space unitary
+          extension onto unused physical directions is not asserted;
+    \item open or other non-periodic boundary conditions are not covered;
+    \item nonregular virtual representations and approximate renormalization
+          schemes remain outside scope; and
+    \item a general parent-Hamiltonian operator renormalization identity (as
+          distinct from ground-state / commuting-closure state transport) is
+          not asserted.
+\end{itemize}
 
-\section{Declarations}
-The scalar-one native geometric identity is
-\leanid{TNLean.PEPS.torusGClosure_leftRegular_eq_twoByTwoBlocked}.
-The native-to-bundled contraction comparison is
-\leanid{TNLean.PEPS.torusGClosure_leftRegular_eq_twoByTwoBundledGraphSite}.
-Uniform inserted physical support transport is
-\leanid{TNLean.PEPS.exists_graphGIsometricInsertedPhysicalSupportTransport}.
-The exact original-tensor surplus factorization is
-\leanid{TNLean.PEPS.graphInsertedBondNetwork_regularGraphSurplusSite}.
-The uniform capstone, including all coherent sums, is
-\leanid{TNLean.PEPS.exists_regularTwoByTwoTwistedTensorIsometry}.
+\bibliographystyle{alpha}
+\bibliography{references}
 \end{document}

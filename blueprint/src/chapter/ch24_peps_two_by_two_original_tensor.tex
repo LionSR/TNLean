@@ -132,8 +132,194 @@
     equality.
 \end{proof}
 
-The physical fixed-point statement uses untwisted coarse tori with both
-periods at least three. The bond-indexed geometric regrouping has a separate
-all-positive-period statement; it does not remove the physical theorem's
-period or closure assumptions. The exact scope is recorded in
-\cite{gap:scp10_two_by_two_regular_fixed_point}.
+The simple-graph specialization of
+Lemma~\ref{thm:peps_two_by_two_original_normalized} requires both coarse
+periods to be at least three. Moving to directed multigraphs lifts both the
+surplus-site original-tensor transport and the two-by-two original-tensor
+fixed-point theorem to all positive coarse periods.
+
+\begin{definition}[Directed-multigraph surplus site and output regrouping]%
+    \label{def:peps_regular_multigraph_surplus_site}
+    \lean{TNLean.PEPS.regularMultigraphSurplusSite,
+        TNLean.PEPS.regularMultigraphOriginalOutputRegrouping}
+    \leanok
+    \uses{def:peps_regular_multigraph_blocking}
+    Let $(\mathcal V,\mathcal E,t,h)$ be a finite directed multigraph with
+    edge-dependent finite surplus sets $K(e)$, and let $A_v$ be single-bond
+    site tensors on $G$ with finite physical alphabets $P_v$. Using the local
+    relative-coordinate bijection $(u,r)=E_v(\eta)$ of
+    Definition~\ref{def:peps_regular_multigraph_blocking}, define the
+    surplus-augmented site tensor on $P_v\times\mathcal X_{v,\mathrm{res}}$ by
+    \begin{align}
+        C_v\bigl(\eta;(s,t)\bigr)=A_v(u;s)\,\delta_{t,r},
+        \label{eq:peps_multigraph_surplus_site}
+    \end{align}
+    and define the unitary regrouping identifying
+    $\bigotimes_v(\C^{P_v}\otimes\C^{\mathcal X_{v,\mathrm{res}}})$ with
+    $\bigl(\bigotimes_v\C^{P_v}\bigr)\otimes\mathcal H_{\mathrm{res}}$.
+\end{definition}
+
+\begin{lemma}[Multigraph alphabet invariance and uniform physical-support transport]%
+    \label{lem:peps_multigraph_g_isometric_transport}
+    \lean{TNLean.PEPS.network_equiv_alphabet,
+        TNLean.PEPS.exists_multigraphGIsometricPhysicalSupportTransport,
+        TNLean.PEPS.regularMultigraphLocalBlockingEquiv_smul,
+        TNLean.PEPS.incidentMatrix_leftRegular_apply,
+        TNLean.PEPS.incidentRepresentation_leftRegular_eq_regularLeg}
+    \leanok
+    \uses{def:peps_regular_multigraph_blocking,thm:peps_g_isometric_physical_transport,lem:peps_regular_multigraph_support_tools}
+    Bijectively reindexing each virtual edge alphabet leaves every dependent-bond
+    multigraph contraction unchanged. On any finite directed multigraph, the
+    oriented incident action of the left-regular representation equals
+    simultaneous left translation on all incident endpoints (including
+    self-loops and parallel edges), and the local relative-coordinate bijection
+    transforms by $E_v(g\eta)=(gu,r)$.
+
+    If site tensors $A_v$ and $B_v$ are both $G$-isometric for the same unitary
+    representation $\rho_v$ at every vertex, there exist positive constants
+    $c_{A,v},c_{B,v}>0$, local physical matrices $F_v$, and one Hilbert-space
+    isometry $I:\operatorname{ran}(\bigotimes_vT_{A,v})\to\bigotimes_v\C^{Q_v}$
+    acting by $\bigotimes_vF_v$ such that for every family of inserted bond
+    matrices $M=(M_e)_{e\in\mathcal E}$,
+    \begin{align}
+        I\mathcal N_A(M)
+        =\left(\prod_{v\in\mathcal V}\frac{\sqrt{c_{A,v}}}{\sqrt{c_{B,v}}}\right)
+        \mathcal N_B(M).
+        \label{eq:peps_multigraph_support_transport}
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:peps_g_isometric_physical_transport,lem:peps_regular_multigraph_support_tools,thm:peps_dependent_physical_contraction}
+    Reindexing the endpoint sum proves alphabet invariance. On incoming and
+    outgoing incidences alike, left-regular matrices yield simultaneous left
+    translation, and $(ga)^{-1}(gb)=a^{-1}b$ preserves relative coordinates.
+    Combining the local support-transport maps $F_v$ of
+    Lemma~\ref{thm:peps_g_isometric_physical_transport} with
+    Lemma~\ref{lem:peps_regular_multigraph_support_tools} and commuting
+    $\bigotimes_vF_v$ through the multigraph contraction yields
+    (\ref{eq:peps_multigraph_support_transport}).
+\end{proof}
+
+\begin{lemma}[Multigraph surplus-site $G$-isometry, factorization, and original-tensor transport]%
+    \label{lem:peps_regular_multigraph_surplus_transport}
+    \lean{TNLean.PEPS.isGIsometric_regularMultigraphSurplusSite,
+        TNLean.PEPS.network_regularMultigraphSurplusSite,
+        TNLean.PEPS.exists_regularMultigraphInsertedOriginalTensorIsometry}
+    \leanok
+    \uses{def:peps_regular_multigraph_surplus_site,lem:peps_multigraph_g_isometric_transport,lem:peps_regular_multigraph_canonical_blocking}
+    If every $A_v$ is $G$-isometric for the single-bond regular incident action,
+    then every $C_v$ in (\ref{eq:peps_multigraph_surplus_site}) is $G$-isometric
+    for the bundled regular incident action with edge-dependent surplus sets
+    $K(e)$. For arbitrary edge closures $h:\mathcal E\to G$, the surplus
+    contraction factors identically as
+    \begin{align}
+        \mathcal N_C\bigl((M^{(e)}_{h_e})_{e\in\mathcal E}\bigr)(\sigma,\tau)
+        =\mathcal N_A\bigl((L_{h_e})_{e\in\mathcal E}\bigr)(\sigma)\,B_K(\tau).
+        \label{eq:peps_multigraph_surplus_factor}
+    \end{align}
+    Consequently, for any bundled $G$-isometric family $B_v$, there exist
+    $c_{A,v},c_{B,v}>0$, local physical matrices $F_v$, and one Hilbert-space
+    isometry $I$ on $\operatorname{ran}(\bigotimes_vT_{B,v})$ mapping every
+    bundled closure state $\mathcal N_B\bigl((M^{(e)}_{h_e})\bigr)$ to
+    \begin{align}
+        I\mathcal N_B\bigl((M^{(e)}_{h_e})\bigr)
+        =\left(\prod_{v\in\mathcal V}\frac{\sqrt{c_{A,v}}}{\sqrt{c_{B,v}}}\right)
+        \left(\prod_{e\in\mathcal E}\sqrt{|G|^{|K(e)|}}\right)
+        \mathcal N_A\bigl((L_{h_e})\bigr)\otimes\Omega_K.
+        \label{eq:peps_multigraph_original_transport}
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_multigraph_g_isometric_transport,lem:peps_regular_multigraph_canonical_blocking,thm:peps_regular_site_gram}
+    Invariance and the Gram identity of $C_v$ follow from $E_v(g\eta)=(gu,r)$
+    and the single-bond regular Gram formula. Reindexing every endpoint label
+    via $(a,r)\mapsto(a,ar)$ splits each bundled bond matrix $M^{(e)}_{h_e}$
+    into $L_{h_e}$ times the surplus endpoint indicator, and the vertexwise
+    delta indicators collapse the surplus sum directly to $B_K(\tau)$, giving
+    (\ref{eq:peps_multigraph_surplus_factor}). Applying
+    Lemma~\ref{lem:peps_multigraph_g_isometric_transport} between $B$ and $C$
+    and normalizing $B_K$ via
+    Lemma~\ref{lem:peps_regular_multigraph_canonical_blocking} gives
+    (\ref{eq:peps_multigraph_original_transport}).
+\end{proof}
+
+\begin{definition}[All-period labelled-torus block coordinates and fine support]%
+    \label{def:peps_two_by_two_multigraph_coordinates}
+    \lean{TNLean.PEPS.torusLabelledFourLegSite,
+        TNLean.PEPS.twoByTwoLabelledBoundaryEquiv,
+        TNLean.PEPS.twoByTwoBundledLabelledSite,
+        TNLean.PEPS.twoByTwoMultigraphFinePhysicalSupport,
+        TNLean.PEPS.twoByTwoMultigraphPhysicalSupportRegrouping,
+        TNLean.PEPS.twoByTwoMultigraphSupportedClosure,
+        TNLean.PEPS.twoByTwoMultigraphOriginalScale}
+    \leanok
+    \uses{def:peps_two_by_two_bundle_coordinates,def:peps_two_by_two_fine_support}
+    For arbitrary positive coarse periods $w,h\ge1$, equip the labelled torus
+    multigraph $\mathcal T_{w,h}$ (retaining all $2wh$ horizontal and vertical
+    bonds, including self-loops at period~$1$ and parallel bonds at period~$2$)
+    with the four-leg original site tensor, the eight-leg boundary bijection for
+    paired regular bonds $G\times G^{\{*\}}$, and the $2\times2$ blocked coarse
+    site tensor $B_v$. Define the fine block physical support
+    $S^{\mathrm{mg}}_a=W^{-1}\bigl(\operatorname{ran}(\bigotimes_vT_{B,v})\bigr)$,
+    its unitary restriction $S^{\mathrm{mg}}_a\cong\operatorname{ran}(\bigotimes_vT_{B,v})$,
+    the supported fine closure elements $\Psi_f(g,h)\in S^{\mathrm{mg}}_a$, and
+    the positive renormalization scale
+    \begin{align}
+        R_{w,h}=\left(\prod_{v\in\Z_w\times\Z_h}
+        \frac{\sqrt{c_{A,v}}}{\sqrt{c_{B,v}}}\right)
+        \bigl(\sqrt{|G|}\bigr)^{2wh}.
+        \label{eq:peps_multigraph_original_scale}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[All-period normalized $2\times2$ renormalization with the original tensor]%
+    \label{thm:peps_two_by_two_multigraph_original_normalized}
+    \lean{TNLean.PEPS.twoByTwoMultigraphOriginalScale_pos,
+        TNLean.PEPS.exists_regularTwoByTwoMultigraphPhysicalSupportIsometry,
+        TNLean.PEPS.exists_regularTwoByTwoMultigraphOriginalTensorIsometry}
+    \leanok
+    \uses{def:peps_two_by_two_multigraph_coordinates,thm:peps_regular_multigraph_physical_blocking,thm:peps_twisted_two_by_two_multigraph_fixed_point}
+    For arbitrary positive coarse periods $w,h\ge1$ (including $w=1$, $h=1$,
+    $w=2$, and $h=2$), the scale $R_{w,h}$ in
+    (\ref{eq:peps_multigraph_original_scale}) is strictly positive. For any
+    heterogeneous family of regular $G$-isometric fine tensors on the doubled
+    torus $(2w)\times(2h)$, the multigraph physical disentangler yields a
+    Hilbert-space isometry on $S^{\mathrm{mg}}_a$ mapping the untwisted fine
+    state to the canonical coarse regular PEPS on $\mathcal T_{w,h}$ tensored
+    with one unit Bell pair per coarse bond.
+
+    For any homogeneous regular $G$-isometric four-leg tensor $A$ with arbitrary
+    finite physical alphabet $P$, both the untwisted fine state $\Psi_f$ and the
+    untwisted coarse state $\Psi_c$ (built from the same original tensor $A$) are
+    nonzero, and there exist $c_{A,v},c_{B,v}>0$, local physical matrices $F_v$,
+    and a Hilbert-space isometry $I$ on $S^{\mathrm{mg}}_A$ such that
+    \begin{align}
+        I\Psi_f                       & =R_{w,h}\,\Psi_c\otimes\Omega_{\mathcal T_{w,h}}, &
+        I\widehat\Psi_f               & =\widehat\Psi_c\otimes\Omega_{\mathcal T_{w,h}},  &
+        \|\Omega_{\mathcal T_{w,h}}\| & =1.
+        \label{eq:peps_multigraph_untwisted_fixed_point}
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_regular_multigraph_physical_blocking,lem:peps_two_by_two_multigraph_support,thm:peps_twisted_two_by_two_multigraph_fixed_point}
+    Positivity of $R_{w,h}$ follows from positivity of every square root.
+    Applying Theorem~\ref{thm:peps_regular_multigraph_physical_blocking} to the
+    blocked tensors on $\mathcal T_{w,h}$ yields the canonical-coarse separation
+    for heterogeneous fine tensors. Specializing
+    Theorem~\ref{thm:peps_twisted_two_by_two_multigraph_fixed_point} to the
+    identity closure $(g,h)=(1,1)$ gives
+    (\ref{eq:peps_multigraph_untwisted_fixed_point}) and nonvanishing of both
+    untwisted states for all $w,h\ge1$.
+\end{proof}
+
+Theorem~\ref{thm:peps_two_by_two_multigraph_original_normalized} eliminates the
+$w,h\ge3$ coarse-period restriction of
+Lemma~\ref{thm:peps_two_by_two_original_normalized}, establishing the untwisted
+original-tensor fixed-point identity for all positive coarse periods
+$w,h\ge1$. The remaining qualifications to
+\cite[Observation~6.6]{Schuch2010PEPS} (ambient-space unitary extension,
+non-periodic boundary conditions, and nonregular representations) are recorded
+in \cite{gap:scp10_two_by_two_regular_fixed_point}.
