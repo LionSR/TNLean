@@ -75,11 +75,14 @@ arXiv:quant-ph/0608197, lines 1574--1577, are formalized through the cut ranks o
 decompositions of the state, has every bond equal to the cut rank, and no
 representation has a smaller bond at any cut.
 
-**Scope restriction (existence part of `thm:OBC-Vidal`):** `hasOBCRep_pow_half` and its
-corollaries prove that every state has an open-boundary representation with bond dimension at
-most `d^{⌊N/2⌋}`; the gauge conditions 1--3 of arXiv:quant-ph/0608197, Theorem `thm:OBC-Vidal`
-(lines 431--442), are not formalized. Both points are documented in
-`docs/paper-gaps/ssvcw05_sequential_bond_upper_bound_scope.tex`
+Here `hasOBCRep_pow_half` and its corollaries record the existence bound `d^{⌊N/2⌋}` for
+arbitrary (not necessarily normalized) vectors; the full canonical form of
+arXiv:quant-ph/0608197, Theorem `thm:OBC-Vidal` (lines 431--459), including gauge conditions
+1--3, the reduced-density-operator spectrum identification, and uniqueness up to unitary
+Schmidt-degeneracy gauges, is formalized in
+`TNLean.MPS.Preparation.Sequential.OBCCanonicalForm` (building on
+`OBCChainTensor.exists_canonical_coeff_eq`). The printed-size discussion and resolution record
+are documented in `docs/paper-gaps/ssvcw05_sequential_bond_upper_bound_scope.tex`
 (https://sirui-lu.com/TNLean/paper-gaps/ssvcw05_sequential_bond_upper_bound_scope.pdf).
 
 ## References

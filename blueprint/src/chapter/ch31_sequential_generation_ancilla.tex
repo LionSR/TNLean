@@ -1309,12 +1309,316 @@ representation, it is a general recipe for its sequential generation.
 \end{proof}
 
 \begin{remark}
-    The existence statement of Lemma~\ref{thm:seqanc_every_state} is the
-    existence part of the completeness theorem
-    of~\cite[Section~3.1]{PerezGarcia2007Matrix}; its gauge conditions on the
-    site matrices are not part of the statement
+    The existence statement of Lemma~\ref{thm:seqanc_every_state} gives the
+    bond-dimension bound $d^{\lfloor N/2\rfloor}$ for arbitrary (not
+    necessarily normalized) vectors; for normalized states, the full canonical
+    form with gauge conditions 1--3, the reduced-density-operator spectrum
+    identification, and uniqueness are established in
+    Section~\ref{sec:seqanc_obc_canonical} (building on
+    Theorem~\ref{thm:obc_schmidt_canonical}), resolving the canonical-gauge
+    scope restriction previously recorded in
     \cite{gap:ssvcw05_sequential_bond_upper_bound_scope}.
 \end{remark}
+
+\section{Open-boundary canonical form}
+\label{sec:seqanc_obc_canonical}
+
+This section packages the canonical gauge of
+\cite[Theorem~1]{PerezGarcia2007Matrix} together with its three immediate
+consequences on an open chain of length $N$: existence under any cut-rank bound
+and under the universal bound $d^{\lfloor N/2\rfloor}$
+(Theorem~\ref{thm:seqanc_obc_canonical_completeness}), the cut Schmidt
+decomposition and exact identification of the nonzero eigenvalues of every
+reduced density operator (Lemma~\ref{lem:seqanc_obc_canonical_spectrum}), and
+uniqueness up to unitary bond transformations respecting Schmidt degeneracies
+(Theorem~\ref{thm:seqanc_obc_canonical_uniqueness}).
+
+\begin{definition}[Open-boundary canonical form]
+    \label{def:seqanc_obc_canonical_form}
+    \lean{OBCChainTensor.IsCanonicalForm,
+        OBCChainTensor.IsCanonicalForm.posDef,
+        OBCChainTensor.IsCanonicalForm.rank_diagonal,
+        OBCChainTensor.IsCanonicalForm.trace_diagonal,
+        OBCChainTensor.IsCanonicalForm.diagonal_zero,
+        OBCChainTensor.IsCanonicalForm.diagonal_last}
+    \leanok
+    \uses{def:varying_bond_obc_chain}
+    Let $A$ be a varying-bond open chain of length $N$ with bond dimensions
+    $D_0,\dots,D_N$ and site matrices $A_m^i\in\C^{D_m\times D_{m+1}}$, and
+    let $\lambda_k:\{0,\dots,D_k-1\}\to\R$ for $k=0,\dots,N$. Write
+    $\Lambda_k=\diag(\lambda_k(0),\dots,\lambda_k(D_k-1))\in\C^{D_k\times D_k}$.
+    Following \cite[Theorem~1, conditions~1--3]{PerezGarcia2007Matrix}, the
+    pair $(A,\lambda)$ is in \emph{open-boundary canonical form} if
+    $\lambda_k(\alpha)>0$ for every cut $k\in\{0,\dots,N\}$ and every virtual
+    index $\alpha\in\{0,\dots,D_k-1\}$, and, for every site
+    $m\in\{0,\dots,N-1\}$ and every cut $k\in\{0,\dots,N\}$,
+    \begin{align}
+        \sum_{i=0}^{d-1} A_m^i (A_m^i)^\dagger
+         & = \Id_{D_m},
+        \label{eq:seqanc_obc_cf_right} \\
+        \sum_{i=0}^{d-1} (A_m^i)^\dagger \Lambda_m A_m^i
+         & = \Lambda_{m+1},
+        \label{eq:seqanc_obc_cf_left}  \\
+        \sum_{\alpha=0}^{D_k-1} \lambda_k(\alpha)
+         & = 1.
+        \label{eq:seqanc_obc_cf_weights}
+    \end{align}
+    Consequently, each $\Lambda_k$ is positive definite of full rank $D_k$ and
+    trace $1$, and since $D_0=D_N=1$ the endpoint matrices satisfy
+    $\Lambda_0=\Lambda_N=\Id_1$.
+\end{definition}
+
+\begin{lemma}[Cut factors and normalization of an open-boundary canonical form]
+    \label{lem:seqanc_obc_canonical_factors}
+    \lean{OBCChainTensor.IsCanonicalForm.physicalPrefixMatrix_gram,
+        OBCChainTensor.IsCanonicalForm.physicalSuffixMatrix_coisometry,
+        OBCChainTensor.IsCanonicalForm.bondDim_eq_cutRank,
+        OBCChainTensor.IsCanonicalForm.star_coeff_dotProduct_self}
+    \leanok
+    \uses{def:seqanc_obc_canonical_form,lem:obc_original_boundary_factors,def:seqanc_cut_matrix}
+    Let $(A,\lambda)$ be in open-boundary canonical form, with physical prefix
+    and suffix contractions $P_k$ and $H_k$ at cut $k\le N$ as in
+    Lemma~\ref{lem:obc_original_boundary_factors}. Then, for every $k\le N$,
+    \begin{align}
+        P_k^\dagger P_k
+         & = \Lambda_k,
+        \label{eq:seqanc_obc_cf_grams}  \\
+        H_k H_k^\dagger
+         & = \Id_{D_k},
+        \notag                          \\
+        D_k
+         & = \operatorname{rank}_k c_A,
+        \notag
+    \end{align}
+    and the represented state is normalized:
+    $\sum_\sigma |c_A(\sigma)|^2 = 1$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:quadratic_canonical_obc_physical_ranks,lem:obc_original_boundary_factors}
+    Since $\Lambda_0=\Id_1$ and every $\Lambda_k>0$ by
+    Definition~\ref{def:seqanc_obc_canonical_form}, equations
+    (\ref{eq:seqanc_obc_cf_right}) and (\ref{eq:seqanc_obc_cf_left}) satisfy
+    the hypotheses of Lemma~\ref{lem:quadratic_canonical_obc_physical_ranks},
+    giving~(\ref{eq:seqanc_obc_cf_grams}), $H_k H_k^\dagger=\Id_{D_k}$, and
+    $D_k=\operatorname{rank}_k c_A$. At $k=N$, the single column of $P_N$ is
+    $c_A$ by Lemma~\ref{lem:obc_original_boundary_factors}, so
+    \begin{align}
+        \sum_\sigma |c_A(\sigma)|^2
+         & = (P_N^\dagger P_N)_{00}
+        = (\Lambda_N)_{00} = 1.
+        \notag
+    \end{align}
+\end{proof}
+
+\begin{theorem}[Completeness and canonical form of open-boundary MPS]
+    \label{thm:seqanc_obc_canonical_completeness}
+    \lean{OBCChainTensor.exists_isCanonicalForm_of_cutRank_le,
+        OBCChainTensor.exists_isCanonicalForm_pow_half,
+        MPSPreparation.exists_isCanonicalForm_iff_cutRank_le}
+    \leanok
+    \uses{def:seqanc_obc_canonical_form,def:seqanc_cut_matrix,def:varying_bond_obc_coeff}
+    Let $N\ge 1$ and $\psi\in(\C^d)^{\otimes N}$.
+    \begin{enumerate}
+        \item If $\sum_\sigma|\psi(\sigma)|^2=1$ and
+              $\operatorname{rank}_k\psi\le D$ for every $k\le N$, then there
+              exist a varying-bond open chain $A$ with common bond bound $D$
+              and positive weights $\lambda$ such that $c_A=\psi$,
+              $D_k=\operatorname{rank}_k\psi$ for every $k\le N$, and
+              $(A,\lambda)$ is in open-boundary canonical form.
+        \item In particular, every normalized state
+              $\psi\in(\C^d)^{\otimes N}$ admits an open-boundary canonical
+              form with common bond bound $d^{\lfloor N/2\rfloor}$ and bond
+              dimensions $D_k=\operatorname{rank}_k\psi$
+              \cite[Theorem~1]{PerezGarcia2007Matrix}.
+        \item For any $D\in\N$, $\psi$ admits an open-boundary canonical form
+              with common bond bound $D$ if and only if
+              $\sum_\sigma|\psi(\sigma)|^2=1$ and
+              $\operatorname{rank}_k\psi\le D$ for every $k\le N$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:obc_schmidt_canonical,lem:quadratic_canonical_obc_physical_ranks,thm:seqanc_cut_rank_bounds,thm:seqanc_cut_rank_lower,lem:seqanc_obc_canonical_factors}
+    For (1), Theorem~\ref{thm:obc_schmidt_canonical} yields a chain $B$ with
+    $c_B=\psi$, bond dimensions $D_k=\operatorname{rank}_k\psi$, and diagonal
+    positive-definite unit-trace matrices $\Lambda_k=\diag(\lambda_k)$
+    satisfying~(\ref{eq:seqanc_obc_cf_right})--(\ref{eq:seqanc_obc_cf_weights}).
+    Since $D_k=\operatorname{rank}_k\psi\le D$, replacing the recorded common
+    bound by $D$ via Lemma~\ref{lem:quadratic_canonical_obc_physical_ranks}
+    retains the site matrices and coefficients and gives $(A,\lambda)$ with
+    bound $D$. For (2), normalization on $N\ge 1$ sites forces $d\ge 1$, so
+    $\operatorname{rank}_k\psi\le d^{\lfloor N/2\rfloor}$ by
+    Lemma~\ref{thm:seqanc_cut_rank_bounds}, and (1) applies. For (3), the
+    backward direction is (1), while the forward direction follows from
+    Lemma~\ref{lem:seqanc_obc_canonical_factors} (normalization) and
+    Lemma~\ref{thm:seqanc_cut_rank_lower}
+    ($\operatorname{rank}_k c_A\le D_k\le D$).
+\end{proof}
+
+\begin{lemma}[Schmidt decomposition and reduced density spectrum]
+    \label{lem:seqanc_obc_canonical_spectrum}
+    \lean{OBCChainTensor.schmidtLeftMatrix,
+        OBCChainTensor.IsCanonicalForm.schmidtLeftMatrix_conjTranspose_mul_self,
+        OBCChainTensor.IsCanonicalForm.physicalPrefixMatrix_eq_schmidtLeftMatrix_mul_sqrt,
+        OBCChainTensor.IsCanonicalForm.cutMatrix_eq_schmidtDecomposition,
+        OBCChainTensor.IsCanonicalForm.regionState_eq_schmidtLeftMatrix_mul_diagonal,
+        OBCChainTensor.IsCanonicalForm.nonzero_eigenvalues_regionState_eq}
+    \leanok
+    \uses{def:seqanc_obc_canonical_form,lem:obc_original_boundary_factors,def:seqanc_cut_matrix}
+    Let $(A,\lambda)$ be in open-boundary canonical form, and at each cut
+    $k\le N$ define the rescaled prefix matrix
+    $V_k = P_k \Lambda_k^{-1/2}$. Then $V_k$ is a column isometry, the cut
+    matrix $M_k$ of $c_A$ admits the explicit Schmidt factorization, and the
+    reduced density operator $\rho_k=\Tr_{k,\dots,N-1}\ketbra{c_A}{c_A}$
+    satisfies
+    \begin{align}
+        V_k^\dagger V_k
+         & = \Id_{D_k},
+        \notag                          \\
+        M_k
+         & = V_k \Lambda_k^{1/2} H_k,
+        \notag                          \\
+        \rho_k
+         & = V_k \Lambda_k V_k^\dagger.
+        \notag
+    \end{align}
+    As multisets with multiplicity, the nonzero eigenvalues of $\rho_k$ equal
+    the diagonal entries of $\Lambda_k$
+    \cite[Section~3.1]{PerezGarcia2007Matrix}.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:seqanc_obc_canonical_factors,lem:obc_original_boundary_factors}
+    Since $\lambda_k(\alpha)>0$, the diagonal matrix $\Lambda_k^{-1/2}$ is
+    Hermitian and satisfies $\Lambda_k^{-1/2}\Lambda_k\Lambda_k^{-1/2}=\Id_{D_k}$
+    and $\Lambda_k^{-1/2}\Lambda_k^{1/2}=\Id_{D_k}$. By~(\ref{eq:seqanc_obc_cf_grams})
+    in Lemma~\ref{lem:seqanc_obc_canonical_factors},
+    \begin{align}
+        V_k^\dagger V_k
+         & = \Lambda_k^{-1/2}(P_k^\dagger P_k)\Lambda_k^{-1/2}
+        = \Lambda_k^{-1/2}\Lambda_k\Lambda_k^{-1/2}
+        = \Id_{D_k},
+        \notag                                                 \\
+        P_k
+         & = V_k\Lambda_k^{1/2},
+        \notag                                                 \\
+        M_k
+         & = P_k H_k = V_k \Lambda_k^{1/2} H_k,
+        \notag
+    \end{align}
+    where $M_k=P_k H_k$ is Lemma~\ref{lem:obc_original_boundary_factors}. Using
+    $\rho_k=M_k M_k^\dagger$ and $H_k H_k^\dagger=\Id_{D_k}$ gives
+    \begin{align}
+        \rho_k
+         & = P_k (H_k H_k^\dagger) P_k^\dagger
+        = P_k P_k^\dagger
+        = V_k \Lambda_k V_k^\dagger.
+        \notag
+    \end{align}
+    For the spectrum, the rectangular characteristic-polynomial identity
+    applied to $\rho_k=P_k P_k^\dagger$ and $\Lambda_k=P_k^\dagger P_k$ gives
+    \begin{align}
+        X^{D_k}\,\det(X\Id - \rho_k)
+         & = X^{d^k}\,\det(X\Id - \Lambda_k).
+        \notag
+    \end{align}
+    Taking multisets of complex roots and filtering out $0$ removes the powers
+    of $X$, leaving the nonzero eigenvalues of $\rho_k$ on the left and all
+    diagonal entries $\lambda_k(\alpha)>0$ of $\Lambda_k$ on the right.
+\end{proof}
+
+\begin{theorem}[Uniqueness of the open-boundary canonical form]
+    \label{thm:seqanc_obc_canonical_uniqueness}
+    \lean{OBCChainTensor.IsCanonicalForm.spectrum_multiset_eq_of_coeff_eq,
+        OBCChainTensor.IsCanonicalForm.exists_unitary_gauge_of_coeff_eq}
+    \leanok
+    \uses{def:seqanc_obc_canonical_form,def:varying_bond_obc_coeff}
+    Let $(A,\lambda^A)$ and $(B,\lambda^B)$ be two open-boundary canonical
+    forms of the same state, $c_A=c_B$. Then for every cut $k\le N$,
+    $D_k^A=D_k^B$ and the multisets of diagonal weights $\lambda^A_k$ and
+    $\lambda^B_k$ coincide. In addition, there exist unitary matrices
+    $U_k\in\C^{D_k^A\times D_k^B}$ with trivial endpoint entries
+    $(U_0)_{ab}=(U_N)_{ab}=1$ such that, for every cut $k\le N$, every
+    site $m<N$, and every physical index $i<d$,
+    \begin{align}
+        U_k U_k^\dagger
+         & = \Id_{D_k^A},
+        \label{eq:seqanc_obc_cf_uniq_right}                 \\
+        U_k^\dagger U_k
+         & = \Id_{D_k^B},
+        \label{eq:seqanc_obc_cf_uniq_left}                  \\
+        U_k^\dagger \Lambda^A_k U_k
+         & = \Lambda^B_k,
+        \label{eq:seqanc_obc_cf_uniq_diag}                  \\
+        (U_k)_{\alpha\beta}\ne 0
+         & \implies \lambda^A_k(\alpha)=\lambda^B_k(\beta),
+        \label{eq:seqanc_obc_cf_uniq_block}                 \\
+        B_m^i
+         & = U_m^\dagger A_m^i U_{m+1}.
+        \label{eq:seqanc_obc_cf_uniq_site}
+    \end{align}
+    Thus the open-boundary canonical form is unique up to permutations and
+    unitary rotations within degenerate Schmidt subspaces
+    \cite[Section~3.1]{PerezGarcia2007Matrix}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:seqanc_obc_canonical_factors,lem:obc_original_boundary_factors,lem:quadratic_canonical_obc_physical_ranks,lem:seqanc_obc_canonical_spectrum}
+    Lemma~\ref{lem:seqanc_obc_canonical_factors} gives
+    $D_k^A=\operatorname{rank}_k c_A=\operatorname{rank}_k c_B=D_k^B$, and
+    Lemma~\ref{lem:seqanc_obc_canonical_spectrum} identifies both weight
+    multisets with the nonzero eigenvalues of $\rho_k$. Let $P^A_k,H^A_k$ and
+    $P^B_k,H^B_k$ be the physical prefix and suffix factors of $A$ and $B$, and
+    set $U_k = H^A_k (H^B_k)^\dagger$. Since
+    $P^A_k H^A_k = M_k = P^B_k H^B_k$ by
+    Lemma~\ref{lem:obc_original_boundary_factors} and
+    $H^A_k (H^A_k)^\dagger=\Id$, $H^B_k (H^B_k)^\dagger=\Id$ by
+    Lemma~\ref{lem:seqanc_obc_canonical_factors},
+    \begin{align}
+        P^A_k U_k
+         & = (P^A_k H^A_k)(H^B_k)^\dagger
+        = P^B_k (H^B_k (H^B_k)^\dagger) = P^B_k,
+        \label{eq:seqanc_obc_cf_prefix_transport}
+    \end{align}
+    and symmetrically $P^B_k U_k^\dagger = P^A_k$. Therefore
+    \begin{align}
+        \Lambda^A_k (U_k U_k^\dagger)
+         & = (P^A_k)^\dagger (P^A_k U_k) U_k^\dagger
+        = (P^A_k)^\dagger P^A_k = \Lambda^A_k,
+        \notag
+    \end{align}
+    and cancelling the invertible positive-definite matrix $\Lambda^A_k$ gives
+    (\ref{eq:seqanc_obc_cf_uniq_right}); the same calculation with
+    $\Lambda^B_k$ gives~(\ref{eq:seqanc_obc_cf_uniq_left}).
+    Applying~(\ref{eq:seqanc_obc_cf_prefix_transport}) yields
+    \begin{align}
+        U_k^\dagger \Lambda^A_k U_k
+         & = (P^A_k U_k)^\dagger (P^A_k U_k)
+        = (P^B_k)^\dagger P^B_k = \Lambda^B_k,
+        \notag
+    \end{align}
+    which is~(\ref{eq:seqanc_obc_cf_uniq_diag}). Multiplying on the left by
+    $U_k$ gives $\Lambda^A_k U_k = U_k \Lambda^B_k$, whose $(\alpha,\beta)$
+    entry reads $(\lambda^A_k(\alpha)-\lambda^B_k(\beta))(U_k)_{\alpha\beta}=0$,
+    proving~(\ref{eq:seqanc_obc_cf_uniq_block}). Evaluating
+    (\ref{eq:seqanc_obc_cf_prefix_transport}) at $k=0$ and the definition of
+    $U_N$ using the scalar endpoint identities of
+    Lemmas~\ref{lem:obc_original_boundary_factors}
+    and~\ref{lem:quadratic_canonical_obc_physical_ranks} gives
+    $(U_0)_{ab}=(U_N)_{ab}=1$. Finally, the prefix recurrence of
+    Lemma~\ref{lem:obc_original_boundary_factors} together with
+    (\ref{eq:seqanc_obc_cf_prefix_transport}) implies
+    \begin{align}
+        P^A_m (A_m^i U_{m+1})
+         & = P^B_m B_m^i = P^A_m (U_m B_m^i)
+        \notag
+    \end{align}
+    for every site $m$ and letter $i$; multiplying on the left by
+    $(P^A_m)^\dagger$, cancelling the strictly positive diagonal entries of
+    $\Lambda^A_m$, and left-multiplying by $U_m^\dagger$
+    gives~(\ref{eq:seqanc_obc_cf_uniq_site}).
+\end{proof}
 
 \section{Sequential generation without an ancilla}
 

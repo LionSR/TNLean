@@ -8,6 +8,7 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.Preparation.Sequential
 
+import TNLean.MPS.Preparation.Sequential.OBCCanonicalForm
 import TNLean.MPS.Preparation.Sequential.Sequential
 import TNLean.MPS.Preparation.Sequential.SequentialNoAncilla
 import TNLean.MPS.Preparation.Sequential.SequentialResources
