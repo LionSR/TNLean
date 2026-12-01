@@ -404,7 +404,7 @@ vector of \cite{Wahl2014Symmetries}
         TNLean.PEPS.chiralBloch_norm_sq,
         TNLean.PEPS.chiralBloch_half_eq}
     \leanok
-    \uses{thm:gfp_schur_purity,lem:gfp_chiral_fiducial_pure,lem:gfp_chiral_bond_pure,lem:gfp_virtual_det,def:gfp_physical_bloch}
+    \uses{def:gfp_covariance_matrix,def:gfp_physical_bloch}
     Let $k = (k_x, k_y) \in \R^2$.
     \begin{enumerate}
         \item For every $\lambda \in (0, 1)$, whenever
@@ -525,7 +525,7 @@ vector of \cite{Wahl2014Symmetries}
         TNLean.PEPS.chiralBlochDy_tendsto_zero,
         TNLean.PEPS.chiralBlochDz_tendsto_neg_one}
     \leanok
-    \uses{def:gfp_physical_bloch,lem:gfp_virtual_det}
+    \uses{def:gfp_physical_bloch}
     For every $\lambda \in (0, 1)$, the Bloch vector extends continuously across
     the singular point $(0, 0)$:
     \begin{align}
@@ -568,7 +568,7 @@ vector of \cite{Wahl2014Symmetries}
     \lean{TNLean.PEPS.chiralBlochDx_not_differentiableAt_zero,
         TNLean.PEPS.chiralBlochDy_not_differentiableAt_zero}
     \leanok
-    \uses{def:gfp_virtual_matrix,def:gfp_physical_bloch}
+    \uses{def:gfp_physical_bloch}
     For every $\lambda \in (0, 1)$, neither $d_x(\lambda, \cdot)$ nor
     $d_y(\lambda, \cdot)$ is Fr\'echet differentiable at $(0, 0)$.
 \end{theorem}
