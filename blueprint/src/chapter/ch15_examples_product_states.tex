@@ -135,11 +135,10 @@ translation-invariant specialization and its periodic closure.
 \begin{proof}
     \leanok
     For every spectator word $w$, the first bond and then the original pin give
-    \[
-        \psi(0,1,w)
-        = s_0\psi(0,0,w)+r_0\psi(1,0,w)
-        = (s_0+r_0z_0)\psi(0,0,w).
-    \]
+    \begin{align}
+        \psi(0,1,w) &= s_0\psi(0,0,w)+r_0\psi(1,0,w) \notag \\
+        &= (s_0+r_0z_0)\psi(0,0,w). \notag
+    \end{align}
 \end{proof}
 
 \begin{theorem}[Ground line of a pinned affine chain]\label{thm:affine_qubit_ground_line}
@@ -157,10 +156,10 @@ translation-invariant specialization and its periodic closure.
     first spin using its pin, gives $\psi(\sigma)=\psi(0,\ldots,0)v(\sigma)$.
     Conversely, the first factor of $v$ gives the input pin. For bond $i$
     and spectator word $w$, its three tested coefficients obey
-    \[
+    \begin{align}
         v(01,w)-s_i v(00,w)-r_i v(10,w)
-        = (z_{i+1}-s_i-r_i z_i)v(00,w)=0,
-    \]
+        &= (z_{i+1}-s_i-r_i z_i)v(00,w)=0, \notag
+    \end{align}
     where the two displayed bits occupy sites $i,i+1$.
 \end{proof}
 
@@ -179,10 +178,10 @@ translation-invariant specialization and its periodic closure.
     factor into the two product vectors times a scalar $c\ne 0$.
     Let $z,w$ be their final parameters, and let $f(\sigma,\tau)$ be the
     product of the amplitudes on the spectator spins. The tested difference is
-    \[
+    \begin{align}
         \psi(01;\sigma,\tau)-\psi(10;\sigma,\tau)
-        = c(w-z)f(\sigma,\tau).
-    \]
+        &= c(w-z)f(\sigma,\tau). \notag
+    \end{align}
     Taking both spectator words all zero gives $f=1$, so passing the
     comparison forces $z=w$. The same identity proves the converse.
 \end{proof}
@@ -193,9 +192,9 @@ translation-invariant specialization and its periodic closure.
     \uses{def:affine_qubit_constraints}
     On the product of the two spinors with parameters $z,w\in\mathbb C$,
     the normalized expectation of the antisymmetric projector is
-    \[
-        \frac{|w-z|^2}{2(1+|z|^2)(1+|w|^2)}.
-    \]
+    \begin{align}
+        \frac{|w-z|^2}{2(1+|z|^2)(1+|w|^2)}. \notag
+    \end{align}
 \end{lemma}
 \begin{proof}
     \leanok
