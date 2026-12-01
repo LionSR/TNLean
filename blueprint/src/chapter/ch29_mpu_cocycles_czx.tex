@@ -983,7 +983,7 @@ Hamiltonian paths is recorded in
 \end{lemma}
 \begin{proof}\leanok
     Pin all qubits outside the two disjoint interior spanning windows
-    $[2W+2,2W+1+\ell]$ and $[4W+5+\ell,4W+4+2\ell]$ and the two support arcs
+    $[2W+3,2W+2+\ell]$ and $[4W+6+\ell,4W+5+2\ell]$ and the two support arcs
     $C_L,C_R$ to $0$. Evaluating the state identity at words $u_1,u_2\in\{0,1\}^\ell$
     in those two windows turns the trace into a contraction of two bond
     matrices $A_L$ and $A_R$ (built from $E_L$ and $E_R$ against $S$) against
@@ -1022,15 +1022,16 @@ Hamiltonian paths is recorded in
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    For the first part, $\chi(\omega)^2=\chi(\omega)$ evaluated at
-    $g_1^2=1$ equals $1$; when $\chi(\omega)=1$, choosing square roots of
+    For the first part, multiplicativity of the commutator pairing in its first
+    argument together with $g_1^2=1$ yields $\chi(\omega)^2=1$; when $\chi(\omega)=1$, choosing square roots of
     $\omega(1,1)\omega(g_1,g_1)$ and $\omega(1,1)\omega(g_2,g_2)$ in $\C^\times$
     constructs an explicit $1$-cochain trivializing $\omega$, and applying this
     to $\omega_1/\omega_2$ gives the equality criterion. For the second part,
     for each pair of boundary bits $(a,b)$ expand
-    $(-1)^b\rho(g_1)S(a,u,b)$ and $S(a,u,b)\rho(g_1)^{-1}$ in the spanning
-    family $\{S(a,u',b)\}_{u'}$ and project the coefficients onto the
-    $\pm 1$ controlled-$Z$ parity sector matching $\chi(\omega)$; the resulting
+    $S(a,u,b)\rho(g_1)$ on the left window and $\rho(g_1)^{-1}S(a,u,b)$ on
+    the right window in the spanning family $\{S(a,u',b)\}_{u'}$, projecting
+    the left coefficients onto the $\pm 1$ controlled-$Z$ parity sector
+    matching $\chi(\omega)$; the resulting
     window-conditional operators $O_L$ and $O_R$ have the required supports,
     charge $\chi(\omega)$, and action on $\ket{\psi_{\mathrm{SI}}(S,N)}$.
 \end{proof}
