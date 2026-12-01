@@ -310,6 +310,35 @@ non-canonical physical Gram matrix (\ref{eq:mea_polar}) is not scalar, showing
 that the scalar physical Gram hypothesis is sharp for arbitrary-bond mixed
 endpoint families.
 
+\section{The prescribed periodic ground line}
+\label{sec:mea_periodic_ground_line}
+The same example detects a failure using only the periodic generator $O_N$.
+Let $A(t)$ be the mixed interpolation with weight $1-t$ on the first
+corner and $t$ on the second, and let $\psi_{t,N}$ be its periodic MPS.
+For $N=m+3$, number each letter $(i,j)$ by $3i+j$. With $B=A_0^{00}$,
+the crossed indices in the three-letter word $6,0,2$ select $B_{00}=2$.
+For $O_N^\dagger\psi_{t,N}$ they select
+$(Q^T B Q^T)_{00}=56$. Each preceding letter $8$ contributes a factor
+$t$. The coefficients at $8^m602$ are therefore
+$2t^{m+1}(1-t)^2$ and $56t^{m+1}(1-t)^2$, whereas the coefficients
+at $8^m888$ agree and equal $t^{m+3}$. For $0<t<1$, these comparisons
+show that $O_N^\dagger\psi_{t,N}$ is linearly independent of $\psi_{t,N}$.
+Any Hermitian matrix commuting with $O_N$ also commutes with its adjoint.
+If its eigenspace contains $\psi_{t,N}$, that eigenspace therefore has
+dimension at least two. In particular the prescribed mixed MPS cannot
+span the unique ground space of a Hermitian Hamiltonian commuting with
+this particular generator, for any $N\geq3$.
+\footnote{\leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.mixedMPO_adjoint_not_proportional}
+    and \leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.not_exists_hermitian_mixedMPO_simple_eigenline}
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedPeriodicGroundLineObstruction}.}
+The choice of generator on mixed sectors matters. In the coordinates of
+equation~(\ref{eq:mea_virtual}) the first endpoint is a virtual similarity
+of the ordinary matrix-unit tensor. The fixed-point bond interpolation of
+Schuch, P\'erez-Garc\'ia and Cirac, arXiv:1010.3732, Section~II.F.2,
+with on-site generator $z\otimes z$ for $z=\operatorname{diag}(1,-1,1)$,
+connects these endpoint states. Each independent bond projector has a
+one-dimensional kernel and the bond product has gap one.
+
 \bibliographystyle{alpha}
 \bibliography{references}
 \end{document}

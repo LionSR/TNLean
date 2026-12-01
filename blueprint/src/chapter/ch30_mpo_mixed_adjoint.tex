@@ -143,6 +143,32 @@ without reversing the virtual order.
     $E_{00},3E_{01},3E_{10},E_{11}$, which span the virtual matrix algebra.
 \end{proof}
 
+\begin{proposition}[Periodic obstruction for the prescribed mixed ground line]
+    \label{prop:mpo_mixed_periodic_ground_line_obstruction}
+    \lean{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.mixedMPO_adjoint_not_proportional,
+        MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.not_exists_hermitian_mixedMPO_simple_eigenline}
+    \leanok
+    \uses{lem:mpo_mixed_endpoint_adjoint_obstruction}
+    Let $O_N$ be the prescribed mixed periodic generator for the involutive
+    endpoints of Lemma~\ref{lem:mpo_mixed_endpoint_adjoint_obstruction},
+    and let $\psi_{t,N}$ be the corresponding mixed periodic MPS.
+    For $0<t<1$ and $N\geq3$, the vector $O_N^\dagger\psi_{t,N}$ lies
+    outside $\mathbb C\psi_{t,N}$. Consequently every Hermitian matrix
+    commuting with $O_N$ for which $\psi_{t,N}$ is an eigenvector
+    has an eigenspace of dimension at least two at that eigenvalue.
+\end{proposition}
+\begin{proof}
+    \leanok
+    Number the mixed letters $(i,j)$ by $3i+j$ starting at zero and
+    write $m=N-3$. At the word $8^m 888$ both vectors have coefficient
+    $t^{m+3}$. At $8^m 602$ their coefficients are respectively
+    $56t^{m+1}(1-t)^2$ and $2t^{m+1}(1-t)^2$, in the order
+    $O_N^\dagger\psi_{t,N},\psi_{t,N}$. The first comparison fixes a
+    putative proportionality constant at one, and the second excludes it.
+    A Hermitian matrix commuting with $O_N$ also commutes with
+    $O_N^\dagger$, so the two vectors belong to the same eigenspace.
+\end{proof}
+
 \begin{lemma}[Polar compression preserves the mixed adjoint obstruction]
     \label{lem:mpo_arbitrary_mixed_endpoint_adjoint_obstruction}
     \lean{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.det_endpointGramFactor,
