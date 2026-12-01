@@ -121,29 +121,9 @@ private lemma mem_groundSpace_three_iff (u : NSiteSpace (Fin 2) 3) :
 orthogonal projector onto \(\mathcal G_3^\perp\). -/
 theorem majumdarGhoshTerm_shift_eq_parentInteraction :
     (4 / 3 : ℂ) • (majumdarGhoshTerm + (3 / 8 : ℂ) • LinearMap.id) =
-      parentInteraction majumdarGhoshTensor 3 := by
-  set Q := 𝐐 with hQ
-  set e := WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin 2) 3)
-  set G := ((groundSpace majumdarGhoshTensor 3).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
-  have hker : ∀ u, u ∈ G ↔ Q (e u) = 0 := fun u => by
-    rw [mem_map_groundSpace_iff, mem_groundSpace_three_iff]
-  have hperp : ∀ v, e.symm (Q v) ∈ Gᗮ := by
-    intro v
-    rw [Submodule.mem_orthogonal]
-    intro u hu
-    have h := majumdarGhoshTerm_shift_symm (e u) v
-    rw [← hQ, (hker u).1 hu] at h
-    rw [← e.symm_apply_apply u, inner_withLpLinearEquiv_symm, h]
-    simp
-  have hin : ∀ v, e.symm v - e.symm (Q v) ∈ G := by
-    intro v
-    have h := majumdarGhoshTerm_shift_idem v
-    rw [← hQ] at h
-    rw [hker, ← map_sub, e.apply_symm_apply, map_sub, h, sub_self]
-  refine LinearMap.ext fun v => ?_
-  change Q v = e (Gᗮ.starProjection (e.symm v))
-  rw [Submodule.eq_starProjection_of_mem_orthogonal (hperp v)
-    (Submodule.le_orthogonal_orthogonal G (hin v)), e.apply_symm_apply]
+      parentInteraction majumdarGhoshTensor 3 :=
+  parentInteraction_eq_of_symm_idem_ker majumdarGhoshTerm_shift_symm majumdarGhoshTerm_shift_idem
+    mem_groundSpace_three_iff
 
 /-! ### The periodic Hamiltonian -/
 

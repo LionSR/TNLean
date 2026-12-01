@@ -165,29 +165,9 @@ two-site parent interaction of `akltTensor`, the orthogonal projector onto
 \(\mathcal G_2^\perp\). -/
 theorem akltBondTerm_shift_eq_parentInteraction :
     (1 / 2 : ℂ) • (akltBondTerm + (2 / 3 : ℂ) • LinearMap.id) =
-      parentInteraction akltTensor 2 := by
-  set Q := 𝐐 with hQ
-  set e := WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin 3) 2)
-  set G := ((groundSpace akltTensor 2).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
-  have hker : ∀ u, u ∈ G ↔ Q (e u) = 0 := fun u => by
-    rw [mem_map_groundSpace_iff, mem_aklt_groundSpace_two_iff_shift]
-  have hperp : ∀ v, e.symm (Q v) ∈ Gᗮ := by
-    intro v
-    rw [Submodule.mem_orthogonal]
-    intro u hu
-    have h := akltBondTerm_shift_symm (e u) v
-    rw [← hQ, (hker u).1 hu] at h
-    rw [← e.symm_apply_apply u, inner_withLpLinearEquiv_symm, h]
-    simp
-  have hin : ∀ v, e.symm v - e.symm (Q v) ∈ G := by
-    intro v
-    have h := akltBondTerm_shift_idem v
-    rw [← hQ] at h
-    rw [hker, ← map_sub, e.apply_symm_apply, map_sub, h, sub_self]
-  refine LinearMap.ext fun v => ?_
-  change Q v = e (Gᗮ.starProjection (e.symm v))
-  rw [Submodule.eq_starProjection_of_mem_orthogonal (hperp v)
-    (Submodule.le_orthogonal_orthogonal G (hin v)), e.apply_symm_apply]
+      parentInteraction akltTensor 2 :=
+  parentInteraction_eq_of_symm_idem_ker akltBondTerm_shift_symm akltBondTerm_shift_idem
+    mem_aklt_groundSpace_two_iff_shift
 
 /-! ### The spin-2 projector -/
 

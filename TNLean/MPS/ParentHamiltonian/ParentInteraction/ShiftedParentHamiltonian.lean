@@ -21,14 +21,59 @@ eigenspace of \(H\) for \(-c\) is the kernel of the parent Hamiltonian.
   real and at least \(-c\) when \(c\) is real
 * `MPSTensor.eigenspace_neg_eq_ker_of_add_eq_smul_parentHamiltonian` : the eigenspace
   of \(H\) for \(-c\) is the kernel of the parent Hamiltonian
+* `MPSTensor.parentInteraction_eq_of_symm_idem_ker` : an \(\ell^2\)-symmetric
+  idempotent endomorphism of the \(L\)-site coefficient space with kernel
+  `groundSpace A L` equals `parentInteraction A L`
+* `MPSTensor.hasEigenvalue_of_eigenspace_finrank_ne_zero` : a scalar whose
+  eigenspace has nonzero finite dimension is an eigenvalue
 -/
 
-open scoped ComplexOrder
+open scoped ComplexConjugate ComplexOrder
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {A : MPTensor α (Fin D)} {L N : ℕ}
-    [NeZero N]
+/-- If the \(\mu\)-eigenspace of an endomorphism `T` has nonzero finite dimension,
+then \(\mu\) is an eigenvalue of `T`. -/
+theorem hasEigenvalue_of_eigenspace_finrank_ne_zero {𝕜 : Type*} [Field 𝕜]
+    {V : Type*} [AddCommGroup V] [Module 𝕜 V] {T : Module.End 𝕜 V} {μ : 𝕜}
+    (h : Module.finrank 𝕜 (Module.End.eigenspace T μ) ≠ 0) :
+    Module.End.HasEigenvalue T μ := by
+  rw [Module.End.hasEigenvalue_iff]
+  intro hbot
+  rw [hbot, finrank_bot] at h
+  exact h rfl
+
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+
+omit [DecidableEq α] in
+/-- An endomorphism of the \(L\)-site coefficient space that is symmetric for the
+\(\ell^2\) pairing, idempotent, and has kernel equal to `groundSpace A L` is the
+canonical parent interaction `parentInteraction A L`. -/
+theorem parentInteraction_eq_of_symm_idem_ker {A : MPTensor α (Fin D)} {L : ℕ}
+    {Q : NSiteSpace α L →ₗ[ℂ] NSiteSpace α L}
+    (hsymm : ∀ f g, ∑ σ, conj (f σ) * Q g σ = ∑ σ, conj (Q f σ) * g σ)
+    (hidem : ∀ v, Q (Q v) = Q v)
+    (hker : ∀ v, v ∈ groundSpace A L ↔ Q v = 0) :
+    Q = parentInteraction A L := by
+  set e := WithLp.linearEquiv 2 ℂ (NSiteSpace α L)
+  set G := (groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap
+  have hkerG : ∀ u, u ∈ G ↔ Q (e u) = 0 := fun u => by
+    rw [mem_map_groundSpace_iff, hker]
+  have hperp : ∀ v, e.symm (Q v) ∈ Gᗮ := fun v => by
+    rw [Submodule.mem_orthogonal]
+    intro u hu
+    have h := hsymm (e u) v
+    rw [(hkerG u).1 hu] at h
+    rw [← e.symm_apply_apply u, inner_withLpLinearEquiv_symm, h]
+    simp
+  have hin : ∀ v, e.symm v - e.symm (Q v) ∈ G := fun v => by
+    rw [hkerG, ← map_sub, e.apply_symm_apply, map_sub, hidem v, sub_self]
+  refine LinearMap.ext fun v => ?_
+  change Q v = e (Gᗮ.starProjection (e.symm v))
+  rw [Submodule.eq_starProjection_of_mem_orthogonal (hperp v)
+    (Submodule.le_orthogonal_orthogonal G (hin v)), e.apply_symm_apply]
+
+variable {A : MPTensor α (Fin D)} {L N : ℕ} [NeZero N]
   {H : NSiteSpace α N →ₗ[ℂ] NSiteSpace α N} {c s : ℂ}
 
 /-- If \(H+c=s\,H_{\mathrm{parent}}\) with \(s\ge0\), then \(H+c\), transported to the

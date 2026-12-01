@@ -189,25 +189,8 @@ private lemma parentInteraction_three_eq_of_eigenspace {D : ℕ} (A : MPSTensor 
     parentInteraction A 3 = (1 / 2 : ℂ) • (LinearMap.id - ε • clusterStabilizer) := by
   set Q : NSiteSpace (Fin 2) 3 →ₗ[ℂ] NSiteSpace (Fin 2) 3 :=
     (1 / 2 : ℂ) • (LinearMap.id - ε • clusterStabilizer) with hQ
-  set e := WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin 2) 3)
-  set G := (groundSpace A 3).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap
-  have hker : ∀ u, u ∈ G ↔ Q (e u) = 0 := fun u => by
-    rw [mem_map_groundSpace_iff, hgs, Module.End.mem_eigenspace_iff, hQ]
-    constructor
-    · intro h
-      simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply]
-      change (1 / 2 : ℂ) • (e u - ε • clusterStabilizer (e u)) = 0
-      rw [h, smul_smul, hεsq, one_smul, sub_self, smul_zero]
-    · intro h
-      simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply] at h
-      have heq : ε • clusterStabilizer (e u) = e u :=
-        (sub_eq_zero.mp ((smul_eq_zero.mp h).resolve_left (by norm_num))).symm
-      calc
-        clusterStabilizer (e u) = (ε * ε) • clusterStabilizer (e u) := by rw [hεsq, one_smul]
-        _ = ε • (ε • clusterStabilizer (e u)) := mul_smul ε ε _
-        _ = ε • e u := by rw [heq]
-  have hQsymm : ∀ f g : NSiteSpace (Fin 2) 3,
-      ∑ s, conj (f s) * Q g s = ∑ s, conj (Q f s) * g s := fun f g => by
+  refine (parentInteraction_eq_of_symm_idem_ker ?_ ?_ ?_).symm
+  · intro f g
     have hK := clusterStabilizer_l2_symm f g
     simp only [hQ, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply, Pi.smul_apply,
       Pi.sub_apply, smul_eq_mul, mul_sub, sub_mul, Finset.sum_sub_distrib, map_mul, map_sub,
@@ -223,7 +206,7 @@ private lemma parentInteraction_three_eq_of_eigenspace {D : ℕ} (A : MPSTensor 
         (1 / 2 : ℂ) * ε * ∑ s, conj (clusterStabilizer f s) * g s := by
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
     rw [h1, h2, h3, h4, hK]
-  have hQidem : ∀ v, Q (Q v) = Q v := fun v => by
+  · intro v
     have hsq : clusterStabilizer (clusterStabilizer v) = v :=
       LinearMap.congr_fun clusterStabilizer_comp_self v
     simp only [hQ, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply, map_smul,
@@ -231,19 +214,21 @@ private lemma parentInteraction_three_eq_of_eigenspace {D : ℕ} (A : MPSTensor 
     ext s
     simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
     linear_combination ((1 / 4 : ℂ) * v s) * hεsq
-  have hperp : ∀ v, e.symm (Q v) ∈ Gᗮ := fun v => by
-    rw [Submodule.mem_orthogonal]
-    intro u hu
-    have h := hQsymm (e u) v
-    rw [(hker u).1 hu] at h
-    rw [← e.symm_apply_apply u, inner_withLpLinearEquiv_symm, h]
-    simp
-  have hin : ∀ v, e.symm v - e.symm (Q v) ∈ G := fun v => by
-    rw [hker, ← map_sub, e.apply_symm_apply, map_sub, hQidem v, sub_self]
-  refine LinearMap.ext fun v => ?_
-  change e (Gᗮ.starProjection (e.symm v)) = Q v
-  rw [← (Submodule.eq_starProjection_of_mem_orthogonal (hperp v)
-    (Submodule.le_orthogonal_orthogonal G (hin v))).symm, e.apply_symm_apply]
+  · intro v
+    rw [hgs, Module.End.mem_eigenspace_iff, hQ]
+    constructor
+    · intro h
+      simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply]
+      change (1 / 2 : ℂ) • (v - ε • clusterStabilizer v) = 0
+      rw [h, smul_smul, hεsq, one_smul, sub_self, smul_zero]
+    · intro h
+      simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply] at h
+      have heq : ε • clusterStabilizer v = v :=
+        (sub_eq_zero.mp ((smul_eq_zero.mp h).resolve_left (by norm_num))).symm
+      calc
+        clusterStabilizer v = (ε * ε) • clusterStabilizer v := by rw [hεsq, one_smul]
+        _ = ε • (ε • clusterStabilizer v) := mul_smul ε ε _
+        _ = ε • v := by rw [heq]
 
 /-- Bridge: the canonical three-site parent interaction of `clusterTensor` is
 the stabilizer projector \(\tfrac12(I - Z_0 X_1 Z_2)\).
@@ -271,16 +256,19 @@ theorem clusterSource_parentInteraction_three_eq :
 
 /-- The translation-invariant three-body cluster stabilizer interaction on a
 periodic ring of \(N\) qubits, placing \(-Z_i X_{i+1} Z_{i+2}\) on each cyclic
-three-site window. -/
+three-site window when \(N \ge 3\) (and zero on degenerate rings \(N < 3\),
+where the three-site window exceeds the ring length). -/
 noncomputable abbrev clusterRingInteraction (N : ℕ) [NeZero N] :=
   ManyBody.Interaction.translationInvariant (α := Fin 2) N
     (LinearMap.toMatrix' (-clusterStabilizer))
 
 /-- Source: arXiv:quant-ph/0608197, `Papers/quant-ph_0608197/MPSarchive.tex`
-lines 374--387 (in the \(+1\)-stabilizer convention of `clusterTensor`). The
-periodic cluster stabilizer Hamiltonian
-\(H_{\mathrm{cluster}, N} = -\sum_{i=0}^{N-1} Z_i X_{i+1} Z_{i+2}\) on a ring of
-\(N\) qubits. -/
+lines 374--387 (in the \(+1\)-stabilizer convention of `clusterTensor`). For
+\(N \ge 3\), the periodic cluster stabilizer Hamiltonian
+\(H_{\mathrm{cluster}, N} = -\sum_{i=0}^{N-1} Z_i X_{i+1} Z_{i+2}\) on a ring
+of \(N\) qubits; for \(N < 3\), the underlying translation-invariant
+interaction zeroes three-site windows exceeding the ring length, so
+`clusterHamiltonian N = 0`. -/
 def clusterHamiltonian (N : ℕ) [NeZero N] : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=
   (clusterRingInteraction N).hamiltonian
 
@@ -451,14 +439,13 @@ theorem clusterHamiltonian_groundSpace_finrank {N : ℕ} [NeZero N] (hN : 3 ≤ 
 
 /-- The ground energy \(-N\) is attained on every ring of \(N \ge 3\) qubits. -/
 theorem clusterHamiltonian_hasEigenvalue_ground {N : ℕ} [NeZero N] (hN : 3 ≤ N) :
-    Module.End.HasEigenvalue (Matrix.toEuclideanLin (clusterHamiltonian N)) (-(N : ℂ)) := by
-  rw [Module.End.hasEigenvalue_iff]
-  intro hbot
-  have hdim := clusterHamiltonian_groundSpace_finrank hN
-  change Module.finrank ℂ (Module.End.eigenspace (Matrix.toEuclideanLin (clusterHamiltonian N))
-    ((-(N : ℝ) : ℝ) : ℂ)) = 1 at hdim
-  rw [Complex.ofReal_neg, Complex.ofReal_natCast, hbot, finrank_bot] at hdim
-  omega
+    Module.End.HasEigenvalue (Matrix.toEuclideanLin (clusterHamiltonian N)) (-(N : ℂ)) :=
+  hasEigenvalue_of_eigenspace_finrank_ne_zero <| by
+    have hdim := clusterHamiltonian_groundSpace_finrank hN
+    change Module.finrank ℂ (Module.End.eigenspace (Matrix.toEuclideanLin (clusterHamiltonian N))
+      ((-(N : ℝ) : ℝ) : ℂ)) = 1 at hdim
+    rw [Complex.ofReal_neg, Complex.ofReal_natCast] at hdim
+    omega
 
 /-! ### Commuting stabilizers, exact spectrum, and spectral gap -/
 
@@ -647,11 +634,9 @@ theorem clusterHamiltonian_eigenvalue_mem {N : ℕ} [NeZero N] (hN : 3 ≤ N) {�
 is gapped at ground energy \(-N\) with spectral gap at least \(2\). -/
 theorem clusterHamiltonian_isGapped {N : ℕ} [NeZero N] (hN : 3 ≤ N) :
     ManyBody.IsGapped (clusterHamiltonian N) (-(N : ℝ)) 2 := by
-  refine ⟨?_, fun μ hμ => ?_⟩
-  · intro hbot
-    have hdim := clusterHamiltonian_groundSpace_finrank hN
-    rw [hbot, finrank_bot] at hdim
-    omega
+  refine ⟨Module.End.hasEigenvalue_iff.mp <| hasEigenvalue_of_eigenspace_finrank_ne_zero (by
+    change Module.finrank ℂ (ManyBody.groundSpace (clusterHamiltonian N) (-(N : ℝ))) ≠ 0
+    rw [clusterHamiltonian_groundSpace_finrank hN]; decide), fun μ hμ => ?_⟩
   · obtain ⟨k, _, rfl⟩ := clusterHamiltonian_eigenvalue_mem hN hμ
     rcases k.eq_zero_or_pos with rfl | hk
     · left; simp

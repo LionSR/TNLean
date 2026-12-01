@@ -202,46 +202,30 @@ theorem ghz_parentInteraction_two_eq :
     parentInteraction ghzTensor 2 = (1 / 2 : ℂ) • (LinearMap.id - isingZZ) := by
   set Q : NSiteSpace (Fin 2) 2 →ₗ[ℂ] NSiteSpace (Fin 2) 2 :=
     (1 / 2 : ℂ) • (LinearMap.id - isingZZ) with hQ
-  set e := WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin 2) 2)
-  set G := (groundSpace ghzTensor 2).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap
-  have hker : ∀ u, u ∈ G ↔ Q (e u) = 0 := fun u => by
-    rw [mem_map_groundSpace_iff, ghz_groundSpace_two_eq_eigenspace, Module.End.mem_eigenspace_iff,
-      one_smul, hQ]
-    constructor
-    · intro h
-      simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply]
-      change (1 / 2 : ℂ) • (e u - isingZZ (e u)) = 0
-      rw [h, sub_self, smul_zero]
-    · intro h
-      simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply] at h
-      have hsub : e u - isingZZ (e u) = 0 :=
-        (smul_eq_zero.mp h).resolve_left (by norm_num)
-      exact (sub_eq_zero.mp hsub).symm
-  have hQsymm : ∀ f g : NSiteSpace (Fin 2) 2,
-      ∑ s, conj (f s) * Q g s = ∑ s, conj (Q f s) * g s := fun f g => by
+  refine (parentInteraction_eq_of_symm_idem_ker ?_ ?_ ?_).symm
+  · intro f g
     refine Finset.sum_congr rfl fun s _ => ?_
     simp only [hQ, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply, isingZZ_apply,
       Pi.smul_apply, Pi.sub_apply, smul_eq_mul, map_mul, map_sub, map_div₀, map_one, map_ofNat,
       map_pow, map_neg]
     ring
-  have hQidem : ∀ v, Q (Q v) = Q v := fun v => by
+  · intro v
     have hsq : isingZZ (isingZZ v) = v := LinearMap.congr_fun isingZZ_comp_self v
     simp only [hQ, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply, map_smul,
       map_sub, hsq]
     module
-  have hperp : ∀ v, e.symm (Q v) ∈ Gᗮ := fun v => by
-    rw [Submodule.mem_orthogonal]
-    intro u hu
-    have h := hQsymm (e u) v
-    rw [(hker u).1 hu] at h
-    rw [← e.symm_apply_apply u, inner_withLpLinearEquiv_symm, h]
-    simp
-  have hin : ∀ v, e.symm v - e.symm (Q v) ∈ G := fun v => by
-    rw [hker, ← map_sub, e.apply_symm_apply, map_sub, hQidem v, sub_self]
-  refine LinearMap.ext fun v => ?_
-  change e (Gᗮ.starProjection (e.symm v)) = Q v
-  rw [← Submodule.eq_starProjection_of_mem_orthogonal (hperp v)
-    (Submodule.le_orthogonal_orthogonal G (hin v)) |>.symm, e.apply_symm_apply]
+  · intro v
+    rw [ghz_groundSpace_two_eq_eigenspace, Module.End.mem_eigenspace_iff, one_smul, hQ]
+    constructor
+    · intro h
+      simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply]
+      change (1 / 2 : ℂ) • (v - isingZZ v) = 0
+      rw [h, sub_self, smul_zero]
+    · intro h
+      simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply] at h
+      have hsub : v - isingZZ v = 0 :=
+        (smul_eq_zero.mp h).resolve_left (by norm_num)
+      exact (sub_eq_zero.mp hsub).symm
 
 /-- Bridge: shifting the two-site Ising interaction \(-(Z \otimes Z)\) by the
 identity and halving gives the canonical two-site GHZ parent interaction:
@@ -269,15 +253,18 @@ theorem ghz_parentInteraction_two_eq_sub_kets (v : NSiteSpace (Fin 2) 2) :
 
 /-- The translation-invariant nearest-neighbour ferromagnetic Ising interaction
 on a periodic ring of \(N\) qubits, placing \(-(Z \otimes Z)\) on each cyclic
-bond \((i, i + 1)\). -/
+bond \((i, i + 1)\) when \(N \ge 2\) (and zero on the degenerate \(N = 1\) ring,
+where the two-site window exceeds the ring length). -/
 noncomputable abbrev isingRingInteraction (N : ℕ) [NeZero N] :=
   ManyBody.Interaction.translationInvariant (α := Fin 2) N
     (LinearMap.toMatrix' isingTwoSite)
 
 /-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex`
-lines 1194--1196 and line 2205. The periodic ferromagnetic Ising Hamiltonian
-\(H_{\mathrm{Ising}, N} = -\sum_{i=0}^{N-1} Z_i Z_{i+1}\) on a ring of \(N\)
-qubits. -/
+lines 1194--1196 and line 2205. For \(N \ge 2\), the periodic ferromagnetic
+Ising Hamiltonian \(H_{\mathrm{Ising}, N} = -\sum_{i=0}^{N-1} Z_i Z_{i+1}\)
+on a ring of \(N\) qubits; for \(N = 1\), the underlying translation-invariant
+interaction zeroes two-site windows exceeding the ring length, so
+`isingHamiltonian 1 = 0`. -/
 def isingHamiltonian (N : ℕ) [NeZero N] : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ :=
   (isingRingInteraction N).hamiltonian
 
@@ -435,14 +422,13 @@ theorem isingHamiltonian_groundSpace_finrank {N : ℕ} [NeZero N] (hN : 2 ≤ N)
 
 /-- The ground energy \(-N\) is attained on every ring of \(N \ge 2\) qubits. -/
 theorem isingHamiltonian_hasEigenvalue_ground {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
-    Module.End.HasEigenvalue (Matrix.toEuclideanLin (isingHamiltonian N)) (-(N : ℂ)) := by
-  rw [Module.End.hasEigenvalue_iff]
-  intro hbot
-  have hdim := isingHamiltonian_groundSpace_finrank hN
-  change Module.finrank ℂ (Module.End.eigenspace (Matrix.toEuclideanLin (isingHamiltonian N))
-    ((-(N : ℝ) : ℝ) : ℂ)) = 2 at hdim
-  rw [Complex.ofReal_neg, Complex.ofReal_natCast, hbot, finrank_bot] at hdim
-  omega
+    Module.End.HasEigenvalue (Matrix.toEuclideanLin (isingHamiltonian N)) (-(N : ℂ)) :=
+  hasEigenvalue_of_eigenspace_finrank_ne_zero <| by
+    have hdim := isingHamiltonian_groundSpace_finrank hN
+    change Module.finrank ℂ (Module.End.eigenspace (Matrix.toEuclideanLin (isingHamiltonian N))
+      ((-(N : ℝ) : ℝ) : ℂ)) = 2 at hdim
+    rw [Complex.ofReal_neg, Complex.ofReal_natCast] at hdim
+    omega
 
 /-! ### Exact periodic spectral gap -/
 
@@ -521,11 +507,9 @@ private lemma hasEigenvalue_toEuclideanLin_diagonal {n : Type*} [Fintype n] [Dec
 is gapped at ground energy \(-N\) with spectral gap at least \(4\). -/
 theorem isingHamiltonian_isGapped {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     ManyBody.IsGapped (isingHamiltonian N) (-(N : ℝ)) 4 := by
-  refine ⟨?_, fun μ hμ => ?_⟩
-  · intro hbot
-    have hdim := isingHamiltonian_groundSpace_finrank hN
-    rw [hbot, finrank_bot] at hdim
-    omega
+  refine ⟨Module.End.hasEigenvalue_iff.mp <| hasEigenvalue_of_eigenspace_finrank_ne_zero (by
+    change Module.finrank ℂ (ManyBody.groundSpace (isingHamiltonian N) (-(N : ℝ))) ≠ 0
+    rw [isingHamiltonian_groundSpace_finrank hN]; decide), fun μ hμ => ?_⟩
   · rw [isingHamiltonian_eq_diagonal hN] at hμ
     obtain ⟨σ, hσ⟩ := hasEigenvalue_toEuclideanLin_diagonal _ hμ
     rw [isingEnergy_eq_domainWalls] at hσ

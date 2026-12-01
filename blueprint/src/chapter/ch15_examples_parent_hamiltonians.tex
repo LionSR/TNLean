@@ -147,7 +147,7 @@ eigenspace.
     and define the two-site ferromagnetic Ising interaction
     $h_{\mathrm{Ising}} = -(Z \otimes Z)$. Following
     \cite[lines~1194--1196 and line~2205]{Cirac2021Matrix}, on a periodic ring
-    of $N$ qubits the translation-invariant Ising interaction places
+    of $N \ge 2$ qubits the translation-invariant Ising interaction places
     $h_{\mathrm{Ising}}$ on each cyclic nearest-neighbour bond $(i, i + 1)$,
     giving the periodic ferromagnetic Ising Hamiltonian
     \begin{align}
@@ -155,6 +155,8 @@ eigenspace.
          & = -\sum_{i=0}^{N-1} Z_i Z_{i+1}.
         \label{eq:ghz_ising_hamiltonian}
     \end{align}
+    For $N = 1$, the two-site window exceeds the ring length and the
+    translation-invariant interaction vanishes, so $H_{\mathrm{Ising}, 1} = 0$.
 \end{definition}
 
 \begin{lemma}[Two-site GHZ parent interaction as an Ising projector]
@@ -603,17 +605,21 @@ eigenspace.
     \lean{MPSTensor.clusterRingInteraction, MPSTensor.clusterHamiltonian}
     \leanok
     \uses{def:cluster_stabilizer}
-    On a periodic ring of $N$ qubits, the translation-invariant three-body
-    cluster stabilizer interaction places $-K = -\sigma^z_0\sigma^x_1\sigma^z_2$
-    on each cyclic three-site window $(i, i + 1, i + 2)$. Its Hamiltonian is
-    the periodic cluster stabilizer Hamiltonian
+    On a periodic ring of $N \ge 3$ qubits, the translation-invariant
+    three-body cluster stabilizer interaction places
+    $-K = -\sigma^z_0\sigma^x_1\sigma^z_2$ on each cyclic three-site window
+    $(i, i + 1, i + 2)$. Its Hamiltonian is the periodic cluster stabilizer
+    Hamiltonian
     \begin{align}
         H_{\mathrm{cluster}, N}
          & = -\sum_{i=0}^{N-1} Z_i X_{i+1} Z_{i+2},
         \label{eq:cluster_hamiltonian}
     \end{align}
     corresponding in the $+1$-stabilizer convention to the three-body
-    interaction of \cite[local TeX lines~374--387]{PerezGarcia2007Matrix}.
+    interaction of \cite[local TeX lines~374--387]{PerezGarcia2007Matrix}. For
+    $N < 3$, the three-site window exceeds the ring length and the
+    translation-invariant interaction vanishes, so
+    $H_{\mathrm{cluster}, N} = 0$.
 \end{definition}
 
 \begin{lemma}[Three-site cluster parent interaction as a stabilizer projector]
