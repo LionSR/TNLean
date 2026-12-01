@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Preparation.Measurement.ArbitraryOriginalSitePreparation
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Circuit.Model.ProductPreparation
 import QICLean.Circuit.Model.QCccOneRound
 
@@ -92,13 +93,10 @@ section ProductToBasis
 
 private theorem vecMulVec_single_eq_single {α : Type*} [DecidableEq α] (x₀ : α) :
     vecMulVec (Pi.single x₀ (1 : ℂ)) (star (Pi.single x₀ (1 : ℂ))) = Matrix.single x₀ x₀ 1 := by
-  ext y x
-  simp only [vecMulVec_apply, Pi.star_apply, Pi.single_apply, Matrix.single_apply]
-  by_cases hy : y = x₀
-  · by_cases hx : x = x₀
-    · simp [hy, hx]
-    · simp [hy, hx, Ne.symm hx]
-  · simp [hy, Ne.symm hy]
+  have hstar : star (Pi.single x₀ (1 : ℂ) : α → ℂ) = Pi.single x₀ 1 := by
+    funext x
+    by_cases hx : x = x₀ <;> simp [hx]
+  rw [hstar, ← Matrix.single_eq_single_vecMulVec_single]
 
 private theorem pi_single_eq_prod_single {S : Type} [Fintype S]
     {X : S → Type} [∀ s, DecidableEq (X s)] (x₀ : Config X) :
@@ -114,15 +112,9 @@ private theorem pi_single_eq_prod_single {S : Type} [Fintype S]
 
 private theorem norm_toLp_pi_single {α : Type*} [Fintype α] [DecidableEq α] (x₀ : α) :
     ‖(WithLp.toLp 2 (Pi.single x₀ (1 : ℂ) : α → ℂ) : EuclideanSpace ℂ α)‖ = 1 := by
-  have hsq : ‖(WithLp.toLp 2 (Pi.single x₀ (1 : ℂ) : α → ℂ) : EuclideanSpace ℂ α)‖ ^ 2 = 1 := by
-    rw [EuclideanSpace.norm_sq_eq]
-    rw [Finset.sum_eq_single x₀]
-    · simp
-    · intro x _ hx
-      simp [Pi.single_eq_of_ne hx]
-    · intro h
-      exact absurd (Finset.mem_univ _) h
-  nlinarith [norm_nonneg (WithLp.toLp 2 (Pi.single x₀ (1 : ℂ) : α → ℂ) : EuclideanSpace ℂ α)]
+  rw [show (WithLp.toLp 2 (Pi.single x₀ (1 : ℂ) : α → ℂ) : EuclideanSpace ℂ α) =
+      PiLp.single 2 x₀ (1 : ℂ) from rfl, PiLp.norm_single]
+  simp
 
 /-- **Replacing a product input by a computational basis vector in one round.** Every one-round
 measurement conversion starting from a product vector `σ ↦ ∏ s, v s (σ s)` yields a one-round
@@ -177,31 +169,16 @@ variable {S : Type} [Fintype S] [DecidableEq S]
 /-- Onsite transposition matrix on `α × Unit` swapping `(a, ())` and `(b, ())`. -/
 private def swapUnitMatrix {α : Type} [DecidableEq α] (a b : α) :
     Matrix (α × Unit) (α × Unit) ℂ :=
-  Matrix.of fun y x ↦ if y.1 = Equiv.swap a b x.1 then 1 else 0
+  Matrix.reindex (Equiv.prodPUnit _).symm (Equiv.prodPUnit _).symm
+    (Equiv.Perm.permMatrix ℂ (Equiv.swap a b))
+
+private theorem swapUnitMatrix_apply {α : Type} [DecidableEq α] (a b : α) (y x : α × Unit) :
+    swapUnitMatrix a b y x = if Equiv.swap a b y.1 = x.1 then 1 else 0 := by
+  simp [swapUnitMatrix, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
 
 private theorem swapUnitMatrix_mem_unitaryGroup {α : Type} [Fintype α] [DecidableEq α] (a b : α) :
-    swapUnitMatrix a b ∈ unitaryGroup (α × Unit) ℂ := by
-  have hH : (swapUnitMatrix a b)ᴴ = swapUnitMatrix a b := by
-    ext ⟨y, _⟩ ⟨x, _⟩
-    simp only [conjTranspose_apply, swapUnitMatrix, of_apply]
-    by_cases h : x = Equiv.swap a b y
-    · have h' : y = Equiv.swap a b x := by rw [h, Equiv.swap_apply_self]
-      rw [ite_eq_left h, ite_eq_left h', star_one]
-    · have h' : y ≠ Equiv.swap a b x := fun he ↦ h (by rw [he, Equiv.swap_apply_self])
-      rw [ite_eq_right h, ite_eq_right h', star_zero]
-  have hsq : swapUnitMatrix a b * swapUnitMatrix a b = 1 := by
-    ext ⟨y, ⟨⟩⟩ ⟨x, ⟨⟩⟩
-    rw [Matrix.mul_apply, Matrix.one_apply, Finset.sum_eq_single (Equiv.swap a b x, ())]
-    · dsimp only [swapUnitMatrix, of_apply]
-      rw [Equiv.swap_apply_self, ite_eq_left rfl, mul_one]
-      simp only [Prod.mk.injEq, and_true]
-    · intro z _ hne
-      have hz : z.1 ≠ Equiv.swap a b x := fun h ↦ hne (Prod.ext h rfl)
-      dsimp only [swapUnitMatrix, of_apply]
-      rw [ite_eq_right hz, mul_zero]
-    · intro h
-      exact absurd (Finset.mem_univ _) h
-  rw [mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, hH, hsq]
+    swapUnitMatrix a b ∈ unitaryGroup (α × Unit) ℂ :=
+  submatrix_equiv_mem_unitary.mpr (Equiv.Perm.permMatrix_mem_unitaryGroup (Equiv.swap a b))
 
 private def branchSiteOutcome {Γ : Geometry S} {Y : S → Type}
     [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
@@ -551,12 +528,14 @@ theorem exists_isQCccBlock_reset_basis (Γ : Geometry S) (D : Finset S) (B : ℕ
           · subst hy
             rw [ite_eq_left ⟨rfl, rfl⟩]
             refine Finset.prod_eq_one fun s _ ↦ ?_
-            simp [corr, swapUnitMatrix, e, x]
+            simp [corr, swapUnitMatrix_apply, e, x]
           · rw [ite_eq_right fun h ↦ hy h.1.symm]
             obtain ⟨s, hs⟩ := Function.ne_iff.mp hy
             refine Finset.prod_eq_zero (Finset.mem_univ s) ?_
             have hne : (y s).1 ≠ x₀ s := fun h ↦ hs (Prod.ext h rfl)
-            simp [corr, swapUnitMatrix, e, x, hne]
+            have hsw : Equiv.swap (x s) (x₀ s) (y s).1 ≠ x s := fun h ↦
+              hne (by simpa using congrArg (Equiv.swap (x s) (x₀ s)) h)
+            simp [corr, swapUnitMatrix_apply, e, x, hsw]
         · have hno : ¬ (e.symm x = w ∧ ∀ s (hs : s ∈ sites), w s = f s hs) := fun h ↦ hwx h.1.symm
           rw [ite_eq_right hno, mul_zero, ite_eq_right fun h ↦ hwx h.2.symm]
       · intro z _ hz
