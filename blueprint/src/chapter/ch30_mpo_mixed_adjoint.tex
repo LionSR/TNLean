@@ -373,33 +373,34 @@ without reversing the virtual order.
     and $m'$. Define the explicit coupling matrices
     \begin{align}
         M_{\mu\nu}
-         & =D^{-1}\sum_{\alpha,\alpha',k,u}
+                                & =D^{-1}\sum_{\alpha,\alpha',k,u}
         \overline{W_{\mu,(\alpha,u),k}}\,H_{\alpha'\alpha}\,
         V'_{\nu,u,(\alpha',k)}, &
         N_{\mu\nu}
-         & =D^{-1}\sum_{\alpha,\alpha',k,u}
+                                & =D^{-1}\sum_{\alpha,\alpha',k,u}
         \overline{V_{\mu,u,(\alpha,k)}}\,G_{\alpha\alpha'}\,
         W'_{\nu,(\alpha',u),k}.
         \label{eq:mpo_slice_adjoint_couplings}
     \end{align}
     Then $(W,W')$ and $(V,V')$ automatically satisfy the gauge-covariant
     slice-adjoint identities (\ref{eq:mpo_gauge_covariant_slice_adjoint}) with
-    coupling matrices $M$ and $N$. Moreover, if $GH=\Id$ then
-    $N^{\mathsf T}M=\Id_m$, and if $HG=\Id$ then $M^{\mathsf T}N=\Id_{m'}$.
+    coupling matrices $M$ and $N$. In addition, $NM^{\mathsf T}=\Id_m$ holds
+    unconditionally, and if $HG=\Id$ then $M^{\mathsf T}N=\Id_{m'}$.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:glm_boundary_decomposition,def:spt_polar_deformation}
     Taking the complex conjugate of the exact action letter equation for $T$
     and substituting $T^\dagger=GT'H$ together with the scalar physical Gram
-    identity yields the bilinear coupling identity relating $W^\dagger$, $V^\dagger$,
-    $W'$, and $V'$ across all physical and virtual indices. Contracting on the
-    right with $V'_\nu$ (respectively, on the left with $W'_\nu$) and using
-    biorthogonality isolates the slice-adjoint equations with the explicit
-    normalized trace formulas (\ref{eq:mpo_slice_adjoint_couplings}).
-    Substituting these slice-adjoint equations into the biorthogonality
-    identities for $(V,W)$ and $(V',W')$ gives $N^{\mathsf T}M=\Id_m$ when
-    $GH=\Id$ and $M^{\mathsf T}N=\Id_{m'}$ when $HG=\Id$.
+    identity yields the bilinear coupling identity relating $W^\dagger$,
+    $V^\dagger$, $W'$, and $V'$ across all physical and virtual indices.
+    Contracting that bilinear identity against $\overline{W_{\mu_0}}$
+    (respectively, $\overline{V_{\mu_0}}$) and using biorthogonality of
+    $(V,W)$ isolates the slice-adjoint equations with the explicit normalized
+    trace formulas (\ref{eq:mpo_slice_adjoint_couplings}). Substituting these
+    slice-adjoint equations into the biorthogonality identities for $(V,W)$
+    and $(V',W')$ gives $NM^{\mathsf T}=\Id_m$ directly and
+    $M^{\mathsf T}N=\Id_{m'}$ when $HG=\Id$.
 \end{proof}
 
 \begin{lemma}[Parent commutation from scalar physical Gram and fusion $L$-matrices]
@@ -415,38 +416,54 @@ without reversing the virtual order.
     \uses{lem:mpo_mixed_endpoint_slice_adjoint_derivation,lem:mpo_mixed_endpoint_gauge_family_commutation,def:glm_boundary_action_l_matrix}
     Suppose the one-site injective positive-bond endpoint tensors $A_0,A_1$
     satisfy the scalar physical Gram identities
-    $M_{A_p}^\dagger M_{A_p}=\lambda_p\,\Id$ ($\lambda_p\ne 0$), and the
-    endpoint operator families satisfy $T_{p,a}^\dagger=G_{p,a}T_{p,\bar a}H_{p,a}$
-    with invertible bond similarities $G_{p,a}H_{p,a}=\Id$,
-    $H_{p,a}G_{p,a}=\Id$. If for each label $a$ the constructive coupling
-    matrices satisfy $M_{0,a}=c_a M_{1,a}$ for some $c_a\ne 0$ (which is
-    automatic whenever the action multiplicity is one), then the dual-endpoint
-    gauge data are constructed explicitly without supplying any slice-adjoint
-    hypothesis, and the periodic ring Hamiltonian of the arbitrary-alphabet
-    mixed path commutes with every periodic common operator on $[0,1]$ for all
-    $N\ge 2$ (including arbitrary group families with $\bar g=g^{-1}$).
-    Furthermore, when the endpoint operators belong to a fusion algebra with
-    unit $e$ whose trivial-channel fusion synthesis map realizes
-    $H_{p,a}$ up to a nonzero scalar $\rho_{p,a}$, the constructive coupling
-    matrix $M_{p,a}$ is proportional to the corresponding action $L$-matrix
-    entry of Definition~\ref{def:glm_boundary_action_l_matrix}; consequently,
-    matching action $L$-matrices across the two endpoints automatically force
-    $M_{0,a}=c_a M_{1,a}$ and yield periodic parent commutation for arbitrary
-    action multiplicities.
+    $M_{A_p}^\dagger M_{A_p}=\lambda_p\,\Id$ ($\lambda_p\ne 0$).
+    \begin{enumerate}
+        \item For endpoint operator pairs satisfying
+              $T_p^\dagger=G_p T'_p H_p$ with $G_p H_p=\Id$ and
+              $H_p G_p=\Id$, if the constructive coupling matrices satisfy
+              $M_1=c M_0$ for some $c\ne 0$ (automatic whenever the action
+              multiplicity is one), then the dual-endpoint gauge data follow
+              explicitly without supplying any slice-adjoint hypothesis.
+        \item For normal positive-bond periodic adjoint families
+              $T_{p,a}$ ($p\in\{0,1\}$) with an involutive duality
+              $a\mapsto\bar a$ and action multiplicity one, the bond
+              similarities $(G_{p,a},H_{p,a})$ are derived automatically from
+              periodic adjoint gauge existence, and the periodic ring
+              Hamiltonian of the arbitrary-alphabet mixed path commutes with
+              every periodic common operator on $[0,1]$ for all $N\ge 2$
+              (including arbitrary group families with $\bar g=g^{-1}$).
+        \item For arbitrary action multiplicities, suppose the endpoint
+              operators carry fusion tensors $W_{F,p}$ with a unit channel $e$
+              of bond dimension $\chi_p(e)=1$ whose synthesis map is the
+              identity $W_{p,e,m_e}=\Id_{D_p}$, suppose the action maps for
+              label $a$ satisfy the proportional-to-adjoint relation
+              $V_{p,a,\mu}=\rho_{p,a}W_{p,a,\mu}^\dagger$ with
+              $\rho_{p,a}\ne 0$, and suppose the unit-channel fusion cap
+              satisfies
+              $W_{F,p}^{a,\bar a,e,k_e}((\beta,\beta'),u)=\kappa_{p,a}(H_{p,a})_{\beta'\beta}$
+              with $\kappa_{p,a}\ne 0$. Then the unit-channel action $L$-matrix
+              entry of Definition~\ref{def:glm_boundary_action_l_matrix} equals
+              $(\rho_{p,a}\kappa_{p,a})M_{p,a}$. Consequently, proportional
+              unit-channel action $L$-matrices across the two endpoints
+              ($L_1=\eta L_0$ with $\eta\ne 0$) imply
+              $M_{1,a}=c_a M_{0,a}$, supply the dual-endpoint gauge data, and
+              yield periodic parent commutation on $[0,1]$ for all $N\ge 2$.
+    \end{enumerate}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{lem:mpo_mixed_endpoint_slice_adjoint_derivation,lem:mpo_mixed_endpoint_gauge_family_commutation,def:glm_boundary_action_l_matrix}
     Lemma~\ref{lem:mpo_mixed_endpoint_slice_adjoint_derivation} derives the
-    slice-adjoint identities and $M_p^{\mathsf T}N_p=\Id$, $N_p^{\mathsf T}M_p=\Id$
-    at each endpoint. When $M_{0,a}=c_a M_{1,a}$ (automatic for $1\times 1$
-    invertible matrices when $m_a=1$), the cross-endpoint relations
-    $M_{0,a}^{\mathsf T}N_{1,a}=c_a\,\Id$ and
-    $M_{1,a}^{\mathsf T}N_{0,a}=c_a^{-1}\Id$ follow immediately, supplying the
-    hypotheses of Lemma~\ref{lem:mpo_mixed_endpoint_gauge_family_commutation}.
-    When fusion synthesis into the unit channel represents $H_{p,a}$ up to a
-    nonzero scalar and the unit-channel action map is scalar, expanding the
-    trace definition of the action $L$-matrix shows it equals a nonzero scalar
-    multiple of $M_{p,a}$, so equality of endpoint action $L$-matrices yields
-    proportionality $M_{0,a}=c_a M_{1,a}$.
+    slice-adjoint identities together with $N_p M_p^{\mathsf T}=\Id_m$ and
+    $M_p^{\mathsf T}N_p=\Id_{m'}$ at each endpoint. When $M_1=c M_0$
+    (automatic for invertible $1\times 1$ matrices when $m=1$), the
+    cross-endpoint identities $M_1^{\mathsf T}N_0=c\,\Id$ and
+    $M_0^{\mathsf T}N_1=c^{-1}\Id$ follow immediately, discharging the
+    hypotheses of Lemma~\ref{lem:mpo_mixed_endpoint_gauge_family_commutation};
+    for normal periodic adjoint families, periodic adjoint gauge existence
+    supplies $(G_{p,a},H_{p,a})$. Under the unit-channel fusion, identity
+    synthesis, and proportional-to-adjoint hypotheses, expanding the trace
+    definition of the action $L$-matrix collapses the unit bond to a single
+    index and yields $(\rho_{p,a}\kappa_{p,a})M_{p,a}$, so proportionality of
+    endpoint action $L$-matrices gives $M_{1,a}=c_a M_{0,a}$.
 \end{proof}

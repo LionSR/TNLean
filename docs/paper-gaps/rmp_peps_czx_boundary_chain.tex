@@ -3,9 +3,9 @@
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \input{command}
-\title{The CZX PEPS: Actual Rectangle Boundaries and Their Symmetry}
+\title{The CZX PEPS: Simple Dual Boundaries and Their Symmetry}
 \author{}
-\date{2026-10-04}
+\date{2026-12-01}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -177,37 +177,42 @@ is nontrivial is not asserted.
 \section{Simple dual-boundary regions and a nonrectangular witness}
 The rectangular-region restriction is removed for every region $R$ on a torus
 of width and height at least three whose crossing bonds form a single closed
-dual cycle of perimeter $P>0$ without repeated boundary plaquettes
-(\leanid{TNLean.PEPS.SimpleDualBoundary} in
-\doclink{TNLean/PEPS/Examples/CZX/CZXSimpleRegionBoundary}). Counting boundary
-edges incident to vertices of $R$ shows that $P$ is automatically even
-(\leanid{TNLean.PEPS.even_card_regionBoundaryEdges},
-\leanid{TNLean.PEPS.SimpleDualBoundary.even_perimeter}), and distinctness of
-the boundary plaquettes excludes alternating checkerboard plaquettes
-(\leanid{TNLean.PEPS.SimpleDualBoundary.not_checkerboard}). Consequently, all
-qubits of each boundary plaquette inside $R$ agree, arbitrary effective
-boundary bits extend to global plaquette assignments, and the open-region map
-and both unnormalized and trace-normalized regional reduced density operators
-have exact range $\operatorname{im}F_R$ and rank $2^P$
-(\leanid{TNLean.PEPS.SimpleDualBoundary.range_openRegionMap},
-\leanid{TNLean.PEPS.SimpleDualBoundary.finrank_range_openRegionMap},
-\leanid{TNLean.PEPS.SimpleDualBoundary.range_regionReducedDensity},
-\leanid{TNLean.PEPS.SimpleDualBoundary.rank_regionReducedDensity},
-\leanid{TNLean.PEPS.SimpleDualBoundary.range_normalizedRegionReducedDensity},
-\leanid{TNLean.PEPS.SimpleDualBoundary.rank_normalizedRegionReducedDensity}).
+dual cycle of perimeter $P>0$ without repeated boundary plaquettes. Summing
+torus vertex degrees over $R$ gives $4|R|=2|E_{\mathrm{int}}(R)|+|\partial R|$,
+so $P=|\partial R|$ is automatically even, and distinctness of the boundary
+plaquettes excludes alternating checkerboard plaquettes.\footnote{Formal
+    declarations: \leanid{TNLean.PEPS.SimpleDualBoundary},
+    \leanid{TNLean.PEPS.even_card_regionBoundaryEdges},
+    \leanid{TNLean.PEPS.SimpleDualBoundary.even_perimeter}, and
+    \leanid{TNLean.PEPS.SimpleDualBoundary.not_checkerboard} in
+    \doclink{TNLean/PEPS/Examples/CZX/CZXSimpleRegionBoundary}.}
+Consequently, all qubits of each boundary plaquette inside $R$ agree, arbitrary
+effective boundary bits extend to global plaquette assignments, and the
+open-region map and both unnormalized and trace-normalized regional reduced
+density operators have exact range $\operatorname{im}F_R$ and rank $2^P$.
 Regional pull-through yields $U_RF_R=F_RO_P(A)$ and, under two-site boundary
 blocking, $U_RF_R=F_RO_{P/2}(B)$ for the anomalous $\mathbb Z_2$ boundary
-family
-(\leanid{TNLean.PEPS.SimpleDualBoundary.regionPhysicalProductMatrix_boundaryMatrix_review},
-\leanid{TNLean.PEPS.SimpleDualBoundary.regionPhysicalProductMatrix_boundaryMatrix_czxBoundaryFamily}).
+family.\footnote{Formal declarations:
+    \leanid{TNLean.PEPS.SimpleDualBoundary.range_openRegionMap},
+    \leanid{TNLean.PEPS.SimpleDualBoundary.finrank_range_openRegionMap},
+    \leanid{TNLean.PEPS.SimpleDualBoundary.range_regionReducedDensity},
+    \leanid{TNLean.PEPS.SimpleDualBoundary.rank_regionReducedDensity},
+    \leanid{TNLean.PEPS.SimpleDualBoundary.range_normalizedRegionReducedDensity},
+    \leanid{TNLean.PEPS.SimpleDualBoundary.rank_normalizedRegionReducedDensity},
+    \leanid{TNLean.PEPS.SimpleDualBoundary.regionPhysicalProductMatrix_boundaryMatrix_review},
+    and
+    \leanid{TNLean.PEPS.SimpleDualBoundary.regionPhysicalProductMatrix_boundaryMatrix_czxBoundaryFamily}
+    in \doclink{TNLean/PEPS/Examples/CZX/CZXSimpleRegionSupport} and
+    \doclink{TNLean/PEPS/Examples/CZX/CZXSimpleRegionDensity}.}
 As an explicit nonrectangular witness on any torus of width and height at
-least four, the three-site L-shaped region $L=\{(0,0),(1,0),(0,1)\}$ is proved
-not equal to any cyclic coordinate rectangle and carries a simple dual
-boundary of perimeter $8$ realizing the anomalous boundary symmetry $O_4(B)$
-(\leanid{TNLean.PEPS.czxLShape},
-\leanid{TNLean.PEPS.czxLShape_ne_torusArcRectangle},
-\leanid{TNLean.PEPS.czxLShapeSimpleDualBoundary},
-\leanid{TNLean.PEPS.regionPhysicalProductMatrix_czxLShape_czxBoundaryFamily}).
+least three, the three-site L-shaped region $L=\{(0,0),(1,0),(0,1)\}$ is
+distinct from every cyclic coordinate rectangle and carries a simple dual
+boundary of perimeter $8$ realizing the anomalous boundary symmetry
+$O_4(B)$.\footnote{Formal declarations: \leanid{TNLean.PEPS.czxLShape},
+    \leanid{TNLean.PEPS.czxLShape_ne_torusArcRectangle},
+    \leanid{TNLean.PEPS.czxLShapeSimpleDualBoundary}, and
+    \leanid{TNLean.PEPS.regionPhysicalProductMatrix_czxLShape_czxBoundaryFamily}
+    in \doclink{TNLean/PEPS/Examples/CZX/CZXSimpleRegionLShape}.}
 
 \section{Remaining scope}
 The exact support, its dimension $2^P$, the unnormalized and trace-normalized
@@ -238,6 +243,13 @@ notes are unchanged.
           \leanid{TNLean.PEPS.trace_regionReducedDensity_czxRectangle_ne_zero},
           \leanid{TNLean.PEPS.range_normalizedRegionReducedDensity_czxRectangle},
           \leanid{TNLean.PEPS.rank_normalizedRegionReducedDensity_czxRectangle}.
+    \item \leanid{TNLean.PEPS.SimpleDualBoundary},
+          \leanid{TNLean.PEPS.SimpleDualBoundary.range_openRegionMap},
+          \leanid{TNLean.PEPS.SimpleDualBoundary.range_normalizedRegionReducedDensity},
+          \leanid{TNLean.PEPS.SimpleDualBoundary.regionPhysicalProductMatrix_boundaryMatrix_czxBoundaryFamily},
+          \leanid{TNLean.PEPS.czxLShape_ne_torusArcRectangle},
+          \leanid{TNLean.PEPS.czxLShapeSimpleDualBoundary},
+          \leanid{TNLean.PEPS.regionPhysicalProductMatrix_czxLShape_czxBoundaryFamily}.
 \end{enumerate}
 
 \bibliographystyle{alpha}

@@ -388,3 +388,186 @@ a uniform sharp rate for the unspecified long-range sequence class.
     (Lemma~\ref{thm:ldp_short_chain_preparation}) prepares the target exactly
     in constant depth.
 \end{proof}
+
+\subsection{An intrinsic sector-mixing class and local window criterion}
+
+\begin{definition}[Inhomogeneous weighted block sum]
+    \label{def:ldp_inhomogeneous_block_sum}
+    \lean{MPSPreparation.inhomogeneousBlockSum}
+    \leanok
+    Given $b$ inhomogeneous chains $A^{(j)}$ of bond dimensions $D_j$,
+    disjoint virtual coordinate embeddings
+    $\iota_j\colon\{0,\dots,D_j-1\}\hookrightarrow\{0,\dots,D-1\}$, and
+    complex site weights $\mu_j(i)$, their inhomogeneous block sum is the
+    chain of bond dimension $D$ whose site-$i$ tensor is the block-direct
+    sum $\bigoplus_{j=0}^{b-1}\mu_j(i)\,A^{(j)}_i$ placed in the coordinate
+    ranges of the $\iota_j$.
+\end{definition}
+
+\begin{lemma}[Polar positive-part perturbation for weighted block sums]
+    \label{lem:ldp_inhomogeneous_block_sum_polar}
+    \lean{MPSPreparation.norm_polarPos_inhomogeneousBlockSum_sub_le,
+        MPSPreparation.exists_norm_sector_overlap_sub_weight_le}
+    \leanok
+    \uses{def:ldp_inhomogeneous_block_sum}
+    Let $A$ be an inhomogeneous block sum with $|\mu_j(i)|\le1$.
+    On a contiguous block of length $\ell$ where each sector transfer matrix
+    is within $\delta$ of the rank-one reset onto a density matrix $\sigma_j$
+    and every cross-sector mixed transfer map has operator norm at most
+    $\delta$, the positive polar part of the block physical matrix differs
+    in operator norm from the diagonal sum of sector rank-one positive parts
+    by at most $D^3\sqrt{\delta}$.
+    Consequently, on any partition into $M$ blocks satisfying these bounds,
+    the overlap of the unnormalized block positive-part state with each
+    sector's product of fixed-point pairs differs from that sector's global
+    weight modulus $|\prod_{i=0}^{N-1}\mu_j(i)|$ by at most
+    $C_1(M\sqrt{\delta})e^{C_1 M\sqrt{\delta}}$, where $C_1>0$ depends only
+    on $D$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:ldp_inhomogeneous_block_sum}
+    The block Gram matrix decomposes by disjoint sector supports into
+    diagonal blocks (bounded via the sector transfer matrices) and
+    off-diagonal blocks (bounded via the cross-sector mixed transfer maps).
+    Applying the operator-norm square-root perturbation inequality
+    $\|X^{1/2}-Y^{1/2}\|\le\|X-Y\|^{1/2}$ on the block Gram matrix bounds the
+    polar positive part by $D^3\sqrt{\delta}$. Replacing each block positive
+    part by its sector diagonal limit inside the ring trace and telescoping
+    over the $M$ blocks yields the overlap estimate.
+\end{proof}
+
+\begin{definition}[Inhomogeneous long-range sector-mixing class]
+    \label{def:ldp_inhomogeneous_sector_mixing}
+    \lean{MPSPreparation.IsInhomogeneousLongRangeSectorMixing}
+    \leanok
+    \uses{def:ldp_inhomogeneous_block_sum}
+    A chain $A$ of length $N$ and bond dimension $D$ belongs to the
+    sector-mixing class with parameters $(K,r,c_0)$ if it is an
+    inhomogeneous block sum of $b$ disjoint-support sectors with site
+    weights $|\mu_j(i)|\le1$, total squared sector weight
+    $\sum_{j=0}^{b-1}|\prod_{i=0}^{N-1}\mu_j(i)|^2\ge c_0$, and
+    site-dependent density matrices $\sigma_j(i)$ such that on every
+    nonwrapping interval $[a,a+\ell)$ of length $\ell\ge1$:
+    \begin{enumerate}
+        \item each sector's interval transfer matrix differs in operator
+              norm from the rank-one reset onto $\sigma_j(a)$ by at most
+              $Ke^{-r\ell}$, and
+        \item for every $j\ne k$, the interval mixed transfer map between
+              sectors $j$ and $k$ has operator norm at most $Ke^{-r\ell}$.
+    \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Uniform coherent-pair rate and depth bounds for sector-mixing chains]
+    \label{thm:ldp_inhomogeneous_sector_mixing_depth}
+    \lean{MPSPreparation.chainState_ne_zero_of_isInhomogeneousLongRangeSectorMixing,
+        MPSPreparation.exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixing,
+        MPSPreparation.exists_uniform_coherentPair_rate_of_isInhomogeneousLongRangeSectorMixing,
+        MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_of_sectorMixing,
+        MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_of_sectorMixing,
+        MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_eventually_of_sectorMixing,
+        MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_eventually_of_sectorMixing}
+    \leanok
+    \uses{def:ldp_inhomogeneous_sector_mixing,
+        lem:ldp_inhomogeneous_block_sum_polar,
+        def:ldp_coherent_pair_approximable,
+        lem:ldp_coherent_pair_varying_labels,
+        thm:ldp_inhomogeneous_long_range_log_log}
+    Fix $D\ge1$ and $c_0>0$. There is $C>0$, depending only on $D$ and
+    $c_0$, such that every chain $A$ in the sector-mixing class with
+    parameters $(K,r,c_0)$ ($K,r>0$) and nonzero chain state $\psi_A\ne0$
+    satisfies coherent pair approximation on every partition with minimum
+    block length $q\ge1$ at error at most $C\sqrt{K}\,Ne^{-(r/2)q}$, with
+    $b\le D$ labels. Moreover, $\psi_A\ne0$ holds automatically once $N$
+    exceeds a threshold depending only on $(D,K,r,c_0)$. Consequently, for
+    any family $A_N$ in this class with uniform $(K,r,c_0)$ and $d\ge2$:
+    \begin{enumerate}
+        \item if $\psi_{A_N}\ne0$ for all $N\ge1$, a unit state of error at
+              most $\varepsilon$ is prepared in one-round measurement depth
+              $O(1+\log(N/\varepsilon))$ and in measurement-tree depth
+              $O(\log(\log(N/\varepsilon)+1))$ for all $N\ge1$;
+        \item without assuming $\psi_{A_N}\ne0$, the same one-round and
+              measurement-tree depth bounds hold for all sufficiently large
+              $N\ge N_0$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:ldp_inhomogeneous_sector_mixing,
+        lem:ldp_inhomogeneous_block_sum_polar,
+        lem:ldp_coherent_pair_varying_labels,
+        thm:ldp_inhomogeneous_long_range_log_log}
+    The disjoint positive-dimensional sector supports force $b\le D$.
+    Take the fixed-point pairs of the embedded sector states $\sigma_j$ at
+    each block boundary with positive normalized amplitudes
+    $\alpha_j=|\prod_i\mu_j(i)|/\sqrt{\sum_k|\prod_i\mu_k(i)|^2}$.
+    On any partition with $\ell_m\ge q$,
+    Lemma~\ref{lem:ldp_inhomogeneous_block_sum_polar} with
+    $\delta=Ke^{-rq}$ bounds the overlap error against the unnormalized
+    positive-part state, while the global-norm estimate bounds
+    $|\|\psi_A\|^2-\sum_j|\prod_i\mu_j(i)|^2|$ by $O(D^4Ke^{-rN})$,
+    guaranteeing $\psi_A\ne0$ for all sufficiently large $N$. Combining both
+    bounds gives error at most $C\sqrt{K}\,Ne^{-(r/2)q}$, which substitutes
+    into Lemma~\ref{lem:ldp_coherent_pair_varying_labels} and
+    Theorem~\ref{thm:ldp_inhomogeneous_long_range_log_log}.
+\end{proof}
+
+\begin{definition}[Local finite-window criterion]
+    \label{def:ldp_inhomogeneous_window_class}
+    \lean{MPSPreparation.IsInhomogeneousLongRangeWindowClass}
+    \leanok
+    \uses{def:ldp_inhomogeneous_block_sum}
+    A chain $A$ belongs to the local window class with parameters
+    $(s,\eta,c_0)$ ($s\ge1$, $0<\eta\le1$, $c_0>0$) if it is an inhomogeneous
+    block sum of disjoint-support sectors with $|\mu_j(i)|\le1$,
+    $\sum_j|\prod_i\mu_j(i)|^2\ge c_0$, and trace-preserving site transfer
+    maps in every sector, such that on every contiguous $s$-site window:
+    \begin{enumerate}
+        \item each sector's $s$-site transfer map has Choi matrix at least
+              $(\eta/D_j)\,\tau\otimes I$ for some density matrix $\tau$, and
+        \item every cross-sector $s$-site mixed transfer map has operator
+              norm at most $1-\eta$.
+    \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Window criterion implies sector mixing and double-logarithmic depth]
+    \label{thm:ldp_inhomogeneous_window_class}
+    \lean{MPSPreparation.exists_isInhomogeneousLongRangeSectorMixing_of_windowClass,
+        MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_of_windowClass,
+        MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_eventually_of_windowClass,
+        MPSPreparation.isInhomogeneousLongRangeWindowClass_skewedGHZChainTensor,
+        MPSPreparation.exists_skewedGHZChain_measurement_depth_le_log_log}
+    \leanok
+    \uses{def:ldp_inhomogeneous_window_class,
+        thm:ldp_inhomogeneous_sector_mixing_depth,
+        thm:ldp_inhomogeneous_rate_obstruction}
+    Fix $d\ge1$, $D\ge1$, $s\ge1$, and $0<\eta\le1$. There exist $K,r>0$
+    depending only on $(d,D,s,\eta)$ such that every chain in the local
+    window class $(s,\eta,c_0)$ belongs to the sector-mixing class
+    $(K,r,c_0)$. Consequently, when $d\ge2$, any uniform family in this class
+    admits measurement-tree preparation in depth
+    $O(\log(\log(N/\varepsilon)+1))$ for all $N\ge1$ whenever every chain
+    state is nonzero, and unconditionally for all sufficiently large
+    $N\ge N_0$. In particular, every skewed GHZ family
+    $\sqrt{1-s_N^2}\ket{0^N}+s_N\ket{1^N}$ ($0\le s_N\le1$) lies in the
+    local window class with $(s,\eta,c_0)=(1,1,1)$ and admits
+    double-logarithmic measurement preparation for all $N\ge1$, even at
+    $s_N=1/(N+3)$ where Theorem~\ref{thm:ldp_inhomogeneous_rate_obstruction}
+    rules out $O(\log(N/\varepsilon))$ unitary depth.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:ldp_inhomogeneous_window_class,
+        thm:ldp_inhomogeneous_sector_mixing_depth,
+        thm:ldp_inhomogeneous_rate_obstruction}
+    Partitioning an interval of length $\ell$ into $\lfloor\ell/s\rfloor$
+    disjoint $s$-site windows plus a remainder of length at most $s-1$,
+    Choi lower bounds give uniform Dobrushin contraction per window in each
+    sector, while submultiplicativity of the mixed-map operator norm gives
+    decay $(1-\eta)^{\lfloor\ell/s\rfloor}\le(1-\eta/2)^{\lfloor\ell/s\rfloor}$
+    across distinct sectors; the short remainder of length at most $s-1$
+    contributes a prefactor bounded in terms of $(d,D,s,\eta)$. Setting
+    $r=-\log(1-\eta/2)/s>0$ places the chain in the sector-mixing class, and
+    Theorem~\ref{thm:ldp_inhomogeneous_sector_mixing_depth} yields both the
+    all-$N$ and eventual-$N$ depth bounds. For skewed GHZ chains, the two
+    bond-dimension-$1$ sectors $\ket{0}$ and $\ket{1}$ have identity
+    single-site transfer maps, vanishing cross-sector mixed map, and unit
+    norm for every $N\ge1$.
+\end{proof}

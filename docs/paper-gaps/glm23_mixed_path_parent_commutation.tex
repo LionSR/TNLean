@@ -527,11 +527,17 @@ symmetric canonical path remains unformalized.
           automatic with $\lambda_p=1$ for polar isometric tensors), the
           slice-adjoint identities are derived constructively from the
           endpoint bond similarities and exact action decompositions, yielding
-          periodic parent commutation automatically for multiplicity-one
+          yield periodic parent commutation automatically for multiplicity-one
           families (including arbitrary groups with $\bar g=g^{-1}$) and, for
-          arbitrary multiplicities, directly from matching endpoint action
-          $L$-matrices when fusion synthesis into the unit channel represents
-          the bond similarity $H_{p,a}$ up to a nonzero scalar.\footnote{%
+          arbitrary multiplicities, directly from proportional endpoint
+          unit-channel action $L$-matrices when the action maps are
+          proportional to their adjoints
+          ($V_{p,a,\mu}=\rho_{p,a}W_{p,a,\mu}^\dagger$), the unit channel has
+          bond dimension one with exact identity synthesis
+          ($W_{p,e,m_e}=\mathbb 1_{D_p}$), and the unit-channel fusion cap
+          satisfies
+          $W_{F,p}^{a,\bar a,e,k_e}((\beta,\beta'),u)=\kappa_{p,a}(H_{p,a})_{\beta'\beta}$
+          with $\rho_{p,a},\kappa_{p,a}\neq 0$.\footnote{%
               \leanid{MPSTensor.MPOSymmetry.star_actionSynthesis_eq_sliceAdjointM},
               \leanid{MPSTensor.MPOSymmetry.star_actionAnalysis_eq_sliceAdjointN},
               \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_scalarGram},

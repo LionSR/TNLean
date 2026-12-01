@@ -17,6 +17,10 @@ import TNLean.PEPS.Examples.CZX.CZXRectangleDensity
 import TNLean.PEPS.Examples.CZX.CZXRectangleMap
 import TNLean.PEPS.Examples.CZX.CZXRectangleSupport
 import TNLean.PEPS.Examples.CZX.CZXRegionSymmetry
+import TNLean.PEPS.Examples.CZX.CZXSimpleRegionBoundary
+import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
+import TNLean.PEPS.Examples.CZX.CZXSimpleRegionLShape
+import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
 import TNLean.PEPS.Examples.CZX.CZXSymmetry
 import TNLean.PEPS.Examples.CZX.CZXWrappingRectangle
 import TNLean.PEPS.Examples.CZX.CZXWrappingRectangleTransport

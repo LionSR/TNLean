@@ -137,14 +137,18 @@ For the two-dimensional PEPS examples of arXiv:2011.12127, Appendix A:
   and that the plaquette state follows when each bond identifies the pair
   `(a, b)` at one end with `(b, a)` at the other.
 - `rmp_peps_czx_boundary_chain.tex` records the actual physical boundary
-  identification for positive proper bounded CZX rectangles: the incident-only
-  contraction has a faithful effective plaquette-spin basis, intertwines the
-  physical symmetry with the printed CZX operator, and has the same support
-  as the actual reduced density, of rank `2^(2*w+2*h)` even after trace
-  normalization. It also records the two-site blocking under which this
-  boundary symmetry is a `ℤ₂` representation with nonzero anomaly class, since
-  the printed operator squares to `(-1)^N`. Nonzero spectral values, entropy,
-  isometric normalization and general nonrectangular regions remain open.
+  identification for CZX regions on tori of width and height at least three:
+  originally for positive proper bounded rectangles and now for all simple
+  dual-boundary regions (`SimpleDualBoundary`, including nonrectangular regions
+  such as the perimeter-8 L-shape witness `czxLShape` in
+  `CZXSimpleRegionBoundary.lean`, `CZXSimpleRegionSupport.lean`,
+  `CZXSimpleRegionDensity.lean`, `CZXSimpleRegionLShape.lean`). The
+  incident-only contraction has a faithful effective plaquette-spin basis,
+  intertwines the physical symmetry with the printed CZX operator, and has the
+  same support as the actual reduced density, of rank `2^P` even after trace
+  normalization; two-site boundary blocking gives a `ℤ₂` representation with
+  nonzero anomaly class. Nonzero spectral values, entropy, isometric
+  normalization, and multi-component or self-touching boundaries remain open.
 - `rmp_peps_quantum_double_g_isometry.tex` records that the formal notions of
   `G`-injectivity and `G`-isometry of arXiv:1001.3807 take the representation
   as a parameter and allow a positive factor in the isometry, because the
@@ -965,14 +969,20 @@ For the domain walls of anomalous symmetries in arXiv:2405.00439:
   arXiv:2405.00439; the two agree exactly when the stabilizer is normal, in
   particular for abelian groups, and `S_3` acting on three blocks separates
   them.
-- `gs24_truncation_detector_endpoint_dependence.tex` (false source claim)
-  records that the expectation value of the commutator of two truncated
-  symmetries depends on the choice of truncation: two circuit truncations
-  `Z_j X^{⊗[i,j]}` of the on-site symmetry `X^{⊗N}` give `-1` although the
-  anomaly is trivial; the detection holds for truncations whose walls on
-  `ψ_B` are the images under the symmetry of their walls on `ψ_A`, which the
-  formal theorem takes as the hypothesis that the truncations act on `ψ_A` as
-  the domain-wall strings.
+- `gs24_truncation_detector_endpoint_dependence.tex` (false source claim,
+  resolved) records that both the printed four-operator commutator (`detecZ2`)
+  and the reversed-left-endpoint finite-group display (`detectG`, line 2109)
+  are false as printed for arbitrary circuit or source-factor truncations
+  (refuted by `Z_j X^{⊗[i,j]}` and the even-order cyclic clock–shift circuit in
+  `FiniteGroupDetectorClock.lean`). Under the line-2108 prose ordering
+  `i_0 < i_1 < ... < i_m < j_0 < j_m < ... < j_1`, all endpoint dependence
+  cancels unconditionally, extracting `(cyclicInvariant ω g m)⁻¹` for arbitrary
+  unitary one-site string endpoints (including a six-operator `m = 2` `ℤ₂`
+  detector) and specializing automatically with zero added endpoint or
+  unitarity hypotheses to canonical-form-II truncated symmetries of
+  arXiv:2502.20257 (`DetectorCentralWindow.lean`, `TruncatedWallCreation.lean`,
+  `DetectorGeometry.lean`, `FiniteGroupDetectorForward.lean`,
+  `FiniteGroupDetectorCorrected.lean`, `FiniteGroupDetectorFBC25.lean`).
 
 For the group matrix product operators of arXiv:2203.12563:
 
@@ -1184,11 +1194,14 @@ For the log-depth preparation of matrix product states in arXiv:2307.01696:
   tree compilation yielding double-logarithmic `O(log(log(N/ε) + 1))`
   measurement preparation under a uniform exponential coherent-pair
   approximation rate (`InhomogeneousLongRangeTree.lean`,
-  `ExponentialBlockingThreshold.lean`). Because the one-sentence source remark
-  does not specify an inhomogeneous long-range sequence class or prove a uniform
-  exponential rate for it (and `InhomogeneousRateObstruction.lean` rules out
-  inferring a uniform rate from qualitative convergence alone), the uniform rate
-  remains an explicit hypothesis.
+  `ExponentialBlockingThreshold.lean`), together with the intrinsic
+  sector-mixing class `IsInhomogeneousLongRangeSectorMixing`, its proven
+  uniform coherent-pair rate `C √K N exp(-(r/2) q)`, the finite-window local
+  sufficient criterion `IsInhomogeneousLongRangeWindowClass`, and the
+  `skewedGHZChainTensor` witness (`InhomogeneousLongRangeSectorSum.lean`,
+  `InhomogeneousLongRangeOverlap.lean`, `InhomogeneousLongRangeClass.lean`,
+  `InhomogeneousLongRangeWindow.lean`). The remaining scope restriction is
+  textual because the source remark does not itself define the class.
 - `mswc24_measurement_preparation_scope.tex` (scope restriction, resolved)
   records that the original-site and all-length obligations for arbitrary
   translation-invariant tensors are now resolved in `RingUnblock.lean` and

@@ -8,12 +8,18 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.MPU.DomainWall
 
+import TNLean.MPS.MPU.DomainWall.DetectorCentralWindow
+import TNLean.MPS.MPU.DomainWall.DetectorGeometry
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorCircuit
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorClock
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorConstruction
+import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorCorrected
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorDomainWall
+import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorFBC25
+import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorForward
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorPhase
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorSpatial
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorTensor
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorTransport
 import TNLean.MPS.MPU.DomainWall.LengthDependentPhase
+import TNLean.MPS.MPU.DomainWall.TruncatedWallCreation

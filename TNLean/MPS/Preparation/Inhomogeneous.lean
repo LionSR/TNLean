@@ -14,8 +14,12 @@ import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblinPreparation
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRange
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeClass
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeOverlap
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeRate
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeSectorSum
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeTree
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeWindow
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPolarTree
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousRateObstruction

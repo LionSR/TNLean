@@ -18,10 +18,12 @@ of locally orthonormal pair products. Local orthogonality bounds the number of l
 A uniform bound `K N^k exp(-r q)` yields blocking and one-round preparation depth
 `O(1 + log(N/ε))`.
 
-**Scope restriction (specified class and uniform rate):** these are quantitative hypotheses,
-not consequences of the last sentence of arXiv:2307.01696, "Long-range MPS using measurements".
-The theorem constructs the scale from the uniform rate; it does not infer that rate from
-qualitative convergence. See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
+**Scope restriction (specified class and uniform rate):** the theorem constructs the scale
+from a supplied uniform exponential rate rather than inferring a rate from qualitative
+convergence. An explicit intrinsic sector-mixing class and local finite-window criterion
+discharging this uniform rate are formalized in `InhomogeneousLongRangeClass` and
+`InhomogeneousLongRangeWindow`; the source's concluding remark does not separately define
+that class. See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 -/
 
 open Matrix MPSTensor QuantumCircuit

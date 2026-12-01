@@ -18,7 +18,7 @@ identities of `MixedEndpointGaugeAdjoint`.
 
 The multiplicity coupling matrices `M = sliceAdjointM H W V'` and
 `N = sliceAdjointN G V W'` are defined explicitly by normalized virtual traces and are
-proved to be two-sided transposes-inverses: `N * Mᵀ = 1_m` and `Mᵀ * N = 1_{m'}`.
+proved to be two-sided transpose-inverses: `N * Mᵀ = 1_m` and `Mᵀ * N = 1_{m'}`.
 
 **Scope restriction (scalar physical Gram):** the scalar physical Gram condition
 `(physicalMatrix A)ᴴ * physicalMatrix A = λ • 1` is genuinely load-bearing for deriving

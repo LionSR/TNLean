@@ -14,7 +14,7 @@ crossing edges (`even_card_regionBoundaryEdges`) by four-regular handshaking. Or
 crossing edge clockwise around `R` assigns a tail plaquette, a head plaquette, and a native
 pair-swap flag matching the review's bottom/left bond orientation.
 
-A `SimpleDualBoundary R P` packages a simple closed dual-lattice boundary of length `P`: a
+A `SimpleDualBoundary R P` specifies a simple closed dual-lattice boundary of length `P`: a
 bijection from `Fin P` onto the crossing edges of `R` and an injection from `Fin P` into the
 torus plaquettes such that edge `i` runs from `plaquette i` to `plaquette (i + 1)`. Injectivity
 of `plaquette` automatically rules out four-valent checkerboard pinches at every boundary
