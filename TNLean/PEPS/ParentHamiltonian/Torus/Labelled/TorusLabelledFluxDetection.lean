@@ -9,7 +9,7 @@ import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 import QICLean.ManyBody.Hamiltonian.FrustrationFree
 
 /-!
-# Labelled-bond torus flux detection and small-torus degeneracy (`width, height ≥ 2`)
+# Labelled-bond torus flux detection and small-torus ground-state membership (`width, height ≥ 2`)
 
 Extends Schuch, Cirac, and Pérez-García (SCP10), Theorem 6.15, Lemma 6.14, and Theorem 5.5 from
 simple-graph tori (`width, height ≥ 3`) to all labelled-bond tori `TorusLabelledBond width height`
@@ -580,7 +580,7 @@ theorem IsGIsometric.exists_torusLabelledDualFlux_clockwise_cutMeasurement
 
 end FourSpinMeasurement
 
-/-! ### Plaquette parent detection, positive energy, immobility, and small-torus degeneracy -/
+/-! ### Plaquette parent detection, positive energy, immobility, and ground-state membership -/
 
 section DetectionAndDegeneracy
 
