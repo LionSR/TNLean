@@ -1510,13 +1510,112 @@
     \label{prop:eqiv-U1-U2-conjugate}
     \notready
     \discussion{5715}
-    \uses{threeMPU2,lemma:sym-trafo-swap,conjphs,prop:conjsym-strict-equiv,cor:equiv-under-conjugation}
+    \uses{threeMPU2,lemma:sym-trafo-swap,conjphs,prop:conjsym-strict-equiv,cor:equiv-under-conjugation,lem:mpu_shift_u1_u2_conjugation_equiv}
     The MPUs $U_1^{(N)}$ and $U_2^{(N)}$ lie in different strict conjugation
     phases exactly when $d=4k+2$ for a nonnegative integer $k$. Otherwise they
     lie in the same strict phase. All these phases are in Case I, so the two
     MPUs are equivalent after blocking and adjoining ancillas.
+    Strict equivalence for $d\not\equiv2\pmod4$, stabilized equivalence for all
+    $d>0$, and the nontriviality of $\widetilde U_1^{(N)}$ and
+    $\widetilde U_2^{(N)}$ for $d\equiv2,3\pmod4$ are proved in
+    Lemma~\ref{lem:mpu_shift_u1_u2_conjugation_equiv}. The remaining claim that
+    $U_1^{(N)}$ and $U_2^{(N)}$ are not strictly equivalent at $d=4k+2$ rests
+    on the ``only if'' direction of Theorem~\ref{prop:conjsym-strict-equiv},
+    which remains open; see \cite{gap:mpu_symmetry_path_criterion_blocking}.
     % Source lines: paper_v2.tex 2158--2200.
 \end{lemma}
+
+\begin{lemma}[Determinant of the factor swap]
+    \label{lem:mpu_swap_matrix_det}
+    \lean{Matrix.det_swapMatrix,
+        Matrix.det_swapMatrix_eq_one_of_mod_four,
+        Matrix.det_swapMatrix_eq_neg_one_of_mod_four}
+    \leanok
+    \discussion{6290}
+    Let $\mathbb S$ be the swap operator on $\C^d\otimes\C^d$. Then
+    \begin{align}
+        \det(\mathbb S) & = (-1)^{d(d-1)/2}.
+    \end{align}
+    In particular, $\det(\mathbb S)=1$ when $d\equiv0,1\pmod4$ and
+    $\det(\mathbb S)=-1$ when $d\equiv2,3\pmod4$.
+    % Source lines: paper_v2.tex 2179--2190.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Since $\mathbb S$ is the permutation matrix of $(a,b)\mapsto(b,a)$ on
+    $\{0,\dots,d-1\}^2$, its determinant is the sign of that permutation. By
+    induction on $d$, extending the swap on $\{0,\dots,d-1\}^2$ to
+    $\{0,\dots,d\}^2$ adds the $d$ disjoint transpositions exchanging
+    $(k,d)$ and $(d,k)$ for $0\le k<d$, multiplying the sign by $(-1)^d$ and
+    advancing the exponent from $d(d-1)/2$ to $(d+1)d/2$. Parity of
+    $d(d-1)/2$ depends only on $d\bmod 4$, giving the two residue cases.
+\end{proof}
+
+\begin{lemma}[Conjugation equivalence of $U_1$ and $U_2$ outside $d=4k+2$]
+    \label{lem:mpu_shift_u1_u2_conjugation_equiv}
+    \lean{MPOTensor.shiftExampleTildeU₁StandardForm_isConjugationCaseI,
+        MPOTensor.shiftExampleTildeU₂StandardForm_isConjugationCaseI,
+        MPOTensor.shiftExampleTildeU₁_strictlyEquivalentUnderSymmetry_conjugation_shiftExampleTildeU₂,
+        MPOTensor.shiftExampleU₁_strictlyEquivalentUnderSymmetry_conjugation_shiftExampleU₂,
+        MPOTensor.shiftExampleU₁_equivalentUnderSymmetry_conjugation_shiftExampleU₂,
+        MPOTensor.shiftExampleTildeU₁_equivalentUnderSymmetry_conjugation_shiftExampleTildeU₂,
+        MPOTensor.shiftExampleTildeU₁_not_strictlyEquivalentUnderSymmetry_conjugation_shiftExampleU₁,
+        MPOTensor.shiftExampleTildeU₂_not_strictlyEquivalentUnderSymmetry_conjugation_shiftExampleU₁}
+    \leanok
+    \discussion{6290}
+    \uses{threeMPU,threeMPU2,corconj,thm:threeMPU2_supplied_decompositions,lemma:sym-trafo-swap,lem:mpu_swap_matrix_det,thm:mpu_conjugation_odd_rank_if,thm:mpu_conjugation_even_rank_if,prop:U2-U3-trivial-conjugation,lem:mpu_fixed_ancilla_swap_comparison,lem:mpu_conjugation_one_site_determinant}
+    Let $d>0$.
+    \begin{enumerate}
+        \item Both $\widetilde U_1^{(N)}$ and $\widetilde U_2^{(N)}$ have real
+              two-site decompositions in Case~I of Lemma~\ref{corconj}, and
+              both $(U_1,U_2)$ and $(\widetilde U_1,\widetilde U_2)$ are
+              equivalent under conjugation symmetry after blocking two sites
+              with trivial ancillas.
+        \item Whenever $d\not\equiv2\pmod4$, $\widetilde U_1^{(N)}$ and
+              $\widetilde U_2^{(N)}$ are strictly equivalent under conjugation,
+              and so are $U_1^{(N)}$ and $U_2^{(N)}$.
+        \item Whenever $d\equiv2,3\pmod4$, neither $\widetilde U_1^{(N)}$ nor
+              $\widetilde U_2^{(N)}$ is strictly equivalent under conjugation
+              to the trivial phase $U_1^{(N)}$.
+    \end{enumerate}
+    % Source lines: paper_v2.tex 2164--2200.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:threeMPU2_supplied_decompositions,lemma:sym-trafo-swap,lem:mpu_swap_matrix_det,thm:mpu_conjugation_odd_rank_if,thm:mpu_conjugation_even_rank_if,prop:U2-U3-trivial-conjugation,lem:mpu_fixed_ancilla_swap_comparison,lem:mpu_conjugation_one_site_determinant}
+    By Lemma~\ref{thm:threeMPU2_supplied_decompositions}, $\widetilde U_1$ and
+    $\widetilde U_2$ have real two-site decompositions with gates
+    $(\widetilde u_1,\widetilde v_1)=(\mathbb S,\Id\otimes\Id)$ and
+    $(\widetilde u_2,\widetilde v_2)=(\Id\otimes\Id,\mathbb S)$, both in Case~I
+    with $x=y=\Id$. By Lemma~\ref{prop:U2-U3-trivial-conjugation}, the two-site
+    blocks of $U_1$ and $U_2$ are strictly equivalent under conjugation, giving
+    stabilized equivalence with blocking length $2$ and trivial ancillas;
+    Lemma~\ref{lem:mpu_fixed_ancilla_swap_comparison} transports this to
+    $\widetilde U_1$ and $\widetilde U_2$.
+
+    For strict equivalence when $d\not\equiv2\pmod4$, the tensors
+    $\widetilde{\mathcal U}_1$ and $\widetilde{\mathcal U}_2$ are in canonical
+    form and fixed by conjugation. If $d$ is odd, then
+    $\widetilde u_1\widetilde v_1=\mathbb S=\widetilde u_2\widetilde v_2$, so
+    Lemma~\ref{thm:mpu_conjugation_odd_rank_if} gives strict equivalence of
+    $\widetilde U_1$ and $\widetilde U_2$. If $d$ is even and
+    $d\not\equiv2\pmod4$, then $d\equiv0\pmod4$, so
+    $\det(\mathbb S)=1=\det(\Id\otimes\Id)$ by
+    Lemma~\ref{lem:mpu_swap_matrix_det} and
+    Lemma~\ref{thm:mpu_conjugation_even_rank_if} applies. Applying
+    Lemma~\ref{lemma:sym-trafo-swap} yields strict equivalence of $U_1$ and
+    $U_2$.
+
+    Finally, on a ring of length $1$ the shift is trivial, so
+    $\widetilde U_2^{(1)}=\widetilde U_1^{(1)}=\mathbb S$ while
+    $U_1^{(1)}=\Id$. When $d\equiv2,3\pmod4$,
+    Lemma~\ref{lem:mpu_swap_matrix_det} gives
+    $\det(\widetilde U_1^{(1)})=\det(\widetilde U_2^{(1)})=-1\neq1=\det(U_1^{(1)})$,
+    so Lemma~\ref{lem:mpu_conjugation_one_site_determinant} rules out strict
+    conjugation equivalence with $U_1$.
+\end{proof}
 
 \begin{definition}[Two-species ancilla configurations]
     \label{def:mpu_shift_ancilla_config}
@@ -1636,14 +1735,86 @@
 
 \begin{lemma}[Ancilla equivalence of $U_1$ and $U_2$]
     \label{prop:U1-U2-equiv-ancillatrick}
-    \notready
+    \lean{MPOTensor.ancillaCrossLayer,
+        MPOTensor.ancillaCrossSandwich,
+        MPOTensor.mpo_ancillaCrossSandwich,
+        MPOTensor.shiftExampleTildeU₁_tensorPhysicalId_strictlyEquivalentUnderSymmetry_dagger,
+        MPOTensor.shiftExampleTildeU₁_tensorPhysicalId_strictlyEquivalentUnderSymmetry_transpose,
+        MPOTensor.shiftExampleU₁_exists_ancillaSwapDagger_equiv,
+        MPOTensor.shiftExampleU₁_exists_ancillaSwapTranspose_equiv}
+    \leanok
     \discussion{5715}
-    \uses{threeMPU2,lemma:sym-trafo-swap,thm:mpu-continuous-unitary-swap-path,def:strictly-equivalent-symmetry}
-    After adding one ancilla of dimension $d$ per site,
-    $\widetilde U_1^{(N)}$ and $\widetilde U_2^{(N)}$ are strictly equivalent
-    under both time reversal and transposition.
+    \uses{threeMPU2,lemma:sym-trafo-swap,thm:mpu-continuous-unitary-swap-path,def:strictly-equivalent-symmetry,def:mpu_ancilla_swap_actions}
+    After adding one ancilla of dimension $d>0$ per site,
+    $\widetilde U_1^{(N)}\otimes\Id_d^{\otimes N}$ and
+    $\widetilde U_2^{(N)}\otimes\Id_d^{\otimes N}$ are strictly equivalent
+    under both time reversal ($X^\dagger=X$) and transposition
+    ($X^{\mathsf T}=X$) on every ring of positive length. Consequently,
+    $U_1^{(N)}$ and $U_2^{(N)}$ are equivalent after blocking and adjoining
+    ancillas under the swap-combined ancilla actions of
+    Definition~\ref{def:mpu_ancilla_swap_actions} (realized with one
+    $d$-dimensional ancilla per site and blocking length $1$).
     % Source lines: paper_v2.tex 2203--2235.
+    % **Local fix (crossed-swap orientation):** uses the reversed crossed swap
+    % between the ancilla at site n and species 1 at site n+1; documented in
+    % docs/paper-gaps/mpu_ancilla_three_swap_orientation.tex.
 \end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:mpu-continuous-unitary-swap-path,thm:mpu_shift_ancilla_three_swap_endpoint,lem:mpu_level_triangular_reduction,lem:mpu_common_ancilla_swap_comparison}
+    On a periodic chain of length $N>0$ with site triple $(s_1,s_2,a)$, let
+    $L_{1a}(G)$ denote the crossed two-spin layer applying a matrix $G$ to each
+    pair $(a_n,s_{1,n+1})$ and the identity to $s_2$. This reverses the
+    crossed-swap orientation of
+    Lemma~\ref{thm:mpu_shift_ancilla_three_swap_endpoint} so that the three-swap
+    circuit lands on $\widetilde U_2\otimes\Id_d$ rather than
+    $\widetilde U_3\otimes\Id_d$. For any two-spin matrices $G,H$, the
+    bond-dimension-$d^4$ MPO tensor
+    \begin{align}
+        \mathcal T(G,H)^{(i_1,i_2,i_a),(j_1,j_2,j_a)}_{(p_1,p_2,r_1,r_2),(q_1,q_2,s_1,s_2)}
+         & = \delta_{i_1,p_1}\delta_{j_1,p_2}\delta_{j_2,r_1}\delta_{i_2,r_2}
+        \sum_{k_a=0}^{d-1} G_{(i_a,q_1),(k_a,s_1)}H_{(k_a,s_2),(j_a,q_2)}
+    \end{align}
+    fixes the closed bond configuration uniquely and generates the periodic
+    operator $L_{1a}(G)(\mathbb S^{1,2}\otimes\Id_d)^{\otimes N}L_{1a}(H)$ on
+    every nonempty ring.
+
+    Let $\mathbb S(x)$ be the continuous unitary swap path of
+    Lemma~\ref{thm:mpu-continuous-unitary-swap-path}, set
+    $P(x)=(\Id_d\otimes\mathbb S(x))(\mathbb S(x)\otimes\Id_d)$ on each site,
+    and set $U(x)=P(x)^{\otimes N}L_{1a}(\mathbb S(x))$. Acting on the physical
+    output leg by $P(x)$ and on the physical input leg by $P(x)^\dagger$ or
+    $P(x)^{\mathsf T}$ yields continuous paths of bond-dimension-$d^4$ tensors
+    whose periodic operators are
+    \begin{align}
+        W_{\mathrm{dag}}^{(N)}(x)
+         & = U(x)(\mathbb S^{1,2}\otimes\Id_d)^{\otimes N}U(x)^\dagger,     \\
+        W_{\mathrm{tr}}^{(N)}(x)
+         & = U(x)(\mathbb S^{1,2}\otimes\Id_d)^{\otimes N}U(x)^{\mathsf T}.
+    \end{align}
+    Because $U(x)$ and $U(x)^{\mathsf T}$ are unitary and
+    $\mathbb S^{1,2}\otimes\Id_d$ is real symmetric and unitary, every point on
+    the first path is a self-adjoint MPU and every point on the second is a
+    symmetric MPU.
+
+    At $x=0$ and $x=1$, both paths share the same tensors. At $x=0$,
+    $\mathcal T(\Id,\Id)$ vanishes whenever the right bond leaves the diagonal
+    subset $\{q_1=s_1,\,q_2=s_2\}$ and restricts on that subset to a rank-one
+    factor times $\widetilde{\mathcal U}_1\otimes\Id_d$. At $x=1$, the sitewise
+    action of $P(1)$ permutes $(i_1,i_2,i_a)\mapsto(i_a,i_1,i_2)$ on both legs,
+    factoring the bond space into a diagonal-support rank-one ancilla factor
+    and the virtual space of $\widetilde{\mathcal U}_2$. At both ends,
+    applying Lemma~\ref{lem:mpu_level_triangular_reduction} onto the diagonal
+    subset, conjugating by the upper-triangular virtual gauge that sums the
+    diagonal subset into coordinate $0$, and applying
+    Lemma~\ref{lem:mpu_level_triangular_reduction} again reduces the tensor to
+    the bond-padded canonical-form tensors $\widetilde{\mathcal U}_1\otimes\Id_d$
+    and $\widetilde{\mathcal U}_2\otimes\Id_d$ while keeping every
+    positive-length periodic operator fixed. Transporting the resulting paths
+    by Lemma~\ref{lem:mpu_common_ancilla_swap_comparison} gives the
+    corresponding swap-combined equivalences for $U_1$ and $U_2$.
+\end{proof}
 
 \subsection{Intrinsic blocked traces and the twisted transfer}
 
