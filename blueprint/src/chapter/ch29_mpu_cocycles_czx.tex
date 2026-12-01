@@ -749,6 +749,398 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
 
 \input{chapter/ch29_controlled_z_relative_l}
 
+\subsection{Fixed-bond path and locally symmetric circuit obstructions}
+
+Combining Lemma~\ref{lem:mpug_controlled_z_relative_l_class} with
+Lemma~\ref{lem:mpug_continuous_reduction_path_class} separates the controlled-$Z$
+state from trivial-class states along fixed-bond continuous paths carrying
+continuous left action reductions, both on a single qubit per site and on a
+common-bond-dimension spectator stabilization. Independently, following
+\cite[Sections~3.4 and~3.4.4]{Stephen2024SIMPS}, locally symmetric bounded-range
+finite-depth unitary circuits preserve the split-index cohomology class in
+$H^2(\Z_2\times\Z_2,\C^\times)$ and cannot connect the controlled-$Z$ state to
+$\ket{0\cdots0}$, to any nonzero $\prod_j Z_j$-invariant product state, or to
+any trivial-class uniformly boundary-spanning split-index state at sufficiently
+large ring size. The remaining distinction from unrestricted varying-bond gapped
+Hamiltonian paths is recorded in
+\cite{gap:fbc25_controlled_z_split_index_class_scope}.
+
+\begin{definition}[Spectator-stabilized controlled-$Z$ family and bond-three tensors]
+    \label{def:mpug_controlled_z_spectator_family}
+    \lean{ControlledZGauging.combinedFamilyWithSpectator,
+        ControlledZGauging.stabilizedStateTensor,
+        ControlledZGauging.stabilizedZeroTensor,
+        ControlledZGauging.stabilizedStateTensor_isNormal,
+        ControlledZGauging.stabilizedZeroTensor_isNormal,
+        ControlledZGauging.combinedFamilyWithSpectator_isNormalRepresentation,
+        ControlledZGauging.fixesMPV_combinedFamilyWithSpectator_stabilizedStateTensor,
+        ControlledZGauging.fixesMPV_combinedFamilyWithSpectator_stabilizedZeroTensor}
+    \leanok
+    \uses{lem:mpug_controlled_z_combined_representation}
+    Identify $\{0,1,2,3\}$ with $\{0,1\}\times\{0,1\}$, where the first bit is
+    the symmetric qubit and the second bit is a spectator qubit. Extend the
+    combined $\Z_2\times\Z_2$ family of
+    Lemma~\ref{lem:mpug_controlled_z_combined_representation} trivially to the
+    spectator qubit by setting
+    \begin{align}
+        \widetilde T_g^{(a,b),(c,d)} & =\delta_{bd}T_g^{a,c},
+        \label{eq:mpug_spectator_family}
+    \end{align}
+    and define two normal bond-three tensors on $\{0,1\}\times\{0,1\}$ by
+    \begin{align}
+        A_{\mathrm{st}}^{(a,b)} & =\delta_{b0}A^a, &
+        A_{\mathrm{tr}}^{(a,b)} & =\delta_{a0}A^b,
+        \label{eq:mpug_spectator_tensors}
+    \end{align}
+    representing $\ket{\psi_N(A)}\otimes\ket{0\cdots0}$ and
+    $\ket{0\cdots0}\otimes\ket{\psi_N(A)}$, respectively. Then
+    $\{\widetilde T_g\}$ is an exact normal matrix product operator
+    representation of $\Z_2\times\Z_2$, and both $A_{\mathrm{st}}$ and
+    $A_{\mathrm{tr}}$ are normal and invariant under every $\widetilde O_g^{(N)}$.
+\end{definition}
+
+\begin{theorem}[Fixed-bond continuous symmetric path obstructions]
+    \label{thm:mpug_controlled_z_fixed_bond_path_obstruction}
+    \lean{ControlledZGauging.controlledZ_fixedBond_continuousPath_relativeClass_eq_cluster,
+        ControlledZGauging.not_fixedBond_continuousPath_stateTensor_to_trivialRelativeClass,
+        ControlledZGauging.not_fixedBond_continuousPath_stabilized_stateTensor_to_zeroState}
+    \leanok
+    \uses{lem:mpug_controlled_z_relative_l_class,
+        lem:mpug_continuous_reduction_path_class,
+        lem:mpug_relative_l_gauge,
+        def:mpug_controlled_z_spectator_family}
+    \begin{enumerate}
+        \item Let $t\mapsto A_t$, $t\in[0,1]$, be a continuous path of normal
+              bond-three tensors on $\{0,1\}$ invariant under the combined
+              $\Z_2\times\Z_2$ family, equipped with action reductions whose
+              left caps $V_g(t)$ are continuous in $t$ for every $g$. If
+              $A_0=A$, then the relative action $L$-symbol class of $A_1$
+              against $\ket{0\cdots0}$ equals the nontrivial cluster class
+              $[\omega]\ne0$ in $H^2(\Z_2\times\Z_2,\C^\times)$. In particular,
+              no such path terminates at a tensor of vanishing relative class.
+        \item On the two-qubit physical space $\{0,1\}\times\{0,1\}$ under the
+              spectator-stabilized family~(\ref{eq:mpug_spectator_family}), no
+              continuous path $t\mapsto B_t$ of normal bond-three invariant
+              tensors with continuous left action caps connects
+              $B_0=A_{\mathrm{st}}$ to $B_1=A_{\mathrm{tr}}$.
+    \end{enumerate}
+    These obstructions assume fixed bond dimension and continuous left action
+    caps; unrestricted varying-bond gapped Hamiltonian paths remain open
+    \cite{gap:fbc25_controlled_z_split_index_class_scope}.
+\end{theorem}
+\begin{proof}\leanok
+    For the first statement, apply
+    Lemma~\ref{lem:mpug_continuous_reduction_path_class} to $A_t$ against the
+    constant reference path $\ket{0\cdots0}$, and evaluate at $t=0$ with
+    Lemma~\ref{lem:mpug_controlled_z_relative_l_class}. For the second, lift
+    the fusion and action reductions of
+    Lemma~\ref{lem:mpug_controlled_z_explicit_reductions} to
+    $\{\widetilde T_g\}$ and $A_{\mathrm{st}}$, while equipping
+    $A_{\mathrm{tr}}$ with the rank-three row-zero caps $V_g^{(0)}$ and
+    $W_g^{(0)}$ whose action and fusion trees agree identically, giving
+    $L_{A_{\mathrm{tr}}}=1$ and $L_{A_{\mathrm{st}}}(g,h)=\lambda(g,h)$. By
+    Lemma~\ref{lem:mpug_continuous_reduction_path_class} and
+    Lemma~\ref{lem:mpug_relative_l_gauge}, the relative class of $B_t$ against
+    $A_{\mathrm{tr}}$ is constant, whereas it equals $[\omega]\ne0$ at $t=0$
+    and vanishes at $t=1$, a contradiction.
+\end{proof}
+
+\begin{definition}[Locally symmetric bounded-range circuits and truncated $Z$-strings]
+    \label{def:mpug_locally_symmetric_circuit}
+    \lean{ControlledZGauging.zmod2SqGenZ,
+        ControlledZGauging.zmod2SqGenCZ,
+        ControlledZGauging.zmod2Sq_mul_comm,
+        ControlledZGauging.IsBoundedRangeGeometry,
+        ControlledZGauging.isBoundedRangeGeometry_ring,
+        ControlledZGauging.ringRangeGeometry,
+        ControlledZGauging.isBoundedRangeGeometry_ringRange,
+        ControlledZGauging.IsBoundedRangeGeometry.neighbourhood_subset,
+        ControlledZGauging.IsBoundedRangeGeometry.iterate_neighbourhood_subset,
+        ControlledZGauging.IsLocallySymmetricLayer,
+        ControlledZGauging.IsLocallySymmetricCircuit,
+        ControlledZGauging.IsLocallySymmetricCircuit.commute_op,
+        ControlledZGauging.IsLocallySymmetricCircuit.adjoint,
+        ControlledZGauging.truncZOp,
+        ControlledZGauging.truncZOp_mul_self,
+        ControlledZGauging.truncZOp_conjTranspose,
+        ControlledZGauging.truncZOp_mem_supportedOperators,
+        ControlledZGauging.truncZOp_univ,
+        ControlledZGauging.truncZOp_commute_mpo_combinedFamily,
+        ControlledZGauging.mpo_combinedFamily_conjTranspose,
+        ControlledZGauging.commute_conjTranspose_of_selfAdj,
+        ControlledZGauging.ringArc,
+        ControlledZGauging.graphNeighborhood_singleton_subset_ringArc}
+    \leanok
+    \uses{lem:mpug_controlled_z_combined_representation}
+    Write $g_1=(1,0)$ and $g_2=(0,1)$ for the generators of
+    $\Z_2\times\Z_2$, realizing $U_1=\prod_j Z_j$ and $U_2=\prod_j \mathrm{CZ}_{j,j+1}$
+    on a ring of $N\geq1$ qubits. A circuit geometry on $\Z_N$ has bounded
+    range $r\in\N$ if every cell has positive cost and cycle-graph diameter at
+    most $r$; the nearest-neighbour ring geometry has range $r=1$, and the
+    collection of all subsets of diameter at most $r$ defines a bounded-range
+    geometry of range $r$. A unitary circuit $C$ is locally symmetric under a
+    representation $\{\rho_g\}$ if every placed cell gate and on-site gate in
+    every layer commutes with every $\rho_g$. Then $C$ itself commutes with
+    every $\rho_g$, and when every $\rho_g$ is self-adjoint the adjoint circuit
+    $C^\dagger$ is again locally symmetric. For any subset $I\subseteq\Z_N$,
+    the truncated $Z$-string is the involutive self-adjoint operator
+    $Z_I=\prod_{k\in I}Z_k$ supported on $I$; it commutes with every
+    $O_g^{(N)}$ and satisfies $Z_{\Z_N}=U_1$. For $0\leq L\leq R<N$, write
+    $[L,R]=\{k\in\Z_N\mid L\leq k\leq R\}$ for the corresponding arc.
+\end{definition}
+
+\begin{lemma}[Boundary factorization of truncated $Z$-strings across locally symmetric circuits]
+    \label{lem:mpug_trunc_z_boundary_factorization}
+    \lean{ControlledZGauging.exists_boundaryOperators_truncZ_mul_op}
+    \leanok
+    \uses{def:mpug_locally_symmetric_circuit}
+    Let $\Gamma$ be a bounded-range geometry of range $r$ on a ring of $N$
+    qubits, let $I=[L,R]$ satisfy $r\leq L\leq R$ and $R+r<N$, and suppose the
+    balls $B_L=B(L,(2T+2)r)$ and $B_R=B(R,(2T+2)r)$ in the cycle graph are
+    disjoint. For any locally symmetric unitary circuit $C$ of depth at most
+    $T$ under the combined $\Z_2\times\Z_2$ symmetry, there exist unitary
+    operators $M_L$ supported on $B_L$ and $M_R$ supported on $B_R$, each
+    commuting with every $O_g^{(N)}$, such that
+    \begin{align}
+        Z_I C & =M_L M_R C Z_I.
+        \label{eq:mpug_trunc_z_factorization}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Induct on the list of layers of $C$, decomposing a layer into cell gates
+    entirely inside $I$, cell gates disjoint from $I$, and cell gates straddling
+    the left or right edge of $I$. Because every cell has diameter at most $r$,
+    each straddling gate lies inside $B(L,r)$ or $B(R,r)$, and every interior
+    or exterior gate commutes with $Z_I$: for an interior gate $V$, conjugating
+    by $Z_I$ matches conjugating by $U_1=\prod_j Z_j$ since $V$ acts trivially
+    outside $I$. Conjugating the straddling-gate commutators through the
+    preceding layers by the circuit light cone expands their supports by at
+    most $2Tr$ and preserves commutation with every $O_g^{(N)}$, yielding
+    (\ref{eq:mpug_trunc_z_factorization}).
+\end{proof}
+
+\begin{definition}[Split-index matrix product states and boundary spanning]
+    \label{def:mpug_simps_symmetry_spanning}
+    \lean{ControlledZGauging.simpsState,
+        ControlledZGauging.IsSplitIndexSymmetric,
+        ControlledZGauging.simpsWordProd,
+        ControlledZGauging.simpsWordCZSign,
+        ControlledZGauging.simpsWordZSign,
+        ControlledZGauging.IsPinnedZeroSpanning,
+        ControlledZGauging.IsUniformBoundarySpanning,
+        ControlledZGauging.IsUniformBoundarySpanning.isPinnedZeroSpanning,
+        ControlledZGauging.simpsWordCZSign_zero,
+        ControlledZGauging.simpsWordCZSign_mul_self,
+        ControlledZGauging.simpsWordZSign_zero,
+        ControlledZGauging.simpsWordProd_zero,
+        ControlledZGauging.simpsWordProd_conj_X,
+        ControlledZGauging.simpsWordProd_conj_Z,
+        ControlledZGauging.projRep_conj_Z_by_X,
+        ControlledZGauging.list_ofFn_split,
+        ControlledZGauging.fin_add_one_val_of_lt,
+        ControlledZGauging.fin_last_add_one}
+    \leanok
+    Given matrices $S^{ab}\in\MN{D}$ for $a,b\in\{0,1\}$, define the periodic
+    split-index matrix product state on $N\geq1$ qubits by
+    \begin{align}
+        \ket{\psi_{\mathrm{SI}}(S,N)}_\sigma & =
+        \tr\bigl(S^{\sigma_0\sigma_1}S^{\sigma_1\sigma_2}\cdots
+        S^{\sigma_{N-1}\sigma_0}\bigr).
+        \label{eq:mpug_simps_state}
+    \end{align}
+    Following \cite[Section~3.4]{Stephen2024SIMPS}, $S$ is split-index
+    symmetric under a projective representation $\rho$ of $\Z_2\times\Z_2$ with
+    factor system $\omega$ if
+    \begin{align}
+        \rho(g_1)S^{ab}\rho(g_1)^{-1} & =(-1)^a S^{ab},    &
+        \rho(g_2)S^{ab}\rho(g_2)^{-1} & =(-1)^{ab} S^{ab}.
+        \label{eq:mpug_simps_sym}
+    \end{align}
+    For boundary bits $a,b\in\{0,1\}$ and an interior word
+    $u=(u_0,\ldots,u_{\ell-1})\in\{0,1\}^\ell$, write
+    $S(a,u,b)=S^{au_0}S^{u_0u_1}\cdots S^{u_{\ell-1}b}$. Call $S$
+    pinned-zero spanning at length $\ell$ if $S^{00}$ is invertible and
+    $\spn_{\C}\{S(0,u,0)\mid u\in\{0,1\}^\ell\}=\MN{D}$, and uniformly
+    boundary-spanning at length $\ell$ if $S^{00}$ is invertible and
+    $\spn_{\C}\{S(a,u,b)\mid u\in\{0,1\}^\ell\}=\MN{D}$ for all
+    $a,b\in\{0,1\}$.
+\end{definition}
+
+\begin{lemma}[Charge rigidity of truncated $Z$-string edge operators]
+    \label{lem:mpug_simps_charge_rigidity}
+    \lean{ControlledZGauging.commPhase_eq_of_truncZ_endpoint_action}
+    \leanok
+    \uses{def:mpug_locally_symmetric_circuit, def:mpug_simps_symmetry_spanning}
+    Let $S\in\MN{D}$ ($D>0$) be pinned-zero spanning at length $\ell$ and
+    split-index symmetric under a projective representation $\rho$ with factor
+    system $\omega$. For $W\geq1$ and $N\geq 4W+2\ell+6$, set $L=W+1$,
+    $R=3W+4+\ell$, $C_L=[1,2W+1]$, and $C_R=[2W+4+\ell,4W+4+\ell]$. Suppose
+    operators $E_L$ supported on $C_L$ and $E_R$ supported on $C_R$ satisfy
+    $U_2 E_L=\beta E_L U_2$ for some $\beta\in\C$ and
+    $E_L E_R\ket{\psi_{\mathrm{SI}}(S,N)}=Z_{[L,R]}\ket{\psi_{\mathrm{SI}}(S,N)}$.
+    Then $\beta$ equals the commutator phase
+    $\omega(g_1,g_2)/\omega(g_2,g_1)$ of $\omega$.
+\end{lemma}
+\begin{proof}\leanok
+    Pin all qubits outside the two disjoint interior spanning windows
+    $[2W+3,2W+2+\ell]$ and $[4W+6+\ell,4W+5+2\ell]$ and the two support arcs
+    $C_L,C_R$ to $0$. Evaluating the state identity at words $u_1,u_2\in\{0,1\}^\ell$
+    in those two windows turns the trace into a contraction of two bond
+    matrices $A_L$ and $A_R$ (built from $E_L$ and $E_R$ against $S$) against
+    the spanning products $S(0,u_1,0)$ and $S(0,u_2,0)$. Bilinearity and
+    pinned-zero spanning yield $A_L\otimes A_R=c\,\rho(g_1)\otimes\rho(g_1)^{-1}$
+    up to invertible powers of $S^{00}$, forcing $A_L$ to be a nonzero scalar
+    multiple of $\rho(g_1)$ after removing $S^{00}$. Conjugating $A_L$ by
+    $\rho(g_2)$ on the one hand introduces the factor $\beta$ from
+    $U_2 E_L=\beta E_L U_2$ and on the other hand introduces
+    $\omega(g_1,g_2)/\omega(g_2,g_1)$ from
+    $\rho(g_2)\rho(g_1)\rho(g_2)^{-1}=(\omega(g_2,g_1)/\omega(g_1,g_2))\rho(g_1)$.
+\end{proof}
+
+\begin{lemma}[Commutator-phase classification and charged edge operators for split-index states]
+    \label{lem:mpug_z2z2_h2_comm_phase}
+    \lean{ControlledZGauging.commPhase_zmod2Sq_sq_eq_one,
+        ControlledZGauging.H2π_eq_zero_iff_commPhase_eq_one,
+        ControlledZGauging.H2π_eq_iff_commPhase_eq,
+        ControlledZGauging.exists_charged_truncZ_endpoints_of_uniformBoundarySpanning}
+    \leanok
+    \uses{def:mpug_simps_symmetry_spanning}
+    \begin{enumerate}
+        \item For any scalar $2$-cocycle $\omega$ on $\Z_2\times\Z_2$, the
+              commutator phase $\chi(\omega)=\omega(g_1,g_2)/\omega(g_2,g_1)$
+              satisfies $\chi(\omega)^2=1$, and $[\omega]=0$ in
+              $H^2(\Z_2\times\Z_2,\C^\times)$ if and only if $\chi(\omega)=1$.
+              Consequently, $[\omega_1]=[\omega_2]$ in
+              $H^2(\Z_2\times\Z_2,\C^\times)$ if and only if
+              $\chi(\omega_1)=\chi(\omega_2)$.
+        \item Let $S\in\MN{D}$ ($D>0$) be uniformly boundary-spanning at length
+              $\ell$ and split-index symmetric under $\rho$ with factor system
+              $\omega$. For $\ell+1\leq L\leq R$ and $R+\ell+2<N$, there exist
+              operators $O_L$ supported on $[L-\ell-1,L]$ and $O_R$ supported
+              on $[R+1,R+\ell+2]$ satisfying $U_2 O_L=\chi(\omega)O_L U_2$ and
+              $O_L O_R\ket{\psi_{\mathrm{SI}}(S,N)}=Z_{[L,R]}\ket{\psi_{\mathrm{SI}}(S,N)}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    For the first part, multiplicativity of the commutator pairing in its first
+    argument together with $g_1^2=1$ yields $\chi(\omega)^2=1$; when $\chi(\omega)=1$, choosing square roots of
+    $\omega(1,1)\omega(g_1,g_1)$ and $\omega(1,1)\omega(g_2,g_2)$ in $\C^\times$
+    constructs an explicit $1$-cochain trivializing $\omega$, and applying this
+    to $\omega_1/\omega_2$ gives the equality criterion. For the second part,
+    for each pair of boundary bits $(a,b)$ expand
+    $S(a,u,b)\rho(g_1)$ on the left window and $\rho(g_1)^{-1}S(a,u,b)$ on
+    the right window in the spanning family $\{S(a,u',b)\}_{u'}$, projecting
+    the left coefficients onto the $\pm 1$ controlled-$Z$ parity sector
+    matching $\chi(\omega)$; the resulting
+    window-conditional operators $O_L$ and $O_R$ have the required supports,
+    charge $\chi(\omega)$, and action on $\ket{\psi_{\mathrm{SI}}(S,N)}$.
+\end{proof}
+
+\begin{theorem}[Locally symmetric circuit invariance of split-index cohomology]
+    \label{thm:mpug_simps_fdlu_invariance}
+    \lean{ControlledZGauging.H2π_eq_of_locallySymmetricCircuit_simps,
+        ControlledZGauging.not_locallySymmetricCircuit_from_zInvariantProduct_of_H2π_ne_zero,
+        ControlledZGauging.not_locallySymmetricCircuit_to_zInvariantProduct_of_H2π_ne_zero}
+    \leanok
+    \uses{lem:mpug_trunc_z_boundary_factorization,
+        lem:mpug_simps_charge_rigidity,
+        lem:mpug_z2z2_h2_comm_phase}
+    Let $\Gamma$ be a bounded-range geometry of range $r$ on a ring of $N$
+    qubits, and let $C$ be a locally symmetric unitary circuit of depth at most
+    $T$ under the combined $\Z_2\times\Z_2$ symmetry
+    \cite[Sections~3.4 and~3.4.4]{Stephen2024SIMPS}.
+    \begin{enumerate}
+        \item Suppose $S_1\in\MN{D_1}$ ($D_1>0$) is uniformly boundary-spanning
+              at length $\ell_1$ with factor system $\omega_1$, and
+              $S_2\in\MN{D_2}$ ($D_2>0$) is pinned-zero spanning at length
+              $\ell_2$ with factor system $\omega_2$. If
+              $N\geq 4((2T+2)r+\ell_1+2)+2\ell_2+6$ and
+              $C\ket{\psi_{\mathrm{SI}}(S_1,N)}=\alpha\ket{\psi_{\mathrm{SI}}(S_2,N)}$
+              for some $\alpha\in\C^\times$, then $[\omega_1]=[\omega_2]$ in
+              $H^2(\Z_2\times\Z_2,\C^\times)$.
+        \item If $S\in\MN{D}$ ($D>0$) is pinned-zero spanning at length $\ell$
+              with $[\omega]\ne0$ in $H^2(\Z_2\times\Z_2,\C^\times)$,
+              $N\geq 4((2T+2)r+1)+2\ell+6$, and $\ket{\varphi}$ is any nonzero
+              product state fixed by $U_1=\prod_j Z_j$, then neither
+              $C\ket{\varphi}=\alpha\ket{\psi_{\mathrm{SI}}(S,N)}$ nor
+              $C\ket{\psi_{\mathrm{SI}}(S,N)}=\alpha\ket{\varphi}$ holds for
+              any $\alpha\in\C^\times$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    In the first assertion, combine the edge operators $O_L,O_R$ for $S_1$ from
+    Lemma~\ref{lem:mpug_z2z2_h2_comm_phase} with the circuit boundary operators
+    $M_L,M_R$ from Lemma~\ref{lem:mpug_trunc_z_boundary_factorization} to form
+    $E_L=M_L(C O_L C^\dagger)$ and $E_R=M_R(C O_R C^\dagger)$. By the circuit
+    light cone and commutation of $C$ and $M_L$ with $U_2$, $E_L$ and $E_R$ act
+    as $Z_{[L,R]}$ on $\ket{\psi_{\mathrm{SI}}(S_2,N)}$ with charge
+    $\chi(\omega_1)$ on $E_L$; Lemma~\ref{lem:mpug_simps_charge_rigidity} and
+    Lemma~\ref{lem:mpug_z2z2_h2_comm_phase} yield
+    $[\omega_1]=[\omega_2]$. In the second assertion, $U_1$-invariance forces
+    any nonzero product state $\ket{\varphi}$ to be a computational basis
+    vector $\ket{\sigma_0}$ up to a scalar, so $Z_{[L,R]}\ket{\varphi}=c_I\ket{\varphi}$
+    with $c_I=\pm1$. Applying Lemma~\ref{lem:mpug_trunc_z_boundary_factorization}
+    gives uncharged edge operators $c_I M_L$ and $M_R$ acting as $Z_{[L,R]}$ on
+    $\ket{\psi_{\mathrm{SI}}(S,N)}$, forcing $\chi(\omega)=1$ and $[\omega]=0$
+    by Lemma~\ref{lem:mpug_simps_charge_rigidity} and
+    Lemma~\ref{lem:mpug_z2z2_h2_comm_phase}, contradicting $[\omega]\ne0$. The
+    reverse direction follows by replacing $C$ with its locally symmetric
+    adjoint $C^\dagger$.
+\end{proof}
+
+\begin{corollary}[Circuit phase separation for the controlled-$Z$ state and non-diagonal gate witness]
+    \label{cor:mpug_controlled_z_fdlu_obstructions}
+    \lean{ControlledZGauging.simpsTensor_isPinnedZeroSpanning,
+        ControlledZGauging.simpsTensor_isUniformBoundarySpanning,
+        ControlledZGauging.simpsState_simpsTensor_eq_mpv_stateTensor,
+        ControlledZGauging.mpv_zeroState_eq_prod,
+        ControlledZGauging.not_locallySymmetricCircuit_zeroState_to_stateTensor,
+        ControlledZGauging.not_locallySymmetricCircuit_stateTensor_to_zeroState,
+        ControlledZGauging.not_locallySymmetricCircuit_product_to_stateTensor,
+        ControlledZGauging.not_locallySymmetricRingCircuit_zeroState_to_stateTensor,
+        ControlledZGauging.not_locallySymmetricCircuit_simps_to_stateTensor_of_H2π_eq_zero,
+        ControlledZGauging.exists_nonDiagonal_locallySymmetric_fourSite_gate}
+    \leanok
+    \uses{thm:mpug_simps_fdlu_invariance, lem:mpug_controlled_z_combined_class}
+    The split-index tensor $S^{ab}=X^a Z^{ab}$ of the controlled-$Z$ state
+    $\ket{\psi_N(A)}$ is pinned-zero spanning at length $\ell=4$ and uniformly
+    boundary-spanning at length $\ell=6$. Consequently, for any bounded-range
+    geometry of range $r$ and any locally symmetric unitary circuit $C$ of
+    depth at most $T$ under the combined $\Z_2\times\Z_2$ symmetry:
+    \begin{enumerate}
+        \item For $N\geq 4((2T+2)r+1)+14$ (in particular, $N\geq 8T+26$ on the
+              nearest-neighbour ring), $C$ cannot map $\ket{0\cdots0}$ to a
+              nonzero scalar multiple of $\ket{\psi_N(A)}$, cannot map
+              $\ket{\psi_N(A)}$ to a nonzero scalar multiple of
+              $\ket{0\cdots0}$, and cannot prepare a nonzero scalar multiple of
+              $\ket{\psi_N(A)}$ from any nonzero $\prod_j Z_j$-invariant
+              product state.
+        \item For $N\geq 4((2T+2)r+\ell_1+2)+14$, $C$ cannot map any
+              trivial-class uniformly boundary-spanning split-index state of
+              length $\ell_1$ to a nonzero scalar multiple of
+              $\ket{\psi_N(A)}$.
+        \item The class of locally symmetric bounded-range circuits is strictly
+              larger than diagonal unitaries: for every $N\geq4$, the
+              four-site permutation gate swapping
+              $\ket{0,1,0,0}\leftrightarrow\ket{0,0,1,0}$ on $\{0,1,2,3\}$
+              defines a depth-one, range-three locally symmetric circuit with
+              nonzero off-diagonal matrix element.
+    \end{enumerate}
+\end{corollary}
+\begin{proof}\leanok
+    Direct matrix evaluation on the length-$4$ words
+    $0000,1000,1100,1101$ produces $\{\Id,X,-Z,XZ\}$, spanning $M_2(\C)$;
+    padding on both ends by $0$ and using $(S^{a0})^2=\Id$ and $S^{0b}=\Id$
+    gives uniform boundary spanning at length $6$. Since
+    $\ket{\psi_{\mathrm{SI}}(S,N)}=\ket{\psi_N(A)}$ and its class in
+    $H^2(\Z_2\times\Z_2,\C^\times)$ is nonzero by
+    Lemma~\ref{lem:mpug_controlled_z_combined_class}, items~1 and~2 follow from
+    Theorem~\ref{thm:mpug_simps_fdlu_invariance}. For item~3, the two swapped
+    four-qubit patterns share both Hamming weight ($1$) and adjacent-$11$ pair
+    count ($0$) across the interior and boundary edges of $\{0,1,2,3\}$, so the
+    gate commutes with both $\prod_j Z_j$ and $\prod_j\mathrm{CZ}_{j,j+1}$.
+\end{proof}
+
 \section{The gauge-invariant subspace of the CZX circuit tuple}
 \label{sec:mpug_czx_gauge_invariant}
 

@@ -9,7 +9,7 @@
 
 \title{The Combined Symmetry-Protected Phase of the Controlled-$Z$ Example}
 \author{}
-\date{2026-11-03}
+\date{2026-12-01}
 
 \begin{document}
 \maketitle
@@ -92,8 +92,22 @@ L-symbols from continuous state tensors and continuous left action caps.
 For a finite group, their relative class is consequently constant along
 such paths of fixed positive state bond dimensions
 \leanid{MPOTensor.GroupFamily.ActionData.relative_lSymbol_endpoints_H2π_eq}.
-The continuous caps are an explicit premise, not a conclusion about an
-independent physical Hamiltonian path.
+Specialized to the controlled-$Z$ representative, any continuous bond-three
+path of normal invariant tensors with continuous left action caps starting
+at $A$ retains relative class $[\omega]\ne0$ against $\ket{0\cdots0}$
+\leanid{ControlledZGauging.controlledZ_fixedBond_continuousPath_relativeClass_eq_cluster}
+and cannot end at a tensor of vanishing relative class
+\leanid{ControlledZGauging.not_fixedBond_continuousPath_stateTensor_to_trivialRelativeClass}.
+Extending the combined family trivially to a spectator qubit on four-level
+sites \leanid{ControlledZGauging.combinedFamilyWithSpectator}, the states
+$\ket{\psi_N(A)}\otimes\ket{0\cdots0}$ and
+$\ket{0\cdots0}\otimes\ket{\psi_N(A)}$ share bond dimension three, yet no
+continuous bond-three path of normal invariant tensors with continuous left
+action caps connects them
+\leanid{ControlledZGauging.not_fixedBond_continuousPath_stabilized_stateTensor_to_zeroState}.
+The fixed bond dimension and continuous left action caps remain explicit
+premises, not conclusions derived from an independent physical Hamiltonian
+path.
 
 There is also a concrete obstruction to a direct arbitrary-boundary route.
 No fusion reductions of this combined family satisfy exact letterwise
@@ -107,36 +121,82 @@ Thus changing the caps or merely blocking this fixed family cannot supply
 that closed-fusion premise. This leaves alternative symmetry embeddings
 open.
 
-What is not formalized is the identification of this projective class with
-the phase: that two states with split-index presentations whose bond
-implementations of the combined symmetry carry different classes cannot be
-joined by a symmetric gapped path. The relative action invariant is proved;
-its physical path-invariance theorem is not.
+On the circuit side, the finite-depth circuit obstruction of
+Ref.~\cite[Sections~3.4 and~3.4.4]{Stephen2024SIMPS} is now formalized for
+locally symmetric bounded-range unitary circuits on rings of $N$ qubits
+(circuits in which every placed cell gate and on-site gate commutes with
+every $O_g^{(N)}$). A truncated $Z$-string $Z_{[L,R]}$ commutes across any
+such depth-$T$, range-$r$ circuit up to symmetric unitary boundary operators
+supported in balls of radius $(2T+2)r$ around $L$ and $R$
+\leanid{ControlledZGauging.exists_boundaryOperators_truncZ_mul_op}.
+Combining commutator-phase classification of
+$H^2(\mathbb{Z}_2\times\mathbb{Z}_2,\C^\times)$
+\leanid{ControlledZGauging.H2π_eq_iff_commPhase_eq}
+with edge-operator charge rigidity
+\leanid{ControlledZGauging.commPhase_eq_of_truncZ_endpoint_action}
+and charged edge-operator construction for uniformly boundary-spanning
+split-index states
+\leanid{ControlledZGauging.exists_charged_truncZ_endpoints_of_uniformBoundarySpanning}
+shows that locally symmetric bounded-range circuits preserve the split-index
+cohomology class in $H^2(\mathbb{Z}_2\times\mathbb{Z}_2,\C^\times)$ at
+sufficiently large ring size
+\leanid{ControlledZGauging.H2π_eq_of_locallySymmetricCircuit_simps}
+and cannot connect any nonzero $\prod_j Z_j$-invariant product state to a
+nontrivial-class pinned-zero-spanning split-index state in either direction
+\leanid{ControlledZGauging.not_locallySymmetricCircuit_from_zInvariantProduct_of_H2π_ne_zero}
+\leanid{ControlledZGauging.not_locallySymmetricCircuit_to_zInvariantProduct_of_H2π_ne_zero}.
+Because $S^{ab}=X^aZ^{ab}$ is pinned-zero spanning at length four
+\leanid{ControlledZGauging.simpsTensor_isPinnedZeroSpanning}
+and uniformly boundary-spanning at length six
+\leanid{ControlledZGauging.simpsTensor_isUniformBoundarySpanning}, no
+locally symmetric depth-$T$, range-$r$ circuit transforms $\ket{0\cdots0}$
+into a nonzero scalar multiple of $\ket{\psi_N(A)}$
+\leanid{ControlledZGauging.not_locallySymmetricCircuit_zeroState_to_stateTensor}
+(or vice versa
+\leanid{ControlledZGauging.not_locallySymmetricCircuit_stateTensor_to_zeroState},
+specializing to $N\geq 8T+26$ on the nearest-neighbour ring
+\leanid{ControlledZGauging.not_locallySymmetricRingCircuit_zeroState_to_stateTensor}),
+nor prepares $\ket{\psi_N(A)}$ from any nonzero $\prod_j Z_j$-invariant
+product state
+\leanid{ControlledZGauging.not_locallySymmetricCircuit_product_to_stateTensor}
+or any trivial-class uniformly boundary-spanning split-index state
+\leanid{ControlledZGauging.not_locallySymmetricCircuit_simps_to_stateTensor_of_H2π_eq_zero}.
+Non-vacuity of the locally symmetric circuit class beyond diagonal unitaries
+is witnessed by an explicit depth-one, range-three four-site permutation gate
+swapping $\ket{0,1,0,0}\leftrightarrow\ket{0,0,1,0}$
+\leanid{ControlledZGauging.exists_nonDiagonal_locallySymmetric_fourSite_gate}.
 
-There is a distinction between the two source routes.
-Ref.~\cite[Sections~3.4 and~3.4.4]{Stephen2024SIMPS} proves a symmetric
-finite-depth circuit obstruction and a universal fingerprint theorem for
-its circuit-defined phase. Section~6.3 leaves the general SIMPS
-interpretation of the L-symbol classification as a question. This does not
-by itself supply the gapped-path theorem required here.
+What remains unformalized is the unrestricted physical gapped-path theorem:
+that two symmetric states carrying different cohomology classes cannot be
+joined by an arbitrary symmetric gapped Hamiltonian path allowing varying
+bond dimensions and without supplied continuous left action caps. Both the
+fixed-bond continuous-cap obstruction and the locally symmetric
+bounded-range circuit obstruction of
+Ref.~\cite[Sections~3.4 and~3.4.4]{Stephen2024SIMPS} are proved, while
+Section~6.3 of Ref.~\cite{Stephen2024SIMPS} leaves the general split-index
+interpretation of the L-symbol classification open and does not by itself
+supply the unrestricted gapped-path theorem.
 
 \section{Elimination plan}
 
-The exact normal combined family, its explicit reduction data, and the
-reduction-independent relative action class are constructed. The remaining
-step is physical path invariance with the source's exact hypotheses, for
-example through the matrix product operator phase theorem of
-Ref.~\cite{GarreRubio2023MPOSym}. Applying that theorem also requires
-constructing a suitable alternative symmetry embedding and checking its
-arbitrary-boundary fusion hypotheses; the fixed combined family and its
-positive blockings cannot satisfy exact closed fusion. The direct path
-route must construct continuous action reductions from the physical path
-and handle changes of minimal bond dimension.
-Alternatively, the circuit obstruction
-of Ref.~\cite{Stephen2024SIMPS} can be formalized, together with a precise
-connection between that circuit notion and the intended gapped-path notion.
-The gapped-path requirement must not be replaced by a stronger supplied
-virtual-path premise or a redefinition of the physical phase.
+The exact normal combined family, its explicit reduction data, its
+reduction-independent relative action class, the fixed-bond continuous-cap
+path obstructions (including a common-bond-dimension spectator stabilization),
+and the locally symmetric bounded-range finite-depth circuit classification
+and obstructions of Ref.~\cite[Sections~3.4 and~3.4.4]{Stephen2024SIMPS} are
+now formalized. The remaining step to close this gap is unrestricted
+physical gapped-path invariance with the source's exact hypotheses: either
+through the matrix product operator phase theorem of
+Ref.~\cite{GarreRubio2023MPOSym} (which requires constructing an alternative
+symmetry embedding satisfying arbitrary-boundary closed fusion, since the
+fixed combined family and its positive blockings fail exact closed fusion),
+by deriving continuous action reductions and handling varying minimal bond
+dimensions directly from a symmetric gapped Hamiltonian path, or by
+establishing a rigorous quasi-adiabatic bridge relating arbitrary symmetric
+gapped Hamiltonian paths to locally symmetric bounded-range finite-depth
+unitary circuits. The gapped-path requirement must not be replaced by a
+stronger supplied virtual-path premise or a redefinition of the physical
+phase.
 
 \bibliographystyle{alpha}
 \bibliography{references}
