@@ -421,7 +421,7 @@ injectivity condition together with the local inverse it provides.
     \label{lem:peps_shifted_partition_register}
     \lean{TNLean.PEPS.Approximation.ShiftedTiling.AxisIndex,TNLean.PEPS.Approximation.ShiftedTiling.anchor,TNLean.PEPS.Approximation.ShiftedTiling.left,TNLean.PEPS.Approximation.ShiftedTiling.right,TNLean.PEPS.Approximation.ShiftedTiling.core_bounds,TNLean.PEPS.Approximation.ShiftedTiling.side_bounds,TNLean.PEPS.Approximation.ShiftedTiling.axisIndex_pos,TNLean.PEPS.Approximation.ShiftedTiling.locate,TNLean.PEPS.Approximation.ShiftedTiling.locate_eq_iff,TNLean.PEPS.Approximation.ShiftedTiling.tile,TNLean.PEPS.Approximation.ShiftedTiling.mem_tile_iff,TNLean.PEPS.Approximation.ShiftedTiling.registerSite,TNLean.PEPS.Approximation.ShiftedTiling.register,TNLean.PEPS.Approximation.ShiftedTiling.register_subset_tile,TNLean.PEPS.Approximation.ShiftedTiling.card_register,TNLean.PEPS.Approximation.ShiftedTiling.cast_anchor,TNLean.PEPS.Approximation.ShiftedTiling.register_residues}
     \leanok
-    For $L\geq 3m$ and $t\in\mathbb Z/m\mathbb Z$, partition each axis
+    For $m>0$, $L\geq 3m$ and $t\in\mathbb Z/m\mathbb Z$, partition each axis
     into intervals with a complete core of $m$ sites beginning at residue $t$.
     Absorb the two end fragments into the adjacent intervals. Each side has
     length between $m$ and $3m$, and each site belongs to exactly one rectangle.
@@ -511,7 +511,7 @@ injectivity condition together with the local inverse it provides.
     \label{lem:peps_tile_window_measurements}
     \lean{TNLean.PEPS.Approximation.ShiftedTiling.windowOn,TNLean.PEPS.Approximation.ShiftedTiling.card_windowOn_le,TNLean.PEPS.Approximation.ShiftedTiling.tileMeasurement,TNLean.PEPS.Approximation.ShiftedTiling.exists_tileMeasurement}
     \leanok
-    \uses{lem:peps_shifted_partition_register}
+    \uses{lem:peps_shifted_partition_register,lem:peps_shifted_window_data}
     Fix $m>0$, $w<m$, and indices for a rectangle of shift $t$.
     Intersect its data sites with every integer translate
     of a width-$w$ square. Each intersection has at most $w^2$ sites.
@@ -530,7 +530,7 @@ injectivity condition together with the local inverse it provides.
     \label{thm:peps_purified_tile}
     \lean{TNLean.PEPS.Approximation.exists_gram_on_register,TNLean.PEPS.Approximation.exists_unit_purification_on_register,TNLean.PEPS.Approximation.ShiftedTiling.rank_le_register_capacity,TNLean.PEPS.Approximation.ShiftedTiling.exists_lowRank_tile_data,TNLean.PEPS.Approximation.ShiftedTiling.exists_purified_tile}
     \leanok
-    \uses{lem:peps_local_rank_reduction,lem:peps_tile_window_measurements,lem:peps_shifted_partition_register}
+    \uses{lem:peps_local_rank_reduction,lem:peps_tile_window_measurements,lem:peps_shifted_partition_register,lem:peps_shifted_window_data}
     Suppose $q\geq2$, $w\geq1$ and $m\geq8w$. For the data sites $B$ and
     register sites $P$ of any tile, there is one unit vector on the
     configurations of $B$ and $P$ whose data state agrees with the target
