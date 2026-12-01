@@ -114,7 +114,7 @@ private theorem adjoint_probe_product (t : ℝ) :
 private theorem probe_coefficient {α : Type*} {i : α} {D : ℕ} (A : MPTensor α (Fin D))
     (k : Fin D) (z c : ℂ) (w : List α) (hz : A i = z • Matrix.single k k 1)
     (hc : Kraus.evalWord A w = c • Matrix.single k k 1) (m : ℕ) :
-    MPTensor.coeff A (List.replicate m i ++ w) = z^m * c := by
+    MPTensor.coeff A (List.replicate m i ++ w) = z ^ m * c := by
   have h (n : ℕ) : Kraus.evalWord A (List.replicate n i ++ w) =
       (z^n * c) • Matrix.single k k 1 := by
     induction n with
@@ -139,6 +139,26 @@ private theorem coeff_of_mpv_smul {α : Type*} {D E N : ℕ} {A : MPTensor α (F
   subst N
   simpa only [Pi.smul_apply, smul_eq_mul, mpv, List.ofFn_get] using congrFun h w.get
 
+/-- The original periodic vector and the vector obtained by applying the adjoint have
+the same all-scalar coefficient. Their other test coefficients differ by the factors
+`2` and `56`, at every length `m + 3`, including the endpoint parameters.
+Source context: arXiv:2203.12563v3, Section 5.7, and
+`docs/paper-gaps/glm23_mixed_endpoint_adjoint.tex`. -/
+theorem mixedMPO_adjoint_probe_coefficients (t : ℝ) (m : ℕ) :
+    let w := List.replicate m (8 : Fin 9)
+    let B := actTensor (physicalAdjointTensor mixedMPO) (Aₘ t)
+    let z : ℂ := t
+    coeff (Aₘ t) (w ++ [8, 8, 8]) = z ^ m * z ^ 3 ∧
+      coeff B (w ++ [8, 8, 8]) = z ^ m * z ^ 3 ∧
+      coeff (Aₘ t) (w ++ [6, 0, 2]) = z ^ m * (2 * z * (1 - z) ^ 2) ∧
+      coeff B (w ++ [6, 0, 2]) = z ^ m * (56 * z * (1 - z) ^ 2) := by
+  have h8raw := (mixed_probe_letters t).2.2.2.2.2
+  have h8adj := (acted_probe_letters t).2.2.2
+  exact ⟨probe_coefficient _ _ _ _ _ h8raw (edge_probe_three _ _ _ h8raw) m,
+    probe_coefficient _ _ _ _ _ h8adj (edge_probe_three _ _ _ h8adj) m,
+    probe_coefficient _ _ _ _ _ h8raw (raw_probe_product t) m,
+    probe_coefficient _ _ _ _ _ h8adj (adjoint_probe_product t) m⟩
+
 /-- At every interior parameter and every ring length at least three, the adjoint of the
 prescribed periodic mixed generator does not preserve the mixed MPS line.
 Source context: arXiv:2203.12563v3, Section 5.7, and
@@ -156,17 +176,14 @@ theorem mixedMPO_adjoint_not_proportional {t : ℝ} (ht : 0 < t) (ht' : t < 1)
   change (fun σ : Fin (3 + m) → Fin 9 ↦ mpv (adjointTensor t) σ) = _ at hc
   have hz : (t : ℂ) ≠ 0 := by exact_mod_cast ht.ne'
   have ho : 1 - (t : ℂ) ≠ 0 := by exact_mod_cast (sub_ne_zero.mpr ht'.ne')
-  have h8raw := (mixed_probe_letters t).2.2.2.2.2
-  have h8adj := (acted_probe_letters t).2.2.2
+  obtain ⟨h8raw, h8adj, hraw, hadj⟩ := mixedMPO_adjoint_probe_coefficients t m
   have eq8 := coeff_of_mpv_smul hc (List.replicate m 8 ++ [8, 8, 8]) (by simp; omega)
-  rw [probe_coefficient _ _ _ _ _ h8adj (edge_probe_three _ _ _ h8adj),
-    probe_coefficient _ _ _ _ _ h8raw (edge_probe_three _ _ _ h8raw)] at eq8
+  rw [h8adj, h8raw] at eq8
   have hc1 : c = 1 := by
     exact (mul_left_injective₀ (mul_ne_zero (pow_ne_zero m hz) (pow_ne_zero 3 hz)))
       (eq8.symm.trans (one_mul _).symm)
   have hpair := coeff_of_mpv_smul hc (List.replicate m 8 ++ [6, 0, 2]) (by simp; omega)
-  rw [probe_coefficient _ _ _ _ _ h8adj (adjoint_probe_product t),
-    probe_coefficient _ _ _ _ _ h8raw (raw_probe_product t), hc1, one_mul] at hpair
+  rw [hadj, hraw, hc1, one_mul] at hpair
   have hpair' := mul_left_cancel₀ (pow_ne_zero m hz) hpair
   have he := mul_right_cancel₀ (pow_ne_zero 2 ho) hpair'
   have hbad := mul_right_cancel₀ hz he
