@@ -1,0 +1,400 @@
+% SCP10, paper_v3.tex:2861--2923; full-torus quantum-double Hamiltonian,
+% pairwise commutation, common kernel, topological degeneracy, and PEPS
+% parent-Hamiltonian equality.
+\paragraph{Full-lattice quantum-double Hamiltonian and topological sectors.}
+Let $G$ be a finite group and let $W,H\geq3$ be the periods of the native
+torus $V=(\mathbb Z/W\mathbb Z)\times(\mathbb Z/H\mathbb Z)$ with edge set $E$
+\cite{gap:rmp_peps_examples_small_torus}. Placing all three blocked interaction
+families of \cite[Section~7.D, Equation~(7.10)]{Schuch2010PEPS} on
+$\mathcal X=(G^4)^V$ yields a commuting frustration-free Hamiltonian whose
+common kernel equals the span of the commuting torus closures and coincides
+with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
+
+\begin{definition}[Full-lattice quantum-double interaction and Hamiltonian]%
+    \label{def:peps_qd_lattice_hamiltonian}
+    \lean{TNLean.PEPS.quantumDoubleKLatticeLocalProjector,
+        TNLean.PEPS.quantumDoubleKLatticeLocalTerm,
+        TNLean.PEPS.quantumDoubleKLocalSiteEquiv,
+        TNLean.PEPS.quantumDoubleKLatticePlaquetteProjector,
+        TNLean.PEPS.quantumDoubleKLatticePlaquetteTerm,
+        TNLean.PEPS.quantumDoubleKPlaquetteRegionEquiv,
+        TNLean.PEPS.quantumDoubleKBondSupport,
+        TNLean.PEPS.quantumDoubleKLatticeBondMatrix,
+        TNLean.PEPS.quantumDoubleKLatticeBondAverage,
+        TNLean.PEPS.quantumDoubleKLatticeBondTerm,
+        TNLean.PEPS.quantumDoubleKHorizontalBondEquiv,
+        TNLean.PEPS.QuantumDoubleKTermIndex,
+        TNLean.PEPS.quantumDoubleKTermSupport,
+        TNLean.PEPS.quantumDoubleKInteraction,
+        TNLean.PEPS.quantumDoubleKHamiltonian}
+    \leanok
+    \uses{def:peps_qd_lattice_gauge,def:peps_qd_lattice_hole,def:peps_quantum_double_local_projector,def:peps_quantum_double_bond_average,def:peps_quantum_double_hole_projector}
+    On $\C[\mathcal X]$, define the three placed operator families by
+    \begin{align}
+        P_v^{\rm loc}\ket x  & =\delta_{A_v(x),1}\ket x,
+                             & h_v^{\rm loc}                               & =I-P_v^{\rm loc},  \\
+        P_v^{\rm hole}\ket x & =\delta_{B_v(x),1}\ket x,
+                             & h_v^{\rm hole}                              & =I-P_v^{\rm hole}, \\
+        A_e                  & =\frac{1}{|G|}\sum_{s\in G}\widehat V_e(s),
+                             & h_e^{\rm bond}                              & =I-A_e,
+        \label{eq:qd_lattice_terms}
+    \end{align}
+    where $\widehat V_e(s)\ket x=\ket{V_e(s)x}$ is the permutation matrix of
+    $V_e(s)$. Index the finite family by $V\sqcup V\sqcup E$, with supports
+    $\{v\}$, the four-site plaquette $\{v,v+(1,0),v+(0,1),v+(1,1)\}$, and
+    the two-site bond endpoints of $e$, and set
+    \begin{align}
+        H_{\rm QD} & =\sum_{v\in V}h_v^{\rm loc}+\sum_{v\in V}h_v^{\rm hole}
+        +\sum_{e\in E}h_e^{\rm bond}.
+        \label{eq:qd_lattice_hamiltonian}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Locality, positivity, and full pairwise commutation]%
+    \label{lem:peps_qd_lattice_hamiltonian_commute}
+    \lean{TNLean.PEPS.quantumDoubleKLatticeLocalProjector_isStarProjection,
+        TNLean.PEPS.quantumDoubleKLatticeLocalTerm_isStarProjection,
+        TNLean.PEPS.quantumDoubleKLatticeLocalTerm_posSemidef,
+        TNLean.PEPS.quantumDoubleKLatticeLocalTerm_eq_place,
+        TNLean.PEPS.quantumDoubleKLatticeLocalTerm_mem_supportedOperators,
+        TNLean.PEPS.quantumDoubleKLatticePlaquetteProjector_isStarProjection,
+        TNLean.PEPS.quantumDoubleKLatticePlaquetteTerm_isStarProjection,
+        TNLean.PEPS.quantumDoubleKLatticePlaquetteTerm_posSemidef,
+        TNLean.PEPS.quantumDoubleKLatticePlaquetteTerm_eq_place,
+        TNLean.PEPS.quantumDoubleKLatticePlaquetteTerm_mem_supportedOperators,
+        TNLean.PEPS.quantumDoubleKLatticeBondMatrix_mulVec,
+        TNLean.PEPS.quantumDoubleKLatticeBondAverage_isStarProjection,
+        TNLean.PEPS.quantumDoubleKLatticeBondTerm_isStarProjection,
+        TNLean.PEPS.quantumDoubleKLatticeBondTerm_posSemidef,
+        TNLean.PEPS.quantumDoubleKLatticeBondMatrix_mem_supportedOperators,
+        TNLean.PEPS.quantumDoubleKLatticeBondAverage_mem_supportedOperators,
+        TNLean.PEPS.quantumDoubleKLatticeBondTerm_mem_supportedOperators,
+        TNLean.PEPS.quantumDoubleKLatticeBondTerm_right_eq_place,
+        TNLean.PEPS.quantumDoubleKHamiltonian_eq_sum,
+        TNLean.PEPS.quantumDoubleKInteraction_isStarProjection,
+        TNLean.PEPS.quantumDoubleKInteraction_posSemidef,
+        TNLean.PEPS.quantumDoubleKLatticeLocalProjector_commute_bondMatrix,
+        TNLean.PEPS.quantumDoubleKLatticeLocalTerm_commute_bondTerm,
+        TNLean.PEPS.quantumDoubleKLatticePlaquetteProjector_commute_bondMatrix,
+        TNLean.PEPS.quantumDoubleKLatticePlaquetteTerm_commute_bondTerm,
+        TNLean.PEPS.quantumDoubleKLatticeBondTerm_commute,
+        TNLean.PEPS.quantumDoubleKInteraction_commute}
+    \leanok
+    \uses{def:peps_qd_lattice_hamiltonian,lem:peps_qd_lattice_gauge_action,lem:peps_qd_lattice_bond_support,lem:peps_qd_lattice_holonomy_covariance}
+    Each term in (\ref{eq:qd_lattice_terms}) is an orthogonal projector,
+    hence positive semidefinite, supported on its assigned site, plaquette, or
+    bond region; the single-site, hole-plaquette, and east--west bond terms
+    agree with the regional placements of
+    Definitions~\ref{def:peps_quantum_double_local_projector},
+    \ref{def:peps_quantum_double_hole_projector}, and
+    \ref{def:peps_quantum_double_bond_average}. Every pair of placed terms in
+    (\ref{eq:qd_lattice_hamiltonian}) commutes on the full ambient space
+    $\C[\mathcal X]$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_qd_lattice_gauge_action,lem:peps_qd_lattice_bond_support,lem:peps_qd_lattice_holonomy_covariance}
+    Diagonal $\{0,1\}$ operators are orthogonal projectors and commute pairwise
+    with one another. Since $s\mapsto\widehat V_e(s)$ is a unitary permutation
+    representation of $G$, its average $A_e$ and complement $h_e^{\rm bond}$
+    are orthogonal projectors; by Lemma~\ref{lem:peps_qd_lattice_bond_support}
+    every spectator vertex is fixed, giving bond support and matching the local
+    regional placements. By Lemma~\ref{lem:peps_qd_lattice_holonomy_covariance},
+    every $\widehat V_e(s)$ commutes with every $P_v^{\rm loc}$ and every
+    $P_v^{\rm hole}$. By Lemma~\ref{lem:peps_qd_lattice_gauge_action},
+    $\widehat V_e(s)$ commutes with $\widehat V_f(t)$ for $e\ne f$, and
+    $A_e$ commutes with itself for $e=f$. Averaging over $s,t\in G$ yields
+    pairwise commutation across all nine family pairs.
+\end{proof}
+
+\begin{lemma}[Kernel characterization by flatness and gauge invariance]%
+    \label{lem:peps_qd_lattice_kernel_iff}
+    \lean{TNLean.PEPS.IsQuantumDoubleKFlat,
+        TNLean.PEPS.isQuantumDoubleKFlat_latticeGauge_iff,
+        TNLean.PEPS.quantumDoubleKLatticeBondAverage_mulVec_eq_self_iff,
+        TNLean.PEPS.forall_latticeGauge_eq_iff_forall_bondPermutation,
+        TNLean.PEPS.mem_ker_quantumDoubleKHamiltonian_iff}
+    \leanok
+    \uses{def:peps_qd_lattice_hamiltonian,lem:peps_qd_lattice_hamiltonian_commute}
+    Call $x\in\mathcal X$ flat if $A_v(x)=B_v(x)=1$ for every $v\in V$. A
+    vector $\psi\in\C[\mathcal X]$ lies in $\ker H_{\rm QD}$ if and only if
+    $\psi(x)=0$ whenever $x$ is not flat and $\psi(\Gamma_u x)=\psi(x)$ for
+    every $u\in G^E$ and $x\in\mathcal X$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_qd_lattice_hamiltonian_commute,lem:peps_qd_lattice_gauge_action}
+    Because every summand in (\ref{eq:qd_lattice_hamiltonian}) is positive
+    semidefinite, $\psi\in\ker H_{\rm QD}$ holds if and only if every term
+    annihilates $\psi$. Vanishing of $h_v^{\rm loc}\psi$ and
+    $h_v^{\rm hole}\psi$ for all $v$ is equivalent to support on flat
+    configurations. Vanishing of $h_e^{\rm bond}\psi$ is equivalent to
+    $\psi(V_e(s)x)=\psi(x)$ for all $s\in G$, by strict convexity of the group
+    average. Factoring any $u\in G^E$ as a finite product of single-edge
+    elements $\delta_e(u_e)$ identifies invariance under every $V_e(s)$ with
+    invariance under the full group $G^E$.
+\end{proof}
+
+\begin{definition}[Torus transports, holonomies, and sector witnesses]%
+    \label{def:peps_qd_torus_holonomy}
+    \lean{TNLean.PEPS.quantumDoubleKRowTransport,
+        TNLean.PEPS.quantumDoubleKColTransport,
+        TNLean.PEPS.quantumDoubleKHorizHolonomy,
+        TNLean.PEPS.quantumDoubleKVertHolonomy,
+        TNLean.PEPS.quantumDoubleKHolonomyClass,
+        TNLean.PEPS.quantumDoubleKSectorWitness}
+    \leanok
+    \uses{def:peps_qd_lattice_gauge,def:peps_pair_conjugacy,lem:peps_torus_parallel_section}
+    For $x\in\mathcal X$ and $v\in V$, define the horizontal and vertical
+    transports based at the west edges $W_v$ by
+    \begin{align}
+        \alpha_v(x) & =a_v^{-1}d_v^{-1},
+                    & \beta_v(x)         & =c_{v+(0,1)}^{-1}d_v^{-1},
+        \label{eq:qd_torus_transports}
+    \end{align}
+    and set the non-contractible holonomies based at $W_{(0,0)}$ to be
+    \begin{align}
+        H_{\rm horiz}(x) & =\alpha_{(W-1,0)}(x)\cdots\alpha_{(0,0)}(x),
+                         & H_{\rm vert}(x)                              & =\beta_{(0,H-1)}(x)\cdots\beta_{(0,0)}(x).
+        \label{eq:qd_torus_holonomies}
+    \end{align}
+    For a flat configuration $x$, let $[x]\in\mathcal K_G$ be the simultaneous
+    conjugacy class of $(H_{\rm vert}(x)^{-1},H_{\rm horiz}(x))$. For any
+    commuting pair $(g,h)\in G^2$, set $h_v=h$ if $v_x+1=0$ (modulo $W$) and
+    $h_v=1$ otherwise, and $g_v=g$ if $v_y+1=0$ (modulo $H$) and $g_v=1$
+    otherwise; define the explicit twisted sector witness $x^{(g,h)}$ by
+    applying the per-site corner-difference map
+    $(p,q,r,s)\mapsto(pq^{-1},qr^{-1},rs^{-1},sp^{-1})$ to the sitewise
+    twisted tuple $(1,h_v,g_{v-(0,1)},1)$ at each $v\in V$ (whose seam entries
+    differ across the two ends of a seam bond rather than coming from a
+    globally shared edge coloring).
+\end{definition}
+
+\begin{lemma}[Transitivity of gauge equivalence on every flat holonomy sector]%
+    \label{lem:peps_qd_torus_holonomy_transitivity}
+    \lean{TNLean.PEPS.isQuantumDoubleKFlat_iff_isTorusFlat,
+        TNLean.PEPS.commute_quantumDoubleKHolonomies,
+        TNLean.PEPS.quantumDoubleKRowTransport_gauge,
+        TNLean.PEPS.quantumDoubleKColTransport_gauge,
+        TNLean.PEPS.quantumDoubleKHorizHolonomy_gauge,
+        TNLean.PEPS.quantumDoubleKVertHolonomy_gauge,
+        TNLean.PEPS.quantumDoubleKHolonomyClass_gauge,
+        TNLean.PEPS.exists_quantumDoubleKLatticeGauge_eq_of_holonomyClass_eq,
+        TNLean.PEPS.quantumDoubleKRowTransport_sectorWitness,
+        TNLean.PEPS.quantumDoubleKColTransport_sectorWitness,
+        TNLean.PEPS.quantumDoubleKHorizHolonomy_sectorWitness,
+        TNLean.PEPS.quantumDoubleKVertHolonomy_sectorWitness,
+        TNLean.PEPS.isQuantumDoubleKFlat_sectorWitness,
+        TNLean.PEPS.quantumDoubleKHolonomyClass_sectorWitness}
+    \leanok
+    \uses{def:peps_qd_torus_holonomy,lem:peps_qd_lattice_kernel_iff,lem:peps_torus_parallel_section}
+    A configuration $x\in\mathcal X$ is flat if and only if $A_v(x)=1$ for all
+    $v\in V$ and $(\alpha(x),\beta(x))$ is torus-flat in the sense of
+    Lemma~\ref{lem:peps_torus_parallel_section}. Every flat $x$ has commuting
+    holonomies $H_{\rm vert}(x)^{-1}H_{\rm horiz}(x)=H_{\rm horiz}(x)H_{\rm vert}(x)^{-1}$,
+    so $[x]\in\mathcal K_G$ is well defined and invariant under $\Gamma_u$ for
+    all $u\in G^E$. Conversely, if $x$ and $y$ are flat with $[x]=[y]$, then
+    $y=\Gamma_u x$ for some $u\in G^E$. Every commuting pair $(g,h)$ also
+    has a flat witness $x^{(g,h)}$ with $H_{\rm horiz}(x^{(g,h)})=h$,
+    $H_{\rm vert}(x^{(g,h)})=g^{-1}$, and $[x^{(g,h)}]=[(g,h)]$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:peps_qd_torus_holonomy,lem:peps_torus_parallel_section}
+    When $A_v(x)=1$ everywhere, the identity
+    $\beta_{v+(1,0)}(x)\alpha_v(x)=\alpha_{v+(0,1)}(x)\beta_v(x)$ is
+    algebraically equivalent to $B_v(x)=1$. Shifting the column transport
+    across all $W$ columns by Lemma~\ref{lem:peps_torus_parallel_section}
+    conjugates $H_{\rm vert}(x)$ by $H_{\rm horiz}(x)$, giving commutation of
+    $H_{\rm vert}(x)^{-1}$ and $H_{\rm horiz}(x)$. Under $\Gamma_u$, both
+    transports transform by coboundaries of $v\mapsto u_{W_v}$, so
+    $(H_{\rm vert}^{-1},H_{\rm horiz})$ is conjugated by $u_{W_{(0,0)}}$.
+    If flat $x,y$ satisfy $[x]=[y]$, pick $q\in G$ conjugating
+    $(H_{\rm vert}(x)^{-1},H_{\rm horiz}(x))$ to
+    $(H_{\rm vert}(y)^{-1},H_{\rm horiz}(y))$, form the tree-gauge ratio
+    $k_v=\tau_y(v)\,q\,\tau_x(v)^{-1}$ from
+    Lemma~\ref{lem:peps_torus_parallel_section}, and define the edge gauge
+    $u_{W_v}=k_v$ (equivalently $u_{E_v}=k_{v+(1,0)}$) on horizontal edges and
+    $u_{N_v}=d_v(y)^{-1}k_v d_v(x)$ on vertical edges. Then $\Gamma_u x=y$
+    holds on $d_v$ directly, on $a_v$ and $c_v$ by the row and column
+    transport conjugations, and on $b_v$ by $A_v=1$. Direct substitution on
+    $x^{(g,h)}$ yields $\alpha_v(x^{(g,h)})=h_v$ and
+    $\beta_v(x^{(g,h)})=g_v^{-1}$, so $x^{(g,h)}$ is flat with
+    $H_{\rm horiz}(x^{(g,h)})=h$, $H_{\rm vert}(x^{(g,h)})=g^{-1}$, and
+    $[x^{(g,h)}]=[(g,h)]$.
+\end{proof}
+
+\begin{lemma}[Closure-sector amplitude identity]%
+    \label{lem:peps_qd_closure_sector_formula}
+    \lean{TNLean.PEPS.torusBondNetwork_rightRegularMatrix,
+        TNLean.PEPS.quantumDoubleKSectorVector,
+        TNLean.PEPS.torusGClosure_quantumDoubleKTensor_eq}
+    \leanok
+    \uses{def:peps_quantum_double_k_tensor,def:peps_torus_g_closure,def:peps_qd_torus_holonomy}
+    For any positive periods $W,H\geq1$ and any $C\in\mathcal K_G$, define the
+    sector indicator vector $\psi_C\in\C[\mathcal X]$ by
+    $\psi_C(x)=1$ if $x$ is flat with $[x]=C$ and $0$ otherwise. For every
+    commuting pair $(g,h)\in G^2$, the torus closure of $K$ with the
+    right-regular representation $R$ satisfies
+    \begin{align}
+        \ket{K_R;(g,h)} & =\lvert Z_G(\{g,h\})\rvert\,\psi_{[(g,h)]}.
+        \label{eq:qd_closure_sector}
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_qd_torus_holonomy_transitivity,lem:peps_torus_parallel_section}
+    Contracting the right-regular seam closures multiplies the horizontal bond
+    color on the east seam by $h$ on the right and the vertical bond color on
+    the north seam by $g$ on the right, so the coefficient of $x$ counts pairs
+    of color fields $(h_v,v_v)$ whose corner differences equal $x$. Comparing
+    any such coloring with $x^{(g,h)}$ exhibits $x=\Gamma_u x^{(g,h)}$, so $x$
+    is flat with $[x]=[(g,h)]$. Conversely, for flat $x$ with $[x]=[(g,h)]$,
+    matching the corner differences determines the entire coloring uniquely
+    from $v_{(0,0)}$ once the base holonomies agree, and the surviving base
+    choices are precisely the elements commuting with both $g$ and $h$, whose
+    number is $|Z_G(\{g,h\})|$.
+\end{proof}
+
+\begin{theorem}[Common kernel and topological degeneracy of the quantum-double Hamiltonian]%
+    \label{thm:peps_qd_torus_kernel}
+    \lean{TNLean.PEPS.quantumDoubleKSectorVector_mem_ker,
+        TNLean.PEPS.quantumDoubleKSectorVector_witness,
+        TNLean.PEPS.quantumDoubleKSectorVector_ne_zero,
+        TNLean.PEPS.dotProduct_quantumDoubleKSectorVector_eq_zero_of_ne,
+        TNLean.PEPS.linearIndependent_quantumDoubleKSectorVector,
+        TNLean.PEPS.ker_quantumDoubleKHamiltonian_eq_span_sectorVector,
+        TNLean.PEPS.ker_quantumDoubleKHamiltonian_eq_span_commutingClosure,
+        TNLean.PEPS.finrank_ker_quantumDoubleKHamiltonian,
+        TNLean.PEPS.isFrustrationFree_quantumDoubleKInteraction,
+        TNLean.PEPS.finrank_ker_quantumDoubleKHamiltonian_of_commGroup}
+    \leanok
+    \uses{def:peps_qd_lattice_hamiltonian,lem:peps_qd_lattice_kernel_iff,lem:peps_qd_torus_holonomy_transitivity,lem:peps_qd_closure_sector_formula,thm:peps_abelian_pair_classes}
+    For every finite group $G$ and torus periods $W,H\geq3$, the interaction
+    (\ref{eq:qd_lattice_terms}) is frustration-free, the sector vectors
+    $\{\psi_C:C\in\mathcal K_G\}$ form an orthogonal basis of $\ker H_{\rm QD}$,
+    and
+    \begin{align}
+        \ker H_{\rm QD}
+         & =\operatorname{span}_{\C}\{\psi_C:C\in\mathcal K_G\}
+        =\operatorname{span}_{\C}\{\ket{K_R;(g,h)}:gh=hg\},
+        \label{eq:qd_kernel_span}                               \\
+        \dim_{\C}\ker H_{\rm QD}
+         & =\lvert\mathcal K_G\rvert.
+        \label{eq:qd_kernel_dim}
+    \end{align}
+    When $G$ is abelian, $\dim_{\C}\ker H_{\rm QD}=|G|^2$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_qd_lattice_kernel_iff,lem:peps_qd_torus_holonomy_transitivity,lem:peps_qd_closure_sector_formula,thm:peps_abelian_pair_classes}
+    By Lemma~\ref{lem:peps_qd_torus_holonomy_transitivity}, every $\psi_C$ is
+    supported on flat configurations and invariant under $G^E$, so
+    $\psi_C\in\ker H_{\rm QD}$ by Lemma~\ref{lem:peps_qd_lattice_kernel_iff}.
+    The witness $x^{(g,h)}$ shows $\psi_C\ne0$, and distinct classes have
+    disjoint supports, giving orthogonality and linear independence.
+    Conversely, any $\psi\in\ker H_{\rm QD}$ is constant on each flat holonomy
+    class by Lemma~\ref{lem:peps_qd_torus_holonomy_transitivity}, yielding the
+    first equality of (\ref{eq:qd_kernel_span}) and (\ref{eq:qd_kernel_dim}).
+    Since $|Z_G(\{g,h\})|\geq1$, (\ref{eq:qd_closure_sector}) gives the second
+    equality of (\ref{eq:qd_kernel_span}). The abelian case follows from
+    Lemma~\ref{thm:peps_abelian_pair_classes}.
+\end{proof}
+
+\begin{lemma}[$G$-isometry and virtual inversion of the clockwise tensor]%
+    \label{lem:peps_qd_k_tensor_g_isometric}
+    \lean{TNLean.PEPS.rightRegularMatrix_mem_unitaryGroup,
+        TNLean.PEPS.isSemiRegular_rightRegularMatrix,
+        TNLean.PEPS.leftRegularMatrix_inv_eq_rightRegularMatrix,
+        TNLean.PEPS.isGIsometric_quantumDoubleKTensor,
+        TNLean.PEPS.isGInjective_quantumDoubleKTensor,
+        TNLean.PEPS.quantumDoubleKSiteTensor,
+        TNLean.PEPS.isGIsometric_quantumDoubleKSiteTensor,
+        TNLean.PEPS.isGInjective_quantumDoubleKSiteTensor,
+        TNLean.PEPS.quantumDoubleKLeftRegularSiteTensor,
+        TNLean.PEPS.isGIsometric_quantumDoubleKLeftRegularSiteTensor,
+        TNLean.PEPS.torusGClosure_quantumDoubleKLeftRegularSiteTensor_eq}
+    \leanok
+    \uses{def:peps_quantum_double_k_tensor,thm:peps_quantum_double_k_orientation,thm:peps_quantum_double_dual_g_isometric,def:peps_semiregular}
+    The right-regular representation $g\mapsto R_g$ is unitary and
+    semi-regular, and the clockwise tensor $K$ (both on $G^4$ and indexed by
+    $\mathrm{Fin}(|G|^4)$) is $G$-isometric and $G$-injective with respect to
+    $R$ with isometric constant $|G|$. Inverting all four virtual colors
+    $(p,q,r,s)\mapsto(p^{-1},q^{-1},r^{-1},s^{-1})$ yields a tensor $K^{\rm L}$
+    that is $G$-isometric with respect to the left-regular representation $L$
+    and has identical torus closures $\ket{K^{\rm L}_L;(g,h)}=\ket{K_R;(g,h)}$
+    for every $(g,h)\in G^2$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:peps_quantum_double_k_orientation,thm:peps_quantum_double_dual_g_isometric}
+    Evaluating a linear relation $\sum_g c_g R_g=0$ on basis vectors shows
+    $c_g=0$, giving semi-regularity. Because the bijection $J$ of
+    Lemma~\ref{thm:peps_quantum_double_k_orientation} satisfies $K=J\circ F_{\rm dual}$
+    with the same virtual leg order, it preserves the virtual inner product and
+    transports $G$-isometry from Lemma~\ref{thm:peps_quantum_double_dual_g_isometric}
+    to $K$. Since $(L_g)_{a^{-1},b^{-1}}=(R_g)_{a,b}$, reindexing every bond
+    color by $a\mapsto a^{-1}$ leaves every torus closure invariant and
+    transports $G$-isometry to $K^{\rm L}$ with respect to $L$.
+\end{proof}
+
+\begin{theorem}[Exact equality with the PEPS parent Hamiltonian kernel]%
+    \label{thm:peps_qd_parent_comparison}
+    \lean{TNLean.PEPS.quantumDoubleKConfigEquiv,
+        TNLean.PEPS.quantumDoubleKHamiltonianFin,
+        TNLean.PEPS.ker_quantumDoubleKHamiltonianFin_eq_span_commutingClosure,
+        TNLean.PEPS.ker_quantumDoubleKHamiltonianFin_eq_torusParentKernel,
+        TNLean.PEPS.ker_quantumDoubleKHamiltonianFin_eq_regionParentGroundSpace,
+        TNLean.PEPS.ker_quantumDoubleKHamiltonianFin_eq_leftRegularParentKernel}
+    \leanok
+    \uses{thm:peps_qd_torus_kernel,lem:peps_qd_k_tensor_g_isometric,thm:peps_native_uniform_semiregular_parent_spanning,def:peps_region_parent_hamiltonian}
+    Let $G$ be a finite group and $W,H\geq3$. Transport $H_{\rm QD}$ to the
+    $\mathrm{Fin}(|G|^4)$-indexed site space as $H_{\rm QD}^{\rm fin}$. For
+    every family of positive semidefinite plaquette parent interactions $P_v$
+    of $K$ (or of $K^{\rm L}$), with parent Hamiltonian $H_{\rm par}$ and
+    regional parent ground space $\mathcal P(K)$,
+    \begin{align}
+        \ker H_{\rm QD}^{\rm fin} & =\ker H_{\rm par}=\mathcal P(K).
+        \label{eq:qd_parent_equality}
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_qd_torus_kernel,lem:peps_qd_k_tensor_g_isometric,thm:peps_native_uniform_semiregular_parent_spanning}
+    Transporting (\ref{eq:qd_kernel_span}) across the site-index bijection
+    identifies $\ker H_{\rm QD}^{\rm fin}$ with the span of the commuting
+    closures $\ket{K_R;(g,h)}$. By Lemma~\ref{lem:peps_qd_k_tensor_g_isometric},
+    $K$ is $G$-injective with semi-regular representation $R$, so
+    Lemma~\ref{thm:peps_native_uniform_semiregular_parent_spanning} identifies
+    both $\ker H_{\rm par}$ and $\mathcal P(K)$ with the exact same span. The
+    left-regular statement follows identically using
+    $\ket{K^{\rm L}_L;(g,h)}=\ket{K_R;(g,h)}$.
+\end{proof}
+
+\begin{corollary}[Local indistinguishability and topological entropy in the quantum-double ground space]%
+    \label{cor:peps_qd_parent_observables}
+    \lean{TNLean.PEPS.quantumDoubleKHamiltonianFin_stripe_local_equivalence,
+        TNLean.PEPS.exists_quantumDoubleKHamiltonianFin_common_density_of_isSimplyConnected}
+    \leanok
+    \uses{thm:peps_qd_parent_comparison,thm:peps_parent_ground_state_density,thm:peps_parent_ground_state_local_equivalence}
+    Under the hypotheses of Theorem~\ref{thm:peps_qd_parent_comparison}, for
+    every two nonzero vectors $\psi,\phi\in\ker H_{\rm QD}^{\rm fin}$, their
+    unit-norm normalizations $\psi/\|\psi\|$ and $\phi/\|\phi\|$ (equivalently,
+    their normalized physical cut matrices across the complement of the stripe)
+    are related by a physical unitary supported on the width-one horizontal
+    and vertical stripes $\{(x,y):x=0\lor y=0\}$. For every connected simply
+    connected region $R$ with $b$ boundary bonds, all nonzero vectors in
+    $\ker H_{\rm QD}^{\rm fin}$ share one trace-normalized reduced density
+    matrix $\rho_R$ with $\operatorname{rank}\rho_R=|G|^{b-1}$ and von Neumann
+    and R\'enyi entropies $S(\rho_R)=S_\alpha(\rho_R)=(b-1)\log|G|$ for all
+    finite real $\alpha\geq0$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:peps_qd_parent_comparison,lem:peps_qd_k_tensor_g_isometric,thm:peps_parent_ground_state_density,thm:peps_parent_ground_state_local_equivalence}
+    By Theorem~\ref{thm:peps_qd_parent_comparison},
+    $\ker H_{\rm QD}^{\rm fin}$ equals the canonical left-regular parent
+    Hamiltonian kernel of the $G$-isometric tensor $K^{\rm L}$. Applying
+    Lemmas~\ref{thm:peps_parent_ground_state_local_equivalence} and
+    \ref{thm:peps_parent_ground_state_density} yields both conclusions directly.
+\end{proof}

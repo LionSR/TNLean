@@ -11,10 +11,16 @@ Authors: TNLean contributors
 import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
 import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
 import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondParent
+import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleGlobalRenormalization
+import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeGauge
+import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeHamiltonian
 import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalConstraint
+import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleParentComparison
 import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePlaquetteConstraint
 import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleRenormalization
 import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
+import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusHolonomy
+import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel
 
 /-!
 # Quantum double models
@@ -29,15 +35,17 @@ colors; and the blocked tensor `K(p,q,r,s) = |pq⁻¹, qr⁻¹, rs⁻¹, sp⁻¹
 primal tensor absorbs `π(t) π(r) π(b)⁻¹ π(l)⁻¹` for every representation `π`, string
 deformation for both tensors on the torus, and that the dual torus network is the equal-weight
 superposition, with weight `|G|`, of the Gauss-law configurations of trivial holonomy. For `K`
-they show that the local, bond and four-block plaquette terms are orthogonal projectors fixing
-the actual contractions, that the image of the two-tensor contraction is the common fixed space
-of the local constraints and the bond average, and that a physical permutation and a virtual
-relabelling carry four elementary tensors to `K` times surplus identity factors. The
-normalizations and the right-regular convention are Local fixes
+they place all three commuting families of local, bond, and four-block plaquette projectors on
+the `w × h` torus (`w, h ≥ 3`), identify their common kernel with the span of commuting
+`G`-closures of dimension `Nat.card (CommutingPairConjugacyClass G)` (and `|G|²` for abelian
+`G`), equate that kernel with the generic `G`-isometric PEPS parent Hamiltonian kernel
+(yielding stripe local equivalence and simply connected topological entropy), and establish
+both one-block and global `(2w) × (2h)` torus checkerboard renormalization from elementary
+tensors `T` to `K` for arbitrary finite groups `G` and all `w, h ≥ 1`. The normalizations and
+the right-regular convention are Local fixes
 (`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`,
-`docs/paper-gaps/scp10_quantum_double_local_hamiltonian.tex`); the superposition statement is
-restricted to the trivial-holonomy sector on tori of periods at least three, and no periodic
-parent-Hamiltonian ground space is identified.
+`docs/paper-gaps/scp10_quantum_double_local_hamiltonian.tex`); the native simple-torus period
+restriction `w, h ≥ 3` is tracked in `docs/paper-gaps/rmp_peps_examples_small_torus.tex`.
 
 ## General theorems instantiated
 
