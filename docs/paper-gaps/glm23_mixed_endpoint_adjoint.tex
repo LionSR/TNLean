@@ -310,6 +310,77 @@ non-canonical physical Gram matrix (\ref{eq:mea_polar}) is not scalar, showing
 that the scalar physical Gram hypothesis is sharp for arbitrary-bond mixed
 endpoint families.
 
+\section{The prescribed periodic ground line}
+\label{sec:mea_periodic_ground_line}
+Let $O_N=O^N_{\widetilde T,I}$ denote the periodic generator obtained
+by taking the virtual trace of the mixed tensor $\widetilde T$ on $N$ sites.
+Let $\psi_{t,N}$ be the periodic MPS for the mixed interpolation
+of \cite[Section~5.7]{GarreRubio2023MPOSym}, with weights $1-t$ and $t$
+for the two endpoint bond spaces. Fix a nonnegative integer $m$ and put
+$N=m+3$. Write $v[w]$ for the coefficient of a vector $v$ at a word
+$w$, and number each letter $(i,j)$ by $3i+j$.
+
+For $j,k\in\{0,1\}$, let $w_{jk}$ start with $m$ copies of $(2,2)$
+and end with $(2,j),(0,0),(k,2)$. Set $B=A_0^{00}$ and
+$c_m=t^{m+1}(1-t)^2$. The first $m$ letters select the scalar corner,
+and the last three letters contract to the $(j,k)$ entry of $B$:
+\begin{align}
+    \psi_{t,N}[w_{jk}]
+    &=c_m\operatorname{tr}(E_{2j} B E_{k2})=c_m B_{jk},
+    \label{eq:mea_periodic_cross_entry}
+\end{align}
+where $B$ is embedded in the upper left corner for the trace.
+The generator acts by $Q$ on the $(2,j)$ index and by $Q^T$ on the
+$(k,2)$ index. It fixes the diagonal letters in these words.
+Applying its adjoint to the coefficient array in
+(\ref{eq:mea_periodic_cross_entry}) therefore replaces $B$ by $Q^T B Q^T$.
+Using (\ref{eq:mea_virtual}) gives
+\begin{align}
+    B&=\begin{pmatrix}2&-2\\1&-1\end{pmatrix}, &
+    Q^T B&=\begin{pmatrix}8&-8\\-11&11\end{pmatrix},\notag\\
+    (Q^T B Q^T)_{00}&=8\cdot3+(-8)(-4)=56.
+    \label{eq:mea_periodic_adjoint_entry}
+\end{align}
+For $w_{00}=8^m602$, (\ref{eq:mea_periodic_cross_entry}) and
+(\ref{eq:mea_periodic_adjoint_entry}) give the first pair of coefficients
+below. On the all-$8$ word the generator fixes the scalar sector:
+\begin{align}
+    \psi_{t,N}[8^m602]&=2c_m, &
+    (O_N^\dagger\psi_{t,N})[8^m602]&=56c_m,
+    \label{eq:mea_periodic_mixed_word}\\
+    \psi_{t,N}[8^{m+3}]&=t^{m+3}, &
+    (O_N^\dagger\psi_{t,N})[8^{m+3}]&=t^{m+3}.
+    \label{eq:mea_periodic_scalar_word}
+\end{align}
+For $0<t<1$, (\ref{eq:mea_periodic_scalar_word}) forces any
+proportionality factor to be one. Equation~(\ref{eq:mea_periodic_mixed_word})
+would then force $54c_m=0$, whereas $c_m>0$. A Hermitian matrix commuting
+with $O_N$ also commutes with $O_N^\dagger$. Any eigenspace containing
+$\psi_{t,N}$ thus contains the two linearly independent vectors
+$\psi_{t,N}$ and $O_N^\dagger\psi_{t,N}$ for every $N\geq3$.
+\footnote{\leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.mixedMPO_adjoint_probe_coefficients},
+    \leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.mixedMPO_adjoint_not_proportional},
+    and \leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.not_exists_hermitian_mixedMPO_simple_eigenline}
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedPeriodicGroundLineObstruction}.}
+For comparison, (\ref{eq:mea_virtual}) makes the first endpoint a virtual
+similarity of the matrix-unit tensor. Apply the independent-bond interpolation
+of \cite[Section~II.F.2]{Schuch2011Phases} to these endpoints. On each site
+take left and right registers of dimension three and the on-site generator
+$z\otimes z$ with $z=\operatorname{diag}(1,-1,1)$. For
+$0\leq\theta\leq\pi/2$, use the following unit vector on each bond joining
+a right register to the left register on the next site:
+\begin{align}
+    \eta_\theta
+    &=\frac{\cos\theta}{\sqrt{2}}(\lvert00\rangle+\lvert11\rangle)
+      +\sin\theta\,\lvert22\rangle .
+    \label{eq:mea_alternative_bond}
+\end{align}
+The vector in (\ref{eq:mea_alternative_bond}) is fixed by $z\otimes z$.
+The sum of the complementary bond projections therefore commutes with the
+on-site symmetry. Each register belongs to exactly one bond, so the product
+of the bond vectors is the unique ground state and the gap is one. This
+alternative uses a different generator on the mixed physical sectors.
+
 \bibliographystyle{alpha}
 \bibliography{references}
 \end{document}

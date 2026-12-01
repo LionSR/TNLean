@@ -40,6 +40,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPONormality
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOWeights
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointSliceAdjointDerivation
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointTripleMaps
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedPeriodicGroundLineObstruction
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedWeakHopfAverage
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedWeakHopfRealizationObstruction
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.SectorBlockInteraction
