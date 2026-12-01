@@ -521,9 +521,31 @@ symmetric canonical path remains unformalized.
           gauge-covariant slice-adjoint criterion (closed under invertible MPO
           virtual similarities, compatible multiplicity changes, and
           unitary-up-to-scalar MPS virtual gauges) documented in
-          \texttt{glm23\_mixed\_endpoint\_adjoint.tex}. Deriving those
-          slice-adjoint identities automatically for non-on-site operators
-          remains unformalized.
+          \texttt{glm23\_mixed\_endpoint\_adjoint.tex}. Moreover, whenever the
+          endpoint tensors satisfy the scalar physical Gram identity
+          $M_{A_p}^\dagger M_{A_p}=\lambda_p\mathbb 1$ ($\lambda_p\ne 0$,
+          automatic with $\lambda_p=1$ for polar isometric tensors), the
+          slice-adjoint identities are derived constructively from the
+          endpoint bond similarities and exact action decompositions, yielding
+          yield periodic parent commutation automatically for multiplicity-one
+          families (including arbitrary groups with $\bar g=g^{-1}$) and, for
+          arbitrary multiplicities, directly from proportional endpoint
+          unit-channel action $L$-matrices when the action maps are
+          proportional to their adjoints
+          ($V_{p,a,\mu}=\rho_{p,a}W_{p,a,\mu}^\dagger$), the unit channel has
+          bond dimension one with exact identity synthesis
+          ($W_{p,e,m_e}=\mathbb 1_{D_p}$), and the unit-channel fusion cap
+          satisfies
+          $W_{F,p}^{a,\bar a,e,k_e}((\beta,\beta'),u)=\kappa_{p,a}(H_{p,a})_{\beta'\beta}$
+          with $\rho_{p,a},\kappa_{p,a}\neq 0$.\footnote{%
+              \leanid{MPSTensor.MPOSymmetry.star_actionSynthesis_eq_sliceAdjointM},
+              \leanid{MPSTensor.MPOSymmetry.star_actionAnalysis_eq_sliceAdjointN},
+              \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_scalarGram},
+              \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_group_scalarGram},
+              and
+              \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_fusion_lMatrix},
+              in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointSliceAdjointDerivation}
+              and \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointFusionAdjoint}.}
 \end{enumerate}
 
 \bibliographystyle{alpha}

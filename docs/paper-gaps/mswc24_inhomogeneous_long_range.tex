@@ -141,7 +141,89 @@ preparation and site-dependent pair unitaries yields:
           exact synthesis when $N<4s$).
 \end{itemize}
 
-\section{Exact thresholds and remaining open obligation}
+\section{Intrinsic sector-mixing class and local window criterion}
+To discharge the uniform-rate hypothesis for a genuine inhomogeneous
+long-range class, four modules supply an explicit multi-sector
+decomposition, prove a uniform exponential coherent-pair rate for it, and
+verify a checkable local window criterion:
+\begin{itemize}
+    \item \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousLongRangeSectorSum}
+          and \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousLongRangeOverlap}
+          define the site-dependent weighted block sum
+          \leanid{MPSPreparation.inhomogeneousBlockSum} of $b$ sectors with
+          disjoint coordinate embeddings
+          $\iota_j\colon\{0,\dots,D_j-1\}\hookrightarrow\{0,\dots,D-1\}$
+          and complex site weights $\mu_j(i)$ ($|\mu_j(i)|\le1$).
+          On every contiguous block of length $\ell$, when each sector's
+          transfer matrix approaches its rank-one reset onto a density
+          matrix $\sigma_j$ within $\delta$ and every cross-sector mixed
+          transfer map has operator norm at most $\delta$, the block polar
+          positive part agrees with the diagonal sum of the embedded weighted
+          sector limits $|\prod_i\mu_j(i)|\,(\sqrt{\sigma_j})^{\mathsf T}\otimes I_{D_j}$
+          up to $D^3\sqrt{\delta}$
+          (\leanid{MPSPreparation.norm_polarPos_inhomogeneousBlockSum_sub_le}),
+          and the sector-weighted overlap against the coherent pair product
+          of fixed-point pairs agrees with the sector weight up to
+          $C_1(M\sqrt{\delta})e^{C_1 M\sqrt{\delta}}$
+          (\leanid{MPSPreparation.exists_norm_sector_overlap_sub_weight_le}).
+    \item \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousLongRangeClass}
+          defines the intrinsic sector-mixing class
+          \leanid{MPSPreparation.IsInhomogeneousLongRangeSectorMixing}:
+          a chain is a weighted block sum of $b$ disjoint-support sectors
+          with total weight $\sum_j|\prod_i\mu_j(i)|^2\ge c_0>0$,
+          exponentially fast per-sector mixing at rate $Ke^{-r\ell}$, and
+          exponentially fast inter-sector mixed-map decay at rate
+          $Ke^{-r\ell}$.
+          The label count $b\le D$ is deduced automatically and may vary
+          with $N$; individual sector weights may vanish or carry arbitrary
+          phases. Every member of the class with nonzero state satisfies
+          \leanid{MPSPreparation.IsCoherentPairApproximable} on every
+          partition with minimum block length $q$ at the uniform rate
+          $C\sqrt{K}\,Ne^{-(r/2)q}$
+          (\leanid{MPSPreparation.exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixing}),
+          yielding, for $d\ge2$, $O(\log(N/\varepsilon))$ one-round depth
+          (\leanid{MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_of_sectorMixing})
+          and $O(\log(\log(N/\varepsilon)+1))$ measurement-tree depth
+          (\leanid{MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_of_sectorMixing})
+          for all $N\ge1$ when every chain state is nonzero, as well as
+          eventual-length ($N\ge N_0$) variants without any nonvanishing-state
+          assumption
+          (\leanid{MPSPreparation.chainState_ne_zero_of_isInhomogeneousLongRangeSectorMixing},
+          \leanid{MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_eventually_of_sectorMixing},
+          \leanid{MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_eventually_of_sectorMixing}).
+    \item \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousLongRangeWindow}
+          defines a finite-window local sufficient condition
+          \leanid{MPSPreparation.IsInhomogeneousLongRangeWindowClass} with
+          parameters $(s,\eta,c_0)$ ($s\ge1$, $0<\eta\le1$, $c_0>0$):
+          each sector has trace-preserving site transfer maps whose
+          $s$-site Choi matrices dominate $(\eta/D_j)\,\tau\otimes I$
+          (giving a uniform contraction factor via Dobrushin/Choi
+          contraction), and every cross-sector $s$-site mixed transfer map
+          has operator norm at most $1-\eta$.
+          Every window-class chain satisfies
+          \leanid{MPSPreparation.IsInhomogeneousLongRangeSectorMixing} with
+          explicit uniform $(K,r)$ depending only on $(d,D,s,\eta)$ (with
+          $r=-\log(1-\eta/2)/s$,
+          \leanid{MPSPreparation.exists_isInhomogeneousLongRangeSectorMixing_of_windowClass}),
+          and hence, for $d\ge2$, admits $O(\log(\log(N/\varepsilon)+1))$
+          measurement preparation for all $N\ge1$ when every chain state is
+          nonzero
+          (\leanid{MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_of_windowClass})
+          and unconditionally for all sufficiently large $N\ge N_0$
+          (\leanid{MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_eventually_of_windowClass}).
+          As a concrete witness, the skewed GHZ chains
+          $\sqrt{1-s_N^2}\ket{0^N}+s_N\ket{1^N}$ (the exact family whose
+          logarithmic unitary depth is ruled out by
+          \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousRateObstruction}
+          at $s_N=1/(N+3)$) belong to the window class with
+          $(s,\eta,c_0)=(1,1,1)$
+          (\leanid{MPSPreparation.isInhomogeneousLongRangeWindowClass_skewedGHZChainTensor})
+          and therefore admit $O(\log(\log(N/\varepsilon)+1))$ measurement
+          preparation for every sequence $0\le s_N\le 1$ and all $N\ge1$
+          (\leanid{MPSPreparation.exists_skewedGHZChain_measurement_depth_le_log_log}).
+\end{itemize}
+
+\section{Exact thresholds and remaining scope note}
 The source's analytic bounds (23) and (S11)--(S16) concern a fixed
 translation-invariant tensor and its normal-sector decomposition. The
 discussion of inhomogeneous random MPS in Supplemental Material~3 reports
@@ -157,12 +239,14 @@ $q\ge(\log K+k\log N-\log\varepsilon)/r$, and for $q>0$,
 $K(N/q)e^{-rq}\le\varepsilon$ if and only if
 $rq+\log q\ge\log K+\log N-\log\varepsilon$.
 
-With the geometric tree identification and double-logarithmic conditional
-theorem now formalized, the sole remaining open obligation for an
-unrestricted reading of the source remark is specifying an intrinsic
-inhomogeneous long-range MPS sequence class and proving a uniform
-exponential coherent-pair approximation rate for that class. Issue~\#10573
-remains open on that unrestricted class and rate question.
+With the intrinsic sector-mixing class, its local finite-window sufficient
+condition, and the proven uniform exponential coherent-pair rate now
+formalized, the conditional uniform-rate hypotheses are discharged for an
+explicit quantitative class of inhomogeneous long-range MPS. The remaining
+scope restriction is purely textual: the source's single concluding sentence
+does not itself write down a formal definition of ``inhomogeneous long-range
+correlated MPS'', so the library adopts the explicit sector-mixing and
+local-window classes rather than certifying an unrestricted prose reading.
 
 \begin{thebibliography}{9}
 \bibitem{Malz2024Preparation}

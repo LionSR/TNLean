@@ -16,11 +16,11 @@
 
 \title{The Truncated-Symmetry Detector Depends on the Endpoints}
 \author{}
-\date{2026-10-02}
+\date{2026-12-01}
 
 \begin{document}
 \maketitle
-\gapnote{false-source}{open}
+\gapnote{false-source}{resolved}
 
 \section{The printed claim}
 
@@ -179,13 +179,97 @@ identity, as in the source.\footnote{Formal declarations:
 The hypotheses (\ref{eq:gs24td_hypothesis}) hold for truncations with the
 property of the previous section, and fail in the counterexample.
 
-\textbf{Verdict: false as printed, open.} The value of
-(\ref{eq:gs24td_detector}) depends on the choice of truncation; it equals
-$\omega$ for truncations whose walls on $\lvert\psi_B\rangle$ are the images
-under $U$ of their walls on $\lvert\psi_A\rangle$. Elimination plan: identify a
-class of circuit or endpoint-coordinate truncations with this property and prove
-(\ref{eq:gs24td_hypothesis}) for it. The same dependence must be examined for
-the detection of the general-group phases \texttt{detectG} (lines 2108--2114).
+\section{The finite-group detector and its unconditional line-2108 resolution}
+
+In the same section, Ref.~\cite[Section~V]{GarreRubioSchuch2024DomainWall}
+extends the detector to an element $g$ of finite order $m$ ($g^m=1$) using $m+1$
+forward intervals and $m+1$ undo intervals.\footnote{Source traceability:
+    \path{Papers/2405.00439/MPU-DW.tex}, lines~2108--2114.} The displayed
+formula reverses the left endpoints relative to the prose immediately above it:
+the printed display uses $i_0<i_m<\cdots<i_1<j_0<j_m<\cdots<j_1$. For every
+even order $m=2k>0$, the depth-two cyclic clock--shift circuit realizing an
+on-site cyclic symmetry with trivial anomaly produces the exact operator
+$-\mathbf 1$ for this printed ordering, refuting the printed display on
+nondegenerate data.\footnote{Formal declarations:
+    \leanid{MPOTensor.FiniteGroupDetector.detectorCircuitWord_clock_even} and
+    \leanid{MPOTensor.FiniteGroupDetector.exists_detectorCircuitWord_even} in
+    \doclink{TNLean/MPS/MPU/DomainWall/FiniteGroupDetectorClock}.}
+
+Under the prose ordering,
+\begin{align}
+    i_0 < i_1 < \cdots < i_m < j_0 < j_m < \cdots < j_1,
+    \label{eq:gs24td_line2108_order}
+\end{align}
+with forward intervals $[i_0,j_0],[i_1,j_1],\ldots,[i_m,j_m]$ and undo intervals
+$[i_m,j_0],[i_{m-1},j_m],\ldots,[i_0,j_1]$, no operator ever crosses any left
+endpoint $i_r$ or any outer right endpoint $j_1,\ldots,j_m$. Only the single
+central window around $j_0$ is crossed, and it is crossed $m$ times. Applying
+the dressed local action $m$ times to any sufficiently buffered window
+separating $A_{gx}$ on the left from $A_x$ on the right multiplies that window
+by the inverse cyclic invariant $(\prod_{r=0}^{m-1}\omega(g,g^r,g))^{-1}$,
+independently of the window tensor itself.\footnote{Formal declarations:
+    \leanid{MPOTensor.GroupFamily.BlockActionData.exists_centralActIter_eq_inv_cyclicInvariant}
+    in \doclink{TNLean/MPS/MPU/DomainWall/DetectorCentralWindow}, and
+    \leanid{MPOTensor.GroupFamily.BlockActionData.stringOperator_mulVec_trace_homog},
+    \leanid{MPOTensor.GroupFamily.BlockActionData.stringOperator_mulVec_trace_central}
+    in \doclink{TNLean/MPS/MPU/DomainWall/TruncatedWallCreation}.}
+All left and right endpoint tensors therefore match identically between the
+final forward state and the undo sweep, so endpoint dependence cancels
+unconditionally.
+
+Specifically, let $F$ be a normal MPO representation with identity operator
+$U_1=\mathbf 1$, let $A$ be a family of normal MPS blocks permuted by $F$, and
+let $g^m=1$. Then there exist orbit-dependent thresholds $K_0,B_0$ (independent
+of the endpoints and all exterior lengths) such that for any line-2108 endpoint
+geometry with $K\ge K_0$ and $b\ge B_0+mK$, and any one-site string endpoints
+$(E_L,E_R)$ whose undo intervals are unitary, the detector word satisfies
+\begin{align}
+    D_m^\dagger\cdots D_0^\dagger F_m\cdots F_0\lvert\psi_{A_x}\rangle
+     & =\left(\prod_{r=0}^{m-1}\omega(g,g^r,g)\right)^{-1}
+    \lvert\psi_{A_x}\rangle,
+    \label{eq:gs24td_line2108_eigen}
+\end{align}
+with zero endpoint-calibration, separating-left-inverse, or domain-wall-family
+assumptions.\footnote{Formal declarations:
+    \leanid{MPOTensor.FiniteGroupDetector.DetectorGeometry},
+    \leanid{MPOTensor.GroupFamily.BlockActionData.exists_correctedDetector_mulVec_eq_inv_cyclicInvariant},
+    \leanid{MPOTensor.GroupFamily.BlockActionData.exists_correctedDetector_expectation_eq_inv_cyclicInvariant},
+    and the six-operator $m=2$ $\mathbb Z_2$ detector
+    \leanid{MPOTensor.GroupFamily.BlockActionData.exists_correctedZ2Detector_mulVec_eq_inv_cyclicInvariant}
+    in \doclink{TNLean/MPS/MPU/DomainWall/FiniteGroupDetectorCorrected}, using
+    \doclink{TNLean/MPS/MPU/DomainWall/DetectorGeometry} and
+    \doclink{TNLean/MPS/MPU/DomainWall/FiniteGroupDetectorForward}.}
+In particular, taking $m=2$ replaces the endpoint-dependent four-operator
+commutator~(\ref{eq:gs24td_detector}) by an unconditional six-operator
+$\mathbb Z_2$ anomaly detector.
+
+Finally, for any finite-group representation by simple injective matrix product
+unitaries with $U_g$ in canonical form~II, the truncated-symmetry intervals of
+Ref.~\cite{FrancoRubio2025MPUGauging} automatically have left and right source
+dimensions equal to the physical dimension and are automatically unitary on
+every interval. Instantiating~(\ref{eq:gs24td_line2108_eigen}) with these
+native truncations discharges every remaining endpoint and unitarity hypothesis
+automatically.\footnote{Source traceability:
+    \path{Papers/2502.20257/main.tex}, lines~2062--2100. Formal declarations:
+    \leanid{MPOTensor.FiniteGroupDetector.physicalTruncatedInterval},
+    \leanid{MPOTensor.GroupFamily.IsRepresentation.sourceRanks_eq_physDim},
+    \leanid{MPOTensor.FiniteGroupDetector.sourceFactors_physicalTruncatedInterval_mem_unitaryGroup},
+    \leanid{MPOTensor.GroupFamily.BlockActionData.exists_fbc25Detector_mulVec_eq_inv_cyclicInvariant},
+    \leanid{MPOTensor.GroupFamily.BlockActionData.exists_fbc25Detector_expectation_eq_inv_cyclicInvariant},
+    and
+    \leanid{MPOTensor.GroupFamily.BlockActionData.exists_fbc25Z2Detector_mulVec_eq_inv_cyclicInvariant}
+    in \doclink{TNLean/MPS/MPU/DomainWall/FiniteGroupDetectorFBC25}.}
+
+\textbf{Verdict: false as printed, resolved.} Both the four-operator commutator
+(\ref{eq:gs24td_detector}) and the printed reversed-left-endpoint finite-group
+detector display are false as printed for arbitrary circuit or source-factor
+truncations; both refutations stand. Under the prose ordering
+(\ref{eq:gs24td_line2108_order}), all endpoint dependence cancels
+unconditionally, yielding (\ref{eq:gs24td_line2108_eigen}) for arbitrary
+unitary one-site string endpoints (including an unconditional six-operator
+$\mathbb Z_2$ detector at $m=2$) and specializing with zero added endpoint or
+unitarity assumptions to the native canonical-form-II truncated symmetries of
+Ref.~\cite{FrancoRubio2025MPUGauging}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

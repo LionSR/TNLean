@@ -18,9 +18,10 @@ of the blocked polar factors implement this input without an injectivity assumpt
 preserve its overlap with the normalized positive-part state exactly.
 
 **Scope restriction (specified coherent-pair approximation):** the result assumes the
-orthonormal pairs explicitly and bounds depth by the largest block length. It does not
-derive their existence or a uniform accuracy-dependent blocking scale from the phrase
-"inhomogeneous long-range correlated MPS". The source does not define that class separately.
+orthonormal pairs explicitly and bounds depth by the largest block length. An explicit
+intrinsic sector-mixing class and local finite-window criterion discharging these hypotheses
+are established in `InhomogeneousLongRangeClass` and `InhomogeneousLongRangeWindow`; the
+source's concluding remark does not itself state a formal definition of that class.
 See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 -/
 

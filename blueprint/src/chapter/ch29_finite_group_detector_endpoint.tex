@@ -373,3 +373,193 @@
     Consequently every other factor is the identity, proving
     (\ref{eq:mpug_finite_detector_sign}).
 \end{proof}
+
+\subsection{Unconditional finite-group anomaly detection under the line-2108 ordering}
+
+\begin{lemma}[Cyclic fusion of the iterated central-window action]
+    \label{lem:mpug_detector_central_window_cyclic}
+    \lean{MPOTensor.GroupFamily.IsNormalRepresentation.bondDim_one_eq_one,
+        MPOTensor.GroupFamily.IsNormalRepresentation.tensor_one_apply_eq_ite,
+        MPOTensor.GroupFamily.BlockActionData.centralAct,
+        MPOTensor.GroupFamily.BlockActionData.bufferedWindow,
+        MPOTensor.GroupFamily.BlockActionData.centralActIter,
+        MPOTensor.GroupFamily.BlockActionData.exists_centralAct_comp_bufferedWindow,
+        MPOTensor.GroupFamily.BlockActionData.exists_centralAct_one_bufferedWindow,
+        MPOTensor.GroupFamily.BlockActionData.exists_centralActIter_eq_inv_cyclicInvariant}
+    \leanok
+    Let $F$ be a normal MPO representation with fusion data and associator
+    $\omega$ such that $U_1=\mathbf 1$ on every positive periodic length, and
+    let $\{A_x\}_{x\in X}$ be a family of normal MPS tensors of positive bond
+    dimension carried by $F$. For any $g\in G$ with $g^m=1$ and any
+    $x\in X$, let $\mathcal A_g$ denote the dressed physical action of $F_g$
+    on a window of length $L$, and write $\mathcal B_{b_L,b_R}(P)$ for a window
+    tensor $P$ padded on the left by $b_L$ sites of $A_{gx}$ and on the right
+    by $b_R$ sites of $A_x$. There exists a threshold $B_0$ depending only on
+    the orbit data such that, for every $b_L,b_R\ge B_0$ and every window
+    tensor $P$ of arbitrary length $L$, the $m$-fold iterate of $\mathcal A_g$
+    on $\mathcal B_{b_L,b_R}(P)$ satisfies
+    \begin{align}
+        \mathcal A_g^m\bigl(\mathcal B_{b_L,b_R}(P)\bigr)
+         & =\left(\prod_{r=0}^{m-1}\omega(g,g^r,g)\right)^{-1}
+        \mathcal B_{b_L,b_R}(P).
+        \label{eq:mpug_detector_central_cyclic}
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:mpug_permuted_block_l_symbol_spec,thm:mpug_domain_wall_pentagon}
+    The reduction property of the action tensors pulls fusion tensors across
+    sufficiently long pure buffers of $A_{gx}$ and $A_x$, replacing each
+    composition $\mathcal A_{g_1}\circ\mathcal A_{g_2}$ on a buffered window
+    separating $A_y$ and $A_z$ by $(L(y;g_1,g_2)/L(z;g_1,g_2))\,\mathcal A_{g_1g_2}$.
+    Since $U_1=\mathbf 1$ and $F$ is normal, $F_1$ has bond dimension one and
+    acts by the physical identity, so two-sided reduction uniqueness implies
+    that $\mathcal A_1$ acts on any sufficiently buffered window by a nonzero
+    scalar $c_1$ independent of $P$. Evaluating
+    $\mathcal A_g^m(\mathcal A_1(\mathcal B_{b_L,b_R}(P)))$ in two ways—first
+    pulling out $c_1$ by linearity, and second fusing $\mathcal A_g$ step by
+    step onto $\mathcal A_{g^k}$ ($0\le k<m$) until $g^m=1$ restores
+    $\mathcal A_1(\mathcal B_{b_L,b_R}(P))=c_1\mathcal B_{b_L,b_R}(P)$—and
+    canceling $c_1\neq 0$ leaves the product
+    $\prod_{k=0}^{m-1}L(gx;g,g^k)/L(x;g,g^k)$, which equals the inverse cyclic
+    invariant of $\omega$, proving (\ref{eq:mpug_detector_central_cyclic}).
+\end{proof}
+
+\begin{lemma}[Effective walls and central-window advancement for arbitrary string endpoints]
+    \label{lem:mpug_detector_truncated_wall_creation}
+    \lean{MPTensor.IsReduction.mul_evalWord_append_of_right_buffer,
+        MPTensor.IsReduction.evalWord_append_mul_of_left_buffer,
+        MPOTensor.GroupFamily.BlockActionData.centralAct_bufferedWindow_peel,
+        MPOTensor.GroupFamily.BlockActionData.centralActIter_bufferedWindow_peel,
+        MPOTensor.GroupFamily.BlockActionData.effectiveLeftWall,
+        MPOTensor.GroupFamily.BlockActionData.effectiveRightWall,
+        MPOTensor.GroupFamily.BlockActionData.stringOperator_mulVec_trace_homog,
+        MPOTensor.GroupFamily.BlockActionData.stringOperator_mulVec_trace_central}
+    \leanok
+    In the setting of Lemma~\ref{lem:mpug_detector_central_window_cyclic}, let
+    $E_L,E_R$ be arbitrary one-site endpoint tensors for $F_g$, and let $K$
+    bound the product of the MPO bond dimension of $F_g$ with the bond
+    dimensions of the relevant MPS blocks. Absorbing $K$ interior sites next to
+    each endpoint into $(K+1)$-site effective walls
+    $W_L^{g,y,K}(E_L)$ and $W_R^{g,z,K}(E_R)$ turns the action of the string
+    operator $S^{[a,b]}(E_L,E_R)$ on any trace-form state with arbitrary
+    exterior factors into:
+    \begin{enumerate}
+        \item a pure homogeneous bulk of $A_{gy}$ flanked by
+              $W_L^{g,y,K}(E_L)$ and $W_R^{g,y,K}(E_R)$ when the interior is a
+              pure block of $A_y$;
+        \item a state whose interior central window advances from
+              $\mathcal A_g^r(\mathcal B_{b,b}(P))$ to
+              $\mathcal A_g^{r+1}(\mathcal B_{b,b}(P))$ flanked by
+              $W_L^{g,g^r y,K}(E_L)$ and $W_R^{g,g^r z,K}(E_R)$ whenever the
+              window buffer $b$ satisfies $(r+1)K\le b$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:mpug_detector_central_window_cyclic}
+    For any reduction of length $K$, a pure buffer of length at least $K$
+    eliminates the off-block reduction residual on the adjacent boundary,
+    so the endpoint tensor together with $K$ interior bulk tensors contracts
+    directly onto the effective wall $W_L^{g,y,K}$ or $W_R^{g,z,K}$ and inserts
+    the virtual action isometries facing the interior. In the homogeneous case
+    these isometries map the interior chain of $A_y$ to $A_{gy}$. In the
+    central-window case, peeling $K$ sites off each side of the buffer $b$
+    moves the action tensor onto the central window and advances its iterate
+    from $r$ to $r+1$ whenever $(r+1)K\le b$.
+\end{proof}
+
+\begin{theorem}[Unconditional line-2108 finite-group anomaly detector]
+    \label{thm:mpug_detector_line2108_unconditional}
+    \lean{MPOTensor.FiniteGroupDetector.DetectorGeometry,
+        MPOTensor.FiniteGroupDetector.correctedForwardOp,
+        MPOTensor.FiniteGroupDetector.correctedUndoOp,
+        MPOTensor.GroupFamily.BlockActionData.forwardState,
+        MPOTensor.GroupFamily.BlockActionData.undoOuterState,
+        MPOTensor.GroupFamily.BlockActionData.undoFinalState,
+        MPOTensor.GroupFamily.BlockActionData.forwardState_m_eq_smul_undoFinalState,
+        MPOTensor.GroupFamily.BlockActionData.correctedForwardOp_zero_mulVec,
+        MPOTensor.GroupFamily.BlockActionData.correctedForwardOp_succ_mulVec,
+        MPOTensor.GroupFamily.BlockActionData.exists_correctedDetector_mulVec_eq_inv_cyclicInvariant,
+        MPOTensor.GroupFamily.BlockActionData.exists_correctedDetector_expectation_eq_inv_cyclicInvariant,
+        MPOTensor.GroupFamily.BlockActionData.exists_correctedZ2Detector_mulVec_eq_inv_cyclicInvariant}
+    \leanok
+    Let $F$ be a normal MPO representation with fusion data and associator
+    $\omega$ satisfying $U_1=\mathbf 1$ on every positive chain length, let
+    $\{A_x\}_{x\in X}$ be a family of normal MPS blocks of positive bond
+    dimension permuted by $F$, and let $g\in G$ satisfy $g^m=1$. For any base
+    block $x\in X$, there exist thresholds $K_0,B_0$ depending only on the
+    orbit of $x$ under $g$ such that, for every line-2108 endpoint geometry
+    $i_0<i_1<\cdots<i_m<j_0<j_m<\cdots<j_1$ with effective wall width
+    $K\ge K_0$ and central buffer $b\ge B_0+mK$, and for arbitrary one-site
+    string endpoints $(E_L,E_R)$ whose undo intervals
+    $D_0,\ldots,D_m$ are unitary, the detector word satisfies
+    \begin{align}
+        D_m^{\dagger}\cdots D_0^{\dagger}F_m\cdots F_0\psi_{A_x}
+         & =\left(\prod_{r=0}^{m-1}\omega(g,g^r,g)\right)^{-1}\psi_{A_x},
+        \label{eq:mpug_detector_line2108_unconditional}
+    \end{align}
+    and its expectation in $\psi_{A_x}$ equals
+    $(\prod_{r=0}^{m-1}\omega(g,g^r,g))^{-1}\|\psi_{A_x}\|^2$. In particular,
+    taking $m=2$ ($g^2=1$) gives an unconditional six-operator $\mathbb Z_2$
+    anomaly detector. No endpoint-calibration, separating-left-inverse, or
+    domain-wall-family hypothesis is required
+    \cite{gap:gs24_truncation_detector_endpoint_dependence}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:mpug_detector_conditional_transport,lem:mpug_detector_central_window_cyclic,lem:mpug_detector_truncated_wall_creation}
+    By Lemma~\ref{lem:mpug_detector_truncated_wall_creation}, the initial
+    forward operator $F_0$ on $[i_0,j_0]$ creates the effective walls
+    $W_L^{g,x,K}$ at $i_0$ and $W_R^{g,x,K}$ at $j_0$, and each subsequent
+    forward operator $F_{r+1}$ on $[i_{r+1},j_{r+1}]$ creates new effective
+    walls at $i_{r+1}$ and $j_{r+1}$ strictly inside the existing pure regions
+    while advancing the central window around $j_0$ from $\mathcal A_g^r$ to
+    $\mathcal A_g^{r+1}$. After $m$ steps, Lemma~\ref{lem:mpug_detector_central_window_cyclic}
+    replaces $\mathcal A_g^m(\mathcal B_{b,b}(W_R^{g,x,K}))$ by
+    $(\prod_{r=0}^{m-1}\omega(g,g^r,g))^{-1}\mathcal B_{b,b}(W_R^{g,x,K})$.
+    In the reverse direction, applying the undo operators
+    $D_m,\ldots,D_1,D_0$ to $\psi_{A_x}$ builds the exact same nested outer
+    effective walls on pure regions without crossing any wall, matching the
+    final forward state up to that scalar. Unitarity of $D_0,\ldots,D_m$ and
+    Lemma~\ref{lem:mpug_detector_conditional_transport} then give
+    (\ref{eq:mpug_detector_line2108_unconditional}).
+\end{proof}
+
+\begin{corollary}[Unconditional anomaly detection by canonical-form-II truncated symmetries]
+    \label{cor:mpug_detector_fbc25_unconditional}
+    \lean{MPOTensor.FiniteGroupDetector.physicalTruncatedInterval,
+        MPOTensor.FiniteGroupDetector.physicalTruncatedInterval_eq_stringOperator,
+        MPOTensor.FiniteGroupDetector.sourceFactors_physicalTruncatedInterval_mem_unitaryGroup,
+        MPOTensor.FiniteGroupDetector.fbc25ForwardOp,
+        MPOTensor.FiniteGroupDetector.fbc25UndoOp,
+        MPOTensor.GroupFamily.BlockActionData.exists_fbc25Detector_mulVec_eq_inv_cyclicInvariant,
+        MPOTensor.GroupFamily.BlockActionData.exists_fbc25Detector_expectation_eq_inv_cyclicInvariant,
+        MPOTensor.GroupFamily.BlockActionData.exists_fbc25Z2Detector_mulVec_eq_inv_cyclicInvariant}
+    \leanok
+    Let $F$ be a finite-group representation by simple injective matrix product
+    unitaries with fusion data and associator $\omega$, let $g\in G$ satisfy
+    $g^m=1$ with $F_g$ in canonical form~II, and let $\{A_x\}_{x\in X}$ be a
+    family of normal MPS blocks of positive bond dimension permuted by $F$.
+    Then the left and right source dimensions of $F_g$ equal the physical
+    dimension $d$, every canonical-form-II truncated-symmetry interval
+    of~\cite{FrancoRubio2025MPUGauging} is a unitary one-site-endpoint string
+    operator on the periodic chain, and the resulting line-2108 detector word
+    acts on $\psi_{A_x}$ by $(\prod_{r=0}^{m-1}\omega(g,g^r,g))^{-1}$
+    (with expectation $(\prod_{r=0}^{m-1}\omega(g,g^r,g))^{-1}\|\psi_{A_x}\|^2$,
+    and a six-operator $\mathbb Z_2$ specialization at $m=2$) once $K\ge K_0$
+    and $b\ge B_0+mK$, with no additional endpoint-identification or unitarity
+    hypotheses.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:mpug_finite_group_source_ranks,thm:mpug_truncated_symmetry_unitary,thm:mpug_detector_line2108_unconditional}
+    Lemma~\ref{thm:mpug_finite_group_source_ranks} identifies both source-leg
+    dimensions of $F_g$ with the physical dimension $d$, so the source
+    triangles $Y_2,Y_1$ define one-site string endpoints whose string operator
+    coincides entrywise with the placed truncated-symmetry interval.
+    Lemma~\ref{thm:mpug_truncated_symmetry_unitary} implies that every placed
+    truncated-symmetry interval is unitary on the periodic chain. Applying
+    Theorem~\ref{thm:mpug_detector_line2108_unconditional} then yields the
+    eigenvalue, expectation, and $m=2$ $\mathbb Z_2$ identities directly.
+\end{proof}

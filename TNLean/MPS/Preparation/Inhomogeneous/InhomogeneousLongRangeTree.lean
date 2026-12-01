@@ -33,10 +33,12 @@ Under an explicit uniform polynomial-exponential coherent-pair approximation rat
 `O(log(log(N / ε) + 1))` for every ring length `N ≥ 1` and accuracy `0 < ε ≤ 1`.
 
 **Scope restriction (specified class and uniform rate):** the double-logarithmic depth
-bound is conditional on `IsCoherentPairApproximable` with a uniform exponential rate
-`K N^k exp(-r q)` across scales `1 ≤ q ≤ N`. These quantitative hypotheses are not derived
-from the single concluding sentence of arXiv:2307.01696, "Long-range MPS using
-measurements". See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
+bound here is conditional on `IsCoherentPairApproximable` with a uniform exponential rate
+`K N^k exp(-r q)` across scales `1 ≤ q ≤ N`. An explicit intrinsic sector-mixing class and
+local finite-window criterion discharging this uniform rate are formalized in
+`InhomogeneousLongRangeClass` and `InhomogeneousLongRangeWindow`; the source's concluding
+remark does not itself state a formal definition of that class.
+See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 -/
 
 open Matrix MPSTensor MPSChainTensor QuantumCircuit

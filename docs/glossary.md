@@ -2353,6 +2353,86 @@ operators on the configurations. The scope of the local channel model relative t
   one cutting into blocks; see
   `docs/paper-gaps/mswc24_inhomogeneous_scope.tex`.
 
+## Inhomogeneous long-range correlated chains
+
+### `MPSPreparation.IsInhomogeneousLongRangeSectorMixing`
+
+- **Declaration:**
+  `MPSPreparation.IsInhomogeneousLongRangeSectorMixing {d D N : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N) (K r c₀ : ℝ) : Prop`.
+- **Defined in:** `TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousLongRangeClass.lean`.
+- **Meaning:** the site-dependent chain `A` decomposes as a weighted block sum
+  `MPSPreparation.inhomogeneousBlockSum Aj ι μ` of `b` sectors with injective
+  disjoint-range coordinate embeddings `ι j : Fin (Dj j) → Fin D`, site weights
+  satisfying `‖μ j i‖ ≤ 1` and total squared ring-weight lower bound
+  `c₀ ≤ ∑ j, ‖∏ i, μ j i‖ ^ 2`, and site-dependent density matrices `σ j i`
+  (`(σ j i).PosSemidef`, `(σ j i).trace = 1`) such that on every nonempty
+  nonwrapping interval `[a, a + n)` of length `n`:
+  1. each sector transfer matrix is within `K * Real.exp (-(r * n))` in operator
+     norm of the rank-one reset onto `σ j ⟨a, _⟩`;
+  2. each inter-sector mixed transfer map (`j ≠ j'`) has operator norm at most
+     `K * Real.exp (-(r * n))`.
+  The sector count `b`, sector bond dimensions `Dj`, embeddings `ι`, complex
+  weights `μ`, and density matrices `σ` may vary with `N` and across sites.
+- **Source:** Malz–Styliaris–Wei–Cirac, arXiv:2307.01696v2, concluding
+  inhomogeneous long-range remark after eq. (19) (intrinsic sufficient
+  specification of the unspecified inhomogeneous long-range class).
+- **Sanctioned bridges:**
+  `MPSPreparation.chainState_ne_zero_of_isInhomogeneousLongRangeSectorMixing`
+  (automatic nonvanishing for sufficiently large `N`),
+  `MPSPreparation.exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixing`
+  and `MPSPreparation.exists_uniform_coherentPair_rate_of_isInhomogeneousLongRangeSectorMixing`
+  (uniform exponential coherent-pair rate `(C, r / 2)` depending only on
+  `(D, K, r, c₀)`), and the resulting depth bounds
+  `MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_of_sectorMixing`,
+  `MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_of_sectorMixing`,
+  `MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_eventually_of_sectorMixing`,
+  and `MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_eventually_of_sectorMixing`.
+  In the reverse direction from local window data,
+  `MPSPreparation.exists_isInhomogeneousLongRangeSectorMixing_of_windowClass`
+  places every member of `MPSPreparation.IsInhomogeneousLongRangeWindowClass`
+  into this class.
+- **Caveat:** this predicate is a quantitative sufficient class, not an
+  equivalence with the source paper's unspecified inhomogeneous long-range
+  remark; no converse (necessity) is asserted, and the class does not cover
+  chains whose inter-sector mixed maps fail to decay exponentially. See
+  `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
+
+### `MPSPreparation.IsInhomogeneousLongRangeWindowClass`
+
+- **Declaration:**
+  `MPSPreparation.IsInhomogeneousLongRangeWindowClass {d D N : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N) (s : ℕ) (η c₀ : ℝ) : Prop`.
+- **Defined in:** `TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousLongRangeWindow.lean`.
+- **Meaning:** the chain `A` decomposes as a weighted block sum
+  `MPSPreparation.inhomogeneousBlockSum Aj ι μ` of `b` nonempty sectors
+  (`0 < Dj j`) along injective disjoint-range coordinate embeddings `ι`, with
+  `‖μ j i‖ ≤ 1` and `c₀ ≤ ∑ j, ‖∏ i, μ j i‖ ^ 2`, such that every sector tensor
+  `Aj j i` has a trace-preserving transfer map, every contiguous `s`-site
+  window of each sector satisfies a Choi minorization
+  `choiMatrix ≥ (η / Dj j) • (τ ⊗ₖ 1)` for a density matrix `τ`, and every
+  contiguous `s`-site inter-sector mixed transfer map (`j ≠ j'`) has operator
+  norm at most `1 - η`.
+- **Source:** local checkable sufficient criterion for the concluding
+  inhomogeneous long-range remark of arXiv:2307.01696v2, combining Wolf
+  Theorem 8.17 (Dobrushin contraction from Choi minorization) with `s`-window
+  inter-sector contraction.
+- **Sanctioned bridges:**
+  `MPSPreparation.exists_isInhomogeneousLongRangeSectorMixing_of_windowClass`
+  (with `K, r > 0` depending only on `(d, D, s, η)`, implying
+  `MPSPreparation.IsInhomogeneousLongRangeSectorMixing`),
+  `MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_of_windowClass`,
+  `MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_eventually_of_windowClass`,
+  and the explicit non-translation-invariant witness
+  `MPSPreparation.isInhomogeneousLongRangeWindowClass_skewedGHZChainTensor` /
+  `MPSPreparation.exists_skewedGHZChain_measurement_depth_le_log_log`
+  (separating `O(log(log(N / ε) + 1))` measurement-tree depth from
+  `O(log(N / ε))` unitary depth).
+- **Caveat:** this predicate is strictly stronger than
+  `MPSPreparation.IsInhomogeneousLongRangeSectorMixing` (it requires sitewise
+  trace-preserving sectors and uniform fixed-window Choi minorization rather
+  than asymptotic transfer convergence), and both are sufficient criteria rather
+  than characterizations of the source paper's unspecified inhomogeneous class.
+  See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
+
 ## Efficient approximation of one-dimensional families
 
 ### `TNLean.MPS.AreaLaw.IsEfficientlyApproximableByMPS`
