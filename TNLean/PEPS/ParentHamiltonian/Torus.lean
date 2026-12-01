@@ -8,6 +8,7 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.PEPS.ParentHamiltonian.Torus
 
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled
 import TNLean.PEPS.ParentHamiltonian.Torus.NativeTorusClosureMembership
 import TNLean.PEPS.ParentHamiltonian.Torus.NativeTorusParentClassification
 import TNLean.PEPS.ParentHamiltonian.Torus.NativeTorusParentSpanning
