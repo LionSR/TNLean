@@ -145,25 +145,29 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
         TNLean.PEPS.quantumDoubleKSectorWitness}
     \leanok
     \uses{def:peps_qd_lattice_gauge,def:peps_pair_conjugacy,lem:peps_torus_parallel_section}
-    For $x\in\mathcal X$ and $v\in V$, define the horizontal and vertical edge
-    transports between north edges $N_v$ by
+    For $x\in\mathcal X$ and $v\in V$, define the horizontal and vertical
+    transports based at the west edges $W_v$ by
     \begin{align}
-        \alpha_v(x) & =c_{v+(1,0)}^{-1}b_v^{-1}a_v^{-1},
-                    & \beta_v(x)                         & =b_{v+(0,1)}^{-1}a_v^{-1},
+        \alpha_v(x) & =a_v^{-1}d_v^{-1},
+                    & \beta_v(x)         & =c_{v+(0,1)}^{-1}d_v^{-1},
         \label{eq:qd_torus_transports}
     \end{align}
-    and set the non-contractible holonomies based at $N_{(0,0)}$ to be
+    and set the non-contractible holonomies based at $W_{(0,0)}$ to be
     \begin{align}
         H_{\rm horiz}(x) & =\alpha_{(W-1,0)}(x)\cdots\alpha_{(0,0)}(x),
                          & H_{\rm vert}(x)                              & =\beta_{(0,H-1)}(x)\cdots\beta_{(0,0)}(x).
         \label{eq:qd_torus_holonomies}
     \end{align}
     For a flat configuration $x$, let $[x]\in\mathcal K_G$ be the simultaneous
-    conjugacy class of $(H_{\rm vert}(x),H_{\rm horiz}(x))$. For any commuting
-    pair $(g,h)\in G^2$, define the explicit seam configuration $x^{(g,h)}$ by
-    placing $h$ on the east seam $E_{(W-1,y)}$, $g$ on the north seam
-    $N_{(x,H-1)}$, and $1$ on all other edges, and taking the resulting
-    color differences at each corner.
+    conjugacy class of $(H_{\rm vert}(x)^{-1},H_{\rm horiz}(x))$. For any
+    commuting pair $(g,h)\in G^2$, set $h_v=h$ if $v_x+1=0$ (modulo $W$) and
+    $h_v=1$ otherwise, and $g_v=g$ if $v_y+1=0$ (modulo $H$) and $g_v=1$
+    otherwise; define the explicit twisted sector witness $x^{(g,h)}$ by
+    applying the per-site corner-difference map
+    $(p,q,r,s)\mapsto(pq^{-1},qr^{-1},rs^{-1},sp^{-1})$ to the sitewise
+    twisted tuple $(1,h_v,g_{v-(0,1)},1)$ at each $v\in V$ (whose seam entries
+    differ across the two ends of a seam bond rather than coming from a
+    globally shared edge coloring).
 \end{definition}
 
 \begin{lemma}[Transitivity of gauge equivalence on every flat holonomy sector]%
@@ -187,28 +191,37 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
     A configuration $x\in\mathcal X$ is flat if and only if $A_v(x)=1$ for all
     $v\in V$ and $(\alpha(x),\beta(x))$ is torus-flat in the sense of
     Lemma~\ref{lem:peps_torus_parallel_section}. Every flat $x$ has commuting
-    holonomies $H_{\rm vert}(x)H_{\rm horiz}(x)=H_{\rm horiz}(x)H_{\rm vert}(x)$,
+    holonomies $H_{\rm vert}(x)^{-1}H_{\rm horiz}(x)=H_{\rm horiz}(x)H_{\rm vert}(x)^{-1}$,
     so $[x]\in\mathcal K_G$ is well defined and invariant under $\Gamma_u$ for
     all $u\in G^E$. Conversely, if $x$ and $y$ are flat with $[x]=[y]$, then
     $y=\Gamma_u x$ for some $u\in G^E$. Every commuting pair $(g,h)$ also
-    has a flat witness $x^{(g,h)}$ with $[x^{(g,h)}]=[(g,h)]$.
+    has a flat witness $x^{(g,h)}$ with $H_{\rm horiz}(x^{(g,h)})=h$,
+    $H_{\rm vert}(x^{(g,h)})=g^{-1}$, and $[x^{(g,h)}]=[(g,h)]$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:peps_qd_torus_holonomy,lem:peps_torus_parallel_section}
     When $A_v(x)=1$ everywhere, the identity
-    $\beta_{v+(1,0)}(x)\alpha_v(x)=\alpha_{v+(0,1)}(x)\beta_v(x)$ is algebraic
-    equivalence to $B_v(x)=1$. Shifting the column transport across all $W$
-    columns by Lemma~\ref{lem:peps_torus_parallel_section} conjugates
-    $H_{\rm vert}(x)$ by $H_{\rm horiz}(x)$, giving commutation. Under
-    $\Gamma_u$, both transports transform by coboundaries of $v\mapsto u_{N_v}$,
-    so $(H_{\rm vert},H_{\rm horiz})$ is conjugated by $u_{N_{(0,0)}}$.
-    If flat $x,y$ satisfy $[x]=[y]$, conjugating by a global shift aligns
-    their base holonomies; defining $u_{N_v}$ as the ratio of accumulated
-    row-and-column transports from $(0,0)$ to $v$, and setting
-    $u_{E_v}=a_v(y)^{-1}u_{N_v}a_v(x)$, verifies $\Gamma_u x=y$ at every corner
-    using torus flatness and matching holonomies. Direct substitution verifies
-    that $x^{(g,h)}$ is flat with holonomies $(g,h)$.
+    $\beta_{v+(1,0)}(x)\alpha_v(x)=\alpha_{v+(0,1)}(x)\beta_v(x)$ is
+    algebraically equivalent to $B_v(x)=1$. Shifting the column transport
+    across all $W$ columns by Lemma~\ref{lem:peps_torus_parallel_section}
+    conjugates $H_{\rm vert}(x)$ by $H_{\rm horiz}(x)$, giving commutation of
+    $H_{\rm vert}(x)^{-1}$ and $H_{\rm horiz}(x)$. Under $\Gamma_u$, both
+    transports transform by coboundaries of $v\mapsto u_{W_v}$, so
+    $(H_{\rm vert}^{-1},H_{\rm horiz})$ is conjugated by $u_{W_{(0,0)}}$.
+    If flat $x,y$ satisfy $[x]=[y]$, pick $q\in G$ conjugating
+    $(H_{\rm vert}(x)^{-1},H_{\rm horiz}(x))$ to
+    $(H_{\rm vert}(y)^{-1},H_{\rm horiz}(y))$, form the tree-gauge ratio
+    $k_v=\tau_y(v)\,q\,\tau_x(v)^{-1}$ from
+    Lemma~\ref{lem:peps_torus_parallel_section}, and define the edge gauge
+    $u_{W_v}=k_v$ (equivalently $u_{E_v}=k_{v+(1,0)}$) on horizontal edges and
+    $u_{N_v}=d_v(y)^{-1}k_v d_v(x)$ on vertical edges. Then $\Gamma_u x=y$
+    holds on $d_v$ directly, on $a_v$ and $c_v$ by the row and column
+    transport conjugations, and on $b_v$ by $A_v=1$. Direct substitution on
+    $x^{(g,h)}$ yields $\alpha_v(x^{(g,h)})=h_v$ and
+    $\beta_v(x^{(g,h)})=g_v^{-1}$, so $x^{(g,h)}$ is flat with
+    $H_{\rm horiz}(x^{(g,h)})=h$, $H_{\rm vert}(x^{(g,h)})=g^{-1}$, and
+    $[x^{(g,h)}]=[(g,h)]$.
 \end{proof}
 
 \begin{lemma}[Closure-sector amplitude identity]%
@@ -364,15 +377,17 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
         TNLean.PEPS.exists_quantumDoubleKHamiltonianFin_common_density_of_isSimplyConnected}
     \leanok
     \uses{thm:peps_qd_parent_comparison,thm:peps_parent_ground_state_density,thm:peps_parent_ground_state_local_equivalence}
-    Under the hypotheses of Theorem~\ref{thm:peps_qd_parent_comparison}, every
-    two nonzero vectors $\psi,\phi\in\ker H_{\rm QD}^{\rm fin}$ are related by
-    a physical unitary on the width-one horizontal and vertical stripes
-    $\{(x,y):x=0\lor y=0\}$. For every connected simply connected region $R$
-    with $b$ boundary bonds, all nonzero vectors in $\ker H_{\rm QD}^{\rm fin}$
-    share one reduced density matrix $\rho_R$ with
-    $\operatorname{rank}\rho_R=|G|^{b-1}$ and von Neumann and R\'enyi
-    entropies $S(\rho_R)=S_\alpha(\rho_R)=(b-1)\log|G|$ for all finite real
-    $\alpha\geq0$.
+    Under the hypotheses of Theorem~\ref{thm:peps_qd_parent_comparison}, for
+    every two nonzero vectors $\psi,\phi\in\ker H_{\rm QD}^{\rm fin}$, their
+    unit-norm normalizations $\psi/\|\psi\|$ and $\phi/\|\phi\|$ (equivalently,
+    their normalized physical cut matrices across the complement of the stripe)
+    are related by a physical unitary supported on the width-one horizontal
+    and vertical stripes $\{(x,y):x=0\lor y=0\}$. For every connected simply
+    connected region $R$ with $b$ boundary bonds, all nonzero vectors in
+    $\ker H_{\rm QD}^{\rm fin}$ share one trace-normalized reduced density
+    matrix $\rho_R$ with $\operatorname{rank}\rho_R=|G|^{b-1}$ and von Neumann
+    and R\'enyi entropies $S(\rho_R)=S_\alpha(\rho_R)=(b-1)\log|G|$ for all
+    finite real $\alpha\geq0$.
 \end{corollary}
 
 \begin{proof}\leanok
