@@ -495,12 +495,13 @@ injectivity condition together with the local inverse it provides.
     \label{lem:peps_path_product_bond}
     \lean{TNLean.PEPS.Approximation.PathPartition,TNLean.PEPS.Approximation.PathPartition.IsPathEdge,TNLean.PEPS.Approximation.PathPartition.exists_tensor_path_bonds,TNLean.PEPS.Approximation.PathPartition.exists_tensor,TNLean.PEPS.Approximation.snakeIndex_consecutive_adj,TNLean.PEPS.Approximation.RectanglePartition,TNLean.PEPS.Approximation.RectanglePartition.paths,TNLean.PEPS.Approximation.RectanglePartition.owner_paths_site,TNLean.PEPS.Approximation.RectanglePartition.exists_tensor,TNLean.PEPS.Approximation.RectanglePartition.whole,TNLean.PEPS.Approximation.ShiftedTiling.rectangles}
     \leanok
+    \uses{def:peps_tensor,def:peps_stateCoeff}
     Suppose the vertices of a finite graph partition into nearest-neighbor
     paths $P_j$, each with at most $N$ vertices, and $q\geq1$. Given any
     complex amplitude $f_j$ on the $q$-level sites of $P_j$, there is a PEPS
     on the original graph satisfying
     \begin{align}
-        A(\sigma)=\prod_j f_j(\sigma|_{P_j}),\qquad
+        \Coeff_A(\sigma)=\prod_j f_j(\sigma|_{P_j}),\notag           \\
         1 & \leq D_e\leq q^{\lfloor N/2\rfloor}\quad(e\in E). \notag
     \end{align}
     On an open square, any partition into nonempty axis-aligned rectangles
