@@ -400,9 +400,9 @@ $\mathcal U_g$. Throughout this section the chain length is positive: $N\geq1$.
     physical indices $i,k$ satisfies
     \begin{align}
         \bigl((M\mathbin{\cdot}N)^\sharp\bigr)^{ik}
-            _{(\alpha,\gamma),(\beta,\delta)}
+                                        _{(\alpha,\gamma),(\beta,\delta)}
          & =\bigl(N^\sharp\mathbin{\cdot}M^\sharp\bigr)^{ik}
-        _{(\gamma,\alpha),(\delta,\beta)}.
+            _{(\gamma,\alpha),(\delta,\beta)}.
         \label{eq:mpug_physical_adjoint_product_reversal}
     \end{align}
 \end{lemma}
@@ -635,7 +635,7 @@ the comparison matrix $K$.
     \begin{align}
         (AM_1(\mathcal U^\sharp)B)_{(i,b),(a,j)}
          & =\sum_{x,y=0}^{D-1}\overline{T_{bx}}
-        (\mathcal U^\sharp)^{ij}_{yx}T_{ay}           \\
+                              (\mathcal U^\sharp)^{ij}_{yx}T_{ay} \\
          & =(T(\mathcal U^\sharp)^{ij}T^\dagger)_{ab}
         =\mathcal U^{ij}_{ab}.
     \end{align}
@@ -1008,7 +1008,7 @@ decomposition is asserted here.
     \begin{align}
         u_{(l,s),(i,j)}
          & =\sum_{\beta=0}^{D-1}(Y_2)_{l,(i,\beta)}
-        (\widetilde Y_1)_{s,(\beta,j)}                      \\
+            (\widetilde Y_1)_{s,(\beta,j)}          \\
          & =(K^\dagger C\overline T T E K^{\mathsf T})_{ls}
         =\sigma(K^\dagger C E K^{\mathsf T})_{ls},
     \end{align}
@@ -1016,9 +1016,9 @@ decomposition is asserted here.
     \begin{align}
         (K^\dagger C E K^{\mathsf T})_{ls}
          & =\sum_{a=0}^{r-1}\sum_{b=0}^{\ell-1}
-        (K^\dagger)_{la}K_{sb}
+                            (K^\dagger)_{la}K_{sb}
         \overline{\sum_{\gamma=0}^{D-1}
-        (\widetilde X_1)_{(i,\gamma),a}(X_2)_{(\gamma,j),b}} \\
+            (\widetilde X_1)_{(i,\gamma),a}(X_2)_{(\gamma,j),b}} \\
          & =((K^\dagger\otimes K)v^\dagger)_{(l,s),(i,j)}.
     \end{align}
 \end{proof}
@@ -1109,7 +1109,7 @@ decomposition is asserted here.
     \begin{align}
         X^\dagger(I_d\otimes\rho)X
          & =K^\dagger\bigl[\widetilde X^\dagger
-            (I_d\otimes\rho)\widetilde X\bigr]K
+                         (I_d\otimes\rho)\widetilde X\bigr]K
         =K^\dagger K=I_\ell.
     \end{align}
 \end{proof}
@@ -1345,7 +1345,7 @@ pleasant properties or the truncated-chain identity asserted in that passage.
         \sum_{\alpha=0}^{D-1}
         (\widehat Y_1^\dagger\widehat Y_1)_{(\alpha,p),(\alpha,q)}
          & =\sum_{\alpha=0}^{D-1}
-        (\widetilde Y_1^\dagger\widetilde Y_1)_{(\alpha,p),(\alpha,q)}
+            (\widetilde Y_1^\dagger\widetilde Y_1)_{(\alpha,p),(\alpha,q)}
         =\delta_{p,q}.
     \end{align}
     Expanding each Gram entry gives the first closure.
@@ -1408,11 +1408,11 @@ pleasant properties or the truncated-chain identity asserted in that passage.
     physical indices $i,j$ satisfies
     \begin{align}
         \sum_{s=0}^{r-1}\sum_{\alpha,\beta=0}^{D-1}
-        (\widehat X_1)_{(i,\alpha),s}\rho_{\beta\alpha}
+                        (\widehat X_1)_{(i,\alpha),s}\rho_{\beta\alpha}
         \overline{(\widehat X_1)_{(j,\beta),s}}
          & =\frac{r}{d}\delta_{i,j},    \\
         \sum_{t=0}^{\ell-1}\sum_{x=0}^{D-1}
-        (\widehat X_2)_{(x,i),t}\overline{(\widehat X_2)_{(x,j),t}}
+                           (\widehat X_2)_{(x,i),t}\overline{(\widehat X_2)_{(x,j),t}}
          & =\frac{\ell}{d}\delta_{i,j}.
     \end{align}
 \end{lemma}
@@ -1426,8 +1426,8 @@ pleasant properties or the truncated-chain identity asserted in that passage.
         (\widehat X_1\widehat X_1^\dagger)_{(i,\alpha),(j,\beta)}
         \rho_{\beta\alpha}
          & =\sum_{\alpha,\beta=0}^{D-1}
-        (\widetilde X_1\widetilde X_1^\dagger)_{(i,\alpha),(j,\beta)}
-        \rho_{\beta\alpha}              \\
+            (\widetilde X_1\widetilde X_1^\dagger)_{(i,\alpha),(j,\beta)}
+        \rho_{\beta\alpha}                                                \\
          & =\frac{r}{d}\delta_{i,j}.
     \end{align}
     Expanding each Gram entry and regrouping the finite sums gives the
@@ -1485,7 +1485,7 @@ of the chosen first right inverse, or the complete set of pleasant properties.
         \left(\sum_{\beta=0}^{D-1}
         (X_1(S_0))_{(i,\beta),a}(Y_1(S_0))_{b,(\beta,j)}\right)C_{a,t'} \\
          & =\sum_{a,b=0}^{r-1}\overline{C_{b,t}}
-        (w_R(S_0))_{(i,b),(a,j)}C_{a,t'}.
+                              (w_R(S_0))_{(i,b),(a,j)}C_{a,t'}.
     \end{align}
     Regrouping the finite sums gives the right-gate formula in
     (\ref{eq:mpug_inverse_movement_transport}).
@@ -1571,7 +1571,7 @@ of the chosen first right inverse, or the complete set of pleasant properties.
         (u_{\mathrm{new}})_{(l,s),(i,j)}
          & =\sum_{a=0}^{r-1}J_{sa}
         \sum_{\beta=0}^{D-1}(Y_2)_{l,(i,\beta)}
-        (\widetilde Y_1)_{a,(\beta,j)}          \\
+        (\widetilde Y_1)_{a,(\beta,j)}  \\
          & =((I_\ell\otimes J)u)_{(l,s),(i,j)}.
     \end{align}
 \end{proof}
@@ -1598,7 +1598,7 @@ of the chosen first right inverse, or the complete set of pleasant properties.
     \begin{align}
         (v_{\mathrm{new}})_{(i,j),(l,s)}
          & =\sum_{a=0}^{r-1}\left(\sum_{\beta=0}^{D-1}
-        (\widetilde X_1)_{(i,\beta),a}(X_2)_{(\beta,j),s}\right)K_{al} \\
+                            (\widetilde X_1)_{(i,\beta),a}(X_2)_{(\beta,j),s}\right)K_{al} \\
          & =(v(K\otimes I_\ell))_{(i,j),(l,s)}.
     \end{align}
 \end{proof}
@@ -1712,11 +1712,11 @@ of the chosen first right inverse, or the complete set of pleasant properties.
     and, for physical indices $i,j$,
     \begin{align}
         \sum_{s=0}^{r-1}\sum_{\alpha,\beta=0}^{D_g-1}
-        (\widehat X_1)_{(i,\alpha),s}\rho_{\beta\alpha}
+                        (\widehat X_1)_{(i,\alpha),s}\rho_{\beta\alpha}
         \overline{(\widehat X_1)_{(j,\beta),s}}
          & =\frac{r}{d}\delta_{i,j},    \\
         \sum_{t=0}^{\ell-1}\sum_{x=0}^{D_g-1}
-        (\widehat X_2)_{(x,i),t}\overline{(\widehat X_2)_{(x,j),t}}
+                           (\widehat X_2)_{(x,i),t}\overline{(\widehat X_2)_{(x,j),t}}
          & =\frac{\ell}{d}\delta_{i,j}.
     \end{align}
 \end{lemma}
@@ -1881,7 +1881,7 @@ of the chosen first right inverse, or the complete set of pleasant properties.
     \begin{align}
         (CWE)_{ls}
          & =\overline{\sum_{\alpha,\beta=0}^{D-1}
-        X_{(a,\alpha),l}\mathcal U[q,p]_{\alpha\beta}(X_2)_{(\beta,b),s}} \\
+                X_{(a,\alpha),l}\mathcal U[q,p]_{\alpha\beta}(X_2)_{(\beta,b),s}} \\
          & =\overline{(B_N)_{(a,(q,b)),(l,(p,s))}}.
     \end{align}
     This is precisely the entry of $B_N^\dagger$ at the original row
@@ -2472,7 +2472,7 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
     \begin{align}
         \mathcal N_{A,B}(\sigma,\tau)_{a,b}
          & :=\sum_{\substack{x_0,\ldots,x_n \\
-                x_0=a,\,x_n=b}}
+                     x_0=a,\,x_n=b}}
         \ \sum_{y_0,\ldots,y_{n-1}}
         \prod_{i=0}^{n-1}
         (A_i^{\sigma_i})_{x_i,y_i}
@@ -2597,10 +2597,10 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
     \begin{align}
         (w_L)_{(l,i),(j,l')}
          & =\sum_{\beta=0}^{D-1} (Y_2)_{l,(j,\beta)}
-        (X_2)_{(\beta,i),l'},                         \\
+            (X_2)_{(\beta,i),l'},  \\
         (w_R)_{(i,r),(r',j)}
          & =\sum_{\beta=0}^{D-1} (X_1)_{(i,\beta),r'}
-        (Y_1)_{r,(\beta,j)}.
+            (Y_1)_{r,(\beta,j)}.
     \end{align}
     % Source: main.tex, eq:wLR, lines 811--869. This definition does not
     % assert the unitarity or normalization conclusions of cor:mpu.
@@ -2787,7 +2787,7 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
     \begin{align}
         \sum_{\alpha,\beta=0}^{D-1}
         (Y_2)_{l,(a,\alpha)}\mathcal U^{i,b}_{\alpha\beta}
-        (X_2)_{(\beta,j),k}.
+                                         (X_2)_{(\beta,j),k}.
     \end{align}
     Expanding $u,v$ and using $M_1=X_1Y_1$ gives the same expression on
     the right. The displayed matrix equality is this entry identity
@@ -2891,9 +2891,9 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
          & =\mathcal U^{\sigma_0,\tau_0}\cdots\mathcal U^{\sigma_{N-1},\tau_{N-1}}, \\
         (U^{N+2})_{(l,\sigma,r),(a,\tau,b)}
          & =\sum_{\alpha,\beta=0}^{D-1}
-        (Y_2)_{l,(a,\alpha)}
-        (\mathcal U^{\sigma,\tau})_{\alpha,\beta}
-        (Y_1)_{r,(\beta,b)}.
+            (Y_2)_{l,(a,\alpha)}
+            (\mathcal U^{\sigma,\tau})_{\alpha,\beta}
+            (Y_1)_{r,(\beta,b)}.
         \label{eq:mpug_truncated_symmetry_contraction}
     \end{align}
     Here $0\leq l<d_l$, $0\leq r<d_r$, and $a,b$ are physical
@@ -2950,7 +2950,7 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
     \begin{align}
         (U^2)_{(l,\varnothing,r),(a,\varnothing,b)}
          & =\sum_{\alpha=0}^{D-1}
-        (Y_2)_{l,(a,\alpha)}(Y_1)_{r,(\alpha,b)}.
+            (Y_2)_{l,(a,\alpha)}(Y_1)_{r,(\alpha,b)}.
         \label{eq:mpug_truncated_symmetry_zero}
     \end{align}
     This is total length two and requires no cut factorization.
@@ -3001,7 +3001,7 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
     \begin{align}
         (U^{N+3})_{(l,i\sigma,r),(a,b\tau,c)}
          & =\sum_{t=0}^{d_l-1}(w_L)_{(l,i),(a,t)}
-        (U^{N+2})_{(t,\sigma,r),(b,\tau,c)}.
+            (U^{N+2})_{(t,\sigma,r),(b,\tau,c)}.
         \label{eq:mpug_truncated_symmetry_left_growth}
     \end{align}
     In the left-end factorization step of
@@ -3018,8 +3018,8 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
         \sum_{\gamma=0}^{D-1}(Y_2)_{l,(a,\gamma)}
         \mathcal U^{i,b}_{\gamma,\alpha}
          & =\sum_{\gamma=0}^{D-1}\sum_{t=0}^{d_l-1}
-        (Y_2)_{l,(a,\gamma)}(X_2)_{(\gamma,i),t}
-        (Y_2)_{t,(b,\alpha)}                                           \\
+                                 (Y_2)_{l,(a,\gamma)}(X_2)_{(\gamma,i),t}
+                                 (Y_2)_{t,(b,\alpha)} \\
          & =\sum_{t=0}^{d_l-1}(w_L)_{(l,i),(a,t)}(Y_2)_{t,(b,\alpha)}.
     \end{align}
     Expanding $\mathcal U^{i\sigma,b\tau}
@@ -3031,7 +3031,7 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
         \sum_{\alpha,\beta=0}^{D-1}(Y_2)_{t,(b,\alpha)}
         (\mathcal U^{\sigma,\tau})_{\alpha,\beta}(Y_1)_{r,(\beta,c)} \\
          & =\sum_{t=0}^{d_l-1}(w_L)_{(l,i),(a,t)}
-        (U^{N+2})_{(t,\sigma,r),(b,\tau,c)}.
+            (U^{N+2})_{(t,\sigma,r),(b,\tau,c)}.
     \end{align}
 \end{proof}
 
@@ -3069,9 +3069,9 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
     \begin{align}
         (U^{N+4})_{(l,i\sigma j,r),(a,b\tau c,e)}
          & =\sum_{t=0}^{d_l-1}\sum_{s=0}^{d_r-1}
-        (w_L)_{(l,i),(a,t)}
-        (U^{N+2})_{(t,\sigma,s),(b,\tau,c)}
-        (w_R)_{(j,r),(s,e)}.
+                              (w_L)_{(l,i),(a,t)}
+                              (U^{N+2})_{(t,\sigma,s),(b,\tau,c)}
+                              (w_R)_{(j,r),(s,e)}.
         \label{eq:mpug_truncated_symmetry_growth}
     \end{align}
     Here concatenation $i\sigma j$ inserts $i$ before the word and $j$ after
@@ -3234,7 +3234,7 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
     \begin{align}
         (\widehat U^{N+2})_{(l,(p,s)),(a,(q,b))}
          & =\sum_{t=0}^{r-1}(C^\dagger)_{st}
-        (U_0^{N+2})_{(l,(p,t)),(a,(q,b))}.
+            (U_0^{N+2})_{(l,(p,t)),(a,(q,b))}.
     \end{align}
     Applying the comparison transformation of
     \cite[lines~5432--5487]{FrancoRubio2025MPUGauging} to the endpoint
@@ -3255,7 +3255,7 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
         \sum_{\alpha,\beta=0}^{D-1}(Y_2)_{l,(a,\alpha)}
         \mathcal U[p,q]_{\alpha\beta}(\widetilde Y_1)_{t,(\beta,b)} \\
          & =\sum_{t=0}^{r-1}(C^\dagger)_{st}
-        (U_0^{N+2})_{(l,(p,t)),(a,(q,b))}.
+            (U_0^{N+2})_{(l,(p,t)),(a,(q,b))}.
     \end{align}
     Expanding the two identity factors in
     $I_\ell\otimes(I_{\Omega_N}\otimes C^\dagger)$ fixes the left
@@ -3474,8 +3474,8 @@ the disjoint complement of the first.
         \tr\!\left(\mathcal U^{aa'}\mathcal U[p,p']
         \mathcal U^{bb'}\mathcal U[q,q']\right)
          & =\sum_{t=0}^{r-1}\sum_{s=0}^{\ell-1}
-        (B^{\mathrm{sew}}_n)_{(a,(p,b)),(t,(p',s))}
-        (A^{\mathrm{sew}}_m)_{(s,(q,t)),(b',(q',a'))}.
+                            (B^{\mathrm{sew}}_n)_{(a,(p,b)),(t,(p',s))}
+                            (A^{\mathrm{sew}}_m)_{(s,(q,t)),(b',(q',a'))}.
         \label{eq:mpug_source_periodic_sewing}
     \end{align}
     The same sum is the entry of the periodic operator
@@ -3821,7 +3821,7 @@ the disjoint complement of the first.
     \begin{align}
         (U^{\infty-L})_{((l,p,t),q),((a,p',b),q')}
          & =\delta_{p,p'}\,
-        (U^{m+2})_{(e^{-1}(t),q,e(l)),(b,q',a)},
+                          (U^{m+2})_{(e^{-1}(t),q,e(l)),(b,q',a)},
     \end{align}
     the identity on $p$ and the truncated symmetry of
     Definition~\ref{def:mpug_truncated_symmetry} with bulk $q$ and endpoint
@@ -4046,8 +4046,18 @@ physical-space complementary finite-chain relation, resolving
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpug_physical_truncated_symmetry}
-    Both matrices are obtained from $U^{N+2}$ by bijective reindexing of rows
-    and columns, which preserves both Gram identities.
+    Each physical operator has the form $\widetilde U = P U^{N+2} Q$, where
+    $P$ and $Q$ are the bijection-induced permutation matrices reindexing the
+    output and input legs (so $P^\dagger P = P P^\dagger = I$ and
+    $Q^\dagger Q = Q Q^\dagger = I$). Using unitarity of $U^{N+2}$,
+    \begin{align}
+        \widetilde U^\dagger \widetilde U
+         & = Q^\dagger (U^{N+2})^\dagger P^\dagger P\, U^{N+2} Q
+        = Q^\dagger (U^{N+2})^\dagger U^{N+2} Q = I, \notag      \\
+        \widetilde U \widetilde U^\dagger
+         & = P U^{N+2} Q Q^\dagger (U^{N+2})^\dagger P^\dagger
+        = P U^{N+2} (U^{N+2})^\dagger P^\dagger = I. \notag
+    \end{align}
 \end{proof}
 
 \begin{theorem}[Physical-space unitarity of zero-index truncated symmetries]
@@ -4253,7 +4263,7 @@ physical-space complementary finite-chain relation, resolving
     embedded on the dilated window. Applying
     Lemma~\ref{thm:mpug_source_periodic_sewing} to $O_H(\mathcal U)$ at the
     same two flanking sites produces the same upper layer $B^{\mathrm{sew}}_k$
-    above a single complementary truncated symmetry $U^{H-k-2}$, which is again
+    above a single complementary truncated symmetry $U^{H-k}$, which is again
     coisometric by Lemma~\ref{thm:mpug_truncated_symmetry_unitary} and cancels
     to the identical embedded $(k+2)$-site operator, proving
     (\ref{eq:mpug_interior_forward}).
