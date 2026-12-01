@@ -8,6 +8,7 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.MPU.Symmetry
 
+import TNLean.MPS.MPU.Symmetry.BalancedAncillaSymmetryEquivalence
 import TNLean.MPS.MPU.Symmetry.Conjugation
 import TNLean.MPS.MPU.Symmetry.Phases
 import TNLean.MPS.MPU.Symmetry.TimeReversal

@@ -276,3 +276,298 @@
 \end{proof}
 
 \input{chapter/ch28_mpu_labelled_swap_equivalence}
+
+\begin{definition}[Balanced-ancilla stabilized equivalence under symmetry]
+    \label{def:mpu_balanced_ancilla_symmetry_equivalence}
+    \lean{MPOTensor.BalancedAncillaEquivalentUnderSymmetry}
+    \leanok
+    \uses{def:mpu_coherent_symmetry_family,def:mpu_blocked_finite_chain_symmetry,def:strictly-equivalent-symmetry,def:equivalent-tensors}
+    Let $\mathcal S$ be a coherent symmetry family. Two MPU tensors
+    $\mathcal U$ on $\mathbb C^{d_a}$ and $\mathcal V$ on $\mathbb C^{d_b}$
+    are \emph{balanced-ancilla equivalent} under $\mathcal S$, written
+    $\mathcal U\sim_{\mathcal S}^{\mathrm{bal}}\mathcal V$, if there exist
+    positive integers $k,p_a,p_b$ with
+    \begin{align}
+        p_ad_a & =p_bd_b
+        \label{eq:mpu_balanced_ancilla_dim_balance}
+    \end{align}
+    such that the blocked stabilized tensors
+    $(\mathcal U^{(p_a)})^{\otimes k}$ and
+    $(\mathcal V^{(p_b)})^{\otimes k}$ are strictly equivalent under the
+    blocked symmetry $\mathcal S_{d_bp_b}^{(k)}$ along the canonical sitewise
+    identification
+    $(\mathbb C^{d_ap_a})^{\otimes k}\cong(\mathbb C^{d_bp_b})^{\otimes k}$.
+    Unlike Definition~\ref{def:mpu_coherent_family_equivalent_symmetry}, no
+    coprimality hypothesis on $(p_a,p_b)$ is imposed, admitting the common
+    ancilla $p_a=p_b=d$ of \cite[lines~2210--2215]{Cirac2017MPU} while
+    retaining the coherent-family data of
+    \cite{gap:mpu_symmetry_ancilla_transport}.
+    % Source lines: paper_v2.tex 1356--1366, 2210--2215.
+\end{definition}
+
+\begin{lemma}[Comparison and monotonicity of balanced-ancilla equivalence]
+    \label{lem:mpu_balanced_ancilla_monotone}
+    \lean{MPOTensor.EquivalentUnderSymmetry.toBalancedAncilla,
+        MPOTensor.BalancedAncillaEquivalentUnderSymmetry.mono_applicable}
+    \leanok
+    \uses{def:mpu_balanced_ancilla_symmetry_equivalence,def:mpu_coherent_family_equivalent_symmetry}
+    Let $\mathcal U$ and $\mathcal V$ be MPU tensors.
+    \begin{enumerate}
+        \item Every minimal coprime-pair symmetry equivalence
+              $\mathcal U\sim_{\mathcal S}\mathcal V$ implies balanced-ancilla
+              equivalence $\mathcal U\sim_{\mathcal S}^{\mathrm{bal}}\mathcal V$.
+        \item If two coherent symmetry families $\mathcal S_1,\mathcal S_2$
+              have the same operator action at every dimension and chain length
+              and satisfy $A_2\subseteq A_1$ for their sets of applicable
+              lengths, then
+              $\mathcal U\sim_{\mathcal S_1}^{\mathrm{bal}}\mathcal V$ implies
+              $\mathcal U\sim_{\mathcal S_2}^{\mathrm{bal}}\mathcal V$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    The first assertion drops the coprimality witness $\gcd(p_a,p_b)=1$ from
+    Definition~\ref{def:mpu_coherent_family_equivalent_symmetry}. For the
+    second assertion, any continuous path of $\mathcal S_1$-invariant MPUs
+    remains $\mathcal S_2$-invariant at every applicable length $N\in A_2$
+    because $N\in A_1$ and the actions coincide.
+\end{proof}
+
+\begin{theorem}[Equivalence relation laws for balanced-ancilla stabilization]
+    \label{thm:mpu_balanced_ancilla_equiv_rel}
+    \lean{MPOTensor.BalancedAncillaEquivalentUnderSymmetry.refl,
+        MPOTensor.BalancedAncillaEquivalentUnderSymmetry.symm,
+        MPOTensor.BalancedAncillaEquivalentUnderSymmetry.trans}
+    \leanok
+    \uses{def:mpu_balanced_ancilla_symmetry_equivalence,thm:mpu_symmetry_identity_ancilla_invariant,thm:mpu_symmetry_blocking_invariant}
+    Let $\mathcal S$ be a coherent symmetry family.
+    \begin{enumerate}
+        \item \emph{Reflexivity:} every $\mathcal S_d$-invariant MPU tensor
+              $\mathcal U$ in canonical form satisfies
+              $\mathcal U\sim_{\mathcal S}^{\mathrm{bal}}\mathcal U$.
+        \item \emph{Symmetry:}
+              $\mathcal U\sim_{\mathcal S}^{\mathrm{bal}}\mathcal V$ implies
+              $\mathcal V\sim_{\mathcal S}^{\mathrm{bal}}\mathcal U$.
+        \item \emph{Transitivity:} if every applicable chain length of
+              $\mathcal S$ is positive, then
+              $\mathcal U\sim_{\mathcal S}^{\mathrm{bal}}\mathcal V$ and
+              $\mathcal V\sim_{\mathcal S}^{\mathrm{bal}}\mathcal W$ imply
+              $\mathcal U\sim_{\mathcal S}^{\mathrm{bal}}\mathcal W$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    Reflexivity uses $k=p_a=p_b=1$ with the constant path at
+    $\mathcal U^{(1)}$, preserving canonical form and symmetry invariance.
+    Symmetry reverses the continuous path of blocked MPUs and transports it
+    back across the canonical physical-space identification. For transitivity,
+    given witnesses $(k_1,p_a,p_{b,1})$ between $\mathcal U$ and $\mathcal V$
+    and $(k_2,p_{b,2},p_c)$ between $\mathcal V$ and $\mathcal W$, set
+    \begin{align}
+        k & =k_1k_2, & p_a' & =p_ap_{b,2}, & p_c' & =p_cp_{b,1},
+    \end{align}
+    so that $p_a'd_a=p_c'd_c=p_{b,1}p_{b,2}d_b$. Adjoining a sitewise
+    identity ancilla of dimension $p_{b,2}$ along the first blocked path and
+    blocking $k_2$ times preserves unitarity, canonical form, and
+    $\mathcal S$-invariance by coherence of $\mathcal S$; doing the same with
+    ancilla $p_{b,1}$ and blocking $k_1$ times on the second path yields two
+    strict-equivalence paths meeting at the common tensor
+    $(\mathcal V^{(p_{b,1}p_{b,2})})^{\otimes(k_1k_2)}$. Padding both paths
+    to the maximum bond dimension (which preserves the finite-chain operator
+    for all positive lengths) and concatenating them completes the proof.
+\end{proof}
+
+\begin{theorem}[Invariance under arbitrary positive identity ancillas]
+    \label{thm:mpu_balanced_ancilla_stabilization}
+    \lean{MPOTensor.balancedAncillaEquivalentUnderSymmetry_tensorPhysicalId_self,
+        MPOTensor.balancedAncillaEquivalentUnderSymmetry_tensorPhysicalId_iff,
+        MPOTensor.balancedAncillaEquivalentUnderSymmetry_of_commonAncilla_strictlyEquivalent}
+    \leanok
+    \uses{def:mpu_balanced_ancilla_symmetry_equivalence,thm:mpu_balanced_ancilla_equiv_rel,lem:mpu_balanced_coprime_ancilla}
+    Let $\mathcal S$ be a coherent symmetry family.
+    \begin{enumerate}
+        \item For every $\mathcal S_d$-invariant MPU tensor $\mathcal U$ in
+              canonical form and every integer $m>0$,
+              $\mathcal U^{(m)}\sim_{\mathcal S}^{\mathrm{bal}}\mathcal U$.
+        \item For all MPU tensors $\mathcal U,\mathcal V$ and positive
+              integers $m_1,m_2$,
+              \begin{align}
+                  \mathcal U^{(m_1)}\sim_{\mathcal S}^{\mathrm{bal}}
+                  \mathcal V^{(m_2)}
+                   & \iff \mathcal U\sim_{\mathcal S}^{\mathrm{bal}}\mathcal V.
+              \end{align}
+        \item If $\mathcal U,\mathcal V$ are MPU tensors on the same physical
+              dimension $d$ and $\mathcal U^{(m)},\mathcal V^{(m)}$ are
+              strictly equivalent under $\mathcal S_{dm}$ for some $m>0$ (in
+              particular $m=d$ as in
+              \cite[lines~2210--2215]{Cirac2017MPU}), then
+              $\mathcal U\sim_{\mathcal S}^{\mathrm{bal}}\mathcal V$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    For the equivalence on the left factor,
+    $(\mathcal U^{(m)})^{(p_a)}\cong\mathcal U^{(mp_a)}$ absorbs $m$ into the
+    ancilla dimension in the forward direction, while the converse lifts a
+    witness $(k,p_a,p_b)$ for $\mathcal U\sim_{\mathcal S}^{\mathrm{bal}}\mathcal V$
+    by adjoining an extra ancilla $m$ along the strict-equivalence path to
+    produce $(k,p_a,p_bm)$. Applying this invariance on both sides via
+    symmetry yields the two-sided equivalence, and taking $\mathcal V=\mathcal U$
+    with reflexivity yields $\mathcal U^{(m)}\sim_{\mathcal S}^{\mathrm{bal}}\mathcal U$.
+    The third assertion sets $k=1$ and $p_a=p_b=m$ and identifies one-site
+    blocks with the unblocked tensors.
+\end{proof}
+
+\begin{lemma}[Transposition commutes with identity-ancilla embedding]
+    \label{lem:mpu_transpose_ancilla_comm}
+    \lean{MPOTensor.transpose_tensorPhysicalIdOperator}
+    \leanok
+    \uses{def:mpu_coherent_symmetry_family}
+    For every operator $X$ on $(\mathbb C^d)^{\otimes N}$ and every ancilla
+    dimension $x\geq0$,
+    \begin{align}
+        \bigl(\iota_x(X)\bigr)^{\mathsf T} & =\iota_x\bigl(X^{\mathsf T}\bigr).
+        \label{eq:mpu_transpose_ancilla_comm}
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    In sitewise product coordinates, the diagonal factor $I_{x^N}$ is
+    symmetric, so transposing both matrix entries yields the entry of
+    $X^{\mathsf T}\otimes I_{x^N}$.
+\end{proof}
+
+\begin{definition}[Canonical full-algebra transposition and adjunction families]
+    \label{def:mpu_canonical_transpose_dagger_families}
+    \lean{MPOTensor.transposeSymmetryFamily,
+        MPOTensor.daggerSymmetryFamily}
+    \leanok
+    \uses{def:mpu_coherent_symmetry_family,lem:mpu_transpose_ancilla_comm,cor:sigma-equivalence-necessary}
+    Together with entrywise complex conjugation, the remaining two canonical
+    global actions of \cite[lines~965--973]{Cirac2017MPU} define coherent
+    symmetry families on the full operator algebras at all positive chain
+    lengths $N>0$:
+    \begin{enumerate}
+        \item the \emph{transposition family}, acting by
+              $X\mapsto X^{\mathsf T}$ with coherence given by
+              Lemma~\ref{lem:mpu_transpose_ancilla_comm};
+        \item the \emph{all-length adjunction family}, acting by
+              $X\mapsto X^\dagger$ with coherence given by
+              $\bigl(\iota_x(X)\bigr)^\dagger=\iota_x(X^\dagger)$.
+    \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Canonical families match labelled-spin equivalence at the identity]
+    \label{thm:mpu_balanced_ancilla_physical_matrix_iff}
+    \lean{MPOTensor.balancedAncillaEquivalentUnderSymmetry_dagger_iff_physicalMatrix,
+        MPOTensor.balancedAncillaEquivalentUnderSymmetry_transpose_iff_physicalMatrix,
+        MPOTensor.balancedAncillaEquivalentUnderSymmetry_conjugation_iff_physicalMatrix}
+    \leanok
+    \uses{def:mpu_balanced_ancilla_symmetry_equivalence,def:mpu_canonical_transpose_dagger_families,def:mpu_labelled_physical_matrix_equivalence,def:mpu_physical_matrix_symmetry_operations,def:mpu_physical_identity_matrix}
+    Let $d>0$, and let $\mathcal U,\mathcal V$ be MPU tensors on
+    $\mathbb C^d$. For each of the three canonical global actions---adjunction
+    ($X\mapsto X^\dagger$), transposition ($X\mapsto X^{\mathsf T}$), and
+    entrywise complex conjugation ($X\mapsto\overline X$)---balanced-ancilla
+    equivalence of $\mathcal U$ and $\mathcal V$ coincides with labelled-spin
+    equivalence with retained local matrix $Q=I_d$.
+\end{theorem}
+
+\begin{proof}\leanok
+    When $d_a=d_b=d>0$, the balance condition $p_ad=p_bd$ cancels to
+    $p_a=p_b=x$, making the blocked site identification the identity. Because
+    $I_d\otimes I_x=I_{dx}$, each canonical coherent family component at
+    dimension $dx$ agrees identically with the corresponding physical-matrix
+    symmetry at $Q=I_d\otimes I_x$.
+\end{proof}
+
+\begin{theorem}[Index and time-reversal sign invariance under balanced ancillas]
+    \label{thm:mpu_balanced_ancilla_index_and_time_reversal}
+    \lean{MPOTensor.BalancedAncillaEquivalentUnderSymmetry.index_eq,
+        MPOTensor.BalancedAncillaEquivalentUnderSymmetry.timeReversalSign_eq,
+        MPOTensor.BalancedAncillaEquivalentUnderSymmetry.timeReversalSign_eq_of_dagger}
+    \leanok
+    \uses{def:mpu_balanced_ancilla_symmetry_equivalence,def:mpu_canonical_transpose_dagger_families,lem:mpu_balanced_ancilla_monotone,lem:mpu_strict_symmetry_equivalence_forget,thm:mpu_physical_ancilla_index,thm:mpu_representative_index_blocking_adjoint,thm:mpu_equivalence_index_eq,cor:sigma-equivalence-necessary}
+    \begin{enumerate}
+        \item Let $\mathcal U,\mathcal V$ be MPU tensors of positive physical
+              and bond dimensions that are balanced-ancilla equivalent under
+              any coherent symmetry family $\mathcal S$. Then they have the
+              same representative index:
+              \begin{align}
+                  \operatorname{ind}(\mathcal U)
+                   & =\operatorname{ind}(\mathcal V).
+              \end{align}
+        \item Let $\mathcal V_1,\mathcal V_2$ be MPU tensors whose two-site
+              blocks are Hermitian for every even length $N>1$, with standard
+              forms $(a_1,b_1)$ and $(a_2,b_2)$ of their four-site blocks. If
+              $\mathcal V_1$ and $\mathcal V_2$ are balanced-ancilla equivalent
+              under either the even-length time-reversal family or the
+              all-length adjunction family, then their second time-reversal
+              signs agree:
+              \begin{align}
+                  \sigma^{(2)}(a_1,b_1) & =\sigma^{(2)}(a_2,b_2).
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    For the index, identity ancillas and blocking preserve the representative
+    index (Lemmas~\ref{thm:mpu_physical_ancilla_index}
+    and~\ref{thm:mpu_representative_index_blocking_adjoint}), while forgetting
+    symmetry along the strict equivalence equates the indices of the blocked
+    stabilized tensors (Lemma~\ref{thm:mpu_equivalence_index_eq}). For the
+    second time-reversal sign under the even-length family, the strict
+    equivalence witness $(k,p_a,p_b)$ directly invokes
+    Corollary~\ref{cor:sigma-equivalence-necessary}; under the all-length
+    adjunction family, Lemma~\ref{lem:mpu_balanced_ancilla_monotone} restricts
+    applicable lengths to the even-length family first.
+\end{proof}
+
+\begin{theorem}[Conjugation invariants and coprime collapse under balanced ancillas]
+    \label{thm:mpu_balanced_ancilla_conjugation_invariants}
+    \lean{MPOTensor.same_case_of_balancedAncillaEquivalentUnderSymmetry_conjugation,
+        MPOTensor.mps_conjugation_sign_iff_of_balancedAncillaEquivalentUnderSymmetry,
+        MPOTensor.balancedAncillaEquivalentUnderSymmetry_conjugation_iff_equivalentUnderSymmetry}
+    \leanok
+    \uses{def:mpu_balanced_ancilla_symmetry_equivalence,lem:mpu_balanced_ancilla_monotone,cor:equiv-under-conjugation,thm:mpu_conjugation_same_case_equiv_if,cor:all-equivalent-under-conjugation,prop:mps-class-eq-mpu-class-for-conjugation,lem:mpu_symmetry_path_criterion_forward,corconj}
+    Let $\mathcal U_1$ on $\mathbb C^{d_a}$ and $\mathcal U_2$ on
+    $\mathbb C^{d_b}$ be simple conjugation-invariant MPU tensors in canonical
+    form II with two-site standard forms $(u_1,v_1)$ and $(u_2,v_2)$.
+    \begin{enumerate}
+        \item If $\mathcal U_1$ and $\mathcal U_2$ are balanced-ancilla
+              equivalent under conjugation, then $(u_1,v_1)$ and $(u_2,v_2)$
+              belong to the same case (both Case~I or both Case~II) of
+              Lemma~\ref{corconj}.
+        \item Consequently, for any unitary conjugation gauges
+              $\overline{\mathcal U_r^{ij}}=\zeta_rG_r^\dagger\mathcal U_r^{ij}G_r$
+              ($r=1,2$), balanced-ancilla equivalence under conjugation implies
+              that their MPS conjugation signs agree:
+              \begin{align}
+                  G_1\overline G_1=I
+                   & \iff G_2\overline G_2=I.
+              \end{align}
+        \item When $d_a=d_b$ and $(u_1,v_1),(u_2,v_2)$ have equal ranks
+              $(\ell,r)$, balanced-ancilla equivalence under conjugation
+              coincides with minimal coprime-pair equivalence under
+              conjugation.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    Adjoining an identity ancilla preserves both canonical form II and
+    simplicity (the double-layer tensor splits diagonally across ancilla
+    sectors). Given a balanced-ancilla strict equivalence on blocks of length
+    $k$ between $\mathcal U_1^{(p_a)}$ and $\mathcal U_2^{(p_b)}$, the forward
+    path criterion (Lemma~\ref{lem:mpu_symmetry_path_criterion_forward})
+    produces a continuous path of conjugation-invariant standard-form gates
+    on longer blocks, along which the Case~I/II dichotomy is constant. A
+    unitary conjugation gauge $X$ of $\mathcal U_r$ remains a conjugation
+    gauge of $\mathcal U_r^{(p_r)}$ and of all its blocks, so each endpoint
+    shares the case of $(u_r,v_r)$ via
+    Lemma~\ref{prop:mps-class-eq-mpu-class-for-conjugation}. This proves the
+    first two assertions. For the third assertion, the reverse direction is
+    Lemma~\ref{lem:mpu_balanced_ancilla_monotone}, while the forward direction
+    uses the case equality together with
+    Lemma~\ref{thm:mpu_conjugation_same_case_equiv_if} when both ranks are
+    even and Corollary~\ref{cor:all-equivalent-under-conjugation} when either
+    rank is odd.
+\end{proof}
