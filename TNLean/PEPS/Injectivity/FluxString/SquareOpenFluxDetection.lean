@@ -43,6 +43,15 @@ square lattice of size at least `2 × 2`):
 
 Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807v3, Definition 6.13,
 Lemma 6.14, and Theorem 6.15, local source lines 2166–2267.
+
+**Scope restriction (closed regular `G`-isometric graph and already-avoiding paths):**
+`squareCentralFlux_normalized_density_eq_vacuum` and
+`squareAvoidingFlux_normalized_density_eq_vacuum` require regular `G`-isometric
+site tensors at every vertex of the closed simple open-square graph (including
+perimeter sites) and take a dual path that already avoids every edge incident to
+`R`; they do not derive geometric avoiding-detour existence directly on the open
+square lattice or cover arbitrary distant perimeter boundary tensors as in SCP10
+lines 2166–2168. See `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
 
 noncomputable section
