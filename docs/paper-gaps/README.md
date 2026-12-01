@@ -392,10 +392,11 @@ restriction are recorded separately.
 - `gnvw12_shift_example_subscript.tex` records the resolved correction that
   the scalar support factor in the printed shift example carries the odd
   subscript, and checks both shift orientations against the index.
-- `sw04_support_covariance_scope.tex` records that the formal
-  support-algebra covariance theorem treats star-automorphisms of a homogeneous
-  one-dimensional nearest-neighbour chain, while Schumacher--Werner allow
-  homomorphisms for the cubic nearest-neighbour scheme in arbitrary dimension.
+- `sw04_support_covariance_scope.tex` records the resolved scope restriction
+  from star-automorphisms of a homogeneous one-dimensional nearest-neighbour
+  chain to arbitrary unital star-algebra homomorphisms on the cubic lattice
+  $\mathbb{Z}^s$ in every dimension $s$, eliminated in
+  `TNLean/QCA/SupportAlgebra/CubicLatticeSupportCovariance.lean`.
 
 For the present non-periodic MPS Fundamental Theorem work, the repeated-copy and
 equal-modulus comparison has these current reference points.
