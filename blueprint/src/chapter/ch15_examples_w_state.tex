@@ -364,8 +364,9 @@ trace illustrates this failure.
               $N<2\max\bigl(L_0,\,3(b-1)(L_0+1)\bigr)$.
         \item If every block is $L$-block injective for some $L>0$ and its matrix $A_0^j$ for the letter $0$ is invertible, then
               $N<2\max\bigl(D^2+1,\,3(D-1)(D^2+2)\bigr)$, so $D=\Omega(N^{1/3})$.
-        \item If the dual transfer channel of every block is primitive, then
-              $N<2\max\bigl((D^2+1)^2,\,3(D-1)((D^2+1)^2+1)\bigr)$.
+        \item If the dual transfer channel of every block is primitive, then with
+              $L_D=\max\{1,D^2+2D-3\}$ (truncated natural difference),
+              $N<2\max\bigl(L_D,\,3(D-1)(L_D+1)\bigr)$, so $D=\Omega(N^{1/3})$.
     \end{enumerate}
     The first item holds more generally for $\sum_jc_j\ket{\phi_{A^j}}=c\ket{W_N}$
     with arbitrary nonzero coefficients $c_j$ in place of $\lambda_j^N$, for blocks
@@ -374,16 +375,19 @@ trace illustrates this failure.
     enlarged by $L_0$ to cover a single block, the first item is the
     inequality of the proof in \cite{PerezGarcia2007Matrix}, under a
     distinctness hypothesis stricter than the source's pairwise-different
-    block states. Lemma~\ref{thm:w_state_no_small_divisor_bound} reduces an
-    arbitrary tensor to this form when $N\geq2$ has no divisor between $2$ and
-    $D$, whereas the review's asymptotic bound $D^3\log D=\Omega(N)$ at every
-    length lies outside the scope of these
-    results~\cite{gap:rmp_w_state_ti_bound}.
+    block states. By Shitov's quadratic quantum Wielandt
+    bound~\cite{Shitov2026Growth}, item~(3) achieves $D=\Omega(N^{1/3})$,
+    strictly sharper than the review's $D^3\log D=\Omega(N)$, and
+    Lemma~\ref{thm:w_state_no_small_divisor_bound} achieves the same cubic bound
+    for an arbitrary tensor when $N\geq2$ has no divisor between $2$ and $D$;
+    tightening the unconditional all-length bound at arbitrary composite lengths
+    from $O(D^5)$ to $O(D^3)$ or $O(D^3\log D)$ remains
+    open~\cite{gap:rmp_w_state_ti_bound}.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{lem:w_state_cut_rank,lem:pgvwc07_block_tuple_span,lem:pgvwc07_cut_rank_lower_bound,thm:w_state_two_product_states,thm:wielandt_general}
+    \uses{lem:w_state_cut_rank,lem:pgvwc07_block_tuple_span,lem:pgvwc07_cut_rank_lower_bound,thm:w_state_two_product_states,thm:wielandt_general,cor:shitov_quadratic_block_injectivity}
     Bipartitioning the chain into two pieces of at least
     $n_0=\max(L_0,3(b-1)(L_0+1))$ sites,
     Lemmas~\ref{lem:pgvwc07_block_tuple_span}
@@ -398,8 +402,9 @@ trace illustrates this failure.
     By Lemma~\ref{thm:w_state_two_product_states}, a sum of at most two
     translation-invariant product states is not a nonzero multiple of
     $\ket{W_N}$ for $N\geq3$, a contradiction when $N\geq2n_0$. For the second
-    item, an invertible letter gives condition C1 at $L_0=D^2+1$ by the fixed-length Wielandt theorem; for the third, the general quantum Wielandt bound gives
-    $L_0\leq(D^2+1)^2$.
+    item, an invertible letter gives condition C1 at $L_0=D^2+1$ by the fixed-length Wielandt theorem; for the third, Shitov's quadratic quantum Wielandt bound
+    (Corollary~\ref{cor:shitov_quadratic_block_injectivity}) gives
+    $L_0=\max\{1,D^2+2D-3\}$.
 \end{proof}
 
 \input{chapter/ch15_examples_w_state_sharper}
@@ -474,31 +479,32 @@ trace illustrates this failure.
     \uses{def:w_indicator}
     Let $A$ be any translation-invariant tensor of bond dimension $D$. Let
     $N\geq2$, and suppose no integer $m$ with $2\leq m\leq D$ divides $N$. If the periodic vector of $A$ on $N$ sites is $c\ket{W_N}$ with
-    $c\neq0$, then
+    $c\neq0$, then with $L_D=\max\{1,D^2+2D-3\}$ (truncated natural difference),
     \begin{align}
-        N<2\max\bigl((D^2+1)^2,\,3(D-1)((D^2+1)^2+1)\bigr),
+        N<2\max\bigl(L_D,\,3(D-1)(L_D+1)\bigr),
         \label{eq:w_state_no_small_divisor_bound}
     \end{align}
-    The admissible lengths include every $N$ whose prime divisors exceed $D$,
-    such as $N=p^2$ for a prime $p>D$.
-    % This is a project consequence of the canonical-block argument, with the
-    % existing general Wielandt bound. The source's stronger exponent and
-    % arbitrary composite lengths remain deferred in gap:rmp_w_state_ti_bound.
+    so $D=\Omega(N^{1/3})$, strictly sharper than the review's
+    $D^3\log D=\Omega(N)$. The admissible lengths include every $N$ whose prime
+    divisors exceed $D$, such as $N=p^2$ for a prime $p>D$.
+    % Arbitrary smooth composite lengths with small divisors currently obey
+    % D = Omega(N^{1/5}); tightening to O(D^3) remains in gap:rmp_w_state_ti_bound.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{lem:normal_blocks_no_small_divisor,thm:w_state_canonical_bound}
+    \uses{lem:normal_blocks_no_small_divisor,cor:shitov_quadratic_block_injectivity,thm:w_state_canonical_bound}
     By Lemma~\ref{lem:normal_blocks_no_small_divisor}, there are at most $D$
-    unital irreducible blocks $B_j$ with positive definite dual fixed points,
-    each injective after $L_0=(D^2+1)^2$ sites, no two of them related by a
-    gauge transformation and a phase, and nonzero coefficients $c_j$ with
+    unital irreducible normal blocks $B_j$ of bond dimension at most $D$ with
+    positive definite dual fixed points, no two of them related by a gauge
+    transformation and a phase, and nonzero coefficients $c_j$ with
     \begin{align}
         \sum_jc_j\ket{\phi_{B_j}} & =\ket{\phi_A}=c\ket{W_N}.
     \end{align}
-    The generalized first item of
-    Lemma~\ref{thm:w_state_canonical_bound} with $L_0=(D^2+1)^2$ gives
-    $N<2\max\bigl(L_0,\,3(b-1)(L_0+1)\bigr)$ for the number $b\le D$ of
+    By Corollary~\ref{cor:shitov_quadratic_block_injectivity}, every $B_j$ is
+    $L_D$-block injective at $L_D=\max\{1,D^2+2D-3\}$. The generalized first
+    item of Lemma~\ref{thm:w_state_canonical_bound} with $L_0=L_D$ gives
+    $N<2\max\bigl(L_D,\,3(b-1)(L_D+1)\bigr)$ for the number $b\le D$ of
     blocks, which implies~(\ref{eq:w_state_no_small_divisor_bound}).
 \end{proof}
 
@@ -510,15 +516,17 @@ trace illustrates this failure.
     Let $A$ be any translation-invariant tensor of bond dimension $D$ and let
     $N$ be prime. If its periodic vector is $c\ket{W_N}$ with $c\neq0$, then
     the bound~(\ref{eq:w_state_no_small_divisor_bound}) holds. In particular,
-    $D=\Omega(N^{1/5})$ along prime lengths.
+    $D=\Omega(N^{1/3})$ along prime lengths.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:w_state_no_small_divisor_bound}
-    If $N\leq D$, the bound is immediate. Otherwise a divisor $m>1$ of the
-    prime $N$ equals $N>D$. Thus no $m$ with $2\leq m\leq D$ divides $N$,
-    and Lemma~\ref{thm:w_state_no_small_divisor_bound} applies.
+    If $N\leq D$, primality gives $2\le N\le D$, so
+    $N\le D<D^2+2D-3=L_D\le 2\max\bigl(L_D,3(D-1)(L_D+1)\bigr)$. Otherwise a
+    divisor $m>1$ of the prime $N$ equals $N>D$. Thus no $m$ with
+    $2\leq m\leq D$ divides $N$, and
+    Lemma~\ref{thm:w_state_no_small_divisor_bound} applies.
 \end{proof}
 
 \begin{remark}[Growth of the translation-invariant bond dimension]%
@@ -531,20 +539,28 @@ trace illustrates this failure.
     translation-invariant matrix product states with a quantitative quantum
     Wielandt inequality shows that a translation-invariant representation of
     $\ket{W_N}$ with bond dimension $D$ requires $D^3\log D=\Omega(N)$, hence
-    $D=\Omega(N^{1/(3+\delta)})$ for every $\delta>0$. As recorded
-    in~\cite{gap:rmp_w_state_ti_bound}, this quantitative rate remains open.
-    Lemma~\ref{thm:w_state_canonical_bound} proves the conditional
-    single-length bound of its source, Lemma~\ref{thm:w_state_prime_bound}
-    establishes $D=\Omega(N^{1/5})$ at prime lengths, and
-    Lemma~\ref{thm:w_state_no_small_divisor_bound} covers lengths with no
-    divisor between $2$ and $D$.
+    $D=\Omega(N^{1/(3+\delta)})$ for every $\delta>0$. With Shitov's quadratic
+    quantum Wielandt bound~\cite{Shitov2026Growth}
+    (Corollary~\ref{cor:shitov_quadratic_block_injectivity}),
+    Lemma~\ref{thm:w_state_canonical_bound} establishes $D=\Omega(N^{1/3})$ for
+    primitive canonical forms, and
+    Lemmas~\ref{thm:w_state_no_small_divisor_bound}
+    and~\ref{thm:w_state_prime_bound} establish $D=\Omega(N^{1/3})$
+    unconditionally at prime lengths and at all lengths with no divisor between
+    $2$ and $D$, strictly sharpening $D^3\log D=\Omega(N)$ in those regimes.
     Theorem~\ref{thm:w_state_unconditional_bound} proves an unconditional
     single-length bound $N<\gcd(N,D!)B_D\le D!B_D$ at every positive length
-    $N$ (hence $D\to\infty$ as $N\to\infty$), sharpened by
-    Lemma~\ref{lem:w_state_period_divisor_bound} via the least common multiple
-    of divisors in $\{1,\ldots,D\}$, while
+    $N$ with cubic $B_D=O(D^3)$ (hence $D\to\infty$ as $N\to\infty$), sharpened
+    by Lemma~\ref{lem:w_state_period_divisor_bound} via the least common
+    multiple of divisors in $\{1,\ldots,D\}$;
     Theorem~\ref{thm:w_state_prime_pow_divisor_bound} gives the polynomial
-    sixth-degree estimate $p^e<DB_D$ for every prime-power divisor $p^e\mid N$.
+    quartic estimate $p^e<DB_D=O(D^4)$ ($D=\Omega(N^{1/4})$) for every
+    prime-power divisor $p^e\mid N$; and
+    Theorem~\ref{thm:w_state_polynomial_all_lengths_bound} establishes the
+    unconditional quintic bound $N<18D^5$ ($D=\Omega(N^{1/5})$) across every
+    positive length $N\ge1$. Closing the remaining exponent gap from $O(D^5)$
+    to $O(D^3)$ or $O(D^3\log D)$ at arbitrary smooth composite lengths with
+    small divisors remains open~\cite{gap:rmp_w_state_ti_bound}.
 \end{remark}
 
 %% ===================================================================
@@ -627,15 +643,16 @@ trace illustrates this failure.
     $U_k^\dagger$ to each physical leg. The resulting qubit tensor has the
     same bond dimension and periodic vector $c\sqrt k\,W_m$.
     Hence, if $N>0$, $c\ne0$, and the periodic vector of $A$ is $cW_N$,
-    every prime divisor $p$ of $N$ satisfies
+    every prime divisor $p$ of $N$ satisfies, with
+    $L_D=\max\{1,D^2+2D-3\}$,
     \begin{align}
-        p & <2\max\bigl\{(D^2+1)^2,
-        3(D-1)((D^2+1)^2+1)\bigr\}.
+        p & <2\max\bigl\{L_D,
+        3(D-1)(L_D+1)\bigr\}.
         \label{eq:w_state_prime_divisor_bound}
     \end{align}
     This includes, for example, $N=2p$. It does not bound $N$ in terms
     of $D$ when all prime factors of $N$ are small; the review's general
-    $D^3\log D=\Omega(N)$ bound remains separate
+    $D^3\log D=\Omega(N)$ bound at arbitrary composite lengths remains separate
     \cite{gap:rmp_w_state_ti_bound}.
 \end{lemma}
 \begin{proof}
@@ -660,10 +677,10 @@ trace illustrates this failure.
     \discussion{2947}
     \uses{lem:w_state_prime_divisor_bound, thm:w_state_no_small_divisor_bound}
     Suppose $N>0$ and a qubit tensor of bond dimension $D$ has periodic
-    vector $cW_N$ with $c\ne0$. Set
+    vector $cW_N$ with $c\ne0$. Set $L_D=\max\{1,D^2+2D-3\}$ and
     \begin{align}
-        B_D & =2\max\bigl\{(D^2+1)^2,
-        3(D-1)((D^2+1)^2+1)\bigr\}.
+        B_D & =2\max\bigl\{L_D,
+        3(D-1)(L_D+1)\bigr\}.
         \label{eq:w_state_divisor_threshold}
     \end{align}
     Every divisor $m\ge2$ of $N$ having no divisor between $2$ and $D$
@@ -776,17 +793,18 @@ trace illustrates this failure.
     $N<D!\,B_D$, and for every $D_0\in\N$ there exists $N_0\in\N$ such that
     every periodic representation of $\ket{W_N}$ for $N\ge N_0$ has bond
     dimension $D>D_0$.
-    % The factorial blocking factor and fifth-degree Wielandt threshold do not
-    % match the review's D^3 log D = Omega(N) bound, which remains deferred in
-    % gap:rmp_w_state_ti_bound.
+    % The factorial blocking factor does not match the review's
+    % D^3 log D = Omega(N) bound at arbitrary composite lengths, which remains
+    % deferred in gap:rmp_w_state_ti_bound.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:w_state_finite_length_primitive_blocks,lem:w_state_blocked_primitive_bound}
+    \uses{lem:w_state_finite_length_primitive_blocks,cor:shitov_quadratic_block_injectivity,lem:w_state_blocked_primitive_bound}
     Put $p=\gcd(N,D!)$ and $M=N/p$.
-    Lemma~\ref{lem:w_state_finite_length_primitive_blocks} yields primitive
+    Lemma~\ref{lem:w_state_finite_length_primitive_blocks} together with
+    Corollary~\ref{cor:shitov_quadratic_block_injectivity} yields primitive
     left-canonical blocks on $\{0,1\}^p$ with total bond dimension at most $D$
-    and common injectivity length $L_0=(D^2+1)^2$ satisfying
+    and common injectivity length $L_D=\max\{1,D^2+2D-3\}$ satisfying
     (\ref{eq:w_state_blocked_primitive_input}).
     Lemma~\ref{lem:w_state_blocked_primitive_bound} gives $M<B_D$. Multiplying
     by $p>0$ gives $N=pM<pB_D\le D!B_D$, since $p\le D!$. Taking $c=1$ yields
@@ -814,7 +832,7 @@ trace illustrates this failure.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:periodic_positive_decomposition,thm:periodic_period_le_bondDim,thm:pgvwc07_normalized_periodic_state_vector_decomposition,lem:periodic_family_blocking,thm:periodic_weighted_block_refinement,thm:wielandt_general,lem:eval_word_block,lem:w_state_blocked_primitive_bound}
+    \uses{thm:periodic_positive_decomposition,thm:periodic_period_le_bondDim,thm:pgvwc07_normalized_periodic_state_vector_decomposition,lem:periodic_family_blocking,thm:periodic_weighted_block_refinement,cor:shitov_quadratic_block_injectivity,lem:eval_word_block,lem:w_state_blocked_primitive_bound}
     Decompose $A$ into positive-weight left-canonical periodic blocks by
     Lemma~\ref{thm:periodic_positive_decomposition}. Blocks whose period does
     not divide $N$ vanish at length $N$ by
@@ -824,16 +842,17 @@ trace illustrates this failure.
     Blocking by $b$ splits each surviving block into sectors of period
     $m_k/\gcd(m_k,b)=1$ via Lemma~\ref{lem:periodic_family_blocking}; collecting
     them with Lemma~\ref{thm:periodic_weighted_block_refinement} and applying
-    Theorem~\ref{thm:wielandt_general} yields primitive left-canonical sectors
-    with total bond dimension at most $D$ and common injectivity length
-    $(D^2+1)^2$. Lemma~\ref{lem:w_state_blocked_primitive_bound} bounds
+    Corollary~\ref{cor:shitov_quadratic_block_injectivity} yields primitive
+    left-canonical sectors with total bond dimension at most $D$ and common
+    injectivity length $L_D=\max\{1,D^2+2D-3\}$.
+    Lemma~\ref{lem:w_state_blocked_primitive_bound} bounds
     $N/b<B_D$, so $N<bB_D$. Taking
     $b=\operatorname{lcm}\{m\in\{1,\ldots,D\}:m\mid N\}$ verifies $b>0$,
     $b\mid N$, and $m\mid b$ for every divisor $m\in\{1,\ldots,D\}$ of $N$,
     giving (\ref{eq:w_state_lcm_bound}).
 \end{proof}
 
-\begin{theorem}[Sixth-degree bound for prime-power lengths and divisors]
+\begin{theorem}[Quartic bound for prime-power lengths and divisors]
     \label{thm:w_state_prime_pow_divisor_bound}
     \lean{MPSTensor.lt_mul_of_mpv_eq_smul_wIndicator_of_prime_pow,
         MPSTensor.prime_pow_divisor_lt_of_mpv_eq_smul_wIndicator}
@@ -843,14 +862,15 @@ trace illustrates this failure.
     Let $N>0$, and let $A$ be any translation-invariant qubit tensor of bond
     dimension $D$ whose periodic vector on $N$ sites is $c\ket{W_N}$ with
     $c\ne0$. For every prime $p$ and every $e\in\N$ such that $p^e\mid N$,
-    with $B_D$ as in (\ref{eq:w_state_divisor_threshold}),
+    with $L_D=\max\{1,D^2+2D-3\}$ and $B_D$ as in
+    (\ref{eq:w_state_divisor_threshold}),
     \begin{align}
         p^e & < D\,B_D
-        = 2D\max\bigl\{(D^2+1)^2,\,3(D-1)((D^2+1)^2+1)\bigr\}.
+        = 2D\max\bigl\{L_D,\,3(D-1)(L_D+1)\bigr\}.
         \label{eq:w_state_prime_pow_divisor_bound}
     \end{align}
-    In particular, whenever $N=p^e$ is a prime power, $N<D\,B_D=O(D^6)$, so
-    $D=\Omega(N^{1/6})$ along prime powers.
+    In particular, whenever $N=p^e$ is a prime power, $N<D\,B_D=O(D^4)$, so
+    $D=\Omega(N^{1/4})$ along prime powers.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -883,12 +903,12 @@ trace illustrates this failure.
         MPSTensor.groundSpace_le_of_groundSpace_le_succ}
     \leanok
     \discussion{2947}
-    \uses{def:periodic_tensor,thm:periodic_period_le_bondDim,thm:wielandt_general}
+    \uses{def:periodic_tensor,thm:periodic_period_le_bondDim,cor:shitov_quadratic_block_injectivity}
     Let $A$ be a left-canonical periodic tensor of period $m>0$ and bond
     dimension $d\le D$. Then $m\le d$, and $A$ admits orthogonal
     cyclic-sector projections $Q_0,\ldots,Q_{m-1}$ satisfying
     $\sum_{u\in\Z/m\Z}Q_u=\Id$ and $Q_u A^i=A^i Q_{u+1}$ such that for every
-    length $L\ge L_{\mathrm{cyc}}(D):=3D^6$ the word span of $A$ at length
+    length $L\ge L_{\mathrm{cyc}}(D):=3D^4$ the word span of $A$ at length
     $L$ equals the cyclic-shift matrix subspace
     \begin{align}
         \mathcal C(Q,L)
@@ -908,20 +928,24 @@ trace illustrates this failure.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:periodic_period_le_bondDim,thm:wielandt_general}
+    \uses{thm:periodic_period_le_bondDim,cor:shitov_quadratic_block_injectivity}
     Blocking $A$ by its period $m$ splits the tensor into $m$ pairwise
     inequivalent primitive left-canonical blocks supported on the orthogonal
-    ranges of the constructed sector projections $Q_u$, each with bond
-    dimension $d_u\le d\le D$. Applying Theorem~\ref{thm:wielandt_general}
-    together with simultaneous $m$-block separation gives simultaneous
-    word-span saturation of all $m$ blocked sectors at block length
-    $q=\max\{(D^2+1)^2,3(m-1)((D^2+1)^2+1)\}\le 3D^5$, hence at site length
-    $qm\le 3D^6$; left-canonicality then propagates saturation to all lengths
-    $L\ge 3D^6$ while shifting the sector label by $L\pmod m$. The trace
-    pairing is nondegenerate on $\mathcal C^*(Q,L)\times\mathcal C(Q,L)$
-    because $Y\mapsto Y^\dagger$ maps $\mathcal C^*(Q,L)$ isomorphically onto
-    $\mathcal C(Q,L)$, and open-chain intersection propagates ground-space
-    inclusions inductively across chain lengths.
+    ranges of the constructed sector projections $Q_u$, with positive bond
+    dimensions $d_u\ge1$ summing to $d\le D$. Hence each sector satisfies
+    $d_u\le s:=D+1-m$ with $s\ge1$, and
+    Corollary~\ref{cor:shitov_quadratic_block_injectivity} gives common
+    block injectivity at $L_s=\max\{1,s^2+2s-3\}\le 2s^2$. For $m=1$ one has
+    $s=D$ and $qm=L_D\le 2D^2\le 3D^4$. For $m\ge2$, setting $a=m-1\ge1$ so
+    that $a+s=D$, simultaneous $m$-block separation saturates at block length
+    $q=3a(L_s+1)\le 3a(2s^2+1)$, hence at site length
+    $qm\le 3(a+1)a(2s^2+1)\le 3(a+s)^4=3D^4$. Left-canonicality then
+    propagates saturation to all lengths $L\ge 3D^4$ while shifting the sector
+    label by $L\pmod m$. The trace pairing is nondegenerate on
+    $\mathcal C^*(Q,L)\times\mathcal C(Q,L)$ because $Y\mapsto Y^\dagger$ maps
+    $\mathcal C^*(Q,L)$ isomorphically onto $\mathcal C(Q,L)$, and open-chain
+    intersection propagates ground-space inclusions inductively across chain
+    lengths.
 \end{proof}
 
 \begin{lemma}[Direct periodic multi-block cyclic separation without lcm blocking]
@@ -936,8 +960,8 @@ trace illustrates this failure.
     \uses{lem:periodic_cyclic_word_span,def:blocks_not_gauge_phase_equiv}
     Let $B_1,\ldots,B_b$ ($b\le D$) be left-canonical periodic tensors of
     periods $m_j\le d_j\le D$ that are pairwise not related by a gauge
-    transformation and a phase. Put $L_0=3D^6$,
-    $L_{\mathrm{pair}}(D)=3L_0+D+1=9D^6+D+1$, and
+    transformation and a phase. Put $L_0=3D^4$,
+    $L_{\mathrm{pair}}(D)=3L_0+D+1=9D^4+D+1$, and
     $L_{\mathrm{sep}}(D,b)=L_0+(b-1)L_{\mathrm{pair}}(D)$. Then for every
     length $L\ge L_{\mathrm{sep}}(D,b)$, the word tuples
     $(B_{1,w},\ldots,B_{b,w})$ over words $w$ of length $L$ span the full
@@ -953,7 +977,7 @@ trace illustrates this failure.
     \uses{lem:periodic_cyclic_word_span}
     For a pair of distinct blocks $(B_j,B_k)$ of periods $m_j,m_k\le D$, the
     common-length cyclic word spans $\mathcal C(Q^{(j)},L)$ and
-    $\mathcal C(Q^{(k)},L)$ saturate at $L_0=3D^6$. Suppose a nonzero pair
+    $\mathcal C(Q^{(k)},L)$ saturate at $L_0=3D^4$. Suppose a nonzero pair
     $(X,Y)\in\mathcal C^*(Q^{(j)},S)\times\mathcal C^*(Q^{(k)},S)$ annihilates
     all length-$S$ word tuples at $S=3L_0+D+1$. Factoring words as
     $w=w_1 w_2 w_3$ of lengths $(L_0, L_0+D+1, L_0)$ extracts an inclusion of
@@ -979,7 +1003,7 @@ trace illustrates this failure.
     \label{thm:w_state_polynomial_all_lengths_bound}
     \lean{MPSTensor.sum_mul_finrank_projRange_le_dualCyclic,
         MPSTensor.lt_periodic_wState_poly_bound,
-        MPSTensor.lt_eighteen_mul_pow_seven_of_mpv_eq_smul_wIndicator}
+        MPSTensor.lt_eighteen_mul_pow_five_of_mpv_eq_smul_wIndicator}
     \leanok
     \discussion{2947}
     \uses{lem:periodic_block_separation,lem:w_state_cut_rank,thm:w_state_two_product_states}
@@ -988,16 +1012,16 @@ trace illustrates this failure.
     $c\ne0$. Then without any primality, divisor, or squarefreeness
     assumption,
     \begin{align}
-        N & < 2\bigl(3D^6+(D-1)(9D^6+D+1)\bigr) \le 18D^7.
+        N & < 2\bigl(3D^4+(D-1)(9D^4+D+1)\bigr) \le 18D^5.
         \label{eq:w_state_polynomial_all_lengths_bound}
     \end{align}
-    In particular, $D=\Omega(N^{1/7})$ holds unconditionally across every
+    In particular, $D=\Omega(N^{1/5})$ holds unconditionally across every
     positive chain length $N$, eliminating the exponential
     $\operatorname{lcm}(1,\ldots,D)$ and $D!$ blocking factors of
     Theorem~\ref{thm:w_state_unconditional_bound} and
-    Lemma~\ref{lem:w_state_period_divisor_bound}. The review's sharper
-    asymptotic exponent $D^3\log D=\Omega(N)$ remains open pending the
-    Micha\l{}ek--Shitov logarithmic Wielandt bound
+    Lemma~\ref{lem:w_state_period_divisor_bound}. Closing the remaining
+    exponent gap from $O(D^5)$ to $O(D^3)$ or $O(D^3\log D)$ at arbitrary
+    smooth composite lengths with small divisors remains open
     \cite{gap:rmp_w_state_ti_bound}.
 \end{theorem}
 \begin{proof}
@@ -1033,5 +1057,5 @@ trace illustrates this failure.
     evaluating the two-site blocked words $(10)^m(00)^{k-m}$ for $m=1,2,3$
     (namely $10^{N-1}$, $(10)^20^{N-4}$, and $(10)^30^{N-6}$) contradicts
     Lemma~\ref{thm:w_state_two_product_states}. Thus
-    $N<2L_{\mathrm{sep}}(D,D)\le 18D^7$.
+    $N<2L_{\mathrm{sep}}(D,D)\le 18D^5$.
 \end{proof}
