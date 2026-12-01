@@ -85,7 +85,7 @@ private theorem exclusions_full (R : Finset (SquareLatticeVertex L L)) (hR : R.N
   exact Finset.mem_biUnion.mpr ⟨v,hv,Finset.mem_union_left _ (Finset.mem_image.mpr
     ⟨a,ha,sub_sub_cancel _ _⟩)⟩
 
-/-- Sum the good - shift errors over all distances. The bound is independent of the size
+/-- Sum the errors of the surviving shifts over all distances. The bound is independent of the size
 of the square and of the total number of shifts. -/
 theorem sparse_geometric_tail (R : Finset (SquareLatticeVertex L L)) (hR : R.Nonempty)
     (b : ℕ) (ρ A : ℝ) (hρ : 0 < ρ) (hρ' : ρ < 1) (hA : 0 ≤ A) (f : ZMod m → ℝ)
