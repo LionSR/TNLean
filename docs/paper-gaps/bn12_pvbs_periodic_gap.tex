@@ -29,7 +29,7 @@ $\theta\in\mathbb R$) across three regimes:
           gap attainment under the phase resonance $(q/|q|)^N=1$,
           asymptotic exactness of $c(|q|)$ as $N\to\infty$ for every phase
           $\theta\in\mathbb R$ when $|q|\ne1$, and critical thermodynamic
-          gaplessness at $|q|=1$;
+          gaplessness at $q=1$;
     \item the complete open-chain one-particle Dirichlet spectrum and exact
           one-particle gap $1-\frac{2|q|}{1+|q|^2}\cos(\pi/N)$ for every
           $q\in\mathbb C$ and $N\ge2$, independent of $\theta$.
@@ -259,11 +259,15 @@ Two parts of the Bachmann--Nachtergaele spectral analysis remain open:
               \label{eq:bn12_open_boundary_deficit}
           \end{align}
           The diagonal weight on site $0$ is $\mu(\mu-1)/(1+\mu^2)$, which is
-          negative for $0<\mu<1$; in particular, on a two-particle
-          configuration occupying sites $0$ and $1$, the diagonal sum is
+          negative for $0<\mu<1$; in particular, for $N\ge3$, on a
+          two-particle configuration occupying sites $0$ and $1$ (so site $1$
+          is strictly interior, $1\ne N-1$), the diagonal sum is
           $(2\mu-1)(\mu-1)/(1+\mu^2)$, which turns negative for
-          $\frac12<\mu<1$ (and symmetrically the two-particle right-boundary
-          sum $(\mu-1)(\mu-2)/(1+\mu^2)$ turns negative for $1<\mu<2$). Thus
+          $\frac12<\mu<1$ (and symmetrically for $N\ge3$ the two-particle
+          right-boundary sum on sites $N-2$ and $N-1$ is
+          $(\mu-1)(\mu-2)/(1+\mu^2)$, which turns negative for $1<\mu<2$; at
+          $N=2$, sites $0$ and $1$ are both endpoints and the diagonal weight
+          on $|11\rangle$ is $(\mu-1)^2/(1+\mu^2)\ge0$). Thus
           comparison with $H^{\mathrm{open}}_{q_0,N}$ cannot establish a
           uniform positive spectral gap on the multi-particle sectors
           $k\ge2$; closing the full open-chain gap requires the martingale

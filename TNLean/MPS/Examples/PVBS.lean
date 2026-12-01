@@ -36,10 +36,11 @@ The one-species product vacua with boundary states of Bachmann–Nachtergaele (a
 Section II, equations (1)–(8)), the tensor `A⁰ = diag(q, 1)`, `A¹ = |0⟩⟨1|`, whose open space is
 spanned by the vacuum and the one-particle state with amplitude `qᵏ`; at `q = 1` the excitation
 is the W state. The modules prove the open ground space, uniqueness of the periodic vacuum for
-`qᴺ ≠ 1`, the exact periodic gap `(μ - 1)²/(1 + μ²)` for arbitrary complex parameter `q = μ e^{iθ}`
-(exact one-particle Fourier dispersion, phase-resonance sharpness, asymptotic tightness, and
-complete open-chain one-particle Dirichlet spectrum; multi-particle open-chain and
-multi-species gaps remain a recorded scope restriction), gaplessness of the critical parent, and boundary localization (with the
+`qᴺ ≠ 1`, the uniform periodic gap lower bound `(μ - 1)²/(1 + μ²)` for arbitrary complex parameter
+`q = μ e^{iθ}` (attained exactly at finite `N` under phase resonance `(q / ‖q‖)ᴺ = 1` for `μ ≠ 1`
+and asymptotically tight as `N → ∞`), the exact one-particle periodic Fourier dispersion and
+open-chain Dirichlet spectrum (multi-particle open-chain and multi-species gaps remain a recorded
+scope restriction), gaplessness of the critical `q = 1` parent, and boundary localization (with the
 right-boundary threshold corrected as a local fix). For the W state they prove the open-boundary
 representation and the failure of its periodic closure (arXiv:2011.12127, Appendix A,
 lines 2348–2362), and the bond-dimension bounds of arXiv:quant-ph/0608197, lines 2182–2225, with
