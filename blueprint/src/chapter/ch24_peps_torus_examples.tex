@@ -87,9 +87,11 @@ $(x-1,y)$ to $v$ (left).
     (\ref{eq:peps_torus_site_contraction}).
 \end{proof}
 
-For $w=2$ or $h=2$, opposite legs of a site share the same graph edge, so
-(\ref{eq:peps_torus_site_contraction}) and the cluster, CZX, AKLT, RVB, and
-classical-model statements below require $w,h\ge 3$
+For $w=2$ or $h=2$, opposite legs of a site share the same simple-graph edge,
+so (\ref{eq:peps_torus_site_contraction}) and the simple-graph cluster, CZX,
+AKLT, RVB, and classical-model statements below require $w,h\ge 3$;
+Section~\ref{sec:peps_multigraph_small_torus} removes this size restriction on
+the labelled torus and brick-wall multigraphs
 \cite{gap:rmp_peps_examples_small_torus}.
 
 \begin{lemma}[Pulling a virtual string through a rectangle]%
@@ -1145,3 +1147,416 @@ At the critical inverse temperature $\beta_c$, power-law decay of classical
 correlations implies that any local parent Hamiltonian of $\ket{\psi}$ is
 gapless \cite[Appendix~A, ``PEPS from classical models'']{Cirac2021Matrix},
 \cite{Hastings2006Spectral,Nachtergaele2006LiebRobinson}.
+
+\section{Multigraph PEPS on arbitrary finite tori and the brick-wall honeycomb}%
+\label{sec:peps_multigraph_small_torus}
+
+Replacing the simple lattice graph by a finite directed multigraph retains
+distinct parallel bonds at period $2$ and both incidences of each self-loop at
+period $1$. Every Appendix~A square-lattice example of
+\cite{Cirac2021Matrix} therefore holds for all positive periods $w,h\ge 1$,
+and the brick-wall honeycomb cluster state of
+\cite[Section~IV]{Cirac2021Matrix} retains three distinct incident bonds per
+site for every positive $w$ and even $h\ge 2$
+\cite{gap:rmp_peps_examples_small_torus}.
+
+\begin{definition}[Four-leg site tensors on the labelled torus multigraph]%
+    \label{def:peps_multigraph_torus_contraction}
+    \lean{TNLean.PEPS.labelledTorusSiteTensor,
+        TNLean.PEPS.labelledTorusBondStateCoeff,
+        TNLean.PEPS.labelledTorusStateCoeff}
+    \leanok
+    \uses{def:peps_labelled_bonds,def:peps_dependent_network,def:peps_dual_collar}
+    Let $w,h\ge 1$ and $E=\Lambda\times\{\mathrm H,\mathrm V\}$ be the labelled
+    torus bonds of Definition~\ref{def:peps_labelled_bonds}. Reading the four
+    incidences at each site $v\in\Lambda$ in top, right, down, left order
+    (Definition~\ref{def:peps_dual_collar}), a four-leg tensor
+    $a^s_{t,r,b,l}$ defines a local multigraph tensor $A_v(\eta,s)$ on $E$.
+    For bond matrices $O_e\in\operatorname{Mat}_V(\C)$ ($e\in E$), write
+    $\mathcal N^{\mathrm{mg}}(a,O)(\sigma)$ for the multigraph contraction of
+    Definition~\ref{def:peps_dependent_network}, and set
+    $\mathcal N^{\mathrm{mg}}(a)(\sigma)=\mathcal N^{\mathrm{mg}}(a,I)(\sigma)$
+    \cite[Appendix~A, ``Two dimensions: PEPS'']{Cirac2021Matrix}.
+\end{definition}
+
+\begin{lemma}[Bond-array contraction and simple-graph agreement]%
+    \label{lem:peps_multigraph_torus_contraction}
+    \lean{TNLean.PEPS.labelledTorusBondStateCoeff_eq_torusBondNetwork,
+        TNLean.PEPS.labelledTorusStateCoeff_eq_torusBondNetwork,
+        TNLean.PEPS.labelledTorusStateCoeff_eq_sum,
+        TNLean.PEPS.labelledTorusStateCoeff_eq_stateCoeff_torusSiteTensor}
+    \leanok
+    \uses{def:peps_multigraph_torus_contraction,def:peps_torus_bond_network,def:peps_torus_site_tensor}
+    For all $w,h\ge 1$ and every four-leg tensor $a$,
+    \begin{align}
+        \mathcal N^{\mathrm{mg}}(a,O)(\sigma)
+         & =\mathcal N\bigl(v\mapsto a^{\sigma(v)},\,O^{\mathrm H},\,O^{\mathrm V}\bigr),
+        \label{eq:peps_mg_bond_network}                                                   \\
+        \mathcal N^{\mathrm{mg}}(a)(\sigma)
+         & =\sum_{h_\bullet,v_\bullet}\prod_{(x,y)}
+        a^{\sigma(x,y)}_{v_{(x,y)}\,h_{(x,y)}\,v_{(x,y-1)}\,h_{(x-1,y)}},
+        \label{eq:peps_mg_sum}
+    \end{align}
+    where $O^{\mathrm H}_v=O_{(v,\mathrm H)}$ and $O^{\mathrm V}_v=O_{(v,\mathrm V)}$.
+    When $w,h\ge 3$, $\mathcal N^{\mathrm{mg}}(a)(\sigma)$ coincides with the
+    simple-graph torus PEPS coefficient of Definition~\ref{def:peps_torus_site_tensor}.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:peps_dual_collar_geometry,lem:peps_torus_bond_network_diagonal,lem:peps_torus_site_tensor_contraction}
+    Lemma~\ref{thm:peps_dual_collar_geometry} equates the labelled contraction
+    to (\ref{eq:peps_mg_bond_network}). Setting $O=I$ and applying
+    Lemma~\ref{lem:peps_torus_bond_network_diagonal} yields
+    (\ref{eq:peps_mg_sum}), which matches (\ref{eq:peps_torus_site_contraction})
+    of Lemma~\ref{lem:peps_torus_site_tensor_contraction} for $w,h\ge 3$.
+\end{proof}
+
+\begin{lemma}[Multigraph GHZ and cluster states on arbitrary tori]%
+    \label{lem:peps_multigraph_ghz_cluster}
+    \lean{TNLean.PEPS.labelledTorusStateCoeff_ghz,
+        TNLean.PEPS.labelledTorusStateCoeff_ghz_eq_stateCoeff,
+        TNLean.PEPS.graphCircuitSign_torusLabelledBond,
+        TNLean.PEPS.labelledTorusStateCoeff_cluster,
+        TNLean.PEPS.labelledTorusStateCoeff_cluster_eq_prod_vertex,
+        TNLean.PEPS.labelledTorusStateCoeff_cluster_ne_zero,
+        TNLean.PEPS.labelledTorusStateCoeff_cluster_width_two,
+        TNLean.PEPS.labelledTorusStateCoeff_cluster_width_one,
+        TNLean.PEPS.labelledTorusStateCoeff_cluster_eq_stateCoeff,
+        TNLean.PEPS.clusterStabilizer_fixed_labelledTorus_iff}
+    \leanok
+    \uses{def:peps_multigraph_torus_contraction,def:peps_ghz_tensor,def:peps_cluster_tensor,def:peps_graph_stabilizers}
+    For all $w,h\ge 1$:
+    \begin{enumerate}
+        \item For the GHZ tensor (Definition~\ref{def:peps_ghz_tensor}),
+              $\mathcal N^{\mathrm{mg}}(A_{\mathrm{GHZ}})(\sigma)=\sum_{i=0}^{d-1}\prod_v\delta_{\sigma_v,i}$,
+              agreeing with the simple-graph GHZ PEPS for $w,h\ge 2$.
+        \item For the cluster tensor (Definition~\ref{def:peps_cluster_tensor}),
+              \begin{align}
+                  \mathcal N^{\mathrm{mg}}(A_{\mathrm{cl}})(\sigma)
+                   & =2^{-wh}\prod_{e\in E}(-1)^{\sigma_{s(e)}\sigma_{t(e)}}
+                      =2^{-wh}\prod_v(-1)^{\sigma_v\sigma_{v+(1,0)}+\sigma_v\sigma_{v+(0,1)}}
+                  \label{eq:peps_mg_cluster}
+              \end{align}
+              is nonzero. At $w=2$, parallel horizontal bonds cancel pairwise
+              ($(-1)^2=1$), leaving $2^{-2h}\prod_v(-1)^{\sigma_v\sigma_{v+(0,1)}}$;
+              at $w=1$, horizontal self-loops contribute $(-1)^{\sigma_v}$. For
+              $w,h\ge 3$, (\ref{eq:peps_mg_cluster}) agrees with the simple-graph
+              cluster PEPS, and for all $w,h\ge 2$ the common $+1$ eigenspace of
+              the stabilizers (\ref{eq:peps_cluster_stabilizer_pauli}) is
+              $\C\cdot\mathcal N^{\mathrm{mg}}(A_{\mathrm{cl}})$
+              \cite[Appendix~A, ``The cluster state'']{Cirac2021Matrix}.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_multigraph_torus_contraction,thm:peps_ghz_state,thm:peps_graph_stabilizer_line}
+    The GHZ identity follows from (\ref{eq:peps_mg_sum}) and
+    Lemma~\ref{thm:peps_ghz_state}. Expanding the product over
+    $E=\Lambda\times\{\mathrm H,\mathrm V\}$ gives the equality of the two
+    products in (\ref{eq:peps_mg_cluster}); in (\ref{eq:peps_mg_sum}), the
+    top and right copy conditions pin $v_v=h_v=\sigma_v$, and shifting $v$
+    yields (\ref{eq:peps_mg_cluster}). Evaluating at $\sigma=0$ gives
+    $2^{-wh}\neq 0$. At $w=2$, each row pairs $(0,y)$ and $(1,y)$ twice with
+    product $(-1)^{2\sigma_{(0,y)}\sigma_{(1,y)}}=1$; at $w=1$,
+    $\sigma_v^2=\sigma_v$ on $\{0,1\}$. For $w,h\ge 2$, every bond is
+    loop-free, so Lemma~\ref{thm:peps_graph_stabilizer_line} identifies the
+    common stabilizer eigenspace with $\C\cdot\mathcal N^{\mathrm{mg}}(A_{\mathrm{cl}})$.
+\end{proof}
+
+\begin{lemma}[Multigraph CZX and classical-model states on arbitrary tori]%
+    \label{lem:peps_multigraph_czx_classical}
+    \lean{TNLean.PEPS.czxSwappedSiteTensor,
+        TNLean.PEPS.labelledTorusStateCoeff_czx,
+        TNLean.PEPS.labelledTorusStateCoeff_czx_ne_zero,
+        TNLean.PEPS.onSiteOperator_czxOnSite_mulVec_labelledTorus,
+        TNLean.PEPS.labelledTorusStateCoeff_czx_eq_stateCoeff,
+        TNLean.PEPS.labelledTorusStateCoeff_classical,
+        TNLean.PEPS.classicalEnergy_eq_sum_labelledBond,
+        TNLean.PEPS.labelledTorusStateCoeff_classical_of_symm,
+        TNLean.PEPS.normSq_labelledTorusStateCoeff_classical,
+        TNLean.PEPS.expectation_labelledTorusStateCoeff_classical,
+        TNLean.PEPS.labelledTorusStateCoeff_classical_eq_stateCoeff}
+    \leanok
+    \uses{def:peps_multigraph_torus_contraction,def:peps_czx_tensor,def:peps_czx_on_site,def:peps_classical_energy,def:peps_classical_tensor}
+    For all $w,h\ge 1$:
+    \begin{enumerate}
+        \item For the reversed-bond CZX site tensor
+              $A^{\mathrm{swap}}_{\mathrm{CZX}}$ (Definition~\ref{def:peps_czx_tensor}),
+              $\mathcal N^{\mathrm{mg}}(A^{\mathrm{swap}}_{\mathrm{CZX}})(\sigma)$
+              equals the plaquette-agreement indicator
+              (\ref{eq:peps_czx_plaquette_coeff}), is nonzero, is invariant under
+              $U_{CZX}^{\otimes\Lambda}$, and agrees with the simple-graph CZX
+              PEPS for $w,h\ge 3$ \cite{ChenLiuWen2011CZX},
+              \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix}.
+        \item For any interaction $h\colon\{0,\dots,q-1\}^2\to\R$ and
+              $\beta\in\R$ (Definitions~\ref{def:peps_classical_energy}--\ref{def:peps_classical_tensor}),
+              \begin{align}
+                  \mathcal N^{\mathrm{mg}}(A_{\mathrm{cl}}(\beta,h))(\sigma)
+                   & =e^{-\beta H(\sigma)/2}, &
+                  \bigl|\mathcal N^{\mathrm{mg}}(A_{\mathrm{cl}}(\beta,h))(\sigma)\bigr|^2
+                   & =e^{-\beta H(\sigma)},
+                  \label{eq:peps_mg_classical}
+              \end{align}
+              diagonal expectation values equal the Gibbs averages
+              $\sum_\sigma O(\sigma)e^{-\beta H(\sigma)}/\sum_\sigma e^{-\beta H(\sigma)}$,
+              and for symmetric $h$ the energy is
+              $H(\sigma)=\sum_{e\in E}h(\sigma_{s(e)},\sigma_{t(e)})$; for
+              $w,h\ge 3$, (\ref{eq:peps_mg_classical}) agrees with the
+              simple-graph classical-model PEPS
+              \cite[Appendix~A, ``PEPS from classical models'']{Cirac2021Matrix}.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_multigraph_torus_contraction,thm:peps_czx_plaquette_product,thm:peps_czx_invariant}
+    Applying (\ref{eq:peps_mg_sum}) to $A^{\mathrm{swap}}_{\mathrm{CZX}}$ pins
+    the bond variables to the top and right corner-qubit pairs, and the bond
+    equivalence of Lemma~\ref{thm:peps_czx_plaquette_product} holds for all
+    $w,h\ge 1$. Evaluating at the all-zero configuration gives $1\neq 0$, and
+    the phase cancellation of Theorem~\ref{thm:peps_czx_invariant} gives
+    $U_{CZX}^{\otimes\Lambda}$ invariance. For the classical tensor,
+    (\ref{eq:peps_mg_sum}) pins $v_v=h_v=\sigma_v$, yielding
+    (\ref{eq:peps_mg_classical}) and the Gibbs expectation ratio; shifting the
+    horizontal and vertical sums identifies $H(\sigma)$ with the sum over
+    $e\in E$ when $h$ is symmetric. Agreement for $w,h\ge 3$ is
+    Lemma~\ref{lem:peps_multigraph_torus_contraction}.
+\end{proof}
+
+\begin{lemma}[Multigraph AKLT and dual quantum-double states on arbitrary tori]%
+    \label{lem:peps_multigraph_aklt_qd}
+    \lean{TNLean.PEPS.akltLabelledBondSinglet,
+        TNLean.PEPS.labelledTorusStateCoeff_aklt,
+        TNLean.PEPS.labelledTorusStateCoeff_aklt_eq_stateCoeff,
+        TNLean.PEPS.akltTwoTwoNeel,
+        TNLean.PEPS.labelledTorusStateCoeff_aklt_two_two_neel,
+        TNLean.PEPS.labelledTorusStateCoeff_aklt_two_two_ne_zero,
+        TNLean.PEPS.labelledTorusStateCoeff_quantumDoubleDual,
+        TNLean.PEPS.labelledTorusStateCoeff_quantumDoubleDual_eq_stateCoeff}
+    \leanok
+    \uses{def:peps_multigraph_torus_contraction,def:peps_aklt_tensor,def:peps_quantum_double_dual,thm:peps_quantum_double_dual_gauss_law}
+    For all $w,h\ge 1$:
+    \begin{enumerate}
+        \item For the AKLT tensor (Definition~\ref{def:peps_aklt_tensor}),
+              \begin{align}
+                  \mathcal N^{\mathrm{mg}}(A_{\mathrm{AKLT}})(\sigma)
+                   & =\sum_{\tau:\Lambda\to\{0,1\}^4}
+                  \Bigl(\prod_v(\Pi_{\mathrm{sym}})_{\sigma_v,\tau_v}\Bigr)
+                  \prod_{e\in E}Y_e(\tau),
+                  \label{eq:peps_mg_aklt}
+              \end{align}
+              where $Y_{(v,\mathrm H)}(\tau)=Y_{\tau_{v+(1,0),3},\tau_{v,1}}$
+              and $Y_{(v,\mathrm V)}(\tau)=Y_{\tau_{v+(0,1),2},\tau_{v,0}}$;
+              (\ref{eq:peps_mg_aklt}) agrees with the simple-graph AKLT PEPS
+              for $w,h\ge 3$. On the $2\times 2$ torus, the N\'eel configuration
+              $\sigma^{\mathrm{N}}(x,y)=\mathbf{1}_{x\neq y}^{\otimes 4}$ has
+              amplitude $1$, so $\mathcal N^{\mathrm{mg}}(A_{\mathrm{AKLT}})\neq 0$
+              \cite[Appendix~A, ``The AKLT model'']{Cirac2021Matrix}.
+        \item For any finite group $G$ and the dual quantum-double tensor
+              (Definition~\ref{def:peps_quantum_double_dual}),
+              $\mathcal N^{\mathrm{mg}}(A^{\mathrm{dual}}_G)(s)=|G|$ if $s$
+              satisfies Gauss' law with trivial holonomy and $0$ otherwise,
+              agreeing with the simple-graph dual PEPS for $w,h\ge 3$
+              \cite[Appendix~A, ``The Toric Code and quantum double models'']{Cirac2021Matrix},
+              \cite[Section~7]{Schuch2010PEPS}.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:peps_multigraph_torus_contraction,lem:peps_aklt_sym_projector,thm:peps_aklt_state,thm:peps_quantum_double_dual_gauss_law}
+    Expanding $A_{\mathrm{AKLT}}=\Pi_{\mathrm{sym}}L$ inside
+    (\ref{eq:peps_mg_sum}) pins $v_v=\tau_{v,0}$ and $h_v=\tau_{v,1}$, giving
+    (\ref{eq:peps_mg_aklt}) after shifting $v$. At $\sigma^{\mathrm{N}}$ on
+    $2\times 2$, weights $0$ and $4$ force $\tau_v=\sigma^{\mathrm{N}}_v$
+    uniquely, with every projector entry equal to $1$ and each site contributing
+    $Y_{1,0}^2=1$ or $Y_{0,1}^2=1$. For the dual quantum-double tensor,
+    (\ref{eq:peps_mg_sum}) counts colorings with differences $s$, which by
+    Lemma~\ref{thm:peps_quantum_double_dual_gauss_law} equals $|G|$ on
+    trivial-holonomy Gauss-law configurations and $0$ otherwise for all
+    $w,h\ge 1$.
+\end{proof}
+
+\begin{theorem}[Multigraph RVB state and the $2\times 3$ torus contrast]%
+    \label{thm:peps_multigraph_rvb}
+    \lean{TNLean.PEPS.IsLabelledTorusDimerCovering,
+        TNLean.PEPS.rvbBondSignMatrix,
+        TNLean.PEPS.labelledTorusOrientedRVBCoeff,
+        TNLean.PEPS.rvbLabelledBondSinglet,
+        TNLean.PEPS.labelledTorusOrientedRVBCoeff_eq_sum_dimer,
+        TNLean.PEPS.labelledTorusStateCoeff_rvb,
+        TNLean.PEPS.labelledTorusStateCoeff_rvb_eq_stateCoeff,
+        TNLean.PEPS.stateCoeff_rvbPEPS_two_three_eq_zero,
+        TNLean.PEPS.labelledTorusStateCoeff_rvb_two_three_eq_zero,
+        TNLean.PEPS.rvbTwoColumnSign,
+        TNLean.PEPS.rvbTwoThreeWitnessSpin,
+        TNLean.PEPS.labelledTorusOrientedRVBCoeff_two_three_witness,
+        TNLean.PEPS.labelledTorusOrientedRVBCoeff_two_three_ne_zero}
+    \leanok
+    \uses{def:peps_multigraph_torus_contraction,def:peps_rvb_tensor,thm:peps_rvb_state}
+    Let $w,h\ge 1$, let $\mathcal D^{\mathrm{mg}}$ be the set of labelled-bond
+    dimer coverings $c\colon E\to\{0,1\}$ (every site is covered by a unique
+    incident bond), and for any bond-sign assignment $\varepsilon\colon E\to\Z$
+    set $O^\varepsilon_e=\operatorname{diag}(\varepsilon_e,\varepsilon_e,1)$
+    (encoding the per-link $\pm Y$ orientation of
+    \cite[Appendix~A, ``The RVB state'']{Cirac2021Matrix}).
+    \begin{enumerate}
+        \item For all $w,h\ge 1$ and every $\varepsilon$,
+              \begin{align}
+                  \mathcal N^{\mathrm{mg}}(A_{\mathrm{RVB}},O^\varepsilon)(\sigma)
+                   & =\sum_{c\in\mathcal D^{\mathrm{mg}}}\prod_{e\in c}
+                  \varepsilon_e\,Y^{\mathrm{RVB}}_e(\sigma),
+                  \label{eq:peps_mg_rvb}
+              \end{align}
+              where $Y^{\mathrm{RVB}}_{(v,\mathrm H)}(\sigma)=Y_{\sigma_{v+(1,0)},\sigma_v}$
+              and $Y^{\mathrm{RVB}}_{(v,\mathrm V)}(\sigma)=Y_{\sigma_{v+(0,1)},\sigma_v}$.
+              Setting $\varepsilon\equiv 1$ gives the translation-invariant
+              multigraph RVB state $\mathcal N^{\mathrm{mg}}(A_{\mathrm{RVB}})(\sigma)$,
+              which agrees with the simple-graph RVB PEPS for $w,h\ge 3$.
+        \item On the $2\times 3$ torus, the simple-graph RVB PEPS vanishes
+              identically for every $\sigma$, and the translation-invariant
+              multigraph RVB state ($\varepsilon\equiv 1$) also vanishes
+              identically for every $\sigma$.
+        \item On the $2\times 3$ labelled multigraph with consistent
+              left-to-right horizontal orientations
+              $\varepsilon_{((0,y),\mathrm H)}=+1$,
+              $\varepsilon_{((1,y),\mathrm H)}=-1$,
+              $\varepsilon_{(v,\mathrm V)}=+1$, the column-polarized spin
+              configuration $\sigma_0(x,y)=x$ satisfies
+              $\mathcal N^{\mathrm{mg}}(A_{\mathrm{RVB}},O^\varepsilon)(\sigma_0)=8\neq 0$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:peps_multigraph_torus_contraction,lem:peps_torus_bond_network_diagonal,lem:peps_rvb_local}
+    By (\ref{eq:peps_mg_bond_network}) and
+    Lemma~\ref{lem:peps_torus_bond_network_diagonal}, $O^\varepsilon$ reduces
+    the contraction to a sum over bond labellings $(h_\bullet,v_\bullet)$;
+    Lemma~\ref{lem:peps_rvb_local} bijects nonzero terms with
+    $\mathcal D^{\mathrm{mg}}$, yielding (\ref{eq:peps_mg_rvb}). On the simple
+    graph at $w=2$, the left and right edges of every site coincide, forcing
+    every horizontal label to equal the vacuum $2$ by Lemma~\ref{lem:peps_rvb_local},
+    after which no vertical dimer pattern can cover a $3$-cycle. On the
+    $2\times 3$ multigraph, the same parity obstruction forces every covering
+    in $\mathcal D^{\mathrm{mg}}$ to contain a horizontal dimer; swapping the
+    two parallel horizontal bonds on the first horizontally covered row is a
+    sign-reversing involution (since $Y_{a,b}=-Y_{b,a}$), so the
+    $\varepsilon\equiv 1$ sum vanishes. Under the consistent orientation
+    $\varepsilon$, all vertical singlets vanish on $\sigma_0$ (since spins
+    agree along each column), while each of the $2^3=8$ purely horizontal
+    coverings contributes $+1$, giving $8\neq 0$.
+\end{proof}
+
+\begin{definition}[Multigraph graph-state PEPS and the labelled brick-wall honeycomb]%
+    \label{def:peps_multigraph_honeycomb}
+    \lean{TNLean.PEPS.multigraphCopyTensor,
+        TNLean.PEPS.hadamardMatrix,
+        TNLean.PEPS.multigraphGraphStateCoeff,
+        TNLean.PEPS.HoneycombLabelledBond,
+        TNLean.PEPS.honeycombLabelledBondTail,
+        TNLean.PEPS.honeycombLabelledBondHead,
+        TNLean.PEPS.honeycombBrickVertical,
+        TNLean.PEPS.honeycombIncidentEndpoint,
+        TNLean.PEPS.honeycombIncidentEndpointEquiv,
+        TNLean.PEPS.honeycombMultigraphStateCoeff,
+        TNLean.PEPS.honeycombMultigraphStabilizer,
+        TNLean.PEPS.honeycombMultigraphHamiltonian}
+    \leanok
+    \uses{def:peps_dependent_network,def:peps_honeycomb_cluster,def:peps_graph_stabilizers}
+    For any finite directed multigraph $(V,E,s,t)$, the multigraph graph-state
+    PEPS places the copy tensor $\ket{0\dots 0}+\ket{1\dots 1}$ at every vertex
+    and the normalized Hadamard matrix
+    $H=\frac{1}{\sqrt{2}}\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)$
+    on every bond $e\in E$ \cite[Section~IV]{Cirac2021Matrix}. On
+    $\Lambda=\Z_w\times\Z_h$ ($w,h\ge 1$), the labelled brick-wall honeycomb
+    multigraph has edge set
+    \begin{align}
+        E_{\mathrm{hc}}
+         & =\Lambda\sqcup\{v\in\Lambda:x_v+y_v\equiv 0\pmod 2\},
+        \label{eq:peps_mg_honeycomb_edges}
+    \end{align}
+    with horizontal bonds $(x,y)\to(x+1,y)$ and vertical bonds
+    $(x,y)\to(x,y+1)$ anchored at even-parity sites. Write
+    $\psi^{\mathrm{hc}}_{w,h}$ for its multigraph graph-state coefficient,
+    $K^{\mathrm{hc}}_v$ for the stabilizers of
+    Definition~\ref{def:peps_graph_stabilizers} on $E_{\mathrm{hc}}$, and
+    $H^{\mathrm{hc}}=-\sum_{v\in\Lambda}K^{\mathrm{hc}}_v$
+    \cite{gap:rmp_honeycomb_cluster_peps}.
+\end{definition}
+
+\begin{theorem}[Three-regularity and unique ground state of the labelled brick-wall honeycomb]%
+    \label{thm:peps_multigraph_honeycomb_ground_state}
+    \lean{TNLean.PEPS.multigraphGraphStateCoeff_eq_circuitSign,
+        TNLean.PEPS.not_linearIndependent_multigraphCopyTensor,
+        TNLean.PEPS.card_honeycombIncidentEndpoint,
+        TNLean.PEPS.two_mul_card_honeycombLabelledBond,
+        TNLean.PEPS.honeycombLabelledBond_bipartite,
+        TNLean.PEPS.honeycombLabelledBond_tail_ne_head,
+        TNLean.PEPS.honeycombMultigraphStateCoeff_eq_circuitSign,
+        TNLean.PEPS.honeycombMultigraphStateCoeff_ne_zero,
+        TNLean.PEPS.not_linearIndependent_honeycombMultigraphCopyTensor,
+        TNLean.PEPS.honeycombMultigraphStabilizer_apply,
+        TNLean.PEPS.honeycombMultigraphStabilizer_comm,
+        TNLean.PEPS.honeycombMultigraphStabilizer_stateCoeff,
+        TNLean.PEPS.honeycombMultigraphStabilizer_fixed_iff,
+        TNLean.PEPS.neg_card_mul_le_re_honeycombMultigraphHamiltonian,
+        TNLean.PEPS.honeycombMultigraphHamiltonian_eq_neg_card_smul_iff,
+        TNLean.PEPS.honeycombLabelledBondEquivEdge,
+        TNLean.PEPS.honeycombMultigraphStateCoeff_eq_stateCoeff,
+        TNLean.PEPS.honeycombMultigraphStabilizer_eq}
+    \leanok
+    \uses{def:peps_multigraph_honeycomb,thm:peps_honeycomb_cluster_state}
+    \begin{enumerate}
+        \item On any finite directed multigraph $(V,E,s,t)$, the copy-tensor
+              and Hadamard contraction equals
+              $2^{-|E|/2}\prod_{e\in E}(-1)^{\sigma_{s(e)}\sigma_{t(e)}}$, and
+              the copy tensor is not injective at any vertex with at least two
+              incidences.
+        \item On the labelled brick-wall honeycomb (\ref{eq:peps_mg_honeycomb_edges})
+              with $w\ge 1$ and $h\ge 2$ even (including $w=2$ and $h=2$), every
+              site has exactly three distinct incident labelled bonds,
+              $2|E_{\mathrm{hc}}|=3wh$, $\psi^{\mathrm{hc}}_{w,h}\neq 0$, and
+              the vertex copy tensor is not injective at any site. When $w$ is
+              also even, every bond joins opposite parity classes.
+        \item For all $w\ge 2$ and even $h\ge 2$ (in particular all even
+              $w,h\ge 2$), every bond in $E_{\mathrm{hc}}$ is loop-free, the
+              stabilizers act by
+              \begin{align}
+                  (K^{\mathrm{hc}}_v\psi)(s)
+                   & =(-1)^{s_{v+(1,0)}+s_{v-(1,0)}+s_{v^{\mathrm{vert}}}}
+                  \psi(s\mathbin{\oplus}\mathbf{1}_v),
+                  \label{eq:peps_mg_honeycomb_stab}
+              \end{align}
+              commute pairwise, fix $\psi^{\mathrm{hc}}_{w,h}$, and have common
+              $+1$ eigenspace $\C\cdot\psi^{\mathrm{hc}}_{w,h}$. The parent
+              Hamiltonian $H^{\mathrm{hc}}$ is bounded below by $-wh$, and
+              $H^{\mathrm{hc}}\psi=-wh\,\psi$ if and only if
+              $\psi\in\C\cdot\psi^{\mathrm{hc}}_{w,h}$
+              \cite[Section~IV]{Cirac2021Matrix}.
+        \item For $w\ge 3$ and even $h\ge 2$, $E_{\mathrm{hc}}$ bijects with
+              the edges of the simple brick-wall graph, and
+              $\psi^{\mathrm{hc}}_{w,h}$ and $K^{\mathrm{hc}}_v$ agree
+              identically with the simple-graph honeycomb cluster state and
+              stabilizers of Lemma~\ref{thm:peps_honeycomb_cluster_state}.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_graph_stabilizer_line,thm:peps_graph_stabilizer_hamiltonian,thm:peps_honeycomb_cluster_state}
+    In the general multigraph contraction, the vertex copy tensors force every
+    incidence at $v$ to carry $\sigma_v$, collapsing the sum to
+    $\prod_e H_{\sigma_{t(e)},\sigma_{s(e)}}=2^{-|E|/2}\prod_e(-1)^{\sigma_{s(e)}\sigma_{t(e)}}$;
+    at any vertex with $k\ge 2$ incidences the copy tensor maps $2^k\ge 4$
+    virtual basis vectors into $\C^2$. For even $h\ge 2$, vertical shifts
+    alternate parity along each column, so the right horizontal, left
+    horizontal, and unique vertical incidence at $v$ biject with $\{0,1,2\}$,
+    and the vertical shift bijects even- and odd-parity vertices, giving
+    $2|E_{\mathrm{hc}}|=3wh$; for even $w$, horizontal shifts also alternate
+    parity. For $w\ge 2$ and even $h\ge 2$, unit shifts are nontrivial in both
+    coordinates, so $E_{\mathrm{hc}}$ is loop-free, yielding
+    (\ref{eq:peps_mg_honeycomb_stab}) and allowing
+    Lemmas~\ref{thm:peps_graph_stabilizer_line}
+    and~\ref{thm:peps_graph_stabilizer_hamiltonian} to establish commutativity,
+    eigenspace uniqueness, the lower bound $-wh$, and ground-state uniqueness.
+    For $w\ge 3$, opposite horizontal neighbours differ, giving an explicit
+    bijection between $E_{\mathrm{hc}}$ and the simple-graph edges and matching
+    both the state and the stabilizers.
+\end{proof}

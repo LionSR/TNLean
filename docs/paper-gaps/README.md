@@ -117,13 +117,14 @@ For the SPT fixed points of arXiv:2011.12127, Section III.A:
 
 For the two-dimensional PEPS examples of arXiv:2011.12127, Appendix A:
 
-- `rmp_peps_examples_small_torus.tex` records that the cluster, CZX, AKLT
-  and RVB tensors are placed on the simple torus graph, on which a torus of width or
-  height two has a single edge between neighbouring sites, so their state
-  formulas are stated for tori of width and height at least three; the GHZ
-  example holds on every torus. It also records the brick-wall honeycomb of the
-  cluster state, which has three distinct neighbours per site for even height and
-  width at least three.
+- `rmp_peps_examples_small_torus.tex` (scope restriction, resolved) records
+  the former `w, h >= 3` simple-graph restriction for the RMP Appendix A
+  PEPS examples, now closed on `TorusLabelledBond width height` for all
+  `w, h >= 1` (GHZ, cluster, CZX, classical Gibbs, AKLT, RVB with the
+  2x3 orientation contrast, and dual quantum double) and on
+  `HoneycombLabelledBond width height` for all `w >= 2` and even `h >= 2`
+  (3 distinct incident bonds per site, commuting stabilizers, unique
+  ground state) in `TNLean/PEPS/Examples/Multigraph/`.
 - `rmp_honeycomb_cluster_peps.tex` (local correction, resolved) records that
   the printed honeycomb parent Hamiltonian, the sum of the terms `X Z Z Z`, has
   the common `-1` eigenvector as ground state, so the sign is reversed.

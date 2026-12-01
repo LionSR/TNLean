@@ -5,10 +5,10 @@
 \input{command}
 \title{Two-Dimensional PEPS Examples: Tori of Width Two}
 \author{}
-\date{2026-09-26}
+\date{2026-12-01}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{What the sources print}
 Appendix~A of \cite{Cirac2021Matrix}, under ``Two dimensions: PEPS'', gives
@@ -31,7 +31,8 @@ projects the four spin-$\tfrac12$ at each site onto their symmetric
 subspace, and the nearest-neighbour RVB state is the superposition of all
 coverings of the lattice by nearest-neighbour singlets; the review writes
 both as PEPS with tensors of the form
-$A=P(\mathbb 1\otimes\mathbb 1\otimes Y\otimes Y)$, again with no
+$A=P(\mathbb 1\otimes\mathbb 1\otimes Y\otimes Y)$ (with $\pm Y$ on each link
+for general singlet orientations in the RVB case), again with no
 restriction on the lattice size.\footnote{Source traceability:
     \path{Papers/2011.12127/TN-Review-main.tex}, lines 2432--2448.}
 A classical model with nearest-neighbour interaction $h$ at inverse
@@ -40,85 +41,183 @@ $A=[\sum_i\ket{i}(i\,i\,i\,i|](\mathbb 1\otimes\mathbb 1\otimes M\otimes M)$
 with $M=\sum_{i,j}e^{-\beta h(i,j)/2}|i)(j|$, on the square lattice with no
 restriction on its size.\footnote{Source traceability:
     \path{Papers/2011.12127/TN-Review-main.tex}, lines 2483--2494.}
-All five constructions are local, so they apply for every $N,M\ge 1$ once the
-lattice is read as a multigraph: a site on a torus of width two has two
-distinct horizontal bonds to its neighbour, one on each side.
+Section~IV of \cite{Cirac2021Matrix} likewise places the cluster state on the
+honeycomb lattice, with copy tensor $\ket{0000}+\ket{1111}$ at every site and
+Hadamard bond matrix
+$\tfrac{1}{\sqrt{2}}\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)$
+on every link, again with no restriction on its size.\footnote{Source
+    traceability: \path{Papers/2011.12127/TN-Review-main.tex}, line 1445.}
+All of these constructions are local, so they apply for every $N,M\ge 1$ once
+the lattice is read as a directed multigraph: a site on a torus of width two
+has two distinct horizontal bonds to its neighbour, one on each side, and a
+site on a torus of width one retains both incidences of its self-loop.
 
-\section{The restriction}
-The formal PEPS lives on a finite simple graph, and the torus is the simple
-graph on $\mathbb Z_{w}\times\mathbb Z_{h}$ with cyclic nearest-neighbour
-edges. For $w=2$ the right and the left neighbour of a site coincide, and so
-do the two edges joining them: the four legs of a site are not four distinct
-bonds. For each of the five constructions, the contraction on this graph is
-therefore a different network from the source's at $w=2$ or $h=2$. For the RVB tensor
-the difference is visible on the coefficients: at $w=2$ the right and left
-legs of a site carry the same bond label, so a horizontal dimer would occupy
-two legs of the same site and the tensor vanishes on it. On a torus of
-$2\times 3$ sites the formal network then has only vertical dimers, which
-cannot cover a cycle of three sites, and its state is zero, while the
-source's state, with its two horizontal bonds between the two sites of a
-row, is a nonzero superposition of horizontal coverings. For
-$w,h\ge 3$ the right and up edges of the sites are pairwise distinct and
-exhaust the edge set, and the formal statements hold there:
-\begin{enumerate}
-    \item the cluster tensor on a torus of $N=wh$ sites has coefficient
-          $2^{-N}(-1)^{\sum_{\langle u,v\rangle}\sigma_u\sigma_v}$, the sum running
-          over nearest-neighbour bonds;
-    \item the CZX tensor has coefficient $1$ at a configuration in which the
-          four qubits around every plaquette agree, and $0$ otherwise;
-    \item the AKLT tensor gives the symmetric projector at every site
-          applied to a singlet on every edge;
-    \item the RVB tensor gives the sum over nearest-neighbour dimer
-          coverings of the torus of the product of the singlets on the covered
-          edges;
-    \item the classical-model tensor of a nearest-neighbour interaction $h$
-          at inverse temperature $\beta$ has coefficient $e^{-\beta H(\sigma)/2}$,
-          where $H$ sums $h$ over the nearest-neighbour bonds, so its diagonal
-          expectation values are those of the Gibbs state $e^{-\beta H}/Z$.
-\end{enumerate}
-The GHZ example does not need the additional restriction $w,h\ge3$:
-its coefficient depends only on whether the configuration is constant,
-and it is proved on every torus with $w,h\ge2$. It still excludes a
-width or height of one, because a simple graph has no self-loops.
-The direct contraction with separate horizontal and vertical bond arrays
-is nevertheless proved to be the GHZ state for every positive $w,h$,
-including self-loops and parallel bonds
-(\leanid{TNLean.PEPS.sum_prod_ghzSiteTensor}). Its on-site permutation
-symmetry and the non-injectivity of its site tensor are also proved without
-a lower bound of two on the lattice sizes. Thus the GHZ statement itself
-has no remaining size gap; only its simple-graph representation excludes
-self-loops.\footnote{Results: \leanid{TNLean.PEPS.stateCoeff_clusterPEPS},
+\section{The former simple-graph restriction}
+The original formal PEPS lived on a finite simple graph, with the torus
+modelled as the simple graph on $\mathbb Z_{w}\times\mathbb Z_{h}$ with cyclic
+nearest-neighbour edges. For $w=2$ the right and left neighbours of a site
+coincide, and so do the two edges joining them: the four legs of a site are
+not four distinct bonds. For $w=1$ or $h=1$, a simple graph has no self-loops.
+For $w,h\ge 3$ the right and up edges of the sites are pairwise distinct and
+exhaust the simple-graph edge set, so the simple-graph statements were proved
+there for the cluster, CZX, AKLT, RVB, classical-model, and dual
+quantum-double tensors (while the simple-graph GHZ PEPS required $w,h\ge 2$,
+with its direct bond-array contraction already proved for all $w,h\ge 1$ in
+\leanid{TNLean.PEPS.sum_prod_ghzSiteTensor}).\footnote{Simple-graph results:
+    \leanid{TNLean.PEPS.stateCoeff_clusterPEPS},
     \leanid{TNLean.PEPS.stateCoeff_czxPEPS},
     \leanid{TNLean.PEPS.stateCoeff_akltPEPS},
     \leanid{TNLean.PEPS.stateCoeff_rvbPEPS},
     \leanid{TNLean.PEPS.stateCoeff_classicalPEPS},
-    \leanid{TNLean.PEPS.stateCoeff_ghzPEPS}.}
-
-\section{The honeycomb brick wall}
-Section~IV of \cite{Cirac2021Matrix} places the cluster state on the
-honeycomb lattice, with no restriction on its size.\footnote{Source
-    traceability: \path{Papers/2011.12127/TN-Review-main.tex}, line 1445.}
-The formal honeycomb is the brick wall on $\mathbb Z_w\times\mathbb Z_h$,
-which joins each site to its two horizontal neighbours and to one vertical
-neighbour, above when the coordinate sum is even and below otherwise. For
-even $w$ and $h$ it is the honeycomb lattice. For even $h$ and $w\geq3$
-every site has exactly three distinct neighbours; for $w=2$ the two
-horizontal neighbours coincide, and the simple graph again merges two
-bonds. The graph-state statements (the coefficient, the commuting
-stabilizers, and the unique ground state of their negative sum) hold for
-every finite simple graph, so they apply to the brick wall on every torus
-with $w,h\geq2$; only the identification with the three-neighbour
-honeycomb needs $h$ even and $w\geq3$.\footnote{Results:
+    \leanid{TNLean.PEPS.stateCoeff_ghzPEPS},
+    \leanid{TNLean.PEPS.stateCoeff_quantumDoubleDualPEPS}.}
+Likewise, on the simple brick-wall honeycomb graph on
+$\mathbb Z_w\times\mathbb Z_h$, every site has three distinct neighbours only
+for even $h$ and $w\ge 3$; for $w=2$ the two horizontal bonds merge into one
+simple-graph edge.\footnote{Simple-graph honeycomb results:
     \leanid{TNLean.PEPS.honeycombGraph_neighborFinset},
     \leanid{TNLean.PEPS.honeycombGraph_degree},
     \leanid{TNLean.PEPS.honeycombHamiltonian_eq_neg_card_smul_iff}.}
 
-\section{Elimination plan}
-Formalize PEPS on finite multigraphs, where a torus of width two has two
-edges between neighbouring sites, and restate the five examples and the
-honeycomb brick wall there. The
-proofs carry over unchanged once the edges of the torus are parametrized by
-the right and up edges of the sites.
+For the RVB tensor on the $2\times 3$ torus, the difference between the simple
+graph and the multigraph is sharp and also reveals an orientation subtlety at
+$w=2$:
+\begin{enumerate}
+    \item On the simple graph at $w=2$, the right and left legs of every site
+          share one edge, so a horizontal dimer would occupy two legs of the
+          same site; the local dimer constraint forces every horizontal edge
+          to carry the vacuum, leaving only vertical dimers, which cannot
+          cover a $3$-cycle. Thus the simple-graph RVB state vanishes
+          identically for every spin configuration.
+    \item On the labelled multigraph at $2\times 3$, horizontal dimer
+          coverings exist (each row has two distinct horizontal bonds), but
+          under the translation-invariant orientation
+          $A=P(\mathbb 1\otimes\mathbb 1\otimes Y\otimes Y)$ the two parallel
+          horizontal bonds between $(0,y)$ and $(1,y)$ carry opposite singlet
+          orientations ($+Y$ versus $Y^T=-Y$). Because every dimer covering of
+          a $2\times 3$ torus contains at least one horizontal dimer, swapping
+          the two parallel horizontal bonds on the first horizontally covered
+          row is a sign-reversing involution, so the translation-invariant
+          multigraph state also vanishes identically for every spin
+          configuration.
+    \item Using the general per-link $\pm Y$ orientation of
+          \cite[Appendix~A]{Cirac2021Matrix} with a consistent left-to-right
+          orientation on both parallel horizontal bonds ($+Y$ on
+          $((0,y),\mathrm H)$ and $-Y$ on $((1,y),\mathrm H)$), the
+          $2\times 3$ multigraph RVB state is explicitly nonzero: at the
+          column-polarized configuration $\sigma_0(x,y)=x$, every vertical
+          singlet vanishes and each of the $2^3=8$ horizontal coverings
+          contributes $+1$, yielding amplitude $8\neq 0$.
+\end{enumerate}
+
+\section{Resolution on directed multigraphs}
+The restriction is resolved by formulating all of these examples directly on
+finite directed multigraphs via
+\leanid{TNLean.Network.DependentBondNetwork.network}, retaining parallel bonds
+at period $2$ and both incidences of self-loops at period $1$.
+
+\subsection{Square-torus examples for arbitrary positive periods}
+Using the labelled torus bonds \leanid{TNLean.PEPS.TorusLabelledBond} and
+their four-incidence coordinates \leanid{TNLean.PEPS.torusLocalTupleEquiv},
+the multigraph contractions \leanid{TNLean.PEPS.labelledTorusStateCoeff} and
+\leanid{TNLean.PEPS.labelledTorusBondStateCoeff} agree with
+\leanid{TNLean.PEPS.torusBondNetwork} for all $w,h\ge 1$ and with the
+simple-graph contraction of \leanid{TNLean.PEPS.torusSiteTensor} when
+$w,h\ge 3$. Every Appendix~A example is proved on
+\leanid{TNLean.PEPS.TorusLabelledBond} for all $w,h\ge 1$:
+\begin{enumerate}
+    \item \textbf{GHZ:} exact GHZ superposition for all $w,h\ge 1$ and
+          agreement with \leanid{TNLean.PEPS.ghzPEPS} for $w,h\ge 2$.
+    \item \textbf{Cluster:} exact controlled-$Z$ product
+          $2^{-wh}\prod_{e}(-1)^{\sigma_{s(e)}\sigma_{t(e)}}$ over all
+          labelled bonds for all $w,h\ge 1$, nonvanishing, explicit
+          parallel-bond cancellation at $w=2$ and self-loop phases at $w=1$,
+          agreement with \leanid{TNLean.PEPS.clusterPEPS} for $w,h\ge 3$, and
+          stabilizer-eigenspace uniqueness for all $w,h\ge 2$.
+    \item \textbf{CZX:} exact plaquette-GHZ indicator for all $w,h\ge 1$
+          (every $2N\times 2M$ qubit torus with $N,M\ge 1$), nonvanishing,
+          global $U_{CZX}$ invariance for all $w,h\ge 1$, and agreement with
+          \leanid{TNLean.PEPS.czxPEPS} for $w,h\ge 3$
+          \cite{ChenLiuWen2011CZX}.
+    \item \textbf{Classical models:} exact Boltzmann coefficient
+          $e^{-\beta H(\sigma)/2}$, labelled-bond energy sum for symmetric
+          interactions, squared modulus $e^{-\beta H(\sigma)}$, and the
+          diagonal Gibbs expectation identity for all $w,h\ge 1$, plus
+          agreement with \leanid{TNLean.PEPS.classicalPEPS} for $w,h\ge 3$.
+    \item \textbf{AKLT:} exact symmetric-projector contraction on a singlet
+          per labelled bond for all $w,h\ge 1$, agreement with
+          \leanid{TNLean.PEPS.akltPEPS} for $w,h\ge 3$, and an explicit
+          nonvanishing N\'eel witness of amplitude $1$ on the $2\times 2$
+          torus.
+    \item \textbf{RVB:} exact dimer-covering singlet expansion on
+          \leanid{TNLean.PEPS.TorusLabelledBond} for all $w,h\ge 1$ and
+          arbitrary per-link $\pm Y$ signs, specialized to the
+          translation-invariant tensor, agreement with
+          \leanid{TNLean.PEPS.rvbPEPS} for $w,h\ge 3$, and the full $2\times 3$
+          torus contrast (vanishing of simple-graph and translation-invariant
+          states versus amplitude $8\neq 0$ under consistent horizontal
+          orientations).
+    \item \textbf{Dual quantum double:} exact Gauss-law and trivial-holonomy
+          amplitude $|G|$ for every finite group $G$ and all $w,h\ge 1$,
+          agreeing with \leanid{TNLean.PEPS.quantumDoubleDualPEPS} for
+          $w,h\ge 3$ \cite{Schuch2010PEPS,gap:rmp_peps_quantum_double_g_isometry}.
+\end{enumerate}\footnote{Formal declarations in
+    \doclink{TNLean/PEPS/Examples/Multigraph/SquareSimpleModels} and
+    \doclink{TNLean/PEPS/Examples/Multigraph/SquareSpinModels}:
+    \leanid{TNLean.PEPS.labelledTorusStateCoeff_eq_stateCoeff_torusSiteTensor},
+    \leanid{TNLean.PEPS.labelledTorusStateCoeff_ghz},
+    \leanid{TNLean.PEPS.labelledTorusStateCoeff_cluster},
+    \leanid{TNLean.PEPS.labelledTorusStateCoeff_cluster_width_two},
+    \leanid{TNLean.PEPS.labelledTorusStateCoeff_cluster_width_one},
+    \leanid{TNLean.PEPS.clusterStabilizer_fixed_labelledTorus_iff},
+    \leanid{TNLean.PEPS.labelledTorusStateCoeff_czx},
+    \leanid{TNLean.PEPS.labelledTorusStateCoeff_czx_ne_zero},
+    \leanid{TNLean.PEPS.onSiteOperator_czxOnSite_mulVec_labelledTorus},
+    \leanid{TNLean.PEPS.labelledTorusStateCoeff_classical},
+    \leanid{TNLean.PEPS.classicalEnergy_eq_sum_labelledBond},
+    \leanid{TNLean.PEPS.expectation_labelledTorusStateCoeff_classical},
+    \leanid{TNLean.PEPS.labelledTorusStateCoeff_aklt},
+    \leanid{TNLean.PEPS.labelledTorusStateCoeff_aklt_two_two_neel},
+    \leanid{TNLean.PEPS.labelledTorusOrientedRVBCoeff_eq_sum_dimer},
+    \leanid{TNLean.PEPS.labelledTorusStateCoeff_rvb},
+    \leanid{TNLean.PEPS.stateCoeff_rvbPEPS_two_three_eq_zero},
+    \leanid{TNLean.PEPS.labelledTorusStateCoeff_rvb_two_three_eq_zero},
+    \leanid{TNLean.PEPS.labelledTorusOrientedRVBCoeff_two_three_witness},
+    \leanid{TNLean.PEPS.labelledTorusStateCoeff_quantumDoubleDual}.}
+
+\subsection{Honeycomb brick-wall multigraph for even periods}
+For an arbitrary finite directed multigraph, placing the copy tensor at every
+vertex and the Hadamard matrix on every bond yields
+$2^{-|E|/2}\prod_{e\in E}(-1)^{\sigma_{s(e)}\sigma_{t(e)}}$. Specializing to
+the labelled brick-wall multigraph \leanid{TNLean.PEPS.HoneycombLabelledBond}
+(one horizontal bond per site and one vertical bond per even-parity site):
+\begin{itemize}
+    \item for every $w\ge 1$ and even $h\ge 2$ (including $w=2$ and $h=2$),
+          every site has exactly three distinct incident labelled bonds and
+          $2|E|=3wh$; when $w$ is also even, the multigraph is bipartite;
+    \item for every $w\ge 2$ and even $h\ge 2$ (in particular all even
+          $w,h\ge 2$), the multigraph is loop-free, its cluster state is
+          nonzero, satisfies the commuting stabilizer equations
+          $K_v\ket{\psi}=\ket{\psi}$, and is the unique ground state (up to
+          scale) of the parent Hamiltonian $-\sum_v K_v$;
+    \item for $w\ge 3$ and even $h\ge 2$, the labelled bonds biject with the
+          edges of the simple brick-wall graph, and the multigraph state and
+          stabilizers coincide identically with those of
+          \leanid{TNLean.PEPS.honeycombClusterPEPS}.
+\end{itemize}\footnote{Formal declarations in
+    \doclink{TNLean/PEPS/Examples/Multigraph/HoneycombBrickWall}:
+    \leanid{TNLean.PEPS.multigraphGraphStateCoeff_eq_circuitSign},
+    \leanid{TNLean.PEPS.card_honeycombIncidentEndpoint},
+    \leanid{TNLean.PEPS.two_mul_card_honeycombLabelledBond},
+    \leanid{TNLean.PEPS.honeycombLabelledBond_bipartite},
+    \leanid{TNLean.PEPS.honeycombLabelledBond_tail_ne_head},
+    \leanid{TNLean.PEPS.honeycombMultigraphStateCoeff_eq_circuitSign},
+    \leanid{TNLean.PEPS.honeycombMultigraphStabilizer_apply},
+    \leanid{TNLean.PEPS.honeycombMultigraphStabilizer_comm},
+    \leanid{TNLean.PEPS.honeycombMultigraphStabilizer_stateCoeff},
+    \leanid{TNLean.PEPS.honeycombMultigraphHamiltonian_eq_neg_card_smul_iff},
+    \leanid{TNLean.PEPS.honeycombLabelledBondEquivEdge},
+    \leanid{TNLean.PEPS.honeycombMultigraphStateCoeff_eq_stateCoeff}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}
