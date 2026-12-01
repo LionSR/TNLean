@@ -266,6 +266,68 @@
     constant in (\ref{eq:physical_global_bond}).
 \end{proof}
 
+\begin{theorem}[One matrix product state with a sharper designated cut]
+    \label{thm:physical_dg_designated_mps_approximation}
+    \lean{TNLean.MPS.AreaLaw.exists_physical_dg_designated_isOpenMPS_approximation}
+    \leanok
+    There is a universal constant $K>0$ with the following property.
+    Let $H,q,\mu,\nu,\gamma,G$ satisfy the physical hypotheses of
+    Lemma~\ref{thm:physical_interval_bootstrap} on a chain of $N$ sites.
+    Put $r=\dim G$, $g=\min(\gamma,1)$ and $u=1+\log q+\log(1/g)$.
+    For every $0<\delta\le1$, set
+    \begin{align}
+        a & =16+\log(1/g)+\log(64/\delta), \notag         \\
+        b & =16+\log(1/g)+\log\bigl(64(N+1)/\delta\bigr).
+        \label{eq:physical_dg_designated_scales}
+    \end{align}
+    There are integers $1\le B_s\le B_g$, chosen before the designated cut
+    and ground vector, satisfying
+    \begin{align}
+        \log B_s & \le K\bigl(u^3/g+g^{-1/4}a^{3/4}u\bigr)(1+\log a), \notag \\
+        \log B_g & \le K\bigl(u^3/g+g^{-1/4}b^{3/4}u\bigr)(1+\log b).
+        \label{eq:physical_dg_designated_bonds}
+    \end{align}
+    For every cut $k_0$ and every unit $\psi\in G$, there is one unit
+    open-boundary matrix product state $\Phi$ of bond dimension at most
+    $rB_g$ whose prefix Schmidt rank at cut $k_0$ is at most $rB_s$,
+    such that $|\langle\Phi,\psi\rangle|>1-\delta$,
+    $\|\Phi-\psi\|^2\le\delta/2$, and
+    $\tfrac12\|\ketbra{\Phi}{\Phi}-\ketbra{\psi}{\psi}\|_1\le\delta$.
+    This supplies the simultaneous fixed-cut and global matrix product
+    witness reading of \cite[Theorem~4.9]{Arad2016RigorousRG} for
+    $0<\gamma\le1$; the capped gap for larger supplied gaps is recorded in
+    \cite{gap:alvv16_approximation_parameters}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:physical_dg_interval_normalized_approximation,lem:designated_sequential_mass,lem:regional_overlap_to_missing_mass}
+    Let $K_0>0$ be the universal constant of
+    Lemma~\ref{thm:physical_dg_interval_normalized_approximation} and write
+    $F(x)=K_0(u^3/g+g^{-1/4}x^{3/4}u)(1+\log x)$.
+    Apply the variable-rank sequential truncation at accuracy $\delta^2$.
+    The corresponding logarithmic accuracy variables
+    $a'=16+\log(1/g)+\log(64/\delta^2)$ and
+    $b'=16+\log(1/g)+\log(64(N+1)/\delta^2)$ satisfy $a'\le2a$ and
+    $b'\le2b$.
+    For every $x\ge1$, monotonicity and the inequalities $2^{3/4}\le2$ and
+    $1+\log(2x)\le2(1+\log x)$ give $F(2x)\le4F(x)$.
+    Setting $B_s=\lceil e^{F(a')}\rceil$ and $B_g=\lceil e^{F(b')}\rceil$
+    yields $1\le B_s\le B_g$ and (\ref{eq:physical_dg_designated_bonds})
+    with $K=4K_0+1$.
+    Evaluating Lemma~\ref{thm:physical_dg_interval_normalized_approximation}
+    at accuracy $\delta^2/64$ on cut $k_0$ and accuracy
+    $\delta^2/(64(N+1))$ on every other internal cut controls the missing
+    leading marginal masses via
+    Lemma~\ref{lem:regional_overlap_to_missing_mass}.
+    Lemma~\ref{lem:designated_sequential_mass} then produces one unit
+    open-boundary matrix product state $\Phi$ with the stated cut ranks,
+    $|\langle\Phi,\psi\rangle|>1-\delta^2\ge1-\delta$, and
+    $\|\Phi-\psi\|^2\le\delta^2/2\le\delta/2$.
+    Hence $\|\Phi-\psi\|\le\delta$, and the pure-state trace-distance bound
+    gives $\tfrac12\|\ketbra{\Phi}{\Phi}-\ketbra{\psi}{\psi}\|_1
+        \le\|\Phi-\psi\|\le\delta$.
+\end{proof}
+
 \subsection{Gaps above one}
 \label{sec:physical_dg_large_gap}
 
@@ -338,7 +400,9 @@ capped estimates with the uncapped exponent printed in
 
 \begin{lemma}[The capped estimates with the uncapped gap]
     \label{thm:physical_dg_uncapped_approximation}
-    \lean{TNLean.MPS.AreaLaw.ALVV.capped_exponent_le_max_mul,
+    \lean{TNLean.MPS.AreaLaw.log_one_div_min_one_nonneg,
+        TNLean.MPS.AreaLaw.one_le_dg_log_param,
+        TNLean.MPS.AreaLaw.ALVV.capped_exponent_le_max_mul,
         TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_normalized_approximation_uncapped,
         TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_normalized_isOpenMPS_approximation_uncapped}
     \leanok
@@ -363,4 +427,184 @@ capped estimates with the uncapped exponent printed in
     $\gamma\ge1$, the capped exponent is at most $\max\{\gamma,1\}$ times the
     uncapped one. The factor is bounded by
     Lemma~\ref{thm:physical_dg_gap_upper_bound}.
+\end{proof}
+
+\begin{corollary}[Uncapped designated-cut approximation and regional entropy]
+    \label{cor:physical_dg_uncapped_designated_and_entropy}
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_designated_isOpenMPS_approximation_uncapped,
+        TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_entropy_bound_uncapped}
+    \leanok
+    \uses{thm:physical_dg_gap_upper_bound,thm:physical_dg_designated_mps_approximation,thm:physical_dg_interval_entropy_bound,thm:physical_dg_uncapped_approximation}
+    Under the hypotheses of Theorem~\ref{thm:physical_dg_designated_mps_approximation},
+    the simultaneous designated-cut and global bond estimates in
+    (\ref{eq:physical_dg_designated_bonds}) hold with
+    $u^3/g+g^{-1/4}x^{3/4}u$ ($x\in\{a,b\}$) replaced by
+    $\max\{\gamma,1\}(u^3/\gamma+\gamma^{-1/4}x^{3/4}u)$, where
+    $\max\{\gamma,1\}\le1+\log r/\log q$.
+    Likewise, under the hypotheses of
+    Theorem~\ref{thm:physical_dg_interval_entropy_bound}, every unit ground
+    vector $\psi\in G$ and every interval $J=[p,r')$ satisfy
+    \begin{align}
+        S(\rho_J)
+         & \le\log r+\frac{C\max\{\gamma,1\}}{\gamma}
+        \bigl(1+\log q+\log(1/g)\bigr)^3,
+        \label{eq:physical_dg_uncapped_entropy}
+    \end{align}
+    with a universal constant $C>0$ and $\max\{\gamma,1\}\le1+\log r/\log q$.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{thm:physical_dg_gap_upper_bound,thm:physical_dg_designated_mps_approximation,thm:physical_dg_interval_entropy_bound,thm:physical_dg_uncapped_approximation}
+    Apply the exponent comparison of
+    Lemma~\ref{thm:physical_dg_uncapped_approximation} at $x=a$ and $x=b$
+    for the simultaneous witness, and the identity $1/g=\max\{\gamma,1\}/\gamma$
+    in Theorem~\ref{thm:physical_dg_interval_entropy_bound} for
+    (\ref{eq:physical_dg_uncapped_entropy}).
+    Lemma~\ref{thm:physical_dg_gap_upper_bound} bounds $\max\{\gamma,1\}$.
+\end{proof}
+
+\subsection{Frustration-free chains}
+\label{sec:physical_dg_frustration_free}
+
+For frustration-free nearest-neighbour chains with local contractions
+$0\le h_i\le\Id$, the gap satisfies a sharp, rank-independent upper bound
+$\gamma\le2$. This removes the factor $\max\{\gamma,1\}$ from the uncapped
+estimates of \cite[Theorem~4.9]{Arad2016RigorousRG}; see
+\cite{gap:alvv16_approximation_parameters}.
+
+\begin{lemma}[Subspaces invariant under all single-site operators]
+    \label{lem:invariant_single_site_place}
+    \lean{TNLean.MPS.AreaLaw.ALVV.eq_top_of_invariant_singleSite_place}
+    \leanok
+    Let $G\subseteq(\C^q)^{\otimes L}$ be a nonzero subspace that is
+    invariant under every operator placed on a single site $\{j\}$
+    ($0\le j<L$). Then $G=(\C^q)^{\otimes L}$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Pick a nonzero vector $v\in G$ and a configuration $\sigma$ with
+    $v_\sigma\ne0$. Applying the single-site coordinate projections
+    $\ketbra{\sigma_j}{\sigma_j}$ sequentially for $j=0,\dots,L-1$ isolates
+    $v_\sigma\ket{\sigma}\in G$, hence $\ket{\sigma}\in G$. For any
+    configuration $\tau$, applying the single-site matrix units
+    $\ketbra{\tau_j}{\sigma_j}$ sequentially for $j=0,\dots,L-1$ carries
+    $\ket{\sigma}$ to $\ket{\tau}\in G$. Since every standard basis vector
+    lies in $G$, $G=(\C^q)^{\otimes L}$.
+\end{proof}
+
+\begin{theorem}[Sharp gap upper bound for frustration-free chains]
+    \label{thm:physical_dg_ff_gap_le_two}
+    \lean{TNLean.MPS.AreaLaw.ALVV.isFrustrationFree_of_zero_mem_spectrum,
+        TNLean.MPS.AreaLaw.ALVV.gap_le_two_of_isFrustrationFree,
+        TNLean.MPS.AreaLaw.ALVV.exists_frustrationFree_bondInteraction_gap_two}
+    \leanok
+    \uses{lem:invariant_single_site_place,lem:physical_dg_quadratic_window}
+    Let $H=\sum_{i=0}^{L-2}h_i$ be a nearest-neighbour chain of $L$ qudits of
+    dimension $q$ with $0\le h_i\le\Id$. If $0\in\operatorname{spec}(H)$, then
+    the interaction is frustration free. Whenever the interaction is
+    frustration free and has distinct spectral values $\mu<\nu$ with
+    $\operatorname{spec}(H)\subseteq\{\mu\}\cup[\mu+\gamma,\infty)$, one has
+    \begin{align}
+        \gamma & \le2,
+        \label{eq:physical_dg_ff_gap_le_two}
+    \end{align}
+    independently of $L$, $q$, and $r=\dim G$. Moreover, the bound
+    (\ref{eq:physical_dg_ff_gap_le_two}) is sharp: on three qubits, taking
+    $h_0=h_1=\Id\otimes\ketbra{1}{1}\otimes\Id$ gives a frustration-free
+    positive-contraction chain with spectrum $\{0,2\}$, four-dimensional
+    ground space, and exact gap $2$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:invariant_single_site_place,lem:physical_dg_quadratic_window}
+    If $0\in\operatorname{spec}(H)$, an eigenvector at $0$ is annihilated by
+    every positive term $h_i$, so the interaction is frustration free.
+    Now suppose the interaction is frustration free with local minima
+    $e_i\in\R$ and a nonzero common ground vector $\psi_0$. Positivity of
+    $h_i$ gives $e_i\ge0$, and $\sum_i e_i\in\operatorname{spec}(H)$ is a
+    lower bound for $\operatorname{spec}(H)$, forcing $\sum_i e_i=\mu$ when
+    $\gamma>0$ (while $\gamma\le0$ is trivial).
+    The closed spectral span $G$ at $\mu$ therefore equals
+    $\ker(H-\mu\Id)=\bigcap_i\ker(h_i-e_i\Id)$. It is nonzero (since
+    $\mu\in\operatorname{spec}(H)$) and proper (since an eigenvector at
+    $\nu>\mu$ lies outside $G$).
+
+    For each site $j\in\{0,\dots,L-1\}$, define
+    $S_j=\bigcap_{j\notin\{i,i+1\}}\ker(h_i-e_i\Id)$.
+    Then $G\subseteq S_j$, and every single-site operator on $\{j\}$ commutes
+    with every term $h_i$ not touching $j$, hence maps $G$ into $S_j$.
+    If $S_j\subseteq G$ held for every site $j$, then $G$ would be invariant
+    under all single-site operators, forcing $G=(\C^q)^{\otimes L}$ by
+    Lemma~\ref{lem:invariant_single_site_place}, a contradiction.
+    Pick a site $j$ and a vector $u\in S_j\setminus G$, and let
+    $w=u-P_G u\in S_j\cap G^\perp\setminus\{0\}$.
+    By Lemma~\ref{lem:physical_dg_quadratic_window},
+    $\gamma\|w\|^2\le\langle w,(H-\mu\Id)w\rangle
+        =\sum_i\langle w,(h_i-e_i\Id)w\rangle$.
+    Terms with $j\notin\{i,i+1\}$ vanish on $w\in S_j$, while each of the at
+    most two terms with $j\in\{i,i+1\}$ satisfies
+    $\langle w,(h_i-e_i\Id)w\rangle\le\|w\|^2$ because $h_i\le\Id$ and
+    $e_i\ge0$. Dividing by $\|w\|^2>0$ gives (\ref{eq:physical_dg_ff_gap_le_two}).
+    Finally, on three qubits $h_0=h_1=\Id\otimes\ketbra{1}{1}\otimes\Id$ is
+    diagonal in the computational basis with $H=2h_0$, spectrum $\{0,2\}$,
+    and kernel spanned by the four basis states with middle bit $0$.
+\end{proof}
+
+\begin{theorem}[Rank-independent uncapped area law for frustration-free chains]
+    \label{thm:physical_dg_ff_uncapped}
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_normalized_approximation_of_isFrustrationFree,
+        TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_normalized_isOpenMPS_approximation_of_isFrustrationFree,
+        TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_designated_isOpenMPS_approximation_of_isFrustrationFree,
+        TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_entropy_bound_of_isFrustrationFree}
+    \leanok
+    \uses{thm:physical_dg_ff_gap_le_two,thm:physical_dg_uncapped_approximation,cor:physical_dg_uncapped_designated_and_entropy}
+    There are universal constants $K,C>0$ such that for every
+    frustration-free nearest-neighbour chain $H=\sum_{i=0}^{L-2}h_i$ with
+    $0\le h_i\le\Id$, distinct spectral values $\mu<\nu$, gap $\gamma>0$ in
+    the sense of Assumption~(DG), ground space $G$ of dimension $r$,
+    $g=\min\{\gamma,1\}$, and $u=1+\log q+\log(1/g)$, every unit vector
+    $\psi\in G$ satisfies all four uncapped conclusions of
+    \cite[Theorem~4.9]{Arad2016RigorousRG} with no rank-dependent multiplier
+    in the exponent or entropy remainder:
+    \begin{enumerate}
+        \item For every interval $J=[p,r')$ and $0<\delta\le1$, with
+              $a=16+\log(1/g)+\log(1/\delta)$, there is a unit vector $\phi$
+              with $|\langle\phi,\psi\rangle|\ge1-\delta$ and
+              $\log\operatorname{SR}_{J:J^c}(\phi)\le\log r+
+                  K(u^3/\gamma+\gamma^{-1/4}a^{3/4}u)(1+\log a)$.
+        \item For every $0<\delta\le1$, with
+              $b=16+\log(1/g)+\log(16(L+1)/\delta)$, there is an integer
+              $B\ge1$, chosen before $\psi$, with
+              $\log B\le K(u^3/\gamma+\gamma^{-1/4}b^{3/4}u)(1+\log b)$ and a
+              unit open-boundary matrix product state $\Phi$ of bond dimension
+              at most $rB$ satisfying $|\langle\Phi,\psi\rangle|\ge1-\delta$
+              and $\|\Phi-\psi\|^2\le\delta/2$.
+        \item For every $0<\delta\le1$ and cut $k_0$, with $a,b$ as in
+              (\ref{eq:physical_dg_designated_scales}), there are integers
+              $1\le B_s\le B_g$ chosen before $k_0$ and $\psi$ satisfying
+              $\log B_s\le K(u^3/\gamma+\gamma^{-1/4}a^{3/4}u)(1+\log a)$
+              and $\log B_g\le K(u^3/\gamma+\gamma^{-1/4}b^{3/4}u)(1+\log b)$,
+              and one unit open-boundary matrix product state $\Phi$ of bond
+              dimension at most $rB_g$ and cut-$k_0$ Schmidt rank at most
+              $rB_s$ satisfying $|\langle\Phi,\psi\rangle|>1-\delta$,
+              $\|\Phi-\psi\|^2\le\delta/2$, and
+              $\tfrac12\|\ketbra{\Phi}{\Phi}-\ketbra{\psi}{\psi}\|_1\le\delta$.
+        \item For every interval $J=[p,r')$, the reduced state $\rho_J$
+              satisfies
+              \begin{align}
+                  S(\rho_J)
+                   & \le\log r+\frac{C}{\gamma}
+                  \bigl(1+\log q+\log(1/g)\bigr)^3.
+                  \label{eq:physical_dg_ff_uncapped_entropy}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:physical_dg_ff_gap_le_two,thm:physical_dg_uncapped_approximation,cor:physical_dg_uncapped_designated_and_entropy}
+    By Theorem~\ref{thm:physical_dg_ff_gap_le_two}, $\gamma\le2$, whence
+    $\max\{\gamma,1\}\le2$. Substituting $\max\{\gamma,1\}\le2$ into
+    Lemma~\ref{thm:physical_dg_uncapped_approximation} and
+    Corollary~\ref{cor:physical_dg_uncapped_designated_and_entropy} and
+    doubling the universal constants yields all four bounds.
 \end{proof}
