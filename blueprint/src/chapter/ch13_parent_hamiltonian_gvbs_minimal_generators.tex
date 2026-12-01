@@ -1,0 +1,316 @@
+\section{Minimal faithful generators from general GVBS boundary limits}
+
+\begin{definition}[Raw GVBS data and boundary-limit presentations]
+    \label{def:gvbs_boundary_presentation}
+    \lean{MPSTensor.GVBSData,
+        MPSTensor.GVBSData.bondFunctional,
+        MPSTensor.GVBSData.heisenbergSiteMap,
+        MPSTensor.GVBSData.dualNormalizationMatrix,
+        MPSTensor.GVBSData.heisenbergTensor,
+        MPSTensor.GVBSData.forwardTensor,
+        MPSTensor.GVBSData.finiteChainExpectation,
+        MPSTensor.IsGVBSBoundaryLimit}
+    \leanok
+    Fix physical dimension $d$ and auxiliary dimension $k$. A raw
+    \emph{generalized valence bond solid (GVBS) datum} $G=(W,\phi)$ consists of
+    a linear map $W:\mathbb{C}^d\to\mathbb{C}^k\otimes\mathbb{C}^k$ (with matrix
+    slices $(W_s)_{ab}=W_{(a,b),s}\in M_k(\mathbb{C})$) and a bond vector
+    $\phi\in\mathbb{C}^k\otimes\mathbb{C}^k$ (with matrix
+    $(M_\phi)_{ab}=\phi(a,b)\in M_k(\mathbb{C})$), without normalization,
+    stationarity, irreducibility, or faithfulness
+    hypotheses~\cite[Equation~(1.1) and Section~3]{Nachtergaele1996Spectral}.
+    Its bond functional on $M_k(\mathbb{C})\otimes M_k(\mathbb{C})$ is
+    $\Phi(Y)=\langle\phi,Y\phi\rangle$ (so
+    $\Phi(P\otimes B)=\operatorname{Tr}((M_\phi^* P M_\phi)^\top B)$), its
+    one-site Heisenberg map is
+    $\mathbb{E}_A(B)=(\operatorname{id}_{M_k}\otimes\Phi)(W A W^*\otimes B)
+        =\sum_{s,t}A_{st}K_s^* B K_t$ with Heisenberg tensor
+    $K_s=M_\phi^\top W_s^*$ and forward tensor $T_s=K_s^\top$, and its dual
+    normalization matrix is
+    $\mathcal{D}=(\Phi\otimes\operatorname{id}_{M_k})(I_k\otimes W I_d W^*)
+        =\sum_s W_s^\top (M_\phi^* M_\phi)(W_s^\top)^*$. Writing
+    $\mathbb{E}_X^{(n)}$ for the $n$-site Heisenberg observable insertion built
+    from $K$, for boundary matrices $P,Q\in M_k(\mathbb{C})$ and left/right
+    margins $\ell,r\in\mathbb{N}$, the finite-chain GVBS numerator and
+    expectation on $n$ sites are
+    \begin{align}
+        N_{P,Q}^{\ell,r}(X)
+         & = \Phi\Bigl(P\otimes\bigl(\mathbb{E}_{I_d}^\ell\circ
+            \mathbb{E}_X^{(n)}\circ\mathbb{E}_{I_d}^r\bigr)(Q)\Bigr),
+         & \eta_{P,Q}^{\ell,r}(X)
+         & = \frac{N_{P,Q}^{\ell,r}(X)}{N_{P,Q}^{\ell,r}(I)}.
+        \label{eq:gvbs_finite_expectation}
+    \end{align}
+    A translation-invariant state $\omega$ on the infinite spin chain is a
+    \emph{GVBS boundary limit} of $G$ if there exist a single nonempty filter
+    $\mathcal{F}$ on an index set $\iota$, common finite-volume endpoints
+    $M,N:\iota\to\mathbb{Z}$ with $M\to-\infty$ and $N\to+\infty$ along
+    $\mathcal{F}$, and common families of positive semidefinite boundary
+    matrices $P,Q:\iota\to M_k(\mathbb{C})$ such that, for every interval
+    $[a,a+n)$ and every $n$-site observable $X$, with
+    $\ell_t=(a-M_t)_+$ and $r_t=(N_t-(a+n)+1)_+$, eventually along
+    $\mathcal{F}$ the denominator $N_{P_t,Q_t}^{\ell_t,r_t}(I)$ is nonzero and
+    $\eta_{P_t,Q_t}^{\ell_t,r_t}(X)\to\omega(\iota_{a,n}(X))$.
+\end{definition}
+
+\begin{lemma}[Support of GVBS boundary limits and normalized coordinate form]
+    \label{lem:gvbs_boundary_support_and_normalized_form}
+    \lean{MPSTensor.IsGVBSBoundaryLimit.groundSpaceProjection_eq_one,
+        MPSTensor.gvbsDataOfFaithfulStationary,
+        MPSTensor.gvbsDataOfFaithfulStationary_normalized_and_expectations}
+    \leanok
+    If $\omega$ is a GVBS boundary limit of $G=(W,\phi)$ with forward tensor
+    $T$, then on every interval $[a,a+n)$ the orthogonal projection $P_{G_T(n)}$
+    onto the open-boundary space $G_T(n)$ satisfies $\omega(P_{G_T(n)})=1$.
+    Conversely, any left-canonical tensor $A'$ on bond dimension $D'>0$ with a
+    faithful trace-one stationary density $\rho'>0$ determines a GVBS datum
+    $G'=(W',\phi')$ of bond dimension $D'$ satisfying
+    $\mathbb{E}_I(I)=I$, $\mathcal{D}'=I$, $\Phi'(I)=1$, and reproducing every
+    finite-interval expectation of $\omega_{A',\rho'}$ via
+    (\ref{eq:gvbs_finite_expectation}) with $P=Q=I$ and denominator $1$.
+\end{lemma}
+\begin{proof}\leanok
+    For any $X$ annihilating $G_T(n)$, writing the numerator of
+    (\ref{eq:gvbs_finite_expectation}) in forward-word form gives
+    $\eta_{P,Q}^{\ell,r}(X^*X)=0$, so the complement projection
+    $I-P_{G_T(n)}$ has expectation zero at every finite volume and hence in the
+    boundary limit. Conversely, choosing the bond vector from
+    $(\rho')^{1/2}$ and site slices from the transposed Heisenberg dual of $A'$
+    directly verifies the two normalization identities and the finite-chain
+    expectation formula.
+\end{proof}
+
+\begin{lemma}[Upper-triangular irreducible decomposition and diagonal periodic support]
+    \label{lem:upper_triangular_diagonal_periodic_support}
+    \lean{MPSTensor.exists_upperTriangular_irreducible_decomp,
+        MPSTensor.exists_periodic_diagonal_support_of_translationInvariant_groundSpace_support}
+    \leanok
+    Every matrix family $T_s\in M_k(\mathbb{C})$ admits a complete family of
+    mutually orthogonal isometries $V_1,\dots,V_m$ putting all $T_s$ into
+    block-upper-triangular form with irreducible diagonal blocks
+    $B_j=V_j^* T V_j$. If a translation-invariant state $\omega$ satisfies
+    $\omega(P_{G_T(n)})=1$ on every interval $[a,a+n)$, then there exist
+    nonempty left-canonical periodic tensors $C_1,\dots,C_r$ with
+    $\sum_{j=1}^r D_j\le k$ such that $D_{\mathrm{diag}}=\bigoplus_j C_j$
+    satisfies $\omega(P_{G_{D_{\mathrm{diag}}}(R)})=1$ on every interval of
+    length $R>0$.
+\end{lemma}
+\begin{proof}\leanok
+    Induct on the bond dimension $k$, splitting along a nontrivial invariant
+    orthogonal projection whenever the family is reducible. Passing to the
+    nonzero diagonal blocks and rescaling each into left-canonical periodic
+    form yields $D_{\mathrm{diag}}$. For any $q$ consecutive blocks of length
+    $R$, expanding a word of $T$ along the upper-triangular block chain can
+    change diagonal block index at most $m-1$ times; hence at least one block
+    stays inside a single diagonal block and is annihilated by
+    $h=I-P_{G_{D_{\mathrm{diag}}}(R)}$. The commuting projections
+    $P_i=\tau_{iR}(h)$ therefore satisfy
+    $\sum_{i=0}^{q-1}P_{G_T(qR)}P_iP_{G_T(qR)}\le m\,P_{G_T(qR)}$. Evaluating
+    $\omega$ and using translation invariance yields
+    $q\,\omega(h)\le m$ for all $q\ge 1$, forcing $\omega(h)=0$.
+\end{proof}
+
+\begin{lemma}[Cyclic translation averaging of periodic primitive sectors]
+    \label{lem:periodic_cyclic_sector_shift_average}
+    \lean{MPSTensor.IsPeriodic.exists_unique_posDef_trace_one_fixedPoint,
+        MPSTensor.periodic_cyclic_sector_shift_and_average,
+        MPSTensor.directSum_faithful_stationary_of_periodic_weights}
+    \leanok
+    Let $A$ be a left-canonical periodic tensor of period $m>0$. Then $A$ has a
+    unique trace-one positive-definite stationary density $\rho_0$. For any
+    positive multiple $L$ of $m$, the $m$ cyclic primitive sectors
+    $(B_j,\rho_j)$ of $A^{[L]}$ define transported quasi-local states
+    $\omega_j$ satisfying $\omega_j\circ\tau_1=\omega_{j-1}$ and
+    \begin{align}
+        \frac{1}{L}\sum_{t=0}^{L-1}\omega_j\circ\tau_t
+         & = \omega_{A,\rho_0}.
+        \label{eq:gvbs_cyclic_average}
+    \end{align}
+    Moreover, any strictly positive convex combination of stationary states
+    $\omega_{E_a,\rho_a}$ of periodic tensors $E_a$ is generated by the direct
+    sum $\bigoplus_a E_a$ with block-diagonal faithful stationary density
+    $\bigoplus_a w_a\rho_a$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:powered_cyclic_primitive_resolution}
+    Irreducibility and trace preservation yield the unique faithful fixed point
+    $\rho_0$ and show that the cyclic corner projections satisfy
+    $E_A(P_j\rho_0P_j)=P_{j+1}\rho_0P_{j+1}$ with constant trace $m^{-1}$.
+    Comparing aligned $L$-blocked interval expectations via bulk observable
+    insertions gives $\omega_j\circ\tau_1=\omega_{j-1}$ and
+    $m^{-1}\sum_{u=0}^{m-1}\omega_u=\omega_{A,\rho_0}$; grouping the sum over
+    $\operatorname{Fin} L$ into residue classes modulo $m$ yields
+    (\ref{eq:gvbs_cyclic_average}). Direct-sum block inclusion intertwining
+    identifies the weighted state sum with the direct-sum tensor.
+\end{proof}
+
+\begin{theorem}[Boundary-limit normalization of general GVBS presentations]
+    \label{thm:gvbs_boundary_limit_normalization}
+    \lean{MPSTensor.exists_periodic_faithful_stationary_of_periodic_groundSpace_support,
+        MPSTensor.exists_periodic_faithful_stationary_generators_of_isGVBSBoundaryLimit,
+        MPSTensor.exists_normalized_gvbsData_of_isGVBSBoundaryLimit}
+    \leanok
+    Let $\omega$ be a translation-invariant GVBS boundary limit of raw GVBS
+    data $G=(W,\phi)$ of bond dimension $k$~\cite[Lemma~3.5 and
+        Proposition~3.7]{Fannes1992Finitely}\cite[Section~3,
+        Equations~(3.1)--(3.5)]{Nachtergaele1996Spectral}. Then there exist
+    pairwise gauge-phase inequivalent left-canonical periodic tensors
+    $E_1,\dots,E_g$ ($g>0$) of positive bond dimensions with
+    $D'=\sum_{a=1}^g D_a\le k$ and a faithful trace-one stationary density
+    $\rho'>0$ for $A'=\bigoplus_{a=1}^g E_a$ such that
+    $\omega_{A',\rho'}=\omega$. Consequently $\omega$ admits normalized GVBS
+    data $G'$ of bond dimension $0<D'\le k$ satisfying $\mathbb{E}_I(I)=I$,
+    $\mathcal{D}'=I$, $\Phi'(I)=1$, and reproducing all finite-interval
+    expectations of $\omega$ via (\ref{eq:gvbs_finite_expectation}) with
+    $P=Q=I$ and denominator $1$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:gvbs_boundary_support_and_normalized_form,lem:upper_triangular_diagonal_periodic_support,thm:periodic_sector_representatives_exact_support,thm:powered_cyclic_primitive_resolution,thm:isometric_sector_ground_space_resolution,thm:blocked_primitive_supported_state_classification,lem:periodic_cyclic_sector_shift_average}
+    By Lemma~\ref{lem:gvbs_boundary_support_and_normalized_form} and
+    Lemma~\ref{lem:upper_triangular_diagonal_periodic_support}, $\omega$ is
+    supported on every positive-length interval in the ground space of a direct
+    sum of left-canonical periodic tensors of total dimension at most $k$.
+    Selecting pairwise gauge-phase inequivalent representatives and resolving
+    them into primitive cyclic sectors at their product period $L$ writes
+    $\omega$ as a convex combination of the transported blocked sector states.
+    Averaging both sides over $\operatorname{Fin} L$ using translation
+    invariance of $\omega$ and Lemma~\ref{lem:periodic_cyclic_sector_shift_average}
+    expresses $\omega$ as a convex combination of stationary states
+    $\omega_{E_a,\rho_a}$. Dropping zero-weight terms yields the faithful
+    direct-sum triple $(A',\rho')$, and
+    Lemma~\ref{lem:gvbs_boundary_support_and_normalized_form} produces the
+    normalized GVBS datum $G'$.
+\end{proof}
+
+\begin{definition}[Observable-generated auxiliary algebra and minimal auxiliary dimension]
+    \label{def:observable_generated_algebra_minimal_dim}
+    \lean{MPSTensor.heisenbergInsertion,
+        MPSTensor.observableGeneratedAlgebra,
+        MPSTensor.IsMinimalAuxiliaryDim}
+    \leanok
+    For an MPS tensor $A:\operatorname{Fin} d\to M_D(\mathbb{C})$, let
+    $\mathbb{E}_X(B)=\sum_{s,t}X_{st}A_s^* B A_t$ be its one-site Heisenberg
+    insertion. The \emph{observable-generated auxiliary $C^*$-subalgebra}
+    $\mathcal{A}(A)\subseteq M_D(\mathbb{C})$ is the $C^*$-subalgebra
+    generated by all iterated insertions
+    $(\mathbb{E}_{X_1}\circ\cdots\circ\mathbb{E}_{X_n})(I)$~\cite[Section~3,
+        lines~1457--1484]{Nachtergaele1996Spectral}. The tensor $A$ has
+    \emph{minimal auxiliary dimension} if every injective $\mathbb{C}$-algebra
+    homomorphism $\pi:\mathcal{A}(A)\to M_m(\mathbb{C})$ satisfies $D\le m$.
+\end{definition}
+
+\begin{lemma}[Word-product characterization and minimality of inequivalent periodic sums]
+    \label{lem:observable_algebra_minimality}
+    \lean{MPSTensor.observableGeneratedAlgebra_eq_adjoin_word_products,
+        MPSTensor.isMinimalAuxiliaryDim_of_orthogonal_idempotents,
+        MPSTensor.observableGeneratedAlgebra_eq_top_of_hasComplementaryFixedPointGap,
+        MPSTensor.isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum,
+        MPSTensor.exists_minimal_faithful_stationary_generators_of_leftCanonical}
+    \leanok
+    For every MPS tensor $A$, $\mathcal{A}(A)$ equals the $C^*$-subalgebra
+    generated by equal-length word products $A_w^* A_{w'}$ ($|w|=|w'|$). If
+    $\mathcal{A}(A)$ contains $D$ pairwise orthogonal nonzero idempotents, then
+    $A$ has minimal auxiliary dimension. In particular:
+    \begin{itemize}
+        \item Every primitive faithful tensor satisfies
+              $\mathcal{A}(A)=M_D(\mathbb{C})$ and has minimal auxiliary
+              dimension.
+        \item Every direct sum $A'=\bigoplus_a E_a$ of pairwise gauge-phase
+              inequivalent left-canonical periodic tensors has minimal
+              auxiliary dimension.
+        \item Every left-canonical stationary generating triple $(D,A,\rho)$
+              with nonzero positive semidefinite fixed point reduces to a
+              faithful triple $(D',A',\rho')$ with $0<D'\le D$, minimal
+              auxiliary dimension, and $\omega_{A',\rho'}=\omega_{A,\rho}$.
+    \end{itemize}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:ph_primitive_blocks_word_span,thm:powered_cyclic_primitive_resolution,thm:stationary_support_quasi_local_state_equality,thm:faithful_periodic_ground_space_presentation,thm:gvbs_boundary_limit_normalization}
+    Inducting on word length with matrix units $X=E_{st}$ identifies the
+    iterated insertions with the span of equal-length products $A_w^*A_{w'}$.
+    If $e_1,\dots,e_D\in\mathcal{A}(A)$ are pairwise orthogonal nonzero
+    idempotents and $\pi:\mathcal{A}(A)\to M_m(\mathbb{C})$ is injective,
+    choosing nonzero vectors in $\operatorname{ran}\pi(e_i)$ yields $D$
+    linearly independent vectors in $\mathbb{C}^m$, so $D\le m$. Resolving
+    $A'=\bigoplus_a E_a$ into pairwise inequivalent primitive cyclic sectors
+    at the product period $L$ and applying eventual simultaneous word-tuple
+    span produces both $I$ and the $D'$ rank-one diagonal matrix units of the
+    sectors in the span of length-$qL$ words of $A'$; multiplying by $I^*$
+    places all $D'$ orthogonal idempotents in $\mathcal{A}(A')$. For an
+    arbitrary left-canonical stationary triple $(A,\rho)$, compressing to the
+    support of $\rho$, decomposing into periodic corners, and applying
+    Theorem~\ref{thm:gvbs_boundary_limit_normalization} yields the minimal
+    faithful reduction.
+\end{proof}
+
+\begin{theorem}[Exact purity equivalence under minimal auxiliary dimension]
+    \label{thm:purity_iff_primitive_of_minimal_dim}
+    \lean{MPSTensor.isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxiliaryDim}
+    \leanok
+    Let $(D,A,\rho)$ be faithful left-canonical stationary generating data
+    ($\rho>0$, $\operatorname{Tr}\rho=1$, $E_A(\rho)=\rho$) with minimal
+    auxiliary dimension~\cite[Proposition~5.9]{Fannes1992Finitely}\cite[Section~3,
+        lines~1469--1484]{Nachtergaele1996Spectral}. Then the generated
+    quasi-local state $\omega_{A,\rho}$ is pure if and only if $(A,\rho)$ is
+    primitive.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:faithful_periodic_ground_space_presentation,thm:periodic_sector_representatives_exact_support,thm:blocked_primitive_supported_state_classification,thm:faithful_quasi_local_state_density_support,lem:observable_algebra_minimality}
+    Primitivity implies purity directly. Conversely, if $\omega_{A,\rho}$ is
+    pure, decompose $(A,\rho)$ into irreducible periodic corners $B_1,\dots,B_r$,
+    deduplicate them to pairwise inequivalent representatives, and resolve
+    into $s$ blocked primitive sectors at the product period $L$. Purity places
+    $\omega_{A,\rho}$ on a single blocked primitive sector $i_0$. Faithfulness
+    of $\rho$ then forces every blocked sector ground space $G_{B_i}(N)$ to lie
+    inside $G_{B_{i_0}}(N)$ for all $N$, contradicting asymptotic orthogonality
+    of inequivalent primitive sectors unless $s=1$. Hence there is a single
+    gauge-phase class of period $1$, so all $r$ corners are unitarily
+    gauge-phase equivalent to one period-$1$ corner $B_0$ of dimension $D_0$.
+    Equal-length phases cancel in $A_w^*A_{w'}$, so $\mathcal{A}(A)$ embeds
+    diagonally into $M_{D_0}(\mathbb{C})$ via $M\mapsto W_0^* M W_0$.
+    Minimality forces $D\le D_0$, whence $r=1$, $A$ is unitarily equivalent to
+    $B_0$, and $(A,\rho)$ is primitive.
+\end{proof}
+
+\begin{corollary}[Minimal faithful generators, local supports, pure primitivity, and parent gaps from raw GVBS limits]
+    \label{cor:gvbs_end_to_end_discharge}
+    \lean{MPSTensor.exists_minimal_faithful_generators_of_isGVBSBoundaryLimit,
+        MPSTensor.exists_local_support_and_density_of_isGVBSBoundaryLimit,
+        MPSTensor.exists_primitive_minimal_generators_of_isPure_isGVBSBoundaryLimit,
+        MPSTensor.exists_parent_interaction_and_gaps_of_isGVBSBoundaryLimit}
+    \leanok
+    Let $\omega$ be a translation-invariant GVBS boundary limit of raw GVBS
+    data $G=(W,\phi)$ of bond dimension $k$~\cite[Theorems~1.1--1.2,
+        Section~3, and Section~4, lines~1703--1738]{Nachtergaele1996Spectral}.
+    Then $\omega$ admits faithful left-canonical stationary generating data
+    $(D',A',\rho')$ with $0<D'\le k$, minimal auxiliary dimension, and
+    normalized GVBS representation $G'$ such that:
+    \begin{itemize}
+        \item For every interval length $n$, the finite-interval restriction of
+              $\omega$ is represented on every translate $[a,a+n)$ by a density
+              matrix $\sigma_n$ with $\operatorname{ran}\sigma_n=G_{A'}(n)$.
+        \item If $\omega$ is pure, then $(A',\rho')$ is primitive with
+              $\mathcal{A}(A')=M_{D'}(\mathbb{C})$ and unique trace-one
+              stationary density $\rho'$.
+        \item There exist a positive interaction $h$ of range $R>0$ with exact
+              open kernels $\ker H_{h,N}^{\mathrm{open}}=G_{A'}(N)$ for all
+              $N\ge R$, zero-energy membership $\omega\in\mathcal{F}_h$, a
+              uniform finite-volume gap $\delta>0$ at every length $N\ge 0$,
+              and a common infinite-volume commutator gap $\gamma>0$ in every
+              pure state $\varphi\in\mathcal{F}_h$.
+    \end{itemize}
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:gvbs_boundary_limit_normalization,lem:observable_algebra_minimality,thm:purity_iff_primitive_of_minimal_dim,thm:faithful_quasi_local_state_density_support,thm:faithful_generators_constructed_finite_quasi_local_gap}
+    Combine Theorem~\ref{thm:gvbs_boundary_limit_normalization} and
+    Lemma~\ref{lem:observable_algebra_minimality} to obtain minimal faithful
+    generators $(D',A',\rho')$ and normalized GVBS data $G'$. Applying
+    Lemma~\ref{thm:faithful_quasi_local_state_density_support} identifies all
+    local density ranges with $G_{A'}(n)$; applying
+    Theorem~\ref{thm:purity_iff_primitive_of_minimal_dim} and
+    Lemma~\ref{lem:observable_algebra_minimality} yields primitivity and
+    $\mathcal{A}(A')=M_{D'}(\mathbb{C})$ when $\omega$ is pure; and applying
+    Theorem~\ref{thm:faithful_generators_constructed_finite_quasi_local_gap}
+    produces the parent interaction, exact kernels, finite-volume gap, and
+    infinite-volume commutator gap.
+\end{proof}

@@ -20,10 +20,11 @@ length zero. The isometries and both letterwise intertwining identities are
 retained; repeated corners are not assumed inequivalent.
 
 **Scope restriction (supplied faithful generating data):** The periodic
-presentation theorem assumes a normalized tensor and a faithful stationary
-matrix. It does not derive generating data from an arbitrary GVBS boundary
-limit or invoke the minimality condition of Nachtergaele, Section 3. That
-separate passage is recorded in
+presentation theorem in this module takes a normalized tensor and a faithful
+stationary matrix as input. Deriving minimal faithful generators from an
+arbitrary raw GVBS boundary-limit presentation (Nachtergaele, Section 3) is
+formalized in `BoundaryLimitNormalization`, `MinimalAuxiliaryAlgebra`, and
+`GVBSMinimalGenerators`; see
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 
 Source context: Nachtergaele, arXiv:cond-mat/9410110, Section 3,

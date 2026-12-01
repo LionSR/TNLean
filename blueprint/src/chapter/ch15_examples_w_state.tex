@@ -532,13 +532,19 @@ trace illustrates this failure.
     Wielandt inequality shows that a translation-invariant representation of
     $\ket{W_N}$ with bond dimension $D$ requires $D^3\log D=\Omega(N)$, hence
     $D=\Omega(N^{1/(3+\delta)})$ for every $\delta>0$. As recorded
-    in~\cite{gap:rmp_w_state_ti_bound}, this unrestricted single-length bound
-    is outside the scope of the results here:
+    in~\cite{gap:rmp_w_state_ti_bound}, this quantitative rate remains open.
     Lemma~\ref{thm:w_state_canonical_bound} proves the conditional
     single-length bound of its source, Lemma~\ref{thm:w_state_prime_bound}
     establishes $D=\Omega(N^{1/5})$ at prime lengths, and
     Lemma~\ref{thm:w_state_no_small_divisor_bound} covers lengths with no
     divisor between $2$ and $D$.
+    Theorem~\ref{thm:w_state_unconditional_bound} proves an unconditional
+    single-length bound $N<\gcd(N,D!)B_D\le D!B_D$ at every positive length
+    $N$ (hence $D\to\infty$ as $N\to\infty$), sharpened by
+    Lemma~\ref{lem:w_state_period_divisor_bound} via the least common multiple
+    of divisors in $\{1,\ldots,D\}$, while
+    Theorem~\ref{thm:w_state_prime_pow_divisor_bound} gives the polynomial
+    sixth-degree estimate $p^e<DB_D$ for every prime-power divisor $p^e\mid N$.
 \end{remark}
 
 %% ===================================================================
@@ -679,4 +685,184 @@ trace illustrates this failure.
     so none divides $m$. For $m\ge2$ use the divisor bound; for $m=1$
     use $B_D>1$. Multiplication by $g>0$ gives
     (\ref{eq:w_state_squarefree_bound}), since $g\le D!$.
+\end{proof}
+
+\begin{lemma}[Blocked-length bound from primitive left-canonical sectors]
+    \label{lem:w_state_blocked_primitive_bound}
+    \lean{MPSTensor.lt_of_sum_mpv_eq_smul_wIndicator_blocked}
+    \leanok
+    \discussion{2947}
+    \uses{def:periodic_tensor,def:l_blk_injective,def:w_indicator,lem:eval_word_block}
+    Let $p>0$, $L_0>0$, and let $B_1,\ldots,B_r$ be left-canonical primitive
+    tensors (period $1$) on the blocked alphabet $\{0,1\}^p$ of positive bond
+    dimensions $D_1,\ldots,D_r$ with $\sum_j D_j\le D$, each $L_0$-block
+    injective. Let $c_1,\ldots,c_r\in\C$ and $c\ne0$. If for a block length
+    $M$ and every blocked configuration $\sigma$ of length $M$, with flattened
+    configuration $\widetilde\sigma$ of length $Mp$,
+    \begin{align}
+        \sum_{j=1}^r c_j V^{(M)}(B_j)_\sigma
+         & = c\ket{W_{Mp}}(\widetilde\sigma),
+        \label{eq:w_state_blocked_primitive_input}
+    \end{align}
+    then
+    \begin{align}
+        M & < 2\max\bigl\{L_0,\,3(D-1)(L_0+1)\bigr\}.
+        \label{eq:w_state_blocked_primitive_bound}
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpv_phase_class_data,thm:is_normal_tensor_of_is_normal_left_canonical,lem:bnt_direct_sum_block_separation_word_span,thm:ph_tp_word_span_propagation,lem:pgvwc07_cut_rank_lower_bound,lem:w_state_cut_rank,thm:w_state_two_product_states}
+    Suppose for contradiction that
+    $M\ge 2\max\{L_0,3(D-1)(L_0+1)\}$; since $L_0\ge 1$, this gives $M\ge 2$.
+    Partition the sectors into phase-equivalence classes using
+    Definition~\ref{def:mpv_phase_class_data}, absorbing each scalar-power
+    factor into the class coefficient $\gamma_i$, and discard classes with
+    $\gamma_i=0$. The remaining $r'\le r\le D$ representatives $B'_i$ are
+    pairwise not related by a gauge transformation and a phase, have positive
+    bond dimensions $D'_i$, and remain left-canonical, primitive, and
+    $L_0$-block injective.
+
+    Put $n_0=\max\{L_0,3(r'-1)(L_0+1)\}$, so $2n_0\le M$. For $r'\le 1$,
+    $L_0$-block injectivity propagates to every length $n\ge n_0$ by
+    Lemma~\ref{thm:ph_tp_word_span_propagation}. For $r'\ge 2$,
+    Lemma~\ref{thm:is_normal_tensor_of_is_normal_left_canonical} supplies the
+    self-overlap limit $1$, so
+    Lemmas~\ref{lem:bnt_direct_sum_block_separation_word_span}
+    and~\ref{thm:ph_tp_word_span_propagation} give full simultaneous word-tuple
+    span at every length $n\ge n_0$. Writing $M=n_0+R'$ with $R'\ge n_0$,
+    flattening a block concatenation $\sigma\tau$ produces the concatenation
+    $\widetilde\sigma\widetilde\tau$, so Lemma~\ref{lem:w_state_cut_rank} places
+    every slice of (\ref{eq:w_state_blocked_primitive_input}) in the
+    two-dimensional span of the flattened excitation indicators $u_1^{(n_0p)}$
+    and $u_0^{(n_0p)}$. Lemma~\ref{lem:pgvwc07_cut_rank_lower_bound} yields
+    $\sum_i (D'_i)^2\le 2$, forcing $r'\le 2$ and $D'_i=1$ for every $i$ (and
+    $M\ge 12\ge 3$ when $r'=2$).
+
+    Choose $z_i\in\C$ with $z_i^M=\gamma_i$, and restrict the blocked alphabet
+    to the two letters $a_0=0^p$ (zero excitations) and $a_1=10^{p-1}$ (one
+    excitation). Evaluating (\ref{eq:w_state_blocked_primitive_input}) on the
+    blocked words $a_1^m a_0^{M-m}$ for $1\le m\le\min\{3,M\}$ gives
+    \begin{align}
+        \sum_{i=1}^{r'} \bigl(z_i (B'_i)^{a_1}\bigr)^m
+        \bigl(z_i (B'_i)^{a_0}\bigr)^{M-m}
+         & =
+        \begin{cases}
+            c, & m=1,   \\
+            0, & m=2,3,
+        \end{cases}
+        \notag
+    \end{align}
+    which contradicts Lemma~\ref{thm:w_state_two_product_states}.
+\end{proof}
+
+\begin{theorem}[Unconditional single-length W-state bound]
+    \label{thm:w_state_unconditional_bound}
+    \lean{MPSTensor.lt_gcd_factorial_mul_of_mpv_eq_smul_wIndicator,
+        MPSTensor.lt_factorial_mul_of_mpv_eq_smul_wIndicator,
+        MPSTensor.lt_factorial_mul_of_isPeriodicWState,
+        MPSTensor.exists_length_forall_bondDim_gt_of_isPeriodicWState}
+    \leanok
+    \discussion{2947}
+    \uses{def:w_indicator,def:w_state_periodic_rep}
+    Let $N>0$, and let $A$ be any translation-invariant qubit tensor of bond
+    dimension $D$ whose periodic vector on $N$ sites is $c\ket{W_N}$ with
+    $c\ne0$. With $B_D$ as in (\ref{eq:w_state_divisor_threshold}),
+    \begin{align}
+        N & < \gcd(N,D!)\,B_D \le D!\,B_D.
+        \label{eq:w_state_unconditional_bound}
+    \end{align}
+    In particular, every exact periodic representation of $\ket{W_N}$ satisfies
+    $N<D!\,B_D$, and for every $D_0\in\N$ there exists $N_0\in\N$ such that
+    every periodic representation of $\ket{W_N}$ for $N\ge N_0$ has bond
+    dimension $D>D_0$.
+    % The factorial blocking factor and fifth-degree Wielandt threshold do not
+    % match the review's D^3 log D = Omega(N) bound, which remains deferred in
+    % gap:rmp_w_state_ti_bound.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:w_state_finite_length_primitive_blocks,lem:w_state_blocked_primitive_bound}
+    Put $p=\gcd(N,D!)$ and $M=N/p$.
+    Lemma~\ref{lem:w_state_finite_length_primitive_blocks} yields primitive
+    left-canonical blocks on $\{0,1\}^p$ with total bond dimension at most $D$
+    and common injectivity length $L_0=(D^2+1)^2$ satisfying
+    (\ref{eq:w_state_blocked_primitive_input}).
+    Lemma~\ref{lem:w_state_blocked_primitive_bound} gives $M<B_D$. Multiplying
+    by $p>0$ gives $N=pM<pB_D\le D!B_D$, since $p\le D!$. Taking $c=1$ yields
+    the bound for exact periodic W-state representations. Since $D!B_D$ is
+    monotone in $D$, setting $N_0=\max\{1,D_0!\,B_{D_0}\}$ forces $D>D_0$
+    whenever $N\ge N_0$.
+\end{proof}
+
+\begin{lemma}[Period-divisor and least-common-multiple W-state bounds]
+    \label{lem:w_state_period_divisor_bound}
+    \lean{MPSTensor.lt_mul_of_mpv_eq_smul_wIndicator_of_dvd_periods,
+        MPSTensor.lt_lcm_divisors_mul_of_mpv_eq_smul_wIndicator}
+    \leanok
+    \discussion{2947}
+    \uses{def:w_indicator}
+    Let $N>0$, and let $A$ be any translation-invariant qubit tensor of bond
+    dimension $D$ whose periodic vector on $N$ sites is $c\ket{W_N}$ with
+    $c\ne0$. If $b>0$ divides $N$ and every integer $m\in\{1,\ldots,D\}$
+    dividing $N$ also divides $b$, then $N<bB_D$, with $B_D$ as in
+    (\ref{eq:w_state_divisor_threshold}). In particular,
+    \begin{align}
+        N & < \operatorname{lcm}\bigl\{m\in\{1,\ldots,D\} : m\mid N\bigr\}\,B_D.
+        \label{eq:w_state_lcm_bound}
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:periodic_positive_decomposition,thm:periodic_period_le_bondDim,thm:pgvwc07_normalized_periodic_state_vector_decomposition,lem:periodic_family_blocking,thm:periodic_weighted_block_refinement,thm:wielandt_general,lem:eval_word_block,lem:w_state_blocked_primitive_bound}
+    Decompose $A$ into positive-weight left-canonical periodic blocks by
+    Lemma~\ref{thm:periodic_positive_decomposition}. Blocks whose period does
+    not divide $N$ vanish at length $N$ by
+    Theorem~\ref{thm:pgvwc07_normalized_periodic_state_vector_decomposition}.
+    Every surviving period satisfies $1\le m_k\le D$ by
+    Lemma~\ref{thm:periodic_period_le_bondDim} and therefore divides $b$.
+    Blocking by $b$ splits each surviving block into sectors of period
+    $m_k/\gcd(m_k,b)=1$ via Lemma~\ref{lem:periodic_family_blocking}; collecting
+    them with Lemma~\ref{thm:periodic_weighted_block_refinement} and applying
+    Theorem~\ref{thm:wielandt_general} yields primitive left-canonical sectors
+    with total bond dimension at most $D$ and common injectivity length
+    $(D^2+1)^2$. Lemma~\ref{lem:w_state_blocked_primitive_bound} bounds
+    $N/b<B_D$, so $N<bB_D$. Taking
+    $b=\operatorname{lcm}\{m\in\{1,\ldots,D\}:m\mid N\}$ verifies $b>0$,
+    $b\mid N$, and $m\mid b$ for every divisor $m\in\{1,\ldots,D\}$ of $N$,
+    giving (\ref{eq:w_state_lcm_bound}).
+\end{proof}
+
+\begin{theorem}[Sixth-degree bound for prime-power lengths and divisors]
+    \label{thm:w_state_prime_pow_divisor_bound}
+    \lean{MPSTensor.lt_mul_of_mpv_eq_smul_wIndicator_of_prime_pow,
+        MPSTensor.prime_pow_divisor_lt_of_mpv_eq_smul_wIndicator}
+    \leanok
+    \discussion{2947}
+    \uses{def:w_indicator}
+    Let $N>0$, and let $A$ be any translation-invariant qubit tensor of bond
+    dimension $D$ whose periodic vector on $N$ sites is $c\ket{W_N}$ with
+    $c\ne0$. For every prime $p$ and every $e\in\N$ such that $p^e\mid N$,
+    with $B_D$ as in (\ref{eq:w_state_divisor_threshold}),
+    \begin{align}
+        p^e & < D\,B_D
+        = 2D\max\bigl\{(D^2+1)^2,\,3(D-1)((D^2+1)^2+1)\bigr\}.
+        \label{eq:w_state_prime_pow_divisor_bound}
+    \end{align}
+    In particular, whenever $N=p^e$ is a prime power, $N<D\,B_D=O(D^6)$, so
+    $D=\Omega(N^{1/6})$ along prime powers.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:w_state_period_divisor_bound,lem:w_state_prime_divisor_bound}
+    First consider $N=p^e$. Evaluating at the single-excitation configuration
+    $\ket{10\cdots0}$ shows $D>0$, because a zero-dimensional trace vanishes.
+    Let $t$ be the largest integer in $\{0,\ldots,e\}$ such that $p^t\le D$, and
+    set $b=p^t$. Then $0<b\le D$ and $b\mid p^e$. Any divisor $m\le D$ of $p^e$
+    has the form $p^a$ with $a\le e$ and $p^a\le D$, whence $a\le t$ and
+    $m\mid b$. Lemma~\ref{lem:w_state_period_divisor_bound} therefore gives
+    $p^e<bB_D\le DB_D$. For a general length $N>0$ with $p^e\mid N$,
+    Lemma~\ref{lem:w_state_prime_divisor_bound} compresses $A$ without
+    increasing bond dimension to a periodic representation of a nonzero multiple
+    of $\ket{W_{p^e}}$, reducing to the prime-power case.
 \end{proof}

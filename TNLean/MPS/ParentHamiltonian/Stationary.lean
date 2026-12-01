@@ -8,10 +8,17 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.ParentHamiltonian.Stationary
 
+import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
 import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentFiniteGap
 import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
 import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentInteractionGap
 import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulPeriodicGroundSpace
+import TNLean.MPS.ParentHamiltonian.Stationary.GVBSBoundaryPresentation
+import TNLean.MPS.ParentHamiltonian.Stationary.GVBSMinimalGenerators
+import TNLean.MPS.ParentHamiltonian.Stationary.MinimalAuxiliaryAlgebra
+import TNLean.MPS.ParentHamiltonian.Stationary.PeriodicTranslationAverage
 import TNLean.MPS.ParentHamiltonian.Stationary.StationaryLocalSupport
 import TNLean.MPS.ParentHamiltonian.Stationary.StationaryParentFiniteGap
 import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression
+import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularDecomp
+import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularSupport

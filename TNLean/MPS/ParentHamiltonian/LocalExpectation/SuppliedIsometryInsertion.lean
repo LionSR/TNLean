@@ -18,9 +18,10 @@ trace-preserving normalization of those slices, and its Heisenberg insertion
 is trace-dual to the one-site physical observable transfer.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, equation defEA, lines
-1445--1450. These are coordinate identities for a supplied map. They do not
-construct normalized generating data from an arbitrary GVBS presentation or
-identify the source's ordering of multi-site expectations.
+1445--1450. These are coordinate identities for a supplied map; deriving
+normalized generating data from an arbitrary raw GVBS presentation is
+formalized separately in `BoundaryLimitNormalization` and
+`GVBSMinimalGenerators`.
 
 ## Source-ordered Heisenberg insertions and reversed physical products
 
@@ -31,8 +32,10 @@ source product of one-site observables is represented by their reversed
 physical tensor product. The empty product is included.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.5)--(3.6),
-lines 1436--1450. These are identities for supplied matrix generators;
-constructing them from an arbitrary GVBS presentation remains separate.
+lines 1436--1450. These are identities for supplied matrix generators; the
+construction of normalized minimal generators from an arbitrary raw GVBS
+boundary limit is formalized in `BoundaryLimitNormalization`,
+`MinimalAuxiliaryAlgebra`, and `GVBSMinimalGenerators`.
 -/
 
 open MPTensor

@@ -19,9 +19,11 @@ combination of their states transported to the original lattice, and every pure
 zero-energy state is one such constituent. No translation invariance of a
 competing state or purity of the generated state is assumed.
 
-**Scope restriction (supplied stationary generators):** The tensor and stationary
-matrix are supplied. Their construction from an arbitrary GVBS boundary-limit
-presentation remains separate; see
+**Scope restriction (supplied stationary generators):** The theorems in this
+module take a normalized tensor and a faithful stationary matrix as input.
+Constructing minimal faithful generators from an arbitrary raw GVBS
+boundary-limit presentation is formalized in `BoundaryLimitNormalization`,
+`MinimalAuxiliaryAlgebra`, and `GVBSMinimalGenerators`; see
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.1,

@@ -23,10 +23,14 @@ consequently all finite insertion expectations agree before and after
 compression. The conclusion concerns the state determined by the supplied
 matrix, rather than the full boundary spaces of the original tensor.
 
-**Scope restriction (supplied stationary generating data):** A normalized
-tensor and a nonzero positive stationary matrix are supplied. No generating
-representation of an arbitrary GVBS boundary limit is constructed here;
-that separate passage is recorded in
+**Scope restriction (supplied stationary generating data and compressed range):**
+The declarations in this module take a normalized tensor and a nonzero positive
+stationary matrix as input; the density range is identified with the compressed
+tensor's boundary space, and no equality with the original uncompressed tensor's
+full boundary space is asserted. Constructing minimal faithful generating data
+from an arbitrary raw GVBS boundary limit (1.1) is formalized in
+`BoundaryLimitNormalization`, `MinimalAuxiliaryAlgebra`, and
+`GVBSMinimalGenerators`; see
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 
 Source context: Nachtergaele, arXiv:cond-mat/9410110, Section 3,
@@ -44,16 +48,10 @@ finite interval restriction of the original state has a density whose range
 is exactly the boundary space of the compressed tensor. The same density
 represents every translation of that interval, including the empty interval.
 
-**Scope restriction (supplied stationary generating data):** The tensor and
-its nonzero positive stationary matrix are supplied. Constructing generating
-data from an arbitrary GVBS boundary limit remains separate; see
-docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
-The density range is identified with the compressed tensor boundary space;
-no equality with the original tensor's full boundary space is asserted.
-
 Source context: Nachtergaele, arXiv:cond-mat/9410110,
 equations (3.1)--(3.2b), and the local density support identification at
-lines 1724--1738 in Section 4.
+lines 1724--1738 in Section 4. See the module docstring for the compressed-range
+scope and the raw GVBS boundary-limit derivation in `GVBSMinimalGenerators`.
 
 It also contains the following results.
 
@@ -265,12 +263,6 @@ positive generating data sets implies equality of their continuous quasi-local
 functionals. The bond dimensions may differ. In particular, compression to
 the support of a nonzero positive stationary matrix preserves the actual
 quasi-local state, as well as its finite insertion expectations.
-
-**Scope restriction (supplied stationary generating data):** The support
-compression consequence assumes a tensor and a nonzero positive stationary
-matrix. It does not construct these generators from an arbitrary GVBS
-boundary limit; that passage is recorded in
-docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 
 Source context: Nachtergaele, arXiv:cond-mat/9410110, Section 3,
 equations (3.1)--(3.2b), and lines 1394--1467, the generating representation.

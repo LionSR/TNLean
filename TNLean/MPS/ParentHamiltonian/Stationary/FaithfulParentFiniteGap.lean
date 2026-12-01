@@ -22,10 +22,12 @@ states. The energy is the literal finite-volume commutator limit along any
 exhaustion with both boundary margins diverging. The tensor itself need not
 be irreducible, primitive, or periodic.
 
-**Scope restriction (supplied faithful generating data):** A normalized tensor
-and a faithful stationary matrix are supplied. The result does not construct
-these data from an arbitrary GVBS boundary limit. That separate passage is
-recorded in
+**Scope restriction (supplied faithful generating data):** The theorems in this
+module take a normalized tensor and a faithful stationary matrix as input.
+Deriving minimal faithful generators and parent-interaction gaps directly from
+an arbitrary raw GVBS boundary-limit presentation is formalized in
+`BoundaryLimitNormalization`, `MinimalAuxiliaryAlgebra`, and
+`GVBSMinimalGenerators`; see
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 
 Source context: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2,
@@ -36,15 +38,10 @@ and the infinite-volume argument in Section 6, lines 2649--2675.
 
 Normalized tensors with a faithful stationary matrix have exact canonical
 parent kernels at every sufficiently large interaction range. The same
-canonical interaction has a uniform finite-volume gap above the kernel at every original
-length, and a common literal infinite-volume commutator gap in all pure
+canonical interaction has a uniform finite-volume gap above the kernel at every
+original length, and a common literal infinite-volume commutator gap in all pure
 zero-energy states. The generated stationary state itself has zero energy;
 its purity is not assumed.
-
-**Scope restriction (supplied stationary generators):** The normalized
-tensor and faithful stationary matrix are supplied. Their construction from
-an arbitrary GVBS boundary-limit presentation remains separate; see
-docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorems 1.1--1.2,
 Lemma existenceinteraction, lines 2195--2230, and Section 6.
@@ -57,11 +54,6 @@ has a uniform finite-volume gap at every original chain length. The same
 given interaction also has a common literal infinite-volume commutator gap
 in every pure zero-energy state. The local kernel is not assumed to equal the
 boundary space at the interaction range.
-
-**Scope restriction (supplied stationary generators):** The generators are
-supplied; their construction from an arbitrary GVBS boundary-limit
-presentation remains separate. See
-docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2,
 lines 933--947, and Section 6, lines 2593--2675.

@@ -25,6 +25,7 @@ import TNLean.MPS.Examples.PVBS.WStateBlocking
 import TNLean.MPS.Examples.PVBS.WStateCanonicalBound
 import TNLean.MPS.Examples.PVBS.WStateDivisorBound
 import TNLean.MPS.Examples.PVBS.WStatePeriodic
+import TNLean.MPS.Examples.PVBS.WStateUnconditionalBound
 
 /-!
 # Product vacua with boundary states and the W state
