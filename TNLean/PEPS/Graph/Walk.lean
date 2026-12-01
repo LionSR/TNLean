@@ -11,8 +11,11 @@ Authors: TNLean contributors
 import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
 import TNLean.PEPS.Graph.Walk.TorusDualHomotopy
 import TNLean.PEPS.Graph.Walk.TorusDualHomotopyAvoidance
+import TNLean.PEPS.Graph.Walk.TorusDualHomotopyDecision
 import TNLean.PEPS.Graph.Walk.TorusDualPath
+import TNLean.PEPS.Graph.Walk.TorusDualPresentation
 import TNLean.PEPS.Graph.Walk.TorusDualRectangle
 import TNLean.PEPS.Graph.Walk.TorusDualWinding
 import TNLean.PEPS.Graph.Walk.TorusIntegerStepWinding
+import TNLean.PEPS.Graph.Walk.TorusRestrictedHomotopyObstruction
 import TNLean.PEPS.Graph.Walk.TorusWalkWinding

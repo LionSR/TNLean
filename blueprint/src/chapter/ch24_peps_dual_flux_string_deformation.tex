@@ -485,3 +485,563 @@ of bonds incident to $s=(x+1,y+1)$.
 \input{chapter/ch24_peps_dual_rectangle}
 
 \input{chapter/ch24_peps_labelled_open_coefficient}
+
+\begin{definition}[Nonabelian dual seam word based at a vertex]%
+    \label{def:peps_based_dual_seam_word}
+    \lean{TNLean.PEPS.torusDualSeamWordAt,
+        TNLean.PEPS.torusDualSeamWord}
+    \leanok
+    \uses{def:peps_dual_flux_path}
+    Fix a primal support vertex $c=(c_x,c_y)\in X$ and two elements $u,v$ of an
+    arbitrary coefficient group. For positive steps $E_{x,y},N_{x,y}$ and
+    reverse steps $e^{-1}$, define
+    \begin{align}
+        \omega_c(E_{x,y}) & =u^{[x+1=c_x]},    &
+        \omega_c(N_{x,y}) & =v^{[y+1=c_y]},    &
+        \omega_c(e^{-1})  & =\omega_c(e)^{-1},
+        \label{eq:peps_dual_seam_step_word}
+    \end{align}
+    where brackets denote the zero-or-one indicator. The ordered seam word
+    $W_c(p)$ of a labelled dual path is defined by $W_c(\mathrm{nil})=1$ and
+    $W_c(pe)=W_c(p)\omega_c(e)$; write $W(p)=W_{(0,0)}(p)$ for the origin
+    specialization. This homotopy invariant is independent of any physical flux
+    insertion assigned to $p$.
+\end{definition}
+
+\begin{lemma}[Restricted moves preserve the based seam word]%
+    \label{lem:peps_dual_restricted_seam_word}
+    \lean{TNLean.PEPS.TorusDualHomotopy.seamWordAt_eq_of_not_mem,
+        TNLean.PEPS.TorusDualHomotopy.seamWord_eq_of_origin_not_mem}
+    \leanok
+    \uses{def:peps_based_dual_seam_word,def:peps_dual_flux_homotopy}
+    If $c\notin R$, then every generated homotopy $p\sim_R q$ satisfies
+    $W_c(p)=W_c(q)$ for every coefficient group and every choice of $u,v$.
+    In particular, $(0,0)\notin R$ implies $W(p)=W(q)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:peps_based_dual_seam_word,def:peps_dual_flux_homotopy}
+    Concatenation multiplies seam words, reversal inverts them, and backtracks
+    cancel by~(\ref{eq:peps_dual_seam_step_word}). Put $\epsilon=[x+1=c_x]$
+    and $\delta=[y+1=c_y]$. On an allowed square with support
+    $(x+1,y+1)\in R$, we have $(x+1,y+1)\ne c$, so at least one indicator
+    vanishes and
+    \begin{align}
+        W_c(\mathrm{EN}_{x,y})=u^\epsilon v^\delta
+        =v^\delta u^\epsilon=W_c(\mathrm{NE}_{x,y}).
+        \label{eq:peps_restricted_seam_square}
+    \end{align}
+    The origin statement is the case $c=(0,0)$.
+\end{proof}
+
+\begin{lemma}[A missing support vertex obstructs displacement completeness]%
+    \label{lem:peps_missing_support_obstruction}
+    \lean{TNLean.PEPS.torusDualSquareLoop_displacement_zero,
+        TNLean.PEPS.torusDualSquareLoop_obstructs_restricted_completeness,
+        TNLean.PEPS.torusDualSquareLoop_not_homotopic_of_support_excludes,
+        TNLean.PEPS.torusDualSquareLoop_not_homotopic_avoiding_origin}
+    \leanok
+    \uses{def:peps_dual_flux_displacement,def:peps_dual_flux_homotopy}
+    At arbitrary torus periods, every labelled dual square loop has lifted
+    displacement $(0,0)$. If $c\notin R$, the square loop surrounding $c$ is
+    not related to the constant path under $\sim_R$; for $c=(0,0)$ and
+    $R=X\setminus\{(0,0)\}$, any noncommuting pair $u,v$ in a coefficient group
+    detects this obstruction, and the unconditional statements construct two
+    noncommuting transpositions on three elements internally.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_dual_restricted_seam_word,def:peps_based_dual_seam_word,
+        def:peps_dual_flux_displacement,def:peps_dual_flux_homotopy}
+    The four step displacements of a dual square sum to $(0,0)$. Around
+    $c\notin R$, the based seam word of the surrounding square loop is the
+    commutator $uvu^{-1}v^{-1}$, whereas the constant path has word $1$.
+    Whenever $uv\ne vu$ (for instance $u=(01)$ and $v=(12)$ on three
+    elements), Lemma~\ref{lem:peps_dual_restricted_seam_word} rules out
+    contraction under $\sim_R$.
+\end{proof}
+
+\begin{lemma}[Uniform displacement completeness requires full support]%
+    \label{lem:peps_uniform_displacement_support}
+    \lean{TNLean.PEPS.torusDualHomotopy_displacement_complete_iff_support_univ}
+    \leanok
+    \uses{def:peps_dual_flux_homotopy,def:peps_dual_flux_displacement}
+    Let $R\subseteq X$ be the allowed primal square-move support. Every pair of
+    finite labelled dual paths $p,q:a\to b$ with $d(p)=d(q)$ satisfies
+    $p\sim_R q$ if and only if $R=X$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_missing_support_obstruction,
+        lem:peps_dual_full_support_classification}
+    Any vertex $c\notin R$ yields a zero-displacement square loop around $c$
+    that is not $R$-homotopic to the constant path by
+    Lemma~\ref{lem:peps_missing_support_obstruction}. Conversely, for $R=X$,
+    Lemma~\ref{lem:peps_dual_full_support_classification} supplies
+    $p\sim_X q$ whenever $d(p)=d(q)$.
+\end{proof}
+
+\begin{definition}[Locally flat reversible dual transport]%
+    \label{def:peps_dual_flat_transport}
+    \lean{TNLean.PEPS.TorusDualFlatTransport,
+        TNLean.PEPS.TorusDualFlatTransport.eval}
+    \leanok
+    \uses{def:peps_dual_flux_path,def:peps_dual_flux_homotopy}
+    Given $R\subseteq X$, assign a fibre $Y_a$ to each dual vertex $a\in X$ and
+    a map $F_e:Y_a\to Y_b$ to each labelled step $e:a\to b$ such that
+    $F_{e^{-1}}\circ F_e=\mathrm{id}_{Y_a}$ and
+    $F_{\mathrm{N}(x+1,y)}\circ F_{\mathrm{E}(x,y)}
+        =F_{\mathrm{E}(x,y+1)}\circ F_{\mathrm{N}(x,y)}$ whenever
+    $(x+1,y+1)\in R$. Define transport $F_p:Y_a\to Y_b$ along a dual path by
+    ordered composition of its step maps.
+\end{definition}
+
+\begin{lemma}[Restricted homotopy preserves locally flat transport]%
+    \label{lem:peps_dual_flat_transport_invariance}
+    \lean{TNLean.PEPS.TorusDualHomotopy.flatTransport_eval_eq}
+    \leanok
+    \uses{def:peps_dual_flat_transport,def:peps_dual_flux_homotopy}
+    Every generated homotopy $p\sim_R q$ preserves every locally flat
+    reversible transport, so $F_p(z)=F_q(z)$ for all $z\in Y_a$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:peps_dual_flat_transport,def:peps_dual_flux_homotopy}
+    Induct on $p\sim_R q$. Backtracks cancel by reversibility and allowed
+    squares preserve transport by local flatness. Composition respects
+    equality, and for reversal each $F_p$ is bijective with inverse
+    $F_{p^{-1}}$, giving
+    \begin{align}
+        F_q(F_{p^{-1}}z)=F_p(F_{p^{-1}}z)=z=F_q(F_{q^{-1}}z),
+        \label{eq:peps_flat_transport_reverse}
+    \end{align}
+    from which injectivity of $F_q$ yields $F_{p^{-1}}z=F_{q^{-1}}z$.
+\end{proof}
+
+\begin{lemma}[Completeness of locally flat transports]%
+    \label{lem:peps_dual_flat_transport_completeness}
+    \lean{TNLean.PEPS.torusDualHomotopy_iff_flatTransport}
+    \leanok
+    \uses{def:peps_dual_flat_transport,def:peps_dual_flux_homotopy}
+    At arbitrary torus periods, two parallel labelled dual paths $p,q:a\to b$
+    satisfy $p\sim_R q$ if and only if $F_p(z)=F_q(z)$ for every choice of
+    small vertex fibres $Y_v$ in the base universe, every locally flat
+    reversible transport $F$ on $R$, and every $z\in Y_a$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_dual_flat_transport_invariance}
+    Necessity is Lemma~\ref{lem:peps_dual_flat_transport_invariance}. For
+    sufficiency, define the path-class fibres and step actions based at $a$ by
+    \begin{align}
+        Y_b=\{\text{paths }a\to b\}/{\sim_R},\qquad
+        F_e([r])=[re],\qquad
+        F_p([1_a])=[p].
+        \label{eq:peps_flat_transport_path_classes}
+    \end{align}
+    Backtracks verify reversibility and allowed squares verify local flatness.
+    Evaluating the hypothesis at $[1_a]$ gives $[p]=[q]$, hence $p\sim_R q$.
+\end{proof}
+
+\begin{definition}[Native dual-path words]%
+    \label{def:peps_dual_path_word}
+    \lean{TNLean.PEPS.torusDualStepWord,
+        TNLean.PEPS.torusDualPathWord}
+    \leanok
+    \uses{def:peps_dual_flux_path}
+    In the free group $\mathrm{FG}(X\sqcup X)$ generated by one east and one
+    north letter at each native base vertex, assign east and north steps their
+    generators and west and south steps the corresponding inverses. Write
+    $W^{\rm FG}(p)$ for the reverse-ordered product along $p$, so
+    $W^{\rm FG}(pq)=W^{\rm FG}(q)W^{\rm FG}(p)$ and
+    $W^{\rm FG}(p^{-1})=W^{\rm FG}(p)^{-1}$.
+\end{definition}
+
+\begin{definition}[Fixed native root routes]%
+    \label{def:peps_dual_root_routes}
+    \lean{TNLean.PEPS.torusDualRootRoute,
+        TNLean.PEPS.torusDualRootRoute_zero}
+    \leanok
+    \uses{def:peps_dual_flux_path,def:peps_dual_rectangle_comb}
+    For $w,h>0$ and origin $o=(0,0)$, assign to each $v\in X$ the native comb
+    path $r_v:o\to v$ from Definition~\ref{def:peps_dual_rectangle_comb} using
+    least nonnegative coordinate representatives, with $r_o=\mathrm{nil}$.
+\end{definition}
+
+\begin{definition}[Finite presentation for allowed dual-square supports]%
+    \label{def:peps_dual_finite_presentation}
+    \lean{TNLean.PEPS.torusDualFaceWord,
+        TNLean.PEPS.torusDualPresentationRelators,
+        TNLean.PEPS.card_torusDualPresentationRelators_le}
+    \leanok
+    \uses{def:peps_dual_path_word,def:peps_dual_root_routes,
+        def:peps_dual_flux_homotopy}
+    For $w,h>0$ and $v\in X$, define the local face relator
+    $r_v^{\rm face}=W^{\rm FG}(\mathrm{EN}_v)W^{\rm FG}(\mathrm{NE}_v)^{-1}$.
+    Given $R\subseteq X$, let $\mathcal R_R$ consist of the root-route words
+    $W^{\rm FG}(r_v)$ for $v\in X$ together with $r_v^{\rm face}$ for all
+    $v\in X$ satisfying $v+(1,1)\in R$, so $|\mathcal R_R|\le 2|X|$. Write
+    $P_R=\mathrm{FG}(X\sqcup X)/\langle\!\langle\mathcal R_R\rangle\!\rangle$
+    and let $\pi_R:\mathrm{FG}(X\sqcup X)\to P_R$ be the quotient homomorphism.
+\end{definition}
+
+\begin{lemma}[Classification by the finite native presentation]%
+    \label{lem:peps_dual_finite_presentation_classification}
+    \lean{TNLean.PEPS.TorusDualHomotopy.presentation_word_eq,
+        TNLean.PEPS.torusDualHomotopy_iff_presentation_word_eq}
+    \leanok
+    \uses{def:peps_dual_finite_presentation,def:peps_dual_flux_homotopy}
+    For $w,h>0$, any finite support $R\subseteq X$, and parallel dual paths
+    $p,q:a\to b$,
+    \begin{align}
+        p\sim_R q\quad\Longleftrightarrow\quad
+        \pi_R(W^{\rm FG}(p))=\pi_R(W^{\rm FG}(q)).
+        \label{eq:peps_dual_finite_presentation_classification}
+    \end{align}
+    Separate native step labels are retained at periods one and two.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:peps_dual_path_word,def:peps_dual_root_routes,
+        def:peps_dual_finite_presentation,
+        lem:peps_dual_flat_transport_invariance,
+        lem:peps_dual_flat_transport_completeness}
+    Backtracks cancel in the free group and every allowed square relator
+    belongs to $\mathcal R_R$, so $p\sim_R q$ implies
+    $\pi_R(W^{\rm FG}(p))=\pi_R(W^{\rm FG}(q))$. Conversely, for any locally
+    flat transport $F$ on fibres $Y_v$, the root routes induce bijections
+    $T_v:Y_o\to Y_v$ with $T_o=\mathrm{id}$. Normalizing each step by
+    $e\mapsto T_b^{-1}F_eT_a\in\operatorname{Sym}(Y_o)$ sends every path $p$
+    to $T_b^{-1}F_pT_a$, sends every $W^{\rm FG}(r_v)$ to the identity, and
+    kills every allowed face relator by
+    Lemma~\ref{lem:peps_dual_flat_transport_invariance}. The resulting
+    homomorphism out of $P_R$ equates $T_b^{-1}F_pT_a$ and $T_b^{-1}F_qT_a$,
+    hence $F_p=F_q$. Lemma~\ref{lem:peps_dual_flat_transport_completeness}
+    concludes $p\sim_R q$.
+\end{proof}
+
+\begin{definition}[Reduced native edge words]%
+    \label{def:peps_dual_reduced_edge_word}
+    \lean{TNLean.PEPS.torusDualStepLetter,
+        TNLean.PEPS.torusDualPathLetters,
+        TNLean.PEPS.torusDualReducedWord,
+        TNLean.PEPS.torusDualEmptyHomotopyDecision,
+        TNLean.PEPS.torusDualPathLetters_word}
+    \leanok
+    \uses{def:peps_dual_flux_path,def:peps_dual_path_word}
+    Record each labelled step as a signed letter on $X\sqcup X$ and list the
+    letters of $p$ in reverse traversal order as $L(p)$, whose free-group
+    interpretation equals $W^{\rm FG}(p)$. Cancelling adjacent inverse letters
+    gives the reduced word $\operatorname{red}(p)$, and comparing reduced words
+    defines the Boolean value
+    $D_\varnothing(p,q)=[\,\operatorname{red}(p)=\operatorname{red}(q)\,]$.
+\end{definition}
+
+\begin{lemma}[Equal reduced words give a supported homotopy]%
+    \label{lem:peps_dual_reduced_word_sufficient}
+    \lean{TNLean.PEPS.torusDualHomotopy_of_reducedWord_eq}
+    \leanok
+    \uses{def:peps_dual_reduced_edge_word,def:peps_dual_flux_homotopy}
+    For $w,h>0$, any $R\subseteq X$, and parallel paths $p,q:a\to b$,
+    $\operatorname{red}(p)=\operatorname{red}(q)$ implies $p\sim_R q$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_dual_finite_presentation_classification,
+        def:peps_dual_reduced_edge_word}
+    Injectivity of free-group reduction gives $W^{\rm FG}(p)=W^{\rm FG}(q)$,
+    hence $\pi_R(W^{\rm FG}(p))=\pi_R(W^{\rm FG}(q))$, and
+    Lemma~\ref{lem:peps_dual_finite_presentation_classification} yields
+    $p\sim_R q$.
+\end{proof}
+
+\begin{lemma}[A finite decision for empty square support]%
+    \label{lem:peps_dual_empty_support_normal_form}
+    \lean{TNLean.PEPS.torusDualHomotopy_empty_iff_reducedWord_eq,
+        TNLean.PEPS.torusDualEmptyHomotopyDecision_eq_true}
+    \leanok
+    \uses{def:peps_dual_reduced_edge_word,def:peps_dual_flux_homotopy}
+    For $w,h>0$ and parallel dual paths $p,q:a\to b$,
+    \begin{align}
+        p\sim_\varnothing q
+        \quad\Longleftrightarrow\quad
+        \operatorname{red}(p)=\operatorname{red}(q)
+        \quad\Longleftrightarrow\quad
+        D_\varnothing(p,q)=\mathrm{true}.
+        \label{eq:peps_dual_empty_support_classification}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:peps_dual_path_word,lem:peps_dual_flat_transport_invariance,
+        lem:peps_dual_reduced_word_sufficient}
+    For the forward implication, left multiplication $F_e(z)=W^{\rm FG}(e)z$ on
+    the constant fibre $\mathrm{FG}(X\sqcup X)$ is reversible and vacuously
+    flat on $\varnothing$, with $F_p(1)=W^{\rm FG}(p)$.
+    Lemma~\ref{lem:peps_dual_flat_transport_invariance} gives
+    $W^{\rm FG}(p)=W^{\rm FG}(q)$ and hence equal reduced words.
+    Lemma~\ref{lem:peps_dual_reduced_word_sufficient} gives the converse.
+\end{proof}
+
+\begin{definition}[Elementary native face substitutions]%
+    \label{def:peps_dual_face_generator_elimination}
+    \lean{TNLean.PEPS.torusDualWestFaceElimination,
+        TNLean.PEPS.torusDualSouthFaceElimination}
+    \leanok
+    \uses{def:peps_dual_path_word,def:peps_dual_finite_presentation}
+    For a dual square with lower-left base $v\in X$, denote its bottom, right,
+    left, and top positive generators in $\mathrm{FG}(X\sqcup X)$ by
+    $A,B,C,D$, so its face relator is $r_v^{\rm face}=BAC^{-1}D^{-1}$.
+    Define free-group endomorphisms $\sigma_v^{\rm W}$ and $\sigma_v^{\rm S}$
+    fixing all other generators by
+    \begin{align}
+        \sigma_v^{\rm W}(C) & =D^{-1}BA, &
+        \sigma_v^{\rm S}(A) & =B^{-1}DC.
+        \label{eq:peps_dual_face_generator_substitution}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Removal and locality of a native face relation]%
+    \label{lem:peps_dual_face_elimination_locality}
+    \lean{TNLean.PEPS.torusDualWestFaceElimination_face,
+        TNLean.PEPS.torusDualSouthFaceElimination_face,
+        TNLean.PEPS.torusDualWestFaceElimination_face_eq,
+        TNLean.PEPS.torusDualSouthFaceElimination_face_eq}
+    \leanok
+    \uses{def:peps_dual_face_generator_elimination}
+    Let $w,h>0$. If $w>1$, then $\sigma_v^{\rm W}(r_v^{\rm face})=1$; if $h>1$,
+    then $\sigma_v^{\rm S}(r_v^{\rm face})=1$. At arbitrary positive periods,
+    $\sigma_v^{\rm W}(r_u^{\rm face})=r_u^{\rm face}$ whenever $u\ne v$ and
+    $u+(1,0)\ne v$, while $\sigma_v^{\rm S}(r_u^{\rm face})=r_u^{\rm face}$
+    whenever $u\ne v$ and $u+(0,1)\ne v$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:peps_dual_face_generator_elimination}
+    The transverse period bound makes the opposite parallel side generators
+    distinct, giving
+    \begin{align}
+        BA(D^{-1}BA)^{-1}D^{-1}=1,\qquad
+        B(B^{-1}DC)C^{-1}D^{-1}=1.
+        \label{eq:peps_dual_face_elimination_cancellation}
+    \end{align}
+    Only the two faces sharing the eliminated generator contain it, so the
+    stated base inequalities leave all four letters of $r_u^{\rm face}$ fixed.
+\end{proof}
+
+\begin{lemma}[Flat representations are preserved by native face elimination]%
+    \label{lem:peps_dual_face_elimination_representations}
+    \lean{TNLean.PEPS.torusDualWestFaceElimination_preserves_flatRepresentation,
+        TNLean.PEPS.torusDualSouthFaceElimination_preserves_flatRepresentation}
+    \leanok
+    \uses{def:peps_dual_face_generator_elimination}
+    For $w,h>0$, any group $H$, and any homomorphism
+    $\varphi:\mathrm{FG}(X\sqcup X)\to H$ with $\varphi(r_v^{\rm face})=1$,
+    both $\varphi\circ\sigma_v^{\rm W}=\varphi$ and
+    $\varphi\circ\sigma_v^{\rm S}=\varphi$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:peps_dual_face_generator_elimination}
+    The flatness condition $\varphi(r_v^{\rm face})=1$ rearranges to
+    $\varphi(B)\varphi(A)=\varphi(D)\varphi(C)$, which yields
+    \begin{align}
+        \varphi(C) & =\varphi(D)^{-1}\varphi(B)\varphi(A), &
+        \varphi(A) & =\varphi(B)^{-1}\varphi(D)\varphi(C).
+        \label{eq:peps_dual_face_elimination_flat_equation}
+    \end{align}
+    Both substitutions therefore preserve $\varphi$ on every generator.
+\end{proof}
+
+\begin{lemma}[Finite face substitutions preserve flat representations]%
+    \label{lem:peps_dual_face_elimination_sequence}
+    \lean{TNLean.PEPS.torusDualFaceEliminationSequence,
+        TNLean.PEPS.torusDualFaceEliminationSequence_preserves_flatRepresentation}
+    \leanok
+    \uses{def:peps_dual_face_generator_elimination}
+    For any finite list $l$ of tagged face bases (west or south), let
+    $\Sigma_l$ be the composition of the corresponding elementary substitutions
+    with the tail acting after the head. If $w,h>0$ and
+    $\varphi(r_v^{\rm face})=1$ for every listed base $v$, then
+    $\varphi\circ\Sigma_l=\varphi$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_dual_face_elimination_representations}
+    Induction on $l$ applies
+    Lemma~\ref{lem:peps_dual_face_elimination_representations} at the head and
+    the induction hypothesis on the tail:
+    $\varphi\circ(\Sigma_{\rm tail}\circ\sigma)
+        =(\varphi\circ\Sigma_{\rm tail})\circ\sigma=\varphi\circ\sigma=\varphi$.
+\end{proof}
+
+\begin{lemma}[Finite face elimination for every proper support]%
+    \label{lem:peps_dual_finite_face_elimination}
+    \lean{TNLean.PEPS.exists_torusDualFaceEliminationSequence}
+    \leanok
+    \uses{lem:peps_dual_face_elimination_sequence}
+    Let $w,h>0$ and let $R\subsetneq X$ be a proper allowed primal square
+    support. There exists a finite tagged list $l$ of length at most $|X|$ such
+    that $v+(1,1)\in R$ for every $(v,b)\in l$ and
+    $\Sigma_l(r_v^{\rm face})=1$ for every $v\in X$ with $v+(1,1)\in R$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_dual_face_elimination_locality}
+    Pick $c\notin R$, put $o=c-(1,1)$, and rank face bases by the sum of their
+    least nonnegative shifted representatives,
+    \begin{align}
+        \kappa(v)=\overline{v_1-o_1}+\overline{v_2-o_2}.
+        \label{eq:peps_dual_face_elimination_rank}
+    \end{align}
+    Every allowed face base $v\ne o$ has $\kappa(v)>0$. By strong induction on
+    the remaining allowed face set $S$, choose $v\in S$ minimizing $\kappa$.
+    If $\overline{v_1-o_1}>0$, then $w>1$ and west elimination kills
+    $r_v^{\rm face}$; otherwise $\overline{v_2-o_2}>0$, so $h>1$ and south
+    elimination kills $r_v^{\rm face}$. In either case the only other face
+    sharing the removed edge has strictly smaller rank and hence lies outside
+    $S$, so Lemma~\ref{lem:peps_dual_face_elimination_locality} fixes every
+    remaining relator $r_u^{\rm face}$ ($u\in S\setminus\{v\}$) before the
+    recursive sequence $\Sigma_{\rm tail}$ kills it.
+\end{proof}
+
+\begin{lemma}[A finite face certificate classifies parallel paths]%
+    \label{lem:peps_dual_face_certificate_classification}
+    \lean{TNLean.PEPS.torusDualHomotopy_iff_faceElimination_word_eq}
+    \leanok
+    \uses{def:peps_dual_path_word,def:peps_dual_flux_homotopy,
+        lem:peps_dual_face_elimination_sequence}
+    Let $w,h>0$ and $R\subseteq X$. If a tagged list $l$ uses only faces with
+    $v+(1,1)\in R$ and satisfies $\Sigma_l(r_v^{\rm face})=1$ for all $v$ with
+    $v+(1,1)\in R$, then every pair of parallel paths $p,q:a\to b$ satisfies
+    \begin{align}
+        p\sim_R q\quad\Longleftrightarrow\quad
+        \Sigma_l(W^{\rm FG}(p))=\Sigma_l(W^{\rm FG}(q)).
+        \label{eq:peps_dual_face_certificate_classification}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_dual_flat_transport_invariance,
+        lem:peps_dual_face_elimination_sequence,
+        lem:peps_dual_finite_presentation_classification,
+        def:peps_dual_finite_presentation}
+    Left multiplication $F_e(z)=\Sigma_l(W^{\rm FG}(e))z$ defines a reversible
+    transport flat on all allowed squares, so
+    Lemma~\ref{lem:peps_dual_flat_transport_invariance} proves the forward
+    implication. For the converse, $\pi_R$ kills every face relator in $R$, so
+    Lemma~\ref{lem:peps_dual_face_elimination_sequence} gives
+    $\pi_R\circ\Sigma_l=\pi_R$; equal images under $\Sigma_l$ therefore yield
+    equal images under $\pi_R$, and
+    Lemma~\ref{lem:peps_dual_finite_presentation_classification} concludes
+    $p\sim_R q$.
+\end{proof}
+
+\begin{lemma}[A reduced-word normal form for every proper square support]%
+    \label{lem:peps_dual_proper_support_normal_form}
+    \lean{TNLean.PEPS.exists_torusDualProperSupportNormalForm}
+    \leanok
+    \uses{def:peps_dual_path_word,def:peps_dual_flux_homotopy,
+        lem:peps_dual_face_elimination_sequence}
+    Let $w,h>0$ and $R\subsetneq X$. There exists a tagged list $l$ of length
+    at most $|X|$, using only allowed faces, such that for all parallel dual
+    paths $p,q:a\to b$,
+    \begin{align}
+        p\sim_R q
+        \quad\Longleftrightarrow\quad
+        \operatorname{red}(\Sigma_l(W^{\rm FG}(p)))
+        =\operatorname{red}(\Sigma_l(W^{\rm FG}(q))).
+        \label{eq:peps_dual_proper_support_normal_form}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_dual_finite_face_elimination,
+        lem:peps_dual_face_certificate_classification}
+    Lemma~\ref{lem:peps_dual_finite_face_elimination} provides $l$ and
+    Lemma~\ref{lem:peps_dual_face_certificate_classification} reduces
+    $p\sim_R q$ to $\Sigma_l(W^{\rm FG}(p))=\Sigma_l(W^{\rm FG}(q))$, which is
+    equivalent to equality of reduced free-group words.
+\end{proof}
+
+\begin{definition}[Computable native face certificates and search]%
+    \label{def:peps_dual_computed_face_plan}
+    \lean{TNLean.PEPS.torusDualFacePlanCheck,
+        TNLean.PEPS.torusDualFacePlanCheck_eq_true,
+        TNLean.PEPS.torusDualComputedFacePlan}
+    \leanok
+    \uses{lem:peps_dual_face_elimination_sequence,
+        def:peps_dual_reduced_edge_word}
+    For $w,h>0$ and $R\subseteq X$, let $C_R(l)$ be the Boolean certificate
+    testing $|l|\le|X|$, $v+(1,1)\in R$ for every $(v,b)\in l$, and
+    $\operatorname{red}(\Sigma_l(r_v^{\rm face}))=[]$ for every $v\in X$ with
+    $v+(1,1)\in R$; this holds exactly when $l$ satisfies the length, support,
+    and vanishing-relator conditions of
+    Lemma~\ref{lem:peps_dual_finite_face_elimination}.
+
+    Define the computed plan $l_R$ as follows: return $[]$ if $R=X$; otherwise
+    pick the first excluded face base in coordinate order, sort allowed bases
+    by nondecreasing shifted rank~(\ref{eq:peps_dual_face_elimination_rank}),
+    tag each base west when its first shifted coordinate is positive and south
+    otherwise, and return this greedy candidate if $C_R$ accepts it. If $C_R$
+    rejects it, run a depth-bounded search over all tagged native lists up to
+    length $|X|$, returning the first prefix accepted by $C_R$ (or $[]$ if
+    none is found).
+\end{definition}
+
+\begin{lemma}[The computed plan is certified for every proper support]%
+    \label{lem:peps_dual_computed_face_plan}
+    \lean{TNLean.PEPS.torusDualComputedFacePlan_spec}
+    \leanok
+    \uses{def:peps_dual_computed_face_plan}
+    For $w,h>0$ and every proper support $R\subsetneq X$, the computed plan
+    $l_R$ satisfies $|l_R|\le|X|$, $v+(1,1)\in R$ for all $(v,b)\in l_R$, and
+    $\Sigma_{l_R}(r_v^{\rm face})=1$ for every $v\in X$ with $v+(1,1)\in R$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_dual_finite_face_elimination,
+        def:peps_dual_computed_face_plan}
+    If the greedy candidate passes $C_R$, the certificate equivalence yields
+    all three properties. Otherwise, induction on search depth shows that any
+    returned list passes $C_R$, while failure from prefix $u$ at depth $n$
+    implies $C_R(us)\ne\mathrm{true}$ for every suffix $s$ with $|s|\le n$.
+    Since every tagged native face is enumerated and
+    Lemma~\ref{lem:peps_dual_finite_face_elimination} provides a valid list of
+    length at most $|X|$, the search from the empty prefix cannot fail.
+\end{proof}
+
+\begin{definition}[An executable homotopy decision]%
+    \label{def:peps_dual_homotopy_decision}
+    \lean{TNLean.PEPS.torusDualHomotopyDecision}
+    \leanok
+    \uses{def:peps_dual_computed_face_plan,def:peps_dual_reduced_edge_word,
+        def:peps_dual_flux_displacement}
+    For $w,h>0$, $R\subseteq X$, and finite parallel labelled dual paths
+    $p,q:a\to b$, define the computable Boolean decision
+    \begin{align}
+        D_R(p,q)=
+        \begin{cases}
+            [\,d(p)=d(q)\,],                                     & R=X,    \\
+            [\,\operatorname{red}(\Sigma_{l_R}(W^{\rm FG}(p)))
+            =\operatorname{red}(\Sigma_{l_R}(W^{\rm FG}(q)))\,], & R\ne X,
+        \end{cases}
+        \label{eq:peps_dual_homotopy_decision}
+    \end{align}
+    reading $W^{\rm FG}(p)$ and $W^{\rm FG}(q)$ from their finite signed native
+    letter lists.
+\end{definition}
+
+\begin{lemma}[The algorithm decides every finite square support]%
+    \label{lem:peps_dual_homotopy_decision}
+    \lean{TNLean.PEPS.torusDualHomotopyDecision_eq_true}
+    \leanok
+    \uses{def:peps_dual_homotopy_decision,def:peps_dual_flux_homotopy}
+    For $w,h>0$, every finite support $R\subseteq X$, and all parallel labelled
+    dual paths $p,q:a\to b$,
+    \begin{align}
+        D_R(p,q)=\mathrm{true}\quad\Longleftrightarrow\quad p\sim_R q.
+        \label{eq:peps_dual_homotopy_decision_correct}
+    \end{align}
+    Periods one and two are included; winding and missing-face obstructions are
+    retained.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_dual_full_support_classification,
+        lem:peps_dual_computed_face_plan,
+        lem:peps_dual_face_certificate_classification,
+        def:peps_dual_reduced_edge_word}
+    When $R=X$, Lemma~\ref{lem:peps_dual_full_support_classification} yields
+    (\ref{eq:peps_dual_homotopy_decision_correct}). When $R\ne X$,
+    Lemma~\ref{lem:peps_dual_computed_face_plan} certifies $l_R$,
+    Definition~\ref{def:peps_dual_reduced_edge_word} identifies the letter
+    lists with $W^{\rm FG}(p)$ and $W^{\rm FG}(q)$, and
+    Lemma~\ref{lem:peps_dual_face_certificate_classification} together with
+    injectivity of free-group reduction gives
+    (\ref{eq:peps_dual_homotopy_decision_correct}).
+\end{proof}
