@@ -1,0 +1,575 @@
+% Source: Garre-Rubio--Lootens--Molnar, arXiv:2203.12563v3, REsubmission.tex,
+% Sections 3--5 (lines 640--761, 1211--1331, 1387--1551, and 1582--1777) and
+% Appendix A.
+
+\chapter{Phase classification of symmetric states and exact group reductions}
+\label{ch:mpo_phase_capstone}
+
+This chapter assembles the symmetric path constructions, endpoint attachments,
+normality criteria, and fixed-bond invariance results of
+Chapters~\ref{ch:mpo_boundaries} and~\ref{ch:mpo_interpolation} into a scoped
+phase classification for injective states with matrix product operator
+symmetry~\cite{GarreRubio2023MPOSym}, connects exact arbitrary-boundary group
+reconstructions directly to the closed-group on-site theorem and the
+boundary-dressed cohomological classification, and extends periodic
+operator--Hamiltonian commutation to the arbitrary-alphabet block-injective
+interpolation.
+Theorem~\ref{thm:mpo_cap_injective_phase_classification} packages the scoped
+injective phase classification,
+Theorem~\ref{thm:mpo_cap_boundary_closed_onsite} proves that arbitrary-boundary
+closedness of a group operator family with $O_e=\Id$ forces bond dimension one,
+on-site action, and vanishing anomaly class in $H^3(G,\C^\times)$, and
+Theorem~\ref{thm:mpo_cap_exact_group_symbols} identifies the exact fusion and
+action coefficients with the boundary-dressed associator and permuted-block
+$L$-symbols.
+
+\section{Symmetric attachment of canonical endpoint parents}
+\label{sec:mpo_cap_endpoint_attachment}
+
+Let $A_p$ be one-site injective tensors of positive bond dimension $D_p$ and
+physical dimension $d_p$ ($p\in\{0,1\}$), with polar decompositions
+$A_p=U_p B_p$ and common physical space
+$\mathcal H=\C^{(D_0+D_1)^2}\oplus\C^{d_0}\oplus\C^{d_1}$ as in
+Section~\ref{sec:mpo_endpoint_parent_attachment}. Write $E_p:\C^{d_p}\to\mathcal H$
+for the full isometric embeddings, $\widetilde T_a$ for the common operators on
+$\mathcal H$ built from endpoint operators $(T_{0,a},T_{1,a})$ and exact action
+maps $(V_{p,a},W_{p,a})$, $h_p$ for the limiting mixed interactions, $k_p$ for
+the canonical two-site parents of $E_p A_p$, and $c_p(t)=(1-t)h_p+tk_p$ for the
+affine attachments of Definition~\ref{def:mpo_arbitrary_endpoint_attachment}.
+
+\begin{lemma}[Compatibility of the common operator with embedded endpoint states]
+    \label{lem:mpo_cap_endpoint_compat}
+    \lean{MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_arbitraryPhysicalMixedMPO_commonPhysicalEmbeddingLeft,
+        MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_arbitraryPhysicalMixedMPO_commonPhysicalEmbeddingRight,
+        MPSTensor.MPOSymmetry.isBoundaryCompatible_arbitraryPhysicalMixedMPO_commonPhysicalEmbeddingLeft,
+        MPSTensor.MPOSymmetry.isBoundaryCompatible_arbitraryPhysicalMixedMPO_commonPhysicalEmbeddingRight}
+    \leanok
+    \uses{def:mpo_arbitrary_mixed_operator,thm:mpo_physical_basis_action,def:glm_boundary_closedness}
+    Assume exact endpoint action decompositions
+    $T_p\cdot A_p=\sum_{\mu}W_{p,\mu}A_p V_{p,\mu}$ with
+    $V_{p,\mu}W_{p,\nu}=\delta_{\mu\nu}\Id_{D_p}$. On the embedded endpoint
+    tensors $E_p A_p$, the common operator $\widetilde T$ satisfies exact
+    biorthogonal action decompositions
+    \begin{align}
+        (\widetilde T\cdot E_p A_p)^r
+         & =\sum_{\mu=0}^{m-1}
+        \widetilde W_{p,\mu}(E_p A_p)^r\widetilde V_{p,\mu},
+        \qquad
+        \widetilde V_{p,\mu}\widetilde W_{p,\nu}=\delta_{\mu\nu}\Id_{D_p},
+        \label{eq:mpo_cap_endpoint_decomp}
+    \end{align}
+    where $\widetilde V_{p,\mu}$ and $\widetilde W_{p,\mu}$ embed $V_{p,\mu}$
+    and $W_{p,\mu}$ into the $p$th virtual summand of $\C^{\chi_0}\oplus\C^{\chi_1}$
+    and vanish on the opposite summand. In particular, $\widetilde T$ is
+    arbitrary-boundary compatible with $E_0A_0$ and $E_1A_1$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_support_invariance,thm:mpo_arbitrary_mixed_action}
+    On the square-alphabet space $\C^{(D_0+D_1)^2}$, the mixed operator restricts
+    on diagonal physical sectors to the polar-compressed endpoint operator
+    $T^{\mathrm{pol}}_p$, and the crossed sectors vanish on the single-sector
+    state $\widehat B_p$. Applying the isometric inclusion $J$ via
+    Lemma~\ref{thm:mpo_physical_basis_action} and using $E_p A_p=J\widehat B_p$
+    gives~(\ref{eq:mpo_cap_endpoint_decomp}). Exact biorthogonal action
+    decompositions with identical target tensor $E_p A_p$ immediately yield
+    arbitrary-boundary compatibility.
+\end{proof}
+
+\begin{lemma}[Commutation along the canonical parent attachments]
+    \label{lem:mpo_cap_attachment_commutation}
+    \lean{MPSTensor.MPOSymmetry.arbitraryPhysicalEndpointParentInteraction_commute_mpoWithBoundary_of_union,
+        MPSTensor.MPOSymmetry.arbitraryPhysicalMixedInteraction_commute_mpoWithBoundary_of_union,
+        MPSTensor.MPOSymmetry.arbitraryPhysicalEndpointAttachment_commute_mpoWithBoundary_of_union,
+        MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalEndpointAttachment_commute_mpo_of_union,
+        MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalEndpointAttachment_commute_mpo_of_dual_gauge,
+        MPSTensor.MPOSymmetry.union_adjoint_arbitraryPhysicalMixedMPO_of_scalarGram,
+        MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalEndpointAttachment_commute_mpo_of_scalarGram,
+        MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalEndpointAttachment_commute_mpo_of_fusion_lMatrix}
+    \leanok
+    \uses{lem:mpo_cap_endpoint_compat,def:mpo_arbitrary_endpoint_attachment,thm:glm_boundary_parent_local_family,lem:mpo_mixed_endpoint_gauge_family_commutation,lem:mpo_mixed_endpoint_fusion_adjoint_commutation}
+    Suppose a family $\{\widetilde T_a\}_{a\in\iota}$ of common operators has
+    adjoint-closed union of two-site boundary ranges: for every $a\in\iota$ and
+    every $X\in\MN{\chi_{0,a}+\chi_{1,a}}$, there exist $b\in\iota$ and
+    $Y\in\MN{\chi_{0,b}+\chi_{1,b}}$ with
+    $(O^2_{\widetilde T_a,X})^\dagger=O^2_{\widetilde T_b,Y}$. Then for every
+    $p\in\{0,1\}$, every $\gamma\in[0,1]$, every $t\in\R$, every $a\in\iota$,
+    and every boundary $X$,
+    \begin{align}
+        [k_p,O^2_{\widetilde T_a,X}]                 & =0, &
+        [\widetilde h_\gamma,O^2_{\widetilde T_a,X}] & =0, &
+        [c_p(t),O^2_{\widetilde T_a,X}]              & =0.
+        \label{eq:mpo_cap_attachment_local}
+    \end{align}
+    Consequently, on every ring of length $N\geq2$, the periodic attachment
+    Hamiltonian $C_{p,N}(t)$ commutes with every periodic common operator
+    $O^{(N)}_{\widetilde T_a}$. In particular, this holds under the
+    gauge-covariant dual-pair criterion of
+    Lemma~\ref{lem:mpo_mixed_endpoint_gauge_family_commutation}, under the
+    multiplicity-one periodic-adjoint scalar-Gram criterion, and under the
+    arbitrary-multiplicity unit-channel $L$-matrix criterion of
+    Lemma~\ref{lem:mpo_mixed_endpoint_fusion_adjoint_commutation}~\cite{gap:glm23_mixed_path_parent_commutation}.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_endpoint_compat,thm:glm_boundary_parent_local_family,thm:glm_boundary_embed_commutation,lem:mpo_mixed_endpoint_gauge_adjoint,lem:mpo_mixed_endpoint_slice_adjoint_derivation,lem:mpo_mixed_endpoint_fusion_adjoint_commutation}
+    By Lemma~\ref{lem:mpo_cap_endpoint_compat} and
+    Lemma~\ref{thm:glm_boundary_parent_local_family}, $k_p$ commutes with every
+    $O^2_{\widetilde T_a,X}$. On $(0,1)$, $\widetilde h_\gamma$ is the canonical
+    two-site parent of the enlarged mixed tensor, so the same theorem gives
+    $[\widetilde h_\gamma,O^2_{\widetilde T_a,X}]=0$ on $(0,1)$, and continuity of
+    $\gamma\mapsto\widetilde h_\gamma$ extends this to $[0,1]$, including
+    $h_p=\widetilde h_p$. Since $c_p(t)=h_p+t(k_p-h_p)$ is an affine combination
+    of two commuting terms, $[c_p(t),O^2_{\widetilde T_a,X}]=0$. Periodic
+    commutation follows by summing cyclic translates via
+    Lemma~\ref{thm:glm_boundary_embed_commutation}. The dual-gauge,
+    scalar-Gram, and unit-channel $L$-matrix criteria each supply the required
+    union adjoint closure.
+\end{proof}
+
+\begin{lemma}[Normality of the arbitrary-alphabet common operator]
+    \label{lem:mpo_cap_arbitrary_normality}
+    \lean{MPSTensor.MPOSymmetry.isNBlkInjective_changePhysicalBasis_of_isometry,
+        MPSTensor.MPOSymmetry.isNBlkInjective_arbitraryPhysicalMixedMPO_three,
+        MPSTensor.MPOSymmetry.isInjective_arbitraryPhysicalMixedMPO_of_multiplicity_one}
+    \leanok
+    \uses{def:mpo_arbitrary_mixed_operator,thm:mpo_mixed_normality,lem:mpo_mixed_normality_multiplicity_one}
+    Let $V:\C^d\to\C^e$ be an isometry ($V^\dagger V=\Id_d$). If an operator
+    tensor $M$ on $\C^d$ is $k$-site injective, then the conjugated tensor
+    $M'$ with physical slices $M^{\prime\,(i,j)}=\sum_{p,q}V_{ip}\overline{V_{jq}}M^{(p,q)}$
+    is also $k$-site injective. Consequently:
+    \begin{enumerate}
+        \item If $D_0,D_1,m>0$, both polar-compressed endpoint operators
+              $T^{\mathrm{pol}}_0,T^{\mathrm{pol}}_1$ are one-site injective,
+              and both endpoint action decompositions are biorthogonal, then
+              $\widetilde T$ is $3$-site injective (hence normal).
+        \item If $m=1$ and both $A_p$ and $T^{\mathrm{pol}}_p$ are one-site
+              injective with exact biorthogonal actions, then $\widetilde T$ is
+              already one-site injective~\cite{gap:glm23_mixed_operator_one_site_injectivity}.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_mixed_normality,lem:mpo_mixed_normality_multiplicity_one}
+    Since $V^\dagger V=\Id_d$, each letter of $M$ is recovered as
+    $M^{(a,b)}=\sum_{i,j}\overline{V_{ia}}V_{jb}M^{\prime\,(i,j)}$, so the
+    one-letter span of $M$ is contained in that of $M'$. Induction on word
+    length extends this inclusion to every $k$-letter span. Applying this to the
+    isometric common physical inclusion $J$ together with
+    Theorem~\ref{thm:mpo_mixed_normality} and
+    Lemma~\ref{lem:mpo_mixed_normality_multiplicity_one} yields both claims.
+\end{proof}
+
+\section{Scoped phase classification of injective symmetric states}
+\label{sec:mpo_cap_phase_classification}
+
+\begin{definition}[Symmetric gapped interaction path]
+    \label{def:mpo_cap_symmetric_path}
+    \lean{MPSTensor.MPOSymmetry.MPOSymmetricGappedInteractionPath,
+        MPSTensor.MPOSymmetry.MPOSymmetricGappedInteractionPath.reverse,
+        MPSTensor.MPOSymmetry.MPOSymmetricGappedInteractionPath.toPath,
+        MPSTensor.MPOSymmetry.MPOSymmetricGappedInteractionPath.trans,
+        MPSTensor.MPOSymmetry.arbitraryPhysicalMixedInteraction_norm_le_one}
+    \leanok
+    Given a symmetry family $\{O_a\}_{a\in\iota}$ on $\C^d$ and two two-site
+    interactions $h_0,h_1$, a symmetric gapped interaction path between $h_0$
+    and $h_1$ is a map $\gamma\mapsto h(\gamma)$ satisfying $h(0)=h_0$,
+    $h(1)=h_1$, continuity on $[0,1]$, Hermiticity and operator norm
+    $\|h(\gamma)\|\le 1$ on $[0,1]$, unique zero-energy periodic ground state
+    $\dim\ker H_N(\gamma)=1$, a uniform spectral gap $\delta>0$ independent of
+    $\gamma\in[0,1]$ and $N\ge 2$, and periodic commutation
+    $[H_N(\gamma),O^{(N)}_a]=0$ for all $\gamma\in[0,1]$, $a\in\iota$, and
+    $N\ge 2$~\cite[Section~5]{GarreRubio2023MPOSym}. Reversal
+    $t\mapsto h(1-t)$ and reparametrized concatenation preserve all properties,
+    taking the minimum of the two gap constants. The enlarged mixed
+    interaction satisfies $\|\widetilde h_\gamma\|\le 1$ for every $\gamma\in\R$.
+\end{definition}
+
+\begin{lemma}[Three-stage symmetric gapped path between embedded canonical parents]
+    \label{lem:mpo_cap_concatenated_path}
+    \lean{MPSTensor.MPOSymmetry.arbitraryPhysicalMixedCanonicalParentPath}
+    \leanok
+    \uses{def:mpo_cap_symmetric_path,thm:mpo_arbitrary_endpoint_attachment_gap,thm:mpo_arbitrary_uniform_path_gap,lem:mpo_cap_attachment_commutation}
+    Under the hypotheses of Lemma~\ref{lem:mpo_cap_attachment_commutation},
+    concatenating the reversed left attachment $c_0(1-t)$, the enlarged mixed
+    path $\widetilde h_\gamma$, and the right attachment $c_1(t)$ yields a
+    single symmetric gapped interaction path on $[0,1]$ connecting the embedded
+    canonical endpoint parent $k_0$ to $k_1$ with respect to the common
+    symmetry family $\{\widetilde T_a\}_{a\in\iota}$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_symmetric_path,thm:mpo_arbitrary_endpoint_attachment_properties,thm:mpo_arbitrary_endpoint_attachment_gap,thm:mpo_arbitrary_uniform_path_gap,lem:mpo_cap_attachment_commutation}
+    By Lemma~\ref{thm:mpo_arbitrary_endpoint_attachment_properties},
+    Theorem~\ref{thm:mpo_arbitrary_endpoint_attachment_gap}, and
+    Lemma~\ref{lem:mpo_cap_attachment_commutation}, both attachments $c_0$ and
+    $c_1$ are symmetric gapped interaction paths from $h_p$ to $k_p$. By
+    Theorem~\ref{thm:mpo_arbitrary_uniform_path_gap} and
+    Lemma~\ref{lem:mpo_cap_attachment_commutation}, $\widetilde h_\gamma$ is a
+    symmetric gapped interaction path from $h_0$ to $h_1$. Reversing $c_0$ and
+    applying two concatenations of Definition~\ref{def:mpo_cap_symmetric_path}
+    produces the desired path from $k_0$ to $k_1$.
+\end{proof}
+
+\begin{lemma}[Fixed-bond differentiable necessity for single-block $L$-symbols]
+    \label{lem:mpo_cap_fixed_bond_necessity}
+    \lean{MPSTensor.MPOSymmetry.exists_singleBlock_actionLMatrix_regauge_of_hasDerivAt}
+    \leanok
+    \uses{def:glm_boundary_action_l_matrix,thm:glm_boundary_action_l_exists,lem:glm_l_path_frame}
+    Let $\{O_a\}_{a=0}^{r-1}$ be fixed operator tensors with exact biorthogonal
+    fusion decompositions $(V^F,W^F)$, let $U\subseteq\R$ be open and
+    preconnected, and let $\gamma\mapsto A(\gamma)$ be a family of one-site
+    injective single-block tensors of fixed positive bond dimension $D$ on $U$
+    admitting exact biorthogonal action decompositions $(V^A(\gamma),W^A(\gamma))$
+    with constant multiplicities $m_a$. Suppose every analysis map
+    $V^A_a(\gamma)$ is differentiable on $U$ with derivative lying in the linear
+    span of $\{V^A_{a,i'}(\gamma)\}_{i'=0}^{m_a-1}$:
+    \begin{align}
+        \frac{\mathrm d}{\mathrm d\gamma}V^A_{a,i}(\gamma)
+         & =\sum_{i'=0}^{m_a-1}X_a(\gamma)_{i,i'}\,V^A_{a,i'}(\gamma).
+        \label{eq:mpo_cap_deriv_span}
+    \end{align}
+    Then for any $\gamma_0,\gamma\in U$, there exist invertible multiplicity
+    matrices $G_a\in\GL_{m_a}(\C)$ such that the single-block action
+    $L$-matrices at $\gamma$ and $\gamma_0$ satisfy
+    \begin{align}
+        (L_\gamma)_{ab,(i,j),(c,k,\mu)}
+         & =\sum_{i',j',k'}
+        (G_a)_{i,i'}(G_b)_{j,j'}(G_c^{-1})_{k',k}\,
+        (L_{\gamma_0})_{ab,(i',j'),(c,k',\mu)}.
+        \label{eq:mpo_cap_l_regauge}
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:glm_l_path_frame,thm:glm_boundary_action_l_exists}
+    For each label $a$, applying Lemma~\ref{lem:glm_l_path_frame} to the frame
+    $\{V^A_{a,i}(\gamma)\}$ with biorthogonal dual $\{W^A_{a,i}(\gamma)\}$ on
+    the connected open set $U$ yields $G_a\in\GL_{m_a}(\C)$ with
+    $V^A_{a,i}(\gamma)=\sum_{i'}(G_a)_{i,i'}V^A_{a,i'}(\gamma_0)$. Defining
+    $W^{\prime A}_{a,k}=\sum_{k'}(G_a^{-1})_{k',k}W^A_{a,k'}(\gamma_0)$ gives
+    $V^A_{a,k_1}(\gamma)W^{\prime A}_{a,k_2}=\delta_{k_1k_2}\Id_D$. Expanding
+    the sequential analysis map at $\gamma$ via
+    Lemma~\ref{thm:glm_boundary_action_l_exists} and contracting with the
+    fusion-then-action synthesis map built from $W^{\prime A}$ isolates
+    $(L_\gamma)_{ab,(i,j),(c,k,\mu)}$ on one side and evaluates the multilinear
+    sum~(\ref{eq:mpo_cap_l_regauge}) on the other.
+\end{proof}
+
+\begin{theorem}[Scoped phase classification of injective symmetric states]
+    \label{thm:mpo_cap_injective_phase_classification}
+    \lean{MPSTensor.MPOSymmetry.injective_mpo_phase_sufficiency_of_scalarGram,
+        MPSTensor.MPOSymmetry.injective_mpo_phase_sufficiency_of_fusion_lMatrix,
+        MPSTensor.MPOSymmetry.injective_mpo_phase_classification_scoped_capstone}
+    \leanok
+    \uses{lem:mpo_cap_concatenated_path,lem:mpo_cap_arbitrary_normality,lem:mpo_cap_fixed_bond_necessity,thm:mpo_arbitrary_mixed_fusion,lem:mpo_cap_attachment_commutation}
+    Let $A_0,A_1$ be one-site injective tensors of positive bond dimensions
+    $D_0,D_1$ and arbitrary physical alphabets $\C^{d_0},\C^{d_1}$, acted on
+    exactly by endpoint operator families $(O_0,O_1)$ with common fusion
+    algebra $(N_{ab}^c)$ and equal raw action $L$-matrices.
+    \begin{enumerate}
+        \item \emph{Multiplicity-one sufficiency (covering non-on-site group
+                  symmetries):} if $m_a=1$ for all $a$, both endpoint state
+              tensors satisfy nonzero scalar physical Gram identities
+              $M(A_p)^\dagger M(A_p)=\lambda_p\Id$ ($\lambda_p\neq 0$ for
+              $p\in\{0,1\}$), and $(O_0,O_1)$ are normal periodic-adjoint
+              families with one-site injective polar compressions
+              $O^{\mathrm{pol}}_{p,a}$, then the common family
+              $\{\widetilde T_a\}$ satisfies the original fusion algebra, every
+              $\widetilde T_a$ is one-site injective, and
+              Lemma~\ref{lem:mpo_cap_concatenated_path} connects the embedded
+              canonical parents $k_0$ and $k_1$ by a symmetric gapped
+              interaction path.
+        \item \emph{Arbitrary-multiplicity sufficiency:} if $m_a>0$ for all
+              $a$, both endpoint state tensors satisfy nonzero scalar physical
+              Gram identities $M(A_p)^\dagger M(A_p)=\lambda_p\Id$
+              ($\lambda_p\neq 0$ for $p\in\{0,1\}$), the polar compressions
+              $O^{\mathrm{pol}}_{p,a}$ are one-site injective, and the endpoint
+              action maps satisfy the unit-channel $L$-matrix slice-adjoint
+              alignment of
+              Lemma~\ref{lem:mpo_mixed_endpoint_fusion_adjoint_commutation},
+              then $\{\widetilde T_a\}$ satisfies the original fusion algebra,
+              every $\widetilde T_a$ is $3$-site injective (hence normal), and
+              $k_0$ and $k_1$ are connected by a symmetric gapped interaction
+              path.
+        \item \emph{Fixed-bond differentiable necessity:} along any open
+              preconnected differentiable fixed-bond path satisfying
+              (\ref{eq:mpo_cap_deriv_span}), the single-block action
+              $L$-matrices at any two points are related by an invertible
+              multiplicity gauge~(\ref{eq:mpo_cap_l_regauge}).
+    \end{enumerate}
+    The surviving restrictions relative to~\cite[Section~5]{GarreRubio2023MPOSym}---adjoint closure of the mixed
+    two-site boundary range, injectivity of polar-compressed endpoint
+    operators, and fixed-bond differentiable necessity---are recorded in~\cite{gap:glm23_mpo_symmetric_mps_scope,gap:glm23_mixed_path_parent_commutation,gap:glm23_mixed_operator_one_site_injectivity}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_concatenated_path,lem:mpo_cap_arbitrary_normality,lem:mpo_cap_fixed_bond_necessity,thm:mpo_arbitrary_mixed_fusion,lem:mpo_cap_attachment_commutation}
+    The fusion algebra rule follows from
+    Theorem~\ref{thm:mpo_arbitrary_mixed_fusion}, one-site or three-site
+    injectivity from Lemma~\ref{lem:mpo_cap_arbitrary_normality}, union adjoint
+    closure from Lemma~\ref{lem:mpo_cap_attachment_commutation}, the symmetric
+    gapped path between $k_0$ and $k_1$ from
+    Lemma~\ref{lem:mpo_cap_concatenated_path}, and fixed-bond differentiable
+    necessity from Lemma~\ref{lem:mpo_cap_fixed_bond_necessity}.
+\end{proof}
+
+\section{Exact closed-group fusion, associators, and stabilizer classification}
+\label{sec:mpo_cap_exact_group}
+
+This section connects the exact arbitrary-boundary fusion and action
+reconstructions of Chapter~\ref{ch:mpo_boundaries} directly to the one-channel
+closed-group on-site theorem (Theorem~\ref{thm:mposym_closed_fusion_onsite})
+and the boundary-dressed associator and permuted-block $L$-symbol cohomology
+of Chapter~\ref{ch:mpu_cocycles_permuted_blocks}~\cite{gap:glm23_mpo_symmetric_mps_scope}.
+
+\begin{definition}[Exact one-channel group fusion and action data]
+    \label{def:mpo_cap_exact_group_data}
+    \lean{MPOTensor.GroupFamily.groupFamilyOfEquiv,
+        MPOTensor.GroupFamily.mulTensor_eq_of_groupBiorthogonal,
+        MPOTensor.GroupFamily.fusionDataOfGroupBiorthogonal,
+        MPOTensor.GroupFamily.isClosed_fusionDataOfGroupBiorthogonal,
+        MPOTensor.GroupFamily.isNormalRepresentation_of_groupBiorthogonal,
+        MPOTensor.GroupFamily.actTensor_eq_of_groupBiorthogonal,
+        MPOTensor.GroupFamily.blockActionDataOfGroupBiorthogonal,
+        MPOTensor.GroupFamily.carriesMPV_of_groupBiorthogonal}
+    \leanok
+    \uses{def:glm_boundary_decomposition,thm:mposym_closed_fusion_onsite,def:mpug_permuted_block_l_symbol}
+    Let $G$ be a finite group with labelling $e_G:G\xrightarrow{\sim}\{0,\dots,r-1\}$,
+    let $\{O_a\}$ be positive-bond operator tensors, and suppose biorthogonal
+    fusion decompositions $(V^F,W^F)$ have group multiplicities
+    $N_{e_G(g),e_G(h)}^{c}=\delta_{c,e_G(gh)}$. Since each active multiplicity
+    space is a singleton, the letterwise expansion collapses to the exact closed
+    fusion identity
+    \begin{align}
+        (O_{e_G(g)}\cdot O_{e_G(h)})^{(i,j)}
+         & =W^F_{g,h}\,O_{e_G(gh)}^{(i,j)}\,V^F_{g,h},
+        \qquad
+        V^F_{g,h}W^F_{g,h}=\Id_{\chi_{gh}},
+        \label{eq:mpo_cap_exact_closed_fusion}
+    \end{align}
+    yielding closed fusion reductions and, when each $O_a$ is normal, a normal
+    group representation $O^{(N)}_{e_G(g)}O^{(N)}_{e_G(h)}=O^{(N)}_{e_G(gh)}$.
+    Similarly, for a finite $G$-set $X$ with labelling
+    $e_X:X\xrightarrow{\sim}\{0,\dots,s-1\}$ and biorthogonal action
+    decompositions $(V^A,W^A)$ with permutation multiplicities
+    $M_{e_G(g),e_X(x)}^y=\delta_{y,e_X(g\cdot x)}$, the letterwise action
+    collapses to
+    \begin{align}
+        (O_{e_G(g)}\cdot A_{e_X(x)})^p
+         & =W^A_{g,x}\,A_{e_X(g\cdot x)}^p\,V^A_{g,x},
+        \qquad
+        V^A_{g,x}W^A_{g,x}=\Id_{D_{g\cdot x}},
+        \label{eq:mpo_cap_exact_closed_action}
+    \end{align}
+    yielding exact permuted-block action reductions and periodic covariance
+    $O^{(N)}_{e_G(g)}\ket{\psi^{(N)}_{A_{e_X(x)}}}=\ket{\psi^{(N)}_{A_{e_X(g\cdot x)}}}$.
+\end{definition}
+
+\begin{theorem}[Arbitrary-boundary group closedness forces on-site action and zero anomaly]
+    \label{thm:mpo_cap_boundary_closed_onsite}
+    \lean{MPOTensor.GroupFamily.isOnSite_and_anomalyClass_eq_zero_of_groupBiorthogonal,
+        MPOTensor.GroupFamily.exists_closed_fusionData_of_isBoundaryClosed_group,
+        MPOTensor.GroupFamily.isOnSite_and_anomalyClass_eq_zero_of_isBoundaryClosed_group}
+    \leanok
+    \uses{def:mpo_cap_exact_group_data,thm:glm_boundary_source_decomposition,thm:mposym_closed_fusion_onsite}
+    Let $T=\bigoplus_{a=0}^{r-1}O_a$ be an arbitrary-boundary closed unweighted
+    block sum of individually injective, positive-dimensional, pairwise
+    gauge-phase-inequivalent operator blocks labelled by a finite group $G$
+    obeying $O^{(L)}_{e_G(g)}O^{(L)}_{e_G(h)}=O^{(L)}_{e_G(gh)}$ for all $L>0$.
+    Then $O$ admits exact closed fusion data~(\ref{eq:mpo_cap_exact_closed_fusion}).
+    If in addition $O^{(L)}_{e_G(1)}=\Id$ for all $L>0$, then every block has
+    bond dimension $\chi_{e_G(g)}=1$, the group representation is on-site, and
+    its anomaly class in $H^3(G,\C^\times)$ vanishes~\cite[lines~1211--1216 and Appendix~A]{GarreRubio2023MPOSym}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_exact_group_data,thm:glm_boundary_source_decomposition,thm:mposym_closed_fusion_onsite}
+    By Lemma~\ref{thm:glm_boundary_source_decomposition}, arbitrary-boundary
+    closedness produces exact biorthogonal fusion decompositions with finite
+    multiplicities $N_{ab}^c$. Simultaneous word-tuple spanning at a positive
+    length $L$ makes $\{O^{(L)}_c\}_{c=0}^{r-1}$ linearly independent, so
+    comparing $\sum_c N_{e_G(g),e_G(h)}^c O^{(L)}_c=O^{(L)}_{e_G(g)}O^{(L)}_{e_G(h)}
+        =O^{(L)}_{e_G(gh)}$ forces $N_{e_G(g),e_G(h)}^c=\delta_{c,e_G(gh)}$.
+    Definition~\ref{def:mpo_cap_exact_group_data} then supplies closed fusion
+    data, and Theorem~\ref{thm:mposym_closed_fusion_onsite} yields
+    $\chi_{e_G(g)}=1$, on-site realization, and vanishing anomaly class.
+\end{proof}
+
+\begin{theorem}[Exact $F$- and $L$-matrix identification and stabilizer torsor]
+    \label{thm:mpo_cap_exact_group_symbols}
+    \lean{MPOTensor.GroupFamily.fusionFMatrix_eq_fusionData_omega,
+        MPOTensor.GroupFamily.isMulCocycle₃_of_exactGroupFusion,
+        MPOTensor.GroupFamily.actionLMatrix_eq_blockActionData_lSymbol,
+        MPOTensor.GroupFamily.exists_closed_fusion_and_exact_lSymbol_of_isBoundaryCompatible_group,
+        MPOTensor.GroupFamily.exactGroup_h2EquivSolutionClasses}
+    \leanok
+    \uses{def:mpo_cap_exact_group_data,thm:mpo_cap_boundary_closed_onsite,def:glm_boundary_action_l_matrix,thm:mpug_permuted_block_l_compatibility,thm:mpug_fixed_block_trivializes,thm:mpug_stabilizer_torsor}
+    Keep the exact biorthogonal group fusion and action data of
+    Definition~\ref{def:mpo_cap_exact_group_data} with normal blocks.
+    \begin{enumerate}
+        \item The group-indexed exact fusion $F$-matrix entry equals the
+              boundary-dressed associator verbatim:
+              \begin{align}
+                  F^{e_G(g),e_G(h),e_G(k)}_{e_G(ghk);(e_G(gh),\eta,\chi'),(e_G(hk),\mu,\nu)}
+                   & =\omega(g,h,k),
+                  \label{eq:mpo_cap_f_eq_omega}
+              \end{align}
+              so these entries directly satisfy the multiplicative $3$-cocycle
+              identity without assuming a nonempty state family.
+        \item The group-indexed exact action $L$-matrix entry equals the
+              permuted-block $L$-symbol in label coordinates verbatim:
+              \begin{align}
+                  L^{e_G(g),e_G(h)}_{e_X(x),e_X((gh)\cdot x);(e_X(h\cdot x),i,j),(e_G(gh),k,\mu)}
+                   & =L^x_{g,h}.
+                  \label{eq:mpo_cap_l_eq_lsymbol}
+              \end{align}
+        \item If $T=\bigoplus_a O_a$ is arbitrary-boundary closed and
+              compatible with $B=\bigoplus_x A_x$ (both unweighted sums of
+              injective, positive-dimensional, gauge-phase-inequivalent blocks
+              obeying the periodic group product and permutation laws), then
+              exact closed fusion and action data exist with
+              $d_{23}L=\operatorname{const}(\omega)$, and $\omega$ restricts to
+              a $3$-coboundary on every subgroup fixing a block.
+        \item When the action of $G$ on $X$ is transitive with basepoint
+              $x_0\in X$, the coboundary classes of permutation $2$-cochains
+              solving $d_{23}F=\operatorname{const}(\omega)$ are in explicit
+              bijection with $H^2(\operatorname{Stab}_G(x_0),\C^\times)$~\cite[lines~640--761]{GarreRubio2023MPOSym}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_exact_group_data,thm:mpo_cap_boundary_closed_onsite,thm:glm_boundary_source_decomposition,thm:mpug_permuted_block_l_compatibility,thm:mpug_fixed_block_trivializes,thm:mpug_stabilizer_torsor}
+    Closedness~(\ref{eq:mpo_cap_exact_closed_fusion}) gives the exact
+    right-intertwining identity $(O_g\cdot O_h\cdot O_k)^w W^{\mathrm{R}}_{g,h,k}
+        =W^{\mathrm{R}}_{g,h,k} O_{ghk}^w$ for every word $w$. Multiplying the
+    long-word associator relation $V^{\mathrm{L}}_{g,h,k}(O_g\cdot O_h\cdot O_k)^w
+        =\omega(g,h,k)V^{\mathrm{R}}_{g,h,k}(O_g\cdot O_h\cdot O_k)^w$ on the right
+    by $W^{\mathrm{R}}_{g,h,k}$ and using normality of $O_{ghk}$ (so
+    $\Id_{\chi_{ghk}}$ lies in the word span at a sufficiently large length $L$)
+    gives $V^{\mathrm{L}}_{g,h,k}W^{\mathrm{R}}_{g,h,k}=\omega(g,h,k)\Id_{\chi_{ghk}}$.
+    Taking normalized traces proves~(\ref{eq:mpo_cap_f_eq_omega}).
+    The same right-intertwining argument for the fusion-then-action synthesis
+    tree together with trace cyclicity under the associativity index cast
+    $(gh)\cdot x=g\cdot(h\cdot x)$ proves~(\ref{eq:mpo_cap_l_eq_lsymbol}).
+    For~(3), linear independence of the periodic state vectors fixes
+    $M_{e_G(g),e_X(x)}^y=\delta_{y,e_X(g\cdot x)}$, and
+    Theorem~\ref{thm:mpug_permuted_block_l_compatibility} and
+    Theorem~\ref{thm:mpug_fixed_block_trivializes} give the differential and
+    stabilizer trivialization. Claim~(4) applies
+    Lemma~\ref{thm:mpug_stabilizer_torsor} based at the exact solution $L$.
+\end{proof}
+
+\section{Symmetric commutation on the arbitrary-alphabet block-injective path}
+\label{sec:mpo_cap_joint_commutation}
+
+Finally, we extend periodic operator--Hamiltonian commutation to the
+sector-separation-free arbitrary-alphabet block-injective mixed path of
+Section~\ref{sec:mpo_block_mixed_path}
+(Lemmas~\ref{lem:mpo_joint_mixed_mpo} and~\ref{lem:mpo_joint_mixed_path_gap}),
+under explicit union adjoint closure or multi-block slice-adjoint gauge data~\cite{gap:glm23_block_injective_mixed_path,gap:glm23_mixed_path_parent_commutation}.
+
+\begin{lemma}[Block-sum boundary compatibility and union-adjoint commutation]
+    \label{lem:mpo_cap_joint_boundary_compat}
+    \lean{MPSTensor.MPOSymmetry.isBoundaryCompatible_toTensorFromBlocks_of_biorthogonalDecomposition,
+        MPSTensor.MPOSymmetry.isBoundaryCompatible_jointMixedMPO_interpolation,
+        MPSTensor.MPOSymmetry.hamiltonian_jointMixed_parentRingInteraction_commute_mpo_of_union,
+        MPSTensor.MPOSymmetry.jointMixedEndpointParentInteraction_commute_mpoWithBoundary_of_union,
+        MPSTensor.MPOSymmetry.hamiltonian_jointMixedEndpointParentInteraction_commute_mpo_of_union}
+    \leanok
+    \uses{lem:mpo_joint_mixed_mpo,lem:mpo_joint_mixed_path_gap,thm:glm_boundary_parent_local_family,thm:glm_boundary_embed_commutation}
+    \begin{enumerate}
+        \item If an operator tensor $T$ acts on each block $B_x$ of a finite
+              family $\{B_x\}_{x=0}^{s-1}$ by an exact biorthogonal
+              decomposition
+              $T\cdot B_x=\sum_{y,\mu}W_{x,y,\mu}B_y V_{x,y,\mu}$, then $T$ is
+              arbitrary-boundary compatible with the unweighted direct sum
+              $B=\bigoplus_x B_x$, with length-independent block-diagonal
+              output boundary
+              $Z_y=\sum_{x,\mu}V_{x,y,\mu}(X\otimes Y_{xx})W_{x,y,\mu}$.
+        \item In particular, for every $\gamma\in\R$, the arbitrary-alphabet
+              joint mixed operator $J_a$ of Lemma~\ref{lem:mpo_joint_mixed_mpo}
+              is arbitrary-boundary compatible with
+              $\bigoplus_x A_x(\gamma)$.
+        \item If the union of the two-site boundary ranges of $\{J_a\}_{a\in\iota}$
+              is adjoint-closed, then for every $a\in\iota$ and every ring
+              length $N\ge 2$, the literal canonical periodic parent Hamiltonian
+              of $\bigoplus_x A_x(\gamma)$ commutes with $O^{(N)}_{J_a}$ for
+              all $\gamma\in\R$. When both endpoint families satisfy
+              simultaneous one-site spanning with positive block dimensions,
+              the continuous extended interaction and its periodic Hamiltonian
+              likewise commute with $O^2_{J_a,X}$ and $O^{(N)}_{J_a}$ for all
+              $\gamma\in[0,1]$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_joint_mixed_mpo,lem:mpo_joint_mixed_path_gap,thm:glm_boundary_parent_local_family,thm:glm_boundary_embed_commutation}
+    Splitting the boundary vector of $\bigoplus_x B_x$ into its diagonal blocks
+    $Y_{xx}$, applying the biorthogonal boundary transport formula to each
+    block, and exchanging the sums over $x$ and $y$ proves~(1); combining~(1)
+    with Lemma~\ref{lem:mpo_joint_mixed_mpo} gives~(2). Applying
+    Lemma~\ref{thm:glm_boundary_parent_local_family} and
+    Lemma~\ref{thm:glm_boundary_embed_commutation} gives commutation for the
+    literal canonical parent at all $\gamma\in\R$; on $(0,1)$ this agrees with
+    the continuous extended interaction, and continuity on $\R$
+    (Lemma~\ref{lem:mpo_joint_mixed_path_gap}) closes the endpoints $\gamma=0,1$.
+\end{proof}
+
+\begin{lemma}[Multi-block gauge-covariant dual-pair adjoint criterion]
+    \label{lem:mpo_cap_joint_dual_gauge}
+    \lean{MPSTensor.MPOSymmetry.DualBlockEndpointGaugeData,
+        MPSTensor.MPOSymmetry.DualBlockEndpointGaugeData.jointPolar,
+        MPSTensor.MPOSymmetry.physicalAdjointTensor_jointMixedMPO_of_gauge,
+        MPSTensor.MPOSymmetry.conjTranspose_mpoWithBoundary_jointMixedMPO_of_gauge,
+        MPSTensor.MPOSymmetry.hamiltonian_jointMixed_parentRingInteraction_commute_mpo_of_dual_gauge,
+        MPSTensor.MPOSymmetry.hamiltonian_jointMixedEndpointParentInteraction_commute_mpo_of_dual_gauge,
+        MPSTensor.MPOSymmetry.jointPolar_mixedPath_commute_mpo_of_dual_gauge}
+    \leanok
+    \uses{lem:mpo_cap_joint_boundary_compat,lem:mpo_joint_polar_support,lem:mpo_mixed_endpoint_gauge_adjoint}
+    Suppose endpoint operator pairs $(T_0,T_1)$ and $(T'_0,T'_1)$ with
+    multiplicity matrices $M,M'$ satisfy $T_p^\dagger=G_p T'_p H_p$ for
+    invertible bond gauges $(G_p,H_p)$, together with transposed block
+    multiplicity coupling matrices
+    $M_{p;y,x},N_{p;y,x}\in\C^{M_{y,x}\times M'_{x,y}}$ and $c\in\C^\times$
+    obeying
+    \begin{align}
+        \overline{(W_{p;y,x,\mu})_{(\alpha,r),k}}
+         & =\sum_{\nu,\alpha'}(M_{p;y,x})_{\mu\nu}(G_p)_{\alpha\alpha'}
+        (W'_{p;x,y,\nu})_{(\alpha',k),r},                               \\
+        \overline{(V_{p;y,x,\mu})_{l,(\beta,s)}}
+         & =\sum_{\nu,\beta'}(N_{p;y,x})_{\mu\nu}
+        (V'_{p;x,y,\nu})_{s,(\beta',l)}(H_p)_{\beta'\beta},             \\
+        M_{0;y,x}^{\mathsf T}N_{1;y,x}
+         & =c^{-1}\Id_{M'_{x,y}},
+        \qquad
+        M_{1;y,x}^{\mathsf T}N_{0;y,x}
+        =c\,\Id_{M'_{x,y}}.
+        \label{eq:mpo_cap_block_gauge_adjoint}
+    \end{align}
+    Then $J^\dagger=(G_0\oplus cG_1)\,J'\,(H_0\oplus c^{-1}H_1)$ and
+    $(O^N_{J,X})^\dagger=O^N_{J',(H_0\oplus c^{-1}H_1)\overline X(G_0\oplus cG_1)}$
+    for every chain length $N$. Joint polar compression
+    (Lemma~\ref{lem:mpo_joint_polar_support}) preserves~(\ref{eq:mpo_cap_block_gauge_adjoint})
+    automatically. Consequently, whenever a dual-label map $a\mapsto\bar a$
+    supplies data~(\ref{eq:mpo_cap_block_gauge_adjoint}) for every label $a$,
+    both the continuous extended periodic Hamiltonian and the literal canonical
+    periodic parent Hamiltonian commute with every periodic common operator
+    $O^{(N)}_{J_a}$ across $\gamma\in[0,1]$ and $N\ge 2$, both before and
+    after joint polar compression.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_joint_boundary_compat,lem:mpo_joint_polar_support,lem:mpo_mixed_endpoint_gauge_adjoint}
+    Diagonal physical blocks use $T_p^\dagger=G_p T'_p H_p$; in the two crossed
+    physical blocks, taking the physical adjoint swaps the block indices
+    $(x,y)$ and $(y,x)$, and substituting~(\ref{eq:mpo_cap_block_gauge_adjoint})
+    contracts $M_{0;y,x}^{\mathsf T}N_{1;y,x}=c^{-1}\Id$ and
+    $M_{1;y,x}^{\mathsf T}N_{0;y,x}=c\Id$ into the conjugated dual cross blocks.
+    Boundary transport follows as in
+    Lemma~\ref{lem:mpo_mixed_endpoint_gauge_adjoint}. Since joint polar
+    compression is an isometric physical basis change, it commutes with virtual
+    bond similarities and preserves~(\ref{eq:mpo_cap_block_gauge_adjoint}).
+    Combining boundary transport for $a\mapsto\bar a$ with
+    Lemma~\ref{lem:mpo_cap_joint_boundary_compat} yields periodic commutation.
+\end{proof}
