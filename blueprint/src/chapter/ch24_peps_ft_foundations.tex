@@ -284,6 +284,70 @@ injectivity condition together with the local inverse it provides.
     The triangle inequality for the good terms gives the stated estimate.
 \end{proof}
 
+\subsection{Shifted tiles and physical records on the open square}
+
+\begin{lemma}[Shifted partition and physical register]
+    \label{lem:peps_shifted_partition_register}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.AxisIndex,TNLean.PEPS.Approximation.ShiftedTiling.anchor,TNLean.PEPS.Approximation.ShiftedTiling.left,TNLean.PEPS.Approximation.ShiftedTiling.right,TNLean.PEPS.Approximation.ShiftedTiling.core_bounds,TNLean.PEPS.Approximation.ShiftedTiling.side_bounds,TNLean.PEPS.Approximation.ShiftedTiling.axisIndex_pos,TNLean.PEPS.Approximation.ShiftedTiling.locate,TNLean.PEPS.Approximation.ShiftedTiling.locate_eq_iff,TNLean.PEPS.Approximation.ShiftedTiling.tile,TNLean.PEPS.Approximation.ShiftedTiling.mem_tile_iff,TNLean.PEPS.Approximation.ShiftedTiling.registerSite,TNLean.PEPS.Approximation.ShiftedTiling.register,TNLean.PEPS.Approximation.ShiftedTiling.register_subset_tile,TNLean.PEPS.Approximation.ShiftedTiling.card_register,TNLean.PEPS.Approximation.ShiftedTiling.cast_anchor,TNLean.PEPS.Approximation.ShiftedTiling.register_residues}
+    \leanok
+    For $m>0$, $L\geq 3m$ and $t\in\mathbb Z/m\mathbb Z$, partition each axis
+    into intervals with a complete core of $m$ sites beginning at residue $t$.
+    Absorb the two end fragments into the adjacent intervals. Each side has
+    length between $m$ and $3m$, and each site belongs to exactly one rectangle.
+    For $w<m$, each rectangle contains a register of exactly $w(m-1)$ sites
+    on rows of residues $t+1,\ldots,t+w$, away from the marker columns.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Index the complete cores from left to right. Clamp the quotient
+    $\lfloor(x-t)/m\rfloor$ to the range of core indices to locate a site.
+    In each core rectangle take column offsets $1,\ldots,m-1$ and row offsets
+    $1,\ldots,w$. Distinct pairs of offsets give distinct physical sites.
+\end{proof}
+
+\begin{lemma}[Window contained in one data region]
+    \label{lem:peps_shifted_window_data}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.window,TNLean.PEPS.Approximation.ShiftedTiling.badShifts,TNLean.PEPS.Approximation.ShiftedTiling.card_badShifts_le,TNLean.PEPS.Approximation.ShiftedTiling.avoid_residues,TNLean.PEPS.Approximation.ShiftedTiling.unmarked,TNLean.PEPS.Approximation.ShiftedTiling.dataSites,TNLean.PEPS.Approximation.ShiftedTiling.window_subset_dataSites}
+    \leanok
+    \uses{lem:peps_shifted_partition_register}
+    Fix $m>0$, $L\geq3m$, $w<m$, and a width-$w$ window on the open square. At most $3w$ shifts are
+    bad. For every other shift the entire window belongs to the data sites
+    of a single tile, including at the boundary.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The window excludes at most $w$ column residues. Subtracting
+    $\{0,\ldots,w\}$ from the consecutive row coordinates gives at most $2w$
+    row residues. Outside their union the window avoids the markers and
+    register rows. Crossing an interior cut would include its first marked
+    coordinate $x=\operatorname{anchor}_t(i)+m\equiv t\pmod m$, so the window lies in a single tile.
+\end{proof}
+
+\begin{theorem}[Physical records and the window error]
+    \label{thm:peps_shifted_marker_window_error}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.markerBasis,TNLean.PEPS.Approximation.ShiftedTiling.markedState,TNLean.PEPS.Approximation.ShiftedTiling.norm_markedState,TNLean.PEPS.Approximation.ShiftedTiling.exists_crossing_outside,TNLean.PEPS.Approximation.ShiftedTiling.markedState_hasExteriorRecord,TNLean.PEPS.Approximation.ShiftedTiling.orthonormal_markedState,TNLean.PEPS.Approximation.ShiftedTiling.markedSum_window_error}
+    \leanok
+    \uses{lem:peps_shifted_window_data,lem:peps_exterior_record_remainder,thm:peps_coherent_marginal_error}
+    Let $m>0$, $L\geq3m$, $w<m$ and $q\geq2$. Complete any unit vector on the unmarked sites by fixing shift-$t$
+    columns to $\lvert0\rangle$ and the remaining shift-$t$ rows to
+    $\lvert1\rangle$. These completions form an orthonormal family.
+    Suppose each branch matches a unit target vector $\Omega$ on every tested subset of its
+    tile data. The equal superposition has norm one and full trace-norm
+    error at most $6w/m$ on every subset of every width-$w$ window.
+\end{theorem}
+\begin{proof}
+    \leanok
+    In the cut basis, insertion of a fixed record preserves the norm. For
+    $t\ne s$ the sites $(t,s)$ and $(t+m,s)$ carry opposite symbols in the
+    two completions. At least one lies outside the window, so tracing out
+    its complement kills the mixed term. The empty test gives global
+    orthogonality. Writing $C_t$ for the branch coefficient matrix across the cut at $R$, the bounds are
+    \begin{align}
+        C_t C_s^*=0\quad(t\ne s),\qquad
+        \|\rho_R(u)-\rho_R(\Omega)\|_1 & \leq 2|\mathrm{bad}|/m\leq 6w/m. \notag
+    \end{align}
+\end{proof}
+
 \subsection{Gauge transformations on the bonds}
 
 An invertible matrix $X_e\in\GL(D_e)$ on an edge acts on its two endpoint
