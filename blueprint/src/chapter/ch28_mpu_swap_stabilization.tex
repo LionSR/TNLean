@@ -500,7 +500,8 @@
               blocks are Hermitian for every even length $N>1$, with standard
               forms $(a_1,b_1)$ and $(a_2,b_2)$ of their four-site blocks. If
               $\mathcal V_1$ and $\mathcal V_2$ are balanced-ancilla equivalent
-              under either the even-length time-reversal family or the
+              under either the time-reversal family on positive multiples of four (even
+              numbers of standard-form sites) or the
               all-length adjunction family, then their second time-reversal
               signs agree:
               \begin{align}
@@ -515,11 +516,12 @@
     and~\ref{thm:mpu_representative_index_blocking_adjoint}), while forgetting
     symmetry along the strict equivalence equates the indices of the blocked
     stabilized tensors (Lemma~\ref{thm:mpu_equivalence_index_eq}). For the
-    second time-reversal sign under the even-length family, the strict
+    second time-reversal sign under the positive-multiple-of-four
+    time-reversal family, the strict
     equivalence witness $(k,p_a,p_b)$ directly invokes
     Corollary~\ref{cor:sigma-equivalence-necessary}; under the all-length
     adjunction family, Lemma~\ref{lem:mpu_balanced_ancilla_monotone} restricts
-    applicable lengths to the even-length family first.
+    applicable lengths to positive multiples of four first.
 \end{proof}
 
 \begin{theorem}[Conjugation invariants and coprime collapse under balanced ancillas]
@@ -554,8 +556,15 @@
 
 \begin{proof}\leanok
     Adjoining an identity ancilla preserves both canonical form II and
-    simplicity (the double-layer tensor splits diagonally across ancilla
-    sectors). Given a balanced-ancilla strict equivalence on blocks of length
+    simplicity: the double-layer tensor of $\mathcal U^{(p)}$ satisfies the
+    diagonal ancilla-sector identity
+    \begin{align}
+        \bigl(\operatorname{DL}(\mathcal U^{(p)})\bigr)_{(i,a),(k,b)}
+         & = \delta_{ab}\,\bigl(\operatorname{DL}(\mathcal U)\bigr)_{i,k},
+        \notag
+    \end{align}
+    so the ancilla sum collapses to a single copy of the original
+    double-layer contraction. Given a balanced-ancilla strict equivalence on blocks of length
     $k$ between $\mathcal U_1^{(p_a)}$ and $\mathcal U_2^{(p_b)}$, the forward
     path criterion (Lemma~\ref{lem:mpu_symmetry_path_criterion_forward})
     produces a continuous path of conjugation-invariant standard-form gates
