@@ -239,11 +239,99 @@ Under these hypotheses:
               \leanid{MPSTensor.MPOSymmetry.MixedActiveFusionData.exists_uniform_completedParent_gap}.}
 \end{enumerate}
 
+\section{Multi-block realization and $C^*$-weak-Hopf antipode analysis}
+\label{sec:multiblock_and_antipode}
+Two further refinements resolve the multi-block spanning and antipode/Haar
+questions on the active space:
+\begin{enumerate}
+    \item \emph{Elimination of one-site simultaneous spanning for $r>1$.}
+          One-site simultaneous spanning genuinely fails whenever
+          $D_0^2 D_1^2 < \sum_a \chi_0(a)\chi_1(a)$ (already at $r=2$,
+          $D_0=D_1=\chi_0=\chi_1=1$), because the $(0,1)$ off-diagonal corner
+          receives at most $D_0^2 D_1^2$ physical letters. Bypassing one-site
+          spanning, lifting exact length-$1$ biorthogonal fusion data to an
+          $L$-blocked zipper family ($L>0$) with a generalized word counit
+          $\sum_w \varepsilon(T^{(u,w)})T^{(w,v)}=T^{(u,v)}$ produces an
+          \emph{unblocked length-$1$} weak-Hopf representation from arbitrary
+          finite-length simultaneous spanning. On the active mixed family,
+          compressed-endpoint normality and pairwise gauge-phase separation of
+          either endpoint alone derive $\exists L>0$ with simultaneous
+          length-$L$ spanning, while sector-chain compatibility makes the
+          unit-block counit and word-row-orthonormality identities hold at
+          every $L>0$. This discharges the active weak-Hopf realization and
+          all six completed parent-path results for arbitrary $r\ge 1$ with
+          no one-site spanning or action-slice spanning hypotheses.\footnote{
+              Formalized in
+              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualWordSpan},
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedActiveMultiBlockSpan},
+              and
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedActiveMultiBlockRealization}:
+              \leanid{MPSTensor.MPOSymmetry.not_wordTupleSpanTop_one_mixedEndpointMPO_of_lt},
+              \leanid{MPSTensor.MPOSymmetry.not_wordTupleSpanTop_one_mixedEndpointMPO_two_blocks},
+              \leanid{MPSTensor.MPOSymmetry.exists_positive_wordTupleSpanTop_mixedEndpointMPO_of_left},
+              \leanid{MPOTensor.CompleteZipperFusionFamily.toWeakHopfRepresentationOfWordUnitBlock},
+              \leanid{MPOTensor.CompleteZipperFusionFamily.toWeakHopfRepresentationOfWordUnitBlock_tensor},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.ofEndpointDistinct},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakHopfRepresentation},
+              and
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakHopfRepresentation_tensor}.}
+    \item \emph{Full $C^*$-weak-Hopf antipode axioms and Haar invariance.}
+          For the boundary candidate $S(X)=(\sigma X)^\dagger$ and its dual
+          $T=S^*$, coalgebra anti-homomorphism and counit preservation hold
+          unconditionally; involutivity $T^2=\mathrm{id}$ and
+          $*$-commutation $T\circ * = *\circ T$ are equivalent to
+          $\sigma$ commuting with conjugate transpose (guaranteed by unitary
+          bond gauge); algebra anti-homomorphism is equivalent to conjugate
+          transpose preserving the coproduct (guaranteed by isometric fusion);
+          and $T(1)=1$ is equivalent to $\varepsilon((T^{ik})^\dagger)=\delta_{ik}$
+          (guaranteed by a Hermitian counit witness). For the unit-block
+          functional $\Omega_{e_0}(X)=\tr(X_{e_0})$, the left convolution
+          identity $m(T\otimes\mathrm{id})\Delta(\Omega_{e_0})=1$ is equivalent
+          to column-orthonormality of $e_0$, which follows automatically from
+          row-orthonormality whenever $\chi_{e_0}=1$ or the bond gauge is
+          unitary with $\overline{e_0}=e_0$. Across all blocks $c$, Hopf
+          left Haar invariance with $\chi_{e_0}=1$ forces $r\le 1$. Sharp
+          finite witnesses realize a pair-groupoid dual pre-bialgebra model
+          satisfying all of the above antipode, convolution, and two-sided
+          weak-Hopf Haar identities (while the weak-unit/weak-counit laws,
+          the third antipode axiom
+          $m_H^{(3)}((T\otimes\mathrm{id}\otimes T)\Delta_H^{(2)})=T$, and
+          non-unitality of $\Delta_H(1_H)$ remain outside the checked
+          conjunction), alongside explicit counterexamples for non-unitary
+          gauge,
+          non-isometric fusion, $\mathbb C[\mathbb Z_2]$ failing multi-block
+          Haar invariance on $c\neq e_0$, and a row-orthonormal tensor failing
+          column-orthonormality.\footnote{
+              Formalized in
+              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualAntipode},
+              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualHaar},
+              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualPairGroupoid},
+              and
+              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualAntipodeModels}:
+              \leanid{MPOTensor.CompleteZipperFusionFamily.dualAntipode_comul},
+              \leanid{MPOTensor.CompleteZipperFusionFamily.dualAntipode_counit},
+              \leanid{MPOTensor.CompleteZipperFusionFamily.dualAntipode_involutive_iff},
+              \leanid{MPOTensor.CompleteZipperFusionFamily.dualAntipode_mul_iff},
+              \leanid{MPOTensor.CompleteZipperFusionFamily.dualAntipode_one_iff},
+              \leanid{MPOTensor.CompleteZipperFusionFamily.mul'_map_dualAntipode_left_eq_one_iff},
+              \leanid{MPOTensor.CompleteZipperFusionFamily.mul'_map_dualAntipode_left_eq_one_of_bondDim_eq_one},
+              \leanid{MPOTensor.CompleteZipperFusionFamily.mul'_map_dualAntipode_left_eq_one_of_unitaryGauge},
+              \leanid{MPOTensor.CompleteZipperFusionFamily.card_le_one_of_hopfLeftHaar_of_bondDim_eq_one},
+              \leanid{MPOTensor.CompleteZipperFusionFamily.pairGroupoid_canonical_weakHopf_and_haar},
+              \leanid{MPOTensor.CompleteZipperFusionFamily.pairGroupoid_nonunitary_counterexample},
+              \leanid{MPOTensor.CompleteZipperFusionFamily.pairGroupoid_unitary_nonisometric_counterexample},
+              \leanid{MPOTensor.CompleteZipperFusionFamily.zmodTwo_fullHopf_yet_not_haar},
+              and
+              \leanid{MPOTensor.CompleteZipperFusionFamily.rowNotColTensor_counterexample}.}
+\end{enumerate}
+
 \section{Remaining scope restrictions}
 The enlarged-space unital realization remains impossible whenever $d_0+d_1>0$
-(Section~2). On the active space, Section~\ref{sec:active_fusion_realization}
-constructs the normalized weak-Hopf realization from fusion data inside an
-explicit scope; five restrictions remain open beyond it:
+(Section~2). On the active space, Sections~\ref{sec:active_fusion_realization}
+and~\ref{sec:multiblock_and_antipode} construct the normalized weak-Hopf
+realization from fusion data for arbitrary $r\ge 1$ and characterize the full
+$C^*$-weak-Hopf antipode and Haar properties; three restrictions remain open
+beyond them:
 \begin{enumerate}
     \item \emph{Higher action multiplicity ($m\ge 2$).} One-site injectivity
           of the active mixed operator holds for $m=1$ and fails in general
@@ -266,18 +354,6 @@ explicit scope; five restrictions remain open beyond it:
               \leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.not_exists_weakHopfRepresentation_mixedMPO}
               and
               \leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.not_exists_weakHopfRepresentation_activeMixedZ2}.}
-    \item \emph{Multi-block spanning without one-site simultaneous span.}
-          For $r>1$, endpoint simultaneous spanning does not automatically
-          imply simultaneous spanning of the crossed off-diagonal corners, so
-          one-site simultaneous spanning is an explicit hypothesis unless
-          replaced by a blocked fusion family or a direct $F$-symbol weak-Hopf
-          construction.
-    \item \emph{Full $C^*$-weak-Hopf antipode and Haar invariance.} The
-          unit-block functional $\Omega(X)=\tr(X_{e_0})$ with
-          $T_\Omega(f)(X)=f(\sigma(X)^*)$ verifies the exact integral
-          normalization~(\ref{eq:mixed_wha_normalization}) required by the
-          parent average, but does not formalize full $C^*$-weak-Hopf
-          antipode axioms or Haar invariance across blocks $c\neq e_0$.
     \item \emph{Nonunital enlarged-space formulation.} Any direct realization
           on $\mathbb C^{a+d_0+d_1}$ without passing through the active
           summand would require relaxing physical unitality.

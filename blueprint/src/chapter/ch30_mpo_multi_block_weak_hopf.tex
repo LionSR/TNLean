@@ -1,0 +1,450 @@
+\section{Multi-block active-space weak-Hopf realization from finite-length spanning}
+\label{sec:mpo_multi_block_weak_hopf}
+
+Theorem~\ref{thm:mpo_mixed_active_weak_hopf} constructs an active-space
+weak-Hopf realization from fusion data under the hypothesis of simultaneous
+one-site spanning of the active mixed operators $\{M_a\}_{a=0}^{r-1}$.
+Lemma~\ref{lem:mpo_mixed_one_site_obstruction} shows that simultaneous
+one-site spanning is obstructed in general for $r>1$ whenever
+$D_0^2 D_1^2 < \sum_{a=0}^{r-1}\chi_0(a)\chi_1(a)$. To remove this hypothesis
+for arbitrary $r\ge 1$ without blocking the physical alphabet of the resulting
+weak-Hopf representation,
+Theorem~\ref{thm:mpo_word_span_weak_hopf_realization} generalizes
+Theorem~\ref{thm:mpo_fusion_weak_hopf_realization} to simultaneous spanning at
+any positive word length $L>0$, Lemma~\ref{lem:mpo_mixed_multi_block_span}
+derives normality, pairwise gauge-phase separation, and finite-length
+simultaneous spanning of $\{M_a\}$ from endpoint normality and single-endpoint
+separation alone, and Theorem~\ref{thm:mpo_mixed_multi_block_weak_hopf} with
+Corollary~\ref{cor:mpo_mixed_multi_block_weak_hopf_parent} deduce the unblocked
+active-space weak-Hopf realization and completed enlarged gapped parent path
+for all $r\ge 1$. This removes the simultaneous one-site spanning restriction
+recorded in~\cite{gap:glm23_mixed_weak_hopf_realization}, following the
+finite-length spanning framework of~\cite[lines~317--345]{Cirac2016MPDO_arXiv},
+the pre-bialgebra duality of~\cite{Molnar2022MPOAlgebrasI}, and the mixed
+interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
+
+\begin{lemma}[Generalized word counit and boundary star involution from finite-length spanning]
+    \label{lem:mpo_word_counit_prebialgebra}
+    \leanok
+    \lean{MPOTensor.CompleteZipperFusionFamily.rTensor_counit_comp_comul_of_wordCounit,
+        MPOTensor.CompleteZipperFusionFamily.lTensor_counit_comp_comul_of_wordCounit,
+        MPOTensor.CompleteZipperFusionFamily.toPreBialgebraOfWordCounit,
+        MPOTensor.CompleteZipperFusionFamily.WordBoundaryPreBialgebra,
+        MPOTensor.CompleteZipperFusionFamily.WordBoundaryPreBialgebra.toBoundarySpaceAlgEquiv,
+        MPOTensor.CompleteZipperFusionFamily.WordBoundaryPreBialgebra.letter,
+        MPOTensor.CompleteZipperFusionFamily.WordBoundaryPreBialgebra.toBoundarySpaceAlgEquiv_letter,
+        MPOTensor.CompleteZipperFusionFamily.WordBoundaryPreBialgebra.span_letter_eq_top,
+        MPOTensor.CompleteZipperFusionFamily.WordBoundaryPreBialgebra.comul_letter,
+        MPOTensor.CompleteZipperFusionFamily.WordBoundaryPreBialgebra.counit_apply,
+        MPOTensor.CompleteZipperFusionFamily.boundaryStarOfWordLetter,
+        MPOTensor.CompleteZipperFusionFamily.ofWordSpan,
+        MPOTensor.CompleteZipperFusionFamily.ofWordSpan_comul_singleLetter,
+        MPOTensor.CompleteZipperFusionFamily.boundaryStarOfWordGauge,
+        MPOTensor.CompleteZipperFusionFamily.boundaryStarOfWordGauge_singleLetter,
+        MPOTensor.CompleteZipperFusionFamily.boundaryStarOfWordGauge_wordLetter}
+    \uses{def:mpdo_complete_zipper_fusion_family,def:blockwise_product_word_span,def:mpo_prebialgebra_dual,thm:glm_boundary_zipper_blocking}
+    Let $\{T_c\}_{c=0}^{r-1}$ be a family of operator tensors on a finite
+    alphabet of size $d$ with positive bond dimensions $\chi_c>0$, admitting
+    exact biorthogonal fusion decompositions $(V_{ab},W_{ab})$ with
+    multiplicities $N_{ab}^c$. Suppose there exists $L>0$ such that the
+    length-$L$ word tuples $(T_0^{(u,v)},\dots,T_{r-1}^{(u,v)})$ for
+    $u,v\in(\Fin{d})^L$ span $B=\bigoplus_{c=0}^{r-1} M_{\chi_c}(\C)$.
+    \begin{enumerate}
+        \item Blocking each tensor to length $L$ retains the same fusion maps
+              $(V_{ab},W_{ab})$ and defines a complete zipper fusion family on
+              the blocked alphabet $(\Fin{d})^L$ with boundary algebra $B$ whose
+              multiplicative, coassociative coproduct $\Delta_B$ satisfies both
+              the length-$L$ identity
+              $\Delta_B(T^{(u,v)})=\sum_{w\in(\Fin{d})^L}T^{(u,w)}\otimes T^{(w,v)}$
+              and the unblocked length-$1$ identity
+              \begin{align}
+                  \Delta_B(T^{ik}) & =\sum_{j=0}^{d-1}T^{ij}\otimes T^{jk}
+                  \label{eq:mpo_mb_single_letter_comul}
+              \end{align}
+              for all $i,k\in\Fin{d}$.
+        \item Any linear functional $\varepsilon_B:B\to\C$ satisfying the
+              word-level counit identities
+              \begin{align}
+                  \sum_{w\in(\Fin{d})^L}\varepsilon_B(T^{(u,w)})\,T^{(w,v)} & =T^{(u,v)},
+                  \label{eq:mpo_mb_word_counit_left}                                      \\
+                  \sum_{w\in(\Fin{d})^L}\varepsilon_B(T^{(w,v)})\,T^{(u,w)} & =T^{(u,v)}
+                  \label{eq:mpo_mb_word_counit_right}
+              \end{align}
+              for all $u,v\in(\Fin{d})^L$ satisfies both counit axioms and
+              makes $(B,\Delta_B,\varepsilon_B)$ a complex pre-bialgebra.
+        \item Any conjugate-linear multiplicative map $\sigma:B\to B$ obeying
+              $\sigma(T^{(u,v)})=T^{(v,u)}$ for all $u,v\in(\Fin{d})^L$ is a
+              boundary star involution on $B$. In particular, if a label map
+              $c\mapsto\bar c$ and matrices $G_c,H_c$ satisfy
+              $H_c G_c=I_{\chi_{\bar c}}$ and the length-$1$ entrywise-conjugate
+              gauge relation $\overline{T_c^{ki}}=G_c T_{\bar c}^{ik} H_c$ for
+              all $c,i,k$, then
+              $(\sigma X)_c=\overline{G_c}\,\overline{X_{\bar c}}\,\overline{H_c}$
+              defines a boundary star involution satisfying both
+              $\sigma(T^{ik})=T^{ki}$ at length $1$ and
+              $\sigma(T^{(u,v)})=T^{(v,u)}$ at length $L$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:glm_boundary_zipper_blocking,thm:glm_boundary_complete_family,def:mpo_prebialgebra_dual}
+    By Theorem~\ref{thm:glm_boundary_zipper_blocking}, the length-$1$
+    biorthogonal fusion maps $(V_{ab},W_{ab})$ also yield an exact biorthogonal
+    decomposition of the length-$L$ blocked products $T_a^{[L]} T_b^{[L]}$.
+    Simultaneous length-$L$ spanning gives injectivity of each blocked tensor
+    $T_c^{[L]}$ and a simultaneous left inverse on $B$, so
+    Theorem~\ref{thm:glm_boundary_complete_family} assembles $\{T_c^{[L]}\}$
+    into a complete zipper fusion family with boundary algebra $B$. Because its
+    coproduct is given by the same maps $(V_{ab},W_{ab})$ on every element of
+    $B$, applying the length-$1$ biorthogonal reconstruction directly produces
+    (\ref{eq:mpo_mb_single_letter_comul}). Since the blocked letters
+    $\{T^{(u,v)}\}$ span $B$ linearly, evaluating
+    $(\varepsilon_B\otimes\id)\circ\Delta_B$ and
+    $(\id\otimes\varepsilon_B)\circ\Delta_B$ on $T^{(u,v)}$ reduces the counit
+    axioms to (\ref{eq:mpo_mb_word_counit_left})
+    and~(\ref{eq:mpo_mb_word_counit_right}). Likewise, $\sigma(T^{(u,v)})=T^{(v,u)}$
+    on the spanning set $\{T^{(u,v)}\}$ implies $\sigma^2=\id_B$ and
+    (\ref{eq:mpo_active_star_coprod}). Under the length-$1$ gauge relation,
+    $(\sigma X)_c=\overline{G_c}\,\overline{X_{\bar c}}\,\overline{H_c}$ is
+    conjugate-linear and multiplicative with $\sigma(T^{ik})=T^{ki}$, and
+    induction on the word length $L$ transports this identity to
+    $\sigma(T^{(u,v)})=T^{(v,u)}$.
+\end{proof}
+
+\begin{theorem}[Unblocked weak-Hopf realization from finite-length simultaneous spanning]
+    \label{thm:mpo_word_span_weak_hopf_realization}
+    \leanok
+    \lean{MPOTensor.CompleteZipperFusionFamily.wordBoundaryAntipodeLike,
+        MPOTensor.CompleteZipperFusionFamily.wordBoundaryAntipodeLike_apply,
+        MPOTensor.CompleteZipperFusionFamily.wordDualPhysAlgHom,
+        MPOTensor.CompleteZipperFusionFamily.wordDualPhysAlgHom_apply,
+        MPOTensor.CompleteZipperFusionFamily.wordDualPhysAlgHom_star,
+        MPOTensor.CompleteZipperFusionFamily.wordBoundaryBlockAlgHom,
+        MPOTensor.CompleteZipperFusionFamily.wordDualVirtAlgHomOfEquiv,
+        MPOTensor.CompleteZipperFusionFamily.wordDualVirtAlgHomOfEquiv_injective,
+        MPOTensor.CompleteZipperFusionFamily.ofDualRepresentation_wordDualPhysAlgHom_wordDualVirtAlgHomOfEquiv,
+        MPOTensor.CompleteZipperFusionFamily.toWeakHopfRepresentationOfWordBoundaryIntegral,
+        MPOTensor.CompleteZipperFusionFamily.toWeakHopfRepresentationOfWordUnitBlock,
+        MPOTensor.CompleteZipperFusionFamily.toWeakHopfRepresentationOfWordUnitBlock_tensor}
+    \uses{def:glm_wha_representation,lem:mpo_word_counit_prebialgebra,lem:mpo_prebialgebra_dual_props}
+    Let $\{T_c\}_{c=0}^{r-1}$ be a complete zipper fusion family on a finite
+    blocked alphabet $\alpha$ with boundary pre-bialgebra $B$ equipped with a
+    generalized word counit $\varepsilon_B$ satisfying
+    (\ref{eq:mpo_mb_word_counit_left})--(\ref{eq:mpo_mb_word_counit_right}) and
+    a boundary star involution $\sigma$. Let $T^{ik}\in B$
+    ($i,k\in\Fin{d}$) be unblocked length-$1$ letters obeying
+    (\ref{eq:mpo_mb_single_letter_comul}), $\varepsilon_B(T^{ik})=\delta_{ik}$,
+    and $\sigma(T^{ik})=T^{ki}$, and let
+    $e:\bigl(\bigsqcup_{c=0}^{r-1}\Fin{\chi_c}\bigr)\xrightarrow{\sim}\Fin{D}$
+    be a bond bijection.
+    \begin{enumerate}
+        \item On the dual convolution pre-bialgebra $H=B^*$, the map
+              $\phi_1:H\to M_d(\C)$ defined by $\phi_1(f)_{ik}=f(T^{ik})$ is a
+              unital $*$-algebra homomorphism, and composing the inverse
+              double-duality isomorphism $H^*\xrightarrow{\sim}B$ with the
+              reindexed block-diagonal embedding $B\hookrightarrow M_D(\C)$
+              gives a faithful unital algebra homomorphism $\psi_e:H^*\to M_D(\C)$
+              whose reconstructed length-$1$ operator tensor satisfies
+              (\ref{eq:mpo_active_reconstructed_tensor}).
+        \item Given any $\Omega\in B^*$ and $S\in\End_{\C}(B)$ satisfying
+              \begin{align}
+                  \Omega\Bigl(\sum_{w\in\alpha}T^{(u,w)}\,S(T^{(w,v)})\Bigr) & =\varepsilon_B(T^{(u,v)})
+                  \label{eq:mpo_mb_word_integral}
+              \end{align}
+              for all $u,v\in\alpha$, the data $(H=B^*,\phi_1,\psi_e,\Omega,S^*)$
+              form an unblocked weak-Hopf representation whose operator tensor
+              is (\ref{eq:mpo_active_reconstructed_tensor}).
+        \item In particular, if a unit block $e_0\in\Fin{r}$ obeys the
+              word-level row-orthonormality identity
+              \begin{align}
+                  \tr\Bigl(\sum_{w\in\alpha}T_{e_0}^{(u,w)}(T_{e_0}^{(v,w)})^\dagger\Bigr)
+                   & =\varepsilon_B(T^{(u,v)})
+                  \label{eq:mpo_mb_word_row_ortho}
+              \end{align}
+              for all $u,v\in\alpha$ and $\sigma(T^{(u,v)})=T^{(v,u)}$, then
+              $\Omega(X)=\tr(X_{e_0})$ and $S(X)=\sigma(X)^\dagger$ satisfy
+              (\ref{eq:mpo_mb_word_integral}), yielding an unblocked weak-Hopf
+              representation with tensor
+              (\ref{eq:mpo_active_reconstructed_tensor}).
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_word_counit_prebialgebra,lem:mpo_prebialgebra_dual_props}
+    Unitality, multiplicativity, and the $*$-homomorphism identity for $\phi_1$
+    follow directly from $\varepsilon_B(T^{ik})=\delta_{ik}$,
+    (\ref{eq:mpo_mb_single_letter_comul}), and $\sigma(T^{ik})=T^{ki}$; note
+    that Definition~\ref{def:glm_wha_representation} requires faithfulness only
+    of $\psi_e$, not of $\phi_1$. Faithfulness of $\psi_e$ follows from the
+    double-duality isomorphism $H^*\simeq B$ and injectivity of block-diagonal
+    embedding, and double duality identifies the coordinate functional
+    $f_{ik}(x)=\phi_1(x)_{ik}$ with $T^{ik}\in B$, proving
+    (\ref{eq:mpo_active_reconstructed_tensor}). Because the blocked letters
+    $\{T^{(u,v)}\}_{u,v\in\alpha}$ span $B$ linearly, (\ref{eq:mpo_mb_word_integral})
+    implies (\ref{eq:mpo_active_boundary_integral}) on all of $B$, so
+    Lemma~\ref{lem:mpo_prebialgebra_dual_props} establishes the dual integral
+    normalization (\ref{eq:mpo_active_dual_integral}). Under
+    $\sigma(T^{(w,v)})=T^{(v,w)}$, the complex-linear map
+    $S(X)=\sigma(X)^\dagger$ sends $T^{(w,v)}$ to $(T^{(v,w)})^\dagger$, so
+    (\ref{eq:mpo_mb_word_row_ortho}) implies (\ref{eq:mpo_mb_word_integral})
+    for $\Omega(X)=\tr(X_{e_0})$.
+\end{proof}
+
+\begin{lemma}[Dimension obstruction to simultaneous one-site spanning of active mixed operators]
+    \label{lem:mpo_mixed_one_site_obstruction}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.not_wordTupleSpanTop_one_mixedEndpointMPO_of_lt,
+        MPSTensor.MPOSymmetry.not_wordTupleSpanTop_one_mixedEndpointMPO_two_blocks}
+    \uses{def:mpo_mixed_action_tensor,def:blockwise_product_word_span}
+    Let $\{M_a\}_{a=0}^{r-1}$ be a finite family of active mixed endpoint
+    operator tensors with endpoint bond dimensions $D_0,D_1$ and block
+    dimensions $\chi_0(a)+\chi_1(a)$. Whenever
+    \begin{align}
+        D_0^2 D_1^2 & <\sum_{a=0}^{r-1}\chi_0(a)\chi_1(a),
+        \label{eq:mpo_mb_one_site_obstruction}
+    \end{align}
+    the length-$1$ tuples $(M_0^{ik},\dots,M_{r-1}^{ik})$ do not span
+    $\bigoplus_{a=0}^{r-1} M_{\chi_0(a)+\chi_1(a)}(\C)$. In particular,
+    simultaneous one-site spanning fails already for $r=2$ with $D_0=D_1=1$ and
+    $\chi_0(a)=\chi_1(a)=1$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_mixed_action_tensor,def:blockwise_product_word_span}
+    Consider the linear projection
+    $\Pi:\bigoplus_{a=0}^{r-1} M_{\chi_0(a)+\chi_1(a)}(\C)\to
+        \bigoplus_{a=0}^{r-1} M_{\chi_0(a)\times\chi_1(a)}(\C)$
+    extracting the upper-right off-diagonal corner of each block. This map is
+    surjective, so its range has complex dimension
+    $\sum_{a=0}^{r-1}\chi_0(a)\chi_1(a)$. By
+    Definition~\ref{def:mpo_mixed_action_tensor}, the upper-right corner of
+    $M_a^{((r',s),(k,l))}$ vanishes identically whenever $r'$ is not in the
+    first summand $\Fin{D_0}$ or $s$ is not in the second summand $\Fin{D_1}$,
+    and likewise for $(k,l)$. Thus the image under $\Pi$ of the one-site word
+    span is spanned by at most the $D_0^2 D_1^2$ tuples indexed by
+    $(r',s,k,l)\in\Fin{D_0}\times\Fin{D_1}\times\Fin{D_0}\times\Fin{D_1}$,
+    giving complex dimension at most $D_0^2 D_1^2$. Under
+    (\ref{eq:mpo_mb_one_site_obstruction}), the one-site span cannot equal the
+    full direct-sum algebra. Specializing to $r=2$ and $D_0=D_1=\chi_0=\chi_1=1$
+    gives $1<2$.
+\end{proof}
+
+\begin{lemma}[Normality, single-endpoint separation, and finite-length simultaneous spanning]
+    \label{lem:mpo_mixed_multi_block_span}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.isNormal_mixedEndpointMPO_of_isNormal,
+        MPSTensor.MPOSymmetry.blocksNotGaugePhaseEquiv_mixedEndpointMPO_of_left,
+        MPSTensor.MPOSymmetry.blocksNotGaugePhaseEquiv_mixedEndpointMPO_of_right,
+        MPSTensor.MPOSymmetry.exists_positive_wordTupleSpanTop_mixedEndpointMPO,
+        MPSTensor.MPOSymmetry.exists_positive_wordTupleSpanTop_mixedEndpointMPO_of_left}
+    \uses{def:mpo_mixed_action_tensor,def:blocks_not_gauge_phase_equiv,def:blockwise_product_word_span,thm:mpo_mixed_normality,thm:mpdo_complete_zipper_of_compression_blocked}
+    Let $\{M_a\}_{a=0}^{r-1}$ be active mixed endpoint operator tensors built
+    from compressed endpoint families $\{T_0^{(a)}\}$ and $\{T_1^{(a)}\}$ with
+    positive dimensions $D_0,D_1>0$, positive bond dimensions
+    $\chi_0(a),\chi_1(a)>0$, and biorthogonal action maps
+    $(V_{s}^{(a)},W_{s}^{(a)})$ of positive multiplicity $m>0$.
+    \begin{enumerate}
+        \item If $T_0^{(a)}$ and $T_1^{(a)}$ are normal, then $M_a$ is normal:
+              whenever $T_0^{(a)}$ is block-injective at length $L_0>0$ and
+              $T_1^{(a)}$ at length $L_1>0$, $M_a$ is block-injective at length
+              $2\max(L_0,L_1)+1$.
+        \item If every $T_0^{(a)}$ and $T_1^{(a)}$ is normal and either
+              $\{T_0^{(a)}\}$ or $\{T_1^{(a)}\}$ has no gauge-phase-equivalent
+              distinct blocks, then $\{M_a\}$ has no gauge-phase-equivalent
+              distinct blocks.
+        \item Under the hypotheses of~(2), there exists $L>0$ such that the
+              length-$L$ word tuples $(M_0^w,\dots,M_{r-1}^w)$ span
+              $\bigoplus_{a=0}^{r-1} M_{\chi_0(a)+\chi_1(a)}(\C)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_mixed_action_tensor,thm:mpdo_complete_zipper_of_compression_blocked}
+    For~(1), set $L=\max(L_0,L_1)>0$. Monotonicity of block-injectivity gives
+    block-injectivity of both $T_0^{(a)}$ and $T_1^{(a)}$ at lengths $L$ and
+    $2L+1$. Words restricted to the two diagonal sectors immediately generate
+    every matrix unit in the diagonal blocks at length $2L+1$. Biorthogonality
+    of $(V_s^{(a)},W_s^{(a)})$ with $D_0,D_1,m>0$ guarantees at least one
+    nonzero entry in each of the two off-diagonal cross-sector letters;
+    sandwiching such a letter on the left and right by length-$L$ diagonal
+    matrix units generates every off-diagonal matrix unit at length $2L+1$.
+
+    For~(2), suppose $M_b = \zeta X M_a X^{-1}$ with $\zeta\neq 0$ and
+    $X\in\GL_{\chi_0(b)+\chi_1(b)}(\C)$. Passing to block coordinates on
+    $\C^{\chi_0}\oplus\C^{\chi_1}$ gives mutually inverse matrices $Y,Z$ such
+    that restricting to the first diagonal sector yields
+    $T_0^{(b),ik}\oplus 0 = \zeta Y(T_0^{(a),ik}\oplus 0)Z$ for all $i,k$.
+    Using normality of $T_0^{(a)}$, choose a linear combination of words of
+    length $n>0$ in $T_0^{(a)}$ equal to $I_{\chi_0(a)}$. The same linear
+    combination in $T_0^{(b)}$ yields a matrix $B_{\mathrm{sum}}$ with
+    $(B_{\mathrm{sum}}\oplus 0)Y=\zeta^n Y(I_{\chi_0(a)}\oplus 0)$, whose
+    lower-left block forces $Y_{10}=0$. Applying the symmetric argument to the
+    second diagonal sector and to the inverse conjugation $Z=Y^{-1}$ shows
+    $Y_{01}=Z_{10}=Z_{01}=0$. Hence $Y_0 Z_0=I_{\chi_0(b)}$ and
+    $Z_0 Y_0=I_{\chi_0(a)}$, forcing $\chi_0(a)=\chi_0(b)$ by comparing traces
+    and yielding gauge-phase equivalence of $T_0^{(a)}$ with $T_0^{(b)}$ (and
+    symmetrically of $T_1^{(a)}$ with $T_1^{(b)}$).
+
+    Part~(3) follows directly by applying
+    Lemma~\ref{thm:mpdo_complete_zipper_of_compression_blocked} to the normal,
+    pairwise gauge-phase-inequivalent family $\{M_a\}$ from~(1) and~(2).
+\end{proof}
+
+\begin{lemma}[Sector-chain compatibility and multi-site unit-block matrix units]
+    \label{lem:mpo_mixed_chain_compatibility}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.physLeftSide,
+        MPSTensor.MPOSymmetry.physRightSide,
+        MPSTensor.MPOSymmetry.IsMixedChainCompatible,
+        MPSTensor.MPOSymmetry.mixedEndpointMPO_blockOp_eq_zero_of_not_compatible_left,
+        MPSTensor.MPOSymmetry.mixedEndpointMPO_blockOp_eq_zero_of_not_compatible_right,
+        MPSTensor.MPOSymmetry.unitSideBond,
+        MPSTensor.MPOSymmetry.mixedEndpointMPO_unitBlock_blockOp_apply}
+    \uses{def:mpo_mixed_action_tensor,lem:mpo_mixed_unit_and_span}
+    For an active physical index $i$ corresponding to a pair
+    $(r',s)\in(\Fin{D_0}\sqcup\Fin{D_1})^2$, write
+    $\mathrm{side}_L(i),\mathrm{side}_R(i)\in\{0,1\}$ for the endpoint
+    summands of $r'$ and $s$. Call a length-$L$ word $u=(u_0,\dots,u_{L-1})$
+    \emph{sector-chain compatible} if
+    $\mathrm{side}_R(u_t)=\mathrm{side}_L(u_{t+1})$ for every $0\le t<L-1$.
+    \begin{enumerate}
+        \item For any active mixed operator tensor $M$, the blocked letter
+              $M^{[L],(u,v)}$ vanishes whenever either $u$ or $v$ fails
+              sector-chain compatibility.
+        \item For a unit block ($\chi_0=\chi_1=1$, identity endpoint operators,
+              identity action maps) and every $L>0$,
+              \begin{align}
+                  M_{\mathrm{unit}}^{[L],(u,v)}
+                   & =\delta_{u,v}\,\mathbf{1}_{\mathrm{compat}(u)}\,
+                  E_{\mathrm{side}_L(u_0),\mathrm{side}_R(u_{L-1})}\in M_2(\C).
+                  \label{eq:mpo_mb_unit_block_word}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_mixed_action_tensor,lem:mpo_mixed_unit_and_span}
+    By Definition~\ref{def:mpo_mixed_action_tensor}, every nonzero entry
+    $(M^{ik})_{\alpha\beta}$ satisfies
+    $\mathrm{side}(\alpha)=\mathrm{side}_L(i)=\mathrm{side}_L(k)$ and
+    $\mathrm{side}(\beta)=\mathrm{side}_R(i)=\mathrm{side}_R(k)$. Hence the
+    product of two consecutive letters vanishes whenever the adjacent endpoint
+    sides mismatch on either $u$ or $v$, proving~(1). Part~(2) follows by
+    induction on $L>0$ from the length-$1$ matrix-unit formula
+    (\ref{eq:mpo_active_unit_matrix_unit}) in
+    Lemma~\ref{lem:mpo_mixed_unit_and_span} and the matrix-unit product rule
+    $E_{ab}E_{cd}=\delta_{bc}E_{ad}$.
+\end{proof}
+
+\begin{theorem}[Multi-block active-space weak-Hopf realization from separated endpoint fusion data]
+    \label{thm:mpo_mixed_multi_block_weak_hopf}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.ofEndpointDistinct,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.activeMixedMPO,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.exists_positive_wordTupleSpanTop,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.spanLength,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.spanLength_pos,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.wordTupleSpanTop,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.blockedFusionFamily,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.counitWitness,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.activeMixedMPO_unit_blockOp_apply,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.counitWitness_wordLetter,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.counitWitness_word_left,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.counitWitness_word_right,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.counitWitness_singleLetter,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.unitBlock_wordRowOrthonormal,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.dualGauge,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.boundaryStar,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakHopfRepresentation,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.weakHopfRepresentation_tensor}
+    \uses{thm:mpo_word_span_weak_hopf_realization,lem:mpo_mixed_multi_block_span,lem:mpo_mixed_chain_compatibility,lem:mpo_mixed_block_sum_assembly,thm:mpo_mixed_fusion_exact,lem:mpo_mixed_endpoint_slice_adjoint_derivation}
+    Suppose $A_0,A_1$ are injective endpoint tensors with positive bond
+    dimensions $D_0,D_1$ and scalar physical Gram matrices
+    $M(A_s)^\dagger M(A_s)=\lambda_s I$ ($\lambda_s\neq 0$), and
+    $\{O_0^{(a)}\}_{a=0}^{r-1}$, $\{O_1^{(a)}\}_{a=0}^{r-1}$ are normal
+    endpoint operator families of positive bond dimensions satisfying
+    hypotheses~(1)--(4) of Theorem~\ref{thm:mpo_mixed_active_weak_hopf}
+    together with:
+    \begin{enumerate}
+        \item[(5$'$)] each polar-compressed endpoint operator
+              $T^{\mathrm{pol}}(O_s^{(a)})$ ($s\in\{0,1\}$) is normal, and the
+              active mixed family $\{M_a\}$ has no gauge-phase-equivalent
+              distinct blocks (which holds automatically whenever
+              $\{T^{\mathrm{pol}}(O_0^{(a)})\}$ has no gauge-phase-equivalent
+              distinct blocks).
+    \end{enumerate}
+    Then there exists a constructive unblocked weak-Hopf representation on the
+    active physical space of dimension $(D_0+D_1)^2$ and total bond dimension
+    $(\sum_a\chi_0(a))+(\sum_a\chi_1(a))$ whose operator tensor equals the
+    active mixed operator of the total block-sum endpoint family
+    $(\bigoplus_a O_0^{(a)},\bigoplus_a O_1^{(a)})$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_word_span_weak_hopf_realization,lem:mpo_word_counit_prebialgebra,lem:mpo_mixed_multi_block_span,lem:mpo_mixed_chain_compatibility,lem:mpo_mixed_block_sum_assembly,thm:mpo_mixed_fusion_exact,lem:mpo_mixed_endpoint_slice_adjoint_derivation}
+    By Lemma~\ref{lem:mpo_mixed_multi_block_span}, the active mixed family
+    $\{M_a\}$ spans $B=\bigoplus_a M_{\chi_0(a)+\chi_1(a)}(\C)$ simultaneously
+    at some finite length $L>0$. Combined with exact mixed fusion
+    (Theorem~\ref{thm:mpo_mixed_fusion_exact}),
+    Lemma~\ref{lem:mpo_word_counit_prebialgebra} equips $\{M_a^{[L]}\}$ with a
+    complete zipper fusion family structure on $B$ whose coproduct also obeys
+    (\ref{eq:mpo_mb_single_letter_comul}). Defining $Y_{e_0}$ to be the
+    $2\times 2$ all-ones matrix and $Y_c=0$ for $c\neq e_0$, the multi-site
+    unit-block formula (\ref{eq:mpo_mb_unit_block_word}) gives
+    $\varepsilon_B(M^{(u,v)})=\tr(Y_{e_0}M_{e_0}^{[L],(u,v)})
+        =\delta_{u,v}\,\mathbf{1}_{\mathrm{compat}(u)}$
+    at length $L$ and $\varepsilon_B(M^{ik})=\delta_{ik}$ at length~$1$.
+    Because Lemma~\ref{lem:mpo_mixed_chain_compatibility}(1) forces
+    $M^{(u,v)}=0$ whenever $u$ or $v$ is not sector-chain compatible, both word
+    counit identities (\ref{eq:mpo_mb_word_counit_left})
+    and~(\ref{eq:mpo_mb_word_counit_right}) hold. Equation
+    (\ref{eq:mpo_mb_unit_block_word}) also yields the word-level
+    row-orthonormality identity (\ref{eq:mpo_mb_word_row_ortho}). Periodic
+    adjoint duality with scalar physical Gram matrices produces dual-endpoint
+    gauge data at $m=1$
+    (Lemma~\ref{lem:mpo_mixed_endpoint_slice_adjoint_derivation}), inducing the
+    boundary star involution $\sigma$ via
+    Lemma~\ref{lem:mpo_word_counit_prebialgebra}(3). Applying
+    Theorem~\ref{thm:mpo_word_span_weak_hopf_realization} along the bond
+    permutation (\ref{eq:mpo_active_bond_perm}) constructs the unblocked
+    weak-Hopf representation, and Lemma~\ref{lem:mpo_mixed_block_sum_assembly}
+    identifies its tensor with the active mixed operator of the block-sum
+    endpoint family.
+\end{proof}
+
+\begin{corollary}[Multi-block completed enlarged parent path without one-site spanning]
+    \label{cor:mpo_mixed_multi_block_weak_hopf_parent}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.completedParent_eq,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.continuousOn_completedParent,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.completedParent_posSemidef,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.hamiltonian_completedParent_commute_total,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.hamiltonian_completedParent_commute_label,
+        MPSTensor.MPOSymmetry.MixedActiveMultiBlockFusionData.exists_uniform_completedParent_gap}
+    \uses{thm:mpo_mixed_multi_block_weak_hopf,lem:mpo_mixed_wha_completion,lem:mpo_mixed_wha_symmetry_gap,lem:mpo_mixed_endpoint_fusion_adjoint_commutation}
+    Under the hypotheses of Theorem~\ref{thm:mpo_mixed_multi_block_weak_hopf}
+    (for arbitrary $r\ge 1$, without simultaneous one-site spanning or
+    action-slice spanning hypotheses), the completed enlarged weak-Hopf parent
+    interaction $\widetilde h_\gamma$
+    (Definition~\ref{def:mpo_mixed_wha_completion}) equals the enlarged mixed
+    parent interaction on $[0,1]$, is continuous and positive semidefinite on
+    $[0,1]$, commutes on every periodic chain of length $N\ge 2$ with both the
+    total block-sum common operator and every individual label common operator,
+    and admits a uniform spectral gap $0<\delta\le 1$ above ground energy $0$
+    independent of $\gamma\in[0,1]$ and $N\ge 2$.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_mixed_multi_block_weak_hopf,lem:mpo_mixed_block_sum_assembly,lem:mpo_mixed_wha_completion,lem:mpo_mixed_wha_symmetry_gap,lem:mpo_mixed_endpoint_fusion_adjoint_commutation}
+    Substituting the unblocked weak-Hopf representation of
+    Theorem~\ref{thm:mpo_mixed_multi_block_weak_hopf} and the block-sum exact
+    action decompositions of Lemma~\ref{lem:mpo_mixed_block_sum_assembly} into
+    Lemmas~\ref{lem:mpo_mixed_wha_completion}
+    and~\ref{lem:mpo_mixed_wha_symmetry_gap} yields equality with the enlarged
+    mixed interaction, continuity, positive semidefiniteness, periodic
+    commutation with the total block-sum common operator, and the uniform
+    spectral gap. Commutation with each individual label $a$ follows from
+    equality with the enlarged mixed interaction together with
+    Lemma~\ref{lem:mpo_mixed_endpoint_fusion_adjoint_commutation}.
+\end{proof}
