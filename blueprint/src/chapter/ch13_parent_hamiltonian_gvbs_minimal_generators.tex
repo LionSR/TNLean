@@ -13,30 +13,44 @@
     \leanok
     Fix physical dimension $d$ and auxiliary dimension $k$. A raw
     \emph{generalized valence bond solid (GVBS) datum} $G=(W,\phi)$ consists of
-    a linear map $W:\mathbb{C}^k\otimes\mathbb{C}^k\to\mathbb{C}^d$ (with site
-    slices $W_s\in M_k(\mathbb{C})$) and a bond vector
-    $\phi\in\mathbb{C}^k\otimes\mathbb{C}^k$ (with matrix $B_\phi\in M_k(\mathbb{C})$),
-    without normalization, stationarity, irreducibility, or faithfulness
+    a linear map $W:\mathbb{C}^d\to\mathbb{C}^k\otimes\mathbb{C}^k$ (with matrix
+    slices $(W_s)_{ab}=W_{(a,b),s}\in M_k(\mathbb{C})$) and a bond vector
+    $\phi\in\mathbb{C}^k\otimes\mathbb{C}^k$ (with matrix
+    $(M_\phi)_{ab}=\phi(a,b)\in M_k(\mathbb{C})$), without normalization,
+    stationarity, irreducibility, or faithfulness
     hypotheses~\cite[Equation~(1.1) and Section~3]{Nachtergaele1996Spectral}.
-    Its bond functional is $\Phi(A)=\langle\phi,(A\otimes I)\phi\rangle$, its
-    one-site Heisenberg map is $\mathbb{E}_X(A)=\sum_{s,t}X_{st}K_s^*AK_t$ with
-    Heisenberg tensor $K_s=(W_s B_\phi)^*$ and forward tensor
-    $T_s=W_s B_\phi$, and its dual normalization matrix is
-    $\mathcal{D}=\sum_s T_s^* T_s$. For positive semidefinite boundary matrices
-    $P,Q\in M_k(\mathbb{C})$ and margins $\ell,r\in\mathbb{N}$, the finite-chain
-    GVBS expectation on $n$ sites is
+    Its bond functional on $M_k(\mathbb{C})\otimes M_k(\mathbb{C})$ is
+    $\Phi(Y)=\langle\phi,Y\phi\rangle$ (so
+    $\Phi(P\otimes B)=\operatorname{Tr}((M_\phi^* P M_\phi)^\top B)$), its
+    one-site Heisenberg map is
+    $\mathbb{E}_A(B)=(\operatorname{id}_{M_k}\otimes\Phi)(W A W^*\otimes B)
+        =\sum_{s,t}A_{st}K_s^* B K_t$ with Heisenberg tensor
+    $K_s=M_\phi^\top W_s^*$ and forward tensor $T_s=K_s^\top$, and its dual
+    normalization matrix is
+    $\mathcal{D}=(\Phi\otimes\operatorname{id}_{M_k})(I_k\otimes W I_d W^*)
+        =\sum_s W_s^\top (M_\phi^* M_\phi)(W_s^\top)^*$. Writing
+    $\mathbb{E}_X^{(n)}$ for the $n$-site Heisenberg observable insertion built
+    from $K$, for boundary matrices $P,Q\in M_k(\mathbb{C})$ and left/right
+    margins $\ell,r\in\mathbb{N}$, the finite-chain GVBS numerator and
+    expectation on $n$ sites are
     \begin{align}
-        \eta_{P,Q}^{\ell,r}(X)
-         & = \frac{\operatorname{Tr}\bigl(E_T^{\ell+r}(P^\top)\,
-            E_{T,X}(Q)\bigr)}{\operatorname{Tr}\bigl(E_T^{\ell+n+r}(P^\top)\,Q\bigr)}
+        N_{P,Q}^{\ell,r}(X)
+         & = \Phi\Bigl(P\otimes\bigl(\mathbb{E}_{I_d}^\ell\circ
+            \mathbb{E}_X^{(n)}\circ\mathbb{E}_{I_d}^r\bigr)(Q)\Bigr),
+         & \eta_{P,Q}^{\ell,r}(X)
+         & = \frac{N_{P,Q}^{\ell,r}(X)}{N_{P,Q}^{\ell,r}(I)}.
         \label{eq:gvbs_finite_expectation}
     \end{align}
-    whenever the denominator is nonzero. A translation-invariant state $\omega$
-    on the infinite spin chain is a \emph{GVBS boundary limit} of $G$ if for
-    every finite-interval observable $X$ there exist nets of positive
-    semidefinite boundary matrices $(P_\alpha,Q_\alpha)$ with positive
-    denominators and diverging margins $(\ell_\alpha,r_\alpha)$ such that
-    $\eta_{P_\alpha,Q_\alpha}^{\ell_\alpha,r_\alpha}(X)\to\omega(X)$.
+    A translation-invariant state $\omega$ on the infinite spin chain is a
+    \emph{GVBS boundary limit} of $G$ if there exist a single nonempty filter
+    $\mathcal{F}$ on an index set $\iota$, common finite-volume endpoints
+    $M,N:\iota\to\mathbb{Z}$ with $M\to-\infty$ and $N\to+\infty$ along
+    $\mathcal{F}$, and common families of positive semidefinite boundary
+    matrices $P,Q:\iota\to M_k(\mathbb{C})$ such that, for every interval
+    $[a,a+n)$ and every $n$-site observable $X$, with
+    $\ell_t=(a-M_t)_+$ and $r_t=(N_t-(a+n)+1)_+$, eventually along
+    $\mathcal{F}$ the denominator $N_{P_t,Q_t}^{\ell_t,r_t}(I)$ is nonzero and
+    $\eta_{P_t,Q_t}^{\ell_t,r_t}(X)\to\omega(\iota_{a,n}(X))$.
 \end{definition}
 
 \begin{lemma}[Support of GVBS boundary limits and normalized coordinate form]
