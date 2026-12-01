@@ -45,7 +45,8 @@ variable {L q : ℕ}
 open LinearAlgebraQuery
 
 /-- **The cost budget of one sampled step** on a family of at most `s` members, with `ℓ`
-words, rank budget `D` and bond budget `b` declared. -/
+words, rank budget `D`, incoming bond budget `b`, and span bond budget `q s max(1, b)` for
+bond trimming after size trimming. -/
 noncomputable def sampledStepCostBound (q : ℕ) (Δ : ℝ) (L ℓ D b s : ℕ) : ℕ :=
   let c : ℝ := (Δ / 169) ^ 2
   let D' := constantCutBond q 1 1 Δ c
@@ -54,12 +55,13 @@ noncomputable def sampledStepCostBound (q : ℕ) (Δ : ℝ) (L ℓ D b s : ℕ) 
   let size := lvvSizeTrimmingCoefficient q Δ * L ^ lvvSizeTrimmingDegree q Δ
   s * (q * extensionCost q b) +
     ((D' + 1) * (netCost q D' (c / (2 * L)) + K * (2 * convexProgramCost L q b (q * s) D')) +
-    (size * schmidtTrimCost L q b + (filterFactorsCost L q ℓ D +
+    (size * schmidtTrimCost L q (q * s * max 1 b) + (filterFactorsCost L q ℓ D +
     ℓ * D * (size * applyFactorCost L q D (max 1 m)))))
 
 theorem sampledStepCostBound_mono (q : ℕ) (Δ : ℝ) (L : ℕ) {ℓ ℓ' D D' b b' s s' : ℕ}
     (hℓ : ℓ ≤ ℓ') (hD : D ≤ D') (hb : b ≤ b') (hs : s ≤ s') :
     sampledStepCostBound q Δ L ℓ D b s ≤ sampledStepCostBound q Δ L ℓ' D' b' s' := by
+  have hb1 : max 1 b ≤ max 1 b' := max_le_max le_rfl hb
   simp only [sampledStepCostBound, extensionCost, convexProgramCost, schmidtTrimCost,
     filterFactorsCost, applyFactorCost]
   gcongr
@@ -92,12 +94,13 @@ theorem cost_sampledSweepStepProgram_le (hL : 0 < L) (hq : 2 ≤ q)
   have hcard₃ : S₃.card ≤ S₂.card := card_bondTrimSet_le hi m' S₂
   have h₁ := cost_extensionProgram_le L (i + 1) b S
   have h₂ := cost_sizeTrimmingProgram_le L (i + 1) b chain hL hq hΔ S₁
-  have h₃ := cost_bondTrimmingProgram_le L (i + 1) hi b m' S₂
+  have h₃ := cost_bondTrimmingProgram_le L (i + 1) hi (S₁.card * max 1 b) m' S₂
   have h₅ := cost_errorReductionProgram_le L (i + 1) D (max 1 m') F S₃
   dsimp only at h₂
   have h₂' := h₂.trans (Nat.mul_le_mul_left (D' + 1) (Nat.add_le_add_left (Nat.mul_le_mul_left _
     (Nat.mul_le_mul_left 2 (convexProgramCost_mono L q b hcard₁ le_rfl))) _))
-  have h₃' := h₃.trans (Nat.mul_le_mul_right _ hcard₂)
+  have h₃' := h₃.trans (Nat.mul_le_mul hcard₂
+    (schmidtTrimCost_mono L q (Nat.mul_le_mul_right (max 1 b) hcard₁)))
   have h₅' := h₅.trans (Nat.mul_le_mul hF (Nat.mul_le_mul_right _ (hcard₃.trans hcard₂)))
   exact Nat.add_le_add h₁ (Nat.add_le_add h₂' (Nat.add_le_add h₃' (Nat.add_le_add le_rfl h₅')))
 
@@ -249,8 +252,11 @@ theorem isNatPolynomialBounded_sampledGroundStateCostBound {Δ : ℝ}
         (hK.mul ((IsNatPolynomialBounded.const 2).mul hconv)))
   have htrim : IsNatPolynomialBounded fun L ↦
       lvvSizeTrimmingCoefficient q Δ * L ^ lvvSizeTrimmingDegree q Δ *
-        (1 + L * q * (C₂ * L ^ p₂) ^ 3) :=
-    hsize.mul (hone.add ((hL.mul (IsNatPolynomialBounded.const q)).mul (hb.pow 3)))
+        (1 + L * q * (q * max 1 (C₁ * L ^ p₁ * (C₁ * L ^ p₁) *
+          (lvvSizeTrimmingCoefficient q Δ * L ^ lvvSizeTrimmingDegree q Δ)) *
+          max 1 (C₂ * L ^ p₂)) ^ 3) :=
+    hsize.mul (hone.add ((hL.mul (IsNatPolynomialBounded.const q)).mul
+      ((((IsNatPolynomialBounded.const q).mul hs).mul hb.max_one).pow 3)))
   have hfilt : IsNatPolynomialBounded fun L ↦ 1 + C₁ * L ^ p₁ * (C₁ * L ^ p₁) * L * q ^ 2 :=
     hone.add (((hℓ.mul hℓ).mul hL).mul (IsNatPolynomialBounded.const (q ^ 2)))
   have happly : IsNatPolynomialBounded fun L ↦ C₁ * L ^ p₁ * (C₁ * L ^ p₁) *

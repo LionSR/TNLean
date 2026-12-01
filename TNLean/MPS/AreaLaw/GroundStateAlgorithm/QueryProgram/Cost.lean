@@ -63,6 +63,10 @@ theorem convexProgramCost_mono (L q b : ℕ) {s s' m m' : ℕ} (hs : s ≤ s') (
     convexProgramCost L q b s m ≤ convexProgramCost L q b s' m' :=
   Nat.add_le_add_left (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.mul_le_mul hs hm) 3)) 1
 
+theorem schmidtTrimCost_mono (L q : ℕ) {b b' : ℕ} (hb : b ≤ b') :
+    schmidtTrimCost L q b ≤ schmidtTrimCost L q b' :=
+  Nat.add_le_add_left (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hb 3)) 1
+
 theorem energyMinimizerCost_mono {L L' : ℕ} (hL : L ≤ L') (q b : ℕ) {s s' : ℕ} (hs : s ≤ s') :
     energyMinimizerCost L q b s ≤ energyMinimizerCost L' q b s' :=
   Nat.add_le_add_left
@@ -165,8 +169,8 @@ theorem cost_errorReductionProgram_le (L i r b : ℕ) (F : Finset (LeftBlockMatr
 
 /-- **The cost budget of one step of the sweep** on a family of at most `s` members: the
 extension queries, the net and convex-program queries over all bond dimensions up to the
-uniform cut bound, the trimming queries on the selection, the filter-factor query and the
-application queries. -/
+uniform cut bound, the trimming queries on the selection at the span bond budget
+`q s max(1, b)`, the filter-factor query and the application queries. -/
 noncomputable def sweepStepCostBound (q : ℕ) (Delta : ℝ) (L s : ℕ) : ℕ :=
   let c := lvvSuccessiveError Delta
   let D := constantCutBond q 1 1 Delta c
@@ -178,7 +182,7 @@ noncomputable def sweepStepCostBound (q : ℕ) (Delta : ℝ) (L s : ℕ) : ℕ :
   let size := lvvSizeTrimmingCoefficient q Delta * L ^ lvvSizeTrimmingDegree q Delta
   s * (q * extensionCost q b) +
     ((D + 1) * (netCost q D (c / (2 * L)) + K * (2 * convexProgramCost L q b (q * s) D)) +
-    (size * schmidtTrimCost L q b + (filterFactorsCost L q E Rk +
+    (size * schmidtTrimCost L q (q * s * max 1 b) + (filterFactorsCost L q E Rk +
     E * Rk * (size * applyFactorCost L q Rk (max 1 m)))))
 
 theorem sweepStepCostBound_mono (q : ℕ) (Delta : ℝ) (L : ℕ) {s s' : ℕ} (hs : s ≤ s') :
@@ -188,8 +192,11 @@ theorem sweepStepCostBound_mono (q : ℕ) (Delta : ℝ) (L : ℕ) {s s' : ℕ} (
   have h2 := convexProgramCost_mono L q (lvvSuccessiveBondBound q Delta L)
     (Nat.mul_le_mul_left q hs)
     (le_refl (constantCutBond q 1 1 Delta (lvvSuccessiveError Delta)))
+  have h3 := schmidtTrimCost_mono L q (Nat.mul_le_mul_right
+    (max 1 (lvvSuccessiveBondBound q Delta L)) (Nat.mul_le_mul_left q hs))
   exact Nat.add_le_add h1 (Nat.add_le_add (Nat.mul_le_mul_left _ (Nat.add_le_add_left
-    (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left 2 h2)) _)) le_rfl)
+    (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left 2 h2)) _))
+    (Nat.add_le_add (Nat.mul_le_mul_left _ h3) le_rfl))
 
 /-- One step of the sweep on a family `S` costs at most the budget at `|S|`. -/
 theorem cost_sweepStepProgram_le {L : ℕ} (hL : 0 < L) (hq : 2 ≤ q)
@@ -224,12 +231,13 @@ theorem cost_sweepStepProgram_le {L : ℕ} (hL : 0 < L) (hq : 2 ≤ q)
     card_gaussianFilterFactors_le (Nat.le_of_lt hq) Φ h0 h1 hc hDelta
   have h₁ := cost_extensionProgram_le L (i + 1) b S
   have h₂ := cost_sizeTrimmingProgram_le L (i + 1) b chain hL hq hDelta S₁
-  have h₃ := cost_bondTrimmingProgram_le L (i + 1) hi b m S₂
+  have h₃ := cost_bondTrimmingProgram_le L (i + 1) hi (S₁.card * max 1 b) m S₂
   have h₅ := cost_errorReductionProgram_le L (i + 1) Rk (max 1 m) F S₃
   dsimp only at h₂
   have h₂' := h₂.trans (Nat.mul_le_mul_left (D + 1) (Nat.add_le_add_left (Nat.mul_le_mul_left _
     (Nat.mul_le_mul_left 2 (convexProgramCost_mono L q b hcard₁ le_rfl))) _))
-  have h₃' := h₃.trans (Nat.mul_le_mul_right _ hcard₂)
+  have h₃' := h₃.trans (Nat.mul_le_mul hcard₂
+    (schmidtTrimCost_mono L q (Nat.mul_le_mul_right (max 1 b) hcard₁)))
   have h₅' := h₅.trans (Nat.mul_le_mul hcardF (Nat.mul_le_mul_right _ (hcard₃.trans hcard₂)))
   exact Nat.add_le_add h₁ (Nat.add_le_add h₂' (Nat.add_le_add h₃' (Nat.add_le_add le_rfl h₅')))
 
@@ -317,6 +325,8 @@ theorem isNatPolynomialBounded_sweepStepCostBound (hq : 2 ≤ q) {Delta : ℝ}
     ⟨P, d, fun L hL ↦ (hbud L hL).1⟩
   have hb : IsNatPolynomialBounded fun L ↦ lvvSuccessiveBondBound q Delta L :=
     ⟨P, d, fun L hL ↦ (le_max_right _ _).trans (hbud L hL).2.1⟩
+  have hb1 : IsNatPolynomialBounded fun L ↦ max 1 (lvvSuccessiveBondBound q Delta L) :=
+    ⟨P, d, fun L hL ↦ (hbud L hL).2.1⟩
   have hER : IsNatPolynomialBounded fun L ↦
       huangEnergyCount (lvvSuccessiveError Delta) Delta L *
         huangFilterRankBound q (lvvSuccessiveError Delta) Delta L :=
@@ -366,8 +376,10 @@ theorem isNatPolynomialBounded_sweepStepCostBound (hq : 2 ≤ q) {Delta : ℝ}
         (hK.mul ((IsNatPolynomialBounded.const 2).mul hconv)))
   have htrim : IsNatPolynomialBounded fun L ↦
       lvvSizeTrimmingCoefficient q Delta * L ^ lvvSizeTrimmingDegree q Delta *
-        (1 + L * q * lvvSuccessiveBondBound q Delta L ^ 3) :=
-    hsize.mul (hone.add ((hL.mul (IsNatPolynomialBounded.const q)).mul (hb.pow 3)))
+        (1 + L * q * (q * max 1 (lvvSuccessiveCardBound q Delta L) *
+          max 1 (lvvSuccessiveBondBound q Delta L)) ^ 3) :=
+    hsize.mul (hone.add ((hL.mul (IsNatPolynomialBounded.const q)).mul
+      ((((IsNatPolynomialBounded.const q).mul hs).mul hb1).pow 3)))
   have hfilt : IsNatPolynomialBounded fun L ↦ 1 + huangEnergyCount c Delta L *
       huangFilterRankBound q c Delta L * L * q ^ 2 :=
     hone.add ((hER.mul hL).mul (IsNatPolynomialBounded.const (q ^ 2)))

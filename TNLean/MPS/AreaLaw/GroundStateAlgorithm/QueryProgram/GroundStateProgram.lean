@@ -211,4 +211,26 @@ theorem groundStateProgram_spec {L : ℕ} (hL : 1 ≤ L) (hq : 2 ≤ q)
     rw [hcoord]
     exact hvmps.mono (Nat.mul_le_mul_right _ hcard)
 
+/-- With the honest oracle, every query issued by the ground-state program is bond-bounded. -/
+theorem forallQueries_isBondBounded_groundStateProgram {L : ℕ} (hq : 2 ≤ q)
+    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ j, 0 ≤ Φ.term j) (h1 : ∀ j, Φ.term j ≤ 1)
+    {Delta : ℝ} (hDelta : 0 < Delta) (R : ℕ) :
+    ForallQueries honestOracle IsBondBounded (groundStateProgram hq Φ h0 h1 Delta R) := by
+  classical
+  have hg : 0 < min Delta 1 := lt_min hDelta zero_lt_one
+  have hi : L ≤ L + 2 * R ^ 2 := Nat.le_add_right _ _
+  let z : Fin q := ⟨0, by omega⟩
+  simp only [groundStateProgram, forallQueries_bind, forallQueries_lift, eval_sweepProgram]
+  refine ⟨forallQueries_isBondBounded_sweepProgram hq _ _ _ hg L hi, ?_⟩
+  intro w hw
+  obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hw
+  have hmps := (lvvSweep_spec hq (Φ.padded hi (fun _ ↦ ManyBody.siteBasisPenalty z))
+    (ManyBody.BondInteraction.padded_term_nonneg (hi := hi) h0
+      fun _ ↦ (ManyBody.siteBasisPenalty_posSemidef z).nonneg)
+    (ManyBody.BondInteraction.padded_term_le_one (hi := hi) h1
+      fun _ ↦ ManyBody.siteBasisPenalty_le_one z) hg L hi).2.1 v hv
+  split_ifs at hmps
+  · exact hmps.mono (by simp)
+  · exact hmps
+
 end TNLean.MPS.AreaLaw

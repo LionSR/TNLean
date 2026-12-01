@@ -299,13 +299,62 @@ theorem LinearAlgebraQuery.one_le_queryCost {ι : Type} (op : LinearAlgebraQuery
     1 ≤ queryCost op := by
   cases op <;> exact Nat.le_add_right 1 _
 
+/-- A linear-algebra query is **bond-bounded** when every matrix product state vector it
+receives has bond dimension bounded by the query's declared bond budget `b`. -/
+def LinearAlgebraQuery.IsBondBounded : {ι : Type} → LinearAlgebraQuery q ι → Prop
+  | _, .extendSite _ _ b _ v => IsLeftOpenMPS b v
+  | _, .boundaryNet _ _ _ _ => True
+  | _, .feasible _ _ b S _ _ _ => ∀ w ∈ S, IsLeftOpenMPS b w
+  | _, .leadingVector _ _ b S _ _ _ _ => ∀ w ∈ S, IsLeftOpenMPS b w
+  | _, .schmidtTrim _ _ _ b _ u => IsLeftOpenMPS b u
+  | _, .gaussianFilterFactors _ _ _ _ _ _ _ => True
+  | _, .sampledFactors _ _ _ _ _ _ _ _ => True
+  | _, .applyFactor _ _ _ b _ s => IsLeftOpenMPS b s
+  | _, .energyMinimizer L b _ S => ∀ w ∈ S, IsOpenMPS L q (max 1 b) (fun x ↦ w x)
+
 /-! ## Iterating a program over a finite family -/
 
 namespace LinearAlgebraQuery
 
 open Cslib
 
-variable {Q : Type → Type} {α β : Type} [DecidableEq β]
+variable {Q : Type → Type} {α β : Type}
+
+/-- Every query issued along the execution of `p` with `oracle` satisfies `P`. -/
+def ForallQueries (oracle : {ι : Type} → Q ι → ι) (P : {ι : Type} → Q ι → Prop) :
+    FreeM Q α → Prop
+  | .pure _ => True
+  | .liftBind op cont => P op ∧ ForallQueries oracle P (cont (oracle op))
+
+@[simp]
+theorem forallQueries_pure (oracle : {ι : Type} → Q ι → ι) (P : {ι : Type} → Q ι → Prop)
+    (a : α) : ForallQueries oracle P (pure a : FreeM Q α) ↔ True := Iff.rfl
+
+@[simp]
+theorem forallQueries_liftBind (oracle : {ι : Type} → Q ι → ι) (P : {ι : Type} → Q ι → Prop)
+    {ι : Type} (op : Q ι) (cont : ι → FreeM Q α) :
+    ForallQueries oracle P (FreeM.lift op >>= cont) ↔
+      P op ∧ ForallQueries oracle P (cont (oracle op)) := Iff.rfl
+
+@[simp]
+theorem forallQueries_lift (oracle : {ι : Type} → Q ι → ι) (P : {ι : Type} → Q ι → Prop)
+    {ι : Type} (op : Q ι) :
+    ForallQueries oracle P (FreeM.lift op) ↔ P op := by
+  change P op ∧ True ↔ P op
+  simp
+
+@[simp]
+theorem forallQueries_bind (oracle : {ι : Type} → Q ι → ι) (P : {ι : Type} → Q ι → Prop)
+    (t : FreeM Q α) (f : α → FreeM Q β) :
+    ForallQueries oracle P (t >>= f) ↔
+      ForallQueries oracle P t ∧ ForallQueries oracle P (f (FreeM.eval oracle t)) := by
+  induction t with
+  | pure a =>
+    change ForallQueries oracle P (f a) ↔ True ∧ ForallQueries oracle P (f a)
+    simp
+  | lift_bind op cont ih =>
+    rw [FreeM.bind_eq_bind, bind_assoc, forallQueries_liftBind, forallQueries_liftBind,
+      FreeM.eval_liftBind, ih, and_assoc]
 
 /-- The number of queries is at most the cost when every query costs at least one unit. -/
 theorem countQueries_le_cost (oracle : {ι : Type} → Q ι → ι) (weight : {ι : Type} → Q ι → ℕ)
@@ -316,6 +365,8 @@ theorem countQueries_le_cost (oracle : {ι : Type} → Q ι → ι) (weight : {�
   | lift_bind op cont ih =>
     rw [FreeM.bind_eq_bind, FreeM.countQueries_liftBind, FreeM.cost_liftBind]
     exact Nat.add_le_add (hw op) (ih _)
+
+variable [DecidableEq β]
 
 /-- Run a program at every element of a list and take the union of the finite sets it
 returns. -/
@@ -365,6 +416,16 @@ theorem countQueries_unionOver (oracle : {ι : Type} → Q ι → ι) (l : List 
     FreeM.countQueries oracle (unionOver l f) =
       (l.map fun x ↦ FreeM.countQueries oracle (f x)).sum :=
   cost_unionOver oracle (fun _ ↦ 1) l f
+
+/-- A predicate holds on every query of the iteration iff it holds at every list element. -/
+theorem forallQueries_unionOver (oracle : {ι : Type} → Q ι → ι) (P : {ι : Type} → Q ι → Prop)
+    (l : List α) (f : α → FreeM Q (Finset β)) :
+    ForallQueries oracle P (unionOver l f) ↔ ∀ x ∈ l, ForallQueries oracle P (f x) := by
+  induction l with
+  | nil => simp
+  | cons x xs ih =>
+    simp only [unionOver_cons, forallQueries_bind, forallQueries_pure, and_true, ih,
+      List.mem_cons, forall_eq_or_imp]
 
 end LinearAlgebraQuery
 

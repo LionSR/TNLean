@@ -243,7 +243,9 @@ theorem sampledSweep_spec (hL : 0 < L) (hq : 2 ≤ q)
 open LinearAlgebraQuery
 
 /-- **One step of the sampled sweep as a program**, with the sampled factors of the words
-`I` obtained by one query, and the bond budget `b` and rank budget `D` declared. -/
+`I` obtained by one query, the bond budget `b` and rank budget `D` declared for incoming
+vectors and factors, and the span bond budget `|S₁| max(1, b)` declared for bond trimming
+after size trimming. -/
 noncomputable def sampledSweepStepProgram (hq : 2 ≤ q)
     (Φ : ManyBody.BondInteraction L q)
         (E₀ Δ : ℝ) {ℓ m : ℕ}
@@ -254,7 +256,7 @@ noncomputable def sampledSweepStepProgram (hq : 2 ≤ q)
     let S₁ ← extensionProgram L (i + 1) b S
     let S₂ ← sizeTrimmingProgram L (i + 1) b
       (ManyBody.BondInteraction.toChainInteraction Φ) hq Δ S₁
-    let S₃ ← bondTrimmingProgram L (i + 1) hi b r S₂
+    let S₃ ← bondTrimmingProgram L (i + 1) hi (S₁.card * max 1 b) r S₂
     let F ← FreeM.lift (LinearAlgebraQuery.sampledFactors L (i + 1) Φ E₀ ℓ m D I)
     errorReductionProgram L (i + 1) D (max 1 r) F S₃
 
@@ -631,5 +633,91 @@ theorem exists_sampledGroundStateProgram_success_polynomial (hq : 2 ≤ q) {Δ B
     (C * L ^ p) (sampledRankBound q L E₀ Δ δ)).trans (measureReal_mono fun I hI ↦ ?_)
   obtain ⟨hψ1, hψover, hψmps⟩ := hI
   exact ⟨hψ1, le_trans (by linarith) hψover, hψmps.mono (hbond L E₀ hL hE₀ hE₀L hEB)⟩
+
+/-! ## Certification of declared bond budgets -/
+
+/-- With the honest oracle, one sampled step issues only bond-bounded queries whenever every
+incoming vector is `b`-bounded; in particular, every Schmidt-trimming query carries the
+certified span bond budget `|S₁| max(1, b)`. -/
+theorem forallQueries_isBondBounded_sampledSweepStepProgram (hq : 2 ≤ q)
+    (Φ : ManyBody.BondInteraction L q) (E₀ Δ : ℝ) {ℓ m : ℕ} (I : Fin ℓ → Fin m → Fin L)
+    (b D : ℕ) {i : ℕ} (hi : i + 1 ≤ L) {S : Finset (LeftBlockVector L q i)}
+    (hS : ∀ v ∈ S, IsLeftOpenMPS b v) :
+    ForallQueries honestOracle IsBondBounded (sampledSweepStepProgram hq Φ E₀ Δ I b D hi S) := by
+  classical
+  simp only [sampledSweepStepProgram, forallQueries_bind, forallQueries_lift,
+    eval_extensionProgram, eval_sizeTrimmingProgram, eval_bondTrimmingProgram]
+  have hS₁ : ∀ w ∈ AreaLaw.extend (i + 1) S, IsLeftOpenMPS b w := by
+    intro w hw
+    obtain ⟨v, hv, k, -, rfl⟩ := Finset.mem_image₂.mp hw
+    exact (hS v hv).extendSite (Nat.succ_pos i) hi k
+  have hS₂ : ∀ u ∈ (ManyBody.BondInteraction.toChainInteraction Φ).sizeTrimmingSelection hq Δ
+      (AreaLaw.extend (i + 1) S),
+      IsLeftOpenMPS ((AreaLaw.extend (i + 1) S).card * max 1 b) u := fun _ hu ↦
+    isLeftOpenMPS_of_mem_span _ hS₁
+      ((ManyBody.BondInteraction.toChainInteraction Φ).sizeTrimmingSelection_subset_span hq Δ _ hu)
+  have hS₃ : ∀ s ∈ bondTrimSet hi (bondTrimmingRadius L (lvvReferenceBond q Δ L))
+      ((ManyBody.BondInteraction.toChainInteraction Φ).sizeTrimmingSelection hq Δ
+        (AreaLaw.extend (i + 1) S)),
+      IsLeftOpenMPS (max 1 (bondTrimmingRadius L (lvvReferenceBond q Δ L))) s := fun _ hs ↦
+    (isLeftOpenMPS_of_mem_bondTrimSet hi _ _ hs).mono (le_max_right 1 _)
+  exact ⟨forallQueries_isBondBounded_extensionProgram honestOracle _ _ _ hS,
+    forallQueries_isBondBounded_sizeTrimmingProgram honestOracle _ _ _ _ hq Δ hS₁,
+    forallQueries_isBondBounded_bondTrimmingProgram honestOracle _ _ hi _ _ hS₂,
+    trivial,
+    forallQueries_isBondBounded_errorReductionProgram honestOracle _ _ _ _ _ hS₃⟩
+
+/-- With the honest oracle, on good words the sampled sweep up to cut `i ≤ L` issues only
+bond-bounded queries whenever the declared bond budget `b` bounds the step's output bond
+dimension `q^{2κ} max(1, m_L)`. -/
+theorem forallQueries_isBondBounded_sampledSweepProgram (hL : 0 < L) (hq : 2 ≤ q)
+    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ j, (Φ.term j).PosSemidef) (h1 : ∀ j, Φ.term j ≤ 1)
+    {E₀ Δ : ℝ} (hΔ : 0 < Δ) {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Γ‖ = 1)
+    (hgap : IsGapped Φ.hamiltonian E₀ Δ)
+    (hspan : groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Γ})
+    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hδc : δ ≤ (Δ / 169) ^ 2 / L) {ℓ m κ : ℕ}
+    (I : Fin L → Fin ℓ → Fin m → Fin L) (hm : ((L - E₀) / Δ) * Real.log (1 / (δ / 8)) ≤ m)
+    (hgood : ∀ i, GoodWords Φ E₀ m (δ / 8) κ (I i)) (b D : ℕ)
+    (hb : q ^ (2 * κ) * max 1 (bondTrimmingRadius L (lvvReferenceBond q Δ L)) ≤ b)
+    (i : ℕ) (hi : i ≤ L) :
+    ForallQueries honestOracle IsBondBounded
+      (sampledSweepProgram hq Φ h0 h1 E₀ Δ I b D i) := by
+  induction i with
+  | zero => exact trivial
+  | succ i ih =>
+    simp only [sampledSweepProgram, hi, ↓reduceDIte, forallQueries_bind, eval_sampledSweepProgram]
+    refine ⟨ih (by omega),
+      forallQueries_isBondBounded_sampledSweepStepProgram hq Φ E₀ Δ _ b D hi ?_⟩
+    intro v hv
+    have hmps := (sampledSweep_spec hL hq Φ h0 h1 hΔ hΩ hgap hspan hδ0 hδ1 hδc I hm hgood i
+      (by omega)).2.1 v hv
+    split_ifs at hmps
+    · exact hmps.mono (by simp)
+    · exact hmps.mono (max_le_max le_rfl hb)
+
+/-- With the honest oracle, on good words the sampled ground-state program issues only
+bond-bounded queries whenever the declared bond budget `b` bounds `q^{2κ} max(1, m_L)`. -/
+theorem forallQueries_isBondBounded_sampledGroundStateProgram (hL : 0 < L) (hq : 2 ≤ q)
+    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ j, (Φ.term j).PosSemidef) (h1 : ∀ j, Φ.term j ≤ 1)
+    {E₀ Δ : ℝ} (hΔ : 0 < Δ) {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Γ‖ = 1)
+    (hgap : IsGapped Φ.hamiltonian E₀ Δ)
+    (hspan : groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Γ})
+    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hδc : δ ≤ (Δ / 169) ^ 2 / L) {ℓ m κ : ℕ}
+    (I : Fin L → Fin ℓ → Fin m → Fin L) (hm : ((L - E₀) / Δ) * Real.log (1 / (δ / 8)) ≤ m)
+    (hgood : ∀ i, GoodWords Φ E₀ m (δ / 8) κ (I i)) (b D : ℕ)
+    (hb : q ^ (2 * κ) * max 1 (bondTrimmingRadius L (lvvReferenceBond q Δ L)) ≤ b) :
+    ForallQueries honestOracle IsBondBounded
+      (sampledGroundStateProgram hq Φ h0 h1 E₀ Δ I b D) := by
+  classical
+  simp only [sampledGroundStateProgram, forallQueries_bind, forallQueries_lift,
+    eval_sampledSweepProgram]
+  refine ⟨forallQueries_isBondBounded_sampledSweepProgram hL hq Φ h0 h1 hΔ hΩ hgap hspan hδ0
+    hδ1 hδc I hm hgood b D hb L le_rfl, ?_⟩
+  intro w hw
+  obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hw
+  have hmps := (sampledSweep_spec hL hq Φ h0 h1 hΔ hΩ hgap hspan hδ0 hδ1 hδc I hm hgood L
+    le_rfl).2.1 v hv
+  simp only [show L ≠ 0 by omega, ↓reduceIte] at hmps
+  exact hmps.mono (max_le_max le_rfl hb)
 
 end TNLean.MPS.AreaLaw

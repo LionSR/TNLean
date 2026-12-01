@@ -21,6 +21,12 @@ declared costs of the operations performed along the way.
         TNLean.MPS.AreaLaw.LinearAlgebraQuery.honestOracle,
         TNLean.MPS.AreaLaw.LinearAlgebraQuery.queryCost,
         TNLean.MPS.AreaLaw.LinearAlgebraQuery.one_le_queryCost,
+        TNLean.MPS.AreaLaw.LinearAlgebraQuery.IsBondBounded,
+        TNLean.MPS.AreaLaw.LinearAlgebraQuery.ForallQueries,
+        TNLean.MPS.AreaLaw.LinearAlgebraQuery.forallQueries_pure,
+        TNLean.MPS.AreaLaw.LinearAlgebraQuery.forallQueries_liftBind,
+        TNLean.MPS.AreaLaw.LinearAlgebraQuery.forallQueries_lift,
+        TNLean.MPS.AreaLaw.LinearAlgebraQuery.forallQueries_bind,
         TNLean.MPS.AreaLaw.extensionCost,
         TNLean.MPS.AreaLaw.netCost,
         TNLean.MPS.AreaLaw.convexProgramCost,
@@ -60,6 +66,10 @@ declared costs of the operations performed along the way.
               final convex program; the honest answer is the vector of
               Definition~\ref{def:lvv_energy_minimizer}: cost $1+Lqb^2s^3$.
     \end{enumerate}
+    An operation is \emph{bond-bounded} when every matrix product state it
+    receives has bond dimension at most the bond budget $b$ declared in that
+    operation; a computation is bond-bounded along an oracle run when every
+    operation performed along the run is bond-bounded.
 \end{definition}
 
 \begin{definition}[The solution of the final convex program]
@@ -82,6 +92,7 @@ declared costs of the operations performed along the way.
     \lean{TNLean.MPS.AreaLaw.LinearAlgebraQuery.unionOver,
         TNLean.MPS.AreaLaw.LinearAlgebraQuery.eval_unionOver,
         TNLean.MPS.AreaLaw.LinearAlgebraQuery.cost_unionOver,
+        TNLean.MPS.AreaLaw.LinearAlgebraQuery.forallQueries_unionOver,
         TNLean.MPS.AreaLaw.leftColumnsOf,
         TNLean.MPS.AreaLaw.extensionProgram,
         TNLean.MPS.AreaLaw.sizeTrimmingProgram,
@@ -98,10 +109,12 @@ declared costs of the operations performed along the way.
     test feasibility at every point and keep the left columns of the leading
     eigenvector at every feasible point; trim every member; and apply every
     left factor of the Gaussian filters to every member. One step of the sweep
-    performs them in order with the bond budget of
-    Definition~\ref{def:lvv_successive_budgets} declared for the vectors
-    handled, and the sweep performs the step at every cut starting from the
-    scalar singleton.
+    performs them in order: extension and size trimming declare the incoming
+    bond budget $b$ of Definition~\ref{def:lvv_successive_budgets}, bond
+    trimming declares the span bond budget $|S_1|\max\{1,b\}$ of the extended
+    family $S_1$ (since every selected vector lies in $\operatorname{span} S_1$),
+    and error reduction declares $\max\{1,m\}$ for the trimmed vectors. The
+    sweep performs the step at every cut starting from the scalar singleton.
 \end{definition}
 
 \begin{lemma}[The computations compute the sweep]
@@ -205,6 +218,7 @@ declared costs of the operations performed along the way.
         TNLean.MPS.AreaLaw.groundStateCostBound,
         TNLean.MPS.AreaLaw.netCost_mono,
         TNLean.MPS.AreaLaw.convexProgramCost_mono,
+        TNLean.MPS.AreaLaw.schmidtTrimCost_mono,
         TNLean.MPS.AreaLaw.energyMinimizerCost_mono}
     \leanok
     \uses{def:lvv_linear_algebra_query,def:lvv_successive_budgets}
@@ -212,12 +226,12 @@ declared costs of the operations performed along the way.
     members is the sum of the declared costs of $qs$ extensions, of one net
     enumeration and at most two convex programs per net point for every bond
     dimension up to the uniform cut bound, of one trimming per member of the
-    selection, of the filter factors, and of one application per factor and
-    trimmed member, with the cardinality and bond budgets of
-    Definition~\ref{def:lvv_successive_budgets} in place of the actual
-    dimensions. The budget of the ground-state computation on the padded chain
-    of $N$ sites is $N$ steps at the cardinality budget plus the final convex
-    program.
+    selection at the span bond budget $qs\max\{1,b\}$, of the filter factors,
+    and of one application per factor and trimmed member, with the cardinality
+    and bond budgets of Definition~\ref{def:lvv_successive_budgets} in place
+    of the actual dimensions. The budget of the ground-state computation on
+    the padded chain of $N$ sites is $N$ steps at the cardinality budget plus
+    the final convex program.
 \end{definition}
 
 \begin{lemma}[The cost of the computations]
@@ -241,8 +255,9 @@ declared costs of the operations performed along the way.
 \begin{proof}
     \leanok
     The cost of a union over a family is the sum of the costs, bounded by the
-    cardinality times the largest cost. The extended family has at most $q|S|$
-    members, the net has the cardinality bound of
+    cardinality times the largest cost. The extended family $S_1$ has at most
+    $q|S|$ members, so the span bond budget $|S_1|\max\{1,b\}$ passed to bond
+    trimming is at most $q|S|\max\{1,b\}$; the net has the cardinality bound of
     Definition~\ref{def:chain_boundary_trace_norm_net}, the selection has the polynomial
     cardinality of Lemma~\ref{thm:lvv_size_trimmed_family_polynomial}, trimming
     does not increase cardinality, and the filter factors number at most the
@@ -378,6 +393,45 @@ oracle of this kind.
     its factors. Induct on the cut, and conclude as for the honest oracle, with
     the least-energy property of the oracle's final answer in place of the
     chosen minimizer.
+\end{proof}
+
+\begin{lemma}[Declared bond budgets bound the actual bond dimensions]
+    \label{lem:lvv_valid_oracle_bond_bounded}
+    \lean{TNLean.MPS.AreaLaw.isLeftOpenMPS_of_mem_eval_sizeTrimmingProgram,
+        TNLean.MPS.AreaLaw.forallQueries_isBondBounded_extensionProgram,
+        TNLean.MPS.AreaLaw.forallQueries_isBondBounded_sizeTrimmingProgram,
+        TNLean.MPS.AreaLaw.forallQueries_isBondBounded_bondTrimmingProgram,
+        TNLean.MPS.AreaLaw.forallQueries_isBondBounded_errorReductionProgram,
+        TNLean.MPS.AreaLaw.forallQueries_isBondBounded_sweepStepProgram,
+        TNLean.MPS.AreaLaw.forallQueries_isBondBounded_sweepProgram,
+        TNLean.MPS.AreaLaw.forallQueries_isBondBounded_groundStateProgram,
+        TNLean.MPS.AreaLaw.isLeftOpenMPS_of_mem_eval_sizeTrimmingProgram_of_valid,
+        TNLean.MPS.AreaLaw.forallQueries_isBondBounded_sweepStepProgram_of_valid,
+        TNLean.MPS.AreaLaw.forallQueries_isBondBounded_sweepProgram_of_valid,
+        TNLean.MPS.AreaLaw.forallQueries_isBondBounded_groundStateProgram_of_valid}
+    \leanok
+    \uses{def:lvv_valid_oracle,def:lvv_ground_state_program}
+    Under every valid oracle (and in particular the honest oracle), every
+    vector returned by size trimming on a $b$-bounded family $S_1$ has bond
+    dimension at most $|S_1|\max\{1,b\}$. Consequently, every operation
+    performed along the sweep and ground-state computations is bond-bounded;
+    in particular, every Schmidt trimming declares the span bond budget
+    $|S_1|\max\{1,b\}$, which bounds the actual bond dimension of the vector
+    being trimmed.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:left_mps_finite_span,thm:lvv_size_trimming_selection_with,thm:lvv_valid_oracle_correct}
+    Extension preserves $b$-boundedness of individual vectors. By
+    Lemma~\ref{thm:lvv_size_trimming_selection_with} every vector returned by
+    size trimming lies in the span of the extended family $S_1$, so
+    Lemma~\ref{thm:left_mps_finite_span} bounds its bond dimension by
+    $|S_1|\max\{1,b\}$, matching the bond budget declared for Schmidt
+    trimming. Schmidt trimming produces vectors of bond dimension at most
+    $\max\{1,m\}$. Inducting on the cut with
+    Theorem~\ref{thm:lvv_valid_oracle_correct} (and Lemma~\ref{thm:lvv_sweep_spec}
+    for the honest oracle) yields the claim for the sweep and for the final
+    convex program.
 \end{proof}
 
 \begin{lemma}[Polynomial cost for every valid oracle]
@@ -550,12 +604,13 @@ over the words, of the event on which every family is good.
     \leanok
     \uses{def:lvv_step_programs,def:lvv_sampled_sweep,def:lvv_energy_minimizer}
     The sampled step and sweep as computations, with the sampled factors of the
-    words of the cut obtained by one operation, and the sampled ground-state
-    computation, which sweeps the chain and returns the unit vector of least
-    energy in the span of the final family; run with the honest oracle they
-    compute the sampled sweep and the chosen energy minimizer. The words are
-    distributed by the product over the cuts of the law of $\ell$ independent
-    uniform words.
+    words of the cut obtained by one operation and bond trimming declaring the
+    span bond budget $|S_1|\max\{1,b\}$ after size trimming over the extended
+    family $S_1$, and the sampled ground-state computation, which sweeps the
+    chain and returns the unit vector of least energy in the span of the final
+    family; run with the honest oracle they compute the sampled sweep and the
+    chosen energy minimizer. The words are distributed by the product over the
+    cuts of the law of $\ell$ independent uniform words.
 \end{definition}
 
 \begin{theorem}[Theorem 1 on the sampled route, with its success probability]
@@ -622,10 +677,11 @@ over the words, of the event on which every family is good.
     \leanok
     On good words every family of the sampled sweep has at most $\ell q^{2\kappa}
         Cn^p$ members, so each step costs at most a budget in the number of words,
-    the rank budget, the bond budget and this size, polynomial in the chain
-    length once the number of words and the rank bound are replaced by their
-    polynomial bounds in the documented scope. Sum over the cuts and add the
-    final convex program.
+    the rank budget, the incoming bond budget, this size and the resulting
+    span bond budget $qs\max\{1,b\}$ for Schmidt trimming, polynomial in the
+    chain length once the number of words and the rank bound are replaced by
+    their polynomial bounds in the documented scope. Sum over the cuts and add
+    the final convex program.
 \end{proof}
 
 \begin{lemma}[The sampled route under every valid oracle]
@@ -652,6 +708,35 @@ over the words, of the event on which every family is good.
     count and rank bounds, which validity provides; the rest is the proof of
     Theorem~\ref{thm:lvv_sampled_program_success} with the oracle's answers in
     place of the chosen ones.
+\end{proof}
+
+\begin{lemma}[Declared bond budgets on the sampled route]
+    \label{lem:lvv_sampled_bond_bounded}
+    \lean{TNLean.MPS.AreaLaw.forallQueries_isBondBounded_sampledSweepStepProgram,
+        TNLean.MPS.AreaLaw.forallQueries_isBondBounded_sampledSweepProgram,
+        TNLean.MPS.AreaLaw.forallQueries_isBondBounded_sampledGroundStateProgram,
+        TNLean.MPS.AreaLaw.forallQueries_isBondBounded_sampledSweepStepProgram_of_valid,
+        TNLean.MPS.AreaLaw.forallQueries_isBondBounded_sampledSweepProgram_of_valid,
+        TNLean.MPS.AreaLaw.forallQueries_isBondBounded_sampledGroundStateProgram_of_valid}
+    \leanok
+    \uses{def:lvv_valid_oracle,def:lvv_sampled_programs}
+    Under every valid oracle (and in particular the honest oracle), on good
+    words every operation performed along the sampled sweep and sampled
+    ground-state computations is bond-bounded whenever the incoming bond
+    budget $b$ is at least the step bond bound $q^{2\kappa}\max\{1,m_n\}$.
+    In particular, every Schmidt trimming declares the span bond budget
+    $|S_1|\max\{1,b\}$, which bounds the actual bond dimension of the vector
+    being trimmed.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:lvv_valid_oracle_bond_bounded,thm:lvv_valid_oracle_sampled,thm:lvv_sampled_sweep_spec}
+    For one sampled step on a $b$-bounded family, the four operations are
+    bond-bounded by the same span-bond argument as in
+    Lemma~\ref{lem:lvv_valid_oracle_bond_bounded}. Inducting on the cut with
+    the bond bound of Lemma~\ref{thm:lvv_valid_oracle_sampled} (and
+    Lemma~\ref{thm:lvv_sampled_sweep_spec} for the honest oracle) gives the
+    result for the sampled sweep and final convex program.
 \end{proof}
 
 \begin{theorem}[Theorem 1 on the sampled route under every valid oracle]

@@ -278,7 +278,8 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
 
 \begin{lemma}[Products of the improving family]
     \label{lem:alvv_ff_improving_family_words}
-    \lean{TNLean.MPS.AreaLaw.ALVV.exists_frustrationFree_improving_family_words}
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_long_frustrationFree_family,
+        TNLean.MPS.AreaLaw.ALVV.exists_frustrationFree_improving_family_words}
     \leanok
     \uses{thm:alvv_ff_improving_family}
     Under the hypotheses of Theorem~\ref{thm:alvv_ff_improving_family}, and with
@@ -313,11 +314,12 @@ of $\ell$, as recorded in \cite{gap:alvv16_ff_truncated_norm}.
 The merge tree of \cite[Theorem~\texttt{t:unique}, lines
     1829--1855]{Arad2016RigorousRG} measures the viability of a space on an
 interval $J$ against the image of $\mathbb C\Gamma$ under the splitting of the
-chain into $J$ and its complement, with $J$ placed first. The two results below
+chain into $J$ and its complement, with $J$ placed first. The results below
 restate the products of the improving family in these coordinates and run the
-merge tree with that family, so that the node dimension does not depend on the
-chain length. The remaining differences from the source are recorded
-in~\cite{gap:alvv16_unique_ground_state_tree}.
+merge tree with that family, including a half-scale frustration-free family
+that attains the printed node dimension $\mathcal Ds^2$ at every round count
+without dependence on the chain length. The remaining differences from the
+source are recorded in~\cite{gap:alvv16_unique_ground_state_tree}.
 
 \begin{lemma}[The improving family in the coordinates of the merge tree]
     \label{lem:alvv_ff_family_region_coordinates}
@@ -486,4 +488,108 @@ in~\cite{gap:alvv16_unique_ground_state_tree}.
     since the root has dimension at most $\mathcal D^{2k}s$ for every choice of
     coordinates. For $L\ge2$, setting $\beta=1/L^2\in(0,1)$ gives
     $(L-1)\beta=(L-1)/L^2\le 1/L$.
+\end{proof}
+
+\begin{theorem}[Printed node bound $\mathcal Ds^2$ for the frustration-free tree]
+    \label{thm:alvv_unique_ground_state_printed_node_tree}
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_ff_half_scale_scalar_parameters,
+        TNLean.MPS.AreaLaw.ALVV.ff_printed_node_round_bounds,
+        TNLean.MPS.AreaLaw.ALVV.exists_ff_half_scale_improving_family_regionTensorCoordinates,
+        TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_printed_node_tree_ritz_approximation,
+        TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_canonical_printed_node_tree_ritz_approximation,
+        TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_canonical_printed_node_tree_ritz_approximation_inv_length}
+    \leanok
+    \uses{thm:alvv_unique_ground_state_tree,lem:alvv_unique_ground_state_tree_probability,thm:physical_dg_printed_node_tree}
+    There is a universal constant $A\ge1$ with the following property. Let
+    $q\ge2$ and $L\ge1$, and let $H=\sum_ih_i$ be a nearest-neighbour chain of
+    $L$ sites of local dimension $q$ with $0\le h_i\le\Id$, frustration free
+    with a unique ground state $\Gamma\ne0$ and spectral gap $\gamma>0$. Define
+    $g,d,u,\ell,\mathcal D$ by~(\ref{eq:alvv_ff_family_parameters}). Then
+    $\log\mathcal D\le 22(A+1)(6+2\log(A+1))u^3/g$ and
+    $\log\bigl((d^2+4)^{\ell^2+1}\bigr)\le 4(A+1)^2u^5/g^2$, and on every
+    interval longer than $4\ell$ there is a half-scale frustration-free
+    improving family of at most $\mathcal D$ operators, each of operator
+    Schmidt rank at most $(d^2+4)^{\ell^2+1}$ at every cut, fixed before every
+    accuracy, failure parameter, and child space. For every $\eta>0$ and
+    $0<\beta<1$, put $s=\lceil4096(1+\log\mathcal D+\log(1/\beta))\rceil$,
+    $c=\lceil\log_{\mathcal D}s\rceil$, and $M=\mathcal D^cs$; then
+    \begin{align}
+        M & =\mathcal D^cs\le\mathcal Ds^2
+        \label{eq:alvv_ff_printed_node_bound}
+    \end{align}
+    for every $c\ge1$ (both even and odd, including $c=1$). Running $c$ rounds
+    of the half-scale family and one collective trim at every interval longer
+    than $4\ell$ yields:
+    \begin{enumerate}
+        \item a deterministic merge tree whose node spaces are all
+              $3/200$-viable for $\mathbb C\Gamma$ of dimension at most
+              $M\le\mathcal Ds^2$, whose refined root yields a Ritz line of
+              matrix product states mutually $\eta/2$-close to
+              $\mathbb C\Gamma$;
+        \item for the canonical tree with one independent rank-independent Haar
+              coordinate per interval, a universal node dimension bound
+              $M\le\mathcal Ds^2$ for every choice of coordinates, together
+              with a Borel set of probability at most $(L-1)\beta$ outside
+              which the root and all internal nodes are $3/200$-viable for
+              $\mathbb C\Gamma$ and the refined root yields the same Ritz line
+              of matrix product states;
+        \item when $L\ge2$ and $\beta=1/L^2$, the same canonical tree and Ritz
+              output with $s=\lceil4096(1+\log\mathcal D+\log(L^2))\rceil$,
+              node bound $M\le\mathcal Ds^2$, and overall failure probability
+              at most $(L-1)/L^2\le 1/L$.
+    \end{enumerate}
+    This eliminates the odd-round and $c=1$ factor-$\mathcal D$ node-bound
+    overhead on the frustration-free unique-ground-state tree while retaining
+    the remaining scope restrictions of
+    Lemma~\ref{thm:alvv_unique_ground_state_tree} and
+    Lemma~\ref{lem:alvv_unique_ground_state_tree_probability}: block leaves of
+    length at most $4\ell$, one collective trim per long parent, output bond
+    dimension growing with $L$, and no running
+    time~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_ff_truncated_norm}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:chain_polynomial_filter_parameters,lem:alvv_ff_improving_family_words,lem:unique_ground_state_spectral_span,thm:physical_dg_interval_trimming,thm:sampled_interval_witness_tree,lem:canonical_sampled_parent,lem:canonical_word_trim_tree_failure,lem:physical_dg_automatic_refinement,thm:physical_dg_printed_node_tree}
+    Choose $A_0\ge21$ from
+    Lemma~\ref{thm:chain_polynomial_filter_parameters} at cut-width factor
+    $C_H=720$ and set $A=2A_0+2$, $\ell'=\lceil A_0u^2/g\rceil$, and
+    $\mathcal D'=(d\ell'^2)^{22\ell'}$. Then $2\ell'\le\ell\le3\ell'$, whence
+    every interval longer than $4\ell$ is longer than $4\ell'$,
+    $\mathcal D'^2\le\mathcal D$, and $\mathcal D^6\le\mathcal D'^{36}$ (since
+    $d\ell'^2\ge 2\cdot 21^2\ge 9$, giving
+    $d\ell^2\le 9d\ell'^2\le(d\ell'^2)^2$). Evaluating the half-scale Chebyshev
+    budget at $1440\ell'=2\cdot 720\ell'$ shows that
+    $\Delta'=4\exp\bigl(-4\ell'^2\sqrt{(4g/5)/(160\ell')}\bigr)$ satisfies
+    \begin{align}
+        \mathcal D^6\Delta'
+         & \le\Bigl(\mathcal D'^{12}\cdot
+        4\exp\Bigl(-4\ell'^2\sqrt{\tfrac{4g/5}{1440\ell'}}\Bigr)\Bigr)^3
+        \le 10^{-15}\le 10^{-5}.
+        \label{eq:alvv_ff_half_scale_budget}
+    \end{align}
+    Applying the range-projection reduction, the inward cuts at scale $\ell'$,
+    the long-interval frustration-free filter of
+    Lemma~\ref{lem:alvv_ff_improving_family_words}, and the coordinate
+    identities~(\ref{eq:alvv_ff_region_coordinate_swap})
+    and~(\ref{eq:alvv_ff_region_operator_swap}) produces on each interval
+    longer than $4\ell$ a family of at most $\mathcal D'^2\le\mathcal D$
+    operators of cutwise operator Schmidt rank at most
+    $(d^2+4)^{\ell'^2+1}\le(d^2+4)^{\ell^2+1}$ with word-power contraction
+    $\Delta'$.
+
+    For $c=\lceil\log_{\mathcal D}s\rceil$, the single-base round bounds of
+    Theorem~\ref{thm:physical_dg_printed_node_tree} give $1\le c$ and
+    $s\le\mathcal D^c\le\mathcal Ds$, yielding~(\ref{eq:alvv_ff_printed_node_bound}),
+    $M^2\le\mathcal D^{12}s^6$, and $q^{4\ell}\le\mathcal D\le M$. At each long
+    parent the merged space has dimension $Q\le M^2$, so the sample overlap is
+    at least $\alpha=3/(32\mathcal D^{2c}s)$ and single-base error propagation
+    with~(\ref{eq:alvv_ff_half_scale_budget}) gives
+    $\Delta'^c/\alpha^2\le(1024/9)(\mathcal D^6\Delta')^c\le(1024/9)\cdot 10^{-5}<1/400$.
+    Combining this with collective trimming
+    (Lemma~\ref{thm:physical_dg_interval_trimming}), the single-base witness
+    tree (Lemma~\ref{thm:sampled_interval_witness_tree}), the canonical
+    single-base parent failure bound (Lemma~\ref{lem:canonical_sampled_parent}
+    and Lemma~\ref{lem:canonical_word_trim_tree_failure}), and root refinement
+    (Lemma~\ref{lem:physical_dg_automatic_refinement}) establishes the
+    deterministic and probabilistic claims. Setting $\beta=1/L^2$ for $L\ge2$
+    gives $(L-1)\beta=(L-1)/L^2\le 1/L$.
 \end{proof}

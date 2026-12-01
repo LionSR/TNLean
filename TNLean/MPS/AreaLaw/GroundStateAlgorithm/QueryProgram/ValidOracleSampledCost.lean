@@ -89,12 +89,13 @@ theorem cost_sampledSweepStepProgram_le_of_valid (hv : IsValidOracle o) (hL : 0 
   have hF : F.card ≤ ℓ * D := (hv.sampledFactors L (i + 1) Φ E₀ ℓ m D I hrank).2.1
   have h₁ := cost_extensionProgram_le_of_valid (o := o) L (i + 1) b S
   have h₂ := cost_sizeTrimmingProgram_le_of_valid hv L (i + 1) b chain hL hq hΔ S₁
-  have h₃ := cost_bondTrimmingProgram_le_of_valid (o := o) L (i + 1) hi b m' S₂
+  have h₃ := cost_bondTrimmingProgram_le_of_valid (o := o) L (i + 1) hi (S₁.card * max 1 b) m' S₂
   have h₅ := cost_errorReductionProgram_le_of_valid (o := o) L (i + 1) D (max 1 m') F S₃
   dsimp only at h₂
   have h₂' := h₂.trans (Nat.mul_le_mul_left (D' + 1) (Nat.add_le_add_left (Nat.mul_le_mul_left _
     (Nat.mul_le_mul_left 2 (convexProgramCost_mono L q b hcard₁ le_rfl))) _))
-  have h₃' := h₃.trans (Nat.mul_le_mul_right _ hcard₂)
+  have h₃' := h₃.trans (Nat.mul_le_mul hcard₂
+    (schmidtTrimCost_mono L q (Nat.mul_le_mul_right (max 1 b) hcard₁)))
   have h₅' := h₅.trans (Nat.mul_le_mul hF (Nat.mul_le_mul_right _ (hcard₃.trans hcard₂)))
   exact Nat.add_le_add h₁ (Nat.add_le_add h₂' (Nat.add_le_add h₃' (Nat.add_le_add le_rfl h₅')))
 
