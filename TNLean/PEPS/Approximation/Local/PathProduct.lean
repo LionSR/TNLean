@@ -165,6 +165,47 @@ private theorem card_traversals (f : (k : K) → (Fin (P.size k) → Fin q) → 
     rfl
   simpa using Fintype.card_le_of_injective code inj
 
+/-- An edge lies on a partition path when it joins consecutive positions on that path. -/
+def IsPathEdge (e : Edge G) : Prop :=
+  ∃ (k : K) (a b : Fin (P.size k)), (a.val + 1 = b.val ∨ b.val + 1 = a.val) ∧
+    P.site ⟨k,a⟩ = e.val.1 ∧ P.site ⟨k,b⟩ = e.val.2
+
+omit [Fintype V] [DecidableRel G.Adj] [Fintype K] [DecidableEq K] in
+private theorem isPathEdge_of_traversal (f : (k : K) → (Fin (P.size k) → Fin q) → ℂ)
+    (e : Edge G) (z : (P.routing f).Traversal e) : P.IsPathEdge e := by
+  obtain ⟨⟨a,i⟩, h⟩ := z
+  have hi := i.isLt
+  change i.val < P.distance a at hi
+  have hadj : (P.step a i.castSucc).val + 1 = (P.step a i.succ).val ∨
+      (P.step a i.succ).val + 1 = (P.step a i.castSucc).val := by
+    simp only [step, distance, Nat.dist, Fin.val_castSucc, Fin.val_succ] at *
+    split <;> omega
+  rcases h with ⟨ha,hb⟩ | ⟨ha,hb⟩
+  · exact ⟨a.1, _, _, hadj, ha, hb⟩
+  · exact ⟨a.1, _, _, hadj.symm, hb, ha⟩
+
+omit [DecidableEq K] in
+/-- The path product uses only consecutive path edges. Unused graph edges carry the
+one-dimensional alphabet, and each path edge costs at most half its own path length in
+base-`q` units. -/
+theorem exists_tensor_path_bonds (hq : 1 ≤ q)
+    (f : (k : K) → (Fin (P.size k) → Fin q) → ℂ) :
+    ∃ A : Tensor G q, (∀ e, 0 < A.bondDim e ∧
+      A.bondDim e ≤ q ^ (P.size (P.site.symm e.val.1).1 / 2) ∧
+      (¬ P.IsPathEdge e → A.bondDim e = 1)) ∧
+      ∀ σ, stateCoeff A σ = ∏ k, f k (fun j ↦ σ (P.site ⟨k,j⟩)) := by
+  classical
+  let R := P.routing f
+  refine ⟨R.toTensor, fun e ↦ ⟨?_, ?_, ?_⟩, fun σ ↦
+    (R.toTensor_stateCoeff σ).trans (P.network_coeff f σ)⟩
+  · rw [R.toTensor_bondDim]
+    exact Finset.prod_pos fun _ _ ↦ hq
+  · exact (R.toTensor_bondDim_le (D := q) (fun _ ↦ le_rfl) e).trans
+      (Nat.pow_le_pow_right hq (P.card_traversals f e))
+  · intro h
+    have : IsEmpty (R.Traversal e) := ⟨fun z ↦ h (P.isPathEdge_of_traversal f e z)⟩
+    simp [R.toTensor_bondDim]
+
 omit [DecidableEq K] in
 /-- A product of arbitrary amplitudes on disjoint paths is a native PEPS. Its bond on
 each edge is bounded by `q^⌊N/2⌋` when all paths contain at most `N` sites. -/
@@ -172,14 +213,9 @@ theorem exists_tensor {N : ℕ} (hq : 1 ≤ q) (hN : ∀ k, P.size k ≤ N)
     (f : (k : K) → (Fin (P.size k) → Fin q) → ℂ) :
     ∃ A : Tensor G q, (∀ e, 0 < A.bondDim e ∧ A.bondDim e ≤ q ^ (N / 2)) ∧
       ∀ σ, stateCoeff A σ = ∏ k, f k (fun j ↦ σ (P.site ⟨k,j⟩)) := by
-  classical
-  let R := P.routing f
-  refine ⟨R.toTensor, fun e ↦ ⟨?_, ?_⟩, fun σ ↦
-    (R.toTensor_stateCoeff σ).trans (P.network_coeff f σ)⟩
-  · rw [R.toTensor_bondDim]
-    exact Finset.prod_pos fun _ _ ↦ hq
-  · apply (R.toTensor_bondDim_le (D := q) (fun _ ↦ le_rfl) e).trans
-    exact Nat.pow_le_pow_right hq ((P.card_traversals f e).trans (Nat.div_le_div_right (hN _)))
+  obtain ⟨A, hb, he⟩ := P.exists_tensor_path_bonds hq f
+  exact ⟨A, fun e ↦ ⟨(hb e).1, (hb e).2.1.trans
+    (Nat.pow_le_pow_right hq (Nat.div_le_div_right (hN _)))⟩, he⟩
 
 end PathPartition
 end TNLean.PEPS.Approximation

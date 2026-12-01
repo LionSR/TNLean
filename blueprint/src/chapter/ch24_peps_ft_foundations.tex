@@ -493,7 +493,7 @@ injectivity condition together with the local inverse it provides.
 
 \begin{lemma}[Exact bond cost on disjoint paths]
     \label{lem:peps_path_product_bond}
-    \lean{TNLean.PEPS.Approximation.PathPartition,TNLean.PEPS.Approximation.PathPartition.exists_tensor,TNLean.PEPS.Approximation.snakeIndex_consecutive_adj,TNLean.PEPS.Approximation.RectanglePartition,TNLean.PEPS.Approximation.RectanglePartition.paths,TNLean.PEPS.Approximation.RectanglePartition.owner_paths_site,TNLean.PEPS.Approximation.RectanglePartition.exists_tensor,TNLean.PEPS.Approximation.RectanglePartition.whole,TNLean.PEPS.Approximation.ShiftedTiling.rectangles}
+    \lean{TNLean.PEPS.Approximation.PathPartition,TNLean.PEPS.Approximation.PathPartition.IsPathEdge,TNLean.PEPS.Approximation.PathPartition.exists_tensor_path_bonds,TNLean.PEPS.Approximation.PathPartition.exists_tensor,TNLean.PEPS.Approximation.snakeIndex_consecutive_adj,TNLean.PEPS.Approximation.RectanglePartition,TNLean.PEPS.Approximation.RectanglePartition.paths,TNLean.PEPS.Approximation.RectanglePartition.owner_paths_site,TNLean.PEPS.Approximation.RectanglePartition.exists_tensor,TNLean.PEPS.Approximation.RectanglePartition.whole,TNLean.PEPS.Approximation.ShiftedTiling.rectangles}
     \leanok
     Suppose the vertices of a finite graph partition into nearest-neighbor
     paths $P_j$, each with at most $N$ vertices, and $q\geq1$. Given any
@@ -512,7 +512,7 @@ injectivity condition together with the local inverse it provides.
     the local tensor evaluates $f_j$. Across an edge of an $n$-site path,
     the indices come from one side of the midpoint, so at most
     $\lfloor n/2\rfloor$ indices cross. The virtual dimension is the
-    product of their alphabet sizes. In a rectangle the snake traverses
+    product of their alphabet sizes. An unused edge carries dimension one. In a rectangle the snake traverses
     successive columns in opposite directions. At a turn the endpoints
     have the same row and adjacent columns.
 \end{proof}
