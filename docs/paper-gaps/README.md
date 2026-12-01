@@ -1351,7 +1351,7 @@ Coarse periods at least three and the stated boundary/support scope remain.
 ### SCP10: dual flux-string deformation and vacuum reduced density
 
 [scp10_dual_flux_string_deformation.tex](scp10_dual_flux_string_deformation.tex)
-(scope restriction, resolved) records the proved open-region dual flux-string
+(scope restriction) records the proved open-region dual flux-string
 deformation, full-support homotopy classification by lifted displacement,
 simply-connected walk/dual/physical/collar avoidance, vacuum reduced-density
 equality for closed, central, noncentral, envelope, and zero-crossing flux-pair
@@ -1365,10 +1365,14 @@ Wilson-loop and annular reduced-density obstructions
 endpoint immobility on periodic tori (`TorusDualFluxDetection.lean`), and
 genuine open-boundary square-lattice dual-string homotopy, deformation
 invariance with arbitrary correlated boundary tensors, endpoint immobility,
-vacuum reduced-density equality, and an explicit open `7 × 7` annular
-obstruction (`SquareDualHomotopy.lean`, `SquareOpenFluxDeformation.lean`,
-`SquareOpenFluxDetection.lean`). Tiny-period closed tori (`w, h ≤ 2`) are a
-non-source extension outside the simple-torus model.
+closed-graph vacuum reduced-density equality for already-avoiding paths, and an
+explicit open `7 × 7` annular obstruction (`SquareDualHomotopy.lean`,
+`SquareOpenFluxDeformation.lean`, `SquareOpenFluxDetection.lean`). Open:
+deriving geometric avoiding-detour existence directly on the open square
+lattice and extending open-boundary vacuum reduced-density equality beyond
+closed regular G-isometric graphs to arbitrary distant perimeter boundary
+tensors. Tiny-period closed tori (`w, h ≤ 2`) are a non-source extension
+outside the simple-torus model.
 
 ### Polynomial PEPS approximation: small-patch rewrites
 

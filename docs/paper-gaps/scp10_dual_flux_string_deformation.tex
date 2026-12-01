@@ -8,7 +8,7 @@
 \date{2026-12-01}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{resolved}
+\gapnote{scope-restriction}{open}
 
 \section{Source and orientation}
 The source is Schuch, Cirac, and P\'erez-Garc\'ia,
@@ -535,11 +535,17 @@ Theorem~6.15 under \ghissue{8703} are now formalized:
 \end{enumerate}
 Per \ghissue{8271}, the source excitation passage assumes bulk $G$-isometric
 tensors with distant boundaries
-(\path{Papers/1001.3807/paper_v3.tex}, lines~2166--2168); tiny-period
-multigraph extensions ($w\le 2$ or $h\le 2$ on a closed torus) are separate
-model extensions rather than additional source excitation obligations. No
-equality across torus winding classes or full-lattice Hamiltonian
-common-kernel conclusion is claimed; the latter belongs to \ghissue{8947}.
+(\path{Papers/1001.3807/paper_v3.tex}, lines~2166--2168). Two narrow
+open-boundary items therefore remain open in this note under \ghissue{8703}:
+deriving geometric avoiding-detour existence directly on the open square
+lattice (analogous to \path{TorusDualHomotopyAvoidance.lean} on the torus), and
+extending open-boundary vacuum reduced-density equality from closed
+regular-$G$-isometric square graphs to arbitrary distant perimeter boundary
+tensors. Tiny-period multigraph extensions ($w\le 2$ or $h\le 2$ on a closed
+torus) are separate model extensions rather than additional source excitation
+obligations. No equality across torus winding classes or full-lattice
+Hamiltonian common-kernel conclusion is claimed; the latter belongs to
+\ghissue{8947}.
 
 \bibliographystyle{alpha}
 \bibliography{references}
