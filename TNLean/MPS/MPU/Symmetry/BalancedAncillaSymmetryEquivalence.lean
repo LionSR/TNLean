@@ -28,7 +28,7 @@ the three canonical global actions, `BalancedAncillaEquivalentUnderSymmetry` tak
 See `docs/paper-gaps/mpu_symmetry_ancilla_transport.tex`.
 -/
 
-open scoped Matrix Kronecker BigOperators Matrix.Norms.Operator
+open scoped Matrix Kronecker BigOperators
 
 namespace MPOTensor
 
