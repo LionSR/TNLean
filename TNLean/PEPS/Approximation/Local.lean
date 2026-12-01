@@ -13,7 +13,6 @@ import TNLean.PEPS.Approximation.Local.CoherentMarginals
 import TNLean.PEPS.Approximation.Local.MarginalPurification
 import TNLean.PEPS.Approximation.Local.NestedMarginals
 import TNLean.PEPS.Approximation.Local.PathProduct
-import TNLean.PEPS.Approximation.Local.PhysicalFactorization
 import TNLean.PEPS.Approximation.Local.RankReduction
 import TNLean.PEPS.Approximation.Local.RectanglePaths
 import TNLean.PEPS.Approximation.Local.SeparatedPieces
@@ -25,7 +24,6 @@ import TNLean.PEPS.Approximation.Local.SparseGeometry
 import TNLean.PEPS.Approximation.Local.SparsePEPS
 import TNLean.PEPS.Approximation.Local.SparsePurification
 import TNLean.PEPS.Approximation.Local.SparseRecords
-import TNLean.PEPS.Approximation.Local.SparseScale
 import TNLean.PEPS.Approximation.Local.SquareClustering
 import TNLean.PEPS.Approximation.Local.TileProduct
 import TNLean.PEPS.Approximation.Local.TilePurification

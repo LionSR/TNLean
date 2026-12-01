@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Local.PhysicalFactorization
+import QICLean.ManyBody.Sites.Block
 import TNLean.PEPS.Approximation.Local.SparseGeometry
 import TNLean.PEPS.Approximation.Local.SparsePurification
 import TNLean.PEPS.Approximation.Local.WindowPEPS
@@ -16,7 +16,82 @@ On a surviving shift the pieces are data, so each factor is the target marginal.
 -/
 
 open ManyBody Matrix
-open scoped BigOperators InnerProductSpace
+open scoped BigOperators Kronecker InnerProductSpace
+
+namespace TNLean.PEPS.Approximation
+
+variable {V K : Type} [Fintype V] [DecidableEq V] [Fintype K] [DecidableEq K] {q : ℕ}
+
+private theorem supported_block_image (owner : V → K) {D : Finset V}
+    {A : Matrix (V → Fin q) (V → Fin q) ℂ} (hA : A ∈ supportedOperators (Qudits V q) D) :
+    A.submatrix (blockConfigEquiv owner (Qudits V q)) (blockConfigEquiv owner (Qudits V q)) ∈
+      supportedOperators (blockSystem owner (Qudits V q)) (D.image owner) := by
+  let E := D.image owner
+  have hd : D ⊆ blockPreimage owner E :=
+    fun v hv ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_image_of_mem _ hv⟩
+  obtain ⟨M, he⟩ := exists_eq_place_of_mem_supportedOperators (supportedOperators_mono hd hA)
+  let f := blockRegionConfigEquiv owner (Qudits V q) E
+  let M' := M.submatrix f f
+  let e := blockConfigEquiv owner (Qudits V q)
+  have hp := reindex_blockConfigEquiv_place (f := owner) (D' := E) M'
+  have hrew : reindex f f M' = M := by ext a b; simp [M', reindex_apply, submatrix_apply]
+  change reindex e e (place E M') = place (blockPreimage owner E) (reindex f f M') at hp
+  rw [hrew, ← he] at hp
+  change A.submatrix e e ∈ _
+  rw [← hp, reindex_apply, submatrix_submatrix]
+  simpa using place_mem_supportedOperators (D := E) M'
+
+private theorem outer_trace {B : Type*} [Fintype B] (f : EuclideanSpace ℂ B) :
+    (vecMulVec f.ofLp (star f.ofLp)).trace = (‖f‖ : ℂ)^2 := by
+  rw [trace_vecMulVec, ← EuclideanSpace.inner_eq_star_dotProduct, inner_self_eq_norm_sq_to_K]
+  rfl
+
+/-- Exact factorization for arbitrary operators whose supports meet disjoint sets of blocks.
+The hypothesis specifies the physical amplitudes as a product on the partition; the
+individual factors may have arbitrary norms. -/
+theorem covariance_eq_zero_of_block_product (owner : V → K)
+    (φ : EuclideanSpace ℂ (V → Fin q)) (hφ : ‖φ‖ = 1)
+    (f : (k : K) → EuclideanSpace ℂ (blockSystem owner (Qudits V q) k))
+    (hprod : ∀ z, φ (blockConfigEquiv owner (Qudits V q) z) = ∏ k, f k (z k))
+    {D E : Finset V} (hDE : Disjoint (D.image owner) (E.image owner))
+    {A B : Matrix (V → Fin q) (V → Fin q) ℂ}
+    (hA : A ∈ supportedOperators (Qudits V q) D) (hB : B ∈ supportedOperators (Qudits V q) E) :
+    ⟪φ, toEuclideanCLM (𝕜 := ℂ) (A * B) φ⟫_ℂ =
+      ⟪φ, toEuclideanCLM (𝕜 := ℂ) A φ⟫_ℂ * ⟪φ, toEuclideanCLM (𝕜 := ℂ) B φ⟫_ℂ := by
+  classical
+  let X := blockSystem owner (Qudits V q)
+  let e := blockConfigEquiv owner (Qudits V q)
+  let ρ (k : K) := vecMulVec (f k).ofLp (star (f k).ofLp)
+  let mass (k : K) := (ρ k).trace
+  let M := vecMulVec φ.ofLp (star φ.ofLp)
+  have hρ : M.submatrix e e = piKronecker ρ := by
+    ext z w
+    change φ (e z) * star (φ (e w)) = ∏ k, f k (z k) * star (f k (w k))
+    rw [hprod, hprod, star_prod, Finset.prod_mul_distrib]
+  have htr : ∏ k, mass k = 1 := by
+    rw [show (∏ k, mass k) = (piKronecker ρ).trace from (trace_piKronecker ρ).symm, ← hρ,
+      trace_submatrix_equiv, outer_trace, hφ]
+    norm_num
+  let σ (k : K) := (mass k)⁻¹ • ρ k
+  have hpos (k : K) : mass k ≠ 0 := fun hk ↦
+    one_ne_zero (htr ▸ Finset.prod_eq_zero (Finset.mem_univ k) hk)
+  have hσ (k : K) : (σ k).trace = 1 := by
+    rw [show (σ k).trace = (mass k)⁻¹ * mass k from trace_smul .., inv_mul_cancel₀ (hpos k)]
+  have hσprod : piKronecker σ = M.submatrix e e := by
+    rw [hρ]
+    ext z w
+    change (∏ k, (mass k)⁻¹ * ρ k (z k) (w k)) = _
+    rw [Finset.prod_mul_distrib, Finset.prod_inv_distrib, htr, inv_one, one_mul]
+    rfl
+  have hexp (O : Matrix (V → Fin q) (V → Fin q) ℂ) :
+      ⟪φ, toEuclideanCLM (𝕜 := ℂ) O φ⟫_ℂ = (piKronecker σ * O.submatrix e e).trace := by
+    change ⟪φ, toEuclideanLin O φ⟫_ℂ = _
+    rw [inner_toEuclideanLin_eq_trace, hσprod, submatrix_mul_equiv, trace_submatrix_equiv]
+  rw [hexp, hexp, hexp, ← submatrix_mul_equiv A B e e e]
+  exact trace_piKronecker_mul_mul σ hσ hDE (supported_block_image owner hA)
+    (supported_block_image owner hB)
+
+end TNLean.PEPS.Approximation
 
 namespace TNLean.PEPS.Approximation.ShiftedTiling
 
@@ -144,5 +219,29 @@ theorem regionState_good_shift_product (hL : 3 * m ≤ L) (hk : k < m) (hm : 8 �
     exact mem_dataSites_of_sparse_good hL hk hn ht hx
   unfold regionalEntry
   rw [regionState_sparse_branch_data hL hk hm hq t i j Ω hΩ S hc hd]
+
+private theorem traceNorm_swap {I : Type} [Fintype I] [DecidableEq I] (A B : Matrix I I ℂ) :
+    rectangularTraceNorm (A - B) = rectangularTraceNorm (B - A) := by
+  rw [show A - B = (-1 : ℂ) • (B - A) by simp, rectangularTraceNorm_smul]
+  simp
+
+/-- For one physical sparse branch, transport the target clustering estimate on
+its tile pieces to the full trace-norm error on the original tested sites. -/
+theorem sparseBranch_error_of_tile_clustering (hL : 3 * m ≤ L) (hk : k < m) (hm : 8 ≤ m)
+    (hq : 2 ≤ q) (Ω : EuclideanSpace ℂ (SquareLatticeVertex L L → Fin q)) (hΩ : ‖Ω‖ = 1)
+    (R : Finset (SquareLatticeVertex L L)) (hR : R.card ≤ k) (t : ZMod m) {n : ℕ}
+    (hn : 0 < n) (ht : t ∉ sparseExclusions m k n R) {δ : ℝ}
+    (hcluster : let P := sparseTilePieces hL t R
+      rectangularTraceNorm (regionState Ω (P.biUnion id) - productOfMarginals (by omega) Ω P) ≤ δ) :
+    rectangularTraceNorm (regionState (markedState hq t (tileProduct hL hk t
+      (fun i ↦ sparsePurifiedTile hk hm hq t i Ω hΩ))) R - regionState Ω R) ≤ δ := by
+  let P := sparseTilePieces hL t R
+  let φ := markedState hq t (tileProduct hL hk t (fun i ↦ sparsePurifiedTile hk hm hq t i Ω hΩ))
+  have he := regionState_good_shift_product hL hk hm hq t Ω hΩ R hR hn ht
+  have h : rectangularTraceNorm (regionState φ (P.biUnion id) -
+      regionState Ω (P.biUnion id)) ≤ δ := by
+    rw [traceNorm_swap, he]
+    exact hcluster
+  exact (sparseTilePieces_partition hL t R).1 ▸ h
 
 end TNLean.PEPS.Approximation.ShiftedTiling

@@ -3,7 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Local.SparseScale
+import TNLean.PEPS.Approximation.Local.SparseAveraging
+import TNLean.PEPS.Approximation.Local.SparseBranches
 
 /-!
 # A single open-square PEPS for arbitrary sparse marginals
@@ -16,6 +17,30 @@ Small squares use the exact whole-square snake.
 open ManyBody Matrix
 
 namespace TNLean.PEPS.Approximation.ShiftedTiling
+
+/-- At a prescribed large-square tile scale, the normalized sparse PEPS has explicit
+bond and error estimates in terms of the target clustering constants. -/
+theorem exists_sparse_peps_at_scale {L m k q c : ℕ} [NeZero m] (hl : 3 * m ≤ L)
+    (hq : 2 ≤ q) (hk : 1 ≤ k) (hkm : k < m) (hm : 8 ≤ m) (hc : 1 ≤ c)
+    {C κ : ℝ} (hC : 0 < C) (hκ : 0 < κ) (hcq : (q : ℝ) ^ 2 ≤ Real.exp (κ * c))
+    (Ω : EuclideanSpace ℂ (SquareLatticeVertex L L → Fin q)) (hΩ : ‖Ω‖ = 1)
+    (cluster : ∀ (R : Finset (SquareLatticeVertex L L)) (n : ℕ) (t : ZMod m), 1 ≤ n →
+      t ∉ sparseExclusions m k n R → let P := sparseTilePieces hl t R
+      rectangularTraceNorm (regionState Ω (P.biUnion id) - productOfMarginals (by omega) Ω P) ≤
+        (q : ℝ) ^ (2 * R.card) * (2 * C * R.card * Real.exp (-κ * n))) :
+    ∃ A : Tensor (squareLatticeGraph L L) q,
+      (∀ e, 0 < A.bondDim e ∧ A.bondDim e ≤ m * q ^ (9 * m ^ 2 / 2)) ∧ ‖pepsVector A‖ = 1 ∧
+      ∀ R : Finset (SquareLatticeVertex L L), R.card ≤ k →
+        rectangularTraceNorm (regionState (pepsVector A) R - regionState Ω R) ≤
+          (8 * C * (1 - Real.exp (-κ))⁻¹ + 8 * c + 4) * k ^ 2 / m := by
+  let u (t : ZMod m) := tileProduct hl hkm t (fun i ↦ sparsePurifiedTile hkm hm hq t i Ω hΩ)
+  obtain ⟨A,hb,he⟩ := exists_markedSum_tensor hl hkm hq
+    (fun t i ↦ sparsePurifiedTile hkm hm hq t i Ω hΩ)
+  have hnorm (t : ZMod m) : ‖u t‖ = 1 := by simp [u, norm_tileProduct]
+  obtain ⟨hψ, hall⟩ := markedSum_sparse_geometric (by omega : 2 * m ≤ L) hq hk hc hC hκ hcq
+    u hnorm Ω hΩ fun R hR n hn t ht ↦ sparseBranch_error_of_tile_clustering hl hkm hm hq Ω hΩ
+      R hR t hn ht (cluster R n t hn ht)
+  exact ⟨A, hb, he ▸ hψ, fun R hR ↦ he ▸ hall R hR⟩
 
 /-- For a normalized unique finite-volume gapped ground state, one normalized PEPS
 simultaneously approximates every marginal on at most `k` sites. The logarithmic bond
@@ -70,15 +95,9 @@ theorem exists_open_square_sparse_peps (r q : ℕ) (hq : 2 ≤ q) (J Δ : ℝ)
     push_cast
     ring
   by_cases hl : 3 * m ≤ L
-  · let u (t : ZMod m) := tileProduct hl hkm t (fun i ↦ sparsePurifiedTile hkm hm hq t i Ω hΩ)
-    obtain ⟨A,hb,he⟩ := exists_markedSum_tensor hl hkm hq
-      (fun t i ↦ sparsePurifiedTile hkm hm hq t i Ω hΩ)
-    have hnorm (t : ZMod m) : ‖u t‖ = 1 := by simp [u, norm_tileProduct]
-    obtain ⟨hψ, hall⟩ := markedSum_sparse_geometric (by omega : 2 * m ≤ L) hq hk hc1 hC hκ hcq
-      u hnorm Ω hΩ fun R hR n hn t ht ↦ sparseBranch_error_of_tile_clustering hl hkm hm hq Ω hΩ
-        R hR t hn ht (cluster L q (by omega) Φ hHerm hdiam hstrength hgap Ω hΩ hline
-          m hl R k n t hn ht)
-    refine ⟨D, A, hD, hlog, hb, he ▸ hψ, fun R hR ↦ he ▸ (hall R hR).trans (le_trans ?_ herr)⟩
+  · obtain ⟨A, hb, hψ, hall⟩ := exists_sparse_peps_at_scale hl hq hk hkm hm hc1 hC hκ hcq Ω hΩ
+      (fun R n t ↦ cluster L q (by omega) Φ hHerm hdiam hstrength hgap Ω hΩ hline m hl R k n t)
+    refine ⟨D, A, hD, hlog, hb, hψ, fun R hR ↦ (hall R hR).trans (le_trans ?_ herr)⟩
     apply div_le_div_of_nonneg_right _ (by positivity)
     change B * (k : ℝ) ^ 2 ≤ 6 * (w : ℝ)
     dsimp only [w]
