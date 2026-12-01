@@ -9,11 +9,11 @@
 
 \title{Bond Dimensions of the Successive Decompositions and Minimal Resources}
 \author{}
-\date{2026-10-02}
+\date{2026-12-01}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source range}
 
@@ -22,7 +22,7 @@ $\ket{\tilde\psi}=V'_{[n]}\cdots V'_{[1]}\ket{\varphi_I}$,
 Ref.~\cite[lines~200--202 of the source]{Schoen2005Sequential} states:
 ``Simple rank considerations show that $V'_{[n-k]}$ has dimension
 $2\min[D,2^k]\times\min[D,2^{k+1}]$.'' Ref.~\cite[Section~5.1,
-lines~1574--1577]{PerezGarcia2007Matrix} adds that this proof ``also provides
+    lines~1574--1577]{PerezGarcia2007Matrix} adds that this proof ``also provides
 a \emph{recipe} for the generation of any given state (with minimal
 resources).'' Ref.~\cite[lines~431--458]{PerezGarcia2007Matrix} states that
 every state of $N$ sites has an open-boundary representation with bond
@@ -64,9 +64,69 @@ formalized on chains of $N\ge 1$ sites.
     \item Every state of $N\ge 1$ sites has an open-boundary representation with
           bond dimension at most $d^{\lfloor N/2\rfloor}$, since
           $\operatorname{rank}_k\psi\le\min(d^k,d^{N-k})$.
+    \item Every normalized state $\psi$ on $N\ge 1$ sites with
+          $\operatorname{rank}_k\psi\le D$ for every $k$ (in particular with
+          $D=d^{\lfloor N/2\rfloor}$) admits an open-boundary canonical form
+          satisfying all three gauge conditions of
+          Ref.~\cite[Theorem~1, lines~431--459]{PerezGarcia2007Matrix}, namely
+          \begin{align}
+              \sum_i A_m^i (A_m^i)^\dagger
+                                    & = \Id_{D_m},
+              \label{eq:ssvcw05_obc_right_canonical}   \\
+              \sum_i (A_m^i)^\dagger \Lambda_m A_m^i
+                                    & = \Lambda_{m+1},
+              \label{eq:ssvcw05_obc_left_transfer}     \\
+              \Lambda_0 = \Lambda_N & = \Id_1,
+              \qquad
+              \Lambda_k > 0,
+              \qquad
+              \tr(\Lambda_k) = 1,
+              \label{eq:ssvcw05_obc_weights}
+          \end{align}
+          with diagonal $\Lambda_k$ of full rank
+          $D_k=\operatorname{rank}_k\psi$. This is formalized by
+          \leanid{OBCChainTensor.exists_canonical_coeff_eq} together with the
+          predicate \leanid{OBCChainTensor.IsCanonicalForm} and the existence
+          and characterization results
+          \leanid{OBCChainTensor.exists_isCanonicalForm_of_cutRank_le},
+          \leanid{OBCChainTensor.exists_isCanonicalForm_pow_half}, and
+          \leanid{MPSPreparation.exists_isCanonicalForm_iff_cutRank_le}.
+          For any cut $k\in\{0,\dots,N\}$, let $M_k$ be the cut matrix
+          $(\sigma,\tau)\mapsto\psi(\sigma\tau)$ of $\psi$, let
+          $\rho_k=\operatorname{Tr}_{k,\dots,N-1}\ket{\psi}\bra{\psi}=M_k M_k^\dagger$
+          be the reduced density operator on the first $k$ sites, and write
+          $P_k$ and $H_k$ for the physical prefix and suffix contractions of
+          the chain $A$ at cut $k$,
+          \begin{align}
+              (P_k)_{\sigma,\alpha}
+               & = (A_0^{\sigma_0}\cdots A_{k-1}^{\sigma_{k-1}})_{0,\alpha},
+              \qquad
+              (H_k)_{\alpha,\tau}
+              = (A_k^{\tau_0}\cdots A_{N-1}^{\tau_{N-k-1}})_{\alpha,0},
+              \label{eq:ssvcw05_obc_prefix_suffix}
+          \end{align}
+          which satisfy $M_k=P_k H_k$, $P_k^\dagger P_k=\Lambda_k$, and
+          $H_k H_k^\dagger=\Id_{D_k}$. Rescaling the prefix factor to
+          $V_k=P_k\Lambda_k^{-1/2}$ produces a column isometry
+          ($V_k^\dagger V_k=\Id_{D_k}$) giving the cut Schmidt decomposition
+          $M_k=V_k\Lambda_k^{1/2}H_k$
+          (\leanid{OBCChainTensor.IsCanonicalForm.cutMatrix_eq_schmidtDecomposition}),
+          the reduced-density-operator identity
+          $\rho_k=V_k\Lambda_k V_k^\dagger$
+          (\leanid{OBCChainTensor.IsCanonicalForm.regionState_eq_schmidtLeftMatrix_mul_diagonal}),
+          and exact multiset equality between the nonzero eigenvalues of
+          $\rho_k$ and the diagonal entries of $\Lambda_k$
+          (\leanid{OBCChainTensor.IsCanonicalForm.nonzero_eigenvalues_regionState_eq}).
+          Finally, any two canonical forms of the same state have equal bond
+          dimensions and identical weight multisets
+          (\leanid{OBCChainTensor.IsCanonicalForm.spectrum_multiset_eq_of_coeff_eq})
+          and are linked by unitary bond maps $U_k$ with trivial scalar
+          endpoints, $(U_k)_{\alpha\beta}\ne 0 \implies \lambda^A_k(\alpha)=\lambda^B_k(\beta)$,
+          and $B_m^i = U_m^\dagger A_m^i U_{m+1}$
+          (\leanid{OBCChainTensor.IsCanonicalForm.exists_unitary_gauge_of_coeff_eq}).
 \end{enumerate}
 
-\section{Readings that are not formalized}
+\section{Printed-size reading and scope boundary}
 
 The printed size $2\min[D,2^k]\times\min[D,2^{k+1}]$ is not the minimal size
 for low-rank states: a product state has $\operatorname{rank}_k\psi=1$ at every
@@ -74,9 +134,10 @@ cut, so a representation with all bond dimensions one exists, whereas
 $\min[D,2^k]\ge2$ for $D\ge2$ and $k\ge1$. A representation of the printed
 size still exists, since unused virtual directions can be added to a smaller
 one, so the sentence is not refuted when read as asserting that isometries of
-exactly that size can be chosen; it is only not minimal. Only the upper-bound
-reading is formalized, and the minimal sizes are the cut ranks of the previous
-section.
+exactly that size can be chosen; it is only not minimal. The formalization
+establishes the upper-bound reading (that isometries of at most the printed
+size suffice) and establishes the true minimal bond dimensions as the cut ranks
+of the previous section.
 
 A single pass of the decompositions over a given representation need not reach
 the cut ranks: if a bond direction of the given representation is annihilated
@@ -85,19 +146,19 @@ formalization obtains the minimal bond dimensions from the Schmidt
 decompositions of $\psi$ itself, as in
 Ref.~\cite[lines~444--447]{PerezGarcia2007Matrix}.
 
-The gauge conditions 1--3 of the completeness theorem
-\cite[lines~431--442]{PerezGarcia2007Matrix}, namely
-$\sum_iA^{[m]}_iA^{[m]\dagger}_i=\mathbb 1$, the relation between consecutive
-diagonal matrices $\Lambda^{[m]}$, and the positivity and normalization of
-$\Lambda^{[m]}$, are not formalized; only the existence statement with the bound
-$D\le d^{\lfloor N/2\rfloor}$ is.
+\section{Resolution status}
 
-\section{Elimination plan}
-
-The restrictions above concern the minimality of the printed size and the canonical
-gauge of the completeness theorem. The latter is formalized by diagonalizing
-the reduced density operators $\rho_m$ in the representation of item 2 and
-rescaling the bond bases by the square roots of their eigenvalues.
+The former scope restriction for the canonical gauge of the completeness
+theorem \cite[Theorem~1, lines~431--459]{PerezGarcia2007Matrix} is resolved:
+the canonical gauge conditions
+(\ref{eq:ssvcw05_obc_right_canonical})--(\ref{eq:ssvcw05_obc_weights}), the
+cut-rank and $d^{\lfloor N/2\rfloor}$ existence statements, the reduced-density
+spectrum identification, and uniqueness up to unitary Schmidt-degeneracy gauges
+are all formalized. The remaining remarks above document only why the printed
+size $2\min[D,2^k]\times\min[D,2^{k+1}]$ of Ref.~\cite{Schoen2005Sequential} is
+formalized as an upper bound rather than as a minimal size, with the minimal
+resources of Ref.~\cite[Section~5.1]{PerezGarcia2007Matrix} formalized by the
+cut ranks.
 
 \bibliographystyle{alpha}
 \bibliography{references}

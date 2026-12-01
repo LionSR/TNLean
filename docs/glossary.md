@@ -1636,6 +1636,34 @@ The following notions use different transfer objects and are not interchangeable
 
 ## Sequential preparation
 
+### `OBCChainTensor.IsCanonicalForm`
+
+- **Declaration:** `OBCChainTensor.IsCanonicalForm A lam`, for an open-boundary
+  chain `A : OBCChainTensor d D N` and positive real bond weights
+  `lam : ∀ k : Fin (N + 1), Fin (A.bondDim k) → ℝ`.
+- **Defined in:** `TNLean/MPS/Preparation/Sequential/OBCCanonicalForm.lean`.
+- **Meaning:** with $\Lambda_k = \operatorname{diag}(\lambda_k)$, every site
+  satisfies $\sum_i A_m^i (A_m^i)^\dagger = \mathbf{1}$ and
+  $\sum_i (A_m^i)^\dagger \Lambda_m A_m^i = \Lambda_{m+1}$, and at every cut
+  $k$, $\lambda_k(\alpha) > 0$ for all $\alpha$ and $\sum_\alpha \lambda_k(\alpha) = 1$
+  (forcing $\Lambda_0 = \Lambda_N = \mathbf{1}$, $\Lambda_k > 0$ of full rank
+  $D_k = \operatorname{rank}_k c_A$, and unit norm of $c_A$).
+- **Source:** arXiv:quant-ph/0608197, Theorem `thm:OBC-Vidal` (Theorem 1),
+  conditions 1--3 and following remarks,
+  `Papers/quant-ph_0608197/MPSarchive.tex:431-459`.
+- **Sanctioned bridges:** `OBCChainTensor.exists_isCanonicalForm_of_cutRank_le`,
+  `OBCChainTensor.exists_isCanonicalForm_pow_half`, and
+  `MPSPreparation.exists_isCanonicalForm_iff_cutRank_le` construct canonical
+  forms from `OBCChainTensor.exists_canonical_coeff_eq`;
+  `OBCChainTensor.IsCanonicalForm.regionState_eq_schmidtLeftMatrix_mul_diagonal`
+  and `OBCChainTensor.IsCanonicalForm.nonzero_eigenvalues_regionState_eq`
+  identify $\Lambda_k$ with the nonzero spectrum of `ManyBody.regionState`;
+  `OBCChainTensor.IsCanonicalForm.exists_unitary_gauge_of_coeff_eq` proves
+  uniqueness up to unitary bond maps preserving Schmidt weights.
+- **Caveat:** states in canonical form are necessarily normalized
+  (`OBCChainTensor.IsCanonicalForm.star_coeff_dotProduct_self`); existence
+  requires positive chain length $N \ge 1$.
+
 ### `MPSPreparation.IsProbabilisticallyGenerated`
 
 - **Declaration:**

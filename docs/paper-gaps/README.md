@@ -691,13 +691,16 @@ For the non-periodic MPS Fundamental Theorem background:
   source's setup, that the existence clause and the same-state case are
   formalized, and the endpoint-invertibility argument that remains for an
   arbitrary solution.
-- `ssvcw05_sequential_bond_upper_bound_scope.tex` records the upper bounds
-  `min(D, d^k)` and `min(D_k, d^k, d^{N-k})` on the bond dimensions of the
-  successive decompositions, the formalized "minimal resources" (bond dimensions
-  equal to the cut ranks, least ancilla dimension equal to the largest cut rank,
-  and the bound `d^{⌊N/2⌋}` for every state), that the printed size is not
-  minimal for product states, and that the gauge conditions of the completeness
-  theorem are not formalized.
+- `ssvcw05_sequential_bond_upper_bound_scope.tex` (scope restriction, resolved)
+  records the upper bounds `min(D, d^k)` and `min(D_k, d^k, d^{N-k})` on the
+  bond dimensions of the successive decompositions, the formalized "minimal
+  resources" (bond dimensions equal to the cut ranks, least ancilla dimension
+  equal to the largest cut rank, and the bound `d^{⌊N/2⌋}` for every state),
+  that the printed size is not minimal for product states, and that the
+  canonical gauge conditions 1–3, cut-rank and `d^{⌊N/2⌋}` existence,
+  reduced-density-operator spectrum identification, and uniqueness up to
+  unitary Schmidt-degeneracy gauges of arXiv:quant-ph/0608197 Theorem 1 are now
+  formalized.
 - `pgvwc07_sequential_no_ancilla_two_sites.tex` records that the sequential
   scheme without an ancilla presupposes two sites, since its first operation
   acts on sites 1 and 2, that the literal one-site reading of the theorem is
