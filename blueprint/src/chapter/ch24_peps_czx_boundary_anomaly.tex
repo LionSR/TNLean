@@ -233,3 +233,445 @@ crossing bonds form a single closed dual cycle without repeated dual vertices.
     simple dual boundary of perimeter $8$, and
     Lemma~\ref{lem:czx_simple_region_boundary} applies directly.
 \end{proof}
+
+Removing the simple dual-boundary hypothesis, the plaquette-GHZ structure of
+the CZX state determines the exact Gram normalization, support projector,
+reduced density operator, flat entanglement spectrum, entanglement entropies,
+and effective boundary symmetry for every subset $R$ of the torus, including
+disconnected unions, full-width cylinders, and regions with checkerboard
+corners.
+
+\begin{definition}[Plaquette partition and arbitrary-region bulk--boundary map]%
+    \label{def:czx_plaquette_partition}
+    \lean{TNLean.PEPS.czxPlaquetteCorners,
+        TNLean.PEPS.mem_czxPlaquetteCorners_iff,
+        TNLean.PEPS.czxPlaquettePhysical_corner_eq,
+        TNLean.PEPS.IsCheckerboardPlaquette,
+        TNLean.PEPS.czxInteriorPlaquettes,
+        TNLean.PEPS.czxExteriorPlaquettes,
+        TNLean.PEPS.czxBoundaryPlaquettes,
+        TNLean.PEPS.czxTouchedPlaquettes,
+        TNLean.PEPS.mem_czxInteriorPlaquettes,
+        TNLean.PEPS.mem_czxExteriorPlaquettes,
+        TNLean.PEPS.mem_czxBoundaryPlaquettes,
+        TNLean.PEPS.mem_czxTouchedPlaquettes,
+        TNLean.PEPS.czxInteriorPlaquettes_sdiff,
+        TNLean.PEPS.czxBoundaryPlaquettes_sdiff,
+        TNLean.PEPS.disjoint_czxInterior_czxBoundary,
+        TNLean.PEPS.czxTouchedPlaquettes_eq_union,
+        TNLean.PEPS.disjoint_czxTouched_czxExterior,
+        TNLean.PEPS.card_czxPlaquettes_partition,
+        TNLean.PEPS.czxRegionPlaquetteAssign,
+        TNLean.PEPS.czxRegionPlaquettePhysical,
+        TNLean.PEPS.czxRegionPlaquettePhysical_eq_of_eq,
+        TNLean.PEPS.czxRegionPlaquettePhysical_injective,
+        TNLean.PEPS.isRegionBoundaryEdge_sdiff_iff,
+        TNLean.PEPS.czxBoundaryHeadPlaquette_eq_tail_sdiff,
+        TNLean.PEPS.czxBoundaryTailPlaquette_mem_czxBoundaryPlaquettes,
+        TNLean.PEPS.czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes,
+        TNLean.PEPS.exists_boundaryEdge_tail_eq,
+        TNLean.PEPS.czxRegionEffectiveBoundaryConfig,
+        TNLean.PEPS.czxOrientBoundaryBond_effective,
+        TNLean.PEPS.czxRegionEffectiveBoundaryConfig_injective,
+        TNLean.PEPS.czxRegionBoundaryMatrix,
+        TNLean.PEPS.czxRegionBoundaryIsometry,
+        TNLean.PEPS.czxRegionSupportProjector,
+        TNLean.PEPS.czxNormalizedRegionReducedDensity,
+        TNLean.PEPS.czxRegionEffectiveSymmetryFlip,
+        TNLean.PEPS.czxRegionEffectiveSymmetryPhase,
+        TNLean.PEPS.czxRegionEffectiveSymmetry}
+    \leanok
+    \uses{def:peps_czx_tensor,def:czx_simple_dual_boundary}
+    Let $R$ be any subset of vertices of a $W\times H$ torus with
+    $W,H\ge 3$. For each plaquette $p=(x,y)$, write
+    $Q_p=\{(x-1,y-1),(x,y-1),(x-1,y),(x,y)\}$ for its four corner sites.
+    The torus plaquettes partition into three disjoint sets:
+    \begin{align}
+        I_R                        & =\{p:Q_p\subseteq R\},                                                  \\
+        \partial_{\mathrm{plaq}} R & =\{p:Q_p\cap R\neq\emptyset\ \text{and}\ Q_p\setminus R\neq\emptyset\}, \\
+        E_R                        & =\{p:Q_p\cap R=\emptyset\},
+    \end{align}
+    with $|I_R|+|\partial_{\mathrm{plaq}} R|+|E_R|=WH$, and touched plaquettes
+    $T_R=I_R\cup\partial_{\mathrm{plaq}} R$. A plaquette $p$ is
+    \emph{checkerboard} for $R$ if its two opposite diagonals separate $R$ from
+    $R^c$. For boundary-plaquette spins
+    $c\in\{0,1\}^{\partial_{\mathrm{plaq}} R}$, assigning each crossing edge
+    the oriented pair of its tail and head boundary plaquette spins defines the
+    effective boundary configuration $\mu_R(c)$ and the boundary-to-bulk matrix
+    $F_R$ with columns $(F_R)_{\sigma,c}=A_R(\sigma,\mu_R(c))$. Set
+    \begin{align}
+        V_R                    & =2^{-|I_R|/2}F_R,        \\
+        P_R                    & =V_R V_R^\dagger,        \\
+        \rho_R^{\mathrm{norm}} & =(\tr\rho_R)^{-1}\rho_R,
+    \end{align}
+    where $\rho_R$ is the unnormalized reduced density matrix of the closed CZX
+    state on $R$. Define the effective boundary symmetry
+    $U_{\partial R}^{\mathrm{eff}}$ on $\{0,1\}^{\partial_{\mathrm{plaq}} R}$ by
+    \begin{align}
+        U_{\partial R}^{\mathrm{eff}}\ket{c}
+        =\Bigl(\prod_{e\in\partial R}(-1)^{c_{\mathrm{tail}(e)}c_{\mathrm{head}(e)}}\Bigr)\ket{\bar c},
+        \label{eq:czx_effective_boundary_sym}
+    \end{align}
+    where $\bar c(p)=1-c(p)$ flips every boundary plaquette spin.
+\end{definition}
+
+\begin{theorem}[Arbitrary-region Gram normalization, flat spectrum, entanglement entropy, and boundary symmetry]%
+    \label{thm:czx_arbitrary_region_density}
+    \lean{TNLean.PEPS.stateCoeff_czxPEPS_eq_ite,
+        TNLean.PEPS.czxRegionBoundaryMatrix_apply_eq_ite,
+        TNLean.PEPS.czxRegionBoundaryMatrix_conjTranspose_mul_self,
+        TNLean.PEPS.czxRegionBoundaryIsometry_conjTranspose_mul_self,
+        TNLean.PEPS.czxRegionSupportProjector_eq_smul,
+        TNLean.PEPS.czxRegionSupportProjector_mul_self,
+        TNLean.PEPS.czxRegionSupportProjector_isStarProjection,
+        TNLean.PEPS.range_czxRegionSupportProjector,
+        TNLean.PEPS.trace_czxRegionSupportProjector,
+        TNLean.PEPS.rank_czxRegionSupportProjector,
+        TNLean.PEPS.stateCoeff_assemble_eq_czxRegionBoundaryMatrix_mul,
+        TNLean.PEPS.regionReducedDensity_czxPEPS_eq,
+        TNLean.PEPS.trace_regionReducedDensity_czxPEPS,
+        TNLean.PEPS.trace_regionReducedDensity_czxPEPS_ne_zero,
+        TNLean.PEPS.czxNormalizedRegionReducedDensity_eq_smul_projector,
+        TNLean.PEPS.czxNormalizedRegionReducedDensity_eq_smul_boundaryMatrix,
+        TNLean.PEPS.czxNormalizedRegionReducedDensity_posSemidef,
+        TNLean.PEPS.trace_czxNormalizedRegionReducedDensity,
+        TNLean.PEPS.czxNormalizedRegionReducedDensity_mul_self,
+        TNLean.PEPS.range_czxNormalizedRegionReducedDensity,
+        TNLean.PEPS.rank_czxNormalizedRegionReducedDensity,
+        TNLean.PEPS.eigenvalues_czxNormalizedRegionReducedDensity,
+        TNLean.PEPS.card_eigenvalues_czxNormalizedRegionReducedDensity_eq_inv,
+        TNLean.PEPS.renyiEntropy_czxNormalizedRegionReducedDensity,
+        TNLean.PEPS.vonNeumannEntropy_czxNormalizedRegionReducedDensity,
+        TNLean.PEPS.czxRegionEffectiveSymmetryPhase_eq_prod,
+        TNLean.PEPS.czxRegionEffectiveSymmetry_mul_conjTranspose,
+        TNLean.PEPS.regionPhysicalProductMatrix_czxRegionBoundaryMatrix_intertwines,
+        TNLean.PEPS.regionPhysicalProductMatrix_czxRegionBoundaryIsometry_intertwines,
+        TNLean.PEPS.czxRegionBoundaryIsometry_conjTranspose_mul_onSite_mul,
+        TNLean.PEPS.regionPhysicalProductMatrix_conj_czxNormalizedRegionReducedDensity}
+    \leanok
+    \uses{def:czx_plaquette_partition,thm:peps_czx_plaquette_product,thm:peps_flat_density_entropy,thm:peps_flat_density_renyi_entropy,thm:czx_region_physical_pullthrough}
+    For any subset $R$ of a $W\times H$ torus ($W,H\ge 3$) in the CZX PEPS
+    \cite{ChenLiuWen2011CZX,Cirac2021Matrix}:
+    \begin{enumerate}
+        \item Entrywise, $(F_R)_{\sigma,c}=1$ if $\sigma$ is the copied
+              plaquette configuration on $R$ for some interior assignment
+              $q_I\in\{0,1\}^{I_R}$ and boundary assignment $c$, and $0$
+              otherwise. Consequently,
+              \begin{align}
+                  F_R^\dagger F_R & =2^{|I_R|}\Id,
+                  \label{eq:czx_arb_gram}                       \\
+                  V_R^\dagger V_R & =\Id,
+                  \label{eq:czx_arb_isom}                       \\
+                  P_R             & =2^{-|I_R|}F_R F_R^\dagger,
+              \end{align}
+              and $P_R$ is the orthogonal projection onto $\operatorname{im}F_R$,
+              with $\tr(P_R)=\rank(P_R)=2^{|\partial_{\mathrm{plaq}} R|}$.
+        \item Across the bipartition $R\mid R^c$, the closed state coefficient
+              factors as
+              $\Psi_{\mathrm{CZX}}(\sigma,\tau)=\sum_c(F_R)_{\sigma,c}\overline{(F_{R^c})_{\tau,c}}$.
+              Hence $\rho_R=2^{|E_R|}F_R F_R^\dagger$, $\tr(\rho_R)=2^{WH}$,
+              and the normalized reduced density matrix $\rho_R^{\mathrm{norm}}\ge 0$
+              has trace $1$ and satisfies
+              \begin{align}
+                  \rho_R^{\mathrm{norm}}
+                  =2^{-|\partial_{\mathrm{plaq}} R|}P_R
+                  =2^{-(|I_R|+|\partial_{\mathrm{plaq}} R|)}F_R F_R^\dagger,
+                  \label{eq:czx_arb_rho_norm}
+              \end{align}
+              with $\ran(\rho_R^{\mathrm{norm}})=\operatorname{im}F_R$ and
+              $\rank(\rho_R^{\mathrm{norm}})=2^{|\partial_{\mathrm{plaq}} R|}$.
+        \item The reduced density operator has flat entanglement spectrum:
+              $(\rho_R^{\mathrm{norm}})^2=2^{-|\partial_{\mathrm{plaq}} R|}\rho_R^{\mathrm{norm}}$,
+              every eigenvalue of $\rho_R^{\mathrm{norm}}$ is $0$ or
+              $2^{-|\partial_{\mathrm{plaq}} R|}$, the nonzero eigenvalue
+              $2^{-|\partial_{\mathrm{plaq}} R|}$ has multiplicity
+              $2^{|\partial_{\mathrm{plaq}} R|}$, and for every real $\alpha\ge 0$
+              the R\'enyi-$\alpha$ and von Neumann entanglement entropies are
+              \begin{align}
+                  S_\alpha(\rho_R^{\mathrm{norm}})
+                  =S(\rho_R^{\mathrm{norm}})
+                  =|\partial_{\mathrm{plaq}} R|\log 2.
+                  \label{eq:czx_arb_entropy}
+              \end{align}
+        \item The effective boundary symmetry $U_{\partial R}^{\mathrm{eff}}$ of
+              (\ref{eq:czx_effective_boundary_sym}) is unitary and satisfies
+              \begin{align}
+                  U_R F_R                                & =F_R U_{\partial R}^{\mathrm{eff}}, \\
+                  U_R V_R                                & =V_R U_{\partial R}^{\mathrm{eff}}, \\
+                  V_R^\dagger U_R V_R                    & =U_{\partial R}^{\mathrm{eff}},     \\
+                  U_R \rho_R^{\mathrm{norm}} U_R^\dagger & =\rho_R^{\mathrm{norm}}.
+                  \label{eq:czx_arb_sym_inv}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:czx_plaquette_partition,thm:peps_czx_plaquette_product,thm:peps_flat_density_entropy,thm:peps_flat_density_renyi_entropy,thm:czx_region_physical_pullthrough}
+    By Lemma~\ref{thm:peps_czx_plaquette_product}, the global state coefficient
+    is the indicator of copied torus plaquette configurations. Fixing the
+    complement configuration from a global extension of $c$ leaves precisely
+    the $2^{|I_R|}$ interior plaquette configurations on $R$, establishing the
+    entrywise indicator formula for $F_R$. Distinct pairs $(q_I,c)$ yield
+    distinct physical configurations on $R$, so the columns of $F_R$ have
+    disjoint supports of size $2^{|I_R|}$, giving (\ref{eq:czx_arb_gram}),
+    (\ref{eq:czx_arb_isom}), and the orthogonal projection properties of $P_R$.
+    Matching $I_{R^c}=E_R$ and $\partial_{\mathrm{plaq}}(R^c)=\partial_{\mathrm{plaq}} R$
+    gives the state factorization $\Psi_{\mathrm{CZX}}=F_R F_{R^c}^\dagger$,
+    whence $\rho_R=F_R(F_{R^c}^\dagger F_{R^c})F_R^\dagger=2^{|E_R|}F_R F_R^\dagger$
+    and $\tr(\rho_R)=2^{|I_R|+|\partial_{\mathrm{plaq}} R|+|E_R|}=2^{WH}$,
+    yielding (\ref{eq:czx_arb_rho_norm}) and the quadratic identity
+    $(\rho_R^{\mathrm{norm}})^2=2^{-|\partial_{\mathrm{plaq}} R|}\rho_R^{\mathrm{norm}}$.
+    Lemmas~\ref{thm:peps_flat_density_entropy} and
+    \ref{thm:peps_flat_density_renyi_entropy} give the flat spectrum, the
+    multiplicity $2^{|\partial_{\mathrm{plaq}} R|}$, and (\ref{eq:czx_arb_entropy}).
+    Applying regional pull-through (Lemma~\ref{thm:czx_region_physical_pullthrough})
+    to each column $A_R(\cdot,\mu_R(c))$ cancels internal controlled phases and
+    produces the monomial action $U_{\partial R}^{\mathrm{eff}}$ on boundary
+    plaquette spins; multiplying by $2^{-|I_R|/2}$ and using
+    (\ref{eq:czx_arb_isom}) and unitarity of $U_{\partial R}^{\mathrm{eff}}$
+    gives the isometric projection and (\ref{eq:czx_arb_sym_inv}).
+\end{proof}
+
+\begin{corollary}[Non-checkerboard support equality and simple dual-boundary specialization]%
+    \label{cor:czx_no_checkerboard_and_simple_dual_boundary}
+    \lean{TNLean.PEPS.range_czxNormalizedRegionReducedDensity_le_openRegionMap,
+        TNLean.PEPS.range_openRegionMap_eq_range_czxRegionBoundaryMatrix_of_noCheckerboard,
+        TNLean.PEPS.SimpleDualBoundary.boundaryPlaquetteEquiv,
+        TNLean.PEPS.SimpleDualBoundary.card_czxBoundaryPlaquettes,
+        TNLean.PEPS.SimpleDualBoundary.boundaryMatrix_conjTranspose_mul_self,
+        TNLean.PEPS.SimpleDualBoundary.renyiEntropy_czxNormalizedRegionReducedDensity,
+        TNLean.PEPS.SimpleDualBoundary.vonNeumannEntropy_czxNormalizedRegionReducedDensity}
+    \leanok
+    \uses{thm:czx_arbitrary_region_density,lem:czx_simple_region_boundary}
+    For any region $R$ on a $W\times H$ torus ($W,H\ge 3$),
+    $\ran(\rho_R^{\mathrm{norm}})\subseteq\operatorname{im}A_R$. Whenever no
+    plaquette is checkerboard for $R$, equality holds:
+    $\operatorname{im}A_R=\operatorname{im}F_R$. In particular, for any simple
+    dual-boundary region $R$ of perimeter $P>0$,
+    $|\partial_{\mathrm{plaq}} R|=P$, its boundary matrix satisfies
+    $F_R^\dagger F_R=2^{|I_R|}\Id$, and for every $\alpha\ge 0$,
+    $S_\alpha(\rho_R^{\mathrm{norm}})=S(\rho_R^{\mathrm{norm}})=P\log 2$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:czx_arbitrary_region_density,lem:czx_simple_region_boundary}
+    The inclusion $\ran(\rho_R^{\mathrm{norm}})\subseteq\operatorname{im}A_R$
+    follows from scaling the unnormalized reduced density support inclusion.
+    When no plaquette is checkerboard for $R$, every boundary configuration
+    with nonzero open-region weight forces all qubits of each boundary
+    plaquette inside $R$ to agree by
+    Lemma~\ref{lem:czx_simple_region_boundary}, so the configuration lies in
+    the image of $\mu_R$ and $\operatorname{im}A_R\subseteq\operatorname{im}F_R$.
+    On a simple dual-boundary region, the tail-plaquette map bijects
+    $\Z/P\Z$ onto $\partial_{\mathrm{plaq}} R$, identifying the two boundary
+    matrices up to column reindexing and specializing
+    Theorem~\ref{thm:czx_arbitrary_region_density}.
+\end{proof}
+
+\begin{lemma}[Tensor factorization and entropy additivity on plaquette-disjoint unions]%
+    \label{lem:czx_disjoint_union_factorization}
+    \lean{TNLean.PEPS.disjoint_of_disjoint_czxTouchedPlaquettes,
+        TNLean.PEPS.czxInteriorPlaquettes_union_of_disjoint_touched,
+        TNLean.PEPS.czxBoundaryPlaquettes_union_of_disjoint_touched,
+        TNLean.PEPS.disjoint_czxInteriorPlaquettes_of_disjoint_touched,
+        TNLean.PEPS.disjoint_czxBoundaryPlaquettes_of_disjoint_touched,
+        TNLean.PEPS.czxDisjointUnionPhysicalEquiv,
+        TNLean.PEPS.czxDisjointUnionBoundaryEquiv,
+        TNLean.PEPS.czxRegionBoundaryMatrix_union_eq_kronecker,
+        TNLean.PEPS.czxNormalizedRegionReducedDensity_union_eq_kronecker,
+        TNLean.PEPS.renyiEntropy_czxNormalizedRegionReducedDensity_union,
+        TNLean.PEPS.vonNeumannEntropy_czxNormalizedRegionReducedDensity_union}
+    \leanok
+    \uses{thm:czx_arbitrary_region_density}
+    Let $R_1,R_2$ be regions of a $W\times H$ torus ($W,H\ge 3$) whose touched
+    plaquette sets $T_{R_1}$ and $T_{R_2}$ are disjoint. Then $R_1\cap R_2=\emptyset$,
+    $I_{R_1\cup R_2}=I_{R_1}\sqcup I_{R_2}$,
+    $\partial_{\mathrm{plaq}}(R_1\cup R_2)=\partial_{\mathrm{plaq}} R_1\sqcup\partial_{\mathrm{plaq}} R_2$,
+    and under the canonical product identifications of physical and boundary
+    configurations,
+    \begin{align}
+        F_{R_1\cup R_2} & \cong F_{R_1}\otimes F_{R_2},                                     \\
+        \rho_{R_1\cup R_2}^{\mathrm{norm}}
+                        & \cong\rho_{R_1}^{\mathrm{norm}}\otimes\rho_{R_2}^{\mathrm{norm}},
+    \end{align}
+    with exact entropy additivity
+    $S_\alpha(\rho_{R_1\cup R_2}^{\mathrm{norm}})=S_\alpha(\rho_{R_1}^{\mathrm{norm}})+S_\alpha(\rho_{R_2}^{\mathrm{norm}})$
+    for every $\alpha\ge 0$ (including von Neumann entropy $\alpha=1$).
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:czx_arbitrary_region_density}
+    Disjointness of $T_{R_1}$ and $T_{R_2}$ separates both sites and interior
+    and boundary plaquettes of $R_1$ and $R_2$. In the indicator formula of
+    Theorem~\ref{thm:czx_arbitrary_region_density}, existence of an interior
+    plaquette assignment on $R_1\cup R_2$ splits into independent assignments on
+    $R_1$ and $R_2$, giving $F_{R_1\cup R_2}\cong F_{R_1}\otimes F_{R_2}$.
+    Substituting this into (\ref{eq:czx_arb_rho_norm}) and adding interior and
+    boundary cardinalities yields the Kronecker factorization of
+    $\rho_{R_1\cup R_2}^{\mathrm{norm}}$, and (\ref{eq:czx_arb_entropy}) gives
+    entropy additivity.
+\end{proof}
+
+\begin{theorem}[Full-width cylinder double-chain anomalous boundary symmetry]%
+    \label{thm:czx_cylinder_double_chain_boundary}
+    \lean{TNLean.PEPS.czxCylinder,
+        TNLean.PEPS.mem_czxCylinder_iff,
+        TNLean.PEPS.not_isCheckerboardPlaquette_czxCylinder,
+        TNLean.PEPS.mem_czxBoundaryPlaquettes_czxCylinder,
+        TNLean.PEPS.mem_czxInteriorPlaquettes_czxCylinder,
+        TNLean.PEPS.czxCylinderBoundaryPlaquetteEquiv,
+        TNLean.PEPS.card_czxBoundaryPlaquettes_czxCylinder,
+        TNLean.PEPS.card_czxInteriorPlaquettes_czxCylinder,
+        TNLean.PEPS.czxCylinderBoundarySpinEquiv,
+        TNLean.PEPS.isEmpty_simpleDualBoundary_czxCylinder,
+        TNLean.PEPS.czxCylinderBoundaryEdgeEquiv,
+        TNLean.PEPS.czxCylinderBoundaryIsometry,
+        TNLean.PEPS.czxCylinderBoundaryIsometry_conjTranspose_mul_self,
+        TNLean.PEPS.rank_czxNormalizedRegionReducedDensity_czxCylinder,
+        TNLean.PEPS.renyiEntropy_czxNormalizedRegionReducedDensity_czxCylinder,
+        TNLean.PEPS.vonNeumannEntropy_czxNormalizedRegionReducedDensity_czxCylinder,
+        TNLean.PEPS.reindex_czxRegionEffectiveSymmetry_czxCylinder,
+        TNLean.PEPS.regionPhysicalProductMatrix_czxCylinderBoundaryIsometry_review,
+        TNLean.PEPS.czxCylinderBoundaryIsometry_conjTranspose_mul_onSite_mul_review,
+        TNLean.PEPS.regionPhysicalProductMatrix_czxCylinderBoundaryIsometry_czxBoundaryFamily,
+        TNLean.PEPS.mpo_reviewCZXTensor_kronecker_self_sq,
+        TNLean.PEPS.czxCylinderPairedBoundaryState,
+        TNLean.PEPS.mpo_reviewCZXTensor_kronecker_self_mulVec_pairedState}
+    \leanok
+    \uses{thm:czx_arbitrary_region_density,thm:czx_boundary_anomaly,def:asymex_czx_review_tensor}
+    Let $R=\{(x,y_0+j):x\in\Z/W\Z,\ 0\le j<k\}$ be a full-width horizontal
+    cylinder of height $0<k<H$ on a $W\times H$ torus with $W,H\ge 3$
+    \cite[Section~IV, Fig.~4(c)]{ChenLiuWen2011CZX}. Then:
+    \begin{enumerate}
+        \item $R$ has no checkerboard plaquettes, no simple dual boundary,
+              $|I_R|=(k-1)W$, and $\partial_{\mathrm{plaq}} R$ decomposes as
+              the disjoint union of bottom ($y=y_0$) and top ($y=y_0+k$)
+              length-$W$ horizontal rings, so $|\partial_{\mathrm{plaq}} R|=2W$,
+              $\rank(\rho_R^{\mathrm{norm}})=2^{2W}$, and
+              $S_\alpha(\rho_R^{\mathrm{norm}})=S(\rho_R^{\mathrm{norm}})=2W\log 2$
+              for all $\alpha\ge 0$.
+        \item Reindexing the boundary spins of $V_R$ into the pair of bottom
+              and top rings yields an exact isometry $V_{\mathrm{cyl}}$
+              ($V_{\mathrm{cyl}}^\dagger V_{\mathrm{cyl}}=\Id$) satisfying, for
+              every $W\ge 3$ (even or odd),
+              \begin{align}
+                  U_R V_{\mathrm{cyl}}
+                   & =V_{\mathrm{cyl}}\bigl(O_W(A)\otimes O_W(A)\bigr),
+                  \label{eq:czx_cyl_intertwine}                         \\
+                  V_{\mathrm{cyl}}^\dagger U_R V_{\mathrm{cyl}}
+                   & =O_W(A)\otimes O_W(A),
+              \end{align}
+              where $A$ is the printed CZX tensor of
+              Definition~\ref{def:asymex_czx_review_tensor}.
+        \item For every $N\ge 1$, the double-chain operator satisfies
+              $(O_N(A)\otimes O_N(A))^2=\Id$ and leaves invariant the paired
+              boundary state $\ket{\Phi_N}=\sum_{c\in\{0,1\}^N}\ket{c,c}$.
+              Whenever $W=2m$ is even, pairing consecutive spins on each ring
+              rewrites (\ref{eq:czx_cyl_intertwine}) as
+              $U_R V_{\mathrm{cyl}}=V_{\mathrm{cyl}}(O_m(B)\otimes O_m(B))$,
+              where each factor generates the anomalous $\Z_2$ boundary family
+              of Lemma~\ref{thm:czx_boundary_anomaly}.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:czx_arbitrary_region_density,thm:czx_boundary_anomaly}
+    Membership in $R$ depends only on the vertical coordinate $y$, so no
+    horizontal edge crosses $\partial R$ and no plaquette is checkerboard.
+    The boundary plaquettes are precisely the two disjoint rows $y=y_0$ and
+    $y=y_0+k$, while any simple dual boundary would keep the $y$-coordinate
+    constant along every step and could not visit both rows. Counting interior
+    and boundary plaquettes specializes
+    Theorem~\ref{thm:czx_arbitrary_region_density} to give the rank and
+    entropies. Under the bottom/top ring splitting, the vertical crossing edges
+    factor the phase product in (\ref{eq:czx_effective_boundary_sym}) into
+    independent nearest-neighbor controlled-$Z$ products on each ring, matching
+    $O_W(A)\otimes O_W(A)$ because the sign $(-1)^W\cdot(-1)^W=1$ cancels
+    between the two rings at every $W$. On $\ket{\Phi_N}$, the two ring signs
+    likewise cancel on every diagonal basis vector $\ket{c,c}$, and for even
+    $W=2m$ two-site blocking identifies $O_{2m}(A)$ with $O_m(B)$ by
+    Lemma~\ref{thm:czx_boundary_anomaly}.
+\end{proof}
+
+\begin{lemma}[Strict support separation on a checkerboard corner]%
+    \label{lem:czx_checkerboard_corner_separation}
+    \lean{TNLean.PEPS.czxCheckerboardCorner,
+        TNLean.PEPS.isCheckerboardPlaquette_czxCheckerboardCorner,
+        TNLean.PEPS.isEmpty_simpleDualBoundary_czxCheckerboardCorner,
+        TNLean.PEPS.card_czxBoundaryPlaquettes_czxCheckerboardCorner,
+        TNLean.PEPS.rank_czxNormalizedRegionReducedDensity_lt_finrank_openRegionMap_czxCheckerboardCorner}
+    \leanok
+    \uses{thm:czx_arbitrary_region_density,cor:czx_no_checkerboard_and_simple_dual_boundary}
+    On any $W\times H$ torus ($W,H\ge 3$), the two-site region
+    $R=\{(0,0),(1,1)\}$ has checkerboard plaquette $(1,1)$, admits no simple
+    dual boundary, has $|\partial_{\mathrm{plaq}} R|=7$, and satisfies the
+    strict inequality
+    \begin{align}
+        \rank(\rho_R^{\mathrm{norm}})
+        =2^7<\dim(\operatorname{im}A_R).
+        \label{eq:czx_checkerboard_sep}
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:czx_arbitrary_region_density,cor:czx_no_checkerboard_and_simple_dual_boundary}
+    By definition, $(0,0),(1,1)\in R$ while $(1,0),(0,1)\notin R$, making
+    $(1,1)$ checkerboard and excluding any simple dual boundary. Enumerating
+    the plaquettes touching $(0,0)$ or $(1,1)$ gives seven distinct boundary
+    plaquettes. Setting the two virtual legs incident to $(1,1)$ from plaquette
+    $(1,1)$ to carry bit $1$ and all other boundary bits to $0$ yields a
+    nonzero open-region column $A_R(\cdot,\mu)$ supported at a physical
+    configuration whose top-right qubit at $(0,0)$ is $0$ while its bottom-left
+    qubit at $(1,1)$ is $1$. Every vector in $\operatorname{im}F_R$ forces
+    those two qubits of plaquette $(1,1)$ to agree, so
+    $\ran(\rho_R^{\mathrm{norm}})\subsetneq\operatorname{im}A_R$, giving
+    (\ref{eq:czx_checkerboard_sep}).
+\end{proof}
+
+\begin{theorem}[Parent-Hamiltonian ground-space completeness for $2\times 2$ plaquettes]%
+    \label{thm:czx_plaquette_parent_ground_space}
+    \lean{TNLean.PEPS.not_isCheckerboardPlaquette_czxPlaquetteCorners,
+        TNLean.PEPS.czxInteriorPlaquettes_czxPlaquetteCorners,
+        TNLean.PEPS.regionParentGroundSpace_czxPEPS_plaquettes,
+        TNLean.PEPS.finrank_regionParentGroundSpace_czxPEPS_plaquettes,
+        TNLean.PEPS.ker_parentHamiltonian_czxPEPS_plaquettes}
+    \leanok
+    \uses{cor:czx_no_checkerboard_and_simple_dual_boundary,def:peps_region_parent_interaction,def:peps_region_parent_hamiltonian,thm:peps_region_parent_common_kernel,thm:peps_region_parent_frustration_free}
+    On any $W\times H$ torus ($W,H\ge 3$), let $\{Q_p\}$ be the family of all
+    $2\times 2$ plaquette four-site regions of the CZX PEPS
+    \cite[Section~III]{ChenLiuWen2011CZX},
+    \cite[Section~IV.C.1]{Cirac2021Matrix}. Then the common regional parent
+    ground space is one-dimensional and spanned by the CZX PEPS state:
+    \begin{align}
+        \mathcal G_{\{Q_p\}}=\spn_{\C}\{\ket{\Psi_{\mathrm{CZX}}}\}.
+        \label{eq:czx_parent_ground_space}
+    \end{align}
+    Consequently, for every choice of positive semidefinite local parent
+    interactions $h_p$ with $\ker h_p=\operatorname{im}A_{Q_p}$, the kernel of
+    the parent Hamiltonian $H=\sum_p h_p$ equals
+    $\spn_{\C}\{\ket{\Psi_{\mathrm{CZX}}}\}$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{cor:czx_no_checkerboard_and_simple_dual_boundary,thm:peps_region_parent_common_kernel,thm:peps_region_parent_frustration_free}
+    By Lemma~\ref{thm:peps_region_parent_frustration_free},
+    $\ket{\Psi_{\mathrm{CZX}}}\in\mathcal G_{\{Q_p\}}$. Conversely, let
+    $\psi\in\mathcal G_{\{Q_p\}}$. Each $2\times 2$ plaquette region $Q_p$ has
+    no checkerboard plaquettes and unique interior plaquette $I_{Q_p}=\{p\}$,
+    so Corollary~\ref{cor:czx_no_checkerboard_and_simple_dual_boundary} gives
+    $\operatorname{im}A_{Q_p}=\operatorname{im}F_{Q_p}$. If a global physical
+    configuration $\eta$ is not a copied plaquette configuration, some
+    plaquette $p$ has disagreeing corner bits on $Q_p$, forcing the slice of
+    $\psi$ on $Q_p$ to lie outside the support of $F_{Q_p}$ and hence
+    $\psi(\eta)=0$. On copied plaquette configurations, every column of
+    $F_{Q_p}$ is constant with respect to flipping the single interior
+    plaquette spin $q(p)$ while holding the boundary spins fixed, so
+    $\psi$ is invariant under single-plaquette spin flips. Inducting over all
+    torus plaquettes shows $\psi$ is constant on copied plaquette
+    configurations and therefore a scalar multiple of
+    $\ket{\Psi_{\mathrm{CZX}}}$, proving (\ref{eq:czx_parent_ground_space}).
+    Since $\Psi_{\mathrm{CZX}}$ has entry $1$ on the all-zero plaquette
+    configuration, $\dim\mathcal G_{\{Q_p\}}=1$, and
+    Lemma~\ref{thm:peps_region_parent_common_kernel} identifies
+    $\ker H=\mathcal G_{\{Q_p\}}$.
+\end{proof}
