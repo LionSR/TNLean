@@ -47,10 +47,35 @@ def check_toric_pair(amplitude):
     cosh2 = (squared**2 + squared**-2) / 2
     cosh4 = (squared**4 + squared**-4) / 2
     assert signed_product == (cosh4 / cosh2**4) ** 2
+
+    # A product gauge flips one central sign in the second cosh.
+    for n, s, upper, lower in signs(4):
+        central = n + s + upper + lower
+        flipped = central - 2*n
+        first = (squared**central + squared**-central) / 2
+        second = (squared**flipped + squared**-flipped) / 2
+        pairs = 1 + s*upper + s*lower + upper*lower
+        assert (first * second / cosh2)**4 == cosh4**pairs
     if amplitude == 1:
         assert signed_product == 1
     else:
         assert signed_product < 1
+
+
+def check_strip_coefficient(length, squared):
+    """Compute exp(4**length times the central pair coefficient) exactly."""
+    nconfig = 4**length
+    middle = length // 2
+    signed_product = Fraction(1)
+    for cut in signs(2*length):
+        columns = [cut[2*i] + cut[2*i+1] for i in range(length)]
+        weight = squared**(columns[0] + columns[-1])
+        for left, right in zip(columns, columns[1:]):
+            field = left + right
+            weight *= squared**field + squared**-field
+        signed_product *= weight ** (cut[2*middle] * cut[2*middle+1])
+    cosh4 = (squared**4 + squared**-4) / 2
+    assert signed_product == cosh4**(nconfig//4)
 
 
 def check_injective_region(cells, squared):
@@ -79,9 +104,11 @@ def main():
     square = {(0, 0), (1, 0), (0, 1), (1, 1)}
     for amplitude in (Fraction(16, 17), Fraction(1), Fraction(17, 16)):
         check_toric_pair(amplitude)
+        for length in (3, 4):
+            check_strip_coefficient(length, amplitude**2)
         for cells in ({(0, 0)}, square - {(0, 0)}, square):
             check_injective_region(cells, amplitude**2)
-    print("Verified the two-site toric Gram and injective cut weights at three couplings.")
+    print("Verified the two-site toric Gram, strip coefficients, and injective cut weights.")
 
 
 if __name__ == "__main__":
