@@ -141,7 +141,7 @@ kernel; that additional ground-space assertion remains separate.
         TNLean.PEPS.toricCodeFluxState_ne_zero,
         TNLean.PEPS.sum_conj_weighted_toricCodeFluxState_mul}
     \leanok
-    \uses{def:toric_code_primal_flux_basis,thm:toric_code_torus_amplitudes}
+    \uses{def:toric_code_primal_flux_basis}
     Write $S_p$ for the compatible physical configurations of flux $p$.
     Then $\langle s\mid\Phi_p\rangle=\mathbf1_{S_p}(s)$, each $S_p$ is
     nonempty, and $\Psi_{g,h}=\sum_p\chi_g(p_1)\chi_h(p_2)\Phi_p$.
@@ -152,11 +152,13 @@ kernel; that additional ground-space assertion remains separate.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
+    \uses{thm:toric_code_torus_amplitudes,thm:toric_code_four_torus_sectors}
     The seam sign factors as $\chi_g(k_1(s))\chi_h(k_2(s))$.
-    Orthogonality of the two binary characters selects $k(s)=p$.
+    In the amplitudes of Lemma~\ref{thm:toric_code_torus_amplitudes},
+    orthogonality of the two binary characters selects $k(s)=p$.
     Substituting the resulting indicators gives the inverse transform.
     If $\Phi_p$ vanished, its defining sum would give a linear
     dependence of the four closures with nonzero coefficient at
-    $(g,h)=(0,0)$. The inner product is the sum of the squared weights
-    on $S_p\cap S_q$.
+    $(g,h)=(0,0)$, contradicting Lemma~\ref{thm:toric_code_four_torus_sectors}.
+    The inner product is the sum of the squared weights on $S_p\cap S_q$.
 \end{proof}
