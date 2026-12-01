@@ -10,6 +10,7 @@ Authors: TNLean contributors
 
 import TNLean.MPS.Examples.Shift.LabelledSwapEquivalence
 import TNLean.MPS.Examples.Shift.Shift
+import TNLean.MPS.Examples.Shift.ShiftAncillaSymmetricPhases
 import TNLean.MPS.Examples.Shift.ShiftBlockedIndex
 import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
 import TNLean.MPS.Examples.Shift.ShiftIndex
@@ -26,6 +27,7 @@ import TNLean.MPS.Examples.Shift.ShiftSwapMatrices
 import TNLean.MPS.Examples.Shift.ShiftSymmetryPaths
 import TNLean.MPS.Examples.Shift.ShiftTilde
 import TNLean.MPS.Examples.Shift.ShiftTildeSymmetricPhases
+import TNLean.MPS.Examples.Shift.ShiftU1U2ConjugationPhases
 import TNLean.MPS.Examples.Shift.SwapAncillaCompatibility
 import TNLean.MPS.Examples.Shift.SwapBlockedSymmetryTransport
 import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
