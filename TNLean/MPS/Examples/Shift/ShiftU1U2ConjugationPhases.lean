@@ -281,7 +281,7 @@ end SwapDeterminant
 
 namespace MPOTensor
 
-/-! ### Case I and real standard-form gates of `Ũ₁` and `Ũ₂` -/
+/-! ### Case I and real standard-form gates of `U1Tilde` and `U2Tilde` -/
 
 private theorem map_star_swapMatrix (d : ℕ) :
     (Matrix.swapMatrix d).map (starRingEnd ℂ) = Matrix.swapMatrix d := by
@@ -454,7 +454,7 @@ theorem shiftExampleTildeU₁_equivalentUnderSymmetry_conjugation_shiftExampleTi
   exact (strictlyEquivalentUnderSymmetry_ancillaSwapConjugation_iff
     (shiftExampleU₁ d) (shiftExampleU₂ d) pa k).mp H
 
-/-! ### Nontriviality of `Ũ₁` and `Ũ₂` for `d ≡ 2, 3 (mod 4)` -/
+/-! ### Nontriviality of `U1Tilde` and `U2Tilde` for `d ≡ 2, 3 (mod 4)` -/
 
 private theorem det_mpo_one_shiftExampleTildeU₁ (d : ℕ) :
     (mpo (shiftExampleTildeU₁ d) 1).det = (Matrix.swapMatrix d).det := by

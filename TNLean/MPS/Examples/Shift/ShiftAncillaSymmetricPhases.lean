@@ -12,7 +12,7 @@ import TNLean.MPS.MPU.Symmetry.Phases.LevelTriangularReduction
 import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
 
 /-!
-# Time-reversal and transposition ancilla equivalence of `Ũ₁` and `Ũ₂`
+# Time-reversal and transposition ancilla equivalence of `U1Tilde` and `U2Tilde`
 
 Proposition `prop:U1-U2-equiv-ancillatrick` of arXiv:1703.09188 (lines 2210--2235) states that,
 after adjoining one $d$-dimensional identity ancilla per site, the swap-transformed shift MPUs
