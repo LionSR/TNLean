@@ -151,8 +151,9 @@ retains both losses from the physical spectral comparisons.
 requires the stated five-region geometry and length at least two. It keeps
 `g = min (mu/(3*log L)) 1` in the exact count estimate. No short or boundary
 region, low-density bootstrap or sampled-tree conclusion is asserted.
-The clipped filter error and original-window viability error are distinct.
-See `docs/paper-gaps/alvv16_low_energy_family_buffers.tex`.
+At comparison error `1/400`, the original-window viability error is strictly
+below `1/100` whenever `delta ≤ 1/4`, while remaining distinct from the
+clipped-filter parameter. See `docs/paper-gaps/alvv16_low_energy_family_buffers.tex`.
 -/
 
 open scoped BigOperators TensorProduct InnerProductSpace Matrix.Norms.L2Operator
@@ -163,7 +164,8 @@ namespace TNLean.MPS.AreaLaw
 /-- A single constant at fixed density bandwidth constructs the actual
 interior physical improving family at the source low-energy buffer scale.
 The exact capped-width count and strict clipped-filter tradeoff precede
-all viable subspaces. The original-window comparison losses remain explicit.
+all viable subspaces. The original-window comparison losses use error `1/400`,
+giving output viability error strictly below `1/100` whenever `delta ≤ 1/4`.
 ALVV, arXiv:1602.08828v2, Theorem `t:aisgapless`, lines 1027–1041;
 Assumption (LD), lines 279–286, fixes the density bandwidth. -/
 theorem exists_interior_low_energy_original_filter_family
@@ -195,7 +197,7 @@ theorem exists_interior_low_energy_original_filter_family
       ∃ (t : ℝ) (e : Fin 5 → ℝ) (E0 : ℝ) (x z : (Fin L → Fin q) → ℂ)
         (hO : (B t e ∅).IsHermitian),
         t = 21 + eta + 8 * Real.log
-          ((288 * Real.exp (11 / 8)) / min 1 ((1 / 200 : ℝ) * w ^ 2 / (2 * (6 + eta)))) ∧
+          ((288 * Real.exp (11 / 8)) / min 1 ((1 / 400 : ℝ) * w ^ 2 / (2 * (6 + eta)))) ∧
         21 ≤ t ∧ 19 + eta ≤ t ∧
         star x ⬝ᵥ x = 1 ∧ (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
         (∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧
@@ -221,7 +223,7 @@ theorem exists_interior_low_energy_original_filter_family
         (D : ℝ) ^ 12 * Delta < 1 / 100000 ∧
         ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ), N ≤ D ^ 2 ∧
           ∀ (S : Submodule ℂ (EuclideanSpace ℂ (J → Fin q))) (delta : ℝ),
-            0 ≤ delta → 2 * (delta + (1 / 200 : ℝ)) < 1 →
+            0 ≤ delta → 2 * (delta + (1 / 400 : ℝ)) < 1 →
             Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) delta S
               ((Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues
                 (E0 + eta)).map Tm.toLinearEquiv.toLinearMap) →
@@ -229,9 +231,14 @@ theorem exists_interior_low_energy_original_filter_family
               (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W j)).toLinearMap
             Module.finrank ℂ grow ≤ N * Module.finrank ℂ S ∧
               Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ J} → Fin q))
-                (2 * (Delta / (1 - 2 * (delta + (1 / 200 : ℝ))) ^ 2 + (1 / 200 : ℝ))) grow
+                (2 * (Delta / (1 - 2 * (delta + (1 / 400 : ℝ))) ^ 2 + (1 / 400 : ℝ))) grow
                 ((Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues
-                  (E0 + eta - 3 * w)).map Tm.toLinearEquiv.toLinearMap) := by
+                  (E0 + eta - 3 * w)).map Tm.toLinearEquiv.toLinearMap) ∧
+              (delta ≤ 1 / 4 →
+                2 * (Delta / (1 - 2 * (delta + (1 / 400 : ℝ))) ^ 2 + (1 / 400 : ℝ)) < 1 / 100 ∧
+                Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) (1 / 100) grow
+                  ((Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues
+                    (E0 + eta - 3 * w)).map Tm.toLinearEquiv.toLinearMap)) := by
   obtain ⟨Aconst, hA, hA21, hscalar⟩ := Real.exists_low_energy_scalar_parameters etaLD hLD
   refine ⟨Aconst, hA, hA21, ?_⟩
   intro L q mu eta hL hq hmu hetaLower hetaUpper w g u ell a b hab hbL Φ h0 h1
@@ -261,7 +268,7 @@ theorem exists_interior_low_energy_original_filter_family
     omega
   obtain ⟨t, e, E0, x, z, hO, htformula, ht, hcut, hxunit, hx, hlo,
     hcenter, hzunit, hz, hE0low, hE0, hE04, hnorm, hfamily⟩ :=
-    exists_five_region_original_low_energy_filter_family L q a b ell eta w (1 / 200)
+    exists_five_region_original_low_energy_filter_family L q a b ell eta w (1 / 400)
       hbuffer hw (by norm_num) hq hell hab hbL Φ h0 h1
   change (B t e ∅).IsHermitian at hO
   refine ⟨t, e, E0, x, z, hO, htformula, ht, hcut, hxunit, hx, hlo,
@@ -269,7 +276,21 @@ theorem exists_interior_low_energy_original_filter_family
   intro J beta tau U Phi Tm D Delta
   obtain ⟨_hell, _hR, _hRup, hDelta, hlogD, htrade⟩ :=
     hscalar q eta w E0 t hq hw hbuffer hetaUpper htformula hcut hE0 hE04
-  exact ⟨hDelta, hlogD, htrade, hfamily⟩
+  obtain ⟨N, W, hN, himprove⟩ := hfamily
+  have hD1 : (1 : ℝ) ≤ (D : ℝ) := by
+    have hbase : 1 ≤ q * ell ^ 2 := by
+      have hsq : 1 ≤ ell ^ 2 := one_le_pow₀ hell
+      nlinarith only [Nat.mul_le_mul_left q hsq, hq]
+    exact_mod_cast Nat.one_le_pow _ _ hbase
+  have hDeltaLt : Delta < 1 / 100000 :=
+    (by nlinarith only [one_le_pow₀ hD1 (n := 12), hDelta] :
+      Delta ≤ (D : ℝ) ^ 12 * Delta).trans_lt htrade
+  refine ⟨hDelta, hlogD, htrade, N, W, hN, ?_⟩
+  intro S delta hdelta hbudget hS grow
+  obtain ⟨hdim, hviable⟩ := himprove S delta hdelta hbudget hS
+  refine ⟨hdim, hviable, fun hdelta4 ↦ ?_⟩
+  have herr := Real.low_energy_original_window_error_lt hDeltaLt hdelta4
+  exact ⟨herr, hviable.of_le herr.le⟩
 
 end TNLean.MPS.AreaLaw
 

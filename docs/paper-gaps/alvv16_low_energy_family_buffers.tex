@@ -123,16 +123,16 @@ the geometric or buffer restrictions and does not identify
 
 \section{The interior parameter substitution}
 
-Fix $\eta_{\mathrm{LD}}>0$ and set $\varepsilon=1/200$. Define
+Fix $\eta_{\mathrm{LD}}>0$ and set $\varepsilon=1/400$. Define
 \begin{align}
     g&=\min\{w,1\},& u&=1+\log q+\log(1/g),\notag\\
     T&=21+\eta_{\mathrm{LD}}+
-      8\log\bigl(400C_*(6+\eta_{\mathrm{LD}})\bigr).
+      8\log\bigl(800C_*(6+\eta_{\mathrm{LD}})\bigr).
     \label{eq:ld_parameter_cap}
 \end{align}
 For $\eta_1\le\eta_{\mathrm{LD}}$, the actual threshold obeys
 $t\le T+16\log(1/g)$. Indeed,
-$g^2/[400(6+\eta_{\mathrm{LD}})]$ is a positive lower bound for both
+$g^2/[800(6+\eta_{\mathrm{LD}})]$ is a positive lower bound for both
 members of the minimum in its denominator.
 
 One constant $A\ge21$, depending only on the fixed density bandwidth,
@@ -159,11 +159,22 @@ at finite lengths. For fixed $\mu$, the cap disappears when
 $\log L\ge\mu/3$.
 
 The bound (\ref{eq:ld_interior_tradeoff}) concerns the clipped-filter
-parameter. For the original windows, the error remains
-(\ref{eq:ld_original_window_error}) with $\varepsilon=1/200$.
-Its additive term is already $1/100$, before the positive filter
-contribution. No final original-window error of $1/100$ is asserted.
-Such a target requires a smaller comparison error.
+parameter. Each physical comparison uses $\varepsilon=1/400$, which is
+strictly tighter than the source tolerance $1/200$. For the original
+windows, the error is (\ref{eq:ld_original_window_error}) with
+$\varepsilon=1/400$, whose additive term is $1/200$. Since $D\ge1$ and
+$D^{12}\Delta<10^{-5}$, one has $\Delta<10^{-5}$. Whenever
+$\delta\le1/4$, one has $1-2(\delta+1/400)\ge99/200$, and therefore
+\begin{align}
+    \delta_{\mathrm{out}}
+      =2\left(\frac{\Delta}{[1-2(\delta+1/400)]^2}+\frac1{400}\right)
+      <2\left(\frac{10^{-5}}{(99/200)^2}+\frac1{400}\right)
+      <\frac1{100}.
+    \label{eq:ld_original_window_sub_hundredth}
+\end{align}
+Thus the final original-window viability error is strictly below $1/100$
+for every $\delta\in[0,1/4]$, while remaining distinct from the
+clipped-filter parameter $\Delta$.
 
 \section{Prescribed intervals and the explicit source scale}
 
@@ -198,8 +209,10 @@ For $K=22(A+1)[6+2\log(A+1)]$, the actual joint count therefore obeys
 \end{align}
 This is a finite source-scale estimate. It does not assert the false
 identity $g=w$ when $w>1$. The same family also gives the original-window
-error in (\ref{eq:ld_original_window_error}) with $\varepsilon=1/200$;
-that error is distinct from the improving-family parameter $\Delta$.
+error in (\ref{eq:ld_original_window_error}) with $\varepsilon=1/400$,
+which obeys (\ref{eq:ld_original_window_sub_hundredth}) and is strictly
+below $1/100$ whenever $\delta\le1/4$; that error remains distinct from
+the improving-family parameter $\Delta$.
 
 \section{One common count and suppression scale}
 

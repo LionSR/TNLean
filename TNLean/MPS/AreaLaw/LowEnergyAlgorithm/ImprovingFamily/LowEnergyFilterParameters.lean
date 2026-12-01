@@ -28,49 +28,64 @@ namespace Real
 
 /-- The prescribed physical threshold is bounded uniformly over smaller
 bandwidths. Auxiliary to ALVV, arXiv:1602.08828v2, Theorem `t:aisgapless`,
-lines 1027–1041. The comparison error is fixed at `1/200`. -/
+lines 1027–1041. The comparison error is fixed at `1/400`. -/
 theorem low_energy_threshold_le
     (etaLD eta w : ℝ) (hLD : 0 < etaLD) (heta : 0 ≤ eta)
     (hetaup : eta ≤ etaLD) (hw : 0 < w) :
     let g := min w 1
     let C := 288 * exp (11 / 8)
-    let T := 21 + etaLD + 8 * log (400 * C * (6 + etaLD))
-    21 + eta + 8 * log (C / min 1 ((1 / 200 : ℝ) * w ^ 2 / (2 * (6 + eta)))) ≤
+    let T := 21 + etaLD + 8 * log (800 * C * (6 + etaLD))
+    21 + eta + 8 * log (C / min 1 ((1 / 400 : ℝ) * w ^ 2 / (2 * (6 + eta)))) ≤
       T + 16 * log (1 / g) := by
   intro g C T
   have hg : 0 < g := lt_min hw zero_lt_one
   have hg1 : g ≤ 1 := min_le_right _ _
   have hgw : g ≤ w := min_le_left _ _
   have hC : 0 < C := by positivity
-  let z := g ^ 2 / (400 * (6 + etaLD))
+  let z := g ^ 2 / (800 * (6 + etaLD))
   have hz : 0 < z := by dsimp only [z]; positivity
   have hz1 : z ≤ 1 := by
     dsimp only [z]
-    apply (div_le_iff₀ (by positivity : 0 < 400 * (6 + etaLD))).mpr
+    apply (div_le_iff₀ (by positivity : 0 < 800 * (6 + etaLD))).mpr
     nlinarith only [sq_nonneg (1 - g), mul_nonneg hg.le (sub_nonneg.mpr hg1), hLD]
-  have hzw : z ≤ (1 / 200 : ℝ) * w ^ 2 / (2 * (6 + eta)) := by
+  have hzw : z ≤ (1 / 400 : ℝ) * w ^ 2 / (2 * (6 + eta)) := by
     calc
-      z ≤ w ^ 2 / (400 * (6 + etaLD)) := by dsimp only [z]; gcongr
-      _ ≤ w ^ 2 / (400 * (6 + eta)) := by gcongr
-      _ = (1 / 200 : ℝ) * w ^ 2 / (2 * (6 + eta)) := by
+      z ≤ w ^ 2 / (800 * (6 + etaLD)) := by dsimp only [z]; gcongr
+      _ ≤ w ^ 2 / (800 * (6 + eta)) := by gcongr
+      _ = (1 / 400 : ℝ) * w ^ 2 / (2 * (6 + eta)) := by
         field_simp
         ring
   have hzmin := le_min hz1 hzw
-  have hmin : 0 < min 1 ((1 / 200 : ℝ) * w ^ 2 / (2 * (6 + eta))) :=
+  have hmin : 0 < min 1 ((1 / 400 : ℝ) * w ^ 2 / (2 * (6 + eta))) :=
     hz.trans_le hzmin
   have hlog := log_le_log (div_pos hC hmin)
     (div_le_div_of_nonneg_left hC.le hz hzmin)
   calc
     _ ≤ 21 + etaLD + 8 * log (C / z) := by linarith only [hetaup, hlog]
     _ = T + 16 * log (1 / g) := by
-      have heq : C / z = (400 * C * (6 + etaLD)) * (1 / g) ^ 2 := by
+      have heq : C / z = (800 * C * (6 + etaLD)) * (1 / g) ^ 2 := by
         dsimp only [z]
         field_simp
-      rw [heq, log_mul (by positivity : 400 * C * (6 + etaLD) ≠ 0)
+      rw [heq, log_mul (by positivity : 800 * C * (6 + etaLD) ≠ 0)
         (pow_ne_zero 2 (one_div_ne_zero hg.ne')), log_pow]
       dsimp only [T]
       ring
 
+/-- At comparison error `1/400`, a filter parameter below `10⁻⁵` keeps the
+composed original-window viability error strictly below `1/100` whenever
+`delta ≤ 1/4`. Auxiliary to ALVV, arXiv:1602.08828v2, Theorem `t:aisgapless`,
+lines 1027–1041, and Lemma `l:close`, lines 484–489. -/
+theorem low_energy_original_window_error_lt
+    {Delta delta : ℝ} (hDelta : Delta < 1 / 100000) (hdelta : delta ≤ 1 / 4) :
+    2 * (Delta / (1 - 2 * (delta + (1 / 400 : ℝ))) ^ 2 + (1 / 400 : ℝ)) < 1 / 100 := by
+  have hbase : (99 / 200 : ℝ) ≤ 1 - 2 * (delta + 1 / 400) := by linarith only [hdelta]
+  have hsq : (99 / 200 : ℝ) ^ 2 ≤ (1 - 2 * (delta + 1 / 400)) ^ 2 := by
+    nlinarith only [hbase]
+  have hpos : 0 < (1 - 2 * (delta + (1 / 400 : ℝ))) ^ 2 := by nlinarith only [hsq]
+  have hdiv : Delta / (1 - 2 * (delta + (1 / 400 : ℝ))) ^ 2 < 1 / 400 := by
+    rw [div_lt_iff₀ hpos]
+    linarith only [hDelta, hsq]
+  linarith only [hdiv]
 
 /-- At fixed density bandwidth, one constant controls the square-degree
 filter above any prescribed scalar threshold, and the larger count needed
@@ -79,7 +94,7 @@ to the target region. The strict width margin gives the strict tradeoff
 at exponent `22*ell`. ALVV, arXiv:1602.08828v2,
 Theorem `t:aisgapless`, lines 1027–1041. -/
 theorem exists_low_energy_joint_scalar_parameters_above (etaLD M : ℝ) (hLD : 0 < etaLD) :
-    let T := 21 + etaLD + 8 * log (400 * (288 * exp (11 / 8)) * (6 + etaLD))
+    let T := 21 + etaLD + 8 * log (800 * (288 * exp (11 / 8)) * (6 + etaLD))
     let CH := (3 * T + 52) / 2
     ∃ A : ℝ, 1 ≤ A ∧ 21 ≤ A ∧ M ≤ A ∧
       (∀ (q : ℕ) (g : ℝ), 2 ≤ q → 0 < g → g ≤ 1 →
@@ -90,7 +105,7 @@ theorem exists_low_energy_joint_scalar_parameters_above (etaLD M : ℝ) (hLD : 0
           22 * (A + 1) * (6 + 2 * log (A + 1)) / g * u ^ 3) ∧
       ∀ (q : ℕ) (eta w E0 t : ℝ), 2 ≤ q → 0 < w → 3 * w < eta → eta ≤ etaLD →
       t = 21 + eta + 8 * log ((288 * exp (11 / 8)) /
-        min 1 ((1 / 200 : ℝ) * w ^ 2 / (2 * (6 + eta)))) →
+        min 1 ((1 / 400 : ℝ) * w ^ 2 / (2 * (6 + eta)))) →
       19 + eta ≤ t → 0 ≤ E0 → E0 ≤ 4 →
       let g := min w 1
       let u := 1 + log (q : ℝ) + log (1 / g)
@@ -106,7 +121,7 @@ theorem exists_low_energy_joint_scalar_parameters_above (etaLD M : ℝ) (hLD : 0
     have hC : 1 ≤ 288 * exp (11 / 8) := by
       have he := one_le_exp_iff.mpr (show (0 : ℝ) ≤ 11 / 8 by norm_num)
       linarith only [he]
-    have hlog : 0 ≤ log (400 * (288 * exp (11 / 8)) * (6 + etaLD)) :=
+    have hlog : 0 ≤ log (800 * (288 * exp (11 / 8)) * (6 + etaLD)) :=
       log_nonneg (by nlinarith only [hC, hLD])
     dsimp only [T]
     linarith only [hLD, hlog]
@@ -178,7 +193,7 @@ theorem exists_low_energy_joint_scalar_parameters_above (etaLD M : ℝ) (hLD : 0
 This is the native count used in ALVV, arXiv:1602.08828v2,
 Theorem `t:aisgapless`, lines 1027–1041. -/
 theorem exists_low_energy_joint_scalar_parameters (etaLD : ℝ) (hLD : 0 < etaLD) :
-    let T := 21 + etaLD + 8 * log (400 * (288 * exp (11 / 8)) * (6 + etaLD))
+    let T := 21 + etaLD + 8 * log (800 * (288 * exp (11 / 8)) * (6 + etaLD))
     let CH := (3 * T + 52) / 2
     ∃ A : ℝ, 1 ≤ A ∧ 21 ≤ A ∧
       (∀ (q : ℕ) (g : ℝ), 2 ≤ q → 0 < g → g ≤ 1 →
@@ -189,7 +204,7 @@ theorem exists_low_energy_joint_scalar_parameters (etaLD : ℝ) (hLD : 0 < etaLD
           22 * (A + 1) * (6 + 2 * log (A + 1)) / g * u ^ 3) ∧
       ∀ (q : ℕ) (eta w E0 t : ℝ), 2 ≤ q → 0 < w → 3 * w < eta → eta ≤ etaLD →
       t = 21 + eta + 8 * log ((288 * exp (11 / 8)) /
-        min 1 ((1 / 200 : ℝ) * w ^ 2 / (2 * (6 + eta)))) →
+        min 1 ((1 / 400 : ℝ) * w ^ 2 / (2 * (6 + eta)))) →
       19 + eta ≤ t → 0 ≤ E0 → E0 ≤ 4 →
       let g := min w 1
       let u := 1 + log (q : ℝ) + log (1 / g)
@@ -211,12 +226,12 @@ its physical lower bound precede this scalar estimate. The exact count
 retains the capped width. ALVV, arXiv:1602.08828v2, Theorem
 `t:aisgapless`, lines 1027–1041. -/
 theorem exists_low_energy_scalar_parameters (etaLD : ℝ) (hLD : 0 < etaLD) :
-    let T := 21 + etaLD + 8 * log (400 * (288 * exp (11 / 8)) * (6 + etaLD))
+    let T := 21 + etaLD + 8 * log (800 * (288 * exp (11 / 8)) * (6 + etaLD))
     let CH := (3 * T + 52) / 2
     ∃ A : ℝ, 1 ≤ A ∧ 21 ≤ A ∧
       ∀ (q : ℕ) (eta w E0 t : ℝ), 2 ≤ q → 0 < w → 3 * w < eta → eta ≤ etaLD →
       t = 21 + eta + 8 * log ((288 * exp (11 / 8)) /
-        min 1 ((1 / 200 : ℝ) * w ^ 2 / (2 * (6 + eta)))) →
+        min 1 ((1 / 400 : ℝ) * w ^ 2 / (2 * (6 + eta)))) →
       19 + eta ≤ t → 0 ≤ E0 → E0 ≤ 4 →
       let g := min w 1
       let u := 1 + log (q : ℝ) + log (1 / g)
