@@ -192,10 +192,15 @@ sum is $e^{\beta\lambda}\|R_U^H(\beta)\|\leq(e^\beta-1)^{|U|}$.
 
 For actual nearest-neighbour supports on $N+1$ sites of local dimension
 $q\geq1$, this label truncation has a site-dependent matrix product
-representation of bond dimension at most $r^2q^r$. Its proof separates the
+representation of bond dimension at most $r^2q^r$. One proof separates the
 unique retained label component crossing a cut, derives the operator Schmidt
 ranks of the actual terms, and constructs the operator tensors from these
-ranks.
+ranks. A second, explicit proof formalizes the disjoint-segment factorization
+(\path{eq:rho-expansion}, lines 2004--2008) and the piecewise signaling tensor
+(\path{eq:Atensor}, lines 2078--2094) directly on physical segments of width
+$2\leq\ell\leq r$ corresponding to $1\leq\ell-1<r$ consecutive bond labels,
+correcting the printed first-case starting site $a-k_1+1$ to $a-k_1$ (since
+$k_1$ is the position transmitted from site $a-1$).
 
 If $A$ is a regional sum and $\epsilon I\leq A$, multiplying the constructed
 heat approximant by $e^{\beta\epsilon}$ yields the bound in
@@ -337,19 +342,24 @@ support of the product remains open.
     \item The corrected cutoff and energy-dependent estimate
           (\ref{eq:alvv_normalized_label_replacement}) is formalized.
     \item Theorem~\path{thm:cluster} (lines 1298--1302) is formalized for the
-          interaction-label selector: the selected operator has a
-          site-dependent matrix product representation of bond dimension at
-          most $r^2q^r$, obtained from its operator Schmidt ranks at all cuts.
-          The explicit tensor of equation~\path{eq:Atensor} (lines 2078--2094)
-          is not formalized, and neither is the representation for the
-          source's selector by minimal physical support of a word product.
+          interaction-label selector both via all-cut operator Schmidt ranks
+          and via the explicit piecewise signaling tensor of
+          equation~\path{eq:Atensor} (lines 2078--2094, with segment widths
+          $2\leq\ell\leq r$ for $1\leq\ell-1<r$ bond labels and the first-case
+          starting coordinate corrected from $a-k_1+1$ to
+          $a-k_1$).\footnote{\leanid{TNLean.MPS.AreaLaw.traceChainOperator_explicitClusterMPOTensor_eq}.}
+          Both yield a site-dependent matrix product representation of bond
+          dimension at most $r^2q^r$. The representation for the source's
+          selector by minimal physical support of a word product remains open.
           Under that selector a word can be retained because its product has
           a smaller support than its labels designate, so the retained set is
           not determined by the labels, and the label construction does not
           apply; Section~\ref{sec:alvv_physical_selector_gap} gives the missing
-          property and a three-qubit example where it fails. A designated-site reading, in which two labels at distance
-          two already join one physical component, is a third selector that
-          would need its own crossing decomposition.
+          property and a three-qubit example where it fails. A designated-site
+          reading, in which two labels at distance two already join one
+          physical component, is a third selector that would need its own
+          crossing decomposition. The computational running time in
+          Theorem~\path{thm:cluster} also remains open.
     \item Lemma~\path{lem:exp-approx-eff} is formalized on its whole scale
           range, with the bond (\ref{eq:alvv_source_range_bond}) and, at the
           scale-adapted base, with the bond (\ref{eq:alvv_scale_free_bond}),

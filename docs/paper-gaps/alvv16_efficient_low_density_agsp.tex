@@ -7,7 +7,7 @@
 \input{command}
 \title{The efficient approximate ground-space projector under (LD)}
 \author{}
-\date{2026-11-18}
+\date{2026-12-01}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -86,25 +86,64 @@ space.
 The formalization constructs, without any spectral gap, a soft-truncated
 low-density improving family of middle matrix product operators
 (\leanid{TNLean.MPS.AreaLaw.ALVV.exists_efficient_soft_low_density_family}) and
-a calibration of it
-(\leanid{TNLean.MPS.AreaLaw.ALVV.exists_calibrated_efficient_soft_low_density_family}).
-The calibrated family gives the window structure of
-(\ref{eq:alvv16_eld_agsp_windows}) with losses at most $1/200$, the bound
-$D^{12}\Delta\leq10^{-5}$ in place of the strict inequality, and the viability
-improvement, for a fixed buffer $0<w\leq1$ and band width at most $34$. The
-source's buffer is $\mu/\log n$, which shrinks with the chain length; the
-calibrated parameters then depend on $n$. These results are restricted versions
-of the window and improvement clauses, not the source theorem.
+three calibrated specializations of it:
+\begin{itemize}
+ \item For a fixed buffer $0<w\leq1$ and band width $3w\leq\eta\leq34$,
+  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_calibrated_efficient_soft_low_density_family}
+  establishes the window structure of (\ref{eq:alvv16_eld_agsp_windows}) with
+  losses at most $1/200$, the bound $D^{12}\Delta\leq10^{-5}$ in place of the
+  strict inequality, the viability improvement, and a polynomial member-bond
+  bound.
+ \item For a fixed buffer $0<w\leq1$ and any declared band ceiling
+  $\eta_{\max}\geq0$, adding the explicit band scale
+  $u_{\mathrm{band}}(\eta_{\max})=\max\{2,\lceil(8\eta_{\max}+24)e^{\eta_{\max}/4}+2\eta_{\max}+88\rceil\}$
+  (\leanid{TNLean.MPS.AreaLaw.ALVV.softBandScale}) lifts the $\eta\leq34$ cap
+  to every band width $3w\leq\eta\leq\eta_{\max}$ in
+  \leanid{TNLean.MPS.AreaLaw.ALVV.calibrated_efficient_soft_low_density_family_of_threshold}
+  and
+  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_calibrated_efficient_soft_low_density_family_of_band},
+  retaining a polynomial member-bond ceiling chosen before the chain length.
+ \item For fixed $q\geq2$, $\mu>0$, and any declared band ceiling
+  $\eta_{\max}\geq0$, taking the shrinking buffer
+  $w(N)=\min\{1,\mu/(3\log(N+2))\}$
+  (\leanid{TNLean.MPS.AreaLaw.ALVV.shrinkingBuffer}) gives
+  $3w(N)\leq\mu/\log(N+2)$ (with equality whenever $\mu\leq3\log(N+2)$) and a
+  natural scale $u(N)\leq C_u(\log(N+2))^4$
+  (\leanid{TNLean.MPS.AreaLaw.ALVV.exists_shrinking_buffer_scale}). Then
+  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_family_quasipolynomial_bounds}
+  and
+  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_shrinking_buffer_efficient_soft_low_density_family}
+  prove explicit quasi-polynomial bounds on the family count and member bond
+  and a polylogarithmic norm bound on the soft approximant $\widehat G$, with
+  constants $C_D,C_B,C_M>0$ independent of $N$:
+  \begin{align}
+   D&\leq\exp\bigl(C_D(\log(N+2))^{33}\bigr), &
+   (D_0+2)^k&\leq\exp\bigl(C_B(\log(N+2))^{104}\bigr), &
+   \|\widehat G\|&\leq C_M(\log(N+2))^{41},
+   \label{eq:alvv16_eld_agsp_formal_qp}
+  \end{align}
+  together with $1/200$ closeness on the windows at $E+\eta$ and
+  $E+\eta-3w(N)$, the contraction bound $D^{12}\Delta\leq10^{-5}$, and the
+  viability improvement for every $3w(N)\leq\eta\leq\eta_{\max}$.
+\end{itemize}
+These results remain scope-restricted versions of the window and improvement
+clauses, not the unrestricted source theorem.
 
-The following clauses of Theorem~5.9 are not formalized:
+The following clauses of Theorem~5.9 remain unformalized:
 \begin{enumerate}
- \item the member bond dimension $e^{\tilde O(\log^3 n)}$ when the buffer is
-  $\mu/\log n$;
- \item the count $D=e^{\tilde O(\frac{\log n}{\mu}\log^3 d)}$ at that buffer;
- \item the norm bound $\|\tilde H_M\|=\tilde O(\log(n)/\mu)$;
+ \item the sharper member bond dimension $e^{\tilde O(\log^3 n)}$ when the
+  buffer is $\mu/\log n$ (the formalized shrinking-buffer family proves the
+  coarser quasi-polynomial exponent $104$ in (\ref{eq:alvv16_eld_agsp_formal_qp}));
+ \item the sharper count $D=e^{\tilde O(\frac{\log n}{\mu}\log^3 d)}$ at that
+  buffer (the formalized family proves exponent $33$ in
+  (\ref{eq:alvv16_eld_agsp_formal_qp}));
+ \item the sharper norm bound $\|\tilde H_M\|=\tilde O(\log(n)/\mu)$ (the
+  formalized family proves $\|\widehat G\|\leq C_M(\log(N+2))^{41}$);
  \item the energy estimate $|\varepsilon_M-\tilde\varepsilon_M|<1/2$, the
   uniform energy estimate recorded as open in
-  \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_soft_regional_residuals.pdf}{the soft-residual note}.
+  \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_soft_regional_residuals.pdf}{the soft-residual note};
+ \item removal of the lower band bound $3w(N)\leq\eta$ and strengthening of
+  $D^{12}\Delta\leq10^{-5}$ to the strict inequality $D^{12}\Delta<10^{-5}$.
 \end{enumerate}
 The source proof (lines 1439--1457) chooses
 \begin{align}
@@ -143,16 +182,18 @@ buffer $w$, and sets
  \label{eq:alvv16_eld_agsp_calibration}
 \end{align}
 where $m$ is the soft-truncation order and $k$ the filter degree. The member
-bond is $\bigl(2(m+1)\,o^2q^{o}\bigr)^{2k}$, where the cluster order $o$ grows
-like $\log N$ in the number $N$ of bonds, so its logarithm is of order
-$u^{16}\log N$. At the source's buffer $w=\mu/(3\log n)$ the number $u$ grows
-like a power of $\log n/\mu$, and the logarithm of the bond is a power of
-$\log n$ larger than three; the bond is quasi-polynomial, but not
-$e^{\tilde O(\log^3n)}$. The printed bound needs the parameters
-(\ref{eq:alvv16_eld_agsp_parameters}), in particular the fourth-order truncation
-$t'=4$, and
-\leanid{TNLean.MPS.AreaLaw.ALVV.not_soft_fourth_order_residual_budget} shows that
-the fourth order fails the residual budget of the formalized calibration.
+bond is at most $\bigl(2(m+1)\,o^2q^{o}\bigr)^{2k}$, where the cluster order
+$o$ grows like $\log N + \log(t2^{m+1}) + \log(\xi^{-1})$. At the shrinking
+buffer $w(N)=\min\{1,\mu/(3\log(N+2))\}$, the calibrated scale grows as
+$u(N)=O(\log^4 N)$, so $k=u^{16}=O(\log^{64}N)$ and $\log(t2^{m+1})=O(m)=O(\log^{40}N)$
+dominates $\log(\xi^{-1})=O(\log D)=O(\log^{33}N)$ and $\log N$. The logarithm
+of the member bond is therefore bounded by $C_B(\log(N+2))^{104}$, as proved in
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_family_quasipolynomial_bounds}: the
+bond is formally quasi-polynomial, but not $e^{\tilde O(\log^3n)}$. The printed
+bound needs the parameters (\ref{eq:alvv16_eld_agsp_parameters}), in particular
+the fourth-order truncation $t'=4$, and
+\leanid{TNLean.MPS.AreaLaw.ALVV.not_soft_fourth_order_residual_budget} shows
+that the fourth order fails the residual budget of the formalized calibration.
 Recovering the printed bound therefore needs a sharper residual estimate than
 the one formalized.
 
@@ -169,13 +210,20 @@ needs its own argument; the printed one does not establish it.
 
 \section{Verdict}
 
-Scope restriction, open. The formalized families prove restricted versions of
-the window and improvement clauses for a fixed buffer. Theorem~5.9 itself, with
-its shrinking buffer, its bond and norm bounds and its energy estimate, is not
-formalized. The lower bound $\eta_1\geq2\mu/\log n$ is not added as a
-hypothesis. The analysis of the printed proof in the preceding section records
-why the bond bound and the energy estimate are not reached by the formalized
-families; it does not decide whether they hold.
+Scope restriction, open. The formalized families now lift both the $\eta\leq34$
+band-width ceiling (to any declared $\eta_{\max}\geq0$) and the fixed-buffer
+restriction (to $w(N)=\min\{1,\mu/(3\log(N+2))\}$), establishing the window and
+improvement clauses together with explicit quasi-polynomial bounds on the family
+count ($\log D\leq C_D\log^{33}(N+2)$) and member bond
+($\log\text{bond}\leq C_B\log^{104}(N+2)$) and a polylogarithmic bound
+$\|\widehat G\|\leq C_M\log^{41}(N+2)$. Theorem~5.9 itself, with its sharper
+$e^{\tilde O(\log^3 n)}$, $e^{\tilde O(\frac{\log n}{\mu}\log^3 d)}$, and
+$\tilde O(\log(n)/\mu)$ exponents, its fourth-order truncation $t'=4$, its
+omission of the lower bound $3w(N)\leq\eta$, and its energy estimate
+$|\varepsilon_M-\tilde\varepsilon_M|<1/2$, remains open. The analysis of the
+printed proof in the preceding section records why the sharp bond bound and the
+energy estimate are not reached by the formalized families; it does not decide
+whether they hold.
 
 \bibliographystyle{plain}
 \bibliography{references}

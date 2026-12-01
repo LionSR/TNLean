@@ -7,7 +7,7 @@
 \input{command}
 \title{Corrected regional soft-truncation residuals and parameter bounds}
 \author{}
-\date{2026-11-03}
+\date{2026-12-01}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -269,12 +269,48 @@ most $1/200$, the residual scale is at most $w^2/(2\cdot10^6)$, and the
 contraction satisfies $D^{12}\Delta\leq10^{-5}$; the member bond is bounded by a
 natural polynomial in the chain length. This is
 \leanid{TNLean.MPS.AreaLaw.ALVV.exists_calibrated_efficient_soft_low_density_family}.
-Two restrictions remain. The band width is at most $34$, because the
-calibrated residual floor $156+2g$ must cover $2(\eta+44)$. The parameters
-depend on $w$: in the source's use the buffer is $\mu/(3\log n)$, so the
-parameters then depend on the chain length and the bond is no longer polynomial
-for fixed parameters. The source's parameter choice and the running time are
-not formalized.
+
+Both the $\eta\le34$ band-width ceiling and the fixed-buffer restriction are now
+lifted within this calibration:
+\begin{itemize}
+ \item \emph{Arbitrary declared band width.} For any declared band ceiling
+  $\eta_{\max}\ge0$, adding the buffer- and length-independent scale floor
+  $u_{\mathrm{band}}(\eta_{\max})=\max\{2,\lceil(8\eta_{\max}+24)e^{\eta_{\max}/4}+2\eta_{\max}+88\rceil\}$
+  (\leanid{TNLean.MPS.AreaLaw.ALVV.softBandScale}) to the calibrated threshold
+  controls every residual at floor $V\le2(\eta_{\max}+44)$ by
+  $e^{\eta_{\max}/4}\tau g/10^6\le w^2/(2\cdot10^6(8\eta_{\max}+24))$, which
+  is simultaneously at most $w^2/(2\cdot10^6)$ and at most the window resolution
+  $h=w^2/(1000(8\eta+24))$. This yields the threshold-calibrated family
+  \leanid{TNLean.MPS.AreaLaw.ALVV.calibrated_efficient_soft_low_density_family_of_threshold}
+  and, for fixed $0<w\le1$ and $\eta_{\max}\ge0$, the polynomial-bond family
+  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_calibrated_efficient_soft_low_density_family_of_band}
+  for every $3w\le\eta\le\eta_{\max}$, with both closeness losses at most
+  $1/200$ and $D^{12}\Delta\le10^{-5}$.
+ \item \emph{Shrinking buffer with explicit quasi-polynomial bounds.} For fixed
+  $q\ge2$, $\mu>0$, and $\eta_{\max}\ge0$, setting the shrinking buffer
+  $w(N)=\min\{1,\mu/(3\log(N+2))\}$
+  (\leanid{TNLean.MPS.AreaLaw.ALVV.shrinkingBuffer}) gives
+  $3w(N)\le\mu/\log(N+2)$ with equality whenever $\mu\le3\log(N+2)$. Choosing
+  $u(N)\le C_u(\log(N+2))^4$ above both the quartic inverse-width threshold and
+  $u_{\mathrm{band}}(\eta_{\max})$
+  (\leanid{TNLean.MPS.AreaLaw.ALVV.exists_shrinking_buffer_scale}) yields
+  constants $C_D,C_B,C_M>0$ independent of $N$ such that
+  \begin{align}
+   D&\le\exp\bigl(C_D(\log(N+2))^{33}\bigr), &
+   (D_0+2)^k&\le\exp\bigl(C_B(\log(N+2))^{104}\bigr), &
+   \|\widehat G\|&\le C_M(\log(N+2))^{41},
+  \end{align}
+  together with both $1/200$ window closeness bounds at $E+\eta$ and
+  $E+\eta-3w(N)$ and $D^{12}\Delta\le10^{-5}$ for every
+  $3w(N)\le\eta\le\eta_{\max}$. This is proved in
+  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_family_quasipolynomial_bounds} and
+  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_shrinking_buffer_efficient_soft_low_density_family}.
+\end{itemize}
+What remains open is the source's fourth-order parameter choice $t'=4$, its
+sharper $e^{\tilde O(\log^3 n)}$ bond exponent, $D=e^{\tilde O(\frac{\log n}{\mu}\log^3 d)}$
+count, and $\|\tilde H_M\|=\tilde O(\log(n)/\mu)$ norm bound, the energy
+estimate $|\varepsilon_M-\tilde\varepsilon_M|<1/2$, the omission of the lower
+bound $3w(N)\le\eta$, and the running time.
 \section{The source's parameter choices: what is checked here}
 The source text is not available to this formalization, so the printed
 parameter choices of Proposition \texttt{prop:Cheby-AGSP-eff} and Theorems
