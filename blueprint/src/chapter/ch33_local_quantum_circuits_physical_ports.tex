@@ -4,10 +4,13 @@ The intersite gates of~\cite[Supplement, pp.~7--8]{Piroli2021LOCC}
 act on fixed-dimensional physical qudits. Local ancillas are separate:
 free onsite operations may mix the physical qudit with its local ancillas,
 but a counted intersite gate does not act on an arbitrarily enlarged pair
-of sites. This section derives bounded-register channel simulations and
-unitary realizations with fresh local environments in that convention.
-It does not identify the unrestricted local-channel model with the source's phase relation; see
-\cite{gap:psc21_physical_port_simulation_scope}.
+of sites. This section derives bounded-register channel simulations,
+unitary realizations with fresh local environments, and cut Schmidt-rank
+bounds in that convention, separating unrestricted enlarged-site protocols
+from fixed-physical-port circuits (Theorem~\ref{thm:qc_port_ring_separation})
+while uniformly bounded protocols compile into fixed-block $\mathrm{QCcc}$
+(Theorem~\ref{thm:qc_qccc_port_ring};
+see~\cite{gap:psc21_physical_port_simulation_scope}).
 
 \begin{definition}[Physical-port channel protocols]
     \label{def:qc_physical_port_protocol}
@@ -511,33 +514,38 @@ its environments at prescribed wires.
 \begin{lemma}[Environment measurement branches of a pure output]
     \label{cor:qc_physical_port_pure_output_branches}
     \uses{thm:qc_physical_port_pure_output}
+    \lean{QuantumCircuit.Circuit.exists_unit_product_branches,
+        QuantumCircuit.IsUnitaryDilation.exists_unit_product_branches}
+    \leanok
     Under the hypotheses of Lemma~\ref{thm:qc_physical_port_pure_output} with an exact pure output,
     $\Phi(\ketbra{\psi}{\psi})=\ketbra{\phi}{\phi}$, measuring the final environment in its standard product basis gives branch operators $K_e$ satisfying
-    \[
-        \Phi(X)=\sum_e K_e X K_e^\dagger,\qquad K_e\psi=\eta_e\phi,\qquad \sum_e|\eta_e|^2=1.
-    \]
-    Thus every outcome of nonzero probability leaves the same pure system state. The circuit has the same physical ports and intersite depth as in that theorem. This does not impose a fixed number of source QCcc blocks or their internal control restrictions.
+    \begin{align}
+        \Phi(X)          & =\sum_e K_e X K_e^\dagger, &
+        K_e\psi          & =\eta_e\phi,               &
+        \sum_e|\eta_e|^2 & =1.\notag
+    \end{align}
+    Thus every outcome of nonzero probability leaves the same pure system state. The circuit has the same physical ports and intersite depth as in that theorem.
 \end{lemma}
 
 \begin{proof}
     \uses{thm:qc_physical_port_pure_output}
+    \leanok
     Let $K_e=(I_W\otimes\bra{e})U(I_W\otimes\ket{0^A})$ be the block of the
     compiled unitary in the initialized environment column. Then
     $\sum_e K_eXK_e^\dagger=\tr_A\bigl(U(X\otimes Z_A)U^\dagger\bigr)=\Phi(X)$,
     and by Lemma~\ref{thm:qc_physical_port_pure_output}
-    \[
-        K_e\psi=(I_W\otimes\bra{e})\,U(\psi\otimes\ket{0^A})
-        =(I_W\otimes\bra{e})(\phi\otimes\eta)=\eta_e\phi.
-    \]
+    \begin{align}
+        K_e\psi & =(I_W\otimes\bra{e})\,U(\psi\otimes\ket{0^A})
+        =(I_W\otimes\bra{e})(\phi\otimes\eta)=\eta_e\phi.\notag
+    \end{align}
 \end{proof}
-
-
-
 
 \begin{lemma}[Bounded pure-state conversion on the original ports]
     \label{lem:qc_bounded_port_pure_output}
     \discussion{8640}
     \uses{def:qc_dimension_bounded_protocol,thm:qc_physical_port_codes,lem:qc_physical_register_encoding,thm:qc_physical_port_pure_output}
+    \lean{QuantumCircuit.IsBoundedProtocol.exists_portRing_unit_product_exact}
+    \leanok
     Fix $d\ge2$ and an intermediate dimension bound $B$. Let $N\ge2$,
     let $\Psi$ be a $B$-dimension-bounded native protocol of depth $T$,
     and suppose
@@ -561,10 +569,11 @@ its environments at prescribed wires.
     Thus the designated data and scratch memory is zero in the
     final vector. The environment $\eta$ need not reset or factor over
     sites. For a uniform family bound, $B$ and $d$ are fixed independently
-    of $N$. No adaptive protocol-block or control condition is asserted.
+    of $N$.
 \end{lemma}
 \begin{proof}
     \uses{lem:qc_register_code_completion,lem:qc_physical_register_encoding,thm:qc_physical_port_pure_output}
+    \leanok
     The explicit port code is an isometry, so $V_{\rm port}\psi$ and $V_{\rm port}\phi$ are
     normalized. The channel identity of
     Lemma~\ref{lem:qc_physical_register_encoding} gives
@@ -603,9 +612,8 @@ its environments at prescribed wires.
     The same unitary satisfies the full logical channel identity
     (\ref{eq:qc_bounded_port_pure_channel}). The estimate uses the Euclidean
     vector norm and the full trace norm. It imposes no strict upper bound on
-    $\varepsilon$ and does not reset the additional environment or provide
-    an adaptive source protocol-block decomposition. A uniform family fixes
-    $B$ before the chain length.
+    $\varepsilon$ and does not reset the additional environment. A uniform
+    family fixes $B$ before the chain length.
 \end{lemma}
 \begin{proof}
     \uses{lem:qc_physical_register_encoding,thm:qc_physical_port_unitary_dilation}
@@ -620,4 +628,216 @@ its environments at prescribed wires.
     most $\sqrt{2\varepsilon}$. If the row is zero, then
     $\varepsilon\ge1$ and a unit coordinate environment vector suffices.
     This changes neither the unitary nor its physical depth.
+\end{proof}
+
+\subsection{Environment rigidity, entanglement capacity, and port-depth separation}
+
+The uniform dimension bound $B$ in Lemmas~\ref{lem:qc_physical_register_encoding}
+and~\ref{lem:qc_bounded_port_pure_output} is necessary, and the output
+environment $\eta$ cannot in general be reset to a state-independent vector or
+kept site-factorized. Following~\cite[Supplement, Proposition~2,
+    pp.~7--8]{Piroli2021LOCC}, every layer of two-port gates on the ring with
+physical ports of dimension at most $d$ multiplies the Schmidt rank across any
+bipartition by an exponential factor controlled solely by $d$ and the number of
+boundary ports, independently of local ancilla dimensions.
+
+\begin{theorem}[Environment inner-product rigidity and non-reset obstruction]
+    \label{thm:qc_physical_port_env_rigidity}
+    \uses{thm:qc_physical_port_pure_output}
+    \lean{QuantumCircuit.Circuit.inner_env_eq_inner_of_pure_output,
+        QuantumCircuit.Circuit.not_exists_fixed_env_of_pure_outputs}
+    \leanok
+    Let $U$ be the Kraus operator of a circuit of unitary gates and onsite
+    families from $X\times E$ to $Z\times F$, let $e_0$ be an input environment
+    configuration, and let $\phi$ be a unit vector in $\mathcal H_Z$. If two
+    input vectors $\psi_1,\psi_2\in\mathcal H_X$ satisfy
+    $U(\psi_1\otimes e_0)=\phi\otimes\eta_1$ and
+    $U(\psi_2\otimes e_0)=\phi\otimes\eta_2$, then
+    $\langle\eta_1,\eta_2\rangle=\langle\psi_1,\psi_2\rangle$. In particular,
+    if $\psi_1$ and $\psi_2$ are orthogonal with $\|\psi_1\|_2=1$, no single
+    environment vector $\eta_0$ can satisfy both
+    $U(\psi_1\otimes e_0)=\phi\otimes\eta_0$ and
+    $U(\psi_2\otimes e_0)=\phi\otimes\eta_0$.
+\end{theorem}
+\begin{proof}
+    \uses{thm:qc_physical_port_pure_output}
+    \leanok
+    Unitarity gives $U^\dagger U=I$, so
+    \begin{align}
+        \langle\psi_1,\psi_2\rangle
+         & =\langle\psi_1\otimes e_0,\psi_2\otimes e_0\rangle
+        =\langle\phi\otimes\eta_1,\phi\otimes\eta_2\rangle
+        =\|\phi\|_2^2\langle\eta_1,\eta_2\rangle
+        =\langle\eta_1,\eta_2\rangle.\notag
+    \end{align}
+    If $\eta_1=\eta_2=\eta_0$ and $\langle\psi_1,\psi_2\rangle=0$, then
+    $\|\eta_0\|_2^2=0$, contradicting $\|\eta_0\|_2^2=\|\psi_1\|_2^2=1$.
+\end{proof}
+
+\begin{definition}[Cut Schmidt rank]
+    \label{def:qc_cut_schmidt_rank}
+    \uses{def:qc_local_circuit}
+    \lean{QuantumCircuit.cutSchmidtRank}
+    \leanok
+    For a finite site set $S$ with local bases $X_s$, a region $A\subseteq S$,
+    and a vector $\psi\in\mathcal H_X$, the \emph{cut Schmidt rank}
+    $\mathrm{SR}_A(\psi)$ is the matrix rank of the bipartition matrix
+    $M_A(\psi)$ whose rows are indexed by configurations on $A$, whose columns
+    are indexed by configurations on $S\setminus A$, and whose entry at
+    $(x_A,x_{A^c})$ is $\psi(x_A\sqcup x_{A^c})$.
+\end{definition}
+
+\begin{lemma}[Basic properties of cut Schmidt rank]
+    \label{lem:qc_cut_schmidt_rank_basic}
+    \uses{def:qc_cut_schmidt_rank,lem:qc_register_code_completion}
+    \lean{QuantumCircuit.cutSchmidtRank_factor_le_one,
+        QuantumCircuit.cutSchmidtRank_piProduct_le_one,
+        QuantumCircuit.cutSchmidtRank_le_tensor,
+        QuantumCircuit.cutSchmidtRank_tensor_le_of_le_one,
+        QuantumCircuit.cutSchmidtRank_basisInclusion_eq}
+    \leanok
+    For every region $A\subseteq S$:
+    \begin{enumerate}
+        \item Every product vector across $(A,S\setminus A)$, and in particular
+              every sitewise product vector, satisfies $\mathrm{SR}_A(\psi)\le1$.
+        \item For every nonzero environment vector $\eta\in\mathcal H_E$ and
+              every $\psi\in\mathcal H_X$,
+              $\mathrm{SR}_A(\psi)\le\mathrm{SR}_A(\psi\otimes\eta)$.
+        \item If $\mathrm{SR}_A(\phi)\le1$, then
+              $\mathrm{SR}_A(\phi\otimes\eta)\le\mathrm{SR}_A(\eta)$.
+        \item Every sitewise injective basis inclusion $J_e$ preserves cut
+              Schmidt rank: $\mathrm{SR}_A(J_e\psi)=\mathrm{SR}_A(\psi)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \uses{def:qc_cut_schmidt_rank,lem:qc_register_code_completion}
+    \leanok
+    A factorized vector yields a rank-one outer product across $(A,S\setminus A)$.
+    For $\psi\otimes\eta$, the bipartition matrix is $M_A(\psi)\otimes M_A(\eta)$:
+    selecting a nonzero entry of $M_A(\eta)$ embeds $M_A(\psi)$ as a submatrix
+    (giving $\mathrm{SR}_A(\psi)\le\mathrm{SR}_A(\psi\otimes\eta)$), while
+    $\mathrm{rank}(M_A(\phi))\le1$ bounds the rank of the Kronecker product by
+    $\mathrm{SR}_A(\eta)$. A sitewise injection zero-pads rows and columns of
+    $M_A(\psi)$, preserving rank.
+\end{proof}
+
+\begin{lemma}[Layer crossing cells and Schmidt-rank growth]
+    \label{lem:qc_layer_schmidt_rank}
+    \uses{def:qc_cut_schmidt_rank,def:qc_local_channel_circuit}
+    \lean{QuantumCircuit.layerCrossingCells,
+        QuantumCircuit.layerCrossingLeft,
+        QuantumCircuit.Layer.cutSchmidtRank_mulVec_le,
+        QuantumCircuit.Layer.cutSchmidtRank_conjTranspose_mulVec_le}
+    \leanok
+    For a layer $L$ from $X$ to $Y$ and a region $A\subseteq S$, let
+    $\mathcal C_{\mathrm{cross}}(L,A)$ be the set of cells of $L$ meeting both
+    $A$ and $S\setminus A$, and let $A_{\mathrm{cross}}(L,A)$ be the union of
+    $C\cap A$ over $C\in\mathcal C_{\mathrm{cross}}(L,A)$. Then for every Kraus
+    index $i$ of $L$ and every vector $\psi$,
+    \begin{align}
+        \mathrm{SR}_A(L_i\psi)
+         & \le\Bigl(\prod_{s\in A_{\mathrm{cross}}(L,A)}|Y_s|\Bigr)
+        \Bigl(\prod_{s\in A_{\mathrm{cross}}(L,A)}|X_s|\Bigr)
+        \mathrm{SR}_A(\psi),\notag                                  \\
+        \mathrm{SR}_A(L_i^\dagger\psi)
+         & \le\Bigl(\prod_{s\in A_{\mathrm{cross}}(L,A)}|X_s|\Bigr)
+        \Bigl(\prod_{s\in A_{\mathrm{cross}}(L,A)}|Y_s|\Bigr)
+        \mathrm{SR}_A(\psi).\notag
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \uses{def:qc_cut_schmidt_rank,def:qc_local_channel_circuit}
+    \leanok
+    Partition the cells and free sites of $L$ into those contained in $A$,
+    those contained in $S\setminus A$, and $\mathcal C_{\mathrm{cross}}(L,A)$.
+    Expanding over the input and output configurations on
+    $A_{\mathrm{cross}}(L,A)$ expresses $M_A(L_i\psi)$ as a sum of at most
+    $\prod_{s\in A_{\mathrm{cross}}(L,A)}|Y_s|\cdot|X_s|$ terms of the form
+    $P_t M_A(\psi) Q_t^{\mathsf T}$, each of rank at most $\mathrm{SR}_A(\psi)$.
+    The same factorization for $L_i^\dagger$ yields the adjoint bound.
+\end{proof}
+
+\begin{theorem}[Entanglement capacity and environment entanglement lower bound on the port ring]
+    \label{thm:qc_port_ring_capacity}
+    \uses{lem:qc_layer_schmidt_rank,lem:qc_cut_schmidt_rank_basic,def:qc_physical_port_protocol}
+    \lean{QuantumCircuit.ringBoundaryCount,
+        QuantumCircuit.ringBoundaryCount_singleton_zero,
+        QuantumCircuit.Circuit.cutSchmidtRank_portRing_le,
+        QuantumCircuit.Circuit.cutSchmidtRank_portRing_conjTranspose_le,
+        QuantumCircuit.Circuit.cutSchmidtRank_env_lower_bound_of_portRing}
+    \leanok
+    Let $W,d\ge1$, and let $D\subseteq\Z_N\times\{0,\dots,W-1\}$ exclude every
+    physical port $(i,0)$. For a region $S_0\subseteq\Z_N$, let $b(S_0)$ be the
+    number of ring edges $\{i,i+1\}$ crossing between $S_0$ and
+    $\Z_N\setminus S_0$ (so $b(\{0\})=2$ for $N\ge2$), and set
+    $\widetilde S_0=S_0\times\{0,\dots,W-1\}$. For every circuit $c$ on the
+    ring with physical ports bounded by $d$ outside $D$, every branch $p$, and
+    every vector $\psi$,
+    \begin{align}
+        \mathrm{SR}_{\widetilde S_0}(K_p\psi)
+         & \le d^{2b(S_0)\,\mathrm{depth}(c)}\,\mathrm{SR}_{\widetilde S_0}(\psi),\notag \\
+        \mathrm{SR}_{\widetilde S_0}(K_p^\dagger\psi)
+         & \le d^{2b(S_0)\,\mathrm{depth}(c)}\,\mathrm{SR}_{\widetilde S_0}(\psi).\notag
+    \end{align}
+    In particular, if $c$ is a circuit of unitary gates and onsite families
+    from $X\times E$ to $Z\times F$ bounded by $d$ outside $D$ with
+    $U(\psi\otimes e_0)=\phi\otimes\eta$ and
+    $\mathrm{SR}_{\widetilde S_0}(\phi)\le1$, then
+    \begin{align}
+        \mathrm{SR}_{\widetilde S_0}(\psi)
+         & \le d^{2b(S_0)\,\mathrm{depth}(c)}\,\mathrm{SR}_{\widetilde S_0}(\eta).\notag
+    \end{align}
+    Thus a short-depth port-ring unitary dilation converting an entangled state
+    $\psi$ into a product state $\phi$ forces an entangled final environment
+    $\eta$~\cite[Supplement, Proposition~2, pp.~7--8]{Piroli2021LOCC}.
+\end{theorem}
+\begin{proof}
+    \uses{lem:qc_layer_schmidt_rank,lem:qc_cut_schmidt_rank_basic}
+    \leanok
+    Whole-site cells never cross $\widetilde S_0$, while each crossing port-pair
+    cell $\{(i,0),(i+1,0)\}$ has cost $1$ and touches one port wire in
+    $\widetilde S_0$, which lies outside $D$ and therefore has input and output
+    dimensions at most $d$. At most $b(S_0)$ port wires in $\widetilde S_0$
+    appear in crossing cells per cost-$1$ layer, so induction along $c$ using
+    Lemma~\ref{lem:qc_layer_schmidt_rank} gives both capacity bounds. Applying
+    the adjoint bound to $U^\dagger(\phi\otimes\eta)=\psi\otimes e_0$ and
+    invoking Lemma~\ref{lem:qc_cut_schmidt_rank_basic} yields the environment
+    lower bound.
+\end{proof}
+
+\begin{theorem}[Port-depth separation for unbounded local dimensions]
+    \label{thm:qc_port_ring_separation}
+    \uses{thm:qc_port_ring_capacity,def:qc_local_channel_conversion,def:qc_physical_port_protocol}
+    \lean{QuantumCircuit.bellOutputBasis,
+        QuantumCircuit.exists_depth_one_ring_protocol_schmidtRank,
+        QuantumCircuit.portRing_depth_lower_bound_of_product_input,
+        QuantumCircuit.not_exists_uniform_portRing_depth_bound}
+    \leanok
+    Let $N\ge2$ and $m\ge1$. There is a depth-$1$ enlarged-site protocol $\Phi$
+    on the ring of $N$ sites mapping the trivial product state to a pure state
+    $\Omega$ on local bases of size $m$ at sites $0,1$ (and $1$ elsewhere) with
+    $\mathrm{SR}_{\{0\}}(\Omega)=m$. Conversely, for any $W,d\ge1$ and any wire
+    set $D$ excluding the ports $(i,0)$, if a branch of a circuit $c$ on the
+    port ring bounded by $d$ outside $D$ maps a vector $\psi_0$ with
+    $\mathrm{SR}_{\widetilde{\{0\}}}(\psi_0)\le1$ to a sitewise encoding of
+    $\Omega$ tensored with any nonzero environment vector $\eta$, then
+    $m\le d^{4\,\mathrm{depth}(c)}$. In particular, for every depth bound $T$
+    there exists a depth-$1$ enlarged-site ring protocol (taking $m=d^{4T}+1$)
+    whose pure output cannot be prepared on the $d$-dimensional port ring in
+    depth at most $T$ from any vector with cut Schmidt rank at most $1$ across
+    $\widetilde{\{0\}}$.
+\end{theorem}
+\begin{proof}
+    \uses{thm:qc_port_ring_capacity,lem:qc_cut_schmidt_rank_basic}
+    \leanok
+    Placing the $m$-dimensional Bell-pair preparation isometry
+    $\frac{1}{\sqrt m}\sum_{r=0}^{m-1}\ket{r,r}$ on the bond $\{0,1\}$ and the
+    identity elsewhere defines a single trace-preserving layer of depth $1$ with
+    output cut Schmidt rank $m$ across $\{0\}$. Conversely, sitewise encoding
+    preserves cut Schmidt rank and tensoring with a nonzero $\eta$ cannot
+    decrease it (Lemma~\ref{lem:qc_cut_schmidt_rank_basic}), while
+    Theorem~\ref{thm:qc_port_ring_capacity} with $b(\{0\})=2$ bounds the output
+    cut Schmidt rank by $d^{4\,\mathrm{depth}(c)}$, forcing
+    $m\le d^{4\,\mathrm{depth}(c)}$. Choosing $m=d^{4T}+1$ refutes
+    $\mathrm{depth}(c)\le T$.
 \end{proof}

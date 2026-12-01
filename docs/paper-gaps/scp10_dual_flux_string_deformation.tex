@@ -5,10 +5,10 @@
 \input{command}
 \title{Finite dual-path deformation of regular PEPS flux strings}
 \author{}
-\date{2026-10-05}
+\date{2026-12-01}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source and orientation}
 The source is Schuch, Cirac, and P\'erez-Garc\'ia,
@@ -171,11 +171,10 @@ and require both periods at least three. A labelled-graph treatment of
 loops and parallel bonds is needed to extend those physical statements
 to smaller periods. Other surfaces and open boundary conditions require
 a corresponding path geometry and explicit boundary contraction theorem.
-No unrestricted version of Lemma 6.14 is marked as proved by this packet.
-The continuation under \ghissue{8703} and \ghissue{8271} is to extend these
-precisely stated boundaries when the wider source setting is required,
-rather than introduce a flatness assumption or a supplied gauge witness
-into the geometric deformation theorem.
+At that initial stage, no unrestricted version of Lemma 6.14 was proved; the
+continuation under \ghissue{8703} and \ghissue{8271} extended these precisely
+stated boundaries without introducing a flatness assumption or a supplied gauge
+witness (see Sections~10--12 below).
 
 \section{Finite rectangular continuation}
 The finite bulk case of the deformation holds for embedded rectangles.
@@ -184,9 +183,9 @@ $H<h$, retain the four unit-step labels, and require both paths to have
 the same lifted endpoints. Then the two projected paths are related by
 square moves and backtracks, and the two actual contractions with these
 paths are equal.\footnote{Lean statements:
-\leanid{TNLean.PEPS.TorusDualRectangle.homotopy} and
-\leanid{TNLean.PEPS.TorusDualRectangle.torusBondNetwork_eq_with_exterior};
-see \ghpr{8726}.}
+    \leanid{TNLean.PEPS.TorusDualRectangle.homotopy} and
+    \leanid{TNLean.PEPS.TorusDualRectangle.torusBondNetwork_eq_with_exterior};
+    see \ghpr{8726}.}
 A bottom-row and column comb reduces the
 paths by adjacent-square exchanges and backtrack cancellations.
 The permitted swept primal sites form the whole rectangular interior
@@ -195,9 +194,10 @@ the two periods. The contraction statement requires virtual invariance
 at every site of this chosen $R$. Arbitrary fixed exterior matrices are
 allowed only on bonds whose two endpoints both lie outside $R$.
 
-This specialization does not assert deformation avoiding an arbitrary
+This specialization did not assert deformation avoiding an arbitrary
 region, equality of winding classes, an open-boundary theorem, or equality
-with a vacuum reduced density matrix. The unrestricted source gap remains open.
+with a vacuum reduced density matrix; the avoidance, vacuum-density, and
+open-boundary extensions are established below in Sections~10--12.
 
 \section{Collared open-boundary continuation}
 Draft \ghpr{8729} proves a further specialization with a one-site collar:
@@ -210,9 +210,10 @@ The collar makes a derived supported gauge trivial at crossing endpoints,
 which gives coefficient equality and contraction with an arbitrary
 joint boundary tensor. Strict compilation and eight axiom audits passed.
 The final theorem permits an empty virtual alphabet; the explicit full-region
-two-by-two regression has an empty boundary and a zero open coefficient. The unrestricted
-source gap, arbitrary-region avoidance, cross-winding equality and vacuum
-reduced-density conclusions remain open.
+two-by-two regression has an empty boundary and a zero open coefficient. At
+that stage, arbitrary-region avoidance, vacuum reduced-density conclusions, and
+an unembedded open-boundary geometry remained open (resolved in
+Sections~10--12 below).
 
 \section{Supported open-boundary continuation}
 Let $R,Y\subseteq X$, with $R$ the swept support and $Y$ the open region.
@@ -471,22 +472,73 @@ This physical obstruction is distinct from the test-group restricted-homotopy
 obstruction above and leaves unchanged the topological hypotheses of the
 positive vacuum-density theorems.
 
-\section{Open obligations under \ghissue{8703}}
-The following questions remain open under \ghissue{8703}:
+\section{Endpoint immobility and open-boundary square-lattice resolution}
+The remaining source obligations of SCP10 Definition~6.13, Lemma~6.14, and
+Theorem~6.15 under \ghissue{8703} are now formalized:
 \begin{enumerate}
-    \item \emph{Small torus periods ($w\le 2$ or $h\le 2$).} Extending the
-          ordered-graph contraction, four-spin endpoint detector, local parent
-          constraints, vacuum reduced-density theorems, and physical
-          Wilson-loop obstructions to periods $w\le 2$ or $h\le 2$ (where loops
-          and parallel bonds occur) requires a labelled-multigraph treatment
-          and remains open.
-    \item \emph{Non-torus surfaces and open-boundary geometries.} Extending the
-          dual-path geometry, explicit open-boundary contraction theorems, and
-          necessary and sufficient density characterizations beyond the closed
-          torus and the current simply connected, envelope, zero-crossing, and
-          closed-walk regimes remains open.
+    \item \emph{Gauge conjugation and endpoint immobility on the torus.}
+          Every native vertex gauge $k:X\to G$ conjugates every clockwise
+          plaquette holonomy by $k(z)$
+          (\leanid{TNLean.PEPS.torusBondPlaquetteHolonomy_torusBondGauge},
+          \leanid{TNLean.PEPS.conjClasses_torusBondPlaquetteHolonomy_torusBondGauge},
+          \leanid{TNLean.PEPS.torusBondPlaquetteHolonomy_torusBondGauge_eq_one_iff}
+          in \path{TNLean/PEPS/ParentHamiltonian/Torus/TorusNativeFluxHolonomy.lean}).
+          On regular $G$-isometric tori ($w,h\ge 3$), distinct clockwise
+          holonomy conjugacy classes at $q$ force distinct four-spin normalized
+          reduced densities and non-proportional physical states
+          (\leanid{TNLean.PEPS.IsGIsometric.torusDualFlux_plaquette_density_ne_of_holonomy_class_ne});
+          in particular, for $g\ne 1$ and $a\ne b$, no operation preserving the
+          physical state can move an endpoint plaquette away
+          (\leanid{TNLean.PEPS.IsGIsometric.torusDualFlux_endpoint_immobile} in
+          \path{TNLean/PEPS/ParentHamiltonian/Torus/TorusDualFluxDetection.lean}).
+    \item \emph{Open-boundary finite square-lattice geometry.}
+          On the finite open $(W+1)\times(H+1)$ square lattice (no periodic
+          wraparound), any two same-endpoint dual paths
+          $p,q\colon a\to b$ on \leanid{TNLean.PEPS.SquarePlaquette} are
+          unconditionally homotopic across strictly interior primal vertices
+          \leanid{TNLean.PEPS.squareInteriorVertices}
+          (\leanid{TNLean.PEPS.squareDualPath_homotopy} in
+          \path{TNLean/PEPS/Graph/Walk/SquareDualHomotopy.lean}), deriving a
+          native vertex gauge trivial on the entire outer boundary
+          (\leanid{TNLean.PEPS.squareDualPath_exists_interiorFluxGauge}). For
+          arbitrary group $G$, arbitrary representation $U$, inhomogeneous
+          tensors invariant on the strict interior, and arbitrary (possibly
+          correlated) joint boundary tensor $B$ on the dangling perimeter
+          virtual legs, every open-boundary coefficient and boundary
+          contraction is unchanged
+          (\leanid{TNLean.PEPS.squareDualPath_openCoefficient_eq},
+          \leanid{TNLean.PEPS.squareDualPath_correlatedBoundary_eq} in
+          \path{TNLean/PEPS/Injectivity/FluxString/SquareOpenFluxDeformation.lean}).
+          On the open simple square-lattice graph for all $W,H\ge 1$ (every
+          lattice of size at least $2\times 2$), the same framework yields
+          closed-state deformation invariance with unrestricted boundary
+          tensors (\leanid{TNLean.PEPS.sameState_squareDualFlux}), four-spin
+          clockwise endpoint detection
+          (\leanid{TNLean.PEPS.exists_squareDualFlux_clockwise_cutMeasurement}),
+          endpoint immobility
+          (\leanid{TNLean.PEPS.squareDualFlux_endpoint_immobile}), central and
+          anchored-complement vacuum reduced densities
+          (\leanid{TNLean.PEPS.squareCentralFlux_normalized_density_eq_vacuum},
+          \leanid{TNLean.PEPS.squareAvoidingFlux_normalized_density_eq_vacuum}),
+          and an explicit open-$7\times 7$ annular Wilson-loop obstruction
+          (\leanid{TNLean.PEPS.squareAnnularFlux_normalized_density_ne_vacuum}
+          in \path{TNLean/PEPS/Injectivity/FluxString/SquareOpenFluxDetection.lean}).
+          Here dangling perimeter virtual legs with an arbitrary correlated
+          boundary tensor are handled in
+          \path{SquareOpenFluxDeformation.lean}, whereas
+          \path{SquareOpenFluxDetection.lean} treats the closed simple-graph
+          contraction on the open $(W+1)\times(H+1)$ lattice (degree-$2$ and
+          degree-$3$ boundary sites); the open-square vacuum-density lemmas
+          take a dual path already avoiding the region's incident edges (which
+          may be replaced by any same-endpoint avoiding detour via
+          \leanid{TNLean.PEPS.sameState_squareDualFlux}).
 \end{enumerate}
-No equality across winding classes or full-lattice Hamiltonian
+Per \ghissue{8271}, the source excitation passage assumes bulk $G$-isometric
+tensors with distant boundaries
+(\path{Papers/1001.3807/paper_v3.tex}, lines~2166--2168); tiny-period
+multigraph extensions ($w\le 2$ or $h\le 2$ on a closed torus) are separate
+model extensions rather than additional source excitation obligations. No
+equality across torus winding classes or full-lattice Hamiltonian
 common-kernel conclusion is claimed; the latter belongs to \ghissue{8947}.
 
 \bibliographystyle{alpha}

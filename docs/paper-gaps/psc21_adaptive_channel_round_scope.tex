@@ -5,10 +5,10 @@
 \input{command}
 \title{Finite Adaptive Local Channels and Source Protocol Blocks}
 \author{}
-\date{2026-10-04}
+\date{2026-12-01}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source operations}
 Piroli, Styliaris and Cirac~\cite{Piroli2021LOCC}, paragraph ``State
@@ -25,7 +25,7 @@ At each site they satisfy $\sum_jK_{i,j}^{\dagger}K_{i,j}=I$.
 For an outcome tuple $J$, let $K_J=\bigotimes_iK_{i,J(i)}$.
 If $\Psi_J$ is the channel selected by that tuple, averaging the outcomes gives
 \begin{align}
- \rho&\longmapsto\sum_J\Psi_J(K_J\rho K_J^{\dagger}).
+    \rho & \longmapsto\sum_J\Psi_J(K_J\rho K_J^{\dagger}).
 \end{align}
 These are unnormalized operations. Their traces already contain the outcome
 probabilities, so no division by probabilities is needed, even on branches
@@ -33,9 +33,9 @@ whose probability is zero. Complete positivity follows from the Kraus
 operators of the continuations, composed with $K_J$. Trace preservation
 follows from $\sum_JK_J^{\dagger}K_J=I$ and trace preservation of each
 $\Psi_J$.\footnote{Formal declarations:
-\leanid{KrausFamily.IsTP.isKrausCPTP_sum_comp} and
-\leanid{KrausFamily.sum_comp_singleKrausMap_const} in QICLean's
-\path{QICLean/Channel/KrausMap/KrausFamilyAncilla}.}
+    \leanid{KrausFamily.IsTP.isKrausCPTP_sum_comp} and
+    \leanid{KrausFamily.sum_comp_singleKrausMap_const} in QICLean's
+    \path{QICLean/Channel/KrausMap/KrausFamilyAncilla}.}
 
 A finite adaptive protocol is built from onsite channels, layers of
 nearest-neighbor channels, and onsite instruments followed by
@@ -45,63 +45,70 @@ communication cost zero depth. Repeated instrument steps allow later
 measurements and gates to depend on the complete history. Such protocols
 are channels on arbitrary input operators. Composing protocols of depth at
 most $T_1$ and $T_2$ has depth at most $T_1+T_2$.\footnote{Formal declarations:
-\leanid{QuantumCircuit.IsAdaptiveProtocol},
-\leanid{QuantumCircuit.IsAdaptiveProtocol.isKrausCPTP}, and
-\leanid{QuantumCircuit.IsAdaptiveProtocol.comp} in QICLean's
-\path{QICLean/Circuit/Model/Protocol}.}
+    \leanid{QuantumCircuit.IsAdaptiveProtocol},
+    \leanid{QuantumCircuit.IsAdaptiveProtocol.isKrausCPTP}, and
+    \leanid{QuantumCircuit.IsAdaptiveProtocol.comp} in QICLean's
+    \path{QICLean/Circuit/Model/Protocol}.}
 
 The existing fixed-basis measurement round has Kraus operators
 $V_mP_mU$, where $U$ is its circuit, the orthogonal projections $P_m$ sum to
 $I$, and $V_m$ is the product of conditional local corrections.
 Its Kraus operators satisfy
 \begin{align}
-  \sum_m(V_mP_mU)^{\dagger}(V_mP_mU)&=I.
+    \sum_m(V_mP_mU)^{\dagger}(V_mP_mU) & =I.
 \end{align}
 Thus its average map is a channel on arbitrary inputs.\footnote{Formal declarations:
-\leanid{QuantumCircuit.Circuit.map_vecMulVec} and
-\leanid{QuantumCircuit.Circuit.isAdaptiveProtocol_map} in QICLean's
-\path{QICLean/Circuit/Model/Measurement}.}
+    \leanid{QuantumCircuit.Circuit.map_vecMulVec} and
+    \leanid{QuantumCircuit.Circuit.isAdaptiveProtocol_map} in QICLean's
+    \path{QICLean/Circuit/Model/Measurement}.}
 The round is also a finite adaptive protocol of depth equal to its circuit
 length: an onsite instrument measures the selected sites, then the outcome
 selects the onsite correction.\footnote{Formal declaration:
-\leanid{QuantumCircuit.Circuit.isAdaptiveProtocol_map} in QICLean's
-\path{QICLean/Circuit/Model/Measurement}.}
+    \leanid{QuantumCircuit.Circuit.isAdaptiveProtocol_map} in QICLean's
+    \path{QICLean/Circuit/Model/Measurement}.}
 
-\section{Physical gate-cost boundary}
-The adaptive predicate inherits the enlarged-site convention of the local
-channel model. Onsite channels may change the local dimension without a
-uniform bound, and later gates on a pair of enlarged sites still cost one
-layer. The source distinguishes fixed-dimensional physical qudits from
-onsite ancillas. In particular, the Supplement's proof of Proposition 2
-(p.~8) bounds the entanglement increase using the physical dimension,
-independently of the number of onsite ancillas.
-
-Consequently, the formal quantum-depth bound is not yet a bound in the
-source's resource model. A comparison needs an explicit simulation by
-physical-qudit gates, with a depth overhead controlled uniformly in the
-chain length. A possible restricted target bounds every intermediate
-onsite dimension by one constant before quantifying over chain lengths,
-then derives an explicit simulation overhead depending on that constant
-and the physical dimension. No such simulation is established here.
-
-\section{Asymptotic boundary}
-The source's asymptotic relation fixes the number of composed
-\textit{QCcc} protocols independently of system size. This is not a bound
-on individual local measurement/correction steps: one source protocol can
-already contain sequential steps at many sites. Each block must also obey
-its internal measurement/control order and one-measurement-per-site rule.
-
-The finite adaptive tree does not record a decomposition into a fixed
-number of such source blocks. Its bound counts quantum layers, while
-instrument steps are free and may be interleaved with later quantum
-operations. A comparison therefore needs an actual source-block
-decomposition, with its block bound quantified before chain length,
-in addition to the physical gate-cost comparison. Merely counting
-instrument nodes would not express the source condition.
-The finite-tree channel results, the source-block asymptotic relation,
-and the MPS classification are separate statements.
-\footnote{Finite adaptive conversions are tracked by \ghissue{8382}; the
-asymptotic relation and classification are tracked under \ghissue{8622}.}
+\section{Resolution: fixed-block \textit{QCcc} model and port-ring comparison}
+Both boundaries identified in the earlier open note are now resolved formally
+in QICLean:
+\begin{enumerate}
+    \item \emph{Fixed-block \textit{QCcc} architecture and embeddings.}
+          Sequential sitewise adaptive local operations along a duplicate-free
+          site list (enforcing at most one measurement per site in adaptive
+          order) are formalized by
+          \leanid{QuantumCircuit.IsSequentialSiteLOCC}
+          (\path{QICLean/Circuit/Model/QCcc}). Single blocks
+          \leanid{QuantumCircuit.IsQCccBlock} combine local environment
+          preparation in $D$, a depth-$\ell$ unitary circuit bounded by $B$
+          outside $D$, a sequential sitewise measurement subcircuit, and
+          environment partial trace; $k$-block compositions
+          \leanid{QuantumCircuit.IsQCccProtocol} embed into
+          \leanid{QuantumCircuit.IsAdaptiveProtocol} at depth at most $k\ell$
+          and induce the equivalence relation
+          \leanid{QuantumCircuit.IsQCccPhaseEquivalent} with block count $k$
+          quantified independently of system size $N$. Unitary circuits embed
+          into $1$-block protocols
+          (\leanid{QuantumCircuit.IsUnitaryCircuit.isQCccBlock}) and one-round
+          measurement conversions embed into $2$-block protocols
+          (\leanid{QuantumCircuit.IsOneRoundConversion.exists_isQCccProtocol}
+          in \path{QICLean/Circuit/Model/QCccOneRound}).
+    \item \emph{Physical gate-cost comparison.} Every uniformly $B$-bounded
+          ring protocol ($B\le d^k$) compiles into a $1$-block port-ring
+          \textit{QCcc} protocol of depth at most $2kT$ with port wires
+          excluded from $D$ and bound $d$ outside $D$, and uniformly bounded
+          asymptotic conversions compile into asymptotic port-ring
+          \textit{QCcc} conversions
+          (\leanid{QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock},
+          \leanid{QuantumCircuit.exists_portRing_isQCccAsymptoticConversion_of_uniform_bound}
+          in \path{QICLean/Circuit/Compile/QCccPort}). Conversely, without a
+          uniform bound on intermediate dimensions, depth-$1$ enlarged-site
+          protocols cannot be simulated within any uniform port-ring depth
+          (\leanid{QuantumCircuit.not_exists_uniform_portRing_depth_bound} in
+          \path{QICLean/Circuit/Compile/PortEntanglementSeparation}).
+\end{enumerate}
+The separate matrix-product-state classification remains tracked under
+\path{docs/paper-gaps/psc21_mps_classification_scope.tex}.\footnote{Finite
+    adaptive conversions are tracked by \ghissue{8382}; the resource comparison
+    is tracked by \ghissue{8640} under \ghissue{8622}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}

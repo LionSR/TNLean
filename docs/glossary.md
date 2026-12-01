@@ -4141,3 +4141,56 @@ additional hypotheses of the final entropy or MPS approximation theorems.
 The construction uses an actual first excitation gap. The final entropy
 estimate retains its inverse-gap logarithms. Regional support and normalization
 corrections are documented in `docs/paper-gaps/aklv13_two_block_robustness.tex`.
+
+## Open-boundary square-lattice flux strings and endpoint immobility
+
+Dual flux-string deformation, endpoint immobility, and vacuum reduced-density
+identities on finite open-boundary `(W + 1) × (H + 1)` square lattices
+(arXiv:1001.3807, Section 6.6: Definition 6.13, Lemma 6.14, Theorem 6.15) are
+formalized in `TNLean/PEPS/Graph/Walk/SquareDualHomotopy.lean`,
+`TNLean/PEPS/Injectivity/FluxString/SquareOpenFluxDeformation.lean`,
+`TNLean/PEPS/Injectivity/FluxString/SquareOpenFluxDetection.lean`, and
+`TNLean/PEPS/ParentHamiltonian/Torus/TorusDualFluxDetection.lean`.
+
+| Declaration | Mathematical meaning | Source and status |
+|---|---|---|
+| `TNLean.PEPS.SquareDualHomotopy` | Homotopy equivalence of dual flux-string paths on the `W × H` interior plaquette lattice via a discrete interior vertex potential vanishing on the entire outer boundary | arXiv:1001.3807, Section 6.6 (Definition 6.13, Lemma 6.14). `TNLean.PEPS.squareDualPath_homotopy` proves unconditional completeness for any two paths with the same endpoints. |
+| `TNLean.PEPS.squareDualPath_openCoefficient_eq`, `TNLean.PEPS.squareDualPath_correlatedBoundary_eq` | Open-boundary 4-leg square-lattice PEPS contraction invariance under path deformation for any group `G`, any representation `U`, tensors invariant only on `TNLean.PEPS.squareInteriorVertices`, and any correlated joint boundary tensor | arXiv:1001.3807, Section 6.6 (Lemma 6.14); genuine open-boundary contraction with dangling perimeter legs and no torus embedding. |
+| `TNLean.PEPS.IsGIsometric.torusDualFlux_endpoint_immobile`, `TNLean.PEPS.squareDualFlux_endpoint_immobile` | Endpoint immobility: distinct flux-string endpoints produce distinct 4-spin normalized reduced density matrices on plaquette neighborhoods and non-proportional physical PEPS states | arXiv:1001.3807, Section 6.6 (Lemma 6.14, Theorem 6.15); proved on both periodic tori (`w, h ≥ 3`) and open square lattices (`W, H ≥ 1`). |
+| `TNLean.PEPS.squareCentralFlux_normalized_density_eq_vacuum`, `TNLean.PEPS.squareAvoidingFlux_normalized_density_eq_vacuum`, `TNLean.PEPS.squareAnnularFlux_normalized_density_ne_vacuum` | Vacuum reduced-density equality on avoiding regions for central or deformable fluxes, and explicit open `7 × 7` annular reduced-density obstruction | arXiv:1001.3807, Section 6.6 (Lemma 6.14, Theorem 6.15); resolves `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`. |
+
+## Unblocked symmetry path criterion and conjugation gate paths
+
+Refutation of the unblocked (`k = 1`) forward direction of
+`lem:equivalent-symmetry` (arXiv:1703.09188, lines 1369--1379) for general
+finite-chain symmetries, together with the odd-rank unblocked conjugation
+criterion and even-rank gate-path characterization, live in
+`TNLean/MPS/MPU/Symmetry/Phases/RangeThreeDiagonalPath.lean`,
+`TNLean/MPS/MPU/Symmetry/Phases/SymmetryPathCriterionCounterexample.lean`,
+`TNLean/MPS/MPU/Symmetry/Phases/ConjugationDeterminantInvariant.lean`,
+`TNLean/MPS/MPU/Symmetry/Phases/ConjugationCaseEquivalence.lean`, and
+`TNLean/MPS/MPU/Symmetry/Phases/ConjugationGatePathDeterminant.lean`.
+
+| Declaration | Mathematical meaning | Source and status |
+|---|---|---|
+| `MPOTensor.rangeThreeDiagonalPath`, `MPOTensor.rangeThreePathSymmetry` | Continuous bond-eight diagonal range-three MPU path joining `parityIdentityTensor` (`I`) to `pauliZTensor` (`Z`), and a continuous unitary-preserving symmetry at all `N > 0` whose nonzero fixed points are exactly the path image | Counterexample construction for arXiv:1703.09188, Lemma `lem:equivalent-symmetry`, lines 1369--1379. |
+| `MPOTensor.exists_counterexample_unblocked_symmetry_path_criterion` | `I` and `Z` (and their two-site blocks) are strictly equivalent under `MPOTensor.rangeThreePathSymmetry`, yet no continuous unblocked (`k = 1`) symmetric standard-form gate path exists for any ranks `ℓ, r` | Formally refutes unblocked Lemma `lem:equivalent-symmetry` for general `MPOTensor.FiniteChainOperatorSymmetry`; see `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`. |
+| `MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_exists_unblocked_gate_path_of_odd` | Unblocked (`k = 1`) path criterion holds for complex conjugation when `ℓ` or `r` is odd | arXiv:1703.09188, Lemma `lem:equivalent-symmetry` and Theorem `conjphs`. |
+| `MPOTensor.same_case_of_strictlyEquivalentUnderSymmetry_blockOp_two_conjugation`, `MPOTensor.exists_unblocked_conjugation_gate_path_iff_same_case_and_det_eq_of_even` | Strict conjugation equivalence of two-site blocks unconditionally preserves Case I/II; for even ranks, existence of an unblocked conjugation-invariant gate path is equivalent to same Case I/II plus `det u₁ = det u₂` and `det v₁ = det v₂` | Isolates the exact remaining open question for Theorem `prop:conjsym-strict-equiv` (`docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`). |
+
+## Fixed-block local circuits with classical communication (QICLean)
+
+Fixed-block `QCcc` protocols, pure-output branch rigidity, cut Schmidt-rank
+entanglement capacity, and the quantitative port-ring separation (arXiv:2103.13367)
+live in QICLean (`QICLean/Circuit/Model/QCcc.lean`,
+`QICLean/Circuit/Model/QCccOneRound.lean`,
+`QICLean/Circuit/Compile/QCccPort.lean`,
+`QICLean/Circuit/Compile/PortCode.lean`,
+`QICLean/Circuit/Compile/PortEntanglementBound.lean`,
+`QICLean/Circuit/Compile/PortEntanglementSeparation.lean`) and are synced into
+Chapter 33 of the TNLean blueprint.
+
+| Declaration | Mathematical meaning | Source and status |
+|---|---|---|
+| `QuantumCircuit.IsQCccProtocol`, `QuantumCircuit.IsQCccPhaseEquivalent` (QICLean) | Fixed-block `QCcc` channel protocols (alternating bounded-depth local unitary layers and sequential one-measurement-per-site LOCC subcircuits) and the induced mutual asymptotic phase-equivalence relation with size-independent block count `k` | arXiv:2103.13367; closes `docs/paper-gaps/psc21_adaptive_channel_round_scope.tex` and resolves the enlarged-site vs. fixed-physical-port `QCcc` comparison in `docs/paper-gaps/psc21_local_channel_phase_scope.tex` (where only the separate `< 2q²` blocked-gate compilation remains open). |
+| `QuantumCircuit.cutSchmidtRank`, `QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock`, `QuantumCircuit.not_exists_uniform_portRing_depth_bound` (QICLean) | Bipartite cut Schmidt rank, environment rigidity, 1-block `QCcc` port-ring compilation of uniformly `B`-bounded protocols (`B ≤ d^k`), and quantitative separation between unbounded enlarged-site protocols and fixed-physical-port circuits | arXiv:2103.13367; closes `docs/paper-gaps/psc21_physical_port_simulation_scope.tex`. |

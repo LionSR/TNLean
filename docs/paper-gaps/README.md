@@ -255,8 +255,16 @@ For the MPU index of arXiv:1703.09188:
   directions, while its proof through Corollary `coruvSF` yields gates only
   after blocking `2k₀` sites. The reverse direction is formalized for every
   blocking length, including the standard-form chain; the forward direction
-  is formalized after the extra blocking, and the unblocked forward claim is
-  open.
+  is formalized after the extra blocking. For general finite-chain symmetries
+  (even continuous, unitary-preserving actions at all positive lengths), the
+  unblocked forward direction is now formally refuted by a bond-eight
+  range-three diagonal path counterexample (`RangeThreeDiagonalPath.lean`,
+  `SymmetryPathCriterionCounterexample.lean`). For complex conjugation, the
+  unblocked forward direction holds when one rank is odd
+  (`ConjugationDeterminantInvariant.lean`), strict Case I/II invariance holds
+  unconditionally for two-site blocks (`ConjugationCaseEquivalence.lean`),
+  and the even-rank case reduces precisely to the open unblocked conjugation
+  gate-path question (`ConjugationGatePathDeterminant.lean`).
 - `mpu_conjugation_symplectic_uniqueness_transpose.tex` (local correction,
   resolved) records that the Case II uniqueness clause of Proposition
   `corconj` prints `v'' = v' (S_rᵀ ⊗ S_ℓᵀ)`, while the Fundamental Theorem gives
@@ -1243,15 +1251,18 @@ For the log-depth preparation of matrix product states in arXiv:2307.01696:
 
 For the phase relation of arXiv:2103.13367:
 
-- `psc21_local_channel_phase_scope.tex` records approximate and asymptotic
-  conversion by enlarged-site local channels without classical feedforward.
-  It distinguishes unit-cost gates on unbounded intermediate dimensions from
-  the source's physical-qudit gate convention, with no asserted uniform-depth
-  simulation or relation inclusion. The local results include
-  additive-error composition and mutual-conversion equivalence. Finite adaptive
-  channels and composition are formalized separately; a system-size-independent
-  decomposition into source-ordered QCcc blocks and a uniform physical gate-cost
-  comparison remain open.
+- `psc21_local_channel_phase_scope.tex` (scope restriction) records the
+  enlarged-site local-channel model and blocked-conversion scope. The
+  enlarged-site versus fixed-physical-port `QCcc` comparison (#8640) is now
+  resolved by QICLean's fixed-block `QCcc` phase equivalence
+  (`QICLean/Circuit/Model/QCcc.lean`), 1-block port-ring compilation of
+  uniformly bounded protocols (`QICLean/Circuit/Compile/QCccPort.lean`,
+  `QICLean/Circuit/Compile/PortCode.lean`), and cut-Schmidt-rank separation of
+  unbounded enlarged-site protocols from fixed-physical-port circuits
+  (`QICLean/Circuit/Compile/PortEntanglementSeparation.lean`); only the
+  separate `< 2q²` compilation of blocked gates onto the original chain
+  remains open here, and the MPS classification remains tracked in
+  `psc21_mps_classification_scope.tex`.
 
 For the classification of translation-invariant MPS under circuits assisted by
 measurements and classical communication (arXiv:2103.13367, Theorem
@@ -1264,15 +1275,17 @@ measurements and classical communication (arXiv:2103.13367, Theorem
   large chain lengths; open: the converse direction needs channels acting on
   arbitrary input states.
 
-- `psc21_physical_port_simulation_scope.tex` records the derived
-  `2 * ceil(log_d B)` overhead per native layer, hence total intersite depth
-  at most `2 * ceil(log_d B) * T` for a depth-`T` bounded native channel protocol,
-  including exact reference preservation, original physical-port
-  input/output and product-zero designated memory reset. Every such finite
-  physical-port protocol also has an actual unitary realization at the same
-  intersite depth, with fresh local product-zero environments and one final
-  discard. The discarded environments need not reset. Source QCcc block/control
-  and pure-output system--ancilla conditions remain separate.
+- `psc21_physical_port_simulation_scope.tex` (scope restriction, resolved)
+  records the derived `2 * ceil(log_d B)` overhead per native layer on
+  zero-initialized port/scratch codes (`QICLean/Circuit/Compile/PortCode.lean`),
+  pure-output branch structure, environment non-reset rigidity, cut
+  Schmidt-rank entanglement capacity
+  (`QICLean/Circuit/Compile/PortEntanglementBound.lean`), compilation of
+  uniformly bounded protocols into 1-block port-ring `QCcc`
+  (`QICLean/Circuit/Compile/QCccPort.lean`), and quantitative separation of
+  unbounded enlarged-site protocols from fixed-physical-port circuits
+  (`QICLean/Circuit/Compile/PortEntanglementSeparation.lean`). The separate MPS
+  classification remains in `psc21_mps_classification_scope.tex`.
 
 For the correlation functions of arXiv:2011.12127, Section II.B.3:
 
@@ -1287,11 +1300,16 @@ For the correlation functions of arXiv:2011.12127, Section II.B.3:
 
 For the finite-round extension of arXiv:2103.13367:
 
-- `psc21_adaptive_channel_round_scope.tex` records arbitrary-input adaptive
-  local channels and separates their quantum-layer depth from the fixed
-  number of composed `QCcc` blocks required by the asymptotic source relation.
-  One source block may already contain sequential measurements at many sites;
-  the adaptive tree does not record the required source-block decomposition.
+- `psc21_adaptive_channel_round_scope.tex` (scope restriction, resolved)
+  records the former adaptive-tree versus fixed-block `QCcc` scope, now closed
+  by QICLean's explicit fixed-block `QCcc` model
+  (`QICLean/Circuit/Model/QCcc.lean`) with fixed-depth local unitary layers,
+  sequential one-measurement-per-site LOCC subcircuits, one-round conversion
+  embedding (`QICLean/Circuit/Model/QCccOneRound.lean`), 1-block port-ring
+  compilation (`QICLean/Circuit/Compile/QCccPort.lean`), and unbounded
+  port-ring separation
+  (`QICLean/Circuit/Compile/PortEntanglementSeparation.lean`). The separate
+  MPS classification remains in `psc21_mps_classification_scope.tex`.
 
 - `pgvwc07_half_chain_spectrum_conventions.tex` (scope restriction, resolved)
   records the boundary-index convention in the half-chain calculation,
@@ -1333,18 +1351,24 @@ Coarse periods at least three and the stated boundary/support scope remain.
 ### SCP10: dual flux-string deformation and vacuum reduced density
 
 [scp10_dual_flux_string_deformation.tex](scp10_dual_flux_string_deformation.tex)
-(scope restriction, open) records the proved open-region dual flux-string
+(scope restriction, resolved) records the proved open-region dual flux-string
 deformation, full-support homotopy classification by lifted displacement,
 simply-connected walk/dual/physical/collar avoidance, vacuum reduced-density
 equality for closed, central, noncentral, envelope, and zero-crossing flux-pair
 states (`TorusDualHomotopyAvoidance.lean`, `RegularFluxTwistDensity.lean`,
 `TorusFluxCollarAvoidance.lean`, `TorusFluxVacuumDensity.lean`),
 restricted-support seam-word obstructions, finite-presentation and executable
-deciders for arbitrary finite supports on positive-period tori, and physical
+deciders for arbitrary finite supports on positive-period tori, physical
 Wilson-loop and annular reduced-density obstructions
 (`TorusRestrictedHomotopyObstruction.lean`, `TorusDualPresentation.lean`,
-`TorusDualHomotopyDecision.lean`, `TorusAnnularFluxObstruction.lean`). Small
-periods (`w, h ≤ 2`) and non-torus / open-boundary geometries remain open.
+`TorusDualHomotopyDecision.lean`, `TorusAnnularFluxObstruction.lean`),
+endpoint immobility on periodic tori (`TorusDualFluxDetection.lean`), and
+genuine open-boundary square-lattice dual-string homotopy, deformation
+invariance with arbitrary correlated boundary tensors, endpoint immobility,
+vacuum reduced-density equality, and an explicit open `7 × 7` annular
+obstruction (`SquareDualHomotopy.lean`, `SquareOpenFluxDeformation.lean`,
+`SquareOpenFluxDetection.lean`). Tiny-period closed tori (`w, h ≤ 2`) are a
+non-source extension outside the simple-torus model.
 
 ### Polynomial PEPS approximation: small-patch rewrites
 

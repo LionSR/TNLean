@@ -46,6 +46,10 @@ hypotheses; the "only if" direction does not use that one rank is odd.
   for tensors on pairs of sites in canonical form with any standard forms.
 * `MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_iff_det_mul_eq`: the
   same after a physical relabelling, as for the two-site blocks of one-site tensors.
+* `MPOTensor.StrictlyEquivalentUnderSymmetry.exists_unblocked_conjugation_gate_path_of_odd`,
+  `MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_exists_unblocked_gate_path_of_odd`:
+  the unblocked (`k = 1`) Lemma `lem:equivalent-symmetry` for complex conjugation when one rank
+  is odd.
 -/
 
 open scoped Matrix Kronecker
@@ -285,5 +289,78 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_iff_det_mul_eq
         ((u₂ * v₂).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det :=
   strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_iff_det_mul_eq (Equiv.refl _)
     hcf₁ hcf₂ hc₁ hc₂ S₁ S₂ hodd
+
+/-- **Unblocked forward symmetry path criterion for conjugation when one rank is odd.** If two
+conjugation-invariant tensors on pairs of sites have standard forms of the same ranks `ℓ, r`,
+one of them odd, and are strictly equivalent under complex conjugation, then there exist
+continuous families of real unitary gates `u(p), v(p)` on pairs of original sites joining
+standard forms of `W₁` and `W₂` through conjugation-invariant MPUs (without additional blocking).
+
+Source: arXiv:1703.09188, Lemma `lem:equivalent-symmetry` (lines 1369--1379) for complex
+conjugation in the odd-rank regime of Theorem `conjphs` (lines 1406--1446); see
+`docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`. -/
+theorem StrictlyEquivalentUnderSymmetry.exists_unblocked_conjugation_gate_path_of_odd
+    {W₁ : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D₁)}
+    {W₂ : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D₂)}
+    (hc₁ : ∀ N : ℕ, 0 < N → mpo W₁ N = (mpo W₁ N).map (starRingEnd ℂ))
+    (hc₂ : ∀ N : ℕ, 0 < N → mpo W₂ N = (mpo W₂ N).map (starRingEnd ℂ))
+    {u₁ u₂ : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v₁ v₂ : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    (S₁ : TwoSiteStandardFormData W₁ u₁ v₁) (S₂ : TwoSiteStandardFormData W₂ u₂ v₂)
+    (hodd : Odd ℓ ∨ Odd r)
+    (h : StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin 2 → α)) W₁ W₂ (Equiv.refl _)) :
+    ∃ (u : unitInterval → Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+      (v : unitInterval → Matrix (α × α) (Fin r × Fin ℓ) ℂ),
+      Continuous u ∧ Continuous v ∧
+      (∀ p, (u p).IsUnitaryBetween) ∧ (∀ p, (v p).IsUnitaryBetween) ∧
+      Nonempty (TwoSiteStandardFormData W₁ (u 0) (v 0)) ∧
+      Nonempty (TwoSiteStandardFormData W₂ (u 1) (v 1)) ∧
+      ∀ p, IsInvariantUnderSymmetry (conjugationSymmetry (Fin 2 → α))
+        (standardFormTensorOfGates (u p) (v p)) := by
+  have : Nonempty α := S₁.phys_nonempty
+  have : NeZero ℓ := ⟨S₁.left_pos.ne'⟩
+  have : NeZero r := ⟨S₁.right_pos.ne'⟩
+  have hdet := h.det_mul_eq_of_conjugation (Equiv.refl _) S₁ S₂
+  obtain ⟨u, v, hu, hv, hu', hv', hur, hvr, hT₁, hT₂⟩ :=
+    exists_real_gate_path_of_det_mul_eq hc₁ hc₂ S₁ S₂ hodd hdet
+  refine ⟨u, v, hu, hv, hu', hv', hT₁, hT₂, fun p ↦ ?_⟩
+  exact isInvariantUnderSymmetry_conjugation_standardFormTensorOfGates (Equiv.refl _)
+    (hu' p) (hv' p) 1 1 (by simpa using hur p) (by simpa using hvr p)
+
+/-- **Unblocked symmetry path criterion for conjugation when one rank is odd.** Two
+conjugation-invariant tensors in canonical form on pairs of sites whose standard forms share
+ranks `ℓ, r` with `ℓ` or `r` odd are strictly equivalent under complex conjugation if and only
+if there exist continuous families of unitary gates `u(p), v(p)` on pairs of original sites
+joining standard forms of `W₁` and `W₂` through conjugation-invariant MPUs.
+
+Source: arXiv:1703.09188, Lemma `lem:equivalent-symmetry` (lines 1369--1379) for complex
+conjugation in the odd-rank regime of Theorem `conjphs` (lines 1406--1446); see
+`docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`. -/
+theorem strictlyEquivalentUnderSymmetry_conjugation_iff_exists_unblocked_gate_path_of_odd
+    {W₁ : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D₁)}
+    {W₂ : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D₂)}
+    (hcf₁ : MPTensor.IsMPUCanonicalForm W₁)
+    (hcf₂ : MPTensor.IsMPUCanonicalForm W₂)
+    (hc₁ : ∀ N : ℕ, 0 < N → mpo W₁ N = (mpo W₁ N).map (starRingEnd ℂ))
+    (hc₂ : ∀ N : ℕ, 0 < N → mpo W₂ N = (mpo W₂ N).map (starRingEnd ℂ))
+    {u₁ u₂ : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v₁ v₂ : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    (S₁ : TwoSiteStandardFormData W₁ u₁ v₁) (S₂ : TwoSiteStandardFormData W₂ u₂ v₂)
+    (hodd : Odd ℓ ∨ Odd r) :
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin 2 → α)) W₁ W₂ (Equiv.refl _) ↔
+      ∃ (u : unitInterval → Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+        (v : unitInterval → Matrix (α × α) (Fin r × Fin ℓ) ℂ),
+        Continuous u ∧ Continuous v ∧
+        (∀ p, (u p).IsUnitaryBetween) ∧ (∀ p, (v p).IsUnitaryBetween) ∧
+        Nonempty (TwoSiteStandardFormData W₁ (u 0) (v 0)) ∧
+        Nonempty (TwoSiteStandardFormData W₂ (u 1) (v 1)) ∧
+        ∀ p, IsInvariantUnderSymmetry (conjugationSymmetry (Fin 2 → α))
+          (standardFormTensorOfGates (u p) (v p)) := by
+  constructor
+  · exact StrictlyEquivalentUnderSymmetry.exists_unblocked_conjugation_gate_path_of_odd
+      hc₁ hc₂ S₁ S₂ hodd
+  · rintro ⟨u, v, hu, hv, hu', hv', ⟨T₁⟩, ⟨T₂⟩, hinv⟩
+    exact strictlyEquivalentUnderSymmetry_reindexPhysical_of_gate_path (Equiv.refl _)
+      (fun _ hN ↦ hN) hcf₁ hcf₂ u v hu hv hu' hv' T₁ T₂ hinv
 
 end MPOTensor

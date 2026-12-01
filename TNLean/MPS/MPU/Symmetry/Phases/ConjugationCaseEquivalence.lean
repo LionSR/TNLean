@@ -154,6 +154,55 @@ theorem same_case_of_equivalentUnderSymmetry_conjugation
   · exact Or.inl ⟨hI₁.mpr (h 0), hI₂.mpr (h 1)⟩
   · exact Or.inr ⟨hII₁.mpr (h 0), hII₂.mpr (h 1)⟩
 
+/-- **Strictly equivalent two-site blocks under conjugation lie in the same case.** If `𝒰₁, 𝒰₂`
+are simple conjugation-invariant MPUs in canonical form II whose two-site blocks are strictly
+equivalent under complex conjugation, then their standard forms lie in the same case of
+Proposition `corconj`.
+
+Source: arXiv:1703.09188, Theorem `prop:conjsym-strict-equiv` (lines 1480--1505), case-invariance
+component of the "only if" direction. -/
+theorem same_case_of_strictlyEquivalentUnderSymmetry_blockOp_two_conjugation
+    {𝒰₁ : MPOTensor d D₁} {𝒰₂ : MPOTensor d D₂}
+    (h₁ : IsMPUCanonicalFormII 𝒰₁) (h₂ : IsMPUCanonicalFormII 𝒰₂)
+    (hs₁ : IsMPUSimple 𝒰₁) (hs₂ : IsMPUSimple 𝒰₂)
+    (hc₁ : IsInvariantUnderSymmetry (conjugationSymmetry (Fin d)) 𝒰₁)
+    (hc₂ : IsInvariantUnderSymmetry (conjugationSymmetry (Fin d)) 𝒰₂)
+    {u₁ u₂ : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
+    {v₁ v₂ : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}
+    (S₁ : TwoSiteStandardFormData (𝒰₁.blockOp 2) u₁ v₁)
+    (S₂ : TwoSiteStandardFormData (𝒰₂.blockOp 2) u₂ v₂)
+    (hS : StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin 2 → Fin d))
+      (𝒰₁.blockOp 2) (𝒰₂.blockOp 2) (Equiv.refl _)) :
+    (IsConjugationCaseI u₁ v₁ ∧ IsConjugationCaseI u₂ v₂) ∨
+      (IsConjugationCaseII u₁ v₁ ∧ IsConjugationCaseII u₂ v₂) := by
+  have : NeZero d := h₁.neZero_phys
+  have hE : EquivalentUnderSymmetry conjugationSymmetryFamily 𝒰₁ 𝒰₂ := by
+    have hphys : 1 * d = 1 * d := rfl
+    refine ⟨h₁.isMPU, h₂.isMPU, 2, 1, 1, by decide, by decide, by decide, by simp, hphys, ?_⟩
+    have hba : blockedAncillaEquiv 2 hphys = Equiv.refl _ :=
+      Equiv.ext fun _ ↦ funext fun _ ↦ rfl
+    rw [conjugationSymmetryFamily_at, conjugationSymmetry_block (by decide), tensorPhysicalId_one,
+      tensorPhysicalId_one, hba]
+    have hre : ∀ {E : ℕ} (W : MPOTensor d E),
+        reindexPhysical (Equiv.arrowCongr (Equiv.refl (Fin 2)) (finCongr (Nat.mul_one d)))
+          (W.blockOp 2) = (reindexPhysical (finCongr (Nat.mul_one d)) W).blockOp 2 := fun W ↦ by
+      have hev : ∀ (l : List (Fin (d * 1) × Fin (d * 1))),
+          Kraus.evalWord (reindexPhysical (finCongr (Nat.mul_one d)) W) l =
+            Kraus.evalWord W (l.map fun p ↦ (finCongr (Nat.mul_one d) p.1,
+              finCongr (Nat.mul_one d) p.2)) := by
+        intro l
+        induction l with
+        | nil => rfl
+        | cons x xs ih => simp [Kraus.evalWord, reindexPhysical, ih]
+      funext ⟨i, j⟩
+      simp only [reindexPhysical, Equiv.arrowCongr_apply, MPTensor.blockOp_apply, hev,
+        List.map_ofFn]
+      rfl
+    have H' := hS.reindexPhysical_conjugation
+      (Equiv.arrowCongr (Equiv.refl (Fin 2)) (finCongr (Nat.mul_one d)))
+    rwa [hre, hre] at H'
+  exact same_case_of_equivalentUnderSymmetry_conjugation h₁ h₂ hs₁ hs₂ hc₁ hc₂ S₁ S₂ hE
+
 /-- **Equivalence under conjugation is the case of `corconj`.** Let `𝒰₁, 𝒰₂` be
 simple, conjugation-invariant MPUs in canonical form II whose two-site blocks have
 standard forms of the same even ranks `ℓ, r`. Then `𝒰₁` and `𝒰₂` are equivalent
