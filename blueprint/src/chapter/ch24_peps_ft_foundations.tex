@@ -348,6 +348,68 @@ injectivity condition together with the local inverse it provides.
     \end{align}
 \end{proof}
 
+\begin{lemma}[Rank reduction with fixed marginals]
+    \label{lem:peps_local_rank_reduction}
+    \lean{TNLean.PEPS.Approximation.finrank_selfAdjoint_matrix,TNLean.PEPS.Approximation.exists_lower_rank_same_measurements,TNLean.PEPS.Approximation.exists_rank_sq_le_same_measurements,TNLean.PEPS.Approximation.exists_lowRank_same_marginals,TNLean.PEPS.Approximation.regionMatrix_eq_on_subset,TNLean.PEPS.Approximation.regionMatrix_empty_eq_of_trace_eq}
+    \leanok
+    If $F$ takes matrices to a real vector space of dimension $d$, each
+    positive semidefinite matrix has a positive semidefinite representative
+    with the same trace and the same linear measurements $F$, of rank $r$
+    with $r^2\leq 1+d$. In particular, exact marginals on regions with
+    configuration counts $d_i$ cost at most $\sum_i d_i^2$ measurements.
+    Agreement passes to every subset. On the empty region the trace suffices.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Choose a feasible matrix of least rank and write its spectral decomposition
+    on its support. Hermitian matrices on that support have real dimension
+    $r^2$. If $r^2>1+d$, the trace and the supported measurements have a
+    nonzero Hermitian kernel direction. The trace-zero pencil reaches the
+    positive semidefinite boundary at a feasible matrix of smaller rank.
+    For the regional statement take the product of the Hermitian partial
+    traces. Functoriality of partial trace gives agreement on smaller regions.
+\end{proof}
+
+\begin{lemma}[Number of translated tile measurements]
+    \label{lem:peps_tile_window_measurements}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.windowOn,TNLean.PEPS.Approximation.ShiftedTiling.card_windowOn_le,TNLean.PEPS.Approximation.ShiftedTiling.tileMeasurement,TNLean.PEPS.Approximation.ShiftedTiling.exists_tileMeasurement}
+    \leanok
+    \uses{lem:peps_shifted_partition_register}
+    Intersect the data sites of one rectangle with every integer translate
+    of a width-$w$ square. Each intersection has at most $w^2$ sites.
+    All nonempty intersections occur among $16m^2$ choices of lower corner.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Offsets from the lower corner inject into $\{0,\ldots,w-1\}^2$.
+    For an axis interval $[a,b)$ that the translate meets, its lower
+    coordinate lies between $a-w+1$ and $b-1$. The tile width is at most
+    $3m$ and $w<m$, so $4m$ choices per axis suffice, including corners
+    outside the finite square.
+\end{proof}
+
+\begin{theorem}[Purification on a tile's physical register]
+    \label{thm:peps_purified_tile}
+    \lean{TNLean.PEPS.Approximation.exists_gram_on_register,TNLean.PEPS.Approximation.exists_unit_purification_on_register,TNLean.PEPS.Approximation.ShiftedTiling.rank_le_register_capacity,TNLean.PEPS.Approximation.ShiftedTiling.exists_lowRank_tile_data,TNLean.PEPS.Approximation.ShiftedTiling.exists_purified_tile}
+    \leanok
+    \uses{lem:peps_local_rank_reduction,lem:peps_tile_window_measurements,lem:peps_shifted_partition_register}
+    Suppose $q\geq2$, $w\geq1$ and $m\geq8w$. For the data sites $B$ and
+    register sites $P$ of any tile, there is one unit vector on the
+    configurations of $B$ and $P$ whose data state agrees with the target
+    data marginal on every subset of every translated window.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Start with the target marginal on $B$. Preserve the finite family
+    of window marginals with a state of rank $r$, where
+    $r^2\leq 1+16m^2q^{2w^2}$. Then
+    $r\leq 5m q^{w^2}\leq q^{w(m-1)}$. The second inequality follows
+    from $5m\leq2^{m-2}$ and $m-2+w^2\leq w(m-1)$.
+    Embed the columns of a spectral Gram factor into the configurations of
+    the $w(m-1)$ selected sites. Its coefficient vector gives the stated
+    purification, since the Gram matrix is its partial trace.
+\end{proof}
+
 \subsection{Gauge transformations on the bonds}
 
 An invertible matrix $X_e\in\GL(D_e)$ on an edge acts on its two endpoint
