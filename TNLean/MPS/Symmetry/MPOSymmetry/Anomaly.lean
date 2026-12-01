@@ -16,6 +16,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOExactGroundPathClass
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOPointwiseGroundPathClass
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.PermutedBlocksGauge
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.PhysicalTwistAnomaly

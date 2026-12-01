@@ -40,11 +40,12 @@ The proof combines:
 
 **Scope restriction (continuous tensor realization):** `MPOExactMPSGroundPath` assumes a
 continuous ambient MPS tensor family whose periodic vectors span the unique ground line on every
-ring `N ≥ 2`, with pointwise normal representatives of bounded bond dimension. This matches the
-continuous-realization scope of `ExactMPSGroundPath` documented in
-`docs/paper-gaps/spc11_spt_classification_continuous_realization.tex` and supplies the exact
-MPO-symmetric physical path invariance step for
-`docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
+ring `N ≥ 2`, with pointwise normal representatives of bounded bond dimension. The continuous
+ambient-tensor and `N = 1` hypotheses are removed in `MPOPointwiseGroundPathClass.lean` (just as
+`PointwiseExactMPSPhase.lean` resolves
+`docs/paper-gaps/spc11_spt_classification_continuous_realization.tex` for on-site symmetries);
+see `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex` for the remaining beyond-MPS
+gap.
 
 ## References
 
@@ -149,7 +150,7 @@ def MPOExactMPSGroundPath.toGappedMPSGroundLinePath {G : Type} [Group G] {d : �
   gap := P.gap
   bondDimension := Q.bondDimension
   tensor := Q.tensor
-  nonzero := Q.nonzero
+  nonzero γ hγ N hN := Q.nonzero γ hγ N (by omega)
   ground_line := Q.ground_line
 
 end PathDefs
@@ -640,7 +641,8 @@ private theorem relative_lSymbol_isMulCoboundary₂_of_samePositiveMpvRay_unital
           PermutationCochains.twoCochainEquiv.symm (ad₁.lSymbol fd) () p.1 p.2 /
             PermutationCochains.twoCochainEquiv.symm (ad₁.lSymbol fd) () p.1 p.2)) =
       ((fun p : G × G ↦ PermutationCochains.twoCochainEquiv.symm (ad₀.lSymbol fd) () p.1 p.2) /
-        (fun p : G × G ↦ PermutationCochains.twoCochainEquiv.symm (ad₁.lSymbol fd) () p.1 p.2)) := by
+        (fun p : G × G ↦
+          PermutationCochains.twoCochainEquiv.symm (ad₁.lSymbol fd) () p.1 p.2)) := by
     funext p
     simp only [Pi.div_apply, had₁' p.1 p.2, div_self', div_one]
   rwa [hEq] at hcob

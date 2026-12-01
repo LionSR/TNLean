@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Operator.Boundary.PreBialgebraDualHaar
+import TNLean.MPS.Operator.Boundary.PreBialgebraDualWeakHopfAxioms
 
 /-!
 # Pair-groupoid weak-Hopf model and sharpness counterexamples
@@ -13,9 +14,12 @@ We construct the parameterized `r = 1`, `d = 4`, `bondDim 0 = 2` fusion family
 and separate all hypotheses of `PreBialgebraDualAntipode` and `PreBialgebraDualHaar`:
 
 * At `U = V = 1` (the unit block of `MixedActiveFusionData` at `D₀ = D₁ = 1`), the dual
-  `PreBialgebraDual σ` is a full C\*-weak-Hopf algebra obeying every antipode axiom (`T` is an
-  involutive `*`-commuting algebra and coalgebra anti-homomorphism with `m(id⊗T)Δ = ε_t` and
-  `m(T⊗id)Δ = ε_s`), both convolution identities, and two-sided weak-Hopf Haar invariance.
+  `PreBialgebraDual σ` is a genuine non-Hopf C\*-weak-Hopf algebra obeying all
+  Böhm--Nill--Szlachányi axioms: weak comultiplicativity of `1_H` (both forms), weak
+  multiplicativity of `ε_H` (both forms), every antipode axiom (`T` is an involutive
+  `*`-commuting algebra and coalgebra anti-homomorphism with `m(id⊗T)Δ = ε_t`,
+  `m(T⊗id)Δ = ε_s`, and `m^{(3)}((T⊗id⊗T)Δ^{(2)}) = T`), genuine non-unitality
+  `Δ_H(1_H) ≠ 1_H ⊗ 1_H`, both convolution identities, and two-sided weak-Hopf Haar invariance.
 * At `U = !![1, I; 0, 1]`, the physical-adjoint bond gauge is non-unitary and `S² ≠ id`,
   `T² ≠ id`, `T ∘ star ≠ star ∘ T`, `T (f * g) ≠ T g * T f`, and `T 1 ≠ 1`.
 * At `U = !![1, 1; 0, 1]`, the bond gauge is unitary (`T² = id` and `T ∘ star = star ∘ T` hold)
@@ -340,6 +344,11 @@ private theorem pgBase_conjTranspose_mul (i : Fin 4) :
   ext a b; fin_cases i <;> fin_cases a <;> fin_cases b <;>
     simp [pgBase, pgPair, Matrix.mul_apply, Matrix.single_apply]
 
+private theorem pgBase_conjTranspose_mul_conjTranspose (i : Fin 4) :
+    (pgBase (i, i))ᴴ * pgBase (i, i) * (pgBase (i, i))ᴴ = (pgBase (i, i))ᴴ := by
+  ext a b; fin_cases i <;> fin_cases a <;> fin_cases b <;>
+    simp [pgBase, pgPair, Matrix.mul_apply, Matrix.single_apply]
+
 private theorem pgBase_trace_smul_left (i j k : Fin 4) :
     (pgBase (j, k)).trace • pgBase (i, j) =
       (pgBase (j, k)).trace •
@@ -498,10 +507,122 @@ private theorem pgCanon_sourceCounit (i k : Fin 4) :
     exact BoundaryPreBialgebra.toBoundarySpaceAlgEquiv.injective <| funext fun c ↦ by
       fin_cases c; simp [hik]
 
-/-- Positive C\*-weak-Hopf model (`U = V = 1`): all antipode axioms (`T` is an involutive
-`*`-commuting algebra and coalgebra anti-homomorphism obeying `m(id⊗T)Δ = ε_t` and
-`m(T⊗id)Δ = ε_s`), both integral convolution identities, and two-sided weak-Hopf Haar invariance
-hold simultaneously. -/
+private theorem pgBase_diag_mul (i j : Fin 4) :
+    pgBase (i, i) * pgBase (j, j) =
+      if (pgPair i).2 = (pgPair j).1 then Matrix.single (pgPair i).1 (pgPair j).2 1 else 0 := by
+  ext a b
+  simp only [pgBase, ↓reduceIte, Matrix.mul_apply, Matrix.single_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;> simp [pgPair]
+
+private theorem pgBase_single_trace (a b : Fin 2) :
+    (Matrix.of (fun _ _ ↦ (1 : ℂ)) * Matrix.single a b (1 : ℂ)).trace = 1 := by
+  fin_cases a <;> fin_cases b <;>
+    (simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.of_apply,
+      Matrix.single_apply, Fin.sum_univ_two]; norm_num)
+
+private theorem pgCanon_comul_diag (i : Fin 4) :
+    let Fus := pairGroupoidFamily 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
+    let ε := pairGroupoidCounit 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
+    have hε := pairGroupoidCounit_letter 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
+    Coalgebra.comul (R := ℂ)
+        (BoundaryPreBialgebra.letter (Fus := Fus) (ε := ε) (hε := hε) i i) =
+      BoundaryPreBialgebra.letter (Fus := Fus) (ε := ε) (hε := hε) i i ⊗ₜ[ℂ]
+        BoundaryPreBialgebra.letter (Fus := Fus) (ε := ε) (hε := hε) i i := by
+  intro Fus ε hε
+  rw [BoundaryPreBialgebra.comul_letter, Finset.sum_eq_single i]
+  · intro j _ hj; rw [pgCanon_letter_eq_zero i j hj.symm, TensorProduct.zero_tmul]
+  · intro h; exact absurd (Finset.mem_univ i) h
+
+private theorem pgCanon_counit_diag (i : Fin 4) :
+    let Fus := pairGroupoidFamily 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
+    let ε := pairGroupoidCounit 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
+    have hε := pairGroupoidCounit_letter 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
+    Coalgebra.counit (R := ℂ)
+      (BoundaryPreBialgebra.letter (Fus := Fus) (ε := ε) (hε := hε) i i) = 1 := by
+  intro Fus ε hε
+  rw [BoundaryPreBialgebra.counit_apply, BoundaryPreBialgebra.toBoundarySpaceAlgEquiv_letter, hε]
+  simp
+
+private theorem pgCanon_counit_diag_mul (i j : Fin 4) :
+    let Fus := pairGroupoidFamily 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
+    let ε := pairGroupoidCounit 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
+    have hε := pairGroupoidCounit_letter 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
+    Coalgebra.counit (R := ℂ)
+        (BoundaryPreBialgebra.letter (Fus := Fus) (ε := ε) (hε := hε) i i *
+          BoundaryPreBialgebra.letter j j) =
+      if (pgPair i).2 = (pgPair j).1 then (1 : ℂ) else 0 := by
+  intro Fus ε hε
+  rw [pgCanon_counit_mul, pgBase_diag_mul]
+  split_ifs with h
+  · exact pgBase_single_trace _ _
+  · simp
+
+private theorem pgCanon_counit_diag_mul₃ (i j l : Fin 4) :
+    let Fus := pairGroupoidFamily 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
+    let ε := pairGroupoidCounit 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
+    have hε := pairGroupoidCounit_letter 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
+    Coalgebra.counit (R := ℂ)
+        (BoundaryPreBialgebra.letter (Fus := Fus) (ε := ε) (hε := hε) i i *
+          BoundaryPreBialgebra.letter j j * BoundaryPreBialgebra.letter l l) =
+      if (pgPair i).2 = (pgPair j).1 ∧ (pgPair j).2 = (pgPair l).1 then (1 : ℂ) else 0 := by
+  intro Fus ε hε
+  rw [BoundaryPreBialgebra.counit_apply,
+    map_mul (f := BoundaryPreBialgebra.toBoundarySpaceAlgEquiv),
+    map_mul (f := BoundaryPreBialgebra.toBoundarySpaceAlgEquiv),
+    BoundaryPreBialgebra.toBoundarySpaceAlgEquiv_letter,
+    BoundaryPreBialgebra.toBoundarySpaceAlgEquiv_letter,
+    BoundaryPreBialgebra.toBoundarySpaceAlgEquiv_letter,
+    pairGroupoidCounit, tracePairing_apply, Finset.univ_unique, Finset.sum_singleton]
+  change (1 * Matrix.of (fun _ _ ↦ (1 : ℂ)) * 1 *
+    ((1 * pgBase (i, i) * 1) * (1 * pgBase (j, j) * 1) * (1 * pgBase (l, l) * 1))).trace = _
+  simp only [Matrix.one_mul, Matrix.mul_one, pgBase_diag_mul]
+  by_cases h1 : (pgPair i).2 = (pgPair j).1
+  · rw [ite_eq_left h1]
+    have hmul : Matrix.single (pgPair i).1 (pgPair j).2 (1 : ℂ) * pgBase (l, l) =
+        if (pgPair j).2 = (pgPair l).1 then Matrix.single (pgPair i).1 (pgPair l).2 1 else 0 := by
+      ext a b
+      simp only [pgBase, ↓reduceIte, Matrix.mul_apply, Matrix.single_apply, Fin.sum_univ_two]
+      fin_cases i <;> fin_cases j <;> fin_cases l <;> fin_cases a <;> fin_cases b <;> simp [pgPair]
+    rw [hmul]
+    by_cases h2 : (pgPair j).2 = (pgPair l).1
+    · rw [ite_eq_left h2, ite_eq_left ⟨h1, h2⟩]; exact pgBase_single_trace _ _
+    · rw [ite_eq_right h2, ite_eq_right (fun hc ↦ h2 hc.2), Matrix.mul_zero, Matrix.trace_zero]
+  · rw [ite_eq_right h1, ite_eq_right (fun hc ↦ h1 hc.1), Matrix.zero_mul, Matrix.mul_zero,
+      Matrix.trace_zero]
+
+private theorem pgCanon_orth_idempotents :
+    let Fus := pairGroupoidFamily 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
+    let ε := pairGroupoidCounit 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
+    have hε := pairGroupoidCounit_letter 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
+    let L₀ := BoundaryPreBialgebra.letter (Fus := Fus) (ε := ε) (hε := hε) 0 0
+    let L₃ := BoundaryPreBialgebra.letter (Fus := Fus) (ε := ε) (hε := hε) 3 3
+    L₀ * L₀ = L₀ ∧ L₃ * L₃ = L₃ ∧ L₀ * L₃ = 0 ∧ L₃ * L₀ = 0 := by
+  intro Fus ε hε L₀ L₃
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · refine BoundaryPreBialgebra.toBoundarySpaceAlgEquiv.injective <| funext fun c ↦ ?_
+    fin_cases c; simp only [L₀, map_mul, Pi.mul_apply,
+      BoundaryPreBialgebra.toBoundarySpaceAlgEquiv_letter, letter, Fus, pgCanon_tensor]
+    change pgBase (0, 0) * pgBase (0, 0) = pgBase (0, 0)
+    rw [pgBase_diag_mul]; simp [pgBase, pgPair]
+  · refine BoundaryPreBialgebra.toBoundarySpaceAlgEquiv.injective <| funext fun c ↦ ?_
+    fin_cases c; simp only [L₃, map_mul, Pi.mul_apply,
+      BoundaryPreBialgebra.toBoundarySpaceAlgEquiv_letter, letter, Fus, pgCanon_tensor]
+    change pgBase (3, 3) * pgBase (3, 3) = pgBase (3, 3)
+    rw [pgBase_diag_mul]; simp [pgBase, pgPair]
+  · refine BoundaryPreBialgebra.toBoundarySpaceAlgEquiv.injective <| funext fun c ↦ ?_
+    fin_cases c; simp only [L₀, L₃, map_mul, map_zero, Pi.mul_apply, Pi.zero_apply,
+      BoundaryPreBialgebra.toBoundarySpaceAlgEquiv_letter, letter, Fus, pgCanon_tensor]
+    change pgBase (0, 0) * pgBase (3, 3) = 0; rw [pgBase_diag_mul]; simp [pgPair]
+  · refine BoundaryPreBialgebra.toBoundarySpaceAlgEquiv.injective <| funext fun c ↦ ?_
+    fin_cases c; simp only [L₀, L₃, map_mul, map_zero, Pi.mul_apply, Pi.zero_apply,
+      BoundaryPreBialgebra.toBoundarySpaceAlgEquiv_letter, letter, Fus, pgCanon_tensor]
+    change pgBase (3, 3) * pgBase (0, 0) = 0; rw [pgBase_diag_mul]; simp [pgPair]
+
+/-- Positive C\*-weak-Hopf model (`U = V = 1`): genuine non-Hopf weak-Hopf algebra satisfying all
+Böhm--Nill--Szlachányi axioms (weak comultiplicativity of `1_H` in both forms, weak
+multiplicativity of `ε_H` in both forms, all three antipode axioms, involutivity, `*`-commutation,
+algebra and coalgebra anti-homomorphism), strict non-unitality `Δ_H(1_H) ≠ 1_H ⊗ 1_H`, both
+integral convolution identities, and two-sided weak-Hopf Haar invariance. -/
 theorem pairGroupoid_canonical_weakHopf_and_haar :
     let Fus := pairGroupoidFamily 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
     let σ := pairGroupoidStar 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
@@ -513,6 +634,30 @@ theorem pairGroupoid_canonical_weakHopf_and_haar :
       PreBialgebraDual.targetCounitMap _ f) ∧
     (∀ f, LinearMap.mul' ℂ _ (TensorProduct.map T LinearMap.id (Coalgebra.comul f)) =
       PreBialgebraDual.sourceCounitMap _ f) ∧
+    (∀ f, PreBialgebraDual.mul₃ _
+      (TensorProduct.map (TensorProduct.map T LinearMap.id) T
+        (PreBialgebraDual.comul₂ _ f)) = T f) ∧
+    ((Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual σ) ⊗ₜ[ℂ] (1 : PreBialgebraDual σ)) *
+      (TensorProduct.assoc ℂ _ _ _).symm
+        ((1 : PreBialgebraDual σ) ⊗ₜ[ℂ] Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual σ)) =
+      PreBialgebraDual.comul₂ (PreBialgebraDual σ) 1) ∧
+    ((TensorProduct.assoc ℂ _ _ _).symm
+        ((1 : PreBialgebraDual σ) ⊗ₜ[ℂ] Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual σ)) *
+      (Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual σ) ⊗ₜ[ℂ] (1 : PreBialgebraDual σ)) =
+      PreBialgebraDual.comul₂ (PreBialgebraDual σ) 1) ∧
+    (∀ f g h : PreBialgebraDual σ,
+      LinearMap.mul' ℂ ℂ (TensorProduct.map
+        (Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulLeft ℂ f)
+        (Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulRight ℂ h)
+        (Coalgebra.comul g)) =
+      Coalgebra.counit (R := ℂ) (f * g * h)) ∧
+    (∀ f g h : PreBialgebraDual σ,
+      LinearMap.mul' ℂ ℂ (TensorProduct.map
+        (Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulRight ℂ h)
+        (Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulLeft ℂ f)
+        (Coalgebra.comul g)) =
+      Coalgebra.counit (R := ℂ) (f * g * h)) ∧
+    (Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual σ) ≠ 1 ⊗ₜ[ℂ] 1) ∧
     (LinearMap.mul' ℂ _ (TensorProduct.map LinearMap.id T (Coalgebra.comul Ω)) = 1) ∧
     (LinearMap.mul' ℂ _ (TensorProduct.map T LinearMap.id (Coalgebra.comul Ω)) = 1) ∧
     (∀ f, f * Ω = PreBialgebraDual.targetCounitMap _ f * Ω) ∧
@@ -549,6 +694,80 @@ theorem pairGroupoid_canonical_weakHopf_and_haar :
     rw [← PreBialgebraDual.star_mul'_map_right_eq_left σ Ω T hStarΩ
       (Fus.comul_unitBlockIntegral_comm σ 0) ((Fus.dualAntipode_star_iff σ).2 hComm),
       hRight1, star_one]
+  have hThird : ∀ f, PreBialgebraDual.mul₃ _
+      (TensorProduct.map (TensorProduct.map T LinearMap.id) T
+        (PreBialgebraDual.comul₂ _ f)) = T f :=
+    Fus.thirdAntipode_of_letter σ fun i k ↦ by
+      by_cases hik : i = k
+      · subst hik
+        have hcom₂ : PreBialgebraDual.comul₂ _
+            (BoundaryPreBialgebra.letter (Fus := Fus)
+              (ε := pairGroupoidCounit 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1))
+              (hε := pairGroupoidCounit_letter 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)) i i) =
+            (BoundaryPreBialgebra.letter i i ⊗ₜ[ℂ] BoundaryPreBialgebra.letter i i) ⊗ₜ[ℂ]
+              BoundaryPreBialgebra.letter i i := by
+          rw [PreBialgebraDual.comul₂, LinearMap.comp_apply, pgCanon_comul_diag,
+            LinearMap.rTensor_tmul, pgCanon_comul_diag]
+        rw [hcom₂, TensorProduct.map_tmul, TensorProduct.map_tmul, LinearMap.id_apply,
+          PreBialgebraDual.mul₃_tmul]
+        refine BoundaryPreBialgebra.toBoundarySpaceAlgEquiv.injective <| funext fun c ↦ ?_
+        fin_cases c
+        simp only [map_mul, Pi.mul_apply, boundaryAntipodeLike_apply, hσ,
+          BoundaryPreBialgebra.toBoundarySpaceAlgEquiv_letter, letter, Fus, pgCanon_tensor]
+        exact pgBase_conjTranspose_mul_conjTranspose i
+      · rw [pgCanon_letter_eq_zero i k hik, map_zero, map_zero, map_zero, map_zero]
+  have hWeakUnitL :
+      (Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual σ) ⊗ₜ[ℂ] (1 : PreBialgebraDual σ)) *
+        (TensorProduct.assoc ℂ _ _ _).symm
+          ((1 : PreBialgebraDual σ) ⊗ₜ[ℂ] Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual σ)) =
+        PreBialgebraDual.comul₂ (PreBialgebraDual σ) 1 :=
+    Fus.weakUnit_comul_left_of_letter σ fun i₁ k₁ i₂ k₂ i₃ k₃ ↦ by
+      by_cases h1 : i₁ = k₁
+      · subst h1
+        by_cases h2 : i₂ = k₂
+        · subst h2
+          by_cases h3 : i₃ = k₃
+          · subst h3
+            rw [pgCanon_comul_diag, TensorProduct.map_tmul, LinearMap.mul'_apply,
+              LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.mulLeft_apply,
+              LinearMap.mulRight_apply, pgCanon_counit_diag_mul, pgCanon_counit_diag_mul,
+              pgCanon_counit_diag_mul₃]
+            split_ifs <;> simp_all
+          · rw [pgCanon_letter_eq_zero i₃ k₃ h3, mul_zero, map_zero]
+            have hR : Coalgebra.counit (R := ℂ) ∘ₗ
+                LinearMap.mulRight ℂ
+                  (0 : Fus.BoundaryPreBialgebra
+                    (pairGroupoidCounit 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1))
+                    (pairGroupoidCounit_letter 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1))) = 0 :=
+              LinearMap.ext fun _ ↦ by simp
+            rw [hR, TensorProduct.map_zero_right]; simp
+        · rw [pgCanon_letter_eq_zero i₂ k₂ h2, map_zero, map_zero, map_zero, mul_zero, zero_mul,
+            map_zero]
+      · rw [pgCanon_letter_eq_zero i₁ k₁ h1, zero_mul, zero_mul, map_zero]
+        have hL : Coalgebra.counit (R := ℂ) ∘ₗ
+            LinearMap.mulLeft ℂ
+              (0 : Fus.BoundaryPreBialgebra
+                (pairGroupoidCounit 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1))
+                (pairGroupoidCounit_letter 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1))) = 0 :=
+          LinearMap.ext fun _ ↦ by simp
+        rw [hL, TensorProduct.map_zero_left]; simp
+  have hWeakUnitR := Fus.weakUnit_comul_right_of_cocommutative σ hWeakUnitL fun i k ↦ by
+    by_cases hik : i = k
+    · subst hik; rw [pgCanon_comul_diag, TensorProduct.comm_tmul]
+    · rw [pgCanon_letter_eq_zero i k hik, map_zero, map_zero]
+  have hOrthIdem := PreBialgebraDual.weakUnit_comul_of_two_orth_idempotents
+    (BoundaryPreBialgebra.letter (Fus := Fus)
+      (ε := pairGroupoidCounit 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1))
+      (hε := pairGroupoidCounit_letter 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)) 0 0)
+    (BoundaryPreBialgebra.letter 3 3)
+    pgCanon_comul_one (pgCanon_comul_diag 0) (pgCanon_comul_diag 3)
+    pgCanon_orth_idempotents.1 pgCanon_orth_idempotents.2.1
+    pgCanon_orth_idempotents.2.2.1 pgCanon_orth_idempotents.2.2.2
+  have hNonHopf : Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual σ) ≠ 1 ⊗ₜ[ℂ] 1 :=
+    PreBialgebraDual.comul_one_ne_tmul_of_counit_mul_ne σ
+      (BoundaryPreBialgebra.letter 0 0) (BoundaryPreBialgebra.letter 3 3) <| by
+        rw [pgCanon_counit_diag_mul, pgCanon_counit_diag 0, pgCanon_counit_diag 3]
+        norm_num [pgPair]
   refine ⟨Fus.dualAntipode_mul_of_isometricFusion σ hσ hIso,
     Fus.dualAntipode_one_of_hermitianCounit σ hσ (fun _ ↦ Matrix.of (fun _ _ ↦ (1 : ℂ)))
       (fun _ ↦ by ext a b; simp)
@@ -601,7 +820,10 @@ theorem pairGroupoid_canonical_weakHopf_and_haar :
           · subst hij
             rw [pgCanon_letter_eq_zero i k hik, TensorProduct.tmul_zero, map_zero, map_zero]
           · rw [pgCanon_letter_eq_zero i j hij, TensorProduct.zero_tmul, map_zero, map_zero],
-    hRight1, hLeft1,
+    hThird, hWeakUnitL, hWeakUnitR,
+    PreBialgebraDual.weakCounit_mul_left_of_weakUnit_comul σ hOrthIdem.1,
+    PreBialgebraDual.weakCounit_mul_right_of_weakUnit_comul σ hOrthIdem.2,
+    hNonHopf, hRight1, hLeft1,
     (Fus.weakHopfLeftHaar_unitBlockIntegral_iff σ 0).2 fun c i k ↦ by
       fin_cases c
       refine Finset.sum_congr rfl fun j _ ↦ ?_

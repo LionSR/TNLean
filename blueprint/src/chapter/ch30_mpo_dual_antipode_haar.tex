@@ -411,6 +411,106 @@ every hypothesis.
     block left-inverse relation of the complete zipper fusion family.
 \end{proof}
 
+\begin{definition}[Iterated multiplication, comultiplication, and triple-tensor duality]
+    \label{def:mpo_dual_triple_maps}
+    \leanok
+    \lean{MPOTensor.PreBialgebraDual.mul₃,
+        MPOTensor.PreBialgebraDual.comul₂,
+        MPOTensor.PreBialgebraDual.tripleTensorEquiv}
+    \uses{def:mpo_prebialgebra_dual}
+    For any $\C$-algebra $A$, the left-associated threefold multiplication is
+    $m_A^{(3)}:((A\otimes A)\otimes A)\to A$,
+    $(a\otimes b)\otimes c\mapsto abc$. For any $\C$-coalgebra $C$, the
+    iterated comultiplication is
+    $\Delta_C^{(2)}=(\Delta_C\otimes\id_C)\circ\Delta_C:C\to(C\otimes C)\otimes C$.
+    On the finite-dimensional dual $H=B^*$ of a boundary pre-bialgebra $B$,
+    triple-tensor duality is the canonical linear isomorphism
+    $\Phi_3:(H\otimes H)\otimes H\xrightarrow{\sim}((B\otimes B)\otimes B)^*$
+    sending $(f\otimes g)\otimes h$ to
+    $(x\otimes y)\otimes z\mapsto f(x)g(y)h(z)$.
+\end{definition}
+
+\begin{lemma}[Dual weak-unit, weak-counit, and third-antipode criteria]
+    \label{lem:mpo_dual_weak_hopf_axioms}
+    \leanok
+    \lean{MPOTensor.PreBialgebraDual.tripleTensorEquiv_injective_ext,
+        MPOTensor.PreBialgebraDual.tripleTensorEquiv_comul₂,
+        MPOTensor.PreBialgebraDual.weakUnit_comul_left_iff,
+        MPOTensor.PreBialgebraDual.weakUnit_comul_right_iff,
+        MPOTensor.PreBialgebraDual.weakCounit_mul_left_of_weakUnit_comul,
+        MPOTensor.PreBialgebraDual.weakCounit_mul_right_of_weakUnit_comul,
+        MPOTensor.PreBialgebraDual.thirdAntipode_dualMapOfEnd_iff,
+        MPOTensor.PreBialgebraDual.comul_one_ne_tmul_of_counit_mul_ne,
+        MPOTensor.PreBialgebraDual.weakUnit_comul_of_two_orth_idempotents,
+        MPOTensor.CompleteZipperFusionFamily.thirdAntipode_of_letter,
+        MPOTensor.CompleteZipperFusionFamily.weakUnit_comul_left_of_letter,
+        MPOTensor.CompleteZipperFusionFamily.weakUnit_comul_right_of_cocommutative}
+    \uses{def:mpo_dual_triple_maps,lem:mpo_dual_antipode_duality}
+    Let $B$ be a finite-dimensional pre-bialgebra with boundary star
+    involution $\sigma$ and dual pre-bialgebra $H=B^*$.
+    \begin{enumerate}
+        \item For every $f\in H$ and $x,y,z\in B$,
+              $\Phi_3(\Delta_H^{(2)}(f))((x\otimes y)\otimes z)=f(xyz)$, and
+              elements of $(H\otimes H)\otimes H$ are determined by their
+              evaluation under $\Phi_3$ on pure tensors
+              $(x\otimes y)\otimes z$.
+        \item The left and right weak-unit comultiplication laws in $H$,
+              \begin{align}
+                  (\Delta_H(1_H)\otimes 1_H)(1_H\otimes\Delta_H(1_H))
+                   & =\Delta_H^{(2)}(1_H), \\
+                  (1_H\otimes\Delta_H(1_H))(\Delta_H(1_H)\otimes 1_H)
+                   & =\Delta_H^{(2)}(1_H),
+                  \label{eq:mpo_dual_weak_unit_laws}
+              \end{align}
+              are equivalent respectively to the dual weak-counit identities
+              $\varepsilon_B(xyz)=\sum\varepsilon_B(xy_{(1)})\varepsilon_B(y_{(2)}z)$
+              and
+              $\varepsilon_B(xyz)=\sum\varepsilon_B(xy_{(2)})\varepsilon_B(y_{(1)}z)$
+              for all $x,y,z\in B$. For a complete zipper fusion family, the
+              left law reduces to checking on triples of letters
+              $(T^{i_1k_1},T^{i_2k_2},T^{i_3k_3})$, and when $B$ is
+              cocommutative on its spanning letters
+              $\tau(\Delta_B(T^{ik}))=\Delta_B(T^{ik})$ (equivalently $H$ is
+              commutative) the left law implies the right law.
+        \item Conversely, the left and right weak-unit comultiplication laws
+              in $B$ imply the left and right weak-counit multiplication laws
+              $\varepsilon_H(fgh)=\sum\varepsilon_H(fg_{(1)})\varepsilon_H(g_{(2)}h)$
+              and
+              $\varepsilon_H(fgh)=\sum\varepsilon_H(fg_{(2)})\varepsilon_H(g_{(1)}h)$
+              for all $f,g,h\in H$; in particular, both weak-unit laws hold in
+              any pre-bialgebra whose unit satisfies
+              $\Delta(1)=L_0\otimes L_0+L_3\otimes L_3$ for orthogonal
+              idempotents $L_0,L_3$ with $\Delta(L_j)=L_j\otimes L_j$.
+        \item For any linear map $S:B\to B$ and its dual $T=S^*:H\to H$, the
+              third weak-Hopf antipode axiom
+              $m_H^{(3)}((T\otimes\id_H\otimes T)\Delta_H^{(2)}(f))=T(f)$ for
+              all $f\in H$ is equivalent to
+              $m_B^{(3)}((S\otimes\id_B\otimes S)\Delta_B^{(2)}(x))=S(x)$ for
+              all $x\in B$, which on a complete zipper fusion family reduces to
+              checking on the spanning letters $T^{ik}$.
+        \item If $\varepsilon_B(xy)\neq\varepsilon_B(x)\varepsilon_B(y)$ for
+              some $x,y\in B$, then $\Delta_H(1_H)\neq 1_H\otimes 1_H$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:mpo_dual_triple_maps,lem:mpo_dual_antipode_duality}
+    Because $B$ is finite-dimensional, $\Phi_3$ is a linear equivalence and
+    pure tensors $(x\otimes y)\otimes z$ span $(B\otimes B)\otimes B$, giving
+    item~1. Evaluating $\Phi_3$ on both sides of
+    (\ref{eq:mpo_dual_weak_unit_laws}) via convolution duality turns
+    $\Delta_H(1_H)$ into $(a,b)\mapsto\varepsilon_B(ab)$ and $\Delta_H^{(2)}(1_H)$
+    into $(x,y,z)\mapsto\varepsilon_B(xyz)$, proving item~2; on a complete zipper
+    fusion family, trilinearity reduces the identity to the spanning letters
+    $T^{ik}$, and cocommutativity of $B$ identifies the two factorizations.
+    Item~3 is the dual calculation evaluating $f\otimes g\otimes h$ on
+    $\Delta_B^{(2)}(1_B)$; when $\Delta(1)=L_0\otimes L_0+L_3\otimes L_3$ with
+    orthogonal group-like idempotents, both sides of
+    (\ref{eq:mpo_dual_weak_unit_laws}) simplify to
+    $L_0\otimes L_0\otimes L_0+L_3\otimes L_3\otimes L_3$. Item~4 evaluates the
+    dualized threefold composition on arbitrary $x\in B$, and item~5 tests
+    $\Delta_H(1_H)$ and $1_H\otimes 1_H$ against $x\otimes y$.
+\end{proof}
+
 \begin{lemma}[Conjugated pair-groupoid model and antipode-axiom separation]
     \label{lem:mpo_dual_antipode_pair_groupoid}
     \leanok
@@ -421,7 +521,7 @@ every hypothesis.
         MPOTensor.CompleteZipperFusionFamily.pairGroupoid_canonical_weakHopf_and_haar,
         MPOTensor.CompleteZipperFusionFamily.pairGroupoid_nonunitary_counterexample,
         MPOTensor.CompleteZipperFusionFamily.pairGroupoid_unitary_nonisometric_counterexample}
-    \uses{thm:mpo_fusion_dual_antipode,thm:mpo_fusion_second_convolution,thm:mpo_fusion_haar_invariance}
+    \uses{thm:mpo_fusion_dual_antipode,thm:mpo_fusion_second_convolution,thm:mpo_fusion_haar_invariance,lem:mpo_dual_weak_hopf_axioms}
     For any invertible $2\times 2$ complex matrix $U$ with inverse $V=U^{-1}$,
     let $T_0^{(i,k)}=\delta_{ik}\,U E_{ab} V\in M_2(\C)$ on the four-letter
     alphabet indexed by pairs $(a,b)\in\Fin{2}\times\Fin{2}$, with counit
@@ -431,13 +531,17 @@ every hypothesis.
     complete zipper fusion family with $\sigma(T^{ik})=T^{ki}$ exhibiting three
     distinct regimes:
     \begin{enumerate}
-        \item \emph{Positive antipode and weak-Hopf Haar model ($U=V=I_2$).} On
-              the dual pre-bialgebra $H$, $T$ is an involutive, $*$-commuting,
-              unital algebra and coalgebra anti-homomorphism obeying
-              $m_H((\id\otimes T)\Delta_H(f))=\varepsilon_t(f)$ and
-              $m_H((T\otimes\id)\Delta_H(f))=\varepsilon_s(f)$ for all $f\in H$,
-              and $\Omega_0$ obeys both integral convolution identities and
-              two-sided weak-Hopf Haar invariance
+        \item \emph{Full $C^*$-weak-Hopf algebra and Haar model ($U=V=I_2$).}
+              On the dual pre-bialgebra $H$, $\Delta_H(1_H)\neq 1_H\otimes 1_H$
+              (genuine non-unital comultiplication), both weak-unit
+              comultiplication laws and both weak-counit multiplication laws
+              hold, $T$ is an involutive, $*$-commuting, unital algebra and
+              coalgebra anti-homomorphism obeying all three weak-Hopf antipode
+              axioms ($m_H((\id\otimes T)\Delta_H(f))=\varepsilon_t(f)$,
+              $m_H((T\otimes\id)\Delta_H(f))=\varepsilon_s(f)$, and
+              $m_H^{(3)}((T\otimes\id\otimes T)\Delta_H^{(2)}(f))=T(f)$ for
+              all $f\in H$), and $\Omega_0$ obeys both integral convolution
+              identities and two-sided weak-Hopf Haar invariance
               $f\,\Omega_0=\varepsilon_t(f)\,\Omega_0$ and
               $\Omega_0\,f=\Omega_0\,\varepsilon_s(f)$.
         \item \emph{Non-unitary bond gauge ($U=\bigl(\begin{smallmatrix}1 & \mathrm{i}\\0 & 1\end{smallmatrix}\bigr)$).}
@@ -451,7 +555,7 @@ every hypothesis.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_dual_antipode_duality,thm:mpo_fusion_dual_antipode,thm:mpo_fusion_second_convolution,thm:mpo_fusion_haar_invariance}
+    \uses{lem:mpo_dual_antipode_duality,thm:mpo_fusion_dual_antipode,thm:mpo_fusion_second_convolution,thm:mpo_fusion_haar_invariance,lem:mpo_dual_weak_hopf_axioms}
     Conjugating the canonical pair-groupoid fusion synthesis and analysis by
     $U\otimes U$ and $V\otimes V$ preserves zipper closure, completeness, and
     the counit $\varepsilon(T^{ik})=\delta_{ik}$, while
@@ -462,11 +566,21 @@ every hypothesis.
     Theorems~\ref{thm:mpo_fusion_dual_antipode}
     and~\ref{thm:mpo_fusion_second_convolution} give anti-multiplicativity,
     unitality, involution, star-commutation, and both integral convolution
-    identities; evaluating the letter identities directly verifies
-    $m_H((\id\otimes T)\Delta_H(f))=\varepsilon_t(f)$ and
-    $m_H((T\otimes\id)\Delta_H(f))=\varepsilon_s(f)$ via
-    Lemma~\ref{lem:mpo_dual_antipode_duality}, and two-sided weak-Hopf Haar
-    invariance via Theorem~\ref{thm:mpo_fusion_haar_invariance}. At
+    identities. Direct letter evaluation verifies
+    $m_H((\id\otimes T)\Delta_H(f))=\varepsilon_t(f)$,
+    $m_H((T\otimes\id)\Delta_H(f))=\varepsilon_s(f)$, and the third antipode
+    axiom via Lemmas~\ref{lem:mpo_dual_antipode_duality}
+    and~\ref{lem:mpo_dual_weak_hopf_axioms}, together with two-sided weak-Hopf
+    Haar invariance via Theorem~\ref{thm:mpo_fusion_haar_invariance}. On the
+    matrix-unit letters $T^{i,i}=E_{ab}$, $\Delta_B(1_B)=E_{00}\otimes E_{00}+E_{11}\otimes E_{11}$
+    yields both weak-counit multiplication laws in $H$ via
+    Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(3); direct evaluation of
+    $\varepsilon_B(E_{ab}E_{cd}E_{ef})$ confirms the left weak-unit law in $H$,
+    and cocommutativity of $B$ on the diagonal letters $T^{i,i}$ yields the
+    right weak-unit law via Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(2); and
+    $\varepsilon_B(E_{00}E_{11})=0\neq 1=\varepsilon_B(E_{00})\varepsilon_B(E_{11})$
+    proves $\Delta_H(1_H)\neq 1_H\otimes 1_H$ via
+    Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(5). At
     $U=\bigl(\begin{smallmatrix}1 & \mathrm{i}\\0 & 1\end{smallmatrix}\bigr)$,
     $G=\bigl(\begin{smallmatrix}1 & -2\mathrm{i}\\0 & 1\end{smallmatrix}\bigr)$
     is non-unitary, so evaluating $S^2$ on $E_{01}$ gives $S^2\neq\id_B$,
