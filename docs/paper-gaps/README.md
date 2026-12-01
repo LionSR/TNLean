@@ -2019,7 +2019,8 @@ Tracked in [#9847](https://github.com/LionSR/TNLean/issues/9847).
   over a type of linear-algebra queries, each charged a declared polynomial
   cost in the dimensions of its arguments; correctness, query-level bond
   certification (including the span bond growth `|S₁| max(1, b)` for Schmidt
-  trimming on both Gaussian and sampled routes), and the polynomial bound hold
+  trimming on every valid-oracle Gaussian run and on good-word valid-oracle
+  sampled runs with `b ≥ q^{2κ} max(1, m_L)`), and the polynomial bound hold
   for every valid oracle (any solver returning optimal solutions of the convex
   programs, nets of the required radius and cut decompositions of the filters);
   costs and exact arithmetic are declared, not derived, as in the source.
