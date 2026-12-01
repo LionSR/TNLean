@@ -3,7 +3,8 @@
 
 Let $d>0$ and let $\omega$ be a nearest-neighbour star-automorphism of the
 homogeneous chain. The following uses the fixed nearest-neighbour cell
-presentation. The site-dependent source setting is recorded separately in
+presentation. The full site-dependent source setting is developed in
+Subsection~\ref{sec:qca_site_dependent_gnvw_index}, resolving
 \cite{gap:gnvw12_site_dependent_adjacent_generation_scope}.
 
 \begin{definition}[The fixed-cut GNVW index]
@@ -209,4 +210,525 @@ presentation. The site-dependent source setting is recorded separately in
     matrix size $d^2$; the companion product identity makes the scalar
     factor's matrix size one. Substitution into the already derived index
     ratios proves both values without any composition or inversion law.
+\end{proof}
+
+\subsection{Site-dependent chains and the general GNVW index}
+\label{sec:qca_site_dependent_gnvw_index}
+
+Let $d\colon\mathbb Z\to\mathbb N_{>0}$ be an arbitrary assignment of positive
+local dimensions along the integer chain, as in
+\cite[Section~5.2, lines~557--600, and Section~7.2, lines~1251--1329]{Gross2012IndexTheory}.
+No uniformity or translation covariance is assumed.
+
+\begin{definition}[Site-dependent finite-region observable algebras]
+    \label{def:qca_site_dependent_local_algebras}
+    \lean{SiteDependentChain.Config,
+        SiteDependentChain.LocalAlgebra,
+        SiteDependentChain.localInclusion,
+        SiteDependentChain.bipartiteLocalAlgebraEquiv,
+        SiteDependentChain.tripartiteLocalAlgebraEquiv}
+    \leanok
+    For each finite region $\Lambda\subset\mathbb Z$, let
+    \begin{align}
+        \mathcal C_d(\Lambda)
+         & =\prod_{y\in\Lambda}\{0,\dots,d(y)-1\}, &
+        \mathcal A_\Lambda(d)
+         & =M_{\mathcal C_d(\Lambda)}(\mathbb C)
+        \label{eq:qca_sd_local_algebras}
+    \end{align}
+    be the configuration space and finite-region matrix $C^*$-algebra. For
+    $\Lambda\subseteq\Gamma$, tensoring with the identity on
+    $\Gamma\setminus\Lambda$ defines the canonical unital star-algebra
+    inclusion $\iota_{\Lambda\subseteq\Gamma}\colon\mathcal A_\Lambda(d)\to\mathcal A_\Gamma(d)$.
+    Disjoint unions $\Lambda\sqcup\Gamma$ and triples
+    $\Lambda\sqcup\Gamma\sqcup\Delta$ induce the ordered bipartite and
+    tripartite coordinate star-algebra isomorphisms.
+\end{definition}
+
+\begin{lemma}[Properties of the site-dependent finite-region inclusions]
+    \label{lem:qca_site_dependent_local_inclusions}
+    \lean{SiteDependentChain.card_config,
+        SiteDependentChain.card_config_pair,
+        SiteDependentChain.localInclusion_injective,
+        SiteDependentChain.localInclusion_norm,
+        SiteDependentChain.localInclusion_refl,
+        SiteDependentChain.localInclusion_trans,
+        SiteDependentChain.localInclusion_commute_of_disjoint,
+        SiteDependentChain.bipartiteLocalAlgebraEquiv_localInclusion_left,
+        SiteDependentChain.bipartiteLocalAlgebraEquiv_localInclusion_right,
+        SiteDependentChain.tripartiteLocalAlgebraEquiv_localInclusion_left,
+        SiteDependentChain.tripartiteLocalAlgebraEquiv_localInclusion_right}
+    \leanok
+    \uses{def:qca_site_dependent_local_algebras}
+    Every finite region $\Lambda\subset\mathbb Z$ has configuration count
+    \begin{align}
+        |\mathcal C_d(\Lambda)| & =\prod_{y\in\Lambda}d(y),
+        \label{eq:qca_sd_card_config}
+    \end{align}
+    and in particular $|\mathcal C_d(\{a,b\})|=d(a)d(b)$ for $a\ne b$. The
+    canonical inclusions $\iota_{\Lambda\subseteq\Gamma}$ are injective,
+    $C^*$-norm-preserving, functorial, and map disjoint subregions to commuting
+    subalgebras. Under the bipartite and tripartite coordinate isomorphisms,
+    the inclusions of factors correspond to the left and right Kronecker
+    embeddings and overlapping tensor lifts.
+\end{lemma}
+\begin{proof}\leanok
+    Cardinality of a finite dependent product equals the product of the fiber
+    cardinalities. Injectivity follows because every local dimension is
+    positive, so every complementary region admits at least one configuration;
+    an injective star-homomorphism between $C^*$-algebras is isometric.
+    Functoriality, disjoint commutation, and the bipartite and tripartite
+    coordinate formulas are checked entrywise on configurations.
+\end{proof}
+
+\begin{definition}[Site-dependent algebraic and quasi-local $C^*$-algebras]
+    \label{def:qca_site_dependent_quasi_local}
+    \lean{SiteDependentChain.AlgebraicLocalAlgebra,
+        SiteDependentChain.localObservable,
+        SiteDependentChain.algebraicLocalAlgebraLift,
+        SiteDependentChain.QuasiLocalAlgebra,
+        SiteDependentChain.algebraicToQuasiLocal,
+        SiteDependentChain.quasiLocalObservable,
+        SiteDependentChain.matrixToQuasiLocalObservable,
+        SiteDependentChain.bipartiteMatrixToQuasiLocalObservable,
+        SiteDependentChain.QuasiLocalSupportedIn}
+    \leanok
+    \uses{def:qca_site_dependent_local_algebras,lem:qca_site_dependent_local_inclusions}
+    The algebraic local algebra $\mathcal A_{\mathrm{loc}}(d)$ is the directed
+    limit of $\{\mathcal A_\Lambda(d)\}_{\Lambda\Subset\mathbb Z}$ along the
+    canonical inclusions, equipped with the unique well-defined $C^*$-norm
+    inherited from the finite regions. Its metric completion is the
+    site-dependent quasi-local $C^*$-algebra $\mathcal A(d)$, with canonical
+    region embeddings $\iota_\Lambda\colon\mathcal A_\Lambda(d)\to\mathcal A(d)$,
+    bipartite coordinate embeddings, and finite-region support condition.
+\end{definition}
+
+\begin{lemma}[Isometric embeddings, density, and disjoint commutation]
+    \label{lem:qca_site_dependent_quasi_local_properties}
+    \lean{SiteDependentChain.localObservable_localInclusion,
+        SiteDependentChain.localObservable_injective,
+        SiteDependentChain.algebraicLocalAlgebraLift_localObservable,
+        SiteDependentChain.algebraicLocalAlgebra_starAlgHom_ext,
+        SiteDependentChain.norm_quasiLocalObservable,
+        SiteDependentChain.quasiLocalObservable_isometry,
+        SiteDependentChain.quasiLocalObservable_injective,
+        SiteDependentChain.quasiLocalObservable_localInclusion,
+        SiteDependentChain.dense_iUnion_range_quasiLocalObservable,
+        SiteDependentChain.quasiLocalObservable_commute_of_disjoint,
+        SiteDependentChain.QuasiLocalSupportedIn.commute_of_disjoint,
+        SiteDependentChain.bipartiteMatrixToQuasiLocalObservable_leftKroneckerEmbed,
+        SiteDependentChain.bipartiteMatrixToQuasiLocalObservable_rightKroneckerEmbed}
+    \leanok
+    \uses{def:qca_site_dependent_quasi_local}
+    The finite-region embeddings $\iota_\Lambda\colon\mathcal A_\Lambda(d)\to\mathcal A(d)$
+    are compatible with inclusions, isometric, and injective; their union is
+    dense in $\mathcal A(d)$; observables supported in disjoint finite regions
+    commute; and the bipartite coordinate embedding intertwines left and right
+    Kronecker embeddings with $\iota_\Lambda$ and $\iota_\Gamma$.
+\end{lemma}
+\begin{proof}\leanok
+    Compatibility, injectivity, and the universal property are immediate from
+    the directed-limit construction and injectivity of the connecting maps.
+    Isometry of $\iota_\Lambda$ follows from the $C^*$-norm on
+    $\mathcal A_{\mathrm{loc}}(d)$ and isometric completion. Density follows
+    from density of $\mathcal A_{\mathrm{loc}}(d)$ in its completion, and
+    disjoint commutation and bipartite factor formulas lift directly from
+    Lemma~\ref{lem:qca_site_dependent_local_inclusions}.
+\end{proof}
+
+\begin{theorem}[Even-pair generation and scalar center of $\mathcal A(d)$]
+    \label{thm:qca_site_dependent_generation_and_center}
+    \lean{SiteDependentChain.range_localObservable_union,
+        SiteDependentChain.iSup_range_localObservable_evenPair,
+        SiteDependentChain.existsUnique_eq_smul_one_of_commute,
+        SiteDependentChain.quasiLocalAlgebra_center_eq_bot,
+        SiteDependentChain.commute_of_forall_commute_image_evenPair}
+    \leanok
+    \uses{lem:qca_site_dependent_quasi_local_properties}
+    The finite-region subalgebras satisfy
+    $\mathcal A_{\Lambda\cup\Gamma}=\mathcal A_\Lambda\vee\mathcal A_\Gamma$,
+    so the even-pair algebras $\{\mathcal A_{E_x}(d)\}_{x\in\mathbb Z}$
+    generate $\mathcal A_{\mathrm{loc}}(d)$ algebraically. The center of
+    $\mathcal A(d)$ is scalar:
+    \begin{align}
+        Z\bigl(\mathcal A(d)\bigr) & =\mathbb C I.
+        \label{eq:qca_sd_scalar_center}
+    \end{align}
+    Consequently, for any star-automorphism $\omega$ of $\mathcal A(d)$, an
+    element commuting with $\omega(\mathcal A_{E_x}(d))$ for every
+    $x\in\mathbb Z$ commutes with all of $\mathcal A(d)$ and is therefore
+    scalar.
+\end{theorem}
+\begin{proof}\leanok
+    Any union of two finite regions splits into disjoint pieces whose matrix
+    units multiply to all matrix units of the union, and every finite subset of
+    $\mathbb Z$ lies in a finite union of even pairs $E_x=\{2x,2x+1\}$. For
+    (\ref{eq:qca_sd_scalar_center}), suppose $X\in\mathcal A(d)$ commutes with
+    all local observables. Given $\varepsilon>0$, choose a local approximation
+    $Y\in\iota_\Gamma(\mathcal A_\Gamma(d))$ with $\|X-Y\|<\varepsilon$.
+    Averaging $U Y U^*$ over the discrete Weyl unitary basis on $\Gamma$
+    produces a scalar multiple of the identity, while each unitary commutes
+    with $X$, yielding $\|X-cI\|\le 2\varepsilon$; letting $\varepsilon\to 0$
+    shows $X\in\mathbb C I$. The final commutant criterion follows by
+    continuity and density of $\mathcal A_{\mathrm{loc}}(d)$ in
+    $\mathcal A(d)$ together with surjectivity of $\omega$.
+\end{proof}
+
+\begin{definition}[Finite-range propagation and local restrictions]
+    \label{def:qca_site_dependent_propagation}
+    \lean{SiteDependentChain.PropagatesWithin,
+        SiteDependentChain.PropagatesWithin.localRestriction,
+        SiteDependentChain.PropagatesWithin.localRestrictionTo}
+    \leanok
+    \uses{def:qca_site_dependent_quasi_local,lem:qca_site_dependent_quasi_local_properties}
+    A star-automorphism $\omega$ of $\mathcal A(d)$ propagates within a finite
+    neighbourhood $\mathcal N\subset\mathbb Z$ if
+    \begin{align}
+        \omega\bigl(\iota_\Lambda(\mathcal A_\Lambda(d))\bigr)
+         & \subseteq\iota_{\Lambda+\mathcal N}(\mathcal A_{\Lambda+\mathcal N}(d))
+        \label{eq:qca_sd_propagation}
+    \end{align}
+    for every finite region $\Lambda\subset\mathbb Z$. Injectivity of
+    $\iota_{\Lambda+\mathcal N}$ uniquely determines the finite-region
+    restriction homomorphism $\mathcal A_\Lambda(d)\to\mathcal A_{\Lambda+\mathcal N}(d)$
+    and its transport to any equal target region.
+\end{definition}
+
+\begin{definition}[Site-dependent support algebras and their global join]
+    \label{def:qca_site_dependent_support_algebras}
+    \lean{SiteDependentChain.PropagatesWithin.evenPairLocalImage,
+        SiteDependentChain.PropagatesWithin.evenSupportAlgebra,
+        SiteDependentChain.PropagatesWithin.oddSupportAlgebra,
+        SiteDependentChain.PropagatesWithin.embeddedEvenSupportAlgebra,
+        SiteDependentChain.PropagatesWithin.embeddedOddSupportAlgebra,
+        SiteDependentChain.PropagatesWithin.embeddedSupportAlgebra,
+        SiteDependentChain.PropagatesWithin.supportAlgebraJoin}
+    \leanok
+    \uses{def:qca_site_dependent_propagation,def:qca_left_support_algebra,def:qca_right_support_algebra}
+    For a nearest-neighbour automorphism $\omega$ propagating within
+    $\{-1,0,1\}$, let $E_x=\{2x,2x+1\}$, $L_x=\{2x-1,2x\}$, and
+    $P_x=\{2x+1,2x+2\}$, so that
+    $E_x+\{-1,0,1\}=L_x\sqcup P_x$. Expressing the local image of
+    $\mathcal A_{E_x}(d)$ in ordered $L_x\times P_x$ matrix coordinates
+    defines the left and right support algebras
+    \begin{align}
+        \mathcal R_{2x}
+         & =\operatorname{Spp}_{\mathrm L}\bigl(\omega(\mathcal A_{E_x}(d))\bigr)
+        \subseteq\mathcal A_{L_x}(d),\notag                                       \\
+        \mathcal R_{2x+1}
+         & =\operatorname{Spp}_{\mathrm R}\bigl(\omega(\mathcal A_{E_x}(d))\bigr)
+        \subseteq\mathcal A_{P_x}(d),
+        \label{eq:qca_sd_support_algebras}
+    \end{align}
+    their canonical embeddings $\widehat{\mathcal R}_y\subset\mathcal A(d)$
+    indexed by $y\in\mathbb Z$, and their global algebraic join
+    $\bigvee_{y\in\mathbb Z}\widehat{\mathcal R}_y$. This is equation~RR2x of
+    \cite[lines~1251--1266]{Gross2012IndexTheory}.
+\end{definition}
+
+\begin{lemma}[Localization and two-sided support containment]
+    \label{lem:qca_site_dependent_support_localization}
+    \lean{SiteDependentChain.PropagatesWithin.quasiLocalObservable_localRestriction,
+        SiteDependentChain.PropagatesWithin.quasiLocalObservable_localRestrictionTo,
+        SiteDependentChain.PropagatesWithin.evenPairLocalImage_le_support_kroneckerSubmodule,
+        SiteDependentChain.PropagatesWithin.embeddedSupportAlgebra_even,
+        SiteDependentChain.PropagatesWithin.embeddedSupportAlgebra_odd,
+        SiteDependentChain.PropagatesWithin.embeddedSupportAlgebra_supportedIn}
+    \leanok
+    \uses{def:qca_site_dependent_support_algebras,lem:qca_site_dependent_quasi_local_properties}
+    The local restriction intertwines $\omega$ with the canonical embeddings,
+    the local image of $\mathcal A_{E_x}(d)$ lies in the Kronecker product
+    $\mathcal R_{2x}\otimes\mathcal R_{2x+1}$, and each embedded support
+    algebra $\widehat{\mathcal R}_{2x}$ (respectively
+    $\widehat{\mathcal R}_{2x+1}$) is supported in $L_x$ (respectively $P_x$).
+\end{lemma}
+\begin{proof}\leanok
+    Intertwining follows by construction of the local restriction from
+    (\ref{eq:qca_sd_propagation}). Two-sided support containment is the general
+    matrix support-algebra containment applied to the bipartite local image,
+    and support localization follows from the region of each canonical
+    embedding.
+\end{proof}
+
+\begin{theorem}[Pairwise commutation and norm-closed generation]
+    \label{thm:qca_site_dependent_support_commutation_generation}
+    \lean{SiteDependentChain.PropagatesWithin.embeddedSupportAlgebra_pairwise_commute,
+        SiteDependentChain.PropagatesWithin.quasiLocalObservable_evenPair_mem_adjacentSupportJoin,
+        SiteDependentChain.PropagatesWithin.supportAlgebraJoin_topologicalClosure_eq_top,
+        SiteDependentChain.PropagatesWithin.commute_of_forall_commute_embeddedSupportAlgebra,
+        SiteDependentChain.PropagatesWithin.adjacentSupportJoin_commute}
+    \leanok
+    \uses{lem:qca_site_dependent_support_localization,thm:qca_site_dependent_generation_and_center}
+    For distinct integers $y\ne z$, every element of $\widehat{\mathcal R}_y$
+    commutes with every element of $\widehat{\mathcal R}_z$. Moreover,
+    $\omega(\mathcal A_{E_x}(d))\subseteq\widehat{\mathcal R}_{2x}\vee\widehat{\mathcal R}_{2x+1}$
+    for every $x\in\mathbb Z$, distinct adjacent joins
+    $\widehat{\mathcal R}_{2x}\vee\widehat{\mathcal R}_{2x+1}$ and
+    $\widehat{\mathcal R}_{2y}\vee\widehat{\mathcal R}_{2y+1}$ ($x\ne y$)
+    commute, and the global join $\bigvee_{y\in\mathbb Z}\widehat{\mathcal R}_y$
+    is norm-dense in $\mathcal A(d)$. In particular, any element of
+    $\mathcal A(d)$ commuting with every $\widehat{\mathcal R}_y$ commutes with
+    all of $\mathcal A(d)$.
+\end{theorem}
+\begin{proof}\leanok
+    Two support regions are either disjoint, in which case commutation follows
+    from disjoint locality, or they coincide as $P_x=L_{x+1}$ for consecutive
+    indices $2x+1$ and $2x+2$, in which case commutation is obtained inside the
+    tripartite region $L_x\sqcup P_x\sqcup P_{x+1}$ because
+    $\omega(\mathcal A_{E_x}(d))$ and $\omega(\mathcal A_{E_{x+1}}(d))$
+    commute. Two-sided support containment places each image
+    $\omega(\mathcal A_{E_x}(d))$ inside
+    $\widehat{\mathcal R}_{2x}\vee\widehat{\mathcal R}_{2x+1}$. By
+    Theorem~\ref{thm:qca_site_dependent_generation_and_center}, the even-pair
+    images generate a dense star-subalgebra of $\mathcal A(d)$, so the global
+    join of all support algebras is dense and its commutant is the global
+    center.
+\end{proof}
+
+\begin{theorem}[Scalar centers and full-matrix factor classification]
+    \label{thm:qca_site_dependent_support_factors}
+    \lean{SiteDependentChain.PropagatesWithin.embeddedSupportAlgebra_isCentral,
+        SiteDependentChain.PropagatesWithin.evenSupportAlgebra_isCentral,
+        SiteDependentChain.PropagatesWithin.oddSupportAlgebra_isCentral,
+        SiteDependentChain.PropagatesWithin.exists_evenSupportAlgebra_matrix,
+        SiteDependentChain.PropagatesWithin.exists_oddSupportAlgebra_matrix}
+    \leanok
+    \uses{thm:qca_site_dependent_support_commutation_generation,thm:qca_site_dependent_generation_and_center,thm:qca_central_star_subalgebra_matrix}
+    Every site-dependent support algebra has scalar center
+    $Z(\mathcal R_y)=\mathbb C I$ and is star-algebra isomorphic to a full
+    complex matrix algebra $M_{r(y)}(\mathbb C)$ of positive size $r(y)\ge 1$.
+\end{theorem}
+\begin{proof}\leanok
+    An element of the center of $\widehat{\mathcal R}_y$ commutes with
+    $\widehat{\mathcal R}_y$ by centrality and with every $\widehat{\mathcal R}_z$
+    ($z\ne y$) by Theorem~\ref{thm:qca_site_dependent_support_commutation_generation},
+    hence lies in the scalar center of $\mathcal A(d)$ by
+    Theorem~\ref{thm:qca_site_dependent_generation_and_center}. Faithfulness of
+    the canonical region inclusions transfers scalar centrality to the finite
+    matrix subalgebras $\mathcal R_{2x}$ and $\mathcal R_{2x+1}$, and the
+    central star-subalgebra classification
+    (Theorem~\ref{thm:qca_central_star_subalgebra_matrix}) provides a full
+    matrix presentation of positive size for each factor.
+\end{proof}
+
+\begin{definition}[Matrix presentations of adjacent support joins]
+    \label{def:qca_site_dependent_adjacent_join_matrix_equiv}
+    \lean{SiteDependentChain.PropagatesWithin.adjacentSupportJoinMatrixEquiv,
+        SiteDependentChain.PropagatesWithin.physicalPairSupportJoinMatrixEquiv}
+    \leanok
+    \uses{thm:qca_site_dependent_support_factors,thm:qca_commuting_full_matrix_product}
+    Given positive full-matrix presentations of two commuting adjacent support
+    factors $\widehat{\mathcal R}_{2x}\cong M_r(\mathbb C)$ and
+    $\widehat{\mathcal R}_{2x+1}\cong M_s(\mathbb C)$ (respectively
+    $\widehat{\mathcal R}_{2x+1}\cong M_r(\mathbb C)$ and
+    $\widehat{\mathcal R}_{2x+2}\cong M_s(\mathbb C)$), their commuting join is
+    equipped with the canonical star-algebra isomorphism to
+    $M_r(\mathbb C)\otimes_{\mathbb C} M_s(\mathbb C)\cong M_{rs}(\mathbb C)$.
+\end{definition}
+
+\begin{theorem}[Site-dependent adjacent generation and dimension identities]
+    \label{thm:qca_site_dependent_adjacent_generation}
+    \lean{SiteDependentChain.PropagatesWithin.range_image_evenPair_eq_adjacentSupportJoin,
+        SiteDependentChain.PropagatesWithin.adjacentSupportJoin_eq_range_rightPair,
+        SiteDependentChain.PropagatesWithin.adjacentSupportJoin_eq_range_leftPair,
+        SiteDependentChain.PropagatesWithin.evenSupportAlgebra_matrixSize_mul_odd,
+        SiteDependentChain.PropagatesWithin.oddSupportAlgebra_matrixSize_mul_even_add_one,
+        SiteDependentChain.PropagatesWithin.oddSupportAlgebra_sub_one_matrixSize_mul_even,
+        SiteDependentChain.PropagatesWithin.exists_supportAlgebra_matrixSizes_mul}
+    \leanok
+    \uses{def:qca_site_dependent_adjacent_join_matrix_equiv,thm:qca_site_dependent_support_commutation_generation,thm:qca_site_dependent_generation_and_center}
+    For every $x\in\mathbb Z$, both adjacent-generation identities hold in
+    $\mathcal A(d)$:
+    \begin{align}
+        \omega\bigl(\mathcal A_{E_x}(d)\bigr)
+         & =\widehat{\mathcal R}_{2x}\vee\widehat{\mathcal R}_{2x+1},\notag \\
+        \widehat{\mathcal R}_{2x+1}\vee\widehat{\mathcal R}_{2x+2}
+         & =\iota_{P_x}\bigl(\mathcal A_{P_x}(d)\bigr),\notag               \\
+        \widehat{\mathcal R}_{2x-1}\vee\widehat{\mathcal R}_{2x}
+         & =\iota_{L_x}\bigl(\mathcal A_{L_x}(d)\bigr).
+        \label{eq:qca_sd_adjacent_generation}
+    \end{align}
+    Consequently, there exists a coherent family of positive integers
+    $r\colon\mathbb Z\to\mathbb N_{>0}$ with
+    $\mathcal R_y\cong M_{r(y)}(\mathbb C)$ satisfying, for every
+    $x\in\mathbb Z$,
+    \begin{align}
+        r(2x)\,r(2x+1)   & =d(2x)\,d(2x+1),\notag   \\
+        r(2x+1)\,r(2x+2) & =d(2x+1)\,d(2x+2),\notag \\
+        r(2x-1)\,r(2x)   & =d(2x-1)\,d(2x).
+        \label{eq:qca_sd_dimension_identities}
+    \end{align}
+    These are equations~AARReven and~AARRodd and their size identities in
+    \cite[lines~1276--1318]{Gross2012IndexTheory}.
+\end{theorem}
+\begin{proof}\leanok
+    By Definition~\ref{def:qca_site_dependent_adjacent_join_matrix_equiv}, both
+    $\widehat{\mathcal R}_{2x}\vee\widehat{\mathcal R}_{2x+1}$ and
+    $\widehat{\mathcal R}_{2x+1}\vee\widehat{\mathcal R}_{2x+2}$ are full
+    complex matrix algebras. For the first equality in
+    (\ref{eq:qca_sd_adjacent_generation}), an element of
+    $\widehat{\mathcal R}_{2x}\vee\widehat{\mathcal R}_{2x+1}$ commuting with
+    $\omega(\mathcal A_{E_x}(d))$ also commutes with every other
+    $\omega(\mathcal A_{E_y}(d))$ ($y\ne x$) by
+    Theorem~\ref{thm:qca_site_dependent_support_commutation_generation}, hence
+    is scalar by Theorem~\ref{thm:qca_site_dependent_generation_and_center}; a
+    unital star-embedding between full matrix algebras with scalar relative
+    commutant is surjective. For the second equality, an element of
+    $\iota_{P_x}(\mathcal A_{P_x}(d))$ commuting with
+    $\widehat{\mathcal R}_{2x+1}\vee\widehat{\mathcal R}_{2x+2}$ commutes with
+    all remaining support algebras by disjoint locality and is therefore scalar
+    by Theorem~\ref{thm:qca_site_dependent_support_commutation_generation},
+    giving surjectivity onto $\iota_{P_x}(\mathcal A_{P_x}(d))$; shifting
+    $x\mapsto x-1$ yields the $L_x$ form since $P_{x-1}=L_x$. Comparing matrix
+    sizes across these star-algebra isomorphisms yields
+    (\ref{eq:qca_sd_dimension_identities}).
+\end{proof}
+
+\begin{definition}[The site-dependent GNVW index]
+    \label{def:qca_site_dependent_gnvw_index}
+    \lean{SiteDependentChain.PropagatesWithin.supportAlgebraMatrixSize,
+        SiteDependentChain.PropagatesWithin.gnvwIndex}
+    \leanok
+    \uses{thm:qca_site_dependent_adjacent_generation}
+    Let $r\colon\mathbb Z\to\mathbb N_{>0}$ be the coherent positive
+    matrix-size family of the support factors from
+    Theorem~\ref{thm:qca_site_dependent_adjacent_generation}. Define the
+    site-dependent GNVW index by
+    \begin{align}
+        \operatorname{ind}(\omega)
+         & =\frac{r(0)}{d(0)}\in\mathbb Q_{>0}.
+        \label{eq:qca_sd_gnvw_index_def}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Site independence of the general GNVW index]
+    \label{thm:qca_site_dependent_gnvw_index}
+    \lean{SiteDependentChain.PropagatesWithin.supportAlgebraMatrixSize_spec,
+        SiteDependentChain.PropagatesWithin.supportAlgebraMatrixSize_ratio_even_add_one,
+        SiteDependentChain.PropagatesWithin.coe_gnvwIndex_eq_even,
+        SiteDependentChain.PropagatesWithin.gnvwIndex_ratio_eq,
+        SiteDependentChain.PropagatesWithin.coe_gnvwIndex_eq_odd,
+        SiteDependentChain.PropagatesWithin.coe_gnvwIndex_eq_next_even,
+        SiteDependentChain.PropagatesWithin.supportAlgebraMatrixSize_even_eq_of_equiv,
+        SiteDependentChain.PropagatesWithin.supportAlgebraMatrixSize_odd_eq_of_equiv,
+        SiteDependentChain.PropagatesWithin.coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv,
+        SiteDependentChain.PropagatesWithin.coe_gnvwIndex_eq_of_oddSupportAlgebra_equiv}
+    \leanok
+    \uses{def:qca_site_dependent_gnvw_index}
+    For every integer cut $x\in\mathbb Z$,
+    \begin{align}
+        \operatorname{ind}(\omega)
+         & =\frac{r(2x)}{d(2x)}
+        =\frac{d(2x+1)}{r(2x+1)}
+        =\frac{r(2x+2)}{d(2x+2)}\in\mathbb Q_{>0}.
+        \label{eq:qca_sd_gnvw_index_dimtransfer}
+    \end{align}
+    Moreover, the matrix sizes $r(2x)$ and $r(2x+1)$ and the index
+    $\operatorname{ind}(\omega)$ are independent of the choice of cut and of
+    the chosen full-matrix presentation of any support factor. This is
+    equation~dimtransfer of
+    \cite[lines~1317--1329]{Gross2012IndexTheory} in full site-dependent
+    generality.
+\end{theorem}
+\begin{proof}\leanok
+    Dividing the first two identities of (\ref{eq:qca_sd_dimension_identities})
+    by the positive integers $d(2x)r(2x+1)$ and $d(2x+2)r(2x+1)$ gives
+    $r(2x)/d(2x)=d(2x+1)/r(2x+1)=r(2x+2)/d(2x+2)$ for every $x\in\mathbb Z$.
+    Two-sided integer induction starting at $x=0$ therefore shows that
+    $r(2x)/d(2x)=r(0)/d(0)$ for all $x\in\mathbb Z$, proving
+    (\ref{eq:qca_sd_gnvw_index_dimtransfer}). Uniqueness of the matrix size of
+    a complex matrix algebra up to star-algebra isomorphism gives invariance
+    under arbitrary full-matrix presentations of $\mathcal R_{2x}$ and
+    $\mathcal R_{2x+1}$.
+\end{proof}
+
+\begin{definition}[Homogeneous-to-site-dependent chain isomorphism]
+    \label{def:qca_site_dependent_homogeneous_equiv}
+    \lean{SiteDependentChain.homogQuasiLocalEquiv}
+    \leanok
+    \uses{def:qca_site_dependent_quasi_local,def:qca_quasi_local_algebra}
+    For any finite nonempty on-site alphabet $\alpha$ of cardinality $d$, the
+    constant-dimension site-dependent quasi-local algebra $\mathcal A(d)$ is
+    canonically star-algebra isomorphic to the homogeneous spin-chain
+    quasi-local algebra over $\alpha$.
+\end{definition}
+
+\begin{theorem}[Recovery of the homogeneous GNVW index]
+    \label{thm:qca_site_dependent_homogeneous_specialization}
+    \lean{SiteDependentChain.homogQuasiLocalEquiv_quasiLocalObservable,
+        SiteDependentChain.propagatesWithin_homogConjugate,
+        SiteDependentChain.gnvwIndex_homogConjugate_eq}
+    \leanok
+    \uses{def:qca_site_dependent_homogeneous_equiv,thm:qca_site_dependent_gnvw_index,thm:qca_gnvw_index_dimtransfer}
+    Conjugating any nearest-neighbour star-automorphism $\omega$ of the
+    homogeneous chain by the canonical isomorphism of
+    Definition~\ref{def:qca_site_dependent_homogeneous_equiv} produces a
+    nearest-neighbour star-automorphism $\tilde\omega$ of the constant-profile
+    site-dependent chain whose general GNVW index coincides identically with
+    the homogeneous index:
+    \begin{align}
+        \operatorname{ind}(\tilde\omega) & =\operatorname{ind}(\omega).
+        \label{eq:qca_sd_homogeneous_recovery}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    The canonical isomorphism intertwines every finite-region embedding, so it
+    transports finite-range propagation and identifies the ordered bipartite
+    image of $\mathcal A_{E_0}$ and its left support algebra up to matrix
+    reindexing. By Theorem~\ref{thm:qca_site_dependent_gnvw_index}, the two
+    indices therefore coincide.
+\end{proof}
+
+\begin{definition}[Heterogeneous split-register QCA and alternating profile]
+    \label{def:qca_site_dependent_split_register}
+    \lean{SiteDependentChain.splitDim,
+        SiteDependentChain.splitRegisterQCA,
+        SiteDependentChain.alternatingProfile}
+    \leanok
+    \uses{def:qca_site_dependent_quasi_local}
+    For positive integers $p,q\ge 1$ and any site-dependent stationary profile
+    $c\colon\mathbb Z\to\mathbb N_{>0}$, define the heterogeneous dimension
+    profile
+    \begin{align}
+        d(y) & =p\,c(y)\,q
+        \label{eq:qca_sd_split_dim}
+    \end{align}
+    and the split-register star-automorphism $\alpha_{p,q,c}$ of
+    $\mathcal A(d)$ that shifts the $p$-dimensional register one site left,
+    fixes the $c(y)$-dimensional register in place, and shifts the
+    $q$-dimensional register one site right. The alternating stationary profile
+    $c_{\mathrm{alt}}(y)=1$ for even $y$ and $c_{\mathrm{alt}}(y)=2$ for odd
+    $y$ supplies a concrete non-homogeneous chain.
+\end{definition}
+
+\begin{theorem}[Realization of arbitrary positive rational indices on heterogeneous chains]
+    \label{thm:qca_site_dependent_split_register_index}
+    \lean{SiteDependentChain.splitRegisterQCA_propagatesWithin,
+        SiteDependentChain.gnvwIndex_splitRegisterQCA,
+        SiteDependentChain.gnvwIndex_alternating_example}
+    \leanok
+    \uses{def:qca_site_dependent_split_register,thm:qca_site_dependent_gnvw_index}
+    For all $p,q\ge 1$ and every $c\colon\mathbb Z\to\mathbb N_{>0}$, the
+    split-register automorphism $\alpha_{p,q,c}$ propagates within
+    $\{-1,0,1\}$ and satisfies
+    \begin{align}
+        \operatorname{ind}(\alpha_{p,q,c}) & =\frac{p}{q}\in\mathbb Q_{>0}.
+        \label{eq:qca_sd_split_register_index}
+    \end{align}
+    In particular, for $p=3$, $q=2$, and $c=c_{\mathrm{alt}}$, the chain has
+    non-constant site dimensions $d(2x)=6$ and $d(2x+1)=12$, and
+    $\operatorname{ind}(\alpha_{3,2,c_{\mathrm{alt}}})=3/2$.
+\end{theorem}
+\begin{proof}\leanok
+    Each subcell moves by at most one lattice site, so $\alpha_{p,q,c}$
+    propagates within $\{-1,0,1\}$. On the even pair $E_0=\{0,1\}$, the image
+    subcells falling inside $L_0=\{-1,0\}$ are precisely the two $p$-registers
+    at sites $-1$ and $0$ together with the stationary $c(0)$-register at site
+    $0$, of total Hilbert-space dimension $p^2 c(0)$. Reindexing $L_0$ and
+    $P_0$ into active and spectator subcells identifies $\mathcal R_0$ with the
+    full matrix algebra on those active left subcells, so $r(0)=p^2 c(0)$ and
+    Theorem~\ref{thm:qca_site_dependent_gnvw_index} yields
+    $\operatorname{ind}(\alpha_{p,q,c})=r(0)/d(0)=(p^2 c(0))/(p c(0) q)=p/q$.
+    Specializing to $p=3$, $q=2$, and $c_{\mathrm{alt}}$ gives the explicit
+    heterogeneous $3/2$ example.
 \end{proof}
