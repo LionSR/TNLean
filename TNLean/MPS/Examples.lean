@@ -9,6 +9,7 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.Examples
 
 import TNLean.MPS.Examples.AKLT
+import TNLean.MPS.Examples.AffineQubitChain
 import TNLean.MPS.Examples.BinaryCycle
 import TNLean.MPS.Examples.BondTwoSingleton
 import TNLean.MPS.Examples.CZX

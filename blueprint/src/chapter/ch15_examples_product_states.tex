@@ -103,3 +103,59 @@ translation-invariant specialization and its periodic closure.
 \end{proof}
 
 %% ===================================================================
+
+\subsection{Pinned qubit chains with affine transfers}
+
+\begin{definition}[Affine qubit-chain constraints]\label{def:affine_qubit_constraints}
+    \lean{AffineQubitChain.propagatedParameter, AffineQubitChain.propagatedParameter_zero,
+        AffineQubitChain.propagatedParameter_succ, AffineQubitChain.productState,
+        AffineQubitChain.IsPinned, AffineQubitChain.SatisfiesBonds,
+        AffineQubitChain.SatisfiesOutputComparison}
+    \leanok
+    \uses{def:product_state_tensor}
+    On a chain of $n+1$ qubits pin the first spin to the line of
+    $\ket{0}+z_0\ket{1}$. At each adjacent pair $i,i+1$ require the bra
+    $\bra{01}-s_i\bra{00}-r_i\bra{10}$ to vanish, with arbitrary complex
+    coefficients $s_i,r_i$. These constraints test amplitudes with every
+    choice of the spectator spins. Put $z_{i+1}=s_i+r_i z_i$ and
+    $v=\bigotimes_{i=0}^n(\ket{0}+z_i\ket{1})$.
+    A comparison of two outputs tests the bra $\bra{01}-\bra{10}$
+    across their final sites.
+\end{definition}
+
+\begin{theorem}[Ground line of a pinned affine chain]\label{thm:affine_qubit_ground_line}
+    \lean{AffineQubitChain.IsPinned.tail,
+        AffineQubitChain.pinned_bonds_iff_mem_span_productState}
+    \leanok
+    \uses{def:affine_qubit_constraints}
+    The joint kernel of the pin and the bond constraints is the line
+    spanned by $v$, including when some $r_i$ vanish.
+\end{theorem}
+\begin{proof}
+    \leanok
+    The pin fixes the ratio of the first-spin amplitudes for each spectator
+    word. Inserting this relation into the first bond gives
+    $\psi(0,1,w)=(s_0+r_0z_0)\psi(0,0,w)$. The slice with first spin zero
+    therefore satisfies the remaining chain with its input pinned to $z_1$.
+    Induction gives $\psi(\sigma)=\psi(0,\ldots,0)v(\sigma)$.
+    Conversely the stated product satisfies every local constraint.
+\end{proof}
+
+\begin{corollary}[Comparing two output spins]\label{cor:affine_qubit_output_comparison}
+    \lean{AffineQubitChain.satisfiesOutputComparison_productState_iff,
+        AffineQubitChain.satisfiesOutputComparison_iff_of_pinned_bonds}
+    \leanok
+    \uses{thm:affine_qubit_ground_line}
+    A nonzero joint vector obeying two pinned chains passes the output
+    comparison if and only if their final parameters agree.
+\end{corollary}
+\begin{proof}
+    \leanok
+    Holding the configuration of either chain fixed shows by
+    Theorem~\ref{thm:affine_qubit_ground_line} that the joint amplitudes
+    factor into a common scalar times the two product vectors. Their
+    antisymmetric output coefficient, with all other spins zero, is the
+    scalar times the difference of the final parameters. Equality of
+    those parameters makes the same coefficient vanish for every
+    configuration of the other spins.
+\end{proof}
