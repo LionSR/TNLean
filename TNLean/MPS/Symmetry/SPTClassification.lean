@@ -23,4 +23,5 @@ import TNLean.MPS.Symmetry.SPTClassification.FixedPointGappedPathWitness
 import TNLean.MPS.Symmetry.SPTClassification.PhysicalMatrixBondCovariance
 import TNLean.MPS.Symmetry.SPTClassification.PhysicalSpectatorBondExtension
 import TNLean.MPS.Symmetry.SPTClassification.PhysicalSpectatorCoordinates
+import TNLean.MPS.Symmetry.SPTClassification.PointwiseExactMPSPhase
 import TNLean.MPS.Symmetry.SPTClassification.WeightedMatrixUnitParentPath

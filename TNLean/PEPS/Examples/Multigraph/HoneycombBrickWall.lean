@@ -25,7 +25,9 @@ and one vertical bond anchored at every even-parity site (`honeycombUp`). For ev
 `width` and even `height ≥ 2` (including `width = 2` and `height = 2`, resolving the honeycomb
 section of `docs/paper-gaps/rmp_peps_examples_small_torus.tex`):
 
-* every site has exactly three incident labelled bond endpoints (`card_honeycombIncidentEndpoint`);
+* every site has exactly three incident labelled bond endpoints (`card_honeycombIncidentEndpoint`),
+  lying on three pairwise distinct labelled bonds whenever `width ≥ 2`
+  (`honeycombIncidentEndpoint_bond_injective`, `card_honeycombIncidentBond`);
 * when `width` and `height` are both even, the multigraph is bipartite across `honeycombUp`
   (`honeycombLabelledBond_bipartite`);
 * for all `width ≥ 2` and even `height ≥ 2`, the multigraph is loop-free
@@ -273,6 +275,63 @@ theorem card_honeycombIncidentEndpoint [Fact (Even height)] (v : TorusVertex wid
     Fintype.card (IncidentEndpoint (honeycombLabelledBondTail (width := width) (height := height))
       honeycombLabelledBondHead v) = 3 := by
   rw [Fintype.card_congr (honeycombIncidentEndpointEquiv v), Fintype.card_fin]
+
+omit [NeZero width] in
+/-- Source: arXiv:2011.12127, Section IV, line 1445.
+For every `width ≥ 2` and even `height ≥ 2`, the three incident labelled bond endpoints at a site
+`v` of the brick-wall honeycomb multigraph lie on three pairwise distinct bonds. -/
+theorem honeycombIncidentEndpoint_bond_injective [Fact (1 < width)] [Fact (Even height)]
+    (v : TorusVertex width height) :
+    Function.Injective (fun k : Fin 3 =>
+      (honeycombIncidentEndpoint (width := width) (height := height) v k).1.1) := by
+  intro i j h
+  fin_cases i <;> fin_cases j <;> dsimp only [honeycombIncidentEndpoint] at h
+  · rfl
+  · exfalso
+    have h1 : v.1 = v.1 - 1 := congrArg Prod.fst (Sum.inl.inj h)
+    exact (one_ne_zero : (1 : ZMod width) ≠ 0) (sub_eq_self.mp h1.symm)
+  · split_ifs at h
+  · exfalso
+    have h1 : v.1 - 1 = v.1 := congrArg Prod.fst (Sum.inl.inj h)
+    exact (one_ne_zero : (1 : ZMod width) ≠ 0) (sub_eq_self.mp h1)
+  · rfl
+  · split_ifs at h
+  · split_ifs at h
+  · split_ifs at h
+  · rfl
+
+/-- Source: arXiv:2011.12127, Section IV, line 1445.
+For every `width ≥ 2` and even `height ≥ 2`, every site `v` of the brick-wall honeycomb multigraph
+is incident to exactly three distinct labelled bonds. -/
+theorem card_honeycombIncidentBond [Fact (1 < width)] [Fact (Even height)]
+    (v : TorusVertex width height) :
+    Fintype.card {e : HoneycombLabelledBond width height //
+      honeycombLabelledBondTail e = v ∨ honeycombLabelledBondHead e = v} = 3 := by
+  classical
+  let f : Fin 3 → {e : HoneycombLabelledBond width height //
+      honeycombLabelledBondTail e = v ∨ honeycombLabelledBondHead e = v} := fun k =>
+    ⟨(honeycombIncidentEndpoint (width := width) (height := height) v k).1.1, by
+      have hp := (honeycombIncidentEndpoint (width := width) (height := height) v k).2
+      cases hb : (honeycombIncidentEndpoint (width := width) (height := height) v k).1.2
+      · left
+        simpa [endpointVertex, hb] using hp
+      · right
+        simpa [endpointVertex, hb] using hp⟩
+  have hbij : Function.Bijective f := by
+    refine ⟨fun i j hij => honeycombIncidentEndpoint_bond_injective v (congrArg Subtype.val hij),
+      fun ⟨e, he⟩ => ?_⟩
+    rcases he with ht | hh
+    · let p : IncidentEndpoint (honeycombLabelledBondTail (width := width) (height := height))
+          honeycombLabelledBondHead v := ⟨(e, false), ht⟩
+      refine ⟨honeycombIncidentEndpointEquiv v p, Subtype.ext ?_⟩
+      change ((honeycombIncidentEndpointEquiv v).symm (honeycombIncidentEndpointEquiv v p)).1.1 = e
+      rw [Equiv.symm_apply_apply]
+    · let p : IncidentEndpoint (honeycombLabelledBondTail (width := width) (height := height))
+          honeycombLabelledBondHead v := ⟨(e, true), hh⟩
+      refine ⟨honeycombIncidentEndpointEquiv v p, Subtype.ext ?_⟩
+      change ((honeycombIncidentEndpointEquiv v).symm (honeycombIncidentEndpointEquiv v p)).1.1 = e
+      rw [Equiv.symm_apply_apply]
+  rw [← Fintype.card_congr (Equiv.ofBijective f hbij), Fintype.card_fin]
 
 /-- On a torus of positive `width` and even `height ≥ 2`, twice the number of labelled brick-wall
 bonds equals `3 * width * height`. -/

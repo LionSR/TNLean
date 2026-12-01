@@ -9,20 +9,23 @@ import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSumSelectors
 import TNLean.MPS.Transfer.Primitivity.ShitovBounds
 import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
 import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+import QICLean.Kraus.IrreducibleAction
 
 /-!
 # Quantitative cyclic word-span threshold and open-chain intersection for periodic blocks
 
 For any periodic MPS tensor \(A\) of period \(m\) and bond dimension \(D_j \le D\),
 combining cyclic primitive-sector resolution, Shitov's quadratic quantum Wielandt bound
-(\(\max(1, s^2 + 2s - 3)\) on each sector of dimension \(d_k \le s := D + 1 - m\)), and
-three-block selector spanning gives an explicit polynomial threshold
-\(L_{\mathrm{cyc}}(D) = 3 D^4\) such that for every \(L \ge 3 D^4\), the length-\(L\)
-word span of \(A\) equals the cyclic-shift subspace \(\mathcal{C}(Q, L)\) for a family of
-nonzero mutually orthogonal cyclic projections \(Q_u\) (\(u \in \mathbb{Z}/m\mathbb{Z}\))
-satisfying \(Q_u A^i = A^i Q_{u+1}\).
+on the smallest cyclic sector \(j_*\) (of dimension \(s_* \le D / m\), giving block
+injectivity at \(k_* = s_*^2 + 2 s_* - 3\)), smallest-sector propagation to every cyclic
+sector at blocked length \(k_* + 1\), and three-block selector spanning gives an explicit
+quadratic threshold \(L_{\mathrm{cyc}}(D) = 6 D^2\) such that for every \(L \ge 6 D^2\),
+the length-\(L\) word span of \(A\) equals the cyclic-shift subspace \(\mathcal{C}(Q, L)\)
+for a family of nonzero mutually orthogonal cyclic projections \(Q_u\)
+(\(u \in \mathbb{Z}/m\mathbb{Z}\)) satisfying \(Q_u A^i = A^i Q_{u+1}\).
 
 From this cyclic word-span equality and left-canonical normalization, we establish:
+* smallest-sector propagation of block injectivity across cyclic sectors;
 * the dual cyclic subspace \(\mathcal{C}^*(Q, n)\) and nondegenerate trace pairing with
   \(\mathcal{C}(Q, n)\);
 * the one-step open-chain intersection property: for \(n \ge L_0 + 1\), if every
@@ -51,9 +54,9 @@ open MPTensor
 
 namespace MPSTensor
 
-/-- Explicit polynomial single-block cyclic word-span threshold \(3 D^4\) for periodic blocks
+/-- Explicit quadratic single-block cyclic word-span threshold \(6 D^2\) for periodic blocks
 of bond dimension at most \(D\). -/
-def periodicWordSpanBound (D : ℕ) : ℕ := 3 * D ^ 4
+def periodicWordSpanBound (D : ℕ) : ℕ := 6 * D ^ 2
 
 /-- Bundle of cyclic orthogonal projections attached to a periodic block \(A\) of period \(m\),
 satisfying \(Q_u A^i = A^i Q_{u+1}\) and spanning \(\mathcal{C}(Q, L)\) for all
@@ -126,11 +129,381 @@ theorem orthogonal_of_isOrthogonalProjection_sum_eq_one {ι : Type*} [Fintype ι
   rw [Matrix.conjTranspose_mul, (hP i).1.eq, (hP j).1.eq, Matrix.conjTranspose_zero] at hadj
   exact hadj
 
+/-! ### Smallest-sector propagation across cyclic sectors -/
+
+private theorem isIrreducibleFamily_conjTranspose {α : Type*} {D : ℕ}
+    {A : MPTensor α (Fin D)} (hIrr : Kraus.IsIrreducibleFamily A) :
+    Kraus.IsIrreducibleFamily (fun i ↦ (A i)ᴴ) := by
+  intro ⟨P, hP, hP0, hP1, hInv⟩
+  apply hIrr
+  refine ⟨1 - P, ⟨?_, ?_⟩, sub_ne_zero.mpr hP1.symm, ?_, fun i ↦ ?_⟩
+  · rw [Matrix.IsHermitian, Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hP.1.eq]
+  · calc (1 - P) * (1 - P) = 1 - P - P + P * P := by noncomm_ring
+      _ = 1 - P := by rw [hP.2]; abel
+  · intro h
+    exact hP0 (by have h' := congrArg (1 - ·) h; simpa using h')
+  · have h := congrArg Matrix.conjTranspose (hInv i)
+    simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
+      Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_zero, hP.1.eq,
+      Matrix.mul_assoc] at h
+    calc (1 - (1 - P)) * A i * (1 - P) = P * (A i * (1 - P)) := by noncomm_ring
+      _ = 0 := h
+
+private theorem proj_shift_evalWord {α : Type*} {D m : ℕ} [NeZero m]
+    (A : MPTensor α (Fin D)) (P : ZMod m → Matrix (Fin D) (Fin D) ℂ)
+    (hShift : ∀ u i, P (u + 1) * A i = A i * P u)
+    (u : ZMod m) (w : List α) :
+    P (u + (w.length : ZMod m)) * Kraus.evalWord A w = Kraus.evalWord A w * P u := by
+  induction w with
+  | nil => simp
+  | cons a w ih =>
+    simp only [List.length_cons, Nat.cast_add, Nat.cast_one, Kraus.evalWord_cons]
+    rw [← add_assoc, ← Matrix.mul_assoc, hShift (u + (w.length : ZMod m)) a,
+      Matrix.mul_assoc, ih, ← Matrix.mul_assoc]
+
+private theorem range_proj_le_span_evalWord {α : Type*} {D m : ℕ} [NeZero m]
+    (A : MPTensor α (Fin D)) (hIrr : Kraus.IsIrreducibleFamily A)
+    {P : ZMod m → Matrix (Fin D) (Fin D) ℂ}
+    (hProj : ∀ u, IsOrthogonalProjection (P u))
+    (hOrtho : ∀ u v, u ≠ v → P u * P v = 0)
+    (hNe : ∀ u, P u ≠ 0)
+    (hShift : ∀ u i, P (u + 1) * A i = A i * P u)
+    (u₀ : ZMod m) {r : ℕ} (hr : r < m) :
+    LinearMap.range (Matrix.toLin' (P (u₀ + (r : ZMod m)))) ≤
+      Submodule.span ℂ {v : Fin D → ℂ |
+        ∃ (w : Fin r → α) (x : Fin D → ℂ),
+          Kraus.evalWord A (List.ofFn w) *ᵥ (P u₀ *ᵥ x) = v} := by
+  classical
+  let W (t : ℕ) : Submodule ℂ (Fin D → ℂ) :=
+    Submodule.span ℂ {v : Fin D → ℂ |
+      ∃ (w : Fin t → α) (x : Fin D → ℂ),
+        Kraus.evalWord A (List.ofFn w) *ᵥ (P u₀ *ᵥ x) = v}
+  have hW_fix : ∀ t : ℕ, ∀ v ∈ W t, P (u₀ + (t : ZMod m)) *ᵥ v = v := by
+    intro t v hv
+    refine Submodule.span_induction ?_ ?_ ?_ ?_ hv
+    · rintro _ ⟨w, x, rfl⟩
+      rw [Matrix.mulVec_mulVec]
+      have hlen : (List.ofFn w).length = t := List.length_ofFn
+      have hsh := proj_shift_evalWord A P hShift u₀ (List.ofFn w)
+      rw [hlen] at hsh
+      rw [hsh, Matrix.mulVec_mulVec, Matrix.mul_assoc, (hProj u₀).2, ← Matrix.mulVec_mulVec]
+    · simp
+    · intro x y _ _ hx hy; rw [Matrix.mulVec_add, hx, hy]
+    · intro c x _ hx; rw [Matrix.mulVec_smul, hx]
+  have hW0_mem : ∀ v : Fin D → ℂ, P u₀ *ᵥ v = v → v ∈ W 0 := by
+    intro v hv
+    exact Submodule.subset_span ⟨Fin.elim0, v, by simp [hv]⟩
+  let Wtot : Submodule ℂ (Fin D → ℂ) := ⨆ t : Fin m, W t.val
+  have hWtot_ne_bot : Wtot ≠ ⊥ := by
+    have hex : ∃ x : Fin D → ℂ, P u₀ *ᵥ x ≠ 0 := by
+      by_contra hall
+      push Not at hall
+      apply hNe u₀
+      ext i j
+      simpa [Matrix.mulVec, dotProduct, Pi.single_apply] using congrFun (hall (Pi.single j 1)) i
+    obtain ⟨x, hx⟩ := hex
+    intro hbot
+    have hmem : P u₀ *ᵥ x ∈ Wtot :=
+      le_iSup (fun s : Fin m ↦ W s.val) ⟨0, NeZero.pos m⟩
+        (hW0_mem (P u₀ *ᵥ x) (by rw [Matrix.mulVec_mulVec, (hProj u₀).2]))
+    rw [hbot, Submodule.mem_bot] at hmem
+    exact hx hmem
+  have hWtot_inv : Matrix.IsInvariantSubmodule A Wtot := by
+    intro i v hv
+    have hmap : Wtot.map (Matrix.toLin' (A i)) ≤ Wtot := by
+      rw [Submodule.map_iSup, iSup_le_iff]
+      intro t
+      rw [Submodule.map_span_le]
+      rintro _ ⟨w, x, rfl⟩
+      have hstep : Matrix.toLin' (A i) (Kraus.evalWord A (List.ofFn w) *ᵥ (P u₀ *ᵥ x)) =
+          Kraus.evalWord A (List.ofFn (Fin.cons i w)) *ᵥ (P u₀ *ᵥ x) := by
+        simp [Matrix.toLin'_apply, Kraus.evalWord_cons, Matrix.mulVec_mulVec, Matrix.mul_assoc]
+      rw [hstep]
+      by_cases ht : t.val + 1 < m
+      · exact le_iSup (fun s : Fin m ↦ W s.val) ⟨t.val + 1, ht⟩
+          (Submodule.subset_span ⟨Fin.cons i w, x, rfl⟩)
+      · have htm : t.val + 1 = m := by omega
+        have hmem0 : Kraus.evalWord A (List.ofFn (Fin.cons i w)) *ᵥ (P u₀ *ᵥ x) ∈ W 0 := by
+          apply hW0_mem
+          have hfix := hW_fix (t.val + 1) _ (Submodule.subset_span ⟨Fin.cons i w, x, rfl⟩)
+          simpa [htm, ZMod.natCast_self] using hfix
+        exact le_iSup (fun s : Fin m ↦ W s.val) ⟨0, NeZero.pos m⟩ hmem0
+    exact hmap ⟨v, hv, rfl⟩
+  have hWtot_top : Wtot = ⊤ :=
+    (Kraus.isIrreducibleAction_of_isIrreducibleFamily A hIrr Wtot hWtot_inv).resolve_left
+      hWtot_ne_bot
+  have hproj_Wtot : Wtot.map (Matrix.toLin' (P (u₀ + (r : ZMod m)))) ≤ W r := by
+    rw [Submodule.map_iSup, iSup_le_iff]
+    intro t
+    rintro _ ⟨v, hv, rfl⟩
+    by_cases htr : t.val = r
+    · subst htr
+      simpa [Matrix.toLin'_apply, hW_fix t.val v hv] using hv
+    · have hne : u₀ + (r : ZMod m) ≠ u₀ + (t.val : ZMod m) := by
+        intro heq
+        have hcast : (r : ZMod m) = (t.val : ZMod m) := add_left_cancel heq
+        have hval := congrArg ZMod.val hcast
+        rw [ZMod.val_natCast_of_lt hr, ZMod.val_natCast_of_lt t.isLt] at hval
+        exact htr hval.symm
+      have hzero : P (u₀ + (r : ZMod m)) *ᵥ v = 0 := by
+        rw [← hW_fix t.val v hv, Matrix.mulVec_mulVec, hOrtho _ _ hne, Matrix.zero_mulVec]
+      simp [Matrix.toLin'_apply, hzero]
+  rintro _ ⟨x, rfl⟩
+  exact hproj_Wtot ⟨x, hWtot_top.symm ▸ Submodule.mem_top, rfl⟩
+
+/-- **Smallest-sector propagation of cyclic-sector block injectivity:**
+for an irreducible cyclic-sector resolution of period `m`, if one sector `u₀` has full word span
+at blocked length `k` (`Kraus.IsNBlkInjective (B u₀) k`), then every other sector `u ≠ u₀` has
+full word span at blocked length `k + 1`. -/
+theorem isNBlkInjective_succ_of_cyclicSector_ne {α : Type*} {D m : ℕ} [NeZero m]
+    (A : MPTensor α (Fin D)) (hIrr : Kraus.IsIrreducibleFamily A)
+    {dim : ZMod m → ℕ} (hdim : ∀ u, 0 < dim u)
+    (B : (u : ZMod m) → MPTensor (Fin m → α) (Fin (dim u)))
+    {P : ZMod m → Matrix (Fin D) (Fin D) ℂ}
+    {V : (u : ZMod m) → Matrix (Fin D) (Fin (dim u)) ℂ}
+    (hProj : ∀ u, IsOrthogonalProjection (P u))
+    (hOrtho : ∀ u v, u ≠ v → P u * P v = 0)
+    (hShift : ∀ u i, P (u + 1) * A i = A i * P u)
+    (hIso : ∀ u, (V u)ᴴ * V u = 1)
+    (hV : ∀ u, V u * (V u)ᴴ = P u)
+    (hInt : ∀ u i, Kraus.block A m i * V u = V u * B u i)
+    {u₀ u : ZMod m} (hne : u ≠ u₀) {k : ℕ}
+    (hk : Kraus.IsNBlkInjective (B u₀) k) :
+    Kraus.IsNBlkInjective (B u) (k + 1) := by
+  classical
+  have hNe : ∀ v : ZMod m, P v ≠ 0 := fun v h0 ↦ by
+    have htr : Matrix.trace (P v) = (dim v : ℂ) := by
+      rw [← hV v, Matrix.trace_mul_comm, hIso v, Matrix.trace_one, Fintype.card_fin]
+    rw [h0, Matrix.trace_zero] at htr
+    exact (Nat.cast_ne_zero.mpr (hdim v).ne') htr.symm
+  let r : ℕ := (u - u₀).val
+  have hr_pos : 0 < r := by
+    by_contra h0
+    have hr0 : (u - u₀).val = 0 := by omega
+    exact hne (sub_eq_zero.mp ((ZMod.val_eq_zero _).mp hr0))
+  have hr_lt : r < m := ZMod.val_lt _
+  let r' : ℕ := m - r
+  have hr'_lt : r' < m := by dsimp only [r']; omega
+  have hrr' : r + r' = m := by dsimp only [r']; omega
+  have hu_eq : u₀ + (r : ZMod m) = u := by
+    dsimp only [r]; rw [ZMod.natCast_zmod_val]; ring
+  have hu'_eq : u + (r' : ZMod m) = u₀ := by
+    rw [← hu_eq, add_assoc, ← Nat.cast_add, hrr', ZMod.natCast_self, add_zero]
+  let L (w₁ : Fin r → α) : Matrix (Fin (dim u)) (Fin (dim u₀)) ℂ :=
+    (V u)ᴴ * Kraus.evalWord A (List.ofFn w₁) * V u₀
+  let R (w₃ : Fin r' → α) : Matrix (Fin (dim u₀)) (Fin (dim u)) ℂ :=
+    (V u₀)ᴴ * Kraus.evalWord A (List.ofFn w₃) * V u
+  have hPV : ∀ v : ZMod m, P v * V v = V v := fun v ↦ by
+    rw [← hV v, Matrix.mul_assoc, hIso v, Matrix.mul_one]
+  -- Step 1: `L w₁ * M * R w₃ ∈ Kraus.wordSpan (B u) (k + 1)` for every matrix `M` on sector `u₀`.
+  have hLMR : ∀ (w₁ : Fin r → α) (M : Matrix (Fin (dim u₀)) (Fin (dim u₀)) ℂ) (w₃ : Fin r' → α),
+      L w₁ * M * R w₃ ∈ Kraus.wordSpan (B u) (k + 1) := by
+    intro w₁ M w₃
+    have hM : M ∈ Kraus.wordSpan (B u₀) k := hk.symm ▸ Submodule.mem_top
+    refine Submodule.span_induction ?_ ?_ ?_ ?_ hM
+    · rintro _ ⟨σ, rfl⟩
+      let w₂ : List α := (List.ofFn σ).flatMap List.ofFn
+      let w : List α := List.ofFn w₁ ++ w₂ ++ List.ofFn w₃
+      have hw₂_len : w₂.length = k * m := by
+        simp only [w₂, List.length_flatMap, List.map_ofFn, Function.comp_def, List.length_ofFn,
+          List.ofFn_const, List.sum_replicate, smul_eq_mul]
+      have hw_len : w.length = (k + 1) * m := by
+        simp only [w, List.length_append, List.length_ofFn, hw₂_len]
+        rw [Nat.add_mul, one_mul]
+        omega
+      let τ : Fin (k + 1) → Fin m → α := fun a b ↦
+        w[a.val * m + b.val]'(by
+          have h1 : a.val * m + b.val < (a.val + 1) * m := by rw [Nat.add_mul, one_mul]; omega
+          have h2 : (a.val + 1) * m ≤ (k + 1) * m := Nat.mul_le_mul_right m a.isLt
+          omega)
+      have hτ_flat : List.ofFn (fun t : Fin ((k + 1) * m) ↦ τ t.divNat t.modNat) = w := by
+        apply List.ext_getElem
+        · simp [hw_len]
+        · intro n hn₁ hn₂
+          simp only [List.getElem_ofFn, τ, Fin.divNat, Fin.modNat]
+          congr 1
+          exact Nat.div_add_mod' n m
+      have hτ_eval : Kraus.evalWord (B u) (List.ofFn τ) =
+          L w₁ * Kraus.evalWord (B u₀) (List.ofFn σ) * R w₃ := by
+        have hblock_u : Kraus.evalWord (Kraus.block A m) (List.ofFn τ) * V u =
+            V u * Kraus.evalWord (B u) (List.ofFn τ) :=
+          Kraus.evalWord_intertwine _ _ _ (hInt u) (List.ofFn τ)
+        have hblock_u0 : Kraus.evalWord (Kraus.block A m) (List.ofFn σ) * V u₀ =
+            V u₀ * Kraus.evalWord (B u₀) (List.ofFn σ) :=
+          Kraus.evalWord_intertwine _ _ _ (hInt u₀) (List.ofFn σ)
+        have hshift3 : P u₀ * Kraus.evalWord A (List.ofFn w₃) =
+            Kraus.evalWord A (List.ofFn w₃) * P u := by
+          have h := proj_shift_evalWord A P hShift u (List.ofFn w₃)
+          rwa [List.length_ofFn, hu'_eq] at h
+        have hstep3 : Kraus.evalWord A (List.ofFn w₃) * V u = V u₀ * R w₃ := by
+          calc Kraus.evalWord A (List.ofFn w₃) * V u
+              = Kraus.evalWord A (List.ofFn w₃) * P u * V u := by
+                rw [Matrix.mul_assoc, hPV u]
+            _ = P u₀ * Kraus.evalWord A (List.ofFn w₃) * V u := by rw [← hshift3]
+            _ = V u₀ * R w₃ := by simp only [R, ← hV u₀, Matrix.mul_assoc]
+        calc Kraus.evalWord (B u) (List.ofFn τ)
+            = (V u)ᴴ * (V u * Kraus.evalWord (B u) (List.ofFn τ)) := by
+              rw [← Matrix.mul_assoc, hIso u, Matrix.one_mul]
+          _ = (V u)ᴴ * (Kraus.evalWord (Kraus.block A m) (List.ofFn τ) * V u) := by rw [hblock_u]
+          _ = (V u)ᴴ * (Kraus.evalWord A w * V u) := by
+              rw [Kraus.evalWord_block_ofFn, hτ_flat]
+          _ = (V u)ᴴ * (Kraus.evalWord A (List.ofFn w₁) *
+                (Kraus.evalWord (Kraus.block A m) (List.ofFn σ) * (V u₀ * R w₃))) := by
+              simp only [w, w₂, Kraus.evalWord_append, Kraus.evalWord_block, Matrix.mul_assoc,
+                hstep3]
+          _ = L w₁ * Kraus.evalWord (B u₀) (List.ofFn σ) * R w₃ := by
+              rw [← Matrix.mul_assoc (Kraus.evalWord (Kraus.block A m) _), hblock_u0]
+              simp only [L, Matrix.mul_assoc]
+      rw [← hτ_eval]
+      exact Submodule.subset_span ⟨τ, rfl⟩
+    · simp
+    · intro M₁ M₂ _ _ h₁ h₂
+      simpa [Matrix.mul_add, Matrix.add_mul] using Submodule.add_mem _ h₁ h₂
+    · intro c M₁ _ h₁
+      simpa [Matrix.mul_smul, Matrix.smul_mul] using Submodule.smul_mem _ c h₁
+  -- Step 2: Left-spanning and right-spanning of transition vectors from sector `u₀` to sector `u`.
+  have hLeftSpan : Submodule.span ℂ {y : Fin (dim u) → ℂ |
+      ∃ (w₁ : Fin r → α) (x : Fin (dim u₀) → ℂ), L w₁ *ᵥ x = y} = ⊤ := by
+    rw [eq_top_iff]
+    intro y _
+    have hmem_range : V u *ᵥ y ∈ LinearMap.range (Matrix.toLin' (P (u₀ + (r : ZMod m)))) := by
+      rw [hu_eq]
+      exact ⟨V u *ᵥ y, by rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hPV u]⟩
+    have hmem_span := range_proj_le_span_evalWord A hIrr hProj hOrtho hNe hShift u₀ hr_lt hmem_range
+    have hmap_le : (Submodule.span ℂ {v : Fin D → ℂ |
+        ∃ (w : Fin r → α) (x : Fin D → ℂ), Kraus.evalWord A (List.ofFn w) *ᵥ (P u₀ *ᵥ x) = v}).map
+        (Matrix.toLin' (V u)ᴴ) ≤
+        Submodule.span ℂ {y : Fin (dim u) → ℂ |
+          ∃ (w₁ : Fin r → α) (x : Fin (dim u₀) → ℂ), L w₁ *ᵥ x = y} := by
+      rw [Submodule.map_span_le]
+      rintro _ ⟨w₁, x, rfl⟩
+      refine Submodule.subset_span ⟨w₁, (V u₀)ᴴ *ᵥ x, ?_⟩
+      simp only [L, Matrix.toLin'_apply, ← hV u₀, Matrix.mulVec_mulVec, Matrix.mul_assoc]
+    have hy : Matrix.toLin' (V u)ᴴ (V u *ᵥ y) = y := by
+      rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hIso u, Matrix.one_mulVec]
+    rw [← hy]
+    exact hmap_le ⟨V u *ᵥ y, hmem_span, rfl⟩
+  have hRightSpan : Submodule.span ℂ {y : Fin (dim u) → ℂ |
+      ∃ (w₃ : Fin r' → α) (z : Fin (dim u₀) → ℂ), (R w₃)ᴴ *ᵥ z = y} = ⊤ := by
+    let A' : MPTensor α (Fin D) := fun i ↦ (A i)ᴴ
+    let P' : ZMod m → Matrix (Fin D) (Fin D) ℂ := fun v ↦ P (-v)
+    have hShift' : ∀ v i, P' (v + 1) * A' i = A' i * P' v := fun v i ↦ by
+      have h := congrArg Matrix.conjTranspose (hShift (-v - 1) i)
+      have h1 : -v - 1 + 1 = -v := by ring
+      have h2 : -v - 1 = -(v + 1) := by ring
+      rw [h1, h2] at h
+      simpa only [P', A', Matrix.conjTranspose_mul, (hProj _).1.eq] using h.symm
+    have hneg_eq : -(-u₀ + (r' : ZMod m)) = u := by
+      rw [← hu'_eq]; ring
+    rw [eq_top_iff]
+    intro y _
+    have hmem_range : V u *ᵥ y ∈ LinearMap.range (Matrix.toLin' (P' (-u₀ + (r' : ZMod m)))) := by
+      change V u *ᵥ y ∈ LinearMap.range (Matrix.toLin' (P (-(-u₀ + (r' : ZMod m)))))
+      rw [hneg_eq]
+      exact ⟨V u *ᵥ y, by rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hPV u]⟩
+    have hmem_span := range_proj_le_span_evalWord A' (isIrreducibleFamily_conjTranspose hIrr)
+      (fun v ↦ hProj (-v)) (fun v w hvw ↦ hOrtho (-v) (-w) (fun h ↦ hvw (neg_injective h)))
+      (fun v ↦ hNe (-v)) hShift' (-u₀) hr'_lt hmem_range
+    have hmap_le : (Submodule.span ℂ {v : Fin D → ℂ |
+        ∃ (w : Fin r' → α) (x : Fin D → ℂ),
+          Kraus.evalWord A' (List.ofFn w) *ᵥ (P' (-u₀) *ᵥ x) = v}).map
+        (Matrix.toLin' (V u)ᴴ) ≤
+        Submodule.span ℂ {y : Fin (dim u) → ℂ |
+          ∃ (w₃ : Fin r' → α) (z : Fin (dim u₀) → ℂ), (R w₃)ᴴ *ᵥ z = y} := by
+      rw [Submodule.map_span_le]
+      rintro _ ⟨w, x, rfl⟩
+      refine Submodule.subset_span ⟨w ∘ Fin.rev, (V u₀)ᴴ *ᵥ x, ?_⟩
+      have hrev : List.ofFn w = (List.ofFn (w ∘ Fin.rev)).reverse := by
+        rw [List.ofFn_reverse]
+        congr 1; funext i; simp
+      have heval : Kraus.evalWord A' (List.ofFn w) =
+          (Kraus.evalWord A (List.ofFn (w ∘ Fin.rev)))ᴴ := by
+        rw [hrev, ← Kraus.evalWord_conjTranspose]
+      have hRdag : (R (w ∘ Fin.rev))ᴴ =
+          (V u)ᴴ * (Kraus.evalWord A (List.ofFn (w ∘ Fin.rev)))ᴴ * V u₀ := by
+        simp only [R, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+          Matrix.mul_assoc]
+      have hPu0 : P' (-u₀) = V u₀ * (V u₀)ᴴ := by simp [P', hV u₀]
+      rw [hRdag, Matrix.toLin'_apply, heval, hPu0]
+      simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
+    have hy : Matrix.toLin' (V u)ᴴ (V u *ᵥ y) = y := by
+      rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hIso u, Matrix.one_mulVec]
+    rw [← hy]
+    exact hmap_le ⟨V u *ᵥ y, hmem_span, rfl⟩
+  -- Step 3: Rank-one assembly spans every matrix on sector `u`.
+  have hvec_gen : ∀ (w₁ : Fin r → α) (x : Fin (dim u₀) → ℂ)
+      (w₃ : Fin r' → α) (z : Fin (dim u₀) → ℂ),
+      Matrix.vecMulVec (L w₁ *ᵥ x) (star ((R w₃)ᴴ *ᵥ z)) ∈ Kraus.wordSpan (B u) (k + 1) := by
+    intro w₁ x w₃ z
+    have heq : L w₁ * Matrix.vecMulVec x (star z) * R w₃ =
+        Matrix.vecMulVec (L w₁ *ᵥ x) (star ((R w₃)ᴴ *ᵥ z)) := by
+      ext a b
+      simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.mulVec, dotProduct,
+        Pi.star_apply, Matrix.conjTranspose_apply, star_sum, star_mul', star_star,
+        Finset.sum_mul, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun q _ ↦ by ring
+    rw [← heq]
+    exact hLMR w₁ (Matrix.vecMulVec x (star z)) w₃
+  have hvec_left : ∀ (y₁ : Fin (dim u) → ℂ) (w₃ : Fin r' → α) (z : Fin (dim u₀) → ℂ),
+      Matrix.vecMulVec y₁ (star ((R w₃)ᴴ *ᵥ z)) ∈ Kraus.wordSpan (B u) (k + 1) := by
+    intro y₁ w₃ z
+    have hy₁ : y₁ ∈ Submodule.span ℂ {y : Fin (dim u) → ℂ |
+        ∃ (w₁ : Fin r → α) (x : Fin (dim u₀) → ℂ), L w₁ *ᵥ x = y} :=
+      hLeftSpan.symm ▸ Submodule.mem_top
+    refine Submodule.span_induction ?_ ?_ ?_ ?_ hy₁
+    · rintro _ ⟨w₁, x, rfl⟩; exact hvec_gen w₁ x w₃ z
+    · have hz : Matrix.vecMulVec (0 : Fin (dim u) → ℂ) (star ((R w₃)ᴴ *ᵥ z)) = 0 := by
+        ext p q; simp [Matrix.vecMulVec_apply]
+      rw [hz]; exact Submodule.zero_mem _
+    · intro a b _ _ ha hb
+      have hadd : Matrix.vecMulVec (a + b) (star ((R w₃)ᴴ *ᵥ z)) =
+          Matrix.vecMulVec a (star ((R w₃)ᴴ *ᵥ z)) +
+          Matrix.vecMulVec b (star ((R w₃)ᴴ *ᵥ z)) := by
+        ext p q; simp [Matrix.vecMulVec_apply, add_mul]
+      rw [hadd]; exact Submodule.add_mem _ ha hb
+    · intro c a _ ha
+      have hsmul : Matrix.vecMulVec (c • a) (star ((R w₃)ᴴ *ᵥ z)) =
+          c • Matrix.vecMulVec a (star ((R w₃)ᴴ *ᵥ z)) := by
+        ext p q; simp [Matrix.vecMulVec_apply, mul_assoc]
+      rw [hsmul]; exact Submodule.smul_mem _ c ha
+  have hvec_both : ∀ (y₁ y₂ : Fin (dim u) → ℂ),
+      Matrix.vecMulVec y₁ (star y₂) ∈ Kraus.wordSpan (B u) (k + 1) := by
+    intro y₁ y₂
+    have hy₂ : y₂ ∈ Submodule.span ℂ {y : Fin (dim u) → ℂ |
+        ∃ (w₃ : Fin r' → α) (z : Fin (dim u₀) → ℂ), (R w₃)ᴴ *ᵥ z = y} :=
+      hRightSpan.symm ▸ Submodule.mem_top
+    refine Submodule.span_induction ?_ ?_ ?_ ?_ hy₂
+    · rintro _ ⟨w₃, z, rfl⟩; exact hvec_left y₁ w₃ z
+    · have hz : Matrix.vecMulVec y₁ (star (0 : Fin (dim u) → ℂ)) = 0 := by
+        ext p q; simp [Matrix.vecMulVec_apply]
+      rw [hz]; exact Submodule.zero_mem _
+    · intro a b _ _ ha hb
+      have hadd : Matrix.vecMulVec y₁ (star (a + b)) =
+          Matrix.vecMulVec y₁ (star a) + Matrix.vecMulVec y₁ (star b) := by
+        ext p q; simp [Matrix.vecMulVec_apply, mul_add]
+      rw [hadd]; exact Submodule.add_mem _ ha hb
+    · intro c a _ ha
+      have hsmul : Matrix.vecMulVec y₁ (star (c • a)) =
+          star c • Matrix.vecMulVec y₁ (star a) := by
+        ext p q; simp [Matrix.vecMulVec_apply, star_smul]; ring
+      rw [hsmul]; exact Submodule.smul_mem _ (star c) ha
+  change Kraus.wordSpan (B u) (k + 1) = ⊤
+  rw [eq_top_iff]
+  intro M _
+  rw [Matrix.matrix_eq_sum_single M]
+  refine Submodule.sum_mem _ fun a _ ↦ Submodule.sum_mem _ fun b _ ↦ ?_
+  have hunit : Matrix.single a b (M a b) =
+      M a b • Matrix.vecMulVec (Pi.single a (1 : ℂ)) (star (Pi.single b (1 : ℂ))) := by
+    ext p q
+    by_cases hp : a = p <;> by_cases hq : b = q <;> simp [Matrix.vecMulVec_apply, hp, hq]
+  rw [hunit]
+  exact Submodule.smul_mem _ _ (hvec_both _ _)
+
 /-- **Quantitative single-block cyclic word-span theorem:**
 for every periodic block \(A\) of period \(m\) and bond dimension \(D_j \le D\), the period
 satisfies \(m \le D_j\), and there exist nonzero mutually orthogonal cyclic projections
 \(Q_u\) (\(u \in \mathbb{Z}/m\mathbb{Z}\)) such that the length-\(L\) word span equals
-\(\mathcal{C}(Q, L)\) for every \(L \ge 3 D^4\). -/
+\(\mathcal{C}(Q, L)\) for every \(L \ge 6 D^2\). -/
 theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j m : ℕ}
     (A : MPTensor α (Fin D_j)) (hA : IsPeriodic m A) (hD_le : D_j ≤ D) :
     let _ : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
@@ -143,7 +516,7 @@ theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j
   obtain ⟨dim, hdim, B, P, V, ρ, hP, hρ, hSep, hProj, hSum, hShift, hIso, hV, hInt, _⟩ :=
     hA.exists_cyclic_primitive_sector_resolution
   have : ∀ j, NeZero (dim j) := fun j ↦ ⟨(hdim j).ne'⟩
-  -- Sum of sector dimensions equals `D_j`, forcing `m ≤ D_j` and `dim j ≤ D + 1 - m`.
+  -- Sum of sector dimensions equals `D_j`, forcing `m ≤ D_j`.
   have hsum_dim : ∑ j : Fin m, dim j = D_j := by
     have htr : ∀ j : Fin m, Matrix.trace (P j) = (dim j : ℂ) := fun j ↦ by
       rw [← hV j, Matrix.trace_mul_comm, hIso j, Matrix.trace_one, Fintype.card_fin]
@@ -154,18 +527,6 @@ theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j
     calc m = ∑ _ : Fin m, 1 := by simp
       _ ≤ ∑ j : Fin m, dim j := Finset.sum_le_sum fun j _ ↦ hdim j
       _ = D_j := hsum_dim
-  have hm_le_D : m ≤ D := hm_le.trans hD_le
-  let s : ℕ := D + 1 - m
-  have hs_pos : 1 ≤ s := by dsimp only [s]; omega
-  have hdim_le_s : ∀ j : Fin m, dim j ≤ s := fun j ↦ by
-    have hrest : m - 1 ≤ ∑ k ∈ Finset.univ.erase j, dim k := by
-      calc m - 1 = (Finset.univ.erase j).card := by
-            simp [Finset.card_erase_of_mem (Finset.mem_univ j)]
-        _ = ∑ _ ∈ Finset.univ.erase j, 1 := by simp
-        _ ≤ ∑ k ∈ Finset.univ.erase j, dim k := Finset.sum_le_sum fun k _ ↦ hdim k
-    have hsplit := Finset.add_sum_erase Finset.univ dim (Finset.mem_univ j)
-    dsimp only [s]
-    omega
   -- Sign-flipped cyclic projections `Q : ZMod m → Matrix (Fin D_j) (Fin D_j) ℂ` obeying
   -- `Q u * A i = A i * Q (u + 1)`.
   let toFin : ZMod m ≃ Fin m :=
@@ -210,75 +571,100 @@ theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j
     change P (toFin (-u)) * A i = A i * P (toFin (-(u + 1)))
     rw [hadd]
     exact hShift (toFin (-(u + 1))) i
-  -- Quantitative simultaneous word-span threshold on the `m` primitive sectors `B` via Shitov's
-  -- quadratic quantum Wielandt bound at sector dimension `s = D + 1 - m`.
-  let Ls : ℕ := max 1 (s ^ 2 + 2 * s - 3)
-  have hLs_pos : 0 < Ls := by dsimp only [Ls]; omega
-  have hLs_le : Ls ≤ 2 * s ^ 2 := by
-    have h1 : 1 ≤ 2 * s ^ 2 := by nlinarith
-    have h2 : s ^ 2 + 2 * s - 3 ≤ 2 * s ^ 2 := by
-      have hquad : s ^ 2 + 2 * s ≤ 2 * s ^ 2 + 3 := by
-        rcases lt_or_ge s 2 with h | h
-        · have hs1 : s = 1 := by omega
-          rw [hs1]
-          decide
-        · nlinarith
-      omega
-    exact max_le h1 h2
-  have hBlk0 : ∀ j : Fin m, Kraus.IsNBlkInjective (B j) Ls := fun j ↦
-    isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B j)
-      (isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP j) (hρ j))
-      (hdim_le_s j) (le_max_right 1 _)
+  -- Quantitative simultaneous word-span threshold via Shitov's bound on the smallest sector `j_*`
+  -- (`m * dim j_* ≤ D`) propagated across all cyclic sectors.
   have hSpanB : ∃ q : ℕ, q * m ≤ periodicWordSpanBound D ∧ WordTupleSpanTop B q := by
     by_cases hm1 : m = 1
-    · refine ⟨Ls, ?_, wordTupleSpanTop_of_card_eq_one_of_isNBlkInjective B hm1 hBlk0⟩
-      have hsD : s = D := by dsimp only [s]; omega
-      have hD24 : D ^ 2 ≤ D ^ 4 := Nat.pow_le_pow_right hD_pos (by omega)
-      dsimp only [periodicWordSpanBound]
+    · let Ls : ℕ := max 1 (D ^ 2 + 2 * D - 3)
+      have hBlk0 : ∀ j : Fin m, Kraus.IsNBlkInjective (B j) Ls := fun j ↦
+        isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B j)
+          (isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP j) (hρ j))
+          ((Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans
+            (hsum_dim.le.trans hD_le)) (le_max_right 1 _)
+      refine ⟨Ls, ?_, wordTupleSpanTop_of_card_eq_one_of_isNBlkInjective B hm1 hBlk0⟩
+      dsimp only [periodicWordSpanBound, Ls]
       rw [hm1, mul_one]
-      rw [hsD] at hLs_le
-      omega
+      have h1 : 1 ≤ 6 * D ^ 2 := by nlinarith
+      have h2 : D ^ 2 + 2 * D - 3 ≤ 6 * D ^ 2 := by
+        have hq : D ^ 2 + 2 * D ≤ 6 * D ^ 2 := by nlinarith
+        omega
+      exact max_le h1 h2
     · have hm2 : 2 ≤ m := by omega
-      have hBlk1 : ∀ j, Kraus.IsNBlkInjective (B j) (Ls + 1) :=
-        fun j ↦ Kraus.isNBlkInjective_of_le hLs_pos (hBlk0 j) (by omega)
+      obtain ⟨jStar, _, hjStar_min⟩ := Finset.exists_min_image (Finset.univ : Finset (Fin m)) dim
+        ⟨⟨0, hm_pos⟩, Finset.mem_univ _⟩
+      let sStar : ℕ := dim jStar
+      have hsStar_pos : 1 ≤ sStar := hdim jStar
+      have hm_sStar_le : m * sStar ≤ D := by
+        calc m * sStar = ∑ _ : Fin m, sStar := by simp
+          _ ≤ ∑ j : Fin m, dim j := Finset.sum_le_sum fun j _ ↦ hjStar_min j (Finset.mem_univ j)
+          _ = D_j := hsum_dim
+          _ ≤ D := hD_le
+      let kStar : ℕ := sStar ^ 2 + 2 * sStar - 3
+      let L₀ : ℕ := kStar + 1
+      have hL₀_pos : 0 < L₀ := Nat.succ_pos kStar
+      have hNorm_star : Kraus.IsNormal (B jStar) :=
+        isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP jStar) (hρ jStar)
+      have hBlk_star : Kraus.IsNBlkInjective (B jStar) kStar :=
+        isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B jStar) hNorm_star le_rfl le_rfl
+      let PZ : ZMod m → Matrix (Fin D_j) (Fin D_j) ℂ := fun u ↦ P (toFin u)
+      have hPZ_ortho : ∀ u v, u ≠ v → PZ u * PZ v = 0 := fun u v huv ↦ by
+        have h := hQ_ortho (-u) (-v) (fun h' ↦ huv (neg_injective h'))
+        simpa only [PZ, Q, neg_neg] using h
+      have hPZ_shift : ∀ u i, PZ (u + 1) * A i = A i * PZ u := fun u i ↦ by
+        have h := hQ_shift (-(u + 1)) i
+        have h1 : -(u + 1) + 1 = -u := by ring
+        rw [h1] at h
+        simpa only [PZ, Q, neg_neg] using h
+      have hBlk_starZ : Kraus.IsNBlkInjective (B (toFin (toFin.symm jStar))) kStar := by
+        have heq := toFin.apply_symm_apply jStar
+        generalize toFin (toFin.symm jStar) = j' at heq ⊢
+        subst heq
+        exact hBlk_star
+      have hBlk0 : ∀ j : Fin m, Kraus.IsNBlkInjective (B j) L₀ := fun j ↦ by
+        by_cases hj : j = jStar
+        · subst hj
+          exact isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B j) hNorm_star le_rfl
+            (Nat.le_succ kStar)
+        · have hne : toFin.symm j ≠ toFin.symm jStar := fun h ↦ hj (toFin.symm.injective h)
+          have hprop := isNBlkInjective_succ_of_cyclicSector_ne A hA.irreducible
+            (dim := fun u ↦ dim (toFin u)) (fun u ↦ hdim (toFin u))
+            (fun u ↦ B (toFin u)) (P := PZ) (V := fun u ↦ V (toFin u))
+            (fun u ↦ hProj (toFin u)) hPZ_ortho hPZ_shift
+            (fun u ↦ hIso (toFin u)) (fun u ↦ hV (toFin u)) (fun u i ↦ hInt (toFin u) i)
+            hne hBlk_starZ
+          have heq := toFin.apply_symm_apply j
+          generalize toFin (toFin.symm j) = j' at heq hprop
+          subst heq
+          exact hprop
+      have hBlk1 : ∀ j, Kraus.IsNBlkInjective (B j) (L₀ + 1) :=
+        fun j ↦ Kraus.isNBlkInjective_of_le hL₀_pos (hBlk0 j) (by omega)
       have hBlk3 : ∀ j, Kraus.IsNBlkInjective (B j)
-          ((Ls + 1) + ((Ls + 1) + (Ls + 1))) :=
-        fun j ↦ Kraus.isNBlkInjective_of_le hLs_pos (hBlk0 j) (by omega)
+          ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) :=
+        fun j ↦ Kraus.isNBlkInjective_of_le hL₀_pos (hBlk0 j) (by omega)
       have hIrr : ∀ j, Kraus.IsIrreducibleFamily (B j) :=
         fun j ↦ (hP j).isIrreducibleFamily_of_posDef (hρ j)
       have hOverlap : ∀ j, Filter.Tendsto (fun N ↦ mpvOverlap (B j) (B j) N)
           Filter.atTop (nhds (1 : ℂ)) :=
         fun j ↦ overlap_tendsto_one_of_peripheralPrimitive_of_irreducible (B j) (hIrr j)
           (hP j).norm (hP j).isPrimitive
-      refine ⟨(m - 1) * ((Ls + 1) + ((Ls + 1) + (Ls + 1))), ?_,
+      have hL₀_succ_le : L₀ + 1 ≤ 2 * sStar ^ 2 := by
+        dsimp only [L₀, kStar]
+        rcases eq_or_lt_of_le hsStar_pos with hs1 | hs2
+        · rw [← hs1]; decide
+        · have : 3 ≤ sStar ^ 2 + 2 * sStar := by nlinarith
+          have : 2 * sStar ≤ sStar ^ 2 + 1 := by nlinarith
+          omega
+      refine ⟨(m - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))), ?_,
         wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1 B hIrr
-          (fun j ↦ (hP j).norm) hOverlap hSep hBlk0 hBlk1 hBlk3 hLs_pos hm2⟩
-      let a : ℕ := m - 1
-      have ha1 : 1 ≤ a := by dsimp only [a]; omega
-      have hm_eq : m = a + 1 := by dsimp only [a]; omega
-      have hD_eq : D = a + s := by dsimp only [a, s]; omega
-      have h1 : a ^ 2 ≤ a ^ 4 := Nat.pow_le_pow_right ha1 (by omega)
-      have h2 : a ≤ a ^ 3 * s :=
-        (Nat.le_self_pow (by decide : 3 ≠ 0) a).trans (Nat.le_mul_of_pos_right _ hs_pos)
-      have h3 : a * s ^ 2 ≤ a * s ^ 3 :=
-        Nat.mul_le_mul_left a (Nat.pow_le_pow_right hs_pos (by omega))
-      have hstep : (a + 1) * a * (2 * s ^ 2 + 1) ≤ (a + s) ^ 4 := by
-        have hexp : (a + s) ^ 4 =
-            a ^ 4 + 4 * (a ^ 3 * s) + 6 * (a ^ 2 * s ^ 2) + 4 * (a * s ^ 3) + s ^ 4 := by ring
-        have hlhs : (a + 1) * a * (2 * s ^ 2 + 1) =
-            2 * (a ^ 2 * s ^ 2) + 2 * (a * s ^ 2) + a ^ 2 + a := by ring
-        omega
-      have h4 : (m - 1) * ((Ls + 1) + ((Ls + 1) + (Ls + 1))) * m =
-          3 * ((a + 1) * a * (Ls + 1)) := by
-        have : m - 1 = a := rfl
-        rw [this, hm_eq]
-        ring
+          (fun j ↦ (hP j).norm) hOverlap hSep hBlk0 hBlk1 hBlk3 hL₀_pos hm2⟩
       dsimp only [periodicWordSpanBound]
-      rw [h4, hD_eq]
-      calc 3 * ((a + 1) * a * (Ls + 1))
-          ≤ 3 * ((a + 1) * a * (2 * s ^ 2 + 1)) :=
-            Nat.mul_le_mul_left 3 (Nat.mul_le_mul_left _ (Nat.add_le_add_right hLs_le 1))
-        _ ≤ 3 * (a + s) ^ 4 := Nat.mul_le_mul_left 3 hstep
+      calc (m - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) * m
+          = 3 * (m * (m - 1) * (L₀ + 1)) := by ring
+        _ ≤ 3 * (m * m * (2 * sStar ^ 2)) :=
+            Nat.mul_le_mul_left 3 (Nat.mul_le_mul
+              (Nat.mul_le_mul_left m (Nat.sub_le m 1)) hL₀_succ_le)
+        _ = 6 * (m * sStar) ^ 2 := by ring
+        _ ≤ 6 * D ^ 2 := Nat.mul_le_mul_left 6 (Nat.pow_le_pow_left hm_sStar_le 2)
   obtain ⟨q, hqm_le, hq_span⟩ := hSpanB
   have hqm_span : Kraus.wordSpan A (q * m) = cyclicMatrixSubspace Q (q * m) :=
     wordSpan_eq_cyclicMatrixSubspace_of_blocked_sector_span A Q B V hIso
