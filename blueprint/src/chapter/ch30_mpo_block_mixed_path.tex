@@ -53,7 +53,7 @@ $\mathcal H_p$. This is a restriction beyond the source: line 1584
 restricts the local space only to the span of the whole tensor $A_p$, and
 for several blocks the separation of that span into block sectors is not
 derived here \cite{gap:glm23_block_injective_mixed_path}. The first part of
-this section works under this restriction; the final two lemmas remove it for
+this section works under this restriction; the final lemmas remove it for
 arbitrary shared alphabets. Put $F_x=E^0_x\oplus E^1_x$ and
 $\mathcal H=\bigoplus_xF_x\otimes F_x$. The endpoint operators
 $T_{p,a}$ act on $\mathcal H_p$ and have bond spaces
@@ -560,4 +560,185 @@ $(A^p_x)_{x\in X}$ satisfying $\operatorname{span}_i\bigoplus_x(A^p_x)^i
     Lemma~\ref{thm:mpo_joint_both_periodic_endpoints} to give the periodic
     endpoint kernels and uniform endpoint gap of the extended two-site joint
     interaction.
+\end{proof}
+
+\begin{lemma}[Uniform open-chain endpoint gaps without sector separation]
+    \label{lem:mpo_joint_open_endpoint_gap}
+    \lean{MPSTensor.MPOSymmetry.toEuclideanLin_one,
+        MPSTensor.MPOSymmetry.commute_toEuclideanLin_iff_matrix,
+        MPSTensor.MPOSymmetry.isSymmetricProjection_toEuclideanLin_iff,
+        MPSTensor.MPOSymmetry.isSymmetricProjection_toEuclideanLin_placeAlong,
+        MPSTensor.MPOSymmetry.symmetricProjections_eq_of_ker_eq,
+        MPSTensor.MPOSymmetry.one_sub_listProd_le_listSum_of_commute,
+        MPSTensor.MPOSymmetry.ker_toEuclideanLin_placeAlong_comap_piKronecker,
+        MPSTensor.MPOSymmetry.piKronecker_mul_placeAlong,
+        MPSTensor.MPOSymmetry.jointMixedFirstPhysicalEmb,
+        MPSTensor.MPOSymmetry.jointMixedFirstPhysicalProj_eq_diagonal,
+        MPSTensor.MPOSymmetry.toEuclideanLin_placeAt_firstPhysicalProj,
+        MPSTensor.MPOSymmetry.toEuclideanLin_placeAt_polarFirst_commute_and_le,
+        MPSTensor.MPOSymmetry.toEuclideanLin_placeAt_polarLast_commute_and_le,
+        MPSTensor.MPOSymmetry.toEuclideanLin_placeAt_firstPhysicalProj_commute,
+        MPSTensor.MPOSymmetry.jointMixedFirstEdge_compression_eq_supportProj,
+        MPSTensor.MPOSymmetry.jointMixedLastEdge_compression_eq_supportProj,
+        MPSTensor.MPOSymmetry.jointMixedInteriorEdge_compression_eq_parentInteraction,
+        MPSTensor.MPOSymmetry.JointChainSite,
+        MPSTensor.MPOSymmetry.jointChainSiteEquiv,
+        MPSTensor.MPOSymmetry.JointChainEdge,
+        MPSTensor.MPOSymmetry.jointChainEdgeEquiv,
+        MPSTensor.MPOSymmetry.jointChainEdgeWindow,
+        MPSTensor.MPOSymmetry.JointChainAlphabet,
+        MPSTensor.MPOSymmetry.jointChainConfigEquiv,
+        MPSTensor.MPOSymmetry.jointChainSiteIsometryMatrix,
+        MPSTensor.MPOSymmetry.jointChainSiteIsometryMatrix_isIsometry,
+        MPSTensor.MPOSymmetry.firstEdgeCfgEquiv,
+        MPSTensor.MPOSymmetry.lastEdgeCfgEquiv,
+        MPSTensor.MPOSymmetry.interiorEdgeCfgEquiv,
+        MPSTensor.MPOSymmetry.jointChainCompressedEdgeMatrix,
+        MPSTensor.MPOSymmetry.jointChainNormalizedEdgeMatrix,
+        MPSTensor.MPOSymmetry.jointChainCompressedEdgeMatrix_isSymmetricProjection,
+        MPSTensor.MPOSymmetry.jointChainNormalizedEdgeMatrix_isSymmetricProjection,
+        MPSTensor.MPOSymmetry.jointChainCompressedEdgeMatrix_first_eq,
+        MPSTensor.MPOSymmetry.jointChainCompressedEdgeMatrix_last_eq,
+        MPSTensor.MPOSymmetry.jointChainCompressedEdgeMatrix_interior_eq,
+        MPSTensor.MPOSymmetry.jointChainCompressedHamiltonian,
+        MPSTensor.MPOSymmetry.jointChainNormalizedHamiltonian,
+        MPSTensor.MPOSymmetry.jointChainIsometryMatrix,
+        MPSTensor.MPOSymmetry.jointChainIsometry,
+        MPSTensor.MPOSymmetry.jointChainIsometry_intertwines_openHamiltonian,
+        MPSTensor.MPOSymmetry.jointChainIsometry_inactive_energy_lower_bound,
+        MPSTensor.MPOSymmetry.jointChainNormMatrix,
+        MPSTensor.MPOSymmetry.jointChainNormInvMatrix,
+        MPSTensor.MPOSymmetry.jointBoundaryForwardBound,
+        MPSTensor.MPOSymmetry.jointBoundaryInverseBound,
+        MPSTensor.MPOSymmetry.jointBoundaryForwardBound_pos,
+        MPSTensor.MPOSymmetry.jointBoundaryInverseBound_pos,
+        MPSTensor.MPOSymmetry.jointChainNormalizedHamiltonian_conj_eq_normalizedSum,
+        MPSTensor.MPOSymmetry.jointChainNormalizationEquiv,
+        MPSTensor.MPOSymmetry.jointChainNormalizedHamiltonian_gap_of_compressed,
+        MPSTensor.MPOSymmetry.jointChainCompressedHamiltonian_gap_of_normalized,
+        MPSTensor.MPOSymmetry.exists_uniform_jointMixedEndpoint_open_zero_gap,
+        MPSTensor.MPOSymmetry.exists_uniform_jointMixedEndpoint_open_one_gap,
+        MPSTensor.MPOSymmetry.exists_uniform_jointMixedEndpoint_open_endpoints_gap}
+    \leanok
+    \uses{def:mpo_joint_mixed_support,thm:mpo_joint_boundary_polar,thm:mpo_joint_edge_deformed_constraints,thm:mpo_joint_full_frame_reduction,thm:mpo_joint_normalized_gap_equivalence,thm:mpo_joint_endpoint_swap_support}
+    Assume that both arbitrary-alphabet endpoint families $(A^0_x)$ and
+    $(A^1_x)$ satisfy simultaneous one-site spanning and have positive block
+    dimensions $D^0_x,D^1_x>0$. Then there exist $W\ge 3$ and $\delta>0$ such
+    that for both endpoints $\gamma\in\{0,1\}$ and every open chain of length
+    $N\ge W$, every nonzero eigenvalue of the open-chain Hamiltonian formed by
+    the nearest-neighbor translates of the extended two-site joint interaction
+    of Definition~\ref{def:mpo_joint_mixed_support} is at least $\delta$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_joint_boundary_polar,thm:mpo_joint_edge_deformed_constraints,thm:mpo_joint_full_frame_reduction,thm:mpo_joint_normalized_gap_equivalence,thm:mpo_joint_endpoint_swap_support,thm:block_open_gap_all_lengths_simultaneous_injectivity,thm:martingale_isometric_conjugation_gap}
+    At $\gamma=0$, form the on-site active-frame isometry
+    $U_N=U_L\otimes\iota_0^{\otimes(N-2)}\otimes U_R$ for $N\ge 3$, where
+    $U_L,U_R$ are the polar boundary isometries of
+    Lemma~\ref{thm:mpo_joint_boundary_polar} and $\iota_0$ embeds $\C^{d_0}$
+    into the first physical summand. Each two-site term of the open-chain
+    Hamiltonian commutes with the corresponding site projections and
+    intertwines $U_N$ with the compressed edge projections (the boundary
+    compressed supports on the first and last edges, and the canonical two-site
+    parent interaction of $A^0$ on each interior edge). Summing the site
+    projection lower bounds yields $\Id-U_NU_N^\dagger\le 2H^{\rm open}_N(0)$,
+    so the orthogonal complement of $\operatorname{ran}U_N$ has energy at least
+    $1/2$. On $\operatorname{ran}U_N$, the product map
+    $P_L^{-1}\otimes\Id^{\otimes(N-2)}\otimes P_R^{-1}$ has volume-independent
+    operator-norm bounds and deforms the compressed boundary projections onto
+    the normalized core boundary projections of
+    Lemma~\ref{thm:mpo_joint_edge_deformed_constraints} while fixing all
+    interior edges. Instantiating the same reduction at the zero-second-sector
+    comparator ($d_1=0,D^1=0$) imports the uniform open-chain spectral gap of
+    $A^0$ into the normalized core sum, Lemma~\ref{thm:mpo_joint_normalized_gap_equivalence}
+    transfers that gap unchanged to the enlarged exterior multiplicities
+    $D^0_x+D^1_x$, and un-normalizing and lifting through $U_N$ yields a
+    uniform positive gap at $\gamma=0$ for all $N\ge 3$. Conjugating by the
+    physical sector exchange of Lemma~\ref{thm:mpo_joint_endpoint_swap_support}
+    gives the matching uniform bound at $\gamma=1$.
+\end{proof}
+
+\begin{lemma}[Closed-interval ground space, continuity, and uniform periodic gap without sector separation]
+    \label{lem:mpo_joint_mixed_path_gap}
+    \lean{MPSTensor.MPOSymmetry.continuous_jointMixedEndpointParentInteraction,
+        MPSTensor.MPOSymmetry.jointMixedEndpointParentInteraction_eq_toMatrix'_parentInteraction,
+        MPSTensor.MPOSymmetry.jointMixedEndpoint_hamiltonian_chainTranslates_eq_of_mem_Ioo,
+        MPSTensor.MPOSymmetry.jointMixedEndpoint_hamiltonian_translationInvariant_eq_of_mem_Ioo,
+        MPSTensor.MPOSymmetry.blockPeriodicMpvMapES_jointMixedEndpointInterpolation_injective,
+        MPSTensor.MPOSymmetry.linearIndependent_mpv_jointMixedEndpointInterpolation,
+        MPSTensor.MPOSymmetry.ker_hamiltonian_translationInvariant_jointMixedEndpointParentInteraction,
+        MPSTensor.MPOSymmetry.continuous_jointMixedEndpointParentInteraction_groundSpace_starProjection,
+        MPSTensor.MPOSymmetry.jointMixedEndpointParentInteraction_zero_le_canonical_le_left,
+        MPSTensor.MPOSymmetry.jointMixedEndpoint_canonical_ker_and_ge_extended,
+        MPSTensor.MPOSymmetry.ker_hamiltonian_parentRingInteraction_jointMixedTensor_unitInterval,
+        MPSTensor.MPOSymmetry.continuous_jointMixed_parentRingInteraction_groundSpace_starProjection_unitInterval,
+        MPSTensor.MPOSymmetry.exists_uniform_jointMixedEndpointParentInteraction_gap,
+        MPSTensor.MPOSymmetry.exists_uniform_jointMixed_hamiltonian_parentRingInteraction_unitInterval_gap,
+        MPSTensor.MPOSymmetry.jointPolar_mixedPath_action_fusion_groundSpace_and_uniform_gap}
+    \leanok
+    \uses{lem:mpo_joint_open_endpoint_gap,lem:mpo_joint_mixed_mpo,def:mpo_joint_mixed_family,def:mpo_joint_mixed_support,thm:mpo_joint_both_periodic_endpoints}
+    Assume that both arbitrary-alphabet endpoint families $(A^0_x)$ and
+    $(A^1_x)$ satisfy simultaneous one-site spanning and have positive block
+    dimensions $D^0_x,D^1_x>0$, with no physical sector-separation hypothesis.
+    Then:
+    \begin{enumerate}
+        \item the extended two-site joint interaction of
+              Definition~\ref{def:mpo_joint_mixed_support} depends continuously
+              on $\gamma\in\R$ and agrees with the canonical two-site parent
+              interaction of the joint mixed tensor $A(\gamma)$ for every
+              $\gamma\in(0,1)$;
+        \item for every $\gamma\in[0,1]$ and every $N\ge 1$, the periodic block
+              states $\{\ket{V^{(N)}(A_x(\gamma))}\}$ are linearly independent;
+        \item for every $\gamma\in[0,1]$ and every ring length $N\ge 2$, the
+              periodic ground spaces of both the extended Hamiltonian and the
+              literal canonical two-site parent Hamiltonian of $A(\gamma)$
+              equal $\operatorname{span}\{\ket{V^{(N)}(A_x(\gamma))}\}$, with
+              ground-space projection continuous on the entire closed interval
+              $[0,1]$;
+        \item there exists one $\delta>0$ such that for all $\gamma\in[0,1]$
+              and all $N\ge 2$, every nonzero eigenvalue of both the extended
+              periodic Hamiltonian and the literal canonical periodic parent
+              Hamiltonian of $A(\gamma)$ is at least $\delta$;
+        \item combining items (1)--(4) with joint polar compression
+              (Lemma~\ref{lem:mpo_joint_polar_support}) and
+              Lemma~\ref{lem:mpo_joint_mixed_mpo} yields exact block action,
+              exact periodic fusion algebra, exact closed-interval $[0,1]$
+              ground spaces with continuous ground projection, and a single
+              uniform positive closed-interval $[0,1]$ periodic gap for both
+              extended and canonical parent Hamiltonians on arbitrary shared
+              endpoint alphabets without sector separation.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_joint_open_endpoint_gap,lem:mpo_joint_mixed_mpo,lem:mpo_joint_polar_support,thm:mpo_joint_mixed_span,thm:mpo_joint_mixed_interior_support,thm:mpo_joint_mixed_open_kernel,thm:mpo_joint_periodic_active,thm:mpo_joint_cyclic_penalty,thm:mpo_joint_endpoint_swap_periodic,thm:mpo_joint_both_periodic_endpoints,thm:block_ground_space_continuity,thm:block_strict_knabe_window_simultaneous_injectivity,thm:parent_hamiltonian_gap_from_open_knabe_block,lem:compact_uniform_pos_nat_bounds}
+    Continuity of the extended two-site interaction follows from
+    Lemma~\ref{thm:mpo_joint_mixed_open_kernel}, and agreement with the
+    canonical two-site parent interaction on $(0,1)$ follows from
+    Lemma~\ref{thm:mpo_joint_mixed_interior_support}. Simultaneous one-site
+    spanning on $(0,1)$ (Lemma~\ref{thm:mpo_joint_mixed_span}) yields both
+    interior periodic ground-space identification and interior linear
+    independence for all $N\ge 2$; at $\gamma=0,1$, evaluating on words in the
+    first or last physical summand reduces linear independence directly to
+    endpoint simultaneous spanning, giving continuity of the ground-space
+    projection on $[0,1]$ via the spanning block states. At $\gamma=0$, the
+    canonical two-site support lies between the embedded first-endpoint support
+    and the extended support, giving
+    $H^{\rm ext}_N(0)\le H^{\rm can}_N(0)\le H^{\rm left}_N\le 3H^{\rm ext}_N(0)$
+    from Lemmas~\ref{thm:mpo_joint_periodic_active}
+    and~\ref{thm:mpo_joint_cyclic_penalty}, hence equality of periodic kernels
+    and dominance $H^{\rm ext}_N(0)\le H^{\rm can}_N(0)$; physical sector
+    exchange transfers both relations to $\gamma=1$. For the uniform
+    closed-interval gap, every $\gamma_0\in[0,1]$ admits a strict open-chain
+    window $m\ge 2$ with $m\eta>1$ (from Lemma~\ref{lem:mpo_joint_open_endpoint_gap}
+    at $\gamma_0\in\{0,1\}$ and from interior simultaneous spanning on $(0,1)$),
+    which persists on a neighborhood of $\gamma_0$ by open-chain kernel
+    continuity (Lemma~\ref{thm:mpo_joint_mixed_open_kernel}). Applying
+    Knabe's criterion on $(0,1)$ and Lemma~\ref{thm:mpo_joint_both_periodic_endpoints}
+    at $\{0,1\}$, compactness of $[0,1]$ provides one uniform gap bound for all
+    sufficiently large $N$, while fixed-volume compactness covers every
+    remaining length $2\le N<N_0$. The endpoint operator lower bound transfers
+    the uniform closed-interval gap to the literal canonical parent
+    Hamiltonian, and applying this to the joint polar-compressed tensors of
+    Lemma~\ref{lem:mpo_joint_polar_support} completes item~(5).
 \end{proof}

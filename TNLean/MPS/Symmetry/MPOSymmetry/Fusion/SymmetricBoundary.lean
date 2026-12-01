@@ -3,7 +3,7 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
+import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRingDuality
 import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
 
 /-!
@@ -44,6 +44,9 @@ subspace (lines 431–434), the form recalled at line 1801; documented in
   multiplicities gives an eigenvector of the periodic operator.
 * `MPOTensor.exists_pos_symmetric_boundary_state`: the symmetric boundary state of
   `symboundary`.
+* `MPOTensor.FusionRing.exists_pos_mulVec_eq_perronFrobeniusDimHom`,
+  `MPOTensor.FusionRing.spectralRadius_eq_perronFrobeniusDimHom_basis`: based-ring homomorphism
+  form of the positive common eigenvector and spectral radius identity.
 
 ## References
 - [arXiv:2203.12563](https://arxiv.org/abs/2203.12563) -- J. Garre-Rubio, L. Lootens,
@@ -204,5 +207,67 @@ theorem exists_pos_symmetric_boundary_state [Nonempty κ] {O : ∀ a, MPOTensor 
   refine hsym.mpo_mulVec_sum_eq_smul (fun y => ?_) hL
   simp_rw [hMM']
   exact_mod_cast hev a y
+
+/-! ### Based-ring representation form -/
+
+namespace FusionRing
+
+/-- **Positive common right eigenvector of a based-ring matrix representation.**
+Any unital ring homomorphism `ρ : F.Carrier →+* Matrix κ κ ℤ` whose basis images have nonnegative
+entries admits a strictly positive vector `v : κ → ℝ` that is a simultaneous eigenvector of every
+element `u : F.Carrier` with eigenvalue `F.perronFrobeniusDimHom u`.
+
+Source: arXiv:2203.12563, lines 1801–1803, expressed in the based-ring matrix convention
+`ρ(a)[y, x] = M_{a, x}^y`. -/
+theorem exists_pos_mulVec_eq_perronFrobeniusDimHom (F : FusionRing ι)
+    (ρ : F.Carrier →+* Matrix κ κ ℤ) (hnn : ∀ a x y, 0 ≤ ρ (F.basis a) y x) :
+    ∃ v : κ → ℝ, (∀ x, 0 < v x) ∧
+      ∀ u : F.Carrier, (ρ u).map ((↑) : ℤ → ℝ) *ᵥ v = F.perronFrobeniusDimHom u • v := by
+  let M := F.nimRepOfRingHom ρ
+  have hM : IsNIMRep F.constants M := F.isNIMRep_nimRepOfRingHom ρ hnn
+  have hunit : ∀ x y, M F.unit x y = if x = y then 1 else 0 := F.nimRepOfRingHom_unit ρ hnn
+  obtain ⟨v, hv, hev⟩ := hM.exists_pos_left_eigenvector F.laws hunit
+  have hbasis : ∀ a, (ρ (F.basis a)).map ((↑) : ℤ → ℝ) *ᵥ v =
+      F.perronFrobeniusDimHom (F.basis a) • v := by
+    intro a
+    ext y
+    rw [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, F.perronFrobeniusDimHom_basis,
+      ← hev a y]
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    rw [Matrix.map_apply, F.nimRepOfRingHom_spec ρ hnn a, integerNIMRepMatrix]
+    simp [M, mul_comm]
+  refine ⟨v, hv, fun u ↦ ?_⟩
+  rw [ringHom_apply ρ u, ringHom_apply F.perronFrobeniusDimHom u]
+  have hmap : (∑ a, u a • ρ (F.basis a)).map ((↑) : ℤ → ℝ) =
+      ∑ a, (u a : ℝ) • (ρ (F.basis a)).map ((↑) : ℤ → ℝ) := by
+    ext y x
+    rw [Matrix.map_apply, Matrix.sum_apply, Matrix.sum_apply, Int.cast_sum]
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [Matrix.smul_apply, Matrix.smul_apply, Matrix.map_apply, zsmul_eq_mul, Int.cast_mul,
+      Int.cast_id, smul_eq_mul]
+  rw [hmap, Matrix.sum_mulVec, Finset.sum_smul]
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
+  rw [Matrix.smul_mulVec, hbasis a, smul_smul, zsmul_eq_mul]
+
+/-- The spectral radius of each basis image of a nonnegative matrix representation of `F.Carrier`
+on a nonempty block set equals the Perron–Frobenius dimension `F.perronFrobeniusDimHom (F.basis a)`.
+
+Source: arXiv:2203.12563, line 1801. -/
+theorem spectralRadius_eq_perronFrobeniusDimHom_basis [Nonempty κ] (F : FusionRing ι)
+    (ρ : F.Carrier →+* Matrix κ κ ℤ) (hnn : ∀ a x y, 0 ≤ ρ (F.basis a) y x) (a : ι) :
+    spectralRadius ℂ ((ρ (F.basis a)).map ((↑) : ℤ → ℂ)) =
+      ENNReal.ofReal (F.perronFrobeniusDimHom (F.basis a)) := by
+  let M := F.nimRepOfRingHom ρ
+  have hM : IsNIMRep F.constants M := F.isNIMRep_nimRepOfRingHom ρ hnn
+  have hunit : ∀ x y, M F.unit x y = if x = y then 1 else 0 := F.nimRepOfRingHom_unit ρ hnn
+  have hmat : (ρ (F.basis a)).map ((↑) : ℤ → ℂ) =
+      ((Matrix.of (M a)).map ((↑) : ℕ → ℂ))ᵀ := by
+    ext y x
+    rw [Matrix.map_apply, F.nimRepOfRingHom_spec ρ hnn a]
+    simp [M, integerNIMRepMatrix]
+  rw [hmat, Matrix.spectralRadius_transpose, F.perronFrobeniusDimHom_basis]
+  exact hM.spectralRadius_eq_perronFrobeniusDim F.laws hunit a
+
+end FusionRing
 
 end MPOTensor
