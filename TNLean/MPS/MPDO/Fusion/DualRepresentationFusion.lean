@@ -144,7 +144,7 @@ is derived from physical faithfulness. Source: arXiv:2204.05940, Section 4.1,
 def family
     (φ : H →ₐ[ℂ] Matrix (Fin p) (Fin p) ℂ) (hφ : Function.Injective φ)
     (ψ : WithConv (H →ₗ[ℂ] ℂ) ≃ₐ[ℂ] ∀ c, Matrix (Fin (δ c)) (Fin (δ c)) ℂ)
-    (hδ : ∀ c, 0 < δ c) : CompleteZipperFusionFamily (Fin r) p := by
+    (hδ : ∀ c, 0 < δ c) : CompleteZipperFusionFamily (Fin r) (Fin p) := by
   let hs := wordTupleSpanTop_tensor φ hφ ψ
   have hc := isBoundaryClosed_ofDualRepresentation φ (totalRepresentation ψ)
     (totalRepresentation_injective ψ)
@@ -185,7 +185,7 @@ inverses are derived by `DualRepresentationFusion.family`. -/
 theorem exists_completeZipperFusionFamily_of_cosemisimple
     [IsSemisimpleRing (WithConv (H →ₗ[ℂ] ℂ))]
     (φ : H →ₐ[ℂ] Matrix (Fin p) (Fin p) ℂ) (hφ : Function.Injective φ) :
-    ∃ (r : ℕ) (F : CompleteZipperFusionFamily (Fin r) p)
+    ∃ (r : ℕ) (F : CompleteZipperFusionFamily (Fin r) (Fin p))
       (ψ : WithConv (H →ₗ[ℂ] ℂ) ≃ₐ[ℂ] F.BoundarySpace),
       ∀ i k, ψ (dualCoefficient φ.toLinearMap i k) = F.letter i k := by
   let : FiniteDimensional ℂ (WithConv (H →ₗ[ℂ] ℂ)) :=

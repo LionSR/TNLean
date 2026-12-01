@@ -41,23 +41,23 @@ L-symbols are not block independent (line 4490). The modified fusion operators a
 state-level gauging that follow in the source are not treated here.
 
 **Scope restriction (scalar L-symbols):** block independence is the scalar condition
-`LSymbol.IsBlockIndependent` on the L-symbol computed from the action tensors, with
-`ℂˣ` coefficients, as in `QICLean.Algebra.Cohomology.StabilizerBlockIndependence`; see
-`docs/paper-gaps/fbc25_mpu_action_stabilizer_source_audit.tex`.
+`PermutationCochains.IsBlockIndependent` on the permutation two-cochain computed from the action
+tensors, with `ℂˣ` coefficients, as in `QICLean.Algebra.Cohomology.StabilizerBlockIndependence`;
+see `docs/paper-gaps/fbc25_mpu_action_stabilizer_source_audit.tex`.
 
 ## Main definitions
 
 * `MPSTensor.z4z2ActionMatrix`: the action tensors `S_{g,x}`.
 * `MPSTensor.z4z2PauliWord`: the Pauli word `i^{αβ} X^α Z^β`.
-* `MPSTensor.z4z2LSymbol`: the L-symbols.
+* `MPSTensor.z4z2LSymbol`: the L-symbols as a permutation-coefficient two-cochain.
 * `MPSTensor.z4z2StabilizerCocycle`: the stabilizer cocycle `ψ` on the unbroken subgroup.
 
 ## Main results
 
 * `MPSTensor.twistedTensor_z4z2GHZClusterBlock`: `u_g · A_x = S_{g,x}† A_{g • x} S_{g,x}`.
 * `MPSTensor.z4z2ActionMatrix_mul`: `S_{g, h • x} S_{h,x} = Lˣ_{g,h} S_{gh,x}`.
-* `MPSTensor.z4z2LSymbol_isCompatible`, `MPSTensor.z4z2LSymbol_isNormalized`: the L-symbols
-  are compatible with the trivial three-cocycle and normalized.
+* `MPSTensor.z4z2LSymbol_mem_cocycles₂`, `MPSTensor.z4z2LSymbol_isNormalized₂`: the L-symbols
+  form a normalized permutation two-cocycle.
 * `MPSTensor.z4z2LSymbol_pow_four`: the L-symbols are fourth roots of unity.
 * `MPSTensor.z4z2StabilizerCocycle_H2π_ne_zero`: the stabilizer class is nontrivial.
 * `MPSTensor.z4z2StabilizerCocycle_not_extends`,
@@ -172,42 +172,49 @@ theorem z4z2XCode_mul (g h : Multiplicative (ZMod 4 × ZMod 2)) (x : Fin 2) :
 /-- The unit `i` of `ℂ`. -/
 noncomputable def z4z2IUnit : ℂˣ := Units.mk0 Complex.I Complex.I_ne_zero
 
-/-- **The L-symbols** `Lˣ_{g,h}` of the GHZ–cluster state, the phases in
-`S_{g, h • x} S_{h,x} = Lˣ_{g,h} S_{gh,x}` (arXiv:2502.20257, line 4366). -/
-noncomputable def z4z2LSymbol : LSymbol (Multiplicative (ZMod 4 × ZMod 2)) (Fin 2) :=
-  fun x g h ↦ z4z2IUnit ^ z4z2PauliPhase (z4z2XCode g.toAdd.1 (h • x)) g.toAdd.2
-    (z4z2XCode h.toAdd.1 x) h.toAdd.2
+/-- **The L-symbols** `Lˣ_{g,h}` of the GHZ–cluster state, packaged as a permutation-coefficient
+two-cochain for `S_{g, h • x} S_{h,x} = Lˣ_{g,h} S_{gh,x}` (arXiv:2502.20257, line 4366). -/
+noncomputable def z4z2LSymbol :
+    Multiplicative (ZMod 4 × ZMod 2) × Multiplicative (ZMod 4 × ZMod 2) →
+      PermutationCochains.representation (Multiplicative (ZMod 4 × ZMod 2)) (Fin 2) ℂˣ :=
+  PermutationCochains.twoCochainEquiv fun x g h ↦
+    z4z2IUnit ^ z4z2PauliPhase (z4z2XCode g.toAdd.1 (h • x)) g.toAdd.2
+      (z4z2XCode h.toAdd.1 x) h.toAdd.2
 
 theorem coe_z4z2LSymbol (x : Fin 2) (g h : Multiplicative (ZMod 4 × ZMod 2)) :
-    (z4z2LSymbol x g h : ℂ) = Complex.I ^ z4z2PauliPhase (z4z2XCode g.toAdd.1 (h • x)) g.toAdd.2
-      (z4z2XCode h.toAdd.1 x) h.toAdd.2 := by
+    ((PermutationCochains.twoCochainEquiv.symm z4z2LSymbol x g h : ℂˣ) : ℂ) =
+      Complex.I ^ z4z2PauliPhase (z4z2XCode g.toAdd.1 (h • x)) g.toAdd.2
+        (z4z2XCode h.toAdd.1 x) h.toAdd.2 := by
   simp [z4z2LSymbol, z4z2IUnit]
 
 /-- **The defining relation of the L-symbols**: `S_{g, h • x} S_{h,x} = Lˣ_{g,h} S_{gh,x}`
 (arXiv:2502.20257, `example:z4z2`, line 4366). -/
 theorem z4z2ActionMatrix_mul (x : Fin 2) (g h : Multiplicative (ZMod 4 × ZMod 2)) :
     z4z2ActionMatrix g (h • x) * z4z2ActionMatrix h x =
-      (z4z2LSymbol x g h : ℂ) • z4z2ActionMatrix (g * h) x := by
+      ((PermutationCochains.twoCochainEquiv.symm z4z2LSymbol x g h : ℂˣ) : ℂ) •
+        z4z2ActionMatrix (g * h) x := by
   rw [z4z2ActionMatrix_eq_pauliWord, z4z2ActionMatrix_eq_pauliWord, z4z2PauliWord_mul,
     coe_z4z2LSymbol, z4z2ActionMatrix_eq_pauliWord, z4z2XCode_mul, toAdd_mul]
   rfl
 
-/-- **The L-symbols are compatible with the trivial three-cocycle**: the onsite symmetry is not
-anomalous (arXiv:2502.20257, lines 4489–4490). -/
-theorem z4z2LSymbol_isCompatible : LSymbol.IsCompatible z4z2LSymbol (fun _ _ _ ↦ 1) :=
-  LSymbol.isCompatible_one_of_mul_eq_smul z4z2ActionMatrix_ne_zero z4z2ActionMatrix_mul
+/-- **The L-symbols form a permutation two-cocycle**: the onsite symmetry is not anomalous
+(arXiv:2502.20257, lines 4489–4490). -/
+theorem z4z2LSymbol_mem_cocycles₂ :
+    z4z2LSymbol ∈ groupCohomology.cocycles₂
+      (PermutationCochains.representation (Multiplicative (ZMod 4 × ZMod 2)) (Fin 2) ℂˣ) :=
+  PermutationCochains.mem_cocycles₂_of_mul_eq_smul z4z2ActionMatrix_ne_zero z4z2ActionMatrix_mul
 
 /-- **The L-symbols are normalized**, `Lˣ_{g,1} = Lˣ_{1,g} = 1` (arXiv:2502.20257,
 `eq:triv_Ls`). -/
-theorem z4z2LSymbol_isNormalized : LSymbol.IsNormalized z4z2LSymbol :=
-  LSymbol.isNormalized_of_mul_eq_smul z4z2ActionMatrix_ne_zero z4z2ActionMatrix_one
+theorem z4z2LSymbol_isNormalized₂ : PermutationCochains.IsNormalized₂ z4z2LSymbol :=
+  PermutationCochains.isNormalized₂_of_mul_eq_smul z4z2ActionMatrix_ne_zero z4z2ActionMatrix_one
     z4z2ActionMatrix_mul
 
 /-- **The L-symbols take values in `{±1, ±i}`** (arXiv:2502.20257, line 4495). -/
 theorem z4z2LSymbol_pow_four (x : Fin 2) (g h : Multiplicative (ZMod 4 × ZMod 2)) :
-    z4z2LSymbol x g h ^ 4 = 1 := by
+    PermutationCochains.twoCochainEquiv.symm z4z2LSymbol x g h ^ 4 = 1 := by
   have hI : z4z2IUnit ^ 4 = 1 := Units.ext (by simp [z4z2IUnit, Complex.I_pow_four])
-  rw [z4z2LSymbol, ← pow_mul, mul_comm, pow_mul, hI, one_pow]
+  rw [z4z2LSymbol, Equiv.symm_apply_apply, ← pow_mul, mul_comm, pow_mul, hI, one_pow]
 
 /-- The generator `u = (1, 0)` of `ℤ₄`. -/
 def z4z2U : Multiplicative (ZMod 4 × ZMod 2) := .ofAdd (1, 0)
@@ -218,8 +225,10 @@ def z4z2V : Multiplicative (ZMod 4 × ZMod 2) := .ofAdd (0, 1)
 /-- The L-symbols at the generators of the unbroken subgroup: `L⁰_{u²,v} = -i` and
 `L⁰_{v,u²} = i`, since `X Z = -i Y` and `Z X = i Y`. -/
 theorem z4z2LSymbol_zero_sq_v :
-    (z4z2LSymbol 0 (z4z2U ^ 2) z4z2V : ℂ) = -Complex.I ∧
-      (z4z2LSymbol 0 z4z2V (z4z2U ^ 2) : ℂ) = Complex.I := by
+    ((PermutationCochains.twoCochainEquiv.symm z4z2LSymbol (0 : Fin 2) (z4z2U ^ 2) z4z2V : ℂˣ) :
+        ℂ) = -Complex.I ∧
+      ((PermutationCochains.twoCochainEquiv.symm z4z2LSymbol (0 : Fin 2) z4z2V (z4z2U ^ 2) : ℂˣ) :
+        ℂ) = Complex.I := by
   have h1 : z4z2PauliPhase (z4z2XCode (z4z2U ^ 2).toAdd.1 (z4z2V • 0)) (z4z2U ^ 2).toAdd.2
       (z4z2XCode z4z2V.toAdd.1 0) z4z2V.toAdd.2 = 3 := by decide
   have h2 : z4z2PauliPhase (z4z2XCode z4z2V.toAdd.1 ((z4z2U ^ 2) • 0)) z4z2V.toAdd.2
@@ -237,15 +246,16 @@ abbrev z4z2Unbroken : Subgroup (Multiplicative (ZMod 4 × ZMod 2)) :=
 /-- **The stabilizer cocycle** `ψ(a, b) = L⁰_{a,b}` on the unbroken subgroup
 (arXiv:2502.20257, lines 4489–4490). -/
 noncomputable def z4z2StabilizerCocycle : ScalarCocycle z4z2Unbroken :=
-  fun p ↦ z4z2LSymbol 0 p.1 p.2
+  fun p ↦ PermutationCochains.twoCochainEquiv.symm z4z2LSymbol 0 p.1 p.2
 
-/-- The stabilizer cocycle is a two-cocycle: the compatibility of the L-symbols restricted to
+/-- The stabilizer cocycle is a two-cocycle: the cocycle equation for the L-symbols restricted to
 the block `0` and the unbroken subgroup. -/
 theorem z4z2StabilizerCocycle_isMulCocycle₂ :
     groupCohomology.IsMulCocycle₂ z4z2StabilizerCocycle := by
   refine (ScalarCohomology.isMulCocycle₂_iff _).mpr fun a b c ↦ ?_
-  have h := z4z2LSymbol_isCompatible 0 a b c
-  rw [MulAction.mem_stabilizer_iff.mp c.property, one_mul] at h
+  have h := (PermutationCochains.mem_cocycles₂_iff_label z4z2LSymbol).1 z4z2LSymbol_mem_cocycles₂
+    0 a b c
+  rw [MulAction.mem_stabilizer_iff.mp c.property] at h
   exact h.symm
 
 private theorem u_sq_mem : z4z2U ^ 2 ∈ z4z2Unbroken := MulAction.mem_stabilizer_iff.mpr (by decide)
@@ -310,10 +320,11 @@ factors `ellˣ_{a,b;g}` independent of the block. By the converse direction of `
 block independence would extend the stabilizer cocycle to `ℤ₄ × ℤ₂`
 (arXiv:2502.20257, `example:z4z2`, lines 4383–4386 and 4490; `prop:BI_psi`,
 lines 7042–7064). -/
-theorem z4z2LSymbol_not_isBlockIndependent : ¬ LSymbol.IsBlockIndependent z4z2LSymbol := by
+theorem z4z2LSymbol_not_isBlockIndependent :
+    ¬ PermutationCochains.IsBlockIndependent z4z2LSymbol := by
   intro hBI
   obtain ⟨Ψ, hΨ, hext⟩ :=
-    LSymbol.exists_extension_of_isBlockIndependent 0 z4z2LSymbol_isCompatible hBI
+    PermutationCochains.exists_extension_of_isBlockIndependent 0 z4z2LSymbol_mem_cocycles₂ hBI
   exact z4z2StabilizerCocycle_not_extends ⟨Ψ, hΨ, hext⟩
 
 end MPSTensor

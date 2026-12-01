@@ -30,7 +30,7 @@ a normal representation of `ℤ₂`, and for every choice of its fusion tensors 
 three-cocycle is not cohomologous to the trivial one; its class in `H³(ℤ₂, ℂˣ)` is nonzero.
 
 The anomaly is transported from the once-blocked decorated CZX tensor
-`MPOTensor.CZX.tensor`, whose anomaly is `MPOTensor.CZX.not_isTrivialGaugeClass_omega`. With
+`MPOTensor.CZX.tensor`, whose anomaly is `MPOTensor.CZX.not_isMulCoboundary₃_omega`. With
 `S = diag(1, i)`, the change of physical basis by `S ⊗ S` takes the blocked review tensor to
 `-MPOTensor.CZX.tensor` (`pairTwist_czxPhaseGate_blockTwo_reviewCZXTensor`), and the sign is the
 character `x ↦ (-1)^x` of `ℤ₂`. Both operations leave the anomaly three-cochain unchanged
@@ -58,7 +58,7 @@ Documented in `docs/paper-gaps/rmp_peps_czx_boundary_chain.tex`.
 ## Main results
 
 * `TNLean.PEPS.czxBoundaryFamily_isNormalRepresentation`: the family represents `ℤ₂`.
-* `TNLean.PEPS.not_isTrivialGaugeClass_omega_czxBoundaryFamily`,
+* `TNLean.PEPS.not_isMulCoboundary₃_omega_czxBoundaryFamily`,
   `TNLean.PEPS.czxBoundaryFamily_anomalyClass_ne_zero`: the anomaly class is nontrivial.
 * `TNLean.PEPS.regionPhysicalProductMatrix_czxRectangleBoundaryMatrix_czxBoundaryFamily`,
   `TNLean.PEPS.regionPhysicalProductMatrix_czxWrappingRectangleBoundaryMatrix_czxBoundaryFamily`:
@@ -67,7 +67,7 @@ Documented in `docs/paper-gaps/rmp_peps_czx_boundary_chain.tex`.
 
 noncomputable section
 
-open scoped BigOperators Matrix
+open scoped BigOperators Matrix ScalarCohomology
 open MPOTensor MPOTensor.GroupFamily
 
 namespace TNLean.PEPS
@@ -190,12 +190,12 @@ theorem czxBoundaryFamily_isNormalRepresentation :
   exact h
 
 /-- **The CZX boundary symmetry is anomalous**: for every choice of fusion tensors of the
-blocked boundary family, the anomaly three-cocycle is not cohomologous to the trivial one.
+blocked boundary family, the anomaly three-cocycle is not a multiplicative three-coboundary.
 
 Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` line 2584 ("a non trivial
 MPU symmetry in the associated PEPS determined by a nontrivial 3-cocycle"). -/
-theorem not_isTrivialGaugeClass_omega_czxBoundaryFamily (fd : czxBoundaryFamily.FusionData) :
-    ¬ ScalarThreeCochain.IsTrivialGaugeClass fd.omega := by
+theorem not_isMulCoboundary₃_omega_czxBoundaryFamily (fd : czxBoundaryFamily.FusionData) :
+    ¬ groupCohomology.IsMulCoboundary₃ fd.omega := by
   let fd₁ : twistedFamily.FusionData := fd.physicalTwist czxPhaseGate_unitary fun _ ↦ rfl
   let fd₂ : CZX.family.FusionData := fd₁.smulTensor czxSign_mul family_tensor_eq
   have h₁ : fd₁.omega = fd.omega :=
@@ -203,16 +203,16 @@ theorem not_isTrivialGaugeClass_omega_czxBoundaryFamily (fd : czxBoundaryFamily.
   have h₂ : fd₂.omega = fd₁.omega :=
     FusionData.omega_smulTensor twistedFamily_isNormalRepresentation fd₁ _ czxSign_ne_zero _
   rw [← h₁, ← h₂]
-  exact CZX.not_isTrivialGaugeClass_omega fd₂
+  exact CZX.not_isMulCoboundary₃_omega fd₂
 
 /-- The anomaly class of the CZX boundary symmetry in `H³(ℤ₂, ℂˣ)` is nonzero.
 
 Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` line 2584. -/
 theorem czxBoundaryFamily_anomalyClass_ne_zero :
     czxBoundaryFamily_isNormalRepresentation.anomalyClass ≠ 0 := fun h ↦
-  not_isTrivialGaugeClass_omega_czxBoundaryFamily
+  not_isMulCoboundary₃_omega_czxBoundaryFamily
     czxBoundaryFamily_isNormalRepresentation.nonempty_fusionData.some
-    ((FusionData.isTrivialGaugeClass_omega_iff _ _).2 h)
+    ((FusionData.isMulCoboundary₃_omega_iff _ _).2 h)
 
 /-! ### The physical boundary action -/
 

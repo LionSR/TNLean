@@ -26,7 +26,7 @@ theorem eq_lSymbol_of_isDressedProportional (fd : FusionData F) (ad : ActionData
     (g h : G) {z : ℂ}
     (hz : MPTensor.IsDressedProportional (actTensor (mulTensor (F.tensor g) (F.tensor h)) A)
       (ad.actV g h) (ad.fuseV fd g h) z) :
-    z = ad.lSymbol fd () g h := by
+    z = ((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) () g h : ℂˣ) : ℂ) := by
   obtain ⟨W, hW⟩ := ad.exists_isReduction_actV g h
   exact hz.eq_of_forall_exists_ne_zero
     (ad.isDressedProportional_lSymbol hA hinv () g h)

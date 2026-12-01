@@ -33,11 +33,11 @@ class is trivial.
 
 ## Main results
 
-* `MPOTensor.GroupFamily.ActionData.isCompatible_lSymbol`: the compatibility relation
-  `eq:omega_and_Ls` with the anomaly three-cochain of lane `FusionData.omega`.
-* `MPOTensor.GroupFamily.IsNormalRepresentation.isTrivialGaugeClass_omega_of_invariant`:
-  **Theorem.** An invariant normal state forces the anomaly to be trivial.
-* `MPOTensor.GroupFamily.IsNormalRepresentation.not_exists_invariant_of_not_isTrivialGaugeClass`:
+* `MPOTensor.GroupFamily.ActionData.d₂₃_lSymbol`: the compatibility relation
+  `eq:omega_and_Ls` with the anomaly three-cochain of `FusionData.omega`.
+* `MPOTensor.GroupFamily.IsNormalRepresentation.isMulCoboundary₃_omega_of_invariant`:
+  **Theorem.** An invariant normal state forces the anomaly to be a coboundary.
+* `MPOTensor.GroupFamily.IsNormalRepresentation.not_exists_invariant_of_not_isMulCoboundary₃`:
   an anomalous group has no invariant normal state.
 
 ## References
@@ -161,6 +161,8 @@ L-symbols are indexed by groups in `Type`, the universe of Mathlib's group cohom
 
 namespace GroupFamily
 
+open scoped ScalarCohomology
+
 variable {α : Type*} [Fintype α] {G : Type} [Group G] {F : GroupFamily G α}
   {D : ℕ} {A : MPTensor α (Fin D)}
 
@@ -168,16 +170,26 @@ namespace ActionData
 
 variable (fd : FusionData F) (ad : ActionData F A)
 
-/-- **The L-symbol of a single invariant block**: the nonzero scalar `L(g,h)` with
+/-- **The L-symbol of a single invariant block**: the permutation two-cochain
+whose label value `L(g,h)` is the nonzero scalar with
 `actV g h ~ L(g,h) · fuseV g h` against long words of `(O_g O_h) · A`
-(`MPOTensor.GroupFamily.ActionData.isDressedProportional_lSymbol`). It is set to one if no
-such scalar exists, which does not happen for a normal invariant state.
+(`MPOTensor.GroupFamily.ActionData.isDressedProportional_lSymbol`). It is set to
+one if no such scalar exists, which does not happen for a normal invariant state.
 
 Source: arXiv:2502.20257, `eq:defL`, `main.tex` lines 1905--1913; arXiv:2203.12563,
 `sec:PBC`, line 1091. -/
-noncomputable def lSymbol : LSymbol G Unit := fun _ g h ↦
-  MPSTensor.dressedScalar (actTensor (mulTensor (F.tensor g) (F.tensor h)) A) (ad.actV g h)
-    (ad.fuseV fd g h)
+noncomputable def lSymbol : G × G → PermutationCochains.representation G Unit ℂˣ :=
+  PermutationCochains.twoCochainEquiv (fun _ g h ↦
+    MPSTensor.dressedScalar (actTensor (mulTensor (F.tensor g) (F.tensor h)) A) (ad.actV g h)
+      (ad.fuseV fd g h))
+
+/-- Label-coordinate evaluation of the single-block L-symbol. -/
+@[simp]
+theorem twoCochainEquiv_symm_lSymbol (x : Unit) (g h : G) :
+    PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h =
+      MPSTensor.dressedScalar (actTensor (mulTensor (F.tensor g) (F.tensor h)) A) (ad.actV g h)
+        (ad.fuseV fd g h) := by
+  rw [lSymbol, Equiv.symm_apply_apply]
 
 variable {fd ad}
 
@@ -190,7 +202,9 @@ Source: arXiv:2502.20257, `eq:defL`, `main.tex` lines 1905--1913. -/
 theorem isDressedProportional_lSymbol (hA : Kraus.IsNormal A)
     (hinv : ∀ g, FixesMPV (F.tensor g) A) (x : Unit) (g h : G) :
     MPTensor.IsDressedProportional (actTensor (mulTensor (F.tensor g) (F.tensor h)) A)
-      (ad.actV g h) (ad.fuseV fd g h) (ad.lSymbol fd x g h) := by
+      (ad.actV g h) (ad.fuseV fd g h)
+      ((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h : ℂˣ) : ℂ) := by
+  rw [twoCochainEquiv_symm_lSymbol]
   have hex : ∃ z : ℂ, z ≠ 0 ∧ MPTensor.IsDressedProportional
       (actTensor (mulTensor (F.tensor g) (F.tensor h)) A) (ad.actV g h) (ad.fuseV fd g h) z := by
     obtain ⟨W, hW⟩ := ad.exists_isReduction_actV g h
@@ -268,14 +282,17 @@ end Triple
 
 /-- **Compatibility of the L-symbols with the anomaly three-cocycle** for a single invariant
 block (arXiv:2502.20257, `eq:omega_and_Ls`, `main.tex` lines 1920--1923; arXiv:2203.12563,
-`pentagongroups` and line 1129): `L(g,hk) L(h,k) = ω(g,h,k) L(g,h) L(gh,k)`.
+`pentagongroups` and line 1129): `d₂₃ L = constCochain ω`, that is,
+`L(g,hk) L(h,k) = ω(g,h,k) L(g,h) L(gh,k)`.
 
 The five fusion-and-action trees of `((O_g O_h) O_k) · A` are reductions onto `A`. Adjacent
 trees differ by one L-symbol or by `ω` against long words, and comparing the two paths on a
 nonvanishing word gives the identity. -/
-theorem isCompatible_lSymbol (hF : F.IsNormalRepresentation) (hA : Kraus.IsNormal A)
+theorem d₂₃_lSymbol (hF : F.IsNormalRepresentation) (hA : Kraus.IsNormal A)
     (hD : 0 < D) (hinv : ∀ g, FixesMPV (F.tensor g) A) :
-    LSymbol.IsCompatible (ad.lSymbol fd) fd.omega := by
+    groupCohomology.d₂₃ (PermutationCochains.representation G Unit ℂˣ) (ad.lSymbol fd) =
+      PermutationCochains.constCochain (G := G) (X := Unit) fd.omega := by
+  rw [PermutationCochains.d₂₃_eq_constCochain_iff]
   intro x g h k
   have hfix : ∀ a, FixesMPV (F.tensor a) A := hinv
   set B3 := actTensor (F.tripleTensor g h k) A
@@ -328,7 +345,7 @@ theorem isCompatible_lSymbol (hF : F.IsNormalRepresentation) (hA : Kraus.IsNorma
         mulTensorAssocInvMatrix (F.bondDim g * F.bondDim h) (F.bondDim k) D))
       (ad.actV g (h * k) * kronId (idKron (F.bondDim g) (fd.V h k) *
         mulTensorAssocInvMatrix (F.bondDim g) (F.bondDim h) (F.bondDim k)) D)
-      (ad.lSymbol fd x h k) := by
+      ((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x h k : ℂˣ) : ℂ) := by
     rw [actV_mul_reduce_k, ← fuseV_inner_eq]
     simpa only [Matrix.mul_assoc] using H1'
   rw [fuseV_mul_reduce_k] at H3
@@ -353,33 +370,33 @@ theorem isCompatible_lSymbol (hF : F.IsNormalRepresentation) (hA : Kraus.IsNorma
 /-- **An invariant normal state forces a trivial anomaly.** If a group of matrix product
 operators with normal tensors fixes the periodic vector of a normal matrix product state of
 positive bond dimension at every positive length, then the anomaly three-cocycle of every
-choice of fusion tensors has trivial gauge class.
+choice of fusion tensors is a multiplicative three-coboundary.
 
 Source: arXiv:2502.20257, `main.tex` line 1545 and lines 1920--1925; arXiv:2203.12563,
 `REsubmission.tex` line 738 and `sec:PBC`, lines 1064--1129. -/
-theorem _root_.MPOTensor.GroupFamily.IsNormalRepresentation.isTrivialGaugeClass_omega_of_invariant
+theorem _root_.MPOTensor.GroupFamily.IsNormalRepresentation.isMulCoboundary₃_omega_of_invariant
     (hF : F.IsNormalRepresentation) (fd : FusionData F) (hA : Kraus.IsNormal A) (hD : 0 < D)
     (hinv : ∀ g, FixesMPV (F.tensor g) A) :
-    ScalarThreeCochain.IsTrivialGaugeClass fd.omega := by
+    groupCohomology.IsMulCoboundary₃ fd.omega := by
   obtain ⟨ad⟩ := nonempty_actionData (F := F) hA hD hinv
-  exact LSymbol.isTrivialGaugeClass_of_isCompatible_of_forall_smul_eq
-    (ad.isCompatible_lSymbol hF hA hD hinv) () fun _ ↦ rfl
+  exact PermutationCochains.isMulCoboundary₃_of_d₂₃_eq_const_of_forall_smul_eq
+    (ad.d₂₃_lSymbol hF hA hD hinv) () fun _ ↦ rfl
 
 end ActionData
 
 /-- **An anomalous group has no invariant normal state.** If the anomaly three-cocycle of some
-choice of fusion tensors has nontrivial gauge class, then no normal matrix product state of
+choice of fusion tensors is not a three-coboundary, then no normal matrix product state of
 positive bond dimension has its periodic vector fixed by every operator of the group at every
 positive length.
 
 Source: arXiv:2502.20257, `main.tex` line 1545; arXiv:2203.12563, `REsubmission.tex`
 line 738. -/
-theorem IsNormalRepresentation.not_exists_invariant_of_not_isTrivialGaugeClass
+theorem IsNormalRepresentation.not_exists_invariant_of_not_isMulCoboundary₃
     (hF : F.IsNormalRepresentation) (fd : FusionData F)
-    (hω : ¬ ScalarThreeCochain.IsTrivialGaugeClass fd.omega) :
+    (hω : ¬ groupCohomology.IsMulCoboundary₃ fd.omega) :
     ¬ ∃ (D : ℕ) (A : MPTensor α (Fin D)), 0 < D ∧ Kraus.IsNormal A ∧
       ∀ g, FixesMPV (F.tensor g) A :=
-  fun ⟨_, _, hD, hA, hinv⟩ ↦ hω (hF.isTrivialGaugeClass_omega_of_invariant fd hA hD hinv)
+  fun ⟨_, _, hD, hA, hinv⟩ ↦ hω (hF.isMulCoboundary₃_omega_of_invariant fd hA hD hinv)
 
 end GroupFamily
 

@@ -30,7 +30,7 @@ following official arXiv sources and their named \LaTeX{} files.
           license 1.0.
     \item Garre-Rubio--Lootens--Moln\'ar, \emph{Classifying phases protected
           by matrix product operator symmetries using matrix product states},
-          \href{https://arxiv.org/abs/2203.12563v3}{arXiv:2203.12563v3},
+          \href{https://arxiv.org/abs/2203.12563v3}{arXiv:\allowbreak 2203.12563v3},
           \path{REsubmission.tex}, under CC BY 4.0.
     \item Garre-Rubio--Schuch, \emph{Fractional domain wall statistics in
           spin chains with anomalous symmetries},
@@ -537,16 +537,22 @@ The existing library separates the following layers.
           represented by pretransitivity together with nonemptiness.  No
           normality hypothesis on $H$ should be introduced.
 
-    \item QICLean's \leanid{LSymbol} is the scalar function
-          $\mathsf X\to G\to G\to\mathbb C^\times$.
-          \leanid{LSymbol.IsCompatible} is exactly
-          (\ref{eq:fbc25_action_audit_l_compatibility}), and
-          \leanid{LSymbol.gauge} is exactly
-          (\ref{eq:fbc25_action_audit_target_l_gauge}).  The name
-          \leanid{ActionTensorGauge} denotes only the scalar
-          cochain $\gamma_{g,x}$; it is not tensor data.  These declarations
-          deliberately assert neither existence of action tensors nor their
-          attachment to an MPU.
+    \item QICLean represents scalar $L$-symbols as permutation-coefficient
+          $2$-cochains $G\times G\to\operatorname{Fun}(\mathsf X,\mathbb C^\times)$
+          via \leanid{PermutationCochains.representation} and the
+          label-coordinate equivalence
+          \leanid{PermutationCochains.twoCochainEquiv}. Compatibility
+          (\ref{eq:fbc25_action_audit_l_compatibility}) is expressed as
+          $d^2F=\operatorname{const}(\omega)$ through
+          \leanid{groupCohomology.d₂₃}, \leanid{PermutationCochains.constCochain},
+          and \leanid{PermutationCochains.d₂₃\_eq\_constCochain\_iff}, while
+          the joint scalar gauge (\ref{eq:fbc25_action_audit_target_l_gauge})
+          is $F+\operatorname{const}(\beta)-d^1c$
+          (\leanid{PermutationCochains.twoCochainEquiv\_symm\_gauge}), where
+          the permutation $1$-cochain $c$ encodes only the scalar cochain
+          $\gamma_{g,x}$ via \leanid{PermutationCochains.oneCochainEquiv} and
+          is not tensor data.  These declarations deliberately assert neither
+          existence of action tensors nor their attachment to an MPU.
 
     \item $H^2(H,\mathbb C^\times)$ is Mathlib's
           \leanid{groupCohomology.H2} of the trivial representation on

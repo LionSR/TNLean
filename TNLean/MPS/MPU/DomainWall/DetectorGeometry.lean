@@ -601,7 +601,7 @@ theorem forwardState_m_eq_smul_undoFinalState
       ∀ (EL : Fin d → Fin d → Matrix (Fin 1) (Fin (F.bondDim g)) ℂ)
         (ER : Fin d → Fin d → Matrix (Fin (F.bondDim g)) (Fin 1) ℂ),
         ad.forwardState hd g x EL ER geom m le_rfl =
-          (((ScalarThreeCochain.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) •
+          (((ScalarCohomology.cyclicInvariant fd.omega g m)⁻¹ : ℂˣ) : ℂ) •
             ad.undoFinalState hd g x EL ER geom hg := by
   obtain ⟨B₀, hB₀⟩ :=
     ad.exists_centralActIter_eq_inv_cyclicInvariant fd hF hd hone hA hD hperm hg x

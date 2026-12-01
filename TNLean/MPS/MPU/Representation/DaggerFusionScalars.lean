@@ -46,7 +46,7 @@ comparing that choice with the original one
 (`MPOTensor.GroupFamily.FusionData.daggerZeta_eq_relativeScalar`).  Hence the
 anomaly three-cocycle changes by the coboundary of $\zeta$ when the fusion
 tensors are daggered
-(`MPOTensor.GroupFamily.FusionData.omega_eq_fusionGauge_daggerZeta`).  The
+(`MPOTensor.GroupFamily.FusionData.omega_eq_d₂₃_mul_daggerZeta`).  The
 remaining step of `eq:inv_omega`, identifying the three-cocycle of the daggered
 fusion tensors at $(g,h,k)$ with $\overline{\omega(k^{-1},h^{-1},g^{-1})}^{\,-1}$ by
 taking the dagger of the two fusion trees, is not proved here.
@@ -54,7 +54,7 @@ taking the dagger of the two fusion trees, is not proved here.
 
 open MPTensor
 
-open scoped Matrix Kronecker
+open scoped Matrix Kronecker ScalarCohomology
 
 /-! ### Permutation matrices of bond identifications -/
 
@@ -567,8 +567,13 @@ is the gauge-change half of the proof of `eq:inv_omega`
 (arXiv:2502.20257, `eq:omegagauge` and lines 1662--1677); the identification of
 $\widetilde\omega(g,h,k)$ with $\overline{\omega(k^{-1},h^{-1},g^{-1})}^{\,-1}$, by
 taking the dagger of the two fusion trees, is not proved here. -/
-theorem omega_eq_fusionGauge_daggerZeta :
-    fd.omega = ScalarThreeCochain.fusionGauge (fd.daggerZeta hF hc) (fd.dagger hF hc).omega :=
-  omega_eq_fusionGauge hF.isNormalRepresentation (fd.dagger hF hc) fd
+theorem omega_eq_d₂₃_mul_daggerZeta :
+    fd.omega =
+      (fun p ↦ ((ScalarCohomology.scalarRepresentationEquiv G).symm
+        (groupCohomology.d₂₃ (Rep.ofMulDistribMulAction G ℂˣ)
+          (fun q ↦ ScalarCohomology.scalarRepresentationEquiv G
+            (Additive.ofMul (fd.daggerZeta hF hc q))) p)).toMul) *
+        (fd.dagger hF hc).omega :=
+  omega_eq_d₂₃_mul hF.isNormalRepresentation (fd.dagger hF hc) fd
 
 end MPOTensor.GroupFamily.FusionData

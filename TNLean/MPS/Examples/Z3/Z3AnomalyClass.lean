@@ -39,14 +39,14 @@ three-cochain of arXiv:2502.20257 used here.
   `Z3Anomalous.z3FusionData_omega_gen_one_gen`
 * `Z3Anomalous.cyclicInvariant_omega_z3`: for every choice of fusion tensors,
   the gauge-invariant product is `ω₃²`.
-* `Z3Anomalous.not_isTrivialGaugeClass_omega_z3`.
+* `Z3Anomalous.not_isMulCoboundary₃_omega_z3`.
 * `Z3Anomalous.family_anomalyClass_ne_zero`: the anomaly class is nonzero in
   the degree-three group cohomology `H³(ℤ₃, ℂˣ)`.
 -/
 
 noncomputable section
 
-open scoped Matrix Kronecker
+open scoped Matrix Kronecker ScalarCohomology
 open MPOTensor MPSTensor EisensteinInt
 
 namespace Z3Anomalous
@@ -270,7 +270,7 @@ theorem z3FusionData_isAssociator_gen_sq_gen :
 
 /-- For the fusion tensors of `z3FusionData`, `ω(g,1,g) = 1`: both trees are the
 recorded fusion tensor of `U ⊗ U`. -/
-theorem z3FusionData_omega_gen_one_gen : z3FusionData.omega z3Gen 1 z3Gen = 1 := by
+theorem z3FusionData_omega_gen_one_gen : z3FusionData.omega (z3Gen, 1, z3Gen) = 1 := by
   have hL : z3FusionData.leftV z3Gen 1 z3Gen = uu_compression.left oneSlotMem := by
     change uu_compression.left oneSlotMem * kronId (1 : Matrix (Fin 2) (Fin 2) ℂ) 2 = _
     rw [kronId_one, Matrix.mul_one]
@@ -293,14 +293,14 @@ theorem z3FusionData_omega_gen_one_gen : z3FusionData.omega z3Gen 1 z3Gen = 1 :=
 
 /-- `ω(g,g,g) = ω₃²` for the fusion tensors of `z3FusionData`. -/
 theorem z3FusionData_omega_gen_gen_gen :
-    (z3FusionData.omega z3Gen z3Gen z3Gen : ℂ) = eisensteinOmega ^ 2 := by
+    (z3FusionData.omega (z3Gen, z3Gen, z3Gen) : ℂ) = eisensteinOmega ^ 2 := by
   rw [← GroupFamily.FusionData.eq_omega_of_isAssociator family_isNormalRepresentation
     z3FusionData_isAssociator_gen_gen_gen, eisensteinToComplex_apply]
   linear_combination -eisensteinOmega_quadratic
 
 /-- `ω(g,g²,g) = 1` for the fusion tensors of `z3FusionData`. -/
 theorem z3FusionData_omega_gen_sq_gen :
-    z3FusionData.omega z3Gen (z3Gen * z3Gen) z3Gen = 1 := by
+    z3FusionData.omega (z3Gen, z3Gen * z3Gen, z3Gen) = 1 := by
   apply Units.ext
   rw [← GroupFamily.FusionData.eq_omega_of_isAssociator family_isNormalRepresentation
     z3FusionData_isAssociator_gen_sq_gen]
@@ -309,10 +309,10 @@ theorem z3FusionData_omega_gen_sq_gen :
 /-! ### The anomaly class -/
 
 theorem cyclicInvariant_z3FusionData :
-    (ScalarThreeCochain.cyclicInvariant z3FusionData.omega z3Gen 3 : ℂ) =
+    (ScalarCohomology.cyclicInvariant z3FusionData.omega z3Gen 3 : ℂ) =
       eisensteinOmega ^ 2 := by
   have h2 : z3Gen ^ 2 = z3Gen * z3Gen := sq z3Gen
-  simp only [ScalarThreeCochain.cyclicInvariant, Finset.prod_range_succ, Finset.prod_range_zero,
+  simp only [ScalarCohomology.cyclicInvariant, Finset.prod_range_succ, Finset.prod_range_zero,
     one_mul, pow_zero, pow_one, h2, z3FusionData_omega_gen_one_gen,
     z3FusionData_omega_gen_sq_gen, mul_one]
   exact z3FusionData_omega_gen_gen_gen
@@ -323,9 +323,11 @@ product `ω(g,1,g) ω(g,g,g) ω(g,g²,g)` is the primitive cube root of unity `�
 Source: arXiv:2502.20257, `eq:omegagauge`; arXiv:2405.00439,
 `Papers/2405.00439/MPU-DW.tex` line 2040 (the classes `ω_j` of `ℤ_n`). -/
 theorem cyclicInvariant_omega_z3 (fd : family.FusionData) :
-    (ScalarThreeCochain.cyclicInvariant fd.omega z3Gen 3 : ℂ) = eisensteinOmega ^ 2 := by
-  rw [(GroupFamily.FusionData.omega_cohomologousTo family_isNormalRepresentation
-    z3FusionData fd).cyclicInvariant_eq z3Gen_pow_three, cyclicInvariant_z3FusionData]
+    (ScalarCohomology.cyclicInvariant fd.omega z3Gen 3 : ℂ) = eisensteinOmega ^ 2 := by
+  rw [ScalarCohomology.cyclicInvariant_eq_of_isMulCoboundary₃_div
+      (GroupFamily.FusionData.isMulCoboundary₃_omega_div family_isNormalRepresentation
+        z3FusionData fd) z3Gen_pow_three,
+    cyclicInvariant_z3FusionData]
 
 theorem eisensteinOmega_sq_ne_one : eisensteinOmega ^ 2 ≠ 1 := by
   intro h
@@ -334,13 +336,13 @@ theorem eisensteinOmega_sq_ne_one : eisensteinOmega ^ 2 ≠ 1 := by
   exact absurd (eisensteinToComplex_injective h1) (by decide)
 
 /-- **The `ℤ₃` representation `{1, U, U†}` is anomalous**: for every choice of
-fusion tensors, the anomaly three-cocycle is not cohomologous to the trivial one.
+fusion tensors, the anomaly three-cocycle is not a three-coboundary.
 
 Source: arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` line 2040; arXiv:2502.20257,
 `eq:omegagauge` and the sentence following it. -/
-theorem not_isTrivialGaugeClass_omega_z3 (fd : family.FusionData) :
-    ¬ ScalarThreeCochain.IsTrivialGaugeClass fd.omega := by
-  refine ScalarThreeCochain.not_isTrivialGaugeClass_of_cyclicInvariant_ne_one z3Gen_pow_three ?_
+theorem not_isMulCoboundary₃_omega_z3 (fd : family.FusionData) :
+    ¬ groupCohomology.IsMulCoboundary₃ fd.omega := by
+  refine ScalarCohomology.not_isMulCoboundary₃_of_cyclicInvariant_ne_one z3Gen_pow_three ?_
   intro h
   have := cyclicInvariant_omega_z3 fd
   rw [h, Units.val_one] at this
@@ -352,7 +354,7 @@ group cohomology `H³(ℤ₃, ℂˣ)` is nonzero.
 Source: arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` line 2040; arXiv:2502.20257,
 `eq:omegagauge` and the sentence following it. -/
 theorem family_anomalyClass_ne_zero : family_isNormalRepresentation.anomalyClass ≠ 0 :=
-  fun h ↦ not_isTrivialGaugeClass_omega_z3 family_isNormalRepresentation.nonempty_fusionData.some
-    ((GroupFamily.FusionData.isTrivialGaugeClass_omega_iff _ _).2 h)
+  fun h ↦ not_isMulCoboundary₃_omega_z3 family_isNormalRepresentation.nonempty_fusionData.some
+    ((GroupFamily.FusionData.isMulCoboundary₃_omega_iff _ _).2 h)
 
 end Z3Anomalous

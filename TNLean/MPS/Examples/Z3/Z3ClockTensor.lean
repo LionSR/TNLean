@@ -79,7 +79,7 @@ open scoped BigOperators Matrix
 
 namespace Z3Clock
 
-open MPOTensor ScalarThreeCochain
+open MPOTensor ScalarCohomology
 
 /-! ### The phase character -/
 
@@ -222,7 +222,7 @@ theorem shift_residueEquiv (g : Multiplicative (ZMod 3)) (N : ℕ) :
 
 /-- The values of the trivial cocycle `ω_0` are one. -/
 theorem cyclicCocycle_zero_val (a b c : Multiplicative (ZMod 3)) :
-    (cyclicCocycle 3 0 a b c : ℂ) = 1 := by
+    (cyclicCocycle 3 0 (a, b, c) : ℂ) = 1 := by
   simp [cyclicCocycle_val]
 
 /-- Bridge: **a clock tensor is the tensor of the trivial-cocycle construction times the bond

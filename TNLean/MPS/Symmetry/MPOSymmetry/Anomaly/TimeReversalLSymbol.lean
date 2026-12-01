@@ -84,7 +84,7 @@ and L-symbols are boundary-dressed (`docs/paper-gaps/fbc25_boundary_dressed_l_sy
 
 open MPTensor
 
-open scoped Matrix Kronecker BigOperators
+open scoped Matrix Kronecker BigOperators ScalarCohomology
 
 /-! ### Time reversal of matrix product state tensors -/
 
@@ -326,7 +326,7 @@ the anomaly three-cochain. Source: arXiv:2203.12563, lines 873--890. -/
 theorem omega_gaugeTransport_timeReversal (hF : F.IsNormalRepresentation) (fd : FusionData F)
     (hv : star v * v = 1) (q : BondGauge F fun g ↦ MPOTensor.timeReversal v (F.tensor g)) :
     ((fd.timeReversal hv).gaugeTransport q).omega = star fd.omega := by
-  funext g h k
+  funext ⟨g, h, k⟩
   apply Units.ext
   simp only [Pi.star_apply, Units.coe_star]
   exact (eq_omega_of_isAssociator hF (isAssociator_gaugeTransport _ q
@@ -424,16 +424,18 @@ theorem lSymbol_gaugeTransport_timeReversal (hA : ∀ x, Kraus.IsNormal (A x))
     (q : BondGauge F fun g ↦ MPOTensor.timeReversal v (F.tensor g))
     (s : StateBondGauge A fun x ↦ MPSTensor.timeReversal v (A x)) :
     ((ad.timeReversal hv).gaugeTransport q s).lSymbol ((fd.timeReversal hv).gaugeTransport q) =
-      star (ad.lSymbol fd) := by
+      PermutationCochains.starTwo (ad.lSymbol fd) := by
+  apply PermutationCochains.twoCochainEquiv.symm.injective
   funext x g h
   apply Units.ext
-  simp only [Pi.star_apply, Units.coe_star]
+  rw [PermutationCochains.twoCochainEquiv_symm_starTwo, Units.coe_star]
   have htr : MPTensor.IsDressedProportional
       (actTensor (mulTensor (MPOTensor.timeReversal v (F.tensor g))
           (MPOTensor.timeReversal v (F.tensor h))) (MPSTensor.timeReversal v (A x)))
       ((ad.timeReversal hv).actV g h x)
       ((ad.timeReversal hv).fuseV (fd.timeReversal hv) g h x)
-      (starRingEnd ℂ (ad.lSymbol fd x g h)) := by
+      (starRingEnd ℂ ((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h : ℂˣ) : ℂ)) :=
+    by
     rw [mulTensor_timeReversal hv, actTensor_timeReversal hv,
       timeReversal_actV, timeReversal_fuseV]
     exact (isDressedProportional_lSymbol (fd := fd) (ad := ad) hA hperm x g h).mpsTimeReversal v
@@ -449,7 +451,8 @@ theorem lSymbol_gaugeTransport_timeReversal (hA : ∀ x, Kraus.IsNormal (A x))
       (((ad.timeReversal hv).gaugeTransport q s).actV g h x)
       (((ad.timeReversal hv).gaugeTransport q s).fuseV
         ((fd.timeReversal hv).gaugeTransport q) g h x)
-      (starRingEnd ℂ (ad.lSymbol fd x g h)) := by
+      (starRingEnd ℂ ((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h : ℂˣ) : ℂ)) :=
+    by
     rw [gaugeTransport_actV, gaugeTransport_fuseV]
     exact (htr.of_intertwine
       (by rw [bondKron_mul_bondKron, bondKron_mul_bondKron, q.P_mul_Q, q.P_mul_Q, s.P_mul_Q,
@@ -462,8 +465,8 @@ theorem lSymbol_gaugeTransport_timeReversal (hA : ∀ x, Kraus.IsNormal (A x))
 
 /-- **Explicit same-`β` time-reversal gauge equations from bond gauges `q` and `s`.** Given
 exact operator and state time-reversal bond gauges `q` and `s`, the relative scalars `β` and
-`γ` comparing `(fd, ad)` with the conjugated and gauge-transported tensors satisfy both
-`β ▷ ω = ω^*` and `(β, γ) ▷ L = L^*` with the same two-cochain `β`.
+`c` comparing `(fd, ad)` with the conjugated and gauge-transported tensors satisfy both
+`d₂₃ β * ω = ω^*` and `L + constCochain β - d₁₂ c = starTwo L` with the same two-cochain `β`.
 
 Source: arXiv:2203.12563, Section `sec:TRS`, lines 873--954 (with the fusion phase `β`
 retained in the L-symbol relation; see `docs/paper-gaps/glm23_time_reversal_l_symbol.tex`). -/
@@ -473,19 +476,25 @@ theorem lSymbol_star_eq_gauge_of_bondGauge (hF : F.IsNormalRepresentation)
     (fd : FusionData F) (ad : BlockActionData F A)
     (q : BondGauge F fun g ↦ MPOTensor.timeReversal v (F.tensor g))
     (s : StateBondGauge A fun x ↦ MPSTensor.timeReversal v (A x)) :
-    ScalarThreeCochain.fusionGauge
-        (fd.relativeScalar ((fd.timeReversal hv).gaugeTransport q)) fd.omega = star fd.omega ∧
-      LSymbol.gauge (fd.relativeScalar ((fd.timeReversal hv).gaugeTransport q))
-        (ad.relativeScalar ((ad.timeReversal hv).gaugeTransport q s)) (ad.lSymbol fd) =
-          star (ad.lSymbol fd) :=
-  ⟨by rw [← FusionData.omega_eq_fusionGauge hF fd,
+    (fun p ↦ ((ScalarCohomology.scalarRepresentationEquiv G).symm
+      (groupCohomology.d₂₃ (Rep.ofMulDistribMulAction G ℂˣ)
+        (fun q' ↦ ScalarCohomology.scalarRepresentationEquiv G
+          (Additive.ofMul (fd.relativeScalar ((fd.timeReversal hv).gaugeTransport q) q')))
+        p)).toMul) * fd.omega = star fd.omega ∧
+      ad.lSymbol fd +
+        PermutationCochains.constCochain (G := G) (X := X)
+          (fd.relativeScalar ((fd.timeReversal hv).gaugeTransport q)) -
+        groupCohomology.d₁₂ (PermutationCochains.representation G X ℂˣ)
+          (ad.relativeScalar ((ad.timeReversal hv).gaugeTransport q s)) =
+        PermutationCochains.starTwo (ad.lSymbol fd) :=
+  ⟨by rw [← FusionData.omega_eq_d₂₃_mul hF fd,
         FusionData.omega_gaugeTransport_timeReversal hF fd hv q],
     by rw [← lSymbol_eq_gauge hF hA hD hperm fd _ ad _,
         lSymbol_gaugeTransport_timeReversal hA hD hperm fd ad hv q s]⟩
 
 /-- **Time reversal relates `(ω, L)` to `(ω^*, L^*)` by a single joint gauge.** If `𝒯 = v^{⊗N} K`
 commutes with every normal operator `O_g` and leaves every normal block `A_x` invariant, then
-there exist `β` and `γ` with `β ▷ ω = ω^*` and `(β, γ) ▷ L = L^*`.
+there exist `β` and `c` with `d₂₃ β * ω = ω^*` and `L + constCochain β - d₁₂ c = starTwo L`.
 
 Source: arXiv:2203.12563, Section `sec:TRS`, lines 865--954. -/
 theorem exists_gauge_eq_star_of_timeReversal (hF : F.IsNormalRepresentation)
@@ -494,42 +503,47 @@ theorem exists_gauge_eq_star_of_timeReversal (hF : F.IsNormalRepresentation)
     (hv : v ∈ Matrix.unitaryGroup (Fin d) ℂ) (hT : F.CommutesWithTimeReversal v)
     (hAT : ∀ x, MPSTensor.IsTimeReversalInvariant v (A x))
     (fd : FusionData F) (ad : BlockActionData F A) :
-    ∃ (β : ScalarCocycle G) (γ : ActionTensorGauge G X),
-      ScalarThreeCochain.fusionGauge β fd.omega = star fd.omega ∧
-        LSymbol.gauge β γ (ad.lSymbol fd) = star (ad.lSymbol fd) := by
+    ∃ (β : ScalarCocycle G) (c : G → PermutationCochains.representation G X ℂˣ),
+      (fun p ↦ ((ScalarCohomology.scalarRepresentationEquiv G).symm
+        (groupCohomology.d₂₃ (Rep.ofMulDistribMulAction G ℂˣ)
+          (fun q ↦ ScalarCohomology.scalarRepresentationEquiv G (Additive.ofMul (β q)))
+          p)).toMul) * fd.omega = star fd.omega ∧
+        ad.lSymbol fd + PermutationCochains.constCochain (G := G) (X := X) β -
+          groupCohomology.d₁₂ (PermutationCochains.representation G X ℂˣ) c =
+            PermutationCochains.starTwo (ad.lSymbol fd) := by
   obtain ⟨q⟩ := nonempty_bondGauge_timeReversal hF hv hT
   obtain ⟨s⟩ := nonempty_stateBondGauge_timeReversal hA hD hAT
   exact ⟨_, _, lSymbol_star_eq_gauge_of_bondGauge hF hA hD hperm
     (Matrix.mem_unitaryGroup_iff'.mp hv) fd ad q s⟩
 
 /-- **Joint real rescaling of fusion and action tensors under time reversal.** Under the
-hypotheses of `exists_gauge_eq_star_of_timeReversal`, a single rescaling `(β', γ')` of the
+hypotheses of `exists_gauge_eq_star_of_timeReversal`, a single rescaling `(β', c')` of the
 fusion and action tensors makes both the anomaly three-cochain `ω` and all L-symbols `L`
 real-valued.
 
-Source: tensor-level realization of `LSymbol.exists_gauge_star_eq_self` under the setting of
-arXiv:2203.12563, Section `sec:TRS`, lines 865--958. -/
+Source: tensor-level realization of `PermutationCochains.exists_gauge_star_eq_self` under the
+setting of arXiv:2203.12563, Section `sec:TRS`, lines 865--958. -/
 theorem exists_rescale_star_omega_and_lSymbol_eq_self_of_timeReversal
     (hF : F.IsNormalRepresentation) (hA : ∀ x, Kraus.IsNormal (A x)) (hD : ∀ x, 0 < D x)
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x)))
     (hv : v ∈ Matrix.unitaryGroup (Fin d) ℂ) (hT : F.CommutesWithTimeReversal v)
     (hAT : ∀ x, MPSTensor.IsTimeReversalInvariant v (A x))
     (fd : FusionData F) (ad : BlockActionData F A) :
-    ∃ (β' : ScalarCocycle G) (γ' : ActionTensorGauge G X),
+    ∃ (β' : ScalarCocycle G) (c' : G → PermutationCochains.representation G X ℂˣ),
       star ((fd.rescale β').omega) = (fd.rescale β').omega ∧
-        star ((ad.rescale γ').lSymbol (fd.rescale β')) =
-          (ad.rescale γ').lSymbol (fd.rescale β') := by
-  obtain ⟨β, γ, hω, hL⟩ := exists_gauge_eq_star_of_timeReversal hF hA hD hperm hv hT hAT fd ad
-  obtain ⟨β', γ', hω', hL'⟩ := LSymbol.exists_gauge_star_eq_self hω hL
-  refine ⟨β', γ', ?_, ?_⟩
+        PermutationCochains.starTwo ((ad.rescale c').lSymbol (fd.rescale β')) =
+          (ad.rescale c').lSymbol (fd.rescale β') := by
+  obtain ⟨β, c, hω, hL⟩ := exists_gauge_eq_star_of_timeReversal hF hA hD hperm hv hT hAT fd ad
+  obtain ⟨β', c', hω', hL'⟩ := PermutationCochains.exists_gauge_star_eq_self hω hL
+  refine ⟨β', c', ?_, ?_⟩
   · rw [FusionData.omega_rescale hF]
     exact hω'
   · rw [lSymbol_rescale hF hA hD hperm]
     exact hL'
 
 /-- **Corrected conjugate-ratio relation for the L-symbols under time reversal.** Under the
-hypotheses of `exists_gauge_eq_star_of_timeReversal`, there exist `β` and `γ` with
-`β ▷ ω = ω^*` such that for all `x`, `g`, `h`,
+hypotheses of `exists_gauge_eq_star_of_timeReversal`, there exist `β` and `c` with
+`d₂₃ β * ω = ω^*` such that for all `x`, `g`, `h`,
 `(Lˣ_{g,h})^* / Lˣ_{g,h} = γ_{gh,x} β_{g,h} / (γ_{g,h·x} γ_{h,x})`.
 
 Source: corrected form of arXiv:2203.12563, `TRSF1group` (line 954), retaining `β`; see
@@ -540,20 +554,28 @@ theorem star_div_lSymbol_eq_of_timeReversal (hF : F.IsNormalRepresentation)
     (hv : v ∈ Matrix.unitaryGroup (Fin d) ℂ) (hT : F.CommutesWithTimeReversal v)
     (hAT : ∀ x, MPSTensor.IsTimeReversalInvariant v (A x))
     (fd : FusionData F) (ad : BlockActionData F A) :
-    ∃ (β : ScalarCocycle G) (γ : ActionTensorGauge G X),
-      ScalarThreeCochain.fusionGauge β fd.omega = star fd.omega ∧
+    ∃ (β : ScalarCocycle G) (c : G → PermutationCochains.representation G X ℂˣ),
+      (fun p ↦ ((ScalarCohomology.scalarRepresentationEquiv G).symm
+        (groupCohomology.d₂₃ (Rep.ofMulDistribMulAction G ℂˣ)
+          (fun q ↦ ScalarCohomology.scalarRepresentationEquiv G (Additive.ofMul (β q)))
+          p)).toMul) * fd.omega = star fd.omega ∧
         ∀ x g h,
-          star (ad.lSymbol fd x g h) / ad.lSymbol fd x g h =
-            (γ (g * h) x * β (g, h)) / (γ g (h • x) * γ h x) := by
-  obtain ⟨β, γ, hω, hL⟩ := exists_gauge_eq_star_of_timeReversal hF hA hD hperm hv hT hAT fd ad
-  refine ⟨β, γ, hω, fun x g h ↦ ?_⟩
-  have hpt := congrFun (congrFun (congrFun hL x) g) h
-  simp only [LSymbol.gauge, Pi.star_apply] at hpt
+          star (PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h) /
+              PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h =
+            (PermutationCochains.oneCochainEquiv.symm c (g * h) x * β (g, h)) /
+              (PermutationCochains.oneCochainEquiv.symm c g (h • x) *
+                PermutationCochains.oneCochainEquiv.symm c h x) := by
+  obtain ⟨β, c, hω, hL⟩ := exists_gauge_eq_star_of_timeReversal hF hA hD hperm hv hT hAT fd ad
+  refine ⟨β, c, hω, fun x g h ↦ ?_⟩
+  have hpt := congrFun (congrFun (congrFun (congrArg PermutationCochains.twoCochainEquiv.symm hL)
+    x) g) h
+  rw [PermutationCochains.twoCochainEquiv_symm_gauge,
+    PermutationCochains.twoCochainEquiv_symm_starTwo] at hpt
   rw [← hpt, mul_div_cancel_right]
 
 /-- **Corrected squared-phase identity for the L-symbols under time reversal.** Under the
-hypotheses of `exists_gauge_eq_star_of_timeReversal`, there exist `β` and `γ` with
-`β ▷ ω = ω^*` such that the square of the phase `Lˣ_{g,h} / |Lˣ_{g,h}|` equals
+hypotheses of `exists_gauge_eq_star_of_timeReversal`, there exist `β` and `c` with
+`d₂₃ β * ω = ω^*` such that the square of the phase `Lˣ_{g,h} / |Lˣ_{g,h}|` equals
 `γ_{g,h·x} γ_{h,x} / (γ_{gh,x} β_{g,h})`.
 
 Source: corrected form of arXiv:2203.12563, `TRSF1group` (lines 954--957), retaining `β`; see
@@ -564,19 +586,26 @@ theorem lSymbol_phase_sq_eq_of_timeReversal (hF : F.IsNormalRepresentation)
     (hv : v ∈ Matrix.unitaryGroup (Fin d) ℂ) (hT : F.CommutesWithTimeReversal v)
     (hAT : ∀ x, MPSTensor.IsTimeReversalInvariant v (A x))
     (fd : FusionData F) (ad : BlockActionData F A) :
-    ∃ (β : ScalarCocycle G) (γ : ActionTensorGauge G X),
-      ScalarThreeCochain.fusionGauge β fd.omega = star fd.omega ∧
+    ∃ (β : ScalarCocycle G) (c : G → PermutationCochains.representation G X ℂˣ),
+      (fun p ↦ ((ScalarCohomology.scalarRepresentationEquiv G).symm
+        (groupCohomology.d₂₃ (Rep.ofMulDistribMulAction G ℂˣ)
+          (fun q ↦ ScalarCohomology.scalarRepresentationEquiv G (Additive.ofMul (β q)))
+          p)).toMul) * fd.omega = star fd.omega ∧
         ∀ x g h,
-          ((ad.lSymbol fd x g h : ℂ) / ‖(ad.lSymbol fd x g h : ℂ)‖) ^ 2 =
-            (γ g (h • x) * γ h x : ℂ) / (γ (g * h) x * β (g, h) : ℂ) := by
-  obtain ⟨β, γ, hω, hL⟩ := exists_gauge_eq_star_of_timeReversal hF hA hD hperm hv hT hAT fd ad
-  refine ⟨β, γ, hω, fun x g h ↦ ?_⟩
+          (((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h : ℂˣ) : ℂ) /
+              ‖((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h : ℂˣ) : ℂ)‖) ^ 2 =
+            (((PermutationCochains.oneCochainEquiv.symm c g (h • x) : ℂˣ) : ℂ) *
+                ((PermutationCochains.oneCochainEquiv.symm c h x : ℂˣ) : ℂ)) /
+              (((PermutationCochains.oneCochainEquiv.symm c (g * h) x : ℂˣ) : ℂ) *
+                (β (g, h) : ℂ)) := by
+  obtain ⟨β, c, hω, hL⟩ := exists_gauge_eq_star_of_timeReversal hF hA hD hperm hv hT hAT fd ad
+  refine ⟨β, c, hω, fun x g h ↦ ?_⟩
   simpa only [Units.val_div_eq_div_val, Units.val_mul] using
-    LSymbol.phase_sq_eq_of_gauge_eq_star hL x g h
+    PermutationCochains.phase_sq_eq_of_gauge_eq_star hL x g h
 
 /-- **Corrected `TRSF1group` identities when the fusion tensors are time-reversal invariant.**
 When the conjugated fusion tensors transported along `q` agree with `fd` on long words (so
-`β = 1`, the implicit setting of arXiv:2203.12563, lines 935--956), there exists `γ` such that
+`β = 1`, the implicit setting of arXiv:2203.12563, lines 935--956), there exists `c` such that
 `(Lˣ_{g,h})^* / Lˣ_{g,h} = γ_{gh,x} / (γ_{g,h·x} γ_{h,x})` and
 `(Lˣ_{g,h} / |Lˣ_{g,h}|)² = γ_{g,h·x} γ_{h,x} / γ_{gh,x}`.
 
@@ -590,13 +619,19 @@ theorem lSymbol_phase_sq_eq_of_timeReversal_of_fusionInvariant
     (q : BondGauge F fun g ↦ MPOTensor.timeReversal v (F.tensor g))
     (hfd : ∀ g h, MPTensor.IsDressedProportional (mulTensor (F.tensor g) (F.tensor h))
       (fd.V g h) (((fd.timeReversal hv).gaugeTransport q).V g h) 1) :
-    ∃ γ : ActionTensorGauge G X,
+    ∃ c : G → PermutationCochains.representation G X ℂˣ,
       (∀ x g h,
-        star (ad.lSymbol fd x g h) / ad.lSymbol fd x g h =
-          γ (g * h) x / (γ g (h • x) * γ h x)) ∧
+        star (PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h) /
+            PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h =
+          PermutationCochains.oneCochainEquiv.symm c (g * h) x /
+            (PermutationCochains.oneCochainEquiv.symm c g (h • x) *
+              PermutationCochains.oneCochainEquiv.symm c h x)) ∧
       ∀ x g h,
-        ((ad.lSymbol fd x g h : ℂ) / ‖(ad.lSymbol fd x g h : ℂ)‖) ^ 2 =
-          (γ g (h • x) * γ h x : ℂ) / (γ (g * h) x : ℂ) := by
+        (((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h : ℂˣ) : ℂ) /
+            ‖((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h : ℂˣ) : ℂ)‖) ^ 2 =
+          (((PermutationCochains.oneCochainEquiv.symm c g (h • x) : ℂˣ) : ℂ) *
+              ((PermutationCochains.oneCochainEquiv.symm c h x : ℂˣ) : ℂ)) /
+            ((PermutationCochains.oneCochainEquiv.symm c (g * h) x : ℂˣ) : ℂ) := by
   obtain ⟨s⟩ := nonempty_stateBondGauge_timeReversal hA hD hAT
   have hrel := lSymbol_star_eq_gauge_of_bondGauge hF hA hD hperm hv fd ad q s
   have hβ : fd.relativeScalar ((fd.timeReversal hv).gaugeTransport q) = 1 := by
@@ -605,16 +640,21 @@ theorem lSymbol_phase_sq_eq_of_timeReversal_of_fusionInvariant
     exact (FusionData.isDressedProportional_relativeScalar hF fd _ g h).eq_of_forall_exists_ne_zero
       (hfd g h)
       ((fd.isReduction g h).exists_mul_evalWord_ne_zero (hF.isNormal _) (F.bondDim_pos _))
-  have hL : LSymbol.gauge 1 (ad.relativeScalar ((ad.timeReversal hv).gaugeTransport q s))
-      (ad.lSymbol fd) = star (ad.lSymbol fd) := by
+  have hL : ad.lSymbol fd + PermutationCochains.constCochain (G := G) (X := X) (1 : ScalarCocycle G)
+      - groupCohomology.d₁₂ (PermutationCochains.representation G X ℂˣ)
+        (ad.relativeScalar ((ad.timeReversal hv).gaugeTransport q s)) =
+      PermutationCochains.starTwo (ad.lSymbol fd) := by
     simpa only [hβ] using hrel.2
   refine ⟨ad.relativeScalar ((ad.timeReversal hv).gaugeTransport q s), fun x g h ↦ ?_,
     fun x g h ↦ ?_⟩
-  · have hpt := congrFun (congrFun (congrFun hL x) g) h
-    simp only [LSymbol.gauge, Pi.one_apply, mul_one, Pi.star_apply] at hpt
+  · have hpt := congrFun (congrFun (congrFun (congrArg PermutationCochains.twoCochainEquiv.symm hL)
+      x) g) h
+    rw [PermutationCochains.twoCochainEquiv_symm_gauge,
+      PermutationCochains.twoCochainEquiv_symm_starTwo] at hpt
+    simp only [Pi.one_apply, mul_one] at hpt
     rw [← hpt, mul_div_cancel_right]
   · simpa only [Units.val_div_eq_div_val, Units.val_mul, Pi.one_apply, Units.val_one, mul_one] using
-      LSymbol.phase_sq_eq_of_gauge_eq_star hL x g h
+      PermutationCochains.phase_sq_eq_of_gauge_eq_star hL x g h
 
 end BlockActionData
 

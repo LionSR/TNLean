@@ -594,20 +594,22 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
 
 \begin{lemma}[Coset blocks for a subgroup trivializing the cocycle]
     \label{lem:asymex_group_cocycle_coset_subgroup}
-    \lean{MPOTensor.GroupCocycle.exists_isCompatible_lSymbol_quotient,
+    \lean{MPOTensor.GroupCocycle.exists_d₂₃_eq_constCochain_quotient,
         MPOTensor.GroupCocycle.carriesMPV_boundaryTensor_cosetMPSTensor_quotient_one,
-        MPOTensor.GroupCocycle.exists_cosetMPS_of_isTrivialGaugeClass_comap}
+        MPOTensor.GroupCocycle.exists_cosetMPS_of_isMulCoboundary₃_comap}
     \leanok
-    \uses{lem:asymex_group_cocycle_coset_mps_symmetry,def:mpug_trivial_gauge_class,thm:mpug_stabilizer_reconstruction}
+    \uses{lem:asymex_group_cocycle_coset_mps_symmetry,thm:mpug_h3_group_cohomology,thm:mpug_stabilizer_reconstruction}
     Let $\omega$ be a three-cocycle on $G$ and let $H\le G$ be a subgroup on
-    which the restriction of $\omega$ lies in the trivial gauge class. Then
-    there exists a family $L$ of compatible $L$-symbols on $X=G/H$ such that
+    which the restriction of $\omega$ is a three-coboundary. Then
+    there exists a permutation two-cochain $L$ on $X=G/H$ with
+    $d^2L=\operatorname{const}(\omega)$ such that
     the blocks $A_x$ ($x\in G/H$) are injective, satisfy
     $O_g\ket{\psi_{A_x}}=\ket{\psi_{A_{g\cdot x}}}$ for all $g\in G$, leave
     the identity-coset state $\ket{\psi_{A_{eH}}}$ invariant under every
-    $h\in H$, and realize the $L$-symbol $L^{-1}$. The stabilizer of the block
+    $h\in H$, and realize the $L$-symbol $-L$ (in label coordinates,
+    $L^{-1}$). The stabilizer of the block
     label $eH\in G/H$ is $H$; when $L$ does not depend on the block label
-    (for instance $\omega=1$, $L=1$), distinct coset labels generate the same
+    (for instance $\omega=1$, $L=0$), distinct coset labels generate the same
     periodic state, so the physical stabilizer of $\ket{\psi_{A_{eH}}}$ can
     strictly contain $H$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
 \end{lemma}
@@ -615,9 +617,11 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
 \begin{proof}
     \leanok
     Since the stabilizer of the identity coset $eH\in G/H$ is $H$, choosing a
-    gauge on $G$ trivializing $\omega|_H$ and applying stabilizer
-    reconstruction (Lemma~\ref{thm:mpug_stabilizer_reconstruction}) yields a
-    compatible $L$-symbol $L$ on $G/H$ for any scalar two-cocycle on $H$.
+    scalar two-cochain on $G$ whose coboundary trivializes $\omega|_H$ and
+    applying stabilizer reconstruction
+    (Lemma~\ref{thm:mpug_stabilizer_reconstruction}) yields a permutation
+    two-cochain $L$ on $G/H$ with $d^2L=\operatorname{const}(\omega)$ for any
+    scalar two-cocycle on $H$.
     Lemma~\ref{lem:asymex_group_cocycle_coset_mps_symmetry} then supplies all
     four properties, with $h\cdot eH=eH$ for every $h\in H$.
 \end{proof}
@@ -698,8 +702,9 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
         MPOTensor.GroupCocycle.separatingLSymbol}
     \leanok
     \uses{def:mpug_l_gauge}
-    For a subgroup $H\le G$ and an $L$-symbol $L$ on $G/H$, define the
-    action-tensor gauge $\gamma\colon G\times(G/H)\to\C^\times$ by
+    For a subgroup $H\le G$ and a permutation two-cochain $L$ on $G/H$ with
+    label coordinates $L^z_{g,h}$, define the permutation one-cochain $c$ in
+    label coordinates $\gamma\colon G\times(G/H)\to\C^\times$ by
     \begin{align}
         \gamma(g,z)
          & =L^z_{e,e}\cdot\begin{cases}
@@ -708,28 +713,29 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
                           \end{cases}
         \label{eq:asymex_separating_gauge}
     \end{align}
-    and set $L'=(1,\gamma)\mathbin{\triangleright}L$.
+    and set $L'=L-d^1c$.
 \end{definition}
 
 \begin{lemma}[Pairwise block distinctness and exact physical stabilizer]
     \label{lem:asymex_group_cocycle_coset_distinct_stabilizer}
-    \lean{MPOTensor.GroupCocycle.isCompatible_separatingLSymbol,
+    \lean{MPOTensor.GroupCocycle.d₂₃_separatingLSymbol,
         MPOTensor.GroupCocycle.separatingLSymbol_apply_right_one_one,
         MPOTensor.GroupCocycle.separatingLSymbol_apply_right_one_of_ne,
         MPOTensor.GroupCocycle.not_exists_smul_mpv_cosetMPSTensor_separatingLSymbol,
         MPOTensor.GroupCocycle.mem_subgroup_iff_exists_smul_mpo_mulVec_separatingLSymbol,
         MPOTensor.GroupCocycle.mem_subgroup_iff_carriesMPV_separatingLSymbol,
-        MPOTensor.GroupCocycle.exists_distinct_cosetMPS_of_isTrivialGaugeClass_comap}
+        MPOTensor.GroupCocycle.exists_distinct_cosetMPS_of_isMulCoboundary₃_comap}
     \leanok
     \uses{def:asymex_group_cocycle_separating_gauge,lem:asymex_group_cocycle_coset_subgroup,thm:mpug_l_gauge_preservation,thm:mpug_block_factorization}
     Let $\omega$ be a three-cocycle on $G$, let $H\le G$ be a subgroup, and
-    let $L$ be compatible with $\omega$ on $G/H$. Write
-    $L'=(1,\gamma)\mathbin{\triangleright}L$ for the gauged $L$-symbol of
+    let $L$ be a permutation two-cochain on $G/H$ with
+    $d^2L=\operatorname{const}(\omega)$. Write $L'=L-d^1c$ for the gauged
+    permutation two-cochain of
     Definition~\ref{def:asymex_group_cocycle_separating_gauge} and $A'_x$ for
     the corresponding group-bond coset blocks.
     \begin{enumerate}
-        \item $L'$ is compatible with $\omega$, with right identity-axis
-              values $(L')^{eH}_{k,e}=(2\,\omega(k,e,e))^{-1}$ and
+        \item $d^2L'=\operatorname{const}(\omega)$, with right identity-axis
+              label coordinates $(L')^{eH}_{k,e}=(2\,\omega(k,e,e))^{-1}$ and
               $(L')^a_{k,e}=\omega(k,e,e)^{-1}$ for $a\neq eH$.
         \item For all $x\neq y\in G/H$, every $N\ge 1$, and every $c\in\C$,
               $\ket{\psi_{A'_y}^{(N)}}\neq c\ket{\psi_{A'_x}^{(N)}}$.
@@ -738,13 +744,15 @@ $H\le G$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
               $N\ge 1$, there exists $c\in\C$ with
               $O_g\ket{\psi_{A'_{eH}}^{(N)}}=c\ket{\psi_{A'_{eH}}^{(N)}}$ if
               and only if $g\in H$.
-        \item Whenever $\omega|_H$ lies in the trivial gauge class, there
-              exists a compatible $L$-symbol $L'$ on $G/H$ whose blocks
-              $A'_x$ are injective, satisfy
+        \item Whenever $\omega|_H$ is a three-coboundary, there exists a
+              permutation two-cochain $L'$ on $G/H$ with
+              $d^2L'=\operatorname{const}(\omega)$ whose blocks $A'_x$ are
+              injective, satisfy
               $O_g\ket{\psi_{A'_x}}=\ket{\psi_{A'_{g\cdot x}}}$, are pairwise
               non-proportional at every $N\ge 1$, have exact and projective
               physical stabilizer $H$ at $eH$, and realize the $L$-symbol
-              $(L')^{-1}$~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
+              $-L'$ (in label coordinates,
+              $(L')^{-1}$)~\cite{gap:glm23_arbitrary_boundary_coset_mps_bond_dim}.
     \end{enumerate}
 \end{lemma}
 
@@ -1013,9 +1021,9 @@ labelling the cohomology classes.
 
 \begin{definition}[The cocycles of the cyclic groups]
     \label{def:asymex_group_cocycle_cyclic}
-    \lean{ScalarThreeCochain.cyclicCocycle,
-        ScalarThreeCochain.rootOfUnity,
-        ScalarThreeCochain.rootOfUnity_pow,
+    \lean{ScalarCohomology.cyclicCocycle,
+        ScalarCohomology.rootOfUnity,
+        ScalarCohomology.rootOfUnity_pow,
         MPOTensor.GroupCocycle.residueEquiv}
     \leanok
     \uses{def:mpug_scalar_cochains}
@@ -1031,10 +1039,10 @@ labelling the cohomology classes.
 
 \begin{lemma}[The cyclic instances]
     \label{thm:asymex_group_cocycle_cyclic}
-    \lean{ScalarThreeCochain.cyclicCocycle_val,
-        ScalarThreeCochain.cyclicCocycle_isCocycle,
-        ScalarThreeCochain.cyclicCocycle_isNormalized,
-        ScalarThreeCochain.cyclicCocycle_norm,
+    \lean{ScalarCohomology.cyclicCocycle_val,
+        ScalarCohomology.cyclicCocycle_isMulCocycle₃,
+        ScalarCohomology.cyclicCocycle_isNormalized₃,
+        ScalarCohomology.cyclicCocycle_norm,
         MPOTensor.GroupCocycle.mpo_tensor_cyclic_apply,
         MPOTensor.GroupCocycle.cyclic_operator_laws}
     \leanok
@@ -1085,8 +1093,8 @@ class of $\omega$.
 
 \begin{definition}[The domain-wall phase]
     \label{def:asymex_group_cocycle_domain_wall_phase}
-    \lean{ScalarThreeCochain.domainWallPhase,
-        ScalarThreeCochain.domainWallPhase_eq_inv_cyclicInvariant}
+    \lean{ScalarCohomology.domainWallPhase,
+        ScalarCohomology.domainWallPhase_eq_inv_cyclicInvariant}
     \leanok
     \uses{def:mpug_cyclic_invariant}
     For a scalar three-cochain $\omega$ of a group $G$ and $g\in G$ of order
@@ -1099,39 +1107,43 @@ class of $\omega$.
     This is~\cite[``The domain-wall phase'']{QICLean2026Blueprint}.
 \end{definition}
 
-\begin{lemma}[Gauge invariance of the domain-wall phase]
+\begin{lemma}[Cohomology invariance of the domain-wall phase]
     \label{thm:asymex_group_cocycle_domain_wall_phase_gauge}
-    \lean{ScalarThreeCochain.CohomologousTo.domainWallPhase_eq}
+    \lean{ScalarCohomology.domainWallPhase_eq_of_isMulCoboundary₃_div,
+        ScalarCohomology.domainWallPhase_eq_of_H3π_eq}
     \leanok
     \uses{def:asymex_group_cocycle_domain_wall_phase}
-    Cohomologous three-cochains have the same phase $P_g$ for every $g\in G$.
+    Scalar three-cochains differing by a three-coboundary---and in particular
+    three-cocycles representing the same class in
+    $H^3(G,\C^\times_{\mathrm{triv}})$---have the same phase $P_g$ for every
+    $g\in G$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:mpug_cyclic_invariant_gauge}
-    This is~\cite[``Gauge invariance of the domain-wall
+    This is~\cite[``Cohomology invariance of the domain-wall
         phase'']{QICLean2026Blueprint}.
     Because $P_g(\omega)=I_{g,o(g)}(\omega)^{-1}$,
-    Lemma~\ref{thm:mpug_cyclic_invariant_gauge} implies that cohomologous
-    three-cochains share the same domain-wall phase.
+    Lemma~\ref{thm:mpug_cyclic_invariant_gauge} implies that coboundary
+    modifications leave $P_g$ unchanged.
 \end{proof}
 
 \begin{lemma}[Domain-wall phases of the cyclic cocycles]
     \label{thm:asymex_group_cocycle_cyclic_domain_wall}
-    \lean{ScalarThreeCochain.cyclicInvariant_cyclicCocycle,
-        ScalarThreeCochain.val_toAdd_pow,
-        ScalarThreeCochain.sum_carry,
-        ScalarThreeCochain.orderOf_eq_div_gcd,
-        ScalarThreeCochain.orderOf_mul_val,
-        ScalarThreeCochain.cyclicInvariant_cyclicCocycle_one,
-        ScalarThreeCochain.domainWallPhase_cyclicCocycle_eq_exp,
-        ScalarThreeCochain.domainWallPhase_cyclicCocycle_eq_exp_sum,
-        ScalarThreeCochain.sum_carry_orderOf,
-        ScalarThreeCochain.domainWallPhase_cyclicCocycle,
-        ScalarThreeCochain.domainWallPhase_cyclicCocycle_three,
-        ScalarThreeCochain.domainWallPhase_cyclicCocycle_four,
-        ScalarThreeCochain.not_cohomologousTo_cyclicCocycle}
+    \lean{ScalarCohomology.cyclicInvariant_cyclicCocycle,
+        ScalarCohomology.val_toAdd_pow,
+        ScalarCohomology.sum_carry,
+        ScalarCohomology.orderOf_eq_div_gcd,
+        ScalarCohomology.orderOf_mul_val,
+        ScalarCohomology.cyclicInvariant_cyclicCocycle_one,
+        ScalarCohomology.domainWallPhase_cyclicCocycle_eq_exp,
+        ScalarCohomology.domainWallPhase_cyclicCocycle_eq_exp_sum,
+        ScalarCohomology.sum_carry_orderOf,
+        ScalarCohomology.domainWallPhase_cyclicCocycle,
+        ScalarCohomology.domainWallPhase_cyclicCocycle_three,
+        ScalarCohomology.domainWallPhase_cyclicCocycle_four,
+        ScalarCohomology.H3π_cyclicCocycle_ne_of_not_modEq}
     \leanok
     \uses{def:asymex_group_cocycle_domain_wall_phase,thm:asymex_group_cocycle_cyclic}
     Let $n\geq1$, $j\in\N$ and $a\in\{0,\ldots,n-1\}$, with order
@@ -1150,8 +1162,8 @@ class of $\omega$.
     $-\mathrm{i},-1,-\mathrm{i}$ for $j=1$, then $-1,1,-1$ for $j=2$, and
     $\mathrm{i},-1,\mathrm{i}$ for $j=3$. Both tables agree with those printed
     in~\cite[Section~IV.D]{GarreRubioSchuch2024DomainWall}. If $n>1$ and
-    $j\not\equiv j'\pmod n$, then $\omega_j$ and $\omega_{j'}$ are not
-    cohomologous.
+    $j\not\equiv j'\pmod n$, then $[\omega_j]\neq[\omega_{j'}]$ in
+    $H^3(\Z_n,\C^\times_{\mathrm{triv}})$.
 \end{lemma}
 
 \begin{proof}
@@ -1167,41 +1179,37 @@ class of $\omega$.
     and the closed form. The tables follow by reducing the exponent modulo
     $n$, with $\zeta=\mathrm{i}$ for $n=4$. At the generator $a=1$ and $m=n$
     the cyclic invariant of $\omega_j$ is $\zeta^j$, and $\zeta$ is a
-    primitive $n$-th root of unity, so the gauge invariance of
+    primitive $n$-th root of unity, so
     Lemma~\ref{thm:mpug_cyclic_invariant_gauge} separates the classes.
 \end{proof}
 
 \begin{lemma}[The classes of the cyclic cocycles]
     \label{thm:asymex_group_cocycle_cyclic_classes}
-    \lean{ScalarThreeCochain.cyclicCocycleSubtype,
-        ScalarThreeCochain.isPrimitiveRoot_rootOfUnity,
-        ScalarThreeCochain.cyclicCocycle_eq_of_modEq,
-        ScalarThreeCochain.cyclicCocycle_zero,
-        ScalarThreeCochain.isTrivialGaugeClass_cyclicCocycle_iff,
-        ScalarThreeCochain.anomalyClass_cyclicCocycle_eq_zero_iff,
-        ScalarThreeCochain.anomalyClass_cyclicCocycle_eq_iff,
-        ScalarThreeCochain.mem_zpowers_ofAdd_one,
-        ScalarThreeCochain.norm_scalarRepresentation_apply,
-        ScalarThreeCochain.applyAsHom_ofAdd_one_sub_id,
-        ScalarThreeCochain.normKerEquivRootsOfUnity,
-        ScalarThreeCochain.nat_card_groupCohomology_three_cyclic,
-        ScalarThreeCochain.exists_anomalyClass_cyclicCocycle_eq,
-        ScalarThreeCochain.exists_cohomologousTo_cyclicCocycle,
-        ScalarThreeCochain.ofAdd_one_pow_self,
-        ScalarThreeCochain.cohomologousTo_of_cyclicInvariant_eq,
-        ScalarThreeCochain.orderOf_ofAdd_one,
-        ScalarThreeCochain.cohomologousTo_iff_domainWallPhase_eq,
-        ScalarThreeCochain.anomalyClass_eq_iff_domainWallPhase_eq}
+    \lean{ScalarCohomology.isPrimitiveRoot_rootOfUnity,
+        ScalarCohomology.cyclicCocycle_eq_of_modEq,
+        ScalarCohomology.cyclicCocycle_zero,
+        ScalarCohomology.H3π_cyclicCocycle_eq_zero_iff,
+        ScalarCohomology.H3π_cyclicCocycle_eq_iff,
+        ScalarCohomology.mem_zpowers_ofAdd_one,
+        ScalarCohomology.norm_scalarRepresentation_apply,
+        ScalarCohomology.applyAsHom_ofAdd_one_sub_id,
+        ScalarCohomology.normKerEquivRootsOfUnity,
+        ScalarCohomology.nat_card_groupCohomology_three_cyclic,
+        ScalarCohomology.exists_H3π_cyclicCocycle_eq,
+        ScalarCohomology.ofAdd_one_pow_self,
+        ScalarCohomology.H3π_eq_of_cyclicInvariant_eq,
+        ScalarCohomology.orderOf_ofAdd_one,
+        ScalarCohomology.H3π_eq_iff_domainWallPhase_eq}
     \leanok
     \uses{thm:asymex_group_cocycle_cyclic_domain_wall,thm:mpug_h3_group_cohomology}
     Let $n>1$. The group $H^3(\Z_n,\C^\times_{\mathrm{triv}})$ has $n$
     elements and consists of the classes $[\omega_0],\ldots,[\omega_{n-1}]$,
     with $[\omega_j]=[\omega_{j'}]$ exactly when $j\equiv j'\pmod n$. In
-    particular $[\omega_j]=0$ exactly when $n\mid j$, and every
-    three-cocycle of $\Z_n$ is cohomologous to some $\omega_j$ with
-    $0\leq j<n$. Two three-cocycles $\omega$ and $\eta$ of
-    $\Z_n$ are cohomologous exactly when $P_1(\omega)=P_1(\eta)$, the
-    domain-wall phases at the generator $1$.
+    particular $[\omega_j]=0$ exactly when $n\mid j$, and every class in
+    $H^3(\Z_n,\C^\times_{\mathrm{triv}})$ is $[\omega_j]$ for some
+    $0\leq j<n$. Two three-cocycles $\omega$ and $\eta$ of $\Z_n$ have
+    $[\omega]=[\eta]$ in $H^3(\Z_n,\C^\times_{\mathrm{triv}})$ exactly when
+    $P_1(\omega)=P_1(\eta)$, the domain-wall phases at the generator $1$.
 \end{lemma}
 
 \begin{proof}
@@ -1218,12 +1226,12 @@ class of $\omega$.
     $N=\sum_{g\in\Z_n}\rho(g)$. For the trivial action on $\C^\times$ one has
     $\rho(1)-1=0$ and $N(z)=z^n$, so $H^3(\Z_n,\C^\times_{\mathrm{triv}})$ is
     the group of $n$-th roots of unity and has $n$ elements. Hence the $n$
-    classes of the $\omega_j$ exhaust it. If $\omega\sim\omega_j$ and
-    $\eta\sim\omega_{j'}$ with $P_1(\omega)=P_1(\eta)$, then
+    classes of the $\omega_j$ exhaust it. If $[\omega]=[\omega_j]$ and
+    $[\eta]=[\omega_{j'}]$ with $P_1(\omega)=P_1(\eta)$, then
     $\zeta^{-j}=P_1(\omega_j)=P_1(\omega_{j'})=\zeta^{-j'}$, so
-    $j\equiv j'\pmod n$ and $\omega\sim\eta$; conversely,
+    $j\equiv j'\pmod n$ and $[\omega]=[\eta]$; conversely,
     Lemma~\ref{thm:asymex_group_cocycle_domain_wall_phase_gauge} shows
-    that cohomologous cocycles have equal domain-wall phases.
+    that equal classes have equal domain-wall phases.
 \end{proof}
 
 \subsection{The group \texorpdfstring{$\Z_2\times\Z_2$}{Z2 x Z2}}
@@ -1238,7 +1246,7 @@ $b=(0,1)$. That source does not apply the periodic construction to it.
 
 \begin{definition}[The mixed cocycle of type II]
     \label{def:asymex_group_cocycle_klein}
-    \lean{ScalarThreeCochain.kleinCocycle,
+    \lean{ScalarCohomology.kleinCocycle,
         MPOTensor.GroupCocycle.kleinEquiv}
     \leanok
     \uses{def:mpug_scalar_cochains}
@@ -1248,9 +1256,9 @@ $b=(0,1)$. That source does not apply the periodic construction to it.
 
 \begin{lemma}[The instance for the group of order four]
     \label{thm:asymex_group_cocycle_klein}
-    \lean{ScalarThreeCochain.kleinCocycle_isCocycle,
-        ScalarThreeCochain.kleinCocycle_isNormalized,
-        ScalarThreeCochain.kleinCocycle_norm,
+    \lean{ScalarCohomology.kleinCocycle_isMulCocycle₃,
+        ScalarCohomology.kleinCocycle_isNormalized₃,
+        ScalarCohomology.kleinCocycle_norm,
         MPOTensor.GroupCocycle.mpo_tensor_klein_apply,
         MPOTensor.GroupCocycle.klein_operator_laws}
     \leanok

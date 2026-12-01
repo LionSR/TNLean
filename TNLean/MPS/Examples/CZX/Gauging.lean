@@ -50,16 +50,16 @@ completion class is at least `2^N`.
   the displayed anomaly from the printed caps; arXiv:2502.20257, display preceding
   `eq:3-cocycle`.
 * `MPOTensor.GroupFamily.FusionData.cyclicInvariant_omega_map_of_comap_eq_orderTwo`,
-  `ScalarThreeCochain.not_isTrivialGaugeClass_of_cyclicInvariant_ne_one` and
-  `MPOTensor.GroupFamily.FusionData.isTrivialGaugeClass_omega_iff` (anomaly class): the class is
+  `ScalarCohomology.not_isMulCoboundary₃_of_cyclicInvariant_ne_one` and
+  `MPOTensor.GroupFamily.FusionData.isMulCoboundary₃_omega_iff` (anomaly class): the class is
   nonzero for every choice of fusion tensors; arXiv:2502.20257, `eq:omegagauge`.
 * `MPOTensor.GroupFamily.BlockActionData.eq_lSymbol_of_isDressedProportional` (L-symbols): the
   L-symbols of the two GHZ sectors are read off the explicit tensors; arXiv:2502.20257,
   `eq:defL`.
-* `MPOTensor.GroupFamily.BlockActionData.isCompatible_lSymbol` and
-  `LSymbol.eq_div_of_isCompatible_of_mul_self_eq_one` (L-symbols of permuted blocks): the ratio
-  `L⁰_{g,g} L⁰_{g,e} / (L¹_{g,g} L⁰_{e,g})` is `ω(g,g,g)` for every choice of fusion and action
-  tensors; arXiv:2502.20257, `eq:omega_and_Ls`.
+* `MPOTensor.GroupFamily.BlockActionData.d₂₃_lSymbol` and
+  `PermutationCochains.eq_div_of_d₂₃_eq_const_of_mul_self_eq_one` (L-symbols of permuted blocks):
+  the ratio `L⁰_{g,g} L⁰_{g,e} / (L¹_{g,g} L⁰_{e,g})` is `ω(g,g,g)` for every choice of fusion
+  and action tensors; arXiv:2502.20257, `eq:omega_and_Ls`.
 * `GaussLaw.gaussOperator_eq_monomial` (local Gauss operators): the Gauss operators of the
   displayed tuples are monomial; arXiv:2502.20257, `eq:mcG`.
 * `Hypercube.finrank_commonFixedSubmodule_monomial_fiberFlip` (monomial fixed-space

@@ -3,6 +3,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
 
 \input{command}
 
@@ -78,7 +79,7 @@ the full group is nontrivial.\footnote{Formal declarations:
     \leanid{Z2Z2Condensation.kleinFamily\_isNormalRepresentation} in
     \doclink{TNLean/MPS/Examples/Z2Z2/AnomalousCondensationZ2Z2Exact},
     and \leanid{Z2Z2Condensation.cyclicInvariant\_omega\_kleinFamily} and
-    \leanid{Z2Z2Condensation.not\_isTrivialGaugeClass\_omega\_kleinFamily} in
+    \leanid{Z2Z2Condensation.not\_isMulCoboundary₃\_omega\_kleinFamily} in
     \doclink{TNLean/MPS/Examples/Z2Z2/Z2Z2AnomalyClass}.}
 The values are computed on the three subgroups of order two, by restricting
 the family and its fusion tensors along the three embeddings of
@@ -97,18 +98,18 @@ $H^3(\mathbb{Z}_2\times\mathbb{Z}_2,\mathbb{C}^{\times})\cong\mathbb{Z}_2^3$.
 The proof normalizes an arbitrary cocycle by a coboundary, then uses one
 square root in $\mathbb{C}^{\times}$ to fix six entries; the cocycle equation
 and the three diagonal signs determine the remaining entries.\footnote{
-    \leanid{ScalarThreeCochain.cohomologousTo\_iff\_klein\_three\_cyclicInvariants},
-    \leanid{ScalarThreeCochain.existsUnique\_cohomologousTo\_kleinCocycleFamily},
-    and \leanid{ScalarThreeCochain.kleinH3Equiv} in
+    \leanid{ScalarCohomology.H3π\_eq\_iff\_klein\_three\_cyclicInvariants},
+    \leanid{ScalarCohomology.existsUnique\_H3π\_eq\_kleinCocycleFamily},
+    and \leanid{ScalarCohomology.kleinH3Equiv} in
     \path{QICLean/Algebra/Cohomology/KleinCocycleCompleteness.lean}.}
 
 Applied to \eqref{eq:glm23z2z2_detector_identity}, this proves
 $[\omega]=[\omega_{\mathrm{II}}]$ for every choice of fusion tensors of the
 exact dressed representation.\footnote{
-    \leanid{Z2Z2Condensation.omega\_cohomologousTo\_kleinCocycle} in
+    \leanid{Z2Z2Condensation.H3π\_omega\_kleinFamily\_eq\_kleinCocycle} in
     \doclink{TNLean/MPS/Examples/Z2Z2/Z2Z2AnomalyClass}.}
 
-\section{Resolution for the original two-site-blocked family}
+\section{Resolution for the original two-site-\allowbreak blocked family}
 
 Write $U_{g,L}$ for the periodic operator of $M_g$ on a ring of $L$ sites,
 so that $U_g=U_{g,L}$ above. Let $B_g=M_g^{[2]}$ be the original tensor
@@ -143,7 +144,7 @@ fusion choice. Let $\omega_B$ be the anomaly three-cochain of any choice of
 fusion tensors of the blocked family. Detector completeness gives
 $[\omega_B]=[\omega_{\mathrm{II}}]\neq0$.\footnote{
     \leanid{Z2Z2Condensation.blockedFamily\_isNormalRepresentation},
-    \leanid{Z2Z2Condensation.omega\_blockedFamily\_cohomologousTo\_kleinCocycle},
+    \leanid{Z2Z2Condensation.H3π\_omega\_blockedFamily\_eq\_kleinCocycle},
     and \leanid{Z2Z2Condensation.raw\_odd\_square\_ne\_identity} in
     \doclink{TNLean/MPS/Examples/Z2Z2/Z2Z2BlockedAnomaly}.}
 

@@ -128,10 +128,10 @@ conjugate of (\ref{eq:glm23_time_reversal_l_symbol_defining_relation}) to
 (\ref{eq:glm23_time_reversal_l_symbol_corrected_ratio}); the squared-phase
 identity; the reality of the anomaly under lines 873--891; and the joint
 reality of $\omega$ and $L$ from the same-$\beta$ pair.\footnote{Scalar
-declarations: \leanid{LSymbol.star\_apply\_eq\_gauge\_one\_apply},
-\leanid{LSymbol.phase\_sq\_eq\_of\_gauge\_eq\_star},
-\leanid{ScalarThreeCochain.exists\_cohomologousTo\_star\_eq\_self}, and
-\leanid{LSymbol.exists\_gauge\_star\_eq\_self} in
+declarations: \leanid{PermutationCochains.star\_apply\_eq\_sub\_d₁₂\_apply},
+\leanid{PermutationCochains.phase\_sq\_eq\_of\_gauge\_eq\_star},
+\leanid{ScalarCohomology.exists\_isMulCoboundary₃\_div\_star\_eq\_self}, and
+\leanid{PermutationCochains.exists\_gauge\_star\_eq\_self} in
 \path{QICLean/Algebra/Cohomology/ScalarThreeCocycleTimeReversal.lean}.}
 
 At the tensor level, the antiunitary time-reversal symmetry
@@ -153,7 +153,7 @@ and the $\beta=1$ specialization
 conjugated fusion tensors agree with the original ones on long
 words.\footnote{Tensor declarations:
 \leanid{MPOTensor.GroupFamily.nonempty\_bondGauge\_timeReversal} and
-\leanid{MPOTensor.GroupFamily.FusionData.exists\_real\_cohomologousTo\_omega\_of\_timeReversal}
+\leanid{MPOTensor.GroupFamily.FusionData.exists\_isMulCoboundary₃\_div\_omega\_star\_eq\_self\_of\_timeReversal}
 in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/TimeReversalAnomaly};
 and \leanid{MPSTensor.IsTimeReversalInvariant},
 \leanid{MPOTensor.GroupFamily.nonempty\_stateBondGauge\_timeReversal},

@@ -333,7 +333,7 @@ variable {G : Type} [Group G] {α : Type*} [Fintype α]
 Source: arXiv:2502.20257, display preceding `eq:3-cocycle`, `main.tex` lines 1506--1535. -/
 theorem FusionData.omega_eq_one_of_leftV_eq_rightV {F : GroupFamily G α} {fd : F.FusionData}
     (hF : F.IsNormalRepresentation) {g h k : G} (hLR : fd.leftV g h k = fd.rightV g h k) :
-    fd.omega g h k = 1 := by
+    fd.omega (g, h, k) = 1 := by
   have h1 : fd.IsAssociator g h k 1 := by
     unfold FusionData.IsAssociator
     rw [hLR]
@@ -348,7 +348,7 @@ theorem FusionData.omega_ofBondOne {T : G → MPTensor (α × α) (Fin 1)}
     {hT : ∀ g h, mulTensor (T g) (T h) = T (g * h)}
     (hF : (GroupFamily.ofBondOne T).IsNormalRepresentation) :
     (FusionData.ofBondOne T hT).omega = 1 := by
-  funext g h k
+  funext ⟨g, h, k⟩
   refine omega_eq_one_of_leftV_eq_rightV hF ?_
   have hc : (GroupFamily.ofBondOne T).castMat (mul_assoc g h k).symm =
       (1 : Matrix (Fin 1) (Fin 1) ℂ) := by

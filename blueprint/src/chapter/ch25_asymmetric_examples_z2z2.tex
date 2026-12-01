@@ -968,7 +968,7 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
 
 \begin{lemma}[The anomaly class of the full group]%
     \label{thm:asymex_z2z2_anomaly_class}
-    \lean{Z2Z2Condensation.omega_cohomologousTo_kleinCocycle,
+    \lean{Z2Z2Condensation.H3π_omega_kleinFamily_eq_kleinCocycle,
         Z2Z2Condensation.xHom,
         Z2Z2Condensation.yHom,
         Z2Z2Condensation.xyHom,
@@ -987,8 +987,8 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
         Z2Z2Condensation.cyclicInvariant_omega_kleinFamily_y,
         Z2Z2Condensation.cyclicInvariant_omega_kleinFamily_xy,
         Z2Z2Condensation.cyclicInvariant_omega_kleinFamily,
-        Z2Z2Condensation.not_isTrivialGaugeClass_omega_kleinFamily,
-        Z2Z2Condensation.anomalyClass_omega_kleinFamily_ne_zero,
+        Z2Z2Condensation.not_isMulCoboundary₃_omega_kleinFamily,
+        Z2Z2Condensation.H3π_omega_kleinFamily_ne_zero,
         Z2Z2Condensation.kxIntTensor,
         Z2Z2Condensation.kxyIntTensor,
         Z2Z2Condensation.kxTensor,
@@ -1024,7 +1024,7 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
         Z2Z2Condensation.yFusionData,
         Multiplicative.forall_zmod_two_prod}
     \leanok
-    \uses{thm:asymex_z2z2_exact,def:mpug_anomaly_three_cochain,def:mpug_trivial_gauge_class,def:mpug_h3_group_cohomology}
+    \uses{thm:asymex_z2z2_exact,def:mpug_anomaly_three_cochain,thm:mpug_h3_group_cohomology}
     Let $\omega$ be the anomaly three-cochain of any choice of fusion
     tensors of the representation $g\mapsto M'_g$ of
     Lemma~\ref{thm:asymex_z2z2_exact}. For every
@@ -1036,7 +1036,7 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
     \end{align}
     which is the same product for the cocycle $(-1)^{a_1b_2c_2}$. It equals
     $+1$ at $x$ and $y$ and $-1$ at $xy$. In particular $\omega$ is not
-    cohomologous to the constant cochain one, so
+    a three-coboundary, so
     $[\omega]\neq0$ in $H^3(\Z_2\times\Z_2,\C^\times_{\mathrm{triv}})$.
     Its class is the mixed type-II
     class $[(-1)^{a_1b_2c_2}]$.
@@ -1128,8 +1128,8 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
         Z2Z2Condensation.cyclicInvariant_omega_blockedFamily_y,
         Z2Z2Condensation.cyclicInvariant_omega_blockedFamily_xy,
         Z2Z2Condensation.cyclicInvariant_omega_blockedFamily,
-        Z2Z2Condensation.omega_blockedFamily_cohomologousTo_kleinCocycle,
-        Z2Z2Condensation.not_isTrivialGaugeClass_omega_blockedFamily}
+        Z2Z2Condensation.H3π_omega_blockedFamily_eq_kleinCocycle,
+        Z2Z2Condensation.not_isMulCoboundary₃_omega_blockedFamily}
     \leanok
     \uses{lem:asymex_z2z2_blocked_exact,thm:asymex_z2z2_split,thm:asymex_z2z2_nonsplit,thm:asymex_z2z2_anomaly_class,thm:mpug_family_restriction_omega,thm:asymex_klein_complete_classification}
     For every choice of fusion tensors of $g\mapsto B_g$, its anomaly
@@ -1170,7 +1170,7 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
 
 \begin{definition}[Klein-four cocycle representatives]
     \label{def:asymex_klein_cocycle_family}
-    \lean{ScalarThreeCochain.kleinCocycleFamily}
+    \lean{ScalarCohomology.kleinCocycleFamily}
     \leanok
     \uses{def:mpug_scalar_cochains}
     For $p,q,r\in\Z_2$ and $a,b,c\in\Z_2^2$, set
@@ -1185,12 +1185,12 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
 
 \begin{lemma}[Cocycle equation and restriction signs]
     \label{thm:asymex_klein_cocycle_restrictions}
-    \lean{ScalarThreeCochain.kleinCocycleFamily_isCocycle,
-        ScalarThreeCochain.kleinCocycleFamily_isNormalized,
-        ScalarThreeCochain.kleinCocycleFamily_signs,
-        ScalarThreeCochain.kleinCocycleFamily_restriction_iff,
-        ScalarThreeCochain.kleinCocycleFamily_one_subgroup_iff,
-        ScalarThreeCochain.kleinCocycleFamily_zero_zero_one}
+    \lean{ScalarCohomology.kleinCocycleFamily_isMulCocycle₃,
+        ScalarCohomology.kleinCocycleFamily_isNormalized₃,
+        ScalarCohomology.kleinCocycleFamily_signs,
+        ScalarCohomology.kleinCocycleFamily_restriction_iff,
+        ScalarCohomology.kleinCocycleFamily_one_subgroup_iff,
+        ScalarCohomology.kleinCocycleFamily_zero_zero_one}
     \leanok
     \uses{def:asymex_klein_cocycle_family,def:mpug_scalar_cochains,def:mpug_three_cocycle,def:asymex_group_cocycle_klein}
     Each $\omega_{pqr}$ is a normalized three-cocycle. At
@@ -1224,55 +1224,55 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
 
 \begin{lemma}[Distinct Klein-four classes and the last-row restriction]
     \label{thm:asymex_klein_distinct_classes}
-    \lean{ScalarThreeCochain.kleinCocycleFamily_diagonal_eq_of_cohomologousTo,
-        ScalarThreeCochain.kleinCocycleFamily_cohomologousTo_iff,
-        ScalarThreeCochain.kleinCocycleFamily_one_isTrivialGaugeClass_comap_iff}
+    \lean{ScalarCohomology.kleinCocycleFamily_diagonal_eq_of_H3π_eq,
+        ScalarCohomology.H3π_kleinCocycleFamily_eq_iff,
+        ScalarCohomology.kleinCocycleFamily_one_isMulCoboundary₃_comap_iff}
     \leanok
-    \uses{def:asymex_klein_cocycle_family,thm:asymex_klein_cocycle_restrictions,def:mpug_cohomologous_to,def:mpug_trivial_gauge_class,def:mpug_cochain_restriction}
+    \uses{def:asymex_klein_cocycle_family,thm:asymex_klein_cocycle_restrictions,thm:mpug_h3_group_cohomology,thm:mpug_cochain_restriction}
     As in the classification and last-row subgroup analysis
     of~\cite[Section~6]{GarreRubio2023MPOSym}, the representatives
-    $\omega_{pqr}$ and $\omega_{p'q'r'}$ are cohomologous if and only if
-    $(p,q,r)=(p',q',r')$, and for every subgroup $H\leq\Z_2^2$ the class of
-    $\omega_{111}|_H$ is trivial if and only if $H=\{0\}$.
+    $\omega_{pqr}$ and $\omega_{p'q'r'}$ define the same class in
+    $H^3(\Z_2^2,\C^\times_{\mathrm{triv}})$ if and only if
+    $(p,q,r)=(p',q',r')$, and for every subgroup $H\leq\Z_2^2$ the restriction
+    $\omega_{111}|_H$ is a three-coboundary if and only if $H=\{0\}$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:asymex_klein_cocycle_restrictions,thm:asymex_klein_subgroup_table,thm:mpug_cyclic_invariant_gauge,thm:mpug_cohomologous_to_equivalence}
+    \uses{thm:asymex_klein_cocycle_restrictions,thm:asymex_klein_subgroup_table,thm:mpug_cyclic_invariant_gauge}
     This is~\cite[``Distinct Klein-four classes and the last-row
         restriction'']{QICLean2026Blueprint}.
     For an element $g$ of order dividing two, the cyclic product
-    $\omega(g,0,g)\omega(g,g,g)$ is invariant under multiplication by a
-    three-coboundary. Normalization reduces it to $\omega(g,g,g)$.
-    The three signs therefore agree for cohomologous representatives;
-    they recover $p$, $q$, and then $r$. Conversely, equal parameters give
-    the same cocycle. If the restriction of $\omega_{111}$ to $H$ has
-    trivial class, Lemma~\ref{thm:asymex_klein_subgroup_table} gives
-    diagonal value $1$ at every $g\in H$.
-    The last row has diagonal value $-1$ at every nonzero element, so
-    $H=\{0\}$. On the trivial subgroup the cocycle is identically one.
+    $\omega(g,0,g)\omega(g,g,g)$ depends only on the cohomology class.
+    Normalization reduces it to $\omega(g,g,g)$, so the three signs recover
+    $p$, $q$, and then $r$. Conversely, equal parameters give the same
+    cocycle. If $\omega_{111}|_H$ is a coboundary,
+    Lemma~\ref{thm:asymex_klein_subgroup_table} gives diagonal value $1$ at
+    every $g\in H$. The last row has diagonal value $-1$ at every nonzero
+    element, so $H=\{0\}$. On the trivial subgroup the cocycle is identically
+    one.
 \end{proof}
 
 
 \begin{lemma}[Four-block orbits for the last Klein-four class]
     \label{thm:asymex_klein_four_blocks}
-    \lean{LSymbol.stabilizer_eq_bot_of_kleinCocycleFamily_one,
-        LSymbol.card_orbit_of_kleinCocycleFamily_one,
-        LSymbol.card_of_kleinCocycleFamily_one}
+    \lean{PermutationCochains.stabilizer_eq_bot_of_kleinCocycleFamily_one,
+        PermutationCochains.card_orbit_of_kleinCocycleFamily_one,
+        PermutationCochains.card_of_kleinCocycleFamily_one}
     \leanok
     \uses{def:mpug_l_symbols,def:asymex_klein_cocycle_family}
-    Let $G=\Z_2^2$ act on a set $X$, and let $L$ be compatible with
-    $\omega_{111}$. For each $x\in X$, the stabilizer $G_x$ is trivial
-    and $|Gx|=4$. In particular, as in the block count for the last class
-    in~\cite[Section~6]{GarreRubio2023MPOSym}, if $X$ is nonempty and the
-    action is transitive, then $|X|=4$.
+    Let $G=\Z_2^2$ act on a set $X$, and let $F$ be a permutation $2$-cochain
+    with $d^2F=\operatorname{const}(\omega_{111})$. For each $x\in X$, the
+    stabilizer $G_x$ is trivial and $|Gx|=4$. In particular, as in the block
+    count for the last class in~\cite[Section~6]{GarreRubio2023MPOSym}, if
+    $X$ is nonempty and the action is transitive, then $|X|=4$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:mpug_fixed_block_trivializes,thm:asymex_klein_distinct_classes}
-    Compatibility implies $\omega_{111}|_{G_x}=d(L^x|_{G_x})$.
-    Thus the restricted class is trivial and $G_x=\{0\}$.
+    Compatibility implies $\omega_{111}|_{G_x}$ is a three-coboundary,
+    forcing $G_x=\{0\}$.
     The orbit--stabilizer identity gives $|Gx|\,|G_x|=|G|=4$.
     For a transitive action, $Gx=X$.
 \end{proof}
@@ -1280,25 +1280,27 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
 
 \begin{lemma}[L-symbols on a free transitive action]
     \label{thm:asymex_free_action_l_symbols}
-    \lean{LSymbol.actionGaugeEquiv_of_bijective_smul,
-        LSymbol.isCompatible_regular}
+    \lean{PermutationCochains.sub_mem_coboundaries₂_of_bijective_smul,
+        PermutationCochains.d₂₃_regular_eq_const}
     \leanok
-    \uses{def:mpug_l_symbols,def:mpug_l_gauge,def:mpug_three_cocycle}
+    \uses{def:mpug_l_symbols,thm:mpug_l_gauge_preservation,def:mpug_three_cocycle}
     Let $G$ act freely and transitively on a nonempty set $X$.
-    Any two L-symbols $L_1,L_2$ compatible with the same three-cochain
-    $\omega$ are related by an action-tensor gauge, with the fusion gauge
-    fixed to one. In the compatibility convention of
-    Definition~\ref{def:mpug_l_symbols} for the trivial-stabilizer case of
-    \cite[Section~4.1]{GarreRubio2023MPOSym}, if $\omega$ is a three-cocycle
-    then the regular action of $G$ on itself admits the compatible solution
+    Any two permutation $2$-cochains $F_1,F_2$ satisfying
+    $d^2F_1=d^2F_2=\operatorname{const}(\omega)$ for the same scalar
+    $3$-cochain $\omega$ differ by a permutation $2$-coboundary. In the
+    compatibility convention of Definition~\ref{def:mpug_l_symbols} for the
+    trivial-stabilizer case of \cite[Section~4.1]{GarreRubio2023MPOSym}, if
+    $\omega$ is a three-cocycle then the regular action of $G$ on itself
+    admits the solution with label coordinates
     $L^x_{g,h}=\omega(g,h,x)^{-1}$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     Fix $x_0\in X$, and write each $x\in X$ uniquely as $k\cdot x_0$.
-    Set $\gamma_{g,k\cdot x_0}=L_2^{x_0}(g,k)/L_1^{x_0}(g,k)$.
-    Compatibility gives, for $i=1,2$,
+    Define the permutation $1$-cochain $c$ with label coordinates
+    $\gamma_{g,k\cdot x_0}=L_1^{x_0}(g,k)/L_2^{x_0}(g,k)$, where $L_i$ are
+    the label coordinates of $F_i$. Compatibility gives, for $i=1,2$,
     \begin{align}
         \label{eq:asymex_free_gauge}
         L_i^{k\cdot x_0}(g,h)
@@ -1306,70 +1308,74 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
         {\omega(g,h,k)L_i^{x_0}(gh,k)}.
     \end{align}
     Taking the ratio in~(\ref{eq:asymex_free_gauge}) yields
-    $L_1^x(g,h)=\gamma_{gh,x}L_2^x(g,h)/
-        (\gamma_{g,h\cdot x}\gamma_{h,x})$.
-    For the regular action, the cocycle equation directly verifies
-    compatibility of $\omega(g,h,x)^{-1}$.
+    $F_1-F_2=d^1c$. For the regular action, the cocycle equation directly
+    verifies $d^2F=\operatorname{const}(\omega)$ for
+    $L^x_{g,h}=\omega(g,h,x)^{-1}$.
 \end{proof}
 
 \begin{lemma}[Unique four-block L-symbol class]
     \label{thm:asymex_klein_four_block_uniqueness}
-    \lean{LSymbol.exists_regular_actionGaugeEquiv_of_kleinCocycleFamily_one}
+    \lean{PermutationCochains.exists_regular_sub_mem_coboundaries₂_of_kleinCocycleFamily_one}
     \leanok
-    \uses{thm:asymex_klein_four_blocks,thm:asymex_free_action_l_symbols,def:mpug_l_gauge,def:asymex_klein_cocycle_family,def:mpug_three_cocycle}
-    Let $G=\Z_2^2$ act transitively on a nonempty set $X$, and let $L$
-    be compatible with $\omega_{111}$.
-    There is an equivariant bijection $e:G\to X$ under which $L$ is
-    action-gauge equivalent to $L_0^k(g,h)=\omega_{111}(g,h,k)$.
-    As in the L-symbol uniqueness assertion of
-    \cite[Section~6]{GarreRubio2023MPOSym} for the $(1,1,1)$ class, there is
-    therefore exactly one compatible L-symbol class up to equivariant
-    relabeling and action-tensor gauge, and it has four blocks.
+    \uses{thm:asymex_klein_four_blocks,thm:asymex_free_action_l_symbols,thm:mpug_l_gauge_preservation,def:asymex_klein_cocycle_family,def:mpug_three_cocycle}
+    Let $G=\Z_2^2$ act transitively on a nonempty set $X$, and let $F$ be a
+    permutation $2$-cochain with $d^2F=\operatorname{const}(\omega_{111})$.
+    There is an equivariant bijection $e:G\to X$ under which $F$ differs by a
+    permutation $2$-coboundary from the regular solution with label
+    coordinates $L_0^k(g,h)=\omega_{111}(g,h,k)$. As in the L-symbol
+    uniqueness assertion of \cite[Section~6]{GarreRubio2023MPOSym} for the
+    $(1,1,1)$ class, there is therefore exactly one solution class up to
+    equivariant relabeling and permutation $2$-coboundaries, and it has four
+    blocks.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:asymex_klein_four_blocks,thm:asymex_free_action_l_symbols,thm:asymex_klein_cocycle_restrictions}
     All stabilizers are trivial, so $e(k)=k\cdot x_0$ is an equivariant
-    bijection. Pulling back $L$ along $e$ and applying
-    Lemma~\ref{thm:asymex_free_action_l_symbols} reduces $L$ to the regular
+    bijection. Pulling back $F$ along $e$ and applying
+    Lemma~\ref{thm:asymex_free_action_l_symbols} reduces $F$ to the regular
     action. Every value of $\omega_{111}$ is $\pm1$, so its inverse equals
     itself, and the regular solution also proves existence.
 \end{proof}
 
 \begin{lemma}[Normalization and involution signs]
     \label{thm:asymex_l_symbol_normalization}
-    \lean{LSymbol.IsCompatible.isNormalized_gauge,
-        LSymbol.IsCompatible.apply_involution}
+    \lean{PermutationCochains.isNormalized₂_sub_d₁₂_of_d₂₃_eq_const,
+        PermutationCochains.apply_involution_of_d₂₃_eq_const}
     \leanok
-    \uses{def:mpug_l_symbols,def:mpug_l_gauge,def:mpug_l_normalized}
-    Let $L$ be compatible with a normalized three-cochain $\omega$ for an
-    action of $G$ on $X$. The action-tensor gauge
-    $\gamma_{g,x}=L^x_{e,e}$, with fusion gauge equal to one, makes $L$
-    normalized. As in the normalization and sign relations used in
-    \cite[Section~6]{GarreRubio2023MPOSym}, for every three-cochain $\omega$,
-    every normalized $L$ compatible with $\omega$, every $x\in X$, and every
-    $g\in G$ with $g^2=e$, one has
-    $L^x_{g,g}=\omega(g,g,g)L^{g\cdot x}_{g,g}$.
+    \uses{def:mpug_l_symbols,thm:mpug_l_gauge_preservation,def:mpug_l_normalized}
+    Let $d^2F=\operatorname{const}(\omega)$ with $\omega$ normalized, and
+    write $L^x_{g,h}$ for the label coordinates of $F$. Taking the
+    permutation $1$-cochain $c$ with label coordinates
+    $\gamma_{g,x}=L^x_{e,e}$ makes $F-d^1c$ normalized. As in the
+    normalization and sign relations used in
+    \cite[Section~6]{GarreRubio2023MPOSym}, for every scalar $3$-cochain
+    $\omega$, every normalized permutation $2$-cochain $F$ with
+    $d^2F=\operatorname{const}(\omega)$, every $x\in X$, and every $g\in G$
+    with $g^2=e$, one has $L^x_{g,g}=\omega(g,g,g)L^{g\cdot x}_{g,g}$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:mpug_l_gauge_preservation,thm:mpug_block_factorization,thm:mpug_relative_block_character}
+    This is~\cite[``Normalization and involution
+        signs'']{QICLean2026Blueprint}.
     Compatibility at $(g,e,e)$ and $(e,e,g)$ gives
     $L^x_{g,e}=L^x_{e,e}/\omega(g,e,e)$ and
     $L^x_{e,g}=\omega(e,e,g)L^{g\cdot x}_{e,e}$. Since $\omega$ is normalized,
     these are $L^x_{g,e}=L^x_{e,e}$ and $L^x_{e,g}=L^{g\cdot x}_{e,e}$.
-    The gauge formula then makes both identity-axis values equal to one.
+    The gauge $F-d^1c$ then makes both identity-axis values equal to one.
     Compatibility at $(g,g,g)$ reduces to the stated sign relation.
 \end{proof}
 
 \begin{lemma}[Diagonal L-symbols for the Klein-four representatives]
     \label{thm:asymex_klein_l_symbol_signs}
-    \lean{LSymbol.apply_self_of_kleinCocycleFamily}
+    \lean{PermutationCochains.apply_self_of_kleinCocycleFamily}
     \leanok
     \uses{def:asymex_klein_cocycle_family,def:mpug_l_symbols,def:mpug_l_normalized}
-    Let $L$ be normalized and compatible with $\omega_{pqr}$, with
+    Let $F$ be a normalized permutation $2$-cochain with label coordinates
+    $L^x_{g,h}$ satisfying $d^2F=\operatorname{const}(\omega_{pqr})$, with
     $p,q,r\in\Z_2$. For $g=(u,v)\in\Z_2^2$ and every block $x$,
     \begin{align}
         \label{eq:asymex_klein_l_sign}
@@ -1393,13 +1399,13 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
 
 \begin{lemma}[Trivial restrictions of all Klein-four representatives]
     \label{thm:asymex_klein_subgroup_table}
-    \lean{ScalarThreeCochain.kleinCocycleFamily_isTrivialGaugeClass_comap_iff,
-        ScalarThreeCochain.kleinCocycleFamily_isTrivialGaugeClass_comap_iff_generators}
+    \lean{ScalarCohomology.kleinCocycleFamily_isMulCoboundary₃_comap_iff,
+        ScalarCohomology.kleinCocycleFamily_isMulCoboundary₃_comap_iff_generators}
     \leanok
-    \uses{def:asymex_klein_cocycle_family,def:mpug_cochain_restriction,def:mpug_trivial_gauge_class}
+    \uses{def:asymex_klein_cocycle_family,thm:mpug_cochain_restriction}
     Let $H\leq\Z_2^2$, with $a=(1,0)$ and $b=(0,1)$.
-    The restriction of $\omega_{pqr}$ to $H$ represents the trivial
-    cohomology class if and only if $pu+qv+ruv=0$ for every $(u,v)\in H$.
+    The restriction of $\omega_{pqr}$ to $H$ is a three-coboundary if and only
+    if $pu+qv+ruv=0$ for every $(u,v)\in H$.
     Equivalently, $H$ must avoid precisely the elements in the right column:
     \begin{center}
         \begin{tabular}{c@{\qquad}c}
@@ -1415,14 +1421,15 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
         \end{tabular}
     \end{center}
     This gives the subgroup restrictions in
-    \cite[Section~6]{GarreRubio2023MPOSym}, including arbitrary changes
-    of fusion gauge.
+    \cite[Section~6]{GarreRubio2023MPOSym}, allowing arbitrary coboundaries.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:asymex_klein_cocycle_restrictions,thm:mpug_cyclic_invariant_gauge}
-    If the restricted class is trivial, its cyclic invariant at every
+    This is~\cite[``Trivial restrictions of all Klein-four
+        representatives'']{QICLean2026Blueprint}.
+    If the restricted class is a coboundary, its cyclic invariant at every
     element of $H$ is one. Since each element has square equal to the
     identity and the representative is normalized, this invariant is
     $\omega_{pqr}(g,g,g)$; hence $pu+qv+ruv=0$.
@@ -1539,19 +1546,20 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
 
 \begin{lemma}[Normalization of scalar three-cocycles]
     \label{thm:asymex_three_cocycle_normalization}
-    \lean{ScalarThreeCochain.exists_isNormalized_cohomologousTo}
+    \lean{ScalarCohomology.exists_isNormalized₃_H3π_eq}
     \leanok
-    \uses{def:mpug_three_cocycle,def:mpug_scalar_cochains,def:mpug_fusion_gauge,def:mpug_cohomologous_to}
-    Let $G$ be a small group, whose underlying set lies in a fixed
-    set-theoretic universe. Every three-cocycle $\omega:G^3\to\C^\times$ is cohomologous to a
-    normalized one. One may use the two-cochain
-    $\beta(g,h)=\omega(g,e,e)/\omega(e,e,h)$ and replace $\omega$ by
-    $(d\beta)\omega$, where
-    $d\beta(g,h,k)=\beta(g,hk)\beta(h,k)/(\beta(g,h)\beta(gh,k))$.
+    \uses{def:mpug_three_cocycle,def:mpug_scalar_cochains,thm:mpug_h3_group_cohomology}
+    Every scalar $3$-cocycle $\omega\colon G^3\to\C^\times$ has a normalized
+    representative in the same class of $H^3(G,\C^\times_{\mathrm{triv}})$.
+    Explicitly, with $\beta(g,h)=\omega(g,e,e)/\omega(e,e,h)$, the cocycle
+    $(d\beta)\omega$ is normalized and defines the same class as $\omega$,
+    where $d\beta(g,h,k)=\beta(g,hk)\beta(h,k)/(\beta(g,h)\beta(gh,k))$.
 \end{lemma}
 
 \begin{proof}
     \leanok
+    This is~\cite[``Normalization of scalar
+        three-cocycles'']{QICLean2026Blueprint}.
     The cocycle equation gives $\omega(e,e,e)=1$ and
     \begin{align}
         \label{eq:asymex_three_cocycle_axes}
@@ -1565,13 +1573,13 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
 
 \begin{lemma}[Triviality from the Klein diagonal signs]
     \label{thm:asymex_klein_trivial_diagonal}
-    \lean{ScalarThreeCochain.isTrivialGaugeClass_of_klein_diagonal_eq_one}
+    \lean{ScalarCohomology.H3π_eq_zero_of_klein_diagonal_eq_one}
     \leanok
-    \uses{def:mpug_three_cocycle,def:mpug_scalar_cochains,def:mpug_trivial_gauge_class}
+    \uses{def:mpug_three_cocycle,def:mpug_scalar_cochains,thm:mpug_h3_group_cohomology}
     In the trivial-class case of the classification in
     \cite[Section~6]{GarreRubio2023MPOSym}, a normalized three-cocycle on
     $G=\{e,a,b,c=ab\}\cong\Z_2^2$ whose diagonal values $\omega(g,g,g)$ are
-    all one is a coboundary.
+    all one defines the zero class in $H^3(\Z_2^2,\C^\times_{\mathrm{triv}})$.
 \end{lemma}
 
 \begin{proof}
@@ -1602,21 +1610,23 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
 
 \begin{lemma}[Complete classification of Klein three-cocycles]
     \label{thm:asymex_klein_complete_classification}
-    \lean{ScalarThreeCochain.cohomologousTo_of_klein_diagonal_eq,
-        ScalarThreeCochain.cohomologousTo_iff_klein_cyclicInvariant_eq,
-        ScalarThreeCochain.cohomologousTo_iff_klein_three_cyclicInvariants,
-        ScalarThreeCochain.exists_cohomologousTo_kleinCocycleFamily,
-        ScalarThreeCochain.existsUnique_cohomologousTo_kleinCocycleFamily,
-        ScalarThreeCochain.kleinCocycleFamily_add,
-        ScalarThreeCochain.kleinAnomalyClass,
-        ScalarThreeCochain.kleinAnomalyClass_bijective,
-        ScalarThreeCochain.kleinH3Equiv}
+    \lean{ScalarCohomology.H3π_eq_of_klein_diagonal_eq,
+        ScalarCohomology.H3π_eq_iff_klein_cyclicInvariant_eq,
+        ScalarCohomology.H3π_eq_iff_klein_three_cyclicInvariants,
+        ScalarCohomology.exists_H3π_eq_kleinCocycleFamily,
+        ScalarCohomology.existsUnique_H3π_eq_kleinCocycleFamily,
+        ScalarCohomology.kleinCocycleFamily_add,
+        ScalarCohomology.kleinAnomalyClass,
+        ScalarCohomology.kleinAnomalyClass_bijective,
+        ScalarCohomology.kleinH3Equiv}
     \leanok
-    \uses{def:asymex_klein_cocycle_family,def:mpug_cohomologous_to,def:mpug_h3_group_cohomology,def:mpug_three_cocycle,def:mpug_scalar_cochains}
-    Every three-cocycle on $\Z_2^2$ is cohomologous to exactly one
+    \uses{def:asymex_klein_cocycle_family,thm:mpug_h3_group_cohomology,def:mpug_three_cocycle,def:mpug_scalar_cochains}
+    Every three-cocycle on $\Z_2^2$ represents the same class in
+    $H^3(\Z_2\times\Z_2,\C^\times_{\mathrm{triv}})$ as a unique
     $\omega_{pqr}$. The correspondence $[\omega_{pqr}]\mapsto(p,q,r)$ is
     an isomorphism $H^3(\Z_2\times\Z_2,\C^\times_{\mathrm{triv}})\cong\Z_2^3$.
-    Two arbitrary three-cocycles $\omega,\nu$ are cohomologous if and only if
+    Two arbitrary three-cocycles $\omega,\nu$ satisfy $[\omega]=[\nu]$ if and
+    only if
     \begin{align}
         \label{eq:asymex_klein_complete_detectors}
         \omega(g,e,g)\omega(g,g,g) & =\nu(g,e,g)\nu(g,g,g)
@@ -1663,11 +1673,11 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
         KleinSymmetry.printedFamily_isNormalRepresentation,
         KleinSymmetry.diagonalHom,KleinSymmetry.printedFamily_comap_diagonal,
         KleinSymmetry.cyclicInvariant_omega_printedFamily,
-        KleinSymmetry.not_isTrivialGaugeClass_omega_printedFamily,
+        KleinSymmetry.not_isMulCoboundary₃_omega_printedFamily,
         KleinSymmetry.exists_normalized_omega_printedFamily,
-        KleinSymmetry.anomalyClass_omega_printedFamily_ne_zero}
+        KleinSymmetry.H3π_omega_printedFamily_ne_zero}
     \leanok
-    \uses{def:asymex_klein_printed_family,def:mpug_anomaly_three_cochain,def:mpug_trivial_gauge_class,def:mpug_h3_group_cohomology}
+    \uses{def:asymex_klein_printed_family,def:mpug_anomaly_three_cochain,thm:mpug_h3_group_cohomology}
     For every $N>0$ and $g\in G$, the periodic operator of $T_g$ is the
     printed operator, $O_N(T_g)=U_g$. The four tensors are normal and form
     an exact representation on every positive-length periodic chain.
@@ -1707,8 +1717,8 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
         \notag
     \end{align}
     the last value by Lemma~\ref{thm:asymex_czx_decorated_anomaly_class}.
-    This proves (\ref{eq:asymex_klein_printed_anomaly}). A trivial class would have
-    cyclic product one, so the gauge class is nontrivial; by
+    This proves (\ref{eq:asymex_klein_printed_anomaly}). A three-coboundary
+    would have cyclic product one, so $\omega$ is not a coboundary; by
     Theorem~\ref{thm:mpug_h3_group_cohomology} the class
     $[\omega]\in H^3(\Z_2\times\Z_2,\C^\times_{\mathrm{triv}})$ is nonzero. Finally normalization makes $\nu(ab,e,ab)=1$.
 \end{proof}
@@ -1723,21 +1733,22 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
         KleinSymmetry.bLabelTensor_mul,KleinSymmetry.bFusionData,
         KleinSymmetry.cyclicInvariant_omega_printedFamily_a,
         KleinSymmetry.cyclicInvariant_omega_printedFamily_b,
-        KleinSymmetry.omega_printedFamily_cohomologousTo,
-        KleinSymmetry.diagonal_of_cohomologousTo_omega_printedFamily,
-        KleinSymmetry.kleinH3Equiv_anomalyClass_omega_printedFamily}
+        KleinSymmetry.H3π_omega_printedFamily_eq_kleinCocycleFamily,
+        KleinSymmetry.diagonal_of_isMulCoboundary₃_div_omega_printedFamily,
+        KleinSymmetry.kleinH3Equiv_H3π_omega_printedFamily}
     \leanok
-    \uses{def:asymex_klein_printed_family,def:asymex_klein_cocycle_family,def:mpug_anomaly_three_cochain,def:mpug_cohomologous_to,def:mpug_h3_group_cohomology}
+    \uses{def:asymex_klein_printed_family,def:asymex_klein_cocycle_family,def:mpug_anomaly_three_cochain,thm:mpug_h3_group_cohomology}
     For every choice of fusion tensors of the four printed tensors,
     \begin{align}
         \label{eq:asymex_klein_printed_cyclic}
         \omega(a,e,a)\,\omega(a,a,a) & =1, &
         \omega(b,e,b)\,\omega(b,b,b) & =1.
     \end{align}
-    Hence $\omega$ is cohomologous to $\omega_{001}$, its class corresponds
-    to $(0,0,1)$ under
-    $H^3(\Z_2\times\Z_2,\C^\times_{\mathrm{triv}})\cong\Z_2^3$, and every
-    normalized cocycle $\nu$ cohomologous to $\omega$ has
+    Hence $[\omega]=[\omega_{001}]$ in
+    $H^3(\Z_2\times\Z_2,\C^\times_{\mathrm{triv}})$, its class corresponds to
+    $(0,0,1)$ under $H^3(\Z_2\times\Z_2,\C^\times_{\mathrm{triv}})\cong\Z_2^3$,
+    and every normalized scalar $3$-cochain $\nu$ differing from $\omega$ by a
+    three-coboundary has
     \begin{align}
         \label{eq:asymex_klein_printed_diagonal}
         \bigl(\nu(a,a,a),\nu(b,b,b),\nu(ab,ab,ab)\bigr) & =(1,1,-1).
@@ -1781,10 +1792,11 @@ in~\cite{gap:glm23_z2z2_anomaly_detector_scope}.
     \lean{KleinSymmetry.lSymbol_signs_printedFamily}
     \leanok
     \uses{def:asymex_klein_printed_family,def:mpug_anomaly_three_cochain,def:mpug_l_symbols,def:mpug_l_normalized}
-    Let $\nu$ be a normalized cocycle cohomologous to the anomaly of the
-    printed symmetry, and let $L$ be normalized L-symbols compatible with
-    $\nu$ for an action of $\Z_2\times\Z_2$ on a set of blocks. For every
-    block $x$,
+    Let $\nu$ be a normalized scalar $3$-cochain differing from the anomaly of
+    the printed symmetry by a three-coboundary, and let $F$ be a normalized
+    permutation $2$-cochain with label coordinates $L^x_{g,h}$ satisfying
+    $d^2F=\operatorname{const}(\nu)$ for an action of $\Z_2\times\Z_2$ on a
+    set of blocks. For every block $x$,
     \begin{align}
         \label{eq:asymex_klein_printed_l_signs}
         L^x_{ab,ab} & =-L^{ab\cdot x}_{ab,ab}, &

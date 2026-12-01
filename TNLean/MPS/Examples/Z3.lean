@@ -59,18 +59,18 @@ length, so that `{1, U, V}` is no fusion algebra.
   the family blocked by two sites is a raw representation, and `1, U, U†` form the group fusion
   algebra; arXiv:2405.00439, line 1684, and arXiv:2203.12563, line 660.
 * `MPOTensor.GroupFamily.FusionData.eq_omega_of_isAssociator` and
-  `MPOTensor.GroupFamily.FusionData.isTrivialGaugeClass_omega_iff` (anomaly three-cochain): the
+  `MPOTensor.GroupFamily.FusionData.isMulCoboundary₃_omega_iff` (anomaly three-cochain): the
   gauge-invariant product of fusion-tree scalars is `ω₃²`, so the anomaly class is nontrivial for
   every choice of fusion tensors; arXiv:2502.20257, display preceding `eq:3-cocycle`.
-* `ScalarThreeCochain.cohomologousTo_of_cyclicInvariant_eq` and
-  `ScalarThreeCochain.domainWallPhase_eq_inv_cyclicInvariant` (cyclic invariants of
-  three-cocycles of `ℤ_n`): the anomaly cochain is cohomologous to `ω_2`, with domain-wall phase
+* `ScalarCohomology.H3π_eq_of_cyclicInvariant_eq` and
+  `ScalarCohomology.domainWallPhase_eq_inv_cyclicInvariant` (cyclic invariants of
+  three-cocycles of `ℤ_n`): the anomaly cochain has the class of `ω_2`, with domain-wall phase
   `exp(2πi/3)`; arXiv:2405.00439, lines 2013–2054.
 * `MPOTensor.GroupCocycle.fusionData_omega` and
   `MPOTensor.GroupCocycle.not_isNormalRepresentation` (the cocycle construction): the
   construction from `ω_1` carries `ω_1⁻¹` and has no normal tensors, unlike `{1, U, U†}`;
   arXiv:2203.12563, lines 2044 and 2224–2225.
-* `MPOTensor.GroupFamily.IsNormalRepresentation.isTrivialGaugeClass_omega_of_invariant`
+* `MPOTensor.GroupFamily.IsNormalRepresentation.isMulCoboundary₃_omega_of_invariant`
   (invariant states force a trivial anomaly): an explicit normal state fixed by the rescaled
   clock family shows that its anomaly class is trivial; arXiv:2502.20257, main.tex line 1545.
 * `MPOTensor.IsMPOFusionAlgebra` (matrix product operator fusion algebras): the anomalous family

@@ -244,16 +244,18 @@ The existing scalar API distinguishes class-triviality from the three
 identity-axis normalization conditions, but only algebraically over
 $\mathbb C^\times$.  Both scalar $2$-cochains and scalar $3$-cochains take
 values in $\mathbb C^\times$ (the type \leanid{Units}~$\mathbb C$);
-\leanid{ScalarThreeCochain.IsTrivialGaugeClass} expresses
+\leanid{groupCohomology.IsMulCoboundary₃} expresses
 class-triviality, while
-\leanid{ScalarThreeCochain.IsNormalized} expresses the three
+\leanid{ScalarCohomology.IsNormalized₃} expresses the three
 identity-axis normalizations.  No present predicate restricts these units to
 the unit-modulus subgroup $U(1)$.  Consequently, this API does not yet encode
 faithfully the phase-valued fusion gauge required by
 Proposition~\paperref{fbc25}{prop:unitarity_and_gauges} of
 Ref.~\cite[lines~3268--3346]{FrancoRubio2025MPUGauging}; that phase/unitarity
-restriction remains an explicit formal boundary.  The API also does not
-package an $H^3$ quotient or attach a scalar cochain to fusion tensors.
+restriction remains an explicit formal boundary.  Mathlib's
+\leanid{groupCohomology.H3} and \leanid{groupCohomology.H3π} package the
+$H^3$ quotient over $\mathbb C^\times$, while attaching a scalar cochain to
+fusion tensors remains separate from the scalar cohomology layer.
 \footnote{Formal declarations are in the QICLean module
 \path{QICLean/Algebra/Cohomology/ScalarThreeCocycle.lean}.  The corrected three-axis
 normalization is documented in
@@ -329,9 +331,9 @@ boundaries.
     than postulated again.
 
     \item Scalar class and normalization are already expressed by
-    \leanid{ScalarThreeCochain.CohomologousTo},
-    \leanid{ScalarThreeCochain.IsTrivialGaugeClass}, and
-    \leanid{ScalarThreeCochain.IsNormalized}.
+    \leanid{ScalarCohomology.H3π\_eq\_iff\_isMulCoboundary₃\_div},
+    \leanid{groupCohomology.IsMulCoboundary₃}, and
+    \leanid{ScalarCohomology.IsNormalized₃}.
 
     \item Disjoint finite support is already expressed by
     \leanid{SpinChain.localInclusion\_commute\_of\_disjoint}.  It closes only

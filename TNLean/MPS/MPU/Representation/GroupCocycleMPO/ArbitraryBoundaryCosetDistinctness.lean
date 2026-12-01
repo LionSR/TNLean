@@ -37,23 +37,23 @@ every positive chain length and whose identity-coset physical stabilizer is exac
   global unit `z : ℂˣ` and diagonal coboundary `d : G → ℂˣ`.
 * `cosetMPSTensor_eq_of_lSymbol_const`, `sameMPV₂Pos_cosetMPSTensor_of_lSymbol_const`,
   `carriesMPV_boundaryTensor_cosetMPSTensor_self_of_lSymbol_const`: block-constant L-symbols (such
-  as `L = 1` with `ω = 1`) collapse all blocks to a single state stabilized by all of `G`.
-* `separatingGauge`, `separatingLSymbol`, `isCompatible_separatingLSymbol`,
+  as `L = 0` with `ω = 1`) collapse all blocks to a single state stabilized by all of `G`.
+* `separatingGauge`, `separatingLSymbol`, `d₂₃_separatingLSymbol`,
   `not_exists_smul_mpv_cosetMPSTensor_separatingLSymbol`,
   `mem_subgroup_iff_carriesMPV_separatingLSymbol`,
   `mem_subgroup_iff_exists_smul_mpo_mulVec_separatingLSymbol`: explicit action-tensor gauge on
   `G ⧸ H` staying in the same compatible L-symbol class `[L]` while separating every pair of
   distinct cosets projectively at every chain length `N ≥ 1` and fixing the physical stabilizer of
   the identity-coset block to be `H`.
-* `exists_distinct_cosetMPS_of_isTrivialGaugeClass_comap`: subgroup specialization combining
+* `exists_distinct_cosetMPS_of_isMulCoboundary₃_comap`: subgroup specialization combining
   injectivity, `O_g`-covariance, pairwise non-proportionality at every `N ≥ 1`, exact and
-  projective physical stabilizer `H`, and L-symbol `L⁻¹`.
+  projective physical stabilizer `H`, and L-symbol `-L`.
 -/
 
 noncomputable section
 
-open scoped BigOperators Matrix
-open ScalarCohomology
+open scoped BigOperators Matrix ScalarCohomology
+open ScalarCohomology PermutationCochains
 
 namespace MPOTensor.GroupCocycle
 
@@ -77,10 +77,11 @@ private def diagGL (d : G → ℂˣ) : GL (Fin n) ℂ :=
       ext a b
       simp [Matrix.diagonal_apply, Matrix.one_apply])
 
-private theorem cosetMPSTensor_eq_smul_conj_diagGL {L : LSymbol G X} {x y : X} {z : ℂˣ}
-    {d : G → ℂˣ}
+private theorem cosetMPSTensor_eq_smul_conj_diagGL {L : G × G → representation G X ℂˣ} {x y : X}
+    {z : ℂˣ} {d : G → ℂˣ}
     (h : ∀ k l : G,
-      L (k⁻¹ • y) l (l⁻¹ * k) = z * (d l / d k) * L (k⁻¹ • x) l (l⁻¹ * k))
+      twoCochainEquiv.symm L (k⁻¹ • y) l (l⁻¹ * k) =
+        z * (d l / d k) * twoCochainEquiv.symm L (k⁻¹ • x) l (l⁻¹ * k))
     (p : Fin (n * n)) :
     cosetMPSTensor e L y p =
       ((z⁻¹ : ℂˣ) : ℂ) •
@@ -124,16 +125,19 @@ private theorem mpv_of_gaugePhaseEquiv {α : Type*} {β : Type*} [Fintype β] [D
     List.length_ofFn, Matrix.trace_smul, Kraus.trace_conj_eq]
 
 private theorem prod_ratio_eq_one_of_mpv_halfSiteConfig {N : ℕ} [NeZero N]
-    {L : LSymbol G X} {x y : X} {c : ℂ} (b : Fin N → G)
+    {L : G × G → representation G X ℂˣ} {x y : X} {c : ℂ} (b : Fin N → G)
     (h : MPTensor.mpv (cosetMPSTensor e L y) (halfSiteConfig (e ∘ b)) =
       c * MPTensor.mpv (cosetMPSTensor e L x) (halfSiteConfig (e ∘ b))) :
     c * ∏ i : Fin N,
-        ((L ((b i)⁻¹ • y) (b (i + 1)) ((b (i + 1))⁻¹ * b i) /
-          L ((b i)⁻¹ • x) (b (i + 1)) ((b (i + 1))⁻¹ * b i) : ℂˣ) : ℂ) = 1 := by
+        ((twoCochainEquiv.symm L ((b i)⁻¹ • y) (b (i + 1)) ((b (i + 1))⁻¹ * b i) /
+          twoCochainEquiv.symm L ((b i)⁻¹ • x) (b (i + 1)) ((b (i + 1))⁻¹ * b i) : ℂˣ) : ℂ) =
+      1 := by
   rw [mpv_cosetMPSTensor_halfSiteConfig, mpv_cosetMPSTensor_halfSiteConfig] at h
   simp only [Function.comp_apply, Equiv.symm_apply_apply, Units.val_inv_eq_inv_val] at h
-  let Lx : Fin N → ℂˣ := fun i ↦ L ((b i)⁻¹ • x) (b (i + 1)) ((b (i + 1))⁻¹ * b i)
-  let Ly : Fin N → ℂˣ := fun i ↦ L ((b i)⁻¹ • y) (b (i + 1)) ((b (i + 1))⁻¹ * b i)
+  let Lx : Fin N → ℂˣ :=
+    fun i ↦ twoCochainEquiv.symm L ((b i)⁻¹ • x) (b (i + 1)) ((b (i + 1))⁻¹ * b i)
+  let Ly : Fin N → ℂˣ :=
+    fun i ↦ twoCochainEquiv.symm L ((b i)⁻¹ • y) (b (i + 1)) ((b (i + 1))⁻¹ * b i)
   have h1 : (∏ i : Fin N, ((Ly i : ℂ)⁻¹)) * (∏ i : Fin N, (Ly i : ℂ)) = 1 := by
     rw [← Finset.prod_mul_distrib]
     exact Finset.prod_eq_one fun i _ ↦ inv_mul_cancel₀ (Units.ne_zero (Ly i))
@@ -149,7 +153,8 @@ private theorem prod_ratio_eq_one_of_mpv_halfSiteConfig {N : ℕ} [NeZero N]
           rw [← h]
     _ = 1 := h1
 
-private theorem exists_coboundary_of_mpv_small {L : LSymbol G X} {x y : X} {c₁ c₂ c₃ : ℂ}
+private theorem exists_coboundary_of_mpv_small {L : G × G → representation G X ℂˣ} {x y : X}
+    {c₁ c₂ c₃ : ℂ}
     (h1 : ∀ b : Fin 1 → Fin n, MPTensor.mpv (cosetMPSTensor e L y) (halfSiteConfig b) =
       c₁ * MPTensor.mpv (cosetMPSTensor e L x) (halfSiteConfig b))
     (h2 : ∀ b : Fin 2 → Fin n, MPTensor.mpv (cosetMPSTensor e L y) (halfSiteConfig b) =
@@ -159,9 +164,10 @@ private theorem exists_coboundary_of_mpv_small {L : LSymbol G X} {x y : X} {c₁
     ∃ (z : ℂˣ) (d : G → ℂˣ),
       c₁ * (z : ℂ) = 1 ∧
       ∀ k l : G,
-        L (k⁻¹ • y) l (l⁻¹ * k) = z * (d l / d k) * L (k⁻¹ • x) l (l⁻¹ * k) := by
+        twoCochainEquiv.symm L (k⁻¹ • y) l (l⁻¹ * k) =
+          z * (d l / d k) * twoCochainEquiv.symm L (k⁻¹ • x) l (l⁻¹ * k) := by
   let r : G → G → ℂˣ := fun k l ↦
-    L (k⁻¹ • y) l (l⁻¹ * k) / L (k⁻¹ • x) l (l⁻¹ * k)
+    twoCochainEquiv.symm L (k⁻¹ • y) l (l⁻¹ * k) / twoCochainEquiv.symm L (k⁻¹ • x) l (l⁻¹ * k)
   let z : ℂˣ := r 1 1
   let d : G → ℂˣ := fun k ↦ (r k 1)⁻¹
   have h2eval : ∀ a b : G,
@@ -215,10 +221,11 @@ private theorem exists_coboundary_of_mpv_small {L : LSymbol G X} {x y : X} {c₁
 /-- **Exact periodic-state equality of two coset blocks**: `cosetMPSTensor e L x` and
 `cosetMPSTensor e L y` generate the same periodic states at all positive lengths if and only if
 their L-symbol weights differ by a diagonal coboundary `k ↦ d k`. -/
-theorem sameMPV₂Pos_cosetMPSTensor_iff (L : LSymbol G X) (x y : X) :
+theorem sameMPV₂Pos_cosetMPSTensor_iff (L : G × G → representation G X ℂˣ) (x y : X) :
     MPTensor.SameMPV₂Pos (cosetMPSTensor e L x) (cosetMPSTensor e L y) ↔
       ∃ d : G → ℂˣ, ∀ k l : G,
-        L (k⁻¹ • y) l (l⁻¹ * k) = (d l / d k) * L (k⁻¹ • x) l (l⁻¹ * k) := by
+        twoCochainEquiv.symm L (k⁻¹ • y) l (l⁻¹ * k) =
+          (d l / d k) * twoCochainEquiv.symm L (k⁻¹ • x) l (l⁻¹ * k) := by
   constructor
   · intro hsame
     obtain ⟨z, d, hz1, hd⟩ := exists_coboundary_of_mpv_small e (x := x) (y := y)
@@ -238,10 +245,11 @@ theorem sameMPV₂Pos_cosetMPSTensor_iff (L : LSymbol G X) (x y : X) :
 /-- **Exact gauge equivalence of two coset blocks**: `cosetMPSTensor e L x` and
 `cosetMPSTensor e L y` are gauge-equivalent if and only if their L-symbol weights differ by a
 diagonal coboundary `k ↦ d k`. -/
-theorem gaugeEquiv_cosetMPSTensor_iff (L : LSymbol G X) (x y : X) :
+theorem gaugeEquiv_cosetMPSTensor_iff (L : G × G → representation G X ℂˣ) (x y : X) :
     MPTensor.GaugeEquiv (cosetMPSTensor e L x) (cosetMPSTensor e L y) ↔
       ∃ d : G → ℂˣ, ∀ k l : G,
-        L (k⁻¹ • y) l (l⁻¹ * k) = (d l / d k) * L (k⁻¹ • x) l (l⁻¹ * k) := by
+        twoCochainEquiv.symm L (k⁻¹ • y) l (l⁻¹ * k) =
+          (d l / d k) * twoCochainEquiv.symm L (k⁻¹ • x) l (l⁻¹ * k) := by
   constructor
   · intro hgauge
     exact (sameMPV₂Pos_cosetMPSTensor_iff e L x y).mp fun N _ σ ↦ hgauge.sameMPV N σ
@@ -252,7 +260,7 @@ theorem gaugeEquiv_cosetMPSTensor_iff (L : LSymbol G X) (x y : X) :
 
 /-- Two coset blocks yield identical periodic states at all positive lengths if and only if they
 are gauge-equivalent. -/
-theorem sameMPV₂Pos_cosetMPSTensor_iff_gaugeEquiv (L : LSymbol G X) (x y : X) :
+theorem sameMPV₂Pos_cosetMPSTensor_iff_gaugeEquiv (L : G × G → representation G X ℂˣ) (x y : X) :
     MPTensor.SameMPV₂Pos (cosetMPSTensor e L x) (cosetMPSTensor e L y) ↔
       MPTensor.GaugeEquiv (cosetMPSTensor e L x) (cosetMPSTensor e L y) :=
   (sameMPV₂Pos_cosetMPSTensor_iff e L x y).trans (gaugeEquiv_cosetMPSTensor_iff e L x y).symm
@@ -261,12 +269,13 @@ theorem sameMPV₂Pos_cosetMPSTensor_iff_gaugeEquiv (L : LSymbol G X) (x y : X) 
 of `cosetMPSTensor e L y` and `cosetMPSTensor e L x` are nonzero scalar multiples at every length
 `N ≥ 1` if and only if their L-symbol weights differ by a global unit `z : ℂˣ` and a diagonal
 coboundary `d : G → ℂˣ`. -/
-theorem forall_exists_smul_mpv_cosetMPSTensor_iff (L : LSymbol G X) (x y : X) :
+theorem forall_exists_smul_mpv_cosetMPSTensor_iff (L : G × G → representation G X ℂˣ) (x y : X) :
     (∀ (N : ℕ) [NeZero N], ∃ c : ℂ, c ≠ 0 ∧
       (fun s : Fin N → Fin (n * n) ↦ MPTensor.mpv (cosetMPSTensor e L y) s) =
         c • (fun s ↦ MPTensor.mpv (cosetMPSTensor e L x) s)) ↔
       ∃ (z : ℂˣ) (d : G → ℂˣ), ∀ k l : G,
-        L (k⁻¹ • y) l (l⁻¹ * k) = z * (d l / d k) * L (k⁻¹ • x) l (l⁻¹ * k) := by
+        twoCochainEquiv.symm L (k⁻¹ • y) l (l⁻¹ * k) =
+          z * (d l / d k) * twoCochainEquiv.symm L (k⁻¹ • x) l (l⁻¹ * k) := by
   constructor
   · intro hprop
     obtain ⟨c₁, -, hc₁⟩ := hprop 1
@@ -285,10 +294,11 @@ theorem forall_exists_smul_mpv_cosetMPSTensor_iff (L : LSymbol G X) (x y : X) :
 /-- **Gauge-phase equivalence of two coset blocks**: `cosetMPSTensor e L x` and
 `cosetMPSTensor e L y` are gauge-phase equivalent if and only if their L-symbol weights differ by a
 global unit `z : ℂˣ` and a diagonal coboundary `d : G → ℂˣ`. -/
-theorem gaugePhaseEquiv_cosetMPSTensor_iff (L : LSymbol G X) (x y : X) :
+theorem gaugePhaseEquiv_cosetMPSTensor_iff (L : G × G → representation G X ℂˣ) (x y : X) :
     MPTensor.GaugePhaseEquiv (cosetMPSTensor e L x) (cosetMPSTensor e L y) ↔
       ∃ (z : ℂˣ) (d : G → ℂˣ), ∀ k l : G,
-        L (k⁻¹ • y) l (l⁻¹ * k) = z * (d l / d k) * L (k⁻¹ • x) l (l⁻¹ * k) := by
+        twoCochainEquiv.symm L (k⁻¹ • y) l (l⁻¹ * k) =
+          z * (d l / d k) * twoCochainEquiv.symm L (k⁻¹ • x) l (l⁻¹ * k) := by
   constructor
   · intro hgp
     exact (forall_exists_smul_mpv_cosetMPSTensor_iff e L x y).mp (mpv_of_gaugePhaseEquiv hgp)
@@ -296,10 +306,11 @@ theorem gaugePhaseEquiv_cosetMPSTensor_iff (L : LSymbol G X) (x y : X) :
     exact ⟨diagGL e d, ((z⁻¹ : ℂˣ) : ℂ), Units.ne_zero _,
       cosetMPSTensor_eq_smul_conj_diagGL e hd⟩
 
-/-- **Block-constant collapse**: if `L` does not depend on the block label (for instance `L = 1`
+/-- **Block-constant collapse**: if `L` does not depend on the block label (for instance `L = 0`
 with `ω = 1`), then all coset tensors `cosetMPSTensor e L x` are literally equal. -/
-theorem cosetMPSTensor_eq_of_lSymbol_const {L : LSymbol G X}
-    (hconst : ∀ x y g h, L x g h = L y g h) (x y : X) :
+theorem cosetMPSTensor_eq_of_lSymbol_const {L : G × G → representation G X ℂˣ}
+    (hconst : ∀ x y g h, twoCochainEquiv.symm L x g h = twoCochainEquiv.symm L y g h)
+    (x y : X) :
     cosetMPSTensor e L x = cosetMPSTensor e L y := by
   funext p
   ext k l
@@ -307,8 +318,9 @@ theorem cosetMPSTensor_eq_of_lSymbol_const {L : LSymbol G X}
 
 /-- If `L` does not depend on the block label, all coset blocks generate the same periodic state at
 every positive chain length. -/
-theorem sameMPV₂Pos_cosetMPSTensor_of_lSymbol_const {L : LSymbol G X}
-    (hconst : ∀ x y g h, L x g h = L y g h) (x y : X) :
+theorem sameMPV₂Pos_cosetMPSTensor_of_lSymbol_const {L : G × G → representation G X ℂˣ}
+    (hconst : ∀ x y g h, twoCochainEquiv.symm L x g h = twoCochainEquiv.symm L y g h)
+    (x y : X) :
     MPTensor.SameMPV₂Pos (cosetMPSTensor e L x) (cosetMPSTensor e L y) := by
   rw [cosetMPSTensor_eq_of_lSymbol_const e hconst x y]
   exact MPTensor.SameMPV₂Pos.refl _
@@ -316,8 +328,10 @@ theorem sameMPV₂Pos_cosetMPSTensor_of_lSymbol_const {L : LSymbol G X}
 /-- If a compatible `L` is block-constant, then every `O_g` (`g ∈ G`) fixes every coset state
 physically, so the physical stabilizer is all of `G` regardless of `H`. -/
 theorem carriesMPV_boundaryTensor_cosetMPSTensor_self_of_lSymbol_const
-    {ω : ScalarThreeCochain G} {L : LSymbol G X} (hL : LSymbol.IsCompatible L ω)
-    (hconst : ∀ x y g h, L x g h = L y g h) (g : G) (x : X) :
+    {ω : G × G × G → ℂˣ} {L : G × G → representation G X ℂˣ}
+    (hL : groupCohomology.d₂₃ (representation G X ℂˣ) L = constCochain (G := G) (X := X) ω)
+    (hconst : ∀ x y g h, twoCochainEquiv.symm L x g h = twoCochainEquiv.symm L y g h)
+    (g : G) (x : X) :
     CarriesMPV (boundaryTensor e ω g) (cosetMPSTensor e L x) (cosetMPSTensor e L x) := by
   simpa only [cosetMPSTensor_eq_of_lSymbol_const e hconst (g • x) x] using
     carriesMPV_boundaryTensor_cosetMPSTensor e hL g x
@@ -331,58 +345,78 @@ section SeparatingGauge
 variable {G : Type} [Group G] {n : ℕ} (e : G ≃ Fin n)
 
 open Classical in
-/-- Explicit action-tensor gauge on `G ⧸ H` that cancels `L z 1 1` and places factor `2` on the
+/-- Explicit action-tensor gauge on `G ⧸ H` that cancels `L^z_{1,1}` and places factor `2` on the
 identity coset `1H`, staying within the same L-symbol gauge class. -/
-def separatingGauge (H : Subgroup G) (L : LSymbol G (G ⧸ H)) : ActionTensorGauge G (G ⧸ H) :=
-  fun _ z ↦ L z 1 1 * if z = ((1 : G) : G ⧸ H) then Units.mk0 (2 : ℂ) two_ne_zero else 1
+def separatingGauge (H : Subgroup G) (L : G × G → representation G (G ⧸ H) ℂˣ) :
+    G → representation G (G ⧸ H) ℂˣ :=
+  oneCochainEquiv fun _ z ↦
+    twoCochainEquiv.symm L z 1 1 *
+      if z = ((1 : G) : G ⧸ H) then Units.mk0 (2 : ℂ) two_ne_zero else 1
 
 /-- The compatible L-symbol obtained from `L` by applying `separatingGauge H L` with trivial
 two-cochain. -/
-def separatingLSymbol (H : Subgroup G) (L : LSymbol G (G ⧸ H)) : LSymbol G (G ⧸ H) :=
-  LSymbol.gauge (fun _ ↦ 1) (separatingGauge H L) L
+def separatingLSymbol (H : Subgroup G) (L : G × G → representation G (G ⧸ H) ℂˣ) :
+    G × G → representation G (G ⧸ H) ℂˣ :=
+  L - groupCohomology.d₁₂ (representation G (G ⧸ H) ℂˣ) (separatingGauge H L)
 
 /-- `separatingLSymbol H L` remains compatible with the same three-cocycle `ω`. -/
-theorem isCompatible_separatingLSymbol {ω : ScalarThreeCochain G} {H : Subgroup G}
-    {L : LSymbol G (G ⧸ H)} (hL : LSymbol.IsCompatible L ω) :
-    LSymbol.IsCompatible (separatingLSymbol H L) ω :=
-  hL.gauge_one (separatingGauge H L)
+theorem d₂₃_separatingLSymbol {ω : G × G × G → ℂˣ} {H : Subgroup G}
+    {L : G × G → representation G (G ⧸ H) ℂˣ}
+    (hL : groupCohomology.d₂₃ (representation G (G ⧸ H) ℂˣ) L =
+      constCochain (G := G) (X := G ⧸ H) ω) :
+    groupCohomology.d₂₃ (representation G (G ⧸ H) ℂˣ) (separatingLSymbol H L) =
+      constCochain (G := G) (X := G ⧸ H) ω :=
+  d₂₃_sub_d₁₂ hL (separatingGauge H L)
 
 /-- Value of `separatingLSymbol H L` on the right identity axis at the identity coset. -/
-theorem separatingLSymbol_apply_right_one_one {ω : ScalarThreeCochain G} {H : Subgroup G}
-    {L : LSymbol G (G ⧸ H)} (hL : LSymbol.IsCompatible L ω) (k : G) :
-    separatingLSymbol H L ((1 : G) : G ⧸ H) k 1 =
-      (Units.mk0 (2 : ℂ) two_ne_zero * ω k 1 1)⁻¹ := by
-  rw [separatingLSymbol, LSymbol.gauge_apply_right_one, hL.apply_right_one]
+theorem separatingLSymbol_apply_right_one_one {ω : G × G × G → ℂˣ} {H : Subgroup G}
+    {L : G × G → representation G (G ⧸ H) ℂˣ}
+    (hL : groupCohomology.d₂₃ (representation G (G ⧸ H) ℂˣ) L =
+      constCochain (G := G) (X := G ⧸ H) ω) (k : G) :
+    twoCochainEquiv.symm (separatingLSymbol H L) ((1 : G) : G ⧸ H) k 1 =
+      (Units.mk0 (2 : ℂ) two_ne_zero * ω (k, 1, 1))⁻¹ := by
+  have h := twoCochainEquiv_symm_gauge_right_one L (1 : G × G → ℂˣ) (separatingGauge H L)
+    ((1 : G) : G ⧸ H) k
+  rw [constCochain_one, add_zero] at h
+  rw [separatingLSymbol, h, apply_right_one_of_d₂₃_eq_const hL]
   apply Units.ext
   simp [separatingGauge, div_eq_mul_inv]
   ring
 
 /-- Value of `separatingLSymbol H L` on the right identity axis away from the identity coset. -/
-theorem separatingLSymbol_apply_right_one_of_ne {ω : ScalarThreeCochain G} {H : Subgroup G}
-    {L : LSymbol G (G ⧸ H)} (hL : LSymbol.IsCompatible L ω) {a : G ⧸ H}
+theorem separatingLSymbol_apply_right_one_of_ne {ω : G × G × G → ℂˣ} {H : Subgroup G}
+    {L : G × G → representation G (G ⧸ H) ℂˣ}
+    (hL : groupCohomology.d₂₃ (representation G (G ⧸ H) ℂˣ) L =
+      constCochain (G := G) (X := G ⧸ H) ω) {a : G ⧸ H}
     (ha : a ≠ ((1 : G) : G ⧸ H)) (k : G) :
-    separatingLSymbol H L a k 1 = (ω k 1 1)⁻¹ := by
-  rw [separatingLSymbol, LSymbol.gauge_apply_right_one, hL.apply_right_one]
+    twoCochainEquiv.symm (separatingLSymbol H L) a k 1 = (ω (k, 1, 1))⁻¹ := by
+  have h := twoCochainEquiv_symm_gauge_right_one L (1 : G × G → ℂˣ) (separatingGauge H L) a k
+  rw [constCochain_one, add_zero] at h
+  rw [separatingLSymbol, h, apply_right_one_of_d₂₃_eq_const hL]
   apply Units.ext
   simp [separatingGauge, ha, div_eq_mul_inv]
 
-private theorem mpv_separatingLSymbol_const_of_eq {ω : ScalarThreeCochain G} {H : Subgroup G}
-    {L : LSymbol G (G ⧸ H)} (hL : LSymbol.IsCompatible L ω) {N : ℕ} [NeZero N]
+private theorem mpv_separatingLSymbol_const_of_eq {ω : G × G × G → ℂˣ} {H : Subgroup G}
+    {L : G × G → representation G (G ⧸ H) ℂˣ}
+    (hL : groupCohomology.d₂₃ (representation G (G ⧸ H) ℂˣ) L =
+      constCochain (G := G) (X := G ⧸ H) ω) {N : ℕ} [NeZero N]
     {x : G ⧸ H} {k : G} (hx : k⁻¹ • x = ((1 : G) : G ⧸ H)) :
     MPTensor.mpv (cosetMPSTensor e (separatingLSymbol H L) x)
         (halfSiteConfig fun _ : Fin N ↦ e k) =
-      ((2 : ℂ) * (ω k 1 1 : ℂ)) ^ N := by
+      ((2 : ℂ) * (ω (k, 1, 1) : ℂ)) ^ N := by
   rw [mpv_cosetMPSTensor_halfSiteConfig]
   simp only [Equiv.symm_apply_apply, inv_mul_cancel, hx,
     separatingLSymbol_apply_right_one_one hL, inv_inv, Units.val_mul, Units.val_mk0,
     Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
-private theorem mpv_separatingLSymbol_const_of_ne {ω : ScalarThreeCochain G} {H : Subgroup G}
-    {L : LSymbol G (G ⧸ H)} (hL : LSymbol.IsCompatible L ω) {N : ℕ} [NeZero N]
+private theorem mpv_separatingLSymbol_const_of_ne {ω : G × G × G → ℂˣ} {H : Subgroup G}
+    {L : G × G → representation G (G ⧸ H) ℂˣ}
+    (hL : groupCohomology.d₂₃ (representation G (G ⧸ H) ℂˣ) L =
+      constCochain (G := G) (X := G ⧸ H) ω) {N : ℕ} [NeZero N]
     {x : G ⧸ H} {k : G} (hx : k⁻¹ • x ≠ ((1 : G) : G ⧸ H)) :
     MPTensor.mpv (cosetMPSTensor e (separatingLSymbol H L) x)
         (halfSiteConfig fun _ : Fin N ↦ e k) =
-      (ω k 1 1 : ℂ) ^ N := by
+      (ω (k, 1, 1) : ℂ) ^ N := by
   rw [mpv_cosetMPSTensor_halfSiteConfig]
   simp only [Equiv.symm_apply_apply, inv_mul_cancel,
     separatingLSymbol_apply_right_one_of_ne hL hx, inv_inv,
@@ -391,8 +425,10 @@ private theorem mpv_separatingLSymbol_const_of_ne {ω : ScalarThreeCochain G} {H
 /-- **Pairwise projective block distinctness at every positive length**: under
 `separatingLSymbol H L`, distinct cosets `x ≠ y` in `G ⧸ H` produce non-proportional periodic
 states at every chain length `N ≥ 1`. -/
-theorem not_exists_smul_mpv_cosetMPSTensor_separatingLSymbol {ω : ScalarThreeCochain G}
-    {H : Subgroup G} {L : LSymbol G (G ⧸ H)} (hL : LSymbol.IsCompatible L ω)
+theorem not_exists_smul_mpv_cosetMPSTensor_separatingLSymbol {ω : G × G × G → ℂˣ}
+    {H : Subgroup G} {L : G × G → representation G (G ⧸ H) ℂˣ}
+    (hL : groupCohomology.d₂₃ (representation G (G ⧸ H) ℂˣ) L =
+      constCochain (G := G) (X := G ⧸ H) ω)
     {x y : G ⧸ H} (hxy : x ≠ y) (N : ℕ) [NeZero N] (c : ℂ) :
     (fun s : Fin N → Fin (n * n) ↦
         MPTensor.mpv (cosetMPSTensor e (separatingLSymbol H L) y) s) ≠
@@ -427,10 +463,10 @@ theorem not_exists_smul_mpv_cosetMPSTensor_separatingLSymbol {ω : ScalarThreeCo
     mpv_separatingLSymbol_const_of_eq e hL hky_eq,
     mpv_separatingLSymbol_const_of_ne e hL hky_ne, mul_pow] at hxEval hyEval
   have hc1 : (1 : ℂ) = c * (2 : ℂ) ^ N := by
-    apply mul_right_cancel₀ (pow_ne_zero N (Units.ne_zero (ω kx 1 1)))
+    apply mul_right_cancel₀ (pow_ne_zero N (Units.ne_zero (ω (kx, 1, 1))))
     simpa [mul_assoc] using hxEval
   have hc2 : (2 : ℂ) ^ N = c := by
-    apply mul_right_cancel₀ (pow_ne_zero N (Units.ne_zero (ω ky 1 1)))
+    apply mul_right_cancel₀ (pow_ne_zero N (Units.ne_zero (ω (ky, 1, 1))))
     exact hyEval
   have hpowC : ((2 ^ N * 2 ^ N : ℕ) : ℂ) = ((1 : ℕ) : ℂ) := by
     calc
@@ -443,8 +479,10 @@ theorem not_exists_smul_mpv_cosetMPSTensor_separatingLSymbol {ω : ScalarThreeCo
 
 /-- **Exact physical stabilizer (projective form)**: at every positive chain length `N ≥ 1`, an
 operator `O_g` fixes the identity-coset block up to a scalar if and only if `g ∈ H`. -/
-theorem mem_subgroup_iff_exists_smul_mpo_mulVec_separatingLSymbol {ω : ScalarThreeCochain G}
-    {H : Subgroup G} {L : LSymbol G (G ⧸ H)} (hL : LSymbol.IsCompatible L ω)
+theorem mem_subgroup_iff_exists_smul_mpo_mulVec_separatingLSymbol {ω : G × G × G → ℂˣ}
+    {H : Subgroup G} {L : G × G → representation G (G ⧸ H) ℂˣ}
+    (hL : groupCohomology.d₂₃ (representation G (G ⧸ H) ℂˣ) L =
+      constCochain (G := G) (X := G ⧸ H) ω)
     (N : ℕ) [NeZero N] (g : G) :
     g ∈ H ↔ ∃ c : ℂ,
       mpo (boundaryTensor e ω g) N *ᵥ
@@ -452,7 +490,7 @@ theorem mem_subgroup_iff_exists_smul_mpo_mulVec_separatingLSymbol {ω : ScalarTh
             MPTensor.mpv (cosetMPSTensor e (separatingLSymbol H L) ((1 : G) : G ⧸ H)) s) =
         c • (fun s ↦
           MPTensor.mpv (cosetMPSTensor e (separatingLSymbol H L) ((1 : G) : G ⧸ H)) s) := by
-  have hL' := isCompatible_separatingLSymbol hL
+  have hL' := d₂₃_separatingLSymbol hL
   constructor
   · intro hg
     refine ⟨1, ?_⟩
@@ -470,14 +508,15 @@ theorem mem_subgroup_iff_exists_smul_mpo_mulVec_separatingLSymbol {ω : ScalarTh
 
 /-- **Exact physical stabilizer (`CarriesMPV` form)**: `O_g` carries the identity-coset block to
 itself across all positive lengths if and only if `g ∈ H`. -/
-theorem mem_subgroup_iff_carriesMPV_separatingLSymbol {ω : ScalarThreeCochain G}
-    {H : Subgroup G} {L : LSymbol G (G ⧸ H)} (hL : LSymbol.IsCompatible L ω) (g : G) :
+theorem mem_subgroup_iff_carriesMPV_separatingLSymbol {ω : G × G × G → ℂˣ}
+    {H : Subgroup G} {L : G × G → representation G (G ⧸ H) ℂˣ}
+    (hL : groupCohomology.d₂₃ (representation G (G ⧸ H) ℂˣ) L =
+      constCochain (G := G) (X := G ⧸ H) ω) (g : G) :
     g ∈ H ↔ CarriesMPV (boundaryTensor e ω g)
       (cosetMPSTensor e (separatingLSymbol H L) ((1 : G) : G ⧸ H))
       (cosetMPSTensor e (separatingLSymbol H L) ((1 : G) : G ⧸ H)) := by
   constructor
-  · exact carriesMPV_boundaryTensor_cosetMPSTensor_quotient_one e
-      (isCompatible_separatingLSymbol hL)
+  · exact carriesMPV_boundaryTensor_cosetMPSTensor_quotient_one e (d₂₃_separatingLSymbol hL)
   · intro hcar
     exact (mem_subgroup_iff_exists_smul_mpo_mulVec_separatingLSymbol e hL 1 g).mpr
       ⟨1, by simpa using hcar 1 Nat.one_pos⟩
@@ -486,11 +525,14 @@ theorem mem_subgroup_iff_carriesMPV_separatingLSymbol {ω : ScalarThreeCochain G
 `H`**: for any three-cocycle `ω` on `G` and subgroup `H ≤ G` trivializing `ω`, there exists a
 compatible L-symbol `L` on `G ⧸ H` whose group-bond coset blocks are injective, permuted by `O_g`,
 pairwise non-proportional at every chain length `N ≥ 1`, have exact and projective physical
-stabilizer `H` at the identity coset, and realize L-symbol `L⁻¹`. -/
-theorem exists_distinct_cosetMPS_of_isTrivialGaugeClass_comap {ω : ScalarThreeCochain G}
-    (hω : ScalarThreeCochain.IsCocycle ω) (H : Subgroup G)
-    (htriv : ScalarThreeCochain.IsTrivialGaugeClass (ScalarThreeCochain.comap H.subtype ω)) :
-    ∃ (L : LSymbol G (G ⧸ H)) (hL : LSymbol.IsCompatible L ω),
+stabilizer `H` at the identity coset, and realize L-symbol `-L`. -/
+theorem exists_distinct_cosetMPS_of_isMulCoboundary₃_comap {ω : G × G × G → ℂˣ}
+    (hω : groupCohomology.IsMulCocycle₃ ω) (H : Subgroup G)
+    (htriv : groupCohomology.IsMulCoboundary₃
+      (ω ∘ Prod.map H.subtype (Prod.map H.subtype H.subtype))) :
+    ∃ (L : G × G → representation G (G ⧸ H) ℂˣ)
+      (hL : groupCohomology.d₂₃ (representation G (G ⧸ H) ℂˣ) L =
+        constCochain (G := G) (X := G ⧸ H) ω),
       (∀ x, Kraus.IsInjective (cosetMPSTensor e L x)) ∧
       (∀ g x, CarriesMPV (boundaryTensor e ω g)
         (cosetMPSTensor e L x) (cosetMPSTensor e L (g • x))) ∧
@@ -504,11 +546,13 @@ theorem exists_distinct_cosetMPS_of_isTrivialGaugeClass_comap {ω : ScalarThreeC
         mpo (boundaryTensor e ω g) N *ᵥ
             (fun s ↦ MPTensor.mpv (cosetMPSTensor e L ((1 : G) : G ⧸ H)) s) =
           c • (fun s ↦ MPTensor.mpv (cosetMPSTensor e L ((1 : G) : G ⧸ H)) s)) ∧
-      (cosetBlockActionData e hL).lSymbol (boundaryFusionData e hω) = L⁻¹ := by
-  obtain ⟨L₀, hL₀⟩ := exists_isCompatible_lSymbol_quotient hω H htriv 1
+      (cosetBlockActionData e hL).lSymbol (boundaryFusionData e hω) = -L := by
+  obtain ⟨L₀, hL₀⟩ := exists_d₂₃_eq_constCochain_quotient hω H htriv 1
     ((ScalarCohomology.isMulCocycle₂_iff _).mpr fun _ _ _ ↦ by simp)
   let L := separatingLSymbol H L₀
-  have hL : LSymbol.IsCompatible L ω := isCompatible_separatingLSymbol hL₀
+  have hL : groupCohomology.d₂₃ (representation G (G ⧸ H) ℂˣ) L =
+      constCochain (G := G) (X := G ⧸ H) ω :=
+    d₂₃_separatingLSymbol hL₀
   exact ⟨L, hL, isInjective_cosetMPSTensor e L, carriesMPV_boundaryTensor_cosetMPSTensor e hL,
     fun hxy N _ c ↦ not_exists_smul_mpv_cosetMPSTensor_separatingLSymbol e hL₀ hxy N c,
     fun g ↦ mem_subgroup_iff_carriesMPV_separatingLSymbol e hL₀ g,

@@ -49,17 +49,17 @@ subdirectory `Gauging` treats the once-blocked decorated CZX unitary of FBC25
 * `MPOTensor.GroupFamily.FusionData.eq_omega_of_isAssociator` (anomaly three-cochain): the
   printed fusion tensors give `ω(g,g,g) = -1` and `ω(g,1,g) = 1`; arXiv:2502.20257, display
   preceding `eq:3-cocycle`.
-* `ScalarThreeCochain.not_isTrivialGaugeClass_of_cyclicInvariant_ne_one` and
-  `MPOTensor.GroupFamily.FusionData.isTrivialGaugeClass_omega_iff` (anomaly class): the cyclic
+* `ScalarCohomology.not_isMulCoboundary₃_of_cyclicInvariant_ne_one` and
+  `MPOTensor.GroupFamily.FusionData.isMulCoboundary₃_omega_iff` (anomaly class): the cyclic
   invariant `ω(g,1,g) ω(g,g,g) = -1` makes the anomaly class nonzero in `H³(ℤ₂, ℂˣ)` for every
   choice of fusion tensors.
-* `MPOTensor.GroupFamily.IsNormalRepresentation.not_exists_invariant_of_not_isTrivialGaugeClass`
+* `MPOTensor.GroupFamily.IsNormalRepresentation.not_exists_invariant_of_not_isMulCoboundary₃`
   (anomaly obstruction): no normal matrix product state is invariant under the decorated CZX
   operator; arXiv:2502.20257, line 1545, and arXiv:2203.12563, line 738.
-* `MPOTensor.GroupFamily.BlockActionData.isCompatible_lSymbol` and
-  `LSymbol.eq_div_of_isCompatible_of_mul_self_eq_one` (L-symbols of permuted blocks): the anomaly
-  is recovered as the ratio `-1` of L-symbols of the two product states; arXiv:2502.20257,
-  `eq:omega_and_Ls`.
+* `MPOTensor.GroupFamily.BlockActionData.d₂₃_lSymbol` and
+  `PermutationCochains.eq_div_of_d₂₃_eq_const_of_mul_self_eq_one` (L-symbols of permuted blocks):
+  the anomaly is recovered as the ratio `-1` of L-symbols of the two product states;
+  arXiv:2502.20257, `eq:omega_and_Ls`.
 * `MPOTensor.GroupFamily.BlockActionData.IsDomainWallAction.mul_eq_omega_of_mul_self_eq_one`
   (domain-wall phases): `c_{AB} c_{BA} = -1` for every choice of action tensors and walls;
   arXiv:2405.00439, `eq:CC-LL`.
