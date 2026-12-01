@@ -220,11 +220,13 @@ ceiling $\eta_{\max}\geq0$ lifts the calibration to every band width
 $3w\leq\eta\leq\eta_{\max}$. Instantiating the buffer at
 $w(N)=\min\{1,\mu/(3\log(N+2))\}$ then gives a shrinking-buffer family with
 explicit quasi-polynomial bounds on the family count and member bond and a
-polylogarithmic bound on $\|\widehat G\|$. The source's sharper
-$e^{\tilde O(\log^3n)}$ exponent, fourth-order choice $t'=4$, energy estimate
-$|\varepsilon_M-\tilde\varepsilon_M|<1/2$, and running time remain open; this is
-recorded
-in~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_agsp}.
+polylogarithmic bound on $\|\widehat G\|$. The decoupled fourth-order
+calibration below then sharpens these bounds to the source's
+$e^{\tilde O(\log^3 n)}$, $e^{\tilde O(\frac{\log n}{\mu}\log^3 q)}$, and
+$\tilde O(\log(n)/\mu)$ exponents at $t'=4$, lifts the lower band bound
+$3w\le\eta$, and resolves the regional energy question (proving the
+unrestricted bound while refuting the literal restricted-to-$\tilde T_-$
+reading); see~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_agsp}.
 
 \begin{lemma}[Scalar budgets for an arbitrary declared band width]
     \label{lem:soft_low_density_unbounded_band_budgets}
@@ -385,10 +387,223 @@ in~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_ags
     $\|\widehat G\|\leq M+\xi\leq C_M(\log(N+2))^{41}$.
 \end{proof}
 
+\begin{definition}[Fourth-order sharp soft-truncation scale]
+    \label{def:fourth_order_sharp_soft_scale}
+    \lean{TNLean.MPS.AreaLaw.ALVV.fourthOrderLogScale,
+        TNLean.MPS.AreaLaw.ALVV.fourthOrderEll}
+    \leanok
+    For local dimension $q\ge 2$, buffer width $w\in(0,1]$, and declared band
+    ceiling $\eta_{\max}\ge 0$, define the logarithmic scale factor
+    \begin{align}
+        S(q,w,\eta_{\max})
+         & =\log\Bigl(\frac{q}{w}\Bigr)+\log(\eta_{\max}+3)+20,
+        \label{eq:ch35_fourth_order_log_scale}
+    \end{align}
+    and the fourth-order window scale
+    \begin{align}
+        \ell(q,w,\eta_{\max})
+         & =\Bigl\lceil\frac{10^{10}(\eta_{\max}+3)^2S(q,w,\eta_{\max})^2}{w}\Bigr\rceil.
+        \label{eq:ch35_fourth_order_ell}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Fourth-order calibration, cluster bond, and unrestricted regional energy]
+    \label{lem:fourth_order_soft_calibration}
+    \lean{TNLean.MPS.AreaLaw.ALVV.fourthOrder_scalar_calibration,
+        TNLean.MPS.AreaLaw.ALVV.fourthOrder_cluster_order_and_bond,
+        TNLean.MPS.AreaLaw.ALVV.exists_fourthOrder_unrestricted_regional_energy_lt_half}
+    \leanok
+    \uses{def:fourth_order_sharp_soft_scale,thm:efficient_soft_low_density_family}
+    Let $q\ge 2$, $w\in(0,1]$, and $\eta_{\max}\ge 0$, and put
+    $S=S(q,w,\eta_{\max})$, $\ell=\ell(q,w,\eta_{\max})$, $m=4$, $t=3\ell$,
+    $k=\ell^2$, $D=(mk+1)(qk)^{36\ell+4\lfloor k/\ell\rfloor}$,
+    $M_{\mathrm{soft}}=3t(1+\log 4)+4\ell+34$, and
+    $\xi=\min\{1,w^4/(80000(M_{\mathrm{soft}}+8))\}$.
+    \begin{enumerate}
+        \item Every scale, norm, and residual budget of the fourth-order
+              construction holds with decoupled precision $\xi$, explicit
+              residual ceiling $B_{\mathrm{res}}=w^2/(2\cdot 10^6(8\eta_{\max}+24))$
+              at cutoff $T=2(\eta_{\max}+44)+8\log(192/B_{\mathrm{res}})$, and
+              strict contraction bound $D^{12}\Delta<10^{-5}$.
+        \item For every chain length $N\in\N$, the logarithmic cluster order
+              $o$ and open member bond $(D_0+2)^k$ with $D_0=2(m+1)o^2q^o$
+              satisfy
+              \begin{align}
+                  (D_0+2)^k
+                   & \le\exp\bigl(11\ell^2(10\log(N+2)+101S)\log q\bigr).
+                  \label{eq:ch35_fourth_order_bond}
+              \end{align}
+        \item For every nearest-neighbour interaction $0\le h_i\le 1$ on $L$
+              qudits and every nested interval pair $[u,v)\subseteq[l,r)\subseteq[0,L)$
+              with collar widths $u-l,r-v\le 2\ell$, the fourth-order soft
+              regional Hamiltonian $R=P-M+pI+h_{4,t}(M-pI)$ (for any
+              $p\in[e_M-10,e_M]$) has unrestricted least eigenvalue $e_{\mathrm{soft}}$
+              obeying $e_{\mathrm{soft}}\le e_P$ and $e_P-e_{\mathrm{soft}}<1/4$,
+              and every Hermitian operator $\widehat R$ with $\|R-\widehat R\|\le\xi$
+              has unrestricted least eigenvalue $\widehat e_{\mathrm{soft}}$
+              satisfying $|\widehat e_{\mathrm{soft}}-e_P|<1/2$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:fourth_order_sharp_soft_scale,thm:efficient_soft_low_density_family}
+    With $m=4$ and $t=3\ell$, the fourth-order term $(t/4)(T/t)^4=T^4/(108\ell^3)$
+    decays as $\ell^{-3}$ while $B_{\mathrm{res}}=\Omega(w^2/(\eta_{\max}+3))$
+    and $T=O(\eta_{\max}+S)$, so $\ell=\Theta((\eta_{\max}+3)^2S^2/w)$ makes
+    the residual sum at most $B_{\mathrm{res}}$ without requiring $\xi$ to
+    cancel $D^{24}$. Meanwhile $\log D\le 581\ell S$ and
+    $M_{\mathrm{soft}}+\xi-c_0\le 32\ell$, so the Chebyshev exponent
+    $4k\sqrt{(w/2)/(M_{\mathrm{soft}}+\xi-c_0)}\ge 4\ell^2\sqrt{w/(64\ell)}$
+    dominates $12\log D+\log(4\cdot 10^5)$, proving $D^{12}\Delta<10^{-5}$.
+    Bounding $o\le 10\log(N+2)+101S$ yields (\ref{eq:ch35_fourth_order_bond}).
+    Applying the native soft parent energy bound at $m=4$ gives
+    $e_P-e_{\mathrm{soft}}\le B_{\mathrm{res}}<1/4$, and $\xi<1/4$ together
+    with Weyl's eigenvalue perturbation inequality gives
+    $|\widehat e_{\mathrm{soft}}-e_P|<1/2$.
+\end{proof}
+
+\begin{theorem}[Sharp fourth-order soft improving families for low-density and gapped chains]
+    \label{thm:fourth_order_sharp_soft_families}
+    \lean{TNLean.MPS.AreaLaw.ALVV.fourthOrder_soft_family_core,
+        TNLean.MPS.AreaLaw.ALVV.exists_sharp_fourthOrder_low_density_family,
+        TNLean.MPS.AreaLaw.ALVV.exists_sharp_fourthOrder_gapped_family}
+    \leanok
+    \uses{lem:fourth_order_soft_calibration,lem:shrinking_buffer_quasipolynomial_bounds}
+    Let $q\ge 2$ and $\eta_{\max}\ge 0$.
+    \begin{enumerate}
+        \item \emph{Fourth-order core improving family.} For every $w\in(0,1]$,
+              setting $m=4$, $\ell=\ell(q,w,\eta_{\max})$, $t=3\ell$, and
+              $k=\ell^2$ yields, for every chain of $N+1$ qudits, every
+              interval pair with $2\ell$-collars, and every admissible lower
+              bulk estimate, a single family of at most
+              $D\le\exp(581\ell S)$ middle matrix product operators of open
+              bond $(D_0+2)^k$ and a Hermitian soft approximant $\widehat G$
+              with $\|\widehat G\|\le 31\ell$, such that for \emph{every}
+              $0\le\eta\le\eta_{\max}$ (with no lower band bound $3w\le\eta$)
+              there exist subspaces $\widetilde T_-\subseteq\widetilde T$ and
+              $\Delta\ge 0$ with $H_{\le E+\eta}$ being $1/200$-close to
+              $\widetilde T$, $\widetilde T_-$ being $1/200$-close to
+              $H_{\le E+\eta-3w}$, strict contraction $D^{12}\Delta<10^{-5}$,
+              and viability improvement from $\widetilde T$ to $\widetilde T_-$
+              with factor $\Delta$.
+        \item \emph{Low-density shrinking-buffer scaling.} For every $\mu>0$,
+              there exist $C_D,C_B,C_M>0$ independent of $N$ such that at
+              $w(N)=\min\{1,\mu/(3\log(N+2))\}$, writing $L=\log(N+2)$ and
+              $S(N)=S(q,w(N),\eta_{\max})$,
+              \begin{align}
+                  D         & \le\exp\Bigl(C_D\frac{L}{\mu}S(N)^3\Bigr),
+                  \qquad M_{\mathrm{soft}}+\xi\le C_M\frac{L}{\mu}S(N)^2,                \\
+                  (D_0+2)^k & \le\exp\Bigl(C_B\frac{L^3}{\mu^2}\log q\cdot S(N)^5\Bigr).
+                  \label{eq:ch35_fourth_order_ld_bounds}
+              \end{align}
+        \item \emph{Gapped polynomial-bond scaling.} For every $\gamma>0$, at
+              $w=\min\{1,\gamma/4\}$ there exist $C_D,C_M,C_B,P_B>0$
+              independent of $N$ such that
+              \begin{align}
+                  D         & \le\exp\bigl(C_D(1+4/\gamma)S^3\bigr),
+                  \qquad M_{\mathrm{soft}}+\xi\le C_M(1+4/\gamma)S^2,          \\
+                  (D_0+2)^k & \le C_B(N+2)^{P_B(1+4/\gamma)^2\log q\cdot S^4}.
+                  \label{eq:ch35_fourth_order_gapped_bounds}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:fourth_order_soft_calibration,lem:shrinking_buffer_quasipolynomial_bounds}
+    For $3w\le\eta\le\eta_{\max}$, instantiating
+    Lemma~\ref{thm:efficient_soft_low_density_family} at $m=4$, $t=3\ell$,
+    $k=\ell^2$, $T=2(\eta_{\max}+44)+8\log(192/B_{\mathrm{res}})$, and
+    resolution $h=w^2/(1000(8\eta+24))$ and discharging all loss and
+    contraction bounds by Lemma~\ref{lem:fourth_order_soft_calibration}(1)
+    yields the required windows, strict contraction $D^{12}\Delta<10^{-5}$, and
+    viability improvement. For $0\le\eta<3w$, the lower cutoff $E+\eta-3w$ lies
+    strictly below the least eigenvalue $E$, so $H_{\le E+\eta-3w}=\{0\}$ and
+    taking $\widetilde T_-=\{0\}$, $\widetilde T=H_{\le E+\eta}$, and
+    $\Delta=0$ satisfies every clause trivially. Substituting
+    $\ell\le K(L/\mu)S(N)^2$ (respectively $\ell\le K(1+4/\gamma)S^2$) into
+    Lemma~\ref{lem:fourth_order_soft_calibration}(2) establishes
+    (\ref{eq:ch35_fourth_order_ld_bounds}) and
+    (\ref{eq:ch35_fourth_order_gapped_bounds}).
+\end{proof}
+
+\begin{definition}[Four-qubit counterexample for restricted regional energy]
+    \label{def:restricted_regional_energy_counterexample}
+    \lean{TNLean.MPS.AreaLaw.ALVV.restrictedEnergyGroundConfig,
+        TNLean.MPS.AreaLaw.ALVV.restrictedEnergyDiag,
+        TNLean.MPS.AreaLaw.ALVV.restrictedEnergyCounterexample}
+    \leanok
+    On $4$ qubits with partition $L=\{0\}$, $M=\{1,2\}$, $R=\{3\}$, define the
+    ground configuration $\sigma_0=(0,1,0,1)$ and the diagonal nearest-neighbour
+    interaction $H=h_0+h_1+h_2$ with
+    \begin{align}
+        (h_0)_{\sigma,\sigma} & =1-\delta_{(\sigma_0,\sigma_1),(0,1)},      &
+        (h_1)_{\sigma,\sigma} & =\frac{4}{5}(1-\delta_{\sigma_1,\sigma_2}), &
+        (h_2)_{\sigma,\sigma} & =1-\delta_{(\sigma_2,\sigma_3),(0,1)}.
+        \label{eq:ch35_restricted_energy_ce}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Refutation of the literal restricted regional energy clause and sharp bound]
+    \label{thm:restricted_regional_energy_counterexample}
+    \lean{TNLean.MPS.AreaLaw.ALVV.restrictedEnergyCounterexample_spectral_properties,
+        TNLean.MPS.AreaLaw.ALVV.restrictedEnergyCounterexample_approx_gt_half,
+        TNLean.MPS.AreaLaw.ALVV.restrictedEnergyCounterexample_soft_gt_half,
+        TNLean.MPS.AreaLaw.ALVV.ground_restricted_regional_energy_bounds}
+    \leanok
+    \uses{def:restricted_regional_energy_counterexample}
+    \begin{enumerate}
+        \item For the four-qubit interaction (\ref{eq:ch35_restricted_energy_ce}),
+              every term satisfies $0\le h_i\le 1$; the middle Hamiltonian
+              $H_M=h_1$ has unrestricted least eigenvalue $\varepsilon_M=0$;
+              and $H$ has unique ground state $\ket{0101}$ with eigenvalue
+              $\varepsilon_0=4/5$ and spectral gap at least $1/5$ above $\varepsilon_0$.
+              For any subspaces $\widetilde T_-\subseteq\widetilde T$ with
+              $\C\ket{0101}$ being $\delta$-close to $\widetilde T$
+              ($\delta\le 1/200$), every unit vector $\psi\in\widetilde T_-$
+              satisfies:
+              \begin{itemize}
+                  \item $\operatorname{Re}\langle\psi,\widetilde H_M\psi\rangle\ge 199/250-\rho$
+                        and $|\operatorname{Re}\langle\psi,\widetilde H_M\psi\rangle-\varepsilon_M|>1/2$
+                        for every $\widetilde H_M$ with
+                        $\|\widetilde H_M-H_M\|\le\rho\le 1/4$;
+                  \item $\operatorname{Re}\langle\psi,h_{m,t}(H_M)\psi\rangle\ge 159/250>1/2$
+                        for every soft truncation $h_{m,t}(H_M)$ with $t\ge 2$
+                        and $m\ge 2$.
+              \end{itemize}
+        \item Conversely, for every nearest-neighbour bond interaction
+              $0\le h_i\le 1$ on $L$ qudits ($q>0$) and every middle interval
+              $M=[l,r)$, the middle Hamiltonian $H_M$ has unrestricted minimum
+              $\varepsilon_M$, and every unit ground vector $g$ of $H$ and
+              every operator $\widetilde H_M$ with $\|\widetilde H_M-H_M\|\le\rho$
+              satisfy the sharp two-sided bound
+              \begin{align}
+                  \varepsilon_M-\rho
+                   & \le\operatorname{Re}\langle g,\widetilde H_M g\rangle
+                  \le\varepsilon_M+2+\rho.
+                  \label{eq:ch35_sharp_restricted_energy_bounds}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:restricted_regional_energy_counterexample}
+    Direct evaluation on the $16$ basis configurations verifies
+    $0\le h_i\le 1$, $\varepsilon_M=0$ (attained on $\ket{0000}$), unique
+    ground state $\ket{0101}$ with energy $4/5$, and every other configuration
+    having energy at least $1$. Since $\C\ket{0101}$ is $\delta$-close to
+    $\widetilde T$, every unit vector $\psi\in\widetilde T_-\subseteq\widetilde T$
+    has $|\psi_{0101}|^2\ge 1-\delta\ge 199/200$, giving
+    $\langle\psi,H_M\psi\rangle\ge(4/5)(199/200)=199/250$. Subtracting $\rho\le 1/4$
+    yields $>1/2$; for $h_{m,t}(H_M)$ with $t,m\ge 2$, the soft-truncation
+    error on $[0,4/5]$ is at most $(4/5)^2/(2t)\le 4/25$, leaving at least
+    $199/250-4/25=159/250>1/2$. For item~2, positivity of $H_M-\varepsilon_M I$
+    gives $\varepsilon_M\le\langle g,H_M g\rangle$, while the two crossing
+    bonds bound $\langle g,(H_M-\varepsilon_M I)g\rangle\le 2$; perturbing by
+    $\|\widetilde H_M-H_M\|\le\rho$ gives
+    (\ref{eq:ch35_sharp_restricted_energy_bounds}).
+\end{proof}
+
 \begin{lemma}[Efficient approximate ground-space projector, low density]
     \label{thm:alvv_efficient_low_density_agsp}
     \notready
-    \uses{lem:calibrated_efficient_soft_low_density_family,lem:shrinking_buffer_efficient_soft_low_density_family}
+    \uses{lem:calibrated_efficient_soft_low_density_family,lem:shrinking_buffer_efficient_soft_low_density_family,thm:fourth_order_sharp_soft_families,thm:restricted_regional_energy_counterexample}
     Let $H$ be a nearest-neighbour Hamiltonian on $n$ qudits satisfying
     Assumption (LD) with energy parameter $\eta$, and let $\varepsilon_0$ be
     the least eigenvalue of $H$. Let $\eta_1\leq\eta$ and $\mu>0$, let
@@ -410,18 +625,21 @@ in~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_ags
     is within $1/2$ of $\varepsilon_M$.
     This is~\cite[Theorem~5.9, lines 1424--1437]{Arad2016RigorousRG} without its
     running time; see~\cite{gap:alvv16_efficient_low_density_agsp}.
-    % Coverage: Lemma~\ref{lem:shrinking_buffer_efficient_soft_low_density_family}
-    % formalizes the window and improvement clauses for arbitrary declared band
-    % width $\eta_{\max}$ and the shrinking buffer
-    % $w(N)=\min\{1,\mu/(3\log(N+2))\}$ with explicit quasi-polynomial bounds
-    % ($\log D=O(\log^{33}N)$, $\log(\mathrm{bond})=O(\log^{104}N)$) and
-    % $\|\widehat G\|=O(\log^{41}N)$. The sharper $e^{\tilde O(\log^3n)}$ and
-    % $\tilde O(\log(n)/\mu)$ exponents, the fourth-order choice $t'=4$, the
-    % omission of the lower bound $3w(N)\leq\eta$, the energy estimate
-    % $|\varepsilon_M-\tilde\varepsilon_M|<1/2$, and the running time remain open.
+    % Coverage: Theorem~\ref{thm:fourth_order_sharp_soft_families} and
+    % Lemma~\ref{lem:fourth_order_soft_calibration} formalize the fourth-order
+    % choice $t'=4$, the sharp $e^{\tilde O(\log^3 n)}$,
+    % $e^{\tilde O(\frac{\log n}{\mu}\log^3 q)}$, and $\tilde O(\log(n)/\mu)$
+    % bounds, the removal of the lower band bound $3w(N)\leq\eta$, the strict
+    % contraction $D^{12}\Delta<10^{-5}$, and the unrestricted regional energy
+    % bound $|\widehat e_{\mathrm{soft}}-e_P|<1/2$.
+    % Theorem~\ref{thm:restricted_regional_energy_counterexample} refutes the
+    % literal restricted-to-$\tilde T_-$ energy clause on a four-qubit gapped
+    % frustrated chain and proves the sharp general bound
+    % $\varepsilon_M-\rho\le\operatorname{Re}\langle g,\tilde H_M g\rangle\le\varepsilon_M+2+\rho$.
+    % The computational running time remains out of scope.
 \end{lemma}
 \begin{proof}\notready
-    \uses{lem:calibrated_efficient_soft_low_density_family,lem:shrinking_buffer_efficient_soft_low_density_family}
+    \uses{lem:calibrated_efficient_soft_low_density_family,lem:shrinking_buffer_efficient_soft_low_density_family,thm:fourth_order_sharp_soft_families,thm:restricted_regional_energy_counterexample}
     The source chooses window length
     $\ell=\Theta(\frac{\log n}{\mu}\log\frac{\log n}{\mu})$, filter degree
     $k=\ell^2$, soft-truncation scale $\Theta(\ell)$ and order four, applies

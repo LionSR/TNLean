@@ -375,3 +375,101 @@ phase obstruction.
     Lemma~\ref{lem:mpug_l_symbol_blocking} preserves the nonzero relative
     class under every blocking length $L>0$.
 \end{proof}
+
+\begin{definition}[Pointwise normal MPO-symmetric ground path]
+    \label{def:mpug_mpo_pointwise_ground_path}
+    \lean{TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath,
+        TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.toPointwise}
+    \leanok
+    \discussion{10521}
+    \uses{thm:mpug_mpo_exact_ground_path_invariance}
+    For an MPO-symmetric uniformly gapped nearest-neighbour Hamiltonian path
+    $P$ on $[0,1]$, a \emph{pointwise normal MPS ground path} consists of a
+    positive bond-dimension bound $M>0$ such that, for every $\gamma\in[0,1]$,
+    there exist a positive bond dimension $0<D_\gamma\le M$ and a normal
+    tensor $A_\gamma$ of bond dimension $D_\gamma$ whose periodic vector spans
+    the unique least-energy eigenspace of the periodic Hamiltonian of
+    $P(\gamma)$ at every ring length $N\ge 2$. No continuous ambient tensor
+    family and no $N=1$ nonvanishing or ray hypothesis are assumed. Every
+    continuous exact MPS ground path
+    (Theorem~\ref{thm:mpug_mpo_exact_ground_path_invariance}) forgets to a
+    pointwise normal MPS ground path.
+\end{definition}
+
+\begin{theorem}[Path invariance of the relative $L$-symbol class along pointwise normal MPO-symmetric gapped paths]
+    \label{thm:mpug_mpo_pointwise_ground_path_invariance}
+    \lean{TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath.exists_uniform_unital_normal_transfer_bound,
+        TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath.fixesMPV_of_zero,
+        TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_isMulCoboundary₂,
+        TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_mpo_pointwise_ground_path}
+    Let $O_g$ ($g\in G$) be a normal representation of a finite group $G$ by
+    matrix product operators, and let $P$ be an MPO-symmetric uniformly gapped
+    nearest-neighbour Hamiltonian path on $[0,1]$ admitting a pointwise normal
+    MPS ground path $Q$ (Definition~\ref{def:mpug_mpo_pointwise_ground_path},
+    without continuous ambient tensors or $N=1$ hypotheses).
+    \begin{enumerate}
+        \item There is a single bound $0<r<1$ on the modulus of every nonunit
+              transfer eigenvalue of every unital normal tensor spanning the
+              unique ground lines of $P(\gamma)$ for $N\ge 2$.
+        \item If a tensor $A_0$ spanning the unique ground lines of $P(0)$ for
+              $N\ge 2$ is fixed by every $O_g$, then every ground-line
+              representative at every parameter $t\in[0,1]$ is fixed by every
+              $O_g$ at all positive ring lengths $N\ge 1$.
+        \item If normal positive-dimensional endpoint tensors $A_0,A_1$ span
+              the unique ground lines of $P(0)$ and $P(1)$ for $N\ge 2$ and
+              $A_0$ is fixed by every $O_g$, then $A_1$ is also fixed by every
+              $O_g$ and $L_{A_0}/L_{A_1}$ is a coboundary, so
+              $[L_{A_0}/L_{A_1}]=0$ in $H^2(G,\C^\times)$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:mpug_mpo_pointwise_ground_path,def:spt_pad_zero_tensor,lem:hermitian_ground_line_limit,cor:spt_physical_window_clustering,lem:mpug_spectral_action_reduction,lem:mpug_l_symbol_sequence_stability}
+    Zero-padding the pointwise normal representatives into bond dimension $M$
+    (Definition~\ref{def:spt_pad_zero_tensor}) builds a symmetry-free gapped
+    ground-line path whose uniform window clustering
+    (Lemma~\ref{cor:spt_physical_window_clustering}) supplies the uniform
+    sub-unit transfer bound $r<1$. At each fixed ring length $N\ge 2$,
+    Lemma~\ref{lem:hermitian_ground_line_limit}(3) forces the eigenvalue of
+    $O_g^{(N)}$ on the unique ground line to be constant along $[0,1]$, hence
+    equal to $1$ from $A_0$; Lemma~\ref{lem:mpug_spectral_action_reduction}
+    promotes $N\ge 2$ invariance to all positive lengths $N\ge 1$. Along any
+    convergent sequence $t_n\to t_0$, pigeonhole fixes a bond dimension
+    $k\le M$, compactness yields a convergent subsequence of unital normal
+    tensors and stationary densities $(C_{n_j},\sigma_{n_j})\to(b,\tau)$,
+    Lemma~\ref{lem:hermitian_ground_line_limit}(2) identifies the periodic
+    ground lines of $b$ and $B_{t_0}$ for all large $N$, and
+    Lemma~\ref{lem:mpug_l_symbol_sequence_stability} proves local constancy of
+    the relative $L$-symbol cohomology class across changes of minimal bond
+    dimension. Connectedness of $[0,1]$ identifies the endpoint classes.
+\end{proof}
+
+\begin{theorem}[Blocking-invariant pointwise-normal gapped phase obstruction for the controlled-$Z$ symmetry]
+    \label{thm:mpug_controlled_z_pointwise_phase_obstruction}
+    \lean{ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_stateTensor_zeroState,
+        ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_zeroState_stateTensor,
+        ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_stateTensor_zeroState}
+    \leanok
+    \discussion{10521}
+    \uses{def:mpug_mpo_pointwise_ground_path}
+    Under the combined $\Z_2\times\Z_2$ symmetry generated by the
+    controlled-$Z$ matrix product unitary and the on-site $Z$-parity
+    operator, there is no MPO-symmetric uniformly gapped Hamiltonian path
+    admitting a pointwise normal MPS ground path
+    (Definition~\ref{def:mpug_mpo_pointwise_ground_path}, with no continuous
+    ambient tensor family and no $N=1$ hypotheses) whose endpoints have unique
+    ground lines ($N\ge 2$) spanned by the split-index cluster tensor and the
+    trivial product state $\ket{0\cdots 0}$, in either direction, nor after
+    blocking any positive number $L>0$ of consecutive physical sites
+    \cite{gap:fbc25_controlled_z_split_index_class_scope}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mpug_mpo_pointwise_ground_path_invariance,lem:mpug_controlled_z_combined_class,lem:mpug_l_symbol_blocking}
+    Apply Theorem~\ref{thm:mpug_mpo_pointwise_ground_path_invariance} in place
+    of Theorem~\ref{thm:mpug_mpo_exact_ground_path_invariance} to the nonzero
+    relative class of Lemma~\ref{lem:mpug_controlled_z_combined_class}, using
+    Lemma~\ref{lem:mpug_l_symbol_blocking} for arbitrary positive blocking
+    length $L>0$.
+\end{proof}

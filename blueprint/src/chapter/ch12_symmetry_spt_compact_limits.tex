@@ -1159,6 +1159,64 @@ arbitrary finite set of sites in Section~\ref{sec:qc_lieb_robinson}.
     (\ref{eq:spt_gaussian_commutator_exp}).
 \end{proof}
 
+\begin{definition}[Zero-padded matrix product tensor]
+    \label{def:spt_pad_zero_tensor}
+    \lean{MPSTensor.padZeroTensor,
+        MPSTensor.mpv_padZeroTensor,
+        MPSTensor.samePositiveMpvRay_padZeroTensor}
+    \leanok
+    Given a tensor $A$ of bond dimension $D\le M$, its zero-padded tensor of
+    bond dimension $M$ places each matrix $A^i$ in the top-left $D\times D$
+    block and sets all remaining entries to zero. For every positive ring
+    length $N\ge 1$, zero-padding preserves the periodic matrix product vector
+    verbatim and hence preserves the positive-length periodic ray family.
+\end{definition}
+
+\begin{lemma}[Variational closedness and eigenvalue constancy of continuous Hermitian ground lines]
+    \label{lem:hermitian_ground_line_limit}
+    \lean{TNLean.MPS.HermitianGroundLineLimit.mul_norm_sq_le_re_inner_of_isHermitian,
+        TNLean.MPS.HermitianGroundLineLimit.mem_ker_of_re_inner_le_groundEnergy,
+        TNLean.MPS.HermitianGroundLineLimit.mem_groundSpace_of_tendsto_isHermitian,
+        TNLean.MPS.HermitianGroundLineLimit.span_eq_of_tendsto_groundSpace,
+        TNLean.MPS.HermitianGroundLineLimit.eigenvalue_constant_of_continuous_unique_groundLine,
+        TNLean.MPS.HermitianGroundLineLimit.exists_constant_character_of_continuous_unique_groundLine}
+    \leanok
+    Let $H_n\to H$ be Hermitian matrices on a finite-dimensional inner-product
+    space with least spectral values $E_n$ and $E$ respectively.
+    \begin{enumerate}
+        \item Every vector $x$ obeys $E\|x\|^2\le\operatorname{Re}\langle x,Hx\rangle$,
+              with equality (and hence $x\in\ker(H-E\Id)$) whenever
+              $\operatorname{Re}\langle x,Hx\rangle\le E\|x\|^2$.
+        \item If $u_n\in\ker(H_n-E_n\Id)$ converges to $u$, then
+              $u\in\ker(H-E\Id)$. When $u\neq 0$ and $\ker(H-E\Id)=\C v$, the
+              lines $\C v$ and $\C u$ coincide.
+        \item Along a continuous family $t\mapsto H(t)$ ($t\in[0,1]$) of
+              Hermitian matrices whose least-energy eigenspace at each $t$ is a
+              unique line $\C v(t)$, any fixed operator $W$ commuting with
+              every $H(t)$ acts on every $v(t)$ by a single scalar $\lambda\in\C$
+              independent of $t$ (without assuming continuity of $v(t)$). In
+              particular, any unitary group representation $g\mapsto V_g$
+              commuting with every $H(t)$ acts on every $v(t)$ by a single
+              unit-modulus character $c:G\to\C$ independent of $t$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    Expanding in an orthonormal eigenbasis of $H$ proves the Rayleigh-quotient
+    lower bound and the equality characterization of $\ker(H-E\Id)$. For item~2,
+    picking a unit vector $w\in\ker(H-E\Id)$ gives
+    $E_n\le\operatorname{Re}\langle w,H_n w\rangle\to E$, and passing to the
+    limit in $\operatorname{Re}\langle u_n,H_n u_n\rangle=E_n\|u_n\|^2$ gives
+    $\operatorname{Re}\langle u,Hu\rangle\le E\|u\|^2$, hence
+    $u\in\ker(H-E\Id)$. For item~3, commutation makes each line $\C v(t)$
+    $W$-invariant with eigenvalue $\lambda(t)$. If $t_n\to t$, normalizing
+    $u_n=v(t_n)/\|v(t_n)\|$ and extracting a convergent subsequence on the
+    compact unit sphere sends $u_{n_k}\to u\in\ker(H(t)-E(t)\Id)\setminus\{0\}$
+    by item~2, so $\lambda(t_{n_k})=\langle u_{n_k},Wu_{n_k}\rangle\to\langle u,Wu\rangle=\lambda(t)$.
+    Thus $\lambda$ is continuous on $[0,1]$ while taking values in the finite
+    spectrum of $W$, hence constant on $[0,1]$. Applying this to each $V_g$
+    yields a unit-modulus multiplicative character.
+\end{proof}
+
 \begin{lemma}[Uniform Gaussian ground estimates along an exact MPS path]
     \label{lem:spt_exact_ground_gaussian_bounds}
     \lean{MPSTensor.GappedMPSGroundLinePath,
@@ -1567,8 +1625,8 @@ argument below.
     the same cohomology class. The endpoint domain is the standard-form
     convention of \cite[Section~II.F]{Schuch2011Phases}. The phase condition
     includes a continuous tensor realization of the ground states along the
-    path, which the source derives from the gap instead of assuming; this is
-    the scope restriction of the converse relative to
+    path, which the source derives from the gap instead of assuming; this
+    continuous-realization restriction is removed in
     Theorem~\ref{thm:spt_classification}
     \cite{gap:spc11_spt_classification_continuous_realization}.
     Endpoints whose symmetry carries a scalar character are treated in
@@ -1625,6 +1683,77 @@ argument below.
     both endpoints, shows that the phase condition is the same for the two
     gauges. Theorem~\ref{thm:spt_exact_phase_injective_classification}
     concludes.
+\end{proof}
+
+\begin{definition}[Pointwise exact MPS ground path and phase equivalence]
+    \label{def:spt_pointwise_exact_mps_gapped_phase}
+    \lean{MPSTensor.PointwiseExactMPSGroundPath,
+        MPSTensor.PointwiseExactMPSGroundPath.reverse,
+        MPSTensor.ExactMPSGroundPath.toPointwise,
+        MPSTensor.IsSamePointwiseExactMPSGappedPhase,
+        MPSTensor.IsSameExactMPSGappedPhase.toPointwise,
+        MPSTensor.IsSamePointwiseExactMPSGappedPhase.symm,
+        MPSTensor.IsSamePointwiseExactMPSGappedPhase.of_smul_left}
+    \leanok
+    \uses{def:spt_exact_mps_gapped_phase}
+    A \emph{pointwise exact MPS ground path} for a symmetric uniformly gapped
+    nearest-neighbour interaction path $P$ on $[0,1]$ consists of a positive
+    bond-dimension bound $M>0$ such that, for every parameter
+    $\gamma\in[0,1]$, there exist a positive bond dimension $0<D_\gamma\le M$
+    and a one-site injective tensor $A_\gamma$ of bond dimension $D_\gamma$
+    whose periodic matrix product vector spans the unique least-energy
+    eigenspace of the periodic Hamiltonian of $P(\gamma)$ at every ring length
+    $N\ge 2$. No ambient tensor family and no continuity in $\gamma$ are
+    assumed. Two tensors $A_0,A_1$ with unitary actions $U^0,U^1$ satisfy the
+    \emph{pointwise exact MPS gapped phase condition} if, after a common
+    blocking $k>0$, orthogonal isometric inclusions into a common unitary
+    representation $U$, and endpoint unit-modulus characters $\chi_0,\chi_1$,
+    the canonical two-site parents of the blocked included endpoints are joined
+    by a symmetric uniformly gapped interaction path admitting a pointwise
+    exact MPS ground path. Every continuous exact MPS ground path forgets to a
+    pointwise one, and the pointwise phase relation is symmetric and invariant
+    under endpoint character rephasing.
+\end{definition}
+
+\begin{theorem}[One virtual class along a pointwise exact MPS ground path]
+    \label{thm:spt_pointwise_ground_physical_class}
+    \lean{MPSTensor.PointwiseExactMPSGroundPath.exists_constant_virtual_class}
+    \leanok
+    \uses{def:spt_pointwise_exact_mps_gapped_phase}
+    Let $P$ be a symmetric uniformly gapped nearest-neighbour interaction path
+    on $[0,1]$ admitting a pointwise exact MPS ground path $Q$ of bond bound
+    $M>0$. Then there exist a single unit-modulus physical character $\chi$,
+    pointwise unital one-site injective ground-line representatives $A_t$ of
+    positive bond dimensions $0<D_t\le M$, and pointwise unitary projective
+    virtual representations with factor systems $\omega_t$ implementing the
+    untwisted symmetry $\chi(g)^{-1}U_g$ on $A_t$, such that $[\omega_s]=[\omega_t]$
+    in $H^2(G,\C^\times)$ for all $s,t\in[0,1]$. No continuous ambient tensor
+    family is assumed.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:spt_pointwise_exact_mps_gapped_phase,def:spt_pad_zero_tensor,lem:hermitian_ground_line_limit,cor:spt_physical_window_clustering,lem:spt_actual_finite_ring_correlation_limit,lem:spt_injective_tp_gauge}
+    Normalize each pointwise one-site injective representative $A_t$ to a
+    unital injective gauge $B_t$ of the same bond dimension $D_t\le M$.
+    Zero-padding $B_t$ into dimension $M$ (Definition~\ref{def:spt_pad_zero_tensor})
+    produces a symmetry-free gapped ground-line path, whose uniform window
+    clustering (Lemma~\ref{cor:spt_physical_window_clustering}) gives a common
+    bound $q<1$ on the nonunit transfer spectrum of every $B_t$ via
+    Lemmas~\ref{lem:spt_actual_finite_ring_correlation_limit}
+    and~\ref{lem:spt_injective_tp_gauge}. At every fixed ring length $N\ge 2$,
+    Lemma~\ref{lem:hermitian_ground_line_limit}(3) extracts a constant
+    unit-modulus character $c_N$ for $U^{\otimes N}$ on the ground lines along
+    $[0,1]$ without assuming vector continuity; one-site injectivity at $t=0$
+    identifies $c_N(g)=\chi(g)^N$ for a single site character $\chi$, giving
+    exact symmetry of every $B_t$ under $\chi(g)^{-1}U_g$ and pointwise unitary
+    virtual projective representations $\rho_t$. For any sequence $t_n\to t_0$,
+    pigeonhole passes to a constant bond dimension $k\le M$, compactness of
+    unital tensors and stationary states extracts a convergent subsequence
+    $(B_{t_{n_j}},\sigma_{t_{n_j}})\to(b,\tau)$ with simple eigenvalue $1$ and
+    spectral bound $q<1$, and Lemma~\ref{lem:hermitian_ground_line_limit}(2)
+    identifies the periodic ground lines of $b$ and $B_{t_0}$ for all large
+    $N$. Local constancy of $[\omega_t]$ follows from sequence stability under
+    support compression, and connectedness of $[0,1]$ yields equality of all
+    classes.
 \end{proof}
 
 \begin{lemma}[The virtual class of an exact ground-state path under a transfer bound]

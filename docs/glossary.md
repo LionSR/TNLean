@@ -3214,14 +3214,14 @@ involve no boundary.
 - **Caveat:** the relation contains no virtual representation, factor system,
   or continuous canonical bond data. Its converse, the cohomology obstruction
   `MPSTensor.IsSameExactMPSGappedPhase.cohomologousTo`, is proved through
-  changes of minimal bond dimension. Every clause matches the source's phase
-  relation for paths with unique MPS ground states except the continuous
-  ambient tensor family of `MPSTensor.ExactMPSGroundPath`: arXiv:1010.3732
-  derives that family from the gap (Section II.F.2, lines 938–991) instead
-  of assuming it. The one-site injective endpoint domain of the
-  classification theorems is the source's standard-form convention. The
-  decision and the plan for a pointwise converse are recorded in
-  `docs/paper-gaps/spc11_spt_classification_continuous_realization.tex`;
+  changes of minimal bond dimension. The continuous-ambient-tensor hypothesis of
+  `MPSTensor.ExactMPSGroundPath` is now removed by the source-faithful pointwise
+  predicates `MPSTensor.PointwiseExactMPSGroundPath` and
+  `MPSTensor.IsSamePointwiseExactMPSGappedPhase` in
+  `TNLean/MPS/Symmetry/SPTClassification/PointwiseExactMPSPhase.lean`, with full
+  classification `MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous`
+  and `MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous_of_character`
+  (resolving `docs/paper-gaps/spc11_spt_classification_continuous_realization.tex`);
   the obstruction to using raw tensor continuity alone is documented in
   `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 
@@ -3233,20 +3233,30 @@ involve no boundary.
   - `TNLean.MPS.MPOExactGroundPathClass.MPOSymmetricGappedInteractionPath` and
     `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath` in
     `TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/MPOExactGroundPathClass.lean`;
+  - `TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath` in
+    `TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/MPOPointwiseGroundPathClass.lean`;
   - `MPOTensor.ActionLMatrixGaugeEquiv` and
     `MPOTensor.UnitaryActionLMatrixGaugeEquiv` in
     `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/ActionLMatrixGaugeEquiv.lean`.
 - **Meaning:**
   - `GappedMPSGroundLinePath` packages a symmetry-free uniformly gapped
     nearest-neighbour Hamiltonian path together with an exact MPS
-    realization of its unique ground lines (without assuming continuity of the
-    interaction or ambient tensors), supplying uniform Gaussian filtering
-    and exponential window clustering for both on-site and MPO-symmetric paths.
+    realization of its unique ground lines ($N \ge 2$, without assuming
+    continuity of the interaction or ambient tensors), supplying uniform
+    Gaussian filtering and exponential window clustering for both on-site and
+    MPO-symmetric paths.
   - `MPOExactMPSGroundPath` equips a uniformly gapped Hamiltonian path commuting
     with a normal MPO representation of a finite group with a continuous exact
     MPS ground-line realization (allowing varying minimal bond dimensions),
     enabling `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`
     and the blocking-invariant controlled-`Z` phase obstruction in
+    `ControlledZCombinedPhaseObstruction.lean`.
+  - `MPOPointwiseNormalMPSGroundPath` removes both the continuous ambient tensor
+    family and all $N = 1$ ray/nonvanishing hypotheses from
+    `MPOExactMPSGroundPath`, requiring only pointwise normal bounded-bond
+    ground-line representatives for $N \ge 2$ and yielding
+    `TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`
+    and the pointwise controlled-`Z` obstructions in
     `ControlledZCombinedPhaseObstruction.lean`.
   - `ActionLMatrixGaugeEquiv` and `UnitaryActionLMatrixGaugeEquiv` state
     multiplicity-gauge (respectively, unitary multiplicity-gauge) equivalence of
@@ -3257,13 +3267,13 @@ involve no boundary.
   interpolation).
 - **Sanctioned bridges:**
   `MPSTensor.ExactMPSGroundPath.toGappedMPSGroundLinePath`,
-  `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`, and
+  `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.toPointwise`,
+  `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`,
+  `TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`, and
   `MPSTensor.MPOSymmetry.jointPolar_mixedPath_of_actionLMatrixGaugeEquiv`.
-- **Caveat:** `MPOExactMPSGroundPath` assumes a continuous ambient exact MPS
-  realization of the ground lines ($N \ge 2$) along the path with nonvanishing
-  periodic vectors at every positive ring length ($N \ge 1$, including $N = 1$)
-  and a pointwise normal representative of bounded bond dimension at every
-  parameter $t \in [0, 1]$ (documented in
+- **Caveat:** `MPOPointwiseNormalMPSGroundPath` still assumes pointwise bounded-bond
+  normal MPS ground lines ($N \ge 2$) along the interior of the path; removing
+  the interior exact-MPS hypothesis altogether remains open (documented in
   `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`).
 
 ## Exact circuits with initialized auxiliaries
