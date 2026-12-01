@@ -752,6 +752,20 @@ out.
   the virtual system here is `End ℂ[G]` rather than a coordinate space.
   Recorded in `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
+
+#### `TNLean.PEPS.IsMultigraphRegionFlat`
+
+- **Declaration:** `TNLean.PEPS.IsMultigraphRegionFlat tail head R α : Prop`.
+- **Defined in:** `TNLean/PEPS/ParentHamiltonian/Regular/RegularMultigraphParentCommutation.lean`.
+- **Meaning:** Regional flatness of a local half-edge group configuration `α` on a vertex region `R` of a finite directed multigraph `(V, E, tail, head)`: there exists a vertex gauge `k : R → G` with `(k (tail e))⁻¹ * α (tail e) (e, false) = (k (head e))⁻¹ * α (head e) (e, true)` on every internal edge `e` of `R` (including parallel edges and self-loops).
+- **Source:** Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Theorem 6.12 (multigraph generalization).
+
+#### `TNLean.PEPS.IsMultigraphGlobalRegionFlat`
+
+- **Declaration:** `TNLean.PEPS.IsMultigraphGlobalRegionFlat tail head R α : Prop`.
+- **Defined in:** `TNLean/PEPS/ParentHamiltonian/Regular/RegularMultigraphParentCommutation.lean`.
+- **Meaning:** Global half-edge flatness on `Endpoint E → G` for a vertex region `R` of a finite directed multigraph `(V, E, tail, head)`: there exists `k : R → G` with `(k (tail e))⁻¹ * α (e, false) = (k (head e))⁻¹ * α (e, true)` on every internal edge `e` of `R` (on a self-loop `tail e = head e ∈ R`, this forces `α (e, false) = α (e, true)` via `IsMultigraphGlobalRegionFlat.selfLoop_eq`).
+- **Source:** Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Theorem 6.12 (multigraph generalization).
 #### `TNLean.PEPS.IsTorusDimerCovering`
 
 - **Declaration:**

@@ -151,8 +151,11 @@ boundary matrices, where $A^{\sigma}=A^{\sigma_{1}}\cdots A^{\sigma_{n}}$.
     every ring of $N\geq 3$ sites the two-site terms of the parent Hamiltonian
     commute. The source states this theorem for PEPS and writes its proof for
     matrix product states. The general finite-simple-graph PEPS result is
-    proved in Lemma~\ref{thm:peps_isometric_regional_parents_commute};
-    this matrix product statement does not cover rings of two sites
+    proved in Lemma~\ref{thm:peps_isometric_regional_parents_commute}, the
+    unrestricted finite-directed-multigraph PEPS theorem in
+    Theorem~\ref{thm:peps_multigraph_isometric_parents_commute}, and the
+    two-site and all-length matrix product state extension in
+    Corollary~\ref{cor:peps_mps_g_isometric_commuting_all_lengths}
     \cite[Theorem~6.12]{Schuch2010PEPS},
     \cite{gap:scp10_g_isometric_commuting_parent_hamiltonian}.
 \end{lemma}
@@ -191,3 +194,339 @@ color-shift representation, and the constant $c$ absorbs the
 normalization of the tensor \cite{gap:rmp_peps_quantum_double_g_isometry}.
 
 \input{chapter/ch24_peps_commuting_regional_constraints}
+
+\subsection{Multigraph commuting parent Hamiltonians and small periods}%
+\label{sec:peps_multigraph_commuting_parents}
+
+To include periodic presentations with parallel bonds and self-loops (such as
+square tori of width or height $1$ or $2$, and periodic matrix product rings of
+length $1$ or $2$), replace the finite simple graph above by an arbitrary
+finite directed multigraph $(V,E,s,t)$ with tail and head maps
+$s,t:E\to V$ and endpoint set $\mathcal{I}=E\times\{0,1\}$, where
+$v(e,0)=s(e)$ and $v(e,1)=t(e)$.
+
+\begin{definition}[Multigraph half-edge actions, flatness, and virtual constraints]%
+    \label{def:peps_multigraph_virtual_constraints}
+    \lean{TNLean.PEPS.multigraphVertexLeftHom,
+        TNLean.PEPS.multigraphEdgeRightHom,
+        TNLean.PEPS.IsMultigraphRegionFlat,
+        TNLean.PEPS.IsMultigraphGlobalRegionFlat,
+        TNLean.PEPS.multigraphVertexAverage,
+        TNLean.PEPS.multigraphEdgeAverage,
+        TNLean.PEPS.multigraphFlatProjector,
+        TNLean.PEPS.multigraphRegionConstraint}
+    \leanok
+    Let $G$ be a finite group. On global half-edge configurations
+    $\alpha:\mathcal{I}\to G$, define for each $v\in V$, $e\in E$, and $g\in G$
+    the permutations $L_{v,g}$ and $R_{e,g}$ by
+    \begin{align}
+        (L_{v,g}\alpha)(p)          & =
+        \begin{cases}
+            g\alpha(p) & v(p)=v,     \\
+            \alpha(p)  & v(p)\neq v,
+        \end{cases} &
+        (R_{e,g}\alpha)(p)          & =
+        \begin{cases}
+            \alpha(p)g^{-1} & p=(e,0)\text{ or }(e,1), \\
+            \alpha(p)       & \text{otherwise}.
+        \end{cases}
+        \label{eq:peps_mg_actions}
+    \end{align}
+    For a region $R\subseteq V$, let $E_R=\{e\in E:s(e)\in R\text{ and }t(e)\in R\}$.
+    A configuration $\alpha$ (either global on $\mathcal{I}$ or restricted to the
+    incident endpoints at vertices of $R$) is \emph{flat on $R$} if there exists
+    $k:R\to G$ such that
+    \begin{align}
+        k_{s(e)}^{-1}\alpha(e,0)=k_{t(e)}^{-1}\alpha(e,1)
+        \label{eq:peps_mg_flat}
+    \end{align}
+    for every $e\in E_R$. Letting $A_v=|G|^{-1}\sum_{g\in G}U(L_{v,g})$ and
+    $B_e=|G|^{-1}\sum_{g\in G}U(R_{e,g})$ be the corresponding permutation-matrix
+    averages and $D_R$ the diagonal indicator of flatness on $R$, define
+    \begin{align}
+        Q_R=\left(\prod_{v\in R}A_v\right)\left(\prod_{e\in E_R}B_e\right)D_R.
+        \label{eq:peps_mg_constraint}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Virtual multigraph projection and commutation]%
+    \label{lem:peps_multigraph_virtual_constraints_commute}
+    \lean{TNLean.PEPS.multigraphVertexLeftHom_apply,
+        TNLean.PEPS.multigraphEdgeRightHom_apply,
+        TNLean.PEPS.IsMultigraphGlobalRegionFlat.selfLoop_eq,
+        TNLean.PEPS.multigraphRegionConstraint_isStarProjection,
+        TNLean.PEPS.multigraphRegionConstraint_mulVec_eq_self_iff,
+        TNLean.PEPS.multigraphRegionConstraint_commute}
+    \leanok
+    \uses{def:peps_multigraph_virtual_constraints}
+    The actions $L_{v,g}$ and $R_{e,g}$ evaluate coordinatewise by~(\ref{eq:peps_mg_actions}).
+    For any region $R\subseteq V$:
+    \begin{enumerate}
+        \item If $\alpha$ is flat on $R$ and $e\in E$ is a self-loop at
+              $s(e)=t(e)\in R$, then $\alpha(e,0)=\alpha(e,1)$.
+        \item $Q_R$ is an orthogonal projector, and $Q_Rx=x$ if and only if
+              $x(L_{v,g}\alpha)=x(\alpha)$ for all $v\in R$, $g\in G$,
+              $x(R_{e,g}\alpha)=x(\alpha)$ for all $e\in E_R$, $g\in G$, and
+              $x(\alpha)=0$ whenever $\alpha$ is not flat on $R$.
+        \item For all regions $R,S\subseteq V$ (including overlapping regions
+              sharing parallel edges or self-loops), $Q_RQ_S=Q_SQ_R$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    When $s(e)=t(e)\in R$, (\ref{eq:peps_mg_flat}) gives
+    $k_{s(e)}^{-1}\alpha(e,0)=k_{s(e)}^{-1}\alpha(e,1)$, so left cancellation
+    yields $\alpha(e,0)=\alpha(e,1)$. By (\ref{eq:peps_mg_actions}),
+    $L_{v,g}$ and $R_{e,h}$ commute for all $v,e,g,h$, while distinct vertex
+    actions and distinct edge actions act on disjoint coordinates; hence all
+    $A_v$ and $B_e$ are pairwise commuting orthogonal projectors. Both
+    $L_{v,g}$ (via $k_w\mapsto g^{\delta_{w,v}}k_w$) and $R_{e,g}$ (by right
+    cancellation of $g^{-1}$) preserve (\ref{eq:peps_mg_flat}) on every region
+    $R$, so each diagonal projector $D_R$ commutes with every $A_v$, $B_e$, and
+    $D_S$. Therefore the factors in (\ref{eq:peps_mg_constraint}) are commuting
+    orthogonal projectors, giving $Q_R^2=Q_R=Q_R^*$, $Q_RQ_S=Q_SQ_R$, and the
+    joint fixed-point characterization.
+\end{proof}
+
+\begin{definition}[Multigraph open-region contractions and canonical parent terms]%
+    \label{def:peps_multigraph_open_region_parent}
+    \lean{TNLean.PEPS.multigraphOpenRegionMatrix,
+        TNLean.PEPS.multigraphRegionGroundSpace,
+        TNLean.PEPS.multigraphCanonicalParentInteraction,
+        TNLean.PEPS.multigraphCanonicalOpenRegionMatrix,
+        TNLean.PEPS.multigraphCanonicalRegionRangeProjector}
+    \leanok
+    \uses{def:peps_labelled_open_coefficient,def:peps_regular_site_gram,def:peps_coordinate_projector}
+    Given physical spaces $\mathcal{H}_v=\mathbb{C}^{\Sigma_v}$ and site tensors
+    $a_v:G^{\operatorname{Inc}(v)}\times\Sigma_v\to\mathbb{C}$ on $(V,E,s,t)$,
+    let $M_R(a)$ be the open-region matrix whose $(\sigma,\theta)$ entry is the
+    identity-bond open coefficient~(\ref{eq:peps_open_coefficient}) on $R$, let
+    $\mathcal{S}_R(a)=\operatorname{ran}M_R(a)$ be the regional ground space,
+    and set $h_R(a)=I-\Pi_{\mathcal{S}_R(a)}$ for the canonical parent
+    interaction. With the regular leg projectors $P_v$ of
+    Definition~\ref{def:peps_regular_site_gram} as site tensors, write
+    $\Gamma_R$ for the canonical open-region matrix and
+    $P_R^0=\Pi_{\operatorname{ran}\Gamma_R}$ for its orthogonal range projector.
+\end{definition}
+
+\begin{lemma}[Multigraph canonical open-region range and virtual commutation]%
+    \label{lem:peps_multigraph_canonical_range}
+    \lean{TNLean.PEPS.regionPhysicalProductMatrix_mul_multigraphCanonicalOpenRegionMatrix,
+        TNLean.PEPS.mem_multigraphCanonicalOpenRegionRange_iff,
+        TNLean.PEPS.place_multigraphCanonicalRegionRangeProjector,
+        TNLean.PEPS.multigraphCanonicalRegionRangeProjector_lifts_commute}
+    \leanok
+    \uses{def:peps_multigraph_virtual_constraints,def:peps_multigraph_open_region_parent,def:peps_regional_operator_extension}
+    Let $R,S\subseteq V$.
+    \begin{enumerate}
+        \item If each site map $A_v$ of $a$ is regular $G$-injective, then
+              $A_R\Gamma_R=M_R(a)$, where $A_R=\bigotimes_{v\in R}A_v$.
+        \item A function $f$ on regional half-edge configurations lies in
+              $\operatorname{ran}\Gamma_R$ if and only if $f$ is left-invariant
+              at every $v\in R$, shared-right-invariant on every $e\in E_R$, and
+              vanishes off the flat configurations on $R$.
+        \item Under the bijection between global half-edge configurations and
+              site-indexed local configurations, $\widehat{P_R^0}=Q_R$, and hence
+              $[\widehat{P_R^0},\widehat{P_S^0}]=0$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_multigraph_virtual_constraints_commute,thm:peps_projection_range_unique,thm:peps_regional_extension_algebra}
+    For~(1), expanding the product of sums over $\alpha_v$ at fixed internal
+    labels $\eta$ uses $A_vP_v=A_v$ at every $v\in R$. For~(2), collapsing the
+    identity bond deltas in~(\ref{eq:peps_open_bond_factor}) rewrites
+    $\Gamma_R(\alpha,\theta)=\sum_{\gamma\in G^{E_R}}\prod_{v\in R}
+        P_v(\alpha_v,\eta(\theta,\gamma)_v)$, where $\eta(\theta,\gamma)$ takes
+    value $\gamma_e$ on both ends of $e\in E_R$ and $\theta_p$ on boundary
+    endpoints. Left invariance of $P_v$, reindexing $\gamma_{e_0}\mapsto
+        \gamma_{e_0}g^{-1}$, and extracting the group shifts $q_v$ from nonzero
+    product terms show that every column of $\Gamma_R$ satisfies the three
+    conditions. Conversely, if $f$ satisfies them, averaging the identity
+    $(\bigotimes_{v\in R}P_v)f=f$ over right translations $r\in G^{E_R}$ gives
+    \begin{align}
+        f(\alpha)
+        =\frac{1}{|G|^{|E_R|}}\sum_{\beta}f(\beta)\sum_{r\in G^{E_R}}
+        \prod_{v\in R}P_v(\alpha_v,(r\cdot\beta)_v).
+        \label{eq:peps_mg_orbit_expansion}
+    \end{align}
+    For each $\beta$ with $f(\beta)\neq 0$, flatness~(\ref{eq:peps_mg_flat})
+    supplies $k:R\to G$ with $\gamma^0_e=k_{s(e)}^{-1}\beta(e,0)=
+        k_{t(e)}^{-1}\beta(e,1)$ on $E_R$ and boundary values
+    $\theta^\beta_p=k_{v(p)}^{-1}\beta(p)$, so reindexing
+    $r_e\mapsto\gamma^0_e r_e$ and right-invariance of $P_v$ identify the inner
+    sum in~(\ref{eq:peps_mg_orbit_expansion}) with the column
+    $\Gamma_R\ket{\theta^\beta}$. For~(3), Lemma~\ref{thm:peps_regional_extension_algebra}
+    and Lemma~\ref{lem:peps_multigraph_virtual_constraints_commute} show that
+    $\widehat{P_R^0}$ and $Q_R$ are orthogonal projectors with the same fixed
+    subspace, so Lemma~\ref{thm:peps_projection_range_unique} gives
+    $\widehat{P_R^0}=Q_R$, and Lemma~\ref{lem:peps_multigraph_virtual_constraints_commute}
+    yields $[\widehat{P_R^0},\widehat{P_S^0}]=0$.
+\end{proof}
+
+\begin{theorem}[Commuting parent Hamiltonians of $G$-isometric PEPS on multigraphs]%
+    \label{thm:peps_multigraph_isometric_parents_commute}
+    \lean{TNLean.PEPS.multigraphCanonicalParentInteraction_isStarProjection,
+        TNLean.PEPS.multigraphRegularIsometric_regionRangeProjector_lifts_commute,
+        TNLean.PEPS.multigraphRegularIsometric_canonicalRegionParentInteractions_commute}
+    \leanok
+    \uses{def:peps_multigraph_open_region_parent,def:peps_regional_operator_extension,def:peps_regular_site_gram}
+    Let $(V,E,s,t)$ be any finite directed multigraph (allowing parallel edges
+    and self-loops) and let $a$ be a family of site tensors whose site maps
+    $A_v$ are locally regular $G$-isometric, with no surjectivity hypothesis on
+    the physical spaces $\mathcal{H}_v$. For every region $R\subseteq V$, the
+    parent interaction $h_R(a)=I-\Pi_{\mathcal{S}_R(a)}$ is an orthogonal
+    projector, and for arbitrary (possibly overlapping) regions $R,S\subseteq V$,
+    \begin{align}
+        \bigl[\widehat{\Pi_{\mathcal{S}_R(a)}},\widehat{\Pi_{\mathcal{S}_S(a)}}\bigr]
+         & =0, &
+        \bigl[\widehat{h_R(a)},\widehat{h_S(a)}\bigr]
+         & =0
+        \label{eq:peps_mg_parent_commute}
+    \end{align}
+    \cite[Theorem~6.12]{Schuch2010PEPS},
+    \cite{gap:scp10_g_isometric_commuting_parent_hamiltonian}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:peps_regular_site_gram,thm:peps_nonzero_site_images,lem:peps_multigraph_canonical_range,thm:peps_scaled_partial_isometry_projector_transport,thm:peps_projection_range_unique,thm:peps_product_transport_commutation,thm:peps_regional_extension_algebra}
+    Orthogonality of $h_R(a)=I-\Pi_{\mathcal{S}_R(a)}$ follows from
+    Definition~\ref{def:peps_coordinate_projector}. By
+    Lemma~\ref{thm:peps_regular_site_gram}, each site satisfies
+    $A_v^*A_v=c_vP_v$ with $c_v>0$; setting $L_v=c_v^{-1}A_v^*$ and
+    $J_v=A_vL_v$ gives $L_vA_v=P_v$, $J_vA_v=A_v$, and $J_v^2=J_v=J_v^*\neq 0$
+    (since $P_v\neq 0$ by Lemma~\ref{thm:peps_nonzero_site_images}). For each
+    region $T\subseteq V$, Lemma~\ref{lem:peps_multigraph_canonical_range}
+    gives $A_T\Gamma_T=M_T(a)$, hence $J_T\Pi_{\mathcal{S}_T(a)}=
+        \Pi_{\mathcal{S}_T(a)}$ and
+    $A_T^*A_T=c_TE_T$ with $c_T=\prod_{v\in T}c_v>0$ and
+    $E_T=\bigotimes_{v\in T}P_v$ satisfying $E_TP_T^0=P_T^0=P_T^0E_T$. By
+    Lemma~\ref{thm:peps_scaled_partial_isometry_projector_transport} and
+    Lemma~\ref{thm:peps_projection_range_unique},
+    $\Pi_{\mathcal{S}_T(a)}=c_T^{-1}A_TP_T^0A_T^*$ and
+    $\Pi_{\mathcal{S}_T(a)}A_T=A_TP_T^0$. Combined with
+    $[\widehat{P_R^0},\widehat{P_S^0}]=0$ from
+    Lemma~\ref{lem:peps_multigraph_canonical_range},
+    Lemma~\ref{thm:peps_product_transport_commutation} yields the first
+    commutator in~(\ref{eq:peps_mg_parent_commute}), and
+    $\widehat{h_R(a)}=I-\widehat{\Pi_{\mathcal{S}_R(a)}}$ yields the second.
+\end{proof}
+
+\begin{corollary}[Commuting parent Hamiltonians on all positive-period square tori]%
+    \label{cor:peps_labelled_torus_isometric_parents_commute}
+    \lean{TNLean.PEPS.torusMultigraphSiteTensor,
+        TNLean.PEPS.isGIsometric_torusMultigraphSiteTensor,
+        TNLean.PEPS.torusLabelledRegularIsometric_parentInteractions_commute}
+    \leanok
+    \uses{def:peps_labelled_bonds,def:peps_dual_collar,def:peps_torus_bond_network,def:peps_torus_regular_coordinates,def:peps_multigraph_open_region_parent}
+    For all positive periods $w,h\geq 1$ (including parallel bonds at $w=2$ or
+    $h=2$ and self-loops at $w=1$ or $h=1$) and any family of four-leg tensors
+    $a_v:G^4\times\Sigma_v\to\mathbb{C}$ whose four-leg site maps are
+    $G$-isometric for the left-regular four-leg representation, the induced
+    labelled-torus site tensors are regular $G$-isometric at every site, and
+    their canonical parent interactions commute for all overlapping regions
+    $R,S\subseteq\mathbb{Z}_w\times\mathbb{Z}_h$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:peps_multigraph_isometric_parents_commute}
+    At each site $v$, the four-incidence bijection of
+    Definition~\ref{def:peps_dual_collar} induces a unitary coordinate
+    equivalence intertwining the multigraph regular leg representation with
+    the left-regular four-leg representation of
+    Definition~\ref{def:peps_torus_regular_coordinates}, transporting
+    $G$-isometry to the labelled torus multigraph.
+    Theorem~\ref{thm:peps_multigraph_isometric_parents_commute} then applies.
+\end{proof}
+
+\begin{corollary}[Commuting parent Hamiltonians on all positive-period cycle multigraphs]%
+    \label{cor:peps_cycle_mps_parents_commute}
+    \lean{TNLean.PEPS.cycleBondTail,
+        TNLean.PEPS.cycleBondHead,
+        TNLean.PEPS.cycleLocalPairEquiv,
+        TNLean.PEPS.cycleMPSSiteTensor,
+        TNLean.PEPS.isGIsometric_cycleMPSSiteTensor,
+        TNLean.PEPS.cycleLabelledMPS_parentInteractions_commute}
+    \leanok
+    \uses{def:peps_mps_g_isometric,def:peps_multigraph_open_region_parent,def:peps_regional_operator_extension}
+    On the $N$-site directed cycle multigraph with $s(e)=e$ and $t(e)=e+1$ in
+    $\mathbb{Z}_N$ ($N\geq 1$, including the $N=1$ self-loop and the $N=2$
+    double-bond ring), any $G$-isometric matrix product tensor $A$ induces a
+    regular $G$-isometric site tensor at every site, and its canonical
+    multigraph parent interactions commute for all $R,S\subseteq\mathbb{Z}_N$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{def:peps_torus_regular_coordinates,thm:peps_multigraph_isometric_parents_commute}
+    At each site $v\in\mathbb{Z}_N$, identifying the two incident endpoints
+    $((v-1,1),(v,0))$ with $G\times G$ and mapping $x$ to the operator
+    $\Phi(x)\in\operatorname{End}(\mathbb{C}[G])$ with matrix entries
+    $\Phi(x)_{\beta,\alpha}=x(\alpha,\beta)$ intertwines the two-leg regular
+    action with $X\mapsto L_gXL_g^{-1}$ and equates the multigraph site map
+    with $\mathcal{P}(A)\circ\Phi$. For invariant $y$,
+    $\langle\mathcal{P}(A)\Phi(x),\mathcal{P}(A)\Phi(y)\rangle
+        =\operatorname{tr}[\Phi(x)^\dagger\mathcal{P}(A^\dagger)\mathcal{P}(A)\Phi(y)]
+        =c\operatorname{tr}[\Phi(x)^\dagger\Phi(y)]=c\langle x,y\rangle$,
+    so the induced site tensor is regular $G$-isometric and
+    Theorem~\ref{thm:peps_multigraph_isometric_parents_commute} applies.
+\end{proof}
+
+\begin{lemma}[Double-bond trace-contraction identity]%
+    \label{lem:peps_mps_trace_contraction}
+    \lean{TNLean.PEPS.sum_trace_regularAdjoint_conj}
+    \leanok
+    \uses{def:peps_mps_g_isometric}
+    If a matrix product tensor $A$ on $\mathbb{C}[G]$ satisfies
+    $\mathcal{P}(A^\dagger)\mathcal{P}(A)=c\,\sigma$ with
+    $\sigma(W)=|G|^{-1}\sum_{g\in G}L_gWL_g^{-1}$, then for all
+    $X,Y\in\operatorname{End}(\mathbb{C}[G])$,
+    \begin{align}
+        \sum_a\operatorname{tr}\bigl[(A^a)^\dagger X A^a Y\bigr]
+        =\frac{c}{|G|}\sum_{g\in G}
+        \operatorname{tr}\bigl[XL_g^{-1}\bigr]\operatorname{tr}\bigl[YL_g\bigr].
+        \label{eq:peps_mps_trace_contraction}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    For matrix units $E_{i,j}$ in the group basis, evaluating
+    $\operatorname{tr}[XE_{q,p}\mathcal{P}(A^\dagger)\mathcal{P}(A)(YE_{p,q})]
+        =c\operatorname{tr}[XE_{q,p}\sigma(YE_{p,q})]$ gives
+    \begin{align}
+        \sum_a\bigl((A^a)^\dagger X\bigr)_{p,q}(A^aY)_{q,p}
+        =\frac{c}{|G|}\sum_{g\in G}(L_g^{-1}X)_{q,q}(L_gY)_{p,p},
+        \notag
+    \end{align}
+    and summing over $p,q\in G$ yields~(\ref{eq:peps_mps_trace_contraction}).
+\end{proof}
+
+\begin{corollary}[Commuting nearest-neighbour parent Hamiltonians for all ring lengths]%
+    \label{cor:peps_mps_g_isometric_commuting_all_lengths}
+    \lean{TNLean.PEPS.IsGIsometricMPS.isNNCPH_regularMPSTensor_two,
+        TNLean.PEPS.IsGIsometricMPS.isNNCPH_regularMPSTensor_forall}
+    \leanok
+    \uses{def:peps_mps_g_isometric,def:peps_regular_mps_tensor,def:is_nncph}
+    Let $A$ be a $G$-isometric matrix product tensor. For every ring length
+    $N\in\mathbb{N}$ (including the two-site periodic double-bond ring $N=2$
+    and $N=1$), the translated two-site parent interactions on the $N$-site
+    ring commute pairwise \cite[Theorem~6.12]{Schuch2010PEPS},
+    \cite{gap:scp10_g_isometric_commuting_parent_hamiltonian}.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:peps_mps_g_isometric_local_terms,thm:peps_mps_g_isometric_commuting,lem:peps_mps_trace_contraction}
+    The cases $N=0,1$ are immediate and $N\geq 3$ is
+    Lemma~\ref{thm:peps_mps_g_isometric_commuting}. For $N=2$, the two ring
+    terms are $h=\mathbb{1}-c_2^{-1}P_2$ and $ShS$ where $S$ swaps the two
+    sites, so it suffices that $[P_2,SP_2S]=0$. Using the single-site trace
+    pairing of Lemma~\ref{thm:peps_mps_g_isometric_commuting} on the inner sum
+    over $b$ and Lemma~\ref{lem:peps_mps_trace_contraction} on the outer sum
+    over $a$ gives, for any $(u_0,u_1,v_0,v_1)$,
+    \begin{align}
+        \sum_{a,b}\operatorname{tr}\bigl[A^{u_0}A^{u_1}(A^aA^b)^\dagger\bigr]
+        \operatorname{tr}\bigl[A^bA^a(A^{v_1}A^{v_0})^\dagger\bigr]
+        =\frac{c^2}{|G|}\sum_{g\in G}
+        \operatorname{tr}\bigl[A^{u_0}A^{u_1}L_g^{-1}\bigr]
+        \operatorname{tr}\bigl[(A^{v_0})^\dagger(A^{v_1})^\dagger L_g\bigr].
+        \label{eq:peps_mps_two_site_double_sum}
+    \end{align}
+    Because each $A^i$ and $(A^i)^\dagger$ commutes with every $L_g$,
+    cyclicity of the trace makes the right-hand side
+    of~(\ref{eq:peps_mps_two_site_double_sum}) symmetric under simultaneous
+    exchange $(u_0,u_1)\leftrightarrow(u_1,u_0)$ and
+    $(v_0,v_1)\leftrightarrow(v_1,v_0)$, which equates the matrix entries of
+    $P_2(SP_2S)$ and $(SP_2S)P_2$.
+\end{proof}

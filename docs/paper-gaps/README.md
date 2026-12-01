@@ -171,14 +171,18 @@ For the two-dimensional PEPS examples of arXiv:2011.12127, Appendix A:
   regions, contiguous simply connected torus regions with periods at least
   three, and no identification with the entire parent-Hamiltonian ground
   space; these remaining restrictions are open.
-- `scp10_g_isometric_commuting_parent_hamiltonian.tex` (scope restriction)
-  records, for Lemma 6.11 and Theorem 6.12 of arXiv:1001.3807, that the
-  operator `∑ tr[AⁱAʲ(AᵏAˡ)†] |ij⟩⟨kl|` of a `G`-isometric matrix product
-  tensor is, up to the positive constant of the formal notion of
+- `scp10_g_isometric_commuting_parent_hamiltonian.tex` (scope restriction,
+  resolved) records, for Lemma 6.11 and Theorem 6.12 of arXiv:1001.3807,
+  that the operator `∑ tr[AⁱAʲ(AᵏAˡ)†] |ij⟩⟨kl|` of a `G`-isometric matrix
+  product tensor is, up to the positive constant of the formal notion of
   `G`-isometry, the projector onto `𝒮₂`, so it is `1 - hᵢ` rather than the
-  local term `hᵢ` the lemma names (local fix); and that the commutation of
-  the local terms, stated for PEPS, is formalized for matrix product states
-  on rings of at least three sites.
+  local term `hᵢ` the lemma names (local fix); and that the former
+  simple-graph and `N ≥ 3` scope restrictions are now resolved in
+  `TNLean/PEPS/ParentHamiltonian/Regular/RegularMultigraphParentCommutation.lean`
+  for arbitrary finite directed multigraphs (including all positive-period
+  square tori `w, h ≥ 1` and cycle multigraphs `N ≥ 1`, without
+  surjectivity) and for nearest-neighbour MPS rings of every length `N : ℕ`
+  (including the `N = 2` double-bond ring and `N = 1`).
 - `rmp_peps_rvb_bond_vacuum.tex` (local correction) records that the
   printed `2 × 2` singlet matrix of the RVB tensor, extended by zero to the
   bond of dimension three, makes the tensor vanish, and that the formal
