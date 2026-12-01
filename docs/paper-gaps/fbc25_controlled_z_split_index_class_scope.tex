@@ -9,7 +9,7 @@
 
 \title{The Combined Symmetry-Protected Phase of the Controlled-$Z$ Example}
 \author{}
-\date{2026-12-01}
+\date{2026-11-03, revised 2026-12-01}
 
 \begin{document}
 \maketitle
@@ -74,8 +74,8 @@ words, the boundary contractions for successive action of two group
 elements and for fusing them before acting. For $g=(p,q)$ and $h=(r,s)$
 their L-symbols are
 \begin{align}
-    L_A(g,h)&=(-1)^{ps}4^{qs},\notag\\
-    L_0(g,h)&=1.
+    L_A(g,h) & =(-1)^{ps}4^{qs},\notag \\
+    L_0(g,h) & =1.
     \label{eq:fbc25_controlled_z_relative_l_values}
 \end{align}
 The ratio in~(\ref{eq:fbc25_controlled_z_relative_l_values}) is cohomologous to the split-index cluster factor
@@ -166,33 +166,74 @@ is witnessed by an explicit depth-one, range-three four-site permutation gate
 swapping $\ket{0,1,0,0}\leftrightarrow\ket{0,0,1,0}$
 \leanid{ControlledZGauging.exists_nonDiagonal_locallySymmetric_fourSite_gate}.
 
-What remains unformalized is the unrestricted physical gapped-path theorem:
-that two symmetric states carrying different cohomology classes cannot be
-joined by an arbitrary symmetric gapped Hamiltonian path allowing varying
-bond dimensions and without supplied continuous left action caps. Both the
-fixed-bond continuous-cap obstruction and the locally symmetric
-bounded-range circuit obstruction of
+On the Hamiltonian-path side, path invariance of the relative $L$-symbol
+cohomology class is now formalized beyond fixed-bond continuous action
+reductions along any uniformly gapped MPO-symmetric nearest-neighbour
+Hamiltonian path whose unique ground lines are realized continuously by
+ambient matrix product tensors, allowing arbitrary changes of minimal bond
+dimension along the path without supplying continuous action caps. Uniform
+exponential clustering along the gapped path gives a single strictly sub-unit
+spectral bound on the normal unital transfer operators; mixed transfer
+spectrum comparison constructs spectral action reductions directly from the
+simple peripheral eigenspaces without assuming one-site injectivity; support
+compression stabilizes the relative $L$-symbol class across sequences where
+the minimal bond dimension drops; and physical blocking preserves the relative
+cohomology class verbatim. Consequently, under the combined
+$\mathbb{Z}_2\times\mathbb{Z}_2$ controlled-$Z$ and on-site $Z$-parity
+symmetry, no MPO-symmetric uniformly gapped exact MPS ground path connects
+the split-index tensor and the trivial product state $\ket{0\cdots0}$ in
+either direction, even after blocking any positive number $L>0$ of consecutive
+physical sites.\footnote{Formal declarations:
+    \leanid{MPSTensor.GappedMPSGroundLinePath},
+    \leanid{TNLean.MPS.MixedTransferSpectrum.mixedMapLM_actTensor_charpoly_rootMultiplicity_eq},
+    \leanid{TNLean.MPS.LSymbolSpectralReduction.exists_spectral_actionData},
+    \leanid{TNLean.MPS.LSymbolBlocking.relative_lSymbol_blockFin_H2π_eq},
+    \leanid{TNLean.MPS.LSymbolSequenceStability.eventually_relative_lSymbol_isMulCoboundary₂_of_tendsto_unital},
+    \leanid{TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath},
+    \leanid{TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero},
+    \leanid{ControlledZGauging.not_exists_mpoExactMPSGroundPath_stateTensor_zeroState},
+    \leanid{ControlledZGauging.not_exists_mpoExactMPSGroundPath_zeroState_stateTensor},
+    and
+    \leanid{ControlledZGauging.not_exists_mpoExactMPSGroundPath_blockFin_stateTensor_zeroState},
+    in \doclink{TNLean/MPS/Symmetry/GroundPath/ExactGroundPathGaussianFilter},
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/MixedTransferSpectrum},
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/LSymbolSpectralReduction},
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/LSymbolBlocking},
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/LSymbolSequenceStability},
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/MPOExactGroundPathClass},
+    and \doclink{TNLean/MPS/Examples/ControlledZ/ControlledZCombinedPhaseObstruction}.}
+
+What remains unformalized is deriving the continuous ambient matrix product
+tensor realization of the unique ground lines directly from an arbitrary
+uniformly gapped symmetric Hamiltonian path (without assuming an exact MPS
+ground-line realization along the interior of the path), matching the open
+continuous-realization scope recorded for on-site symmetries in
+\path{docs/paper-gaps/spc11_spt_classification_continuous_realization.tex}.
+Both the varying-bond exact-MPS ground-path obstruction and the locally
+symmetric bounded-range circuit obstruction of
 Ref.~\cite[Sections~3.4 and~3.4.4]{Stephen2024SIMPS} are proved, while
 Section~6.3 of Ref.~\cite{Stephen2024SIMPS} leaves the general split-index
 interpretation of the L-symbol classification open and does not by itself
-supply the unrestricted gapped-path theorem.
+supply the unrestricted gapped-path theorem without continuous MPS
+realization.
 
 \section{Elimination plan}
 
 The exact normal combined family, its explicit reduction data, its
 reduction-independent relative action class, the fixed-bond continuous-cap
 path obstructions (including a common-bond-dimension spectator stabilization),
-and the locally symmetric bounded-range finite-depth circuit classification
-and obstructions of Ref.~\cite[Sections~3.4 and~3.4.4]{Stephen2024SIMPS} are
-now formalized. The remaining step to close this gap is unrestricted
-physical gapped-path invariance with the source's exact hypotheses: either
-through the matrix product operator phase theorem of
+the varying-bond MPO-symmetric exact MPS ground-path invariance and
+blocking-invariant controlled-$Z$ obstruction, and the locally symmetric
+bounded-range finite-depth circuit classification and obstructions of
+Ref.~\cite[Sections~3.4 and~3.4.4]{Stephen2024SIMPS} are now formalized. The
+remaining step to close this gap is unrestricted physical gapped-path
+invariance without assuming an interior exact MPS ground-line realization:
+either by establishing a general gapped-path-to-MPS continuous realization or
+approximation converse, through the matrix product operator phase theorem of
 Ref.~\cite{GarreRubio2023MPOSym} (which requires constructing an alternative
 symmetry embedding satisfying arbitrary-boundary closed fusion, since the
-fixed combined family and its positive blockings fail exact closed fusion),
-by deriving continuous action reductions and handling varying minimal bond
-dimensions directly from a symmetric gapped Hamiltonian path, or by
-establishing a rigorous quasi-adiabatic bridge relating arbitrary symmetric
+fixed combined family and its positive blockings fail exact closed fusion), or
+by establishing a rigorous quasi-adiabatic bridge relating arbitrary symmetric
 gapped Hamiltonian paths to locally symmetric bounded-range finite-depth
 unitary circuits. The gapped-path requirement must not be replaced by a
 stronger supplied virtual-path premise or a redefinition of the physical

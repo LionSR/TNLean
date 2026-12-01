@@ -207,7 +207,7 @@ Under these hypotheses:
           slice-adjoint hypotheses.
     \item Applying the unit-block bridge along the bond permutation
           $\bigoplus_a(\mathbb C^{\chi_0(a)}\oplus\mathbb C^{\chi_1(a)})
-          \simeq(\bigoplus_a\mathbb C^{\chi_0(a)})\oplus(\bigoplus_a\mathbb C^{\chi_1(a)})$
+              \simeq(\bigoplus_a\mathbb C^{\chi_0(a)})\oplus(\bigoplus_a\mathbb C^{\chi_1(a)})$
           produces a weak-Hopf representation whose operator tensor equals
           the active mixed operator of the block-sum endpoint family
           $(\bigoplus_a O_0^{(a)},\bigoplus_a O_1^{(a)})$, and central
@@ -254,7 +254,18 @@ explicit scope; five restrictions remain open beyond it:
           cross-sector slice adjoints from periodic endpoint adjoint duality
           uses the scalar physical Gram identity; see
           \href{https://sirui-lu.com/TNLean/paper-gaps/glm23_mixed_endpoint_adjoint.pdf}
-          {Adjoint Closure of the Mixed-Path Common Operator}.
+          {Adjoint Closure of the Mixed-Path Common Operator}. Moreover, on
+          the nine-dimensional active physical space alone, the unitary-endpoint
+          $\mathbb Z_2$ witness with $F=L=1$ and non-scalar physical Gram
+          matrix shows that neither the active mixed generator nor the full
+          active $\mathbb Z_2$ block sum (adjoining the active mixed block
+          constructed from the endpoint identity operators) admits a weak-Hopf
+          representation, because the two-site boundary range fails to be
+          adjoint-closed.\footnote{Formalized in
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/ActiveMixedWeakHopfObstruction}:
+              \leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.not_exists_weakHopfRepresentation_mixedMPO}
+              and
+              \leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.not_exists_weakHopfRepresentation_activeMixedZ2}.}
     \item \emph{Multi-block spanning without one-site simultaneous span.}
           For $r>1$, endpoint simultaneous spanning does not automatically
           imply simultaneous spanning of the crossed off-diagonal corners, so

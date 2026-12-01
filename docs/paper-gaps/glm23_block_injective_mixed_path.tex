@@ -157,7 +157,7 @@ one-site spanning, all block action decompositions, and all raw $L$ matrices.
 Constructing the joint mixed tensor and common operators directly on the
 disjoint union of the two endpoint alphabets and the cross-block alphabets
 $\bigoplus_x(\mathbb C^{D^0_x}\otimes\mathbb C^{D^1_x})\oplus
-\bigoplus_x(\mathbb C^{D^1_x}\otimes\mathbb C^{D^0_x})$ yields exact block
+    \bigoplus_x(\mathbb C^{D^1_x}\otimes\mathbb C^{D^0_x})$ yields exact block
 action at every real $\gamma$ and exact MPO fusion (with the original fusion
 multiplicities and fusion rules at every length) whenever the chosen raw $L$
 matrices agree, with no separated-sector assumption.
@@ -212,7 +212,11 @@ be produced by any physical isometry.\footnote{%
     \leanid{MPSTensor.MPOSymmetry.exists_uniform_jointMixed_hamiltonian_parentRingInteraction_unitInterval_gap},
     and
     \leanid{MPSTensor.MPOSymmetry.jointPolar_mixedPath_action_fusion_groundSpace_and_uniform_gap},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedPathGap}.}
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedPathGap};
+    extended from literal $L$-matrix equality to multiplicity-gauge equivalence
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/ActionLMatrixGaugeEquiv}
+    (\leanid{MPOTensor.ActionLMatrixGaugeEquiv},
+    \leanid{MPSTensor.MPOSymmetry.jointPolar_mixedPath_of_actionLMatrixGaugeEquiv}).}
 
 The one-site injectivity of the operators $T_a$ on the enlarged space is
 false already for one block, by the counterexample of
@@ -236,7 +240,7 @@ block-injective path is MPO--Hamiltonian commutation under adjoint closure
           \path{glm23_mixed_path_parent_commutation.tex}, or replace
           the canonical parent by the symmetrized parent.
     \item \emph{Resolved (arbitrary alphabets, polar compression, ground
-          space, and closed-interval gap):} joint polar compression for
+              space, and closed-interval gap):} joint polar compression for
           arbitrary alphabets under simultaneous one-site spanning, exact block
           action, exact periodic fusion algebra, exact closed-interval $[0,1]$
           ground-space identification and ground-projection continuity, and a

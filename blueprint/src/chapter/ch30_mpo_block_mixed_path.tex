@@ -742,3 +742,68 @@ $(A^p_x)_{x\in X}$ satisfying $\operatorname{span}_i\bigoplus_x(A^p_x)^i
     Hamiltonian, and applying this to the joint polar-compressed tensors of
     Lemma~\ref{lem:mpo_joint_polar_support} completes item~(5).
 \end{proof}
+
+\begin{definition}[Action $L$-matrix gauge equivalence]
+    \label{def:mpo_action_l_matrix_gauge_equiv}
+    \lean{MPOTensor.ActionLMatrixGaugeEquiv,
+        MPOTensor.UnitaryActionLMatrixGaugeEquiv,
+        MPSTensor.MPOSymmetry.blockMultGaugeAnalysis,
+        MPSTensor.MPOSymmetry.blockMultGaugeSynthesis}
+    \leanok
+    \discussion{8050}
+    \uses{def:glm_boundary_action_l_matrix,lem:mpo_mixed_endpoint_gauge_renormalization}
+    Two action $L$-matrix families $L_0,L_1$ over the same fusion labels,
+    block index set, and action multiplicities are \emph{gauge equivalent}
+    if there exist invertible multiplicity-change matrices
+    $G_{a,x,y}\in\mathrm{GL}(M_{a,x,y},\C)$ relating $L_0$ and $L_1$ by
+    \begin{align}
+        (L_0)^{a,b;x,y}_{(z,i,j),(c,k,\mu)}
+         & = \sum_{i',j',k'}
+        (G_{a,z,y})_{i,i'}(G_{b,x,z})_{j,j'}(G_{c,x,y}^{-1})_{k',k}
+        (L_1)^{a,b;x,y}_{(z,i',j'),(c,k',\mu)},
+        \label{eq:mpo_action_l_matrix_gauge_equiv}
+    \end{align}
+    and \emph{unitarily gauge equivalent} when every $G_{a,x,y}$ is unitary.
+\end{definition}
+
+\begin{lemma}[Action $L$-matrix gauge alignment and multi-block mixed path]
+    \label{lem:mpo_action_l_matrix_gauge_alignment}
+    \lean{MPOTensor.ActionLMatrixGaugeEquiv.refl,
+        MPOTensor.ActionLMatrixGaugeEquiv.symm,
+        MPOTensor.ActionLMatrixGaugeEquiv.trans,
+        MPOTensor.UnitaryActionLMatrixGaugeEquiv.toActionLMatrixGaugeEquiv,
+        MPOTensor.UnitaryActionLMatrixGaugeEquiv.refl,
+        MPSTensor.MPOSymmetry.IsBiorthogonalDecomposition.blockMultGauge,
+        MPOTensor.actionLMatrix_actionRegauge,
+        MPSTensor.MPOSymmetry.exists_regauged_actionLMatrix_eq_of_gaugeEquiv,
+        MPSTensor.MPOSymmetry.exists_unitary_regauged_actionLMatrix_eq_of_unitaryGaugeEquiv,
+        MPSTensor.MPOSymmetry.jointPolar_mixedPath_of_actionLMatrixGaugeEquiv}
+    \leanok
+    \discussion{8050}
+    \uses{def:mpo_action_l_matrix_gauge_equiv,lem:mpo_joint_mixed_path_gap}
+    Action $L$-matrix gauge equivalence is an equivalence relation, and unitary
+    action $L$-matrix gauge equivalence is reflexive and implies general gauge
+    equivalence. Regauging the multiplicity basis of the second
+    endpoint's exact biorthogonal action maps by $(G_{a,x,y})$ preserves
+    exact action decompositions (and preserves proportional-to-adjoint
+    action maps when the gauge is unitary) while aligning any gauge-equivalent
+    pair to literal equality $L_0 = L_1$. Consequently, the multi-block
+    arbitrary-alphabet mixed-path theorem
+    (Lemma~\ref{lem:mpo_joint_mixed_path_gap}) extends directly from literal
+    equality of raw action $L$-matrices to gauge-equivalent action
+    $L$-matrices \cite{gap:glm23_block_injective_mixed_path}.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_action_l_matrix_gauge_equiv,lem:mpo_joint_mixed_path_gap}
+    Reflexivity, symmetry, and transitivity follow from the group structure of
+    invertible multiplicity matrices (and reflexivity of unitary gauge
+    equivalence from the identity matrix). Multiplying the synthesis
+    maps by $G_{a,x,y}$ and the analysis maps by $G_{a,x,y}^{-1}$ cancels in
+    both the action contraction and the biorthogonality relation, while
+    transforming the action $L$-matrix precisely by
+    (\ref{eq:mpo_action_l_matrix_gauge_equiv}). Choosing $G$ from the gauge
+    equivalence aligns the regauged second endpoint to the first endpoint's
+    raw $L$-matrices, discharging the hypothesis of
+    Lemma~\ref{lem:mpo_joint_mixed_path_gap}.
+\end{proof}

@@ -300,11 +300,14 @@ For the MPU symmetry-defect gauging paper:
   formally verified and resolved; the literal printed pair still fails at
   empty length.
 - `fbc25_controlled_z_split_index_class_scope.tex` records that for the
-  controlled-`Z` example the formal statement is the invariant behind the
-  source's remark on the combined `ℤ₂ × ℤ₂` phase: the bond implementation of
-  the two symmetries on the split-index tensor is by anticommuting matrices,
-  so its projective class is nontrivial. The identification of this class with
-  the phase, from the cited split-index classification, is not formalized.
+  controlled-`Z` example the formal development proves the nontrivial combined
+  `ℤ₂ × ℤ₂` projective class on the split-index tensor, its reduction-independent
+  relative $L$-symbol class under the exact normal combined MPO family, path
+  invariance of that relative class along MPO-symmetric uniformly gapped exact
+  MPS ground paths (allowing varying minimal bond dimensions), and the resulting
+  blocking-invariant obstruction to connecting the split-index state and the
+  trivial product state within that path class. Deriving continuous exact MPS
+  realizations from an arbitrary gapped Hamiltonian path remains open.
 - `fbc25_truncated_symmetry_endpoint_unitarity_scope.tex` records that the
   all-length truncated-symmetry theorem proves unitarity between endpoint
   coordinate spaces, while the finite-group endpoint identifications
@@ -891,8 +894,11 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   `span{|ψ_{A_x(γ)}⟩}`, prove continuity of its ground projection, and establish
   a single uniform spectral gap over the entire closed interval `γ ∈ [0, 1]` and
   all `N ≥ 2` for both the extended interaction and the literal canonical parent
-  Hamiltonian, alongside the polar-compressed action and fusion algebra.
-  MPO-Hamiltonian commutation under adjoint closure remains open.
+  Hamiltonian, alongside polar-compressed action, fusion algebra, and `L`-matrix
+  multiplicity-gauge alignment (`PhaseClassification/ActionLMatrixGaugeEquiv.lean`),
+  with multi-block parent commutation under union adjoint closure or dual-gauge
+  data (`JointMixedParentCommutation.lean`). The unrestricted adjoint-closure-free
+  commutation statement remains open.
 - `glm23_fibonacci_module_rank_scope.tex` records that the source's claim that
   the Fibonacci algebra has only the two-block invariant subspace is
   formalized for at most two blocks, where the nonnegative integer

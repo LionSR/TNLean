@@ -10,6 +10,7 @@ Authors: TNLean contributors
 
 import TNLean.MPS.Examples.ControlledZ.ControlledZ
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedLSymbol
+import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedPhaseObstruction
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedReductions
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
 import TNLean.MPS.Examples.ControlledZ.ControlledZGauging

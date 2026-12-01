@@ -1161,13 +1161,19 @@ arbitrary finite set of sites in Section~\ref{sec:qc_lieb_robinson}.
 
 \begin{lemma}[Uniform Gaussian ground estimates along an exact MPS path]
     \label{lem:spt_exact_ground_gaussian_bounds}
-    \lean{MPSTensor.ExactMPSGroundPath.exists_uniform_ground_line_spectral_gap,
+    \lean{MPSTensor.GappedMPSGroundLinePath,
+        MPSTensor.ExactMPSGroundPath.toGappedMPSGroundLinePath,
+        MPSTensor.GappedMPSGroundLinePath.exists_uniform_ground_line_spectral_gap,
+        MPSTensor.ExactMPSGroundPath.exists_uniform_ground_line_spectral_gap,
+        MPSTensor.GappedMPSGroundLinePath.exists_uniform_gaussian_ground_bounds,
         MPSTensor.ExactMPSGroundPath.exists_uniform_gaussian_ground_bounds}
     \leanok
     \discussion{9879}
     \uses{def:spt_exact_mps_gapped_phase}
-    Let a symmetric gapped interaction path have a continuous exact MPS
-    realization of its unique ground lines. There is a single $\Delta>0$
+    Let a uniformly gapped nearest-neighbour Hamiltonian path (with or without
+    on-site symmetry or continuity of the interaction and ambient tensors)
+    have an exact MPS realization of its unique ground lines. There is a single
+    $\Delta>0$
     such that the following holds at every parameter and ring length
     $N\geq2$. Write $H_N$ for the Hamiltonian, $\psi_N$ for the nonzero
     periodic MPS vector and $P_N$ for the projection onto $\mathbb C\psi_N$.
@@ -1256,7 +1262,9 @@ argument below.
 
 \begin{lemma}[Ordinary connected Gaussian bound for the physical path]
     \label{cor:spt_exact_ground_connected_gaussian_bound}
-    \lean{MPSTensor.ExactMPSGroundPath.exists_uniform_centered_correlation_gaussian_bound,
+    \lean{MPSTensor.GappedMPSGroundLinePath.exists_uniform_centered_correlation_gaussian_bound,
+        MPSTensor.ExactMPSGroundPath.exists_uniform_centered_correlation_gaussian_bound,
+        MPSTensor.GappedMPSGroundLinePath.exists_uniform_connected_correlation_gaussian_bound,
         MPSTensor.ExactMPSGroundPath.exists_uniform_connected_correlation_gaussian_bound}
     \leanok
     \discussion{9879}
@@ -1264,14 +1272,15 @@ argument below.
     Along an exact MPS ground-state path there is one $\Delta>0$ such that,
     at every parameter and ring length $N\ge2$, arbitrary observables
     supported on disjoint nonempty sets $X,Y$ satisfy
-    \[
+    \begin{align}
         |\langle AB\rangle_\psi
         -\langle A\rangle_\psi\langle B\rangle_\psi|
-        \le2\|A\|\|B\|
+         & \le 2\|A\|\|B\|
         \left(2e^{-q/2}+c_h\left(
             2|X|e^{-a d(X,Y)}ve^{vT}
             +\frac2T e^{-T^2/(2h)}\right)\right),
-    \]
+        \notag
+    \end{align}
     where $q,T>0$, $a\ge0$, $h=q/\Delta^2$, and $v=8e^a$.
 \end{lemma}
 \begin{proof}\leanok
@@ -1284,18 +1293,20 @@ argument below.
 
 \begin{lemma}[Ordinary connected exponential clustering along the physical path]
     \label{thm:spt_exact_ground_connected_exponential_clustering}
-    \lean{MPSTensor.ExactMPSGroundPath.exists_uniform_connected_exponential_clustering}
+    \lean{MPSTensor.GappedMPSGroundLinePath.exists_uniform_connected_exponential_clustering,
+        MPSTensor.ExactMPSGroundPath.exists_uniform_connected_exponential_clustering}
     \leanok
     \discussion{9879}
     \uses{cor:spt_exact_ground_connected_gaussian_bound}
     Along an exact MPS ground-state path there are $K,\kappa>0$,
     independent of the parameter and ring length $N\ge2$, such that
     observables supported on disjoint nonempty $X,Y$ obey
-    \[
+    \begin{align}
         |\langle AB\rangle_\psi
         -\langle A\rangle_\psi\langle B\rangle_\psi|
-        \le K(|X|+1)\|A\|\|B\|e^{-\kappa\ell}
-    \]
+         & \le K(|X|+1)\|A\|\|B\|e^{-\kappa\ell}
+        \notag
+    \end{align}
     whenever $1\le\ell\le d(X,Y)$.
 \end{lemma}
 \begin{proof}\leanok
@@ -1329,7 +1340,9 @@ argument below.
 
 \begin{lemma}[Physical clustering for the actual two-window correlator]
     \label{cor:spt_physical_window_clustering}
-    \lean{MPSTensor.ExactMPSGroundPath.exists_uniform_window_correlation_bound,
+    \lean{MPSTensor.GappedMPSGroundLinePath.exists_uniform_window_correlation_bound,
+        MPSTensor.ExactMPSGroundPath.exists_uniform_window_correlation_bound,
+        MPSTensor.GappedMPSGroundLinePath.exists_uniform_ray_window_correlation_bound,
         MPSTensor.ExactMPSGroundPath.exists_uniform_ray_window_correlation_bound}
     \leanok
     \discussion{9879}
