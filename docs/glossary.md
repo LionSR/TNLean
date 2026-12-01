@@ -297,13 +297,14 @@ so a renamed or deleted declaration must be updated here in the same change.
   summing to the identity and shifted by every letter (`Q u * A i = A i * Q (u + 1)`),
   together with word-span saturation `Kraus.wordSpan A L = cyclicMatrixSubspace Q L` for
   all `L ≥ L₀`.
-- **Source:** periodic cyclic-sector decomposition of arXiv:1708.00029 and Wolf's
-  quantum Wielandt bound, applied directly without least-common-multiple blocking.
+- **Source:** periodic cyclic-sector decomposition of arXiv:1708.00029 and Shitov's
+  quadratic quantum Wielandt bound (`D ^ 2 + 2 * D - 3`), applied directly without
+  least-common-multiple blocking.
 - **Sanctioned bridges:** `MPSTensor.exists_cyclic_wordSpan_eq_of_isPeriodic` constructs
-  this data at `L₀ = periodicWordSpanBound D = 3 * D ^ 6` for every `IsPeriodic m A` with
+  this data at `L₀ = periodicWordSpanBound D = 3 * D ^ 4` for every `IsPeriodic m A` with
   bond dimension `≤ D`; `MPSTensor.periodic_multiblock_simultaneous_span` lifts it to
   simultaneous multi-block cyclic separation at polynomial length without lcm blocking,
-  yielding `MPSTensor.lt_eighteen_mul_pow_seven_of_mpv_eq_smul_wIndicator` for all `N > 0`.
+  yielding `MPSTensor.lt_eighteen_mul_pow_five_of_mpv_eq_smul_wIndicator` for all `N > 0`.
 - **Caveat:** this is a data-carrying `Type` (carrying the projection family `Q`), not a
   `Prop`. Saturation holds for the cyclic-shift subspace `cyclicMatrixSubspace Q L`, not
   the full matrix algebra unless `m = 1`.

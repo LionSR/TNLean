@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.BlockSeparation.BlockWordSpanPropagation
 import TNLean.MPS.Examples.PVBS.WStateBlocking
+import TNLean.MPS.Transfer.Primitivity.ShitovBounds
 
 /-!
 # Unconditional single-length and prime-power W-state bounds
@@ -27,24 +28,26 @@ hypothesis on the tensor or on \(N\).
    \(1^m 0^{M-m}\) to two geometric sequences, contradicting `not_sum_pow_mul_pow_eq`.
    Hence \(M < 2 \max(L_0, 3(D-1)(L_0+1))\).
 2. **All-length unconditional bound.** Combining the blocked bound with
-   `exists_primitive_blocks_of_mpv_eq_smul_wIndicator` at \(p = \gcd(N, D!)\) and
-   \(L_0 = (D^2+1)^2\) yields \(N < \gcd(N, D!) \cdot B_D \le D! \cdot B_D\) for every
-   \(N \ge 1\). More generally, any positive divisor \(b \mid N\) divisible by all periods
-   \(m \le D\) dividing \(N\) yields \(N < b \cdot B_D\), giving the sharper bound
-   \(N < \operatorname{lcm}\{1 \le m \le D : m \mid N\} \cdot B_D\).
-3. **Polynomial \(O(D^6)\) prime-power divisor bound.** For a prime power \(N = p^e\),
+   `exists_primitive_blocks_of_mpv_eq_smul_wIndicator` at \(p = \gcd(N, D!)\) and Shitov's
+   quadratic quantum Wielandt threshold \(L_D = \max(1, D^2 + 2D - 3)\) yields
+   \(N < \gcd(N, D!) \cdot B_D \le D! \cdot B_D\) for every \(N \ge 1\), where
+   \(B_D = 2 \max(L_D, 3(D-1)(L_D+1)) = O(D^3)\). More generally, any positive divisor
+   \(b \mid N\) divisible by all periods \(m \le D\) dividing \(N\) yields \(N < b \cdot B_D\),
+   giving the sharper bound \(N < \operatorname{lcm}\{1 \le m \le D : m \mid N\} \cdot B_D\).
+3. **Polynomial \(O(D^4)\) prime-power divisor bound.** For a prime power \(N = p^e\),
    every divisor \(m \le D\) of \(p^e\) is a power of \(p\) at most \(D\), so their least
    common multiple is the largest power of \(p\) dividing \(p^e\) that is at most \(D\).
-   Taking \(b\) to be that power gives \(p^e < D \cdot B_D = O(D^6)\). Combining this with
-   the isometric compression `exists_wBlockCompression_of_dvd` yields \(p^e < D \cdot B_D\)
-   for every prime-power divisor \(p^e \mid N\) of an arbitrary represented length \(N > 0\).
+   Taking \(b\) to be that power gives \(p^e < D \cdot B_D = O(D^4)\) (\(D = \Omega(N^{1/4})\)).
+   Combining this with the isometric compression `exists_wBlockCompression_of_dvd` yields
+   \(p^e < D \cdot B_D\) for every prime-power divisor \(p^e \mid N\) of an arbitrary
+   represented length \(N > 0\).
 
-**Scope restriction (asymptotic rate):** the general all-length estimate depends factorially
+**Scope restriction (asymptotic rate):** the blocked all-length estimate depends factorially
 (or via \(\operatorname{lcm}(1, \dots, D)\)) on \(D\), and the prime-power estimate is
-sixth-degree rather than the review's \(D^3 \log D = \Omega(N)\)
-(arXiv:2011.12127, Appendix A, line 2362), which requires both the Michałek–Shitov
-\(O(D^2 \log D)\) quantum Wielandt index and a polynomial-in-\(D\) treatment of composite
-lengths with many small prime factors. Documented in
+quartic (\(O(D^4)\)) rather than the review's \(D^3 \log D = \Omega(N)\)
+(arXiv:2011.12127, Appendix A, line 2362); for arbitrary smooth composite lengths,
+`WStatePolynomialBound` achieves \(D = \Omega(N^{1/5})\) unconditionally, leaving the
+tightening from \(O(D^5)\) to \(O(D^3)\) / \(O(D^3 \log D)\) open in
 `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
 
 ## Main results
@@ -61,7 +64,7 @@ lengths with many small prime factors. Documented in
   `MPSTensor.lt_lcm_divisors_mul_of_mpv_eq_smul_wIndicator` — period-divisor and
   \(\operatorname{lcm}\)-of-small-divisors bounds.
 * `MPSTensor.lt_mul_of_mpv_eq_smul_wIndicator_of_prime_pow`,
-  `MPSTensor.prime_pow_divisor_lt_of_mpv_eq_smul_wIndicator` — polynomial \(O(D^6)\)
+  `MPSTensor.prime_pow_divisor_lt_of_mpv_eq_smul_wIndicator` — polynomial \(O(D^4)\)
   prime-power length and prime-power divisor bounds.
 
 ## References
@@ -71,6 +74,8 @@ lengths with many small prime factors. Documented in
 * Sanz, Pérez-García, Wolf, Cirac 2010 (arXiv:0909.5347), Theorem 1.
 * Cirac, Pérez-García, Schuch, Verstraete 2021 (arXiv:2011.12127), Appendix A, "The W state",
   line 2362.
+* Yaroslav Shitov, *Growth in Matrix Algebras and a Conjecture of Pérez-García, Verstraete,
+  Wolf and Cirac*, Annales Henri Poincaré (2026), DOI 10.1007/s00023-026-01728-6.
 -/
 
 open MPTensor
@@ -361,21 +366,22 @@ theorem lt_of_sum_mpv_eq_smul_wIndicator_blocked {D p M r L₀ : ℕ}
 
 For every positive length `N` and every translation-invariant tensor `A` of bond dimension
 `D` whose periodic vector is a nonzero multiple of `W_N`,
-`N < gcd N D! * B_D`, where
-`B_D = 2 * max ((D² + 1)²) (3 * (D - 1) * ((D² + 1)² + 1))`.
+`N < gcd N D! * B_D`, where `L_D = max 1 (D² + 2D - 3)` and
+`B_D = 2 * max L_D (3 * (D - 1) * (L_D + 1))`.
 No squarefreeness, primality, canonical-form, or injectivity hypothesis is required.
 
 Source context: PGVWC07, arXiv:quant-ph/0608197, Theorem 5 and lines 2090–2097, 2182–2225;
-arXiv:2011.12127, Appendix A, line 2362 (with the general quantum Wielandt bound and
+arXiv:2011.12127, Appendix A, line 2362 (with Shitov's quadratic quantum Wielandt bound and
 factorial blocking factor; see `docs/paper-gaps/rmp_w_state_ti_bound.tex`). -/
 theorem lt_gcd_factorial_mul_of_mpv_eq_smul_wIndicator {D N : ℕ}
     (A : MPSTensor 2 D) (hN : 0 < N) {c : ℂ} (hc : c ≠ 0)
     (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) :
     N < N.gcd D.factorial *
-      (2 * max ((D ^ 2 + 1) ^ 2) (3 * (D - 1) * ((D ^ 2 + 1) ^ 2 + 1))) := by
+      (2 * max (max 1 (D ^ 2 + 2 * D - 3))
+        (3 * (D - 1) * (max 1 (D ^ 2 + 2 * D - 3) + 1))) := by
   obtain ⟨hp, hpN, -, r, dim, B, coef, hdim, hsum, hper, hC1, -, hblocked⟩ :=
     exists_primitive_blocks_of_mpv_eq_smul_wIndicator A hN hW
-  have hM := lt_of_sum_mpv_eq_smul_wIndicator_blocked hp (by positivity)
+  have hM := lt_of_sum_mpv_eq_smul_wIndicator_blocked hp (by omega)
     B coef hdim hsum hper hC1 hc hblocked
   simpa only [Nat.mul_div_cancel' hpN] using Nat.mul_lt_mul_of_pos_left hM hp
 
@@ -385,7 +391,8 @@ theorem lt_factorial_mul_of_mpv_eq_smul_wIndicator {D N : ℕ}
     (A : MPSTensor 2 D) (hN : 0 < N) {c : ℂ} (hc : c ≠ 0)
     (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) :
     N < D.factorial *
-      (2 * max ((D ^ 2 + 1) ^ 2) (3 * (D - 1) * ((D ^ 2 + 1) ^ 2 + 1))) :=
+      (2 * max (max 1 (D ^ 2 + 2 * D - 3))
+        (3 * (D - 1) * (max 1 (D ^ 2 + 2 * D - 3) + 1))) :=
   (lt_gcd_factorial_mul_of_mpv_eq_smul_wIndicator A hN hc hW).trans_le
     (Nat.mul_le_mul_right _ (Nat.gcd_le_right N (Nat.factorial_pos D)))
 
@@ -394,7 +401,8 @@ theorem lt_factorial_mul_of_mpv_eq_smul_wIndicator {D N : ℕ}
 theorem lt_factorial_mul_of_isPeriodicWState {D N : ℕ}
     (A : MPSTensor 2 D) (hN : 0 < N) (hW : IsPeriodicWState A N) :
     N < D.factorial *
-      (2 * max ((D ^ 2 + 1) ^ 2) (3 * (D - 1) * ((D ^ 2 + 1) ^ 2 + 1))) :=
+      (2 * max (max 1 (D ^ 2 + 2 * D - 3))
+        (3 * (D - 1) * (max 1 (D ^ 2 + 2 * D - 3) + 1))) :=
   lt_factorial_mul_of_mpv_eq_smul_wIndicator A hN one_ne_zero (fun σ => by simpa using hW σ)
 
 /-- Unconditional growth of the single-length periodic W-state bond dimension: for every
@@ -402,18 +410,22 @@ bound `D₀`, there is a chain length `N₀` beyond which every periodic represe
 (even with a tensor allowed to depend on `N`) has bond dimension strictly exceeding `D₀`.
 
 Source context: arXiv:2011.12127, Appendix A, line 2362 (qualitative growth with `N`; the
-quantitative `D³ log D = Ω(N)` rate remains open in
+quantitative `D³ log D = Ω(N)` rate at arbitrary smooth composite lengths remains open in
 `docs/paper-gaps/rmp_w_state_ti_bound.tex`). -/
 theorem exists_length_forall_bondDim_gt_of_isPeriodicWState (D₀ : ℕ) :
     ∃ N₀ : ℕ, ∀ {N D : ℕ} (A : MPSTensor 2 D),
       N₀ ≤ N → IsPeriodicWState A N → D₀ < D := by
-  let B := fun d : ℕ => 2 * max ((d ^ 2 + 1) ^ 2) (3 * (d - 1) * ((d ^ 2 + 1) ^ 2 + 1))
+  let B := fun d : ℕ =>
+    2 * max (max 1 (d ^ 2 + 2 * d - 3)) (3 * (d - 1) * (max 1 (d ^ 2 + 2 * d - 3) + 1))
   refine ⟨max 1 (D₀.factorial * B D₀), ?_⟩
   intro N D A hN hW
   by_contra hD
   push Not at hD
   have hNpos : 0 < N := lt_of_lt_of_le Nat.zero_lt_one (le_trans (le_max_left _ _) hN)
   have hlt : N < D.factorial * B D := lt_factorial_mul_of_isPeriodicWState A hNpos hW
+  have hL : max 1 (D ^ 2 + 2 * D - 3) ≤ max 1 (D₀ ^ 2 + 2 * D₀ - 3) :=
+    max_le_max_left 1 (Nat.sub_le_sub_right
+      (Nat.add_le_add (Nat.pow_le_pow_left hD 2) (Nat.mul_le_mul_left 2 hD)) 3)
   have hmono : D.factorial * B D ≤ D₀.factorial * B D₀ := by
     refine Nat.mul_le_mul (Nat.factorial_le hD) ?_
     dsimp only [B]
@@ -421,7 +433,7 @@ theorem exists_length_forall_bondDim_gt_of_isPeriodicWState (D₀ : ℕ) :
   have hge : D₀.factorial * B D₀ ≤ N := le_trans (le_max_right _ _) hN
   exact Nat.not_lt.mpr hge (hlt.trans_le hmono)
 
-/-! ### Period-divisor reduction and polynomial `O(D^6)` prime-power bounds -/
+/-! ### Period-divisor reduction and polynomial `O(D^4)` prime-power bounds -/
 
 private theorem exists_primitive_blocks_of_dvd_periods {D N b : ℕ}
     (A : MPSTensor 2 D) (hN : 0 < N) (hb : 0 < b) (hbN : b ∣ N)
@@ -430,7 +442,7 @@ private theorem exists_primitive_blocks_of_dvd_periods {D N b : ℕ}
       (B : (j : Fin r) → MPTensor (Fin b → Fin 2) (Fin (dim j))) (coef : Fin r → ℂ),
       (∀ j, 0 < dim j) ∧ (∑ j, dim j) ≤ D ∧
       (∀ j, IsPeriodic 1 (B j)) ∧
-      (∀ j, Kraus.IsNBlkInjective (B j) ((D ^ 2 + 1) ^ 2)) ∧
+      (∀ j, Kraus.IsNBlkInjective (B j) (max 1 (D ^ 2 + 2 * D - 3))) ∧
       (∀ j, coef j ≠ 0) ∧
       ∀ σ : Fin (N / b) → Fin b → Fin 2,
         mpv (Kraus.block A b) σ = ∑ j, coef j * mpv (B j) σ := by
@@ -473,7 +485,7 @@ private theorem exists_primitive_blocks_of_dvd_periods {D N b : ℕ}
           exact Finset.sum_congr rfl (fun k _ => htotal k)
       _ ≤ D := hselected
   have hC1 (j : Fin (∑ k, n k)) :
-      Kraus.IsNBlkInjective (B (f j).1 (f j).2) ((D ^ 2 + 1) ^ 2) := by
+      Kraus.IsNBlkInjective (B (f j).1 (f j).2) (max 1 (D ^ 2 + 2 * D - 3)) := by
     let original := B (f j).1 (f j).2
     let eC := (Fintype.equivFin (Fin b → Fin 2)).symm
     let C := Kraus.reindexPhysical eC original
@@ -482,18 +494,12 @@ private theorem exists_primitive_blocks_of_dvd_periods {D N b : ℕ}
     obtain ⟨hIrr, hTP, hPrim⟩ :=
       (IsPeriodic.one_iff_primitive C).mp ((hperB _ _).reindexPhysical eC)
     have hIrrMap := Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily C hIrr
-    have hq := Kraus.wielandtIndex_le_general C hTP hIrrMap hPrim
-    have hFrom := Kraus.hasFullWordSpanFrom_wielandtIndex C
-      (Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive C hTP hIrrMap hPrim)
+    have hNorm := Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive C hTP hIrrMap hPrim
     have hd : sd (f j).1 (f j).2 ≤ D :=
       (Finset.single_le_sum (fun j _ => Nat.zero_le (sd (f j).1 (f j).2))
         (Finset.mem_univ j)).trans htotalFlat
-    have hd2 := Nat.pow_le_pow_left hd 2
-    apply (isNBlkInjective_reindexPhysical_equiv eC original _).mp
-    refine hFrom _ (hq.trans ?_)
-    calc (sd (f j).1 (f j).2 ^ 2 - Kraus.krausRank C + 1) * sd (f j).1 (f j).2 ^ 2
-        ≤ (D ^ 2 + 1) * D ^ 2 := Nat.mul_le_mul (by omega) hd2
-      _ ≤ (D ^ 2 + 1) ^ 2 := by nlinarith
+    exact (isNBlkInjective_reindexPhysical_equiv eC original _).mp
+      (isNBlkInjective_of_isNormal_of_bondDim_le_shitov C hNorm hd (le_max_right 1 _))
   have hblocked := sameMPV₂Pos_block_toTensorFromBlocks A μ blocks hSame b hb
   let γ : Fin r → ℂ := fun k => (μ k ^ b) ^ M
   have hdecomp (σ : Fin M → Fin b → Fin 2) :
@@ -537,14 +543,15 @@ private theorem exists_primitive_blocks_of_dvd_periods {D N b : ℕ}
 dimension `D` at length `N` satisfies `N < b * B_D`.
 
 Blocking by `b` splits every surviving periodic block into primitive sectors of common
-injectivity length `(D² + 1)²`, after which `lt_of_sum_mpv_eq_smul_wIndicator_blocked`
-bounds the quotient `N / b`. -/
+injectivity length `max 1 (D² + 2D - 3)` via Shitov's quadratic quantum Wielandt bound,
+after which `lt_of_sum_mpv_eq_smul_wIndicator_blocked` bounds the quotient `N / b`. -/
 theorem lt_mul_of_mpv_eq_smul_wIndicator_of_dvd_periods {D N b : ℕ}
     (A : MPSTensor 2 D) (hN : 0 < N) (hb : 0 < b) (hbN : b ∣ N)
     (hper_dvd : ∀ m : ℕ, 0 < m → m ≤ D → m ∣ N → m ∣ b)
     {c : ℂ} (hc : c ≠ 0)
     (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) :
-    N < b * (2 * max ((D ^ 2 + 1) ^ 2) (3 * (D - 1) * ((D ^ 2 + 1) ^ 2 + 1))) := by
+    N < b * (2 * max (max 1 (D ^ 2 + 2 * D - 3))
+      (3 * (D - 1) * (max 1 (D ^ 2 + 2 * D - 3) + 1))) := by
   obtain ⟨r, dim, B, coef, hdim, hsum, hper, hC1, -, hdecomp⟩ :=
     exists_primitive_blocks_of_dvd_periods A hN hb hbN hper_dvd
   have hMb : N / b * b = N := Nat.div_mul_cancel hbN
@@ -556,7 +563,7 @@ theorem lt_mul_of_mpv_eq_smul_wIndicator_of_dvd_periods {D N b : ℕ}
     intro σ
     rw [← hdecomp σ, mpv_block_eq_mpv_blockConfig]
     exact hWflat (Kraus.blockConfigEquiv (Fin 2) (N / b) b σ)
-  have hM := lt_of_sum_mpv_eq_smul_wIndicator_blocked hb (by positivity)
+  have hM := lt_of_sum_mpv_eq_smul_wIndicator_blocked hb (by omega)
     B coef hdim hsum hper hC1 hc hblocked
   simpa only [Nat.mul_div_cancel' hbN] using Nat.mul_lt_mul_of_pos_left hM hb
 
@@ -569,7 +576,8 @@ theorem lt_lcm_divisors_mul_of_mpv_eq_smul_wIndicator {D N : ℕ}
     (A : MPSTensor 2 D) (hN : 0 < N) {c : ℂ} (hc : c ≠ 0)
     (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) :
     N < ((Finset.Icc 1 D).filter (· ∣ N)).lcm id *
-      (2 * max ((D ^ 2 + 1) ^ 2) (3 * (D - 1) * ((D ^ 2 + 1) ^ 2 + 1))) := by
+      (2 * max (max 1 (D ^ 2 + 2 * D - 3))
+        (3 * (D - 1) * (max 1 (D ^ 2 + 2 * D - 3) + 1))) := by
   let S : Finset ℕ := (Finset.Icc 1 D).filter (· ∣ N)
   have hbpos : 0 < S.lcm id := by
     refine Nat.pos_of_ne_zero ?_
@@ -584,15 +592,17 @@ theorem lt_lcm_divisors_mul_of_mpv_eq_smul_wIndicator {D N : ℕ}
   intro m hmpos hmD hmN
   exact Finset.dvd_lcm (Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hmpos, hmD⟩, hmN⟩)
 
-/-- Polynomial `O(D^6)` single-length W-state bound at prime-power length `N = p^e`.
+/-- Polynomial `O(D^4)` (`D = Ω(N^{1/4})`) single-length W-state bound at prime-power
+length `N = p^e`.
 
 Every surviving period dividing `p^e` is a power of `p` at most `D`, so all surviving
 periods divide the largest power `p^t ≤ D` dividing `p^e`. Blocking by `b = p^t ≤ D`
-yields `p^e < p^t * B_D ≤ D * B_D = O(D^6)`, avoiding the factorial blocking factor. -/
+yields `p^e < p^t * B_D ≤ D * B_D = O(D^4)`, avoiding the factorial blocking factor. -/
 theorem lt_mul_of_mpv_eq_smul_wIndicator_of_prime_pow {D p e : ℕ}
     (A : MPSTensor 2 D) (hp : p.Prime) {c : ℂ} (hc : c ≠ 0)
     (hW : ∀ σ : Cfg 2 (p ^ e), mpv A σ = c * wIndicator (p ^ e) σ) :
-    p ^ e < D * (2 * max ((D ^ 2 + 1) ^ 2) (3 * (D - 1) * ((D ^ 2 + 1) ^ 2 + 1))) := by
+    p ^ e < D * (2 * max (max 1 (D ^ 2 + 2 * D - 3))
+      (3 * (D - 1) * (max 1 (D ^ 2 + 2 * D - 3) + 1))) := by
   have hN : 0 < p ^ e := pow_pos hp.pos e
   have hD : 0 < D := bondDim_pos_of_mpv_eq_smul_wIndicator A hN hc hW
   let S : Finset ℕ := (Finset.range (e + 1)).filter fun k => p ^ k ≤ D
@@ -611,7 +621,7 @@ theorem lt_mul_of_mpv_eq_smul_wIndicator_of_prime_pow {D p e : ℕ}
     have haS : a ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hmD⟩
     exact pow_dvd_pow p (Finset.le_max' S a haS)
 
-/-- Polynomial `O(D^6)` bound on every prime-power divisor `p^e ∣ N` of an arbitrary
+/-- Polynomial `O(D^4)` bound on every prime-power divisor `p^e ∣ N` of an arbitrary
 represented W-state length `N > 0`.
 
 Isometric W-block compression (`exists_wBlockCompression_of_dvd`) produces a bond-dimension
@@ -621,7 +631,8 @@ theorem prime_pow_divisor_lt_of_mpv_eq_smul_wIndicator {D N p e : ℕ}
     (A : MPSTensor 2 D) (hN : 0 < N) {c : ℂ} (hc : c ≠ 0)
     (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ)
     (hp : p.Prime) (hpe : p ^ e ∣ N) :
-    p ^ e < D * (2 * max ((D ^ 2 + 1) ^ 2) (3 * (D - 1) * ((D ^ 2 + 1) ^ 2 + 1))) := by
+    p ^ e < D * (2 * max (max 1 (D ^ 2 + 2 * D - 3))
+      (3 * (D - 1) * (max 1 (D ^ 2 + 2 * D - 3) + 1))) := by
   obtain ⟨B, c', hc', hB⟩ := exists_wBlockCompression_of_dvd A hN hc hW hpe
   exact lt_mul_of_mpv_eq_smul_wIndicator_of_prime_pow B hp hc' hB
 
