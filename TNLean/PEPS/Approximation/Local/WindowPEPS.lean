@@ -23,19 +23,17 @@ namespace TNLean.PEPS.Approximation.ShiftedTiling
 
 variable {L m w q : ℕ}
 
-/-- The physically marked product of arbitrary tile vectors is exactly a native PEPS on
-the open square, with every bond at most `q^⌊9m²/2⌋`. -/
-theorem exists_marked_tile_tensor [NeZero m] (hL : 3 * m ≤ L) (hw : w < m) (hq : 2 ≤ q)
+/-- The coefficient of a marked state factors over its physical rectangles, including
+the fixed sites. This identity applies to arbitrary data/register vectors on the tiles. -/
+theorem exists_marked_tile_factors [NeZero m] (hL : 3 * m ≤ L) (hw : w < m) (hq : 2 ≤ q)
     (t : ZMod m) (u : (k : AxisIndex L t × AxisIndex L t) → EuclideanSpace ℂ
       ((dataSites hw t k.1 k.2 → Fin q) × (register hw t k.1 k.2 → Fin q))) :
-    ∃ A : Tensor (squareLatticeGraph L L) q,
-      (∀ e, 0 < A.bondDim e ∧ A.bondDim e ≤ q ^ (9 * m ^ 2 / 2)) ∧
-      pepsVector A = markedState hq t (tileProduct hL hw t u) := by
+    let C := rectangles hL t
+    ∃ F : (k : AxisIndex L t × AxisIndex L t) → ({v // C.owner v = k} → Fin q) → ℂ,
+      ∀ σ, (∏ k, F k (fun v ↦ σ v.val)) = markedState hq t (tileProduct hL hw t u) σ := by
   classical
   let C := rectangles hL t
   let I := AxisIndex L t × AxisIndex L t
-  have bound (k : I) : C.width k * C.height k ≤ 9 * m ^ 2 := by
-    exact (Nat.mul_le_mul (side_bounds t k.1).2 (side_bounds t k.2).2).trans_eq (by ring)
   have owned {k : I} {v} (hv : v ∈ tile t k.1 k.2) : C.owner v = k :=
     Prod.ext_iff.mpr ((mem_tile_iff hL ..).mp hv)
   let F (k : I) (a : {v // C.owner v = k} → Fin q) : ℂ :=
@@ -43,11 +41,8 @@ theorem exists_marked_tile_tensor [NeZero m] (hL : 3 * m ≤ L) (hw : w < m) (hq
       u k (fun v ↦ a ⟨v.val, owned (Finset.mem_inter.mp (Finset.mem_sdiff.mp v.property).1).1⟩,
         fun v ↦ a ⟨v.val, owned (register_subset_tile hw t k.1 k.2 v.property)⟩)
     else 0
-  obtain ⟨A, hA, he⟩ := C.exists_tensor (N := 9 * m ^ 2) (by omega : 1 ≤ q) bound F
-  refine ⟨A, hA, ?_⟩
-  apply PiLp.ext
+  refine ⟨F, ?_⟩
   intro σ
-  rw [show (pepsVector A).ofLp σ = stateCoeff A σ from rfl, he]
   let recd := (cutEquiv _ (unmarked L t) σ).2
   by_cases h : recd = markerBasis hq t
   · change _ = if recd = markerBasis hq t then
@@ -62,16 +57,36 @@ theorem exists_marked_tile_tensor [NeZero m] (hL : 3 * m ≤ L) (hw : w < m) (hq
     apply Finset.prod_eq_zero (Finset.mem_univ (C.owner v.val))
     exact ite_eq_right (fun ha ↦ hv (ha v.val v.property rfl))
 
-/-- On a large square, realize the specific assembled vector with additive shift bonds. -/
-theorem exists_windowState_tensor [NeZero m] (hL : 3 * m ≤ L) (hw : 1 ≤ w)
-    (hm : 8 * w ≤ m) (hq : 2 ≤ q)
-    (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))) (hΩ : ‖Ω‖ = 1) :
+/-- The physically marked product of arbitrary tile vectors is exactly a native PEPS on
+the open square, with every bond at most `q^⌊9m²/2⌋`. -/
+theorem exists_marked_tile_tensor [NeZero m] (hL : 3 * m ≤ L) (hw : w < m) (hq : 2 ≤ q)
+    (t : ZMod m) (u : (k : AxisIndex L t × AxisIndex L t) → EuclideanSpace ℂ
+      ((dataSites hw t k.1 k.2 → Fin q) × (register hw t k.1 k.2 → Fin q))) :
+    ∃ A : Tensor (squareLatticeGraph L L) q,
+      (∀ e, 0 < A.bondDim e ∧ A.bondDim e ≤ q ^ (9 * m ^ 2 / 2)) ∧
+      pepsVector A = markedState hq t (tileProduct hL hw t u) := by
+  classical
+  let C := rectangles hL t
+  let I := AxisIndex L t × AxisIndex L t
+  have bound (k : I) : C.width k * C.height k ≤ 9 * m ^ 2 := by
+    exact (Nat.mul_le_mul (side_bounds t k.1).2 (side_bounds t k.2).2).trans_eq (by ring)
+  obtain ⟨F, hF⟩ := exists_marked_tile_factors hL hw hq t u
+  obtain ⟨A, hA, he⟩ := C.exists_tensor (N := 9 * m ^ 2) (by omega : 1 ≤ q) bound F
+  refine ⟨A, hA, ?_⟩
+  apply PiLp.ext
+  intro σ
+  exact (he σ).trans (hF σ)
+
+/-- Coherently superpose arbitrary physically marked tile products, with one summand
+in each edge's virtual space per shift. -/
+theorem exists_markedSum_tensor [NeZero m] (hL : 3 * m ≤ L) (hw : w < m) (hq : 2 ≤ q)
+    (u : (t : ZMod m) → (i : AxisIndex L t × AxisIndex L t) → EuclideanSpace ℂ
+      ((dataSites hw t i.1 i.2 → Fin q) × (register hw t i.1 i.2 → Fin q))) :
     ∃ A : Tensor (squareLatticeGraph L L) q,
       (∀ e, 0 < A.bondDim e ∧ A.bondDim e ≤ m * q ^ (9 * m ^ 2 / 2)) ∧
-      pepsVector A = windowState hL hw hm hq Ω hΩ := by
+      pepsVector A = ∑ t, (Real.sqrt m : ℂ)⁻¹ • markedState hq t (tileProduct hL hw t (u t)) := by
   classical
-  choose A hb hA using fun t : ZMod m ↦ exists_marked_tile_tensor hL (by omega : w < m) hq t
-    (fun k ↦ purifiedTile hw hm hq t k Ω hΩ)
+  choose A hb hA using fun t : ZMod m ↦ exists_marked_tile_tensor hL hw hq t (u t)
   let c (_ : ZMod m) : ℂ := (Real.sqrt m : ℂ)⁻¹
   have hpos : 0 < L := by omega
   let root : SquareLatticeVertex L L := (⟨0,hpos⟩, ⟨0,hpos⟩)
@@ -82,14 +97,23 @@ theorem exists_windowState_tensor [NeZero m] (hL : 3 * m ≤ L) (hw : 1 ≤ w)
       _ = _ := by simp [ZMod.card]
   · apply PiLp.ext
     intro σ
-    change stateCoeff _ σ = (∑ t, c t • markedState hq t (tileProduct hL (by omega : w < m) t
-      (fun k ↦ purifiedTile hw hm hq t k Ω hΩ))).ofLp σ
+    change stateCoeff _ σ = (∑ t, c t • markedState hq t (tileProduct hL hw t (u t))).ofLp σ
     rw [Tensor.stateCoeff_coherentSum (squareLatticeGraph_connected hpos hpos).preconnected,
       WithLp.ofLp_sum, Finset.sum_apply]
     apply Finset.sum_congr rfl
     intro t _
     exact congrArg (fun v : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q)) ↦
       c t * v σ) (hA t)
+
+/-- On a large square, realize the specific assembled vector with additive shift bonds. -/
+theorem exists_windowState_tensor [NeZero m] (hL : 3 * m ≤ L) (hw : 1 ≤ w)
+    (hm : 8 * w ≤ m) (hq : 2 ≤ q)
+    (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))) (hΩ : ‖Ω‖ = 1) :
+    ∃ A : Tensor (squareLatticeGraph L L) q,
+      (∀ e, 0 < A.bondDim e ∧ A.bondDim e ≤ m * q ^ (9 * m ^ 2 / 2)) ∧
+      pepsVector A = windowState hL hw hm hq Ω hΩ := by
+  exact exists_markedSum_tensor hL (by omega : w < m) hq
+    (fun t i ↦ purifiedTile hw hm hq t i Ω hΩ)
 
 /-- On a nonempty open square any vector has an exact snake PEPS, with bond bounded by
 `q^⌊L²/2⌋`, including the one-site case. -/
