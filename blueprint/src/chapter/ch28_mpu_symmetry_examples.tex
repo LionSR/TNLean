@@ -1106,11 +1106,19 @@
     $((1,2),(3,4))$. These are unitary gates with normalized half factors
     satisfying the open standard-form equation. For the two blocked families,
     the half factors and gates are those of the source factors of
-    Lemma~\ref{thm:threeMPU_normalized_source_gates}. For $U_1$ and the
-    unblocked $U_3$, the one-site tensor is read as a pair of spins and
-    decomposed directly; as recorded in \cite{gap:mpu_shift_supplied_standard_forms}, these decompositions are not identified with the
-    standard form of
-    Definition~\ref{SF}.
+    Lemma~\ref{thm:threeMPU_normalized_source_gates}, with canonical-form-II
+    weight $\rho=d^{-2}\Id_{d^2}$
+    (Lemma~\ref{lem:mpu_shift_u1_source_cut_identification}). For $U_1$, the
+    pair-site tensor coincides with the two-site block of the one-spin identity
+    tensor and the decomposition coincides with its Definition~\ref{SF}
+    source-cut standard form
+    (Lemma~\ref{lem:mpu_shift_u1_source_cut_identification}). For the unblocked
+    $U_3$, the one-site tensor is read as a pair of spins and decomposed
+    directly; when $d>1$ it cannot arise as the two-site block of any
+    single-spin tensor, and blocking once recovers the source-cut gates
+    $(u_3^{(2)},v_3^{(2)})$
+    (Lemma~\ref{lem:mpu_shift_unblocked_translation_obstruction}; see
+    \cite{gap:mpu_shift_supplied_standard_forms}).
     % Source lines: paper_v2.tex 2002--2042.
 \end{lemma}
 
@@ -1272,9 +1280,15 @@
         \widetilde u_2 & =\Id\otimes\Id, &
         \widetilde v_2 & =\mathbb S.
     \end{align}
-    The one-site tensors are read as pairs of spins and decomposed directly;
-    as recorded in \cite{gap:mpu_shift_supplied_standard_forms}, these decompositions are not identified with the standard form of
-    Definition~\ref{SF}.
+    The one-site tensors are read as pairs of spins and decomposed directly.
+    When $d>1$, neither unblocked tensor arises as the two-site block of any
+    single-spin tensor
+    (Lemma~\ref{lem:mpu_shift_unblocked_translation_obstruction}); blocking once
+    yields Definition~\ref{SF} source-cut standard forms whose gates are the
+    two-block gates of $(\widetilde u_1,\widetilde v_1)$ and
+    $(\widetilde u_2,\widetilde v_2)$
+    (Lemma~\ref{lem:mpu_shift_tilde_source_cut_standard_forms}; see
+    \cite{gap:mpu_shift_supplied_standard_forms}).
     % Source lines: paper_v2.tex 2087--2099.
 \end{lemma}
 
@@ -1313,6 +1327,253 @@
         =\delta_{\ell,\ell'},
     \end{align}
     since $d$ pairs $(i,a)$ satisfy $a=i$ and $d$ pairs $(b,i)$ satisfy $b=i$.
+\end{proof}
+
+\begin{lemma}[Output-leg unitary transport of simplicity, canonical form II, and source factors]
+    \label{lem:mpu_ket_left_mul_source_transport}
+    \lean{MPOTensor.doubleLayerTensor_ketLeftMul,
+        MPOTensor.IsMPUSimple.ketLeftMul,
+        MPOTensor.IsMPUCanonicalFormII.ketLeftMul,
+        MPOTensor.rightRank_ketLeftMul,
+        MPOTensor.leftRank_ketLeftMul,
+        MPOTensor.SourceFactors.ketLeftMul,
+        MPOTensor.SourceFactors.sourceU_ketLeftMul_apply,
+        MPOTensor.SourceFactors.sourceV_ketLeftMul_apply}
+    \leanok
+    \uses{def:mpu_simple,def:mpu_canonical_form_ii,def:mpu_weighted_source_factors,def:mpu_source_uv}
+    Let $\mathcal U$ be an MPO tensor on a finite physical alphabet of size $d$
+    with bond dimension $D$, and let $Q$ be a unitary $d\times d$ matrix acting
+    on the output leg by $(Q\mathcal U)^{ij}=\sum_k Q_{ik}\mathcal U^{kj}$.
+    \begin{enumerate}
+        \item The physical-adjoint double layer is invariant:
+              $W(Q\mathcal U)=W(\mathcal U)$. In particular, if $\mathcal U$ is
+              simple then $Q\mathcal U$ is simple.
+        \item If $\mathcal U$ is in canonical form II with diagonal trace-one
+              fixed matrix $\rho$, then $Q\mathcal U$ is in canonical form II
+              with the same fixed matrix $\rho$.
+        \item Both source ranks are preserved,
+              $r(Q\mathcal U)=r(\mathcal U)$ and
+              $\ell(Q\mathcal U)=\ell(\mathcal U)$, and any explicit
+              source-cut factorization $(X_1,Y_1,Z_1,X_2,Y_2,Z_2)$ of
+              $\mathcal U$ with weight $\rho$ transports to a source-cut
+              factorization of $Q\mathcal U$ with the same weight $\rho$ via
+              \begin{align}
+                  X_1' & =(Q\otimes\Id_D)X_1, & X_2' & =(\Id_D\otimes Q)X_2,
+              \end{align}
+              leaving $Y_1,Y_2,Z_1,Z_2$ unchanged. Its source gates satisfy
+              \begin{align}
+                  u(Q\mathcal U) & =u(\mathcal U),             &
+                  v(Q\mathcal U) & =(Q\otimes Q)v(\mathcal U).
+              \end{align}
+    \end{enumerate}
+    % Source lines: paper_v2.tex 269--281, 363--374, 479--543, 1295--1332, 2046--2062.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpu_simple,def:mpu_canonical_form_ii,def:mpu_weighted_source_factors,def:mpu_source_uv,thm:threeMPU2_chain_formulas}
+    For any output pair $(i,k)$,
+    \begin{align}
+        \sum_j (Q\mathcal U)^{\sharp,ij}\otimes(Q\mathcal U)^{jk}
+         & =\sum_{n,m}\Bigl(\sum_j Q^\dagger_{nj}Q_{jm}\Bigr)
+        \mathcal U^{\sharp,in}\otimes\mathcal U^{mk}
+        =\sum_m \mathcal U^{\sharp,im}\otimes\mathcal U^{mk},
+    \end{align}
+    using $Q^\dagger Q=\Id$, so the double layer is unchanged and simplicity is
+    preserved. On the flattened physical space, $Q$ acts as the physical
+    unitary $Q\otimes\Id$, which leaves the transfer map of every canonical
+    block (hence irreducibility, spectral radius, primitivity, and the fixed
+    point $\rho$) and left-canonical normalization invariant. For the source
+    cuts,
+    \begin{align}
+        M_1(Q\mathcal U) & =(Q\otimes\Id_D)M_1(\mathcal U),  &
+        M_2(Q\mathcal U) & =(\Id_D\otimes Q)M_2(\mathcal U).
+    \end{align}
+    Left multiplication by a unitary matrix preserves matrix rank, giving
+    $r(Q\mathcal U)=r(\mathcal U)$ and $\ell(Q\mathcal U)=\ell(\mathcal U)$.
+    Replacing $(X_1,X_2)$ by $((Q\otimes\Id_D)X_1,(\Id_D\otimes Q)X_2)$
+    preserves both cut factorizations and both right inverses, satisfies
+    $(Q^\dagger\otimes\Id_D)(\Id\otimes\rho)(Q\otimes\Id_D)=\Id\otimes\rho$
+    and $(\Id_D\otimes Q^\dagger)(\Id_D\otimes Q)=\Id$, keeps $u=Y_2\mathbin{-}Y_1$
+    unchanged, and transforms $v=X_1\mathbin{-}X_2$ to $(Q\otimes Q)v$.
+\end{proof}
+
+\begin{lemma}[Source-cut identification of $U_1$ and canonical-form-II weights of $U_2,U_3$]
+    \label{lem:mpu_shift_u1_source_cut_identification}
+    \lean{MPOTensor.reindexPhysical_shiftPairPhysicalEquiv_shiftExampleU₁,
+        MPOTensor.shiftExampleU₁StandardForm_eq_identitySourceFactors,
+        MPOTensor.shiftExampleU₁BlockedStandardForm_eq_sourceFactors,
+        MPOTensor.shiftExampleU₂_exists_canonicalFormII_weight,
+        MPOTensor.shiftExampleU₃_exists_canonicalFormII_weight}
+    \leanok
+    \uses{threeMPU,SF,def:mpu_shift_trace_weight,def:threeMPU_supplied_source_factors,thm:threeMPU_supplied_decompositions,prop:U2-U3-trivial-conjugation}
+    Assume $d>0$.
+    \begin{enumerate}
+        \item Reading the one-site tensor of $U_1$ on pairs of $d$-dimensional
+              spins identifies it literally with the two-site block of the
+              simple canonical-form-II bond-one identity tensor on $\C^d$,
+              whose fixed matrix is $\rho=1$. Both half factors and both gates
+              $u_1=v_1=\Id_d\otimes\Id_d$ of
+              Lemma~\ref{thm:threeMPU_supplied_decompositions} coincide entrywise
+              with the explicit source-cut factorization of the one-spin
+              identity tensor.
+        \item Likewise, at the two-site block $(U_1)_2$, the simple
+              canonical-form-II tensor $U_1$ has fixed matrix $\rho=1$, and the
+              blocked standard form of
+              Lemma~\ref{prop:U2-U3-trivial-conjugation} coincides entrywise
+              with the tensor-product source-cut factorization of $U_1$.
+        \item Both counterpropagating shift tensors $U_2$ and $U_3$ admit
+              canonical-form-II presentations whose fixed matrix is
+              $\rho=d^{-2}\Id_{d^2}$, matching the weight of their
+              trace-normalized source factors in
+              Lemma~\ref{thm:threeMPU_normalized_source_gates}.
+    \end{enumerate}
+    % Source lines: paper_v2.tex 603--622, 2009--2034.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:threeMPU_supplied_source_factors,thm:threeMPU_supplied_decompositions,thm:threeMPU_supplied_source_gates_one,thm:mpu_shift_public_index_values,thm:mpu_identity_index}
+    For any spin pairs $(i_0,i_1)$ and $(j_0,j_1)$, the bond-one entry of $U_1$
+    is $\delta_{i_0,j_0}\delta_{i_1,j_1}$, which is also the entry of the
+    two-site block of the bond-one identity tensor on $\C^d$. Any $1\times 1$
+    matrix of trace one equals $1$, so the canonical-form-II weights of the
+    one-spin identity tensor and of $U_1$ equal $1$. Direct coordinate
+    evaluation shows that the half factors and source gates of
+    Definition~\ref{def:threeMPU_supplied_source_factors} match the displayed
+    identity decompositions at both the unblocked and two-site blocked levels.
+    Finally, the right shift has canonical-form-II weight $d^{-1}\Id_d$
+    (Lemma~\ref{thm:mpu_shift_public_index_values}); physical adjunction
+    preserves this weight and tensor products multiply weights, giving
+    $(d^{-1}\Id_d)\otimes(d^{-1}\Id_d)=d^{-2}\Id_{d^2}$ for $U_2$ and $U_3$.
+\end{proof}
+
+\begin{lemma}[Trace-normalized source factors and blocked standard forms of $\widetilde U_1$ and $\widetilde U_2$]
+    \label{lem:mpu_shift_tilde_source_cut_standard_forms}
+    \lean{MPOTensor.shiftExampleTildeU₁CanonicalFormII,
+        MPOTensor.shiftExampleTildeU₁CanonicalFormII_rho,
+        MPOTensor.shiftExampleTildeU₁_isMPUSimple,
+        MPOTensor.shiftExampleTildeU₂_exists_canonicalFormII_weight,
+        MPOTensor.shiftExampleTildeU₂_isMPUSimple,
+        MPOTensor.shiftExampleTildeU₁PaperSourceFactors,
+        MPOTensor.shiftExampleTildeU₂PaperSourceFactors,
+        MPOTensor.shiftExampleTildeU₁LeftRankEquiv,
+        MPOTensor.shiftExampleTildeU₁RightRankEquiv,
+        MPOTensor.shiftExampleTildeU₂LeftRankEquiv,
+        MPOTensor.shiftExampleTildeU₂RightRankEquiv,
+        MPOTensor.shiftExampleTildeU₁Paper_sourceU_fourSpin_apply,
+        MPOTensor.shiftExampleTildeU₁Paper_sourceV_fourSpin_apply,
+        MPOTensor.shiftExampleTildeU₂Paper_sourceU_fourSpin_apply,
+        MPOTensor.shiftExampleTildeU₂Paper_sourceV_fourSpin_apply,
+        MPOTensor.shiftExampleTildeU₁BlockedStandardForm,
+        MPOTensor.shiftExampleTildeU₁BlockedStandardForm_normalized,
+        MPOTensor.shiftExampleTildeU₂BlockedStandardForm,
+        MPOTensor.shiftExampleTildeU₂BlockedStandardForm_normalized}
+    \leanok
+    \uses{threeMPU2,SF,def:mpu_simple,def:mpu_canonical_form_ii,def:mpu_weighted_source_factors,def:mpu_supplied_two_site_standard_form,def:mpu_shift_trace_weight}
+    Assume $d>0$. Both swap-transformed tensors $\widetilde U_1=\mathbb S U_1$
+    and $\widetilde U_2=\mathbb S U_2$ are simple and in canonical form II,
+    with trace-one fixed matrices $\rho_1=1$ and $\rho_2=d^{-2}\Id_{d^2}$
+    respectively. Transporting the trace-normalized source factors of $U_1$ and
+    $U_2$ through the local swap $\mathbb S$ yields trace-normalized source
+    factors for $\widetilde U_1$ and $\widetilde U_2$ whose four-spin source
+    gates are
+    \begin{align}
+        \widetilde u_1^{(2)} & =\mathbb S\otimes\mathbb S,     &
+        \widetilde v_1^{(2)} & =\Id\otimes\Id,                   \\
+        \widetilde u_2^{(2)} & =\Id\otimes\mathbb S\otimes\Id, &
+        \widetilde v_2^{(2)} & =\Id\otimes\mathbb S\otimes\Id.
+    \end{align}
+    Pulling back these source factors produces Definition~\ref{SF} two-site
+    standard forms of $(\widetilde U_1)_2$ and $(\widetilde U_2)_2$ with
+    normalized half factors and these exact four-spin source gates.
+    % Source lines: paper_v2.tex 603--622, 2046--2062, 2087--2099.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:mpu_ket_left_mul_source_transport,lem:mpu_shift_u1_source_cut_identification,thm:mpu_shift_blocked_source_index_values,thm:threeMPU_normalized_source_gates,thm:threeMPU_supplied_source_gates_one,thm:mpu_source_u_open_two_site,thm:threeMPU_four_spin_matrix_unitarity}
+    Since $\mathbb S$ is unitary,
+    Lemma~\ref{lem:mpu_ket_left_mul_source_transport} carries simplicity,
+    canonical form II with the fixed matrices of
+    Lemma~\ref{lem:mpu_shift_u1_source_cut_identification}, and the
+    trace-normalized source factors of $U_1$ and $U_2$ to $\widetilde U_1$ and
+    $\widetilde U_2$. Under this transport, $u$ is unchanged and $v$ is
+    left-multiplied by $\mathbb S\otimes\mathbb S$. For $\widetilde U_1$,
+    relabelling each intermediate spin pair $(a,b)\mapsto(b,a)$ moves the
+    factor $\mathbb S\otimes\mathbb S$ from $v$ to $u$, yielding
+    $\widetilde u_1^{(2)}=\mathbb S\otimes\mathbb S$ and
+    $\widetilde v_1^{(2)}=\Id\otimes\Id$. For $\widetilde U_2$,
+    Lemma~\ref{thm:threeMPU_normalized_source_gates} gives
+    $\widetilde u_2^{(2)}=u_2^{(2)}=\Id\otimes\mathbb S\otimes\Id$ and
+    \begin{align}
+        \widetilde v_2^{(2)}
+         & =(\mathbb S\otimes\mathbb S)v_2^{(2)}
+        =(\mathbb S\otimes\mathbb S)^2(\Id\otimes\mathbb S\otimes\Id)
+        =\Id\otimes\mathbb S\otimes\Id.
+    \end{align}
+    As in Lemma~\ref{thm:threeMPU_supplied_decompositions}, pulling back
+    $X_1,X_2$ along these intermediate-rank bijections yields the open
+    two-site standard-form contractions and preserves both source-factor
+    normalizations.
+\end{proof}
+
+\begin{lemma}[One-site translation obstruction and two-block gate matching for $U_3$, $\widetilde U_1$, and $\widetilde U_2$]
+    \label{lem:mpu_shift_unblocked_translation_obstruction}
+    \lean{MPOTensor.shiftBlockedSourceGates_eq_twoBlockGates,
+        MPOTensor.shiftExampleU₃_not_mpo_blockOp_two,
+        MPOTensor.shiftExampleTildeU₁_not_mpo_blockOp_two,
+        MPOTensor.shiftExampleTildeU₂_not_mpo_blockOp_two}
+    \leanok
+    \uses{threeMPU,threeMPU2,SF,def:mpu_printed_two_block_gates,thm:threeMPU_supplied_decompositions,thm:threeMPU2_supplied_decompositions,lem:mpu_shift_tilde_source_cut_standard_forms}
+    Let $d\in\N$.
+    \begin{enumerate}
+        \item For the displayed unblocked gate pairs
+              $(u_3,v_3)=(\mathbb S,\mathbb S)$,
+              $(\widetilde u_1,\widetilde v_1)=(\mathbb S,\Id\otimes\Id)$, and
+              $(\widetilde u_2,\widetilde v_2)=(\Id\otimes\Id,\mathbb S)$, the
+              two-block gates $(v_{23}(u\otimes u),v_{23})$ of
+              Definition~\ref{def:mpu_printed_two_block_gates} equal the
+              four-spin source gates of $(U_3)_2$, $(\widetilde U_1)_2$, and
+              $(\widetilde U_2)_2$ from
+              Lemmas~\ref{thm:threeMPU_normalized_source_gates}
+              and~\ref{lem:mpu_shift_tilde_source_cut_standard_forms}.
+        \item Whenever $d>1$, none of the unblocked pair-site tensors $U_3$,
+              $\widetilde U_1$, or $\widetilde U_2$ generates the same
+              positive-length periodic operators as the two-site block
+              $\mathcal W_2$ of any single-spin tensor $\mathcal W$ on $\C^d$,
+              of any bond dimension.
+    \end{enumerate}
+    In particular, for $d>1$, Definition~\ref{SF} forces blocking once from
+    these one-site two-spin tensors to their two-site blocks $(U_3)_2$,
+    $(\widetilde U_1)_2$, and $(\widetilde U_2)_2$, resolving
+    \cite{gap:mpu_shift_supplied_standard_forms}.
+    % Source lines: paper_v2.tex 603--622, 1657--1674, 2009--2034, 2087--2099.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:threeMPU_chain_formulas,thm:threeMPU2_chain_formulas,def:mpo_rotate_config,def:mpu_printed_two_block_gates}
+    For part~(1), placing $\mathbb S$ on the middle pair of four spins is
+    $\Id\otimes\mathbb S\otimes\Id$ and placing $\Id\otimes\Id$ is the
+    four-spin identity, so $(v_{23}(u\otimes u),v_{23})$ evaluates directly to
+    $((\Id\otimes\mathbb S\otimes\Id)(\mathbb S\otimes\mathbb S),
+        \Id\otimes\mathbb S\otimes\Id)$,
+    $(\mathbb S\otimes\mathbb S,\Id\otimes\Id)$, and
+    $(\Id\otimes\mathbb S\otimes\Id,\Id\otimes\mathbb S\otimes\Id)$ for the
+    three pairs.
+
+    For part~(2), for any single-spin tensor $\mathcal W$ and any $N>0$, the
+    periodic operator $\operatorname{MPO}_N(\mathcal W_2)$ equals
+    $\operatorname{MPO}_{2N}(\mathcal W)$ in flattened $2N$-spin coordinates
+    and is therefore invariant under the one-spin cyclic shift
+    $R_{2N}$ on $(\C^d)^{\otimes 2N}$. Choose distinct basis labels
+    $0,1\in\{0,\ldots,d-1\}$. For $U_3$ at $N=3$, the configuration pair
+    $(\sigma,\tau)=(100000,000010)$ satisfies $(U_3^{(3)})_{\sigma,\tau}=1$,
+    whereas $(U_3^{(3)})_{R_6\sigma,R_6\tau}=0$ because the odd-site shift
+    fails at site~$0$. For $\widetilde U_1$ at $N=2$, the pair
+    $(\sigma,\tau)=(1000,0100)$ gives $(\widetilde U_1^{(2)})_{\sigma,\tau}=1$
+    and $(\widetilde U_1^{(2)})_{R_4\sigma,R_4\tau}=0$. For $\widetilde U_2$
+    at $N=2$, the pair $(\sigma,\tau)=(1000,0001)$ gives
+    $(\widetilde U_2^{(2)})_{\sigma,\tau}=1$ and
+    $(\widetilde U_2^{(2)})_{R_4\sigma,R_4\tau}=0$. In every case, equality
+    with $\operatorname{MPO}_N(\mathcal W_2)$ implies $0=1$, a contradiction.
 \end{proof}
 
 \input{chapter/ch28_mpu_swap_symmetry_transport}

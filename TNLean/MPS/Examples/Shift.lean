@@ -18,6 +18,7 @@ import TNLean.MPS.Examples.Shift.ShiftNormalizedSourceFactors
 import TNLean.MPS.Examples.Shift.ShiftPaperSourceFactors
 import TNLean.MPS.Examples.Shift.ShiftPublicIndex
 import TNLean.MPS.Examples.Shift.ShiftSourceBlockedFormulas
+import TNLean.MPS.Examples.Shift.ShiftSourceCutIdentification
 import TNLean.MPS.Examples.Shift.ShiftSourceFactors
 import TNLean.MPS.Examples.Shift.ShiftSourceGateFormulas
 import TNLean.MPS.Examples.Shift.ShiftSourceRanks
@@ -41,7 +42,8 @@ the left shift, and the two-spin families `U₁ = I ⊗ I`, `U₂ = T† ⊗ T`,
 (arXiv:1703.09188, lines 1980–2001), together with the swap-transformed families `𝕊^{⊗N} Uᵢ` of
 equation `threeMPU2` (lines 2046–2062). The modules compute the source ranks at every blocking
 and the indices `log₂ d`, `-log₂ d` and `0` (lines 2037–2041), give two-site decompositions with
-supplied gates realizing `eq:SF_u1_u3`, `eq:uv2_U2` and `eq:uv2_U3` (a scope restriction,
+supplied gates realizing `eq:SF_u1_u3`, `eq:uv2_U2`, `eq:uv2_U3`, and `SFu1u3`, together with
+Definition `SF` source-cut identifications for every family (resolved in
 `docs/paper-gaps/mpu_shift_supplied_standard_forms.tex`), and prove Propositions
 `prop:U2-U3-trivial-conjugation` and `prop:U2-U3-trivial-tr-transpose`, the latter as strict
 equivalence under adjunction and under transposition. Lemma `lemma:sym-trafo-swap` is
