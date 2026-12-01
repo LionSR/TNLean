@@ -35,22 +35,23 @@ On a ring of $N$ sites the state is
 where $\otimes_g$ is the graded tensor product; the state has odd fermion
 parity~\cite[Section~II.B.4]{Cirac2021Matrix}.
 
-\paragraph{Scope.} As recorded in~\cite{gap:rmp_kitaev_chain_bosonic_scope},
-the results below concern the ordinary contraction of the matrices, which
-gives the coefficients of~(\ref{eq:kitaev_chain_state}) in the ordered graded
-product basis, whereas graded contraction rules and graded injectivity lie
-outside the scope of these results.
-
-The boundary twist enters as $\tr(YA^{i_1}\cdots A^{i_N})$.
+The ordinary matrix contraction gives the coefficients
+of~(\ref{eq:kitaev_chain_state}) in the ordered graded product basis:
 Lemma~\ref{thm:kitaev_amplitudes} and
 Corollary~\ref{cor:kitaev_parity_supports} compute both twisted and
 untwisted coefficients and their parity supports, while
 Lemma~\ref{lem:kitaev_open_boundary} relates the four open-boundary closures.
-Lemmas~\ref{thm:kitaev_not_normal} and \ref{thm:kitaev_two_injective}
-establish non-normality of the ordinary matrix tensor and decompose its
-twisted contraction into a sum of two injective bond-dimension-one sectors;
-as noted in \cite{gap:rmp_kitaev_chain_bosonic_scope}, these are statements
-about the ungraded contraction rather than graded injectivity.
+Lemmas~\ref{thm:kitaev_not_normal} and~\ref{thm:kitaev_two_injective}
+establish non-normality of the ungraded matrix tensor and decompose its
+twisted contraction into a sum of two injective bond-dimension-one sectors.
+Subsections~\ref{subsec:kitaev_graded_mps}--\ref{subsec:kitaev_stacking} then
+develop the $\Z_2$-graded fermionic matrix product state framework
+of~\cite{Bultinck2017FermionicMPS}, prove graded irreducibility and odd-type
+graded injectivity of the Kitaev-chain tensor, verify that the bosonic
+summands $a_\pm$ mix fermion parities, and reduce the graded tensor product
+of two Kitaev chains to an even-type graded-injective tensor of bond
+dimension two, resolving the former bosonic-only scope restriction
+recorded in~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
 
 
 \begin{definition}[Twisted periodic amplitude]\label{def:kitaev_twisted_coeff}
@@ -234,4 +235,570 @@ contraction is the equal superposition of even-parity configurations.
     \leanok
     Conjugating $\sigma^x$ by $X$ gives $X\sigma^xX^{-1}=\sigma^y$, and
     $i\sigma^y=Y$.
+\end{proof}
+
+\subsection{Fermionic $\Z_2$-graded matrix product states}\label{subsec:kitaev_graded_mps}
+
+Following~\cite[Section~II]{Bultinck2017FermionicMPS}, we endow the physical
+index set $\alpha$ and the finite virtual index set $\beta$ with
+$\Z_2$-gradings and record the parity, translation, irreducibility, and
+graded-injectivity properties of even $\Z_2$-graded matrix product state
+tensors.
+
+\begin{definition}[Parity signs, Koszul sign, and virtual parity operator]%
+    \label{def:graded_parity_operator}
+    \lean{MPSTensor.paritySign, MPSTensor.koszulSign, MPSTensor.wordParity,
+        MPSTensor.parityMatrix}
+    \leanok
+    For $z\in\Z/2\Z$, write $(-1)^z\in\{1,-1\}$ for its parity sign, and for
+    $a,b\in\Z/2\Z$ define the Koszul exchange sign
+    \begin{align}
+        \kappa(a,b) = (-1)^{ab}.
+        \label{eq:kitaev_koszul_sign}
+    \end{align}
+    Given a physical grading $p_{\mathrm{phys}}:\alpha\to\Z/2\Z$ and a word
+    $w=(i_1,\ldots,i_N)$, its total parity is
+    $|w|=\sum_{k=1}^N p_{\mathrm{phys}}(i_k)\in\Z/2\Z$. Given a virtual
+    grading $p_{\mathrm{virt}}:\beta\to\Z/2\Z$, the virtual parity operator is
+    the diagonal matrix
+    \begin{align}
+        \mc{P} = \diag\bigl((-1)^{p_{\mathrm{virt}}(a)}\bigr)_{a\in\beta}.
+        \label{eq:kitaev_parity_matrix}
+    \end{align}
+\end{definition}
+
+\begin{definition}[Even $\Z_2$-graded MPS tensor and odd virtual matrix]%
+    \label{def:graded_mps_tensor}
+    \lean{MPSTensor.IsGradedMPSTensor, MPSTensor.IsOddGradedMatrix}
+    \leanok
+    \uses{def:mps_tensor, def:graded_parity_operator}
+    Let $A=(A^i)_{i\in\alpha}$ be a family of matrices on $\C^\beta$ and let
+    $\mc{P}$ be the virtual parity operator~(\ref{eq:kitaev_parity_matrix}).
+    Following~\cite[Section~II.A--II.B]{Bultinck2017FermionicMPS}, $A$ is an
+    \emph{even $\Z_2$-graded MPS tensor} if
+    \begin{align}
+        \mc{P}A^i\mc{P} = (-1)^{|i|}A^i \qquad \text{for all } i\in\alpha,
+        \label{eq:kitaev_parity_property}
+    \end{align}
+    where $|i|=p_{\mathrm{phys}}(i)$. A virtual matrix $Y\in M_\beta(\C)$ is
+    \emph{odd} if $\mc{P}Y\mc{P}=-Y$.
+\end{definition}
+
+\begin{lemma}[Parity involution and word grading]\label{lem:graded_mps_word_parity}
+    \lean{MPSTensor.parityMatrix_mul_self,
+        MPSTensor.IsGradedMPSTensor.parityMatrix_mul,
+        MPSTensor.IsGradedMPSTensor.evalWord_conj}
+    \leanok
+    \uses{def:graded_mps_tensor, def:eval_word}
+    The virtual parity operator satisfies $\mc{P}^2=\Id$. If $A$ is an even
+    $\Z_2$-graded MPS tensor, then $\mc{P}A^i=(-1)^{|i|}A^i\mc{P}$ for every
+    $i\in\alpha$ and
+    \begin{align}
+        \mc{P}A^w\mc{P} = (-1)^{|w|}A^w
+        \label{eq:kitaev_word_parity_conj}
+    \end{align}
+    for every word $w=(i_1,\ldots,i_N)$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The diagonal entries of $\mc{P}$ satisfy $((-1)^{|a|})^2=1$, giving
+    $\mc{P}^2=\Id$. Right-multiplying~(\ref{eq:kitaev_parity_property}) by
+    $\mc{P}$ gives $\mc{P}A^i=(-1)^{|i|}A^i\mc{P}$. Induction on $w$ using
+    $\mc{P}(MN)\mc{P}=(\mc{P}M\mc{P})(\mc{P}N\mc{P})$ and
+    $(-1)^{|i|+|w|}=(-1)^{|i|}(-1)^{|w|}$ yields~(\ref{eq:kitaev_word_parity_conj}).
+\end{proof}
+
+\begin{definition}[Graded periodic contractions and global physical parity]%
+    \label{def:graded_periodic_contractions}
+    \lean{MPSTensor.gradedCoeff, MPSTensor.gradedMPV,
+        MPSTensor.twistedGradedCoeff, MPSTensor.twistedGradedMPV,
+        MPSTensor.physicalParityAction}
+    \leanok
+    \uses{def:graded_parity_operator, def:eval_word}
+    Following~\cite[Section~II.A--II.B]{Bultinck2017FermionicMPS}, for a tensor
+    $A=(A^i)_{i\in\alpha}$ on $\C^\beta$ and a virtual matrix $Y\in M_\beta(\C)$,
+    define the even-parity and $Y$-twisted periodic amplitudes of a word $w$ by
+    \begin{align}
+        c_{\mathrm{even}}(w) = \tr(\mc{P}A^w),
+        \qquad
+        c_{Y}(w) = \tr(YA^w),
+        \label{eq:kitaev_graded_coeffs}
+    \end{align}
+    with corresponding length-$N$ periodic vectors $\psi_{\mathrm{even}}(\sigma)
+        = c_{\mathrm{even}}(\sigma)$ and $\psi_Y(\sigma)=c_Y(\sigma)$ for
+    $\sigma:\{0,\ldots,N-1\}\to\alpha$. The global physical parity operator
+    acts on any $N$-site amplitude vector $\psi$ by
+    $(P_{\mathrm{phys}}\psi)(\sigma)=(-1)^{|\sigma|}\psi(\sigma)$.
+\end{definition}
+
+\begin{lemma}[Physical parity eigenvalues of graded periodic states]%
+    \label{lem:graded_periodic_parity_eigenvalues}
+    \lean{MPSTensor.IsGradedMPSTensor.gradedCoeff_eq_zero_of_odd,
+        MPSTensor.IsGradedMPSTensor.physicalParityAction_gradedMPV,
+        MPSTensor.IsGradedMPSTensor.twistedGradedCoeff_eq_zero_of_even,
+        MPSTensor.IsGradedMPSTensor.physicalParityAction_twistedGradedMPV}
+    \leanok
+    \uses{def:graded_mps_tensor, def:graded_periodic_contractions}
+    Let $A$ be an even $\Z_2$-graded MPS tensor and let $Y$ be an odd virtual
+    matrix. Then:
+    \begin{enumerate}
+        \item $c_{\mathrm{even}}(w)=0$ whenever $|w|=1$, and
+              $P_{\mathrm{phys}}\psi_{\mathrm{even}}=\psi_{\mathrm{even}}$
+              for every $N$;
+        \item $c_Y(w)=0$ whenever $|w|=0$, and
+              $P_{\mathrm{phys}}\psi_Y=-\psi_Y$ for every $N$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:graded_mps_word_parity}
+    By~(\ref{eq:kitaev_word_parity_conj}), $\mc{P}^2=\Id$, and cyclicity of the
+    trace,
+    \begin{align}
+        (-1)^{|w|}\tr(\mc{P}A^w)
+        = \tr(\mc{P}^2 A^w\mc{P})
+        = \tr(A^w\mc{P})
+        = \tr(\mc{P}A^w),
+        \notag
+    \end{align}
+    which proves~(1). Likewise, using $\mc{P}Y\mc{P}=-Y$,
+    \begin{align}
+        (-1)^{|w|}\tr(YA^w)
+        = -\tr\bigl((\mc{P}Y\mc{P})(\mc{P}A^w\mc{P})\bigr)
+        = -\tr(\mc{P}YA^w\mc{P})
+        = -\tr(YA^w),
+        \notag
+    \end{align}
+    which proves~(2).
+\end{proof}
+
+\begin{lemma}[Fermionic periodic translation sign rules]%
+    \label{lem:graded_periodic_translation_rules}
+    \lean{MPSTensor.IsGradedMPSTensor.gradedCoeff_cons_eq_append,
+        MPSTensor.IsGradedMPSTensor.gradedCoeff_fermionic_shift,
+        MPSTensor.twistedGradedCoeff_cons_eq_append,
+        MPSTensor.IsGradedMPSTensor.twistedGradedCoeff_fermionic_shift}
+    \leanok
+    \uses{def:graded_mps_tensor, def:graded_periodic_contractions}
+    Following~\cite[Appendix~A]{Bultinck2017FermionicMPS}, let $A$ be an even
+    $\Z_2$-graded MPS tensor, $i\in\alpha$, and $w$ a word. Then
+    \begin{align}
+        \tr(\mc{P}A^i A^w)
+        = (-1)^{|i|}\tr(\mc{P}A^w A^i)
+        = (-1)^{|i||w|}\tr(\mc{P}A^w A^i).
+        \label{eq:kitaev_even_translation}
+    \end{align}
+    Moreover, if $Y$ commutes with every $A^j$, then
+    $\tr(YA^iA^w)=\tr(YA^wA^i)$; if in addition $Y$ is odd, then
+    \begin{align}
+        \tr(YA^i A^w) = (-1)^{|i||w|}\tr(YA^w A^i).
+        \label{eq:kitaev_odd_translation}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:graded_mps_word_parity, lem:graded_periodic_parity_eigenvalues}
+    Using $\mc{P}A^i=(-1)^{|i|}A^i\mc{P}$ and trace cyclicity yields the first
+    equality in~(\ref{eq:kitaev_even_translation}). When $|i|+|w|=0$ we have
+    $|w|=|i|$ in $\Z/2\Z$, so $(-1)^{|i|}=(-1)^{|i||w|}$; when $|i|+|w|=1$,
+    both sides vanish by Lemma~\ref{lem:graded_periodic_parity_eigenvalues}(1).
+    When $YA^i=A^iY$, trace cyclicity directly gives $\tr(YA^iA^w)=\tr(YA^wA^i)$.
+    When $Y$ is also odd, both sides of~(\ref{eq:kitaev_odd_translation}) vanish
+    if $|i|+|w|=0$ by Lemma~\ref{lem:graded_periodic_parity_eigenvalues}(2),
+    while if $|i|+|w|=1$ then $|i||w|=0$ so $(-1)^{|i||w|}=1$.
+\end{proof}
+
+\begin{definition}[Graded invariant projection and graded irreducibility]%
+    \label{def:graded_irreducible}
+    \lean{MPSTensor.HasGradedInvariantProj, MPSTensor.IsGradedIrreducible}
+    \leanok
+    \uses{def:graded_parity_operator, def:mps_tensor}
+    Following~\cite[Section~II.C]{Bultinck2017FermionicMPS}, a tensor $A$ on
+    $\C^\beta$ admits a \emph{graded invariant projection} if there exists an
+    orthogonal projection $P\in M_\beta(\C)$ with $P\neq 0$, $P\neq\Id$,
+    $P\mc{P}=\mc{P}P$, and $A^iP=PA^iP$ for every $i\in\alpha$. The tensor $A$
+    is \emph{graded-irreducible} if no such projection exists.
+\end{definition}
+
+\begin{definition}[Even subspace and commutant of a virtual matrix]%
+    \label{def:graded_commutant_subspaces}
+    \lean{MPSTensor.evenMatrixSubspace, MPSTensor.matrixCommutant,
+        MPSTensor.evenCommutantSubspace}
+    \leanok
+    \uses{def:graded_parity_operator}
+    Given a virtual grading $p_{\mathrm{virt}}:\beta\to\Z/2\Z$ and
+    $Y\in M_\beta(\C)$, define the $\C$-linear subspaces
+    \begin{align}
+        \mc{M}_0    & = \{M\in M_\beta(\C) : \mc{P}M\mc{P}=M\},
+        \qquad
+        \mc{C}(Y) = \{M\in M_\beta(\C) : MY=YM\},
+        \notag                                                  \\
+        \mc{A}_0(Y) & = \mc{M}_0 \cap \mc{C}(Y).
+        \label{eq:kitaev_even_commutant}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Graded splitting and graded trace on the commutant of an odd involution]%
+    \label{lem:odd_commutant_splitting}
+    \lean{MPSTensor.matrixCommutant_eq_sup_even_odd,
+        MPSTensor.trace_parityMatrix_mul_eq_zero_of_mem_matrixCommutant}
+    \leanok
+    \uses{def:graded_mps_tensor, def:graded_commutant_subspaces}
+    Let $Y\in M_\beta(\C)$ be odd ($\mc{P}Y\mc{P}=-Y$) and satisfy $Y^2=c\Id$
+    for a scalar $c\neq 0$. Then:
+    \begin{enumerate}
+        \item the commutant splits as the graded direct sum
+              \begin{align}
+                  \mc{C}(Y) = \mc{A}_0(Y) \oplus Y\mc{A}_0(Y);
+                  \label{eq:kitaev_commutant_direct_sum}
+              \end{align}
+        \item every $M\in\mc{C}(Y)$ satisfies $\tr(\mc{P}M)=0$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:graded_mps_word_parity}
+    For any $M\in\mc{C}(Y)$, conjugating $MY=YM$ by $\mc{P}$ shows that
+    $M'=\mc{P}M\mc{P}$ also commutes with $Y$. Setting
+    $M_0=\tfrac12(M+M')\in\mc{A}_0(Y)$, $M_1=\tfrac12(M-M')$, and
+    $N_0=c^{-1}YM_1\in\mc{A}_0(Y)$ gives $M=M_0+YN_0$. Conversely,
+    $Y\mc{A}_0(Y)\subseteq\mc{C}(Y)$, and any matrix in
+    $\mc{A}_0(Y)\cap Y\mc{A}_0(Y)$ is simultaneously even and odd under
+    conjugation by $\mc{P}$, hence zero. For~(2), using $Y\mc{P}=-\mc{P}Y$,
+    $MY=YM$, and $Y^2=c\Id$,
+    \begin{align}
+        c\tr(\mc{P}M) = \tr(\mc{P}MY^2) = \tr(Y\mc{P}MY) = -\tr(\mc{P}MY^2)
+        = -c\tr(\mc{P}M),
+        \notag
+    \end{align}
+    so $2c\tr(\mc{P}M)=0$ and hence $\tr(\mc{P}M)=0$ since $c\neq 0$.
+\end{proof}
+
+\begin{definition}[Even-type and odd-type graded injectivity]%
+    \label{def:graded_injective}
+    \lean{MPSTensor.IsEvenGradedInjective, MPSTensor.IsOddGradedInjective,
+        MPSTensor.IsGradedInjective}
+    \leanok
+    \uses{def:graded_mps_tensor, def:injective, def:graded_commutant_subspaces}
+    Following~\cite[Section~II.C]{Bultinck2017FermionicMPS}, an even
+    $\Z_2$-graded MPS tensor $A$ on $\C^\beta$ is:
+    \begin{enumerate}
+        \item \emph{even-type graded-injective} if $\spn\{A^i:i\in\alpha\}=M_\beta(\C)$;
+        \item \emph{odd-type graded-injective} if there exist an odd virtual
+              matrix $Y\in M_\beta(\C)$ and a scalar $c\neq 0$ with $Y^2=c\Id$
+              such that $\spn\{A^i:i\in\alpha\}=\mc{C}(Y)=\mc{A}_0(Y)\oplus Y\mc{A}_0(Y)$;
+        \item \emph{graded-injective} if it is either even-type or odd-type
+              graded-injective.
+    \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Graded injectivity implies graded irreducibility]%
+    \label{thm:graded_injective_irreducible}
+    \lean{MPSTensor.isGradedIrreducible_of_isIrreducibleFamily,
+        MPSTensor.IsEvenGradedInjective.isGradedIrreducible,
+        MPSTensor.IsOddGradedInjective.isGradedIrreducible,
+        MPSTensor.IsGradedInjective.isGradedIrreducible}
+    \leanok
+    \uses{def:graded_irreducible, def:graded_injective, def:irreducible_tensor}
+    Every bosonic-irreducible tensor is graded-irreducible for every virtual
+    grading. Moreover, every even-type or odd-type graded-injective tensor is
+    graded-irreducible.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:graded_mps_word_parity}
+    Any graded invariant projection is in particular a bosonic invariant
+    projection, giving the first claim. Let $P$ satisfy $P\neq 0$, $P\neq\Id$,
+    $P\mc{P}=\mc{P}P$, and $A^iP=PA^iP$ for all $i$. By linearity,
+    $(\Id-P)MP=0$ for every $M\in\spn\{A^i\}$. In the even-type case this holds
+    for every matrix unit $E_{bc}$, yielding $(\Id-P)_{ab}P_{cd}=0$ for all
+    $a,b,c,d$, contradicting $P\neq 0,\Id$. In the odd-type case with witness
+    $Y$ ($Y^2=c\Id$, $c\neq 0$), set $P_\pm=\tfrac12(\Id\pm\mc{P})$. Then
+    $P_++P_-=\Id$, $P_+^2=P_+$, $P_-P_+=0$, $P_\pm P=PP_\pm$, and
+    $P_\pm Y=YP_\mp$. For any matrix unit $E=E_{ab}$ and $E_0=P_+EP_+$, the
+    symmetrized matrix $M=E_0+c^{-1}YE_0Y$ lies in $\mc{C}(Y)$ and satisfies
+    $P_+MP_+=P_+EP_+$, hence
+    \begin{align}
+        \bigl((\Id-P)P_+\bigr)E(P_+P)
+        = P_+\bigl((\Id-P)MP\bigr)P_+ = 0.
+        \label{eq:kitaev_odd_irred_bilin}
+    \end{align}
+    If $P_+P=0$, then $(\Id-P)YP=0$ implies
+    $Y(PP_-)=P(YP_-)P=(PP_+)YP=0$, whence $PP_-=c^{-1}Y^2(PP_-)=0$ and
+    $P=P(P_++P_-)=0$. Otherwise $P_+P\neq 0$, so~(\ref{eq:kitaev_odd_irred_bilin})
+    forces $(\Id-P)P_+=0$, i.e.\ $PP_+=P_+$; then
+    $(\Id-P)P_-Y=(\Id-P)YPP_+=0$ gives $(\Id-P)P_-=0$ and hence
+    $\Id-P=(\Id-P)(P_++P_-)=0$, contradicting $P\neq\Id$.
+\end{proof}
+
+\begin{lemma}[Consequences of odd-type graded injectivity]%
+    \label{lem:odd_graded_injective_consequences}
+    \lean{MPSTensor.IsOddGradedInjective.gradedCoeff_eq_zero,
+        MPSTensor.IsOddGradedInjective.not_isNormal,
+        MPSTensor.IsOddGradedInjective.wordSpan_eq}
+    \leanok
+    \uses{def:graded_injective, def:graded_periodic_contractions,
+        def:normal, def:word_span}
+    Let $A$ be odd-type graded-injective on a nonempty virtual space $\C^\beta$
+    with odd witness $Y$. Then:
+    \begin{enumerate}
+        \item $c_{\mathrm{even}}(w)=\tr(\mc{P}A^w)=0$ for every word $w$;
+        \item $A$ is not normal as a bosonic MPS tensor;
+        \item the word span satisfies $\wordspn{N}{A}=\mc{C}(Y)$ for every
+              $N\ge 1$.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:odd_commutant_splitting, lem:graded_mps_word_parity}
+    Every $A^i$ commutes with $Y$, hence every word product $A^w$ lies in
+    $\mc{C}(Y)$, so $\tr(\mc{P}A^w)=0$ by
+    Lemma~\ref{lem:odd_commutant_splitting}(2). The linear functional
+    $M\mapsto\tr(\mc{P}M)$ therefore vanishes on $\wordspn{N}{A}$ for every
+    $N$, yet evaluates to $\tr(\mc{P}^2)=|\beta|\neq 0$ on $\mc{P}$, proving
+    that $A$ is not normal. Because $\mc{C}(Y)$ is a unital subalgebra
+    containing $\spn\{A^i\}=\wordspn{1}{A}$, induction on $N\ge 1$ gives
+    $\wordspn{N}{A}=\mc{C}(Y)$.
+\end{proof}
+
+\subsection{Odd-type graded injectivity and parity mixing of the Kitaev chain}%
+\label{subsec:kitaev_graded_injective}
+
+\begin{definition}[Spinless-fermion grading]\label{def:kitaev_parity}
+    \lean{MPSTensor.kitaevParity}
+    \leanok
+    Define the single-site $\Z_2$-grading $p_K:\{0,1\}\to\Z/2\Z$ by
+    $p_K(0)=0$ and $p_K(1)=1$.
+\end{definition}
+
+\begin{theorem}[Odd-type graded injectivity of the Kitaev chain]%
+    \label{thm:kitaev_odd_graded_injective}
+    \lean{MPSTensor.parityMatrix_kitaevParity,
+        MPSTensor.kitaevTensor_isGradedMPSTensor,
+        MPSTensor.kitaevTwist_isOddGradedMatrix,
+        MPSTensor.kitaevTensor_span_eq_matrixCommutant,
+        MPSTensor.kitaevTensor_isOddGradedInjective,
+        MPSTensor.kitaevTensor_isGradedInjective,
+        MPSTensor.kitaevTensor_isGradedIrreducible,
+        MPSTensor.kitaevTensor_gradedCoeff_eq_zero}
+    \leanok
+    \uses{def:kitaev_tensor, def:kitaev_parity, def:graded_injective,
+        def:graded_irreducible, def:graded_periodic_contractions}
+    Equip both the physical and virtual spaces of the Kitaev-chain tensor
+    $A=(A^0,A^1)=(\Id,Y)$ with the grading $p_K$ of
+    Definition~\ref{def:kitaev_parity}, so that the virtual parity operator is
+    $\mc{P}=\diag(1,-1)=\sigma^z$. Then:
+    \begin{enumerate}
+        \item $A$ is an even $\Z_2$-graded MPS tensor and $Y$ is odd
+              ($\sigma^z Y\sigma^z=-Y$);
+        \item $\spn\{A^0,A^1\}=\mc{C}(Y)\cong\C\ell_1$, so $A$ is odd-type
+              graded-injective (and hence graded-injective) and
+              graded-irreducible;
+        \item the even-parity periodic contraction vanishes identically:
+              \begin{align}
+                  \tr(\sigma^z A^w) = 0 \qquad \text{for every word } w.
+                  \label{eq:kitaev_even_contraction_zero}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:kitaev_twist_sq, thm:graded_injective_irreducible,
+        lem:odd_graded_injective_consequences}
+    Direct $2\times 2$ matrix multiplication verifies $\mc{P}=\sigma^z$,
+    $\sigma^z A^i\sigma^z=(-1)^{|i|}A^i$, and $\sigma^z Y\sigma^z=-Y$. For
+    $M\in\MN{2}$, the condition $MY=YM$ is equivalent to $M_{00}=M_{11}$ and
+    $M_{10}=-M_{01}$, i.e.\ $M=M_{00}\Id+M_{01}Y\in\spn\{A^0,A^1\}$, proving
+    $\spn\{A^0,A^1\}=\mc{C}(Y)$. Since $Y^2=-\Id$ (Lemma~\ref{lem:kitaev_twist_sq}),
+    $A$ is odd-type graded-injective; graded irreducibility and
+    (\ref{eq:kitaev_even_contraction_zero}) then follow from
+    Theorem~\ref{thm:graded_injective_irreducible} and
+    Lemma~\ref{lem:odd_graded_injective_consequences}(1).
+\end{proof}
+
+\begin{lemma}[Parity mixing of the bosonic Kitaev summands]%
+    \label{lem:kitaev_bosonic_parity_mixing}
+    \lean{MPSTensor.physicalParityAction_kitaevParity_eq_prod_pauliZ,
+        MPSTensor.kitaevSectorTensor_not_parity_eigenstate}
+    \leanok
+    \uses{def:kitaev_parity, def:graded_periodic_contractions,
+        thm:kitaev_two_injective}
+    On $N$ spinless fermions, the global physical parity operator acts by
+    $(P_{\mathrm{phys}}\psi)(\sigma)=\bigl(\prod_{k=0}^{N-1}\sigma^z_{\sigma_k,\sigma_k}\bigr)\psi(\sigma)$.
+    For every scalar $c\neq 0$ and every $N\ge 1$---in particular for both
+    bosonic summands $a_\pm=a_{\pm i}$ of~(\ref{eq:kitaev_sum_two_injective})---the
+    periodic vector of $a_c$ is not an eigenstate of $P_{\mathrm{phys}}=(\sigma^z)^{\otimes N}$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Since $\sigma^z_{i,i}=(-1)^{p_K(i)}$, the product formula follows by
+    induction on the word. If $P_{\mathrm{phys}}\psi_{a_c}=\lambda\psi_{a_c}$
+    at length $N\ge 1$, evaluating on $\sigma_0=(0,\ldots,0)$ (even parity,
+    amplitude $1$) forces $\lambda=1$, whereas evaluating on
+    $\sigma_1=(1,0,\ldots,0)$ (odd parity, amplitude $c$) gives $-c=\lambda c=c$,
+    hence $2c=0$, contradicting $c\neq 0$.
+\end{proof}
+
+\subsection{Graded tensor product and stacking two Kitaev chains}%
+\label{subsec:kitaev_stacking}
+
+\begin{definition}[$\Z_2$-graded tensor product of MPS tensors]%
+    \label{def:graded_tensor_product}
+    \lean{MPSTensor.prodParity, MPSTensor.gradedTensorProd,
+        MPSTensor.interleaveKoszulSign}
+    \leanok
+    \uses{def:graded_parity_operator, def:mps_tensor}
+    Given gradings $p_1:\alpha_1\to\Z/2\Z$ and $p_2:\alpha_2\to\Z/2\Z$, the
+    product grading on $\alpha_1\times\alpha_2$ is
+    $p_{12}(x_1,x_2)=p_1(x_1)+p_2(x_2)$. Following
+    \cite[Section~II.D]{Bultinck2017FermionicMPS}, the
+    \emph{$\Z_2$-graded tensor product} $A\otimes_g B$ of tensors
+    $A:\alpha_1\to M_{\beta_1}(\C)$ and $B:\alpha_2\to M_{\beta_2}(\C)$ has
+    entries
+    \begin{align}
+        (A\otimes_g B)^{(i,j)}_{(\alpha,\gamma),(\beta,\delta)}
+        = (-1)^{|\gamma||i|} A^i_{\alpha\beta} B^j_{\gamma\delta}.
+        \label{eq:kitaev_graded_tensor_prod}
+    \end{align}
+    For a word $w=((i_1,j_1),\ldots,(i_N,j_N))$, the interleaving Koszul sign
+    is
+    \begin{align}
+        \sigma_{\mathrm{int}}(w) = \prod_{1\le a < b\le N} (-1)^{|j_a||i_b|}.
+        \label{eq:kitaev_interleave_sign}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Graded tensor product contraction factorization]%
+    \label{lem:graded_tensor_product_contraction}
+    \lean{MPSTensor.gradedTensorProd_isGradedMPSTensor,
+        MPSTensor.gradedTensorProd_evalWord,
+        MPSTensor.gradedTensorProd_gradedCoeff,
+        MPSTensor.gradedTensorProd_twistedGradedCoeff}
+    \leanok
+    \uses{def:graded_mps_tensor, def:graded_periodic_contractions,
+        def:graded_tensor_product}
+    Let $A$ and $B$ be even $\Z_2$-graded MPS tensors with virtual parity
+    operators $\mc{P}_1$ and $\mc{P}_2$, and for a word $w$ of pairs let $w_1$
+    and $w_2$ be its first and second projections. Then:
+    \begin{enumerate}
+        \item $A\otimes_g B$ is an even $\Z_2$-graded MPS tensor for the
+              product gradings;
+        \item $(A\otimes_g B)^w = \sigma_{\mathrm{int}}(w)\bigl(A^{w_1}\otimes
+                  (\mc{P}_2^{|w_1|} B^{w_2})\bigr)$;
+        \item $\tr\bigl((\mc{P}_1\otimes\mc{P}_2)(A\otimes_g B)^w\bigr)
+                  = \sigma_{\mathrm{int}}(w)\tr(\mc{P}_1 A^{w_1})\tr(\mc{P}_2 B^{w_2})$;
+        \item if $Y_1,Y_2$ are odd virtual matrices, then
+              \begin{align}
+                  \tr\Bigl(-\bigl(Y_1\otimes(\mc{P}_2 Y_2)\bigr)(A\otimes_g B)^w\Bigr)
+                  = \sigma_{\mathrm{int}}(w)\tr(Y_1 A^{w_1})\tr(Y_2 B^{w_2}).
+                  \label{eq:kitaev_odd_odd_factorization}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:graded_mps_word_parity, lem:graded_periodic_parity_eigenvalues}
+    By~(\ref{eq:kitaev_graded_tensor_prod}),
+    $(A\otimes_g B)^{(i,j)}=A^i\otimes(\mc{P}_2^{|i|}B^j)$, and
+    $\mc{P}_{12}=\mc{P}_1\otimes\mc{P}_2$. Conjugation by $\mc{P}_{12}$ then
+    factors across the Kronecker product, proving~(1). Using
+    $B^j\mc{P}_2^z=(-1)^{|j|z}\mc{P}_2^z B^j$ (from
+    Lemma~\ref{lem:graded_mps_word_parity}), induction on $w$ accumulates
+    $\sigma_{\mathrm{int}}(w)$ and proves~(2). Taking the trace against
+    $\mc{P}_1\otimes\mc{P}_2$ gives~(3) after splitting on $|w_1|$ (when
+    $|w_1|=1$, $\tr(\mc{P}_1 A^{w_1})=0$ by
+    Lemma~\ref{lem:graded_periodic_parity_eigenvalues}(1)). Likewise, taking
+    the trace against $-(Y_1\otimes(\mc{P}_2 Y_2))$ vanishes when $|w_1|=0$ by
+    Lemma~\ref{lem:graded_periodic_parity_eigenvalues}(2), and when $|w_1|=1$
+    the identity $(\mc{P}_2 Y_2)(\mc{P}_2 B^{w_2})=-Y_2 B^{w_2}$ cancels the
+    overall minus sign, proving~(\ref{eq:kitaev_odd_odd_factorization}).
+\end{proof}
+
+\begin{definition}[Reduced two-Kitaev tensor and parity-preserving gauge]%
+    \label{def:kitaev_double_reduced}
+    \lean{MPSTensor.kitaevDoubleReducedTensor, MPSTensor.kitaevDoubleGauge}
+    \leanok
+    \uses{def:kitaev_tensor}
+    Following~\cite[Section~II.D]{Bultinck2017FermionicMPS}, define the
+    bond-dimension-two tensor $R:\{0,1\}^2\to\MN{2}$ by
+    \begin{align}
+        R^{(0,0)} = \Id, \quad
+        R^{(1,1)} = -i\sigma^z, \quad
+        R^{(0,1)} = -i\sigma^x, \quad
+        R^{(1,0)} = Y.
+        \label{eq:kitaev_double_reduced}
+    \end{align}
+    Let $P_{\mathrm{CNOT}}$ be the permutation matrix on $\C^2\otimes\C^2$
+    sending $(u,v)\mapsto(u+v\bmod 2,u)$ and let
+    $U_2=\tfrac{1}{\sqrt 2}\begin{pmatrix}1&1\\-i&i\end{pmatrix}$. Define the
+    gauge matrix $W=P_{\mathrm{CNOT}}(U_2\otimes\Id)$.
+\end{definition}
+
+\begin{theorem}[Stacking two Kitaev chains yields an even-type graded-injective MPS]%
+    \label{thm:kitaev_double_even_graded_injective}
+    \lean{MPSTensor.kitaevDoubleReducedTensor_isEvenGradedInjective,
+        MPSTensor.kitaevDouble_gauge_blockDiagonal,
+        MPSTensor.kitaevDouble_twistedCoeff_eq_reduced_gradedCoeff}
+    \leanok
+    \uses{def:kitaev_tensor, def:kitaev_twisted_coeff, def:kitaev_parity,
+        def:graded_injective, def:graded_periodic_contractions,
+        def:graded_tensor_product, def:kitaev_double_reduced}
+    Let $A$ be the Kitaev-chain tensor and $R,W$ be as in
+    Definition~\ref{def:kitaev_double_reduced}. Then:
+    \begin{enumerate}
+        \item $R$ is an even-type graded-injective fermionic MPS tensor with
+              physical grading $p_K+p_K$ and virtual parity $\sigma^z$;
+        \item $W$ is unitary ($W^\dagger W=\Id$), preserves the virtual parity
+              ($W^\dagger(\sigma^z\otimes\sigma^z)W=\Id\otimes\sigma^z$),
+              transforms the odd-times-odd boundary closure via
+              $W^\dagger\bigl(-(Y\otimes(\sigma^z Y))\bigr)W=\sigma^z\otimes(i\sigma^z)$,
+              and block-diagonalizes the stacked tensor into
+              \begin{align}
+                  W^\dagger(A\otimes_g A)^{(i,j)}W
+                  = (\sigma^z)^j\otimes R^{(i,j)}
+                  \qquad \text{for all } (i,j)\in\{0,1\}^2;
+                  \label{eq:kitaev_double_block_diag}
+              \end{align}
+        \item for every word $w$ of pairs $(i_k,j_k)$ with projections $w_1,w_2$,
+              \begin{align}
+                  \sigma_{\mathrm{int}}(w)\tr(YA^{w_1})\tr(YA^{w_2})
+                  = 2i\,\tr(\sigma^z R^w).
+                  \label{eq:kitaev_double_amplitude_reduction}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:graded_tensor_product_contraction, thm:kitaev_odd_graded_injective,
+        lem:odd_commutant_splitting}
+    Direct $2\times 2$ evaluation verifies $\sigma^z R^{(i,j)}\sigma^z
+        =(-1)^{|i|+|j|}R^{(i,j)}$, and any $M\in\MN{2}$ expands explicitly as a
+    linear combination of $\{\Id,-i\sigma^z,-i\sigma^x,Y\}$, proving~(1).
+    Because $U_2^\dagger U_2=\Id$ and $U_2^\dagger Y U_2=-i\sigma^z$, conjugating
+    by $P_{\mathrm{CNOT}}$ permutes the entries of $\sigma^z\otimes\sigma^z$,
+    $-(Y\otimes(\sigma^z Y))$, and $(A\otimes_g A)^{(i,j)}$ into Kronecker
+    products whose first factor is $\Id$ or $\pm Y$, and conjugating the first
+    factor by $U_2$ yields~(2). For~(3), combining
+    (\ref{eq:kitaev_odd_odd_factorization}) with trace invariance under $W$ and
+    (\ref{eq:kitaev_double_block_diag}) gives
+    \begin{align}
+        \sigma_{\mathrm{int}}(w)\tr(YA^{w_1})\tr(YA^{w_2})
+        = i\,\tr\bigl(\sigma^z(\sigma^z)^{|w_2|}\bigr)\tr(\sigma^z R^w).
+        \notag
+    \end{align}
+    When $|w_2|=1$, $\tr((\sigma^z)^2)=\tr(\Id)=2$, giving
+    (\ref{eq:kitaev_double_amplitude_reduction}). When $|w_2|=0$,
+    $YR^{(i,j)}=(-1)^{|j|}R^{(i,j)}Y$ implies $R^w\in\mc{C}(Y)$, so
+    $\tr(\sigma^z R^w)=0$ by Lemma~\ref{lem:odd_commutant_splitting}(2), and
+    both sides of~(\ref{eq:kitaev_double_amplitude_reduction}) vanish.
 \end{proof}

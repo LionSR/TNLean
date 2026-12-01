@@ -57,13 +57,17 @@ For the project Ising bond-object twist motivated by arXiv:1606.00608:
 
 For the Kitaev chain of arXiv:2011.12127, Appendix A:
 
-- `rmp_kitaev_chain_bosonic_scope.tex` records that the review and
-  arXiv:1610.07849 describe the Kitaev-chain fixed point as a graded tensor
-  network, that only the ordinary contraction of the printed matrices is
-  formalized (closed-form twisted and untwisted amplitudes, their
-  complementary parity supports, bosonic reducibility and non-normality, and
-  the decomposition into two injective bond-dimension-one states), and
-  that the fermionic injectivity claim awaits graded tensor networks.
+- `rmp_kitaev_chain_bosonic_scope.tex` (scope restriction, resolved) records
+  the former bosonic-only restriction on the Kitaev-chain fixed point and its
+  resolution via `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`: the
+  $\mathbb{Z}_2$-graded MPS formalism of arXiv:1610.07849 (even graded tensors,
+  even/odd periodic contractions, physical parity eigenvalues, fermionic
+  translation sign rules, graded irreducibility, and even/odd graded
+  injectivity), odd-type graded injectivity and vanishing even-parity
+  contraction of `MPSTensor.kitaevTensor`, parity mixing of the bosonic
+  summands `a_±`, and the parity-preserving unitary reduction of two stacked
+  Kitaev chains to the bond-dimension-two even-type graded-injective tensor
+  `{1, -iσz, -iσx, Y}`.
 
 For the SPT fixed points of arXiv:2011.12127, Section III.A:
 

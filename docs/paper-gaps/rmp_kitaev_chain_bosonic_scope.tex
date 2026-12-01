@@ -3,12 +3,12 @@
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \input{command}
-\title{Kitaev Chain: the Bosonic Contraction of the Fixed-Point Matrices}
+\title{Kitaev Chain: Fermionic \texorpdfstring{$\mathbb{Z}_2$}{Z2}-Graded Matrix Product States and Graded Injectivity}
 \author{}
-\date{2026-09-25}
+\date{2026-12-01}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{What the sources print}
 Appendix~A of \cite{Cirac2021Matrix}, under ``The Kitaev chain'', describes the
@@ -31,65 +31,161 @@ where $\otimes_g$ is the graded tensor product; the review states that this
 state has odd parity and that, contrary to the bosonic case, the description is
 injective.\footnote{Source traceability:
     \path{Papers/2011.12127/TN-Review-main.tex}, lines 474--478.}
-The matrices and the extra $y$ in the periodic trace are those of
-\cite{Bultinck2017FermionicMPS}, which also notes that $Y$ commutes with every
-$A^i$, so that the matrices read as a bosonic matrix product state are
-reducible.\footnote{Source traceability:
-    \path{References/1610.07849/source/FermionicMPS.tex}, lines 264--289 and 372.}
-Section~III.A.4 of the review makes the bosonic claim explicitly: the
-matrices commute with $Y$, hence the matrix product state is non-injective
-and can be written as a sum of two injective matrix product states, each
-mixing even and odd fermion numbers.\footnote{Source traceability:
+The matrices and the extra $Y$ in the periodic trace are those of
+\cite{Bultinck2017FermionicMPS}, which develops the $\mathbb{Z}_2$-graded
+matrix product state formalism: even graded tensors
+$\mathcal{P}A^i\mathcal{P}=(-1)^{|i|}A^i$, even- and odd-parity periodic
+contractions with fermionic translation sign rules, graded irreducibility,
+even-type versus odd-type graded injectivity, and the $\mathbb{Z}_2$ stacking
+of two Kitaev chains into an even-type graded-injective tensor of bond
+dimension two.\footnote{Source traceability:
+    \path{References/1610.07849/source/FermionicMPS.tex}, lines 197--397 and
+    1111--1155.}
+Section~III.A.4 of \cite{Cirac2021Matrix} states the bosonic contrast
+explicitly: because $Y$ commutes with both $A^0$ and $A^1$, read as a bosonic
+matrix product state the tensor is non-injective and decomposes as a sum of two
+injective matrix product states, each mixing even and odd fermion
+numbers.\footnote{Source traceability:
     \path{Papers/2011.12127/TN-Review-main.tex}, lines 1261--1266.}
 
-\section{The restriction}
-The graded tensor product, the sign rules of the fermionic virtual
-contraction, and the graded notion of injectivity are not formalized. Every
-formal statement about this example concerns the ordinary contraction of the
-matrices~\eqref{eq:kitaev_tensor}. This is enough for the coefficients
-of~\eqref{eq:kitaev_state}: they are the ordinary traces $\tr(YA^{i_1}\cdots
-A^{i_N})$, taken relative to the ordered graded product basis. The statements
-proved are the following, with $k$ the number of letters equal to $1$ in the
-word $i_1\cdots i_N$.\footnote{Results: \leanid{MPSTensor.kitaevTensor},
+\section{The former bosonic-only restriction}
+The initial formalization in \path{TNLean/MPS/Examples/KitaevChain/Bosonic.lean}
+treated only the ordinary (ungraded) contraction of the
+matrices~\eqref{eq:kitaev_tensor}.\footnote{Bosonic results:
+    \leanid{MPSTensor.kitaevTensor},
     \leanid{MPSTensor.kitaevTensor_coeff},
     \leanid{MPSTensor.kitaevTwistedCoeff_eq},
     \leanid{MPSTensor.kitaevTensor_not_isNormal},
     \leanid{MPSTensor.kitaevTwistedCoeff_eq_add}.}
-\begin{enumerate}
-    \item $(A^1)^2=-\mathbb 1$, $A^1=Y$, and $Y$ commutes with $A^0$ and $A^1$.
-    \item $A^{i_1}\cdots A^{i_N}=Y^k$, hence
-    $\tr(A^{i_1}\cdots A^{i_N})=2(-1)^{k/2}$ for even $k$ and $0$ for odd $k$,
-    while $\tr(YA^{i_1}\cdots A^{i_N})=0$ for even $k$ and $2(-1)^{(k+1)/2}$
-    for odd $k$. Neither depends on the length $N$ beyond $k$.
-    \item The twisted amplitudes are supported exactly on odd $k$, the
-    bosonic counterpart of the odd parity in~\eqref{eq:kitaev_state}; the
-    untwisted amplitudes are supported exactly on even $k$.
-    \item For every word, the $(0,0)$ and $(1,1)$ entries of the product agree
-    and the $(0,1)$ and $(1,0)$ entries differ by a sign; these are the
-    bosonic counterparts of the open-boundary closures discussed in
-    \cite{Bultinck2017FermionicMPS}.
-    \item The vector $(1,i)$ is a common eigenvector of $A^0$ and $A^1$, the
-    projection onto the line it spans is a nontrivial invariant orthogonal
-    projection, and the tensor is neither injective nor normal as a bosonic
-    matrix product state. This is the ``bosonic case'' that the review
-    contrasts with the fermionic one; the fermionic injectivity claim is not
-    formalized.
-    \item With $a_c$ the tensor of bond dimension one with $a_c^0=1$ and
-    $a_c^1=c$, which is injective, and $a_\pm=a_{\pm i}$,
-    $\tr(YA^{i_1}\cdots A^{i_N})
-    =i\,a_+^{i_1}\cdots a_+^{i_N}-i\,a_-^{i_1}\cdots a_-^{i_N}$: the
-    twisted amplitudes are a sum of two injective matrix product states. The
-    statement that these two states are unphysical, because they mix fermion
-    parities, is a statement about the graded setting and is not formalized.
-\end{enumerate}
+While this captured the closed-form twisted amplitudes of~\eqref{eq:kitaev_state},
+their complementary parity supports, the open-boundary entry relations, bosonic
+reducibility and non-normality, and the decomposition
+\begin{align}
+    \tr(YA^{i_1}\cdots A^{i_N})
+    = i\,a_+^{i_1}\cdots a_+^{i_N} - i\,a_-^{i_1}\cdots a_-^{i_N}
+    \label{eq:kitaev_bosonic_decomp}
+\end{align}
+into bond-dimension-one injective tensors $a_\pm=a_{\pm i}$, it left the
+$\mathbb{Z}_2$-graded tensor-network formalism, the fermionic translation sign
+rules, graded irreducibility and odd-type graded injectivity of the Kitaev
+chain, parity mixing of $a_\pm$, and the stacking of two Kitaev chains
+unformalized.
 
-\section{Elimination plan}
-The restriction is lifted once graded tensor networks are formalized: a
-$\mathbb Z_2$-graded virtual space with parity operator $\operatorname{diag}(1,-1)$
-under which $A^0$ is even and $A^1$ is odd, the graded contraction, and the
-graded injectivity notion of \cite{Bultinck2017FermionicMPS}. The review's
-claim that the graded description is injective would then be stated against
-that notion.
+\section{Resolution via graded matrix product states}
+The restriction is completely resolved by
+\path{TNLean/MPS/Examples/KitaevChain/GradedMPS.lean}, which formalizes the
+$\mathbb{Z}_2$-graded matrix product state layer of
+\cite{Bultinck2017FermionicMPS} and proves all graded claims for the Kitaev
+chain:
+\begin{enumerate}
+    \item \textbf{Even $\mathbb{Z}_2$-graded tensors, contractions, and
+              translation sign rules.} For arbitrary $\mathbb{Z}_2$-gradings on
+          physical and virtual spaces with Koszul sign $(-1)^{|a||b|}$ and
+          diagonal virtual parity operator
+          $\mathcal{P}=\operatorname{diag}((-1)^{|\alpha|})$, an even graded
+          tensor satisfies
+          \begin{align}
+              \mathcal{P}A^i\mathcal{P} = (-1)^{|i|}A^i,
+              \label{eq:kitaev_gap_parity_prop}
+          \end{align}
+          and an odd virtual matrix satisfies $\mathcal{P}Y\mathcal{P}=-Y$.
+          The even-parity periodic contraction $\tr(\mathcal{P}A^w)$ has global
+          physical parity eigenvalue $+1$, while the $Y$-twisted contraction
+          $\tr(YA^w)$ has physical parity eigenvalue $-1$. Whenever $Y$
+          commutes with every $A^j$, the two contractions obey the fermionic
+          translation sign rules\footnote{Results:
+              \leanid{MPSTensor.parityMatrix},
+              \leanid{MPSTensor.koszulSign},
+              \leanid{MPSTensor.IsGradedMPSTensor},
+              \leanid{MPSTensor.IsOddGradedMatrix},
+              \leanid{MPSTensor.gradedMPV},
+              \leanid{MPSTensor.twistedGradedMPV},
+              \leanid{MPSTensor.IsGradedMPSTensor.physicalParityAction_gradedMPV},
+              \leanid{MPSTensor.IsGradedMPSTensor.physicalParityAction_twistedGradedMPV},
+              \leanid{MPSTensor.IsGradedMPSTensor.gradedCoeff_fermionic_shift},
+              \leanid{MPSTensor.IsGradedMPSTensor.twistedGradedCoeff_fermionic_shift}.}
+          \begin{align}
+              \tr(\mathcal{P}A^iA^w)
+               & = (-1)^{|i|}\tr(\mathcal{P}A^wA^i)
+              = (-1)^{|i||w|}\tr(\mathcal{P}A^wA^i),
+              \label{eq:kitaev_gap_even_shift}      \\
+              \tr(YA^iA^w)
+               & = \tr(YA^wA^i)
+              = (-1)^{|i||w|}\tr(YA^wA^i).
+              \label{eq:kitaev_gap_odd_shift}
+          \end{align}
+
+    \item \textbf{Graded irreducibility and even/odd graded injectivity.} A
+          tensor is graded-irreducible if it admits no nontrivial
+          parity-commuting invariant orthogonal projection ($P\mathcal{P}
+              =\mathcal{P}P$ and $A^iP=PA^iP$). It is even-type graded-injective
+          when $\operatorname{span}\{A^i\}=M_D(\C)$, and odd-type
+          graded-injective when $\operatorname{span}\{A^i\}=\mathcal{C}(Y)
+              =\mathcal{A}_0(Y)\oplus Y\mathcal{A}_0(Y)$ for an odd matrix $Y$ with
+          $Y^2=c\Id$ ($c\neq 0$). Both types imply graded irreducibility; for
+          odd-type tensors, every word span at length $N\ge 1$ equals
+          $\mathcal{C}(Y)$, $\tr(\mathcal{P}A^w)=0$ identically, and the tensor
+          is never bosonic-normal.\footnote{Results:
+              \leanid{MPSTensor.IsGradedIrreducible},
+              \leanid{MPSTensor.matrixCommutant_eq_sup_even_odd},
+              \leanid{MPSTensor.IsEvenGradedInjective},
+              \leanid{MPSTensor.IsOddGradedInjective},
+              \leanid{MPSTensor.IsGradedInjective},
+              \leanid{MPSTensor.IsGradedInjective.isGradedIrreducible},
+              \leanid{MPSTensor.IsOddGradedInjective.gradedCoeff_eq_zero},
+              \leanid{MPSTensor.IsOddGradedInjective.not_isNormal},
+              \leanid{MPSTensor.IsOddGradedInjective.wordSpan_eq}.}
+
+    \item \textbf{Kitaev chain: odd-type graded injectivity and parity mixing.}
+          Under the single-site grading $|0|=0$, $|1|=1$ with
+          $\mathcal{P}=\sigma^z$, the Kitaev-chain tensor~\eqref{eq:kitaev_tensor}
+          is an even $\mathbb{Z}_2$-graded tensor, $Y$ is odd,
+          $\operatorname{span}\{A^0,A^1\}=\mathcal{C}(Y)\cong\C\ell_1$, so the
+          tensor is odd-type graded-injective and graded-irreducible, and its
+          even-parity periodic contraction $\tr(\sigma^z A^w)$ vanishes for
+          every word $w$, leaving only the odd-parity twisted
+          state~\eqref{eq:kitaev_state}. Moreover, the physical parity operator
+          acts as $(\sigma^z)^{\otimes N}$, and for every $c\neq 0$ and
+          $N\ge 1$ the bosonic summand $a_c$ in~\eqref{eq:kitaev_bosonic_decomp}
+          is not an eigenstate of $(\sigma^z)^{\otimes N}$.\footnote{Results:
+              \leanid{MPSTensor.kitaevParity},
+              \leanid{MPSTensor.kitaevTensor_isGradedMPSTensor},
+              \leanid{MPSTensor.kitaevTensor_span_eq_matrixCommutant},
+              \leanid{MPSTensor.kitaevTensor_isOddGradedInjective},
+              \leanid{MPSTensor.kitaevTensor_isGradedInjective},
+              \leanid{MPSTensor.kitaevTensor_isGradedIrreducible},
+              \leanid{MPSTensor.kitaevTensor_gradedCoeff_eq_zero},
+              \leanid{MPSTensor.physicalParityAction_kitaevParity_eq_prod_pauliZ},
+              \leanid{MPSTensor.kitaevSectorTensor_not_parity_eigenstate}.}
+
+    \item \textbf{Stacking two Kitaev chains.} Defining the $\mathbb{Z}_2$-graded
+          tensor product
+          $(A\otimes_g B)^{(i,j)}_{(\alpha,\gamma),(\beta,\delta)}
+              =(-1)^{|\gamma||i|}A^i_{\alpha\beta}B^j_{\gamma\delta}$, word
+          evaluation and both even-times-even and odd-times-odd contractions
+          factor with the interleaving Koszul sign
+          $\sigma_{\mathrm{int}}(w)=\prod_{a<b}(-1)^{|j_a||i_b|}$. For two
+          Kitaev chains, the parity-preserving unitary
+          $W=P_{\mathrm{CNOT}}(U_2\otimes\Id)$ block-diagonalizes $A\otimes_g A$
+          into $(\sigma^z)^j\otimes R^{(i,j)}$, where
+          $R=\{\Id,-i\sigma^z,-i\sigma^x,Y\}$ is an even-type graded-injective
+          tensor of bond dimension two, and
+          \begin{align}
+              \sigma_{\mathrm{int}}(w)\tr(YA^{w_1})\tr(YA^{w_2})
+              = 2i\,\tr(\sigma^z R^w)
+              \label{eq:kitaev_gap_double_reduction}
+          \end{align}
+          for every word $w$ of pairs $(i_k,j_k)$.\footnote{Results:
+              \leanid{MPSTensor.gradedTensorProd},
+              \leanid{MPSTensor.gradedTensorProd_isGradedMPSTensor},
+              \leanid{MPSTensor.gradedTensorProd_evalWord},
+              \leanid{MPSTensor.gradedTensorProd_gradedCoeff},
+              \leanid{MPSTensor.gradedTensorProd_twistedGradedCoeff},
+              \leanid{MPSTensor.kitaevDoubleReducedTensor},
+              \leanid{MPSTensor.kitaevDoubleReducedTensor_isEvenGradedInjective},
+              \leanid{MPSTensor.kitaevDouble_gauge_blockDiagonal},
+              \leanid{MPSTensor.kitaevDouble_twistedCoeff_eq_reduced_gradedCoeff}.}
+\end{enumerate}
 
 \bibliographystyle{alpha}
 \bibliography{references}

@@ -4286,3 +4286,104 @@ Chapter 33 of the TNLean blueprint.
 |---|---|---|
 | `QuantumCircuit.IsQCccProtocol`, `QuantumCircuit.IsQCccPhaseEquivalent` (QICLean) | Fixed-block `QCcc` channel protocols (alternating bounded-depth local unitary layers and sequential one-measurement-per-site LOCC subcircuits) and the induced mutual asymptotic phase-equivalence relation with size-independent block count `k` | arXiv:2103.13367; closes `docs/paper-gaps/psc21_adaptive_channel_round_scope.tex` and resolves the enlarged-site vs. fixed-physical-port `QCcc` comparison in `docs/paper-gaps/psc21_local_channel_phase_scope.tex` (where only the separate `< 2q²` blocked-gate compilation remains open). |
 | `QuantumCircuit.cutSchmidtRank`, `QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock`, `QuantumCircuit.not_exists_uniform_portRing_depth_bound` (QICLean) | Bipartite cut Schmidt rank, environment rigidity, 1-block `QCcc` port-ring compilation of uniformly `B`-bounded protocols (`B ≤ d^k`), and quantitative separation between unbounded enlarged-site protocols and fixed-physical-port circuits | arXiv:2103.13367; closes `docs/paper-gaps/psc21_physical_port_simulation_scope.tex`. |
+
+## Fermionic $\mathbb{Z}_2$-graded matrix product states
+
+### `MPSTensor.IsGradedMPSTensor`
+
+- **Declaration:** `MPSTensor.IsGradedMPSTensor pPhys pVirt A : Prop` for
+  physical grading `pPhys : α → ZMod 2`, virtual grading `pVirt : β → ZMod 2`,
+  and tensor `A : MPTensor α β`.
+- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Meaning:** the diagonal virtual parity operator
+  $\mathcal{P}=\operatorname{diag}((-1)^{p_{\mathrm{virt}}(a)})$
+  (`MPSTensor.parityMatrix`) conjugates every letter according to its physical
+  parity: $\mathcal{P}A^i\mathcal{P}=(-1)^{p_{\mathrm{phys}}(i)}A^i$.
+- **Source:** Bultinck--Williamson--Haegeman--Verstraete 2017,
+  arXiv:1610.07849, `eq:parityproperty`,
+  `References/1610.07849/source/FermionicMPS.tex:226-228`.
+- **Sanctioned bridges:** `MPSTensor.IsGradedMPSTensor.evalWord_conj` lifts
+  parity conjugation to words;
+  `MPSTensor.IsGradedMPSTensor.physicalParityAction_gradedMPV` and
+  `MPSTensor.IsGradedMPSTensor.physicalParityAction_twistedGradedMPV` establish
+  global physical parity eigenvalues $+1$ and $-1$ for `MPSTensor.gradedMPV`
+  and `MPSTensor.twistedGradedMPV`;
+  `MPSTensor.IsGradedMPSTensor.gradedCoeff_fermionic_shift` and
+  `MPSTensor.IsGradedMPSTensor.twistedGradedCoeff_fermionic_shift` give the
+  Koszul-sign periodic translation rules;
+  `MPSTensor.gradedTensorProd_isGradedMPSTensor` gives closure under the
+  $\mathbb{Z}_2$-graded tensor product `MPSTensor.gradedTensorProd`.
+- **Caveat:** this is the even-tensor parity intertwining condition for a
+  chosen virtual parity basis in which $\mathcal{P}$ is diagonal; it does not
+  assume irreducibility or injectivity.
+
+### `MPSTensor.IsOddGradedMatrix`
+
+- **Declaration:** `MPSTensor.IsOddGradedMatrix pVirt Y : Prop` for
+  `pVirt : β → ZMod 2` and `Y : Matrix β β ℂ`.
+- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Meaning:** `Y` anticommutes with the diagonal virtual parity operator:
+  $\mathcal{P}Y\mathcal{P}=-Y$.
+- **Source:** arXiv:1610.07849, Section II.B,
+  `References/1610.07849/source/FermionicMPS.tex:236-260`.
+- **Sanctioned bridges:** `MPSTensor.matrixCommutant_eq_sup_even_odd` splits
+  `MPSTensor.matrixCommutant Y` as the graded direct sum
+  $\mathcal{A}_0(Y)\oplus Y\mathcal{A}_0(Y)$ whenever $Y^2=c\mathbb{1}$ with
+  $c\neq 0$; `MPSTensor.trace_parityMatrix_mul_eq_zero_of_mem_matrixCommutant`
+  proves $\operatorname{tr}(\mathcal{P}M)=0$ on the commutant;
+  `MPSTensor.kitaevTwist_isOddGradedMatrix` certifies `MPSTensor.kitaevTwist`.
+- **Caveat:** `IsOddGradedMatrix` does not by itself assume invertibility or
+  $Y^2=c\mathbb{1}$; those hypotheses are stated explicitly where needed.
+
+### `MPSTensor.HasGradedInvariantProj` and `MPSTensor.IsGradedIrreducible`
+
+- **Declarations:** `MPSTensor.HasGradedInvariantProj pVirt A : Prop` and
+  `MPSTensor.IsGradedIrreducible pVirt A : Prop` (defined as
+  `¬ HasGradedInvariantProj pVirt A`).
+- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Meaning:** `HasGradedInvariantProj` asserts the existence of a nontrivial
+  orthogonal projection $P\neq 0,\mathbb{1}$ commuting with $\mathcal{P}$ and
+  satisfying $A^iP=PA^iP$ for all $i$; `IsGradedIrreducible` rules out any such
+  parity-commuting invariant orthogonal projection.
+- **Source:** arXiv:1610.07849, Section II.C,
+  `References/1610.07849/source/FermionicMPS.tex:288-305`.
+- **Sanctioned bridges:** `MPSTensor.isGradedIrreducible_of_isIrreducibleFamily`
+  derives graded irreducibility from bosonic `Kraus.IsIrreducibleFamily`;
+  `MPSTensor.IsGradedInjective.isGradedIrreducible` derives it from graded
+  injectivity; `MPSTensor.kitaevTensor_isGradedIrreducible` applies it to
+  `MPSTensor.kitaevTensor` (which fails `Kraus.IsIrreducibleFamily` by
+  `MPSTensor.kitaevTensor_not_isIrreducibleFamily`).
+- **Caveat:** graded irreducibility is strictly weaker than bosonic
+  irreducibility because the invariant projection is required to commute with
+  $\mathcal{P}$.
+
+### `MPSTensor.IsEvenGradedInjective`, `MPSTensor.IsOddGradedInjective`, and `MPSTensor.IsGradedInjective`
+
+- **Declarations:** `MPSTensor.IsEvenGradedInjective pPhys pVirt A : Prop`,
+  `MPSTensor.IsOddGradedInjective pPhys pVirt A : Prop`, and
+  `MPSTensor.IsGradedInjective pPhys pVirt A : Prop` (their disjunction).
+- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Meaning:** `IsEvenGradedInjective` requires `IsGradedMPSTensor` together
+  with full matrix span `Kraus.IsInjective A` ($\operatorname{span}\{A^i\}=M_D(\mathbb{C})$);
+  `IsOddGradedInjective` requires `IsGradedMPSTensor` together with an odd
+  virtual matrix $Y$ (`IsOddGradedMatrix`) satisfying $Y^2=c\mathbb{1}$
+  ($c\neq 0$) whose commutant equals the letter span
+  $\operatorname{span}\{A^i\}=\mathcal{C}(Y)=\mathcal{A}_0(Y)\oplus Y\mathcal{A}_0(Y)$.
+- **Source:** arXiv:1610.07849, Section II.C,
+  `References/1610.07849/source/FermionicMPS.tex:339-352`;
+  arXiv:2011.12127, Section II.B.4,
+  `Papers/2011.12127/TN-Review-main.tex:475-478`.
+- **Sanctioned bridges:** `MPSTensor.IsEvenGradedInjective.isGradedIrreducible`,
+  `MPSTensor.IsOddGradedInjective.isGradedIrreducible`, and
+  `MPSTensor.IsGradedInjective.isGradedIrreducible` connect graded injectivity
+  to `MPSTensor.IsGradedIrreducible`;
+  `MPSTensor.IsOddGradedInjective.gradedCoeff_eq_zero`,
+  `MPSTensor.IsOddGradedInjective.not_isNormal`, and
+  `MPSTensor.IsOddGradedInjective.wordSpan_eq` give the vanishing even
+  contraction, bosonic non-normality, and length-$N$ word span $\mathcal{C}(Y)$;
+  `MPSTensor.kitaevTensor_isOddGradedInjective` and
+  `MPSTensor.kitaevDoubleReducedTensor_isEvenGradedInjective` instantiate the
+  odd and even cases for one and two stacked Kitaev chains.
+- **Caveat:** these are single-site (already blocked) graded-injectivity
+  predicates analogous to `Kraus.IsInjective` rather than an existentially
+  blocked graded-normality predicate.
