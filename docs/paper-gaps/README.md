@@ -83,12 +83,13 @@ For the SPT fixed points of arXiv:2011.12127, Section III.A:
   isometric deformation now cover the source path, using finite-range Knabe
   windows in place of Nachtergaele's estimate.
 - `spc11_spt_classification_continuous_realization.tex` (scope restriction,
-  open) compares the exact MPS phase condition and the injective endpoint
-  domain with the classification of arXiv:1010.3732, Section II.F. Every
-  clause matches the source except the continuous tensor realization of the
-  ground lines along the path, which the source derives from the gap and the
-  phase condition assumes; the endpoint domain is the source's standard-form
-  convention. The note gives the plan for the pointwise converse.
+  resolved) compares the exact MPS phase condition and the injective endpoint
+  domain with the classification of arXiv:1010.3732, Section II.F. The former
+  continuous-ambient-tensor hypothesis is removed via
+  `MPSTensor.PointwiseExactMPSGroundPath` and
+  `MPSTensor.IsSamePointwiseExactMPSGappedPhase` using variational ground-line
+  closedness (`HermitianGroundLineLimit.lean`), completing the source-faithful
+  SPT classification in `PointwiseExactMPSPhase.lean`.
 - `spc11_isometric_symmetry_unitary_virtual.tex` (scope restriction, resolved)
   records that preservation of an on-site symmetry along the isometric
   deformation of arXiv:1010.3732 was first derived from exact symmetry of the
@@ -137,19 +138,17 @@ For the two-dimensional PEPS examples of arXiv:2011.12127, Appendix A:
   bond, gives GHZ states on diagonal loops rather than the plaquette state,
   and that the plaquette state follows when each bond identifies the pair
   `(a, b)` at one end with `(b, a)` at the other.
-- `rmp_peps_czx_boundary_chain.tex` records the actual physical boundary
-  identification for CZX regions on tori of width and height at least three:
-  originally for positive proper bounded rectangles and now for all simple
-  dual-boundary regions (`SimpleDualBoundary`, including nonrectangular regions
-  such as the perimeter-8 L-shape witness `czxLShape` in
-  `CZXSimpleRegionBoundary.lean`, `CZXSimpleRegionSupport.lean`,
-  `CZXSimpleRegionDensity.lean`, `CZXSimpleRegionLShape.lean`). The
-  incident-only contraction has a faithful effective plaquette-spin basis,
-  intertwines the physical symmetry with the printed CZX operator, and has the
-  same support as the actual reduced density, of rank `2^P` even after trace
-  normalization; two-site boundary blocking gives a `ℤ₂` representation with
-  nonzero anomaly class. Nonzero spectral values, entropy, isometric
-  normalization, and multi-component or self-touching boundaries remain open.
+- `rmp_peps_czx_boundary_chain.tex` (resolved) records the physical boundary
+  identification for CZX regions on tori of width and height at least three
+  across `CZXSimpleRegion*.lean`, `CZXArbitraryRegionDensity.lean`, and
+  `CZXCylinderBoundary.lean`: exact arbitrary-region reduced density
+  `ρ_R^norm = 2^(-|∂_plaq R|) P_R`, isometric boundary-to-bulk embedding
+  `V_Rᴴ V_R = 1`, flat entanglement spectrum and exact Rényi/von Neumann
+  entropies `|∂_plaq R| log 2`, arbitrary-region on-site symmetry intertwining,
+  non-checkerboard open-region support equality (with explicit checkerboard
+  corner separation `czxCheckerboardCorner`), disjoint-union factorization,
+  full-width cylinder double-chain anomalous boundary symmetry
+  `O_W(A) ⊗ O_W(A)`, and `2 × 2` plaquette parent-Hamiltonian uniqueness.
 - `rmp_peps_quantum_double_g_isometry.tex` records that the formal notions of
   `G`-injectivity and `G`-isometry of arXiv:1001.3807 take the representation
   as a parameter and allow a positive factor in the isometry, because the
@@ -312,11 +311,13 @@ For the MPU symmetry-defect gauging paper:
   controlled-`Z` example the formal development proves the nontrivial combined
   `ℤ₂ × ℤ₂` projective class on the split-index tensor, its reduction-independent
   relative $L$-symbol class under the exact normal combined MPO family, path
-  invariance of that relative class along MPO-symmetric uniformly gapped exact
-  MPS ground paths (allowing varying minimal bond dimensions), and the resulting
-  blocking-invariant obstruction to connecting the split-index state and the
-  trivial product state within that path class. Deriving continuous exact MPS
-  realizations from an arbitrary gapped Hamiltonian path remains open.
+  invariance of that relative class along MPO-symmetric uniformly gapped
+  pointwise-normal bounded-bond MPS ground paths (with no continuous ambient
+  tensor family and no `N = 1` hypotheses, allowing varying minimal bond
+  dimensions), and the resulting blocking-invariant obstruction to connecting
+  the split-index state and the trivial product state within that path class.
+  Removing the interior exact-MPS ground-state hypothesis altogether remains
+  open.
 - `fbc25_truncated_symmetry_endpoint_unitarity_scope.tex` records that the
   all-length truncated-symmetry theorem proves unitarity between endpoint
   coordinate spaces, while the finite-group endpoint identifications
@@ -854,6 +855,17 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   `E_n(X) = r⁻² tr(Q_n X) Q_n` and the support projection is `P_n = Q_n`, so
   the uncompleted average `E_n(I − P_n)` vanishes at every positive length,
   while `I − P_n ≠ 0` for `r ≥ 2` and `n ≥ 2`.
+
+- `glm23_mixed_weak_hopf_realization.tex` (scope restriction, open) records
+  that an unital weak-Hopf realization cannot equal the zero-extended enlarged
+  mixed operator whenever `d₀ + d₁ > 0`, constructs the active-space weak-Hopf
+  realization from fusion data for arbitrary block counts `r ≥ 1`, and proves
+  the full Böhm–Nill–Szlachányi `C*`-weak-Hopf algebra axioms (both weak-unit
+  and weak-counit laws, all three antipode axioms, genuine non-unitality
+  `Δ_H(1_H) ≠ 1_H ⊗ 1_H`, integral convolution, and two-sided weak-Hopf Haar
+  invariance) on the canonical pair-groupoid witness alongside sharp
+  counterexamples. Higher action multiplicity (`m ≥ 2`), non-scalar endpoint
+  physical Gram matrices, and nonunital enlarged-space formulations remain open.
 
 - `glm23_reps3_z3_table.tex` records that the printed action of `ψ` in the
   `ℤ₃` phase of `Rep(S₃)` fails the representation identity, and that the
@@ -1970,16 +1982,32 @@ norm. It states the actual central replacement, its positive regional matrix,
 attained minimum and energy bound on the original ground space. Transfer to
 the generated soft target and the recursive energy invariant remain separate.
 
+## ALVV: regional soft-truncation residuals and parameter bounds
+
+[`alvv16_soft_regional_residuals.tex`](alvv16_soft_regional_residuals.tex)
+(scope restriction, open) records the corrected regional soft-truncation
+residuals for single-region and simultaneous five-region estimated-center
+replacements, the fixed-buffer and shrinking-buffer improving families, and the
+decoupled fourth-order calibration (`m = 4`, `t = 3ℓ`, `k = ℓ²`) recovering the
+sharp asymptotic bounds of Theorems 5.8 and 5.9 and the unrestricted regional
+energy bound `|ê_soft - e_P| < 1/2`. The literal restricted-to-`T̃_-` energy
+clause is refuted on a four-qubit gapped frustrated chain, and computational
+running time remains out of scope.
+
 ## ALVV: the efficient projector under low density
 
 [`alvv16_efficient_low_density_agsp.tex`](alvv16_efficient_low_density_agsp.tex)
 (scope restriction, open) quotes Theorem 5.9 (`t:aisgaplessefficient`) of Arad,
 Landau, Vazirani and Vidick, arXiv:1602.08828v2 (source lines 1424–1437, proof
-1439–1457), and records which of its clauses the formalized efficient soft
-low-density families cover. They give the window and improvement clauses for a
-fixed buffer. The shrinking buffer `μ / log n`, the bond bound `e^{Õ(log³ n)}`, the
-norm bound `Õ(log n / μ)` and the energy estimate within `1/2` are open. The
-qualifier `η₁ ≥ 2μ / log n` of Theorem `t:aisgapless` is not added as a hypothesis.
+1439–1457). Decoupling MPO precision from the family count now recovers the
+source's fourth-order soft truncation (`t' = 4`), the sharp asymptotic bounds
+`D ≤ exp(Õ((log n / μ) log³ q))`, `(D₀ + 2)^k ≤ exp(Õ(log³ n))`, and
+`‖Ĝ‖ = Õ(log n / μ)`, the removal of the lower band bound `3w ≤ η`, strict
+contraction `D¹²Δ < 10⁻⁵`, and the unrestricted regional energy bound
+`|ê_soft - e_P| < 1/2`. The literal restricted-to-`T̃_-` energy clause
+`|ε_M - ε̃_M| < 1/2` is refuted on a four-qubit gapped frustrated chain and
+replaced by the sharp ground-space bound `ε_M - ρ ≤ Re ⟨g, H̃_M g⟩ ≤ ε_M + 2 + ρ`.
+The computational running time remains out of scope.
 
 ## ALVV: the middle bond of the efficient Chebyshev projector
 
@@ -2007,7 +2035,9 @@ dependence. The printed theorem is not formalized; the existing normalized
 Hastings estimates are unaffected. The note proves a corrected estimate with
 the cutoff on interaction labels and a normalization by a lower energy bound;
 the soft-truncation matrix product operator of `lem:exp-approx-eff` is
-formalized through it, at scale three times the order. Tracked in [#9854](https://github.com/LionSR/TNLean/issues/9854)
+formalized through it, and the negative-swap chain refutes any
+chain-length-independent bond bound for the minimal physical-support selector
+at every `r ≥ 2`, `q ≥ 2`, `β > 0`. Tracked in [#9854](https://github.com/LionSR/TNLean/issues/9854)
 and [#9847](https://github.com/LionSR/TNLean/issues/9847).
 
 ## ALVV: the first energy estimate of soft truncation

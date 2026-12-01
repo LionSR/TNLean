@@ -9,11 +9,11 @@
 \title{Schuch--P\'erez-Garc{\'\i}a--Cirac SPT Classification: Continuous
     Tensor Realization of the Ground-State Path}
 \author{}
-\date{2026-11-04}
+\date{2026-12-01}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{What the source states}
 
@@ -34,8 +34,8 @@ parent Hamiltonians, all of which are interchangeable (lines~517--526).
 Section~II.F treats injective MPS, that is, unique ground states, after the
 standing reduction to standard form by blocking (lines~349--356 and
 807--818). It states that the phases are exactly labelled by the cohomology
-class of the virtual action $V_g$ in $U_g\mathcal P=\mathcal P(V_g\otimes\bar
-V_g)$ (lines~832--867). Equality of phases is the direct-sum interpolation
+class of the virtual action $V_g$ in
+$U_g\mathcal P=\mathcal P(V_g\otimes\bar{V_g})$ (lines~832--867). Equality of phases is the direct-sum interpolation
 (lines~870--921). Separation is proved only within MPS: ``there cannot be a
 smooth MPS path connecting two such states'' (lines~923--933), with the
 explicit caveat that the extension beyond MPS is only conjectured
@@ -45,12 +45,12 @@ The separation hypothesis concerns the Hamiltonian path. The proof is to
 ``show that along any well-behaved path $H_\gamma$, $\mathcal P_\gamma$ needs
 to change continuously'' (lines~938--941). It fixes $\gamma$, takes the unique
 ground state $|\mu[\mathcal P_\gamma]\rangle$ of $H_\gamma$ with $\mathcal
-P_\gamma$ in standard form (lines~957--960), proves continuity of the ground
+    P_\gamma$ in standard form (lines~957--960), proves continuity of the ground
 state from the gap (lines~961--989), and concludes: ``since $|\mu[\mathcal
-P_\gamma]\rangle$ is a polynomial in $\mathcal P_\gamma$, it follows that
+        P_\gamma]\rangle$ is a polynomial in $\mathcal P_\gamma$, it follows that
 $\mathcal P_\gamma$ can be chosen to be a continuous function of $\gamma$ as
 well'' (lines~989--991). Appendix~C then works with continuous $\mathcal
-P_\gamma$ in one virtual space whose support may grow (lines~2653--2717). The
+    P_\gamma$ in one virtual space whose support may grow (lines~2653--2717). The
 summary at lines~1069--1072 speaks of ``a smooth gapped path $H_\gamma$''. The
 symmetry-breaking subsection glosses a well-behaved path of MPS as one that
 ``yields a smooth and gapped path in the set of parent Hamiltonians''
@@ -140,61 +140,56 @@ The common blocking of the phase condition is the source's ``after an
 appropriate blocking''. No further statement for unblocked originals is
 needed.
 
-\section{Verdict}
+\section{Resolution}
 
-The forward direction is faithful. The formal construction produces every
-clause above, including the continuous tensor family, so it implies the
-source relation.\footnote{Formal declaration:
-    \leanid{MPSTensor.isSameExactMPSGappedPhase_of_isInjective_cohomologous}.}
-The converse is restricted. It assumes, through clause~8, that the ground
-lines of the gapped path have a continuous tensor realization in one bond
-dimension. The source asserts that this realization exists along every
-symmetric gapped path with unique MPS ground states. Its argument for that
-step is the remark that the MPS vector is a polynomial in the tensor, which
-gives continuity of the vector from the tensor but not the reverse. The
-blueprint theorem \path{thm:spt_classification} therefore stays
-\path{notready}. The explicit-domain theorems are recorded as
-scope-restricted entries whose statements name the continuous exact MPS
-phase condition.
+This scope restriction is now resolved. The source-faithful phase condition
+\leanid{MPSTensor.IsSamePointwiseExactMPSGappedPhase} replaces clause~8 by the
+pointwise data \leanid{MPSTensor.PointwiseExactMPSGroundPath} (clauses~6
+and~7 alone): a positive bond bound $M>0$ and, at every parameter
+$\gamma\in[0,1]$, a one-site injective tensor of positive bond dimension at
+most $M$ whose periodic vectors span the unique least-energy eigenspace of
+every ring Hamiltonian ($N\ge 2$), with no ambient tensor family and no
+continuity in $\gamma$.
 
-\section{Elimination plan}
-
-The source-faithful converse replaces clause~8 by the pointwise data of
-clauses~6 and~7: for every $\gamma$, a one-site injective tensor $A_\gamma$ of
-positive bond dimension at most $M$ whose periodic vectors span the
-least-energy eigenspace of every ring Hamiltonian, with no continuity in
-$\gamma$. The proof has three steps.
+The elimination plan above is formalized in three steps:
 \begin{enumerate}
-    \item Ground-line continuity. For a symmetric gapped interaction path
-          whose least-energy eigenspace is one-dimensional at every parameter,
-          show that its orthogonal projection is continuous in $\gamma$ for
-          every fixed $N\ge2$. This is finite-dimensional: the uniform gap
-          $\delta$ isolates the least eigenvalue, and the Riesz projection
-          around it depends continuously on the continuous Hamiltonian. This
-          is the source argument of lines~961--989.
-    \item Replace ambient continuity by line convergence. The current converse
-          uses continuity of the ambient family in two places: the common
-          physical character\footnote{Formal declaration:
-              \leanid{MPSTensor.ExactMPSGroundPath.exists_exact_symmetry}.}
-          and the local class stability along convergent
-          sequences.\footnote{Formal declaration:
-              \leanid{MPSTensor.eventually_cohomologousTo_of_continuousAt_bounded_unital_periodic_rays}.}
-          The character argument needs only a continuous invariant line at each
-          ring length, which step~1 supplies. The class-stability argument
-          needs convergence of normalized periodic vectors along a sequence;
-          unit vectors in the ground lines, rephased against the limit, converge
-          by step~1. The transfer bound from the physical gap is computed from
-          the finite-ring ground lines and the pointwise minimal
-          representatives, so it transfers unchanged once its inputs are
-          restated.
-    \item Restate the phase condition with the pointwise data and reprove the
-          converse. The forward direction is unaffected, because its
-          construction supplies the stronger continuous data.
+    \item \emph{Variational closedness and eigenvalue constancy of continuous
+              Hermitian ground lines.}
+          In \doclink{TNLean/MPS/Symmetry/GroundPath/HermitianGroundLineLimit},
+          \leanid{TNLean.MPS.HermitianGroundLineLimit.mem_groundSpace_of_tendsto_isHermitian}
+          and
+          \leanid{TNLean.MPS.HermitianGroundLineLimit.span_eq_of_tendsto_groundSpace}
+          show that limits of ground vectors of converging Hermitian matrices
+          stay in the limiting ground space, and
+          \leanid{TNLean.MPS.HermitianGroundLineLimit.exists_constant_character_of_continuous_unique_groundLine}
+          proves that any commuting unitary representation acts on the unique
+          ground lines of a continuous Hermitian path by a single constant
+          unit-modulus character without assuming continuous ground vectors.
+    \item \emph{Uniform transfer bound and pointwise constant virtual class.}
+          Zero-padding the pointwise unital injective representatives into
+          dimension $M$ (\leanid{MPSTensor.padZeroTensor},
+          \leanid{MPSTensor.mpv_padZeroTensor}) feeds Hastings--Koma window
+          clustering directly to obtain a single nonunit transfer bound $q<1$.
+          Combining constant chain characters with compact subsequence limits
+          and variational ground-line closedness proves
+          \leanid{MPSTensor.PointwiseExactMPSGroundPath.exists_constant_virtual_class}
+          in \doclink{TNLean/MPS/Symmetry/SPTClassification/PointwiseExactMPSPhase}.
+    \item \emph{Source-faithful SPT classification.}
+          Because the canonical two-site parent interaction uniquely fixes the
+          endpoint ground lines at all $N\ge 2$, two- and three-site trace
+          comparison identifies the endpoint rays without an extra endpoint-ray
+          clause, yielding the converse obstruction
+          \leanid{MPSTensor.IsSamePointwiseExactMPSGappedPhase.cohomologousTo}
+          and the full iff classifications
+          \leanid{MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous}
+          and
+          \leanid{MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous_of_character}.
+          The forward direction follows immediately from the continuous
+          construction via
+          \leanid{MPSTensor.IsSameExactMPSGappedPhase.toPointwise}.
+          Accordingly, blueprint Theorem~\path{thm:spt_classification} is now
+          fully proved (\path{leanok}).
 \end{enumerate}
-An alternative is to prove the source step literally: pointwise data with a
-uniform bond-dimension bound admit a continuous ambient realization. That
-statement needs a continuous choice through changes of minimal dimension,
-which the source does not justify, and the plan above avoids it.
 
 \bibliographystyle{alpha}
 \bibliography{references}

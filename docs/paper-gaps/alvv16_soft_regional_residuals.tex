@@ -18,7 +18,7 @@ Definition \texttt{def:soft-trunc} of Arad, Landau, Vazirani and
 Vidick~\cite{Arad2016RigorousRG}, arXiv:1602.08828v2,
 source lines 1178--1185, defines the regional replacement as
 \begin{align}
- \widetilde A=e'I+h_{m,t}(A-e'I),\qquad e-10\leq e'\leq e,
+    \widetilde A=e'I+h_{m,t}(A-e'I),\qquad e-10\leq e'\leq e,
 \end{align}
 where $e$ is the actual minimum energy of the regional Hamiltonian $A$.
 Lemma \texttt{lem:exp-approx}, beginning at line 1195, allows $t\geq m\geq2$.
@@ -32,9 +32,9 @@ constructs the genuine minimum energies $e_0,e_1,e_2$ of three consecutive
 internal regional sums $A_0,A_1,A_2$, together with normalized attaining
 vectors. It centers the full original Hamiltonian by their sum:
 \begin{align}
- H=\sum_i h_i-\Bigl(\sum_j e_j\Bigr)I,
- \qquad X=A_1-e_1I,
- \qquad G=H-X+h_{m,t}(X).
+    H=\sum_i h_i-\Bigl(\sum_j e_j\Bigr)I,
+    \qquad X=A_1-e_1I,
+    \qquad G=H-X+h_{m,t}(X).
 \end{align}
 The attained original and soft ground energies $E$ and $\mu$ satisfy
 $0\leq\mu\leq E\leq2$. Positivity of the actual regional sums and the
@@ -45,12 +45,12 @@ Write $V_M(c)$ for the closed spectral space of $M$ below $c$, and put
 $\varepsilon_{m,t}(T)=(t/m)(T/t)^m$. For $m\geq2$ and $t>0$, the same
 constructed $G$ satisfies the following two statements:
 \begin{align}
- \|(H-G)|_{V_H(E+\eta)}\|
- &\leq32e^{-(T-\eta)/8}+\varepsilon_{m,t}(T),
- &&\eta>0,\quad T\geq\eta+7,\\
- \|(H-G)|_{V_G(\mu+\eta)}\|
- &\leq16e^{-(T-U)/8}+\varepsilon_{m,t}(T),
- &&\eta\geq0,\quad U=2(\eta+8),\quad t,T\geq U.
+    \|(H-G)|_{V_H(E+\eta)}\|
+     & \leq32e^{-(T-\eta)/8}+\varepsilon_{m,t}(T),
+     &                                             & \eta>0,\quad T\geq\eta+7,                    \\
+    \|(H-G)|_{V_G(\mu+\eta)}\|
+     & \leq16e^{-(T-U)/8}+\varepsilon_{m,t}(T),
+     &                                             & \eta\geq0,\quad U=2(\eta+8),\quad t,T\geq U.
 \end{align}
 The regional minima are selected before $t,m$; the actual soft operator and
 its ground energy are selected before $\eta,T$.
@@ -86,23 +86,23 @@ an attained original ground energy $E\in[0,C]$ before every selected set
 $S$, every family of estimates $p_j\in[e_j-10,e_j]$ on $S$, and every
 scale $t>0$ and order $m\geq2$. Define
 \begin{align}
- B&=\sum_j\left(
-  \begin{cases}
-   p_jI+h_{m,t}(A_j-p_jI),&j\in S,\\
-   A_j,&j\notin S
-  \end{cases}-e_jI\right),\\
- D&=10|S|,\qquad G=B+\sum_{i\in J}h_i.
+    B & =\sum_j\left(
+    \begin{cases}
+            p_jI+h_{m,t}(A_j-p_jI), & j\in S,   \\
+            A_j,                    & j\notin S
+        \end{cases}-e_jI\right),     \\
+    D & =10|S|,\qquad G=B+\sum_{i\in J}h_i.
 \end{align}
 The actual common interior satisfies $B+DI\geq0$ and commutes with
 every $A_j$. The attained soft ground energy obeys
 $-D\leq\mu\leq E\leq C$. For $\eta\geq0$,
 \begin{align}
- \|(H-G)|_{V_H(E+\eta)}\|
- &\leq |S|\left(8Ce^{-(T-\eta-3C-12)/8}+\varepsilon_{m,t}(T)\right),
- &&T\geq\eta+3C+12,\\
- \|(H-G)|_{V_G(\mu+\eta)}\|
- &\leq |S|\left(8Ce^{-(T-U)/8}+\varepsilon_{m,t}(T)\right),
- &&U=2(\eta+D+3C+2),\quad t,T\geq U.
+    \|(H-G)|_{V_H(E+\eta)}\|
+     & \leq |S|\left(8Ce^{-(T-\eta-3C-12)/8}+\varepsilon_{m,t}(T)\right),
+     &                                                                    & T\geq\eta+3C+12,                  \\
+    \|(H-G)|_{V_G(\mu+\eta)}\|
+     & \leq |S|\left(8Ce^{-(T-U)/8}+\varepsilon_{m,t}(T)\right),
+     &                                                                    & U=2(\eta+D+3C+2),\quad t,T\geq U.
 \end{align}
 The same $G$, ground data and actual orthonormal eigenbases precede
 $\eta,T$. The boundary count, positivity correction, commutation and
@@ -175,9 +175,9 @@ and at most $t(1+\log m)I$; the two unchanged centered windows are at
 most $2\ell I$ each, and the actual crossing sum is at most $4I$.
 Thus
 \begin{align}
- -30I\le G\le\bigl(3t(1+\log m)+4\ell+4\bigr)I,
- \qquad
- \|G\|\le3t(1+\log m)+4\ell+34.
+    -30I\le G\le\bigl(3t(1+\log m)+4\ell+4\bigr)I,
+    \qquad
+    \|G\|\le3t(1+\log m)+4\ell+34.
 \end{align}
 This norm estimate selects no new regional minima or soft ground energy.
 It is proved by
@@ -196,7 +196,7 @@ and polynomial closing coefficients before every allowed lower center.
 The finite interpolation family is also chosen before all three estimates.
 For each estimate, its represented matrix is exactly
 \begin{align}
- \widehat G_p=G_p-F_2+p_2I+\iota Z\bigl(e^{(p_2-e_2)/t}\bigr).
+    \widehat G_p=G_p-F_2+p_2I+\iota Z\bigl(e^{(p_2-e_2)/t}\bigr).
 \end{align}
 The physical comparison derives this matrix's own closed low cluster,
 its dimension and both directed comparisons to the original ground space.
@@ -223,10 +223,10 @@ $M$, put $\tau=(D^{24}M^{10})^{-1}$ and retain the same precision
 $\xi=\min\{1,\tau\gamma^2/[20000(M+\gamma+8)]\}$.
 Both residual budgets are derived, as are
 \begin{align}
- \Delta\le (D^{12}M^{10})^{-1},\qquad
- \frac{3\tau}{200}\le\frac1{100}
-      \left(\frac{3}{100D^2}\right)^2,\qquad
- D^{12}\Delta\le10^{-5}.
+    \Delta\le (D^{12}M^{10})^{-1},\qquad
+    \frac{3\tau}{200}\le\frac1{100}
+    \left(\frac{3}{100D^2}\right)^2,\qquad
+    D^{12}\Delta\le10^{-5}.
 \end{align}
 The logarithmic cluster order also gives natural constants
 $C_{\rm pol},p_{\rm pol}$ before the volume, bounding the actual
@@ -273,77 +273,88 @@ natural polynomial in the chain length. This is
 Both the $\eta\le34$ band-width ceiling and the fixed-buffer restriction are now
 lifted within this calibration:
 \begin{itemize}
- \item \emph{Arbitrary declared band width.} For any declared band ceiling
-  $\eta_{\max}\ge0$, adding the buffer- and length-independent scale floor
-  $u_{\mathrm{band}}(\eta_{\max})=\max\{2,\lceil(8\eta_{\max}+24)e^{\eta_{\max}/4}+2\eta_{\max}+88\rceil\}$
-  (\leanid{TNLean.MPS.AreaLaw.ALVV.softBandScale}) to the calibrated threshold
-  controls every residual at floor $V\le2(\eta_{\max}+44)$ by
-  $e^{\eta_{\max}/4}\tau g/10^6\le w^2/(2\cdot10^6(8\eta_{\max}+24))$, which
-  is simultaneously at most $w^2/(2\cdot10^6)$ and at most the window resolution
-  $h=w^2/(1000(8\eta+24))$. This yields the threshold-calibrated family
-  \leanid{TNLean.MPS.AreaLaw.ALVV.calibrated_efficient_soft_low_density_family_of_threshold}
-  and, for fixed $0<w\le1$ and $\eta_{\max}\ge0$, the polynomial-bond family
-  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_calibrated_efficient_soft_low_density_family_of_band}
-  for every $3w\le\eta\le\eta_{\max}$, with both closeness losses at most
-  $1/200$ and $D^{12}\Delta\le10^{-5}$.
- \item \emph{Shrinking buffer with explicit quasi-polynomial bounds.} For fixed
-  $q\ge2$, $\mu>0$, and $\eta_{\max}\ge0$, setting the shrinking buffer
-  $w(N)=\min\{1,\mu/(3\log(N+2))\}$
-  (\leanid{TNLean.MPS.AreaLaw.ALVV.shrinkingBuffer}) gives
-  $3w(N)\le\mu/\log(N+2)$ with equality whenever $\mu\le3\log(N+2)$. Choosing
-  $u(N)\le C_u(\log(N+2))^4$ above both the quartic inverse-width threshold and
-  $u_{\mathrm{band}}(\eta_{\max})$
-  (\leanid{TNLean.MPS.AreaLaw.ALVV.exists_shrinking_buffer_scale}) yields
-  constants $C_D,C_B,C_M>0$ independent of $N$ such that
-  \begin{align}
-   D&\le\exp\bigl(C_D(\log(N+2))^{33}\bigr), &
-   (D_0+2)^k&\le\exp\bigl(C_B(\log(N+2))^{104}\bigr), &
-   \|\widehat G\|&\le C_M(\log(N+2))^{41},
-  \end{align}
-  together with both $1/200$ window closeness bounds at $E+\eta$ and
-  $E+\eta-3w(N)$ and $D^{12}\Delta\le10^{-5}$ for every
-  $3w(N)\le\eta\le\eta_{\max}$. This is proved in
-  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_family_quasipolynomial_bounds} and
-  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_shrinking_buffer_efficient_soft_low_density_family}.
- \item \emph{Sharp decoupled calibration matching the source exponents.}
-  Decoupling the soft-truncation parameters $(m,t,T)$, window length $\ell$,
-  filter degree $k=\ell^2$, and accuracy $\xi$ from the gapped
-  $\tau=(D^{24}M^{10})^{-1}$ coupling uses
-  $B_{\mathrm{res}}=w^2/(1000(8\eta_{\max}+24))$
-  (\leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftResidualBudget}),
-  $T=2\eta_{\max}+88+8\log(192/B_{\mathrm{res}})$
-  (\leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftCutoff}),
-  $m=\max\{2,\lceil\log(18T/B_{\mathrm{res}})\rceil\}$
-  (\leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftOrder}), $t=3T$ (so $3m\le t$ and
-  $T/t=1/3\le e^{-1}$),
-  $\ell=\max\{\lceil M_{\mathrm{base}}\rceil,\lceil(40960(\log q+\log(1/w)+1))^2/w\rceil\}$
-  (\leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftWindowLength}), $k=\ell^2$, and
-  $\xi=w^4/(80000(M_{\mathrm{soft}}+8))$. This is formalized in
-  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_soft_low_density_parameters},
-  \leanid{TNLean.MPS.AreaLaw.ALVV.sharp_soft_low_density_losses},
-  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_calibrated_efficient_soft_low_density_family},
-  and
-  \leanid{TNLean.MPS.AreaLaw.ALVV.global_groundEnergy_error_of_five_region_soft_approximant}.
-  Specializing to $w(N)=\min\{1,\mu/(3\log(N+2))\}$ with
-  $r=\max\{1,\log(N+2)/\mu\}$ gives constants $C_M,C_D>0$ depending only on
-  $\eta_{\max}$ and $C_B>0$ depending only on $\eta_{\max},q,\mu$ such that
-  \begin{align}
-   \|\widehat G\|&\le C_M\,r\,(\log q+\log r+1)^2, &
-   \log D&\le C_D\,r\,(\log q+\log r+1)^3, \\
-   \log\bigl((D_0+2)^k\bigr)&\le C_B\,(\log(N+2))^3\,(\log\log(N+3)+1)^4,
-  \end{align}
-  with both $1/200$ window closeness bounds, the strict contraction
-  $D^{12}\Delta<10^{-5}$ for every $3w(N)\le\eta\le\eta_{\max}$, and the global
-  ground-energy bound $|E-\widehat\mu|<1/2$ for the attained least eigenvalue
-  $\widehat\mu$ of $\widehat G$. This is proved in
-  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_shrinking_buffer_parameters} and
-  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_shrinking_buffer_efficient_soft_low_density_family}.
+    \item \emph{Arbitrary declared band width.} For any declared band ceiling
+          $\eta_{\max}\ge0$, adding the buffer- and length-independent scale floor
+          $u_{\mathrm{band}}(\eta_{\max})=\max\{2,\lceil(8\eta_{\max}+24)e^{\eta_{\max}/4}+2\eta_{\max}+88\rceil\}$
+          (\leanid{TNLean.MPS.AreaLaw.ALVV.softBandScale}) to the calibrated threshold
+          controls every residual at floor $V\le2(\eta_{\max}+44)$ by
+          $e^{\eta_{\max}/4}\tau g/10^6\le w^2/(2\cdot10^6(8\eta_{\max}+24))$, which
+          is simultaneously at most $w^2/(2\cdot10^6)$ and at most the window resolution
+          $h=w^2/(1000(8\eta+24))$. This yields the threshold-calibrated family
+          \leanid{TNLean.MPS.AreaLaw.ALVV.calibrated_efficient_soft_low_density_family_of_threshold}
+          and, for fixed $0<w\le1$ and $\eta_{\max}\ge0$, the polynomial-bond family
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_calibrated_efficient_soft_low_density_family_of_band}
+          for every $3w\le\eta\le\eta_{\max}$, with both closeness losses at most
+          $1/200$ and $D^{12}\Delta\le10^{-5}$.
+    \item \emph{Shrinking buffer with explicit quasi-polynomial bounds.} For fixed
+          $q\ge2$, $\mu>0$, and $\eta_{\max}\ge0$, setting the shrinking buffer
+          $w(N)=\min\{1,\mu/(3\log(N+2))\}$
+          (\leanid{TNLean.MPS.AreaLaw.ALVV.shrinkingBuffer}) gives
+          $3w(N)\le\mu/\log(N+2)$ with equality whenever $\mu\le3\log(N+2)$. Choosing
+          $u(N)\le C_u(\log(N+2))^4$ above both the quartic inverse-width threshold and
+          $u_{\mathrm{band}}(\eta_{\max})$
+          (\leanid{TNLean.MPS.AreaLaw.ALVV.exists_shrinking_buffer_scale}) yields
+          constants $C_D,C_B,C_M>0$ independent of $N$ such that
+          \begin{align}
+              D              & \le\exp\bigl(C_D(\log(N+2))^{33}\bigr),  &
+              (D_0+2)^k      & \le\exp\bigl(C_B(\log(N+2))^{104}\bigr), &
+              \|\widehat G\| & \le C_M(\log(N+2))^{41},
+          \end{align}
+          together with both $1/200$ window closeness bounds at $E+\eta$ and
+          $E+\eta-3w(N)$ and $D^{12}\Delta\le10^{-5}$ for every
+          $3w(N)\le\eta\le\eta_{\max}$. This is proved in
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_family_quasipolynomial_bounds} and
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_shrinking_buffer_efficient_soft_low_density_family}.
+    \item \emph{Sharp decoupled calibration (logarithmic soft order).}
+          Decoupling the soft-truncation parameters $(m,t,T)$, window length
+          $\ell$, filter degree $k=\ell^2$, and accuracy $\xi$ from the gapped
+          $\tau=(D^{24}M^{10})^{-1}$ coupling uses
+          $B_{\mathrm{res}}=w^2/(1000(8\eta_{\max}+24))$
+          (\leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftResidualBudget}),
+          $T=2\eta_{\max}+88+8\log(192/B_{\mathrm{res}})$
+          (\leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftCutoff}),
+          $m=\max\{2,\lceil\log(18T/B_{\mathrm{res}})\rceil\}$
+          (\leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftOrder}), $t=3T$,
+          $\ell=\max\{\lceil M_{\mathrm{base}}\rceil,\lceil(40960(\log q+\log(1/w)+1))^2/w\rceil\}$
+          (\leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftWindowLength}), $k=\ell^2$, and
+          $\xi=w^4/(80000(M_{\mathrm{soft}}+8))$. This is formalized in
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_soft_low_density_parameters},
+          \leanid{TNLean.MPS.AreaLaw.ALVV.sharp_soft_low_density_losses},
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_calibrated_efficient_soft_low_density_family},
+          \leanid{TNLean.MPS.AreaLaw.ALVV.global_groundEnergy_error_of_five_region_soft_approximant},
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_shrinking_buffer_parameters}, and
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_shrinking_buffer_efficient_soft_low_density_family},
+          giving both $1/200$ closeness bounds, strict $D^{12}\Delta<10^{-5}$,
+          and $|E-\widehat\mu|<1/2$ for $3w(N)\le\eta\le\eta_{\max}$ with the
+          exact polylogarithmic and quasi-polynomial exponents.
+    \item \emph{Decoupled fourth-order calibration ($t'=m=4$) and sharp exponents.}
+          Decoupling the MPO precision $\xi=\min\{1,w^4/(80000(M_{\mathrm{soft}}+8))\}$
+          from the family count $D$ and choosing
+          $\ell=\lceil 10^{10}(\eta_{\max}+3)^2S^2/w\rceil$ with
+          $S=\log(q/w)+\log(\eta_{\max}+3)+20$, $m=4$, $t=3\ell$, and $k=\ell^2$ recovers
+          the source's fourth-order soft truncation in
+          \leanid{TNLean.MPS.AreaLaw.ALVV.fourthOrder_scalar_calibration},
+          \leanid{TNLean.MPS.AreaLaw.ALVV.fourthOrder_cluster_order_and_bond}, and
+          \leanid{TNLean.MPS.AreaLaw.ALVV.fourthOrder_soft_family_core}, yielding
+          $1/200$ window closeness, viability improvement, and strict contraction
+          $D^{12}\Delta<10^{-5}$ for every $0\le\eta\le\eta_{\max}$ (no lower bound
+          $3w\le\eta$). Specializing to $w(N)=\min\{1,\mu/(3\log(N+2))\}$ and
+          $w=\min\{1,\gamma/4\}$ proves the sharp exponents in
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_fourthOrder_low_density_family}
+          and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_fourthOrder_gapped_family},
+          while
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_fourthOrder_unrestricted_regional_energy_lt_half}
+          proves the unrestricted regional energy estimate $|\widehat e_{\mathrm{soft}}-e_P|<1/2$.
 \end{itemize}
-What remains open is the source's fourth-order parameter choice $t'=4$, the
-local regional energy estimate $|\varepsilon_M-\tilde\varepsilon_M|<1/2$ on
-$\tilde T_-$ (whose printed proof used the refuted uniform
-\texttt{eq:exp-approx-0}), the lower band edge $\eta<3w(N)$, and the running
-time.
+The remaining distinction relative to the printed Theorem~5.9 is that the
+literal restricted-to-$\tilde T_-$ regional energy estimate
+$|\varepsilon_M-\tilde\varepsilon_M|<1/2$ is refuted on a four-qubit gapped
+frustrated chain
+(\leanid{TNLean.MPS.AreaLaw.ALVV.restrictedEnergyCounterexample_soft_gt_half},
+replaced by the sharp bound
+\leanid{TNLean.MPS.AreaLaw.ALVV.ground_restricted_regional_energy_bounds}),
+and the computational running time remains out of scope; see
+\href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_efficient_low_density_agsp.pdf}{the efficient-AGSP note}.
 \section{The source's parameter choices: what is checked here}
 The source text is not available to this formalization, so the printed
 parameter choices of Proposition \texttt{prop:Cheby-AGSP-eff} and Theorems
@@ -353,26 +364,23 @@ that the efficient constructions use soft truncation of fourth order. In
 particular the sharp form of the improving operator in
 Proposition~\texttt{prop:Cheby-AGSP-eff} is not quoted anywhere, and every
 printed parameter clause other than the order is unverified here.
-What can be checked is the following.
+What is now checked is the following.
 \begin{itemize}
- \item The fourth order is admissible in every corrected construction:
-  Definition \texttt{def:soft-trunc} and Lemma \texttt{lem:exp-approx}
-  allow $t\geq m\geq2$, the matrix product constructions need $t\geq3m$,
-  that is $t\geq12$, or $m<(\log2/2)\,t$.
- \item The fourth order is not an instance of the single-parameter calibration
-  of the preceding section. With $m=4$, $t\geq12$, $T_0\geq24$, norm ceiling
-  $M\geq3t$, count $D\geq1$, $\tau=(D^{24}M^{10})^{-1}$ and
-  $0<\gamma\leq10^{20}$, the residual condition
-  $3(32e^{-(T_0-\gamma/40-24)/8}+(t/4)(T_0/t)^4)\leq\tau\gamma/10^6$ fails,
-  because its left side is at least $248832/t^3$ and its right side at most
-  $10^{14}/(3t)^{10}$. This is
-  \leanid{TNLean.MPS.AreaLaw.ALVV.not_soft_fourth_order_residual_budget}.
- \item Decoupling the parameters from $\tau$ achieves the exact polylogarithmic
-  and quasi-polynomial exponents of Theorem~5.9 with logarithmic soft order
-  $m=O(\log(\eta_{\max}+3)+\log(1/w))$ and $t=3T$, without relying on $t'=4$.
+    \item The fourth order is admissible in every corrected construction:
+          Definition \texttt{def:soft-trunc} and Lemma \texttt{lem:exp-approx}
+          allow $t\geq m\geq2$, the matrix product constructions need $t\geq3m$,
+          that is $t\geq12$, or $m<(\log2/2)\,t$.
+    \item Under the earlier coupled precision $\tau=(D^{24}M^{10})^{-1}$,
+          \leanid{TNLean.MPS.AreaLaw.ALVV.not_soft_fourth_order_residual_budget} shows
+          that the fourth order fails the residual budget
+          $3(32e^{-(T_0-\gamma/40-24)/8}+(t/4)(T_0/t)^4)\leq\tau\gamma/10^6$.
+    \item Decoupling $\xi$ from $D$ (requiring only
+          $\xi\le w^4/(80000(M_{\mathrm{soft}}+8))$) resolves that obstacle,
+          yielding sharp exponents both at logarithmic order
+          $m=O(\log(\eta_{\max}+3)+\log(1/w))$ ($t=3T$) and directly at the
+          fourth-order choice $m=4$ with $t=3\ell$ and $k=\ell^2$ in
+          \leanid{TNLean.MPS.AreaLaw.ALVV.fourthOrder_soft_family_core}.
 \end{itemize}
-Recovering the constant fourth-order choice $t'=4$ within the corrected
-residual framework remains open.
 
 \bibliographystyle{plain}
 \bibliography{references}

@@ -250,7 +250,7 @@ source's range, so every heat-time base is at most $2\sqrt2\,m/t$ as well as
 $2(\sqrt2-1)$. Take
 \begin{align}
     b   & =\min\Bigl\{2(\sqrt2-1),\frac{2\sqrt2\,m}{t}\Bigr\}, &
-    c_0 & =-\log\bigl(2(\sqrt2-1)\bigr),                        &
+    c_0 & =-\log\bigl(2(\sqrt2-1)\bigr),                       &
     E_0 & =\frac{2\max\{1,N^2\}2^{m+1}2\sqrt2\,m}{\xi}.
 \end{align}
 With $s=t/(2\sqrt2\,m)$, the quantity $E$ of the preceding section equals
@@ -306,7 +306,7 @@ Property~(P) fails, as the following example shows. On three qubits take
 Both are Hermitian of norm one and supported on $\{1,2\}$ and $\{2,3\}$, and
 they anticommute because $ZX=-XZ$ on the second qubit. Hence
 \begin{align}
-    h_1h_2   & =X\otimes ZX\otimes Z, &
+    h_1h_2    & =X\otimes ZX\otimes Z, &
     h_1h_2h_1 & =-h_1h_1h_2=-h_2.
 \end{align}
 The words $(1,2)$ and $(1,2,1)$ have the same label set $\{1,2\}$. The
@@ -318,22 +318,42 @@ letter by letter decides it. Under the designated-site reading both words
 are omitted.
 
 Consequently the crossing decomposition, and with it the bound $r^2q^r$,
-does not transfer to the physical-support selector. Whether the source's
-selector by physical support satisfies the stated bond bound by another
-argument is open. A decomposition
-for that selector would have to carry the crossing product itself, whose
-support depends on the multiplicities of the letters and not only on their
-labels. Neither a bond bound nor a counterexample to one is known for that
-selector. The formalized representation therefore remains a statement for
-the interaction-label selector, a scope restriction relative to the source's
-selector. The statement (lines 1298--1302) and its proof (lines 1971--2118)
+does not transfer to the physical-support selector. In fact, no
+chain-length-independent bond bound holds for the minimal physical-support
+selector at any cutoff $r\ge 2$ and any $\beta>0$. On $4k$ qudits ($q\ge 2$),
+take the negative-swap nearest-neighbour interaction $h_i=-P_{(i,i+1)}$
+($0\le i<4k-1$): each term is Hermitian of norm $1$ and supported on
+$\{i,i+1\}$, and every word of length $m$ contributes
+$(-\beta)^m(-1)^m P_{\pi(w)}/m!=\beta^m P_{\pi(w)}/m!$ with positive weight.
+For every $s\in\{0,\dots,k\}$, the even-site long-range matching
+$\pi_s=\prod_{j=0}^{s-1}(2j,2k+2j)$ moves only even sites, so its minimal
+physical support is contained in the even sites—an independent set of the
+path graph whose connected components all have size $1<r$—and $\pi_s$ is
+realized as a finite product of adjacent transpositions. Testing the realigned
+middle-cut matrix against the $k+1$ row/column pairs $(\sigma_L(s),0)$ and
+$(0,\sigma_L(t))$ of Hamming weights $s$ and $t$ (placing $1$ on the first $s$
+or $t$ even sites of a half-chain and $0$ elsewhere), Hamming-weight
+conservation forces every off-diagonal entry $s\neq t$ to vanish while $\pi_s$
+contributes a strictly positive diagonal entry. Hence the middle-cut operator
+Schmidt rank of the minimal physical-support truncated exponential
+$M_r^{\mathrm{phys}}(\beta)$ on $4k$ qudits is at least $k+1$, whereas every
+site-dependent matrix product operator of bond dimension $D$ has middle-cut
+operator Schmidt rank at most $D^2$. Taking $k=D^2$ shows that
+$M_r^{\mathrm{phys}}(\beta)$ on $4D^2$ qudits admits no matrix product
+operator representation of bond dimension $D$.\footnote{Formalized in
+    \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/MPO/PhysicalSupportClusterCounterexample}:
+    \leanid{TNLean.MPS.AreaLaw.negSwapInteraction_properties},
+    \leanid{TNLean.MPS.AreaLaw.operatorSchmidtRank_physicalSupportTruncatedExp_ge},
+    \leanid{TNLean.MPS.AreaLaw.operatorSchmidtRank_traceChainOperator_middleCut_le},
+    and \leanid{TNLean.MPS.AreaLaw.not_exists_mpo_physicalSupportTruncatedExp_le}.}
+The statement (lines 1298--1302) and its proof (lines 1971--2118)
 were rechecked against the source on 2026-11-19. The proof groups the words
 by the segments $I_j$ that form the support of the word, factors each group
 as a product of the operators $\rho_{I_j}$, and the explicit tensor of
 equation~\path{eq:Atensor} (lines 2078--2094) signals these segments from
-site to site. Neither step addresses a word whose product has a smaller
-support than its segments, so the bond bound for the selector by physical
-support of the product remains open.
+site to site. That construction applies to the interaction-label selector,
+whereas the minimal physical-support reading of Theorem~\path{thm:cluster} is
+false as stated.
 
 \section{Status of the remaining items}
 \label{sec:alvv_cluster_status}
@@ -349,17 +369,15 @@ support of the product remains open.
           starting coordinate corrected from $a-k_1+1$ to
           $a-k_1$).\footnote{\leanid{TNLean.MPS.AreaLaw.traceChainOperator_explicitClusterMPOTensor_eq}.}
           Both yield a site-dependent matrix product representation of bond
-          dimension at most $r^2q^r$. The representation for the source's
-          selector by minimal physical support of a word product remains open.
-          Under that selector a word can be retained because its product has
-          a smaller support than its labels designate, so the retained set is
-          not determined by the labels, and the label construction does not
-          apply; Section~\ref{sec:alvv_physical_selector_gap} gives the missing
-          property and a three-qubit example where it fails. A designated-site
-          reading, in which two labels at distance two already join one
-          physical component, is a third selector that would need its own
-          crossing decomposition. The computational running time in
-          Theorem~\path{thm:cluster} also remains open.
+          dimension at most $r^2q^r$. The source's selector by minimal
+          physical support of a word product is refuted for every $r\ge 2$,
+          $q\ge 2$, $\beta>0$, and bond dimension $D$ on $4D^2$ qudits by the
+          negative-swap interaction
+          (\leanid{TNLean.MPS.AreaLaw.not_exists_mpo_physicalSupportTruncatedExp_le}).
+          A designated-site reading, in which two labels at distance two
+          already join one physical component, is a third selector that would
+          need its own crossing decomposition. The computational running time
+          in Theorem~\path{thm:cluster} remains out of scope.
     \item Lemma~\path{lem:exp-approx-eff} is formalized on its whole scale
           range, with the bond (\ref{eq:alvv_source_range_bond}) and, at the
           scale-adapted base, with the bond (\ref{eq:alvv_scale_free_bond}),

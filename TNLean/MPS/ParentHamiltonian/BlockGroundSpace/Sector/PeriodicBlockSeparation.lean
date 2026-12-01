@@ -17,13 +17,13 @@ Given a family of \(b\) pairwise gauge-phase-inequivalent periodic blocks \(A_j\
 dimensions \(d_j \le D\), blocking all blocks by \(\operatorname{lcm}(m_1, \dots, m_b)\) loses a
 superpolynomial Landau factor. This module avoids common-LCM blocking altogether by proving
 simultaneous surjectivity directly into the product of cyclic matrix subspaces
-\(\prod_j \mathcal{C}(Q^{(j)}, L)\) at an explicit polynomial length
-\(L_{\mathrm{sep}}(D, b) = 3 D^4 + (b - 1)(9 D^4 + D + 1)\):
+\(\prod_j \mathcal{C}(Q^{(j)}, L)\) at an explicit cubic-in-\(D\) length
+\(L_{\mathrm{sep}}(D, b) = 6 D^2 + (b - 1)(18 D^2 + D + 1)\):
 
 1. **Sector-shift propagation:** left-canonical normalization shifts the cyclic sector left by
    one step, while pinching a positive-definite Perron fixed point \(\rho\) of the transfer map to
    \(\rho' = \sum_u Q^{(j)}_u \rho Q^{(j)}_u\) shifts the word length down at fixed sector.
-2. **Pairwise periodic trace separation:** for \(j \ne k\) and \(S = 9 D^4 + D + 1\), any
+2. **Pairwise periodic trace separation:** for \(j \ne k\) and \(S = 18 D^2 + D + 1\), any
    vanishing trace combination \(\operatorname{tr}(X A_j(w)) + \operatorname{tr}(Y A_k(w)) = 0\)
    with \(X \in \mathcal{C}^*(Q^{(j)}, S)\) and \(Y \in \mathcal{C}^*(Q^{(k)}, S)\) forces
    \(X = 0\) and \(Y = 0\) (otherwise sector-shifting, open-chain intersection, and Burnside's
@@ -31,7 +31,7 @@ simultaneous surjectivity directly into the product of cyclic matrix subspaces
    multiples of \(m_j m_k\), contradicting eventual linear independence). By trace duality,
    length-\(S\) words span \(\mathcal{C}(Q^{(j)}, S) \times \mathcal{C}(Q^{(k)}, S)\).
 3. **Multi-block simultaneous periodic span:** chaining \(b - 1\) rank-one pairwise selectors
-   with a length-\(\ge 3 D^4\) single-block tail spans \(\prod_j \mathcal{C}(Q^{(j)}, L)\) for
+   with a length-\(\ge 6 D^2\) single-block tail spans \(\prod_j \mathcal{C}(Q^{(j)}, L)\) for
    every \(L \ge L_{\mathrm{sep}}(D, b)\).
 
 ## References
@@ -51,13 +51,20 @@ open MPTensor
 
 namespace MPSTensor
 
-/-- Pairwise periodic separation length \(S(D) = 3 L_0(D) + D + 1 = 9 D^4 + D + 1\). -/
+/-- Pairwise periodic separation length \(S(D) = 3 L_0(D) + D + 1 = 18 D^2 + D + 1\). -/
 def periodicPairSeparationLength (D : ℕ) : ℕ :=
   3 * periodicWordSpanBound D + D + 1
 
 /-- Multi-block simultaneous periodic span length \(L_0(D) + (b - 1) S(D)\). -/
 def periodicMultiBlockSpanLength (D b : ℕ) : ℕ :=
   periodicWordSpanBound D + (b - 1) * periodicPairSeparationLength D
+
+private lemma ofFn_comp_finCongr {α : Type*} {n m : ℕ} (h : n = m) (f : Fin m → α) :
+    List.ofFn (f ∘ finCongr h) = List.ofFn f := by
+  apply List.ext_getElem
+  · simp [h]
+  · intro i hi₁ hi₂
+    simp only [List.getElem_ofFn, Function.comp_apply, finCongr_apply, Fin.cast_mk]
 
 /-! ### Sector ground space and left/right shift propagation -/
 
@@ -255,7 +262,7 @@ private theorem rightShift_sectorGroundSpace {α : Type*} [Fintype α] {D₁ D�
   rw [hsum]
   exact Submodule.sum_mem _ fun i _ ↦ hterm i
 
-/-! ### Pairwise periodic trace separation at \(S = 9 D^4 + D + 1\) -/
+/-! ### Pairwise periodic trace separation at \(S = 18 D^2 + D + 1\) -/
 
 /-- An irreducible family has scalar commutant by Burnside's theorem. -/
 private theorem eq_smul_one_of_commute_of_isIrreducibleFamily {α : Type*} {D : ℕ} [NeZero D]
@@ -335,46 +342,19 @@ private theorem periodic_pairwise_trace_vanish {α : Type*} [Fintype α]
       let σ : Fin S → α :=
         (Fin.append (Fin.append w₁ w₂) w₃) ∘ finCongr hS_split
       have hσ_list : List.ofFn σ = List.ofFn w₁ ++ List.ofFn w₂ ++ List.ofFn w₃ := by
-        have h1 : List.ofFn (Fin.append (Fin.append w₁ w₂) w₃) =
-            List.ofFn w₁ ++ List.ofFn w₂ ++ List.ofFn w₃ := by
-          rw [List.ofFn_fin_append, List.ofFn_fin_append]
-        rw [← h1]
-        apply List.ext_getElem
-        · simp [σ, hS_split]
-        · intro n hn₁ hn₂
-          simp only [List.getElem_ofFn, σ, Function.comp_apply, finCongr_apply, Fin.cast_mk]
+        rw [ofFn_comp_finCongr hS_split, List.ofFn_fin_append, List.ofFn_fin_append]
       have htot := hzero σ
       rw [hσ_list, Kraus.evalWord_append, Kraus.evalWord_append, Kraus.evalWord_append,
         Kraus.evalWord_append] at htot
-      have hAeq : Matrix.trace (X * (Kraus.evalWord A (List.ofFn w₁) *
-          Kraus.evalWord A (List.ofFn w₂) * Kraus.evalWord A (List.ofFn w₃))) =
-          groundSpaceMap A L₂ (Kraus.evalWord A (List.ofFn w₃) * X *
-            Kraus.evalWord A (List.ofFn w₁)) w₂ := by
-        calc Matrix.trace (X * (Kraus.evalWord A (List.ofFn w₁) *
-                Kraus.evalWord A (List.ofFn w₂) * Kraus.evalWord A (List.ofFn w₃)))
-            = Matrix.trace ((X * Kraus.evalWord A (List.ofFn w₁)) *
-                (Kraus.evalWord A (List.ofFn w₂) * Kraus.evalWord A (List.ofFn w₃))) := by
-              simp only [Matrix.mul_assoc]
-          _ = Matrix.trace ((Kraus.evalWord A (List.ofFn w₂) * Kraus.evalWord A (List.ofFn w₃)) *
-                (X * Kraus.evalWord A (List.ofFn w₁))) := Matrix.trace_mul_comm _ _
-          _ = groundSpaceMap A L₂ (Kraus.evalWord A (List.ofFn w₃) * X *
-                Kraus.evalWord A (List.ofFn w₁)) w₂ := by
-              rw [groundSpaceMap_apply]; simp only [Matrix.mul_assoc]
-      have hBeq : Matrix.trace (Y * (Kraus.evalWord B (List.ofFn w₁) *
-          Kraus.evalWord B (List.ofFn w₂) * Kraus.evalWord B (List.ofFn w₃))) =
-          groundSpaceMap B L₂ (Kraus.evalWord B (List.ofFn w₃) * Y *
-            Kraus.evalWord B (List.ofFn w₁)) w₂ := by
-        calc Matrix.trace (Y * (Kraus.evalWord B (List.ofFn w₁) *
-                Kraus.evalWord B (List.ofFn w₂) * Kraus.evalWord B (List.ofFn w₃)))
-            = Matrix.trace ((Y * Kraus.evalWord B (List.ofFn w₁)) *
-                (Kraus.evalWord B (List.ofFn w₂) * Kraus.evalWord B (List.ofFn w₃))) := by
-              simp only [Matrix.mul_assoc]
-          _ = Matrix.trace ((Kraus.evalWord B (List.ofFn w₂) * Kraus.evalWord B (List.ofFn w₃)) *
-                (Y * Kraus.evalWord B (List.ofFn w₁))) := Matrix.trace_mul_comm _ _
-          _ = groundSpaceMap B L₂ (Kraus.evalWord B (List.ofFn w₃) * Y *
-                Kraus.evalWord B (List.ofFn w₁)) w₂ := by
-              rw [groundSpaceMap_apply]; simp only [Matrix.mul_assoc]
-      rw [hAeq, hBeq] at htot
+      have htrace_split : ∀ {n : ℕ} (C : MPTensor α (Fin n)) (Z : Matrix (Fin n) (Fin n) ℂ),
+          Matrix.trace (Z * (Kraus.evalWord C (List.ofFn w₁) *
+            Kraus.evalWord C (List.ofFn w₂) * Kraus.evalWord C (List.ofFn w₃))) =
+            groundSpaceMap C L₂ (Kraus.evalWord C (List.ofFn w₃) * Z *
+              Kraus.evalWord C (List.ofFn w₁)) w₂ := fun C Z ↦ by
+        have h := Matrix.trace_mul_comm (Z * Kraus.evalWord C (List.ofFn w₁))
+          (Kraus.evalWord C (List.ofFn w₂) * Kraus.evalWord C (List.ofFn w₃))
+        simpa only [groundSpaceMap_apply, Matrix.mul_assoc] using h
+      rw [htrace_split A X, htrace_split B Y] at htot
       rw [map_neg, Pi.neg_apply]
       exact (eq_neg_of_add_eq_zero_left htot).symm
     intro R T hR hT
@@ -575,20 +555,10 @@ private theorem periodic_pairwise_trace_vanish {α : Type*} [Fintype α]
       rw [Matrix.sub_mul, Matrix.trace_sub, sub_eq_zero]
       let σ₁ : Fin N → α := (Fin.cons i w) ∘ finCongr (by omega : N = (N - 1) + 1)
       let σ₂ : Fin N → α := (Fin.snoc w i) ∘ finCongr (by omega : N = (N - 1) + 1)
-      have hL₁ : List.ofFn σ₁ = i :: List.ofFn w := by
-        have h1 : List.ofFn σ₁ = List.ofFn (Fin.cons i w) := by
-          apply List.ext_getElem
-          · simp [σ₁]; omega
-          · intro n hn₁ hn₂
-            simp only [List.getElem_ofFn, σ₁, Function.comp_apply, finCongr_apply, Fin.cast_mk]
-        exact h1.trans (List.ofFn_cons i w)
-      have hL₂ : List.ofFn σ₂ = List.ofFn w ++ [i] := by
-        have h2 : List.ofFn σ₂ = List.ofFn (Fin.snoc w i) := by
-          apply List.ext_getElem
-          · simp [σ₂]; omega
-          · intro n hn₁ hn₂
-            simp only [List.getElem_ofFn, σ₂, Function.comp_apply, finCongr_apply, Fin.cast_mk]
-        exact h2.trans (List.ofFn_snoc w i)
+      have hL₁ : List.ofFn σ₁ = i :: List.ofFn w :=
+        (ofFn_comp_finCongr _ (Fin.cons i w)).trans (List.ofFn_cons i w)
+      have hL₂ : List.ofFn σ₂ = List.ofFn w ++ [i] :=
+        (ofFn_comp_finCongr _ (Fin.snoc w i)).trans (List.ofFn_snoc w i)
       have hcyc : mpv A σ₁ = mpv A σ₂ := by
         simp only [mpv, coeff, hL₁, hL₂, Kraus.evalWord_cons, Kraus.evalWord_append,
           Kraus.evalWord_nil, Matrix.mul_one]
@@ -617,7 +587,7 @@ private theorem periodic_pairwise_trace_vanish {α : Type*} [Fintype α]
 
 /-- **Pairwise periodic trace separation:**
 for two gauge-phase-inequivalent periodic blocks \(A, B\) of bond dimensions at most \(D\) with
-cyclic span data at \(L_0 = 3 D^4\), at length \(S = 9 D^4 + D + 1\), the joint word span equals
+cyclic span data at \(L_0 = 6 D^2\), at length \(S = 18 D^2 + D + 1\), the joint word span equals
 the full product \(\mathcal{C}(Q_A, S) \times \mathcal{C}(Q_B, S)\). -/
 theorem periodic_pairwise_span_of_not_gaugePhaseEquiv {α : Type*} [Fintype α]
     {D D₁ D₂ m₁ m₂ : ℕ} [NeZero m₁] [NeZero m₂]
@@ -678,21 +648,16 @@ theorem periodic_pairwise_span_of_not_gaugePhaseEquiv {α : Type*} [Fintype α]
   let Y₀ : Matrix (Fin D₂) (Fin D₂) ℂ := fun p q ↦ φ (0, Matrix.single q p 1)
   have hφ_eq : ∀ P Q, φ (P, Q) = Matrix.trace (X₀ * P) + Matrix.trace (Y₀ * Q) := fun P Q ↦ by
     have hP : (P, (0 : Matrix (Fin D₂) (Fin D₂) ℂ)) =
-        ∑ p : Fin D₁, ∑ q : Fin D₁, P p q • (Matrix.single p q 1, 0) := by
-      apply Prod.ext
-      · ext r c; simp [Prod.fst_sum, Matrix.sum_apply, Matrix.single_apply, ite_and]
-      · simp [Prod.snd_sum]
+        ∑ p : Fin D₁, ∑ q : Fin D₁, P p q • (Matrix.single p q 1, 0) :=
+      Prod.ext (by ext r c; simp [Prod.fst_sum, Matrix.sum_apply, Matrix.single_apply, ite_and])
+        (by simp [Prod.snd_sum])
     have hQ : ((0 : Matrix (Fin D₁) (Fin D₁) ℂ), Q) =
-        ∑ p : Fin D₂, ∑ q : Fin D₂, Q p q • (0, Matrix.single p q 1) := by
-      apply Prod.ext
-      · simp [Prod.fst_sum]
-      · ext r c; simp [Prod.snd_sum, Matrix.sum_apply, Matrix.single_apply, ite_and]
+        ∑ p : Fin D₂, ∑ q : Fin D₂, Q p q • (0, Matrix.single p q 1) :=
+      Prod.ext (by simp [Prod.fst_sum])
+        (by ext r c; simp [Prod.snd_sum, Matrix.sum_apply, Matrix.single_apply, ite_and])
     rw [show (P, Q) = (P, 0) + (0, Q) from by ext <;> simp, map_add, hP, hQ]
     simp only [map_sum, map_smul, smul_eq_mul, Matrix.trace, Matrix.diag, X₀, Y₀]
-    congr 1
-    · rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
-    · rw [Finset.sum_comm]
+    congr 1 <;> [rw [Finset.sum_comm]; rw [Finset.sum_comm]] <;>
       exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
   let X := dualCyclicProject CA.Q S X₀
   let Y := dualCyclicProject CB.Q S Y₀
@@ -776,7 +741,7 @@ private theorem vecMulVec_mem_cyclicMatrixSubspace {D m : ℕ} [NeZero m]
 
 /-- **Multi-block simultaneous periodic span:**
 for any \(b\) pairwise gauge-phase-inequivalent periodic blocks \(A_j\) of bond dimensions
-\(d_j \le D\) with cyclic span data at \(L_0 = 3 D^4\), the tuple word evaluations of length
+\(d_j \le D\) with cyclic span data at \(L_0 = 6 D^2\), the tuple word evaluations of length
 \(L \ge L_{\mathrm{sep}}(D, b)\) span the full product of cyclic matrix subspaces
 \(\prod_j \mathcal{C}(Q^{(j)}, L)\). -/
 theorem periodic_multiblock_simultaneous_span {α : Type*} [Fintype α] {D b : ℕ}

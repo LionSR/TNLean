@@ -23,9 +23,10 @@ trace contraction is `2` on the vacuum and `0` on every configuration with an ex
 in particular on every single-excitation configuration. No periodic tensor of bond
 dimension `1` gives `W_N` for any `N ≥ 2`. A periodic tensor of bond dimension `D` that
 gives `W_1, …, W_D` gives `W_N` for no `N > D`; consequently no single periodic tensor
-gives `W_N` for all `N ≥ 1`, and among `W_1, …, W_{D+1}` one fails. The asymptotic bound
-`D^3 log D = Ω(N)` for a single length is not formalized; it is recorded in
-`docs/paper-gaps/rmp_w_state_ti_bound.tex`.
+gives `W_N` for all `N ≥ 1`, and among `W_1, …, W_{D+1}` one fails. The single-length
+asymptotic bound `D^3 log D = Ω(N)` is proved unconditionally at the sharper cubic rate
+`N < 36 * D ^ 3` (`D = Ω(N^{1/3})`) in `TNLean/MPS/Examples/PVBS/WStatePolynomialBound.lean`,
+resolving `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
 
 ## Main definitions
 
@@ -167,10 +168,10 @@ theorem pow_eq_zero_of_isPeriodicWState {A : MPSTensor 2 D}
   simpa using hCH
 
 /-- Project result: multi-length analogue of arXiv:2011.12127, line 2362. The review's
-bound constrains `D` at a single length `N`; this result assumes representation at every
-length `1, …, D`, and the single-length bound is open, see
-`docs/paper-gaps/rmp_w_state_ti_bound.tex`. A periodic tensor of bond dimension `D` that
-represents `W_1, …, W_D` represents `W_N` for no `N > D`. -/
+bound constrains `D` at a single length `N` (proved unconditionally at `N < 36 * D ^ 3` in
+`WStatePolynomialBound`, resolving `docs/paper-gaps/rmp_w_state_ti_bound.tex`); this result
+assumes representation at every length `1, …, D`. A periodic tensor of bond dimension `D`
+that represents `W_1, …, W_D` represents `W_N` for no `N > D`. -/
 theorem not_isPeriodicWState_of_lt {A : MPSTensor 2 D}
     (h : ∀ k, 1 ≤ k → k ≤ D → IsPeriodicWState A k) {N : ℕ} (hN : D < N) :
     ¬ IsPeriodicWState A N := by
@@ -180,10 +181,10 @@ theorem not_isPeriodicWState_of_lt {A : MPSTensor 2 D}
   rw [pow_add, pow_eq_zero_of_isPeriodicWState h, zero_mul]
 
 /-- Project result: multi-length analogue of arXiv:2011.12127, line 2362. It constrains
-one tensor across the lengths `1, …, D + 1`, not `D` at a single length as the review does;
-the single-length bound is open, see `docs/paper-gaps/rmp_w_state_ti_bound.tex`. For every
-periodic tensor of bond dimension `D` there is a length `1 ≤ N ≤ D + 1` at which
-it does not represent `W_N`. -/
+one tensor across the lengths `1, …, D + 1`, complementing the unconditional single-length
+cubic bound `N < 36 * D ^ 3` in `WStatePolynomialBound` (resolving
+`docs/paper-gaps/rmp_w_state_ti_bound.tex`). For every periodic tensor of bond dimension `D`
+there is a length `1 ≤ N ≤ D + 1` at which it does not represent `W_N`. -/
 theorem exists_not_isPeriodicWState_le (A : MPSTensor 2 D) :
     ∃ N, 1 ≤ N ∧ N ≤ D + 1 ∧ ¬ IsPeriodicWState A N := by
   by_contra hcon

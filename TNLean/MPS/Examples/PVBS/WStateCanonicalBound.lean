@@ -52,10 +52,10 @@ achieving `D = Ω(N^{1/3})` unconditionally via Shitov's quadratic quantum Wiela
 Distinctness is taken in the form used by the direct-sum lemma, no two blocks related by a
 gauge and a phase: the source's pairwise different block states (lines 1329–1330) read as
 pairwise nonproportional, as recorded in `docs/paper-gaps/pgvwc07_direct_sum_input.tex`.
-The all-length unconditional bound for arbitrary smooth composite lengths with small divisors
-currently achieves `D = Ω(N^{1/5})` in `WStatePolynomialBound`; closing the remaining exponent
-gap from `O(D⁵)` to `O(D³)` / `O(D³ log D)` at arbitrary composite lengths remains open.
-Documented in `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
+The all-length unconditional bound for arbitrary positive lengths `N > 0` (including smooth
+composite lengths with small divisors) now satisfies `N < 36 D³` (`D = Ω(N^{1/3})`) in
+`WStatePolynomialBound`, resolving the asymptotic gap in
+`docs/paper-gaps/rmp_w_state_ti_bound.tex`.
 
 **Local fix (single-block threshold):** for one block the printed inequality
 `N/2 ≤ 3(b-1)(L₀+1)` reads `N ≤ 0`, which fails for `W_1 = |1⟩`, a product state; the proof
@@ -570,11 +570,11 @@ This includes composite lengths whose prime factors exceed the bond dimension. T
 prime-length theorem follows as a corollary, using the direct numerical bound when
 \(N\le D\).
 
-**Scope restriction (lengths without small divisors):** the cubic bound \(D=\Omega(N^{1/3})\)
+**Scope restriction (lengths without small divisors):** the sharper-constant cubic bound
 proved here applies whenever no integer between \(2\) and \(D\) divides \(N\) (in particular at
-every prime length). Lengths with a divisor between \(2\) and \(D\) are handled unconditionally
-at rate \(D=\Omega(N^{1/5})\) in `WStatePolynomialBound`; closing the remaining exponent gap at
-smooth composite lengths remains open in `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
+every prime length). Lengths with a divisor between \(2\) and \(D\) satisfy the bound
+unconditionally at rate \(D=\Omega(N^{1/3})\) (\(N < 36 D^3\)) in `WStatePolynomialBound`,
+resolving the asymptotic gap in `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
 
 ### Main results
 

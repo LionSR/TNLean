@@ -327,9 +327,98 @@ Theorems~\ref{thm:physical_cluster_label_mpo} and
 \ref{thm:explicit_cluster_signaling_mpo} are corrected interaction-label
 theorems related to
 \cite[Theorems on cluster approximation and representation, lines 1270--1303 and 1971--2118]{Arad2016RigorousRG}.
-The printed physical-support approximation remains false; its
-counterexamples, the distinction between label count and minimal
-physical support, and the coordinate correction $a-k_1$ in the first
-case of (\ref{eq:ch35_explicit_atensor}) are recorded in
+The printed physical-support approximation remains false, and the minimal
+physical-support selector fails every chain-length-independent bond bound
+(Theorem~\ref{thm:physical_support_cluster_counterexample}); these
+counterexamples, the distinction between label count and minimal physical
+support, and the coordinate correction $a-k_1$ in the first case of
+(\ref{eq:ch35_explicit_atensor}) are recorded in
 \cite{gap:alvv16_cluster_approximation}.
 Neither result asserts the source's computational running-time bound.
+
+\begin{definition}[Minimal physical-support cluster truncation and negative-swap chain]
+    \label{def:physical_support_cluster_truncation}
+    \lean{TNLean.MPS.AreaLaw.minimalPhysicalSupport,
+        TNLean.MPS.AreaLaw.minimalPhysicalSupport_subset_of_isSupportedOn,
+        TNLean.MPS.AreaLaw.physicalSupportTruncatedExpTerm,
+        TNLean.MPS.AreaLaw.physicalSupportTruncatedExp,
+        TNLean.MPS.AreaLaw.permMatrix,
+        TNLean.MPS.AreaLaw.negSwapInteraction,
+        TNLean.MPS.AreaLaw.middleCutConfigEquiv}
+    \leanok
+    For an operator $M$ on $n$ qudits of local dimension $q$, its minimal
+    physical support $\operatorname{supp}_{\mathrm{phys}}(M)\subseteq\{0,\dots,n-1\}$
+    is the intersection of all site sets on which $M$ acts as the identity
+    outside the set. Given nearest-neighbour terms
+    $h_0,\dots,h_{n-2}$ and cutoff $r\in\N$, the $m$th minimal-physical-support
+    truncated exponential term keeps every word
+    $w=(i_0,\dots,i_{m-1})\in\{0,\dots,n-2\}^m$ whose product
+    $h_w=\prod_{a=0}^{m-1}h_{i_a}$ has no connected interval cluster of size at
+    least $r$ in $\operatorname{supp}_{\mathrm{phys}}(h_w)$, and sums
+    \begin{align}
+        M_r^{\mathrm{phys}}(\beta)
+         & =\sum_{m=0}^{\infty}\frac{(-\beta)^m}{m!}
+        \sum_{\substack{w\in\{0,\dots,n-2\}^m        \\
+                \text{all components of }\operatorname{supp}_{\mathrm{phys}}(h_w)\text{ have size }<r}}
+        h_w.
+        \label{eq:ch35_phys_support_exp}
+    \end{align}
+    For any permutation $\pi$ of $\{0,\dots,n-1\}$, write $P_\pi$ for the
+    permutation operator $(P_\pi)_{\sigma,\tau}=\delta_{\tau,\sigma\circ\pi}$,
+    and define the negative-swap nearest-neighbour interaction
+    $h_i=-P_{(i,i+1)}$ on $n$ qudits. On $n=4k$ sites, the middle-cut
+    reindexing splits $\{0,\dots,4k-1\}$ into $\{0,\dots,2k-1\}$ and
+    $\{2k,\dots,4k-1\}$.
+\end{definition}
+
+\begin{theorem}[Unbounded operator Schmidt rank for the minimal physical-support selector]
+    \label{thm:physical_support_cluster_counterexample}
+    \lean{TNLean.MPS.AreaLaw.negSwapInteraction_properties,
+        TNLean.MPS.AreaLaw.operatorSchmidtRank_physicalSupportTruncatedExp_ge,
+        TNLean.MPS.AreaLaw.operatorSchmidtRank_traceChainOperator_middleCut_le,
+        TNLean.MPS.AreaLaw.not_exists_mpo_physicalSupportTruncatedExp_le}
+    \leanok
+    \uses{def:physical_support_cluster_truncation}
+    Let $q\ge 2$, $r\ge 2$, and $\beta>0$. Every negative-swap term
+    $h_i=-P_{(i,i+1)}$ is Hermitian, has operator norm at most $1$, and is
+    supported on $\{i,i+1\}$. On $4k$ qudits, the middle-cut operator Schmidt
+    rank of $M_r^{\mathrm{phys}}(\beta)$ satisfies
+    \begin{align}
+        \operatorname{OSR}_{2k}\bigl(M_r^{\mathrm{phys}}(\beta)\bigr)
+         & \ge k+1,
+        \label{eq:ch35_phys_support_osr_lb}
+    \end{align}
+    while any site-dependent matrix product operator of bond dimension $D$ on
+    $4k$ qudits has middle-cut operator Schmidt rank at most $D^2$. Hence, for
+    every $D\in\N$, $M_r^{\mathrm{phys}}(\beta)$ on $4D^2$ qudits admits no
+    matrix product operator representation of bond dimension $D$. In
+    particular, no bond bound independent of the chain length (including
+    $r^2q^r$) holds for the minimal physical-support selector
+    \cite{gap:alvv16_cluster_approximation}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:physical_support_cluster_truncation}
+    Adjacent transpositions $(i,i+1)$ are involutive, so $h_i=-P_{(i,i+1)}$ is
+    Hermitian, unitary (hence of norm at most $1$), and supported on
+    $\{i,i+1\}$. Every word $w$ of length $m$ evaluates to
+    $(-1)^m P_{\pi(w)}$, so the coefficient $(-\beta)^m(-1)^m/m!=\beta^m/m!$
+    is strictly positive. For each $s\in\{0,\dots,k\}$, define the even-site
+    long-range matching $\pi_s=\prod_{j=0}^{s-1}(2j,2k+2j)$. Because every
+    site moved by $\pi_s$ is even, $\operatorname{supp}_{\mathrm{phys}}(P_{\pi_s})$
+    is a subset of the even sites—an independent set of the path graph—so
+    every connected component has size $1<r$, and $\pi_s$ is realized by a
+    finite word of adjacent transpositions. Test the realigned middle-cut
+    matrix on the $k+1$ row pairs $(\sigma_L(s),0)$ and column pairs
+    $(0,\sigma_L(t))$ ($0\le s,t\le k$), where $\sigma_L(s)$ places $1$ on the
+    first $s$ even sites $\{0,2,\dots,2(s-1)\}$ of a half-chain and $0$
+    elsewhere. Every permutation matrix preserves the Hamming weight (number
+    of nonzero sites) of a configuration, so the $(s,t)$ entry vanishes
+    whenever $s\neq t$; on the diagonal $s=t$, the matching $\pi_s$ maps
+    $(\sigma_L(s),0)$ to $(0,\sigma_L(s))$ and contributes a strictly positive
+    term with nonnegative contributions from all other words. This yields a
+    $(k+1)\times(k+1)$ strictly positive diagonal submatrix of the realigned
+    middle-cut matrix, proving (\ref{eq:ch35_phys_support_osr_lb}). Realigning
+    a periodic trace contraction of bond dimension $D$ factors through $D^2$
+    pairs of boundary indices across the cut, bounding its operator Schmidt
+    rank by $D^2$, and setting $k=D^2$ gives $D^2+1\le D^2$, a contradiction.
+\end{proof}
