@@ -42,12 +42,12 @@ hypothesis on the tensor or on \(N\).
    \(p^e < D \cdot B_D\) for every prime-power divisor \(p^e \mid N\) of an arbitrary
    represented length \(N > 0\).
 
-**Scope restriction (asymptotic rate):** the blocked all-length estimate depends factorially
-(or via \(\operatorname{lcm}(1, \dots, D)\)) on \(D\), and the prime-power estimate is
-quartic (\(O(D^4)\)) rather than the review's \(D^3 \log D = \Omega(N)\)
-(arXiv:2011.12127, Appendix A, line 2362); for arbitrary smooth composite lengths,
-`WStatePolynomialBound` achieves \(D = \Omega(N^{1/5})\) unconditionally, leaving the
-tightening from \(O(D^5)\) to \(O(D^3)\) / \(O(D^3 \log D)\) open in
+**Scope restriction (asymptotic rate of the blocking route):** the blocked all-length estimate
+depends factorially (or via \(\operatorname{lcm}(1, \dots, D)\)) on \(D\), and the prime-power
+estimate is quartic (\(O(D^4)\)) rather than the review's \(D^3 \log D = \Omega(N)\)
+(arXiv:2011.12127, Appendix A, line 2362). Direct cyclic-subspace separation in
+`WStatePolynomialBound` now achieves \(N < 36 D^3\) (\(D = \Omega(N^{1/3})\)) unconditionally for
+every positive length \(N > 0\), strictly sharpening the review's bound and resolving
 `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
 
 ## Main results
@@ -410,8 +410,8 @@ bound `D₀`, there is a chain length `N₀` beyond which every periodic represe
 (even with a tensor allowed to depend on `N`) has bond dimension strictly exceeding `D₀`.
 
 Source context: arXiv:2011.12127, Appendix A, line 2362 (qualitative growth with `N`; the
-quantitative `D³ log D = Ω(N)` rate at arbitrary smooth composite lengths remains open in
-`docs/paper-gaps/rmp_w_state_ti_bound.tex`). -/
+quantitative `D = Ω(N^{1/3})` bound `N < 36 D³` for all `N > 0` is proved in
+`WStatePolynomialBound`, resolving `docs/paper-gaps/rmp_w_state_ti_bound.tex`). -/
 theorem exists_length_forall_bondDim_gt_of_isPeriodicWState (D₀ : ℕ) :
     ∃ N₀ : ℕ, ∀ {N D : ℕ} (A : MPSTensor 2 D),
       N₀ ≤ N → IsPeriodicWState A N → D₀ < D := by
