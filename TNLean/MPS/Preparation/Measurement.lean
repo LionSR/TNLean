@@ -10,6 +10,7 @@ Authors: TNLean contributors
 
 import TNLean.MPS.Preparation.Measurement.ArbitraryOriginalSitePreparation
 import TNLean.MPS.Preparation.Measurement.CoherentBlockTreePreparation
+import TNLean.MPS.Preparation.Measurement.MPSQCccClassification
 import TNLean.MPS.Preparation.Measurement.NonNormalMeasurementPreparation
 import TNLean.MPS.Preparation.Measurement.OverlappingLogLogPreparation
 import TNLean.MPS.Preparation.Measurement.OverlappingMeasurementPreparation

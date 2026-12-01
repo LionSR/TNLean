@@ -12,9 +12,9 @@ import TNLean.MPS.MPU.DomainWall.DetectorCentralWindow
 This module develops the local contraction theorems for arbitrary one-site-endpoint string
 operators `stringOperator (F.tensor g) EL ER` acting on a periodic matrix product state:
 
-* `MPTensor.IsReduction.mul_evalWord_append_of_right_buffer` and
-  `MPTensor.IsReduction.evalWord_append_mul_of_left_buffer`: one-sided buffer absorption for
-  a reduction residual bound;
+* `MPTensor.IsReduction.evalWord_append_mul_of_left_buffer` (paired with
+  `MPTensor.IsReduction.mul_evalWord_append_of_right_buffer` from `ReductionResidual`): one-sided
+  buffer absorption for a reduction residual bound;
 * `MPOTensor.GroupFamily.BlockActionData.centralActIter_bufferedWindow_peel`: peeling outer
   `A_{g^r • y}` / `A_{g^r • z}` buffers through `r` iterated layers of `centralAct g`;
 * `MPOTensor.GroupFamily.BlockActionData.effectiveLeftWall` and `effectiveRightWall`: the
@@ -113,31 +113,6 @@ private theorem evalWord_mul_res_mul_evalWord_mul_eq_zero
         have := congrArg (fun X ↦ Kraus.evalWord B p * W * A i * X) hsw'
         simpa only [Matrix.mul_assoc, Matrix.mul_zero] using this
       rw [hres, hcorr, add_zero]
-
-/-- Right-buffer absorption: once the trailing word `q` reaches the nilpotency bound, any
-leading word `c` passes through `V` as `Kraus.evalWord A c`. -/
-theorem mul_evalWord_append_of_right_buffer
-    (h : IsReduction B A V W) {N : ℕ}
-    (hBound : IsReductionResidualNilpotencyBound B A V W N)
-    (c q : List α) (hq : N ≤ q.length + 1) :
-    V * Kraus.evalWord B (c ++ q) = Kraus.evalWord A c * V * Kraus.evalWord B q := by
-  induction c with
-  | nil => simp
-  | cons i c ih =>
-      simp only [List.cons_append, Kraus.evalWord_cons]
-      rw [eq_reductionResidual_add (B := B) (A := A) (V := V) (W := W) i,
-        Matrix.add_mul, Matrix.mul_add]
-      have hres := h.mul_evalWord_mul_res_mul_evalWord_eq_zero hBound [] [i] (c ++ q)
-        (by simp) (by simp at hq ⊢; omega)
-      have hres' : V * (reductionResidual B A V W i * Kraus.evalWord B (c ++ q)) = 0 := by
-        simpa only [Kraus.evalWord_nil, Kraus.evalWord_cons, Matrix.one_mul,
-          Matrix.mul_one, Matrix.mul_assoc] using hres
-      have hcomp := congrArg (fun X ↦ X * A i * (V * Kraus.evalWord B (c ++ q))) h.mul_eq_one
-      have hcomp' : V * (W * A i * V * Kraus.evalWord B (c ++ q)) =
-          A i * (V * Kraus.evalWord B (c ++ q)) := by
-        simpa only [Matrix.mul_assoc, Matrix.one_mul] using hcomp
-      rw [hres', hcomp', ih, zero_add]
-      simp only [Matrix.mul_assoc]
 
 /-- Left-buffer absorption: once the leading word `p` reaches the nilpotency bound, any
 trailing word `c` passes through `W` as `Kraus.evalWord A c`. -/

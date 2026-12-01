@@ -281,12 +281,18 @@ For the MPU index of arXiv:1703.09188:
   `corconj` prints `v'' = v' (S_rᵀ ⊗ S_ℓᵀ)`, while the Fundamental Theorem gives
   `v'' = v' (S_r† ⊗ S_ℓ†)`; a unitary symplectic `S` need not be real, and
   `S_ℓ = diag(i, -i)` separates the two. The Case I clause is unaffected.
-- `mpu_shift_supplied_standard_forms.tex` records that the shift-family gates
-  of Section VII are formalized as explicit two-site decompositions with
-  supplied gates and normalized half factors. Only the blocked
-  counterpropagating families take their half factors and gates from an
-  explicit source-cut factorization; the unblocked and swap-transformed
-  decompositions are not identified with Definition SF.
+- `mpu_shift_supplied_standard_forms.tex` (scope restriction, resolved) records
+  the resolution of the Definition SF identification for all Section VII shift
+  families in `ShiftSourceCutIdentification.lean`: unblocked `U₁` is literally
+  the two-site block of the simple canonical-form-II bond-one identity tensor
+  with gates agreeing entrywise with `identitySourceFactors`; `U₂`, `U₃`,
+  $\widetilde U_1$, and $\widetilde U_2$ are simple canonical-form-II tensors
+  with exact trace-one fixed matrices and explicit Definition SF blocked
+  standard forms pulled back from trace-normalized source-cut factorizations;
+  and for $d > 1$, unblocked $U_3$, $\widetilde U_1$, and $\widetilde U_2$
+  admit no single-spin two-site-block presentation, forcing two-site blocking
+  whose source gates coincide with the two-block gates of the displayed
+  unblocked pairs.
 - `mpu_shift_specified_tensor_index_scope.tex` records the resolved distinction
   between the specified-tensor formulas and the public blocking-independent
   MPU index. `ShiftPublicIndex.lean` constructs the right-shift canonical form
@@ -386,10 +392,11 @@ restriction are recorded separately.
 - `gnvw12_shift_example_subscript.tex` records the resolved correction that
   the scalar support factor in the printed shift example carries the odd
   subscript, and checks both shift orientations against the index.
-- `sw04_support_covariance_scope.tex` records that the formal
-  support-algebra covariance theorem treats star-automorphisms of a homogeneous
-  one-dimensional nearest-neighbour chain, while Schumacher--Werner allow
-  homomorphisms for the cubic nearest-neighbour scheme in arbitrary dimension.
+- `sw04_support_covariance_scope.tex` records the resolved scope restriction
+  from star-automorphisms of a homogeneous one-dimensional nearest-neighbour
+  chain to arbitrary unital star-algebra homomorphisms on the cubic lattice
+  $\mathbb{Z}^s$ in every dimension $s$, eliminated in
+  `TNLean/QCA/SupportAlgebra/CubicLatticeSupportCovariance.lean`.
 
 For the present non-periodic MPS Fundamental Theorem work, the repeated-copy and
 equal-modulus comparison has these current reference points.
@@ -1008,11 +1015,15 @@ For the domain walls of anomalous symmetries in arXiv:2405.00439:
   walls and their phases are nonzero and that the local action of the
   symmetry on a domain wall holds against blocked regions of the two ground
   states.
-- `gs24_domain_wall_half_string_gluing.tex` (scope restriction) records that
-  the exchange of two left endpoints of domain-wall strings is proved for the
-  half-chain operators glued with right endpoints of strings, not as an
-  identity of half-chain objects with open legs, which needs the fixed-point
-  form of the action tensors.
+- `gs24_domain_wall_half_string_gluing.tex` (scope restriction, resolved)
+  records the former glued-only restriction on the domain-wall endpoint
+  exchange `eq:z2int` and its resolution in `DomainWallHalfChain.lean` and
+  `DomainWallHalfChainStatistics.lean`: buffered right-absorption (`eq:Wdef`)
+  is derived directly from `BlockActionData` and residual nilpotency bounds
+  with no extra hypotheses, yielding the open-leg half-chain exchange
+  (`eq:z2int`), triple-exchange statistics (`DWstat`), Section IV.B–IV.C
+  finite-group open-leg half-chain exchange, and gluing recovery of the
+  periodic string identities.
 - `gs24_unbroken_subgroup_stabilizer.tex` (false source claim) records that
   the unbroken subgroup `H` of the classification of the L-symbols by `H`
   and a point of an `H^2(H, C^×)`-torsor (a class `alpha` once a
@@ -1072,12 +1083,19 @@ For the group matrix product operators of arXiv:2203.12563:
 
 For the PVBS spectral formulas of Bachmann--Nachtergaele, arXiv:1112.4097:
 
-- `bn12_pvbs_periodic_gap.tex` records the exact finite periodic one-species,
-  zero-phase gap and its local-projector normalization, including the
-  two-oriented-window convention at length two. It distinguishes this
-  result from the broader multi-species thermodynamic conjecture and
-  proves critical finite-periodic-volume gaplessness with positive-energy
-  Fourier magnons, while no fixed finite-volume gap is asserted to vanish.
+- `bn12_pvbs_periodic_gap.tex` records the one-species PVBS spectral-gap
+  formalization for an arbitrary complex parameter $q = \mu e^{i\theta}$: the
+  exact finite-ring occupation decomposition and uniform lower bound
+  $(\mu - 1)^2 / (1 + \mu^2)$ for all $N \ge 2$ (including both oriented
+  windows at $N = 2$), the exact periodic one-particle Fourier dispersion
+  with finite-$N$ resonance attainment when $(q / |q|)^N = 1$ and asymptotic
+  tightness for every phase $\theta$, critical finite-periodic-volume
+  gaplessness via positive-energy Fourier magnons, and the complete
+  open-chain one-particle Dirichlet spectrum and exact gap
+  $1 - \frac{2\mu}{1+\mu^2}\cos(\pi/N)$ via unitary phase gauge removal. The
+  open verdict tracks the remaining open-chain multi-particle ($k \ge 2$)
+  gap (where endpoint boundary terms fail to telescope and require the
+  martingale method) and the general multi-species thermodynamic conjecture.
 
 For the one-species PVBS example of arXiv:2011.12127, Section IV.C.4:
 
@@ -1313,12 +1331,19 @@ For the classification of translation-invariant MPS under circuits assisted by
 measurements and classical communication (arXiv:2103.13367, Theorem
 `MPS_classification`):
 
-- `psc21_mps_classification_scope.tex` (scope restriction) records that only
-  the direction from the trivial sequence to the MPS sequence is formalized,
-  for the canonical form with normal blocks and mixed transfer maps of
-  spectral radius below one, and for periodic states that are nonzero for all
-  large chain lengths; open: the converse direction needs channels acting on
-  arbitrary input states.
+- `psc21_mps_classification_scope.tex` (scope restriction, resolved) records
+  the former one-directional canonical-form restriction of arXiv:2103.13367,
+  Theorem `MPS_classification`, now resolved in
+  `TNLean/MPS/Preparation/Measurement/MPSQCccClassification.lean`: every
+  arbitrary translation-invariant MPS tensor `A : MPSTensor d D` (`d ≥ 1`)
+  whose periodic states are eventually nonzero is fixed-block `QCcc` phase
+  equivalent (`QuantumCircuit.IsQCccPhaseEquivalent`) on `Geometry.ring N`
+  with fixed non-environment dimension bound `d` and arbitrary environment
+  set `E N` (including `E N = ∅`) to the trivial product state `|0⟩⟨0|^{⊗ N}`
+  (`1` block of depth `0` and error `0` in the converse direction; `2` blocks
+  of depth `O(log N)` in the forward direction), and any two such MPS are
+  mutually `QCcc` phase equivalent; only the definitional nonvanishing
+  precondition `∀ᶠ N in atTop, mpvState A N ≠ 0` is retained.
 
 - `psc21_physical_port_simulation_scope.tex` (scope restriction, resolved)
   records the derived `2 * ceil(log_d B)` overhead per native layer on
@@ -1394,9 +1419,16 @@ For the periodic decomposition in PGVWC07 Theorem 5:
 
 For SCP10, arXiv:1001.3807:
 
-- `scp10_general_group_physical_blocking.tex` records the proved physical
-  support-isometry and normalized Bell separation, and the remaining geometric
-  reblocking and original-coarse-tensor identification.
+- `scp10_general_group_physical_blocking.tex` (scope restriction, resolved)
+  records the proved physical support-isometry and normalized Bell separation
+  of Observations 6.4--6.5 for arbitrary finite groups, arbitrary finite
+  directed multigraphs (allowing parallel edges and self-loops),
+  edge-dependent finite surplus sets, arbitrary edge-dependent simultaneous
+  regular closures, and coherent superpositions
+  (`RegularMultigraphPhysicalBlocking.lean`), distinguishing it from the
+  separate geometric $2\times 2$ lattice fixed-point step of Observation 6.6
+  tracked in `scp10_two_by_two_regular_fixed_point.tex` and
+  `scp10_twisted_two_by_two_regular_fixed_point.tex`.
 
 ### SCP10: two-by-two regular fixed point
 

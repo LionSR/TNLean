@@ -375,12 +375,13 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
 
     For the equivalence of sequences of states in the paragraph ``Phases of
     matter'' of \cite{Piroli2021LOCC}, this proves the direction from the
-    trivial sequence to the sequence of MPS of the theorem stating that in one
-    dimension every translation-invariant MPS of fixed bond dimension is in the
-    same phase as the trivial state, in polylogarithmic depth $C\log N$.
-    As recorded in \cite{gap:psc21_mps_classification_scope}, the converse
-    direction and the reduction of an arbitrary translation-invariant tensor to
-    the canonical form assumed here are not formalized.
+    trivial sequence to the sequence of MPS in polylogarithmic depth $C\log N$
+    under the canonical-form hypotheses of
+    Lemma~\ref{thm:ldp_overlapping_measurement_depth}. The converse direction,
+    the removal of canonical-form hypotheses, and the resulting full two-sided
+    fixed-block phase equivalence are established in
+    Theorem~\ref{thm:ldp_qccc_mps_classification} below
+    \cite{gap:psc21_mps_classification_scope}.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -390,4 +391,153 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     most $1/N$ is prepared with measurements and a circuit in depth at most
     $c\log(N^2)=2c\log N$. Lemma~\ref{lem:qc_asymptotic_preparation_of_overlap}
     with $C=2c$ and $\varepsilon_N=1/N$ concludes.
+\end{proof}
+
+\begin{lemma}[Depth-zero reset to a computational basis state in fixed-block protocols]
+    \label{lem:ldp_qccc_reset_basis}
+    \lean{MPSPreparation.exists_isQCccBlock_reset_basis,
+        MPSPreparation.isQCccAsymptoticConversion_to_trivialProduct}
+    \leanok
+    \uses{def:qc_qccc_protocol,def:qc_qccc_phase_equiv}
+    Let $\Gamma$ be a finite geometry on sites $S$, let $D\subseteq S$ be any
+    set of environment sites, let $B\in\N$ satisfy $1\le|X_s|\le B$ for every
+    $s\notin D$, and let $x_0\in\prod_{s\in S}X_s$ be a basis configuration.
+    There exists a single depth-$0$ $\mathrm{QCcc}$ block $\Phi$ with
+    environments in $D$ and non-environment bound $B$ such that
+    \begin{align}
+        \Phi(\rho) & =\tr(\rho)\ketbra{x_0}{x_0}\notag
+    \end{align}
+    for every operator $\rho$. In particular, on rings of $d$-dimensional
+    qudits ($d\ge1$) with fixed non-environment dimension bound $d$ and
+    arbitrary environment sets $E_N\subseteq\{0,\dots,N-1\}$ (including
+    $E_N=\varnothing$), every sequence $(\rho_N)_N$ with $\tr(\rho_N)=1$ for
+    all sufficiently large $N$ converts asymptotically into the trivial product
+    state $\ketbra{0\cdots0}{0\cdots0}$ in $1$ block, depth $0$, and error $0$
+    \cite[paragraph ``Phases of matter'']{Piroli2021LOCC}.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:qc_qccc_protocol,def:qc_qccc_sequential_locc,lem:qc_qccc_local_layers,lem:qc_qccc_sequential_locc,lem:qc_qccc_protocol_properties}
+    Take trivial one-element environments at every site, the empty depth-$0$
+    unitary circuit, and a sequential sitewise subcircuit measuring every site
+    in $S$ once in the computational basis along a duplicate-free enumeration
+    of $S$, followed at each site $s$ by the onsite transposition unitary
+    exchanging the observed outcome with $(x_0)_s$
+    (Definitions~\ref{def:qc_qccc_sequential_locc}
+    and~\ref{def:qc_qccc_protocol}). Each branch $p$ has Kraus operator
+    $K_p=\ket{x_0}\bra{x_p}$ for its outcome configuration $x_p$, so
+    \begin{align}
+        K_p\rho K_p^\dagger
+         & =\rho_{x_p,x_p}\ketbra{x_0}{x_0}
+        =\tr(K_p^\dagger K_p\rho)\ketbra{x_0}{x_0}.\notag
+    \end{align}
+    Summing over $p$ and applying trace preservation
+    $\sum_p K_p^\dagger K_p=\Id$ (Lemmas~\ref{lem:qc_qccc_local_layers}
+    and~\ref{lem:qc_qccc_sequential_locc}) yields
+    $\Phi(\rho)=\tr(\rho)\ketbra{x_0}{x_0}$. Specializing to the ring of
+    $d$-dimensional qudits at $x_0=(0,\dots,0)$ produces a $1$-block depth-$0$
+    protocol of trace-norm error $0$ whenever $\tr(\rho_N)=1$
+    (Lemma~\ref{lem:qc_qccc_protocol_properties}).
+\end{proof}
+
+\begin{lemma}[Asymptotic fixed-block conversion from the trivial state to an arbitrary MPS]
+    \label{lem:ldp_qccc_forward_arbitrary}
+    \lean{MPSPreparation.isOneRoundConversion_single_of_prod,
+        MPSPreparation.isQCccAsymptoticConversion_trivialProduct_to_normalizedMPVState}
+    \leanok
+    \uses{def:qc_measurement_preparation,def:qc_qccc_phase_equiv,def:mps_tensor,def:mpv_state}
+    \begin{enumerate}
+        \item Every one-round measurement conversion of depths $(T_1,T_2)$
+              starting from a nonzero product vector yields a one-round
+              measurement conversion of the same depths $(T_1,T_2)$ starting
+              from any fixed computational basis vector $\ket{x_0}$.
+        \item Let $A$ be an arbitrary translation-invariant MPS tensor of
+              physical dimension $d\ge1$ and bond dimension $D$ such that
+              $\ket{\phi_N(A)}\neq0$ for all sufficiently large $N$, and let
+              $\ket{\widehat{\phi}_N(A)}=\ket{\phi_N(A)}/\lVert\phi_N(A)\rVert$.
+              For every sequence of environment sets
+              $E_N\subseteq\{0,\dots,N-1\}$ (including $E_N=\varnothing$), the
+              trivial product state $\ketbra{0\cdots0}{0\cdots0}$ converts
+              asymptotically into $\ketbra{\widehat{\phi}_N(A)}{\widehat{\phi}_N(A)}$
+              on the $N$-site ring in fixed-block $\mathrm{QCcc}$ with $k=2$
+              blocks, fixed non-environment dimension bound $d$, and per-block
+              depth $O(\log N)$~\cite[paragraph ``Phases of matter'']{Piroli2021LOCC}.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:qc_preparation_from_zero,thm:ldp_all_ti_measurement_source,thm:qc_qccc_one_round,lem:qc_pure_state_trace_norm}
+    For part~(1), Lemma~\ref{lem:qc_preparation_from_zero} writes the nonzero
+    product input as $c(\bigotimes_s u_s)\ket{x_0}$ with $c\neq0$ and onsite
+    unitaries $u_s$; absorbing the depth-$0$ layer $\bigotimes_s u_s$ into the
+    pre-measurement unitary circuit $U$ preserves both depths $(T_1,T_2)$. For
+    part~(2), let $c$ be the constant of
+    Theorem~\ref{thm:ldp_all_ti_measurement_source}. For every $N\ge2$ with
+    $\ket{\phi_N(A)}\neq0$, applying
+    Theorem~\ref{thm:ldp_all_ti_measurement_source} at accuracy
+    $\varepsilon_N=1/N$ yields a unit vector $\ket{\psi_N}$ with
+    $1-|\braket{\psi_N}{\widehat{\phi}_N(A)}|\le 1/N$, prepared from a product
+    vector in one measurement round with depths $T_1+T_2\le c\log(N^2)=2c\log N$.
+    By part~(1) and Theorem~\ref{thm:qc_qccc_one_round}, there is a $2$-block
+    $\mathrm{QCcc}$ protocol $\Phi_N$ with environments in $E_N$,
+    non-environment bound $d$, and per-block depth
+    $\max(T_1,T_2)\le\max(2c,0)(1+\log(N+1))$ mapping
+    $\ketbra{0\cdots0}{0\cdots0}$ to $\ketbra{\psi_N}{\psi_N}$. By
+    Lemma~\ref{lem:qc_pure_state_trace_norm},
+    \begin{align}
+        \bigl\lVert\Phi_N(\ketbra{0\cdots0}{0\cdots0})
+        -\ketbra{\widehat{\phi}_N(A)}{\widehat{\phi}_N(A)}\bigr\rVert_1
+         & \le 2\sqrt{2/N}\longrightarrow 0.\notag
+    \end{align}
+\end{proof}
+
+\begin{theorem}[Classification of translation-invariant MPS under fixed-block circuits with measurements]
+    \label{thm:ldp_qccc_mps_classification}
+    \lean{MPSPreparation.isQCccPhaseEquivalent_normalizedMPVState_trivialProduct}
+    \leanok
+    \uses{def:qc_qccc_phase_equiv,def:mps_tensor,def:mpv_state}
+    Let $A$ be an arbitrary translation-invariant MPS tensor of physical
+    dimension $d\ge1$ and bond dimension $D$ such that $\ket{\phi_N(A)}\neq0$
+    for all sufficiently large $N$, and let
+    $\ket{\widehat{\phi}_N(A)}=\ket{\phi_N(A)}/\lVert\phi_N(A)\rVert$. For
+    every sequence of environment sets $E_N\subseteq\{0,\dots,N-1\}$ (including
+    $E_N=\varnothing$), the sequence of normalized periodic states
+    $\ketbra{\widehat{\phi}_N(A)}{\widehat{\phi}_N(A)}$ is $\mathrm{QCcc}$
+    phase equivalent on the $N$-site ring with fixed non-environment dimension
+    bound $d$ to the trivial product state $\ketbra{0\cdots0}{0\cdots0}$
+    \cite[paragraph ``Phases of matter'']{Piroli2021LOCC}
+    \cite{gap:psc21_mps_classification_scope}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:ldp_qccc_reset_basis,lem:ldp_qccc_forward_arbitrary}
+    Whenever $\ket{\phi_N(A)}\neq0$, the normalized vector
+    $\ket{\widehat{\phi}_N(A)}$ has unit norm, so
+    $\tr\bigl(\ketbra{\widehat{\phi}_N(A)}{\widehat{\phi}_N(A)}\bigr)=1$.
+    Lemma~\ref{lem:ldp_qccc_reset_basis} gives the asymptotic conversion from
+    the MPS sequence to the trivial product sequence in $1$ block, depth $0$,
+    and error $0$, while Lemma~\ref{lem:ldp_qccc_forward_arbitrary}(2) gives
+    the asymptotic conversion from the trivial product sequence to the MPS
+    sequence in $2$ blocks and per-block depth $O(\log N)$.
+\end{proof}
+
+\begin{corollary}[Mutual fixed-block phase equivalence of translation-invariant MPS]
+    \label{cor:ldp_qccc_mps_mutual_phase_equiv}
+    \lean{MPSPreparation.isQCccPhaseEquivalent_normalizedMPVState}
+    \leanok
+    \uses{def:qc_qccc_phase_equiv,def:mps_tensor,def:mpv_state}
+    For any two arbitrary translation-invariant MPS tensors $A,B$ of the same
+    physical dimension $d\ge1$ (and arbitrary bond dimensions $D_1,D_2$) whose
+    periodic states are eventually nonzero, and every sequence of environment
+    sets $E_N\subseteq\{0,\dots,N-1\}$, the normalized periodic state sequences
+    of $A$ and $B$ are $\mathrm{QCcc}$ phase equivalent on the $N$-site ring
+    with fixed non-environment dimension bound $d$
+    \cite[paragraph ``Phases of matter'']{Piroli2021LOCC}.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{thm:ldp_qccc_mps_classification,thm:qc_qccc_phase_equiv}
+    Apply Theorem~\ref{thm:ldp_qccc_mps_classification} to both $A$ and $B$,
+    and combine the two equivalences with the symmetry and transitivity of
+    $\mathrm{QCcc}$ phase equivalence (Theorem~\ref{thm:qc_qccc_phase_equiv}).
 \end{proof}

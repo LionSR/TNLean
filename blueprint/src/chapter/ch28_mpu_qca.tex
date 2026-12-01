@@ -2959,9 +2959,14 @@ adjacent-pair ordering convention.
     fixed-$d$
     chain.
 
-    As recorded in \cite{gap:sw04_support_covariance_scope} and \cite{gap:gnvw12_site_dependent_adjacent_generation_scope}, the statement treats the one-dimensional translation-invariant
-    setting with homogeneous cell size
-    $d$.
+    This statement treats the one-dimensional invertible, homogeneous-$d$
+    setting; the arbitrary-dimensional, non-invertible homomorphism
+    generalization resolving \cite{gap:sw04_support_covariance_scope} is proved
+    in Section~\ref{sec:qca_arbitrary_dim_support_covariance}
+    (Theorems~\ref{thm:qca_sw04_quasi_local_translated_support_covariance} and
+    \ref{thm:qca_spin_chain_hom_two_site_covariance}), while the separate
+    restriction from site-dependent GNVW cell sizes to a homogeneous chain is
+    recorded in \cite{gap:gnvw12_site_dependent_adjacent_generation_scope}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -3002,6 +3007,657 @@ adjacent-pair ordering convention.
     Finally, splitting $y$ by parity and using $2x+2=2(x+1)$ and
     $2x+3=2(x+1)+1$ gives (\ref{eq:qca_two_site_covariance}) and
     (\ref{eq:qca_two_site_covariance_parities}).
+\end{proof}
+
+\section{Arbitrary-dimensional support-algebra covariance}
+\label{sec:qca_arbitrary_dim_support_covariance}
+
+The coefficient-compression proof of support-algebra covariance does not use
+one-dimensionality or invertibility of the dynamics. We formulate local
+observable nets over an arbitrary additive lattice $V$ with finite nonempty
+on-site alphabet $\alpha$, construct their direct-limit and quasi-local
+$C^*$-algebras together with translation automorphisms, and prove translation
+covariance of embedded support algebras for an arbitrary unital star-algebra
+homomorphism $\gamma$ satisfying finite propagation and translation
+commutation \cite[lines~262--318, 920--941, 1137--1169,
+    1199--1226]{SchumacherWerner2004QCA}. Specializing to $V=\mathbb Z^s$ yields
+Schumacher--Werner's translated-support identity in every dimension $s$, and
+instantiating on the one-dimensional quasi-local algebra recovers two-site
+covariance without invertibility.
+
+\begin{definition}[Lattice local observable algebras and translations]
+    \label{def:qca_lattice_local_algebras}
+    \lean{SpinLattice.Config,
+        SpinLattice.LocalAlgebra,
+        SpinLattice.translateRegion,
+        SpinLattice.localInclusion,
+        SpinLattice.localTranslation,
+        SpinLattice.bipartiteLocalAlgebraEquiv}
+    \leanok
+    Let $V$ be an additive abelian group and let $\alpha$ be a finite nonempty
+    set. For every finite region $\Lambda\subset V$, let
+    $\mathcal C_\Lambda=\alpha^\Lambda$ be the finite set of spin
+    configurations on $\Lambda$, and let $\mathcal A(\Lambda)$ denote the
+    finite-dimensional $C^*$-algebra of complex matrices indexed by
+    $\mathcal C_\Lambda$ \cite[lines~262--278]{SchumacherWerner2004QCA}. For
+    every $a\in V$, the translated region is
+    $\Lambda+a=\{y+a\mid y\in\Lambda\}$. For every inclusion
+    $\Lambda\subseteq\Gamma$ of finite regions, the canonical identity-tensor
+    embedding is the unital star-algebra homomorphism
+    \begin{align}
+        \iota_{\Lambda\subseteq\Gamma}\colon\mathcal A(\Lambda)
+         & \longrightarrow\mathcal A(\Gamma),
+        \label{eq:qca_lattice_local_inclusion}
+    \end{align}
+    which acts on $\Lambda$ and acts as the identity on $\Gamma\setminus\Lambda$.
+    Configuration reindexing along $y\mapsto y+a$ induces the local translation
+    star-algebra isomorphism
+    \begin{align}
+        \tau_{a,\Lambda}\colon\mathcal A(\Lambda)
+         & \xrightarrow{\ \sim\ }\mathcal A(\Lambda+a).
+        \label{eq:qca_lattice_local_translation}
+    \end{align}
+    For disjoint finite regions $\Delta,\Gamma\subset V$, splitting
+    $\mathcal C_{\Delta\cup\Gamma}\simeq\mathcal C_\Delta\times\mathcal C_\Gamma$
+    induces the bipartite matrix coordinate star-algebra isomorphism
+    \begin{align}
+        \Phi_{\Delta,\Gamma}\colon\mathcal A(\Delta\cup\Gamma)
+         & \xrightarrow{\ \sim\ }
+        M_{\mathcal C_\Delta\times\mathcal C_\Gamma}(\mathbb C).
+        \label{eq:qca_lattice_bipartite_coords}
+    \end{align}
+\end{definition}
+
+\begin{definition}[Lattice algebraic local and quasi-local observable algebras]
+    \label{def:qca_lattice_quasi_local_algebra}
+    \lean{SpinLattice.AlgebraicLocalAlgebra,
+        SpinLattice.localObservable,
+        SpinLattice.algebraicLocalTranslation,
+        SpinLattice.QuasiLocalAlgebra,
+        SpinLattice.quasiLocalObservable,
+        SpinLattice.quasiLocalTranslation}
+    \leanok
+    \uses{def:qca_lattice_local_algebras,def:completion_star_alg_equiv}
+    The finite-region inclusions
+    (\ref{eq:qca_lattice_local_inclusion}) form a directed system of injective
+    unital star-algebra homomorphisms. Its algebraic direct limit is the local
+    observable star-algebra $\mathcal A_{\mathrm{loc}}(V)$ with canonical
+    embeddings $\iota^{\mathrm{loc}}_\Lambda\colon\mathcal A(\Lambda)\to
+        \mathcal A_{\mathrm{loc}}(V)$, equipped with the induced $C^*$-norm
+    $\|\iota^{\mathrm{loc}}_\Lambda(A)\|=\|A\|$ and isometric translation
+    star-automorphisms $\tau^{\mathrm{loc}}_a$ satisfying
+    $\tau^{\mathrm{loc}}_a\circ\iota^{\mathrm{loc}}_\Lambda=
+        \iota^{\mathrm{loc}}_{\Lambda+a}\circ\tau_{a,\Lambda}$. The quasi-local
+    $C^*$-algebra $\mathcal A(V)$ is the metric completion of
+    $\mathcal A_{\mathrm{loc}}(V)$, with canonical local embeddings
+    \begin{align}
+        \iota_\Lambda\colon\mathcal A(\Lambda)
+         & \longrightarrow\mathcal A(V)
+        \label{eq:qca_lattice_quasi_local_embed}
+    \end{align}
+    and continuous translation star-automorphisms
+    $\tau_a\colon\mathcal A(V)\xrightarrow{\sim}\mathcal A(V)$ extending
+    $\tau^{\mathrm{loc}}_a$ \cite[lines~273--293]{SchumacherWerner2004QCA}.
+\end{definition}
+
+\begin{definition}[Translation-covariant net of local observable algebras]
+    \label{def:qca_local_observable_net}
+    \lean{SpinLattice.LocalObservableNet,
+        SpinLattice.algebraicLocalNet,
+        SpinLattice.quasiLocalNet,
+        SpinLattice.LocalObservableNet.matrixEmbed}
+    \leanok
+    \uses{def:qca_lattice_local_algebras,def:qca_lattice_quasi_local_algebra}
+    A translation-covariant net of local observable algebras in a unital
+    complex star-algebra $\mathcal A$ consists of injective unital
+    star-algebra homomorphisms $\iota_\Lambda\colon\mathcal A(\Lambda)\to
+        \mathcal A$ for every finite $\Lambda\subset V$ and star-automorphisms
+    $\tau_a\colon\mathcal A\xrightarrow{\sim}\mathcal A$ for every $a\in V$
+    such that
+    \begin{align}
+        \iota_\Gamma\circ\iota_{\Lambda\subseteq\Gamma}
+         & =\iota_\Lambda
+        \qquad(\Lambda\subseteq\Gamma),
+        \label{eq:qca_net_compatibility}           \\
+        \tau_a\circ\iota_\Lambda
+         & =\iota_{\Lambda+a}\circ\tau_{a,\Lambda}
+        \qquad(a\in V).
+        \label{eq:qca_net_translation}
+    \end{align}
+    Both $\mathcal A_{\mathrm{loc}}(V)$ and $\mathcal A(V)$ carry canonical
+    translation-covariant nets. Composing $\iota_\Lambda$ with the canonical
+    identification $M_{\mathcal C_\Lambda}(\mathbb C)\simeq\mathcal A(\Lambda)$
+    yields the matrix embedding
+    $\widehat\iota_\Lambda\colon M_{\mathcal C_\Lambda}(\mathbb C)\to\mathcal A$.
+\end{definition}
+
+\begin{definition}[Non-invertible finite propagation and translation covariance]
+    \label{def:qca_net_propagation_covariance}
+    \lean{SpinLattice.LocalObservableNet.PropagatesWithin,
+        SpinLattice.LocalObservableNet.TranslationCovariant,
+        SpinLattice.LocalObservableNet.PropagatesWithin.localRestrictionTo}
+    \leanok
+    \uses{def:qca_local_observable_net}
+    Let $(\mathcal A,\iota,\tau)$ be a translation-covariant net over $V$, let
+    $\gamma\colon\mathcal A\to\mathcal A$ be a unital star-algebra homomorphism
+    (not assumed invertible), and let $\mathcal N\subset V$ be a finite
+    neighbourhood \cite[lines~309--318]{SchumacherWerner2004QCA}. We say that
+    $\gamma$ propagates within $\mathcal N$ if
+    \begin{align}
+        \gamma\bigl(\iota_\Lambda(\mathcal A(\Lambda))\bigr)
+         & \subseteq\iota_{\Lambda+\mathcal N}\bigl(\mathcal A(\Lambda+\mathcal N)\bigr)
+        \label{eq:qca_net_propagates_within}
+    \end{align}
+    for every finite $\Lambda\subset V$, and that $\gamma$ is translation
+    covariant if
+    \begin{align}
+        \gamma\circ\tau_a
+         & =\tau_a\circ\gamma
+        \qquad(a\in V).
+        \label{eq:qca_net_translation_covariant}
+    \end{align}
+    When (\ref{eq:qca_net_propagates_within}) holds, injectivity of
+    $\iota_{\Lambda+\mathcal N}$ and composition with
+    $\iota_{\Lambda+\mathcal N\subseteq\Omega}$ determine for every finite
+    $\Omega\supseteq\Lambda+\mathcal N$ the unique unital star-algebra
+    homomorphism $\gamma_{\Lambda\to\Omega}\colon\mathcal A(\Lambda)\to
+        \mathcal A(\Omega)$ satisfying
+    $\iota_\Omega\circ\gamma_{\Lambda\to\Omega}=\gamma\circ\iota_\Lambda$.
+\end{definition}
+
+\begin{theorem}[Ambient coefficient compression in a local observable net]
+    \label{thm:qca_net_coefficient_compression}
+    \lean{SpinLattice.LocalObservableNet.matrixEmbed_bipartiteSlice_eq_sum}
+    \leanok
+    \uses{def:qca_local_observable_net,def:qca_lattice_local_algebras,lem:qca_support_coefficient_compression}
+    Let $(\mathcal A,\iota,\tau)$ be a translation-covariant net over $V$, let
+    $\Delta,\Gamma\subset V$ be disjoint finite regions, and let
+    $A\in\mathcal A(\Delta\cup\Gamma)$. For every
+    $i,j\in\mathcal C_\Gamma$, the first-factor coefficient matrix
+    $\Phi_{\Delta,\Gamma}(A)^{\mathrm L}_{ij}\in M_{\mathcal C_\Delta}(\mathbb C)$
+    satisfies
+    \begin{align}
+        \widehat\iota_\Delta\bigl(\Phi_{\Delta,\Gamma}(A)^{\mathrm L}_{ij}\bigr)
+         & =\sum_{k\in\mathcal C_\Gamma}
+        \widehat\iota_\Gamma\bigl(e^\Gamma_{ki}\bigr)\,
+        \iota_{\Delta\cup\Gamma}(A)\,
+        \widehat\iota_\Gamma\bigl(e^\Gamma_{jk}\bigr).
+        \label{eq:qca_net_compression}
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:qca_support_coefficient_compression,def:qca_local_observable_net,def:qca_lattice_local_algebras}
+    Under $\Phi_{\Delta,\Gamma}^{-1}$, left Kronecker embeddings match
+    $\iota_{\Delta\subseteq\Delta\cup\Gamma}$ and right Kronecker embeddings
+    match $\iota_{\Gamma\subseteq\Delta\cup\Gamma}$. Applying
+    $\iota_{\Delta\cup\Gamma}\circ\Phi_{\Delta,\Gamma}^{-1}$ to the matrix
+    compression identity (\ref{eq:qca_left_coefficient_compression}) and using
+    net compatibility (\ref{eq:qca_net_compatibility}) yields
+    (\ref{eq:qca_net_compression}).
+\end{proof}
+
+\begin{definition}[Embedded support algebras of a homomorphism]
+    \label{def:qca_net_embedded_support_algebra}
+    \lean{SpinLattice.LocalObservableNet.PropagatesWithin.embeddedSupportAlgebraOn,
+        SpinLattice.LocalObservableNet.PropagatesWithin.embeddedSupportAlgebra}
+    \leanok
+    \uses{def:qca_net_propagation_covariance,def:qca_lattice_local_algebras,def:qca_left_support_algebra}
+    Let $\gamma\colon\mathcal A\to\mathcal A$ propagate within $\mathcal N$.
+    For finite regions $\Lambda,\Delta,\Gamma\subset V$ with
+    $\Delta\cap\Gamma=\emptyset$ and
+    $\Lambda+\mathcal N\subseteq\Delta\cup\Gamma$, define the embedded support
+    algebra relative to $\Gamma$ by
+    \begin{align}
+        \operatorname{Spp}_\Gamma\bigl(\gamma(\mathcal A(\Lambda)),
+        \mathcal A(\Delta)\bigr)
+         & =\widehat\iota_\Delta\Bigl(
+        \operatorname{Spp}_{\mathrm L}\bigl(
+        \Phi_{\Delta,\Gamma}(\gamma_{\Lambda\to\Delta\cup\Gamma}(\mathcal A(\Lambda)))
+        \bigr)\Bigr)\subseteq\mathcal A.
+        \label{eq:qca_net_embedded_support_on}
+    \end{align}
+    Taking the minimal complement $\Gamma=(\Lambda+\mathcal N)\setminus\Delta$
+    defines the canonical embedded support algebra
+    \begin{align}
+        \operatorname{Spp}\bigl(\gamma(\mathcal A(\Lambda)),
+        \mathcal A(\Delta)\bigr)
+         & =\operatorname{Spp}_{(\Lambda+\mathcal N)\setminus\Delta}
+        \bigl(\gamma(\mathcal A(\Lambda)),\mathcal A(\Delta)\bigr)
+        \label{eq:qca_net_embedded_support}
+    \end{align}
+    \cite[lines~1137--1169 and 1199--1206]{SchumacherWerner2004QCA}.
+\end{definition}
+
+\begin{theorem}[Complementary-region independence of embedded support algebras]
+    \label{thm:qca_net_embedded_support_independence}
+    \lean{SpinLattice.LocalObservableNet.PropagatesWithin.embeddedSupportAlgebraOn_eq_embeddedSupportAlgebra}
+    \leanok
+    \uses{def:qca_net_embedded_support_algebra,def:qca_lattice_local_algebras}
+    Let $\gamma\colon\mathcal A\to\mathcal A$ propagate within $\mathcal N$.
+    For every finite $\Lambda,\Delta,\Gamma\subset V$ satisfying
+    $\Delta\cap\Gamma=\emptyset$ and
+    $\Lambda+\mathcal N\subseteq\Delta\cup\Gamma$,
+    \begin{align}
+        \operatorname{Spp}_\Gamma\bigl(\gamma(\mathcal A(\Lambda)),
+        \mathcal A(\Delta)\bigr)
+         & =\operatorname{Spp}\bigl(\gamma(\mathcal A(\Lambda)),
+        \mathcal A(\Delta)\bigr).
+        \label{eq:qca_net_embedded_support_indep}
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:qca_net_embedded_support_algebra,def:qca_lattice_local_algebras,def:qca_left_support_algebra}
+    Set $\Gamma_0=(\Lambda+\mathcal N)\setminus\Delta\subseteq\Gamma$. By
+    injectivity of $\iota_{\Delta\cup\Gamma}$ and compatibility
+    (\ref{eq:qca_net_compatibility}),
+    $\gamma_{\Lambda\to\Delta\cup\Gamma}=\iota_{\Delta\cup\Gamma_0\subseteq\Delta\cup\Gamma}
+        \circ\gamma_{\Lambda\to\Delta\cup\Gamma_0}$. For any
+    $A_0\in\mathcal A(\Delta\cup\Gamma_0)$ and $i,j\in\mathcal C_\Gamma$, the
+    first-factor slice of
+    $\Phi_{\Delta,\Gamma}(\iota_{\Delta\cup\Gamma_0\subseteq\Delta\cup\Gamma}(A_0))$
+    equals the slice of $\Phi_{\Delta,\Gamma_0}(A_0)$ at the restricted
+    configurations $i|_{\Gamma_0},j|_{\Gamma_0}$ when $i$ and $j$ agree on
+    $\Gamma\setminus\Gamma_0$, and vanishes otherwise. Every slice over
+    $\Gamma$ therefore lies in the left support algebra over $\Gamma_0$.
+    Conversely, extending any pair of configurations on $\Gamma_0$ by a fixed
+    element of the nonempty alphabet $\alpha$ on $\Gamma\setminus\Gamma_0$
+    recovers every slice over $\Gamma_0$ as a slice over $\Gamma$. Thus the
+    two left support algebras in $M_{\mathcal C_\Delta}(\mathbb C)$ coincide,
+    giving (\ref{eq:qca_net_embedded_support_indep}).
+\end{proof}
+
+\begin{theorem}[Localization of the embedded support algebra]
+    \label{thm:qca_net_embedded_support_localization}
+    \lean{SpinLattice.LocalObservableNet.PropagatesWithin.embeddedSupportAlgebra_le_range_embed}
+    \leanok
+    \uses{def:qca_net_embedded_support_algebra}
+    For every homomorphism $\gamma\colon\mathcal A\to\mathcal A$ propagating
+    within $\mathcal N$ and all finite regions $\Lambda,\Delta\subset V$,
+    \begin{align}
+        \operatorname{Spp}\bigl(\gamma(\mathcal A(\Lambda)),
+        \mathcal A(\Delta)\bigr)
+         & \subseteq\iota_\Delta\bigl(\mathcal A(\Delta)\bigr).
+        \label{eq:qca_net_embedded_support_range}
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:qca_net_embedded_support_algebra}
+    By (\ref{eq:qca_net_embedded_support_on})--(\ref{eq:qca_net_embedded_support}),
+    every element of
+    $\operatorname{Spp}(\gamma(\mathcal A(\Lambda)),\mathcal A(\Delta))$ has
+    the form $\widehat\iota_\Delta(M)=\iota_\Delta(\widetilde M)$ for some
+    $M\in M_{\mathcal C_\Delta}(\mathbb C)$ and its image
+    $\widetilde M\in\mathcal A(\Delta)$, so it belongs to
+    $\iota_\Delta(\mathcal A(\Delta))$.
+\end{proof}
+
+\begin{theorem}[Lattice translation covariance of embedded support algebras]
+    \label{thm:qca_net_embedded_support_covariance}
+    \lean{SpinLattice.LocalObservableNet.PropagatesWithin.embeddedSupportAlgebra_map_translate}
+    \leanok
+    \uses{def:qca_net_embedded_support_algebra,def:qca_net_propagation_covariance,thm:qca_net_coefficient_compression}
+    Let $(\mathcal A,\iota,\tau)$ be a translation-covariant net over an
+    additive lattice $V$, and let $\gamma\colon\mathcal A\to\mathcal A$ be a
+    unital star-algebra homomorphism that propagates within a finite
+    neighbourhood $\mathcal N\subset V$ and is translation covariant. Then for
+    every $a\in V$ and all finite regions $\Lambda,\Delta\subset V$,
+    \begin{align}
+        \tau_a\Bigl(\operatorname{Spp}\bigl(\gamma(\mathcal A(\Lambda)),
+        \mathcal A(\Delta)\bigr)\Bigr)
+         & =\operatorname{Spp}\bigl(\gamma(\mathcal A(\Lambda+a)),
+        \mathcal A(\Delta+a)\bigr).
+        \label{eq:qca_net_embedded_support_covariance}
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:qca_net_embedded_support_algebra,def:qca_net_propagation_covariance,thm:qca_net_coefficient_compression}
+    Set $\Gamma=(\Lambda+\mathcal N)\setminus\Delta$. By
+    (\ref{eq:qca_net_compression}) and
+    $\iota_{\Delta\cup\Gamma}(\gamma_{\Lambda\to\Delta\cup\Gamma}(B))=
+        \gamma(\iota_\Lambda(B))$, the star-subalgebra
+    $\operatorname{Spp}(\gamma(\mathcal A(\Lambda)),\mathcal A(\Delta))$ is
+    generated as a complex star-subalgebra of $\mathcal A$ by the compression
+    family
+    \begin{align}
+        \sum_{k\in\mathcal C_\Gamma}
+        \widehat\iota_\Gamma\bigl(e^\Gamma_{ki}\bigr)\,
+        \gamma\bigl(\iota_\Lambda(B)\bigr)\,
+        \widehat\iota_\Gamma\bigl(e^\Gamma_{jk}\bigr),
+        \qquad B\in\mathcal A(\Lambda),\quad i,j\in\mathcal C_\Gamma.
+        \label{eq:qca_net_compression_generators}
+    \end{align}
+    Applying the star-automorphism $\tau_a$ sends matrix units in
+    $\mathcal A(\Gamma)$ to matrix units in $\mathcal A(\Gamma+a)$ at the
+    translated configurations, and translation covariance
+    (\ref{eq:qca_net_translation_covariant}) together with
+    (\ref{eq:qca_net_translation}) gives
+    $\tau_a(\gamma(\iota_\Lambda(B)))=
+        \gamma(\iota_{\Lambda+a}(\tau_{a,\Lambda}(B)))$. Reindexing the sum over
+    $\mathcal C_\Gamma$ along the configuration translation bijection
+    $\mathcal C_\Gamma\simeq\mathcal C_{\Gamma+a}$ maps the generating set
+    (\ref{eq:qca_net_compression_generators}) bijectively onto the
+    corresponding generating set for $\Lambda+a$ and $\Gamma+a$. Since
+    $\Gamma+a=((\Lambda+a)+\mathcal N)\setminus(\Delta+a)$, passing to the
+    generated star-subalgebras yields
+    (\ref{eq:qca_net_embedded_support_covariance}).
+\end{proof}
+
+\begin{definition}[Cubic nearest-neighbour scheme, unit cube, and quadrant vectors]
+    \label{def:qca_cubic_lattice_geometry}
+    \lean{SpinLattice.cubicNeighborhood,
+        SpinLattice.unitCube,
+        SpinLattice.quadrantVectors,
+        SpinLattice.positiveQuadrant}
+    \leanok
+    For every dimension $s\in\mathbb N$, on the cubic lattice $\mathbb Z^s$
+    define the nearest-neighbour scheme $\mathcal N$, the unit cube $\Box$, the
+    quadrant shift set $Q$, and the positive quadrant vector $\mathbf 1$ by
+    \begin{align}
+        \mathcal N & =\{-1,0,1\}^s, &
+        \Box       & =\{0,1\}^s,    &
+        Q          & =\{-1,+1\}^s,  &
+        \mathbf 1  & =(+1,\dots,+1)
+        \label{eq:qca_cubic_lattice_geometry}
+    \end{align}
+    \cite[lines~920--941]{SchumacherWerner2004QCA}.
+\end{definition}
+
+\begin{lemma}[Cardinality of the unit cube]
+    \label{lem:qca_card_unit_cube}
+    \lean{SpinLattice.card_unitCube}
+    \leanok
+    \uses{def:qca_cubic_lattice_geometry}
+    For every $s\in\mathbb N$, the unit cube $\Box\subset\mathbb Z^s$ has
+    cardinality $|\Box|=2^s$ \cite[lines~928--932]{SchumacherWerner2004QCA}.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:qca_cubic_lattice_geometry}
+    Since $\Box=\{0,1\}^s$ is the $s$-fold Cartesian product of the two-element
+    set $\{0,1\}$, its cardinality is $2^s$.
+\end{proof}
+
+\begin{lemma}[Cardinality of the quadrant shift set]
+    \label{lem:qca_card_quadrant_vectors}
+    \lean{SpinLattice.card_quadrantVectors}
+    \leanok
+    \uses{def:qca_cubic_lattice_geometry}
+    For every $s\in\mathbb N$, the quadrant shift set $Q=\{-1,+1\}^s$ has
+    cardinality $|Q|=2^s$ \cite[lines~933--935]{SchumacherWerner2004QCA}.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:qca_cubic_lattice_geometry}
+    Since $Q=\{-1,+1\}^s$ is the $s$-fold Cartesian product of $\{-1,+1\}$,
+    its cardinality is $2^s$.
+\end{proof}
+
+\begin{lemma}[Membership of the positive quadrant vector]
+    \label{lem:qca_positive_quadrant_mem}
+    \lean{SpinLattice.positiveQuadrant_mem_quadrantVectors}
+    \leanok
+    \uses{def:qca_cubic_lattice_geometry}
+    For every $s\in\mathbb N$, the positive quadrant vector $\mathbf 1$
+    belongs to $Q$ \cite[lines~935--937]{SchumacherWerner2004QCA}.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:qca_cubic_lattice_geometry}
+    Every coordinate of $\mathbf 1$ equals $+1\in\{-1,+1\}$.
+\end{proof}
+
+\begin{theorem}[Pairwise disjointness of quadrant-shifted unit cubes]
+    \label{thm:qca_quadrant_unit_cubes_disjoint}
+    \lean{SpinLattice.pairwiseDisjoint_translateRegion_unitCube}
+    \leanok
+    \uses{def:qca_cubic_lattice_geometry,def:qca_lattice_local_algebras}
+    For every $s\in\mathbb N$, the shifted cubes $\{\Box+q\mid q\in Q\}$ are
+    pairwise disjoint in $\mathbb Z^s$
+    \cite[lines~938--940]{SchumacherWerner2004QCA}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:qca_cubic_lattice_geometry,def:qca_lattice_local_algebras}
+    Suppose $x\in(\Box+q_1)\cap(\Box+q_2)$ with $q_1,q_2\in\{-1,+1\}^s$. For
+    each coordinate $i$, $x_i-q_{1,i},x_i-q_{2,i}\in\{0,1\}$ forces
+    $|q_{1,i}-q_{2,i}|\le 1$. Since $q_{1,i},q_{2,i}\in\{-1,+1\}$, this implies
+    $q_{1,i}=q_{2,i}$ for every $i$, so $q_1=q_2$.
+\end{proof}
+
+\begin{theorem}[Quadrant partition of the expanded unit cube]
+    \label{thm:qca_quadrant_unit_cubes_cover}
+    \lean{SpinLattice.biUnion_translateRegion_unitCube}
+    \leanok
+    \uses{def:qca_cubic_lattice_geometry,def:qca_lattice_local_algebras}
+    For every $s\in\mathbb N$, the union of the quadrant-shifted cubes equals
+    the nearest-neighbour expansion of the unit cube:
+    \begin{align}
+        \bigcup_{q\in Q}(\Box+q)
+         & =\Box+\mathcal N
+        \label{eq:qca_quadrant_partition}
+    \end{align}
+    \cite[lines~938--940 and 1199--1202]{SchumacherWerner2004QCA}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:qca_cubic_lattice_geometry,def:qca_lattice_local_algebras}
+    Since $Q\subseteq\mathcal N$, every $x\in\Box+q$ lies in
+    $\Box+\mathcal N$. Conversely, if $x=y+n$ with $y\in\{0,1\}^s$ and
+    $n\in\{-1,0,1\}^s$, then $x_i\in\{-1,0,1,2\}$ for each coordinate $i$.
+    Defining $q_i=-1$ when $x_i\le 0$ and $q_i=+1$ when $x_i\ge 1$ gives
+    $q\in Q$ and $x_i-q_i\in\{0,1\}$ for every $i$, so $x\in\Box+q$.
+\end{proof}
+
+\begin{lemma}[Complementary quadrants of a shifted unit cube]
+    \label{lem:qca_unit_cube_sdiff_quadrant}
+    \lean{SpinLattice.unitCube_add_cubicNeighborhood_sdiff_quadrant}
+    \leanok
+    \uses{thm:qca_quadrant_unit_cubes_cover,thm:qca_quadrant_unit_cubes_disjoint}
+    For every $s\in\mathbb N$ and every $q\in Q$,
+    \begin{align}
+        (\Box+\mathcal N)\setminus(\Box+q)
+         & =\bigcup_{q'\in Q\setminus\{q\}}(\Box+q')
+        \label{eq:qca_unit_cube_sdiff_quadrant}
+    \end{align}
+    \cite[lines~938--940 and 1199--1206]{SchumacherWerner2004QCA}.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:qca_quadrant_unit_cubes_cover,thm:qca_quadrant_unit_cubes_disjoint}
+    By (\ref{eq:qca_quadrant_partition}), $\Box+\mathcal N=\bigcup_{q'\in Q}(\Box+q')$,
+    and Theorem~\ref{thm:qca_quadrant_unit_cubes_disjoint} shows that
+    $\Box+q$ is disjoint from $\Box+q'$ for every $q'\in Q\setminus\{q\}$.
+\end{proof}
+
+\begin{definition}[Schumacher--Werner quadrant support algebra]
+    \label{def:qca_quadrant_support_algebra}
+    \lean{SpinLattice.LocalObservableNet.PropagatesWithin.quadrantSupportAlgebra}
+    \leanok
+    \uses{def:qca_cubic_lattice_geometry,def:qca_net_embedded_support_algebra}
+    For a translation-covariant net $(\mathcal A,\iota,\tau)$ over
+    $\mathbb Z^s$, a unital star-algebra homomorphism $\gamma$ propagating
+    within $\mathcal N=\{-1,0,1\}^s$, and any vector $q\in\mathbb Z^s$ (in
+    particular $q\in Q$), define the quadrant support algebra
+    \begin{align}
+        \mathcal B_q
+         & =\operatorname{Spp}\bigl(\gamma(\mathcal A(\Box)),
+        \mathcal A(\Box+q)\bigr)\subseteq\mathcal A(\Box+q)
+        \label{eq:qca_quadrant_support_algebra}
+    \end{align}
+    \cite[lines~1199--1206]{SchumacherWerner2004QCA}.
+\end{definition}
+
+\begin{theorem}[Schumacher--Werner translated-support covariance in arbitrary dimension]
+    \label{thm:qca_sw04_translated_support_covariance}
+    \lean{SpinLattice.LocalObservableNet.PropagatesWithin.embeddedSupportAlgebra_unitCube_sub_eq_map_quadrantSupportAlgebra}
+    \leanok
+    \uses{def:qca_quadrant_support_algebra,thm:qca_net_embedded_support_covariance}
+    Let $(\mathcal A,\iota,\tau)$ be a translation-covariant net over
+    $\mathbb Z^s$ ($s\in\mathbb N$), and let
+    $\gamma\colon\mathcal A\to\mathcal A$ be a unital star-algebra homomorphism
+    propagating within $\mathcal N=\{-1,0,1\}^s$ and commuting with all
+    translations $(\tau_a)_{a\in\mathbb Z^s}$. Then for all
+    $q,q_1\in\mathbb Z^s$,
+    \begin{align}
+        \operatorname{Spp}\bigl(\gamma(\mathcal A(\Box+q_1-q)),
+        \mathcal A(\Box+q_1)\bigr)
+         & =\tau_{q_1-q}(\mathcal B_q)
+        \label{eq:qca_sw04_translated_support_covariance}
+    \end{align}
+    \cite[lines~309--318, 920--941, and 1199--1226]{SchumacherWerner2004QCA}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:qca_quadrant_support_algebra,thm:qca_net_embedded_support_covariance}
+    Apply Theorem~\ref{thm:qca_net_embedded_support_covariance} with
+    $a=q_1-q$, $\Lambda=\Box$, and $\Delta=\Box+q$, using
+    $(\Box+q)+(q_1-q)=\Box+q_1$.
+\end{proof}
+
+\begin{theorem}[Schumacher--Werner translated-support covariance on the cubic quasi-local $C^*$-algebra]
+    \label{thm:qca_sw04_quasi_local_translated_support_covariance}
+    \lean{SpinLattice.quasiLocal_embeddedSupportAlgebra_unitCube_sub_eq_map_quadrantSupportAlgebra}
+    \leanok
+    \uses{def:qca_local_observable_net,def:qca_quadrant_support_algebra,thm:qca_sw04_translated_support_covariance}
+    For every dimension $s\in\mathbb N$, every finite nonempty on-site alphabet
+    $\alpha$, and every unital star-algebra homomorphism
+    $\gamma\colon\mathcal A(\mathbb Z^s)\to\mathcal A(\mathbb Z^s)$ propagating
+    within $\mathcal N=\{-1,0,1\}^s$ and commuting with all quasi-local
+    translations $\tau_a$,
+    \begin{align}
+        \operatorname{Spp}\bigl(\gamma(\mathcal A(\Box+q_1-q)),
+        \mathcal A(\Box+q_1)\bigr)
+         & =\tau_{q_1-q}(\mathcal B_q)
+        \qquad(q,q_1\in\mathbb Z^s)
+        \label{eq:qca_sw04_quasi_local_covariance}
+    \end{align}
+    in the quasi-local $C^*$-algebra $\mathcal A(\mathbb Z^s)$
+    \cite[lines~309--318, 920--941, and 1199--1226]{SchumacherWerner2004QCA}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:qca_local_observable_net,thm:qca_sw04_translated_support_covariance}
+    Instantiate Theorem~\ref{thm:qca_sw04_translated_support_covariance} on the
+    canonical quasi-local net over $\mathbb Z^s$.
+\end{proof}
+
+\begin{definition}[One-dimensional quasi-local net and homomorphism support algebras]
+    \label{def:qca_spin_chain_hom_support_algebra}
+    \lean{SpinChain.quasiLocalNet,
+        SpinChain.homEmbeddedSupportAlgebra}
+    \leanok
+    \uses{def:qca_local_observable_net,def:qca_quasi_local_observable,def:qca_quasi_local_translation,def:qca_nearest_neighbor_pair_regions,def:qca_net_embedded_support_algebra}
+    The one-dimensional quasi-local $C^*$-algebra $\mathcal A$ over $\mathbb Z$
+    equipped with its canonical local embeddings and translations forms a
+    translation-covariant net over $\mathbb Z$
+    \cite[lines~2285--2298]{Cirac2017MPU}. For an arbitrary unital star-algebra
+    homomorphism $\gamma\colon\mathcal A\to\mathcal A$ propagating within
+    $\{-1,0,1\}$, define the site-indexed embedded support-algebra family
+    $(\widehat{\mathcal R}^{\gamma}_y)_{y\in\mathbb Z}$ by
+    \begin{align}
+        \widehat{\mathcal R}^{\gamma}_{2x}
+         & =\operatorname{Spp}\bigl(\gamma(\mathcal A_{E_x}),\mathcal A_{L_x}\bigr), &
+        \widehat{\mathcal R}^{\gamma}_{2x+1}
+         & =\operatorname{Spp}\bigl(\gamma(\mathcal A_{E_x}),\mathcal A_{P_x}\bigr)
+        \label{eq:qca_hom_embedded_support}
+    \end{align}
+    \cite[lines~1199--1206]{SchumacherWerner2004QCA},
+    \cite[lines~1251--1266]{Gross2012IndexTheory}.
+\end{definition}
+
+\begin{lemma}[Propagation compatibility for one-dimensional automorphisms]
+    \label{lem:qca_spin_chain_propagates_within_to_net}
+    \lean{SpinChain.propagatesWithin_toNet}
+    \leanok
+    \uses{def:qca_spin_chain_hom_support_algebra,def:qca_propagates_within,def:qca_net_propagation_covariance}
+    If a star-automorphism $\omega$ of the one-dimensional quasi-local algebra
+    propagates within a finite neighbourhood $\mathcal N\subset\mathbb Z$, then
+    its underlying unital star-algebra homomorphism propagates within
+    $\mathcal N$ in the one-dimensional quasi-local net.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:qca_spin_chain_hom_support_algebra,def:qca_propagates_within,def:qca_net_propagation_covariance}
+    Unfolding finite propagation on finite-region observables yields
+    (\ref{eq:qca_net_propagates_within}) directly.
+\end{proof}
+
+\begin{lemma}[Translation-covariance compatibility for one-dimensional automorphisms]
+    \label{lem:qca_spin_chain_translation_covariant_to_net}
+    \lean{SpinChain.translationCovariant_toNet}
+    \leanok
+    \uses{def:qca_spin_chain_hom_support_algebra,def:qca_translation_covariant,def:qca_net_propagation_covariance}
+    If a star-automorphism $\omega$ of the one-dimensional quasi-local algebra
+    is translation covariant, then its underlying unital star-algebra
+    homomorphism satisfies (\ref{eq:qca_net_translation_covariant}) in the
+    one-dimensional quasi-local net.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:qca_spin_chain_hom_support_algebra,def:qca_translation_covariant,def:qca_net_propagation_covariance}
+    Translation covariance of $\omega$ states pointwise commutation
+    $\omega\circ\tau_a=\tau_a\circ\omega$ for all $a\in\mathbb Z$.
+\end{proof}
+
+\begin{theorem}[Two-site translation covariance for non-invertible one-dimensional homomorphisms]
+    \label{thm:qca_spin_chain_hom_two_site_covariance}
+    \lean{SpinChain.homEmbeddedSupportAlgebra_map_quasiLocalTranslation_two}
+    \leanok
+    \uses{def:qca_spin_chain_hom_support_algebra,thm:qca_net_embedded_support_covariance,lem:qca_pair_region_two_site_translation}
+    Let $\gamma\colon\mathcal A\to\mathcal A$ be a unital star-algebra
+    homomorphism of the one-dimensional quasi-local algebra that propagates
+    within $\{-1,0,1\}$ and commutes with all translations. Then for every
+    $y\in\mathbb Z$,
+    \begin{align}
+        \tau_2\bigl(\widehat{\mathcal R}^{\gamma}_y\bigr)
+         & =\widehat{\mathcal R}^{\gamma}_{y+2}
+        \label{eq:qca_hom_two_site_covariance}
+    \end{align}
+    \cite[lines~309--318 and 1218--1226]{SchumacherWerner2004QCA},
+    \cite[lines~1251--1266]{Gross2012IndexTheory}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:qca_spin_chain_hom_support_algebra,thm:qca_net_embedded_support_covariance,lem:qca_pair_region_two_site_translation}
+    Split $y$ by parity as $y=2x$ or $y=2x+1$, apply
+    Theorem~\ref{thm:qca_net_embedded_support_covariance} with $a=2$, and
+    substitute the two-site pair translations
+    (\ref{eq:qca_pair_region_two_site_translation}) for $E_x$, $L_x$, and
+    $P_x$.
+\end{proof}
+
+\begin{theorem}[Agreement with automorphism-level one-dimensional support algebras]
+    \label{thm:qca_spin_chain_hom_support_agreement}
+    \lean{SpinChain.homEmbeddedSupportAlgebra_eq_embeddedSupportAlgebra}
+    \leanok
+    \uses{def:qca_spin_chain_hom_support_algebra,def:qca_site_indexed_support_algebras,lem:qca_spin_chain_propagates_within_to_net,thm:qca_net_embedded_support_independence,lem:qca_quasi_local_coefficient_compression,thm:qca_net_coefficient_compression,thm:qca_finite_region_restriction_embedding}
+    If $\omega$ is a star-automorphism of the one-dimensional quasi-local
+    algebra propagating within $\{-1,0,1\}$, then for every $y\in\mathbb Z$,
+    \begin{align}
+        \widehat{\mathcal R}^{\omega}_y
+         & =\widehat{\mathcal R}_y.
+        \label{eq:qca_hom_support_agreement}
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:qca_spin_chain_hom_support_algebra,def:qca_site_indexed_support_algebras,lem:qca_spin_chain_propagates_within_to_net,thm:qca_net_embedded_support_independence,lem:qca_quasi_local_coefficient_compression,thm:qca_net_coefficient_compression,thm:qca_finite_region_restriction_embedding}
+    Write $y=2x$ or $y=2x+1$. By
+    Theorem~\ref{thm:qca_net_embedded_support_independence} applied to the
+    disjoint union $E_x+\{-1,0,1\}=L_x\cup P_x$,
+    $\widehat{\mathcal R}^{\omega}_{2x}$ is generated by the compression
+    elements (\ref{eq:qca_net_compression_generators}) with $\Lambda=E_x$ and
+    $\Gamma=P_x$, while $\widehat{\mathcal R}^{\omega}_{2x+1}$ is
+    generated by the same family with $\Gamma=L_x$. By
+    (\ref{eq:qca_quasi_local_left_compression})--%
+    (\ref{eq:qca_quasi_local_right_compression}) and the defining identity of
+    the finite-region restriction of $\omega$, these generating families match
+    those of $\widehat{\mathcal R}_{2x}$ and $\widehat{\mathcal R}_{2x+1}$
+    respectively, giving (\ref{eq:qca_hom_support_agreement}).
 \end{proof}
 
 \section{Quantum cellular automata from finite-local data}

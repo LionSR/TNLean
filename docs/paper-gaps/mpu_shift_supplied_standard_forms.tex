@@ -4,15 +4,15 @@
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 
-\input{command}
+\input{./command}
 
 \title{Supplied Two-Site Decompositions of the Shift Matrix Product Unitaries}
 \author{}
-\date{2026-10-01}
+\date{2026-12-01}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source statement}
 
@@ -40,39 +40,120 @@ $\widetilde u_2=\Id\otimes\Id$, and $\widetilde v_2=\mathbb S$.
 % Source: paper_v2.tex lines 2002--2034 (eq:SF_u1_u3, eq:uv2_U2, eq:uv2_U3)
 % and 2087--2099 (SFu1u3).
 
-\section{Formalized scope}
+\section{Resolution}
 
-For each displayed pair of gates, the formalization constructs an explicit
-two-site decomposition with supplied gates. The gates are the displayed
-unitaries, the half factors are normalized, and their open contraction
-recovers the tensor.
+Previously, only the blocked counterpropagating families on $(U_2)_2$ and
+$(U_3)_2$ pulled their half factors and gates back from explicit
+trace-normalized source-cut factorizations; the four unblocked pair-site
+decompositions of $U_1$, $U_3$, $\widetilde U_1$, and $\widetilde U_2$
+decomposed each one-site tensor directly without identifying it with
+Definition~SF.\footnote{Previous witnesses in
+    \doclink{TNLean/MPS/Examples/Shift/ShiftStandardForms}:
+    \leanid{MPOTensor.shiftExampleU₂BlockedStandardForm},
+    \leanid{MPOTensor.shiftExampleU₃BlockedStandardForm},
+    \leanid{MPOTensor.shiftExampleU₁StandardForm},
+    \leanid{MPOTensor.shiftExampleU₃StandardForm},
+    \leanid{MPOTensor.shiftExampleTildeU₁StandardForm}, and
+    \leanid{MPOTensor.shiftExampleTildeU₂StandardForm}.}
+All remaining families are now resolved against Definition~SF:
 
-For the blocked counterpropagating families, the half factors are pulled back
-from an explicit source-cut factorization with trace-one weight
-$d^{-2}\Id_{d^2}$. The gates are the source gates of that factorization.
+\begin{enumerate}
+    \item \emph{Identity family $U_1$.} Reading $U_1$ on pairs of
+          $d$-dimensional spins identifies it literally with the two-site block
+          of the simple canonical-form-II bond-one identity tensor on
+          $\mathbb C^d$. Its canonical-form-II fixed matrix is $\rho=1$, and
+          both half factors and both gates $u_1=v_1=\Id_d\otimes\Id_d$ of the
+          unblocked decomposition coincide entrywise with the source-cut
+          factorization of the identity tensor. The two-site blocked standard
+          form on $(U_1)_2$ likewise coincides entrywise with the source-cut
+          factorization of $U_1$.\footnote{Formal declarations in
+              \doclink{TNLean/MPS/Examples/Shift/ShiftSourceCutIdentification}:
+              \leanid{MPOTensor.reindexPhysical_shiftPairPhysicalEquiv_shiftExampleU₁},
+              \leanid{MPOTensor.shiftExampleU₁StandardForm_eq_identitySourceFactors},
+              \leanid{MPOTensor.identitySourceFactors},
+              \leanid{MPOTensor.shiftExampleU₁BlockedStandardForm},
+              \leanid{MPOTensor.shiftExampleU₁SourceFactors}, and
+              \leanid{MPOTensor.shiftExampleU₁BlockedStandardForm_eq_sourceFactors}.}
 
-For $U_1$, the unblocked $U_3$, $\widetilde U_1$, and $\widetilde U_2$, the
-one-site tensor of physical dimension $d^2$ is read as a pair of spins and
-decomposed directly. These decompositions are not identified with the
-standard form of Definition~SF: the tensor is not presented as the two-site
-block of a simple canonical-form-II tensor, and its gates are not identified
-with the source gates of a source-cut factorization.
+    \item \emph{Counterpropagating families $U_2$ and $U_3$.} Both $U_2$ and
+          $U_3$ are simple and admit canonical-form-II presentations whose
+          fixed matrix is literally $\rho=d^{-2}\Id_{d^2}$, matching the weight
+          of their trace-normalized source-cut factorizations.\footnote{Formal
+              declarations:
+              \leanid{MPOTensor.shiftExampleU₂_exists_canonicalFormII_weight},
+              \leanid{MPOTensor.shiftExampleU₃_exists_canonicalFormII_weight},
+              \leanid{MPOTensor.shiftExampleU₂PaperSourceFactors}, and
+              \leanid{MPOTensor.shiftExampleU₃PaperSourceFactors}.}
 
-The constructions are
-\leanid{MPOTensor.shiftExampleU₁StandardForm},
-\leanid{MPOTensor.shiftExampleU₃StandardForm},
-\leanid{MPOTensor.shiftExampleU₂BlockedStandardForm},
-\leanid{MPOTensor.shiftExampleU₃BlockedStandardForm},
-\leanid{MPOTensor.shiftExampleTildeU₁StandardForm}, and
-\leanid{MPOTensor.shiftExampleTildeU₂StandardForm} in
-\path{TNLean/MPS/Examples/Shift/ShiftStandardForms.lean}.
+    \item \emph{Swap-transformed families $\widetilde U_1$ and
+              $\widetilde U_2$.} Left multiplication on the physical output leg by
+          any unitary $Q$ preserves the physical-adjoint double layer,
+          simplicity, canonical form~II with the same fixed matrix $\rho$, both
+          source ranks, and explicit source-cut factorizations, keeping $u$
+          unchanged and left-multiplying $v$ by $Q\otimes Q$. Applying this
+          transport with $Q=\mathbb S$ shows that $\widetilde U_1$ and
+          $\widetilde U_2$ are simple and in canonical form~II with fixed
+          matrices $\rho_1=1$ and $\rho_2=d^{-2}\Id_{d^2}$, yields their
+          trace-normalized source factors, and constructs Definition~SF blocked
+          standard forms on $(\widetilde U_1)_2$ and $(\widetilde U_2)_2$ with
+          four-spin source gates
+          \begin{align}
+              \widetilde u_1^{(2)} & =\mathbb S\otimes\mathbb S,     &
+              \widetilde v_1^{(2)} & =\Id\otimes\Id,
+              \label{eq:mpu_shift_supplied_standard_forms_tilde_u1_blocked_source_gates} \\
+              \widetilde u_2^{(2)} & =\Id\otimes\mathbb S\otimes\Id, &
+              \widetilde v_2^{(2)} & =\Id\otimes\mathbb S\otimes\Id.
+              \label{eq:mpu_shift_supplied_standard_forms_tilde_u2_blocked_source_gates}
+          \end{align}\footnote{Output-leg transport and swap-family declarations in
+              \doclink{TNLean/MPS/Examples/Shift/ShiftSourceCutIdentification}:
+              \leanid{MPOTensor.doubleLayerTensor_ketLeftMul},
+              \leanid{MPOTensor.IsMPUSimple.ketLeftMul},
+              \leanid{MPOTensor.IsMPUCanonicalFormII.ketLeftMul},
+              \leanid{MPOTensor.SourceFactors.ketLeftMul},
+              \leanid{MPOTensor.shiftExampleTildeU₁CanonicalFormII},
+              \leanid{MPOTensor.shiftExampleTildeU₁CanonicalFormII_rho},
+              \leanid{MPOTensor.shiftExampleTildeU₁_isMPUSimple},
+              \leanid{MPOTensor.shiftExampleTildeU₂_exists_canonicalFormII_weight},
+              \leanid{MPOTensor.shiftExampleTildeU₂_isMPUSimple},
+              \leanid{MPOTensor.shiftExampleTildeU₁PaperSourceFactors},
+              \leanid{MPOTensor.shiftExampleTildeU₂PaperSourceFactors},
+              \leanid{MPOTensor.shiftExampleTildeU₁BlockedStandardForm}, and
+              \leanid{MPOTensor.shiftExampleTildeU₂BlockedStandardForm}.}
 
-\section{Elimination plan}
+    \item \emph{One-site translation obstruction and two-block matching.} For
+          $d>1$, none of the unblocked pair-site tensors $U_3$,
+          $\widetilde U_1$, or $\widetilde U_2$ generates the same
+          positive-length periodic operators as the two-site block
+          $\mathcal W_2$ of any single-spin tensor $\mathcal W$ on
+          $\mathbb C^d$ of any bond dimension, because
+          $\operatorname{MPO}_N(\mathcal W_2)$ is invariant under one-spin
+          cyclic shifts whereas $U_3^{(3)}$, $\widetilde U_1^{(2)}$, and
+          $\widetilde U_2^{(2)}$ are not. Blocking once to $(U_3)_2$,
+          $(\widetilde U_1)_2$, and $(\widetilde U_2)_2$ is therefore forced by
+          Definition~SF, and the resulting four-spin source gates coincide with
+          the literal two-block gates $(v_{23}(u\otimes u),v_{23})$ of the
+          displayed unblocked pairs $(u_3,v_3)=(\mathbb S,\mathbb S)$,
+          $(\widetilde u_1,\widetilde v_1)=(\mathbb S,\Id\otimes\Id)$, and
+          $(\widetilde u_2,\widetilde v_2)=(\Id\otimes\Id,\mathbb S)$.\footnote{Formal
+              declarations in
+              \doclink{TNLean/MPS/Examples/Shift/ShiftSourceCutIdentification}:
+              \leanid{MPOTensor.shiftExampleU₃_not_mpo_blockOp_two},
+              \leanid{MPOTensor.shiftExampleTildeU₁_not_mpo_blockOp_two},
+              \leanid{MPOTensor.shiftExampleTildeU₂_not_mpo_blockOp_two}, and
+              \leanid{MPOTensor.shiftBlockedSourceGates_eq_twoBlockGates}.}
+\end{enumerate}
 
-For each unblocked family, present the one-site tensor as the two-site block
-of a simple tensor in canonical form~II, or block it further as done for the
-counterpropagating families. Then identify the supplied gates with the source
-gates of an explicit source-cut factorization of that tensor.
+\section{Scope}
+
+Every shift family of Section~VII is now realized by an explicit Definition~SF
+source-cut standard form of a simple canonical-form-II tensor with its exact
+trace-one fixed matrix: directly at the unblocked two-spin level for $U_1$, and
+at the two-site blocked four-spin level for $U_2$, $U_3$, $\widetilde U_1$, and
+$\widetilde U_2$ (with a formal obstruction ruling out any single-spin
+two-site-block presentation of unblocked $U_3$, $\widetilde U_1$, or
+$\widetilde U_2$ when $d>1$). The original unblocked two-site decompositions of
+$U_3$, $\widetilde U_1$, and $\widetilde U_2$ remain valid pair-site brickwork
+decompositions whose two-site blockings reproduce these exact source gates.
 
 \bibliographystyle{alpha}
 \bibliography{references}

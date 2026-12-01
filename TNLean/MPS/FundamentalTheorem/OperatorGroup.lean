@@ -17,6 +17,8 @@ import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallExchange
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallFamily
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallHalfChain
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallHalfChainStatistics
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallString
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallStringExchange
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallStringGroup

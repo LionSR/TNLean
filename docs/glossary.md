@@ -38,7 +38,13 @@ so a renamed or deleted declaration must be updated here in the same change.
 - **Sanctioned bridge:**
   `MPOTensor.IsMPUCanonicalFormII.twoSiteStandardFormData` constructs this
   datum for `U.blockOp 2` when `U` is simple and carries the full-support
-  canonical-form-II presentation.
+  canonical-form-II presentation; `MPOTensor.SourceFactors.ketLeftMul`,
+  `MPOTensor.IsMPUCanonicalFormII.ketLeftMul`, and `MPOTensor.IsMPUSimple.ketLeftMul`
+  (`ShiftSourceCutIdentification.lean`) transport these structures under on-site ket
+  unitary multiplication, yielding Definition `SF` source-cut standard forms for all
+  Section VII shift families (`shiftExampleU₁StandardForm_eq_identitySourceFactors`,
+  `shiftExampleTildeU₁BlockedStandardForm`, `shiftExampleTildeU₂BlockedStandardForm`,
+  `shiftBlockedSourceGates_eq_twoBlockGates`).
   `MPOTensor.IsMPUCanonicalFormII.exists_twoSiteStandardFormData_blockOp`
   chooses a positive simple block of length at most $D^4$ and relates its
   two-site block to direct blocking at length $2k$ by an explicit physical
@@ -2137,10 +2143,15 @@ in `MPS/Preparation/` uses it.
   `Ψ` the trivial sequence of product states, `k = 2` (a preparation with
   measurements, then a circuit), and `σ_M = |ψ_M⟩⟨ψ_M|` pure and prepared
   deterministically. The depth `f` is arbitrary; agreement with the source's
-  relation requires `f` polylogarithmic. It is one direction only: the
-  source's equivalence of phases asks for `Ψ ↦ Φ` and `Φ ↦ Ψ`, and the
-  converse direction, with channels acting on arbitrary input states, is not
-  covered (`docs/paper-gaps/psc21_mps_classification_scope.tex`).
+  relation requires `f` polylogarithmic. It is one direction only; the full
+  two-sided fixed-block `QCcc` phase equivalence for arbitrary eventually
+  nonvanishing translation-invariant MPS tensors (including the depth-`0`,
+  `1`-block converse reset channel and removal of canonical-form hypotheses)
+  is proved via `QuantumCircuit.IsQCccPhaseEquivalent` in
+  `MPSPreparation.isQCccPhaseEquivalent_normalizedMPVState_trivialProduct` and
+  `MPSPreparation.isQCccPhaseEquivalent_normalizedMPVState`
+  (`TNLean/MPS/Preparation/Measurement/MPSQCccClassification.lean`;
+  `docs/paper-gaps/psc21_mps_classification_scope.tex`, resolved).
 
 #### `QuantumCircuit.IsLocalPerm`
 

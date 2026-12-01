@@ -2,102 +2,282 @@
 \usepackage{amsmath,amssymb}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
-\input{command}
+\input{./command}
 \setlength{\emergencystretch}{2em}
-\title{The Finite Periodic One-Species PVBS Gap}
+\title{The One-Species PVBS Periodic Gap, Complex-Phase Dispersion, and Open-Chain One-Particle Spectrum}
 \author{}
-\date{2026-10-04}
+\date{2026-12-01}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
 
 \section{Source and scope}
-Bachmann and Nachtergaele, arXiv:1112.4097, Section II after equation (8),
+Bachmann and Nachtergaele, arXiv:1112.4097, Section~II after equation~(8),
 give the one-particle dispersion
-$\epsilon_i(k)=1-2\lambda_i\cos(k+\theta_{i0})/(1+\lambda_i^2)$.
-They then conjecture that the exact thermodynamic gap for the multi-species
-model is the minimum of $(1-\lambda_i)^2/(1+\lambda_i^2)$ over species.
-The result proved here is the finite periodic one-species, zero-phase case,
-with positive hopping $\mu\ne1$. It is not a formal proof of that general
-thermodynamic conjecture.
+$\epsilon_i(k)=1-2\lambda_i\cos(k+\theta_{i0})/(1+\lambda_i^2)$ and
+conjecture that the exact thermodynamic gap for the multi-species PVBS model
+is the minimum of $(1-\lambda_i)^2/(1+\lambda_i^2)$ over species.
+
+The formalization now covers the full one-species model at an arbitrary
+complex parameter $q=\mu e^{\mathrm{i}\theta}$ ($\mu=|q|\ge0$,
+$\theta\in\mathbb R$) across three regimes:
+\begin{enumerate}
+    \item the exact finite-ring uniform spectral gap lower bound
+          $c(|q|)=(|q|-1)^2/(1+|q|^2)$ for every $q\in\mathbb C$ and every
+          ring length $N\ge2$ (removing the zero-phase restriction);
+    \item the exact periodic one-particle Fourier dispersion, finite-$N$
+          gap attainment under the phase resonance $(q/|q|)^N=1$,
+          asymptotic exactness of $c(|q|)$ as $N\to\infty$ for every phase
+          $\theta\in\mathbb R$ when $|q|\ne1$, and critical thermodynamic
+          gaplessness at $q=1$;
+    \item the complete open-chain one-particle Dirichlet spectrum and exact
+          one-particle gap $1-\frac{2|q|}{1+|q|^2}\cos(\pi/N)$ for every
+          $q\in\mathbb C$ and $N\ge2$, independent of $\theta$.
+\end{enumerate}
+Two parts of the broader source scope remain open and keep this note open:
+the open-chain multi-particle ($k\ge2$) spectral gap (which requires the
+martingale method rather than periodic telescoping) and the general
+multi-species ($n\ge2$) thermodynamic gap conjecture.
 
 \section{Normalization and the finite ring}
-The local parent interaction is exactly
+At real hopping $\mu$, the canonical two-site parent projector is
 \begin{align}
     h_\mu & =|11\rangle\langle11|+
     \frac{(|01\rangle-\mu|10\rangle)
         (\langle01|-\mu\langle10|)}{1+\mu^2}.
     \label{eq:bn12_gap_local}
 \end{align}
-On a ring of $N\ge2$ sites, sum this interaction over the $N$ ordered
-windows $(i,i+1)$ modulo $N$. For $N=2$, this includes both orientations;
-a convention with only one undirected bond is not covered by the claimed
-constant. The local formula is identified with the repository's actual
-orthogonal-projector parent interaction, rather than defining a replacement
-Hamiltonian.
+For an arbitrary complex parameter $q\in\mathbb C$, the two-site ground space
+is $\operatorname{span}\{|00\rangle,|10\rangle+q|01\rangle\}$, so with an
+inner product conjugate-linear in its first argument the complementary
+projector is
+\begin{align}
+    h_q & =|11\rangle\langle11|+
+    \frac{(|01\rangle-\bar q|10\rangle)
+        (\langle01|-q\langle10|)}{1+|q|^2}.
+    \label{eq:bn12_gap_local_complex}
+\end{align}
+On a ring of $N\ge2$ sites, summing $h_q$ over the $N$ ordered cyclic windows
+$(i,i+1)$ modulo $N$ yields the repository's actual periodic parent
+Hamiltonian $H_q$ (including both orientations at $N=2$).
 
-Let $\mathcal N$ count occupied sites. The exact periodic identity is
+Let $\mathcal N$ count occupied sites. At real $\mu$, the exact periodic
+identity is
 \begin{align}
     H_\mu & =a(\mu)H_1+c(\mu)\mathcal N,
           & a(\mu)                       & =\frac{2\mu}{1+\mu^2},
           & c(\mu)                       & =\frac{(\mu-1)^2}{1+\mu^2}.
     \label{eq:bn12_gap_decomposition}
 \end{align}
-Indeed, the hopping coefficients agree, while the difference in diagonal
-terms is $[(\mu^2-\mu)n_L+(1-\mu)n_R]/(1+\mu^2)$ at each bond.
-Periodic summation identifies the two occupation sums.\footnote{Formal declarations:
-    \leanid{MPSTensor.parentInteraction_pvbs_two_apply},
-    \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_decomposition}, and
-    \leanid{MPSTensor.hamiltonian_parentRingInteraction_pvbs_gap_exact}.}
-
-\section{Lower bound and attainment}
-For $\mu\ge0$, the critical Hamiltonian $H_1$ and the coefficient $a(\mu)$
-are nonnegative. Every configuration except the vacuum has at least one
-particle. Thus for a vector with zero vacuum amplitude,
+For every nonzero complex $q=\mu e^{\mathrm{i}\theta}$ with $\mu=|q|>0$ and
+unit-modulus phase $q_0=q/|q|$, the off-diagonal hopping terms of $h_{q,i}$
+and $a(\mu)h_{q_0,i}$ agree identically, while the diagonal difference is
+$[(\mu^2-\mu)n_i+(1-\mu)n_{i+1}]/(1+\mu^2)$. Periodic summation identifies
+$\sum_i n_i=\sum_i n_{i+1}=\mathcal N$, yielding for every $q\ne0$ and $N\ge2$
+the complex-phase ring identity
 \begin{align}
-    \langle v,H_\mu v\rangle & \ge c(\mu)\|v\|^2,
-                             & \|H_\mu v\|        & \ge c(\mu)\|v\|.
+    H_q & =\frac{2\mu}{1+\mu^2}H_{q_0}+
+    \frac{(\mu-1)^2}{1+\mu^2}\mathcal N.
+    \label{eq:bn12_gap_complex_decomposition}
+\end{align}
+At $q=0$, (\ref{eq:bn12_gap_local_complex}) collapses to $h_0=n_R$, so
+$H_0=\mathcal N$ and $c(0)=1$.\footnote{Formal declarations:
+    \leanid{MPSTensor.parentInteraction_pvbs_two_apply},
+    \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_decomposition},
+    \leanid{MPSTensor.hamiltonian_parentRingInteraction_pvbs_gap_exact},
+    \leanid{MPSTensor.parentInteraction_pvbs_complex_two_apply},
+    \leanid{MPSTensor.toEuclideanLin_parentRingInteraction_term_pvbs_complex_apply}, and
+    \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_complex_decomposition}.}
+
+\section{Uniform complex-phase lower bound and periodic dispersion}
+Because $H_{q_0}\ge0$ and $a(\mu)\ge0$, while every nonvacuum configuration
+has at least one particle, every vector $v$ with zero vacuum amplitude
+satisfies
+\begin{align}
+    \langle v,H_qv\rangle & \ge c(|q|)\|v\|^2,
+                          & \|H_qv\|           & \ge c(|q|)\|v\|.
     \label{eq:bn12_gap_bound}
 \end{align}
-In particular this holds on the orthogonal complement of the actual kernel,
-since the vacuum is a zero-energy vector.
+Since the vacuum lies in $\ker H_q$, (\ref{eq:bn12_gap_bound}) holds on
+$(\ker H_q)^\perp$ and establishes the uniform finite-ring lower gap bound
+$c(|q|)$ for every $q\in\mathbb C$ and every $N\ge2$.
 
-The uniform one-particle vector $W_N=\sum_j|0\cdots1_j\cdots0\rangle$
-is annihilated by every critical local term and has particle number one.
-Hence $H_\mu W_N=c(\mu)W_N$. For positive $\mu\ne1$, its eigenvalue is
-positive, and symmetry makes $W_N$ orthogonal to the kernel. This nonzero
-vector attains the bound, so the exact finite-ring gap is $c(\mu)$.
+On the periodic one-particle sector
+$W(f)=\sum_{j=0}^{N-1}f_j|0\cdots1_j\cdots0\rangle$, the complex-phase parent
+Hamiltonian acts by
+\begin{align}
+    (H_qW(f))_j & =f_j-\frac{\bar q f_{j+1}+q f_{j-1}}{1+|q|^2}.
+    \label{eq:bn12_complex_one_particle}
+\end{align}
+Evaluating (\ref{eq:bn12_complex_one_particle}) on the Fourier modes
+$\psi_{N,m}=\sum_{j=0}^{N-1}e^{-\mathrm{i}(2\pi m/N)j}|0\cdots1_j\cdots0\rangle$
+($m\in\{0,\ldots,N-1\}$) at $q=\mu e^{\mathrm{i}\theta}$ gives the exact
+eigenvalue equation
+\begin{align}
+    H_q\psi_{N,m} & =\varepsilon_N(\mu,\theta;m)\,\psi_{N,m},
+                  & \varepsilon_N(\mu,\theta;m)
+                  & =1-\frac{2\mu}{1+\mu^2}
+    \cos\!\left(\frac{2\pi m}{N}+\theta\right).
+    \label{eq:bn12_complex_dispersion}
+\end{align}
+(The minus sign in the Fourier exponent matches the left-to-right MPS
+amplitude convention $\Psi_N(q)(k)=q^k$, which places $-q|01\rangle\langle10|$
+in (\ref{eq:bn12_gap_local_complex}) and recovers the exact $+\theta$ shift in
+(\ref{eq:bn12_complex_dispersion}).)
 
-At $\mu=1$, the same vector joins the ground space. The vanishing of
-$c(1)$ does not say that a fixed finite ring has zero gap above its enlarged
-kernel. The separate Fourier-magnon argument below supplies nonzero low-energy
-excitations as $N$ grows.
+Two exactness statements follow from (\ref{eq:bn12_complex_dispersion}).
+First, whenever the phase resonance $(q/|q|)^N=1$ (equivalently
+$e^{\mathrm{i}N\theta}=1$) holds, selecting $m\equiv-N\theta/(2\pi)\pmod N$
+yields $\varepsilon_N(\mu,\theta;m)=c(\mu)$; for $|q|\ne1$, this positive
+eigenvalue attains the lower bound (\ref{eq:bn12_gap_bound}), so $c(|q|)$ is
+the exact finite-ring gap. In particular, at zero phase ($\theta=0$), the
+uniform one-particle state $W_N=\psi_{N,0}$ attains $c(\mu)$ at every $N\ge2$.
+Second, for an arbitrary phase $\theta\in\mathbb R$, rounding
+$-N\theta/(2\pi)$ to the nearest integer gives the two-sided finite-ring
+sandwich
+\begin{align}
+    c(\mu) & \le\min_{0\le m<N}\varepsilon_N(\mu,\theta;m)
+    \le1-\frac{2\mu}{1+\mu^2}\cos\!\left(\frac{\pi}{N}\right)
+    \xrightarrow[N\to\infty]{}c(\mu).
+    \label{eq:bn12_periodic_min_limit}
+\end{align}
+Hence for every complex $q$ with $|q|\ne1$, any constant $\gamma$ bounding
+the finite-ring gap of $H_q$ from below for all sufficiently large rings
+satisfies $\gamma\le c(|q|)$, proving asymptotic exactness of $c(|q|)$ at
+every complex phase.\footnote{Formal declarations:
+    \leanid{MPSTensor.isGapped_hamiltonian_parentRingInteraction_pvbs_complex},
+    \leanid{MPSTensor.pvbsPeriodicDispersion},
+    \leanid{MPSTensor.pvbsFourierMode},
+    \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_oneMagnon},
+    \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_fourierMode},
+    \leanid{MPSTensor.exists_pvbsPeriodicDispersion_eq_gap_of_exp_eq_one},
+    \leanid{MPSTensor.hamiltonian_parentRingInteraction_pvbs_complex_gap_exact_of_phase_pow_eq_one},
+    \leanid{MPSTensor.pvbsPeriodicMinDispersion},
+    \leanid{MPSTensor.pvbsPeriodicMinDispersion_bounds},
+    \leanid{MPSTensor.tendsto_pvbsPeriodicMinDispersion}, and
+    \leanid{MPSTensor.hamiltonian_parentRingInteraction_pvbs_complex_eventual_gap_le}.}
 
 \section{Critical thermodynamic limit}
-On the entire one-particle sector at $\mu=1$, the double-occupation
-projector vanishes and the local interaction is the singlet exchange term.
-The actual parent therefore acts by the normalized cycle Laplacian on the
-particle amplitudes. The first Fourier character gives a nonzero vector
-$\psi_N$ with
+At $\mu=1$ and $\theta=0$, the uniform vector $W_N$ joins the ground space;
+the vanishing of $c(1)$ does not assert that a fixed finite ring has zero gap
+above its enlarged kernel. On the one-particle sector, $H_1$ acts as the
+normalized cycle Laplacian, and the first Fourier mode $\psi_N$ satisfies
 \begin{align}
     H_1\psi_N & =\eta_N\psi_N,
               & \eta_N         & =1-\cos(2\pi/N)>0\quad(N\ge2).
     \label{eq:bn12_critical_fourier}
 \end{align}
-Since the Hamiltonian is symmetric and $\eta_N>0$, this vector is
-orthogonal to its entire kernel. As $\eta_N\to0$, any proposed positive
-norm-gap bound on all sufficiently large rings is contradicted by this
-family. This is the finite-periodic-volume criterion of thermodynamic
-gaplessness, without constructing an infinite-volume operator or claiming
-that any fixed finite ring has zero gap above its full kernel.\footnote{Formal
-    declarations: \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_critical_fourierMagnon}
+Self-adjointness and $\eta_N>0$ place $\psi_N$ in $(\ker H_1)^\perp$, and
+$\eta_N\to0$ rules out any eventual positive uniform gap on periodic rings
+(finite-periodic-volume thermodynamic gaplessness).\footnote{Formal
+    declarations:
+    \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_critical_fourierMagnon}
     and \leanid{MPSTensor.not_exists_eventual_uniform_gap_pvbs_critical}.}
 
-\section{Remaining scope}
-The coefficient and norm-gap theorems prove the positive-hopping
-one-species finite-ring assertion. The general
-multi-species thermodynamic conjecture, nonzero phases, and open-chain
-spectral-gap estimates remain outside this statement. The open verdict
-tracks that broader source scope, not a missing hypothesis in the finite
-one-species result.
+\section{Open-chain one-particle exact spectrum}
+On the open chain of $N\ge2$ sites, the canonical parent Hamiltonian
+$H^{\mathrm{open}}_{q,N}$ sums the $N-1$ nonwrapping nearest-neighbour
+projectors (\ref{eq:bn12_gap_local_complex}) on bonds $(i,i+1)$ for
+$0\le i\le N-2$. On the one-particle sector, this operator factors as
+\begin{align}
+    H^{\mathrm{open}}_{q,N}W(f) & =W\bigl((B_q^\dagger B_q)f\bigr),
+                                & (B_q)_{i,j}
+                                & =\frac{\delta_{j,i+1}-q\delta_{j,i}}
+    {\sqrt{1+|q|^2}},
+    \label{eq:bn12_open_factorization}
+\end{align}
+where $B_q$ is $(N-1)\times N$. Conjugating $B_qB_q^\dagger$ by the diagonal
+unitary phase gauge $U_\theta=\operatorname{diag}(e^{\mathrm{i}j\theta})_{0\le j<N-1}$
+removes the phase $\theta=\arg q$ completely:
+\begin{align}
+    U_\theta^\dagger(B_qB_q^\dagger)U_\theta & =T_{\mathrm{Dir}}(\mu),
+                                             & (T_{\mathrm{Dir}}(\mu))_{i,k}
+                                             & =\delta_{i,k}
+    -\frac{\mu}{1+\mu^2}(\delta_{k,i+1}+\delta_{i,k+1}).
+    \label{eq:bn12_open_gauge_toeplitz}
+\end{align}
+The $(N-1)$ standing-wave sine vectors
+$s^{(m)}_i=\sin(\pi(m+1)(i+1)/N)$ ($0\le m,i\le N-2$) form an orthogonal
+eigenbasis of $T_{\mathrm{Dir}}(\mu)$ with strictly positive eigenvalues, for
+$0\le m\le N-2$,
+\begin{align}
+    \varepsilon_N^{\mathrm{open}}(\mu;m)
+     & =1-\frac{2\mu}{1+\mu^2}\cos\!\left(\frac{\pi(m+1)}{N}\right).
+    \label{eq:bn12_open_dispersion}
+\end{align}
+Lifting $u_m=U_\theta s^{(m)}$ via $v_m=B_q^\dagger u_m$ and adjoining the
+geometric boundary state $g_j=q^j\in\ker B_q$ gives a complete $N$-element
+orthogonal eigenbasis of $B_q^\dagger B_q$. Consequently,
+\begin{align}
+    \operatorname{Spec}(B_q^\dagger B_q)
+     & =\{0\}\cup\left\{\varepsilon_N^{\mathrm{open}}(|q|;m)
+    :0\le m\le N-2\right\},
+    \label{eq:bn12_open_spectrum}
+\end{align}
+independent of $\arg q$, and the exact open-chain one-particle spectral gap
+is
+\begin{align}
+    \Delta_N^{\mathrm{open},1}(q)
+     & =1-\frac{2|q|}{1+|q|^2}\cos\!\left(\frac{\pi}{N}\right).
+    \label{eq:bn12_open_one_particle_gap}
+\end{align}
+For every $q\ne0$ and $N\ge2$, $\Delta_N^{\mathrm{open},1}(q)>c(|q|)$, while
+$\Delta_N^{\mathrm{open},1}(q)\to c(|q|)$ as $N\to\infty$. Via the explicit
+nonzero one-particle eigenstate $W(B_q^\dagger U_{\arg q}s^{(0)})$, the value
+$\Delta_N^{\mathrm{open},1}(q)$ also bounds any finite-volume spectral gap of
+the full open-chain Hamiltonian $H^{\mathrm{open}}_{q,N}$ from above.\footnote{Formal declarations:
+    \leanid{MPSTensor.pvbsOpenOneParticleFactor},
+    \leanid{MPSTensor.pvbsPhaseGauge},
+    \leanid{MPSTensor.pvbsDirichletToeplitz},
+    \leanid{MPSTensor.pvbsOpenDispersion},
+    \leanid{MPSTensor.pvbsDirichletSine},
+    \leanid{MPSTensor.pvbsPhaseGauge_mem_unitaryGroup},
+    \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_oneMagnon},
+    \leanid{MPSTensor.pvbsPhaseGauge_conj_pvbsOpenOneParticleFactor_mul_conjTranspose},
+    \leanid{MPSTensor.pvbsDirichletToeplitz_mulVec_sine},
+    \leanid{MPSTensor.hasEigenvalue_pvbsOpenOneParticleFactor_mul_conjTranspose_iff},
+    \leanid{MPSTensor.hasEigenvalue_pvbsOpenOneParticle_iff},
+    \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_openMode},
+    \leanid{MPSTensor.isGapped_pvbsOpenOneParticle_exact},
+    \leanid{MPSTensor.hamiltonian_parentChainInteraction_pvbs_gap_le_open_oneParticle},
+    \leanid{MPSTensor.pvbs_bulk_gap_lt_open_oneParticle_gap}, and
+    \leanid{MPSTensor.tendsto_pvbsOpenOneParticleGap}.}
+
+\section{Remaining open scope}
+Two parts of the Bachmann--Nachtergaele spectral analysis remain open:
+\begin{enumerate}
+    \item \emph{Open-chain multi-particle ($k\ge2$) spectral gap.} On the
+          open chain of length $N\ge2$, summing the bond difference
+          $[(\mu^2-\mu)n_i+(1-\mu)n_{i+1}]/(1+\mu^2)$ over $0\le i\le N-2$
+          fails to telescope at the endpoints, leaving
+          \begin{align}
+              H^{\mathrm{open}}_{q,N}-\frac{2\mu}{1+\mu^2}
+              H^{\mathrm{open}}_{q_0,N}
+               & =c(\mu)\mathcal N
+              -\frac{1-\mu}{1+\mu^2}n_0
+              -\frac{\mu^2-\mu}{1+\mu^2}n_{N-1}.
+              \label{eq:bn12_open_boundary_deficit}
+          \end{align}
+          The diagonal weight on site $0$ is $\mu(\mu-1)/(1+\mu^2)$, which is
+          negative for $0<\mu<1$; in particular, for $N\ge3$, on a
+          two-particle configuration occupying sites $0$ and $1$ (so site $1$
+          is strictly interior, $1\ne N-1$), the diagonal sum is
+          $(2\mu-1)(\mu-1)/(1+\mu^2)$, which turns negative for
+          $\frac12<\mu<1$ (and symmetrically for $N\ge3$ the two-particle
+          right-boundary sum on sites $N-2$ and $N-1$ is
+          $(\mu-1)(\mu-2)/(1+\mu^2)$, which turns negative for $1<\mu<2$; at
+          $N=2$, sites $0$ and $1$ are both endpoints and the diagonal weight
+          on $|11\rangle$ is $(\mu-1)^2/(1+\mu^2)\ge0$). Thus
+          comparison with $H^{\mathrm{open}}_{q_0,N}$ cannot establish a
+          uniform positive spectral gap on the multi-particle sectors
+          $k\ge2$; closing the full open-chain gap requires the martingale
+          method of Nachtergaele and Bachmann--Nachtergaele.
+    \item \emph{General multi-species ($n\ge2$) thermodynamic gap conjecture.}
+          The formalization treats the one-species ($n=1$) model only; the
+          multi-species thermodynamic gap formula conjectured in
+          arXiv:1112.4097, Section~II, remains outside this development.
+\end{enumerate}
+The open verdict tracks these two unformalized scopes rather than any missing
+hypothesis in the complex-phase periodic ring theorems or the open-chain
+one-particle exact spectrum.
 \end{document}
