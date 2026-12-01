@@ -165,11 +165,171 @@ established next.
     the already proved normalized error bound.
 \end{proof}
 
-This is a corrected interaction-label theorem related to
-\cite[Theorems on cluster approximation and representation, lines 1270--1303]{Arad2016RigorousRG}.
+\subsection{Explicit piecewise signaling tensor}
+
+The preceding representation obtains site-dependent tensors from the
+all-cut operator Schmidt ranks. Following the proof of
+\cite[Theorem on the cluster MPO, lines 1971--2118]{Arad2016RigorousRG},
+we also construct the explicit piecewise finite-bond signaling tensor
+for the interaction-label truncation $M_r$.
+
+\begin{lemma}[Disjoint-segment factorization and local segment tensors]
+    \label{lem:cluster_disjoint_segment_expansion}
+    \lean{TNLean.MPS.AreaLaw.ClusterSegment,
+        TNLean.MPS.AreaLaw.IsDisjointSegmentFamily,
+        TNLean.MPS.AreaLaw.clusterSegmentOp,
+        TNLean.MPS.AreaLaw.truncatedExp_nearestNeighbor_eq_sum_noncommProd_segments,
+        TNLean.MPS.AreaLaw.clusterSegmentReducedOp,
+        TNLean.MPS.AreaLaw.noncommProd_clusterSegmentOp_apply,
+        TNLean.MPS.AreaLaw.clusterPrefixSegmentSum,
+        TNLean.MPS.AreaLaw.clusterPrefixSegmentSum_succ,
+        TNLean.MPS.AreaLaw.operatorSchmidtRank_cutOperator_le_pow_of_le,
+        TNLean.MPS.AreaLaw.exists_segmentMPOTensor,
+        TNLean.MPS.AreaLaw.clusterSegmentMPOTensor}
+    \leanok
+    \uses{thm:operator_chain_from_all_cut_ranks}
+    Let $q\geq1$, $r\geq1$, and let $H_0,\ldots,H_{N-1}$ act on a chain of
+    $N+1$ sites of local dimension $q$, with each $H_i$ supported on
+    $\{i,i+1\}$. Write $I(\ell,b)=\{b,\ldots,b+\ell-1\}$ for a contiguous
+    physical segment of width $2\leq\ell\leq r$ with $b+\ell\leq N+1$, and
+    let $\rho_I$ be the exact-label cluster operator of the $\ell-1$ bond
+    labels $\{b,\ldots,b+\ell-2\}$. Then for every real $\beta$,
+    \begin{align}
+        M_r
+        =\sum_{\underline I}\prod_{I\in\underline I}\rho_I,
+        \label{eq:ch35_rho_expansion}
+    \end{align}
+    where $\underline I$ ranges over all finite families of pairwise
+    disjoint segments of width $2\leq\ell\leq r$, and the factors
+    $\rho_I$ in each product commute. Entrywise, a product over
+    $\underline I$ acts as the identity outside $\bigcup_{I\in\underline I}I$
+    and as the product of the reduced operators of $\rho_I$ on each
+    $I\in\underline I$. Moreover, for each segment $I$ of width $\ell\leq r$,
+    the reduced operator of $\rho_I$ has operator Schmidt rank at most $q^r$
+    across every cut of $I$ and admits site-dependent matrices
+    $A^{(p)}(I)^{i,j}\in\mathbb C^{q^r\times q^r}$ ($0\leq p<\ell$) such
+    that $A^{(0)}(I)^{i,j}_{\alpha_1,\alpha_2}=0$ whenever $\alpha_1\neq0$,
+    $A^{(\ell-1)}(I)^{i,j}_{\alpha_1,\alpha_2}=0$ whenever
+    $\alpha_2\neq0$, and the $(0,0)$ entry of
+    $\prod_{p=0}^{\ell-1}A^{(p)}(I)^{\sigma_p,\tau_p}$ equals the
+    $(\sigma,\tau)$ entry of the reduced operator of $\rho_I$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:operator_chain_from_all_cut_ranks}
+    Every connected cluster $C$ of the label path with $1\leq|C|<r$ is a
+    nonempty order interval $\{b,\ldots,b+m-1\}$, whose bond union is the
+    physical segment $I(m+1,b)$ of width $\ell=m+1\in\{2,\ldots,r\}$. Two
+    clusters of a retained label set are disjoint and non-adjacent in the
+    label path if and only if their physical segments are disjoint, giving a
+    bijection between retained label sets and pairwise disjoint segment
+    families. Factoring each exact-label operator across its clusters yields
+    (\ref{eq:ch35_rho_expansion}), and induction over a disjoint family
+    evaluates the commuting product entrywise and gives the prefix
+    recurrence splitting configurations on $\{0,\ldots,m\}$ according to
+    whether site $m$ is uncovered or ends a segment of width
+    $2\leq\ell\leq\min(r,m+1)$.
+
+    Across any cut of $\ell\leq r$ sites into $c$ left sites and $\ell-c$
+    right sites, the smaller side satisfies $2\min(c,\ell-c)\leq\ell\leq r$,
+    so the realigned matrix has height or width at most $q^r$ and operator
+    Schmidt rank at most $q^r$. Pairing physical indices at each site as in
+    Lemma~\ref{thm:operator_chain_from_all_cut_ranks} supplies an
+    open-boundary chain with one-dimensional endpoint bonds and internal
+    bond dimensions at most $q^r$; absorbing the scalar cap into the first
+    site and zero-padding into $\mathbb C^{q^r\times q^r}$ yields the
+    matrices $A^{(p)}(I)^{i,j}$ with the required endpoint vanishing and
+    $(0,0)$ contraction.
+\end{proof}
+
+\begin{theorem}[Explicit piecewise signaling tensor for the label truncation]
+    \label{thm:explicit_cluster_signaling_mpo}
+    \lean{TNLean.MPS.AreaLaw.ClusterSignalState,
+        TNLean.MPS.AreaLaw.card_clusterSignalState_le,
+        TNLean.MPS.AreaLaw.explicitClusterBulkTensor,
+        TNLean.MPS.AreaLaw.explicitClusterMPOTensorOnStates,
+        TNLean.MPS.AreaLaw.explicitClusterMPOTensorOnStates_interior,
+        TNLean.MPS.AreaLaw.explicitClusterMPOTensor,
+        TNLean.MPS.AreaLaw.trace_explicitClusterMPOTensorOnStates_eq,
+        TNLean.MPS.AreaLaw.traceChainOperator_explicitClusterMPOTensor_eq}
+    \leanok
+    \uses{lem:cluster_disjoint_segment_expansion}
+    Let $r,q\geq1$, and let $H=\sum_{i=0}^{N-1}H_i$ on $N+1$ sites of local
+    dimension $q$, with each $H_i$ supported on $\{i,i+1\}$. Let
+    $\Sigma_{r,q}$ be the finite set of virtual triples $(\ell,k,\alpha)$
+    with $0\leq\alpha<q^r$ and either $\ell=k=0$ or
+    $2\leq\ell\leq r$ and $1\leq k\leq\ell$. Then
+    $|\Sigma_{r,q}|\leq r^2q^r$. For each site $a\in\{0,\ldots,N\}$, let
+    $B^{(a)}$ be the piecewise signaling tensor on $\Sigma_{r,q}$ defined
+    using the local segment tensors $A^{(p)}(I)$ of
+    Lemma~\ref{lem:cluster_disjoint_segment_expansion} by
+    \begin{align}
+        \bigl[B^{(a)}\bigr]^{i,j}_{(\ell_1,k_1,\alpha_1),(\ell_2,k_2,\alpha_2)}
+        =\begin{cases}
+             \bigl[A^{(k_1)}(I(\ell_1,a-k_1))\bigr]^{i,j}_{\alpha_1,\alpha_2}
+              & \text{if } k_1<\ell_1,\; k_1\leq a,\; a-k_1+\ell_1\leq N+1,\;
+             \ell_2=\ell_1,\; k_2=k_1+1,                                      \\
+             \bigl[A^{(0)}(I(\ell_2,a))\bigr]^{i,j}_{\alpha_1,\alpha_2}
+              & \text{if } k_1=\ell_1,\; 2\leq\ell_2\leq r,\;
+             a+\ell_2\leq N+1,\; k_2=1,                                       \\
+             \delta_{i,j}
+              & \text{if } k_1=\ell_1,\; \ell_2=k_2=0,\; \alpha_1=\alpha_2=0, \\
+             0
+              & \text{otherwise.}
+         \end{cases}
+        \label{eq:ch35_explicit_atensor}
+    \end{align}
+    Projecting the left virtual index onto $(0,0,0)$ at site $a=0$ and
+    collapsing the right virtual index onto $(0,0,0)$ at site $a=N$ yields a
+    site-dependent tensor chain on $\Sigma_{r,q}$ (coinciding with $B^{(a)}$
+    at every interior site $0<a<N$) whose trace contraction equals $M_r$ for
+    every real $\beta$. Reindexing $\Sigma_{r,q}$ and zero-padding into
+    virtual dimension $r^2q^r$ yields an explicit site-dependent matrix
+    product operator representation of $M_r$ with identity closing matrix.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:cluster_disjoint_segment_expansion}
+    Sending $(0,0,\alpha)$ to $(0,0,\alpha)$ and $(\ell,k,\alpha)$
+    ($2\leq\ell\leq r$) to $(\ell-1,k-1,\alpha)$ injects $\Sigma_{r,q}$ into
+    $\{0,\ldots,r-1\}^2\times\{0,\ldots,q^r-1\}$, establishing
+    $|\Sigma_{r,q}|\leq r^2q^r$.
+
+    For fixed physical configurations $\sigma,\tau$, pulling the left
+    projector at $a=0$ and right collapse at $a=N$ outside the ordered
+    product reduces the trace contraction to
+    $\sum_{t\in\Sigma_{r,q}}P^{(N+1)}_{(0,0,0),t}$, where
+    $P^{(m)}=\prod_{a=0}^{m-1}B^{(a)}(\sigma_a,\tau_a)$. Let $Z_m$ be the
+    prefix disjoint-segment sum on $\{0,\ldots,m-1\}$ from
+    Lemma~\ref{lem:cluster_disjoint_segment_expansion}. By induction on
+    $0\leq m\leq N+1$, the idle row $P^{(m)}_{(0,0,0),(\ell,k,\alpha)}$
+    equals $\delta_{\alpha,0}$ for $m=0$ and
+    $\delta_{\alpha,0}\delta_{\sigma_{m-1},\tau_{m-1}}Z_{m-1}$ for $m\geq1$
+    when $\ell=k=0$; when $2\leq\ell\leq r$, it equals $Z_{m-k}$ times the
+    $(0,\alpha)$ entry of
+    $\prod_{p=0}^{k-1}A^{(p)}(I(\ell,m-k))^{\sigma_{m-k+p},\tau_{m-k+p}}$ if
+    $k\leq m$ and $m-k+\ell\leq N+1$, and $0$ otherwise. At each step, the
+    sum over finished states ($k_1=\ell_1$, $\alpha_1=0$) equals $Z_m$ by
+    the prefix recurrence of Lemma~\ref{lem:cluster_disjoint_segment_expansion},
+    while the three nonzero cases of (\ref{eq:ch35_explicit_atensor})
+    advance empty sites, start new segments using the left-boundary
+    vanishing of $A^{(0)}(I)$, and extend active segments by matrix
+    multiplication in $\alpha$.
+
+    At $m=N+1$, every unfinished active state ($k<\ell$) fails
+    $N+1-k+\ell\leq N+1$, and every finished state with $\alpha\neq0$
+    vanishes by the right-boundary condition of $A^{(\ell-1)}(I)$. Hence
+    $\sum_t P^{(N+1)}_{(0,0,0),t}=Z_{N+1}=(M_r)_{\sigma,\tau}$ by
+    (\ref{eq:ch35_rho_expansion}). Finally, reindexing $\Sigma_{r,q}$ onto
+    $\{0,\ldots,|\Sigma_{r,q}|-1\}$ and zero-padding to dimension $r^2q^r$
+    preserves nonempty matrix products and traces.
+\end{proof}
+
+Theorems~\ref{thm:physical_cluster_label_mpo} and
+\ref{thm:explicit_cluster_signaling_mpo} are corrected interaction-label
+theorems related to
+\cite[Theorems on cluster approximation and representation, lines 1270--1303 and 1971--2118]{Arad2016RigorousRG}.
 The printed physical-support approximation remains false; its
-counterexamples and the distinction between label count and minimal
-physical support remain in \cite{gap:alvv16_cluster_approximation}.
-The result asserts the existence of the tensors of the actual finite
-selected operator. It does not assert the source's computational
-running-time bound.
+counterexamples, the distinction between label count and minimal
+physical support, and the coordinate correction $a-k_1$ in the first
+case of (\ref{eq:ch35_explicit_atensor}) are recorded in
+\cite{gap:alvv16_cluster_approximation}.
+Neither result asserts the source's computational running-time bound.
