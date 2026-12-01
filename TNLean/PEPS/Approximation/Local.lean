@@ -8,11 +8,15 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.PEPS.Approximation.Local
 
+import TNLean.PEPS.Approximation.Local.AssembledWindows
 import TNLean.PEPS.Approximation.Local.CoherentMarginals
 import TNLean.PEPS.Approximation.Local.MarginalPurification
+import TNLean.PEPS.Approximation.Local.NestedMarginals
 import TNLean.PEPS.Approximation.Local.RankReduction
 import TNLean.PEPS.Approximation.Local.ShiftRecords
 import TNLean.PEPS.Approximation.Local.ShiftedTiling
+import TNLean.PEPS.Approximation.Local.TileProduct
 import TNLean.PEPS.Approximation.Local.TilePurification
 import TNLean.PEPS.Approximation.Local.TileWindows
+import TNLean.PEPS.Approximation.Local.WindowParameters
 import TNLean.PEPS.Approximation.Local.WindowShifts
