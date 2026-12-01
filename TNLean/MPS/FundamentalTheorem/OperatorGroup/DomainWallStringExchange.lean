@@ -37,11 +37,10 @@ the symmetry-broken ground state `|ψ_A⟩`. Two products are compared in this f
 All four products are multiples of the periodic state with the domain walls `e_{AB}`, `e_{BA}`,
 `e_{AB}`, `e_{BA}` at the four endpoint sites (`MPOTensor.fourWallCoeff`).
 
-**Scope restriction (glued half-chain operators):** `eq:z2int` is proved for the half-chain
-operators glued with right endpoints of domain-wall strings,
-`wallString_mul_wallString_mulVec_mpv_swap_left_far` and
-`wallString_mul_wallString_mulVec_mpv_swap_left_near`, not as an identity of half-chain tensors
-with open legs; documented in `docs/paper-gaps/gs24_domain_wall_half_string_gluing.tex`.
+The open-leg half-chain exchange identity (`eq:z2int`) and triple-exchange statistics
+(`DWstat`), together with gluing recovery of the periodic identities below, are formalized in
+`TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallHalfChain` and
+`DomainWallHalfChainStatistics` (resolving `docs/paper-gaps/gs24_domain_wall_half_string_gluing.tex`).
 
 **Local fix (nondegenerate domain walls, blocked local action):** the results of this module are
 stated for `IsDomainWallAction`, whose walls and phase are nonzero and whose local relation holds

@@ -1124,8 +1124,9 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
     $O^{[j]}_xO^{[i]}_y\ket{\psi_A}=c_{AB}\,O^{[i]}_xO^{[j]}_y\ket{\psi_A}$
     of \cite[Section~III.F]{GarreRubioSchuch2024DomainWall}, with the
     half-chain operators glued with the right endpoints of their strings at
-    $r_1$ and $r_2$; the identity of half-chain objects with open legs is not
-    formalized \cite{gap:gs24_domain_wall_half_string_gluing}.
+    $r_1$ and $r_2$; the open-leg half-chain identity itself is proved in
+    Theorem~\ref{thm:mpug_domain_wall_half_chain_exchange}, resolving
+    \cite{gap:gs24_domain_wall_half_string_gluing}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1139,6 +1140,269 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
     $c_{BA}$. For $r_1<r_2$ the string on $[j,r_1]$ on the left side passes
     over the domain wall $e_{AB}$ at $i$, with phase $c_{AB}$, and the right
     side is a nested pair whose inner string acts second, with no phase.
+\end{proof}
+
+\begin{definition}[Open-leg half-chain operators and gluing]
+    \label{def:mpug_domain_wall_half_chain}
+    \lean{MPOTensor.openMPV, MPOTensor.halfSplit, MPOTensor.halfConfig,
+        MPOTensor.ofFn_halfConfig, MPOTensor.halfConfig_eq_halfConfig,
+        MPOTensor.openMPV_halfConfig, MPOTensor.leftHalfKernel,
+        MPOTensor.leftHalfOperator, MPOTensor.leftHalfOperator_congr_right,
+        MPOTensor.rightHalfKernel, MPOTensor.rightHalfOperator,
+        MPOTensor.leftHalfOperator_mulVec_halfConfig,
+        MPOTensor.leftHalfOperator_mulVec_entry, MPOTensor.cutConfig,
+        MPOTensor.ofFn_cutConfig, MPOTensor.physAct_cutConfig,
+        MPOTensor.glueHalfOperators,
+        MPOTensor.GroupFamily.BlockActionData.wallHalfChain}
+    \leanok
+    \uses{def:mpug_domain_wall_string}
+    For a matrix product state tensor $B$ of bond dimension $D$ and virtual
+    boundary indices $\alpha,\beta\in\{0,\dots,D-1\}$, the open-boundary state
+    $\ket{\psi_B}_{\alpha,\beta}$ on a chain of $L$ sites assigns to each
+    configuration $\sigma$ the matrix entry $(B^\sigma)_{\alpha,\beta}$.
+    Following \cite[Section~III.F]{GarreRubioSchuch2024DomainWall}, let $T$ be
+    an operator tensor of bond dimension $D_1$, let $E$ be a left endpoint
+    tensor, and let $F$ be a right endpoint tensor. On a left half-chain of
+    $L=k+1+r$ sites split at site $k$ as $(p,a,\mu)$, the left half-chain
+    operator $O^{[k]}_x$ with open right operator leg $x\in\{0,\dots,D_1-1\}$
+    acts by
+    \begin{align}
+        \bigl(O^{[k]}_x\bigr)_{(p,a,\mu),(p',a',\mu')}
+         & =\delta_{p,p'}\bigl(E^{a,a'}T^{\mu,\mu'}\bigr)_{0,x}.
+        \notag
+    \end{align}
+    On a right half-chain of $R=m+1+n$ sites split at site $m$ as
+    $(\mu,b,q)$, the complementary right half-chain operator
+    $\widetilde{O}^{[m]}_x$ with open left leg $x$ acts by
+    $(\widetilde{O}^{[m]}_x)_{(\mu,b,q),(\mu',b',q')}
+        =\delta_{q,q'}(T^{\mu,\mu'}F^{b,b'})_{x,0}$. Across a cut
+    $L+R=L_{\mathrm{tot}}$, two families of left and right half-chain
+    operators $\{O_L(x)\}_x$ and $\{O_R(x)\}_x$ glue by contracting the open
+    operator bond:
+    \begin{align}
+        \mathcal{G}(O_L,O_R)
+         & =\sum_{x=0}^{D_1-1}O_L(x)\otimes O_R(x).
+        \notag
+    \end{align}
+    For a symmetry element $g$ exchanging two blocks $A=A_x$ and $B=A_y$ with
+    separating left inverses $\hat A,\hat B$ and domain walls $e_{AB},e_{BA}$
+    as in Definition~\ref{def:mpug_domain_wall_string}, taking $T=O_g$ and the
+    left endpoint $E=V_Be_{AB}\hat A+V_Ae_{BA}\hat B$ gives the half-chain
+    domain-wall operator $O^{[k]}_x$.
+\end{definition}
+
+\begin{lemma}[Buffered right-absorption and gluing of half-chain operators]
+    \label{lem:mpug_domain_wall_half_chain_gluing}
+    \lean{MPOTensor.GroupFamily.BlockActionData.V_mul_evalWord_append_of_right_buffer,
+        MPOTensor.GroupFamily.BlockActionData.leftHalfOperator_mulVec_openMPV_apply,
+        MPOTensor.glueHalfOperators_leftHalfOperator_rightHalfOperator,
+        MPOTensor.glueHalfOperators_exchange}
+    \leanok
+    \uses{def:mpug_domain_wall_half_chain,def:mpug_permuted_block_l_symbol}
+    Let $O_g$ carry $A_x$ to $A_y$ with $y=g\cdot x$ and action tensors
+    $(V_{g,x},W_{g,x})$ of bond dimensions $D_g,D_x,D_y$.
+    \begin{enumerate}
+        \item For all words $c,q$ with $D_g D_x\le|q|+1$,
+              \begin{align}
+                  V_{g,x}(O_g\cdot A_x)^{cq}
+                   & =A_y^c\,V_{g,x}(O_g\cdot A_x)^q.
+                  \label{eq:mpug_right_buffer_absorption}
+              \end{align}
+        \item If a left endpoint $E$ satisfies $E\cdot A_x=e_1 V_{g,x}$ and a
+              half-chain of length $L=k+1+r_1+r_2$ has $D_g D_x\le r_2+1$, then
+              on $(p,a,\nu_1\nu_2)$,
+              \begin{align}
+                  \bigl(O^{[k]}_b\ket{\psi_{A_x}}_{\alpha,\beta}\bigr)_{(p,a,\nu_1\nu_2)}
+                   & =\bigl(A_x^p e_1^a A_y^{\nu_1}
+                  V_{g,x}(O_g\cdot A_x)^{\nu_2}\bigr)_{\alpha,(b,\beta)}.
+                  \label{eq:mpug_single_half_chain_action}
+              \end{align}
+        \item Across a cut $L+R=L_{\mathrm{tot}}$ with $L=k+1+l_L$ and
+              $R=l_R+1+n$, gluing left and right half-chain operators recovers
+              the periodic string operator $O^{[k,L+l_R]}=\sum_x O^{[k]}_x\otimes
+                  \widetilde{O}^{[l_R]}_x$. If two pairs of left
+              half-chain families satisfy
+              $O_{L,1}(x)O_{L,2}(y)\ket{\psi_B}_{\alpha,\beta}
+                  =c\,O'_{L,1}(x)O'_{L,2}(y)\ket{\psi_B}_{\alpha,\beta}$ for all
+              $x,y,\alpha,\beta$, then for arbitrary right-half operator
+              families $O_{R,1},O_{R,2}$,
+              \begin{align}
+                  \mathcal{G}(O_{L,1},O_{R,1})\mathcal{G}(O_{L,2},O_{R,2})
+                  \ket{V^{(L_{\mathrm{tot}})}(B)}
+                   & =c\,\mathcal{G}(O'_{L,1},O_{R,1})\mathcal{G}(O'_{L,2},O_{R,2})
+                  \ket{V^{(L_{\mathrm{tot}})}(B)}.
+                  \notag
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:mps_reduction_residual_dimension_bound,thm:mps_reduction_contracted_expansions,thm:mps_reduction_residual_bound_consequences}
+    Because $O_g$ carries $A_x$ to $A_y$, Lemma~\ref{thm:mps_reduction_residual_dimension_bound}
+    gives the residual nilpotency bound $N=D_g D_x$ for the reduction
+    $(V_{g,x},W_{g,x})$ of $O_g\cdot A_x$ onto $A_y$. In the left-contracted
+    expansion of Lemma~\ref{thm:mps_reduction_contracted_expansions} for $cq$,
+    every cut $s<|c|$ leaves a residual suffix of length $|c|+|q|-s\ge|q|+1\ge
+        N$, which vanishes by
+    Lemma~\ref{thm:mps_reduction_residual_bound_consequences}. Shifting the
+    remaining indices by $|c|$ factors out $A_y^c$ and proves
+    (\ref{eq:mpug_right_buffer_absorption}), the buffered form of the
+    action-tensor equation of \cite[Section~III.A]{GarreRubioSchuch2024DomainWall}.
+    Evaluating $O^{[k]}_b$ on $\ket{\psi_{A_x}}_{\alpha,\beta}$ yields
+    $(A_x^p(E\cdot A_x)^a(O_g\cdot A_x)^{\nu_1\nu_2})_{\alpha,(b,\beta)}$, and
+    substituting $E\cdot A_x=e_1 V_{g,x}$ and
+    (\ref{eq:mpug_right_buffer_absorption}) gives
+    (\ref{eq:mpug_single_half_chain_action}).
+    For gluing, summing over the open bond $x$ contracts
+    $(E^{a,a'}T^{\mu_L,\mu'_L})_{0,x}(T^{\mu_R,\mu'_R}F^{b,b'})_{x,0}
+        =(E^{a,a'}T^{\mu_L\mu_R,\mu'_L\mu'_R}F^{b,b'})_{0,0}$, recovering the
+    string operator. Finally, splitting the trace
+    $V^{(L_{\mathrm{tot}})}(B)_{(\sigma_L,\sigma_R)}
+        =\sum_{\alpha,\beta}(B^{\sigma_L})_{\alpha,\beta}
+        (B^{\sigma_R})_{\beta,\alpha}$ expands the glued product as
+    \begin{align}
+        \bigl(\mathcal{G}(O_{L,1},O_{R,1})\mathcal{G}(O_{L,2},O_{R,2})
+        \ket{V^{(L_{\mathrm{tot}})}(B)}\bigr)_{(\sigma_L,\sigma_R)}
+         & =\sum_{x,y,\alpha,\beta}
+        \bigl(O_{L,1}(x)O_{L,2}(y)\ket{\psi_B}_{\alpha,\beta}\bigr)_{\sigma_L}
+        \bigl(O_{R,1}(x)O_{R,2}(y)\ket{\psi_B}_{\beta,\alpha}\bigr)_{\sigma_R},
+        \notag
+    \end{align}
+    so the open-leg exchange on the left factor pulls out the scalar $c$ term
+    by term.
+\end{proof}
+
+\begin{theorem}[Open-leg exchange of half-chain domain-wall operators]
+    \label{thm:mpug_domain_wall_half_chain_exchange}
+    \lean{MPOTensor.GroupFamily.BlockActionData.leftHalfOperator_mul_leftHalfOperator_mulVec_openMPV,
+        MPOTensor.GroupFamily.BlockActionData.wallHalfChain_mul_wallHalfChain_mulVec_openMPV_left,
+        MPOTensor.GroupFamily.BlockActionData.wallHalfChain_mul_wallHalfChain_mulVec_openMPV_right,
+        MPOTensor.GroupFamily.BlockActionData.wallString_swap_left_of_halfChain}
+    \leanok
+    \uses{def:mpug_domain_wall_half_chain,def:mpug_domain_wall_action}
+    Let $O_g$ permute the blocks with action tensors $(V_{g,\cdot},W_{g,\cdot})$
+    and suppose $g\cdot x=y$, $g\cdot y=z$. Let $E$ be a left endpoint tensor
+    satisfying $E\cdot A_x=e_1 V_{g,x}$ and $E\cdot A_y=e_2 V_{g,y}$, and let
+    $g$ carry $e_1$ to $e_2$ with phase $c$. There exists a buffer $N$ such
+    that for all $j<i$ on a half-chain of length $L$ with $i-j-1\ge N$ and
+    $L-i-1\ge N$, all open operator legs $b_1,b_2$, and all open state
+    boundaries $\alpha,\beta$,
+    \begin{align}
+        O^{[j]}_{b_1}O^{[i]}_{b_2}\ket{\psi_{A_x}}_{\alpha,\beta}
+         & =c\,O^{[i]}_{b_1}O^{[j]}_{b_2}\ket{\psi_{A_x}}_{\alpha,\beta}.
+        \label{eq:mpug_open_half_chain_exchange}
+    \end{align}
+    In particular, for two blocks $A=A_x$ and $B=A_y$ exchanged by $g$ with
+    separating left inverses $\hat A,\hat B$ and domain walls $e_{AB},e_{BA}$
+    carried to each other with phases $c_{AB},c_{BA}$, the open-leg relation
+    of \cite[Section~III.F]{GarreRubioSchuch2024DomainWall} holds on both
+    $\ket{\psi_A}_{\alpha,\beta}$ (with phase $c_{AB}$) and
+    $\ket{\psi_B}_{\alpha,\beta}$ (with phase $c_{BA}$), with the blocked
+    local-action buffer \cite{gap:gs24_domain_wall_nondegenerate} and without
+    gluing right endpoints \cite{gap:gs24_domain_wall_half_string_gluing}.
+    Gluing (\ref{eq:mpug_open_half_chain_exchange}) with right half-chain
+    operators closing at arbitrary sites $r_1,r_2\ge L$ yields
+    $O^{[j,r_1]}O^{[i,r_2]}\ket{\psi_A}=c_{AB}\,O^{[i,r_1]}O^{[j,r_2]}\ket{\psi_A}$
+    for both orders of $r_1,r_2$ and for $r_1=r_2$, using only the local
+    action on $e_{AB}$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:mpug_domain_wall_half_chain_gluing,thm:mps_reduction_exterior_buffer,thm:mps_reduction_residual_dimension_bound,thm:mpug_domain_wall_string_creation}
+    Let $N_x=D_g D_x$, $N_y=D_g D_y$, $M=N_1+N_y$ (where $N_1$ is the buffer
+    of the local action on $e_1$), and $N=2M+1+N_x$. Split the region after
+    $i$ into a segment $\nu_1$ of length $r_1>2M$ and a boundary tail $\nu_2$
+    of length $N_x$, and set $R_1(\nu_2)=V_{g,x}(O_g\cdot A_x)^{\nu_2}$.
+    Applying (\ref{eq:mpug_single_half_chain_action}) to the inner operator on
+    each side and then evaluating the outer operator on the split
+    configuration $(p,a,\mu,b,\nu_1,\nu_2)$ gives, at virtual boundary
+    $(\alpha,(b_1,(b_2,\beta)))$,
+    \begin{align}
+        \bigl(O^{[j]}_{b_1}O^{[i]}_{b_2}\ket{\psi_{A_x}}_{\alpha,\beta}\bigr)
+         & =\bigl(A_x^p e_1^a V_{g,x}(O_g\cdot A_x)^\mu(O_g\cdot e_1^b)
+        (O_g\cdot A_y)^{\nu_1}(O_g\cdot R_1)(\nu_2)\bigr)_{\alpha,(b_1,(b_2,\beta))},
+        \notag                                                          \\
+        \bigl(O^{[i]}_{b_1}O^{[j]}_{b_2}\ket{\psi_{A_x}}_{\alpha,\beta}\bigr)
+         & =\bigl(A_x^p e_1^a A_y^\mu e_2^b V_{g,y}
+        (O_g\cdot A_y)^{\nu_1}(O_g\cdot R_1)(\nu_2)\bigr)_{\alpha,(b_1,(b_2,\beta))}.
+        \notag
+    \end{align}
+    Split $\nu_1=p_r c_r q_r$ with $|p_r|=|q_r|=M$ and $c_r\neq\emptyset$.
+    By Lemma~\ref{thm:mps_reduction_residual_dimension_bound} and
+    Lemma~\ref{thm:mps_reduction_exterior_buffer},
+    $(O_g\cdot A_y)^{\nu_1}=(O_g\cdot A_y)^{p_r}W_{g,y}A_z^{c_r}V_{g,y}
+        (O_g\cdot A_y)^{q_r}$; substituting this into the first display and
+    applying the local action on $e_1$ across $(\mu,b,p_r)$ reduces its inner
+    factor to
+    $c\,A_y^\mu e_2^b A_z^{p_r c_r}V_{g,y}(O_g\cdot A_y)^{q_r}$.
+    In the second display, (\ref{eq:mpug_right_buffer_absorption}) gives
+    $V_{g,y}(O_g\cdot A_y)^{p_r c_r q_r}=A_z^{p_r c_r}V_{g,y}(O_g\cdot A_y)^{q_r}$,
+    so both sides match with the common tail $(O_g\cdot R_1)(\nu_2)$ up to $c$.
+    Specializing $E$ via Lemma~\ref{thm:mpug_domain_wall_string_creation}
+    gives the two-block relations on $\ket{\psi_A}_{\alpha,\beta}$ and
+    $\ket{\psi_B}_{\alpha,\beta}$, and
+    Lemma~\ref{lem:mpug_domain_wall_half_chain_gluing} yields the glued
+    periodic string exchange.
+\end{proof}
+
+\begin{lemma}[Double exchange of three half-chain domain-wall operators]
+    \label{lem:mpug_domain_wall_half_chain_triple_exchange}
+    \lean{MPOTensor.GroupFamily.BlockActionData.leftHalfOperator_triple_mulVec_openMPV,
+        MPOTensor.GroupFamily.BlockActionData.wallHalfChain_triple_exchange_left}
+    \leanok
+    \uses{def:mpug_domain_wall_half_chain,def:mpug_domain_wall_action}
+    Suppose $g\cdot x=y$, $g\cdot y=z$, $g\cdot z=w$, the left endpoint $E$
+    satisfies $E\cdot A_x=e_1 V_{g,x}$, $E\cdot A_y=e_2 V_{g,y}$, and
+    $E\cdot A_z=e_3 V_{g,z}$, and $g$ carries $e_1$ to $e_2$ with phase $c_1$
+    and $e_2$ to $e_3$ with phase $c_2$. There exists a buffer $N$ such that
+    for all sites $k<j<i$ separated from each other and from the right cut by
+    at least $N$ sites, all open operator legs $b_3,b_2,b_1$, and all open
+    state boundaries $\alpha,\beta$,
+    \begin{align}
+        O^{[k]}_{b_3}O^{[j]}_{b_2}O^{[i]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}
+         & =c_1\,O^{[k]}_{b_3}O^{[i]}_{b_2}O^{[j]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta},
+        \notag                                                                           \\
+        O^{[k]}_{b_3}O^{[i]}_{b_2}O^{[j]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}
+         & =c_2\,O^{[i]}_{b_3}O^{[k]}_{b_2}O^{[j]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}.
+        \notag
+    \end{align}
+    In particular, for two blocks $A=A_x$ and $B=A_y$ exchanged by $g$ with
+    phases $c_{AB},c_{BA}$, the double-exchange statistics relation of
+    \cite[Section~III.F]{GarreRubioSchuch2024DomainWall} holds with open legs:
+    \begin{align}
+        O^{[k]}_z O^{[j]}_y O^{[i]}_x\ket{\psi_A}_{\alpha,\beta}
+         & =c_{AB}\,O^{[k]}_z O^{[i]}_y O^{[j]}_x\ket{\psi_A}_{\alpha,\beta}
+        =(c_{AB}c_{BA})\,O^{[i]}_z O^{[k]}_y O^{[j]}_x\ket{\psi_A}_{\alpha,\beta}.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:mpug_domain_wall_half_chain_exchange,lem:mpug_domain_wall_half_chain_gluing,thm:mpug_domain_wall_pair,thm:mps_reduction_exterior_buffer,thm:mps_reduction_residual_dimension_bound}
+    The first equality applies Theorem~\ref{thm:mpug_domain_wall_half_chain_exchange}
+    to the inner pair $O^{[j]}_{b_2}O^{[i]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}$.
+    For the second equality, peel two right-cut tails of widths $N_x=D_g D_x$
+    and $N_y=D_g D_y$ using (\ref{eq:mpug_right_buffer_absorption}), leaving a
+    segment $\nu_1=p_r c_r q_r$ of length $>2(N_{\mathrm{pair}}+D_g D_z)$
+    after site $i$ and a common tail $R_2(\nu_2,\nu_3)$. Expanding
+    $(O_g\cdot A_z)^{\nu_1}$ by Lemma~\ref{thm:mps_reduction_exterior_buffer}
+    and applying Lemma~\ref{thm:mpug_domain_wall_pair} to the pair of walls
+    $(e_1,e_2)$ at $(j,i)$ gives
+    \begin{align}
+        O^{[k]}_{b_3}O^{[i]}_{b_2}O^{[j]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}
+         & =(c_1c_2)\,O^{[i]}_{b_3}O^{[j]}_{b_2}O^{[k]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta},
+        \notag
+    \end{align}
+    where the right-hand side is evaluated by three applications of
+    (\ref{eq:mpug_right_buffer_absorption}) with no wall crossing. By
+    Theorem~\ref{thm:mpug_domain_wall_half_chain_exchange} on the inner pair
+    $(k,j)$, $O^{[k]}_{b_2}O^{[j]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}
+        =c_1\,O^{[j]}_{b_2}O^{[k]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}$, so
+    $c_2\,O^{[i]}_{b_3}O^{[k]}_{b_2}O^{[j]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}
+        =(c_1c_2)\,O^{[i]}_{b_3}O^{[j]}_{b_2}O^{[k]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}
+        =O^{[k]}_{b_3}O^{[i]}_{b_2}O^{[j]}_{b_1}\ket{\psi_{A_x}}_{\alpha,\beta}$.
+    Specializing to the two-block endpoint combines the two equalities into
+    the factor $c_{AB}c_{BA}$.
 \end{proof}
 
 \begin{lemma}[Rescaling domain walls]
@@ -1316,8 +1580,10 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
     The second identity is the exchange of two left endpoints
     $O^{[j]}_{g,a}O^{[i]}_{g,b}\ket{\psi_x}=B^g_{x,gx}\,O^{[i]}_{g,a}O^{[j]}_{g,b}\ket{\psi_x}$
     of \cite[Section~IV.B]{GarreRubioSchuch2024DomainWall}, with the
-    half-chain operators glued with the right endpoints of their strings
-    \cite{gap:gs24_domain_wall_half_string_gluing}; the buffer is the blocked
+    half-chain operators glued with the right endpoints of their strings; the
+    open-leg half-chain identity itself is proved in
+    Lemma~\ref{lem:mpug_group_domain_wall_half_chain_exchange}, resolving
+    \cite{gap:gs24_domain_wall_half_string_gluing}. The buffer is the blocked
     form of the local action \cite{gap:gs24_domain_wall_nondegenerate}.
 \end{lemma}
 
@@ -1334,6 +1600,59 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
     string on $[i,r_1]$ acting second starts in the region $A_{gx}$, passes
     over the domain wall $e_{gx,x}$ at $r_2$ and ends in the region $A_x$,
     with phase $B^g_{gx,x}$; dividing the two phases gives $B^g_{x,gx}$.
+\end{proof}
+
+\begin{lemma}[Open-leg exchange of half-chain operators of a group element]
+    \label{lem:mpug_group_domain_wall_half_chain_exchange}
+    \lean{MPOTensor.GroupFamily.BlockActionData.groupWallHalfChain,
+        MPOTensor.GroupFamily.BlockActionData.groupWallHalfChain_mul_groupWallHalfChain_mulVec_openMPV,
+        MPOTensor.GroupFamily.BlockActionData.groupWallString_swap_left_of_halfChain,
+        MPOTensor.GroupFamily.BlockActionData.groupWallHalfChain_triple_exchange}
+    \leanok
+    \uses{def:mpug_group_domain_wall_string,def:mpug_domain_wall_half_chain}
+    In the setting of Definition~\ref{def:mpug_group_domain_wall_string}, let
+    $O^{[i]}_{g,a}$ denote the left half-chain operator with the left endpoint
+    $\sum_z V_{g,z}e_{z,gz}\hat A_z$ at site $i$, bulk tensor $O_g$ to its
+    right, and open operator leg $a$ at the right cut
+    \cite[Section~IV.B]{GarreRubioSchuch2024DomainWall}. There exists a buffer
+    $N$ such that, whenever the regions between the endpoint sites and between
+    the rightmost endpoint site and the cut have length at least $N$:
+    \begin{enumerate}
+        \item For $j<i$, all open legs $a,b$, and all open boundaries
+              $\alpha,\beta$,
+              \begin{align}
+                  O^{[j]}_{g,a}O^{[i]}_{g,b}\ket{\psi_{A_x}}_{\alpha,\beta}
+                   & =B^g_{x,gx}\,O^{[i]}_{g,a}O^{[j]}_{g,b}\ket{\psi_{A_x}}_{\alpha,\beta},
+                  \notag
+              \end{align}
+              and gluing against right half-chain operators closing at arbitrary
+              sites $r_1,r_2$ beyond the cut recovers
+              $O_g^{[j,r_1]}O_g^{[i,r_2]}\ket{\psi_{A_x}}
+                  =B^g_{x,gx}\,O_g^{[i,r_1]}O_g^{[j,r_2]}\ket{\psi_{A_x}}$.
+        \item For $k<j<i$, all open legs $c,b,a$, and all open boundaries
+              $\alpha,\beta$,
+              \begin{align}
+                  O^{[k]}_{g,c}O^{[j]}_{g,b}O^{[i]}_{g,a}\ket{\psi_{A_x}}_{\alpha,\beta}
+                   & =B^g_{x,gx}\,O^{[k]}_{g,c}O^{[i]}_{g,b}O^{[j]}_{g,a}
+                  \ket{\psi_{A_x}}_{\alpha,\beta}
+                  =B^g_{x,gx}B^g_{gx,g^2x}\,O^{[i]}_{g,c}O^{[k]}_{g,b}O^{[j]}_{g,a}
+                  \ket{\psi_{A_x}}_{\alpha,\beta}.
+                  \notag
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:mpug_domain_wall_half_chain_exchange,lem:mpug_domain_wall_half_chain_gluing,lem:mpug_domain_wall_half_chain_triple_exchange,lem:mpug_group_domain_wall_string_creation}
+    By Lemma~\ref{lem:mpug_group_domain_wall_string_creation}, the group left
+    endpoint acts on every block $A_z$ by $e_{z,gz}V_{g,z}$. Substituting this
+    into Theorem~\ref{thm:mpug_domain_wall_half_chain_exchange} with the local
+    action on $e_{x,gx}$ gives the two-operator open-leg exchange and, via
+    Lemma~\ref{lem:mpug_domain_wall_half_chain_gluing}, its glued periodic
+    string consequence. Substituting into
+    Lemma~\ref{lem:mpug_domain_wall_half_chain_triple_exchange} with the local
+    actions on $e_{x,gx}$ and $e_{gx,g^2x}$ gives the double-exchange
+    relation.
 \end{proof}
 
 \begin{lemma}[Domain walls of an involution detect the anomaly]
