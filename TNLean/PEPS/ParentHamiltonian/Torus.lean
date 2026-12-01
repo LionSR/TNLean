@@ -13,6 +13,7 @@ import TNLean.PEPS.ParentHamiltonian.Torus.NativeTorusParentClassification
 import TNLean.PEPS.ParentHamiltonian.Torus.NativeTorusParentSpanning
 import TNLean.PEPS.ParentHamiltonian.Torus.NonuniformNativeParentClassification
 import TNLean.PEPS.ParentHamiltonian.Torus.RegularTorusRectangleEntropyBound
+import TNLean.PEPS.ParentHamiltonian.Torus.TorusAnnularFluxObstruction
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusClosureKernelIntersection
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusClosureParentConstraint
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusDependentParentSeamCuts

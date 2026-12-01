@@ -340,27 +340,151 @@ tensor for a finite group $G$.
           (\leanid{TNLean.PEPS.IsGIsometric.torusFlux_normalized_density_eq_vacuum_of_zero_crossing_connectivity}).
 \end{itemize}
 
+\section{Restricted-support obstructions, finite presentation, and executable decider}
+Full-support displacement completeness (\ref{eq:flux_gap_full_classification})
+cannot be retained after excluding any primal square-move support vertex.
+Fix $c=(c_x,c_y)\in X$ and elements $u,v$ of an arbitrary coefficient group;
+multiplying by $u^{\pm 1}$ on crossings of $x+1=c_x$ and $v^{\pm 1}$ on
+crossings of $y+1=c_y$ defines the ordered nonabelian seam word $W_c(p)$
+(\leanid{TNLean.PEPS.torusDualSeamWordAt}, with origin specialization
+\leanid{TNLean.PEPS.torusDualSeamWord}). Whenever $c\notin R$, every
+generated homotopy $p\sim_R q$ preserves $W_c$
+(\leanid{TNLean.PEPS.TorusDualHomotopy.seamWordAt_eq_of_not_mem},
+\leanid{TNLean.PEPS.TorusDualHomotopy.seamWord_eq_of_origin_not_mem}).
+At arbitrary torus periods, the square loop surrounding $c$ has zero lifted
+displacement (\leanid{TNLean.PEPS.torusDualSquareLoop_displacement_zero}) but
+seam word $uvu^{-1}v^{-1}$, which is nontrivial for any noncommuting pair
+(in particular for the transpositions $(01)$ and $(12)$ on three elements),
+ruling out contraction under $\sim_R$
+(\leanid{TNLean.PEPS.torusDualSquareLoop_obstructs_restricted_completeness},
+\leanid{TNLean.PEPS.torusDualSquareLoop_not_homotopic_of_support_excludes},
+\leanid{TNLean.PEPS.torusDualSquareLoop_not_homotopic_avoiding_origin}).
+Consequently, lifted displacement uniformly classifies all parallel path pairs
+under $\sim_R$ if and only if $R=X$:
+\begin{align}
+    \bigl[\forall a,b\in X\ \forall p,q:a\to b,\quad
+        d(p)=d(q)\Longrightarrow p\sim_R q\bigr]
+    \quad\Longleftrightarrow\quad R=X,
+    \label{eq:flux_gap_uniform_displacement}
+\end{align}
+proved in
+\leanid{TNLean.PEPS.torusDualHomotopy_displacement_complete_iff_support_univ}.
+The test group is independent of any physical flux insertion.
+
+For arbitrary $R\subseteq X$, generated homotopy is classified semantically by
+locally flat reversible fibre transports
+(\leanid{TNLean.PEPS.TorusDualFlatTransport},
+\leanid{TNLean.PEPS.TorusDualHomotopy.flatTransport_eval_eq},
+\leanid{TNLean.PEPS.torusDualHomotopy_iff_flatTransport}), constructed from
+quotient path classes in the base universe at arbitrary periods. For positive
+periods $w,h>0$ (including $w,h\in\{1,2\}$, where labelled steps remain
+distinct), encoding east and north steps as generators of
+$\mathrm{FG}(X\sqcup X)$ (\leanid{TNLean.PEPS.torusDualStepWord},
+\leanid{TNLean.PEPS.torusDualPathWord}) and imposing fixed comb root-route
+relators (\leanid{TNLean.PEPS.torusDualRootRoute}) together with the face
+relators $r_v^{\rm face}$ at $v+(1,1)\in R$
+(\leanid{TNLean.PEPS.torusDualFaceWord},
+\leanid{TNLean.PEPS.torusDualPresentationRelators}, with at most $2|X|$
+relators by \leanid{TNLean.PEPS.card_torusDualPresentationRelators_le}) yields
+an exact finite-presentation classification
+\begin{align}
+    p\sim_R q\quad\Longleftrightarrow\quad
+    \pi_R(W^{\rm FG}(p))=\pi_R(W^{\rm FG}(q)),
+    \label{eq:flux_gap_finite_presentation}
+\end{align}
+proved in \leanid{TNLean.PEPS.torusDualHomotopy_iff_presentation_word_eq} by
+normalizing arbitrary locally flat transports along the root routes into
+origin-fibre permutations. When $R=\varnothing$, computable signed native
+letter lists and free-group reduction decide $p\sim_\varnothing q$ directly
+(\leanid{TNLean.PEPS.torusDualReducedWord},
+\leanid{TNLean.PEPS.torusDualHomotopy_empty_iff_reducedWord_eq},
+\leanid{TNLean.PEPS.torusDualEmptyHomotopyDecision},
+\leanid{TNLean.PEPS.torusDualEmptyHomotopyDecision_eq_true}).
+
+To decide arbitrary finite supports on positive-period tori, solve the
+four-edge face relator $r_v^{\rm face}=BAC^{-1}D^{-1}$ for its west or south
+generator (\leanid{TNLean.PEPS.torusDualWestFaceElimination},
+\leanid{TNLean.PEPS.torusDualSouthFaceElimination}, composed in lists via
+\leanid{TNLean.PEPS.torusDualFaceEliminationSequence}). Each substitution
+preserves every representation flat on that face, kills $r_v^{\rm face}$ when
+the transverse period exceeds one, and fixes every non-incident face relator.
+For every proper support $R\subsetneq X$, choosing an excluded face and
+eliminating allowed faces in order of shifted coordinate rank constructs a
+list of length at most $|X|$ using only allowed faces whose substitution
+$\Sigma_l$ kills every allowed face relator
+(\leanid{TNLean.PEPS.exists_torusDualFaceEliminationSequence}). Any such
+certified list classifies parallel paths by transformed free-group words and
+their reduced lists
+(\leanid{TNLean.PEPS.torusDualHomotopy_iff_faceElimination_word_eq},
+\leanid{TNLean.PEPS.exists_torusDualProperSupportNormalForm}). A computable
+Boolean certificate checks the length, support, and vanishing-relator
+conditions (\leanid{TNLean.PEPS.torusDualFacePlanCheck},
+\leanid{TNLean.PEPS.torusDualFacePlanCheck_eq_true}); trying a greedy
+rank-sorted candidate and falling back to a depth-$|X|$ search over tagged
+faces produces a certified plan $l_R$ for every proper support
+(\leanid{TNLean.PEPS.torusDualComputedFacePlan},
+\leanid{TNLean.PEPS.torusDualComputedFacePlan_spec}). Combining
+(\ref{eq:flux_gap_full_classification}) for $R=X$ with reduced images under
+$\Sigma_{l_R}$ for $R\ne X$ yields a computable Boolean decider for every
+finite support $R\subseteq X$ on positive-period native tori:
+\begin{align}
+    D_R(p,q)=\mathrm{true}\quad\Longleftrightarrow\quad p\sim_R q
+    \label{eq:flux_gap_homotopy_decision}
+\end{align}
+(\leanid{TNLean.PEPS.torusDualHomotopyDecision},
+\leanid{TNLean.PEPS.torusDualHomotopyDecision_eq_true}). Zero periods lie
+outside this finite-torus algorithm, the fallback search may be exponential,
+and the decider retains both winding and missing-face obstructions rather than
+identifying paths by endpoints alone.
+
+\section{Wilson-loop and annular reduced-density obstructions}
+Endpoint exclusion alone does not imply vacuum reduced density on
+non-simply-connected observations. On any finite graph carrying regular
+$G$-isometric site tensors for a finite group $G$, let $R$ have connected
+induced graph and fix a closed walk $\gamma$ in $R$. If two bond assignments
+$u,v$ yield different conjugacy classes of holonomy along $\gamma$, the
+complete closed-walk physical measurement supplies a projector $Q$ satisfying
+$QM_u=M_u$ and $QM_v=0$ on the actual physical cut matrices, while regular
+injectivity proves $M_u\ne 0$ and $M_v\ne 0$; hence their trace-normalized
+observed reduced densities differ, with no connectedness assumption on $R^c$
+and no simple connectedness on $R$
+(\leanid{TNLean.PEPS.regularPhysicalCutMatrix_normalized_reduced_ne_of_closedWalk_holonomy}).
+On a native torus with $w,h\ge 3$, entrywise identification of native and
+ordered-edge cuts yields the same separation for native bond insertions
+(\leanid{TNLean.PEPS.IsGIsometric.torusBond_normalized_density_ne_of_closedWalk_holonomy}).
+
+As an explicit counterexample to endpoint-only vacuum-density wording, on the
+$7\times 7$ native torus take $R$ to be the twelve physical perimeter sites of
+$[0,3]\times[0,3]$ traversed counterclockwise by $w$, and take $p:(1,1)\to(5,1)$
+to be the four-step eastward dual string from inside the unobserved hole to
+the exterior (\leanid{TNLean.PEPS.torusAnnularObservationWalk},
+\leanid{TNLean.PEPS.torusAnnularObservationRegion},
+\leanid{TNLean.PEPS.torusAnnularFluxPath}). All eight physical corners of the
+two endpoint plaquettes lie outside $R$
+(\leanid{TNLean.PEPS.torusAnnularFluxPath_endpoint_corners_outside}). Yet the
+perimeter holonomy equals $g^{-1}$ for the flux string and $1$ for the vacuum,
+so for every finite group $G$, every $g\ne 1$, and every native regular
+$G$-isometric torus tensor, both cuts are nonzero and their normalized
+observed reduced densities differ
+(\leanid{TNLean.PEPS.IsGIsometric.torusAnnularFlux_normalized_density_ne_vacuum}).
+This physical obstruction is distinct from the test-group restricted-homotopy
+obstruction above and leaves unchanged the topological hypotheses of the
+positive vacuum-density theorems.
+
 \section{Open obligations under \ghissue{8703}}
 The following questions remain open under \ghissue{8703}:
 \begin{enumerate}
-    \item \emph{Restricted-support homotopy obstructions and deciders.}
-          Full-support completeness (\ref{eq:flux_gap_full_classification})
-          allows square moves over all of $X$; classifying generated
-          homotopies restricted to $R\subsetneq X$, exhibiting explicit
-          restricted-homotopy obstructions, and constructing a terminating
-          finite-presentation decider remain open.
-    \item \emph{Wilson-loop and annular obstructions.} Endpoint exclusion
-          alone does not imply vacuum reduced density on an annulus
-          surrounding a flux endpoint: for instance, on $G=\mathbb Z_2$
-          with site tensor $A(t,r,b,l;s)=[s=(r+t,b+t,l+t)]$, a perimeter
-          observable supported on an endpoint-free square annulus takes
-          eigenvalue $+1$ on the vacuum and $-1$ on an open flux string
-          ending inside the hole. Formalizing these obstructions and
-          delineating necessary topological conditions remain open.
-    \item \emph{Small torus periods and general surfaces.} Extending the
-          ordered-graph contraction, detector, and reduced-density theorems
-          to periods $w\le 2$ or $h\le 2$ (where loops and parallel bonds
-          occur) and to non-torus or open-boundary geometries remains open.
+    \item \emph{Small torus periods ($w\le 2$ or $h\le 2$).} Extending the
+          ordered-graph contraction, four-spin endpoint detector, local parent
+          constraints, vacuum reduced-density theorems, and physical
+          Wilson-loop obstructions to periods $w\le 2$ or $h\le 2$ (where loops
+          and parallel bonds occur) requires a labelled-multigraph treatment
+          and remains open.
+    \item \emph{Non-torus surfaces and open-boundary geometries.} Extending the
+          dual-path geometry, explicit open-boundary contraction theorems, and
+          necessary and sufficient density characterizations beyond the closed
+          torus and the current simply connected, envelope, zero-crossing, and
+          closed-walk regimes remains open.
 \end{enumerate}
 No equality across winding classes or full-lattice Hamiltonian
 common-kernel conclusion is claimed; the latter belongs to \ghissue{8947}.

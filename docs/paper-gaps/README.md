@@ -1314,12 +1314,16 @@ Coarse periods at least three and the stated boundary/support scope remain.
 [scp10_dual_flux_string_deformation.tex](scp10_dual_flux_string_deformation.tex)
 (scope restriction, open) records the proved open-region dual flux-string
 deformation, full-support homotopy classification by lifted displacement,
-simply-connected walk/dual/physical/collar avoidance, and vacuum reduced-density
+simply-connected walk/dual/physical/collar avoidance, vacuum reduced-density
 equality for closed, central, noncentral, envelope, and zero-crossing flux-pair
 states (`TorusDualHomotopyAvoidance.lean`, `RegularFluxTwistDensity.lean`,
-`TorusFluxCollarAvoidance.lean`, `TorusFluxVacuumDensity.lean`). Restricted
-homotopy obstructions/deciders, Wilson/annular obstructions, and small periods
-(`w, h ≤ 2`) remain open.
+`TorusFluxCollarAvoidance.lean`, `TorusFluxVacuumDensity.lean`),
+restricted-support seam-word obstructions, finite-presentation and executable
+deciders for arbitrary finite supports on positive-period tori, and physical
+Wilson-loop and annular reduced-density obstructions
+(`TorusRestrictedHomotopyObstruction.lean`, `TorusDualPresentation.lean`,
+`TorusDualHomotopyDecision.lean`, `TorusAnnularFluxObstruction.lean`). Small
+periods (`w, h ≤ 2`) and non-torus / open-boundary geometries remain open.
 
 ### Polynomial PEPS approximation: small-patch rewrites
 

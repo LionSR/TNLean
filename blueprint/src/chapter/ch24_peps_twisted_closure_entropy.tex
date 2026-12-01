@@ -746,3 +746,90 @@ torus.
     complementary-contraction result and convert its ordered-edge cuts to
     the actual native cuts, including the vacuum cut.
 \end{proof}
+
+\begin{lemma}[Observed closed-walk holonomy separates normalized densities]%
+    \label{lem:peps_wilson_density_obstruction}
+    \lean{TNLean.PEPS.regularPhysicalCutMatrix_normalized_reduced_ne_of_closedWalk_holonomy,
+        TNLean.PEPS.IsGIsometric.torusBond_normalized_density_ne_of_closedWalk_holonomy}
+    \leanok
+    \uses{def:peps_regular_twisted_region,def:peps_dual_flux_cut}
+    Let a finite graph carry regular $G$-isometric tensors for a finite group
+    $G$, let $R$ have connected induced graph, and fix a closed walk $\gamma$
+    in that induced graph. If two bond assignments $u,v$ have different
+    conjugacy classes of holonomy along $\gamma$, then their physical cuts
+    $M,N$ on $R$ are nonzero and satisfy
+    \begin{align}
+        \frac{MM^\dagger}{\operatorname{tr}(MM^\dagger)}
+        \ne\frac{NN^\dagger}{\operatorname{tr}(NN^\dagger)}.
+        \label{eq:peps_wilson_density_obstruction}
+    \end{align}
+    The same conclusion holds for native inserted-matrix torus cuts whenever
+    both torus periods are at least three, with no connectedness assumption on
+    $R^c$ and no simple-connectedness assumption on $R$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_closed_walk_class_physical_measurement,
+        thm:peps_physical_cut_column_action,
+        thm:peps_regular_twisted_state_nonzero,
+        thm:peps_regular_torus_incident_isometry,
+        def:peps_dual_flux_cut}
+    By Lemma~\ref{thm:peps_closed_walk_class_physical_measurement}, the
+    complete observed closed-walk measurement has a projector $Q$ onto the
+    holonomy class of $u$. Applying
+    Lemma~\ref{thm:peps_physical_cut_column_action} to every open boundary
+    column gives $QM=M$ and $QN=0$. Regular injectivity
+    (Lemma~\ref{thm:peps_regular_twisted_state_nonzero}) ensures $M\ne0$ and
+    $N\ne0$. Multiplying an assumed equality of the normalized row Gram
+    matrices on the left by $Q$ yields
+    $\operatorname{tr}(MM^\dagger)^{-1}MM^\dagger=0$, contradicting $M\ne0$.
+    On a native torus with periods at least three,
+    Lemma~\ref{thm:peps_regular_torus_incident_isometry} and
+    Definition~\ref{def:peps_dual_flux_cut} identify the native cuts entrywise
+    with the ordered-edge cuts.
+\end{proof}
+
+\begin{definition}[An observed ring and a native flux crossing it]%
+    \label{def:peps_annular_flux_observation}
+    \lean{TNLean.PEPS.torusAnnularObservationWalk,
+        TNLean.PEPS.torusAnnularObservationRegion,
+        TNLean.PEPS.torusAnnularFluxPath}
+    \leanok
+    \uses{def:peps_dual_flux_path}
+    On the $7\times 7$ native torus, let $w$ be the twelve-edge
+    counterclockwise perimeter walk around the square $[0,3]\times[0,3]$ based
+    at $(0,0)$, let $R\subseteq\mathbb Z_7\times\mathbb Z_7$ be the twelve
+    physical sites visited by $w$, and let $p:(1,1)\to(5,1)$ be the four-step
+    eastward dual path from inside the unobserved hole to the exterior.
+\end{definition}
+
+\begin{lemma}[An endpoint-free annular observation detects native flux]%
+    \label{lem:peps_annular_flux_density_obstruction}
+    \lean{TNLean.PEPS.torusAnnularFluxPath_endpoint_corners_outside,
+        TNLean.PEPS.IsGIsometric.torusAnnularFlux_normalized_density_ne_vacuum}
+    \leanok
+    \uses{def:peps_annular_flux_observation,def:peps_dual_flux_cut}
+    Every physical corner of both endpoint plaquettes $(1,1)$ and $(5,1)$ of
+    $p$ lies outside $R$. For every finite group $G$, every nonidentity
+    $g\in G$, and every native regular $G$-isometric torus tensor, the native
+    cut $M$ of the flux string $p$ and the vacuum cut $M_0$ on $R$ are nonzero
+    and satisfy
+    \begin{align}
+        \frac{MM^\dagger}{\operatorname{tr}(MM^\dagger)}
+        \ne\frac{M_0M_0^\dagger}{\operatorname{tr}(M_0M_0^\dagger)}.
+        \label{eq:peps_annular_flux_density_obstruction}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:peps_annular_flux_observation,
+        lem:peps_wilson_density_obstruction,
+        thm:peps_dual_flux_orientation}
+    Finite verification checks that all eight physical corners of $(1,1)$ and
+    $(5,1)$ lie outside $R$. The support of $w$ induces a connected subgraph of
+    the $7\times 7$ torus. The path $p$ crosses only the four downward bonds
+    based at $(2,1),(3,1),(4,1),(5,1)$, of which only $(3,1)$ lies on $w$,
+    where Lemma~\ref{thm:peps_dual_flux_orientation} gives upward transport
+    $g^{-1}$. Hence the perimeter holonomy is $g^{-1}$ for the flux string and
+    $1$ for the vacuum; since $g\ne1$, their conjugacy classes differ, and
+    Lemma~\ref{lem:peps_wilson_density_obstruction} yields
+    (\ref{eq:peps_annular_flux_density_obstruction}) with both cuts nonzero.
+\end{proof}
