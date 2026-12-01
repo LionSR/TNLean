@@ -132,6 +132,7 @@ noncomputable def paths : PathPartition (squareLatticeGraph L L) K where
         dsimp only [siteMap]
         omega⟩
 
+/-- Every site on the snake of rectangle `k` belongs to that rectangle. -/
 @[simp] theorem owner_paths_site (k : K) (a : Fin (C.width k * C.height k)) :
     C.owner (C.paths.site ⟨k,a⟩) = k := C.owner_siteMap k _
 
