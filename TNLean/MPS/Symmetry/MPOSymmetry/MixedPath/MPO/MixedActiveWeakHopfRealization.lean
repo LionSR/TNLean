@@ -35,17 +35,18 @@ spanning data, then connects it into `ArbitraryPhysicalMixedWeakHopfParent`:
    `arbitraryPhysicalMixedInteraction`, continuity, positivity, periodic
    commutation (total and per-label `a : Fin r`), and the uniform `[0, 1]` gap.
 
-**Scope restriction (multiplicity-one, scalar Gram, simultaneous one-site
-spanning, and unit-block integral):** one-site injectivity of the active mixed
-operator holds for `m = 1` and fails in general for `m ≥ 2`
-(`docs/paper-gaps/glm23_mixed_operator_one_site_injectivity.tex`); scalar
-physical Gram is load-bearing for deriving slice adjoints
-(`docs/paper-gaps/glm23_mixed_endpoint_adjoint.tex`); simultaneous one-site
-spanning is automatic at `r = 1` (`wordTupleSpanTop_mixedEndpointMPO_singleton`)
-and derived from simultaneous slice spanning for general `r`; and the integral
-used is the unit-block normalized integral of `WeakHopfRepresentation`, not a
-full C*-weak-Hopf antipode/Haar-integral structure. Documented in
-`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`.
+**Scope restriction (multiplicity-one, scalar Gram, and one-site spanning interface):**
+one-site injectivity of the active mixed operator holds for `m = 1` and fails in general
+for `m ≥ 2` (`docs/paper-gaps/glm23_mixed_operator_one_site_injectivity.tex`); scalar
+physical Gram is load-bearing for deriving slice adjoints and is sharp on the active space
+(`docs/paper-gaps/glm23_mixed_endpoint_adjoint.tex`, `ActiveMixedWeakHopfObstruction`).
+The explicit one-site simultaneous spanning hypothesis `hSpan` of `MixedActiveFusionData`
+(which fails by dimension counting whenever `D₀^2 * D₁^2 < ∑ a, χ₀ a * χ₁ a`) is removed
+for arbitrary `r ≥ 1` in `MixedActiveMultiBlockRealization` via the finite-length word-span
+construction of `PreBialgebraDualWordSpan`, while full C*-weak-Hopf antipode axioms and
+Haar invariance across all blocks are characterized with sharp positive and negative models
+in `PreBialgebraDualAntipode`, `PreBialgebraDualHaar`, and `PreBialgebraDualAntipodeModels`.
+Documented in `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`.
 
 ## References
 
