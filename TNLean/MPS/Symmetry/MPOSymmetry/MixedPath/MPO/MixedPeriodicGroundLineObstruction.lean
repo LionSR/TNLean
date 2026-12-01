@@ -18,7 +18,7 @@ Source context: arXiv:2203.12563v3, Section 5.7, and
 `docs/paper-gaps/glm23_mixed_endpoint_adjoint.tex`.
 -/
 
-open scoped Matrix BigOperators Kronecker
+open scoped Matrix
 open MPOTensor MPTensor
 
 namespace MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction
