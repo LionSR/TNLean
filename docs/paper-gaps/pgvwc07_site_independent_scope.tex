@@ -9,11 +9,11 @@
 
 \title{Scope of the Formal Site-Independent Construction Relative to PGVWC07}
 \author{}
-\date{2026-10-29}
+\date{2026-10-29, revised 2026-12-01}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source theorem}
 
@@ -67,13 +67,18 @@ identity. The exact representability criterion is
 
 \section{Verdict}
 
-\textbf{Verdict: composed proof written; verification pending.}
-The previously documented supplied-OBC boundary is removed in the new
-source-facing composed theorem. The original scoped lemma is retained
-as the useful finite cyclic-block calculation. The new declaration and
-Blueprint entry remain pending hosted Lean verification and integration;
-no local Lean invocation was run. The historical note stays open until
-that acceptance is complete.
+\textbf{Verdict: scope restriction resolved.}
+The previously documented supplied-OBC boundary is removed by the
+source-facing composed theorems
+\leanid{MPSTensor.exists_mpv_eq_of_cyclic_invariant},
+\leanid{MPSTensor.exists_mpvState_eq_of_cyclic_invariant}, and
+\leanid{MPSTensor.exists_mpvState_eq_iff_cyclic_invariant} in
+\doclink{TNLean/MPS/Operator/DensityOperator/PeriodicFiniteRepresentation},
+which are merged on \texttt{main}, verified under the standard Lean axioms
+alone, and synchronized in the blueprint. The original scoped cyclic-block
+lemmas are retained as the underlying finite cyclic-block calculation, and
+exact vector translation invariance remains explicit as the exact periodic
+trace-MPS representability criterion.
 
 \bibliographystyle{alpha}
 \bibliography{references}

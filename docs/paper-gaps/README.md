@@ -1311,6 +1311,24 @@ For the finite-round extension of arXiv:2103.13367:
   (`QICLean/Circuit/Compile/PortEntanglementSeparation.lean`). The separate
   MPS classification remains in `psc21_mps_classification_scope.tex`.
 
+For PGVWC07 (arXiv:quant-ph/0608197):
+
+- `pgvwc07_intertwiner_chain_off_by_one.tex` (local correction, resolved)
+  records the corrected intertwiner count in the quadratic reconstruction
+  argument of PGVWC07 Theorem 7.
+
+- `pgvwc07_site_independent_scope.tex` (scope restriction, resolved) records
+  that PGVWC07 Theorem 3 (translation-invariant finite-ring MPS
+  representation of cyclically invariant states) is formalized directly via
+  the exact `PeriodicFiniteRepresentation.lean` construction for both raw
+  vectors and normalized states (`exists_mpv_eq_of_cyclic_invariant`,
+  `exists_mpvState_eq_of_cyclic_invariant`,
+  `exists_mpvState_eq_iff_cyclic_invariant`) with standard axioms only.
+
+- `pgvwc07_ti_canonical_form_scope.tex` (scope restriction, resolved) records
+  the formal canonical-form reductions relative to PGVWC07 Theorem
+  `Th:TIcanonical`.
+
 - `pgvwc07_half_chain_spectrum_conventions.tex` (scope restriction, resolved)
   records the boundary-index convention in the half-chain calculation,
   normalization by the actual finite-ring norm, exact finite-size zero
