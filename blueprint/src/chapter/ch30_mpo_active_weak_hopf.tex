@@ -139,10 +139,11 @@ and~\ref{lem:mpo_mixed_wha_symmetry_gap}.
               $\sigma(T^{ik})=T^{ki}$ for all $i,k$ is a boundary star
               involution on $B$. In particular, if a label map
               $c\mapsto\bar c$ and matrices $G_c,H_c$ satisfy
-              $H_c G_c=I_{\chi_{\bar c}}$ and
-              $(T_c^{ki})^\dagger=G_c T_{\bar c}^{ik} H_c$ for all $c,i,k$,
-              then $(\sigma X)_c=H_c X_{\bar c}^\dagger G_c$ defines such a
-              boundary star involution.
+              $H_c G_c=I_{\chi_{\bar c}}$ and the entrywise-conjugate physical
+              adjoint gauge relation
+              $\overline{T_c^{ki}}=G_c T_{\bar c}^{ik} H_c$ for all $c,i,k$,
+              then $(\sigma X)_c=\overline{G_c}\,\overline{X_{\bar c}}\,\overline{H_c}$
+              defines such a boundary star involution.
         \item For $H=B^*$, the map $\phi:H\to M_d(\C)$ given by
               $\phi(f)_{ik}=f(T^{ik})$ is a faithful unital $*$-algebra
               homomorphism.
@@ -166,11 +167,13 @@ and~\ref{lem:mpo_mixed_wha_symmetry_gap}.
     Because the letters $\{T^{ik}\}$ span $B$ linearly, both
     $\sigma^2=\id_B$ and (\ref{eq:mpo_active_star_coprod}) follow by verifying
     them on letters, where $\Delta_B(T^{ik})=\sum_j T^{ij}\otimes T^{jk}$ and
-    $\sigma(T^{ik})=T^{ki}$. Under the gauge relation
-    $(T_c^{ki})^\dagger=G_c T_{\bar c}^{ik} H_c$ with $H_c G_c=I$, the
-    conjugate-linear map $(\sigma X)_c=H_c X_{\bar c}^\dagger G_c$ is
-    multiplicative because $G_c H_c=I$ on finite-dimensional square blocks
-    and maps $T^{ik}$ to $T^{ki}$. Unitality and multiplicativity of $\phi$
+    $\sigma(T^{ik})=T^{ki}$. Under the entrywise-conjugate gauge relation
+    $\overline{T_c^{ki}}=G_c T_{\bar c}^{ik} H_c$ with $H_c G_c=I_{\chi_{\bar c}}$,
+    entrywise conjugation preserves matrix products and gives
+    $\overline{H_c}\,\overline{G_c}=I_{\chi_{\bar c}}$, so the conjugate-linear
+    map $(\sigma X)_c=\overline{G_c}\,\overline{X_{\bar c}}\,\overline{H_c}$ is
+    multiplicative and sends $T^{ik}$ to
+    $\overline{G_c T_{\bar c}^{ik} H_c}=T^{ki}$. Unitality and multiplicativity of $\phi$
     follow from $\varepsilon_B(T^{ik})=\delta_{ik}$ and
     $\Delta_B(T^{ik})=\sum_j T^{ij}\otimes T^{jk}$; faithfulness follows from
     spanning of $\{T^{ik}\}$; and $\phi(f^*)=\phi(f)^\dagger$ follows from
