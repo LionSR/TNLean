@@ -181,8 +181,8 @@ theorem exists_physical_twoMarkerCoefficient_prescribed_middle_decomposition
     let g := ManyBody.threeCutEquiv (fun _ : Fin L ↦ Fin q)
       (Finset.subset_union_left : T ⊆ T ∪ E)
     let e := exteriorMiddleEquiv (T → Fin q) (Mid → Fin q) ({v // v ∉ T ∪ E} → Fin q)
-    let Z := interval L (a + 2 * ℓ + 1) b
-    let C : Finset Mid := Finset.univ.filter (fun x : Mid ↦ x.val ∉ Z)
+    let CL : Finset Mid := Finset.univ.filter (fun x : Mid ↦ x.val.val < a + 2 * ℓ + 1)
+    let CR : Finset Mid := Finset.univ.filter (fun x : Mid ↦ b ≤ x.val.val)
     let hKE : K ⊆ Mid := (core_and_strict_core_subset_selected_middle
       (L := L) (a := a) (b := b) p s).1.trans (Finset.union_sdiff_cancel_left hTE).ge
     let ME := ManyBody.placeAlong (X := fun _ ↦ Fin q)
@@ -197,11 +197,13 @@ theorem exists_physical_twoMarkerCoefficient_prescribed_middle_decomposition
         (Matrix.single
           (fun _ : Fin 1 ↦ (finProdFinEquiv.symm t).1)
           (fun _ : Fin 1 ↦ (finProdFinEquiv.symm t).2) (1 : ℂ))
-    ∃ (eL eR : Mid) (A Kz : Matrix (Mid → Fin q) (Mid → Fin q) ℂ),
+    ∃ (eL eR : Mid) (A KL KR : Matrix (Mid → Fin q) (Mid → Fin q) ℂ),
       eL.val.val = a + p.val + 1 ∧ eR.val.val = b + s.val ∧
-      A = z (Sum.inr 1) • ME + Kz ∧ ManyBody.IsSupportedOn Kz C ∧
-      (∀ t, ManyBody.IsSupportedOn (N eL t) C) ∧
-      (∀ t, ManyBody.IsSupportedOn (N eR t) C) ∧
+      A = z (Sum.inr 1) • ME + KL + KR ∧
+      ManyBody.IsSupportedOn KL CL ∧
+      ManyBody.IsSupportedOn KR CR ∧
+      (∀ t, ManyBody.IsSupportedOn (N eL t) CL) ∧
+      (∀ t, ManyBody.IsSupportedOn (N eR t) CR) ∧
       let Psi := fun f : TwoMarkerMiddleIndex k i j (q * q) (q * q) ↦
         twoMarkerMiddleFactor A (N eL) (N eR) f
       ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
@@ -220,14 +222,14 @@ theorem exists_physical_twoMarkerCoefficient_prescribed_middle_decomposition
                 (g.trans e) (g.trans e) =
               ∑ f, B f ⊗ₖ Psi f := by
   classical
-  intro K T E hTE Mid g e Z C hKE ME Pmid O N
+  intro K T E hTE Mid g e CL CR hKE ME Pmid O N
   obtain ⟨eL, eR, HM, UL, VR, AL, BR, heL, heR, _hactual, hUL, hVR,
       hAL, hBR, hNL, hNR, hweighted, hlate⟩ :=
     exists_physical_selected_window_fixed_middle_data
       WL WR hleft hright hab hb p s M
   let A : Matrix (Mid → Fin q) (Mid → Fin q) ℂ := ∑ t ∈ O, z t • HM t
-  obtain ⟨Kz, hA, hKz⟩ := hweighted z
-  refine ⟨eL, eR, A, Kz, heL, heR, hA, hKz, hNL, hNR, ?_⟩
+  obtain ⟨KL, KR, hA, hKL, hKR⟩ := hweighted z
+  refine ⟨eL, eR, A, KL, KR, heL, heR, hA, hKL, hKR, hNL, hNR, ?_⟩
   intro Psi PL PR hPL hPR F Dphys c
   obtain ⟨HL, HR, hlocal, _hLmid, _hRmid⟩ := hlate PL PR hPL hPR
   let Lz : Matrix (T → Fin q) (T → Fin q) ℂ := ∑ t ∈ O, z t • HL t

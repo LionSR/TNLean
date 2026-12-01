@@ -113,7 +113,7 @@ theorem exists_native_soft_middle_mpo_approximation {N q l r m : ℕ}
         (Fin (N + 1) → Fin q) ℂ) ∈ V :=
       SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _))
     exact (add_mem hp (ManyBody.cfc_mem_supportedOperators _ (sub_mem hAs hp)))
-  obtain ⟨Acore, C0, hZ, hZphys, hRecon, hNativeError, hPlacedError⟩ :=
+  obtain ⟨Acore, C0, _hZeq, hZ, hZphys, hRecon, hNativeError, hPlacedError⟩ :=
     exists_native_interval_slice_of_mpo_approximation hq hlr hrL P hPs Ah hAh xi hAhError
   refine ⟨Acore, C0, hZ, ?_, ?_, hNativeError, ?_⟩
   · simpa only [← ManyBody.placeAlong_subtype, ManyBody.placeAlong_placeAlong,

@@ -76,20 +76,6 @@ theorem actual_three_bulk_replacement_sum {M : Type*} [AddCommGroup M]
       (k3 := b + 1) (k4 := b + 2 * ell)
       (by omega) (by omega) (by omega) h
     rw [Fin.sum_univ_five]
-    change (∑ i, h i) =
-      (∑ i ∈ Finset.univ.filter
-        (fun i : Fin (L - 1) ↦ 0 ≤ i.val ∧ i.val + 1 < a + 1), h i) +
-      (∑ i ∈ Finset.univ.filter
-        (fun i : Fin (L - 1) ↦ a + 1 ≤ i.val ∧ i.val + 1 < a + 2 * ell), h i) +
-      (∑ i ∈ Finset.univ.filter
-        (fun i : Fin (L - 1) ↦ a + 2 * ell ≤ i.val ∧ i.val + 1 < b + 1), h i) +
-      (∑ i ∈ Finset.univ.filter
-        (fun i : Fin (L - 1) ↦ b + 1 ≤ i.val ∧ i.val + 1 < b + 2 * ell), h i) +
-      (∑ i ∈ Finset.univ.filter
-        (fun i : Fin (L - 1) ↦ b + 2 * ell ≤ i.val ∧ i.val + 1 < L), h i) +
-      (∑ i ∈ Finset.univ.filter
-        (fun i : Fin (L - 1) ↦ i.val + 1 ∈
-          ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ)), h i)
     exact hh
   have hwin : (∑ i, h i) = A 0 + (∑ r, WL r) + A 2 + (∑ r, WR r) + A 4 :=
     Fin.sum_univ_eq_actual_two_window_alphabet L a b ell hab hb h
@@ -101,245 +87,31 @@ theorem actual_three_bulk_replacement_sum {M : Type*} [AddCommGroup M]
       _ = _ := by rw [Fin.sum_univ_five]; abel
   have hG : G = F 0 + A 1 + F 2 + A 3 + F 4 - (∑ j, shifts j) + Y := by
     simp only [G, Finset.sum_sub_distrib, Fin.sum_univ_five]
-    simp
+    have h0 : (0 : Fin 5) ∈ ({0, 2, 4} : Finset (Fin 5)) := by decide
+    have h1 : (1 : Fin 5) ∉ ({0, 2, 4} : Finset (Fin 5)) := by decide
+    have h2 : (2 : Fin 5) ∈ ({0, 2, 4} : Finset (Fin 5)) := by decide
+    have h3 : (3 : Fin 5) ∉ ({0, 2, 4} : Finset (Fin 5)) := by decide
+    have h4 : (4 : Fin 5) ∈ ({0, 2, 4} : Finset (Fin 5)) := by decide
+    simp only [h0, h1, h2, h3, h4, ↓reduceIte]
   simp only [Fintype.sum_sumElim, Fin.sum_univ_three]
   change ((∑ r, WL r) + (∑ r, WR r)) + (PL + Z + F 4) = G - F 2 + U + Z
   rw [hbulk, hG]
   dsimp only [PL]
   abel
 
-
-open Classical in
-/-- The original interactions determine one common polynomial matrix family
-before every admissible soft center, together with the approximant's own
-closed low cluster. Auxiliary to ALVV, arXiv:1602.08828v2,
-`prop:Cheby-AGSP-eff` and `t:aisefficient`, lines 1311–1420. -/
-private theorem exists_uniform_physical_soft_polynomial_family
-    (q ell m k : ℕ) (g tau t T0 T1 : ℝ)
-    (hq : 2 ≤ q) (hell : 1 ≤ ell) (hm : 2 ≤ m) (hk : 1 ≤ k)
-    (hg : 0 < g) (htau : 0 < tau) (htau1 : tau ≤ 1)
-    (hscale : 3 * (m : ℝ) ≤ t)
-    (hT0 : g / 40 + 24 ≤ T0) (htfloor : 156 + 2 * g ≤ t)
-    (hT1 : 156 + 2 * g ≤ T1)
-    (hO : 3 * (32 * Real.exp (-(T0 - g / 40 - 24) / 8) +
-      (t / m) * (T0 / t) ^ m) ≤ tau * g / 1000000)
-    (hR : 3 * (32 * Real.exp (-(T1 - 156 - 2 * g) / 8) +
-      (t / m) * (T1 / t) ^ m) ≤ tau * g / 1000000)
-    (N a b : ℕ) (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ N)
-      (Φ : ManyBody.BondInteraction (N + 1) q)
-      (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) :
-  (by
-    exact (show Prop from
-    let Msoft := 3 * t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) + 34
-    let xi := min 1 (tau * g ^ 2 / (20000 * (Msoft + g + 8)))
-    let D := (m * k + 1) * (q * k) ^ (36 * ell + 4 * (k / ell))
-    let Sbulk : Finset (Fin 5) := {0, 2, 4}
-      let cuts : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, N + 1]
-      let A : Fin 5 → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ :=
-        fun j ↦ Φ.partialHamiltonian (Finset.univ.filter
-        (fun i : Fin N ↦ cuts j.castSucc ≤ i.val ∧ i.val + 1 < cuts j.succ))
-      let crossings := Finset.univ.filter
-        (fun i : Fin N ↦ i.val + 1 ∈
-          ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ))
-      let Y := Φ.partialHamiltonian crossings
-      let Ksites := interval (N + 1) (a + 2 * ell) (b + 1)
-      let eK := intervalShiftOrderIso
-        (hab.trans (Nat.le_succ b))
-        (Nat.succ_le_succ ((Nat.le_add_right b (2 * ell)).trans hb))
-      let J := interval (N + 1) (a + ell) (b + ell + 1)
-      let eJ := intervalShiftOrderIso
-        ((Nat.add_le_add_right ((Nat.le_add_right a (2 * ell)).trans hab) ell).trans
-          (Nat.le_succ (b + ell)))
-        (Nat.succ_le_succ ((Nat.add_le_add_left
-          (Nat.le_mul_of_pos_left ell (by decide : 0 < 2)) b).trans hb))
-      let beta := fun _ : Fin (N + 1) ↦ Fin q
-      let midConfig := ManyBody.RegionConfig beta J
-      let extConfig := ManyBody.ComplConfig beta J
-      let split := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let heatWeight := t * (2 : ℝ) ^ (m + 1)
-      let clusterBase := 2 * (Real.exp (1 / 3 : ℝ) - 1)
-      let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ 2)) -
-        Real.log (Real.log (1 + xi / heatWeight))) / (-Real.log clusterBase)⌉₊
-      let bond := ((order ^ 2 * q ^ order) * 2) * (m + 1)
-      ∃ (e : Fin 5 → ℝ) (x : (Fin (N + 1) → Fin q) → ℂ) (E : ℝ),
-        star x ⬝ᵥ x = 1 ∧ (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
-        (∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧ 0 ≤ E ∧ E ≤ 4 ∧
-        ∃ (Acore : Fin ((b + 1) - (a + 2 * ell)) → MPOTensor q bond)
-          (C : Fin (m + 1) → Matrix (Fin bond) (Fin bond) ℂ),
-          let Z := fun z : ℂ ↦ MPOTensor.traceChainOperator Acore
-            (∑ j : Fin (m + 1), z ^ j.val • C j)
-          let Zphys := fun z : ℂ ↦ ManyBody.place (X := fun _ ↦ Fin q) Ksites
-            (ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding (Z z))
-          ∃ (n : ℕ) (W : Fin n → Matrix (midConfig)
-              (midConfig) ℂ),
-            n ≤ D ∧
-            (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-              ((max 1 bond) ^ (2 * k)) (fun w ↦ W i
-                (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
-                (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-            ∀ (p : Fin 5 → ℝ)
-              (hp0 : ∀ j : Fin 5, j ∈ Sbulk → e j - 10 ≤ p j)
-              (hp1 : ∀ j : Fin 5, j ∈ Sbulk → p j ≤ e j),
-              let z := Real.exp ((p 2 - e 2) / t)
-              let Fraw : Fin 5 → Matrix (Fin (N + 1) → Fin q)
-                  (Fin (N + 1) → Fin q) ℂ := fun j ↦ (p j : ℂ) • 1 +
-                cfc (Real.softTruncation t m) (A j - (p j : ℂ) • 1)
-              let G : Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ :=
-                (∑ j, ((if j ∈ Sbulk then Fraw j else A j) -
-                (e j : ℂ) • 1)) + Y
-              let Ghat : Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ :=
-                G - Fraw 2 + (p 2 : ℂ) • 1 + Zphys (z : ℂ)
-              ∃ hGhat : Ghat.IsHermitian,
-                ‖cfc (Real.softTruncation t m) (A 2 - (p 2 : ℂ) • 1) - Zphys (z : ℂ)‖ ≤ xi ∧
-                ‖G - Ghat‖ ≤ xi ∧ ‖Ghat‖ ≤ Msoft + xi ∧
-                let Hraw := Φ.hamiltonian
-                let hRaw : Hraw.IsHermitian :=
-                  (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-                ∀ mu0 : ℝ, mu0 ∈ spectrum ℝ Hraw →
-                  (∀ y ∈ spectrum ℝ Hraw, y = mu0 ∨ mu0 + g ≤ y) →
-                  let original := Submodule.spectralSpanLE
-                    hRaw.eigenvectorBasis hRaw.eigenvalues mu0
-                  let target := Submodule.spectralSpanLE hGhat.eigenvectorBasis hGhat.eigenvalues
-                    (E + g / 4)
-                  E + ∑ j, e j = mu0 ∧
-                  target = Submodule.spectralSpanLE hGhat.eigenvectorBasis hGhat.eigenvalues
-                    (E + 3 * g / 4) ∧
-                  Module.finrank ℂ target = Module.finrank ℂ original ∧
-                  Submodule.IsCloseTo (3 * tau / 200) target original ∧
-                  Submodule.IsCloseTo (3 * tau / 200) original target ∧
-                  ∀ Q : Polynomial ℂ, Q.natDegree ≤ k →
-                    ∃ M : Fin n → Matrix extConfig extConfig ℂ,
-                      Polynomial.aeval Ghat Q =
-                        (∑ i, M i ⊗ₖ W i).submatrix split split)) := by
-  classical
-  intro resultType
-  unfold resultType
-  intro Msoft xi D Sbulk cuts A crossings Y Ksites eK J eJ
-    beta midConfig extConfig split heatWeight clusterBase order bond
-  have ht : 0 < t := lt_of_lt_of_le (by positivity : 0 < 3 * (m : ℝ)) hscale
-  have hMsoft : 0 ≤ Msoft := by
-    have hlog : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ m))
-    dsimp only [Msoft]
-    positivity
-  have hxi : 0 < xi := lt_min (by norm_num) (by positivity)
-  have hdata := exists_five_region_soft_uniform_clusters
-    (L := N + 1) (q := q) (ell := ell)
-    (k1 := a + 1) (k2 := a + 2 * ell) (k3 := b + 1) (k4 := b + 2 * ell)
-    (by omega) (by omega) (by omega) (by omega) (by omega)
-    (by omega) (by omega) Φ h0 h1
-  obtain ⟨hcross, e, x, E, hx, hxe, he, hE0, hEC, hfamily⟩ := hdata
-  have hlo : (e 2 : ℂ) • 1 ≤ Φ.partialHamiltonian (Finset.univ.filter
-      (fun i : Fin N ↦ a + 2 * ell ≤ i.val ∧ i.val + 1 < b + 1)) := by
-    exact Matrix.le_iff.mpr (he 2)
-  obtain ⟨Acore, C, hZherm, hZerror⟩ := exists_uniform_native_soft_middle_mpo
-    (N := N) (q := q) (l := a + 2 * ell) (r := b + 1) (m := m)
-    (by omega) (by omega) (by omega) (by omega) Φ h0 h1 (e 2) t xi hlo hscale hxi
-  let WL : Fin (2 * ell) → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ :=
-    fun r ↦ Φ.term ⟨a + r.val, by omega⟩
-  let WR : Fin (2 * ell) → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ :=
-    fun r ↦ Φ.term ⟨b + r.val, by omega⟩
-  have hWL (r : Fin (2 * ell)) : ManyBody.IsSupportedOn (WL r)
-      (interval (N + 1) (a + r.val) (a + r.val + 2)) := Φ.mem ⟨a + r.val, by omega⟩
-  have hWR (r : Fin (2 * ell)) : ManyBody.IsSupportedOn (WR r)
-      (interval (N + 1) (b + r.val) (b + r.val + 2)) := Φ.mem ⟨b + r.val, by omega⟩
-  obtain ⟨n, W, hn, hWbond, hWpoly⟩ :=
-    exists_common_physical_polynomial_closing_family_fin
-      (L := N + 1) (q := q) (ell := ell) (a := a) (b := b) (B := bond) (k := k)
-      WL WR hWL hWR hab (by simpa using hb) hell hq hk Acore C
-  have hnD : n ≤ D := by
-    convert hn using 1
-    dsimp only [D]
-    rw [← pow_mul]
-    congr 2
-    omega
-  have hE4 : E ≤ 4 := hEC.trans (by exact_mod_cast hcross)
-  refine ⟨e, x, E, hx, hxe, he, hE0, hE4, Acore, C, ?_⟩
-  intro Z Zphys
-  refine ⟨n, W, hnD, hWbond, ?_⟩
-  intro p hpl hpu z Fraw G Ghat
-  obtain ⟨hG, hGnorm, hcomparison⟩ := hfamily p t m hpl hpu ht hm
-  change G.IsHermitian at hG
-  change ‖G‖ ≤ Msoft at hGnorm
-  have hp2upper : p 2 ≤ e 2 :=
-    hpu 2 (by exact (by decide : (2 : Fin 5) ∈ ({0, 2, 4} : Finset (Fin 5))))
-  have hZpoint := hZerror (p 2) hp2upper
-  obtain ⟨hz0, hz1, hNativeError, hPlacedError⟩ := hZpoint
-  change ‖cfc (Real.softTruncation t m) (A 2 - (p 2 : ℂ) • 1) - Zphys (z : ℂ)‖ ≤ xi
-    at hPlacedError
-  have hp2 : ((p 2 : ℂ) • (1 : Matrix (Fin (N + 1) → Fin q)
-      (Fin (N + 1) → Fin q) ℂ)).IsHermitian :=
-    isHermitian_one.smul (by simp [isSelfAdjoint_iff])
-  have hF2 : (Fraw 2).IsHermitian := hp2.add
-    (cfc_predicate (Real.softTruncation t m) (A 2 - (p 2 : ℂ) • 1))
-  have hGhat : Ghat.IsHermitian := ((hG.sub hF2).add hp2).add (hZherm z).2
-  have hError : ‖G - Ghat‖ ≤ xi := by
-    convert hPlacedError using 1
-    congr 1
-    dsimp only [Ghat, Fraw]
-    abel
-  have hNorm : ‖Ghat‖ ≤ Msoft + xi :=
-    (norm_le_norm_add_norm_sub G Ghat).trans (add_le_add hGnorm hError)
-  refine ⟨hGhat, hPlacedError, hError, hNorm, ?_⟩
-  intro Hraw hRaw mu0 hmu0 hgap original target
-  have hAtMu := hcomparison mu0
-  have hAtScales := hAtMu g tau T0 T1
-  have hFixed := hAtScales hmu0 hg htau htau1 hgap hT0 htfloor hT1 hO hR
-  obtain ⟨hxiActual, hxi1, hshift, happrox⟩ := hFixed
-  change ∀ (Bhat : Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ)
-      (hBhat : Bhat.IsHermitian), ‖G - Bhat‖ ≤ xi →
-      let V := Submodule.spectralSpanLE hBhat.eigenvectorBasis hBhat.eigenvalues (E + g / 4)
-      V = Submodule.spectralSpanLE hBhat.eigenvectorBasis hBhat.eigenvalues (E + 3 * g / 4) ∧
-        Module.finrank ℂ V = Module.finrank ℂ original ∧
-        Submodule.IsCloseTo (3 * tau / 200) V original ∧
-        Submodule.IsCloseTo (3 * tau / 200) original V at happrox
-  obtain ⟨hclosed, hdim, htargetOriginal, horiginalTarget⟩ := happrox Ghat hGhat hError
-  refine ⟨hshift, hclosed, hdim, htargetOriginal, horiginalTarget, ?_⟩
-  let PL := Fraw 0 - ∑ j, (e j : ℂ) • (1 : Matrix (Fin (N + 1) → Fin q)
-    (Fin (N + 1) → Fin q) ℂ) + (p 2 : ℂ) • 1
-  have hFsupport (j : Fin 5) : ManyBody.IsSupportedOn (Fraw j)
-      (interval (N + 1) (cuts j.castSucc) (cuts j.succ)) := by
-    change _ ∈ ManyBody.supportedOperators _ _
-    let V := ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval (N + 1) (cuts j.castSucc) (cuts j.succ) : Finset (Fin (N + 1)))
-    have hAmem : A j ∈ V :=
-      isSupportedOn_sum_internal_bonds (N + 1) q (cuts j.castSucc) (cuts j.succ) Φ
-    exact add_mem (SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _)))
-      (ManyBody.cfc_mem_supportedOperators _
-        (sub_mem hAmem (SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _)))))
-  have hPL : ManyBody.IsSupportedOn PL (interval (N + 1) 0 (a + 1)) := by
-    change _ ∈ ManyBody.supportedOperators _ _
-    let V := ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval (N + 1) 0 (a + 1) : Finset (Fin (N + 1)))
-    have hFmem : Fraw 0 ∈ V := hFsupport 0
-    change _ ∈ ManyBody.supportedOperators _ _
-    exact add_mem (sub_mem hFmem (sum_mem fun j _ ↦
-      SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _))))
-      (SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _)))
-  have hPR : ManyBody.IsSupportedOn (Fraw 4) (interval (N + 1) (b + 2 * ell) (N + 1)) :=
-    hFsupport 4
-  have hAlphabet : (∑ i, Sum.elim (Sum.elim WL WR) ![PL, Zphys (z : ℂ), Fraw 4] i) = Ghat :=
-    actual_three_bulk_replacement_sum (N + 1) a b ell hell hab (by simpa using hb) Φ.term
-      Fraw (fun j ↦ (e j : ℂ) • 1) (Zphys (z : ℂ)) ((p 2 : ℂ) • 1)
-  intro Q hQ
-  obtain ⟨M, hMatrix, _hTensor⟩ := hWpoly (z : ℂ) PL (Fraw 4) hPL hPR Q hQ
-  refine ⟨M, ?_⟩
-  have hEval := congrArg (fun B : Matrix (Fin (N + 1) → Fin q)
-      (Fin (N + 1) → Fin q) ℂ ↦ Polynomial.aeval B Q) hAlphabet.symm
-  exact hEval.trans hMatrix
-
 private theorem contraction_upper_mono {g eta0 upper k : ℝ}
     (hg : 0 < g) (heta : 0 ≤ eta0) (hupper : eta0 < upper) (hk : 0 ≤ k) :
-    (2 * Real.exp (-2 * k * Real.sqrt ((g / 2) / (upper - eta0)))) ^ 2 ≤
-      (2 * Real.exp (-2 * k * Real.sqrt ((g / 2) / upper))) ^ 2 := by
-  refine pow_le_pow_left₀ (by positivity) ?_ 2
-  apply mul_le_mul_of_nonneg_left _ (by norm_num : (0 : ℝ) ≤ 2)
-  apply Real.exp_le_exp.mpr
-  apply mul_le_mul_of_nonpos_left _ (by linarith only [hk] : -2 * k ≤ 0)
-  apply Real.sqrt_le_sqrt
-  exact div_le_div_of_nonneg_left (by positivity : 0 ≤ g / 2)
-    (sub_pos.mpr hupper) (sub_le_self upper heta)
+    (2 * Real.exp (-2 * k * Real.sqrt ((g / 2) / (upper - eta0)))) ^ (2 : ℕ) ≤
+      (2 * Real.exp (-2 * k * Real.sqrt ((g / 2) / upper))) ^ (2 : ℕ) :=
+  pow_le_pow_left₀ (mul_nonneg zero_le_two (Real.exp_nonneg _))
+    (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
+      (mul_le_mul_of_nonpos_left
+        (Real.sqrt_le_sqrt (div_le_div_of_nonneg_left (div_nonneg hg.le zero_le_two)
+          (sub_pos.mpr hupper) (sub_le_self upper heta)))
+        (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr zero_le_two) hk)))
+      zero_le_two) 2
 
-/-- A common polynomial matrix decomposition supplies a Chebyshev family with
+/-- A reindexed Kronecker-sum polynomial decomposition supplies a Chebyshev family with
 uniform contraction on a closed cluster of bounded lower endpoint. -/
 private theorem exists_uniformly_contracting_tensor_word_family
     {sigma mu nu : Type*} [Fintype sigma] [DecidableEq sigma]
@@ -361,57 +133,58 @@ private theorem exists_uniformly_contracting_tensor_word_family
     let A := fun i : Fin n ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := nu) (W i)
     let target := Submodule.spectralSpanLE hB.eigenvectorBasis hB.eigenvalues (E + g / 4)
     let Tc := target.map Tm.toLinearEquiv.toLinearMap
-    let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / (M + 4 + g)))) ^ 2
+    let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / (M + 4 + g)))) ^ (2 : ℕ)
     ∃ (K : (EuclideanSpace ℂ nu ⊗[ℂ] EuclideanSpace ℂ mu) →L[ℂ]
         (EuclideanSpace ℂ nu ⊗[ℂ] EuclideanSpace ℂ mu))
       (Rop : Fin n → EuclideanSpace ℂ mu →L[ℂ] EuclideanSpace ℂ mu),
       K = ∑ i, TensorProduct.mapL (A i) (Rop i) ∧
       (∀ v ∈ Tc, K v ∈ Tc) ∧ (∀ v ∈ Tcᗮ, K v ∈ Tcᗮ) ∧
       (∀ v ∈ Tc, ‖v‖ ≤ ‖K v‖) ∧
-      (∀ v ∈ Tcᗮ, ‖K v‖ ^ 2 ≤ Delta * ‖v‖ ^ 2) ∧
+      (∀ v ∈ Tcᗮ, ‖K v‖ ^ (2 : ℕ) ≤ Delta * ‖v‖ ^ (2 : ℕ)) ∧
       ∀ (r : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ nu)) (delta : ℝ),
-        Submodule.IsViable delta S Tc → delta < 1 →
+        Submodule.IsViable delta S Tc → delta < (1 : ℝ) →
         let grow := ⨆ w : Fin r → Fin n,
           S.map ((List.ofFn (fun j ↦ A (w j))).prod : _ →ₗ[ℂ] _)
         Module.finrank ℂ grow ≤ D ^ r * Module.finrank ℂ S ∧
-          Submodule.IsViable (Delta ^ r / (1 - delta) ^ 2) grow Tc := by
-  classical
+          Submodule.IsViable (Delta ^ r / ((1 : ℝ) - delta) ^ (2 : ℕ)) grow Tc := by
   intro U Phi Tm A target Tc Delta
+  let : DecidableEq mu := Classical.decEq mu
   have hTensorDecomp (Q : Polynomial ℂ) (hQ : Q.natDegree ≤ k) :
       ∃ M : Fin n → Matrix mu mu ℂ,
         Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
           Matrix.toEuclideanCLM (𝕜 := ℂ) (n := sigma) (Polynomial.aeval B Q) ∘L
           Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap =
             ∑ i, TensorProduct.mapL (A i)
-              (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := mu) (M i)) := by
-    obtain ⟨M, hM⟩ := hpoly Q hQ
-    exact ⟨M, Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
-      split M W (Polynomial.aeval B Q) hM⟩
+              (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := mu) (M i)) :=
+    (hpoly Q hQ).imp fun M hM ↦
+      Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
+        split M W (Polynomial.aeval B Q) hM
   have hsep : E + g / 4 < E + 3 * g / 4 := by linarith only [hg]
   have hupper : E + 3 * g / 4 ≤ M + 4 + g := by
     have hnonneg := (norm_nonneg B).trans hNorm
     linarith only [hE4, hnonneg, hg]
-  obtain ⟨K, Rop, hdec, hKT, hKTo, hlow, hhigh, hwords⟩ :=
-    Matrix.exists_chebyshev_tensor_family_of_actual_cluster B hB
-      hB.eigenvectorBasis hB.eigenvalues hB.toEuclideanCLM_eigenvectorBasis
-      W Tm hTensorDecomp D hn (E + g / 4) (E + 3 * g / 4) (M + 4 + g)
-      hsep hupper hclosed (hNorm.trans (by linarith only [hg]))
   have hDelta := contraction_upper_mono (k := (k : ℝ)) hg
-    (by linarith only [hE0, hg] : 0 ≤ E + g / 4) (hsep.trans_le hupper)
+    (add_nonneg hE0 (div_nonneg hg.le (by norm_num))) (hsep.trans_le hupper)
     (Nat.cast_nonneg k)
   have hgap : E + 3 * g / 4 - (E + g / 4) = g / 2 := by ring
   have hDeltaBound :
       (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt
-        ((E + 3 * g / 4 - (E + g / 4)) / (M + 4 + g - (E + g / 4))))) ^ 2 ≤ Delta := by
-    simpa only [hgap] using hDelta
-  refine ⟨K, Rop, hdec, hKT, hKTo, hlow, ?_, ?_⟩
-  · intro v hv
-    exact (hhigh v hv).trans (mul_le_mul_of_nonneg_right hDeltaBound (sq_nonneg ‖v‖))
-  · intro r S delta hS hdelta grow
-    obtain ⟨hdim, hviable⟩ := hwords r S delta hS hdelta
-    refine ⟨hdim, hviable.of_le ?_⟩
-    exact div_le_div_of_nonneg_right
-      (pow_le_pow_left₀ (sq_nonneg _) hDeltaBound r) (sq_nonneg (1 - delta))
+        ((E + 3 * g / 4 - (E + g / 4)) / (M + 4 + g - (E + g / 4))))) ^ (2 : ℕ) ≤ Delta := by
+    rw [hgap]
+    exact hDelta
+  have hMupper : ‖B‖ ≤ M + 4 + g := hNorm.trans (by linarith only [hg])
+  exact (Matrix.exists_chebyshev_tensor_family_of_actual_cluster B hB
+      hB.eigenvectorBasis hB.eigenvalues hB.toEuclideanCLM_eigenvectorBasis
+      W Tm hTensorDecomp D hn (E + g / 4) (E + 3 * g / 4) (M + 4 + g)
+      hsep hupper hclosed hMupper).elim fun K h1 ↦
+    ⟨K, h1.elim fun Rop h2 ↦
+      ⟨Rop, h2.1, h2.2.1, h2.2.2.1, h2.2.2.2.1,
+        fun v hv ↦ (h2.2.2.2.2.1 v hv).trans
+          (mul_le_mul_of_nonneg_right hDeltaBound (sq_nonneg ‖v‖)),
+        fun r S delta hS hdelta ↦
+          let h := h2.2.2.2.2.2 r S delta hS hdelta
+          ⟨h.1, h.2.of_le (div_le_div_of_nonneg_right
+            (pow_le_pow_left₀ (sq_nonneg _) hDeltaBound r) (sq_nonneg (1 - delta)))⟩⟩⟩
 
 open Classical in
 /-- The original interactions construct one common physical improving family
@@ -434,13 +207,11 @@ theorem exists_uniform_physical_soft_improving_family
     (N a b : ℕ) (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ N)
       (Φ : ManyBody.BondInteraction (N + 1) q)
       (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) :
-  (by
-    exact (show Prop from
     let Msoft := 3 * t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) + 34
-    let xi := min 1 (tau * g ^ 2 / (20000 * (Msoft + g + 8)))
+    let xi := min (1 : ℝ) (tau * g ^ (2 : ℕ) / (20000 * (Msoft + g + 8)))
     let upper := Msoft + xi + 4 + g
     let D := (m * k + 1) * (q * k) ^ (36 * ell + 4 * (k / ell))
-    let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / upper))) ^ 2
+    let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / upper))) ^ (2 : ℕ)
     let Sbulk : Finset (Fin 5) := {0, 2, 4}
       let cuts : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, N + 1]
       let A : Fin 5 → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ :=
@@ -476,9 +247,9 @@ theorem exists_uniform_physical_soft_improving_family
         (HM))
       let heatWeight := t * (2 : ℝ) ^ (m + 1)
       let clusterBase := 2 * (Real.exp (1 / 3 : ℝ) - 1)
-      let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ 2)) -
-        Real.log (Real.log (1 + xi / heatWeight))) / (-Real.log clusterBase)⌉₊
-      let bond := ((order ^ 2 * q ^ order) * 2) * (m + 1)
+      let order := max 1 ⌈(Real.log (max (1 : ℝ) ((N : ℝ) ^ (2 : ℕ))) -
+        Real.log (Real.log ((1 : ℝ) + xi / heatWeight))) / (-Real.log clusterBase)⌉₊
+      let bond := ((order ^ (2 : ℕ) * q ^ order) * 2) * (m + 1)
       ∃ (e : Fin 5 → ℝ) (x : (Fin (N + 1) → Fin q) → ℂ) (E : ℝ),
         star x ⬝ᵥ x = 1 ∧ (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
         (∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧ 0 ≤ E ∧ E ≤ 4 ∧
@@ -496,12 +267,12 @@ theorem exists_uniform_physical_soft_improving_family
               (n := midConfig) (W i)
             n ≤ D ∧
             (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-              ((max 1 bond) ^ (2 * k)) (fun w ↦ W i
+              ((bond + 2) ^ k) (fun w ↦ W i
                 (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
                 (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-            ∀ (p : Fin 5 → ℝ)
-              (hp0 : ∀ j : Fin 5, j ∈ Sbulk → e j - 10 ≤ p j)
-              (hp1 : ∀ j : Fin 5, j ∈ Sbulk → p j ≤ e j),
+            ∀ (p : Fin 5 → ℝ),
+              (∀ j : Fin 5, j ∈ Sbulk → e j - 10 ≤ p j) →
+              (∀ j : Fin 5, j ∈ Sbulk → p j ≤ e j) →
               let z := Real.exp ((p 2 - e 2) / t)
               let Fraw : Fin 5 → Matrix (Fin (N + 1) → Fin q)
                   (Fin (N + 1) → Fin q) ℂ := fun j ↦ (p j : ℂ) • 1 +
@@ -534,35 +305,130 @@ theorem exists_uniform_physical_soft_improving_family
                     K = ∑ i, TensorProduct.mapL (Fops i) (Rop i) ∧
                     (∀ v ∈ Tc, K v ∈ Tc) ∧ (∀ v ∈ Tcᗮ, K v ∈ Tcᗮ) ∧
                     (∀ v ∈ Tc, ‖v‖ ≤ ‖K v‖) ∧
-                    (∀ v ∈ Tcᗮ, ‖K v‖ ^ 2 ≤ Delta * ‖v‖ ^ 2) ∧
+                    (∀ v ∈ Tcᗮ, ‖K v‖ ^ (2 : ℕ) ≤ Delta * ‖v‖ ^ (2 : ℕ)) ∧
                     ∀ (r : ℕ) (S : Submodule ℂ HM) (delta : ℝ),
-                      Submodule.IsViable delta S Tc → delta < 1 →
+                      Submodule.IsViable delta S Tc → delta < (1 : ℝ) →
                       let grow := ⨆ w : Fin r → Fin n,
                         S.map ((List.ofFn (fun j ↦ Fops (w j))).prod : _ →ₗ[ℂ] _)
                       Module.finrank ℂ grow ≤ D ^ r * Module.finrank ℂ S ∧
-                        Submodule.IsViable (Delta ^ r / (1 - delta) ^ 2) grow Tc)) := by
-  classical
-  intro resultType
-  unfold resultType
+                        Submodule.IsViable (Delta ^ r / ((1 : ℝ) - delta) ^ (2 : ℕ)) grow Tc := by
+  have h2S : (2 : Fin 5) ∈ ({0, 2, 4} : Finset (Fin 5)) := by decide
+  have hexp : (18 * ell + 2 * (k / ell)) * 2 = 36 * ell + 4 * (k / ell) := by omega
+  have hWLlt (r : Fin (2 * ell)) : a + r.val < N := by omega
+  have hWRlt (r : Fin (2 * ell)) : b + r.val < N := by omega
+  have ht : 0 < t := lt_of_lt_of_le
+    (mul_pos (by norm_num) (Nat.cast_pos.mpr (by omega))) hscale
+  have hlog : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ m))
+  have hClusters := exists_five_region_soft_uniform_clusters
+    (L := N + 1) (q := q) (ell := ell)
+    (k1 := a + 1) (k2 := a + 2 * ell) (k3 := b + 1) (k4 := b + 2 * ell)
+    (by omega) (by omega) (by omega) (by omega) (by omega)
+    (by omega) (by omega) Φ h0 h1
+  have hq0 : 0 < q := by omega
+  have hlr : a + 2 * ell ≤ b + 1 := by omega
+  have hrL : b + 1 ≤ N + 1 := by omega
+  have hm0 : 0 < m := by omega
   intro Msoft xi upper D Delta Sbulk cuts A crossings Y Ksites eK J eJ
     beta midConfig extConfig HM HE HT split U Phi Tcoord Tm heatWeight clusterBase order bond
-  obtain ⟨e, x, E, hx, hxe, he, hE0, hE4, Acore, C, n, W, hnD, hWbond, hcenter⟩ :=
-    exists_uniform_physical_soft_polynomial_family q ell m k g tau t T0 T1
-      hq hell hm hk hg htau htau1 hscale hT0 htfloor hT1 hO hR N a b hab hb Φ h0 h1
-  refine ⟨e, x, E, hx, hxe, he, hE0, hE4, Acore, C, ?_⟩
+  have hMsoft : 0 ≤ Msoft :=
+    add_nonneg (add_nonneg
+      (mul_nonneg (mul_nonneg (by norm_num) ht.le) (add_nonneg zero_le_one hlog))
+      (mul_nonneg (by norm_num) (Nat.cast_nonneg ell))) (by norm_num)
+  have hxi : 0 < xi := lt_min zero_lt_one (div_pos (mul_pos htau (pow_pos hg 2))
+    (mul_pos (by norm_num) (add_pos_of_nonneg_of_pos (add_nonneg hMsoft hg.le) (by norm_num))))
+  refine hClusters.2.elim fun e he1 ↦ ⟨e, he1.elim fun x hx1 ↦ ⟨x, hx1.elim fun E hE1 ↦ ?_⟩⟩
+  have hE4 : E ≤ 4 := hE1.2.2.2.2.1.trans (Nat.cast_le.mpr hClusters.1)
+  have hlo : (e 2 : ℂ) • 1 ≤ Φ.partialHamiltonian (Finset.univ.filter
+      (fun i : Fin N ↦ a + 2 * ell ≤ i.val ∧ i.val + 1 < b + 1)) :=
+    Matrix.le_iff.mpr (hE1.2.2.1 2)
+  have hMPO := exists_uniform_native_soft_middle_mpo
+    (N := N) (q := q) (l := a + 2 * ell) (r := b + 1) (m := m)
+    hq0 hlr hrL hm0 Φ h0 h1 (e 2) t xi hlo hscale hxi
+  refine ⟨E, hE1.1, hE1.2.1, hE1.2.2.1, hE1.2.2.2.1, hE4,
+    hMPO.elim fun Acore hA1 ↦ ⟨Acore, hA1.elim fun C hC1 ↦ ⟨C, ?_⟩⟩⟩
   intro Z Zphys
-  refine ⟨n, W, hnD, hWbond, ?_⟩
+  let WL : Fin (2 * ell) → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ :=
+    fun r ↦ Φ.term ⟨a + r.val, hWLlt r⟩
+  let WR : Fin (2 * ell) → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ :=
+    fun r ↦ Φ.term ⟨b + r.val, hWRlt r⟩
+  have hWL (r : Fin (2 * ell)) : ManyBody.IsSupportedOn (WL r)
+      (interval (N + 1) (a + r.val) (a + r.val + 2)) := Φ.mem ⟨a + r.val, hWLlt r⟩
+  have hWR (r : Fin (2 * ell)) : ManyBody.IsSupportedOn (WR r)
+      (interval (N + 1) (b + r.val) (b + r.val + 2)) := Φ.mem ⟨b + r.val, hWRlt r⟩
+  have hPoly := exists_common_physical_polynomial_closing_family_fin
+    (L := N + 1) (q := q) (ell := ell) (a := a) (b := b) (B := bond) (k := k)
+    WL WR hWL hWR hab hb hell hq hk Acore C hC1.1
+  refine hPoly.elim fun n hn1 ↦ ⟨n, hn1.elim fun W hW1 ↦ ⟨W, ?_⟩⟩
+  intro Fops
+  have hnD : n ≤ D := by
+    refine hW1.1.trans_eq ?_
+    dsimp only [D]
+    rw [← pow_mul, hexp]
+  refine ⟨hnD, hW1.2.1, ?_⟩
   intro p hpl hpu z Fraw G Ghat
-  obtain ⟨hGhat, hMiddleError, hError, hNorm, hOwn⟩ := hcenter p hpl hpu
-  refine ⟨hGhat, hMiddleError, hError, hNorm, ?_⟩
+  have hfam := hE1.2.2.2.2.2 p t m hpl hpu ht hm
+  have hG : G.IsHermitian := hfam.1
+  have hGnorm : ‖G‖ ≤ Msoft := hfam.2.1
+  have hp2upper : p 2 ≤ e 2 := hpu 2 h2S
+  have hPlacedError :
+      ‖cfc (Real.softTruncation t m) (A 2 - (p 2 : ℂ) • 1) - Zphys (z : ℂ)‖ ≤ xi :=
+    (hC1.2.2 (p 2) hp2upper).2.2.2
+  have hp2 : ((p 2 : ℂ) • (1 : Matrix (Fin (N + 1) → Fin q)
+      (Fin (N + 1) → Fin q) ℂ)).IsHermitian :=
+    isHermitian_one.smul (Complex.conj_ofReal _)
+  have hF2 : (Fraw 2).IsHermitian := hp2.add
+    (cfc_predicate (Real.softTruncation t m) (A 2 - (p 2 : ℂ) • 1))
+  have hGhat : Ghat.IsHermitian := ((hG.sub hF2).add hp2).add (hC1.2.1 z).2
+  have hError : ‖G - Ghat‖ ≤ xi := by
+    have hsub : G - Ghat =
+        cfc (Real.softTruncation t m) (A 2 - (p 2 : ℂ) • 1) - Zphys (z : ℂ) := by
+      dsimp only [Ghat, Fraw]
+      rw [sub_add_eq_sub_sub, sub_add_eq_sub_sub, sub_sub_cancel, add_sub_cancel_left]
+    rwa [hsub]
+  have hNorm : ‖Ghat‖ ≤ Msoft + xi :=
+    (norm_le_norm_add_norm_sub G Ghat).trans (add_le_add hGnorm hError)
+  let PL := Fraw 0 - ∑ j, (e j : ℂ) • (1 : Matrix (Fin (N + 1) → Fin q)
+    (Fin (N + 1) → Fin q) ℂ) + (p 2 : ℂ) • 1
+  have hFsupport (j : Fin 5) : ManyBody.IsSupportedOn (Fraw j)
+      (interval (N + 1) (cuts j.castSucc) (cuts j.succ)) := by
+    change _ ∈ ManyBody.supportedOperators _ _
+    have hAmem : A j ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
+        (interval (N + 1) (cuts j.castSucc) (cuts j.succ) : Finset (Fin (N + 1))) :=
+      isSupportedOn_sum_internal_bonds (N + 1) q (cuts j.castSucc) (cuts j.succ) Φ
+    exact add_mem (SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _)))
+      (ManyBody.cfc_mem_supportedOperators _
+        (sub_mem hAmem
+          (SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _)))))
+  have hPL : ManyBody.IsSupportedOn PL (interval (N + 1) 0 (a + 1)) := by
+    change _ ∈ ManyBody.supportedOperators _ _
+    exact add_mem (sub_mem (hFsupport 0) (sum_mem fun j _ ↦
+      SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _))))
+      (SMulMemClass.smul_mem _ (one_mem (ManyBody.supportedOperators _ _)))
+  have hPR : ManyBody.IsSupportedOn (Fraw 4) (interval (N + 1) (b + 2 * ell) (N + 1)) :=
+    hFsupport 4
+  have hAlphabet :
+      (∑ i, Sum.elim (Sum.elim WL WR) ![PL, Zphys (z : ℂ), Fraw 4] i) = Ghat :=
+    actual_three_bulk_replacement_sum (N + 1) a b ell hell hab hb Φ.term
+      Fraw (fun j ↦ (e j : ℂ) • 1) (Zphys (z : ℂ)) ((p 2 : ℂ) • 1)
+  have hpolyDecomp (Q : Polynomial ℂ) (hQ : Q.natDegree ≤ k) :
+      ∃ M : Fin n → Matrix extConfig extConfig ℂ,
+        Polynomial.aeval Ghat Q = (∑ i, M i ⊗ₖ W i).submatrix split split :=
+    (hW1.2.2 (z : ℂ) PL (Fraw 4) hPL hPR Q hQ).imp fun _ hM ↦ hAlphabet ▸ hM.1
+  refine ⟨hGhat, hPlacedError, hError, hNorm, ?_⟩
   intro Hraw hRaw mu0 hmu0 hgap original target Tc
-  obtain ⟨hshift, hclosed, hdim, htargetOriginal, horiginalTarget, hdecomp⟩ :=
-    hOwn mu0 hmu0 hgap
-  refine ⟨hshift, hclosed, hdim, htargetOriginal, horiginalTarget, ?_⟩
-  have hResult := exists_uniformly_contracting_tensor_word_family
-    (sigma := Fin (N + 1) → Fin q) (mu := extConfig) (nu := midConfig)
-    split Ghat hGhat W hdecomp D hnD E g (Msoft + xi) hg hE0 hE4 hNorm hclosed
-  exact hResult
+  have hcomp := hfam.2.2 mu0 g tau T0 T1
+    hmu0 hg htau htau1 hgap hT0 htfloor hT1 hO hR
+  have happrox :
+      let V := Submodule.spectralSpanLE hGhat.eigenvectorBasis hGhat.eigenvalues (E + g / 4)
+      V = Submodule.spectralSpanLE hGhat.eigenvectorBasis hGhat.eigenvalues (E + 3 * g / 4) ∧
+        Module.finrank ℂ V = Module.finrank ℂ original ∧
+        Submodule.IsCloseTo (3 * tau / 200) V original ∧
+        Submodule.IsCloseTo (3 * tau / 200) original V :=
+    hcomp.2.2.2 Ghat hGhat hError
+  exact ⟨hcomp.2.2.1, happrox.1, happrox.2.1, happrox.2.2.1, happrox.2.2.2,
+    exists_uniformly_contracting_tensor_word_family
+      (sigma := Fin (N + 1) → Fin q) (mu := extConfig) (nu := midConfig)
+      split Ghat hGhat W hpolyDecomp D hnD E g (Msoft + xi) hg hE1.2.2.2.1 hE4 hNorm happrox.1⟩
 
 end TNLean.MPS.AreaLaw.ALVV
 
@@ -611,10 +477,10 @@ theorem exists_uniform_physical_soft_filter_family
       (Φ : ManyBody.BondInteraction (N + 1) q)
       (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) :
     let Msoft := 3 * t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) + 34
-    let xi := min 1 (tau * g ^ 2 / (20000 * (Msoft + g + 8)))
+    let xi := min (1 : ℝ) (tau * g ^ (2 : ℕ) / (20000 * (Msoft + g + 8)))
     let upper := Msoft + xi + 4 + g
     let D := (m * k + 1) * (q * k) ^ (36 * ell + 4 * (k / ell))
-    let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / upper))) ^ 2
+    let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / upper))) ^ (2 : ℕ)
     let Sbulk : Finset (Fin 5) := {0, 2, 4}
     let cuts : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, N + 1]
     let A := fun j : Fin 5 ↦ Φ.partialHamiltonian (Finset.univ.filter
@@ -638,10 +504,10 @@ theorem exists_uniform_physical_soft_filter_family
     let Phi := ((EuclideanSpace.basisFun extConfig ℂ).tensorProduct
       (EuclideanSpace.basisFun midConfig ℂ)).repr
     let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ HE HM)
-    let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ 2)) -
-      Real.log (Real.log (1 + xi / (t * (2 : ℝ) ^ (m + 1)))))/
+    let order := max 1 ⌈(Real.log (max (1 : ℝ) ((N : ℝ) ^ (2 : ℕ))) -
+      Real.log (Real.log ((1 : ℝ) + xi / (t * (2 : ℝ) ^ (m + 1))))) /
         (-Real.log (2 * (Real.exp (1 / 3 : ℝ) - 1)))⌉₊
-    let bond := ((order ^ 2 * q ^ order) * 2) * (m + 1)
+    let bond := ((order ^ (2 : ℕ) * q ^ order) * 2) * (m + 1)
     let Hraw := Φ.hamiltonian
     let hRaw : Hraw.IsHermitian :=
       (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
@@ -653,13 +519,13 @@ theorem exists_uniform_physical_soft_filter_family
           Matrix.toEuclideanCLM (𝕜 := ℂ) (n := midConfig) (W i)
         n ≤ D ∧
         (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-          ((max 1 bond) ^ (2 * k))
+          ((bond + 2) ^ k)
           (fun w ↦ W i
             (fun v ↦ (finProdFinEquiv.symm (w (eJ.symm v))).1)
             (fun v ↦ (finProdFinEquiv.symm (w (eJ.symm v))).2))) ∧
-        ∀ (pc : Fin 5 → ℝ)
-          (hp0 : ∀ j : Fin 5, j ∈ Sbulk → e j - 10 ≤ pc j)
-          (hp1 : ∀ j : Fin 5, j ∈ Sbulk → pc j ≤ e j),
+        ∀ (pc : Fin 5 → ℝ),
+          (∀ j : Fin 5, j ∈ Sbulk → e j - 10 ≤ pc j) →
+          (∀ j : Fin 5, j ∈ Sbulk → pc j ≤ e j) →
           let Fraw := fun j : Fin 5 ↦ (pc j : ℂ) • 1 +
             cfc (Real.softTruncation t m) (A j - (pc j : ℂ) • 1)
           let G := (∑ j, ((if j ∈ Sbulk then Fraw j else A j) - (e j : ℂ) • 1)) + Y
@@ -683,41 +549,22 @@ theorem exists_uniform_physical_soft_filter_family
                 K = ∑ i, TensorProduct.mapL (Fops i) (Rop i) ∧
                 (∀ v ∈ Tc, K v ∈ Tc) ∧ (∀ v ∈ Tcᗮ, K v ∈ Tcᗮ) ∧
                 (∀ v ∈ Tc, ‖v‖ ≤ ‖K v‖) ∧
-                (∀ v ∈ Tcᗮ, ‖K v‖ ^ 2 ≤ Delta * ‖v‖ ^ 2) ∧
+                (∀ v ∈ Tcᗮ, ‖K v‖ ^ (2 : ℕ) ≤ Delta * ‖v‖ ^ (2 : ℕ)) ∧
                 ∀ (power : ℕ) (S : Submodule ℂ HM) (delta : ℝ),
-                  Submodule.IsViable delta S Tc → delta < 1 →
+                  Submodule.IsViable delta S Tc → delta < (1 : ℝ) →
                   let grow := ⨆ w : Fin power → Fin n,
                     S.map ((List.ofFn (fun j ↦ Fops (w j))).prod : _ →ₗ[ℂ] _)
                   Module.finrank ℂ grow ≤ D ^ power * Module.finrank ℂ S ∧
-                    Submodule.IsViable (Delta ^ power / (1 - delta) ^ 2) grow Tc := by
-  classical
-  intro Msoft xi upper D Delta Sbulk cuts A Y J eJ
-    beta midConfig extConfig HM HE split U Phi Tm order bond Hraw hRaw
-  obtain ⟨e, x, E, hx, hxe, he, hE0, hE4, Acore, C, n0, W0, hn0, hW0, hcenter0⟩ :=
-    exists_uniform_physical_soft_improving_family q ell m k g tau t T0 T1
-      hq hell hm hk hg htau htau1 hscale hT0 htfloor hT1 hO hR
-      N a b hab hb Φ h0 h1
-  refine ⟨e, x, E, hx, hxe, he, hE0, hE4, n0, W0, ?_⟩
-  intro Fops
-  refine ⟨hn0, hW0, ?_⟩
-  intro pc hp0 hp1 Fraw G
-  obtain ⟨hGhat, _hMiddleError, hError, hNorm, hOwn0⟩ := hcenter0 pc hp0 hp1
-  refine ⟨_, hGhat, hError, hNorm, ?_⟩
-  intro mu0 hmu0 hgap original target Tc
-  obtain ⟨hshift, hclosed, hdim, hTO, hOT, K0, Rop0,
-    hdec0, hKT0, hKTo0, hlow0, hhigh0, hwords0⟩ := hOwn0 mu0 hmu0 hgap
-  refine ⟨hshift, ?_⟩
-  refine ⟨hclosed, ?_⟩
-  refine ⟨hdim, ?_⟩
-  refine ⟨hTO, ?_⟩
-  refine ⟨hOT, ?_⟩
-  refine ⟨K0, Rop0, ?_⟩
-  refine ⟨?_, ?_⟩
-  · unfold Fops HM HE midConfig extConfig beta J
-    exact hdec0
-  unfold Fops Tc target Tm Phi U split HM HE midConfig extConfig beta J
-    Delta upper xi Msoft D
-  exact ⟨hKT0, hKTo0, hlow0, hhigh0, hwords0⟩
+                    Submodule.IsViable (Delta ^ power / ((1 : ℝ) - delta) ^ (2 : ℕ)) grow Tc :=
+  (exists_uniform_physical_soft_improving_family q ell m k g tau t T0 T1
+    hq hell hm hk hg htau htau1 hscale hT0 htfloor hT1 hO hR N a b hab hb Φ h0 h1).elim
+    fun e h1 ↦ ⟨e, h1.elim fun x h2 ↦ ⟨x, h2.elim fun E h3 ↦
+      ⟨E, h3.1, h3.2.1, h3.2.2.1, h3.2.2.2.1, h3.2.2.2.2.1,
+        h3.2.2.2.2.2.elim fun _Acore h4 ↦ h4.elim fun _C h5 ↦
+          h5.elim fun n h6 ↦ ⟨n, h6.elim fun W h7 ↦
+            ⟨W, h7.1, h7.2.1, fun pc hp0 hp1 ↦
+              (h7.2.2 pc hp0 hp1).elim fun hGhat h8 ↦
+                ⟨_, hGhat, h8.2.1, h8.2.2.1, h8.2.2.2⟩⟩⟩⟩⟩⟩
 
 end TNLean.MPS.AreaLaw.ALVV
 

@@ -170,7 +170,7 @@ theorem exists_uniform_long_interval_soft_improving_family
       ∃ (n : ℕ) (W : Fin n → Matrix midConfig midConfig ℂ),
         let Fops := fun i ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := midConfig) (W i)
         n ≤ D ^ 2 ∧
-        (∀ i, IsOpenMPS (r - p) (q * q) (max 1 ((max 1 bond) ^ (2 * k)))
+        (∀ i, IsOpenMPS (r - p) (q * q) ((bond + 2) ^ k)
           (fun w ↦ W i
             (fun v ↦ (finProdFinEquiv.symm (w (eJ.symm v))).1)
             (fun v ↦ (finProdFinEquiv.symm (w (eJ.symm v))).2))) ∧
@@ -234,7 +234,7 @@ theorem exists_uniform_long_interval_soft_improving_family
   have hcd0 : a + ell ≤ b + ell + 1 := by omega
   obtain ⟨n, W, hn, hW, hFilter⟩ := exists_common_collar_filter_family
     (L := N + 1) (q := q) (c := a + ell) (d := b + ell + 1)
-    (p := p) (r := r) (n0 := n0) (B := (max 1 bond) ^ (2 * k))
+    (p := p) (r := r) (n0 := n0) (B := (bond + 2) ^ k)
     hq0 hpc hcd0 hdr hrN W0 hW0
   have hnD : n ≤ D ^ 2 := by
     rw [hn]
@@ -242,7 +242,7 @@ theorem exists_uniform_long_interval_soft_improving_family
       hq1 hk (hcard.trans (Nat.mul_le_mul_right ell (by decide : 2 ≤ 4))) hn0
   refine ⟨e, x, E, hx, hxe, he, hE0, hE4, n, W, ?_⟩
   intro Fops
-  refine ⟨hnD, hW, ?_⟩
+  refine ⟨hnD, by simpa only [max_eq_right (one_le_pow₀ (by omega : 1 ≤ bond + 2))] using hW, ?_⟩
   intro pc hp0 hp1 Fraw G
   let point := hcenter0 pc hp0 hp1
   let Ghat := Classical.choose point
@@ -390,7 +390,7 @@ theorem exists_uniform_native_long_interval_soft_improving_family
       ∃ (n : ℕ) (W : Fin n → Matrix midConfig midConfig ℂ),
         let Fops := fun i ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := midConfig) (W i)
         n ≤ D ^ 2 ∧
-        (∀ i, IsOpenMPS (r - p) (q * q) (max 1 ((max 1 bond) ^ (2 * k)))
+        (∀ i, IsOpenMPS (r - p) (q * q) ((bond + 2) ^ k)
           (fun w ↦ W i
             (fun v ↦ (finProdFinEquiv.symm (w (eJ.symm v))).1)
             (fun v ↦ (finProdFinEquiv.symm (w (eJ.symm v))).2))) ∧

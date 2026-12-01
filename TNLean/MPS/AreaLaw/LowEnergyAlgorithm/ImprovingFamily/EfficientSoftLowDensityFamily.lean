@@ -17,7 +17,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.UniformPhysicalSoft
 # An efficient soft improving family for low-density spectra
 
 The original interactions construct one family of middle operators, each a matrix product
-operator of open bond `(max 1 bond)^{2k}` with `bond = 2 (m + 1) ℓ_c² q^{ℓ_c}` for the
+operator of open bond `(bond + 2) ^ k` with `bond = 2 (m + 1) ℓ_c² q^{ℓ_c}` for the
 logarithmic cluster order `ℓ_c`, and at most
 `(m k + 1)(q k)^{36 ℓ + 4 ⌊k / ℓ⌋}` members. The family is chosen before the three
 estimated bulk energies, and before the band width `η`, the buffer `w` and the residual
@@ -142,7 +142,7 @@ theorem exists_soft_low_density_polynomial_core
         ∃ (n : ℕ) (W : Fin n → Matrix midConfig midConfig ℂ),
           n ≤ D ∧
           (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-            ((max 1 bond) ^ (2 * k)) (fun w ↦ W i
+            ((bond + 2) ^ k) (fun w ↦ W i
               (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
               (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
           ∀ (p : Fin 5 → ℝ)
@@ -195,7 +195,7 @@ theorem exists_soft_low_density_polynomial_core
   have hlo : (e 2 : ℂ) • 1 ≤ ∑ i ∈ Finset.univ.filter
       (fun i : Fin N ↦ a + 2 * ell ≤ i.val ∧ i.val + 1 < b + 1), Φ.term i := by
     exact Matrix.le_iff.mpr (he 2)
-  obtain ⟨Acore, C, hZherm, hZerror⟩ := exists_uniform_native_soft_middle_mpo
+  obtain ⟨Acore, C, hZopen, hZherm, hZerror⟩ := exists_uniform_native_soft_middle_mpo
     (N := N) (q := q) (l := a + 2 * ell) (r := b + 1) (m := m)
     (by omega) (by omega) (by omega) (by omega) Φ h0 h1 (e 2) t xi hlo hscale hxi
   let WL : Fin (2 * ell) → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ :=
@@ -209,7 +209,7 @@ theorem exists_soft_low_density_polynomial_core
   obtain ⟨n, W, hn, hWbond, hWpoly⟩ :=
     exists_common_physical_polynomial_closing_family_fin
       (L := N + 1) (q := q) (ell := ell) (a := a) (b := b) (B := bond) (k := k)
-      WL WR hWL hWR hab (by simpa using hb) hell hq hk Acore C
+      WL WR hWL hWR hab (by simpa using hb) hell hq hk Acore C hZopen
   have hnD : n ≤ D := by
     convert hn using 1
     dsimp only [D]
@@ -377,7 +377,7 @@ theorem exists_efficient_soft_low_density_family
         ∃ (n : ℕ) (W : Fin n → Matrix midConfig midConfig ℂ),
           n ≤ D ∧
           (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-            ((max 1 bond) ^ (2 * k)) (fun w ↦ W i
+            ((bond + 2) ^ k) (fun w ↦ W i
               (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
               (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
           ∀ (p : Fin 5 → ℝ)
@@ -533,7 +533,7 @@ theorem exists_calibrated_efficient_soft_low_density_family (q : ℕ) (hq : 2 �
           let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ 2)) -
             Real.log (Real.log (1 + xi / (t * 2 ^ (m + 1))))) / (-Real.log base)⌉₊
           let B := ((order ^ 2 * q ^ order) * 2) * (m + 1)
-          (max 1 B) ^ (2 * k) ≤ Cpoly * (N + 1) ^ ppoly) ∧
+          (B + 2) ^ k ≤ Cpoly * (N + 1) ^ ppoly) ∧
         ∀ (N a b : ℕ) (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ N)
           (Φ : ManyBody.BondInteraction (N + 1) q)
           (_h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1),
@@ -594,7 +594,7 @@ theorem exists_calibrated_efficient_soft_low_density_family (q : ℕ) (hq : 2 �
             ∃ (n : ℕ) (W : Fin n → Matrix midConfig midConfig ℂ),
               n ≤ D ∧
               (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-                ((max 1 bond) ^ (2 * k)) (fun w ↦ W i
+                ((bond + 2) ^ k) (fun w ↦ W i
                   (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
                   (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
               ∀ (p : Fin 5 → ℝ)

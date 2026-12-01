@@ -100,10 +100,11 @@ The statements below give supporting locality algebra for
     Intervals are intersected with the finite chain. Fix $0\le p,s<2\ell$
     and set
     \begin{align}
-        T & =[0,a+p+1),\notag           \\
-        E & =[a+p+1,b+s+1),\notag       \\
-        R & =V\setminus(T\cup E),\notag \\
-        C & =E\setminus[a+2\ell+1,b).
+        T   & =[0,a+p+1),\notag           &
+        E   & =[a+p+1,b+s+1),\notag         \\
+        R   & =V\setminus(T\cup E),\notag   \\
+        C_L & =E\cap[0,a+2\ell+1),        &
+        C_R & =E\cap[b,L).
         \label{eq:three_region_selected_regions}
     \end{align}
     There are regional families $H^L,H^M,H^R$ and crossing operators $U,V_0$
@@ -120,12 +121,12 @@ The statements below give supporting locality algebra for
     \end{align}
     The same choices also satisfy
     \begin{align}
-        H^M_{B_0}                    & =H^M_{B_2}=0,                   &
-        H^L_{B_1}                    & =H^R_{B_1}=0,\notag               \\
-        H^M_{L_r}                    & =0\quad(r\le p),                &
-        H^M_{R_r}                    & =0\quad(s\le r),\notag            \\
-        \operatorname{supp}H^M_{L_r} & \subseteq C,                    &
-        \operatorname{supp}H^M_{R_r} & \subseteq C\quad(0\le r<2\ell).
+        H^M_{B_0}                    & =H^M_{B_2}=0,                     &
+        H^L_{B_1}                    & =H^R_{B_1}=0,\notag                 \\
+        H^M_{L_r}                    & =0\quad(r\le p),                  &
+        H^M_{R_r}                    & =0\quad(s\le r),\notag              \\
+        \operatorname{supp}H^M_{L_r} & \subseteq C_L,                    &
+        \operatorname{supp}H^M_{R_r} & \subseteq C_R\quad(0\le r<2\ell).
         \label{eq:three_region_collar_conditions}
     \end{align}
     The three bulk operators are supplied independently; no identity with
@@ -144,33 +145,36 @@ The statements below give supporting locality algebra for
 
     Each nonzero window middle component inherits its original two-site support
     restricted to $E$, by the partial-matrix-element argument above applied to
-    an identity lift. The bounds on the window positions place this restricted
-    support in $C$. Monotonicity of support gives the last two assertions.
+    an identity lift. The bounds on the window positions place left-window
+    restricted supports in $C_L$ and right-window restricted supports in $C_R$.
+    Monotonicity of support gives the last two assertions.
 \end{proof}
 
-\begin{lemma}[The weighted middle sum and its supported remainder]
+\begin{lemma}[The weighted middle sum and its supported remainders]
     \label{thm:three_region_weighted_middle_remainder}
     \lean{TNLean.MPS.AreaLaw.exists_weighted_ordinary_middle_eq_central_add_supported}
     \leanok
     Let $E$ be any finite set, let $H^M$ be indexed by the labels above, and
-    let $C\subseteq E$. Suppose $H^M_{B_0}=H^M_{B_2}=0$,
+    let $C_L,C_R\subseteq E$. Suppose $H^M_{B_0}=H^M_{B_2}=0$,
     $H^M_{L_r}=0$ for $r\le p$, and $H^M_{R_r}=0$ for $s\le r$.
-    Suppose also that $H^M_{L_r}$ is supported on $C$ for $p<r$, and that
-    $H^M_{R_r}$ is supported on $C$ for $r<s$.
+    Suppose also that $H^M_{L_r}$ is supported on $C_L$ for $p<r$, and that
+    $H^M_{R_r}$ is supported on $C_R$ for $r<s$.
     For arbitrary complex weights $z_i$, put
-    $O=\{i:i\ne L_p,R_s\}$. There is an operator $K$ supported on $C$ with
+    $O=\{i:i\ne L_p,R_s\}$. There are operators $K_L,K_R$ supported on
+    $C_L$ and $C_R$, respectively, with
     \begin{align}
-        \sum_{i\in O}z_iH_i^M=z_{B_1}H^M_{B_1}+K.
+        \sum_{i\in O}z_iH_i^M=z_{B_1}H^M_{B_1}+K_L+K_R.
         \label{eq:three_region_weighted_middle_remainder}
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
     Take
     \begin{align}
-        K=\sum_{p<r<2\ell}z_{L_r}H^M_{L_r}
-        +\sum_{0\le r<s}z_{R_r}H^M_{R_r}.
+        K_L=\sum_{p<r<2\ell}z_{L_r}H^M_{L_r},
+        \qquad
+        K_R=\sum_{0\le r<s}z_{R_r}H^M_{R_r}.
         \label{eq:three_region_weighted_remainder_formula}
     \end{align}
-    The discarded terms vanish by the stated hypotheses. Support on $C$ is
-    preserved by scalar multiplication and finite addition.
+    The discarded terms vanish by the stated hypotheses. Support on each
+    collar is preserved by scalar multiplication and finite addition.
 \end{proof}

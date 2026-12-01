@@ -13,14 +13,18 @@ The site tensors are fixed; only their closing matrix varies:
     \prod_{u=0}^{|K|-1}A_u(\sigma_u,\tau_u)\right).
     \label{eq:polynomial_closing_matrix}
 \end{align}
-Let $P_M(z)$ be the identity extension of $Z(z)$ to the original chain.
+Let $P_M(z)$ be the identity extension of $Z(z)$ to the original chain, and
+assume that for every $z\in\C$, the operator $Z(z)$ on the paired physical
+alphabet in increasing site order has an open-boundary matrix product
+representation with internal bond dimensions at most $B$.
 
 \begin{lemma}[One family for all closing parameters]
     \label{thm:common_closing_polynomial_family}
     \lean{TNLean.MPS.AreaLaw.exists_common_physical_polynomial_closing_family_fin}
     \leanok
     Under the geometric and support hypotheses
-    (\ref{eq:physical_tensor_hypotheses}), there are a nonnegative integer
+    (\ref{eq:physical_tensor_hypotheses}) and the open-boundary hypothesis on
+    $Z(z)$, there are a nonnegative integer
     $N$ and matrices $W_0,\ldots,W_{N-1}$ on the retained interval such that
     \begin{align}
         N & \leq(mk+1)D^2.
@@ -28,7 +32,7 @@ Let $P_M(z)$ be the identity extension of $Z(z)$ to the original chain.
     \end{align}
     Each $W_i$, in the paired physical alphabet and increasing site order,
     has an open-boundary matrix product representation with all bonds at
-    most $(\max\{1,B\})^{2k}$.
+    most $(B+2)^k$.
 
     This one family is chosen before $z\in\C$, before the supported
     exterior operators $P_L,P_R$, and before the polynomial $P$ of degree

@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
 import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
 import TNLean.MPS.Operator.Periodic.TraceChainHermitian
 import QICLean.ManyBody.Sites.Twirl
@@ -68,6 +70,9 @@ theorem exists_uniform_native_soft_middle_mpo {N q l r m : ℕ}
         (∑ a : Fin (m + 1), z ^ a.val • C a)
       let Zphys := fun z : ℂ ↦ ManyBody.place (X := fun _ ↦ Fin q) (interval (N + 1) l r)
         (ManyBody.placeAlong (X := fun _ ↦ Fin q) eJ.toEquiv.toEmbedding (Z z))
+      (∀ z : ℂ, IsOpenMPS (r - l) (q * q) bond (fun w ↦ Z z
+        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2))) ∧
       (∀ z : ℝ, (Z (z : ℂ)).IsHermitian ∧ (Zphys (z : ℂ)).IsHermitian) ∧
       ∀ p : ℝ, p ≤ e →
         let z := Real.exp ((p - e) / t)
@@ -122,19 +127,23 @@ theorem exists_uniform_native_soft_middle_mpo {N q l r m : ℕ}
   have hglobal (a : Fin (m + 1)) :
       ∃ B : Fin (N + 1) → MPOTensor q ((order ^ 2 * q ^ order) * 2),
         (MPOTensor.traceChainOperator B 1).IsHermitian ∧
-          ‖heat a - MPOTensor.traceChainOperator B 1‖ ≤ delta := by
-    obtain ⟨B, hB⟩ := exists_shifted_heat_mpo (N := N) (q := q) (r := order)
+        IsOpenMPS (N + 1) (q * q) ((order ^ 2 * q ^ order) * 2) (fun w ↦
+          MPOTensor.traceChainOperator B 1
+            (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+            (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)) ∧
+        ‖heat a - MPOTensor.traceChainOperator B 1‖ ≤ delta := by
+    obtain ⟨B0, hB0rank, hB0⟩ := exists_shifted_heat_mpo (N := N) (q := q) (r := order)
       (by omega) hbudget.1 Ψ.term hgs
       (fun i ↦ (hgb i).1.posSemidef.isHermitian)
       (fun i ↦ (CStarAlgebra.norm_le_one_iff_of_nonneg (Ψ.term i) (hgb i).1).mpr (hgb i).2)
       e ((a.val : ℝ) / t) (hlo.trans_eq hsumg.symm) (htime a).1
       ((mul_le_mul_of_nonneg_left
         (sub_le_sub_right (Real.exp_le_exp.mpr (htime a).2) 1) (by norm_num)).trans hb.2.le)
-    have hErr : ‖heat a - MPOTensor.traceChainOperator B 1‖ ≤ delta := by
+    have hErr : ‖heat a - MPOTensor.traceChainOperator B0 1‖ ≤ delta := by
       change ‖NormedSpace.exp (-(((a.val : ℝ) / t) •
-        ((∑ i, Ψ.term i) - (e : ℂ) • 1))) - _‖ ≤ _ at hB
-      rw [hsumg] at hB
-      refine hB.trans ?_
+        ((∑ i, Ψ.term i) - (e : ℂ) • 1))) - _‖ ≤ _ at hB0
+      rw [hsumg] at hB0
+      refine hB0.trans ?_
       have hba : 0 ≤ 2 * (Real.exp ((a.val : ℝ) / t) - 1) :=
         mul_nonneg (by norm_num) (sub_nonneg.mpr (Real.one_le_exp (htime a).1))
       have hbaseBound : 2 * (Real.exp ((a.val : ℝ) / t) - 1) ≤ base :=
@@ -143,8 +152,32 @@ theorem exists_uniform_native_soft_middle_mpo {N q l r m : ℕ}
       exact sub_le_sub_right (Real.exp_le_exp.mpr
         (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hba hbaseBound order)
           (sq_nonneg (N : ℝ)))) 1
-    exact MPOTensor.exists_hermitian_traceChainOperator_approximation
-      (by omega) (hheat a) B hErr
+    obtain ⟨B, hB⟩ := MPOTensor.exists_traceChainOperator_selfAdjointPart (by omega) B0
+    refine ⟨B, ?_, ?_, ?_⟩
+    · rw [← hB]
+      exact (selfAdjointPart ℝ (MPOTensor.traceChainOperator B0 1)).property
+    · rw [← hB, MPOTensor.isOpenMPS_paired_iff_internal_operatorSchmidtRank_le]
+      intro cut _ _
+      let S := interval (N + 1) 0 cut
+      let φ := Matrix.reindexAlgEquiv ℂ ℂ (ManyBody.cutEquiv (fun _ : Fin (N + 1) ↦ Fin q) S)
+      have hself : (selfAdjointPart ℝ (MPOTensor.traceChainOperator B0 1) :
+          Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ) =
+          ((2 : ℂ)⁻¹) • (MPOTensor.traceChainOperator B0 1 +
+            (MPOTensor.traceChainOperator B0 1)ᴴ) := by
+        simp [selfAdjointPart_apply_coe, invOf_eq_inv, ← Complex.coe_smul,
+          Matrix.star_eq_conjTranspose]
+      change Matrix.operatorSchmidtRank (φ _) ≤ _
+      rw [hself, map_smul, map_add]
+      have h1 : Matrix.operatorSchmidtRank (φ (MPOTensor.traceChainOperator B0 1)) ≤
+          order ^ 2 * q ^ order := hB0rank cut
+      have h2 : Matrix.operatorSchmidtRank (φ (MPOTensor.traceChainOperator B0 1)ᴴ) ≤
+          order ^ 2 * q ^ order :=
+        (MPOTensor.operatorSchmidtRank_cutOperator_conjTranspose_le S _).trans (hB0rank cut)
+      exact ((Matrix.operatorSchmidtRank_smul_le _ _).trans
+        ((Matrix.operatorSchmidtRank_add_le _ _).trans (Nat.add_le_add h1 h2))).trans_eq
+          (by omega)
+    · rw [← hB]
+      exact ((hheat a).norm_sub_selfAdjointPart_le _).trans hErr
   let sites : Fin (r - l) ↪ Fin (N + 1) :=
     eJ.toEquiv.toEmbedding.trans (Function.Embedding.subtype _)
   have hnative (a : Fin (m + 1)) :
@@ -152,15 +185,39 @@ theorem exists_uniform_native_soft_middle_mpo {N q l r m : ℕ}
         (C : Matrix (Fin ((order ^ 2 * q ^ order) * 2))
           (Fin ((order ^ 2 * q ^ order) * 2)) ℂ),
         (MPOTensor.traceChainOperator B C).IsHermitian ∧
-          heat a = ManyBody.placeAlong (X := fun _ ↦ Fin q) sites
-            ((heat a).submatrix insert insert) ∧
-          ‖(heat a).submatrix insert insert - MPOTensor.traceChainOperator B C‖ ≤ delta := by
-    obtain ⟨B, hBH, hErr⟩ := hglobal a
-    obtain ⟨Bcore, C, hZ, _hZphys, hRecon, hNativeErr, _hPlacedErr⟩ :=
+        IsOpenMPS (r - l) (q * q) ((order ^ 2 * q ^ order) * 2) (fun w ↦
+          MPOTensor.traceChainOperator B C
+            (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+            (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)) ∧
+        heat a = ManyBody.placeAlong (X := fun _ ↦ Fin q) sites
+          ((heat a).submatrix insert insert) ∧
+        ‖(heat a).submatrix insert insert - MPOTensor.traceChainOperator B C‖ ≤ delta := by
+    obtain ⟨B, hBH, hBopen, hErr⟩ := hglobal a
+    obtain ⟨Bcore, C, hZeq, hZ, _hZphys, hRecon, hNativeErr, _hPlacedErr⟩ :=
       exists_native_interval_slice_of_mpo_approximation hq hlr hrL (heat a)
         (hheatSupport a) B hBH delta hErr
-    exact ⟨Bcore, C, hZ, hRecon, hNativeErr⟩
-  choose Binput Cinput hinputHerm hinputRecon hinputErr using hnative
+    let ψ : EuclideanSpace ℂ (Fin (N + 1) → Fin (q * q)) :=
+      WithLp.toLp 2 fun w ↦ MPOTensor.traceChainOperator B 1
+        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)
+    let σ₀p : Fin (N + 1) → Fin (q * q) := fun i ↦ finProdFinEquiv (sigma0 i, sigma0 i)
+    have hsliceOpen : IsOpenMPS (r - l) (q * q) ((order ^ 2 * q ^ order) * 2)
+        (fun w ↦ intervalSlice (L := r - l) ψ l σ₀p w) :=
+      hBopen.intervalSlice (L := r - l) l (by omega) σ₀p
+    have hsliceEq : (fun w : Fin (r - l) → Fin (q * q) ↦
+        intervalSlice (L := r - l) ψ l σ₀p w) =
+        (fun w ↦ MPOTensor.traceChainOperator Bcore C
+          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)) := by
+      funext w
+      rw [hZeq]
+      change MPOTensor.traceChainOperator B 1 _ _ = MPOTensor.traceChainOperator B 1 _ _
+      congr 1 <;> funext v <;>
+        by_cases hv : l ≤ v.val ∧ v.val < l + (r - l) <;>
+        simp [insertInterval, σ₀p, sigma0, hv]
+    rw [hsliceEq] at hsliceOpen
+    exact ⟨Bcore, C, hZ, hsliceOpen, hRecon, hNativeErr⟩
+  choose Binput Cinput hinputHerm hinputOpen hinputRecon hinputErr using hnative
   obtain ⟨Acore, Cbase, hrepr⟩ :=
     MPOTensor.exists_traceChainOperator_common_linearCombination Binput Cinput
   let C : Fin (m + 1) → Matrix (Fin bond) (Fin bond) ℂ :=
@@ -172,10 +229,31 @@ theorem exists_uniform_native_soft_middle_mpo {N q l r m : ℕ}
         MPOTensor.traceChainOperator (Binput a) (Cinput a) := by
     simpa only [Z, C, smul_smul, mul_comm] using
       (hrepr (fun a ↦ (Real.softTruncationHeatCoefficient t m a.val : ℂ) * z ^ a.val)).symm
+  have hZopen (z : ℂ) : IsOpenMPS (r - l) (q * q) bond (fun w ↦ Z z
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)) := by
+    rw [MPOTensor.isOpenMPS_paired_iff_internal_operatorSchmidtRank_le]
+    intro cut hcut0 hcutR
+    let S := interval (r - l) 0 cut
+    let φ := Matrix.reindexAlgEquiv ℂ ℂ (ManyBody.cutEquiv (fun _ : Fin (r - l) ↦ Fin q) S)
+    change Matrix.operatorSchmidtRank (φ (Z z)) ≤ bond
+    rw [hreprZ z, map_sum]
+    refine (Matrix.operatorSchmidtRank_sum_le Finset.univ _).trans ?_
+    have hterm (a : Fin (m + 1)) : Matrix.operatorSchmidtRank
+        (φ (((Real.softTruncationHeatCoefficient t m a.val : ℂ) * z ^ a.val) •
+          MPOTensor.traceChainOperator (Binput a) (Cinput a))) ≤
+        (order ^ 2 * q ^ order) * 2 := by
+      rw [map_smul]
+      exact (Matrix.operatorSchmidtRank_smul_le _ _).trans
+        ((MPOTensor.isOpenMPS_paired_iff_internal_operatorSchmidtRank_le _).mp
+          (hinputOpen a) cut hcut0 hcutR)
+    exact (Finset.sum_le_sum fun a _ ↦ hterm a).trans_eq (by
+      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, bond]
+      ring)
   have hZH (z : ℝ) : (Z (z : ℂ)).IsHermitian := by
     rw [hreprZ]
     exact isHermitian_sum _ (fun a _ ↦ (hinputHerm a).smul (by simp [isSelfAdjoint_iff]))
-  refine ⟨fun z ↦ ⟨hZH z, ?_⟩, ?_⟩
+  refine ⟨hZopen, fun z ↦ ⟨hZH z, ?_⟩, ?_⟩
   · have hplaced : (ManyBody.placeAlong (X := fun _ ↦ Fin q) sites (Z (z : ℂ))).IsHermitian :=
       ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin q) sites (hZH z)
     simpa only [Zphys, ← ManyBody.placeAlong_subtype, ManyBody.placeAlong_placeAlong,

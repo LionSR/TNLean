@@ -41,9 +41,10 @@ All matrices in the later physical application are Hermitian.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:actual_two_window_alphabet_sum,thm:physical_aeval_fin_middle_family,thm:supported_interval_trace_chain,thm:changing_regional_family_fin}
-    Each clipped bulk sum remains supported on its original region, hence
-    has a finite trace-chain representation. Keep all original letters in
+    \uses{thm:actual_two_window_alphabet_sum,thm:physical_aeval_fin_middle_family,lem:operator_mpo_open_bond_and_operations,thm:changing_regional_family_fin}
+    Each clipped bulk sum remains supported on its original region, so the
+    middle bulk restricts to an operator on $[a+2\ell,b+1)$ with a trivial
+    finite open-boundary bond bound. Keep all original letters in
     the two complete windows, and apply the common polynomial-family
     construction on $J_0$. Its family is fixed before the coefficients of
     $Q$, with at most $\mathcal D_0^2$ members. Transfer this same family

@@ -88,7 +88,7 @@ theorem exists_physical_soft_sampling_data
           let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ 2)) -
             Real.log (Real.log (1 + xi / (t * 2 ^ (m + 1))))) / (-Real.log base)⌉₊
           let B := ((order ^ 2 * q ^ order) * 2) * (m + 1)
-          (max 1 B) ^ (2 * k) ≤ Cpoly * (N + 1) ^ ppoly
+          (B + 2) ^ k ≤ Cpoly * (N + 1) ^ ppoly
     ∃ u : ℕ, 2 ≤ u ∧ Numeric u ∧
       let ell := u ^ 8
       let m := u ^ 10
@@ -342,7 +342,7 @@ theorem exists_physical_soft_interval_history
             Submodule.IsViable (3 / 200) (parent S U)
               (Original.map coords.toLinearEquiv.toLinearMap)
         n ≤ D ^ 2 ∧
-        (∀ i, IsOpenMPS (r - p) (q * q) (max 1 ((max 1 bond) ^ (2 * k)))
+        (∀ i, IsOpenMPS (r - p) (q * q) ((bond + 2) ^ k)
           (fun w ↦ W i
             (fun v ↦ (finProdFinEquiv.symm (w (eJ.symm v))).1)
             (fun v ↦ (finProdFinEquiv.symm (w (eJ.symm v))).2))) ∧

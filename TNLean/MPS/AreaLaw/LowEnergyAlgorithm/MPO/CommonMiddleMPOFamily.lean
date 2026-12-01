@@ -5,13 +5,11 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SelectedMiddleMPOFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TraceIntervalTransfer
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedCoefficientDecomposition
 import TNLean.Algebra.TwoMarkerMiddleFactors
-import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Finset.SymmDiff
 
@@ -26,14 +24,19 @@ fourth-power configuration count of the window half-width.
 A finite supplied family of ordinary weights gives a dependent sum of the
 canonical node families. The resulting middle operators are fixed before
 the supported exterior pair and every array of polynomial coefficients.
-All terms share the general square-derived open bond bound in increasing
+All terms share the open-boundary bond bound `(B + 2) ^ k` in increasing
 site order. The low-frequency cardinal estimate is a separate numerical
 consequence.
 
+**Local fix (bond base):** Each prescribed-middle operator retains the
+open-boundary bond `(B + 2) ^ k` inherited from the collar-projected blocks
+rather than the printed `B ^ k`. Documented in
+`docs/paper-gaps/alvv16_chebyshev_middle_bond.tex`.
+
 The family theorem requires positive local dimension, while virtual
 dimension zero and degree zero are retained. The statement concerns the
-supplied sampling nodes; coefficient recovery and the sharper bond and
-computational estimates of the cited proposition remain separate.
+supplied sampling nodes; coefficient recovery and computational estimates
+of the cited proposition remain separate.
 
 ## References
 
@@ -197,13 +200,11 @@ private theorem selected_middle_fixed_mpo_family
   exact ⟨hcard, hW, hglobal⟩
 
 /-- One common family on the prescribed middle interval for the actual
-fixed-frequency coefficients. The selected crossings, ordinary weights and
-supplied middle tensors are fixed before this family; the supported exterior
+fixed-frequency coefficients. The selected crossings, ordinary weights, and
+open-boundary middle core are fixed before this family; the supported exterior
 Hamiltonians and polynomial weights are supplied afterwards. The family is
 exactly the canonical change of interval of the common natural family.
-Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333;
-the degree-specific general open-boundary estimate is retained, without a
-source-sharp bond bound or algorithmic assertion. -/
+Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333. -/
 private noncomputable def actualCommonFixedMiddleMPOFamilyStatement
     {L q ell a b B : ℕ}
     (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
@@ -213,8 +214,11 @@ private noncomputable def actualCommonFixedMiddleMPOFamilyStatement
       (interval L (b + r.val) (b + r.val + 2)))
     (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
     (p s : Fin (2 * ell)) (_hq : 0 < q)
-    (Acore : Fin ((b + 1) - (a + 2 * ell)) → MPOTensor q B)
-    (C0 : Matrix (Fin B) (Fin B) ℂ)
+    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
+      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
+    (_hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦ Mcore
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)))
     (z : ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) → ℂ)
     (k i j : ℕ) : Prop :=
   let Ksites := interval L (a + 2 * ell) (b + 1)
@@ -228,9 +232,7 @@ private noncomputable def actualCommonFixedMiddleMPOFamilyStatement
   let eK := intervalShiftOrderIso
     (show a + 2 * ell ≤ b + 1 by omega)
     (show b + 1 ≤ L by have hs := s.isLt; omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
-    (Matrix.of fun σ τ : Fin ((b + 1) - (a + 2 * ell)) → Fin q ↦
-      Matrix.trace (C0 * (List.ofFn (fun v ↦ Acore v (σ v, τ v))).prod))
+  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
   let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
   let O : Finset ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) :=
     (Finset.univ.erase (Sum.inl (Sum.inl p))).erase (Sum.inl (Sum.inr s))
@@ -239,9 +241,8 @@ private noncomputable def actualCommonFixedMiddleMPOFamilyStatement
   let eJ := intervalShiftOrderIso
     (selected_middle_fixed_interval_bounds hab hb p s).2.2.1
     (selected_middle_fixed_interval_bounds hab hb p s).2.2.2.1
-  let oldBound := Fintype.card (TwoMarkerMiddleIndex k i j (q * q) (q * q)) *
-    (k + 1) * RetDim ^ 2
-  ∃ (n : ℕ) (deg : Fin n → Fin (k + 1))
+  let oldBound := Fintype.card (TwoMarkerMiddleIndex k i j (q * q) (q * q)) * RetDim ^ 2
+  ∃ (n : ℕ)
     (V : Fin n → Matrix (Fin Nnat → Fin q) (Fin Nnat → Fin q) ℂ),
     let β := fun _ : Fin L ↦ Fin q
     let Vphys := fun r ↦ (V r).submatrix (fun σ : E → Fin q ↦ σ ∘ eE)
@@ -252,14 +253,9 @@ private noncomputable def actualCommonFixedMiddleMPOFamilyStatement
     let W := changingRegionalMiddleFamily β E J Vphys
     Fintype.card I ≤ oldBound * q ^ (4 * ell) ∧
       (∀ r : I, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        (max 1 ((B ^ (deg r.1).val) ^ 2)) (fun w ↦ W r
+        ((B + 2) ^ k) (fun w ↦ W r
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-      (∀ r : I,
-        ∃ Cr : Matrix (Fin (B ^ (deg r.1).val)) (Fin (B ^ (deg r.1).val)) ℂ,
-        ∃ Ar : Fin ((b + ell + 1) - (a + ell)) → MPOTensor q (B ^ (deg r.1).val),
-          (W r).submatrix (fun σ z ↦ σ (eJ.symm z))
-            (fun σ z ↦ σ (eJ.symm z)) = MPOTensor.traceChainOperator Ar Cr) ∧
       ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
         ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
         ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
@@ -281,10 +277,9 @@ prescribed middle and its actual complement. The original two-window
 hypotheses imply all interval and overlap bounds internally. The canonical
 middle family is chosen before every supported exterior Hamiltonian and
 polynomial weight. Its cardinality is at most the previous common-family
-bound times `q ^ (4 * ell)`, and a term of degree `t` has open-boundary bound
-`max 1 ((B ^ t) ^ 2)`. Supporting ALVV, arXiv:1602.08828v2,
-Proposition 5.7, lines 1311–1333; no complete source proposition, sharp bond
-estimate or running-time bound is asserted. -/
+bound times `q ^ (4 * ell)`, and every term has open-boundary bond
+`(B + 2) ^ k`. Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7,
+lines 1311–1333. -/
 private theorem exists_common_fixed_middle_twoMarkerCoefficient_mpo_family
     {L q ell a b B : ℕ}
     (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
@@ -294,13 +289,16 @@ private theorem exists_common_fixed_middle_twoMarkerCoefficient_mpo_family
       (interval L (b + r.val) (b + r.val + 2)))
     (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
     (p s : Fin (2 * ell)) (hq : 0 < q)
-    (Acore : Fin ((b + 1) - (a + 2 * ell)) → MPOTensor q B)
-    (C0 : Matrix (Fin B) (Fin B) ℂ)
+    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
+      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
+    (hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦ Mcore
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)))
     (z : ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) → ℂ)
     (k i j : ℕ) :
     actualCommonFixedMiddleMPOFamilyStatement
       (L := L) (q := q) (ell := ell) (a := a) (b := b) (B := B)
-      WL WR hleft hright hab hb p s hq Acore C0 z k i j := by
+      WL WR hleft hright hab hb p s hq Mcore hMcore z k i j := by
   classical
   let Ksites := interval L (a + 2 * ell) (b + 1)
   let T := interval L 0 (a + p.val + 1)
@@ -315,9 +313,7 @@ private theorem exists_common_fixed_middle_twoMarkerCoefficient_mpo_family
   let eK := intervalShiftOrderIso
     (show a + 2 * ell ≤ b + 1 by omega)
     (show b + 1 ≤ L by have hs := s.isLt; omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
-    (Matrix.of fun σ τ : Fin ((b + 1) - (a + 2 * ell)) → Fin q ↦
-      Matrix.trace (C0 * (List.ofFn (fun v ↦ Acore v (σ v, τ v))).prod))
+  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
   let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
   let O : Finset ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) :=
     (Finset.univ.erase (Sum.inl (Sum.inl p))).erase (Sum.inl (Sum.inr s))
@@ -326,11 +322,10 @@ private theorem exists_common_fixed_middle_twoMarkerCoefficient_mpo_family
   let eJ := intervalShiftOrderIso
     (selected_middle_fixed_interval_bounds hab hb p s).2.2.1
     (selected_middle_fixed_interval_bounds hab hb p s).2.2.2.1
-  let oldBound := Fintype.card (TwoMarkerMiddleIndex k i j (q * q) (q * q)) *
-    (k + 1) * RetDim ^ 2
-  obtain ⟨n, deg, V, hcount, hV, htrace, hdecomp⟩ :=
+  let oldBound := Fintype.card (TwoMarkerMiddleIndex k i j (q * q) (q * q)) * RetDim ^ 2
+  obtain ⟨n, V, hcount, hV, hdecomp⟩ :=
     exists_common_physical_twoMarkerCoefficient_mpo_family
-      WL WR hleft hright hab hb p s Acore C0 z k i j
+      WL WR hleft hright hab hb p s Mcore hMcore z k i j
   let β := fun _ : Fin L ↦ Fin q
   let Vphys := fun r ↦ (V r).submatrix (fun σ : E → Fin q ↦ σ ∘ eE)
     (fun σ : E → Fin q ↦ σ ∘ eE)
@@ -346,7 +341,7 @@ private theorem exists_common_fixed_middle_twoMarkerCoefficient_mpo_family
     change V r ((σ ∘ eE.symm) ∘ eE) ((τ ∘ eE.symm) ∘ eE) = _
     rw [hcancel σ, hcancel τ]
   have hVphys (r : Fin n) :
-      IsOpenMPS Nnat (q * q) ((B ^ (deg r).val) ^ 2) (fun w ↦ Vphys r
+      IsOpenMPS Nnat (q * q) ((B + 2) ^ k) (fun w ↦ Vphys r
         (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eE.symm v))).1)
         (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eE.symm v))).2)) := by
     have hf :
@@ -363,26 +358,17 @@ private theorem exists_common_fixed_middle_twoMarkerCoefficient_mpo_family
     rw [hf]
     exact hV r
   obtain ⟨hcard, hW, hglobal⟩ := selected_middle_fixed_mpo_family
-    hab hb p s hq Vphys (fun r ↦ (B ^ (deg r).val) ^ 2) hVphys
-  have hTracePhys (r : Fin n) :
-      ∃ Cr : Matrix (Fin (B ^ (deg r).val)) (Fin (B ^ (deg r).val)) ℂ,
-      ∃ Ar : Fin Nnat → MPOTensor q (B ^ (deg r).val),
-        (Vphys r).submatrix (fun σ z ↦ σ (eE.symm z))
-          (fun σ z ↦ σ (eE.symm z)) = MPOTensor.traceChainOperator Ar Cr := by
-    obtain ⟨Cr, Ar, hAr⟩ := htrace r
-    refine ⟨Cr, Ar, ?_⟩
-    ext σ τ
-    exact (hread r σ τ).trans (congrFun (congrFun hAr σ) τ)
-  have hbounds := selected_middle_fixed_interval_bounds hab hb p s
-  obtain ⟨_hTraceCard, hTraceW, _hTraceGlobal⟩ :=
-    changingRegionalMiddleFamily_trace_and_global_decomposition hq
-      hbounds.1 hbounds.2.1 hbounds.2.2.1 hbounds.2.2.2.1 hbounds.2.2.2.2.le
-      Vphys (fun r ↦ B ^ (deg r).val) hTracePhys
+    hab hb p s hq Vphys (fun _ ↦ (B + 2) ^ k) hVphys
+  have hW' : ∀ r : I, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
+      ((B + 2) ^ k) (fun w ↦ W r
+        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
+        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2)) := by
+    simpa only [max_eq_right (one_le_pow₀ (by omega : 1 ≤ B + 2))] using hW
   have hcard' : Fintype.card I ≤ n * q ^ (4 * ell) := by
     simpa only [Fintype.card_fin] using hcard
   have hcountNew : Fintype.card I ≤ oldBound * q ^ (4 * ell) :=
     hcard'.trans (Nat.mul_le_mul_right (q ^ (4 * ell)) hcount)
-  refine ⟨n, deg, V, hcountNew, hW, hTraceW, ?_⟩
+  refine ⟨n, V, hcountNew, hW', ?_⟩
   intro PL PR hPL hPR F Dphys cPoly
   obtain ⟨B_out, hB_out⟩ := hdecomp PL PR hPL hPR cPoly
   let X := ∑ r : Fin (k + 1),
@@ -396,28 +382,27 @@ private theorem exists_common_fixed_middle_twoMarkerCoefficient_mpo_family
 explicit low-frequency estimate. The additional matrix-unit labels number
 at most `q ^ (4 * ell)`. Positivity of the window length follows
 from the selected crossing index. Supporting ALVV, arXiv:1602.08828v2,
-Proposition 5.7, lines 1311–1333; this is a cardinal estimate alone and makes
-no assertion about a sharp bond dimension or running time. -/
+Proposition 5.7, lines 1311–1333. -/
 theorem actual_common_fixed_middle_mpo_card_low_frequency_le
     {L a b ell q k i j n : ℕ}
     (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
     (p s : Fin (2 * ell)) (hq : 2 ≤ q) (hk : 1 ≤ k)
     (hi : i ≤ k / (2 * ell)) (hj : j ≤ k / (2 * ell))
     (hcount : n ≤ Fintype.card (TwoMarkerMiddleIndex k i j (q * q) (q * q)) *
-      (k + 1) * Fintype.card (MPOTensor.actualAffineRetainedConfig
+      Fintype.card (MPOTensor.actualAffineRetainedConfig
         ((b + s.val + 1) - (a + p.val + 1))
         (b - (a + 2 * ell + 1)) q
         ((a + 2 * ell + 1) - (a + p.val + 1))) ^ 2 * q ^ (4 * ell)) :
     n ≤ (q * k) ^ (24 * ell + 4 * (k / ell)) := by
   let oldBound := Fintype.card (TwoMarkerMiddleIndex k i j (q * q) (q * q)) *
-    (k + 1) * Fintype.card (MPOTensor.actualAffineRetainedConfig
+    Fintype.card (MPOTensor.actualAffineRetainedConfig
       ((b + s.val + 1) - (a + p.val + 1))
       (b - (a + 2 * ell + 1)) q
       ((a + 2 * ell + 1) - (a + p.val + 1))) ^ 2
   have hell : 1 ≤ ell := by
     have hp := p.isLt
     omega
-  have hold : oldBound ≤ (q * (k + 1)) ^ (8 * ell + 2 * (i + j) + 2) :=
+  have hold : oldBound ≤ (q * (k + 1)) ^ (8 * ell + 2 * (i + j) + 1) :=
     actual_common_physical_mpo_card_le (n := oldBound)
       hab hb p s (by omega) hk (le_refl _)
   have hlow : oldBound ≤ (q * k) ^ (20 * ell + 4 * (k / ell)) :=
@@ -433,41 +418,12 @@ theorem actual_common_fixed_middle_mpo_card_low_frequency_le
       congr 1
       omega
 
-/-- The degree-specific bound after changing the middle interval is at most a
-single bound for all degrees up to `k`. The maximum retains zero virtual
-dimensions and degree zero. Supporting ALVV, arXiv:1602.08828v2,
-Proposition 5.7, lines 1311–1333; the exponent is the general square bound,
-not the source-sharp virtual dimension. -/
-private theorem max_one_degree_square_le_uniform {B t k : ℕ} (ht : t ≤ k) :
-    max 1 ((B ^ t) ^ 2) ≤ (max 1 B) ^ (2 * k) := by
-  have hpos : 0 < max 1 B := lt_of_lt_of_le Nat.zero_lt_one (le_max_left 1 B)
-  have hpow : B ^ t ≤ (max 1 B) ^ k :=
-    (Nat.pow_le_pow_left (le_max_right 1 B) t).trans (Nat.pow_le_pow_right hpos ht)
-  refine max_le (Nat.one_le_pow (2 * k) (max 1 B) hpos) ?_
-  calc
-    (B ^ t) ^ 2 ≤ ((max 1 B) ^ k) ^ 2 := Nat.pow_le_pow_left hpow 2
-    _ = (max 1 B) ^ (2 * k) := by
-      rw [← Nat.pow_mul, Nat.mul_comm k 2]
-
-/-- Every degree-specific middle factor has the same coarse open-boundary
-bound when its degree is at most `k`. Only the existing internal-cut-rank
-criterion is used to enlarge the bound; the represented coefficient function
-is unchanged. Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7,
-lines 1311–1333; no sharp virtual dimension or complexity estimate is asserted. -/
-private theorem IsOpenMPS.uniform_middle_degree_bound {N q B t k : ℕ}
-    {ψ : (Fin N → Fin q) → ℂ}
-    (hψ : IsOpenMPS N q (max 1 ((B ^ t) ^ 2)) ψ) (ht : t ≤ k) :
-    IsOpenMPS N q ((max 1 B) ^ (2 * k)) ψ := by
-  exact hψ.mono (max_one_degree_square_le_uniform ht)
-
 /-- The finite union of the actual fixed-middle families is common to all
 supported exterior Hamiltonians and all polynomial coefficient arrays. Its
 carrier is the dependent sum of the canonical node carriers. The cardinal
 bound grows by the number of nodes, while every term has the common bound
-`(max 1 B) ^ (2 * k)`, including zero virtual dimension and degree zero.
-Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333;
-no interpolation identity, complete source proposition, sharp bond estimate
-or running-time bound is asserted. -/
+`(B + 2) ^ k`, including zero virtual dimension and degree zero.
+Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333. -/
 theorem exists_common_fixed_middle_grid_mpo_family
     {ζ : Type*} [Fintype ζ] {L q ell a b B : ℕ}
     (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
@@ -477,8 +433,11 @@ theorem exists_common_fixed_middle_grid_mpo_family
       (interval L (b + r.val) (b + r.val + 2)))
     (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
     (p s : Fin (2 * ell)) (hq : 0 < q)
-    (Acore : Fin ((b + 1) - (a + 2 * ell)) → MPOTensor q B)
-    (C0 : Matrix (Fin B) (Fin B) ℂ)
+    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
+      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
+    (hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦ Mcore
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)))
     (z : ζ → ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) → ℂ)
     (k i j : ℕ) :
   let Ksites := interval L (a + 2 * ell) (b + 1)
@@ -492,9 +451,7 @@ theorem exists_common_fixed_middle_grid_mpo_family
   let eK := intervalShiftOrderIso
     (show a + 2 * ell ≤ b + 1 by omega)
     (show b + 1 ≤ L by have hs := s.isLt; omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
-    (Matrix.of fun σ τ : Fin ((b + 1) - (a + 2 * ell)) → Fin q ↦
-      Matrix.trace (C0 * (List.ofFn (fun v ↦ Acore v (σ v, τ v))).prod))
+  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
   let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
   let O : Finset ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) :=
     (Finset.univ.erase (Sum.inl (Sum.inl p))).erase (Sum.inl (Sum.inr s))
@@ -503,9 +460,8 @@ theorem exists_common_fixed_middle_grid_mpo_family
   let eJ := intervalShiftOrderIso
     (selected_middle_fixed_interval_bounds hab hb p s).2.2.1
     (selected_middle_fixed_interval_bounds hab hb p s).2.2.2.1
-  let oldBound := Fintype.card (TwoMarkerMiddleIndex k i j (q * q) (q * q)) *
-    (k + 1) * RetDim ^ 2
-  ∃ (n : ζ → ℕ) (_deg : (u : ζ) → Fin (n u) → Fin (k + 1))
+  let oldBound := Fintype.card (TwoMarkerMiddleIndex k i j (q * q) (q * q)) * RetDim ^ 2
+  ∃ (n : ζ → ℕ)
     (V : (u : ζ) → Fin (n u) → Matrix (Fin Nnat → Fin q) (Fin Nnat → Fin q) ℂ),
     let β := fun _ : Fin L ↦ Fin q
     let Vphys := fun (u : ζ) r ↦ (V u r).submatrix
@@ -518,14 +474,9 @@ theorem exists_common_fixed_middle_grid_mpo_family
     let Wall := fun r : Iall ↦ W r.1 r.2
     Fintype.card Iall ≤ Fintype.card ζ * oldBound * q ^ (4 * ell) ∧
       (∀ r : Iall, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        ((max 1 B) ^ (2 * k)) (fun w ↦ Wall r
+        ((B + 2) ^ k) (fun w ↦ Wall r
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-      (∀ r : Iall, ∃ D : ℕ, D ≤ (max 1 B) ^ k ∧
-        ∃ Cr : Matrix (Fin D) (Fin D) ℂ,
-        ∃ Ar : Fin ((b + ell + 1) - (a + ell)) → MPOTensor q D,
-          (Wall r).submatrix (fun σ z ↦ σ (eJ.symm z))
-            (fun σ z ↦ σ (eJ.symm z)) = MPOTensor.traceChainOperator Ar Cr) ∧
       ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
         ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
         ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
@@ -553,9 +504,7 @@ theorem exists_common_fixed_middle_grid_mpo_family
   let eK := intervalShiftOrderIso
     (show a + 2 * ell ≤ b + 1 by omega)
     (show b + 1 ≤ L by have hs := s.isLt; omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
-    (Matrix.of fun σ τ : Fin ((b + 1) - (a + 2 * ell)) → Fin q ↦
-      Matrix.trace (C0 * (List.ofFn (fun v ↦ Acore v (σ v, τ v))).prod))
+  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
   let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
   let O : Finset ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) :=
     (Finset.univ.erase (Sum.inl (Sum.inl p))).erase (Sum.inl (Sum.inr s))
@@ -564,11 +513,10 @@ theorem exists_common_fixed_middle_grid_mpo_family
   let eJ := intervalShiftOrderIso
     (selected_middle_fixed_interval_bounds hab hb p s).2.2.1
     (selected_middle_fixed_interval_bounds hab hb p s).2.2.2.1
-  let oldBound := Fintype.card (TwoMarkerMiddleIndex k i j (q * q) (q * q)) *
-    (k + 1) * RetDim ^ 2
+  let oldBound := Fintype.card (TwoMarkerMiddleIndex k i j (q * q) (q * q)) * RetDim ^ 2
   have hfamily (u : ζ) := exists_common_fixed_middle_twoMarkerCoefficient_mpo_family
-    WL WR hleft hright hab hb p s hq Acore C0 (z u) k i j
-  choose n deg V hcard hW hTrace hdecomp using hfamily
+    WL WR hleft hright hab hb p s hq Mcore hMcore (z u) k i j
+  choose n V hcard hW hdecomp using hfamily
   let β := fun _ : Fin L ↦ Fin q
   let Vphys := fun (u : ζ) r ↦ (V u r).submatrix
     (fun σ : E → Fin q ↦ σ ∘ eE) (fun σ : E → Fin q ↦ σ ∘ eE)
@@ -590,22 +538,11 @@ theorem exists_common_fixed_middle_grid_mpo_family
           Nat.cast_id, Nat.mul_assoc]
   have hWall (r : Iall) :
       IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        ((max 1 B) ^ (2 * k)) (fun w ↦ Wall r
+        ((B + 2) ^ k) (fun w ↦ Wall r
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2)) := by
-    exact (hW r.1 r.2).uniform_middle_degree_bound
-      (Nat.le_of_lt_succ (deg r.1 r.2.1).isLt)
-  have hTraceAll (r : Iall) : ∃ D : ℕ, D ≤ (max 1 B) ^ k ∧
-      ∃ Cr : Matrix (Fin D) (Fin D) ℂ,
-      ∃ Ar : Fin ((b + ell + 1) - (a + ell)) → MPOTensor q D,
-        (Wall r).submatrix (fun σ z ↦ σ (eJ.symm z))
-          (fun σ z ↦ σ (eJ.symm z)) = MPOTensor.traceChainOperator Ar Cr := by
-    obtain ⟨Cr, Ar, hAr⟩ := hTrace r.1 r.2
-    refine ⟨B ^ (deg r.1 r.2.1).val, ?_, Cr, Ar, hAr⟩
-    have hpos : 0 < max 1 B := lt_of_lt_of_le Nat.zero_lt_one (le_max_left 1 B)
-    exact (Nat.pow_le_pow_left (le_max_right 1 B) _).trans
-      (Nat.pow_le_pow_right hpos (Nat.le_of_lt_succ (deg r.1 r.2.1).isLt))
-  refine ⟨n, deg, V, hcountAll, hWall, hTraceAll, ?_⟩
+          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2)) :=
+    hW r.1 r.2
+  refine ⟨n, V, hcountAll, hWall, ?_⟩
   intro PL PR hPL hPR F Dphys c
   choose M hM using fun u : ζ ↦ hdecomp u PL PR hPL hPR (c u)
   refine ⟨(fun r : Iall ↦ M r.1 r.2), ?_⟩

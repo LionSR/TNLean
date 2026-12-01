@@ -163,7 +163,7 @@ theorem exists_soft_low_density_calibration_data (q : ℕ) (hq : 2 ≤ q) (w : �
             let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ 2)) -
               Real.log (Real.log (1 + xi / (t * 2 ^ (m + 1))))) / (-Real.log base)⌉₊
             let B := ((order ^ 2 * q ^ order) * 2) * (m + 1)
-            (max 1 B) ^ (2 * k) ≤ Cpoly * (N + 1) ^ ppoly := by
+            (B + 2) ^ k ≤ Cpoly * (N + 1) ^ ppoly := by
   obtain ⟨u, hu, hcal⟩ := Real.exists_soft_family_calibration q hq (w ^ 2 / 2)
     (by positivity) 24 10 10
   obtain ⟨hell, hm, hk, htfloor, hTfloor, _hT0, hD1, _hM1, htau, htau1,
@@ -181,14 +181,23 @@ theorem exists_soft_low_density_calibration_data (q : ℕ) (hq : 2 ≤ q) (w : �
   have hGeomN := hGeom N
   change (2 * (u ^ 10 + 1) * order ^ 2 * q ^ order) ^ (2 * u ^ 16) ≤
     Cpoly * (N + 1) ^ ppoly at hGeomN
-  have horder : 0 < order := Nat.zero_lt_one.trans_le (le_max_left _ _)
-  have hq0 : 0 < q := by omega
-  have hBpos : 0 < B := by dsimp only [B]; positivity
+  have horder : 1 ≤ order := le_max_left _ _
+  have hB2 : 2 ≤ B := by
+    have h1 : 1 ≤ order ^ 2 := one_le_pow₀ horder
+    have h2 : 1 ≤ q ^ order := one_le_pow₀ (by omega)
+    have h3 : 1 ≤ order ^ 2 * q ^ order := Nat.mul_le_mul h1 h2
+    have h4 : 1 ≤ u ^ 10 + 1 := Nat.succ_pos _
+    have h5 : 2 ≤ (order ^ 2 * q ^ order) * 2 := by omega
+    simpa only [Nat.mul_one] using Nat.mul_le_mul h5 h4
   have hBform : B = 2 * (u ^ 10 + 1) * order ^ 2 * q ^ order := by
     dsimp only [B]
     ring
-  rw [max_eq_right (show 1 ≤ B from hBpos), hBform]
-  exact hGeomN
+  have hBstep : (B + 2) ^ (u ^ 16) ≤ B ^ (2 * u ^ 16) := by
+    calc
+      (B + 2) ^ (u ^ 16) ≤ (B * B) ^ (u ^ 16) := Nat.pow_le_pow_left (by nlinarith) _
+      _ = (B ^ 2) ^ (u ^ 16) := by rw [pow_two]
+      _ = B ^ (2 * u ^ 16) := (pow_mul B 2 _).symm
+  exact hBstep.trans (hBform ▸ hGeomN)
 
 
 /-- **The calibrated losses.** Under the calibrated scalar data, for every band width

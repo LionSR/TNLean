@@ -107,6 +107,38 @@ established next.
     into the first tensor. This constructs the stated tensors.
 \end{proof}
 
+\begin{lemma}[Open-boundary bond criterion and rank-preserving operations]
+    \label{lem:operator_mpo_open_bond_and_operations}
+    \lean{MPOTensor.isOpenMPS_paired_iff_internal_operatorSchmidtRank_le,
+        MPOTensor.exists_traceChainOperator_of_isOpenMPS_paired,
+        MPOTensor.operatorSchmidtRank_cutOperator_conjTranspose_le,
+        MPOTensor.operatorSchmidtRank_cutOperator_placeAlong_le}
+    \leanok
+    \uses{thm:operator_chain_from_all_cut_ranks}
+    Let $M$ be an operator on a chain of $L$ sites of local dimension $q\geq0$.
+    On the paired physical alphabet, $M$ has an open-boundary matrix product
+    representation with internal bond dimensions at most $D$ if and only if
+    every internal cut $0<k<L$ has operator Schmidt rank at most $D$.
+    If $L\geq1$ and $D\geq1$, any such operator also admits site-dependent
+    matrices $A_v^{s,t}\in\mathbb C^{D\times D}$ whose trace contraction
+    equals $M$.
+    Moreover, across any bipartition of a finite site set, taking the adjoint
+    does not increase operator Schmidt rank, and placing an operator along an
+    injective site map that respects the bipartition does not increase its
+    operator Schmidt rank.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:operator_chain_from_all_cut_ranks}
+    The paired cut-matrix rank equals the operator Schmidt rank at every
+    internal cut, giving the equivalence with the open-boundary bond criterion.
+    For $L\geq1$ and $D\geq1$, endpoint cuts have operator Schmidt rank at most
+    $1\leq D$, so Lemma~\ref{thm:operator_chain_from_all_cut_ranks} supplies
+    the trace tensors. Taking adjoints of both factors in a minimal Schmidt
+    decomposition preserves the number of summands. Likewise, placing the left
+    and right Schmidt factors along the restricted left and right site maps
+    gives a decomposition of the placed operator with the same number of terms.
+\end{proof}
+
 \begin{theorem}[Actual matrix product operator for the corrected truncation]
     \label{thm:physical_cluster_label_mpo}
     \lean{TNLean.MPS.AreaLaw.exists_mpo_cluster_truncation,

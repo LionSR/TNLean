@@ -19,9 +19,10 @@ selected. Their union retains each individual open-boundary bond bound.
 The exterior operators remain fixed during interpolation, even when they
 are later chosen as functions of the requested parameter.
 
-The displayed open bond is the square-derived bound of the existing
-physical family; no source-sharp bond or running-time estimate is claimed.
-The common spanning interpolation is documented at:
+The displayed open bond is `(B + 2) ^ k`, inherited from the physical family
+(a local fix of the printed `B ^ k` documented in
+`docs/paper-gaps/alvv16_chebyshev_middle_bond.tex`). The common spanning
+interpolation is documented at:
 https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf
 
 Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333,
@@ -49,7 +50,11 @@ private theorem exists_common_physical_closing_nodes_family_fin
     (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
     (hell : 1 ≤ ell) (hq : 2 ≤ q) (hk : 1 ≤ k)
     (Acore : Fin ((b + 1) - (a + 2 * ell)) → MPOTensor q B)
-    (C : alpha → Matrix (Fin B) (Fin B) ℂ) :
+    (C : alpha → Matrix (Fin B) (Fin B) ℂ)
+    (hopen : ∀ r : alpha, IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦
+      MPOTensor.traceChainOperator Acore (C r)
+        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2))) :
     let Ksites := interval L (a + 2 * ell) (b + 1)
     let eK := intervalShiftOrderIso
       (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
@@ -66,7 +71,7 @@ private theorem exists_common_physical_closing_nodes_family_fin
     ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
       N ≤ Fintype.card alpha * D ^ 2 ∧
       (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        ((max 1 B) ^ (2 * k)) (fun w ↦ W i
+        ((B + 2) ^ k) (fun w ↦ W i
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
       ∀ PL PR, ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
@@ -80,8 +85,9 @@ private theorem exists_common_physical_closing_nodes_family_fin
   intro Ksites eK Pmid J eJ D beta tau H
   have hnodes (r : alpha) := exists_common_physical_aeval_mpo_family_fin
     (L := L) (q := q) (ell := ell) (a := a) (b := b) (B := B) (k := k)
-    WL WR hleft hright hab hb hell hq hk Acore (C r)
-  choose n Wnode hn hbond _hTrace hnodePoly using hnodes
+    WL WR hleft hright hab hb hell hq hk
+    (MPOTensor.traceChainOperator Acore (C r)) (hopen r)
+  choose n Wnode hn hbond hnodePoly using hnodes
   obtain ⟨N, W, hN, hmember, hflatten⟩ :=
     exists_flattened_kronecker_family (μ := ManyBody.ComplConfig beta J) n Wnode
   have hcount : N ≤ Fintype.card alpha * D ^ 2 := by
@@ -90,7 +96,7 @@ private theorem exists_common_physical_closing_nodes_family_fin
       _ ≤ ∑ _r : alpha, D ^ 2 := Finset.sum_le_sum fun r _ ↦ hn r
       _ = _ := by simp
   have hW : ∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-      ((max 1 B) ^ (2 * k)) (fun w ↦ W i
+      ((B + 2) ^ k) (fun w ↦ W i
         (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
         (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2)) := by
     intro i
@@ -121,10 +127,10 @@ private theorem exists_common_physical_closing_nodes_family_fin
 
 /-- One actual physical family represents every polynomial in the closing
 parameter, before that parameter, the exterior terms and the polynomial are
-chosen. The individual open bond is unchanged by taking the finite node union.
-Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333,
-and the soft construction at lines 1373–1420. No spectral or running-time
-conclusion is asserted. -/
+chosen. The individual open bond `(B + 2) ^ k` is unchanged by taking the
+finite node union. Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7,
+lines 1311–1333, and the soft construction at lines 1373–1420. No spectral
+or running-time conclusion is asserted. -/
 theorem exists_common_physical_polynomial_closing_family_fin
     {L q ell a b B k m : ℕ}
     (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
@@ -135,7 +141,11 @@ theorem exists_common_physical_polynomial_closing_family_fin
     (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
     (hell : 1 ≤ ell) (hq : 2 ≤ q) (hk : 1 ≤ k)
     (Acore : Fin ((b + 1) - (a + 2 * ell)) → MPOTensor q B)
-    (C : Fin (m + 1) → Matrix (Fin B) (Fin B) ℂ) :
+    (C : Fin (m + 1) → Matrix (Fin B) (Fin B) ℂ)
+    (hopen : ∀ z : ℂ, IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦
+      MPOTensor.traceChainOperator Acore (∑ a, z ^ a.val • C a)
+        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2))) :
     let Ksites := interval L (a + 2 * ell) (b + 1)
     let eK := intervalShiftOrderIso
       (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
@@ -159,7 +169,7 @@ theorem exists_common_physical_polynomial_closing_family_fin
     ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
       N ≤ (m * k + 1) * D ^ 2 ∧
       (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        ((max 1 B) ^ (2 * k)) (fun w ↦ W i
+        ((B + 2) ^ k) (fun w ↦ W i
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
       ∀ (z : ℂ) PL PR, ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
@@ -182,6 +192,7 @@ theorem exists_common_physical_polynomial_closing_family_fin
     (L := L) (q := q) (ell := ell) (a := a) (b := b) (B := B) (k := k)
     WL WR hleft hright hab hb hell hq hk Acore
     (fun r : Fin (m * k + 1) ↦ Cpoly (r.val : ℂ))
+    (fun r : Fin (m * k + 1) ↦ hopen (r.val : ℂ))
   obtain ⟨N, W, hN, hW, hdecomp⟩ := hnodes
   have hcount : N ≤ (m * k + 1) * D ^ 2 := by
     simpa only [Fintype.card_fin] using hN

@@ -11,19 +11,13 @@ Fix nonnegative integers $a,b,\ell,B,k$ such that
 Supply operators $W^L_r,W^R_r$, $0\le r<2\ell$, supported on
 $\lbrack a+r,a+r+2)$ and $\lbrack b+r,b+r+2)$, respectively.
 All intervals are intersected with the chain. Set $K=\lbrack a+2\ell,b+1)$.
-For each site of $K$, supply matrices $A_t(i,j)\in\C^{B\times B}$ and an
-arbitrary closing matrix $C_0\in\C^{B\times B}$. Let $P_M$ be the identity
-extension to the chain of the operator whose entries, in increasing order
-on $K$, are
-\begin{align}
-    (\sigma,\tau)\longmapsto
-    \operatorname{tr}\left(C_0\prod_{t=0}^{|K|-1}A_t(\sigma_t,\tau_t)\right).
-    \label{eq:physical_tensor_core}
-\end{align}
-Put $J=\lbrack a+\ell,b+\ell+1)$ and
+Supply a core operator $M$ on $K$ whose paired representation in increasing
+site order has an open-boundary matrix product representation with internal
+bond dimensions at most $B$, and let $P_M$ be its identity extension to the
+chain. Put $J=\lbrack a+\ell,b+\ell+1)$ and
 \begin{align}
     D          & =(qk)^{18\ell+2\lfloor k/\ell\rfloor},\notag \\
-    \mathcal B & =(\max(1,B))^{2k}.
+    \mathcal B & =(B+2)^k.
     \label{eq:physical_tensor_bounds}
 \end{align}
 These tensor decompositions support the polynomial argument in
