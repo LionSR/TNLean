@@ -301,10 +301,11 @@ so a renamed or deleted declaration must be updated here in the same change.
   quadratic quantum Wielandt bound (`D ^ 2 + 2 * D - 3`), applied directly without
   least-common-multiple blocking.
 - **Sanctioned bridges:** `MPSTensor.exists_cyclic_wordSpan_eq_of_isPeriodic` constructs
-  this data at `L₀ = periodicWordSpanBound D = 3 * D ^ 4` for every `IsPeriodic m A` with
+  this data at `L₀ = periodicWordSpanBound D = 6 * D ^ 2` for every `IsPeriodic m A` with
   bond dimension `≤ D`; `MPSTensor.periodic_multiblock_simultaneous_span` lifts it to
-  simultaneous multi-block cyclic separation at polynomial length without lcm blocking,
-  yielding `MPSTensor.lt_eighteen_mul_pow_five_of_mpv_eq_smul_wIndicator` for all `N > 0`.
+  simultaneous multi-block cyclic separation at quadratic-per-block length without lcm blocking,
+  yielding `MPSTensor.lt_thirtySix_mul_pow_three_of_mpv_eq_smul_wIndicator` (`N < 36 * D ^ 3`)
+  for all `N > 0`.
 - **Caveat:** this is a data-carrying `Type` (carrying the projection family `Q`), not a
   `Prop`. Saturation holds for the cyclic-shift subspace `cyclicMatrixSubspace Q L`, not
   the full matrix algebra unless `m = 1`.
@@ -643,6 +644,24 @@ out.
   are recorded in
   `docs/paper-gaps/peps_injective_ft_section3_route.tex`. Never cite either
   bridge as unconditional.
+
+#### `TNLean.PEPS.IsCheckerboardPlaquette`
+
+- **Declaration:**
+  `TNLean.PEPS.IsCheckerboardPlaquette (R : Finset (TorusVertex width height)) (p : TorusVertex width height) : Prop`.
+- **Defined in:** `TNLean/PEPS/Examples/CZX/CZXArbitraryRegionDensity.lean`.
+- **Meaning:** plaquette `p` is a four-valent checkerboard pinch of region `R`,
+  meaning its four corner sites alternate between membership in `R` and its
+  complement.
+- **Source:** arXiv:2011.12127, Appendix A (`Papers/2011.12127/TN-Review-main.tex`,
+  CZX boundary-operator analysis); recorded in
+  `docs/paper-gaps/rmp_peps_czx_boundary_chain.tex`.
+- **Role / separation:** excluding checkerboard pinches is necessary and
+  sufficient for the open-region PEPS map range to equal the actual reduced
+  density support (`range_openRegionMap_eq_range_czxRegionBoundaryMatrix_of_noCheckerboard`),
+  while the two-site checkerboard corner `czxCheckerboardCorner` exhibits a
+  strict rank separation
+  (`rank_czxNormalizedRegionReducedDensity_lt_finrank_openRegionMap_czxCheckerboardCorner`).
 
 #### `TNLean.PEPS.IsGInjective`
 
@@ -3219,14 +3238,14 @@ involve no boundary.
 - **Caveat:** the relation contains no virtual representation, factor system,
   or continuous canonical bond data. Its converse, the cohomology obstruction
   `MPSTensor.IsSameExactMPSGappedPhase.cohomologousTo`, is proved through
-  changes of minimal bond dimension. Every clause matches the source's phase
-  relation for paths with unique MPS ground states except the continuous
-  ambient tensor family of `MPSTensor.ExactMPSGroundPath`: arXiv:1010.3732
-  derives that family from the gap (Section II.F.2, lines 938–991) instead
-  of assuming it. The one-site injective endpoint domain of the
-  classification theorems is the source's standard-form convention. The
-  decision and the plan for a pointwise converse are recorded in
-  `docs/paper-gaps/spc11_spt_classification_continuous_realization.tex`;
+  changes of minimal bond dimension. The continuous-ambient-tensor hypothesis of
+  `MPSTensor.ExactMPSGroundPath` is now removed by the source-faithful pointwise
+  predicates `MPSTensor.PointwiseExactMPSGroundPath` and
+  `MPSTensor.IsSamePointwiseExactMPSGappedPhase` in
+  `TNLean/MPS/Symmetry/SPTClassification/PointwiseExactMPSPhase.lean`, with full
+  classification `MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous`
+  and `MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous_of_character`
+  (resolving `docs/paper-gaps/spc11_spt_classification_continuous_realization.tex`);
   the obstruction to using raw tensor continuity alone is documented in
   `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 
@@ -3238,20 +3257,30 @@ involve no boundary.
   - `TNLean.MPS.MPOExactGroundPathClass.MPOSymmetricGappedInteractionPath` and
     `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath` in
     `TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/MPOExactGroundPathClass.lean`;
+  - `TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath` in
+    `TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/MPOPointwiseGroundPathClass.lean`;
   - `MPOTensor.ActionLMatrixGaugeEquiv` and
     `MPOTensor.UnitaryActionLMatrixGaugeEquiv` in
     `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/ActionLMatrixGaugeEquiv.lean`.
 - **Meaning:**
   - `GappedMPSGroundLinePath` packages a symmetry-free uniformly gapped
     nearest-neighbour Hamiltonian path together with an exact MPS
-    realization of its unique ground lines (without assuming continuity of the
-    interaction or ambient tensors), supplying uniform Gaussian filtering
-    and exponential window clustering for both on-site and MPO-symmetric paths.
+    realization of its unique ground lines ($N \ge 2$, without assuming
+    continuity of the interaction or ambient tensors), supplying uniform
+    Gaussian filtering and exponential window clustering for both on-site and
+    MPO-symmetric paths.
   - `MPOExactMPSGroundPath` equips a uniformly gapped Hamiltonian path commuting
     with a normal MPO representation of a finite group with a continuous exact
     MPS ground-line realization (allowing varying minimal bond dimensions),
     enabling `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`
     and the blocking-invariant controlled-`Z` phase obstruction in
+    `ControlledZCombinedPhaseObstruction.lean`.
+  - `MPOPointwiseNormalMPSGroundPath` removes both the continuous ambient tensor
+    family and all $N = 1$ ray/nonvanishing hypotheses from
+    `MPOExactMPSGroundPath`, requiring only pointwise normal bounded-bond
+    ground-line representatives for $N \ge 2$ and yielding
+    `TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`
+    and the pointwise controlled-`Z` obstructions in
     `ControlledZCombinedPhaseObstruction.lean`.
   - `ActionLMatrixGaugeEquiv` and `UnitaryActionLMatrixGaugeEquiv` state
     multiplicity-gauge (respectively, unitary multiplicity-gauge) equivalence of
@@ -3262,13 +3291,13 @@ involve no boundary.
   interpolation).
 - **Sanctioned bridges:**
   `MPSTensor.ExactMPSGroundPath.toGappedMPSGroundLinePath`,
-  `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`, and
+  `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.toPointwise`,
+  `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`,
+  `TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`, and
   `MPSTensor.MPOSymmetry.jointPolar_mixedPath_of_actionLMatrixGaugeEquiv`.
-- **Caveat:** `MPOExactMPSGroundPath` assumes a continuous ambient exact MPS
-  realization of the ground lines ($N \ge 2$) along the path with nonvanishing
-  periodic vectors at every positive ring length ($N \ge 1$, including $N = 1$)
-  and a pointwise normal representative of bounded bond dimension at every
-  parameter $t \in [0, 1]$ (documented in
+- **Caveat:** `MPOPointwiseNormalMPSGroundPath` still assumes pointwise bounded-bond
+  normal MPS ground lines ($N \ge 2$) along the interior of the path; removing
+  the interior exact-MPS hypothesis altogether remains open (documented in
   `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`).
 
 ## Exact circuits with initialized auxiliaries

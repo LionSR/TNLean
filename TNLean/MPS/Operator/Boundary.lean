@@ -28,5 +28,6 @@ import TNLean.MPS.Operator.Boundary.PreBialgebraDualAntipodeModels
 import TNLean.MPS.Operator.Boundary.PreBialgebraDualHaar
 import TNLean.MPS.Operator.Boundary.PreBialgebraDualPairGroupoid
 import TNLean.MPS.Operator.Boundary.PreBialgebraDualWeakHopf
+import TNLean.MPS.Operator.Boundary.PreBialgebraDualWeakHopfAxioms
 import TNLean.MPS.Operator.Boundary.PreBialgebraDualWordSpan
 import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation

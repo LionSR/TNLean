@@ -24,9 +24,10 @@ PGVWC07, arXiv:quant-ph/0608197, lines 2090–2097, applied to the W vector
 of the review arXiv:2011.12127, Appendix A, lines 2348–2362. Every positive-length
 W representation also supplies primitive sectors after blocking by `gcd N D!`, with
 common injectivity length `max 1 (D² + 2D - 3)` in the blocked alphabet via Shitov's
-quadratic quantum Wielandt bound. The factorial blocking cost does not yield a
-polynomial bound at arbitrary smooth composite lengths; see
-`docs/paper-gaps/rmp_w_state_ti_bound.tex`.
+quadratic quantum Wielandt bound. The factorial blocking cost does not yield a polynomial bound
+at arbitrary smooth composite lengths; the unconditional cubic bound `N < 36 D³`
+(`D = Ω(N^{1/3})`) is proved without common-multiple blocking in `WStatePolynomialBound`,
+resolving `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
 -/
 
 open MPTensor

@@ -880,96 +880,59 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 
 \begin{theorem}[Classification along symmetric MPS parent-Hamiltonian paths]
     \label{thm:spt_classification}
-    \notready
-    \uses{def:is_same_spt_phase,def:h2_cx}
-    For $p=0,1$, let $A_p$ be an injective MPS tensor whose parent Hamiltonian
-    $H_p$ has a unique ground state and is symmetric under a unitary
-    representation $U^p$ of $G$ on $\mc H_p$. Choose the endpoint phase
-    gauges. After a common finite blocking, the embedded endpoints are joined
-    by a continuous, uniformly gapped, symmetric path of translationally
-    invariant two-site Hamiltonians whose ground states are unique and are
-    MPS if and only if their virtual projective representations determine
-    the same class in $H^2(G,\mathrm U(1))$.
-
-    More precisely, for the forward construction there exist a path-sector
-    Hilbert space $\mc H_{\mathrm{path}}$ and a linear representation
-    $U^{\mathrm{path}}$ such that the endpoints embed into
+    \lean{MPSTensor.IsSamePointwiseExactMPSGappedPhase.cohomologousTo,
+        MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous,
+        MPSTensor.isSamePointwiseExactMPSGappedPhase_iff_cohomologous_of_character}
+    \leanok
+    \uses{def:spt_pointwise_exact_mps_gapped_phase,def:h2_cx}
+    For $p=0,1$, let $A_p$ be a one-site injective MPS tensor of positive bond
+    dimension whose parent Hamiltonian $H_p$ is symmetric under a unitary
+    representation $U^p$ of $G$ on $\mc H_p$, with virtual projective
+    representation $V^p$ satisfying
     \begin{align}
-        \mc H & =\mc H_0\oplus\mc H_1\oplus\mc H_{\mathrm{path}}, &
-        U_g   & =U_g^0\oplus U_g^1\oplus U_g^{\mathrm{path}}.
+        \sum_j\bigl(U^p_g\bigr)_{ij}A_p^j
+         & =\chi_p(g)\,V^p_{g^{-1}}A_p^i\bigl(V^p_{g^{-1}}\bigr)^{-1}
         \notag
     \end{align}
-    The converse quantifies over such Hamiltonian paths. Continuity of the
-    tensors along the path is a step of the source argument, derived from the
-    gap, and not a hypothesis \cite[Section~II.F.2]{Schuch2011Phases}.
+    for unit-modulus characters $\chi_p:G\to\C$ (in particular $\chi_p=1$ for
+    exact covariance). After a common finite blocking, orthogonal isometric
+    inclusions into a common unitary representation
+    $U_g=U_g^0\oplus U_g^1\oplus U_g^{\mathrm{path}}$ on
+    $\mc H=\mc H_0\oplus\mc H_1\oplus\mc H_{\mathrm{path}}$, and endpoint
+    phase-gauge choices, the canonical two-site parents of the embedded
+    endpoints are joined by a continuous, uniformly gapped, symmetric path of
+    translation-invariant two-site Hamiltonians whose unique finite-ring
+    ground states ($N\ge 2$) are represented pointwise by bounded-bond
+    one-site injective MPS tensors (Definition~\ref{def:spt_pointwise_exact_mps_gapped_phase},
+    with no continuity assumed on the path tensors) if and only if the factor
+    systems of $V^0$ and $V^1$ determine the same class in $H^2(G,\C^\times)$.
 
-    The injective endpoint domain is the source convention of standard form
-    after blocking. The forward direction is proved in full. The converse is
-    proved for paths whose ground states admit a continuous tensor
-    realization of bounded bond dimension
-    (Theorem~\ref{thm:spt_exact_phase_injective_classification} and
-    Corollary~\ref{cor:spt_exact_phase_injective_character_classification}).
-    The converse without that realization remains open
+    This formalizes \cite[Sections~II.C and~II.F.2]{Schuch2011Phases} without
+    assuming a continuous ambient tensor realization along the path, resolving
     \cite{gap:spc11_spt_classification_continuous_realization}.
 \end{theorem}
 
-\begin{proof}
-    \uses{thm:spt_exact_phase_injective_classification,cor:spt_exact_phase_injective_character_classification}
-    First deform each blocked injective MPS to its isometric form; the
-    deformation preserves the symmetry relation
-    \begin{align}
-        U_g\mc P & =\mc P(V_g\otimes\overline{V_g}).
-        \notag
-    \end{align}
-    The uniform gap makes each finite-ring ground line continuous in the
-    path parameter; the source then chooses the tensors continuously.
-    On an interval where the minimal injective bond dimension is fixed,
-    continuous tensors with exact symmetry admit continuous virtual gauges
-    by Lemma~\ref{thm:spt_tensor_path_class_invariance}. Their factor
-    systems have constant cohomology class by the determinant argument.
-    Symmetry of a unique ground-state line initially gives a scalar action;
-    its character must first be removed by a fixed physical phase gauge.
-    To handle changes of minimal bond dimension, the physical gap gives
-    ordinary connected exponential clustering. Pass the actual finite-ring
-    correlators to their limiting contractions, normalize each minimal
-    representative to a trace-preserving gauge, and use the eigenvalue
-    observables to obtain a common transfer bound below one. Compactness
-    and restriction to the invariant bond subspace surviving the limit then
-    give one class along the path, as in
-    Theorem~\ref{thm:spt_exact_ground_physical_class}.
-
-    Conversely, let the endpoint isometric forms have virtual actions
-    $V_g^0$ and $V_g^1$ in the same cohomology class.  Embed their bond spaces
-    into the direct sum and interpolate between the maximally entangled bonds
-    by
-    % Local fix: the second range ends at D_0+D_1, not D_1; see
-    % docs/paper-gaps/spc11_spt_interpolation_upper_range.tex.
-    \begin{align}
-        |\omega(\gamma)\rangle
-         & =(1-\gamma)\sum_{i=1}^{D_0}|i,i\rangle
-        +\gamma\sum_{i=D_0+1}^{D_0+D_1}|i,i\rangle.
-        \notag
-    \end{align}
-    The commuting parent Hamiltonians along this interpolation remain gapped,
-    with the uniform spectral estimate of Lemma~\ref{lem:spt_independent_bond_gap}.
-    Their symmetry is
-    \begin{align}
-        (V_g^0\oplus V_g^1)\otimes
-        (\overline{V_g^0}\oplus\overline{V_g^1})
-         & =\widehat U_g^0\oplus\widehat U_g^1
-        \oplus\widehat U_g^{\mathrm{path}},    \\
-        \widehat U_g^{\mathrm{path}}
-         & =(V_g^0\otimes\overline{V_g^1})
-        \oplus(V_g^1\otimes\overline{V_g^0}).
-        \notag
-    \end{align}
-    Equality of the cohomology classes is exactly what makes the cross-term
-    action $\widehat U^{\mathrm{path}}$ a linear representation.  Conjugating
-    back by the endpoint isometries gives the common direct-sum physical
-    representation and the required symmetric gapped path.
-    % Actual endpoint embeddings and the exactly covariant injective interaction path are proved.
-    % The unrestricted varying-support converse remains open.
-    % The injective polar deformation is proved separately above.
+\begin{proof}\leanok
+    \uses{def:spt_pointwise_exact_mps_gapped_phase,thm:spt_pointwise_ground_physical_class,thm:spt_exact_phase_forward,lem:spt_periodic_ray_virtual_class}
+    For the forward direction with exact covariance ($\chi_0=\chi_1=1$), the
+    direct-sum polar and fixed-point interpolation
+    (Theorem~\ref{thm:spt_exact_phase_forward}) produces a continuous exact MPS
+    gapped phase, which forgets to a pointwise exact MPS gapped phase
+    (Definition~\ref{def:spt_pointwise_exact_mps_gapped_phase}). For the
+    converse, let $B_0,B_1$ be the blocked, isometrically included endpoints.
+    Blocking and isometric physical inclusion preserve one-site injectivity
+    and transport the virtual projective representations $V^0,V^1$ after
+    removing the endpoint phase-gauge characters. At $\gamma=0,1$, the unique
+    zero-energy ground line of the canonical two-site parent of $B_p$ coincides
+    with the ground line of the pointwise representative $A_p'$ supplied by
+    Theorem~\ref{thm:spt_pointwise_ground_physical_class} for all $N\ge 2$;
+    equality of two- and three-site traces promotes this to equality of all
+    positive-length periodic rays, so
+    Lemma~\ref{lem:spt_periodic_ray_virtual_class} identifies the class of
+    $V^p$ with the common class along the path. For general endpoint characters
+    $\chi_0,\chi_1$, replacing $U^p_g$ by $\chi_p(g)^{-1}U^p_g$ reduces to the
+    exact-covariance case by endpoint character-rephasing invariance
+    (Definition~\ref{def:spt_pointwise_exact_mps_gapped_phase}).
 \end{proof}
 
 \begin{theorem}[Virtual-boundary nondecay for injective MPV-symmetric tensors]%
