@@ -179,10 +179,10 @@ injectivity condition together with the local inverse it provides.
     common physical dimension. Write $D_{i,e}$ for the bond dimension of $A_i$ at
     edge $e$. For any amplitudes $c_i\in\mathbb C$ there is a tensor $T$ on that
     graph with the same physical dimension and
-    \[
-        D_{T,e}=\sum_i D_{i,e},
-        \qquad \Coeff_T(\sigma)=\sum_i c_i\Coeff_{A_i}(\sigma).
-    \]
+    \begin{align}
+        D_{T,e} & =\sum_i D_{i,e},
+        \qquad \Coeff_T(\sigma)=\sum_i c_i\Coeff_{A_i}(\sigma). \notag
+    \end{align}
 \end{theorem}
 \begin{proof}
     \leanok
@@ -216,10 +216,10 @@ injectivity condition together with the local inverse it provides.
     branch labels. Suppose that for each $i\in J$ and $j\ne i$ there is a
     Hermitian operator $P$ on $R^c$ with $C_iP=C_i$ and $C_jP=0$.
     Writing $\rho_R(u)=\operatorname{Tr}_{R^c}|u\rangle\langle u|$, one has
-    \[
+    \begin{align}
         \rho_R\!\left(\sum_i u_i\right)
-        =\sum_{i\in J}\rho_R(u_i)+\rho_R\!\left(\sum_{j\notin J}u_j\right).
-    \]
+         & =\sum_{i\in J}\rho_R(u_i)+\rho_R\!\left(\sum_{j\notin J}u_j\right). \notag
+    \end{align}
     Distinct basis symbols fixed by two branches at a common site of $R^c$
     provide such a separating operator. Unit branches are globally orthonormal if
     every pair admits such a record for some region.
@@ -234,7 +234,11 @@ injectivity condition together with the local inverse it provides.
     \end{align}
     which is Hermitian and satisfies $C_iP=C_i$ and $C_jP=0$. For any separating operator,
     $C_iC_j^*=C_iPC_j^*=C_i(C_jP)^*=0$.
-    Its trace is the global overlap. Taking adjoints gives $C_jC_i^*=0$.
+    With the inner product conjugate-linear in its first argument,
+    \begin{align}
+        \operatorname{tr}(C_i C_j^*) & = \sum_\sigma \overline{u_j(\sigma)}u_i(\sigma)
+        = \langle u_j,u_i\rangle . \notag
+    \end{align} Taking adjoints gives $C_jC_i^*=0$.
     Expanding the Gram matrix of
     $\sum_i C_i$ now leaves the stated diagonal terms and the Gram matrix of
     $\sum_{j\notin J}C_j$. The latter is positive semidefinite.
@@ -250,11 +254,11 @@ injectivity condition together with the local inverse it provides.
     The single tensor representing $u=\sum_i c_i u_i$ has unit norm. For each
     test region $R$, choose $J_R$ satisfying the exterior record condition.
     Then every test obeys the full trace-norm bound
-    \[
+    \begin{align}
         \|\rho_R(u)-\rho_R(\Omega)\|_1
-        \leq \sum_{i\in J_R}p_i\|\rho_R(u_i)-\rho_R(\Omega)\|_1
-        +2\sum_{j\notin J_R}p_j .
-    \]
+         & \leq \sum_{i\in J_R}p_i\|\rho_R(u_i)-\rho_R(\Omega)\|_1
+        +2\sum_{j\notin J_R}p_j . \notag
+    \end{align}
     For $N>0$ equally weighted branches with exact marginals on $J_R$, the
     bound is $2(N-|J_R|)/N$.
 \end{theorem}
