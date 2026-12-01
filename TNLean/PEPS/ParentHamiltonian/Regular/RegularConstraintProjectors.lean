@@ -73,26 +73,9 @@ theorem regularGlobalConstraint_isStarProjection (i : V ⊕ Edge Γ ⊕ Finset V
   · exact regularRegionEdgeAverage_isStarProjection Finset.univ e
   · exact regularGlobalRegionFlatProjector_isStarProjection R
 
-/-- A finite product of the concrete commuting constraints is an orthogonal projector. -/
-theorem regularGlobalConstraint_list_prod_isStarProjection
-    (l : List (V ⊕ Edge Γ ⊕ Finset V)) :
-    IsStarProjection (l.map (regularGlobalConstraint (G := G))).prod := by
-  induction l with
-  | nil => exact IsStarProjection.one _
-  | cons i l ih =>
-    simp only [List.map_cons, List.prod_cons]
-    apply (regularGlobalConstraint_isStarProjection i).mul ih
-    apply Commute.list_prod_right
-    intro a ha
-    obtain ⟨j, -, rfl⟩ := List.mem_map.mp ha
-    exact regularGlobalConstraint_commute i j
-
-/-- The concrete virtual regional constraint is an orthogonal projector. -/
-theorem regularGlobalRegionConstraint_isStarProjection (R : Finset V) :
-    IsStarProjection (regularGlobalRegionConstraint (Γ := Γ) (G := G) R) :=
-  regularGlobalConstraint_list_prod_isStarProjection _
-
-private theorem mulVec_mul_eq_self_iff {ι : Type*} [Fintype ι]
+/-- For two commuting idempotent matrices, a vector is fixed by their product if and only if
+it is fixed by each factor. -/
+theorem mulVec_mul_eq_self_iff_of_commute {ι : Type*} [Fintype ι]
     {P Q : Matrix ι ι ℂ} (hP : P * P = P) (hQ : Q * Q = Q) (hPQ : Commute P Q)
     (x : ι → ℂ) : (P * Q) *ᵥ x = x ↔ P *ᵥ x = x ∧ Q *ᵥ x = x := by
   constructor
@@ -108,26 +91,56 @@ private theorem mulVec_mul_eq_self_iff {ι : Type*} [Fintype ι]
   · rintro ⟨hP, hQ⟩
     rw [← Matrix.mulVec_mulVec, hQ, hP]
 
+/-- A finite product of pairwise-commuting orthogonal projectors is an orthogonal projector. -/
+theorem list_prod_isStarProjection_of_commute {α ι : Type*} [Fintype ι] [DecidableEq ι]
+    (l : List α) (f : α → Matrix ι ι ℂ)
+    (hp : ∀ a, IsStarProjection (f a)) (hc : ∀ a b, Commute (f a) (f b)) :
+    IsStarProjection (l.map f).prod := by
+  induction l with
+  | nil => exact IsStarProjection.one _
+  | cons a l ih =>
+    simp only [List.map_cons, List.prod_cons]
+    refine (hp a).mul ih (Commute.list_prod_right _ _ fun _ hm => ?_)
+    obtain ⟨b, -, rfl⟩ := List.mem_map.mp hm
+    exact hc a b
+
+/-- A finite product of pairwise-commuting orthogonal projectors fixes precisely the vectors
+fixed by every listed projector. -/
+theorem list_prod_mulVec_eq_self_iff_of_commute {α ι : Type*} [Fintype ι] [DecidableEq ι]
+    (l : List α) (f : α → Matrix ι ι ℂ)
+    (hp : ∀ a, IsStarProjection (f a)) (hc : ∀ a b, Commute (f a) (f b)) (x : ι → ℂ) :
+    (l.map f).prod *ᵥ x = x ↔ ∀ a ∈ l, f a *ᵥ x = x := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    simp only [List.map_cons, List.prod_cons]
+    have hcomm : Commute (f a) (l.map f).prod := Commute.list_prod_right _ _ fun _ hm => by
+      obtain ⟨b, -, rfl⟩ := List.mem_map.mp hm
+      exact hc a b
+    rw [mulVec_mul_eq_self_iff_of_commute (hp a).isIdempotentElem.eq
+      (list_prod_isStarProjection_of_commute l f hp hc).isIdempotentElem.eq hcomm, ih]
+    simp
+
+/-- A finite product of the concrete commuting constraints is an orthogonal projector. -/
+theorem regularGlobalConstraint_list_prod_isStarProjection
+    (l : List (V ⊕ Edge Γ ⊕ Finset V)) :
+    IsStarProjection (l.map (regularGlobalConstraint (G := G))).prod :=
+  list_prod_isStarProjection_of_commute l (regularGlobalConstraint (G := G))
+    regularGlobalConstraint_isStarProjection regularGlobalConstraint_commute
+
+/-- The concrete virtual regional constraint is an orthogonal projector. -/
+theorem regularGlobalRegionConstraint_isStarProjection (R : Finset V) :
+    IsStarProjection (regularGlobalRegionConstraint (Γ := Γ) (G := G) R) :=
+  regularGlobalConstraint_list_prod_isStarProjection _
+
 /-- The product fixes precisely the vectors fixed by every listed constraint. -/
 theorem regularGlobalConstraint_list_prod_mulVec_eq_self_iff
     (l : List (V ⊕ Edge Γ ⊕ Finset V))
     (x : RegionHalfEdgeConfig (Γ := Γ) G Finset.univ → ℂ) :
     (l.map (regularGlobalConstraint (G := G))).prod *ᵥ x = x ↔
-      ∀ i ∈ l, regularGlobalConstraint (G := G) i *ᵥ x = x := by
-  induction l with
-  | nil => simp
-  | cons i l ih =>
-    simp only [List.map_cons, List.prod_cons]
-    have hc : Commute (regularGlobalConstraint (G := G) i)
-        (l.map (regularGlobalConstraint (G := G))).prod := by
-      apply Commute.list_prod_right
-      intro a ha
-      obtain ⟨j, -, rfl⟩ := List.mem_map.mp ha
-      exact regularGlobalConstraint_commute i j
-    rw [mulVec_mul_eq_self_iff
-      (regularGlobalConstraint_isStarProjection i).isIdempotentElem.eq
-      (regularGlobalConstraint_list_prod_isStarProjection l).isIdempotentElem.eq hc, ih]
-    simp
+      ∀ i ∈ l, regularGlobalConstraint (G := G) i *ᵥ x = x :=
+  list_prod_mulVec_eq_self_iff_of_commute l (regularGlobalConstraint (G := G))
+    regularGlobalConstraint_isStarProjection regularGlobalConstraint_commute x
 
 /-- The virtual regional projector fixes exactly the vectors obeying its
 vertex, internal-edge and flat-support constraints. -/

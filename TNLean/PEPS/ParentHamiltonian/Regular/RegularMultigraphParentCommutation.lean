@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
 import TNLean.PEPS.ParentHamiltonian.Placement.ProductSiteProjectorCommutation
+import TNLean.PEPS.ParentHamiltonian.Regular.RegularConstraintProjectors
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularIsometricSiteImages
 import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 import TNLean.PEPS.ParentHamiltonian.GInjective.GIsometricParentHamiltonian
@@ -108,28 +109,13 @@ private lemma comm_permAvg {φ ψ : G →* Equiv.Perm ι} (h : ∀ g k, Commute 
     Commute (permAvg φ) (permAvg ψ) :=
   Commute.smul_left (Commute.smul_right (Commute.sum_left _ _ _ fun g _ =>
     Commute.sum_right _ _ _ fun k _ => (h g k).map (Matrix.permMatrixHom (R := ℂ))) _) _
-omit [DecidableEq ι] in
-private lemma mulVec_mul_fix {P Q : Matrix ι ι ℂ} (hP : P * P = P) (hQ : Q * Q = Q)
-    (hPQ : Commute P Q) (x : ι → ℂ) : (P * Q) *ᵥ x = x ↔ P *ᵥ x = x ∧ Q *ᵥ x = x :=
-  ⟨fun h => ⟨by conv_lhs => rw [← h]; rw [Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hP, h],
-    by conv_lhs => rw [← h]
-       rw [Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hPQ.symm.eq, Matrix.mul_assoc, hQ, h]⟩,
-   fun ⟨hp, hq⟩ => by rw [← Matrix.mulVec_mulVec, hq, hp]⟩
 private lemma finsetMatProd_proj_fix (s : Finset α) (f : α → Matrix ι ι ℂ)
     (hp : ∀ a, IsStarProjection (f a)) (hc : ∀ a b, Commute (f a) (f b)) :
     IsStarProjection (finsetMatProd s f) ∧
-      ∀ x, finsetMatProd s f *ᵥ x = x ↔ ∀ a ∈ s, f a *ᵥ x = x := by
-  have hlist (l : List α) : IsStarProjection (l.map f).prod ∧
-      ∀ x, (l.map f).prod *ᵥ x = x ↔ ∀ a ∈ l, f a *ᵥ x = x := by
-    induction l with
-    | nil => exact ⟨IsStarProjection.one _, fun _ => by simp⟩
-    | cons a l ih =>
-      have hc' : Commute (f a) (l.map f).prod := Commute.list_prod_right _ _ fun _ hm =>
-        let ⟨b, _, h⟩ := List.mem_map.mp hm; h ▸ hc a b
-      refine ⟨by rw [List.map_cons, List.prod_cons]; exact (hp a).mul ih.1 hc', fun x => ?_⟩
-      rw [List.map_cons, List.prod_cons, mulVec_mul_fix (hp a).isIdempotentElem.eq
-        ih.1.isIdempotentElem.eq hc', ih.2 x]; simp
-  simpa [finsetMatProd] using hlist s.toList
+      ∀ x, finsetMatProd s f *ᵥ x = x ↔ ∀ a ∈ s, f a *ᵥ x = x :=
+  ⟨list_prod_isStarProjection_of_commute s.toList f hp hc,
+    fun x => by simpa [finsetMatProd] using
+      list_prod_mulVec_eq_self_iff_of_commute s.toList f hp hc x⟩
 private lemma finsetMatProd_comm_r (M : Matrix ι ι ℂ) (s : Finset α)
     (f : α → Matrix ι ι ℂ) (h : ∀ a, Commute M (f a)) : Commute M (finsetMatProd s f) :=
   Commute.list_prod_right _ _ fun _ ha => let ⟨a, _, e⟩ := List.mem_map.mp ha; e ▸ h a
@@ -254,9 +240,11 @@ theorem multigraphRegionConstraint_mulVec_eq_self_iff (R : Finset V)
   obtain ⟨hE, hfixE⟩ := finsetMatProd_proj_fix (intSet R) eAvg (fun _ => isStarProj_permAvg _)
     (edgeAvg_comm (E := E) (G := G))
   have hVE := finsetMatProd_comm R vAvg (intSet R) eAvg (vertexAvg_comm_edgeAvg tail head)
-  rw [multigraphRegionConstraint, mulVec_mul_fix (hV.mul hE hVE).isIdempotentElem.eq
-    (flatProj_isStarProj tail head R).isIdempotentElem.eq (comm_flat tail head R),
-    mulVec_mul_fix hV.isIdempotentElem.eq hE.isIdempotentElem.eq hVE, and_assoc, hfixV x, hfixE x]
+  rw [multigraphRegionConstraint,
+    mulVec_mul_eq_self_iff_of_commute (hV.mul hE hVE).isIdempotentElem.eq
+      (flatProj_isStarProj tail head R).isIdempotentElem.eq (comm_flat tail head R),
+    mulVec_mul_eq_self_iff_of_commute hV.isIdempotentElem.eq hE.isIdempotentElem.eq hVE,
+    and_assoc, hfixV x, hfixE x]
   simp only [internalEdgeSet, Finset.mem_filter, Finset.mem_univ, true_and, and_imp,
     multigraphVertexAverage, multigraphEdgeAverage, permAvg_fix]
   refine and_congr Iff.rfl (and_congr Iff.rfl ?_)

@@ -172,7 +172,10 @@ satisfying $L_kT_r=T_rL_k$.
 
 \begin{lemma}[Orthogonal regional constraints]%
     \label{thm:peps_ambient_regional_constraint_projection}
-    \lean{TNLean.PEPS.regularRegionEdgeAverage_isStarProjection,
+    \lean{TNLean.PEPS.mulVec_mul_eq_self_iff_of_commute,
+        TNLean.PEPS.list_prod_isStarProjection_of_commute,
+        TNLean.PEPS.list_prod_mulVec_eq_self_iff_of_commute,
+        TNLean.PEPS.regularRegionEdgeAverage_isStarProjection,
         TNLean.PEPS.regularRegionEdgeAverage_mul_self,
         TNLean.PEPS.regularRegionEdgeAverage_isHermitian,
         TNLean.PEPS.regularRegionFlatProjector_isStarProjection,
@@ -185,7 +188,7 @@ satisfying $L_kT_r=T_rL_k$.
         TNLean.PEPS.regularGlobalRegionConstraint_mulVec_eq_self_iff}
     \leanok
     \uses{def:peps_ambient_regional_constraints}
-    The operators $B_{R,e}$, $D_R$, every $C_i$, every finite product $C_{i_1}\cdots C_{i_n}$, and $Q_R$ in (\ref{eq:peps_ambient_regional_constraint}) are orthogonal projectors, with
+    For any commuting idempotents $P,Q$, $(PQ)x=x$ holds if and only if $Px=x$ and $Qx=x$, and any finite product of pairwise-commuting orthogonal projectors is an orthogonal projector fixing precisely the intersection of their fixed spaces. In particular, the operators $B_{R,e}$, $D_R$, every $C_i$, every finite product $C_{i_1}\cdots C_{i_n}$, and $Q_R$ in (\ref{eq:peps_ambient_regional_constraint}) are orthogonal projectors, with
     \begin{align}
         \operatorname{ran}(C_{i_1}\cdots C_{i_n}) & =\bigcap_{j=1}^n\ker(C_{i_j}-I),                                                  &
         \operatorname{ran}Q_R                     & =\bigcap_{v\in R}\ker(A_v-I)\cap\bigcap_{e\subseteq R}\ker(B_e-I)\cap\ker(D_R-I).

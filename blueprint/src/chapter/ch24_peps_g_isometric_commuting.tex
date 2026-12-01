@@ -273,6 +273,7 @@ $v(e,0)=s(e)$ and $v(e,1)=t(e)$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
+    \uses{thm:peps_ambient_regional_constraint_projection}
     When $s(e)=t(e)\in R$, (\ref{eq:peps_mg_flat}) gives
     $k_{s(e)}^{-1}\alpha(e,0)=k_{s(e)}^{-1}\alpha(e,1)$, so left cancellation
     yields $\alpha(e,0)=\alpha(e,1)$. By (\ref{eq:peps_mg_actions}),
@@ -426,13 +427,31 @@ $v(e,0)=s(e)$ and $v(e,1)=t(e)$.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:peps_multigraph_isometric_parents_commute}
-    At each site $v$, the four-incidence bijection of
-    Definition~\ref{def:peps_dual_collar} induces a unitary coordinate
-    equivalence intertwining the multigraph regular leg representation with
-    the left-regular four-leg representation of
-    Definition~\ref{def:peps_torus_regular_coordinates}, transporting
-    $G$-isometry to the labelled torus multigraph.
-    Theorem~\ref{thm:peps_multigraph_isometric_parents_commute} then applies.
+    At each site $v$, let $e_v:G^{\operatorname{Inc}(v)}\xrightarrow{\sim}G^4$ be
+    the four-incidence bijection of Definition~\ref{def:peps_dual_collar}, and
+    define the coordinate pullback $\Phi_v(x)(c)=x(e_v^{-1}(c))$ on
+    $\mathbb{C}^{G^{\operatorname{Inc}(v)}}\xrightarrow{\sim}\mathbb{C}^{G^4}$.
+    Because $e_v$ commutes with diagonal left multiplication by $g^{-1}$, the
+    map $\Phi_v$ intertwines the multigraph regular leg action
+    $\rho_{\mathrm{mg}}$ with the left-regular four-leg action $\rho_4$ of
+    Definition~\ref{def:peps_torus_regular_coordinates}, factors the multigraph
+    site map as $A_v^{\mathrm{mg}}=A_v\circ\Phi_v$, and preserves the Euclidean
+    inner product:
+    \begin{align}
+        \Phi_v\bigl(\rho_{\mathrm{mg}}(g)x\bigr)
+         & =\rho_4(g)\Phi_v(x), &
+        \langle\Phi_v(x),\Phi_v(y)\rangle
+         & =\langle x,y\rangle.
+        \label{eq:peps_torus_multigraph_intertwine}
+    \end{align}
+    For invariant vectors $x,y$, (\ref{eq:peps_torus_multigraph_intertwine})
+    gives
+    $\langle A_v^{\mathrm{mg}}x,A_v^{\mathrm{mg}}y\rangle
+        =\langle A_v\Phi_v(x),A_v\Phi_v(y)\rangle
+        =c_v\langle\Phi_v(x),\Phi_v(y)\rangle=c_v\langle x,y\rangle$,
+    transporting regular $G$-isometry to every site of the labelled torus
+    multigraph. Theorem~\ref{thm:peps_multigraph_isometric_parents_commute}
+    then applies.
 \end{proof}
 
 \begin{corollary}[Commuting parent Hamiltonians on all positive-period cycle multigraphs]%
