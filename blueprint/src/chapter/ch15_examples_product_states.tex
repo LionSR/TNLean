@@ -110,7 +110,7 @@ translation-invariant specialization and its periodic closure.
     \lean{AffineQubitChain.propagatedParameter, AffineQubitChain.propagatedParameter_zero,
         AffineQubitChain.propagatedParameter_succ, AffineQubitChain.productState,
         AffineQubitChain.IsPinned, AffineQubitChain.SatisfiesBonds,
-        AffineQubitChain.SatisfiesOutputComparison}
+        AffineQubitChain.SatisfiesOutputComparison, AffineQubitChain.outputProduct}
     \leanok
     \uses{def:product_state_tensor}
     On a chain of $n+1$ qubits pin the first spin to the line of
@@ -120,7 +120,8 @@ translation-invariant specialization and its periodic closure.
     choice of the spectator spins. Put $z_{i+1}=s_i+r_i z_i$ and
     $v=\bigotimes_{i=0}^n(\ket{0}+z_i\ket{1})$.
     A comparison of two outputs tests the bra $\bra{01}-\bra{10}$
-    across their final sites.
+    across their final sites. For output parameters $z,w$, the unnormalized
+    two-spin product has coefficient $(1,z)_i(1,w)_j$ at $(i,j)$.
 \end{definition}
 
 \begin{theorem}[Ground line of a pinned affine chain]\label{thm:affine_qubit_ground_line}
@@ -158,4 +159,20 @@ translation-invariant specialization and its periodic closure.
     scalar times the difference of the final parameters. Equality of
     those parameters makes the same coefficient vanish for every
     configuration of the other spins.
+\end{proof}
+
+\begin{lemma}[Energy of the output comparison]\label{lem:affine_qubit_comparison_energy}
+    \lean{AffineQubitChain.rayleighQuotient_outputProduct}
+    \leanok
+    \uses{def:affine_qubit_constraints}
+    On the product of the two spinors with parameters $z,w\in\mathbb C$,
+    the normalized expectation of the antisymmetric projector is
+    \[
+       \frac{|w-z|^2}{2(1+|z|^2)(1+|w|^2)}.
+    \]
+\end{lemma}
+\begin{proof}
+    \leanok
+    Contract the product with $(\bra{01}-\bra{10})/\sqrt{2}$, square its
+    modulus, and divide by the squared norm of the product.
 \end{proof}

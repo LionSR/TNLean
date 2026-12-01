@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Algebra.Kronecker.MaximallyEntangled
 import QICLean.ManyBody.Sites.Product.ProductVector
 
 /-!
@@ -73,7 +74,7 @@ theorem IsPinned.tail {n : ℕ} {s r : Fin (n + 1) → ℂ} {z : ℂ}
   rw [hb.1 w, hp (Fin.cons 0 w)]
   ring
 
-@[simp] private theorem cons_zero {n : ℕ} :
+@[simp] private theorem cons_zero_zero {n : ℕ} :
     Fin.cons (α := fun _ : Fin (n + 1) ↦ Fin 2) 0 0 = 0 := by
   ext i
   refine Fin.cases ?_ (fun j ↦ ?_) i <;> simp
@@ -90,9 +91,9 @@ private theorem eq_mul_productState_of_pinned {n : ℕ} (z : Fin (n + 1) → ℂ
     have hu : u = 0 := Subsingleton.elim _ _
     subst u
     have hsingle := hp (0 : Fin 0 → Fin 2)
-    rw [cons_zero] at hsingle
+    rw [cons_zero_zero] at hsingle
     rcases (show b = 0 ∨ b = 1 by omega) with rfl | rfl
-    · rw [cons_zero]
+    · rw [cons_zero_zero]
       simp [productState, productVector]
     · rw [hsingle, productState_cons]
       simp [productState, productVector, mul_comm]
@@ -105,7 +106,7 @@ private theorem eq_mul_productState_of_pinned {n : ℕ} (z : Fin (n + 1) → ℂ
     change ψ (Fin.cons b u) = ψ 0 * productState z (Fin.cons b u)
     have hval := ih (Fin.tail z) (Fin.tail s) (Fin.tail r) (fun v ↦ ψ (Fin.cons 0 v))
       (fun i ↦ hz i.succ) hp' (hb.2 0) u
-    rw [cons_zero] at hval
+    rw [cons_zero_zero] at hval
     fin_cases b <;> simp [productState_cons, hp u, hval, mul_left_comm]
 
 private theorem pinned_bonds_smul_productState {n : ℕ} (z : Fin (n + 1) → ℂ)
@@ -208,5 +209,36 @@ theorem satisfiesOutputComparison_iff_of_pinned_bonds {m n : ℕ}
   calc
     SatisfiesOutputComparison ψ ↔ _ := Iff.of_eq (congrArg SatisfiesOutputComparison hψ)
     _ ↔ _ := (satisfiesOutputComparison_productState_iff z w _).trans (or_congr hzero Iff.rfl)
+
+open scoped Matrix
+open Matrix
+
+/-- Coefficients of the product of the two unnormalized output spinors. -/
+noncomputable def outputProduct (z w : ℂ) (p : Fin 2 × Fin 2) : ℂ :=
+  (if p.1 = 0 then 1 else z) * (if p.2 = 0 then 1 else w)
+
+private theorem re_dotProduct_antisymmetric (v : Fin 2 × Fin 2 → ℂ) :
+    (star v ⬝ᵥ (swapAntisymmetricProjection 2 *ᵥ v)).re =
+      Complex.normSq (v (0, 1) - v (1, 0)) / 2 := by
+  simp [swapAntisymmetricProjection, swapSymmetricProjection, mulVec, dotProduct,
+    Fintype.sum_prod_type, Fin.sum_univ_two, Matrix.one_apply, swapMatrix,
+    Complex.normSq_apply, Complex.mul_re, Complex.mul_im]
+  ring
+
+private theorem re_normSq_outputProduct (z w : ℂ) :
+    (star (outputProduct z w) ⬝ᵥ outputProduct z w).re =
+      (1 + Complex.normSq z) * (1 + Complex.normSq w) := by
+  simp [outputProduct, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two,
+    Complex.normSq_apply, Complex.mul_re, Complex.mul_im]
+  ring
+
+/-- Normalized expectation of the output singlet projector for two arbitrary
+affine-chain output parameters. -/
+theorem rayleighQuotient_outputProduct (z w : ℂ) :
+    (star (outputProduct z w) ⬝ᵥ (swapAntisymmetricProjection 2 *ᵥ outputProduct z w)).re /
+        (star (outputProduct z w) ⬝ᵥ outputProduct z w).re =
+      Complex.normSq (w - z) / (2 * (1 + Complex.normSq z) * (1 + Complex.normSq w)) := by
+  rw [re_dotProduct_antisymmetric, re_normSq_outputProduct]
+  simp [outputProduct, div_div, mul_assoc]
 
 end AffineQubitChain

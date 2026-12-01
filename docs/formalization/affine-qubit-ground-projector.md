@@ -6,7 +6,7 @@ I_{P/\operatorname{Tr}P}(A:B)=Lb/4\quad\text{bits}.
 $$
 The integer $L$ is unbounded along the family. The ground projector is a mixture of fully product vectors after normalization. Its two halves have orthogonal records of the same label. The construction is spatially inhomogeneous and uses finitely many local interaction types.
 
-The pinned-chain kernel and the zero-energy output comparison below are proved in [AffineQubitChain.lean](../../TNLean/MPS/Examples/AffineQubitChain.lean) and in the [product-state blueprint](../../blueprint/src/chapter/ch15_examples_product_states.tex). The gap, lattice construction, and entropy calculation are mathematical proofs in this note. [The exact finite check](../../scripts/check_affine_ground_projector.py) tests the spectral inequalities on small chains. On a two-layer 16-by-16 instance it also checks the binary rank of the complete system of classical constraints and enumerates all 256 distinct output records.
+The pinned-chain kernel, the zero-energy output comparison, and its exact expectation on two output spinors are proved in [AffineQubitChain.lean](../../TNLean/MPS/Examples/AffineQubitChain.lean) and in the [product-state blueprint](../../blueprint/src/chapter/ch15_examples_product_states.tex). The gap, lattice construction, and entropy calculation are mathematical proofs in this note. [The exact finite check](../../scripts/check_affine_ground_projector.py) tests the spectral inequalities on small chains. On a two-layer 16-by-16 instance it also checks the binary rank of the complete system of classical constraints and enumerates all 256 distinct output records.
 
 ## A comparison with a controlled energy cost
 
@@ -22,7 +22,7 @@ Join the two final qubits with the projection $Q$ onto their antisymmetric line.
 $$
 e=\frac{(z-z')^2}{2(1+z^2)(1+z'^2)}.
 $$
-In fact $K_0+Q\ge(e/6)I$. Write $w=t v+y$ with $y\perp v$. Then $e|t|^2\le2\|Qw\|^2+2\|y\|^2$ and $e\le1$, giving the estimate using $d>1/2$. If $z=z'$, adding $Q$ leaves the unique zero vector up to scalar and the gap is at least $d$.
+In fact $K_0+Q\ge(e/6)I$. Write $w=t v+y$ with $y\perp v$. Then $e|t|^2\le2\|Qw\|^2+2\|y\|^2$ and $e\le1$, giving the estimate using $d>1/2$. If $z=z'$, adding $Q$ preserves the unique ground line and the gap is at least $d$.
 
 ## Codes and nearest-neighbor layout
 
