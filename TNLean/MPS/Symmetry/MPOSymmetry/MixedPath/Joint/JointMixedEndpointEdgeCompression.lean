@@ -51,7 +51,8 @@ private theorem toEuclideanLin_mul_rect {m k n : Type*} [Fintype k] [Fintype n]
   ext x i
   simp [Matrix.ofLp_toLpLin, Matrix.toLin'_apply, Matrix.mulVec_mulVec]
 
-private theorem toEuclideanLin_one {n : Type*} [Fintype n] [DecidableEq n] :
+/-- The Euclidean linear map of the identity matrix is the identity linear endomorphism. -/
+theorem toEuclideanLin_one {n : Type*} [Fintype n] [DecidableEq n] :
     Matrix.toEuclideanLin (1 : Matrix n n ℂ) = LinearMap.id := by
   ext x i
   simp

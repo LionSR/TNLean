@@ -48,11 +48,6 @@ private theorem mem_Ioo_of_not_endpoint_gap {γ : unitInterval}
   ⟨lt_of_le_of_ne γ.property.1 (fun h ↦ hend (Or.inl h.symm)),
     lt_of_le_of_ne γ.property.2 (fun h ↦ hend (Or.inr h))⟩
 
-private theorem toEuclideanLin_one_gap {n : Type*} [Fintype n] [DecidableEq n] :
-    Matrix.toEuclideanLin (1 : Matrix n n ℂ) = LinearMap.id := by
-  ext x i
-  simp
-
 section ClosedIntervalUniformGap
 
 private theorem exists_strict_jointMixedEndpoint_open_window
@@ -186,7 +181,7 @@ theorem exists_uniform_jointMixedEndpointParentInteraction_gap
     intro μ hμ
     have hlocal : jointMixedEndpointParentInteraction A₀ A₁ γ = 1 := by
       apply Matrix.toEuclideanLin.injective
-      rw [toEuclideanLin_jointMixedEndpointParentInteraction, toEuclideanLin_one_gap]
+      rw [toEuclideanLin_jointMixedEndpointParentInteraction, toEuclideanLin_one]
       have hbot : (blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
           (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) γ) 2).range = ⊥ := by
         rw [eq_bot_iff]
@@ -200,7 +195,7 @@ theorem exists_uniform_jointMixedEndpointParentInteraction_gap
       simp only [translationInvariant_term_of_le _ hN, placeAlong_one, Finset.sum_const,
         Finset.card_univ, Fintype.card_fin]
       exact (Nat.cast_smul_eq_nsmul ℂ N (1 : Matrix _ _ ℂ)).symm
-    rw [hH, map_smul, toEuclideanLin_one_gap] at hμ
+    rw [hH, map_smul, toEuclideanLin_one] at hμ
     obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
     have heq : (N : ℂ) • v = μ • v := hv.apply_eq_smul
     have hne : ∃ σ, v σ ≠ 0 := by

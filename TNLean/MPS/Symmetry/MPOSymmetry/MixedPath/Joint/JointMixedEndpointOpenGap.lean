@@ -40,11 +40,6 @@ noncomputable section
 
 variable {d₀ d₁ r : ℕ} {D₀ D₁ : Fin r → ℕ}
 
-private theorem toEuclideanLin_one_open {n : Type*} [Fintype n] [DecidableEq n] :
-    Matrix.toEuclideanLin (1 : Matrix n n ℂ) = LinearMap.id := by
-  ext x i
-  simp
-
 private theorem physicalReindex_symm_apply {α₁ α₂ : Type*} [Fintype α₁] [Fintype α₂]
     (e : α₁ ≃ α₂) (N : ℕ) (v : EuclideanSpace ℂ (Fin N → α₁)) (τ : Fin N → α₂) :
     (physicalReindexLinearIsometryEquiv e N).symm v τ = v (fun i ↦ e.symm (τ i)) := by
@@ -244,7 +239,7 @@ theorem exists_uniform_jointMixedEndpoint_open_zero_gap
     refine ⟨3, le_rfl, 1, one_pos, fun N hN μ hμ ↦ ?_⟩
     have hlocal : jointMixedEndpointParentInteraction A₀ A₁ 0 = 1 := by
       apply Matrix.toEuclideanLin.injective
-      rw [toEuclideanLin_jointMixedEndpointParentInteraction, toEuclideanLin_one_open]
+      rw [toEuclideanLin_jointMixedEndpointParentInteraction, toEuclideanLin_one]
       have hbot : (blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
           (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2).range = ⊥ := by
         rw [eq_bot_iff]
@@ -258,7 +253,7 @@ theorem exists_uniform_jointMixedEndpoint_open_zero_gap
       simp only [ofPlaceAlong_term, placeAlong_one, Finset.sum_const, Finset.card_univ,
         Fintype.card_fin, show N + 1 - 2 = N - 1 by omega]
       exact (Nat.cast_smul_eq_nsmul ℂ (N - 1) (1 : Matrix _ _ ℂ)).symm
-    rw [hH, map_smul, toEuclideanLin_one_open] at hμ
+    rw [hH, map_smul, toEuclideanLin_one] at hμ
     obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
     have heq : ((N - 1 : ℕ) : ℂ) • v = μ • v := hv.apply_eq_smul
     have hne : ∃ σ, v σ ≠ 0 := by

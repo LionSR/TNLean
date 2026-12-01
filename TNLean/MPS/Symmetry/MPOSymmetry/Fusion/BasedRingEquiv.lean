@@ -39,11 +39,6 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-! ### Additive coordinates and basis expansion -/
 
-/-- Two elements of the integer fusion ring coincide if all their basis coefficients agree. -/
-@[ext]
-theorem ext {F : FusionRing ι} {u v : F.Carrier} (h : ∀ a, u a = v a) : u = v :=
-  Finsupp.ext h
-
 /-- Extraction of the `a`-th basis coefficient as an additive homomorphism. -/
 def coeffAddHom (F : FusionRing ι) (a : ι) : F.Carrier →+ ℤ where
   toFun u := u a
@@ -101,7 +96,8 @@ theorem one_apply (F : FusionRing ι) (a : ι) :
 /-- Multiplication of distinguished basis elements reproduces the fusion structure constants. -/
 theorem basis_mul (F : FusionRing ι) (a b : ι) :
     F.basis a * F.basis b = ∑ c, (F.constants a b c : ℤ) • F.basis c := by
-  ext c
+  refine Finsupp.ext fun c ↦ ?_
+  change (F.basis a * F.basis b).toFun c = (∑ d, (F.constants a b d : ℤ) • F.basis d).toFun c
   rw [F.mul_apply, F.sum_apply]
   simp_rw [F.zsmul_apply, F.basis_apply]
   simp [ite_mul, mul_ite]
@@ -109,7 +105,8 @@ theorem basis_mul (F : FusionRing ι) (a b : ι) :
 /-- Every element of the integer fusion ring expands uniquely in the distinguished basis. -/
 theorem eq_sum_basis (F : FusionRing ι) (u : F.Carrier) :
     u = ∑ a, u a • F.basis a := by
-  ext b
+  refine Finsupp.ext fun b ↦ ?_
+  change u.toFun b = (∑ a, u a • F.basis a).toFun b
   rw [F.sum_apply]
   simp_rw [F.zsmul_apply, F.basis_apply]
   simp

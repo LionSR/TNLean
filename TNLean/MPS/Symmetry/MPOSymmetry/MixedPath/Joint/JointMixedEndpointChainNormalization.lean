@@ -39,11 +39,6 @@ noncomputable section
 
 variable {d₀ d₁ r : ℕ} {D₀ D₁ : Fin r → ℕ}
 
-private theorem toEuclideanLin_one_norm {n : Type*} [Fintype n] [DecidableEq n] :
-    Matrix.toEuclideanLin (1 : Matrix n n ℂ) = LinearMap.id := by
-  ext x i
-  simp
-
 /-- On-site boundary-normalization matrices `P_L⁻¹ ⊗ I ⊗ P_R⁻¹`. -/
 def jointChainNormMatrix
     (A₀ : (x : Fin r) → MPSTensor d₀ (D₀ x))
@@ -470,12 +465,12 @@ def jointChainNormalizationEquiv
       rw [← Matrix.toEuclideanLin_mul, Matrix.piKronecker_mul]
       have h1 : (fun s ↦ jointChainNormMatrix A₀ A₁ n s * jointChainNormInvMatrix A₀ A₁ n s) =
           fun _ ↦ 1 := funext fun s ↦ (jointChainNormMatrix_mul_inv A₀ A₁ h₀ h₁ n s).1
-      rw [h1, Matrix.piKronecker_one, toEuclideanLin_one_norm])
+      rw [h1, Matrix.piKronecker_one, toEuclideanLin_one])
     (by
       rw [← Matrix.toEuclideanLin_mul, Matrix.piKronecker_mul]
       have h1 : (fun s ↦ jointChainNormInvMatrix A₀ A₁ n s * jointChainNormMatrix A₀ A₁ n s) =
           fun _ ↦ 1 := funext fun s ↦ (jointChainNormMatrix_mul_inv A₀ A₁ h₀ h₁ n s).2
-      rw [h1, Matrix.piKronecker_one, toEuclideanLin_one_norm])
+      rw [h1, Matrix.piKronecker_one, toEuclideanLin_one])
 
 private theorem jointChainNormalization_deformed_edge
     (A₀ : (x : Fin r) → MPSTensor d₀ (D₀ x))
@@ -617,7 +612,7 @@ private theorem jointChainNormalization_deformed_edge
             fun _ ↦ 1 := by
           funext a; fin_cases a <;> rfl
         rw [ha, Matrix.piKronecker_one]
-      rw [h1, toEuclideanLin_one_norm, LinearMap.id_apply]
+      rw [h1, toEuclideanLin_one, LinearMap.id_apply]
   constructor
   · apply symmetricProjections_eq_of_ker_eq
       (F.symm.deformedConstraintProjection_isSymmetricProjection P) hQ_proj

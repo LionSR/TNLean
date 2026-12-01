@@ -564,7 +564,8 @@ $(A^p_x)_{x\in X}$ satisfying $\operatorname{span}_i\bigoplus_x(A^p_x)^i
 
 \begin{lemma}[Uniform open-chain endpoint gaps without sector separation]
     \label{lem:mpo_joint_open_endpoint_gap}
-    \lean{MPSTensor.MPOSymmetry.commute_toEuclideanLin_iff_matrix,
+    \lean{MPSTensor.MPOSymmetry.toEuclideanLin_one,
+        MPSTensor.MPOSymmetry.commute_toEuclideanLin_iff_matrix,
         MPSTensor.MPOSymmetry.isSymmetricProjection_toEuclideanLin_iff,
         MPSTensor.MPOSymmetry.isSymmetricProjection_toEuclideanLin_placeAlong,
         MPSTensor.MPOSymmetry.symmetricProjections_eq_of_ker_eq,
@@ -630,7 +631,7 @@ $(A^p_x)_{x\in X}$ satisfying $\operatorname{span}_i\bigoplus_x(A^p_x)^i
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_joint_boundary_polar,thm:mpo_joint_edge_deformed_constraints,thm:mpo_joint_full_frame_reduction,thm:mpo_joint_normalized_gap_equivalence,thm:mpo_joint_endpoint_swap_support,thm:block-parent-uniform-gap-simultaneous-injectivity,thm:martingale_isometric_conjugation_gap}
+    \uses{thm:mpo_joint_boundary_polar,thm:mpo_joint_edge_deformed_constraints,thm:mpo_joint_full_frame_reduction,thm:mpo_joint_normalized_gap_equivalence,thm:mpo_joint_endpoint_swap_support,thm:block_open_gap_all_lengths_simultaneous_injectivity,thm:martingale_isometric_conjugation_gap}
     At $\gamma=0$, form the on-site active-frame isometry
     $U_N=U_L\otimes\iota_0^{\otimes(N-2)}\otimes U_R$ for $N\ge 3$, where
     $U_L,U_R$ are the polar boundary isometries of
@@ -710,7 +711,7 @@ $(A^p_x)_{x\in X}$ satisfying $\operatorname{span}_i\bigoplus_x(A^p_x)^i
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_joint_open_endpoint_gap,lem:mpo_joint_mixed_mpo,lem:mpo_joint_polar_support,thm:mpo_joint_mixed_span,thm:mpo_joint_mixed_interior_support,thm:mpo_joint_mixed_open_kernel,thm:mpo_joint_periodic_active,thm:mpo_joint_cyclic_penalty,thm:mpo_joint_endpoint_swap_periodic,thm:mpo_joint_both_periodic_endpoints,thm:block_ground_space_continuity,thm:compact_block_parent_gap,thm:knabe_gap_neighborhood}
+    \uses{lem:mpo_joint_open_endpoint_gap,lem:mpo_joint_mixed_mpo,lem:mpo_joint_polar_support,thm:mpo_joint_mixed_span,thm:mpo_joint_mixed_interior_support,thm:mpo_joint_mixed_open_kernel,thm:mpo_joint_periodic_active,thm:mpo_joint_cyclic_penalty,thm:mpo_joint_endpoint_swap_periodic,thm:mpo_joint_both_periodic_endpoints,thm:block_ground_space_continuity,thm:block_strict_knabe_window_simultaneous_injectivity,thm:parent_hamiltonian_gap_from_open_knabe_block,lem:compact_uniform_pos_nat_bounds}
     Continuity of the extended two-site interaction follows from
     Lemma~\ref{thm:mpo_joint_mixed_open_kernel}, and agreement with the
     canonical two-site parent interaction on $(0,1)$ follows from

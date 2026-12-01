@@ -79,15 +79,18 @@ theorem star_apply (F : FusionRing ι) (u : F.Carrier) (a : ι) :
 @[simp]
 theorem star_basis (F : FusionRing ι) (a : ι) :
     star (F.basis a) = F.basis (F.dual a) := by
-  ext c
+  refine Finsupp.ext fun c ↦ ?_
+  change (star (F.basis a) : F.Carrier) c = F.basis (F.dual a) c
   simp [basis_apply, F.laws.dual_eq_iff]
 
 instance instStarRingCarrier (F : FusionRing ι) : StarRing F.Carrier where
   star_involutive u := by
-    ext a
+    refine Finsupp.ext fun a ↦ ?_
+    change (star (star u) : F.Carrier) a = u a
     simp [F.laws.dual_dual]
   star_mul u v := by
-    ext c
+    refine Finsupp.ext fun c ↦ ?_
+    change (star (u * v) : F.Carrier) c = (star v * star u : F.Carrier) c
     rw [star_apply, F.mul_apply, F.mul_apply]
     have hsum :
         ∑ a, ∑ b, v (F.dual a) * u (F.dual b) * (F.constants a b c : ℤ) =
@@ -106,8 +109,7 @@ instance instStarRingCarrier (F : FusionRing ι) : StarRing F.Carrier where
       simpa only [F.laws.dual_dual] using F.laws.dual_anti a b (F.dual c)
     rw [F.laws.dual_dual, F.laws.dual_dual, hanti, mul_comm (u a)]
   star_add u v := by
-    ext a
-    rfl
+    refine Finsupp.ext fun a ↦ rfl
 
 /-- Under `starRingEquiv : F.Carrier ≃+* F.Carrierᵐᵒᵖ`, each basis element maps to the opposite of
 its dual. -/
@@ -173,7 +175,7 @@ theorem star_mul_self_apply_unit_eq_zero (F : FusionRing ι) (u : F.Carrier) :
   rw [F.star_mul_self_apply_unit, Finset.sum_eq_zero_iff_of_nonneg (fun a _ ↦ sq_nonneg (u a))]
   constructor
   · intro h
-    ext a
+    refine Finsupp.ext fun a ↦ ?_
     exact sq_eq_zero_iff.mp (h a (Finset.mem_univ a))
   · rintro rfl a _
     simp

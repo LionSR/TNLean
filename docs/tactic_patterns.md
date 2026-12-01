@@ -28,6 +28,24 @@ candidates are listed.
 
 ## Promoted
 
+### Identity matrix as Euclidean linear map — promoted (2026-12-01)
+
+- **Pattern:**
+  ```lean
+  private theorem toEuclideanLin_one_... {n : Type*} [Fintype n] [DecidableEq n] :
+      Matrix.toEuclideanLin (1 : Matrix n n ℂ) = LinearMap.id := by
+    ext x i
+    simp
+  ```
+- **Seen:** five identical private definitions in
+  `MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedEndpointEdgeCompression.lean`,
+  `JointMixedEndpointActiveFrame.lean`, `JointMixedEndpointChainNormalization.lean`,
+  `JointMixedEndpointOpenGap.lean`, and `JointMixedPathGap.lean`.
+- **Abstraction:** `MPSTensor.MPOSymmetry.toEuclideanLin_one` in
+  `MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedEndpointEdgeCompression.lean`, reused across
+  all five modules.
+- **Notes:** A shared lemma removes the four duplicates (−20 Lean lines); no tactic is needed.
+
 ### Sitewise tensor powers of a one-site matrix — promoted (2026-11-16)
 
 - **Seen:** five local definitions of the configuration-indexed product
