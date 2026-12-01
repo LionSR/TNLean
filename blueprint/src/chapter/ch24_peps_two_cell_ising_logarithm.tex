@@ -114,14 +114,12 @@
     A set of at most three legs cannot contain all four central legs.
 \end{proof}
 
-\begin{lemma}[Pair energy after a diagonal change of virtual basis]
+\begin{lemma}[Pair energy from two reflected log-cosh terms]
     \label{lem:peps_two_cell_ising_gauge}
     \lean{TNLean.PEPS.fourSpinLogCosh_add_flip_first}
     \leanok
     \uses{def:peps_two_cell_ising_weight}
-    Multiplying each virtual column by $\exp(a[-z_1+z_2+z_3+z_4]/2)$
-    changes its orbit norm. The variable part of the transformed
-    eigenvalue logarithm, apart from $E$, is
+    For every real $a$ and every four signs $z_1,z_2,z_3,z_4$,
     \[
         L_a(z)+L_a(-z_1,z_2,z_3,z_4)
         =\log\cosh(2a)+\frac{\log\cosh(4a)}{4}
