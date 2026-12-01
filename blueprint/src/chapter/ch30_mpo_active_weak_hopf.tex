@@ -456,7 +456,7 @@ and~\ref{lem:mpo_mixed_wha_symmetry_gap}.
         MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.not_exists_weakHopfRepresentation_activeMixedZ2}
     \leanok
     \discussion{10762}
-    \uses{thm:mpo_mixed_active_weak_hopf,lem:mpo_mixed_endpoint_unitary_noncanonical}
+    \uses{thm:mpo_mixed_active_weak_hopf,lem:mpo_mixed_endpoint_adjoint_obstruction}
     There exist injective unitary-endpoint $\mathbb{Z}_2$ symmetry data with
     trivial cocycles ($F=L=1$, non-scalar physical Gram matrix) whose
     nine-dimensional active-space mixed generator $T_g$, as well as the full
@@ -467,14 +467,14 @@ and~\ref{lem:mpo_mixed_wha_symmetry_gap}.
 \end{proposition}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_mixed_endpoint_unitary_noncanonical}
+    \uses{lem:mpo_mixed_endpoint_adjoint_obstruction}
     Every weak-Hopf representation has an adjoint-closed arbitrary-boundary
     range at every chain length. Because the active mixed block $T_e$
     constructed from the endpoint identity operators is diagonal in the active
     physical basis, its two-site operators vanish on off-diagonal
     cross-sector entries, so adjoining $T_e$ cannot repair the asymmetric
     off-diagonal corner entries of $T_g$ from
-    Lemma~\ref{lem:mpo_mixed_endpoint_unitary_noncanonical}. Neither $T_g$ nor
+    Lemma~\ref{lem:mpo_mixed_endpoint_adjoint_obstruction}. Neither $T_g$ nor
     $T_e\oplus T_g$ therefore has an adjoint-closed two-site boundary range,
     proving that the star and scalar-Gram inputs of
     Theorem~\ref{thm:mpo_mixed_active_weak_hopf} cannot be dropped on the
