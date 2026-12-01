@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 import TNLean.MPS.CanonicalForm.Periodic.CyclicBlockedWordSpan
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSumSelectors
+import TNLean.MPS.Transfer.Primitivity.ShitovBounds
 import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
 import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 
@@ -13,9 +14,10 @@ import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 # Quantitative cyclic word-span threshold and open-chain intersection for periodic blocks
 
 For any periodic MPS tensor \(A\) of period \(m\) and bond dimension \(D_j \le D\),
-combining cyclic primitive-sector resolution, the general quantum Wielandt bound
-(\(D^4\)), and three-block selector spanning gives an explicit polynomial threshold
-\(L_{\mathrm{cyc}}(D) = 3 D^6\) such that for every \(L \ge 3 D^6\), the length-\(L\)
+combining cyclic primitive-sector resolution, Shitov's quadratic quantum Wielandt bound
+(\(\max(1, s^2 + 2s - 3)\) on each sector of dimension \(d_k \le s := D + 1 - m\)), and
+three-block selector spanning gives an explicit polynomial threshold
+\(L_{\mathrm{cyc}}(D) = 3 D^4\) such that for every \(L \ge 3 D^4\), the length-\(L\)
 word span of \(A\) equals the cyclic-shift subspace \(\mathcal{C}(Q, L)\) for a family of
 nonzero mutually orthogonal cyclic projections \(Q_u\) (\(u \in \mathbb{Z}/m\mathbb{Z}\))
 satisfying \(Q_u A^i = A^i Q_{u+1}\).
@@ -34,6 +36,8 @@ From this cyclic word-span equality and left-canonical normalization, we establi
 * Perez-Garcia--Verstraete--Wolf--Cirac, arXiv:quant-ph/0608197, direct-sum lemma.
 * De las Cuevas--Cirac--Schuch--Perez-Garcia, arXiv:1708.00029, Lemma `bdcf`.
 * Nachtergaele, arXiv:cond-mat/9410110, Section 3, equations (3.10)--(3.11).
+* Shitov, *Growth in Matrix Algebras and a Conjecture of Pérez-García, Verstraete, Wolf and
+  Cirac*, Annales Henri Poincaré (2026), DOI 10.1007/s00023-026-01728-6.
 -/
 
 set_option relaxedAutoImplicit false
@@ -47,9 +51,9 @@ open MPTensor
 
 namespace MPSTensor
 
-/-- Explicit polynomial single-block cyclic word-span threshold \(3 D^6\) for periodic blocks
+/-- Explicit polynomial single-block cyclic word-span threshold \(3 D^4\) for periodic blocks
 of bond dimension at most \(D\). -/
-def periodicWordSpanBound (D : ℕ) : ℕ := 3 * D ^ 6
+def periodicWordSpanBound (D : ℕ) : ℕ := 3 * D ^ 4
 
 /-- Bundle of cyclic orthogonal projections attached to a periodic block \(A\) of period \(m\),
 satisfying \(Q_u A^i = A^i Q_{u+1}\) and spanning \(\mathcal{C}(Q, L)\) for all
@@ -126,7 +130,7 @@ theorem orthogonal_of_isOrthogonalProjection_sum_eq_one {ι : Type*} [Fintype ι
 for every periodic block \(A\) of period \(m\) and bond dimension \(D_j \le D\), the period
 satisfies \(m \le D_j\), and there exist nonzero mutually orthogonal cyclic projections
 \(Q_u\) (\(u \in \mathbb{Z}/m\mathbb{Z}\)) such that the length-\(L\) word span equals
-\(\mathcal{C}(Q, L)\) for every \(L \ge 3 D^6\). -/
+\(\mathcal{C}(Q, L)\) for every \(L \ge 3 D^4\). -/
 theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j m : ℕ}
     (A : MPTensor α (Fin D_j)) (hA : IsPeriodic m A) (hD_le : D_j ≤ D) :
     let _ : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
@@ -139,7 +143,7 @@ theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j
   obtain ⟨dim, hdim, B, P, V, ρ, hP, hρ, hSep, hProj, hSum, hShift, hIso, hV, hInt, _⟩ :=
     hA.exists_cyclic_primitive_sector_resolution
   have : ∀ j, NeZero (dim j) := fun j ↦ ⟨(hdim j).ne'⟩
-  -- Sum of sector dimensions equals `D_j`, forcing `dim j ≤ D_j` and `m ≤ D_j`.
+  -- Sum of sector dimensions equals `D_j`, forcing `m ≤ D_j` and `dim j ≤ D + 1 - m`.
   have hsum_dim : ∑ j : Fin m, dim j = D_j := by
     have htr : ∀ j : Fin m, Matrix.trace (P j) = (dim j : ℂ) := fun j ↦ by
       rw [← hV j, Matrix.trace_mul_comm, hIso j, Matrix.trace_one, Fintype.card_fin]
@@ -150,11 +154,18 @@ theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j
     calc m = ∑ _ : Fin m, 1 := by simp
       _ ≤ ∑ j : Fin m, dim j := Finset.sum_le_sum fun j _ ↦ hdim j
       _ = D_j := hsum_dim
-  have hdim_le : ∀ j : Fin m, dim j ≤ D := fun j ↦ by
-    calc dim j ≤ ∑ k : Fin m, dim k :=
-          Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)
-      _ = D_j := hsum_dim
-      _ ≤ D := hD_le
+  have hm_le_D : m ≤ D := hm_le.trans hD_le
+  let s : ℕ := D + 1 - m
+  have hs_pos : 1 ≤ s := by dsimp only [s]; omega
+  have hdim_le_s : ∀ j : Fin m, dim j ≤ s := fun j ↦ by
+    have hrest : m - 1 ≤ ∑ k ∈ Finset.univ.erase j, dim k := by
+      calc m - 1 = (Finset.univ.erase j).card := by
+            simp [Finset.card_erase_of_mem (Finset.mem_univ j)]
+        _ = ∑ _ ∈ Finset.univ.erase j, 1 := by simp
+        _ ≤ ∑ k ∈ Finset.univ.erase j, dim k := Finset.sum_le_sum fun k _ ↦ hdim k
+    have hsplit := Finset.add_sum_erase Finset.univ dim (Finset.mem_univ j)
+    dsimp only [s]
+    omega
   -- Sign-flipped cyclic projections `Q : ZMod m → Matrix (Fin D_j) (Fin D_j) ℂ` obeying
   -- `Q u * A i = A i * Q (u + 1)`.
   let toFin : ZMod m ≃ Fin m :=
@@ -199,61 +210,80 @@ theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j
     change P (toFin (-u)) * A i = A i * P (toFin (-(u + 1)))
     rw [hadd]
     exact hShift (toFin (-(u + 1))) i
-  -- Quantitative simultaneous word-span threshold on the `m` primitive sectors `B`.
-  have hD4_pos : 0 < D ^ 4 := Nat.pow_pos hD_pos
-  have hBlk0 : ∀ j : Fin m, Kraus.IsNBlkInjective (B j) (D ^ 4) := fun j ↦ by
-    have hNorm : Kraus.IsNormal (B j) :=
-      isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP j) (hρ j)
-    obtain ⟨l, hl_pos, hl_le, hInj⟩ :=
-      exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical (B j) (hP j).norm hNorm
-    exact Kraus.isNBlkInjective_of_le hl_pos hInj
-      (hl_le.trans (Nat.pow_le_pow_left (hdim_le j) 4))
-  have hSpanB : ∃ q : ℕ, q ≤ 3 * D ^ 5 ∧ WordTupleSpanTop B q := by
+  -- Quantitative simultaneous word-span threshold on the `m` primitive sectors `B` via Shitov's
+  -- quadratic quantum Wielandt bound at sector dimension `s = D + 1 - m`.
+  let Ls : ℕ := max 1 (s ^ 2 + 2 * s - 3)
+  have hLs_pos : 0 < Ls := by dsimp only [Ls]; omega
+  have hLs_le : Ls ≤ 2 * s ^ 2 := by
+    have h1 : 1 ≤ 2 * s ^ 2 := by nlinarith
+    have h2 : s ^ 2 + 2 * s - 3 ≤ 2 * s ^ 2 := by
+      have hquad : s ^ 2 + 2 * s ≤ 2 * s ^ 2 + 3 := by
+        rcases lt_or_ge s 2 with h | h
+        · have hs1 : s = 1 := by omega
+          rw [hs1]
+          decide
+        · nlinarith
+      omega
+    exact max_le h1 h2
+  have hBlk0 : ∀ j : Fin m, Kraus.IsNBlkInjective (B j) Ls := fun j ↦
+    isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B j)
+      (isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP j) (hρ j))
+      (hdim_le_s j) (le_max_right 1 _)
+  have hSpanB : ∃ q : ℕ, q * m ≤ periodicWordSpanBound D ∧ WordTupleSpanTop B q := by
     by_cases hm1 : m = 1
-    · refine ⟨D ^ 4, ?_, wordTupleSpanTop_of_card_eq_one_of_isNBlkInjective B hm1 hBlk0⟩
-      calc D ^ 4 = D ^ 4 * 1 := by ring
-        _ ≤ D ^ 4 * (3 * D) := Nat.mul_le_mul_left _ (by omega)
-        _ = 3 * D ^ 5 := by ring
+    · refine ⟨Ls, ?_, wordTupleSpanTop_of_card_eq_one_of_isNBlkInjective B hm1 hBlk0⟩
+      have hsD : s = D := by dsimp only [s]; omega
+      have hD24 : D ^ 2 ≤ D ^ 4 := Nat.pow_le_pow_right hD_pos (by omega)
+      dsimp only [periodicWordSpanBound]
+      rw [hm1, mul_one]
+      rw [hsD] at hLs_le
+      omega
     · have hm2 : 2 ≤ m := by omega
-      have hBlk1 : ∀ j, Kraus.IsNBlkInjective (B j) (D ^ 4 + 1) :=
-        fun j ↦ Kraus.isNBlkInjective_of_le hD4_pos (hBlk0 j) (by omega)
+      have hBlk1 : ∀ j, Kraus.IsNBlkInjective (B j) (Ls + 1) :=
+        fun j ↦ Kraus.isNBlkInjective_of_le hLs_pos (hBlk0 j) (by omega)
       have hBlk3 : ∀ j, Kraus.IsNBlkInjective (B j)
-          ((D ^ 4 + 1) + ((D ^ 4 + 1) + (D ^ 4 + 1))) :=
-        fun j ↦ Kraus.isNBlkInjective_of_le hD4_pos (hBlk0 j) (by omega)
+          ((Ls + 1) + ((Ls + 1) + (Ls + 1))) :=
+        fun j ↦ Kraus.isNBlkInjective_of_le hLs_pos (hBlk0 j) (by omega)
       have hIrr : ∀ j, Kraus.IsIrreducibleFamily (B j) :=
         fun j ↦ (hP j).isIrreducibleFamily_of_posDef (hρ j)
       have hOverlap : ∀ j, Filter.Tendsto (fun N ↦ mpvOverlap (B j) (B j) N)
           Filter.atTop (nhds (1 : ℂ)) :=
         fun j ↦ overlap_tendsto_one_of_peripheralPrimitive_of_irreducible (B j) (hIrr j)
           (hP j).norm (hP j).isPrimitive
-      refine ⟨(m - 1) * ((D ^ 4 + 1) + ((D ^ 4 + 1) + (D ^ 4 + 1))), ?_,
+      refine ⟨(m - 1) * ((Ls + 1) + ((Ls + 1) + (Ls + 1))), ?_,
         wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1 B hIrr
-          (fun j ↦ (hP j).norm) hOverlap hSep hBlk0 hBlk1 hBlk3 hD4_pos hm2⟩
-      have hm_le_D : m ≤ D := hm_le.trans hD_le
-      have h1 : m - 1 ≤ D - 1 := Nat.sub_le_sub_right hm_le_D 1
-      have h2 : (m - 1) * (3 * (D ^ 4 + 1)) ≤ (D - 1) * (3 * (D ^ 4 + 1)) :=
-        Nat.mul_le_mul_right _ h1
-      have h3 : (D - 1) * (3 * (D ^ 4 + 1)) ≤ 3 * D ^ 5 := by
-        obtain ⟨k, rfl⟩ : ∃ k, D = k + 1 := ⟨D - 1, by omega⟩
-        have hk : k ≤ (k + 1) ^ 4 := by
-          calc k ≤ k + 1 := Nat.le_succ k
-            _ = (k + 1) ^ 1 := (pow_one _).symm
-            _ ≤ (k + 1) ^ 4 := Nat.pow_le_pow_right (Nat.succ_pos k) (by omega)
-        have hstep : 3 * k * ((k + 1) ^ 4 + 1) ≤ 3 * (k + 1) ^ 5 := by
-          have : (k + 1) ^ 5 = k * (k + 1) ^ 4 + (k + 1) ^ 4 := by ring
-          nlinarith
-        simpa [Nat.add_sub_cancel, mul_comm, mul_left_comm, mul_assoc] using hstep
-      have h4 : (D ^ 4 + 1) + ((D ^ 4 + 1) + (D ^ 4 + 1)) = 3 * (D ^ 4 + 1) := by ring
-      rw [h4]
-      exact h2.trans h3
-  obtain ⟨q, hq_le, hq_span⟩ := hSpanB
+          (fun j ↦ (hP j).norm) hOverlap hSep hBlk0 hBlk1 hBlk3 hLs_pos hm2⟩
+      let a : ℕ := m - 1
+      have ha1 : 1 ≤ a := by dsimp only [a]; omega
+      have hm_eq : m = a + 1 := by dsimp only [a]; omega
+      have hD_eq : D = a + s := by dsimp only [a, s]; omega
+      have h1 : a ^ 2 ≤ a ^ 4 := Nat.pow_le_pow_right ha1 (by omega)
+      have h2 : a ≤ a ^ 3 * s :=
+        (Nat.le_self_pow (by decide : 3 ≠ 0) a).trans (Nat.le_mul_of_pos_right _ hs_pos)
+      have h3 : a * s ^ 2 ≤ a * s ^ 3 :=
+        Nat.mul_le_mul_left a (Nat.pow_le_pow_right hs_pos (by omega))
+      have hstep : (a + 1) * a * (2 * s ^ 2 + 1) ≤ (a + s) ^ 4 := by
+        have hexp : (a + s) ^ 4 =
+            a ^ 4 + 4 * (a ^ 3 * s) + 6 * (a ^ 2 * s ^ 2) + 4 * (a * s ^ 3) + s ^ 4 := by ring
+        have hlhs : (a + 1) * a * (2 * s ^ 2 + 1) =
+            2 * (a ^ 2 * s ^ 2) + 2 * (a * s ^ 2) + a ^ 2 + a := by ring
+        omega
+      have h4 : (m - 1) * ((Ls + 1) + ((Ls + 1) + (Ls + 1))) * m =
+          3 * ((a + 1) * a * (Ls + 1)) := by
+        have : m - 1 = a := rfl
+        rw [this, hm_eq]
+        ring
+      dsimp only [periodicWordSpanBound]
+      rw [h4, hD_eq]
+      calc 3 * ((a + 1) * a * (Ls + 1))
+          ≤ 3 * ((a + 1) * a * (2 * s ^ 2 + 1)) :=
+            Nat.mul_le_mul_left 3 (Nat.mul_le_mul_left _ (Nat.add_le_add_right hLs_le 1))
+        _ ≤ 3 * (a + s) ^ 4 := Nat.mul_le_mul_left 3 hstep
+  obtain ⟨q, hqm_le, hq_span⟩ := hSpanB
   have hqm_span : Kraus.wordSpan A (q * m) = cyclicMatrixSubspace Q (q * m) :=
     wordSpan_eq_cyclicMatrixSubspace_of_blocked_sector_span A Q B V hIso
       (by simpa only [hV] using hSum) hInt
       (fun j ↦ ⟨-(toFin.symm j), by simp [Q, hV j]⟩) hQ_shift hq_span
-  have hqm_le : q * m ≤ periodicWordSpanBound D := by
-    calc q * m ≤ (3 * D ^ 5) * D := Nat.mul_le_mul hq_le (hm_le.trans hD_le)
-      _ = 3 * D ^ 6 := by ring
   refine ⟨hm_le, ⟨⟨Q, hQ_proj, hQ_ne, hQ_ortho, hQ_sum, hQ_shift, fun L hL ↦ ?_⟩⟩⟩
   exact wordSpan_eq_cyclicMatrixSubspace_of_ge A Q (fun u ↦ (hQ_proj u).1) hQ_shift
     hA.leftCanonical hqm_span (hqm_le.trans hL)

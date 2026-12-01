@@ -16,29 +16,35 @@ Any translation-invariant matrix product state `A : MPSTensor 2 D` representing 
 multiple of the `N`-site W state satisfies an unconditional polynomial upper bound on `N` in terms
 of `D` for **every** positive length `N > 0`:
 \[
-  N < 2 \bigl(3 D^6 + (D - 1)(9 D^6 + D + 1)\bigr) \le 18 D^7,
+  N < 2 \bigl(3 D^4 + (D - 1)(9 D^4 + D + 1)\bigr) \le 18 D^5,
 \]
-i.e. `D = Ω(N^{1/7})`.
+i.e. `D = Ω(N^{1/5})`.
 
-Unlike `WStateCanonicalBound` (which assumes `N` has no divisor in `[2, D]`) and
-`WStateDivisorBound` (which requires `Squarefree N` and loses a factorial factor `D!`), this bound
-holds for **every** positive integer `N` — including powers of `2` and arbitrary smooth composite
-lengths — with no canonical-form, injectivity, or squarefree hypothesis on `A` or `N`.
+Unlike `WStateCanonicalBound` (which achieves `D = Ω(N^{1/3})` when `N` has no divisor in `[2, D]`)
+and `WStateDivisorBound` (which requires `Squarefree N` and loses a factorial factor `D!`), this
+bound holds for **every** positive integer `N` — including powers of `2` and arbitrary smooth
+composite lengths — with no canonical-form, injectivity, or squarefree hypothesis on `A` or `N`.
 
-The key step is `periodic_multiblock_simultaneous_span` (`PeriodicBlockSeparation`), which
-separates the surviving periodic blocks directly inside their cyclic matrix subspaces without
-blocking by `lcm(m_1, ..., m_b)`.
+The key inputs are Shitov's quadratic quantum Wielandt bound (`D² + 2D - 3`, giving the quartic
+cyclic word-span threshold `3 D^4` in `PeriodicCyclicWordSpan`) and
+`periodic_multiblock_simultaneous_span` (`PeriodicBlockSeparation`), which separates the surviving
+periodic blocks directly inside their cyclic matrix subspaces without blocking by
+`lcm(m_1, ..., m_b)`.
 
-**Scope restriction (exponent `1/7` vs. `D³ log D`):** The sharper exponent `D³ log D = Ω(N)`
-quoted in `arXiv:2011.12127`, line 2362, additionally requires the logarithmic quantum Wielandt
-estimate of Michałek--Shitov (`arXiv:1809.04387`), which belongs in `QICLean`; see
-`docs/paper-gaps/rmp_w_state_ti_bound.tex`.
+**Scope restriction (exponent `1/5` vs. `D³ log D`):** Shitov's quadratic quantum Wielandt bound
+is now formalized and already yields `D = Ω(N^{1/3})` for prime and no-small-divisor lengths
+(`WStateCanonicalBound`) and `D = Ω(N^{1/4})` for prime powers (`WStateUnconditionalBound`).
+Closing the remaining exponent gap from `O(D^5)` to `O(D^3)` / `O(D^3 log D)` (as quoted in
+`arXiv:2011.12127`, line 2362) for arbitrary smooth composite lengths with small divisors remains
+open; see `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
 
 ## References
 
 * Perez-Garcia--Verstraete--Wolf--Cirac, arXiv:quant-ph/0608197, Section "W state",
   lines 2182--2225.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:2011.12127, line 2362.
+* Yaroslav Shitov, *Growth in Matrix Algebras and a Conjecture of Pérez-García, Verstraete,
+  Wolf and Cirac*, Annales Henri Poincaré (2026), DOI 10.1007/s00023-026-01728-6.
 -/
 
 set_option relaxedAutoImplicit false
@@ -683,7 +689,7 @@ private theorem not_ge_two_mul_periodicMultiBlockSpanLength_of_blocks
   have hN_ge6 : 6 ≤ N := by
     have h1 : 3 ≤ periodicWordSpanBound D := by
       dsimp only [periodicWordSpanBound]
-      have : 1 ≤ D ^ 6 := Nat.one_le_pow 6 D hD_pos
+      have : 1 ≤ D ^ 4 := Nat.one_le_pow 4 D hD_pos
       omega
     have h2 : periodicWordSpanBound D ≤ periodicMultiBlockSpanLength D D := Nat.le_add_right _ _
     omega
@@ -773,7 +779,7 @@ private theorem not_ge_two_mul_periodicMultiBlockSpanLength_of_blocks
 for **every** positive length `N > 0` and **any** `A : MPSTensor 2 D` representing a nonzero
 multiple of the `N`-site W state,
 \[
-  N < 2 \bigl(3 D^6 + (D - 1)(9 D^6 + D + 1)\bigr).
+  N < 2 \bigl(3 D^4 + (D - 1)(9 D^4 + D + 1)\bigr).
 \]
 No canonical-form, injectivity, primitivity, or squarefree hypothesis is assumed.
 Source context: arXiv:2011.12127, line 2362; arXiv:quant-ph/0608197, lines 2182--2225;
@@ -866,13 +872,13 @@ theorem lt_periodic_wState_poly_bound {D N : ℕ}
     (fun j ↦ (hC_ex j).1) hPerB hm_dvd hcoef_ne hc hDistinct
     (fun j ↦ Classical.choice (hC_ex j).2) hWB
 
-/-- **Simplified unconditional all-length polynomial W-state bound `N < 18 * D ^ 7`:**
+/-- **Simplified unconditional all-length polynomial W-state bound `N < 18 * D ^ 5`:**
 every translation-invariant MPS representation of a nonzero multiple of the `N`-site W state at
-**any** positive length `N > 0` has bond dimension `D = Ω(N^{1/7})`. -/
-theorem lt_eighteen_mul_pow_seven_of_mpv_eq_smul_wIndicator {D N : ℕ}
+**any** positive length `N > 0` has bond dimension `D = Ω(N^{1/5})`. -/
+theorem lt_eighteen_mul_pow_five_of_mpv_eq_smul_wIndicator {D N : ℕ}
     (A : MPSTensor 2 D) (hN : 0 < N) {c : ℂ} (hc : c ≠ 0)
     (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) :
-    N < 18 * D ^ 7 := by
+    N < 18 * D ^ 5 := by
   have hlt := lt_periodic_wState_poly_bound A hN hc hW
   rcases Nat.eq_zero_or_pos D with rfl | hD
   · exfalso
@@ -880,15 +886,15 @@ theorem lt_eighteen_mul_pow_seven_of_mpv_eq_smul_wIndicator {D N : ℕ}
     rw [wIndicator_single_zero hN, mul_one] at h0
     exact hc (h0.symm.trans (by simp [mpv, coeff, Matrix.trace]))
   · obtain ⟨k, rfl⟩ : ∃ k, D = k + 1 := ⟨D - 1, by omega⟩
-    have hle : 2 * periodicMultiBlockSpanLength (k + 1) (k + 1) ≤ 18 * (k + 1) ^ 7 := by
+    have hle : 2 * periodicMultiBlockSpanLength (k + 1) (k + 1) ≤ 18 * (k + 1) ^ 5 := by
       dsimp only [periodicMultiBlockSpanLength, periodicPairSeparationLength, periodicWordSpanBound]
       rw [Nat.add_sub_cancel]
-      have hpow : (k + 1) ^ 2 ≤ (k + 1) ^ 6 :=
+      have hpow : (k + 1) ^ 2 ≤ (k + 1) ^ 4 :=
         Nat.pow_le_pow_right (Nat.succ_pos k) (by omega)
       have hquad : 2 * k * (k + 2) ≤ 4 * (k + 1) ^ 2 := by nlinarith
-      have h7 : 18 * (k + 1) ^ 7 = 18 * k * (k + 1) ^ 6 + 18 * (k + 1) ^ 6 := by ring
-      have hlhs : 2 * (3 * (k + 1) ^ 6 + k * (3 * (3 * (k + 1) ^ 6) + (k + 1) + 1)) =
-          18 * k * (k + 1) ^ 6 + 6 * (k + 1) ^ 6 + 2 * k * (k + 2) := by ring
+      have h5 : 18 * (k + 1) ^ 5 = 18 * k * (k + 1) ^ 4 + 18 * (k + 1) ^ 4 := by ring
+      have hlhs : 2 * (3 * (k + 1) ^ 4 + k * (3 * (3 * (k + 1) ^ 4) + (k + 1) + 1)) =
+          18 * k * (k + 1) ^ 4 + 6 * (k + 1) ^ 4 + 2 * k * (k + 2) := by ring
       omega
     exact lt_of_lt_of_le hlt hle
 

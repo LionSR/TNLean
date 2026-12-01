@@ -9,6 +9,7 @@ import TNLean.MPS.Tensor.Physical.Blocking
 import TNLean.MPS.Examples.PVBS.PVBS
 import TNLean.MPS.Examples.PVBS.WStateCanonicalBound
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.Transfer.Primitivity.ShitovBounds
 
 /-!
 # Isometric blocking of the W vector
@@ -22,9 +23,10 @@ This is elementary single-excitation algebra for the blocking device in
 PGVWC07, arXiv:quant-ph/0608197, lines 2090–2097, applied to the W vector
 of the review arXiv:2011.12127, Appendix A, lines 2348–2362. Every positive-length
 W representation also supplies primitive sectors after blocking by `gcd N D!`, with
-common injectivity length `(D² + 1)²` in the blocked alphabet. The factorial blocking
-cost and the remaining phase-grouping and cut-rank arguments do not yield the review's
-polynomial bound; see `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
+common injectivity length `max 1 (D² + 2D - 3)` in the blocked alphabet via Shitov's
+quadratic quantum Wielandt bound. The factorial blocking cost does not yield a
+polynomial bound at arbitrary smooth composite lengths; see
+`docs/paper-gaps/rmp_w_state_ti_bound.tex`.
 -/
 
 open MPTensor
@@ -354,7 +356,7 @@ theorem exists_wBlockCompression_of_dvd {D N : ℕ}
     c * (Real.sqrt k : ℂ), mul_ne_zero hc hroot,
     mpv_wBlockCompression_of_eq_wIndicator hk A hW⟩
 
-/-- Every prime divisor of a positive chain length obeys the existing fifth-degree
+/-- Every prime divisor of a positive chain length obeys the cubic (`O(D³)`)
 W bound for any periodic W representation. The tensor may depend on the
 original length. Compression retains its bond dimension and derives the shorter
 W equation; no primitive-block hypothesis is added. This includes lengths such
@@ -363,7 +365,8 @@ theorem prime_divisor_lt_of_mpv_eq_smul_wIndicator {D N : ℕ}
     (A : MPSTensor 2 D) (hN : 0 < N) {c : ℂ} (hc : c ≠ 0)
     (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ)
     {p : ℕ} (hp : p.Prime) (hpN : p ∣ N) :
-    p < 2 * max ((D ^ 2 + 1) ^ 2) (3 * (D - 1) * ((D ^ 2 + 1) ^ 2 + 1)) := by
+    p < 2 * max (max 1 (D ^ 2 + 2 * D - 3))
+      (3 * (D - 1) * (max 1 (D ^ 2 + 2 * D - 3) + 1)) := by
   obtain ⟨B, c', hc', hB⟩ := exists_wBlockCompression_of_dvd A hN hc hW hpN
   exact lt_of_mpv_eq_smul_wIndicator_of_prime B hp hc' hB
 
@@ -372,9 +375,11 @@ end MPSTensor
 namespace MPSTensor
 
 /-- An arbitrary single-length periodic W representation supplies primitive blocks of its
-blocked vector, with total bond dimension at most the original dimension. The equality uses
-the existing physical blocking equivalence and is derived from the original W equation.
-The statement is valid for every positive length, including powers of small primes. -/
+blocked vector, with total bond dimension at most the original dimension and common
+injectivity length `max 1 (D² + 2D - 3)` by Shitov's quadratic quantum Wielandt bound.
+The equality uses the existing physical blocking equivalence and is derived from the
+original W equation. The statement is valid for every positive length, including powers
+of small primes. -/
 theorem exists_primitive_blocks_of_mpv_eq_smul_wIndicator {D N : ℕ}
     (A : MPSTensor 2 D) (hN : 0 < N) {c : ℂ}
     (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) :
@@ -385,7 +390,7 @@ theorem exists_primitive_blocks_of_mpv_eq_smul_wIndicator {D N : ℕ}
       (B : (j : Fin r) → MPTensor (Fin p → Fin 2) (Fin (dim j))) (coef : Fin r → ℂ),
       (∀ j, 0 < dim j) ∧ (∑ j, dim j) ≤ D ∧
       (∀ j, IsPeriodic 1 (B j)) ∧
-      (∀ j, Kraus.IsNBlkInjective (B j) ((D ^ 2 + 1) ^ 2)) ∧
+      (∀ j, Kraus.IsNBlkInjective (B j) (max 1 (D ^ 2 + 2 * D - 3))) ∧
       (∀ j, coef j ≠ 0) ∧
       ∀ σ : Fin M → Fin p → Fin 2,
         (∑ j, coef j * mpv (B j) σ) =
@@ -394,10 +399,15 @@ theorem exists_primitive_blocks_of_mpv_eq_smul_wIndicator {D N : ℕ}
   let M := N / p
   obtain ⟨hp, hpN, hpD, r, dim, B, coef, hdim, hsum, hper, hC1, hcoef, hdecomp⟩ :=
     exists_primitive_blocks_at_gcd_factorial A hN
+  have hC1' : ∀ j, Kraus.IsNBlkInjective (B j) (max 1 (D ^ 2 + 2 * D - 3)) := fun j =>
+    isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B j)
+      ⟨(D ^ 2 + 1) ^ 2, by positivity, hC1 j⟩
+      ((Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)).trans hsum)
+      (le_max_right 1 _)
   have hMp : M * p = N := Nat.div_mul_cancel hpN
   have hWflat : ∀ σ : Cfg 2 (M * p), mpv A σ = c * wIndicator (M * p) σ := by
     exact hMp.symm ▸ hW
-  refine ⟨hp, hpN, hpD, r, dim, B, coef, hdim, hsum, hper, hC1, hcoef, ?_⟩
+  refine ⟨hp, hpN, hpD, r, dim, B, coef, hdim, hsum, hper, hC1', hcoef, ?_⟩
   intro σ
   rw [← hdecomp σ, mpv_block_eq_mpv_blockConfig]
   exact hWflat (Kraus.blockConfigEquiv (Fin 2) M p σ)

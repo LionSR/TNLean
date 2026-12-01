@@ -87,7 +87,7 @@ $0\leq\eta\leq\eta_{\max}$ in
 The formalization constructs, without any spectral gap, a soft-truncated
 low-density improving family of middle matrix product operators
 (\leanid{TNLean.MPS.AreaLaw.ALVV.exists_efficient_soft_low_density_family}) and
-three calibrated specializations of it:
+five calibrated specializations of it:
 \begin{itemize}
     \item For a fixed buffer $0<w\leq1$ and band width $3w\leq\eta\leq34$,
           \leanid{TNLean.MPS.AreaLaw.ALVV.exists_calibrated_efficient_soft_low_density_family}
@@ -126,6 +126,41 @@ three calibrated specializations of it:
           together with $1/200$ closeness on the windows at $E+\eta$ and
           $E+\eta-3w(N)$, the contraction bound $D^{12}\Delta\leq10^{-5}$, and the
           viability improvement for every $3w(N)\leq\eta\leq\eta_{\max}$.
+    \item \emph{Sharp decoupled calibration (logarithmic soft order).} Decoupling
+          the soft-truncation parameters $(m,t,T)$, window length $\ell$, filter
+          degree $k=\ell^2$, and approximation accuracy $\xi$ from the gapped
+          single-parameter $\tau=(D^{24}M^{10})^{-1}$ coupling yields
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_soft_low_density_parameters}
+          (using
+          \leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftResidualBudget},
+          \leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftCutoff},
+          \leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftOrder},
+          \leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftWindowLength}, and
+          \leanid{TNLean.MPS.AreaLaw.ALVV.sharp_soft_low_density_losses}),
+          the fixed-buffer family
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_calibrated_efficient_soft_low_density_family},
+          the global ground-energy perturbation bound
+          \leanid{TNLean.MPS.AreaLaw.ALVV.global_groundEnergy_error_of_five_region_soft_approximant},
+          and the shrinking-buffer specialization
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_shrinking_buffer_parameters} and
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_shrinking_buffer_efficient_soft_low_density_family}.
+          For any declared ceiling $\eta_{\max}\geq0$, there exist constants
+          $C_M,C_D>0$ depending only on $\eta_{\max}$ and, for each $q\geq2$ and
+          $\mu>0$, a constant $C_B>0$ independent of $N$, such that at
+          $w(N)=\min\{1,\mu/(3\log(N+2))\}$ with $r=\max\{1,\log(N+2)/\mu\}$,
+          \begin{align}
+              \|\widehat G\|            & \leq C_M\,r\,(\log q+\log r+1)^2, &
+              \log D                    & \leq C_D\,r\,(\log q+\log r+1)^3,
+              \label{eq:alvv16_eld_agsp_sharp_norm_count}                     \\
+              \log\bigl((D_0+2)^k\bigr) & \leq
+              C_B\,(\log(N+2))^3\,(\log\log(N+3)+1)^4,
+              \label{eq:alvv16_eld_agsp_sharp_bond}
+          \end{align}
+          together with $1/200$ closeness on both windows, viability improvement
+          with the \emph{strict} inequality $D^{12}\Delta<10^{-5}$ for every
+          $3w(N)\leq\eta\leq\eta_{\max}$, and the global ground-energy error
+          $|E-\widehat\mu|<1/2$ for the attained least eigenvalue $\widehat\mu$ of
+          $\widehat G$.
     \item \emph{Fourth-order sharp calibration ($t'=m=4$, decoupled precision).}
           By decoupling the MPO approximation precision
           $\xi=\min\{1,w^4/(80000(M_{\mathrm{soft}}+8))\}$ from the family count $D$,
@@ -160,10 +195,10 @@ three calibrated specializations of it:
 
 \section{Refutation of the literal restricted-to-$\tilde T_-$ energy clause}
 
-While all window, improvement, strict-contraction, lower-band, and sharp
-fourth-order scaling clauses of Theorem~5.9 are now proved, the literal
-restricted energy claim---that the minimal energy $\tilde\varepsilon_M$ of
-$\tilde H_M$ \emph{restricted to $\tilde T_-$} satisfies
+While all window, improvement, strict-contraction, lower-band, global-energy,
+and sharp fourth-order scaling clauses of Theorem~5.9 are now proved, the
+literal restricted energy claim---that the minimal energy $\tilde\varepsilon_M$
+of $\tilde H_M$ \emph{restricted to $\tilde T_-$} satisfies
 $|\varepsilon_M-\tilde\varepsilon_M|<1/2$---is false for frustrated chains,
 even for exact $H_M$ and exact ground states. On four qubits with
 $L=\{0\}$, $M=\{1,2\}$, $R=\{3\}$, consider the diagonal interaction
@@ -216,21 +251,28 @@ this reading the first item asks for a bound
     \label{eq:alvv16_eld_agsp_bond}
 \end{align}
 for all $n\geq3$, with $C$ depending only on $d$, $\eta$ and $\mu$, which is
-now achieved by (\ref{eq:alvv16_eld_agsp_sharp_fourth}) with $S(N)=O(\log\log N)$.
+achieved both by the logarithmic-order decoupled calibration
+(\ref{eq:alvv16_eld_agsp_sharp_bond}) and by the fourth-order calibration
+(\ref{eq:alvv16_eld_agsp_sharp_fourth}) with $S(N)=O(\log\log N)$.
 
 \section{Verdict}
 
 Scope restriction (with a refuted literal sub-clause), open as printed. All
 window, viability-improvement, strict-contraction ($D^{12}\Delta<10^{-5}$),
-unrestricted-lower-band ($0\leq\eta\leq\eta_{\max}$), and sharp fourth-order
-asymptotic clauses of Theorem~5.9
+unrestricted-lower-band ($0\leq\eta\leq\eta_{\max}$), global ground-energy
+($|E-\widehat\mu|<1/2$), and sharp asymptotic clauses of Theorem~5.9
 ($D\leq e^{\tilde O(\frac{\log n}{\mu}\log^3 q)}$,
 $(D_0+2)^k\leq e^{\tilde O(\log^3 n)}$,
-$\|\widehat G\|=\tilde O(\log(n)/\mu)$), together with the unrestricted
-regional energy estimate $|\widehat e_{\mathrm{soft}}-e_P|<1/2$, are now
-formalized. The literal restricted-to-$\tilde T_-$ energy clause
-$|\varepsilon_M-\tilde\varepsilon_M|<1/2$ is refuted on a four-qubit gapped
-frustrated chain and replaced by the sharp ground-space bound
+$\|\widehat G\|=\tilde O(\log(n)/\mu)$) are now formalized---both at
+logarithmic soft order
+(\leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_shrinking_buffer_efficient_soft_low_density_family})
+and at the source's constant fourth order $t'=4$
+(\leanid{TNLean.MPS.AreaLaw.ALVV.fourthOrder_soft_family_core},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_fourthOrder_low_density_family}),
+together with the unrestricted regional energy estimate
+$|\widehat e_{\mathrm{soft}}-e_P|<1/2$. The literal restricted-to-$\tilde T_-$
+energy clause $|\varepsilon_M-\tilde\varepsilon_M|<1/2$ is refuted on a
+four-qubit gapped frustrated chain and replaced by the sharp ground-space bound
 $\varepsilon_M-\rho\leq\operatorname{Re}\langle g,\tilde H_M g\rangle\leq\varepsilon_M+2+\rho$.
 The computational running time remains out of scope.
 

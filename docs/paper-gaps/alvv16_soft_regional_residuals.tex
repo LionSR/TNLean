@@ -14,8 +14,8 @@
 
 \section{The source permits an estimated regional energy}
 
-Definition \texttt{def:soft-trunc} of
-\href{https://arxiv.org/abs/1602.08828v2}{ALVV, arXiv:1602.08828v2},
+Definition \texttt{def:soft-trunc} of Arad, Landau, Vazirani and
+Vidick~\cite{Arad2016RigorousRG}, arXiv:1602.08828v2,
 source lines 1178--1185, defines the regional replacement as
 \begin{align}
     \widetilde A=e'I+h_{m,t}(A-e'I),\qquad e-10\leq e'\leq e,
@@ -305,6 +305,28 @@ lifted within this calibration:
           $3w(N)\le\eta\le\eta_{\max}$. This is proved in
           \leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_family_quasipolynomial_bounds} and
           \leanid{TNLean.MPS.AreaLaw.ALVV.exists_shrinking_buffer_efficient_soft_low_density_family}.
+    \item \emph{Sharp decoupled calibration (logarithmic soft order).}
+          Decoupling the soft-truncation parameters $(m,t,T)$, window length
+          $\ell$, filter degree $k=\ell^2$, and accuracy $\xi$ from the gapped
+          $\tau=(D^{24}M^{10})^{-1}$ coupling uses
+          $B_{\mathrm{res}}=w^2/(1000(8\eta_{\max}+24))$
+          (\leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftResidualBudget}),
+          $T=2\eta_{\max}+88+8\log(192/B_{\mathrm{res}})$
+          (\leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftCutoff}),
+          $m=\max\{2,\lceil\log(18T/B_{\mathrm{res}})\rceil\}$
+          (\leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftOrder}), $t=3T$,
+          $\ell=\max\{\lceil M_{\mathrm{base}}\rceil,\lceil(40960(\log q+\log(1/w)+1))^2/w\rceil\}$
+          (\leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftWindowLength}), $k=\ell^2$, and
+          $\xi=w^4/(80000(M_{\mathrm{soft}}+8))$. This is formalized in
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_soft_low_density_parameters},
+          \leanid{TNLean.MPS.AreaLaw.ALVV.sharp_soft_low_density_losses},
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_calibrated_efficient_soft_low_density_family},
+          \leanid{TNLean.MPS.AreaLaw.ALVV.global_groundEnergy_error_of_five_region_soft_approximant},
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_shrinking_buffer_parameters}, and
+          \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_shrinking_buffer_efficient_soft_low_density_family},
+          giving both $1/200$ closeness bounds, strict $D^{12}\Delta<10^{-5}$,
+          and $|E-\widehat\mu|<1/2$ for $3w(N)\le\eta\le\eta_{\max}$ with the
+          exact polylogarithmic and quasi-polynomial exponents.
     \item \emph{Decoupled fourth-order calibration ($t'=m=4$) and sharp exponents.}
           Decoupling the MPO precision $\xi=\min\{1,w^4/(80000(M_{\mathrm{soft}}+8))\}$
           from the family count $D$ and choosing
@@ -353,8 +375,13 @@ What is now checked is the following.
           that the fourth order fails the residual budget
           $3(32e^{-(T_0-\gamma/40-24)/8}+(t/4)(T_0/t)^4)\leq\tau\gamma/10^6$.
     \item Decoupling $\xi$ from $D$ (requiring only
-          $\xi\le w^4/(80000(M_{\mathrm{soft}}+8))$) resolves that obstacle and
-          realizes the fourth-order choice $m=4$ with $t=3\ell$ and $k=\ell^2$ in
+          $\xi\le w^4/(80000(M_{\mathrm{soft}}+8))$) resolves that obstacle,
+          yielding sharp exponents both at logarithmic order
+          $m=O(\log(\eta_{\max}+3)+\log(1/w))$ ($t=3T$) and directly at the
+          fourth-order choice $m=4$ with $t=3\ell$ and $k=\ell^2$ in
           \leanid{TNLean.MPS.AreaLaw.ALVV.fourthOrder_soft_family_core}.
 \end{itemize}
+
+\bibliographystyle{plain}
+\bibliography{references}
 \end{document}

@@ -220,14 +220,20 @@ results are the following.
           includes $D=N=0$.\footnote{Formal declaration:
               \leanid{MPSTensor.PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator_of_nonzero_eigenvalue}.}
 
-    \item An explicit bound in $D$ for primitive blocks, weaker than the
-          source's. If the adjoint
-          channel $X\mapsto\sum_iA^{j\dagger}_iXA^j_i$ of every block is primitive,
-          Wolf's general Wielandt bound $L_0\leq(D_j^2-k+1)D_j^2\leq(D^2+1)^2$
-          \cite{Sanz2010Quantum,Wolf2012Quantum} and $b\leq D$ turn
-          (\ref{eq:rmp_w_state_ti_bound_conditional}) into
-          $N<2\max\bigl((D^2+1)^2,\,3(D-1)((D^2+1)^2+1)\bigr)$, that is,
-          $D=\Omega(N^{1/5})$.\footnote{Formal declaration:
+    \item Step~5 for arbitrary primitive blocks via Shitov's quadratic quantum
+          Wielandt bound. Shitov's quadratic theorem
+          ($D^2+2D-3$)~\cite{Shitov2026Growth} is formalized in
+          QICLean and bridged to normal MPS tensors in TNLean.\footnote{Formal
+              declaration:
+              \leanid{MPSTensor.isNBlkInjective_of_isNormal_of_bondDim_le_shitov}.}
+          If the adjoint channel $X\mapsto\sum_iA^{j\dagger}_iXA^j_i$ of every
+          block is primitive, this gives condition C1 at
+          $L_D:=\max\{1,D^2+2D-3\}$ (truncated natural difference, so
+          $L_D=D^2+2D-3$ for $D\ge2$ and $L_D=1$ for $D\le1$). With $b\leq D$,
+          (\ref{eq:rmp_w_state_ti_bound_conditional}) becomes
+          $N<2\max\bigl(L_D,\,3(D-1)(L_D+1)\bigr)$, that is,
+          $D=\Omega(N^{1/3})$, strictly sharper than the review's
+          $D^3\log D=\Omega(N)$.\footnote{Formal declaration:
               \leanid{MPSTensor.PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator_of_isPrimitive}.}
 \end{itemize}
 
@@ -238,15 +244,18 @@ into blocks or by taking $N$ prime, and obtains condition C1 from condition C2
 \cite[lines~2090--2097]{PerezGarcia2007MPSReps}. The prime-length reduction
 extends to any $N\geq2$ with no divisor $m$ in the interval $2\leq m\leq D$.
 Let $A$ be an arbitrary tensor of bond dimension $D$, and let its periodic
-vector on $N$ sites be $c\ket{W_N}$ with $c\neq0$. Under this divisor condition,
+vector on $N$ sites be $c\ket{W_N}$ with $c\neq0$. Putting
+$L_D=\max\{1,D^2+2D-3\}$, under this divisor condition,
 \begin{align}
     N
      & <
-    2\max\bigl((D^2+1)^2,\,3(D-1)((D^2+1)^2+1)\bigr).
+    2\max\bigl(L_D,\,3(D-1)(L_D+1)\bigr),
     \label{eq:rmp_w_state_ti_bound_prime}
 \end{align}
-The same conclusion holds for every prime $N$, treating $N\leq D$ directly.
-Thus the existing fifth-degree estimate now also applies to composite lengths
+yielding $D=\Omega(N^{1/3})$, which is strictly sharper than the review's
+$D^3\log D=\Omega(N)$. The same conclusion holds for every prime $N$, treating
+$N\leq D$ directly via $2\le N\le D<D^2+2D-3=L_D$. Thus the cubic estimate
+applies unconditionally along all prime lengths and all composite lengths
 whose prime factors exceed $D$, such as $N=p^2$ for a prime $p>D$.\footnote{Formal
     declarations:
     \leanid{MPSTensor.lt_of_mpv_eq_smul_wIndicator_of_no_small_divisor},
@@ -271,10 +280,9 @@ The proof runs as follows.
           gives $m_j\nmid N$. The block state vanishes at length $N$ by
           Theorem~5 of \cite[lines~849--858]{PerezGarcia2007MPSReps}.
 
-    \item If $m_j=1$, the block is primitive, and the general quantum Wielandt
-          bound $(D_j^2-k+1)D_j^2\leq(D^2+1)^2$
-          \cite{Sanz2010Quantum,Wolf2012Quantum} gives condition C1 at
-          $L_0=(D^2+1)^2$.
+    \item If $m_j=1$, the block is primitive (hence normal), and Shitov's
+          quadratic quantum Wielandt bound gives condition C1 at
+          $L_D=\max\{1,D^2+2D-3\}$.
 
     \item Group blocks whose states agree up to a phase power. The class
           representatives are pairwise not related by a gauge transformation
@@ -305,10 +313,10 @@ original block. Collecting the sectors gives
     \qquad 0<p\le D!,\quad p\mid N.
     \notag
 \end{align}
-Each $c_j$ is nonzero, each $B_j$ is left-canonical and primitive, and the
-general Wielandt bound \cite{Sanz2010Quantum,Wolf2012Quantum} gives a common
-injectivity length $(D^2+1)^2$ in the blocked alphabet. If the original vector
-is $cW_N$, then
+Each $c_j$ is nonzero, each $B_j$ is left-canonical and primitive (hence
+normal), and Shitov's quadratic quantum Wielandt bound gives a common
+injectivity length $L_D=\max\{1,D^2+2D-3\}$ in the blocked alphabet for the
+W-state specialization. If the original vector is $cW_N$, then
 \begin{align}
     \sum_j c_jV^{(M)}(B_j)_\sigma & =cW_{Mp}(\widetilde\sigma)
     \label{eq:rmp_w_state_ti_bound_finite_primitive_w}
@@ -320,14 +328,15 @@ of small primes.\footnote{Formal declarations:
 \leanid{MPSTensor.exists_primitive_blocks_at_gcd_factorial} and
 \leanid{MPSTensor.exists_primitive_blocks_of_mpv_eq_smul_wIndicator}.}
 
-The factorial bound on $p$ does not give the review's polynomial estimate.
+The factorial bound on $p$ does not give a polynomial estimate.
 The phase-grouping, cut-rank, and two-letter exclusion steps on these blocked
 primitive sectors are formalized in the next section, together with a sharper
-blocking divisor that yields a polynomial sixth-degree bound on prime-power
-divisors. The subsequent section eliminates the least-common-multiple blocking
-factor altogether via direct cyclic-subspace separation to obtain an
-unconditional all-length polynomial bound, leaving only the sharper
-logarithmic Wielandt exponent open.
+blocking divisor that yields a polynomial quartic ($O(D^4)$) bound on
+prime-power divisors. The subsequent section eliminates the
+least-common-multiple blocking factor altogether via direct cyclic-subspace
+separation to obtain an unconditional all-length quintic ($O(D^5)$) bound,
+leaving only the remaining exponent gap from $O(D^5)$ to $O(D^3)$ or
+$O(D^3\log D)$ at arbitrary smooth composite lengths open.
 
 \section{Unconditional and prime-power bounds}
 
@@ -347,10 +356,11 @@ $m=2,3$, contradicting the two-product-state exclusion. Hence
     M & <2\max\bigl\{L_0,\,3(D-1)(L_0+1)\bigr\}.
     \label{eq:rmp_w_state_ti_bound_blocked_primitive}
 \end{align}
-Setting $B_D=2\max\bigl\{(D^2+1)^2,3(D-1)((D^2+1)^2+1)\bigr\}$, applying
+Setting $L_D=\max\{1,D^2+2D-3\}$ and
+$B_D=2\max\bigl\{L_D,3(D-1)(L_D+1)\bigr\}=O(D^3)$, applying
 (\ref{eq:rmp_w_state_ti_bound_blocked_primitive}) to
 (\ref{eq:rmp_w_state_ti_bound_finite_primitive_w}) at $p=\gcd(N,D!)$ and
-$L_0=(D^2+1)^2$ removes the squarefreeness restriction of
+$L_0=L_D$ removes the squarefreeness restriction of
 (\ref{eq:rmp_w_state_ti_bound_squarefree}) completely: for \emph{every}
 positive length $N\ge1$ and every qubit tensor of bond dimension $D$ whose
 periodic vector is $c\ket{W_N}$ with $c\neq0$,
@@ -381,15 +391,15 @@ When $N=p^e$ is a prime power ($p$ prime, $e\ge0$), evaluating at a
 single-excitation configuration forces $D>0$, and every divisor $m\le D$ of
 $p^e$ is a power of $p$ dividing the largest power $p^t\le D$ with $t\le e$.
 Choosing $b=p^t\le D$ avoids the factorial and least-common-multiple blowup and
-yields the polynomial sixth-degree bound
+yields the polynomial quartic bound
 \begin{align}
-    p^e & <D\,B_D=O(D^6).
+    p^e & <D\,B_D=O(D^4).
     \label{eq:rmp_w_state_ti_bound_prime_pow}
 \end{align}
 Combining (\ref{eq:rmp_w_state_ti_bound_prime_pow}) with isometric W-block
 compression (\leanid{MPSTensor.exists_wBlockCompression_of_dvd}) shows that
 \emph{every} prime-power divisor $p^e\mid N$ of an arbitrary represented
-length $N>0$ satisfies $p^e<D\,B_D$. In particular $D=\Omega(N^{1/6})$ along
+length $N>0$ satisfies $p^e<D\,B_D$. In particular $D=\Omega(N^{1/4})$ along
 all prime-power lengths.\footnote{Formal declarations:
 \leanid{MPSTensor.lt_mul_of_mpv_eq_smul_wIndicator_of_dvd_periods},
 \leanid{MPSTensor.lt_lcm_divisors_mul_of_mpv_eq_smul_wIndicator},
@@ -423,25 +433,25 @@ Consequently, any periodic tensor of bond dimension $D$ representing
 $cW_{mk}$ compresses, after physical blocking and the adjoint physical map,
 to a qubit tensor of the same bond dimension representing $c\sqrt k\,W_m$.
 No preservation of block injectivity or primitivity under this compression
-is asserted or needed: the existing prime-length theorem constructs its
-canonical reduction from the compressed tensor itself. For every positive
-$N$ represented in this way with $c\neq0$ and every prime divisor $p\mid N$,
+is asserted or needed: the prime-length theorem constructs its canonical
+reduction from the compressed tensor itself. For every positive $N$
+represented in this way with $c\neq0$ and every prime divisor $p\mid N$, with
+$L_D=\max\{1,D^2+2D-3\}$,
 \begin{align}
-    p & <2\max\bigl\{(D^2+1)^2,3(D-1)((D^2+1)^2+1)\bigr\}.
+    p & <2\max\bigl\{L_D,3(D-1)(L_D+1)\bigr\}=O(D^3).
     \label{eq:rmp_w_state_ti_bound_prime_divisor}
 \end{align}
-For example, $N=2p$ is covered by a bound on $p$, although it has a small
-divisor. This is not the claimed general bound on $N$: numbers with only
-small prime factors remain uncontrolled by this estimate, and the
-Micha\l{}ek--Shitov logarithmic injectivity bound remains missing.
-These are elementary consequences of the W vector, not additional source
-statements attributed to the review.\footnote{Formal declarations:
+For example, $N=2p$ is covered by a cubic bound on $p$, although it has a small
+divisor. This alone does not bound $N$ in terms of $D$ when all prime factors
+of $N$ are small. These are elementary consequences of the W vector, not
+additional source statements attributed to the review.\footnote{Formal
+declarations:
 \leanid{MPSTensor.piKronecker_wBlockEncoding_mulVec_normalized} and
 \leanid{MPSTensor.prime_divisor_lt_of_mpv_eq_smul_wIndicator}.}
 
 The same compression bounds any divisor $m\ge2$ of $N$ having no divisor
 between $2$ and $D$, rather than only prime divisors. Write
-$B_D=2\max\{(D^2+1)^2,3(D-1)((D^2+1)^2+1)\}$. If $N$ is squarefree, then
+$B_D=2\max\{L_D,3(D-1)(L_D+1)\}$. If $N$ is squarefree, then
 $m=N/\gcd(N,D!)$ is coprime to $D!$ and therefore has no divisor between
 $2$ and $D$. The divisor bound, with $m=1$ treated directly, gives
 \begin{align}
@@ -449,8 +459,8 @@ $2$ and $D$. The divisor bound, with $m=1$ treated directly, gives
     \label{eq:rmp_w_state_ti_bound_squarefree}
 \end{align}
 This includes squarefree lengths with small prime factors. The factorial
-dependence does not yield the review's polynomial lower bound, and the
-argument does not cover arbitrary powers of small primes.
+dependence does not yield a polynomial lower bound, and the argument does not
+cover arbitrary powers of small primes.
 The corresponding declarations are
 \leanid{MPSTensor.divisor_lt_of_mpv_eq_smul_wIndicator_of_no_small_divisor},
 \leanid{MPSTensor.lt_gcd_factorial_mul_of_mpv_eq_smul_wIndicator_of_squarefree}, and
@@ -486,9 +496,14 @@ altogether by separating distinct left-canonical periodic blocks directly at
 the level of their cyclic-shift matrix subspaces. For any left-canonical
 periodic block $B$ of period $m\le d\le D$ with orthogonal cyclic-sector
 projections $Q_0,\ldots,Q_{m-1}$ ($\sum_u Q_u=\Id$ and
-$Q_u B^i = B^i Q_{u+1}$), blocking by $m$ and applying Wolf's Wielandt bound
-shows that for every length $L\ge L_0:=3D^6$, the word span of $B$ equals
-the full cyclic-shift subspace
+$Q_u B^i = B^i Q_{u+1}$), blocking by $m$ produces $m$ primitive sectors of
+positive dimensions $d_u\ge1$ summing to $d\le D$, hence $d_u\le s:=D+1-m$.
+Applying Shitov's quadratic quantum Wielandt bound gives common block
+injectivity at $L_s=\max\{1,s^2+2s-3\}\le 2s^2$, so simultaneous $m$-block
+separation saturates at site length
+$qm\le 3m(m-1)(2s^2+1)\le 3((m-1)+s)^4=3D^4$ for $m\ge2$ (and
+$L_D\le 2D^2\le 3D^4$ for $m=1$). Hence for every length $L\ge L_0:=3D^4$,
+the word span of $B$ equals the full cyclic-shift subspace
 \begin{align}
     \mathcal C(Q,L)
      & = \bigl\{X\in\MN{d} : \forall u\in\mathbb{Z}/m\mathbb{Z},\; Q_u X = X Q_{u+L}\bigr\}.
@@ -496,7 +511,7 @@ the full cyclic-shift subspace
 \end{align}
 For $b\le D$ pairwise non-gauge-phase-equivalent periodic blocks
 $B_1,\ldots,B_b$, pairwise cyclic separation holds at length
-$L_{\mathrm{pair}}(D):=3L_0+D+1=9D^6+D+1$, and induction over blocks shows
+$L_{\mathrm{pair}}(D):=3L_0+D+1=9D^4+D+1$, and induction over blocks shows
 that word tuples at every length $L\ge L_{\mathrm{sep}}(D,b):=L_0+(b-1)L_{\mathrm{pair}}(D)$
 span $\bigoplus_{j=1}^b\mathcal C(Q^{(j)},L)$ simultaneously, with no
 $\operatorname{lcm}$ factor.
@@ -520,10 +535,10 @@ $N=2k\ge 6$ (ruled out by evaluating the two-site blocked words
 $(10)^m(00)^{k-m}$ for $m=1,2,3$, namely $10^{N-1}$, $(10)^20^{N-4}$, and
 $(10)^30^{N-6}$). Hence every positive length $N>0$ satisfies
 \begin{align}
-    N & < 2\bigl(3D^6+(D-1)(9D^6+D+1)\bigr) \le 18D^7,
+    N & < 2\bigl(3D^4+(D-1)(9D^4+D+1)\bigr) \le 18D^5,
     \label{eq:rmp_w_state_ti_bound_all_lengths_poly}
 \end{align}
-giving $D=\Omega(N^{1/7})$ unconditionally across all positive lengths $N$
+giving $D=\Omega(N^{1/5})$ unconditionally across all positive lengths $N$
 and eliminating the exponential $\operatorname{lcm}(1,\ldots,D)$ and $D!$
 blocking factors.\footnote{Formal declarations:
     \leanid{MPSTensor.periodicWordSpanBound},
@@ -532,36 +547,47 @@ blocking factors.\footnote{Formal declarations:
     \leanid{MPSTensor.sum_mul_finrank_projRange_le_dualCyclic},
     \leanid{MPSTensor.lt_periodic_wState_poly_bound},
     and
-    \leanid{MPSTensor.lt_eighteen_mul_pow_seven_of_mpv_eq_smul_wIndicator},
+    \leanid{MPSTensor.lt_eighteen_mul_pow_five_of_mpv_eq_smul_wIndicator},
     in \doclink{TNLean/MPS/ParentHamiltonian/BlockGroundSpace/Sector/PeriodicCyclicWordSpan},
     \doclink{TNLean/MPS/ParentHamiltonian/BlockGroundSpace/Sector/PeriodicBlockSeparation},
     and \doclink{TNLean/MPS/Examples/PVBS/WStatePolynomialBound}.}
 
 \section{What remains open}
 
-Every positive length $N\ge1$ now obeys the unconditional polynomial
-single-length bound (\ref{eq:rmp_w_state_ti_bound_all_lengths_poly})
-($D=\Omega(N^{1/7})$), closing the primorial/least-common-multiple
-polynomial-in-$D$ gap for composite lengths with many distinct small prime
-factors, while prime lengths and no-small-divisor lengths obey the
-fifth-degree estimate (\ref{eq:rmp_w_state_ti_bound_prime}), and prime-power
-lengths and prime-power divisors obey the sixth-degree estimate
-(\ref{eq:rmp_w_state_ti_bound_prime_pow}). One input remains missing for the
-review's sharper asymptotic exponent
-(\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound}) and for the source's
-unconditional $D\succeq O(N^{1/3})$:
+Shitov's quadratic quantum Wielandt bound ($D^2+2D-3$, strictly stronger than
+the $O(D^2\log D)$ bound of Micha\l{}ek and Shitov) is now formalized and
+plugged into every W-state regime:
 \begin{itemize}
-    \item The explicit Wielandt index $L_0=O(D^2)$ (Conjecture~2) or
-          $L_0=O(D^2\log D)$ (Micha\l{}ek and Shitov, to be formalized in
-          QICLean) for blocks without a one-step matrix having a nonzero
-          eigenvalue, together with tightening the cyclic separation length
-          from $O(D^7)$ to $O(D^3\log D)$. Wolf's general bound
-          $(D^2-k+1)D^2$ is formalized, yielding $D=\Omega(N^{1/5})$ along
-          primes and no-small-divisor lengths, $D=\Omega(N^{1/6})$ along
-          prime powers, and $D=\Omega(N^{1/7})$ unconditionally at all
-          lengths; the bound $D^2$ is available when each one-letter span
-          contains a matrix with a nonzero eigenvalue, as in
-          (\ref{eq:rmp_w_state_ti_bound_eigenvalue}).
+    \item Primitive canonical forms, prime lengths, and all lengths $N\ge2$
+          with no divisor in $\{2,\ldots,D\}$ now satisfy the cubic bound
+          (\ref{eq:rmp_w_state_ti_bound_prime}), giving $D=\Omega(N^{1/3})$
+          unconditionally and strictly sharpening the review's
+          $D^3\log D=\Omega(N)$ in these regimes.
+
+    \item Every prime-power divisor $p^e\mid N$ now satisfies the quartic bound
+          (\ref{eq:rmp_w_state_ti_bound_prime_pow}), giving
+          $D=\Omega((p^e)^{1/4})$ (and $D=\Omega(N^{1/4})$ at prime-power
+          lengths $N=p^e$).
+
+    \item Every positive length $N\ge1$ now satisfies the unconditional quintic
+          bound (\ref{eq:rmp_w_state_ti_bound_all_lengths_poly})
+          ($N<18D^5$, hence $D=\Omega(N^{1/5})$), closing the
+          primorial/least-common-multiple polynomial-in-$D$ gap for composite
+          lengths with many distinct small prime factors.
+\end{itemize}
+One gap remains open for the review's asymptotic bound
+(\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound}) and the source's
+$D\succeq O(N^{1/3})$ across \emph{arbitrary} smooth composite lengths with
+small divisors:
+\begin{itemize}
+    \item Closing the remaining exponent gap from $O(D^5)$ to $O(D^3)$ or
+          $O(D^3\log D)$ for arbitrary composite lengths with small divisors.
+          In the direct cyclic-subspace separation argument, single-block
+          periodic saturation currently costs $O(D^4)$ (an extra factor of
+          $D^2$ from simultaneous separation of $m$ cyclic sectors at site
+          length $qm$), and chaining $b\le D$ periodic blocks multiplies by
+          another factor of $D$ to reach $O(D^5)$. Eliminating this extra
+          $D^2$ loss for general smooth composite lengths remains open.
 \end{itemize}
 
 \section{Formalized open-boundary representation}
@@ -614,10 +640,13 @@ These statements constrain one tensor across several lengths. The source bound
 dimension at a single length $N$; its formalized conditional core is described
 above.
 
-Neither
-(\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound}) nor
-(\ref{eq:rmp_w_state_ti_bound_polynomial_consequence}) has been formalized.
-The development does not assert either bound as an established formal result.
+Neither (\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound}) nor
+(\ref{eq:rmp_w_state_ti_bound_polynomial_consequence}) has been formalized at
+arbitrary smooth composite lengths. Along primes and lengths with no divisor
+in $\{2,\ldots,D\}$, both are strictly superseded by the cubic bound
+(\ref{eq:rmp_w_state_ti_bound_prime}); across all positive lengths $N\ge1$,
+the development currently establishes the unconditional quintic bound
+(\ref{eq:rmp_w_state_ti_bound_all_lengths_poly}).
 
 \section{Verdict}
 
@@ -626,29 +655,29 @@ open-boundary representation with $D=2$ is fully proved. The core of the
 source proof is formalized as the conditional bound
 (\ref{eq:rmp_w_state_ti_bound_conditional}), with the single-block threshold
 corrected and the unequal-cut refinement
-(\ref{eq:rmp_w_state_ti_bound_asymmetric}) proved. When every one-letter
-span contains a matrix with a nonzero eigenvalue, it gives
-$D=\Omega(N^{1/3})$, and with primitive blocks it gives
-$D=\Omega(N^{1/5})$. For an arbitrary tensor at prime length the reduction is
-formalized, which gives
-(\ref{eq:rmp_w_state_ti_bound_prime}), $D=\Omega(N^{1/5})$ along the primes.
-The same explicit inequality holds when $N\geq2$ has no divisor between
-$2$ and $D$, including some composite lengths. By isometric blocking, every
-prime divisor $p$ of a represented length satisfies
-(\ref{eq:rmp_w_state_ti_bound_prime_divisor}), and every prime-power divisor
-$p^e\mid N$ satisfies the polynomial sixth-degree bound
-(\ref{eq:rmp_w_state_ti_bound_prime_pow}), giving $D=\Omega(N^{1/6})$ along
-all prime powers. At every positive length $N\ge1$ without squarefreeness or
-primality hypotheses, direct periodic cyclic-subspace separation gives the
-unconditional polynomial bound (\ref{eq:rmp_w_state_ti_bound_all_lengths_poly})
-($N<18D^7$, hence $D=\Omega(N^{1/7})$), closing the primorial/least-common-multiple
-polynomial gap left by the blocking bounds
-(\ref{eq:rmp_w_state_ti_bound_unconditional}) and
-(\ref{eq:rmp_w_state_ti_bound_lcm}). The review's sharper quantitative bound
-(\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound}) and the source's
-unconditional $D\succeq O(N^{1/3})$ remain open: they require the explicit
-$O(D^2)$ or $O(D^2\log D)$ Micha\l{}ek--Shitov Wielandt index and a
-corresponding tightening of the polynomial exponent.
+(\ref{eq:rmp_w_state_ti_bound_asymmetric}) proved. Plugging Shitov's quadratic
+quantum Wielandt bound ($D^2+2D-3$, formalized in QICLean and bridged to
+normal MPS tensors in TNLean) into every W-state regime yields:
+\begin{itemize}
+    \item $D=\Omega(N^{1/3})$ for primitive canonical forms, prime lengths,
+          and all lengths $N\ge2$ with no divisor between $2$ and $D$
+          (\ref{eq:rmp_w_state_ti_bound_prime}), strictly sharper than the
+          review's $D^3\log D=\Omega(N)$;
+    \item $D=\Omega((p^e)^{1/4})$ ($O(D^4)$) for every prime-power divisor
+          $p^e\mid N$ (\ref{eq:rmp_w_state_ti_bound_prime_pow}) (hence
+          $D=\Omega(N^{1/4})$ at prime-power lengths $N=p^e$), as well as the
+          cubic prime-divisor bound
+          (\ref{eq:rmp_w_state_ti_bound_prime_divisor});
+    \item $N<18D^5$ ($D=\Omega(N^{1/5})$) unconditionally at every positive
+          length $N\ge1$ (\ref{eq:rmp_w_state_ti_bound_all_lengths_poly}),
+          closing the primorial/least-common-multiple polynomial gap left by
+          the blocking bounds (\ref{eq:rmp_w_state_ti_bound_unconditional})
+          and (\ref{eq:rmp_w_state_ti_bound_lcm}).
+\end{itemize}
+What remains open for (\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound})
+and the source's unconditional $D\succeq O(N^{1/3})$ is closing the remaining
+exponent gap between $O(D^5)$ and $O(D^3)$ or $O(D^3\log D)$ for arbitrary
+smooth composite lengths with small divisors.
 
 \bibliographystyle{alpha}
 \bibliography{references}

@@ -18,12 +18,12 @@ dimensions \(d_j \le D\), blocking all blocks by \(\operatorname{lcm}(m_1, \dots
 superpolynomial Landau factor. This module avoids common-LCM blocking altogether by proving
 simultaneous surjectivity directly into the product of cyclic matrix subspaces
 \(\prod_j \mathcal{C}(Q^{(j)}, L)\) at an explicit polynomial length
-\(L_{\mathrm{sep}}(D, b) = 3 D^6 + (b - 1)(9 D^6 + D + 1)\):
+\(L_{\mathrm{sep}}(D, b) = 3 D^4 + (b - 1)(9 D^4 + D + 1)\):
 
 1. **Sector-shift propagation:** left-canonical normalization shifts the cyclic sector left by
    one step, while pinching a positive-definite Perron fixed point \(\rho\) of the transfer map to
    \(\rho' = \sum_u Q^{(j)}_u \rho Q^{(j)}_u\) shifts the word length down at fixed sector.
-2. **Pairwise periodic trace separation:** for \(j \ne k\) and \(S = 9 D^6 + D + 1\), any
+2. **Pairwise periodic trace separation:** for \(j \ne k\) and \(S = 9 D^4 + D + 1\), any
    vanishing trace combination \(\operatorname{tr}(X A_j(w)) + \operatorname{tr}(Y A_k(w)) = 0\)
    with \(X \in \mathcal{C}^*(Q^{(j)}, S)\) and \(Y \in \mathcal{C}^*(Q^{(k)}, S)\) forces
    \(X = 0\) and \(Y = 0\) (otherwise sector-shifting, open-chain intersection, and Burnside's
@@ -31,7 +31,7 @@ simultaneous surjectivity directly into the product of cyclic matrix subspaces
    multiples of \(m_j m_k\), contradicting eventual linear independence). By trace duality,
    length-\(S\) words span \(\mathcal{C}(Q^{(j)}, S) \times \mathcal{C}(Q^{(k)}, S)\).
 3. **Multi-block simultaneous periodic span:** chaining \(b - 1\) rank-one pairwise selectors
-   with a length-\(\ge 3 D^6\) single-block tail spans \(\prod_j \mathcal{C}(Q^{(j)}, L)\) for
+   with a length-\(\ge 3 D^4\) single-block tail spans \(\prod_j \mathcal{C}(Q^{(j)}, L)\) for
    every \(L \ge L_{\mathrm{sep}}(D, b)\).
 
 ## References
@@ -51,7 +51,7 @@ open MPTensor
 
 namespace MPSTensor
 
-/-- Pairwise periodic separation length \(S(D) = 3 L_0(D) + D + 1 = 9 D^6 + D + 1\). -/
+/-- Pairwise periodic separation length \(S(D) = 3 L_0(D) + D + 1 = 9 D^4 + D + 1\). -/
 def periodicPairSeparationLength (D : ℕ) : ℕ :=
   3 * periodicWordSpanBound D + D + 1
 
@@ -255,7 +255,7 @@ private theorem rightShift_sectorGroundSpace {α : Type*} [Fintype α] {D₁ D�
   rw [hsum]
   exact Submodule.sum_mem _ fun i _ ↦ hterm i
 
-/-! ### Pairwise periodic trace separation at \(S = 9 D^6 + D + 1\) -/
+/-! ### Pairwise periodic trace separation at \(S = 9 D^4 + D + 1\) -/
 
 /-- An irreducible family has scalar commutant by Burnside's theorem. -/
 private theorem eq_smul_one_of_commute_of_isIrreducibleFamily {α : Type*} {D : ℕ} [NeZero D]
@@ -617,7 +617,7 @@ private theorem periodic_pairwise_trace_vanish {α : Type*} [Fintype α]
 
 /-- **Pairwise periodic trace separation:**
 for two gauge-phase-inequivalent periodic blocks \(A, B\) of bond dimensions at most \(D\) with
-cyclic span data at \(L_0 = 3 D^6\), at length \(S = 9 D^6 + D + 1\), the joint word span equals
+cyclic span data at \(L_0 = 3 D^4\), at length \(S = 9 D^4 + D + 1\), the joint word span equals
 the full product \(\mathcal{C}(Q_A, S) \times \mathcal{C}(Q_B, S)\). -/
 theorem periodic_pairwise_span_of_not_gaugePhaseEquiv {α : Type*} [Fintype α]
     {D D₁ D₂ m₁ m₂ : ℕ} [NeZero m₁] [NeZero m₂]
@@ -688,8 +688,7 @@ theorem periodic_pairwise_span_of_not_gaugePhaseEquiv {α : Type*} [Fintype α]
       · simp [Prod.fst_sum]
       · ext r c; simp [Prod.snd_sum, Matrix.sum_apply, Matrix.single_apply, ite_and]
     rw [show (P, Q) = (P, 0) + (0, Q) from by ext <;> simp, map_add, hP, hQ]
-    simp only [map_sum, map_smul, smul_eq_mul, Matrix.trace, Matrix.diag, LinearMap.coe_mk,
-      AddHom.coe_mk, Matrix.mul_apply, X₀, Y₀]
+    simp only [map_sum, map_smul, smul_eq_mul, Matrix.trace, Matrix.diag, X₀, Y₀]
     congr 1
     · rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
@@ -777,7 +776,7 @@ private theorem vecMulVec_mem_cyclicMatrixSubspace {D m : ℕ} [NeZero m]
 
 /-- **Multi-block simultaneous periodic span:**
 for any \(b\) pairwise gauge-phase-inequivalent periodic blocks \(A_j\) of bond dimensions
-\(d_j \le D\) with cyclic span data at \(L_0 = 3 D^6\), the tuple word evaluations of length
+\(d_j \le D\) with cyclic span data at \(L_0 = 3 D^4\), the tuple word evaluations of length
 \(L \ge L_{\mathrm{sep}}(D, b)\) span the full product of cyclic matrix subspaces
 \(\prod_j \mathcal{C}(Q^{(j)}, L)\). -/
 theorem periodic_multiblock_simultaneous_span {α : Type*} [Fintype α] {D b : ℕ}
