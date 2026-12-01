@@ -284,6 +284,178 @@ injectivity condition together with the local inverse it provides.
     The triangle inequality for the good terms gives the stated estimate.
 \end{proof}
 
+\subsection{Disconnected tests on the open square}
+
+\begin{lemma}[Physical records for separated sites]
+    \label{lem:peps_sparse_shift_records}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.sparseBadShifts,TNLean.PEPS.Approximation.ShiftedTiling.card_sparseBadShifts_le,TNLean.PEPS.Approximation.ShiftedTiling.sparse_avoids_bands,TNLean.PEPS.Approximation.ShiftedTiling.markedState_hasExteriorRecord_of_crossing,TNLean.PEPS.Approximation.ShiftedTiling.sparse_hasExteriorRecord,TNLean.PEPS.Approximation.ShiftedTiling.markedSum_sparse_error}
+    \leanok
+    \uses{lem:peps_exterior_record_remainder,thm:peps_coherent_marginal_error}
+    Let $m>0$, $q\geq2$, and fix column and row offset sets $X,Y\subseteq
+        \mathbb Z/m\mathbb Z$ with $0\in X$. For tested sites $R$, put
+    \begin{align}
+        B_R & = \bigcup_{(x,y)\in R}\bigl((x-X)\cup(y-Y)\bigr),
+            & |B_R|                                             & \leq |R|(|X|+|Y|). \notag
+    \end{align}
+    When $L\geq m$, a shift outside $B_R$ has a physical exterior record
+    against every other shift. For $L\geq2m$ take unit branches with the
+    column-zero, row-one markers, a unit target, and $\delta\geq0$.
+    If every good branch has error at most $\delta$ for each $|R|\leq k$,
+    their equal superposition $u$ over all $m$ shifts satisfies
+    \begin{align}
+        \|\rho_R(u)-\rho_R(\Omega)\|_1
+         & \leq \delta+2k(|X|+|Y|)/m \qquad (|R|\leq k). \notag
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    Each site excludes at most $|X|+|Y|$ shifts. If $t\notin B_R$, no
+    site of $R$ lies on a column of residue $t$. For $s\ne t$, the physical
+    crossing $(t,s)$ has symbol zero in branch $t$ and one in branch $s$.
+    Its exterior projection gives $C_tC_s^*=0$ across the cut. Good-branch
+    errors contribute at most $\delta$ in total. The positive remainder
+    for $B_R$ contributes at most $2|B_R|/m$ to the error.
+\end{proof}
+
+\begin{theorem}[Physical purification of all small tile marginals]
+    \label{thm:peps_sparse_purified_tile}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.card_dataSites_le,TNLean.PEPS.Approximation.ShiftedTiling.exists_lowRank_sparse_tile,TNLean.PEPS.Approximation.ShiftedTiling.exists_sparse_purified_tile}
+    \leanok
+    \uses{lem:peps_shifted_partition_register,lem:peps_tile_window_measurements,lem:peps_local_rank_reduction,thm:peps_purified_tile}
+    Fix $q\geq2$, $m\geq8$ and $0\leq k<m$. For each tile of each shift
+    let $B$ be its data sites and $P$ its physical register of $k(m-1)$ sites.
+    For every unit target $\Omega$ on the square, one unit vector $p$ on
+    $B$ and $P$ realizes all its data marginals on at most $k$ sites:
+    \begin{align}
+        \rho_R(\operatorname{Tr}_P|p\rangle\langle p|) & =
+        \rho_R(\rho_B(\Omega)) \qquad (R\subseteq B,\ |R|\leq k). \notag
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    Put $b=|B|\leq(3m)^2$ and $a=\min(k,b)$. Every allowed subset extends
+    to one of size $a$. Rank reduction on the $\binom ba$ measurements gives
+    a data state of rank $s$ with
+    \begin{align}
+        s^2 & \leq 1+\binom ba q^{2a}\leq 1+(3mq)^{2k}. \notag
+    \end{align}
+    Since $(3mq)^k\geq1$, integrality gives $s\leq(3mq)^k$.
+    The one-row capacity estimate gives $3mq\leq q^{m-1}$, hence
+    $s\leq q^{k(m-1)}$. Purify on those physical register sites and
+    restrict the measured marginals to their smaller subsets.
+\end{proof}
+
+\begin{theorem}[Two-region clustering in full trace norm]
+    \label{thm:peps_open_square_two_region_clustering}
+    \lean{TNLean.PEPS.Approximation.SquareInteractionStrengthLE,TNLean.PEPS.Approximation.SquareInteractionStrengthLE.weighted,TNLean.PEPS.Approximation.exists_open_square_connected_clustering,TNLean.PEPS.Approximation.inner_place_units,TNLean.PEPS.Approximation.traceNorm_two_region_product_le_of_covariance,TNLean.PEPS.Approximation.exists_open_square_marginal_clustering}
+    \leanok
+    Fix a finite interaction range $r$, strength $J>0$ and gap $\Delta>0$.
+    There exist $C,\kappa>0$ for every open square and local dimension $q$.
+    Suppose $H=\sum_i h_i$ has Hermitian terms on $T_i$ of graph diameter at
+    most $r$, with $\sum_{i:x\in T_i}|T_i|\|h_i\|\leq J$ at every site.
+    Let $\Omega$ span the ground line, with norm one and spectral gap at
+    least $\Delta$. For disjoint $S,U$ separated by at least $n\geq1$
+    graph steps, and observables $A,B$ supported there, respectively,
+    \begin{align}
+        |\langle AB\rangle-\langle A\rangle\langle B\rangle|
+         & \leq C(|S|+1)\|A\|\|B\|e^{-\kappa n}, \notag     \\
+        \|\rho_{S\cup U}-\rho_S\otimes\rho_U\|_1
+         & \leq q^{2(|S|+|U|)}C(|S|+1)e^{-\kappa n}. \notag
+    \end{align}
+    The joint marginal is written in the product basis of $S$ and $U$.
+    Both supports may have arbitrarily many components.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Center $A$ by subtracting $\langle A\rangle I$ and call the result
+    $A_0$. Graph propagation and the per-site bound give
+    \begin{align}
+        \|[\tau_t(A_0),B]\|                  & \leq
+        2|S|\|A_0\|\|B\| e^{-n}(e^{v|t|}-1), & v    & =2Je^r. \notag
+    \end{align}
+    Apply the Gaussian ground-line estimate with time cutoff $n/(2v)$ and
+    frequency parameter $n\Delta/(2v)$. The resulting exponential rate
+    depends only on $\Delta$ and $v$, and $\|A_0\|\leq2\|A\|$. For the
+    second inequality, test with matrix units $E_{ji}$ and $F_{ba}$
+    on the two supports. With $P_S$ denoting placement on $S$ and
+    the union coordinates split into the two supports, one has
+    \begin{align}
+        P_{S\cup U}(E_{ji}\otimes F_{ba})
+         & =P_S(E_{ji})P_U(F_{ba}), \notag        \\
+        (\rho_{S\cup U}-\rho_S\otimes\rho_U)_{(i,a),(j,b)}
+         & =\langle P_S(E_{ji})P_U(F_{ba})\rangle
+        -\langle P_S(E_{ji})\rangle\langle P_U(F_{ba})\rangle. \notag
+    \end{align}
+    Each placed unit has norm at most one. Summing the bounds on these
+    $q^{2(|S|+|U|)}$ entries bounds the full trace norm.
+\end{proof}
+
+\begin{theorem}[Clustering over all separated pieces of one test]
+    \label{thm:peps_open_square_separated_product}
+    \lean{TNLean.PEPS.Approximation.regionalEntry,TNLean.PEPS.Approximation.norm_regionalEntry_le,TNLean.PEPS.Approximation.productOfMarginals,TNLean.PEPS.Approximation.traceNorm_productOfMarginals_le,TNLean.PEPS.Approximation.exists_open_square_separated_product}
+    \leanok
+    \uses{thm:peps_open_square_two_region_clustering}
+    Under the same interaction range, strength and ground-gap hypotheses, choose
+    $C,\kappa>0$ before the open square, the local dimension $q>0$ and the
+    unit ground state. Let the pieces
+    $S\in\mathcal P$ be disjoint nonempty site sets with every pair separated
+    by at least $n\geq1$ graph steps. Set $R=\bigcup\mathcal P$ and $k=|R|$.
+    Writing the tensor product in the physical basis of $R$, we have
+    \begin{align}
+        \Bigl\|\rho_R-\bigotimes_{S\in\mathcal P}\rho_S\Bigr\|_1
+         & \leq 2 C k q^{2k} e^{-\kappa n}. \notag
+    \end{align}
+    This includes the empty family of pieces.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Fix two physical basis configurations and denote the corresponding
+    restricted marginal entry on $S$ by $a_S$. Its matrix-unit expectation
+    gives $|a_S|\leq1$. If $U$ is the union of the remaining pieces and $p$
+    their product entry, splitting off $S$ gives
+    \begin{align}
+        |a_{S\cup U}-a_S p|
+         & \leq |a_{S\cup U}-a_Sa_U|+|a_S|\,|a_U-p|. \notag
+    \end{align}
+    The covariance estimate bounds the first term by
+    $C(|S|+1)e^{-\kappa n}$. Iteration sums these errors, with
+    $\sum_{S\in\mathcal P}(|S|+1)\leq 2k$.
+    The final matrix has $q^{2k}$ entries and their absolute sum bounds its trace norm.
+\end{proof}
+
+\begin{theorem}[Separated target marginals on the actual shifted tiles]
+    \label{thm:peps_sparse_good_tile_product}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.cutOffsets,TNLean.PEPS.Approximation.ShiftedTiling.sparseExclusions,TNLean.PEPS.Approximation.ShiftedTiling.card_sparseExclusions_le,TNLean.PEPS.Approximation.ShiftedTiling.mem_dataSites_of_sparse_good,TNLean.PEPS.Approximation.ShiftedTiling.separation_le_edist_of_different_tiles,TNLean.PEPS.Approximation.ShiftedTiling.sparseTilePieces,TNLean.PEPS.Approximation.ShiftedTiling.sparseTilePieces_partition,TNLean.PEPS.Approximation.ShiftedTiling.sparseTilePieces_separated,TNLean.PEPS.Approximation.ShiftedTiling.exists_good_shift_tile_product}
+    \leanok
+    \uses{lem:peps_shifted_partition_register,lem:peps_shifted_window_data,lem:peps_sparse_shift_records,thm:peps_open_square_separated_product}
+    Fix local dimension $q>0$, $m>0$, $L\geq3m$ and $n\geq1$. Use a register with $k<m$ rows
+    per tile. For any test $R$, exclude shifts within $n-1$ residues of a
+    tested coordinate in either direction, and shifts with a tested row at
+    offset $0,\ldots,k$. The excluded set $B_{R,n}$ satisfies
+    \begin{align}
+        |B_{R,n}| & \leq |R|(4n+k+1). \notag
+    \end{align}
+    For any surviving shift, every test site is data. The nonempty intersections
+    $S$ of $R$ with its tiles partition $R$, and distinct pieces are separated
+    by at least $n$ graph steps. Under the preceding range, strength and gap
+    assumptions, the unit target ground state therefore satisfies
+    \begin{align}
+        \Bigl\|\rho_R(\Omega)-\bigotimes_{S}\rho_S(\Omega)\Bigr\|_1
+         & \leq 2C |R| q^{2|R|} e^{-\kappa n}. \notag
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    The two signed offset bands have at most $2n$ residues per axis, and
+    the reserve rows add at most $k+1$. A surviving site lies on neither
+    a marker nor a register row. In each coordinate a walk of length $d$
+    changes the coordinate by at most $d$. If $d<n$, no cut at residue
+    $t$ lies between the endpoints, because that residue occurs at a
+    forbidden offset from the first endpoint. Thus a walk shorter than $n$
+    keeps both endpoints in the same tile. The separated-product estimate
+    applies to the actual nonempty tile pieces.
+\end{proof}
+
 \subsection{Shifted tiles and physical records on the open square}
 
 \begin{lemma}[Shifted partition and physical register]
@@ -307,7 +479,7 @@ injectivity condition together with the local inverse it provides.
 
 \begin{lemma}[Window contained in one data region]
     \label{lem:peps_shifted_window_data}
-    \lean{TNLean.PEPS.Approximation.ShiftedTiling.window,TNLean.PEPS.Approximation.ShiftedTiling.badShifts,TNLean.PEPS.Approximation.ShiftedTiling.card_badShifts_le,TNLean.PEPS.Approximation.ShiftedTiling.avoid_residues,TNLean.PEPS.Approximation.ShiftedTiling.unmarked,TNLean.PEPS.Approximation.ShiftedTiling.dataSites,TNLean.PEPS.Approximation.ShiftedTiling.window_subset_dataSites}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.window,TNLean.PEPS.Approximation.ShiftedTiling.badShifts,TNLean.PEPS.Approximation.ShiftedTiling.card_badShifts_le,TNLean.PEPS.Approximation.ShiftedTiling.avoid_residues,TNLean.PEPS.Approximation.ShiftedTiling.unmarked,TNLean.PEPS.Approximation.ShiftedTiling.dataSites,TNLean.PEPS.Approximation.ShiftedTiling.window_subset_dataSites,TNLean.PEPS.Approximation.ShiftedTiling.locate_eq_of_avoids_interval}
     \leanok
     \uses{lem:peps_shifted_partition_register}
     Fix $m>0$, $L\geq3m$, $w<m$, and a width-$w$ window on the open square. At most $3w$ shifts are
