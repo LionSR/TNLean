@@ -21,8 +21,9 @@ unblocked third family uses reciprocal square-root scalings of its delta half
 factors. Both normalization identities are proved below for these witnesses.
 
 The Definition `SF` source-cut identifications for `U₁`, `U₂`, `U₃`,
-`Ũ₁`, and `Ũ₂`, together with the `d > 1` one-site translation obstruction for
-unblocked `U₃`, `Ũ₁`, and `Ũ₂` and two-block gate matching, are proved in
+`TildeU₁`, and `TildeU₂`, together with the `d > 1` one-site translation
+obstruction for unblocked `U₃`, `TildeU₁`, and `TildeU₂` and two-block gate
+matching, are proved in
 `TNLean.MPS.Examples.Shift.ShiftSourceCutIdentification` (resolving
 `docs/paper-gaps/mpu_shift_supplied_standard_forms.tex`).
 -/
