@@ -642,9 +642,7 @@ private theorem uncapped_exponent_le_two_mul {K gamma u x : ℝ} (hK : 0 < K) (h
 
 private theorem log_u_nonneg {q : ℕ} {gamma : ℝ} (hgamma : 0 < gamma) :
     0 ≤ 1 + Real.log (q : ℝ) + Real.log (1 / min gamma 1) := by
-  have hlogg : 0 ≤ Real.log (1 / min gamma 1) :=
-    Real.log_nonneg ((one_le_div (lt_min hgamma (by norm_num))).2 (min_le_right gamma 1))
-  linarith only [Real.log_natCast_nonneg q, hlogg]
+  linarith only [Real.log_natCast_nonneg q, log_one_div_min_one_nonneg hgamma]
 
 /-- **Rank-independent uncapped fixed-cut approximation for frustration-free
 chains.** For any frustration-free nearest-neighbour chain with `0 ≤ h_i ≤ 1`,
@@ -693,10 +691,7 @@ theorem exists_physical_dg_interval_normalized_approximation_of_isFrustrationFre
   have hγ2 := gap_le_two_of_isFrustrationFree L q Φ h0 h1 hff mu nu gamma hmu hnu hmunu hgap
   obtain ⟨_hmax, hvec⟩ := hunc L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
   obtain ⟨φ, hφ, hoverlap, hrank⟩ := hvec delta hdelta hdelta1 ψ hψG hψ
-  have hlogg : 0 ≤ Real.log (1 / g) :=
-    Real.log_nonneg ((one_le_div (lt_min hgamma (by norm_num))).2 (min_le_right gamma 1))
-  have ha : 1 ≤ a := by
-    dsimp only [a]; linarith only [hlogg, Real.log_nonneg ((one_le_div hdelta).2 hdelta1)]
+  have ha : 1 ≤ a := one_le_dg_log_param hgamma hdelta hdelta1
   exact ⟨φ, hφ, hoverlap, hrank.trans (add_le_add le_rfl
     (uncapped_exponent_le_two_mul hK hgamma hγ2 (log_u_nonneg (q := q) hgamma) ha))⟩
 
@@ -735,12 +730,8 @@ theorem exists_physical_dg_normalized_isOpenMPS_approximation_of_isFrustrationFr
   have hγ2 := gap_le_two_of_isFrustrationFree L q Φ h0 h1 hff mu nu gamma hmu hnu hmunu hgap
   obtain ⟨_hmax, hglobal⟩ := hunc L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
   obtain ⟨B, hB, hlogB, hvec⟩ := hglobal delta hdelta hdelta1
-  have hlogg : 0 ≤ Real.log (1 / g) :=
-    Real.log_nonneg ((one_le_div (lt_min hgamma (by norm_num))).2 (min_le_right gamma 1))
-  have hb : 1 ≤ b := by
-    have hL : (1 : ℝ) ≤ 16 * ((L : ℝ) + 1) / delta := by
-      rw [le_div_iff₀ hdelta]; nlinarith [Nat.cast_nonneg (α := ℝ) L]
-    dsimp only [b]; linarith only [hlogg, Real.log_nonneg hL]
+  have hb : 1 ≤ b := one_le_dg_log_param hgamma hdelta
+    (by nlinarith [Nat.cast_nonneg (α := ℝ) L])
   exact ⟨B, hB, hlogB.trans
     (uncapped_exponent_le_two_mul hK hgamma hγ2 (log_u_nonneg hgamma) hb), hvec⟩
 
@@ -792,15 +783,9 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation_of_isFrustrationFr
   have hγ2 := gap_le_two_of_isFrustrationFree L q Φ h0 h1 hff mu nu gamma hmu hnu hmunu hgap
   obtain ⟨_hmax, hdes⟩ := hunc L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
   obtain ⟨Bs, Bg, hBs, hBsg, hlogBs, hlogBg, hvec⟩ := hdes delta hdelta hdelta1
-  have hlogg : 0 ≤ Real.log (1 / g) :=
-    Real.log_nonneg ((one_le_div (lt_min hgamma (by norm_num))).2 (min_le_right gamma 1))
-  have ha : 1 ≤ a := by
-    have hl := Real.log_nonneg ((one_le_div hdelta).2 (by linarith only [hdelta1] : delta ≤ 64))
-    dsimp only [a]; linarith only [hlogg, hl]
-  have hb : 1 ≤ b := by
-    have hden : (1 : ℝ) ≤ 64 * ((L : ℝ) + 1) / delta := by
-      rw [le_div_iff₀ hdelta]; nlinarith [Nat.cast_nonneg (α := ℝ) L]
-    dsimp only [b]; linarith only [hlogg, Real.log_nonneg hden]
+  have ha : 1 ≤ a := one_le_dg_log_param hgamma hdelta (by linarith only [hdelta1])
+  have hb : 1 ≤ b := one_le_dg_log_param hgamma hdelta
+    (by nlinarith [Nat.cast_nonneg (α := ℝ) L])
   exact ⟨Bs, Bg, hBs, hBsg,
     hlogBs.trans (uncapped_exponent_le_two_mul hK hgamma hγ2 (log_u_nonneg hgamma) ha),
     hlogBg.trans (uncapped_exponent_le_two_mul hK hgamma hγ2 (log_u_nonneg hgamma) hb), hvec⟩

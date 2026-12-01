@@ -112,10 +112,8 @@ theorem exists_physical_dg_interval_normalized_approximation_uncapped :
     G g u J beta tau U Phi Tm e
   have hq : 2 ≤ q :=
     hH.two_le_local_dimension_of_two_spectral_values hmu hnu (ne_of_lt hmunu)
-  have hg : 0 < g := lt_min hgamma (by norm_num)
-  have hg1 : g ≤ 1 := min_le_right gamma 1
   have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
-  have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).2 hg1)
+  have hlogg : 0 ≤ Real.log (1 / g) := log_one_div_min_one_nonneg hgamma
   have hu : 0 ≤ u := by dsimp only [u]; linarith only [hlogq, hlogg]
   refine ⟨?_, ?_⟩
   · have hgapbound := gap_le_one_add_log_div_log L q Φ h0 h1 mu nu gamma hmu hnu hmunu hgap
@@ -130,10 +128,7 @@ theorem exists_physical_dg_interval_normalized_approximation_uncapped :
     hfixed L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
       delta hdelta hdelta1 ψ hψG hψ
   refine ⟨φ, hφ, hoverlap, hrank.trans ?_⟩
-  have ha : 1 ≤ a := by
-    have hlogdelta := Real.log_nonneg ((one_le_div hdelta).2 hdelta1)
-    dsimp only [a]
-    linarith only [hlogg, hlogdelta]
+  have ha : 1 ≤ a := one_le_dg_log_param hgamma hdelta hdelta1
   have hloga : 0 ≤ 1 + Real.log a := by linarith [Real.log_nonneg ha]
   have hcmp := capped_exponent_le_max_mul gamma u a hgamma hu (by linarith)
   have hmul := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcmp hK.le) hloga
@@ -182,10 +177,8 @@ theorem exists_physical_dg_normalized_isOpenMPS_approximation_uncapped :
   intro L q Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap G g u
   have hq : 2 ≤ q :=
     hH.two_le_local_dimension_of_two_spectral_values hmu hnu (ne_of_lt hmunu)
-  have hg : 0 < g := lt_min hgamma (by norm_num)
-  have hg1 : g ≤ 1 := min_le_right gamma 1
   have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
-  have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).2 hg1)
+  have hlogg : 0 ≤ Real.log (1 / g) := log_one_div_min_one_nonneg hgamma
   have hu : 0 ≤ u := by dsimp only [u]; linarith only [hlogq, hlogg]
   refine ⟨?_, ?_⟩
   · have hgapbound := gap_le_one_add_log_div_log L q Φ h0 h1 mu nu gamma hmu hnu hmunu hgap
@@ -199,14 +192,8 @@ theorem exists_physical_dg_normalized_isOpenMPS_approximation_uncapped :
   obtain ⟨B, hB, hlogB, hvec⟩ :=
     hglobal L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap delta hdelta hdelta1
   refine ⟨B, hB, hlogB.trans ?_, hvec⟩
-  have hb : 1 ≤ b := by
-    have hL : (1 : ℝ) ≤ 16 * ((L : ℝ) + 1) / delta := by
-      rw [le_div_iff₀ hdelta]
-      have : (0 : ℝ) ≤ L := Nat.cast_nonneg L
-      nlinarith
-    have hlogL := Real.log_nonneg hL
-    dsimp only [b]
-    linarith only [hlogg, hlogL]
+  have hb : 1 ≤ b := one_le_dg_log_param hgamma hdelta
+    (by nlinarith [Nat.cast_nonneg (α := ℝ) L])
   have hlogb : 0 ≤ 1 + Real.log b := by linarith [Real.log_nonneg hb]
   have hcmp := capped_exponent_le_max_mul gamma u b hgamma hu (by linarith)
   have hmul := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcmp hK.le) hlogb
@@ -265,10 +252,8 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation_uncapped :
   intro L q Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap G g u
   have hq : 2 ≤ q :=
     hH.two_le_local_dimension_of_two_spectral_values hmu hnu (ne_of_lt hmunu)
-  have hg : 0 < g := lt_min hgamma (by norm_num)
-  have hg1 : g ≤ 1 := min_le_right gamma 1
   have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
-  have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).2 hg1)
+  have hlogg : 0 ≤ Real.log (1 / g) := log_one_div_min_one_nonneg hgamma
   have hu : 0 ≤ u := by dsimp only [u]; linarith only [hlogq, hlogg]
   refine ⟨?_, ?_⟩
   · have hgapbound := gap_le_one_add_log_div_log L q Φ h0 h1 mu nu gamma hmu hnu hmunu hgap
@@ -294,16 +279,9 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation_uncapped :
           (1 + Real.log x) := by ring
     rw [hrw]
     exact hmul
-  have ha : 1 ≤ a := by
-    have hl : 0 ≤ Real.log (64 / delta) :=
-      Real.log_nonneg ((one_le_div hdelta).2 (by linarith only [hdelta1]))
-    dsimp only [a]; linarith only [hlogg, hl]
-  have hb : 1 ≤ b := by
-    have hden : 1 ≤ 64 * ((L : ℝ) + 1) / delta := by
-      rw [le_div_iff₀ hdelta]
-      have : (0 : ℝ) ≤ L := Nat.cast_nonneg L
-      nlinarith
-    dsimp only [b]; linarith only [hlogg, Real.log_nonneg hden]
+  have ha : 1 ≤ a := one_le_dg_log_param hgamma hdelta (by linarith only [hdelta1])
+  have hb : 1 ≤ b := one_le_dg_log_param hgamma hdelta
+    (by nlinarith [Nat.cast_nonneg (α := ℝ) L])
   exact ⟨Bs, Bg, hBs, hBsg, hlogBs.trans (hscale a ha), hlogBg.trans (hscale b hb), hvec⟩
 
 /-- **Regional entropy bound with the uncapped gap.** Every original unit ground

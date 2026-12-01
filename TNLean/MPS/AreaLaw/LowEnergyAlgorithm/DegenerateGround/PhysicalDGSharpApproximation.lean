@@ -216,6 +216,24 @@ end PhysicalDGApproximation
 
 section PhysicalDGSharpApproximation
 
+namespace TNLean.MPS.AreaLaw
+
+/-- For any positive gap `γ`, `log (1 / min γ 1) ≥ 0`. Numerical auxiliary for ALVV,
+arXiv:1602.08828v2, Theorem 4.9, source line 1080. -/
+theorem log_one_div_min_one_nonneg {gamma : ℝ} (hgamma : 0 < gamma) :
+    0 ≤ Real.log (1 / min gamma 1) :=
+  Real.log_nonneg ((one_le_div (lt_min hgamma (by norm_num))).2 (min_le_right gamma 1))
+
+/-- For any positive gap `γ` and `0 < δ ≤ c`, the logarithmic accuracy parameter
+`16 + log (1 / min γ 1) + log (c / δ)` is at least `1`. Numerical auxiliary for ALVV,
+arXiv:1602.08828v2, Theorem 4.9, source line 1080. -/
+theorem one_le_dg_log_param {gamma delta c : ℝ} (hgamma : 0 < gamma) (hdelta : 0 < delta)
+    (hdc : delta ≤ c) :
+    1 ≤ 16 + Real.log (1 / min gamma 1) + Real.log (c / delta) := by
+  linarith only [log_one_div_min_one_nonneg hgamma, Real.log_nonneg ((one_le_div hdelta).2 hdc)]
+
+end TNLean.MPS.AreaLaw
+
 open ManyBody (interval)
 
 open scoped BigOperators TensorProduct ComplexOrder MatrixOrder InnerProductSpace
@@ -302,7 +320,7 @@ theorem exists_physical_dg_interval_normalized_approximation :
       (by positivity : (0 : ℝ) ≤ 1 / g)] at hwindow
     simpa only [b, mul_assoc] using hwindow
   have ha : 1 ≤ a := by
-    have hlogg := Real.log_nonneg ((one_le_div hg).2 hg1)
+    have hlogg := log_one_div_min_one_nonneg hgamma
     have hlogdelta := Real.log_nonneg ((one_le_div hdelta).2 hdelta1)
     dsimp only [a]
     linarith only [hlogg, hlogdelta]
@@ -395,7 +413,7 @@ theorem exists_physical_dg_normalized_isOpenMPS_approximation :
   have hGne : G ≠ ⊥ := hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl
   have hrG : 1 ≤ Module.finrank ℂ G := Submodule.one_le_finrank_iff.mpr hGne
   have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
-  have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).2 hg1)
+  have hlogg : 0 ≤ Real.log (1 / g) := log_one_div_min_one_nonneg hgamma
   have hu : 1 ≤ u := by dsimp only [u]; linarith only [hlogq, hlogg]
   intro delta hdelta hdelta1 b
   let deltaCut := delta / (16 * ((L : ℝ) + 1))
@@ -529,7 +547,7 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation :
   have hg1 : g ≤ 1 := min_le_right gamma 1
   have hrG : 1 ≤ Module.finrank ℂ G := Submodule.one_le_finrank_iff.mpr
     (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
-  have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).2 hg1)
+  have hlogg : 0 ≤ Real.log (1 / g) := log_one_div_min_one_nonneg hgamma
   have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
   have hu : 1 ≤ u := by dsimp only [u]; linarith only [hlogg, hlogq]
   have hu0 : 0 ≤ u := zero_le_one.trans hu
