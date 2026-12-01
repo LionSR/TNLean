@@ -63,7 +63,7 @@ else
   mkdir -p "$CACHE_ROOT"
   temporary="$(mktemp "${CACHE_ROOT}/.${ASSET}.XXXXXX")"
   trap 'rm -f "$temporary"' EXIT
-  curl --fail --location --retry 3 --silent --show-error \
+  curl --fail --location --retry 5 --retry-all-errors --silent --show-error \
     "${RELEASE_BASE}/${ASSET}" --output "$temporary"
   verify_checksum "$temporary"
   chmod 0755 "$temporary"
