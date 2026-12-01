@@ -19,7 +19,9 @@ import TNLean.PEPS.ParentHamiltonian.Torus.TorusDependentParentSeamCuts
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusDualFluxDetection
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusDualFluxParent
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusEntanglementBound
+import TNLean.PEPS.ParentHamiltonian.Torus.TorusFluxCollarAvoidance
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusFluxStringLocalParent
+import TNLean.PEPS.ParentHamiltonian.Torus.TorusFluxVacuumDensity
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusInvariantClosureMembership
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeGInjectiveSupport
