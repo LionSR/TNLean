@@ -31,6 +31,18 @@ theorem trace_regionMatrix_mul (ρ : Matrix (Config X) (Config X) ℂ) (D : Fins
   rw [show (place D K).submatrix (cutEquiv X D).symm (cutEquiv X D).symm = _ from
     cutOperator_place K]
 
+/-- Expectation of an observable on a physical test equals its expectation after first
+restricting to the enclosing data region and then to the test within that region. -/
+theorem trace_regionState_subregion_mul {R B : Finset V} (hRB : R ⊆ B)
+    (u : EuclideanSpace ℂ (Config X))
+    (K : Matrix (RegionConfig X R) (RegionConfig X R) ℂ) :
+    (regionState u R * K).trace =
+      (regionMatrix (regionState u B) (R.subtype (· ∈ B)) *
+        reindex (subregionConfigEquiv hRB) (subregionConfigEquiv hRB) K).trace := by
+  rw [trace_regionMatrix_mul, ← inner_place, ← inner_place]
+  change _ = inner ℂ u (toEuclideanLin (place B (subregionPlace hRB K)) u)
+  rw [place_subregionPlace]
+
 omit [∀ v, DecidableEq (X v)] in
 /-- Equality of the two data-state reductions on an embedded test implies equality of
 the two original physical marginals on that test. -/
@@ -42,12 +54,6 @@ theorem regionState_eq_of_data_marginal {R B : Finset V} (hRB : R ⊆ B)
   classical
   apply eq_of_forall_trace_mul_eq
   intro K
-  have nested (u : EuclideanSpace ℂ (Config X)) : (regionState u R * K).trace =
-      (regionMatrix (regionState u B) (R.subtype (· ∈ B)) *
-        reindex (subregionConfigEquiv hRB) (subregionConfigEquiv hRB) K).trace := by
-    rw [trace_regionMatrix_mul, ← inner_place, ← inner_place]
-    change _ = inner ℂ u (toEuclideanLin (place B (subregionPlace hRB K)) u)
-    rw [place_subregionPlace]
-  rw [nested φ, nested Ω, h]
+  rw [trace_regionState_subregion_mul hRB φ K, trace_regionState_subregion_mul hRB Ω K, h]
 
 end TNLean.PEPS.Approximation
