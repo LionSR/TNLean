@@ -1322,12 +1322,19 @@ For the classification of translation-invariant MPS under circuits assisted by
 measurements and classical communication (arXiv:2103.13367, Theorem
 `MPS_classification`):
 
-- `psc21_mps_classification_scope.tex` (scope restriction) records that only
-  the direction from the trivial sequence to the MPS sequence is formalized,
-  for the canonical form with normal blocks and mixed transfer maps of
-  spectral radius below one, and for periodic states that are nonzero for all
-  large chain lengths; open: the converse direction needs channels acting on
-  arbitrary input states.
+- `psc21_mps_classification_scope.tex` (scope restriction, resolved) records
+  the former one-directional canonical-form restriction of arXiv:2103.13367,
+  Theorem `MPS_classification`, now resolved in
+  `TNLean/MPS/Preparation/Measurement/MPSQCccClassification.lean`: every
+  arbitrary translation-invariant MPS tensor `A : MPSTensor d D` (`d ≥ 1`)
+  whose periodic states are eventually nonzero is fixed-block `QCcc` phase
+  equivalent (`QuantumCircuit.IsQCccPhaseEquivalent`) on `Geometry.ring N`
+  with fixed non-environment dimension bound `d` and arbitrary environment
+  set `E N` (including `E N = ∅`) to the trivial product state `|0⟩⟨0|^{⊗ N}`
+  (`1` block of depth `0` and error `0` in the converse direction; `2` blocks
+  of depth `O(log N)` in the forward direction), and any two such MPS are
+  mutually `QCcc` phase equivalent; only the definitional nonvanishing
+  precondition `∀ᶠ N in atTop, mpvState A N ≠ 0` is retained.
 
 - `psc21_physical_port_simulation_scope.tex` (scope restriction, resolved)
   records the derived `2 * ceil(log_d B)` overhead per native layer on

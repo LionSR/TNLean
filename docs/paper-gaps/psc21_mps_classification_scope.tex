@@ -2,68 +2,180 @@
 \usepackage{amsmath,amssymb}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
 \input{command}
 \title{Translation-Invariant MPS and the Trivial Phase under Circuits with
     Measurements: One Direction}
 \author{}
-\date{2026-10-03}
+\date{2026-10-03; resolved 2026-12-01}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{What the source states}
 The paragraph ``Phases of matter'' of~\cite{Piroli2021LOCC} compares sequences
-of states $\Psi=\{\ket{\psi_M}\}_{M\ge M_0}$ and
-$\Phi=\{\ket{\varphi_M}\}_{M\ge M_0}$ on chains of increasing size. One writes
-$\Psi\mapsto\Phi$ if there are $k\in\mathbb N$ and states $\sigma_M$ such that
-$\ket{\psi_M}$ is mapped to $\sigma_M$ by a composition of $k$ channels, each a
-circuit of depth $f(M)$ assisted by measurements and classical communication,
-and $\lVert\sigma_M-\ket{\varphi_M}\bra{\varphi_M}\rVert_1\to0$, with $f$
-polylogarithmic in $M$. The sequences are equivalent if $\Psi\mapsto\Phi$ and
-$\Phi\mapsto\Psi$. The theorem labelled \texttt{MPS\_classification} reads: ``In
-1D, all translational invariant MPS with fixed bond dimension are in the same
-phase as the trivial state.''
+of pure states $\Psi=\{\ket{\psi_M}\}_{M\ge M_0}$ and
+$\Phi=\{\ket{\varphi_M}\}_{M\ge M_0}$ on one-dimensional chains of increasing
+size $M$ with local physical dimension $d\ge1$. One writes $\Psi\mapsto\Phi$ if
+there exist a block count $k\in\mathbb N$ independent of $M$, a polylogarithmic
+depth function $f(M)$, and channels $\mathcal C_M$ formed as compositions of $k$
+channels of depth at most $f(M)$ assisted by local measurements and classical
+communication such that the output states
+$\sigma_M=\mathcal C_M(\ketbra{\psi_M}{\psi_M})$ satisfy
+\begin{align}
+    \bigl\lVert\sigma_M-\ketbra{\varphi_M}{\varphi_M}\bigr\rVert_1
+     & \xrightarrow[M\to\infty]{}0.
+    \label{eq:psc21_mps_trace_convergence}
+\end{align}
+The sequences are phase equivalent if $\Psi\mapsto\Phi$ and $\Phi\mapsto\Psi$.
+The classification theorem of~\cite{Piroli2021LOCC} (in the paragraph ``Phases
+of matter'') asserts that in one dimension every translation-invariant matrix
+product state with fixed bond dimension lies in the same phase as the trivial
+product state $\{\ket{0}^{\otimes M}\}_{M\ge M_0}$.
 
-\section{What is formalized}
-The formal statement proves the direction from the trivial sequence to the MPS
-sequence.\footnote{Formal declaration:
+\section{The earlier restricted formalization}
+The initial formalization established only the forward direction from the
+trivial sequence to the matrix product state sequence.\footnote{Formal
+    declaration:
     \leanid{MPSPreparation.isAsymptoticallyPreparedWithMeasurementsInDepth_normalizedMPVState}
     in \doclink{TNLean/MPS/Preparation/Measurement/OverlappingMeasurementPreparation}.}
-Unit vectors $\ket{\psi_N}$ are prepared deterministically from a product state
-by a circuit with measurements followed by a circuit, of total depth at most
-$C\log N$, and
-$\lVert\ket{\psi_N}\bra{\psi_N}-\ket{\varphi_N}\bra{\varphi_N}\rVert_1\to0$,
-where $\ket{\varphi_N}$ is the normalized periodic state. This is
-$\Psi\mapsto\Phi$ with $k=2$ and $\sigma_M$ pure. The restrictions are these.
+Unit vectors $\ket{\psi_N}$ were prepared deterministically from a product state
+by one round of measurements followed by a circuit, in total depth at most
+$C\log N$, satisfying (\ref{eq:psc21_mps_trace_convergence}) with
+$\sigma_N=\ketbra{\psi_N}{\psi_N}$ pure and $\ket{\varphi_N}$ the normalized
+periodic state. That statement carried three caveats:
 \begin{enumerate}
-    \item \emph{One direction.} The converse direction, from the MPS sequence
-          to the trivial one, needs channels acting on arbitrary input states,
-          for example exchanging every site with a fresh ancilla in $\ket0$ and
-          discarding the ancillas. The measurement model of the formalization
-          prepares states from product states only, and this direction is not
-          stated.
-    \item \emph{Canonical form.} The tensor is taken in the canonical form
+    \item \emph{One direction.} The converse conversion from the matrix product
+          state sequence to the trivial sequence requires channels acting on
+          arbitrary input operators, which the pure-state preparation predicate
+          did not express.
+    \item \emph{Canonical form.} The tensor $A$ was assumed to be already in the
+          canonical form
           $A^i=\bigoplus_j\operatorname{diag}(\mu_{j,1},\dots,\mu_{j,m_j})\otimes
               A^i_j$ of~\cite{Malz2024Preparation}, with every block normal in
-          the gauge $\sum_iA_j^{i\dagger}A_j^i=1$, with a positive definite
-          fixed point of trace one, and with the mixed transfer maps of
-          distinct blocks of spectral radius below one. The source assumes
-          the canonical form of normal tensors without loss of generality and
-          writes its proof for one normal block; the formal statement does not
-          derive the canonical form of an arbitrary tensor, nor the spectral
-          condition on mixed transfer maps of blocks that are not related by a
-          gauge and a phase. The same reading is recorded
-          in~\cite{gap:mswc24_block_form_mixed_overlap}.
-    \item \emph{Nonvanishing states.} The periodic states are assumed nonzero
-          for all large $N$, as a sequence of states presupposes; compare
+          the gauge $\sum_iA_j^{i\dagger}A_j^i=\Id$, with a positive definite
+          trace-one fixed point, and with every mixed transfer map of distinct
+          blocks having spectral radius below one; compare
+          \cite{gap:mswc24_block_form_mixed_overlap}.
+    \item \emph{Nonvanishing states.} The periodic states $\ket{\phi_N(A)}$ were
+          assumed nonzero for all sufficiently large $N$, as a sequence of
+          normalized states presupposes; compare
           \cite{gap:mswc24_depth_upper_bound_nonzero_state}.
 \end{enumerate}
 
-\section{Elimination plan}
-Extend the measurement model to channels acting on an arbitrary input state of
-the chain together with ancillas that are traced out, prove the direction from
-the MPS sequence to the trivial one, and derive the canonical-form hypotheses
-from the canonical form of an arbitrary translation-invariant tensor.
+\section{Resolution: two-sided fixed-block classification for arbitrary tensors}
+Both scope restrictions---the missing converse direction and the canonical-form
+hypotheses---are now resolved in the fixed-block $\mathrm{QCcc}$ phase
+equivalence relation formalized in QICLean~\cite{gap:psc21_adaptive_channel_round_scope}.
+In that model, each $\mathrm{QCcc}$ block on a finite geometry $\Gamma$ over
+sites $S$ attaches local environments on a subset $D\subseteq S$, applies an
+unbranched unitary circuit of depth at most $\ell$ whose local spaces outside
+$D$ have dimension between $1$ and $B$, executes a sequential adaptive
+single-site local-operations-and-classical-communication subcircuit measuring
+each listed site at most once, and traces out the output environments on $D$.
+Asymptotic conversion quantifies the block count $k$ independently of $N$ and
+bounds the per-block depth by $C(1+\log(N+1))^p$ with trace-norm error tending
+to zero as in (\ref{eq:psc21_mps_trace_convergence}).
+
+\paragraph{Converse direction (depth $0$, $1$ block, zero ancillas).}
+Let $\Gamma$ be any finite geometry on sites $S$, let $D\subseteq S$ be any
+environment site set (including $D=\varnothing$), let $B$ satisfy
+$1\le|X_s|\le B$ for all $s\notin D$, and let $x_0\in\prod_{s\in S}X_s$ be a
+basis configuration. A single depth-$0$ $\mathrm{QCcc}$ block $\Phi$ with
+trivial one-dimensional environments and empty unitary circuit measures every
+site of $S$ sequentially in the computational basis along a duplicate-free
+enumeration of $S$ and applies at each site $s$ the onsite transposition
+unitary exchanging the observed outcome with $(x_0)_s$. Each branch $p$ has
+Kraus operator $K_p=\ket{x_0}\bra{x_p}$ for its outcome configuration $x_p$, so
+$K_p\rho K_p^\dagger=\rho_{x_p,x_p}\ketbra{x_0}{x_0}
+=\tr(K_p^\dagger K_p\rho)\ketbra{x_0}{x_0}$. Summing over $p$ and applying trace
+preservation $\sum_p K_p^\dagger K_p=\Id$ gives, for every operator $\rho$,
+\begin{align}
+    \Phi(\rho)
+     & =\tr(\rho)\ketbra{x_0}{x_0}.
+    \label{eq:psc21_mps_reset_channel}
+\end{align}
+Specializing (\ref{eq:psc21_mps_reset_channel}) to the $N$-site ring of
+$d$-dimensional qudits ($d\ge1$) with fixed non-environment dimension bound
+$B=d$, arbitrary environment sets $E_N\subseteq\{0,\dots,N-1\}$, and
+$x_0=(0,\dots,0)$ converts every sequence $(\rho_N)_N$ with $\tr(\rho_N)=1$ for
+all sufficiently large $N$ to $\ketbra{0\cdots0}{0\cdots0}$ in $k=1$ block,
+depth $0$, and trace-norm error $0$.\footnote{Formal declarations:
+    \leanid{MPSPreparation.exists_isQCccBlock_reset_basis} and
+    \leanid{MPSPreparation.isQCccAsymptoticConversion_to_trivialProduct} in
+    \doclink{TNLean/MPS/Preparation/Measurement/MPSQCccClassification}.}
+
+\paragraph{Forward direction for arbitrary translation-invariant tensors.}
+Let $A$ be an arbitrary translation-invariant matrix product state tensor of
+physical dimension $d\ge1$ and bond dimension $D$ with no canonical-form,
+normality, injectivity, or period hypothesis, and suppose that
+$\ket{\phi_N(A)}\neq0$ for all sufficiently large $N$. Write
+$\ket{\widehat{\phi}_N(A)}=\ket{\phi_N(A)}/\lVert\phi_N(A)\rVert$. By the
+unrestricted original-site one-round preparation
+of~\cite{gap:mswc24_measurement_preparation_scope}, there exists $c\in\mathbb R$
+depending only on $A$ such that for every $N\ge2$ with $\ket{\phi_N(A)}\neq0$
+and accuracy $\varepsilon_N=1/N$, there is a unit vector $\ket{\psi_N}$ with
+$1-|\braket{\psi_N}{\widehat{\phi}_N(A)}|\le 1/N$ converted from a nonzero
+product vector on the $N$-site physical ring in one measurement round of depths
+$T_1+T_2\le c\log(N^2)=2c\log N$. Factoring the nonzero product vector by
+depth-$0$ onsite unitaries applied to $\ket{0\cdots0}$ and absorbing those
+unitaries into the pre-measurement circuit gives a one-round conversion from
+$\ket{0\cdots0}$ to $\ket{\psi_N}$ of the same depths $(T_1,T_2)$. Embedding
+this one-round conversion into fixed-block $\mathrm{QCcc}$ produces, for every
+environment set $E_N\subseteq\{0,\dots,N-1\}$ (including $E_N=\varnothing$), a
+$2$-block $\mathrm{QCcc}$ protocol $\Phi_N$ with fixed non-environment dimension
+bound $d$ and per-block depth
+$\max(T_1,T_2)\le\max(2c,0)(1+\log(N+1))$ mapping
+$\ketbra{0\cdots0}{0\cdots0}$ to $\ketbra{\psi_N}{\psi_N}$. Pure-state
+trace-distance control then yields
+\begin{align}
+    \bigl\lVert\Phi_N(\ketbra{0\cdots0}{0\cdots0})
+    -\ketbra{\widehat{\phi}_N(A)}{\widehat{\phi}_N(A)}\bigr\rVert_1
+     & \le 2\sqrt{2\bigl(1-|\braket{\psi_N}{\widehat{\phi}_N(A)}|\bigr)}
+    \nonumber                                                            \\
+     & \le 2\sqrt{\frac{2}{N}}\xrightarrow[N\to\infty]{}0.
+    \label{eq:psc21_mps_forward_error}
+\end{align}
+Thus the trivial product sequence converts asymptotically to the normalized
+periodic state sequence of $A$ in fixed-block $\mathrm{QCcc}$ with $k=2$ blocks,
+depth exponent $p=1$, and vanishing trace-norm error
+(\ref{eq:psc21_mps_forward_error}).\footnote{Formal declarations:
+    \leanid{MPSPreparation.isOneRoundConversion_single_of_prod} and
+    \leanid{MPSPreparation.isQCccAsymptoticConversion_trivialProduct_to_normalizedMPVState}
+    in \doclink{TNLean/MPS/Preparation/Measurement/MPSQCccClassification},
+    combining \leanid{MPSPreparation.exists_isOneRoundConversion_le_log_arbitrary}
+    in \doclink{TNLean/MPS/Preparation/Measurement/ArbitraryOriginalSitePreparation}
+    with \leanid{QuantumCircuit.IsOneRoundConversion.exists_isQCccProtocol} in
+    QICLean's \path{QICLean/Circuit/Model/QCccOneRound}.}
+
+\paragraph{Two-sided and mutual phase equivalence.}
+Whenever $\ket{\phi_N(A)}\neq0$, the normalized pure state satisfies
+$\tr\bigl(\ketbra{\widehat{\phi}_N(A)}{\widehat{\phi}_N(A)}\bigr)=1$. Combining
+(\ref{eq:psc21_mps_reset_channel}) and (\ref{eq:psc21_mps_forward_error}) proves
+that for every arbitrary translation-invariant tensor $A$ of physical dimension
+$d\ge1$ whose periodic states are eventually nonzero, and every sequence of
+environment sets $E_N\subseteq\{0,\dots,N-1\}$ (in particular $E_N=\varnothing$,
+with zero ancillas), the normalized periodic states
+$\ketbra{\widehat{\phi}_N(A)}{\widehat{\phi}_N(A)}$ are $\mathrm{QCcc}$ phase
+equivalent on the $N$-site ring with fixed non-environment dimension bound $d$
+to the trivial product state $\ketbra{0\cdots0}{0\cdots0}$. By symmetry and
+transitivity of fixed-block $\mathrm{QCcc}$ phase equivalence, any two
+eventually nonvanishing translation-invariant matrix product state tensors of
+the same physical dimension $d\ge1$ (and arbitrary bond dimensions $D_1,D_2$)
+lie in the same $\mathrm{QCcc}$ phase.\footnote{Formal declarations:
+    \leanid{MPSPreparation.isQCccPhaseEquivalent_normalizedMPVState_trivialProduct}
+    and \leanid{MPSPreparation.isQCccPhaseEquivalent_normalizedMPVState} in
+    \doclink{TNLean/MPS/Preparation/Measurement/MPSQCccClassification}.}
+
+\section{Retained definitional precondition}
+The single remaining hypothesis---$\ket{\phi_N(A)}\neq0$ for all sufficiently
+large $N$---is not a scope restriction on the classification theorem, but the
+definitional precondition required for $A$ to specify a sequence of normalized
+pure states $\{\ket{\widehat{\phi}_N(A)}\}_{N\ge N_0}$ (an arbitrary tensor can
+have $\ket{\phi_N(A)}=0$ for infinitely many $N$, for instance $A=0$ or a
+period-$2$ tensor at odd lengths; compare
+\cite{gap:mswc24_depth_upper_bound_nonzero_state}). Both scope restrictions
+recorded in Section~2 are therefore completely resolved.
 
 \bibliographystyle{alpha}
 \bibliography{references}

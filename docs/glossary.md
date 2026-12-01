@@ -2137,10 +2137,15 @@ in `MPS/Preparation/` uses it.
   `Ψ` the trivial sequence of product states, `k = 2` (a preparation with
   measurements, then a circuit), and `σ_M = |ψ_M⟩⟨ψ_M|` pure and prepared
   deterministically. The depth `f` is arbitrary; agreement with the source's
-  relation requires `f` polylogarithmic. It is one direction only: the
-  source's equivalence of phases asks for `Ψ ↦ Φ` and `Φ ↦ Ψ`, and the
-  converse direction, with channels acting on arbitrary input states, is not
-  covered (`docs/paper-gaps/psc21_mps_classification_scope.tex`).
+  relation requires `f` polylogarithmic. It is one direction only; the full
+  two-sided fixed-block `QCcc` phase equivalence for arbitrary eventually
+  nonvanishing translation-invariant MPS tensors (including the depth-`0`,
+  `1`-block converse reset channel and removal of canonical-form hypotheses)
+  is proved via `QuantumCircuit.IsQCccPhaseEquivalent` in
+  `MPSPreparation.isQCccPhaseEquivalent_normalizedMPVState_trivialProduct` and
+  `MPSPreparation.isQCccPhaseEquivalent_normalizedMPVState`
+  (`TNLean/MPS/Preparation/Measurement/MPSQCccClassification.lean`;
+  `docs/paper-gaps/psc21_mps_classification_scope.tex`, resolved).
 
 #### `QuantumCircuit.IsLocalPerm`
 
