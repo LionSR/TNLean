@@ -284,6 +284,77 @@ injectivity condition together with the local inverse it provides.
     The triangle inequality for the good terms gives the stated estimate.
 \end{proof}
 
+\subsection{Disconnected tests on the open square}
+
+\begin{lemma}[Physical records for separated sites]
+    \label{lem:peps_sparse_shift_records}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.sparseBadShifts,TNLean.PEPS.Approximation.ShiftedTiling.card_sparseBadShifts_le,TNLean.PEPS.Approximation.ShiftedTiling.sparse_avoids_bands,TNLean.PEPS.Approximation.ShiftedTiling.markedState_hasExteriorRecord_of_crossing,TNLean.PEPS.Approximation.ShiftedTiling.sparse_hasExteriorRecord,TNLean.PEPS.Approximation.ShiftedTiling.markedSum_sparse_error}
+    \leanok
+    \uses{lem:peps_exterior_record_remainder,thm:peps_coherent_marginal_error}
+    Let $m>0$, $q\geq2$, and fix column and row offset sets $X,Y\subseteq
+        \mathbb Z/m\mathbb Z$ with $0\in X$. For tested sites $R$, put
+    \begin{align}
+        B_R & = \bigcup_{(x,y)\in R}\bigl((x-X)\cup(y-Y)\bigr),
+            & |B_R|                                             & \leq |R|(|X|+|Y|). \notag
+    \end{align}
+    When $L\geq m$, a shift outside $B_R$ has a physical exterior record
+    against every other shift. For $L\geq2m$ take unit branches with the
+    column-zero, row-one markers, a unit target, and $\delta\geq0$.
+    If every good branch has error at most $\delta$ for each $|R|\leq k$,
+    their equal superposition $u$ over all $m$ shifts satisfies
+    \begin{align}
+        \|\rho_R(u)-\rho_R(\Omega)\|_1
+         & \leq \delta+2k(|X|+|Y|)/m \qquad (|R|\leq k). \notag
+    \end{align}
+\end{lemma}
+\begin{proof}
+    \leanok
+    Each site excludes at most $|X|+|Y|$ shifts. If $t\notin B_R$, no
+    site of $R$ lies on a column of residue $t$. For $s\ne t$, the physical
+    crossing $(t,s)$ has symbol zero in branch $t$ and one in branch $s$.
+    Its exterior projection gives $C_tC_s^*=0$ across the cut. Good-branch
+    errors contribute at most $\delta$ in total. The positive remainder
+    for $B_R$ contributes at most $2|B_R|/m$ to the error.
+\end{proof}
+
+\begin{theorem}[Two-region clustering in full trace norm]
+    \label{thm:peps_open_square_two_region_clustering}
+    \lean{TNLean.PEPS.Approximation.SquareInteractionStrengthLE,TNLean.PEPS.Approximation.SquareInteractionStrengthLE.weighted,TNLean.PEPS.Approximation.exists_open_square_connected_clustering,TNLean.PEPS.Approximation.traceNorm_two_region_product_le_of_covariance,TNLean.PEPS.Approximation.exists_open_square_marginal_clustering}
+    \leanok
+    Fix a finite interaction range $r$, strength $J>0$ and gap $\Delta>0$.
+    There exist $C,\kappa>0$ for every open square and local dimension $q$.
+    Suppose $H=\sum_i h_i$ has Hermitian terms on $T_i$ of graph diameter at
+    most $r$, with $\sum_{i:x\in T_i}|T_i|\|h_i\|\leq J$ at every site.
+    Let $\Omega$ span the ground line, with norm one and spectral gap at
+    least $\Delta$. For disjoint $S,U$ separated by at least $n\geq1$
+    graph steps, and observables $A,B$ supported there, respectively,
+    \begin{align}
+        |\langle AB\rangle-\langle A\rangle\langle B\rangle|
+         & \leq C(|S|+1)\|A\|\|B\|e^{-\kappa n}, \notag     \\
+        \|\rho_{S\cup U}-\rho_S\otimes\rho_U\|_1
+         & \leq q^{2(|S|+|U|)}C(|S|+1)e^{-\kappa n}. \notag
+    \end{align}
+    The joint marginal is written in the product basis of $S$ and $U$.
+    Both supports may have arbitrarily many components.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Center $A$ by subtracting $\langle A\rangle I$ and call the result
+    $A_0$. Graph propagation and the per-site bound give
+    \begin{align}
+        \|[\tau_t(A_0),B]\|                  & \leq
+        2|S|\|A_0\|\|B\| e^{-n}(e^{v|t|}-1), & v    & =2Je^r. \notag
+    \end{align}
+    Apply the Gaussian ground-line estimate with time cutoff $n/(2v)$ and
+    frequency parameter $n\Delta/(2v)$. The resulting exponential rate
+    depends only on $\Delta$ and $v$, and $\|A_0\|\leq2\|A\|$. For the
+    second inequality, test with a matrix unit on each support. Lifting their
+    tensor product equals multiplying their lifts, so their covariance is
+    the corresponding entry of $\rho_{S\cup U}-\rho_S\otimes\rho_U$.
+    Each lift has norm at most one. The sum of all entry norms bounds the
+    full trace norm and has $q^{2(|S|+|U|)}$ terms.
+\end{proof}
+
 \subsection{Shifted tiles and physical records on the open square}
 
 \begin{lemma}[Shifted partition and physical register]

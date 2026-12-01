@@ -85,12 +85,13 @@ theorem exists_crossing_outside (hL : 2 * m ≤ L) (hw : w ≤ m) (t s : ZMod m)
     omega
   · exact ⟨a, ha, by simp [a], by simp [a]⟩
 
-/-- The actual two marker completions have an exterior record for every tested subset. -/
-theorem markedState_hasExteriorRecord (hq : 2 ≤ q) (hL : 2 * m ≤ L) (hw : w ≤ m)
-    {t s : ZMod m} (hts : t ≠ s) (u v) {x y : ℕ} {R : Finset (SquareLatticeVertex L L)}
-    (hR : R ⊆ window L w x y) :
+omit [NeZero m] in
+/-- A physical crossing of a marked column and a differently marked row, anywhere
+outside the tested sites, kills the cross term on that test. -/
+theorem markedState_hasExteriorRecord_of_crossing (hq : 2 ≤ q) {t s : ZMod m}
+    (hts : t ≠ s) (u v) {R : Finset (SquareLatticeVertex L L)} {p : SquareLatticeVertex L L}
+    (hp : p ∉ R) (hx : (p.1.val : ZMod m) = t) (hy : (p.2.val : ZMod m) = s) :
     HasExteriorRecord R (markedState hq t u) (markedState hq s v) := by
-  obtain ⟨p, hp, hx, hy⟩ := exists_crossing_outside hL hw t s x y hR
   have ht : p ∉ unmarked L t := by simp [unmarked, hx]
   have hs : p ∉ unmarked L s := by simp [unmarked, hy]
   have h01 : (⟨0, by omega⟩ : Fin q) ≠ ⟨1, by omega⟩ := by
@@ -101,6 +102,14 @@ theorem markedState_hasExteriorRecord (hq : 2 ≤ q) (hL : 2 * m ≤ L) (hw : w 
     exact marker_forces hq t p ht u σ (by simpa [markerBasis, hx] using hσ)
   · intro σ hσ
     exact marker_forces hq s p hs v σ (by simpa [markerBasis, hx, hts] using hσ)
+
+/-- The actual two marker completions have an exterior record for every tested subset. -/
+theorem markedState_hasExteriorRecord (hq : 2 ≤ q) (hL : 2 * m ≤ L) (hw : w ≤ m)
+    {t s : ZMod m} (hts : t ≠ s) (u v) {x y : ℕ} {R : Finset (SquareLatticeVertex L L)}
+    (hR : R ⊆ window L w x y) :
+    HasExteriorRecord R (markedState hq t u) (markedState hq s v) := by
+  obtain ⟨p, hp, hx, hy⟩ := exists_crossing_outside hL hw t s x y hR
+  exact markedState_hasExteriorRecord_of_crossing hq hts u v hp hx hy
 
 /-- Normalized vectors on the different free-site sets become an orthonormal family on the
 single original open square. -/
