@@ -3,7 +3,7 @@
 
 \begin{definition}[Highest-order binary coefficient]
     \label{def:peps_ising_spin_parity_sum}
-    \lean{TNLean.PEPS.isingSpinSign, TNLean.PEPS.spinParitySum}
+    \lean{TNLean.BinarySpin.isingSpinSign, TNLean.BinarySpin.spinParitySum}
     \leanok
     For a finite set $V$ of binary spins let $z(b)=(-1)^b$. Write the
     unnormalized highest-order Walsh coefficient of a real function $f$ as
@@ -12,8 +12,8 @@
 
 \begin{lemma}[Cancellation outside the support]
     \label{lem:peps_ising_spin_parity_support}
-    \lean{TNLean.PEPS.spinParitySum_eq_zero_of_dependsOn,
-        TNLean.PEPS.spinParitySum_sum_eq_zero_of_dependsOn}
+    \lean{TNLean.BinarySpin.spinParitySum_eq_zero_of_dependsOn,
+        TNLean.BinarySpin.spinParitySum_sum_eq_zero_of_dependsOn}
     \leanok
     \uses{def:peps_ising_spin_parity_sum}
     If the value of $f$ depends only on $S\subsetneq V$, then $C(f)=0$.
@@ -70,7 +70,7 @@
 
 \begin{lemma}[Two-spin coefficient of one eliminated-spin factor]
     \label{lem:peps_two_spin_single_ising_factor}
-    \lean{TNLean.PEPS.pairCoefficient_fourSpinLogCosh}
+    \lean{TNLean.PEPS.pair_coefficient_fourSpinLogCosh}
     \leanok
     \uses{def:peps_two_cell_ising_weight}
     The average of $z_1z_2 L_a(z)$ over the sixteen binary configurations
@@ -85,7 +85,7 @@
 
 \begin{definition}[Even-orbit expectation]
     \label{def:peps_even_ising_orbit_expectation}
-    \lean{TNLean.PEPS.evenOrbitExpectation}
+    \lean{TNLean.BinarySpin.evenOrbitExpectation}
     \leanok
     On a nonempty set of boundary spins write $\bar s$ for the global
     flip and $|s,+\rangle=(|s\rangle+|\bar s\rangle)/\sqrt2$.
@@ -95,18 +95,22 @@
 
 \begin{lemma}[Support of an even-orbit expectation]
     \label{lem:peps_even_ising_orbit_support}
-    \lean{TNLean.PEPS.dependsOn_evenOrbitExpectation,
-        TNLean.PEPS.evenOrbitExpectation_sum}
+    \lean{TNLean.BinarySpin.dependsOn_evenOrbitExpectation,
+        TNLean.BinarySpin.evenOrbitExpectation_sum}
     \leanok
     \uses{def:peps_even_ising_orbit_expectation}
     If $A$ is supported on $D\subsetneq V$, then $E_A$ depends only on
     $s|_D$. The expectation commutes with finite sums of operators.
 \end{lemma}
 \begin{proof}\leanok
-    The two off-diagonal entries between $s$ and $\bar s$ vanish because
-    the strings disagree outside $D$. Both diagonal entries depend only
-    on the restriction to $D$. Expand the four matrix entries to obtain
-    additivity.
+    Write the expectation in matrix entries as
+    \[
+        E_A(s)=\tfrac12\operatorname{Re}
+        (A_{s,s}+A_{s,\bar s}+A_{\bar s,s}+A_{\bar s,\bar s}).
+    \]
+    For $i\notin D$, the identity factor on $i$ and $s_i\ne\bar s_i$
+    give $A_{s,\bar s}=A_{\bar s,s}=0$. The two remaining diagonal
+    entries depend only on $s|_D$. The displayed formula is additive in $A$.
 \end{proof}
 
 \begin{theorem}[Obstruction to an exact few-site sector logarithm]
@@ -114,7 +118,7 @@
     \lean{TNLean.PEPS.evenOrbitExpectation_ne_twoCellLogWeight,
         TNLean.PEPS.evenOrbitExpectation_ne_twoCellLogWeight_of_card_le_three}
     \leanok
-    \uses{lem:peps_even_ising_orbit_support,thm:peps_two_cell_ising_log_walsh}
+    \uses{lem:peps_ising_spin_parity_support,lem:peps_even_ising_orbit_support,thm:peps_two_cell_ising_log_walsh}
     Fix the outer two legs and $a\ne0$. If each term of a six-leg operator
     $H$ misses at least one central leg, then $E_H$ cannot equal $\log W+c$
     for any scalar $c$. This applies to arbitrary quantum terms on at most
