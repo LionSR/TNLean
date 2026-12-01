@@ -9,6 +9,7 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.PEPS.Tensor.Network
 
 import TNLean.PEPS.Tensor.Network.Blocking
+import TNLean.PEPS.Tensor.Network.CoherentSum
 import TNLean.PEPS.Tensor.Network.Defs
 import TNLean.PEPS.Tensor.Network.FiniteKernelDescent
 import TNLean.PEPS.Tensor.Network.IdentityInsertion

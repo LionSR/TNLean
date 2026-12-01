@@ -168,6 +168,88 @@ injectivity condition together with the local inverse it provides.
     $\Coeff_A(\sigma)=\Coeff_B(\sigma)$ for all $\sigma$.
 \end{definition}
 
+\subsection{Coherent sums and local measurements}
+
+\begin{theorem}[Coherent sum on a connected graph]
+    \label{thm:peps_coherent_sum_connected}
+    \lean{TNLean.PEPS.Tensor.coherentSum,TNLean.PEPS.Tensor.bondDim_coherentSum,TNLean.PEPS.Tensor.stateCoeff_coherentSum}
+    \leanok
+    \uses{def:peps_tensor,def:peps_stateCoeff}
+    Let $A_i$ be a finite family of PEPS on the same finite connected graph with a
+    common physical dimension. Write $D_{i,e}$ for the bond dimension of $A_i$ at
+    edge $e$. For any amplitudes $c_i\in\mathbb C$ there is a tensor $T$ on that
+    graph with the same physical dimension and
+    \[
+       D_{T,e}=\sum_i D_{i,e},
+       \qquad \Coeff_T(\sigma)=\sum_i c_i\Coeff_{A_i}(\sigma).
+    \]
+\end{theorem}
+\begin{proof}
+    \leanok
+    A virtual index on $e$ is a pair $(i,a_e)$ with $1\leq a_e\leq D_{i,e}$.
+    Sum the local tensors over $i$, admitting the $i$th term at a vertex only
+    when every incident index carries $i$. Multiply that term at a single root
+    by $c_i$. Along each edge its two endpoint labels must agree, so every
+    nonzero term in the contraction has constant label. Summing over the
+    remaining indices at fixed $i$ gives $c_i\Coeff_{A_i}(\sigma)$. For a
+    single vertex the root tensor itself gives the sum.
+\end{proof}
+
+\begin{lemma}[Exterior records and the positive remainder]
+    \label{lem:peps_exterior_record_remainder}
+    \lean{TNLean.PEPS.Approximation.HasExteriorRecord,TNLean.PEPS.Approximation.hasExteriorRecord_of_site,TNLean.PEPS.Approximation.HasExteriorRecord.cross_eq_zero,TNLean.PEPS.Approximation.orthonormal_of_exteriorRecords,TNLean.PEPS.Approximation.regionState_sum_of_exteriorRecords}
+    \leanok
+    Let $C_i$ be the coefficient matrix of a vector $u_i$ across a region $R$,
+    with columns indexed by configurations on $R^c$. Let $J$ be a subset of the
+    branch labels. Suppose that for each $i\in J$ and $j\ne i$ there is a
+    Hermitian operator $P$ on $R^c$ with $C_iP=C_i$ and $C_jP=0$.
+    Writing $\rho_R(u)=\operatorname{Tr}_{R^c}|u\rangle\langle u|$, one has
+    \[
+      \rho_R\!\left(\sum_i u_i\right)
+        =\sum_{i\in J}\rho_R(u_i)+\rho_R\!\left(\sum_{j\notin J}u_j\right).
+    \]
+    Distinct basis symbols fixed by two branches at a common site of $R^c$
+    provide such a separating operator. Unit branches are globally orthonormal if
+    every pair admits such a record for some region.
+\end{lemma}
+\begin{proof}
+    \leanok
+    For fixed symbols, take the diagonal projection selecting the symbol of the
+    first branch at that site. For any separating operator,
+    $C_iC_j^*=C_iPC_j^*=C_i(C_jP)^*=0$.
+    Its trace is the global overlap. Taking adjoints gives $C_jC_i^*=0$.
+    Expanding the Gram matrix of
+    $\sum_i C_i$ now leaves the stated diagonal terms and the Gram matrix of
+    $\sum_{j\notin J}C_j$. The latter is positive semidefinite.
+\end{proof}
+
+\begin{theorem}[Simultaneous marginal bound for a coherent PEPS]
+    \label{thm:peps_coherent_marginal_error}
+    \lean{TNLean.PEPS.Approximation.traceNorm_regionState_sum_sub_le,TNLean.PEPS.Approximation.pepsVector_coherentSum_marginals,TNLean.PEPS.Approximation.exists_peps_marginals_le_badFraction}
+    \leanok
+    \uses{thm:peps_coherent_sum_connected,lem:peps_exterior_record_remainder}
+    On a nonempty open square, let $u_i$ be orthonormal PEPS and $\Omega$ a unit
+    target vector on the same sites. Set $p_i=|c_i|^2$ with $\sum_i p_i=1$.
+    The single tensor representing $u=\sum_i c_i u_i$ has unit norm. For each
+    test region $R$, choose $J_R$ satisfying the exterior record condition.
+    Then every test obeys the full trace-norm bound
+    \[
+      \|\rho_R(u)-\rho_R(\Omega)\|_1
+      \leq \sum_{i\in J_R}p_i\|\rho_R(u_i)-\rho_R(\Omega)\|_1
+          +2\sum_{j\notin J_R}p_j .
+    \]
+    For $N>0$ equally weighted branches with exact marginals on $J_R$, the
+    bound is $2(N-|J_R|)/N$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Orthonormality gives $\|u\|^2=1$. Set $m=\sum_{j\notin J_R}p_j$.
+    The positive remainder is the marginal of $\sum_{j\notin J_R}c_j u_j$,
+    so its trace equals the squared norm $m$. Subtracting $m\rho_R(\Omega)$
+    from it costs at most $2m$ in trace norm. The triangle inequality for
+    the remaining differences gives the sum over $J_R$.
+\end{proof}
+
 \subsection{Gauge transformations on the bonds}
 
 An invertible matrix $X_e\in\GL(D_e)$ on an edge acts on its two endpoint
