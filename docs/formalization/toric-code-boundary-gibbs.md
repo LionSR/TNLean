@@ -122,6 +122,22 @@ The unique supported Hermitian logarithm violates this condition.
 Product unitary changes of basis preserve the statement with the
 conjugated projector.
 
+An invertible diagonal change on four cut legs can change this conclusion.
+Write $z=(n,s,N,S)$ and multiply each virtual column by
+$g(z)=\exp(a[-z_1+z_2+z_3+z_4]/2)$. The active vector on each orbit now
+has amplitudes $g(z),g(-z)$, and its eigenvalue acquires a factor
+proportional to $\cosh(a[-z_1+z_2+z_3+z_4])$. The two log-cosh terms
+then sum to
+
+$$
+\log\cosh(2a)+\tfrac14\log\cosh(4a)
+       (1+z_2z_3+z_2z_4+z_3z_4).
+$$
+
+This even pair energy, together with the two end couplings, commutes with
+the transformed orthogonal support and gives the active logarithm up to a
+constant. The calculation concerns this particular cut.
+
 The order of projection and exponentiation matters. In fact the diagonal
 pair and single-site Hamiltonian
 $H=-a[l(n+s)+r(N+S)+n+s+N+S]$ gives
@@ -210,8 +226,11 @@ at fixed boundary size loses the coefficient $t^n$.
 
 The finite-dimensional support and exponential statements are formalized
 in [RegularBoundaryGibbsSupport.lean](../../TNLean/PEPS/Injectivity/Boundary/RegularBoundaryGibbsSupport.lean).
-The interaction estimates, the two-cell witness and the injective
-counterexample above are paper-and-pencil proofs. The accompanying
+The four-spin coefficient, the supported-operator obstruction on the six legs
+and the gauge-dependent pair identity are proved in
+[IsingBoundaryInteraction.lean](../../TNLean/PEPS/Examples/ToricCode/IsingBoundaryInteraction.lean).
+The identification of the finite weight with the PEPS Gram, the uniform
+interaction estimates and the injective example are paper-and-pencil proofs. The accompanying
 [finite enumeration](../../scripts/check_peps_boundary_gibbs.py)
 checks representative tensor identities using rational arithmetic.
 It requires only Python's standard library.

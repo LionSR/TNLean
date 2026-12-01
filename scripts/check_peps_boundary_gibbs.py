@@ -47,6 +47,15 @@ def check_toric_pair(amplitude):
     cosh2 = (squared**2 + squared**-2) / 2
     cosh4 = (squared**4 + squared**-4) / 2
     assert signed_product == (cosh4 / cosh2**4) ** 2
+
+    # A product gauge flips one central sign in the second cosh.
+    for n, s, upper, lower in signs(4):
+        central = n + s + upper + lower
+        flipped = central - 2*n
+        first = (squared**central + squared**-central) / 2
+        second = (squared**flipped + squared**-flipped) / 2
+        pairs = 1 + s*upper + s*lower + upper*lower
+        assert (first * second / cosh2)**4 == cosh4**pairs
     if amplitude == 1:
         assert signed_product == 1
     else:

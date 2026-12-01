@@ -8,6 +8,7 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.PEPS.Examples.ToricCode
 
+import TNLean.PEPS.Examples.ToricCode.IsingBoundaryInteraction
 import TNLean.PEPS.Examples.ToricCode.KitaevCheckerboardBlocking
 import TNLean.PEPS.Examples.ToricCode.KitaevGlobalCheckerboardBlocking
 import TNLean.PEPS.Examples.ToricCode.KitaevNativeBoundaryCNOT

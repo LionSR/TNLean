@@ -1,0 +1,136 @@
+\subsection{The two-cell toric-code boundary logarithm}
+\label{sec:peps_two_cell_ising_logarithm}
+
+\begin{definition}[Highest-order binary coefficient]
+    \label{def:peps_ising_spin_parity_sum}
+    \lean{TNLean.PEPS.isingSpinSign, TNLean.PEPS.spinParitySum}
+    \leanok
+    For a finite set $V$ of binary spins let $z(b)=(-1)^b$. Write the
+    unnormalized highest-order Walsh coefficient of a real function $f$ as
+    $C(f)=\sum_s f(s)\prod_{i\in V}z(s_i)$.
+\end{definition}
+
+\begin{lemma}[Cancellation outside the support]
+    \label{lem:peps_ising_spin_parity_support}
+    \lean{TNLean.PEPS.spinParitySum_eq_zero_of_dependsOn,
+        TNLean.PEPS.spinParitySum_sum_eq_zero_of_dependsOn}
+    \leanok
+    \uses{def:peps_ising_spin_parity_sum}
+    If the value of $f$ depends only on $S\subsetneq V$, then $C(f)=0$.
+    The same holds for a finite sum of functions, each supported on a
+    proper subset of $V$.
+\end{lemma}
+\begin{proof}\leanok
+    Pair each configuration with the configuration obtained by flipping one
+    spin outside $S$. Their values of $f$ agree and their signs are opposite.
+    Interchanging two finite sums proves the assertion for sums of functions.
+\end{proof}
+
+\begin{definition}[Two-cell Ising boundary weight]
+    \label{def:peps_two_cell_ising_weight}
+    \lean{TNLean.PEPS.fourSpinLogCosh, TNLean.PEPS.twoCellIsingWeight}
+    \leanok
+    \uses{def:peps_ising_spin_parity_sum}
+    Use the consecutive color differences of the toric-code tensor in
+    \cite[Eq.~(26)]{Cirac2011Entanglement}. In the sign basis each
+    difference is the product of the incident color signs. For four central
+    signs $z_1,\ldots,z_4$, put $u=\sum_i z_i$ and
+    $E=a[l(z_1+z_2)+r(z_3+z_4)]$. The two outer signs are $l,r$.
+    The squared filter has coupling $a$. After summing the common virtual
+    sign $x$, the boundary weight is $W=\sum_{x=\pm1}\exp(E+axu)$.
+    Write $L_a=\log\cosh(au)$.
+\end{definition}
+
+\begin{theorem}[Four-spin coefficient of the boundary logarithm]
+    \label{thm:peps_two_cell_ising_log_walsh}
+    \lean{TNLean.PEPS.log_twoCellIsingWeight,
+        TNLean.PEPS.spinParitySum_fourSpinLogCosh,
+        TNLean.PEPS.spinParitySum_fourSpinLogCosh_neg,
+        TNLean.PEPS.spinParitySum_log_twoCellIsingWeight,
+        TNLean.PEPS.log_twoCellIsingWeight_ne_sum_of_dependsOn}
+    \leanok
+    \uses{def:peps_two_cell_ising_weight,lem:peps_ising_spin_parity_support}
+    For fixed outer signs, $\log W=E+\log 2+L_a$ and
+    \[
+       C(\log W)=C(L_a)=2\bigl(\log\cosh(4a)-4\log\cosh(2a)\bigr).
+    \]
+    This coefficient is negative at every nonzero real $a$. Hence
+    $\log W$ cannot be written as a sum of terms each missing at least one
+    of the four central spins.
+\end{theorem}
+\begin{proof}\leanok
+    Summing $x$ gives $2e^E\cosh(au)$. The constant and the single-spin
+    contributions in $E$ have zero coefficient. Among the sixteen central
+    sign configurations, two give $|u|=4$ with positive parity, eight give
+    $|u|=2$ with negative parity, and six give $u=0$.
+    For $a\ne0$, let $v=\cosh(2a)>1$. Then
+    $v^4-\cosh(4a)=v^4-2v^2+1=(v^2-1)^2>0$.
+    Taking logarithms proves the strict inequality.
+\end{proof}
+
+\begin{definition}[Even-orbit expectation]
+    \label{def:peps_even_ising_orbit_expectation}
+    \lean{TNLean.PEPS.evenOrbitExpectation}
+    \leanok
+    On a nonempty set of boundary spins write $\bar s$ for the global
+    flip and $|s,+\rangle=(|s\rangle+|\bar s\rangle)/\sqrt2$.
+    Let $E_A(s)$ be the real part of
+    $\langle s,+|A|s,+\rangle$.
+\end{definition}
+
+\begin{lemma}[Support of an even-orbit expectation]
+    \label{lem:peps_even_ising_orbit_support}
+    \lean{TNLean.PEPS.dependsOn_evenOrbitExpectation,
+        TNLean.PEPS.evenOrbitExpectation_sum}
+    \leanok
+    \uses{def:peps_even_ising_orbit_expectation}
+    If $A$ is supported on $D\subsetneq V$, then $E_A$ depends only on
+    $s|_D$. The expectation commutes with finite sums of operators.
+\end{lemma}
+\begin{proof}\leanok
+    The two off-diagonal entries between $s$ and $\bar s$ vanish because
+    the strings disagree outside $D$. Both diagonal entries depend only
+    on the restriction to $D$. Expand the four matrix entries to obtain
+    additivity.
+\end{proof}
+
+\begin{theorem}[Obstruction to an exact few-site sector logarithm]
+    \label{thm:peps_even_ising_orbit_obstruction}
+    \lean{TNLean.PEPS.evenOrbitExpectation_ne_twoCellLogWeight,
+        TNLean.PEPS.evenOrbitExpectation_ne_twoCellLogWeight_of_card_le_three}
+    \leanok
+    \uses{lem:peps_even_ising_orbit_support,thm:peps_two_cell_ising_log_walsh}
+    Fix the outer two legs and $a\ne0$. If each term of a six-leg operator
+    $H$ misses at least one central leg, then $E_H$ cannot equal $\log W+c$
+    for any scalar $c$. This applies to arbitrary quantum terms on at most
+    three legs, and in particular to two-site interactions at any separation.
+\end{theorem}
+\begin{proof}\leanok
+    After fixing the outer signs, each orbit expectation depends only on
+    the central spins in the support of its term. The sum has vanishing
+    coefficient by Lemma~\ref{lem:peps_ising_spin_parity_support}. Constants
+    also have zero coefficient, while Theorem~\ref{thm:peps_two_cell_ising_log_walsh}
+    gives a strictly negative coefficient for $\log W$.
+    A set of at most three legs cannot contain all four central legs.
+\end{proof}
+
+\begin{lemma}[Pair energy after a diagonal change of virtual basis]
+    \label{lem:peps_two_cell_ising_gauge}
+    \lean{TNLean.PEPS.fourSpinLogCosh_add_flip_first}
+    \leanok
+    \uses{def:peps_two_cell_ising_weight}
+    Multiplying each virtual column by $\exp(a[-z_1+z_2+z_3+z_4]/2)$
+    changes its orbit norm. The variable part of the transformed
+    eigenvalue logarithm, apart from $E$, is
+    \[
+       L_a(z)+L_a(-z_1,z_2,z_3,z_4)
+       =\log\cosh(2a)+\frac{\log\cosh(4a)}{4}
+          (1+z_2z_3+z_2z_4+z_3z_4).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    If the last three spins agree, their sum is $\pm3$ and the two
+    log-cosh terms have arguments of absolute values $2|a|$ and $4|a|$.
+    Otherwise their sum is $\pm1$ and the absolute values are zero and
+    $2|a|$. Evaluating the three pair products gives the displayed formula.
+\end{proof}
