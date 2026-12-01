@@ -190,7 +190,7 @@
       "id": "docs/paper-gaps/mpu_shift_supplied_standard_forms.tex",
       "repo": "TNLean",
       "kind": "narrower",
-      "status": "open",
+      "status": "resolved",
       "paper": "cpsv17",
       "result": "Unnumbered Claim, the standard-form gates of the shift examples",
       "title": "Gates of the shift examples are not yet the paper's standard form",
@@ -199,7 +199,7 @@
       "claims": "Lines 2002–2034 and 2087–2099 display <i>u</i><sub>1</sub> = <i>v</i><sub>1</sub> = 𝟙 ⊗ 𝟙, <i>u</i><sub>3</sub> = <i>v</i><sub>3</sub> = 𝕊, blocked gates for <i>U</i><sub>2</sub> and <i>U</i><sub>3</sub>, and <i>ũ</i><sub>1</sub> = 𝕊, <i>ṽ</i><sub>1</sub> = 𝟙 ⊗ 𝟙, <i>ũ</i><sub>2</sub> = 𝟙 ⊗ 𝟙, <i>ṽ</i><sub>2</sub> = 𝕊, which “can be easily derived”.",
       "found": "For the blocked counterpropagating families the gates come from an explicit source-cut factorization with weight <i>d</i><sup>−2</sup>𝟙, as the definition requires. For <i>U</i><sub>1</sub>, the unblocked <i>U</i><sub>3</sub>, <i>Ũ</i><sub>1</sub> and <i>Ũ</i><sub>2</sub>, the one-site tensor of dimension <i>d</i><sup>2</sup> is split directly into two spins with the displayed gates; it is not presented as the two-site block of a simple tensor in canonical form II, so the decomposition is not shown to be the standard form.",
       "impact": "Unlikely to threaten anything: each displayed decomposition is correct and reproduces the tensor. The missing step is the identification with the defined object, which the later symmetry arguments rely on.",
-      "plan": "Present each unblocked one-site tensor as the two-site block of a simple tensor in canonical form II, or block further as for the counterpropagating families, and identify the gates with those of an explicit source-cut factorization."
+      "plan": "Done: ShiftSourceCutIdentification.lean identifies U₁ directly with the two-site block of the bond-one identity tensor (matching identitySourceFactors entrywise), establishes canonical form II with exact fixed matrices and Definition SF blocked source-cut standard forms for U₂, U₃, Ũ₁, and Ũ₂ via ketLeftMul source transport, and proves that for d > 1 unblocked U₃, Ũ₁, and Ũ₂ cannot be written as two-site blocks of any single-spin tensor while their two-site blockings reproduce the displayed gates."
     },
     {
       "id": "docs/paper-gaps/mpu_source_cut_orientation.tex",

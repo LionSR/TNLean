@@ -281,12 +281,18 @@ For the MPU index of arXiv:1703.09188:
   `corconj` prints `v'' = v' (S_rᵀ ⊗ S_ℓᵀ)`, while the Fundamental Theorem gives
   `v'' = v' (S_r† ⊗ S_ℓ†)`; a unitary symplectic `S` need not be real, and
   `S_ℓ = diag(i, -i)` separates the two. The Case I clause is unaffected.
-- `mpu_shift_supplied_standard_forms.tex` records that the shift-family gates
-  of Section VII are formalized as explicit two-site decompositions with
-  supplied gates and normalized half factors. Only the blocked
-  counterpropagating families take their half factors and gates from an
-  explicit source-cut factorization; the unblocked and swap-transformed
-  decompositions are not identified with Definition SF.
+- `mpu_shift_supplied_standard_forms.tex` (scope restriction, resolved) records
+  the resolution of the Definition SF identification for all Section VII shift
+  families in `ShiftSourceCutIdentification.lean`: unblocked `U₁` is literally
+  the two-site block of the simple canonical-form-II bond-one identity tensor
+  with gates agreeing entrywise with `identitySourceFactors`; `U₂`, `U₃`,
+  $\widetilde U_1$, and $\widetilde U_2$ are simple canonical-form-II tensors
+  with exact trace-one fixed matrices and explicit Definition SF blocked
+  standard forms pulled back from trace-normalized source-cut factorizations;
+  and for $d > 1$, unblocked $U_3$, $\widetilde U_1$, and $\widetilde U_2$
+  admit no single-spin two-site-block presentation, forcing two-site blocking
+  whose source gates coincide with the two-block gates of the displayed
+  unblocked pairs.
 - `mpu_shift_specified_tensor_index_scope.tex` records the resolved distinction
   between the specified-tensor formulas and the public blocking-independent
   MPU index. `ShiftPublicIndex.lean` constructs the right-shift canonical form

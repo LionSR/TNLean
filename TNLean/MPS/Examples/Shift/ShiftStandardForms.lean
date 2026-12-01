@@ -20,15 +20,12 @@ The two blocked families use trace-normalized supplied source factors. The
 unblocked third family uses reciprocal square-root scalings of its delta half
 factors. Both normalization identities are proved below for these witnesses.
 
-**Scope restriction (supplied decompositions):** `shiftExampleU₁StandardForm`,
-`shiftExampleU₃StandardForm`, `shiftExampleTildeU₁StandardForm`, and
-`shiftExampleTildeU₂StandardForm` read each one-site tensor as a pair of spins
-and decompose it directly. They are two-site decompositions with supplied gates,
-not standard forms in the sense of CPSV17, Definition `SF` (lines 603–622): no
-simple canonical-form-II tensor is exhibited whose two-site block they
-decompose, and their gates are not identified with source gates. Only the two
-blocked witnesses take their half factors and gates from explicit source
-factors. See `docs/paper-gaps/mpu_shift_supplied_standard_forms.tex`.
+The Definition `SF` source-cut identifications for `U₁`, `U₂`, `U₃`,
+`TildeU₁`, and `TildeU₂`, together with the `d > 1` one-site translation
+obstruction for unblocked `U₃`, `TildeU₁`, and `TildeU₂` and two-block gate
+matching, are proved in
+`TNLean.MPS.Examples.Shift.ShiftSourceCutIdentification` (resolving
+`docs/paper-gaps/mpu_shift_supplied_standard_forms.tex`).
 -/
 
 open scoped Matrix
