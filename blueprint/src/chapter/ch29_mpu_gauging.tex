@@ -3167,10 +3167,9 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
     family, prove agreement with a global symmetry on interior
     observables, or establish the complementary finite-chain relation
     following the movement display at
-    \cite[lines~2101--2174]{FrancoRubio2025MPUGauging}.
-    % Partial coverage of #7319: all-length unitarity between these
-    % coordinate spaces only. The remaining physical and group-level
-    % assertions are not marked complete.
+    \cite[lines~2101--2174]{FrancoRubio2025MPUGauging}; those
+    physical-space statements are established in
+    Theorems~\ref{thm:mpug_physical_truncated_symmetry_unitary_of_index_zero}--\ref{thm:mpug_group_physical_truncated_symmetry_conj_interior}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{ThmFund1,thm:mpug_staircase_gates_unitary,thm:mpug_truncated_symmetry_zero,thm:mpug_truncated_symmetry_left_growth,thm:matrix_unitary_between_kronecker,def:mpug_truncated_symmetry}
@@ -3922,4 +3921,417 @@ the disjoint complement of the first.
     Lemmas~\ref{thm:mpug_involutive_adjoint_gauge} and
     \ref{thm:mpug_dagger_inverse_scalar}. The relation between truncated
     symmetries is Lemma~\ref{thm:mpug_inverse_complementary_truncation}.
+\end{proof}
+
+\subsection{Physical-space truncated symmetries, interior action, and complementary relation}
+
+The following results lift the endpoint-coordinate unitarity of
+Lemma~\ref{thm:mpug_truncated_symmetry_unitary} to the physical Hilbert space
+whenever the MPU index vanishes, prove agreement with the periodic operator on
+interior local observables in both conjugation directions, and establish the
+physical-space complementary finite-chain relation, resolving
+\cite{gap:fbc25_truncated_symmetry_endpoint_unitarity_scope}.
+
+\begin{lemma}[Zero index determines the source-leg dimensions]
+    \label{lem:mpug_source_ranks_eq_phys_dim_of_index_zero}
+    \lean{MPOTensor.IsMPUCanonicalFormII.sourceRanks_eq_physDim_of_index_eq_zero}
+    \leanok
+    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpu_right_rank,def:mpu_left_rank}
+    Let $\mathcal U$ be a simple MPU tensor of physical dimension $d$ and bond
+    dimension $D$ in canonical form II. If $\operatorname{ind}(\mathcal U)=0$,
+    then, as in \cite[line~1547]{FrancoRubio2025MPUGauging}, its right and left
+    source-cut ranks satisfy
+    \begin{align}
+        r[\mathcal U]    & =d, \\
+        \ell[\mathcal U] & =d.
+        \label{eq:mpug_zero_index_ranks}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{prop:mpu_admissible_index_well_defined,thm:mpug_zero_specified_source_index_ranks}
+    Canonical form II gives $d>0$, and simplicity gives
+    $r[\mathcal U]\ell[\mathcal U]=d^2$, so both ranks are positive. Blocking
+    by one site preserves simplicity and leaves both source ranks unchanged, so
+    Lemma~\ref{prop:mpu_admissible_index_well_defined} identifies
+    $\operatorname{ind}(\mathcal U)$ with
+    $\frac12(\log_2 r[\mathcal U]-\log_2\ell[\mathcal U])$. Vanishing of this
+    index and Lemma~\ref{thm:mpug_zero_specified_source_index_ranks} yield
+    (\ref{eq:mpug_zero_index_ranks}).
+\end{proof}
+
+\begin{lemma}[Finite-order periodic operators have vanishing index]
+    \label{lem:mpug_index_zero_of_mpo_pow_eq_one}
+    \lean{MPOTensor.IsMPUCanonicalFormII.index_eq_zero_of_mpo_pow_eq_one}
+    \leanok
+    \uses{def:mpu_canonical_form_ii,def:mpo_family}
+    Let $\mathcal U$ be an MPU tensor of physical dimension $d$ and bond
+    dimension $D$ in canonical form II. If there is a positive integer $m$ such
+    that $(O_N(\mathcal U))^m=\Id$ for every chain length $N>1$, then
+    $\operatorname{ind}(\mathcal U)=0$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:mpu_representative_index_tensor_product,lem:mpu_index_composition}
+    Iterated operator-product composition of $\mathcal U$ produces for every
+    $k\geq0$ an MPU tensor $\mathcal U_k$ generating
+    $O_N(\mathcal U_k)=(O_N(\mathcal U))^k$ on all nonempty chains with
+    $\operatorname{ind}(\mathcal U_k)=k\operatorname{ind}(\mathcal U)$ by
+    Lemma~\ref{lem:mpu_index_composition} and
+    Lemma~\ref{thm:mpu_representative_index_tensor_product}. At $k=m$, the
+    periodic operators of $\mathcal U_m$ agree with those of the identity MPU
+    tensor for all $N>1$, so $m\operatorname{ind}(\mathcal U)=0$, and
+    $m>0$ gives $\operatorname{ind}(\mathcal U)=0$.
+\end{proof}
+
+\begin{lemma}[Finite-order simple MPUs have physical-dimension source ranks]
+    \label{lem:mpug_source_ranks_eq_phys_dim_of_mpo_pow_eq_one}
+    \lean{MPOTensor.IsMPUCanonicalFormII.sourceRanks_eq_physDim_of_mpo_pow_eq_one}
+    \leanok
+    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpo_family,def:mpu_right_rank,def:mpu_left_rank}
+    Let $\mathcal U$ be a simple MPU tensor in canonical form II of physical
+    dimension $d$. If there is a positive integer $m$ such that
+    $(O_N(\mathcal U))^m=\Id$ for every chain length $N>1$, then
+    $r[\mathcal U]=d$ and $\ell[\mathcal U]=d$, matching
+    \cite[line~1547]{FrancoRubio2025MPUGauging}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:mpug_index_zero_of_mpo_pow_eq_one,lem:mpug_source_ranks_eq_phys_dim_of_index_zero}
+    Lemma~\ref{lem:mpug_index_zero_of_mpo_pow_eq_one} gives
+    $\operatorname{ind}(\mathcal U)=0$, and
+    Lemma~\ref{lem:mpug_source_ranks_eq_phys_dim_of_index_zero} then gives
+    $r[\mathcal U]=d$ and $\ell[\mathcal U]=d$.
+\end{proof}
+
+\begin{definition}[Physical-space truncated symmetry]
+    \label{def:mpug_physical_truncated_symmetry}
+    \lean{MPOTensor.SourceFactors.physicalTruncatedSymmetrySplit,
+        MPOTensor.SourceFactors.physicalTruncatedSymmetry}
+    \leanok
+    \uses{def:mpug_truncated_symmetry,def:mpu_weighted_source_factors}
+    Let $S=(X_1,Y_1,Z_1,X_2,Y_2,Z_2)$ be source factors of an MPO tensor
+    $\mathcal U$ of physical dimension $d$, and let
+    $e_l\colon\{0,\ldots,\ell[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}$
+    and
+    $e_r\colon\{0,\ldots,r[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}$
+    be endpoint coordinate bijections. For every bulk length $N\geq0$, the
+    split physical-space truncated symmetry
+    $U^{N+2}_{\mathrm{split}}(e_l,e_r)$ on
+    $\C^d\otimes(\C^d)^{\otimes N}\otimes\C^d$ is obtained by reindexing the
+    output endpoint coordinates of the contraction $U^{N+2}$ of
+    Definition~\ref{def:mpug_truncated_symmetry} along $(e_l,\mathrm{id},e_r)$:
+    \begin{align}
+        \bigl(U^{N+2}_{\mathrm{split}}(e_l,e_r)\bigr)_{(a,\sigma,b),(a',\tau,b')}
+         & =(U^{N+2})_{(e_l^{-1}(a),\sigma,e_r^{-1}(b)),(a',\tau,b')}.
+        \label{eq:mpug_physical_truncated_symmetry_split}
+    \end{align}
+    Transporting $U^{N+2}_{\mathrm{split}}(e_l,e_r)$ along the chain
+    identification $(a,\sigma,b)\mapsto a\sigma b$ produces the physical-space
+    truncated symmetry $U^{N+2}_{\mathrm{phys}}(e_l,e_r)$ on
+    $(\C^d)^{\otimes(N+2)}$, formalizing the physical-space operator of
+    \cite[lines~2062--2099]{FrancoRubio2025MPUGauging}.
+\end{definition}
+
+\begin{lemma}[Transport of endpoint unitarity to physical spaces]
+    \label{lem:mpug_physical_truncated_symmetry_unitary}
+    \lean{MPOTensor.SourceFactors.physicalTruncatedSymmetrySplit_mem_unitaryGroup,
+        MPOTensor.SourceFactors.physicalTruncatedSymmetry_mem_unitaryGroup}
+    \leanok
+    \uses{def:mpug_physical_truncated_symmetry,def:mpug_truncated_symmetry}
+    In the setting of Definition~\ref{def:mpug_physical_truncated_symmetry}, if
+    the endpoint-coordinate contraction $U^{N+2}$ is unitary between
+    $\C^d\otimes(\C^d)^{\otimes N}\otimes\C^d$ and
+    $\C^{\ell[\mathcal U]}\otimes(\C^d)^{\otimes N}\otimes\C^{r[\mathcal U]}$,
+    then $U^{N+2}_{\mathrm{split}}(e_l,e_r)$ is unitary on
+    $\C^d\otimes(\C^d)^{\otimes N}\otimes\C^d$ and
+    $U^{N+2}_{\mathrm{phys}}(e_l,e_r)$ is unitary on $(\C^d)^{\otimes(N+2)}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:mpug_physical_truncated_symmetry}
+    Both matrices are obtained from $U^{N+2}$ by bijective reindexing of rows
+    and columns, which preserves both Gram identities.
+\end{proof}
+
+\begin{theorem}[Physical-space unitarity of zero-index truncated symmetries]
+    \label{thm:mpug_physical_truncated_symmetry_unitary_of_index_zero}
+    \lean{MPOTensor.IsMPUCanonicalFormII.physicalTruncatedSymmetry_mem_unitaryGroup_of_index_eq_zero}
+    \leanok
+    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpug_physical_truncated_symmetry,lem:mpug_source_ranks_eq_phys_dim_of_index_zero}
+    Let $\mathcal U$ be a simple MPU tensor in canonical form II with
+    $\operatorname{ind}(\mathcal U)=0$, and let $e_l,e_r$ be the order-preserving
+    bijections induced by $\ell[\mathcal U]=d$ and $r[\mathcal U]=d$ from
+    Lemma~\ref{lem:mpug_source_ranks_eq_phys_dim_of_index_zero}. For every bulk
+    length $N\geq0$, the source factors built from the canonical-form-II fixed
+    matrix $\rho$ yield unitary operators
+    $U^{N+2}_{\mathrm{split}}(e_l,e_r)\in\mathrm U(\C^d\otimes(\C^d)^{\otimes N}\otimes\C^d)$
+    and $U^{N+2}_{\mathrm{phys}}(e_l,e_r)\in\mathrm U((\C^d)^{\otimes(N+2)})$,
+    establishing the physical-space unitarity assertion of
+    \cite[lines~1547 and 2062--2099]{FrancoRubio2025MPUGauging}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mpug_truncated_symmetry_unitary,lem:mpug_physical_truncated_symmetry_unitary}
+    Lemma~\ref{thm:mpug_truncated_symmetry_unitary} establishes endpoint-coordinate
+    unitarity of $U^{N+2}$ at every bulk length $N$, and
+    Lemma~\ref{lem:mpug_physical_truncated_symmetry_unitary} transports it along
+    $(e_l,e_r)$ to both physical spaces.
+\end{proof}
+
+\begin{theorem}[Physical-space unitarity in a finite-group MPU representation]
+    \label{thm:mpug_group_physical_truncated_symmetry_unitary}
+    \lean{MPOTensor.GroupFamily.IsRepresentation.physicalTruncatedSymmetry_mem_unitaryGroup}
+    \leanok
+    \uses{def:mpug_group_representation,def:mpu_canonical_form_ii,def:mpug_physical_truncated_symmetry,thm:mpug_finite_group_source_ranks}
+    Let $G$ be a finite group and let $\{\mathcal U_g\}_{g\in G}$ be a
+    representation by simple injective MPU tensors of physical dimension $d$.
+    For every $g\in G$ equipped with a canonical-form-II presentation and every
+    bulk length $N\geq0$, using the canonical endpoint identifications from
+    Lemma~\ref{thm:mpug_finite_group_source_ranks}, both
+    $U^{N+2}_{g,\mathrm{split}}$ and $U^{N+2}_{g,\mathrm{phys}}$ are unitary on
+    their respective physical Hilbert spaces
+    \cite[lines~1547 and 2062--2099]{FrancoRubio2025MPUGauging}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mpug_truncated_symmetry_unitary,lem:mpug_physical_truncated_symmetry_unitary}
+    Simplicity of $\mathcal U_g$ together with
+    Lemma~\ref{thm:mpug_truncated_symmetry_unitary} gives endpoint-coordinate
+    unitarity, which Lemma~\ref{lem:mpug_physical_truncated_symmetry_unitary}
+    transports along the rank identifications of
+    Lemma~\ref{thm:mpug_finite_group_source_ranks}.
+\end{proof}
+
+\begin{definition}[Physical-space primary and complementary arc operators]
+    \label{def:mpug_physical_primary_complementary_arcs}
+    \lean{MPOTensor.SourceFactors.physicalPrimaryArc,
+        MPOTensor.SourceFactors.physicalComplementaryArc}
+    \leanok
+    \uses{def:mpug_physical_truncated_symmetry}
+    Let $S$ be source factors of an MPO tensor $\mathcal U$ of physical
+    dimension $d$ with endpoint coordinate bijections $e_l,e_r$, and let
+    $n,m\geq0$. Group a periodic ring of $H=n+m+2$ sites in the order
+    $(a,p,b,q)$ with $a,b\in\{0,\ldots,d-1\}$, $p$ of length $n$, and $q$ of
+    length $m$. The physical-space primary-arc operator
+    $U^{n+2}_{\mathrm{prim}}$ and shared-endpoint complementary-arc operator
+    $U^{m+2}_{\mathrm{comp}}$ on $(\C^d)^{\otimes H}$ are defined by
+    transporting $U^{n+2}_{\mathrm{split}}(e_l,e_r)\otimes I_q$ along
+    $((a,p,b),q)\mapsto a p b q$ and transporting
+    $U^{m+2}_{\mathrm{split}}(e_l,e_r)\otimes I_p$ along
+    $((b,q,a),p)\mapsto a p b q$. The complementary arc has total length
+    $m+2=(H-(n+2))+2$, sharing both endpoint sites $a,b$ with the primary arc
+    \cite{gap:fbc25_complementary_truncation_shared_endpoints}.
+\end{definition}
+
+\begin{theorem}[Complementary finite-chain relation with the physical adjoint]
+    \label{thm:mpug_physical_complementary_adjoint}
+    \lean{MPOTensor.IsMPUCanonicalFormII.physicalPrimaryArc_mul_mpo_physicalAdjointTensor}
+    \leanok
+    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpdo_physical_adjoint,def:mpo_family,def:mpug_physical_primary_complementary_arcs,lem:mpu_normalized_physical_adjoint_source_factors}
+    Let $\mathcal U$ be a simple MPU tensor in canonical form II with
+    $r[\mathcal U]=d$ and $\ell[\mathcal U]=d$, and let $e_l,e_r$ be endpoint
+    coordinate bijections to $\{0,\ldots,d-1\}$. Let $S$ be the source factors
+    of $\mathcal U$ built from $\rho$, let $S^\sharp$ be the normalized
+    physical-adjoint source factors of
+    Lemma~\ref{lem:mpu_normalized_physical_adjoint_source_factors}, and let
+    $e_l^\sharp,e_r^\sharp$ be the transposed endpoint bijections induced by
+    $\ell[\mathcal U^\sharp]=r[\mathcal U]$ and
+    $r[\mathcal U^\sharp]=\ell[\mathcal U]$. For all bulk lengths $n,m\geq0$,
+    on the ring $(a,p,b,q)$ of length $H=n+m+2$,
+    \begin{align}
+        U^{n+2}_{\mathrm{prim}}(S,e_l,e_r)\,O_H(\mathcal U^\sharp)
+         & =U^{m+2}_{\mathrm{comp}}(S^\sharp,e_l^\sharp,e_r^\sharp).
+        \label{eq:mpug_physical_complementary_adjoint}
+    \end{align}
+    This is the physical-space complementary relation of
+    \cite[lines~1943--1947 and 2176--2181]{FrancoRubio2025MPUGauging} for
+    $\mathcal U$ and its physical adjoint, with the shared-endpoint
+    complementary length of
+    \cite{gap:fbc25_complementary_truncation_shared_endpoints}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mpug_source_periodic_sewing,thm:mpug_truncated_symmetry_unitary,lem:mpu_normalized_physical_adjoint_source_factors}
+    Expand each matrix entry of the left-hand side on the ring $(a,p,b,q)$ by
+    applying Lemma~\ref{thm:mpug_source_periodic_sewing} to
+    $O_H(\mathcal U^\sharp)$ at the two marked sites $a$ and $b$. By the
+    definition of $S^\sharp$, the primary sewing arc $B^{\mathrm{sew}}_n$ for
+    $\mathcal U^\sharp$ equals the conjugate transpose of the endpoint
+    contraction $U^{n+2}$ of $S$ up to the canonical rank swap. Summing over
+    the intermediate arc configuration $(a'',p'',b'')$ therefore produces the
+    coisometry product $U^{n+2}(U^{n+2})^\dagger=I$ from
+    Lemma~\ref{thm:mpug_truncated_symmetry_unitary}, which collapses the sum
+    onto $p=p'$ and the matched endpoint legs of the complementary arc
+    $A^{\mathrm{sew}}_m$, yielding
+    (\ref{eq:mpug_physical_complementary_adjoint}).
+\end{proof}
+
+\begin{theorem}[Complementary finite-chain relation in a finite-group representation]
+    \label{thm:mpug_group_physical_complementary_truncation}
+    \lean{MPOTensor.GroupFamily.IsRepresentation.exists_complementary_physicalTruncatedSymmetry}
+    \leanok
+    \uses{def:mpug_group_representation,def:mpu_normalized_flattening,def:left_canonical_tensor,def:mpu_canonical_form_ii,def:mpug_physical_primary_complementary_arcs,thm:mpug_finite_group_source_ranks}
+    Let $G$ be a finite group and let $\{\mathcal U_x\}_{x\in G}$ be a
+    representation by simple injective MPU tensors whose normalized flattenings
+    are left-canonical. Fix $g\in G$ with a canonical-form-II presentation and
+    canonical source factors $S_g$. Then there exist a virtual weight matrix
+    $\rho_{g^{-1}}$ and source factors $S_{g^{-1}}$ for $\mathcal U_{g^{-1}}$
+    whose endpoint contractions $U^{m+2}_{g^{-1}}$ are unitary for every
+    $m\geq0$ and whose physical-space complementary arcs satisfy, for all
+    $n,m\geq0$ on the ring of length $H=n+m+2$,
+    \begin{align}
+        U^{n+2}_{g,\mathrm{prim}}\,O_H(\mathcal U_{g^{-1}})
+         & =U^{m+2}_{g^{-1},\mathrm{comp}}.
+        \label{eq:mpug_group_physical_complementary}
+    \end{align}
+    This establishes the finite-ring form of
+    \cite[lines~2176--2181]{FrancoRubio2025MPUGauging} for every group element
+    $g\in G$ with the shared-endpoint complementary length
+    \cite{gap:fbc25_complementary_truncation_shared_endpoints}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mpug_dagger_inverse_gauge,thm:mpug_physical_adjoint_inverse,thm:mpug_canonical_adjoint_simple,def:mpug_adjoint_canonical_boundaries,lem:mpu_normalized_physical_adjoint_source_factors,thm:mpu_source_factors_virtual_unitary_gauge,thm:mpug_physical_complementary_adjoint,def:mpu}
+    Let $T_g$ be the unitary virtual gauge of
+    Lemma~\ref{thm:mpug_dagger_inverse_gauge} relating $\mathcal U_g^\sharp$ to
+    $\mathcal U_{g^{-1}}$ after matching bond dimensions $D_g=D_{g^{-1}}$.
+    Conjugating the physical-adjoint source factors $S_g^\sharp$ by $T_g$ via
+    Lemma~\ref{thm:mpu_source_factors_virtual_unitary_gauge} yields source
+    factors $S_{g^{-1}}$ for $\mathcal U_{g^{-1}}$ whose endpoint contractions
+    agree with those of $S_g^\sharp$ up to the induced rank bijections.
+    Setting $n=0$ in Theorem~\ref{thm:mpug_physical_complementary_adjoint} and
+    using unitarity of $O_{m+2}(\mathcal U_g)$ proves that every
+    $U^{m+2}_{g^{-1}}$ is unitary; combining
+    Lemma~\ref{thm:mpug_physical_adjoint_inverse} with
+    Theorem~\ref{thm:mpug_physical_complementary_adjoint} yields
+    (\ref{eq:mpug_group_physical_complementary}).
+\end{proof}
+
+\begin{definition}[Local operator embedding]
+    \label{def:mpug_embed_local_operator}
+    \lean{MPOTensor.embedLocalOperator}
+    \leanok
+    Given local dimension $d$ and nonnegative integers $p,k,s,H$ with
+    $p+k+s=H$, let
+    $e_{p,k,s}\colon(\{0,\ldots,d-1\}^p\times\{0,\ldots,d-1\}^s)\times\{0,\ldots,d-1\}^k
+        \xrightarrow{\sim}\{0,\ldots,d-1\}^H$ send $((u,v),y)$ to the concatenated
+    configuration $u y v$. For any $k$-site operator
+    $O\in\operatorname{Mat}_{d^k}(\C)$, its embedding
+    $\iota_{p,k,s}(O)\in\operatorname{Mat}_{d^H}(\C)$ supported on sites
+    $\{p,\ldots,p+k-1\}$ is the reindexed Kronecker product
+    $I_{d^p\cdot d^s}\otimes O$ transported along $e_{p,k,s}$.
+\end{definition}
+
+\begin{theorem}[Forward interior local operator action]
+    \label{thm:mpug_physical_truncated_symmetry_conj_interior}
+    \lean{MPOTensor.IsMPUCanonicalFormII.physicalTruncatedSymmetry_conj_interior_eq_mpo}
+    \leanok
+    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpug_physical_truncated_symmetry,def:mpug_embed_local_operator,def:mpo_family}
+    Let $\mathcal U$ be a simple MPU tensor in canonical form II with endpoint
+    bijections $e_l\colon\{0,\ldots,\ell[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}$
+    and $e_r\colon\{0,\ldots,r[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}$,
+    and let $S$ be its canonical source factors. Let
+    $e_L,p,k,q,e_R,H\geq0$ satisfy
+    $e_L+(p+1+k+(1+q)+2)+e_R=H$, and let $U_{\mathrm{trunc}}$ be the
+    embedding of $U^{p+k+q+4}_{\mathrm{phys}}(e_l,e_r)$ on the subinterval
+    starting at offset $e_L$. For every $k$-site local operator $O$ embedded at
+    offset $e_L+p+2$ (separated from each endpoint site of $U_{\mathrm{trunc}}$
+    by at least one bulk site),
+    \begin{align}
+        U_{\mathrm{trunc}}\,\iota(O)\,U_{\mathrm{trunc}}^\dagger
+         & =O_H(\mathcal U)\,\iota(O)\,O_H(\mathcal U)^\dagger.
+        \label{eq:mpug_interior_forward}
+    \end{align}
+    This proves the forward conjugation direction of the interior action
+    assertion in \cite[lines~2062--2099]{FrancoRubio2025MPUGauging}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mpug_truncated_symmetry_unitary,thm:mpug_source_periodic_sewing}
+    Split the truncated symmetry at the two bulk sites immediately flanking the
+    support of $O$ using the source-cut factorizations $M_1(\mathcal U)=X_1Y_1$
+    and $M_2(\mathcal U)=X_2Y_2$. This expresses the truncated operator as a
+    two-layer composition whose lower exterior layer is the tensor product
+    $U^{p+2}\otimes U^{q+2}$, which is coisometric by
+    Lemma~\ref{thm:mpug_truncated_symmetry_unitary}, and whose upper
+    lightcone layer maps the $(k+2)$-site neighborhood of $O$ via the sewing
+    arc $B^{\mathrm{sew}}_k$. Contracting the lower coisometry cancels the
+    exterior factors and leaves the $(k+2)$-site lightcone conjugation
+    $B^{\mathrm{sew}}_k(I_{r\ell}\otimes O)(B^{\mathrm{sew}}_k)^\dagger$
+    embedded on the dilated window. Applying
+    Lemma~\ref{thm:mpug_source_periodic_sewing} to $O_H(\mathcal U)$ at the
+    same two flanking sites produces the same upper layer $B^{\mathrm{sew}}_k$
+    above a single complementary truncated symmetry $U^{H-k-2}$, which is again
+    coisometric by Lemma~\ref{thm:mpug_truncated_symmetry_unitary} and cancels
+    to the identical embedded $(k+2)$-site operator, proving
+    (\ref{eq:mpug_interior_forward}).
+\end{proof}
+
+\begin{theorem}[Backward interior local operator action]
+    \label{thm:mpug_physical_truncated_symmetry_conj_adjoint_interior}
+    \lean{MPOTensor.IsMPUCanonicalFormII.physicalTruncatedSymmetry_conj_adjoint_interior_eq_mpo}
+    \leanok
+    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpug_physical_truncated_symmetry,def:mpug_embed_local_operator,def:mpo_family}
+    Under the hypotheses of
+    Theorem~\ref{thm:mpug_physical_truncated_symmetry_conj_interior}, let
+    $e_L,p,k,q,e_R,H\geq0$ satisfy
+    $e_L+(p+1+(k+2)+(1+q)+2)+e_R=H$, and let $U_{\mathrm{trunc}}$ be the
+    embedding of $U^{p+k+q+6}_{\mathrm{phys}}(e_l,e_r)$ at offset $e_L$. For
+    every $k$-site local operator $O$ embedded at offset $e_L+p+3$ (separated
+    from each endpoint site of $U_{\mathrm{trunc}}$ by at least two bulk
+    sites),
+    \begin{align}
+        U_{\mathrm{trunc}}^\dagger\,\iota(O)\,U_{\mathrm{trunc}}
+         & =O_H(\mathcal U)^\dagger\,\iota(O)\,O_H(\mathcal U).
+        \label{eq:mpug_interior_backward}
+    \end{align}
+    This proves the Heisenberg (backward) conjugation direction of the interior
+    action assertion in \cite[lines~2062--2099]{FrancoRubio2025MPUGauging}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mpug_physical_truncated_symmetry_conj_interior,thm:mpug_physical_complementary_adjoint,lem:mpu_normalized_physical_adjoint_source_factors,thm:mpug_source_periodic_sewing,lem:mpug_physical_truncated_symmetry_unitary,def:mpu}
+    The endpoint bijections $e_l,e_r$ force $\ell[\mathcal U]=r[\mathcal U]=d$,
+    so the physical-adjoint source factors $S^\sharp$ of
+    Lemma~\ref{lem:mpu_normalized_physical_adjoint_source_factors} exist and
+    their truncated symmetries are unitary by setting $n=0$ in
+    Theorem~\ref{thm:mpug_physical_complementary_adjoint}. Since
+    $O_H(\mathcal U^\sharp)=O_H(\mathcal U)^\dagger$, the periodic lightcone
+    factorization of Lemma~\ref{thm:mpug_source_periodic_sewing} applied to
+    $S^\sharp$ shows that
+    $Q=O_H(\mathcal U)^\dagger\iota(O)O_H(\mathcal U)$ is supported on the
+    $(k+2)$-site dilated window starting at offset $e_L+p+2$, which still lies
+    at least one bulk site inside each endpoint of $U_{\mathrm{trunc}}$.
+    Theorem~\ref{thm:mpug_physical_truncated_symmetry_conj_interior} applied to
+    $Q$ gives
+    $U_{\mathrm{trunc}}QU_{\mathrm{trunc}}^\dagger
+        =O_H(\mathcal U)QO_H(\mathcal U)^\dagger=\iota(O)$, and multiplying on the
+    left by $U_{\mathrm{trunc}}^\dagger$ and on the right by
+    $U_{\mathrm{trunc}}$ (using unitarity from
+    Lemma~\ref{lem:mpug_physical_truncated_symmetry_unitary}) yields
+    (\ref{eq:mpug_interior_backward}).
+\end{proof}
+
+\begin{theorem}[Interior local operator action in a finite-group representation]
+    \label{thm:mpug_group_physical_truncated_symmetry_conj_interior}
+    \lean{MPOTensor.GroupFamily.IsRepresentation.physicalTruncatedSymmetry_conj_interior_eq_mpo}
+    \leanok
+    \uses{def:mpug_group_representation,def:mpu_canonical_form_ii,def:mpug_physical_truncated_symmetry,def:mpug_embed_local_operator,thm:mpug_finite_group_source_ranks}
+    Let $G$ be a finite group and let $\{\mathcal U_x\}_{x\in G}$ be a
+    representation by simple injective MPU tensors of physical dimension $d$.
+    For every $g\in G$ equipped with a canonical-form-II presentation and its
+    canonical endpoint identifications from
+    Lemma~\ref{thm:mpug_finite_group_source_ranks}, let $U_{g,\mathrm{trunc}}$
+    be the embedded physical-space truncated symmetry of length $p+k+q+6$ at
+    offset $e_L$ in a chain of length $H$. For every $k$-site local operator
+    $O$ embedded at offset $e_L+p+3$, both forward and backward conjugations
+    agree with the global periodic operator:
+    \begin{align}
+        U_{g,\mathrm{trunc}}\,\iota(O)\,U_{g,\mathrm{trunc}}^\dagger
+         & =O_H(\mathcal U_g)\,\iota(O)\,O_H(\mathcal U_g)^\dagger, \\
+        U_{g,\mathrm{trunc}}^\dagger\,\iota(O)\,U_{g,\mathrm{trunc}}
+         & =O_H(\mathcal U_g)^\dagger\,\iota(O)\,O_H(\mathcal U_g).
+        \label{eq:mpug_group_interior_action}
+    \end{align}
+    This establishes the finite-group interior action condition of
+    \cite[lines~1547 and 2062--2099]{FrancoRubio2025MPUGauging}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mpug_physical_truncated_symmetry_conj_interior,thm:mpug_physical_truncated_symmetry_conj_adjoint_interior}
+    The backward identity is
+    Theorem~\ref{thm:mpug_physical_truncated_symmetry_conj_adjoint_interior}, and
+    reassociating the interior window parameters from $(p,k+2,q)$ to
+    $(p+1,k,q+1)$ reduces the forward identity directly to
+    Theorem~\ref{thm:mpug_physical_truncated_symmetry_conj_interior}.
 \end{proof}

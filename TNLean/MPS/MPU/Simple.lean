@@ -33,4 +33,5 @@ import TNLean.MPS.MPU.Simple.StaircaseUnitarity
 import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
 import TNLean.MPS.MPU.Simple.ThreeLeggedDecomposition
 import TNLean.MPS.MPU.Simple.TruncatedSymmetryGrowth
+import TNLean.MPS.MPU.Simple.TruncatedSymmetryPhysical
 import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
