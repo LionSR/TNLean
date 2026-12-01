@@ -240,6 +240,187 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
     blocking.
 \end{proof}
 
+\subsection{Shitov's quadratic quantum Wielandt bound}%
+\label{subsec:shitov_quadratic_bound}
+
+Shitov~\cite{Shitov2026Growth} established the quadratic exact-length threshold
+$D^2+2D-3$ for any family of $D\times D$ matrices whose products span $\MN{D}$
+at some positive length, proved for finite Kraus families in the companion
+library~\cite{QICLean2026Blueprint}. The results below specialize that bound to
+normal MPS tensors, improving the quartic length $D^4$ of
+Theorem~\ref{thm:normality_equivalent_forms} to $\max(1,D^2+2D-3)$ without
+left-canonical normalization or finiteness of the physical alphabet. Here
+$D^2+2D-3$ denotes the truncated natural difference $\max(0,D^2+2D-3)$, which
+equals $D^2+2D-3\ge5$ for $D\ge2$ and $0$ for $D\le1$, so
+$\max(1,D^2+2D-3)$ is positive for every $D\ge0$ and coincides with
+$D^2+2D-3$ whenever $D\ge2$.
+
+\begin{lemma}[Positive full-Kraus-rank index and the Wielandt threshold]%
+    \label{lem:i_index_eq_max_one_wielandt_index}
+    \lean{MPSTensor.iIndex_eq_max_one_wielandtIndex,
+        MPSTensor.iIndex_eq_wielandtIndex_of_two_le}
+    \leanok
+    \uses{def:normal,def:wielandt_i_index}
+    Let $A$ be a normal MPS tensor of bond dimension~$D$, and let
+    $q_{\mathrm{W}}(A)=\min\{q\in\N:S_m(A)=\MN{D}\text{ for all }m\ge q\}$
+    be its quantum Wielandt threshold~\cite{QICLean2026Blueprint}. Then
+    \begin{align}
+        \iota(A)
+         & =\max\bigl(1,q_{\mathrm{W}}(A)\bigr).
+        \notag
+    \end{align}
+    If in addition $D\ge2$, then $\iota(A)=q_{\mathrm{W}}(A)$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:wordspan_blk_inj_succ,lem:wordspan_zero_ne_top}
+    Since $A$ is normal, the positive length $n=\max(1,q_{\mathrm{W}}(A))$
+    satisfies $S_n(A)=\MN{D}$, giving $\iota(A)\le\max(1,q_{\mathrm{W}}(A))$.
+    Conversely, normality makes the defining set of $\iota(A)$ nonempty, so
+    $\iota(A)\ge1$ and $S_{\iota(A)}(A)=\MN{D}$; upward propagation from a
+    positive length (Lemma~\ref{thm:wordspan_blk_inj_succ}) yields
+    $S_m(A)=\MN{D}$ for every $m\ge\iota(A)$, hence
+    $q_{\mathrm{W}}(A)\le\iota(A)$ and
+    $\max(1,q_{\mathrm{W}}(A))\le\iota(A)$. When $D\ge2$,
+    Lemma~\ref{lem:wordspan_zero_ne_top} gives $S_0(A)\neq\MN{D}$, ruling out
+    $q_{\mathrm{W}}(A)=0$ and hence giving $\iota(A)=q_{\mathrm{W}}(A)$.
+\end{proof}
+
+\begin{theorem}[Shitov's quadratic bounds for the channel indices]%
+    \label{thm:shitov_quadratic_index_bounds}
+    \lean{MPSTensor.iIndex_le_shitov_of_isNormal,
+        MPSTensor.iIndex_le_shitov_of_isNormal_of_two_le,
+        MPSTensor.qIndex_le_shitov_of_isNormal,
+        MPSTensor.qIndex_le_shitov_of_isNormal_of_two_le,
+        MPSTensor.qIndex_le_shitov_of_isPrimitive,
+        MPSTensor.qIndex_le_shitov_of_isPrimitive_of_two_le}
+    \leanok
+    \uses{def:normal,def:wielandt_i_index,def:wielandt_q_index,def:transfer_map}
+    Following Shitov~\cite{Shitov2026Growth}, let $A$ be a normal MPS tensor of
+    bond dimension~$D$, with no normalization assumed. Then
+    \begin{align}
+        q(\E_A)
+         & \le\iota(A)\le\max(1,D^2+2D-3),
+        \label{eq:wielandt_shitov_indices}
+    \end{align}
+    and whenever $D\ge2$ this reduces to
+    $q(\E_A)\le\iota(A)\le D^2+2D-3$. In particular, if $A$ has a finite
+    physical alphabet, bond dimension $D>0$, satisfies
+    $\sum_i(A^i)^\dagger A^i=\Id$, and has an irreducible transfer map $\E_A$
+    whose only peripheral eigenvalue is~$1$, then
+    $q(\E_A)\le\max(1,D^2+2D-3)$ (and $q(\E_A)\le D^2+2D-3$ when $D\ge2$).
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:i_index_eq_max_one_wielandt_index,thm:q_index_le_i_index}
+    Corollary~\cite[``Quadratic bound for Kraus word spans and the Wielandt
+        index'']{QICLean2026Blueprint} gives $q_{\mathrm{W}}(A)\le D^2+2D-3$.
+    Substituting this into Lemma~\ref{lem:i_index_eq_max_one_wielandt_index}
+    yields $\iota(A)\le\max(1,D^2+2D-3)$, and Lemma~\ref{thm:q_index_le_i_index}
+    then gives~(\ref{eq:wielandt_shitov_indices}). When $D\ge2$, one has
+    $D^2+2D-3\ge5\ge1$, so $\max(1,D^2+2D-3)=D^2+2D-3$. Under the primitive
+    channel hypotheses, normality holds by
+    Theorem~\cite[``Primitive irreducible channels'']{QICLean2026Blueprint},
+    reducing the final claim to the normal case.
+\end{proof}
+
+\begin{corollary}[Quadratic block injectivity of normal MPS tensors]%
+    \label{cor:shitov_quadratic_block_injectivity}
+    \lean{MPSTensor.isNBlkInjective_of_isNormal_of_bondDim_le_shitov,
+        MPSTensor.isNBlkInjective_of_isNormal_shitov,
+        MPSTensor.isNBlkInjective_shitov_of_isNormal,
+        MPSTensor.isNBlkInjective_shitov_of_isNormal_of_two_le,
+        MPSTensor.isInjective_block_of_isNormal_shitov,
+        MPSTensor.exists_pos_isNBlkInjective_le_shitov_of_isNormal}
+    \leanok
+    \uses{def:normal,def:l_blk_injective,def:blocked_tensor,def:injective}
+    Let $A$ be a normal MPS tensor of bond dimension~$D$, with no normalization
+    or alphabet-finiteness assumption.
+    \begin{enumerate}
+        \item If $D\le K$, then $A$ is $L$-block injective for every
+              $L\ge K^2+2K-3$.
+        \item $A$ is $k$-block injective for every $k\ge\max(1,D^2+2D-3)$; in
+              particular, $A$ is block injective at the positive length
+              $\max(1,D^2+2D-3)$ (and at $D^2+2D-3$ when $D\ge2$), so there
+              exists a positive length $L\le\max(1,D^2+2D-3)$ at which $A$ is
+              $L$-block injective.
+        \item For every $k\ge D^2+2D-3$, the blocked tensor $A^{[k]}$ is
+              one-site injective.
+    \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{lem:isNBlkInjective_iff_blockTensor_isInjective}
+    The map $n\mapsto\max(0,n^2+2n-3)$ is nondecreasing on~$\N$, so $D\le K$
+    and $L\ge K^2+2K-3$ imply $L\ge D^2+2D-3$, whence
+    Corollary~\cite[``Quadratic bound for Kraus word spans and the Wielandt
+        index'']{QICLean2026Blueprint} gives $S_L(A)=\MN{D}$. Setting $K=D$ and
+    using $D^2+2D-3\le\max(1,D^2+2D-3)$ gives claim~(2), with
+    $\max(1,D^2+2D-3)=D^2+2D-3$ when $D\ge2$. Claim~(3) follows from
+    $S_k(A)=\MN{D}$ by
+    Lemma~\ref{lem:isNBlkInjective_iff_blockTensor_isInjective}.
+\end{proof}
+
+\begin{corollary}[Equivalent forms of normality at the quadratic threshold]%
+    \label{cor:shitov_normality_tfae}
+    \lean{MPSTensor.normality_tfae_shitov,
+        MPSTensor.normality_tfae_shitov_of_two_le}
+    \leanok
+    \uses{def:normal,def:l_blk_injective,def:word_span,def:blocked_tensor,def:injective}
+    Let $A$ be an MPS tensor of bond dimension~$D$, with no normalization or
+    alphabet-finiteness assumption. The following are equivalent:
+    \begin{enumerate}
+        \item $A$ is normal;
+        \item $S_n(A)=\MN{D}$ for every sufficiently large~$n$;
+        \item $A$ is $\max(1,D^2+2D-3)$-block injective (equivalently,
+              $(D^2+2D-3)$-block injective when $D\ge2$);
+        \item for some $L>0$ the blocked tensor $A^{[L]}$ is one-site
+              injective.
+    \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{cor:shitov_quadratic_block_injectivity,thm:wordspan_blk_inj_succ,lem:isNBlkInjective_iff_blockTensor_isInjective}
+    Corollary~\ref{cor:shitov_quadratic_block_injectivity} yields
+    (1)$\Rightarrow$(3). Since $\max(1,D^2+2D-3)>0$,
+    Lemma~\ref{thm:wordspan_blk_inj_succ} propagates block injectivity to all
+    larger lengths, giving (3)$\Rightarrow$(2). Choosing a positive length
+    above the eventual threshold yields (2)$\Rightarrow$(1), and
+    Lemma~\ref{lem:isNBlkInjective_iff_blockTensor_isInjective} identifies~(1)
+    with~(4). When $D\ge2$, $\max(1,D^2+2D-3)=D^2+2D-3$.
+\end{proof}
+
+\begin{corollary}[Uniform quadratic common blocking for normal families]%
+    \label{cor:shitov_common_block_injectivity_family}
+    \lean{MPSTensor.forall_isNBlkInjective_shitov_of_isNormal,
+        MPSTensor.exists_common_isNBlkInjective_of_isNormal_shitov}
+    \leanok
+    \uses{def:normal,def:l_blk_injective,def:blocked_tensor,def:injective}
+    Let $(A_x)_{x\in X}$ be a family of normal MPS tensors with bond dimensions
+    $D_x\le D_{\max}$. Then every $A_x$ is $L$-block injective for every
+    $L\ge D_{\max}^2+2D_{\max}-3$. In particular, if $X$ is finite and
+    $D_{\max}=\max_{x\in X}D_x$ (with $D_{\max}=0$ when $X=\emptyset$), there
+    is a positive length $L\le\max(1,D_{\max}^2+2D_{\max}-3)$ such that every
+    $A_x$ is $L$-block injective and every blocked tensor $A_x^{[L]}$ is
+    one-site injective.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{cor:shitov_quadratic_block_injectivity,lem:isNBlkInjective_iff_blockTensor_isInjective}
+    Applying Corollary~\ref{cor:shitov_quadratic_block_injectivity}(1) to each
+    $A_x$ with $K=D_{\max}$ gives $L$-block injectivity of every $A_x$ for all
+    $L\ge D_{\max}^2+2D_{\max}-3$. For finite~$X$, taking
+    $L=\max(1,D_{\max}^2+2D_{\max}-3)$ gives $L>0$ and simultaneous $L$-block
+    injectivity of all~$A_x$, and
+    Lemma~\ref{lem:isNBlkInjective_iff_blockTensor_isInjective} gives one-site
+    injectivity of every $A_x^{[L]}$.
+\end{proof}
+
 \begin{remark}[Rank-one extraction and fixed-length spanning]
     \label{rem:lemma2b_status}\leanok
     The quantitative rank-one result of Sanz et al.~\cite[Lemma~2(b)]{Sanz2010Quantum}

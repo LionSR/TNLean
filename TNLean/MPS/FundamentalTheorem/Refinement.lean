@@ -16,6 +16,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
 import TNLean.MPS.FundamentalTheorem.Refinement.OneSite
 import TNLean.MPS.FundamentalTheorem.Refinement.PhysicalSymmetry
 import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
 import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
 import TNLean.MPS.FundamentalTheorem.Refinement.RootPeriod
 import TNLean.MPS.FundamentalTheorem.Refinement.RootRankCounterexample

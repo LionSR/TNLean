@@ -9,7 +9,7 @@
 
 \title{The Root-Channel Kraus-Rank Step in Theorem 4.1}
 \author{}
-\date{2026-04-30; revised 2026-11-15}
+\date{2026-04-30; revised 2026-12-01}
 
 \begin{document}
 \maketitle
@@ -25,8 +25,11 @@ note corresponds to
 formal work is recorded in
 \href{https://github.com/LionSR/TNLean/issues/670}{issue \#670},
 \href{https://github.com/LionSR/TNLean/issues/821}{issue \#821},
-\href{https://github.com/LionSR/TNLean/issues/622}{issue \#622}, and
-\href{https://github.com/LionSR/TNLean/issues/664}{issue \#664}.} The relevant
+\href{https://github.com/LionSR/TNLean/issues/622}{issue \#622},
+\href{https://github.com/LionSR/TNLean/issues/664}{issue \#664}, and
+\href{https://github.com/LionSR/QICLean/pull/1365}{QICLean PR \#1365}
+(documented in QICLean's blueprint chapter
+\path{blueprint/src/chapter/ch23_wordflags_channel_roots.tex}).} The relevant
 source passages are
 \path{Papers/1708.00029/main.tex:717--731} and
 \path{Papers/1708.00029/main.tex:812--818}.
@@ -430,18 +433,32 @@ exact family of roots and reaching a smaller Choi support remain unproved.
 
 \section{Trace preservation at an irreducible target}
 
-The following reductions are mathematical arguments; they are not yet
-asserted as Lean theorems. Let $\mathcal E$ be an irreducible CPTP map on
+Root trace preservation and trace annihilation for the linearized root
+equation are formalized in
+\path{QICLean/Channel/PSDConeAutomorphism/IrreduciblePositiveRoot.lean}
+(QICLean blueprint chapter
+\path{blueprint/src/chapter/ch23_wordflags_channel_roots.tex}) via
+\leanid{IsPositiveMap.isTracePreservingMap_of_irreducible_pow} and
+\leanid{IsPositiveMap.trace_eq_zero_of_power_linearization_eq_zero}.
+Their matrix-product-state consequences for an irreducible left-canonical
+tensor are formalized in
+\path{TNLean/MPS/FundamentalTheorem/Refinement/RootChannelRankRefinement.lean}
+by \leanid{MPSTensor.isChannel_of_cp_root_of_isIrreducibleFamily_isTP} and
+\leanid{MPSTensor.trace_eq_zero_of_root_power_linearization_eq_zero}.
+The underlying channel theorems require only positivity of the root, not
+complete positivity or invertibility; they do not establish the Choi-support
+dimension count or the existence of exact rank-reducing deformations.
+Let $\mathcal E$ be an irreducible positive trace-preserving map on
 $M_D(\mathbb C)$, where $D>0$, and let $p>0$. Its adjoint fixed space is
 $\operatorname{Fix}(\mathcal E^*)=\mathbb C I$.
 
-First, every completely positive root $\mathcal F^p=\mathcal E$ is
+First, every positive root $\mathcal F^p=\mathcal E$ is
 trace preserving. Indeed, $\mathcal F$ commutes with $\mathcal E$, so
 $\mathcal F^*(I)$ is fixed by $\mathcal E^*$. Thus
 $\mathcal F^*(I)=cI$ for some $c\ge0$. Taking the $p$th power gives
 $c^p=1$, hence $c=1$.
 
-Second, suppose that a Hermiticity-preserving perturbation $H$ belongs to
+Second, suppose that a complex-linear perturbation $H$ belongs to
 the kernel of the differential in
 (\ref{eq:dccsp17_power_differential}). Put $T=\mathcal F^*$ and
 $h=H^*(I)$. Since $T(I)=I$, the adjoint differential equation evaluated
@@ -453,7 +470,8 @@ at $I$ gives
 Multiplying by $T-I$ yields $(\mathcal E^*-I)h=0$. Consequently $h=cI$,
 and (\ref{eq:dccsp17_root_tangent_trace}) gives $pcI=0$. Hence $h=0$:
 every such perturbation preserves trace to first order. This argument
-requires neither diagonalizability nor a nonzero spectrum.
+requires neither diagonalizability nor a nonzero spectrum, nor Hermiticity
+preservation of $H$.
 
 In particular, if the root and target have Choi ranks $r>s$, the dimension
 count above supplies a nonzero Hermitian Choi perturbation in the kernel
@@ -470,7 +488,14 @@ An exact deformation therefore requires a further argument; rank
 minimization and compactness alone do not supply one. These reductions
 apply to a single irreducible target. A target with several irreducible
 blocks can have a larger adjoint fixed space, so the same proof does not
-establish trace preservation in that setting.
+establish trace preservation in that setting. The restriction is necessary:
+on $M_2(\mathbb C)$, taking
+$K=\left(\begin{smallmatrix}0&2\\1/2&0\end{smallmatrix}\right)$ and
+$\mathcal F(X)=KXK^\dagger$ gives $K^2=I$ and $\mathcal F^2=\mathrm{id}$,
+while $\operatorname{tr}\mathcal F(E_{00})=1/4$. The identity channel is a
+two-block irreducible form with unit weights, so the single-block
+normalization reduction does not extend directly to multi-block irreducible
+form~II.
 
 \section{The zero eigenspace cannot simply be discarded}
 
@@ -534,6 +559,174 @@ The singular-target problem must therefore control complete positivity
 while choosing the zero-eigenspace action; algebraic spectral truncation
 alone does not do so.
 
+\section{Irreducible unital targets in arbitrary dimension}
+
+An additional dimension-independent class of possibly singular targets is
+formalized across
+\path{QICLean/Channel/PSDConeAutomorphism/UnitalChannelRank.lean},
+\path{QICLean/Channel/PSDConeAutomorphism/IrreduciblePositiveRoot.lean}, and
+\path{TNLean/MPS/FundamentalTheorem/Refinement/RootChannelRankRefinement.lean}.
+If a channel $\mathcal F$ has an irreducible unital power
+$\mathcal E=\mathcal F^p$ with $p>0$, then
+\begin{align}
+ \mathcal F(I)&=I,
+ &\operatorname{rank}C_{\mathcal F}&\le\operatorname{rank}C_{\mathcal E}.
+ \label{eq:dccsp17_unital_root_rank}
+\end{align}
+The target may be singular. Unitality is an explicit additional target
+hypothesis; irreducible form~II alone does not imply it.
+
+First, a positive identity- and trace-preserving endomorphism $T$ cannot
+lower the rank of a positive matrix $X$. Let $P$ and $Q$ be the support
+projections of $X$ and $T(X)$. Since $P$ belongs to the support face of $X$,
+positivity gives $QT(P)Q=T(P)$. Also $0\le T(P)\le I$. Compressing
+$I-T(P)$ by $Q$ proves $T(P)\le Q$. Trace preservation then gives
+\begin{align}
+ \operatorname{rank}X&=\operatorname{tr}P=\operatorname{tr}T(P)
+ \le\operatorname{tr}Q=\operatorname{rank}T(X).
+ \label{eq:dccsp17_unital_positive_rank}
+\end{align}
+This proves
+\leanid{Matrix.rank_le_rank_map_of_unital_tracePreserving} (using
+\leanid{Matrix.rank_le_rank_map_of_reindexEndomorphism}), without
+injectivity. Amplifying a unital channel by the identity preserves these
+three properties. Applying (\ref{eq:dccsp17_unital_positive_rank}) to a
+Choi matrix proves \leanid{Channel.choiRank_le_comp_of_unital}, and
+iteration proves \leanid{Channel.choiRank_le_pow_of_unital}. At the tensor
+level, \leanid{MPSTensor.isPRefinable_of_cp_root_choiRank_le_transferMap}
+and \leanid{MPSTensor.isPRefinable_of_unital_channel_root} conclude
+$p$-refinability from any supplied unital channel root, even for singular or
+reducible targets.
+
+Second, every channel root of an irreducible unital target is unital.
+The root commutes with its power, so $\mathcal F(I)$ is fixed by
+$\mathcal E$. Perron uniqueness gives $\mathcal F(I)=cI$, and trace
+preservation gives $cD=D$, hence $c=1$ for $D>0$, while $D=0$ is immediate.
+The declaration \leanid{IsChannel.map_one_eq_one_of_irreducible_pow} proves
+this reduction, and \leanid{Channel.choiRank_le_pow_of_irreducible_unital}
+proves (\ref{eq:dccsp17_unital_root_rank}). Consequently
+\leanid{MPSTensor.isPRefinable_of_isPDivisibleChannel_of_irreducible_unital}
+proves the reverse implication for every irreducible unital target tensor in
+arbitrary bond dimension, assuming only $p>0$, irreducibility, unitality,
+and channel divisibility. Irreducibility is used solely to force unitality
+of every channel root; a reducible unital target need not force every
+supplied root to be unital, and no unital-root selector is established in
+that setting.
+
+\section{Explicit bounded roots from a commuting projected semigroup}
+
+A further class of singular nonunital targets in arbitrary dimension is
+formalized in
+\path{QICLean/Channel/PSDConeAutomorphism/InjectivePositiveMapRank.lean} and
+\path{TNLean/MPS/FundamentalTheorem/Refinement/RootChannelRankRefinement.lean}.
+Assume the target has the supplied representation
+\begin{align}
+  \mathcal E&=e^{t\mathcal L}\circ\mathcal P,\qquad t\ge0,
+  \label{eq:dccsp17_root_kraus_rank_thm41_projected_semigroup_representation}
+\end{align}
+where $e^{u\mathcal L}$ is a channel for every $u\ge0$, and $\mathcal P$ is
+an idempotent channel commuting with $\mathcal L$. These are explicit extra
+hypotheses relative to general channel divisibility; no representation
+theorem for arbitrary divisible channels is claimed.
+
+For every positive integer $p$, set
+$\mathcal F=e^{(t/p)\mathcal L}\circ\mathcal P$. Commutation, the semigroup
+law, and $\mathcal P^p=\mathcal P$ show that $\mathcal F$ is a channel and
+$\mathcal F^p=\mathcal E$. Put $\mathcal R=e^{(t-t/p)\mathcal L}$. Since
+$t-t/p\ge0$, this map is completely positive; as a linear exponential, it is
+injective with linear inverse $e^{-(t-t/p)\mathcal L}$. The identity
+$\mathcal E=\mathcal R\circ\mathcal F$ and the injective composition
+inequality (\ref{eq:dccsp17_injective_composition_choi_rank}) give
+\begin{align}
+  \operatorname{rank}C_{\mathcal F}&\le\operatorname{rank}C_{\mathcal E}.
+  \label{eq:dccsp17_root_kraus_rank_thm41_projected_semigroup_root_rank}
+\end{align}
+The QICLean theorems \leanid{Channel.choiRank_comp_expSemigroup_mono} (valid
+for any fixed completely positive $\mathcal P$ and $0\le s\le t$) and
+\leanid{Channel.exists_root_choiRank_le_of_projected_semigroup} prove the
+monotonicity and bounded-root construction using the semigroup lemmas in
+\path{QICLean/Channel/Semigroup/}. The TNLean theorem
+\leanid{MPSTensor.isPRefinable_of_projected_semigroup_transfer} concludes
+$p$-refinability for every $p>0$ on the original physical alphabet, allowing
+singular, nonunital, and reducible transfer maps in arbitrary bond
+dimension.
+
+\section{Formalized algebraic and Choi-face perturbation ingredients}
+
+Beyond the complete refinement criteria above, QICLean PR~\#1365
+(documented in QICLean's blueprint chapter
+\path{blueprint/src/chapter/ch23_wordflags_channel_roots.tex}) formalizes
+four reusable algebraic and geometric modules aimed at singular nonunital
+cyclic-sector roots, and TNLean connects the boundary reductions to tensor
+refinement:
+
+\begin{enumerate}
+  \item \emph{Sparse positive couplings and Kraus marginals}
+    (\path{QICLean/Channel/PSDConeAutomorphism/SparsePositiveCoupling.lean}):
+    \leanid{SparseCoupling.exists_probability_coupling} and
+    \leanid{SparseCoupling.exists_positive_mass_coupling} apply
+    Carath\'eodory's theorem in the equal-total-mass hyperplane to couple
+    two nonnegative lists of lengths $m$ and $n$ using at most $m+n-1$
+    weighted pairs. Lifting to positive eigenbases gives
+    \leanid{Matrix.exists_kraus_coupling_of_trace_eq} and
+    \leanid{Matrix.exists_kraus_state_effect_coupling}, realizing a
+    prescribed positive output $A$ at a faithful input state $\rho$ and a
+    prescribed positive trace effect $B$ with $\operatorname{tr}A=
+    \operatorname{tr}(B\rho)>0$ by at most $\operatorname{rank}A+
+    \operatorname{rank}B-1$ rectangular Kraus operators.
+  \item \emph{Connected coefficient graphs and orthogonal noise splitting}
+    (\path{QICLean/Channel/PSDConeAutomorphism/KrausPerturbationSubspaces.lean}):
+    \leanid{Matrix.finrank_span_le_wordSpace_add_one},
+    \leanid{Matrix.finrank_span_le_wordSpace_of_diagonal}, and their
+    infinite-field finite-graph specializations
+    \leanid{Matrix.finrank_span_le_wordSpace_add_one_of_nonzero} and
+    \leanid{Matrix.finrank_span_le_wordSpace_of_diagonal_of_nonzero} bound
+    the span of nonzero coefficient vectors along a connected graph by the
+    dimension of an oriented outer-product space (plus one, or without the
+    additive one when a diagonal loop is present).
+    \leanid{KrausNoise.exists_orthogonal_noise_decomposition} orthogonally
+    splits middle-sector noise vectors relative to outside noise vectors,
+    preserving outside cross correlations and adding the span dimensions.
+  \item \emph{Exact power-preserving perturbations and matrix-corner lifts}
+    (\path{QICLean/Channel/PSDConeAutomorphism/CyclicCornerPerturbation.lean}):
+    \leanid{add_pow_eq_of_annihilating_square_zero},
+    \leanid{add_pow_eq_of_sq_eq_of_sq_mul_eq_zero}, and
+    \leanid{add_pow_eq_of_anticommuting_square_zero} integrate annihilating
+    or anticommuting square-zero directions exactly to all powers $p\ge2$.
+    Lifting rectangular maps between orthogonal isometric matrix corners
+    yields \leanid{Matrix.exists_nonzero_trace_zero_map_killing_hermitian},
+    \leanid{Matrix.exists_annihilating_corner_perturbation},
+    \leanid{Matrix.exists_annihilating_corner_perturbation_of_two_le}, and
+    \leanid{Matrix.exists_anticommuting_two_corner_perturbation}.
+  \item \emph{Positive matrix pencil boundaries and supported Choi-face
+    refinement}
+    (\path{QICLean/Channel/PSDConeAutomorphism/PositivePencilBoundary.lean}
+    and
+    \path{TNLean/MPS/FundamentalTheorem/Refinement/RootChannelRankRefinement.lean}):
+    \leanid{Matrix.exists_posSemidef_rank_lt_on_trace_zero_line} and
+    \leanid{Matrix.exists_posSemidef_rank_lt_on_isometric_face} move along a
+    nonzero Hermitian trace-zero direction inside a positive matrix face to
+    a singular boundary matrix of strictly smaller rank. Applying this to a
+    channel's Choi face gives
+    \leanid{Channel.exists_channel_choiRank_lt_of_supported_annihilating_direction}
+    and
+    \leanid{Channel.exists_channel_choiRank_lt_of_supported_anticommuting_direction},
+    preserving all powers $p\ge2$. When a supplied channel root of $\mathcal E_B$
+    has excess Choi rank at most one ($\operatorname{rank}C_{\mathcal F}\le
+    d+1$) and admits such a supported direction,
+    \leanid{MPSTensor.isPRefinable_of_supported_annihilating_root_direction}
+    and
+    \leanid{MPSTensor.isPRefinable_of_supported_anticommuting_root_direction}
+    establish $p$-refinability of $B$.
+\end{enumerate}
+
+These results supply the algebraic, coupling, and Choi-face boundary steps
+for structured singular roots, but they take the branch identities or
+simultaneous Choi-face coordinates as explicit hypotheses. Constructing such
+a direction from an arbitrary divisible singular nonunital channel---or
+deciding whether bounded-root selection holds unconditionally under
+irreducible form~II---remains open.
+
 \section{Conclusion}
 
 The formal reverse theorem has an additional hypothesis relative to
@@ -545,17 +738,24 @@ requires the Kraus-rank bound
 absent from the source definition of $p$-divisibility and is not proved in the
 cited converse paragraph.
 
-For invertible target channels, the preceding rank argument supplies the
-required bound for every root. The same conclusion holds for all qubit
-targets, including singular and reducible ones. In the remaining singular cases it
-remains open whether, under the irreducible-form hypotheses, a channel root
-can always be chosen with Kraus rank at most $d$. Outside the proved cases,
-the formal development
-therefore proves the reverse implication from a selected bounded-rank
-root, and under the inverse canonicalization hypothesis
-(\ref{eq:dccsp17_root_kraus_rank_thm41_inverse_canonicalization}). Until a paper-level
-argument establishes the required rank bound, the reverse implication must
-remain conditional on this additional mathematical input.
+Formalized unconditional or structural subcases now cover: invertible target
+channels in arbitrary dimension; all qubit targets ($D=2$), including
+singular and reducible ones; irreducible unital targets (including singular
+ones in arbitrary dimension) and any target with a supplied unital channel
+root; commuting projected Markovian semigroups $e^{t\mathcal L}\circ\mathcal P$
+(including singular nonunital and reducible targets in arbitrary dimension);
+supplied roots with an invertible element in the length-$(p-1)$ word span;
+and supplied channel roots of excess Choi rank at most one admitting a
+supported annihilating or anticommuting Choi-face direction ($p\ge2$). In the
+general singular nonunital case (and for multi-block irreducible form~II at
+bond dimension $D\ge3$), it remains open whether a channel root can always be
+chosen with Kraus rank at most $d$. Outside the proved subcases, the formal
+development therefore proves the reverse implication from a selected
+bounded-rank root, and under the inverse canonicalization hypothesis
+(\ref{eq:dccsp17_root_kraus_rank_thm41_inverse_canonicalization}). Until a
+paper-level argument resolves the unrestricted singular nonunital case, the
+reverse implication must remain conditional on this additional mathematical
+input.
 
 \bibliographystyle{alpha}
 \bibliography{references}
