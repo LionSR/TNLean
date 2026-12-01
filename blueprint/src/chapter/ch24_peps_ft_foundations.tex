@@ -317,6 +317,34 @@ injectivity condition together with the local inverse it provides.
     for $B_R$ contributes at most $2|B_R|/m$ to the error.
 \end{proof}
 
+\begin{theorem}[Physical purification of all small tile marginals]
+    \label{thm:peps_sparse_purified_tile}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.card_dataSites_le,TNLean.PEPS.Approximation.ShiftedTiling.exists_lowRank_sparse_tile,TNLean.PEPS.Approximation.ShiftedTiling.exists_sparse_purified_tile}
+    \leanok
+    \uses{lem:peps_shifted_partition_register,lem:peps_tile_window_measurements,lem:peps_local_rank_reduction,thm:peps_purified_tile}
+    Fix $q\geq2$, $m\geq8$ and $0\leq k<m$. For each tile of each shift
+    let $B$ be its data sites and $P$ its physical register of $k(m-1)$ sites.
+    For every unit target $\Omega$ on the square, one unit vector $p$ on
+    $B$ and $P$ realizes all its data marginals on at most $k$ sites:
+    \begin{align}
+        \rho_R(\operatorname{Tr}_P|p\rangle\langle p|) & =
+        \rho_R(\rho_B(\Omega)) \qquad (R\subseteq B,\ |R|\leq k). \notag
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    Put $b=|B|\leq(3m)^2$ and $a=\min(k,b)$. Every allowed subset extends
+    to one of size $a$. Rank reduction on the $\binom ba$ measurements gives
+    a data state of rank $s$ with
+    \begin{align}
+        s^2 & \leq 1+\binom ba q^{2a}\leq 1+(3mq)^{2k}. \notag
+    \end{align}
+    Since $(3mq)^k\geq1$, integrality gives $s\leq(3mq)^k$.
+    The one-row capacity estimate gives $3mq\leq q^{m-1}$, hence
+    $s\leq q^{k(m-1)}$. Purify on those physical register sites and
+    restrict the measured marginals to their smaller subsets.
+\end{proof}
+
 \begin{theorem}[Two-region clustering in full trace norm]
     \label{thm:peps_open_square_two_region_clustering}
     \lean{TNLean.PEPS.Approximation.SquareInteractionStrengthLE,TNLean.PEPS.Approximation.SquareInteractionStrengthLE.weighted,TNLean.PEPS.Approximation.exists_open_square_connected_clustering,TNLean.PEPS.Approximation.traceNorm_two_region_product_le_of_covariance,TNLean.PEPS.Approximation.exists_open_square_marginal_clustering}

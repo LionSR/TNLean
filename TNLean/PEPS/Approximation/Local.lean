@@ -13,6 +13,7 @@ import TNLean.PEPS.Approximation.Local.MarginalPurification
 import TNLean.PEPS.Approximation.Local.RankReduction
 import TNLean.PEPS.Approximation.Local.ShiftRecords
 import TNLean.PEPS.Approximation.Local.ShiftedTiling
+import TNLean.PEPS.Approximation.Local.SparsePurification
 import TNLean.PEPS.Approximation.Local.SparseRecords
 import TNLean.PEPS.Approximation.Local.SquareClustering
 import TNLean.PEPS.Approximation.Local.TilePurification
