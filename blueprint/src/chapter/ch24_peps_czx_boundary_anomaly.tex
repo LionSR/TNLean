@@ -349,7 +349,7 @@ corners.
         TNLean.PEPS.czxRegionBoundaryIsometry_conjTranspose_mul_onSite_mul,
         TNLean.PEPS.regionPhysicalProductMatrix_conj_czxNormalizedRegionReducedDensity}
     \leanok
-    \uses{def:czx_plaquette_partition,thm:peps_czx_plaquette_product,thm:peps_flat_density_entropy,thm:peps_flat_density_renyi_entropy,thm:czx_region_physical_pullthrough}
+    \uses{def:czx_plaquette_partition,thm:peps_czx_plaquette_product,thm:czx_rectangle_density_support,thm:peps_flat_density_entropy,thm:peps_flat_density_renyi_entropy,thm:czx_region_physical_pullthrough}
     For any subset $R$ of a $W\times H$ torus ($W,H\ge 3$) in the CZX PEPS
     \cite{ChenLiuWen2011CZX,Cirac2021Matrix}:
     \begin{enumerate}
@@ -575,7 +575,7 @@ corners.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:czx_arbitrary_region_density,thm:czx_boundary_anomaly}
+    \uses{thm:czx_arbitrary_region_density,thm:czx_boundary_anomaly,thm:asymex_czx_review_square}
     Membership in $R$ depends only on the vertical coordinate $y$, so no
     horizontal edge crosses $\partial R$ and no plaquette is checkerboard.
     The boundary plaquettes are precisely the two disjoint rows $y=y_0$ and

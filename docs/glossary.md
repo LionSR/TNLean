@@ -644,6 +644,24 @@ out.
   `docs/paper-gaps/peps_injective_ft_section3_route.tex`. Never cite either
   bridge as unconditional.
 
+#### `TNLean.PEPS.IsCheckerboardPlaquette`
+
+- **Declaration:**
+  `TNLean.PEPS.IsCheckerboardPlaquette (R : Finset (TorusVertex width height)) (p : TorusVertex width height) : Prop`.
+- **Defined in:** `TNLean/PEPS/Examples/CZX/CZXArbitraryRegionDensity.lean`.
+- **Meaning:** plaquette `p` is a four-valent checkerboard pinch of region `R`,
+  meaning its four corner sites alternate between membership in `R` and its
+  complement.
+- **Source:** arXiv:2011.12127, Appendix A (`Papers/2011.12127/TN-Review-main.tex`,
+  CZX boundary-operator analysis); recorded in
+  `docs/paper-gaps/rmp_peps_czx_boundary_chain.tex`.
+- **Role / separation:** excluding checkerboard pinches is necessary and
+  sufficient for the open-region PEPS map range to equal the actual reduced
+  density support (`range_openRegionMap_eq_range_czxRegionBoundaryMatrix_of_noCheckerboard`),
+  while the two-site checkerboard corner `czxCheckerboardCorner` exhibits a
+  strict rank separation
+  (`rank_czxNormalizedRegionReducedDensity_lt_finrank_openRegionMap_czxCheckerboardCorner`).
+
 #### `TNLean.PEPS.IsGInjective`
 
 - **Declaration:**
