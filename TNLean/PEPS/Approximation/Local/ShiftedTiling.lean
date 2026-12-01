@@ -158,6 +158,7 @@ theorem card_register (hw : w < m) (t : ZMod m) (i j : AxisIndex L t) :
   rw [register, Finset.card_image_of_injective _ hinj]
   simp [Nat.mul_comm]
 
+/-- The first site of every complete block has the chosen shift residue. -/
 @[simp] theorem cast_anchor (t : ZMod m) (i : AxisIndex L t) : (anchor t i : ZMod m) = t := by
   simp [anchor]
 
