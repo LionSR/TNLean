@@ -187,12 +187,24 @@ injectivity condition together with the local inverse it provides.
 \begin{proof}
     \leanok
     A virtual index on $e$ is a pair $(i,a_e)$ with $1\leq a_e\leq D_{i,e}$.
-    Sum the local tensors over $i$, admitting the $i$th term at a vertex only
-    when every incident index carries $i$. Multiply that term at a single root
-    by $c_i$. Along each edge its two endpoint labels must agree, so every
-    nonzero term in the contraction has constant label. Summing over the
-    remaining indices at fixed $i$ gives $c_i\Coeff_{A_i}(\sigma)$. For a
-    single vertex the root tensor itself gives the sum.
+    Fixing a root vertex $v_0$, set the local tensor at each vertex $v$ to
+    \begin{align}
+        T_v(\eta,\sigma_v)
+         & =\sum_i\Bigl(\prod_{e\ni v}\mathbf 1[\eta(e)_1=i]\Bigr)
+        c_i^{[v=v_0]}\,(A_i)_v(\eta_e,\sigma_v).
+        \notag
+    \end{align}
+    Because the graph is connected, $\prod_v\mathbf 1[\forall e\ni v,\,\eta(e)_1=i]\neq 0$
+    if and only if every edge label $\eta(e)_1$ equals the same constant $i$.
+    Expanding the contraction therefore collapses to the sum over constant-label
+    sectors:
+    \begin{align}
+        \Coeff_T(\sigma)
+         & =\sum_\eta\prod_v T_v(\eta,\sigma_v)
+        =\sum_i c_i\Coeff_{A_i}(\sigma).
+        \notag
+    \end{align}
+    For a single vertex, the root tensor itself gives the sum.
 \end{proof}
 
 \begin{lemma}[Exterior records and the positive remainder]
@@ -214,8 +226,13 @@ injectivity condition together with the local inverse it provides.
 \end{lemma}
 \begin{proof}
     \leanok
-    For fixed symbols, take the diagonal projection selecting the symbol of the
-    first branch at that site. For any separating operator,
+    When two branches fix distinct basis symbols $a\neq b$ at a common exterior
+    site $t\in R^c$, set
+    \begin{align}
+        P & = \operatorname{diag}\bigl(y\mapsto\mathbf 1[y(t)=a]\bigr),
+        \notag
+    \end{align}
+    which is Hermitian and satisfies $C_iP=C_i$ and $C_jP=0$. For any separating operator,
     $C_iC_j^*=C_iPC_j^*=C_i(C_jP)^*=0$.
     Its trace is the global overlap. Taking adjoints gives $C_jC_i^*=0$.
     Expanding the Gram matrix of

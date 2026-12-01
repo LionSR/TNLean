@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Tensor.Network.Defs
-import TNLean.PEPS.Graph.Region.EdgeScalarSolve
 
 /-!
 # Coherent sums of PEPS on a connected graph
