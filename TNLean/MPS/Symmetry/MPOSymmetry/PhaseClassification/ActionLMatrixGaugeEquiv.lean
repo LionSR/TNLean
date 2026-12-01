@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Analysis.Calculus.MatrixFrameDeriv
 import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGap
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
 
@@ -30,6 +32,8 @@ Main results:
 * `jointPolar_mixedPath_of_actionLMatrixGaugeEquiv`: upgrades the multi-block arbitrary-alphabet
   mixed-path theorem (`jointPolar_mixedPath_action_fusion_groundSpace_and_uniform_gap`) from literal
   L-matrix equality to `ActionLMatrixGaugeEquiv`.
+* `MPOTensor.exists_actionLMatrixGaugeEquiv_of_hasDerivAt`: multi-block fixed-bond differentiable
+  necessity yielding `ActionLMatrixGaugeEquiv` along an open preconnected differentiable path.
 
 ## References
 
@@ -313,6 +317,153 @@ theorem actionLMatrix_actionRegauge
         (sequentialActionAnalysis VA a b x ⟨⟨z, j'⟩, ⟨y, i'⟩⟩ *
           fusionThenActionSynthesis WF WA a b x ⟨⟨c, μ⟩, ⟨y, k'⟩⟩))
   ring
+
+/-- **Multi-block fixed-bond differentiable necessity for `ActionLMatrixGaugeEquiv`.**
+Along any connected open parameter set `U ⊆ ℝ` of fixed-bond, individually injective,
+pairwise gauge-phase-inequivalent block families `A γ : ∀ x : Fin s, MPSTensor d (D x)`
+with exact action decompositions `(VA γ, WA γ)` whose analysis maps are differentiable with
+span-valued derivatives `dV^i = ∑_{i'} X(γ)[i, i'] V^{i'}(γ)`, the action L-matrices at any
+two parameters `γ₀, γ ∈ U` satisfy `ActionLMatrixGaugeEquiv` (with no `MPS/MPDO` import).
+Source: GLM23, `arXiv:2203.12563v3`, Section 5.2, lines 1387--1551. -/
+theorem exists_actionLMatrixGaugeEquiv_of_hasDerivAt
+    {d : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
+    {O : ∀ a, MPOTensor d (χ a)}
+    (VF : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ c)) (Fin (χ a * χ b)) ℂ)
+    (WF : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
+    (hF : ∀ a b,
+      MPSTensor.IsBiorthogonalDecomposition (mulTensor (O a) (O b))
+        (fun q : (c : Fin r) × Fin (N a b c) ↦ O q.1)
+        (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2))
+    {U : Set ℝ} (hUo : IsOpen U) (hUc : IsPreconnected U)
+    {A : ℝ → ∀ x : Fin s, MPSTensor d (D x)}
+    {VA : ℝ → ∀ a x y, Fin (M a x y) → Matrix (Fin (D y)) (Fin (χ a * D x)) ℂ}
+    {WA : ℝ → ∀ a x y, Fin (M a x y) → Matrix (Fin (χ a * D x)) (Fin (D y)) ℂ}
+    (hA : ∀ γ ∈ U, ∀ a x,
+      MPSTensor.IsBiorthogonalDecomposition (actTensor (O a) (A γ x))
+        (fun q : (y : Fin s) × Fin (M a x y) ↦ A γ q.1)
+        (fun q ↦ VA γ a x q.1 q.2) (fun q ↦ WA γ a x q.1 q.2))
+    (hInj : ∀ γ ∈ U, ∀ x, Kraus.IsInjective (A γ x))
+    (hne : ∀ γ ∈ U, MPSTensor.BlocksNotGaugePhaseEquiv (A γ))
+    (hD : ∀ x, 0 < D x)
+    (X : ℝ → ∀ a x y, Matrix (Fin (M a x y)) (Fin (M a x y)) ℂ)
+    (hdV : ∀ γ ∈ U, ∀ a x y i u v, HasDerivAt (fun γ' ↦ VA γ' a x y i u v)
+      ((∑ i', X γ a x y i i' • VA γ a x y i') u v) γ)
+    {γ₀ γ : ℝ} (hγ₀ : γ₀ ∈ U) (hγ : γ ∈ U) :
+    ActionLMatrixGaugeEquiv WF (VA γ) (WA γ) WF (VA γ₀) (WA γ₀) := by
+  have hDy : ∀ y, (D y : ℂ) ≠ 0 := fun y ↦ by exact_mod_cast (hD y).ne'
+  choose G hG using fun a x y ↦ Matrix.exists_eq_sum_smul_of_hasDerivAt hUo hUc
+    (V := fun t ↦ VA t a x y) (X := fun t ↦ X t a x y) (fun t ht ↦ hdV t ht a x y)
+    (fun t ht ↦ ⟨WA t a x y, (D y : ℂ)⁻¹, fun i k ↦ by
+      by_cases hik : i = k
+      · subst hik; rw [(hA t ht a x).retract ⟨y, i⟩, Matrix.trace_one, Fintype.card_fin]
+        simp [hDy y]
+      · simp [(hA t ht a x).orthogonal ⟨y, i⟩ ⟨y, k⟩ (fun h ↦ hik (by simpa using h)), hik]⟩)
+    hγ₀ hγ
+  refine ⟨G, fun a b c x y z i j k μ ↦ ?_⟩
+  let WA' : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ a * D x)) (Fin (D y)) ℂ :=
+    fun a x y k ↦ ∑ k', (((G a x y)⁻¹ : GL _ ℂ) : Matrix _ _ ℂ) k' k • WA γ₀ a x y k'
+  have hprod (c₁ : Fin r) (k₁ k₂ : Fin (M c₁ x y)) :
+      VA γ c₁ x y k₁ * WA' c₁ x y k₂ = if k₁ = k₂ then 1 else 0 := by
+    have hGG : ∑ p : Fin (M c₁ x y),
+        (G c₁ x y : Matrix _ _ ℂ) k₁ p * (((G c₁ x y)⁻¹ : GL _ ℂ) : Matrix _ _ ℂ) p k₂ =
+        if k₁ = k₂ then 1 else 0 := by
+      have h1 : (((G c₁ x y * (G c₁ x y)⁻¹ : GL _ ℂ) : Matrix _ _ ℂ)) k₁ k₂ =
+          if k₁ = k₂ then 1 else 0 := by
+        simp [Matrix.one_apply]
+      rwa [Units.val_mul, Matrix.mul_apply] at h1
+    have hmul (p q : Fin (M c₁ x y)) : VA γ₀ c₁ x y p * WA γ₀ c₁ x y q =
+        if p = q then 1 else 0 := by
+      split_ifs with hpq
+      · subst hpq; exact (hA γ₀ hγ₀ c₁ x).retract ⟨y, p⟩
+      · exact (hA γ₀ hγ₀ c₁ x).orthogonal ⟨y, p⟩ ⟨y, q⟩ fun h ↦ hpq (by simpa using h)
+    simp only [hG c₁ x y k₁, WA', Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul,
+      hmul, smul_smul, smul_ite, smul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    rw [← Finset.sum_smul]
+    have hsum : ∑ p : Fin (M c₁ x y),
+        (((G c₁ x y)⁻¹ : GL _ ℂ) : Matrix _ _ ℂ) p k₂ * (G c₁ x y : Matrix _ _ ℂ) k₁ p =
+        if k₁ = k₂ then 1 else 0 := by
+      rw [← hGG]; exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+    rw [hsum]; split_ifs <;> simp
+  obtain ⟨L, hLpos, hSpan⟩ :=
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective (hInj γ hγ) hD (hne γ hγ)
+  have hAnal := actionLMatrix_analysis VF WF (VA γ) (WA γ)
+    hF (hA γ hγ) (fun w ↦ (hInj γ hγ w).isNormal) hD a b x hLpos hSpan
+  let coeff : FusionActionMultiplicity N M a b x y → ℂ :=
+    fun q ↦ actionLMatrix WF (VA γ) (WA γ) a b x y ⟨z, i, j⟩ q
+  have hSeqEq :
+      sequentialActionAnalysis (VA γ) a b x ⟨⟨z, j⟩, ⟨y, i⟩⟩ =
+        ∑ q : FusionActionMultiplicity N M a b x y,
+          coeff q •
+            fusionThenActionAnalysis VF (VA γ) a b x ⟨⟨q.1, q.2.2⟩, ⟨y, q.2.1⟩⟩ := by
+    ext u w
+    have hu := congrFun (congrFun hAnal ⟨y, ⟨z, i, j⟩, u⟩) w
+    rw [Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_eq_single y] at hu
+    · simp only [Matrix.blockDiagonal'_apply_eq, Fintype.sum_prod_type, Matrix.kroneckerMap_apply,
+        Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
+        Finset.mem_univ, ite_true] at hu
+      simpa [coeff, Matrix.sum_apply, MPSTensor.decompositionAnalysis,
+        fusionActionCoordinateEquiv, sequentialActionCoordinateEquiv,
+        fusionActionPathEquiv, sequentialActionPathEquiv] using hu.symm
+    · intro y' hy'
+      exact Finset.sum_eq_zero fun _ _ ↦ by
+        rw [Matrix.blockDiagonal'_apply_ne _ _ _ (Ne.symm hy'), zero_mul]
+  have hFusPair (q : FusionActionMultiplicity N M a b x y) :
+      fusionThenActionAnalysis VF (VA γ) a b x ⟨⟨q.1, q.2.2⟩, ⟨y, q.2.1⟩⟩ *
+        fusionThenActionSynthesis WF WA' a b x ⟨⟨c, μ⟩, ⟨y, k⟩⟩ =
+      if q = ⟨c, k, μ⟩ then 1 else 0 := by
+    simp only [fusionThenActionAnalysis, fusionThenActionSynthesis]
+    rw [Matrix.mul_assoc, ← Matrix.mul_assoc (kronId _ _), kronId_mul]
+    by_cases hcμ : (⟨q.1, q.2.2⟩ : (c : Fin r) × Fin (N a b c)) = ⟨c, μ⟩
+    · obtain ⟨c₁, k₁, μ₁⟩ := q
+      simp only [Sigma.mk.inj_iff] at hcμ
+      obtain ⟨rfl, hμ⟩ := hcμ
+      obtain rfl := eq_of_heq hμ
+      have hret := (hF a b).retract ⟨c₁, μ₁⟩
+      simp only at hret
+      rw [hret, kronId_one, Matrix.one_mul, hprod]
+      split_ifs with h₁ h₂ h₂
+      · rfl
+      · dsimp only at h₁; subst h₁; exact absurd rfl h₂
+      · exact absurd (by simpa using h₂) h₁
+      · rfl
+    · have horth := (hF a b).orthogonal ⟨q.1, q.2.2⟩ ⟨c, μ⟩ hcμ
+      simp only at horth
+      rw [horth, ite_eq_right fun h ↦ hcμ (by
+        obtain ⟨c₁, k₁, μ₁⟩ := q
+        simp only [Sigma.mk.inj_iff] at h ⊢
+        obtain ⟨rfl, h⟩ := h
+        simpa using (Prod.ext_iff.1 (eq_of_heq h)).2)]
+      simp [kronId]
+  have hL_eq : actionLMatrix WF (VA γ) (WA γ) a b x y ⟨z, i, j⟩ ⟨c, k, μ⟩ =
+      actionLMatrix WF (VA γ) WA' a b x y ⟨z, i, j⟩ ⟨c, k, μ⟩ := by
+    symm
+    change (D y : ℂ)⁻¹ * Matrix.trace
+      (sequentialActionAnalysis (VA γ) a b x ⟨⟨z, j⟩, ⟨y, i⟩⟩ *
+        fusionThenActionSynthesis WF WA' a b x ⟨⟨c, μ⟩, ⟨y, k⟩⟩) = coeff ⟨c, k, μ⟩
+    let F : FusionActionMultiplicity N M a b x y →
+        Matrix (Fin (D y)) (Fin (χ a * χ b * D x)) ℂ :=
+      fun q ↦ fusionThenActionAnalysis VF (VA γ) a b x ⟨⟨q.1, q.2.2⟩, ⟨y, q.2.1⟩⟩
+    let B : Matrix (Fin (χ a * χ b * D x)) (Fin (D y)) ℂ :=
+      fusionThenActionSynthesis WF WA' a b x ⟨⟨c, μ⟩, ⟨y, k⟩⟩
+    have hmul_sum : (∑ q, coeff q • F q) * B = ∑ q, coeff q • (F q * B) := by
+      rw [Matrix.sum_mul]
+      exact Finset.sum_congr rfl fun q _ ↦ Matrix.smul_mul (coeff q) (F q) B
+    rw [hSeqEq]
+    change (D y : ℂ)⁻¹ * Matrix.trace ((∑ q, coeff q • F q) * B) = coeff ⟨c, k, μ⟩
+    rw [hmul_sum, Matrix.trace_sum, Finset.mul_sum, Finset.sum_eq_single ⟨c, k, μ⟩]
+    · have hp : F ⟨c, k, μ⟩ * B = 1 := by simpa [F, B] using hFusPair ⟨c, k, μ⟩
+      rw [hp]
+      simp only [Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul]
+      field_simp [hDy y]
+    · intro q _ hq
+      have hp : F q * B = 0 := by simpa [F, B, hq] using hFusPair q
+      rw [hp, smul_zero, Matrix.trace_zero, mul_zero]
+    · intro hmem; exact (hmem (Finset.mem_univ _)).elim
+  rw [hL_eq]
+  have hVAeq : VA γ = fun a x y p ↦ ∑ p', (G a x y : Matrix _ _ ℂ) p p' • VA γ₀ a x y p' := by
+    funext a' x' y' p'; exact hG a' x' y' p'
+  rw [hVAeq]
+  exact actionLMatrix_actionRegauge WF (VA γ₀) (WA γ₀) G a b c x y z i j k μ
 
 end MPOTensor
 

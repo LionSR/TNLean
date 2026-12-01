@@ -9,4 +9,6 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.PEPS.ParentHamiltonian.Torus.Labelled
 
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledFluxDetection
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent

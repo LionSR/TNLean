@@ -896,8 +896,14 @@ out.
   `place_torusLabelledPlaquetteProjector_eq_canonicalRegionParent` (exact agreement with
   simple-graph `canonicalRegionParent` for `w, h ≥ 3`),
   `torusLabelledPlaquetteParent_annihilates_of_holonomy_eq_one`,
-  `IsGIsometric.torusLabelledDualFlux_plaquetteParent_detects_endpoint`, and
-  `IsGIsometric.torusLabelledPlaquetteHamiltonian_commutingClosure_iff`.
+  `IsGIsometric.torusLabelledDualFlux_plaquetteParent_detects_endpoint`,
+  `IsGIsometric.torusLabelledPlaquetteHamiltonian_commutingClosure_iff`,
+  `IsGInjective.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan_of_isSemiRegular`,
+  `IsGInjective.finrank_torusLabelledPlaquetteParentKernel_of_isSemiRegular`,
+  `IsGInjective.torusLabelledPlaquetteHamiltonian_commutingClosure_iff_of_isSemiRegular`,
+  and their regular specializations in `TorusLabelledParentGroundSpace.lean` (extending SCP10
+  Theorems 5.7 and 5.9 to all `w, h ≥ 2` and semi-regular representations under `IsGInjective`
+  alone, without unitarity or `G`-isometry).
 
 #### `TNLean.PEPS.IsToricCodeBondCompatible`
 
@@ -3339,7 +3345,13 @@ involve no boundary.
     `TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/MPOPointwiseGroundPathClass.lean`;
   - `MPOTensor.ActionLMatrixGaugeEquiv` and
     `MPOTensor.UnitaryActionLMatrixGaugeEquiv` in
-    `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/ActionLMatrixGaugeEquiv.lean`.
+    `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/ActionLMatrixGaugeEquiv.lean`;
+  - `MPOTensor.NonunitalWeakHopfRepresentation` in
+    `TNLean/MPS/Operator/Boundary/NonunitalWeakHopfRepresentation.lean`,
+    `MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData` in
+    `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedActiveMultiplicityRealization.lean`, and
+    `MPSTensor.MPOSymmetry.BlockMPOSymmetricGappedPath` in
+    `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/BlockInjectivePhaseCapstone.lean`.
 - **Meaning:**
   - `GappedMPSGroundLinePath` packages a symmetry-free uniformly gapped
     nearest-neighbour Hamiltonian path together with an exact MPS
@@ -3364,6 +3376,16 @@ involve no boundary.
     multiplicity-gauge (respectively, unitary multiplicity-gauge) equivalence of
     two action `L`-matrix families over shared fusion labels, block indices, and
     multiplicities.
+  - `NonunitalWeakHopfRepresentation` relaxes `φ(1) = 1` so `φ(1)` is any
+    orthogonal projection, and `WeakHopfRepresentation.isometricLift` realizes
+    `φ(1) = J Jᴴ` for an isometry `J`, yielding an exact enlarged-space
+    weak-Hopf representation whose operator tensor equals
+    `arbitraryPhysicalMixedMPO` verbatim (`enlargedNonunitalWeakHopfRep`);
+    `MixedActiveMultiplicityFusionData` generalizes the constructive active-space
+    weak-Hopf realization to arbitrary dependent multiplicities `m : Fin r → ℕ`
+    (`∀ a, 0 < m a`, `m unit = 1`); `BlockMPOSymmetricGappedPath` packages
+    uniformly gapped MPO-commuting canonical-parent interpolation for
+    block-injective (degenerate ground-space) phases.
 - **Source:** arXiv:2502.20257 (controlled-`Z` combined phase, line 3970)
   and arXiv:2203.12563v3 Section 5 (MPO-symmetric phases and block-injective
   interpolation).
@@ -3371,8 +3393,11 @@ involve no boundary.
   `MPSTensor.ExactMPSGroundPath.toGappedMPSGroundLinePath`,
   `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.toPointwise`,
   `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`,
-  `TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`, and
-  `MPSTensor.MPOSymmetry.jointPolar_mixedPath_of_actionLMatrixGaugeEquiv`.
+  `TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`,
+  `MPSTensor.MPOSymmetry.jointPolar_mixedPath_of_actionLMatrixGaugeEquiv`,
+  `MPOTensor.exists_actionLMatrixGaugeEquiv_of_hasDerivAt`,
+  `MPSTensor.MPOSymmetry.injective_mpo_phase_classification_gaugeEquiv_capstone`, and
+  `MPSTensor.MPOSymmetry.blockInjective_mpo_phase_classification_scoped_capstone`.
 - **Caveat:** `MPOPointwiseNormalMPSGroundPath` still assumes pointwise bounded-bond
   normal MPS ground lines ($N \ge 2$) along the interior of the path; removing
   the interior exact-MPS hypothesis altogether remains open (documented in
@@ -4256,19 +4281,25 @@ corrections are documented in `docs/paper-gaps/aklv13_two_block_robustness.tex`.
 
 ## Open-boundary square-lattice flux strings and endpoint immobility
 
-Dual flux-string deformation, endpoint immobility, and vacuum reduced-density
-identities on finite open-boundary `(W + 1) × (H + 1)` square lattices
-(arXiv:1001.3807, Section 6.6: Definition 6.13, Lemma 6.14, Theorem 6.15) are
-formalized in `TNLean/PEPS/Graph/Walk/SquareDualHomotopy.lean`,
+Dual flux-string deformation, endpoint immobility, avoiding-detour existence,
+and vacuum reduced-density identities on finite open-boundary
+`(W + 1) × (H + 1)` square lattices (arXiv:1001.3807, Section 6.6: Definition
+6.13, Lemma 6.14, Theorem 6.15) are formalized in
+`TNLean/PEPS/Graph/Walk/SquareDualHomotopy.lean`,
+`TNLean/PEPS/Graph/Walk/SquareDualHomotopyAvoidance.lean`,
 `TNLean/PEPS/Injectivity/FluxString/SquareOpenFluxDeformation.lean`,
-`TNLean/PEPS/Injectivity/FluxString/SquareOpenFluxDetection.lean`, and
+`TNLean/PEPS/Injectivity/FluxString/SquareOpenFluxDetection.lean`,
+`TNLean/PEPS/Injectivity/FluxString/SquareOpenBoundaryDensity.lean`, and
 `TNLean/PEPS/ParentHamiltonian/Torus/TorusDualFluxDetection.lean`.
 
 | Declaration | Mathematical meaning | Source and status |
 |---|---|---|
 | `TNLean.PEPS.SquareDualHomotopy` | Homotopy equivalence of dual flux-string paths on the `W × H` interior plaquette lattice via a discrete interior vertex potential vanishing on the entire outer boundary | arXiv:1001.3807, Section 6.6 (Definition 6.13, Lemma 6.14). `TNLean.PEPS.squareDualPath_homotopy` proves unconditional completeness for any two paths with the same endpoints. |
+| `TNLean.PEPS.IsSquareBulkRegion`, `TNLean.PEPS.exists_squareDualPath_avoiding_of_isSimplyConnected`, `TNLean.PEPS.connected_squareDualUncrossedGraph_compl` | Margin-2 bulk hypothesis keeping the exterior collar of `TNLean.PEPS.squareIncidentDualPlaquettes R` inside the open rectangle, simple avoiding dual-path existence from planar simple connectedness, and connectedness of the uncrossed complementary primal graph | arXiv:1001.3807, Section 6.6 (Lemma 6.14); closes the open-square avoiding-detour gap in `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`. |
 | `TNLean.PEPS.squareDualPath_openCoefficient_eq`, `TNLean.PEPS.squareDualPath_correlatedBoundary_eq` | Open-boundary 4-leg square-lattice PEPS contraction invariance under path deformation for any group `G`, any representation `U`, tensors invariant only on `TNLean.PEPS.squareInteriorVertices`, and any correlated joint boundary tensor | arXiv:1001.3807, Section 6.6 (Lemma 6.14); genuine open-boundary contraction with dangling perimeter legs and no torus embedding. |
 | `TNLean.PEPS.IsGIsometric.torusDualFlux_endpoint_immobile`, `TNLean.PEPS.squareDualFlux_endpoint_immobile` | Endpoint immobility: distinct flux-string endpoints produce distinct 4-spin normalized reduced density matrices on plaquette neighborhoods and non-proportional physical PEPS states | arXiv:1001.3807, Section 6.6 (Lemma 6.14, Theorem 6.15); proved on both periodic tori (`w, h ≥ 3`) and open square lattices (`W, H ≥ 1`). |
+| `TNLean.PEPS.squareOpenBoundaryState`, `TNLean.PEPS.squarePerimeterAverage`, `TNLean.PEPS.squareOpenBoundaryState_vacuum_ne_zero_iff` | Open-boundary regular-representation PEPS state contracted against an arbitrary perimeter boundary tensor `B`, its `G`-orbit average `Π_G B`, and exact vacuum nonvanishing equivalence `ψ₁(B) ≠ 0 ↔ Π_G B ≠ 0` | arXiv:1001.3807, Section 6.6 (Lemma 6.14, Theorem 6.15). |
+| `TNLean.PEPS.squareOpenBoundary_flux_normalized_density_eq_vacuum_of_isSimplyConnected`, `TNLean.PEPS.squareOpenBoundary_flux_normalized_density_independent_of_boundary`, `TNLean.PEPS.squareFlux_normalized_density_eq_vacuum_of_isSimplyConnected` | Unconditional vacuum reduced-density equality and distant-boundary independence for arbitrary (central or noncentral) flux strings avoiding a simply connected bulk region `R` (or its envelope `E`), plus closed-graph avoiding-detour closure | arXiv:1001.3807, Section 6.6 (Lemma 6.14, Theorem 6.15); resolves `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`. |
 | `TNLean.PEPS.squareCentralFlux_normalized_density_eq_vacuum`, `TNLean.PEPS.squareAvoidingFlux_normalized_density_eq_vacuum`, `TNLean.PEPS.squareAnnularFlux_normalized_density_ne_vacuum` | Vacuum reduced-density equality on avoiding regions for central or deformable fluxes, and explicit open `7 × 7` annular reduced-density obstruction | arXiv:1001.3807, Section 6.6 (Lemma 6.14, Theorem 6.15); see `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`. |
 
 ## Unblocked symmetry path criterion and conjugation gate paths

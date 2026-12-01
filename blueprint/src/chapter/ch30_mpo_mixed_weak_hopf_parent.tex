@@ -5,8 +5,12 @@ The weak-Hopf construction of Appendix B of
 \cite{GarreRubio2023MPOSym} applies to the active physical space of the
 mixed interpolation. The literal enlarged tensor has an obstruction to a
 unital realization. The conditional construction below distinguishes
-averaging from the two ambient-complement penalties; the realization
-from fusion data remains a separate hypothesis
+averaging from the two ambient-complement penalties, and
+Theorems~\ref{thm:mpo_nonunital_wha_isometric_lift}
+and~\ref{thm:mpo_enlarged_nonunital_wha} then lift any active-space
+realization---in particular the constructive fusion-data realization for
+arbitrary $r\ge 1$ and positive dependent multiplicities---to a nonunital
+weak-Hopf representation directly on the enlarged physical space
 \cite{gap:glm23_mixed_weak_hopf_realization}.
 
 \begin{lemma}[Zero physical summands obstruct unital realization]
@@ -125,4 +129,203 @@ from fusion data remains a separate hypothesis
     \end{align}
     In particular, at $n=2$ we have $\rho_2(1)=Q$ and $QB=BQ$;
     adding $Q-I$ therefore preserves commutation with $B$.
+\end{proof}
+
+\begin{definition}[Nonunital weak-Hopf representation]
+    \label{def:mpo_nonunital_wha_representation}
+    \leanok
+    \lean{MPOTensor.NonunitalWeakHopfRepresentation,
+        MPOTensor.NonunitalWeakHopfRepresentation.tensor,
+        MPOTensor.NonunitalWeakHopfRepresentation.rep,
+        MPOTensor.NonunitalWeakHopfRepresentation.boundary,
+        MPOTensor.NonunitalWeakHopfRepresentation.averageMatrix,
+        MPOTensor.NonunitalWeakHopfRepresentation.completedParentMatrix,
+        MPOTensor.WeakHopfRepresentation.toNonunital}
+    \uses{def:glm_wha_representation,def:mpo_mixed_wha_completion}
+    A \emph{nonunital weak-Hopf representation} on physical dimension $d$ and
+    virtual dimension $D$ consists of a complex algebra-coalgebra $H$ with a
+    $*$-operation and multiplicative, $*$-preserving coproduct $\Delta_H$, a
+    possibly nonunital complex-linear physical $*$-representation
+    $\phi:H\to M_d(\C)$ obeying $\phi(xy)=\phi(x)\phi(y)$ and
+    $\phi(x^*)=\phi(x)^\dagger$ (without requiring $\phi(1)=I_d$), a faithful
+    unital convolution-dual virtual representation $\psi:H^*\to M_D(\C)$, and
+    normalized integral data $(\Omega,T_\Omega)$ satisfying
+    $\sum\Delta_H(\Omega_{(1)})\Delta_H(T_\Omega(\Omega_{(2)}))=\Delta_H(1)$.
+    Its operator tensor $T$ has letters $T^{ij}=\psi(f_{ij})$ for
+    $f_{ij}(x)=\phi(x)_{ij}$; its $n$-site representation is
+    $\rho_n(x)=\phi^{\otimes n}(\Delta_H^{(n-1)}(x))$, with chosen boundary
+    matrix $X_x\in M_D(\C)$ (from faithfulness of $\psi$) representing
+    $\rho_n(x)$ via $O^n_{T,X_x}$; its $n$-site integral average is
+    $E_n(B)=\sum\rho_n(\Omega_{(1)})B\rho_n(T_\Omega(\Omega_{(2)}))$; and its
+    ambient completed parent operator is
+    $\widehat h=E_n(h)+I-\rho_n(1)$. Every unital weak-Hopf representation
+    embeds as a nonunital weak-Hopf representation by forgetting $\phi(1)=I_d$.
+\end{definition}
+
+\begin{lemma}[Properties of nonunital weak-Hopf representations]
+    \label{lem:mpo_nonunital_wha_properties}
+    \leanok
+    \lean{MPOTensor.weakHopfRep_mul_of_mul,
+        MPOTensor.NonunitalWeakHopfRepresentation.mpoWithBoundary_boundary,
+        MPOTensor.NonunitalWeakHopfRepresentation.rep_mul,
+        MPOTensor.NonunitalWeakHopfRepresentation.rep_star,
+        MPOTensor.NonunitalWeakHopfRepresentation.rep_one_mul_self,
+        MPOTensor.NonunitalWeakHopfRepresentation.rep_one_isHermitian,
+        MPOTensor.NonunitalWeakHopfRepresentation.exists_conjTranspose_mpoWithBoundary_eq,
+        MPOTensor.NonunitalWeakHopfRepresentation.mul'_map_integral,
+        MPOTensor.NonunitalWeakHopfRepresentation.sum_rep_mul_rep_pullThrough,
+        MPOTensor.NonunitalWeakHopfRepresentation.averageMatrix_eq_sum,
+        MPOTensor.NonunitalWeakHopfRepresentation.averageMatrix_one,
+        MPOTensor.NonunitalWeakHopfRepresentation.averageMatrix_sub,
+        MPOTensor.NonunitalWeakHopfRepresentation.continuous_averageMatrix,
+        MPOTensor.NonunitalWeakHopfRepresentation.completedParentMatrix_one_sub,
+        MPOTensor.WeakHopfRepresentation.toNonunital_tensor,
+        MPOTensor.WeakHopfRepresentation.toNonunital_rep}
+    \uses{def:mpo_nonunital_wha_representation}
+    For any nonunital weak-Hopf representation and every chain length $n>0$:
+    \begin{enumerate}
+        \item $O^n_{T,X_x}=\rho_n(x)$, and $\rho_n$ is multiplicative and
+              $*$-preserving; in particular $\rho_n(1)$ is an orthogonal
+              projection ($\rho_n(1)^2=\rho_n(1)$ and $\rho_n(1)^\dagger=\rho_n(1)$).
+        \item For every boundary matrix $X\in M_D(\C)$, there exists
+              $Y\in M_D(\C)$ with $(O^n_{T,X})^\dagger=O^n_{T,Y}$.
+        \item The $n$-fold coproduct maps the integral to
+              $\sum\Delta_H^{(n-1)}(\Omega_{(1)})\Delta_H^{(n-1)}(T_\Omega(\Omega_{(2)}))=\Delta_H^{(n-1)}(1)$,
+              so $\sum\rho_n(\Omega_{(1)})\rho_n(T_\Omega(\Omega_{(2)}))=\rho_n(1)$.
+        \item The integral average $E_n$ is continuous, satisfies
+              $E_n(I)=\rho_n(1)$ and $E_n(A-B)=E_n(A)-E_n(B)$, and the
+              completed parent satisfies $\widehat{I-P}=I-E_n(P)$.
+        \item Embedding a unital weak-Hopf representation preserves its
+              operator tensor $T$ and all $n$-site representations $\rho_n$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_nonunital_wha_representation,thm:glm_wha_integral_normalization}
+    Multiplicativity and $*$-preservation of $\phi$ and $\Delta_H$ propagate
+    by induction on $n$ to $\rho_n$, giving $\rho_n(1)^2=\rho_n(1)$ and
+    $\rho_n(1)^\dagger=\rho_n(1)$; faithfulness of $\psi$ yields
+    $O^n_{T,X_x}=\rho_n(x)$ and adjoint closure of the boundary range as in
+    Theorem~\ref{thm:glm_wha_integral_normalization}. Inducting on $n$ with
+    multiplicativity of $\Delta_H$ lifts the normalized integral identity to
+    $\Delta_H^{(n-1)}$, whence applying $\phi^{\otimes n}$ gives
+    $E_n(I)=\rho_n(1)$. Linearity and continuity follow from the finite sum
+    defining $E_n$, and
+    $\widehat{I-P}=E_n(I)-E_n(P)+I-\rho_n(1)=I-E_n(P)$. Forgetting
+    $\phi(1)=I_d$ leaves $\phi,\psi,\Delta_H$ unchanged, proving~(5).
+\end{proof}
+
+\begin{theorem}[Isometric physical lifting of weak-Hopf representations]
+    \label{thm:mpo_nonunital_wha_isometric_lift}
+    \leanok
+    \lean{MPOTensor.WeakHopfRepresentation.isometricLift,
+        MPOTensor.WeakHopfRepresentation.isometricLift_phys_one,
+        MPOTensor.WeakHopfRepresentation.isometricLift_tensor,
+        MPOTensor.WeakHopfRepresentation.isometricLift_rep,
+        MPOTensor.WeakHopfRepresentation.isometricLift_averageMatrix_singleKrausMap,
+        MPOTensor.WeakHopfRepresentation.isometricLift_completedParentMatrix_eq,
+        MPOTensor.WeakHopfRepresentation.isometricLift_completedParentMatrix_eq_self}
+    \uses{def:mpo_nonunital_wha_representation,lem:mpo_mixed_wha_obstruction}
+    Let $W=(H,\phi,\psi,\Omega,T_\Omega)$ be a unital weak-Hopf representation
+    on physical dimension $d_{\mathrm{act}}$, and let
+    $J:\C^{d_{\mathrm{act}}}\to\C^{d_{\mathrm{enl}}}$ be any isometry
+    ($J^\dagger J=I_{d_{\mathrm{act}}}$). Setting
+    $\phi_{\mathrm{enl}}(x)=J\phi(x)J^\dagger$ defines a nonunital weak-Hopf
+    representation $W_J$ on physical dimension $d_{\mathrm{enl}}$ with the
+    same algebra $H$, faithful virtual representation $\psi$, and integral
+    data $(\Omega,T_\Omega)$, such that:
+    \begin{enumerate}
+        \item $\phi_{\mathrm{enl}}(1)=JJ^\dagger$ (bypassing the unitality
+              obstruction of Lemma~\ref{lem:mpo_mixed_wha_obstruction});
+        \item the operator tensor of $W_J$ equals the $J$-conjugated tensor
+              $J T J^\dagger$ verbatim;
+        \item at every chain length $n\ge 0$,
+              $\rho^{\mathrm{enl}}_n(x)=J^{\otimes n}\rho^{\mathrm{act}}_n(x)(J^{\otimes n})^\dagger$;
+        \item for every $n$-site operator $P$ on $\C^{d_{\mathrm{act}}}$, the
+              nonunital integral average obeys
+              $E^{\mathrm{enl}}_n(J^{\otimes n} P (J^{\otimes n})^\dagger)
+                  =J^{\otimes n}E^{\mathrm{act}}_n(P)(J^{\otimes n})^\dagger$;
+        \item for $n>0$, the completed parent of the enlarged ambient parent
+              $I-J^{\otimes n}P(J^{\otimes n})^\dagger$ equals
+              $I-J^{\otimes n}E^{\mathrm{act}}_n(P)(J^{\otimes n})^\dagger$,
+              and recovers $I-J^{\otimes n}P(J^{\otimes n})^\dagger$ verbatim
+              whenever $E^{\mathrm{act}}_n(P)=P$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_nonunital_wha_properties}
+    Isometry $J^\dagger J=I$ gives
+    $(J\phi(x)J^\dagger)(J\phi(y)J^\dagger)=J\phi(xy)J^\dagger$,
+    $(J\phi(x)J^\dagger)^\dagger=J\phi(x^*)J^\dagger$, and
+    $\phi_{\mathrm{enl}}(1)=JJ^\dagger$. Expanding the dual coordinate
+    functionals $f^{\mathrm{enl}}_{ij}(x)=(J\phi(x)J^\dagger)_{ij}
+        =\sum_{p,q}J_{ip}\overline{J_{jq}}f^{\mathrm{act}}_{pq}(x)$ by
+    linearity of $\psi$ gives~(2), which implies~(3) on every word entry.
+    Substituting~(3) into the finite integral sum and cancelling
+    $(J^{\otimes n})^\dagger J^{\otimes n}=I$ yields~(4). Setting
+    $Q_P=J^{\otimes n}P(J^{\otimes n})^\dagger$ and combining~(4) with
+    $\widehat{I-Q_P}=I-E^{\mathrm{enl}}_n(Q_P)$ from
+    Lemma~\ref{lem:mpo_nonunital_wha_properties}(4) gives~(5).
+\end{proof}
+
+\begin{theorem}[Direct nonunital weak-Hopf realization on the enlarged mixed space]
+    \label{thm:mpo_enlarged_nonunital_wha}
+    \leanok
+    \lean{MPOTensor.WeakHopfRepresentation.toNonunital_averageMatrix_eq,
+        MPSTensor.MPOSymmetry.enlargedNonunitalWeakHopfRep,
+        MPSTensor.MPOSymmetry.enlargedNonunitalWeakHopfRep_tensor,
+        MPSTensor.MPOSymmetry.active_averageMatrix_support_eq,
+        MPSTensor.MPOSymmetry.enlargedNonunitalWeakHopfRep_completedParent_eq,
+        MPSTensor.MPOSymmetry.enlargedNonunitalWeakHopfRep_one_sub_averageMatrix_support_eq,
+        MPSTensor.MPOSymmetry.hamiltonian_enlargedNonunitalWeakHopfRep_commute,
+        MPSTensor.MPOSymmetry.exists_uniform_enlargedNonunitalWeakHopfRep_gap,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.enlargedNonunitalWeakHopfRep,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.enlargedNonunitalWeakHopfRep_tensor,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.enlargedNonunitalWeakHopfRep_completedParent_eq,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.hamiltonian_enlargedNonunitalWeakHopfRep_commute_total,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.exists_uniform_enlargedNonunitalWeakHopfRep_gap}
+    \uses{thm:mpo_nonunital_wha_isometric_lift,def:mpo_mixed_wha_completion,thm:mpo_mixed_multiplicity_weak_hopf}
+    Let $W$ be an active-space unital weak-Hopf representation whose operator
+    tensor equals the active mixed endpoint operator $T$ on
+    $\C^{(D_0+D_1)^2}$, and let
+    $J:\C^{(D_0+D_1)^2}\to\C^{(D_0+D_1)^2+d_0+d_1}$ be the common physical
+    inclusion. Then the isometric lift $W_J$ of
+    Theorem~\ref{thm:mpo_nonunital_wha_isometric_lift} is a nonunital
+    weak-Hopf representation directly on $\C^{(D_0+D_1)^2+d_0+d_1}$ such that:
+    \begin{enumerate}
+        \item the operator tensor of $W_J$ equals the enlarged common mixed
+              operator $\widetilde T=JTJ^\dagger$ verbatim;
+        \item assuming injective endpoints $A_0,A_1$ of positive bond
+              dimensions $D_0,D_1>0$ with exact biorthogonal action
+              decompositions of $T_0,T_1$ of common multiplicity $m$, for every
+              $\gamma\in[0,1]$ both the completed nonunital average
+              $E^{\mathrm{enl}}_2(\widetilde h_\gamma)+I-\rho^{\mathrm{enl}}_2(1)$
+              and $I-E^{\mathrm{enl}}_2(I-\widetilde h_\gamma)$ equal the
+              enlarged mixed parent interaction $\widetilde h_\gamma$ verbatim;
+        \item under the same injective endpoint and exact biorthogonal action
+              hypotheses, the resulting periodic completed Hamiltonian commutes
+              with $O^{(N)}_{\widetilde T}$ for all $\gamma\in[0,1]$ and
+              $N\ge 2$, and admits a uniform spectral gap $0<\delta\le 1$
+              independent of $\gamma\in[0,1]$ and $N\ge 2$.
+    \end{enumerate}
+    Instantiating this lift on the constructive active representation of
+    Theorem~\ref{thm:mpo_mixed_multiplicity_weak_hopf} discharges all three
+    properties directly from fusion data for arbitrary $r\ge 1$ and arbitrary
+    dependent multiplicities $m(a)>0$ with $m(e_0)=1$~\cite{gap:glm23_mixed_weak_hopf_realization}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_nonunital_wha_isometric_lift,lem:mpo_mixed_wha_completion,lem:mpo_mixed_wha_symmetry_gap,thm:mpo_mixed_multiplicity_weak_hopf}
+    Applying Theorem~\ref{thm:mpo_nonunital_wha_isometric_lift} to $W$ and the
+    isometry $J$ identifies the lifted operator tensor with $\widetilde T$
+    verbatim. By Lemma~\ref{lem:mpo_mixed_wha_completion}, the active support
+    projection $P_\gamma=I-h_\gamma$ obeys $E^{\mathrm{act}}_2(P_\gamma)=P_\gamma$
+    throughout $[0,1]$, so Theorem~\ref{thm:mpo_nonunital_wha_isometric_lift}(5)
+    identifies both completed nonunital averages with
+    $I-J_2P_\gamma J_2^\dagger=\widetilde h_\gamma$. Periodic commutation and
+    the uniform spectral gap then transfer from
+    Lemma~\ref{lem:mpo_mixed_wha_symmetry_gap}, and specializing to
+    Theorem~\ref{thm:mpo_mixed_multiplicity_weak_hopf} discharges the
+    fusion-data realization for arbitrary positive multiplicities.
 \end{proof}

@@ -53,15 +53,16 @@ section OneSiteObstruction
 
 /-- Whenever the total off-diagonal bond dimension `∑ a, χ₀ a * χ₁ a` exceeds
 the number `D₀ ^ 2 * D₁ ^ 2` of `(inl, inr)` physical letters, simultaneous
-one-site spanning of `mixedEndpointMPO` is impossible (at any multiplicity `m`). -/
-theorem not_wordTupleSpanTop_one_mixedEndpointMPO_of_lt {r D₀ D₁ m : ℕ}
-    {χ₀ χ₁ : Fin r → ℕ}
+one-site spanning of `mixedEndpointMPO` is impossible (for any dependent
+multiplicities `m : Fin r → ℕ`). -/
+theorem not_wordTupleSpanTop_one_mixedEndpointMPO_of_lt {r D₀ D₁ : ℕ}
+    {χ₀ χ₁ m : Fin r → ℕ}
     (T₀ : ∀ a : Fin r, MPOTensor (D₀ * D₀) (χ₀ a))
     (T₁ : ∀ a : Fin r, MPOTensor (D₁ * D₁) (χ₁ a))
-    (VA₀ : ∀ a : Fin r, Fin m → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
-    (VA₁ : ∀ a : Fin r, Fin m → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
-    (WA₀ : ∀ a : Fin r, Fin m → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
-    (WA₁ : ∀ a : Fin r, Fin m → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
+    (VA₀ : ∀ a : Fin r, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
+    (VA₁ : ∀ a : Fin r, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
+    (WA₀ : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
+    (WA₁ : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
     (hlt : D₀ ^ 2 * D₁ ^ 2 < ∑ a : Fin r, χ₀ a * χ₁ a) :
     ¬ MPSTensor.WordTupleSpanTop
       (fun a ↦ mixedEndpointMPO (T₀ a) (T₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a)) 1 := by
@@ -505,17 +506,17 @@ private theorem blockRight_offDiag_zero_of_isNormal {α : Type} [Finite α] {n�
   simpa [sw₁, sw₂] using h
 
 private theorem mixedEndpointMPO_gaugePhaseEquiv_splits
-    {D₀ D₁ m χ₀a χ₁a χ₀b χ₁b : ℕ}
+    {D₀ D₁ ma mb χ₀a χ₁a χ₀b χ₁b : ℕ}
     {T₀a : MPOTensor (D₀ * D₀) χ₀a} {T₁a : MPOTensor (D₁ * D₁) χ₁a}
     {T₀b : MPOTensor (D₀ * D₀) χ₀b} {T₁b : MPOTensor (D₁ * D₁) χ₁b}
-    {VA₀a : Fin m → Matrix (Fin D₀) (Fin (χ₀a * D₀)) ℂ}
-    {VA₁a : Fin m → Matrix (Fin D₁) (Fin (χ₁a * D₁)) ℂ}
-    {WA₀a : Fin m → Matrix (Fin (χ₀a * D₀)) (Fin D₀) ℂ}
-    {WA₁a : Fin m → Matrix (Fin (χ₁a * D₁)) (Fin D₁) ℂ}
-    {VA₀b : Fin m → Matrix (Fin D₀) (Fin (χ₀b * D₀)) ℂ}
-    {VA₁b : Fin m → Matrix (Fin D₁) (Fin (χ₁b * D₁)) ℂ}
-    {WA₀b : Fin m → Matrix (Fin (χ₀b * D₀)) (Fin D₀) ℂ}
-    {WA₁b : Fin m → Matrix (Fin (χ₁b * D₁)) (Fin D₁) ℂ}
+    {VA₀a : Fin ma → Matrix (Fin D₀) (Fin (χ₀a * D₀)) ℂ}
+    {VA₁a : Fin ma → Matrix (Fin D₁) (Fin (χ₁a * D₁)) ℂ}
+    {WA₀a : Fin ma → Matrix (Fin (χ₀a * D₀)) (Fin D₀) ℂ}
+    {WA₁a : Fin ma → Matrix (Fin (χ₁a * D₁)) (Fin D₁) ℂ}
+    {VA₀b : Fin mb → Matrix (Fin D₀) (Fin (χ₀b * D₀)) ℂ}
+    {VA₁b : Fin mb → Matrix (Fin D₁) (Fin (χ₁b * D₁)) ℂ}
+    {WA₀b : Fin mb → Matrix (Fin (χ₀b * D₀)) (Fin D₀) ℂ}
+    {WA₁b : Fin mb → Matrix (Fin (χ₁b * D₁)) (Fin D₁) ℂ}
     (hT₀a : Kraus.IsNormal T₀a) (hT₁a : Kraus.IsNormal T₁a)
     (hT₀b : Kraus.IsNormal T₀b) (hT₁b : Kraus.IsNormal T₁b)
     (hdim : χ₀a + χ₁a = χ₀b + χ₁b)
@@ -678,16 +679,17 @@ private theorem mixedEndpointMPO_gaugePhaseEquiv_splits
 
 /-- **Left-endpoint separation criterion.** If both compressed endpoint families
 are normal and the left endpoint family is pairwise gauge-phase inequivalent,
-then the mixed endpoint MPO family is pairwise gauge-phase inequivalent (with
-zero cross-sector assumptions). -/
-theorem blocksNotGaugePhaseEquiv_mixedEndpointMPO_of_left {r D₀ D₁ m : ℕ}
-    {χ₀ χ₁ : Fin r → ℕ}
+then the mixed endpoint MPO family is pairwise gauge-phase inequivalent (for
+arbitrary dependent multiplicities `m : Fin r → ℕ` and with zero cross-sector
+assumptions). -/
+theorem blocksNotGaugePhaseEquiv_mixedEndpointMPO_of_left {r D₀ D₁ : ℕ}
+    {χ₀ χ₁ m : Fin r → ℕ}
     (T₀ : ∀ a : Fin r, MPOTensor (D₀ * D₀) (χ₀ a))
     (T₁ : ∀ a : Fin r, MPOTensor (D₁ * D₁) (χ₁ a))
-    (VA₀ : ∀ a : Fin r, Fin m → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
-    (VA₁ : ∀ a : Fin r, Fin m → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
-    (WA₀ : ∀ a : Fin r, Fin m → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
-    (WA₁ : ∀ a : Fin r, Fin m → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
+    (VA₀ : ∀ a : Fin r, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
+    (VA₁ : ∀ a : Fin r, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
+    (WA₀ : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
+    (WA₁ : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
     (hT₀ : ∀ a, Kraus.IsNormal (T₀ a)) (hT₁ : ∀ a, Kraus.IsNormal (T₁ a))
     (hDistinct₀ : MPSTensor.BlocksNotGaugePhaseEquiv T₀) :
     MPSTensor.BlocksNotGaugePhaseEquiv
@@ -699,14 +701,14 @@ theorem blocksNotGaugePhaseEquiv_mixedEndpointMPO_of_left {r D₀ D₁ m : ℕ}
 
 /-- **Right-endpoint separation criterion.** Symmetric companion to
 `blocksNotGaugePhaseEquiv_mixedEndpointMPO_of_left`. -/
-theorem blocksNotGaugePhaseEquiv_mixedEndpointMPO_of_right {r D₀ D₁ m : ℕ}
-    {χ₀ χ₁ : Fin r → ℕ}
+theorem blocksNotGaugePhaseEquiv_mixedEndpointMPO_of_right {r D₀ D₁ : ℕ}
+    {χ₀ χ₁ m : Fin r → ℕ}
     (T₀ : ∀ a : Fin r, MPOTensor (D₀ * D₀) (χ₀ a))
     (T₁ : ∀ a : Fin r, MPOTensor (D₁ * D₁) (χ₁ a))
-    (VA₀ : ∀ a : Fin r, Fin m → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
-    (VA₁ : ∀ a : Fin r, Fin m → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
-    (WA₀ : ∀ a : Fin r, Fin m → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
-    (WA₁ : ∀ a : Fin r, Fin m → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
+    (VA₀ : ∀ a : Fin r, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
+    (VA₁ : ∀ a : Fin r, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
+    (WA₀ : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
+    (WA₁ : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
     (hT₀ : ∀ a, Kraus.IsNormal (T₀ a)) (hT₁ : ∀ a, Kraus.IsNormal (T₁ a))
     (hDistinct₁ : MPSTensor.BlocksNotGaugePhaseEquiv T₁) :
     MPSTensor.BlocksNotGaugePhaseEquiv
@@ -718,18 +720,19 @@ theorem blocksNotGaugePhaseEquiv_mixedEndpointMPO_of_right {r D₀ D₁ m : ℕ}
 
 /-- **Automatic finite-length simultaneous spanning for multi-block `mixedEndpointMPO`.**
 No simultaneous one-site spanning or slice-span assumption is needed: endpoint
-normality, biorthogonal action maps, and pairwise gauge-phase inequivalence
+normality, biorthogonal action maps with arbitrary positive dependent
+multiplicities `m : Fin r → ℕ`, and pairwise gauge-phase inequivalence
 yield a common positive length `L > 0` with `WordTupleSpanTop M L`.
 Source: arXiv:1606.00608, lines 317--345; GLM23 Section 5. -/
-theorem exists_positive_wordTupleSpanTop_mixedEndpointMPO {r D₀ D₁ m : ℕ}
-    {χ₀ χ₁ : Fin r → ℕ}
+theorem exists_positive_wordTupleSpanTop_mixedEndpointMPO {r D₀ D₁ : ℕ}
+    {χ₀ χ₁ m : Fin r → ℕ}
     (T₀ : ∀ a : Fin r, MPOTensor (D₀ * D₀) (χ₀ a))
     (T₁ : ∀ a : Fin r, MPOTensor (D₁ * D₁) (χ₁ a))
-    (VA₀ : ∀ a : Fin r, Fin m → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
-    (VA₁ : ∀ a : Fin r, Fin m → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
-    (WA₀ : ∀ a : Fin r, Fin m → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
-    (WA₁ : ∀ a : Fin r, Fin m → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
-    (hD₀ : 0 < D₀) (hD₁ : 0 < D₁) (hm : 0 < m)
+    (VA₀ : ∀ a : Fin r, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
+    (VA₁ : ∀ a : Fin r, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
+    (WA₀ : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
+    (WA₁ : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
+    (hD₀ : 0 < D₀) (hD₁ : 0 < D₁) (hm : ∀ a, 0 < m a)
     (hDim₀ : ∀ a, 0 < χ₀ a)
     (hT₀ : ∀ a, Kraus.IsNormal (T₀ a)) (hT₁ : ∀ a, Kraus.IsNormal (T₁ a))
     (hret₀ : ∀ a μ, VA₀ a μ * WA₀ a μ = 1) (hret₁ : ∀ a μ, VA₁ a μ * WA₁ a μ = 1)
@@ -743,7 +746,7 @@ theorem exists_positive_wordTupleSpanTop_mixedEndpointMPO {r D₀ D₁ m : ℕ}
     fun a ↦ mixedEndpointMPO (T₀ a) (T₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a)
   have hNorm : ∀ a, Kraus.IsNormal (M a) := fun a ↦
     isNormal_mixedEndpointMPO_of_isNormal (T₀ a) (T₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a)
-      hD₀ hD₁ hm (hT₀ a) (hT₁ a) (hret₀ a) (hret₁ a) (horth₀ a) (horth₁ a)
+      hD₀ hD₁ (hm a) (hT₀ a) (hT₁ a) (hret₀ a) (hret₁ a) (horth₀ a) (horth₁ a)
   have hDim : ∀ a, 0 < χ₀ a + χ₁ a := fun a ↦ Nat.add_pos_left (hDim₀ a) _
   have hScaled : ∀ a, ∃ ζ : ℂ, ζ ≠ 0 ∧ MPTensor.IsNormalTensor (ζ • M a) := fun a ↦ by
     have : NeZero (χ₀ a + χ₁ a) := ⟨(hDim a).ne'⟩
@@ -757,16 +760,17 @@ theorem exists_positive_wordTupleSpanTop_mixedEndpointMPO {r D₀ D₁ m : ℕ}
   exact ⟨L, hL, MPSTensor.wordTupleSpanTop_of_smul hscale hSpan⟩
 
 /-- Finite-length simultaneous spanning derived solely from left-endpoint
-pairwise gauge-phase inequivalence. -/
-theorem exists_positive_wordTupleSpanTop_mixedEndpointMPO_of_left {r D₀ D₁ m : ℕ}
-    {χ₀ χ₁ : Fin r → ℕ}
+pairwise gauge-phase inequivalence (for arbitrary positive dependent
+multiplicities `m : Fin r → ℕ`). -/
+theorem exists_positive_wordTupleSpanTop_mixedEndpointMPO_of_left {r D₀ D₁ : ℕ}
+    {χ₀ χ₁ m : Fin r → ℕ}
     (T₀ : ∀ a : Fin r, MPOTensor (D₀ * D₀) (χ₀ a))
     (T₁ : ∀ a : Fin r, MPOTensor (D₁ * D₁) (χ₁ a))
-    (VA₀ : ∀ a : Fin r, Fin m → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
-    (VA₁ : ∀ a : Fin r, Fin m → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
-    (WA₀ : ∀ a : Fin r, Fin m → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
-    (WA₁ : ∀ a : Fin r, Fin m → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
-    (hD₀ : 0 < D₀) (hD₁ : 0 < D₁) (hm : 0 < m)
+    (VA₀ : ∀ a : Fin r, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
+    (VA₁ : ∀ a : Fin r, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
+    (WA₀ : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
+    (WA₁ : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
+    (hD₀ : 0 < D₀) (hD₁ : 0 < D₁) (hm : ∀ a, 0 < m a)
     (hDim₀ : ∀ a, 0 < χ₀ a)
     (hT₀ : ∀ a, Kraus.IsNormal (T₀ a)) (hT₁ : ∀ a, Kraus.IsNormal (T₁ a))
     (hret₀ : ∀ a μ, VA₀ a μ * WA₀ a μ = 1) (hret₁ : ∀ a μ, VA₁ a μ * WA₁ a μ = 1)

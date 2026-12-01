@@ -5,23 +5,23 @@
 \chapter{Phase classification of symmetric states and exact group reductions}
 \label{ch:mpo_phase_capstone}
 
-This chapter assembles the symmetric path constructions, endpoint attachments,
+This chapter combines the symmetric path constructions, endpoint attachments,
 normality criteria, and fixed-bond invariance results of
-Chapters~\ref{ch:mpo_boundaries} and~\ref{ch:mpo_interpolation} into a scoped
-phase classification for injective states with matrix product operator
-symmetry~\cite{GarreRubio2023MPOSym}, connects exact arbitrary-boundary group
-reconstructions directly to the closed-group on-site theorem and the
-boundary-dressed cohomological classification, and extends periodic
-operator--Hamiltonian commutation to the arbitrary-alphabet block-injective
-interpolation.
-Theorem~\ref{thm:mpo_cap_injective_phase_classification} packages the scoped
+Chapters~\ref{ch:mpo_boundaries} and~\ref{ch:mpo_interpolation} into scoped
+phase classifications for both injective and block-injective states with matrix
+product operator symmetry~\cite{GarreRubio2023MPOSym}, and connects exact
+arbitrary-boundary group reconstructions directly to the closed-group on-site
+theorem and the boundary-dressed cohomological classification.
+Theorem~\ref{thm:mpo_cap_injective_phase_classification} gives the scoped
 injective phase classification,
 Theorem~\ref{thm:mpo_cap_boundary_closed_onsite} proves that arbitrary-boundary
 closedness of a group operator family with $O_e=\Id$ forces bond dimension one,
-on-site action, and vanishing anomaly class in $H^3(G,\C^\times)$, and
+on-site action, and vanishing anomaly class in $H^3(G,\C^\times)$,
 Theorem~\ref{thm:mpo_cap_exact_group_symbols} identifies the exact fusion and
 action coefficients with the boundary-dressed associator and permuted-block
-$L$-symbols.
+$L$-symbols, and
+Theorem~\ref{thm:mpo_cap_block_injective_phase_classification} gives the scoped
+block-injective phase classification for degenerate ground spaces.
 
 \section{Symmetric attachment of canonical endpoint parents}
 \label{sec:mpo_cap_endpoint_attachment}
@@ -211,92 +211,112 @@ affine attachments of Definition~\ref{def:mpo_arbitrary_endpoint_attachment}.
     produces the desired path from $k_0$ to $k_1$.
 \end{proof}
 
-\begin{lemma}[Fixed-bond differentiable necessity for single-block $L$-symbols]
+\begin{lemma}[Fixed-bond differentiable necessity for action $L$-symbols]
     \label{lem:mpo_cap_fixed_bond_necessity}
-    \lean{MPSTensor.MPOSymmetry.exists_singleBlock_actionLMatrix_regauge_of_hasDerivAt}
+    \lean{MPOTensor.exists_actionLMatrixGaugeEquiv_of_hasDerivAt,
+        MPSTensor.MPOSymmetry.exists_singleBlock_actionLMatrixGaugeEquiv_of_hasDerivAt,
+        MPSTensor.MPOSymmetry.exists_singleBlock_actionLMatrix_regauge_of_hasDerivAt}
     \leanok
-    \uses{def:glm_boundary_action_l_matrix,thm:glm_boundary_action_l_exists,lem:glm_l_path_frame}
+    \uses{def:glm_boundary_action_l_matrix,thm:glm_boundary_action_l_exists,lem:glm_l_path_frame,def:mpo_action_l_matrix_gauge_equiv}
     Let $\{O_a\}_{a=0}^{r-1}$ be fixed operator tensors with exact biorthogonal
     fusion decompositions $(V^F,W^F)$, let $U\subseteq\R$ be open and
-    preconnected, and let $\gamma\mapsto A(\gamma)$ be a family of one-site
-    injective single-block tensors of fixed positive bond dimension $D$ on $U$
-    admitting exact biorthogonal action decompositions $(V^A(\gamma),W^A(\gamma))$
-    with constant multiplicities $m_a$. Suppose every analysis map
-    $V^A_a(\gamma)$ is differentiable on $U$ with derivative lying in the linear
-    span of $\{V^A_{a,i'}(\gamma)\}_{i'=0}^{m_a-1}$:
+    preconnected, and let $\gamma\mapsto\{A_x(\gamma)\}_{x=0}^{s-1}$ be a
+    family of individually one-site injective, pairwise
+    gauge-phase-inequivalent state blocks of fixed positive bond dimensions
+    $D_x$ on $U$ admitting exact biorthogonal action decompositions
+    $(V^A(\gamma),W^A(\gamma))$ with constant multiplicities $M_{a,x}^y$.
+    Suppose every analysis map $V^A_{a,x,y,i}(\gamma)$ is differentiable on
+    $U$ with derivative lying in the linear span of
+    $\{V^A_{a,x,y,i'}(\gamma)\}_{i'=0}^{M_{a,x}^y-1}$:
     \begin{align}
-        \frac{\mathrm d}{\mathrm d\gamma}V^A_{a,i}(\gamma)
-         & =\sum_{i'=0}^{m_a-1}X_a(\gamma)_{i,i'}\,V^A_{a,i'}(\gamma).
+        \frac{\mathrm d}{\mathrm d\gamma}V^A_{a,x,y,i}(\gamma)
+         & =\sum_{i'=0}^{M_{a,x}^y-1}X_{a,x,y}(\gamma)_{i,i'}\,V^A_{a,x,y,i'}(\gamma).
         \label{eq:mpo_cap_deriv_span}
     \end{align}
-    Then for any $\gamma_0,\gamma\in U$, there exist invertible multiplicity
-    matrices $G_a\in\GL_{m_a}(\C)$ such that the single-block action
-    $L$-matrices at $\gamma$ and $\gamma_0$ satisfy
+    Then for any $\gamma_0,\gamma\in U$, the action $L$-matrices at $\gamma$
+    and $\gamma_0$ are action-multiplicity gauge equivalent: there exist
+    invertible matrices $G_{a,x,y}\in\GL_{M_{a,x}^y}(\C)$ such that
     \begin{align}
-        (L_\gamma)_{ab,(i,j),(c,k,\mu)}
+        (L_\gamma)_{ab,xy,(z,i,j),(c,k,\mu)}
          & =\sum_{i',j',k'}
-        (G_a)_{i,i'}(G_b)_{j,j'}(G_c^{-1})_{k',k}\,
-        (L_{\gamma_0})_{ab,(i',j'),(c,k',\mu)}.
+        (G_{a,z,y})_{i,i'}(G_{b,x,z})_{j,j'}(G_{c,x,y}^{-1})_{k',k}\,
+        (L_{\gamma_0})_{ab,xy,(z,i',j'),(c,k',\mu)}.
         \label{eq:mpo_cap_l_regauge}
     \end{align}
+    In particular, for $s=1$ the single-block action $L$-matrices at any two
+    points of $U$ satisfy action-multiplicity gauge equivalence.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:glm_l_path_frame,thm:glm_boundary_action_l_exists}
-    For each label $a$, applying Lemma~\ref{lem:glm_l_path_frame} to the frame
-    $\{V^A_{a,i}(\gamma)\}$ with biorthogonal dual $\{W^A_{a,i}(\gamma)\}$ on
-    the connected open set $U$ yields $G_a\in\GL_{m_a}(\C)$ with
-    $V^A_{a,i}(\gamma)=\sum_{i'}(G_a)_{i,i'}V^A_{a,i'}(\gamma_0)$. Defining
-    $W^{\prime A}_{a,k}=\sum_{k'}(G_a^{-1})_{k',k}W^A_{a,k'}(\gamma_0)$ gives
-    $V^A_{a,k_1}(\gamma)W^{\prime A}_{a,k_2}=\delta_{k_1k_2}\Id_D$. Expanding
-    the sequential analysis map at $\gamma$ via
-    Lemma~\ref{thm:glm_boundary_action_l_exists} and contracting with the
+    \uses{lem:glm_l_path_frame,thm:glm_boundary_action_l_exists,def:mpo_action_l_matrix_gauge_equiv}
+    For each $(a,x,y)$, applying Lemma~\ref{lem:glm_l_path_frame} to the frame
+    $\{V^A_{a,x,y,i}(\gamma)\}$ with biorthogonal dual
+    $\{W^A_{a,x,y,i}(\gamma)\}$ on the connected open set $U$ yields
+    $G_{a,x,y}\in\GL_{M_{a,x}^y}(\C)$ with
+    $V^A_{a,x,y,i}(\gamma)=\sum_{i'}(G_{a,x,y})_{i,i'}V^A_{a,x,y,i'}(\gamma_0)$.
+    Defining
+    $W^{\prime A}_{a,x,y,k}=\sum_{k'}(G_{a,x,y}^{-1})_{k',k}W^A_{a,x,y,k'}(\gamma_0)$
+    gives $V^A_{a,x,y,k_1}(\gamma)W^{\prime A}_{a,x,y,k_2}=\delta_{k_1k_2}\Id_{D_y}$.
+    Expanding the sequential analysis map at $\gamma$ via
+    Lemma~\ref{thm:glm_boundary_action_l_exists} (using the derived positive
+    simultaneous word span for the individually injective, pairwise
+    gauge-phase-inequivalent blocks $A(\gamma)$) and contracting with the
     fusion-then-action synthesis map built from $W^{\prime A}$ isolates
-    $(L_\gamma)_{ab,(i,j),(c,k,\mu)}$ on one side and evaluates the multilinear
-    sum~(\ref{eq:mpo_cap_l_regauge}) on the other.
+    $(L_\gamma)_{ab,xy,(z,i,j),(c,k,\mu)}$ on one side and evaluates the
+    multilinear sum~(\ref{eq:mpo_cap_l_regauge}) on the other. Specializing to
+    $s=1$ yields the single-block corollary.
 \end{proof}
 
 \begin{theorem}[Scoped phase classification of injective symmetric states]
     \label{thm:mpo_cap_injective_phase_classification}
     \lean{MPSTensor.MPOSymmetry.injective_mpo_phase_sufficiency_of_scalarGram,
         MPSTensor.MPOSymmetry.injective_mpo_phase_sufficiency_of_fusion_lMatrix,
-        MPSTensor.MPOSymmetry.injective_mpo_phase_classification_scoped_capstone}
+        MPSTensor.MPOSymmetry.injective_mpo_phase_classification_scoped_capstone,
+        MPSTensor.MPOSymmetry.injective_mpo_phase_classification_gaugeEquiv_capstone}
     \leanok
-    \uses{lem:mpo_cap_concatenated_path,lem:mpo_cap_arbitrary_normality,lem:mpo_cap_fixed_bond_necessity,thm:mpo_arbitrary_mixed_fusion,lem:mpo_cap_attachment_commutation}
+    \uses{lem:mpo_cap_concatenated_path,lem:mpo_cap_arbitrary_normality,lem:mpo_cap_fixed_bond_necessity,thm:mpo_arbitrary_mixed_fusion,lem:mpo_cap_attachment_commutation,lem:mpo_mixed_endpoint_fusion_adjoint_commutation,lem:mpo_action_l_matrix_gauge_alignment}
     Let $A_0,A_1$ be one-site injective tensors of positive bond dimensions
     $D_0,D_1$ and arbitrary physical alphabets $\C^{d_0},\C^{d_1}$, acted on
     exactly by endpoint operator families $(O_0,O_1)$ with common fusion
-    algebra $(N_{ab}^c)$ and equal raw action $L$-matrices.
+    algebra $(N_{ab}^c)$.
     \begin{enumerate}
-        \item \emph{Multiplicity-one sufficiency (covering non-on-site group
-                  symmetries):} if $m_a=1$ for all $a$, both endpoint state
+        \item \emph{Multiplicity-one gauge-equivalent sufficiency (covering
+                  non-on-site group symmetries):} if $m_a=1$ for all $a$, both
+              endpoint state tensors satisfy nonzero scalar physical Gram
+              identities $M(A_p)^\dagger M(A_p)=\lambda_p\Id$
+              ($\lambda_p\neq 0$ for $p\in\{0,1\}$), $(O_0,O_1)$ are normal
+              periodic-adjoint families with one-site injective polar
+              compressions $O^{\mathrm{pol}}_{p,a}$, and the action
+              $L$-matrices are action-multiplicity gauge equivalent, then there
+              exist regauged exact action maps $(V^{\prime A}_1,W^{\prime A}_1)$
+              for $A_1$ whose common family $\{\widetilde T_a\}$ satisfies the
+              original fusion algebra, every $\widetilde T_a$ is one-site
+              injective, and Lemma~\ref{lem:mpo_cap_concatenated_path} connects
+              the embedded canonical parents $k_0$ and $k_1$ by a symmetric
+              gapped interaction path.
+        \item \emph{Arbitrary-multiplicity unitary gauge-equivalent
+                  sufficiency:} if $m_a>0$ for all $a$, both endpoint state
               tensors satisfy nonzero scalar physical Gram identities
-              $M(A_p)^\dagger M(A_p)=\lambda_p\Id$ ($\lambda_p\neq 0$ for
-              $p\in\{0,1\}$), and $(O_0,O_1)$ are normal periodic-adjoint
-              families with one-site injective polar compressions
-              $O^{\mathrm{pol}}_{p,a}$, then the common family
-              $\{\widetilde T_a\}$ satisfies the original fusion algebra, every
-              $\widetilde T_a$ is one-site injective, and
-              Lemma~\ref{lem:mpo_cap_concatenated_path} connects the embedded
-              canonical parents $k_0$ and $k_1$ by a symmetric gapped
-              interaction path.
-        \item \emph{Arbitrary-multiplicity sufficiency:} if $m_a>0$ for all
-              $a$, both endpoint state tensors satisfy nonzero scalar physical
-              Gram identities $M(A_p)^\dagger M(A_p)=\lambda_p\Id$
-              ($\lambda_p\neq 0$ for $p\in\{0,1\}$), the polar compressions
-              $O^{\mathrm{pol}}_{p,a}$ are one-site injective, and the endpoint
-              action maps satisfy the unit-channel $L$-matrix slice-adjoint
-              alignment of
+              $M(A_p)^\dagger M(A_p)=\lambda_p\Id$ ($\lambda_p\neq 0$), the
+              polar compressions $O^{\mathrm{pol}}_{p,a}$ are one-site
+              injective, the endpoint action maps satisfy the proportional-to-adjoint
+              and unit-channel fusion-cap alignment of
               Lemma~\ref{lem:mpo_mixed_endpoint_fusion_adjoint_commutation},
-              then $\{\widetilde T_a\}$ satisfies the original fusion algebra,
-              every $\widetilde T_a$ is $3$-site injective (hence normal), and
-              $k_0$ and $k_1$ are connected by a symmetric gapped interaction
-              path.
+              and the action $L$-matrices are unitarily action-multiplicity
+              gauge equivalent, then there exist unitarily regauged exact
+              action maps $(V^{\prime A}_1,W^{\prime A}_1)$ whose common family
+              $\{\widetilde T_a\}$ satisfies the original fusion algebra, every
+              $\widetilde T_a$ is $3$-site injective (hence normal), and $k_0$
+              and $k_1$ are connected by a symmetric gapped interaction path.
+              Likewise, when raw action $L$-matrices already coincide and the
+              two-site boundary range of $\{\widetilde T_a\}$ is adjoint-closed,
+              the original action maps directly yield the same fusion algebra,
+              $3$-site injectivity, and symmetric gapped path.
         \item \emph{Fixed-bond differentiable necessity:} along any open
               preconnected differentiable fixed-bond path satisfying
               (\ref{eq:mpo_cap_deriv_span}), the single-block action
-              $L$-matrices at any two points are related by an invertible
-              multiplicity gauge~(\ref{eq:mpo_cap_l_regauge}).
+              $L$-matrices at any two points satisfy the same
+              action-multiplicity gauge equivalence~(\ref{eq:mpo_cap_l_regauge}).
     \end{enumerate}
     The surviving restrictions relative to~\cite[Section~5]{GarreRubio2023MPOSym}---adjoint closure of the mixed
     two-site boundary range, injectivity of polar-compressed endpoint
@@ -304,14 +324,21 @@ affine attachments of Definition~\ref{def:mpo_arbitrary_endpoint_attachment}.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_cap_concatenated_path,lem:mpo_cap_arbitrary_normality,lem:mpo_cap_fixed_bond_necessity,thm:mpo_arbitrary_mixed_fusion,lem:mpo_cap_attachment_commutation}
-    The fusion algebra rule follows from
-    Theorem~\ref{thm:mpo_arbitrary_mixed_fusion}, one-site or three-site
-    injectivity from Lemma~\ref{lem:mpo_cap_arbitrary_normality}, union adjoint
-    closure from Lemma~\ref{lem:mpo_cap_attachment_commutation}, the symmetric
-    gapped path between $k_0$ and $k_1$ from
-    Lemma~\ref{lem:mpo_cap_concatenated_path}, and fixed-bond differentiable
-    necessity from Lemma~\ref{lem:mpo_cap_fixed_bond_necessity}.
+    \uses{lem:mpo_cap_concatenated_path,lem:mpo_cap_arbitrary_normality,lem:mpo_cap_fixed_bond_necessity,thm:mpo_arbitrary_mixed_fusion,lem:mpo_cap_attachment_commutation,lem:mpo_mixed_endpoint_fusion_adjoint_commutation,lem:mpo_action_l_matrix_gauge_alignment}
+    For~(1), Lemma~\ref{lem:mpo_action_l_matrix_gauge_alignment} regauges
+    $(V^A_1,W^A_1)$ to exact action maps $(V^{\prime A}_1,W^{\prime A}_1)$
+    achieving literal $L$-matrix equality; the fusion rule then follows from
+    Lemma~\ref{thm:mpo_arbitrary_mixed_fusion}, one-site injectivity from
+    Lemma~\ref{lem:mpo_cap_arbitrary_normality}, union adjoint closure from
+    Lemma~\ref{lem:mpo_cap_attachment_commutation}, and the symmetric gapped
+    path from Lemma~\ref{lem:mpo_cap_concatenated_path}. For~(2), unitary
+    regauging preserves the proportional-to-adjoint action relation, while
+    $\chi_1(e)=1$ forces $m_e=1$ by dimension counting so the unit-channel
+    gauge is a single unimodular scalar $u_e$ absorbed uniformly into the
+    scalar proportionality constant of the constructive slice-adjoint
+    matrices; three-site injectivity, fusion, and the gapped path then follow
+    as before (and directly without regauging under raw $L$-matrix equality and
+    union adjoint closure). Claim~(3) is Lemma~\ref{lem:mpo_cap_fixed_bond_necessity}.
 \end{proof}
 
 \section{Exact closed-group fusion, associators, and stabilizer classification}
@@ -572,4 +599,188 @@ under explicit union adjoint closure or multi-block slice-adjoint gauge data~\ci
     bond similarities and preserves~(\ref{eq:mpo_cap_block_gauge_adjoint}).
     Combining boundary transport for $a\mapsto\bar a$ with
     Lemma~\ref{lem:mpo_cap_joint_boundary_compat} yields periodic commutation.
+\end{proof}
+
+\begin{lemma}[Constructive multi-block slice-adjoint matrices from joint scalar Gram and action $L$-matrices]
+    \label{lem:mpo_cap_joint_slice_adjoint}
+    \lean{MPSTensor.MPOSymmetry.blockSliceAdjointM,
+        MPSTensor.MPOSymmetry.blockSliceAdjointN,
+        MPSTensor.MPOSymmetry.blockSliceAdjoint_sum_eq_of_jointScalarGram,
+        MPSTensor.MPOSymmetry.star_blockActionSynthesis_eq_blockSliceAdjointM,
+        MPSTensor.MPOSymmetry.star_blockActionAnalysis_eq_blockSliceAdjointN,
+        MPSTensor.MPOSymmetry.blockSliceAdjointM_transpose_mul_blockSliceAdjointN,
+        MPSTensor.MPOSymmetry.dualBlockEndpointGaugeData_of_jointScalarGram_of_smul,
+        MPSTensor.MPOSymmetry.blockActionLMatrix_eq_smul_blockSliceAdjointM,
+        MPSTensor.MPOSymmetry.dualBlockEndpointGaugeData_of_blockActionLMatrix}
+    \leanok
+    \uses{lem:mpo_cap_joint_dual_gauge,lem:mpo_joint_polar_support,def:glm_boundary_action_l_matrix}
+    Let $\{A_x\}_{x=0}^{s-1}$ be a multi-block state family with positive bond
+    dimensions $D_x>0$ whose joint physical matrix satisfies a nonzero scalar
+    Gram identity $M(A)^\dagger M(A)=\lambda\Id$ ($\lambda\neq 0$). Let
+    $T,T'$ be operator tensors with $T^\dagger=GT'H$ ($GH=\Id$ and $HG=\Id$)
+    acting on $A$ by exact biorthogonal block decompositions $(V,W)$ and
+    $(V',W')$ of multiplicities $M,M'$.
+    \begin{enumerate}
+        \item Defining the normalized virtual-trace coupling matrices
+              \begin{align}
+                  (M_{y,x})_{\mu\nu}
+                   & =D_x^{-1}\sum_{\beta,\beta',l,v}
+                  (V'_{x,y,\nu})_{l,(\beta',v)}H_{\beta'\beta}\,
+                  \overline{(W_{y,x,\mu})_{(\beta,l),v}}, \\
+                  (N_{y,x})_{\mu\nu}
+                   & =D_x^{-1}\sum_{\alpha,\alpha',k,u}
+                  \overline{(V_{y,x,\mu})_{u,(\alpha,k)}}G_{\alpha\alpha'}
+                  (W'_{x,y,\nu})_{(\alpha',u),k},
+                  \label{eq:mpo_cap_block_slice_mn}
+              \end{align}
+              automatically realizes the gauge-covariant synthesis and analysis
+              identities of~(\ref{eq:mpo_cap_block_gauge_adjoint}). Whenever
+              every non-empty transition preserves bond dimension
+              ($M'_{x,y}>0\implies D_y=D_x$), these matrices satisfy
+              $M_{y,x}^{\mathsf T}N_{y,x}=\Id_{M'_{x,y}}$.
+        \item For two joint scalar-Gram endpoints obeying the dimension-preservation
+              condition, uniform proportionality
+              $M_{1;y,x}=c\,M_{0;y,x}$ ($c\neq 0$ independent of $x,y$)
+              constructs all data of~(\ref{eq:mpo_cap_block_gauge_adjoint}).
+        \item When the action analysis maps are proportional to adjoints of
+              the synthesis maps ($V_{a;y,x}=\rho W_{a;y,x}^\dagger$ with
+              $\rho\neq 0$), a unit channel $e$ has bond dimension $\chi_e=1$
+              and identity synthesis map on every block $x$, and the
+              unit-channel fusion cap obeys
+              $(W^F_{a,b,e})_{(\beta,\beta'),0}=\kappa H_{\beta'\beta}$
+              ($\kappa\neq 0$), the multi-block unit-channel action $L$-matrix
+              entry equals $(\rho\kappa)(M_{y,x})_{\mu\nu}$. Consequently,
+              matching (or uniformly proportional with nonzero scalar
+              $\eta\neq 0$) unit-channel action $L$-matrices across two joint
+              scalar-Gram endpoints with nonzero scalars
+              $\rho_0,\kappa_0,\rho_1,\kappa_1\neq 0$ constructively supply
+              all data of~(\ref{eq:mpo_cap_block_gauge_adjoint}).
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_joint_dual_gauge,lem:mpo_joint_polar_support,def:glm_boundary_action_l_matrix}
+    Contracting $\sum_j\overline{(T\cdot A_y)^j_{(\alpha,k),(\beta,l)}}(A_x)^j_{uv}$
+    using $M(A)^\dagger M(A)=\lambda\Id$ on both sides isolates the bilinear
+    identity
+    $\sum_\mu\overline{W_{y,x,\mu}}\,\overline{V_{y,x,\mu}}
+        =\sum_\nu(G W'_{x,y,\nu})(V'_{x,y,\nu}H)$. Contracting this identity
+    against $\overline{W_{y,x,\mu_0}}$ and $\overline{V_{y,x,\mu_0}}$ and using
+    biorthogonality proves the slice-adjoint formulas with
+    $M_{y,x},N_{y,x}$; contracting $M_{y,x}^{\mathsf T}N_{y,x}$ produces
+    $(D_y/D_x)^2\Id_{M'_{x,y}}=\Id_{M'_{x,y}}$ whenever $M'_{x,y}>0$ implies
+    $D_y=D_x$. Proportionality $M_{1;y,x}=c M_{0;y,x}$ then gives both
+    cross-endpoint identities in~(\ref{eq:mpo_cap_block_gauge_adjoint}).
+    Expanding the trace defining the multi-block action $L$-matrix at
+    initial and final block $x$ with intermediate block $y$ collapses the
+    unit-channel leg to $\kappa H_{\beta'\beta}\delta_{k,r'}$, matching
+    $(\rho\kappa)(M_{y,x})_{\mu\nu}$ entrywise.
+\end{proof}
+
+\begin{definition}[Degenerate-ground-space symmetric gapped path]
+    \label{def:mpo_cap_block_symmetric_path}
+    \lean{MPSTensor.MPOSymmetry.BlockMPOSymmetricGappedPath}
+    \leanok
+    \uses{lem:mpo_joint_mixed_path_gap,lem:mpo_cap_joint_boundary_compat}
+    Given a symmetry family $\{O_a\}_{a\in\iota}$ on $\C^d$ and degeneracy
+    $s\in\mathbb N$, a degenerate-ground-space symmetric gapped path is a
+    family $\gamma\mapsto h(\gamma)$ of positive-semidefinite Hermitian
+    two-site interactions with $\|h(\gamma)\|\le 1$, continuous on $[0,1]$,
+    whose periodic Hamiltonians $H_N(\gamma)$ ($N\ge 2$) have constant
+    ground-space dimension $\dim\ker H_N(\gamma)=s$, continuously varying
+    ground-space orthogonal projection on $[0,1]$, a uniform positive spectral
+    lower bound $\delta>0$ on all nonzero eigenvalues across $\gamma\in[0,1]$
+    and $N\ge 2$, and periodic commutation $[H_N(\gamma),O^{(N)}_a]=0$.
+\end{definition}
+
+\begin{lemma}[Uniform gap and canonical norm bounds for degenerate symmetric paths]
+    \label{lem:mpo_cap_block_symmetric_path_properties}
+    \lean{MPSTensor.MPOSymmetry.BlockMPOSymmetricGappedPath.exists_isGapped,
+        MPSTensor.MPOSymmetry.jointMixedEndpointParentInteraction_norm_le_one,
+        MPSTensor.MPOSymmetry.jointMixedEndpointParentInteraction_groundSpace_finrank}
+    \leanok
+    \uses{def:mpo_cap_block_symmetric_path,lem:mpo_joint_mixed_path_gap}
+    Whenever $s>0$, every degenerate-ground-space symmetric gapped path has
+    nonzero zero-energy kernel and is uniformly gapped at energy $0$ with gap
+    $\delta$ for all $\gamma\in[0,1]$ and $N\ge 2$. Moreover, the continuous
+    extended interaction of the arbitrary-alphabet joint mixed path satisfies
+    $\|h^{\mathrm{ext}}_\gamma\|\le 1$ and $\dim\ker H_N(\gamma)=s$ across
+    $[0,1]$ and all $N\ge 2$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_block_symmetric_path,lem:mpo_joint_mixed_path_gap}
+    Positivity of $s=\dim\ker H_N(\gamma)$ provides a nonzero ground state at
+    energy $0$, so the uniform spectral lower bound $\delta>0$ on nonzero
+    eigenvalues directly yields the uniform spectral gap. For the joint mixed
+    path, each extended interaction is an orthogonal projection of operator
+    norm at most $1$ whose periodic kernel dimension $s$ follows from
+    Lemma~\ref{lem:mpo_joint_mixed_path_gap}.
+\end{proof}
+
+\begin{theorem}[Scoped phase classification of block-injective symmetric states]
+    \label{thm:mpo_cap_block_injective_phase_classification}
+    \lean{MPSTensor.MPOSymmetry.blockInjective_mpo_phase_sufficiency_of_dualGauge,
+        MPSTensor.MPOSymmetry.blockInjective_mpo_phase_sufficiency_of_unitaryGaugeEquiv,
+        MPSTensor.MPOSymmetry.blockInjective_mpo_phase_classification_scoped_capstone}
+    \leanok
+    \uses{def:mpo_cap_block_symmetric_path,lem:mpo_cap_block_symmetric_path_properties,lem:mpo_cap_joint_slice_adjoint,lem:mpo_cap_joint_dual_gauge,lem:mpo_joint_mixed_path_gap,lem:mpo_cap_fixed_bond_necessity,lem:mpo_action_l_matrix_gauge_alignment}
+    Let $A_0,A_1$ be two simultaneously one-site spanning $s$-block state
+    families with positive block bond dimensions $D_{0,x},D_{1,x}>0$ and
+    arbitrary physical alphabets $\C^{d_0},\C^{d_1}$, acted on exactly by
+    endpoint operator families $(O_0,O_1)$ with common fusion algebra
+    $(N_{ab}^c)$ and block action multiplicities $M_{a,x}^y$ (with no physical
+    sector-separation assumption).
+    \begin{enumerate}
+        \item \emph{Dual-gauge sufficiency:} if the raw action $L$-matrices
+              agree and a dual-label map supplies multi-block slice-adjoint
+              gauge data~(\ref{eq:mpo_cap_block_gauge_adjoint}), then the
+              joint-polar-compressed common family $\{J_a\}$ has exact block
+              action on the interpolation, satisfies the fusion algebra
+              $(N_{ab}^c)$, admits a degenerate-ground-space symmetric gapped
+              path of degeneracy $s$ given by the continuous extended
+              interaction on $[0,1]$, and commutes periodically with the
+              uniformly gapped literal canonical parent Hamiltonian across
+              $[0,1]$ and $N\ge 2$.
+        \item \emph{Unitary gauge-equivalence sufficiency from joint scalar
+                  Gram:} if both endpoints satisfy nonzero joint scalar
+              physical Gram identities with invertible physical-adjoint bond
+              similarities $O_{p,a}^\dagger=G_{p,a}O_{p,\bar a}H_{p,a}$
+              ($G_{p,a}H_{p,a}=\Id$ and $H_{p,a}G_{p,a}=\Id$),
+              dimension-preserving non-empty transitions
+              ($M_{\bar a,x}^y>0\implies D_{p,y}=D_{p,x}$),
+              proportional-to-adjoint action maps with nonzero scalars
+              $\rho_{p,a}\neq 0$, a self-dual unit channel $e=\bar e$ with
+              $\chi_{p,e}=1$ acting as the identity on every block with
+              unit-channel fusion caps proportional to $H_{p,a}^{\mathsf T}$ by
+              nonzero scalars $\kappa_{p,a}\neq 0$, and unitarily
+              action-multiplicity gauge-equivalent action $L$-matrices, then
+              there exist unitarily regauged exact action maps
+              $(V^{\prime A}_1,W^{\prime A}_1)$ for $A_1$ realizing all
+              conclusions of~(1).
+        \item \emph{Multi-block fixed-bond differentiable necessity:} along any
+              open preconnected differentiable fixed-bond path of individually
+              injective, pairwise gauge-phase-inequivalent block families
+              satisfying~(\ref{eq:mpo_cap_deriv_span}), the multi-block action
+              $L$-matrices at any two points satisfy action-multiplicity gauge
+              equivalence~(\ref{eq:mpo_cap_l_regauge})~\cite{gap:glm23_mpo_symmetric_mps_scope,gap:glm23_block_injective_mixed_path}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_cap_block_symmetric_path,lem:mpo_cap_block_symmetric_path_properties,lem:mpo_cap_joint_slice_adjoint,lem:mpo_cap_joint_dual_gauge,lem:mpo_joint_mixed_path_gap,lem:mpo_cap_fixed_bond_necessity,lem:mpo_action_l_matrix_gauge_alignment}
+    Claim~(1) combines Lemma~\ref{lem:mpo_joint_mixed_path_gap},
+    Lemma~\ref{lem:mpo_cap_joint_dual_gauge}, and
+    Lemma~\ref{lem:mpo_cap_block_symmetric_path_properties}. For~(2), unitary
+    regauging via Lemma~\ref{lem:mpo_action_l_matrix_gauge_alignment} aligns
+    the action $L$-matrices while preserving the proportional-to-adjoint action
+    relation. Because $\chi_{1,e}=1$ and each block has a unit-channel
+    self-transition, dimension counting on $O_{1,e}\cdot A_{1,x}$ forces
+    $M_{e,x}^x=1$ and $M_{e,x}^y=0$ for $y\neq x$, so each unit-channel gauge
+    $U_{e,x,x}$ is a unimodular scalar $u_e(x)$. Evaluating the aligned
+    $(e,e)$ action $L$-matrix on block $x$ shows that $u_e(x)$ is independent
+    of $x$; applying Lemma~\ref{lem:mpo_cap_joint_slice_adjoint} then
+    constructs multi-block slice-adjoint gauge
+    data~(\ref{eq:mpo_cap_block_gauge_adjoint}) for every label $a$,
+    reducing~(2) to~(1). Claim~(3) is Lemma~\ref{lem:mpo_cap_fixed_bond_necessity}.
 \end{proof}

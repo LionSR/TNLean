@@ -36,7 +36,7 @@ gives
 \begin{align}
     \sum_c N_{ab}^c M_{c,x}^y & =\sum_z M_{b,x}^z M_{a,z}^y .
     \label{eq:glm23_nimrep}
-\end{align}
+\end{align}%
 \footnote{Source traceability: line 361 for
     (\ref{eq:glm23_fusion}); lines 458--460 for the multiplicities; lines
     491--492 for associativity; lines 564--565 for
@@ -559,64 +559,91 @@ affine attachments. Concatenating the reversed left attachment, the enlarged
 mixed path, and the right attachment yields a single continuous, uniformly
 gapped, unique-ground-state, MPO-symmetric path on $[0,1]$ joining the actual
 embedded canonical endpoint parents; under the multiplicity-one scalar-Gram
-criterion or the arbitrary-multiplicity unit-channel $L$-matrix criterion,
-together with one-site injectivity of the polar-compressed endpoint operators,
-the common fusing operators are respectively one-site or three-site injective
-(hence normal). Combined with fixed-bond differentiable necessity for
-single-block action $L$-matrices, this establishes a scoped injective phase
-classification.\footnote{
+criterion (now upgraded directly to action-multiplicity gauge equivalence) or
+the arbitrary-multiplicity unit-channel $L$-matrix criterion (now upgraded to
+unitary action-multiplicity gauge equivalence), together with one-site
+injectivity of the polar-compressed endpoint operators, the common fusing
+operators are respectively one-site or three-site injective (hence normal).
+Combined with fixed-bond differentiable necessity for single-block action
+$L$-matrices packaged in the exact same gauge-equivalence relation, this closes
+the raw-equality versus gauge-equivalence mismatch between sufficiency and
+necessity in the scoped injective phase classification.\footnote{
     \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/ArbitraryPhysicalMixedParentCommutation};
     \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalEndpointAttachment_commute_mpo_of_union},
     \leanid{MPSTensor.MPOSymmetry.isNBlkInjective_arbitraryPhysicalMixedMPO_three},
     and \leanid{MPSTensor.MPOSymmetry.isInjective_arbitraryPhysicalMixedMPO_of_multiplicity_one},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/EndpointAttachmentCommutation};
+    \leanid{MPOTensor.exists_actionLMatrixGaugeEquiv_of_hasDerivAt},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/ActionLMatrixGaugeEquiv};
     \leanid{MPSTensor.MPOSymmetry.arbitraryPhysicalMixedCanonicalParentPath},
+    \leanid{MPSTensor.MPOSymmetry.exists_singleBlock_actionLMatrixGaugeEquiv_of_hasDerivAt},
     \leanid{MPSTensor.MPOSymmetry.exists_singleBlock_actionLMatrix_regauge_of_hasDerivAt},
     \leanid{MPSTensor.MPOSymmetry.injective_mpo_phase_sufficiency_of_scalarGram},
     \leanid{MPSTensor.MPOSymmetry.injective_mpo_phase_sufficiency_of_fusion_lMatrix},
-    and \leanid{MPSTensor.MPOSymmetry.injective_mpo_phase_classification_scoped_capstone},
+    \leanid{MPSTensor.MPOSymmetry.injective_mpo_phase_classification_scoped_capstone},
+    and \leanid{MPSTensor.MPOSymmetry.injective_mpo_phase_classification_gaugeEquiv_capstone},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/InjectivePhaseCapstone}.}
 Section~5 does not supply the adjoint closure of the mixed two-site boundary
 range, and an explicit non-unitary involutive symmetry satisfying all of its
 other data shows that the canonical parent need not commute; see
-\texttt{glm23\_mixed\_path\_parent\_commutation.tex}. The unrestricted
+\path{docs/paper-gaps/glm23_mixed_path_parent_commutation.tex}. The unrestricted
 source-faithful symmetric path and continuous or varying-bond necessity
 remain open.
 
 For the block-injective construction for degenerate ground spaces
 (lines 1695 onwards), the exact action and fusion of the common operators,
-exact periodic ground space, continuous ground-space projection, and uniform
-closed-interval periodic spectral gap are formalized without physical
+exact $s$-fold periodic ground space, continuous ground-space projection, and
+uniform closed-interval periodic spectral gap are formalized without physical
 sector separation, and periodic commutation of both the literal canonical
 parent Hamiltonian and the continuous extended periodic Hamiltonian with the
 common operators is proved under union adjoint closure or multi-block
 gauge-covariant slice-adjoint data (both before and after joint polar
-compression); see
-\texttt{glm23\_block\_injective\_mixed\_path.tex}.\footnote{
+compression). Under joint scalar physical Gram matrices with
+dimension-preserving non-empty transitions, proportional-to-adjoint action
+maps, and unit-channel fusion-cap alignment, multi-block slice-adjoint gauge
+data are derived constructively from unitary $L$-matrix gauge equivalence and
+combined with multi-block fixed-bond differentiable necessity into a scoped
+block-injective phase-classification capstone; see
+\path{docs/paper-gaps/glm23_block_injective_mixed_path.tex}.\footnote{
     \leanid{MPSTensor.MPOSymmetry.jointPolar_mixedPath_action_fusion_groundSpace_and_uniform_gap},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedPathGap};
     \leanid{MPSTensor.MPOSymmetry.hamiltonian_jointMixedEndpointParentInteraction_commute_mpo_of_union},
     \leanid{MPSTensor.MPOSymmetry.DualBlockEndpointGaugeData},
     and \leanid{MPSTensor.MPOSymmetry.jointPolar_mixedPath_commute_mpo_of_dual_gauge},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedParentCommutation}.}
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedParentCommutation};
+    \leanid{MPSTensor.MPOSymmetry.blockSliceAdjointM},
+    \leanid{MPSTensor.MPOSymmetry.blockSliceAdjointN},
+    \leanid{MPSTensor.MPOSymmetry.dualBlockEndpointGaugeData_of_jointScalarGram_of_smul},
+    \leanid{MPSTensor.MPOSymmetry.blockActionLMatrix_eq_smul_blockSliceAdjointM},
+    and \leanid{MPSTensor.MPOSymmetry.dualBlockEndpointGaugeData_of_blockActionLMatrix},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockSliceAdjoint};
+    \leanid{MPSTensor.MPOSymmetry.BlockMPOSymmetricGappedPath},
+    \leanid{MPSTensor.MPOSymmetry.blockInjective_mpo_phase_sufficiency_of_dualGauge},
+    \leanid{MPSTensor.MPOSymmetry.blockInjective_mpo_phase_sufficiency_of_unitaryGaugeEquiv},
+    and \leanid{MPSTensor.MPOSymmetry.blockInjective_mpo_phase_classification_scoped_capstone},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/BlockInjectivePhaseCapstone}.}
 
 \section{Elimination plan}
 
 The completed exact arbitrary-boundary reconstruction, multiplicity F/L
-comparisons, joint gauge law, single-block obstruction, exact one-channel
-group adapter, scoped injective phase classification, and block-injective
-path gap and conditional commutation results provide the formalized core of
-Sections~2--5. Keep the already proved scalar group and fusion-ring results
-as separate reusable inputs.
+comparisons, joint gauge law (resolving
+\path{docs/paper-gaps/glm23_multiplicity_l_indices.tex}), single-block
+obstruction, exact one-channel group reduction, arbitrary-multiplicity active and
+nonunital enlarged weak-Hopf realizations
+(\path{docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex}), gauge-equivalent
+scoped injective phase classification, and scoped block-injective phase
+classification provide the formalized core of Sections~2--5. Keep the already
+proved scalar group and fusion-ring results as separate reusable inputs.
 
-The remaining open obligations concern weak-Hopf realization,
-represented-unit support, and canonical-integral symmetrization
-(\path{docs/paper-gaps/glm23_wha_parent_completion.tex},
+The remaining open obligations concern non-scalar physical Gram obstructions to
+mixed-path adjoint closure and weak-Hopf realization
+(\path{docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex},
 \path{docs/paper-gaps/glm23_mixed_path_parent_commutation.tex}),
 unrestricted phase necessity along continuous or varying-bond Hamiltonian
-paths, and remaining exact examples and completeness claims in Section~6.
-Each retains its own source hypotheses and correction notes.
+paths, general fusion-category Ocneanu rigidity, and remaining exact examples
+and completeness claims in Section~6. Each retains its own source hypotheses
+and correction notes.
 
 \bibliographystyle{alpha}
 \bibliography{references}
