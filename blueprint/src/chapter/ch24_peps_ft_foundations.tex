@@ -380,7 +380,7 @@ injectivity condition together with the local inverse it provides.
     \label{lem:peps_tile_window_measurements}
     \lean{TNLean.PEPS.Approximation.ShiftedTiling.windowOn,TNLean.PEPS.Approximation.ShiftedTiling.card_windowOn_le,TNLean.PEPS.Approximation.ShiftedTiling.tileMeasurement,TNLean.PEPS.Approximation.ShiftedTiling.exists_tileMeasurement}
     \leanok
-    \uses{lem:peps_shifted_partition_register}
+    \uses{lem:peps_shifted_partition_register,lem:peps_shifted_window_data}
     Fix $m>0$, $w<m$, and indices for a rectangle of shift $t$.
     Intersect its data sites with every integer translate
     of a width-$w$ square. Each intersection has at most $w^2$ sites.
@@ -399,7 +399,7 @@ injectivity condition together with the local inverse it provides.
     \label{thm:peps_purified_tile}
     \lean{TNLean.PEPS.Approximation.exists_gram_on_register,TNLean.PEPS.Approximation.exists_unit_purification_on_register,TNLean.PEPS.Approximation.ShiftedTiling.rank_le_register_capacity,TNLean.PEPS.Approximation.ShiftedTiling.exists_lowRank_tile_data,TNLean.PEPS.Approximation.ShiftedTiling.exists_purified_tile}
     \leanok
-    \uses{lem:peps_local_rank_reduction,lem:peps_tile_window_measurements,lem:peps_shifted_partition_register}
+    \uses{lem:peps_local_rank_reduction,lem:peps_tile_window_measurements,lem:peps_shifted_partition_register,lem:peps_shifted_window_data}
     Suppose $q\geq2$, $w\geq1$ and $m\geq8w$. For the data sites $B$ and
     register sites $P$ of any tile, there is one unit vector on the
     configurations of $B$ and $P$ whose data state agrees with the target
