@@ -9,6 +9,8 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.Symmetry.MPOSymmetry.Fusion
 
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRing
+import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRingDuality
+import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRingEquiv
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Basic
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ClosedFusion
@@ -17,6 +19,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionTensors
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.GroupAction
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.GroupFusion
+import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.GroupFusionAlgebra
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.IntegerFusion
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.IntegerNIMRep
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3Classification

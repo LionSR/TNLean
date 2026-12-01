@@ -1387,13 +1387,29 @@ fusion ring.
         MPOTensor.FusionRing.basis,
         MPOTensor.FusionRing.basis_unit,
         MPOTensor.FusionRing.mul_apply,
+        MPOTensor.FusionRing.ext,
+        MPOTensor.FusionRing.coeffAddHom,
+        MPOTensor.FusionRing.coeffAddHom_apply,
+        MPOTensor.FusionRing.zero_apply,
+        MPOTensor.FusionRing.add_apply,
+        MPOTensor.FusionRing.neg_apply,
+        MPOTensor.FusionRing.sub_apply,
+        MPOTensor.FusionRing.zsmul_apply,
+        MPOTensor.FusionRing.nsmul_apply,
+        MPOTensor.FusionRing.sum_apply,
+        MPOTensor.FusionRing.basis_apply,
+        MPOTensor.FusionRing.one_apply,
+        MPOTensor.FusionRing.basis_mul,
+        MPOTensor.FusionRing.eq_sum_basis,
         MPOTensor.IsFusionRing.integerFusionRing}
     \leanok
     \uses{def:mposym_integer_fusion, def:mposym_fusion_ring}
     For fusion data on a finite label set $I$ as in
     Definition~\ref{def:mposym_fusion_ring}, the associated integer ring
-    has underlying additive group $\Z^{(I)}$, the convolution product
-    and unit $[e]$.
+    has underlying additive group $\Z^{(I)}$, the convolution product, and
+    unit $[e]$. Its distinguished basis elements $[a]$ satisfy
+    $[a][b]=\sum_c N_{ab}^c[c]$, and every element expands uniquely as
+    $u=\sum_a u_a[a]$.
 \end{definition}
 
 \begin{lemma}[Faithful regular action and the ring laws]%
@@ -1403,13 +1419,18 @@ fusion ring.
         MPOTensor.IsFusionRing.integerNIMRepEval_injective,
         MPOTensor.IsFusionRing.integerFusionMul_assoc,
         MPOTensor.IsFusionRing.integerFusionMul_one_left,
-        MPOTensor.IsFusionRing.integerFusionMul_one_right}
+        MPOTensor.IsFusionRing.integerFusionMul_one_right,
+        MPOTensor.FusionRing.regularHom,
+        MPOTensor.FusionRing.regularHom_basis,
+        MPOTensor.FusionRing.regularHom_injective}
     \leanok
     \uses{def:mposym_fusion_ring, def:mposym_integer_based_ring,
         thm:mposym_integer_fusion_eval, thm:mposym_integer_nimrep}
     The regular action has matrices $L_a(c,b)=N_{ab}^c$.
     Its integer extension $L_u$ satisfies $L_u(c,e)=u_c$ and is therefore
-    injective. Convolution is associative and $[e]$ is its two-sided unit.
+    injective. Convolution is associative and $[e]$ is its two-sided unit,
+    so $u\mapsto L_u$ is a faithful unital ring homomorphism
+    $\Z^{(I)}\to\operatorname{Mat}_I(\Z)$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -1418,7 +1439,8 @@ fusion ring.
     $L_{uv}=L_uL_v$. Also
     $L_u(c,e)=\sum_a u_aN_{ae}^c=u_c$ and $L_e=1$.
     Injectivity transports matrix associativity and both unit laws to
-    integer combinations.
+    integer combinations, making $u\mapsto L_u$ an injective unital ring
+    homomorphism.
 \end{proof}
 
 \begin{lemma}[Extension of fusion representations]%
@@ -1447,6 +1469,253 @@ fusion ring.
     multiplicative evaluation, and preservation of the unit from $f_e=1$.
     For multiplicity matrices use $\rho_a(y,x)=M_{a,x}^y$ and the explicit
     unit condition. For a character use its defining product and unit identities.
+\end{proof}
+
+\begin{lemma}[Universal property and representation equivalences]%
+    \label{lem:mposym_based_ring_universal}
+    \lean{MPOTensor.FusionRing.ringHom_apply,
+        MPOTensor.FusionRing.ringHom_ext_basis,
+        MPOTensor.FusionRing.ringHom_eq_lift,
+        MPOTensor.FusionRing.liftEquiv,
+        MPOTensor.FusionRing.liftEquiv_apply,
+        MPOTensor.FusionRing.liftEquiv_symm_apply,
+        MPOTensor.FusionRing.isFusionCharacter_of_ringHom,
+        MPOTensor.FusionRing.characterEquivRingHom,
+        MPOTensor.FusionRing.characterEquivRingHom_apply,
+        MPOTensor.FusionRing.characterEquivRingHom_symm_apply,
+        MPOTensor.FusionRing.isFusionCharacter_natCast,
+        MPOTensor.FusionRing.natCharacterEquivNonnegRingHom,
+        MPOTensor.FusionRing.natCharacterEquivNonnegRingHom_apply_basis,
+        MPOTensor.FusionRing.natCharacterEquivNonnegRingHom_symm_apply,
+        MPOTensor.FusionRing.nimRepOfRingHom,
+        MPOTensor.FusionRing.nimRepOfRingHom_spec,
+        MPOTensor.FusionRing.isNIMRep_nimRepOfRingHom,
+        MPOTensor.FusionRing.nimRepOfRingHom_unit,
+        MPOTensor.FusionRing.nimRepEquivRingHom,
+        MPOTensor.FusionRing.nimRepEquivRingHom_apply,
+        MPOTensor.FusionRing.nimRepEquivRingHom_symm_apply}
+    \leanok
+    \uses{def:mposym_integer_based_ring,thm:mposym_integer_based_ring_lift}
+    Every unital ring homomorphism $\phi\colon\Z^{(I)}\to R$ into a unital
+    ring $R$ satisfies $\phi(u)=\sum_a u_a\phi([a])$ and is uniquely
+    determined by its values on the basis elements $[a]$. Consequently:
+    \begin{enumerate}
+        \item families $(f_a)_{a\in I}$ in $R$ with $f_e=1$ and
+              $f_af_b=\sum_cN_{ab}^cf_c$ correspond bijectively to unital
+              ring homomorphisms $\Z^{(I)}\to R$;
+        \item fusion characters with values in a unital ring $R$ correspond
+              bijectively to unital ring homomorphisms $\Z^{(I)}\to R$, and
+              fusion characters with values in $\N$ correspond bijectively to
+              unital ring homomorphisms $\Z^{(I)}\to\Z$ taking nonnegative
+              values on every $[a]$;
+        \item nonnegative integer representations $M$ on a finite set $K$
+              satisfying the explicit unit condition $M_{e,x}^y=\delta_{xy}$
+              correspond bijectively to unital ring homomorphisms
+              $\rho\colon\Z^{(I)}\to\operatorname{Mat}_K(\Z)$ whose basis
+              images have nonnegative entries, via
+              $\rho([a])_{y,x}=M_{a,x}^y$.
+    \end{enumerate}
+    % Source anchor: arXiv:2203.12563, lines 564--565 (transposed orientation
+    %   of NIM-reps); universal property and packaged equivalences are project
+    %   results.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:mposym_integer_based_ring_lift,thm:mposym_integer_nimrep}
+    Expanding $u=\sum_a u_a[a]$ and applying additivity of $\phi$ gives
+    $\phi(u)=\sum_a u_a\phi([a])$, so two ring homomorphisms agreeing on all
+    $[a]$ coincide and every $\phi$ equals the lift of $a\mapsto\phi([a])$.
+    Evaluating $\phi$ on $[e]=1$ and $[a][b]=\sum_c N_{ab}^c[c]$ yields the
+    inverse restriction for general families and for ring-valued characters;
+    for $\N$-valued characters, nonnegativity on each $[a]$ identifies
+    integer values with natural numbers. For matrix homomorphisms
+    $\rho\colon\Z^{(I)}\to\operatorname{Mat}_K(\Z)$ with nonnegative basis
+    entries, setting $M_{a,x}^y=\rho([a])_{y,x}\in\N$ recovers the transposed
+    action matrices and, by Lemma~\ref{thm:mposym_integer_nimrep}, satisfies
+    both (\ref{eq:mpo_nimrep}) and $M_{e,x}^y=\delta_{xy}$.
+\end{proof}
+
+\begin{lemma}[Frobenius reciprocity and duality of structure constants]%
+    \label{lem:mposym_fusion_ring_frobenius}
+    \lean{MPOTensor.IsFusionRing.dual_unit,
+        MPOTensor.IsFusionRing.dual_injective,
+        MPOTensor.IsFusionRing.dual_eq_iff,
+        MPOTensor.IsFusionRing.frobenius_right,
+        MPOTensor.IsFusionRing.frobenius_left,
+        MPOTensor.IsFusionRing.isTransposeDual,
+        MPOTensor.IsFusionRing.fusionMatrix_dual,
+        MPOTensor.IsFusionRing.perronFrobeniusDim_dual}
+    \leanok
+    \uses{def:mposym_fusion_ring,def:mposym_pf_dimension,def:mposym_dual_nimrep}
+    In a fusion ring, the unit label is self-dual ($e^*=e$) and the structure
+    constants satisfy Frobenius reciprocity,
+    \begin{align}
+        N_{ab}^c & =N_{cb^*}^a=N_{a^*c}^b.
+        \label{eq:mposym_frobenius_reciprocity}
+    \end{align}
+    Hence the regular action is dual, $N_{a^*}=N_a^{\mathsf T}$, and dual
+    labels have equal Perron--Frobenius dimensions, $d_{a^*}=d_a$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Since $1=N_{ee}^e=\delta_{e,e^*}$, we have $e^*=e$. Comparing the
+    coefficient of $e$ in $(a\times b)\times c^*$ and $a\times(b\times c^*)$
+    via associativity and $N_{xy}^e=\delta_{y,x^*}$ gives
+    $N_{ab}^c=N_{bc^*}^{a^*}$, and product reversal under duality yields
+    $N_{bc^*}^{a^*}=N_{cb^*}^a$. Applying product reversal, the right
+    identity, and product reversal again gives $N_{ab}^c=N_{a^*c}^b$. Reading
+    this in matrix entries gives $N_{a^*}=N_a^{\mathsf T}$, and invariance of
+    the spectral radius under transposition gives $d_{a^*}=d_a$.
+\end{proof}
+
+\begin{lemma}[Duality anti-involution, trace positivity, and dual representations]%
+    \label{lem:mposym_based_ring_duality}
+    \lean{MPOTensor.FusionRing.dualPerm,
+        MPOTensor.FusionRing.dualPerm_apply,
+        MPOTensor.FusionRing.dualPerm_symm,
+        MPOTensor.FusionRing.instStarCarrier,
+        MPOTensor.FusionRing.star_apply,
+        MPOTensor.FusionRing.star_basis,
+        MPOTensor.FusionRing.instStarRingCarrier,
+        MPOTensor.FusionRing.starRingEquiv_basis,
+        MPOTensor.FusionRing.mul_apply_unit,
+        MPOTensor.FusionRing.mul_apply_unit_comm,
+        MPOTensor.FusionRing.star_apply_unit,
+        MPOTensor.FusionRing.star_mul_apply_unit,
+        MPOTensor.FusionRing.mul_star_apply_unit,
+        MPOTensor.FusionRing.star_mul_self_apply_unit,
+        MPOTensor.FusionRing.star_mul_self_apply_unit_nonneg,
+        MPOTensor.FusionRing.star_mul_self_apply_unit_eq_zero,
+        MPOTensor.FusionRing.instIsProperStarCarrier,
+        MPOTensor.FusionRing.constants_eq_basis_mul_star_unit,
+        MPOTensor.FusionRing.map_star_of_basis,
+        MPOTensor.FusionRing.nimRepHom_map_star_iff,
+        MPOTensor.FusionRing.regularHom_map_star,
+        MPOTensor.FusionRing.dualNimRepEquivStarAlgHom,
+        MPOTensor.FusionRing.dualNimRepEquivStarAlgHom_apply_basis}
+    \leanok
+    \uses{def:mposym_integer_based_ring,def:mposym_dual_nimrep,lem:mposym_based_ring_universal}
+    Defining $(u^*)_a=u_{a^*}$ gives an involutive ring anti-automorphism
+    $u\mapsto u^*$ of $\Z^{(I)}$ with $[a]^*=[a^*]$ and $1^*=1$. The unit
+    coefficient satisfies $(uv)_e=(vu)_e=\sum_a u_a v_{a^*}$,
+    $(u^*)_e=u_e$, $N_{ab}^c=([a][b][c]^*)_e$, and the positive-definite
+    orthonormality relation
+    \begin{align}
+        (u^*v)_e & =(uv^*)_e=\sum_{a\in I}u_a v_a, &
+        (u^*u)_e & =\sum_{a\in I}u_a^2\ge0,
+        \label{eq:mposym_based_ring_positivity}
+    \end{align}
+    with $(u^*u)_e=0$ if and only if $u=0$; in particular $u^*u=0$ implies
+    $u=0$. Under Lemma~\ref{lem:mposym_based_ring_universal}, a unital
+    nonnegative integer representation $M$ satisfies the duality condition
+    $M_{a^*}=M_a^{\mathsf T}$ if and only if its matrix homomorphism
+    $\rho\colon\Z^{(I)}\to\operatorname{Mat}_K(\Z)$ satisfies
+    $\rho(u^*)=\rho(u)^{\mathsf T}$ for all $u$; these dual representations
+    correspond bijectively to unital $*$-homomorphisms
+    $\Z^{(I)}\to\operatorname{Mat}_K(\Z)$ with nonnegative basis entries. The
+    regular representation is a faithful $*$-homomorphism.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mposym_fusion_ring_frobenius,lem:mposym_based_ring_universal,thm:mposym_integer_based_ring_regular}
+    Involutivity and additivity follow coordinatewise from $(a^*)^*=a$, and
+    reindexing the convolution sum by the duality involution together with
+    $N_{b^*a^*}^{c^*}=N_{ab}^c$ gives $(uv)^*=v^*u^*$. Substituting
+    $N_{ab}^e=\delta_{b,a^*}$ into $(uv)_e$ gives $\sum_a u_a v_{a^*}$, from
+    which symmetry, (\ref{eq:mposym_based_ring_positivity}), and vanishing of
+    $u^*u$ follow immediately because a sum of integer squares vanishes only
+    when every term vanishes. For a ring homomorphism into a $*$-ring,
+    compatibility with $*$ on all $u=\sum_a u_a[a]$ is equivalent to
+    compatibility on each $[a]$; for matrix representations with
+    $\rho([a])_{y,x}=M_{a,x}^y$, this reads $M_{a^*,x}^y=M_{a,y}^x$. The
+    regular case follows from Lemma~\ref{lem:mposym_fusion_ring_frobenius}.
+\end{proof}
+
+\begin{lemma}[Group fusion rings and the integral group ring]%
+    \label{lem:mposym_group_fusion_algebra}
+    \lean{MPOTensor.groupFusion,
+        MPOTensor.groupFusion_apply,
+        MPOTensor.isFusionRing_groupFusion,
+        MPOTensor.groupFusionRing,
+        MPOTensor.groupFusionRing_constants,
+        MPOTensor.groupFusionRing_unit,
+        MPOTensor.groupFusionRing_dual,
+        MPOTensor.groupFusionRingEquiv,
+        MPOTensor.groupFusionRingEquiv_coeff,
+        MPOTensor.groupFusionRingEquiv_symm_apply,
+        MPOTensor.groupFusionRingEquiv_basis,
+        MPOTensor.groupFusionRingEquiv_symm_single_one,
+        MPOTensor.groupFusionRingEquiv_star,
+        MPOTensor.groupFusionRingEquiv_star_basis,
+        MPOTensor.monoidAlgebra_mapDomain_inv_mul,
+        MPOTensor.groupFusionCharacterEquivMonoidHom,
+        MPOTensor.groupFusionCharacterEquivMonoidHom_apply,
+        MPOTensor.monoidAlgebraRingHomEquivMonoidHom,
+        MPOTensor.monoidAlgebraRingHomEquivMonoidHom_apply,
+        MPOTensor.groupFusionCharacter_comp_ringEquiv_symm,
+        MPOTensor.groupFusionCharacterEquivMonoidAlgebraHom,
+        MPOTensor.groupFusionCharacterEquivMonoidAlgebraHom_apply,
+        MPOTensor.permNIMRep,
+        MPOTensor.integerNIMRepMatrix_permNIMRep,
+        MPOTensor.isNIMRep_permNIMRep,
+        MPOTensor.permNIMRep_unit,
+        MPOTensor.isTransposeDual_permNIMRep,
+        MPOTensor.isTransposeDual_of_isNIMRep_groupFusion,
+        MPOTensor.groupPermHomEquivNIMRep,
+        MPOTensor.groupPermHom_nimRepHom_comp_ringEquiv_symm,
+        MPOTensor.groupPermHomEquivMonoidAlgebraHom,
+        MPOTensor.groupPermHomEquivMonoidAlgebraHom_apply,
+        MPOTensor.groupPermHom_monoidAlgebra_map_inv,
+        MPOTensor.GroupFamily.mpoMonoidAlgebraHom,
+        MPOTensor.GroupFamily.mpoMonoidAlgebraHom_single_one,
+        MPOTensor.GroupFamily.mpoFusionRingHom,
+        MPOTensor.GroupFamily.mpoFusionRingHom_basis}
+    \leanok
+    \uses{def:mposym_integer_based_ring,lem:mposym_based_ring_duality,thm:mpo_symmetry_group_action}
+    For a finite group $G$, the structure constants $N_{gh}^k=\delta_{k,gh}$
+    with unit $1$ and duality $g\mapsto g^{-1}$ form a fusion ring whose
+    integer ring is canonically isomorphic as a ring to the integral group
+    ring $\Z[G]$, taking $[g]$ to $g$ and intertwining the duality
+    anti-involution $u\mapsto u^*$ with the linear extension of
+    $g\mapsto g^{-1}$. Under this isomorphism:
+    \begin{enumerate}
+        \item fusion characters of the group rule in a unital ring $R$
+              correspond bijectively to multiplicative homomorphisms
+              $G\to R$ and to unital ring homomorphisms $\Z[G]\to R$;
+        \item permutation representations $\pi\colon G\to\operatorname{Sym}(K)$
+              correspond bijectively to unital nonnegative integer
+              representations of the group fusion rule on $K$ (every such
+              representation is automatically dual) and to unital ring
+              homomorphisms $\Z[G]\to\operatorname{Mat}_K(\Z)$ with
+              nonnegative entries on group elements, intertwining
+              $g\mapsto g^{-1}$ with matrix transposition;
+        \item periodic operators of a group family with
+              $O_g^{(N)}O_h^{(N)}=O_{gh}^{(N)}$ and $O_1^{(N)}=\Id$ extend to
+              unital ring homomorphisms from $\Z[G]$ and from the integer
+              group fusion ring into the chain operator algebra.
+    \end{enumerate}
+    % Source anchor: arXiv:2203.12563, lines 660 and 683.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mposym_based_ring_universal,lem:mposym_based_ring_duality,thm:mpo_symmetry_group_action}
+    Associativity, the unit laws, $(g^{-1})^{-1}=g$,
+    $gh=1\Leftrightarrow h=g^{-1}$, and $(gh)^{-1}=h^{-1}g^{-1}$ verify the
+    fusion-ring axioms. Identifying coefficients gives a ring isomorphism
+    between $\Z^{(G)}$ and $\Z[G]$ sending $[g]$ to $g$, because both
+    products have $c$-coefficient $\sum_{ab=c}u_av_b$, and sending $u^*$ to
+    the image of $u$ under $g\mapsto g^{-1}$. For the group rule, the
+    character equation collapses to $\chi(g)\chi(h)=\chi(gh)$, giving the
+    bijection with multiplicative homomorphisms $G\to R$ and hence with
+    unital ring homomorphisms $\Z[G]\to R$. Lemma~\ref{thm:mpo_symmetry_group_action}
+    identifies unital nonnegative integer representations with permutation
+    representations $\pi\colon G\to\operatorname{Sym}(K)$; the transposed
+    action matrix of $g$ is the permutation matrix of $\pi(g)$, whose
+    transpose is the permutation matrix of $\pi(g^{-1})$. Combining this with
+    Lemma~\ref{lem:mposym_based_ring_universal} gives the bijection with
+    nonnegative matrix homomorphisms out of $\Z[G]$. When $O_1^{(N)}=\Id$,
+    $g\mapsto O_g^{(N)}$ is a multiplicative homomorphism and lifts to
+    $\Z[G]$ and $\Z^{(G)}$.
 \end{proof}
 
 \begin{lemma}[Positive regular element of a fusion ring]%
@@ -1482,12 +1751,52 @@ fusion ring.
     $d_ar_a=\sum_br_bN_{ab}^a\geq r_eN_{ae}^a=r_e>0$.
 \end{proof}
 
+\begin{lemma}[Perron--Frobenius dimension as the unique positive homomorphism]%
+    \label{lem:mposym_pf_dim_hom}
+    \lean{MPOTensor.IsFusionRing.perronFrobeniusDim_unit,
+        MPOTensor.IsFusionRing.isFusionCharacter_perronFrobeniusDim,
+        MPOTensor.FusionRing.perronFrobeniusDimHom,
+        MPOTensor.FusionRing.perronFrobeniusDimHom_basis,
+        MPOTensor.FusionRing.perronFrobeniusDimHom_basis_pos,
+        MPOTensor.FusionRing.perronFrobeniusDimHom_map_star,
+        MPOTensor.FusionRing.eq_perronFrobeniusDimHom_of_pos,
+        MPOTensor.FusionRing.existsUnique_pos_real_ringHom}
+    \leanok
+    \uses{def:mposym_integer_based_ring,def:mposym_pf_dimension,lem:mposym_based_ring_duality}
+    In a fusion ring, the Perron--Frobenius dimensions satisfy $d_e=1$ and
+    $d_ad_b=\sum_cN_{ab}^cd_c$, hence extend to a unital ring homomorphism
+    $d\colon\Z^{(I)}\to\R$ with $d([a])=d_a>0$ and $d(u^*)=d(u)$. This is the
+    unique unital ring homomorphism $\Z^{(I)}\to\R$ taking strictly positive
+    values on every distinguished basis label.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:mposym_fusion_ring_regular,lem:mposym_fusion_ring_frobenius,lem:mposym_based_ring_universal,lem:mposym_based_ring_duality,lem:mposym_pf_dimension_positive}
+    Evaluating the regular-element relation of
+    Lemma~\ref{thm:mposym_fusion_ring_regular} at $a=c=e$ gives
+    $r_e=d_er_e$, hence $d_e=1$ since $r_e>0$. Computing
+    $\sum_{x,z}r_xN_{bx}^zN_{az}^e$ first by applying the regular-element
+    relation twice gives $d_ad_br_e$, and first by associativity
+    $\sum_zN_{bx}^zN_{az}^e=\sum_cN_{ab}^cN_{cx}^e$ gives
+    $\bigl(\sum_cN_{ab}^cd_c\bigr)r_e$; cancelling $r_e>0$ shows that
+    $a\mapsto d_a$ is a real fusion character, extending to
+    $d\colon\Z^{(I)}\to\R$ by Lemma~\ref{lem:mposym_based_ring_universal}.
+    Invariance under $*$ follows from $d_{a^*}=d_a$
+    (Lemma~\ref{lem:mposym_fusion_ring_frobenius}). Conversely, any ring
+    homomorphism $\phi\colon\Z^{(I)}\to\R$ positive on every $[a]$ restricts
+    to a positive real fusion character, hence satisfies $\phi([a])=d_a$ by
+    Lemma~\ref{lem:mposym_pf_dimension_positive} and coincides with $d$ by
+    Lemma~\ref{lem:mposym_based_ring_universal}.
+\end{proof}
+
 \begin{lemma}[A positive common eigenvector of a nonnegative integer representation]%
     \label{thm:mposym_nimrep_pos_eigenvector}
     \lean{MPOTensor.IsNIMRep.exists_pos_left_eigenvector,
-        MPOTensor.IsNIMRep.spectralRadius_eq_perronFrobeniusDim}
+        MPOTensor.IsNIMRep.spectralRadius_eq_perronFrobeniusDim,
+        MPOTensor.FusionRing.exists_pos_mulVec_eq_perronFrobeniusDimHom,
+        MPOTensor.FusionRing.spectralRadius_eq_perronFrobeniusDimHom_basis}
     \leanok
-    \uses{def:mposym_fusion_ring,def:fusion_character_nimrep,def:mposym_pf_dimension}
+    \uses{def:mposym_fusion_ring,def:fusion_character_nimrep,def:mposym_pf_dimension,lem:mposym_pf_dim_hom}
     Let $N$ be a fusion ring with unit $e$ and let $M_{a,x}^y$ be a
     nonnegative integer representation of it on a finite set $K$ with
     $M_{e,x}^y=\delta_{xy}$. Then there are positive numbers $v_x$ with
@@ -1495,15 +1804,19 @@ fusion ring.
         \sum_xv_xM_{a,x}^y & =d_a\,v_y
         \label{eq:mposym_nimrep_eigenvector}
     \end{align}
-    for all labels $a$ and all $y\in K$. If $K$ is nonempty, $d_a$ is the
-    spectral radius of the matrix $M_a$. No indecomposability of the
-    representation and no commutativity of the fusion ring is needed.
+    for all labels $a$ and all $y\in K$. Equivalently, for any unital ring
+    homomorphism $\rho\colon\Z^{(I)}\to\operatorname{Mat}_K(\Z)$ with
+    nonnegative basis entries, there is a strictly positive column vector
+    $v\in\R^K$ satisfying $\rho(u)v=d(u)v$ for every $u\in\Z^{(I)}$. If $K$
+    is nonempty, $d_a$ is the spectral radius of $M_a$ and of $\rho([a])$. No
+    indecomposability of the representation and no commutativity of the
+    fusion ring is needed.
     % Source anchor: arXiv:2203.12563, lines 1801--1803.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:mposym_fusion_ring_regular,lem:mposym_pf_dimension_positive}
+    \uses{thm:mposym_fusion_ring_regular,lem:mposym_pf_dimension_positive,lem:mposym_based_ring_universal}
     Let $r$ be as in Lemma~\ref{thm:mposym_fusion_ring_regular} and
     $S=\sum_br_bM_b$. By (\ref{eq:mpo_nimrep}),
     $M_bM_a=\sum_cN_{ab}^cM_c$, so
@@ -1511,7 +1824,12 @@ fusion ring.
     $v_y=\sum_xS_{xy}$ therefore satisfy (\ref{eq:mposym_nimrep_eigenvector}),
     and $v_y\geq r_eM_{e,y}^y=r_e>0$. A positive left eigenvector of the
     nonnegative matrix $M_a$ has the spectral radius as its eigenvalue, by
-    the argument of Lemma~\ref{lem:mposym_pf_dimension_positive}.
+    the argument of Lemma~\ref{lem:mposym_pf_dimension_positive}. For a
+    matrix homomorphism $\rho$ with nonnegative basis entries, extracting the
+    transposed multiplicities via Lemma~\ref{lem:mposym_based_ring_universal}
+    turns (\ref{eq:mposym_nimrep_eigenvector}) into $\rho([a])v=d_av$, which
+    extends linearly to every $u=\sum_a u_a[a]$, and transposition preserves
+    the spectral radius of $\rho([a])$.
 \end{proof}
 
 \begin{lemma}[Positive symmetric boundary state]%

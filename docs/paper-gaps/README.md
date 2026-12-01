@@ -879,13 +879,14 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   that the block-injective interpolation of Section 5 uses no commutation of
   the path Hamiltonians, so its exact action and fusion are formalized without
   adjoint closure, while any commutation statement inherits the one-block
-  counterexample. In the open interval the periodic ground space of the
-  two-site canonical parent is spanned by the linearly independent block
-  states, its projection is continuous, and compact subintervals have a gap
-  uniform over all ring lengths; the ground projections converge to the span
-  of the block states at the endpoints. The one-site injectivity of the common
-  operators fails already for one block; the endpoint Hamiltonians and the
-  derivation of sector-separated blocks remain open.
+  counterexample. For arbitrary (non-separated) local alphabets satisfying
+  simultaneous one-site spanning, `JointMixedPathGroundSpace.lean` and
+  `JointMixedPathGap.lean` identify the periodic ground space with
+  `span{|ψ_{A_x(γ)}⟩}`, prove continuity of its ground projection, and establish
+  a single uniform spectral gap over the entire closed interval `γ ∈ [0, 1]` and
+  all `N ≥ 2` for both the extended interaction and the literal canonical parent
+  Hamiltonian, alongside the polar-compressed action and fusion algebra.
+  MPO-Hamiltonian commutation under adjoint closure remains open.
 - `glm23_fibonacci_module_rank_scope.tex` records that the source's claim that
   the Fibonacci algebra has only the two-block invariant subspace is
   formalized for at most two blocks, where the nonnegative integer
