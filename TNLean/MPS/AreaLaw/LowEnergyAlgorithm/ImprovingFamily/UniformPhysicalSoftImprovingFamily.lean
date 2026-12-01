@@ -131,7 +131,7 @@ private theorem exists_uniform_physical_soft_polynomial_family
   (by
     exact (show Prop from
     let Msoft := 3 * t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) + 34
-    let xi := min 1 (tau * g ^ 2 / (20000 * (Msoft + g + 8)))
+    let xi := min (1 : ℝ) (tau * g ^ (2 : ℕ) / (20000 * (Msoft + g + 8)))
     let D := (m * k + 1) * (q * k) ^ (36 * ell + 4 * (k / ell))
     let Sbulk : Finset (Fin 5) := {0, 2, 4}
       let cuts : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, N + 1]
@@ -158,9 +158,9 @@ private theorem exists_uniform_physical_soft_polynomial_family
       let split := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
       let heatWeight := t * (2 : ℝ) ^ (m + 1)
       let clusterBase := 2 * (Real.exp (1 / 3 : ℝ) - 1)
-      let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ 2)) -
-        Real.log (Real.log (1 + xi / heatWeight))) / (-Real.log clusterBase)⌉₊
-      let bond := ((order ^ 2 * q ^ order) * 2) * (m + 1)
+      let order := max 1 ⌈(Real.log (max (1 : ℝ) ((N : ℝ) ^ (2 : ℕ))) -
+        Real.log (Real.log ((1 : ℝ) + xi / heatWeight))) / (-Real.log clusterBase)⌉₊
+      let bond := ((order ^ (2 : ℕ) * q ^ order) * 2) * (m + 1)
       ∃ (e : Fin 5 → ℝ) (x : (Fin (N + 1) → Fin q) → ℂ) (E : ℝ),
         star x ⬝ᵥ x = 1 ∧ (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
         (∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧ 0 ≤ E ∧ E ≤ 4 ∧
@@ -177,9 +177,9 @@ private theorem exists_uniform_physical_soft_polynomial_family
               ((bond + 2) ^ k) (fun w ↦ W i
                 (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
                 (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-            ∀ (p : Fin 5 → ℝ)
-              (hp0 : ∀ j : Fin 5, j ∈ Sbulk → e j - 10 ≤ p j)
-              (hp1 : ∀ j : Fin 5, j ∈ Sbulk → p j ≤ e j),
+            ∀ (p : Fin 5 → ℝ),
+              (∀ j : Fin 5, j ∈ Sbulk → e j - 10 ≤ p j) →
+              (∀ j : Fin 5, j ∈ Sbulk → p j ≤ e j) →
               let z := Real.exp ((p 2 - e 2) / t)
               let Fraw : Fin 5 → Matrix (Fin (N + 1) → Fin q)
                   (Fin (N + 1) → Fin q) ℂ := fun j ↦ (p j : ℂ) • 1 +
@@ -211,7 +211,6 @@ private theorem exists_uniform_physical_soft_polynomial_family
                     ∃ M : Fin n → Matrix extConfig extConfig ℂ,
                       Polynomial.aeval Ghat Q =
                         (∑ i, M i ⊗ₖ W i).submatrix split split)) := by
-  classical
   intro resultType
   unfold resultType
   intro Msoft xi D Sbulk cuts A crossings Y Ksites eK J eJ
@@ -361,20 +360,20 @@ private theorem exists_uniformly_contracting_tensor_word_family
     let A := fun i : Fin n ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := nu) (W i)
     let target := Submodule.spectralSpanLE hB.eigenvectorBasis hB.eigenvalues (E + g / 4)
     let Tc := target.map Tm.toLinearEquiv.toLinearMap
-    let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / (M + 4 + g)))) ^ 2
+    let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / (M + 4 + g)))) ^ (2 : ℕ)
     ∃ (K : (EuclideanSpace ℂ nu ⊗[ℂ] EuclideanSpace ℂ mu) →L[ℂ]
         (EuclideanSpace ℂ nu ⊗[ℂ] EuclideanSpace ℂ mu))
       (Rop : Fin n → EuclideanSpace ℂ mu →L[ℂ] EuclideanSpace ℂ mu),
       K = ∑ i, TensorProduct.mapL (A i) (Rop i) ∧
       (∀ v ∈ Tc, K v ∈ Tc) ∧ (∀ v ∈ Tcᗮ, K v ∈ Tcᗮ) ∧
       (∀ v ∈ Tc, ‖v‖ ≤ ‖K v‖) ∧
-      (∀ v ∈ Tcᗮ, ‖K v‖ ^ 2 ≤ Delta * ‖v‖ ^ 2) ∧
+      (∀ v ∈ Tcᗮ, ‖K v‖ ^ (2 : ℕ) ≤ Delta * ‖v‖ ^ (2 : ℕ)) ∧
       ∀ (r : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ nu)) (delta : ℝ),
-        Submodule.IsViable delta S Tc → delta < 1 →
+        Submodule.IsViable delta S Tc → delta < (1 : ℝ) →
         let grow := ⨆ w : Fin r → Fin n,
           S.map ((List.ofFn (fun j ↦ A (w j))).prod : _ →ₗ[ℂ] _)
         Module.finrank ℂ grow ≤ D ^ r * Module.finrank ℂ S ∧
-          Submodule.IsViable (Delta ^ r / (1 - delta) ^ 2) grow Tc := by
+          Submodule.IsViable (Delta ^ r / ((1 : ℝ) - delta) ^ (2 : ℕ)) grow Tc := by
   classical
   intro U Phi Tm A target Tc Delta
   have hTensorDecomp (Q : Polynomial ℂ) (hQ : Q.natDegree ≤ k) :
@@ -434,13 +433,11 @@ theorem exists_uniform_physical_soft_improving_family
     (N a b : ℕ) (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ N)
       (Φ : ManyBody.BondInteraction (N + 1) q)
       (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) :
-  (by
-    exact (show Prop from
     let Msoft := 3 * t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) + 34
-    let xi := min 1 (tau * g ^ 2 / (20000 * (Msoft + g + 8)))
+    let xi := min (1 : ℝ) (tau * g ^ (2 : ℕ) / (20000 * (Msoft + g + 8)))
     let upper := Msoft + xi + 4 + g
     let D := (m * k + 1) * (q * k) ^ (36 * ell + 4 * (k / ell))
-    let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / upper))) ^ 2
+    let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / upper))) ^ (2 : ℕ)
     let Sbulk : Finset (Fin 5) := {0, 2, 4}
       let cuts : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, N + 1]
       let A : Fin 5 → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ :=
@@ -476,9 +473,9 @@ theorem exists_uniform_physical_soft_improving_family
         (HM))
       let heatWeight := t * (2 : ℝ) ^ (m + 1)
       let clusterBase := 2 * (Real.exp (1 / 3 : ℝ) - 1)
-      let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ 2)) -
-        Real.log (Real.log (1 + xi / heatWeight))) / (-Real.log clusterBase)⌉₊
-      let bond := ((order ^ 2 * q ^ order) * 2) * (m + 1)
+      let order := max 1 ⌈(Real.log (max (1 : ℝ) ((N : ℝ) ^ (2 : ℕ))) -
+        Real.log (Real.log ((1 : ℝ) + xi / heatWeight))) / (-Real.log clusterBase)⌉₊
+      let bond := ((order ^ (2 : ℕ) * q ^ order) * 2) * (m + 1)
       ∃ (e : Fin 5 → ℝ) (x : (Fin (N + 1) → Fin q) → ℂ) (E : ℝ),
         star x ⬝ᵥ x = 1 ∧ (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
         (∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧ 0 ≤ E ∧ E ≤ 4 ∧
@@ -499,9 +496,9 @@ theorem exists_uniform_physical_soft_improving_family
               ((bond + 2) ^ k) (fun w ↦ W i
                 (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
                 (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-            ∀ (p : Fin 5 → ℝ)
-              (hp0 : ∀ j : Fin 5, j ∈ Sbulk → e j - 10 ≤ p j)
-              (hp1 : ∀ j : Fin 5, j ∈ Sbulk → p j ≤ e j),
+            ∀ (p : Fin 5 → ℝ),
+              (∀ j : Fin 5, j ∈ Sbulk → e j - 10 ≤ p j) →
+              (∀ j : Fin 5, j ∈ Sbulk → p j ≤ e j) →
               let z := Real.exp ((p 2 - e 2) / t)
               let Fraw : Fin 5 → Matrix (Fin (N + 1) → Fin q)
                   (Fin (N + 1) → Fin q) ℂ := fun j ↦ (p j : ℂ) • 1 +
@@ -534,16 +531,13 @@ theorem exists_uniform_physical_soft_improving_family
                     K = ∑ i, TensorProduct.mapL (Fops i) (Rop i) ∧
                     (∀ v ∈ Tc, K v ∈ Tc) ∧ (∀ v ∈ Tcᗮ, K v ∈ Tcᗮ) ∧
                     (∀ v ∈ Tc, ‖v‖ ≤ ‖K v‖) ∧
-                    (∀ v ∈ Tcᗮ, ‖K v‖ ^ 2 ≤ Delta * ‖v‖ ^ 2) ∧
+                    (∀ v ∈ Tcᗮ, ‖K v‖ ^ (2 : ℕ) ≤ Delta * ‖v‖ ^ (2 : ℕ)) ∧
                     ∀ (r : ℕ) (S : Submodule ℂ HM) (delta : ℝ),
-                      Submodule.IsViable delta S Tc → delta < 1 →
+                      Submodule.IsViable delta S Tc → delta < (1 : ℝ) →
                       let grow := ⨆ w : Fin r → Fin n,
                         S.map ((List.ofFn (fun j ↦ Fops (w j))).prod : _ →ₗ[ℂ] _)
                       Module.finrank ℂ grow ≤ D ^ r * Module.finrank ℂ S ∧
-                        Submodule.IsViable (Delta ^ r / (1 - delta) ^ 2) grow Tc)) := by
-  classical
-  intro resultType
-  unfold resultType
+                        Submodule.IsViable (Delta ^ r / ((1 : ℝ) - delta) ^ (2 : ℕ)) grow Tc := by
   intro Msoft xi upper D Delta Sbulk cuts A crossings Y Ksites eK J eJ
     beta midConfig extConfig HM HE HT split U Phi Tcoord Tm heatWeight clusterBase order bond
   obtain ⟨e, x, E, hx, hxe, he, hE0, hE4, Acore, C, n, W, hnD, hWbond, hcenter⟩ :=
@@ -611,10 +605,10 @@ theorem exists_uniform_physical_soft_filter_family
       (Φ : ManyBody.BondInteraction (N + 1) q)
       (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) :
     let Msoft := 3 * t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) + 34
-    let xi := min 1 (tau * g ^ 2 / (20000 * (Msoft + g + 8)))
+    let xi := min (1 : ℝ) (tau * g ^ (2 : ℕ) / (20000 * (Msoft + g + 8)))
     let upper := Msoft + xi + 4 + g
     let D := (m * k + 1) * (q * k) ^ (36 * ell + 4 * (k / ell))
-    let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / upper))) ^ 2
+    let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / upper))) ^ (2 : ℕ)
     let Sbulk : Finset (Fin 5) := {0, 2, 4}
     let cuts : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, N + 1]
     let A := fun j : Fin 5 ↦ Φ.partialHamiltonian (Finset.univ.filter
@@ -638,10 +632,10 @@ theorem exists_uniform_physical_soft_filter_family
     let Phi := ((EuclideanSpace.basisFun extConfig ℂ).tensorProduct
       (EuclideanSpace.basisFun midConfig ℂ)).repr
     let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ HE HM)
-    let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ 2)) -
-      Real.log (Real.log (1 + xi / (t * (2 : ℝ) ^ (m + 1)))))/
+    let order := max 1 ⌈(Real.log (max (1 : ℝ) ((N : ℝ) ^ (2 : ℕ))) -
+      Real.log (Real.log ((1 : ℝ) + xi / (t * (2 : ℝ) ^ (m + 1))))) /
         (-Real.log (2 * (Real.exp (1 / 3 : ℝ) - 1)))⌉₊
-    let bond := ((order ^ 2 * q ^ order) * 2) * (m + 1)
+    let bond := ((order ^ (2 : ℕ) * q ^ order) * 2) * (m + 1)
     let Hraw := Φ.hamiltonian
     let hRaw : Hraw.IsHermitian :=
       (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
@@ -657,9 +651,9 @@ theorem exists_uniform_physical_soft_filter_family
           (fun w ↦ W i
             (fun v ↦ (finProdFinEquiv.symm (w (eJ.symm v))).1)
             (fun v ↦ (finProdFinEquiv.symm (w (eJ.symm v))).2))) ∧
-        ∀ (pc : Fin 5 → ℝ)
-          (hp0 : ∀ j : Fin 5, j ∈ Sbulk → e j - 10 ≤ pc j)
-          (hp1 : ∀ j : Fin 5, j ∈ Sbulk → pc j ≤ e j),
+        ∀ (pc : Fin 5 → ℝ),
+          (∀ j : Fin 5, j ∈ Sbulk → e j - 10 ≤ pc j) →
+          (∀ j : Fin 5, j ∈ Sbulk → pc j ≤ e j) →
           let Fraw := fun j : Fin 5 ↦ (pc j : ℂ) • 1 +
             cfc (Real.softTruncation t m) (A j - (pc j : ℂ) • 1)
           let G := (∑ j, ((if j ∈ Sbulk then Fraw j else A j) - (e j : ℂ) • 1)) + Y
@@ -683,14 +677,13 @@ theorem exists_uniform_physical_soft_filter_family
                 K = ∑ i, TensorProduct.mapL (Fops i) (Rop i) ∧
                 (∀ v ∈ Tc, K v ∈ Tc) ∧ (∀ v ∈ Tcᗮ, K v ∈ Tcᗮ) ∧
                 (∀ v ∈ Tc, ‖v‖ ≤ ‖K v‖) ∧
-                (∀ v ∈ Tcᗮ, ‖K v‖ ^ 2 ≤ Delta * ‖v‖ ^ 2) ∧
+                (∀ v ∈ Tcᗮ, ‖K v‖ ^ (2 : ℕ) ≤ Delta * ‖v‖ ^ (2 : ℕ)) ∧
                 ∀ (power : ℕ) (S : Submodule ℂ HM) (delta : ℝ),
-                  Submodule.IsViable delta S Tc → delta < 1 →
+                  Submodule.IsViable delta S Tc → delta < (1 : ℝ) →
                   let grow := ⨆ w : Fin power → Fin n,
                     S.map ((List.ofFn (fun j ↦ Fops (w j))).prod : _ →ₗ[ℂ] _)
                   Module.finrank ℂ grow ≤ D ^ power * Module.finrank ℂ S ∧
-                    Submodule.IsViable (Delta ^ power / (1 - delta) ^ 2) grow Tc := by
-  classical
+                    Submodule.IsViable (Delta ^ power / ((1 : ℝ) - delta) ^ (2 : ℕ)) grow Tc := by
   intro Msoft xi upper D Delta Sbulk cuts A Y J eJ
     beta midConfig extConfig HM HE split U Phi Tm order bond Hraw hRaw
   obtain ⟨e, x, E, hx, hxe, he, hE0, hE4, Acore, C, n0, W0, hn0, hW0, hcenter0⟩ :=
@@ -706,13 +699,7 @@ theorem exists_uniform_physical_soft_filter_family
   intro mu0 hmu0 hgap original target Tc
   obtain ⟨hshift, hclosed, hdim, hTO, hOT, K0, Rop0,
     hdec0, hKT0, hKTo0, hlow0, hhigh0, hwords0⟩ := hOwn0 mu0 hmu0 hgap
-  refine ⟨hshift, ?_⟩
-  refine ⟨hclosed, ?_⟩
-  refine ⟨hdim, ?_⟩
-  refine ⟨hTO, ?_⟩
-  refine ⟨hOT, ?_⟩
-  refine ⟨K0, Rop0, ?_⟩
-  refine ⟨?_, ?_⟩
+  refine ⟨hshift, hclosed, hdim, hTO, hOT, K0, Rop0, ?_, ?_⟩
   · unfold Fops HM HE midConfig extConfig beta J
     exact hdec0
   unfold Fops Tc target Tm Phi U split HM HE midConfig extConfig beta J
