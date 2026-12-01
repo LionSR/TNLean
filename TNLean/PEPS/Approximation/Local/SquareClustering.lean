@@ -146,7 +146,8 @@ theorem exists_open_square_connected_clustering (r : ℕ) (J Δ : ℝ) (hJ : 0 <
     _ ≤ (2 * ‖A‖ * ‖B‖) * (C * (S.card + 1) * Real.exp (-κ * n)) := by gcongr
     _ = _ := by ring
 
-private theorem inner_place_units {L q : ℕ} {S U : Finset (Sites[L])} (hSU : Disjoint S U)
+/-- A joint entry in the split basis is the expectation of two physical matrix units. -/
+theorem inner_place_units {L q : ℕ} {S U : Finset (Sites[L])} (hSU : Disjoint S U)
     (Ω : EuclideanSpace ℂ (Sites[L] → Fin q))
     (i j : RegionConfig (Qudits (Sites[L]) q) S × RegionConfig (Qudits (Sites[L]) q) U) :
     ⟪Ω, toEuclideanCLM (𝕜 := ℂ)

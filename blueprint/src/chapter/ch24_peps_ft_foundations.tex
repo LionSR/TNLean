@@ -347,7 +347,7 @@ injectivity condition together with the local inverse it provides.
 
 \begin{theorem}[Two-region clustering in full trace norm]
     \label{thm:peps_open_square_two_region_clustering}
-    \lean{TNLean.PEPS.Approximation.SquareInteractionStrengthLE,TNLean.PEPS.Approximation.SquareInteractionStrengthLE.weighted,TNLean.PEPS.Approximation.exists_open_square_connected_clustering,TNLean.PEPS.Approximation.traceNorm_two_region_product_le_of_covariance,TNLean.PEPS.Approximation.exists_open_square_marginal_clustering}
+    \lean{TNLean.PEPS.Approximation.SquareInteractionStrengthLE,TNLean.PEPS.Approximation.SquareInteractionStrengthLE.weighted,TNLean.PEPS.Approximation.exists_open_square_connected_clustering,TNLean.PEPS.Approximation.inner_place_units,TNLean.PEPS.Approximation.traceNorm_two_region_product_le_of_covariance,TNLean.PEPS.Approximation.exists_open_square_marginal_clustering}
     \leanok
     Fix a finite interaction range $r$, strength $J>0$ and gap $\Delta>0$.
     There exist $C,\kappa>0$ for every open square and local dimension $q$.
@@ -381,6 +381,38 @@ injectivity condition together with the local inverse it provides.
     the corresponding entry of $\rho_{S\cup U}-\rho_S\otimes\rho_U$.
     Each lift has norm at most one. The sum of all entry norms bounds the
     full trace norm and has $q^{2(|S|+|U|)}$ terms.
+\end{proof}
+
+\begin{theorem}[Clustering over all separated pieces of one test]
+    \label{thm:peps_open_square_separated_product}
+    \lean{TNLean.PEPS.Approximation.regionalEntry,TNLean.PEPS.Approximation.norm_regionalEntry_le,TNLean.PEPS.Approximation.productOfMarginals,TNLean.PEPS.Approximation.traceNorm_productOfMarginals_le,TNLean.PEPS.Approximation.exists_open_square_separated_product}
+    \leanok
+    \uses{thm:peps_open_square_two_region_clustering}
+    Under the same interaction range, strength and ground-gap hypotheses, choose
+    $C,\kappa>0$ before the open square and its unit ground state. Let the pieces
+    $S\in\mathcal P$ be disjoint nonempty site sets with every pair separated
+    by at least $n\geq1$ graph steps. Set $R=\bigcup\mathcal P$ and $k=|R|$.
+    Writing the tensor product in the physical basis of $R$, we have
+    \begin{align}
+        \Bigl\|\rho_R-\bigotimes_{S\in\mathcal P}\rho_S\Bigr\|_1
+         & \leq 2 C k q^{2k} e^{-\kappa n}. \notag
+    \end{align}
+    This includes the empty family of pieces.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Fix two physical basis configurations and denote the corresponding
+    restricted marginal entry on $S$ by $a_S$. Its matrix-unit expectation
+    gives $|a_S|\leq1$. If $U$ is the union of the remaining pieces and $p$
+    their product entry, splitting off $S$ gives
+    \begin{align}
+        |a_{S\cup U}-a_S p|
+         & \leq |a_{S\cup U}-a_Sa_U|+|a_S|\,|a_U-p|. \notag
+    \end{align}
+    The covariance estimate bounds the first term by
+    $C(|S|+1)e^{-\kappa n}$. Iteration sums these errors, with
+    $\sum_{S\in\mathcal P}(|S|+1)\leq 2k$.
+    The final matrix has $q^{2k}$ entries and their absolute sum bounds its trace norm.
 \end{proof}
 
 \subsection{Shifted tiles and physical records on the open square}

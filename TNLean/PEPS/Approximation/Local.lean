@@ -11,6 +11,7 @@ Authors: TNLean contributors
 import TNLean.PEPS.Approximation.Local.CoherentMarginals
 import TNLean.PEPS.Approximation.Local.MarginalPurification
 import TNLean.PEPS.Approximation.Local.RankReduction
+import TNLean.PEPS.Approximation.Local.SeparatedPieces
 import TNLean.PEPS.Approximation.Local.ShiftRecords
 import TNLean.PEPS.Approximation.Local.ShiftedTiling
 import TNLean.PEPS.Approximation.Local.SparsePurification
