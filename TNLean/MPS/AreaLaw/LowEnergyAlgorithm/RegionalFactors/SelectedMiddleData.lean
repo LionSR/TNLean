@@ -388,10 +388,10 @@ private theorem exists_threeCut_two_window_late_exterior
     rfl
 
 /-- Both selected crossing supports meet the retained middle in their literal
-boundary points, and both points lie outside the strict core. All site and
-interval bounds are derived from the original two-window hypotheses.
-ALVV, arXiv:1602.08828v2, equation H-mid-cut and Proposition 5.7,
-lines 810–821 and 1324–1333. -/
+boundary points, and those points lie in the left and right collars,
+respectively. All site and interval bounds are derived from the original
+two-window hypotheses. ALVV, arXiv:1602.08828v2, equation H-mid-cut and
+Proposition 5.7, lines 810–821 and 1324–1333. -/
 private theorem exists_selected_middle_collar_endpoints {L a b ℓ : ℕ}
     (hab : a + 2 * ℓ ≤ b) (hb : b + 2 * ℓ ≤ L - 1)
     (p s : Fin (2 * ℓ)) :
@@ -400,15 +400,15 @@ private theorem exists_selected_middle_collar_endpoints {L a b ℓ : ℕ}
     let T := interval L 0 (u + 1)
     let E := interval L (u + 1) (v + 1)
     let Mid := (T ∪ E) \ T
-    let Z := interval L (a + 2 * ℓ + 1) b
-    let C : Finset Mid := Finset.univ.filter (fun x : Mid ↦ x.val ∉ Z)
+    let CL : Finset Mid := Finset.univ.filter (fun x : Mid ↦ x.val.val < a + 2 * ℓ + 1)
+    let CR : Finset Mid := Finset.univ.filter (fun x : Mid ↦ b ≤ x.val.val)
     ∃ eL eR : Mid,
       eL.val.val = u + 1 ∧ eR.val.val = v ∧
       Finset.univ.filter (fun x : Mid ↦ x.val ∈ interval L u (u + 2)) ⊆ {eL} ∧
       Finset.univ.filter (fun x : Mid ↦ x.val ∈ interval L v (v + 2)) ⊆ {eR} ∧
-      eL ∈ C ∧ eR ∈ C := by
+      eL ∈ CL ∧ eR ∈ CR := by
   classical
-  intro u v T E Mid Z C
+  intro u v T E Mid CL CR
   have hMid : Mid = E :=
     Finset.union_sdiff_cancel_left (disjoint_interval_interval (L := L) 0 _ _)
   have hp := p.isLt
@@ -449,17 +449,13 @@ private theorem exists_selected_middle_collar_endpoints {L a b ℓ : ℕ}
   refine ⟨eL, eR, rfl, rfl, hpullback eL hleft, hpullback eR hright, ?_, ?_⟩
   · apply Finset.mem_filter.mpr
     refine ⟨Finset.mem_univ _, ?_⟩
-    intro hmem
-    have hbound := (mem_interval.mp hmem).1
-    change a + 2 * ℓ + 1 ≤ u + 1 at hbound
-    dsimp [u] at hbound
+    change u + 1 < a + 2 * ℓ + 1
+    dsimp [u]
     omega
   · apply Finset.mem_filter.mpr
     refine ⟨Finset.mem_univ _, ?_⟩
-    intro hmem
-    have hbound := (mem_interval.mp hmem).2
-    change v < b at hbound
-    dsimp [v] at hbound
+    change b ≤ v
+    dsimp [v]
     omega
 
 /-- The actual core and the two windows determine fixed selected middle
@@ -486,8 +482,8 @@ theorem exists_physical_selected_window_fixed_middle_data
     let Mid := (T ∪ E) \ T
     let g := ManyBody.threeCutEquiv (fun _ : Fin L ↦ Fin q)
       (Finset.subset_union_left : T ⊆ T ∪ E)
-    let Z := interval L (a + 2 * ℓ + 1) b
-    let C : Finset Mid := Finset.univ.filter (fun x : Mid ↦ x.val ∉ Z)
+    let CL : Finset Mid := Finset.univ.filter (fun x : Mid ↦ x.val.val < a + 2 * ℓ + 1)
+    let CR : Finset Mid := Finset.univ.filter (fun x : Mid ↦ b ≤ x.val.val)
     let hKE : K ⊆ Mid := (core_and_strict_core_subset_selected_middle
       (L := L) (a := a) (b := b) p s).1.trans (Finset.union_sdiff_cancel_left hTE).ge
     let ME := ManyBody.placeAlong (X := fun _ ↦ Fin q)
@@ -524,12 +520,13 @@ theorem exists_physical_selected_window_fixed_middle_data
             ({v // v ∉ T ∪ E} → Fin q)).symm ∧
       UL = ∑ z, AL z ⊗ₖ N eL z ∧
       VR = ∑ z, N eR z ⊗ₖ BR z ∧
-      (∀ z, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (N eL z) C) ∧
-      (∀ z, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (N eR z) C) ∧
+      (∀ z, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (N eL z) CL) ∧
+      (∀ z, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (N eR z) CR) ∧
       (∀ z : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) → ℂ,
-        ∃ Kz : Matrix (Mid → Fin q) (Mid → Fin q) ℂ,
-          (∑ i ∈ O, z i • HM i) = z (Sum.inr 1) • ME + Kz ∧
-            ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) Kz C) ∧
+        ∃ KL KR : Matrix (Mid → Fin q) (Mid → Fin q) ℂ,
+          (∑ i ∈ O, z i • HM i) = z (Sum.inr 1) • ME + KL + KR ∧
+            ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) KL CL ∧
+            ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) KR CR) ∧
       ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
         ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
         ManyBody.IsSupportedOn PR (interval L (b + 2 * ℓ) L) →
@@ -550,7 +547,7 @@ theorem exists_physical_selected_window_fixed_middle_data
                   ((T → Fin q) × (Mid → Fin q)) ℂ) ⊗ₖ HR r) ∧
           HL (Sum.inr 1) = 0 ∧ HR (Sum.inr 1) = 0 := by
   classical
-  intro K T E hTE Mid g Z C hKE ME Pmid O N
+  intro K T E hTE Mid g CL CR hKE ME Pmid O N
   have hAB : T ⊆ T ∪ E := Finset.subset_union_left
   obtain ⟨eL, eR, heL, heR, hDEL, hDER, heLC, heRC⟩ :=
     exists_selected_middle_collar_endpoints hab hb p s
@@ -620,8 +617,8 @@ theorem exists_physical_selected_window_fixed_middle_data
     hAB (interval L (a + p.val) (a + p.val + 2)) (WL p) (hleft p) UL hUL eL hDEL
   obtain ⟨BR, hBR⟩ := exists_right_crossing_factors_with_fixed_middle_units
     hAB (interval L (b + s.val) (b + s.val + 2)) (WR s) (hright s) VR hVR eR hDER
-  have hNsupport (e₀ : Mid) (he₀ : e₀ ∈ C) (z : Fin (q * q)) :
-      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (N e₀ z) C := by
+  have hNsupport (S : Finset Mid) (e₀ : Mid) (he₀ : e₀ ∈ S) (z : Fin (q * q)) :
+      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (N e₀ z) S := by
     have hmem : N e₀ z ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) ({e₀} : Finset Mid) := by
       refine ManyBody.supportedOperators_mono (fun x hx ↦ ?_)
         (ManyBody.placeAlong_mem_supportedOperators (X := fun _ ↦ Fin q) _ _)
@@ -630,16 +627,17 @@ theorem exists_physical_selected_window_fixed_middle_data
     exact ManyBody.IsSupportedOn.mono hmem
       (Finset.singleton_subset_iff.mpr he₀)
   have hweighted : ∀ z : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) → ℂ,
-      ∃ Kz : Matrix (Mid → Fin q) (Mid → Fin q) ℂ,
-        (∑ i ∈ O, z i • HM i) = z (Sum.inr 1) • ME + Kz ∧
-          ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) Kz C := by
+      ∃ KL KR : Matrix (Mid → Fin q) (Mid → Fin q) ℂ,
+        (∑ i ∈ O, z i • HM i) = z (Sum.inr 1) • ME + KL + KR ∧
+          ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) KL CL ∧
+          ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) KR CR := by
     intro z
-    obtain ⟨Kz, hKz, hKsupport⟩ :=
-      exists_weighted_ordinary_middle_eq_central_add_supported HM p s z C
+    obtain ⟨KL, KR, hsum, hKLsupp, hKRsupp⟩ :=
+      exists_weighted_ordinary_middle_eq_central_add_supported HM p s z CL CR
         hMleftBulk hMrightBulk hLzero (fun r _ ↦ hLsupp r) hRzero (fun r _ ↦ hRsupp r)
-    exact ⟨Kz, by simpa only [hmiddle] using hKz, hKsupport⟩
+    exact ⟨KL, KR, by simpa only [hmiddle] using hsum, hKLsupp, hKRsupp⟩
   refine ⟨eL, eR, HM, UL, VR, AL, BR, heL, heR, hmiddle, hUL, hVR,
-    hAL, hBR, hNsupport eL heLC, hNsupport eR heRC, hweighted, ?_⟩
+    hAL, hBR, hNsupport CL eL heLC, hNsupport CR eR heRC, hweighted, ?_⟩
   intro PL PR hPL hPR F
   have hPLT : PL ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) T :=
     ManyBody.supportedOperators_mono

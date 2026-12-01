@@ -231,8 +231,10 @@ theorem exists_threeCut_two_window_factors_with_collars
     let M := (T ∪ E) \ T
     let g := ManyBody.threeCutEquiv (fun _ : Fin L ↦ Fin q)
       (Finset.subset_union_left : T ⊆ T ∪ E)
-    let C : Finset M := Finset.univ.filter
-      (fun x : M ↦ x.val ∉ interval L (a + 2 * ℓ + 1) b)
+    let CL : Finset M := Finset.univ.filter
+      (fun x : M ↦ x.val.val < a + 2 * ℓ + 1)
+    let CR : Finset M := Finset.univ.filter
+      (fun x : M ↦ b ≤ x.val.val)
     ∃ (HL : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) → Matrix (T → Fin q) (T → Fin q) ℂ)
       (HM : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) → Matrix (M → Fin q) (M → Fin q) ℂ)
       (HR : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) →
@@ -263,11 +265,11 @@ theorem exists_threeCut_two_window_factors_with_collars
       (∀ r, r ≤ p → HM (Sum.inl (Sum.inl r)) = 0) ∧
       (∀ r, s ≤ r → HM (Sum.inl (Sum.inr r)) = 0) ∧
       (∀ r, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q)
-        (HM (Sum.inl (Sum.inl r))) C) ∧
+        (HM (Sum.inl (Sum.inl r))) CL) ∧
       (∀ r, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q)
-        (HM (Sum.inl (Sum.inr r))) C) := by
+        (HM (Sum.inl (Sum.inr r))) CR) := by
   classical
-  intro T E M g C
+  intro T E M g CL CR
   have hTE : Disjoint T E := disjoint_interval_interval (L := L) 0 _ _
   have hAB : T ⊆ T ∪ E := Finset.subset_union_left
   have hME : M = E := Finset.union_sdiff_cancel_left hTE
@@ -295,10 +297,14 @@ theorem exists_threeCut_two_window_factors_with_collars
     simpa only [hvM, Finset.card_singleton, Nat.mul_one] using hrVR
   have hp := p.isLt
   have hs := s.isLt
-  have hzero : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q)
-      (0 : Matrix (M → Fin q) (M → Fin q) ℂ) C := by
+  have hzeroL : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q)
+      (0 : Matrix (M → Fin q) (M → Fin q) ℂ) CL := by
     change _ ∈ ManyBody.supportedOperators _ _
-    exact zero_mem (ManyBody.supportedOperators (fun _ : M ↦ Fin q) C)
+    exact zero_mem (ManyBody.supportedOperators (fun _ : M ↦ Fin q) CL)
+  have hzeroR : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q)
+      (0 : Matrix (M → Fin q) (M → Fin q) ℂ) CR := by
+    change _ ∈ ManyBody.supportedOperators _ _
+    exact zero_mem (ManyBody.supportedOperators (fun _ : M ↦ Fin q) CR)
   have hLeft : ∀ r : Fin (2 * ℓ),
       ∃ (B : Matrix (T → Fin q) (T → Fin q) ℂ)
         (W : Matrix (M → Fin q) (M → Fin q) ℂ),
@@ -307,18 +313,18 @@ theorem exists_threeCut_two_window_factors_with_collars
               (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ) +
             ((1 : Matrix (T → Fin q) (T → Fin q) ℂ) ⊗ₖ W) ⊗ₖ
               (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ)) ∧
-        (r ≤ p → W = 0) ∧ ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) W C := by
+        (r ≤ p → W = 0) ∧ ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) W CL := by
     intro r
     by_cases hrp : r = p
     · subst r
-      exact ⟨0, 0, by simp, fun _ ↦ rfl, hzero⟩
+      exact ⟨0, 0, by simp, fun _ ↦ rfl, hzeroL⟩
     · by_cases hlt : r < p
       · have hrT : F (Sum.inl (Sum.inl r)) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) T :=
           ManyBody.supportedOperators_mono (interval_mono (by omega) (by omega)) (hleft r)
         obtain ⟨B, hB⟩ :=
           ManyBody.exists_reindex_threeCutEquiv_eq_kronecker_one_kronecker_one hAB
             (Finset.Subset.refl T) hrT
-        refine ⟨B, 0, ?_, fun _ ↦ rfl, hzero⟩
+        refine ⟨B, 0, ?_, fun _ ↦ rfl, hzeroL⟩
         intro _
         simpa using hB
       · have hpr : p.val < r.val := by
@@ -335,12 +341,10 @@ theorem exists_threeCut_two_window_factors_with_collars
           (F (Sum.inl (Sum.inl r)))
           (hleft r) W hW
         have hcollar : (Finset.univ.filter
-            (fun x : M ↦ x.val ∈ interval L (a + r.val) (a + r.val + 2))) ⊆ C := by
+            (fun x : M ↦ x.val ∈ interval L (a + r.val) (a + r.val + 2))) ⊆ CL := by
           intro x hx
           have hxD := mem_interval.mp (Finset.mem_filter.mp hx).2
           refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-          intro hxZ
-          have hxZ' := mem_interval.mp hxZ
           omega
         refine ⟨0, W, ?_, ?_, hWsupp.mono hcollar⟩
         · intro _
@@ -356,11 +360,11 @@ theorem exists_threeCut_two_window_factors_with_collars
               (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ) +
             (1 : Matrix ((T → Fin q) × (M → Fin q))
               ((T → Fin q) × (M → Fin q)) ℂ) ⊗ₖ B) ∧
-        (s ≤ r → W = 0) ∧ ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) W C := by
+        (s ≤ r → W = 0) ∧ ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) W CR := by
     intro r
     by_cases hrs : r = s
     · subst r
-      exact ⟨0, 0, by simp, fun _ ↦ rfl, hzero⟩
+      exact ⟨0, 0, by simp, fun _ ↦ rfl, hzeroR⟩
     · by_cases hgt : s < r
       · have hrR : F (Sum.inl (Sum.inr r)) ∈
             ManyBody.supportedOperators (fun _ ↦ Fin q) ((T ∪ E)ᶜ : Finset (Fin L)) := by
@@ -371,7 +375,7 @@ theorem exists_threeCut_two_window_factors_with_collars
           omega
         obtain ⟨B, hB⟩ := ManyBody.exists_reindex_threeCutEquiv_eq_one_kronecker hAB
           (Finset.Subset.refl _) hrR
-        refine ⟨0, B, ?_, fun _ ↦ rfl, hzero⟩
+        refine ⟨0, B, ?_, fun _ ↦ rfl, hzeroR⟩
         intro _
         simpa using hB
       · have hrs' : r.val < s.val := by
@@ -387,12 +391,10 @@ theorem exists_threeCut_two_window_factors_with_collars
           (F (Sum.inl (Sum.inr r)))
           (hright r) W hW
         have hcollar : (Finset.univ.filter
-            (fun x : M ↦ x.val ∈ interval L (b + r.val) (b + r.val + 2))) ⊆ C := by
+            (fun x : M ↦ x.val ∈ interval L (b + r.val) (b + r.val + 2))) ⊆ CR := by
           intro x hx
           have hxD := mem_interval.mp (Finset.mem_filter.mp hx).2
           refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-          intro hxZ
-          have hxZ' := mem_interval.mp hxZ
           omega
         refine ⟨W, 0, ?_, ?_, hWsupp.mono hcollar⟩
         · intro _
@@ -605,7 +607,7 @@ theorem place_submatrix_threeCut
     · simp [Matrix.one_apply, hr]
 
 /-- The ordinary weighted sum is the weighted central term plus the two
-strict window tails, whose sum remains supported on the selected collar.
+strict window tails, supported separately on the left and right collars.
 The weight of the central term is arbitrary. Supporting algebra for ALVV,
 arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
 theorem exists_weighted_ordinary_middle_eq_central_add_supported
@@ -614,20 +616,22 @@ theorem exists_weighted_ordinary_middle_eq_central_add_supported
       Matrix (E → Fin q) (E → Fin q) ℂ)
     (p s : Fin (2 * ℓ))
     (z : ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) → ℂ)
-    (C : Finset E)
+    (CL CR : Finset E)
     (hL0 : HM (Sum.inr (0 : Fin 3)) = 0)
     (hR0 : HM (Sum.inr (2 : Fin 3)) = 0)
     (hleft0 : ∀ r : Fin (2 * ℓ), r ≤ p → HM (Sum.inl (Sum.inl r)) = 0)
     (hleftC : ∀ r : Fin (2 * ℓ), p < r →
-      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (HM (Sum.inl (Sum.inl r))) C)
+      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (HM (Sum.inl (Sum.inl r))) CL)
     (hright0 : ∀ r : Fin (2 * ℓ), s ≤ r → HM (Sum.inl (Sum.inr r)) = 0)
     (hrightC : ∀ r : Fin (2 * ℓ), r < s →
-      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (HM (Sum.inl (Sum.inr r))) C) :
+      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (HM (Sum.inl (Sum.inr r))) CR) :
     let O : Finset ((Fin (2 * ℓ) ⊕ Fin (2 * ℓ)) ⊕ Fin 3) :=
       (Finset.univ.erase (Sum.inl (Sum.inl p))).erase (Sum.inl (Sum.inr s))
-    ∃ K : Matrix (E → Fin q) (E → Fin q) ℂ,
-      (∑ i ∈ O, z i • HM i) = z (Sum.inr (1 : Fin 3)) • HM (Sum.inr (1 : Fin 3)) + K ∧
-        ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) K C := by
+    ∃ KL KR : Matrix (E → Fin q) (E → Fin q) ℂ,
+      (∑ i ∈ O, z i • HM i) =
+          z (Sum.inr (1 : Fin 3)) • HM (Sum.inr (1 : Fin 3)) + KL + KR ∧
+        ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) KL CL ∧
+        ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) KR CR := by
   classical
   let := Fintype.ofFinite E
   intro O
@@ -665,30 +669,29 @@ theorem exists_weighted_ordinary_middle_eq_central_add_supported
       intro hrs
       exact hr (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hrs⟩)
     rw [hright0 r (le_of_not_gt hnot), smul_zero]
-  have hKLmem : KL ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) C := by
+  have hKLmem : KL ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) CL := by
     change (∑ r ∈ (Finset.univ : Finset (Fin (2 * ℓ))).filter (fun r ↦ p < r),
       z (Sum.inl (Sum.inl r)) • HM (Sum.inl (Sum.inl r))) ∈
-        ManyBody.supportedOperators (fun _ ↦ Fin q) C
+        ManyBody.supportedOperators (fun _ ↦ Fin q) CL
     refine sum_mem fun r hr ↦ ?_
     exact SMulMemClass.smul_mem _
       (hleftC r (Finset.mem_filter.mp hr).2)
-  have hKRmem : KR ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) C := by
+  have hKRmem : KR ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) CR := by
     change (∑ r ∈ (Finset.univ : Finset (Fin (2 * ℓ))).filter (fun r ↦ r < s),
       z (Sum.inl (Sum.inr r)) • HM (Sum.inl (Sum.inr r))) ∈
-        ManyBody.supportedOperators (fun _ ↦ Fin q) C
+        ManyBody.supportedOperators (fun _ ↦ Fin q) CR
     refine sum_mem fun r hr ↦ ?_
     exact SMulMemClass.smul_mem _
       (hrightC r (Finset.mem_filter.mp hr).2)
-  refine ⟨KL + KR, ?_, ?_⟩
-  · calc
-      (∑ i ∈ O, z i • HM i) = ∑ i, z i • HM i := hOrd
-      _ = (KL + KR) + z (Sum.inr (1 : Fin 3)) • HM (Sum.inr (1 : Fin 3)) := by
-        rw [Fintype.sum_sum_type, Fintype.sum_sum_type, hKL, hKR]
-        rw [Fin.sum_univ_three]
-        simp only [hL0, hR0, smul_zero, add_zero, zero_add]
-      _ = z (Sum.inr (1 : Fin 3)) • HM (Sum.inr (1 : Fin 3)) + (KL + KR) :=
-        add_comm _ _
-  · exact (add_mem hKLmem hKRmem)
+  refine ⟨KL, KR, ?_, hKLmem, hKRmem⟩
+  calc
+    (∑ i ∈ O, z i • HM i) = ∑ i, z i • HM i := hOrd
+    _ = (KL + KR) + z (Sum.inr (1 : Fin 3)) • HM (Sum.inr (1 : Fin 3)) := by
+      rw [Fintype.sum_sum_type, Fintype.sum_sum_type, hKL, hKR]
+      rw [Fin.sum_univ_three]
+      simp only [hL0, hR0, smul_zero, add_zero, zero_add]
+    _ = z (Sum.inr (1 : Fin 3)) • HM (Sum.inr (1 : Fin 3)) + KL + KR := by
+      abel
 
 end TNLean.MPS.AreaLaw
 

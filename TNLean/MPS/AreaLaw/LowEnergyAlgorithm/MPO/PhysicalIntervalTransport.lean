@@ -635,7 +635,8 @@ theorem exists_native_interval_slice_of_mpo_approximation {N q l r D : ℕ}
       (C0 : Matrix (Fin D) (Fin D) ℂ),
       let Z := MPOTensor.traceChainOperator Acore C0
       let Zphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) e Z
-      Z.IsHermitian ∧ Zphys.IsHermitian ∧
+      Z = (MPOTensor.traceChainOperator Aglobal 1).submatrix insert insert ∧
+        Z.IsHermitian ∧ Zphys.IsHermitian ∧
         P = ManyBody.placeAlong (X := fun _ ↦ Fin q) e (P.submatrix insert insert) ∧
         ‖P.submatrix insert insert - Z‖ ≤ xi ∧ ‖P - Zphys‖ ≤ xi := by
   classical
@@ -699,7 +700,7 @@ theorem exists_native_interval_slice_of_mpo_approximation {N q l r D : ℕ}
         ManyBody.placeAlong (X := fun _ ↦ Fin q) e (M - Z) :=
       (congrArg (fun K ↦ K - ManyBody.placeAlong (X := fun _ ↦ Fin q) e Z) hM).trans
         (ManyBody.placeAlong_sub (X := fun _ ↦ Fin q) e M Z).symm
-    ⟨Acore, C0, hZ,
+    ⟨Acore, C0, hcore.symm, hZ,
       ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin q) e hZ,
       hM.trans (congrArg (ManyBody.placeAlong (X := fun _ ↦ Fin q) e) hsliceP.symm),
       hNativeError,

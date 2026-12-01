@@ -7,10 +7,10 @@
 \input{command}
 \title{The bond dimension of the middle factors of the efficient Chebyshev projector}
 \author{}
-\date{2026-11-19}
+\date{2026-12-01}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{local-correction}{open}
 
 \section{The source statement}
 
@@ -97,67 +97,74 @@ at most $(2\tilde B)^k$ for $\tilde B\geq2$.
 
 \section{What is formalized}
 
-The formalization reads an MPO for $H_M$ as a site-dependent trace contraction
-of tensors of virtual dimension $B$ with a closing matrix. Its common middle
-family for every polynomial of degree at most $k$,
-\leanid{TNLean.MPS.AreaLaw.exists_common_physical_polynomial_mpo_family_fin},
-has the source's count shape, with at most $D^2$ members for
-$D=(qk)^{18\ell+2\lfloor k/\ell\rfloor}$, and the members act on the fixed
-middle interval. Each member has open-boundary bond dimension at most
-\begin{align}
- \max(1,B)^{2k},
- \label{eq:alvv16_cmb_formal_bond}
-\end{align}
-and a trace presentation of virtual dimension at most $\max(1,B)^k$. The
-square in (\ref{eq:alvv16_cmb_formal_bond}) comes from the bottom of the
-chain. There, the selected-coefficient family
-\leanid{TNLean.MPS.AreaLaw.exists_common_physical_twoMarkerCoefficient_mpo_family}
-splits each middle word by its number $t$ of factors of $H_M$ into members
-that are trace contractions of the $t$-fold stacked tensor with a closing
-matrix of size $B^t$. Reading such a member in open-boundary form costs the
-square $(B^t)^2$, because the closing matrix collects the summed
-configurations of the window qudits and has no small rank in general. The
-square is carried unchanged through the selected-middle family, the
-fixed-middle family, the crossing-frequency grid and the polynomial family,
-and the efficient soft families state their member bond in the form
-(\ref{eq:alvv16_cmb_formal_bond}).
+The formalization now realizes the printed-proof bound
+(\ref{eq:alvv16_cmb_bound}) across the entire Chebyshev-projector and
+efficient-soft-family chain.
 
-\section{Plan}
-
-The bound (\ref{eq:alvv16_cmb_bound}) can be reached by re-plumbing the
-existing chain, without a parallel one.
 \begin{enumerate}
- \item Replace the members at the bottom by the blocks
-  $\Pi_\eta\Psi_w\Pi_\theta$ of each middle word $\Psi_w$, where $\eta,\theta$
-  run over the configurations of the window qudits inside the middle interval
-  and $\Pi_\eta$ is the corresponding product of one-site projections. Such a
-  block has operator Schmidt rank one at a cut among the window qudits and at
-  most the rank of $\Psi_w$ at a cut inside the strict core. The split by the
-  number of factors of $H_M$ is no longer needed, so the factor $k+1$ leaves
-  the count.
- \item Strengthen the prescribed-middle decomposition so that the ordinary
-  sum on the window qudits is given as $K_L+K_R$, with $K_L$ supported on the
-  left windows and $K_R$ on the right ones. At present only its support in
-  the union of the two is recorded.
- \item Take the input as an open-boundary MPO, or directly as an operator
-  Schmidt rank bound $\tilde B$ for $H_M$ at every cut, and bound the rank of
-  $\Psi_w$ at a cut inside the strict core by (\ref{eq:alvv16_cmb_bound}) using
-  the existing submultiplicativity of operator Schmidt rank.
- \item Restate the bond clause of the four upper levels with
-  $(\tilde B+2)^k$ in place of (\ref{eq:alvv16_cmb_formal_bond}), and adjust
-  the efficient soft families that consume it.
+ \item In the three-region decomposition,
+  \leanid{TNLean.MPS.AreaLaw.exists_threeCut_two_window_factors_with_collars},
+  \leanid{TNLean.MPS.AreaLaw.exists_weighted_ordinary_middle_eq_central_add_supported},
+  \leanid{TNLean.MPS.AreaLaw.exists_physical_selected_window_fixed_middle_data},
+  and
+  \leanid{TNLean.MPS.AreaLaw.exists_physical_twoMarkerCoefficient_prescribed_middle_decomposition}
+  separate the ordinary window remainder into $K_L+K_R$, with $K_L$ and the
+  left marker operators supported on the left collar and $K_R$ and the right
+  marker operators supported on the right collar.
+ \item At the bottom of the MPO chain,
+  \leanid{TNLean.MPS.AreaLaw.exists_common_physical_twoMarkerCoefficient_mpo_family}
+  takes the core operator $H_M$ with an open-boundary MPO bond bound
+  $\tilde B$ (equivalently, operator Schmidt rank at most $\tilde B$ at every
+  internal cut of $J_M$ by
+  \leanid{MPOTensor.isOpenMPS_paired_iff_internal_operatorSchmidtRank_le}).
+  Its family members are the collar-projected blocks
+  $\Pi_\eta\Psi_w\Pi_\theta$ of each middle word $\Psi_w$, dropping the split
+  by the number of factors of $H_M$ and removing the factor $k+1$ from the
+  count. Across any cut inside either collar, $\Pi_\eta$ and $\Pi_\theta$ fix
+  one side completely, giving operator Schmidt rank at most $1$; across any
+  cut inside the strict core, the left- and right-collar remainders and
+  markers each have rank at most $1$, so the ordinary factor has rank at most
+  $\tilde B+2$ and each word block has rank at most
+  $(\tilde B+2)^k$.
+ \item The upper polynomial-family chain carries this open-boundary bond
+  (\ref{eq:alvv16_cmb_bound}) unchanged through
+  \leanid{TNLean.MPS.AreaLaw.exists_common_fixed_middle_grid_mpo_family},
+  \leanid{TNLean.MPS.AreaLaw.exists_common_physical_polynomial_mpo_family},
+  \leanid{TNLean.MPS.AreaLaw.exists_common_physical_polynomial_mpo_family_fin},
+  \leanid{TNLean.MPS.AreaLaw.exists_common_physical_aeval_mpo_family_fin},
+  \leanid{TNLean.MPS.AreaLaw.exists_common_physical_aeval_periodic_family_fin}
+  (which also builds uniform identity-cap trace tensors of virtual dimension
+  $(\tilde B+2)^k$ via
+  \leanid{MPOTensor.exists_traceChainOperator_of_isOpenMPS_paired}),
+  \leanid{TNLean.MPS.AreaLaw.exists_common_physical_aeval_mpo_middleFirst_family_fin},
+  \leanid{TNLean.MPS.AreaLaw.exists_common_physical_chebyshev_viable_family_fin},
+  and
+  \leanid{TNLean.MPS.AreaLaw.exists_common_physical_polynomial_closing_family_fin}.
+  The common middle family has at most $D^2$ members for
+  $D=(qk)^{18\ell+2\lfloor k/\ell\rfloor}$ acting on the fixed middle
+  interval, matching the source's count shape.
+ \item Downstream,
+  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_native_soft_middle_mpo}
+  proves the open-boundary bond $\tilde B$ for the native soft middle
+  approximant at every parameter value via all-cut cluster ranks and interval
+  slicing, so the efficient soft improving, calibrated, long-interval,
+  low-density, and sampling families
+  (\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_physical_soft_improving_family},
+  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_long_interval_soft_improving_family},
+  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_calibrated_uniform_physical_soft_improving_family},
+  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_low_density_polynomial_core},
+  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_soft_sampling_data})
+  all carry the tightened member bond $(\tilde B+2)^k$ in place of the
+  earlier $\max(1,\tilde B)^{2k}$.
 \end{enumerate}
-The change touches about six modules and is estimated at 1500--2500 lines.
-With it, the proposition would be formalized with the bond
-(\ref{eq:alvv16_cmb_bound}) as a local fix of the printed $\tilde B^k$.
 
 \section{Verdict}
 
-Scope restriction, open. The existence of a common middle family with the
-source's count is formalized with the bond (\ref{eq:alvv16_cmb_formal_bond}).
-The printed proof supports the bond (\ref{eq:alvv16_cmb_bound}) at cuts inside
-$J_M$; whether $\tilde B^k$ holds is open. The re-plumbing of the plan is not
-started.
+Local correction, open. The re-plumbing to the printed-proof bond
+(\ref{eq:alvv16_cmb_bound}) is complete across the entire Chebyshev-projector
+and efficient-soft-family chain, replacing the earlier $\max(1,\tilde B)^{2k}$
+bound (\ghissue{10928}). Whether the sharper printed bound $\tilde B^k$
+without the additive $+2$ from the two windows holds remains open.
 
 \bibliographystyle{plain}
 \bibliography{references}

@@ -1,18 +1,19 @@
 \section{A common natural family for selected coefficients}
 
-The following results provide supporting algebra and coarse counts for
+The following results provide supporting algebra and counts for
 \cite[Proposition~5.7]{Arad2016RigorousRG}.
 The number of family members and their open-boundary bond dimensions are
-separate quantities. No sharp source bond or running-time conclusion is
-included. The source's bond bound for the middle factors, and the weaker
-bound that its proof supports at the cuts of the middle region, are
-discussed in~\cite{gap:alvv16_chebyshev_middle_bond}.
+separate quantities. No running-time conclusion is included. The bound
+$(B+2)^k$ proved here matches what the printed proof of
+\cite[Proposition~5.7]{Arad2016RigorousRG} supports at cuts inside the core,
+whereas whether the printed bound $B^k$ itself holds remains open;
+see~\cite{gap:alvv16_chebyshev_middle_bond}.
 
 \begin{lemma}[Natural middle operators chosen before the exterior pair]
     \label{thm:selected_common_natural_mpo_family}
     \lean{TNLean.MPS.AreaLaw.exists_common_physical_twoMarkerCoefficient_mpo_family}
     \leanok
-    \uses{thm:selected_coefficient_prescribed_middle,thm:selected_middle_fixed_physical_data,thm:finite_natural_retained_core_family,thm:actual_natural_affine_product,thm:retained_single_trace_insert,thm:physical_interval_nested_trace,thm:physical_interval_retained_matrix,def:two_marker_middle_index}
+    \uses{thm:selected_coefficient_prescribed_middle,thm:selected_middle_fixed_physical_data,lem:operator_mpo_open_bond_and_operations,def:two_marker_middle_index}
     Let the chain have $L$ sites with local dimension $q\ge0$.
     Let $a,b,\ell$ be nonnegative integers satisfying
     $a+2\ell\le b$ and $b+2\ell\le L-1$, and choose $0\le p,s<2\ell$.
@@ -30,9 +31,10 @@ discussed in~\cite{gap:alvv16_chebyshev_middle_bond}.
     Suppose the supplied window operators $W^L_r,W^R_r$ are supported on
     $[a+r,a+r+2)$ and
     $[b+r,b+r+2)$, respectively.
-    Supply site-dependent core tensors of virtual dimension $B$ on
-    $[a+2\ell,b+1)$ and a closing matrix. Let $P_M$ be their trace contraction,
-    canonically placed on the full chain.
+    Supply a core operator $M$ on $[a+2\ell,b+1)$ whose paired representation
+    in increasing site order has an open-boundary matrix product representation
+    with internal bond dimensions at most $B$. Let $P_M$ be its canonical
+    placement on the full chain.
     Use labels $L_r,R_r,B_0,B_1,B_2$, and put
     $O=\{L_r,R_r,B_0,B_1,B_2\}\setminus\{L_p,R_s\}$.
     Fix complex ordinary weights $z_t$ and nonnegative integers $k,i,j$.
@@ -40,24 +42,15 @@ discussed in~\cite{gap:alvv16_chebyshev_middle_bond}.
     $q^2$ labels for each marker family, as in
     Definition~\ref{def:two_marker_middle_index}.
 
-    There exist a finite family of natural-interval operators $V_r$,
-    $0\le r<n$, and degrees $0\le d_r\le k$, such that
+    There exists a finite family of natural-interval operators $V_r$,
+    $0\le r<n$, such that
     \begin{align}
-        n & \le |\mathcal W_{k,i,j}|(k+1)\rho^2,
+        n & \le |\mathcal W_{k,i,j}|\rho^2,
         \label{eq:selected_common_natural_count}
     \end{align}
     and every $V_r$, on the paired physical alphabet, has an open-boundary
-    MPS representation of bond at most $(B^{d_r})^2$ in increasing site order.
-    In addition, there are closing matrices
-    $C_r\in\C^{B^{d_r}\times B^{d_r}}$ and site-dependent matrices
-    $A_{r,v}(i,j)\in\C^{B^{d_r}\times B^{d_r}}$ such that
-    \begin{align}
-        V_r(\sigma,\tau) & =\operatorname{tr}\left(C_r
-        \prod_{v=0}^{N-1}A_{r,v}(\sigma_v,\tau_v)\right).
-        \label{eq:selected_common_natural_trace}
-    \end{align}
-    These presentations concern the same $V_r$ and are chosen before the
-    following exterior data.
+    MPS representation of bond at most $(B+2)^k$ in increasing site order.
+    These operators are chosen before the following exterior data.
 
     For every supported exterior pair $P_L,P_R$ on $[0,a+1)$ and
     $[b+2\ell,L)$, respectively, form the full family
@@ -84,28 +77,41 @@ discussed in~\cite{gap:alvv16_chebyshev_middle_bond}.
     into separate left and right operators is asserted.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:selected_coefficient_prescribed_middle,thm:selected_middle_fixed_physical_data,thm:finite_natural_retained_core_family,thm:actual_natural_affine_product,thm:retained_single_trace_insert,thm:physical_interval_nested_trace,thm:physical_interval_retained_matrix,def:two_marker_middle_index,thm:two_marker_prescribed_span}
+    \uses{thm:selected_coefficient_prescribed_middle,thm:selected_middle_fixed_physical_data,lem:operator_mpo_open_bond_and_operations,def:two_marker_middle_index,thm:two_marker_prescribed_span}
     The prescribed-middle coefficient decomposition first gives one ordered
-    middle factor for every index $w\in\mathcal W_{k,i,j}$, before the exterior
-    pair or the scalars $c_h$ are chosen. Its ordinary factor has the form
-    $z_{B_1}M_E+K_z$, with $K_z$ supported on $E\setminus Z$; its two marker
-    families are also supported there.
+    middle word $\Psi_w$ for every index $w\in\mathcal W_{k,i,j}$, before the
+    exterior pair or the scalars $c_h$ are chosen. Its ordinary factor has the
+    form $A=z_{B_1}M_E+K_L+K_R$, with $K_L$ and the left marker operators
+    supported on the left collar $C_L=E\cap[0,a+2\ell+1)$ and $K_R$ and the
+    right marker operators supported on the right collar $C_R=E\cap[b,L)$.
 
-    Represent those supported factors on the single retained complement.
-    Replace each ordinary run by its repeated affine steps, with scalar
-    $z_{B_1}$ on each ordinary step and scalar zero on each marker step.
-    The resulting ordered list has length $h_w\le k$ and evaluates to the
-    same middle word. The canonical interval and retained-coordinate
-    identities identify its central trace operator with the supplied core.
-    The finite natural family theorem expresses that word as a sum of exactly
-    $(h_w+1)\rho^2$ natural operators, each with its corresponding square bond.
-    Each core is a trace contraction of stacked tensors of virtual dimension
-    $B^{d_r}$. The fixed retained configurations are inserted using scalar
-    identity matrices at that same dimension, giving
-    (\ref{eq:selected_common_natural_trace}).
+    Read each word $\Psi_w$ in the increasing natural coordinates of $E$ and
+    decompose it into its collar-projected blocks
+    $\Pi_\eta\Psi_w\Pi_\theta$, where $\eta,\theta$ range over configurations
+    on $E\setminus Z$ and $\Pi_\eta$ projects onto $\eta$ on the collar sites
+    while acting as the identity on the strict core $Z$. Each $\Psi_w$ equals
+    the sum of its $\rho^2$ blocks.
 
-    Take the disjoint union over $w$ and enumerate it. Its size is at most
-    $|\mathcal W_{k,i,j}|(k+1)\rho^2$, proving
+    To bound the open-boundary bond dimension of a block
+    $\Pi_\eta\Psi_w\Pi_\theta$, test every internal cut $0<c<N$ of $E$ using
+    Lemma~\ref{lem:operator_mpo_open_bond_and_operations}. If the cut lies in
+    either collar region (at most the left-collar boundary or at least the
+    right-collar boundary), all sites on one side of the cut belong to
+    $E\setminus Z$, where $\Pi_\eta$ and $\Pi_\theta$ fix the row and column
+    configurations completely; the block therefore has operator Schmidt rank
+    at most $1\le(B+2)^k$ across that cut. If the cut lies strictly inside the
+    core $Z$, then $C_L$ lies wholly on the left of the cut and $C_R$ lies
+    wholly on the right. Consequently $K_L$, $K_R$, and every marker operator
+    have operator Schmidt rank at most $1$ across the cut, while $M_E$ has
+    operator Schmidt rank at most $B$ by the open-boundary hypothesis on $M$
+    and placement preservation. Thus $A$ has operator Schmidt rank at most
+    $B+2$, and submultiplicativity across the at most $k$ factors of $\Psi_w$
+    gives operator Schmidt rank at most $(B+2)^k$. Left and right
+    multiplication by the product projections $\Pi_\eta$ and $\Pi_\theta$
+    preserves this bound.
+
+    Enumerate all pairs $(w,\eta,\theta)$ to obtain the family $V_r$ of size
+    $n=|\mathcal W_{k,i,j}|\rho^2$, proving
     (\ref{eq:selected_common_natural_count}). Every prescribed middle word lies
     in the span of this one family. The prescribed-spanning-family
     factorization then supplies the exterior coefficients in
@@ -121,9 +127,9 @@ discussed in~\cite{gap:alvv16_chebyshev_middle_bond}.
     Retain the geometric data and positions above, and suppose $q\ge1$ and
     $k\ge1$. For arbitrary nonnegative $i,j,n$, the numerical implication
     \begin{align}
-        n\le |\mathcal W_{k,i,j}|(k+1)\rho^2
+        n\le |\mathcal W_{k,i,j}|\rho^2
         \quad\Longrightarrow\quad
-        n\le\bigl(q(k+1)\bigr)^{8\ell+2(i+j)+2}
+        n\le\bigl(q(k+1)\bigr)^{8\ell+2(i+j)+1}
         \label{eq:selected_common_natural_cardinality}
     \end{align}
     holds. No low-frequency restriction is required.
@@ -133,9 +139,9 @@ discussed in~\cite{gap:alvv16_chebyshev_middle_bond}.
     The collar bound gives $\rho\le q^{4\ell}$, and hence
     $\rho^2\le q^{8\ell}$. With $m=i+j$ and $v=k+1$, the middle index count is
     at most $2^m q^{2m}v^{m+1}$. Since $v\ge2$, it is at most
-    $q^{2m}v^{2m+1}$. Multiplication by $v\rho^2$ gives
-    $q^{8\ell+2m}v^{2m+2}$.
-    Increasing both exponents to $8\ell+2m+2$ proves
+    $q^{2m}v^{2m+1}$. Multiplication by $\rho^2$ gives
+    $q^{8\ell+2m}v^{2m+1}$.
+    Increasing both exponents to $8\ell+2m+1$ proves
     (\ref{eq:selected_common_natural_cardinality}).
 \end{proof}
 
@@ -146,7 +152,7 @@ discussed in~\cite{gap:alvv16_chebyshev_middle_bond}.
     Let $q\ge2$, $k\ge1$, $\ell\ge1$, and let $i,j,n$ be nonnegative integers
     with $i,j\le\lfloor k/(2\ell)\rfloor$. Then
     \begin{align}
-        n\le\bigl(q(k+1)\bigr)^{8\ell+2(i+j)+2}
+        n\le\bigl(q(k+1)\bigr)^{8\ell+2(i+j)+1}
         \quad\Longrightarrow\quad
         n\le(qk)^{20\ell+4\lfloor k/\ell\rfloor}.
         \label{eq:selected_common_natural_low_frequency_cardinality}
@@ -157,7 +163,7 @@ discussed in~\cite{gap:alvv16_chebyshev_middle_bond}.
 \begin{proof}\leanok
     The frequency bounds give $(i+j)\ell\le k$, so
     $i+j\le\lfloor k/\ell\rfloor$. Since $\ell\ge1$,
-    $8\ell+2(i+j)+2\le10\ell+2\lfloor k/\ell\rfloor$.
+    $8\ell+2(i+j)+1\le10\ell+2\lfloor k/\ell\rfloor$.
     Moreover $q(k+1)\le(qk)^2$. Substituting this base comparison doubles the
     last exponent and gives the stated bound.
 \end{proof}

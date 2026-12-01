@@ -1,12 +1,13 @@
 \section{Chebyshev improvement of physical viability}
 
-Use the supplied windows, core tensors and closing matrix of
+Use the supplied windows and core operator of
 Lemma~\ref{thm:physical_polynomial_tensor_family}. In particular,
 $a+2\ell\le b$, $b+2\ell\le L-1$, $\ell\ge1$, $q\ge2$ and $k\ge1$;
-$W^L_r,W^R_r$ have the stated two-site supports. The core is the actual trace
-contraction (\ref{eq:physical_tensor_core}), with arbitrary closing matrix
-and $B\ge0$. Retain $J,D,\mathcal B,\mathcal H_M,\mathcal H_E$ and
-$\mathcal U$ from (\ref{eq:physical_tensor_bounds}) and its context.
+$W^L_r,W^R_r$ have the stated two-site supports. The core is an operator $M$ on
+$K=[a+2\ell,b+1)$ with paired open-boundary bond bound $B\ge0$, placed
+identically on the chain as $P_M$. Retain $J,D,\mathcal B,\mathcal H_M,
+    \mathcal H_E$ and $\mathcal U$ from (\ref{eq:physical_tensor_bounds}) and its
+context.
 
 A subspace $S\subseteq\mathcal H_M$ is $\delta$-viable for
 $G\subseteq\mathcal H_M\otimes\mathcal H_E$ when

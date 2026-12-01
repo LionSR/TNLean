@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.CommonMiddleMPOFamily
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 import TNLean.Algebra.TwoWindowPolynomialRecovery
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.TwoWindowFamilyCardinality
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
@@ -19,7 +20,7 @@ import TNLean.MPS.Operator.Periodic.TraceChainOperator
 /-!
 # A common physical middle family for every polynomial
 
-The two supported windows and an actual trace contraction on the central
+The two supported windows and an open-boundary operator on the central
 interval determine one finite family on the prescribed middle interval.
 The family is chosen before all supported exterior bulk operators and every
 polynomial through the degree cutoff. The first theorem retains the
@@ -27,12 +28,14 @@ canonical dependent index; the next enumerates that same family, and the
 last gives its polynomial-evaluation form.
 
 The number of terms is bounded by the square of an explicit counting
-parameter. The open-boundary bond bound of each middle operator remains the
-general square-derived bound in increasing physical order. Each same operator
-also has an actual site-dependent trace presentation with virtual dimension
-at most `(max 1 B)^k`, chosen before the exterior operators and polynomial.
-These are different presentations of the same family. No source-general
-boundary convention, spectral or running-time conclusion is asserted.
+parameter. Every middle operator has open-boundary bond at most `(B + 2) ^ k`
+in increasing physical order, and hence also admits an identity-cap trace
+presentation of virtual dimension `(B + 2) ^ k`.
+
+**Local fix (bond base):** The open-boundary bond `(B + 2) ^ k` replaces the
+printed `B ^ k` because the left-collar and right-collar ordinary sums each
+contribute one to the single-factor cut rank. Documented in
+`docs/paper-gaps/alvv16_chebyshev_middle_bond.tex`.
 
 **Local fix (interpolation):** The recovery step uses spanning interpolation
 without independence of the coefficient operators. The source distinction
@@ -75,8 +78,11 @@ private noncomputable def actualCrossingFrequencyGridMPOFamilyStatement
       (interval L (b + r.val) (b + r.val + 2)))
     (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
     (hell : 1 ≤ ell) (_hq : 2 ≤ q) (_hk : 1 ≤ k)
-    (Acore : Fin ((b + 1) - (a + 2 * ell)) → MPOTensor q B)
-    (C0 : Matrix (Fin B) (Fin B) ℂ)
+    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
+      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
+    (_hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦ Mcore
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)))
     (z : crossingFrequencyIndex ell k → ζ →
       ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) → ℂ) : Prop :=
   let Ksites := interval L (a + 2 * ell) (b + 1)
@@ -89,9 +95,7 @@ private noncomputable def actualCrossingFrequencyGridMPOFamilyStatement
     (selected_middle_fixed_interval_bounds hab hb v.1 v.2.1).2.1
   let eK := intervalShiftOrderIso
     (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
-    (Matrix.of fun σ τ : Fin ((b + 1) - (a + 2 * ell)) → Fin q ↦
-      Matrix.trace (C0 * (List.ofFn (fun u ↦ Acore u (σ u, τ u))).prod))
+  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
   let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
   let O : crossingFrequencyIndex ell k →
       Finset ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) := fun v ↦
@@ -119,14 +123,9 @@ private noncomputable def actualCrossingFrequencyGridMPOFamilyStatement
     let Wall := fun r : Iall ↦ Wgrid r.1 r.2
     Fintype.card Iall ≤ Fintype.card (crossingFrequencyIndex ell k) * Fintype.card ζ * Q ∧
       (∀ r : Iall, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        ((max 1 B) ^ (2 * k)) (fun w ↦ Wall r
+        ((B + 2) ^ k) (fun w ↦ Wall r
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-      (∀ r : Iall, ∃ Dr : ℕ, Dr ≤ (max 1 B) ^ k ∧
-        ∃ Cr : Matrix (Fin Dr) (Fin Dr) ℂ,
-        ∃ Ar : Fin ((b + ell + 1) - (a + ell)) → MPOTensor q Dr,
-          (Wall r).submatrix (fun σ z ↦ σ (eJ.symm z))
-            (fun σ z ↦ σ (eJ.symm z)) = MPOTensor.traceChainOperator Ar Cr) ∧
       ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
         ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
         ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
@@ -150,8 +149,7 @@ selected crossing pair and every low-frequency pair. The middle and its
 increasing coordinates are shared by all terms. Only exterior matrices may
 depend on the supported exterior Hamiltonians and the coefficient array.
 Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333;
-the common bond remains `(max 1 B) ^ (2 * k)`, without a sharp or algorithmic
-claim. -/
+the common bond is `(B + 2) ^ k`. -/
 private theorem exists_crossing_frequency_grid_mpo_family
     {ζ : Type*} [Fintype ζ] {L q ell a b B k : ℕ}
     (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
@@ -161,13 +159,16 @@ private theorem exists_crossing_frequency_grid_mpo_family
       (interval L (b + r.val) (b + r.val + 2)))
     (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
     (hell : 1 ≤ ell) (hq : 2 ≤ q) (hk : 1 ≤ k)
-    (Acore : Fin ((b + 1) - (a + 2 * ell)) → MPOTensor q B)
-    (C0 : Matrix (Fin B) (Fin B) ℂ)
+    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
+      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
+    (hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦ Mcore
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)))
     (z : crossingFrequencyIndex ell k → ζ →
       ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) → ℂ) :
     actualCrossingFrequencyGridMPOFamilyStatement
       (L := L) (q := q) (ell := ell) (a := a) (b := b) (B := B) (k := k)
-      WL WR hleft hright hab hb hell hq hk Acore C0 z := by
+      WL WR hleft hright hab hb hell hq hk Mcore hMcore z := by
   classical
   let Ksites := interval L (a + 2 * ell) (b + 1)
   let E := fun v : crossingFrequencyIndex ell k ↦
@@ -179,9 +180,7 @@ private theorem exists_crossing_frequency_grid_mpo_family
     (selected_middle_fixed_interval_bounds hab hb v.1 v.2.1).2.1
   let eK := intervalShiftOrderIso
     (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
-    (Matrix.of fun σ τ : Fin ((b + 1) - (a + 2 * ell)) → Fin q ↦
-      Matrix.trace (C0 * (List.ofFn (fun u ↦ Acore u (σ u, τ u))).prod))
+  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
   let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
   let O : crossingFrequencyIndex ell k →
       Finset ((Fin (2 * ell) ⊕ Fin (2 * ell)) ⊕ Fin 3) := fun v ↦
@@ -194,9 +193,9 @@ private theorem exists_crossing_frequency_grid_mpo_family
   have hqpos : 0 < q := by omega
   have hfamily (v : crossingFrequencyIndex ell k) :=
     exists_common_fixed_middle_grid_mpo_family
-      WL WR hleft hright hab hb v.1 v.2.1 hqpos Acore C0 (z v) k
+      WL WR hleft hright hab hb v.1 v.2.1 hqpos Mcore hMcore (z v) k
         v.2.2.1.val v.2.2.2.val
-  choose n _deg V hcard hW hTrace hdecomp using hfamily
+  choose n V hcard hW hdecomp using hfamily
   let β := fun _ : Fin L ↦ Fin q
   let Vphys := fun (v : crossingFrequencyIndex ell k) (u : ζ) r ↦
     (V v u r).submatrix (fun σ : E v → Fin q ↦ σ ∘ eE v)
@@ -212,7 +211,7 @@ private theorem exists_crossing_frequency_grid_mpo_family
   let Wall := fun r : Iall ↦ Wgrid r.1 r.2
   let oldBound := fun v : crossingFrequencyIndex ell k ↦
     Fintype.card (TwoMarkerMiddleIndex k v.2.2.1.val v.2.2.2.val (q * q) (q * q)) *
-      (k + 1) * Fintype.card (MPOTensor.actualAffineRetainedConfig
+      Fintype.card (MPOTensor.actualAffineRetainedConfig
         ((b + v.2.1.val + 1) - (a + v.1.val + 1))
         (b - (a + 2 * ell + 1)) q
         ((a + 2 * ell + 1) - (a + v.1.val + 1))) ^ 2
@@ -240,17 +239,11 @@ private theorem exists_crossing_frequency_grid_mpo_family
           Nat.cast_id, Nat.mul_assoc]
   have hWall (r : Iall) :
       IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        ((max 1 B) ^ (2 * k)) (fun w ↦ Wall r
+        ((B + 2) ^ k) (fun w ↦ Wall r
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2)) :=
     hW r.1 r.2
-  have hTraceAll (r : Iall) : ∃ Dr : ℕ, Dr ≤ (max 1 B) ^ k ∧
-      ∃ Cr : Matrix (Fin Dr) (Fin Dr) ℂ,
-      ∃ Ar : Fin ((b + ell + 1) - (a + ell)) → MPOTensor q Dr,
-        (Wall r).submatrix (fun σ z ↦ σ (eJ.symm z))
-          (fun σ z ↦ σ (eJ.symm z)) = MPOTensor.traceChainOperator Ar Cr :=
-    hTrace r.1 r.2
-  refine ⟨n, V, hcountAll, hWall, hTraceAll, ?_⟩
+  refine ⟨n, V, hcountAll, hWall, ?_⟩
   intro PL PR hPL hPR F Dphys c
   choose M hM using fun v : crossingFrequencyIndex ell k ↦
     hdecomp v PL PR hPL hPR (c v)
@@ -275,10 +268,8 @@ prescribed-middle decomposition. Its middle family is chosen before the
 supported exterior pair and all polynomial coefficients. Scalar recovery
 and the canonical crossing/grid family give the literal matrix identity;
 the complete numerical estimate supplies the square cardinal bound.
-Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333.
-The conclusion retains the general square-derived open-boundary bond bound,
-without identifying it with the sharper source assertion or its algorithmic
-conclusion. -/
+Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333,
+with open-boundary bond `(B + 2) ^ k`. -/
 theorem exists_common_physical_polynomial_mpo_family
     {L q ell a b B k : ℕ}
     (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
@@ -288,8 +279,11 @@ theorem exists_common_physical_polynomial_mpo_family
       (interval L (b + r.val) (b + r.val + 2)))
     (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
     (hell : 1 ≤ ell) (hq : 2 ≤ q) (hk : 1 ≤ k)
-    (Acore : Fin ((b + 1) - (a + 2 * ell)) → MPOTensor q B)
-    (C0 : Matrix (Fin B) (Fin B) ℂ) :
+    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
+      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
+    (hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦ Mcore
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2))) :
   let Ksites := interval L (a + 2 * ell) (b + 1)
   let E := fun v : crossingFrequencyIndex ell k ↦
     interval L (a + v.1.val + 1) (b + v.2.1.val + 1)
@@ -300,9 +294,7 @@ theorem exists_common_physical_polynomial_mpo_family
     (selected_middle_fixed_interval_bounds hab hb v.1 v.2.1).2.1
   let eK := intervalShiftOrderIso
     (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
-    (Matrix.of fun σ τ : Fin ((b + 1) - (a + 2 * ell)) → Fin q ↦
-      Matrix.trace (C0 * (List.ofFn (fun u ↦ Acore u (σ u, τ u))).prod))
+  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
   let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
   let J := interval L (a + ell) (b + ell + 1)
   let eJ := intervalShiftOrderIso
@@ -329,14 +321,9 @@ theorem exists_common_physical_polynomial_mpo_family
     let Wall := fun r : Iall ↦ Wgrid r.1 r.2
     Fintype.card Iall ≤ D ^ 2 ∧
       (∀ r : Iall, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        ((max 1 B) ^ (2 * k)) (fun w ↦ Wall r
+        ((B + 2) ^ k) (fun w ↦ Wall r
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-      (∀ r : Iall, ∃ Dr : ℕ, Dr ≤ (max 1 B) ^ k ∧
-        ∃ Cr : Matrix (Fin Dr) (Fin Dr) ℂ,
-        ∃ Ar : Fin ((b + ell + 1) - (a + ell)) → MPOTensor q Dr,
-          (Wall r).submatrix (fun σ z ↦ σ (eJ.symm z))
-            (fun σ z ↦ σ (eJ.symm z)) = MPOTensor.traceChainOperator Ar Cr) ∧
       ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
         ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
         ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
@@ -361,9 +348,7 @@ theorem exists_common_physical_polynomial_mpo_family
     (selected_middle_fixed_interval_bounds hab hb v.1 v.2.1).2.1
   let eK := intervalShiftOrderIso
     (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
-    (Matrix.of fun σ τ : Fin ((b + 1) - (a + 2 * ell)) → Fin q ↦
-      Matrix.trace (C0 * (List.ofFn (fun u ↦ Acore u (σ u, τ u))).prod))
+  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
   let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
   let J := interval L (a + ell) (b + ell + 1)
   let eJ := intervalShiftOrderIso
@@ -373,9 +358,9 @@ theorem exists_common_physical_polynomial_mpo_family
   obtain ⟨z, gamma, hrecovery⟩ :=
     exists_global_two_window_polynomial_recovery
       (R := Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ell k hell
-  obtain ⟨n, V, hcount, hW, hTrace, hdecomp⟩ :=
+  obtain ⟨n, V, hcount, hW, hdecomp⟩ :=
     exists_crossing_frequency_grid_mpo_family
-      WL WR hleft hright hab hb hell hq hk Acore C0 z
+      WL WR hleft hright hab hb hell hq hk Mcore hMcore z
   let β := fun _ : Fin L ↦ Fin q
   let Vphys := fun (v : crossingFrequencyIndex ell k) (u : Fin ((k + 1) ^ (4 * ell + 1))) r ↦
     (V v u r).submatrix (fun σ : E v → Fin q ↦ σ ∘ eE v)
@@ -397,7 +382,7 @@ theorem exists_common_physical_polynomial_mpo_family
     exact Nat.pow_le_pow_right (Nat.succ_pos k) (by omega)
   have hcountSquare : Fintype.card Iall ≤ D ^ 2 :=
     crossing_grid_cardinality_le_square hq hk hell hZ hcount
-  refine ⟨n, V, hcountSquare, hW, hTrace, ?_⟩
+  refine ⟨n, V, hcountSquare, hW, ?_⟩
   intro PL PR hPL hPR F c
   obtain ⟨M, hM⟩ := hdecomp PL PR hPL hPR
     (fun v t r ↦ c r * gamma v t)
@@ -406,11 +391,10 @@ theorem exists_common_physical_polynomial_mpo_family
 /-- A family of middle operators indexed by `Fin N` represents every whole-chain
 polynomial of degree at most `k`, uniformly in the supported exterior operators.
 The number of terms is at most `D^2`, where `D=(q*k)^(18*ell+2*(k/ell))`.
-Each middle operator has open-boundary bond at most `(max 1 B)^(2*k)` in
+Each middle operator has open-boundary bond at most `(B + 2) ^ k` in
 increasing site order. The family is chosen before the exterior operators and
 polynomial coefficients. Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7,
-lines 1311–1333; the sharper source bond and its running-time assertion are
-not part of this statement. The proof only enumerates the existing family. -/
+lines 1311–1333. The proof only enumerates the existing family. -/
 theorem exists_common_physical_polynomial_mpo_family_fin
     {L q ell a b B k : ℕ}
     (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
@@ -420,14 +404,15 @@ theorem exists_common_physical_polynomial_mpo_family_fin
       (interval L (b + r.val) (b + r.val + 2)))
     (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
     (hell : 1 ≤ ell) (hq : 2 ≤ q) (hk : 1 ≤ k)
-    (Acore : Fin ((b + 1) - (a + 2 * ell)) → MPOTensor q B)
-    (C0 : Matrix (Fin B) (Fin B) ℂ) :
+    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
+      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
+    (hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦ Mcore
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2))) :
   let Ksites := interval L (a + 2 * ell) (b + 1)
   let eK := intervalShiftOrderIso
     (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
-    (Matrix.of fun σ τ : Fin ((b + 1) - (a + 2 * ell)) → Fin q ↦
-      Matrix.trace (C0 * (List.ofFn (fun u ↦ Acore u (σ u, τ u))).prod))
+  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
   let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
   let J := interval L (a + ell) (b + ell + 1)
   let eJ := intervalShiftOrderIso
@@ -437,14 +422,9 @@ theorem exists_common_physical_polynomial_mpo_family_fin
   ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
     N ≤ D ^ 2 ∧
       (∀ r, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        ((max 1 B) ^ (2 * k)) (fun w ↦ W r
+        ((B + 2) ^ k) (fun w ↦ W r
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-      (∀ r : Fin N, ∃ Dr : ℕ, Dr ≤ (max 1 B) ^ k ∧
-        ∃ Cr : Matrix (Fin Dr) (Fin Dr) ℂ,
-        ∃ Ar : Fin ((b + ell + 1) - (a + ell)) → MPOTensor q Dr,
-          (W r).submatrix (fun σ z ↦ σ (eJ.symm z))
-            (fun σ z ↦ σ (eJ.symm z)) = MPOTensor.traceChainOperator Ar Cr) ∧
       ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
         ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
         ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
@@ -468,9 +448,9 @@ theorem exists_common_physical_polynomial_mpo_family_fin
     (selected_middle_fixed_interval_bounds hab hb v.1 v.2.1).1
     (selected_middle_fixed_interval_bounds hab hb v.1 v.2.1).2.1
   let J := interval L (a + ell) (b + ell + 1)
-  obtain ⟨n, V, hcount, hW, hTrace, hdecomp⟩ :=
+  obtain ⟨n, V, hcount, hW, hdecomp⟩ :=
     exists_common_physical_polynomial_mpo_family
-      WL WR hleft hright hab hb hell hq hk Acore C0
+      WL WR hleft hright hab hb hell hq hk Mcore hMcore
   let β := fun _ : Fin L ↦ Fin q
   let Vphys := fun (v : crossingFrequencyIndex ell k) (u : Fin ((k + 1) ^ (4 * ell + 1))) r ↦
     (V v u r).submatrix (fun σ : E v → Fin q ↦ σ ∘ eE v)
@@ -487,11 +467,9 @@ theorem exists_common_physical_polynomial_mpo_family_fin
   let Iall := Σ v : crossingFrequencyIndex ell k, Igrid v
   let Wall := fun r : Iall ↦ Wgrid r.1 r.2
   let e := Fintype.equivFin Iall
-  refine ⟨Fintype.card Iall, fun r ↦ Wall (e.symm r), hcount, ?_, ?_, ?_⟩
+  refine ⟨Fintype.card Iall, fun r ↦ Wall (e.symm r), hcount, ?_, ?_⟩
   · intro r
     exact hW (e.symm r)
-  · intro r
-    exact hTrace (e.symm r)
   · intro PL PR hPL hPR F c
     obtain ⟨M, hM⟩ := hdecomp PL PR hPL hPR c
     refine ⟨fun r ↦ M (e.symm r), hM.trans ?_⟩
@@ -503,8 +481,7 @@ theorem exists_common_physical_polynomial_mpo_family_fin
 /-- The common middle family represents the evaluation of every polynomial of
 natural degree at most `k`. It is independent of both the exterior operators
 and the polynomial. Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7,
-lines 1311–1333, with the square-derived open bond bound `(max 1 B)^(2*k)`;
-no sharper bond or running-time conclusion is asserted. -/
+lines 1311–1333, with open-boundary bond `(B + 2) ^ k`. -/
 theorem exists_common_physical_aeval_mpo_family_fin
     {L q ell a b B k : ℕ}
     (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
@@ -514,14 +491,15 @@ theorem exists_common_physical_aeval_mpo_family_fin
       (interval L (b + r.val) (b + r.val + 2)))
     (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
     (hell : 1 ≤ ell) (hq : 2 ≤ q) (hk : 1 ≤ k)
-    (Acore : Fin ((b + 1) - (a + 2 * ell)) → MPOTensor q B)
-    (C0 : Matrix (Fin B) (Fin B) ℂ) :
+    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
+      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
+    (hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦ Mcore
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2))) :
   let Ksites := interval L (a + 2 * ell) (b + 1)
   let eK := intervalShiftOrderIso
     (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
-    (Matrix.of fun σ τ : Fin ((b + 1) - (a + 2 * ell)) → Fin q ↦
-      Matrix.trace (C0 * (List.ofFn (fun u ↦ Acore u (σ u, τ u))).prod))
+  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
   let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
   let J := interval L (a + ell) (b + ell + 1)
   let eJ := intervalShiftOrderIso
@@ -531,14 +509,9 @@ theorem exists_common_physical_aeval_mpo_family_fin
   ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
     N ≤ D ^ 2 ∧
       (∀ r, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        ((max 1 B) ^ (2 * k)) (fun w ↦ W r
+        ((B + 2) ^ k) (fun w ↦ W r
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-      (∀ r : Fin N, ∃ Dr : ℕ, Dr ≤ (max 1 B) ^ k ∧
-        ∃ Cr : Matrix (Fin Dr) (Fin Dr) ℂ,
-        ∃ Ar : Fin ((b + ell + 1) - (a + ell)) → MPOTensor q Dr,
-          (W r).submatrix (fun σ z ↦ σ (eJ.symm z))
-            (fun σ z ↦ σ (eJ.symm z)) = MPOTensor.traceChainOperator Ar Cr) ∧
       ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
         ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
         ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
@@ -554,10 +527,10 @@ theorem exists_common_physical_aeval_mpo_family_fin
                 ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans
                   (Equiv.prodComm _ _)) := by
   classical
-  obtain ⟨N, W, hN, hW, hTrace, hdecomp⟩ :=
+  obtain ⟨N, W, hN, hW, hdecomp⟩ :=
     exists_common_physical_polynomial_mpo_family_fin
-      WL WR hleft hright hab hb hell hq hk Acore C0
-  refine ⟨N, W, hN, hW, hTrace, ?_⟩
+      WL WR hleft hright hab hb hell hq hk Mcore hMcore
+  refine ⟨N, W, hN, hW, ?_⟩
   intro PL PR hPL hPR F P hP
   obtain ⟨M, hM⟩ := hdecomp PL PR hPL hPR (fun r ↦ P.coeff r.val)
   refine ⟨M, ?_⟩
@@ -576,14 +549,11 @@ section PhysicalPeriodicPolynomialFamily
 ## Identity-cap trace presentations of the common polynomial family
 
 The same middle matrices representing every polynomial have site-dependent
-periodic trace presentations. Each virtual dimension is at most `(max 1 B)^k`.
-The supplied closing matrix is absorbed at the first site of the nonempty
-retained interval, so the physical matrices and their common decomposition are
-unchanged. Their general open-boundary estimate remains `(max 1 B)^(2*k)`.
+identity-cap trace presentations of virtual dimension `(B + 2) ^ k`, derived
+directly from their open-boundary bond bound `(B + 2) ^ k`.
 
 These are supporting consequences for the explicit trace construction in ALVV,
-arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333. No identification of
-boundary conventions or running-time assertion is made.
+arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333.
 -/
 
 noncomputable section
@@ -591,13 +561,9 @@ noncomputable section
 namespace TNLean.MPS.AreaLaw
 
 /-- The same common family admits identity-cap trace presentations at virtual
-dimension at most `(max 1 B)^k`. The target interval is nonempty by the supplied
-geometric assumptions, so each actual closing matrix can be absorbed into its
-first site without changing the virtual dimension or physical operator.
-The count, old open-boundary estimate, capped trace certificate and full
-polynomial decomposition are retained. Supporting explicit trace algebra for
-ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333; no assertion about
-an alternative boundary convention or running time is made. -/
+dimension `(B + 2) ^ k`, derived directly from the open-boundary bond bound
+`(B + 2) ^ k`. Supporting explicit trace algebra for ALVV, arXiv:1602.08828v2,
+Proposition 5.7, lines 1311–1333. -/
 theorem exists_common_physical_aeval_periodic_family_fin
     {L q ell a b B k : ℕ}
     (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
@@ -607,14 +573,15 @@ theorem exists_common_physical_aeval_periodic_family_fin
       (interval L (b + r.val) (b + r.val + 2)))
     (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
     (hell : 1 ≤ ell) (hq : 2 ≤ q) (hk : 1 ≤ k)
-    (Acore : Fin ((b + 1) - (a + 2 * ell)) → MPOTensor q B)
-    (C0 : Matrix (Fin B) (Fin B) ℂ) :
+    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
+      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
+    (hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦ Mcore
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2))) :
   let Ksites := interval L (a + 2 * ell) (b + 1)
   let eK := intervalShiftOrderIso
     (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
-    (Matrix.of fun σ τ : Fin ((b + 1) - (a + 2 * ell)) → Fin q ↦
-      Matrix.trace (C0 * (List.ofFn (fun u ↦ Acore u (σ u, τ u))).prod))
+  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
   let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
   let J := interval L (a + ell) (b + ell + 1)
   let eJ := intervalShiftOrderIso
@@ -624,19 +591,15 @@ theorem exists_common_physical_aeval_periodic_family_fin
   ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
     N ≤ D ^ 2 ∧
       (∀ r, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        ((max 1 B) ^ (2 * k)) (fun w ↦ W r
+        ((B + 2) ^ k) (fun w ↦ W r
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-      (∀ r : Fin N, ∃ Dr : ℕ, Dr ≤ (max 1 B) ^ k ∧
-        ∃ Cr : Matrix (Fin Dr) (Fin Dr) ℂ,
-        ∃ Ar : Fin ((b + ell + 1) - (a + ell)) → MPOTensor q Dr,
-          (W r).submatrix (fun σ z ↦ σ (eJ.symm z))
-            (fun σ z ↦ σ (eJ.symm z)) = MPOTensor.traceChainOperator Ar Cr) ∧
-      (∀ r : Fin N, ∃ Dr : ℕ, Dr ≤ (max 1 B) ^ k ∧
-        ∃ Ar : Fin ((b + ell + 1) - (a + ell)) → MPOTensor q Dr,
+      (∀ r : Fin N,
+        ∃ Ar : Fin ((b + ell + 1) - (a + ell)) → MPOTensor q ((B + 2) ^ k),
           (W r).submatrix (fun σ z ↦ σ (eJ.symm z))
             (fun σ z ↦ σ (eJ.symm z)) =
-              MPOTensor.traceChainOperator Ar (1 : Matrix (Fin Dr) (Fin Dr) ℂ)) ∧
+              MPOTensor.traceChainOperator Ar
+                (1 : Matrix (Fin ((B + 2) ^ k)) (Fin ((B + 2) ^ k)) ℂ)) ∧
       ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
         ManyBody.IsSupportedOn PL (interval L 0 (a + 1)) →
         ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
@@ -651,15 +614,20 @@ theorem exists_common_physical_aeval_periodic_family_fin
                   (Equiv.prodComm _ _))
                 ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans
                   (Equiv.prodComm _ _)) := by
-  obtain ⟨N, W, hN, hW, hTrace, hdecomp⟩ :=
+  obtain ⟨N, W, hN, hW, hdecomp⟩ :=
     exists_common_physical_aeval_mpo_family_fin
-      WL WR hleft hright hab hb hell hq hk Acore C0
-  refine ⟨N, W, hN, hW, hTrace, ?_, hdecomp⟩
+      WL WR hleft hright hab hb hell hq hk Mcore hMcore
+  refine ⟨N, W, hN, hW, ?_, hdecomp⟩
   intro r
-  obtain ⟨Dr, hDr, Cr, Ar, hAr⟩ := hTrace r
-  have hlen : 1 ≤ (b + ell + 1) - (a + ell) := by omega
-  obtain ⟨Ar', hAr'⟩ := MPOTensor.exists_traceChainOperator_one hlen Ar Cr
-  exact ⟨Dr, hDr, Ar', hAr.trans hAr'⟩
+  exact MPOTensor.exists_traceChainOperator_of_isOpenMPS_paired
+    (by omega) (one_le_pow₀ (by omega))
+    ((W r).submatrix (fun σ z ↦ σ (intervalShiftOrderIso
+      (show a + ell ≤ b + ell + 1 by omega)
+      (show b + ell + 1 ≤ L by omega) |>.symm z))
+      (fun σ z ↦ σ (intervalShiftOrderIso
+      (show a + ell ≤ b + ell + 1 by omega)
+      (show b + ell + 1 ≤ L by omega) |>.symm z)))
+    (hW r)
 
 end TNLean.MPS.AreaLaw
 

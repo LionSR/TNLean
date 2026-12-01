@@ -23,8 +23,10 @@ continuous operators under the canonical tensor-coordinate isometry.
 Exchanging the factors places the retained interval first. The same
 family precedes every supported exterior operator and every polynomial.
 
-The family retains its cardinality bound and coarse open bond bound.
-The source-sharp bond estimate and running time are separate questions.
+The family retains its cardinality bound and open-boundary bond bound
+`(B + 2) ^ k` (a local fix of the printed `B ^ k` documented in
+`docs/paper-gaps/alvv16_chebyshev_middle_bond.tex`). Running-time bounds
+remain separate questions.
 
 It also contains the following results.
 
@@ -55,8 +57,7 @@ coordinate isometry. That isometry first separates exterior and middle
 coordinates and then applies the inverse product orthonormal basis. The
 same middle family precedes all supported exterior operators and every
 polynomial through degree `k`. Supporting ALVV, arXiv:1602.08828v2,
-Proposition 5.7, lines 1311–1333, with the square-derived open bond bound;
-no source-sharp bond, spectral contraction or running-time assertion is made. -/
+Proposition 5.7, lines 1311–1333, with open-boundary bond `(B + 2) ^ k`. -/
 private theorem exists_common_physical_aeval_mpo_clm_family_fin
     {L q ell a b B k : ℕ}
     (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
@@ -66,14 +67,15 @@ private theorem exists_common_physical_aeval_mpo_clm_family_fin
       (interval L (b + r.val) (b + r.val + 2)))
     (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
     (hell : 1 ≤ ell) (hq : 2 ≤ q) (hk : 1 ≤ k)
-    (Acore : Fin ((b + 1) - (a + 2 * ell)) → MPOTensor q B)
-    (C0 : Matrix (Fin B) (Fin B) ℂ) :
+    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
+      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
+    (hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦ Mcore
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2))) :
   let Ksites := interval L (a + 2 * ell) (b + 1)
   let eK := intervalShiftOrderIso
     (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
-    (Matrix.of fun σ τ : Fin ((b + 1) - (a + 2 * ell)) → Fin q ↦
-      Matrix.trace (C0 * (List.ofFn (fun u ↦ Acore u (σ u, τ u))).prod))
+  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
   let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
   let J := interval L (a + ell) (b + ell + 1)
   let eJ := intervalShiftOrderIso
@@ -89,7 +91,7 @@ private theorem exists_common_physical_aeval_mpo_clm_family_fin
   ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
     N ≤ D ^ 2 ∧
       (∀ r, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        ((max 1 B) ^ (2 * k)) (fun w ↦ W r
+        ((B + 2) ^ k) (fun w ↦ W r
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
       ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
@@ -118,9 +120,9 @@ private theorem exists_common_physical_aeval_mpo_clm_family_fin
   let J := interval L (a + ell) (b + ell + 1)
   let β := fun _ : Fin L ↦ Fin q
   let tau := (ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _)
-  obtain ⟨N, W, hN, hW, _hTrace, hdecomp⟩ :=
+  obtain ⟨N, W, hN, hW, hdecomp⟩ :=
     exists_common_physical_aeval_mpo_family_fin
-      WL WR hleft hright hab hb hell hq hk Acore C0
+      WL WR hleft hright hab hb hell hq hk Mcore hMcore
   refine ⟨N, W, hN, hW, ?_⟩
   intro PL PR hPL hPR F P hP
   obtain ⟨M, hM⟩ := hdecomp PL PR hPL hPR P hP
@@ -132,10 +134,9 @@ private theorem exists_common_physical_aeval_mpo_clm_family_fin
 of the conjugated polynomial filter. Its fixed coordinate isometry first
 separates exterior and middle, applies the inverse product orthonormal basis,
 and exchanges the two tensor factors. The original matrix identity is retained.
-The family and its count and natural open bond bounds precede every supported
-exterior operator and polynomial choice. Supporting ALVV,
-arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333, with the square-derived
-bond bound; no spectral contraction, tradeoff or running-time assertion is made. -/
+The family and its count and open-boundary bond bound `(B + 2) ^ k` precede
+every supported exterior operator and polynomial choice. Supporting ALVV,
+arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333. -/
 theorem exists_common_physical_aeval_mpo_middleFirst_family_fin
     {L q ell a b B k : ℕ}
     (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
@@ -145,14 +146,15 @@ theorem exists_common_physical_aeval_mpo_middleFirst_family_fin
       (interval L (b + r.val) (b + r.val + 2)))
     (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
     (hell : 1 ≤ ell) (hq : 2 ≤ q) (hk : 1 ≤ k)
-    (Acore : Fin ((b + 1) - (a + 2 * ell)) → MPOTensor q B)
-    (C0 : Matrix (Fin B) (Fin B) ℂ) :
+    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
+      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
+    (hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦ Mcore
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2))) :
   let Ksites := interval L (a + 2 * ell) (b + 1)
   let eK := intervalShiftOrderIso
     (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
-  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
-    (Matrix.of fun σ τ : Fin ((b + 1) - (a + 2 * ell)) → Fin q ↦
-      Matrix.trace (C0 * (List.ofFn (fun u ↦ Acore u (σ u, τ u))).prod))
+  let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
   let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
   let J := interval L (a + ell) (b + ell + 1)
   let eJ := intervalShiftOrderIso
@@ -176,7 +178,7 @@ theorem exists_common_physical_aeval_mpo_middleFirst_family_fin
   ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
     N ≤ D ^ 2 ∧
       (∀ r, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-        ((max 1 B) ^ (2 * k)) (fun w ↦ W r
+        ((B + 2) ^ k) (fun w ↦ W r
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
           (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
       ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
@@ -214,7 +216,7 @@ theorem exists_common_physical_aeval_mpo_middleFirst_family_fin
   intro Ksites eK Mphys Pmid J eJ D β tau U Phi T Tm
   obtain ⟨N, W, hN, hW, hdecomp⟩ :=
     exists_common_physical_aeval_mpo_clm_family_fin
-      WL WR hleft hright hab hb hell hq hk Acore C0
+      WL WR hleft hright hab hb hell hq hk Mcore hMcore
   refine ⟨N, W, hN, hW, ?_⟩
   intro PL PR hPL hPR F P hP
   obtain ⟨M, hM, hT⟩ := hdecomp PL PR hPL hPR P hP
@@ -433,17 +435,42 @@ private theorem exists_actual_clipped_polynomial_family_fin
   let PR := C 4
   obtain ⟨hWL, hWR, hPL, hPmid, hPR, hsum⟩ :=
     actual_clipped_two_window_alphabet L q a b ell hell hab hb Φ e t
-  obtain ⟨bond, Acore, C0, hcore⟩ :=
-    exists_traceChainOperator_of_supported_interval
-      (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega) Pmid hPmid
+  let eK := intervalShiftOrderIso
+    (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
+  let w : Fin ((b + 1) - (a + 2 * ell)) ↪ Fin L :=
+    eK.toEquiv.toEmbedding.trans (Function.Embedding.subtype _)
+  have hrange : Finset.univ.map w = interval L (a + 2 * ell) (b + 1) := by
+    ext i
+    simp only [Finset.mem_map, Finset.mem_univ, true_and]
+    constructor
+    · rintro ⟨u, rfl⟩
+      exact (eK u).property
+    · intro hi
+      exact ⟨eK.symm ⟨i, hi⟩, congrArg Subtype.val (eK.apply_symm_apply ⟨i, hi⟩)⟩
+  have hPmid' : Pmid ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (Finset.univ.map w) := by
+    rw [hrange]
+    exact hPmid
+  obtain ⟨Mcore, hMcoreEq⟩ := ManyBody.exists_eq_placeAlong_of_mem_supportedOperators w hPmid'
+  have hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q)
+      (q ^ (2 * ((b + 1) - (a + 2 * ell)))) (fun x ↦ Mcore
+        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (x v)).1)
+        (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (x v)).2)) := by
+    rw [MPOTensor.isOpenMPS_paired_iff_internal_operatorSchmidtRank_le]
+    intro cut _ _
+    refine (Matrix.operatorSchmidtRank_le_card_sq _).trans ?_
+    simp only [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe, ← pow_mul]
+    exact Nat.pow_le_pow_right (by omega)
+      (Nat.mul_le_mul_right 2 (Finset.card_le_univ _ |>.trans_eq (Fintype.card_fin _)) |>.trans_eq
+        (Nat.mul_comm _ 2))
   let Pcore := ManyBody.place (X := fun _ ↦ Fin q) (interval L (a + 2 * ell) (b + 1))
-    (ManyBody.placeAlong (X := fun _ ↦ Fin q) (intervalShiftOrderIso
-      (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)).toEquiv.toEmbedding
-      (MPOTensor.traceChainOperator Acore C0))
-  have hPcore : Pcore = Pmid := hcore.symm
-  obtain ⟨N, W, hN, _hW, _hTrace, hdecomp⟩ :=
+    (ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore)
+  have hPcore : Pcore = Pmid := by
+    dsimp only [Pcore]
+    rw [hMcoreEq, ← ManyBody.placeAlong_subtype]
+    exact ManyBody.placeAlong_placeAlong _ _ _
+  obtain ⟨N, W, hN, _hW, hdecomp⟩ :=
     exists_common_physical_aeval_mpo_family_fin
-      WL WR hWL hWR hab hb hell hq hdegree Acore C0
+      WL WR hWL hWR hab hb hell hq hdegree Mcore hMcore
   refine ⟨N, W, hN, ?_⟩
   intro Q hQ
   obtain ⟨M, hM⟩ := hdecomp PL PR hPL hPR Q hQ
@@ -555,9 +582,10 @@ the Chebyshev contraction estimate. The dimension increases by at most
 the squared family-count parameter. The chosen family precedes every
 supported exterior operator and every spectral choice.
 
-The open bond estimate remains the coarse bound inherited from the
-polynomial family. This result does not assert the source-sharp bond
-estimate or the running-time assertion of Proposition 5.7.
+The open-boundary bond bound `(B + 2) ^ k` is inherited from the polynomial
+family (a local fix of the printed `B ^ k` documented in
+`docs/paper-gaps/alvv16_chebyshev_middle_bond.tex`). Running-time assertions
+of Proposition 5.7 remain separate.
 
 ### References
 
@@ -577,7 +605,7 @@ namespace TNLean.MPS.AreaLaw
 Chebyshev polynomial filter under explicit symmetry, spectral-gap and
 upper-spectrum assumptions. The middle family precedes all supported
 exterior operators and spectral choices. Its count is at most `D^2` and
-its natural open bond is at most `(max 1 B)^(2*k)`.
+its open-boundary bond is at most `(B + 2) ^ k`.
 Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333,
 Definition `def:Cheby-AGSP`, lines 789–803, Theorem `thm:Cheby-AGSP`,
 lines 809–853, and Lemma `l:er`, lines 597–622.
@@ -586,8 +614,7 @@ lines 809–853, and Lemma `l:er`, lines 597–622.
 closed low/high conditions and `δ < 1`. Positivity of the unsquared filter
 is not asserted. See the companion notes:
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_chebyshev_filter_positivity.pdf
-This supporting result does not assert the source-sharp bond or running time. -/
+https://sirui-lu.com/QICLean/paper-gaps/alvv16_chebyshev_filter_positivity.pdf -/
 theorem exists_common_physical_chebyshev_viable_family_fin
     {L q ell a b B k : ℕ}
     (WL WR : Fin (2 * ell) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
@@ -597,16 +624,17 @@ theorem exists_common_physical_chebyshev_viable_family_fin
       (interval L (b + r.val) (b + r.val + 2)))
     (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
     (hell : 1 ≤ ell) (hq : 2 ≤ q) (hk : 1 ≤ k)
-    (Acore : Fin ((b + 1) - (a + 2 * ell)) → MPOTensor q B)
-    (C0 : Matrix (Fin B) (Fin B) ℂ) :
+    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
+      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ)
+    (hMcore : IsOpenMPS ((b + 1) - (a + 2 * ell)) (q * q) B (fun w ↦ Mcore
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2))) :
   (by
     exact (show Prop from
       let Ksites := interval L (a + 2 * ell) (b + 1)
       let eK := intervalShiftOrderIso
         (show a + 2 * ell ≤ b + 1 by omega) (show b + 1 ≤ L by omega)
-      let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
-        (Matrix.of fun σ τ : Fin ((b + 1) - (a + 2 * ell)) → Fin q ↦
-          Matrix.trace (C0 * (List.ofFn (fun u ↦ Acore u (σ u, τ u))).prod))
+      let Mphys := ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore
       let Pmid := ManyBody.place (X := fun _ ↦ Fin q) Ksites Mphys
       let J := interval L (a + ell) (b + ell + 1)
       let eJ := intervalShiftOrderIso
@@ -637,7 +665,7 @@ theorem exists_common_physical_chebyshev_viable_family_fin
           ⨆ r : Fin N, S.map (A r : HM →ₗ[ℂ] HM)
         N ≤ D ^ (2 : ℕ) ∧
           (∀ r, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-            ((max 1 B) ^ (2 * k)) (fun w ↦ W r
+            ((B + 2) ^ k) (fun w ↦ W r
               (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
               (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
           ∀ (PL PR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
@@ -673,7 +701,7 @@ theorem exists_common_physical_chebyshev_viable_family_fin
   intro Ksites eK Mphys Pmid J eJ D β tau U Phi T Tm HM HE Hspace
   obtain ⟨N, W, hN, hW, hdecomp⟩ :=
     exists_common_physical_aeval_mpo_middleFirst_family_fin
-      WL WR hleft hright hab hb hell hq hk Acore C0
+      WL WR hleft hright hab hb hell hq hk Mcore hMcore
   refine ⟨N, W, ?_⟩
   intro A grow
   refine ⟨hN, hW, ?_⟩

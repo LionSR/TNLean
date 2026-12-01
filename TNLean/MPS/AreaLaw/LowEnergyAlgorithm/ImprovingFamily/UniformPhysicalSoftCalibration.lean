@@ -108,7 +108,7 @@ theorem exists_uniform_soft_parameters (q : ℕ) (hq : 2 ≤ q)
           let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ 2)) -
             Real.log (Real.log (1 + xi / (t * 2 ^ (m + 1))))) / (-Real.log base)⌉₊
           let B := ((order ^ 2 * q ^ order) * 2) * (m + 1)
-          (max 1 B) ^ (2 * k) ≤ Cpoly * (N + 1) ^ ppoly := by
+          (B + 2) ^ k ≤ Cpoly * (N + 1) ^ ppoly := by
   obtain ⟨u, hu, hcal⟩ := Real.exists_soft_family_calibration q hq g hg 24 10 10
   refine ⟨u, hu, ?_⟩
   intro ell m t k T D M tau xi Delta
@@ -140,14 +140,23 @@ theorem exists_uniform_soft_parameters (q : ℕ) (hq : 2 ≤ q)
   have hGeomN := hGeom N
   change (2 * (m + 1) * order ^ 2 * q ^ order) ^ (2 * k) ≤
     Cpoly * (N + 1) ^ ppoly at hGeomN
-  have horder : 0 < order := Nat.zero_lt_one.trans_le (le_max_left _ _)
-  have hq0 : 0 < q := by omega
-  have hBpos : 0 < B := by dsimp only [B]; positivity
+  have horder : 1 ≤ order := le_max_left _ _
+  have hB2 : 2 ≤ B := by
+    have h1 : 1 ≤ order ^ 2 := one_le_pow₀ horder
+    have h2 : 1 ≤ q ^ order := one_le_pow₀ (by omega)
+    have h3 : 1 ≤ order ^ 2 * q ^ order := Nat.mul_le_mul h1 h2
+    have h4 : 1 ≤ m + 1 := Nat.succ_pos m
+    have h5 : 2 ≤ (order ^ 2 * q ^ order) * 2 := by omega
+    simpa only [Nat.mul_one] using Nat.mul_le_mul h5 h4
   have hBform : B = 2 * (m + 1) * order ^ 2 * q ^ order := by
     dsimp only [B]
     ring
-  rw [max_eq_right (show 1 ≤ B from hBpos), hBform]
-  exact hGeomN
+  have hBstep : (B + 2) ^ k ≤ B ^ (2 * k) := by
+    calc
+      (B + 2) ^ k ≤ (B * B) ^ k := Nat.pow_le_pow_left (by nlinarith) k
+      _ = (B ^ 2) ^ k := by rw [pow_two]
+      _ = B ^ (2 * k) := (pow_mul B 2 k).symm
+  exact hBstep.trans (hBform ▸ hGeomN)
 
 open Classical in
 /-- Fixed local dimension and positive gap determine the soft parameters
@@ -225,7 +234,7 @@ theorem exists_calibrated_uniform_physical_soft_improving_family
               (n := midConfig) (W i)
             n ≤ D ∧
             (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-              ((max 1 bond) ^ (2 * k)) (fun w ↦ W i
+              ((bond + 2) ^ k) (fun w ↦ W i
                 (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
                 (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
             ∀ (p : Fin 5 → ℝ)
@@ -297,7 +306,7 @@ theorem exists_calibrated_uniform_physical_soft_improving_family
           let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ 2)) -
             Real.log (Real.log (1 + xi / (t * 2 ^ (m + 1))))) / (-Real.log base)⌉₊
           let B := ((order ^ 2 * q ^ order) * 2) * (m + 1)
-          (max 1 B) ^ (2 * k) ≤ Cpoly * (N + 1) ^ ppoly ∧
+          (B + 2) ^ k ≤ Cpoly * (N + 1) ^ ppoly ∧
           ∀ (a b : ℕ) (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ N)
             (Φ : ManyBody.BondInteraction (N + 1) q)
             (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1),

@@ -174,7 +174,7 @@ private theorem exists_uniform_physical_soft_polynomial_family
               (midConfig) ℂ),
             n ≤ D ∧
             (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-              ((max 1 bond) ^ (2 * k)) (fun w ↦ W i
+              ((bond + 2) ^ k) (fun w ↦ W i
                 (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
                 (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
             ∀ (p : Fin 5 → ℝ)
@@ -231,7 +231,7 @@ private theorem exists_uniform_physical_soft_polynomial_family
   have hlo : (e 2 : ℂ) • 1 ≤ Φ.partialHamiltonian (Finset.univ.filter
       (fun i : Fin N ↦ a + 2 * ell ≤ i.val ∧ i.val + 1 < b + 1)) := by
     exact Matrix.le_iff.mpr (he 2)
-  obtain ⟨Acore, C, hZherm, hZerror⟩ := exists_uniform_native_soft_middle_mpo
+  obtain ⟨Acore, C, hZopen, hZherm, hZerror⟩ := exists_uniform_native_soft_middle_mpo
     (N := N) (q := q) (l := a + 2 * ell) (r := b + 1) (m := m)
     (by omega) (by omega) (by omega) (by omega) Φ h0 h1 (e 2) t xi hlo hscale hxi
   let WL : Fin (2 * ell) → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ :=
@@ -245,7 +245,7 @@ private theorem exists_uniform_physical_soft_polynomial_family
   obtain ⟨n, W, hn, hWbond, hWpoly⟩ :=
     exists_common_physical_polynomial_closing_family_fin
       (L := N + 1) (q := q) (ell := ell) (a := a) (b := b) (B := bond) (k := k)
-      WL WR hWL hWR hab (by simpa using hb) hell hq hk Acore C
+      WL WR hWL hWR hab (by simpa using hb) hell hq hk Acore C hZopen
   have hnD : n ≤ D := by
     convert hn using 1
     dsimp only [D]
@@ -496,7 +496,7 @@ theorem exists_uniform_physical_soft_improving_family
               (n := midConfig) (W i)
             n ≤ D ∧
             (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-              ((max 1 bond) ^ (2 * k)) (fun w ↦ W i
+              ((bond + 2) ^ k) (fun w ↦ W i
                 (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
                 (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
             ∀ (p : Fin 5 → ℝ)
@@ -653,7 +653,7 @@ theorem exists_uniform_physical_soft_filter_family
           Matrix.toEuclideanCLM (𝕜 := ℂ) (n := midConfig) (W i)
         n ≤ D ∧
         (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-          ((max 1 bond) ^ (2 * k))
+          ((bond + 2) ^ k)
           (fun w ↦ W i
             (fun v ↦ (finProdFinEquiv.symm (w (eJ.symm v))).1)
             (fun v ↦ (finProdFinEquiv.symm (w (eJ.symm v))).2))) ∧

@@ -19,9 +19,10 @@ they assert neither a spectral gap nor an improving family.
     Fix one exterior configuration and use the increasing coordinates
     on $[l,r)$. Restricting the site tensors to that interval and
     contracting the exterior tensors gives a native operator $Z$ of
-    the same virtual dimension. Both $Z$ and its placement are Hermitian,
-    and both the native principal restriction and the original $P$ are
-    approximated with error at most $\xi$.
+    the same virtual dimension, equal to the principal restriction of the
+    original operator chain at that exterior configuration. Both $Z$ and its
+    placement are Hermitian, and both the native principal restriction and the
+    original $P$ are approximated with error at most $\xi$.
 \end{lemma}
 \begin{proof}\leanok
     The native closing matrix is the original cap multiplied by its
@@ -139,7 +140,9 @@ adaptive measurability or running-time conclusion is asserted.
         Z(z)=\mathcal T\!\left(A_*,\sum_{a=0}^m z^aC_a\right)
         \label{eq:uniform_soft_polynomial_cap}
     \end{align}
-    and its placement are Hermitian for every real $z$.
+    has an open-boundary matrix product representation of bond dimension at
+    most $B$ on the paired physical alphabet for every $z\in\C$, and both
+    $Z(z)$ and its placement are Hermitian for every real $z$.
     For every $p\le e$, put $z=e^{(p-e)/t}$ and
     $P=h_{m,t}(A-pI)$. Then $0<z\le1$, the native principal restriction
     of $P$ differs from $Z(z)$ by norm at most $\xi$, and $P$ differs
@@ -147,11 +150,17 @@ adaptive measurability or running-time conclusion is asserted.
     The scalar $pI$ is represented separately and exactly.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:shifted_regional_heat_mpo,lem:trace_chain_linear_combination,lem:native_supported_mpo_restriction}
+    \uses{thm:shifted_regional_heat_mpo,lem:operator_mpo_open_bond_and_operations,lem:trace_chain_linear_combination,lem:native_supported_mpo_restriction}
     Construct all heat atoms $E_a=e^{-a(A-eI)/t}$ at the fixed lower
-    energy $e$. Replace each approximation by its Hermitian part and
-    restrict it once to the native interval. The common-closing formula
-    combines their fixed tensors without absorbing the coefficients.
+    energy $e$, each with all-cut operator Schmidt rank at most $s^2q^s$.
+    Replacing each approximation by its Hermitian part at most doubles the
+    operator Schmidt rank at every cut, giving open-boundary bond at most
+    $2s^2q^s$. Restricting each Hermitian atom once to the native interval at
+    the fixed exterior configuration preserves its open-boundary bond bound by
+    interval slicing. The common-closing formula combines their fixed tensors
+    without absorbing the coefficients, and subadditivity of operator Schmidt
+    rank across the $m+1$ weighted summands gives open-boundary bond at most
+    $B=2s^2q^s(m+1)$ for $Z(z)$ at every $z\in\C$.
     The exact heat expansion gives
     \begin{align}
         h_{m,t}(A-pI)=\sum_{a=0}^m c_a z^aE_a,

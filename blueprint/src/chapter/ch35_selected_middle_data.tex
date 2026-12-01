@@ -4,11 +4,10 @@ Let the chain have sites $\{0,\ldots,L-1\}$ and local space $\C^q$.
 All intervals below are intersected with this chain. For nonnegative
 integers $a,b,\ell$ and positions $0\le p,s<2\ell$, put
 \begin{align}
-    K & =[a+2\ell,b+1),                      & Z &
-    =[a+2\ell+1,b),\notag                                         \\
-    T & =[0,a+p+1),                          & E &
-    =[a+p+1,b+s+1),\notag                                         \\
-    R & =\{0,\ldots,L-1\}\setminus(T\cup E), & C & =E\setminus Z.
+    K   & =[a+2\ell,b+1),                      & Z   & =[a+2\ell+1,b),\notag \\
+    T   & =[0,a+p+1),                          & E   & =[a+p+1,b+s+1),\notag \\
+    R   & =\{0,\ldots,L-1\}\setminus(T\cup E), & C   & =E\setminus Z,\notag  \\
+    C_L & =E\cap[0,a+2\ell+1),                 & C_R & =E\cap[b,L).
     \label{eq:selected_middle_regions}
 \end{align}
 These statements provide supporting locality algebra for
@@ -82,11 +81,12 @@ These statements provide supporting locality algebra for
         V_0       & =\sum_z N_{e_R}(z)\otimes B_z.
         \label{eq:selected_middle_fixed_crossings}
     \end{align}
-    Every $N_{e_L}(z)$ and $N_{e_R}(z)$ is supported on $C$.
-    Moreover, for every complex weight family $z_i$ there is an operator
-    $K_z$ supported on $C$ such that
+    Every $N_{e_L}(z)$ is supported on $C_L$ and every $N_{e_R}(z)$ is
+    supported on $C_R$. Moreover, for every complex weight family $z_i$ there
+    are operators $K_L,K_R$ supported on $C_L$ and $C_R$, respectively, such
+    that
     \begin{align}
-        \sum_{i\in O}z_iH^M_i=z_{B_1}M_E+K_z.
+        \sum_{i\in O}z_iH^M_i=z_{B_1}M_E+K_L+K_R.
         \label{eq:selected_middle_weighted_sum}
     \end{align}
 
@@ -115,7 +115,8 @@ These statements provide supporting locality algebra for
     Apply the three-region collar decomposition with both exterior bulk
     operators set to zero and with central operator $P_M$.
     The two selected bonds meet $E$ only at $a+p+1$ and $b+s$.
-    Both endpoints lie in $C$, as follows directly from $p,s<2\ell$.
+    These endpoints lie in $C_L$ and $C_R$, respectively, as follows directly
+    from $p,s<2\ell$.
 
     Canonical placement of $M$ factors through its inclusion into $E$.
     Since the central exterior components vanish, the chosen central middle
@@ -133,7 +134,8 @@ These statements provide supporting locality algebra for
     middle endpoint. An operator supported on one site belongs to the span of
     the canonically extended matrix units at that site. Retaining these
     prescribed spanning families in the two product decompositions gives
-    (\ref{eq:selected_middle_fixed_crossings}). Their support lies in $C$.
+    (\ref{eq:selected_middle_fixed_crossings}). Their supports lie in $C_L$
+    and $C_R$, respectively.
     The weighted supported-remainder identity then gives
     (\ref{eq:selected_middle_weighted_sum}).
 

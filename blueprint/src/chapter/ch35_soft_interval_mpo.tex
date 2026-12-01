@@ -84,7 +84,8 @@ and does not assert a running-time bound.
     Hermitian terms of norm at most one, and let $\epsilon I\leq A$.
     If $\beta\geq0$, $\ell\geq1$, and $b_\beta=2(e^\beta-1)\leq1$,
     there are actual tensors of dimension $\ell^2q^\ell$ for an
-    operator $Q$ satisfying
+    operator $Q$ whose operator Schmidt rank across every chain cut is at most
+    $\ell^2q^\ell$ and which satisfies
     \begin{align}
         \|e^{-\beta(A-\epsilon I)}-Q\|
         \leq e^{N^2b_\beta^\ell}-1.
@@ -92,10 +93,11 @@ and does not assert a running-time bound.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:physical_cluster_label_mpo}
+    \uses{thm:physical_cluster_label_mpo,thm:physical_cluster_all_cut_rank}
     Apply the normalized cluster theorem at the lower energy
     $\epsilon$ and multiply its actual tensors by
-    $e^{\beta\epsilon}$ through the closing matrix. The exact
+    $e^{\beta\epsilon}$ through the closing matrix. Scalar multiplication
+    preserves the all-cut operator Schmidt rank bound $\ell^2q^\ell$. The exact
     identity $e^{-\beta(A-\epsilon I)}=e^{\beta\epsilon}e^{-\beta A}$
     makes this scalar cancel the normalization in the error bound.
     The scalar shift is kept separate from the local interactions.

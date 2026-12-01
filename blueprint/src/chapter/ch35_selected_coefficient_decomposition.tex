@@ -33,10 +33,9 @@ units furnished by the selected crossing edges.
     Every interval is intersected with the chain of $L$ sites.
     Put
     \begin{align}
-        T & =[0,a+p+1),                          & E &
-        =[a+p+1,b+s+1),\notag                          \\
-        R & =\{0,\ldots,L-1\}\setminus(T\cup E), &
-        C & =E\setminus[a+2\ell+1,b).
+        T   & =[0,a+p+1),                          & E   & =[a+p+1,b+s+1),\notag \\
+        R   & =\{0,\ldots,L-1\}\setminus(T\cup E), &     & \notag                \\
+        C_L & =E\cap[0,a+2\ell+1),                 & C_R & =E\cap[b,L).
         \label{eq:selected_coefficient_regions}
     \end{align}
     Let $M_E$ and $P_M$ be the canonical extensions of $M$ to $E$ and to the
@@ -44,15 +43,17 @@ units furnished by the selected crossing edges.
     $L_p,R_s$. Fix arbitrary complex weights $z_i$ and nonnegative integers
     $k,i,j$.
 
-    There are sites $e_L,e_R\in E$ and middle operators $A,K_z$ such that
+    There are sites $e_L,e_R\in E$ and middle operators $A,K_L,K_R$ such that
     \begin{align}
-        e_L & =a+p+1,          & e_R                    & =b+s,\notag  \\
-        A   & =z_{B_1}M_E+K_z, & \operatorname{supp}K_z & \subseteq C.
+        e_L                    & =a+p+1,                    & e_R                    & =b+s,\notag    \\
+        A                      & =z_{B_1}M_E+K_L+K_R,\notag                                           \\
+        \operatorname{supp}K_L & \subseteq C_L,             & \operatorname{supp}K_R & \subseteq C_R.
         \label{eq:selected_coefficient_middle_data}
     \end{align}
     For each $e\in E$, let $N_e(t)$, $0\le t<q^2$, be the canonical
     extensions to $E$ of the one-site matrix units, indexed by pairs of local
-    labels. Every $N_{e_L}(t)$ and $N_{e_R}(t)$ is supported on $C$.
+    labels. Every $N_{e_L}(t)$ is supported on $C_L$ and every $N_{e_R}(t)$
+    is supported on $C_R$.
     Define the prescribed middle family by
     \begin{align}
         \Psi_f=\Phi_f(A,N_{e_L},N_{e_R}),
@@ -89,9 +90,9 @@ units furnished by the selected crossing edges.
 \begin{proof}\leanok
     \uses{def:selected_exterior_middle_equiv,thm:selected_middle_fixed_physical_data,thm:two_marker_common_middle}
     Choose the fixed middle and crossing data from the two windows and $M$.
-    Their ordinary weighted middle sum is $A=z_{B_1}M_E+K_z$, with $K_z$
-    supported on $C$. Retain the prescribed one-site matrix-unit families in
-    both crossing decompositions.
+    Their ordinary weighted middle sum is $A=z_{B_1}M_E+K_L+K_R$, with $K_L$
+    supported on $C_L$ and $K_R$ supported on $C_R$. Retain the prescribed
+    one-site matrix-unit families in both crossing decompositions.
 
     After $P_L,P_R$ are supplied, sum their regional identities with the
     weights $z_t$. In three-region coordinates the result has ordinary part
