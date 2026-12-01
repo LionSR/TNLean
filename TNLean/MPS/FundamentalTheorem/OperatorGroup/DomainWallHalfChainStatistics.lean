@@ -424,10 +424,12 @@ private theorem leftHalfOperator_triple_crossing_eq
 
 /-- **Generic triple-operator exchange (`DWstat`)** (arXiv:2405.00439, `DWstat`,
 `Papers/2405.00439/MPU-DW.tex` lines 1659--1663): for sites `k < j < i` separated from each
-other and from the right cut by a fixed buffer,
+other and from the right cut by a fixed buffer, the two successive exchanges hold:
 `O^{[k]}_{b₃} O^{[j]}_{b₂} O^{[i]}_{b₁} |ψ_{A_x}⟩_{α,β}`
-`= c₁ • O^{[k]}_{b₃} O^{[i]}_{b₂} O^{[j]}_{b₁} |ψ_{A_x}⟩_{α,β}`
-`= (c₁ * c₂) • O^{[i]}_{b₃} O^{[k]}_{b₂} O^{[j]}_{b₁} |ψ_{A_x}⟩_{α,β}`. -/
+`= c₁ • O^{[k]}_{b₃} O^{[i]}_{b₂} O^{[j]}_{b₁} |ψ_{A_x}⟩_{α,β}` and
+`O^{[k]}_{b₃} O^{[i]}_{b₂} O^{[j]}_{b₁} |ψ_{A_x}⟩_{α,β}`
+`= c₂ • O^{[i]}_{b₃} O^{[k]}_{b₂} O^{[j]}_{b₁} |ψ_{A_x}⟩_{α,β}`
+(which combine to the double-exchange factor `c₁ * c₂`). -/
 theorem leftHalfOperator_triple_mulVec_openMPV
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) {g : G} {x y z w : X}
     {hxy : g • x = y} {hyz : g • y = z} {hzw : g • z = w}
@@ -522,9 +524,11 @@ theorem wallHalfChain_triple_exchange_left
   simp only [wallHalfChain]
   rw [h1, h2, smul_smul]
 
-/-- **Double exchange of three `g`-domain-wall half-chain operators** (arXiv:2405.00439,
-Section IV.B--IV.C, `Papers/2405.00439/MPU-DW.tex` lines 2000--2016): for sites `k < j < i`
-separated from each other and from the right cut by a fixed buffer,
+/-- **Double exchange of three `g`-domain-wall half-chain operators**: by the same argument as
+`wallHalfChain_triple_exchange_left`, generalized to a group element `g` of unrestricted order
+(recovering the order-`2` relation `B^g_{x,gx} B^g_{gx,x} = c_{AB} c_{BA}` of arXiv:2405.00439,
+Section IV.B--IV.C, `Papers/2405.00439/MPU-DW.tex` lines 2000--2016 and 2117), for sites
+`k < j < i` separated from each other and from the right cut by a fixed buffer,
 `O^{[k]}_{g,c} O^{[j]}_{g,b} O^{[i]}_{g,a} |ψ_{A_x}⟩_{α,β}`
 `= B^g_{x,gx} O^{[k]}_{g,c} O^{[i]}_{g,b} O^{[j]}_{g,a} |ψ_{A_x}⟩_{α,β}`
 `= (B^g_{x,gx} B^g_{gx,g²x}) O^{[i]}_{g,c} O^{[k]}_{g,b} O^{[j]}_{g,a} |ψ_{A_x}⟩_{α,β}`. -/
