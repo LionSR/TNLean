@@ -148,11 +148,8 @@ theorem akltOpenHamiltonian_groundSpace_finrank {N : ℕ} (hN : 2 ≤ N) :
 /-- The lower energy bound is attained on the open AKLT chain.
 Source: arXiv:2011.12127, lines 1171--1174; the value is derived here. -/
 theorem akltOpenHamiltonian_hasEigenvalue {N : ℕ} (hN : 2 ≤ N) :
-    Module.End.HasEigenvalue (akltOpenHamiltonian N) (-(2 * (N - 1) / 3) : ℂ) := by
-  rw [Module.End.hasEigenvalue_iff]
-  intro h
-  have hd := akltOpenHamiltonian_groundSpace_finrank hN
-  rw [h] at hd
-  norm_num at hd
+    Module.End.HasEigenvalue (akltOpenHamiltonian N) (-(2 * (N - 1) / 3) : ℂ) :=
+  hasEigenvalue_of_eigenspace_finrank_ne_zero
+    (by rw [akltOpenHamiltonian_groundSpace_finrank hN]; decide)
 
 end MPSTensor

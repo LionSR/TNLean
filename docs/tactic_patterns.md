@@ -28,6 +28,43 @@ candidates are listed.
 
 ## Promoted
 
+### Eigenvalue from nonzero finite eigenspace dimension — promoted (2026-12-01)
+
+- **Pattern:** prove `Module.End.HasEigenvalue T μ` (or `ManyBody.groundSpace H E ≠ ⊥`) from a
+  known positive `Module.finrank` of the eigenspace by unfolding `Module.End.hasEigenvalue_iff`,
+  assuming the eigenspace is `⊥`, rewriting with `finrank_bot`, and closing by `omega`/`norm_num`.
+- **Seen:** five call sites — `MPSTensor.akltOpenHamiltonian_hasEigenvalue`
+  (`TNLean/MPS/Examples/AKLT/AKLTOpenPolynomialHamiltonian.lean`),
+  `MPSTensor.isingHamiltonian_hasEigenvalue_ground` and `MPSTensor.isingHamiltonian_isGapped`
+  (`TNLean/MPS/Examples/GHZ/GHZIsingHamiltonian.lean`), and
+  `MPSTensor.clusterHamiltonian_hasEigenvalue_ground` and `MPSTensor.clusterHamiltonian_isGapped`
+  (`TNLean/MPS/Examples/Cluster/ClusterStabilizerOperator.lean`).
+- **Abstraction:** `MPSTensor.hasEigenvalue_of_eigenspace_finrank_ne_zero` in
+  `TNLean/MPS/ParentHamiltonian/ParentInteraction/ShiftedParentHamiltonian.lean`, reused across
+  all five sites.
+- **Notes:** Removes five repeated `hasEigenvalue_iff` + `finrank_bot` arguments.
+
+### Parent interaction from an explicit symmetric idempotent — promoted (2026-12-01)
+
+- **Pattern:** identify a spin-chain local term `Q : NSiteSpace α L →ₗ[ℂ] NSiteSpace α L` with
+  `parentInteraction A L` by proving `Q` is symmetric for the \(\ell^2\) pairing, idempotent, and
+  has kernel `groundSpace A L`, then transporting through `WithLp.linearEquiv`, proving `hperp` and
+  `hin`, and closing with `Submodule.eq_starProjection_of_mem_orthogonal` and
+  `inner_withLpLinearEquiv_symm`.
+- **Seen:** four call sites — `MPSTensor.majumdarGhoshTerm_shift_eq_parentInteraction`
+  (`TNLean/MPS/Examples/MajumdarGhosh/MajumdarGhoshLowerBound.lean`),
+  `MPSTensor.akltBondTerm_shift_eq_parentInteraction`
+  (`TNLean/MPS/Examples/AKLT/AKLTPolynomialHamiltonian.lean`),
+  `MPSTensor.ghz_parentInteraction_two_eq`
+  (`TNLean/MPS/Examples/GHZ/GHZIsingHamiltonian.lean`), and
+  `MPSTensor.parentInteraction_three_eq_of_eigenspace`
+  (`TNLean/MPS/Examples/Cluster/ClusterStabilizerOperator.lean`).
+- **Abstraction:** `MPSTensor.parentInteraction_eq_of_symm_idem_ker` in
+  `TNLean/MPS/ParentHamiltonian/ParentInteraction/ShiftedParentHamiltonian.lean`, reused across
+  all four modules.
+- **Notes:** A single shared lemma removes all four copies of the orthogonal-projection uniqueness
+  transport (−75 Lean lines across the four example modules).
+
 ### Identity matrix as Euclidean linear map — promoted (2026-12-01)
 
 - **Pattern:**
@@ -5431,22 +5468,6 @@ spectral split → block extraction → MPV calculation → strict bounds
 - **Abstraction:** proposed lemma giving `IsLeftCanonicalBNTPresentation` for a sector decomposition of
   normalized one-dimensional blocks with unit weights whose letters are pairwise distinguished
   by their zero patterns.
-
-### parent interaction from an explicit symmetric idempotent — candidate
-- **Pattern:** identify a spin-chain local term, shifted and rescaled, with
-  `parentInteraction A n`: prove a coordinate formula by `fin_cases` over the window,
-  deduce from it that the operator is symmetric for the \(\ell^2\) pairing and idempotent
-  (both by `ring` on the coordinates), match its kernel with `groundSpace A n` through the
-  explicit constraint characterization, and close with
-  `Submodule.eq_starProjection_of_mem_orthogonal` and `inner_withLpLinearEquiv_symm`.
-- **Seen:** `MPSTensor.majumdarGhoshTerm_shift_eq_parentInteraction`
-  (`TNLean/MPS/Examples/MajumdarGhosh/MajumdarGhoshLowerBound.lean`) and
-  `MPSTensor.akltBondTerm_shift_eq_parentInteraction`
-  (`TNLean/MPS/Examples/AKLT/AKLTPolynomialHamiltonian.lean`) (recorded 2026-09-27).
-- **Abstraction (proposed):** a lemma `parentInteraction_eq_of_symm_idem_ker` taking a
-  linear endomorphism `Q` of `NSiteSpace d n` that is symmetric for the coefficient
-  pairing, idempotent, and has kernel `groundSpace A n`, and concluding
-  `Q = parentInteraction A n`.
 
 ### endpoint contraction through a physical pairing — candidate
 - **Pattern:** after `ext` and `simp only [leftAct, leftEndpoint, …]` (or the right-endpoint
