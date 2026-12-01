@@ -879,6 +879,26 @@ out.
   arXiv:1405.0447. Recorded in
   `docs/paper-gaps/rmp_chiral_gaussian_peps_bond_sign.tex`.
 
+#### `TNLean.PEPS.IsTorusLabelledPlaquetteParent`
+
+- **Declaration:** `TNLean.PEPS.IsTorusLabelledPlaquetteParent a q P : Prop`, for a four-leg
+  site tensor `a`, plaquette `q : TorusVertex width height` (`width, height ≥ 2`), and operator
+  `P` on the four-corner plaquette region `torusLabelledPlaquetteRegion q`.
+- **Defined in:** `TNLean/PEPS/ParentHamiltonian/Torus/Labelled/TorusLabelledPlaquetteParent.lean`.
+- **Meaning:** `P` is positive semidefinite and its kernel equals the local four-corner
+  labelled-bond plaquette ground space `torusLabelledPlaquetteGroundSpace a q`, spanned by
+  contracting `a` over the four internal labelled bonds of `q` with identity bond weights over
+  every open perimeter assignment.
+- **Source:** Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Section 5 and Lemma 6.14
+  (`Papers/1001.3807/paper_v3.tex`), extended to parallel-bond small tori (`w, h ≥ 2`).
+- **Sanctioned bridges:** `isTorusLabelledPlaquetteParent_projector` (canonical orthogonal
+  projector onto `(torusLabelledPlaquetteGroundSpace a q)ᗮ`),
+  `place_torusLabelledPlaquetteProjector_eq_canonicalRegionParent` (exact agreement with
+  simple-graph `canonicalRegionParent` for `w, h ≥ 3`),
+  `torusLabelledPlaquetteParent_annihilates_of_holonomy_eq_one`,
+  `IsGIsometric.torusLabelledDualFlux_plaquetteParent_detects_endpoint`, and
+  `IsGIsometric.torusLabelledPlaquetteHamiltonian_commutingClosure_iff`.
+
 #### `TNLean.PEPS.IsToricCodeBondCompatible`
 
 - **Declaration:** `IsToricCodeBondCompatible σ`.

@@ -1316,3 +1316,314 @@ primal corners.
     and evaluating the closed-walk holonomy $g^{-1}\ne1$ around the twelve-site
     open-$7\times7$ perimeter yields~(4).
 \end{proof}
+
+\section{Labelled-bond small tori}%
+\label{sec:peps_torus_labelled_small}
+
+When $w=2$ or $h=2$, opposite horizontal or vertical torus bonds share
+endpoints, so an undirected simple-graph representation collapses distinct
+virtual legs. Working directly on the directed multigraph of labelled torus
+bonds $E=X\times\{\mathrm{E},\mathrm{N}\}$ preserves four distinct incident
+legs at every site and four distinct internal bonds around every $2\times2$
+plaquette for all $w,h\ge2$, extending the deformation, local parent,
+four-spin detection, endpoint immobility, and commuting-closure ground-state
+membership results of \cite[Theorem~5.5, Definition~6.13, Lemma~6.14, and
+    Theorem~6.15]{Schuch2010PEPS} to all small tori $w,h\ge2$.
+
+\begin{definition}[Labelled-bond torus contractions and four-corner plaquette parents]%
+    \label{def:peps_torus_labelled_network_plaquette}
+    \lean{TNLean.PEPS.torusLabelledSiteTensor,
+        TNLean.PEPS.torusLabelledSiteTensor_endpointSiteEquiv,
+        TNLean.PEPS.torusLabelledBondMatrix,
+        TNLean.PEPS.torusLabelledNetworkState,
+        TNLean.PEPS.torusLabelledPlaquetteRegion,
+        TNLean.PEPS.mem_torusLabelledPlaquetteRegion_iff,
+        TNLean.PEPS.torusLabelledPlaquetteCorner,
+        TNLean.PEPS.torusLabelledPlaquetteRegion_card,
+        TNLean.PEPS.torusLabelledPlaquetteBonds,
+        TNLean.PEPS.torusLabelledPlaquetteBondEquiv,
+        TNLean.PEPS.torusLabelledPlaquetteBonds_card,
+        TNLean.PEPS.plaquetteCornerTuple,
+        TNLean.PEPS.torusLabelledPlaquetteOpenWeight,
+        TNLean.PEPS.torusLabelledPlaquetteGroundSpace,
+        TNLean.PEPS.IsTorusLabelledPlaquetteParent,
+        TNLean.PEPS.torusLabelledPlaquetteProjector,
+        TNLean.PEPS.torusLabelledPlaquetteProjector_posSemidef,
+        TNLean.PEPS.ker_torusLabelledPlaquetteProjector,
+        TNLean.PEPS.torusLabelledPlaquetteProjector_mulVec_eq_self_of_orthogonal,
+        TNLean.PEPS.isTorusLabelledPlaquetteParent_projector,
+        TNLean.PEPS.place_torusLabelledPlaquetteParent_mulVec_eq_zero_iff}
+    \leanok
+    \uses{def:peps_dual_flux_matrices,def:peps_labelled_open_coefficient}
+    For $w,h\ge1$, view the torus bonds as the directed multigraph
+    $E=X\times\{\mathrm{E},\mathrm{N}\}$ carrying rightward horizontal bonds
+    $(v,\mathrm{E}):v\to v+(1,0)$ and downward vertical bonds
+    $(v,\mathrm{N}):v+(0,1)\to v$, so every vertex $v\in X$ has four distinct
+    incident leg endpoints $(t,r,d,l)$. Assigning matrices
+    $B(v,\mathrm{E})=U_{u_h(v)}$ and $B(v,\mathrm{N})=U_{u_v(v)}$ to a four-leg
+    site tensor $A$ produces the labelled-bond torus state $\Psi^{\rm lab}_u$.
+
+    For $w,h\ge2$ and each plaquette $q=(x,y)\in X$, the four corners
+    \begin{align}
+        S_q^{\rm lab}
+        = \{(x,y),(x+1,y),(x+1,y+1),(x,y+1)\}
+        \notag
+    \end{align}
+    are pairwise distinct ($|S_q^{\rm lab}|=4$) and enclose four pairwise
+    distinct internal labelled bonds. Contracting the four copies of $A$ along
+    these four internal bonds with identity bond weights over every open
+    perimeter boundary assignment $\theta\in V^{4\times 2}$ spans the local
+    plaquette ground space $\mathcal G_q^{\rm lab}\subseteq(\C^d)^{S_q^{\rm lab}}$.
+    A local plaquette parent interaction $P_q$ is a positive semidefinite
+    operator on $(\C^d)^{S_q^{\rm lab}}$ with $\ker P_q=\mathcal G_q^{\rm lab}$,
+    canonically realized by the orthogonal projector $\Pi_q^{\rm lab}$ onto
+    $(\mathcal G_q^{\rm lab})^\perp$; placing $P_q$ annihilates a global state
+    if and only if every $(S_q^{\rm lab})^c$-slice lies in $\mathcal G_q^{\rm lab}$.
+\end{definition}
+
+\begin{lemma}[Equivalence with native contractions, simple-graph agreement, and deformation invariance]%
+    \label{lem:peps_torus_labelled_bridge_deformation}
+    \lean{TNLean.PEPS.torusLabelledNetworkState_eq_torusBondNetwork,
+        TNLean.PEPS.torusLabelledNetworkState_dualFlux_eq_torusDualFluxState,
+        TNLean.PEPS.torusGClosure_eq_torusLabelledNetworkState,
+        TNLean.PEPS.torusLabelledNetworkState_dualFlux_eq_of_homotopy,
+        TNLean.PEPS.torusLabelledNetworkState_dualFlux_eq_of_displacement_eq,
+        TNLean.PEPS.torusLabelledNetworkState_contractible_loop_eq_vacuum,
+        TNLean.PEPS.torusLabelledPlaquetteRegion_eq_torusPlaquetteRegion,
+        TNLean.PEPS.mem_torusLabelledPlaquetteGroundSpace_iff_mem_regionGroundSpace,
+        TNLean.PEPS.place_torusLabelledPlaquetteProjector_eq_canonicalRegionParent}
+    \leanok
+    \uses{def:peps_torus_labelled_network_plaquette,def:peps_dual_flux_homotopy,
+        def:peps_dual_flux_displacement}
+    For all $w,h\ge1$, the labelled-bond contraction $\Psi^{\rm lab}_u$ equals
+    the native torus bond contraction (specializing to dual flux states $\Psi_p$
+    and torus closures $\Psi_{g,h}$). Whenever $A$ is virtually $G$-invariant,
+    any two same-endpoint dual paths $p,q:a\to b$ satisfying $p\sim_X q$ (or
+    equivalently equal lifted displacements $d(p)=d(q)$) produce the same
+    labelled-bond state, and every contractible closed dual loop ($d(p)=(0,0)$)
+    acts trivially on the vacuum state \cite[Lemma~6.14]{Schuch2010PEPS}. For
+    $w,h\ge3$, $S_q^{\rm lab}$, $\mathcal G_q^{\rm lab}$, and the placed
+    projector $\Pi_q^{\rm lab}\otimes I_{(S_q^{\rm lab})^c}$ agree identically
+    with the simple-graph plaquette parent construction.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_dual_flux_deformation,lem:peps_dual_full_support_classification}
+    Reindexing endpoint configurations by the four-leg incidence bijection
+    identifies $\Psi^{\rm lab}_u$ entrywise with the native bond contraction;
+    Theorem~\ref{thm:peps_dual_flux_deformation} and
+    Lemma~\ref{lem:peps_dual_full_support_classification} then give homotopy,
+    displacement, and contractible-loop invariance for all $w,h\ge1$. When
+    $w,h\ge3$, matching the four internal labelled bonds and eight perimeter
+    legs to internal and boundary simple-graph edges of $S_q$ identifies the
+    spanning sets of $\mathcal G_q^{\rm lab}$ and $\mathcal G_{S_q}$, hence
+    their orthogonal projectors.
+\end{proof}
+
+\begin{theorem}[Local plaquette parent constraints on all labelled-bond tori ($w,h\ge2$)]%
+    \label{thm:peps_torus_labelled_local_parent}
+    \lean{TNLean.PEPS.exists_torusLabelledBondGauge_plaquette_eq_one,
+        TNLean.PEPS.torusLabelledNetworkState_slice_mem_plaquetteGroundSpace_of_internal_eq_one,
+        TNLean.PEPS.torusLabelledNetworkState_slice_mem_plaquetteGroundSpace_of_holonomy_eq_one,
+        TNLean.PEPS.torusLabelledPlaquetteParent_annihilates_of_holonomy_eq_one,
+        TNLean.PEPS.torusLabelledPlaquetteParent_annihilates_dualFlux_of_ne,
+        TNLean.PEPS.torusLabelledPlaquetteParent_annihilates_dualFlux_loop,
+        TNLean.PEPS.torusBondPlaquetteHolonomy_closureLabels,
+        TNLean.PEPS.torusLabelledPlaquetteParent_annihilates_commutingClosure,
+        TNLean.PEPS.torusLabelledPlaquetteHamiltonian_dualFlux_loop_eq_zero}
+    \leanok
+    \uses{def:peps_torus_labelled_network_plaquette,def:peps_dual_flux_curl}
+    Let $w,h\ge2$ (including $w=2$ or $h=2$), let $G$ be any group with
+    finite-dimensional representation $U$, and let $A$ be virtually
+    $G$-invariant.
+    \begin{enumerate}
+        \item Whenever $H_u(q)=1$, there exists a four-corner vertex gauge
+              trivializing all four internal labelled bonds of $q$; every
+              $(S_q^{\rm lab})^c$-slice of $\Psi^{\rm lab}_u$ lies in
+              $\mathcal G_q^{\rm lab}$, and every plaquette parent $P_q$
+              satisfies $(P_q\otimes I)\Psi^{\rm lab}_u=0$.
+        \item For every finite dual path $p:a\to b$ and every
+              $q\notin\{a,b\}$, $(P_q\otimes I)\Psi_p=0$. For every closed dual
+              loop $p:a\to a$ (contractible or non-contractible) and any family
+              $\{P_q\}_{q\in X}$ of plaquette parent terms, the total plaquette
+              parent Hamiltonian $H_{\rm tot}=\sum_{q\in X}(P_q\otimes I)$
+              satisfies $H_{\rm tot}\Psi_p=0$.
+        \item For every $g,h\in G$, the closure labelling $u_{g,h}$ has
+              clockwise holonomy $H_{u_{g,h}}(q)=1$ for $q\ne(-1,-1)$ and
+              $H_{u_{g,h}}(-1,-1)=h^{-1}ghg^{-1}$; hence whenever $gh=hg$,
+              every plaquette parent $P_q$ annihilates the torus closure
+              $\Psi_{g,h}$ \cite[Theorem~5.5, Definition~5.6, and
+                  Lemma~6.14]{Schuch2010PEPS}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_torus_labelled_bridge_deformation,
+        thm:peps_dual_flux_gauge_absorption,thm:peps_dual_flux_endpoints}
+    Because $w,h\ge2$, the four corners of $q=(x,y)$ are distinct, so setting
+    $k(x,y)=1$, $k(x+1,y)=u_h(x,y)^{-1}$, $k(x,y+1)=u_v(x,y)$,
+    $k(x+1,y+1)=u_v(x,y)u_h(x,y+1)^{-1}$, and $k=1$ elsewhere trivializes all
+    four internal labelled bonds whenever $H_u(q)=1$. Absorbing $k$ via
+    Lemma~\ref{thm:peps_dual_flux_gauge_absorption} and
+    Lemma~\ref{lem:peps_torus_labelled_bridge_deformation} and factoring the
+    contraction over the four internal bonds expresses every
+    $(S_q^{\rm lab})^c$-slice as a linear combination of open plaquette
+    generators in $\mathcal G_q^{\rm lab}$, yielding~(1). Combining~(1) with
+    Lemma~\ref{thm:peps_dual_flux_endpoints} and positive semidefiniteness of
+    each placed term $P_q\otimes I$ gives~(2). Direct evaluation of
+    (\ref{eq:peps_dual_native_holonomy}) on the seam closure labels $u_{g,h}$
+    gives $H_{u_{g,h}}(q)=1$ for all $q$ when $gh=hg$, yielding~(3).
+\end{proof}
+
+\begin{lemma}[Nonvanishing of regular labelled-bond torus contractions ($w,h\ge1$)]%
+    \label{lem:peps_torus_labelled_regular_nonzero}
+    \lean{TNLean.PEPS.isGInjective_torusLabelledSiteTensor,
+        TNLean.PEPS.IsGInjective.torusLabelledRegular_state_ne_zero,
+        TNLean.PEPS.IsGInjective.torusLabelledDualFlux_state_ne_zero,
+        TNLean.PEPS.IsGInjective.torusLabelledGClosure_ne_zero,
+        TNLean.PEPS.torusLabelledRegularPhysicalCutMatrix,
+        TNLean.PEPS.IsGInjective.torusLabelledRegular_cutMatrix_ne_zero}
+    \leanok
+    \uses{def:peps_torus_labelled_network_plaquette}
+    For all $w,h\ge1$, any finite group $G$, and any regular $G$-injective site
+    tensor $A$ (with $U_g=L_g$), local $G$-injectivity holds at every site of
+    the labelled-bond torus. Consequently, for every bond labelling $u$, finite
+    dual path $p$, pair $g,h\in G$, and region $R\subseteq X$, the state
+    $\Psi^{\rm lab}_u$, the dual flux state $\Psi_p$, the torus closure
+    $\Psi_{g,h}$, and the physical bipartition cut matrix $M^{\rm lab}_{u,R}$
+    are all nonzero \cite[Theorem~5.5 and Theorem~6.15]{Schuch2010PEPS}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_torus_labelled_bridge_deformation}
+    At each site $v\in X$, the four-leg incidence bijection intertwines the
+    dependent-bond incident representation with the four-leg regular action,
+    transferring $G$-injectivity. Applying the local physical inverse maps
+    $\Psi^{\rm lab}_u$ to the canonical averaging-projector contraction on the
+    labelled-bond multigraph. Evaluating at the endpoint assignment fixing each
+    bond tail to $1$ and each bond head to the bond label yields
+    $|G|^{-|X|}\sum_{r:X\to G}c(r)$ with $c(r)\in\{0,1\}$ and $c(1)=1$, whose
+    real part is strictly positive, proving $\Psi^{\rm lab}_u\ne0$.
+    Lemma~\ref{lem:peps_torus_labelled_bridge_deformation} transfers
+    nonvanishing to $\Psi_p$, $\Psi_{g,h}$, and $M^{\rm lab}_{u,R}$.
+\end{proof}
+
+\begin{lemma}[Direct four-spin clockwise projective measurement on all tori ($w,h\ge2$)]%
+    \label{lem:peps_torus_labelled_four_spin_measurement}
+    \lean{TNLean.PEPS.plaquetteVirtualHolonomy,
+        TNLean.PEPS.plaquetteVirtualHolonomy_smul,
+        TNLean.PEPS.plaquetteVirtualHolonomy_plaquetteCornerTuple,
+        TNLean.PEPS.IsGIsometric.exists_torusLabelledPlaquette_clockwise_cutMeasurement,
+        TNLean.PEPS.IsGIsometric.exists_torusLabelledDualFlux_clockwise_cutMeasurement}
+    \leanok
+    \uses{def:peps_torus_labelled_network_plaquette,
+        lem:peps_torus_labelled_regular_nonzero,def:peps_dual_flux_curl}
+    Let $w,h\ge2$, let $G$ be a finite group, and let $A$ be a regular
+    $G$-isometric site tensor. For four virtual corner tuples
+    $\alpha_i=(t_i,r_i,d_i,l_i)\in G^4$ ($i\in\{0,1,2,3\}$), define the
+    virtual clockwise holonomy
+    \begin{align}
+        \mathcal H(\alpha)
+        = l_1^{-1}t_1\,d_2^{-1}l_2\,r_3^{-1}d_3\,t_0^{-1}r_0.
+        \label{eq:peps_torus_labelled_virtual_holonomy}
+    \end{align}
+    Then $\mathcal H$ is invariant under independent left $G$-translations at
+    the four corners and satisfies $\mathcal H=1$ on every identity-bond open
+    plaquette tuple. At every plaquette $q\in X$, there exists a fixed complete
+    orthogonal projective measurement $(\{Q_C\}_C,Q_\perp)$ on
+    $(\C^d)^{S_q^{\rm lab}}$ such that $Q_{[1]}v=v$ for all
+    $v\in\mathcal G_q^{\rm lab}$ and, for every bond labelling $u$,
+    \begin{align}
+        Q_C M^{\rm lab}_{u,S_q^{\rm lab}}
+         & = \mathbf1_{\{C=[H_u(q)]\}} M^{\rm lab}_{u,S_q^{\rm lab}},
+        \notag                                                        \\
+        Q_\perp M^{\rm lab}_{u,S_q^{\rm lab}}
+         & = 0.
+        \notag
+    \end{align}
+    In particular, for every $g\in G$ and finite dual path $p:a\to b$, $Q$
+    directly measures $[g^{\delta_a(q)-\delta_b(q)}]$ on all tori $w,h\ge2$
+    \cite[Definition~6.13 and Theorem~6.15]{Schuch2010PEPS}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_dual_flux_endpoints}
+    Cancellation of $(k_i x)^{-1}(k_i y)=x^{-1}y$ at each corner proves
+    left-translation invariance of~(\ref{eq:peps_torus_labelled_virtual_holonomy}),
+    and matching opposite internal leg variables gives $\mathcal H=1$ on open
+    plaquette tuples. Let $T$ be the four-corner site tensor matrix on
+    $S_q^{\rm lab}$, $P$ the four-corner $G$-averaging matrix, and $D_C$ the
+    diagonal projector onto $\{\alpha:[\mathcal H(\alpha)]=C\}$. Regular
+    $G$-isometry yields $T^\dagger T=c^4 P$ ($c>0$) and $TP=T$, while corner
+    invariance of $\mathcal H$ yields $PD_C=D_CP$. Setting
+    $Q_C=c^{-4}TD_CT^\dagger$ and $Q_\perp=I-\sum_C Q_C$ produces a complete
+    orthogonal family of positive Hermitian projections with $Q_CT=TD_C$ and
+    $Q_\perp T=0$. Every open plaquette generator of $\mathcal G_q^{\rm lab}$
+    equals $Tw$ with $D_{[1]}w=w$, giving $Q_{[1]}v=v$. Factoring
+    $M^{\rm lab}_{u,S_q^{\rm lab}}=TW$ over external legs, any nonvanishing
+    left-regular bond term satisfies the four internal bond equalities, which
+    force $\mathcal H(\alpha)=r_0^{-1}H_u(q)r_0$ and hence
+    $D_CW=\mathbf1_{\{C=[H_u(q)]\}}W$. Substituting~(\ref{eq:peps_dual_endpoint_flux})
+    gives the dual-path measurement formula.
+\end{proof}
+
+\begin{theorem}[Plaquette flux detection, endpoint immobility, and commuting-closure ground-state membership ($w,h\ge2$)]%
+    \label{thm:peps_torus_labelled_detection_degeneracy}
+    \lean{TNLean.PEPS.IsGIsometric.torusLabelledPlaquetteProjector_mulVec_eq_self_of_holonomy_ne_one,
+        TNLean.PEPS.IsGIsometric.torusLabelledPlaquetteParent_ne_zero_of_holonomy_ne_one,
+        TNLean.PEPS.IsGIsometric.torusLabelledDualFlux_plaquetteParent_detects_endpoint,
+        TNLean.PEPS.IsGIsometric.torusLabelledDualFlux_plaquette_density_ne_of_holonomy_class_ne,
+        TNLean.PEPS.IsGIsometric.torusLabelledDualFlux_endpoint_immobile,
+        TNLean.PEPS.IsGIsometric.torusLabelledPlaquetteHamiltonian_commutingClosure_iff}
+    \leanok
+    \uses{def:peps_torus_labelled_network_plaquette,def:peps_dual_flux_curl}
+    Let $w,h\ge2$ (including $2\times2$, $2\times h$, and $w\times2$), let $G$
+    be a finite group, and let $A$ be a regular $G$-isometric site tensor.
+    \begin{enumerate}
+        \item Whenever $H_u(q)\ne1$, the placed canonical plaquette projector
+              fixes $\Psi^{\rm lab}_u$ with eigenvalue $1$, and every plaquette
+              parent $P_q$ satisfies $(P_q\otimes I)\Psi^{\rm lab}_u\ne0$ with
+              strictly positive real energy
+              $\langle\Psi^{\rm lab}_u,(P_q\otimes I)\Psi^{\rm lab}_u\rangle>0$.
+        \item For every nontrivial open dual flux string ($g\ne1$, $a\ne b$)
+              and either endpoint $q\in\{a,b\}$, every plaquette parent $P_q$
+              detects the endpoint with strictly positive energy. Two
+              dual flux strings with distinct clockwise holonomy conjugacy
+              classes at $q$ have nonzero cuts, unequal normalized four-spin
+              reduced densities at $S_q^{\rm lab}$, and non-collinear cuts; in
+              particular, moving an endpoint away from $q\in\{a,b\}$ changes
+              both the four-spin reduced density at $S_q^{\rm lab}$ and the
+              global physical ray \cite[Lemma~6.14 and
+                  Theorem~6.15]{Schuch2010PEPS}.
+        \item For any family $\{P_q\}_{q\in X}$ of plaquette parent terms with
+              total Hamiltonian $H_{\rm tot}=\sum_{q\in X}(P_q\otimes I)$ and
+              every pair $g,h\in G$, the nonzero torus closure $\Psi_{g,h}$
+              satisfies
+              \begin{align}
+                  H_{\rm tot}\Psi_{g,h}=0
+                  \quad\Longleftrightarrow\quad
+                  gh=hg
+                  \notag
+              \end{align}
+              \cite[Theorem~5.5 and Definition~5.6]{Schuch2010PEPS}.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_torus_labelled_four_spin_measurement,
+        lem:peps_torus_labelled_regular_nonzero,
+        thm:peps_torus_labelled_local_parent,
+        thm:peps_dual_flux_endpoints,
+        lem:peps_torus_labelled_bridge_deformation}
+    When $H_u(q)\ne1$, Lemma~\ref{lem:peps_torus_labelled_four_spin_measurement}
+    yields $Q_{[1]}v=v$ for $v\in\mathcal G_q^{\rm lab}$ and
+    $Q_{[1]}M^{\rm lab}_{u,S_q^{\rm lab}}=0$, so every $(S_q^{\rm lab})^c$-slice
+    of $\Psi^{\rm lab}_u$ is orthogonal to $\mathcal G_q^{\rm lab}$; hence
+    $(\Pi_q^{\rm lab}\otimes I)\Psi^{\rm lab}_u=\Psi^{\rm lab}_u$. If
+    $(P_q\otimes I)\Psi^{\rm lab}_u=0$, every slice would lie in
+    $\mathcal G_q^{\rm lab}\cap(\mathcal G_q^{\rm lab})^\perp=\{0\}$,
+    contradicting Lemma~\ref{lem:peps_torus_labelled_regular_nonzero}; positive
+    semidefiniteness of $P_q\otimes I$ then forces strictly positive real
+    energy, proving~(1). Combining~(1) with
+    Lemma~\ref{thm:peps_dual_flux_endpoints} and left-multiplying cuts by
+    $Q_{[H_{u^p}(q)]}$ yields~(2). For~(3), positivity of each placed term
+    equates $H_{\rm tot}\Psi_{g,h}=0$ with $(P_q\otimes I)\Psi_{g,h}=0$ for
+    all $q\in X$; if $gh\ne hg$, then $H_{u_{g,h}}(-1,-1)=h^{-1}ghg^{-1}\ne1$,
+    so~(1) refutes $(P_{(-1,-1)}\otimes I)\Psi_{g,h}=0$, while the converse is
+    Theorem~\ref{thm:peps_torus_labelled_local_parent}.
+\end{proof}

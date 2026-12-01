@@ -472,7 +472,7 @@ This physical obstruction is distinct from the test-group restricted-homotopy
 obstruction above and leaves unchanged the topological hypotheses of the
 positive vacuum-density theorems.
 
-\section{Endpoint immobility and open-boundary square-lattice resolution}
+\section{Endpoint immobility and open-square resolution}
 The remaining source obligations of SCP10 Definition~6.13, Lemma~6.14, and
 Theorem~6.15 under \ghissue{8703} are now formalized:
 \begin{enumerate}
@@ -533,6 +533,96 @@ Theorem~6.15 under \ghissue{8703} are now formalized:
           may be replaced by any same-endpoint avoiding detour via
           \leanid{TNLean.PEPS.sameState_squareDualFlux}).
 \end{enumerate}
+
+\section{Labelled-bond small-torus plaquette parents and flux detection}
+On a closed torus with $w=2$ or $h=2$, opposite horizontal or vertical edges
+share endpoints, so an undirected simple graph collapses parallel virtual bonds
+and blocks the simple-graph $w,h\ge 3$ plaquette-parent and spanning-tree
+measurement layers. Working directly on the directed multigraph of labelled
+torus bonds (\leanid{TNLean.PEPS.TorusLabelledBond}) preserves four distinct
+incident legs per site and four distinct internal labelled bonds around every
+$2\times 2$ plaquette for all $w,h\ge 2$ (including $2\times 2$, $2\times h$,
+and $w\times 2$). This extends the torus plaquette-parent, flux-detection,
+endpoint-immobility, and commuting-closure ground-state membership results of
+SCP10 Theorem~5.5, Definition~6.13, Lemma~6.14, and Theorem~6.15 to all
+$w,h\ge 2$ (leaving full kernel spanning and ground-space dimension in
+\path{TorusRegularParentGroundSpace.lean} for $w,h\ge 3$) across two new
+modules:
+\begin{enumerate}
+    \item \emph{Labelled-bond plaquette parents and deformation invariance}
+          (\path{TNLean/PEPS/ParentHamiltonian/Torus/Labelled/TorusLabelledPlaquetteParent.lean}).
+          The labelled-bond network state
+          \leanid{TNLean.PEPS.torusLabelledNetworkState} agrees entrywise with
+          the native torus bond contraction
+          (\leanid{TNLean.PEPS.torusLabelledNetworkState_eq_torusBondNetwork},
+          \leanid{TNLean.PEPS.torusLabelledNetworkState_dualFlux_eq_torusDualFluxState},
+          \leanid{TNLean.PEPS.torusGClosure_eq_torusLabelledNetworkState}) for
+          all $w,h\ge 1$, inheriting full-support homotopy invariance,
+          equal-displacement invariance, and contractible-loop triviality
+          (\leanid{TNLean.PEPS.torusLabelledNetworkState_dualFlux_eq_of_homotopy},
+          \leanid{TNLean.PEPS.torusLabelledNetworkState_dualFlux_eq_of_displacement_eq},
+          \leanid{TNLean.PEPS.torusLabelledNetworkState_contractible_loop_eq_vacuum}).
+          For all $w,h\ge 2$, each plaquette $q\in X$ has four distinct corners
+          \leanid{TNLean.PEPS.torusLabelledPlaquetteRegion} and four distinct
+          internal labelled bonds
+          \leanid{TNLean.PEPS.torusLabelledPlaquetteBonds}; contracting the
+          four corner tensors along those four bonds with identity weights
+          spans the local ground space
+          \leanid{TNLean.PEPS.torusLabelledPlaquetteGroundSpace}, with
+          canonical orthogonal projector
+          \leanid{TNLean.PEPS.torusLabelledPlaquetteProjector}. For $w,h\ge 3$,
+          this agrees identically with the simple-graph plaquette ground space
+          and canonical region parent
+          (\leanid{TNLean.PEPS.mem_torusLabelledPlaquetteGroundSpace_iff_mem_regionGroundSpace},
+          \leanid{TNLean.PEPS.place_torusLabelledPlaquetteProjector_eq_canonicalRegionParent}).
+          For all $w,h\ge 2$ and any virtually $G$-invariant site tensor,
+          identity clockwise holonomy $H_u(q)=1$ admits a four-corner vertex
+          gauge trivializing all four internal labelled bonds
+          (\leanid{TNLean.PEPS.exists_torusLabelledBondGauge_plaquette_eq_one}),
+          placing every exterior slice in the plaquette ground space and
+          yielding annihilation by every positive plaquette parent
+          (\leanid{TNLean.PEPS.torusLabelledPlaquetteParent_annihilates_of_holonomy_eq_one},
+          \leanid{TNLean.PEPS.torusLabelledPlaquetteParent_annihilates_dualFlux_of_ne},
+          \leanid{TNLean.PEPS.torusLabelledPlaquetteParent_annihilates_dualFlux_loop},
+          \leanid{TNLean.PEPS.torusLabelledPlaquetteParent_annihilates_commutingClosure}).
+    \item \emph{Direct four-spin detection, positive energy, immobility, and
+              commuting-closure membership}
+          (\path{TNLean/PEPS/ParentHamiltonian/Torus/Labelled/TorusLabelledFluxDetection.lean}).
+          Under regular $G$-injectivity alone, every labelled-bond torus state,
+          dual flux-string state, torus closure, and physical bipartition cut
+          matrix is nonzero for all $w,h\ge 1$
+          (\leanid{TNLean.PEPS.IsGInjective.torusLabelledRegular_state_ne_zero},
+          \leanid{TNLean.PEPS.IsGInjective.torusLabelledDualFlux_state_ne_zero},
+          \leanid{TNLean.PEPS.IsGInjective.torusLabelledGClosure_ne_zero},
+          \leanid{TNLean.PEPS.IsGInjective.torusLabelledRegular_cutMatrix_ne_zero}).
+          For all $w,h\ge 2$ and regular $G$-isometric site tensors, the
+          corner-gauge-invariant virtual holonomy
+          \leanid{TNLean.PEPS.plaquetteVirtualHolonomy} yields a direct
+          four-spin complete orthogonal projective measurement on
+          \leanid{TNLean.PEPS.torusLabelledPlaquetteRegion} without any
+          simple-graph spanning tree: it fixes
+          \leanid{TNLean.PEPS.torusLabelledPlaquetteGroundSpace} in class $[1]$
+          and reads $[H_u(q)]$ on every physical cut matrix
+          (\leanid{TNLean.PEPS.IsGIsometric.exists_torusLabelledPlaquette_clockwise_cutMeasurement},
+          \leanid{TNLean.PEPS.IsGIsometric.exists_torusLabelledDualFlux_clockwise_cutMeasurement}).
+          Consequently, nontrivial holonomy $H_u(q)\ne 1$ gives exact
+          eigenvalue $1$ for the canonical projector
+          (\leanid{TNLean.PEPS.IsGIsometric.torusLabelledPlaquetteProjector_mulVec_eq_self_of_holonomy_ne_one})
+          and strictly positive real energy for every positive plaquette parent
+          (\leanid{TNLean.PEPS.IsGIsometric.torusLabelledPlaquetteParent_ne_zero_of_holonomy_ne_one},
+          \leanid{TNLean.PEPS.IsGIsometric.torusLabelledDualFlux_plaquetteParent_detects_endpoint}),
+          enforces reduced-density separation and endpoint immobility
+          (\leanid{TNLean.PEPS.IsGIsometric.torusLabelledDualFlux_plaquette_density_ne_of_holonomy_class_ne},
+          \leanid{TNLean.PEPS.IsGIsometric.torusLabelledDualFlux_endpoint_immobile}),
+          and characterizes the total plaquette parent ground states among
+          torus closures on all $w,h\ge 2$ (including $2\times 2$, $2\times h$,
+          and $w\times 2$): every closed dual loop has zero total energy
+          (\leanid{TNLean.PEPS.torusLabelledPlaquetteHamiltonian_dualFlux_loop_eq_zero}),
+          and the total plaquette parent Hamiltonian annihilates the torus
+          closure $(g,h)$ if and only if $gh=hg$
+          (\leanid{TNLean.PEPS.IsGIsometric.torusLabelledPlaquetteHamiltonian_commutingClosure_iff}).
+\end{enumerate}
+
 Per \ghissue{8271}, the source excitation passage assumes bulk $G$-isometric
 tensors with distant boundaries
 (\path{Papers/1001.3807/paper_v3.tex}, lines~2166--2168). Two narrow
@@ -541,11 +631,12 @@ deriving geometric avoiding-detour existence directly on the open square
 lattice (analogous to \path{TorusDualHomotopyAvoidance.lean} on the torus), and
 extending open-boundary vacuum reduced-density equality from closed
 regular-$G$-isometric square graphs to arbitrary distant perimeter boundary
-tensors. Tiny-period multigraph extensions ($w\le 2$ or $h\le 2$ on a closed
-torus) are separate model extensions rather than additional source excitation
-obligations. No equality across torus winding classes or full-lattice
-Hamiltonian common-kernel conclusion is claimed; the latter belongs to
-\ghissue{8947}.
+tensors. On closed tori, all parallel-bond small tori with $w,h\ge 2$ are now
+resolved by the labelled-bond plaquette parent and direct four-spin
+measurement above (leaving only degenerate period-$1$ self-loop tori with
+$w=1$ or $h=1$ outside four-corner plaquettes). No equality across torus
+winding classes or full-lattice Hamiltonian common-kernel conclusion is
+claimed; the latter belongs to \ghissue{8947}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

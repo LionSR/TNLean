@@ -1412,8 +1412,14 @@ explicit open `7 × 7` annular obstruction (`SquareDualHomotopy.lean`,
 deriving geometric avoiding-detour existence directly on the open square
 lattice and extending open-boundary vacuum reduced-density equality beyond
 closed regular G-isometric graphs to arbitrary distant perimeter boundary
-tensors. Tiny-period closed tori (`w, h ≤ 2`) are a non-source extension
-outside the simple-torus model.
+tensors. On closed tori, labelled-bond plaquette parents, direct four-spin clockwise
+flux detection, endpoint immobility, and commuting-closure ground-state
+membership (`H_tot Ψ_{g,h} = 0 ↔ g h = h g`) are now formalized for all
+`w, h ≥ 2` (including `w = 2` or `h = 2`, `TorusLabelledPlaquetteParent.lean`,
+`TorusLabelledFluxDetection.lean`; full kernel spanning and dimension remain
+in `TorusRegularParentGroundSpace.lean` for `w, h ≥ 3`),
+leaving only degenerate period-`1` self-loop tori (`w = 1` or `h = 1`) outside
+four-corner plaquettes.
 
 ### Polynomial PEPS approximation: small-patch rewrites
 
