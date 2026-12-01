@@ -1067,6 +1067,16 @@ For the one-species PVBS example of arXiv:2011.12127, Section IV.C.4:
 
 For the AKLT example of arXiv:2011.12127, Appendix A:
 
+- `rmp_example_parent_hamiltonian_scope.tex` (scope restriction, resolved) records
+  the source scope of the GHZ, cluster, and AKLT example parent Hamiltonians
+  (arXiv:2011.12127, arXiv:quant-ph/0608197, arXiv:1210.6613). All three
+  examples are now formalized as operator identities: the two-site GHZ Ising
+  projector `(1/2)(I - Z ⊗ Z)`, periodic ferromagnetic Ising ground space and
+  exact spectral gap `4` for `N ≥ 2` (`GHZIsingHamiltonian.lean`); the
+  three-site cluster stabilizer projectors `(1/2)(I ∓ Z_0 X_1 Z_2)`, periodic
+  cluster ground state and exact spectral gap `2` for `N ≥ 3` in both sign
+  conventions (`ClusterStabilizerOperator.lean`); and the periodic and open
+  AKLT polynomial and spin-`2` projector Hamiltonians.
 - `rmp_aklt_pauli_basis_sign.tex` records that in the printed basis
   $\ket{+}=i(\ket{-1}+\ket{+1})/\sqrt2$, $\ket{-}$, $\ket{0}$ the AKLT tensor
   becomes $(\sigma_x,-\sigma_y,\sigma_z)/\sqrt2$, not the printed

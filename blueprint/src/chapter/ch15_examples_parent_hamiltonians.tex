@@ -130,32 +130,172 @@ eigenspace.
     $\mathcal G_{N,2}(A_{\mathrm{GHZ}})$.
 \end{proof}
 
+\begin{definition}[Ferromagnetic Ising interaction and Hamiltonian]
+    \label{def:ghz_ising_hamiltonian}
+    \lean{MPSTensor.isingZZ, MPSTensor.isingZZ_apply,
+        MPSTensor.isingTwoSite, MPSTensor.isingTwoSite_apply,
+        MPSTensor.isingRingInteraction, MPSTensor.isingHamiltonian}
+    \leanok
+    \uses{def:ghz_tensor}
+    On two qubits, let $Z \otimes Z = \sigma^z_0 \sigma^z_1$ act on
+    computational-basis amplitudes by
+    \begin{align}
+        \bigl((Z \otimes Z) v\bigr)(s_0, s_1)
+         & = (-1)^{s_0 + s_1}\, v(s_0, s_1),
+        \label{eq:ghz_ising_zz_apply}
+    \end{align}
+    and define the two-site ferromagnetic Ising interaction
+    $h_{\mathrm{Ising}} = -(Z \otimes Z)$. Following
+    \cite[lines~1194--1196 and line~2205]{Cirac2021Matrix}, on a periodic ring
+    of $N$ qubits the translation-invariant Ising interaction places
+    $h_{\mathrm{Ising}}$ on each cyclic nearest-neighbour bond $(i, i + 1)$,
+    giving the periodic ferromagnetic Ising Hamiltonian
+    \begin{align}
+        H_{\mathrm{Ising}, N}
+         & = -\sum_{i=0}^{N-1} Z_i Z_{i+1}.
+        \label{eq:ghz_ising_hamiltonian}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Two-site GHZ parent interaction as an Ising projector]
+    \label{lem:ghz_ising_parent_interaction}
+    \lean{MPSTensor.isingZZ_comp_self,
+        MPSTensor.isingZZ_toMatrix'_isHermitian,
+        MPSTensor.ghz_groundSpace_two_eq_eigenspace,
+        MPSTensor.ghz_parentInteraction_two_eq,
+        MPSTensor.isingTwoSite_shift_eq_parentInteraction,
+        MPSTensor.ghz_parentInteraction_two_eq_sub_kets}
+    \leanok
+    \uses{def:ghz_ising_hamiltonian,def:ghz_tensor,def:ground_space_parent,def:parent_interaction,def:two_site_ket}
+    The operator $Z \otimes Z$ is a self-adjoint involution,
+    $(Z \otimes Z)^2 = \Id$ and $(Z \otimes Z)^\dagger = Z \otimes Z$, whose
+    $+1$ eigenspace equals the two-site local ground space of the GHZ tensor:
+    $\mathcal G_2(A_{\mathrm{GHZ}}) = \{v : (Z \otimes Z) v = v\}$.
+    Consequently, the canonical two-site GHZ parent interaction satisfies the
+    operator identities
+    \begin{align}
+        h_2(A_{\mathrm{GHZ}})
+         & = \frac{1}{2}\bigl(\Id - Z \otimes Z\bigr)
+        = \frac{1}{2}\bigl(h_{\mathrm{Ising}} + \Id\bigr)
+        = \Id - \ketbra{00}{00} - \ketbra{11}{11},
+        \label{eq:ghz_parent_interaction_ising}
+    \end{align}
+    matching \cite[lines~1194--1196]{Cirac2021Matrix} and, up to the additive
+    constant $\tfrac{1}{2}\Id$, the local interaction displayed in
+    \cite[Section~3]{FernandezGonzalez2015Uncle}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:ghz_ground_space_two}
+    By (\ref{eq:ghz_ising_zz_apply}), $Z \otimes Z$ is diagonal in the
+    computational basis with real entries $(-1)^{s_0 + s_1} \in \{\pm 1\}$, so
+    $(Z \otimes Z)^2 = \Id$ and $(Z \otimes Z)^\dagger = Z \otimes Z$.
+    Its diagonal entries equal $+1$ on $\ket{00}, \ket{11}$ and $-1$ on
+    $\ket{01}, \ket{10}$, so its $+1$ eigenspace is
+    $\spn_{\C}\{\ket{00}, \ket{11}\} = \mathcal G_2(A_{\mathrm{GHZ}})$ by
+    Lemma~\ref{thm:ghz_ground_space_two}. Set
+    $Q = \tfrac{1}{2}(\Id - Z \otimes Z)$. Because $Z \otimes Z$ is a
+    self-adjoint involution, $Q$ is self-adjoint, satisfies
+    $Q^2 = \tfrac{1}{4}(\Id - 2 Z \otimes Z + \Id) = Q$, and has
+    $\ker Q = \{v : (Z \otimes Z)v = v\} = \mathcal G_2(A_{\mathrm{GHZ}})$.
+    Thus $Q$ maps into $\mathcal G_2(A_{\mathrm{GHZ}})^\perp$ and satisfies
+    $v - Qv \in \mathcal G_2(A_{\mathrm{GHZ}})$ for every $v$, identifying $Q$
+    with the orthogonal projector $h_2(A_{\mathrm{GHZ}})$. Substituting
+    $h_{\mathrm{Ising}} = -(Z \otimes Z)$ and evaluating on the four two-qubit
+    basis vectors gives (\ref{eq:ghz_parent_interaction_ising}).
+\end{proof}
+
+\begin{lemma}[Ground space and exact spectral gap of the periodic ferromagnetic Ising Hamiltonian]
+    \label{lem:ghz_ising_ground_space_and_gap}
+    \lean{MPSTensor.isingHamiltonian_isHermitian,
+        MPSTensor.isingHamiltonian_eq_diagonal,
+        MPSTensor.isingHamiltonian_add_eq_parentHamiltonian,
+        MPSTensor.isingHamiltonian_eigenvalue_ge,
+        MPSTensor.isingHamiltonian_groundSpace_eq,
+        MPSTensor.isingHamiltonian_ker_add_eq_span,
+        MPSTensor.isingHamiltonian_groundSpace_finrank,
+        MPSTensor.isingHamiltonian_hasEigenvalue_ground,
+        MPSTensor.isingHamiltonian_isGapped,
+        MPSTensor.isingHamiltonian_hasEigenvalue_firstExcited,
+        MPSTensor.isingHamiltonian_isGapped_iff}
+    \leanok
+    \uses{def:ghz_ising_hamiltonian,def:parent_hamiltonian,def:constant_ket,def:area_law_ground_entropy}
+    For every $N \ge 2$, the periodic ferromagnetic Ising Hamiltonian
+    (\ref{eq:ghz_ising_hamiltonian}) is Hermitian, is diagonal in the
+    computational basis with eigenvalue
+    $E(\sigma) = -\sum_{i=0}^{N-1} (-1)^{\sigma_i + \sigma_{i+1}}$ at
+    configuration $\sigma \in \{0, 1\}^N$, and satisfies
+    \begin{align}
+        H_{\mathrm{Ising}, N} + N \Id
+         & = 2 H^{(2)}_{N, \mathrm{GHZ}},
+        \label{eq:ghz_ising_parent_sum}
+    \end{align}
+    where $H^{(2)}_{N, \mathrm{GHZ}}$ is the periodic two-site parent
+    Hamiltonian of $A_{\mathrm{GHZ}}$. Every eigenvalue of
+    $H_{\mathrm{Ising}, N}$ is real and at least $-N$, the ground energy $-N$
+    is attained, and the ground space is two-dimensional:
+    \begin{align}
+        \ker\bigl(H_{\mathrm{Ising}, N} + N\Id\bigr)
+         & = \spn_{\C}\bigl\{\ket{0}^{\otimes N}, \ket{1}^{\otimes N}\bigr\},
+        \qquad
+        \dim\ker\bigl(H_{\mathrm{Ising}, N} + N\Id\bigr) = 2.
+        \label{eq:ghz_ising_ground_space}
+    \end{align}
+    Moreover, $H_{\mathrm{Ising}, N}$ has exact periodic spectral gap $4$ above
+    $-N$: it is gapped at $-N$ with gap $\Delta$ if and only if $\Delta \le 4$,
+    with $-N + 4$ attained at any single-spin-flip configuration.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:ghz_ising_parent_interaction,thm:parent_hamiltonian_kernel_eq_chain_ground_space,thm:ghz_chain_ground_space_two,thm:aklt_polynomial_ground_state}
+    Placing the Hermitian diagonal two-site interaction $h_{\mathrm{Ising}}$ on
+    each cyclic bond $(i, i + 1)$ yields a Hermitian diagonal operator with
+    diagonal entries $E(\sigma)$. Summing the local identity
+    $h_{\mathrm{Ising}} + \Id = 2 h_2(A_{\mathrm{GHZ}})$ from
+    (\ref{eq:ghz_parent_interaction_ising}) over the $N$ cyclic bonds gives
+    (\ref{eq:ghz_ising_parent_sum}). Positivity of
+    $H^{(2)}_{N, \mathrm{GHZ}}$ forces every eigenvalue $\mu$ of
+    $H_{\mathrm{Ising}, N}$ to be real with $\mu \ge -N$, while
+    Lemma~\ref{thm:parent_hamiltonian_kernel_eq_chain_ground_space} and
+    Lemma~\ref{thm:ghz_chain_ground_space_two} identify
+    $\ker(H_{\mathrm{Ising}, N} + N\Id) = \ker H^{(2)}_{N, \mathrm{GHZ}}
+        = \mathcal G_{N, 2}(A_{\mathrm{GHZ}})
+        = \spn_{\C}\{\ket{0}^{\otimes N}, \ket{1}^{\otimes N}\}$. The two constant
+    basis vectors are linearly independent, giving
+    (\ref{eq:ghz_ising_ground_space}) and proving that $-N$ is attained.
+
+    For the spectral gap, let
+    $W(\sigma) = \{i \in \{0, \ldots, N - 1\} : \sigma_i \neq \sigma_{i+1}\}$
+    be the set of domain-wall bonds of $\sigma$. Each bond contributes $-1$ if
+    $i \notin W(\sigma)$ and $+1$ if $i \in W(\sigma)$, so
+    $E(\sigma) = -N + 2|W(\sigma)|$. Taking the product around the ring yields
+    \begin{align}
+        (-1)^{|W(\sigma)|}
+         & = \prod_{i=0}^{N-1} (-1)^{\sigma_i + \sigma_{i+1}}
+        = \Bigl(\prod_{i=0}^{N-1} (-1)^{\sigma_i}\Bigr)^2
+        = 1,
+        \label{eq:ghz_ising_domain_wall_parity}
+    \end{align}
+    so $|W(\sigma)|$ is even. Because $H_{\mathrm{Ising}, N}$ is diagonal,
+    every eigenvalue equals $E(\sigma)$ for some $\sigma$: either
+    $|W(\sigma)| = 0$ and $E(\sigma) = -N$, or $|W(\sigma)| \ge 2$ and
+    $E(\sigma) \ge -N + 4$. Thus $H_{\mathrm{Ising}, N}$ is gapped at $-N$ with
+    gap $4$. For the configuration $\sigma_1 = (1, 0, \ldots, 0)$, the sites
+    $0$ and $N - 1$ are distinct since $N \ge 2$, giving
+    $W(\sigma_1) = \{0, N - 1\}$ and $E(\sigma_1) = -N + 4$, so no larger gap
+    $\Delta > 4$ holds.
+\end{proof}
+
 \begin{remark}[GHZ parent interaction]\label{rem:ghz_parent_interaction}
-    For the GHZ tensor of Definition~\ref{def:ghz_tensor},
-    \begin{align}
-        \mathcal G_2(A)
-         & = \spn\{\ket{00},\ket{11}\}, \notag \\
-        h_{\mathrm{GHZ}}
-         & = \ketbra{01}{01}+\ketbra{10}{10}
-        = \Id-\ketbra{00}{00}-\ketbra{11}{11}.
-        \notag
-    \end{align}
-    By the cyclic-window equality
-    $\mathcal G_{N,2}(A_{\mathrm{GHZ}})
-        =\spn\{\ket{0}^{\otimes N},\ket{1}^{\otimes N}\}$ of
-    Lemma~\ref{thm:ghz_chain_ground_space_two}, the periodic
-    nearest-neighbour parent Hamiltonian of
-    \cite[lines~1194--1196 and line~2205]{Cirac2021Matrix} (with the two-site
-    space and interaction also displayed in
-    \cite[Section~3]{FernandezGonzalez2015Uncle}) is the ferromagnetic Ising
-    Hamiltonian satisfying
-    \begin{align}
-        H_{\mathrm{GHZ},N}
-         & = \sum_i (h_{\mathrm{GHZ}})_i, \notag              \\
-        \ker H_{\mathrm{GHZ},N}
-         & = \spn\{\ket{0}^{\otimes N},\ket{1}^{\otimes N}\}.
-        \notag
-    \end{align}
+    Lemmas~\ref{lem:ghz_ising_parent_interaction}
+    and~\ref{lem:ghz_ising_ground_space_and_gap} formalize the operator
+    equivalence between the canonical two-site GHZ parent Hamiltonian and the
+    ferromagnetic Ising model of
+    \cite[lines~1194--1196 and line~2205]{Cirac2021Matrix} and
+    \cite[Section~3]{FernandezGonzalez2015Uncle}, together with its twofold
+    ground-space degeneracy and exact periodic spectral gap $4$.
 \end{remark}
 
 \begin{definition}[Cluster-state stabilizer]\label{def:cluster_stabilizer}
@@ -458,22 +598,187 @@ eigenspace.
     $\C\ket{V^{(N)}(A_{\mathrm{src}})}$.
 \end{proof}
 
+\begin{definition}[Periodic cluster stabilizer Hamiltonian]
+    \label{def:cluster_hamiltonian}
+    \lean{MPSTensor.clusterRingInteraction, MPSTensor.clusterHamiltonian}
+    \leanok
+    \uses{def:cluster_stabilizer}
+    On a periodic ring of $N$ qubits, the translation-invariant three-body
+    cluster stabilizer interaction places $-K = -\sigma^z_0\sigma^x_1\sigma^z_2$
+    on each cyclic three-site window $(i, i + 1, i + 2)$. Its Hamiltonian is
+    the periodic cluster stabilizer Hamiltonian
+    \begin{align}
+        H_{\mathrm{cluster}, N}
+         & = -\sum_{i=0}^{N-1} Z_i X_{i+1} Z_{i+2},
+        \label{eq:cluster_hamiltonian}
+    \end{align}
+    corresponding in the $+1$-stabilizer convention to the three-body
+    interaction of \cite[local TeX lines~374--387]{PerezGarcia2007Matrix}.
+\end{definition}
+
+\begin{lemma}[Three-site cluster parent interaction as a stabilizer projector]
+    \label{lem:cluster_stabilizer_parent_interaction}
+    \lean{MPSTensor.clusterStabilizer_eq_siteOperator,
+        MPSTensor.clusterStabilizer_comp_self,
+        MPSTensor.clusterStabilizer_toMatrix'_isHermitian,
+        MPSTensor.cluster_parentInteraction_three_eq,
+        MPSTensor.clusterSource_parentInteraction_three_eq}
+    \leanok
+    \uses{def:cluster_stabilizer,def:cluster_tensor,thm:cluster_source_ground_space_three_eigenspace,def:parent_interaction}
+    The three-site cluster stabilizer equals
+    $K = \sigma^z_0\sigma^x_1\sigma^z_2$ and is a self-adjoint involution:
+    $K^2 = \Id$ and $K^\dagger = K$. Consequently, the canonical three-site
+    parent interactions of the cluster tensor $A_{\mathrm{cl}}$ and the source
+    tensor $A_{\mathrm{src}}$ satisfy the exact operator identities
+    \begin{align}
+        h_3(A_{\mathrm{cl}})
+         & = \frac{1}{2}(\Id - K),
+        \label{eq:cluster_parent_interaction_projector} \\
+        h_3(A_{\mathrm{src}})
+         & = \frac{1}{2}(\Id + K).
+        \label{eq:cluster_source_parent_interaction_projector}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:cluster_ground_space_three_eigenspace,thm:cluster_source_ground_space_three_eigenspace}
+    Evaluating the composition $\sigma^z_0 \sigma^x_1 \sigma^z_2$ on each of
+    the eight three-qubit basis configurations reproduces the coordinate formula
+    of Definition~\ref{def:cluster_stabilizer}. Flipping the middle qubit twice
+    returns the configuration and squares the sign $(-1)^{s_0 + s_2}$ to $1$,
+    giving $K^2 = \Id$. Reindexing the $\ell^2$ pairing by the middle-qubit
+    flip involution shows that $K$ is symmetric, hence Hermitian. For
+    $\varepsilon \in \{+1, -1\}$ and $Q_\varepsilon = \tfrac{1}{2}(\Id - \varepsilon K)$,
+    the involution and self-adjointness properties give
+    $Q_\varepsilon^\dagger = Q_\varepsilon$, $Q_\varepsilon^2 = Q_\varepsilon$,
+    and $\ker Q_\varepsilon = \{v : Kv = \varepsilon v\}$. Identifying
+    $\ker Q_\varepsilon$ with $\mathcal G_3(A_{\mathrm{cl}})$ for
+    $\varepsilon = +1$ (Lemma~\ref{thm:cluster_ground_space_three_eigenspace})
+    and with $\mathcal G_3(A_{\mathrm{src}})$ for $\varepsilon = -1$
+    (Lemma~\ref{thm:cluster_source_ground_space_three_eigenspace}) shows that
+    $Q_\varepsilon$ is the orthogonal projector onto $\mathcal G_3^\perp$,
+    yielding (\ref{eq:cluster_parent_interaction_projector}) and
+    (\ref{eq:cluster_source_parent_interaction_projector}).
+\end{proof}
+
+\begin{lemma}[Periodic cluster Hamiltonian, unique ground state, and exact spectral gap]
+    \label{lem:cluster_hamiltonian_ground_space_and_gap}
+    \lean{MPSTensor.clusterHamiltonian_isHermitian,
+        MPSTensor.clusterRingInteraction_term_eq,
+        MPSTensor.clusterHamiltonian_eq_neg_sum,
+        MPSTensor.clusterHamiltonian_add_eq_parentHamiltonian,
+        MPSTensor.neg_clusterHamiltonian_add_eq_source_parentHamiltonian,
+        MPSTensor.clusterHamiltonian_eigenvalue_ge,
+        MPSTensor.clusterHamiltonian_groundSpace_eq,
+        MPSTensor.clusterHamiltonian_groundSpace_finrank,
+        MPSTensor.clusterHamiltonian_hasEigenvalue_ground,
+        MPSTensor.commute_clusterChainStabilizer,
+        MPSTensor.commute_parentRingInteraction_term_cluster,
+        MPSTensor.clusterHamiltonian_eigenvalue_mem,
+        MPSTensor.clusterHamiltonian_isGapped,
+        MPSTensor.clusterHamiltonian_hasEigenvalue_firstExcited,
+        MPSTensor.clusterHamiltonian_isGapped_iff,
+        MPSTensor.neg_clusterHamiltonian_isGapped_iff}
+    \leanok
+    \uses{def:cluster_hamiltonian,def:cluster_chain_stabilizer,def:cluster_tensor,thm:cluster_source_ground_space_three_eigenspace,def:parent_hamiltonian,def:area_law_ground_entropy}
+    For every $N \ge 3$, the periodic cluster stabilizer Hamiltonian
+    (\ref{eq:cluster_hamiltonian}) is Hermitian, has local terms $-K_i$
+    ($H_{\mathrm{cluster}, N} = -\sum_{i=0}^{N-1} K_i$), and satisfies the
+    exact operator identities
+    \begin{align}
+        H_{\mathrm{cluster}, N} + N \Id
+         & = 2 H^{(3)}_{N, \mathrm{cl}},
+        \label{eq:cluster_hamiltonian_parent_sum} \\
+        -H_{\mathrm{cluster}, N} + N \Id
+         & = 2 H^{(3)}_{N, \mathrm{src}}.
+        \label{eq:cluster_source_hamiltonian_parent_sum}
+    \end{align}
+    Every eigenvalue of $H_{\mathrm{cluster}, N}$ is real and at least $-N$,
+    the ground energy $-N$ is attained, and the ground space is
+    one-dimensional and spanned by the cluster state:
+    $\ker(H_{\mathrm{cluster}, N} + N\Id) = \C\ket{V^{(N)}(A_{\mathrm{cl}})}$.
+    Moreover, all translated stabilizers $K_i$ and local parent projectors
+    $P_i = \tfrac{1}{2}(\Id - K_i)$ pairwise commute, every eigenvalue of
+    $H_{\mathrm{cluster}, N}$ has the form $-N + 2k$ with an integer
+    $0 \le k \le N$, the energy $-N + 2$ is attained, and both
+    $H_{\mathrm{cluster}, N}$ and $H_{ZXZ, N} = -H_{\mathrm{cluster}, N}$ have
+    exact periodic spectral gap $2$ above $-N$: each is gapped at $-N$ with gap
+    $\Delta$ if and only if $\Delta \le 2$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:cluster_stabilizer_parent_interaction,thm:cluster_normal,thm:parent_hamiltonian_unique_gs,thm:cluster_stabilizer_unique_gs,thm:mpv_ne_zero_blk_injective,thm:aklt_polynomial_ground_state}
+    Placing the Hermitian three-site operator $-K$ on each cyclic window
+    $(i, i + 1, i + 2)$ gives the Hermitian operator $-K_i$, so
+    $H_{\mathrm{cluster}, N} = -\sum_i K_i$. Summing
+    (\ref{eq:cluster_parent_interaction_projector}) and
+    (\ref{eq:cluster_source_parent_interaction_projector}) over the $N$ cyclic
+    windows yields (\ref{eq:cluster_hamiltonian_parent_sum}) and
+    (\ref{eq:cluster_source_hamiltonian_parent_sum}). Positivity of
+    $H^{(3)}_{N, \mathrm{cl}}$ implies that every eigenvalue of
+    $H_{\mathrm{cluster}, N}$ is real and at least $-N$. Since $A_{\mathrm{cl}}$
+    is injective after blocking $L_0 = 2$ sites (Lemma~\ref{thm:cluster_normal})
+    and $2 < 3 \le N$, Theorem~\ref{thm:parent_hamiltonian_unique_gs} shows
+    that $\ket{V^{(N)}(A_{\mathrm{cl}})} \neq 0$ and that the ground space at
+    $-N$ equals $\ker H^{(3)}_{N, \mathrm{cl}} = \C\ket{V^{(N)}(A_{\mathrm{cl}})}$,
+    which has dimension $1$ and witnesses that $-N$ is attained.
+
+    For pairwise commutation, the bit flips at sites $i + 1$ and $j + 1$
+    commute, and flipping site $i + 1$ changes the parity sign of $K_j$ at site
+    $j$ or $j + 2$ precisely when $j = i + 1$ or $j + 2 = i + 1$. Because the
+    cyclic shift $k \mapsto k + 1$ is bijective on $\Z / N\Z$, these two
+    conditions are equivalent respectively to $j + 1 = i + 2$ and $j + 1 = i$,
+    which are the exact conditions under which flipping site $j + 1$ changes
+    the parity sign of $K_i$. Hence $K_i K_j = K_j K_i$, and therefore
+    $P_i = \tfrac{1}{2}(\Id - K_i)$ pairwise commute as well.
+
+    Let $\{P_i\}_{i \in S}$ be any finite family of pairwise commuting
+    idempotents. By induction on $|S|$, every eigenvalue $\lambda$ of
+    $\sum_{i \in S} P_i$ is an integer $k \in \{0, \ldots, |S|\}$: for
+    $S = \varnothing$ the only eigenvalue is $0$, and for
+    $S = \{a\} \cup S'$ with $a \notin S'$ and $T = \sum_{i \in S'} P_i$,
+    if $(P_a + T)v = \lambda v$ with $v \neq 0$, then either $P_a v \neq 0$
+    and $T(P_a v) = P_a(Tv) = P_a(\lambda v - P_a v) = (\lambda - 1) P_a v$,
+    so $\lambda - 1 \in \{0, \ldots, |S'|\}$, or $P_a v = 0$ and
+    $Tv = \lambda v$, so $\lambda \in \{0, \ldots, |S'|\}$. Applying this to
+    the commuting orthogonal projectors $P_i$ in
+    (\ref{eq:cluster_hamiltonian_parent_sum}) shows that every eigenvalue of
+    $H_{\mathrm{cluster}, N}$ equals $-N + 2k$ for some $0 \le k \le N$. In
+    particular, every eigenvalue different from $-N$ is at least $-N + 2$, so
+    $H_{\mathrm{cluster}, N}$ is gapped at $-N$ with gap $2$.
+
+    To see that gap $2$ is sharp, set
+    $w = \sigma^z_1 \ket{V^{(N)}(A_{\mathrm{cl}})}$. By
+    Lemma~\ref{thm:mpv_ne_zero_blk_injective} the cluster state is nonzero, so
+    $w \neq 0$; by Lemma~\ref{thm:cluster_stabilizer_unique_gs},
+    $K_i \ket{V^{(N)}(A_{\mathrm{cl}})} = \ket{V^{(N)}(A_{\mathrm{cl}})}$ for
+    every $i$. Because $\sigma^z_1$ anticommutes with $\sigma^x_1$ (the flip
+    site of $K_0$) and commutes with $\sigma^x_{i+1}$ for all $i \neq 0$,
+    $K_0 w = -w$ and $K_i w = w$ for all $i \neq 0$. Summing gives
+    $H_{\mathrm{cluster}, N} w = (-N + 2)w$, proving that $-N + 2$ is an
+    eigenvalue and that gap $\Delta$ holds if and only if $\Delta \le 2$.
+    Finally, the diagonal unitary $U = (\sigma^z)^{\otimes N}$ satisfies
+    $U K_i U^\dagger = -K_i$ for every $i$, so
+    $U H_{\mathrm{cluster}, N} U^\dagger = -H_{\mathrm{cluster}, N} = H_{ZXZ, N}$,
+    transporting the exact gap $2$ to the source Hamiltonian.
+\end{proof}
+
 \begin{remark}[Cluster-state stabilizer convention]\label{rem:cluster_stabilizer_convention}
     The cluster tensor of Definition~\ref{def:cluster_tensor} is the reflected
     convention of the tensor displayed in
     \cite[lines~2364--2369]{Cirac2021Matrix}. By (\ref{eq:cluster_gamma_three})
     and its reflected counterpart, the three-site parent space of either
     convention is the $+1$ eigenspace of $\sigma^z_1\sigma^x_2\sigma^z_3$.
-    Since each $K_i$ is a self-adjoint involution, $\tfrac12(\Id-K_i)$ is the
-    orthogonal projector onto its $-1$ eigenspace, and
-    Lemma~\ref{thm:cluster_stabilizer_unique_gs} says that the cluster state
-    is the unique ground state of
-    $\sum_i \tfrac12(\Id - \sigma^z_i\sigma^x_{i+1}\sigma^z_{i+2})$, with
-    ground energy $0$.
-    % The identification of the parent interaction with (1-K)/2 as an
-    % operator identity, and the self-adjoint-involution property of K_i,
-    % are not formalized; the formal statements are the eigenspace
-    % identities above.
+    Lemmas~\ref{lem:cluster_stabilizer_parent_interaction}
+    and~\ref{lem:cluster_hamiltonian_ground_space_and_gap} formalize the
+    self-adjoint involution property of $K$, the exact projector identities
+    $h_3(A_{\mathrm{cl}}) = \tfrac{1}{2}(\Id - K)$ and
+    $h_3(A_{\mathrm{src}}) = \tfrac{1}{2}(\Id + K)$, the periodic Hamiltonian
+    shift identities, the unique ground state of
+    $H_{\mathrm{cluster}, N} = -\sum_i K_i$ at energy $-N$, and the exact
+    periodic spectral gap $2$.
 
     In \cite[local TeX lines~374--387]{PerezGarcia2007Matrix}, the older
     review states instead that cluster states are unique ground states of
@@ -488,9 +793,10 @@ eigenspace.
     every site, which conjugates each $K_i$ to $-K_i$ and exchanges the two
     Hamiltonians $\sum_i K_i$ and $-\sum_i K_i = \sum_i(\Id-K_i) - N\Id$.
     As recorded in \cite{gap:rmp_example_parent_hamiltonian_scope},
-    Lemma~\ref{thm:cluster_source_periodic_ground_state} proves this on-site
-    relation for the matrix product vectors and identifies the ground energy
-    and eigenspace for the printed matrices.
+    Lemma~\ref{thm:cluster_source_periodic_ground_state} and
+    Lemma~\ref{lem:cluster_hamiltonian_ground_space_and_gap} establish this
+    on-site unitary relation, the ground energy $-N$, the unique ground space,
+    and the exact spectral gap $2$ for both conventions.
 \end{remark}
 
 \begin{lemma}[AKLT two-site parent space]\label{thm:aklt_ground_space_two}

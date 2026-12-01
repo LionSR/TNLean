@@ -10,6 +10,7 @@ Authors: TNLean contributors
 
 import TNLean.MPS.Examples.GHZ.GHZ
 import TNLean.MPS.Examples.GHZ.GHZGInjective
+import TNLean.MPS.Examples.GHZ.GHZIsingHamiltonian
 import TNLean.MPS.Examples.GHZ.GHZParentHamiltonian
 import TNLean.MPS.Examples.GHZ.GHZQudit
 
