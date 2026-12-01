@@ -99,6 +99,78 @@ def check_pair(left, right):
     assert positive_rank(defect) == len(matrix)
 
 
+def check_small_layout():
+    """Count all legal classical assignments of a 16-by-8 half-square over GF(2)."""
+    height, width = 16, 8
+    # Each list gives the generator columns, packed by within-block row.
+    layers = [(0, 4, [0b1111]), (3, 8, [0b11110000, 0b11001100])]
+
+    def cell(row, column, register):
+        return 1 << (2 * (width * row + column) + register)
+
+    equations = []
+    used = 0
+    seeds = []
+    updates = []
+    for depth, block_size, generator in layers:
+        for start in range(0, height, block_size):
+            for t, column_mask in enumerate(generator, start=1):
+                column = depth + t
+                seed = 0
+                for within in range(block_size):
+                    row = start + within
+                    v = cell(row, column, 1)
+                    seed |= v
+                    used |= v
+                    if within:
+                        equations.append(v | cell(row - 1, column, 1))
+                    old = cell(row, column, 0)
+                    new = cell(row, column - 1, 0)
+                    use_input = (column_mask >> within) & 1
+                    equations.append(old | new | (v if use_input else 0))
+                    used |= old | new
+                    updates.append((column, old, new, v if use_input else 0))
+                seeds.append(seed)
+            for row in range(start, start + block_size):
+                equations.append(cell(row, depth + len(generator), 0))
+
+    count = 2 * width * height
+    equations.extend(1 << j for j in range(count) if not (used >> j) & 1)
+    pivots = {}
+    for equation in equations:
+        remainder = equation
+        while remainder:
+            pivot = remainder.bit_length() - 1
+            if pivot not in pivots:
+                pivots[pivot] = remainder
+                break
+            remainder ^= pivots[pivot]
+    assert count - len(pivots) == len(seeds) == 8
+
+    ports = set()
+    for message in range(1 << len(seeds)):
+        assignment = 0
+        for t, seed in enumerate(seeds):
+            if (message >> t) & 1:
+                assignment |= seed
+        for _, old, new, source in sorted(updates, reverse=True):
+            parity = bool(assignment & old) ^ bool(assignment & source)
+            if parity:
+                assignment |= new
+        assert all((assignment & eq).bit_count() % 2 == 0 for eq in equations)
+        outputs = []
+        for row in range(height):
+            digits = {depth: int(bool(assignment & cell(row, depth, 0)))
+                      for depth, _, _ in layers}
+            physical = output(digits.get(u, 0) for u in reversed(range(width - 1)))
+            expected = sum(Fraction(bit, 16 ** (depth + 1)) for depth, bit in digits.items())
+            assert physical == expected
+            outputs.append(physical)
+        ports.add(tuple(outputs))
+    assert len(ports) == 256
+    return len(ports)
+
+
 def main():
     single = 0
     for length in range(5):
@@ -112,6 +184,8 @@ def main():
             for right in programs:
                 check_pair(left, right)
                 paired += 1
+    labels = check_small_layout()
+    print(f'Two-layer 16-by-16 layout: {labels} matching ground labels.')
     print(f'Exact checks passed for {single} single-chain and {paired} two-chain Hamiltonians.')
 
 
