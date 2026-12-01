@@ -168,6 +168,122 @@ injectivity condition together with the local inverse it provides.
     $\Coeff_A(\sigma)=\Coeff_B(\sigma)$ for all $\sigma$.
 \end{definition}
 
+\subsection{Coherent sums and local measurements}
+
+\begin{theorem}[Coherent sum on a connected graph]
+    \label{thm:peps_coherent_sum_connected}
+    \lean{TNLean.PEPS.Tensor.coherentSum,TNLean.PEPS.Tensor.bondDim_coherentSum,TNLean.PEPS.Tensor.stateCoeff_coherentSum}
+    \leanok
+    \uses{def:peps_tensor,def:peps_stateCoeff}
+    Let $A_i$ be a finite family of PEPS on the same finite connected graph with a
+    common physical dimension. Write $D_{i,e}$ for the bond dimension of $A_i$ at
+    edge $e$. For any amplitudes $c_i\in\mathbb C$ there is a tensor $T$ on that
+    graph with the same physical dimension and
+    \begin{align}
+        D_{T,e}          & =\sum_i D_{i,e}, \notag                 \\
+        \Coeff_T(\sigma) & =\sum_i c_i\Coeff_{A_i}(\sigma). \notag
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    A virtual index on $e$ is a pair $(i,a_e)$ with $0\leq a_e<D_{i,e}$.
+    Fixing a root vertex $v_0$, set the local tensor at each vertex $v$ to
+    \begin{align}
+        T_v(\eta,\sigma_v)
+         & =\sum_i\Bigl(\prod_{e\ni v}\mathbf 1[\eta(e)_1=i]\Bigr)
+        c_i^{[v=v_0]}\,(A_i)_v(\eta_e,\sigma_v).
+        \notag
+    \end{align}
+    Because the graph is connected, $\prod_v\mathbf 1[\forall e\ni v,\,\eta(e)_1=i]\neq 0$
+    if and only if every edge label $\eta(e)_1$ equals the same constant $i$.
+    Expanding the contraction therefore collapses to the sum over constant-label
+    sectors:
+    \begin{align}
+        \Coeff_T(\sigma)
+         & =\sum_\eta\prod_v T_v(\eta,\sigma_v)
+        =\sum_i c_i\Coeff_{A_i}(\sigma).
+        \notag
+    \end{align}
+    For a single vertex, the root tensor itself gives the sum.
+\end{proof}
+
+\begin{lemma}[Exterior records and the positive remainder]
+    \label{lem:peps_exterior_record_remainder}
+    \lean{TNLean.PEPS.Approximation.HasExteriorRecord,TNLean.PEPS.Approximation.hasExteriorRecord_of_site,TNLean.PEPS.Approximation.HasExteriorRecord.cross_eq_zero,TNLean.PEPS.Approximation.orthonormal_of_exteriorRecords,TNLean.PEPS.Approximation.regionState_sum_of_exteriorRecords}
+    \leanok
+    Let $C_i$ be the coefficient matrix of a vector $u_i$ across a region $R$,
+    with columns indexed by configurations on $R^c$. Let $J$ be a subset of the
+    branch labels. Suppose that for each $i\in J$ and $j\ne i$ there is a
+    Hermitian operator $P$ on $R^c$ with $C_iP=C_i$ and $C_jP=0$.
+    Writing $\rho_R(u)=\operatorname{Tr}_{R^c}|u\rangle\langle u|$, one has
+    \begin{align}
+        \rho_R\!\left(\sum_i u_i\right)
+         & =\sum_{i\in J}\rho_R(u_i)+\rho_R\!\left(\sum_{j\notin J}u_j\right). \notag
+    \end{align}
+    Distinct basis symbols fixed by two branches at a common site of $R^c$
+    provide such a separating operator. Unit branches are globally orthonormal if
+    every pair admits such a record for some region.
+\end{lemma}
+\begin{proof}
+    \leanok
+    When two branches fix distinct basis symbols $a\neq b$ at a common exterior
+    site $t\in R^c$, set
+    \begin{align}
+        P & = \operatorname{diag}\bigl(y\mapsto\mathbf 1[y(t)=a]\bigr),
+        \notag
+    \end{align}
+    which is Hermitian and satisfies $C_iP=C_i$ and $C_jP=0$. For any separating operator,
+    $C_iC_j^*=C_iPC_j^*=C_i(C_jP)^*=0$.
+    With the inner product conjugate-linear in its first argument,
+    \begin{align}
+        \operatorname{tr}(C_i C_j^*) & = \sum_\sigma \overline{u_j(\sigma)}u_i(\sigma)
+        = \langle u_j,u_i\rangle . \notag
+    \end{align}
+    Taking adjoints gives $C_jC_i^*=0$. Writing $C_{\mathrm b}=\sum_{j\notin J}C_j$,
+    the remaining blocks give
+    \begin{align}
+        \Bigl(\sum_i C_i\Bigr)\Bigl(\sum_j C_j\Bigr)^*
+         & =\sum_{i\in J} C_iC_i^*+C_{\mathrm b}C_{\mathrm b}^*. \notag
+    \end{align}
+    The last term is positive semidefinite.
+\end{proof}
+
+\begin{theorem}[Simultaneous marginal bound for a coherent PEPS]
+    \label{thm:peps_coherent_marginal_error}
+    \lean{TNLean.PEPS.Approximation.traceNorm_regionState_sum_sub_le,TNLean.PEPS.Approximation.pepsVector_coherentSum_marginals,TNLean.PEPS.Approximation.exists_peps_marginals_le_badFraction}
+    \leanok
+    \uses{thm:peps_coherent_sum_connected,lem:peps_exterior_record_remainder}
+    On a nonempty open square, let $u_i$ be orthonormal PEPS and $\Omega$ a unit
+    target vector on the same sites. Set $p_i=|c_i|^2$ with $\sum_i p_i=1$.
+    The single tensor representing $u=\sum_i c_i u_i$ has unit norm. For each
+    test region $R$, choose $J_R$ satisfying the exterior record condition.
+    Then every test obeys the full trace-norm bound
+    \begin{align}
+        \|\rho_R(u)-\rho_R(\Omega)\|_1
+         & \leq \sum_{i\in J_R}p_i\|\rho_R(u_i)-\rho_R(\Omega)\|_1
+        +2\sum_{j\notin J_R}p_j . \notag
+    \end{align}
+    For $N>0$ equally weighted branches with exact marginals on $J_R$, the
+    bound is $2(N-|J_R|)/N$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Orthonormality gives $\|u\|^2=\sum_i p_i=1$. Put
+    $v=\sum_{j\notin J_R}c_j u_j$ and $m=\sum_{j\notin J_R}p_j$. The remainder identity gives
+    \begin{align}
+        \rho_R(u)-\rho_R(\Omega)
+                                   & =\sum_{i\in J_R} p_i\bigl(\rho_R(u_i)-\rho_R(\Omega)\bigr)
+        + \rho_R(v)-m\rho_R(\Omega), \notag                                                     \\
+        \operatorname{tr}\rho_R(v) & = \|v\|^2=m . \notag
+    \end{align}
+    Positivity identifies the trace norm with the trace for both terms of the remainder, hence
+    \begin{align}
+        \|\rho_R(v)-m\rho_R(\Omega)\|_1
+         & \leq\operatorname{tr}\rho_R(v)+m\operatorname{tr}\rho_R(\Omega)=2m . \notag
+    \end{align}
+    The triangle inequality for the good terms gives the stated estimate.
+\end{proof}
+
 \subsection{Gauge transformations on the bonds}
 
 An invertible matrix $X_e\in\GL(D_e)$ on an edge acts on its two endpoint
