@@ -118,3 +118,60 @@ the four-leg simple-graph convention of the PEPS examples. The small
 periods are algebraic extensions, as in the general closure construction.
 The four-dimensional span here is not identified with a parent-Hamiltonian
 kernel; that additional ground-space assertion remains separate.
+
+\begin{definition}[Flux sectors of the primal tensor]
+    \label{def:toric_code_primal_flux_basis}
+    \lean{TNLean.PEPS.toricCodeSeamCharacter,TNLean.PEPS.toricCodeSeamFlux,
+        TNLean.PEPS.toricCodeFluxState}
+    \leanok
+    \uses{def:toric_code_torus_states,def:toric_code_physical_seam_signs}
+    For a physical configuration $s$, define its seam parities
+    $k(s)=(k_1(s),k_2(s))\in\mathbb Z_2^2$ by
+    \begin{align}
+        k_1(s)=\sum_{y+1=0}t_{(x,y)},\qquad
+        k_2(s)=\sum_{x+1=0}r_{(x,y)}.
+    \end{align}
+    The sums run over sites on the vertical and horizontal closures,
+    respectively, with addition in $\mathbb Z_2$. With $\chi_g(a)=(-1)^{ga}$, set
+    \begin{align}
+        \Phi_p=\tfrac14\sum_{g,h\in\mathbb Z_2}
+        \chi_g(p_1)\chi_h(p_2)\Psi_{g,h}.
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Fourier inversion and diagonal weights]
+    \label{lem:toric_code_primal_flux_weights}
+    \lean{TNLean.PEPS.toricCodeSeamPhase_eq_character,
+        TNLean.PEPS.toricCodeFluxState_apply,
+        TNLean.PEPS.toricCodeTorusState_eq_sum_flux,
+        TNLean.PEPS.toricCodeFluxState_ne_zero,
+        TNLean.PEPS.sum_conj_weighted_toricCodeFluxState_mul}
+    \leanok
+    \uses{def:toric_code_primal_flux_basis}
+    Write $S_p$ for the compatible physical configurations of flux $p$.
+    For every physical configuration $s$, $\braket{s}{\Phi_p}=\mathbf1_{S_p}(s)$.
+    Each $S_p$ is nonempty, and $\Psi_{g,h}=\sum_p\chi_g(p_1)\chi_h(p_2)\Phi_p$.
+    For any diagonal weight $W\ket{s}=w(s)\ket{s}$,
+    \begin{align}
+        \braket{W\Phi_p}{W\Phi_q}
+        =\delta_{pq}\sum_{s\in S_p}|w(s)|^2.
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:toric_code_torus_amplitudes,thm:toric_code_four_torus_sectors}
+    The seam sign factors as $\chi_g(k_1(s))\chi_h(k_2(s))$.
+    For $a,b\in\mathbb Z_2$ the two character values give
+    \begin{align}
+        \sum_{g\in\mathbb Z_2}\chi_g(a)\chi_g(b)
+        =1+(-1)^{a+b}=2\mathbf1_{\{a=b\}}.
+    \end{align}
+    Applying this identity to both seam sums in the amplitudes of
+    Lemma~\ref{thm:toric_code_torus_amplitudes} gives a factor of four
+    when $k(s)=p$ and zero otherwise. The factor of four cancels the
+    $\tfrac14$ in $\Phi_p$.
+    Substituting the resulting indicators gives the inverse transform.
+    If $\Phi_p$ vanished, its defining sum would give a linear
+    dependence of the four closures with nonzero coefficient at
+    $(g,h)=(0,0)$, contradicting Lemma~\ref{thm:toric_code_four_torus_sectors}.
+    The inner product is the sum of the squared weights on $S_p\cap S_q$.
+\end{proof}
