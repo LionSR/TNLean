@@ -91,9 +91,24 @@ formalized on chains of $N\ge 1$ sites.
           \leanid{OBCChainTensor.exists_isCanonicalForm_of_cutRank_le},
           \leanid{OBCChainTensor.exists_isCanonicalForm_pow_half}, and
           \leanid{MPSPreparation.exists_isCanonicalForm_iff_cutRank_le}.
-          For every canonical form and every cut $k$, rescaling the
-          physical prefix factor by $\Lambda_k^{-1/2}$ produces a column
-          isometry $V_k$ giving the cut Schmidt decomposition
+          For any cut $k\in\{0,\dots,N\}$, let $M_k$ be the cut matrix
+          $(\sigma,\tau)\mapsto\psi(\sigma\tau)$ of $\psi$, let
+          $\rho_k=\operatorname{Tr}_{k,\dots,N-1}\ket{\psi}\bra{\psi}=M_k M_k^\dagger$
+          be the reduced density operator on the first $k$ sites, and write
+          $P_k$ and $H_k$ for the physical prefix and suffix contractions of
+          the chain $A$ at cut $k$,
+          \begin{align}
+              (P_k)_{\sigma,\alpha}
+               & = (A_0^{\sigma_0}\cdots A_{k-1}^{\sigma_{k-1}})_{0,\alpha},
+              \qquad
+              (H_k)_{\alpha,\tau}
+              = (A_k^{\tau_0}\cdots A_{N-1}^{\tau_{N-k-1}})_{\alpha,0},
+              \label{eq:ssvcw05_obc_prefix_suffix}
+          \end{align}
+          which satisfy $M_k=P_k H_k$, $P_k^\dagger P_k=\Lambda_k$, and
+          $H_k H_k^\dagger=\Id_{D_k}$. Rescaling the prefix factor to
+          $V_k=P_k\Lambda_k^{-1/2}$ produces a column isometry
+          ($V_k^\dagger V_k=\Id_{D_k}$) giving the cut Schmidt decomposition
           $M_k=V_k\Lambda_k^{1/2}H_k$
           (\leanid{OBCChainTensor.IsCanonicalForm.cutMatrix_eq_schmidtDecomposition}),
           the reduced-density-operator identity
