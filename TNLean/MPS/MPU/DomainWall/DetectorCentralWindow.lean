@@ -6,7 +6,6 @@ Authors: TNLean contributors
 import QICLean.Algebra.Cohomology.LSymbolDomainWall
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
 import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ClosedFusion
 import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
 
 /-!
@@ -77,7 +76,49 @@ theorem IsNormalRepresentation.bondDim_one_eq_one
         rw [Equiv.apply_eq_iff_eq]
         exact ⟨fun h ↦ funext fun i ↦ e.symm.injective (congrFun h i), fun h ↦ by rw [h]⟩
       simp [hiff]
-    exact bondDim_le_one_of_mpo_eq_one hinj' (hmpo 1 Nat.zero_lt_one) (hmpo 2 (by omega))
+    by_contra hD
+    push Not at hD
+    have htr_mul : ∀ X Y : Matrix (Fin (F.bondDim 1)) (Fin (F.bondDim 1)) ℂ,
+        (X * Y).trace = X.trace * Y.trace := by
+      have hlet : ∀ a b, (M a * M b).trace = (M a).trace * (M b).trace := fun a b ↦ by
+        have e1 : ∀ i j, (M (i, j)).trace = if i = j then 1 else 0 := fun i j ↦ by
+          have := congrFun (congrFun (hmpo 1 Nat.zero_lt_one) (fun _ ↦ i)) (fun _ ↦ j)
+          simpa [mpoMatrixEntry, Matrix.one_apply, funext_iff] using this
+        have e2 := congrFun (congrFun (hmpo 2 (by omega)) ![a.1, b.1]) ![a.2, b.2]
+        simp only [mpo_apply, mpoMatrixEntry, List.ofFn_succ, List.ofFn_zero, evalWord_cons,
+          evalWord_nil, Matrix.mul_one, Matrix.one_apply, funext_iff, Fin.forall_fin_two,
+          Matrix.cons_val_zero, Matrix.cons_val_one, Fin.succ_zero_eq_one] at e2
+        change (M (a.1, a.2) * M (b.1, b.2)).trace = (M (a.1, a.2)).trace * (M (b.1, b.2)).trace
+        rw [e2, e1, e1]
+        by_cases hA : a.1 = a.2 <;> by_cases hB : b.1 = b.2 <;> simp [hA, hB]
+      have hspan : ∀ Z : Matrix (Fin (F.bondDim 1)) (Fin (F.bondDim 1)) ℂ,
+          Z ∈ Submodule.span ℂ (Set.range M) := fun Z ↦ by
+        rw [hinj'.span_eq_top]; exact Submodule.mem_top
+      intro X Y
+      induction hspan Y using Submodule.span_induction with
+      | mem y hy =>
+          obtain ⟨b, rfl⟩ := hy
+          induction hspan X using Submodule.span_induction with
+          | mem x hx =>
+              obtain ⟨a, rfl⟩ := hx
+              exact hlet a b
+          | zero => simp
+          | add x x' _ _ hx hx' =>
+              rw [Matrix.add_mul, Matrix.trace_add, Matrix.trace_add, hx, hx', add_mul]
+          | smul c x _ hx =>
+              rw [Matrix.smul_mul, Matrix.trace_smul, Matrix.trace_smul, hx, smul_eq_mul,
+                smul_eq_mul, mul_assoc]
+      | zero => simp
+      | add y y' _ _ hy hy' =>
+          rw [Matrix.mul_add, Matrix.trace_add, Matrix.trace_add, hy, hy', mul_add]
+      | smul c y _ hy =>
+          rw [Matrix.mul_smul, Matrix.trace_smul, Matrix.trace_smul, hy, smul_eq_mul,
+            smul_eq_mul, mul_left_comm]
+    have h := htr_mul (Matrix.single ⟨0, by omega⟩ ⟨1, hD⟩ 1)
+      (Matrix.single ⟨1, hD⟩ ⟨0, by omega⟩ 1)
+    rw [Matrix.single_mul_single_same, Matrix.trace_single_eq_same,
+      Matrix.trace_single_eq_of_ne _ _ _ (by simp)] at h
+    simp at h
   have hpos : 0 < F.bondDim 1 := by
     by_contra h0
     have hz : F.bondDim 1 = 0 := by omega
