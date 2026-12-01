@@ -5,7 +5,7 @@
 \input{command}
 \title{The ALVV Merge Tree for a Unique Frustration-Free Ground State}
 \author{}
-\date{November 17, 2026}
+\date{December 1, 2026}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -182,6 +182,50 @@ formalized $s$ satisfies it; the random-sampling lemma needs in addition that
 $s$ grow like $\log\mathcal D$, since the merged space has dimension up to
 $\mathcal D^4s^4$.
 
+\paragraph{Resolution of the odd-round and $c=1$ cases via a half-scale family.}
+The odd-round and $c=1$ factor-$\mathcal D$ node-bound overhead on the
+frustration-free merge tree is now eliminated by coupling the outer scale
+$(\ell,\mathcal D)$ with a half-scale frustration-free improving family at
+$(\ell',\mathcal D')$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ff_half_scale_scalar_parameters},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ff_half_scale_improving_family_regionTensorCoordinates},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_printed_node_tree_ritz_approximation},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_canonical_printed_node_tree_ritz_approximation},
+and
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_canonical_printed_node_tree_ritz_approximation_inv_length}.}
+Choosing $A_0\ge21$ from the scalar parameter theorem at cut-width factor
+$C_H=720$ and setting $A=2A_0+2$, $\ell=\lceil Au^2/g\rceil$,
+$\mathcal D=(d\ell^2)^{22\ell}$, $\ell'=\lceil A_0u^2/g\rceil$, and
+$\mathcal D'=(d\ell'^2)^{22\ell'}$ yields $2\ell'\le\ell\le3\ell'$.
+Consequently every long interval of length greater than $4\ell$ also has length
+greater than $4\ell'$, $\mathcal D'^2\le\mathcal D$ (so the half-scale
+frustration-free family on each long interval has at most
+$\mathcal D'^2\le\mathcal D$ operators, each of cutwise operator Schmidt rank
+at most $(d^2+4)^{\ell'^2+1}\le(d^2+4)^{\ell^2+1}$), and
+$\mathcal D^6\le\mathcal D'^{36}$ (since $d\ell'^2\ge2\cdot21^2=882\ge9$,
+whence $d\ell^2\le9d\ell'^2\le(d\ell'^2)^2$). Evaluating the half-scale
+Chebyshev tradeoff at $9\cdot160\ell'=1440\ell'=2\cdot720\ell'$ shows that
+$\Delta'=4\exp\bigl(-4\ell'^2\sqrt{(4g/5)/(160\ell')}\bigr)$ satisfies
+\begin{align}
+    \mathcal D^6\Delta'
+    \le\Bigl(\mathcal D'^{12}\cdot
+      4\exp\Bigl(-4\ell'^2\sqrt{\tfrac{4g/5}{1440\ell'}}\Bigr)\Bigr)^3
+    \le10^{-15}\le10^{-5}.
+    \label{eq:alvv16_unique_half_scale_budget}
+\end{align}
+Running $c=\lceil\log_{\mathcal D}s\rceil$ rounds of this half-scale family at
+every merge gives $s\le\mathcal D^c\le\mathcal Ds$, sample overlap lower bound
+$\alpha=3/(32\mathcal D^{2c}s)$, filtered error
+$\Delta'^c/\alpha^2\le(1024/9)(\mathcal D^6\Delta')^c\le(1024/9)\cdot10^{-5}<1/400$,
+and node dimension
+\begin{align}
+    \mathrm{count}=\mathcal D^cs\le\mathcal Ds^2
+    \label{eq:alvv16_unique_printed_count}
+\end{align}
+for every $c\ge1$ (even and odd, including $c=1$), in the deterministic tree
+with refined Ritz output, in the probabilistic canonical tree with failure
+probability at most $(L-1)\beta$, and in the $\beta=1/L^2$ specialization
+($L\ge2$) with overall failure probability at most $1/L$.
+
 \paragraph{Deviation.}
 The remaining differences from the source are:
 \begin{enumerate}
@@ -201,9 +245,10 @@ The remaining differences from the source are:
     \item no running time is asserted.
 \end{enumerate}
 The conclusions are mathematically correct as stated, and narrower than the
-source in the items listed. The factor $\mathcal D$ in the odd case is the local
-rounding choice above; whether another argument recovers the printed
-node bound is not settled by this arithmetic obstruction.
+source in the items listed. The factor $\mathcal D$ in the odd case is confined
+to the single-family rounded tree above; the half-scale frustration-free family
+recovers the printed node bound~(\ref{eq:alvv16_unique_printed_count}) for
+every $c\ge1$.
 
 \paragraph{Elimination plan.}
 Replacing the collective-trimming reference space with an $L$-independent one
@@ -230,10 +275,11 @@ instance-specific or global analyses; Theorem~\texttt{t:unique} of
 item~3 above), rather than an $L$-independent output MPS bond bound. The
 probabilistic version of the third result is proved both for arbitrary
 per-merge failure $\beta$ and explicitly at $\beta=1/L^2$ (overall failure
-$\le 1/L$); the odd-round factor-$\mathcal D$ node-bound overhead
-($\mathcal D^2s^2$ vs.\ $\mathcal Ds^2$ for the frustration-free tree), the
-computational-complexity model (running time), and the block-leaf/single-trim
-scope restrictions remain open.
+$\le 1/L$), and the odd-round factor-$\mathcal D$ node-bound overhead
+($\mathcal D^2s^2$ vs.\ $\mathcal Ds^2$) is now eliminated via the half-scale
+frustration-free family above; the computational-complexity model (running
+time), the block-leaf/single-trim scope restrictions, and the $L$-dependence of
+the output MPS bond dimension remain open.
 
 \bibliographystyle{unsrt}
 \bibliography{references}

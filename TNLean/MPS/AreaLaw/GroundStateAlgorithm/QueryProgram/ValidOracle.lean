@@ -565,4 +565,96 @@ theorem groundStateProgram_spec_of_valid (hv : IsValidOracle o) {L : ℕ} (hL : 
     rw [hcoord]
     exact hvmps.mono (Nat.mul_le_mul_right _ hcard)
 
+/-! ## Certification of declared bond budgets under every valid oracle -/
+
+/-- Under every valid oracle, every vector returned by step 2 on a `b`-bounded family `S₁`
+lies in its span and has bond dimension at most `|S₁| max(1, b)`. LVV13, `algo53.tex`,
+Claim `c:2`, lines 520--527. -/
+theorem isLeftOpenMPS_of_mem_eval_sizeTrimmingProgram_of_valid (hv : IsValidOracle o)
+    {L k b : ℕ} (h : ChainInteraction L q 1) (hq : 2 ≤ q) (Δ : ℝ)
+    {S₁ : Finset (LeftBlockVector L q k)} (hS₁ : ∀ w ∈ S₁, IsLeftOpenMPS b w)
+    {u : LeftBlockVector L q k}
+    (hu : u ∈ FreeM.eval o (sizeTrimmingProgram L k b h hq Δ S₁)) :
+    IsLeftOpenMPS (S₁.card * max 1 b) u := by
+  classical
+  let : NeZero q := ⟨by omega⟩
+  rw [eval_sizeTrimmingProgram_of_valid hv] at hu
+  exact isLeftOpenMPS_of_mem_span S₁ hS₁
+    (h.sizeTrimmingSelectionWith_subset_span hq Δ S₁ _
+      (isAdmissibleSolver_oracleSolver hv h hq Δ b S₁) hu)
+
+/-- Under every valid oracle, one step of the sweep issues only bond-bounded queries whenever
+every incoming vector satisfies the sweep's bond budget; in particular, every Schmidt-trimming
+query carries the certified span bond budget `|S₁| max(1, b)`. -/
+theorem forallQueries_isBondBounded_sweepStepProgram_of_valid (hv : IsValidOracle o) {L : ℕ}
+    (hq : 2 ≤ q) (Φ : ManyBody.BondInteraction L q) (h0 : ∀ j, 0 ≤ Φ.term j) (Delta : ℝ)
+    {i : ℕ} (hi : i + 1 ≤ L) {S : Finset (LeftBlockVector L q i)}
+    (hS : ∀ v ∈ S, IsLeftOpenMPS (lvvSuccessiveBondBound q Delta L) v) :
+    ForallQueries o IsBondBounded (sweepStepProgram hq Φ h0 Delta hi S) := by
+  classical
+  let : NeZero q := ⟨by omega⟩
+  simp only [sweepStepProgram, forallQueries_bind, forallQueries_lift,
+    eval_extensionProgram_of_valid hv, eval_bondTrimmingProgram_of_valid hv]
+  have hS₁ : ∀ w ∈ AreaLaw.extend (i + 1) S,
+      IsLeftOpenMPS (lvvSuccessiveBondBound q Delta L) w := by
+    intro w hw
+    obtain ⟨v, hv', k, -, rfl⟩ := Finset.mem_image₂.mp hw
+    exact (hS v hv').extendSite (Nat.succ_pos i) hi k
+  have hS₂ : ∀ u ∈ FreeM.eval o (sizeTrimmingProgram L (i + 1)
+      (lvvSuccessiveBondBound q Delta L) (ManyBody.BondInteraction.toChainInteraction Φ) hq Delta
+      (AreaLaw.extend (i + 1) S)),
+      IsLeftOpenMPS ((AreaLaw.extend (i + 1) S).card *
+        max 1 (lvvSuccessiveBondBound q Delta L)) u := fun _ hu ↦
+    isLeftOpenMPS_of_mem_eval_sizeTrimmingProgram_of_valid hv _ hq Delta hS₁ hu
+  have hS₃ : ∀ s ∈ bondTrimSet hi (bondTrimmingRadius L (lvvReferenceBond q Delta L))
+      (FreeM.eval o (sizeTrimmingProgram L (i + 1) (lvvSuccessiveBondBound q Delta L)
+        (ManyBody.BondInteraction.toChainInteraction Φ) hq Delta (AreaLaw.extend (i + 1) S))),
+      IsLeftOpenMPS (max 1 (bondTrimmingRadius L (lvvReferenceBond q Delta L))) s := fun _ hs ↦
+    (isLeftOpenMPS_of_mem_bondTrimSet hi _ _ hs).mono (le_max_right 1 _)
+  exact ⟨forallQueries_isBondBounded_extensionProgram o _ _ _ hS,
+    forallQueries_isBondBounded_sizeTrimmingProgram o _ _ _ _ hq Delta hS₁,
+    forallQueries_isBondBounded_bondTrimmingProgram o _ _ hi _ _ hS₂,
+    trivial,
+    forallQueries_isBondBounded_errorReductionProgram o _ _ _ _ _ hS₃⟩
+
+/-- Under every valid oracle, the sweep up to cut `i ≤ L` issues only bond-bounded queries. -/
+theorem forallQueries_isBondBounded_sweepProgram_of_valid (hv : IsValidOracle o) {L : ℕ}
+    (hq : 2 ≤ q) (Φ : ManyBody.BondInteraction L q) (h0 : ∀ j, 0 ≤ Φ.term j)
+    (h1 : ∀ j, Φ.term j ≤ 1) {Delta : ℝ} (hDelta : 0 < Delta) (i : ℕ) (hi : i ≤ L) :
+    ForallQueries o IsBondBounded (sweepProgram hq Φ h0 h1 Delta i) := by
+  induction i with
+  | zero => exact trivial
+  | succ i ih =>
+    simp only [sweepProgram, hi, ↓reduceDIte, forallQueries_bind]
+    refine ⟨ih (by omega),
+      forallQueries_isBondBounded_sweepStepProgram_of_valid hv hq Φ h0 Delta hi ?_⟩
+    intro v hv'
+    have hmps := (sweepProgram_spec_of_valid hv hq Φ h0 h1 hDelta i (by omega)).2.1 v hv'
+    split_ifs at hmps
+    · exact hmps.mono (by simp)
+    · exact hmps
+
+/-- Under every valid oracle, every query issued by the ground-state program is
+bond-bounded. -/
+theorem forallQueries_isBondBounded_groundStateProgram_of_valid (hv : IsValidOracle o) {L : ℕ}
+    (hq : 2 ≤ q) (Φ : ManyBody.BondInteraction L q) (h0 : ∀ j, 0 ≤ Φ.term j)
+    (h1 : ∀ j, Φ.term j ≤ 1) {Delta : ℝ} (hDelta : 0 < Delta) (R : ℕ) :
+    ForallQueries o IsBondBounded (groundStateProgram hq Φ h0 h1 Delta R) := by
+  classical
+  have hg : 0 < min Delta 1 := lt_min hDelta zero_lt_one
+  have hi : L ≤ L + 2 * R ^ 2 := Nat.le_add_right _ _
+  let z : Fin q := ⟨0, by omega⟩
+  simp only [groundStateProgram, forallQueries_bind, forallQueries_lift]
+  refine ⟨forallQueries_isBondBounded_sweepProgram_of_valid hv hq _ _ _ hg L hi, ?_⟩
+  intro w hw
+  obtain ⟨v, hv', rfl⟩ := Finset.mem_image.mp hw
+  have hmps := (sweepProgram_spec_of_valid hv hq (Φ.padded hi (fun _ ↦ ManyBody.siteBasisPenalty z))
+    (ManyBody.BondInteraction.padded_term_nonneg (hi := hi) h0
+      fun _ ↦ (ManyBody.siteBasisPenalty_posSemidef z).nonneg)
+    (ManyBody.BondInteraction.padded_term_le_one (hi := hi) h1
+      fun _ ↦ ManyBody.siteBasisPenalty_le_one z) hg L hi).2.1 v hv'
+  split_ifs at hmps
+  · exact hmps.mono (by simp)
+  · exact hmps
+
 end TNLean.MPS.AreaLaw

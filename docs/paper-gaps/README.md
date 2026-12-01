@@ -2017,11 +2017,12 @@ Tracked in [#9847](https://github.com/LionSR/TNLean/issues/9847).
   (scope restriction, open) records the cost model of the running time of
   Theorem 1 (arXiv:1307.5143v1, lines 213–219): the algorithm is a program
   over a type of linear-algebra queries, each charged a declared polynomial
-  cost in the dimensions of its arguments; correctness and the polynomial
-  bound hold for every valid oracle (any solver returning optimal solutions of
-  the convex programs, nets of the required radius and cut decompositions of
-  the filters); costs and exact arithmetic are declared, not derived, as in
-  the source.
+  cost in the dimensions of its arguments; correctness, query-level bond
+  certification (including the span bond growth `|S₁| max(1, b)` for Schmidt
+  trimming on both Gaussian and sampled routes), and the polynomial bound hold
+  for every valid oracle (any solver returning optimal solutions of the convex
+  programs, nets of the required radius and cut decompositions of the filters);
+  costs and exact arithmetic are declared, not derived, as in the source.
 - [`lvv13_leading_net_point.tex`](lvv13_leading_net_point.tex)
   (open gap) records that the leading-vector step of Lemma
   `l:leading` (arXiv:1307.5143v1, lines 493–495) is formalized for any
@@ -2175,10 +2176,11 @@ rank and the ground-line cut factors are not yet.
 ### The ALVV merge tree for a unique frustration-free ground state
 
 [`alvv16_unique_ground_state_tree.tex`](alvv16_unique_ground_state_tree.tex)
-(scope restriction, open) records that the existence content of arXiv:1602.08828v2,
-Theorem t:unique, lines 1829–1855, is proved with the source's hypotheses by
-specializing the degenerate-gap resampling tree and its refinement to ground
-energy zero and multiplicity one. The per-node families are not the
-frustration-free family of Theorem t:aisff, so the intermediate dimension grows
-with the chain length instead of the source's constant `D s²`; no running time
-is asserted.
+(scope restriction, open) records that the frustration-free unique-ground-state
+merge tree of arXiv:1602.08828v2, Theorem t:unique, lines 1829–1855, is
+formalized with the source's hypotheses and now achieves the printed per-node
+viable-space bound `D s²` for every round count (even and odd, including
+`c = 1`) via the half-scale frustration-free improving family in
+`FFHalfScaleParameters.lean` and `FFPrintedNodeTree.lean`; running time,
+block-leaf / single-collective-trim presentation, and `L`-independence of the
+output MPS bond dimension remain open.

@@ -49,7 +49,17 @@ computes the sweep itself and inherits its viability, cardinality and bond
 bounds. The cost of a query is declared as one unit plus a polynomial in the
 dimensions of its arguments: the chain length, the local dimension, the bond
 dimension of the vectors involved, the cardinality of the family, the bond of
-the boundary contraction and the rank of the operator. The total declared cost
+the boundary contraction and the rank of the operator. Along every
+valid-oracle run on either route, every declared bond budget is proved to
+bound the actual matrix product state bond dimension of the vectors passed to
+that query; in particular, after size trimming over the extended family $S_1$,
+every selected vector lies in $\operatorname{span} S_1$, and Schmidt trimming
+declares the certified span bond budget $|S_1|\max\{1,b\}$ rather than the
+incoming budget $b$.\footnote{\leanid{TNLean.MPS.AreaLaw.forallQueries_isBondBounded_groundStateProgram_of_valid}
+    in \doclink{TNLean/MPS/AreaLaw/GroundStateAlgorithm/QueryProgram/ValidOracle} and
+    \leanid{TNLean.MPS.AreaLaw.forallQueries_isBondBounded_sampledGroundStateProgram_of_valid}
+    in \doclink{TNLean/MPS/AreaLaw/GroundStateAlgorithm/QueryProgram/ValidOracleSampled}.}
+The total declared cost
 of the program on a chain of $n$ sites at accuracy parameter $R$ is at most
 $P\,(n+2R^2+1)^{d}$ with $P$ and $d$ depending only on the local dimension and
 the gap parameter,\footnote{\leanid{TNLean.MPS.AreaLaw.exists_groundStateProgram_cost_polynomial}

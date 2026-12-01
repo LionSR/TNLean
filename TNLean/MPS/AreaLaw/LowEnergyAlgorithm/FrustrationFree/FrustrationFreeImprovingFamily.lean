@@ -316,10 +316,11 @@ private theorem chebyshev_contraction_eq (ℓ : ℕ) (g : ℝ) (hℓ : 1 ≤ ℓ
 
 set_option maxHeartbeats 400000 in
 -- The long case unfolds the tensor coordinates of the middle region several times.
-/-- The improving family on an interval longer than `4ℓ`. ALVV, arXiv:1602.08828v2, proof of
-Theorem `t:aisff`, lines 1592–1607: the three-region replacement, its Chebyshev filter of
-degree `ℓ²`, and the slices of the filter over the complement of the interval. -/
-private theorem exists_long_frustrationFree_family
+/-- The improving family on an interval longer than `4ℓ`, with explicit Chebyshev contraction
+`Δ = 4 exp(-4 ℓ² √((4 g / 5) / (160 ℓ)))`. ALVV, arXiv:1602.08828v2, proof of Theorem `t:aisff`,
+lines 1592–1607: the three-region replacement, its Chebyshev filter of degree `ℓ²`, and the slices
+of the filter over the complement of the interval. -/
+theorem exists_long_frustrationFree_family
     (L q p r ℓ a b d : ℕ) (hqd : q = d) (hq : 2 ≤ q) (hell : 1 ≤ ℓ) (hab : a + 2 * ℓ ≤ b)
     (hb : b + 2 * ℓ ≤ L - 1) (hsub : interval L (a + ℓ) (b + ℓ + 1) ⊆ interval L p r)
     (hcollar : (interval L p r \ interval L (a + ℓ) (b + ℓ + 1)).card ≤ 2 * ℓ)
@@ -331,11 +332,9 @@ private theorem exists_long_frustrationFree_family
         Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) Φ.hamiltonian y⟫_ℂ)
     (G₀ : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)))
     (hG₀ : LinearMap.ker
-      (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) Φ.hamiltonian).toLinearMap = G₀)
-    (htrade : ∀ R : ℝ, 0 < R → R ≤ 2 * 80 * (ℓ : ℝ) →
-      (((d * ℓ ^ 2) ^ (22 * ℓ) : ℕ) : ℝ) ^ 12 *
-        (4 * Real.exp (-(4 * (ℓ : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / R)))) ≤ 1 / 100000) :
+      (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) Φ.hamiltonian).toLinearMap = G₀) :
     let D : ℕ := (d * ℓ ^ 2) ^ (22 * ℓ)
+    let Δ : ℝ := 4 * Real.exp (-(4 * (ℓ : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (160 * ℓ))))
     let J := interval L p r
     let tau := (ManyBody.cutEquiv (fun _ ↦ Fin q) J).trans
         (Equiv.prodComm (J → Fin q) ({v // v ∉ J} → Fin q))
@@ -350,8 +349,8 @@ private theorem exists_long_frustrationFree_family
       (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ] EM ⊗[ℂ] EE)
     let cut : ℕ → Finset ↥J := fun c ↦
       Finset.univ.filter fun v : ↥J ↦ (v : Fin L) ∈ interval L 0 c
-    ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ) (Δ : ℝ),
-      N ≤ D ^ 2 ∧ 0 < Δ ∧ (D : ℝ) ^ 12 * Δ ≤ 1 / 100000 ∧
+    ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
+      N ≤ D ^ 2 ∧
       (∀ j c, operatorSchmidtRank ((W j).reindex (ManyBody.cutEquiv (fun _ ↦ Fin q) (cut c))
         (ManyBody.cutEquiv (fun _ ↦ Fin q) (cut c))) ≤ (d ^ 2 + 4) ^ (ℓ ^ 2 + 1)) ∧
       ∀ (k : ℕ) (S : Submodule ℂ EM) (δ : ℝ), Submodule.IsViable (F := EE) δ S G → δ < 1 →
@@ -360,7 +359,7 @@ private theorem exists_long_frustrationFree_family
             Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W (w j))).prod :
               EM →ₗ[ℂ] EM)) G := by
   subst hqd hG₀
-  intro D J tau U Phi Tm EM EE G cut
+  intro D Δ J tau U Phi Tm EM EE G cut
   classical
   have hq1 : 1 ≤ q := by omega
   set Ht : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
@@ -466,16 +465,15 @@ private theorem exists_long_frustrationFree_family
     rw [hN]
     exact operatorSchmidtRank_aeval_threeRegion_region_le hq1 Φ.mem hell hab hb Qc hQdeg J hsub
       hcollar
-  refine ⟨N, slice,
-    (2 * Real.exp (-2 * ((ℓ ^ 2 : ℕ) : ℝ) * Real.sqrt ((g / 20 - 0) / (10 * ℓ - 0)))) ^ 2,
-    hNle, by positivity, ?_, ?_, ?_⟩
-  · rw [chebyshev_contraction_eq ℓ g hell]
-    exact htrade (160 * ℓ) (mul_pos (by norm_num) (by exact_mod_cast hell))
-      (le_of_eq (by ring))
+  refine ⟨N, slice, hNle, ?_, ?_⟩
   · intro j c
     exact (operatorSchmidtRank_regionalSlice_le J (interval L 0 c) P _ _).trans
       (operatorSchmidtRank_aeval_threeRegion_cut_le hq1 Φ.mem hab (ℓ ^ 2) Qc hQdeg c)
   · intro k S δ hS hδ
+    have hΔeq : Δ =
+        (2 * Real.exp (-2 * ((ℓ ^ 2 : ℕ) : ℝ) * Real.sqrt ((g / 20 - 0) / (10 * ℓ - 0)))) ^ 2 :=
+      (chebyshev_contraction_eq ℓ g hell).symm
+    rw [hΔeq]
     exact (Submodule.IsViable.word_power_of_tensor_decomposition (M := EM) (R := EE)
       (T := G) (Polynomial.aeval Hm Qc)
       (fun r ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (slice r))
@@ -680,8 +678,13 @@ private theorem exists_improving_family_core :
       have h2 : g * ‖y‖ ^ 2 ≤ γ * ‖y‖ ^ 2 :=
         mul_le_mul_of_nonneg_right (min_le_left γ 1) (sq_nonneg _)
       exact h2.trans h1
-    exact exists_long_frustrationFree_family L q p r ℓ
-      _ _ d hdq.symm hq (by omega) hab hb hsub hcollar Φ hh g hg hg1 hgapC G₀ hG₀ htrade
+    obtain ⟨N, W, hN, hrank, himprove⟩ := exists_long_frustrationFree_family L q p r ℓ
+      _ _ d hdq.symm hq (by omega) hab hb hsub hcollar Φ hh g hg hg1 hgapC G₀ hG₀
+    exact ⟨N, W, 4 * Real.exp (-(4 * (ℓ : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (160 * ℓ)))),
+      hN, by positivity,
+      htrade (160 * ℓ) (mul_pos (by norm_num) (by exact_mod_cast (show 0 < ℓ by omega)))
+        (le_of_eq (by ring)),
+      hrank, himprove⟩
 
 /-- **Words in the frustration-free improving family.** Arad, Landau, Vazirani and Vidick,
 arXiv:1602.08828v2, Theorem `t:aisff`, lines 1580–1609, in the form used by the merge,
