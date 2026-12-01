@@ -14,8 +14,8 @@
 
 \section{The source permits an estimated regional energy}
 
-Definition \texttt{def:soft-trunc} of
-\href{https://arxiv.org/abs/1602.08828v2}{ALVV, arXiv:1602.08828v2},
+Definition \texttt{def:soft-trunc} of Arad, Landau, Vazirani and
+Vidick~\cite{Arad2016RigorousRG}, arXiv:1602.08828v2,
 source lines 1178--1185, defines the regional replacement as
 \begin{align}
  \widetilde A=e'I+h_{m,t}(A-e'I),\qquad e-10\leq e'\leq e,
@@ -305,12 +305,45 @@ lifted within this calibration:
   $3w(N)\le\eta\le\eta_{\max}$. This is proved in
   \leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_family_quasipolynomial_bounds} and
   \leanid{TNLean.MPS.AreaLaw.ALVV.exists_shrinking_buffer_efficient_soft_low_density_family}.
+ \item \emph{Sharp decoupled calibration matching the source exponents.}
+  Decoupling the soft-truncation parameters $(m,t,T)$, window length $\ell$,
+  filter degree $k=\ell^2$, and accuracy $\xi$ from the gapped
+  $\tau=(D^{24}M^{10})^{-1}$ coupling uses
+  $B_{\mathrm{res}}=w^2/(1000(8\eta_{\max}+24))$
+  (\leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftResidualBudget}),
+  $T=2\eta_{\max}+88+8\log(192/B_{\mathrm{res}})$
+  (\leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftCutoff}),
+  $m=\max\{2,\lceil\log(18T/B_{\mathrm{res}})\rceil\}$
+  (\leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftOrder}), $t=3T$ (so $3m\le t$ and
+  $T/t=1/3\le e^{-1}$),
+  $\ell=\max\{\lceil M_{\mathrm{base}}\rceil,\lceil(40960(\log q+\log(1/w)+1))^2/w\rceil\}$
+  (\leanid{TNLean.MPS.AreaLaw.ALVV.sharpSoftWindowLength}), $k=\ell^2$, and
+  $\xi=w^4/(80000(M_{\mathrm{soft}}+8))$. This is formalized in
+  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_soft_low_density_parameters},
+  \leanid{TNLean.MPS.AreaLaw.ALVV.sharp_soft_low_density_losses},
+  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_calibrated_efficient_soft_low_density_family},
+  and
+  \leanid{TNLean.MPS.AreaLaw.ALVV.global_groundEnergy_error_of_five_region_soft_approximant}.
+  Specializing to $w(N)=\min\{1,\mu/(3\log(N+2))\}$ with
+  $r=\max\{1,\log(N+2)/\mu\}$ gives constants $C_M,C_D>0$ depending only on
+  $\eta_{\max}$ and $C_B>0$ depending only on $\eta_{\max},q,\mu$ such that
+  \begin{align}
+   \|\widehat G\|&\le C_M\,r\,(\log q+\log r+1)^2, &
+   \log D&\le C_D\,r\,(\log q+\log r+1)^3, \\
+   \log\bigl((D_0+2)^k\bigr)&\le C_B\,(\log(N+2))^3\,(\log\log(N+3)+1)^4,
+  \end{align}
+  with both $1/200$ window closeness bounds, the strict contraction
+  $D^{12}\Delta<10^{-5}$ for every $3w(N)\le\eta\le\eta_{\max}$, and the global
+  ground-energy bound $|E-\widehat\mu|<1/2$ for the attained least eigenvalue
+  $\widehat\mu$ of $\widehat G$. This is proved in
+  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_shrinking_buffer_parameters} and
+  \leanid{TNLean.MPS.AreaLaw.ALVV.exists_sharp_shrinking_buffer_efficient_soft_low_density_family}.
 \end{itemize}
-What remains open is the source's fourth-order parameter choice $t'=4$, its
-sharper $e^{\tilde O(\log^3 n)}$ bond exponent, $D=e^{\tilde O(\frac{\log n}{\mu}\log^3 d)}$
-count, and $\|\tilde H_M\|=\tilde O(\log(n)/\mu)$ norm bound, the energy
-estimate $|\varepsilon_M-\tilde\varepsilon_M|<1/2$, the omission of the lower
-bound $3w(N)\le\eta$, and the running time.
+What remains open is the source's fourth-order parameter choice $t'=4$, the
+local regional energy estimate $|\varepsilon_M-\tilde\varepsilon_M|<1/2$ on
+$\tilde T_-$ (whose printed proof used the refuted uniform
+\texttt{eq:exp-approx-0}), the lower band edge $\eta<3w(N)$, and the running
+time.
 \section{The source's parameter choices: what is checked here}
 The source text is not available to this formalization, so the printed
 parameter choices of Proposition \texttt{prop:Cheby-AGSP-eff} and Theorems
@@ -326,16 +359,21 @@ What can be checked is the following.
   Definition \texttt{def:soft-trunc} and Lemma \texttt{lem:exp-approx}
   allow $t\geq m\geq2$, the matrix product constructions need $t\geq3m$,
   that is $t\geq12$, or $m<(\log2/2)\,t$.
- \item The fourth order is not an instance of the calibration of the
-  preceding section. With $m=4$, $t\geq12$, $T_0\geq24$, norm ceiling
+ \item The fourth order is not an instance of the single-parameter calibration
+  of the preceding section. With $m=4$, $t\geq12$, $T_0\geq24$, norm ceiling
   $M\geq3t$, count $D\geq1$, $\tau=(D^{24}M^{10})^{-1}$ and
   $0<\gamma\leq10^{20}$, the residual condition
   $3(32e^{-(T_0-\gamma/40-24)/8}+(t/4)(T_0/t)^4)\leq\tau\gamma/10^6$ fails,
   because its left side is at least $248832/t^3$ and its right side at most
   $10^{14}/(3t)^{10}$. This is
   \leanid{TNLean.MPS.AreaLaw.ALVV.not_soft_fourth_order_residual_budget}.
+ \item Decoupling the parameters from $\tau$ achieves the exact polylogarithmic
+  and quasi-polynomial exponents of Theorem~5.9 with logarithmic soft order
+  $m=O(\log(\eta_{\max}+3)+\log(1/w))$ and $t=3T$, without relying on $t'=4$.
 \end{itemize}
-Within this calibration, recovering the fourth-order choice therefore needs
-a weaker precision requirement than the one fixed by $\tau$, which is not
-formalized.
+Recovering the constant fourth-order choice $t'=4$ within the corrected
+residual framework remains open.
+
+\bibliographystyle{plain}
+\bibliography{references}
 \end{document}
