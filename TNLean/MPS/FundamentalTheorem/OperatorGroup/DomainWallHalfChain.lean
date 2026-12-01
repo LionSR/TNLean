@@ -427,56 +427,6 @@ private theorem stringOperator_swap_left_of_halfChain {D : ℕ} (B : MPSTensor d
 
 /-! ### Open-leg half-chain exchange for permuted blocks -/
 
-/-- Right-buffer absorption for an arbitrary rectangular reduction with a residual nilpotency
-bound, derived from the left-contracted residual expansion of `ReductionResidual.lean`. -/
-private theorem reduction_mul_evalWord_append_of_right_buffer {α : Type*} {D_A D_B : ℕ}
-    {B : MPTensor α (Fin D_B)} {A : MPTensor α (Fin D_A)}
-    {V : Matrix (Fin D_A) (Fin D_B) ℂ} {W : Matrix (Fin D_B) (Fin D_A) ℂ}
-    (h : MPTensor.IsReduction B A V W) {N : ℕ}
-    (hBound : MPTensor.IsReductionResidualNilpotencyBound B A V W N)
-    (c q : List α) (hq : N ≤ q.length + 1) :
-    V * Kraus.evalWord B (c ++ q) = Kraus.evalWord A c * V * Kraus.evalWord B q := by
-  rw [Matrix.mul_assoc (Kraus.evalWord A c),
-    h.mul_evalWord_eq_reductionLeftContractedRangeSum hBound (c ++ q),
-    h.mul_evalWord_eq_reductionLeftContractedRangeSum hBound q,
-    MPTensor.reductionLeftContractedRangeSum, MPTensor.reductionLeftContractedRangeSum,
-    Matrix.mul_sum]
-  let R := MPTensor.reductionResidual B A V W
-  have hsub :
-      ∑ s ∈ Finset.Icc ((c ++ q).length - N) (c ++ q).length,
-        Kraus.evalWord A ((c ++ q).take s) * V * Kraus.evalWord R ((c ++ q).drop s) =
-      ∑ s ∈ Finset.Icc (c.length + (q.length - N)) (c.length + q.length),
-        Kraus.evalWord A ((c ++ q).take s) * V * Kraus.evalWord R ((c ++ q).drop s) := by
-    symm
-    refine Finset.sum_subset ?_ ?_
-    · intro s hs
-      simp only [Finset.mem_Icc, List.length_append] at hs ⊢
-      omega
-    · intro s hs hnot
-      simp only [Finset.mem_Icc, List.length_append] at hs hnot
-      have hslt : s < c.length := by omega
-      have hdrop : N ≤ ((c ++ q).drop s).length := by
-        rw [List.length_drop, List.length_append]
-        omega
-      rw [MPTensor.IsReduction.evalWord_reductionResidual_eq_zero_of_bound_le_length hBound _ hdrop,
-        Matrix.mul_zero]
-  rw [hsub]
-  refine Finset.sum_nbij (fun s ↦ s - c.length) ?_ ?_ ?_ ?_
-  · intro s hs; simp only [Finset.mem_Icc] at hs ⊢; omega
-  · intro s₁ hs₁ s₂ hs₂ heq
-    simp only [Finset.mem_coe, Finset.mem_Icc] at hs₁ hs₂; dsimp only at heq; omega
-  · intro t ht
-    simp only [Finset.mem_coe, Finset.mem_Icc] at ht
-    exact ⟨c.length + t, by simp only [Finset.mem_coe, Finset.mem_Icc]; omega, by dsimp only; omega⟩
-  · intro s hs
-    simp only [Finset.mem_Icc] at hs
-    have htake : (c ++ q).take s = c ++ q.take (s - c.length) := by
-      rw [List.take_append, List.take_of_length_le (by omega)]
-    have hdrop : (c ++ q).drop s = q.drop (s - c.length) := by
-      rw [List.drop_append, List.drop_eq_nil_of_le (by omega), List.nil_append]
-    rw [htake, hdrop, Kraus.evalWord_append]
-    simp only [Matrix.mul_assoc, R]
-
 namespace GroupFamily
 
 variable {G X : Type*} [Group G] {F : GroupFamily G (Fin d)} [MulAction G X] {D : X → ℕ}
@@ -501,7 +451,7 @@ theorem V_mul_evalWord_append_of_right_buffer
   have hbnd := isReductionResidualNilpotencyBound_castIndex
     ((ad.isReduction g x).bondDim_isReductionResidualNilpotencyBound
       ((hperm g x).sameMPV₂Pos_actTensor (MPTensor.SameMPV₂Pos.refl _))) hxy
-  exact reduction_mul_evalWord_append_of_right_buffer hred hbnd c q hq
+  exact hred.mul_evalWord_append_of_right_buffer hbnd c q hq
 
 /-- **Action of one open-leg half-chain operator on `openMPV (A x) α β`** (arXiv:2405.00439,
 `Papers/2405.00439/MPU-DW.tex` lines 1451--1489): whenever the right tail `ν₂` of length `r₂`

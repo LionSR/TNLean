@@ -876,7 +876,9 @@ private theorem evalWord_mul_reductionResidual_mul_evalWord_eq_zero_of_buffers
   simp only [Matrix.add_mul, Matrix.mul_assoc]
   rw [hpure', hwindow'', add_zero]
 
-private theorem mul_evalWord_append_eq_mul_evalWord_of_right_buffer
+/-- Right-buffer absorption: once the trailing word `q` reaches the nilpotency bound, any
+leading word `c` passes through `V` as `Kraus.evalWord A c`. -/
+theorem mul_evalWord_append_of_right_buffer
     (h : IsReduction B A V W) {N : ℕ}
     (hBound : IsReductionResidualNilpotencyBound B A V W N)
     (c q : List α) (hq : N ≤ q.length + 1) :
@@ -934,7 +936,7 @@ theorem evalWord_mul_reduced_exterior_eq_evalWord_append
       Kraus.evalWord B p *
         (reductionResidual B A V W i * (Kraus.evalWord B c * Kraus.evalWord B q)) = 0 := by
     simpa only [Kraus.evalWord_append, Matrix.mul_assoc] using hresidual
-  have htail := h.mul_evalWord_append_eq_mul_evalWord_of_right_buffer hBound c q hq
+  have htail := h.mul_evalWord_append_of_right_buffer hBound c q hq
   have htail' :
       V * (Kraus.evalWord B c * Kraus.evalWord B q) =
         Kraus.evalWord A c * V * Kraus.evalWord B q := by

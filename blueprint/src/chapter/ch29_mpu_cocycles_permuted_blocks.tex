@@ -1237,15 +1237,11 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mps_reduction_residual_dimension_bound,thm:mps_reduction_contracted_expansions,thm:mps_reduction_residual_bound_consequences}
+    \uses{thm:mps_reduction_residual_dimension_bound,lem:mpug_detector_truncated_wall_creation}
     Because $O_g$ carries $A_x$ to $A_y$, Lemma~\ref{thm:mps_reduction_residual_dimension_bound}
     gives the residual nilpotency bound $N=D_g D_x$ for the reduction
-    $(V_{g,x},W_{g,x})$ of $O_g\cdot A_x$ onto $A_y$. In the left-contracted
-    expansion of Lemma~\ref{thm:mps_reduction_contracted_expansions} for $cq$,
-    every cut $s<|c|$ leaves a residual suffix of length $|c|+|q|-s\ge|q|+1\ge
-        N$, which vanishes by
-    Lemma~\ref{thm:mps_reduction_residual_bound_consequences}. Shifting the
-    remaining indices by $|c|$ factors out $A_y^c$ and proves
+    $(V_{g,x},W_{g,x})$ of $O_g\cdot A_x$ onto $A_y$. Applying right-buffer
+    absorption (Lemma~\ref{lem:mpug_detector_truncated_wall_creation}) proves
     (\ref{eq:mpug_right_buffer_absorption}), the buffered form of the
     action-tensor equation of \cite[Section~III.A]{GarreRubioSchuch2024DomainWall}.
     Evaluating $O^{[k]}_b$ on $\ket{\psi_{A_x}}_{\alpha,\beta}$ yields
