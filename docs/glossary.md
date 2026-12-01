@@ -289,6 +289,25 @@ so a renamed or deleted declaration must be updated here in the same change.
   theory. It must not be substituted for the unnormalized source assumptions
   without applying the pure Perron normalization theorem.
 
+### `MPSTensor.PeriodicCyclicSpanData`
+
+- **Declaration:** `MPSTensor.PeriodicCyclicSpanData {α : Type*} [Fintype α] {D : ℕ} (A : MPTensor α (Fin D)) (m L₀ : ℕ) [NeZero m] : Type`.
+- **Defined in:** `TNLean/MPS/ParentHamiltonian/BlockGroundSpace/Sector/PeriodicCyclicWordSpan.lean`.
+- **Meaning:** cyclic-sector orthogonal projections `Q : ZMod m → Matrix (Fin D) (Fin D) ℂ`
+  summing to the identity and shifted by every letter (`Q u * A i = A i * Q (u + 1)`),
+  together with word-span saturation `Kraus.wordSpan A L = cyclicMatrixSubspace Q L` for
+  all `L ≥ L₀`.
+- **Source:** periodic cyclic-sector decomposition of arXiv:1708.00029 and Wolf's
+  quantum Wielandt bound, applied directly without least-common-multiple blocking.
+- **Sanctioned bridges:** `MPSTensor.exists_cyclic_wordSpan_eq_of_isPeriodic` constructs
+  this data at `L₀ = periodicWordSpanBound D = 3 * D ^ 6` for every `IsPeriodic m A` with
+  bond dimension `≤ D`; `MPSTensor.periodic_multiblock_simultaneous_span` lifts it to
+  simultaneous multi-block cyclic separation at polynomial length without lcm blocking,
+  yielding `MPSTensor.lt_eighteen_mul_pow_seven_of_mpv_eq_smul_wIndicator` for all `N > 0`.
+- **Caveat:** this is a data-carrying `Type` (carrying the projection family `Q`), not a
+  `Prop`. Saturation holds for the cyclic-shift subspace `cyclicMatrixSubspace Q L`, not
+  the full matrix algebra unless `m = 1`.
+
 ## Primitivity
 
 Three notions are in use, each with one definition: the peripheral-spectrum
@@ -3205,6 +3224,47 @@ involve no boundary.
   `docs/paper-gaps/spc11_spt_classification_continuous_realization.tex`;
   the obstruction to using raw tensor continuity alone is documented in
   `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
+
+### MPO-symmetric gapped ground paths and action-`L` gauge equivalence
+
+- **Declarations:**
+  - `MPSTensor.GappedMPSGroundLinePath` in
+    `TNLean/MPS/Symmetry/GroundPath/ExactGroundPathGaussianFilter.lean`;
+  - `TNLean.MPS.MPOExactGroundPathClass.MPOSymmetricGappedInteractionPath` and
+    `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath` in
+    `TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/MPOExactGroundPathClass.lean`;
+  - `MPOTensor.ActionLMatrixGaugeEquiv` and
+    `MPOTensor.UnitaryActionLMatrixGaugeEquiv` in
+    `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/ActionLMatrixGaugeEquiv.lean`.
+- **Meaning:**
+  - `GappedMPSGroundLinePath` packages a symmetry-free uniformly gapped
+    nearest-neighbour Hamiltonian path together with an exact MPS
+    realization of its unique ground lines (without assuming continuity of the
+    interaction or ambient tensors), supplying uniform Gaussian filtering
+    and exponential window clustering for both on-site and MPO-symmetric paths.
+  - `MPOExactMPSGroundPath` equips a uniformly gapped Hamiltonian path commuting
+    with a normal MPO representation of a finite group with a continuous exact
+    MPS ground-line realization (allowing varying minimal bond dimensions),
+    enabling `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`
+    and the blocking-invariant controlled-`Z` phase obstruction in
+    `ControlledZCombinedPhaseObstruction.lean`.
+  - `ActionLMatrixGaugeEquiv` and `UnitaryActionLMatrixGaugeEquiv` state
+    multiplicity-gauge (respectively, unitary multiplicity-gauge) equivalence of
+    two action `L`-matrix families over shared fusion labels, block indices, and
+    multiplicities.
+- **Source:** arXiv:2502.20257 (controlled-`Z` combined phase, line 3970)
+  and arXiv:2203.12563v3 Section 5 (MPO-symmetric phases and block-injective
+  interpolation).
+- **Sanctioned bridges:**
+  `MPSTensor.ExactMPSGroundPath.toGappedMPSGroundLinePath`,
+  `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`, and
+  `MPSTensor.MPOSymmetry.jointPolar_mixedPath_of_actionLMatrixGaugeEquiv`.
+- **Caveat:** `MPOExactMPSGroundPath` assumes a continuous ambient exact MPS
+  realization of the ground lines ($N \ge 2$) along the path with nonvanishing
+  periodic vectors at every positive ring length ($N \ge 1$, including $N = 1$)
+  and a pointwise normal representative of bounded bond dimension at every
+  parameter $t \in [0, 1]$ (documented in
+  `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`).
 
 ## Exact circuits with initialized auxiliaries
 

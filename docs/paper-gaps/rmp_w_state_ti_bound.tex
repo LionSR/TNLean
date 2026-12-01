@@ -324,8 +324,10 @@ The factorial bound on $p$ does not give the review's polynomial estimate.
 The phase-grouping, cut-rank, and two-letter exclusion steps on these blocked
 primitive sectors are formalized in the next section, together with a sharper
 blocking divisor that yields a polynomial sixth-degree bound on prime-power
-divisors. The logarithmic Wielandt estimate and a polynomial treatment of
-composite lengths with many distinct small prime factors remain open.
+divisors. The subsequent section eliminates the least-common-multiple blocking
+factor altogether via direct cyclic-subspace separation to obtain an
+unconditional all-length polynomial bound, leaving only the sharper
+logarithmic Wielandt exponent open.
 
 \section{Unconditional and prime-power bounds}
 
@@ -477,38 +479,89 @@ is a sum of two translation-invariant product states, that is, of two distinct
 $1\times1$ blocks. This does not affect the corollary: two blocks force
 $N\geq 2\cdot3(L_0+1)\geq12$ in its range, where the argument above applies.
 
+\section{Formalized unconditional polynomial bound at every length}
+
+Blocking by $\operatorname{lcm}\{m\in\{1,\ldots,D\}:m\mid N\}$ is avoided
+altogether by separating distinct left-canonical periodic blocks directly at
+the level of their cyclic-shift matrix subspaces. For any left-canonical
+periodic block $B$ of period $m\le d\le D$ with orthogonal cyclic-sector
+projections $Q_0,\ldots,Q_{m-1}$ ($\sum_u Q_u=\Id$ and
+$Q_u B^i = B^i Q_{u+1}$), blocking by $m$ and applying Wolf's Wielandt bound
+shows that for every length $L\ge L_0:=3D^6$, the word span of $B$ equals
+the full cyclic-shift subspace
+\begin{align}
+    \mathcal C(Q,L)
+     & = \bigl\{X\in\MN{d} : \forall u\in\mathbb{Z}/m\mathbb{Z},\; Q_u X = X Q_{u+L}\bigr\}.
+    \label{eq:rmp_w_state_ti_bound_cyclic_span}
+\end{align}
+For $b\le D$ pairwise non-gauge-phase-equivalent periodic blocks
+$B_1,\ldots,B_b$, pairwise cyclic separation holds at length
+$L_{\mathrm{pair}}(D):=3L_0+D+1=9D^6+D+1$, and induction over blocks shows
+that word tuples at every length $L\ge L_{\mathrm{sep}}(D,b):=L_0+(b-1)L_{\mathrm{pair}}(D)$
+span $\bigoplus_{j=1}^b\mathcal C(Q^{(j)},L)$ simultaneously, with no
+$\operatorname{lcm}$ factor.
+
+For any qubit tensor $A$ of bond dimension $D$ whose periodic vector on $N>0$
+sites is $c\ket{W_N}$ with $c\neq 0$, decomposing $A$ into positive-weight
+periodic blocks, regrouping phase classes, discarding zero-weight blocks and
+blocks whose period does not divide $N$, and cutting $N=R+R'$ at
+$R=L_{\mathrm{sep}}(D,b)\le R'$ yields
+\begin{align}
+    \sum_{j=1}^b \sum_{u\in\mathbb{Z}/m_j\mathbb{Z}}
+    \dim(\operatorname{im}Q^{(j)}_u)\,
+    \dim(\operatorname{im}Q^{(j)}_{u+R})
+     & \le 2.
+    \label{eq:rmp_w_state_ti_bound_cyclic_rank}
+\end{align}
+Since every sector has positive dimension, (\ref{eq:rmp_w_state_ti_bound_cyclic_rank})
+leaves only at most two period-$1$ scalar blocks (ruled out as before) or a
+single period-$2$ block with two one-dimensional sectors at even length
+$N=2k\ge 6$ (ruled out by evaluating the two-site blocked words
+$(10)^m(00)^{k-m}$ for $m=1,2,3$, namely $10^{N-1}$, $(10)^20^{N-4}$, and
+$(10)^30^{N-6}$). Hence every positive length $N>0$ satisfies
+\begin{align}
+    N & < 2\bigl(3D^6+(D-1)(9D^6+D+1)\bigr) \le 18D^7,
+    \label{eq:rmp_w_state_ti_bound_all_lengths_poly}
+\end{align}
+giving $D=\Omega(N^{1/7})$ unconditionally across all positive lengths $N$
+and eliminating the exponential $\operatorname{lcm}(1,\ldots,D)$ and $D!$
+blocking factors.\footnote{Formal declarations:
+    \leanid{MPSTensor.periodicWordSpanBound},
+    \leanid{MPSTensor.exists_cyclic_wordSpan_eq_of_isPeriodic},
+    \leanid{MPSTensor.periodic_multiblock_simultaneous_span},
+    \leanid{MPSTensor.sum_mul_finrank_projRange_le_dualCyclic},
+    \leanid{MPSTensor.lt_periodic_wState_poly_bound},
+    and
+    \leanid{MPSTensor.lt_eighteen_mul_pow_seven_of_mpv_eq_smul_wIndicator},
+    in \doclink{TNLean/MPS/ParentHamiltonian/BlockGroundSpace/Sector/PeriodicCyclicWordSpan},
+    \doclink{TNLean/MPS/ParentHamiltonian/BlockGroundSpace/Sector/PeriodicBlockSeparation},
+    and \doclink{TNLean/MPS/Examples/PVBS/WStatePolynomialBound}.}
+
 \section{What remains open}
 
-Every positive length $N\ge1$ now obeys the unconditional single-length bounds
-(\ref{eq:rmp_w_state_ti_bound_unconditional}) and
-(\ref{eq:rmp_w_state_ti_bound_lcm}), which establish that the periodic bond
-dimension diverges with $N$, while prime lengths and no-small-divisor lengths
-obey the fifth-degree estimate (\ref{eq:rmp_w_state_ti_bound_prime}), and
-prime-power lengths and prime-power divisors obey the sixth-degree estimate
-(\ref{eq:rmp_w_state_ti_bound_prime_pow}). Two inputs remain missing for the
-review's asymptotic bound (\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound})
-and for the source's unconditional $D\succeq O(N^{1/3})$.
+Every positive length $N\ge1$ now obeys the unconditional polynomial
+single-length bound (\ref{eq:rmp_w_state_ti_bound_all_lengths_poly})
+($D=\Omega(N^{1/7})$), closing the primorial/least-common-multiple
+polynomial-in-$D$ gap for composite lengths with many distinct small prime
+factors, while prime lengths and no-small-divisor lengths obey the
+fifth-degree estimate (\ref{eq:rmp_w_state_ti_bound_prime}), and prime-power
+lengths and prime-power divisors obey the sixth-degree estimate
+(\ref{eq:rmp_w_state_ti_bound_prime_pow}). One input remains missing for the
+review's sharper asymptotic exponent
+(\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound}) and for the source's
+unconditional $D\succeq O(N^{1/3})$:
 \begin{itemize}
-    \item A polynomial-in-$D$ treatment of composite lengths with many distinct
-          small prime factors (the primorial/least-common-multiple gap).
-          Blocking by the least common multiple of the surviving periods in
-          (\ref{eq:rmp_w_state_ti_bound_lcm}) is now formalized, but for
-          composite lengths divisible by many distinct small primes (such as
-          multiples of $\operatorname{lcm}(1,\ldots,D)=e^{(1+o(1))D}$ or
-          primorials whose block periods satisfy $\sum_j m_j\le D$ while
-          $\operatorname{lcm}_j m_j$ is superpolynomial in $D$), the blocking
-          factor grows exponentially in $D$ (and $\gcd(N,D!)$ up to $D!$).
-          Obtaining a polynomial bound in $D$ across all composite lengths
-          without an exponential blocking factor remains open.
-
     \item The explicit Wielandt index $L_0=O(D^2)$ (Conjecture~2) or
           $L_0=O(D^2\log D)$ (Micha\l{}ek and Shitov, to be formalized in
           QICLean) for blocks without a one-step matrix having a nonzero
-          eigenvalue. Wolf's general bound $(D^2-k+1)D^2$ is formalized, which
-          yields $D=\Omega(N^{1/5})$ along primes and no-small-divisor lengths
-          and $D=\Omega(N^{1/6})$ along prime powers; the bound $D^2$ is
-          available when each one-letter span contains a matrix with a nonzero
-          eigenvalue, as in (\ref{eq:rmp_w_state_ti_bound_eigenvalue}).
+          eigenvalue, together with tightening the cyclic separation length
+          from $O(D^7)$ to $O(D^3\log D)$. Wolf's general bound
+          $(D^2-k+1)D^2$ is formalized, yielding $D=\Omega(N^{1/5})$ along
+          primes and no-small-divisor lengths, $D=\Omega(N^{1/6})$ along
+          prime powers, and $D=\Omega(N^{1/7})$ unconditionally at all
+          lengths; the bound $D^2$ is available when each one-letter span
+          contains a matrix with a nonzero eigenvalue, as in
+          (\ref{eq:rmp_w_state_ti_bound_eigenvalue}).
 \end{itemize}
 
 \section{Formalized open-boundary representation}
@@ -586,14 +639,16 @@ prime divisor $p$ of a represented length satisfies
 $p^e\mid N$ satisfies the polynomial sixth-degree bound
 (\ref{eq:rmp_w_state_ti_bound_prime_pow}), giving $D=\Omega(N^{1/6})$ along
 all prime powers. At every positive length $N\ge1$ without squarefreeness or
-primality hypotheses, blocking primitive sectors gives the unconditional bounds
+primality hypotheses, direct periodic cyclic-subspace separation gives the
+unconditional polynomial bound (\ref{eq:rmp_w_state_ti_bound_all_lengths_poly})
+($N<18D^7$, hence $D=\Omega(N^{1/7})$), closing the primorial/least-common-multiple
+polynomial gap left by the blocking bounds
 (\ref{eq:rmp_w_state_ti_bound_unconditional}) and
-(\ref{eq:rmp_w_state_ti_bound_lcm}), proving that the single-length periodic
-bond dimension diverges with $N$. The review's quantitative bound
+(\ref{eq:rmp_w_state_ti_bound_lcm}). The review's sharper quantitative bound
 (\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound}) and the source's
-unconditional $D\succeq O(N^{1/3})$ remain open: they require both the
-explicit $O(D^2)$ or $O(D^2\log D)$ Wielandt index and a polynomial-in-$D$
-argument for composite lengths with many distinct small prime factors.
+unconditional $D\succeq O(N^{1/3})$ remain open: they require the explicit
+$O(D^2)$ or $O(D^2\log D)$ Micha\l{}ek--Shitov Wielandt index and a
+corresponding tightening of the polynomial exponent.
 
 \bibliographystyle{alpha}
 \bibliography{references}

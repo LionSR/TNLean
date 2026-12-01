@@ -10,8 +10,13 @@ Authors: TNLean contributors
 
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.DiagonalTwist
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.DomainWallDetector
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOExactGroundPathClass
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.PermutedBlocksGauge
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.PhysicalTwistAnomaly
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge

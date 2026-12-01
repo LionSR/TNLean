@@ -55,13 +55,10 @@ variable {G : Type} [Group G] {d : ℕ}
   {P : SymmetricGappedInteractionPath U h₀ h₁}
 
 /-- The actual finite two-window connected correlator has one common
-exponential rate from the physical MPS gap. Both cyclic gaps are derived
-from the return length n≥t; no separation or finite-size convergence
-estimate is supplied as an additional premise.
-Source: Hastings–Koma, arXiv:math-ph/0507008, Section 3; SPC11,
-arXiv:1010.3732, Section II.F, lines 929–953. -/
-theorem ExactMPSGroundPath.exists_uniform_window_correlation_bound
-    (Q : ExactMPSGroundPath P) :
+exponential rate from the physical MPS gap of a gapped ground-line path.
+Source: Hastings–Koma, arXiv:math-ph/0507008, Section 3. -/
+theorem GappedMPSGroundLinePath.exists_uniform_window_correlation_bound
+    (Q : GappedMPSGroundLinePath d) :
     ∃ K κ : ℝ, 0 < K ∧ 0 < κ ∧
       ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ L : ℕ, 0 < L →
       ∀ X Y : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ,
@@ -120,11 +117,27 @@ theorem ExactMPSGroundPath.exists_uniform_window_correlation_bound
   simp only [mpvConnectedCorrelator, mpvExpectation_eq_inner_div_norm_sq]
   exact h.trans (by gcongr)
 
-/-- The same physical window estimate holds for every tensor with the
-same positive periodic rays, irrespective of its bond dimension or gauge.
-Source: SPC11, arXiv:1010.3732, Section II.F, lines 929–953. -/
-theorem ExactMPSGroundPath.exists_uniform_ray_window_correlation_bound
+/-- The actual finite two-window connected correlator has one common
+exponential rate from the physical MPS gap. Both cyclic gaps are derived
+from the return length n≥t; no separation or finite-size convergence
+estimate is supplied as an additional premise.
+Source: Hastings–Koma, arXiv:math-ph/0507008, Section 3; SPC11,
+arXiv:1010.3732, Section II.F, lines 929–953. -/
+theorem ExactMPSGroundPath.exists_uniform_window_correlation_bound
     (Q : ExactMPSGroundPath P) :
+    ∃ K κ : ℝ, 0 < K ∧ 0 < κ ∧
+      ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ L : ℕ, 0 < L →
+      ∀ X Y : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ,
+      ∀ t : ℕ, 1 ≤ t → ∀ n : ℕ, t ≤ n →
+        ‖mpvConnectedCorrelator (Q.tensor γ) (L + t + L + n) 0 (L + t) X Y‖ ≤
+          K * ((L : ℝ) + 1) * ‖X‖ * ‖Y‖ * Real.exp (-κ * t) :=
+  Q.toGappedMPSGroundLinePath.exists_uniform_window_correlation_bound
+
+/-- The same physical window estimate holds for every tensor with the
+same positive periodic rays along a gapped ground-line path.
+Source: SPC11, arXiv:1010.3732, Section II.F, lines 929–953. -/
+theorem GappedMPSGroundLinePath.exists_uniform_ray_window_correlation_bound
+    (Q : GappedMPSGroundLinePath d) :
     ∃ K κ : ℝ, 0 < K ∧ 0 < κ ∧
       ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ D : ℕ, ∀ A : MPSTensor d D,
       SamePositiveMpvRay (Q.tensor γ) A → ∀ L : ℕ, 0 < L →
@@ -137,5 +150,19 @@ theorem ExactMPSGroundPath.exists_uniform_ray_window_correlation_bound
   intro γ hγ D A hRay L hL X Y t ht n hn
   rw [← hRay.mpvConnectedCorrelator_eq (by omega) 0 (L + t) X Y]
   exact hEst γ hγ L hL X Y t ht n hn
+
+/-- The same physical window estimate holds for every tensor with the
+same positive periodic rays, irrespective of its bond dimension or gauge.
+Source: SPC11, arXiv:1010.3732, Section II.F, lines 929–953. -/
+theorem ExactMPSGroundPath.exists_uniform_ray_window_correlation_bound
+    (Q : ExactMPSGroundPath P) :
+    ∃ K κ : ℝ, 0 < K ∧ 0 < κ ∧
+      ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ D : ℕ, ∀ A : MPSTensor d D,
+      SamePositiveMpvRay (Q.tensor γ) A → ∀ L : ℕ, 0 < L →
+      ∀ X Y : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ,
+      ∀ t : ℕ, 1 ≤ t → ∀ n : ℕ, t ≤ n →
+        ‖mpvConnectedCorrelator A (L + t + L + n) 0 (L + t) X Y‖ ≤
+          K * ((L : ℝ) + 1) * ‖X‖ * ‖Y‖ * Real.exp (-κ * t) :=
+  Q.toGappedMPSGroundLinePath.exists_uniform_ray_window_correlation_bound
 
 end MPSTensor
