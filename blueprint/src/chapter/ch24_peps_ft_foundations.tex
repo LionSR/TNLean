@@ -417,6 +417,73 @@ injectivity condition together with the local inverse it provides.
     purification, since the Gram matrix is its partial trace.
 \end{proof}
 
+\begin{lemma}[Partial trace of the marked tile product]
+    \label{lem:peps_tile_product_marginal}
+    \lean{TNLean.PEPS.Approximation.trace_regionMatrix_mul,TNLean.PEPS.Approximation.regionState_eq_of_data_marginal,TNLean.PEPS.Approximation.ShiftedTiling.tileProduct,TNLean.PEPS.Approximation.ShiftedTiling.norm_tileProduct,TNLean.PEPS.Approximation.ShiftedTiling.regionState_tileProduct_data}
+    \leanok
+    \uses{lem:peps_shifted_partition_register}
+    Multiply the unit vectors on the tiles' data and register coordinates,
+    and insert the shift's physical record. The product on the free sites
+    has norm equal to the product of the tile norms. For each tile $k$ its
+    data marginal after marker insertion is
+    \[
+        \rho_{B_k}=\operatorname{Tr}_{P_k}|u_k\rangle\langle u_k|.
+    \]
+    A test contained in $B_k$ can therefore be evaluated in this matrix.
+\end{lemma}
+\begin{proof}
+    \leanok
+    In coordinates $(a,p,z)$ for the chosen data, its register, and the
+    rest of the square, the marked product is $u_k(a,p)g(z)$ with
+    $\sum_z|g(z)|^2=1$. The sum defining the partial trace contracts $g$
+    to one. For $R\subseteq B_k$, placing an observable on $R$ directly
+    agrees with placing it first in $B_k$ and then on the square. Trace
+    duality identifies the two restrictions.
+\end{proof}
+
+\begin{theorem}[Single assembled vector for all window tests]
+    \label{thm:peps_assembled_window_vector}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.purifiedTile,TNLean.PEPS.Approximation.ShiftedTiling.norm_purifiedTile,TNLean.PEPS.Approximation.ShiftedTiling.regionState_purified_branch,TNLean.PEPS.Approximation.ShiftedTiling.windowState,TNLean.PEPS.Approximation.ShiftedTiling.windowState_marginals}
+    \leanok
+    \uses{thm:peps_purified_tile,lem:peps_tile_product_marginal,thm:peps_shifted_marker_window_error}
+    For $w\geq1$, $q\geq2$ and $m\geq8w$, fix one physical purification
+    on each tile of each shift. On $L\geq3m$, the equal superposition of
+    the marked tile products has norm one. Its marginal on every subset of
+    every width-$w$ window differs from the target by at most $6w/m$ in
+    full trace norm.
+\end{theorem}
+\begin{proof}
+    \leanok
+    The data marginal of each marked product is the partial trace of its
+    chosen purification. It gives the exact target marginal whenever the
+    test is contained in one data region. Apply the physical-record bound
+    to the resulting family of branches.
+\end{proof}
+
+\begin{lemma}[Finite-square choice of scale]
+    \label{lem:peps_finite_window_scale}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.windowScale,TNLean.PEPS.Approximation.ShiftedTiling.windowScale_bounds,TNLean.PEPS.Approximation.ShiftedTiling.finiteWindowState,TNLean.PEPS.Approximation.ShiftedTiling.finiteWindowState_marginals,TNLean.PEPS.Approximation.ShiftedTiling.logb_window_bond_budget}
+    \leanok
+    \uses{thm:peps_assembled_window_vector}
+    For $0<\varepsilon\leq1$, take
+    $m=\lceil\max(8w,6w/\varepsilon)\rceil$.
+    The assembled vector on $L\geq3m$ and the exact target on $L<3m$
+    give a single unit vector whose tested marginal errors are all at most
+    $\varepsilon$. The numerical bond budget satisfies
+    \[
+        \log_q\bigl(mq^{\lfloor9m^2/2\rfloor}\bigr)
+        \leq 320w^2/\varepsilon^2 .
+    \]
+\end{lemma}
+\begin{proof}
+    \leanok
+    If the maximum is $8w$, its ceiling is exact. Otherwise
+    $m\leq6w/\varepsilon+1\leq8w/\varepsilon$. The definition also
+    gives $6w/m\leq\varepsilon$. Finally $m\leq q^m$ and $m\geq2$
+    give $\log_q m\leq m\leq m^2/2$, leaving $5m^2$ for the displayed
+    logarithm.
+\end{proof}
+
 \subsection{Gauge transformations on the bonds}
 
 An invertible matrix $X_e\in\GL(D_e)$ on an edge acts on its two endpoint
