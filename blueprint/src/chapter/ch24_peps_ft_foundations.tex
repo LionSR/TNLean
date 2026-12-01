@@ -180,13 +180,13 @@ injectivity condition together with the local inverse it provides.
     edge $e$. For any amplitudes $c_i\in\mathbb C$ there is a tensor $T$ on that
     graph with the same physical dimension and
     \begin{align}
-        D_{T,e} & =\sum_i D_{i,e},
-        \qquad \Coeff_T(\sigma)=\sum_i c_i\Coeff_{A_i}(\sigma). \notag
+        D_{T,e}          & =\sum_i D_{i,e}, \notag                 \\
+        \Coeff_T(\sigma) & =\sum_i c_i\Coeff_{A_i}(\sigma). \notag
     \end{align}
 \end{theorem}
 \begin{proof}
     \leanok
-    A virtual index on $e$ is a pair $(i,a_e)$ with $1\leq a_e\leq D_{i,e}$.
+    A virtual index on $e$ is a pair $(i,a_e)$ with $0\leq a_e<D_{i,e}$.
     Fixing a root vertex $v_0$, set the local tensor at each vertex $v$ to
     \begin{align}
         T_v(\eta,\sigma_v)
@@ -238,10 +238,14 @@ injectivity condition together with the local inverse it provides.
     \begin{align}
         \operatorname{tr}(C_i C_j^*) & = \sum_\sigma \overline{u_j(\sigma)}u_i(\sigma)
         = \langle u_j,u_i\rangle . \notag
-    \end{align} Taking adjoints gives $C_jC_i^*=0$.
-    Expanding the Gram matrix of
-    $\sum_i C_i$ now leaves the stated diagonal terms and the Gram matrix of
-    $\sum_{j\notin J}C_j$. The latter is positive semidefinite.
+    \end{align}
+    Taking adjoints gives $C_jC_i^*=0$. Writing $C_{\mathrm b}=\sum_{j\notin J}C_j$,
+    the remaining blocks give
+    \begin{align}
+        \Bigl(\sum_i C_i\Bigr)\Bigl(\sum_j C_j\Bigr)^*
+         & =\sum_{i\in J} C_iC_i^*+C_{\mathrm b}C_{\mathrm b}^*. \notag
+    \end{align}
+    The last term is positive semidefinite.
 \end{proof}
 
 \begin{theorem}[Simultaneous marginal bound for a coherent PEPS]
@@ -264,11 +268,20 @@ injectivity condition together with the local inverse it provides.
 \end{theorem}
 \begin{proof}
     \leanok
-    Orthonormality gives $\|u\|^2=1$. Set $m=\sum_{j\notin J_R}p_j$.
-    The positive remainder is the marginal of $\sum_{j\notin J_R}c_j u_j$,
-    so its trace equals the squared norm $m$. Subtracting $m\rho_R(\Omega)$
-    from it costs at most $2m$ in trace norm. The triangle inequality for
-    the remaining differences gives the sum over $J_R$.
+    Orthonormality gives $\|u\|^2=\sum_i p_i=1$. Put
+    $v=\sum_{j\notin J_R}c_j u_j$ and $m=\sum_{j\notin J_R}p_j$. The remainder identity gives
+    \begin{align}
+        \rho_R(u)-\rho_R(\Omega)
+                                   & =\sum_{i\in J_R} p_i\bigl(\rho_R(u_i)-\rho_R(\Omega)\bigr)
+        + \rho_R(v)-m\rho_R(\Omega), \notag                                                     \\
+        \operatorname{tr}\rho_R(v) & = \|v\|^2=m . \notag
+    \end{align}
+    Positivity identifies the trace norm with the trace for both terms of the remainder, hence
+    \begin{align}
+        \|\rho_R(v)-m\rho_R(\Omega)\|_1
+         & \leq\operatorname{tr}\rho_R(v)+m\operatorname{tr}\rho_R(\Omega)=2m . \notag
+    \end{align}
+    The triangle inequality for the good terms gives the stated estimate.
 \end{proof}
 
 \subsection{Gauge transformations on the bonds}
