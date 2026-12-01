@@ -324,10 +324,12 @@ def kxyCubeInt : Fin 4 × Fin 4 → Matrix (Fin (2 * 2 * 2)) (Fin (2 * 2 * 2)) �
 
 private theorem kxCube_int (a : Fin 4 × Fin 4) :
     mulIntTensor (mulIntTensor kxIntTensor kxIntTensor) kxIntTensor a = kxCubeInt a := by
+  rw [show mulIntTensor kxIntTensor kxIntTensor = xXInt from funext kxKx_int]
   revert_decide_kernel a
 
 private theorem kxyCube_int (a : Fin 4 × Fin 4) :
     mulIntTensor (mulIntTensor kxyIntTensor kxyIntTensor) kxyIntTensor a = kxyCubeInt a := by
+  rw [show mulIntTensor kxyIntTensor kxyIntTensor = fun b ↦ -xyXyInt b from funext kxyKxy_int]
   revert_decide_kernel a
 
 /-- The triple product of an integer tensor is the image of its integer triple product. -/
