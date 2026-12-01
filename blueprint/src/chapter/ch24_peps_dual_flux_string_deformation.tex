@@ -1339,20 +1339,13 @@ membership results of \cite[Theorem~5.5, Definition~6.13, Lemma~6.14, and
         TNLean.PEPS.torusLabelledPlaquetteRegion,
         TNLean.PEPS.mem_torusLabelledPlaquetteRegion_iff,
         TNLean.PEPS.torusLabelledPlaquetteCorner,
-        TNLean.PEPS.torusLabelledPlaquetteRegion_card,
         TNLean.PEPS.torusLabelledPlaquetteBonds,
         TNLean.PEPS.torusLabelledPlaquetteBondEquiv,
-        TNLean.PEPS.torusLabelledPlaquetteBonds_card,
         TNLean.PEPS.plaquetteCornerTuple,
         TNLean.PEPS.torusLabelledPlaquetteOpenWeight,
         TNLean.PEPS.torusLabelledPlaquetteGroundSpace,
         TNLean.PEPS.IsTorusLabelledPlaquetteParent,
-        TNLean.PEPS.torusLabelledPlaquetteProjector,
-        TNLean.PEPS.torusLabelledPlaquetteProjector_posSemidef,
-        TNLean.PEPS.ker_torusLabelledPlaquetteProjector,
-        TNLean.PEPS.torusLabelledPlaquetteProjector_mulVec_eq_self_of_orthogonal,
-        TNLean.PEPS.isTorusLabelledPlaquetteParent_projector,
-        TNLean.PEPS.place_torusLabelledPlaquetteParent_mulVec_eq_zero_iff}
+        TNLean.PEPS.torusLabelledPlaquetteProjector}
     \leanok
     \uses{def:peps_dual_flux_matrices,def:peps_labelled_open_coefficient}
     For $w,h\ge1$, view the torus bonds as the directed multigraph
@@ -1363,23 +1356,68 @@ membership results of \cite[Theorem~5.5, Definition~6.13, Lemma~6.14, and
     $B(v,\mathrm{E})=U_{u_h(v)}$ and $B(v,\mathrm{N})=U_{u_v(v)}$ to a four-leg
     site tensor $A$ produces the labelled-bond torus state $\Psi^{\rm lab}_u$.
 
-    For $w,h\ge2$ and each plaquette $q=(x,y)\in X$, the four corners
+    For $w,h\ge2$ and each plaquette $q=(x,y)\in X$, let
     \begin{align}
         S_q^{\rm lab}
         = \{(x,y),(x+1,y),(x+1,y+1),(x,y+1)\}
         \notag
     \end{align}
-    are pairwise distinct ($|S_q^{\rm lab}|=4$) and enclose four pairwise
-    distinct internal labelled bonds. Contracting the four copies of $A$ along
-    these four internal bonds with identity bond weights over every open
-    perimeter boundary assignment $\theta\in V^{4\times 2}$ spans the local
-    plaquette ground space $\mathcal G_q^{\rm lab}\subseteq(\C^d)^{S_q^{\rm lab}}$.
-    A local plaquette parent interaction $P_q$ is a positive semidefinite
-    operator on $(\C^d)^{S_q^{\rm lab}}$ with $\ker P_q=\mathcal G_q^{\rm lab}$,
-    canonically realized by the orthogonal projector $\Pi_q^{\rm lab}$ onto
-    $(\mathcal G_q^{\rm lab})^\perp$; placing $P_q$ annihilates a global state
-    if and only if every $(S_q^{\rm lab})^c$-slice lies in $\mathcal G_q^{\rm lab}$.
+    be its four-corner plaquette region, with internal labelled bonds connecting
+    adjacent corners around $q$. Contracting the four copies of $A$ along these
+    internal bonds with identity bond weights over every open perimeter boundary
+    assignment $\theta\in V^{4\times 2}$ spans the local plaquette ground space
+    $\mathcal G_q^{\rm lab}\subseteq(\C^d)^{S_q^{\rm lab}}$. A local plaquette
+    parent interaction $P_q$ is a positive semidefinite operator on
+    $(\C^d)^{S_q^{\rm lab}}$ with $\ker P_q=\mathcal G_q^{\rm lab}$, and
+    $\Pi_q^{\rm lab}$ denotes the orthogonal projector onto
+    $(\mathcal G_q^{\rm lab})^\perp$.
 \end{definition}
+
+\begin{lemma}[Plaquette corner and bond distinctness, canonical projector, and slice kernel]%
+    \label{lem:peps_torus_labelled_plaquette_projector}
+    \lean{TNLean.PEPS.torusLabelledPlaquetteRegion_card,
+        TNLean.PEPS.torusLabelledPlaquetteBonds_card,
+        TNLean.PEPS.torusLabelledPlaquetteProjector_posSemidef,
+        TNLean.PEPS.ker_torusLabelledPlaquetteProjector,
+        TNLean.PEPS.torusLabelledPlaquetteProjector_mulVec_eq_self_of_orthogonal,
+        TNLean.PEPS.isTorusLabelledPlaquetteParent_projector,
+        TNLean.PEPS.place_torusLabelledPlaquetteParent_mulVec_eq_zero_iff}
+    \leanok
+    \uses{def:peps_torus_labelled_network_plaquette}
+    For all $w,h\ge2$ and every plaquette $q\in X$:
+    \begin{enumerate}
+        \item The four corners in $S_q^{\rm lab}$ are pairwise distinct
+              ($|S_q^{\rm lab}|=4$) and enclose four pairwise distinct internal
+              labelled bonds.
+        \item The orthogonal projector $\Pi_q^{\rm lab}$ is positive
+              semidefinite, satisfies $\ker\Pi_q^{\rm lab}=\mathcal G_q^{\rm lab}$,
+              fixes $(\mathcal G_q^{\rm lab})^\perp$ pointwise, and therefore
+              defines a local plaquette parent interaction.
+        \item For any local plaquette parent interaction $P_q$ and any global
+              state $\Psi\in(\C^d)^X$,
+              \begin{align}
+                  \bigl(P_q\otimes I_{(S_q^{\rm lab})^c}\bigr)\Psi = 0
+                  \iff
+                  \forall\tau\in(\mathrm{Fin}\,d)^{(S_q^{\rm lab})^c},\;
+                  \Psi(\cdot,\tau)\in\mathcal G_q^{\rm lab}.
+                  \notag
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:peps_torus_labelled_network_plaquette}
+    Since $w,h\ge2$, adding $1$ modulo $w$ or $h$ has no fixed point, so the
+    four corners $(x,y),(x+1,y),(x+1,y+1),(x,y+1)$ are pairwise distinct and
+    their four connecting labelled bonds $((x,y),\mathrm{E})$,
+    $((x+1,y),\mathrm{N})$, $((x,y+1),\mathrm{E})$, $((x,y),\mathrm{N})$ are
+    pairwise distinct. Standard properties of the orthogonal projector onto
+    $(\mathcal G_q^{\rm lab})^\perp$ give positive semidefiniteness,
+    $\ker\Pi_q^{\rm lab}=\mathcal G_q^{\rm lab}$, and pointwise fixation on
+    $(\mathcal G_q^{\rm lab})^\perp$. Finally, $P_q\otimes I_{(S_q^{\rm lab})^c}$
+    acts independently on each exterior slice $\tau\in(\mathrm{Fin}\,d)^{(S_q^{\rm lab})^c}$,
+    so it annihilates $\Psi$ if and only if every slice lies in
+    $\ker P_q=\mathcal G_q^{\rm lab}$.
+\end{proof}
 
 \begin{lemma}[Equivalence with native contractions, simple-graph agreement, and deformation invariance]%
     \label{lem:peps_torus_labelled_bridge_deformation}
