@@ -61,7 +61,8 @@ theorem avoid_residues {x y : ℕ} {t : ZMod m} (ht : t ∉ badShifts m w x y) :
     exact sub_eq_iff_eq_add.mpr (add_right_cancel (show (y : ZMod m) + k + d = (t + w) + d by
       rw [hc]; abel))
 
-private theorem same_interval (hL : 3 * m ≤ L) (t : ZMod m) {x : ℕ} {a b : Fin L}
+/-- If an entire coordinate interval avoids the cut residue, all its sites have the same owner. -/
+theorem locate_eq_of_avoids_interval (hL : 3 * m ≤ L) (t : ZMod m) {x : ℕ} {a b : Fin L}
     (ha : x ≤ a.val ∧ a.val < x + w) (hb : x ≤ b.val ∧ b.val < x + w)
     (havoid : ∀ c, x ≤ c → c < x + w → (c : ZMod m) ≠ t) :
     locate hL t a = locate hL t b := by
@@ -105,8 +106,8 @@ theorem window_subset_dataSites (hL : 3 * m ≤ L) (hw : w < m) {x y : ℕ} {t :
   constructor
   · apply Finset.mem_inter.mpr
     refine ⟨(mem_tile_iff hL ..).mpr ⟨?_, ?_⟩, ?_⟩
-    · exact same_interval hL t ⟨vx, vx'⟩ ⟨px, px'⟩ hx
-    · exact same_interval hL t ⟨vy, vy'⟩ ⟨py, py'⟩ hy₀
+    · exact locate_eq_of_avoids_interval hL t ⟨vx, vx'⟩ ⟨px, px'⟩ hx
+    · exact locate_eq_of_avoids_interval hL t ⟨vy, vy'⟩ ⟨py, py'⟩ hy₀
     · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx _ vx vx', hy₀ _ vy vy'⟩
   · intro hreg
     obtain ⟨_, b, hb, heq, _⟩ := register_residues hw hreg

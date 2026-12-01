@@ -376,11 +376,18 @@ injectivity condition together with the local inverse it provides.
     Apply the Gaussian ground-line estimate with time cutoff $n/(2v)$ and
     frequency parameter $n\Delta/(2v)$. The resulting exponential rate
     depends only on $\Delta$ and $v$, and $\|A_0\|\leq2\|A\|$. For the
-    second inequality, test with a matrix unit on each support. Lifting their
-    tensor product equals multiplying their lifts, so their covariance is
-    the corresponding entry of $\rho_{S\cup U}-\rho_S\otimes\rho_U$.
-    Each lift has norm at most one. The sum of all entry norms bounds the
-    full trace norm and has $q^{2(|S|+|U|)}$ terms.
+    second inequality, test with matrix units $E_{ji}$ and $F_{ba}$
+    on the two supports. With $P_S$ denoting placement on $S$ and
+    the union coordinates split into the two supports, one has
+    \begin{align}
+        P_{S\cup U}(E_{ji}\otimes F_{ba})
+         & =P_S(E_{ji})P_U(F_{ba}), \notag        \\
+        (\rho_{S\cup U}-\rho_S\otimes\rho_U)_{(i,a),(j,b)}
+         & =\langle P_S(E_{ji})P_U(F_{ba})\rangle
+        -\langle P_S(E_{ji})\rangle\langle P_U(F_{ba})\rangle. \notag
+    \end{align}
+    Each placed unit has norm at most one. Summing the bounds on these
+    $q^{2(|S|+|U|)}$ entries bounds the full trace norm.
 \end{proof}
 
 \begin{theorem}[Clustering over all separated pieces of one test]
@@ -415,6 +422,39 @@ injectivity condition together with the local inverse it provides.
     The final matrix has $q^{2k}$ entries and their absolute sum bounds its trace norm.
 \end{proof}
 
+\begin{theorem}[Separated target marginals on the actual shifted tiles]
+    \label{thm:peps_sparse_good_tile_product}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.cutOffsets,TNLean.PEPS.Approximation.ShiftedTiling.sparseExclusions,TNLean.PEPS.Approximation.ShiftedTiling.card_sparseExclusions_le,TNLean.PEPS.Approximation.ShiftedTiling.mem_dataSites_of_sparse_good,TNLean.PEPS.Approximation.ShiftedTiling.separation_le_edist_of_different_tiles,TNLean.PEPS.Approximation.ShiftedTiling.sparseTilePieces,TNLean.PEPS.Approximation.ShiftedTiling.sparseTilePieces_partition,TNLean.PEPS.Approximation.ShiftedTiling.sparseTilePieces_separated,TNLean.PEPS.Approximation.ShiftedTiling.exists_good_shift_tile_product}
+    \leanok
+    \uses{lem:peps_shifted_partition_register,lem:peps_shifted_window_data,lem:peps_sparse_shift_records,thm:peps_open_square_separated_product}
+    Fix $m>0$, $L\geq3m$ and $n\geq1$. Use a register with $k<m$ rows
+    per tile. For any test $R$, exclude shifts within $n-1$ residues of a
+    tested coordinate in either direction, and shifts with a tested row at
+    offset $0,\ldots,k$. The excluded set $B_{R,n}$ satisfies
+    \begin{align}
+        |B_{R,n}| & \leq |R|(4n+k+1). \notag
+    \end{align}
+    For any surviving shift, every test site is data. The nonempty intersections
+    $S$ of $R$ with its tiles partition $R$, and distinct pieces are separated
+    by at least $n$ graph steps. Under the preceding range, strength and gap
+    assumptions, the target therefore satisfies
+    \begin{align}
+        \Bigl\|\rho_R(\Omega)-\bigotimes_{S}\rho_S(\Omega)\Bigr\|_1
+         & \leq 2C |R| q^{2|R|} e^{-\kappa n}. \notag
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    The two signed offset bands have at most $2n$ residues per axis, and
+    the reserve rows add at most $k+1$. A surviving site lies on neither
+    a marker nor a register row. In each coordinate a walk of length $d$
+    changes the coordinate by at most $d$. If $d<n$, no cut at residue
+    $t$ lies between the endpoints, because that residue occurs at a
+    forbidden offset from the first endpoint. Thus a walk shorter than $n$
+    keeps both endpoints in the same tile. The separated-product estimate
+    applies to the actual nonempty tile pieces.
+\end{proof}
+
 \subsection{Shifted tiles and physical records on the open square}
 
 \begin{lemma}[Shifted partition and physical register]
@@ -438,7 +478,7 @@ injectivity condition together with the local inverse it provides.
 
 \begin{lemma}[Window contained in one data region]
     \label{lem:peps_shifted_window_data}
-    \lean{TNLean.PEPS.Approximation.ShiftedTiling.window,TNLean.PEPS.Approximation.ShiftedTiling.badShifts,TNLean.PEPS.Approximation.ShiftedTiling.card_badShifts_le,TNLean.PEPS.Approximation.ShiftedTiling.avoid_residues,TNLean.PEPS.Approximation.ShiftedTiling.unmarked,TNLean.PEPS.Approximation.ShiftedTiling.dataSites,TNLean.PEPS.Approximation.ShiftedTiling.window_subset_dataSites}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.window,TNLean.PEPS.Approximation.ShiftedTiling.badShifts,TNLean.PEPS.Approximation.ShiftedTiling.card_badShifts_le,TNLean.PEPS.Approximation.ShiftedTiling.avoid_residues,TNLean.PEPS.Approximation.ShiftedTiling.unmarked,TNLean.PEPS.Approximation.ShiftedTiling.dataSites,TNLean.PEPS.Approximation.ShiftedTiling.window_subset_dataSites,TNLean.PEPS.Approximation.ShiftedTiling.locate_eq_of_avoids_interval}
     \leanok
     \uses{lem:peps_shifted_partition_register}
     Fix $m>0$, $L\geq3m$, $w<m$, and a width-$w$ window on the open square. At most $3w$ shifts are
