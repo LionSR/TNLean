@@ -28,9 +28,12 @@ lines 2181–2197, and Theorem 6.15, lines 2217–2267. The graph and detector
 statements require both periods to be at least three. They make no claim that
 arbitrary paths with common endpoints have equal states on a torus.
 
-**Scope restriction (regular native simple-graph detector):** See
-`docs/paper-gaps/scp10_dual_flux_string_deformation.tex` for the distinction
-from unrestricted source wording and arbitrary open-boundary geometries.
+**Scope restriction (regular native simple-graph torus detector):** Torus
+simple-graph measurement statements require `width ≥ 3` and `height ≥ 3`;
+genuine open-boundary square-lattice deformation and detection (valid for all
+`W, H ≥ 1`) live in `SquareOpenFluxDeformation.lean` and
+`SquareOpenFluxDetection.lean`. See
+`docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
 
 noncomputable section
@@ -55,6 +58,34 @@ theorem torusBondPlaquetteHolonomy_zpow (g : G) (h v : X → ℤ) (q : X) :
   simp only [torusBondPlaquetteHolonomy, ← zpow_neg, ← zpow_add]
   congr 1
   omega
+
+/-- A native vertex gauge conjugates every clockwise plaquette holonomy by the
+gauge element at the plaquette's lower-left vertex. Source: SCP10, Lemma 6.14,
+lines 2199–2214 (virtual `G`-invariance cannot remove or move plaquette flux). -/
+theorem torusBondPlaquetteHolonomy_torusBondGauge (k : X → G)
+    (p : TorusBondLabels width height G) (q : X) :
+    torusBondPlaquetteHolonomy (torusBondGauge k p) q =
+      k q * torusBondPlaquetteHolonomy p q * (k q)⁻¹ := by
+  simp only [torusBondPlaquetteHolonomy, torusBondGauge, mul_inv_rev, inv_inv, mul_assoc,
+    inv_mul_cancel_left]
+
+/-- Native vertex gauges preserve the conjugacy class of every plaquette
+holonomy. Source: SCP10, Lemma 6.14, lines 2199–2214. -/
+theorem conjClasses_torusBondPlaquetteHolonomy_torusBondGauge (k : X → G)
+    (p : TorusBondLabels width height G) (q : X) :
+    ConjClasses.mk (torusBondPlaquetteHolonomy (torusBondGauge k p) q) =
+      ConjClasses.mk (torusBondPlaquetteHolonomy p q) := by
+  rw [torusBondPlaquetteHolonomy_torusBondGauge, ConjClasses.mk_eq_mk_iff_isConj, isConj_iff]
+  exact ⟨(k q)⁻¹, by simp [mul_assoc]⟩
+
+/-- Native vertex gauges preserve triviality of every plaquette holonomy.
+Source: SCP10, Lemma 6.14, lines 2199–2214. -/
+@[simp]
+theorem torusBondPlaquetteHolonomy_torusBondGauge_eq_one_iff (k : X → G)
+    (p : TorusBondLabels width height G) (q : X) :
+    torusBondPlaquetteHolonomy (torusBondGauge k p) q = 1 ↔
+      torusBondPlaquetteHolonomy p q = 1 := by
+  rw [torusBondPlaquetteHolonomy_torusBondGauge, mul_inv_eq_one, mul_eq_left]
 
 variable [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]

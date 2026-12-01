@@ -3,14 +3,12 @@
 Finite local measurements and classical feedforward act on mixed states by
 summing unnormalized completely positive operations. Motivated by the
 finite-round extension discussed in~\cite[paragraph
-    ``State transformations with QC and LOCC'']{Piroli2021LOCC}, the model
-below allows arbitrary intermediate onsite dimensions and counts gates on
-enlarged sites at unit cost. Whereas the source counts gates on
-fixed-dimensional physical qudits with onsite ancillas treated separately,
-no uniform-depth simulation between the models or decomposition into a
-fixed number of source \textit{QCcc} protocols is established here, and
-this block count differs from the number of individual site measurements
-permitted within one block
+    ``State transformations with QC and LOCC'']{Piroli2021LOCC}, the adaptive
+tree model below allows arbitrary intermediate onsite dimensions and counts
+gates on enlarged sites at unit cost, while the fixed-block
+$\mathrm{QCcc}^{(k)}_\ell$ model that follows imposes the source's fixed
+physical-port dimension bound, sequential one-measurement-per-site order, and
+size-independent block count
 (see~\cite{gap:psc21_adaptive_channel_round_scope}).
 
 \begin{definition}[Onsite instruments with conditional continuation]
@@ -162,4 +160,282 @@ permitted within one block
     outcome $m$ produces the Kraus operators $V_mP_mU$. Since the instrument
     and corrections have depth zero, composition leaves the circuit's depth
     bound unchanged.
+\end{proof}
+
+\section{Fixed-block local circuits with classical communication}%
+\label{sec:qc_qccc}
+
+To capture the fixed-block architecture $\mathrm{QCcc}^{(k)}_\ell$
+of~\cite{Piroli2021LOCC}, each block prepares local environments in a set $D$
+of sites, runs an unbranched unitary circuit of depth at most $\ell$ with local
+dimensions bounded by $B$ outside $D$, executes a sequential adaptive
+local-operations-and-classical-communication subcircuit measuring each listed
+site at most once in an adaptively chosen local basis, and traces out the
+output environments in $D$. Composing $k$ such blocks defines the fixed-block
+class with $k$ quantified before the system size $N$ in asymptotic phase
+equivalence.
+
+\begin{definition}[Elementary onsite layers for fixed-block protocols]
+    \label{def:qc_qccc_local_layers}
+    \uses{def:qc_local_channel_circuit,def:qc_appended_environment,def:qc_measurement_preparation}
+    \lean{QuantumCircuit.qcccPrepareLayer,
+        QuantumCircuit.qcccTraceLayer,
+        QuantumCircuit.onsiteUnitaryLayer,
+        QuantumCircuit.singleSiteMeasureLayer}
+    \leanok
+    On a geometry $\Gamma$ over sites $S$, define four onsite layers without
+    bonds: environment preparation $x_s\mapsto(x_s,e_{0,s})$ at every site,
+    environment partial trace over $F_s$ at every site, an onsite unitary layer
+    applying local operators $V_s$ at every site, and a single-site
+    computational-basis measurement at one chosen site $s_0$ with the identity
+    elsewhere.
+\end{definition}
+
+\begin{lemma}[Properties of elementary onsite layers]
+    \label{lem:qc_qccc_local_layers}
+    \uses{def:qc_qccc_local_layers}
+    \lean{QuantumCircuit.forall_qcccPrepareLayer,
+        QuantumCircuit.forall_qcccTraceLayer,
+        QuantumCircuit.forall_onsiteUnitaryLayer,
+        QuantumCircuit.forall_singleSiteMeasureLayer}
+    \leanok
+    The environment preparation and partial-trace layers are trace-preserving,
+    an onsite unitary layer with unitary local operators is unitary, and a
+    single-site measurement layer consists of local families of a measurement
+    circuit.
+\end{lemma}
+\begin{proof}
+    \uses{def:qc_qccc_local_layers,lem:qc_product_register_encoding}
+    \leanok
+    Trace preservation and unitarity hold sitewise by
+    Lemma~\ref{lem:qc_product_register_encoding}; at $s_0$ the
+    computational-basis measurement is a measurement family and at $s\ne s_0$
+    the identity is unitary.
+\end{proof}
+
+\begin{definition}[Sequential sitewise local operations and classical communication]
+    \label{def:qc_qccc_sequential_locc}
+    \uses{def:qc_qccc_local_layers}
+    \lean{QuantumCircuit.IsSequentialSiteLOCC,
+        QuantumCircuit.seqMeasureCircuit}
+    \leanok
+    Fix a geometry $\Gamma$ and local bases $Y$. A circuit $c$ from $Y$ to $Y$
+    is a \emph{sequential sitewise local-operations-and-classical-communication
+        subcircuit} along a site list if: along the empty list it is a single
+    onsite unitary layer; along a nonempty duplicate-free list
+    $(s,r_1,\dots,r_m)$ (with $s\notin\{r_1,\dots,r_m\}$ and $(r_1,\dots,r_m)$
+    duplicate-free) it applies an onsite unitary layer (selecting an arbitrary
+    local measurement basis at $s$ and local rotations elsewhere), measures $s$
+    in the computational basis, and follows each outcome by a sequential
+    sitewise subcircuit along $(r_1,\dots,r_m)$. Each listed site is therefore
+    measured at most once, in sequential adaptive order. In particular, given a
+    site list and outcome-conditioned onsite unitaries, sequentially measuring
+    the listed sites in the computational basis and then applying the
+    conditioned onsite unitaries defines the sequential measurement subcircuit.
+\end{definition}
+
+\begin{lemma}[Properties of sequential sitewise local operations]
+    \label{lem:qc_qccc_sequential_locc}
+    \uses{def:qc_qccc_sequential_locc,lem:qc_qccc_local_layers}
+    \lean{QuantumCircuit.IsSequentialSiteLOCC.nodup,
+        QuantumCircuit.IsSequentialSiteLOCC.forall_isUnitaryOrMeasurement,
+        QuantumCircuit.IsSequentialSiteLOCC.forall_isTP,
+        QuantumCircuit.IsSequentialSiteLOCC.depth_eq_zero,
+        QuantumCircuit.IsSequentialSiteLOCC.isDimBounded,
+        QuantumCircuit.isSequentialSiteLOCC_id}
+    \leanok
+    Every sequential sitewise subcircuit runs along a duplicate-free list of
+    sites, is a measurement circuit (hence trace-preserving), has depth $0$,
+    and preserves every local dimension bound $B$ on any region where
+    $1\le|Y_s|\le B$. In particular, the identity channel is realized along the
+    empty list.
+\end{lemma}
+\begin{proof}
+    \uses{def:qc_qccc_sequential_locc,lem:qc_qccc_local_layers}
+    \leanok
+    Induction on Definition~\ref{def:qc_qccc_sequential_locc} directly yields
+    duplicate-freeness from the explicit side conditions, and every constituent
+    layer is an onsite unitary or single-site measurement layer of depth $0$
+    preserving the local bases $Y$ (Lemma~\ref{lem:qc_qccc_local_layers}).
+\end{proof}
+
+\begin{definition}[Fixed-block protocols with classical communication]
+    \label{def:qc_qccc_protocol}
+    \uses{def:qc_qccc_sequential_locc,def:qc_physical_port_protocol}
+    \lean{QuantumCircuit.IsQCccBlock,
+        QuantumCircuit.IsQCccProtocol}
+    \leanok
+    Let $\Gamma$ be a geometry on $S$, $D\subseteq S$ a set of environment
+    sites, $B$ a local dimension bound outside $D$, and $\ell$ a depth bound. A
+    channel $\Phi$ from $X$ to $Z$ is a single $\mathrm{QCcc}$ \emph{block} of
+    depth at most $\ell$ with environments in $D$ and bound $B$ if there are
+    local environments $E_s,F_s$ (subsingletons outside $D$), initial basis
+    vectors $e_{0,s}\in E_s$, an unbranched unitary circuit $u$ from
+    $X\times E$ to $Z\times F$ of depth at most $\ell$ bounded by $B$ outside
+    $D$, and a sequential sitewise subcircuit $m$ on $Z\times F$ along a
+    duplicate-free list of sites such that
+    \begin{align}
+        \Phi & =\Phi_{\mathrm{tr}_F}\circ\Phi_m\circ\Phi_u\circ\Phi_{\mathrm{prep}_{e_0}}.\notag
+    \end{align}
+    Each single-site measurement in $m$ projects the entire local space
+    $Z_s\times F_s$ at the measured vertex $s$, so measuring ancillas while
+    preserving coherence of logical qudits places ancillas on distinct vertices
+    from logical ports (as on the port ring). A $k$-block $\mathrm{QCcc}$
+    protocol of per-block depth at most $\ell$ is defined inductively as the
+    identity channel for $k=0$ and as $\Phi_2\circ\Phi_1$ for a single block
+    $\Phi_1$ and a $k$-block protocol $\Phi_2$ for $k+1$ blocks.
+\end{definition}
+
+\begin{lemma}[Properties of fixed-block protocols]
+    \label{lem:qc_qccc_protocol_properties}
+    \uses{def:qc_qccc_protocol,lem:qc_qccc_sequential_locc,thm:qc_adaptive_protocol_properties,thm:qc_approx_conversion_trans}
+    \lean{QuantumCircuit.IsQCccBlock.mono,
+        QuantumCircuit.IsQCccBlock.isAdaptiveProtocol,
+        QuantumCircuit.IsQCccBlock.isQCccProtocol,
+        QuantumCircuit.IsQCccProtocol.mono,
+        QuantumCircuit.IsQCccProtocol.comp,
+        QuantumCircuit.IsQCccProtocol.isAdaptiveProtocol,
+        QuantumCircuit.IsQCccProtocol.isKrausCPTP,
+        QuantumCircuit.IsQCccProtocol.rectangularTraceNorm_map_le}
+    \leanok
+    Single $\mathrm{QCcc}$ blocks and $k$-block $\mathrm{QCcc}$ protocols are
+    monotone in $B$ and $\ell$. Every single block is a $1$-block protocol and
+    an adaptive protocol of depth at most $\ell$. Composing a $k_1$-block
+    protocol of per-block depth $\ell_1$ with a $k_2$-block protocol of
+    per-block depth $\ell_2$ produces a $(k_1+k_2)$-block protocol of per-block
+    depth $\max(\ell_1,\ell_2)$. Every $k$-block protocol of per-block depth
+    $\ell$ is an adaptive protocol of total depth at most $k\ell$, is
+    completely positive and trace-preserving, and contracts the trace norm.
+\end{lemma}
+\begin{proof}
+    \uses{lem:qc_qccc_local_layers,lem:qc_qccc_sequential_locc,thm:qc_adaptive_protocol_properties,thm:qc_approx_conversion_trans}
+    \leanok
+    Preparation, sequential measurement, and partial trace are trace-preserving
+    depth-$0$ circuits (Lemmas~\ref{lem:qc_qccc_local_layers}
+    and~\ref{lem:qc_qccc_sequential_locc}), so composing them with $u$ gives an
+    adaptive protocol of depth at most $\ell$. Induction on $k$ yields block
+    composition with parameters $(k_1+k_2,\max(\ell_1,\ell_2))$, total adaptive
+    depth at most $k\ell$, complete positivity and trace preservation, and
+    trace-norm contractivity.
+\end{proof}
+
+\begin{definition}[Fixed-block approximate conversion and phase equivalence]
+    \label{def:qc_qccc_phase_equiv}
+    \uses{def:qc_qccc_protocol,def:qc_approx_local_channel_conversion}
+    \lean{QuantumCircuit.IsQCccApproxConversion,
+        QuantumCircuit.IsQCccAsymptoticConversion,
+        QuantumCircuit.IsQCccPhaseEquivalent}
+    \leanok
+    A matrix $\rho$ is converted into $\sigma$ with error $\varepsilon$ by a
+    $k$-block $\mathrm{QCcc}$ protocol of per-block depth $\ell$ (with
+    environments in $D$ and bound $B$) if some such protocol $\Phi$ satisfies
+    $\|\Phi(\rho)-\sigma\|_1\le\varepsilon$. For families $(\rho_N)_N$ and
+    $(\sigma_N)_N$ on geometries $\Gamma_N$ with environment sets $D_N$ and
+    uniform dimension bound $B$, $(\rho_N)_N$ converts asymptotically into
+    $(\sigma_N)_N$ if there exist a block count $k$ independent of $N$, an
+    integer $p$, a constant $C\ge0$, and errors $\varepsilon_N\to0$ such that
+    for all sufficiently large $N$ there is $\ell\le C(1+\log(N+1))^p$ with a
+    $k$-block conversion of per-block depth $\ell$ and error $\varepsilon_N$.
+    Two families are $\mathrm{QCcc}$ phase equivalent if each converts
+    asymptotically into the other~\cite{Piroli2021LOCC}.
+\end{definition}
+
+\begin{theorem}[Fixed-block phase equivalence is an equivalence relation]
+    \label{thm:qc_qccc_phase_equiv}
+    \uses{def:qc_qccc_phase_equiv,lem:qc_qccc_protocol_properties}
+    \lean{QuantumCircuit.IsQCccApproxConversion.refl,
+        QuantumCircuit.IsQCccApproxConversion.trans,
+        QuantumCircuit.IsQCccAsymptoticConversion.refl,
+        QuantumCircuit.IsQCccAsymptoticConversion.trans,
+        QuantumCircuit.isQCccPhaseEquivalent_equivalence}
+    \leanok
+    Fixed-block approximate conversion is reflexive with
+    $(k,\ell,\varepsilon)=(0,0,0)$ and transitive with parameters
+    $(k_1+k_2,\max(\ell_1,\ell_2),\varepsilon_1+\varepsilon_2)$. Consequently,
+    asymptotic $\mathrm{QCcc}$ conversion is reflexive and transitive with the
+    uniform block count adding as $k_1+k_2$, and $\mathrm{QCcc}$ phase
+    equivalence is an equivalence relation.
+\end{theorem}
+\begin{proof}
+    \uses{lem:qc_qccc_protocol_properties}
+    \leanok
+    Reflexivity uses the $0$-block identity protocol. Transitivity composes the
+    two protocols (Lemma~\ref{lem:qc_qccc_protocol_properties}) and applies
+    the triangle inequality together with trace-norm contractivity:
+    \begin{align}
+        \|(\Phi_2\circ\Phi_1)(\rho)-\tau\|_1
+         & \le\|\Phi_2(\Phi_1(\rho)-\sigma)\|_1+\|\Phi_2(\sigma)-\tau\|_1
+        \le\varepsilon_1+\varepsilon_2.\notag
+    \end{align}
+    For asymptotic conversion, take $k=k_1+k_2$, $p=\max(p_1,p_2)$,
+    $C=\max(C_1,C_2)$, and $\varepsilon_N=\varepsilon_{1,N}+\varepsilon_{2,N}\to0$.
+\end{proof}
+
+\begin{theorem}[Embedding unitary circuits and one-round conversions into fixed-block protocols]
+    \label{thm:qc_qccc_one_round}
+    \uses{def:qc_qccc_protocol,def:qc_measurement_preparation,lem:qc_qccc_sequential_locc}
+    \lean{QuantumCircuit.isSequentialSiteLOCC_seqMeasureCircuit,
+        QuantumCircuit.IsUnitaryCircuit.isQCccBlock,
+        QuantumCircuit.IsOneRoundConversion.exists_isQCccProtocol}
+    \leanok
+    For any duplicate-free list of sites and outcome-conditioned onsite
+    unitaries, measuring the listed sites sequentially in the computational
+    basis and then applying the conditioned onsite unitaries forms a sequential
+    sitewise subcircuit. Every unitary circuit of depth at most $T$ on bases
+    satisfying $1\le|X_s|\le B$ outside $D$ realizes a single $\mathrm{QCcc}$
+    block of depth at most $T$. Every one-round measurement conversion in
+    depths $(T_1,T_2)$ between unit vectors $\phi,\psi$ on bases satisfying
+    $1\le|X_s|\le B$ outside $D$ is realized on
+    $\ketbra{\phi}{\phi}\mapsto\ketbra{\psi}{\psi}$ by a $2$-block
+    $\mathrm{QCcc}$ protocol of per-block depth at most $\max(T_1,T_2)$.
+\end{theorem}
+\begin{proof}
+    \uses{lem:qc_qccc_sequential_locc,lem:qc_qccc_protocol_properties}
+    \leanok
+    A unitary circuit becomes a single block with trivial one-element
+    environments and the empty sequential subcircuit
+    (Lemma~\ref{lem:qc_qccc_sequential_locc}). For a one-round conversion
+    $U'(\bigotimes_s V_{m,s})P_m U\phi=z_m\psi$ measuring a finite region $M$,
+    enumerate $M$ as a duplicate-free list: the first block runs $U$ (depth at
+    most $T_1$) followed by sequential measurement of $M$ and the onsite
+    corrections $V_{m,s}$, while the second block runs $U'$ (depth at most
+    $T_2$). Trace preservation gives $\sum_m|z_m|^2=1$, so the $2$-block
+    composite maps $\ketbra{\phi}{\phi}$ to $\ketbra{\psi}{\psi}$.
+\end{proof}
+
+\begin{theorem}[Fixed-block port-ring simulation of bounded protocols]
+    \label{thm:qc_qccc_port_ring}
+    \uses{def:qc_qccc_protocol,def:qc_qccc_phase_equiv,lem:qc_physical_register_encoding}
+    \lean{QuantumCircuit.IsUnitaryDilation.isQCccBlock,
+        QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock,
+        QuantumCircuit.exists_portRing_isQCccAsymptoticConversion_of_uniform_bound}
+    \leanok
+    Every channel admitting a unitary dilation of depth at most $T$ with
+    environments in $D$ and bound $B$ is a single $\mathrm{QCcc}$ block of
+    depth at most $T$ with the same $D$ and $B$. Consequently, for $N\ge2$,
+    $d\ge1$, $B\le d^k$, and arbitrary sitewise wire codes $a,b$ with code
+    embeddings $J_a,J_b$, every $B$-bounded protocol $\Phi$ of depth at most
+    $T$ on the ring compiles into a single $\mathrm{QCcc}$ block $\Phi'$ of
+    depth at most $2kT$ on the port ring with $2k+1$ wires per site,
+    environments in any wire set $D$ meeting every site, and bound $d$ outside
+    $D$, satisfying $\Phi'\circ J_a=J_b\circ\Phi$. In particular, if $d\ge1$,
+    $k\ge1$, and $B\le d^k$ are fixed independently of $N$ and a family
+    $(\rho_N)_N$ converts asymptotically into $(\sigma_N)_N$ on rings of
+    $d$-dimensional qudits via $B$-bounded ring protocols of polylogarithmic
+    depth, then the port-encoded family converts asymptotically into the
+    port-encoded target in fixed-block $\mathrm{QCcc}$ on the port ring with
+    port wires excluded from $D$ and bound $d$ outside $D$.
+\end{theorem}
+\begin{proof}
+    \uses{lem:qc_qccc_sequential_locc,lem:qc_physical_register_encoding,lem:qc_product_register_encoding,thm:qc_approx_conversion_trans}
+    \leanok
+    Inserting the trivial empty sequential subcircuit
+    (Lemma~\ref{lem:qc_qccc_sequential_locc}) turns any unitary dilation into a
+    single $\mathrm{QCcc}$ block. Combining this with
+    Lemma~\ref{lem:qc_physical_register_encoding} yields the single-block
+    port-ring compilation of depth at most $2kT$. For an asymptotic family with
+    uniform $B\le d^k$ and $k\ge1$, take $D$ to be all non-port wires $(i,w)$
+    with $w\ne0$; trace-norm contractivity of the port encoding bounds the
+    encoded error by $\varepsilon_N\to0$ with fixed block count $1$ and depth
+    constant $2kC$.
 \end{proof}

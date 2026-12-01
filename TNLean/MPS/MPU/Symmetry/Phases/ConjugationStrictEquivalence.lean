@@ -38,6 +38,8 @@ determinant invariants are trivial; it remains open, see
 * `Matrix.det_gauge_mul_swap`: gauge invariance of `det(u v)`.
 * `MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_gate_path`: gate
   paths satisfying the local conjugation equations give strict equivalence.
+* `MPOTensor.exists_real_gate_path_of_det_mul_eq`: continuous real unitary gate path when one rank
+  is odd and `det(u₁ v₁) = det(u₂ v₂)`.
 * `MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_det_mul_eq`: the
   "if" direction of Theorem `conjphs`, for any standard forms of tensors in canonical form.
 * `MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_det_eq_of_even`:
@@ -175,21 +177,16 @@ private theorem exists_local_conjugation_of_real
           v * (star (y : Matrix (Fin r) (Fin r) ℂ) ⊗ₖ star (x : Matrix (Fin ℓ) (Fin ℓ) ℂ)) :=
   ⟨1, 1, by simpa using hur, by simpa using hvr⟩
 
-/-- **Conjugation symmetry when one rank is odd, "if" direction, for any standard forms.** Let
-`W₁, W₂` be tensors on pairs of sites in canonical form after the physical relabelling `eP`,
-fixed by complex conjugation at every positive length, with standard forms `u_i, v_i` of the
-same ranks `ℓ, r`, one of them odd. If `det(u₁ v₁) = det(u₂ v₂)`, read on `ℂ^ℓ ⊗ ℂ^r` through
-the swap, the relabelled tensors are strictly equivalent under conjugation. No canonical form
-II is assumed.
+/-- **Continuous real standard-form gate path when one rank is odd.** Let `W₁, W₂` be tensors
+on pairs of sites fixed by complex conjugation at every positive length, with standard forms
+`u_i, v_i` of the same ranks `ℓ, r`, one of them odd. If `det(u₁ v₁) = det(u₂ v₂)`, read on
+`ℂ^ℓ ⊗ ℂ^r` through the swap, then there exist continuous families of real unitary gates
+`u(p), v(p)` such that `u(0), v(0)` and `u(1), v(1)` are standard-form gates of `W₁` and `W₂`.
 
-Source: arXiv:1703.09188, Theorem `conjphs`, lines 1406--1414, "if" direction, proof at lines
-1426--1446. -/
-theorem strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_det_mul_eq
-    [Fintype β] [DecidableEq β] (eP : β ≃ (Fin 2 → α))
+Source: arXiv:1703.09188, proof of Theorem `conjphs`, lines 1426--1446. -/
+theorem exists_real_gate_path_of_det_mul_eq
     {W₁ : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D₁)}
     {W₂ : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D₂)}
-    (hcf₁ : MPTensor.IsMPUCanonicalForm (reindexPhysical eP W₁))
-    (hcf₂ : MPTensor.IsMPUCanonicalForm (reindexPhysical eP W₂))
     (hc₁ : ∀ N : ℕ, 0 < N → mpo W₁ N = (mpo W₁ N).map (starRingEnd ℂ))
     (hc₂ : ∀ N : ℕ, 0 < N → mpo W₂ N = (mpo W₂ N).map (starRingEnd ℂ))
     {u₁ u₂ : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
@@ -198,8 +195,13 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_det_mul_e
     (hodd : Odd ℓ ∨ Odd r)
     (hdet : ((u₁ * v₁).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det =
       ((u₂ * v₂).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det) :
-    StrictlyEquivalentUnderSymmetry (conjugationSymmetry β)
-      (reindexPhysical eP W₁) (reindexPhysical eP W₂) (Equiv.refl _) := by
+    ∃ (u : unitInterval → Matrix (Fin ℓ × Fin r) (α × α) ℂ)
+      (v : unitInterval → Matrix (α × α) (Fin r × Fin ℓ) ℂ),
+      Continuous u ∧ Continuous v ∧
+      (∀ p, (u p).IsUnitaryBetween) ∧ (∀ p, (v p).IsUnitaryBetween) ∧
+      (∀ p, (u p).map (starRingEnd ℂ) = u p) ∧ (∀ p, (v p).map (starRingEnd ℂ) = v p) ∧
+      Nonempty (TwoSiteStandardFormData W₁ (u 0) (v 0)) ∧
+      Nonempty (TwoSiteStandardFormData W₂ (u 1) (v 1)) := by
   have : Nonempty α := S₁.phys_nonempty
   have : NeZero ℓ := ⟨S₁.left_pos.ne'⟩
   have : NeZero r := ⟨S₁.right_pos.ne'⟩
@@ -258,11 +260,39 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_det_mul_e
     T₂'.u_unitary hU₁ hU₂' hdU
   obtain ⟨γv, hγv⟩ := Matrix.IsUnitaryBetween.joinedIn_real_of_det_eq f T₁.v_unitary
     T₂'.v_unitary hV₁ hV₂' hdV
+  exact ⟨γu, γv, γu.continuous, γv.continuous, fun p ↦ (hγu p).1, fun p ↦ (hγv p).1,
+    fun p ↦ (hγu p).2, fun p ↦ (hγv p).2,
+    ⟨by rw [γu.source, γv.source]; exact T₁⟩, ⟨by rw [γu.target, γv.target]; exact T₂'⟩⟩
+
+/-- **Conjugation symmetry when one rank is odd, "if" direction, for any standard forms.** Let
+`W₁, W₂` be tensors on pairs of sites in canonical form after the physical relabelling `eP`,
+fixed by complex conjugation at every positive length, with standard forms `u_i, v_i` of the
+same ranks `ℓ, r`, one of them odd. If `det(u₁ v₁) = det(u₂ v₂)`, read on `ℂ^ℓ ⊗ ℂ^r` through
+the swap, the relabelled tensors are strictly equivalent under conjugation. No canonical form
+II is assumed.
+
+Source: arXiv:1703.09188, Theorem `conjphs`, lines 1406--1414, "if" direction, proof at lines
+1426--1446. -/
+theorem strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_det_mul_eq
+    [Fintype β] [DecidableEq β] (eP : β ≃ (Fin 2 → α))
+    {W₁ : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D₁)}
+    {W₂ : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D₂)}
+    (hcf₁ : MPTensor.IsMPUCanonicalForm (reindexPhysical eP W₁))
+    (hcf₂ : MPTensor.IsMPUCanonicalForm (reindexPhysical eP W₂))
+    (hc₁ : ∀ N : ℕ, 0 < N → mpo W₁ N = (mpo W₁ N).map (starRingEnd ℂ))
+    (hc₂ : ∀ N : ℕ, 0 < N → mpo W₂ N = (mpo W₂ N).map (starRingEnd ℂ))
+    {u₁ u₂ : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
+    {v₁ v₂ : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
+    (S₁ : TwoSiteStandardFormData W₁ u₁ v₁) (S₂ : TwoSiteStandardFormData W₂ u₂ v₂)
+    (hodd : Odd ℓ ∨ Odd r)
+    (hdet : ((u₁ * v₁).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det =
+      ((u₂ * v₂).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det) :
+    StrictlyEquivalentUnderSymmetry (conjugationSymmetry β)
+      (reindexPhysical eP W₁) (reindexPhysical eP W₂) (Equiv.refl _) := by
+  obtain ⟨u, v, hu, hv, hu', hv', hur, hvr, ⟨T₁⟩, ⟨T₂⟩⟩ :=
+    exists_real_gate_path_of_det_mul_eq hc₁ hc₂ S₁ S₂ hodd hdet
   exact strictlyEquivalentUnderSymmetry_conjugation_reindexPhysical_of_gate_path eP hcf₁ hcf₂
-    γu γv γu.continuous
-    γv.continuous (fun p ↦ (hγu p).1) (fun p ↦ (hγv p).1)
-    (by rw [γu.source, γv.source]; exact T₁) (by rw [γu.target, γv.target]; exact T₂')
-    (fun p ↦ exists_local_conjugation_of_real (hγu p).2 (hγv p).2)
+    u v hu hv hu' hv' T₁ T₂ fun p ↦ exists_local_conjugation_of_real (hur p) (hvr p)
 
 /-- **Conjugation symmetry when one source rank is odd, "if" direction.** Let
 `𝒰₁, 𝒰₂` be simple tensors in canonical form II whose standard-form MPUs are

@@ -8,6 +8,7 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.PEPS.Graph.Walk
 
+import TNLean.PEPS.Graph.Walk.SquareDualHomotopy
 import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
 import TNLean.PEPS.Graph.Walk.TorusDualHomotopy
 import TNLean.PEPS.Graph.Walk.TorusDualHomotopyAvoidance

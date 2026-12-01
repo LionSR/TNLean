@@ -6,10 +6,10 @@
 \interfootnotelinepenalty=10000
 \title{Physical-Port Simulation of Bounded Register Channels}
 \author{}
-\date{2026-10-04}
+\date{2026-12-01}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source resource convention}
 Piroli, Styliaris and Cirac~\cite{Piroli2021LOCC}, Supplement pp.~7--8,
@@ -74,7 +74,7 @@ $2kT$.\footnote{Formal declarations:
     \leanid{QuantumCircuit.Layer.exists_portRing} and
     \leanid{QuantumCircuit.IsBoundedProtocol.exists_portRing} in QICLean's
     \path{QICLean/Circuit/Compile/Port} and
-    \path{QICLean/Circuit/Compile/PortProtocol}, on the ring with physical
+    \path{QICLean/Circuit/Compile/PortCode}, on the ring with physical
     ports \leanid{QuantumCircuit.Geometry.portRing}.}
 For $B=1$ one may take $k=0$, and the bound is zero.
 
@@ -118,7 +118,7 @@ where $\iota$ is the data embedding. Its onsite operations cost zero.
 Encoders and completed decoders are CPTP, and decoding after encoding is
 exactly the identity.\footnote{Formal theorem:
     \leanid{QuantumCircuit.IsBoundedProtocol.exists_portRing} in QICLean's
-    \path{QICLean/Circuit/Compile/PortProtocol}.}
+    \path{QICLean/Circuit/Compile/PortCode}.}
 
 The identity concerns inputs in the code, in which the port and scratch
 qudits are in $0$. An earlier version of this note stated instead
@@ -189,7 +189,7 @@ environment, so its trace can be postponed even when that environment is
 correlated with the system. Only the original physical ports participate in
 counted intersite layers.\footnote{Formal declarations:
     \leanid{KrausFamily.IsTP.exists_unitary_dilation} in QICLean's
-    \path{QICLean/Channel/Dilation/KrausFamilyDilation} and
+    \path{QICLean/Channel/Dilation/Stinespring} and
     \leanid{QuantumCircuit.map_traceCircuit_map_tensorRight} in
     \path{QICLean/Circuit/Compile/Dilation}.}
 The source appends the environments as further qudits of dimension $d$ at
@@ -229,12 +229,12 @@ is not an input assumption. Write $C_{s,f}=(U(\psi\otimes e))_{s,f}$
 for the coefficient matrix of the joint output in the explicit
 system/environment coordinates, and $P=\ketbra{\phi}{\phi}$. Then
 \begin{align}
-    CC^\dagger & =\operatorname{tr}_F\bigl(U(\ketbra{\psi}{\psi}\otimes\ketbra{e}{e})U^\dagger\bigr)
+    CC^\dagger      & =\operatorname{tr}_F\bigl(U(\ketbra{\psi}{\psi}\otimes\ketbra{e}{e})U^\dagger\bigr)
     =\Phi(\ketbra{\psi}{\psi})=P,
-    \label{eq:scope_pure_output_marginal} \\
+    \label{eq:scope_pure_output_marginal}                                                                 \\
     (I-P)CC^\dagger & =P-P^2=0,
-    \notag \\
-    (I-P)C & =0,
+    \notag                                                                                                \\
+    (I-P)C          & =0,
     \label{eq:scope_pure_output_annihilation}
 \end{align}
 where~(\ref{eq:scope_pure_output_annihilation}) follows from $MM^\dagger=0$
@@ -245,19 +245,18 @@ $\langle\eta,\eta\rangle=\operatorname{tr}P=\langle\phi,\phi\rangle=1$.
 The unitary, physical ports and intersite-depth bound are those
 of~(\ref{eq:scope_deferred_dilation}).\footnote{Formal theorems:
     \leanid{QuantumCircuit.Circuit.exists_unit_product_approx} at
-    $\varepsilon=0$ and \leanid{QuantumCircuit.IsUnitaryDilation.exists_unit_product_approx}
-    in QICLean's \path{QICLean/Circuit/Compile/DilationOutput}. The branch
-    statement below is not formalized.}
+    $\varepsilon=0$, \leanid{QuantumCircuit.IsUnitaryDilation.exists_unit_product_approx},
+    \leanid{QuantumCircuit.Circuit.exists_unit_product_branches}, and
+    \leanid{QuantumCircuit.IsUnitaryDilation.exists_unit_product_branches}
+    in QICLean's \path{QICLean/Circuit/Compile/DilationOutput}.}
 The environment may remain internally entangled and need not reset.
 The environment-column operators also realize the channel, and each
 branch sends the input vector to its environment amplitude times the target
 vector. Their amplitudes are normalized, so every branch of nonzero probability
-has the same pure system state. This does not supply a source QCcc control
-order or a fixed number of blocks.
+has the same pure system state.
 
 The same projection gives the approximate estimate of the section on
-approximate pure outputs below. Neither result supplies a source QCcc
-block/control decomposition.
+approximate pure outputs below.
 
 
 \section{Pure native input and output on their original ports}
@@ -283,11 +282,9 @@ The designated memory is zero in the final vector, while the
 additional environment need not reset or factor over sites. The dimension
 bound must be fixed independently of the chain length in a
 family.\footnote{Formal theorem:
-    \leanid{QuantumCircuit.IsBoundedProtocol.exists_portRing_unit_product_approx}
-    at $\varepsilon=0$ in QICLean's \path{QICLean/Circuit/Compile/PortCode},
+    \leanid{QuantumCircuit.IsBoundedProtocol.exists_portRing_unit_product_exact}
+    in QICLean's \path{QICLean/Circuit/Compile/PortCode},
     with the port codes.}
-It does not settle the adaptive block count, measurement/control order
-or unrestricted enlarged-site comparison.
 
 \section{Approximate pure outputs from the actual bounded compiler}
 For unit input and target vectors, suppose the actual native channel
@@ -314,28 +311,60 @@ The generic finite-dimensional estimate is
 \path{QICLean/Channel/Schmidt/PureMarginalApproximation}, and its specialization to
 the bounded compiler and the port codes is
 \leanid{QuantumCircuit.IsBoundedProtocol.exists_portRing_unit_product_approx}
-in QICLean's \path{QICLean/Circuit/Compile/PortCode}. The estimate supplies
-neither environment reset nor source adaptive measurement/control or
-block-count conditions.
+in QICLean's \path{QICLean/Circuit/Compile/PortCode}.
 
-\section{Remaining comparison and source conditions}
-The finite local-unitary dilation, basis-state environment initialization,
-and one final disposal are proved by~(\ref{eq:scope_deferred_dilation}).
-A full source protocol witness must still satisfy the source's final
-system--ancilla condition when claiming a pure-state preparation, together
-with its measurement and classical-control rules. No clean unitary identity
-that returns every dilation environment to zero is asserted. For the asymptotic \textit{QCcc} relation, the source fixes the number
-of composed \textit{QCcc} protocols independently of $N$. This is not a
-bound on individual local measurement/correction steps: one protocol can
-already contain sequential steps at many sites. A source-block decomposition
-must also satisfy the within-block control order and one-measurement-per-site
-restriction. None of these conditions follows from a quantum-depth bound.
-
-Every finite positive-input native protocol admits some finite dimension
-budget. For a family this gives only a potentially size-dependent $B(N)$,
-which does not supply the uniform constant above. The encoded compiler
-therefore does not identify the unrestricted enlarged-site phase relation
-with the source's relation. No MPS classification is inferred.\footnote{The
+\section{Resolution: obstructions, port-depth separation, and fixed-block \textit{QCcc}}
+All remaining resource-comparison questions from the earlier open note are now
+settled formally in QICLean:
+\begin{enumerate}
+    \item \emph{Environment non-reset and entanglement obstructions.} Unitarity
+          forces $\langle\eta_1,\eta_2\rangle=\langle\psi_1,\psi_2\rangle$
+          whenever $U(\psi_i\otimes e_0)=\phi\otimes\eta_i$, so orthogonal
+          inputs forbid any state-independent reset vector $\eta_0$
+          (\leanid{QuantumCircuit.Circuit.inner_env_eq_inner_of_pure_output},
+          \leanid{QuantumCircuit.Circuit.not_exists_fixed_env_of_pure_outputs}
+          in \path{QICLean/Circuit/Compile/DilationOutput}). On the
+          port ring with physical ports of dimension at most $d$ outside $D$,
+          each layer multiplies the cut Schmidt rank $\mathrm{SR}_{\widetilde S_0}$
+          by at most $d^{2b(S_0)}$, forcing
+          $\mathrm{SR}_{\widetilde S_0}(\psi)\le d^{2b(S_0)\operatorname{depth}(c)}\,\mathrm{SR}_{\widetilde S_0}(\eta)$
+          whenever $U(\psi\otimes e_0)=\phi\otimes\eta$ with
+          $\mathrm{SR}_{\widetilde S_0}(\phi)\le1$
+          (\leanid{QuantumCircuit.Circuit.cutSchmidtRank_portRing_le},
+          \leanid{QuantumCircuit.Circuit.cutSchmidtRank_env_lower_bound_of_portRing}
+          in \path{QICLean/Circuit/Compile/PortEntanglementBound}). Thus the
+          final environment cannot in general be reset or site-factorized.
+          Because this port-dimension-only capacity bound depends solely on the
+          physical port bound $d$ outside $D$ and not on the finite environment
+          sizes in $D$, neither padding environments into $d$-dimensional qudits
+          nor imposing a uniform environment-size bound across $N$ is required.
+    \item \emph{Exact separation for unbounded local dimensions.} For every
+          $N\ge2$ and $m\ge1$, a depth-$1$ enlarged-site ring protocol prepares
+          an $m$-dimensional Bell pair of cut Schmidt rank $m$ across $\{0\}$,
+          whereas any port-ring branch of depth $T$ from a state of cut Schmidt
+          rank at most $1$ reaches cut Schmidt rank at most $d^{4T}$
+          (\leanid{QuantumCircuit.exists_depth_one_ring_protocol_schmidtRank},
+          \leanid{QuantumCircuit.portRing_depth_lower_bound_of_product_input},
+          \leanid{QuantumCircuit.not_exists_uniform_portRing_depth_bound} in
+          \path{QICLean/Circuit/Compile/PortEntanglementSeparation}). Hence
+          fixing $B$ independently of $N$ is genuinely necessary: no uniform
+          port-ring depth simulation of unrestricted enlarged-site protocols
+          exists.
+    \item \emph{Fixed-block \textit{QCcc} architecture and compilation.}
+          Fixed-block protocols with sequential one-measurement-per-site
+          adaptive local operations and size-independent block count $k$ are
+          formalized in \path{QICLean/Circuit/Model/QCcc},
+          \path{QICLean/Circuit/Model/QCccOneRound}, and
+          \path{QICLean/Circuit/Compile/QCccPort}
+          (\leanid{QuantumCircuit.IsSequentialSiteLOCC},
+          \leanid{QuantumCircuit.IsQCccBlock},
+          \leanid{QuantumCircuit.IsQCccProtocol},
+          \leanid{QuantumCircuit.isQCccPhaseEquivalent_equivalence},
+          \leanid{QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock},
+          \leanid{QuantumCircuit.exists_portRing_isQCccAsymptoticConversion_of_uniform_bound}).
+\end{enumerate}
+The separate matrix-product-state classification remains documented in
+\path{docs/paper-gaps/psc21_mps_classification_scope.tex}.\footnote{The
     resource comparison is tracked by \ghissue{8640}, under \ghissue{8622};
     approximate and adaptive conversions are tracked by \ghissue{8380} and
     \ghissue{8382}.}

@@ -8,7 +8,7 @@
 
 \title{Blocking in the Symmetry-Preserving Standard-Form Path Criterion}
 \author{}
-\date{2026-11-16}
+\date{2026-12-01}
 
 \begin{document}
 \maketitle
@@ -62,16 +62,91 @@ is imposed at the lengths $2k_0N$.
 The printed lemma is used with the same $U^{(N)}$ in both directions. The
 formalization proves the reverse direction for every blocking length, in
 particular on the standard-form chain, and the forward direction after
-blocking $2k_0$ sites. Whether the forward direction holds without the extra
-blocking, that is, whether a strict equivalence of simple tensors under
-$\mathcal S$ yields gates for the standard forms of the tensors themselves,
-is open. The distinction matters because strict equivalence and equivalence
-after blocking differ in the presence of a symmetry, as the source notes at
-line~1366.
+blocking $2k_0$ sites. For general finite-chain symmetries $\mathcal S$
+(even continuous, unitary-preserving actions defined at all positive lengths),
+the unblocked ($k=1$) forward direction is \emph{false}, as proved in
+Section~\ref{sec:general-symmetry-counterexample}. For complex conjugation
+specifically, the unblocked forward direction \emph{holds} when one of the
+source ranks $r,\ell$ is odd (Section~\ref{sec:general-symmetry-counterexample}),
+while for complex conjugation with both ranks $r,\ell$ even it remains open
+and is equivalent to the ``only if'' direction of
+Theorem~\texttt{prop:conjsym-strict-equiv}. The distinction matters because
+strict equivalence and equivalence after blocking differ in the presence of a
+symmetry, as the source notes at line~1366.
 
 Both directions are stated for symmetries imposed at positive chain lengths.
 The periodic operator at length zero records only the bond dimension, which
 the source does not consider.
+
+\section{Refutation for general symmetries and odd-rank conjugation}
+\label{sec:general-symmetry-counterexample}
+
+\paragraph{Counterexample for general finite-chain symmetries.}
+Take the simple bond-one canonical-form-II tensors $\mathcal U_1$ ($I$) and
+$\mathcal U_2$ ($Z$) on $\mathbb C^2$. Connect them by the continuous
+bond-eight path $\mathcal W(p)$, $p\in[0,1]$, of diagonal range-three MPUs
+whose length-$N$ periodic operator is diagonal with entries
+\begin{align}
+    U^{(N)}(p)_{\sigma,\sigma}
+     & =\prod_{x\in\mathbb Z_N}
+    \exp\!\Bigl(i\pi p\,\mathbf 1_{\sigma_x=1}
+    +i\frac{\pi}{2}\sin(\pi p)\,\mathbf 1_{\sigma_{x-3}=1\wedge\sigma_x=1}\Bigr).
+    \label{eq:mpu_symmetry_path_criterion_blocking_counterexample}
+\end{align}
+At $p=0$ and $p=1$ the distance-three interaction vanishes, leaving a
+three-bit shift register. Conjugating the bond space by the $8\times8$
+Walsh--Hadamard matrix turns the shift register into a level-triangular tensor
+whose level-diagonal part is $\mathcal U_1$ (at $p=0$) or $\mathcal U_2$ (at
+$p=1$) padded to bond dimension~$8$, so both endpoints join $\mathcal W(0)$
+and $\mathcal W(1)$ through tensors with identical positive-length periodic
+operators.
+
+Define the symmetry $\mathcal S$ at every positive length $N$ by
+\begin{align}
+    \mathcal S_N(X)
+     & =\exp\!\Bigl(i\,\frac{d(X,P_N)}{1+d(X,P_N)}\Bigr)X,
+\end{align}
+where $P_N=\{U^{(N)}(p)\mid p\in[0,1]\}$ is the compact path image. Then
+$\mathcal S_N$ is continuous, preserves the unitary group, and fixes a nonzero
+(in particular unitary) matrix $X$ if and only if $X\in P_N$. Thus
+$\mathcal U_1$ and $\mathcal U_2$ are strictly equivalent under $\mathcal S$,
+and their two-site blocks are strictly equivalent under $\mathcal S$ blocked
+two sites.
+
+On five two-site blocks ($10$ qubits), any unblocked two-layer standard-form
+circuit $U=V_{\mathrm{shift}}U_{\mathrm{unshift}}$ propagates site~$0$ only
+into $\{9,0,1,2\}$, disjoint from site~$3$. Conjugating the bit-flip $X_0$ at
+site~$0$ by $U$ therefore yields the same matrix element between
+$|000b0\dots0\rangle$ and $|100b0\dots0\rangle$ for $b=0$ and $b=1$. For
+$U=U^{(10)}(q)$ this forces $\exp(-i\frac{\pi}{2}\sin(\pi q))=1$, hence
+$q\in\{0,1\}$. By connectedness of $[0,1]$, no continuous unblocked family of
+unitary standard-form gates can join $\mathcal U_1$ and $\mathcal U_2$ through
+$\mathcal S$-invariant MPUs, for any intermediate ranks $\ell,r$. Thus the
+unblocked forward direction of Lemma~\texttt{lem:equivalent-symmetry} cannot
+hold for an abstract finite-chain symmetry without additional structural
+hypotheses on $\mathcal S$.
+
+\paragraph{Unblocked criterion for odd-rank conjugation.}
+For complex conjugation symmetry, when either $\ell$ or $r$ is odd, the
+unblocked forward direction holds without extra blocking: strict equivalence
+fixes the one-site determinant and hence $\det(u_1v_1)=\det(u_2v_2)$, and
+the orthogonal-group interpolation used in the ``if'' direction of
+Theorem~\texttt{conjphs} then produces continuous real unitary gate families
+$u(p),v(p)$ on pairs of original sites joining standard forms of the two
+tensors through conjugation-invariant MPUs.
+
+\paragraph{Exact reduction for even-rank conjugation.}
+For complex conjugation with both ranks $\ell,r$ even, strict equivalence of
+two-site blocks unconditionally preserves the Case~I/II class of
+Proposition~\texttt{corconj} (through the blocked path criterion and
+blocking invariance of the conjugation gauge sign) as well as the product
+$\det(u_1v_1)=\det(u_2v_2)$. For normal-form gates of even ranks,
+existence of an unblocked continuous conjugation-invariant gate path joining
+standard forms of the two tensors is \emph{equivalent} to equality of the
+Case~I/II branch together with $\det u_1=\det u_2$ and $\det v_1=\det v_2$.
+The remaining ``only if'' direction of Theorem~\texttt{prop:conjsym-strict-equiv}
+therefore reduces precisely to the unblocked forward direction of
+Lemma~\texttt{lem:equivalent-symmetry} for complex conjugation at even ranks.
 
 \section{Consequence for the conjugation classification}
 
@@ -305,6 +380,27 @@ constancy along a path of gates is
 determinant invariants along a gate path is
 \leanid{MPOTensor.det_eq_of_symmetric_gate_path}, through
 \leanid{MPOTensor.kronFactorDet_mul_det_eq_of_path}.
+The refutation of the unblocked forward direction for general continuous
+unitary-preserving finite-chain symmetries is
+\leanid{MPOTensor.exists_counterexample_unblocked_symmetry_path_criterion},
+built from \leanid{MPOTensor.pauliZTensor},
+\leanid{MPOTensor.rangeThreeDiagonalPath},
+\leanid{MPOTensor.rangeThreePathSymmetry},
+\leanid{MPOTensor.strictlyEquivalentUnderSymmetry_rangeThreePathSymmetry},
+\leanid{MPOTensor.rangeThreeDiagonalPath_eq_zero_or_one_of_twoSiteCircuit}, and
+\leanid{MPOTensor.not_exists_unblocked_gate_path_rangeThreePathSymmetry}.
+The unblocked forward direction and full equivalence for odd-rank conjugation
+are
+\leanid{MPOTensor.StrictlyEquivalentUnderSymmetry.exists_unblocked_conjugation_gate_path_of_odd}
+and
+\leanid{MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_exists_unblocked_gate_path_of_odd},
+via \leanid{MPOTensor.exists_real_gate_path_of_det_mul_eq}.
+Unconditional Case~I/II invariance under strict conjugation equivalence of
+two-site blocks is
+\leanid{MPOTensor.same_case_of_strictlyEquivalentUnderSymmetry_blockOp_two_conjugation},
+and the exact equivalence between existence of an unblocked conjugation-invariant
+gate path and the even-rank case-and-determinant invariants is
+\leanid{MPOTensor.exists_unblocked_conjugation_gate_path_iff_same_case_and_det_eq_of_even}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

@@ -1994,7 +1994,13 @@
     direction is Lemma~\ref{lem:mpu_symmetry_path_criterion_reverse} with $k=1$.
     The proof of the forward direction through Corollary~\ref{coruvSF} yields
     gates only after blocking further sites, which is
-    Lemma~\ref{lem:mpu_symmetry_path_criterion_forward}; see
+    Lemma~\ref{lem:mpu_symmetry_path_criterion_forward}. For general
+    finite-chain symmetries (even continuous, unitary-preserving actions at
+    all positive lengths) the unblocked forward direction is false
+    (Lemma~\ref{lem:mpu_symmetry_path_criterion_counterexample}); for complex
+    conjugation it holds when one rank is odd
+    (Lemma~\ref{lem:mpu_conjugation_odd_rank_unblocked_path_criterion}) and
+    remains open when both ranks are even; see
     \cite{gap:mpu_symmetry_path_criterion_blocking}. This is
     \cite[Lemma~VI.3]{Cirac2017MPU}.
     % Source lines: paper_v2.tex 1366--1380.
@@ -2086,6 +2092,118 @@
     $\mathcal U_2$. At every point the tensor built from the gates and the
     block of the path are standard forms with the same gates, so they
     generate the same MPUs, and the blocks of the path are invariant.
+\end{proof}
+
+\begin{definition}[Range-three diagonal path and path-image symmetry]
+    \label{def:mpu_range_three_path_symmetry}
+    \lean{MPOTensor.pauliZTensor,
+        MPOTensor.rangeThreeDiagonalPath,
+        MPOTensor.rangeThreePathSymmetry}
+    \leanok
+    \discussion{7016}
+    \uses{def:mpu_finite_chain_operator_symmetry}
+    Let $\mathcal U_2$ be the bond-one Pauli-$Z$ qubit tensor. For $p\in[0,1]$,
+    let $\mathcal W(p)$ be the bond-eight diagonal range-three tensor whose
+    three-bit shift-register bond carries the local phase
+    $\exp(i\pi p\,\mathbf 1_{\sigma_x=1}+i\frac{\pi}{2}\sin(\pi p)\,
+        \mathbf 1_{\sigma_{x-3}=1\wedge\sigma_x=1})$, and let $\mathcal S$ be the
+    finite-chain operator symmetry imposed at all positive lengths $N>0$ by
+    $\mathcal S_N(X)=\exp(i\,d(X,P_N)/(1+d(X,P_N)))X$, where $P_N$ is the
+    compact image of $p\mapsto U^{(N)}(\mathcal W(p))$.
+\end{definition}
+
+\begin{lemma}[Refutation of the unblocked forward path criterion for general symmetries]
+    \label{lem:mpu_symmetry_path_criterion_counterexample}
+    \lean{MPOTensor.isMPUSimple_pauliZTensor,
+        MPOTensor.pauliZTensor_exists_canonicalFormII,
+        MPOTensor.isMPU_rangeThreeDiagonalPath,
+        MPOTensor.continuous_rangeThreePathSymmetry_action,
+        MPOTensor.rangeThreePathSymmetry_mem_unitaryGroup,
+        MPOTensor.strictlyEquivalentUnderSymmetry_rangeThreePathSymmetry,
+        MPOTensor.strictlyEquivalentUnderSymmetry_blockOp_two_rangeThreePathSymmetry,
+        MPOTensor.rangeThreeDiagonalPath_eq_zero_or_one_of_twoSiteCircuit,
+        MPOTensor.not_exists_unblocked_gate_path_rangeThreePathSymmetry,
+        MPOTensor.exists_counterexample_unblocked_symmetry_path_criterion}
+    \leanok
+    \discussion{7016}
+    \uses{def:mpu_range_three_path_symmetry,def:strictly-equivalent-symmetry,def:mpu_finite_chain_operator_symmetry,SF}
+    There exist simple canonical-form-II tensors $\mathcal U_1,\mathcal U_2$ on
+    $\mathbb C^2$ and a finite-chain operator symmetry $\mathcal S$ imposed at
+    all positive chain lengths, whose action at every length is continuous and
+    preserves the unitary group, such that $\mathcal U_1$ and $\mathcal U_2$
+    are strictly equivalent under $\mathcal S$ (and their two-site blocks are
+    strictly equivalent under $\mathcal S$ blocked two sites), yet no
+    continuous families of unitary standard-form gates $u(p),v(p)$ on pairs of
+    qubits (of any intermediate ranks $\ell,r$) join standard forms of the
+    two-site blocks of $\mathcal U_1$ and $\mathcal U_2$ while keeping every
+    generated MPU invariant under $\mathcal S$ blocked two sites. See
+    \cite{gap:mpu_symmetry_path_criterion_blocking}.
+    % Source context: paper_v2.tex 1369--1379.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:mpu_range_three_path_symmetry,def:strictly-equivalent-symmetry,SF}
+    Take the bond-one identity tensor $\mathcal U_1$ ($I$) and Pauli-$Z$
+    tensor $\mathcal U_2$ ($Z$), which are both simple and in canonical form
+    II. Join them through the continuous bond-eight diagonal range-three MPU
+    path $\mathcal W(p)$ of Definition~\ref{def:mpu_range_three_path_symmetry},
+    whose length-$N$ periodic operator is diagonal with entries
+    \begin{align}
+        U^{(N)}(p)_{\sigma,\sigma}
+         & =\prod_{x\in\mathbb Z_N}
+        \exp\!\Bigl(i\pi p\,\mathbf 1_{\sigma_x=1}
+        +i\frac{\pi}{2}\sin(\pi p)\,\mathbf 1_{\sigma_{x-3}=1\wedge\sigma_x=1}\Bigr).
+    \end{align}
+    At $p\in\{0,1\}$ the distance-three phase vanishes, and conjugating the
+    resulting three-bit shift register by the $8\times8$ Walsh--Hadamard
+    matrix makes it level-triangular with level-diagonal part equal to
+    $\mathcal U_1$ or $\mathcal U_2$ padded to bond dimension~$8$, joining
+    each endpoint through tensors with identical positive-length operators.
+    The path-image symmetry $\mathcal S$ of
+    Definition~\ref{def:mpu_range_three_path_symmetry} is continuous, preserves
+    unitarity, and fixes a nonzero operator if and only if it belongs to
+    $P_N$, giving strict equivalence.
+
+    On five two-site blocks ($10$ qubits), any unblocked two-layer
+    standard-form circuit $U=V_{\mathrm{shift}}U_{\mathrm{unshift}}$
+    propagates site~$0$ only into $\{9,0,1,2\}$, disjoint from site~$3$. Thus
+    $(UX_0U^\dagger)_{\ket{000b0\dots0},\ket{100b0\dots0}}$ is independent
+    of $b\in\{0,1\}$. Evaluating this identity on $U^{(10)}(q)$ forces
+    $\exp(-i\frac{\pi}{2}\sin(\pi q))=1$, hence $q\in\{0,1\}$. By
+    connectedness of $[0,1]$, no continuous unblocked symmetric gate path can
+    join $U^{(10)}(0)=I$ to $U^{(10)}(1)=Z^{\otimes 10}$.
+\end{proof}
+
+\begin{lemma}[Unblocked path criterion for conjugation when one rank is odd]
+    \label{lem:mpu_conjugation_odd_rank_unblocked_path_criterion}
+    \lean{MPOTensor.exists_real_gate_path_of_det_mul_eq,
+        MPOTensor.StrictlyEquivalentUnderSymmetry.exists_unblocked_conjugation_gate_path_of_odd,
+        MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_exists_unblocked_gate_path_of_odd}
+    \leanok
+    \discussion{7016}
+    \uses{conjphs,lem:mpu_symmetry_path_criterion_reverse,lem:mpu_orthogonal_gate_interpolation}
+    Let $W_1,W_2$ be tensors on pairs of sites in canonical form whose MPUs
+    are invariant under complex conjugation, with standard-form gates
+    $u_i,v_i$ of the same ranks $\ell,r$, one of them odd. Then $W_1$ and
+    $W_2$ are strictly equivalent under complex conjugation if and only if
+    there exist continuous families of unitary gates $u(p),v(p)$ on pairs of
+    original sites joining standard forms of $W_1$ and $W_2$ through
+    conjugation-invariant MPUs (without additional blocking). See
+    \cite{gap:mpu_symmetry_path_criterion_blocking}.
+    % Source context: paper_v2.tex 1369--1379 and 1406--1446.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{conjphs,lem:mpu_symmetry_path_criterion_reverse,thm:mpu_conjugation_odd_rank_if}
+    The ``if'' direction is Lemma~\ref{lem:mpu_symmetry_path_criterion_reverse}.
+    Conversely, strict equivalence under conjugation fixes the one-site
+    determinant and hence $\det(u_1v_1)=\det(u_2v_2)$ by Theorem~\ref{conjphs}.
+    As in Lemma~\ref{thm:mpu_conjugation_odd_rank_if}, gauging both standard
+    forms to real gates and matching the individual gate determinants produces
+    continuous families of real unitary gates joining standard forms of $W_1$
+    and $W_2$ through conjugation-invariant MPUs.
 \end{proof}
 
 \begin{lemma}[The determinant on one standard-form site]
@@ -2326,12 +2444,16 @@
         \det(v_1) & =\det(v_2).
     \end{align}
     The ``if'' direction is
-    Lemma~\ref{thm:mpu_conjugation_even_rank_if}. The ``only if'' direction
-    uses the forward direction of Lemma~\ref{lem:equivalent-symmetry}, which
-    is available only after blocking, where the determinant invariants are
-    trivial; the determinant of the MPU on one site
-    (Lemma~\ref{lem:mpu_conjugation_one_site_determinant}) gives only the
-    product $\det(u_i)\det(v_i)$; see
+    Lemma~\ref{thm:mpu_conjugation_even_rank_if}. For the ``only if''
+    direction, strict equivalence of two-site blocks unconditionally preserves
+    the Case~I/II class and the product $\det(u_i)\det(v_i)$
+    (Lemmas~\ref{lem:mpu_conjugation_one_site_determinant}
+    and~\ref{lem:mpu_conjugation_even_rank_gate_path_iff}), while the separate
+    determinants $\det(u_i)$ and $\det(v_i)$ are equivalent to the existence
+    of an unblocked conjugation-invariant gate path
+    (Lemma~\ref{lem:mpu_conjugation_even_rank_gate_path_iff}); the forward
+    direction of Lemma~\ref{lem:equivalent-symmetry} for complex conjugation
+    at even ranks remains open, see
     \cite{gap:mpu_symmetry_path_criterion_blocking}.
     % Source lines: paper_v2.tex 1464--1546.
 \end{theorem}
@@ -2384,6 +2506,45 @@
     $J(u)=\pm1$. Locally, $x$ and $y$ are read off continuously from entries of
     $\overline uu^\dagger$, so $J(u(p))$ is continuous in $p$, hence constant.
     No continuous choice of $x(p),y(p)$ along the whole path is needed.
+\end{proof}
+
+\begin{lemma}[Gate-path characterization and strict case invariance for even ranks]
+    \label{lem:mpu_conjugation_even_rank_gate_path_iff}
+    \lean{MPOTensor.exists_unblocked_conjugation_gate_path_iff_same_case_and_det_eq_of_even,
+        MPOTensor.same_case_of_strictlyEquivalentUnderSymmetry_blockOp_two_conjugation}
+    \leanok
+    \discussion{7019}
+    \uses{lem:mpu_conjugation_gate_path_determinants,thm:mpu_conjugation_even_rank_if,cor:equiv-under-conjugation}
+    Let $\mathcal U_1,\mathcal U_2$ be simple conjugation-invariant tensors in
+    canonical form~II whose two-site blocks are strictly equivalent under
+    complex conjugation; then their standard forms lie in the same case of
+    Lemma~\ref{corconj}. For any tensors $W_1,W_2$ on pairs of sites
+    with standard-form gates $u_i,v_i$ of equal even ranks $r,\ell$ in the
+    orthogonal or symplectic normal form of Lemma~\ref{corconj}, there exist
+    unblocked continuous families of unitary gates $u(p),v(p)$ joining
+    standard forms of $W_1$ and $W_2$ through conjugation-invariant MPUs if
+    and only if $(u_1,v_1)$ and $(u_2,v_2)$ lie in the same case and satisfy
+    $\det(u_1)=\det(u_2)$ and $\det(v_1)=\det(v_2)$. See
+    \cite{gap:mpu_symmetry_path_criterion_blocking}.
+    % Source context: paper_v2.tex 1480--1546.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:mpu_conjugation_gate_path_determinants,thm:mpu_conjugation_even_rank_if,cor:equiv-under-conjugation}
+    Strict equivalence of the two-site blocks under conjugation yields
+    equivalence under the conjugation symmetry family with blocking length two
+    and trivial ancillas, so Lemma~\ref{cor:equiv-under-conjugation} forces
+    the same case. For the gate-path equivalence, the ``if'' direction
+    interpolates the real or symplectic gates as in
+    Lemma~\ref{thm:mpu_conjugation_even_rank_if}. Conversely, along any
+    continuous conjugation-invariant gate path joining standard forms
+    $(u(0),v(0))$ and $(u(1),v(1))$ of $W_1$ and $W_2$, the endpoint gates are
+    related to $(u_i,v_i)$ by local unitary gauges $a_i\otimes b_i$. Those
+    gauges preserve both the Case~I/II branch and the gauge-invariant
+    quantities $J(u(0))=\det(u_1)$, $J(u(1))=\det(u_2)$, $J'(v(0))=\det(v_1)$,
+    and $J'(v(1))=\det(v_2)$, which are constant along the path by
+    Lemma~\ref{lem:mpu_conjugation_gate_path_determinants}.
 \end{proof}
 
 \begin{lemma}[Strict conjugation equivalence for even source ranks, the ``if'' direction]

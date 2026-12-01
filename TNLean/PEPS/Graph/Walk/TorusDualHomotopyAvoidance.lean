@@ -30,11 +30,13 @@ collar construction in the proof of Theorem 6.9, local source lines 1935–1990
 and 2174–2214.
 
 **Scope restriction (full swept support and simply connected forbidden cells):**
-Homotopy classification allows every primal vertex as a square-move support;
+Homotopy classification here allows every primal vertex as a square-move support;
 walk and physical-bond avoidance require both torus periods to be at least
 three and simple connectedness of the forbidden closed-cell realization (or of
 the computed four-corner dual plaquette collar). Restricted-support homotopy
-classification and non-simply-connected avoidance remain open; see
+classification and non-simply-connected obstructions are treated separately in
+`TorusDualPresentation`, `TorusDualHomotopyDecision`, and
+`TorusAnnularFluxObstruction`; see
 `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
 

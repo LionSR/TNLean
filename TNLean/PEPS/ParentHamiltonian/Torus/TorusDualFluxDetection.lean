@@ -27,9 +27,12 @@ Source: SCP10, arXiv:1001.3807, Definition 6.13, Lemma 6.14, and Theorem 6.15,
 local source lines 2174–2267. Holonomy statements use actual native bond
 labels; graph measurement statements require both torus periods at least three.
 
-**Scope restriction (regular insertions and simple-graph tori):** See
-`docs/paper-gaps/scp10_dual_flux_string_deformation.tex` for the distinction
-from unrestricted source wording and arbitrary open-boundary geometries.
+**Scope restriction (regular insertions and simple-graph tori):** Torus
+simple-graph measurement statements require `width ≥ 3` and `height ≥ 3`;
+genuine open-boundary square-lattice deformation and detection (valid for all
+`W, H ≥ 1`) live in `SquareOpenFluxDeformation.lean` and
+`SquareOpenFluxDetection.lean`. See
+`docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
 
 noncomputable section
@@ -217,5 +220,101 @@ theorem IsGIsometric.exists_torusDualFlux_clockwise_cutMeasurement
       exact E.injective.eq_iff
     simpa only [torusBondPlaquetteHolonomy_torusDualFluxLabels, he] using
       hQact (torusDualFluxLabels g p) (E C)
+
+/-- Two dual flux strings with distinct clockwise holonomy conjugacy classes at
+a plaquette `q` have nonzero and distinct four-spin normalized reduced densities
+at `q`, and their actual physical states are not scalar multiples of each other.
+Source: SCP10, Lemma 6.14 and Theorem 6.15, lines 2199–2267. -/
+theorem IsGIsometric.torusDualFlux_plaquette_density_ne_of_holonomy_class_ne
+    {A : G → G → G → G → Fin d → ℂ}
+    (hA : IsGIsometric (torusLegRep (leftRegularMatrix G)) (siteMap A))
+    {g g' : G} {a b a' b' : X} (p : TorusDualPath a b) (p' : TorusDualPath a' b') (q : X)
+    (hc : ConjClasses.mk (torusBondPlaquetteHolonomy (torusDualFluxLabels g p) q) ≠
+      ConjClasses.mk (torusBondPlaquetteHolonomy (torusDualFluxLabels g' p') q)) :
+    let M := torusBondRegularPhysicalCutMatrix A (torusDualFluxLabels g p) (torusPlaquetteRegion q)
+    let N := torusBondRegularPhysicalCutMatrix A (torusDualFluxLabels g' p')
+      (torusPlaquetteRegion q)
+    M ≠ 0 ∧ N ≠ 0 ∧
+      (M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose) ≠
+        (N * N.conjTranspose).trace⁻¹ • (N * N.conjTranspose) ∧
+      ∀ c : ℂ, M ≠ c • N := by
+  obtain ⟨Q, _, _, _, hQ⟩ := hA.exists_torusDualFlux_clockwise_cutMeasurement q
+  let C := some (ConjClasses.mk (g ^ (torusPointMass a q - torusPointMass b q)))
+  have hM : torusBondRegularPhysicalCutMatrix A (torusDualFluxLabels g p)
+      (torusPlaquetteRegion q) ≠ 0 :=
+    hA.torusDualFlux_cutMatrix_ne_zero g p (torusPlaquetteRegion q)
+  have hN : torusBondRegularPhysicalCutMatrix A (torusDualFluxLabels g' p')
+      (torusPlaquetteRegion q) ≠ 0 :=
+    hA.torusDualFlux_cutMatrix_ne_zero g' p' (torusPlaquetteRegion q)
+  have hQM : Q C * torusBondRegularPhysicalCutMatrix A (torusDualFluxLabels g p)
+      (torusPlaquetteRegion q) =
+      torusBondRegularPhysicalCutMatrix A (torusDualFluxLabels g p) (torusPlaquetteRegion q) := by
+    simpa only [C, ite_true] using hQ g a b p C
+  have hc' : ConjClasses.mk (g ^ (torusPointMass a q - torusPointMass b q)) ≠
+      ConjClasses.mk (g' ^ (torusPointMass a' q - torusPointMass b' q)) := by
+    simpa only [torusBondPlaquetteHolonomy_torusDualFluxLabels] using hc
+  have hQN : Q C * torusBondRegularPhysicalCutMatrix A (torusDualFluxLabels g' p')
+      (torusPlaquetteRegion q) = 0 := by
+    simpa only [C, Option.some.injEq, ite_eq_right hc'] using hQ g' a' b' p' C
+  refine ⟨hM, hN, ?_, ?_⟩
+  · intro he
+    have ht : (torusBondRegularPhysicalCutMatrix A (torusDualFluxLabels g p)
+        (torusPlaquetteRegion q) *
+        (torusBondRegularPhysicalCutMatrix A (torusDualFluxLabels g p)
+          (torusPlaquetteRegion q)).conjTranspose).trace ≠ 0 :=
+      mt Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp hM
+    have hmul := congrArg (fun K => Q C * K) he
+    rw [Matrix.mul_smul, Matrix.mul_smul, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
+      hQM, hQN, Matrix.zero_mul, smul_zero] at hmul
+    exact hM (Matrix.self_mul_conjTranspose_eq_zero.mp
+      ((smul_eq_zero.mp hmul).resolve_left (inv_ne_zero ht)))
+  · intro c hEq
+    have hmul := congrArg (fun K => Q C * K) hEq
+    rw [hQM, Matrix.mul_smul, hQN, smul_zero] at hmul
+    exact hM hmul
+
+/-- **Endpoint immobility (local measurement and physical state separation):**
+for any regular `G`-isometric torus tensor (`width, height ≥ 3`) and any
+nonidentity flux `g ≠ 1`, an open dual string `p : a → b` (`a ≠ b`) cannot have
+its endpoints moved away without changing the four-spin reduced density at any
+unshared endpoint plaquette, and hence changing the physical PEPS ray itself.
+Source: SCP10, Lemma 6.14 ("Since according to the following theorem, endpoints
+can be measured, there also cannot be any other way to move them away without
+acting on the physical system"), lines 2199–2214. -/
+theorem IsGIsometric.torusDualFlux_endpoint_immobile
+    {A : G → G → G → G → Fin d → ℂ}
+    (hA : IsGIsometric (torusLegRep (leftRegularMatrix G)) (siteMap A))
+    {g g' : G} (hg : g ≠ 1) {a b a' b' : X} (hab : a ≠ b)
+    (p : TorusDualPath a b) (p' : TorusDualPath a' b') (q : X)
+    (hq : (q = a ∨ q = b) ∧ (a' = b' ∨ (q ≠ a' ∧ q ≠ b'))) :
+    let M := torusBondRegularPhysicalCutMatrix A (torusDualFluxLabels g p) (torusPlaquetteRegion q)
+    let N := torusBondRegularPhysicalCutMatrix A (torusDualFluxLabels g' p')
+      (torusPlaquetteRegion q)
+    (M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose) ≠
+      (N * N.conjTranspose).trace⁻¹ • (N * N.conjTranspose) ∧
+    ∀ c : ℂ,
+      torusDualFluxState (leftRegularMatrix G) (fun _ => A) g p ≠
+        c • torusDualFluxState (leftRegularMatrix G) (fun _ => A) g' p' := by
+  have hpq : torusBondPlaquetteHolonomy (torusDualFluxLabels g p) q ≠ 1 := by
+    rcases hq.1 with rfl | rfl
+    · rw [torusBondPlaquetteHolonomy_torusDualFluxLabels_source g p hab]
+      exact hg
+    · rw [torusBondPlaquetteHolonomy_torusDualFluxLabels_target g p hab]
+      exact inv_ne_one.mpr hg
+  have hp'q : torusBondPlaquetteHolonomy (torusDualFluxLabels g' p') q = 1 := by
+    rcases hq.2 with rfl | ⟨hqa', hqb'⟩
+    · exact torusBondPlaquetteHolonomy_torusDualFluxLabels_loop g' p' q
+    · exact torusBondPlaquetteHolonomy_torusDualFluxLabels_of_ne g' p' q hqa' hqb'
+  have hc : ConjClasses.mk (torusBondPlaquetteHolonomy (torusDualFluxLabels g p) q) ≠
+      ConjClasses.mk (torusBondPlaquetteHolonomy (torusDualFluxLabels g' p') q) := by
+    rw [hp'q, ne_eq, ConjClasses.mk_eq_mk_iff_isConj, isConj_one_left]
+    exact hpq
+  obtain ⟨_, _, hdens, hcut⟩ :=
+    hA.torusDualFlux_plaquette_density_ne_of_holonomy_class_ne p p' q hc
+  refine ⟨hdens, fun c hstate => hcut c ?_⟩
+  ext σ τ
+  have hval := congrFun hstate (assembleRegionσ (torusPlaquetteRegion q) σ τ)
+  simpa only [torusBondRegularPhysicalCutMatrix, torusDualFluxState,
+    Matrix.smul_apply, Pi.smul_apply, smul_eq_mul] using hval
 
 end TNLean.PEPS

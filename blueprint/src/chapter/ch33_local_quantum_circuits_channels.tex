@@ -318,6 +318,33 @@ change the local dimension act on single sites.
     The depths add.
 \end{proof}
 
+\begin{lemma}[Blocking preserves uniform local dimension bounds]
+    \label{lem:qc_regrouped_bounded_protocol}
+    \uses{lem:qc_regrouped_protocol,def:qc_dimension_bounded_protocol}
+    \lean{QuantumCircuit.IsBoundedProtocol.block}
+    \leanok
+    Let $\Gamma$ be blocked into $\Gamma'$ along a map $f$ with $r$
+    colors, and suppose every block preimage $f^{-1}(\{t\})$ has at most $k$
+    sites. If $\Psi$ is a $B$-dimension-bounded local channel protocol ($B\ge1$)
+    of depth at most $T$ on $\Gamma$, then its blocked conjugate
+    $\beta\circ\Psi\circ\beta^{-1}$ is a $B^k$-dimension-bounded protocol of
+    depth at most $rT$ on $\Gamma'$. In particular, on the ring of $Mk$ sites
+    grouped into $M$ blocks of $k$ consecutive sites, the blocked protocol is
+    $B^k$-dimension-bounded of depth at most $C(M)T$ ($2T$ for even $M$, $3T$
+    for odd $M$).
+\end{lemma}
+\begin{proof}
+    \uses{lem:qc_regrouped_protocol,lem:qc_product_register_encoding,thm:qc_encode_native_channel_layer}
+    \leanok
+    Each layer of $\Psi$ has input and output local bases of cardinalities in
+    $[1,B]$. Embed both into the single $B$-element alphabet $\{0,\dots,B-1\}$
+    (rather than the disjoint union of input and output bases) before splitting
+    into onsite families and the $r$ color classes of
+    Lemma~\ref{lem:qc_regrouped_protocol}. Every intermediate blocked basis has
+    size at most $\prod_{s\in f^{-1}(\{t\})} B\le B^k$, so induction along the
+    layers yields a $B^k$-bounded blocked protocol of depth at most $rT$.
+\end{proof}
+
 \begin{corollary}[An unblocked conversion followed by a blocked conversion]
     \label{cor:qc_unblocked_then_blocked_conversion}
     \uses{lem:qc_regrouped_protocol,lem:qc_local_channel_conversion_trans}

@@ -5,7 +5,7 @@
 \input{command}
 \title{Asymptotic Local Channel Conversion without Classical Feedforward}
 \author{}
-\date{2026-10-04}
+\date{2026-12-01}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -64,8 +64,9 @@ Proposition~2 (p.~8), the intersite gates act only on the physical qudits;
 the entanglement bound across a cut depends on their fixed dimension $d$,
 not on the number of onsite ancillas. Allowing one intersite layer to act
 on an arbitrarily enlarged local space does not by itself give a
-uniform-depth simulation in that convention. No such simulation or
-inclusion between the two asymptotic conversion relations is proved here.
+uniform-depth simulation in that convention; the formal separation for
+unbounded local dimensions and the bounded compilation into fixed-block
+\textit{QCcc} are established below in Section~5.
 
 \section{Blocking sites}
 In the proof of its classification theorem for matrix product states, the
@@ -108,9 +109,13 @@ conjugated channel on every input operator.\footnote{Formal
     \leanid{QuantumCircuit.Geometry.ringBlocking} in QICLean's
     \path{QICLean/Circuit/Compile/Block} and
     \path{QICLean/Circuit/Geometry/Ring}.}
-No bound on the regrouped local dimensions is carried; if every
-intermediate local dimension is at most $B$, the regrouped ones are at most
-$B^k$, but no statement records this.
+When the original protocol is $B$-dimension-bounded ($B\ge1$) and every block
+preimage has at most $k$ sites, encoding intermediate layers into the single
+$B$-element alphabet preserves sharpness of the regrouped dimension bound at
+$B^k$ with depth at most $rT$ ($2T$ for even $M$ and $3T$ for odd
+$M$).\footnote{Formal declaration:
+    \leanid{QuantumCircuit.IsBoundedProtocol.block} in QICLean's
+    \path{QICLean/Circuit/Compile/Block}.}
 
 The resulting depth is at most $2T$ for even $M$ and $3T$ in general.
 The original gates whose left sites belong to one block are composed into
@@ -126,34 +131,41 @@ blocked conversion of depth at most $U$ composes with depth bound $2T+U$
 for even $M$, or $3T+U$ in general.\footnote{Formal declaration:
     \leanid{QuantumCircuit.IsConversion.block_trans} in QICLean's
     \path{QICLean/Circuit/Compile/Block}.}
-This comparison implements grouping of an existing protocol. It supplies
-neither the reverse fixed-physical-port compiler nor the source's fixed
-number of classical-communication blocks, and does not prove the phase
-classification.
 
-\section{Remaining scope}
-The equivalence proved here belongs to the enlarged-site local-channel model.
-It is not identified with the source's phase equivalence or asserted to be
-a subclass at the same asymptotic depth. The classification asserting that
-every translation-invariant matrix product state belongs to the trivial
-source phase is not obtained. Finite adaptive channels on arbitrary input
-operators and their additive-depth composition are now available separately,
-as described in~\cite{gap:psc21_adaptive_channel_round_scope}. They are not
-included in the non-feedforward asymptotic relation formalized here.
-
-The remaining source comparison needs a decomposition into a fixed number
-of \textit{QCcc} blocks, with that number independent of system size. Each
-block must satisfy the source's internal measurement/control order and
-one-measurement-per-site rule. The finite adaptive tree does not record this
-decomposition: counting its individual instrument steps would not express
-the source condition. The comparison must also distinguish fixed-dimensional
-physical qudits from onsite ancillas and control the intersite gate cost
-uniformly in the chain length. A proved simulation bound or explicit
-restrictions on intermediate dimensions could supply this resource comparison.
-Once those source-model depth bounds are established, trace-norm contractivity
-supplies the same error estimate. The separate restrictions of the
-matrix-product-state classification are recorded
-in~\cite{gap:psc21_mps_classification_scope}.
+\section{Resolution of the resource comparison}
+The comparison between the enlarged-site local-channel model and the source's
+fixed-physical-port \textit{QCcc} phase relation is now formally resolved in
+QICLean:
+\begin{enumerate}
+    \item \emph{Separation without a uniform dimension bound.} By
+          \leanid{QuantumCircuit.not_exists_uniform_portRing_depth_bound}
+          (\path{QICLean/Circuit/Compile/PortEntanglementSeparation}), for
+          every depth bound $T$ there is a depth-$1$ enlarged-site ring
+          protocol preparing a Bell pair of cut Schmidt rank $d^{4T}+1$, which
+          exceeds the cut Schmidt-rank capacity $d^{4T}$ of any depth-$T$
+          port-ring circuit with physical ports of dimension at most $d$
+          (\leanid{QuantumCircuit.Circuit.cutSchmidtRank_portRing_le}). Thus
+          unrestricted enlarged-site protocols cannot be simulated uniformly on
+          fixed physical ports.
+    \item \emph{Fixed-block \textit{QCcc} phase equivalence and bounded
+              embedding.} The source's fixed-block phase relation
+          \leanid{QuantumCircuit.IsQCccPhaseEquivalent} (with block count $k$
+          quantified before $N$, sequential one-measurement-per-site local
+          operations, and fixed port-dimension bound $d$) is formalized as an
+          equivalence relation in \path{QICLean/Circuit/Model/QCcc}
+          (\leanid{QuantumCircuit.isQCccPhaseEquivalent_equivalence}), and
+          every uniformly $B$-bounded asymptotic ring conversion compiles into
+          a $1$-block port-ring \textit{QCcc} asymptotic conversion at depth
+          overhead $2k$ ($B\le d^k$, $k\ge1$) via
+          \leanid{QuantumCircuit.exists_portRing_isQCccAsymptoticConversion_of_uniform_bound}
+          (\path{QICLean/Circuit/Compile/QCccPort}).
+\end{enumerate}
+The enlarged-site versus fixed-physical-port \textit{QCcc} comparison of
+\ghissue{8640} is therefore resolved; only the separate compilation of blocked
+gates into fewer than $2q^2$ nearest-neighbour gates on the original chain
+(Section~3) remains open in this note. The separate restrictions of the
+matrix-product-state classification remain
+recorded in~\cite{gap:psc21_mps_classification_scope}.
 
 \bibliographystyle{alpha}
 \bibliography{references}
