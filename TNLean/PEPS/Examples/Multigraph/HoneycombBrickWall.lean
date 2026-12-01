@@ -25,8 +25,7 @@ and one vertical bond anchored at every even-parity site (`honeycombUp`). For ev
 `width` and even `height ≥ 2` (including `width = 2` and `height = 2`, resolving the honeycomb
 section of `docs/paper-gaps/rmp_peps_examples_small_torus.tex`):
 
-* every site has exactly three incident labelled bond endpoints (`card_honeycombIncidentEndpoint`),
-  which are three distinct bonds whenever `width ≥ 2` (including `width = 2` or `height = 2`);
+* every site has exactly three incident labelled bond endpoints (`card_honeycombIncidentEndpoint`);
 * when `width` and `height` are both even, the multigraph is bipartite across `honeycombUp`
   (`honeycombLabelledBond_bipartite`);
 * for all `width ≥ 2` and even `height ≥ 2`, the multigraph is loop-free
@@ -269,8 +268,7 @@ def honeycombIncidentEndpointEquiv [Fact (Even height)] (v : TorusVertex width h
 
 /-- Source: arXiv:2011.12127, Section IV, line 1445.
 For every positive `width` and even `height ≥ 2`, every site of the brick-wall honeycomb
-multigraph has exactly three incident labelled bond endpoints (three distinct bonds for
-`width ≥ 2`, including `width = 2` and `height = 2`). -/
+multigraph has exactly three incident labelled bond endpoints. -/
 theorem card_honeycombIncidentEndpoint [Fact (Even height)] (v : TorusVertex width height) :
     Fintype.card (IncidentEndpoint (honeycombLabelledBondTail (width := width) (height := height))
       honeycombLabelledBondHead v) = 3 := by
