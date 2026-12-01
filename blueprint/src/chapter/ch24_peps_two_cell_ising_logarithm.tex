@@ -68,6 +68,21 @@
     Taking logarithms proves the strict inequality.
 \end{proof}
 
+\begin{lemma}[Two-spin coefficient of one eliminated-spin factor]
+    \label{lem:peps_two_spin_single_ising_factor}
+    \lean{TNLean.PEPS.pairCoefficient_fourSpinLogCosh}
+    \leanok
+    \uses{def:peps_two_cell_ising_weight}
+    The average of $z_1z_2 L_a(z)$ over the sixteen binary configurations
+    is $\log\cosh(4a)/8$.
+\end{lemma}
+\begin{proof}\leanok
+    The two constant-sign configurations contribute $2\log\cosh(4a)$
+    before normalization. The eight configurations with $|u|=2$ have
+    four positive and four negative values of $z_1z_2$. The remaining
+    configurations have $u=0$.
+\end{proof}
+
 \begin{definition}[Even-orbit expectation]
     \label{def:peps_even_ising_orbit_expectation}
     \lean{TNLean.PEPS.evenOrbitExpectation}

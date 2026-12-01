@@ -96,6 +96,64 @@ strip has two boundary cycles and requires a choice of distance between
 them and a fixed flux. The rectangle proof alone gives no separate-rim
 factorization or equivalence with a bulk gap.
 
+## Long rectangles and the perimeter metric
+
+The same graph-distance telescoping gives an exact ambient-distance interaction
+on every rectangle when $q<1$. A radius-$r$ term has ambient diameter at most
+$2r$, and each side has at most $2r+1$ possible centers whose terms reach a given
+leg. This bounds the ambient exponential norm independently of the aspect ratio.
+
+Write $W$ for the shorter side in black-cell units. Keep $h_{i,0}$ and only
+increments with $1\le r\le\lfloor(W-1)/4\rfloor$. Two points of a retained
+support have coordinate distance at most $2r<W$, so they cannot lie on
+opposite sides. On the same or adjacent sides their perimeter distance equals
+their coordinate distance. The retained interaction therefore has a uniform
+perimeter exponential norm, while the tail has operator norm at most
+
+$$
+  |\partial R|\,\frac{q^{\lfloor(W-1)/4\rfloor+1}}{p_*(1-q)^2}
+   \le C_a |\partial R| e^{-c_a W}.
+$$
+
+The supported log of the normalized approximating Gibbs state has at most
+twice this error, since the log partition functions differ by at most the
+Hamiltonian error. At zero coupling the approximation is exact.
+
+For a row of $L$ black cells put $n_i,s_i$ on the two long sides and $l,r$ on
+the ends. The $L-1$ horizontal shared spins sum independently. Up to a scalar,
+
+$$
+ \log W_R=a[l(n_1+s_1)+r(n_L+s_L)]
+  +\sum_{i=1}^{L-1}\log[2\cosh(a(n_i+s_i+n_{i+1}+s_{i+1}))].
+$$
+
+The sign-weighted average of one factor against its two same-column signs is
+$\log\cosh(4a)/8$. At an interior column $j$, its two adjacent factors are
+the only contributions. Thus the $n_js_j$ coefficient of $\log W_R$ is exactly
+$\log\cosh(4a)/4$, independently of $L$. A central pair is at perimeter
+distance $d_j=\min(2j,2(L+1-j))$. Every term contributing to that coefficient
+contains both legs. This holds for the even-orbit expectation of a quantum
+interaction because a proper-support term has no orbit cross entries.
+For a proposed supported Hamiltonian with exponential norm $B_\mu$, its
+coefficient is at most $B_\mu e^{-\mu d_j}$ in absolute value. Its operator-norm
+error on the active logarithm, even after a scalar adjustment, is at least
+$\log\cosh(4a)/4-B_\mu e^{-\mu d_j}$.
+
+An injective check uses $A=\exp(aZ_NZ_S/2)$ with identity on the horizontal
+legs. The columns decouple. Summing each vertical Ising chain of $W$ sites
+gives an exact cross-width coupling $J_W=\operatorname{arctanh}((\tanh a)^W)$
+on each column, with the other cut legs free. Choose $m$ central columns
+at perimeter distance at least $d$ between their ends. Fair independent top
+signs, copied to the bottom with either equal or opposite sign, give two test
+laws; use independent signs elsewhere. A term contributes to their expectation
+difference only if it contains an entire marked pair. Thus every perimeter
+interaction of exponential norm $B_\mu$ has modular error at least
+$m(|J_W|-B_\mu e^{-\mu d})$. The factor $m$ can grow proportionally to $L$.
+On matched bonds the canonical parent is similar to independent column
+heat-bath dynamics, while each mismatch costs at least one. At most two
+neighbors influence a vertical update, giving gap at least
+$1-2\tanh|a|$ whenever this is positive.
+
 ## What the two-tensor logarithm detects
 
 Write the six open spins of two horizontal sites as $l,n,s,r,N,S$.

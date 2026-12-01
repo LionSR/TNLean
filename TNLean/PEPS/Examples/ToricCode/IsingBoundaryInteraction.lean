@@ -105,6 +105,18 @@ theorem spinParitySum_fourSpinLogCosh (a : ℝ) :
   ring_nf
 
 
+/-- The normalized two-spin coefficient of a single four-neighbor factor.
+Two consecutive factors meet an interior column of a height-one strip. -/
+theorem pairCoefficient_fourSpinLogCosh (a : ℝ) :
+    (∑ s : Fin 4 → Bool, isingSpinSign (s 0) * isingSpinSign (s 1) *
+      fourSpinLogCosh a s) / 16 = Real.log (Real.cosh (4 * a)) / 8 := by
+  rw [← Equiv.sum_comp fourSpinsEquiv (fun s =>
+    isingSpinSign (s 0) * isingSpinSign (s 1) * fourSpinLogCosh a s)]
+  simp only [Fintype.sum_prod_type, Fintype.sum_bool, fourSpinsEquiv_apply,
+    fourSpinLogCosh, Fin.sum_univ_four]
+  norm_num [isingSpinSign]
+  ring_nf
+
 /-- A nonzero real Ising coupling always creates a strictly negative four-spin
 coefficient in the log weight of its four neighbors. -/
 theorem spinParitySum_fourSpinLogCosh_neg {a : ℝ} (ha : a ≠ 0) :

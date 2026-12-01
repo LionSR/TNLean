@@ -62,6 +62,22 @@ def check_toric_pair(amplitude):
         assert signed_product < 1
 
 
+def check_strip_coefficient(length, squared):
+    """Compute exp(4**length times the central pair coefficient) exactly."""
+    nconfig = 4**length
+    middle = length // 2
+    signed_product = Fraction(1)
+    for cut in signs(2*length):
+        columns = [cut[2*i] + cut[2*i+1] for i in range(length)]
+        weight = squared**(columns[0] + columns[-1])
+        for left, right in zip(columns, columns[1:]):
+            field = left + right
+            weight *= squared**field + squared**-field
+        signed_product *= weight ** (cut[2*middle] * cut[2*middle+1])
+    cosh4 = (squared**4 + squared**-4) / 2
+    assert signed_product == cosh4**(nconfig//4)
+
+
 def check_injective_region(cells, squared):
     """Sum the internal matched signs, retaining each cut half-edge separately."""
     incident = {}
@@ -88,9 +104,11 @@ def main():
     square = {(0, 0), (1, 0), (0, 1), (1, 1)}
     for amplitude in (Fraction(16, 17), Fraction(1), Fraction(17, 16)):
         check_toric_pair(amplitude)
+        for length in (3, 4):
+            check_strip_coefficient(length, amplitude**2)
         for cells in ({(0, 0)}, square - {(0, 0)}, square):
             check_injective_region(cells, amplitude**2)
-    print("Verified the two-site toric Gram and injective cut weights at three couplings.")
+    print("Verified the two-site toric Gram, strip coefficients, and injective cut weights.")
 
 
 if __name__ == "__main__":
