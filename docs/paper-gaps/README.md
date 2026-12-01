@@ -138,19 +138,17 @@ For the two-dimensional PEPS examples of arXiv:2011.12127, Appendix A:
   bond, gives GHZ states on diagonal loops rather than the plaquette state,
   and that the plaquette state follows when each bond identifies the pair
   `(a, b)` at one end with `(b, a)` at the other.
-- `rmp_peps_czx_boundary_chain.tex` records the actual physical boundary
-  identification for CZX regions on tori of width and height at least three:
-  originally for positive proper bounded rectangles and now for all simple
-  dual-boundary regions (`SimpleDualBoundary`, including nonrectangular regions
-  such as the perimeter-8 L-shape witness `czxLShape` in
-  `CZXSimpleRegionBoundary.lean`, `CZXSimpleRegionSupport.lean`,
-  `CZXSimpleRegionDensity.lean`, `CZXSimpleRegionLShape.lean`). The
-  incident-only contraction has a faithful effective plaquette-spin basis,
-  intertwines the physical symmetry with the printed CZX operator, and has the
-  same support as the actual reduced density, of rank `2^P` even after trace
-  normalization; two-site boundary blocking gives a `ℤ₂` representation with
-  nonzero anomaly class. Nonzero spectral values, entropy, isometric
-  normalization, and multi-component or self-touching boundaries remain open.
+- `rmp_peps_czx_boundary_chain.tex` (resolved) records the physical boundary
+  identification for CZX regions on tori of width and height at least three
+  across `CZXSimpleRegion*.lean`, `CZXArbitraryRegionDensity.lean`, and
+  `CZXCylinderBoundary.lean`: exact arbitrary-region reduced density
+  `ρ_R^norm = 2^(-|∂_plaq R|) P_R`, isometric boundary-to-bulk embedding
+  `V_Rᴴ V_R = 1`, flat entanglement spectrum and exact Rényi/von Neumann
+  entropies `|∂_plaq R| log 2`, arbitrary-region on-site symmetry intertwining,
+  non-checkerboard open-region support equality (with explicit checkerboard
+  corner separation `czxCheckerboardCorner`), disjoint-union factorization,
+  full-width cylinder double-chain anomalous boundary symmetry
+  `O_W(A) ⊗ O_W(A)`, and `2 × 2` plaquette parent-Hamiltonian uniqueness.
 - `rmp_peps_quantum_double_g_isometry.tex` records that the formal notions of
   `G`-injectivity and `G`-isometry of arXiv:1001.3807 take the representation
   as a parameter and allow a positive factor in the isometry, because the
