@@ -1317,6 +1317,440 @@ primal corners.
     open-$7\times7$ perimeter yields~(4).
 \end{proof}
 
+\begin{definition}[Open-square cell realization, dual walk embedding, and incident collar]%
+    \label{def:peps_square_dual_avoidance_geometry}
+    \lean{TNLean.PEPS.squareCellRealization,
+        TNLean.PEPS.squareDualPathGraphWalk,
+        TNLean.PEPS.squareIncidentDualPlaquettes}
+    \leanok
+    \uses{def:peps_square_dual_homotopy}
+    For any finite subset $A$ of the open $m\times n$ grid
+    $\{0,\dots,m-1\}\times\{0,\dots,n-1\}$, define its planar closed-cell
+    realization
+    \begin{align}
+        P_A = \bigcup_{(x,y)\in A}\bigl((x,y)+[-\tfrac{1}{2},\tfrac{1}{2}]^2\bigr)
+        \subset \R^2.
+        \notag
+    \end{align}
+    Replacing each east, west, north, or south step of an open-square dual path
+    $p:a\to b$ by the corresponding edge of the $W\times H$ dual grid graph
+    produces its underlying graph walk $W(p)$. For a physical region
+    $R\subseteq\{0,\dots,W\}\times\{0,\dots,H\}$, its four-corner dual collar
+    $B(R)\subseteq\{0,\dots,W-1\}\times\{0,\dots,H-1\}$ is the set of interior
+    plaquettes having at least one of their four primal corners in $R$.
+\end{definition}
+
+\begin{lemma}[Connected complement of a strictly interior simply connected region]%
+    \label{lem:peps_square_compl_connected}
+    \lean{TNLean.PEPS.squareLatticeGraph_compl_connected_of_isSimplyConnected}
+    \leanok
+    \uses{def:peps_square_dual_avoidance_geometry}
+    Let $F$ be a finite subset of $\{0,\dots,m-1\}\times\{0,\dots,n-1\}$ whose
+    elements all satisfy $0<x<m-1$ and $0<y<n-1$. If $P_F$ is simply connected,
+    then the induced four-neighbor grid graph on the complement $F^c$ is
+    connected.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_integer_cell_exterior_connected}
+    Viewing $F$ inside $\Z^2$, simple connectedness of $P_F$ implies by
+    Lemma~\ref{thm:peps_integer_cell_exterior_connected} that the integer
+    complement $\Z^2\setminus F$ is four-neighbor connected. Every
+    $u\in F^c$ therefore connects to $(-1,0)\notin\{0,\dots,m-1\}\times
+        \{0,\dots,n-1\}$ by an integer walk avoiding $F$; truncating this walk at
+    its first visit to the outer frame $\{x=0\}\cup\{x=m-1\}\cup\{y=0\}\cup
+        \{y=n-1\}$ stays in $F^c$. Because $F$ is disjoint from all four outer
+    sides, every frame vertex connects along the outer rows and columns to
+    $(0,0)\in F^c$, so all vertices of $F^c$ lie in one connected component.
+\end{proof}
+
+\begin{lemma}[Simple avoiding open-square detour from complement reachability]%
+    \label{lem:peps_square_dual_avoiding_reachable}
+    \lean{TNLean.PEPS.exists_squareDualPath_avoiding_of_reachable}
+    \leanok
+    \uses{def:peps_square_dual_avoidance_geometry}
+    Let $F$ be a finite set of interior plaquettes on the open
+    $(W+1)\times(H+1)$ square lattice, and let $a,b\notin F$ be reachable from
+    each other in the induced dual grid graph on $F^c$. Then there exists an
+    open-square dual path $q:a\to b$ whose underlying graph walk $W(q)$ visits
+    no plaquette twice and avoids every plaquette in $F$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:peps_square_dual_avoidance_geometry}
+    Extract a loop-free walk in the induced graph on $F^c$ from reachability,
+    embed it into the $W\times H$ dual grid graph, and decode each grid edge
+    step-by-step into an oriented dual step. The resulting path $q:a\to b$
+    inherits both the duplicate-free vertex list and avoidance of $F$.
+\end{proof}
+
+\begin{lemma}[Geometric avoiding-detour existence on the open square lattice]%
+    \label{lem:peps_square_dual_avoiding_isSimplyConnected}
+    \lean{TNLean.PEPS.exists_squareDualPath_avoiding_of_isSimplyConnected}
+    \leanok
+    \uses{def:peps_square_dual_avoidance_geometry}
+    Let $F\subseteq\{0,\dots,W-1\}\times\{0,\dots,H-1\}$ satisfy
+    $0<x<W-1$ and $0<y<H-1$ for every $(x,y)\in F$, and assume $P_F$ is simply
+    connected. For every open-square dual path $p:a\to b$ with $a,b\notin F$,
+    there exists a dual path $q:a\to b$ such that $p\sim_{V_{\rm int}}q$,
+    $W(q)$ visits no plaquette twice, and every plaquette visited by $W(q)$
+    lies outside $F$ \cite[Lemma~6.14]{Schuch2010PEPS}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_square_compl_connected,
+        lem:peps_square_dual_avoiding_reachable,
+        lem:peps_square_dual_homotopy_complete}
+    Lemma~\ref{lem:peps_square_compl_connected} gives connectedness of the
+    induced dual complement $F^c$, so
+    Lemma~\ref{lem:peps_square_dual_avoiding_reachable} constructs a simple
+    dual path $q:a\to b$ avoiding $F$. Since $p$ and $q$ share both terminal
+    plaquettes on the open square lattice,
+    Lemma~\ref{lem:peps_square_dual_homotopy_complete} yields
+    $p\sim_{V_{\rm int}}q$.
+\end{proof}
+
+\begin{lemma}[Simple detour with zero crossings on incident bonds]%
+    \label{lem:peps_square_dual_zero_crossings_incident}
+    \lean{TNLean.PEPS.exists_squareDualPath_zero_crossings_on_incident}
+    \leanok
+    \uses{def:peps_square_dual_avoidance_geometry}
+    Let $R$ be a physical region on the open $(W+1)\times(H+1)$ square lattice
+    whose four-corner dual collar $B(R)$ lies strictly away from the four outer
+    plaquette rows and columns and has simply connected realization $P_{B(R)}$.
+    For every dual path $p:a\to b$ with $a,b\notin B(R)$, there exists a dual
+    path $q:a\to b$ satisfying $p\sim_{V_{\rm int}}q$, with duplicate-free
+    walk $W(q)$ disjoint from $B(R)$, whose signed horizontal and vertical
+    crossing counts vanish on every internal bond having at least one corner in
+    $R$ \cite[Lemma~6.14]{Schuch2010PEPS}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_square_dual_avoiding_isSimplyConnected}
+    Apply Lemma~\ref{lem:peps_square_dual_avoiding_isSimplyConnected} with
+    $F=B(R)$ to obtain $q$. Every single step of $q$ connects two plaquettes
+    outside $B(R)$, so all four corners of both plaquettes lie outside $R$;
+    its crossed primal bond therefore has neither vertex in $R$, and induction
+    along $q$ makes the total signed crossing count vanish on every bond
+    incident to $R$.
+\end{proof}
+
+\begin{lemma}[Interiority from a strictly interior dual collar]%
+    \label{lem:peps_square_interior_of_incident_interior}
+    \lean{TNLean.PEPS.squareInterior_of_incident_interior}
+    \leanok
+    \uses{def:peps_square_dual_avoidance_geometry,def:peps_square_dual_homotopy}
+    Let $W,H>0$ and let $R$ be a physical region on the open
+    $(W+1)\times(H+1)$ square lattice. If every plaquette $(x,y)\in B(R)$
+    satisfies $0<x<W-1$ and $0<y<H-1$, then $R\subseteq V_{\rm int}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:peps_square_dual_avoidance_geometry}
+    For any vertex $(v_x,v_y)\in R$, clamping $(v_x,v_y)$ to
+    $(q_x,q_y)\in\{0,\dots,W-1\}\times\{0,\dots,H-1\}$ produces a plaquette in
+    $B(R)$ containing $(v_x,v_y)$ as one of its four corners. The strict bounds
+    $0<q_x<W-1$ and $0<q_y<H-1$ exclude $v_x=W$ and $v_y=H$, forcing
+    $q_x=v_x>0$ and $q_y=v_y>0$, so $(v_x,v_y)\in V_{\rm int}$.
+\end{proof}
+
+\begin{definition}[Open-square zero-crossing physical subgraph]%
+    \label{def:peps_square_zero_crossing_graph}
+    \lean{TNLean.PEPS.squareDualZeroCrossingGraph}
+    \leanok
+    \uses{def:peps_square_dual_homotopy}
+    For an open-square dual path $p:a\to b$, the zero-crossing physical graph
+    $Z_p^{\rm sq}$ is the spanning subgraph of the $(W+1)\times(H+1)$ square
+    lattice retaining an internal horizontal or vertical bond if and only if
+    its signed crossing count under $p$ equals $0$.
+\end{definition}
+
+\begin{lemma}[Simple avoiding dual paths preserve complement zero-crossing connectivity]%
+    \label{lem:peps_square_zero_crossing_compl_connected}
+    \lean{TNLean.PEPS.squareDualZeroCrossingGraph_compl_connected_of_simple_avoiding}
+    \leanok
+    \uses{def:peps_square_zero_crossing_graph,
+        def:peps_square_dual_avoidance_geometry}
+    Let $R$ be a physical region on the open $(W+1)\times(H+1)$ square lattice
+    whose complement $R^c$ induces a connected subgraph of the full square
+    lattice. If $q:a\to b$ is a dual path whose walk $W(q)$ visits no plaquette
+    twice and avoids $B(R)$, then $Z_q^{\rm sq}$ induced on $R^c$ is connected
+    \cite[Lemma~6.14]{Schuch2010PEPS}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:peps_square_zero_crossing_graph,
+        def:peps_square_dual_avoidance_geometry}
+    Proceed by induction on the path $q$. For the empty path,
+    $Z_{\mathrm{nil}}^{\rm sq}$ is the full square lattice, so the hypothesis
+    on $R^c$ gives connectedness. For a step $q\cdot e$ ending at an unvisited
+    plaquette $c\notin B(R)$, all four corners of $c$ lie in $R^c$, and none of
+    the four boundary bonds of $c$ was crossed by $q$ because every step of $q$
+    connects plaquettes distinct from $c$. Adjoining $e$ increments the
+    crossing count on only one of the four boundary bonds of $c$, leaving the
+    remaining three boundary bonds of $c$ in $Z_{q\cdot e}^{\rm sq}|_{R^c}$.
+    Every edge of $Z_q^{\rm sq}|_{R^c}$ either survives in
+    $Z_{q\cdot e}^{\rm sq}|_{R^c}$ or is rerouted around the three surviving
+    sides of $c$, preserving connectedness on $R^c$.
+\end{proof}
+
+\begin{lemma}[Unconditional open-square closed-graph vacuum reduced density]%
+    \label{lem:peps_square_closed_flux_density_isSimplyConnected}
+    \lean{TNLean.PEPS.squareFlux_normalized_density_eq_vacuum_of_isSimplyConnected}
+    \leanok
+    \uses{def:peps_square_dual_avoidance_geometry,
+        def:peps_square_open_graph_bridge}
+    Let $G$ be a finite group and let $a$ be an inhomogeneous family of regular
+    $G$-isometric site tensors on the open $(W+1)\times(H+1)$ square-lattice
+    graph. Suppose $R$ induces a connected subgraph with simply connected
+    realization $P_R$, and its dual collar $B(R)$ lies strictly away from the
+    outer plaquette boundary with simply connected realization $P_{B(R)}$. For
+    every $g\in G$ and every dual path $p:p_0\to p_1$ with
+    $p_0,p_1\notin B(R)$, the twisted and vacuum physical cuts $M$ and $M_0$ on
+    $R$ are nonzero and satisfy
+    \begin{align}
+        \frac{MM^\dagger}{\operatorname{tr}(MM^\dagger)}
+        = \frac{M_0M_0^\dagger}{\operatorname{tr}(M_0M_0^\dagger)}
+        \label{eq:peps_square_closed_flux_density}
+    \end{align}
+    \cite[Lemma~6.14]{Schuch2010PEPS}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_square_interior_of_incident_interior,
+        lem:peps_square_compl_connected,
+        lem:peps_square_dual_zero_crossings_incident,
+        lem:peps_square_zero_crossing_compl_connected,
+        thm:peps_square_open_detection_density}
+    Lemma~\ref{lem:peps_square_interior_of_incident_interior} gives
+    $R\subseteq V_{\rm int}$, which implies both a nonempty boundary edge
+    leaving $R$ and, by Lemma~\ref{lem:peps_square_compl_connected},
+    connectedness of $R^c$.
+    Lemma~\ref{lem:peps_square_dual_zero_crossings_incident} produces a simple
+    homotopic detour $q:p_0\to p_1$ avoiding $B(R)$ with zero crossings on all
+    bonds incident to $R$, and
+    Lemma~\ref{lem:peps_square_zero_crossing_compl_connected} shows that
+    $Z_q^{\rm sq}|_{R^c}$ is connected. By
+    Theorem~\ref{thm:peps_square_open_detection_density}, replacing $p$ by $q$
+    leaves $M$ unchanged, every edge of $Z_q^{\rm sq}$ has trivial directed
+    transport, and the avoiding-flux density theorem yields $M\ne0$, $M_0\ne0$,
+    and (\ref{eq:peps_square_closed_flux_density}).
+\end{proof}
+
+\begin{lemma}[Subregion open-square closed-graph vacuum reduced density]%
+    \label{lem:peps_square_closed_flux_density_subset}
+    \lean{TNLean.PEPS.squareFlux_normalized_density_eq_vacuum_of_subset_isSimplyConnected}
+    \leanok
+    \uses{def:peps_square_dual_avoidance_geometry,
+        def:peps_square_open_graph_bridge}
+    Under the hypotheses of
+    Lemma~\ref{lem:peps_square_closed_flux_density_isSimplyConnected} on an
+    envelope $S$, for every subregion $R\subseteq S$ (possibly disconnected or
+    empty), the twisted and vacuum cuts $M$ and $M_0$ on $R$ are nonzero and
+    satisfy (\ref{eq:peps_square_closed_flux_density})
+    \cite[Lemma~6.14]{Schuch2010PEPS}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_square_closed_flux_density_isSimplyConnected,
+        lem:peps_cut_density_subregion}
+    Apply Lemma~\ref{lem:peps_square_closed_flux_density_isSimplyConnected} on
+    $S$ and pass both cut nonvanishing and equality of trace-normalized row
+    Gram matrices to $R\subseteq S$ via Lemma~\ref{lem:peps_cut_density_subregion}.
+\end{proof}
+
+\begin{definition}[Open-boundary regular PEPS state vector]%
+    \label{def:peps_square_open_boundary_state}
+    \lean{TNLean.PEPS.squareOpenBoundaryState}
+    \leanok
+    \uses{def:peps_square_open_contraction}
+    For a finite group $G$, four-leg site tensors $A$ on the open
+    $(W+1)\times(H+1)$ square lattice, internal bond labels $u$, and an
+    arbitrary (possibly correlated) perimeter boundary tensor $B$ on the
+    dangling boundary legs, define the physical state vector
+    $\psi_{A,u,B}(\sigma)$ to be the open-boundary contraction against $B$ with
+    left-regular internal bond matrices $L_{u(e)}$
+    \cite[Section~6.6]{Schuch2010PEPS}.
+\end{definition}
+
+\begin{lemma}[Unnormalized open-boundary vacuum density for central fluxes]%
+    \label{lem:peps_square_open_central_flux_density}
+    \lean{TNLean.PEPS.squareOpenBoundaryState_centralFlux_reduced_eq_vacuum}
+    \leanok
+    \uses{def:peps_square_open_boundary_state,
+        def:peps_square_dual_avoidance_geometry,
+        def:peps_region_physical_cut}
+    Let $G$ be a finite group, $g\in Z(G)$ central, $A$ an inhomogeneous family
+    of regular $G$-isometric site tensors on the open $(W+1)\times(H+1)$ square
+    lattice, $R$ a physical region whose dual collar $B(R)$ lies strictly away
+    from the outer plaquette boundary with simply connected realization
+    $P_{B(R)}$, and $p:p_0\to p_1$ a dual path with $p_0,p_1\notin B(R)$. For
+    every correlated perimeter boundary tensor $B$, the physical cuts $M$ of
+    $\psi_{A,u^p,B}$ and $M_0$ of $\psi_{A,1,B}$ on $R$ satisfy both
+    $MM^\dagger=M_0M_0^\dagger$ and
+    \begin{align}
+        \frac{MM^\dagger}{\operatorname{tr}(MM^\dagger)}
+        = \frac{M_0M_0^\dagger}{\operatorname{tr}(M_0M_0^\dagger)}
+        \label{eq:peps_square_open_central_flux_density}
+    \end{align}
+    \cite[Lemma~6.14]{Schuch2010PEPS}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_square_dual_zero_crossings_incident,
+        thm:peps_square_open_deformation,
+        thm:peps_torus_regular_site_gram}
+    Lemma~\ref{lem:peps_square_dual_zero_crossings_incident} produces a
+    homotopic detour $q:p_0\to p_1$ with zero crossings on every bond touching
+    $R$, and Theorem~\ref{thm:peps_square_open_deformation} yields
+    $\psi_{A,u^p,B}=\psi_{A,u^q,B}$. Expanding the left-regular bond matrices
+    as a sum over bond assignments $\xi$ and applying the local regular Gram
+    identity (Lemma~\ref{thm:peps_torus_regular_site_gram}) at each site
+    $v\in R^c$ expresses $(MM^\dagger)_{\sigma_1,\sigma_2}$ in terms of
+    indicators $\mathbf{1}_{t(e)\xi_2(e)=k_v t(e)\xi_1(e)}$ with twist
+    $t(e)\in\langle g\rangle\subseteq Z(G)$ (trivial on all bonds touching
+    $R$). Since $t(e)$ commutes with $k_v$ and cancels from the left, every
+    indicator equals its vacuum counterpart, proving
+    $MM^\dagger=M_0M_0^\dagger$ and
+    (\ref{eq:peps_square_open_central_flux_density}).
+\end{proof}
+
+\begin{lemma}[Boundary-independent universal bulk density for open-boundary flux strings]%
+    \label{lem:peps_square_open_flux_universal_density}
+    \lean{TNLean.PEPS.squareOpenBoundaryState_flux_density_eq_universal_of_ne_zero}
+    \leanok
+    \uses{def:peps_square_open_boundary_state,
+        def:peps_square_dual_avoidance_geometry,
+        def:peps_region_physical_cut}
+    Let $G$ be any finite group, $g\in G$ arbitrary, and $A$ an inhomogeneous
+    family of regular $G$-isometric site tensors on the open
+    $(W+1)\times(H+1)$ square lattice. Let $R$ be a physical region with simply
+    connected realization $P_R$ whose dual collar $B(R)$ lies strictly away
+    from the outer plaquette boundary with simply connected realization
+    $P_{B(R)}$, and let $p:p_0\to p_1$ be a dual path with
+    $p_0,p_1\notin B(R)$. For any two correlated perimeter boundary tensors
+    $B_1,B_2$ with $\psi_{A,u^p,B_1}\ne0$ and $\psi_{A,1,B_2}\ne0$, the
+    corresponding cuts $M$ and $M_0$ on $R$ are nonzero and satisfy
+    \begin{align}
+        \frac{MM^\dagger}{\operatorname{tr}(MM^\dagger)}
+        = \frac{M_0M_0^\dagger}{\operatorname{tr}(M_0M_0^\dagger)}
+        \label{eq:peps_square_open_flux_universal_density}
+    \end{align}
+    \cite[Lemma~6.14]{Schuch2010PEPS}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_square_interior_of_incident_interior,
+        lem:peps_square_compl_connected,
+        lem:peps_square_dual_zero_crossings_incident,
+        lem:peps_square_zero_crossing_compl_connected,
+        thm:peps_square_open_deformation,
+        thm:peps_torus_regular_site_gram,
+        lem:peps_cut_density_subregion}
+    By Lemma~\ref{lem:peps_square_interior_of_incident_interior},
+    $R\subseteq V_{\rm int}$, so every bond touching $R$ is an internal bond
+    disjoint from the perimeter legs.
+    Lemma~\ref{lem:peps_square_compl_connected} gives connectedness of $R^c$,
+    Lemma~\ref{lem:peps_square_dual_zero_crossings_incident} supplies a simple
+    homotopic detour $q:p_0\to p_1$ avoiding $B(R)$ with zero crossings on all
+    bonds touching $R$, and
+    Lemma~\ref{lem:peps_square_zero_crossing_compl_connected} proves that
+    $Z_q^{\rm sq}|_{R^c}$ is connected. Using
+    Theorem~\ref{thm:peps_square_open_deformation} to replace $p$ by $q$ and
+    expanding the reduced density via Lemma~\ref{thm:peps_torus_regular_site_gram},
+    connectedness of $Z_q^{\rm sq}|_{R^c}$ synchronizes all complementary
+    translation elements $k_v$ ($v\in R^c$) to a single group element $h$ in
+    the subgroup $H\le G$ centralizing every bond twist outside $R$, forcing
+    $\xi_2(e)=h\xi_1(e)$ on every bond not wholly contained in $R$. Reindexing
+    the bonds inside $R$ by left multiplication by $h$, cancelling $h$ on $R$
+    via virtual $G$-invariance (Lemma~\ref{thm:peps_torus_regular_site_gram}),
+    and separating perimeter legs from non-perimeter bonds factors
+    \begin{align}
+        MM^\dagger     & = C\,\Omega(H,B_1)\,K_{A,R}, &
+        M_0M_0^\dagger & = C\,\Omega(G,B_2)\,K_{A,R},
+        \label{eq:peps_square_open_bulk_factorization}
+    \end{align}
+    where $C=\prod_{v\in R^c}(c_v/|G|)>0$,
+    $\Omega(H,B)=\sum_{h\in H}\sum_\theta\overline{B(h\cdot\theta)}B(\theta)$,
+    and $K_{A,R}$ depends only on $A$ and $R$. Evaluating
+    $\operatorname{tr}(K_{A,R})$ with Lemma~\ref{thm:peps_torus_regular_site_gram}
+    shows $\operatorname{tr}(K_{A,R})>0$. By
+    Lemma~\ref{lem:peps_cut_density_subregion}, nonvanishing of
+    $\psi_{A,u^p,B_1}$ and $\psi_{A,1,B_2}$ forces $M\ne0$, $M_0\ne0$, and both
+    scalar prefactors in (\ref{eq:peps_square_open_bulk_factorization}) nonzero,
+    leaving both trace-normalized densities equal to
+    $K_{A,R}/\operatorname{tr}(K_{A,R})$.
+\end{proof}
+
+\begin{theorem}[Open-boundary vacuum reduced density for arbitrary distant perimeter boundaries]%
+    \label{thm:peps_square_open_flux_vacuum_density}
+    \lean{TNLean.PEPS.squareOpenBoundaryState_flux_normalized_density_eq_vacuum_of_isSimplyConnected}
+    \leanok
+    \uses{def:peps_square_open_boundary_state,
+        def:peps_square_dual_avoidance_geometry,
+        def:peps_region_physical_cut}
+    Let $G$ be any finite group, $g\in G$ arbitrary, and $A$ an inhomogeneous
+    family of regular $G$-isometric site tensors on the open
+    $(W+1)\times(H+1)$ square lattice. Let $R$ be a physical region with simply
+    connected realization $P_R$ whose dual collar $B(R)$ lies strictly away
+    from the outer plaquette boundary with simply connected realization
+    $P_{B(R)}$, and let $p:p_0\to p_1$ be a dual path with
+    $p_0,p_1\notin B(R)$. For every correlated perimeter boundary tensor $B$
+    such that the vacuum state is nonzero ($\psi_{A,1,B}\ne0$), the cuts $M$ of
+    $\psi_{A,u^p,B}$ and $M_0$ of $\psi_{A,1,B}$ on $R$ are both nonzero and
+    satisfy
+    \begin{align}
+        \frac{MM^\dagger}{\operatorname{tr}(MM^\dagger)}
+        = \frac{M_0M_0^\dagger}{\operatorname{tr}(M_0M_0^\dagger)}
+        \label{eq:peps_square_open_flux_vacuum_density}
+    \end{align}
+    \cite[Definition~6.13 and Lemma~6.14]{Schuch2010PEPS}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:peps_square_open_flux_universal_density,
+        lem:peps_square_interior_of_incident_interior,
+        lem:peps_square_compl_connected,
+        lem:peps_square_dual_zero_crossings_incident,
+        lem:peps_square_zero_crossing_compl_connected,
+        thm:peps_square_open_deformation,
+        thm:peps_torus_regular_site_gram,
+        lem:peps_cut_density_subregion}
+    Applying (\ref{eq:peps_square_open_bulk_factorization}) with $B_1=B_2=B$
+    gives $MM^\dagger=C\,\Omega(H,B)\,K_{A,R}$ and
+    $M_0M_0^\dagger=C\,\Omega(G,B)\,K_{A,R}$ with $C>0$ and
+    $\operatorname{tr}(K_{A,R})>0$. Because $\psi_{A,1,B}\ne0$,
+    Lemma~\ref{lem:peps_cut_density_subregion} forces $M_0\ne0$, so
+    $\Omega(G,B)\ne0$. For every subgroup $H\le G$, reindexing by right
+    translations in $H$ yields
+    \begin{align}
+        |H|\,\Omega(H,B) = \sum_{\theta}\Bigl|\sum_{k\in H}B(k\cdot\theta)\Bigr|^2,
+        \label{eq:peps_square_open_bdy_overlap_norm}
+    \end{align}
+    so $\Omega(H,B)\ne0$ if and only if $\sum_{k\in H}B(k\cdot\theta)\ne0$ for
+    some $\theta$. Since $\Omega(G,B)\ne0$, there exists $\theta_0$ with
+    $\sum_{x\in G}B(x\cdot\theta_0)\ne0$; averaging that sum over left
+    multiples $k\in H$ shows
+    $|H|\sum_{x\in G}B(x\cdot\theta_0)=\sum_{x\in G}\sum_{k\in H}B(k\cdot(x\cdot\theta_0))\ne0$,
+    forcing $\sum_{k\in H}B(k\cdot\theta)\ne0$ at some $\theta=x\cdot\theta_0$
+    and hence $\Omega(H,B)\ne0$ by (\ref{eq:peps_square_open_bdy_overlap_norm}).
+    Consequently $M\ne0$, so $\psi_{A,u^p,B}\ne0$ by
+    Lemma~\ref{lem:peps_cut_density_subregion}, and
+    Lemma~\ref{lem:peps_square_open_flux_universal_density} gives
+    (\ref{eq:peps_square_open_flux_vacuum_density}).
+\end{proof}
+
+\begin{corollary}[Subregion open-boundary vacuum reduced density]%
+    \label{cor:peps_square_open_flux_vacuum_density_subset}
+    \lean{TNLean.PEPS.squareOpenBoundaryState_flux_normalized_density_eq_vacuum_of_subset_isSimplyConnected}
+    \leanok
+    \uses{def:peps_square_open_boundary_state,
+        def:peps_square_dual_avoidance_geometry,
+        def:peps_region_physical_cut}
+    Under the hypotheses of
+    Theorem~\ref{thm:peps_square_open_flux_vacuum_density} on an envelope $S$,
+    for every subregion $R\subseteq S$ (possibly disconnected or empty), the
+    cuts $M$ of $\psi_{A,u^p,B}$ and $M_0$ of $\psi_{A,1,B}$ on $R$ are both
+    nonzero and satisfy (\ref{eq:peps_square_open_flux_vacuum_density})
+    \cite[Lemma~6.14]{Schuch2010PEPS}.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:peps_square_open_flux_vacuum_density,
+        lem:peps_cut_density_subregion}
+    Apply Theorem~\ref{thm:peps_square_open_flux_vacuum_density} on $S$ and
+    transfer cut nonvanishing and trace-normalized reduced-density equality to
+    $R\subseteq S$ via Lemma~\ref{lem:peps_cut_density_subregion}.
+\end{proof}
+
 \section{Labelled-bond small tori}%
 \label{sec:peps_torus_labelled_small}
 

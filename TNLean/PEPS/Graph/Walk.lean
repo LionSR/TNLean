@@ -9,6 +9,7 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.PEPS.Graph.Walk
 
 import TNLean.PEPS.Graph.Walk.SquareDualHomotopy
+import TNLean.PEPS.Graph.Walk.SquareDualHomotopyAvoidance
 import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
 import TNLean.PEPS.Graph.Walk.TorusDualHomotopy
 import TNLean.PEPS.Graph.Walk.TorusDualHomotopyAvoidance

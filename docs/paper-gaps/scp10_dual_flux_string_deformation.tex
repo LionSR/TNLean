@@ -8,7 +8,7 @@
 \date{2026-12-01}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source and orientation}
 The source is Schuch, Cirac, and P\'erez-Garc\'ia,
@@ -623,20 +623,113 @@ modules:
           (\leanid{TNLean.PEPS.IsGIsometric.torusLabelledPlaquetteHamiltonian_commutingClosure_iff}).
 \end{enumerate}
 
+\section{Open-square geometric avoidance and arbitrary distant perimeter boundaries}
 Per \ghissue{8271}, the source excitation passage assumes bulk $G$-isometric
 tensors with distant boundaries
-(\path{Papers/1001.3807/paper_v3.tex}, lines~2166--2168). Two narrow
-open-boundary items therefore remain open in this note under \ghissue{8703}:
-deriving geometric avoiding-detour existence directly on the open square
-lattice (analogous to \path{TorusDualHomotopyAvoidance.lean} on the torus), and
-extending open-boundary vacuum reduced-density equality from closed
-regular-$G$-isometric square graphs to arbitrary distant perimeter boundary
-tensors. On closed tori, all parallel-bond small tori with $w,h\ge 2$ are now
-resolved by the labelled-bond plaquette parent and direct four-spin
-measurement above (leaving only degenerate period-$1$ self-loop tori with
-$w=1$ or $h=1$ outside four-corner plaquettes). No equality across torus
-winding classes or full-lattice Hamiltonian common-kernel conclusion is
-claimed; the latter belongs to \ghissue{8947}.
+(\path{Papers/1001.3807/paper_v3.tex}, lines~2166--2168). Both previously open
+open-boundary items under \ghissue{8703} are now resolved across two modules:
+\begin{enumerate}
+    \item \emph{Open-square geometric avoiding-detour existence and simple-path
+              zero-crossing connectivity.}
+          For any finite subset $F$ of the open $m\times n$ grid with planar
+          closed-cell union, strict interiority away from all four outer sides
+          together with simple connectedness implies connectedness of the
+          induced complement grid graph, deduced from the planar
+          integer-complement theorem by truncating walks to the outer frame.
+          Encoding open-square dual paths as dual grid walks converts any
+          complement-reachable pair outside $F$ into a simple (duplicate-free)
+          avoiding dual path; combining this with unconditional open-square
+          homotopy gives the direct open-square analogue of torus
+          avoiding-detour existence. For any physical region $R$, when its
+          four-corner dual collar is strictly interior and simply connected and
+          excludes both endpoints of $p$, every vertex of $R$ lies in
+          $V_{\rm int}$, and $p$ deforms across $V_{\rm int}$ to a simple
+          avoiding detour $q$ with zero signed crossings on all bonds incident
+          to $R$. Inducting step-by-step along any simple avoiding path $q$
+          shows that the zero-crossing physical subgraph restricted to $R^c$
+          remains connected whenever $R^c$ is connected in the full square
+          lattice.\footnote{Formal declarations in
+              \doclink{TNLean/PEPS/Graph/Walk/SquareDualHomotopyAvoidance}:
+              \leanid{TNLean.PEPS.squareCellRealization},
+              \leanid{TNLean.PEPS.squareLatticeGraph_compl_connected_of_isSimplyConnected},
+              \leanid{TNLean.PEPS.squareDualPathGraphWalk},
+              \leanid{TNLean.PEPS.exists_squareDualPath_avoiding_of_reachable},
+              \leanid{TNLean.PEPS.exists_squareDualPath_avoiding_of_isSimplyConnected},
+              \leanid{TNLean.PEPS.squareIncidentDualPlaquettes},
+              \leanid{TNLean.PEPS.squareInterior_of_incident_interior},
+              \leanid{TNLean.PEPS.exists_squareDualPath_zero_crossings_on_incident},
+              \leanid{TNLean.PEPS.squareDualZeroCrossingGraph}, and
+              \leanid{TNLean.PEPS.squareDualZeroCrossingGraph_compl_connected_of_simple_avoiding}.}
+    \item \emph{Open-square vacuum reduced densities for closed graphs and
+              arbitrary distant correlated perimeter boundary tensors.}
+          On the closed open $(W+1)\times(H+1)$ square-lattice graph carrying
+          regular $G$-isometric site tensors, combining geometric detour
+          existence with simple-path zero-crossing connectivity yields
+          unconditional cut nonvanishing and vacuum normalized reduced density
+          on every connected simply connected interior region $R$ with strictly
+          interior simply connected dual collar excluding both endpoints, and on
+          every subregion $R\subseteq S$ of an admissible envelope $S$.\footnote{Formal
+              declarations in
+              \doclink{TNLean/PEPS/Injectivity/FluxString/SquareOpenFluxVacuumDensity}:
+              \leanid{TNLean.PEPS.squareFlux_normalized_density_eq_vacuum_of_isSimplyConnected}
+              and
+              \leanid{TNLean.PEPS.squareFlux_normalized_density_eq_vacuum_of_subset_isSimplyConnected}.}
+
+          For the open-boundary contraction with dangling perimeter virtual
+          legs, define the global state vector $\psi_{A,u,B}$ by contracting
+          left-regular internal bond matrices against an arbitrary (possibly
+          correlated) perimeter boundary tensor $B$. When $g\in Z(G)$ is
+          central, even the unnormalized reduced density matrix on $R$ agrees
+          identically with the vacuum one for every $B$. For arbitrary finite
+          groups $G$, arbitrary $g\in G$, inhomogeneous regular $G$-isometric
+          bulk tensors $A$, and an admissible simply connected interior region
+          $R$ (so $R\subseteq V_{\rm int}$ is separated from the perimeter
+          legs), deforming $p$ to the simple avoiding detour $q$, applying the
+          local regular Gram identity on $R^c$, and using connectedness of the
+          zero-crossing complement synchronizes all complementary site
+          translations to a single element in the subgroup $H\le G$ centralizing
+          the exterior bond twists, factoring
+          \begin{align}
+              MM^\dagger &= C\,\Omega(H,B)\,K_{A,R}, &
+              M_0M_0^\dagger &= C\,\Omega(G,B)\,K_{A,R},
+              \label{eq:flux_gap_open_bulk_factor}
+          \end{align}
+          with $C>0$, $\operatorname{tr}(K_{A,R})>0$, and
+          \begin{align}
+              |H|\,\Omega(H,B)
+              = |H|\sum_{h\in H}\sum_{\theta}\overline{B(h\cdot\theta)}B(\theta)
+              = \sum_{\theta}\Bigl|\sum_{k\in H}B(k\cdot\theta)\Bigr|^2.
+              \label{eq:flux_gap_open_bdy_overlap}
+          \end{align}
+          Because $K_{A,R}$ depends only on $A$ and $R$, any two correlated
+          perimeter boundary tensors $B_1,B_2$ giving nonzero flux and vacuum
+          states yield the exact same trace-normalized reduced density on $R$.
+          By (\ref{eq:flux_gap_open_bdy_overlap}),
+          $\Omega(G,B)\ne 0\Rightarrow\Omega(H,B)\ne 0$ for every subgroup
+          $H\le G$: consequently, for every correlated perimeter boundary tensor
+          $B$ with nonzero vacuum state $\psi_{A,1,B}\ne 0$, the flux cut $M$ is
+          automatically nonzero and its trace-normalized reduced density equals
+          the vacuum one on $R$ and on every subregion $R\subseteq S$ of an
+          admissible envelope $S$.\footnote{Formal declarations in
+              \doclink{TNLean/PEPS/Injectivity/FluxString/SquareOpenFluxVacuumDensity}:
+              \leanid{TNLean.PEPS.squareOpenBoundaryState},
+              \leanid{TNLean.PEPS.squareOpenBoundaryState_centralFlux_reduced_eq_vacuum},
+              \leanid{TNLean.PEPS.squareOpenBoundaryState_flux_density_eq_universal_of_ne_zero},
+              \leanid{TNLean.PEPS.squareOpenBoundaryState_flux_normalized_density_eq_vacuum_of_isSimplyConnected},
+              and
+              \leanid{TNLean.PEPS.squareOpenBoundaryState_flux_normalized_density_eq_vacuum_of_subset_isSimplyConnected}.}
+\end{enumerate}
+
+All scope restrictions tracked in this note under \ghissue{8703} are therefore
+resolved. On open square lattices, strict interiority of the dual collar (giving
+distant boundaries $R\subseteq V_{\rm int}$ as in SCP10 lines~2166--2168) and
+nonvanishing of $\psi_{A,1,B}$ for arbitrary noncentral boundary tensors are
+exact mathematical hypotheses. On closed tori, all parallel-bond small tori with
+$w,h\ge 2$ are resolved by the labelled-bond plaquette parent and direct
+four-spin measurement above (leaving only degenerate period-$1$ self-loop tori
+with $w=1$ or $h=1$, which have no four-corner plaquettes). Distinct torus
+winding classes remain distinct, and global full-lattice Hamiltonian
+common-kernel completeness belongs to \ghissue{8947}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

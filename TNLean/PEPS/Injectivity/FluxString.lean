@@ -10,6 +10,7 @@ Authors: TNLean contributors
 
 import TNLean.PEPS.Injectivity.FluxString.SquareOpenFluxDeformation
 import TNLean.PEPS.Injectivity.FluxString.SquareOpenFluxDetection
+import TNLean.PEPS.Injectivity.FluxString.SquareOpenFluxVacuumDensity
 import TNLean.PEPS.Injectivity.FluxString.TorusInitialStringPhysicalCrossing
 import TNLean.PEPS.Injectivity.FluxString.TorusInitialStringRightPhysicalStep
 import TNLean.PEPS.Injectivity.FluxString.TorusSecondStringPhysicalCrossing

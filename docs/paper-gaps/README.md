@@ -1438,35 +1438,13 @@ Coarse periods at least three and the stated boundary/support scope remain.
 ### SCP10: dual flux-string deformation and vacuum reduced density
 
 [scp10_dual_flux_string_deformation.tex](scp10_dual_flux_string_deformation.tex)
-(scope restriction) records the proved open-region dual flux-string
+(scope restriction, resolved) records the proved open-region dual flux-string
 deformation, full-support homotopy classification by lifted displacement,
-simply-connected walk/dual/physical/collar avoidance, vacuum reduced-density
-equality for closed, central, noncentral, envelope, and zero-crossing flux-pair
-states (`TorusDualHomotopyAvoidance.lean`, `RegularFluxTwistDensity.lean`,
-`TorusFluxCollarAvoidance.lean`, `TorusFluxVacuumDensity.lean`),
-restricted-support seam-word obstructions, finite-presentation and executable
-deciders for arbitrary finite supports on positive-period tori, physical
-Wilson-loop and annular reduced-density obstructions
-(`TorusRestrictedHomotopyObstruction.lean`, `TorusDualPresentation.lean`,
-`TorusDualHomotopyDecision.lean`, `TorusAnnularFluxObstruction.lean`),
-endpoint immobility on periodic tori (`TorusDualFluxDetection.lean`), and
-genuine open-boundary square-lattice dual-string homotopy, deformation
-invariance with arbitrary correlated boundary tensors, endpoint immobility,
-closed-graph vacuum reduced-density equality for already-avoiding paths, and an
-explicit open `7 × 7` annular obstruction (`SquareDualHomotopy.lean`,
-`SquareOpenFluxDeformation.lean`, `SquareOpenFluxDetection.lean`). Open:
-deriving geometric avoiding-detour existence directly on the open square
-lattice and extending open-boundary vacuum reduced-density equality beyond
-closed regular G-isometric graphs to arbitrary distant perimeter boundary
-tensors. On closed tori, labelled-bond plaquette parents, direct four-spin clockwise
-flux detection, endpoint immobility, and commuting-closure ground-state
-membership (`H_tot Ψ_{g,h} = 0 ↔ g h = h g`) are now formalized for all
-`w, h ≥ 2` (including `w = 2` or `h = 2`, `TorusLabelledPlaquetteParent.lean`,
-`TorusLabelledFluxDetection.lean`; full kernel spanning and dimension remain
-in `TorusRegularParentGroundSpace.lean` for `w, h ≥ 3`),
-leaving only degenerate period-`1` self-loop tori (`w = 1` or `h = 1`) outside
-four-corner plaquettes.
-
+small-torus labelled-bond plaquette parents and direct four-spin flux detection
+(`w, h ≥ 2`), and open-square geometric avoiding-detour and distant correlated
+perimeter-boundary vacuum reduced-density theorems for Definition 6.13 and
+Lemma 6.14 of arXiv:1001.3807 (`SquareDualHomotopyAvoidance.lean` and
+`SquareOpenFluxVacuumDensity.lean`, closing #8703).
 ### Polynomial PEPS approximation: small-patch rewrites
 
 [polypeps_small_rewrite_monomials.tex](polypeps_small_rewrite_monomials.tex)
