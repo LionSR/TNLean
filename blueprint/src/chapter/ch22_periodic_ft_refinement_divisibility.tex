@@ -1025,6 +1025,164 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     letters, and apply the bounded-root refinement theorem.
 \end{proof}
 
+\begin{lemma}[Refinement from a root bounded by the target Choi rank]
+    \label{lem:periodic_refinement_from_choi_rank_bound}
+    \lean{MPSTensor.isPRefinable_of_cp_root_choiRank_le_transferMap}
+    \leanok
+    \uses{def:p_refinable}
+    Let $B$ have physical dimension $d$, let $p>0$, and let $\mathcal F$ be a
+    completely positive map on $\MD$ satisfying $\E_B=\mathcal F^p$ and
+    $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\E_B}$. Then
+    $B$ is $p$-refinable.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:periodic_refinement_from_bounded_root}
+    Since $B$ gives a $d$-operator Kraus representation of $\E_B$, one has
+    $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\E_B}\le d$.
+    Choose a minimal Kraus representation of $\mathcal F$ of size
+    $\operatorname{rank}C_{\mathcal F}$ and apply
+    Lemma~\ref{thm:periodic_refinement_from_bounded_root}.
+\end{proof}
+
+\begin{lemma}[Refinement from a unital channel root]
+    \label{lem:periodic_refinement_unital_root}
+    \lean{MPSTensor.isPRefinable_of_unital_channel_root}
+    \leanok
+    \uses{def:p_refinable}
+    Let $B$ have physical dimension $d$, let $p>0$, and let $\mathcal F$ be a
+    unital channel on $\MD$ satisfying $\E_B=\mathcal F^p$. Then $B$ is
+    $p$-refinable, in arbitrary bond dimension and without irreducibility or
+    invertibility assumptions on $\E_B$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_refinement_from_choi_rank_bound}
+    By~\cite[``Choi rank under composition by a unital channel'']{QICLean2026Blueprint},
+    $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}=\operatorname{rank}C_{\E_B}$.
+    Apply Lemma~\ref{lem:periodic_refinement_from_choi_rank_bound}.
+\end{proof}
+
+\begin{lemma}[Refinement for an irreducible unital transfer map]
+    \label{lem:periodic_refinement_irreducible_unital_transfer}
+    \lean{MPSTensor.isPRefinable_of_isPDivisibleChannel_of_irreducible_unital}
+    \leanok
+    \uses{def:p_refinable,def:p_divisible_channel}
+    Let $B$ have physical dimension $d$, let $p>0$, and suppose that $\E_B$ is
+    irreducible and unital. If $\E_B$ is $p$-divisible as a channel, then $B$
+    is $p$-refinable, including when $\E_B$ is singular and in arbitrary bond
+    dimension. Whole-map irreducibility and unitality are explicit restrictions
+    relative to the converse of
+    \cite[Theorem~4.1]{DeLasCuevas2017Irreducible}, whose irreducible form~II
+    permits several blocks.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_refinement_from_choi_rank_bound}
+    Let $\mathcal F$ be any channel with $\mathcal F^p=\E_B$.
+    By~\cite[``Roots of irreducible unital channels'']{QICLean2026Blueprint},
+    $\mathcal F$ is unital and satisfies
+    $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}=\operatorname{rank}C_{\E_B}$.
+    Apply Lemma~\ref{lem:periodic_refinement_from_choi_rank_bound}.
+\end{proof}
+
+\begin{lemma}[Refinement from a projected channel semigroup]
+    \label{lem:periodic_refinement_projected_semigroup}
+    \lean{MPSTensor.isPRefinable_of_projected_semigroup_transfer}
+    \leanok
+    \uses{def:p_refinable}
+    Suppose a tensor $B$ has transfer map
+    $\E_B=e^{t\mathcal L}\circ\mathcal P$, where $t\ge0$, $e^{u\mathcal L}$ is
+    a channel for every $u\ge0$, and $\mathcal P$ is an idempotent channel
+    commuting with $\mathcal L$. Then $B$ is $p$-refinable for every $p>0$, on
+    its original physical alphabet and bond space. Singular, nonunital, and
+    reducible transfer maps in arbitrary bond dimension are allowed.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_refinement_from_choi_rank_bound}
+    By~\cite[``Bounded roots of a projected channel semigroup'']{QICLean2026Blueprint},
+    the channel $\mathcal F=e^{(t/p)\mathcal L}\circ\mathcal P$ satisfies
+    $\mathcal F^p=\E_B$ and
+    $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\E_B}$.
+    Apply Lemma~\ref{lem:periodic_refinement_from_choi_rank_bound}.
+\end{proof}
+
+\begin{lemma}[Channel and trace-annihilation rigidity for roots of an irreducible tensor]
+    \label{lem:periodic_irreducible_tp_root_rigidity}
+    \lean{MPSTensor.isChannel_of_cp_root_of_isIrreducibleFamily_isTP,
+        MPSTensor.trace_eq_zero_of_root_power_linearization_eq_zero}
+    \leanok
+    \uses{def:irreducible_tensor,def:left_canonical_tensor}
+    Let $B$ be an irreducible left-canonical tensor and let $p>0$. Every
+    completely positive map $\mathcal F$ on $\MD$ with $\E_B=\mathcal F^p$ is
+    trace preserving, hence a channel. If $\mathcal F$ is any positive map on
+    $\MD$ with $\E_B=\mathcal F^p$ and $H$ is a complex-linear endomorphism of
+    $\MD$ satisfying
+    \begin{align}
+        \sum_{k=0}^{p-1}\mathcal F^kH\mathcal F^{p-1-k} & =0,
+        \notag
+    \end{align}
+    then $\tr H(X)=0$ for every $X\in\MD$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:transfer_map_irreducible_of_tensor}
+    Since $B$ is irreducible and left canonical, Lemma~\ref{thm:transfer_map_irreducible_of_tensor}
+    implies that $\E_B=\mathcal F^p$ is irreducible and trace preserving.
+    Applying~\cite[``Trace preservation of positive roots'']{QICLean2026Blueprint}
+    to the positive map underlying $\mathcal F$ proves trace preservation.
+    Applying~\cite[``Trace annihilation in the linearized root equation'']{QICLean2026Blueprint}
+    gives $\tr H(X)=0$ for every $X\in\MD$.
+\end{proof}
+
+\begin{lemma}[Refinement from a supported Choi-face perturbation direction]
+    \label{lem:periodic_refinement_supported_choi_direction}
+    \lean{MPSTensor.isPRefinable_of_supported_annihilating_root_direction,
+        MPSTensor.isPRefinable_of_supported_anticommuting_root_direction}
+    \leanok
+    \uses{def:p_refinable}
+    Let $B$ have physical dimension $d$ and positive bond dimension $D$, let
+    $p\ge2$, and let $\mathcal F$ be a channel on $\MD$ with $\E_B=\mathcal F^p$
+    and $\operatorname{rank}C_{\mathcal F}\le d+1$. Let $\mathcal K$ be a
+    complex-linear endomorphism of $\MD$ with $\tr\mathcal K(X)=0$ for every
+    $X$, and suppose $C_{\mathcal F}=VGV^\dagger$ and
+    $C_{\mathcal K}=VJV^\dagger$ for an isometry $V^\dagger V=\Id_r$, a
+    positive definite $G\in\MN{r}$, and a nonzero Hermitian $J\in\MN{r}$. If
+    either $\mathcal F\mathcal K=\mathcal K\mathcal F=\mathcal K^2=0$, or else
+    $\mathcal F\mathcal K+\mathcal K\mathcal F=0$, $\mathcal K^2=0$, and
+    $\mathcal F^2\mathcal K=0$, then $B$ is $p$-refinable.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:periodic_refinement_from_bounded_root}
+    In the annihilating case~\cite[``Channel rank reduction inside a supported Choi face'']{QICLean2026Blueprint},
+    and in the anticommuting case~\cite[``Channel rank reduction along a coupled direction'']{QICLean2026Blueprint},
+    yield a nonzero real $t$ such that $\mathcal F+t\mathcal K$ is a channel
+    with $(\mathcal F+t\mathcal K)^p=\mathcal F^p=\E_B$ and
+    $\operatorname{rank}C_{\mathcal F+t\mathcal K}<\operatorname{rank}C_{\mathcal F}\le d+1$.
+    Hence $\operatorname{rank}C_{\mathcal F+t\mathcal K}\le d$, so choosing a
+    minimal Kraus representation of $\mathcal F+t\mathcal K$ and applying
+    Lemma~\ref{thm:periodic_refinement_from_bounded_root} proves
+    $p$-refinability of $B$.
+\end{proof}
+
+\begin{remark}
+    Lemmas~\ref{lem:periodic_refinement_unital_root},
+    \ref{lem:periodic_refinement_irreducible_unital_transfer},
+    \ref{lem:periodic_refinement_projected_semigroup}, and
+    \ref{lem:periodic_refinement_supported_choi_direction} establish the
+    converse of \cite[Theorem~4.1]{DeLasCuevas2017Irreducible} under explicit
+    structural hypotheses on the transfer map or on a supplied root. The
+    underlying channel-root rank bounds, irreducible-power rigidity theorems,
+    sparse positive-marginal couplings, connected word-space and orthogonal
+    noise decompositions, isolated- and coupled-corner perturbations, and
+    positive-pencil boundary reductions are formalized in the companion
+    quantum-channel blueprint~\cite{QICLean2026Blueprint}. The unrestricted
+    singular nonunital root-selection problem remains open; see
+    \cite{gap:dccsp17_root_kraus_rank_thm41}.
+\end{remark}
+
 \begin{remark}[Continuum-limit application]\notready
     \label{rem:thm_4_1_continuum_limit}
     Refinability along arbitrarily large $p$ corresponds to infinite

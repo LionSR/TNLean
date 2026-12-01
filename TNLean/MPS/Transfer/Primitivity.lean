@@ -15,4 +15,5 @@ import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 import TNLean.MPS.Transfer.Primitivity.InvertibleWordSpan
 import TNLean.MPS.Transfer.Primitivity.Normal
 import TNLean.MPS.Transfer.Primitivity.RectangularSpan
+import TNLean.MPS.Transfer.Primitivity.ShitovBounds
 import TNLean.MPS.Transfer.Primitivity.Stochastic
