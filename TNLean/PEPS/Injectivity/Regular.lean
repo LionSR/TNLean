@@ -15,6 +15,7 @@ import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
 import TNLean.PEPS.Injectivity.Regular.RegularControlledBoundaryFactor
 import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledBoundary
 import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
+import TNLean.PEPS.Injectivity.Regular.RegularFluxTwistDensity
 import TNLean.PEPS.Injectivity.Regular.RegularOpenBoundaryDimension
 import TNLean.PEPS.Injectivity.Regular.RegularPhysicalCutTransfer
 import TNLean.PEPS.Injectivity.Regular.RegularPhysicalDensity

@@ -235,11 +235,135 @@ to the statements of those existing specializations.
 This removes rectangularity from the open contraction argument, not from
 the construction of a homotopy between given paths. The internal-star
 condition is retained explicitly: crossing bonds with a swept endpoint
-are not covered. Completeness of generated homotopies, the existence of
-deformations avoiding arbitrary regions, and the vacuum reduced-density
-conclusion remain open under \ghissue{8703}. No equality across winding
-classes or full-lattice Hamiltonian common-kernel conclusion is claimed;
-the latter belongs to \ghissue{8947}.
+are not covered.
+
+\section{Full-support classification and simply connected avoidance}
+When every primal vertex is allowed as a square-move support, lifted
+integer displacement completely classifies generated homotopies on the
+labelled torus for arbitrary periods $w,h\ge 0$:
+\begin{align}
+    p\sim_X q\quad\Longleftrightarrow\quad d(p)=d(q),
+    \label{eq:flux_gap_full_classification}
+\end{align}
+proved in \leanid{TNLean.PEPS.torusDualHomotopy_univ_iff_displacement_eq}
+using support monotonicity \leanid{TNLean.PEPS.TorusDualHomotopy.mono} and
+rectangular lifting into a margin of size $|p|+|q|$. Distinct winding
+classes remain distinct.
+
+For $w,h\ge 3$, let a forbidden set $R\subseteq X$ have simply connected
+closed-cell realization. Inducting on walk length and replacing each
+maximal interior segment via the planar integer lift and its connected safe
+exterior collar produces a complementary torus graph walk with the same
+seam crossing numbers
+(\leanid{TNLean.PEPS.exists_complementWalk_same_winding_of_isSimplyConnected}).
+Decoding graph edges back into four-labelled dual steps via
+\leanid{TNLean.PEPS.torusDualPathGraphWalk} yields a same-displacement
+dual detour avoiding $R$
+(\leanid{TNLean.PEPS.exists_torusDualPath_avoiding_of_isSimplyConnected}).
+For a physical observation region $R$, let $B(R)$ be the set of dual
+plaquettes with at least one physical corner in $R$
+(\leanid{TNLean.PEPS.torusIncidentDualPlaquettes}). When $B(R)$ has simply
+connected realization and $a,b\notin B(R)$, the constructed detour has zero
+signed crossing count and hence identity native group insertion on every
+physical bond incident to $R$
+(\leanid{TNLean.PEPS.exists_torusDualPath_zero_crossings_on_incident} and
+\leanid{TNLean.PEPS.exists_torusDualPath_trivial_on_incident}).
+
+\section{Vacuum reduced densities for closed, central, and noncentral flux}
+Work on a native torus with $w,h\ge 3$ and a regular $G$-isometric site
+tensor for a finite group $G$.
+\begin{itemize}
+    \item \emph{Closed flux strings.} Any closed dual path $p:a\to a$
+          (including winding loops) has flat bond labels, hence equals a
+          commuting seam closure up to vertex gauge. The common physical
+          density of commuting closures on any connected observation $R$
+          with simply connected realization gives equality of the
+          trace-normalized reduced density with the vacuum
+          (\leanid{TNLean.PEPS.IsGIsometric.torusClosedFlux_normalized_density_eq_vacuum}),
+          without equating global winding states with the vacuum.
+    \item \emph{Central insertions.} On any finite graph, central bond
+          labels preserve every regular-isometric open-region Gram matrix
+          (\leanid{TNLean.PEPS.regularTwistedOpenRegionMatrix_gram_eq_of_central});
+          when trivial on bonds incident to $R$, they preserve the actual
+          unnormalized and normalized reduced matrices
+          (\leanid{TNLean.PEPS.regularPhysicalCutMatrix_reduced_eq_of_central},
+          \leanid{TNLean.PEPS.regularPhysicalCutMatrix_normalized_reduced_eq_of_central}).
+          Combining this with full-support homotopy and incident-bond
+          avoidance proves both unnormalized and normalized vacuum reduced
+          density equality, with nonzero cuts, for every central open or
+          closed native flux string when $B(R)$ is simply connected and
+          $a,b\notin B(R)$
+          (\leanid{TNLean.PEPS.IsGIsometric.torusCentralFlux_normalized_density_eq_vacuum}).
+    \item \emph{Noncentral insertions and anchored tree gauges.} Extending a
+          spanning forest of a rooted untwisted subgraph to a spanning tree
+          yields a gauge equal to the identity on the entire root component
+          while clearing the tree
+          (\leanid{TNLean.PEPS.exists_regularRegionTreeGauge_fixed_on_untwisted_component},
+          \leanid{TNLean.PEPS.exists_regularComplementGauge_fixed_on_incident}).
+          When every complementary boundary endpoint lies in one untwisted
+          component and incident operators vanish, the projected mixed Gram
+          calculation gives nonzero cuts and vacuum normalized density
+          without centrality
+          (\leanid{TNLean.PEPS.regularPhysicalCutMatrix_normalized_reduced_eq_of_untwisted_boundary_component}).
+          On the torus, avoiding $B(R)$ makes both observed incident labels
+          and projected safe-collar transports trivial
+          (\leanid{TNLean.PEPS.torusDualFlux_graphLabels_eq_one_on_incident_of_avoids},
+          \leanid{TNLean.PEPS.torusDualFlux_transport_eq_one_on_integerExteriorCollar}),
+          supplying the untwisted boundary component whenever $R$ is simply
+          connected
+          (\leanid{TNLean.PEPS.exists_torusFlux_untwisted_boundary_component}).
+          This yields vacuum normalized density for arbitrary finite groups
+          and noncentral elements, both conditionally for an avoiding path
+          and unconditionally when $R$ is connected, $R$ and $B(R)$ have
+          simply connected realizations, and $a,b\notin B(R)$
+          (\leanid{TNLean.PEPS.IsGIsometric.torusAvoidingFlux_normalized_density_eq_vacuum},
+          \leanid{TNLean.PEPS.IsGIsometric.torusFlux_normalized_density_eq_vacuum_of_isSimplyConnected}).
+    \item \emph{Admissible envelopes and zero-crossing graph.} Taking the
+          finite-product partial trace passes trace-normalized cut-density
+          equality and cut nonvanishing to every subregion
+          (\leanid{TNLean.PEPS.regionPhysicalCutMatrix},
+          \leanid{TNLean.PEPS.regionPhysicalCutMatrix_ne_zero_iff},
+          \leanid{TNLean.PEPS.regionPhysicalCutMatrix_mul_conjTranspose},
+          \leanid{TNLean.PEPS.regionPhysicalCutMatrix_normalized_reduced_eq_of_subset}),
+          extending vacuum normalized density to arbitrary (possibly
+          disconnected or empty) subregions $R\subseteq S$ of an admissible
+          simply connected envelope $S$
+          (\leanid{TNLean.PEPS.IsGIsometric.torusFlux_normalized_density_eq_vacuum_of_subset_isSimplyConnected}).
+          Independently of simple connectedness, retaining physical bonds
+          with zero signed crossing count gives a group-independent graph
+          (\leanid{TNLean.PEPS.torusDualZeroCrossingGraph}) whose edges
+          have identity directed transport
+          (\leanid{TNLean.PEPS.torusDualFlux_transport_eq_one_of_zero_crossing_edge});
+          vanishing incident counts together with one complementary
+          zero-crossing component containing all complementary boundary
+          endpoints imply nonzero cuts and vacuum normalized density
+          (\leanid{TNLean.PEPS.IsGIsometric.torusFlux_normalized_density_eq_vacuum_of_zero_crossing_connectivity}).
+\end{itemize}
+
+\section{Open obligations under \ghissue{8703}}
+The following questions remain open under \ghissue{8703}:
+\begin{enumerate}
+    \item \emph{Restricted-support homotopy obstructions and deciders.}
+          Full-support completeness (\ref{eq:flux_gap_full_classification})
+          allows square moves over all of $X$; classifying generated
+          homotopies restricted to $R\subsetneq X$, exhibiting explicit
+          restricted-homotopy obstructions, and constructing a terminating
+          finite-presentation decider remain open.
+    \item \emph{Wilson-loop and annular obstructions.} Endpoint exclusion
+          alone does not imply vacuum reduced density on an annulus
+          surrounding a flux endpoint: for instance, on $G=\mathbb Z_2$
+          with site tensor $A(t,r,b,l;s)=[s=(r+t,b+t,l+t)]$, a perimeter
+          observable supported on an endpoint-free square annulus takes
+          eigenvalue $+1$ on the vacuum and $-1$ on an open flux string
+          ending inside the hole. Formalizing these obstructions and
+          delineating necessary topological conditions remain open.
+    \item \emph{Small torus periods and general surfaces.} Extending the
+          ordered-graph contraction, detector, and reduced-density theorems
+          to periods $w\le 2$ or $h\le 2$ (where loops and parallel bonds
+          occur) and to non-torus or open-boundary geometries remains open.
+\end{enumerate}
+No equality across winding classes or full-lattice Hamiltonian
+common-kernel conclusion is claimed; the latter belongs to \ghissue{8947}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

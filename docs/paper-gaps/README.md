@@ -1308,6 +1308,18 @@ records the single block-local map for every native closure and coherent
 sum, with the same original coarse tensor and normalized Bell factors.
 Coarse periods at least three and the stated boundary/support scope remain.
 
+### SCP10: dual flux-string deformation and vacuum reduced density
+
+[scp10_dual_flux_string_deformation.tex](scp10_dual_flux_string_deformation.tex)
+(scope restriction, open) records the proved open-region dual flux-string
+deformation, full-support homotopy classification by lifted displacement,
+simply-connected walk/dual/physical/collar avoidance, and vacuum reduced-density
+equality for closed, central, noncentral, envelope, and zero-crossing flux-pair
+states (`TorusDualHomotopyAvoidance.lean`, `RegularFluxTwistDensity.lean`,
+`TorusFluxCollarAvoidance.lean`, `TorusFluxVacuumDensity.lean`). Restricted
+homotopy obstructions/deciders, Wilson/annular obstructions, and small periods
+(`w, h ≤ 2`) remain open.
+
 ### Polynomial PEPS approximation: small-patch rewrites
 
 [polypeps_small_rewrite_monomials.tex](polypeps_small_rewrite_monomials.tex)
