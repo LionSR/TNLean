@@ -14,6 +14,7 @@ import TNLean.PEPS.Examples.CZXRectangleBoundary
 import TNLean.PEPS.Examples.Classical
 import TNLean.PEPS.Examples.Cluster
 import TNLean.PEPS.Examples.GHZ
+import TNLean.PEPS.Examples.GaussianFermionic
 import TNLean.PEPS.Examples.Multigraph
 import TNLean.PEPS.Examples.QuantumDouble
 import TNLean.PEPS.Examples.RVB

@@ -1,0 +1,602 @@
+%% =========================================================
+%% Chapter: Chiral Gaussian fermionic PEPS
+%% =========================================================
+
+\chapter{A chiral Gaussian fermionic PEPS with a gapless singularity}%
+\label{ch:peps_gaussian_fermionic}
+
+Gaussian fermionic projected entangled pair states are specified at the level
+of Majorana covariance matrices, where contracting virtual Majorana bonds is
+given by a Schur complement \cite[Appendix~A, ``Free fermionic and chiral
+    PEPS'']{Cirac2021Matrix}. This chapter proves purity preservation under
+real and momentum-space Gaussian Schur-complement contractions
+(Theorem~\ref{thm:gfp_schur_purity}) and analyses the one-parameter chiral
+Gaussian fermionic PEPS of bond multiplicity $\chi = 1$ introduced by
+Wahl, Tu, Schuch, and Cirac~\cite{Wahl2013Projected} and Wahl, Ha\ss{}ler,
+Tu, Cirac, and Schuch~\cite{Wahl2014Symmetries}. For every parameter $\lambda \in (0, 1)$, we compute the exact
+determinant and invertibility locus of the virtual contraction matrix, derive
+the closed-form Bloch-sphere physical covariance and verify its purity away
+from $(2\pi\Z)^2$ (Theorem~\ref{thm:gfp_bloch_closed_form}), establish the
+topological sign flip across the four time-reversal-invariant momenta
+(Corollary~\ref{cor:gfp_trim_sign_flip}), and prove that the Bloch vector
+extends continuously to $(0, 0)$ yet fails to be Fr\'echet differentiable
+there (Theorem~\ref{thm:gfp_non_differentiability}).
+
+\section{Fermionic covariance matrices and Schur-complement contraction}%
+\label{sec:gfp_covariance}
+
+\begin{definition}[Real and momentum-space fermionic covariance matrices]%
+    \label{def:gfp_covariance_matrix}
+    \lean{TNLean.PEPS.IsFermionicCovariance,
+        TNLean.PEPS.IsPureFermionicCovariance,
+        TNLean.PEPS.IsMomentumFermionicCovariance,
+        TNLean.PEPS.IsPureMomentumCovariance}
+    \leanok
+    Let $I$ be a finite index set. A real matrix $\Gamma \in M_I(\R)$ is a
+    \emph{real fermionic covariance matrix} if $\Gamma^T = -\Gamma$ and
+    $\Id - \Gamma\Gamma^T \ge 0$ (positive semidefinite), and it is
+    \emph{pure} if $\Gamma^T = -\Gamma$ and $\Gamma^2 = -\Id$. A complex
+    matrix $G \in M_I(\C)$ is a \emph{momentum-space fermionic covariance
+        matrix} if $G^\dagger = -G$ and $\Id - GG^\dagger \ge 0$, and it is
+    \emph{pure} if $G^\dagger = -G$ and $G^2 = -\Id$
+    \cite[Appendix~A]{Cirac2021Matrix}.
+\end{definition}
+
+\begin{lemma}[Pure covariance matrices are valid covariance matrices]%
+    \label{lem:gfp_pure_is_covariance}
+    \lean{TNLean.PEPS.IsPureFermionicCovariance.isFermionicCovariance,
+        TNLean.PEPS.IsPureMomentumCovariance.isMomentumFermionicCovariance}
+    \leanok
+    \uses{def:gfp_covariance_matrix}
+    Every pure real fermionic covariance matrix $\Gamma$ satisfies
+    $\Gamma\Gamma^T = \Id$ and is a real fermionic covariance matrix. Every
+    pure momentum-space fermionic covariance matrix $G$ satisfies
+    $GG^\dagger = \Id$ and is a momentum-space fermionic covariance matrix.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:gfp_covariance_matrix}
+    For a pure real matrix $\Gamma$, skew-symmetry and $\Gamma^2 = -\Id$ yield
+    $\Gamma\Gamma^T = \Gamma(-\Gamma) = -\Gamma^2 = \Id$, so
+    $\Id - \Gamma\Gamma^T = 0 \ge 0$. The momentum-space statement follows
+    identically from $G^\dagger = -G$ and $G^2 = -\Id$.
+\end{proof}
+
+\begin{definition}[Gaussian PEPS Schur-complement contraction]%
+    \label{def:gfp_schur_contraction}
+    \lean{TNLean.PEPS.gaussianSchurReal,
+        TNLean.PEPS.gaussianSchur}
+    \leanok
+    Let $m$ and $v$ be finite sets indexing physical and virtual Majorana
+    modes, respectively. Given blocks $A \in M_m(\R)$, $B \in M_{m \times v}(\R)$,
+    and $D, \omega \in M_v(\R)$, the \emph{real Gaussian Schur-complement
+        contraction} is
+    \begin{align}
+        \gamma_{\mathrm{out}}(A, B, D, \omega)
+        = A + B(D + \omega)^{-1} B^T.
+        \label{eq:gfp_schur_real}
+    \end{align}
+    For complex momentum-space blocks $A \in M_m(\C)$, $B \in M_{m \times v}(\C)$,
+    and $D, \omega \in M_v(\C)$, the \emph{momentum-space Gaussian
+        Schur-complement contraction} is
+    \begin{align}
+        G_{\mathrm{out}}(A, B, D, \omega)
+        = A + B(D + \omega)^{-1} B^\dagger.
+        \label{eq:gfp_schur_complex}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Purity preservation under Gaussian Schur-complement contraction]%
+    \label{thm:gfp_schur_purity}
+    \lean{TNLean.PEPS.gaussianSchurReal_transpose,
+        TNLean.PEPS.gaussianSchurReal_sq_eq_neg_one,
+        TNLean.PEPS.gaussianSchurReal_isPureFermionicCovariance,
+        TNLean.PEPS.gaussianSchur_conjTranspose,
+        TNLean.PEPS.gaussianSchur_sq_eq_neg_one,
+        TNLean.PEPS.gaussianSchur_isPureMomentumCovariance}
+    \leanok
+    \uses{def:gfp_covariance_matrix,def:gfp_schur_contraction}
+    Let $D + \omega$ be invertible.
+    \begin{enumerate}
+        \item In the real setting, if $A^T = -A$, $D^T = -D$, and
+              $\omega^T = -\omega$, then $\gamma_{\mathrm{out}}^T = -\gamma_{\mathrm{out}}$.
+              If in addition the block matrix
+              $\Gamma = \begin{pmatrix} A & B \\ -B^T & D \end{pmatrix}$
+              and $\omega$ satisfy $\Gamma^2 = -\Id$ and $\omega^2 = -\Id$, then
+              $\gamma_{\mathrm{out}}^2 = -\Id$. In particular, contracting two
+              pure real covariance matrices produces a pure real covariance
+              matrix.
+        \item In the momentum-space setting, if $A^\dagger = -A$,
+              $D^\dagger = -D$, and $\omega^\dagger = -\omega$, then
+              $G_{\mathrm{out}}^\dagger = -G_{\mathrm{out}}$. If in addition
+              $\Gamma = \begin{pmatrix} A & B \\ -B^\dagger & D \end{pmatrix}$
+              and $\omega$ satisfy $\Gamma^2 = -\Id$ and $\omega^2 = -\Id$, then
+              $G_{\mathrm{out}}^2 = -\Id$. In particular, contracting two pure
+              momentum-space covariance matrices produces a pure momentum-space
+              covariance matrix.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:gfp_covariance_matrix,def:gfp_schur_contraction}
+    For skew-symmetry of (\ref{eq:gfp_schur_real}), $(D + \omega)^T = -(D + \omega)$
+    implies $((D + \omega)^{-1})^T = (-(D + \omega))^{-1} = -(D + \omega)^{-1}$,
+    whence
+    \begin{align}
+        \gamma_{\mathrm{out}}^T
+        = A^T + B((D + \omega)^{-1})^T B^T
+        = -A - B(D + \omega)^{-1} B^T
+        = -\gamma_{\mathrm{out}}.
+        \notag
+    \end{align}
+    The anti-Hermiticity of (\ref{eq:gfp_schur_complex}) follows in the same way
+    using conjugate transpose.
+
+    For purity, let $C$ denote $B^T$ in the real case and $B^\dagger$ in the
+    complex case, and set $M = D + \omega$. Expanding the block product
+    $\Gamma^2 = -\Id$ and substituting $\omega^2 = -\Id$ yields the four block
+    identities
+    \begin{align}
+        A^2 & = BC - \Id, \notag \\
+        AB  & = -BD, \notag      \\
+        CA  & = -DC, \notag      \\
+        CB  & = D^2 - \omega^2.
+        \label{eq:gfp_block_identities}
+    \end{align}
+    Expanding $M = D + \omega$ directly gives
+    $-MD - DM + (D^2 - \omega^2) + M^2 = 0$; multiplying on the left and right
+    by $M^{-1}$ yields
+    \begin{align}
+        -DM^{-1} - M^{-1}D + M^{-1}(D^2 - \omega^2)M^{-1} + \Id = 0.
+        \label{eq:gfp_mid_zero}
+    \end{align}
+    Using (\ref{eq:gfp_block_identities}) and (\ref{eq:gfp_mid_zero}),
+    \begin{align}
+        (A + BM^{-1}C)^2
+         & = A^2 + ABM^{-1}C + BM^{-1}CA + BM^{-1}CBM^{-1}C \notag           \\
+         & = -\Id + B\bigl(-DM^{-1} - M^{-1}D + M^{-1}(D^2 - \omega^2)M^{-1}
+        + \Id\bigr)C
+        = -\Id.
+        \notag
+    \end{align}
+    Combining the symmetry and squaring identities establishes purity
+    preservation in both settings.
+\end{proof}
+
+\section{Fiducial and bond covariance matrices of the chiral Gaussian PEPS}%
+\label{sec:gfp_chiral_model}
+
+We specialize to the two-dimensional chiral Gaussian fermionic PEPS with two
+physical Majorana modes and four virtual Majorana modes per site ($\chi = 1$),
+parametrized by a real constant $\lambda$ \cite[Appendix~A]{Cirac2021Matrix}.
+
+\begin{definition}[Fiducial covariance matrix of the chiral Gaussian PEPS]%
+    \label{def:gfp_chiral_fiducial}
+    \lean{TNLean.PEPS.chiralX,
+        TNLean.PEPS.chiralY,
+        TNLean.PEPS.chiralZ,
+        TNLean.PEPS.chiralFiducialCov}
+    \leanok
+    For $\lambda \in \R$, define the real blocks $X(\lambda) \in M_2(\R)$,
+    $Y(\lambda) \in M_{2 \times 4}(\R)$, and $Z(\lambda) \in M_4(\R)$ by
+    \begin{align}
+        X(\lambda)
+         & = \begin{pmatrix}
+                 0             & 1 - 2\lambda \\
+                 -1 + 2\lambda & 0
+             \end{pmatrix},
+        \notag                                                                            \\
+        Y(\lambda)
+         & = \sqrt{\lambda - \lambda^2}
+        \begin{pmatrix}
+            1  & -1 & 0         & -\sqrt{2} \\
+            -1 & -1 & -\sqrt{2} & 0
+        \end{pmatrix},
+        \notag                                                                            \\
+        Z(\lambda)
+         & = \begin{pmatrix}
+                 0                & 1 - \lambda       & -\lambda/\sqrt{2} & -\lambda/\sqrt{2} \\
+                 -1 + \lambda     & 0                 & \lambda/\sqrt{2}  & -\lambda/\sqrt{2} \\
+                 \lambda/\sqrt{2} & -\lambda/\sqrt{2} & 0                 & 1 - \lambda       \\
+                 \lambda/\sqrt{2} & \lambda/\sqrt{2}  & -1 + \lambda      & 0
+             \end{pmatrix},
+        \label{eq:gfp_chiral_blocks}
+    \end{align}
+    and assemble the $6 \times 6$ real fiducial covariance matrix
+    \begin{align}
+        \Gamma(\lambda)
+        = \begin{pmatrix}
+              X(\lambda)    & Y(\lambda) \\
+              -Y(\lambda)^T & Z(\lambda)
+          \end{pmatrix}.
+        \notag
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Skew-symmetry and purity of the fiducial covariance matrix]%
+    \label{lem:gfp_chiral_fiducial_pure}
+    \lean{TNLean.PEPS.chiralFiducialCov_transpose,
+        TNLean.PEPS.chiralFiducialCov_sq,
+        TNLean.PEPS.chiralFiducialCov_isPure}
+    \leanok
+    \uses{def:gfp_covariance_matrix,def:gfp_chiral_fiducial}
+    For all $\lambda \in \R$, $\Gamma(\lambda)^T = -\Gamma(\lambda)$. For every
+    $\lambda \in [0, 1]$, $\Gamma(\lambda)^2 = -\Id$, and therefore
+    $\Gamma(\lambda)$ is a pure real fermionic covariance matrix.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:gfp_covariance_matrix,def:gfp_chiral_fiducial}
+    Entrywise inspection of (\ref{eq:gfp_chiral_blocks}) gives
+    $X(\lambda)^T = -X(\lambda)$ and $Z(\lambda)^T = -Z(\lambda)$, so
+    $\Gamma(\lambda)^T = -\Gamma(\lambda)$. For $\lambda \in [0, 1]$, we have
+    $\lambda - \lambda^2 \ge 0$, so $s = \sqrt{\lambda - \lambda^2}$ satisfies
+    $s^2 = \lambda - \lambda^2$, while $r = \sqrt{2}$ satisfies $r^2 = 2$ and
+    $\lambda / \sqrt{2} = \lambda r / 2$. Expanding the four blocks of
+    $\Gamma(\lambda)^2$ as polynomials in $(\lambda, s, r)$ and substituting
+    $s^2 = \lambda - \lambda^2$ and $r^2 = 2$ reduces every diagonal entry to
+    $-1$ and every off-diagonal entry to $0$.
+\end{proof}
+
+\begin{definition}[Momentum-space inverse bond covariance matrix]%
+    \label{def:gfp_chiral_bond}
+    \lean{TNLean.PEPS.chiralBondCov}
+    \leanok
+    For momentum $k = (k_x, k_y) \in \R^2$, the momentum-space inverse bond
+    covariance matrix $\omega(k) \in M_4(\C)$ is
+    \begin{align}
+        \omega(k)
+        = \begin{pmatrix}
+              0          & -e^{i k_x} & 0          & 0          \\
+              e^{-i k_x} & 0          & 0          & 0          \\
+              0          & 0          & 0          & -e^{i k_y} \\
+              0          & 0          & e^{-i k_y} & 0
+          \end{pmatrix}.
+        \label{eq:gfp_bond_cov}
+    \end{align}
+\end{definition}
+
+In the sign convention of \cite{Wahl2014Symmetries}, the
+maximally entangled virtual bond covariance matrix in momentum space is the
+anti-Hermitian matrix $G_\omega(k) = -\omega(k)$, whose inverse is
+$G_\omega(k)^{-1} = -G_\omega(k) = \omega(k)$ and enters the contraction as
+$Z(\lambda) + G_\omega(k)^{-1} = Z(\lambda) + \omega(k)$. The displayed bond
+matrix in \cite[Appendix~A]{Cirac2021Matrix} omits the off-diagonal minus sign
+in each $2 \times 2$ block, yielding a Hermitian matrix that squares to $+\Id$
+rather than an anti-Hermitian pure covariance matrix squaring to $-\Id$; using
+(\ref{eq:gfp_bond_cov}) restores anti-Hermiticity, purity, and the exact Bloch
+vector of \cite{Wahl2014Symmetries}
+\cite{gap:rmp_chiral_gaussian_peps_bond_sign}.
+
+\begin{lemma}[Purity of the momentum-space bond covariance]%
+    \label{lem:gfp_chiral_bond_pure}
+    \lean{TNLean.PEPS.chiralBondCov_isPure}
+    \leanok
+    \uses{def:gfp_covariance_matrix,def:gfp_chiral_bond}
+    For every $(k_x, k_y) \in \R^2$, $\omega(k)$ is a pure momentum-space
+    fermionic covariance matrix: $\omega(k)^\dagger = -\omega(k)$ and
+    $\omega(k)^2 = -\Id$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:gfp_covariance_matrix,def:gfp_chiral_bond}
+    For real $\theta$, $\overline{e^{i\theta}} = e^{-i\theta}$ and
+    $e^{i\theta} e^{-i\theta} = 1$, so direct $4 \times 4$ entrywise evaluation
+    of (\ref{eq:gfp_bond_cov}) gives $\omega(k)^\dagger = -\omega(k)$ and
+    $\omega(k)^2 = -\Id$.
+\end{proof}
+
+\begin{definition}[Virtual contraction matrix and determinant polynomial]%
+    \label{def:gfp_virtual_matrix}
+    \lean{TNLean.PEPS.chiralVirtualMatrix,
+        TNLean.PEPS.chiralDetReal}
+    \leanok
+    \uses{def:gfp_chiral_fiducial,def:gfp_chiral_bond}
+    For $\lambda, k_x, k_y \in \R$, the \emph{virtual contraction matrix} is
+    $M(\lambda, k) = Z(\lambda) + \omega(k) \in M_4(\C)$, and its real
+    trigonometric determinant expression is
+    \begin{align}
+        \Delta(\lambda, k)
+        = 4(1 - \lambda)^2 (1 - \cos k_x)(1 - \cos k_y)
+        + 2\lambda^2 (1 - \cos k_x \cos k_y).
+        \label{eq:gfp_det_real}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Exact determinant and invertibility locus]%
+    \label{lem:gfp_virtual_det}
+    \lean{TNLean.PEPS.det_chiralVirtualMatrix,
+        TNLean.PEPS.chiralDetReal_nonneg,
+        TNLean.PEPS.chiralDetReal_eq_zero_iff,
+        TNLean.PEPS.chiralVirtualMatrix_isUnit_det_iff}
+    \leanok
+    \uses{def:gfp_virtual_matrix}
+    For all $\lambda, k_x, k_y \in \R$,
+    \begin{align}
+        \det M(\lambda, k) = \Delta(\lambda, k) \ge 0.
+        \label{eq:gfp_det_eq}
+    \end{align}
+    For every $\lambda \in (0, 1)$, $\Delta(\lambda, k) = 0$ if and only if
+    $\cos k_x = 1$ and $\cos k_y = 1$ (that is, $k \in (2\pi\Z)^2$). In
+    particular, $M(\lambda, k) = Z(\lambda) + \omega(k)$ is invertible if and
+    only if $\neg(\cos k_x = 1 \wedge \cos k_y = 1)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:gfp_virtual_matrix}
+    Set $a = (1 - \lambda) - e^{i k_x}$, $a' = (-1 + \lambda) + e^{-i k_x}$,
+    $b = (1 - \lambda) - e^{i k_y}$, $b' = (-1 + \lambda) + e^{-i k_y}$, and
+    $c = \lambda / \sqrt{2}$. Cofactor expansion along the first row of
+    $M(\lambda, k)$ gives the symbolic determinant identity
+    \begin{align}
+        \det M(\lambda, k)
+        = a a' b b' - c^2(a - a')(b - b') + 4c^4.
+        \notag
+    \end{align}
+    Using $\cos \theta = (e^{i\theta} + e^{-i\theta})/2$ yields
+    $a a' = -((1 - \lambda)^2 - 2(1 - \lambda)\cos k_x + 1)$ and
+    $a - a' = 2(1 - \lambda - \cos k_x)$, with the analogous expressions in
+    $k_y$, together with $c^2 = \lambda^2/2$ and $4c^4 = \lambda^4$. Expanding
+    simplifies $\det M(\lambda, k)$ to $\Delta(\lambda, k)$.
+
+    Since $\cos k_x, \cos k_y \in [-1, 1]$, the three quantities $1 - \cos k_x$,
+    $1 - \cos k_y$, and $1 - \cos k_x \cos k_y$ are nonnegative, whence
+    $\Delta(\lambda, k) \ge 0$. When $\lambda \in (0, 1)$, both $(1 - \lambda)^2$
+    and $\lambda^2$ are strictly positive, so $\Delta(\lambda, k) = 0$ forces
+    $(1 - \cos k_x)(1 - \cos k_y) = 0$ and $\cos k_x \cos k_y = 1$, which
+    holds precisely when $\cos k_x = 1$ and $\cos k_y = 1$. Invertibility of
+    $M(\lambda, k)$ is equivalent to $\det M(\lambda, k) \ne 0$, giving the
+    final equivalence via (\ref{eq:gfp_det_eq}).
+\end{proof}
+
+\section{Momentum-space physical covariance, topological sign flip, and non-analyticity}%
+\label{sec:gfp_bloch_and_singularity}
+
+\begin{definition}[Physical covariance matrix and Bloch-vector components]%
+    \label{def:gfp_physical_bloch}
+    \lean{TNLean.PEPS.chiralPhysicalCov,
+        TNLean.PEPS.blochCovarianceMatrix,
+        TNLean.PEPS.chiralBlochDx,
+        TNLean.PEPS.chiralBlochDy,
+        TNLean.PEPS.chiralBlochDz}
+    \leanok
+    \uses{def:gfp_schur_contraction,def:gfp_chiral_fiducial,def:gfp_chiral_bond,def:gfp_virtual_matrix}
+    For $\lambda, k_x, k_y \in \R$, the momentum-space physical covariance
+    matrix of the chiral Gaussian PEPS is
+    \begin{align}
+        G(\lambda, k)
+        = G_{\mathrm{out}}\bigl(X(\lambda), Y(\lambda), Z(\lambda), \omega(k)\bigr)
+        = X(\lambda) + Y(\lambda)\bigl(Z(\lambda) + \omega(k)\bigr)^{-1} Y(\lambda)^\dagger.
+        \notag
+    \end{align}
+    For any real vector $(d_x, d_y, d_z) \in \R^3$, its Bloch-parametrized
+    $2 \times 2$ covariance matrix is
+    \begin{align}
+        G_{\mathrm{Bloch}}(d_x, d_y, d_z)
+        = \begin{pmatrix}
+              i d_x        & d_z + i d_y \\
+              -d_z + i d_y & -i d_x
+          \end{pmatrix}.
+        \notag
+    \end{align}
+    Define the three real Bloch-vector components $d_x(\lambda, k)$,
+    $d_y(\lambda, k)$, and $d_z(\lambda, k)$ by setting
+    $(d_x, d_y, d_z)(\lambda, k) = (0, 0, -1)$ when $\Delta(\lambda, k) = 0$,
+    and for $\Delta(\lambda, k) \ne 0$,
+    \begin{align}
+        d_x(\lambda, k)
+         & = \frac{-4\lambda(1 - \lambda)\sin k_x (1 - \cos k_y)}{\Delta(\lambda, k)},
+        \notag                                                                         \\
+        d_y(\lambda, k)
+         & = \frac{4\lambda(1 - \lambda)\sin k_y (1 - \cos k_x)}{\Delta(\lambda, k)},
+        \notag                                                                         \\
+        d_z(\lambda, k)
+         & = \frac{4(1 - \lambda)^2(1 - \cos k_x)(1 - \cos k_y)
+            - 2\lambda^2(1 - \cos k_x \cos k_y)}{\Delta(\lambda, k)}.
+        \label{eq:gfp_bloch_components}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Exact Bloch-sphere physical covariance and purity]%
+    \label{thm:gfp_bloch_closed_form}
+    \lean{TNLean.PEPS.chiralPhysicalCov_eq_bloch,
+        TNLean.PEPS.chiralPhysicalCov_isPure,
+        TNLean.PEPS.chiralBloch_norm_sq,
+        TNLean.PEPS.chiralBloch_half_eq}
+    \leanok
+    \uses{thm:gfp_schur_purity,lem:gfp_chiral_fiducial_pure,lem:gfp_chiral_bond_pure,lem:gfp_virtual_det,def:gfp_physical_bloch}
+    Let $k = (k_x, k_y) \in \R^2$.
+    \begin{enumerate}
+        \item For every $\lambda \in (0, 1)$, whenever
+              $\neg(\cos k_x = 1 \wedge \cos k_y = 1)$, the physical
+              covariance matrix agrees with the Bloch parametrization
+              \begin{align}
+                  G(\lambda, k)
+                  = G_{\mathrm{Bloch}}\bigl(d_x(\lambda, k), d_y(\lambda, k),
+                  d_z(\lambda, k)\bigr)
+                  \label{eq:gfp_physical_bloch}
+              \end{align}
+              and is a pure momentum-space fermionic covariance matrix.
+        \item For every $\lambda \in \R$, the Bloch vector lies on the
+              unit sphere $S^2$:
+              \begin{align}
+                  d_x(\lambda, k)^2 + d_y(\lambda, k)^2 + d_z(\lambda, k)^2 = 1.
+                  \notag
+              \end{align}
+        \item At $\lambda = \frac{1}{2}$ and whenever
+              $\neg(\cos k_x = 1 \wedge \cos k_y = 1)$, setting
+              $D(k) = 3 - 2\cos k_x - 2\cos k_y + \cos k_x \cos k_y$,
+              \begin{align}
+                  d_x\bigl(\tfrac{1}{2}, k\bigr)
+                   & = \frac{-2\sin k_x(1 - \cos k_y)}{D(k)}, \notag                \\
+                  d_y\bigl(\tfrac{1}{2}, k\bigr)
+                   & = \frac{2\sin k_y(1 - \cos k_x)}{D(k)}, \notag                 \\
+                  d_z\bigl(\tfrac{1}{2}, k\bigr)
+                   & = \frac{1 - 2\cos k_x - 2\cos k_y + 3\cos k_x \cos k_y}{D(k)}.
+                  \label{eq:gfp_half_bloch}
+              \end{align}
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:gfp_schur_purity,lem:gfp_chiral_fiducial_pure,lem:gfp_chiral_bond_pure,lem:gfp_virtual_det,def:gfp_physical_bloch}
+    Write $Y(\lambda) = \sqrt{\lambda - \lambda^2}\, Y_0$ with
+    $Y_0 = \begin{pmatrix} 1 & -1 & 0 & -\sqrt{2} \\ -1 & -1 & -\sqrt{2} & 0 \end{pmatrix}$
+    and $z_\alpha = e^{i k_\alpha}$. Direct Laurent-polynomial matrix
+    multiplication exhibits an explicit $2 \times 4$ matrix
+    $U(\lambda, \sqrt{2}, z_x, z_y)$ satisfying
+    \begin{align}
+        U M(\lambda, k) = \Delta(\lambda, k) Y_0
+        \notag
+    \end{align}
+    and
+    \begin{align}
+        \Delta(\lambda, k) X(\lambda) + (\lambda - \lambda^2) U Y_0^T
+        = \Delta(\lambda, k)\,
+        G_{\mathrm{Bloch}}\bigl(d_x(\lambda, k), d_y(\lambda, k),
+        d_z(\lambda, k)\bigr),
+        \notag
+    \end{align}
+    verified entrywise using $(\sqrt{2})^2 = 2$,
+    $\cos k_\alpha = (z_\alpha + z_\alpha^{-1})/2$, and
+    $i\sin k_\alpha = (z_\alpha - z_\alpha^{-1})/2$. When
+    $\neg(\cos k_x = 1 \wedge \cos k_y = 1)$, Lemma~\ref{lem:gfp_virtual_det}
+    gives $\Delta(\lambda, k) \ne 0$ and invertibility of $M(\lambda, k)$, so
+    multiplying on the right by $M(\lambda, k)^{-1}$ gives
+    $Y_0 M(\lambda, k)^{-1} = \Delta(\lambda, k)^{-1} U$, and dividing the
+    numerator identity by $\Delta(\lambda, k)$ yields
+    (\ref{eq:gfp_physical_bloch}).
+
+    Purity of $G(\lambda, k)$ follows directly from
+    Theorem~\ref{thm:gfp_schur_purity} applied to the complexification of
+    $\Gamma(\lambda)$ (pure by Lemma~\ref{lem:gfp_chiral_fiducial_pure}), the
+    pure bond covariance $\omega(k)$ (Lemma~\ref{lem:gfp_chiral_bond_pure}),
+    and the invertibility of $M(\lambda, k)$ (Lemma~\ref{lem:gfp_virtual_det}).
+
+    For the unit-norm identity, when $\Delta(\lambda, k) = 0$ we have
+    $(d_x, d_y, d_z) = (0, 0, -1)$, whose squared norm is $1$; when
+    $\Delta(\lambda, k) \ne 0$, clearing the denominator $\Delta(\lambda, k)^2$
+    and substituting $\sin^2 k_\alpha = 1 - \cos^2 k_\alpha$ produces a
+    polynomial identity in $(\lambda, \cos k_x, \cos k_y)$. Finally, at
+    $\lambda = \frac{1}{2}$ we have $\Delta(\frac{1}{2}, k) = D(k)/2 \ne 0$,
+    and simplifying (\ref{eq:gfp_bloch_components}) produces
+    (\ref{eq:gfp_half_bloch}), matching the printed formulas of
+    \cite{Wahl2014Symmetries}.
+\end{proof}
+
+\begin{corollary}[Topological sign flip across time-reversal-invariant momenta]%
+    \label{cor:gfp_trim_sign_flip}
+    \lean{TNLean.PEPS.chiralBloch_at_trims,
+        TNLean.PEPS.chiralBloch_trim_sign_product}
+    \leanok
+    \uses{def:gfp_virtual_matrix,def:gfp_physical_bloch}
+    For every $\lambda \in (0, 1)$, the Bloch vector
+    $\hat{d}(\lambda, k) = (d_x(\lambda, k), d_y(\lambda, k), d_z(\lambda, k))$
+    takes the values
+    \begin{align}
+        \hat{d}(\lambda, 0, 0) = \hat{d}(\lambda, \pi, 0)
+        = \hat{d}(\lambda, 0, \pi) & = (0, 0, -1), \notag \\
+        \hat{d}(\lambda, \pi, \pi) & = (0, 0, +1).
+        \notag
+    \end{align}
+    Consequently, the product of the four $d_z$-signs at the four
+    time-reversal-invariant momenta equals $-1$:
+    \begin{align}
+        d_z(\lambda, 0, 0)\, d_z(\lambda, \pi, 0)\,
+        d_z(\lambda, 0, \pi)\, d_z(\lambda, \pi, \pi) = -1.
+        \notag
+    \end{align}
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{def:gfp_virtual_matrix,def:gfp_physical_bloch}
+    At all four points $\sin k_x = \sin k_y = 0$, so $d_x = d_y = 0$.
+    Evaluating (\ref{eq:gfp_det_real}) gives $\Delta(\lambda, 0, 0) = 0$,
+    $\Delta(\lambda, \pi, 0) = \Delta(\lambda, 0, \pi) = 4\lambda^2 > 0$, and
+    $\Delta(\lambda, \pi, \pi) = 16(1 - \lambda)^2 > 0$. Substituting these
+    into (\ref{eq:gfp_bloch_components}) yields $d_z = -1$ at $(0, 0)$,
+    $(\pi, 0)$, and $(0, \pi)$, and $d_z = +1$ at $(\pi, \pi)$, whose product
+    is $-1$.
+\end{proof}
+
+\begin{lemma}[Continuity of the Bloch vector at the gapless point]%
+    \label{lem:gfp_bloch_continuity}
+    \lean{TNLean.PEPS.chiralBlochDx_tendsto_zero,
+        TNLean.PEPS.chiralBlochDy_tendsto_zero,
+        TNLean.PEPS.chiralBlochDz_tendsto_neg_one}
+    \leanok
+    \uses{def:gfp_physical_bloch,lem:gfp_virtual_det}
+    For every $\lambda \in (0, 1)$, the Bloch vector extends continuously across
+    the singular point $(0, 0)$:
+    \begin{align}
+        \lim_{k \to (0, 0)} d_x(\lambda, k) & = 0, \notag \\
+        \lim_{k \to (0, 0)} d_y(\lambda, k) & = 0, \notag \\
+        \lim_{k \to (0, 0)} d_z(\lambda, k) & = -1.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:gfp_physical_bloch,lem:gfp_virtual_det}
+    On the open neighborhood of $(0, 0)$ where $\cos k_x > 0$ and
+    $\cos k_y > 0$, we have $1 - \cos k_x \cos k_y \ge 1 - \cos k_y$ and hence
+    \begin{align}
+        \Delta(\lambda, k) \ge 2\lambda^2 (1 - \cos k_y).
+        \label{eq:gfp_det_lower}
+    \end{align}
+    Combining (\ref{eq:gfp_det_lower}) with (\ref{eq:gfp_bloch_components})
+    and Lemma~\ref{lem:gfp_virtual_det} yields, for every $k$ in that
+    neighborhood,
+    \begin{align}
+        \lvert d_x(\lambda, k) \rvert
+         & \le \frac{2(1 - \lambda)}{\lambda} \lvert \sin k_x \rvert, \notag          \\
+        \lvert d_z(\lambda, k) + 1 \rvert
+         & = \frac{8(1 - \lambda)^2 (1 - \cos k_x)(1 - \cos k_y)}{\Delta(\lambda, k)}
+        \le \frac{4(1 - \lambda)^2}{\lambda^2} (1 - \cos k_x)
+        \notag
+    \end{align}
+    (the equality for $d_z + 1$ holds when $\Delta(\lambda, k) > 0$, and both
+    sides vanish when $\Delta(\lambda, k) = 0$). Both dominating functions tend
+    to $0$ as $k \to (0, 0)$, so the squeeze theorem gives
+    $d_x(\lambda, k) \to 0$ and $d_z(\lambda, k) \to -1$. Finally,
+    $d_y(\lambda, k_x, k_y) = -d_x(\lambda, k_y, k_x)$ gives
+    $d_y(\lambda, k) \to 0$.
+\end{proof}
+
+\begin{theorem}[Non-differentiability at the gapless point]%
+    \label{thm:gfp_non_differentiability}
+    \lean{TNLean.PEPS.chiralBlochDx_not_differentiableAt_zero,
+        TNLean.PEPS.chiralBlochDy_not_differentiableAt_zero}
+    \leanok
+    \uses{def:gfp_virtual_matrix,def:gfp_physical_bloch}
+    For every $\lambda \in (0, 1)$, neither $d_x(\lambda, \cdot)$ nor
+    $d_y(\lambda, \cdot)$ is Fr\'echet differentiable at $(0, 0)$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:gfp_virtual_matrix,def:gfp_physical_bloch}
+    Suppose for contradiction that $d_x(\lambda, \cdot)$ has Fr\'echet
+    derivative $L : \R^2 \to \R$ at $(0, 0)$. Along both coordinate axes,
+    $d_x(\lambda, t, 0) = 0$ and $d_x(\lambda, 0, t) = 0$ identically for all
+    $t \in \R$, so the chain rule forces $L(1, 0) = 0$ and $L(0, 1) = 0$. By
+    linearity $L(1, 1) = 0$, so the diagonal curve
+    $t \mapsto d_x(\lambda, t, t)$ must have derivative $0$ at $t = 0$.
+
+    On the other hand, cancelling the common factor $1 - \cos t$ in
+    (\ref{eq:gfp_bloch_components}) (and noting $\sin t = 0$ whenever
+    $\cos t = 1$) gives, for every $t \in \R$,
+    \begin{align}
+        d_x(\lambda, t, t)
+        = \frac{-4\lambda(1 - \lambda)\sin t}
+        {4(1 - \lambda)^2 (1 - \cos t) + 2\lambda^2 (1 + \cos t)}.
+        \notag
+    \end{align}
+    At $t = 0$, the denominator equals $4\lambda^2 > 0$ with vanishing
+    derivative, while the numerator vanishes with derivative
+    $-4\lambda(1 - \lambda)$. By the quotient rule, the derivative of
+    $t \mapsto d_x(\lambda, t, t)$ at $t = 0$ equals
+    $-(1 - \lambda)/\lambda < 0$, contradicting $L(1, 1) = 0$. Since
+    $d_x(\lambda, k_x, k_y) = -d_y(\lambda, k_y, k_x)$, differentiability of
+    $d_y(\lambda, \cdot)$ at $(0, 0)$ would imply differentiability of
+    $d_x(\lambda, \cdot)$ at $(0, 0)$, which is impossible.
+\end{proof}

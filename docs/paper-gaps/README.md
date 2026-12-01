@@ -181,6 +181,13 @@ For the two-dimensional PEPS examples of arXiv:2011.12127, Appendix A:
   printed `2 × 2` singlet matrix of the RVB tensor, extended by zero to the
   bond of dimension three, makes the tensor vanish, and that the formal
   tensor uses `Y ⊕ 1`, with bond state `|01) - |10) + |22)`.
+- `rmp_chiral_gaussian_peps_bond_sign.tex` (local correction, resolved) records
+  that the momentum-space bond covariance matrix `ω(k)` printed in
+  arXiv:2011.12127, Appendix A (`TN-Review-main.tex`, lines 2548–2549), omits
+  the off-diagonal minus sign in each `2 × 2` block, giving a Hermitian matrix
+  squaring to `+1` rather than `-1`, and that the formalization uses the
+  anti-Hermitian inverse bond covariance `ω(k) = -G_ω(k)` of arXiv:1405.0447
+  (`resubmit_v05.tex`, lines 198–208).
 
 For the MPU index of arXiv:1703.09188:
 

@@ -830,6 +830,36 @@ out.
   the rectangle perimeter is even; normalized bra-ket factors are not silently
   substituted. See `docs/paper-gaps/rmp_peps_czx_boundary_chain.tex`.
 
+#### `TNLean.PEPS.IsFermionicCovariance`, `TNLean.PEPS.IsPureFermionicCovariance`, `TNLean.PEPS.IsMomentumFermionicCovariance`, and `TNLean.PEPS.IsPureMomentumCovariance`
+
+- **Declarations:** `TNLean.PEPS.IsFermionicCovariance (Γ : Matrix ι ι ℝ) : Prop`,
+  `TNLean.PEPS.IsPureFermionicCovariance (Γ : Matrix ι ι ℝ) : Prop`,
+  `TNLean.PEPS.IsMomentumFermionicCovariance (G : Matrix ι ι ℂ) : Prop`, and
+  `TNLean.PEPS.IsPureMomentumCovariance (G : Matrix ι ι ℂ) : Prop`.
+- **Defined in:** `TNLean/PEPS/Examples/GaussianFermionic/ChiralGaussianPEPS.lean`.
+- **Meaning:** real Majorana covariance matrices satisfy `Γᵀ = -Γ` and
+  `1 - Γ * Γᵀ ≥ 0`, and are pure when `Γᵀ = -Γ` and `Γ ^ 2 = -1`. Complex
+  momentum-space fermionic covariance matrices satisfy `Gᴴ = -G` and
+  `1 - G * Gᴴ ≥ 0`, and are pure when `Gᴴ = -G` and `G ^ 2 = -1`.
+- **Source:** Cirac, Pérez-García, Schuch, and Verstraete, arXiv:2011.12127,
+  Appendix A, "Free fermionic and chiral PEPS" (`TN-Review-main.tex:2538-2552`),
+  and Wahl, Haßler, Tu, Cirac, and Schuch, arXiv:1405.0447
+  (`resubmit_v05.tex:172-195, 1030-1050`).
+- **Sanctioned bridges:** `IsPureFermionicCovariance.isFermionicCovariance` and
+  `IsPureMomentumCovariance.isMomentumFermionicCovariance` (purity implies the
+  general covariance inequality with `Γ * Γᵀ = 1` / `G * Gᴴ = 1`),
+  `gaussianSchurReal_isPureFermionicCovariance` and
+  `gaussianSchur_isPureMomentumCovariance` (purity preservation under real and
+  momentum-space Gaussian Schur-complement contractions), and
+  `chiralFiducialCov_isPure`, `chiralBondCov_isPure`, and
+  `chiralPhysicalCov_isPure` (purity of the `χ = 1` chiral Gaussian fermionic
+  PEPS fiducial, bond, and physical covariance matrices).
+- **Caveat:** Appendix A of arXiv:2011.12127 (`TN-Review-main.tex:2548-2549`)
+  omits the off-diagonal minus sign in each `2 × 2` block of `ω(k)`;
+  `chiralBondCov` uses the anti-Hermitian pure bond covariance `-G_ω(k)` of
+  arXiv:1405.0447. Recorded in
+  `docs/paper-gaps/rmp_chiral_gaussian_peps_bond_sign.tex`.
+
 #### `TNLean.PEPS.IsToricCodeBondCompatible`
 
 - **Declaration:** `IsToricCodeBondCompatible σ`.
