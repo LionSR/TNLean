@@ -445,7 +445,7 @@ theorem exists_positive_wordTupleSpanTop :
     ∃ L : ℕ, 0 < L ∧ MPSTensor.WordTupleSpanTop D.activeMixedMPO L :=
   exists_positive_wordTupleSpanTop_mixedEndpointMPO
     (fun a ↦ polarSupportMPO D.A₀ (D.O₀ a)) (fun a ↦ polarSupportMPO D.A₁ (D.O₁ a))
-    D.VA₀ D.VA₁ D.WA₀ D.WA₁ (NeZero.pos D₀) (NeZero.pos D₁) Nat.one_pos D.hDim₀
+    D.VA₀ D.VA₁ D.WA₀ D.WA₁ (NeZero.pos D₀) (NeZero.pos D₁) (fun _ ↦ Nat.one_pos) D.hDim₀
     D.hNormPol₀ D.hNormPol₁ (fun a ↦ (D.hA₀ a).retract) (fun a ↦ (D.hA₁ a).retract)
     (fun a ↦ (D.hA₀ a).orthogonal) (fun a ↦ (D.hA₁ a).orthogonal) D.hDistinct
 

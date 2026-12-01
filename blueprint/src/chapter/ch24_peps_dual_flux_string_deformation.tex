@@ -1317,6 +1317,258 @@ primal corners.
     open-$7\times7$ perimeter yields~(4).
 \end{proof}
 
+\begin{definition}[Open-square avoiding geometry, uncrossed subgraph, and extended perimeter graph]%
+    \label{def:peps_square_dual_avoidance}
+    \lean{TNLean.PEPS.squareToInt,
+        TNLean.PEPS.squareRegionRealization,
+        TNLean.PEPS.IsSquareInteriorMargin,
+        TNLean.PEPS.IsSquareBulkRegion,
+        TNLean.PEPS.squareIncidentDualPlaquettes,
+        TNLean.PEPS.squareDualPathGraphWalk,
+        TNLean.PEPS.squareDualStepCrossedEdge,
+        TNLean.PEPS.squareDualPathCrossedEdges,
+        TNLean.PEPS.squareDualUncrossedGraph,
+        TNLean.PEPS.SquarePerimeterLeg,
+        TNLean.PEPS.squarePerimeterSite,
+        TNLean.PEPS.SquareExtendedVertex,
+        TNLean.PEPS.squareExtendedGraph,
+        TNLean.PEPS.squareExtendedPhysRegion,
+        TNLean.PEPS.squareExtendedPhysVertexEquiv,
+        TNLean.PEPS.squareExtendedInternalEdge,
+        TNLean.PEPS.squareExtendedPerimeterEdge,
+        TNLean.PEPS.squareExtendedEdgeEquiv,
+        TNLean.PEPS.squareExtendedPhysBoundaryEquiv,
+        TNLean.PEPS.squareExtendedComplBoundaryEquiv,
+        TNLean.PEPS.squareExtendedUncrossedGraph}
+    \leanok
+    \uses{def:peps_square_dual_homotopy,thm:peps_integer_cell_no_holes}
+    Embed each finite $m\times n$ square-lattice vertex set into $\mathbb Z^2$
+    by its integer coordinates and associate to each finite vertex subset $F$
+    its closed unit-square realization
+    $P_F=\bigcup_{v\in F}(v+[-1/2,1/2]^2)\subset\mathbb R^2$. A subset $F$ has
+    an interior margin when every $(x,y)\in F$ satisfies $1\le x\le m-2$ and
+    $1\le y\le n-2$. On the open $(W+1)\times(H+1)$ lattice, a physical region
+    $R$ is a bulk region when every $(x,y)\in R$ satisfies $2\le x\le W-2$ and
+    $2\le y\le H-2$; its incident dual plaquette neighborhood $B(R)$ consists
+    of all interior plaquettes having at least one physical corner in $R$.
+    Every dual path $p$ determines a walk on the $W\times H$ dual square
+    lattice, a finite set $E(p)$ of crossed primal internal edges, and the
+    uncrossed primal subgraph $\Delta_p$ obtained by deleting $E(p)$ from the
+    $(W+1)\times(H+1)$ square-lattice graph. Adjoining one degree-one perimeter
+    vertex per dangling leg in the $2(W+H+2)$-element perimeter set
+    $\mathcal L_{W,H}$ yields the extended open-square graph
+    $\widetilde\Gamma_{W,H}$ on the physical region $P_{\rm phys}$ together
+    with $\mathcal L_{W,H}$, equipped with edge and boundary bijections and
+    its uncrossed internal subgraph $\widetilde\Delta_p$.
+\end{definition}
+
+\begin{theorem}[Open-square avoiding detours and connected uncrossed complement]%
+    \label{thm:peps_square_dual_avoidance}
+    \lean{TNLean.PEPS.squareToInt_injective,
+        TNLean.PEPS.isSquareInteriorMargin_of_isSquareBulkRegion,
+        TNLean.PEPS.isSquareInteriorMargin_squareIncidentDualPlaquettes,
+        TNLean.PEPS.connected_squareLatticeGraph,
+        TNLean.PEPS.squareLatticeGraph_compl_connected_of_isSimplyConnected,
+        TNLean.PEPS.exists_squareDualPath_of_walk,
+        TNLean.PEPS.exists_squareDualPath_simple_of_avoids,
+        TNLean.PEPS.exists_squareDualPath_avoiding_of_isSimplyConnected,
+        TNLean.PEPS.squareDualUncrossedGraph_le,
+        TNLean.PEPS.squareDualPathCrossings_eq_zero_of_not_mem_crossedEdges,
+        TNLean.PEPS.not_mem_squareDualPathCrossedEdges_of_incident_of_avoids,
+        TNLean.PEPS.squareDualPathCrossings_eq_zero_on_incident_of_avoids,
+        TNLean.PEPS.connected_squareDualUncrossedGraph_compl,
+        TNLean.PEPS.squareExtendedGraph_edge_incident_phys,
+        TNLean.PEPS.squareExtendedGraph_no_perim_of_margin,
+        TNLean.PEPS.squareExtendedGraph_disjoint_compl,
+        TNLean.PEPS.squareExtendedGraph_union_compl,
+        TNLean.PEPS.squareExtendedGraph_boundary_compl_cases,
+        TNLean.PEPS.squareExtendedGraph_joining_iff,
+        TNLean.PEPS.squareExtendedGraph_connected_image_inl,
+        TNLean.PEPS.squareExtendedUncrossedGraph_le}
+    \leanok
+    \uses{def:peps_square_dual_avoidance}
+    On the finite open square lattice:
+    \begin{enumerate}
+        \item Every nonempty rectangular square-lattice graph ($m,n>0$) is
+              connected, and if $F$ has an interior margin with simply
+              connected realization $P_F$, then the complement $F^c$ induces a
+              connected subgraph.
+        \item Every bulk region $R$ on the open $(W+1)\times(H+1)$ lattice has
+              an interior margin, and its incident dual neighborhood $B(R)$
+              has an interior margin on the $W\times H$ dual lattice.
+        \item If a dual-plaquette set $F$ has an interior margin with simply
+              connected realization $P_F$, then for any $a,b\notin F$ there
+              exists a simple dual path $q:a\to b$ avoiding $F$, and any
+              dual path avoiding $F$ simplifies to a simple avoiding dual path
+              with the same endpoints.
+        \item Every primal edge outside $E(p)$ has zero crossing count under
+              $p$, and whenever $p$ avoids $B(R)$ no edge incident to $R$ lies
+              in $E(p)$.
+        \item If $q:a\to b$ is a simple dual path avoiding $B(R)$ and $R^c$
+              induces a connected subgraph of the $(W+1)\times(H+1)$ lattice,
+              then the uncrossed subgraph $\Delta_q$ induces a connected
+              subgraph on $R^c$, and hence $\widetilde\Delta_q$ induces a
+              connected subgraph on the physical complement $S=P_{\rm phys}\setminus R$
+              in $\widetilde\Gamma_{W,H}$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:peps_square_dual_avoidance,thm:peps_integer_boundary_contour_connected}
+    Horizontal then vertical coordinate steps connect any two vertices of an
+    $m\times n$ grid. When $F$ has an interior margin and $P_F$ is simply
+    connected (hence nonempty), every exterior collar center of $F$ lies inside
+    $F^c$. Picking a base vertex $r_0\in F$ and grid walks $p_u:u\to r_0$ and
+    $p_v:v\to r_0$ for $u,v\notin F$, truncating each walk at its first entry
+    into $F$ yields exterior-collar vertices $w_1,w_2\in F^c$ reached inside
+    $F^c$, and joining $w_1$ to $w_2$ in the connected exterior collar graph
+    (Lemma~\ref{thm:peps_integer_boundary_contour_connected}) proves~(1),
+    yielding~(3) on the dual grid after loop erasure. Checking the coordinate
+    bounds on the four corners of each plaquette gives~(2), and induction on
+    steps gives~(4).
+
+    For~(5), induct on the simple dual path $q$. Extending a subpath $q':a\to b$
+    by a step $e:b\to c$ deletes a single crossed primal edge $f_e$ belonging
+    to the boundary of the new target plaquette $c$. Simplicity guarantees that
+    $c$ is not visited by $q'$, so none of the four boundary edges of $c$
+    belongs to $E(q')$; avoidance of $B(R)$ places all four corners of $c$ in
+    $R^c$. The remaining three primal boundary edges of $c$ therefore form a
+    three-step walk in $\Delta_{q'}\!\mid_{R^c}$ joining the endpoints of
+    $f_e$, so $f_e$ is not a bridge and deleting it preserves connectivity. The
+    extended-graph partition identities follow from the degree-one perimeter
+    attachment and the interior-margin separation of $R$ from the perimeter.
+\end{proof}
+
+\begin{definition}[Open-boundary square-lattice PEPS states and perimeter group average]%
+    \label{def:peps_square_open_boundary_state}
+    \lean{TNLean.PEPS.SquareOpenBoundaryConfig,
+        TNLean.PEPS.squareOpenBondEquiv,
+        TNLean.PEPS.squareOpenBoundaryEndpointEquiv,
+        TNLean.PEPS.squareExtendedToOpenIncidentEquiv,
+        TNLean.PEPS.squareExtendedIncidentEquiv,
+        TNLean.PEPS.squareExtendedSite,
+        TNLean.PEPS.squareExtendedEdgeLabels,
+        TNLean.PEPS.squareOpenBoundaryState,
+        TNLean.PEPS.squarePerimeterAverage}
+    \leanok
+    \uses{def:peps_square_dual_avoidance,def:peps_square_open_contraction,
+        def:peps_square_open_graph_bridge}
+    Bijections identify the open-square multigraph bonds with the edges of
+    $\widetilde\Gamma_{W,H}$, the dangling boundary endpoints with
+    $\mathcal L_{W,H}$, and the four incident edges at each physical site of
+    $\widetilde\Gamma_{W,H}$ with the top, right, down, and left legs of the
+    four-leg site tensor $A_v$. Extending $A$ by zero on perimeter vertices and
+    extending native bond labels $t$ by $1$ on all perimeter edges defines the
+    lifted edge labelling $\tilde u_t$, the open-boundary physical state
+    $\Psi_t(B)$ contracted against an arbitrary (possibly correlated) perimeter
+    boundary tensor $B:G^{\mathcal L_{W,H}}\to\mathbb C$, and its simultaneous
+    left group average
+    \begin{align}
+        (\Pi_G B)(\theta) = \frac{1}{|G|}\sum_{g\in G}B(g\cdot\theta).
+        \label{eq:peps_square_perimeter_average}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Open-boundary vacuum nonvanishing, arbitrary-boundary reduced density, and unconditional avoiding detours]%
+    \label{thm:peps_square_open_boundary_density}
+    \lean{TNLean.PEPS.squareExtendedEdgeLabels_one,
+        TNLean.PEPS.squareExtendedEdgeLabels_internal,
+        TNLean.PEPS.squareExtendedEdgeLabels_perimeter,
+        TNLean.PEPS.squareOpenCoefficient_eq_graphOpenRegionNetwork,
+        TNLean.PEPS.squareOpenBoundaryState_vacuum_ne_zero_iff,
+        TNLean.PEPS.squareOpenBoundary_avoidingFlux_normalized_density_eq_vacuum,
+        TNLean.PEPS.squareOpenBoundary_flux_normalized_density_eq_vacuum_of_isSimplyConnected,
+        TNLean.PEPS.squareOpenBoundary_flux_normalized_density_independent_of_boundary,
+        TNLean.PEPS.squareOpenBoundary_flux_normalized_density_eq_vacuum_of_subset_isSimplyConnected,
+        TNLean.PEPS.squareFlux_normalized_density_eq_vacuum_of_isSimplyConnected}
+    \leanok
+    \uses{def:peps_square_open_boundary_state,def:peps_square_dual_avoidance,
+        thm:peps_square_open_detection_density}
+    Let $G$ be a finite group and let $A$ be a regular $G$-isometric four-leg
+    PEPS tensor family on the open $(W+1)\times(H+1)$ square lattice
+    \cite[Definition~6.13 and Lemma~6.14]{Schuch2010PEPS}:
+    \begin{enumerate}
+        \item For every physical configuration $\sigma$, bond labelling $t$,
+              and perimeter configuration $\theta$, the open-boundary
+              contraction coefficient with left-regular bond matrices agrees
+              entrywise with the twisted open-region network on
+              $P_{\rm phys}\subset\widetilde\Gamma_{W,H}$:
+              $C_{A,t}(\sigma,\theta)=\Psi^{\tilde u_t}_{P_{\rm phys}}(\theta,\sigma)$.
+        \item For every perimeter boundary tensor $B$, the vacuum state
+              satisfies $\Psi_1(B)\ne0$ if and only if $\Pi_G B\ne0$.
+        \item Let $g\in G$ be arbitrary (central or noncentral) and let $B$
+              satisfy $\Pi_G B\ne0$. If $R$ has an interior margin, $R^c$ is
+              connected, and a dual path $p:a\to b$ avoids $B(R)$, then both
+              physical cut matrices $M_p(B)$ and $M_1(B)$ across $R$ are
+              nonzero and have equal trace-normalized reduced densities:
+              \begin{align}
+                  \frac{M_p(B)M_p(B)^\dagger}{\operatorname{tr}(M_p(B)M_p(B)^\dagger)}
+                  = \frac{M_1(B)M_1(B)^\dagger}{\operatorname{tr}(M_1(B)M_1(B)^\dagger)}.
+                  \label{eq:peps_square_open_boundary_density}
+              \end{align}
+        \item If $R$ is a bulk region such that both $P_R$ and $P_{B(R)}$ are
+              simply connected and $a,b\notin B(R)$, then
+              (\ref{eq:peps_square_open_boundary_density}) holds for every dual
+              path $p:a\to b$, any two perimeter tensors $B_1,B_2$ with
+              $\Pi_G B_1\ne0$ and $\Pi_G B_2\ne0$ yield the same normalized
+              reduced density on $R$, and every subregion $R'\subseteq R$
+              likewise has the vacuum normalized reduced density.
+        \item On the closed simple $(W+1)\times(H+1)$ square-lattice graph
+              carrying regular $G$-isometric site tensors, any connected bulk
+              region $R$ with simply connected realizations $P_R$ and
+              $P_{B(R)}$ excluding $a,b$ has the vacuum normalized reduced
+              density for every $g\in G$ and every dual path $p:a\to b$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:peps_square_dual_avoidance,thm:peps_square_open_deformation,
+        thm:peps_square_open_detection_density,thm:peps_connected_regular_region_gram,
+        thm:peps_graph_open_region_gluing,thm:peps_regular_twisted_region_cross_gram,
+        lem:peps_cut_density_subregion}
+    Fibering open-boundary site leg assignments over the edge assignments
+    induced by the bond bijection turns the product of left-regular bond
+    factors into the indicator that each physical site configuration matches
+    the twisted edge assignment with perimeter restriction $\theta$, yielding
+    item~(1). Writing $\Psi_1(B)=M_{P_{\rm phys}}B$ and applying the connected
+    open-region Gram identity (Lemma~\ref{thm:peps_connected_regular_region_gram})
+    on the connected region $P_{\rm phys}$ gives
+    $\|\Psi_1(B)\|^2=\gamma_{P_{\rm phys}}\|\Pi_G B\|^2$ with
+    $\gamma_{P_{\rm phys}}\ne0$, proving~(2).
+
+    For~(3), replace $p$ by a simple avoiding dual path $q:a\to b$
+    (Theorem~\ref{thm:peps_square_dual_avoidance}) without changing
+    $\Psi_{u^p}(B)$ (Theorem~\ref{thm:peps_square_open_deformation}).
+    Splitting $P_{\rm phys}=R\sqcup S$ via
+    Lemma~\ref{thm:peps_graph_open_region_gluing} factors the cut matrix as
+    $M_q(B)=M_R N_{q,B}^{\mathsf T}$, where $M_R$ is the untwisted open-region
+    matrix on $R$ and
+    $N_{q,B}(\tau,\mu)=\sum_\theta B(\theta)\Psi^{\tilde u_q}_S(\mu,\theta,\tau)$.
+    Since $\widetilde\Delta_q$ is connected on $S$
+    (Theorem~\ref{thm:peps_square_dual_avoidance}) and every edge of
+    $\widetilde\Delta_q$ and $\partial S$ carries label $1$,
+    Lemma~\ref{thm:peps_regular_twisted_region_cross_gram} evaluates the Gram
+    matrix of $\Psi^{\tilde u_q}_S$ as $\gamma_S T_{H_q}$, where $H_q\le G$ is
+    the centralizer of all edge labels inside $S$. Contracting with $B$ and
+    using the left $G$-invariance of $M_R$ yields
+    \begin{align}
+        M_q(B)M_q(B)^\dagger & = \bigl(\gamma_S\,c_{H_q}(B)\bigr)M_R M_R^\dagger,                 \\
+        c_{H_q}(B)           & = \sum_{x\in H_q}\sum_\theta\overline{B(x\cdot\theta)}\,B(\theta).
+        \label{eq:peps_square_open_boundary_gram}
+    \end{align}
+    Because $|H_q|\,c_{H_q}(B)=\sum_\theta\bigl|\sum_{x\in H_q}B(x\cdot\theta)\bigr|^2$
+    and $|H_q|\sum_{g\in G}B(g\cdot\theta)=\sum_{g\in G}\sum_{x\in H_q}B(x\cdot(g\cdot\theta))$,
+    the hypothesis $\Pi_G B\ne0$ forces $c_{H_q}(B)\ne0$ and hence
+    $\gamma_S c_{H_q}(B)\ne0$. Thus both $M_q(B)M_q(B)^\dagger$ and
+    $M_1(B)M_1(B)^\dagger$ normalize to the boundary-independent operator
+    $(M_R M_R^\dagger)/\operatorname{tr}(M_R M_R^\dagger)$, proving~(3) and
+    the boundary-independence part of~(4). Combining~(3) with avoiding-detour
+    existence (Theorem~\ref{thm:peps_square_dual_avoidance}) and subregion
+    marginal preservation (Lemma~\ref{lem:peps_cut_density_subregion}) proves
+    the rest of~(4). Finally, supplying the simple avoiding detour $q$ and
+    connected uncrossed complement subgraph $\Delta_q$ from
+    Theorem~\ref{thm:peps_square_dual_avoidance} to
+    Theorem~\ref{thm:peps_square_open_detection_density} proves~(5).
+\end{proof}
+
 \section{Labelled-bond small tori}%
 \label{sec:peps_torus_labelled_small}
 

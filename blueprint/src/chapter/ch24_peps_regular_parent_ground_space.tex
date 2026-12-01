@@ -108,3 +108,252 @@
     and one closure per commuting class forms a linearly independent
     family. These statements give both the equality and its dimension.
 \end{proof}
+
+\begin{definition}[Plaquette exterior bond cuts on a labelled torus]%
+    \label{def:peps_torus_labelled_plaquette_cut}
+    \lean{TNLean.PEPS.torusLabelledPlaquetteCutBonds,
+        TNLean.PEPS.mem_torusLabelledPlaquetteCutBonds_iff}
+    \leanok
+    \uses{def:peps_torus_labelled_network_plaquette,def:peps_labelled_bonds}
+    On the directed multigraph of labelled torus bonds
+    $E=X\times\{\mathrm{E},\mathrm{N}\}$ for $w,h\ge1$, associate to each
+    plaquette $q\in X$ the exterior bond cut
+    $C_q=E\setminus E_q^{\mathrm{int}}$, consisting of all labelled bonds
+    outside the four internal labelled bonds $E_q^{\mathrm{int}}$ of
+    $S_q^{\mathrm{lab}}$.
+\end{definition}
+
+\begin{lemma}[Exposed cut-space lift of labelled plaquette ground vectors]%
+    \label{lem:peps_torus_labelled_exposed_cut_space}
+    \lean{TNLean.PEPS.torusLabelledPlaquetteGroundSpace_singleSite_slice_mem_range,
+        TNLean.PEPS.IsGInjective.exists_torusLabelledParent_exposed_cutSpace}
+    \leanok
+    \uses{def:peps_torus_labelled_plaquette_cut,def:peps_torus_labelled_network_plaquette,def:peps_dependent_cut,def:peps_dependent_average_projection,def:peps_g_injective}
+    Let $w,h\ge2$, let $G$ be a finite group with a finite-dimensional
+    representation $U$ on $V$, and let $A$ be a four-leg site tensor that is
+    $G$-injective for the native four-leg representation of $U$. Suppose
+    $\Psi\in(\C^d)^X$ satisfies $\Psi(\,\cdot\,,\tau)\in\mathcal G_q^{\mathrm{lab}}$
+    for every plaquette $q\in X$ and every exterior physical configuration
+    $\tau$ on $(S_q^{\mathrm{lab}})^c$. Then every single-site physical slice
+    of $\Psi$ at $v\in X$ lies in $\operatorname{im}A_v$, and there exists an
+    exposed virtual vector $\chi$ such that
+    \begin{align}
+        \Bigl(\bigotimes_{v\in X}A_v\Bigr)\chi & =\Psi,                  &
+        \mathcal P\chi                         & =\chi,                  &
+        \chi                                   & \in\mathcal S_{A^0,C_q}
+        \label{eq:peps_labelled_exposed_lift}
+    \end{align}
+    for every $q\in X$, where $A^0$ is the canonical averaging site tensor
+    associated to $U$ and $\mathcal P$ is the product invariant projection.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_torus_labelled_plaquette_projector,thm:peps_dependent_common_inverse,thm:peps_dependent_average_projection,thm:peps_dependent_physical_contraction}
+    Fixing the three remaining physical spins of $S_v^{\mathrm{lab}}$ turns
+    every open plaquette generator of $\mathcal G_v^{\mathrm{lab}}$ into a
+    linear combination of outputs of $A_v$, so every single-site slice of
+    $\Psi$ at $v$ lies in $\operatorname{im}A_v$. By
+    Lemma~\ref{thm:peps_dependent_common_inverse}, local $G$-injective
+    inverses $F_v$ satisfy $F_vA_v=A_v^0$, hence $A_vF_vA_v=A_v$ on
+    $\operatorname{im}A_v$. Setting $\chi=(\bigotimes_v F_v)\Psi$ gives the
+    first two equalities of (\ref{eq:peps_labelled_exposed_lift}).
+
+    Fix a plaquette $q\in X$. Because $w,h\ge2$, the four corners of
+    $S_q^{\mathrm{lab}}$ and its four internal labelled bonds are pairwise
+    distinct (Lemma~\ref{lem:peps_torus_labelled_plaquette_projector}), so
+    the eight open perimeter legs of $S_q^{\mathrm{lab}}$ together with the
+    four incident legs at every exterior site $v\notin S_q^{\mathrm{lab}}$
+    partition the cut half-edges $\partial C_q$ bijectively (including when
+    $w=2$ or $h=2$). Expanding each exterior slice $\Psi(\,\cdot\,,\tau)$
+    in the open plaquette generators of $\mathcal G_q^{\mathrm{lab}}$ and
+    applying $\bigotimes_v F_v$ produces a joint cut tensor $M_q$ satisfying
+    $\chi=\mathcal C_{S^{(q)},C_q}(M_q)$ for the site family $S^{(q)}$ equal
+    to $A^0$ on $S_q^{\mathrm{lab}}$ and the identity tensor outside
+    $S_q^{\mathrm{lab}}$. Applying $\mathcal P$ preserves $\chi$, fixes
+    $A^0$ on $S_q^{\mathrm{lab}}$, and maps the exterior identity sites to
+    $A^0$ by Lemmas~\ref{thm:peps_dependent_physical_contraction}
+    and~\ref{thm:peps_dependent_average_projection}, yielding
+    $\chi=\mathcal C_{A^0,C_q}(M_q)\in\mathcal S_{A^0,C_q}$.
+\end{proof}
+
+\begin{lemma}[Plaquette flatness and global spanning on labelled tori]%
+    \label{lem:peps_torus_labelled_parent_spanning}
+    \lean{TNLean.PEPS.exists_not_mem_torusLabelledPlaquetteCutBonds,
+        TNLean.PEPS.torusLabelledPlaquette_flat_of_relative,
+        TNLean.PEPS.bondCoefficientExtraction_eq_zero_of_mem_plaquetteCutSpaces_not_flat,
+        TNLean.PEPS.IsGInjective.torusLabelledPlaquetteParent_le_commutingClosureSpan_of_isSemiRegular,
+        TNLean.PEPS.IsGInjective.torusLabelledPlaquetteParent_le_commutingClosureSpan}
+    \leanok
+    \uses{def:peps_torus_labelled_plaquette_cut,def:peps_torus_labelled_network_plaquette,def:peps_dependent_bond_coefficient,def:peps_semiregular,def:peps_g_injective,def:peps_torus_g_closure}
+    Let $G$ be a finite group and $w,h\ge1$.
+    \begin{enumerate}
+        \item Every labelled bond $e=(v,b)\in E$ satisfies $e\notin C_v$. If
+              $p:E\to G$ with horizontal and vertical components $(a,b)$
+              satisfies $p_e=r_{h(e)}r_{t(e)}^{-1}$ for every $e\notin C_q$,
+              then $b_{x+1,y}a_{x,y+1}=a_{x,y}b_{x,y}$ at $q=(x,y)$.
+        \item If $U$ is semi-regular and $\chi\in\mathcal S_{A^0,C_q}$ for
+              every $q\in X$, then $c_p(\chi)=0$ for every non-flat bond
+              assignment $p:E\to G$.
+        \item Assume $w,h\ge2$, let $U$ be semi-regular (in particular, the
+              left regular representation), let $A$ be $G$-injective, and let
+              $\{P_q\}_{q\in X}$ be positive four-spin labelled plaquette
+              parent operators with
+              $H=\sum_{q\in X}(P_q\otimes I_{(S_q^{\mathrm{lab}})^c})$. Then
+              (\cite[Theorem~5.7]{Schuch2010PEPS})
+              \begin{align}
+                  \ker H\subseteq
+                  \operatorname{span}\{\lvert A;(g,h)\rangle:gh=hg\}.
+                  \label{eq:peps_labelled_parent_spanning}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:peps_torus_labelled_plaquette_projector,lem:peps_torus_labelled_exposed_cut_space,thm:peps_dependent_cut_expansion,thm:peps_dependent_uncut_coefficients,thm:peps_dependent_average_projection,thm:peps_dependent_vertex_gauge,thm:peps_dependent_physical_contraction,thm:peps_labelled_flat_classification,lem:peps_torus_labelled_bridge_deformation}
+    Each bond $(v,b)$ belongs to $E_v^{\mathrm{int}}$, so $(v,b)\notin C_v$.
+    Substituting $p_e=r_{h(e)}r_{t(e)}^{-1}$ into the four bonds of
+    $E_q^{\mathrm{int}}$ cancels $r_{x+1,y+1}$ and $r_{x,y}$, yielding
+    $b_{x+1,y}a_{x,y+1}=r_{x+1,y}r_{x,y+1}^{-1}=a_{x,y}b_{x,y}$, which proves
+    (1). If $p$ is not flat, it violates the plaquette identity at some
+    $q\in X$; if $c_p(\chi)\ne0$, then
+    Lemma~\ref{thm:peps_dependent_uncut_coefficients} applied to
+    $\chi\in\mathcal S_{A^0,C_q}$ supplies $r:X\to G$ with
+    $p_e=r_{h(e)}r_{t(e)}^{-1}$ on $E_q^{\mathrm{int}}$, contradicting~(1)
+    and proving~(2).
+
+    For~(3), let $\Psi\in\ker H$. Positive semidefiniteness of each placed
+    term $P_q\otimes I_{(S_q^{\mathrm{lab}})^c}$ gives
+    $(P_q\otimes I_{(S_q^{\mathrm{lab}})^c})\Psi=0$ for all $q$, so every
+    plaquette slice of $\Psi$ lies in $\mathcal G_q^{\mathrm{lab}}$ by
+    Lemma~\ref{lem:peps_torus_labelled_plaquette_projector}.
+    Lemma~\ref{lem:peps_torus_labelled_exposed_cut_space} yields $\chi$
+    satisfying (\ref{eq:peps_labelled_exposed_lift}). By~(1) and
+    Lemma~\ref{thm:peps_dependent_cut_expansion},
+    $\chi=\sum_{p:E\to G}c_p(\chi)b_p$. Applying $\mathcal P$ and
+    $\bigotimes_v A_v$ and using~(2) to drop non-flat terms gives
+    \begin{align}
+        \Psi=\sum_{p\text{ flat}}c_p(\chi)
+        \Bigl(\bigotimes_{v\in X}A_v\Bigr)\mathcal P(b_p).
+        \label{eq:peps_labelled_flat_sum}
+    \end{align}
+    For each flat $p$, Lemma~\ref{thm:peps_labelled_flat_classification}
+    gives $r:X\to G$ and commuting $g,h\in G$ such that
+    $r_{h(e)}p_er_{t(e)}^{-1}=\kappa_e(g,h)$ for all $e\in E$. By
+    Lemmas~\ref{thm:peps_dependent_average_projection},
+    \ref{thm:peps_dependent_vertex_gauge},
+    \ref{thm:peps_dependent_physical_contraction},
+    and~\ref{lem:peps_torus_labelled_bridge_deformation},
+    $(\bigotimes_v A_v)\mathcal P(b_p)=\lvert A;(g,h)\rangle$, so
+    (\ref{eq:peps_labelled_flat_sum}) yields
+    (\ref{eq:peps_labelled_parent_spanning}). The regular case follows from
+    semi-regularity of the left regular representation.
+\end{proof}
+
+\begin{theorem}[Labelled-bond torus parent ground space and dimension for all $w,h\ge2$]%
+    \label{thm:peps_torus_labelled_parent_ground_space}
+    \lean{TNLean.PEPS.commutingClosureSpan_le_torusLabelledPlaquetteParentKernel,
+        TNLean.PEPS.IsGInjective.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan_of_isSemiRegular,
+        TNLean.PEPS.IsGInjective.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan,
+        TNLean.PEPS.IsGInjective.finrank_torusLabelledPlaquetteParentKernel_of_isSemiRegular,
+        TNLean.PEPS.IsGInjective.finrank_torusLabelledPlaquetteParentKernel_eq_sum_card_centralizer_of_isSemiRegular,
+        TNLean.PEPS.IsGInjective.finrank_torusLabelledPlaquetteParentKernel,
+        TNLean.PEPS.IsGInjective.finrank_torusLabelledPlaquetteParentKernel_eq_sum_card_centralizer}
+    \leanok
+    \uses{def:peps_torus_labelled_network_plaquette,def:peps_semiregular,def:peps_g_injective,def:peps_torus_g_closure,def:peps_pair_conjugacy}
+    Let $w,h\ge2$ (including $w=2$ or $h=2$), let $G$ be a finite group with
+    a semi-regular virtual representation $U$ (in particular, the left
+    regular representation, without assuming unitarity or $G$-isometry), let
+    $A$ be a $G$-injective four-leg site tensor, and let $\{P_q\}_{q\in X}$
+    be positive semidefinite four-spin labelled plaquette parent operators
+    ($\ker P_q=\mathcal G_q^{\mathrm{lab}}$) with total parent Hamiltonian
+    $H=\sum_{q\in X}(P_q\otimes I_{(S_q^{\mathrm{lab}})^c})$. Then
+    (\cite[Theorems~5.7 and~5.9]{Schuch2010PEPS})
+    \begin{align}
+        \ker H     & =\operatorname{span}\{\lvert A;(g,h)\rangle:gh=hg\},
+        \label{eq:peps_labelled_parent_kernel}                            \\
+        \dim\ker H & =\bigl|\{(g,h)\in G^2:gh=hg\}/G\bigr|
+        =\sum_{C\in\operatorname{Cl}(G)}\bigl|\operatorname{Cl}(Z_G(g_C))\bigr|,
+        \label{eq:peps_labelled_parent_dimension}
+    \end{align}
+    where $G$ acts by simultaneous conjugation and $g_C\in C$ is a
+    representative of each conjugacy class $C\in\operatorname{Cl}(G)$.
+    The inclusion $\operatorname{span}\{\lvert A;(g,h)\rangle:gh=hg\}\subseteq\ker H$
+    requires only virtual $G$-invariance of $A$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:peps_torus_labelled_local_parent,lem:peps_torus_labelled_parent_spanning,thm:peps_g_injective_closure_dimension,thm:peps_pair_centralizer_count}
+    Under virtual $G$-invariance of $A$, every commuting pair $(g,h)$
+    satisfies $(P_q\otimes I_{(S_q^{\mathrm{lab}})^c})\lvert A;(g,h)\rangle=0$
+    for every $q\in X$ by Theorem~\ref{thm:peps_torus_labelled_local_parent},
+    so $H\lvert A;(g,h)\rangle=0$ and the commuting closure span lies in
+    $\ker H$. Combining this inclusion with
+    (\ref{eq:peps_labelled_parent_spanning}) from
+    Lemma~\ref{lem:peps_torus_labelled_parent_spanning} gives
+    (\ref{eq:peps_labelled_parent_kernel}). By
+    Lemmas~\ref{thm:peps_g_injective_closure_dimension}
+    and~\ref{thm:peps_pair_centralizer_count}, the commuting closures
+    indexed by simultaneous conjugacy classes form a basis of their span on
+    every nonempty torus, giving (\ref{eq:peps_labelled_parent_dimension}).
+    Specializing $U$ to the left regular representation yields the regular
+    statements.
+\end{proof}
+
+\begin{corollary}[Canonical projector Hamiltonian and $G$-injective commuting-closure criterion]%
+    \label{cor:peps_torus_labelled_projector_and_closure_iff}
+    \lean{TNLean.PEPS.IsGInjective.torusLabelledPlaquetteProjector_ker_eq_commutingClosureSpan_of_isSemiRegular,
+        TNLean.PEPS.IsGInjective.finrank_torusLabelledPlaquetteProjector_ker_of_isSemiRegular,
+        TNLean.PEPS.IsGInjective.torusLabelledPlaquetteProjector_ker_eq_commutingClosureSpan,
+        TNLean.PEPS.IsGInjective.finrank_torusLabelledPlaquetteProjector_ker,
+        TNLean.PEPS.IsGInjective.torusLabelledPlaquetteHamiltonian_commutingClosure_iff_of_isSemiRegular,
+        TNLean.PEPS.IsGInjective.torusLabelledPlaquetteHamiltonian_commutingClosure_iff}
+    \leanok
+    \uses{thm:peps_torus_labelled_parent_ground_space,def:peps_torus_labelled_network_plaquette}
+    Under the hypotheses of
+    Theorem~\ref{thm:peps_torus_labelled_parent_ground_space} (for any
+    semi-regular representation $U$, and in particular the left regular
+    representation, on any torus with $w,h\ge2$):
+    \begin{enumerate}
+        \item The canonical plaquette projector Hamiltonian
+              $H_\Pi=\sum_{q\in X}(\Pi_q^{\mathrm{lab}}\otimes I_{(S_q^{\mathrm{lab}})^c})$
+              satisfies (\ref{eq:peps_labelled_parent_kernel}) and
+              (\ref{eq:peps_labelled_parent_dimension}).
+        \item For any family $\{P_q\}_{q\in X}$ of positive four-spin
+              labelled plaquette parent operators with
+              $H=\sum_{q\in X}(P_q\otimes I_{(S_q^{\mathrm{lab}})^c})$ and
+              any $g,h\in G$ (\cite[Theorem~5.5 and
+                  Definition~5.6]{Schuch2010PEPS}),
+              \begin{align}
+                  H\lvert A;(g,h)\rangle=0\iff gh=hg,
+                  \label{eq:peps_labelled_closure_iff}
+              \end{align}
+              without assuming $G$-isometry.
+    \end{enumerate}
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:peps_torus_labelled_plaquette_projector,thm:peps_torus_labelled_parent_ground_space,lem:peps_torus_labelled_exposed_cut_space,lem:peps_torus_labelled_parent_spanning,thm:peps_dependent_common_inverse,thm:peps_dependent_physical_contraction,thm:peps_dependent_canonical_bond_sum,thm:peps_dependent_coefficient_extraction,thm:peps_bond_closure_flat,lem:peps_torus_labelled_bridge_deformation,thm:peps_torus_labelled_local_parent}
+    Part~(1) follows from
+    Theorem~\ref{thm:peps_torus_labelled_parent_ground_space} because each
+    $\Pi_q^{\mathrm{lab}}$ is a labelled plaquette parent operator by
+    Lemma~\ref{lem:peps_torus_labelled_plaquette_projector}. In~(2), the
+    reverse implication is immediate from
+    Theorem~\ref{thm:peps_torus_labelled_local_parent}. Conversely, assume
+    $H\lvert A;(g,h)\rangle=0$. By
+    Lemmas~\ref{lem:peps_torus_labelled_plaquette_projector}
+    and~\ref{lem:peps_torus_labelled_exposed_cut_space}, the exposed vector
+    $\chi=(\bigotimes_v F_v)\lvert A;(g,h)\rangle$ lies in
+    $\mathcal S_{A^0,C_q}$ for every $q\in X$. Applying $F_vA_v=A_v^0$
+    (Lemma~\ref{thm:peps_dependent_common_inverse}) together with
+    Lemmas~\ref{lem:peps_torus_labelled_bridge_deformation}
+    and~\ref{thm:peps_dependent_physical_contraction} identifies
+    $\chi=\mathcal N_{A^0}(U_{\kappa(g,h)})$. Setting $p=\kappa(g,h)$ and
+    expanding $c_p(\chi)$ by
+    Lemmas~\ref{thm:peps_dependent_canonical_bond_sum}
+    and~\ref{thm:peps_dependent_coefficient_extraction} gives
+    \begin{align}
+        c_p(\chi)=|G|^{-|X|}\sum_{r:X\to G}
+        \mathbf 1_{\{\forall e\in E,\;p_e=r_{h(e)}p_er_{t(e)}^{-1}\}}.
+        \notag
+    \end{align}
+    Every summand is $0$ or $1$, and the $r\equiv1$ term equals $1$, so
+    $c_p(\chi)\ne0$. Lemma~\ref{lem:peps_torus_labelled_parent_spanning}(2)
+    then forces $p=\kappa(g,h)$ to be flat, which is equivalent to $gh=hg$
+    by Lemma~\ref{thm:peps_bond_closure_flat}.
+\end{proof}

@@ -8,6 +8,7 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.PEPS.Injectivity.FluxString
 
+import TNLean.PEPS.Injectivity.FluxString.SquareOpenBoundaryDensity
 import TNLean.PEPS.Injectivity.FluxString.SquareOpenFluxDeformation
 import TNLean.PEPS.Injectivity.FluxString.SquareOpenFluxDetection
 import TNLean.PEPS.Injectivity.FluxString.TorusInitialStringPhysicalCrossing

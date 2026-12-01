@@ -267,6 +267,206 @@ theorem mpoWithBoundary_mixedBlockSelector {e : ℕ} {χ₀ χ₁ : Fin r → �
   simp only [Matrix.coe_reindexLinearEquiv, Matrix.trace_reindex]
   rw [Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.sigmaBlockInclusion_compression]
 
+/-- Reindexing the action-multiplicity index `Fin m₁ ≃ Fin m₂` leaves `mixedEndpointMPO`
+unchanged. -/
+theorem mixedEndpointMPO_eq_reindex_mult {χ₀ χ₁ m₁ m₂ : ℕ} (e : Fin m₁ ≃ Fin m₂)
+    (T₀ : MPOTensor (D₀ * D₀) χ₀) (T₁ : MPOTensor (D₁ * D₁) χ₁)
+    (V₀ : Fin m₂ → Matrix (Fin D₀) (Fin (χ₀ * D₀)) ℂ)
+    (V₁ : Fin m₂ → Matrix (Fin D₁) (Fin (χ₁ * D₁)) ℂ)
+    (W₀ : Fin m₂ → Matrix (Fin (χ₀ * D₀)) (Fin D₀) ℂ)
+    (W₁ : Fin m₂ → Matrix (Fin (χ₁ * D₁)) (Fin D₁) ℂ) :
+    mixedEndpointMPO T₀ T₁ V₀ V₁ W₀ W₁ =
+      mixedEndpointMPO T₀ T₁ (V₀ ∘ e) (V₁ ∘ e) (W₀ ∘ e) (W₁ ∘ e) := by
+  funext ⟨i, j⟩
+  obtain ⟨⟨r', s⟩, rfl⟩ := (mixedEndpointPhysicalEquiv D₀ D₁).surjective i
+  obtain ⟨⟨k, l⟩, rfl⟩ := (mixedEndpointPhysicalEquiv D₀ D₁).surjective j
+  simp only [mixedEndpointMPO_physicalEquiv]
+  ext α β
+  obtain ⟨α, rfl⟩ := finSumFinEquiv.surjective α
+  obtain ⟨β, rfl⟩ := finSumFinEquiv.surjective β
+  simp only [Matrix.submatrix_apply, Equiv.symm_apply_apply]
+  rcases r' with r' | r' <;> rcases s with s | s <;> rcases k with k | k <;>
+    rcases l with l | l <;> rcases α with α | α <;> rcases β with β | β
+  all_goals try rfl
+  · exact (e.sum_comp fun μ ↦
+      W₀ μ (finProdFinEquiv (α, k)) r' * V₁ μ s (finProdFinEquiv (β, l))).symm
+  · exact (e.sum_comp fun μ ↦
+      W₁ μ (finProdFinEquiv (α, k)) r' * V₀ μ s (finProdFinEquiv (β, l))).symm
+
+/-- Embed dependent-multiplicity endpoint analysis maps `V a μ` (`μ : Fin (m a)`) into
+`MPOTensor.blockSum O` with total multiplicity `∑ a, m a`. -/
+def blockSumMultiplicityAnalysis {χ m : Fin r → ℕ}
+    (V : ∀ a : Fin r, Fin (m a) → Matrix (Fin D) (Fin (χ a * D)) ℂ) :
+    Fin (∑ a, m a) → Matrix (Fin D) (Fin ((∑ a, χ a) * D)) ℂ := fun q s z =>
+  let aμ := finSigmaFinEquiv.symm q
+  let p := finProdFinEquiv.symm z; let bβ := finSigmaFinEquiv.symm p.1
+  if h : bβ.1 = aμ.1 then V aμ.1 aμ.2 s (finProdFinEquiv (h ▸ bβ.2, p.2)) else 0
+
+/-- Embed dependent-multiplicity endpoint synthesis maps `W a μ` (`μ : Fin (m a)`) into
+`MPOTensor.blockSum O` with total multiplicity `∑ a, m a`. -/
+def blockSumMultiplicitySynthesis {χ m : Fin r → ℕ}
+    (W : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ a * D)) (Fin D) ℂ) :
+    Fin (∑ a, m a) → Matrix (Fin ((∑ a, χ a) * D)) (Fin D) ℂ := fun q z r' =>
+  let aμ := finSigmaFinEquiv.symm q
+  let p := finProdFinEquiv.symm z; let bα := finSigmaFinEquiv.symm p.1
+  if h : bα.1 = aμ.1 then W aμ.1 aμ.2 (finProdFinEquiv (h ▸ bα.2, p.2)) r' else 0
+
+@[simp]
+theorem blockSumMultiplicityAnalysis_apply {χ m : Fin r → ℕ}
+    (V : ∀ a : Fin r, Fin (m a) → Matrix (Fin D) (Fin (χ a * D)) ℂ)
+    (a b : Fin r) (μ : Fin (m a)) (s l : Fin D) (β : Fin (χ b)) :
+    blockSumMultiplicityAnalysis V (finSigmaFinEquiv ⟨a, μ⟩) s
+        (finProdFinEquiv (finSigmaFinEquiv ⟨b, β⟩, l)) =
+      if h : b = a then V a μ s (finProdFinEquiv (h ▸ β, l)) else 0 := by
+  dsimp only [blockSumMultiplicityAnalysis]
+  rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
+
+@[simp]
+theorem blockSumMultiplicitySynthesis_apply {χ m : Fin r → ℕ}
+    (W : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ a * D)) (Fin D) ℂ)
+    (a b : Fin r) (μ : Fin (m a)) (α : Fin (χ b)) (k r' : Fin D) :
+    blockSumMultiplicitySynthesis W (finSigmaFinEquiv ⟨a, μ⟩)
+        (finProdFinEquiv (finSigmaFinEquiv ⟨b, α⟩, k)) r' =
+      if h : b = a then W a μ (finProdFinEquiv (h ▸ α, k)) r' else 0 := by
+  dsimp only [blockSumMultiplicitySynthesis]
+  rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
+
+/-- Exact dependent-multiplicity actions on `A` assemble into an exact
+`Fin (∑ a, m a)`-multiplicity action of `MPOTensor.blockSum O` on `A`. -/
+theorem isBiorthogonalDecomposition_actTensor_blockSum_multiplicity {χ m : Fin r → ℕ}
+    (O : ∀ a : Fin r, MPOTensor d (χ a)) (A : MPSTensor d D)
+    (V : ∀ a : Fin r, Fin (m a) → Matrix (Fin D) (Fin (χ a * D)) ℂ)
+    (W : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ a * D)) (Fin D) ℂ)
+    (h : ∀ a, IsBiorthogonalDecomposition (MPOTensor.actTensor (O a) A)
+      (fun _ : Fin (m a) => A) (V a) (W a)) :
+    IsBiorthogonalDecomposition (MPOTensor.actTensor (MPOTensor.blockSum O) A)
+      (fun _ : Fin (∑ a, m a) => A)
+      (blockSumMultiplicityAnalysis V) (blockSumMultiplicitySynthesis W) where
+  retract q := by
+    obtain ⟨⟨a, μ⟩, rfl⟩ := finSigmaFinEquiv.surjective q
+    ext r' s
+    rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type,
+      ← finSigmaFinEquiv.sum_comp, Fintype.sum_sigma, Finset.sum_eq_single a]
+    · simp only [blockSumMultiplicityAnalysis_apply, blockSumMultiplicitySynthesis_apply,
+        ↓reduceDIte]
+      simpa only [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type] using
+        congrFun (congrFun ((h a).retract μ) r') s
+    · intro b _ hba
+      exact Finset.sum_eq_zero fun _ _ => Finset.sum_eq_zero fun _ _ => by simp [hba]
+    · intro ha; exact (ha (Finset.mem_univ a)).elim
+  orthogonal q₁ q₂ hq := by
+    obtain ⟨⟨a₁, μ₁⟩, rfl⟩ := finSigmaFinEquiv.surjective q₁
+    obtain ⟨⟨a₂, μ₂⟩, rfl⟩ := finSigmaFinEquiv.surjective q₂
+    ext r' s
+    rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type,
+      ← finSigmaFinEquiv.sum_comp, Fintype.sum_sigma]
+    by_cases ha : a₁ = a₂
+    · subst ha
+      have hμ : μ₁ ≠ μ₂ := fun hμ => hq (by rw [hμ])
+      rw [Finset.sum_eq_single a₁]
+      · simp only [blockSumMultiplicityAnalysis_apply, blockSumMultiplicitySynthesis_apply,
+          ↓reduceDIte]
+        simpa only [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type] using
+          congrFun (congrFun ((h a₁).orthogonal μ₁ μ₂ hμ) r') s
+      · intro c _ hca
+        exact Finset.sum_eq_zero fun _ _ => Finset.sum_eq_zero fun _ _ => by simp [hca]
+      · intro ha'; exact (ha' (Finset.mem_univ a₁)).elim
+    · exact Finset.sum_eq_zero fun c _ => Finset.sum_eq_zero fun _ _ =>
+        Finset.sum_eq_zero fun _ _ => by
+          by_cases hca : c = a₁
+          · subst hca; simp [ha]
+          · simp [hca]
+  letter i := by
+    ext x y
+    obtain ⟨⟨u, k⟩, rfl⟩ := finProdFinEquiv.surjective x
+    obtain ⟨⟨v, l⟩, rfl⟩ := finProdFinEquiv.surjective y
+    obtain ⟨⟨a, α⟩, rfl⟩ := finSigmaFinEquiv.surjective u
+    obtain ⟨⟨b, β⟩, rfl⟩ := finSigmaFinEquiv.surjective v
+    have hL : MPOTensor.actTensor (MPOTensor.blockSum O) A i
+        (finProdFinEquiv (finSigmaFinEquiv ⟨a, α⟩, k))
+        (finProdFinEquiv (finSigmaFinEquiv ⟨b, β⟩, l)) =
+        if hab : a = b then
+          MPOTensor.actTensor (O a) A i (finProdFinEquiv (α, k))
+            (finProdFinEquiv (hab ▸ β, l))
+        else 0 := by
+      simp only [MPOTensor.actTensor, MPOTensor.blockSum, Matrix.sum_apply, Matrix.reindex_apply,
+        Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.kroneckerMap_apply]
+      by_cases hab : a = b
+      · subst hab; simp [Matrix.blockDiagonal'_apply_eq]
+      · simp [Matrix.blockDiagonal'_apply_ne _ _ _ hab, hab]
+    rw [hL, Matrix.sum_apply, ← finSigmaFinEquiv.sum_comp, Fintype.sum_sigma]
+    by_cases hab : a = b
+    · subst hab
+      simp only [↓reduceDIte]
+      rw [Finset.sum_eq_single a]
+      · have hl := congrFun (congrFun ((h a).letter i) (finProdFinEquiv (α, k)))
+          (finProdFinEquiv (β, l))
+        simp only [Matrix.sum_apply, Matrix.mul_apply, Finset.sum_mul] at hl ⊢
+        simpa only [blockSumMultiplicityAnalysis_apply, blockSumMultiplicitySynthesis_apply,
+          ↓reduceDIte] using hl
+      · intro c _ hca
+        exact Finset.sum_eq_zero fun _ _ => by simp [Matrix.mul_apply, Ne.symm hca]
+      · intro ha; exact (ha (Finset.mem_univ a)).elim
+    · simp only [hab, ↓reduceDIte]
+      symm
+      refine Finset.sum_eq_zero fun c _ => Finset.sum_eq_zero fun _ _ => ?_
+      by_cases hca : a = c
+      · subst hca; simp [Matrix.mul_apply, Ne.symm hab]
+      · simp [Matrix.mul_apply, hca]
+
+/-- Reindexing the block diagonal of dependent-multiplicity `mixedEndpointMPO`s along
+`mixedBlockSumEquiv` equals the `mixedEndpointMPO` of the total block-sum endpoint operators with
+`blockSumMultiplicityAnalysis` / `blockSumMultiplicitySynthesis`. -/
+theorem reindex_blockDiagonal_mixedEndpointMPO_multiplicity {χ₀ χ₁ m : Fin r → ℕ}
+    (T₀ : ∀ a : Fin r, MPOTensor (D₀ * D₀) (χ₀ a))
+    (T₁ : ∀ a : Fin r, MPOTensor (D₁ * D₁) (χ₁ a))
+    (VA₀ : ∀ a : Fin r, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
+    (VA₁ : ∀ a : Fin r, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
+    (WA₀ : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
+    (WA₁ : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ) :
+    (fun ik =>
+      Matrix.reindex (mixedBlockSumEquiv χ₀ χ₁) (mixedBlockSumEquiv χ₀ χ₁)
+        (Matrix.blockDiagonal' fun a =>
+          mixedEndpointMPO (T₀ a) (T₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a) ik)) =
+      mixedEndpointMPO (MPOTensor.blockSum T₀) (MPOTensor.blockSum T₁)
+        (blockSumMultiplicityAnalysis VA₀) (blockSumMultiplicityAnalysis VA₁)
+        (blockSumMultiplicitySynthesis WA₀) (blockSumMultiplicitySynthesis WA₁) := by
+  funext ⟨i, j⟩
+  obtain ⟨⟨r', s⟩, rfl⟩ := (mixedEndpointPhysicalEquiv D₀ D₁).surjective i
+  obtain ⟨⟨k, l⟩, rfl⟩ := (mixedEndpointPhysicalEquiv D₀ D₁).surjective j
+  ext x y
+  obtain ⟨u, rfl⟩ := finSumFinEquiv.surjective x
+  obtain ⟨v, rfl⟩ := finSumFinEquiv.surjective y
+  rcases u with u | u <;> rcases v with v | v <;>
+    obtain ⟨⟨a, α⟩, rfl⟩ := finSigmaFinEquiv.surjective u <;>
+    obtain ⟨⟨b, β⟩, rfl⟩ := finSigmaFinEquiv.surjective v <;>
+    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, mixedBlockSumEquiv_symm_inl,
+      mixedBlockSumEquiv_symm_inr, mixedEndpointMPO_physicalEquiv, Equiv.symm_apply_apply]
+  all_goals
+    by_cases hab : a = b
+    · subst hab
+      rw [Matrix.blockDiagonal'_apply_eq]
+      rcases r' with r' | r' <;> rcases s with s | s <;> rcases k with k | k <;>
+        rcases l with l | l <;>
+        (simp only [mixedEndpointMPOLetter, MPOTensor.blockSum, Matrix.reindex_apply,
+          Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.blockDiagonal'_apply_eq];
+         try (rw [← finSigmaFinEquiv.sum_comp, Fintype.sum_sigma, Finset.sum_eq_single a]
+              · simp
+              · intro c _ hca; exact Finset.sum_eq_zero fun _ _ => by simp [Ne.symm hca]
+              · intro ha; exact (ha (Finset.mem_univ a)).elim))
+    · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hab]
+      rcases r' with r' | r' <;> rcases s with s | s <;> rcases k with k | k <;>
+        rcases l with l | l <;>
+        (simp only [mixedEndpointMPOLetter, MPOTensor.blockSum, Matrix.reindex_apply,
+          Matrix.submatrix_apply, Equiv.symm_apply_apply,
+          Matrix.blockDiagonal'_apply_ne _ _ _ hab];
+         try (rw [← finSigmaFinEquiv.sum_comp, Fintype.sum_sigma]
+              symm
+              refine Finset.sum_eq_zero fun c _ => Finset.sum_eq_zero fun _ _ => ?_
+              by_cases hca : a = c
+              · subst hca; simp [Ne.symm hab]
+              · simp [hca]))
+
 end BlockSumHelpers
 
 /-! ### Unit-block matrix-unit structure and simultaneous spanning -/

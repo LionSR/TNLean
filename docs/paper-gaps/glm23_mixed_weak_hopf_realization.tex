@@ -333,19 +333,96 @@ questions on the active space:
               \leanid{MPOTensor.CompleteZipperFusionFamily.rowNotColTensor_counterexample}.}
 \end{enumerate}
 
-\section{Remaining scope restrictions}
-The enlarged-space unital realization remains impossible whenever $d_0+d_1>0$
-(Section~2). On the active space, Sections~\ref{sec:active_fusion_realization}
-and~\ref{sec:multiblock_and_antipode} construct the normalized weak-Hopf
-realization from fusion data for arbitrary $r\ge 1$ and characterize the full
-$C^*$-weak-Hopf antipode and Haar properties; three restrictions remain open
-beyond them:
+\section{Arbitrary action multiplicity and nonunital enlarged-space realization}
+\label{sec:multiplicity_and_nonunital}
+Two further constructions discharge the higher-multiplicity active realization
+and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
 \begin{enumerate}
-    \item \emph{Higher action multiplicity ($m\ge 2$).} One-site injectivity
-          of the active mixed operator holds for $m=1$ and fails in general
-          for $m\ge 2$; see
-          \href{https://sirui-lu.com/TNLean/paper-gaps/glm23_mixed_operator_one_site_injectivity.pdf}
-          {One-Site Injectivity of the Mixed-Path Common Operator}.
+    \item \emph{Arbitrary dependent action multiplicities $m(a)>0$ with
+              $m(e_0)=1$.} Normality, pairwise gauge-phase separation from a
+          single endpoint, and finite-length simultaneous spanning of the
+          active mixed family $\{M_a\}_{a=0}^{r-1}$ hold for arbitrary
+          block-dependent positive multiplicities
+          $m:\{0,\dots,r-1\}\to\mathbb N$ ($m(a)>0$), and the block-sum exact
+          action construction generalizes verbatim from $m\equiv 1$ to total
+          multiplicity $\sum_a m(a)$ indexed by $(a,\mu)$ with
+          $\mu\in\{0,\dots,m(a)-1\}$. Whenever $m(e_0)=1$ on the
+          unit block and dual-endpoint slice-adjoint gauge data are supplied
+          (in particular, derived constructively from scalar endpoint physical
+          Gram matrices, proportional-to-adjoint action maps, unit-channel
+          fusion-cap alignment, and matching unit-channel action $L$-matrices),
+          the finite-length word-span construction yields an unblocked active-space
+          weak-Hopf representation whose operator tensor equals the active mixed
+          operator of $(\bigoplus_a O_0^{(a)},\bigoplus_a O_1^{(a)})$,
+          discharging all six completed enlarged parent-path results without
+          the $m=1$ restriction.\footnote{
+              Formalized in
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedActiveMultiBlockSpan},
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointBlockSum},
+              and
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedActiveMultiplicityRealization}:
+              \leanid{MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_actTensor_blockSum_multiplicity},
+              \leanid{MPSTensor.MPOSymmetry.reindex_blockDiagonal_mixedEndpointMPO_multiplicity},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.ofLeftEndpointDistinct},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.ofFusionLMatrix},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakHopfRepresentation},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakHopfRepresentation_tensor},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.completedParent_eq},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.continuousOn_completedParent},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.completedParent_posSemidef},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.hamiltonian_completedParent_commute_total},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.hamiltonian_completedParent_commute_label},
+              and
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.exists_uniform_completedParent_gap}.}
+    \item \emph{Nonunital weak-Hopf representation on the full enlarged space
+              $\mathbb C^{a+d_0+d_1}$.} Relaxing physical unitality
+          $\phi(1)=I$ to a nonunital complex $*$-representation
+          $\phi:H\to M_{d_{\mathrm{enl}}}(\mathbb C)$ (keeping multiplicativity,
+          $*$-preservation, faithful dual virtual representation, and the
+          normalized integral identity~(\ref{eq:mixed_wha_normalization}))
+          bypasses the zero-summand obstruction of Section~2. Any unital
+          active-space weak-Hopf representation lifts via an isometry
+          $J:\mathbb C^{d_{\mathrm{act}}}\to\mathbb C^{d_{\mathrm{enl}}}$
+          ($J^*J=I$) to a nonunital weak-Hopf representation with
+          $\phi_{\mathrm{enl}}(1)=JJ^*$, whose operator tensor is $J$-conjugated
+          verbatim and whose completed parent $I-E_{\mathrm{enl}}(J_2 P J_2^*)$
+          recovers the ambient completion $I-J_2 E_{\mathrm{act}}(P) J_2^*$.
+          Specialized to the common physical inclusion
+          $J:\mathbb C^{(D_0+D_1)^2}\to\mathbb C^{(D_0+D_1)^2+d_0+d_1}$, the
+          lifted nonunital representation has operator tensor equal verbatim to
+          the enlarged common mixed operator, its completed parent equals the
+          enlarged mixed parent interaction verbatim on $[0,1]$, and it inherits
+          periodic commutation and the uniform $[0,1]$ spectral gap for
+          arbitrary dependent multiplicities $m(a)>0$ with $m(e_0)=1$.\footnote{
+              Formalized in
+              \doclink{TNLean/MPS/Operator/Boundary/NonunitalWeakHopfRepresentation}
+              and
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/NonunitalEnlargedWeakHopf}:
+              \leanid{MPOTensor.NonunitalWeakHopfRepresentation},
+              \leanid{MPOTensor.WeakHopfRepresentation.toNonunital},
+              \leanid{MPOTensor.WeakHopfRepresentation.isometricLift},
+              \leanid{MPOTensor.WeakHopfRepresentation.isometricLift_tensor},
+              \leanid{MPOTensor.WeakHopfRepresentation.isometricLift_completedParentMatrix_eq},
+              \leanid{MPSTensor.MPOSymmetry.enlargedNonunitalWeakHopfRep},
+              \leanid{MPSTensor.MPOSymmetry.enlargedNonunitalWeakHopfRep_tensor},
+              \leanid{MPSTensor.MPOSymmetry.enlargedNonunitalWeakHopfRep_completedParent_eq},
+              \leanid{MPSTensor.MPOSymmetry.hamiltonian_enlargedNonunitalWeakHopfRep_commute},
+              \leanid{MPSTensor.MPOSymmetry.exists_uniform_enlargedNonunitalWeakHopfRep_gap},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.enlargedNonunitalWeakHopfRep},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.enlargedNonunitalWeakHopfRep_tensor},
+              and
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.enlargedNonunitalWeakHopfRep_completedParent_eq}.}
+\end{enumerate}
+
+\section{Remaining scope restrictions}
+The unital enlarged-space realization remains impossible whenever $d_0+d_1>0$
+(Section~2), whereas the nonunital enlarged-space realization on
+$\mathbb C^{a+d_0+d_1}$ and the arbitrary-multiplicity ($m(a)>0$, $m(e_0)=1$)
+active-space realization from fusion data are now formalized in
+Section~\ref{sec:multiplicity_and_nonunital}. Two restrictions remain beyond
+them:
+\begin{enumerate}
     \item \emph{Non-scalar endpoint physical Gram matrices.} Deriving
           cross-sector slice adjoints from periodic endpoint adjoint duality
           uses the scalar physical Gram identity; see
@@ -362,9 +439,15 @@ beyond them:
               \leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.not_exists_weakHopfRepresentation_mixedMPO}
               and
               \leanid{MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction.not_exists_weakHopfRepresentation_activeMixedZ2}.}
-    \item \emph{Nonunital enlarged-space formulation.} Any direct realization
-          on $\mathbb C^{a+d_0+d_1}$ without passing through the active
-          summand would require relaxing physical unitality.
+    \item \emph{Higher-multiplicity slice-adjoint derivation and one-site
+              injectivity.} While the active and nonunital enlarged weak-Hopf
+          realizations now accommodate arbitrary $m(a)>0$ with $m(e_0)=1$,
+          deriving dual-endpoint gauge data for $m(a)\ge 2$ uses proportional-to-adjoint
+          action maps and unit-channel fusion-cap alignment, and one-site
+          injectivity of the active mixed operator still fails in general for
+          $m\ge 2$; see
+          \href{https://sirui-lu.com/TNLean/paper-gaps/glm23_mixed_operator_one_site_injectivity.pdf}
+          {One-Site Injectivity of the Mixed-Path Common Operator}.
 \end{enumerate}
 This note does not assert a counterexample to the source's
 phase-classification theorem.

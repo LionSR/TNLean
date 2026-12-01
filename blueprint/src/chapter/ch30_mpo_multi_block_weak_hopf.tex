@@ -242,7 +242,8 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     from compressed endpoint families $\{T_0^{(a)}\}$ and $\{T_1^{(a)}\}$ with
     positive dimensions $D_0,D_1>0$, positive bond dimensions
     $\chi_0(a),\chi_1(a)>0$, and biorthogonal action maps
-    $(V_{s}^{(a)},W_{s}^{(a)})$ of positive multiplicity $m>0$.
+    $(V_{s}^{(a)},W_{s}^{(a)})$ of positive block-dependent multiplicities
+    $m(a)>0$.
     \begin{enumerate}
         \item If $T_0^{(a)}$ and $T_1^{(a)}$ are normal, then $M_a$ is normal:
               whenever $T_0^{(a)}$ is block-injective at length $L_0>0$ and
@@ -264,7 +265,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     block-injectivity of both $T_0^{(a)}$ and $T_1^{(a)}$ at lengths $L$ and
     $2L+1$. Words restricted to the two diagonal sectors immediately generate
     every matrix unit in the diagonal blocks at length $2L+1$. Biorthogonality
-    of $(V_s^{(a)},W_s^{(a)})$ with $D_0,D_1,m>0$ guarantees at least one
+    of $(V_s^{(a)},W_s^{(a)})$ with $D_0,D_1,m(a)>0$ guarantees at least one
     nonzero entry in each of the two off-diagonal cross-sector letters;
     sandwiching such a letter on the left and right by length-$L$ diagonal
     matrix units generates every off-diagonal matrix unit at length $2L+1$.
@@ -445,6 +446,163 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     mixed interaction, continuity, positive semidefiniteness, periodic
     commutation with the total block-sum common operator, and the uniform
     spectral gap. Commutation with each individual label $a$ follows from
+    equality with the enlarged mixed interaction together with
+    Lemma~\ref{lem:mpo_mixed_endpoint_fusion_adjoint_commutation}.
+\end{proof}
+
+\begin{lemma}[Dependent-multiplicity block sum of active mixed operators]
+    \label{lem:mpo_mixed_block_sum_multiplicity}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.mixedEndpointMPO_eq_reindex_mult,
+        MPSTensor.MPOSymmetry.blockSumMultiplicityAnalysis,
+        MPSTensor.MPOSymmetry.blockSumMultiplicitySynthesis,
+        MPSTensor.MPOSymmetry.blockSumMultiplicityAnalysis_apply,
+        MPSTensor.MPOSymmetry.blockSumMultiplicitySynthesis_apply,
+        MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_actTensor_blockSum_multiplicity,
+        MPSTensor.MPOSymmetry.reindex_blockDiagonal_mixedEndpointMPO_multiplicity}
+    \uses{lem:mpo_mixed_block_sum_assembly,def:mpo_mixed_action_tensor}
+    Let $\{O^{(a)}\}_{a=0}^{r-1}$ be endpoint operator blocks acting on a single
+    state tensor $A$ by exact biorthogonal decompositions $(V^{(a)},W^{(a)})$
+    with arbitrary block-dependent multiplicities $m(a)\in\mathbb N$.
+    \begin{enumerate}
+        \item Reindexing the multiplicity space of an active mixed endpoint
+              operator along any bijection $e:\Fin{m'}\xrightarrow{\sim}\Fin{m}$
+              leaves the active mixed operator tensor unchanged.
+        \item Packing the maps $(V^{(a)}_\mu,W^{(a)}_\mu)$ over the disjoint
+              union $\bigsqcup_{a=0}^{r-1}\Fin{m(a)}$ (of total cardinality
+              $\sum_{a=0}^{r-1} m(a)$) yields an exact biorthogonal action
+              decomposition of the block sum $\bigoplus_a O^{(a)}$ on $A$.
+        \item Reindexing the direct sum $\bigoplus_a M_a$ of active mixed
+              endpoint operators along the canonical bond permutation
+              $\bigoplus_a(\C^{\chi_0(a)}\oplus\C^{\chi_1(a)})\simeq
+                  (\bigoplus_a\C^{\chi_0(a)})\oplus(\bigoplus_a\C^{\chi_1(a)})$
+              equals the active mixed endpoint operator built from the
+              block-sum endpoint operators $(\bigoplus_a O_0^{(a)},\bigoplus_a O_1^{(a)})$
+              and the packed total-multiplicity action maps of~(2).
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_mixed_block_sum_assembly,def:mpo_mixed_action_tensor}
+    Claim~(1) follows by reindexing the finite cross-sector sum over $e$.
+    For~(2), placing $V^{(a)}_\mu$ and $W^{(a)}_\mu$ in the $a$th virtual
+    block of $\bigoplus_a\C^{\chi_a}\otimes\C^D$ preserves biorthogonality
+    across both label indices $a$ and multiplicity indices $\mu$, and sums
+    the blockwise letter reconstructions to the direct-sum action. Claim~(3)
+    verifies entrywise that the reindexed block-diagonal corners reproduce the
+    block-sum polar-compressed endpoint operators and that the crossed corners
+    sum over $(a,\mu)\in\bigsqcup_a\Fin{m(a)}$ identically.
+\end{proof}
+
+\begin{theorem}[Arbitrary-multiplicity active-space weak-Hopf realization]
+    \label{thm:mpo_mixed_multiplicity_weak_hopf}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.ofLeftEndpointDistinct,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.ofFusionLMatrix,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.activeMixedMPO,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.exists_positive_wordTupleSpanTop,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.spanLength,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.spanLength_pos,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.wordTupleSpanTop,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.blockedFusionFamily,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.counitWitness,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.activeMixedMPO_unit_blockOp_apply,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.counitWitness_wordLetter,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.counitWitness_word_left,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.counitWitness_word_right,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.counitWitness_singleLetter,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.unitBlock_wordRowOrthonormal,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.boundaryStar,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakHopfRepresentation,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakHopfRepresentation_tensor,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.mpoWithBoundary_total_mixedBlockSelector,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.act_blockSum₀,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.act_blockSum₁}
+    \uses{thm:mpo_word_span_weak_hopf_realization,lem:mpo_mixed_multi_block_span,lem:mpo_mixed_chain_compatibility,lem:mpo_mixed_block_sum_multiplicity,thm:mpo_mixed_fusion_exact,lem:mpo_mixed_endpoint_fusion_adjoint_commutation}
+    Let $A_0,A_1$ be injective endpoint tensors of positive bond dimensions
+    $D_0,D_1$, and let $\{O_0^{(a)}\}_{a=0}^{r-1}$, $\{O_1^{(a)}\}_{a=0}^{r-1}$
+    be endpoint operator families of positive bond dimensions equipped with:
+    (1)~exact biorthogonal fusion with common multiplicities $N_{ab}^c$;
+    (2)~exact biorthogonal actions on $A_0,A_1$ with arbitrary positive
+    dependent multiplicities $m(a)>0$ and equal raw action $L$-matrices;
+    (3)~a unit label $e_0$ with $\chi_0(e_0)=\chi_1(e_0)=1$, $m(e_0)=1$,
+    identity endpoint operators, and identity action maps;
+    (4)~normal polar-compressed endpoint operators with pairwise
+    gauge-phase-inequivalent active mixed blocks (automatic whenever the left
+    compressed endpoint family has pairwise gauge-phase-inequivalent blocks);
+    and (5)~dual-endpoint slice-adjoint gauge data for a label duality map
+    $a\mapsto\bar a$ (derived automatically from nonzero scalar endpoint
+    physical Gram matrices $\lambda_p\neq 0$, invertible bond similarities
+    $O_p^{(a)\dagger}=G_p^{(a)}O_p^{(\bar a)}H_p^{(a)}$ with
+    $G_p^{(a)}H_p^{(a)}=\Id$ and $H_p^{(a)}G_p^{(a)}=\Id$,
+    proportional-to-adjoint action maps with nonzero scalars $\rho_p\neq 0$,
+    unit-channel fusion-cap alignment with nonzero scalars $\kappa_p\neq 0$,
+    and the aligned unit-channel action $L$-matrices).
+    Then there exists a constructive unblocked weak-Hopf representation on the
+    active physical space of dimension $(D_0+D_1)^2$ whose operator tensor
+    equals the active mixed operator of $(\bigoplus_a O_0^{(a)},\bigoplus_a O_1^{(a)})$
+    with total action multiplicity $\sum_a m(a)$, and whose central virtual
+    selectors recover every individual enlarged periodic label operator
+    $O^{(N)}_{\widetilde M_a}$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_word_span_weak_hopf_realization,lem:mpo_word_counit_prebialgebra,lem:mpo_mixed_multi_block_span,lem:mpo_mixed_chain_compatibility,lem:mpo_mixed_block_sum_multiplicity,thm:mpo_mixed_fusion_exact,lem:mpo_mixed_endpoint_fusion_adjoint_commutation}
+    By Lemma~\ref{lem:mpo_mixed_multi_block_span} for dependent positive
+    multiplicities $m(a)>0$, the active mixed family $\{M_a\}$ spans
+    $B=\bigoplus_a M_{\chi_0(a)+\chi_1(a)}(\C)$ simultaneously at a finite
+    length $L>0$. Combined with exact mixed fusion
+    (Lemma~\ref{thm:mpo_mixed_fusion_exact}),
+    Lemma~\ref{lem:mpo_word_counit_prebialgebra} constructs the blocked
+    complete zipper family on $B$. Because $m(e_0)=1$, reindexing the unit
+    block by Lemma~\ref{lem:mpo_mixed_block_sum_multiplicity}(1) yields the
+    multi-site matrix-unit formula~(\ref{eq:mpo_mb_unit_block_word}) via
+    Lemma~\ref{lem:mpo_mixed_chain_compatibility}, giving both the generalized
+    word counit and word-level row-orthonormality on $e_0$. Dual-endpoint
+    gauge data induce the boundary star involution $\sigma$ via
+    Lemma~\ref{lem:mpo_word_counit_prebialgebra}(3), and when endpoints have
+    scalar physical Gram with proportional-to-adjoint action maps and
+    unit-channel fusion caps,
+    Lemma~\ref{lem:mpo_mixed_endpoint_fusion_adjoint_commutation} constructs
+    these gauge data directly from the aligned unit-channel $L$-matrices.
+    Applying Theorem~\ref{thm:mpo_word_span_weak_hopf_realization} and
+    identifying the reindexed block sum via
+    Lemma~\ref{lem:mpo_mixed_block_sum_multiplicity}(2)--(3) completes the
+    construction.
+\end{proof}
+
+\begin{corollary}[Arbitrary-multiplicity completed enlarged parent path]
+    \label{cor:mpo_mixed_multiplicity_weak_hopf_parent}
+    \leanok
+    \lean{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.completedParent_eq,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.continuousOn_completedParent,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.completedParent_posSemidef,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.hamiltonian_completedParent_commute_total,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.hamiltonian_completedParent_commute_label,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.exists_uniform_completedParent_gap}
+    \uses{thm:mpo_mixed_multiplicity_weak_hopf,lem:mpo_mixed_wha_completion,lem:mpo_mixed_wha_symmetry_gap,lem:mpo_mixed_endpoint_fusion_adjoint_commutation}
+    Under the hypotheses of
+    Theorem~\ref{thm:mpo_mixed_multiplicity_weak_hopf} (for arbitrary $r\ge 1$
+    and arbitrary dependent positive multiplicities $m(a)>0$ with $m(e_0)=1$),
+    the completed enlarged weak-Hopf parent interaction equals the enlarged
+    mixed parent interaction on $[0,1]$, is continuous and positive
+    semidefinite on $[0,1]$, commutes on every periodic ring of length
+    $N\ge 2$ with both the total block-sum common operator and every
+    individual label common operator, and admits a uniform spectral gap
+    $0<\delta\le 1$ above ground energy $0$ independent of $\gamma\in[0,1]$
+    and $N\ge 2$~\cite{gap:glm23_mixed_weak_hopf_realization}.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_mixed_multiplicity_weak_hopf,lem:mpo_mixed_wha_completion,lem:mpo_mixed_wha_symmetry_gap,lem:mpo_mixed_endpoint_fusion_adjoint_commutation}
+    Substituting the weak-Hopf representation and total-multiplicity block-sum
+    action decompositions of Theorem~\ref{thm:mpo_mixed_multiplicity_weak_hopf}
+    into Lemmas~\ref{lem:mpo_mixed_wha_completion}
+    and~\ref{lem:mpo_mixed_wha_symmetry_gap} yields equality with the enlarged
+    mixed interaction, continuity, positive semidefiniteness, periodic
+    commutation with the total block-sum operator, and the uniform spectral
+    gap. Commutation with each individual label operator $a$ follows from
     equality with the enlarged mixed interaction together with
     Lemma~\ref{lem:mpo_mixed_endpoint_fusion_adjoint_commutation}.
 \end{proof}

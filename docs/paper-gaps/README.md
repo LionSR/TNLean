@@ -863,10 +863,12 @@ note.
 
 For the matrix product operator symmetries of arXiv:2203.12563:
 
-- `glm23_multiplicity_l_indices.tex` records the reversed fusion multiplicity
-  pairs in the printed coupled pentagon, the missing summed primed fusion
-  indices in the gauge display, and the analysis/synthesis convention. The
-  general coupled pentagon and multiplicity gauge law remain proof obligations.
+- `glm23_multiplicity_l_indices.tex` (local correction, resolved) records the
+  reversed fusion multiplicity pairs in the printed coupled pentagon, the
+  missing summed primed fusion indices in the gauge display, and the
+  analysis/synthesis convention; both the general coupled pentagon
+  (`MixedPentagon.lean`) and the general multiplicity-gauge law
+  (`BoundaryActionLMatrixGauge.lean`) are now formalized.
 - `glm23_wha_parent_completion.tex` (scope restriction, resolved)
   distinguishes the weak-Hopf average of the canonical support projection
   from averaging its complement. It records the explicit adjoint-closure,
@@ -884,13 +886,16 @@ For the matrix product operator symmetries of arXiv:2203.12563:
 - `glm23_mixed_weak_hopf_realization.tex` (scope restriction, open) records
   that an unital weak-Hopf realization cannot equal the zero-extended enlarged
   mixed operator whenever `d₀ + d₁ > 0`, constructs the active-space weak-Hopf
-  realization from fusion data for arbitrary block counts `r ≥ 1`, and proves
-  the full Böhm–Nill–Szlachányi `C*`-weak-Hopf algebra axioms (both weak-unit
-  and weak-counit laws, all three antipode axioms, genuine non-unitality
-  `Δ_H(1_H) ≠ 1_H ⊗ 1_H`, integral convolution, and two-sided weak-Hopf Haar
-  invariance) on the canonical pair-groupoid witness alongside sharp
-  counterexamples. Higher action multiplicity (`m ≥ 2`), non-scalar endpoint
-  physical Gram matrices, and nonunital enlarged-space formulations remain open.
+  realization from fusion data for arbitrary block counts `r ≥ 1` and arbitrary
+  dependent action multiplicities `m : Fin r → ℕ` (`∀ a, 0 < m a`, `m unit = 1`,
+  `MixedActiveMultiplicityRealization.lean`), lifts it via an isometry to a
+  nonunital enlarged-space weak-Hopf representation (`NonunitalWeakHopfRepresentation.lean`,
+  `NonunitalEnlargedWeakHopf.lean`) whose operator tensor equals
+  `arbitraryPhysicalMixedMPO` verbatim and whose completed average recovers
+  `arbitraryPhysicalMixedInteraction`, and proves the full
+  Böhm–Nill–Szlachányi `C*`-weak-Hopf algebra axioms on the canonical
+  pair-groupoid witness alongside sharp counterexamples. Non-scalar endpoint
+  physical Gram matrices remain genuinely obstructed for the literal mixed MPO.
 
 - `glm23_reps3_z3_table.tex` records that the printed action of `ψ` in the
   `ℤ₃` phase of `Rep(S₃)` fails the representation identity, and that the
@@ -901,12 +906,15 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   number of blocks once the duality `M_{a*} = M_aᵀ` of a module category is
   imposed, with a two-block representation of `Rep(S₃)` showing that the
   representation identity alone does not determine the list.
-- `glm23_mpo_symmetric_mps_scope.tex` records that the formal layer of fusion
-  algebras, symmetric families, and nonnegative integer representations uses
-  only the periodic-boundary form of the source's arbitrary-boundary
-  invariance, derives integrality of the action coefficients from it, and
-  formalizes the single-block obstruction only in its fusion-ring form, not
-  the cohomological form of the source.
+- `glm23_mpo_symmetric_mps_scope.tex` (scope restriction, open) records the
+  formal scope of MPO-symmetric
+  MPS phases: arbitrary-boundary reconstruction, multiplicity `F`/`L` matrices,
+  joint gauge-equivalence upgrades of the injective phase capstone
+  (`InjectivePhaseCapstone.lean`), multi-block differentiable necessity
+  (`ActionLMatrixGaugeEquiv.lean`), joint block slice-adjoint duality
+  (`JointBlockSliceAdjoint.lean`), and the scoped block-injective phase
+  classification capstone (`BlockInjectivePhaseCapstone.lean`), alongside the
+  remaining beyond-exact-MPS / general fusion-category rigidity frontier.
 - `glm23_mixed_path_parent_commutation.tex` (scope restriction, open) records
   that Section 5 takes the canonical parent along the mixed path without
   showing that it commutes with the common operators, gives an explicit
@@ -1442,7 +1450,7 @@ Coarse periods at least three and the stated boundary/support scope remain.
 ### SCP10: dual flux-string deformation and vacuum reduced density
 
 [scp10_dual_flux_string_deformation.tex](scp10_dual_flux_string_deformation.tex)
-(scope restriction) records the proved open-region dual flux-string
+(scope restriction, resolved) records the proved open-region dual flux-string
 deformation, full-support homotopy classification by lifted displacement,
 simply-connected walk/dual/physical/collar avoidance, vacuum reduced-density
 equality for closed, central, noncentral, envelope, and zero-crossing flux-pair
@@ -1456,20 +1464,22 @@ Wilson-loop and annular reduced-density obstructions
 endpoint immobility on periodic tori (`TorusDualFluxDetection.lean`), and
 genuine open-boundary square-lattice dual-string homotopy, deformation
 invariance with arbitrary correlated boundary tensors, endpoint immobility,
-closed-graph vacuum reduced-density equality for already-avoiding paths, and an
-explicit open `7 × 7` annular obstruction (`SquareDualHomotopy.lean`,
-`SquareOpenFluxDeformation.lean`, `SquareOpenFluxDetection.lean`). Open:
-deriving geometric avoiding-detour existence directly on the open square
-lattice and extending open-boundary vacuum reduced-density equality beyond
-closed regular G-isometric graphs to arbitrary distant perimeter boundary
-tensors. On closed tori, labelled-bond plaquette parents, direct four-spin clockwise
-flux detection, endpoint immobility, and commuting-closure ground-state
-membership (`H_tot Ψ_{g,h} = 0 ↔ g h = h g`) are now formalized for all
-`w, h ≥ 2` (including `w = 2` or `h = 2`, `TorusLabelledPlaquetteParent.lean`,
-`TorusLabelledFluxDetection.lean`; full kernel spanning and dimension remain
-in `TorusRegularParentGroundSpace.lean` for `w, h ≥ 3`),
-leaving only degenerate period-`1` self-loop tori (`w = 1` or `h = 1`) outside
-four-corner plaquettes.
+explicit open `7 × 7` annular obstruction, planar avoiding-detour existence
+with connected uncrossed complement, and unconditional vacuum reduced-density
+equality and distant-boundary independence for arbitrary (central or
+noncentral) fluxes and arbitrary nonvanishing perimeter boundary tensors
+(`Π_G B ≠ 0 ↔ ψ₁(B) ≠ 0`) across `SquareDualHomotopy.lean`,
+`SquareDualHomotopyAvoidance.lean`, `SquareOpenFluxDeformation.lean`,
+`SquareOpenFluxDetection.lean`, and `SquareOpenBoundaryDensity.lean`. On closed
+tori, labelled-bond plaquette parents, direct four-spin clockwise flux
+detection, endpoint immobility, commuting-closure ground-state equivalence
+(`H_tot Ψ_{g,h} = 0 ↔ g h = h g`), full kernel spanning, and ground-space
+dimension (SCP10 Theorems 5.7 and 5.9, for every semi-regular representation
+under `G`-injectivity alone without unitarity or `G`-isometry) are formalized
+for all `w, h ≥ 2` (`TorusLabelledPlaquetteParent.lean`,
+`TorusLabelledFluxDetection.lean`, `TorusLabelledParentSpanning.lean`,
+`TorusLabelledParentGroundSpace.lean`), leaving only degenerate period-`1`
+self-loop tori (`w = 1` or `h = 1`) outside four-corner plaquettes.
 
 ### Polynomial PEPS approximation: small-patch rewrites
 

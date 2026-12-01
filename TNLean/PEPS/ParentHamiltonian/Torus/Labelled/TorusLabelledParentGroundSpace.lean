@@ -1,0 +1,367 @@
+/-
+Copyright (c) 2026 TNLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
+-/
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning
+import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
+
+/-!
+# Full labelled-bond torus plaquette parent ground space and dimension (`width, height ≥ 2`)
+
+For every finite group `G`, every semi-regular representation `U`, every `G`-injective four-leg
+site tensor `a`, and every labelled-bond torus `TorusLabelledBond width height` with
+`width, height ≥ 2` (including parallel-bond tori `2 × 2`, `2 × h`, and `w × 2`):
+* The kernel of any complete positive four-spin labelled plaquette parent Hamiltonian equals the
+  span of the commuting torus closures `torusGClosure U a g h` (`Commute g h`).
+* The ground-space dimension equals the number of simultaneous conjugacy classes of commuting pairs
+  in `G × G` (equivalently, the sum of conjugacy-class counts of centralizers).
+* A torus closure `torusGClosure U a g h` lies in the total plaquette parent kernel if and only if
+  `Commute g h` (without any `G`-isometry hypothesis).
+
+No `width, height ≥ 3` restriction, no `G`-isometry, and no unitarity assumption on `U` is used.
+Specializations to the regular representation `leftRegularMatrix G` and to the canonical plaquette
+projector Hamiltonian `torusLabelledPlaquetteProjector` are provided directly.
+
+Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807, Theorems 5.5, 5.7, and 5.9,
+`Papers/1001.3807/paper_v3.tex`, lines 1421–1621.
+-/
+
+noncomputable section
+open scoped BigOperators Matrix ComplexOrder
+open TNLean.Network.DependentBondNetwork TNLean.PEPS.DependentBondNetwork
+
+namespace TNLean.PEPS
+
+variable {width height : ℕ} [NeZero width] [NeZero height]
+variable [Fact (1 < width)] [Fact (1 < height)]
+variable {G V : Type*} [Group G] [Fintype V] {d : ℕ}
+local notation "TV" => TorusVertex width height
+local notation "TB" => TorusLabelledBond width height
+local notation "tTail" => torusLabelledBondTail (width := width) (height := height)
+local notation "tHead" => torusLabelledBondHead (width := width) (height := height)
+local notation "PR" => torusLabelledPlaquetteRegion (width := width) (height := height)
+local notation "RP" => RegionPhysicalConfig (d := d)
+
+private theorem posSemidef_labelledPlaquetteTerm
+    {a : V → V → V → V → Fin d → ℂ}
+    (P : (q : TV) → Matrix (RP (PR q)) (RP (PR q)) ℂ)
+    (hP : ∀ q, IsTorusLabelledPlaquetteParent a q (P q)) (q : TV) :
+    ((ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
+      torusLabelledPlaquetteRegion P).term q).PosSemidef := by
+  change (ManyBody.place (X := fun _ ↦ Fin d) (PR q) (P q)).PosSemidef
+  exact ManyBody.posSemidef_place (hP q).1
+
+variable [DecidableEq V]
+
+/-! ### Commuting closures lie in the labelled plaquette parent kernel -/
+
+/-- Every commuting torus closure is annihilated by every complete positive labelled plaquette
+parent Hamiltonian for all `width, height ≥ 2`. Only virtual `G`-invariance is required.
+Source: SCP10, Theorem 5.5, `Papers/1001.3807/paper_v3.tex`, lines 1421–1460. -/
+theorem commutingClosureSpan_le_torusLabelledPlaquetteParentKernel
+    (U : G →* Matrix V V ℂ) (a : V → V → V → V → Fin d → ℂ)
+    (ha : ∀ g, siteMap a ∘ₗ torusLegRep U g = siteMap a)
+    (P : (q : TV) → Matrix (RP (PR q)) (RP (PR q)) ℂ)
+    (hP : ∀ q, IsTorusLabelledPlaquetteParent a q (P q)) :
+    Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
+        torusGClosure (width := width) (height := height) U a p.1.1 p.1.2)) ≤
+      (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
+        torusLabelledPlaquetteRegion P).hamiltonian).ker := by
+  refine Submodule.span_le.mpr ?_
+  rintro _ ⟨⟨⟨g, h⟩, hgh⟩, rfl⟩
+  change (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
+      torusLabelledPlaquetteRegion P).hamiltonian *ᵥ
+    torusGClosure (width := width) (height := height) U a g h = 0
+  rw [ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff (posSemidef_labelledPlaquetteTerm P hP)]
+  exact fun q ↦ torusLabelledPlaquetteParent_annihilates_commutingClosure U a ha hgh q (P q) (hP q)
+
+/-! ### Full kernel characterization and ground-space dimension (`width, height ≥ 2`) -/
+
+/-- **SCP10 Theorem 5.7 on all labelled-bond tori `width, height ≥ 2` (semi-regular
+representation):** the kernel of any complete positive four-spin labelled plaquette parent
+Hamiltonian equals the span of the commuting torus closures `torusGClosure U a g h`, without
+unitarity, `G`-isometry, or `width, height ≥ 3`.
+Source: SCP10, Theorem 5.7, `Papers/1001.3807/paper_v3.tex`, lines 1526–1560. -/
+theorem IsGInjective.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan_of_isSemiRegular
+    [Finite G] {U : G →* Matrix V V ℂ} {a : V → V → V → V → Fin d → ℂ}
+    (ha : IsGInjective (torusLegRep U) (siteMap a))
+    (hU : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U))
+    (P : (q : TV) → Matrix (RP (PR q)) (RP (PR q)) ℂ)
+    (hP : ∀ q, IsTorusLabelledPlaquetteParent a q (P q)) :
+    (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
+        torusLabelledPlaquetteRegion P).hamiltonian).ker =
+      Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
+        torusGClosure (width := width) (height := height) U a p.1.1 p.1.2)) :=
+  le_antisymm
+    (ha.torusLabelledPlaquetteParent_le_commutingClosureSpan_of_isSemiRegular hU P hP)
+    (commutingClosureSpan_le_torusLabelledPlaquetteParentKernel U a ha.invariant P hP)
+
+/-- **SCP10 Theorem 5.7 on all labelled-bond tori `width, height ≥ 2` (regular representation):**
+the kernel of any complete positive four-spin labelled plaquette parent Hamiltonian equals the
+span of the commuting regular torus closures.
+Source: SCP10, Theorem 5.7, `Papers/1001.3807/paper_v3.tex`, lines 1526–1560. -/
+theorem IsGInjective.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan
+    [Fintype G] [DecidableEq G] {a : G → G → G → G → Fin d → ℂ}
+    (ha : IsGInjective (torusLegRep (leftRegularMatrix G)) (siteMap a))
+    (P : (q : TV) → Matrix (RP (PR q)) (RP (PR q)) ℂ)
+    (hP : ∀ q, IsTorusLabelledPlaquetteParent a q (P q)) :
+    (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
+        torusLabelledPlaquetteRegion P).hamiltonian).ker =
+      Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
+        torusGClosure (width := width) (height := height)
+          (leftRegularMatrix G) a p.1.1 p.1.2)) :=
+  ha.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan_of_isSemiRegular
+    (isSemiRegular_leftRegularMatrix (G := G)) P hP
+
+/-- **SCP10 Theorem 5.9 on all labelled-bond tori `width, height ≥ 2` (semi-regular
+representation):** the ground-space dimension of any complete positive four-spin labelled
+plaquette parent Hamiltonian equals the number of simultaneous conjugacy classes of commuting
+pairs in `G × G`.
+Source: SCP10, Theorem 5.9, `Papers/1001.3807/paper_v3.tex`, lines 1582–1621. -/
+theorem IsGInjective.finrank_torusLabelledPlaquetteParentKernel_of_isSemiRegular
+    [Finite G] {U : G →* Matrix V V ℂ} {a : V → V → V → V → Fin d → ℂ}
+    (ha : IsGInjective (torusLegRep U) (siteMap a))
+    (hU : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U))
+    (P : (q : TV) → Matrix (RP (PR q)) (RP (PR q)) ℂ)
+    (hP : ∀ q, IsTorusLabelledPlaquetteParent a q (P q)) :
+    Module.finrank ℂ (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
+        torusLabelledPlaquetteRegion P).hamiltonian).ker =
+      Nat.card (CommutingPairConjugacyClass G) := by
+  rw [ha.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan_of_isSemiRegular hU P hP,
+    range_torusGClosure_commuting_eq_range_torusGClosureClass U a ha.invariant]
+  exact ha.finrank_span_torusGClosureClass_commuting_of_isSemiRegular hU
+
+/-- Centralizer-sum form of the labelled-bond plaquette parent ground-space dimension for all
+`width, height ≥ 2` and every semi-regular representation `U`.
+Source: SCP10, Theorem 5.9, `Papers/1001.3807/paper_v3.tex`, lines 1582–1621. -/
+theorem
+    IsGInjective.finrank_torusLabelledPlaquetteParentKernel_eq_sum_card_centralizer_of_isSemiRegular
+    [Fintype G] {U : G →* Matrix V V ℂ} {a : V → V → V → V → Fin d → ℂ}
+    (ha : IsGInjective (torusLegRep U) (siteMap a))
+    (hU : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U))
+    (P : (q : TV) → Matrix (RP (PR q)) (RP (PR q)) ℂ)
+    (hP : ∀ q, IsTorusLabelledPlaquetteParent a q (P q)) :
+    Module.finrank ℂ (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
+        torusLabelledPlaquetteRegion P).hamiltonian).ker =
+      open Classical in
+      ∑ C : ConjClasses G, Nat.card (ConjClasses (Subgroup.centralizer ({C.out} : Set G))) := by
+  rw [ha.finrank_torusLabelledPlaquetteParentKernel_of_isSemiRegular hU P hP]
+  exact card_commutingPairConjugacyClass_eq_sum_card_centralizer
+
+/-- **SCP10 Theorem 5.9 on all labelled-bond tori `width, height ≥ 2` (regular representation):**
+the ground-space dimension of any complete positive four-spin labelled plaquette parent
+Hamiltonian equals the number of simultaneous conjugacy classes of commuting pairs in `G × G`.
+Source: SCP10, Theorem 5.9, `Papers/1001.3807/paper_v3.tex`, lines 1582–1621. -/
+theorem IsGInjective.finrank_torusLabelledPlaquetteParentKernel
+    [Fintype G] [DecidableEq G] {a : G → G → G → G → Fin d → ℂ}
+    (ha : IsGInjective (torusLegRep (leftRegularMatrix G)) (siteMap a))
+    (P : (q : TV) → Matrix (RP (PR q)) (RP (PR q)) ℂ)
+    (hP : ∀ q, IsTorusLabelledPlaquetteParent a q (P q)) :
+    Module.finrank ℂ (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
+        torusLabelledPlaquetteRegion P).hamiltonian).ker =
+      Nat.card (CommutingPairConjugacyClass G) :=
+  ha.finrank_torusLabelledPlaquetteParentKernel_of_isSemiRegular
+    (isSemiRegular_leftRegularMatrix (G := G)) P hP
+
+/-- Centralizer-sum form of the regular labelled-bond plaquette parent ground-space dimension for
+all `width, height ≥ 2`. Source: SCP10, Theorem 5.9, lines 1582–1621. -/
+theorem IsGInjective.finrank_torusLabelledPlaquetteParentKernel_eq_sum_card_centralizer
+    [Fintype G] [DecidableEq G] {a : G → G → G → G → Fin d → ℂ}
+    (ha : IsGInjective (torusLegRep (leftRegularMatrix G)) (siteMap a))
+    (P : (q : TV) → Matrix (RP (PR q)) (RP (PR q)) ℂ)
+    (hP : ∀ q, IsTorusLabelledPlaquetteParent a q (P q)) :
+    Module.finrank ℂ (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
+        torusLabelledPlaquetteRegion P).hamiltonian).ker =
+      open Classical in
+      ∑ C : ConjClasses G, Nat.card (ConjClasses (Subgroup.centralizer ({C.out} : Set G))) := by
+  refine (ha.finrank_torusLabelledPlaquetteParentKernel P hP).trans
+    ((card_commutingPairConjugacyClass_eq_sum_card_centralizer (G := G)).trans ?_)
+  exact congrArg (fun inst : Fintype (ConjClasses G) ↦
+      @Finset.sum _ _ _ (@Finset.univ _ inst)
+        fun C : ConjClasses G ↦ Nat.card (ConjClasses (Subgroup.centralizer ({C.out} : Set G))))
+    (Subsingleton.elim _ _)
+
+/-! ### Canonical plaquette projector Hamiltonian corollaries (`width, height ≥ 2`) -/
+
+/-- Canonical labelled plaquette projector Hamiltonian kernel equality for all `width, height ≥ 2`
+and every semi-regular representation `U`. Source: SCP10, Theorem 5.7. -/
+theorem IsGInjective.torusLabelledPlaquetteProjector_ker_eq_commutingClosureSpan_of_isSemiRegular
+    [Finite G] {U : G →* Matrix V V ℂ} {a : V → V → V → V → Fin d → ℂ}
+    (ha : IsGInjective (torusLegRep U) (siteMap a))
+    (hU : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U)) :
+    (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
+        torusLabelledPlaquetteRegion
+        (torusLabelledPlaquetteProjector (width := width) (height := height) a)).hamiltonian).ker =
+      Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
+        torusGClosure (width := width) (height := height) U a p.1.1 p.1.2)) :=
+  ha.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan_of_isSemiRegular hU
+    (torusLabelledPlaquetteProjector a) (isTorusLabelledPlaquetteParent_projector a)
+
+/-- Canonical labelled plaquette projector Hamiltonian ground-space dimension for all
+`width, height ≥ 2` and every semi-regular representation `U`. Source: SCP10, Theorem 5.9. -/
+theorem IsGInjective.finrank_torusLabelledPlaquetteProjector_ker_of_isSemiRegular
+    [Finite G] {U : G →* Matrix V V ℂ} {a : V → V → V → V → Fin d → ℂ}
+    (ha : IsGInjective (torusLegRep U) (siteMap a))
+    (hU : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U)) :
+    Module.finrank ℂ (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
+        torusLabelledPlaquetteRegion
+        (torusLabelledPlaquetteProjector (width := width) (height := height) a)).hamiltonian).ker =
+      Nat.card (CommutingPairConjugacyClass G) :=
+  ha.finrank_torusLabelledPlaquetteParentKernel_of_isSemiRegular hU
+    (torusLabelledPlaquetteProjector a) (isTorusLabelledPlaquetteParent_projector a)
+
+/-- Canonical labelled plaquette projector Hamiltonian kernel equality for all `width, height ≥ 2`
+(regular representation). Source: SCP10, Theorem 5.7. -/
+theorem IsGInjective.torusLabelledPlaquetteProjector_ker_eq_commutingClosureSpan
+    [Fintype G] [DecidableEq G] {a : G → G → G → G → Fin d → ℂ}
+    (ha : IsGInjective (torusLegRep (leftRegularMatrix G)) (siteMap a)) :
+    (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
+        torusLabelledPlaquetteRegion
+        (torusLabelledPlaquetteProjector (width := width) (height := height) a)).hamiltonian).ker =
+      Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
+        torusGClosure (width := width) (height := height)
+          (leftRegularMatrix G) a p.1.1 p.1.2)) :=
+  ha.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan
+    (torusLabelledPlaquetteProjector a) (isTorusLabelledPlaquetteParent_projector a)
+
+/-- Canonical labelled plaquette projector Hamiltonian ground-space dimension for all
+`width, height ≥ 2` (regular representation). Source: SCP10, Theorem 5.9. -/
+theorem IsGInjective.finrank_torusLabelledPlaquetteProjector_ker
+    [Fintype G] [DecidableEq G] {a : G → G → G → G → Fin d → ℂ}
+    (ha : IsGInjective (torusLegRep (leftRegularMatrix G)) (siteMap a)) :
+    Module.finrank ℂ (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
+        torusLabelledPlaquetteRegion
+        (torusLabelledPlaquetteProjector (width := width) (height := height) a)).hamiltonian).ker =
+      Nat.card (CommutingPairConjugacyClass G) :=
+  ha.finrank_torusLabelledPlaquetteParentKernel
+    (torusLabelledPlaquetteProjector a) (isTorusLabelledPlaquetteParent_projector a)
+
+/-! ### `G`-injective commuting-closure ground-state criterion (no `G`-isometry) -/
+
+/-- **Ground-state criterion for torus closures under `G`-injectivity alone (`width, height ≥ 2`):**
+for every semi-regular representation `U`, every `G`-injective site tensor `a`, and any family of
+positive four-spin labelled plaquette parent terms `P`, the total plaquette parent Hamiltonian
+annihilates `torusGClosure U a g h` if and only if `Commute g h` (requiring no `G`-isometry).
+Source: SCP10, Theorem 5.5 and Definition 5.6, lines 1421–1525. -/
+theorem IsGInjective.torusLabelledPlaquetteHamiltonian_commutingClosure_iff_of_isSemiRegular
+    [Finite G] {U : G →* Matrix V V ℂ} {a : V → V → V → V → Fin d → ℂ}
+    (ha : IsGInjective (torusLegRep U) (siteMap a))
+    (hU : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U))
+    (P : (q : TV) → Matrix (RP (PR q)) (RP (PR q)) ℂ)
+    (hP : ∀ q, IsTorusLabelledPlaquetteParent a q (P q)) (g h : G) :
+    (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d) PR P).hamiltonian *ᵥ
+      torusGClosure (width := width) (height := height) U a g h = 0 ↔
+      Commute g h := by
+  let := Fintype.ofFinite G
+  constructor
+  · intro hzero
+    have hlocal : ∀ q : TV, ManyBody.place (X := fun _ ↦ Fin d) (PR q) (P q) *ᵥ
+        torusGClosure (width := width) (height := height) U a g h = 0 :=
+      (ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff
+        (posSemidef_labelledPlaquetteTerm P hP)).mp hzero
+    have hslice : ∀ q : TV, ∀ τ : RP (Finset.univ \ PR q),
+        (fun σ ↦ torusGClosure (width := width) (height := height) U a g h
+          (assembleRegionσ (PR q) σ τ)) ∈ torusLabelledPlaquetteGroundSpace a q :=
+      fun q ↦ (place_torusLabelledPlaquetteParent_mulVec_eq_zero_iff a q (hP q) _).mp (hlocal q)
+    obtain ⟨χ, hrec, hfixed, hcuts⟩ :=
+      ha.exists_torusLabelledParent_exposed_cutSpace _ hslice
+    have hA : ∀ v : TV, IsGInjective
+        (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U) v)
+        (localSiteMap tTail tHead (fun _ ↦ V) (torusLabelledSiteTensor a) v) :=
+      isGInjective_torusLabelledSiteTensor U a ha
+    obtain ⟨F, hF⟩ := exists_physicalMap_to_representationAveragingSite tTail tHead (fun _ ↦ V)
+      (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U)) (torusLabelledSiteTensor a) hA
+    have hχ_eq : χ = network tTail tHead (fun _ ↦ V)
+        (DependentBondNetwork.averagingSite tTail tHead (fun _ ↦ V) (fun _ ↦ U))
+        (fun e ↦ U (torusLabelledClosure g h e)) := by
+      have hFA (v : TV) :
+          F v * LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
+              (torusLabelledSiteTensor a) v) =
+            LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
+              (DependentBondNetwork.representationAveragingSite tTail tHead (fun _ ↦ V)
+                (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))) v) := by
+        have hcomp := localSiteMap_physicalMapSite tTail tHead (fun _ ↦ V) F
+          (torusLabelledSiteTensor a) v
+        rw [hF] at hcomp
+        have hlin : Matrix.toLin' (F v * LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
+              (torusLabelledSiteTensor a) v)) =
+            localSiteMap tTail tHead (fun _ ↦ V)
+              (DependentBondNetwork.representationAveragingSite tTail tHead (fun _ ↦ V)
+                (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))) v := by
+          rw [Matrix.toLin'_mul, Matrix.toLin'_toMatrix']; exact hcomp.symm
+        rw [← hlin, LinearMap.toMatrix'_toLin']
+      have h1 : (Matrix.piKronecker F).mulVecLin
+          (torusGClosure (width := width) (height := height) U a g h) = χ := by
+        rw [← hrec]
+        change Matrix.piKronecker F *ᵥ (Matrix.piKronecker _ *ᵥ χ) = χ
+        rw [Matrix.mulVec_mulVec, Matrix.piKronecker_mul]
+        change Matrix.piKronecker _ *ᵥ χ = χ at hfixed
+        simpa only [hFA] using hfixed
+      rw [← h1, torusGClosure_eq_torusLabelledNetworkState]
+      unfold torusLabelledNetworkState
+      rw [physicalMap_network, hF]
+      refine congrArg (fun B ↦ network tTail tHead (fun _ ↦ V)
+        (DependentBondNetwork.averagingSite tTail tHead (fun _ ↦ V) (fun _ ↦ U)) B) ?_
+      funext ⟨v, b⟩
+      cases b <;> simp [torusLabelledBondMatrix, torusBondClosureLabels, torusLabelledClosure]
+    let p : TB → G := torusLabelledClosure g h
+    have hpair : torusLabelledBondPair p = torusBondClosureLabels g h := by
+      apply Prod.ext <;> funext v <;> rfl
+    rw [← isTorusFlat_closure_iff (width := width) (height := height) g h, ← hpair]
+    by_contra hnf
+    have hcoeff0 :=
+      bondCoefficientExtraction_eq_zero_of_mem_plaquetteCutSpaces_not_flat U hU p hnf hcuts
+    rw [hχ_eq, bondCoefficientExtraction_network_averagingSite] at hcoeff0
+    have hfac : ((Fintype.card G : ℂ)⁻¹ ^ Fintype.card TV) ≠ 0 :=
+      pow_ne_zero _ (inv_ne_zero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero))
+    have hsum0 : (∑ r : TV → G, ∏ e : TB,
+        torusDeltaPairing U (p e) (U (r (tHead e)) * U (p e) * U (r (tTail e))⁻¹)) = 0 :=
+      (mul_eq_zero.mp hcoeff0).resolve_left hfac
+    have hterm (r : TV → G) :
+        (∏ e : TB, torusDeltaPairing U (p e) (U (r (tHead e)) * U (p e) * U (r (tTail e))⁻¹)) =
+        open Classical in
+        if ∀ e : TB, p e = r (tHead e) * p e * (r (tTail e))⁻¹ then (1 : ℂ) else 0 := by
+      classical
+      have he (e : TB) :
+          torusDeltaPairing U (p e) (U (r (tHead e)) * U (p e) * U (r (tTail e))⁻¹) =
+          if p e = r (tHead e) * p e * (r (tTail e))⁻¹ then (1 : ℂ) else 0 := by
+        rw [← map_mul, ← map_mul, torusDeltaPairing_apply_rep U hU]
+      simp_rw [he, Fintype.prod_boole]
+    have hre : (0 : ℝ) < (∑ r : TV → G, ∏ e : TB,
+        torusDeltaPairing U (p e) (U (r (tHead e)) * U (p e) * U (r (tTail e))⁻¹)).re := by
+      classical
+      rw [Complex.re_sum]
+      have hnn : ∀ r ∈ (Finset.univ : Finset (TV → G)),
+          0 ≤ (∏ e : TB, torusDeltaPairing U (p e)
+            (U (r (tHead e)) * U (p e) * U (r (tTail e))⁻¹)).re := fun r _ ↦ by
+        rw [hterm r]; split_ifs <;> norm_num
+      have hone : (∏ e : TB, torusDeltaPairing U (p e)
+          (U ((1 : TV → G) (tHead e)) * U (p e) * U ((1 : TV → G) (tTail e))⁻¹)).re = 1 := by
+        rw [hterm 1]; simp
+      calc (0 : ℝ) < 1 := by norm_num
+        _ = _ := hone.symm
+        _ ≤ _ := Finset.single_le_sum hnn (Finset.mem_univ (1 : TV → G))
+    rw [hsum0, Complex.zero_re] at hre
+    exact lt_irrefl 0 hre
+  · intro hgh
+    rw [ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff
+      (posSemidef_labelledPlaquetteTerm P hP)]
+    exact fun q ↦ torusLabelledPlaquetteParent_annihilates_commutingClosure U a ha.invariant hgh q
+      (P q) (hP q)
+
+/-- Regular-representation specialization of
+`IsGInjective.torusLabelledPlaquetteHamiltonian_commutingClosure_iff_of_isSemiRegular`
+(dropping `IsGIsometric`). Source: SCP10, Theorem 5.5 and Definition 5.6. -/
+theorem IsGInjective.torusLabelledPlaquetteHamiltonian_commutingClosure_iff
+    [Fintype G] [DecidableEq G] {a : G → G → G → G → Fin d → ℂ}
+    (ha : IsGInjective (torusLegRep (leftRegularMatrix G)) (siteMap a))
+    (P : (q : TV) → Matrix (RP (PR q)) (RP (PR q)) ℂ)
+    (hP : ∀ q, IsTorusLabelledPlaquetteParent a q (P q)) (g h : G) :
+    (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d) PR P).hamiltonian *ᵥ
+      torusGClosure (width := width) (height := height) (leftRegularMatrix G) a g h = 0 ↔
+      Commute g h :=
+  ha.torusLabelledPlaquetteHamiltonian_commutingClosure_iff_of_isSemiRegular
+    (isSemiRegular_leftRegularMatrix (G := G)) P hP g h
+
+end TNLean.PEPS

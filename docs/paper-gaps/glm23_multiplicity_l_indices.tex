@@ -6,11 +6,11 @@
 
 \title{Typed Multiplicity Indices for the Coupled Pentagon}
 \author{}
-\date{2026-10-05}
+\date{2026-12-01}
 
 \begin{document}
 \maketitle
-\gapnote{local-correction}{wip}
+\gapnote{local-correction}{resolved}
 
 The action map of Ref.~\cite{GarreRubio2023MPOSym} has type
 $V_{ax}^{y,i}:\mathbb C^{\chi_a}\otimes\mathbb C^{D_x}
@@ -91,8 +91,18 @@ coherence equation is a premise.\footnote{New proof implementations:
     \leanid{MPOTensor.actionLMatrix_mixed_pentagon} and
     \leanid{MPOTensor.IsBoundaryCompatible.exists_exact_mixed_pentagon}, in
     \doclink{TNLean/MPS/MPDO/MPOAction/MixedPentagon}.}
-The general multiplicity-gauge law remains a separate proof obligation;
-it is not assumed by either matrix construction.
+The general multiplicity-gauge laws (\ref{eq:glm_l_gauge_matrices}) and
+(\ref{eq:glm_l_typed_f_gauge}) are likewise formalized in full generality:
+both forward regauging formulas for the action $L$ and fusion $F$ matrices
+and their converse derivation from any two exact biorthogonal decompositions
+onto individually injective, positive-dimensional, scalar-gauge-separated
+blocks.\footnote{Formalized gauge-law declarations:
+    \leanid{MPOTensor.actionLMatrix_regauge},
+    \leanid{MPOTensor.fusionFMatrix_regauge},
+    \leanid{MPSTensor.IsBiorthogonalDecomposition.exists_multiplicityGauge_eq_of_isInjective},
+    and
+    \leanid{MPOTensor.exists_actionLMatrix_fusionFMatrix_regauge_of_isInjective}, in
+    \doclink{TNLean/MPS/MPDO/MPOAction/BoundaryActionLMatrixGauge}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}

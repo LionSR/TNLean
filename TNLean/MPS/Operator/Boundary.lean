@@ -22,6 +22,7 @@ import TNLean.MPS.Operator.Boundary.BoundaryRepresentation
 import TNLean.MPS.Operator.Boundary.BoundaryRepresentationClosedness
 import TNLean.MPS.Operator.Boundary.BoundaryTransport
 import TNLean.MPS.Operator.Boundary.DualRepresentationAdjointBoundary
+import TNLean.MPS.Operator.Boundary.NonunitalWeakHopfRepresentation
 import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
 import TNLean.MPS.Operator.Boundary.PreBialgebraDualAntipode
 import TNLean.MPS.Operator.Boundary.PreBialgebraDualAntipodeModels
