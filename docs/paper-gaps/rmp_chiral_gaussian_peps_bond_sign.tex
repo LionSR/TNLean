@@ -1,0 +1,140 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+\title{Chiral Gaussian Fermionic PEPS: Sign of the Momentum-Space Bond Covariance}
+\author{}
+\date{2026-12-01}
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{What the sources print}
+Appendix~A of \cite{Cirac2021Matrix}, under ``Free fermionic and chiral PEPS'',
+specifies a translation-invariant Gaussian fermionic PEPS in $D$ spatial
+dimensions with $n$ physical Majorana modes per site and $m$ Majorana modes per
+bond by a real skew-symmetric $(n + 2Dm) \times (n + 2Dm)$ block matrix
+\begin{align}
+    \Gamma
+    = \begin{pmatrix}
+          X    & Y \\
+          -Y^T & Z
+      \end{pmatrix},
+    \qquad
+    \Gamma^2 = -\mathbb{1},
+    \label{eq:rmp_chiral_gaussian_fiducial_block}
+\end{align}
+and writes the momentum-space physical covariance matrix as the Schur
+complement
+\begin{align}
+    \hat{\gamma}(k)
+    = X + Y\bigl(Z + \omega(k)\bigr)^{-1} Y^T,
+    \label{eq:rmp_chiral_gaussian_schur_printed}
+\end{align}
+with the bond matrix printed as
+\begin{align}
+    \omega_{\mathrm{printed}}(k)
+    = \bigoplus_{\alpha=1}^{D}
+    \begin{pmatrix}
+        0                           & e^{i k_\alpha}\mathbb{1}_m \\
+        e^{-i k_\alpha}\mathbb{1}_m & 0
+    \end{pmatrix}.\footnote{Source traceability:
+        \path{Papers/2011.12127/TN-Review-main.tex}, lines 2540--2550.}
+    \label{eq:rmp_chiral_gaussian_omega_printed}
+\end{align}
+The chiral topological superconductor example ($D = 2$, $n = 2$, $m = 1$) of
+\cite{Cirac2021Matrix} is drawn from \cite{Wahl2014Symmetries}, where the
+momentum-space physical covariance matrix is parametrized on the Bloch sphere
+by a unit vector $\hat{d}(k) \in S^2$ through the anti-Hermitian pure
+covariance matrix
+\begin{align}
+    G(k)
+    = \begin{pmatrix}
+          i\hat{d}_x(k)                 & \hat{d}_z(k) + i\hat{d}_y(k) \\
+          -\hat{d}_z(k) + i\hat{d}_y(k) & -i\hat{d}_x(k)
+      \end{pmatrix},
+    \label{eq:rmp_chiral_gaussian_bloch_printed}
+\end{align}
+and obtained from the Schur complement $G(k) = A + B(D - G_\omega(k))^{-1}B^T$
+using the anti-Hermitian bond covariance matrix
+\begin{align}
+    G_\omega(k)
+    = \begin{pmatrix}
+          0           & e^{i k_x} & 0           & 0         \\
+          -e^{-i k_x} & 0         & 0           & 0         \\
+          0           & 0         & 0           & e^{i k_y} \\
+          0           & 0         & -e^{-i k_y} & 0
+      \end{pmatrix}.\footnote{Source traceability:
+        \path{References/1405.0447/resubmit_v05.tex}, lines 189--208.}
+    \label{eq:rmp_chiral_gaussian_gomega_wahl}
+\end{align}
+
+\section{The sign omission}
+In the Fourier Majorana convention of both \cite{Cirac2021Matrix} and
+\cite{Wahl2014Symmetries}, a pure momentum-space fermionic covariance matrix
+$G(k)$ is anti-Hermitian ($G(k)^\dagger = -G(k)$) and satisfies
+$G(k)^2 = -\mathbb{1}$. The printed matrix
+\eqref{eq:rmp_chiral_gaussian_omega_printed} omits the minus sign on one
+off-diagonal block of each $2m \times 2m$ summand. Consequently it is Hermitian
+($\omega_{\mathrm{printed}}(k)^\dagger = +\omega_{\mathrm{printed}}(k)$) and
+squares to $+\mathbb{1}$ rather than $-\mathbb{1}$:
+\begin{align}
+    \omega_{\mathrm{printed}}(k)^2
+    = \bigoplus_{\alpha=1}^{D}
+    \begin{pmatrix}
+        \mathbb{1}_m & 0            \\
+        0            & \mathbb{1}_m
+    \end{pmatrix}
+    = +\mathbb{1}.
+    \label{eq:rmp_chiral_gaussian_omega_printed_sq}
+\end{align}
+In particular, $\omega_{\mathrm{printed}}(k)$ is not a momentum-space fermionic
+covariance matrix, and $Z + \omega_{\mathrm{printed}}(k)$ fails to be
+anti-Hermitian whenever $Z \neq 0$, breaking both anti-Hermiticity and purity
+of the Schur complement \eqref{eq:rmp_chiral_gaussian_schur_printed}.
+
+\section{The correction}
+In \eqref{eq:rmp_chiral_gaussian_gomega_wahl}, the bond covariance matrix
+$G_\omega(k)$ is anti-Hermitian and pure ($G_\omega(k)^\dagger = -G_\omega(k)$
+and $G_\omega(k)^2 = -\mathbb{1}$), so its inverse equals $-G_\omega(k)$.
+Writing $Z - G_\omega(k) = Z + \omega(k)$ therefore requires
+\begin{align}
+    \omega(k)
+    = -G_\omega(k)
+    = G_\omega(k)^{-1}
+    = \begin{pmatrix}
+          0          & -e^{i k_x} & 0          & 0          \\
+          e^{-i k_x} & 0          & 0          & 0          \\
+          0          & 0          & 0          & -e^{i k_y} \\
+          0          & 0          & e^{-i k_y} & 0
+      \end{pmatrix}.
+    \label{eq:rmp_chiral_gaussian_omega_corrected}
+\end{align}
+Because $Y$ is real, $Y^T = Y^\dagger$, so the Schur complement
+$X + Y(Z + \omega(k))^{-1}Y^\dagger$ coincides with
+\eqref{eq:rmp_chiral_gaussian_schur_printed} when $\omega(k)$ is taken from
+\eqref{eq:rmp_chiral_gaussian_omega_corrected}. With this sign, $\omega(k)$ is
+anti-Hermitian and satisfies $\omega(k)^2 = -\mathbb{1}$, the Gaussian
+Schur-complement contraction preserves anti-Hermiticity and purity whenever
+$Z + \omega(k)$ is invertible, the exact determinant
+$\det(Z(\lambda) + \omega(k)) = 4(1 - \lambda)^2(1 - \cos k_x)(1 - \cos k_y) +
+    2\lambda^2(1 - \cos k_x \cos k_y)$ vanishes on $(2\pi\mathbb{Z})^2$ for every
+$\lambda \in (0, 1)$, and at $\lambda = \frac{1}{2}$ the resulting Bloch vector
+matches the printed formulas of \cite{Wahl2014Symmetries}
+verbatim.\footnote{Results: \leanid{TNLean.PEPS.chiralBondCov},
+    \leanid{TNLean.PEPS.chiralBondCov_isPure},
+    \leanid{TNLean.PEPS.gaussianSchur_isPureMomentumCovariance},
+    \leanid{TNLean.PEPS.det_chiralVirtualMatrix},
+    \leanid{TNLean.PEPS.chiralPhysicalCov_eq_bloch},
+    \leanid{TNLean.PEPS.chiralBloch_half_eq}.}
+
+\section{Elimination plan}
+None needed beyond this record: \eqref{eq:rmp_chiral_gaussian_omega_corrected}
+corrects a single off-diagonal sign omission in the review's display
+\eqref{eq:rmp_chiral_gaussian_omega_printed} to agree with the primary source
+\cite{Wahl2014Symmetries}.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}
