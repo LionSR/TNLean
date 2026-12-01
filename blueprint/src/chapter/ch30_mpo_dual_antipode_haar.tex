@@ -431,11 +431,9 @@ every hypothesis.
     complete zipper fusion family with $\sigma(T^{ik})=T^{ki}$ exhibiting three
     distinct regimes:
     \begin{enumerate}
-        \item \emph{Full $C^*$-weak-Hopf positive model ($U=V=I_2$).} The dual
-              pre-bialgebra $H$ is a genuine non-Hopf weak-Hopf algebra
-              ($\Delta_H(1_H)\neq 1_H\otimes 1_H$) in which $T$ satisfies every
-              antipode axiom: $T$ is an involutive, $*$-commuting, unital
-              algebra and coalgebra anti-homomorphism obeying
+        \item \emph{Positive antipode and weak-Hopf Haar model ($U=V=I_2$).} On
+              the dual pre-bialgebra $H$, $T$ is an involutive, $*$-commuting,
+              unital algebra and coalgebra anti-homomorphism obeying
               $m_H((\id\otimes T)\Delta_H(f))=\varepsilon_t(f)$ and
               $m_H((T\otimes\id)\Delta_H(f))=\varepsilon_s(f)$ for all $f\in H$,
               and $\Omega_0$ obeys both integral convolution identities and
@@ -465,14 +463,15 @@ every hypothesis.
     and~\ref{thm:mpo_fusion_second_convolution} give anti-multiplicativity,
     unitality, involution, star-commutation, and both integral convolution
     identities; evaluating the letter identities directly verifies
-    $\Delta_H(1_H)\neq 1_H\otimes 1_H$, the weak-Hopf antipode axioms via
+    $m_H((\id\otimes T)\Delta_H(f))=\varepsilon_t(f)$ and
+    $m_H((T\otimes\id)\Delta_H(f))=\varepsilon_s(f)$ via
     Lemma~\ref{lem:mpo_dual_antipode_duality}, and two-sided weak-Hopf Haar
     invariance via Theorem~\ref{thm:mpo_fusion_haar_invariance}. At
     $U=\bigl(\begin{smallmatrix}1 & \mathrm{i}\\0 & 1\end{smallmatrix}\bigr)$,
     $G=\bigl(\begin{smallmatrix}1 & -2\mathrm{i}\\0 & 1\end{smallmatrix}\bigr)$
     is non-unitary, so evaluating $S^2$ on $E_{01}$ gives $S^2\neq\id_B$,
     while entry $((0,0),(0,1))$ of $\Delta_B((T^{00})^\dagger)$ and
-    $\varepsilon((T^{00})^\dagger)=2\neq 1$ refute (\ref{eq:mpo_antipode_mul_iff})
+    $\varepsilon((T^{00})^\dagger)=1+3\mathrm{i}\neq 1$ refute (\ref{eq:mpo_antipode_mul_iff})
     and (\ref{eq:mpo_antipode_one_iff}). At
     $U=\bigl(\begin{smallmatrix}1 & 1\\0 & 1\end{smallmatrix}\bigr)$, $U$ is
     real so $G=H=I_2$ is unitary, giving $T^2=\id_H$ and $T\circ *=*\circ T$,
