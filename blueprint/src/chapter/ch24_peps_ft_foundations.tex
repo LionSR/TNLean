@@ -831,14 +831,13 @@ injectivity condition together with the local inverse it provides.
 
 \begin{theorem}[Simultaneous sparse PEPS approximation on an open square]
     \label{thm:peps_open_square_sparse_approximation}
-    \lean{TNLean.PEPS.Approximation.ShiftedTiling.exists_markedSum_tensor,TNLean.PEPS.Approximation.ShiftedTiling.exists_sparse_peps_at_scale,TNLean.PEPS.Approximation.ShiftedTiling.exists_open_square_sparse_peps,TNLean.PEPS.Approximation.ShiftedTiling.exists_open_square_sparse_peps_sup,TNLean.PEPS.Approximation.ShiftedTiling.exists_open_square_sparse_peps_sup_of_distinct_supports}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.exists_markedSum_tensor,TNLean.PEPS.Approximation.ShiftedTiling.exists_sparse_peps_at_scale,TNLean.PEPS.Approximation.ShiftedTiling.exists_open_square_sparse_peps,TNLean.PEPS.Approximation.ShiftedTiling.exists_open_square_sparse_peps_sup}
     \leanok
-    \uses{lem:peps_sparse_square_strength,thm:peps_sparse_good_tile_product,lem:peps_physical_sparse_branch,lem:peps_sparse_geometric_average,lem:peps_finite_window_scale,lem:peps_path_product_bond,thm:peps_coherent_sum_connected,thm:peps_open_square_window_approximation}
+    \uses{thm:peps_sparse_good_tile_product,lem:peps_physical_sparse_branch,lem:peps_sparse_geometric_average,lem:peps_finite_window_scale,lem:peps_path_product_bond,thm:peps_coherent_sum_connected,thm:peps_open_square_window_approximation}
     Fix $q\geq2$, interaction range $r$, strength $J>0$ and gap $\Delta>0$.
     There is $K>0$ uniform over all open squares $L\geq2$. Assume a finite
     Hermitian interaction whose supports $T_i$ have graph diameter at most $r$
     and $\sum_{i:x\in T_i}|T_i|\|h_i\|\leq J$ at every site $x$.
-    Alternatively, assume the supports are distinct and $\|h_i\|\leq J$ for every term.
     Let $\Omega$ be its unit unique ground vector with gap at least $\Delta$.
     For $k\geq1$ and $0<\varepsilon\leq1$ there is one normalized pure
     PEPS $\psi$ on the square, with physical dimension $q$ and every
@@ -851,7 +850,6 @@ injectivity condition together with the local inverse it provides.
 \end{theorem}
 \begin{proof}
     \leanok
-    In the termwise version use the preceding strength bound $5^r 2^{5^r}J$.
     Choose the uniform clustering constants $C,\kappa$ and an integer
     $c\geq1$ with $q^2\leq e^{\kappa c}$. Choose an integer $a\geq1$
     with $B\leq a$ for the preceding averaging bound. Set $w=ak^2$ and
@@ -867,6 +865,32 @@ injectivity condition together with the local inverse it provides.
         \log_q D & \leq 320w^2/\varepsilon^2
         = (320a^2)k^4/\varepsilon^2. \notag
     \end{align}
+\end{proof}
+
+\begin{corollary}[Uniform norm bounds for distinct physical supports]
+    \label{cor:peps_sparse_distinct_supports}
+    \lean{TNLean.PEPS.Approximation.ShiftedTiling.exists_open_square_sparse_peps_sup_of_distinct_supports}
+    \leanok
+    \uses{lem:peps_sparse_square_strength,thm:peps_open_square_sparse_approximation}
+    Fix $q\geq2$, range $r$, a term norm bound $J>0$, and gap $\Delta>0$.
+    There is $K'>0$ uniform over all open squares $L\geq2$. Let the finite
+    Hermitian terms have distinct supports of graph diameter at most $r$
+    and satisfy $\|h_i\|\leq J$. Given a unit unique ground state $\Omega$
+    with gap at least $\Delta$, $k\geq1$ and $0<\varepsilon\leq1$, there is
+    a normalized pure PEPS $\psi$ on the square with the original physical
+    dimension $q$, all bonds between $1$ and $D$, and
+    \begin{align}
+        \sup_{|R|\leq k}\|\psi_R-\Omega_R\|_1
+                 & \leq\varepsilon,                  &
+        \log_q D & \leq K' k^4/\varepsilon^2. \notag
+    \end{align}
+\end{corollary}
+\begin{proof}
+    \leanok
+    Put $N=5^r$. The finite-range strength estimate gives
+    $\sum_{i:x\in T_i}|T_i|\|h_i\|\leq J'=N2^N J$ at every site.
+    Apply the sparse approximation theorem with strength $J'$ and take
+    $K'$ to be its constant for $(q,r,J',\Delta)$.
 \end{proof}
 
 \subsection{Gauge transformations on the bonds}
