@@ -9,5 +9,6 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.Algebra
 
 import TNLean.Algebra.ComplexOfInt
+import TNLean.Algebra.FiniteHankelRank
 import TNLean.Algebra.GInjective
 import TNLean.Algebra.IsingCrossingCoefficients
